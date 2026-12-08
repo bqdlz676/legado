@@ -156,7 +156,7 @@ class BookmarkClusterTest {
     fun `书签列表为空返回数据不足`() {
         // 红点：空列表被兜成空簇或空结果，类型断言会红。
         val outcome = BookmarkCluster.cluster(emptyList())
-        assertTrue(outcome is InsufficientData)
+        assertEquals(true, outcome is InsufficientData)
         assertTrue((outcome as InsufficientData).reason.contains("书签列表为空"))
     }
 
@@ -167,7 +167,7 @@ class BookmarkClusterTest {
             entry("j1", chapterIndex = -1, timestamp = 1_000L, name = "松间照"),
         )
         val outcome = BookmarkCluster.cluster(bookmarks)
-        assertTrue(outcome is InsufficientData)
+        assertEquals(true, outcome is InsufficientData)
         assertTrue((outcome as InsufficientData).reason.contains("章节序号为负"))
     }
 
@@ -176,7 +176,7 @@ class BookmarkClusterTest {
         // 红点：上限非正被兜成默认上限，类型 / 原因断言会红。
         val bookmarks = listOf(entry("k1", name = "松间照"))
         val outcome = BookmarkCluster.cluster(bookmarks, maxClusters = 0)
-        assertTrue(outcome is InsufficientData)
+        assertEquals(true, outcome is InsufficientData)
         assertTrue((outcome as InsufficientData).reason.contains("簇上限"))
     }
 
@@ -218,7 +218,7 @@ class BookmarkClusterTest {
             entry("n2", name = ""),
         )
         val outcome = BookmarkCluster.cluster(bookmarks)
-        assertTrue(outcome is InsufficientData)
+        assertEquals(true, outcome is InsufficientData)
         assertTrue((outcome as InsufficientData).reason.contains("名称为空"))
     }
 
@@ -230,7 +230,7 @@ class BookmarkClusterTest {
             entry("o2", chapterIndex = 2, timestamp = 1_000L, name = "石上流"),
         )
         val outcome = BookmarkCluster.cluster(bookmarks)
-        assertTrue(outcome is InsufficientData)
+        assertEquals(true, outcome is InsufficientData)
         assertTrue((outcome as InsufficientData).reason.contains("时间戳 1000 重复"))
     }
 
@@ -241,7 +241,7 @@ class BookmarkClusterTest {
             entry("p1", chapterIndex = 0, timestamp = -1L, name = "松间照"),
         )
         val outcome = BookmarkCluster.cluster(bookmarks)
-        assertTrue(outcome is InsufficientData)
+        assertEquals(true, outcome is InsufficientData)
         assertTrue((outcome as InsufficientData).reason.contains("时间戳为负"))
     }
 }

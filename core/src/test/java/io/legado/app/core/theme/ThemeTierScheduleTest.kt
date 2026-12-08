@@ -42,17 +42,17 @@ class ThemeTierScheduleTest {
     )
 
     private fun requireResolved(o: ThemeTierOutcome): ScheduleConclusion {
-        assertTrue("应正常生效，实得 $o", o is ThemeTierOutcome.Resolved)
+        assertEquals("应正常生效，实得 $o", true, o is ThemeTierOutcome.Resolved)
         return (o as ThemeTierOutcome.Resolved).conclusion
     }
 
     private fun requireFallback(o: ThemeTierOutcome): ScheduleConclusion {
-        assertTrue("应回落纸白，实得 $o", o is ThemeTierOutcome.UnknownTierFallback)
+        assertEquals("应回落纸白，实得 $o", true, o is ThemeTierOutcome.UnknownTierFallback)
         return (o as ThemeTierOutcome.UnknownTierFallback).conclusion
     }
 
     private fun requireInvalid(o: ThemeTierOutcome): ThemeTierOutcome.InvalidHour {
-        assertTrue("应时段非法，实得 $o", o is ThemeTierOutcome.InvalidHour)
+        assertEquals("应时段非法，实得 $o", true, o is ThemeTierOutcome.InvalidHour)
         return o as ThemeTierOutcome.InvalidHour
     }
 
@@ -63,8 +63,8 @@ class ThemeTierScheduleTest {
     fun paperWhite_candleAndVignetteOn() {
         val c = requireResolved(schedule(tierName = "PAPER_WHITE"))
         assertEquals(ThemeTier.PAPER_WHITE, c.tier)
-        assertTrue("纸白烛光应开", c.candleOn)
-        assertTrue("纸白暗角应开", c.vignetteOn)
+        assertEquals("纸白烛光应开", true, c.candleOn)
+        assertEquals("纸白暗角应开", true, c.vignetteOn)
     }
 
     /** 护眼：烛光 ON、暗角 ON。 */
@@ -72,8 +72,8 @@ class ThemeTierScheduleTest {
     fun eyeCare_candleAndVignetteOn() {
         val c = requireResolved(schedule(tierName = "EYE_CARE"))
         assertEquals(ThemeTier.EYE_CARE, c.tier)
-        assertTrue("护眼烛光应开", c.candleOn)
-        assertTrue("护眼暗角应开", c.vignetteOn)
+        assertEquals("护眼烛光应开", true, c.candleOn)
+        assertEquals("护眼暗角应开", true, c.vignetteOn)
     }
 
     /** 暗色：烛光 OFF、暗角 OFF，信号不得反转。 */
@@ -81,8 +81,8 @@ class ThemeTierScheduleTest {
     fun dark_candleAndVignetteOff() {
         val c = requireResolved(schedule(tierName = "DARK"))
         assertEquals(ThemeTier.DARK, c.tier)
-        assertFalse("暗色烛光应关", c.candleOn)
-        assertFalse("暗色暗角应关", c.vignetteOn)
+        assertEquals("暗色烛光应关", false, c.candleOn)
+        assertEquals("暗色暗角应关", false, c.vignetteOn)
     }
 
     /** 纯黑：烛光 OFF、暗角 OFF。 */
@@ -90,8 +90,8 @@ class ThemeTierScheduleTest {
     fun pureBlack_candleAndVignetteOff() {
         val c = requireResolved(schedule(tierName = "PURE_BLACK"))
         assertEquals(ThemeTier.PURE_BLACK, c.tier)
-        assertFalse("纯黑烛光应关", c.candleOn)
-        assertFalse("纯黑暗角应关", c.vignetteOn)
+        assertEquals("纯黑烛光应关", false, c.candleOn)
+        assertEquals("纯黑暗角应关", false, c.vignetteOn)
     }
 
     // ── 跟随系统 ─────────────────────────────────────────────────────────
@@ -104,8 +104,8 @@ class ThemeTierScheduleTest {
         )
         assertEquals(ThemeTier.DARK, c.tier)
         assertTrue(c.flags.contains(ScheduleFlag.SYSTEM_DARK_SLOT))
-        assertFalse(c.candleOn)
-        assertFalse(c.vignetteOn)
+        assertEquals(false, c.candleOn)
+        assertEquals(false, c.vignetteOn)
     }
 
     /** 跟随系统且亮色 → 回纸白。 */
@@ -116,8 +116,8 @@ class ThemeTierScheduleTest {
         )
         assertEquals(ThemeTier.PAPER_WHITE, c.tier)
         assertTrue(c.flags.contains(ScheduleFlag.SYSTEM_LIGHT_SLOT))
-        assertTrue(c.candleOn)
-        assertTrue(c.vignetteOn)
+        assertEquals(true, c.candleOn)
+        assertEquals(true, c.vignetteOn)
     }
 
     // ── 省电降档 ─────────────────────────────────────────────────────────
@@ -134,8 +134,8 @@ class ThemeTierScheduleTest {
         )
         assertEquals(ThemeTier.PURE_BLACK, c.tier)
         assertTrue("应标省电降档", c.flags.contains(ScheduleFlag.POWER_SAVE_DOWNGRADE))
-        assertFalse(c.candleOn)
-        assertFalse(c.vignetteOn)
+        assertEquals(false, c.candleOn)
+        assertEquals(false, c.vignetteOn)
     }
 
     /** 省电模式不强压亮纸本：白昼跟随时间 + 省电仍留纸白，不黑。 */
@@ -150,7 +150,7 @@ class ThemeTierScheduleTest {
         )
         assertEquals(ThemeTier.PAPER_WHITE, c.tier)
         assertFalse("亮色基础档不应标省电降档", c.flags.contains(ScheduleFlag.POWER_SAVE_DOWNGRADE))
-        assertTrue(c.candleOn)
+        assertEquals(true, c.candleOn)
     }
 
     /** 省电降档后的纯黑仍守硬规则：烛光 / 暗角 OFF，不被省电信号反转。 */
@@ -164,8 +164,8 @@ class ThemeTierScheduleTest {
             ),
         )
         assertEquals(ThemeTier.PURE_BLACK, c.tier)
-        assertFalse("省电纯黑烛光仍应关", c.candleOn)
-        assertFalse("省电纯黑暗角仍应关", c.vignetteOn)
+        assertEquals("省电纯黑烛光仍应关", false, c.candleOn)
+        assertEquals("省电纯黑暗角仍应关", false, c.vignetteOn)
     }
 
     // ── 跟随时间与夜间边界 ────────────────────────────────────────────────
@@ -234,7 +234,7 @@ class ThemeTierScheduleTest {
             listOf(SignalSource.SYSTEM_DARK, SignalSource.POWER_SAVE, SignalSource.TIME_NIGHT),
             c.overwrittenSignals,
         )
-        assertTrue("护眼烛光仍应开", c.candleOn)
+        assertEquals("护眼烛光仍应开", true, c.candleOn)
     }
 
     /** 显式选档不受省电降档改写：显式暗色 + 省电仍留暗色，不降纯黑。 */
@@ -262,7 +262,7 @@ class ThemeTierScheduleTest {
         )
         assertEquals(ThemeTier.PAPER_WHITE, c.tier)
         assertFalse(c.flags.contains(ScheduleFlag.FOLLOW_SIGNAL_OVERRIDDEN))
-        assertTrue(c.overwrittenSignals.isEmpty())
+        assertEquals(0, c.overwrittenSignals.size)
     }
 
     // ── 未知档位回落 ──────────────────────────────────────────────────────
@@ -273,8 +273,8 @@ class ThemeTierScheduleTest {
         val c = requireFallback(schedule(tierName = "雾蓝"))
         assertEquals(ThemeTier.PAPER_WHITE, c.tier)
         assertTrue(c.flags.contains(ScheduleFlag.UNKNOWN_TIER_FALLBACK))
-        assertTrue("回落纸白烛光应开", c.candleOn)
-        assertTrue("回落纸白暗角应开", c.vignetteOn)
+        assertEquals("回落纸白烛光应开", true, c.candleOn)
+        assertEquals("回落纸白暗角应开", true, c.vignetteOn)
     }
 
     /** 空串档位名 → 回落纸白。 */
@@ -290,7 +290,7 @@ class ThemeTierScheduleTest {
     fun chineseAlias_parses() {
         val c = requireResolved(schedule(tierName = "纯黑"))
         assertEquals(ThemeTier.PURE_BLACK, c.tier)
-        assertFalse(c.candleOn)
+        assertEquals(false, c.candleOn)
     }
 
     // ── 时段非法 ──────────────────────────────────────────────────────────

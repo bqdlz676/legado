@@ -150,7 +150,7 @@ class AnnotationExportTest {
         // 红点：null 口径被默认兜底成某一种方式，类型断言会红。
         val annotations = listOf(entry())
         val outcome = AnnotationExport.export(annotations, null)
-        assertTrue(outcome is ExportOutcome.InsufficientData)
+        assertEquals(true, outcome is ExportOutcome.InsufficientData)
         assertNull(AnnotationExport.modeForKey("并不存在的口径"))
     }
 
@@ -159,7 +159,7 @@ class AnnotationExportTest {
         // 红点：空书名被默认成匿名书继续导出，类型断言会红。
         val annotations = listOf(entry(book = "   "))
         val outcome = AnnotationExport.export(annotations, ExportMode.ByBookChapter)
-        assertTrue(outcome is ExportOutcome.InsufficientData)
+        assertEquals(true, outcome is ExportOutcome.InsufficientData)
         assertTrue((outcome as ExportOutcome.InsufficientData).reason.contains("书名"))
     }
 

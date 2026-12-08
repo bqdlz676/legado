@@ -32,19 +32,19 @@ class ThemeTokenDeriveTest {
     ) = Contract.derive(seed, bg, mode, ladder, minContrast, maxSteps)
 
     private fun requireDerived(o: TokenDeriveOutcome): TokenDeriveOutcome.Derived {
-        assertTrue("应派生成功，实得 $o", o is TokenDeriveOutcome.Derived); return o as TokenDeriveOutcome.Derived
+        assertEquals("应派生成功，实得 $o", true, o is TokenDeriveOutcome.Derived); return o as TokenDeriveOutcome.Derived
     }
 
     private fun requirePartial(o: TokenDeriveOutcome): TokenDeriveOutcome.Partial {
-        assertTrue("应部分降级，实得 $o", o is TokenDeriveOutcome.Partial); return o as TokenDeriveOutcome.Partial
+        assertEquals("应部分降级，实得 $o", true, o is TokenDeriveOutcome.Partial); return o as TokenDeriveOutcome.Partial
     }
 
     private fun requireDegraded(o: TokenDeriveOutcome): TokenDeriveOutcome.Degraded {
-        assertTrue("应整表降级，实得 $o", o is TokenDeriveOutcome.Degraded); return o as TokenDeriveOutcome.Degraded
+        assertEquals("应整表降级，实得 $o", true, o is TokenDeriveOutcome.Degraded); return o as TokenDeriveOutcome.Degraded
     }
 
     private fun requireInsufficient(o: TokenDeriveOutcome): TokenDeriveOutcome.InsufficientData {
-        assertTrue("应数据不足，实得 $o", o is TokenDeriveOutcome.InsufficientData)
+        assertEquals("应数据不足，实得 $o", true, o is TokenDeriveOutcome.InsufficientData)
         return o as TokenDeriveOutcome.InsufficientData
     }
 
@@ -76,11 +76,11 @@ class ThemeTokenDeriveTest {
     fun `compliant tokens pass threshold without fix`() {
         // 主路径·达标：深墨对白纸对比充足，一次派生即达标，修正记录为空。
         val derived = requireDerived(derive(minContrast = 1.0))
-        assertTrue("达标路径修正记录为空", derived.fixes.isEmpty())
+        assertEquals("达标路径修正记录为空", 0, derived.fixes.size)
         val fg = derived.tokens.tokens.first { it.role == TokenRole.FOREGROUND }
         assertTrue("前景对比落在 [1,21]", fg.contrast in 1.0..21.0)
         assertTrue("深墨前景对比 ≥ 4.5", fg.contrast >= 4.5 - Contract.EPS)
-        assertTrue("达标令牌未走修正", !fg.corrected)
+        assertEquals("达标令牌未走修正", false, fg.corrected)
     }
 
     @Test
@@ -93,7 +93,7 @@ class ThemeTokenDeriveTest {
         assertTrue("修正前对比低于下限", fix.beforeContrast < 4.5 - Contract.EPS)
         assertTrue("修正消耗步数大于 0", fix.stepsUsed > 0)
         val token = derived.tokens.tokens[fix.index]
-        assertTrue("令牌标记已修正", token.corrected)
+        assertEquals("令牌标记已修正", true, token.corrected)
         assertTrue("修正前后色值不同", fix.fromArgb != fix.toArgb)
     }
 
@@ -141,7 +141,7 @@ class ThemeTokenDeriveTest {
         // 通道越界：R=256 与 R=-1 都不存在于 sRGB 空间，显式 Degraded，不出半成品表。
         val high = requireDegraded(derive(seed = Triple(256, 10, 10)))
         assertTrue("理由须说明通道越界", high.reason.contains("通道越界"))
-        assertTrue("越界分支令牌表为空", high.tokens.tokens.isEmpty())
+        assertEquals("越界分支令牌表为空", 0, high.tokens.tokens.size)
         val low = requireDegraded(derive(seed = Triple(-1, 0, 0)))
         assertTrue("负通道同样拒绝", low.reason.contains("通道越界"))
     }
@@ -151,7 +151,7 @@ class ThemeTokenDeriveTest {
         // 阶梯为空：无条目可排，显式 Degraded，不按单枚兜底。
         val degraded = requireDegraded(derive(ladder = emptyList()))
         assertTrue("理由须说明阶梯为空", degraded.reason.contains("阶梯为空"))
-        assertTrue("空阶梯令牌表为空", degraded.tokens.tokens.isEmpty())
+        assertEquals("空阶梯令牌表为空", 0, degraded.tokens.tokens.size)
     }
 
     @Test
