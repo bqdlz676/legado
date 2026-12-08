@@ -78,6 +78,15 @@ class PileWeightHostTest {
         assertEquals(ERR_NAN, result.errorCode)
     }
 
+    /** 含 +∞ / -∞：有限性判定 `!isFinite()` 一并拦下，落 ERR_NAN，不进归一化被静默夹紧。 */
+    @Test
+    fun infiniteSamplesReturnNanCode() {
+        val posInf = listOf(PileWeightSample("p", Double.POSITIVE_INFINITY, 0.5))
+        assertEquals(ERR_NAN, host.rank(posInf, PileWeightConfig(BALANCED, 3)).errorCode)
+        val negInf = listOf(PileWeightSample("n", 0.5, Double.NEGATIVE_INFINITY))
+        assertEquals(ERR_NAN, host.rank(negInf, PileWeightConfig(BALANCED, 3)).errorCode)
+    }
+
     /** 负 TopK：判 ERR_INVALID_K。 */
     @Test
     fun negativeKReturnsInvalidCode() {

@@ -70,7 +70,7 @@ object PileWeightCode {
     const val ERR_OK = OK
     /** 样本列表为空，无可排序对象。 */
     const val ERR_EMPTY = 1
-    /** 样本含 NaN，无法归一化。 */
+    /** 样本含非有限值（NaN 或 ±Infinity），无法归一化。 */
     const val ERR_NAN = 2
     /** TopK 为负，截断口径非法。 */
     const val ERR_INVALID_K = 3
