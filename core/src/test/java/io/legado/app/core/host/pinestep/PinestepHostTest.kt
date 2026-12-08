@@ -132,6 +132,16 @@ class PinestepHostTest {
     }
 
     @Test
+    fun `infinite width fails`() {
+        val h = host()
+        inspect(h, listOf(1.0, Double.POSITIVE_INFINITY), 2, 0)
+        assertEquals(StepMark.INVALID, h.lastMark)
+        assertEquals(StepStage.Failed, h.stage)
+        assertEquals(1, h.reasonCode)
+        assertEquals(1, h.stats.invalidCount)
+    }
+
+    @Test
     fun `stage count zero fails`() {
         val h = host()
         inspect(h, listOf(1.0, 1.0), 0, 0)

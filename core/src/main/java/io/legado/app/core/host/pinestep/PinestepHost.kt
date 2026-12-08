@@ -96,7 +96,7 @@ class PinestepHost {
             stage = StepStage.Failed
             return state
         }
-        if (widths.any { it.isNaN() || it < 0.0 }) {
+        if (widths.any { !it.isFinite() || it < 0.0 }) {
             stats = stats.copy(invalidCount = stats.invalidCount + 1)
             lastMark = StepMark.INVALID
             lastHint = "pinestep-invalid-width"

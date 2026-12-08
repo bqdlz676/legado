@@ -10,7 +10,7 @@ package io.legado.app.core.host.pinestep
 
 /**
  * 阶段归因：READY 切分正常；EMPTY_SEQUENCE 年轮序列为空；TOTAL_ZERO 累计宽度为零；
- * INVALID 入参非法（负值/NaN 宽度、阶段数越界、查询环越界）。
+ * INVALID 入参非法（负值/非有限宽度、阶段数越界、查询环越界）。
  */
 enum class StepReason {
     READY,
