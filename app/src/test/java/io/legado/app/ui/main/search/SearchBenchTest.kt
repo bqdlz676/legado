@@ -1,5 +1,6 @@
 package io.legado.app.ui.main.search
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import io.legado.app.SlowBenchTest
@@ -32,8 +33,8 @@ class SearchBenchTest {
     @Test
     fun `兜底路径不抛异常且返回安全空结果`() {
         // 空候选 + 空查询 + 离线归约，全部必须安全回落，不抛异常。
-        assertTrue(SearchMatcher.rank(emptyList(), "春秋").isEmpty())
-        assertTrue(SearchMatcher.rank(emptyList(), "").isEmpty())
+        assertEquals(emptyList<SearchResultItem>(), SearchMatcher.rank(emptyList(), "春秋"))
+        assertEquals(emptyList<SearchResultItem>(), SearchMatcher.rank(emptyList(), ""))
 
         var state = SearchUiState(lastResults = emptyList())
         state = SearchReducer.reduce(state, SearchIntent.ResultsReady(emptyList()))
@@ -41,7 +42,7 @@ class SearchBenchTest {
 
         state = SearchReducer.reduce(state, SearchIntent.Offline)
         val offline = state.loadState as SearchLoadState.Offline
-        assertTrue(offline.cached.isEmpty())
+        assertEquals(emptyList<SearchResultItem>(), offline.cached)
 
         state = SearchReducer.reduce(state, SearchIntent.Retry)
         // 空查询重试按契约回落空闲态（与 SearchReducerTest 一致），不崩、安全空结果。

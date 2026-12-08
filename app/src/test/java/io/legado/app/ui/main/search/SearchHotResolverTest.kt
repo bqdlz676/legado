@@ -67,6 +67,6 @@ class SearchHotResolverTest {
             history = listOf("   "),
         )
         assertEquals(SearchHotSource.SEED, resolved.source)
-        assertTrue(resolved.keys.isNotEmpty())
+        assertEquals(SearchHotResolver.SEED_KEYS.take(SearchTokens.HOT_LIMIT), resolved.keys)
     }
 }
