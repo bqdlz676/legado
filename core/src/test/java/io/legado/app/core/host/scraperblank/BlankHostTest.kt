@@ -165,4 +165,21 @@ class BlankHostTest {
         assertEquals(2, audit.summary.total)
         assertTrue(audit.areaBand.isNotEmpty())
     }
+
+    // 主路径：正常样本三项在区间内，归并值原样透传不改动。
+    @Test
+    fun `normal sample keeps three merged values as given`() {
+        val model = host.resolve(BlankInput(2.0, 2.0, 0.40))
+        assertEquals(2.0, model.areaSafe, 1e-9)
+        assertEquals(2.0, model.thickSafe, 1e-9)
+        assertEquals(0.40, model.moistSafe, 1e-9)
+    }
+
+    // 边界：厚度 9.0 钳到上限 8.0，含水率 0.99 钳到上限 0.85。
+    @Test
+    fun `over-range thick and moisture clamp to upper bounds`() {
+        val model = host.resolve(BlankInput(2.0, 9.0, 0.99))
+        assertEquals(BlankConstants.THICK_MAX, model.thickSafe, 0.0)
+        assertEquals(BlankConstants.MOIST_MAX, model.moistSafe, 0.0)
+    }
 }

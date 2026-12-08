@@ -160,4 +160,25 @@ class ScrollBeatHostTest {
         assertEquals(2, h.stats.stoppedCount)
         assertEquals(BeatMark.STOPPED, h.lastMark)
     }
+
+    // 主路径：抬手后已非惯性，帧节拍落点非法，标记 INVALID，速度不动。
+    @Test
+    fun `tick after release marks invalid and keeps velocity`() {
+        val h = host()
+        h.dispatch(BeatEvent.Clamp(maxPx = 300))
+        h.dispatch(BeatEvent.Fling(velocityPx = 60f))
+        h.dispatch(BeatEvent.Release)
+        h.dispatch(BeatEvent.Tick(nowMs = 1_000L, dtMs = 16))
+        assertEquals(BeatMark.INVALID, h.lastMark)
+        assertEquals(0f, h.state.velocityPx, 0.0001f)
+    }
+
+    // 边界：可滚范围回零视为未布局，宿主回到 Empty 态。
+    @Test
+    fun `zero range stage falls back to empty`() {
+        val h = host()
+        h.dispatch(BeatEvent.Clamp(maxPx = 100))
+        h.dispatch(BeatEvent.Clamp(maxPx = 0))
+        assertEquals(BeatStage.Empty, h.stage)
+    }
 }
