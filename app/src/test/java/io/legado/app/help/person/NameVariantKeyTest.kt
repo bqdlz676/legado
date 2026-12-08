@@ -3,7 +3,6 @@ package io.legado.app.help.person
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -55,7 +54,7 @@ class NameVariantKeyTest {
     @Test
     fun `空白与零宽项 被剔除`() {
         val dropped = NameVariantKey.distinctByKey(listOf("", " ", "\u3000", "\u200B", "\uFEFF"))
-        assertTrue(dropped.isEmpty())
+        assertEquals(emptyList<String>(), dropped)
     }
 
     @Test
