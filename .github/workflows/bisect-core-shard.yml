@@ -93,13 +93,10 @@ jobs:
           if-no-files-found: error
 
   probe:
-    name: Group run + thread dump at hang
+    name: Cumulative prefix probe (localize trigger class)
     needs: prepare
     runs-on: ubuntu-latest
-    # 已确认：chunk 8 的 16 个类逐个单独跑全部秒级通过（rc=1 是断言失败，不是挂死）。
-    # 说明挂死是"同 JVM 里这批类一起跑"才出现的交互问题。
-    # 本 job 把整组放一起跑，卡住时用 jcmd 打线程栈，直接看是哪个测试/哪行在等。
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -116,10 +113,8 @@ jobs:
           set -euo pipefail
           for H in "${JAVA_HOME_21_X64:-}" "${JAVA_HOME_21_ARM64:-}"; do
             if [ -n "$H" ] && [ -x "$H/bin/java" ]; then
-              echo "JAVA_HOME=$H" >> "$GITHUB_ENV"
-              echo "$H/bin" >> "$GITHUB_PATH"
-              echo "found=true" >> "$GITHUB_OUTPUT"
-              exit 0
+              echo "JAVA_HOME=$H" >> "$GITHUB_ENV"; echo "$H/bin" >> "$GITHUB_PATH"
+              echo "found=true" >> "$GITHUB_OUTPUT"; exit 0
             fi
           done
           echo "found=false" >> "$GITHUB_OUTPUT"
@@ -131,71 +126,54 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Run the suspicious group with restricted JVM memory, dump all JVMs if it stalls
+      - name: Warm compile once (so later runs are test-only)
         run: |
           set -uo pipefail
-          free -m > mem-before.txt; cat /sys/fs/cgroup/memory.max >> mem-before.txt 2>/dev/null || true
-          python3 - <<'PY' > group-filters.txt
+          ./gradlew :core:compileDebugUnitTestKotlin --console=plain --no-daemon --max-workers=2 || true
+
+      - name: Probe cumulative prefixes of the suspicious group
+        run: |
+          set -uo pipefail
+          python3 - <<'PY' > classes-all.txt
           import json
           chunks = json.load(open('chunks.json', encoding='utf-8'))
           for c in chunks:
               for fqcn in c:
                   print(fqcn)
           PY
-          mapfile -t CLASSES < group-filters.txt
-          ARGS=()
-          for c in "${CLASSES[@]}"; do
-            ARGS+=(--tests "$c")
-          done
-          echo "group size: ${#CLASSES[@]}"
-          # 上一轮取证发现：挂死时唯一在烧 CPU 的是 Kotlin 编译守护进程(-Xmx5g, RSS 4G)，
-          # 且 Gradle Test Executor 进程不存在 —— 高度怀疑小内存 runner 上的内存压力/进程被杀。
-          # 本步把各 JVM 堆压小，作为对照实验。
-          export GRADLE_OPTS="-Dorg.gradle.jvmargs=-Xmx1536m -Xms256m -XX:MaxMetaspaceSize=512m"
-          export KOTLIN_DAEMON_OPTS="-Xmx1536m"
-          ./gradlew :core:testDebugUnitTest --console=plain --no-daemon \
-            -Dkotlin.daemon.jvmargs="-Xmx1536m" \
-            --max-workers=2 "${ARGS[@]}" > group.log 2>&1 &
-          GPID=$!
-          START=$(date +%s); DUMPED=0
-          while kill -0 "$GPID" 2>/dev/null; do
-            NOW=$(date +%s); ELAPSED=$((NOW - START))
-            if [ "$ELAPSED" -ge 300 ] && [ "$DUMPED" -eq 0 ]; then
-              DUMPED=1
-              echo "=== 300s 未结束，抓全部 JVM 线程栈 + 内存状态 ==="
-              mkdir -p dumps
-              for P in $(jps -l | awk '$1 ~ /^[0-9]+$/ {print $1}'); do
-                jcmd "$P" Thread.print > "dumps/thread-$P.txt" 2>&1 || true
-                jcmd "$P" VM.flags > "dumps/flags-$P.txt" 2>&1 || true
-              done
-              jps -lv > dumps/jps.txt 2>&1 || true
-              free -m > dumps/mem-at-dump.txt 2>&1 || true
-              cat /sys/fs/cgroup/memory.events >> dumps/mem-at-dump.txt 2>&1 || true
-              cat /sys/fs/cgroup/memory.peak >> dumps/mem-at-dump.txt 2>&1 || true
-              (dmesg -T 2>/dev/null | tail -40 || true) > dumps/dmesg.txt
-              ps -eo pid,etime,pcpu,rss,args --sort=-pcpu | head -20 > dumps/ps.txt 2>&1 || true
-              tail -40 group.log > dumps/group-tail.txt || true
-            fi
-            if [ "$ELAPSED" -ge 600 ]; then
-              echo "=== 600s 强制结束 ==="
-              kill -9 "$GPID" 2>/dev/null || true
+          mapfile -t ALL < classes-all.txt
+          echo "total ${#ALL[@]}"
+          : > summary.tsv
+          for N in 1 2 3 4 6 8 12 16; do
+            [ "$N" -gt "${#ALL[@]}" ] && break
+            SUBSET=("${ALL[@]:0:$N}")
+            ARGS=()
+            for c in "${SUBSET[@]}"; do ARGS+=(--tests "$c"); done
+            echo "=== PREFIX $N classes: last=${SUBSET[$((N-1))]} $(date -u +%H:%M:%S)"
+            set +e
+            timeout --signal=KILL 240 ./gradlew :core:testDebugUnitTest --console=plain \
+              --no-daemon --max-workers=2 "${ARGS[@]}" > "prefix-$N.log" 2>&1
+            rc=$?
+            set -e
+            echo "=== PREFIX $N rc=$rc $(date -u +%H:%M:%S)"
+            printf '%s\t%s\t%s\n' "$N" "$rc" "${SUBSET[$((N-1))]}" >> summary.tsv
+            if [ "$rc" -ne 0 ] && [ "$rc" -ne 1 ]; then
+              echo "::error title=HANG at prefix $N::挂死/异常，新增类 ${SUBSET[$((N-1))]}"
               break
             fi
-            sleep 5
           done
-          wait "$GPID" 2>/dev/null || true
-          echo "=== group run finished, elapsed=$(( $(date +%s) - START ))s ==="
-          free -m > mem-after.txt
-          tail -60 group.log
+          echo "==== SUMMARY ===="; cat summary.tsv
+          echo "==== 已产生的测试 XML ====";
+          find core/build/test-results -name '*.xml' 2>/dev/null | sed 's#.*/##' | sort | head -40 || true
+          echo "==== JVM 崩溃日志 ====";
+          find . /tmp /home/runner -maxdepth 3 -name 'hs_err_pid*.log' 2>/dev/null | head -5 || true
 
-      - name: Upload group log and dumps
+      - name: Upload prefix logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: group-dumps
+          name: prefix-logs
           path: |
-            group.log
-            mem-before.txt
-            mem-after.txt
-            dumps/
+            summary.tsv
+            prefix-*.log
           if-no-files-found: warn
