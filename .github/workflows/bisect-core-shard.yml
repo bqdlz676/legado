@@ -131,9 +131,10 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Run the suspicious group together, dump threads if it stalls
+      - name: Run the suspicious group with restricted JVM memory, dump all JVMs if it stalls
         run: |
           set -uo pipefail
+          free -m > mem-before.txt; cat /sys/fs/cgroup/memory.max >> mem-before.txt 2>/dev/null || true
           python3 - <<'PY' > group-filters.txt
           import json
           chunks = json.load(open('chunks.json', encoding='utf-8'))
@@ -147,29 +148,36 @@ jobs:
             ARGS+=(--tests "$c")
           done
           echo "group size: ${#CLASSES[@]}"
-          ./gradlew :core:testDebugUnitTest --console=plain --no-daemon "${ARGS[@]}" \
-            > group.log 2>&1 &
+          # 上一轮取证发现：挂死时唯一在烧 CPU 的是 Kotlin 编译守护进程(-Xmx5g, RSS 4G)，
+          # 且 Gradle Test Executor 进程不存在 —— 高度怀疑小内存 runner 上的内存压力/进程被杀。
+          # 本步把各 JVM 堆压小，作为对照实验。
+          export GRADLE_OPTS="-Dorg.gradle.jvmargs=-Xmx1536m -Xms256m -XX:MaxMetaspaceSize=512m"
+          export KOTLIN_DAEMON_OPTS="-Xmx1536m"
+          ./gradlew :core:testDebugUnitTest --console=plain --no-daemon \
+            -Dkotlin.daemon.jvmargs="-Xmx1536m" \
+            --max-workers=2 "${ARGS[@]}" > group.log 2>&1 &
           GPID=$!
-          echo "gradle pid=$GPID"
-          START=$(date +%s)
-          DUMPED=0
+          START=$(date +%s); DUMPED=0
           while kill -0 "$GPID" 2>/dev/null; do
             NOW=$(date +%s); ELAPSED=$((NOW - START))
             if [ "$ELAPSED" -ge 300 ] && [ "$DUMPED" -eq 0 ]; then
               DUMPED=1
-              echo "=== 300s 未结束，抓线程栈 ==="
+              echo "=== 300s 未结束，抓全部 JVM 线程栈 + 内存状态 ==="
               mkdir -p dumps
-              for P in $(jps -l | awk '$2 !~ /GradleDaemon|GradleWrapperMain|Jps/ {print $1}'); do
-                echo "--- jcmd $P Thread.print ---"
+              for P in $(jps -l | awk '$1 ~ /^[0-9]+$/ {print $1}'); do
                 jcmd "$P" Thread.print > "dumps/thread-$P.txt" 2>&1 || true
-                jcmd "$P" GC.class_histogram > "dumps/histo-$P.txt" 2>&1 || true
+                jcmd "$P" VM.flags > "dumps/flags-$P.txt" 2>&1 || true
               done
               jps -lv > dumps/jps.txt 2>&1 || true
-              ps -eo pid,etime,pcpu,rss,args --sort=-pcpu | head -40 > dumps/ps.txt 2>&1 || true
-              tail -60 group.log > dumps/group-tail.txt || true
+              free -m > dumps/mem-at-dump.txt 2>&1 || true
+              cat /sys/fs/cgroup/memory.events >> dumps/mem-at-dump.txt 2>&1 || true
+              cat /sys/fs/cgroup/memory.peak >> dumps/mem-at-dump.txt 2>&1 || true
+              (dmesg -T 2>/dev/null | tail -40 || true) > dumps/dmesg.txt
+              ps -eo pid,etime,pcpu,rss,args --sort=-pcpu | head -20 > dumps/ps.txt 2>&1 || true
+              tail -40 group.log > dumps/group-tail.txt || true
             fi
-            if [ "$ELAPSED" -ge 900 ]; then
-              echo "=== 900s 强制结束 ==="
+            if [ "$ELAPSED" -ge 600 ]; then
+              echo "=== 600s 强制结束 ==="
               kill -9 "$GPID" 2>/dev/null || true
               break
             fi
@@ -177,7 +185,8 @@ jobs:
           done
           wait "$GPID" 2>/dev/null || true
           echo "=== group run finished, elapsed=$(( $(date +%s) - START ))s ==="
-          tail -80 group.log
+          free -m > mem-after.txt
+          tail -60 group.log
 
       - name: Upload group log and dumps
         if: always()
@@ -186,5 +195,7 @@ jobs:
           name: group-dumps
           path: |
             group.log
+            mem-before.txt
+            mem-after.txt
             dumps/
           if-no-files-found: warn
