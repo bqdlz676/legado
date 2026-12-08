@@ -124,4 +124,19 @@ class TimereadHostTest {
         assertEquals(1, snap["estimatedCount"])
         assertEquals(0, snap["rejectedCount"])
     }
+
+    // 主路径：速度恰为下限 1 等号，合法不判失败，产出章节结论。
+    @Test
+    fun `speed equal min accepted lower bound`() {
+        val h = estimate(listOf(ReadRule(0, 60)), speed = MIN_SPEED)
+        assertTrue(h.stage != ReadStage.Failed)
+        assertEquals(1, h.state.entries.size)
+    }
+
+    // 边界：速度恰在稳读上界 249 等号，归稳读档，不归快读。
+    @Test
+    fun `band steady at steady band max equal`() {
+        val h = estimate(listOf(ReadRule(0, 90)), speed = STEADY_BAND_MAX)
+        assertEquals(SpeedBand.STEADY, h.state.entries.first().band)
+    }
 }
