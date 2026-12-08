@@ -3,7 +3,7 @@
 package io.legado.app.core.host.beamdropstep
 
 // 分阶汇总结果：分布用 LinkedHashMap 保工序/档级顺序，便于台账逐档对照。
-data class BeamDropStepStats(
+data class BeamDropStepSummary(
     val total: Int,                          // 入注总条数
     val valid: Int,                          // 错误码为 OK 的条数
     val invalid: Int,                        // 非法条数
@@ -19,7 +19,7 @@ class BeamDropStepStats {
 
     // 汇总入口：合法条进工序/档级双分布，非法条只计总数与有效率；
     // 为什么双分布分开：工序回答“做到哪一步”，档级回答“刻多细”，两轴不能合并。
-    fun summarize(models: List<BeamDropStepModel>): BeamDropStepStats {
+    fun summarize(models: List<BeamDropStepModel>): BeamDropStepSummary {
         val total = models.size
         val stageTally = LinkedHashMap<Int, Int>()
         val tierTally = LinkedHashMap<Int, Int>()
@@ -50,7 +50,7 @@ class BeamDropStepStats {
         // 有效率：总条数为零时记零，不做除零。
         val validRate = if (total > 0) valid.toDouble() / total else 0.0
 
-        return BeamDropStepStats(
+        return BeamDropStepSummary(
             total = total,
             valid = valid,
             invalid = total - valid,
@@ -76,7 +76,7 @@ class BeamDropStepStats {
     }
 
     // 边界命中占比：供工艺复盘看临界值扎堆程度；空批记零。
-    fun boundaryHitRate(stats: BeamDropStepStats): Double {
+    fun boundaryHitRate(stats: BeamDropStepSummary): Double {
         return if (stats.valid > 0) stats.boundaryHits.toDouble() / stats.valid else 0.0
     }
 

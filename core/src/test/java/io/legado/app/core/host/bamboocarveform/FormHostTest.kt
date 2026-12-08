@@ -115,7 +115,7 @@ class FormHostTest {
 
     @Test
     fun `理想壁厚比利用率取满值`() {
-        val stats = FormStats.assemble(30.0, 4.5, 300.0)
+        val stats = FormStatsCalculator.assemble(30.0, 4.5, 300.0)
         assertEquals(1.0, stats.yield, 1e-9)
     }
 

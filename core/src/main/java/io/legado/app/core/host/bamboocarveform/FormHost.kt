@@ -12,24 +12,24 @@ class FormHost {
     fun analyze(input: FormInput): FormResult {
         val diameterCode = checkDiameter(input.outerDiameter)
         if (diameterCode != FormCode.OK) {
-            return fail(diameterCode, diameterMessage(diameterCode), FormStats.zero())
+            return fail(diameterCode, diameterMessage(diameterCode), FormStatsCalculator.zero())
         }
         val wallCode = checkWall(input.wallThickness)
         if (wallCode != FormCode.OK) {
-            return fail(wallCode, wallMessage(wallCode), FormStats.zero())
+            return fail(wallCode, wallMessage(wallCode), FormStatsCalculator.zero())
         }
         val lengthCode = checkLength(input.segmentLength)
         if (lengthCode != FormCode.OK) {
-            return fail(lengthCode, lengthMessage(lengthCode), FormStats.zero())
+            return fail(lengthCode, lengthMessage(lengthCode), FormStatsCalculator.zero())
         }
-        if (FormStats.innerDiameter(input.outerDiameter, input.wallThickness) <= 0.0) {
+        if (FormStatsCalculator.innerDiameter(input.outerDiameter, input.wallThickness) <= 0.0) {
             return fail(
                 FormCode.ERR_WALL_TOO_THICK,
                 "壁厚不小于半径，内孔被封死，不可作空心刻料",
-                FormStats.zero()
+                FormStatsCalculator.zero()
             )
         }
-        val stats = FormStats.assemble(
+        val stats = FormStatsCalculator.assemble(
             diameter = input.outerDiameter,
             wall = input.wallThickness,
             length = input.segmentLength
@@ -136,7 +136,7 @@ class FormHost {
     /** 直径分档只读查询；直径非有限时回落中段，不抛异常。 */
     fun bandOf(input: FormInput): FormBand {
         if (input.outerDiameter.isFinite()) {
-            return FormStats.diameterBand(input.outerDiameter)
+            return FormStatsCalculator.diameterBand(input.outerDiameter)
         }
         return FormBand.MIDDLE
     }
@@ -144,14 +144,14 @@ class FormHost {
     /** 壁厚合理性只读查询：仅在测算通过且壁厚比落入合理区间时记为稳妥。 */
     fun soundWall(input: FormInput): Boolean {
         val result = analyze(input)
-        return result.code == FormCode.OK && FormStats.wallSound(result.stats.wallRatio)
+        return result.code == FormCode.OK && FormStatsCalculator.wallSound(result.stats.wallRatio)
     }
 
     /** 描述只读查询：通过则返回指标串，退回则返回错误原因。
      *  供界面与日志同源展示，不在此处重新格式化数值。 */
     fun describe(input: FormInput): String {
         val result = analyze(input)
-        return if (result.code == FormCode.OK) FormStats.describe(result.stats) else result.message
+        return if (result.code == FormCode.OK) FormStatsCalculator.describe(result.stats) else result.message
     }
 
     /** 按直径分档计数：三档初始化为零，退回件不计入任何档。

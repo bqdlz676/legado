@@ -65,7 +65,7 @@ class SlipCordStepHost {
 
     /** 边界相邻点：返回各阶上界与下一阶下界，校验等值归属写死。 */
     fun boundaryEdges(): List<Pair<Long, Long>> {
-        val ordered = StepTier.values()
+        val ordered = StepTier.values().asList()
         return ordered.zipWithNext { a, b -> a.maxSlips to b.minSlips }
     }
 
@@ -75,7 +75,7 @@ class SlipCordStepHost {
      * 左值归前一阶，右值归后一阶；例如 9 归册、10 归卷，写死不改。
      */
     fun equalityAnchors(): List<Triple<Long, StepTier, StepTier>> {
-        val ordered = StepTier.values()
+        val ordered = StepTier.values().asList()
         return ordered.zipWithNext { a, b -> Triple(a.maxSlips, a, b) }
     }
 
