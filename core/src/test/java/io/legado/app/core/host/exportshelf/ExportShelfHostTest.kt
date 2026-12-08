@@ -171,4 +171,35 @@ class ExportShelfHostTest {
         val empty = ExportShelfStats.Empty.snapshot()
         assertTrue(empty.values.all { it == 0 })
     }
+
+    @Test
+    fun `JSON 与 TXT 行格式按当前格式渲染`() {
+        val json = hostWith(ExportRow("1", "论语", "孔子弟子"))
+        json.dispatch(ExportShelfEvent.Select("1"))
+        json.dispatch(ExportShelfEvent.SetFormat(ExportFormat.JSON))
+        json.dispatch(ExportShelfEvent.Finish("/backup/shelf.json"))
+        assertEquals("{\"title\":\"论语\",\"author\":\"孔子弟子\"}", json.lastExportLines.single())
+
+        val txt = hostWith(ExportRow("2", "孟子", "孟子"))
+        txt.dispatch(ExportShelfEvent.Select("2"))
+        txt.dispatch(ExportShelfEvent.Finish("/backup/shelf.txt"))
+        assertEquals("孟子 - 孟子", txt.lastExportLines.single())
+    }
+
+    @Test
+    fun `复位保留累计统计快照键完整未知选择不清既有选择`() {
+        val h = hostWith(ExportRow("1", "论语", "孔子弟子"))
+        h.dispatch(ExportShelfEvent.Select("1"))
+        h.dispatch(ExportShelfEvent.Finish("/backup/shelf.txt"))
+        h.dispatch(ExportShelfEvent.Reset)
+        val snap = h.stats.snapshot()
+        assertEquals(6, snap.size)
+        assertEquals(3, snap["eventTotal"])
+        assertEquals(2, snap["successCount"])
+
+        val sel = hostWith(ExportRow("1", "论语", "孔子弟子"))
+        sel.dispatch(ExportShelfEvent.Select("1"))
+        sel.dispatch(ExportShelfEvent.Select("ghost"))
+        assertEquals(setOf("1"), sel.state.selected)
+    }
 }

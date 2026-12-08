@@ -185,4 +185,43 @@ class FanleafblankHostTest {
         )
         assertEquals(BLANK_OVERSIZE, FanleafblankStats().dominantCase(results))
     }
+
+    @Test
+    fun `补录队列按优先级升序首位与待补条数`() {
+        val results = host.evaluateAll(
+            listOf(
+                FanleafblankInput(0, 150.0, 90.0),
+                FanleafblankInput(12, 0.0, 90.0),
+                FanleafblankInput(12, 150.0, 90.0),
+            ),
+        )
+        val stats = FanleafblankStats()
+        val queue = stats.repairQueue(results)
+        assertEquals(2, queue.size)
+        assertEquals(BLANK_EMPTY_BONES, queue.first().code)
+        assertEquals(BLANK_ZERO_LENGTH, queue[1].code)
+        assertEquals(BLANK_EMPTY_BONES, stats.firstInQueue(results)!!.code)
+        assertEquals(2, stats.pendingCount(results))
+        assertEquals(setOf("empty_bones", "zero_length"), stats.matchedKeys(results))
+        assertEquals(listOf("空扇骨", "零骨长"), stats.matchedLabels(results))
+    }
+
+    @Test
+    fun `健康占比优先级阈值与按优先级归组`() {
+        val results = host.evaluateAll(
+            listOf(
+                FanleafblankInput(0, 150.0, 90.0),
+                FanleafblankInput(12, 0.0, 90.0),
+                FanleafblankInput(12, 150.0, 90.0),
+            ),
+        )
+        val stats = FanleafblankStats()
+        val report = stats.summarize(results)
+        assertEquals(1.0 / 3.0, report.healthyRatio, 1e-9)
+        assertEquals(1, stats.queueWithinPriority(results, 1).size)
+        assertEquals(2, stats.queueWithinPriority(results, 2).size)
+        assertEquals(mapOf(1 to 1, 2 to 1), stats.pendingByPriority(results))
+        assertTrue(host.healthySample(results).size == 1)
+        assertEquals(1, host.healthyCount(results))
+    }
 }

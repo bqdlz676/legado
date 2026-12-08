@@ -15,8 +15,10 @@ class FanbladestepHost {
     private var splitCount: Int = 0
     private var cleanCount: Int = 0
 
+    /** 当前落定报告只读快照：上层取当前帧注记，经此出口读，不直接碰内部可变累计。 */
     fun report(): StepReport = report
 
+    /** 聚合统计只读出口：计数由宿主在判阶时累加带入，读取时不再重算区间与速率。 */
     fun stats(): FanbladestepStats = report.toStats(
         classifyCount = classifyCount,
         invalidCount = invalidCount,

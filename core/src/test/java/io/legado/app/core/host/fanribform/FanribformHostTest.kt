@@ -173,4 +173,52 @@ class FanribformHostTest {
         assertEquals(1, report.errorTally[FANRIB_OK])
         assertEquals(1, report.errorTally[FANRIB_ERR_BONE_COUNT])
     }
+
+    @Test
+    fun `骨数占比加裁面积股距轮廓与单列校验`() {
+        assertEquals(1.0, host.boneCountRatio(64), 1e-9)
+        assertEquals(0.0, host.boneCountRatio(0), 1e-9)
+        assertEquals(12.0 / 64.0, host.boneCountRatio(12), 1e-9)
+        assertEquals(0.0, host.paperAreaWithAllowance(0.0), 1e-9)
+        assertEquals(31415.9265 * 1.08, host.paperAreaWithAllowance(10000.0 * PI), 1e-3)
+        assertEquals(100.0 * PI / 20.0, host.arcPerBone(100.0 * PI, 20), 1e-6)
+        assertEquals(host.arcPerBone(100.0 * PI, 20), host.arcSpacing(100.0 * PI, 20), 1e-12)
+        assertEquals(2.0 * 200.0 + 100.0 * PI, host.outlineLength(200.0, 100.0 * PI), 1e-6)
+        assertTrue(host.checkBoneCount(32))
+        assertFalse(host.checkBoneCount(1))
+        assertTrue(host.checkBoneLength(100.0))
+        assertFalse(host.checkBoneLength(5.0))
+        assertTrue(host.checkAngle(90.0))
+        assertFalse(host.checkAngle(0.0))
+        val spec = host.toSpec(FanribformInput(20, 200.0, 90.0))
+        assertTrue(spec.feasible)
+        assertEquals("n20-l200.0-a90.0", spec.slug)
+    }
+
+    @Test
+    fun `骨数档位疏匀密待定`() {
+        assertEquals("待定", fanribDensityLabel(1))
+        assertEquals("疏骨", fanribDensityLabel(16))
+        assertEquals("匀骨", fanribDensityLabel(32))
+        assertEquals("密骨", fanribDensityLabel(64))
+    }
+
+    @Test
+    fun `台账均值极值分组与有效标签`() {
+        val entries = listOf(
+            FanribformEntry("a", FanribformInput(20, 200.0, 90.0), host.evaluate(FanribformInput(20, 200.0, 90.0))),
+            FanribformEntry("b", FanribformInput(1, 120.0, 90.0), host.evaluate(FanribformInput(1, 120.0, 90.0))),
+        )
+        val stats = FanribformStats()
+        assertEquals(200.0, stats.averageBoneLength(entries), 1e-9)
+        assertEquals(20.0, stats.averageBoneCount(entries), 1e-9)
+        assertEquals("a", stats.largestArea(entries)!!.label)
+        assertEquals("a", stats.thinnestBundle(entries)!!.label)
+        assertEquals("a", stats.widestArc(entries)!!.label)
+        assertEquals(10000.0 * PI / 20.0, stats.areaPerBone(entries), 1e-3)
+        assertEquals(listOf("a"), stats.validLabels(entries))
+        assertEquals(1, stats.groupByLengthBand(entries)["middle"]!!.size)
+        assertEquals(29.44, stats.totalClosedThickness(entries), 1e-6)
+        assertTrue(stats.errorReasons(stats.summarize(entries).errorTally).isNotEmpty())
+    }
 }
