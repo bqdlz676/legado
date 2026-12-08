@@ -76,12 +76,8 @@ class ShelfpedimentHost {
             recorder.recordIdempotent()
         }
         height = clampedValue
-        val crushed = effectivePitch() < CRUSH_THRESHOLD
-        if (crushed) {
-            recorder.recordCrushed()
-            everCrushed = true
-        }
-        return publish(mark(repeat, crushed, wasClamped), null)
+        // 压塌由坡度闸门决定；楣高事件只回读快照标记，不重复累计压塌计数，避免同态双计。
+        return publish(mark(repeat, false, wasClamped), null)
     }
 
     private fun onSetPitch(raw: Int): PedimentResult {

@@ -214,4 +214,16 @@ class ShelfCrepidoma2HostTest {
         assertEquals(Shelfcrepidoma2Stage.Empty, h.stage)
         assertEquals(2, h.stats.rejectedCount)
     }
+
+    @Test
+    fun `repeated steps event does not re-count buried`() {
+        val h = ShelfCrepidoma2Host()
+        h.dispatch(Shelfcrepidoma2Event.SetSteps(4))
+        h.dispatch(Shelfcrepidoma2Event.SetPlatform(200))
+        assertTrue(h.state.buried)
+        assertEquals(1, h.stats.buriedCount)
+        h.dispatch(Shelfcrepidoma2Event.SetSteps(5))
+        assertTrue(h.state.buried)
+        assertEquals(1, h.stats.buriedCount)
+    }
 }

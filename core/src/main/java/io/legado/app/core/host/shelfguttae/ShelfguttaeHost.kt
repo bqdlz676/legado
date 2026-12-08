@@ -140,18 +140,12 @@ class ShelfguttaeHost {
         recomputeOrder()
         // 溅散由垂距闸门判定；水滴数事件只回读快照标记，不重复累计溅散计数，避免同态双计。
         splashing = depth < SPLASH_GATE
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = ShelfguttaeMark.CLAMPED
-            }
-            splashing -> {
-                degraded = true
-                stats = stats.copy(splashingCount = stats.splashingCount + 1)
-                lastMark = ShelfguttaeMark.SPLASHING
-            }
-            else -> lastMark = ShelfguttaeMark.PLAIN
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = ShelfguttaeMark.CLAMPED
+        } else {
+            lastMark = ShelfguttaeMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

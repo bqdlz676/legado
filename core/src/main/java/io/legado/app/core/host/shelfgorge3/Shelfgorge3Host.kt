@@ -124,16 +124,12 @@ class ShelfGorge3Host {
         flutes = flutesClamped
         flutesSet = true
         recompute()
+        // 钝口由扫掠深度闸门决定；槽数事件只回读快照标记，不重复累计钝口计数，避免同态双计。
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (blunt) {
-            degraded = true
-            stats = stats.copy(bluntCount = stats.bluntCount + 1)
-        }
         lastMark = when {
-            blunt -> Shelfgorge3Mark.BLUNT
             clamped -> Shelfgorge3Mark.CLAMPED
             else -> Shelfgorge3Mark.PLAIN
         }

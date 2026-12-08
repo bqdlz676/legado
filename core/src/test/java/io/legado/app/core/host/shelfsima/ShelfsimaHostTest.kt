@@ -188,4 +188,16 @@ class ShelfsimaHostTest {
         assertEquals(30f, h.state.spec.transitionMm, 1e-4f)
         assertEquals(0, h.stats.clampedCount)
     }
+
+    @Test
+    fun `repeated depth event does not re-count chipped`() {
+        val h = ShelfsimaHost()
+        h.dispatch(ShelfsimaEvent.SetDepth(30f))
+        h.dispatch(ShelfsimaEvent.SetTransition(5f))
+        assertTrue(h.state.chipped)
+        assertEquals(1, h.stats.chippedCount)
+        h.dispatch(ShelfsimaEvent.SetDepth(31f))
+        assertTrue(h.state.chipped)
+        assertEquals(1, h.stats.chippedCount)
+    }
 }

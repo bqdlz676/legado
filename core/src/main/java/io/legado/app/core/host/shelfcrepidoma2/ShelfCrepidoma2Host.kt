@@ -129,16 +129,12 @@ class ShelfCrepidoma2Host {
         steps = stepsClamped
         stepsSet = true
         recompute()
+        // 埋没由台座宽闸门决定；级数事件只回读快照标记，不重复累计埋没计数，避免同态双计。
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (buried) {
-            degraded = true
-            stats = stats.copy(buriedCount = stats.buriedCount + 1)
-        }
         lastMark = when {
-            buried -> Shelfcrepidoma2Mark.BURIED
             clamped -> Shelfcrepidoma2Mark.CLAMPED
             else -> Shelfcrepidoma2Mark.PLAIN
         }

@@ -151,11 +151,7 @@ class ShelfrelicHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfrelicMark.CLAMPED
             }
-            computeRarity() > LOCK_THRESHOLD -> {
-                degraded = true
-                stats = stats.copy(lockedCount = stats.lockedCount + 1)
-                lastMark = ShelfrelicMark.LOCKED
-            }
+            // 上锁由珍本占比收口在册数事件；总数事件只回读快照标记，不重复累计上锁计数，避免同态双计。
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
                 lastMark = ShelfrelicMark.IDEMPOTENT

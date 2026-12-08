@@ -163,4 +163,16 @@ class ShelfrelicHostTest {
         assertEquals(10, h.state.spec.relicCount)
         assertEquals(0, h.stats.clampedCount)
     }
+
+    @Test
+    fun `repeated total event does not re-count locked`() {
+        val h = ShelfrelicHost()
+        h.dispatch(ShelfrelicEvent.SetTotal(10))
+        h.dispatch(ShelfrelicEvent.SetRelic(4))
+        assertTrue(h.state.locked)
+        assertEquals(1, h.stats.lockedCount)
+        h.dispatch(ShelfrelicEvent.SetTotal(8))
+        assertTrue(h.state.locked)
+        assertEquals(1, h.stats.lockedCount)
+    }
 }

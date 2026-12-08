@@ -140,18 +140,12 @@ class ShelfplatbandHost {
         recomputeDivision()
         // 偏斜由层级闸门判定：带宽事件只回读快照标记，不重复累计偏斜计数，避免同态双计。
         skewed = layers > SKEW_GATE
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = ShelfplatbandMark.CLAMPED
-            }
-            skewed -> {
-                degraded = true
-                stats = stats.copy(skewedCount = stats.skewedCount + 1)
-                lastMark = ShelfplatbandMark.SKEWED
-            }
-            else -> lastMark = ShelfplatbandMark.PLAIN
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = ShelfplatbandMark.CLAMPED
+        } else {
+            lastMark = ShelfplatbandMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

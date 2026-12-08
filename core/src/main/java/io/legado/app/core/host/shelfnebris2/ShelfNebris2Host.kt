@@ -135,20 +135,14 @@ class ShelfNebris2Host {
         rawPatch = n
         patchKnown = true
 
-        // 破碎判定只在展幅 setter 回读；片数未配展幅时保留当前 ragged，避免空数据误报。
+        // 破碎判定只在展幅 setter 回读；片数事件保留当前 ragged 快照标记，不重复累计破碎计数，避免同态双计。
         recomputeDrape()
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = ShelfNebris2Mark.CLAMPED
-            }
-            ragged -> {
-                degraded = true
-                stats = stats.copy(raggedCount = stats.raggedCount + 1)
-                lastMark = ShelfNebris2Mark.RAGGED
-            }
-            else -> lastMark = ShelfNebris2Mark.PLAIN
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = ShelfNebris2Mark.CLAMPED
+        } else {
+            lastMark = ShelfNebris2Mark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

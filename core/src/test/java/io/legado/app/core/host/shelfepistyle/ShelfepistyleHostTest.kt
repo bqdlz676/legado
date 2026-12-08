@@ -215,4 +215,20 @@ class ShelfepistyleHostTest {
         assertEquals(1200, h.state.spec.architraveMm)
         assertEquals(0, h.stats.clampedCount)
     }
+
+    @Test
+    fun `repeated column or diameter event does not re-count overload`() {
+        val h = host()
+        h.dispatch(ShelfepistyleEvent.SetColumns(2))
+        h.dispatch(ShelfepistyleEvent.SetDiameter(200))
+        h.dispatch(ShelfepistyleEvent.SetArchitrave(1200))
+        assertTrue(h.state.overloaded)
+        assertEquals(1, h.stats.overloadedCount)
+        h.dispatch(ShelfepistyleEvent.SetDiameter(210))
+        assertTrue(h.state.overloaded)
+        assertEquals(1, h.stats.overloadedCount)
+        h.dispatch(ShelfepistyleEvent.SetColumns(3))
+        assertTrue(h.state.overloaded)
+        assertEquals(1, h.stats.overloadedCount)
+    }
 }

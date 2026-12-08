@@ -129,19 +129,14 @@ class ShelfmutuleHost {
         rawInset = insetMm
 
         recomputeBearing()
+        // 脱空由嵌墙深闸门决定；托块事件只回读快照标记，不重复累计脱空计数，避免同态双计。
         hollow = insetKnown && insetMm < HOLLOW_THRESHOLD
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = ShelfmutuleMark.CLAMPED
-            }
-            hollow -> {
-                degraded = true
-                stats = stats.copy(hollowCount = stats.hollowCount + 1)
-                lastMark = ShelfmutuleMark.HOLLOW
-            }
-            else -> lastMark = ShelfmutuleMark.PLAIN
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = ShelfmutuleMark.CLAMPED
+        } else {
+            lastMark = ShelfmutuleMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

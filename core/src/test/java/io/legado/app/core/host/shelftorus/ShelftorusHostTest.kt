@@ -162,4 +162,16 @@ class ShelftorusHostTest {
         val emptySnap = ShelftorusStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `repeated diameter event does not re-count misaligned`() {
+        val h = ShelftorusHost()
+        h.dispatch(ShelftorusEvent.SetDiameter(40f))
+        h.dispatch(ShelftorusEvent.SetSegments(41))
+        assertTrue(h.state.misaligned)
+        assertEquals(1, h.stats.misalignedCount)
+        h.dispatch(ShelftorusEvent.SetDiameter(41f))
+        assertTrue(h.state.misaligned)
+        assertEquals(1, h.stats.misalignedCount)
+    }
 }

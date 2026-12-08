@@ -183,4 +183,16 @@ class ShelfcatillusHostTest {
         assertEquals(20, h.state.spec.axleMm)
         assertEquals(0, h.stats.clampedCount)
     }
+
+    @Test
+    fun `repeated dia event does not re-count jamming`() {
+        val h = ShelfcatillusHost()
+        h.dispatch(CatillusEvent.SetDia(20))
+        h.dispatch(CatillusEvent.SetAxle(1))
+        assertTrue(h.state.jamming)
+        assertEquals(1, h.stats.jammingCount)
+        h.dispatch(CatillusEvent.SetDia(15))
+        assertTrue(h.state.jamming)
+        assertEquals(1, h.stats.jammingCount)
+    }
 }

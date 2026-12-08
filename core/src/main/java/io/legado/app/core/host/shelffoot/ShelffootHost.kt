@@ -130,19 +130,14 @@ class ShelffootHost {
         rawPad = t
 
         recomputeMargin()
+        // 需调平由坡度闸门收口；脚垫事件只回读快照标记，不重复累计调平计数，避免同态双计。
         needsLeveling = levelMargin < LEVEL_THRESHOLD
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = ShelffootMark.CLAMPED
-            }
-            needsLeveling -> {
-                degraded = true
-                stats = stats.copy(needsLevelingCount = stats.needsLevelingCount + 1)
-                lastMark = ShelffootMark.NEEDS_LEVELING
-            }
-            else -> lastMark = ShelffootMark.PLAIN
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = ShelffootMark.CLAMPED
+        } else {
+            lastMark = ShelffootMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

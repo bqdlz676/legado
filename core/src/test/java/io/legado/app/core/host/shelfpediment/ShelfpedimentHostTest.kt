@@ -201,4 +201,16 @@ class ShelfpedimentHostTest {
         assertEquals(60, result.state.spec.pitchDeg)
         assertEquals(0, host.stats().clamped.toInt())
     }
+
+    @Test
+    fun `repeated height event does not re-count crushed`() {
+        val host = ShelfpedimentHost()
+        host.accept(PedimentEvent.SetHeight(450f))
+        host.accept(PedimentEvent.SetPitch(8))
+        assertTrue(host.state().crushed)
+        assertEquals(1, host.stats().crushed.toInt())
+        host.accept(PedimentEvent.SetHeight(460f))
+        assertTrue(host.state().crushed)
+        assertEquals(1, host.stats().crushed.toInt())
+    }
 }

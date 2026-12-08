@@ -193,4 +193,16 @@ class ShelffootHostTest {
         assertEquals(5f, h.state.spec.floorSlopeDeg, 1e-4f)
         assertEquals(0, h.stats.clampedCount)
     }
+
+    @Test
+    fun `repeated pad event does not re-count leveling`() {
+        val h = ShelffootHost()
+        h.dispatch(ShelffootEvent.SetPad(0f))
+        h.dispatch(ShelffootEvent.SetSlope(5f))
+        assertTrue(h.state.needsLeveling)
+        assertEquals(1, h.stats.needsLevelingCount)
+        h.dispatch(ShelffootEvent.SetPad(1f))
+        assertTrue(h.state.needsLeveling)
+        assertEquals(1, h.stats.needsLevelingCount)
+    }
 }

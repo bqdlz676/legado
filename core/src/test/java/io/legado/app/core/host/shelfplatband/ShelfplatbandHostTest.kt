@@ -212,4 +212,16 @@ class ShelfplatbandHostTest {
         assertEquals(5, h.state.spec.mouldingLayers)
         assertEquals(0, h.stats.clampedCount)
     }
+
+    @Test
+    fun `repeated width event does not re-count skewed`() {
+        val h = ShelfplatbandHost()
+        h.dispatch(ShelfplatbandEvent.SetWidth(100f))
+        h.dispatch(ShelfplatbandEvent.SetLayers(4))
+        assertTrue(h.state.skewed)
+        assertEquals(1, h.stats.skewedCount)
+        h.dispatch(ShelfplatbandEvent.SetWidth(110f))
+        assertTrue(h.state.skewed)
+        assertEquals(1, h.stats.skewedCount)
+    }
 }

@@ -125,17 +125,13 @@ class ShelfsimaHost {
         depth = depthClamped
         depthSet = true
         recompute()
+        // 崩边由过渡厚度×倍率闸门判定；弧深事件只回读快照标记，不重复累计崩边计数，避免同态双计。
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (chipped) {
-            degraded = true
-            stats = stats.copy(chippedCount = stats.chippedCount + 1)
-        }
         lastMark = when {
             clamped -> ShelfsimaMark.CLAMPED
-            chipped -> ShelfsimaMark.CHIPPED
             else -> ShelfsimaMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

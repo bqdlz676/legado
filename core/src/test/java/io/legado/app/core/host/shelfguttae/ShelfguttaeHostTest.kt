@@ -214,4 +214,16 @@ class ShelfguttaeHostTest {
         assertEquals(25f, h.state.spec.dropDepthMm, 1e-4f)
         assertEquals(0, h.stats.clampedCount)
     }
+
+    @Test
+    fun `repeated count event does not re-count splashing`() {
+        val h = ShelfguttaeHost()
+        h.dispatch(ShelfguttaeEvent.SetCount(18))
+        h.dispatch(ShelfguttaeEvent.SetDepth(2.9f))
+        assertTrue(h.state.splashing)
+        assertEquals(1, h.stats.splashingCount)
+        h.dispatch(ShelfguttaeEvent.SetCount(19))
+        assertTrue(h.state.splashing)
+        assertEquals(1, h.stats.splashingCount)
+    }
 }

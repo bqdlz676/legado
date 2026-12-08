@@ -183,4 +183,16 @@ class ShelfmutuleHostTest {
         assertEquals(120f, h.state.spec.insetMm, 1e-4f)
         assertEquals(0, h.stats.clampedCount)
     }
+
+    @Test
+    fun `repeated blocks event does not re-count hollow`() {
+        val h = ShelfmutuleHost()
+        h.dispatch(ShelfmutuleEvent.SetBlocks(10))
+        h.dispatch(ShelfmutuleEvent.SetInset(29f))
+        assertTrue(h.state.hollow)
+        assertEquals(1, h.stats.hollowCount)
+        h.dispatch(ShelfmutuleEvent.SetBlocks(11))
+        assertTrue(h.state.hollow)
+        assertEquals(1, h.stats.hollowCount)
+    }
 }
