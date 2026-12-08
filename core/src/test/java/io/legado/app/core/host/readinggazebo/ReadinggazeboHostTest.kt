@@ -156,4 +156,21 @@ class ReadinggazeboHostTest {
         val emptySnap = ReadinggazeboStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设亭宽 + 设柱距两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadinggazeboHost()
+        h.dispatch(ReadinggazeboEvent.SetPavilion(600f))
+        h.dispatch(ReadinggazeboEvent.SetPost(240f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设亭宽 600、柱距未设取 0，通透度 = (600−0)/600 = 1.0。
+    @Test
+    fun `pavilion only blends zero post part`() {
+        val h = ReadinggazeboHost()
+        h.dispatch(ReadinggazeboEvent.SetPavilion(600f))
+        assertEquals(1f, h.state.openness, 1e-4f)
+    }
 }

@@ -167,4 +167,22 @@ class ReadinggazophylaciumHostTest {
         val emptySnap = ReadinggazophylaciumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设柜匣 + 设锁检两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadinggazophylaciumHost()
+        h.dispatch(ReadinggazophylaciumEvent.SetChests(48))
+        h.dispatch(ReadinggazophylaciumEvent.SetChecks(8))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设柜匣 96、锁检未设取 0，安全度 = 96/96×0.4 + 0/16×0.6 = 0.4，不失守。
+    @Test
+    fun `chests only blends zero check part`() {
+        val h = ReadinggazophylaciumHost()
+        h.dispatch(ReadinggazophylaciumEvent.SetChests(96))
+        assertEquals(0.4f, h.state.safety, 1e-4f)
+        assertFalse(h.state.breached)
+    }
 }
