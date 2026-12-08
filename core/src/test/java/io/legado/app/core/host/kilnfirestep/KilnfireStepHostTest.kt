@@ -141,4 +141,33 @@ class KilnfireStepHostTest {
         assertEquals(4, spec.boundaries.size)
         assertEquals(KilnfireStage.COOLING.label, KilnfireStage.at(4).label)
     }
+
+    @Test
+    fun `empty boundary list falls into Empty`() {
+        val state = host.evaluate(KilnfireStepSpec(emptyList()), listOf(500.0))
+        assertTrue(state is KilnfireStepState.Empty)
+    }
+
+    @Test
+    fun `infinite sample rejected as bad sample`() {
+        val state = host.evaluate(listOf(100.0, Double.POSITIVE_INFINITY))
+        assertTrue(state is KilnfireStepState.Failed)
+        assertEquals(KilnfireStepCode.BAD_SAMPLE, (state as KilnfireStepState.Failed).code)
+    }
+
+    @Test
+    fun `stage at lookup and out of range fallback`() {
+        assertEquals(KilnfireStage.HIGH, KilnfireStage.at(2))
+        assertEquals(KilnfireStage.COOLING, KilnfireStage.at(99))
+    }
+
+    @Test
+    fun `stats direction out of range and share`() {
+        val state = host.evaluate(listOf(100.0, 1400.0))
+        val stats = (state as KilnfireStepState.Ready).stats
+        assertEquals("升温", stats.directionLabel)
+        assertEquals(2, stats.outOfRangeCount)
+        assertEquals(50.0, stats.shareLow, 1e-9)
+        assertEquals(1, stats.runCount - stats.transitionCount)
+    }
 }

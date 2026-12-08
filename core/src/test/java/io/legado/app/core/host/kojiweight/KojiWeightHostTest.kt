@@ -229,4 +229,25 @@ class KojiWeightHostTest {
         val rank = host.rank(sampleRecords(), WeightScheme.BALANCED, 3)
         assertEquals(rank.all.map { it.batchId }, byTotal.map { it.batchId })
     }
+
+    @Test
+    fun schemeName_labelsBothSchemes() {
+        assertEquals("均衡", host.schemeName(WeightScheme.BALANCED))
+        assertEquals("出品优先", host.schemeName(WeightScheme.YIELD_FIRST))
+    }
+
+    @Test
+    fun segmentReportFlagsAgingLeader() {
+        val report = host.segmentReport(sampleRecords())
+        val b = report.first { it.batchId == "B" }
+        assertTrue(b.agingLead)
+    }
+
+    @Test
+    fun zeroScoreEntriesSplitSharesEvenly() {
+        val records = listOf(BatchRecord("X", 0.0, 0L), BatchRecord("Y", 0.0, 0L))
+        val result = host.rank(records, WeightScheme.BALANCED, 2)
+        assertEquals(0.5, result.all[0].yieldShare, 1e-9)
+        assertEquals(0.5, result.all[0].agingShare, 1e-9)
+    }
 }

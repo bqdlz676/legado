@@ -2,6 +2,7 @@ package io.legado.app.core.host.kiteframeform
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -199,5 +200,28 @@ class FormHostTest {
     @Test
     fun `用纸面积反算含折边余量`() {
         assertEquals(1.62, host.paperAreaOf(1.5), 1e-12)
+    }
+
+    @Test
+    fun `range predicates boundaries`() {
+        assertTrue(host.isWingspanInRange(0.05))
+        assertFalse(host.isWingspanInRange(0.01))
+        assertTrue(host.isAngleInRange(90.0))
+        assertFalse(host.isRibValid(0))
+    }
+
+    @Test
+    fun `stats max wind area and top entry`() {
+        val out = host.assessAll(listOf(
+            FormParams(2.0, 5, 45.0),
+            FormParams(1.5, 3, 60.0),
+        ))
+        assertTrue(stats.maxWindArea(out) > 0.0)
+        assertNotNull(stats.topWindArea(out))
+    }
+
+    @Test
+    fun `message of rib code`() {
+        assertEquals("骨数非法", stats.messageOf(FORM_CODE_RIB))
     }
 }
