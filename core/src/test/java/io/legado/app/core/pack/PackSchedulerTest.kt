@@ -3,6 +3,7 @@ package io.legado.app.core.pack
 import io.legado.app.core.port.ClockPort
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayInputStream
@@ -143,9 +144,9 @@ class PackSchedulerTest {
             },
             selection = PackSelection(chosen = setOf("a", "b")),
         )
-        val scheduler = schedulerRef!!
+        val scheduler = assertNotNull(schedulerRef)
 
-        val first = scheduler!!.runBatch(NetworkState(true, true), PowerState(true, 100))
+        val first = scheduler.runBatch(NetworkState(true, true), PowerState(true, 100))
         assertEquals(listOf("a"), first.completed)
         assertEquals(listOf("b"), first.cancelled)
         assertTrue("取消后 part 断点保留", disk.exists("pack/b.part"))
@@ -154,8 +155,8 @@ class PackSchedulerTest {
         assertFalse(store.isInstalled("b"))
 
         // 重新选中 b：从断点续传，不重下已落字节。
-        scheduler!!.updateSelection(PackSelection(chosen = setOf("a", "b")))
-        val second = scheduler!!.runBatch(NetworkState(true, true), PowerState(true, 100))
+        scheduler.updateSelection(PackSelection(chosen = setOf("a", "b")))
+        val second = scheduler.runBatch(NetworkState(true, true), PowerState(true, 100))
         assertEquals(listOf("b"), second.completed)
         assertTrue(store.isInstalled("b"))
         assertFalse(disk.exists("pack/b.part"))

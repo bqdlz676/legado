@@ -1,6 +1,7 @@
 package io.legado.app.core.render
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.abs
@@ -193,7 +194,8 @@ class PageCurlGeometryTest {
             pageHeight = 400.0))
         assertTrue("夹取后轴锚点 x 在页宽内", curled.axis.anchor.x in 0.0..300.0)
         assertTrue("夹取后轴锚点 y 在页高内", curled.axis.anchor.y in 0.0..400.0)
-        assertTrue("note 须点明夹取", curled.note != null && curled.note!!.contains("夹取"))
+        val note = assertNotNull("note 须点明夹取", curled.note)
+        assertTrue(note.contains("夹取"))
     }
 
     @Test
@@ -264,8 +266,10 @@ class PageCurlGeometryTest {
             is PageCurlGeometryContract.CurlOutcome.Flattened -> under.reason
             else -> null
         }
-        assertTrue("上越界须落夹取说明", overNote != null && overNote!!.contains("夹取"))
-        assertTrue("下越界须落夹取说明", underNote != null && underNote!!.contains("夹取"))
+        val overNoteGuard = assertNotNull("上越界须落夹取说明", overNote)
+        assertTrue(overNoteGuard.contains("夹取"))
+        val underNoteGuard = assertNotNull("下越界须落夹取说明", underNote)
+        assertTrue(underNoteGuard.contains("夹取"))
     }
 
     @Test

@@ -38,9 +38,8 @@ class CameraFocusContractTest {
     )
 
     private fun focused(result: FocusPlanResult): FocusPlanResult.Focused {
-        val r = result as? FocusPlanResult.Focused
-        assertNotNull("应 Focused，实得 $result", r)
-        return r!!
+        val r = assertNotNull("应 Focused，实得 $result", result as? FocusPlanResult.Focused)
+        return r
     }
 
     /** 取路径：纵深比超远时生产件先跳（Jumped），两种分支都携带同一条推近路径。 */
@@ -54,9 +53,8 @@ class CameraFocusContractTest {
     }
 
     private fun insufficient(result: FocusPlanResult): FocusInsufficientReason {
-        val r = result as? FocusPlanResult.InsufficientData
-        assertNotNull("应 InsufficientData，实得 $result", r)
-        return r!!.reason
+        val r = assertNotNull("应 InsufficientData，实得 $result", result as? FocusPlanResult.InsufficientData)
+        return r.reason
     }
 
     // ─────────────────────────── 主路径 ───────────────────────────
@@ -160,9 +158,8 @@ class CameraFocusContractTest {
             target(lat = 10.0, lng = 8.0, span = 0.5),
             request(minSpan = 2.0),
         )
-        val clamped = result as? FocusPlanResult.Clamped
-        assertNotNull("应 Clamped，实得 $result", clamped)
-        assertEquals(2.0, clamped!!.minSpanDeg, 1e-9)
+        val clamped = assertNotNull("应 Clamped，实得 $result", result as? FocusPlanResult.Clamped)
+        assertEquals(2.0, clamped.minSpanDeg, 1e-9)
         assertEquals(2.0, clamped.path.endSpanDeg, 1e-9)
         assertEquals(ClampReason.TARGET_BELOW_MIN_SPAN, clamped.reason)
     }
@@ -175,9 +172,8 @@ class CameraFocusContractTest {
             target(lat = 0.0, lng = 170.0, span = 5.0),
             request(),
         )
-        val jumped = result as? FocusPlanResult.Jumped
-        assertNotNull("应 Jumped，实得 $result", jumped)
-        assertEquals(JumpReason.FAR_TARGET_JUMP_FIRST, jumped!!.reason)
+        val jumped = assertNotNull("应 Jumped，实得 $result", result as? FocusPlanResult.Jumped)
+        assertEquals(JumpReason.FAR_TARGET_JUMP_FIRST, jumped.reason)
 
         val kinds = jumped.path.stages.map { it.kind }
         assertEquals(FocusStageKind.JUMP, kinds.first())

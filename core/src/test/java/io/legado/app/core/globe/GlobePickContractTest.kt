@@ -23,8 +23,8 @@ class GlobePickContractTest {
         )
         val result = GlobePickContract.pick(100f, 100f, candidates, 20f)
         assertTrue(result.hit)
-        assertNotNull(result.chosen)
-        assertEquals(1L, result.chosen!!.id)
+        val chosen = assertNotNull(result.chosen)
+        assertEquals(1L, chosen.id)
         assertFalse(result.degraded)
     }
 
@@ -36,7 +36,7 @@ class GlobePickContractTest {
         )
         val result = GlobePickContract.pick(100f, 100f, candidates, 20f, GlobePickMode.TOPMOST)
         assertTrue(result.hit)
-        assertEquals(3L, result.chosen!!.id)
+        assertEquals(3L, assertNotNull(result.chosen).id)
         // 落选的同半径候选进 alternatives，供上层展开重叠清单。
         assertEquals(1, result.alternatives.size)
         assertEquals(1L, result.alternatives.first().id)
@@ -50,7 +50,7 @@ class GlobePickContractTest {
         )
         val result = GlobePickContract.pickByName(100f, 100f, candidates, "洛阳", 20f)
         assertTrue(result.hit)
-        assertEquals(3L, result.chosen!!.id)
+        assertEquals(3L, assertNotNull(result.chosen).id)
         assertEquals(1, result.alternatives.size)
         assertEquals(2L, result.alternatives.first().id)
     }
@@ -63,8 +63,8 @@ class GlobePickContractTest {
         val result = GlobePickContract.pick(100f, 100f, candidates, 20f)
         assertFalse(result.hit)
         assertNull(result.chosen)
-        assertNotNull(result.fallback)
-        assertEquals(9L, result.fallback!!.id)
+        val fallback = assertNotNull(result.fallback)
+        assertEquals(9L, fallback.id)
         assertTrue(result.degraded)
     }
 
@@ -87,7 +87,7 @@ class GlobePickContractTest {
         )
         val result = GlobePickContract.pick(100f, 100f, candidates, 20f)
         assertTrue(result.hit)
-        assertEquals(11L, result.chosen!!.id)
+        assertEquals(11L, assertNotNull(result.chosen).id)
         assertEquals(1, result.alternatives.size)
         assertEquals(12L, result.alternatives.first().id)
     }
@@ -102,7 +102,7 @@ class GlobePickContractTest {
         )
         val result = GlobePickContract.pick(100f, 100f, candidates, 20f, GlobePickMode.TOPMOST)
         assertTrue(result.hit)
-        assertEquals(22L, result.chosen!!.id)
+        assertEquals(22L, assertNotNull(result.chosen).id)
         assertEquals(1, result.alternatives.size)
         assertEquals(21L, result.alternatives.first().id)
     }

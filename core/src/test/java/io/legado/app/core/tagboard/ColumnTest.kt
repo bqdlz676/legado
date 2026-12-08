@@ -7,6 +7,7 @@ import io.legado.app.core.tagboard.column.BoardOutcome
 import io.legado.app.core.tagboard.column.ColumnStatsRecorder
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -46,8 +47,8 @@ class ColumnTest {
             listOf(BoardItem(0, "甲", 100), BoardItem(1, "甲", 300), BoardItem(2, "甲", 200)),
         )
         assertTrue(result is BoardOutcome.Boarded)
-        val column = columnOf(result as BoardOutcome.Boarded, "甲")
-        assertEquals(listOf(300L, 200L, 100L), column!!.entries.map { it.atMs })
+        val column = assertNotNull(columnOf(result as BoardOutcome.Boarded, "甲"))
+        assertEquals(listOf(300L, 200L, 100L), column.entries.map { it.atMs })
     }
 
     @Test
@@ -57,8 +58,8 @@ class ColumnTest {
             listOf(BoardItem(1, "甲", 200), BoardItem(0, "甲", 200)),
         )
         assertTrue(result is BoardOutcome.Boarded)
-        val column = columnOf(result as BoardOutcome.Boarded, "甲")
-        assertEquals(listOf(0, 1), column!!.entries.map { it.originalIndex })
+        val column = assertNotNull(columnOf(result as BoardOutcome.Boarded, "甲"))
+        assertEquals(listOf(0, 1), column.entries.map { it.originalIndex })
     }
 
     @Test
@@ -70,9 +71,8 @@ class ColumnTest {
         )
         assertTrue(result is BoardOutcome.Boarded)
         val boarded = result as BoardOutcome.Boarded
-        val placeholder = columnOf(boarded, "丙")
-        assertTrue(placeholder != null)
-        assertTrue(placeholder!!.placeholder)
+        val placeholder = assertNotNull(columnOf(boarded, "丙"))
+        assertTrue(placeholder.placeholder)
         assertEquals(emptyList<String>(), placeholder.entries.map { it.tag })
     }
 
@@ -184,7 +184,8 @@ class ColumnTest {
         assertTrue(result is BoardOutcome.Boarded)
         val boarded = result as BoardOutcome.Boarded
         assertEquals(1, boarded.columns.size)
-        assertFalse(columnOf(boarded, "甲")!!.placeholder)
-        assertEquals(2, columnOf(boarded, "甲")!!.entries.size)
+        val column = assertNotNull(columnOf(boarded, "甲"))
+        assertFalse(column.placeholder)
+        assertEquals(2, column.entries.size)
     }
 }
