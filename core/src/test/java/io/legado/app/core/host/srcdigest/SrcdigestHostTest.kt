@@ -125,4 +125,26 @@ class SrcdigestHostTest {
         assertEquals(1, snap["missingFieldCount"])
         assertTrue(SrcdigestStats.Empty.snapshot().values.all { it == 0 })
     }
+
+    // 主路径：method=GET 为合法方法枚举等号，原样归一为 GET，齐整落 Ready。
+    @Test
+    fun `get method equal stays ready`() {
+        val h = SrcdigestHost()
+        h.dispatch(SrcdigestEvent.Ingest(SourceRule("书名", "https://x.com", "GET", "utf-8"), 1000L))
+        val summary = h.state.summaries.first()
+        assertEquals("GET", summary.method)
+        assertTrue(summary.missing.isEmpty())
+        assertEquals(SrcdigestStage.Ready, h.stage)
+    }
+
+    // 边界：method=POST 为合法方法枚举等号，原样归一为 POST，齐整落 Ready。
+    @Test
+    fun `post method equal stays ready`() {
+        val h = SrcdigestHost()
+        h.dispatch(SrcdigestEvent.Ingest(SourceRule("书名", "https://x.com", "POST", "utf-8"), 1000L))
+        val summary = h.state.summaries.first()
+        assertEquals("POST", summary.method)
+        assertTrue(summary.missing.isEmpty())
+        assertEquals(SrcdigestStage.Ready, h.stage)
+    }
 }

@@ -123,4 +123,26 @@ class SrcbudgetHostTest {
         assertEquals(1, snap["successCount"])
         assertTrue(SrcbudgetStats.Empty.snapshot().values.all { it == 0 })
     }
+
+    // 主路径：字段数 8 为单项阈值等号合法，不记 fields 超出。
+    @Test
+    fun `field count at eight equal not exceeded`() {
+        val h = SrcbudgetHost()
+        h.dispatch(SrcbudgetEvent.Assess(listOf(BudgetRule(8, 0)), 1000L))
+        val entry = h.state.entries.first()
+        assertEquals(8, entry.score)
+        assertTrue(entry.exceeded.isEmpty())
+        assertEquals(0, h.stats.overCount)
+    }
+
+    // 边界：选择器数 12 为单项阈值等号合法，不记 selectors 超出。
+    @Test
+    fun `selector count at twelve equal not exceeded`() {
+        val h = SrcbudgetHost()
+        h.dispatch(SrcbudgetEvent.Assess(listOf(BudgetRule(0, 12)), 1000L))
+        val entry = h.state.entries.first()
+        assertEquals(24, entry.score)
+        assertTrue(entry.exceeded.isEmpty())
+        assertEquals(0, h.stats.overCount)
+    }
 }

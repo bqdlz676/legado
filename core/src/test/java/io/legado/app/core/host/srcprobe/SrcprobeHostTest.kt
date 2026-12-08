@@ -132,4 +132,24 @@ class SrcprobeHostTest {
         assertEquals(1, snap["invalidCount"])
         assertTrue(SrcprobeStats.Empty.snapshot().values.all { it == 0 })
     }
+
+    // 边界：控制字符码位 31（\u001F）为阈值等号，判控制字符进 Failed。
+    @Test
+    fun `control char code thirty one equal fails`() {
+        val h = SrcprobeHost()
+        h.dispatch(SrcprobeEvent.Probe(listOf(ProbeInput("a\u001Fb", ProbeKind.CSS)), 1000L))
+        assertEquals(SrcprobeStage.Failed, h.stage)
+        assertTrue(h.reason.isNotEmpty())
+        assertEquals(1, h.stats.rejectedCount)
+    }
+
+    // 主路径：空格码位 32 在控制阈值之上且属空白，不判控制字符，形态校验放行。
+    @Test
+    fun `space code thirty two not treated as control`() {
+        val h = SrcprobeHost()
+        h.dispatch(SrcprobeEvent.Probe(listOf(ProbeInput("a b", ProbeKind.CSS)), 1000L))
+        assertEquals(SrcprobeStage.Ready, h.stage)
+        assertTrue(h.state.results.first().valid)
+        assertEquals(0, h.stats.rejectedCount)
+    }
 }

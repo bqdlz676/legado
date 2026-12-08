@@ -1,6 +1,7 @@
 package io.legado.app.core.host.springwellblank
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -142,5 +143,22 @@ class SpringwellBlankHostTest {
         val model = host.resolveByCase(BlankCase.ZERO_DEPTH)
         assertEquals(BlankCase.ZERO_DEPTH, model.case)
         assertTrue(model.isUsable())
+    }
+
+    // 主路径：面阔恰为极微阈值 TINY_THRESHOLD 等号合法，不判极微，原值保留不修复。
+    @Test
+    fun `tiny threshold equal keeps original`() {
+        val model = host.resolve(BlankCase.EMPTY_FACE, SpringwellBlankModel.TINY_THRESHOLD, 3.0, 2.0)
+        assertEquals(SpringwellBlankModel.TINY_THRESHOLD, model.width, 1e-12)
+        assertFalse(model.recovered)
+        assertEquals("参数正常", model.note)
+    }
+
+    // 边界：面阔恰为极巨阈值 HUGE_THRESHOLD 等号合法，不判极巨，原值保留不修复。
+    @Test
+    fun `huge threshold equal keeps original`() {
+        val model = host.resolve(BlankCase.HUGE, SpringwellBlankModel.HUGE_THRESHOLD, 3.0, 2.0)
+        assertEquals(SpringwellBlankModel.HUGE_THRESHOLD, model.width, 1.0)
+        assertFalse(model.recovered)
     }
 }
