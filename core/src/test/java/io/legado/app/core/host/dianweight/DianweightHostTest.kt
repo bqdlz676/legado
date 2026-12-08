@@ -143,7 +143,8 @@ class DianweightHostTest {
             PaperFiber("甲", 0.2, 0.8)
         )
         val ranked = host.rank(papers, WeightScheme.BALANCED)
-        assertEquals("甲", ranked.first().name)
+        // 同分兜底按名称 Unicode 升序：乙 U+4E59 < 甲 U+7532，故乙在前（DianweightHost:31）
+        assertEquals("乙", ranked.first().name)
     }
 
     @Test

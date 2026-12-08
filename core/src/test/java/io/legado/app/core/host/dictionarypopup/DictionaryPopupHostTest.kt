@@ -152,7 +152,9 @@ class DictionaryPopupHostTest {
         h.dispatch(DictionaryEvent.Result(result("孤帆", listOf("孤单的船帆"))))
         h.dispatch(DictionaryEvent.Query("远影"))
         h.dispatch(DictionaryEvent.Result(result("孤帆", listOf("过期释义"))))
-        assertEquals("孤单的船帆", h.result?.definitions?.first())
+        // 切换到新词「远影」时新查询已清空 result（DictionaryPopupHost:97-98）；
+        // 过期释义按 stale 丢弃不再覆写（:107-113），故 result 保持 null
+        assertEquals(null, h.result)
         assertEquals(PopupPhase.LOADING, h.phase)
     }
 

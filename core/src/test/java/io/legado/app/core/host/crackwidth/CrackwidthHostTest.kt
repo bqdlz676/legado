@@ -127,7 +127,8 @@ class CrackwidthHostTest {
         h.dispatch(CrackwidthEvent.SetWidth(4, 2, 1000L))
         h.dispatch(CrackwidthEvent.Reset)
         assertEquals(CrackwidthStage.Empty, h.stage)
-        assertEquals(0, h.state.visibleSeam)
+        // visibleSeam 为布尔字段（CrackwidthModel:21），reset 后回落 false
+        assertFalse(h.state.visibleSeam)
         assertTrue(h.stats.eventTotal > 0)
         assertEquals(CrackwidthMark.RESET, h.lastMark)
     }

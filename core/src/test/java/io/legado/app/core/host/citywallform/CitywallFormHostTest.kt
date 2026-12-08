@@ -200,9 +200,10 @@ class CitywallFormHostTest {
         )
         val valid = CitywallFormStats.validResults(results)
         val (open, half, closed) = CitywallFormStats.bandCounts(valid)
-        assertEquals(0, open)
+        // 围合度 1-√200/20≈0.2929 <0.33，落 BAND_OPEN（CitywallFormStats:50-51）
+        assertEquals(1, open)
         assertEquals(0, half)
-        assertEquals(1, closed)
+        assertEquals(0, closed)
         assertEquals(0.5, CitywallFormStats.validRate(results), 1e-9)
         assertEquals(0.5, CitywallFormStats.turnsPerSegment(valid.first()), 1e-9)
         assertEquals(0.0, CitywallFormStats.closureSpread(valid), 1e-9)

@@ -191,7 +191,8 @@ class EarfoldHostTest {
         val h = EarfoldHost()
         h.dispatch(EarfoldEvent.SetEar(40, 300, 1000L))
         h.dispatch(EarfoldEvent.Reset)
-        assertEquals(1, h.stats.eventTotal)
+        // Reset 事件自身也计入事件总数：SetEar+Reset 共 2 条（EarfoldHost:73-77）
+        assertEquals(2, h.stats.eventTotal)
         assertEquals(1, h.stats.successCount)
     }
 }

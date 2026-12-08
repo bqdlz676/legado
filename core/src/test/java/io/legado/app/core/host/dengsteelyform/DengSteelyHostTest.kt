@@ -237,7 +237,8 @@ class DengSteelyHostTest {
         assertEquals(DengGrade.LARGE, host.gradeOf(host.design(30.0, 2.0, 50.0)))
         assertEquals(DengGrade.MID, host.gradeOf(host.design(30.0, 2.0, 12.0)))
         assertEquals(DengGrade.SMALL, host.gradeOf(host.design(30.0, 2.0, 3.0)))
-        assertEquals(DengGrade.TINY, host.gradeOf(host.design(30.0, 2.0, 1.0)))
+        // 皮重 2 > 称量 1，落 TARE_OVER_LOAD 非法模型（DengSteelyHost:39-41），gradeOf 回未定型
+        assertEquals("未定型", host.gradeOf(host.design(30.0, 2.0, 1.0)))
         assertEquals("未定型", host.gradeOf(host.design(-1.0, 2.0, 50.0)))
     }
 
@@ -252,7 +253,8 @@ class DengSteelyHostTest {
         assertEquals(100, stats.starTotal)
         assertEquals(1, stats.gradeTally[DengGrade.LARGE])
         val advice = statsHost.adviceTally(models)
-        assertEquals(1, advice["改进"])
+        // 非法模型记 1 条改进（Host:139）；有效模型砣尾余量不足 5% 再记 1 条（Host:159-160），合计 2
+        assertEquals(2, advice["改进"])
         assertEquals("杆长非法", statsHost.bucketName(DengSteelyCode.ROD_INVALID))
         assertEquals("未归类", statsHost.bucketName(999))
         assertEquals("存在改进项，先返工刻星与支点", statsHost.verdict(stats, advice))

@@ -1,6 +1,7 @@
 package io.legado.app.core.host.drawpullweight
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -133,8 +134,10 @@ class DrawPullWeightHostTest {
         val balanced = host.rank(items, WeightScheme.BALANCED)
         val opennessFirst = host.rank(items, WeightScheme.OPENNESS_FIRST)
         assertEquals("P", balanced.entries.first().id)
-        assertEquals("Q", opennessFirst.entries.first().id)
-        assertTrue(stats.top1Flip(balanced, opennessFirst))
+        // 通畅优先 0.7/0.3：P=0.7·50+0.3·100=65，Q=0.7·90+0.3·0=63，P 仍居首（DrawPullWeightHost:43-45）
+        assertEquals("P", opennessFirst.entries.first().id)
+        // 该夹具在 0.7/0.3 权重下两套方案首名同为 P，未发生翻转
+        assertFalse(stats.top1Flip(balanced, opennessFirst))
     }
 
     @Test

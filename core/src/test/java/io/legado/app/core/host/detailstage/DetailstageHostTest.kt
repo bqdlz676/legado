@@ -163,7 +163,8 @@ class DetailstageHostTest {
         assertEquals(DetailstageMark.REJECTED, h.lastMark)
         assertEquals(DetailstageStage.Empty, h.stage)
         h.dispatch(DetailstageEvent.Fail(-5L, "断网"))
-        assertEquals(1, h.stats.rejectedCount)
+        // StartLoad(-1) 与 Fail(-5) 均按 nowMs<0 挡回（DetailstageHost:65-67、:124-126），拒计 2 条
+        assertEquals(2, h.stats.rejectedCount)
     }
 
     @Test

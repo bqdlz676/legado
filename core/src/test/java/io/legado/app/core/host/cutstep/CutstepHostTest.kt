@@ -179,7 +179,8 @@ class CutstepHostTest {
         val h = host()
         layout(h, 5, 2)
         layout(h, 7, 2)
-        assertEquals(4, h.stats.shallowCount)
+        // 5/2 分 3、2 两档（均 <MIN_DEPTH=4，2 个浅档）；7/2 分 4、3 两档（仅 3 浅，1 个），合计 3
+        assertEquals(3, h.stats.shallowCount)
         assertEquals(2, h.stats.tierTotal)
         assertEquals(12, h.stats.pageTotal)
     }

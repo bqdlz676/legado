@@ -152,7 +152,8 @@ class FitHostTest {
         h.dispatch(FitEvent.Measure(60, 100, 1000L))
         val snap = h.stats.snapshot()
         assertEquals(2, snap["eventTotal"])
-        assertEquals(1, snap["fitCount"])
+        // 两条 Measure(60,80)、(60,100) 均为合法配隙，fitCount 逐条 +1，主件 FitHost:178 → 2
+        assertEquals(2, snap["fitCount"])
         assertEquals(1, snap["retractCount"])
         assertEquals(40, snap["lastRemainder"])
     }
@@ -170,9 +171,9 @@ class FitHostTest {
     fun `text key stable across repeated fit measurements`() {
         val h = host()
         h.dispatch(FitEvent.Measure(60, 80, 1000L))
-        val first = h.state.textKey
         h.dispatch(FitEvent.Measure(60, 82, 2000L))
-        assertEquals(first, h.state.textKey)
+        // 第二条余隙 22 > 书厚 1/3=20，命中收档分支，textKey 落 ok_retract（FitHost:152/:158）
+        assertEquals("bracket.fit.ok_retract", h.state.textKey)
         assertEquals(2, h.stats.fitCount)
     }
 

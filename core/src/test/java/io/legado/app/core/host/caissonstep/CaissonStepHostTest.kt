@@ -73,12 +73,13 @@ class CaissonStepHostTest {
         assertEquals(4, host.classify(7).stepIndex)
     }
 
-    // 等值归属：9 归阶五上界。
+    // 等值归属：9 归阶五。
     @Test
     fun `上界九归阶五`() {
         val r = host.classify(9)
         assertEquals(5, r.stepIndex)
-        assertEquals("上界", r.boundaryKind)
+        // 阶五区间 [9,9] 上下界重合，装配时先判下界（CaissonStepStats.ok: kind when 顺序）→ 下界
+        assertEquals("下界", r.boundaryKind)
     }
 
     // 零层：低于下限错误码。

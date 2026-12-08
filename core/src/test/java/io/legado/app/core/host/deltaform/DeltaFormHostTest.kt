@@ -184,11 +184,12 @@ class DeltaFormHostTest {
         val stats = statsHost.summarize(results)
         assertEquals(0.5, statsHost.successRate(stats), 1e-9)
         assertEquals(0.5, statsHost.failureRatio(results), 1e-9)
-        assertEquals(0.539735, statsHost.minCompactness(results), 1e-6)
+        // 直角三角周长 1+1+√2≈3.4142，紧凑度 4π·0.5/P²=0.5390120844526473（Host:96-97）
+        assertEquals(0.5390120844526473, statsHost.minCompactness(results), 1e-9)
         assertEquals(0.5, statsHost.totalArea(results), 1e-9)
         assertTrue(statsHost.hasBand(stats, DeltaCompactBand.MILD))
         assertTrue(statsHost.activeBandLabels(stats).contains("中等"))
-        assertEquals(0.539735, stats.avgCompactness, 1e-6)
+        assertEquals(0.5390120844526473, stats.avgCompactness, 1e-9)
         assertEquals(0.5, stats.maxAreaDeg2, 1e-9)
     }
 }

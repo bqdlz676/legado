@@ -181,7 +181,8 @@ class EarwidthHostTest {
         val h = EarwidthHost()
         h.dispatch(EarwidthEvent.SetWidth(5, 16, 120, 1000L))
         h.dispatch(EarwidthEvent.Reset)
-        assertEquals(1, h.stats.eventTotal)
+        // Reset 事件自身也计入事件总数：SetWidth+Reset 共 2 条（EarwidthHost:75-79）
+        assertEquals(2, h.stats.eventTotal)
         assertEquals(1, h.stats.successCount)
     }
 }

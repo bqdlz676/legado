@@ -79,7 +79,10 @@ class RoughHostTest {
 
     @Test
     fun maxRoughnessHandfeelFloorZero() {
-        val profile = readyProfile(roughness = 1000, thickness = 20)
+        // 粗糙度 1000 > degradedThreshold 900，落 Degraded（RoughHost:37）；profile 仍带出
+        val state = host.evaluate(roughness = 1000, thickness = 20, nowMs = 1700000000000L)
+        assertTrue(state is RoughState.Degraded)
+        val profile = (state as RoughState.Degraded).profile
         assertEquals(0, profile.handfeel)
         assertEquals(110, profile.fuzzThreads)
         assertTrue(profile.fiberExposed)

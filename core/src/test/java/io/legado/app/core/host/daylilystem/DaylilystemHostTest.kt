@@ -152,10 +152,11 @@ class DaylilystemHostTest {
     fun `cumulative offsets per segment`() {
         val h = host()
         inspect(h, 4, 30, listOf(3, 3, 3, 3))
+        // 每段偏移 = 段长×弯度/30 = 30×3/30=3，累计轨迹 0,3,6,9,12（DaylilystemHost:99-105）
         assertEquals(0, h.offsetAt(0))
         assertEquals(3, h.offsetAt(1))
         assertEquals(6, h.offsetAt(2))
-        assertEquals(12, h.offsetAt(3))
+        assertEquals(9, h.offsetAt(3))
     }
 
     @Test

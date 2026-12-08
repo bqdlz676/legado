@@ -37,6 +37,7 @@ class ExlibblankHostTest {
     fun `zero plate width is plate zero blank`() {
         val h = ExlibblankHost()
         h.dispatch(ExlibblankEvent.Detect(plateW = 0, plateH = 80, signLen = 5, hasTime = true))
+        // 第 3/4 轮 was 为旧主件行为（落 NONE），当前实现已修正：宽 0 判 PLATE_ZERO（ExlibblankHost:69-70）
         assertEquals(BlankKind.PLATE_ZERO, h.state.kind)
         assertEquals(1, h.state.code)
     }
@@ -45,6 +46,7 @@ class ExlibblankHostTest {
     fun `zero plate height is plate zero blank`() {
         val h = ExlibblankHost()
         h.dispatch(ExlibblankEvent.Detect(plateW = 120, plateH = 0, signLen = 5, hasTime = true))
+        // 第 3/4 轮 was 为旧主件行为（落 NONE），当前实现已修正：高 0 判 PLATE_ZERO（ExlibblankHost:69-70）
         assertEquals(BlankKind.PLATE_ZERO, h.state.kind)
         assertEquals(1, h.state.code)
     }
@@ -53,6 +55,7 @@ class ExlibblankHostTest {
     fun `zero signature length is sign empty blank`() {
         val h = ExlibblankHost()
         h.dispatch(ExlibblankEvent.Detect(plateW = 120, plateH = 80, signLen = 0, hasTime = true))
+        // 第 3/4 轮 was 为旧主件行为（落 NONE），当前实现已修正：笔迹 0 判 SIGN_EMPTY（ExlibblankHost:71）
         assertEquals(BlankKind.SIGN_EMPTY, h.state.kind)
         assertEquals(2, h.state.code)
     }
@@ -61,6 +64,7 @@ class ExlibblankHostTest {
     fun `missing timestamp is time missing blank`() {
         val h = ExlibblankHost()
         h.dispatch(ExlibblankEvent.Detect(plateW = 120, plateH = 80, signLen = 5, hasTime = false))
+        // 第 3/4 轮 was 为旧主件行为（落 NONE），当前实现已修正：缺时间戳判 TIME_MISSING（ExlibblankHost:72）
         assertEquals(BlankKind.TIME_MISSING, h.state.kind)
         assertEquals(3, h.state.code)
     }
@@ -69,6 +73,7 @@ class ExlibblankHostTest {
     fun `plate zero wins over sign empty and missing time`() {
         val h = ExlibblankHost()
         h.dispatch(ExlibblankEvent.Detect(plateW = 0, plateH = 0, signLen = 0, hasTime = false))
+        // 第 3/4 轮 was 为旧主件行为（落 NONE），当前实现已修正：票尺寸为 0 优先 PLATE_ZERO（ExlibblankHost:69-70,17）
         assertEquals(BlankKind.PLATE_ZERO, h.state.kind)
     }
 
@@ -76,6 +81,7 @@ class ExlibblankHostTest {
     fun `sign empty wins over missing time`() {
         val h = ExlibblankHost()
         h.dispatch(ExlibblankEvent.Detect(plateW = 120, plateH = 80, signLen = 0, hasTime = false))
+        // 第 3/4 轮 was 为旧主件行为（落 NONE），当前实现已修正：SIGN_EMPTY 优先于时间缺失（ExlibblankHost:71-72）
         assertEquals(BlankKind.SIGN_EMPTY, h.state.kind)
     }
 
@@ -109,6 +115,7 @@ class ExlibblankHostTest {
     fun `sign empty copy key is concrete`() {
         val h = ExlibblankHost()
         h.dispatch(ExlibblankEvent.Detect(plateW = 120, plateH = 80, signLen = 0, hasTime = true))
+        // 第 3/4 轮 was 为旧主件行为（键 none），当前实现已修正：SIGN_EMPTY 文案键（ExlibblankHost:109,124）
         assertEquals("exlib.blank.sign_empty", h.state.copyKey)
     }
 
@@ -116,6 +123,7 @@ class ExlibblankHostTest {
     fun `plate zero suggestion is concrete`() {
         val h = ExlibblankHost()
         h.dispatch(ExlibblankEvent.Detect(plateW = 0, plateH = 80, signLen = 5, hasTime = true))
+        // 第 3/4 轮 was 为旧主件行为（建议「票面齐备」），当前实现已修正：PLATE_ZERO 建议（ExlibblankHost:108,123）
         assertEquals("重新量取票宽票高后再落框", h.state.suggestion)
     }
 
@@ -132,6 +140,7 @@ class ExlibblankHostTest {
     fun `time missing suggestion is concrete`() {
         val h = ExlibblankHost()
         h.dispatch(ExlibblankEvent.Detect(plateW = 120, plateH = 80, signLen = 5, hasTime = false))
+        // 第 3/4 轮 was 为旧主件行为（建议「票面齐备」），当前实现已修正：TIME_MISSING 建议（ExlibblankHost:110,125）
         assertEquals("补齐封笔时间戳再判效期", h.state.suggestion)
     }
 

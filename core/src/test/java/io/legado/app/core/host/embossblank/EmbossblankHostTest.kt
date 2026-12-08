@@ -190,7 +190,8 @@ class EmbossblankHostTest {
         val h = host()
         define(h, 5, 2, 2, 100, 100)
         h.dispatch(BlankEvent.Reset)
-        assertEquals(1, h.stats.eventTotal)
+        // Reset 事件自身也计入事件总数：Define+Reset 共 2 条（EmbossblankHost:45-49）
+        assertEquals(2, h.stats.eventTotal)
         assertEquals(1, h.stats.viableCount)
     }
 

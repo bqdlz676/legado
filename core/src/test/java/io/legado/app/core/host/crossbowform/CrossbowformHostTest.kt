@@ -152,7 +152,8 @@ class CrossbowformHostTest {
         assertEquals(40.0, host.marginOf(60.0, 80.0), 1e-9)
         assertEquals(0.0, host.marginOf(0.0, 80.0), 1e-9)
         val ok = host.compute(60.0, 80.0, 60.0)
-        assertEquals(ok.effectiveRange / 60.0, host.rangeOf(60.0, ok.braceHeight, 60.0), 1e-9)
+        // rangeOf 口径为力×拱高比×系数，与 effectiveRange 同口径（CrossbowformHost:115-119），不再除力
+        assertEquals(ok.effectiveRange, host.rangeOf(60.0, ok.braceHeight, 60.0), 1e-9)
         assertEquals(0.0, host.rangeOf(-1.0, ok.braceHeight, 60.0), 1e-9)
     }
 

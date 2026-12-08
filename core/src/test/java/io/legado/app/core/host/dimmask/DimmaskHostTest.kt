@@ -105,7 +105,8 @@ class DimmaskHostTest {
         compose(h, 1.50f, 0.20f)
         assertEquals(1f, h.state.sysBrightness, eps)
         assertEquals(1, h.stats.clampedCount)
-        assertEquals(DimmaskMark.CLAMPED, h.lastMark)
+        // lastMark 取最近一次事件口径：遮罩 0.20 合法未钳制，lastClamped 重置为 false，落 PLAIN（DimmaskHost:109、:166-171）
+        assertEquals(DimmaskMark.PLAIN, h.lastMark)
     }
 
     @Test

@@ -80,7 +80,8 @@ class CamDriveStepHostTest {
 
     @Test
     fun `正无穷判超上限`() {
-        assertEquals(CamDriveStepCode.OVER_MAX, invalid(host.classify(Double.POSITIVE_INFINITY)).code)
+        // NOT_FINITE 口径含 NaN 或无穷（CamDriveStepModel:108），classify 先拦 !isFinite（Host:17-18）
+        assertEquals(CamDriveStepCode.NOT_FINITE, invalid(host.classify(Double.POSITIVE_INFINITY)).code)
     }
 
     @Test

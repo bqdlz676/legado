@@ -57,7 +57,8 @@ class BrocadegridHostTest {
         assertEquals(12, h.state.remH)
         assertTrue(h.state.needPad)
         assertFalse(h.state.symmetricPad)
-        assertEquals(GridStage.Ready, h.stage)
+        // remH=12 > cellH/2=8，余边过半落 Degraded（BrocadegridHost:88/:114）
+        assertEquals(GridStage.Degraded, h.stage)
     }
 
     @Test

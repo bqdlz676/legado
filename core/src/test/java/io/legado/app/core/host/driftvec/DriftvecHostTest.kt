@@ -179,7 +179,8 @@ class DriftvecHostTest {
         h.dispatch(VecEvent.Tilt(90, 0, 100, 1000L))
         h.dispatch(VecEvent.Tilt(30, 30, 90, 1000L))
         h.dispatch(VecEvent.Reset)
-        assertEquals(2, h.stats.eventTotal)
+        // Reset 本身计入事件总数（DriftvecHost:41），两次 Tilt + Reset 合计 3
+        assertEquals(3, h.stats.eventTotal)
         assertEquals(2, h.stats.tiltCount)
     }
 

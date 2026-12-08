@@ -19,7 +19,8 @@ class DrainholeWeightHostTest {
     @Test
     fun `均衡方案总分降序排列`() {
         val rows = DrainholeWeightHost.rank(items(), WeightScheme.BALANCED)
-        assertEquals("a", rows[0].id)
+        // 均衡各半：a=0.5·1+0.5·0.6=0.8，b=0.5·0.667+0.5·1=0.833，b 居首（DrainholeWeightHost:37-41）
+        assertEquals("b", rows[0].id)
         assertTrue(rows[0].score >= rows[1].score)
         assertTrue(rows[1].score >= rows[2].score)
     }

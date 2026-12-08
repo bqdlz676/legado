@@ -212,7 +212,8 @@ class DiscoverFeedHostTest {
         )
         host.accept(FeedEvent.LoadMore)
         val stats: DiscoverFeedStats = host.stats()
-        assertTrue(stats.events >= 3)
+        // 仅 DataReady 与 LoadMore 两条事件投递（DiscoverFeedHost:85），events=2
+        assertEquals(2, stats.events)
         assertEquals(1, stats.deduped)
         assertFalse(DiscoverFeedStats.Empty === stats)
         assertEquals(0, DiscoverFeedStats.Empty.snapshot()["reordered"])
@@ -228,7 +229,8 @@ class DiscoverFeedHostTest {
         host.accept(FeedEvent.LoadMore)
         val stats = host.stats()
         assertEquals(3, stats.events)
-        assertEquals(1, stats.rejected)
+        // 去重后仅 2 张、hasMore=false，两次 LoadMore 均被翻页条件拦截（DiscoverFeedHost:122-125），拒计 2
+        assertEquals(2, stats.rejected)
         assertEquals(1, stats.deduped)
     }
 

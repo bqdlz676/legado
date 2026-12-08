@@ -74,7 +74,7 @@ class DotblankHostTest {
         val s = h.classify(-1, 10, 30, 1L)
         assertEquals("blank parameter invalid", s.reason)
         assertEquals(BlankStage.Failed, h.stage())
-        assertEquals(1, h.stats().snapshot()["invalid"])
+        assertEquals(1L, h.stats().snapshot()["invalid"])
     }
 
     @Test
@@ -148,11 +148,12 @@ class DotblankHostTest {
         h.classify(30, 10, 0, 1700000000004L)
         h.classify(-1, 10, 30, 1700000000005L)
         val snap = h.stats().snapshot()
-        assertEquals(5, snap["gauges"])
-        assertEquals(1, snap["noPitch"])
-        assertEquals(1, snap["badDiameter"])
-        assertEquals(1, snap["noDepth"])
-        assertEquals(1, snap["invalid"])
+        // snapshot 返回 Map<String, Long>（DotblankStats:32）
+        assertEquals(5L, snap["gauges"])
+        assertEquals(1L, snap["noPitch"])
+        assertEquals(1L, snap["badDiameter"])
+        assertEquals(1L, snap["noDepth"])
+        assertEquals(1L, snap["invalid"])
         assertEquals(1700000000005L, snap["lastStamp"])
     }
 

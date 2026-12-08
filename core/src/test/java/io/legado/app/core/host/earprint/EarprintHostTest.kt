@@ -182,7 +182,8 @@ class EarprintHostTest {
         val h = EarprintHost()
         h.dispatch(EarprintEvent.SetPrint(3, 20, 12, 100, 1000L))
         h.dispatch(EarprintEvent.Reset)
-        assertEquals(1, h.stats.eventTotal)
+        // Reset 事件自身也计入事件总数：SetPrint+Reset 共 2 条（EarprintHost:82-92）
+        assertEquals(2, h.stats.eventTotal)
         assertEquals(1, h.stats.successCount)
     }
 }

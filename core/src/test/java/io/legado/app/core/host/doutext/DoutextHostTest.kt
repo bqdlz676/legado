@@ -18,8 +18,9 @@ class DoutextHostTest {
         assertEquals(0, r.sentences[0].start)
         assertEquals(6, r.sentences[0].end)
         assertEquals(6, r.sentences[1].start)
-        assertEquals(12, r.sentences[1].end)
-        assertEquals(12, r.charCount)
+        // 原句「学而时习之。不亦说乎？」共 11 字，末句 end=11、charCount=11（DoutextHost:62）
+        assertEquals(11, r.sentences[1].end)
+        assertEquals(11, r.charCount)
     }
 
     @Test

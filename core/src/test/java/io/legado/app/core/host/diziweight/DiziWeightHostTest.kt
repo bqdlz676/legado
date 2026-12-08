@@ -198,7 +198,8 @@ class DiziWeightHostTest {
     fun `统计贡献分解分数区间与错误码短名`() {
         val result = host().rank(candidates(), 3, WeightScheme.BLENDED)
         val stats = DiziWeightStats()
-        assertEquals(0.5, stats.contributionOf(result, 1)!!.first + stats.contributionOf(result, 1)!!.second, 1e-9)
+        // 序权/强权两套份额互补为一（DiziWeightHost:38-39），合计 1.0
+        assertEquals(1.0, stats.contributionOf(result, 1)!!.first + stats.contributionOf(result, 1)!!.second, 1e-9)
         assertTrue(stats.scoreRange(result) > 0.0)
         assertEquals("空候选", stats.labelOf(DiziWeightHost.ERROR_EMPTY))
         assertEquals(1.0, stats.topKShare(result), 1e-9)

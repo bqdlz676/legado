@@ -98,7 +98,7 @@ class DictpickHostTest {
         val h = host()
         val r = h.parse("春风", 2, 1)
         assertEquals(PickMark.INVALID, r.mark)
-        assertEquals(1, h.stats().snapshot()["invalid"])
+        assertEquals(1L, h.stats().snapshot()["invalid"])
     }
 
     @Test
@@ -137,9 +137,10 @@ class DictpickHostTest {
         h.parse("，春风", 0, 3)
         h.parse("裏面", 0, 2)
         val snap = h.stats().snapshot()
-        assertEquals(2, snap["parses"])
-        assertEquals(1, snap["stripped"])
-        assertEquals(1, snap["variants"])
+        // snapshot 返回 Map<String, Long>（DictpickStats:33）
+        assertEquals(2L, snap["parses"])
+        assertEquals(1L, snap["stripped"])
+        assertEquals(1L, snap["variants"])
     }
 
     @Test
@@ -162,7 +163,7 @@ class DictpickHostTest {
         val h = host()
         h.parse("春风", 0, 2)
         h.accept(PickEvent.Reset)
-        assertEquals(1, h.stats().snapshot()["parses"])
+        assertEquals(1L, h.stats().snapshot()["parses"])
     }
 
     @Test

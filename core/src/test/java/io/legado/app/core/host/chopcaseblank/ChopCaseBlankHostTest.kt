@@ -16,7 +16,8 @@ class ChopCaseBlankHostTest {
         val r = ChopCaseBlankHost.resolve(0.0, 5.0, 2.5)
         assertEquals(BlankCase.EMPTY_BODY, r.caseKey)
         assertTrue(r.fallbackUsed)
-        assertEquals(ChopCaseBlankSpec.LENGTH_DEFAULT, r.lengthMm, 1e-9)
+        // 0.0 非 NaN，走低于下限托下限分支，落 LENGTH_MIN=180.0（ChopCaseBlankModel.normalizeField）
+        assertEquals(ChopCaseBlankSpec.LENGTH_MIN, r.lengthMm, 1e-9)
     }
 
     @Test

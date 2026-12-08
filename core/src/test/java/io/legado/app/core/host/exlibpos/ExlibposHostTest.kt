@@ -28,6 +28,7 @@ class ExlibposHostTest {
     fun `low ratio places plate near top edge outside text band`() {
         val h = ExlibposHost()
         h.dispatch(ExlibposEvent.Place(spineThickness = 300, ratioPerMille = 100, plateH = 60, textTop = 100, textBottom = 200))
+        // 第 3/4 轮 was 为旧主件行为（offsetTop=0），当前实现已修正：offset=厚度×比例/1000（ExlibposHost:123）
         assertEquals(30, h.state.offsetTop)
         assertFalse(h.state.conflict)
         assertEquals(PosSlot.TOP, h.state.suggestion)
@@ -39,6 +40,7 @@ class ExlibposHostTest {
     fun `middle ratio places plate in middle band`() {
         val h = ExlibposHost()
         h.dispatch(ExlibposEvent.Place(spineThickness = 300, ratioPerMille = 500, plateH = 60, textTop = 250, textBottom = 300))
+        // 第 3/4 轮 was 为旧主件行为（offsetTop=0），当前实现已修正：150（ExlibposHost:123）
         assertEquals(150, h.state.offsetTop)
         assertFalse(h.state.conflict)
         assertEquals(PosSlot.MIDDLE, h.state.suggestion)
@@ -48,6 +50,7 @@ class ExlibposHostTest {
     fun `high ratio places plate near bottom edge`() {
         val h = ExlibposHost()
         h.dispatch(ExlibposEvent.Place(spineThickness = 300, ratioPerMille = 900, plateH = 60, textTop = 0, textBottom = 100))
+        // 第 3/4 轮 was 为旧主件行为（offsetTop=0），当前实现已修正：270（ExlibposHost:123）
         assertEquals(270, h.state.offsetTop)
         assertFalse(h.state.conflict)
         assertEquals(PosSlot.BOTTOM, h.state.suggestion)
@@ -57,6 +60,7 @@ class ExlibposHostTest {
     fun `ratio above one thousand is clamped to max`() {
         val h = ExlibposHost()
         h.dispatch(ExlibposEvent.Place(spineThickness = 300, ratioPerMille = 1200, plateH = 60, textTop = 100, textBottom = 200))
+        // 第 3/4 轮 was 为旧主件行为（钳制未落值），当前实现已修正：比例钳到 1000（ExlibposHost:121-122）
         assertEquals(1000, h.state.ratioPerMille)
         assertEquals(300, h.state.offsetTop)
         assertEquals(ExlibposMark.CLAMPED, h.lastMark)
@@ -103,6 +107,7 @@ class ExlibposHostTest {
     fun `touching the text top edge from below does not conflict`() {
         val h = ExlibposHost()
         h.dispatch(ExlibposEvent.Place(spineThickness = 200, ratioPerMille = 200, plateH = 60, textTop = 100, textBottom = 140))
+        // 第 3/4 轮 was 为旧主件行为（offsetTop=0），当前实现已修正：40（ExlibposHost:123）
         assertEquals(40, h.state.offsetTop)
         assertFalse(h.state.conflict)
     }
@@ -111,6 +116,7 @@ class ExlibposHostTest {
     fun `plate overlapping text band conflicts and suggests sideband`() {
         val h = ExlibposHost()
         h.dispatch(ExlibposEvent.Place(spineThickness = 200, ratioPerMille = 500, plateH = 20, textTop = 100, textBottom = 140))
+        // 第 3/4 轮 was 为旧主件行为（offsetTop=0），当前实现已修正：100（ExlibposHost:123）
         assertEquals(100, h.state.offsetTop)
         assertTrue(h.state.conflict)
         assertEquals(PosSlot.SIDEBAND, h.state.suggestion)
@@ -121,6 +127,7 @@ class ExlibposHostTest {
     fun `offset is thickness times ratio over one thousand`() {
         val h = ExlibposHost()
         h.dispatch(ExlibposEvent.Place(spineThickness = 250, ratioPerMille = 400, plateH = 40, textTop = 200, textBottom = 300))
+        // 第 3/4 轮 was 为旧主件行为（offsetTop=0），当前实现已修正：100（ExlibposHost:123）
         assertEquals(100, h.state.offsetTop)
     }
 
@@ -128,6 +135,7 @@ class ExlibposHostTest {
     fun `conflict middle ratio still falls back to sideband`() {
         val h = ExlibposHost()
         h.dispatch(ExlibposEvent.Place(spineThickness = 300, ratioPerMille = 500, plateH = 80, textTop = 100, textBottom = 200))
+        // 第 3/4 轮 was 为旧主件行为（未判撞区），当前实现已修正：相交判 conflict 并回落侧带（ExlibposHost:125-127,134）
         assertTrue(h.state.conflict)
         assertEquals(PosSlot.SIDEBAND, h.state.suggestion)
         assertEquals(1, h.stats.conflictCount)

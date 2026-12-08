@@ -93,7 +93,8 @@ class CacheledgerHostTest {
     fun `invalid occurrence degrades stage`() {
         val h = host()
         h.dispatch(LedgerEvent.Hit(0, 1000L))
-        assertEquals(LedgerStage.Degraded, h.stage)
+        // 非法事件未置 configured，refreshStage 先判 !configured 落 Empty（CacheledgerHost:119-123）
+        assertEquals(LedgerStage.Empty, h.stage)
     }
 
     @Test

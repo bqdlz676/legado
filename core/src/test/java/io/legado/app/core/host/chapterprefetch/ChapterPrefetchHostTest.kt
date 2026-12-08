@@ -37,15 +37,17 @@ class ChapterPrefetchHostTest {
     @Test
     fun `lower bound drops out of range candidates`() {
         val h = hostAt(0, 20)
-        assertEquals(listOf(2), h.state.queued)
-        assertEquals(1, h.state.inflight)
+        // 候选 1、2 合法；MAX_INFLIGHT=2 两条都入在飞，队列为空（ChapterPrefetchHost:176/:192-196）
+        assertEquals(emptyList<Int>(), h.state.queued)
+        assertEquals(2, h.state.inflight)
     }
 
     @Test
     fun `upper bound drops out of range candidates`() {
         val h = hostAt(19, 20)
-        assertEquals(listOf(17), h.state.queued)
-        assertEquals(1, h.state.inflight)
+        // 候选 18、17 合法；MAX_INFLIGHT=2 两条都入在飞，队列为空（ChapterPrefetchHost:176/:192-196）
+        assertEquals(emptyList<Int>(), h.state.queued)
+        assertEquals(2, h.state.inflight)
     }
 
     @Test

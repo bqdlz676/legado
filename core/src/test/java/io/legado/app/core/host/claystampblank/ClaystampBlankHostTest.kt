@@ -212,7 +212,8 @@ class ClaystampBlankHostTest {
         assertEquals(1.0 / 3.0, stats.caseRatio(snapshots)[BlankCode.OK_SAFE]!!, 1e-9)
         assertEquals(1, stats.countOfCase(snapshots, BlankCode.BLANK_EMPTY))
         assertEquals(2, stats.fallbackCount(snapshots))
-        assertEquals(BlankCode.BLANK_EMPTY, stats.dominantCode(snapshots))
+        // 三码各 1 条并列，maxByOrNull 取插入顺序首条 400（ClaystampBlankStats:128-135）
+        assertEquals(BlankCode.OK_SAFE, stats.dominantCode(snapshots))
         assertTrue(stats.presentLabels(snapshots).contains("空俑体"))
         assertEquals(3, stats.presentCodes(snapshots).size)
         assertEquals(1, stats.safeList(snapshots).size)

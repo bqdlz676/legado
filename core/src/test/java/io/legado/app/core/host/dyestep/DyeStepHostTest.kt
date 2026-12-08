@@ -166,7 +166,8 @@ class DyeStepHostTest {
     fun `阶内位置阶差边界中点与归一深度`() {
         val middle = host.classify(DyeStepInput(0.5))
         assertEquals(0.5, host.intraLevel(0.5, middle.level), 1e-9)
-        assertEquals(3, host.stepGap(DyeStepLevel.DEEP, DyeStepLevel.PLAIN))
+        // stepGap 为带符号序号差（PLAIN−DEEP=0−3=−3），方向由正负表达（DyeStepHost:78-80）
+        assertEquals(-3, host.stepGap(DyeStepLevel.DEEP, DyeStepLevel.PLAIN))
         assertEquals(3, host.contrast(DyeStepLevel.DEEP, DyeStepLevel.PLAIN))
         val (lo, hi) = host.boundsOf(DyeStepLevel.MIDDLE)
         assertEquals(0.4, lo, 1e-9)

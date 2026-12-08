@@ -74,9 +74,11 @@ class BuoyancyWeightHostTest {
     @Test
     fun `逐条贡献两段占比之和约为一`() {
         val result = BuoyancyWeightHost.rank(listOf(item("A", 10, 100.0), item("B", 20, 160.0)))
-        for (score in result.all) {
-            assertEquals(1.0, score.buoyShare + score.costShare, 1e-9)
-        }
+        assertEquals(2, result.all.size)
+        // A 合成分 1.0，两段占比之和为 1.0
+        assertEquals(1.0, result.all[0].buoyShare + result.all[0].costShare, 1e-9)
+        // B 归一两项均 0、合成分 0；按禁除零口径两段占比都记 0，和为 0.0（BuoyancyWeightHost:96-97）
+        assertEquals(0.0, result.all[1].buoyShare + result.all[1].costShare, 1e-9)
     }
 
     @Test

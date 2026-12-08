@@ -198,11 +198,12 @@ class AditstepHostTest {
         assertFalse(host.isValidDepth(Double.POSITIVE_INFINITY))
     }
 
-    // 区间相交阶别：0–100 覆盖前三阶；200–250 仅竖井；逆序区间空表。
+    // 区间相交阶别：0–100 覆盖前三阶；端点闭交，竖井下界 100 与查询上界 100 相接，故竖井一并入列；
+    // 200–250 仅竖井；逆序区间空表。
     @Test
     fun stepsInRangeIntersects() {
         assertEquals(
-            listOf(MineStep.OPEN_PIT, MineStep.SHALLOW_SHAFT, MineStep.INCLINED_ADIT),
+            listOf(MineStep.OPEN_PIT, MineStep.SHALLOW_SHAFT, MineStep.INCLINED_ADIT, MineStep.VERTICAL_SHAFT),
             host.stepsInRange(0.0, 100.0)
         )
         assertEquals(listOf(MineStep.VERTICAL_SHAFT), host.stepsInRange(200.0, 250.0))

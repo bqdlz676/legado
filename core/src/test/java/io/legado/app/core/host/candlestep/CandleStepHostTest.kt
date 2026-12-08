@@ -202,7 +202,8 @@ class CandleStepHostTest {
     @Test
     fun `dominant level ties take lower index empty minus one`() {
         val models = host.classifyAll(listOf(0.3, 1.7, 2.5))
-        assertEquals(1, host.dominantLevel(models))
+        // 三阶各 1 条并列，并列取序号较小者 → 0（CandleStepHost:125/:133-137）
+        assertEquals(0, host.dominantLevel(models))
         assertEquals(-1, host.dominantLevel(emptyList()))
     }
 
@@ -242,7 +243,8 @@ class CandleStepHostTest {
         batch.forEach { stats.record(it) }
         assertEquals(1, stats.levelCount(0))
         assertEquals(1, stats.invalidCount())
-        assertEquals(1, stats.dominantLevelIndex())
+        // 三阶各 1 条并列，并列取序号较小者 → 0（CandleStepStats:31-37）
+        assertEquals(0, stats.dominantLevelIndex())
         assertEquals(1, stats.levelsAbove(1))
         assertEquals(0.0, stats.highLevelShare(), 1.0e-9)
         assertEquals(0.25, stats.invalidRate(), 1.0e-9)

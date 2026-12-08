@@ -190,10 +190,11 @@ class DictmergeHostTest {
         h.combine(listOf(sense("A", 0, "释义一"), sense("B", 1, "释义一")), 1000L)
         h.combine(emptyList(), 1000L)
         val snap = h.stats().snapshot()
-        assertEquals(2, snap["combines"])
-        assertEquals(1, snap["kept"])
-        assertEquals(1, snap["dropped"])
-        assertEquals(1, snap["empty"])
+        // snapshot 返回 Map<String, Long>（DictmergeStats:33）
+        assertEquals(2L, snap["combines"])
+        assertEquals(1L, snap["kept"])
+        assertEquals(1L, snap["dropped"])
+        assertEquals(1L, snap["empty"])
     }
 
     @Test
@@ -211,8 +212,8 @@ class DictmergeHostTest {
         val h = host()
         h.combine(listOf(sense("A", -1, "释义一")), 1000L)
         val snap = h.stats().snapshot()
-        assertEquals(1, snap["invalid"])
-        assertEquals(1, snap["combines"])
+        assertEquals(1L, snap["invalid"])
+        assertEquals(1L, snap["combines"])
     }
 
     // 对账 · 复位只清轨迹，累计合并与保留条数保留。
@@ -222,7 +223,7 @@ class DictmergeHostTest {
         h.combine(listOf(sense("A", 0, "释义一")), 1000L)
         h.accept(MergeEvent.Reset)
         val snap = h.stats().snapshot()
-        assertEquals(1, snap["combines"])
-        assertEquals(1, snap["kept"])
+        assertEquals(1L, snap["combines"])
+        assertEquals(1L, snap["kept"])
     }
 }

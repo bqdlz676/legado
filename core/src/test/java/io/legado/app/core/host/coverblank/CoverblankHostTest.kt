@@ -54,7 +54,8 @@ class CoverblankHostTest {
         h.show(BlankKind.Corrupted, "c1", listOf("  更换来源 ", "", "重开本籍"))
         assertEquals(listOf("更换来源", "重开本籍"), h.state().suggestions)
         assertEquals(CoverblankStage.Degraded, h.stage())
-        assertEquals(1, h.stats().custom)
+        // stats 计数为 Long（CoverblankStats:18-24），断言按 Long 字面量钉值
+        assertEquals(1L, h.stats().custom)
     }
 
     @Test
@@ -62,7 +63,7 @@ class CoverblankHostTest {
         val h = CoverblankHost()
         h.show(BlankKind.Loading, "c1", listOf("", "  "))
         assertEquals(listOf("等待封面加载", "稍后重试"), h.state().suggestions)
-        assertEquals(1, h.stats().fallback)
+        assertEquals(1L, h.stats().fallback)
         assertEquals(CoverblankStage.Ready, h.stage())
     }
 
@@ -73,7 +74,7 @@ class CoverblankHostTest {
         h.show(BlankKind.Corrupted, longContext, emptyList())
         assertEquals(CoverblankStage.Failed, h.stage())
         assertEquals("cover.blank.invalid", h.state().copyKey)
-        assertEquals(1, h.stats().invalid)
+        assertEquals(1L, h.stats().invalid)
     }
 
     @Test
@@ -104,8 +105,8 @@ class CoverblankHostTest {
         h.show(BlankKind.Loading, "c1", emptyList())
         val snap = h.stats().snapshot()
         assertEquals(7, snap.size)
-        assertEquals(0, snap["invalid"])
-        assertEquals(1, snap["shown"])
+        assertEquals(0L, snap["invalid"])
+        assertEquals(1L, snap["shown"])
     }
 
     @Test
@@ -121,9 +122,9 @@ class CoverblankHostTest {
         h.show(BlankKind.Loading, "c1", emptyList())
         h.show(BlankKind.Corrupted, "c1", emptyList())
         h.show(BlankKind.PlainText, "c1", emptyList())
-        assertEquals(1, h.stats().loading)
-        assertEquals(1, h.stats().corrupted)
-        assertEquals(1, h.stats().plainText)
+        assertEquals(1L, h.stats().loading)
+        assertEquals(1L, h.stats().corrupted)
+        assertEquals(1L, h.stats().plainText)
         assertTrue(h.stats().shown == 3L)
     }
 }

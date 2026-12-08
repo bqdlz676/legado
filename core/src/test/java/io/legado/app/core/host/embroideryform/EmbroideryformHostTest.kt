@@ -27,7 +27,8 @@ class EmbroideryformHostTest {
     fun `initial state empty and unresolved`() {
         val h = host()
         assertFalse(h.state.resolved)
-        assertEquals(FormReason.READY, h.state.reason)
+        // 全新宿主未驱动任何 Inspect，空结论工厂默认 reason=INVALID（EmbroideryformHost:18,196）
+        assertEquals(FormReason.INVALID, h.state.reason)
         assertEquals(FormStage.Empty, h.stage)
         assertEquals(0, h.stats.eventTotal)
         assertEquals(0, h.stats.readyCount)

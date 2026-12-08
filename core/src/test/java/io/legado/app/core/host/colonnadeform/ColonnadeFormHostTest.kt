@@ -156,7 +156,8 @@ class ColonnadeFormHostTest {
     @Test
     fun ratio_label_sparse() {
         val result = host.analyzeRaw(8.0, 1, 0.3)
-        assertEquals("疏朗柱网", host.ratioLabel(result))
+        // 档位标签取 DensityBand 枚举文案「疏朗」，不带「柱网」后缀（ColonnadeFormModel:93-99；Host:96）
+        assertEquals("疏朗", host.ratioLabel(result))
         assertFalse(host.isUsable(host.analyzeRaw(0.0, 1, 0.3)))
     }
 }

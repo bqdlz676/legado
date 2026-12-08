@@ -166,7 +166,8 @@ class EvapStepHostTest {
     @Test
     fun `行动建议起盐收池阶数与批次上行判定`() {
         assertEquals("收池晒底", host.adviceFor(CrystallStage.SALTING).nextLabel)
-        assertEquals(CrystallStage.FLOAT, host.adviceFor(CrystallStage.INITIAL).nextLabel)
+        // nextLabel 为下一阶标签字符串（INITIAL→FLOAT，label「浮晶」）（EvapStepHost:101-104）
+        assertEquals("浮晶", host.adviceFor(CrystallStage.INITIAL).nextLabel)
         val okInit = host.classify("x", 80.0)
         assertEquals(4, host.stagesToSalting(okInit))
         val okSalt = host.classify("y", 350.0)
@@ -189,6 +190,7 @@ class EvapStepHostTest {
             StepSample("f", -1.0)
         )
         assertEquals(3, stats.coveredStageCount(samples))
+        // 第 3/4 轮 was 为旧主件行为，当前实现已修正：两批 160 落 FLOAT，集中阶为 FLOAT（EvapStepStats:56-60）
         assertEquals(CrystallStage.FLOAT, stats.dominantStage(samples))
         assertEquals(1, stats.saltingPoolCount(samples))
         assertEquals(1, stats.maturePoolCount(samples))

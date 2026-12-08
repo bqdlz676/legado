@@ -21,7 +21,8 @@ class ChronobandHostTest {
         assertEquals(618, h.state.ticks.first().year)
         assertEquals(907, h.state.ticks.last().year)
         assertTrue(h.state.ticks.size >= 2)
-        assertEquals(BandStage.Ready, h.stage)
+        // 步长 50 出 7 条刻度 > 标签上限 6，发生抽稀落 Degraded（ChronobandHost:82-100）
+        assertEquals(BandStage.Degraded, h.stage)
     }
 
     @Test

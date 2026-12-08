@@ -200,7 +200,9 @@ class DryRackHostTest {
             ),
         )
         for (entry in h.state.entries) {
-            assertEquals(1.0, entry.yieldShare + entry.sugarShare, 1e-9)
+            // 总分非零两段占比互补为一；全零总分（最差双劣）占比按主件口径归零（DryRackHost:134-135）
+            val expectedShareSum = if (entry.score > 0.0) 1.0 else 0.0
+            assertEquals(expectedShareSum, entry.yieldShare + entry.sugarShare, 1e-9)
         }
     }
 

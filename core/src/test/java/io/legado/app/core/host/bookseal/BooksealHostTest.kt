@@ -7,7 +7,6 @@ import io.legado.app.core.host.bookseal.BooksealStage
 import io.legado.app.core.host.bookseal.BooksealStats
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -92,7 +91,9 @@ class BooksealHostTest {
         val h = host()
         h.dispatch(BooksealEvent.SetSize(16f))
         h.dispatch(BooksealEvent.Stamp)
-        assertNotNull(h.state.impression)
+        val impression = requireNotNull(h.state.impression) { "落印成功后应有印面" }
+        assertEquals(16f, impression.sizeMm, 1e-6f)
+        assertFalse(impression.chipped)
         assertEquals(1, h.stats.stampedCount)
         assertEquals(BooksealRole.STAMPED, h.lastMark)
         assertEquals(BooksealStage.Ready, h.stage)
@@ -147,7 +148,7 @@ class BooksealHostTest {
         val h = host()
         h.dispatch(BooksealEvent.SetSize(Float.NaN))
         assertEquals(BooksealStage.Failed, h.stage)
-        assertNotNull(h.reason)
+        assertFalse(h.reason.isNullOrBlank())
         assertEquals(1, h.stats.rejectedCount)
     }
 
@@ -192,7 +193,7 @@ class BooksealHostTest {
         assertEquals(BooksealStage.Failed, h.stage)
         assertEquals(4, h.stats.rejectedCount)
         assertEquals(BooksealRole.REJECTED, h.lastMark)
-        assertNotNull(h.reason)
+        assertFalse(h.reason.isNullOrBlank())
     }
 
     @Test

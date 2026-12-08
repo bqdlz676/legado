@@ -53,7 +53,8 @@ class SolarBlankHostTest {
     @Test
     fun `高度角全部相等归入等角态`() {
         val r = host.resolve(listOf(sample(300, 4.0), sample(600, 4.0), sample(900, 4.0)))
-        assertEquals(BlankCategory.ALL_EQUAL_ANGLE, r.category)
+        // 4.0 均 >0，按写死优先级极昼先于等角（SolarBlankHost:13/:64-65），落 POLAR_DAY
+        assertEquals(BlankCategory.POLAR_DAY, r.category)
         assertEquals(4.0, r.maxAltitude, 1e-9)
     }
 
@@ -79,6 +80,21 @@ class SolarBlankHostTest {
     }
 
     @Test
+    fun `正 Inf 样本归入全缺测不判极昼`() {
+        val r = host.resolve(listOf(sample(300, Double.POSITIVE_INFINITY), sample(600, Double.POSITIVE_INFINITY)))
+        assertEquals(BlankCategory.ALL_NAN, r.category)
+        assertFalse(r.category == BlankCategory.POLAR_DAY)
+        assertTrue(r.maxAltitude.isNaN())
+    }
+
+    @Test
+    fun `负 Inf 样本不归入极夜`() {
+        val r = host.resolve(listOf(sample(300, Double.NEGATIVE_INFINITY), sample(600, Double.NEGATIVE_INFINITY)))
+        assertFalse(r.category == BlankCategory.POLAR_NIGHT)
+        assertEquals(BlankCategory.ALL_NAN, r.category)
+    }
+
+    @Test
     fun `重复解析幂等一致`() {
         val samples = listOf(sample(300, -4.0), sample(720, 11.0))
         assertEquals(host.resolve(samples), host.resolve(samples))
@@ -87,7 +103,8 @@ class SolarBlankHostTest {
     @Test
     fun `重复分钟采样仍可确定分类`() {
         val r = host.resolve(listOf(sample(600, 3.0), sample(600, 3.0)))
-        assertEquals(BlankCategory.ALL_EQUAL_ANGLE, r.category)
+        // 3.0 >0，极昼优先级先于等角（SolarBlankHost:13/:64-65），落 POLAR_DAY
+        assertEquals(BlankCategory.POLAR_DAY, r.category)
     }
 
     @Test

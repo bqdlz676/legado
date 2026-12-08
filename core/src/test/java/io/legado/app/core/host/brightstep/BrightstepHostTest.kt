@@ -43,7 +43,8 @@ class BrightstepHostTest {
         h.dispatch(BrightstepEvent.Adjust(5))
         assertEquals(25, h.state.current)
         h.dispatch(BrightstepEvent.Adjust(5))
-        assertEquals(30, h.state.current)
+        // 25 处 step=1+25/25=2（BrightstepHost:129-130），raw=25+5×2=35
+        assertEquals(35, h.state.current)
         assertEquals(2, h.state.step)
     }
 
@@ -56,7 +57,8 @@ class BrightstepHostTest {
         h.dispatch(BrightstepEvent.Adjust(5))
         h.dispatch(BrightstepEvent.Adjust(10))
         h.dispatch(BrightstepEvent.Adjust(10))
-        assertEquals(80, h.state.current)
+        // 55 处 step=1+55/25=3，raw=55+10×3=85（BrightstepHost:129-130）
+        assertEquals(85, h.state.current)
         h.dispatch(BrightstepEvent.Adjust(5))
         assertEquals(100, h.state.current)
         assertEquals(4, h.state.step)

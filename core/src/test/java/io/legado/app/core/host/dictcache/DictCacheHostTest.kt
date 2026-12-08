@@ -90,7 +90,8 @@ class DictCacheHostTest {
         assertEquals(8, h.state.capacity)
         assertEquals(1, h.stats.invalidCount)
         assertEquals(DictCacheMark.INVALID, h.lastMark)
-        assertEquals(DictCacheStage.Degraded, h.stage)
+        // 空缓存优先于降级标记：entries 为空先落 Empty（DictCacheHost:179-181）
+        assertEquals(DictCacheStage.Empty, h.stage)
     }
 
     @Test
@@ -199,7 +200,8 @@ class DictCacheHostTest {
         h.dispatch(DictCacheEvent.Put("a", "甲", 10L))
         h.dispatch(DictCacheEvent.Get("a", 20L))
         h.dispatch(DictCacheEvent.Reset)
-        assertEquals(2, h.stats.eventTotal)
+        // Reset 本身也计入事件总数（dispatch:66），Put+Get+Reset 合计 3
+        assertEquals(3, h.stats.eventTotal)
         assertEquals(0, h.stats.evictedCount)
         assertEquals(0, h.stats.overwriteCount)
     }

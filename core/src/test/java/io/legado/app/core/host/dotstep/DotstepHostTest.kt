@@ -97,7 +97,7 @@ class DotstepHostTest {
         val s = h.gauge(-1, 10, 1L)
         assertEquals("step parameter invalid", s.reason)
         assertEquals(StepStage.Failed, h.stage())
-        assertEquals(1, h.stats().snapshot()["invalid"])
+        assertEquals(1L, h.stats().snapshot()["invalid"])
     }
 
     @Test
@@ -158,11 +158,12 @@ class DotstepHostTest {
         h.gauge(30, 30, 1700000000004L)
         h.gauge(-1, 10, 1700000000005L)
         val snap = h.stats().snapshot()
-        assertEquals(5, snap["gauges"])
-        assertEquals(1, snap["empty"])
-        assertEquals(1, snap["noDot"])
-        assertEquals(1, snap["touched"])
-        assertEquals(1, snap["invalid"])
+        // snapshot 返回 Map<String, Long>（DotstepStats:32）
+        assertEquals(5L, snap["gauges"])
+        assertEquals(1L, snap["empty"])
+        assertEquals(1L, snap["noDot"])
+        assertEquals(1L, snap["touched"])
+        assertEquals(1L, snap["invalid"])
         assertEquals(1700000000005L, snap["lastStamp"])
     }
 
@@ -173,7 +174,7 @@ class DotstepHostTest {
         h.gauge(30, 10, 7L)
         h.accept(StepEvent.Reset)
         val snap = h.stats().snapshot()
-        assertEquals(1, snap["gauges"])
+        assertEquals(1L, snap["gauges"])
         assertEquals(7L, snap["lastStamp"])
     }
 
@@ -183,6 +184,6 @@ class DotstepHostTest {
         val h = host()
         val s = h.gauge(30, 30, 1L)
         assertEquals(28, s.suggestedDiameter)
-        assertEquals(1, h.stats().snapshot()["touched"])
+        assertEquals(1L, h.stats().snapshot()["touched"])
     }
 }

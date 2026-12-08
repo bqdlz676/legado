@@ -207,7 +207,8 @@ class DepthWeightHostTest {
         val s = stats.snapshot()
         assertEquals(1, s.balancedBatches)
         assertEquals(1, s.savingBatches)
-        assertEquals(2, s.lastTopK)
+        // lastTopK 按最近一批覆盖：第二批仅 1 条（非法样垫底），快照记 1（DepthWeightStats:61）
+        assertEquals(1, s.lastTopK)
         assertEquals(0.416667, s.lastAvgScore, 1e-6)
         assertEquals(1, s.highCount)
         assertEquals(1, s.midCount)

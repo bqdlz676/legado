@@ -174,7 +174,8 @@ class DuneBlankHostTest {
         assertTrue(!host.isValidPoint(DuneBlankPoint(30.0, 200.0)))
         val empty = host.normalize(emptyList())
         val single = host.normalize(listOf(DuneBlankPoint(30.0, 120.0)))
-        assertEquals(123.6931768768531, host.centerDistance(empty, single), 1e-6)
+        // 空态中心原点 (0,0) 到孤点 (30,120)：sqrt(30²+120²)=sqrt(15300)（DuneBlankHost:150-153）
+        assertEquals(123.69316876852982, host.centerDistance(empty, single), 1e-9)
         val normal = host.normalize(listOf(DuneBlankPoint(30.0, 120.0), DuneBlankPoint(31.0, 120.0), DuneBlankPoint(30.0, 121.0)))
         assertTrue(host.isRenderable(normal))
         assertTrue(!host.isRenderable(empty))
@@ -189,7 +190,8 @@ class DuneBlankHostTest {
         assertEquals(1, statsHost.cleanCount(batch))
         assertEquals(1, statsHost.degenerateOutcomes(listOf(normal, empty)).size)
         assertEquals(listOf("空序列"), statsHost.activeDegenerateLabels(batch))
-        assertEquals(15.0, statsHost.averageFallbackLat(listOf(empty, normal)), 1e-9)
+        // normal 中心纬度 (30+31+30)/3=91/3≈30.3333，与空态 0 取均值 91/6≈15.1667（DuneBlankStats:93-95）
+        assertEquals(15.166666666666666, statsHost.averageFallbackLat(listOf(empty, normal)), 1e-9)
     }
 
     @Test

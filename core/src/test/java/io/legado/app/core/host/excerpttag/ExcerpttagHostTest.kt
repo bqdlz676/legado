@@ -89,10 +89,11 @@ class ExcerpttagHostTest {
         h.report("天气不错", 2L)
         h.report("", 3L)
         val snap = h.stats().snapshot()
-        assertEquals(3, snap["events"])
-        assertEquals(1, snap["ready"])
-        assertEquals(1, snap["degraded"])
-        assertEquals(1, snap["empty"])
+        // snapshot 返回 Map<String, Long>（ExcerpttagStats:30），字面量用 Long
+        assertEquals(3L, snap["events"])
+        assertEquals(1L, snap["ready"])
+        assertEquals(1L, snap["degraded"])
+        assertEquals(1L, snap["empty"])
     }
 
     @Test
@@ -100,7 +101,7 @@ class ExcerpttagHostTest {
         val h = host()
         h.report("天气不错", 1L)
         val snap = h.stats().snapshot()
-        assertEquals(1, snap["fallback"])
+        assertEquals(1L, snap["fallback"])
     }
 
     @Test
@@ -108,7 +109,7 @@ class ExcerpttagHostTest {
         val h = host()
         h.report("山水之间", 1L)
         val snap = h.stats().snapshot()
-        assertEquals(1, snap["tagged"])
+        assertEquals(1L, snap["tagged"])
     }
 
     @Test
@@ -128,9 +129,10 @@ class ExcerpttagHostTest {
         h.report("山水之间", 1L)
         h.accept(TagEvent.Reset)
         val snap = h.stats().snapshot()
-        assertEquals(1, snap["events"])
-        assertEquals(1, snap["ready"])
-        assertEquals(1, snap["tagged"])
+        // snapshot 返回 Map<String, Long>（ExcerpttagStats:30），字面量用 Long
+        assertEquals(1L, snap["events"])
+        assertEquals(1L, snap["ready"])
+        assertEquals(1L, snap["tagged"])
     }
 
     // 对账 · 回执时刻原样留痕，不取系统钟。

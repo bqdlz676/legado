@@ -102,11 +102,12 @@ class CliptruncHostTest {
         h.truncate("桃之夭夭，灼灼", 4, 2L)
         h.truncate("甲乙丙丁戊己", 3, 3L)
         val snap = h.stats().snapshot()
-        assertEquals(3, snap["events"])
-        assertEquals(1, snap["sentenceCut"])
-        assertEquals(1, snap["commaCut"])
-        assertEquals(1, snap["hardCut"])
-        assertEquals(2, snap["ellipsis"])
+        // snapshot 计数为 Long（CliptruncStats:36），断言按 Long 字面量钉值
+        assertEquals(3L, snap["events"])
+        assertEquals(1L, snap["sentenceCut"])
+        assertEquals(1L, snap["commaCut"])
+        assertEquals(1L, snap["hardCut"])
+        assertEquals(2L, snap["ellipsis"])
     }
 
     @Test

@@ -103,7 +103,8 @@ class DrumrackBlankHostTest {
         assertEquals(4, stats.total)
         assertEquals(3, stats.fallbackCount)
         assertEquals(1, stats.normalCount)
-        assertEquals(3, stats.countByScenario.size)
+        // 命中 NORMAL/EMPTY_LENGTH/ZERO_COUNT/NEGATIVE_HEIGHT 共 4 个场景码（DrumrackBlankStats:35）
+        assertEquals(4, stats.countByScenario.size)
     }
 
     @Test
@@ -175,7 +176,8 @@ class DrumrackBlankHostTest {
         val stats = summarizer.summarize(list)
         assertEquals(2, summarizer.countOf(stats, DrumrackBlankScenario.EMPTY_LENGTH))
         assertTrue(summarizer.hasAnyFallback(stats))
-        assertEquals(listOf("空架长", "正常"), summarizer.scenarioLabels(stats))
+        // 标签按场景码升序：NORMAL(0) 先于 EMPTY_LENGTH(1)（DrumrackBlankStats:68-69）
+        assertEquals(listOf("正常", "空架长"), summarizer.scenarioLabels(stats))
     }
 
     @Test

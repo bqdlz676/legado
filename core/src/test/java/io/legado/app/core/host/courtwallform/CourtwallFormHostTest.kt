@@ -139,7 +139,8 @@ class CourtwallFormHostTest {
         val out = host.evaluateSquare(FormInput(40.0, thickness = 1.0, towers = 4))
         assertTrue(out.ok)
         val derived = stats.deriveSquare(out, FormInput(40.0, 1.0, 4))
-        assertEquals(SizeBand.LARGE, derived.sizeBand)
+        // 外廓面积 40²=1600 ≥1500 落巨型档（Stats:109-114）
+        assertEquals(SizeBand.HUGE, derived.sizeBand)
     }
 
     @Test

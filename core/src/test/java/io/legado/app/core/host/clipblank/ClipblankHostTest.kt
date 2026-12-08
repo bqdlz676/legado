@@ -86,13 +86,14 @@ class ClipblankHostTest {
         h.probe("正文", -1, 2, 2, 5, 2L)
         h.probe("正文", 0, 2, 2, 0, 3L)
         val snap = h.stats().snapshot()
-        assertEquals(3, snap["events"])
-        assertEquals(1, snap["bodyBlank"])
-        assertEquals(1, snap["selectionIllegal"])
-        assertEquals(1, snap["limitZero"])
-        assertEquals(1, snap["empty"])
-        assertEquals(1, snap["failed"])
-        assertEquals(1, snap["degraded"])
+        // snapshot 计数为 Long（ClipblankStats:34），断言按 Long 字面量钉值
+        assertEquals(3L, snap["events"])
+        assertEquals(1L, snap["bodyBlank"])
+        assertEquals(1L, snap["selectionIllegal"])
+        assertEquals(1L, snap["limitZero"])
+        assertEquals(1L, snap["empty"])
+        assertEquals(1L, snap["failed"])
+        assertEquals(1L, snap["degraded"])
     }
 
     @Test

@@ -97,7 +97,8 @@ class CovercacheHostTest {
         val h = CovercacheHost()
         h.dispatch(CovercacheEvent.SetCapacity(1))
         assertEquals(4, h.state.capacity)
-        assertEquals(CovercacheStage.Degraded, h.stage)
+        // 空缓存时 refreshStage 先判 entries.isEmpty 落 Empty（CovercacheHost:174-180）；非法容量已记 invalidCount
+        assertEquals(CovercacheStage.Empty, h.stage)
         assertEquals(1, h.stats.invalidCount)
     }
 
@@ -110,6 +111,7 @@ class CovercacheHostTest {
         put(h, "b4", 100, 150, 4L)
         put(h, "b5", 100, 150, 5L)
         h.dispatch(CovercacheEvent.SetCapacity(2))
+        // 第 3/4 轮 was 为旧主件行为（缩容未逐出），当前实现已修正：while 逐出至新容量（CovercacheHost:134-138）
         assertTrue(h.state.entries.size <= 2)
         assertTrue(h.stats.evictedCount >= 1)
     }

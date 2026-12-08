@@ -172,7 +172,9 @@ class EmbosscharHostTest {
         val h = host()
         h.dispatch(CharEvent.Evaluate(3, 24, 80, 1000L))
         assertFalse(h.state.needWrap)
-        assertEquals(EmbosscharStage.Ready, h.stage)
+        // 版心 80 < MIN_MEASURE_W_PX=120，先触窄版心守卫落 Degraded/WIDTH_NARROW（EmbosscharHost:101,138-151）；等宽本身不换行（needWrap 仍 false）
+        assertEquals(EmbosscharStage.Degraded, h.stage)
+        assertEquals(CharReason.WIDTH_NARROW, h.state.reason)
     }
 
     @Test

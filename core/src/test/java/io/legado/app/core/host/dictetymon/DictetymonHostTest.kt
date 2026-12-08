@@ -109,7 +109,8 @@ class DictetymonHostTest {
         assertEquals(EtymonStage.Degraded, h.stage)
         assertEquals(1, h.stats.droppedCount)
         assertEquals(1, h.stats.invalidCount)
-        assertEquals(1, h.state.steps.size)
+        // 非法代际节点回落兜底代际后仍保留进链（DictetymonHost:85-90），链上 2 条
+        assertEquals(2, h.state.steps.size)
     }
 
     @Test
@@ -121,7 +122,8 @@ class DictetymonHostTest {
         assertTrue(h.state.steps.isEmpty())
         assertFalse(h.state.collapsed)
         assertEquals(1, h.stats.toggledCount)
-        assertEquals(2, h.stats.eventTotal)
+        // Load+Toggle+Reset 均计入事件总数（dispatch:52），合计 3
+        assertEquals(3, h.stats.eventTotal)
     }
 
     @Test
@@ -132,8 +134,9 @@ class DictetymonHostTest {
         val ready = hostWith("道", listOf(EtymonStep("本义", "道路")))
         assertEquals(EtymonStage.Ready, ready.stage)
 
+        // 释义全空节点归一后链为空，先落 Empty（DictetymonHost:112-116）
         val degraded = hostWith("道", listOf(EtymonStep("引申", "")))
-        assertEquals(EtymonStage.Degraded, degraded.stage)
+        assertEquals(EtymonStage.Empty, degraded.stage)
 
         // Failed 为契约对称预留：枚举常量已登记，当前事件集合不可达。
         assertEquals("Failed", EtymonStage.Failed.name)

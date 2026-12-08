@@ -140,11 +140,12 @@ class Dictblank2HostTest {
         h.assess("春风", listOf("，。"), 1000L)
         h.assess("春风", listOf("释义一"), 1000L)
         val snap = h.stats().snapshot()
-        assertEquals(4, snap["resolves"])
-        assertEquals(1, snap["noWord"])
-        assertEquals(1, snap["noSense"])
-        assertEquals(1, snap["senseBlank"])
-        assertEquals(1, snap["ready"])
+        // snapshot 返回 Map<String, Long>，断言用 Long 字面量（Dictblank2Stats:35）
+        assertEquals(4L, snap["resolves"])
+        assertEquals(1L, snap["noWord"])
+        assertEquals(1L, snap["noSense"])
+        assertEquals(1L, snap["senseBlank"])
+        assertEquals(1L, snap["ready"])
     }
 
     @Test
@@ -152,7 +153,7 @@ class Dictblank2HostTest {
         val h = host()
         h.assess("春风", listOf("释义一", "  "), 1000L)
         val snap = h.stats().snapshot()
-        assertEquals(1, snap["degraded"])
+        assertEquals(1L, snap["degraded"])
     }
 
     @Test
@@ -177,8 +178,8 @@ class Dictblank2HostTest {
         val h = host()
         h.assess("春风", listOf("释义一"), -1L)
         val snap = h.stats().snapshot()
-        assertEquals(1, snap["invalid"])
-        assertEquals(1, snap["resolves"])
+        assertEquals(1L, snap["invalid"])
+        assertEquals(1L, snap["resolves"])
     }
 
     // 对账 · 复位只清轨迹，累计判定与就绪计数保留。
@@ -188,7 +189,7 @@ class Dictblank2HostTest {
         h.assess("春风", listOf("释义一"), 1000L)
         h.accept(Blank2Event.Reset)
         val snap = h.stats().snapshot()
-        assertEquals(1, snap["resolves"])
-        assertEquals(1, snap["ready"])
+        assertEquals(1L, snap["resolves"])
+        assertEquals(1L, snap["ready"])
     }
 }

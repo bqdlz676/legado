@@ -292,6 +292,7 @@ class DanceSleeveFormHostTest {
         val s = stats.summarize(outs)
         assertTrue(s.allValid)
         assertEquals(120.0, s.maxRadius, 1.0E-9)
-        assertEquals(3.66717, s.totalFollowDelay, 1.0E-6)
+        // 延迟合计 = 0.15（倾角 0）+（0.15 + 100·sin45°/21）= 3.6671751485073685（Model:165-169）
+        assertEquals(3.6671751485073685, s.totalFollowDelay, 1.0E-9)
     }
 }
