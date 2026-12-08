@@ -43,6 +43,16 @@ class DynastySliderHostTest {
     }
 
     @Test
+    fun `non finite drag end velocity rejected and velocity untouched`() {
+        val h = hostWith(band("a", 0, 100), band("b", 100, 200))
+        h.dispatch(SliderEvent.DragEnd(Float.NaN))
+        h.dispatch(SliderEvent.DragEnd(Float.POSITIVE_INFINITY))
+        assertEquals(0f, h.slider.velocity, 1e-6f)
+        assertEquals(SliderMark.INVALID, h.lastMark)
+        assertEquals(2, h.stats.invalidCount)
+    }
+
+    @Test
     fun `offset above one clamps to one`() {
         val h = hostWith(band("a", 0, 100), band("b", 100, 200))
         h.dispatch(SliderEvent.Drag(2f))

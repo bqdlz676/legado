@@ -99,6 +99,13 @@ class DynastySliderHost {
     }
 
     private fun onDragEnd(velocity: Float): SliderState {
+        // 判据③：甩动速度进惯性衰减/快照，非有限值拒入；Inf 参与衰减与比较夹不回来。
+        if (!velocity.isFinite()) {
+            lastMark = SliderMark.INVALID
+            lastHint = null
+            stats = stats.copy(invalidCount = stats.invalidCount + 1)
+            return slider
+        }
         if (eligibleBands.isEmpty()) {
             slider = slider.copy(dragging = false, velocity = velocity)
             lastMark = if (bands.isEmpty()) SliderMark.PLAIN else SliderMark.SKIPPED
