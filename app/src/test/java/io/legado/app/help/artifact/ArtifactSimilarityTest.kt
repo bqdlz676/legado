@@ -127,7 +127,7 @@ class ArtifactSimilarityTest {
         val result = ArtifactSimilarity.recommend(target, candidates)
 
         val items = itemsOf(result)
-        assertTrue(items.isNotEmpty())
+        assertEquals(2, items.size)
         assertEquals(listOf("子兰", "子椒"), items.map { it.name })
         assertEquals(items[0].scores.total, items[1].scores.total, 1e-9)
     }
@@ -144,7 +144,7 @@ class ArtifactSimilarityTest {
         val result = ArtifactSimilarity.recommend(target, candidates)
 
         val items = itemsOf(result)
-        assertTrue(items.isNotEmpty())
+        assertEquals(1, items.size)
         assertFalse(items.any { it.entryId == "t" })
         assertFalse(items.any { it.name == "宝玉" })
         assertEquals("黛玉", items.first().name)

@@ -261,7 +261,7 @@ class BgmControllerTest {
         BgmController.finale()
 
         assertEquals(listOf(BgmPhase.FINALE), pool.phases)
-        assertTrue("未绑定己方阵营须留一条降级告警", sink.messages.isNotEmpty())
+        assertEquals("未绑定己方阵营须留一条降级告警", 1, sink.messages.size)
         assertTrue(sink.messages.any { it.contains("己方阵营") })
     }
 
@@ -302,7 +302,7 @@ class BgmControllerTest {
         BgmController.checkPhase(stubResult(victory = VictoryResult("blue", "rout", "测试未绑定")))
 
         assertEquals(listOf(BgmPhase.POST_WIN), pool.phases)
-        assertTrue("未绑定己方阵营须留一条降级告警", sink.messages.isNotEmpty())
+        assertEquals("未绑定己方阵营须留一条降级告警", 1, sink.messages.size)
         assertTrue(sink.messages.any { it.contains("己方阵营") })
     }
 }

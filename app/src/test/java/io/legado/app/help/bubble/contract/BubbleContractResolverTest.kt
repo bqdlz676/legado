@@ -137,7 +137,7 @@ class BubbleContractResolverTest {
         val result = resolver.resolve("晋", 2000)
 
         assertNotNull("全不相交回退结果不得为 null", result)
-        assertTrue("全不相交回退结果不得为空", result.isNotEmpty())
+        assertEquals(2, result.size)
         assertEquals("回退候选数与原 hits 相同", 2, result.size)
     }
 
