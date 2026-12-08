@@ -45,6 +45,18 @@ runs:
           2>&1 | tee gradle-assemble-debug.log
       shell: bash
 
+    # 2026-12-09 R6 实证（run 48178953122）：debug 段已打通，`BUILD SUCCESSFUL in 12m49s`
+    # （154 任务，app 链路 ksp→compile→dex→package→assemble 全走完，versionCode 38000 正确），
+    # 但 release 段随后停滞，把 job 拖到超时/取消时 **debug 包还没上传**，前六轮"零 APK"的真正
+    # 原因是步骤顺序而非编译失败。这里把 debug 的列产物 / 版本号断言 / 上传整体前置到 release
+    # 之前：debug 一成功就落 artifact，release 失败或卡住都不再影响 debug 交付。
+    - name: Upload debug APK
+      uses: actions/upload-artifact@v4
+      with:
+        name: legado-debug-apk
+        path: app/build/outputs/apk/**/debug/*.apk
+        if-no-files-found: error
+
     - name: Build release APK
       run: |
         set -euo pipefail
@@ -67,13 +79,6 @@ runs:
           [ "$GOT" = "$VC" ] || { echo "::error::$apk versionCode=$GOT 与 .versioncode=$VC 不一致"; exit 1; }
         done
       shell: bash
-
-    - name: Upload debug APK
-      uses: actions/upload-artifact@v4
-      with:
-        name: legado-debug-apk
-        path: app/build/outputs/apk/**/debug/*.apk
-        if-no-files-found: error
 
     - name: Upload release APK
       uses: actions/upload-artifact@v4
