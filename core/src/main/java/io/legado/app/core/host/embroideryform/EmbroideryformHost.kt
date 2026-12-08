@@ -38,8 +38,6 @@ class EmbroideryformHost {
     var stats: EmbroideryformStats = EmbroideryformStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口：每条事件先累计 eventTotal，再按 Inspect 核算或 Reset 复位，判定与累计统计在同一处收口。 */
     fun dispatch(event: FormEvent): FormResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -66,7 +64,6 @@ class EmbroideryformHost {
                 threadMm = e.threadMm,
                 reason = FormReason.NAN_INPUT,
             )
-            configured = true
             return state
         }
         // 第二道闸门：绣面边长非正，没有可落针的布面，归空态而非失败，提示补全尺寸。
@@ -87,7 +84,6 @@ class EmbroideryformHost {
                 messageKey = "embroideryform-ground-zero",
                 adviceKey = "embroideryform-advice-set-ground",
             )
-            configured = true
             stage = FormStage.Empty
             return state
         }
@@ -109,7 +105,6 @@ class EmbroideryformHost {
                 messageKey = "embroideryform-spacing-zero",
                 adviceKey = "embroideryform-advice-set-spacing",
             )
-            configured = true
             stage = FormStage.Empty
             return state
         }
@@ -131,7 +126,6 @@ class EmbroideryformHost {
                 messageKey = "embroideryform-thread-invalid",
                 adviceKey = "embroideryform-advice-set-thread",
             )
-            configured = true
             stage = FormStage.Failed
             return state
         }
@@ -169,14 +163,12 @@ class EmbroideryformHost {
             stitchCount = stitches,
             threadLengthMm = threadLength,
         )
-        configured = true
         stage = FormStage.Ready
         return state
     }
 
     private fun onReset(): FormResolution {
         state = blankResolution()
-        configured = false
         stage = FormStage.Empty
         reasonCode = 0
         lastMark = FormMark.READY

@@ -30,6 +30,10 @@ class InkalizarinHost {
         const val RANGE_MIN = 0f
         const val RANGE_MAX = 1f
         const val PURPLE_THRESHOLD = 0.75f
+        /** 牢度茜根权重。 */
+        const val ROOT_WEIGHT = 0.65f
+        /** 牢度明矾权重。 */
+        const val ALUM_WEIGHT = 0.35f
     }
 
     private var root: Float? = null
@@ -130,7 +134,7 @@ class InkalizarinHost {
     }
 
     private fun fastness(r: Float, a: Float): Float {
-        val raw = r * 0.65f + a * 0.35f
+        val raw = r * ROOT_WEIGHT + a * ALUM_WEIGHT
         return min(1f, raw).coerceIn(0f, 1f)
     }
 

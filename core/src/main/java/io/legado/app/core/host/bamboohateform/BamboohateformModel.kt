@@ -63,11 +63,17 @@ enum class FormSizeClass(val label: String) {
     SMALL("小笠");
 
     companion object {
+        /** 大笠笠径下限（cm）：≥60cm 归大笠。 */
+        const val LARGE_MIN_DIAMETER: Double = 60.0
+
+        /** 中笠笠径下限（cm）：30–60cm 归中笠，低于 30cm 归小笠。 */
+        const val MEDIUM_MIN_DIAMETER: Double = 30.0
+
         /** 按笠径落档：≥60cm 为大笠，30–60cm 为中笠，低于 30cm 为小笠；区间外由 Host 先挡。 */
         fun byDiameter(diameter: Double): FormSizeClass {
             return when {
-                diameter >= 60.0 -> LARGE
-                diameter >= 30.0 -> MEDIUM
+                diameter >= LARGE_MIN_DIAMETER -> LARGE
+                diameter >= MEDIUM_MIN_DIAMETER -> MEDIUM
                 else -> SMALL
             }
         }

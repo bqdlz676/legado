@@ -42,8 +42,6 @@ class GardeniablankHost {
     var stats: GardeniablankStats = GardeniablankStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发；归因结论在此收口，避免旁路直接改状态。 */
     fun dispatch(event: BlankEvent): BlankResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -79,7 +77,6 @@ class GardeniablankHost {
                 flowerDiameter = e.flowerDiameter,
                 ringCount = e.ringCount,
             )
-            configured = true
             stage = BlankStage.Failed
             return state
         }
@@ -100,7 +97,6 @@ class GardeniablankHost {
                 flowerDiameter = e.flowerDiameter,
                 ringCount = e.ringCount,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -121,7 +117,6 @@ class GardeniablankHost {
                 flowerDiameter = e.flowerDiameter,
                 ringCount = 0,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -138,7 +133,6 @@ class GardeniablankHost {
             flowerDiameter = e.flowerDiameter,
             ringCount = e.ringCount,
         )
-        configured = true
         stage = BlankStage.Ready
         return state
     }
@@ -153,7 +147,6 @@ class GardeniablankHost {
             flowerDiameter = 0,
             ringCount = 0,
         )
-        configured = false
         stage = BlankStage.Empty
         reasonCode = 0
         lastMark = BlankMark.READY

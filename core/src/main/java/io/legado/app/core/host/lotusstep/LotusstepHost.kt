@@ -46,8 +46,6 @@ class LotusstepHost {
     var stats: LotusstepStats = LotusstepStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: StepEvent): StepResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -92,7 +90,6 @@ class LotusstepHost {
                 needLimit = false,
                 advisedLayers = ADVISED_LAYERS,
             )
-            configured = true
             stage = StepStage.Empty
             return state
         }
@@ -128,7 +125,6 @@ class LotusstepHost {
                 needLimit = true,
                 advisedLayers = ADVISED_LAYERS,
             )
-            configured = true
             stage = StepStage.Degraded
             return state
         }
@@ -149,7 +145,6 @@ class LotusstepHost {
             needLimit = false,
             advisedLayers = ADVISED_LAYERS,
         )
-        configured = true
         stage = StepStage.Ready
         return state
     }
@@ -168,7 +163,6 @@ class LotusstepHost {
             needLimit = false,
             advisedLayers = 0,
         )
-        configured = false
         stage = StepStage.Empty
         reasonCode = 0
         lastMark = StepMark.READY

@@ -173,7 +173,7 @@ class InkBurntumber2Host {
 
     /** 太妃调：焙烧/20×0.65 + 锰比×0.35，取 min(1) 后钳到 [0,1]（判据③）。 */
     private fun toffeeOf(): Float {
-        val roastPart = (roast ?: 0).toFloat() / 20f * WEIGHT_ROAST
+        val roastPart = (roast ?: 0).toFloat() / ROAST_MAX.toFloat() * WEIGHT_ROAST
         val mangPart = manganese * WEIGHT_MANG
         val raw = min(1f, roastPart + mangPart)
         return raw.coerceIn(0f, 1f)

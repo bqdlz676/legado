@@ -46,8 +46,6 @@ class CurlbodyHost {
     var stats: CurlbodyStats = CurlbodyStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: BodyEvent): BodyResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -84,7 +82,6 @@ class CurlbodyHost {
                 totalWound = 0,
                 needExtra = false,
             )
-            configured = true
             stage = BodyStage.Empty
             return state
         }
@@ -106,7 +103,6 @@ class CurlbodyHost {
                 totalWound = 0,
                 needExtra = false,
             )
-            configured = true
             stage = BodyStage.Empty
             return state
         }
@@ -129,7 +125,6 @@ class CurlbodyHost {
                 totalWound = 0,
                 needExtra = false,
             )
-            configured = true
             stage = BodyStage.Degraded
             return state
         }
@@ -158,7 +153,6 @@ class CurlbodyHost {
                 totalWound = totalWound,
                 needExtra = true,
             )
-            configured = true
             stage = BodyStage.Degraded
             return state
         }
@@ -179,7 +173,6 @@ class CurlbodyHost {
             totalWound = totalWound,
             needExtra = false,
         )
-        configured = true
         stage = BodyStage.Ready
         return state
     }
@@ -198,7 +191,6 @@ class CurlbodyHost {
             totalWound = 0,
             needExtra = false,
         )
-        configured = false
         stage = BodyStage.Empty
         reasonCode = 0
         lastMark = BodyMark.READY

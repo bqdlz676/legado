@@ -40,9 +40,9 @@ data class LampshadeFormModel(
     val clampedRatio: Double
         get() = apertureRatio.coerceIn(0.0, 1.0)
 
-    /** 是否小孔：开放比低于 0.25，出光集中，供小灯位分组提示。 */
+    /** 是否小孔：开放比低于小孔上限，出光集中，供小灯位分组提示。 */
     val isTinyAperture: Boolean
-        get() = isValid && clampedRatio < 0.25
+        get() = isValid && clampedRatio < TINY_APERTURE_RATIO_MAX
 
     /** 截光补充：1 - 衰减率，即实际透出的光通量占比，供照度展示直接取用。 */
     val transmittedRate: Double
@@ -72,6 +72,9 @@ data class LampshadeFormModel(
 
         /** 量程下限：小于此值钳到下限后再参与除法，防止除零与下溢。 */
         const val MIN_DIM_MM = 1.0e-9
+
+        /** 小孔开放比上限：低于此值判小孔，出光集中。 */
+        const val TINY_APERTURE_RATIO_MAX = 0.25
 
         /** 非法快照工厂：几何输出位填 NaN，调用方必须先看 isValid 再取数值。 */
         fun invalid(

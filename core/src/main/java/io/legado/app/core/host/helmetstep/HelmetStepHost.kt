@@ -42,10 +42,10 @@ object HelmetStepHost {
     /** 落阶解析：左闭右开逐级比较；等值边界归入右侧高阶，0.20 落札、0.40 落鱼鳞，依此类推。 */
     private fun resolveTier(score: Double): HelmetStepTier {
         return when {
-            score < 0.20 -> HelmetStepTier.HIDE
-            score < 0.40 -> HelmetStepTier.LAMELLAR
-            score < 0.60 -> HelmetStepTier.SCALE
-            score < 0.80 -> HelmetStepTier.MOUNTAIN
+            score < HelmetStepTier.LAMELLAR.lower -> HelmetStepTier.HIDE
+            score < HelmetStepTier.SCALE.lower -> HelmetStepTier.LAMELLAR
+            score < HelmetStepTier.MOUNTAIN.lower -> HelmetStepTier.SCALE
+            score < HelmetStepTier.CHAIN.lower -> HelmetStepTier.MOUNTAIN
             else -> HelmetStepTier.CHAIN
         }
     }
@@ -76,10 +76,10 @@ object HelmetStepHost {
     /** 阶界清单：返回四道下界切点与其归属高阶；与 resolveTier 的阈值口径一一对应，便于核对。 */
     fun boundaryCutPoints(): List<StepCutPoint> {
         return listOf(
-            StepCutPoint(0.20, HelmetStepTier.LAMELLAR),
-            StepCutPoint(0.40, HelmetStepTier.SCALE),
-            StepCutPoint(0.60, HelmetStepTier.MOUNTAIN),
-            StepCutPoint(0.80, HelmetStepTier.CHAIN)
+            StepCutPoint(HelmetStepTier.LAMELLAR.lower, HelmetStepTier.LAMELLAR),
+            StepCutPoint(HelmetStepTier.SCALE.lower, HelmetStepTier.SCALE),
+            StepCutPoint(HelmetStepTier.MOUNTAIN.lower, HelmetStepTier.MOUNTAIN),
+            StepCutPoint(HelmetStepTier.CHAIN.lower, HelmetStepTier.CHAIN)
         )
     }
 

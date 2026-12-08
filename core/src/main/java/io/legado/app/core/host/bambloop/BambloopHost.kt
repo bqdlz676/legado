@@ -44,8 +44,6 @@ class BambloopHost {
     var stats: BambloopStats = BambloopStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口：排节检视与复位统一在此分派，外部不直接改内部结论，保证节数/余高/截短口径收口一处。 */
     fun dispatch(event: LoopEvent): LoopResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -80,7 +78,6 @@ class BambloopHost {
                 remainder = 0,
                 needTrim = false,
             )
-            configured = true
             stage = LoopStage.Empty
             return state
         }
@@ -106,7 +103,6 @@ class BambloopHost {
                 remainder = remainder,
                 needTrim = true,
             )
-            configured = true
             stage = LoopStage.Degraded
             return state
         }
@@ -125,7 +121,6 @@ class BambloopHost {
             remainder = remainder,
             needTrim = false,
         )
-        configured = true
         stage = LoopStage.Ready
         return state
     }
@@ -142,7 +137,6 @@ class BambloopHost {
             remainder = 0,
             needTrim = false,
         )
-        configured = false
         stage = LoopStage.Empty
         reasonCode = 0
         lastMark = LoopMark.READY

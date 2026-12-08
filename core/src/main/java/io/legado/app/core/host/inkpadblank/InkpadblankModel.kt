@@ -51,6 +51,8 @@ object InkpadBlankCode {
 object InkpadBlankRef {
     const val HUGE = 1e12
     const val MICRO = 1e-12
+    /** 单字耗墨基准（mg/字）：总墨量除此值得可写字数。 */
+    const val INK_PER_CHAR_MG = 0.15
 }
 
 /** 兜底定标值：六类空态统一回落这组零值，避免各构造器各写一套魔法数。 */

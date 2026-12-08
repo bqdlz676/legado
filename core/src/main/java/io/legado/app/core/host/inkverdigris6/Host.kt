@@ -33,7 +33,7 @@ class CoatHost {
     )
 
     /** 综合沉积分：厚度占 0.45，湿度占 0.55。 */
-    fun score(): Double = 0.45 * (model.coat / 7.0) + 0.55 * (model.damp / 2.5)
+    fun score(): Double = COAT_WEIGHT * (model.coat / COAT_MAX) + DAMP_WEIGHT * (model.damp / DAMP_MAX)
 
     /** 当前不可变状态。 */
     fun state(): VerdigrisCoatModel = model
@@ -134,4 +134,8 @@ class CoatHost {
     private val DAMP_MAX: Double = 2.5
     private val CRUSTED_FLAG: Double = 5.25
     private val HUMID_FLAG: Double = 1.75
+    /** 沉积分厚度权重。 */
+    private val COAT_WEIGHT: Double = 0.45
+    /** 沉积分湿度权重。 */
+    private val DAMP_WEIGHT: Double = 0.55
 }

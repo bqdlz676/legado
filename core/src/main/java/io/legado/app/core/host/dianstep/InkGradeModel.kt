@@ -29,6 +29,10 @@ object StepThreshold {
     const val MIN = 0.0
     /** 浓度归一区间上限。 */
     const val MAX = 1.0
+    /** 极浓端下限（含）：≥此值判极浓侧。 */
+    const val EXTREME_THICK_MIN = 0.95
+    /** 极淡端上限（含）：≤此值判极淡侧。 */
+    const val EXTREME_THIN_MAX = 0.05
 }
 
 /** 阶内位置：按阶内归一值分低 / 中 / 高三段。 */
@@ -149,14 +153,14 @@ data class ConcentrationInput(val value: Double) {
         else -> value
     }
 
-    /** 是否极端浓淡：≥0.95 或 ≤0.05，与采样环极端口径对齐。 */
-    fun isExtreme(): Boolean = !value.isNaN() && (value >= 0.95 || value <= 0.05)
+    /** 是否极端浓淡：≥极浓端或≤极淡端，与采样环极端口径对齐。 */
+    fun isExtreme(): Boolean = !value.isNaN() && (value >= StepThreshold.EXTREME_THICK_MIN || value <= StepThreshold.EXTREME_THIN_MAX)
 
-    /** 是否极浓侧：≥0.95。 */
-    fun isExtremeThick(): Boolean = !value.isNaN() && value >= 0.95
+    /** 是否极浓侧：≥极浓端。 */
+    fun isExtremeThick(): Boolean = !value.isNaN() && value >= StepThreshold.EXTREME_THICK_MIN
 
-    /** 是否极淡侧：≤0.05。 */
-    fun isExtremeThin(): Boolean = !value.isNaN() && value <= 0.05
+    /** 是否极淡侧：≤极淡端。 */
+    fun isExtremeThin(): Boolean = !value.isNaN() && value <= StepThreshold.EXTREME_THIN_MAX
 }
 
 /** 阶位趋势：相对上一帧变浓 / 持平 / 变淡，供界面画阶位走向。 */

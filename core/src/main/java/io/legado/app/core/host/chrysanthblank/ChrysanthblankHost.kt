@@ -43,8 +43,6 @@ class ChrysanthblankHost {
     var stats: ChrysanthblankStats = ChrysanthblankStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: BlankEvent): BlankResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -204,7 +202,6 @@ class ChrysanthblankHost {
         lastHint = messageKey
         reasonCode = 0
         this.stage = stage
-        configured = true
         return BlankResolution(
             reason = reason,
             messageKey = messageKey,
@@ -234,7 +231,6 @@ class ChrysanthblankHost {
             repaired = false,
             note = "",
         )
-        configured = false
         stage = BlankStage.Empty
         reasonCode = 0
         lastMark = BlankMark.READY

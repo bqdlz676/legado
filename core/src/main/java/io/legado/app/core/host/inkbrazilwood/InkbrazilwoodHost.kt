@@ -13,6 +13,8 @@ import io.legado.app.core.host.inkbrazilwood.EXTRACT_MAX
 import io.legado.app.core.host.inkbrazilwood.EXTRACT_MIN
 import io.legado.app.core.host.inkbrazilwood.MORDANT_MAX
 import io.legado.app.core.host.inkbrazilwood.MORDANT_MIN
+import io.legado.app.core.host.inkbrazilwood.EXTRACT_WEIGHT
+import io.legado.app.core.host.inkbrazilwood.MORDANT_WEIGHT
 
 /**
  * 巴西木红迁移器（纯 JVM，可单测）。
@@ -122,7 +124,7 @@ class BrazilwoodHost {
 
     /** 艳丽度唯一推导处：浓度贡献 0.7 权重、媒染次数贡献 0.3 权重。 */
     private fun deriveScarlet(extract: Float, rounds: Int): Float {
-        val raw = extract * 0.7f + rounds / MORDANT_MAX.toFloat() * 0.3f
+        val raw = extract * EXTRACT_WEIGHT + rounds / MORDANT_MAX.toFloat() * MORDANT_WEIGHT
         return min(1f, raw).coerceIn(0f, 1f)
     }
 

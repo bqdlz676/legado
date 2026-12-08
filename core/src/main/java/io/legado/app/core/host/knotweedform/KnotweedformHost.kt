@@ -44,8 +44,6 @@ class KnotweedformHost {
     var stats: KnotweedformStats = KnotweedformStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: FormEvent): FormResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -81,7 +79,6 @@ class KnotweedformHost {
                 dense = false,
                 capturedAt = e.nowMs,
             )
-            configured = true
             stage = FormStage.Empty
             return state
         }
@@ -102,7 +99,6 @@ class KnotweedformHost {
                 dense = false,
                 capturedAt = e.nowMs,
             )
-            configured = true
             stage = FormStage.Empty
             return state
         }
@@ -128,7 +124,6 @@ class KnotweedformHost {
                 dense = false,
                 capturedAt = e.nowMs,
             )
-            configured = true
             stage = FormStage.Degraded
             return state
         }
@@ -156,7 +151,6 @@ class KnotweedformHost {
                 dense = true,
                 capturedAt = e.nowMs,
             )
-            configured = true
             stage = FormStage.Degraded
             return state
         }
@@ -176,7 +170,6 @@ class KnotweedformHost {
             dense = false,
             capturedAt = e.nowMs,
         )
-        configured = true
         stage = FormStage.Ready
         return state
     }
@@ -194,7 +187,6 @@ class KnotweedformHost {
             dense = false,
             capturedAt = 0L,
         )
-        configured = false
         stage = FormStage.Empty
         reasonCode = 0
         lastMark = FormMark.READY
