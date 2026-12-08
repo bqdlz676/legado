@@ -176,4 +176,25 @@ class LidCrackBlankHostTest {
         assertTrue(stats.zeroKinds().contains(BLANK_ALL_NAN))
         assertFalse(stats.zeroKinds().contains(BLANK_ZERO_DIAMETER))
     }
+
+    @Test
+    fun `sanitize all zero body and negative depth branches`() {
+        assertEquals(BLANK_EMPTY_BODY, host.kindOf(0.0, 0.0, 0.0))
+        assertEquals(BLANK_NEG_DEPTH, host.kindOf(100.0, -1.0, 100.0))
+    }
+
+    @Test
+    fun `stats ratio and ratios sum`() {
+        val stats = LidCrackBlankStats()
+        host.allFallbacks().forEach { stats.record(it) }
+        assertEquals(1.0 / 6.0, stats.ratioOf(BLANK_ZERO_DIAMETER), 1e-12)
+        assertEquals(1.0, stats.ratiosSum(), 1e-12)
+    }
+
+    @Test
+    fun `default dimensions triple for kind`() {
+        val triple = host.defaultDimensions(BLANK_ZERO_DIAMETER)
+        assertEquals(0.0, triple.first, 1e-12)
+        assertEquals(REFERENCE_MIN_MM, triple.second, 1e-12)
+    }
 }

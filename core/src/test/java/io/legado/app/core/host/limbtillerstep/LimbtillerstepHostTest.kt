@@ -180,4 +180,23 @@ class LimbtillerstepHostTest {
         assertEquals(invalid.stageIndex, advanced.stageIndex)
         assertEquals(invalid.grade, advanced.grade)
     }
+
+    @Test
+    fun `stage and grade name fallbacks out of range`() {
+        assertEquals(STAGE_NAMES[0], host.stageNameAt(99))
+        assertEquals(GRADE_NAMES[0], host.gradeNameOf(99))
+    }
+
+    @Test
+    fun `next stage clamps at final and stage count`() {
+        assertEquals(STAGE_NAMES.size - 1, host.nextStage(STAGE_NAMES.size - 1))
+        assertEquals(STAGE_NAMES.size, host.stageCount())
+    }
+
+    @Test
+    fun `strong count and average progress`() {
+        val items = host.classifyBatch(listOf(10.0, 40.0, 90.0, 150.0))
+        assertEquals(1, LimbtillerstepStatsCollector().strongCount(items))
+        assertEquals(0.5, LimbtillerstepStatsCollector().averageProgress(items), 1e-9)
+    }
 }

@@ -280,4 +280,44 @@ class LedgerweightHostTest {
         assertNull(stats.bestEntry)
         assertNull(stats.topContribEntry)
     }
+
+    @Test
+    fun `blank granary id collected in reasons`() {
+        val diagnosis = host.diagnose(WeightRecord("   ", 5.0, 0.2))
+        assertFalse(diagnosis.valid)
+        assertTrue(diagnosis.reasons.contains("仓号空白"))
+    }
+
+    @Test
+    fun `stats tier counts and spread`() {
+        val records = listOf(
+            WeightRecord("A", 9.0, 0.1),
+            WeightRecord("B", 4.0, 0.2),
+        )
+        val result = host.rank(records)
+        val stats = LedgerweightStats().summarize(result.entries, result.scheme)
+        assertTrue(stats.tierCounts.containsKey(WeightTier.A))
+        assertTrue(stats.scoreSpread > 0.0)
+    }
+
+    @Test
+    fun `zero both segments split share evenly`() {
+        val records = listOf(
+            WeightRecord("A", 5.0, 0.2),
+            WeightRecord("B", 5.0, 0.2),
+        )
+        val result = host.rank(records)
+        assertEquals(0.5, result.entries.first().contribShare, 1e-9)
+    }
+
+    @Test
+    fun `median of two scores is midpoint`() {
+        val records = listOf(
+            WeightRecord("A", 8.0, 0.2),
+            WeightRecord("B", 4.0, 0.4),
+        )
+        val result = host.rank(records)
+        val scores = result.entries.map { it.rawScore }.sorted()
+        assertEquals((scores[0] + scores[1]) / 2.0, host.medianScore(result.entries), 1e-9)
+    }
 }

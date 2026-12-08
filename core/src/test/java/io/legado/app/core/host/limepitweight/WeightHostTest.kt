@@ -1,6 +1,7 @@
 package io.legado.app.core.host.limepitweight
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -193,5 +194,24 @@ class WeightHostTest {
     fun `空编号条目补默认号`() {
         val result = host.rank(listOf(WeightItem("", 0.6, 15.0)), WeightScheme.BALANCED, 10)
         assertEquals("未编号", result.accepted.first().id)
+    }
+
+    @Test
+    fun `score band boundary thresholds`() {
+        assertEquals("高", stats.scoreBand(0.66))
+        assertEquals("中", stats.scoreBand(0.33))
+        assertEquals("低", stats.scoreBand(Double.NaN))
+    }
+
+    @Test
+    fun `decompose legal entry returns detail`() {
+        val rank = host.decompose(WeightItem("A", 0.8, 10.0), WeightScheme.BALANCED, sampleItems())
+        assertNotNull(rank)
+    }
+
+    @Test
+    fun `scheme weight sum equals one`() {
+        assertEquals(1.0, WeightScheme.BALANCED.weightSum, 1e-12)
+        assertEquals(1.0, WeightScheme.YIELD_FIRST.weightSum, 1e-12)
     }
 }
