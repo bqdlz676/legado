@@ -1,5 +1,6 @@
 package io.legado.app.core.host.nodejointblank
 
+import io.legado.app.core.host.nodejointblank.BlankField
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -126,5 +127,44 @@ class BlankHostTest {
     fun `修正发生时夹取标记为真`() {
         val result = host.resolve(BlankKind.TINY, 2.0, 0.1, 5.0)
         assertTrue(result.safe.clamped)
+    }
+
+    @Test
+    fun `batch summary counts fallback and per field fixes`() {
+        val results = listOf(
+            host.resolve(BlankKind.HUGE, 900.0, 3.0, 300.0),
+            host.resolve(BlankKind.EMPTY_SEGMENT, 30.0, 3.0, 0.0)
+        )
+        val summary = host.summarize(results)
+        assertEquals(2, summary.total)
+        assertEquals(2, summary.fallbackCount)
+        assertEquals(1, summary.diameterFixes)
+        assertEquals(0, summary.wallFixes)
+        assertEquals(1, summary.lengthFixes)
+    }
+
+    @Test
+    fun `empty batch summary all zero`() {
+        val summary = host.summarize(emptyList())
+        assertEquals(0, summary.total)
+        assertEquals(0, summary.fallbackCount)
+        assertEquals(0, summary.diameterFixes)
+    }
+
+    @Test
+    fun `kind count labels and margin to bound`() {
+        assertEquals(6, host.kindLabels().size)
+        assertEquals(20.0, BlankStats.marginToBound(30.0, BlankField.DIAMETER), 1e-9)
+        assertEquals(400.0, BlankStats.marginToBound(900.0, BlankField.DIAMETER), 1e-9)
+    }
+
+    @Test
+    fun `resolve all preserves order and length`() {
+        val inputs = listOf(
+            BlankInput(BlankKind.HUGE, 900.0, 3.0, 300.0),
+            BlankInput(BlankKind.TINY, 2.0, 0.1, 5.0)
+        )
+        assertEquals(2, host.resolveAll(inputs).size)
+        assertEquals(BlankField.DIAMETER.label, host.clampedFieldNames(host.resolve(BlankKind.HUGE, 900.0, 3.0, 300.0)).first())
     }
 }

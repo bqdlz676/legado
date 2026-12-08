@@ -141,4 +141,48 @@ class NoonweightHostTest {
         val z = result.items.first { it.segment == "Z" }
         assertEquals(0.0, z.score, 1e-9)
     }
+
+    @Test
+    fun `non positive topK rejected`() {
+        val result = host().rank(sampleEntries(), WeightScheme.DUAL, 0)
+        assertEquals(WeightCode.BAD_TOPK, result.code)
+    }
+
+    @Test
+    fun `negative intensity rejected`() {
+        val bad = listOf(entry("X", 100, -0.3))
+        val result = host().rank(bad, WeightScheme.INTENSITY, 3)
+        assertEquals(WeightCode.BAD_INTENSITY, result.code)
+    }
+
+    @Test
+    fun `average score zero and positive counts`() {
+        val result = host().rank(sampleEntries(), WeightScheme.DUAL, 3)
+        assertEquals(66.0, host().averageScore(result), 1e-9)
+        assertEquals(0, host().zeroScoreCount(result))
+        assertEquals(3, host().positiveScoreCount(result))
+        assertTrue(host().topIsUnique(result))
+    }
+
+    @Test
+    fun `total minutes and mean intensity`() {
+        assertEquals(480, host().totalMinutes(sampleEntries()))
+        assertEquals(0.5333333333333333, host().meanIntensity(sampleEntries()), 1e-9)
+    }
+
+    @Test
+    fun `scheme by name falls back to dual`() {
+        assertEquals(WeightScheme.DUAL, WeightScheme.byName("DUAL"))
+        assertEquals(WeightScheme.DUAL, WeightScheme.byName("未知方案"))
+    }
+
+    @Test
+    fun `empty stats snapshot and concentration split`() {
+        val stats = NoonweightStats().summarize(NoonweightStats.empty(WeightScheme.DUAL))
+        assertEquals(0, stats.entryCount)
+        assertTrue(stats.isBalanced.not())
+        val dual = NoonweightStats().summarize(host().rank(sampleEntries(), WeightScheme.DUAL, 3))
+        assertTrue(dual.isDiverse)
+        assertEquals(100.0, dual.restSharePct() + dual.top1SharePct, 1e-6)
+    }
 }

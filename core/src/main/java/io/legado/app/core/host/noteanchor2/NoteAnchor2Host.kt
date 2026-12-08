@@ -42,7 +42,11 @@ class NoteAnchor2Host {
     private var currentCorrected: Boolean = false
     private var currentClamped: Boolean = false
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /**
+     * 事件入口。
+     * 为什么倒置纠正、越界钳位与空区间判定收口在本入口：归一区间与四态迁移只随本入口推进，
+     * 外部不就地改起止偏移，同一区间重复校验结论一致，复位只清当前区间而累计台账不清零。
+     */
     fun dispatch(event: Anchor2Event): Anchor2State {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         when (event) {
