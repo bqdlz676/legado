@@ -36,7 +36,10 @@ class FontblankHost {
     var stats: FontblankStats = FontblankStats.Empty
         private set
 
-    /** 事件入口。 */
+    /**
+     * 事件入口：每条事件先计入事件总数，再按封闭集合分发。
+     * 统计计数与状态判定在同一入口收口，避免旁路绕过计数直接改态。
+     */
     fun dispatch(event: FontblankEvent): FontblankState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

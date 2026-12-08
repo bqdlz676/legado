@@ -154,4 +154,47 @@ class BlankHostTest {
         val emptySnap = BlankStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `折数零优先版心非法各负坐标进失败`() {
+        val foldFirst = BlankHost()
+        foldFirst.dispatch(BlankEvent.Probe(300, 0, 260, 80, 1L))
+        assertEquals(KIND_FOLDS_ZERO, foldFirst.state.kind)
+
+        val negFolds = BlankHost()
+        negFolds.dispatch(BlankEvent.Probe(300, -1, 80, 260, 1L))
+        assertEquals(BlankStage.Failed, negFolds.stage)
+        val negL = BlankHost()
+        negL.dispatch(BlankEvent.Probe(300, 6, -1, 260, 1L))
+        assertEquals(BlankStage.Failed, negL.stage)
+        val negR = BlankHost()
+        negR.dispatch(BlankEvent.Probe(300, 6, 80, -1, 1L))
+        assertEquals(BlankStage.Failed, negR.stage)
+    }
+
+    @Test
+    fun `综合批次分桶计数复位保留统计与时刻回带`() {
+        val h = BlankHost()
+        h.dispatch(BlankEvent.Probe(300, 6, 80, 260, 1000L))
+        h.dispatch(BlankEvent.Probe(0, 6, 80, 260, 1001L))
+        h.dispatch(BlankEvent.Probe(300, 0, 80, 260, 1002L))
+        h.dispatch(BlankEvent.Probe(300, 6, 260, 80, 1003L))
+        h.dispatch(BlankEvent.Probe(300, 6, 80, 260, 1004L))
+        h.dispatch(BlankEvent.Probe(-1, 6, 80, 260, 1005L))
+        h.dispatch(BlankEvent.Probe(300, 6, 80, 260, 1006L))
+        val s = h.stats
+        assertEquals(7, s.eventTotal)
+        assertEquals(1, s.rejectedCount)
+        assertEquals(1, s.failedCount)
+        assertEquals(1, s.successCount)
+        assertEquals(1, s.fullZeroCount)
+        assertEquals(1, s.foldsZeroCount)
+        assertEquals(1, s.bodyIllegalCount)
+        assertEquals(1006L, s.lastSeenMs)
+
+        h.dispatch(BlankEvent.Reset)
+        assertEquals(7, h.stats.eventTotal)
+        assertEquals(1, s.fullZeroCount)
+        assertEquals(BlankStage.Empty, h.stage)
+    }
 }

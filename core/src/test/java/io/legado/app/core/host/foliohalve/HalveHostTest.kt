@@ -158,4 +158,49 @@ class HalveHostTest {
         val emptySnap = HalveStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `折数恰等于宽不夹紧建议折数回退夹紧后回算`() {
+        val equal = HalveHost()
+        equal.dispatch(HalveEvent.SetSheet(5, 5, 1L))
+        assertEquals(HalveStage.Ready, equal.stage)
+        assertEquals(0, equal.stats.clampedCount)
+        assertEquals(1, equal.state.foldW)
+        assertEquals(5, equal.state.suggestedFolds)
+
+        val divisor = HalveHost()
+        divisor.dispatch(HalveEvent.SetSheet(12, 5, 1L))
+        assertEquals(4, divisor.state.suggestedFolds)
+
+        val clamped = HalveHost()
+        clamped.dispatch(HalveEvent.SetSheet(5, 8, 1L))
+        assertEquals(5, clamped.state.folds)
+        assertEquals(5, clamped.state.suggestedFolds)
+    }
+
+    @Test
+    fun `综合批次分桶计数复位保留统计与时刻回带`() {
+        val h = HalveHost()
+        h.dispatch(HalveEvent.SetSheet(300, 6, 1000L))
+        h.dispatch(HalveEvent.SetSheet(100, 3, 1001L))
+        h.dispatch(HalveEvent.SetSheet(300, 7, 1002L))
+        h.dispatch(HalveEvent.SetSheet(0, 6, 1003L))
+        h.dispatch(HalveEvent.SetSheet(5, 8, 1004L))
+        h.dispatch(HalveEvent.SetSheet(-1, 6, 1005L))
+        h.dispatch(HalveEvent.SetSheet(300, 6, 1006L))
+        val s = h.stats
+        assertEquals(7, s.eventTotal)
+        assertEquals(1, s.rejectedCount)
+        assertEquals(1, s.clampedCount)
+        assertEquals(1, s.emptyCount)
+        assertEquals(0, s.idempotentCount)
+        assertEquals(4, s.successCount)
+        assertEquals(1, s.failedCount)
+        assertEquals(1006L, s.lastSeenMs)
+
+        h.dispatch(HalveEvent.Reset)
+        assertEquals(7, h.stats.eventTotal)
+        assertEquals(1, h.stats.clampedCount)
+        assertEquals(HalveStage.Empty, h.stage)
+    }
 }
