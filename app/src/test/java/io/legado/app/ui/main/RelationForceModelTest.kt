@@ -53,7 +53,7 @@ class RelationForceModelTest {
         ).initialLayout(W, H)
 
         val converged = ForcePhysics.settle(view.nodes, view.links, W, H)
-        assertTrue("300 步内应达到收敛判据", converged)
+        assertEquals(true, converged)
 
         // 边界兜底：所有节点夹在画布范围内，不飞散出界。
         view.nodes.forEach { n ->
@@ -80,7 +80,7 @@ class RelationForceModelTest {
         val view = RelationLayerSelect.select(graph, "A")
 
         assertEquals(RelationLayerSelect.MAX_NODES, view.nodes.size)
-        assertTrue("截断人数应为 65 - 59 = 6", view.truncatedCount == 6)
+        assertEquals(6, view.truncatedCount)
         assertTrue("中心必留", view.nodes.any { it.id == "A" })
 
         // 保留的 59 个邻居是权重最高的一档：权重 7..65 保留，权重 1..6 被截。
@@ -122,8 +122,8 @@ class RelationForceModelTest {
     fun `空图谱返回空视图不崩`() {
         val empty = Graph(emptyList(), emptyList(), "src")
         val view = RelationLayerSelect.select(empty, null)
-        assertTrue(view.nodes.isEmpty())
-        assertTrue(view.links.isEmpty())
+        assertEquals(emptyList<ForceNode>(), view.nodes)
+        assertEquals(emptyList<ForceLink>(), view.links)
         assertEquals(0, view.truncatedCount)
     }
 
