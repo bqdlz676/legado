@@ -241,4 +241,27 @@ class ExploreformHostTest {
         assertEquals(0, snap["visibleZeroCount"])
         assertEquals(0, snap["fillerCount"])
     }
+
+    // 对账 · 三类零值分别进各自计数器，空态累计三次。
+    @Test
+    fun `three zero kinds tally separately`() {
+        val h = host()
+        inspect(h, 0, 200, 24, 720)
+        inspect(h, 6, 0, 24, 720)
+        inspect(h, 6, 200, 24, 0)
+        val snap = h.stats.snapshot()
+        assertEquals(1, snap["countZeroCount"])
+        assertEquals(1, snap["widthZeroCount"])
+        assertEquals(1, snap["visibleZeroCount"])
+        assertEquals(3, snap["emptyCount"])
+    }
+
+    // 对账 · 补位件同时进降级与骨架补位计数。
+    @Test
+    fun `filler inspect tallies degraded and filler`() {
+        val h = host()
+        inspect(h, 1, 200, 24, 720)
+        assertEquals(1, h.stats.degradedCount)
+        assertEquals(1, h.stats.fillerCount)
+    }
 }

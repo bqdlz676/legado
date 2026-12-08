@@ -159,4 +159,24 @@ class ExlibposHostTest {
         val emptySnap = ExlibposStats.Empty.snapshot()
         assertEquals(0, emptySnap["eventTotal"])
     }
+
+    // 对账 · 复位只回无位面孔，事件总数与成功计数保留。
+    @Test
+    fun `reset keeps accumulated placement stats`() {
+        val h = ExlibposHost()
+        h.dispatch(ExlibposEvent.Place(spineThickness = 300, ratioPerMille = 100, plateH = 60, textTop = 100, textBottom = 200))
+        h.dispatch(ExlibposEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(1, h.stats.successCount)
+    }
+
+    // 对账 · Failed 之后的落位被挡回，拒数再计一次，状态不被覆盖。
+    @Test
+    fun `failed stage rejects later place again`() {
+        val h = ExlibposHost()
+        h.dispatch(ExlibposEvent.Place(spineThickness = -2, ratioPerMille = 500, plateH = 60, textTop = 100, textBottom = 200))
+        h.dispatch(ExlibposEvent.Place(spineThickness = 300, ratioPerMille = 500, plateH = 60, textTop = 100, textBottom = 200))
+        assertEquals(ExlibposStage.Failed, h.stage)
+        assertEquals(2, h.stats.rejectedCount)
+    }
 }

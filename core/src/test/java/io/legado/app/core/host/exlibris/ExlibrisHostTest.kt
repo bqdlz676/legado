@@ -165,4 +165,24 @@ class ExlibrisHostTest {
         h.dispatch(ExlibrisEvent.Measure(plateW = 100, plateH = 60, boxW = 140, boxH = 100))
         assertEquals(8, h.state.padding)
     }
+
+    // 对账 · 复位只回无票面孔，事件总数与成功计数保留。
+    @Test
+    fun `reset keeps accumulated measure stats`() {
+        val h = ExlibrisHost()
+        h.dispatch(ExlibrisEvent.Measure(plateW = 100, plateH = 60, boxW = 140, boxH = 100))
+        h.dispatch(ExlibrisEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(1, h.stats.successCount)
+    }
+
+    // 对账 · Failed 之后调边距同样被挡回，拒数再计一次，状态不被覆盖。
+    @Test
+    fun `failed stage blocks later padding set`() {
+        val h = ExlibrisHost()
+        h.dispatch(ExlibrisEvent.Measure(plateW = -3, plateH = 60, boxW = 80, boxH = 80))
+        h.dispatch(ExlibrisEvent.SetPadding(16))
+        assertEquals(ExlibrisStage.Failed, h.stage)
+        assertEquals(2, h.stats.rejectedCount)
+    }
 }
