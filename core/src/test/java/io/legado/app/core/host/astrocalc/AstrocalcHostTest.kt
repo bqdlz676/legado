@@ -159,4 +159,13 @@ class AstrocalcHostTest {
         assertEquals(0, snap["unknownCount"])
     }
 
+    @Test
+    fun `reset after missing data clears reason and plain mark`() {
+        val h = hostWith(src(2024, 3, 18))
+        h.dispatch(AstrocalcEvent.DataMissing("历法表断了"))
+        h.dispatch(AstrocalcEvent.Reset)
+        assertEquals(CalcStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(CalcMark.PLAIN, h.lastMark)
+    }
 }

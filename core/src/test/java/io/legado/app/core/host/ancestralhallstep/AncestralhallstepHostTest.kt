@@ -172,6 +172,25 @@ class AncestralhallstepHostTest {
     }
 
     @Test
+    fun `reset restores ready mark empty hint and unassigned rank`() {
+        val h = host()
+        assign(h, 2.0)
+        h.dispatch(StepEvent.Reset)
+        assertEquals(StepMark.READY, h.lastMark)
+        assertEquals("", h.lastHint)
+        assertEquals(StepRank.UNASSIGNED, h.state.rank)
+        assertEquals(-1, h.state.rankIndex)
+        assertFalse(h.state.extended)
+    }
+
+    @Test
+    fun `within five rejects nan and infinity`() {
+        val h = host()
+        assertFalse(h.isWithinFive(Double.NaN))
+        assertFalse(h.isWithinFive(Double.POSITIVE_INFINITY))
+    }
+
+    @Test
     fun `zhao and mu counts split by side`() {
         val h = host()
         assign(h, 1.0)

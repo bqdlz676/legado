@@ -188,4 +188,24 @@ class AcupointblankHostTest {
         val r3 = allNan.inspect(BlankSpec(sample(listOf(Double.NaN), 1.0)))
         assertEquals(DoseReason.ALL_NAN_FALLBACK, r3.state.doseReport.reason)
     }
+
+    @Test
+    fun `huge threshold equal value clamps to threshold`() {
+        val host = AcupointblankHost()
+        val result = host.inspect(BlankSpec(sample(listOf(0.5, AcupointblankHost.HUGE), 1.0)))
+        val entry = result.state.entries[1]
+        assertEquals(ValueFlag.HUGE, entry.flag)
+        assertEquals(AcupointblankHost.HUGE, entry.cleaned, 1e-9)
+        assertEquals(AcupointblankHost.HUGE, result.state.normalizedMax, 1e-9)
+    }
+
+    @Test
+    fun `tiny threshold equal value keeps original and flags tiny`() {
+        val host = AcupointblankHost()
+        val result = host.inspect(BlankSpec(sample(listOf(0.5, AcupointblankHost.TINY), 1.0)))
+        val entry = result.state.entries[1]
+        assertEquals(ValueFlag.TINY, entry.flag)
+        assertEquals(AcupointblankHost.TINY, entry.cleaned, 1e-12)
+        assertEquals(1, result.state.tinyCount)
+    }
 }

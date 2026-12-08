@@ -248,4 +248,12 @@ class ArmorFormHostTest {
         assertEquals(CoverageBand.HIGH, ArmorFormStats.dominantBand(board))
         assertEquals(Rigidity.MID, ArmorFormStats.dominantRigidity(board))
     }
+
+    @Test
+    fun `extreme thresholds equal edge values stay valid`() {
+        val atMax = ArmorFormHost.evaluate(RawScales(1.0e6, 40.0, 5.0, 20.0))
+        assertTrue(atMax is ArmorFormResult.Ok)
+        val atMin = ArmorFormHost.evaluate(RawScales(1.0e-9, 40.0, 5.0, 1.0e-13))
+        assertTrue(atMin is ArmorFormResult.Ok)
+    }
 }
