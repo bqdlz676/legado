@@ -35,7 +35,7 @@ class ChronomarkHost {
     /** 已登记的合法段（按登记顺序保留）。 */
     private var segments: List<EraSegment> = emptyList()
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发；统一收口分派，外部不直接改段表与标注，年号换算与双纪年口径只此一处。 */
     fun dispatch(event: ChronomarkEvent): MarkState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         when (event) {

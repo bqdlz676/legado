@@ -149,4 +149,38 @@ class ChronomarkHostTest {
         val empty = ChronomarkStats.Empty.snapshot()
         assertTrue(empty.values.all { it == 0 })
     }
+
+    @Test
+    fun `reset retains rejected and invalid counters`() {
+        val h = hostedWith(seg("bad", 700, 600, "贞元", 700))
+        h.dispatch(ChronomarkEvent.DataMissing("纪年表断了"))
+        h.dispatch(ChronomarkEvent.Reset)
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(1, h.stats.invalidCount)
+        assertEquals(MarkStage.Empty, h.stage)
+        assertTrue(h.state.entries.isEmpty())
+    }
+
+    @Test
+    fun `clean registered annotation lands ready`() {
+        val h = hostedWith(*sampleSegments().toTypedArray())
+        h.dispatch(ChronomarkEvent.Annotate(listOf(628)))
+        assertEquals(MarkStage.Ready, h.stage)
+        assertEquals(0, h.state.dualCount)
+        assertEquals(0, h.state.fallbackCount)
+    }
+
+    @Test
+    fun `dual entry secondary renders next era yuan year`() {
+        val h = hostedWith(*sampleSegments().toTypedArray())
+        h.dispatch(ChronomarkEvent.Annotate(listOf(649)))
+        assertEquals("永徽元年", h.state.entries.first().secondary)
+    }
+
+    @Test
+    fun `data missing snapshot invalid count`() {
+        val h = hostedWith(*sampleSegments().toTypedArray())
+        h.dispatch(ChronomarkEvent.DataMissing("纪年表断了"))
+        assertEquals(1, h.stats.snapshot()["invalidCount"])
+    }
 }

@@ -20,7 +20,8 @@ class ChiseltipBlankHost {
     fun state(): ChiseltipBlankState? = lastState
 
     /**
-     * 主入口：分类 → 字段审计 → 归一 → 组装兜底对象。
+     * 主入口：分类 → 字段审计 → 归一 → 组装兜底对象；判定优先级与归一口径只此一处收口，
+     * 审计侧不另立边界，保证同一坏字段在违例表与压界表里口径一致。
      * 归一保证输出的每个量都是有限、落在安全区间内的实数。
      */
     fun resolve(input: ChiseltipBlankInput): ChiseltipBlankFallback {

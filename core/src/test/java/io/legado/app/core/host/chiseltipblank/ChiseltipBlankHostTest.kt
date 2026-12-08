@@ -163,4 +163,41 @@ class ChiseltipBlankHostTest {
         assertEquals(0, host.resolveCallCount())
         assertTrue(host.degradedHitMap().isEmpty())
     }
+
+    @Test
+    fun `audit lists violated and clamped fields`() {
+        val host = ChiseltipBlankHost()
+        val fallback = host.resolve(input(600.0, 12.0, 4.0, 0.5))
+        assertEquals(listOf(BLANK_FIELD_WIDTH), fallback.audit.violatedFields)
+        assertTrue(fallback.audit.clampedFields.contains(BLANK_FIELD_WIDTH))
+    }
+
+    @Test
+    fun `stats tally degraded hit and current kind code`() {
+        val host = ChiseltipBlankHost()
+        host.resolve(input(0.0, 12.0, 4.0, 0.5))
+        val stats = host.toStats()
+        assertEquals(1, stats.resolveCalls)
+        assertEquals(1, stats.degradedCount)
+        assertEquals(ChiseltipBlankKind.EMPTY_SURFACE.code, stats.currentKindCode)
+        assertTrue(stats.degradedHits.containsKey(ChiseltipBlankKind.EMPTY_SURFACE.label))
+    }
+
+    @Test
+    fun `current kind and audit null before resolve`() {
+        val host = ChiseltipBlankHost()
+        assertNull(host.currentKind())
+        assertNull(host.currentAudit())
+        host.resolve(input(24.0, 12.0, 4.0, 0.5))
+        assertNotNull(host.currentKind())
+        assertNotNull(host.currentAudit())
+    }
+
+    @Test
+    fun `valid salvage volume positive and note nonempty`() {
+        val host = ChiseltipBlankHost()
+        val fallback = host.resolve(input(24.0, 12.0, 4.0, 0.5))
+        assertTrue(fallback.salvageVolumeCm3 > 0.0)
+        assertTrue(fallback.note.isNotBlank())
+    }
 }
