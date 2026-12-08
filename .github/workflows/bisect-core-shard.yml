@@ -147,7 +147,7 @@ jobs:
             ARGS+=(--tests "$c")
           done
           echo "group size: ${#CLASSES[@]}"
-          ./gradlew :core:testDebugUnitTest --console=plain --no-daemon --offline "${ARGS[@]}" \
+          ./gradlew :core:testDebugUnitTest --console=plain --no-daemon "${ARGS[@]}" \
             > group.log 2>&1 &
           GPID=$!
           echo "gradle pid=$GPID"
