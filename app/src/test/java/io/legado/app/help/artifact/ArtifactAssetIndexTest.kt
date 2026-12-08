@@ -71,9 +71,9 @@ class ArtifactAssetIndexTest {
         assertInstanceOf(ArtifactAssetLookup.Partial::class.java, result)
         val partial = result as ArtifactAssetLookup.Partial
         assertEquals(listOf(ArtifactAssetKind.IMAGE), partial.missing)
-        assertTrue(partial.bundle.articles.isNotEmpty())
-        assertTrue(partial.bundle.sources.isNotEmpty())
-        assertTrue(partial.bundle.images.isEmpty())
+        assertEquals(1, partial.bundle.articles.size)
+        assertEquals(1, partial.bundle.sources.size)
+        assertEquals(emptyList<ArtifactAssetRecord>(), partial.bundle.images)
     }
 
     @Test
@@ -89,8 +89,8 @@ class ArtifactAssetIndexTest {
         assertInstanceOf(ArtifactAssetLookup.Partial::class.java, result)
         val partial = result as ArtifactAssetLookup.Partial
         assertEquals(listOf(ArtifactAssetKind.ARTICLE), partial.missing)
-        assertTrue(partial.bundle.images.isNotEmpty())
-        assertTrue(partial.bundle.sources.isNotEmpty())
+        assertEquals(1, partial.bundle.images.size)
+        assertEquals(1, partial.bundle.sources.size)
     }
 
     @Test
@@ -106,8 +106,8 @@ class ArtifactAssetIndexTest {
         assertInstanceOf(ArtifactAssetLookup.Partial::class.java, result)
         val partial = result as ArtifactAssetLookup.Partial
         assertEquals(listOf(ArtifactAssetKind.SOURCE), partial.missing)
-        assertTrue(partial.bundle.images.isNotEmpty())
-        assertTrue(partial.bundle.articles.isNotEmpty())
+        assertEquals(1, partial.bundle.images.size)
+        assertEquals(1, partial.bundle.articles.size)
     }
 
     @Test
