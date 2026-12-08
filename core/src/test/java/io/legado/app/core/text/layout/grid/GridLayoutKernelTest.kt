@@ -34,9 +34,8 @@ class GridLayoutKernelTest {
         assertEquals(0f, insets.bottom, 0.001f)
         assertEquals(0f, insets.left, 0.001f)
         assertEquals(0f, insets.right, 0.001f)
-        val area = TextArea.fromInsets(360f, 600f, insets)
-        assertNotNull(area)
-        assertTrue(area!!.width >= 0f && area.height >= 0f)
+        val area = assertNotNull(TextArea.fromInsets(360f, 600f, insets))
+        assertTrue(area.width >= 0f && area.height >= 0f)
 
         // 超大留白同样钳制；钳后若退化为空版心，返回空而不吐负框。
         val tight = PageInsets.of(360f, 600f, 99999f)
@@ -50,7 +49,7 @@ class GridLayoutKernelTest {
     @Test
     fun `版心加四边等于页面尺寸`() {
         val insets = PageInsets.of(360f, 600f, 24f)
-        val area = TextArea.fromInsets(360f, 600f, insets)!!
+        val area = assertNotNull(TextArea.fromInsets(360f, 600f, insets))
 
         assertEquals(360f, area.width + insets.left + insets.right, 0.001f)
         assertEquals(600f, area.height + insets.top + insets.bottom, 0.001f)
@@ -59,7 +58,7 @@ class GridLayoutKernelTest {
     @Test
     fun `双栏总宽加间距等于版心宽`() {
         val area = TextArea(0f, 0f, 312f, 542f)
-        val grid = ColumnGrid.of(area, ColumnChoice.DOUBLE, requestedGutter = 12f, minGutter = 8f)!!
+        val grid = assertNotNull(ColumnGrid.of(area, ColumnChoice.DOUBLE, requestedGutter = 12f, minGutter = 8f))
 
         var widthSum = 0f
         grid.columns.forEach { widthSum += it.width }
@@ -69,13 +68,13 @@ class GridLayoutKernelTest {
     @Test
     fun `余数回补后各栏宽之和等于栏位总宽`() {
         val area = TextArea(0f, 0f, 101f, 500f)
-        val grid = ColumnGrid.of(
+        val grid = assertNotNull(ColumnGrid.of(
             area,
             ColumnChoice.TRIPLE,
             requestedGutter = 8f,
             minGutter = 4f,
             remainderSide = RemainderSide.RIGHT,
-        )!!
+        ))
 
         var widthSum = 0f
         grid.columns.forEach { widthSum += it.width }
@@ -89,13 +88,13 @@ class GridLayoutKernelTest {
     @Test
     fun `间距过小双栏降到单栏并标降级`() {
         val area = TextArea(0f, 0f, 100f, 500f)
-        val grid = ColumnGrid.of(
+        val grid = assertNotNull(ColumnGrid.of(
             area,
             ColumnChoice.DOUBLE,
             requestedGutter = 10f,
             minGutter = 30f,
             minColumnWidth = 40f,
-        )!!
+        ))
 
         assertEquals(1, grid.actualColumnCount)
         assertTrue(grid.downgraded)
@@ -105,13 +104,13 @@ class GridLayoutKernelTest {
     @Test
     fun `间距过小三栏同样降到单栏并标降级`() {
         val area = TextArea(0f, 0f, 100f, 500f)
-        val grid = ColumnGrid.of(
+        val grid = assertNotNull(ColumnGrid.of(
             area,
             ColumnChoice.TRIPLE,
             requestedGutter = 10f,
             minGutter = 30f,
             minColumnWidth = 40f,
-        )!!
+        ))
 
         assertEquals(1, grid.actualColumnCount)
         assertTrue(grid.downgraded)
@@ -120,7 +119,7 @@ class GridLayoutKernelTest {
     @Test
     fun `竖排列序号零落在最右沿`() {
         val area = TextArea(0f, 0f, 312f, 542f)
-        val grid = ColumnGrid.of(area, ColumnChoice.DOUBLE, requestedGutter = 12f, minGutter = 8f)!!
+        val grid = assertNotNull(ColumnGrid.of(area, ColumnChoice.DOUBLE, requestedGutter = 12f, minGutter = 8f))
 
         val vertical = Gutter.columnsOf(grid, WritingMode.VERTICAL)
         val zero = vertical.first { it.columnIndex == 0 }
@@ -133,7 +132,7 @@ class GridLayoutKernelTest {
     @Test
     fun `横排列序号零落在最左沿`() {
         val area = TextArea(0f, 0f, 312f, 542f)
-        val grid = ColumnGrid.of(area, ColumnChoice.DOUBLE, requestedGutter = 12f, minGutter = 8f)!!
+        val grid = assertNotNull(ColumnGrid.of(area, ColumnChoice.DOUBLE, requestedGutter = 12f, minGutter = 8f))
 
         val horizontal = Gutter.columnsOf(grid, WritingMode.HORIZONTAL)
         val zero = horizontal.first { it.columnIndex == 0 }
@@ -175,8 +174,8 @@ class GridLayoutKernelTest {
     @Test
     fun `统计快照与输入一致汇总计数吻合`() {
         val insets = PageInsets.of(360f, 600f, 24f)
-        val area = TextArea.fromInsets(360f, 600f, insets)!!
-        val grid = ColumnGrid.of(area, ColumnChoice.DOUBLE, requestedGutter = 12f, minGutter = 8f)!!
+        val area = assertNotNull(TextArea.fromInsets(360f, 600f, insets))
+        val grid = assertNotNull(ColumnGrid.of(area, ColumnChoice.DOUBLE, requestedGutter = 12f, minGutter = 8f))
         val stats = GridStats.from(360f, 600f, insets, area, grid)
 
         assertEquals(33.6f, stats.top, 0.001f)
@@ -190,7 +189,7 @@ class GridLayoutKernelTest {
         val clampedInsets = PageInsets.of(360f, 600f, -5f)
         val clampedArea = TextArea.fromInsets(360f, 600f, clampedInsets)
         val tightArea = TextArea(0f, 0f, 100f, 500f)
-        val tightGrid = ColumnGrid.of(tightArea, ColumnChoice.DOUBLE, 10f, 30f, 40f)!!
+        val tightGrid = assertNotNull(ColumnGrid.of(tightArea, ColumnChoice.DOUBLE, 10f, 30f, 40f))
 
         val summary = GridStats.summarize(
             listOf(
@@ -209,7 +208,7 @@ class GridLayoutKernelTest {
     @Test
     fun `单栏网格通栏落位无栏间距`() {
         val area = TextArea(0f, 0f, 312f, 542f)
-        val grid = ColumnGrid.of(area, ColumnChoice.SINGLE, requestedGutter = 12f, minGutter = 8f)!!
+        val grid = assertNotNull(ColumnGrid.of(area, ColumnChoice.SINGLE, requestedGutter = 12f, minGutter = 8f))
 
         assertEquals(1, grid.actualColumnCount)
         assertEquals(0f, grid.columns[0].x, 0.001f)

@@ -1,6 +1,7 @@
 package io.legado.app.core.globe
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.PI
@@ -29,9 +30,8 @@ class RiverArrowGeometryTest {
         val waypoints = listOf(waypoint(0.0, 0.0), waypoint(0.0, 1.5))
         val result = RiverArrowGeometry.produce(waypoints, snapshot(100.0, 120.0), frontTransform())
 
-        val produced = result as? RiverArrowResult.Produced
-        assertTrue("主路径应 Produced，实得 $result", produced != null)
-        val arrows = produced!!.arrows
+        val produced = assertNotNull("主路径应 Produced，实得 $result", result as? RiverArrowResult.Produced)
+        val arrows = produced.arrows
         assertEquals(1, arrows.size)
         val arrow = arrows.first()
         assertEquals(0, arrow.segmentIndex)
@@ -55,9 +55,8 @@ class RiverArrowGeometryTest {
             frontTransform(),
         )
 
-        val produced = result as? RiverArrowResult.Produced
-        assertTrue("两段有效链应 Produced，实得 $result", produced != null)
-        val segmentIndices = produced!!.arrows.map { it.segmentIndex }.toSet()
+        val produced = assertNotNull("两段有效链应 Produced，实得 $result", result as? RiverArrowResult.Produced)
+        val segmentIndices = produced.arrows.map { it.segmentIndex }.toSet()
         assertTrue("应覆盖第 0 段", segmentIndices.contains(0))
         assertTrue("应覆盖第 1 段", segmentIndices.contains(1))
         assertTrue("两段各至少一支箭头", produced.arrows.size >= 2)
@@ -68,9 +67,8 @@ class RiverArrowGeometryTest {
         val waypoints = listOf(waypoint(0.0, 0.0), waypoint(0.0, 5.0))
         val result = RiverArrowGeometry.produce(waypoints, snapshot(80.0, 90.0), frontTransform())
 
-        val produced = result as? RiverArrowResult.Produced
-        assertTrue("应 Produced，实得 $result", produced != null)
-        val arrow = produced!!.arrows.first()
+        val produced = assertNotNull("应 Produced，实得 $result", result as? RiverArrowResult.Produced)
+        val arrow = produced.arrows.first()
         // 赤道上向东流：切线朝东，方位角 = 东 = π/2。
         assertNear(PI / 2.0, arrow.azimuthRad, 1e-2)
         assertTrue(arrow.tangent.length > 0.99)
@@ -81,9 +79,8 @@ class RiverArrowGeometryTest {
         val waypoints = listOf(waypoint(30.0, 40.0), waypoint(30.0, 40.0))
         val result = RiverArrowGeometry.produce(waypoints, snapshot(100.0, 100.0), frontTransform())
 
-        val skipped = result as? RiverArrowResult.Skipped
-        assertTrue("零长度段应 Skipped，实得 $result", skipped != null)
-        assertTrue(skipped!!.reason.contains("退化"))
+        val skipped = assertNotNull("零长度段应 Skipped，实得 $result", result as? RiverArrowResult.Skipped)
+        assertTrue(skipped.reason.contains("退化"))
     }
 
     @Test
@@ -91,9 +88,8 @@ class RiverArrowGeometryTest {
         val waypoints = listOf(waypoint(0.0, 0.0))
         val result = RiverArrowGeometry.produce(waypoints, snapshot(100.0), frontTransform())
 
-        val insufficient = result as? RiverArrowResult.InsufficientData
-        assertTrue("点不足应 InsufficientData，实得 $result", insufficient != null)
-        assertTrue(insufficient!!.reason.contains("2 个"))
+        val insufficient = assertNotNull("点不足应 InsufficientData，实得 $result", result as? RiverArrowResult.InsufficientData)
+        assertTrue(insufficient.reason.contains("2 个"))
     }
 
     @Test
@@ -102,9 +98,8 @@ class RiverArrowGeometryTest {
         val missing = RiverHeightSnapshot(available = false, elevationsM = listOf(100.0, 120.0))
         val result = RiverArrowGeometry.produce(waypoints, missing, frontTransform())
 
-        val insufficient = result as? RiverArrowResult.InsufficientData
-        assertTrue("快照不可用应 InsufficientData，实得 $result", insufficient != null)
-        assertTrue(insufficient!!.reason.contains("高度快照"))
+        val insufficient = assertNotNull("快照不可用应 InsufficientData，实得 $result", result as? RiverArrowResult.InsufficientData)
+        assertTrue(insufficient.reason.contains("高度快照"))
     }
 
     @Test
@@ -113,9 +108,8 @@ class RiverArrowGeometryTest {
         val waypoints = listOf(waypoint(0.0, 179.0), waypoint(0.0, 179.5))
         val result = RiverArrowGeometry.produce(waypoints, snapshot(100.0, 110.0), frontTransform())
 
-        val skipped = result as? RiverArrowResult.Skipped
-        assertTrue("背面整链应 Skipped，实得 $result", skipped != null)
-        assertTrue(skipped!!.reason.contains("视口"))
+        val skipped = assertNotNull("背面整链应 Skipped，实得 $result", result as? RiverArrowResult.Skipped)
+        assertTrue(skipped.reason.contains("视口"))
     }
 
     @Test
@@ -123,9 +117,8 @@ class RiverArrowGeometryTest {
         val waypoints = listOf(waypoint(0.0, 0.0), waypoint(0.0, 1.5))
         val result = RiverArrowGeometry.produce(waypoints, snapshot(100.0, 120.0), null)
 
-        val insufficient = result as? RiverArrowResult.InsufficientData
-        assertTrue("投影不可用应 InsufficientData，实得 $result", insufficient != null)
-        assertTrue(insufficient!!.reason.contains("投影"))
+        val insufficient = assertNotNull("投影不可用应 InsufficientData，实得 $result", result as? RiverArrowResult.InsufficientData)
+        assertTrue(insufficient.reason.contains("投影"))
     }
 
     @Test
@@ -133,9 +126,8 @@ class RiverArrowGeometryTest {
         val waypoints = listOf(waypoint(0.0, 0.0), waypoint(0.0, 1.5))
         val result = RiverArrowGeometry.produce(waypoints, snapshot(100.0, null), frontTransform())
 
-        val insufficient = result as? RiverArrowResult.InsufficientData
-        assertTrue("端点高程缺失应 InsufficientData，实得 $result", insufficient != null)
-        assertTrue(insufficient!!.reason.contains("高程"))
+        val insufficient = assertNotNull("端点高程缺失应 InsufficientData，实得 $result", result as? RiverArrowResult.InsufficientData)
+        assertTrue(insufficient.reason.contains("高程"))
     }
 
     @Test
@@ -144,9 +136,8 @@ class RiverArrowGeometryTest {
         val mismatched = RiverHeightSnapshot(available = true, elevationsM = listOf(100.0))
         val result = RiverArrowGeometry.produce(waypoints, mismatched, frontTransform())
 
-        val insufficient = result as? RiverArrowResult.InsufficientData
-        assertTrue("点数不齐应 InsufficientData，实得 $result", insufficient != null)
-        assertTrue(insufficient!!.reason.contains("不齐"))
+        val insufficient = assertNotNull("点数不齐应 InsufficientData，实得 $result", result as? RiverArrowResult.InsufficientData)
+        assertTrue(insufficient.reason.contains("不齐"))
     }
 
     @Test
@@ -155,8 +146,7 @@ class RiverArrowGeometryTest {
         val badTransform = GlobeProjectionTransform(400f, 400f, radiusPx = 0f)
         val result = RiverArrowGeometry.produce(waypoints, snapshot(100.0, 120.0), badTransform)
 
-        val insufficient = result as? RiverArrowResult.InsufficientData
-        assertTrue("视口非法应 InsufficientData，实得 $result", insufficient != null)
-        assertTrue(insufficient!!.reason.contains("视口"))
+        val insufficient = assertNotNull("视口非法应 InsufficientData，实得 $result", result as? RiverArrowResult.InsufficientData)
+        assertTrue(insufficient.reason.contains("视口"))
     }
 }
