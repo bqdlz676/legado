@@ -191,4 +191,45 @@ class ChimeframeFormHostTest {
         assertEquals(0.0, ChimeframeFormMath.heightSpanRatio(0.0, 400.0), 1e-12)
         assertEquals(0.0, ChimeframeFormMath.clearanceRatio(100.0, 2), 1e-12)
     }
+
+    @Test
+    fun `count and dimension upper bound equality stay valid`() {
+        val byCount = host.evaluate(2000.0, 400.0, ChimeframeFormModel.MAX_BELL_COUNT)
+        assertTrue(byCount.isValid)
+        val byLength = host.evaluate(ChimeframeFormModel.MAX_DIMENSION_MM, 400.0, 10)
+        assertTrue(byLength.isValid)
+    }
+
+    @Test
+    fun `stiffness grade three bands`() {
+        assertEquals(1, ChimeframeAssessMath.gradeOf(0.1))
+        assertEquals(2, ChimeframeAssessMath.gradeOf(0.4))
+        assertEquals(3, ChimeframeAssessMath.gradeOf(0.8))
+    }
+
+    @Test
+    fun `clearance comment three bands`() {
+        assertEquals("留隙偏密，需防枚枚相摩", ChimeframeAssessMath.commentOf(0.1))
+        assertEquals("留隙适中", ChimeframeAssessMath.commentOf(0.5))
+        assertEquals("留隙偏疏，尚有排枚余地", ChimeframeAssessMath.commentOf(0.8))
+    }
+
+    @Test
+    fun `clearance mm and ratio from spacing`() {
+        assertEquals(80.0, ChimeframeFormMath.clearanceMm(2000.0, 10), 1e-9)
+        assertEquals(0.4, ChimeframeFormMath.clearanceRatio(2000.0, 10), 1e-9)
+    }
+
+    @Test
+    fun `assess ratio and clearance read back`() {
+        val assess = host.assess(host.evaluate(2000.0, 400.0, 10))
+        assertEquals(0.2, assess.heightSpanRatio, 1e-9)
+        assertEquals(80.0, assess.clearanceMm, 1e-9)
+    }
+
+    @Test
+    fun `stats average spacing matches per-bell spacing`() {
+        val stats = summarizer.summarize(listOf(host.evaluate(2000.0, 400.0, 10)))
+        assertEquals(200.0, stats.avgSpacingMm, 1e-9)
+    }
 }

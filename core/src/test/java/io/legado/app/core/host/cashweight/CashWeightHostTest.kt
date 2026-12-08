@@ -200,4 +200,88 @@ class CashWeightHostTest {
         assertEquals(1, batch.ranked[0].rank)
         assertEquals(4, batch.ranked[3].rank)
     }
+
+    @Test
+    fun `fineness boundaries zero and one stay valid`() {
+        val lower = readyBatch(host().dispatch(
+            CashWeightAction.Rank(listOf(CashWeightItem("a", 6, 0.0)), CashWeightScheme.BY_COUNT, 10)
+        ))
+        assertEquals("a", lower.ranked.first().item.id)
+        val upper = readyBatch(host().dispatch(
+            CashWeightAction.Rank(listOf(CashWeightItem("b", 6, 1.0)), CashWeightScheme.BY_COUNT, 10)
+        ))
+        assertEquals("b", upper.ranked.first().item.id)
+    }
+
+    @Test
+    fun `infinite fineness rejected`() {
+        val items = listOf(
+            CashWeightItem("ok", 6, 0.7),
+            CashWeightItem("bad", 3, Double.POSITIVE_INFINITY)
+        )
+        val state = host().dispatch(CashWeightAction.Rank(items, CashWeightScheme.BY_COUNT, 10))
+        assertTrue(state is CashWeightState.Degraded)
+        assertEquals(1, (state as CashWeightState.Degraded).batch.rejected.size)
+    }
+
+    @Test
+    fun `ranked ids and rejected count read back`() {
+        val h = host()
+        val items = listOf(
+            CashWeightItem("ok", 6, 0.7),
+            CashWeightItem("bad", -2, 0.5)
+        )
+        h.dispatch(CashWeightAction.Rank(items, CashWeightScheme.BY_COUNT, 10))
+        assertEquals(listOf("ok"), h.rankedIds())
+        assertEquals(1, h.rejectedCount())
+    }
+
+    @Test
+    fun `top share splits parts and empty state zeros`() {
+        val h = host()
+        h.dispatch(CashWeightAction.Rank(
+            listOf(CashWeightItem("ok", 6, 0.7)), CashWeightScheme.BY_COUNT, 10
+        ))
+        val share = h.topShare()
+        assertTrue(share.countShare > 0.0)
+        assertTrue(share.finenessShare > 0.0)
+        val fresh = host()
+        assertEquals(0.0, fresh.topShare().countShare, 1.0e-12)
+        assertEquals(0.0, fresh.topShare().finenessShare, 1.0e-12)
+    }
+
+    @Test
+    fun `stats accumulator records batch empty fail switch and reset`() {
+        val acc = CashWeightStatsAccumulator()
+        val h = host()
+        val items = listOf(
+            CashWeightItem("ok", 6, 0.7),
+            CashWeightItem("bad", -2, 0.5)
+        )
+        val state = h.dispatch(CashWeightAction.Rank(items, CashWeightScheme.BY_COUNT, 10))
+        acc.record((state as CashWeightState.Degraded).batch)
+        acc.recordEmpty()
+        acc.recordSwitch(CashWeightScheme.BY_FINENESS)
+        var snap = acc.snapshot()
+        assertEquals(1, snap.scoredItems)
+        assertEquals(1, snap.rejectedItems)
+        assertEquals(1, snap.degradedBatches)
+        assertEquals(1, snap.emptyBatches)
+        assertEquals(1, snap.schemeSwitches)
+        assertEquals("成色优先", snap.lastSchemeLabel)
+        acc.reset()
+        snap = acc.snapshot()
+        assertEquals(0, snap.totalBatches)
+        assertEquals(0, snap.rejectedItems)
+    }
+
+    @Test
+    fun `failed state resets back to idle`() {
+        val h = host()
+        h.dispatch(CashWeightAction.Rank(
+            listOf(CashWeightItem("a", 3, 1.5)), CashWeightScheme.BY_COUNT, 10
+        ))
+        h.dispatch(CashWeightAction.Reset)
+        assertTrue(h.state() is CashWeightState.Idle)
+    }
 }

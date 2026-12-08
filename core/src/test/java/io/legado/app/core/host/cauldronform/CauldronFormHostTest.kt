@@ -196,4 +196,39 @@ class CauldronFormHostTest {
         assertTrue(CauldronFormStatsBuilder.averageLiter(items) > 0.0)
         assertTrue(CauldronFormStatsBuilder.averageSideWall(items) > 0.0)
     }
+
+    @Test
+    fun `upper dimension equality stays valid`() {
+        val m = CauldronFormHost.form(
+            CauldronFormHost.MAX_DIM, CauldronFormHost.MAX_DIM, CauldronFormHost.MAX_DIM
+        )
+        assertEquals(CauldronFormHost.CODE_OK, m.errorCode)
+    }
+
+    @Test
+    fun `mouth tags wide and straight`() {
+        val wide = CauldronFormHost.form(130.0, 120.0, 80.0)
+        assertEquals("侈口", CauldronFormHost.mouthTag(wide))
+        val straight = CauldronFormHost.form(120.0, 120.0, 80.0)
+        assertEquals("直口", CauldronFormHost.mouthTag(straight))
+    }
+
+    @Test
+    fun `model surface area and iron weight read back`() {
+        val m = CauldronFormHost.form(100.0, 120.0, 80.0)
+        assertEquals(m.bottomArea + m.sideWallArea, m.totalSurfaceArea, 1e-3)
+        assertEquals(m.ironWaterVolume * CauldronFormHost.IRON_DENSITY_KG_PER_MM3, m.ironWeightKg, 1e-12)
+    }
+
+    @Test
+    fun `stats extremes and iron water total`() {
+        val items = listOf(
+            CauldronFormHost.form(100.0, 120.0, 80.0),
+            CauldronFormHost.form(90.0, 110.0, 70.0),
+        )
+        val stats = CauldronFormStatsBuilder.build(items)
+        assertNotNull(stats.largest)
+        assertNotNull(stats.smallest)
+        assertTrue(CauldronFormHost.totalIronWater(items) > 0.0)
+    }
 }

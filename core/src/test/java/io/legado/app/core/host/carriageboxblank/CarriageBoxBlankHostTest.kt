@@ -207,4 +207,32 @@ class CarriageBoxBlankHostTest {
         assertEquals(0, snap["flagCount"])
         assertTrue(snap.containsKey("summary"))
     }
+
+    @Test
+    fun `magnitude boundaries equality stay regular`() {
+        val stats = CarriageBoxBlankHost.buildStats(normalSample())
+        assertEquals("常规", stats.magnitudeBand(BlankDefaults.HUGE_LIMIT))
+        assertEquals("常规", stats.magnitudeBand(BlankDefaults.TINY_FLOOR))
+    }
+
+    @Test
+    fun `assembly issue covers negative axle and zero diameter`() {
+        val negAxle = CarriageBoxBlankHost.buildStats(normalize(0.84, 1.435, -1.5, 10.0, 2))
+        assertTrue(negAxle.isAssemblyIssue())
+        val zeroDiameter = CarriageBoxBlankHost.buildStats(normalize(0.0, 1.435, 2.0, 10.0, 2))
+        assertTrue(zeroDiameter.isAssemblyIssue())
+    }
+
+    @Test
+    fun `stats empty baseline and rank key`() {
+        assertEquals(BlankKind.OK, CarriageBoxBlankStats.Empty.kind)
+        assertEquals(0, CarriageBoxBlankStats.Empty.flagCount)
+        assertEquals(BlankKind.OK.ordinal, CarriageBoxBlankHost.buildStats(normalSample()).rankKey())
+    }
+
+    @Test
+    fun `negative wheel count routes empty wheels`() {
+        val result = normalize(0.84, 1.435, 2.0, 10.0, -1)
+        assertEquals(BlankKind.EMPTY_WHEELS, result.kind)
+    }
 }
