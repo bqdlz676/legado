@@ -8,7 +8,7 @@ package io.legado.app.core.host.strikeweight
  */
 
 /** 单方案排序统计结果。 */
-data class StrikeWeightStats(
+data class StrikeWeightStatsSummary(
     val entryCount: Int,
     val excludedCount: Int,
     val avgScore: Double,
@@ -24,7 +24,7 @@ data class StrikeWeightStats(
 object StrikeWeightStats {
 
     /** 汇总主入口：空结果直接给零值统计。 */
-    fun summarize(result: StrikeWeightResult): StrikeWeightStats {
+    fun summarize(result: StrikeWeightResult): StrikeWeightStatsSummary {
         if (result.entries.isEmpty()) {
             return zero(result.excluded.size)
         }
@@ -35,7 +35,7 @@ object StrikeWeightStats {
         val closed = result.entries.count { StrikeWeightHost.sharesClosed(it) }
         val best = result.entries.first().itemId
         val worst = result.entries.last().itemId
-        return StrikeWeightStats(
+        return StrikeWeightStatsSummary(
             entryCount = result.entries.size,
             excludedCount = result.excluded.size,
             avgScore = avgScore,
@@ -72,7 +72,7 @@ object StrikeWeightStats {
     }
 
     /** 占比闭合率：两段占比闭合的条目 / 总条目；总条目为 0 时回 0。 */
-    fun closedRate(stats: StrikeWeightStats): Double {
+    fun closedRate(stats: StrikeWeightStatsSummary): Double {
         if (stats.entryCount == 0) {
             return 0.0
         }
@@ -103,8 +103,8 @@ object StrikeWeightStats {
     }
 
     /** 空结果零值统计。 */
-    private fun zero(excluded: Int): StrikeWeightStats {
-        return StrikeWeightStats(
+    private fun zero(excluded: Int): StrikeWeightStatsSummary {
+        return StrikeWeightStatsSummary(
             entryCount = 0,
             excludedCount = excluded,
             avgScore = 0.0,
