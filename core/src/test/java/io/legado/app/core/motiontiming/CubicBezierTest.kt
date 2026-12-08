@@ -1,4 +1,4 @@
-package io.legado.app.core.motiontiming.curve
+package io.legado.app.core.motiontiming
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -22,11 +22,11 @@ class CubicBezierTest {
 
     @Test
     fun 标准曲线中点单调且介于01() {
-        val mid = CurvePreset.eval(CurvePreset.STANDARD, 0.5f)
+        val mid = CurvePresetResolver.eval(CurvePreset.STANDARD, 0.5f)
         // 标准曲线中点在 0..1 之间，不越界
         assertTrue(mid > 0f && mid < 1f)
-        val before = CurvePreset.eval(CurvePreset.STANDARD, 0.3f)
-        val after = CurvePreset.eval(CurvePreset.STANDARD, 0.7f)
+        val before = CurvePresetResolver.eval(CurvePreset.STANDARD, 0.3f)
+        val after = CurvePresetResolver.eval(CurvePreset.STANDARD, 0.7f)
         // 单调递增：后段进度必须大于前段
         assertTrue(after > before)
     }
@@ -34,8 +34,8 @@ class CubicBezierTest {
     @Test
     fun 四预设端点为01() {
         for (p in CurvePreset.values()) {
-            assertEquals(0f, CurvePreset.eval(p, 0f), 1e-4f)
-            assertEquals(1f, CurvePreset.eval(p, 1f), 1e-4f)
+            assertEquals(0f, CurvePresetResolver.eval(p, 0f), 1e-4f)
+            assertEquals(1f, CurvePresetResolver.eval(p, 1f), 1e-4f)
         }
     }
 

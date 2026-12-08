@@ -19,6 +19,6 @@ data class EasingCurve(
         val ratio = elapsedMs.toFloat() / durationMs.toFloat()
         // 自动夹 0f..1f：超界时长不产生外推进度，端点保持干净
         val clamped = ratio.coerceIn(0f, 1f)
-        return CurvePreset.eval(preset, clamped)
+        return CurvePresetResolver.eval(preset, clamped)
     }
 }

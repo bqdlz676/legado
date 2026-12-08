@@ -19,8 +19,9 @@ enum class TonePreset {
 
 /**
  * 预设转曲线；数值全部落在 0..100，转换不依赖任何系统主题。
+ * 注：与上面的 enum class TonePreset 分名，避免二者撞同一个 JVM 类名。
  */
-object TonePreset {
+object TonePresetMap {
 
     /**
      * @param p 目标预设；新增档位只需在下面的 when 里补一行映射。

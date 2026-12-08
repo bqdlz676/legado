@@ -4,6 +4,7 @@ import io.legado.app.core.nightdim.tone.ToneClamp
 import io.legado.app.core.nightdim.tone.ToneCurve
 import io.legado.app.core.nightdim.tone.ToneCurveBuilder
 import io.legado.app.core.nightdim.tone.TonePreset
+import io.legado.app.core.nightdim.tone.TonePresetMap
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -74,9 +75,9 @@ class ToneCurveBuilderTest {
 
     @Test
     fun `四个预设曲线数值与映射表一致`() {
-        assertEquals(ToneCurve(82, 40, 60), TonePreset.toCurve(TonePreset.PAPER))
-        assertEquals(ToneCurve(45, 30, 78), TonePreset.toCurve(TonePreset.INK))
-        assertEquals(ToneCurve(20, 70, 55), TonePreset.toCurve(TonePreset.NIGHT))
-        assertEquals(ToneCurve(100, 25, 68), TonePreset.toCurve(TonePreset.DAY))
+        assertEquals(ToneCurve(82, 40, 60), TonePresetMap.toCurve(TonePreset.PAPER))
+        assertEquals(ToneCurve(45, 30, 78), TonePresetMap.toCurve(TonePreset.INK))
+        assertEquals(ToneCurve(20, 70, 55), TonePresetMap.toCurve(TonePreset.NIGHT))
+        assertEquals(ToneCurve(100, 25, 68), TonePresetMap.toCurve(TonePreset.DAY))
     }
 }

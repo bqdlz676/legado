@@ -26,12 +26,13 @@ class SessionCodecTest {
         val raw = SessionCodec.encode(sample())
         val s = SessionCodec.decode(raw)
         assertNotNull(s)
-        assertEquals("book-1", s!!.bookId)
-        assertEquals(3, s.chapterIndex)
-        assertEquals(120, s.offsetInChapter)
-        assertEquals(1, s.pageIndex)
-        assertEquals(1000L, s.updatedAtMs)
-        assertEquals("dev-a", s.deviceTag)
+        val decoded = s ?: return
+        assertEquals("book-1", decoded.bookId)
+        assertEquals(3, decoded.chapterIndex)
+        assertEquals(120, decoded.offsetInChapter)
+        assertEquals(1, decoded.pageIndex)
+        assertEquals(1000L, decoded.updatedAtMs)
+        assertEquals("dev-a", decoded.deviceTag)
     }
 
     @Test

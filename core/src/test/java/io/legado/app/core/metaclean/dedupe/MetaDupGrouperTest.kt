@@ -2,7 +2,7 @@ package io.legado.app.core.metaclean.dedupe
 
 import io.legado.app.core.metaclean.field.MetaField
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertThrows
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -88,9 +88,13 @@ class MetaDupGrouperTest {
 
     @Test
     fun `pick throws on empty candidates`() {
-        assertThrows(IllegalArgumentException::class.java) {
+        var caught: IllegalArgumentException? = null
+        try {
             MetaMergePolicy.pick(emptyList(), MergePolicy.PREFER_LONGER, 0L)
+        } catch (e: IllegalArgumentException) {
+            caught = e
         }
+        assertNotNull(caught)
     }
 
     @Test

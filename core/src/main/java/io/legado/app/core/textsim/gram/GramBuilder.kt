@@ -2,7 +2,8 @@ package io.legado.app.core.textsim.gram
 
 object GramBuilder {
 
-    private const val FNV_OFFSET_BASIS: Int = 2166136261 // FNV-1a 32 位固定初始常量
+    // 2166136261 超出 Int 正区间，按 32 位补码写为 -2128831035（位模式 0x811C9DC5 不变），Int 乘法/异或按 32 位回绕
+    private const val FNV_OFFSET_BASIS: Int = -2128831035 // FNV-1a 32 位固定初始常量
     private const val FNV_PRIME: Int = 16777619 // FNV-1a 32 位固定乘子
     private const val DEFAULT_WINDOW: Int = 3 // window<=0 时兜底窗口，避免退化到单字符后哈希区分度不足
 

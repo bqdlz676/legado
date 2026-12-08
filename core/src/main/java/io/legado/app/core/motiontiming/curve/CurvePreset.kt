@@ -19,7 +19,7 @@ enum class CurvePreset {
 }
 
 /** 预设求值门面：把枚举映射到固化控制点，再交贝塞尔求解。 */
-object CurvePreset {
+object CurvePresetResolver {
 
     /** 控制点四元组：x1,y1,x2,y2；x 分量保证 0f..1f 单调。 */
     private data class Control(val x1: Float, val y1: Float, val x2: Float, val y2: Float)

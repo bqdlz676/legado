@@ -1,4 +1,4 @@
-package io.legado.app.core.motiontiming.spring
+package io.legado.app.core.motiontiming
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

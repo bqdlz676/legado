@@ -1,4 +1,4 @@
-package io.legado.app.core.motiontiming.plan
+package io.legado.app.core.motiontiming
 
 import io.legado.app.core.motiontiming.curve.CurvePreset
 import org.junit.Assert.assertEquals

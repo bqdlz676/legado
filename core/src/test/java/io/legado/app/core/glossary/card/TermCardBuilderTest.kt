@@ -92,21 +92,21 @@ class TermCardBuilderTest {
 
     @Test
     fun `export renders word reading context`() {
-        val card = TermCard("1", "词", "cí", "上下文片段")
+        val card = TermCard("1", "词", "cí", "上下文片段", 0)
         val line = TermCardExport.render(listOf(card)).single()
         assertEquals("词 — cí — 上下文片段", line)
     }
 
     @Test
     fun `export omits blank reading segment`() {
-        val card = TermCard("1", "词", "", "上下文片段")
+        val card = TermCard("1", "词", "", "上下文片段", 0)
         val line = TermCardExport.render(listOf(card)).single()
         assertEquals("词 — 上下文片段", line)
     }
 
     @Test
     fun `export blank context still renders word`() {
-        val card = TermCard("1", "词", "cí", "")
+        val card = TermCard("1", "词", "cí", "", 0)
         val line = TermCardExport.render(listOf(card)).single()
         assertEquals("词 — cí — ", line)
     }
