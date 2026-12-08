@@ -52,7 +52,7 @@ class InkBubbleRouteResolverTest {
         ) as InkRoute.Map
         assertEquals("P-JIN", route.placeName)
         assertEquals(-722, route.year)
-        assertTrue(InkActionDispatcher.canDispatch(
+        assertEquals(true, InkActionDispatcher.canDispatch(
             Action.OpenMap("P-JIN"), ContextAnchor,
         ))
     }
@@ -76,7 +76,7 @@ class InkBubbleRouteResolverTest {
         ) as InkRoute.Timeline
         assertEquals(-722, route.year)
         assertNull(route.label)
-        assertTrue(InkActionDispatcher.canDispatch(
+        assertEquals(true, InkActionDispatcher.canDispatch(
             Action.OpenTimeline(618), ContextAnchor,
         ))
     }
@@ -116,8 +116,8 @@ class InkBubbleRouteResolverTest {
             Action.OpenRelation("孔子"),
         )
         legacyActions.forEach { action ->
-            assertTrue(InkActionDispatcher.canDispatch(action, ContextAnchor))
-            assertTrue(InkActionDispatcher.route(action, ContextAnchor) != null)
+            assertEquals(true, InkActionDispatcher.canDispatch(action, ContextAnchor))
+            assertNotNull(InkActionDispatcher.route(action, ContextAnchor))
         }
     }
 
@@ -132,10 +132,10 @@ class InkBubbleRouteResolverTest {
         assertTrue(bubble.body.isNotBlank())
         assertTrue(bubble.detail.isNotBlank())
         assertTrue(bubble.source.isNotBlank())
-        assertTrue(bubble.allowWebSearch)
-        assertTrue(bubble.allowNotebook)
-        assertTrue(bubble.actions.isEmpty())
-        assertTrue(bubble.candidates.isEmpty())
+        assertEquals(true, bubble.allowWebSearch)
+        assertEquals(true, bubble.allowNotebook)
+        assertEquals(emptyList<Action>(), bubble.actions)
+        assertEquals(emptyList(), bubble.candidates)
     }
 
     @Test
@@ -150,10 +150,10 @@ class InkBubbleRouteResolverTest {
         assertTrue(bubble.body.isNotBlank())
         assertTrue(bubble.detail.isNotBlank())
         assertTrue(bubble.source.isNotBlank())
-        assertTrue(bubble.allowWebSearch)
-        assertTrue(bubble.allowNotebook)
-        assertTrue(bubble.actions.isEmpty())
-        assertTrue(bubble.candidates.isEmpty())
+        assertEquals(true, bubble.allowWebSearch)
+        assertEquals(true, bubble.allowNotebook)
+        assertEquals(emptyList<Action>(), bubble.actions)
+        assertEquals(emptyList(), bubble.candidates)
     }
 
     @Test

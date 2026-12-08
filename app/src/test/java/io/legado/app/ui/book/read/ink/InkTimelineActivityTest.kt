@@ -3,6 +3,7 @@ package io.legado.app.ui.book.read.ink
 import io.legado.app.help.chrono.Chronology
 import io.legado.app.help.chrono.ContextAnchor
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -37,13 +38,19 @@ class InkTimelineActivityTest {
         val byState = state.rows.associateBy { it.state }
 
         val zhou = byState["周"]
-        assertTrue(zhou != null && zhou.title == "平王" && zhou.nth == 49)
+        assertNotNull(zhou)
+        assertEquals("平王", zhou!!.title)
+        assertEquals(49, zhou.nth)
 
         val lu = byState["鲁"]
-        assertTrue(lu != null && lu.title == "隐公" && lu.nth == 1)
+        assertNotNull(lu)
+        assertEquals("隐公", lu!!.title)
+        assertEquals(1, lu.nth)
 
         val zheng = byState["郑"]
-        assertTrue(zheng != null && zheng.title == "庄公" && zheng.nth == 22)
+        assertNotNull(zheng)
+        assertEquals("庄公", zheng!!.title)
+        assertEquals(22, zheng.nth)
     }
 
     @Test
@@ -61,7 +68,7 @@ class InkTimelineActivityTest {
     @Test
     fun `无在世政权的年份：对照行为空，干支标题仍在，走空态兜底`() {
         val state = InkTimelinePresenter.build(1800, null)
-        assertTrue(state.rows.isEmpty())
+        assertEquals(emptyList<InkTimelineRow>(), state.rows)
         assertTrue(state.ganzhi.isNotBlank())
         assertTrue(state.title.isNotBlank())
     }

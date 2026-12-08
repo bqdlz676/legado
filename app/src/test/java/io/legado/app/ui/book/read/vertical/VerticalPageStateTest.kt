@@ -51,7 +51,7 @@ class VerticalPageStateTest {
     fun `next at last page returns null and prev at first returns null`() {
         val engine = newEngine()
         engine.layout(longText(), W, H)
-        assertTrue(engine.canNext)
+        assertEquals(true, engine.canNext)
         assertFalse(engine.canPrev)
 
         var page = engine.currentPage!!
@@ -155,7 +155,7 @@ class VerticalPageStateTest {
         assertFalse(engine.lastLayoutReusedCache)
 
         val relaid = engine.layout(longText(), W, H)
-        assertTrue(relaid.columns.isNotEmpty())
+        assertFalse(relaid.columns.isEmpty())
         assertFalse("清缓存后应为冷排版", engine.lastLayoutReusedCache)
         assertEquals(0, relaid.pageIndex)
     }
