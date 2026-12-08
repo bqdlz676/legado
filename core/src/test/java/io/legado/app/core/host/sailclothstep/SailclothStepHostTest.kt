@@ -138,4 +138,18 @@ class SailclothStepHostTest {
         assertTrue(host.isStorm(storm))
         assertTrue(storm.seaNote.isNotEmpty())
     }
+
+    // 主路径：轻风档两条读数，档内平均风速为 4.0。
+    @Test
+    fun `average of light band reads mean speed`() {
+        val models = host.classifyAll(listOf(4.0, 4.0))
+        assertEquals(4.0, host.averageOfBand(models, SailclothStepModel.BAND_LIGHT), 1e-9)
+    }
+
+    // 边界：两条有效读数的风速极差为最大减最小，1.0 与 20.0 相差 19.0。
+    @Test
+    fun `speed spread is max minus min`() {
+        val models = host.classifyAll(listOf(1.0, 20.0))
+        assertEquals(19.0, host.speedSpread(models), 1e-9)
+    }
 }

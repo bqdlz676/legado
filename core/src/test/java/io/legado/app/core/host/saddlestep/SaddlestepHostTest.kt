@@ -142,4 +142,20 @@ class SaddlestepHostTest {
         assertEquals(0, StepStats.Empty.validSamples)
         assertEquals(0.0, StepStats.Empty.avgMileageKm, 1e-9)
     }
+
+    // 主路径：疾行档落阶后取随行建议，换马间隔 70 公里、步速「小跑」。
+    @Test
+    fun `trot advice carries relay interval and pace label`() {
+        val state = host.classify(75.0, 0L)
+        val advice = host.adviceFor(state)
+        assertEquals(70.0, advice!!.relayEveryKm, 1e-9)
+        assertEquals("小跑", advice.paceLabel)
+    }
+
+    // 边界：有限档取上下界中点；飞递无上界按下界加三十公里作参照。
+    @Test
+    fun `median mileage is midpoint or fly lower plus thirty`() {
+        assertEquals(45.0, host.medianMileage(StepBand.STEADY), 1e-9)
+        assertEquals(180.0, host.medianMileage(StepBand.FLY), 1e-9)
+    }
 }
