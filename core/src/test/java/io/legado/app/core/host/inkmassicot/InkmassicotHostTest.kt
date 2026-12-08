@@ -145,4 +145,21 @@ class InkmassicotHostTest {
         val emptySnap = InkmassicotStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names oxide field`() {
+        val h = InkmassicotHost()
+        h.dispatch(InkmassicotEvent.SetOxide(Float.NaN))
+        assertTrue(h.reason!!.contains("氧化铅"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkmassicotHost()
+        h.dispatch(InkmassicotEvent.SetOxide(Float.POSITIVE_INFINITY))
+        h.dispatch(InkmassicotEvent.Reset)
+        assertEquals(InkmassicotStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkmassicotMark.PLAIN, h.lastMark)
+    }
 }

@@ -162,4 +162,21 @@ class InkMarginHostTest {
         val emptySnap = InkMarginStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names base field`() {
+        val h = InkMarginHost()
+        h.dispatch(InkMarginEvent.SetBase(Float.NaN))
+        assertTrue(h.reason!!.contains("墨边"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkMarginHost()
+        h.dispatch(InkMarginEvent.SetBase(Float.POSITIVE_INFINITY))
+        h.dispatch(InkMarginEvent.Reset)
+        assertEquals(MarginStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(MarginRole.PLAIN, h.lastMark)
+    }
 }
