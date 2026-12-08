@@ -13,7 +13,7 @@ class BackupprogressHost {
     private var stage: ProgressStage = ProgressStage.Empty
     private val recorder = BackupprogressStatsRecorder()
 
-    /** 投递事件，返回进度回执。 */
+    /** 投递事件，返回进度回执；装载、推进、定位、复位统一在此分派，外部不直接改内部条目表，保证序号钳位与百分比口径收口一处。 */
     fun accept(event: ProgressEvent): ProgressResult {
         recorder.recordEvent()
         return when (event) {
@@ -27,10 +27,10 @@ class BackupprogressHost {
     /** 当前进度快照只读视图。 */
     fun snapshot(): ProgressSnapshot = snapshot
 
-    /** 当前宿主四态。 */
+    /** 当前宿主四态只读暴露；只回不可变状态引用，外部拿不到对象去改写内部状态机。 */
     fun stage(): ProgressStage = stage
 
-    /** 当前累计统计只读快照。 */
+    /** 当前累计统计只读快照；计数拷成不可变对象，之后再推进不影响这份旧快照。 */
     fun stats(): BackupprogressStats = recorder.snapshot()
 
     private fun onLoad(items: List<ProgressItem>): ProgressResult {

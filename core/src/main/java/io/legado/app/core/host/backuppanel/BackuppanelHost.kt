@@ -12,7 +12,7 @@ class BackuppanelHost {
     private var stage: PanelStage = PanelStage.Empty
     private val recorder = BackuppanelStatsRecorder()
 
-    /** 投递事件，返回装配回执。 */
+    /** 投递事件，返回装配回执；数据就绪、装配、复位统一在此分派，外部不直接改内部源条目，保证体积与可跳过口径收口一处。 */
     fun accept(event: PanelEvent): PanelResult {
         recorder.recordEvent()
         return when (event) {
@@ -25,10 +25,10 @@ class BackuppanelHost {
     /** 当前装配快照只读视图。 */
     fun snapshot(): PanelSnapshot = snapshot
 
-    /** 当前宿主四态。 */
+    /** 当前宿主四态只读暴露；只回不可变状态引用，外部拿不到对象去改写内部状态机。 */
     fun stage(): PanelStage = stage
 
-    /** 当前累计统计只读快照。 */
+    /** 当前累计统计只读快照；计数拷成不可变对象，之后再装配不影响这份旧快照。 */
     fun stats(): BackuppanelStats = recorder.snapshot()
 
     private fun onDataReady(entries: List<PanelEntry>): PanelResult {
@@ -94,7 +94,7 @@ class BackuppanelHost {
         )
     }
 
-    /** 按分类统计条目数；分类无源返回 0。 */
+    /** 按分类统计条目数；分类无源返回 0。展示层按分类直取计数，不必自己遍历快照再归类。 */
     fun countByCategory(category: BackupCategory): Int {
         var count = 0
         for (entry in snapshot.entries) {

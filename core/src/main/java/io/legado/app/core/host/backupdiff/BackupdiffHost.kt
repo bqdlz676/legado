@@ -12,7 +12,7 @@ class BackupdiffHost {
     private var stage: DiffStage = DiffStage.Empty
     private val recorder = BackupdiffStatsRecorder()
 
-    /** 投递事件，返回比对回执。 */
+    /** 投递事件，返回比对回执；数据就绪、比对、复位统一在此分派，外部不直接改内部源条目，保证三类清单口径收口一处。 */
     fun accept(event: DiffEvent): DiffResult {
         recorder.recordEvent()
         return when (event) {
@@ -25,10 +25,10 @@ class BackupdiffHost {
     /** 当前差异快照只读视图。 */
     fun snapshot(): DiffSnapshot = snapshot
 
-    /** 当前宿主四态。 */
+    /** 当前宿主四态只读暴露；只回不可变状态引用，外部拿不到对象去改写内部状态机。 */
     fun stage(): DiffStage = stage
 
-    /** 当前累计统计只读快照。 */
+    /** 当前累计统计只读快照；计数拷成不可变对象，之后再比对不影响这份旧快照。 */
     fun stats(): BackupdiffStats = recorder.snapshot()
 
     private fun onDataReady(entries: List<DiffEntry>): DiffResult {

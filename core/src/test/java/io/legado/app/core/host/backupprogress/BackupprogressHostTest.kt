@@ -146,4 +146,21 @@ class BackupprogressHostTest {
         host.accept(ProgressEvent.Seek(index = 2, nowMs = 1000L))
         assertEquals("丙", host.snapshot().currentName)
     }
+
+    @Test
+    fun `stats snapshot exposes total index percent by key`() {
+        val host = seededHost(listOf("甲", "乙", "丙", "丁"))
+        host.accept(ProgressEvent.Advance(step = 2, nowMs = 3000L))
+        val snap = host.stats().snapshot()
+        assertEquals(4, snap["totalItems"])
+        assertEquals(2, snap["lastIndex"])
+        assertEquals(50, snap["lastPercent"])
+    }
+
+    @Test
+    fun `percentAt non positive total returns zero`() {
+        val host = BackupprogressHost()
+        assertEquals(0, host.percentAt(0, 0))
+        assertEquals(0, host.percentAt(-1, 4))
+    }
 }
