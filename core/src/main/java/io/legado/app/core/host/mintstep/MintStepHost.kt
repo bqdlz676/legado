@@ -12,7 +12,11 @@ class MintStepHost(private val spec: MintStepSpec? = null) {
     /** 当前状态只读出口：上层按 State 分流，不摸内部可变字段。 */
     fun state(): MintStepState = state
 
-    /** 动作分派：Classify 走校验加落阶，Reset 归零。 */
+    /**
+     * 动作入口。
+     * 为什么校验闸序与落阶收口在本入口：有限性、负值、超一的拦截顺序和五阶归属只随本入口推进，
+     * 外部不就地改结果阶位与余量，保证同一成色重复判定阶位一致，Reset 只清最近结果而累计口径由统计层另起。
+     */
     fun dispatch(action: MintStepAction): MintStepState {
         return when (action) {
             is MintStepAction.Classify -> classify(action.fineness)

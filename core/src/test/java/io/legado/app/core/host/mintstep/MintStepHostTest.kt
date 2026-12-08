@@ -200,4 +200,42 @@ class MintStepHostTest {
         assertEquals(0.0, summary.validRatio, 1.0e-12)
         assertEquals(MintStepGrade.MIXED, summary.dominant)
     }
+
+    @Test
+    fun neighborLabelsWalkAdjacentGrades() {
+        val result = ready(0.85)
+        assertEquals("九", result.nextUpLabel)
+        assertEquals("七", result.nextDownLabel)
+    }
+
+    @Test
+    fun accumulatorRecordsValidAndFailSeparately() {
+        val accumulator = MintStepStatsAccumulator()
+        accumulator.record(ready(0.85))
+        accumulator.recordFail(MintStepError.E_NEGATIVE)
+        val snapshot = accumulator.snapshot()
+        assertEquals(2, snapshot.totalCalls)
+        assertEquals(1, snapshot.validCalls)
+        assertEquals(1, snapshot.invalidCalls)
+        assertEquals("S02", snapshot.lastErrorCode)
+    }
+
+    @Test
+    fun summarizeMixedBatchCountsInvalidOutOfGradeCounts() {
+        val h = host()
+        val valid = listOf(0.95, 0.85, 0.72).map {
+            (h.dispatch(MintStepAction.Classify(it)) as MintStepState.Ready).result
+        }
+        val invalid = MintStepResult(
+            fineness = -0.1, grade = MintStepGrade.MIXED, bandLabel = "杂",
+            lowerBound = 0.0, upperBound = 0.7, marginToUpper = 0.7, marginToLower = -0.1,
+            ordinal = 4, isAtBoundary = false, nextUpLabel = "", nextDownLabel = "",
+            error = MintStepError.E_NEGATIVE
+        )
+        val summary = h.summarize(valid + invalid)
+        assertEquals(4, summary.total)
+        assertEquals(3, summary.valid)
+        assertEquals(1, summary.invalid)
+        assertEquals(0.75, summary.validRatio, 1.0e-12)
+    }
 }
