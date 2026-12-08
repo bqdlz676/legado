@@ -5,6 +5,10 @@ import org.junit.Test
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
+/**
+ * 搜索进度上报器单测（纯 JVM，并发段走注入线程池）：并发完成按序回调、取消后丢弃迟到完成、
+ * 旧上报器不得覆盖替换者、收尾回调先于停止后续上报。
+ */
 class SearchProgressReporterTest {
 
     @Test

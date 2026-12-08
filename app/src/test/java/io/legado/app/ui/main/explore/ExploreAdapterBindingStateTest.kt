@@ -6,11 +6,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 发现列表适配器绑定归属单测（纯 JVM）：仅最新一次绑定接受异步结果、空分类先清旧控件、
+ * 视图复用时令牌标签隔离过期回调；另回证 Adapter 源码接线顺序。
+ */
 class ExploreAdapterBindingStateTest {
 
     @Test
     fun `only the latest matching explore binding accepts async results`() {
-        assertTrue(isExploreBindingCurrent(2, 2, 3, 3, "source", "source"))
+        assertEquals(true, isExploreBindingCurrent(2, 2, 3, 3, "source", "source"))
         assertFalse(isExploreBindingCurrent(1, 2, 3, 3, "source", "source"))
         assertFalse(isExploreBindingCurrent(2, 2, 3, 4, "source", "source"))
         assertFalse(isExploreBindingCurrent(2, 2, 3, 3, "source", "other"))

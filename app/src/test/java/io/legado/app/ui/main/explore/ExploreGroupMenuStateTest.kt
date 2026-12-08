@@ -7,6 +7,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 发现页分组菜单状态单测（纯 JVM）：分组查询解析、现存分组选中兜底、全部书源判定；
+ * 另回证 Fragment 菜单勾选互斥与书源管理入口接线。
+ */
 class ExploreGroupMenuStateTest {
 
     @Test
@@ -17,8 +21,8 @@ class ExploreGroupMenuStateTest {
         assertEquals("all", exploreGroupFromQuery("group:all"))
         assertEquals("manage", exploreGroupFromQuery("group:manage"))
 
-        assertTrue(isExploreAllQuery(null))
-        assertTrue(isExploreAllQuery("keyword"))
+        assertEquals(true, isExploreAllQuery(null))
+        assertEquals(true, isExploreAllQuery("keyword"))
         assertFalse(isExploreAllQuery("group:"))
         assertFalse(isExploreAllQuery("group:missing"))
     }

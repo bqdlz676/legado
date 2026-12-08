@@ -4,6 +4,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 发现页阅读记录接线契约单测（源码回证，纯 JVM）：列表观察阅读记录流、离线架书才显橙点、
+ * 阅读记录开关与搜索页共用同一配置项。
+ */
 class ExploreReadRecordContractTest {
 
     @Test
