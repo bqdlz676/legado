@@ -181,4 +181,23 @@ class Inkcobalt3HostTest {
         val emptySnap = Inkcobalt3Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names cobalt field`() {
+        val h = Inkcobalt3Host()
+        h.dispatch(Inkcobalt3Event.SetFrit(8))
+        h.dispatch(Inkcobalt3Event.SetCobalt(Float.NaN))
+        assertTrue(h.reason!!.contains("钴比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = Inkcobalt3Host()
+        h.dispatch(Inkcobalt3Event.SetFrit(8))
+        h.dispatch(Inkcobalt3Event.SetCobalt(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkcobalt3Event.Reset)
+        assertEquals(Inkcobalt3Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(Inkcobalt3Mark.PLAIN, h.lastMark)
+    }
 }

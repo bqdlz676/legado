@@ -139,4 +139,25 @@ class InkciteHostTest {
         assertEquals(CiteMark.INVALID, h.lastMark)
         assertEquals(1, h.stats.invalidCount)
     }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkciteHost()
+        h.dispatch(CiteEvent.DataMissing("LOAD_FAIL"))
+        h.dispatch(CiteEvent.Reset)
+        assertEquals(CiteStage.Empty, h.stage)
+        assertEquals("", h.reason)
+        assertEquals(CiteMark.PLAIN, h.lastMark)
+    }
+
+    @Test
+    fun `duplicate id keeps first stroke`() {
+        val h = hostWith(
+            cite("x", p(0, 0), p(10, 0)),
+            cite("x", p(100, 100), p(110, 100)),
+        )
+        h.dispatch(CiteEvent.Query(5, 0))
+        assertEquals("x", h.state.hitId)
+        assertEquals(500, h.state.position)
+    }
 }

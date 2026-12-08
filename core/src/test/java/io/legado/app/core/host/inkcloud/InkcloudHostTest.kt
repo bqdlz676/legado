@@ -143,4 +143,29 @@ class InkcloudHostTest {
         val emptySnap = InkcloudStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names layer field`() {
+        val h = InkcloudHost()
+        h.dispatch(InkcloudEvent.DataReady(listOf(CloudLayer(Float.NaN, 0.5f))))
+        assertTrue(h.reason!!.contains("墨云层"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkcloudHost()
+        h.dispatch(InkcloudEvent.DataReady(listOf(CloudLayer(Float.POSITIVE_INFINITY, 0.5f))))
+        h.dispatch(InkcloudEvent.Reset)
+        assertEquals(InkcloudStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkcloudMark.PLAIN, h.lastMark)
+    }
+
+    @Test
+    fun `non finite expand enters failed`() {
+        val h = InkcloudHost()
+        h.dispatch(InkcloudEvent.Expand(Float.NEGATIVE_INFINITY))
+        assertEquals(InkcloudStage.Failed, h.stage)
+        assertTrue(h.reason!!.contains("扩散增量"))
+    }
 }
