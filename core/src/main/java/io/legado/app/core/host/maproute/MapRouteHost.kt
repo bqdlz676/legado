@@ -88,8 +88,9 @@ class MapRouteHost {
         var dropped = 0L
         var deduped = 0L
         for (raw in list) {
-            // 判据①：分量越界即丢弃。
-            if (raw.x < 0f || raw.x > 1f || raw.y < 0f || raw.y > 1f) {
+            // 判据①：分量非有限或越界即丢弃；NaN/无穷比较恒为 false，须先于区间比较拦截。
+            if (!raw.x.isFinite() || !raw.y.isFinite() ||
+                raw.x < 0f || raw.x > 1f || raw.y < 0f || raw.y > 1f) {
                 dropped++
                 continue
             }

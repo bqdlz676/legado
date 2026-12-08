@@ -102,13 +102,13 @@ data class WaterrunRankResult(
 object WaterrunGuard {
 
     /**
-     * 有效条目：id 非空、面积与工时都不是 NaN 且不为负。
+     * 有效条目：id 非空、面积与工时都为有限值且不为负。
      * 为什么允许 0：新换的屋面可能尚未估面积，0 参与排序不炸；
-     * 负数与 NaN 才是录入错误，必须剔除并计数。
+     * 负数与非有限值才是录入错误，必须剔除并计数。
      */
     fun isValid(item: WaterrunItem): Boolean =
         item.id.isNotBlank() &&
-            !item.areaM2.isNaN() && !item.workHours.isNaN() &&
+            item.areaM2.isFinite() && item.workHours.isFinite() &&
             item.areaM2 >= 0.0 && item.workHours >= 0.0
 
     /** 面积总和；空批为 0，Host 据此把占比兜底为 0，避免除零。 */

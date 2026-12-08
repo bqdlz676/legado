@@ -24,7 +24,7 @@ import io.legado.app.core.host.shelfpteroma.PteromaStats
  * - 同段数+内缩量重复设定计 idempotent（判据⑤）；
  * - 四态迁移；有历史 clamped 或当前鼓凸即 Degraded（判据⑥）。
  *
- * 边界兜底：内缩量为 NaN 落 Failed 并拒收；Failed 后除 Reset 外常规事件一律拒收；
+ * 边界兜底：内缩量为非有限（NaN 或 ±∞）落 Failed 并拒收；Failed 后除 Reset 外常规事件一律拒收；
  * 本迁移器不读文件系统、网络与系统时钟。
  */
 class PteromaHost {
@@ -83,7 +83,7 @@ class PteromaHost {
     }
 
     private fun onSetInset(raw: Float): PteromaState {
-        if (raw.isNaN()) {
+        if (!raw.isFinite()) {
             failed = true
             lastMark = PteromaMark.FAILED
             stats = stats.copy(rejectedCount = stats.rejectedCount + 1)

@@ -48,7 +48,7 @@ class LacquerfilmweightHost {
         }
         for (item in items) {
             if (!isValidItem(item)) {
-                return if (item.area.isNaN() || item.hours.isNaN()) {
+                return if (!item.area.isFinite() || !item.hours.isFinite()) {
                     WeightErrorCode.NAN_INPUT
                 } else {
                     WeightErrorCode.NEGATIVE_INPUT
@@ -60,7 +60,7 @@ class LacquerfilmweightHost {
 
     /** 单条是否可参与打分：非 NaN 且非负。抽出供上层过滤复用。 */
     fun isValidItem(item: WeightItem): Boolean =
-        !item.area.isNaN() && !item.hours.isNaN() && item.area >= 0.0 && item.hours >= 0.0
+        item.area.isFinite() && item.hours.isFinite() && item.area >= 0.0 && item.hours >= 0.0
 
     private fun messageFor(code: Int): String = when (code) {
         WeightErrorCode.EMPTY_ITEMS -> "待排序列表为空"

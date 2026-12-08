@@ -96,6 +96,14 @@ class FontSizePlateHost {
 
     /** 判据③：步长 0.5sp 微调；钳后无变化拒收，不落 dirty。 */
     private fun onNudge(delta: Float): PlateState {
+        if (!delta.isFinite()) {
+            stats = stats.copy(invalidCount = stats.invalidCount + 1)
+            stage = PlateStage.Failed
+            reason = "nudge delta is not finite"
+            lastMark = PlateMark.INVALID
+            lastHint = "nan-nudge"
+            return state
+        }
         val candidate = state.plate.sizeSp + delta * nudgeStepSp
         val clamped = candidate.coerceIn(state.plate.minSize, state.plate.maxSize)
         if (clamped == state.plate.sizeSp) {

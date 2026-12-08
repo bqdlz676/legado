@@ -60,10 +60,10 @@ data class WeightSpec(
     /**
      * 校验单条候选密度。
      *
-     * 先判 NaN 再判负值：NaN 比较恒 false，排在前面才能拦住脏值。
+     * 先判非有限（NaN/±Inf）再判负值：NaN 与 Inf 比较不可靠，排在前面拦住脏值。
      */
     fun validate(): WeightCode {
-        if (warpDensity.isNaN() || weftDensity.isNaN()) {
+        if (!warpDensity.isFinite() || !weftDensity.isFinite()) {
             return WeightCode.NAN_DENSITY
         }
         if (warpDensity < MIN_DENSITY || weftDensity < MIN_DENSITY) {
@@ -75,7 +75,7 @@ data class WeightSpec(
     /** 全量诊断：返回所有命中的校验码，供清单逐项标注。 */
     fun diagnostics(): List<WeightCode> {
         val hits = mutableListOf<WeightCode>()
-        if (warpDensity.isNaN() || weftDensity.isNaN()) {
+        if (!warpDensity.isFinite() || !weftDensity.isFinite()) {
             hits.add(WeightCode.NAN_DENSITY)
         }
         if (!warpDensity.isNaN() && warpDensity < MIN_DENSITY) {
@@ -96,7 +96,7 @@ data class WeightSpec(
      */
     fun warpShareOfDensity(): Double {
         val sum = densitySum()
-        return if (sum > 0.0) warpDensity / sum else 0.0
+        return if (sum > 0.0 && warpDensity.isFinite()) warpDensity / sum else 0.0
     }
 
     /** 标识是否为空串：空标识在同分排序时无法稳定定序。 */
@@ -105,11 +105,11 @@ data class WeightSpec(
     /**
      * 疏密分类：按双密合计分稠密/常规/稀疏三档。
      *
-     * 适用条件：密度已通过非负校验；NaN 合计会落到稀疏档之外的兜底分支。
+     * 适用条件：密度已通过非负校验；非有限（NaN/±Inf）合计会落到稀疏档之外的兜底分支。
      */
     fun densityCategory(): String {
         val sum = densitySum()
-        if (sum.isNaN()) return "未知"
+        if (!sum.isFinite()) return "未知"
         return when {
             sum >= DENSE_SUM -> "稠密"
             sum <= SPARSE_SUM -> "稀疏"
