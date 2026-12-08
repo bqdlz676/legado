@@ -183,4 +183,23 @@ class Inkstibnite2HostTest {
         val emptySnap = Inkstibnite2Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names sheen field`() {
+        val h = Inkstibnite2Host()
+        h.dispatch(Inkstibnite2Event.SetNeedle(10))
+        h.dispatch(Inkstibnite2Event.SetSheen(Float.NaN))
+        assertTrue(h.reason!!.contains("闪泽比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = Inkstibnite2Host()
+        h.dispatch(Inkstibnite2Event.SetNeedle(10))
+        h.dispatch(Inkstibnite2Event.SetSheen(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkstibnite2Event.Reset)
+        assertEquals(Inkstibnite2Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(Inkstibnite2Mark.PLAIN, h.lastMark)
+    }
 }

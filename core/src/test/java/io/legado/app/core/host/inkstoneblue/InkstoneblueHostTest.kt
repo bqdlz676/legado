@@ -179,4 +179,21 @@ class InkstoneblueHostTest {
         val emptySnap = InkstoneblueStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names binder field`() {
+        val h = InkstoneblueHost()
+        h.dispatch(InkstoneblueEvent.SetBinder(Float.NaN))
+        assertTrue(h.reason!!.contains("胶比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkstoneblueHost()
+        h.dispatch(InkstoneblueEvent.SetBinder(Float.POSITIVE_INFINITY))
+        h.dispatch(InkstoneblueEvent.Reset)
+        assertEquals(InkstoneblueStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkstoneblueMark.PLAIN, h.lastMark)
+    }
 }

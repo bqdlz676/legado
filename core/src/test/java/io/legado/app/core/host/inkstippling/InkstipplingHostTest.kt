@@ -162,4 +162,23 @@ class InkstipplingHostTest {
         val emptySnap = InkstipplingStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names density field`() {
+        val h = InkstipplingHost()
+        h.dispatch(InkstipplingEvent.DataReady(1000))
+        h.dispatch(InkstipplingEvent.SetDensity(Float.NaN))
+        assertTrue(h.reason!!.contains("疏密"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkstipplingHost()
+        h.dispatch(InkstipplingEvent.DataReady(1000))
+        h.dispatch(InkstipplingEvent.SetDensity(Float.POSITIVE_INFINITY))
+        h.dispatch(InkstipplingEvent.Reset)
+        assertEquals(InkstipplingStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkstipplingMark.PLAIN, h.lastMark)
+    }
 }
