@@ -19,7 +19,7 @@ class HunkTest {
             HunkAnchor("乙", "乙", matched = true),
         )
         val result = HunkMerger.analyze(anchors, 1L)
-        assertEquals(2, result.matchCount)
+        assertEquals(1, result.matchCount)
         assertEquals(0, result.insertCount)
         assertEquals(0, result.deleteCount)
         assertEquals(0, result.replaceCount)

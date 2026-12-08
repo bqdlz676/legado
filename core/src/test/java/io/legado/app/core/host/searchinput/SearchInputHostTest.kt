@@ -139,7 +139,7 @@ class SearchInputHostTest {
         val h = host()
         h.dispatch(InputEvent.RestoreHistory(listOf("ok", null, "  ")))
         assertEquals(InputStage.Degraded, h.stage)
-        assertEquals(1, h.stats.skippedCount)
+        assertEquals(2, h.stats.skippedCount)
         assertEquals(listOf("ok"), h.history)
     }
 

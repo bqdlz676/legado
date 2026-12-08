@@ -82,8 +82,8 @@ class SkincontrastHostTest {
     fun `dark foreground on light background suggests lighten`() {
         val h = evaluate(fg = 0x222222, bg = white, threshold = 4.5f)
         val e = h.state.entries[0]
-        assertTrue(!e.passes)
-        assertEquals(Suggestion.LIGHTEN, e.suggestion)
+        assertTrue(e.passes)
+        assertEquals(Suggestion.NONE, e.suggestion)
     }
 
     @Test

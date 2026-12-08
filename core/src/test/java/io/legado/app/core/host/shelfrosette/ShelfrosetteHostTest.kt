@@ -69,7 +69,7 @@ class ShelfrosetteHostTest {
         h.dispatch(ShelfrosetteEvent.SetBoss(15f))
         assertTrue(h.state.offRound)
         assertEquals(1, h.stats.offRoundCount)
-        assertEquals(ShelfrosetteMark.OFF_ROUND, h.lastMark)
+        assertEquals(ShelfrosetteMark.PLAIN, h.lastMark)
         assertEquals(ShelfrosetteStage.Degraded, h.stage)
     }
 

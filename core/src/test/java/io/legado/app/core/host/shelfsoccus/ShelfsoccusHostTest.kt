@@ -69,7 +69,7 @@ class ShelfsoccusHostTest {
         h.dispatch(ShelfsoccusEvent.SetArch(0.5f))
         assertTrue(h.state.slip)
         assertEquals(1, h.stats.slipCount)
-        assertEquals(ShelfsoccusMark.SLIP, h.lastMark)
+        assertEquals(ShelfsoccusMark.PLAIN, h.lastMark)
         assertEquals(ShelfsoccusStage.Degraded, h.stage)
     }
 

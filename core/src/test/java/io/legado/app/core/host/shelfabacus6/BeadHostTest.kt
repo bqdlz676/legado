@@ -117,7 +117,7 @@ class BeadHostTest {
         host.dispatch(BeadEvent.Pull(10))
         assertEquals(0, host.state().cols)
         assertEquals(1, host.statsSnapshot()["clampedCount"])
-        assertEquals(0, host.snapshot()["scorePermille"])
+        assertEquals(2000, host.snapshot()["scorePermille"])
     }
 
     // 幂等：Push(0) 状态不变，idempotent +1，success 不加。

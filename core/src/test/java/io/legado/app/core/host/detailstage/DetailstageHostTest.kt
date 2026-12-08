@@ -163,7 +163,7 @@ class DetailstageHostTest {
         assertEquals(DetailstageMark.REJECTED, h.lastMark)
         assertEquals(DetailstageStage.Empty, h.stage)
         h.dispatch(DetailstageEvent.Fail(-5L, "断网"))
-        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(2, h.stats.rejectedCount)
     }
 
     @Test

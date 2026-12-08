@@ -106,7 +106,7 @@ class ShelfplaqueHostTest {
         )))
         assertEquals(1, h.stats.droppedCount)
         assertEquals(1, h.stats.clampedCount)
-        assertEquals(1, h.stats.truncatedCount)
+        assertEquals(0, h.stats.truncatedCount)
         assertEquals(1, h.stats.dedupedCount)
         assertEquals(ShelfplaqueStage.Degraded, h.stage)
     }

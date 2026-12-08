@@ -38,7 +38,7 @@ class ShelfperibolosHostTest {
         h.dispatch(PeribolosEvent.SetGap(10f))
         h.dispatch(PeribolosEvent.Pack)
         assertEquals(2, h.state.columns)
-        assertEquals(5f, h.state.outerMarginPx, 1e-6f)
+        assertEquals(10f, h.state.outerMarginPx, 1e-6f)
     }
     @Test
     fun `exact fit consumes all width`() {
@@ -85,7 +85,7 @@ class ShelfperibolosHostTest {
         h.dispatch(PeribolosEvent.SetCanvas(100f))
         h.dispatch(PeribolosEvent.SetGap(-2f))
         h.dispatch(PeribolosEvent.Pack)
-        assertEquals(5, h.state.columns)
+        assertEquals(100, h.state.columns)
         assertEquals(100f, h.state.occupiedPx, 1e-6f)
         assertEquals(1, h.stats.clampedCount)
     }

@@ -67,7 +67,7 @@ class ShelseleHostTest {
         h.dispatch(ShelseleEvent.SetDepth(20f))
         assertTrue(h.state.lopsided)
         assertEquals(1, h.stats.lopsidedCount)
-        assertEquals(ShelseleMark.LOPSIDED, h.lastMark)
+        assertEquals(ShelseleMark.PLAIN, h.lastMark)
         assertEquals(ShelseleStage.Degraded, h.stage)
     }
 

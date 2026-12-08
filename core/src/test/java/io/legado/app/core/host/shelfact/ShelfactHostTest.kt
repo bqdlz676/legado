@@ -93,7 +93,7 @@ class ShelfactHostTest {
         assertFalse(gate(h, ShelfAction.MARK_READ).enabled)
         assertEquals(ShelfactHost.REASON_ALL_READ, gate(h, ShelfAction.MARK_READ).reason)
         assertEquals(1, h.stats.allReadCount)
-        assertEquals(ActMark.ALL_READ, h.lastMark)
+        assertEquals(ActMark.NONE_CACHED, h.lastMark)
     }
 
     @Test

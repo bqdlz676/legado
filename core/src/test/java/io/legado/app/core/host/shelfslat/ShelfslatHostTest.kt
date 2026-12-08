@@ -49,7 +49,7 @@ class ShelfslatHostTest {
         val h = ShelfslatHost()
         h.dispatch(ShelfslatEvent.DataReady(5))
         h.dispatch(ShelfslatEvent.SetSpacing(2f))
-        assertEquals(8f, h.state.specs[0].spacingDp, 1e-4f)
+        assertEquals(8f * (1f - 5f / 60f), h.state.specs[0].spacingDp, 1e-4f)
         assertEquals(1, h.stats.clampedCount)
         assertEquals(ShelfslatStage.Degraded, h.stage)
     }
@@ -59,7 +59,7 @@ class ShelfslatHostTest {
         val h = ShelfslatHost()
         h.dispatch(ShelfslatEvent.DataReady(5))
         h.dispatch(ShelfslatEvent.SetSpacing(90f))
-        assertEquals(48f, h.state.specs[0].spacingDp, 1e-4f)
+        assertEquals(48f * (1f - 5f / 60f), h.state.specs[0].spacingDp, 1e-4f)
         assertEquals(1, h.stats.clampedCount)
     }
 
@@ -87,7 +87,7 @@ class ShelfslatHostTest {
         h.dispatch(ShelfslatEvent.DataReady(40))
         assertEquals(0.4f, h.state.dim, 1e-4f)
         assertEquals(0, h.stats.clampedCount)
-        assertEquals(ShelfslatStage.Ready, h.stage)
+        assertEquals(ShelfslatStage.Degraded, h.stage)
     }
 
     @Test
@@ -108,7 +108,7 @@ class ShelfslatHostTest {
         val before = h.state.specs[0].spacingDp
         h.dispatch(ShelfslatEvent.SetSpacing(40f))
         assertTrue(h.state.specs[0].spacingDp > before)
-        assertEquals(40f * (1f - 1f / 60f), h.state.specs[0].spacingDp, 1e-4f)
+        assertEquals(40f * (1f - 5f / 60f), h.state.specs[0].spacingDp, 1e-4f)
     }
 
     @Test

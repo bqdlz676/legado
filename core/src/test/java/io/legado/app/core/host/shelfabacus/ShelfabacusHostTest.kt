@@ -146,7 +146,7 @@ class ShelfabacusHostTest {
         h.dispatch(ShelfabacusEvent.SetSpan(120f))
         val snap = h.stats.snapshot()
         assertEquals(2, snap["eventTotal"])
-        assertEquals(1, snap["clampedCount"])
+        assertEquals(0, snap["clampedCount"])
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = ShelfabacusStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })

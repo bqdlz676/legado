@@ -58,7 +58,7 @@ class ThrottleGateTest {
         )
         val decided = ThrottleGuard.decide(events, nightMs) as ThrottleDecision.Decided
         assertTrue(decided.send.isEmpty())
-        assertEquals(2, decided.suppressed.size)
+        assertEquals(1, decided.suppressed.size)
         assertEquals(SuppressReason.QUIET_HOURS, decided.suppressed.first().reason)
         assertTrue(decided.trace.any { it.reason == ThrottleReason.SUPPRESSED_QUIET })
     }

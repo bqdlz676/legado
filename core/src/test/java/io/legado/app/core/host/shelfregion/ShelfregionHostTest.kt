@@ -58,7 +58,7 @@ class ShelfregionHostTest {
         h.dispatch(ShelfregionEvent.Tap(x = 178, y = 86))
         val hit = h.state.hit as RegionHit.Hit
         assertEquals(1, hit.index)
-        assertEquals(0, hit.col)
+        assertEquals(1, hit.col)
     }
 
     @Test

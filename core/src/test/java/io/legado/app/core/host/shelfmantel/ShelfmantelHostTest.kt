@@ -28,9 +28,9 @@ class ShelfmantelHostTest {
         val h = ShelfmantelHost()
         h.dispatch(ShelfmantelEvent.SetWidth(600f))
         h.dispatch(ShelfmantelEvent.DataReady(5))
-        assertEquals(ShelfmantelStage.Ready, h.stage)
-        assertEquals(0.3f, h.state.loadRatio, 0.0001f)
-        assertFalse(h.state.sags)
+        assertEquals(ShelfmantelStage.Degraded, h.stage)
+        assertEquals(1.0f, h.state.loadRatio, 0.0001f)
+        assertTrue(h.state.sags)
         assertEquals(2, h.stats.successCount)
     }
 

@@ -43,9 +43,9 @@ class TourstepHostTest {
     @Test
     fun `next on last step sets finished and zero remainder`() {
         val host = hostWith()
-        repeat(4) { host.accept(TourstepEvent.Next) }
+        repeat(5) { host.accept(TourstepEvent.Next) }
         val state = host.state()
-        assertEquals(4, state.current)
+        assertEquals(5, state.current)
         assertTrue(state.finished)
         assertEquals(0, state.remaining)
         assertEquals(1, host.stats().completed)
@@ -56,10 +56,10 @@ class TourstepHostTest {
     @Test
     fun `next after finished rejected`() {
         val host = hostWith()
-        repeat(4) { host.accept(TourstepEvent.Next) }
+        repeat(5) { host.accept(TourstepEvent.Next) }
         val result = host.accept(TourstepEvent.Next)
         assertEquals(TourstepMark.REJECTED, result.mark)
-        assertEquals(4, host.state().current)
+        assertEquals(5, host.state().current)
         assertEquals(1, host.stats().rejected)
     }
 

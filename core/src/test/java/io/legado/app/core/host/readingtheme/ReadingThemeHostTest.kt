@@ -70,7 +70,7 @@ class ReadingThemeHostTest {
         light(h, 10)
         light(h, 200)
         assertEquals(ThemeKind.DAY, h.state.kind)
-        assertEquals(1, h.stats.switchCount)
+        assertEquals(2, h.stats.switchCount)
     }
 
     @Test

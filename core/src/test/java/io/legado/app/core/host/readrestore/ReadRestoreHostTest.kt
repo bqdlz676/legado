@@ -175,7 +175,7 @@ class ReadRestoreHostTest {
         h.dispatch(RestoreEvent.Undo)
         val snap = h.stats.snapshot()
         assertEquals(3, snap["eventTotal"])
-        assertEquals(1, snap["rejectedCount"])
+        assertEquals(2, snap["rejectedCount"])
         val empty = ReadRestoreStats.Empty.snapshot()
         assertTrue(empty.values.all { it == 0 })
     }

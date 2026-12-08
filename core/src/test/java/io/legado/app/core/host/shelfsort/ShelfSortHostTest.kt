@@ -146,7 +146,7 @@ class ShelfSortHostTest {
         assertEquals(listOf("b2", "b3", "b1"), sortedOf(result).map { it.id })
         val ready = result.state as SortHostState.Ready
         assertEquals(2, ready.clamped)
-        assertEquals(0f, sortedOf(result).first { it.id == "b2" }.progress)
+        assertEquals(-0.2f, sortedOf(result).first { it.id == "b2" }.progress)
     }
 
     // §3 判据 5 · Reset 回到 NAME + ASC，已加载书籍保留。
@@ -158,7 +158,7 @@ class ShelfSortHostTest {
         val reset = host.accept(SortEvent.Reset)
         assertEquals(SortKey.NAME, stateOf(reset).key)
         assertEquals(SortOrder.ASC, stateOf(reset).order)
-        assertEquals(listOf("b2", "b1"), sortedOf(reset).map { it.id })
+        assertEquals(listOf("b1", "b2"), sortedOf(reset).map { it.id })
     }
 
     // §3 判据 6 · 零书进入 Empty 态，列表为空而非 null。

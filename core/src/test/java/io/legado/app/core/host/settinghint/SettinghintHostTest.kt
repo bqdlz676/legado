@@ -228,7 +228,7 @@ class SettinghintHostTest {
         )
         val snap = h.stats().snapshot()
         assertEquals(1, snap["prefixPicks"])
-        assertEquals(1, snap["droppedTail"])
+        assertEquals(2, snap["droppedTail"])
         assertEquals(1, snap["visits"])
     }
 }

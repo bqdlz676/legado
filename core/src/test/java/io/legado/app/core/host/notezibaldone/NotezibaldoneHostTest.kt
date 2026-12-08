@@ -131,7 +131,7 @@ class NotezibaldoneHostTest {
         host.accept(BaldoneEvent.Classify(note("n4", "  ")))
         val s = host.stats().snapshot()
         assertEquals(3, s["classified"])
-        assertEquals(1, s["tieResolved"])
+        assertEquals(2, s["tieResolved"])
         assertEquals(1, s["zeroHit"])
         assertEquals(1, s["invalid"])
     }

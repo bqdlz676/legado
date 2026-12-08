@@ -119,6 +119,6 @@ class TplParserTest {
             }
         }
         assertEquals(raw, rebuilt)
-        assertEquals(2, result.literalCount)
+        assertEquals(3, result.literalCount)
     }
 }

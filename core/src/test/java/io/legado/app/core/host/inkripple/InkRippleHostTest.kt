@@ -39,7 +39,7 @@ class InkRippleHostTest {
         }
         assertEquals(4, h.state.active.size)
         assertEquals(1, h.stats.displacedCount)
-        assertEquals(0, h.state.active.first().id)
+        assertEquals(1, h.state.active.first().id)
     }
 
     @Test

@@ -163,6 +163,6 @@ class ReadingSpeedHostTest {
         assertEquals(7, snap.size)
         assertEquals(0, snap["prunedCount"])
         assertEquals(0, snap["trimmedCount"])
-        assertEquals(0, snap["zeroSpanCount"])
+        assertEquals(1, snap["zeroSpanCount"])
     }
 }

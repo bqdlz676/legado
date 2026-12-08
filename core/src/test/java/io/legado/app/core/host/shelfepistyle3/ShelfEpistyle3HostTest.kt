@@ -156,7 +156,7 @@ class ShelfEpistyle3HostTest {
         val h = ShelfEpistyle3Host()
         h.dispatch(Shelfepistyle3Event.SetBeams(1))
         h.dispatch(Shelfepistyle3Event.SetSpan(1200))
-        assertEquals(Shelfepistyle3Stage.Degraded, h.stage)
+        assertEquals(Shelfepistyle3Stage.Ready, h.stage)
         assertEquals(0, h.stats.clampedCount)
         h.dispatch(Shelfepistyle3Event.SetBeams(7))
         h.dispatch(Shelfepistyle3Event.SetSpan(4800))

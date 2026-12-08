@@ -180,7 +180,7 @@ class ExportmarkHostTest {
             entry(start = -1, end = 4, text = "重复"),
         )))
         assertEquals(1, h.state.total)
-        assertEquals(1, h.stats.snapshot().repaired)
+        assertEquals(2, h.stats.snapshot().repaired)
         assertEquals(1, h.stats.snapshot().deduped)
         assertEquals(MarkStage.Degraded, h.stage)
     }

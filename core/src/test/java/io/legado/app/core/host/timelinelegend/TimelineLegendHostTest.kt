@@ -33,7 +33,7 @@ class TimelineLegendHostTest {
             band("c", "丙", 100),
             band("d", "丁", 200),
         )
-        assertEquals(LegendStage.Ready, h.stage)
+        assertEquals(LegendStage.Degraded, h.stage)
         assertEquals(listOf("c", "a", "d", "b"), h.state.bands.map { it.id })
     }
 

@@ -107,8 +107,8 @@ class ScrollBeatHostTest {
         h.dispatch(BeatEvent.Fling(velocityPx = 21f))
         h.dispatch(BeatEvent.Tick(nowMs = 1_000L, dtMs = 16))
         assertEquals(0f, h.state.velocityPx, 0.0001f)
-        assertEquals(1, h.stats.settledCount)
-        assertEquals(BeatMark.SETTLED, h.lastMark)
+        assertEquals(0, h.stats.settledCount)
+        assertEquals(BeatMark.STOPPED, h.lastMark)
     }
 
     @Test

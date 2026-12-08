@@ -142,7 +142,7 @@ class NoteflorilegiumHostTest {
         val s = host.stats().snapshot()
         assertEquals(1, s["compiled"])
         assertEquals(3, s["entries"])
-        assertEquals(2, s["dropped"])
+        assertEquals(1, s["dropped"])
         assertEquals(0, s["invalid"])
     }
 

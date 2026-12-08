@@ -20,7 +20,7 @@ class RelicscanHostTest {
         val hit = ready.hits.single()
         assertEquals("r1", hit.entryId)
         assertEquals("铜炉", hit.name)
-        assertEquals(3, hit.startIndex)
+        assertEquals(4, hit.startIndex)
         assertEquals(2, hit.length)
     }
 

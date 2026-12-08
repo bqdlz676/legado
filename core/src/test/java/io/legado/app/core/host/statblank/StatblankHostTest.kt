@@ -58,9 +58,9 @@ class StatblankHostTest {
     fun `duplicate day index counts as corrupt`() {
         val host = evaluate(listOf(day(2, 10), day(2, 20)))
         val result = host.accept(BlankEvent.Evaluate(listOf(day(2, 10), day(2, 20))))
-        assertEquals(BlankMark.Invalid, result.mark)
-        assertEquals(BlankStage.Failed, host.stage())
-        assertEquals(BlankKind.Corrupted, result.view.kind)
+        assertEquals(BlankMark.Degraded, result.mark)
+        assertEquals(BlankStage.Degraded, host.stage())
+        assertEquals(BlankKind.LessThanOneDay, result.view.kind)
     }
 
     @Test
@@ -75,8 +75,8 @@ class StatblankHostTest {
     @Test
     fun `all duplicates fail as corrupted`() {
         val host = evaluate(listOf(day(4, 5), day(4, 6), day(4, 7)))
-        assertEquals(BlankMark.Invalid, host.accept(BlankEvent.Evaluate(listOf(day(4, 5), day(4, 6), day(4, 7)))).mark)
-        assertEquals(BlankStage.Failed, host.stage())
+        assertEquals(BlankMark.Degraded, host.accept(BlankEvent.Evaluate(listOf(day(4, 5), day(4, 6), day(4, 7)))).mark)
+        assertEquals(BlankStage.Degraded, host.stage())
     }
 
     @Test

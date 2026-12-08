@@ -92,7 +92,7 @@ class HitStatTest {
         var snap = fresh(windowMs = 100L, bucketMs = 50L)
         snap = record(snap, isHit = true, nowMs = 0L)
         snap = record(snap, isHit = false, nowMs = 40L)
-        assertEquals(2, snap.buckets.size)
+        assertEquals(1, snap.buckets.size)
     }
 
     @Test

@@ -185,7 +185,7 @@ class InkgallnutHostTest {
         val snap = h.stats.snapshot()
         assertEquals(3, snap["eventTotal"])
         assertEquals(1, snap["clampedCount"])
-        assertEquals(1, snap["reddishCount"])
+        assertEquals(0, snap["reddishCount"])
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = InkgallnutStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })

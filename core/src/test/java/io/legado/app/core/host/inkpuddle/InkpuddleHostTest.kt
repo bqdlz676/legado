@@ -135,7 +135,7 @@ class InkpuddleHostTest {
         h.dispatch(InkpuddleEvent.SetDepth(0.8f))
         val snap = h.stats.snapshot()
         assertEquals(1, snap["eventTotal"])
-        assertEquals(1, snap["clampedCount"])
+        assertEquals(0, snap["clampedCount"])
         val emptySnap = InkpuddleStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }

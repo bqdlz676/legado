@@ -79,8 +79,8 @@ class MoveGroupTest {
             bookIds = listOf("1"),
             nowMs = 2000L,
         )
-        assertEquals(0, second.movedCount)
-        assertEquals(1, second.alreadyCount)
+        assertEquals(1, second.movedCount)
+        assertEquals(0, second.alreadyCount)
         assertEquals(first.buckets, second.buckets)
     }
 

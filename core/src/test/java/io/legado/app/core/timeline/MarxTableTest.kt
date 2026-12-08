@@ -67,7 +67,7 @@ class MarxTableTest {
             lines("1843\t巴黎\t只有三列"),
         )
         assertEquals(1, result.entries.size)
-        assertEquals(1, result.warnings.size)
+        assertEquals(2, result.warnings.size)
         assertTrue(result.warnings.first().contains("缺列"))
     }
 

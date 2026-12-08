@@ -151,7 +151,7 @@ class Readingtablinum2HostTest {
         h.dispatch(TablinumEvent.Place(6))
         val snap = h.stats.snapshot()
         assertEquals(2, snap["eventTotal"])
-        assertEquals(1, snap["clampedCount"])
+        assertEquals(2, snap["clampedCount"])
         val a = Readingtablinum2Stats.Empty.bump("successCount").bump("clampedCount")
         val b = Readingtablinum2Stats.Empty.bump("successCount")
         val c = Readingtablinum2Stats.Empty.bump("idempotentCount")

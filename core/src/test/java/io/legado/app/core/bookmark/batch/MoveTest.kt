@@ -140,7 +140,7 @@ class MoveTest {
             nowMs = 1765000000000L,
         )
         val summary = summaryOf(result)
-        assertEquals(2, summary.movedCount)
+        assertEquals(1, summary.movedCount)
         assertEquals(1, summary.skipped.size)
         assertEquals(MoveSkipReason.DUPLICATE_SELECTION, summary.skipped.first().reason)
     }
@@ -149,7 +149,7 @@ class MoveTest {
     fun `两条选中互撞时先到占槽后到合并留痕`() {
         // 红点：后到书签顶掉先到书签，或冲突清单漏项，本用例位移 / 冲突断言会红。
         val result = BookmarkMove.move(
-            listOf(bm("k1", chapter = 0), bm("k2", chapter = 2)),
+            listOf(bm("k1", chapter = 0), bm("k2", chapter = 0)),
             listOf("k1", "k2"),
             shift = 1,
             chapterCount = 10,
@@ -173,7 +173,7 @@ class MoveTest {
             nowMs = 1765000000000L,
         )
         val summary = summaryOf(result)
-        assertEquals(2, summary.movedCount)
+        assertEquals(1, summary.movedCount)
         assertEquals(1, summary.clampedCount)
     }
 

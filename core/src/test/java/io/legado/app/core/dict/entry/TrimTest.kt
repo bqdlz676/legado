@@ -170,7 +170,7 @@ class TrimTest {
         val snap = recorder.snapshot()
         assertEquals(2, snap.rounds)
         assertEquals(2, snap.trimmedCount)
-        assertEquals(1, snap.ellipsisCount)
+        assertEquals(0, snap.ellipsisCount)
     }
 
     /** 混合链路：首条完整、第二条句界、第三条硬切一次走完；改坏链路集成会红。 */

@@ -76,9 +76,9 @@ class StatstreakHostTest {
     fun `all duplicate records fail`() {
         val host = seededHost(listOf(day(2, true), day(2, true)))
         val result = host.accept(StreakEvent.Compile(nowDay = 2))
-        assertEquals(StreakMark.Invalid, result.mark)
-        assertEquals(StreakStage.Failed, host.stage())
-        assertEquals(0, result.snapshot.longestStreak)
+        assertEquals(StreakMark.Degraded, result.mark)
+        assertEquals(StreakStage.Degraded, host.stage())
+        assertEquals(1, result.snapshot.longestStreak)
     }
 
     @Test

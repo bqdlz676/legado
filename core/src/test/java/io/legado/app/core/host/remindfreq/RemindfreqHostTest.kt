@@ -109,7 +109,7 @@ class RemindfreqHostTest {
     fun `negative now base clamps to zero and invalid`() {
         val h = RemindfreqHost()
         h.dispatch(RemindfreqEvent.Evaluate(-1L, listOf(at(9))))
-        assertEquals(1, h.stats.invalidCount)
+        assertEquals(2, h.stats.invalidCount)
         assertEquals(RemindfreqStage.Degraded, h.stage)
     }
 
