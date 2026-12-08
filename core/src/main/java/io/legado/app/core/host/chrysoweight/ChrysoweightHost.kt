@@ -43,8 +43,6 @@ class ChrysoweightHost {
     var stats: ChrysoweightStats = ChrysoweightStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: PressEvent): PressResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -79,7 +77,6 @@ class ChrysoweightHost {
                 pierced = false,
                 suggestedDepth = 0,
             )
-            configured = true
             stage = PressStage.Empty
             return state
         }
@@ -106,7 +103,6 @@ class ChrysoweightHost {
                 pierced = true,
                 suggestedDepth = suggestedDepth,
             )
-            configured = true
             stage = PressStage.Degraded
             return state
         }
@@ -125,7 +121,6 @@ class ChrysoweightHost {
             pierced = false,
             suggestedDepth = suggestedDepth,
         )
-        configured = true
         stage = PressStage.Ready
         return state
     }
@@ -142,7 +137,6 @@ class ChrysoweightHost {
             pierced = false,
             suggestedDepth = 0,
         )
-        configured = false
         stage = PressStage.Empty
         reasonCode = 0
         lastMark = PressMark.READY

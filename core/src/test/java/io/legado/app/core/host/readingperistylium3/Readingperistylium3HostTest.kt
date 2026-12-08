@@ -168,4 +168,16 @@ class Readingperistylium3HostTest {
         assertEquals(0.615f, h.state.bound, 1e-3f)
         assertFalse(h.state.cramped)
     }
+
+    @Test
+    fun `repeated columns event does not re-count cramped`() {
+        val h = Readingperistylium3Host()
+        h.dispatch(Readingperistylium3Event.SetColumns(16))
+        h.dispatch(Readingperistylium3Event.SetWalk(1100))
+        assertTrue(h.state.cramped)
+        assertEquals(1, h.stats.crampedCount)
+        h.dispatch(Readingperistylium3Event.SetColumns(20))
+        assertTrue(h.state.cramped)
+        assertEquals(1, h.stats.crampedCount)
+    }
 }

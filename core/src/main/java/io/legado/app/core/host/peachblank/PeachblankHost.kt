@@ -42,8 +42,6 @@ class PeachblankHost {
     var stats: PeachblankStats = PeachblankStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: BlankEvent): BlankResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -79,7 +77,6 @@ class PeachblankHost {
                 fruitHeight = e.fruitHeight,
                 peachCount = e.peachCount,
             )
-            configured = true
             stage = BlankStage.Failed
             return state
         }
@@ -100,7 +97,6 @@ class PeachblankHost {
                 fruitHeight = e.fruitHeight,
                 peachCount = e.peachCount,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -121,7 +117,6 @@ class PeachblankHost {
                 fruitHeight = e.fruitHeight,
                 peachCount = 0,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -138,7 +133,6 @@ class PeachblankHost {
             fruitHeight = e.fruitHeight,
             peachCount = e.peachCount,
         )
-        configured = true
         stage = BlankStage.Ready
         return state
     }
@@ -153,7 +147,6 @@ class PeachblankHost {
             fruitHeight = 0,
             peachCount = 0,
         )
-        configured = false
         stage = BlankStage.Empty
         reasonCode = 0
         lastMark = BlankMark.READY

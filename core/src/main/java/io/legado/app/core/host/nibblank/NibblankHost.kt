@@ -50,8 +50,6 @@ class NibblankHost {
     var stats: NibblankStats = NibblankStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /**
      * 事件入口。
      * 为什么 NaN 闸门、负值拦截与六类兜底收口在本入口：归因码、四态与回填值只随本入口推进，
@@ -185,7 +183,6 @@ class NibblankHost {
             fallbackCapacity = capacity,
             reasonCode = 0,
         )
-        configured = true
         stage = BlankStage.Ready
         return state
     }
@@ -229,7 +226,6 @@ class NibblankHost {
             fallbackCapacity = 0.0,
             reasonCode = code,
         )
-        configured = true
         this.stage = stage
         return state
     }
@@ -249,7 +245,6 @@ class NibblankHost {
             fallbackCapacity = 0.0,
             reasonCode = 0,
         )
-        configured = false
         stage = BlankStage.Empty
         reasonCode = 0
         lastMark = BlankMark.NORMAL

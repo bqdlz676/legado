@@ -127,16 +127,12 @@ class ReadingtransomHost {
 
         recomputeDraft()
         pageFlutter = draft > FLUTTER_DRAFT
+        // 吹动由通风量双维乘积判定，收口在风力事件；窗高事件只回读快照标记，不重复累计吹动计数。
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingtransomMark.CLAMPED
-            }
-            pageFlutter -> {
-                degraded = true
-                stats = stats.copy(flutterCount = stats.flutterCount + 1)
-                lastMark = ReadingtransomMark.FLUTTER
             }
             else -> lastMark = ReadingtransomMark.PLAIN
         }

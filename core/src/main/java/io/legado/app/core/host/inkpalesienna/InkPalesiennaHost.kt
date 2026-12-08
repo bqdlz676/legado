@@ -173,7 +173,7 @@ class InkPalesiennaHost {
 
     /** 浅褐调：砂份/18×0.6 + 铁比×0.4，取 min(1) 后钳到 [0,1]（判据③）。 */
     private fun buffOf(): Float {
-        val sandPart = (sand ?: 0).toFloat() / 18f * WEIGHT_SAND
+        val sandPart = (sand ?: 0).toFloat() / SAND_MAX.toFloat() * WEIGHT_SAND
         val ironPart = iron * WEIGHT_IRON
         val raw = min(1f, sandPart + ironPart)
         return raw.coerceIn(0f, 1f)

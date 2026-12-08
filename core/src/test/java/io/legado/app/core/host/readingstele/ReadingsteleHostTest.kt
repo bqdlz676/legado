@@ -174,4 +174,16 @@ class ReadingsteleHostTest {
         assertEquals(1f, h.state.stability, 1e-4f)
         assertFalse(h.state.needCradle)
     }
+
+    @Test
+    fun `repeated height event does not re-count cradle`() {
+        val h = ReadingsteleHost()
+        h.dispatch(ReadingsteleEvent.SetHeight(2000f))
+        h.dispatch(ReadingsteleEvent.SetTilt(45f))
+        assertTrue(h.state.needCradle)
+        assertEquals(1, h.stats.needCradleCount)
+        h.dispatch(ReadingsteleEvent.SetHeight(1500f))
+        assertTrue(h.state.needCradle)
+        assertEquals(1, h.stats.needCradleCount)
+    }
 }

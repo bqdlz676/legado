@@ -131,10 +131,7 @@ class ReadingplinthHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (needWeight) {
-            degraded = true
-            stats = stats.copy(needWeightCount = stats.needWeightCount + 1)
-        }
+        // 配重由偏移双维乘积判定，收口在书厚事件；倾角事件只回读快照标记，不重复累计配重计数。
         lastMark = when {
             clamped -> ReadingplinthMark.CLAMPED
             needWeight -> ReadingplinthMark.NEED_WEIGHT

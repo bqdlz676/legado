@@ -167,6 +167,15 @@ class StepHostTest {
     }
 
     @Test
+    fun overallAverageDoesNotPoisonByNonFinite() {
+        val results = host.classifyBatch(listOf(10.0, 20.0, Double.NaN))
+        val average = stats.overallAverage(results)
+        assertFalse(average.isNaN())
+        assertFalse(average.isInfinite())
+        assertEquals(10.0, average, 1e-9)
+    }
+
+    @Test
     fun longestShotPicksMaxValidRange() {
         val results = host.classifyBatch(listOf(10.0, 45.0, 150.0))
         assertEquals(150.0, host.longestShot(results)!!.rangeM, 1e-9)

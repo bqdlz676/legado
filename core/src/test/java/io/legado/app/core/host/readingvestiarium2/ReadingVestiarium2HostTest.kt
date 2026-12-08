@@ -212,4 +212,16 @@ class ReadingVestiarium2HostTest {
         assertEquals(0.55f, h.state.wardrobe, 1e-3f)
         assertTrue(h.state.cluttered)
     }
+
+    @Test
+    fun `repeated pegs event does not re-count cluttered`() {
+        val h = ReadingVestiarium2Host()
+        h.dispatch(Readingvestiarium2Event.SetPegs(12))
+        h.dispatch(Readingvestiarium2Event.SetBench(600))
+        assertTrue(h.state.cluttered)
+        assertEquals(1, h.stats.clutteredCount)
+        h.dispatch(Readingvestiarium2Event.SetPegs(16))
+        assertTrue(h.state.cluttered)
+        assertEquals(1, h.stats.clutteredCount)
+    }
 }

@@ -43,8 +43,6 @@ class OsmanthstepHost {
     var stats: OsmanthstepStats = OsmanthstepStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: StepEvent): StepResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -79,7 +77,6 @@ class OsmanthstepHost {
                 tailRemainder = 0,
                 reduceBranches = false,
             )
-            configured = true
             stage = StepStage.Empty
             return state
         }
@@ -105,7 +102,6 @@ class OsmanthstepHost {
                 tailRemainder = tailRemainder,
                 reduceBranches = true,
             )
-            configured = true
             stage = StepStage.Degraded
             return state
         }
@@ -124,7 +120,6 @@ class OsmanthstepHost {
             tailRemainder = tailRemainder,
             reduceBranches = false,
         )
-        configured = true
         stage = StepStage.Ready
         return state
     }
@@ -141,7 +136,6 @@ class OsmanthstepHost {
             tailRemainder = 0,
             reduceBranches = false,
         )
-        configured = false
         stage = StepStage.Empty
         reasonCode = 0
         lastMark = StepMark.READY

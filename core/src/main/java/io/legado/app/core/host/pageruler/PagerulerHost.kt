@@ -16,9 +16,6 @@ class PagerulerHost {
     var stats: RulerStats = RulerStats.Empty
         private set
 
-    private var configured: Boolean = false
-    private var hasDegraded: Boolean = false
-
     /** 事件入口：先累计事件总数再分发；失败态保留已有基线不回滚，越界规格直接落 Failed 不进排算。 */
     fun dispatch(event: RulerEvent): RulerState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -66,8 +63,6 @@ class PagerulerHost {
         if (spec.paraGap > step) reasons.add("para-gap-exceeds-line-step")
         val degraded = reasons.isNotEmpty()
         state = RulerState(true, baselines.toList(), lines, leftover, step)
-        configured = true
-        hasDegraded = degraded
         stats = stats.copy(
             linesMeasured = stats.linesMeasured + lines,
             leftoverPxTotal = stats.leftoverPxTotal + leftover,
@@ -96,8 +91,6 @@ class PagerulerHost {
 
     private fun onReset(): RulerState {
         state = RulerState(false, emptyList(), 0, 0, 0)
-        configured = false
-        hasDegraded = false
         reason = ""
         lastMark = RulerMark.PLAIN
         lastHint = ""

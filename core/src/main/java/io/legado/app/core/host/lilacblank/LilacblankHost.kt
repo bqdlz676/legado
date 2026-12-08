@@ -42,8 +42,6 @@ class LilacblankHost {
     var stats: LilacblankStats = LilacblankStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: BlankEvent): BlankResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -80,7 +78,6 @@ class LilacblankHost {
                 racemeCount = e.racemeCount,
                 stateIndex = INDEX_FLOWER_ZERO,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -102,7 +99,6 @@ class LilacblankHost {
                 racemeCount = e.racemeCount,
                 stateIndex = INDEX_LENGTH_INVALID,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -124,7 +120,6 @@ class LilacblankHost {
                 racemeCount = 0,
                 stateIndex = INDEX_RACEME_ZERO,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -138,7 +133,6 @@ class LilacblankHost {
             racemeCount = e.racemeCount,
             stateIndex = INDEX_READY,
         )
-        configured = true
         reasonCode = 0
         lastMark = BlankMark.READY
         lastHint = ""
@@ -157,7 +151,6 @@ class LilacblankHost {
             racemeCount = 0,
             stateIndex = 0,
         )
-        configured = false
         stage = BlankStage.Empty
         reasonCode = 0
         lastMark = BlankMark.READY

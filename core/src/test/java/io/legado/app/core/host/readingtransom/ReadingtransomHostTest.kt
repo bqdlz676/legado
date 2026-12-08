@@ -149,7 +149,8 @@ class ReadingtransomHostTest {
         h.dispatch(ReadingtransomEvent.SetVent(400f))
         val snap = h.stats.snapshot()
         assertEquals(2, snap["eventTotal"])
-        assertEquals(1, snap["clampedCount"])
+        // 风力尚未设过，幂等要求 rawWind 同值不成立；两次 400 均越 320 上限，各钳制计一次。
+        assertEquals(2, snap["clampedCount"])
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = ReadingtransomStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
@@ -172,5 +173,17 @@ class ReadingtransomHostTest {
         h.dispatch(ReadingtransomEvent.SetWind(0.8f))
         assertEquals(0.5f, h.state.draft, 1e-4f)
         assertFalse(h.state.pageFlutter)
+    }
+
+    @Test
+    fun `repeated vent event does not re-count flutter`() {
+        val h = ReadingtransomHost()
+        h.dispatch(ReadingtransomEvent.SetVent(320f))
+        h.dispatch(ReadingtransomEvent.SetWind(1f))
+        assertTrue(h.state.pageFlutter)
+        assertEquals(1, h.stats.flutterCount)
+        h.dispatch(ReadingtransomEvent.SetVent(240f))
+        assertTrue(h.state.pageFlutter)
+        assertEquals(1, h.stats.flutterCount)
     }
 }

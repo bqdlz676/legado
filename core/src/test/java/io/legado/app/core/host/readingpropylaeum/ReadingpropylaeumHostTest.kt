@@ -179,4 +179,16 @@ class ReadingpropylaeumHostTest {
         assertEquals(0.5f, h.state.ceremony, 1e-4f)
         assertFalse(h.state.shadowed)
     }
+
+    @Test
+    fun `repeated columns event does not re-count shadowed`() {
+        val h = ReadingpropylaeumHost()
+        h.dispatch(ReadingpropylaeumEvent.SetColumns(6))
+        h.dispatch(ReadingpropylaeumEvent.SetDepth(4001))
+        assertTrue(h.state.shadowed)
+        assertEquals(1, h.stats.shadowedCount)
+        h.dispatch(ReadingpropylaeumEvent.SetColumns(10))
+        assertTrue(h.state.shadowed)
+        assertEquals(1, h.stats.shadowedCount)
+    }
 }

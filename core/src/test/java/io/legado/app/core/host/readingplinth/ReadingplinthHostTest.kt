@@ -172,4 +172,16 @@ class ReadingplinthHostTest {
         assertEquals(0f, h.state.centerShift, 1e-4f)
         assertFalse(h.state.needWeight)
     }
+
+    @Test
+    fun `repeated tilt event does not re-count need weight`() {
+        val h = ReadingplinthHost()
+        h.dispatch(ReadingplinthEvent.SetTilt(60f))
+        h.dispatch(ReadingplinthEvent.SetThick(80f))
+        assertTrue(h.state.needWeight)
+        assertEquals(1, h.stats.needWeightCount)
+        h.dispatch(ReadingplinthEvent.SetTilt(55f))
+        assertTrue(h.state.needWeight)
+        assertEquals(1, h.stats.needWeightCount)
+    }
 }

@@ -42,8 +42,6 @@ class FishblankHost {
     var stats: FishblankStats = FishblankStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口：每条事件先累计 eventTotal，再按 Check 判定或 Reset 复位；
      *  计数与分流在同一处收口，避免漏计事件或把复位误当成一次落纹结论。 */
     fun dispatch(event: BlankEvent): BlankResolution {
@@ -117,7 +115,6 @@ class FishblankHost {
                 boardWidth = e.boardWidth,
                 emptyKind = 0,
             )
-            configured = true
             stage = BlankStage.Degraded
             return state
         }
@@ -135,7 +132,6 @@ class FishblankHost {
             boardWidth = e.boardWidth,
             emptyKind = 0,
         )
-        configured = true
         stage = BlankStage.Ready
         return state
     }
@@ -167,7 +163,6 @@ class FishblankHost {
             boardWidth = boardWidth,
             emptyKind = emptyKind,
         )
-        configured = true
         stage = BlankStage.Empty
         return state
     }
@@ -183,7 +178,6 @@ class FishblankHost {
             boardWidth = 0,
             emptyKind = 0,
         )
-        configured = false
         stage = BlankStage.Empty
         reasonCode = 0
         lastMark = BlankMark.READY

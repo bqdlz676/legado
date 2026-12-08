@@ -46,8 +46,6 @@ class LotuspodHost {
     var stats: LotuspodStats = LotuspodStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: PodEvent): PodResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -92,7 +90,6 @@ class LotuspodHost {
                 needDouble = false,
                 advisedCount = advisedCount(),
             )
-            configured = true
             stage = PodStage.Empty
             return state
         }
@@ -121,7 +118,6 @@ class LotuspodHost {
                 needDouble = true,
                 advisedCount = advisedCount(),
             )
-            configured = true
             stage = PodStage.Degraded
             return state
         }
@@ -142,7 +138,6 @@ class LotuspodHost {
             needDouble = false,
             advisedCount = advisedCount(),
         )
-        configured = true
         stage = PodStage.Ready
         return state
     }
@@ -161,7 +156,6 @@ class LotuspodHost {
             needDouble = false,
             advisedCount = 0,
         )
-        configured = false
         stage = PodStage.Empty
         reasonCode = 0
         lastMark = PodMark.READY

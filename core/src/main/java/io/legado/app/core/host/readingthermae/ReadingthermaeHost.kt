@@ -92,11 +92,8 @@ class ReadingthermaeHost {
             recorder.recordIdempotent()
         }
         pools = clampedValue
+        // 闷浊由水温闸门决定：池数事件只回读快照标记，不重复累计闷浊计数，避免同态双计。
         val stuffy = effectiveTemp() > STUFFY_LIMIT
-        if (stuffy) {
-            recorder.recordStuffy()
-            everStuffy = true
-        }
         return publish(mark(repeat, stuffy, wasClamped), null)
     }
 

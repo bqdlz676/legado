@@ -70,10 +70,13 @@ class AbacusWeightHost {
     /** 确定性排序：总分降序；平分按 id 字典序升序。
      *  为什么加 id 兜底：同分时若不固定次序，集合遍历顺序变化会导致榜单漂移。 */
     private fun sortDeterministic(scored: List<AbacusWeightRanked>): List<AbacusWeightRanked> {
-        return scored.sortedWith(
-            compareByDescending<AbacusWeightRanked> { it.total }
-                .thenBy { it.id }
-        )
+        val byTotal = compareByDescending<AbacusWeightRanked> { it.total }
+        val idOrder = if (AbacusWeightConstants.TIE_BREAK_ASC_ID) {
+            byTotal.thenBy { it.id }
+        } else {
+            byTotal.thenByDescending { it.id }
+        }
+        return scored.sortedWith(idOrder)
     }
 
     /** 方案切换重算：同一批器具换一套权重再排一次，便于对比两种口径。

@@ -207,4 +207,16 @@ class ReadingthermaeHostTest {
         assertEquals(0.42f, result.state.comfort, 0.0001f)
         assertFalse(result.state.stuffy)
     }
+
+    @Test
+    fun `repeated pools event does not re-count stuffy`() {
+        val host = ReadingthermaeHost()
+        host.accept(ThermaeEvent.SetPools(3))
+        host.accept(ThermaeEvent.SetTemp(50))
+        assertTrue(host.state().stuffy)
+        assertEquals(1, host.stats().stuffy.toInt())
+        host.accept(ThermaeEvent.SetPools(4))
+        assertTrue(host.state().stuffy)
+        assertEquals(1, host.stats().stuffy.toInt())
+    }
 }

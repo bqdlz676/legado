@@ -42,8 +42,6 @@ class KnotweedblankHost {
     var stats: KnotweedblankStats = KnotweedblankStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: BlankEvent): BlankResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -80,7 +78,6 @@ class KnotweedblankHost {
                 panelWidth = e.panelWidth,
                 capturedAt = e.nowMs,
             )
-            configured = true
             stage = BlankStage.Failed
             return state
         }
@@ -102,7 +99,6 @@ class KnotweedblankHost {
                 panelWidth = e.panelWidth,
                 capturedAt = e.nowMs,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -124,7 +120,6 @@ class KnotweedblankHost {
                 panelWidth = e.panelWidth,
                 capturedAt = e.nowMs,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -143,7 +138,6 @@ class KnotweedblankHost {
                 panelWidth = 0,
                 capturedAt = e.nowMs,
             )
-            configured = true
             stage = BlankStage.Degraded
             return state
         }
@@ -161,7 +155,6 @@ class KnotweedblankHost {
             panelWidth = e.panelWidth,
             capturedAt = e.nowMs,
         )
-        configured = true
         stage = BlankStage.Ready
         return state
     }
@@ -177,7 +170,6 @@ class KnotweedblankHost {
             panelWidth = 0,
             capturedAt = 0L,
         )
-        configured = false
         stage = BlankStage.Empty
         reasonCode = 0
         lastMark = BlankMark.READY

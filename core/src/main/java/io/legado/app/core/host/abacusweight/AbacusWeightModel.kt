@@ -70,7 +70,7 @@ data class AbacusWeightRanked(
      *  适用条件：调试与测试层核对分解口径时使用。 */
     fun contributionsMatch(): Boolean {
         val sum = rangeContrib + precisionContrib
-        return kotlin.math.abs(sum - total) <= 1e-9
+        return kotlin.math.abs(sum - total) <= AbacusWeightConstants.CONTRIBUTION_EPS
     }
 }
 

@@ -150,6 +150,10 @@ class InkchalkHost {
         if (stage == InkchalkStage.Failed) {
             return reject()
         }
+        if (b.isNaN() || b.isInfinite()) {
+            fail("胶量非有限值：$b")
+            return state
+        }
         // 判据⑥：未设纯度时胶量上报被拒，快照保持 Empty。
         if (!calciteKnown) {
             return reject()

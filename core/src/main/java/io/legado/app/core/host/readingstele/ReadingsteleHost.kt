@@ -123,11 +123,7 @@ class ReadingsteleHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingsteleMark.CLAMPED
             }
-            computeStability() < CRADLE_THRESHOLD -> {
-                degraded = true
-                stats = stats.copy(needCradleCount = stats.needCradleCount + 1)
-                lastMark = ReadingsteleMark.NEED_CRADLE
-            }
+            // 托架由稳定性双维乘积判定，收口在倾角事件；碑高事件只回读快照标记，不重复累计托架计数。
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
                 lastMark = ReadingsteleMark.IDEMPOTENT

@@ -45,8 +45,6 @@ class FishweightHost {
     var stats: FishweightStats = FishweightStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口：每条事件先累计 eventTotal，再按 Press 配比或 Reset 复位；
      *  计数与分流在同一处收口，避免漏计事件或把复位误当成一次按压结论。 */
     fun dispatch(event: WeightEvent): WeightResolution {
@@ -84,7 +82,6 @@ class FishweightHost {
                 pierced = false,
                 advisedDepth = advisedDepth,
             )
-            configured = true
             stage = WeightStage.Empty
             return state
         }
@@ -111,7 +108,6 @@ class FishweightHost {
                 pierced = true,
                 advisedDepth = advisedDepth,
             )
-            configured = true
             stage = WeightStage.Degraded
             return state
         }
@@ -131,7 +127,6 @@ class FishweightHost {
             pierced = false,
             advisedDepth = advisedDepth,
         )
-        configured = true
         stage = WeightStage.Ready
         return state
     }
@@ -149,7 +144,6 @@ class FishweightHost {
             pierced = false,
             advisedDepth = 0,
         )
-        configured = false
         stage = WeightStage.Empty
         reasonCode = 0
         lastMark = WeightMark.READY
