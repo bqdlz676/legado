@@ -154,4 +154,25 @@ class ReadingcartulariumHostTest {
         val emptySnap = ReadingcartulariumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingcartulariumHost()
+        h.dispatch(ReadingcartulariumEvent.SetCabinets(30))
+        h.dispatch(ReadingcartulariumEvent.SetRange(80))
+        h.dispatch(ReadingcartulariumEvent.SetRange(80))
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `missing clears when range narrows`() {
+        val h = ReadingcartulariumHost()
+        h.dispatch(ReadingcartulariumEvent.SetCabinets(1))
+        h.dispatch(ReadingcartulariumEvent.SetRange(200))
+        assertTrue(h.state.missingFile)
+        h.dispatch(ReadingcartulariumEvent.SetRange(5))
+        assertFalse(h.state.missingFile)
+        assertEquals(1, h.stats.missingCount)
+        assertEquals(ReadingcartulariumStage.Degraded, h.stage)
+    }
 }

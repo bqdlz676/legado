@@ -167,4 +167,26 @@ class ReadingCartularium3HostTest {
         val emptySnap = ReadingCartularium3Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingCartularium3Host()
+        h.dispatch(Readingcartularium3Event.SetDrawers(12))
+        h.dispatch(Readingcartularium3Event.SetCounter(2400))
+        h.dispatch(Readingcartularium3Event.SetCounter(2400))
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `cramped clears when counter widened`() {
+        val h = ReadingCartularium3Host()
+        h.dispatch(Readingcartularium3Event.SetDrawers(12))
+        h.dispatch(Readingcartularium3Event.SetCounter(1500))
+        assertTrue(h.state.cramped)
+        h.dispatch(Readingcartularium3Event.SetCounter(2400))
+        assertFalse(h.state.cramped)
+        assertEquals(1, h.stats.crampedCount)
+        assertEquals(0.5333f, h.state.archive, 1e-3f)
+        assertEquals(Readingcartularium3Stage.Degraded, h.stage)
+    }
 }

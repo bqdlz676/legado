@@ -179,4 +179,26 @@ class ReadingcasementHostTest {
         val emptySnap = ReadingcasementStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingcasementHost()
+        h.dispatch(ReadingcasementEvent.SetWidth(600f))
+        h.dispatch(ReadingcasementEvent.SetAngle(45f))
+        h.dispatch(ReadingcasementEvent.SetAngle(45f))
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `backlit clears when angle opens`() {
+        val h = ReadingcasementHost()
+        h.dispatch(ReadingcasementEvent.SetWidth(600f))
+        h.dispatch(ReadingcasementEvent.SetAngle(14f))
+        assertTrue(h.state.backlit)
+        h.dispatch(ReadingcasementEvent.SetAngle(45f))
+        assertFalse(h.state.backlit)
+        assertEquals(1, h.stats.backlitCount)
+        assertEquals(0.5f, h.state.ventilation, 1e-4f)
+        assertEquals(ReadingcasementStage.Degraded, h.stage)
+    }
 }
