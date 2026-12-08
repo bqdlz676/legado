@@ -177,4 +177,23 @@ class ShelfneckingHostTest {
         val emptySnap = ShelfneckingStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：颈高等于下限 8mm 不钳制，回读规格值，不计 clamped（脱箍标记按在册闸门方向，不与 PLAIN 绑定）。
+    @Test
+    fun `height equal lower bound clamps neither`() {
+        val h = ShelfneckingHost()
+        h.dispatch(ShelfneckingEvent.SetHeight(8f))
+        assertEquals(8f, h.state.spec.neckHeightMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：箍数等于上限 6 不钳制，回读箍数，不计 clamped。
+    @Test
+    fun `bands equal upper bound clamps neither`() {
+        val h = ShelfneckingHost()
+        h.dispatch(ShelfneckingEvent.SetHeight(40f))
+        h.dispatch(ShelfneckingEvent.SetBands(6))
+        assertEquals(6, h.state.spec.bandCount)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

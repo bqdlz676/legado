@@ -176,4 +176,23 @@ class ShelfovoloHostTest {
         h.dispatch(ShelfovoloEvent.SetHeight(6f))
         assertEquals(1, h.stats.rejectedCount)
     }
+
+    // 主路径：凸圆高等于下限 2mm 不钳制，回读规格值，不计 clamped（压扁标记按在册闸门方向，不与 PLAIN 绑定）。
+    @Test
+    fun `height equal lower bound clamps neither`() {
+        val h = ShelfovoloHost()
+        h.dispatch(ShelfovoloEvent.SetHeight(2f))
+        assertEquals(2f, h.state.spec.ovoloHeightMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：间距等于上限 40mm 不钳制，回读间距，不计 clamped。
+    @Test
+    fun `gap equal upper bound clamps neither`() {
+        val h = ShelfovoloHost()
+        h.dispatch(ShelfovoloEvent.SetHeight(6f))
+        h.dispatch(ShelfovoloEvent.SetGap(40f))
+        assertEquals(40f, h.state.spec.gapMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

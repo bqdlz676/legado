@@ -183,4 +183,24 @@ class ShelfnebulyHostTest {
         val emptySnap = ShelfnebulyStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：波峰数等于下限 2 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `crests equal lower bound clamps neither`() {
+        val h = ShelfnebulyHost()
+        h.dispatch(ShelfnebulyEvent.SetCrests(2))
+        assertEquals(2, h.state.spec.crestCount)
+        assertEquals(ShelfnebulyMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：非对称系数等于上限 1 不钳制，回读系数，不计 clamped。
+    @Test
+    fun `asymmetry equal upper bound clamps neither`() {
+        val h = ShelfnebulyHost()
+        h.dispatch(ShelfnebulyEvent.SetCrests(20))
+        h.dispatch(ShelfnebulyEvent.SetAsymmetry(1f))
+        assertEquals(1f, h.state.spec.asymmetry, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }
