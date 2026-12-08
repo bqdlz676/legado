@@ -25,7 +25,7 @@ class JadeweightHostTest {
     }
 
     @Test
-    fun TopK 截取指定数量() {
+    fun `TopK 截取指定数量`() {
         val result = host.rank(sampleItems(), WeightScheme.BALANCED, 1)
         assertEquals(1, result.topK.size)
         assertEquals(2, result.ranked.size)
@@ -115,13 +115,39 @@ class JadeweightHostTest {
     }
 
     @Test
-    fun 密度为 NaN 归入非法密度错误码() {
+    fun `密度为 NaN 归入非法密度错误码`() {
         val result = host.rank(
             listOf(WeightItem("bad", 30, Double.NaN)),
             WeightScheme.BALANCED,
             1
         )
         assertEquals(WeightError.ILLEGAL_DENSITY, result.error)
+    }
+
+    /** 密度恰为上限 1.0 合法收下：判定式 `> WEIGHT_DENSITY_MAX` 才判越界，上界闭区间。 */
+    @Test
+    fun 密度恰为上限一合法收下() {
+        // 手算：密度 1.0 不大于上限；BALANCED 密度段 = 0.5 × 1.0 = 0.5，铭文 30 归一 0.3、铭文段 0.15。
+        val result = host.rank(
+            listOf(WeightItem("cap", 30, WEIGHT_DENSITY_MAX)),
+            WeightScheme.BALANCED,
+            1
+        )
+        assertEquals(WeightError.OK, result.error)
+        assertEquals(0.5, result.ranked.first().contribution.densityPart, 1e-9)
+    }
+
+    /** 铭文数恰为基准字数：归一到满额 1.0，铭文段取方案铭文权重，不被钳到更低。 */
+    @Test
+    fun 铭文数恰为基准字数归一满分() {
+        // 手算：chars=100=BASELINE，charNorm=100/100=1.0；BALANCED 铭文段 = 0.5 × 1.0 = 0.5。
+        val result = host.rank(
+            listOf(WeightItem("base", WEIGHT_CHARS_BASELINE, 0.5)),
+            WeightScheme.BALANCED,
+            1
+        )
+        assertEquals(WeightError.OK, result.error)
+        assertEquals(0.5, result.ranked.first().contribution.charPart, 1e-9)
     }
 
     @Test
@@ -145,7 +171,7 @@ class JadeweightHostTest {
     }
 
     @Test
-    fun 并列时按 id 升序稳定兜底() {
+    fun `并列时按 id 升序稳定兜底`() {
         val items = listOf(
             WeightItem("d", 50, 0.5),
             WeightItem("c", 50, 0.5)
@@ -156,13 +182,13 @@ class JadeweightHostTest {
     }
 
     @Test
-    fun TopK 大于条目数时返回全部() {
+    fun `TopK 大于条目数时返回全部`() {
         val result = host.rank(sampleItems(), WeightScheme.BALANCED, 10)
         assertEquals(2, result.topK.size)
     }
 
     @Test
-    fun TopK 取零返回空榜并记错误码() {
+    fun `TopK 取零返回空榜并记错误码`() {
         val result = host.rank(sampleItems(), WeightScheme.BALANCED, 0)
         assertEquals(WeightError.BAD_TOPK, result.error)
         assertTrue(result.topK.isEmpty())

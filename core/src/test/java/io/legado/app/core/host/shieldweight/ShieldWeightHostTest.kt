@@ -99,6 +99,20 @@ class ShieldWeightHostTest {
         assertEquals(RejectReason.NON_FINITE, board.rejected.first().reason)
     }
 
+    /** 零值边界收下：判定式为 `< 0.0` 才判负，片数/重量恰为 0 属合法非负有限，不进被拒表。 */
+    @Test
+    fun `零值边界条目收下不剔除`() {
+        // 手算：z 片数 0、重量 0，两条均非 NaN/无穷且不小于 0 → reason=null；
+        // 总量片数 10、重量 5，z 两段占比均为 0，仍留在合格表。
+        val items = listOf(
+            WeightItem("z", 0.0, 0.0),
+            WeightItem("p", 10.0, 5.0)
+        )
+        val board = ShieldWeightHost.rank(items, WeightScheme.BLEND)
+        assertEquals(2, board.ranked.size)
+        assertTrue(board.rejected.isEmpty())
+    }
+
     /** 幂等：同一批样本连排两次，编号次序逐项一致。 */
     @Test
     fun `重复排序次序一致`() {
