@@ -171,4 +171,20 @@ class StepHostTest {
         val report = stats.analyze(results)
         assertEquals(2, report.transitions)
     }
+
+    // 主路径：等于 b2 归高阶三更，不归二更，命中边界标志。
+    @Test
+    fun boundary_b2_goes_high() {
+        val r = host.classify(bounds.b2, cycle, bounds)
+        assertEquals(StepRank.THIRD, r.rank)
+        assertTrue(r.onBoundary)
+    }
+
+    // 边界：等于 b3 归高阶四更，不归三更，命中边界标志。
+    @Test
+    fun boundary_b3_goes_high() {
+        val r = host.classify(bounds.b3, cycle, bounds)
+        assertEquals(StepRank.FOURTH, r.rank)
+        assertTrue(r.onBoundary)
+    }
 }

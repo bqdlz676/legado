@@ -147,4 +147,20 @@ class StringblankHostTest {
         assertEquals(1, valid.size)
         assertEquals(BLANK_OK, valid[0].code)
     }
+
+    // 主路径：臂 20.0、弦 30.0、力 5.0 压在下限等号，正常不兜底。
+    @Test
+    fun lowerBoundEqualInputsNormal() {
+        val model = host.safeBuild(20.0, 30.0, 5.0)
+        assertEquals(BLANK_OK, model.code)
+        assertFalse(model.isFallback())
+    }
+
+    // 边界：臂 120.0、弦 200.0、力 300.0 压在上限等号，正常不兜底。
+    @Test
+    fun upperBoundEqualInputsNormal() {
+        val model = host.safeBuild(120.0, 200.0, 300.0)
+        assertEquals(BLANK_OK, model.code)
+        assertFalse(model.isFallback())
+    }
 }
