@@ -90,6 +90,13 @@ class ImportModelTest {
     }
 
     @Test
+    fun `完成率满额为一失败跳过不计分子`() {
+        // 红点：失败/跳过被计入完成分子，满额完成率超过 1。
+        val percent = ImportProgress(total = 4, done = 4, failed = 2, skipped = 1).percent()
+        assertEquals(1.0f, percent, 0.0001f)
+    }
+
+    @Test
     fun `总量为负完成率同样兜底零`() {
         // 红点：负总量进入除法产生异常或 NaN，兜底断言会红。
         val percent = ImportProgress(total = -1, done = 3, failed = 0, skipped = 0).percent()

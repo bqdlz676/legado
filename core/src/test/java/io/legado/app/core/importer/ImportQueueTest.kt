@@ -193,6 +193,16 @@ class ImportQueueTest {
     }
 
     @Test
+    fun `退避表短于次数表末档顺延复用`() {
+        // 红点：次数超出表长返回 null，或取下一档空值；末档应顺延复用。
+        val policy = RetryPolicy(maxAttempts = 4, backoffMs = listOf(1_000L, 5_000L))
+        assertEquals(1_000L, delayFor(1, policy))
+        assertEquals(5_000L, delayFor(2, policy))
+        assertEquals(5_000L, delayFor(3, policy))
+        assertEquals(5_000L, delayFor(4, policy))
+    }
+
+    @Test
     fun `超过最大尝试次数退避返回 null`() {
         val policy = RetryPolicy(maxAttempts = 3)
         assertNull(delayFor(4, policy))

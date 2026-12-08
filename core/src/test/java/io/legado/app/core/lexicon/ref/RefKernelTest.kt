@@ -170,4 +170,11 @@ class RefKernelTest {
         assertEquals(3, ls.withQuote)
         assertEquals(listOf("太平御览" to 2, "艺文类聚" to 1), ls.byBook)
     }
+
+    /** ⑧b topN 非正时按书分布返空表，不抛异常。 */
+    @Test
+    fun `stats topN non positive yields empty by book`() {
+        val stats = RefStats.build(buildIndex(), topN = 0)
+        assertTrue(stats.values.all { it.byBook.isEmpty() })
+    }
 }
