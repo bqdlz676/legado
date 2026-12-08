@@ -151,4 +151,19 @@ class SteepagestepHostTest {
         assertEquals(0.0, stats.averageTemp(), 1e-9)
         assertFalse(stats.hasRecords())
     }
+
+    // 主路径：物理上限 110.0 等号合法，不判越界，落腾波。
+    @Test
+    fun `physical max 110 equal accepted as teng bo`() {
+        val r = host().classify(110.0)
+        assertTrue(r.valid)
+        assertEquals(StageReason.OK, r.reason)
+        assertEquals(SteepStage.TENG_BO, r.stage)
+    }
+
+    // 边界：腾波为最高阶，无下一阶可推进，返回 null。
+    @Test
+    fun `top stage has no next stage`() {
+        assertNull(host().nextStage(SteepStage.TENG_BO))
+    }
 }

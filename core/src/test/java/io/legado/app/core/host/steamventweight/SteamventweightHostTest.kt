@@ -160,4 +160,22 @@ class SteamventweightHostTest {
         assertEquals(1, snap.invalidCount)
         assertEquals("均衡", snap.lastSchemeLabel)
     }
+
+    // 主路径：TopK 取 1 为合法下限等号，出榜一条。
+    @Test
+    fun `topK one lower bound returns single`() {
+        val r = host.rank(sampleItems(), WeightScheme.BALANCED, 1)
+        val ranked = r as RankResult.Ranked
+        assertEquals(1, ranked.returnedCount)
+        assertEquals(1, ranked.ordered.first().rank)
+    }
+
+    // 边界：耗篾 0.0 为非负下限等号合法，不判负耗篾，正常入排出榜。
+    @Test
+    fun `zero bamboo cost lower bound accepted`() {
+        val r = host.rank(listOf(VentItem("X", 10.0, 0.0)), WeightScheme.BALANCED, 3)
+        val ranked = r as RankResult.Ranked
+        assertEquals("X", ranked.ordered.first().itemId)
+        assertEquals(1, ranked.returnedCount)
+    }
 }
