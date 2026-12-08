@@ -17,6 +17,15 @@ import kotlin.math.min
  * 〔与 W33 竖排件 [VerticalPaginationBudget] 差异〕竖排按纵列算列高、插图只占格；横排按行
  * 算版心高、插图区分三种绕排并收窄侧栏行宽。两件共享字号锚点、浮点容差与四态结果形态。
  * 〔衔接点〕行内断点 / 避头尾归 W29 [LineBreakPolicy]；页序、插图框坐标、绕排基线归接线层另单。
+ *
+ * 〔与 [HorizontalPaginationPlan] 的分工边界〕两件不是重复实现，是同一分页问题的两级：
+ * ① 本件（预算演算器）吃「整章块序列 + 完整版心规格」，出「每页几行、切点落哪块、插图三种
+ *    绕排是否可行、是否挤压或不可解」的细粒度决策，服务的对象是需要图文混排与插图缩放的场景，
+ *    也是 TableGridLayout / PlateTextFlowArbiter / LinePageAssembler 等件共同的单位与常量口径源。
+ * ② [HorizontalPaginationPlan]（产品入口）吃「标题 + 段落字符串 + 预设结果」这类 app 侧轻量入参，
+ *    内部按预设折行装箱，输出 PlanPage 列表供 ReadView 回绑；它不处理插图绕排，也不做挤压降级。
+ * ③ 调用关系单向：产品链路只走 Plan（ReadView.kt 真调用），本件不反向引用 Plan，也不被 Plan 调用；
+ *    若将来要让 Plan 支持图文混排，正确改法是让 Plan 委托本件，而不是在本件里再长一条 app 入参分支。
  */
 object HorizontalPaginationBudget {
 
