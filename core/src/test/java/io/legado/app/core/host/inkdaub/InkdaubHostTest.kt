@@ -189,4 +189,23 @@ class InkdaubHostTest {
         val emptySnap = InkdaubStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names buildup field`() {
+        val h = InkdaubHost()
+        h.dispatch(InkdaubEvent.SetLayers(12))
+        h.dispatch(InkdaubEvent.SetBuildup(Float.NaN))
+        assertTrue(h.reason!!.contains("墨积"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkdaubHost()
+        h.dispatch(InkdaubEvent.SetLayers(12))
+        h.dispatch(InkdaubEvent.SetBuildup(Float.POSITIVE_INFINITY))
+        h.dispatch(InkdaubEvent.Reset)
+        assertEquals(InkdaubStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkdaubMark.PLAIN, h.lastMark)
+    }
 }

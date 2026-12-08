@@ -185,4 +185,23 @@ class Inkdragonblood2HostTest {
         val emptySnap = Inkdragonblood2Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names spirit field`() {
+        val h = host()
+        h.dispatch(Inkdragonblood2Event.SetResin(10))
+        h.dispatch(Inkdragonblood2Event.SetSpirit(Float.NaN))
+        assertTrue(h.reason!!.contains("酒精"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = host()
+        h.dispatch(Inkdragonblood2Event.SetResin(10))
+        h.dispatch(Inkdragonblood2Event.SetSpirit(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkdragonblood2Event.Reset)
+        assertEquals(Inkdragonblood2Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(Inkdragonblood2Mark.PLAIN, h.lastMark)
+    }
 }

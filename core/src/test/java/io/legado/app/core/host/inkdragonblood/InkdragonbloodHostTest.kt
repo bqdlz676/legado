@@ -202,4 +202,21 @@ class InkdragonbloodHostTest {
         val emptySnap = InkdragonbloodStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names purity field`() {
+        val h = InkdragonbloodHost()
+        h.dispatch(InkdragonbloodEvent.SetPurity(Float.NaN))
+        assertTrue(h.reason!!.contains("纯度"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkdragonbloodHost()
+        h.dispatch(InkdragonbloodEvent.SetPurity(Float.POSITIVE_INFINITY))
+        h.dispatch(InkdragonbloodEvent.Reset)
+        assertEquals(InkdragonbloodStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkdragonbloodMark.PLAIN, h.lastMark)
+    }
 }
