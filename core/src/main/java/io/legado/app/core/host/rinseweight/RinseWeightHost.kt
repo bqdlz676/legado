@@ -68,6 +68,8 @@ object RinseWeightHost {
 
     /**
      * 排序主入口。
+     * 为什么先过滤合法记录再归一化：非法值不进打分，避免 NaN / 负耗釉污染整批；
+     * 平局按 id 升序打破，保证同输入两次排序结果一致。
      * @param records 待排洗次记录
      * @param scheme 权重方案
      * @param k 返回前 K 条；负值上报 INVALID_K，超大值钳到条目数

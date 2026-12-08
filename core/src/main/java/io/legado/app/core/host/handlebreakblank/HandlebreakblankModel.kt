@@ -1,5 +1,8 @@
 package io.legado.app.core.host.handlebreakblank
 
+import kotlin.math.max
+import kotlin.math.min
+
 /**
  * 兜底注记：六种退化输入各返回确定对象，全程禁 null、禁抛异常。
  * 六类：空篓身 / 零篾宽 / 负篓口径 / 参数全 NaN / 极巨超上限 / 极微低于下限。
@@ -77,7 +80,10 @@ object BlankResolver {
             h >= BlankBound.MIN_HEIGHT && h <= BlankBound.MAX_HEIGHT &&
             w >= BlankBound.MIN_STRIP && w <= BlankBound.MAX_STRIP
 
-    /** 主入口：按固定顺序判定六类退化，再给兜底值。 */
+    /**
+     * 主入口：按固定顺序判定六类退化，再给兜底值。
+     * 为什么顺序写死：同类退化输入必得同类结果、结论可复现；非有限值最先拦，避免 NaN / 无穷大污染后续比较。
+     */
     fun resolve(input: BlankInput): BlankResult {
         val d = input.diameter
         val h = input.height
@@ -158,9 +164,9 @@ object BlankResolver {
         }
         // 第五顺位：极巨——任一项超上限，逐项裁到各自上限
         if (d > BlankBound.MAX_DIAMETER || h > BlankBound.MAX_HEIGHT || w > BlankBound.MAX_STRIP) {
-            val outD = minOf(d, BlankBound.MAX_DIAMETER)
-            val outH = minOf(h, BlankBound.MAX_HEIGHT)
-            val outW = minOf(w, BlankBound.MAX_STRIP)
+            val outD = min(d, BlankBound.MAX_DIAMETER)
+            val outH = min(h, BlankBound.MAX_HEIGHT)
+            val outW = min(w, BlankBound.MAX_STRIP)
             // 超界字段数：逐项比对原值是否越过各自上限
             val revised = (if (d > BlankBound.MAX_DIAMETER) 1 else 0) +
                 (if (h > BlankBound.MAX_HEIGHT) 1 else 0) +
@@ -180,9 +186,9 @@ object BlankResolver {
         }
         // 第六顺位：极微——为正但低于下限，逐项抬到各自下限
         if (d < BlankBound.MIN_DIAMETER || h < BlankBound.MIN_HEIGHT || w < BlankBound.MIN_STRIP) {
-            val outD = maxOf(d, BlankBound.MIN_DIAMETER)
-            val outH = maxOf(h, BlankBound.MIN_HEIGHT)
-            val outW = maxOf(w, BlankBound.MIN_STRIP)
+            val outD = max(d, BlankBound.MIN_DIAMETER)
+            val outH = max(h, BlankBound.MIN_HEIGHT)
+            val outW = max(w, BlankBound.MIN_STRIP)
             // 不足字段数：逐项比对原值是否低于各自下限
             val revised = (if (d < BlankBound.MIN_DIAMETER) 1 else 0) +
                 (if (h < BlankBound.MIN_HEIGHT) 1 else 0) +
@@ -215,10 +221,16 @@ object BlankResolver {
         )
     }
 
-    // 结果一句话摘要：类别标签拼接回退字段数，供日志与界面落字
+    /**
+     * 结果一句话摘要：类别标签拼接回退字段数，供日志与界面落字。
+     * 为什么汇总成一句：巡检时一眼看出本次兜底改动了几处，不必逐条翻字段。
+     */
     fun summarize(result: BlankResult): String =
         "${result.kindLabel}：回退 ${result.revisedFields} 处字段"
 
-    // 是否需要上游复检：兜底后仍越界即复检，正常与成功兜底都放行
+    /**
+     * 是否需要上游复检：兜底后仍越界即复检，正常与成功兜底都放行。
+     * 为什么只认二次校验标记：避免把正常样本和兜底成功条目重复送复检。
+     */
     fun needsRecheck(result: BlankResult): Boolean = result.stillDegraded
 }

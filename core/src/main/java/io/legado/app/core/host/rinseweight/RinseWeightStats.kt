@@ -29,7 +29,10 @@ data class RinseWeightSummary(
 
 object RinseWeightStats {
 
-    /** 单方案聚合主入口。 */
+    /**
+     * 单方案聚合主入口。
+     * 为什么聚合只读已排序条目：Stats 不再重排或打分，只盘点得分与两段占比分布，排序口径归 Host。
+     */
     fun summarize(result: RinseRankResult): RinseWeightSummary {
         val entries = result.entries
         if (entries.isEmpty()) {
@@ -81,7 +84,10 @@ object RinseWeightStats {
     fun top1Id(result: RinseRankResult): String =
         result.entries.firstOrNull()?.id ?: ""
 
-    /** 批次内得分离散度（极差）：最高得分减最低得分；空结果为 0。 */
+    /**
+     * 批次内得分离散度（极差）：最高得分减最低得分；空结果为 0。
+     * 为什么用极差而非方差：只看榜首与榜尾拉开多少，单条记录即可算，不依赖样本量假设。
+     */
     fun scoreSpread(result: RinseRankResult): Double {
         if (result.entries.isEmpty()) return 0.0
         val high = result.entries.maxOf { it.score }

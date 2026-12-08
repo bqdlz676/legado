@@ -19,6 +19,9 @@ class WeftWeightHostTest {
         WeftCandidate("C", 8.0, 8.0)
     )
 
+    private fun balancedResult(): WeftWeightResult =
+        (host.rank(sample(), WeightScheme.BALANCED, 3, nowMs) as WeftWeightState.Ready).result
+
     @Test
     fun `正常三候选出 Ready 且全量排名三条`() {
         val state = host.rank(sample(), WeightScheme.BALANCED, 3, nowMs)
@@ -146,5 +149,41 @@ class WeftWeightHostTest {
         host.reset(nowMs + 1L)
         assertTrue(host.lastState is WeftWeightState.Empty)
         assertEquals(0, host.snapshot().callCount)
+    }
+
+    @Test
+    fun `rankIds follow ranking order and candidateCount matches`() {
+        val result = balancedResult()
+        assertEquals(listOf("C", "A", "B"), host.rankIds(result))
+        assertEquals(3, host.candidateCount(sample()))
+    }
+
+    @Test
+    fun `findById hits known candidate and misses unknown`() {
+        val result = balancedResult()
+        assertEquals("A", host.findById(result, "A")?.id)
+        assertEquals(null, host.findById(result, "Z"))
+    }
+
+    @Test
+    fun `firstOf returns top ranked and scoreGap compares totals`() {
+        val result = balancedResult()
+        assertEquals("C", host.firstOf(result)?.id)
+        val top = result.ranking.first { it.id == "C" }
+        val second = result.ranking.first { it.id == "A" }
+        assertEquals(0.05, host.scoreGap(top, second), 1e-9)
+    }
+
+    @Test
+    fun `averageScore matches mean of totals`() {
+        val result = balancedResult()
+        assertEquals(2.30 / 3.0, host.averageScore(result), 1e-9)
+    }
+
+    @Test
+    fun `schemeLabels and weights exposed per scheme`() {
+        assertEquals(listOf("均衡", "顺滑优先"), host.schemeLabels())
+        assertEquals(0.5 to 0.5, host.weights(WeightScheme.BALANCED))
+        assertEquals(0.35 to 0.65, host.weights(WeightScheme.SMOOTH_FIRST))
     }
 }

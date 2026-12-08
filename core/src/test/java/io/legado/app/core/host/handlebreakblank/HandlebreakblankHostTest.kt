@@ -221,4 +221,29 @@ class HandlebreakblankHostTest {
         assertEquals(BlankBound.DEFAULT_HEIGHT, r.outHeight, 0.0)
         assertEquals(BlankBound.DEFAULT_STRIP, r.outStripWidth, 0.0)
     }
+
+    // 摘要文案：类别标签 + 回退字段数，给具体值
+    @Test
+    fun `摘要文案带类别与回退字段数`() {
+        val r = host.resolve(BlankInput(0.0, 0.0, 0.0))
+        assertEquals("空篓身：回退 3 处字段", host.describe(r))
+    }
+
+    // 复检判定：正常样本与兜底成功条目都不放复检；以二次校验留痕标记为准
+    @Test
+    fun `复检判定正常与兜底成功都放行`() {
+        val ok = host.resolve(BlankInput(300.0, 400.0, 5.0))
+        val fallback = host.resolve(BlankInput(0.0, 0.0, 0.0))
+        assertFalse(host.needsRecheck(ok))
+        assertFalse(host.needsRecheck(fallback))
+    }
+
+    // 标准样篓：取默认档三件套
+    @Test
+    fun `标准样篓为默认档`() {
+        val s = host.sampleInput()
+        assertEquals(BlankBound.DEFAULT_DIAMETER, s.diameter, 0.0)
+        assertEquals(BlankBound.DEFAULT_HEIGHT, s.height, 0.0)
+        assertEquals(BlankBound.DEFAULT_STRIP, s.stripWidth, 0.0)
+    }
 }

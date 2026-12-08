@@ -26,7 +26,7 @@ internal enum class TypescaleMark {
  */
 class TypescaleHost {
 
-    /** 宿主显式状态：Ready / Degraded / Empty / Failed。 */
+    /** 对外暴露的显式判定态，由最近一条事件收口；与内部历史解耦，宿主层不必翻 history 即可直接判态。 */
     var hostState: TypescaleHostState = TypescaleHostState.Empty
         private set
 
