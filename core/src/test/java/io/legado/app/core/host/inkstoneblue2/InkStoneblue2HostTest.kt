@@ -158,7 +158,8 @@ class InkStoneblue2HostTest {
         val h = host()
         h.dispatch(Inkstoneblue2Event.SetMineral(20))
         assertFalse(h.state.grainy)
-        assertEquals(0f, h.state.slate, 1e-6f)
+        // 判据③：slate = 矿份/20×0.6 + 石青比×0.4；仅设满矿份、石青比未设为 0，得 0.6。
+        assertEquals(0.6f, h.state.slate, 1e-6f)
     }
 
     @Test

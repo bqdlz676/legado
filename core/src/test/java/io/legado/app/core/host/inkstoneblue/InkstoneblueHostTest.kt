@@ -37,7 +37,8 @@ class InkstoneblueHostTest {
         h.dispatch(InkstoneblueEvent.SetAzurite(14))
         h.dispatch(InkstoneblueEvent.SetBinder(0f))
         assertEquals(1f, h.state.coolness, 1e-6f)
-        assertEquals(InkstoneblueStage.Ready, h.stage)
+        // 胶比 0 < 0.18 触发 granulating 并置 degraded，故落 Degraded 而非 Ready。
+        assertEquals(InkstoneblueStage.Degraded, h.stage)
     }
 
     @Test

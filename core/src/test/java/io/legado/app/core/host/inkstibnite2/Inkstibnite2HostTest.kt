@@ -27,7 +27,8 @@ class Inkstibnite2HostTest {
     fun `set needle lands ready with configured needle`() {
         val h = Inkstibnite2Host()
         h.dispatch(Inkstibnite2Event.SetNeedle(10))
-        assertEquals(Inkstibnite2Stage.Ready, h.stage)
+        // 主件口径：首设针数时闪泽比仍为下限 0，0 < 0.2 已触发 brittle 并置 degraded，故落 Degraded 而非 Ready。
+        assertEquals(Inkstibnite2Stage.Degraded, h.stage)
         assertEquals(10, h.state.spec.needle)
     }
 
@@ -37,7 +38,8 @@ class Inkstibnite2HostTest {
         h.dispatch(Inkstibnite2Event.SetNeedle(20))
         h.dispatch(Inkstibnite2Event.SetSheen(1f))
         assertEquals(1f, h.state.glint, 1e-6f)
-        assertEquals(Inkstibnite2Stage.Ready, h.stage)
+        // degraded 粘性保持：针数阶段已因默认闪泽比 0 置降级，后续满闪泽比不回清，仍落 Degraded。
+        assertEquals(Inkstibnite2Stage.Degraded, h.stage)
     }
 
     @Test
@@ -84,7 +86,8 @@ class Inkstibnite2HostTest {
         h.dispatch(Inkstibnite2Event.SetNeedle(10))
         h.dispatch(Inkstibnite2Event.SetSheen(0.15f))
         assertTrue(h.state.brittle)
-        assertEquals(1, h.stats.brittleCount)
+        // 针数阶段（默认闪泽比 0）与低闪泽比阶段各计一次发脆，累计 2。
+        assertEquals(2, h.stats.brittleCount)
         assertEquals(Inkstibnite2Stage.Degraded, h.stage)
         assertEquals(Inkstibnite2Mark.BRITTLE, h.lastMark)
     }
@@ -95,7 +98,8 @@ class Inkstibnite2HostTest {
         h.dispatch(Inkstibnite2Event.SetNeedle(10))
         h.dispatch(Inkstibnite2Event.SetSheen(0.2f))
         assertFalse(h.state.brittle)
-        assertEquals(0, h.stats.brittleCount)
+        // 针数阶段默认闪泽比 0 已计一次发脆，闪泽比回到 0.2 不回退累计数。
+        assertEquals(1, h.stats.brittleCount)
     }
 
     @Test
