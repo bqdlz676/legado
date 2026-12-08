@@ -58,7 +58,7 @@ class ChapterListPaneHost {
     /** 数据缺失失败位；复位或新数据就绪时清除。 */
     private var failed: Boolean = false
 
-    /** 事件入口。 */
+    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发；统一收口分派，视觉侧不就地改状态，越界驳回与优先让位口径只此一处。 */
     fun dispatch(event: PaneEvent): PaneState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

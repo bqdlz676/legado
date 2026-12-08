@@ -161,4 +161,42 @@ class ChapterruleHostTest {
         val emptySnap = ChapterruleStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed stage rejects later level and data ready`() {
+        val h = ChapterruleHost()
+        h.dispatch(ChapterruleEvent.DataReady(listOf(ChapterRuleStyle(1, Float.NaN, true))))
+        h.dispatch(ChapterruleEvent.SetLevel(2))
+        h.dispatch(ChapterruleEvent.DataReady(listOf(ChapterRuleStyle(1, 1f, true))))
+        assertEquals(RuleStage.Failed, h.stage)
+        assertTrue(h.reason != null)
+        assertNull(h.activeStyle)
+    }
+
+    @Test
+    fun `reset retains clamped and success counters`() {
+        val h = ChapterruleHost()
+        h.dispatch(ChapterruleEvent.DataReady(listOf(ChapterRuleStyle(9, 1f, false))))
+        h.dispatch(ChapterruleEvent.Reset)
+        assertEquals(1, h.stats.clampedCount)
+        assertEquals(1, h.stats.successCount)
+        assertTrue(h.state.styles.isEmpty())
+        assertEquals(1, h.state.activeLevel)
+    }
+
+    @Test
+    fun `clean ready snapshot marks success and zero rejected`() {
+        val h = ChapterruleHost()
+        h.dispatch(ChapterruleEvent.DataReady(listOf(ChapterRuleStyle(1, 1f, true))))
+        val snap = h.stats.snapshot()
+        assertEquals(1, snap["successCount"])
+        assertEquals(0, snap["rejectedCount"])
+    }
+
+    @Test
+    fun `empty set level keeps active level one`() {
+        val h = ChapterruleHost()
+        h.dispatch(ChapterruleEvent.SetLevel(3))
+        assertEquals(1, h.state.activeLevel)
+    }
 }

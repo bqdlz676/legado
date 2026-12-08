@@ -191,4 +191,37 @@ class ChapterbadgeHostTest {
         assertEquals(1, h.stats.annotatedCount)
         assertEquals(2, h.state.badges.size)
     }
+
+    @Test
+    fun `reset keeps success count but clears badges and summary`() {
+        val h = hostWithBadges(BadgeStateBadge(0, "已读", false))
+        h.dispatch(ChapterbadgeEvent.Reset)
+        assertEquals(1, h.stats.successCount)
+        assertTrue(h.state.badges.isEmpty())
+        assertEquals("", h.state.summary)
+    }
+
+    @Test
+    fun `clean batch snapshot marks success and zero rejected`() {
+        val h = hostWithBadges(BadgeStateBadge(0, "已读", false))
+        val snap = h.stats.snapshot()
+        assertEquals(1, snap["successCount"])
+        assertEquals(0, snap["rejectedCount"])
+    }
+
+    @Test
+    fun `degraded latch survives later clean batch`() {
+        val h = hostWithBadges(BadgeStateBadge(0, "乱码", false))
+        h.dispatch(ChapterbadgeEvent.DataReady(listOf(BadgeStateBadge(1, "已读", false))))
+        assertEquals(ChapterbadgeStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `empty ready after ready increments rejected and empties badges`() {
+        val h = hostWithBadges(BadgeStateBadge(0, "已读", false))
+        h.dispatch(ChapterbadgeEvent.DataReady(emptyList()))
+        assertEquals(1, h.stats.rejectedCount)
+        assertTrue(h.state.badges.isEmpty())
+        assertEquals("", h.state.summary)
+    }
 }

@@ -75,7 +75,7 @@ class ChapterruleHost {
             return styles.firstOrNull { it.level == LEVEL_MIN }
         }
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发；统一收口分派，外部不直接改样式序列，钳制与强制虚线口径只此一处。 */
     fun dispatch(event: ChapterruleEvent): ChapterRuleState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
