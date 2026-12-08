@@ -195,4 +195,30 @@ class InklapisHostTest {
         val emptySnap = InklapisStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names particle field`() {
+        val h = InklapisHost()
+        h.dispatch(InklapisEvent.SetParticle(Float.NaN))
+        assertTrue(h.reason!!.contains("粒径"))
+    }
+
+    @Test
+    fun `failed reason names binder field`() {
+        val h = InklapisHost()
+        h.dispatch(InklapisEvent.SetParticle(30f))
+        h.dispatch(InklapisEvent.SetBinder(Float.NaN))
+        assertEquals(InklapisStage.Failed, h.stage)
+        assertTrue(h.reason!!.contains("胶量"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InklapisHost()
+        h.dispatch(InklapisEvent.SetParticle(Float.POSITIVE_INFINITY))
+        h.dispatch(InklapisEvent.Reset)
+        assertEquals(InklapisStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InklapisMark.PLAIN, h.lastMark)
+    }
 }

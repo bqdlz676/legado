@@ -202,4 +202,21 @@ class InklaceHostTest {
         val emptySnap = InklaceStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names ratio field`() {
+        val h = InklaceHost()
+        h.dispatch(InklaceEvent.SetRatio(Float.NaN))
+        assertTrue(h.reason!!.contains("占比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InklaceHost()
+        h.dispatch(InklaceEvent.SetRatio(Float.POSITIVE_INFINITY))
+        h.dispatch(InklaceEvent.Reset)
+        assertEquals(InklaceStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InklaceMark.PLAIN, h.lastMark)
+    }
 }

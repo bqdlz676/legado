@@ -189,4 +189,21 @@ class InklampblackHostTest {
         val emptySnap = InklampblackStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names soot field`() {
+        val h = InklampblackHost()
+        h.dispatch(InklampblackEvent.SetSoot(Float.NaN))
+        assertTrue(h.reason!!.contains("烟炱"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InklampblackHost()
+        h.dispatch(InklampblackEvent.SetSoot(Float.POSITIVE_INFINITY))
+        h.dispatch(InklampblackEvent.Reset)
+        assertEquals(InklampblackStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InklampblackMark.PLAIN, h.lastMark)
+    }
 }

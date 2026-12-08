@@ -183,4 +183,23 @@ class Inklampblack2HostTest {
         val emptySnap = Inklampblack2Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names oil field`() {
+        val h = Inklampblack2Host()
+        h.dispatch(Inklampblack2Event.SetSoot(10))
+        h.dispatch(Inklampblack2Event.SetOil(Float.NaN))
+        assertTrue(h.reason!!.contains("油比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = Inklampblack2Host()
+        h.dispatch(Inklampblack2Event.SetSoot(10))
+        h.dispatch(Inklampblack2Event.SetOil(Float.POSITIVE_INFINITY))
+        h.dispatch(Inklampblack2Event.Reset)
+        assertEquals(Inklampblack2Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(Inklampblack2Mark.PLAIN, h.lastMark)
+    }
 }
