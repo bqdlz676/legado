@@ -118,4 +118,24 @@ class ReadingcolophonHostTest {
         assertEquals(9, h.state.totalPage)
         assertEquals(190, h.state.totalChars)
     }
+
+    // 事件总数随每条事件累加。
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingcolophonHost()
+        record(h, 0, 2, 4, 80)
+        record(h, 1, 3, 5, 110)
+        h.dispatch(ColophonEvent.Finish(nowMs = 9_000L))
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    // 统计键回读：两条不同章记录，entryCount=2、chapterCount=2。
+    @Test
+    fun `entry count and chapter count snapshot`() {
+        val h = ReadingcolophonHost()
+        record(h, 0, 1, 2, 40)
+        record(h, 1, 1, 2, 40)
+        assertEquals(2, h.stats.entryCount)
+        assertEquals(2, h.stats.chapterCount)
+    }
 }

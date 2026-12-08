@@ -168,4 +168,22 @@ class ReadingcofferHostTest {
         val emptySnap = ReadingcofferStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 事件总数随每条事件累加。
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingcofferHost()
+        h.dispatch(ReadingcofferEvent.SetCells(16))
+        h.dispatch(ReadingcofferEvent.SetDepth(150f))
+        assertEquals(2, h.stats.eventTotal)
+    }
+
+    // 边界：只设井格、井深未设取 0，回响度 = 0/300×0.6 + 64/64×0.4 = 0.4，不嘈杂。
+    @Test
+    fun `cells only blends zero depth part`() {
+        val h = ReadingcofferHost()
+        h.dispatch(ReadingcofferEvent.SetCells(64))
+        assertEquals(0.4f, h.state.reverberation, 1e-6f)
+        assertFalse(h.state.noisy)
+    }
 }

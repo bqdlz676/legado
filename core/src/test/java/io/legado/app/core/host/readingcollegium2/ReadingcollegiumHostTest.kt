@@ -154,4 +154,24 @@ class ReadingcollegiumHostTest {
         val merged = ReadingcollegiumStats.Empty.merge(h.stats)
         assertEquals(h.stats.eventTotal, merged.eventTotal)
     }
+
+    // 主路径：两次入座各计一次成功，successCount=2，occupied=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = fresh()
+        h.dispatch(ReadingcollegiumEvent.Enter)
+        h.dispatch(ReadingcollegiumEvent.Enter)
+        assertEquals(2, h.stats.successCount)
+        assertEquals(2, h.state.occupied)
+    }
+
+    // 事件总数随每条事件累加。
+    @Test
+    fun `event total accumulates across events`() {
+        val h = fresh()
+        h.dispatch(ReadingcollegiumEvent.Enter)
+        h.dispatch(ReadingcollegiumEvent.Leave)
+        h.dispatch(ReadingcollegiumEvent.SetQuiet(0.3f))
+        assertEquals(3, h.stats.eventTotal)
+    }
 }
