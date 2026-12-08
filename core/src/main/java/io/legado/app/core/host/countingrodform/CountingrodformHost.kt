@@ -126,7 +126,11 @@ class CountingrodformHost {
         return out
     }
 
-    /** 主入口：先查有限性，再分字段越界，全部通过才进入推算。 */
+    /**
+     * 主入口：先查有限性，再分字段越界，全部通过才进入推算。
+     * 为什么校验顺序与兜底零值收口在这一个入口：有限性先于区间比较、越界字段不进公式，
+     * 外部不另拼束径/覆盖率推算，避免各调用方对位数与筹径边界各写一套判定。
+     */
     fun evaluate(input: FormInput): FormResult {
         if (!input.lengthMm.isFinite() || !input.diameterMm.isFinite()) {
             return fail(FormCode.NON_FINITE, "长度或筹径含 NaN / 无穷，不参与推算")

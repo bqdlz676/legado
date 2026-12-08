@@ -10,7 +10,11 @@ package io.legado.app.core.host.courtyardblank
  */
 class CourtyardBlankHost {
 
-    /** 对一组原始参数做兜底归一化。 */
+    /**
+     * 对一组原始参数做兜底归一化。
+     * 为什么六类判定与钳制收口在这一个入口：脏值优先级、上下限钳制与楼数取整只此一处确定，
+     * 外部不另立兜底分支，避免各调用方对空围墙/极微/超界的归属口径不一致。
+     */
     fun sanitize(input: BlankInput): BlankResult {
         val len = input.length
         val thick = input.thickness

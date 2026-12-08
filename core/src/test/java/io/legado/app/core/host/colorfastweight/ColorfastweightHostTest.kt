@@ -158,4 +158,76 @@ class ColorfastweightHostTest {
         assertEquals(1, report.evaluated)
         assertFalse(host().hasValidId(input.first()))
     }
+
+    @Test
+    fun `compare scheme top pair and economy bias`() {
+        val (balanced, economy) = host().compareSchemeTop(sample())
+        assertEquals("b", balanced)
+        assertEquals("b", economy)
+        assertEquals(0.0, host().economyBias(WeightScheme.BALANCED), 1e-9)
+        assertEquals(0.3, host().economyBias(WeightScheme.ECONOMY_FIRST), 1e-9)
+    }
+
+    @Test
+    fun `avg fidelity consumption high fidelity most economical`() {
+        assertEquals(72.5, host().avgFidelity(sample()), 1e-9)
+        assertEquals(18.75, host().avgConsumption(sample()), 1e-9)
+        assertEquals(2, host().highFidelity(sample()).size)
+        assertEquals("b", host().mostEconomical(sample()))
+        assertEquals("", host().mostEconomical(emptyList()))
+    }
+
+    @Test
+    fun `validate reasons and scheme note table`() {
+        val h = host()
+        assertEquals(InvalidReason.NONE, h.validate(sample().first()).reason)
+        assertEquals(InvalidReason.NAN_FIDELITY, h.validate(BloomCandidate("x", "", Double.NaN, 1.0)).reason)
+        assertEquals(InvalidReason.NEG_FIDELITY, h.validate(BloomCandidate("x", "", -1.0, 1.0)).reason)
+        assertEquals(InvalidReason.NAN_CONSUMPTION, h.validate(BloomCandidate("x", "", 10.0, Double.NaN)).reason)
+        assertEquals(InvalidReason.NEG_CONSUMPTION, h.validate(BloomCandidate("x", "", 10.0, -1.0)).reason)
+        assertTrue(h.schemeNote(WeightScheme.BALANCED).contains("均衡"))
+        assertEquals(2, h.schemeTable().size)
+    }
+
+    @Test
+    fun `rank default summary prefers economy ids name flags`() {
+        val report = host().rankDefault(sample())
+        assertEquals(WeightDefaults.DEFAULT_TOP_K.coerceAtMost(sample().size), report.entries.size)
+        assertTrue(host().summary(sample().first()).contains("a"))
+        assertFalse(host().prefersEconomy(WeightScheme.BALANCED))
+        assertTrue(host().prefersEconomy(WeightScheme.ECONOMY_FIRST))
+        assertEquals(listOf("a", "b", "c", "d"), host().idsOf(sample()))
+        assertTrue(host().hasName(sample().first()))
+    }
+
+    @Test
+    fun `stats spread leans band counts top n upper share thirds`() {
+        val stats = ColorfastweightStats()
+        val report = host().rank(sample(), WeightScheme.BALANCED, 4)
+        val snap = stats.summarize(report)
+        assertEquals(0.5375, stats.scoreSpread(snap), 1e-9)
+        assertTrue(stats.leansEconomy(snap).not())
+        val bands = stats.bandCounts(report.entries)
+        assertEquals(2, bands[ScoreBand.UPPER])
+        assertEquals(1, bands[ScoreBand.MIDDLE])
+        assertEquals(1, bands[ScoreBand.LOWER])
+        assertEquals((0.7875 + 0.775) / 2.0, stats.topNAvg(report.entries, 2), 1e-9)
+        assertEquals(0.5, stats.upperShare(report.entries), 1e-9)
+        assertEquals(listOf(1, 0, 3), stats.thirds(report.entries))
+        assertEquals(5.0, stats.minConsumption(report.entries), 1e-9)
+        assertEquals(ScoreBand.LOWER, stats.worstBand(snap))
+        assertEquals(snap.avgEconomyShare - snap.avgFidelityShare, stats.shareBias(snap), 1e-9)
+    }
+
+    @Test
+    fun `stats drift switched and report field passthrough`() {
+        val stats = ColorfastweightStats()
+        val drift = stats.drift("a", "b")
+        assertTrue(drift.topSwitched)
+        val report = host().rank(sample(), WeightScheme.BALANCED, 3)
+        assertEquals(1, stats.schemeList(report).size)
+        assertEquals(0, stats.skippedOf(report))
+        assertEquals(4, stats.evaluatedOf(report))
+        assertEquals(3, stats.requestedTopK(report))
+    }
 }

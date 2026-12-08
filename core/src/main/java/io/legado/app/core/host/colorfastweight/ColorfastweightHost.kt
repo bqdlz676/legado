@@ -13,7 +13,11 @@ class ColorfastweightHost {
     fun rank(candidates: List<BloomCandidate>, topK: Int): WeightReport =
         rank(candidates, WeightScheme.BALANCED, topK)
 
-    /** 全参排序入口：指定方案与 TopK 条数。 */
+    /**
+     * 全参排序入口：指定方案与 TopK 条数。
+     * 为什么校验、归一化、折算与排序收口在这一个入口：非法候选剔除、省绸归一分母与打平次序
+     * 只此一处确定，外部不另复刻权重折算，避免同批多次排序名次或占比漂移。
+     */
     fun rank(
         candidates: List<BloomCandidate>,
         scheme: WeightScheme,
