@@ -9,7 +9,8 @@ import kotlin.math.floor
  */
 class HerbplotformHost {
 
-    /** 主入口：对一块畦面给出形制测算结果；任何非法入参都返回错误态而不是抛异常。 */
+    /** 主入口：对一块畦面给出形制测算结果；任何非法入参都返回错误态而不是抛异常。
+     * 校验先于几何推算，污染值在进入除法与株数公式前被拦截，避免 NaN 渗进下游统计。 */
     fun evaluate(input: PlotFormInput): PlotFormState = evaluate(input, PlotSpec())
 
     /** 带规格入口：上下限由 spec 注入，排布规则不变，便于复用到不同畦型。 */

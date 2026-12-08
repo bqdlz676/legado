@@ -171,4 +171,19 @@ class HerbmillformHostTest {
         )
         assertTrue(result.success)
     }
+
+    // 对账 · 行程碾次：槽长除以轮径向下取整；轮径非正回零。
+    @Test
+    fun `passes per stroke floor and zero for non positive roller`() {
+        assertEquals(6, host.passesPerStroke(60.0, 10.0))
+        assertEquals(0, host.passesPerStroke(60.0, -1.0))
+    }
+
+    // 对账 · 投料档位：常规槽落中料档；批次轮次非正时批次产量回零。
+    @Test
+    fun `feed level medium and batch output zero for non positive cycles`() {
+        val result = host.calculate(normalInput())
+        assertEquals(FeedLevel.MEDIUM, host.assessFeedLevel(result.feedKg))
+        assertEquals(0.0, host.estimateBatchOutput(normalInput(), 0), 1e-9)
+    }
 }

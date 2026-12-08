@@ -12,7 +12,8 @@ import kotlin.math.min
  */
 class HerbmillformHost {
 
-    /** 主算方法：入参非法时返回对应错误码与安全默认值；success=false 时数值不参与汇总。 */
+    /** 主算方法：入参非法时返回对应错误码与安全默认值；success=false 时数值不参与汇总。
+     * 非法口径在本层统一兜住，避免错误形制继续产出投料量与产能注记写进台账。 */
     fun calculate(input: HerbmillformInput): HerbmillformResult {
         val length = input.lengthCm
         val width = input.mouthWidthCm

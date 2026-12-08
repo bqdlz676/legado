@@ -166,4 +166,30 @@ class HerbstepHostTest {
         assertEquals(0, host.state().itemCount)
         assertFalse(host.stats().valid)
     }
+
+    // 对账 · 极差：最大减最小；边界值回查。
+    @Test
+    fun spread_minAndMaxCorrect() {
+        val host = HerbstepHost()
+        val result = host.classify(HerbStepSpec(listOf(item("甲", 60.0), item("乙", 80.0))))
+        assertEquals(60.0, result.state.minIntensity, 1e-9)
+        assertEquals(80.0, result.state.maxIntensity, 1e-9)
+        assertEquals(20.0, result.state.spread, 1e-9)
+    }
+
+    // 对账 · 统计标量：各阶计数、条目数与平均阶位回查。
+    @Test
+    fun statsScalarTierCountsAndMeanRank() {
+        val host = HerbstepHost()
+        host.classify(
+            HerbStepSpec(
+                listOf(item("甲", 90.0), item("乙", 70.0), item("丙", 50.0), item("丁", 30.0), item("戊", 10.0)),
+            )
+        )
+        val stats = host.stats()
+        assertEquals(1, stats.countJun)
+        assertEquals(1, stats.countHe)
+        assertEquals(5, stats.entryCount)
+        assertEquals(2.0, stats.meanRank, 1e-9)
+    }
 }
