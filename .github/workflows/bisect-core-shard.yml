@@ -1,31 +1,17 @@
 name: Bisect core shard hang
 
 # 一次性诊断工作流：定位"core 单测第 4/8 分片必挂死"的具体测试类。
-# 只手动触发（workflow_dispatch），不参与 verify 判定，不改任何测试代码。
-# 做法：按 verify.yml 的 core 分片规则复算第 4/8 分片的类清单，再切成 16 块并行跑；
+# 只在这个文件自身被改动时随 push 触发（GitHub 不给非默认分支的 workflow 提供 manual dispatch），
+# 不参与 verify 判定，不改任何测试代码。
+# 做法：按 verify.yml 完全相同的枚举/切分逻辑复算第 4/8 分片的类清单，再切成 16 块并行跑；
 # 每块用 Gradle -i 输出 "Test ... STARTED"，挂死那块日志里最后一条 STARTED 即嫌疑类。
 
 on:
-  # 只在这个文件自身被改动时随 push 触发一次（GitHub 对仅存在于非默认分支的
-  # workflow 不提供 manual dispatch，故用 paths 限定自身来做一次性触发）。
   push:
     branches: [ 'wip/**' ]
     paths:
       - '.github/workflows/bisect-core-shard.yml'
   workflow_dispatch:
-    inputs:
-      shard_index:
-        description: '要复算的分片序号（1 起，对应 verify 的 round-robin 切片）'
-        type: number
-        default: 4
-      shard_total:
-        description: '分片总数（与 verify 一致时才能复现同一份清单）'
-        type: number
-        default: 8
-      chunk_count:
-        description: '把该分片再切成多少块并行'
-        type: number
-        default: 16
 
 permissions:
   contents: read
@@ -35,66 +21,60 @@ jobs:
     name: Build suspect class list
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    outputs:
-      chunks: ${{ steps.split.outputs.chunks }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
 
-      - name: Enumerate core test classes, take target shard, split into chunks
-        id: split
+      - name: Enumerate core test classes exactly as verify does, take shard 4/8, split into 16
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import json, os
-          shard_index = int(os.environ.get('SHARD_INDEX', '4'))
-          shard_total = int(os.environ.get('SHARD_TOTAL', '8'))
-          chunk_count = int(os.environ.get('CHUNK_COUNT', '16'))
+          import json, os, re
           root = 'core/src/test/java'
+          N = 8
+          TARGET = 4
+          CHUNKS = 16
+          TEST_ANNOT = re.compile(r'@(?:org\.junit\.)?Test\b')
+          DECL = re.compile(
+              r'^((?:public |internal |private |protected |abstract |open |final |sealed |data |enum |value )*)'
+              r'(object|interface|class)\s+(\w+)'
+          )
           classes = []
           for dirpath, _, files in os.walk(root):
-              for fn in files:
-                  if not fn.endswith('.kt'):
+              for fn in sorted(files):
+                  if not fn.endswith(('.kt', '.java')):
                       continue
-                  p = os.path.join(dirpath, fn)
-                  src = open(p, encoding='utf-8').read()
-                  if '@Test' not in src:
+                  path = os.path.join(dirpath, fn)
+                  with open(path, encoding='utf-8') as fh:
+                      text = fh.read()
+                  if not TEST_ANNOT.search(text):
                       continue
-                  head = src[:4000]
-                  pkg = ''
-                  for line in head.splitlines():
-                      if line.startswith('package '):
-                          pkg = line.split('package ', 1)[1].strip().rstrip(';')
-                          break
-                  cls = None
-                  for line in src.splitlines():
-                      s = line.strip()
-                      if s.startswith(('class ', 'internal class ', 'open class ', 'abstract class ')):
-                          name = s.split('class ', 1)[1].split('(')[0].split('{')[0].split(':')[0].strip()
-                          if name and name[0].isupper():
-                              cls = name
-                              break
-                  if not pkg or not cls:
+                  pm = re.search(r'^\s*package\s+([\w.]+)', text, re.M)
+                  if not pm:
                       continue
-                  classes.append(f'{pkg}.{cls}')
+                  pkg = pm.group(1)
+                  for line in text.splitlines():
+                      m = DECL.match(line)
+                      if not m or line.startswith((' ', '\t')):
+                          continue
+                      mods, kind, simple = m.group(1), m.group(2), m.group(3)
+                      if kind in ('object', 'interface') or any(
+                              k in mods for k in ('abstract', 'sealed', 'data', 'enum')):
+                          continue
+                      classes.append(f'{pkg}.{simple}')
           classes = sorted(set(classes))
           if not classes:
               raise SystemExit('::error::no core test class found')
-          shard = [c for i, c in enumerate(classes) if i % shard_total == shard_index - 1]
-          chunks = [[] for _ in range(chunk_count)]
-          for i, c in enumerate(shard):
-              chunks[i % chunk_count].append(c)
+          shards = [sorted(classes[i::N]) for i in range(N)]
+          assert set().union(*map(set, shards)) == set(classes)
+          shard = shards[TARGET - 1]
+          chunks = [sorted(shard[i::CHUNKS]) for i in range(CHUNKS)]
           with open('chunks.json', 'w', encoding='utf-8') as fh:
               json.dump(chunks, fh, ensure_ascii=False)
-          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as fh:
-              fh.write('chunks=' + json.dumps(chunks, ensure_ascii=False).replace('\n', '') + '\n')
-          print(f'total classes={len(classes)} shard={len(shard)} chunks={[len(c) for c in chunks]}')
+          print(f'classes={len(classes)} shard{TARGET}={len(shard)} chunk_sizes={[len(c) for c in chunks]}')
+          print('shard head:', shard[:3])
           PY
-        env:
-          SHARD_INDEX: ${{ inputs.shard_index }}
-          SHARD_TOTAL: ${{ inputs.shard_total }}
-          CHUNK_COUNT: ${{ inputs.chunk_count }}
 
       - name: Upload chunk manifests
         uses: actions/upload-artifact@v4
@@ -104,10 +84,10 @@ jobs:
           if-no-files-found: error
 
   probe:
-    name: Probe chunk ${{ matrix.chunk }}/${{ inputs.chunk_count }}
+    name: Probe chunk ${{ matrix.chunk }} of 16
     needs: prepare
     runs-on: ubuntu-latest
-    # 12 分钟：正常块（约 8 个类）不到 2 分钟；挂死块会撞这个上限被取消，
+    # 12 分钟：正常块（约 8 个类）不到 2 分钟；挂死块撞上限被取消，
     # 取消前日志里最后一条 "STARTED" 即嫌疑类。
     timeout-minutes: 12
     strategy:
@@ -145,7 +125,7 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Run this chunk verbosely (STARTED lines reveal the hanging class)
+      - name: Probe this chunk (STARTED lines reveal the hanging class)
         run: |
           set -euo pipefail
           python3 - <<'PY' > chunk-filters.txt
@@ -156,15 +136,16 @@ jobs:
               print(c)
           PY
           mapfile -t CLASSES < chunk-filters.txt
-          echo "chunk classes: ${#CLASSES[@]}"
+          echo "chunk ${CHUNK} classes: ${#CLASSES[@]}"
           if [ "${#CLASSES[@]}" -eq 0 ]; then
             echo "empty chunk, nothing to probe"
             exit 0
           fi
+          printf '%s\n' "${CLASSES[@]}"
           ARGS=()
           for c in "${CLASSES[@]}"; do
             ARGS+=(--tests "$c")
           done
-          ./gradlew :core:testDebugUnitTest --console=plain -i "${ARGS[@]}"
+          ./gradlew :core:testDebugUnitTest --console=plain -i --no-daemon "${ARGS[@]}"
         env:
           CHUNK: ${{ matrix.chunk }}
