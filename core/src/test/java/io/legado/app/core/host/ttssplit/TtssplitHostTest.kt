@@ -180,4 +180,22 @@ class TtssplitHostTest {
         assertEquals(0, h.state.chunks.size)
         assertEquals(SplitStage.Empty, h.stage)
     }
+
+    // 主路径：字符上限恰为下限 1 等号，合法载入，不判非法。
+    @Test
+    fun `one max char accepted lower bound`() {
+        val h = host()
+        h.dispatch(SplitEvent.LoadContext(1))
+        assertTrue(h.state.loaded)
+        assertEquals(SplitStage.Ready, h.stage)
+    }
+
+    // 边界：事件时刻 0L 等号为非负下限，合法落账，快照时刻落零。
+    @Test
+    fun `zero event ms accepted lower bound`() {
+        val h = host()
+        load(h)
+        h.dispatch(SplitEvent.Split("句子。", 0L))
+        assertEquals(0L, h.state.lastEventMs)
+    }
 }
