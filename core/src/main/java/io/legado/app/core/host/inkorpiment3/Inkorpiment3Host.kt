@@ -119,18 +119,13 @@ class Inkorpiment3Host {
         grain = grainClamped
         grainSet = true
         recompute()
+        // 发秽由硫比闸门判定：粒份事件只回读 grimy 快照标记，不重复累计发秽计数，避免同态双计；发秽计数只在硫比 setter 收口。
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
-        }
-        if (grimy) {
-            degraded = true
-            stats = stats.copy(grimyCount = stats.grimyCount + 1)
-        }
-        lastMark = when {
-            grimy -> Inkorpiment3Mark.GRIMY
-            clamped -> Inkorpiment3Mark.CLAMPED
-            else -> Inkorpiment3Mark.PLAIN
+            lastMark = Inkorpiment3Mark.CLAMPED
+        } else {
+            lastMark = Inkorpiment3Mark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

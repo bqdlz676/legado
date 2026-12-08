@@ -189,4 +189,14 @@ class InkChromegreen3HostTest {
         assertEquals(null, h.reason)
         assertEquals(Inkchromegreen3Mark.PLAIN, h.lastMark)
     }
+
+    @Test
+    fun `second frit dispatch does not double count muddy`() {
+        val h = InkChromegreen3Host()
+        h.dispatch(Inkchromegreen3Event.SetFrit(9))
+        h.dispatch(Inkchromegreen3Event.SetChromium(0.9f))
+        assertEquals(1, h.stats.muddyCount)
+        h.dispatch(Inkchromegreen3Event.SetFrit(12))
+        assertEquals(1, h.stats.muddyCount)
+    }
 }

@@ -173,7 +173,7 @@ class InkLogwood2Host {
 
     /** 酒红调：木片/16×0.6 + 红比×0.4，取 min(1) 后钳到 [0,1]（判据③）。 */
     private fun maroonOf(): Float {
-        val chipsPart = (chips ?: 0).toFloat() / 16f * WEIGHT_CHIPS
+        val chipsPart = (chips ?: 0).toFloat() / CHIPS_MAX.toFloat() * WEIGHT_CHIPS
         val hemPart = hematin * WEIGHT_HEM
         val raw = min(1f, chipsPart + hemPart)
         return raw.coerceIn(0f, 1f)

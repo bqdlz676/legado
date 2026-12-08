@@ -207,4 +207,14 @@ class InkBurntsienna3HostTest {
         assertEquals(null, h.reason)
         assertEquals(Inkburntsienna3Mark.PLAIN, h.lastMark)
     }
+
+    @Test
+    fun `second sinter dispatch does not double count chalky`() {
+        val h = InkBurntsienna3Host()
+        h.dispatch(Inkburntsienna3Event.SetSinter(9))
+        h.dispatch(Inkburntsienna3Event.SetIron(0.2f))
+        assertEquals(1, h.stats.chalkyCount)
+        h.dispatch(Inkburntsienna3Event.SetSinter(12))
+        assertEquals(1, h.stats.chalkyCount)
+    }
 }

@@ -135,20 +135,14 @@ class InkindianyellowHost {
         rawConcentrate = r
 
         recomputeRadiance()
-        // 结皮由时长闸门判定：浓缩事件只回读快照标记，不重复累计结皮计数，避免同态双计。
+        // 结皮由时长闸门判定：浓缩事件只回读快照标记，不重复累计结皮计数，避免同态双计；结皮计数只在时长 setter 收口。
         skinned = minutes < SKIN_GATE
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = InkindianyellowMark.CLAMPED
-            }
-            skinned -> {
-                degraded = true
-                stats = stats.copy(skinnedCount = stats.skinnedCount + 1)
-                lastMark = InkindianyellowMark.SKINNED
-            }
-            else -> lastMark = InkindianyellowMark.PLAIN
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = InkindianyellowMark.CLAMPED
+        } else {
+            lastMark = InkindianyellowMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

@@ -37,7 +37,7 @@ class ChalkWashHost {
 
     /** 综合釉色分：粉坯 0.55，釉水 0.45。 */
     fun score(): Double =
-        0.55 * (model.chalk / 9.0) + 0.45 * (model.wash / 1.8)
+        0.55 * (model.chalk / CHALK_MAX) + 0.45 * (model.wash / WASH_MAX)
 
     /** 当前不可变状态。 */
     fun state(): ChalkWashModel = model

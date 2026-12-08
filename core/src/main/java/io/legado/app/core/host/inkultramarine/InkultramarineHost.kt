@@ -138,20 +138,14 @@ class InkultramarineHost {
         rawPurity = v
 
         recomputeDepth()
-        // 返碱由研磨时长闸门判定：纯度事件只回读快照标记，不重复累计返碱计数，避免同态双计。
+        // 返碱由研磨时长闸门判定：纯度事件只回读 effloresced 快照标记，不重复累计返碱计数，避免同态双计；返碱计数只在时长 setter 收口。
         effloresced = hours > EFFLO_GATE
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = InkultramarineMark.CLAMPED
-            }
-            effloresced -> {
-                degraded = true
-                stats = stats.copy(efflorescedCount = stats.efflorescedCount + 1)
-                lastMark = InkultramarineMark.EFFLORESCED
-            }
-            else -> lastMark = InkultramarineMark.PLAIN
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = InkultramarineMark.CLAMPED
+        } else {
+            lastMark = InkultramarineMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

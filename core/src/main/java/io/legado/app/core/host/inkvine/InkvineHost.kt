@@ -113,11 +113,7 @@ class InkvineHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = VineMark.CLAMPED
             }
-            computeVitality() < BRITTLE_THRESHOLD -> {
-                degraded = true
-                stats = stats.copy(brittleCount = stats.brittleCount + 1)
-                lastMark = VineMark.BRITTLE
-            }
+            // 枯断由生气（双字段折算）判定：圈数事件只回读 brittle 快照标记，不重复累计枯断计数，避免同态双计；枯断计数只在干度 setter 收口。
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
                 lastMark = VineMark.IDEMPOTENT

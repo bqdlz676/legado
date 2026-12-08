@@ -135,19 +135,14 @@ class Inkverdigris3Host {
         tarnishKnown = true
 
         recomputeGreen()
+        // 结壳由铜占比闸门判定：锈龄事件只回读 crusty 快照标记，不重复累计结壳计数，避免同态双计；结壳计数只在铜占比 setter 收口。
         crusty = copper > CRUSTY_ABOVE
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = Inkverdigris3Mark.CLAMPED
-            }
-            crusty -> {
-                degraded = true
-                stats = stats.copy(crustyCount = stats.crustyCount + 1)
-                lastMark = Inkverdigris3Mark.CRUSTY
-            }
-            else -> lastMark = Inkverdigris3Mark.PLAIN
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = Inkverdigris3Mark.CLAMPED
+        } else {
+            lastMark = Inkverdigris3Mark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

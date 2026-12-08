@@ -123,19 +123,12 @@ class InkBurntsienna3Host {
         sinter = sinterClamped
         sinterSet = true
         recompute()
+        // 发粉由铁比决定：烧结事件只回读 chalky 快照标记，不累计发粉计数，避免同态双计；发粉计数只在铁比 setter 收口。
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (chalky) {
-            degraded = true
-            stats = stats.copy(chalkyCount = stats.chalkyCount + 1)
-        }
-        lastMark = when {
-            chalky -> Inkburntsienna3Mark.CHALKY
-            clamped -> Inkburntsienna3Mark.CLAMPED
-            else -> Inkburntsienna3Mark.PLAIN
-        }
+        lastMark = if (clamped) Inkburntsienna3Mark.CLAMPED else Inkburntsienna3Mark.PLAIN
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()

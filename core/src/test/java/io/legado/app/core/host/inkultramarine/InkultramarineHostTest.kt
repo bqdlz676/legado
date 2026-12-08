@@ -208,4 +208,14 @@ class InkultramarineHostTest {
         assertEquals(null, h.reason)
         assertEquals(InkultramarineMark.PLAIN, h.lastMark)
     }
+
+    @Test
+    fun `second purity dispatch does not double count effloresced`() {
+        val h = InkultramarineHost()
+        h.dispatch(InkultramarineEvent.SetPurity(0.5f))
+        h.dispatch(InkultramarineEvent.SetHours(18f))
+        assertEquals(1, h.stats.efflorescedCount)
+        h.dispatch(InkultramarineEvent.SetPurity(0.7f))
+        assertEquals(1, h.stats.efflorescedCount)
+    }
 }

@@ -42,6 +42,12 @@ object LadleWeightSegment {
     const val CAP_MID: Double = 500.0
     const val CAP_HIGH: Double = 1000.0
 
+    // 酒度档边界（度）：左闭右开；4.0 归浆段，10.0 归酤段，18.0 归醇段，28.0 归酎段。
+    const val DEG_JIANG_BOUND: Double = 4.0
+    const val DEG_GU_BOUND: Double = 10.0
+    const val DEG_CHUN_BOUND: Double = 18.0
+    const val DEG_ZHOU_BOUND: Double = 28.0
+
     const val SCORE_ZERO: Double = 0.0
     const val SCORE_LOW: Double = 0.2
     const val SCORE_MID: Double = 0.5

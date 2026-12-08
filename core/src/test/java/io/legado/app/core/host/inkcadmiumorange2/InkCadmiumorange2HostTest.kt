@@ -213,4 +213,14 @@ class InkCadmiumorange2HostTest {
         assertEquals(null, h.reason)
         assertEquals(Inkcadmiumorange2Mark.PLAIN, h.lastMark)
     }
+
+    @Test
+    fun `second charge dispatch does not double count muddy`() {
+        val h = InkCadmiumorange2Host()
+        h.dispatch(Inkcadmiumorange2Event.SetCharge(9))
+        h.dispatch(Inkcadmiumorange2Event.SetCadmium(0.9f))
+        assertEquals(1, h.stats.muddyCount)
+        h.dispatch(Inkcadmiumorange2Event.SetCharge(12))
+        assertEquals(1, h.stats.muddyCount)
+    }
 }

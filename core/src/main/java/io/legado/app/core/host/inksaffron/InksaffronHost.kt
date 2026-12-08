@@ -142,20 +142,14 @@ class InksaffronHost {
         rawTemp = temp
 
         recomputeGolden()
-        // 褐变由温度闸门判定；占比事件只回读快照标记，不重复累计褐变计数，避免同态双计。
+        // 褐变由温度闸门判定；占比事件只回读 browned 快照标记，不重复累计褐变计数，避免同态双计；褐变计数只在温度 setter 收口。
         browned = tempKnown && temp > BROWN_GATE
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = InksaffronMark.CLAMPED
-            }
-            browned -> {
-                degraded = true
-                stats = stats.copy(brownedCount = stats.brownedCount + 1)
-                lastMark = InksaffronMark.BROWNED
-            }
-            else -> lastMark = InksaffronMark.PLAIN
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = InksaffronMark.CLAMPED
+        } else {
+            lastMark = InksaffronMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

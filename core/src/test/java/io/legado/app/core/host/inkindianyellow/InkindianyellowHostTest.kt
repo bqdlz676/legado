@@ -200,4 +200,14 @@ class InkindianyellowHostTest {
         assertEquals(null, h.reason)
         assertEquals(InkindianyellowMark.PLAIN, h.lastMark)
     }
+
+    @Test
+    fun `second concentrate dispatch does not double count skinned`() {
+        val h = InkindianyellowHost()
+        h.dispatch(InkindianyellowEvent.SetConcentrate(0.5f))
+        h.dispatch(InkindianyellowEvent.SetMinutes(30))
+        assertEquals(1, h.stats.skinnedCount)
+        h.dispatch(InkindianyellowEvent.SetConcentrate(0.8f))
+        assertEquals(1, h.stats.skinnedCount)
+    }
 }

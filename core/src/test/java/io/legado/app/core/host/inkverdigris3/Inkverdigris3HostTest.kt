@@ -202,4 +202,14 @@ class Inkverdigris3HostTest {
         assertEquals(null, h.reason)
         assertEquals(Inkverdigris3Mark.PLAIN, h.lastMark)
     }
+
+    @Test
+    fun `second tarnish dispatch does not double count crusty`() {
+        val h = Inkverdigris3Host()
+        h.dispatch(Inkverdigris3Event.SetTarnish(12))
+        h.dispatch(Inkverdigris3Event.SetCopper(0.85f))
+        assertEquals(1, h.stats.crustyCount)
+        h.dispatch(Inkverdigris3Event.SetTarnish(18))
+        assertEquals(1, h.stats.crustyCount)
+    }
 }

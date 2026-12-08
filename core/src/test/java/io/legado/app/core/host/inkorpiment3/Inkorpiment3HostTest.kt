@@ -200,4 +200,14 @@ class Inkorpiment3HostTest {
         assertEquals(null, h.reason)
         assertEquals(Inkorpiment3Mark.PLAIN, h.lastMark)
     }
+
+    @Test
+    fun `second grain dispatch does not double count grimy`() {
+        val h = Inkorpiment3Host()
+        h.dispatch(Inkorpiment3Event.SetGrain(10))
+        h.dispatch(Inkorpiment3Event.SetSulfur(0.8f))
+        assertEquals(1, h.stats.grimyCount)
+        h.dispatch(Inkorpiment3Event.SetGrain(12))
+        assertEquals(1, h.stats.grimyCount)
+    }
 }

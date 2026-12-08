@@ -190,4 +190,14 @@ class InkgranuleHostTest {
         assertEquals(null, h.reason)
         assertEquals(InkgranuleMark.PLAIN, h.lastMark)
     }
+
+    @Test
+    fun `second grind dispatch does not double count grind more`() {
+        val h = InkgranuleHost()
+        h.dispatch(InkgranuleEvent.SetGrind(0f))
+        h.dispatch(InkgranuleEvent.SetGlue(0f))
+        assertEquals(1, h.stats.grindMoreCount)
+        h.dispatch(InkgranuleEvent.SetGrind(5f))
+        assertEquals(1, h.stats.grindMoreCount)
+    }
 }

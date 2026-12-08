@@ -124,19 +124,12 @@ class InkChromegreen3Host {
         frit = fritClamped
         fritSet = true
         recompute()
+        // 发浊由铬比决定：熔块事件只回读 muddy 快照标记，不累计发浊计数，避免同态双计；发浊计数只在铬比 setter 收口。
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (muddy) {
-            degraded = true
-            stats = stats.copy(muddyCount = stats.muddyCount + 1)
-        }
-        lastMark = when {
-            muddy -> Inkchromegreen3Mark.MUDDY
-            clamped -> Inkchromegreen3Mark.CLAMPED
-            else -> Inkchromegreen3Mark.PLAIN
-        }
+        lastMark = if (clamped) Inkchromegreen3Mark.CLAMPED else Inkchromegreen3Mark.PLAIN
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()

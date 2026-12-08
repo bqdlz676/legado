@@ -180,4 +180,14 @@ class InkplumHostTest {
         assertEquals(null, h.reason)
         assertEquals(InkplumMark.PLAIN, h.lastMark)
     }
+
+    @Test
+    fun `second zigzag dispatch does not double count clotted`() {
+        val h = InkplumHost()
+        h.dispatch(InkplumEvent.SetZigzag(3))
+        h.dispatch(InkplumEvent.SetScorch(1f))
+        assertEquals(1, h.stats.clottedCount)
+        h.dispatch(InkplumEvent.SetZigzag(4))
+        assertEquals(1, h.stats.clottedCount)
+    }
 }

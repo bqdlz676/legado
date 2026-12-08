@@ -167,4 +167,33 @@ class InksmokeHostTest {
         val emptySnap = InksmokeStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names dispersion field`() {
+        val h = InksmokeHost()
+        h.dispatch(InksmokeEvent.SetWisps(4))
+        h.dispatch(InksmokeEvent.SetDispersion(Float.NaN))
+        assertTrue(h.reason!!.contains("墨散度"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InksmokeHost()
+        h.dispatch(InksmokeEvent.SetWisps(4))
+        h.dispatch(InksmokeEvent.SetDispersion(Float.POSITIVE_INFINITY))
+        h.dispatch(InksmokeEvent.Reset)
+        assertEquals(InksmokeStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InksmokeMark.PLAIN, h.lastMark)
+    }
+
+    @Test
+    fun `second wisps dispatch does not double count turbid`() {
+        val h = InksmokeHost()
+        h.dispatch(InksmokeEvent.SetWisps(6))
+        h.dispatch(InksmokeEvent.SetDispersion(0.95f))
+        assertEquals(1, h.stats.turbidCount)
+        h.dispatch(InksmokeEvent.SetWisps(8))
+        assertEquals(1, h.stats.turbidCount)
+    }
 }

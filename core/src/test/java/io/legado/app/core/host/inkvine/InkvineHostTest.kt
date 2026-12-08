@@ -170,4 +170,14 @@ class InkvineHostTest {
         assertEquals(null, h.reason)
         assertEquals(VineMark.PLAIN, h.lastMark)
     }
+
+    @Test
+    fun `second turns dispatch does not double count brittle`() {
+        val h = InkvineHost()
+        h.dispatch(InkvineEvent.SetTurns(2))
+        h.dispatch(InkvineEvent.SetDryness(1f))
+        assertEquals(1, h.stats.brittleCount)
+        h.dispatch(InkvineEvent.SetTurns(3))
+        assertEquals(1, h.stats.brittleCount)
+    }
 }

@@ -177,7 +177,7 @@ class Inkmalachite5Host {
 
     /** 苍翠调：条带/14×0.6 + 绿比×0.4，取 min(1) 后钳到 [0,1]（判据③）。 */
     private fun verdantOf(): Float {
-        val bandPart = (band ?: 0).toFloat() / 14f * WEIGHT_BAND
+        val bandPart = (band ?: 0).toFloat() / BAND_MAX.toFloat() * WEIGHT_BAND
         val greenPart = green * WEIGHT_GREEN
         val raw = min(1f, bandPart + greenPart)
         return raw.coerceIn(0f, 1f)

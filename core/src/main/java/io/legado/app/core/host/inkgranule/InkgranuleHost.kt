@@ -132,19 +132,14 @@ class InkgranuleHost {
         rawGrind = min
 
         recomputeFineness()
+        // 再研由细腻度（双字段折算）决定：时长事件只回读 grindMore 快照标记，不累计再研计数，避免同态双计；再研计数只在胶比 setter 收口。
         grindMore = fineness < MORE_FINENESS
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = InkgranuleMark.CLAMPED
-            }
-            grindMore -> {
-                degraded = true
-                stats = stats.copy(grindMoreCount = stats.grindMoreCount + 1)
-                lastMark = InkgranuleMark.GRIND_MORE
-            }
-            else -> lastMark = InkgranuleMark.PLAIN
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = InkgranuleMark.CLAMPED
+        } else {
+            lastMark = InkgranuleMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
