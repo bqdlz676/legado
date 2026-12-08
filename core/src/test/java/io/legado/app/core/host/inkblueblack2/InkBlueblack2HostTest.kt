@@ -188,4 +188,21 @@ class InkBlueblack2HostTest {
         val emptySnap = InkBlueblack2Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names indigo field`() {
+        val h = InkBlueblack2Host()
+        h.dispatch(Inkblueblack2Event.SetIndigo(Float.NaN))
+        assertTrue(h.reason!!.contains("靛蓝"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkBlueblack2Host()
+        h.dispatch(Inkblueblack2Event.SetIndigo(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkblueblack2Event.Reset)
+        assertEquals(Inkblueblack2Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(Inkblueblack2Mark.PLAIN, h.lastMark)
+    }
 }

@@ -174,4 +174,22 @@ class InkboneashHostTest {
         val emptySnap = InkboneashStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names ash field`() {
+        val h = InkboneashHost()
+        h.dispatch(InkboneashEvent.SetAsh(Float.NaN))
+        assertTrue(h.reason!!.contains("骨灰"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkboneashHost()
+        h.dispatch(InkboneashEvent.SetAsh(0.5f))
+        h.dispatch(InkboneashEvent.SetBinder(Float.POSITIVE_INFINITY))
+        h.dispatch(InkboneashEvent.Reset)
+        assertEquals(InkboneashStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkboneashMark.PLAIN, h.lastMark)
+    }
 }

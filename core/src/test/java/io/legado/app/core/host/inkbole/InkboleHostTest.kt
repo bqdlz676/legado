@@ -168,4 +168,22 @@ class InkboleHostTest {
         val emptySnap = InkboleStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names bole field`() {
+        val h = InkboleHost()
+        h.dispatch(InkboleEvent.SetBole(Float.NaN))
+        assertTrue(h.reason!!.contains("红土"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkboleHost()
+        h.dispatch(InkboleEvent.SetBole(60f))
+        h.dispatch(InkboleEvent.SetBole(Float.POSITIVE_INFINITY))
+        h.dispatch(InkboleEvent.Reset)
+        assertEquals(InkboleStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkboleMark.PLAIN, h.lastMark)
+    }
 }
