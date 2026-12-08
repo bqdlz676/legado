@@ -177,4 +177,29 @@ class InkshadeHostTest {
         val emptySnap = InkshadeStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names area field`() {
+        val h = InkshadeHost()
+        h.dispatch(InkshadeEvent.SetArea(Float.NaN))
+        assertTrue(h.reason!!.contains("背光比"))
+    }
+
+    @Test
+    fun `failed reason names grayness field`() {
+        val h = InkshadeHost()
+        h.dispatch(InkshadeEvent.SetArea(0.5f))
+        h.dispatch(InkshadeEvent.SetGrayness(Float.NaN))
+        assertTrue(h.reason!!.contains("灰度"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkshadeHost()
+        h.dispatch(InkshadeEvent.SetArea(Float.POSITIVE_INFINITY))
+        h.dispatch(InkshadeEvent.Reset)
+        assertEquals(InkshadeStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkshadeMark.PLAIN, h.lastMark)
+    }
 }

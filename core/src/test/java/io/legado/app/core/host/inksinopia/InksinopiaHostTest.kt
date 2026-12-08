@@ -173,4 +173,21 @@ class InksinopiaHostTest {
         val emptySnap = InksinopiaStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names hematite field`() {
+        val h = InksinopiaHost()
+        h.dispatch(InksinopiaEvent.SetHematite(Float.NaN))
+        assertTrue(h.reason!!.contains("矿量"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InksinopiaHost()
+        h.dispatch(InksinopiaEvent.SetHematite(Float.POSITIVE_INFINITY))
+        h.dispatch(InksinopiaEvent.Reset)
+        assertEquals(InksinopiaStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InksinopiaMark.PLAIN, h.lastMark)
+    }
 }

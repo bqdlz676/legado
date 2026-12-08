@@ -189,4 +189,37 @@ class Inksepia2HostTest {
         val merged = Inksepia2Stats.Empty.merge(h.stats)
         assertEquals(h.stats.eventTotal, merged.eventTotal)
     }
+
+    @Test
+    fun `非有限盐料进 INVALID 且状态不变`() {
+        val h = fresh()
+        val before = h.state.density
+        h.dispatch(SepiaEvent.SetSalt(Float.POSITIVE_INFINITY))
+        assertEquals(SepiaMark.INVALID, h.lastMark)
+        assertEquals(1, h.stats.invalidCount)
+        assertEquals(before, h.state.density, 1e-6f)
+    }
+
+    @Test
+    fun `浓度恰为闸门零点五五固定判否`() {
+        val h = fresh()
+        h.dispatch(SepiaEvent.SetExtract(0.6875f))
+        h.dispatch(SepiaEvent.SetSalt(0f))
+        // 0.6875×0.8 + 0×0.18 = 0.55，严格大于才固定，等于不入。
+        assertEquals(0.55f, h.state.density, 1e-6f)
+        h.dispatch(SepiaEvent.Fix)
+        assertEquals(SepiaStage.Thick, h.stage)
+        assertFalse(h.state.fixed)
+    }
+
+    @Test
+    fun `复位在非法输入后回到种子且标记 PLAIN`() {
+        val h = fresh()
+        h.dispatch(SepiaEvent.SetExtract(Float.NaN))
+        h.dispatch(SepiaEvent.Reset)
+        assertEquals(SepiaStage.Reset, h.stage)
+        assertEquals(SepiaMark.PLAIN, h.lastMark)
+        assertFalse(h.state.fixed)
+        assertEquals(0.5f, h.state.spec.extractRatio, 1e-6f)
+    }
 }

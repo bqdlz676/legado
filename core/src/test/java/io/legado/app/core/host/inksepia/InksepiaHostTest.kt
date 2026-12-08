@@ -188,4 +188,29 @@ class InksepiaHostTest {
         val emptySnap = InksepiaStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names sepia field`() {
+        val h = InksepiaHost()
+        h.dispatch(InksepiaEvent.SetSepia(Float.NaN))
+        assertTrue(h.reason!!.contains("乌贼墨量"))
+    }
+
+    @Test
+    fun `failed reason names temp field`() {
+        val h = InksepiaHost()
+        h.dispatch(InksepiaEvent.SetSepia(25f))
+        h.dispatch(InksepiaEvent.SetTemp(Float.NaN))
+        assertTrue(h.reason!!.contains("保存温度"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InksepiaHost()
+        h.dispatch(InksepiaEvent.SetSepia(Float.POSITIVE_INFINITY))
+        h.dispatch(InksepiaEvent.Reset)
+        assertEquals(InksepiaStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InksepiaMark.PLAIN, h.lastMark)
+    }
 }
