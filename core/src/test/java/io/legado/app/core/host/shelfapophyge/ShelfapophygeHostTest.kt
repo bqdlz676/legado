@@ -97,6 +97,7 @@ class ShelfapophygeHostTest {
         h.dispatch(ShelfapophygeEvent.SetTransition(0.05f))
         h.dispatch(ShelfapophygeEvent.SetRadius(12f))
         assertTrue(h.state.broken)
+        // 旧 was 为旧主件行为，当前实现已修正：半径分支只回读 broken 标记、不重复累计断弧计数（主件 ShelfapophygeHost.kt:156-159），brokenCount=1。
         assertEquals(1, h.stats.brokenCount)
         assertEquals(ShelfapophygeMark.PLAIN, h.lastMark)
     }

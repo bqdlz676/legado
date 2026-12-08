@@ -58,7 +58,8 @@ class ShelfbookendHostTest {
         val h = hostWithThickness(100f, 100f, 100f)
         assertTrue(h.state.specs.isEmpty())
         assertEquals(0, h.stats.placedCount)
-        assertEquals(ShelfbookendStage.Ready, h.stage)
+        // 100>60 三本各越上限钳制，clamped 置粘性降级（主件 ShelfbookendHost.kt:120-123、152-156），stage 落 Degraded。
+        assertEquals(ShelfbookendStage.Degraded, h.stage)
     }
 
     @Test

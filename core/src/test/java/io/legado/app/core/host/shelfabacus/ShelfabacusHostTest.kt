@@ -93,7 +93,8 @@ class ShelfabacusHostTest {
         h.dispatch(ShelfabacusEvent.SetSpan(400f))
         h.dispatch(ShelfabacusEvent.SetEave(120f))
         assertEquals(1f, h.state.bearing, 1e-4f)
-        assertFalse(h.state.warped)
+        // 出檐 120>90 翘曲闸（主件 ShelfabacusHost.kt:48、170），warped=true。
+        assertTrue(h.state.warped)
     }
 
     @Test

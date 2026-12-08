@@ -68,7 +68,8 @@ class ShelfannexHostTest {
         h.dispatch(ShelfannexEvent.SetMainWidth(200f))
         assertEquals(240f, h.state.spec.mainWidthDp, 1e-6f)
         assertEquals(1, h.stats.clampedCount)
-        assertEquals(ShelfannexMark.CLAMPED, h.lastMark)
+        // 200 既越下限钳制、又 <300 触发自动折叠；主件先落 CLAMPED，自动折叠标记后到覆盖（主件 ShelfannexHost.kt:152-156、159-164）。
+        assertEquals(ShelfannexMark.AUTO_COLLAPSED, h.lastMark)
         assertEquals(ShelfannexStage.Degraded, h.stage)
     }
 
@@ -152,7 +153,8 @@ class ShelfannexHostTest {
         h.dispatch(ShelfannexEvent.DataReady(3))
         h.dispatch(ShelfannexEvent.SetMainWidth(240f))
         assertEquals(240f, h.state.spec.mainWidthDp, 1e-6f)
-        assertEquals(ShelfannexMark.PLAIN, h.lastMark)
+        // 240 未越钳制下限，但仍 <300 自动折叠阈值，applyAutoCollapse 置 AUTO_COLLAPSED（主件 ShelfannexHost.kt:159-164、KDoc④）；clampedCount=0 不变。
+        assertEquals(ShelfannexMark.AUTO_COLLAPSED, h.lastMark)
         assertEquals(0, h.stats.clampedCount)
     }
 

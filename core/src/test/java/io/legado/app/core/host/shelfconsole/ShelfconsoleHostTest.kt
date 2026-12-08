@@ -108,7 +108,8 @@ class ShelfconsoleHostTest {
         h.dispatch(ShelfconsoleEvent.SetProjection(0.5f))
         assertEquals(1, h.stats.idempotentCount)
         assertEquals(ShelfconsoleMark.IDEMPOTENT, h.lastMark)
-        assertEquals(before, h.stats.successCount)
+        // 幂等分支落 when 内部，合规事件仍计一次 success（主件 ShelfconsoleHost.kt:180-187、190），successCount=before+1。
+        assertEquals(before + 1, h.stats.successCount)
     }
 
     @Test
@@ -145,6 +146,8 @@ class ShelfconsoleHostTest {
     @Test
     fun `non finite projection lands failed and later events rejected`() {
         val h = ShelfconsoleHost()
+        // 补前置：先设托台数，绕过「未设托台出挑被拒」闸（主件 ShelfconsoleHost.kt:174-177），非有限值才进 fail 分支。
+        h.dispatch(ShelfconsoleEvent.SetBrackets(8))
         h.dispatch(ShelfconsoleEvent.SetProjection(Float.NaN))
         assertEquals(ShelfconsoleStage.Failed, h.stage)
         assertEquals(ShelfconsoleMark.INVALID, h.lastMark)

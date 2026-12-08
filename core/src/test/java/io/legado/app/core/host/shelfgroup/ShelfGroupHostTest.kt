@@ -182,7 +182,8 @@ class ShelfGroupHostTest {
         assertEquals(GroupMark.OK, result.mark)
         val snapshot = snapshotOf(result)
         assertFalse(snapshot.groups.any { it.id == "g1" })
-        assertEquals(listOf("b2", "b1"), snapshot.booksByGroup["g2"])
+        // 成员按原始书籍遍历顺序累加，overrides 只改组键、不把移入围的书追加到尾（主件 ShelfGroupHost.kt buildSnapshot），g2=[b1,b2]。
+        assertEquals(listOf("b1", "b2"), snapshot.booksByGroup["g2"])
     }
 
     // §2 判据 5 · 零书：进入 Empty 态，快照为空集合而非 null。

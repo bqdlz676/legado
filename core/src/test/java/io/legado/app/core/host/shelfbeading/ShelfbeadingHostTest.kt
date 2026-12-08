@@ -60,6 +60,7 @@ class ShelfbeadingHostTest {
         val h = ShelfbeadingHost()
         h.dispatch(ShelfbeadingEvent.SetDiameter(10f))
         h.dispatch(ShelfbeadingEvent.SetGap(0f))
+        // 旧 was 为旧主件行为，当前实现已修正：珠距 0 越下限钳到 GAP_MIN=1（主件 ShelfbeadingHost.kt:172-173、判据②）。
         assertEquals(1f, h.state.spec.beadGapMm, 1e-4f)
         assertEquals(1, h.stats.clampedCount)
         h.dispatch(ShelfbeadingEvent.SetGap(25f))
