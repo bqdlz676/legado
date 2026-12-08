@@ -109,18 +109,15 @@ class InkbambooHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkbambooMark.CLAMPED
             }
-            computeBalance() > FULL_BALANCE -> {
-                degraded = true
-                stats = stats.copy(tooFullCount = stats.tooFullCount + 1)
-                lastMark = InkbambooMark.TOOFULL
-            }
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
                 lastMark = InkbambooMark.IDEMPOTENT
             }
             else -> lastMark = InkbambooMark.PLAIN
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
+        if (!idempotent) {
+            stats = stats.copy(successCount = stats.successCount + 1)
+        }
         refreshStage()
         return publish()
     }
@@ -161,7 +158,9 @@ class InkbambooHost {
             }
             else -> lastMark = InkbambooMark.PLAIN
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
+        if (!idempotent) {
+            stats = stats.copy(successCount = stats.successCount + 1)
+        }
         refreshStage()
         return publish()
     }

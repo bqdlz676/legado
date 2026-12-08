@@ -134,18 +134,12 @@ class ShelfreturnHost {
         rawLoops = n
 
         recomputeCadence()
-        // 断线由线宽闸门判定：回环事件只回读快照标记，不重复累计断线计数，避免同态双计。
-        broken = width < BROKEN_GATE
+        // 断线归属线宽维度：回环事件不判断线，避免拿未设线宽的默认下限误判。
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfreturnMark.CLAMPED
-            }
-            broken -> {
-                degraded = true
-                stats = stats.copy(brokenCount = stats.brokenCount + 1)
-                lastMark = ShelfreturnMark.BROKEN
             }
             else -> lastMark = ShelfreturnMark.PLAIN
         }

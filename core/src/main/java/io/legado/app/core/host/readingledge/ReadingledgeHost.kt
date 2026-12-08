@@ -208,7 +208,6 @@ class ReadingledgeHost {
         reason = reasonText
         stage = ReadingledgeStage.Failed
         lastMark = ReadingledgeMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): LedgeState {

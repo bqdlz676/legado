@@ -234,7 +234,6 @@ class ShelfcymaHost {
         reason = reasonText
         stage = ShelfcymaStage.Failed
         lastMark = ShelfcymaMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): CymaState {

@@ -53,6 +53,7 @@ class ReadingandronHost {
     private var curtains: Int = 0
     private var couchesSet: Boolean = false
     private var curtainsSet: Boolean = false
+    private var clampedSeen: Boolean = false
 
     /** 事件入口。 */
     fun dispatch(event: AndronEvent): AndronState {
@@ -75,6 +76,10 @@ class ReadingandronHost {
         val clamped = n != clampedCouches
         couches = clampedCouches
         couchesSet = true
+        if (clamped) {
+            clampedSeen = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+        }
         evaluate(clamped)
     }
 
@@ -88,6 +93,10 @@ class ReadingandronHost {
         val clamped = k != clampedCurtains
         curtains = clampedCurtains
         curtainsSet = true
+        if (clamped) {
+            clampedSeen = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+        }
         evaluate(clamped)
     }
 
@@ -96,6 +105,7 @@ class ReadingandronHost {
         curtains = 0
         couchesSet = false
         curtainsSet = false
+        clampedSeen = false
         stage = AndronStage.Empty
         reason = null
         lastMark = AndronVerdict.PLAIN
@@ -116,15 +126,14 @@ class ReadingandronHost {
         val raw = (COUCHES_MAX.toFloat() - couches.toFloat()) / 11f * COUCH_WEIGHT +
             curtains.toFloat() / CURTAIN_MAX.toFloat() * CURTAIN_WEIGHT
         val privacy = min(1f, raw).coerceIn(0f, 1f)
-        val degraded = clamped || disturbed
+        val degraded = clampedSeen || disturbed
         stats = stats.copy(
-            clampedCount = stats.clampedCount + if (clamped) 1 else 0,
             disturbCount = stats.disturbCount + if (disturbed) 1 else 0,
             settleCount = stats.settleCount + 1,
         )
         stage = if (degraded) AndronStage.Degraded else AndronStage.Ready
         lastMark = when {
-            clamped -> AndronVerdict.CLAMPED
+            clampedSeen -> AndronVerdict.CLAMPED
             disturbed -> AndronVerdict.DISTURB
             else -> AndronVerdict.PLAIN
         }

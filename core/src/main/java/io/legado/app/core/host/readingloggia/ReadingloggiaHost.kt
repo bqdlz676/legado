@@ -209,7 +209,6 @@ class ReadingloggiaHost {
         reason = reasonText
         stage = LoggiaStage.Failed
         lastMark = LoggiaMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): LoggiaState {

@@ -231,7 +231,6 @@ class InkmassicotHost {
         reason = reasonText
         stage = InkmassicotStage.Failed
         lastMark = InkmassicotMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): MassicotState {

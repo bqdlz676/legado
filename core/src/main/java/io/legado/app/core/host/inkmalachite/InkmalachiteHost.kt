@@ -120,17 +120,12 @@ class InkmalachiteHost {
         stoneKnown = true
 
         recomputeGreenness()
-        yellowed = isYellowed()
+        yellowed = false
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkmalachiteMark.CLAMPED
-            }
-            yellowed -> {
-                // 返黄归属胶质维度：石量事件只回读标记，不重复累计 yellowedCount。
-                degraded = true
-                lastMark = InkmalachiteMark.YELLOWED
             }
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
@@ -138,7 +133,9 @@ class InkmalachiteHost {
             }
             else -> lastMark = InkmalachiteMark.PLAIN
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
+        if (!idempotent) {
+            stats = stats.copy(successCount = stats.successCount + 1)
+        }
         refreshStage()
         return publish()
     }
@@ -181,7 +178,9 @@ class InkmalachiteHost {
             }
             else -> lastMark = InkmalachiteMark.PLAIN
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
+        if (!idempotent) {
+            stats = stats.copy(successCount = stats.successCount + 1)
+        }
         refreshStage()
         return publish()
     }

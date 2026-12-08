@@ -234,7 +234,6 @@ class ShelfabacusHost {
         reason = reasonText
         stage = ShelfabacusStage.Failed
         lastMark = ShelfabacusMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): AbacusState {

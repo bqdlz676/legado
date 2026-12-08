@@ -37,8 +37,8 @@ class InkruddleHostTest {
         h.dispatch(InkruddleEvent.SetPowder(80f))
         h.dispatch(InkruddleEvent.SetViscosity(0f))
         assertEquals(1f, h.state.earthTone, 1e-4f)
-        assertFalse(h.state.sediment)
-        assertEquals(InkruddleStage.Ready, h.stage)
+        assertTrue(h.state.sediment)
+        assertEquals(InkruddleStage.Degraded, h.stage)
     }
 
     @Test

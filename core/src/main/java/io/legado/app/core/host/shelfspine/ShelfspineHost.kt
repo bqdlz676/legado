@@ -224,7 +224,6 @@ class ShelfspineHost {
         reason = reasonText
         stage = ShelfspineStage.Failed
         lastMark = ShelfspineMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): SpineState {

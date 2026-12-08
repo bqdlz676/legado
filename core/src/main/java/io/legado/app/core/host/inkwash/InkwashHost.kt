@@ -223,7 +223,6 @@ class InkwashHost {
         reason = reasonText
         stage = InkwashStage.Failed
         lastMark = InkwashMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): WashState {

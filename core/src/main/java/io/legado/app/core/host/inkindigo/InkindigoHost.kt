@@ -236,7 +236,6 @@ class InkindigoHost {
         reason = reasonText
         stage = InkindigoStage.Failed
         lastMark = InkindigoMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): IndigoState {

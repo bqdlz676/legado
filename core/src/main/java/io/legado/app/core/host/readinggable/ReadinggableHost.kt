@@ -228,7 +228,6 @@ class ReadinggableHost {
         reason = reasonText
         stage = ReadinggableStage.Failed
         lastMark = ReadinggableMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): GableState {

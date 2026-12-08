@@ -53,6 +53,7 @@ class ShelfmensulaHost {
     private var legSpan: Float = 0f
     private var widthSet: Boolean = false
     private var legSet: Boolean = false
+    private var clampedSeen: Boolean = false
 
     /** 事件入口。 */
     fun dispatch(event: MensulaEvent): MensulaState {
@@ -82,6 +83,10 @@ class ShelfmensulaHost {
         val clamped = v != clampedWidth
         width = clampedWidth
         widthSet = true
+        if (clamped) {
+            clampedSeen = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+        }
         evaluate(clamped)
     }
 
@@ -102,6 +107,10 @@ class ShelfmensulaHost {
         val clamped = v != clampedLegs
         legSpan = clampedLegs
         legSet = true
+        if (clamped) {
+            clampedSeen = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+        }
         evaluate(clamped)
     }
 
@@ -110,6 +119,7 @@ class ShelfmensulaHost {
         legSpan = 0f
         widthSet = false
         legSet = false
+        clampedSeen = false
         stage = MensulaStage.Empty
         reason = null
         lastMark = MensulaVerdict.PLAIN
@@ -128,15 +138,14 @@ class ShelfmensulaHost {
         val wobbling = legSpan < width * WOBBLE_RATIO
         val raw = width / WIDTH_MAX * WIDTH_WEIGHT + legSpan / LEG_MAX * LEG_WEIGHT
         val stability = min(1f, raw).coerceIn(0f, 1f)
-        val degraded = clamped || wobbling
+        val degraded = clampedSeen || wobbling
         stats = stats.copy(
-            clampedCount = stats.clampedCount + if (clamped) 1 else 0,
             wobbleCount = stats.wobbleCount + if (wobbling) 1 else 0,
             settleCount = stats.settleCount + 1,
         )
         stage = if (degraded) MensulaStage.Degraded else MensulaStage.Ready
         lastMark = when {
-            clamped -> MensulaVerdict.CLAMPED
+            clampedSeen -> MensulaVerdict.CLAMPED
             wobbling -> MensulaVerdict.WOBBLE
             else -> MensulaVerdict.PLAIN
         }

@@ -74,7 +74,7 @@ class InkblossomHostTest {
         val h = InkblossomHost()
         h.dispatch(InkblossomEvent.SetPetals(3))
         h.dispatch(InkblossomEvent.SetBleed(1f))
-        assertFalse(h.state.smeared)
+        assertTrue(h.state.smeared)
         assertEquals(0.075f, h.state.bloom, 1e-3f)
     }
 

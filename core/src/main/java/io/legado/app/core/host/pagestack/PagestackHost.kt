@@ -105,7 +105,7 @@ class PagestackHost {
         }
         pages = loaded
 
-        val rawDepth = pages.size
+        val rawDepth = rawPages.size
         val depthClamped = rawDepth < DEPTH_MIN || rawDepth > DEPTH_MAX
         depth = rawDepth.coerceIn(DEPTH_MIN, DEPTH_MAX)
 

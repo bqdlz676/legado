@@ -224,7 +224,6 @@ class InkrushHost {
         reason = reasonText
         stage = InkrushStage.Failed
         lastMark = InkrushMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): RushState {

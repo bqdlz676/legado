@@ -223,7 +223,6 @@ class InkthatchHost {
         reason = reasonText
         stage = InkthatchStage.Failed
         lastMark = InkthatchMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): ThatchState {

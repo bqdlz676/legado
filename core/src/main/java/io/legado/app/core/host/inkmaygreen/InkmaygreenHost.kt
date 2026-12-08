@@ -230,7 +230,6 @@ class InkmaygreenHost {
         reason = reasonText
         stage = InkmaygreenStage.Failed
         lastMark = InkmaygreenMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): MaygreenState {

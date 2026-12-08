@@ -248,7 +248,6 @@ class ShelfcolumnHost {
         reason = reasonText
         stage = ShelfcolumnStage.Failed
         lastMark = ShelfcolumnMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): ColumnState {

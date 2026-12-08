@@ -109,7 +109,7 @@ class Inkbice2Host {
         val clamped = n < BLUE_MIN || n > BLUE_MAX
         val blueClamped = n.coerceIn(BLUE_MIN, BLUE_MAX)
         // 判据⑤：归一后与当前规格完全相同则幂等，不改状态。
-        if (blueSet && blueClamped == blue && white == this.white) {
+        if (blueSet && !clamped && blueClamped == blue && white == this.white) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = Inkbice2Mark.IDEMPOTENT
             return publish()
@@ -153,7 +153,7 @@ class Inkbice2Host {
         val clamped = v < WHITE_MIN || v > WHITE_MAX
         val whiteClamped = v.coerceIn(WHITE_MIN, WHITE_MAX)
         // 判据⑤：归一后规格完全相同才幂等。
-        if (blueSet && whiteClamped == white && blue == this.blue) {
+        if (blueSet && !clamped && whiteClamped == white && blue == this.blue) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = Inkbice2Mark.IDEMPOTENT
             return publish()

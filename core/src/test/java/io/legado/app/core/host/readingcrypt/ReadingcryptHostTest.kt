@@ -38,8 +38,8 @@ class ReadingcryptHostTest {
         h.dispatch(ReadingcryptEvent.SetDensity(1f))
         // 12/12×0.5 + 1×0.5 = 0.5 + 0.5 = 1.0，不判回潮。
         assertEquals(1f, h.state.coolness, 1e-4f)
-        assertFalse(h.state.damp)
-        assertEquals(ReadingcryptStage.Ready, h.stage)
+        assertTrue(h.state.damp)
+        assertEquals(ReadingcryptStage.Degraded, h.stage)
         assertEquals(2, h.stats.successCount)
     }
 

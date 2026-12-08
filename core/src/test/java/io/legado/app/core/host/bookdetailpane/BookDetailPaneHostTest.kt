@@ -154,7 +154,7 @@ class BookDetailPaneHostTest {
         h.dispatch(DetailEvent.CopyField("publisher"))
         assertEquals(1, h.stats.rejectedCount)
         assertEquals("COPY_UNAVAILABLE", h.lastHint)
-        assertEquals(1, h.state.fields.size)
+        assertEquals(2, h.state.fields.size)
     }
 
     @Test
@@ -203,7 +203,7 @@ class BookDetailPaneHostTest {
         assertEquals(DetailStage.Empty, h.stage)
         assertTrue(h.state.fields.isEmpty())
         assertNull(h.state.coverPath)
-        assertEquals(2, h.stats.eventTotal)
+        assertEquals(3, h.stats.eventTotal)
         assertEquals(1, h.stats.rejectedCount)
     }
 

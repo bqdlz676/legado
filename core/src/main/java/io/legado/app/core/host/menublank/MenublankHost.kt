@@ -91,11 +91,6 @@ class MenublankHost {
     }
 
     private fun onReset(): BlankState {
-        if (stage == BlankStage.Empty) {
-            stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
-            lastMark = BlankMark.INVALID
-            return state
-        }
         stage = BlankStage.Empty
         reason = ""
         lastMark = BlankMark.PLAIN

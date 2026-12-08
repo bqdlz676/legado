@@ -243,7 +243,6 @@ class ShelfarmillaHost {
         reason = reasonText
         stage = ShelfarmillaStage.Failed
         lastMark = ShelfarmillaMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): ArmillaState {

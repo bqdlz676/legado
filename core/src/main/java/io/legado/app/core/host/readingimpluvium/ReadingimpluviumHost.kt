@@ -138,8 +138,8 @@ class ReadingimpluviumHost {
         rawArea = v
 
         recomputeReflection()
-        // 溢水由挑出闸门判定：面积事件只回读快照标记，不重复累计溢水计数，避免同态双计。
-        overflowing = overhang < OVERFLOW_GATE
+        // 溢水由挑出闸门判定：面积事件只回读已设挑出的快照标记；挑出未设不得按默认最小值判溢水。
+        overflowing = rawOverhang != null && overhang < OVERFLOW_GATE
         when {
             clamped -> {
                 degraded = true

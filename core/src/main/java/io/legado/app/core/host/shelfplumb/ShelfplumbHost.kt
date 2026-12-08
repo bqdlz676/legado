@@ -239,7 +239,6 @@ class ShelfplumbHost {
         reason = reasonText
         stage = ShelfplumbStage.Failed
         lastMark = ShelfplumbMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): PlumbState {

@@ -116,7 +116,7 @@ class ReadingnarthexHost {
 
         val clamped = n < COL_MIN || n > COL_MAX
         columns = n.coerceIn(COL_MIN, COL_MAX)
-        val idempotent = rawColumns != null && rawPortal != null && rawColumns == n && rawPortal == portal
+        val idempotent = rawColumns != null && rawColumns == n
         rawColumns = n
         columnsKnown = true
 
@@ -139,7 +139,9 @@ class ReadingnarthexHost {
             }
             else -> lastMark = ReadingnarthexMark.PLAIN
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
+        if (!idempotent) {
+            stats = stats.copy(successCount = stats.successCount + 1)
+        }
         refreshStage()
         return publish()
     }
@@ -159,7 +161,7 @@ class ReadingnarthexHost {
 
         val clamped = w < PORTAL_MIN || w > PORTAL_MAX
         portal = w.coerceIn(PORTAL_MIN, PORTAL_MAX)
-        val idempotent = rawColumns != null && rawPortal != null && rawColumns == columns && rawPortal == w
+        val idempotent = rawPortal != null && rawPortal == w
         rawPortal = w
 
         recomputeBuffer()
@@ -181,7 +183,9 @@ class ReadingnarthexHost {
             }
             else -> lastMark = ReadingnarthexMark.PLAIN
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
+        if (!idempotent) {
+            stats = stats.copy(successCount = stats.successCount + 1)
+        }
         refreshStage()
         return publish()
     }

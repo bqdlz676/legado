@@ -229,7 +229,6 @@ class ReadingnookHost {
         reason = reasonText
         stage = ReadingnookStage.Failed
         lastMark = ReadingnookMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): NookState {

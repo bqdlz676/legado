@@ -122,7 +122,7 @@ class InktraceHost {
         lengthKnown = true
 
         // 判据⑤：连续同痕长同墨淡幂等，早退不改状态，避免重复累加断续 / 钳制计数。
-        val idempotent = rawLength != null && rawLength == l && rawPale != null && rawPale == inkPale
+        val idempotent = rawLength != null && rawLength == l
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InktraceMark.IDEMPOTENT
@@ -132,7 +132,6 @@ class InktraceHost {
         val clamped = l < LENGTH_MIN || l > LENGTH_MAX
         traceLengthMm = l.coerceIn(LENGTH_MIN, LENGTH_MAX)
         rawLength = l
-        rawPale = inkPale
 
         recomputeAfterglow()
         broken = afterglow < BROKEN_THRESHOLD
@@ -164,7 +163,7 @@ class InktraceHost {
         }
 
         // 判据⑤：连续同墨淡同痕长幂等，早退不改状态。
-        val idempotent = rawLength != null && rawLength == traceLengthMm && rawPale != null && rawPale == p
+        val idempotent = rawPale != null && rawPale == p
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InktraceMark.IDEMPOTENT
@@ -239,7 +238,6 @@ class InktraceHost {
         reason = reasonText
         stage = InktraceStage.Failed
         lastMark = InktraceMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): TraceState {

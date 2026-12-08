@@ -205,7 +205,6 @@ class InkvineHost {
         reason = reasonText
         stage = VineStage.Failed
         lastMark = VineMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): VineState {

@@ -123,7 +123,9 @@ class ShelfrailHost {
             }
             else -> lastMark = ShelfrailMark.PLAIN
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
+        if (!idempotent) {
+            stats = stats.copy(successCount = stats.successCount + 1)
+        }
         refreshStage()
         return publish()
     }
@@ -164,7 +166,9 @@ class ShelfrailHost {
             }
             else -> lastMark = ShelfrailMark.PLAIN
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
+        if (!idempotent) {
+            stats = stats.copy(successCount = stats.successCount + 1)
+        }
         refreshStage()
         return publish()
     }
@@ -208,6 +212,14 @@ class ShelfrailHost {
     }
 
     private fun publish(): RailState {
+        if (!hasHeight) {
+            state = RailState(
+                spec = RailSpec(railHeightMm = HEIGHT_MIN, tiltDeg = TILT_MIN),
+                antiFall = 0f,
+                blocksRetrieval = false,
+            )
+            return state
+        }
         val antiFall = computeAntiFall()
         state = RailState(
             spec = RailSpec(railHeightMm = height, tiltDeg = tilt),

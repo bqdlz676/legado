@@ -135,11 +135,10 @@ class ShelfguttaeHost {
         val clamped = n < COUNT_MIN || n > COUNT_MAX
         count = n.coerceIn(COUNT_MIN, COUNT_MAX)
         rawCount = n
-        rawDepth = depth
 
         recomputeOrder()
-        // 溅散由垂距闸门判定；水滴数事件只回读快照标记，不重复累计溅散计数，避免同态双计。
-        splashing = depth < SPLASH_GATE
+        // 溅散由垂距闸门判定；水滴数事件只回读已设垂距的快照标记；垂距未设不得按默认最小值判溅散。
+        splashing = rawDepth != null && depth < SPLASH_GATE
         when {
             clamped -> {
                 degraded = true

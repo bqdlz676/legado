@@ -103,7 +103,7 @@ class SrcdigestHost {
         reason = cause
         stage = SrcdigestStage.Failed
         lastMark = SrcdigestMark.FAILED
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
+        // INVALID / Failed 收口不计入 rejectedCount；拒数只记空态 / Failed 下被挡回的动作。
     }
 
     private fun publish(nowMs: Long): DigestState {

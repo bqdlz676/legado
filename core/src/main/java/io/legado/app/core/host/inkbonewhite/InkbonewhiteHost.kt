@@ -240,7 +240,6 @@ class InkbonewhiteHost {
         reason = reasonText
         stage = InkbonewhiteStage.Failed
         lastMark = InkbonewhiteMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): BonewhiteState {

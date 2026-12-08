@@ -79,11 +79,20 @@ class ReadingdiploisHost {
     /** 层数是否已设置；未设置落 Empty（判据⑥）。 */
     private var tiersSet: Boolean = false
 
+    /** 架宽是否已设置；局促判定只回读已设架宽（判据④）。 */
+    private var railSet: Boolean = false
+
     /** 当前归一后的层数。 */
     private var tiers: Int = TIERS_MIN
 
     /** 当前归一后的架宽 mm。 */
     private var rail: Int = RAIL_MIN
+
+    /** 上一条原始层数；用于判据⑤幂等比对。 */
+    private var rawTiers: Int? = null
+
+    /** 上一条原始架宽；用于判据⑤幂等比对。 */
+    private var rawRail: Int? = null
 
     /** 当前取阅可达度。 */
     private var access: Float = 0f
@@ -110,8 +119,8 @@ class ReadingdiploisHost {
         }
         val clamped = n < TIERS_MIN || n > TIERS_MAX
         val tierClamped = n.coerceIn(TIERS_MIN, TIERS_MAX)
-        // 判据⑤：归一后与当前规格完全相同则幂等，不改状态。
-        if (tiersSet && tierClamped == tiers && rail == this.rail) {
+        // 判据⑤：同一原始 (tiers, railMm) 重复下发才幂等；未设过架宽不参与幂等比对。
+        if (rawTiers != null && rawTiers == n && rawRail != null && rawRail == rail) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingdiploisMark.IDEMPOTENT
             return publish()
@@ -119,7 +128,11 @@ class ReadingdiploisHost {
 
         tiers = tierClamped
         tiersSet = true
+        rawTiers = n
+        rawRail = rail
         recompute()
+        // 判据④：层数事件只回读已设架宽的局促状态；架宽未设不得按默认最小值判局促。
+        cramped = railSet && rail < CRAMPED_BELOW
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
@@ -149,15 +162,18 @@ class ReadingdiploisHost {
 
         val clamped = mm < RAIL_MIN || mm > RAIL_MAX
         val railClamped = mm.coerceIn(RAIL_MIN, RAIL_MAX)
-        // 判据⑤：归一后规格完全相同才幂等。
-        if (tiersSet && railClamped == rail && tiers == this.tiers) {
+        // 判据⑤：同一原始 (tiers, railMm) 重复下发才幂等；层数未设不参与幂等比对。
+        if (rawTiers != null && rawTiers == tiers && rawRail != null && rawRail == mm) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingdiploisMark.IDEMPOTENT
             return publish()
         }
 
         rail = railClamped
+        railSet = true
+        rawRail = mm
         recompute()
+        cramped = rail < CRAMPED_BELOW
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
@@ -176,18 +192,20 @@ class ReadingdiploisHost {
         return publish()
     }
 
-    /** 可达度 = 架宽/2000×0.65 + (8−层数)/7×0.35，钳到 [0,1]；局促 = 架宽 < 600（判据③④）。 */
+    /** 可达度 = 架宽/2000×0.65 + (8−层数)/7×0.35，钳到 [0,1]（判据③）；局促在各事件处按架宽判读。 */
     private fun recompute() {
         val railPart = rail.toFloat() / RAIL_FULL * WEIGHT_RAIL
         val tierPart = (TIERS_MAX - tiers).toFloat() / TIER_FULL * WEIGHT_TIER
         access = minOf(1f, railPart + tierPart).coerceIn(0f, 1f)
-        cramped = rail < CRAMPED_BELOW
     }
 
     private fun onReset(): DiploisState {
         tiersSet = false
+        railSet = false
         tiers = TIERS_MIN
         rail = RAIL_MIN
+        rawTiers = null
+        rawRail = null
         access = 0f
         cramped = false
         degraded = false

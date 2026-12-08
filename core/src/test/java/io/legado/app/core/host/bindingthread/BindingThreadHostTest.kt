@@ -157,7 +157,7 @@ class BindingThreadHostTest {
 
     @Test
     fun `stats snapshot carries counters and empty baseline all zero`() {
-        val h = hostWithHoles(2f, 0.2f, 0.6f)
+        val h = hostWithHoles(2f, 0.2f, 0.4f, 0.6f)
         h.dispatch(BindingThreadEvent.Pull(3f))
         val snap = h.stats.snapshot()
         assertEquals(2, snap["eventTotal"])

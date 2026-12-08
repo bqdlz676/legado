@@ -229,7 +229,6 @@ class ShelpateraHost {
         reason = reasonText
         stage = ShelpateraStage.Failed
         lastMark = ShelpateraMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): PateraState {

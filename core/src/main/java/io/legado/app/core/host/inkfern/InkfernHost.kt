@@ -120,7 +120,9 @@ class InkfernHost {
             }
             else -> lastMark = InkfernMark.PLAIN
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
+        if (!idempotent) {
+            stats = stats.copy(successCount = stats.successCount + 1)
+        }
         refreshStage()
         return publish()
     }
@@ -161,7 +163,9 @@ class InkfernHost {
             }
             else -> lastMark = InkfernMark.PLAIN
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
+        if (!idempotent) {
+            stats = stats.copy(successCount = stats.successCount + 1)
+        }
         refreshStage()
         return publish()
     }
@@ -205,6 +209,14 @@ class InkfernHost {
     }
 
     private fun publish(): FernState {
+        if (!hasFronds) {
+            state = FernState(
+                spec = FernSpec(frondCount = FROND_MIN, inkDepth = DEPTH_MIN),
+                spread = 0f,
+                curled = false,
+            )
+            return state
+        }
         val spread = computeSpread()
         state = FernState(
             spec = FernSpec(frondCount = fronds, inkDepth = depth),

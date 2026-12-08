@@ -230,7 +230,6 @@ class ReadingorielHost {
         reason = reasonText
         stage = ReadingorielStage.Failed
         lastMark = ReadingorielMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): OrielState {

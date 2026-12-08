@@ -84,6 +84,9 @@ class ReadingpyxHost {
     /** 是否已设匣格数（判据⑥ Empty 口径）。 */
     private var compKnown: Boolean = false
 
+    /** 是否已设锁舌数；未设前庄重折算锁舌项取 0，避免默认下限误计。 */
+    private var latchKnown: Boolean = false
+
     /** 当前卡涩标记（快照回读）。 */
     private var sticking: Boolean = false
 
@@ -155,6 +158,7 @@ class ReadingpyxHost {
 
         val clamped = l < LATCH_MIN || l > LATCH_MAX
         latches = l.coerceIn(LATCH_MIN, LATCH_MAX)
+        latchKnown = true
         val idempotent = rawComp != null && rawLatch != null && rawLatch == l && rawComp == compartments
         rawLatch = l
 
@@ -186,6 +190,7 @@ class ReadingpyxHost {
         compartments = COMP_MIN
         latches = LATCH_MIN
         compKnown = false
+        latchKnown = false
         sticking = false
         solemnity = 0f
         rawComp = null
@@ -200,7 +205,7 @@ class ReadingpyxHost {
     /** 判据③：庄重 = min(1, 匣格/12×0.5 + 锁舌/6×0.5)，再钳到 [0, 1]。 */
     private fun recomputeSolemnity() {
         val compRatio = compartments.toFloat() / COMP_BASE
-        val latchRatio = latches.toFloat() / LATCH_BASE
+        val latchRatio = if (latchKnown) latches.toFloat() / LATCH_BASE else 0f
         val raw = compRatio * COMP_WEIGHT + latchRatio * LATCH_WEIGHT
         solemnity = min(SOLEMNITY_MAX, raw.coerceIn(0f, SOLEMNITY_MAX))
     }

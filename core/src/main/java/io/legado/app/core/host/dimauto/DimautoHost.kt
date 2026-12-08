@@ -150,10 +150,11 @@ class DimautoHost {
         val night = mod < sunriseMs || mod >= sunsetMs
         val grade = gradeFor(night, brightness)
         val continuityHit = night && wasNight
+        val continuityCounted = continuityHit && updateNight
         if (updateNight) {
             wasNight = night
         }
-        if (continuityHit && updateNight) {
+        if (continuityCounted) {
             stats = stats.copy(continuityCount = stats.continuityCount + 1)
         }
         state = AutoState(
@@ -164,7 +165,7 @@ class DimautoHost {
         )
         lastMark = when {
             lastClamped -> DimautoMark.CLAMPED
-            continuityHit -> DimautoMark.CONTINUITY
+            continuityCounted -> DimautoMark.CONTINUITY
             night -> DimautoMark.NIGHT
             else -> DimautoMark.DAY
         }

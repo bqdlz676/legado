@@ -1,0 +1,164 @@
+name: Bisect core shard hang
+
+# 一次性诊断工作流：定位"core 单测第 4/8 分片必挂死"的具体测试类。
+# 只手动触发（workflow_dispatch），不参与 verify 判定，不改任何测试代码。
+# 做法：按 verify.yml 的 core 分片规则复算第 4/8 分片的类清单，再切成 16 块并行跑；
+# 每块用 Gradle -i 输出 "Test ... STARTED"，挂死那块日志里最后一条 STARTED 即嫌疑类。
+
+on:
+  workflow_dispatch:
+    inputs:
+      shard_index:
+        description: '要复算的分片序号（1 起，对应 verify 的 round-robin 切片）'
+        type: number
+        default: 4
+      shard_total:
+        description: '分片总数（与 verify 一致时才能复现同一份清单）'
+        type: number
+        default: 8
+      chunk_count:
+        description: '把该分片再切成多少块并行'
+        type: number
+        default: 16
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    name: Build suspect class list
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      chunks: ${{ steps.split.outputs.chunks }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Enumerate core test classes, take target shard, split into chunks
+        id: split
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os
+          shard_index = int(os.environ.get('SHARD_INDEX', '4'))
+          shard_total = int(os.environ.get('SHARD_TOTAL', '8'))
+          chunk_count = int(os.environ.get('CHUNK_COUNT', '16'))
+          root = 'core/src/test/java'
+          classes = []
+          for dirpath, _, files in os.walk(root):
+              for fn in files:
+                  if not fn.endswith('.kt'):
+                      continue
+                  p = os.path.join(dirpath, fn)
+                  src = open(p, encoding='utf-8').read()
+                  if '@Test' not in src:
+                      continue
+                  head = src[:4000]
+                  pkg = ''
+                  for line in head.splitlines():
+                      if line.startswith('package '):
+                          pkg = line.split('package ', 1)[1].strip().rstrip(';')
+                          break
+                  cls = None
+                  for line in src.splitlines():
+                      s = line.strip()
+                      if s.startswith(('class ', 'internal class ', 'open class ', 'abstract class ')):
+                          name = s.split('class ', 1)[1].split('(')[0].split('{')[0].split(':')[0].strip()
+                          if name and name[0].isupper():
+                              cls = name
+                              break
+                  if not pkg or not cls:
+                      continue
+                  classes.append(f'{pkg}.{cls}')
+          classes = sorted(set(classes))
+          if not classes:
+              raise SystemExit('::error::no core test class found')
+          shard = [c for i, c in enumerate(classes) if i % shard_total == shard_index - 1]
+          chunks = [[] for _ in range(chunk_count)]
+          for i, c in enumerate(shard):
+              chunks[i % chunk_count].append(c)
+          with open('chunks.json', 'w', encoding='utf-8') as fh:
+              json.dump(chunks, fh, ensure_ascii=False)
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as fh:
+              fh.write('chunks=' + json.dumps(chunks, ensure_ascii=False).replace('\n', '') + '\n')
+          print(f'total classes={len(classes)} shard={len(shard)} chunks={[len(c) for c in chunks]}')
+          PY
+        env:
+          SHARD_INDEX: ${{ inputs.shard_index }}
+          SHARD_TOTAL: ${{ inputs.shard_total }}
+          CHUNK_COUNT: ${{ inputs.chunk_count }}
+
+      - name: Upload chunk manifests
+        uses: actions/upload-artifact@v4
+        with:
+          name: bisect-chunks
+          path: chunks.json
+          if-no-files-found: error
+
+  probe:
+    name: Probe chunk ${{ matrix.chunk }}/${{ inputs.chunk_count }}
+    needs: prepare
+    runs-on: ubuntu-latest
+    # 12 分钟：正常块（约 8 个类）不到 2 分钟；挂死块会撞这个上限被取消，
+    # 取消前日志里最后一条 "STARTED" 即嫌疑类。
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Download chunk manifests
+        uses: actions/download-artifact@v4
+        with:
+          name: bisect-chunks
+
+      - name: Detect preinstalled JDK 21
+        id: jdk
+        run: |
+          set -euo pipefail
+          for H in "${JAVA_HOME_21_X64:-}" "${JAVA_HOME_21_ARM64:-}"; do
+            if [ -n "$H" ] && [ -x "$H/bin/java" ]; then
+              echo "JAVA_HOME=$H" >> "$GITHUB_ENV"
+              echo "$H/bin" >> "$GITHUB_PATH"
+              echo "found=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "found=false" >> "$GITHUB_OUTPUT"
+
+      - name: Set up JDK 21 (fallback)
+        if: steps.jdk.outputs.found != 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Run this chunk verbosely (STARTED lines reveal the hanging class)
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' > chunk-filters.txt
+          import json, os
+          idx = int(os.environ['CHUNK']) - 1
+          chunks = json.load(open('chunks.json', encoding='utf-8'))
+          for c in chunks[idx]:
+              print(c)
+          PY
+          mapfile -t CLASSES < chunk-filters.txt
+          echo "chunk classes: ${#CLASSES[@]}"
+          if [ "${#CLASSES[@]}" -eq 0 ]; then
+            echo "empty chunk, nothing to probe"
+            exit 0
+          fi
+          ARGS=()
+          for c in "${CLASSES[@]}"; do
+            ARGS+=(--tests "$c")
+          done
+          ./gradlew :core:testDebugUnitTest --console=plain -i "${ARGS[@]}"
+        env:
+          CHUNK: ${{ matrix.chunk }}

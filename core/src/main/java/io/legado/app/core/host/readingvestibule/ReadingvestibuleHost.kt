@@ -121,7 +121,7 @@ class ReadingvestibuleHost {
         depthKnown = true
 
         // 判据⑤：连续同进深同换气幂等，早退不改状态，避免重复累加闷滞 / 钳制计数。
-        val idempotent = rawDepth != null && rawDepth == d && rawAir != null && rawAir == airChangePerHour
+        val idempotent = rawDepth != null && rawDepth == d
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingvestibuleMark.IDEMPOTENT
@@ -166,7 +166,7 @@ class ReadingvestibuleHost {
         }
 
         // 判据⑤：连续同换气同进深幂等，早退不改状态。
-        val idempotent = rawAir != null && rawAir == a && rawDepth != null && rawDepth == depthDp
+        val idempotent = rawAir != null && rawAir == a
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingvestibuleMark.IDEMPOTENT
@@ -241,6 +241,7 @@ class ReadingvestibuleHost {
         reason = reasonText
         stage = ReadingvestibuleStage.Failed
         lastMark = ReadingvestibuleMark.INVALID
+        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): VestibuleState {

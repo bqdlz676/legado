@@ -222,6 +222,7 @@ class ImportstageHost {
         history.add(ImportstageRecord(currentStage, target, verdict, reasonCode, nowMs))
         currentStage = target
         stats = stats.copy(acceptedCount = stats.acceptedCount + 1)
+        refreshHostState()
     }
 
     private fun reject(hint: String): ImportstageState {
@@ -250,20 +251,17 @@ class ImportstageHost {
         }
     }
 
-    private fun snapshot(): ImportstageState {
-        state = ImportstageState(
-            stage = currentStage,
-            fileName = fileName,
-            bytes = bytes,
-            chapterCount = chapterCount,
-            bookKey = bookKey,
-            lastVerdict = lastVerdict,
-            failReasonCode = failReasonCode,
-            failRetryable = failRetryable,
-            history = history.toList(),
-        )
-        return state
-    }
+    private fun snapshot(): ImportstageState = ImportstageState(
+        stage = currentStage,
+        fileName = fileName,
+        bytes = bytes,
+        chapterCount = chapterCount,
+        bookKey = bookKey,
+        lastVerdict = lastVerdict,
+        failReasonCode = failReasonCode,
+        failRetryable = failRetryable,
+        history = history.toList(),
+    )
 
     private fun emptyState(): ImportstageState = ImportstageState(
         stage = ImportstageStage.IDLE,

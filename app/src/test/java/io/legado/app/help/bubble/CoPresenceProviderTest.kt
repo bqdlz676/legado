@@ -20,7 +20,8 @@ import org.junit.Test
  * 同名歧义、未在册（UnknownPerson → null）、名册称呼查不到档案（保留原称呼不编身份）。
  *
  * 隔离口径：[PersonDirectory] 档案表与 [AppearanceTable] 出场表均为单例内存态、跨用例共享；
- * 本类每用例使用独立 `w06:cp-*` / `w06-cp-*` 前缀，断言按前缀人物读取，不读全表总数。
+ * 本类每用例使用独立 `w06:cp-*` 主键前缀，且本名另用独立「同席」称呼族（不与其它测试类的
+ * 「同场 / 出场 / 附场 / 独行」称呼撞桶），断言按本类人物读取，不读全表总数。
  */
 class CoPresenceProviderTest {
 
@@ -54,23 +55,23 @@ class CoPresenceProviderTest {
     fun `命中 名册内他人列入同场名单 本人本名与别名剔除`() {
         PersonDirectory.register(
             listOf(
-                profile("w06:cp-a1", "同场甲", aliases = listOf("甲氏")),
-                profile("w06:cp-a2", "同场乙"),
-                profile("w06:cp-a3", "同场丙"),
+                profile("w06:cp-a1", "同席甲", aliases = listOf("席氏")),
+                profile("w06:cp-a2", "同席乙"),
+                profile("w06:cp-a3", "同席丙"),
             ),
         )
-        CoPresenceProvider.bindRoster(listOf("同场甲", "同场乙", "同场丙", "甲氏"))
+        CoPresenceProvider.bindRoster(listOf("同席甲", "同席乙", "同席丙", "席氏"))
 
-        val result = CoPresenceProvider.resolve("同场甲", ContextAnchor)
+        val result = CoPresenceProvider.resolve("同席甲", ContextAnchor)
         assertTrue("应命中为 Hit", result is CoPresenceResult.Hit)
         val hit = result as CoPresenceResult.Hit
 
-        assertEquals(listOf("同场乙", "同场丙"), hit.others.map { it.display })
+        assertEquals(listOf("同席乙", "同席丙"), hit.others.map { it.display })
         assertEquals("w06:cp-a2", hit.others.first().personId)
 
-        val bubble = CoPresenceProvider.query("同场甲", ContextAnchor)
+        val bubble = CoPresenceProvider.query("同席甲", ContextAnchor)
         assertNotNull(bubble)
-        assertEquals("同场甲 · 同场 2 人", bubble!!.headline)
+        assertEquals("同席甲 · 同场 2 人", bubble!!.headline)
         assertFalse("命中条目不开放联网入口", bubble.allowWebSearch)
     }
 
@@ -78,12 +79,12 @@ class CoPresenceProviderTest {
 
     @Test
     fun `名册未注入 返回 InsufficientRoster 气泡明示数据不足`() {
-        PersonDirectory.register(listOf(profile("w06:cp-b1", "同场丁")))
+        PersonDirectory.register(listOf(profile("w06:cp-b1", "同席丁")))
 
-        val result = CoPresenceProvider.resolve("同场丁", ContextAnchor)
+        val result = CoPresenceProvider.resolve("同席丁", ContextAnchor)
         assertTrue("名册未注入应为 InsufficientRoster", result is CoPresenceResult.InsufficientRoster)
 
-        val bubble = CoPresenceProvider.query("同场丁", ContextAnchor)
+        val bubble = CoPresenceProvider.query("同席丁", ContextAnchor)
         assertNotNull("数据不足仍出一张显式气泡，不落 null", bubble)
         assertTrue(bubble!!.body.contains("名册尚未载入"))
         assertEquals(emptyList<BubbleCandidate>(), bubble.candidates)
@@ -94,13 +95,13 @@ class CoPresenceProviderTest {
 
     @Test
     fun `名册为空 返回 EmptyRoster 显式空边界 不是数据不足`() {
-        PersonDirectory.register(listOf(profile("w06:cp-c1", "同场戊")))
+        PersonDirectory.register(listOf(profile("w06:cp-c1", "同席戊")))
         CoPresenceProvider.bindRoster(emptyList())
 
-        val result = CoPresenceProvider.resolve("同场戊", ContextAnchor)
+        val result = CoPresenceProvider.resolve("同席戊", ContextAnchor)
         assertTrue("名册已加载但为空应为 EmptyRoster", result is CoPresenceResult.EmptyRoster)
 
-        val bubble = CoPresenceProvider.query("同场戊", ContextAnchor)
+        val bubble = CoPresenceProvider.query("同席戊", ContextAnchor)
         assertNotNull(bubble)
         assertTrue(bubble!!.body.contains("可辨人物为零"))
     }
@@ -141,10 +142,10 @@ class CoPresenceProviderTest {
 
     @Test
     fun `名册条目查不到档案 保留原称呼 personId 为 null 不编身份`() {
-        PersonDirectory.register(listOf(profile("w06:cp-e1", "同场己")))
-        CoPresenceProvider.bindRoster(listOf("同场己", "野称子"))
+        PersonDirectory.register(listOf(profile("w06:cp-e1", "同席己")))
+        CoPresenceProvider.bindRoster(listOf("同席己", "野称子"))
 
-        val result = CoPresenceProvider.resolve("同场己", ContextAnchor)
+        val result = CoPresenceProvider.resolve("同席己", ContextAnchor)
         val hit = result as CoPresenceResult.Hit
         assertEquals(1, hit.others.size)
         val other = hit.others.first()

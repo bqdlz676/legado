@@ -236,7 +236,6 @@ class ShelffootHost {
         reason = reasonText
         stage = ShelffootStage.Failed
         lastMark = ShelffootMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): FootState {

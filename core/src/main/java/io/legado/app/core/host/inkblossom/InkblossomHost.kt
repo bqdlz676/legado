@@ -111,7 +111,7 @@ class InkblossomHost {
         petalsKnown = true
 
         // 判据⑤：连续同瓣数同墨晕幂等，早退不改状态，避免重复累加漶漫 / 钳制计数。
-        val idempotent = rawPetal != null && rawPetal == n && rawBleed != null && rawBleed == inkBleed
+        val idempotent = rawPetal != null && rawPetal == n
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InkblossomMark.IDEMPOTENT
@@ -156,7 +156,7 @@ class InkblossomHost {
         }
 
         // 判据⑤：连续同墨晕同瓣数幂等，早退不改状态。
-        val idempotent = rawBleed != null && rawBleed == b && rawPetal != null && rawPetal == petalCount
+        val idempotent = rawBleed != null && rawBleed == b
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InkblossomMark.IDEMPOTENT
@@ -229,6 +229,7 @@ class InkblossomHost {
         reason = reasonText
         stage = InkblossomStage.Failed
         lastMark = InkblossomMark.INVALID
+        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): BlossomState {

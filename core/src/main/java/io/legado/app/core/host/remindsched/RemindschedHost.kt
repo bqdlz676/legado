@@ -117,6 +117,7 @@ class RemindschedHost {
         val daysAhead = (candDay - day).toInt()
 
         lastMark = when {
+            invalid -> SchedMark.INVALID
             pushed -> SchedMark.PUSHED_DND
             rolled -> SchedMark.ROLLED_DAY
             else -> SchedMark.PLAIN

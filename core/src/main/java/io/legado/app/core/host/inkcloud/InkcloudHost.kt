@@ -201,7 +201,6 @@ class InkcloudHost {
         reason = reasonText
         stage = InkcloudStage.Failed
         lastMark = InkcloudMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): CloudState {

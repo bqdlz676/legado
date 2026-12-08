@@ -241,7 +241,6 @@ class ReadingbarrowHost {
         reason = reasonText
         stage = ReadingbarrowStage.Failed
         lastMark = ReadingbarrowMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): BarrowState {

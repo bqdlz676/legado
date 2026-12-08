@@ -227,7 +227,6 @@ class ShelfcupboardHost {
         reason = reasonText
         stage = ShelfcupboardStage.Failed
         lastMark = ShelfcupboardMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): CupboardState {

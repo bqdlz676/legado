@@ -244,7 +244,6 @@ class InkcraneHost {
         reason = reasonText
         stage = InkcraneStage.Failed
         lastMark = InkcraneMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): CraneState {

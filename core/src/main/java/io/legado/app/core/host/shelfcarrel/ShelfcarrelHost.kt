@@ -217,7 +217,6 @@ class ShelfcarrelHost {
         reason = reasonText
         stage = ShelfcarrelStage.Failed
         lastMark = ShelfcarrelMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): CarrelState {
