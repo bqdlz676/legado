@@ -38,7 +38,7 @@ class GrainwaveHost {
     /** 是否完成过至少一次合法量测。 */
     private var measuredOnce: Boolean = false
 
-    /** 事件入口。 */
+    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发；波幅口径只在本宿主管，壳层不直改面孔。 */
     fun dispatch(event: GrainwaveEvent): GrainwaveFace {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -52,7 +52,7 @@ class GrainwaveHost {
         }
     }
 
-    /** 一次波幅量测，装配对应面孔。 */
+    /** 一次波幅量测，装配对应面孔；校验与半周期折算只此一处落笔，保证残留判定与建议口径一致。 */
     fun measure(wavelength: Int, amplitude: Int, span: Int, nowMs: Long): GrainwaveFace {
         if (nowMs < 0L) {
             return markInvalid("negative-time", "measure time is negative")

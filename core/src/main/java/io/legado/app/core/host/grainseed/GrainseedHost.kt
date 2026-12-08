@@ -50,7 +50,7 @@ class GrainseedHost {
     /** 是否完成过至少一次合法布点。 */
     private var seededOnce: Boolean = false
 
-    /** 事件入口。 */
+    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发；布点口径只在本宿主管，壳层不直改网格。 */
     fun dispatch(event: GrainseedEvent): GrainseedFace {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -59,7 +59,7 @@ class GrainseedHost {
         }
     }
 
-    /** 一次布点，装配对应面孔。 */
+    /** 一次布点，装配对应面孔；校验与扰动推导只此一处落笔，保证可复现网格与重排判定口径一致。 */
     fun seed(seed: Long, cols: Int, rows: Int, nowMs: Long): GrainseedFace {
         if (nowMs < 0L) {
             return markInvalid("negative-time", "seed time is negative")

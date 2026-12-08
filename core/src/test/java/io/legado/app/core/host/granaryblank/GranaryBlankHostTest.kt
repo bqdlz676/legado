@@ -129,4 +129,26 @@ class GranaryBlankHostTest {
         )
         assertEquals(3, host.resolveAll(inputs).size)
     }
+
+    // 优先级 · 负尺寸先于空尺寸分流。
+    @Test
+    fun `negative size outranks empty size`() {
+        val kind = host.classify(GranaryBlankInput(-1.0, 0.0, 25.0))
+        assertEquals(GranaryBlankKind.NEGATIVE_SIZE, kind)
+    }
+
+    // 对账 · 正常、可修复、未修复占位三类计数回查。
+    @Test
+    fun `summary counts normal repaired unrepaired`() {
+        val results = host.resolveAll(listOf(
+            GranaryBlankInput(800.0, 60.0, 30.0),
+            GranaryBlankInput(0.0, 0.0, 25.0),
+            GranaryBlankInput(-1.0, 60.0, 25.0)
+        ))
+        val s = stats.summarize(results)
+        assertEquals(3, s.total)
+        assertEquals(1, s.normal)
+        assertEquals(1, s.repaired)
+        assertEquals(1, s.unrepaired)
+    }
 }

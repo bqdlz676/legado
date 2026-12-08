@@ -11,7 +11,7 @@ import kotlin.math.tan
  */
 class GranaryBlankHost {
 
-    /** 分流主入口：只判类别，不做修复。 */
+    /** 分流主入口：只判类别，不做修复；写死优先级保证一条记录同时踩中多种失实时口径唯一，测试按此次序断言。 */
     fun classify(input: GranaryBlankInput): GranaryBlankKind {
         val allNan = input.lengthMm.isNaN() && input.widthMm.isNaN() && input.edgeAngleDeg.isNaN()
         if (allNan) return GranaryBlankKind.ALL_NAN

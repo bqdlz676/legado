@@ -172,4 +172,26 @@ class GrainwaveHostTest {
         assertEquals(GrainwaveStage.Ready, h.stage)
         assertEquals(1, h.stats.eventTotal)
     }
+
+    @Test
+    fun `就绪补偿非法分项计数回查`() {
+        val h = host()
+        h.measure(wavelength = 120, amplitude = 40, span = 1080, nowMs = 0L)
+        h.measure(wavelength = 150, amplitude = 40, span = 1080, nowMs = 0L)
+        h.measure(wavelength = 0, amplitude = 40, span = 1080, nowMs = 0L)
+        assertEquals(3, h.stats.eventTotal)
+        assertEquals(1, h.stats.finishedCount)
+        assertEquals(1, h.stats.clampedCount)
+        assertEquals(1, h.stats.invalidCount)
+    }
+
+    // 边界 · 整纹单元恰为两个不算粗纹。
+    @Test
+    fun `unit count exactly two not coarse`() {
+        val h = host()
+        h.measure(wavelength = 540, amplitude = 40, span = 1080, nowMs = 0L)
+        assertEquals(2, h.state.unitCount)
+        assertEquals(0, h.state.remainder)
+        assertEquals(GrainwaveStage.Ready, h.stage)
+    }
 }
