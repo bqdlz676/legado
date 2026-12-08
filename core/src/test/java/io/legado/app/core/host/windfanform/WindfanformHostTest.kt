@@ -144,4 +144,30 @@ class WindfanformHostTest {
         assertEquals(1, stats.invalidCount)
         assertTrue(stats.capacityTotal > 0.0)
     }
+
+    // 主路径：直径 0.05、转速 1.0、截面 0.001 压下限等号，合法入算。
+    @Test
+    fun lowerBoundEqualSpecValid() {
+        val host = WindfanformHost()
+        val result = host.inspect(spec(
+            WindfanformHost.DIAMETER_MIN,
+            WindfanformHost.SPEED_MIN,
+            WindfanformHost.AREA_MIN
+        ))
+        assertTrue(result.valid)
+        assertEquals(FormError.OK, result.error)
+    }
+
+    // 边界：直径 5.0、转速 3000、截面 2.0 压上限等号，不判越界，合法入算。
+    @Test
+    fun upperBoundEqualSpecValid() {
+        val host = WindfanformHost()
+        val result = host.inspect(spec(
+            WindfanformHost.DIAMETER_MAX,
+            WindfanformHost.SPEED_MAX,
+            WindfanformHost.AREA_MAX
+        ))
+        assertTrue(result.valid)
+        assertEquals(FormError.OK, result.error)
+    }
 }
