@@ -10,7 +10,7 @@ import kotlin.math.min
 
 /**
  * 纸上墨渍状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，墨点半径与吸墨性钳制、
- * 扩散折算与透背判定收口在本类，接线侧只能发事件不能就地改状态；适用条件：不依赖系统时钟、不碰平台类型）。
+ * 扩散折算与透背判定收口在本类，接线侧只能发事件不能就地改状态；适用条件：不碰平台类型）。
  *
  * 迁移要点（对应派单判据）：
  * - ① dropRadiusMm 钳到 [0.2, 8]，越界计 clamped。
@@ -116,13 +116,9 @@ class InkstainHost {
         }
         dropKnown = true
 
-        // 判据⑤：连续同半径同吸墨性幂等，早退不改状态，避免重复累加透背 / 钳制计数。
-        val idempotent = rawDrop != null && rawDrop == r && rawAbsorb != null && rawAbsorb == absorb
-        if (idempotent) {
-            stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-            lastMark = InkstainMark.IDEMPOTENT
-            return publish()
-        }
+        // 判据⑤：连续同半径同吸墨性幂等；守卫按本维 raw 入参 + 另一维未设或相等判定，
+        // 幂等不抢先于钳制 / 透背判定，IDEMPOTENT 不顶掉 CLAMPED / BLEED_THROUGH。
+        val idempotent = rawDrop != null && rawDrop == r && (rawAbsorb == null || rawAbsorb == absorb)
 
         val clamped = r < DROP_MIN || r > DROP_MAX
         dropRadiusMm = r.coerceIn(DROP_MIN, DROP_MAX)
@@ -146,9 +142,15 @@ class InkstainHost {
                 }
                 lastMark = InkstainMark.BLEED_THROUGH
             }
+            idempotent -> {
+                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+                lastMark = InkstainMark.IDEMPOTENT
+            }
             else -> lastMark = InkstainMark.PLAIN
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
+        if (!idempotent) {
+            stats = stats.copy(successCount = stats.successCount + 1)
+        }
         refreshStage()
         return publish()
     }
@@ -166,13 +168,8 @@ class InkstainHost {
             return state
         }
 
-        // 判据⑤：连续同吸墨性同半径幂等，早退不改状态。
-        val idempotent = rawAbsorb != null && rawAbsorb == a && rawDrop != null && rawDrop == dropRadiusMm
-        if (idempotent) {
-            stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-            lastMark = InkstainMark.IDEMPOTENT
-            return publish()
-        }
+        // 判据⑤：连续同吸墨性同半径幂等；守卫按本维 raw 入参 + 另一维未设或相等判定。
+        val idempotent = rawAbsorb != null && rawAbsorb == a && (rawDrop == null || rawDrop == dropRadiusMm)
 
         val clamped = a < ABSORB_MIN || a > ABSORB_MAX
         absorb = a.coerceIn(ABSORB_MIN, ABSORB_MAX)
@@ -196,9 +193,15 @@ class InkstainHost {
                 }
                 lastMark = InkstainMark.BLEED_THROUGH
             }
+            idempotent -> {
+                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+                lastMark = InkstainMark.IDEMPOTENT
+            }
             else -> lastMark = InkstainMark.PLAIN
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
+        if (!idempotent) {
+            stats = stats.copy(successCount = stats.successCount + 1)
+        }
         refreshStage()
         return publish()
     }
@@ -219,7 +222,7 @@ class InkstainHost {
         return publish()
     }
 
-    /** 判据③：扩散半径 = min(1, 半径 × (1 + 吸墨性) / 8)，钳到 [0, 1]。 */
+    /** 判据③：扩散半径 = min(1, 半径 × (1 + 吸墨性) / 8)，再钳到 [0, 1]。 */
     private fun recomputeSpread() {
         val raw = dropRadiusMm * (1f + absorb) / SPREAD_DIVISOR
         spread = min(SPREAD_MAX, raw.coerceIn(0f, SPREAD_MAX))

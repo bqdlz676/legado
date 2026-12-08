@@ -4,6 +4,10 @@ package io.legado.app.core.host.syncpull
  * 拉后合并状态机（纯 JVM，可单测）。
  * ① 两端都在保留较晚者；② 打平确定性留本地；③ 仅远端并入、仅本地保留；
  * ④ 期望齐备而两端缺失列待补；⑤ 空标识/负时刻/重复标识剔除；⑥ 四态，剔除过即 Degraded。
+ *
+ * 空态口径（D3/T2-a）：Empty 只由「尚无被接受落定事件」的显式配置标志判定，
+ * 不用合并表为空隐式判空；剔除（坏标记）造成的 Degraded 不得被空态门控压成 Empty；
+ * Reset 清配置标志与坏标记。
  */
 class SyncpullHost {
 
@@ -76,6 +80,10 @@ class SyncpullHost {
         if (localMap.isEmpty() && remoteMap.isEmpty()) {
             lastMark = PullMark.INVALID
             lastHint = "no-valid-entry"
+            // 有剔除落账即视为已交互：坏标记造成的 Degraded 不被空态门控抢占。
+            if (invalid > 0) {
+                configured = true
+            }
             refreshStage()
             return state
         }
@@ -146,7 +154,7 @@ class SyncpullHost {
     private fun refreshStage() {
         if (stage == PullStage.Failed) return
         stage = when {
-            !configured || state.merged.isEmpty() -> PullStage.Empty
+            !configured -> PullStage.Empty
             hasInvalid -> PullStage.Degraded
             else -> PullStage.Ready
         }

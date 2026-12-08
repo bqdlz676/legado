@@ -58,6 +58,9 @@ class DictCacheHost {
     /** 降级标记：一旦出现非法容量入参，持续保持 Degraded。 */
     private var degradedSeen: Boolean = false
 
+    /** 是否已有被接受落定的事件；Empty 以「尚未交互」为口径，而非条目计数为零。 */
+    private var interacted: Boolean = false
+
     /** 事件入口。 */
     fun dispatch(event: DictCacheEvent): CacheState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -71,6 +74,7 @@ class DictCacheHost {
     }
 
     private fun onGet(word: String, nowMs: Long): CacheState {
+        interacted = true
         val existing = entries[word]
         if (existing != null) {
             val updated = existing.copy(hits = existing.hits + 1, lastUsedMs = nowMs)
@@ -90,6 +94,7 @@ class DictCacheHost {
     }
 
     private fun onPut(word: String, payload: String, nowMs: Long): CacheState {
+        interacted = true
         val existing = entries[word]
         if (existing != null) {
             // 判据④：同词覆盖 payload，条目数不增长，计 overwrite。
@@ -118,6 +123,7 @@ class DictCacheHost {
             lastHint = "evict-empty"
             return state
         }
+        interacted = true
         evictOne()
         stats = stats.copy(evictedCount = stats.evictedCount + 1)
         state = state.copy(entries = snapshotList())
@@ -128,6 +134,7 @@ class DictCacheHost {
     }
 
     private fun onSetCapacity(n: Int): CacheState {
+        interacted = true
         val target = if (n < MIN_CAPACITY) MIN_CAPACITY else n
         if (n < MIN_CAPACITY) {
             stats = stats.copy(invalidCount = stats.invalidCount + 1)
@@ -156,6 +163,8 @@ class DictCacheHost {
         lastLookup = null
         lastMark = DictCacheMark.PLAIN
         lastHint = null
+        interacted = false
+        degradedSeen = false
         refreshStage()
         return state
     }
@@ -174,7 +183,7 @@ class DictCacheHost {
     private fun refreshStage() {
         if (stage == DictCacheStage.Failed) return
         stage = when {
-            entries.isEmpty() -> DictCacheStage.Empty
+            !interacted -> DictCacheStage.Empty
             degradedSeen -> DictCacheStage.Degraded
             else -> DictCacheStage.Ready
         }

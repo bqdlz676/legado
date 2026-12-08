@@ -18,6 +18,9 @@ import io.legado.app.core.host.shelfmantel.ShelfmantelStats
  * - ④ loadRatio > 0.75 时 sags=true，计 sags。
  * - ⑤ 同 width+count 重复提交幂等，计 idempotent。
  * - ⑥ 四态 Ready / Degraded（clamped / sags）/ Empty（未设架长）/ Failed。
+ *
+ * 幂等口径（D5）：幂等分支只计 idempotentCount，successCount 仅非幂等路径累计；
+ * 幂等不顶掉 clamped / sags 坏标记判定。
  */
 class ShelfmantelHost {
 
@@ -131,7 +134,9 @@ class ShelfmantelHost {
             }
             else -> lastMark = ShelfmantelMark.PLAIN
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
+        if (!idempotent) {
+            stats = stats.copy(successCount = stats.successCount + 1)
+        }
         refreshStage()
         return publish()
     }
@@ -174,7 +179,9 @@ class ShelfmantelHost {
             }
             else -> lastMark = ShelfmantelMark.PLAIN
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
+        if (!idempotent) {
+            stats = stats.copy(successCount = stats.successCount + 1)
+        }
         refreshStage()
         return publish()
     }

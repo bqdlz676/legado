@@ -118,13 +118,9 @@ class ReadingbarrowHost {
         }
         loadKnown = true
 
-        // 判据⑤：连续同书数同轮径幂等，早退不改状态，避免重复累加加轮 / 钳制计数。
-        val idempotent = rawWheel != null && rawCount != null && rawCount == n
-        if (idempotent) {
-            stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-            lastMark = ReadingbarrowMark.IDEMPOTENT
-            return publish()
-        }
+        // 判据⑤：连续同书数同轮径幂等；守卫按本维 raw 入参 + 另一维未设或相等判定，
+        // 幂等不抢先于钳制 / 加轮判定，IDEMPOTENT 不顶掉 CLAMPED / NEEDS_WHEEL。
+        val idempotent = rawCount != null && rawCount == n && (rawWheel == null || rawWheel == wheelMm)
 
         val clamped = n < LOAD_MIN || n > LOAD_MAX
         loadCount = n.coerceIn(LOAD_MIN, LOAD_MAX)
@@ -148,9 +144,15 @@ class ReadingbarrowHost {
                 }
                 lastMark = ReadingbarrowMark.NEEDS_WHEEL
             }
+            idempotent -> {
+                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+                lastMark = ReadingbarrowMark.IDEMPOTENT
+            }
             else -> lastMark = ReadingbarrowMark.PLAIN
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
+        if (!idempotent) {
+            stats = stats.copy(successCount = stats.successCount + 1)
+        }
         refreshStage()
         return publish()
     }
@@ -168,13 +170,8 @@ class ReadingbarrowHost {
             return state
         }
 
-        // 判据⑤：连续同轮径同书数幂等，早退不改状态。
-        val idempotent = rawWheel != null && rawWheel == mm && rawCount != null && rawCount == loadCount
-        if (idempotent) {
-            stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-            lastMark = ReadingbarrowMark.IDEMPOTENT
-            return publish()
-        }
+        // 判据⑤：连续同轮径同书数幂等；守卫按本维 raw 入参 + 另一维未设或相等判定。
+        val idempotent = rawWheel != null && rawWheel == mm && (rawCount == null || rawCount == loadCount)
 
         val clamped = mm < WHEEL_MIN || mm > WHEEL_MAX
         wheelMm = mm.coerceIn(WHEEL_MIN, WHEEL_MAX)
@@ -199,9 +196,15 @@ class ReadingbarrowHost {
                 }
                 lastMark = ReadingbarrowMark.NEEDS_WHEEL
             }
+            idempotent -> {
+                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+                lastMark = ReadingbarrowMark.IDEMPOTENT
+            }
             else -> lastMark = ReadingbarrowMark.PLAIN
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
+        if (!idempotent) {
+            stats = stats.copy(successCount = stats.successCount + 1)
+        }
         refreshStage()
         return publish()
     }

@@ -156,6 +156,8 @@ class InktableHost {
 
     private fun onReset(): InktableState {
         state = InktableState(items = emptyList(), deskWidth = DESK_DEFAULT)
+        // T2-b：Reset 清降级锁存，回到未设态；累计统计字段保留不清零。
+        degradedSeen = false
         lastMark = InktableMark.PLAIN
         refreshStage()
         return state

@@ -124,16 +124,18 @@ class ReadinggazophylaciumHost {
         }
         chestKnown = true
 
-        // 判据⑤：连续同柜匣同锁检幂等，早退不改状态，避免重复累加失守 / 钳制计数。
-        val idempotent = rawChest != null && rawChest == n && rawCheck != null
+        val clamped = n < CHEST_MIN || n > CHEST_MAX
+        val chestClamped = n.coerceIn(CHEST_MIN, CHEST_MAX)
+        // 判据⑤：本维已设且原始入参与上一条一致才幂等；守卫不要求次维先设，
+        // 避免次维未设时重复钳制事件被误判成非幂等而重复计 clamped。
+        val idempotent = chestKnown && rawChest != null && rawChest == n
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadinggazophylaciumMark.IDEMPOTENT
             return publish()
         }
 
-        val clamped = n < CHEST_MIN || n > CHEST_MAX
-        chests = n.coerceIn(CHEST_MIN, CHEST_MAX)
+        chests = chestClamped
         rawChest = n
 
         // 判据④：锁检未上报时不据默认零值判失守；齐套后按 false→true 跃迁落账一次。
@@ -141,20 +143,20 @@ class ReadinggazophylaciumHost {
         recomputeSafety()
         val breachedNow = checkSet && lockChecks < BREACH_CHECK_GATE
         breached = breachedNow
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = ReadinggazophylaciumMark.CLAMPED
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+        }
+        if (breachedNow) {
+            degraded = true
+            if (!wasBreached) {
+                stats = stats.copy(breachedCount = stats.breachedCount + 1)
             }
-            breachedNow -> {
-                degraded = true
-                if (!wasBreached) {
-                    stats = stats.copy(breachedCount = stats.breachedCount + 1)
-                }
-                lastMark = ReadinggazophylaciumMark.BREACHED
-            }
-            else -> lastMark = ReadinggazophylaciumMark.PLAIN
+        }
+        lastMark = when {
+            clamped -> ReadinggazophylaciumMark.CLAMPED
+            breachedNow -> ReadinggazophylaciumMark.BREACHED
+            else -> ReadinggazophylaciumMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
@@ -170,16 +172,17 @@ class ReadinggazophylaciumHost {
             return reject()
         }
 
-        // 判据⑤：连续同锁检同柜匣幂等，早退不改状态。
-        val idempotent = rawCheck != null && rawCheck == k && rawChest != null
+        val clamped = k < CHECK_MIN || k > CHECK_MAX
+        val checkClamped = k.coerceIn(CHECK_MIN, CHECK_MAX)
+        // 判据⑤：本维已设且原始入参与上一条一致才幂等。
+        val idempotent = checkSet && rawCheck != null && rawCheck == k
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadinggazophylaciumMark.IDEMPOTENT
             return publish()
         }
 
-        val clamped = k < CHECK_MIN || k > CHECK_MAX
-        lockChecks = k.coerceIn(CHECK_MIN, CHECK_MAX)
+        lockChecks = checkClamped
         rawCheck = k
         checkSet = true
 
@@ -188,20 +191,20 @@ class ReadinggazophylaciumHost {
         recomputeSafety()
         val breachedNow = lockChecks < BREACH_CHECK_GATE
         breached = breachedNow
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = ReadinggazophylaciumMark.CLAMPED
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+        }
+        if (breachedNow) {
+            degraded = true
+            if (!wasBreached) {
+                stats = stats.copy(breachedCount = stats.breachedCount + 1)
             }
-            breachedNow -> {
-                degraded = true
-                if (!wasBreached) {
-                    stats = stats.copy(breachedCount = stats.breachedCount + 1)
-                }
-                lastMark = ReadinggazophylaciumMark.BREACHED
-            }
-            else -> lastMark = ReadinggazophylaciumMark.PLAIN
+        }
+        lastMark = when {
+            clamped -> ReadinggazophylaciumMark.CLAMPED
+            breachedNow -> ReadinggazophylaciumMark.BREACHED
+            else -> ReadinggazophylaciumMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

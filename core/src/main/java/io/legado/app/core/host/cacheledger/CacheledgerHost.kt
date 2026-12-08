@@ -101,6 +101,8 @@ class CacheledgerHost {
 
     private fun markInvalid(hint: String) {
         stats = stats.copy(invalidCount = stats.invalidCount + 1)
+        // T2-a：非法事件已构成一次交互，不得再被空态门控压回 Empty；Degraded 优先于空态。
+        configured = true
         hasInvalid = true
         lastMark = LedgerMark.INVALID
         lastHint = hint

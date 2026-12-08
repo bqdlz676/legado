@@ -118,13 +118,9 @@ class ReadingpronaosHost {
         }
         doorsKnown = true
 
-        // 判据⑤：连续同门同进深幂等，早退不改状态，避免重复累加拥堵 / 钳制计数。
+        // 判据⑤：连续同门同进深幂等；守卫按本维 raw 入参 + 另一维已设判定，
+        // 幂等不抢先于钳制 / 拥堵判定，IDEMPOTENT 不顶掉 CLAMPED / CONGESTED。
         val idempotent = rawDoors != null && rawDoors == n && rawDepth != null
-        if (idempotent) {
-            stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-            lastMark = PronaosMark.IDEMPOTENT
-            return publish()
-        }
 
         val clamped = n < DOORS_MIN || n > DOORS_MAX
         doors = n.coerceIn(DOORS_MIN, DOORS_MAX)
@@ -147,9 +143,15 @@ class ReadingpronaosHost {
                 }
                 lastMark = PronaosMark.CONGESTED
             }
+            idempotent -> {
+                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+                lastMark = PronaosMark.IDEMPOTENT
+            }
             else -> lastMark = PronaosMark.PLAIN
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
+        if (!idempotent) {
+            stats = stats.copy(successCount = stats.successCount + 1)
+        }
         refreshStage()
         return publish()
     }
@@ -168,13 +170,8 @@ class ReadingpronaosHost {
         }
         depthKnown = true
 
-        // 判据⑤：连续同进深同门幂等，早退不改状态。
+        // 判据⑤：连续同进深同门幂等；守卫按本维 raw 入参 + 另一维已设判定。
         val idempotent = rawDoors != null && rawDepth != null && rawDepth == v
-        if (idempotent) {
-            stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-            lastMark = PronaosMark.IDEMPOTENT
-            return publish()
-        }
 
         val clamped = v < DEPTH_MIN || v > DEPTH_MAX
         depth = v.coerceIn(DEPTH_MIN, DEPTH_MAX)
@@ -183,14 +180,18 @@ class ReadingpronaosHost {
         recomputeThroughput()
         // 拥堵由门数闸门判定：进深事件只回读快照标记，不重复累计拥堵计数，避免同态双计。
         congested = doorsKnown && doors < CONGEST_GATE
-        if (clamped) {
-            degraded = true
-            stats = stats.copy(clampedCount = stats.clampedCount + 1)
-            lastMark = PronaosMark.CLAMPED
-        } else {
-            lastMark = PronaosMark.PLAIN
+        when {
+            clamped -> {
+                degraded = true
+                stats = stats.copy(clampedCount = stats.clampedCount + 1)
+                lastMark = PronaosMark.CLAMPED
+            }
+            idempotent -> {
+                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+                lastMark = PronaosMark.IDEMPOTENT
+            }
+            else -> lastMark = PronaosMark.PLAIN
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }

@@ -167,6 +167,7 @@ class ShelfsconceHost {
         recompute()
         val needNow = book > BOOK_MIN && coverage < NEED_MORE_THRESHOLD
         needMore = needNow
+        val fullCover = book == BOOK_MIN && !clamped && !needNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
@@ -177,10 +178,13 @@ class ShelfsconceHost {
                 stats = stats.copy(needMoreCount = stats.needMoreCount + 1)
             }
         }
+        if (fullCover) {
+            stats = stats.copy(fullCoverCount = stats.fullCoverCount + 1)
+        }
         lastMark = when {
             clamped -> ShelfsconceMark.CLAMPED
             needNow -> ShelfsconceMark.NEED_MORE
-            book == BOOK_MIN -> ShelfsconceMark.FULL_COVER
+            fullCover -> ShelfsconceMark.FULL_COVER
             else -> ShelfsconceMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

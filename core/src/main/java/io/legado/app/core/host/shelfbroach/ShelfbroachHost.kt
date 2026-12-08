@@ -19,7 +19,7 @@ import kotlin.math.min
  * - ③ sharpness = min(1, (1 − |锥角−60|/120)×0.6 + 出挑/80×0.4)，钳到 [0, 1]。
  * - ④ 出挑 > 60mm 且锥角 < 45° 时 fragile=true，计 fragile。
  * - ⑤ 同角同挑幂等，计 idempotent。
- * - ⑥ Ready / Degraded（clamped / fragile）/ Empty（未设锥角）/ Failed。
+ * - ⑥ Ready / Degraded（clamped / fragile）/ Empty（两维齐套前）/ Failed。
  */
 class ShelfbroachHost {
 
@@ -94,7 +94,7 @@ class ShelfbroachHost {
     /** 当前出挑长（已钳制）。 */
     private var overhang: Float = OVERHANG_MIN
 
-    /** 是否已设锥角（判据⑥ Empty 口径）。 */
+    /** 是否已设锥角（判据⑥ 齐套口径）。 */
     private var angleKnown: Boolean = false
 
     /** 是否已设出挑；未设前不触发易折标记，避免空数据误报。 */
@@ -167,7 +167,7 @@ class ShelfbroachHost {
         if (stage == ShelfbroachStage.Failed) {
             return reject()
         }
-        // 判据⑥：未设锥角时出挑上报被拒，快照保持 Empty。
+        // 判据⑥：未设锥角时出挑上报被拒，快照保持空态。
         if (!angleKnown) {
             return reject()
         }
@@ -238,8 +238,9 @@ class ShelfbroachHost {
         if (stage == ShelfbroachStage.Failed) {
             return
         }
+        // 空态由两维已设标志（齐套）判定；齐套前钳制 / 坏标记置位不把阶段顶成 Degraded。
         stage = when {
-            !angleKnown -> ShelfbroachStage.Empty
+            !angleKnown || !overhangKnown -> ShelfbroachStage.Empty
             degraded -> ShelfbroachStage.Degraded
             else -> ShelfbroachStage.Ready
         }

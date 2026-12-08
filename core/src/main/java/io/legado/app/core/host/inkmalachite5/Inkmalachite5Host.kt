@@ -18,6 +18,8 @@ import io.legado.app.core.host.inkmalachite5.Malachite5State
  * - ④ band >= 12 时 banded=true，计 banded（11 不判）。
  * - ⑤ 同条带 / 同绿比重复下发幂等，计 idempotent，不改状态。
  * - ⑥ 四态 Ready / Degraded（clamped / banded）/ Empty（未设条带）/ Failed。
+ *
+ * 幂等口径（D5）：守卫按本维原始入参 + 已设标志比对，不拿钳制后回读值比对。
  */
 class Inkmalachite5Host {
 
@@ -83,6 +85,12 @@ class Inkmalachite5Host {
     /** 显纹判定是否已有条带 setter 成功回读；首字段未配给时默认值不参与从属判定。 */
     private var bandedSet: Boolean = false
 
+    /** 上一条原始条带；幂等守卫按 raw 入参比对（判据⑤）。 */
+    private var lastRawBand: Int? = null
+
+    /** 上一条原始绿比；幂等守卫按 raw 入参比对（判据⑤）。 */
+    private var lastRawGreen: Float? = null
+
     /** 降级置位：发生过 clamped / banded 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -100,8 +108,7 @@ class Inkmalachite5Host {
         if (stage == Inkmalachite5Stage.Failed) {
             return reject()
         }
-        val stored = band
-        if (bandSet && stored != null && raw == stored) {
+        if (bandSet && lastRawBand != null && raw == lastRawBand) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = Inkmalachite5Mark.IDEMPOTENT
             refreshStage()
@@ -112,6 +119,7 @@ class Inkmalachite5Host {
         band = raw.coerceIn(BAND_MIN, BAND_MAX)
         bandSet = true
         bandedSet = true
+        lastRawBand = raw
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
@@ -145,7 +153,7 @@ class Inkmalachite5Host {
             fail("绿比含非有限浮点值：$raw")
             return state
         }
-        if (greenSet && raw == green) {
+        if (greenSet && lastRawGreen != null && raw == lastRawGreen) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = Inkmalachite5Mark.IDEMPOTENT
             refreshStage()
@@ -154,6 +162,7 @@ class Inkmalachite5Host {
         val clamped = raw < GREEN_MIN || raw > GREEN_MAX
         green = raw.coerceIn(GREEN_MIN, GREEN_MAX)
         greenSet = true
+        lastRawGreen = raw
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
@@ -170,6 +179,8 @@ class Inkmalachite5Host {
         bandSet = false
         greenSet = false
         bandedSet = false
+        lastRawBand = null
+        lastRawGreen = null
         degraded = false
         reason = null
         stage = Inkmalachite5Stage.Empty

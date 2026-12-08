@@ -4,6 +4,9 @@ package io.legado.app.core.host.syncpush
  * 推前打包状态机（纯 JVM，可单测）。
  * ① 晚于 lastSyncedMs 进待推批次；② knownKeys 分新增/改动；③ 不晚于则已同步；
  * ④ 空标识/负时刻/重复标识剔除；⑤ 恰等时刻视为已同步；⑥ 四态，剔除过即 Degraded。
+ *
+ * 状态口径（D3）：Empty 只表示尚未被接受处理过的打包事件；一旦处理过 Pack，
+ * 即使条目全被剔除/已同步，也不得再用「待推为空」隐式压回 Empty；出现剔除即 Degraded。
  */
 class SyncpushHost {
 
@@ -25,7 +28,10 @@ class SyncpushHost {
     var stats: PushStats = PushStats.Empty
         private set
 
-    private var configured: Boolean = false
+    /** 是否已有被接受处理的打包事件；Empty 以显式交互标志判定，而非待推计数为零。 */
+    private var interacted: Boolean = false
+
+    /** 本会话出现过被剔除条目（坏标记）；置位后保持 Degraded，Reset 才清。 */
     private var hasInvalid: Boolean = false
 
     fun dispatch(event: PushEvent): PushState {
@@ -46,6 +52,7 @@ class SyncpushHost {
             reason = "clock-not-positive"
             return state
         }
+        interacted = true
         val valid = mutableListOf<PushEntry>()
         val seen = mutableSetOf<String>()
         var invalid = 0
@@ -85,7 +92,6 @@ class SyncpushHost {
             changedCount = stats.changedCount + changedCount,
             alreadySyncedCount = stats.alreadySyncedCount + synced,
         )
-        configured = true
         state = PushState(true, pending, pending.size, synced)
         lastMark = if (changedCount > 0) PushMark.CHANGED else PushMark.NEW
         lastHint = ""
@@ -103,7 +109,7 @@ class SyncpushHost {
 
     private fun onReset(): PushState {
         state = PushState(false, emptyList(), 0, 0)
-        configured = false
+        interacted = false
         hasInvalid = false
         reason = ""
         lastMark = PushMark.PLAIN
@@ -115,7 +121,7 @@ class SyncpushHost {
     private fun refreshStage() {
         if (stage == PushStage.Failed) return
         stage = when {
-            !configured || state.pending.isEmpty() && state.alreadySynced == 0 -> PushStage.Empty
+            !interacted -> PushStage.Empty
             hasInvalid -> PushStage.Degraded
             else -> PushStage.Ready
         }

@@ -18,6 +18,8 @@ import io.legado.app.core.host.inksmaltblue2.Smaltblue2State
  * - ④ cobaltRatio > 0.85f 时 gritty=true，计 gritty（0.85 不判）。
  * - ⑤ 归一后同一规格重复下发幂等，计 idempotent，不改状态。
  * - ⑥ 四态 Ready / Degraded（clamped / gritty）/ Empty（未设研磨）/ Failed；未设研磨时钴比动作被拒。
+ *
+ * 幂等口径（D5）：守卫按本维原始入参 + 已设标志比对，不拿钳制后回读值比对。
  */
 class InkSmaltblue2Host {
 
@@ -92,6 +94,12 @@ class InkSmaltblue2Host {
     /** 当前是否粗砺。 */
     private var gritty: Boolean = false
 
+    /** 上一条原始研磨度；幂等守卫按 raw 入参比对（判据⑤）。 */
+    private var lastRawMill: Int? = null
+
+    /** 上一条原始钴比；幂等守卫按 raw 入参比对（判据⑤）。 */
+    private var lastRawCobalt: Float? = null
+
     /** 降级置位：发生过 clamped / gritty 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -110,16 +118,16 @@ class InkSmaltblue2Host {
             return reject()
         }
         val clamped = n < MILL_MIN || n > MILL_MAX
-        val millClamped = n.coerceIn(MILL_MIN, MILL_MAX)
-        // 判据⑤：归一后与当前规格完全相同则幂等，不改状态。
-        if (millSet && mill == millClamped && cobalt == this.cobalt) {
+        // 判据⑤：本维 raw 入参 + 两维已设标志才判幂等。
+        if (millSet && lastRawMill != null && n == lastRawMill && cobaltSet) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = Inksmaltblue2Mark.IDEMPOTENT
             refreshStage()
             return publish()
         }
-        mill = millClamped
+        mill = n.coerceIn(MILL_MIN, MILL_MAX)
         millSet = true
+        lastRawMill = n
         val wasGritty = gritty
         recompute()
         if (clamped) {
@@ -155,16 +163,16 @@ class InkSmaltblue2Host {
             return reject()
         }
         val clamped = v < COBALT_MIN || v > COBALT_MAX
-        val cobaltClamped = v.coerceIn(COBALT_MIN, COBALT_MAX)
-        // 判据⑤：归一后规格完全相同才幂等。
-        if (cobaltSet && cobalt == cobaltClamped && mill == this.mill) {
+        // 判据⑤：本维 raw 入参 + 两维已设标志才判幂等。
+        if (cobaltSet && lastRawCobalt != null && v == lastRawCobalt && millSet) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = Inksmaltblue2Mark.IDEMPOTENT
             refreshStage()
             return publish()
         }
-        cobalt = cobaltClamped
+        cobalt = v.coerceIn(COBALT_MIN, COBALT_MAX)
         cobaltSet = true
+        lastRawCobalt = v
         val wasGritty = gritty
         recompute()
         if (clamped) {
@@ -214,6 +222,8 @@ class InkSmaltblue2Host {
         cobaltSet = false
         vitreous = 0f
         gritty = false
+        lastRawMill = null
+        lastRawCobalt = null
         degraded = false
         stage = Inksmaltblue2Stage.Empty
         reason = null

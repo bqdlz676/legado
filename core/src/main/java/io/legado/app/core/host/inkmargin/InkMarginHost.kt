@@ -68,6 +68,9 @@ class InkMarginHost {
     /** 当前 base；null 表示未设置（Empty 判据⑥）。 */
     private var base: Float? = null
 
+    /** 上一条原始 base；判据⑤幂等比对用 raw 入参，不用钳后值。 */
+    private var rawBase: Float? = null
+
     /** 当前批注态。 */
     private var annotated: Boolean = false
 
@@ -93,9 +96,8 @@ class InkMarginHost {
             fail("基础墨边非有限值：$value")
             return state
         }
-        // 判据⑤：与当前相同则幂等，不下发新状态。
-        val current = base
-        if (current != null && value == current) {
+        // 判据⑤：与上一条 raw 入参相同则幂等，不下发新状态；守卫用 raw，不用钳后值。
+        if (rawBase != null && value == rawBase) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = MarginRole.IDEMPOTENT
             return state
@@ -104,6 +106,7 @@ class InkMarginHost {
         val nextBase = value.coerceIn(BASE_MIN, BASE_MAX)
         val margins = marginsFor(nextBase, annotated)
         base = nextBase
+        rawBase = value
         if (baseClamped || margins.third) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
@@ -121,12 +124,14 @@ class InkMarginHost {
         val changed = flag != annotated
         annotated = flag
         val current = base
-        val edgeClamped = if (current == null) {
+        // 空态（base 未设）下的批注切换不置降级锁存、不计 toggled，避免污染后续落定的 Ready。
+        val settled = current != null
+        val edgeClamped = if (!settled) {
             false
         } else {
             marginsFor(current, flag).third
         }
-        if (changed) {
+        if (changed && settled) {
             degraded = true
             stats = stats.copy(toggledCount = stats.toggledCount + 1)
             lastMark = MarginRole.TOGGLED
@@ -144,6 +149,7 @@ class InkMarginHost {
 
     private fun onReset(): InkMarginState {
         base = null
+        rawBase = null
         annotated = false
         degraded = false
         stage = MarginStage.Empty

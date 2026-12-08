@@ -108,12 +108,8 @@ class ReadinglintelHost {
 
         val clamped = h < LINTEL_MIN || h > LINTEL_MAX
         val lintelClamped = h.coerceIn(LINTEL_MIN, LINTEL_MAX)
-        // 判据⑤：归一后与当前规格完全相同则幂等，不改状态。
-        if (lintelSet && lintel == lintelClamped && book == this.book) {
-            stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-            lastMark = ReadinglintelMark.IDEMPOTENT
-            return publish()
-        }
+        // 判据⑤：归一后与当前规格完全相同则幂等；幂等不抢先于钳制 / 调整判定。
+        val idempotent = lintelSet && lintel == lintelClamped && book == this.book
 
         lintel = lintelClamped
         lintelSet = true
@@ -122,22 +118,28 @@ class ReadinglintelHost {
         // 判据④：书高维未上报时不按默认零值复合误判需调整；齐套后按 false→true 跃迁落账一次。
         val adjustNow = bookSet && clearance < ADJUST_THRESHOLD
         adjust = adjustNow
-        if (clamped) {
-            degraded = true
-            stats = stats.copy(clampedCount = stats.clampedCount + 1)
-        }
-        if (adjustNow) {
-            degraded = true
-            if (!wasAdjust) {
-                stats = stats.copy(adjustCount = stats.adjustCount + 1)
+        when {
+            clamped -> {
+                degraded = true
+                stats = stats.copy(clampedCount = stats.clampedCount + 1)
+                lastMark = ReadinglintelMark.CLAMPED
             }
+            adjustNow -> {
+                degraded = true
+                if (!wasAdjust) {
+                    stats = stats.copy(adjustCount = stats.adjustCount + 1)
+                }
+                lastMark = ReadinglintelMark.ADJUST
+            }
+            idempotent -> {
+                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+                lastMark = ReadinglintelMark.IDEMPOTENT
+            }
+            else -> lastMark = ReadinglintelMark.PLAIN
         }
-        lastMark = when {
-            clamped -> ReadinglintelMark.CLAMPED
-            adjustNow -> ReadinglintelMark.ADJUST
-            else -> ReadinglintelMark.PLAIN
+        if (!idempotent) {
+            stats = stats.copy(successCount = stats.successCount + 1)
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }
@@ -157,12 +159,8 @@ class ReadinglintelHost {
 
         val clamped = h < BOOK_MIN || h > BOOK_MAX
         val bookClamped = h.coerceIn(BOOK_MIN, BOOK_MAX)
-        // 判据⑤：归一后规格完全相同才幂等。
-        if (lintelSet && book == bookClamped && lintel == this.lintel) {
-            stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-            lastMark = ReadinglintelMark.IDEMPOTENT
-            return publish()
-        }
+        // 判据⑤：归一后规格完全相同才幂等；幂等不抢先于钳制 / 调整判定。
+        val idempotent = lintelSet && book == bookClamped && lintel == this.lintel
 
         book = bookClamped
         bookSet = true
@@ -170,22 +168,25 @@ class ReadinglintelHost {
         recompute()
         val adjustNow = clearance < ADJUST_THRESHOLD
         adjust = adjustNow
-        if (clamped) {
-            degraded = true
-            stats = stats.copy(clampedCount = stats.clampedCount + 1)
-        }
-        if (adjustNow) {
-            degraded = true
-            if (!wasAdjust) {
-                stats = stats.copy(adjustCount = stats.adjustCount + 1)
+        when {
+            clamped -> {
+                degraded = true
+                stats = stats.copy(clampedCount = stats.clampedCount + 1)
+                lastMark = ReadinglintelMark.CLAMPED
             }
+            adjustNow -> {
+                degraded = true
+                if (!wasAdjust) {
+                    stats = stats.copy(adjustCount = stats.adjustCount + 1)
+                }
+                lastMark = ReadinglintelMark.ADJUST
+            }
+            idempotent -> {
+                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+                lastMark = ReadinglintelMark.IDEMPOTENT
+            }
+            else -> lastMark = ReadinglintelMark.PLAIN
         }
-        lastMark = when {
-            clamped -> ReadinglintelMark.CLAMPED
-            adjustNow -> ReadinglintelMark.ADJUST
-            else -> ReadinglintelMark.PLAIN
-        }
-        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }

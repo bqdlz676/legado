@@ -117,13 +117,9 @@ class InkindigotineHost {
         }
         pigmentKnown = true
 
-        // 判据⑤：连续同色素同酸碱度幂等，早退不改状态，避免重复累加泛灰 / 钳制计数。
+        // 判据⑤：连续同色素同酸碱度幂等；守卫按本维 raw 入参 + 另一维已设判定，
+        // 幂等不抢先于钳制判定，IDEMPOTENT 不顶掉 CLAMPED。
         val idempotent = rawPigment != null && rawPigment == v && rawVat != null
-        if (idempotent) {
-            stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-            lastMark = InkindigotineMark.IDEMPOTENT
-            return publish()
-        }
 
         val clamped = v < PIGMENT_MIN || v > PIGMENT_MAX
         pigment = v.coerceIn(PIGMENT_MIN, PIGMENT_MAX)
@@ -132,14 +128,21 @@ class InkindigotineHost {
         recomputeDepth()
         // 泛灰由酸碱度闸门判定：色素事件只回读快照标记，不重复累计泛灰计数，避免同态双计。
         greyed = vatKnown && vat < GREY_GATE
-        if (clamped) {
-            degraded = true
-            stats = stats.copy(clampedCount = stats.clampedCount + 1)
-            lastMark = InkindigotineMark.CLAMPED
-        } else {
-            lastMark = InkindigotineMark.PLAIN
+        when {
+            clamped -> {
+                degraded = true
+                stats = stats.copy(clampedCount = stats.clampedCount + 1)
+                lastMark = InkindigotineMark.CLAMPED
+            }
+            idempotent -> {
+                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+                lastMark = InkindigotineMark.IDEMPOTENT
+            }
+            else -> lastMark = InkindigotineMark.PLAIN
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
+        if (!idempotent) {
+            stats = stats.copy(successCount = stats.successCount + 1)
+        }
         refreshStage()
         return publish()
     }
@@ -158,13 +161,8 @@ class InkindigotineHost {
         }
         vatKnown = true
 
-        // 判据⑤：连续同酸碱度同色素幂等，早退不改状态。
+        // 判据⑤：连续同酸碱度同色素幂等；守卫按本维 raw 入参 + 另一维已设判定。
         val idempotent = rawPigment != null && rawVat != null && rawVat == v
-        if (idempotent) {
-            stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-            lastMark = InkindigotineMark.IDEMPOTENT
-            return publish()
-        }
 
         val clamped = v < VAT_MIN || v > VAT_MAX
         vat = v.coerceIn(VAT_MIN, VAT_MAX)
@@ -187,9 +185,12 @@ class InkindigotineHost {
                 }
                 lastMark = InkindigotineMark.GREYED
             }
+            idempotent -> {
+                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+                lastMark = InkindigotineMark.IDEMPOTENT
+            }
             else -> lastMark = InkindigotineMark.PLAIN
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }

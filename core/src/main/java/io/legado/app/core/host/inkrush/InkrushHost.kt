@@ -104,40 +104,42 @@ class InkrushHost {
         if (stage == InkrushStage.Failed) {
             return reject()
         }
-        clumpsKnown = true
 
-        // 判据⑤：连续同簇数同墨势幂等，早退不改状态，避免重复累加倒伏 / 钳制计数。
-        val idempotent = rawClumps != null && rawClumps == n && rawMomentum != null && rawMomentum == momentum
+        val clamped = n < CLUMPS_MIN || n > CLUMPS_MAX
+        val clumpsClamped = n.coerceIn(CLUMPS_MIN, CLUMPS_MAX)
+        // 判据⑤：本维已设且原始入参与上一条一致才幂等；守卫排在钳制 / 坏标记判定之后，
+        // 幂等标记不得顶掉 clamped / lodged。
+        val idempotent = clumpsKnown && rawClumps != null && rawClumps == n
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InkrushMark.IDEMPOTENT
             return publish()
         }
 
-        val clamped = n < CLUMPS_MIN || n > CLUMPS_MAX
-        clumps = n.coerceIn(CLUMPS_MIN, CLUMPS_MAX)
+        clumps = clumpsClamped
         rawClumps = n
         rawMomentum = momentum
+        clumpsKnown = true
 
         // 判据④：墨势未上报时不据默认零值判倒伏；齐套后按 false→true 跃迁落账一次。
         val wasLodged = lodged
         recomputeUpright()
         val lodgedNow = momentumSet && upright < LODGED
         lodged = lodgedNow
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = InkrushMark.CLAMPED
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+        }
+        if (lodgedNow) {
+            degraded = true
+            if (!wasLodged) {
+                stats = stats.copy(lodgedCount = stats.lodgedCount + 1)
             }
-            lodgedNow -> {
-                degraded = true
-                if (!wasLodged) {
-                    stats = stats.copy(lodgedCount = stats.lodgedCount + 1)
-                }
-                lastMark = InkrushMark.LODGED
-            }
-            else -> lastMark = InkrushMark.PLAIN
+        }
+        lastMark = when {
+            clamped -> InkrushMark.CLAMPED
+            lodgedNow -> InkrushMark.LODGED
+            else -> InkrushMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
@@ -157,16 +159,17 @@ class InkrushHost {
             return state
         }
 
-        // 判据⑤：连续同墨势同簇数幂等，早退不改状态。
-        val idempotent = rawClumps != null && rawMomentum != null && rawMomentum == m
+        val clamped = m < MOMENTUM_MIN || m > MOMENTUM_MAX
+        val momentumClamped = m.coerceIn(MOMENTUM_MIN, MOMENTUM_MAX)
+        // 判据⑤：本维已设且原始入参与上一条一致才幂等；早退排在钳制 / 坏标记判定之后。
+        val idempotent = momentumSet && rawMomentum != null && rawMomentum == m
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InkrushMark.IDEMPOTENT
             return publish()
         }
 
-        val clamped = m < MOMENTUM_MIN || m > MOMENTUM_MAX
-        momentum = m.coerceIn(MOMENTUM_MIN, MOMENTUM_MAX)
+        momentum = momentumClamped
         rawMomentum = m
         momentumSet = true
 
@@ -175,20 +178,20 @@ class InkrushHost {
         recomputeUpright()
         val lodgedNow = upright < LODGED
         lodged = lodgedNow
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = InkrushMark.CLAMPED
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+        }
+        if (lodgedNow) {
+            degraded = true
+            if (!wasLodged) {
+                stats = stats.copy(lodgedCount = stats.lodgedCount + 1)
             }
-            lodgedNow -> {
-                degraded = true
-                if (!wasLodged) {
-                    stats = stats.copy(lodgedCount = stats.lodgedCount + 1)
-                }
-                lastMark = InkrushMark.LODGED
-            }
-            else -> lastMark = InkrushMark.PLAIN
+        }
+        lastMark = when {
+            clamped -> InkrushMark.CLAMPED
+            lodgedNow -> InkrushMark.LODGED
+            else -> InkrushMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

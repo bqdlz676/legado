@@ -57,8 +57,11 @@ class RibbonplaceHost {
     /** 已校验的章节锚点表。 */
     private val anchors: MutableList<Int> = mutableListOf()
 
-    /** 是否已有过落点。 */
+    /** 是否已有过落点（快照回读口径）。 */
     private var hasResult: Boolean = false
+
+    /** 显式交互标志：已有过被接受的 Drop / SetAnchors；空态只由该标志判定，不用计数==0 隐式判空。 */
+    private var interacted: Boolean = false
 
     /** 最近一次落点结果。 */
     private var lastResult: PlaceResult = PlaceResult(0, -1, false, 0, 0)
@@ -103,6 +106,8 @@ class RibbonplaceHost {
         val invalid = filtered.size != raw.size
         anchors.clear()
         anchors.addAll(filtered)
+        // 被接受的锚点事件置交互标志；钳制 / 坏标记造成的 Degraded 不得被空态门控压成 Empty。
+        interacted = true
         if (invalid) {
             degraded = true
             stats = stats.copy(invalidCount = stats.invalidCount + 1)
@@ -144,6 +149,7 @@ class RibbonplaceHost {
 
         lastResult = result
         hasResult = true
+        interacted = true
         if (posClamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
@@ -177,6 +183,7 @@ class RibbonplaceHost {
         pageH = 0
         anchors.clear()
         hasResult = false
+        interacted = false
         lastResult = PlaceResult(0, -1, false, 0, 0)
         degraded = false
         stage = RibbonplaceStage.Empty
@@ -190,7 +197,7 @@ class RibbonplaceHost {
             return
         }
         stage = when {
-            !hasResult -> RibbonplaceStage.Empty
+            !interacted -> RibbonplaceStage.Empty
             degraded -> RibbonplaceStage.Degraded
             else -> RibbonplaceStage.Ready
         }

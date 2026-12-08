@@ -20,6 +20,10 @@ import io.legado.app.core.host.shelfglow.ShelfglowStats
  * - 判据④：Select 越界被拒，计 rejected；
  * - 判据⑤：选中索引变化时所有 intensity 重算，计 reflowed；
  * - 判据⑥：Ready 常规；Degraded 有 clamped / reflowed；Empty 无书；Failed 保留位。
+ *
+ * 空态口径（D3/T2-a）：Empty 只由「尚无被接受落定事件」的显式交互标志判定，
+ * 不用光斑列表为空隐式判空；已交互后出现的 Degraded 不得被空态门控压回 Empty；
+ * Reset 清交互标志与降级锁存。
  */
 class ShelfglowHost {
 
@@ -39,7 +43,10 @@ class ShelfglowHost {
     var stats: ShelfglowStats = ShelfglowStats.Empty
         private set
 
-    /** 是否出现过 clamped / reflowed；一旦出现持续保持 Degraded。 */
+    /** 是否已有被接受落定的事件；Empty 口径用交互标志，而非光斑计数 == 0。 */
+    private var interacted: Boolean = false
+
+    /** 是否出现过 clamped / reflowed；一旦出现持续保持 Degraded，Reset 才清。 */
     private var degradedSeen: Boolean = false
 
     /** 事件入口；事件总数无条件累计。 */
@@ -65,6 +72,7 @@ class ShelfglowHost {
         val selected = if (state.selectedIndex in 0 until count) state.selectedIndex else 0
         val spots = buildSpots(count, selected)
         state = ShelfglowState(spots = spots, selectedIndex = selected)
+        interacted = true
         lastMark = ShelfglowMark.PLAIN
         refreshStage()
         return state
@@ -80,6 +88,7 @@ class ShelfglowHost {
         }
         // 选中未变：幂等，不触发重算。
         if (index == state.selectedIndex) {
+            interacted = true
             lastMark = ShelfglowMark.PLAIN
             refreshStage()
             return state
@@ -87,6 +96,7 @@ class ShelfglowHost {
         // 判据⑤：选中变化，全部光斑强度按新选中重算。
         val spots = buildSpots(state.spots.size, index)
         state = ShelfglowState(spots = spots, selectedIndex = index)
+        interacted = true
         lastMark = ShelfglowMark.REFLOWED
         degradedSeen = true
         stats = stats.copy(reflowedCount = stats.reflowedCount + 1)
@@ -96,6 +106,8 @@ class ShelfglowHost {
 
     private fun onReset(): ShelfglowState {
         state = ShelfglowState(spots = emptyList(), selectedIndex = -1)
+        interacted = false
+        degradedSeen = false
         lastMark = ShelfglowMark.PLAIN
         refreshStage()
         return state
@@ -111,11 +123,11 @@ class ShelfglowHost {
         }
     }
 
-    /** 按书册有无与降级标记落四态；统计累计值不在复位时清零。 */
+    /** 按交互标志与降级标记落四态；统计累计值不在复位时清零。 */
     private fun refreshStage() {
         stage = when {
+            !interacted -> ShelfglowStage.Empty
             degradedSeen -> ShelfglowStage.Degraded
-            state.spots.isEmpty() -> ShelfglowStage.Empty
             else -> ShelfglowStage.Ready
         }
     }

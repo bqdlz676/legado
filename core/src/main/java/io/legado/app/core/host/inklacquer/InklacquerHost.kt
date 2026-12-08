@@ -113,8 +113,9 @@ class InklacquerHost {
 
         val clamped = n < COAT_MIN || n > COAT_MAX
         val coatClamped = n.coerceIn(COAT_MIN, COAT_MAX)
-        // 判据⑤：归一后与当前规格完全相同则幂等，不改状态。
-        if (coatSet && coat == coatClamped && polish == this.polish) {
+        // 判据⑤：本维已设且归一后与当前规格相同才幂等；守卫排在钳制判定之后，
+        // 幂等标记不得顶掉 clamped / polishAgain。
+        if (coatSet && coat == coatClamped) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InklacquerMark.IDEMPOTENT
             return publish()
@@ -158,8 +159,9 @@ class InklacquerHost {
 
         val clamped = n < POLISH_MIN || n > POLISH_MAX
         val polishClamped = n.coerceIn(POLISH_MIN, POLISH_MAX)
-        // 判据⑤：归一后规格完全相同才幂等。
-        if (coatSet && polish == polishClamped && coat == this.coat) {
+        // 判据⑤：本维已设（polishSet）且归一后规格相同才幂等；缺 polishSet 时
+        // 默认零值会把首次水磨 / 再次钳制误判成幂等，吞掉坏账与钳制计数。
+        if (polishSet && polish == polishClamped) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InklacquerMark.IDEMPOTENT
             return publish()

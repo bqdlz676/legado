@@ -4,8 +4,7 @@ import kotlin.math.min
 
 /**
  * 环柱廊院状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，柱列 / 院宽钳制、
- * 通畅度折算与遮光判定收口在本类，接线侧只能发事件不能就地改状态；适用条件：不依赖
- * 系统时钟、不碰平台类型）。
+ * 通畅度折算与遮光判定收口在本类，接线侧只能发事件不能就地改状态；适用条件：不依赖系统时钟、不碰平台类型）。
  *
  * 迁移要点（对应派单判据）：
  * - ① columns 钳到 [4, 96]，越界计 clamped。
@@ -116,13 +115,9 @@ class ReadingperistyliumHost {
         }
         columnsKnown = true
 
-        // 判据⑤：连续同柱列同院宽幂等，早退不改状态，避免重复累加遮光 / 钳制计数。
+        // 判据⑤：连续同柱列同院宽幂等；守卫按本维 raw 入参 + 另一维已设判定，
+        // 幂等不抢先于钳制判定，IDEMPOTENT 不顶掉 CLAMPED。
         val idempotent = rawColumns != null && rawColumns == n && rawCourt != null
-        if (idempotent) {
-            stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-            lastMark = ReadingperistyliumMark.IDEMPOTENT
-            return publish()
-        }
 
         val clamped = n < COL_MIN || n > COL_MAX
         columns = n.coerceIn(COL_MIN, COL_MAX)
@@ -131,14 +126,21 @@ class ReadingperistyliumHost {
         recomputeCirculation()
         // 遮光由院宽闸门判定：柱列事件只回读快照标记，不重复累计遮光计数，避免同态双计。
         shaded = courtKnown && court < SHADE_GATE
-        if (clamped) {
-            degraded = true
-            stats = stats.copy(clampedCount = stats.clampedCount + 1)
-            lastMark = ReadingperistyliumMark.CLAMPED
-        } else {
-            lastMark = ReadingperistyliumMark.PLAIN
+        when {
+            clamped -> {
+                degraded = true
+                stats = stats.copy(clampedCount = stats.clampedCount + 1)
+                lastMark = ReadingperistyliumMark.CLAMPED
+            }
+            idempotent -> {
+                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+                lastMark = ReadingperistyliumMark.IDEMPOTENT
+            }
+            else -> lastMark = ReadingperistyliumMark.PLAIN
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
+        if (!idempotent) {
+            stats = stats.copy(successCount = stats.successCount + 1)
+        }
         refreshStage()
         return publish()
     }
@@ -157,13 +159,8 @@ class ReadingperistyliumHost {
         }
         courtKnown = true
 
-        // 判据⑤：连续同院宽同柱列幂等，早退不改状态。
+        // 判据⑤：连续同院宽同柱列幂等；守卫按本维 raw 入参 + 另一维已设判定。
         val idempotent = rawColumns != null && rawCourt != null && rawCourt == v
-        if (idempotent) {
-            stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-            lastMark = ReadingperistyliumMark.IDEMPOTENT
-            return publish()
-        }
 
         val clamped = v < COURT_MIN || v > COURT_MAX
         court = v.coerceIn(COURT_MIN, COURT_MAX)
@@ -186,9 +183,12 @@ class ReadingperistyliumHost {
                 }
                 lastMark = ReadingperistyliumMark.SHADED
             }
+            idempotent -> {
+                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+                lastMark = ReadingperistyliumMark.IDEMPOTENT
+            }
             else -> lastMark = ReadingperistyliumMark.PLAIN
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }

@@ -91,6 +91,12 @@ class ReadingbalconyHost {
     /** 当前是否不安全。 */
     private var unsafe: Boolean = false
 
+    /** 上一条原始出挑深度；判据⑤幂等比对用 raw 入参，不用钳后值。 */
+    private var rawCantilever: Float? = null
+
+    /** 上一条原始栏高；判据⑤幂等比对用 raw 入参，不用钳后值。 */
+    private var rawRail: Float? = null
+
     /** 降级置位：发生过 clamped / unsafe 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -115,14 +121,18 @@ class ReadingbalconyHost {
 
         val clamped = dp < CANTILEVER_MIN || dp > CANTILEVER_MAX
         val cantilever = dp.coerceIn(CANTILEVER_MIN, CANTILEVER_MAX)
-        // 判据⑤：归一后与当前规格完全相同则幂等，不改状态。
-        if (cantileverSet && cantilever == cantileverDp && railHeightDp == this.railHeightDp) {
+        // 判据⑤：两维均已设且 raw 入参与上一条一致才幂等；守卫用 raw + 已设标志，
+        // 不用钳后值比对，避免首次越界被钳回默认值时被误判幂等而吞掉钳制计数。
+        if (cantileverSet && railSet && rawCantilever != null && rawCantilever == dp &&
+            rawRail != null && rawRail == railHeightDp
+        ) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingbalconyMark.IDEMPOTENT
             return publish()
         }
 
         cantileverDp = cantilever
+        rawCantilever = dp
         cantileverSet = true
         recompute()
         // 判据④：次维栏高未上报时不据默认零值判不安全；齐套后按 false→true 跃迁落账一次。
@@ -160,14 +170,18 @@ class ReadingbalconyHost {
 
         val clamped = dp < RAIL_MIN || dp > RAIL_MAX
         val rail = dp.coerceIn(RAIL_MIN, RAIL_MAX)
-        // 判据⑤：归一后规格完全相同才幂等。
-        if (cantileverSet && rail == railHeightDp && cantileverDp == this.cantileverDp) {
+        // 判据⑤：两维均已设且 raw 入参与上一条一致才幂等；守卫用 raw + 已设标志，
+        // 不用钳后值比对，避免首次越界被钳回默认值时被误判幂等而吞掉钳制计数。
+        if (cantileverSet && railSet && rawRail != null && rawRail == dp &&
+            rawCantilever != null && rawCantilever == cantileverDp
+        ) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingbalconyMark.IDEMPOTENT
             return publish()
         }
 
         railHeightDp = rail
+        rawRail = dp
         railSet = true
         recompute()
         val wasUnsafe = unsafe
@@ -205,6 +219,8 @@ class ReadingbalconyHost {
         railHeightDp = 0f
         daylight = 0f
         unsafe = false
+        rawCantilever = null
+        rawRail = null
         degraded = false
         stage = ReadingbalconyStage.Empty
         reason = null

@@ -16,7 +16,7 @@ import io.legado.app.core.host.readinghud.ReadingHudStats
  * - 电量钳到 [0, 100]，≤15 自动切 LOW_BATTERY 记 autoLow；
  * - 样式只接受 MINIMAL / FULL / LOW_BATTERY，其余回落 MINIMAL 记 invalid；
  * - LOW_BATTERY 态 Toggle 被忽略，HUD 保持常显；
- * - 三态 Ready / Degraded(有 clamped/autoLow/invalid) / Empty / Failed。
+ * - 三态 Ready / Degraded(有 clamped/autoLow/invalid) / Empty(尚无被接受事件) / Failed。
  */
 class ReadingHudHost {
 
@@ -43,6 +43,9 @@ class ReadingHudHost {
     /** 只读累计统计，不参与判定。 */
     var stats: ReadingHudStats = ReadingHudStats.Empty
         private set
+
+    /** 是否已有被接受落定的事件；Empty 以「尚未交互」为口径，而非目录读数是否为零。 */
+    private var interacted: Boolean = false
 
     /** 是否曾出现钳制 / 自动低电 / 非法样式：Degraded 靠这个标志判。 */
     private var degraded: Boolean = false
@@ -71,6 +74,7 @@ class ReadingHudHost {
             stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
             return state
         }
+        interacted = true
         val clampedPage = page.coerceIn(1, totalPages)
         val wasClamped = clampedPage != page
         val percent = ((clampedPage.toFloat() / totalPages.toFloat()) * 100f).toInt() / 100.0f
@@ -96,6 +100,7 @@ class ReadingHudHost {
     }
 
     private fun onClock(text: String): HudState {
+        interacted = true
         state = state.copy(info = state.info.copy(clockText = text))
         lastMark = HudMark.PLAIN
         lastHint = null
@@ -103,6 +108,7 @@ class ReadingHudHost {
     }
 
     private fun onBattery(pct: Int): HudState {
+        interacted = true
         val effective = pct.coerceIn(MIN_BATTERY, MAX_BATTERY)
         val wasClamped = effective != pct
         state = state.copy(info = state.info.copy(battery = effective))
@@ -134,6 +140,7 @@ class ReadingHudHost {
             stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
             return state
         }
+        interacted = true
         state = state.copy(visible = !state.visible)
         lastMark = HudMark.PLAIN
         lastHint = null
@@ -141,6 +148,7 @@ class ReadingHudHost {
     }
 
     private fun onSetStyle(s: String): HudState {
+        interacted = true
         if (s in ALLOWED_STYLES) {
             state = state.copy(style = s)
             lastMark = HudMark.PLAIN
@@ -163,6 +171,8 @@ class ReadingHudHost {
             visible = true,
             style = STYLE_MINIMAL,
         )
+        interacted = false
+        degraded = false
         stage = HudStage.Empty
         lastMark = HudMark.PLAIN
         lastHint = null
@@ -170,8 +180,10 @@ class ReadingHudHost {
     }
 
     private fun recomputeStage() {
+        // Empty 只表示尚无被接受事件；已交互后出现 clamped/autoLow/invalid 即落 Degraded，
+        // 空态判定不得抢占降级判定。
         stage = when {
-            state.info.totalPages <= 0 -> HudStage.Empty
+            !interacted -> HudStage.Empty
             degraded -> HudStage.Degraded
             else -> HudStage.Ready
         }

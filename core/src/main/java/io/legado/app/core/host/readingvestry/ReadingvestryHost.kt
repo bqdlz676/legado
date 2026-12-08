@@ -18,7 +18,7 @@ import kotlin.math.min
  * - ③ preciousness = min(1, 册数/120×0.4 + 等级/5×0.6)，钳到 [0, 1]。
  * - ④ 等级 ≤ 1 且册数 > 80 时 mouldy=true，计 mouldy。
  * - ⑤ 同册同级幂等，计 idempotent。
- * - ⑥ Ready / Degraded（clamped / mouldy）/ Empty（未设册函）/ Failed。
+ * - ⑥ Ready / Degraded（clamped / mouldy）/ Empty（册函与密存尚未双设）/ Failed。
  */
 class ReadingvestryHost {
 
@@ -90,7 +90,7 @@ class ReadingvestryHost {
     /** 当前密存等级（已钳制）。 */
     private var seal: Int = SEAL_MIN
 
-    /** 是否已设册函（判据⑥ Empty 口径）。 */
+    /** 是否已设册函（判据⑥：等级事件的乱序门槛）。 */
     private var codexKnown: Boolean = false
 
     /** 是否已设等级；未设前不触发霉变标记，避免空数据误报。 */
@@ -224,8 +224,10 @@ class ReadingvestryHost {
         if (stage == ReadingvestryStage.Failed) {
             return
         }
+        // 判据⑥：册函与密存双设之前落 Empty；双设后出现 clamped/mouldy 即落 Degraded，
+        // 空态判定不得抢占降级判定。
         stage = when {
-            !codexKnown -> ReadingvestryStage.Empty
+            !sealKnown -> ReadingvestryStage.Empty
             degraded -> ReadingvestryStage.Degraded
             else -> ReadingvestryStage.Ready
         }

@@ -18,6 +18,9 @@ import io.legado.app.core.host.titleplate.TitleplateStats
  * - ④ columns > 4 时 overflow=true（版心放不下），计 overflow。
  * - ⑤ SetTitle 后 charSpacing 保留，计 kept。
  * - ⑥ 四态 Ready / Degraded（有 clamped / overflow）/ Empty（无题）/ Failed。
+ *
+ * 状态口径（D3）：Empty 以「标题是否显式设过」标志判定；仅做过字距钳制的宿主
+ * 不得被空态门控压成 Empty，Degraded 优先于空态。
  */
 class TitleplateHost {
 
@@ -68,6 +71,12 @@ class TitleplateHost {
     var stats: TitleplateStats = TitleplateStats.Empty
         private set
 
+    /** 标题是否已显式设置；空态快照派生量按该标志回零。 */
+    private var titleSet: Boolean = false
+
+    /** 是否已有被接受处理的动作（标题或字距）；Empty 以显式交互标志判定，不用标题空白隐式判空。 */
+    private var interacted: Boolean = false
+
     /** 当前标题；空串表示无题。 */
     private var title: String = ""
 
@@ -103,6 +112,8 @@ class TitleplateHost {
 
         val kept = title.isNotEmpty()
         title = rawTitle
+        titleSet = true
+        interacted = true
         recompute()
         if (kept) {
             stats = stats.copy(keptCount = stats.keptCount + 1)
@@ -129,6 +140,7 @@ class TitleplateHost {
 
         val clamped = rawSpacing < SPACING_MIN || rawSpacing > SPACING_MAX
         spacing = rawSpacing.coerceIn(SPACING_MIN, SPACING_MAX)
+        interacted = true
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
@@ -157,6 +169,8 @@ class TitleplateHost {
         spacing = DEFAULT_SPACING
         columns = 0
         overflow = false
+        titleSet = false
+        interacted = false
         degraded = false
         stage = TitleplateStage.Empty
         reason = null
@@ -169,7 +183,7 @@ class TitleplateHost {
             return
         }
         stage = when {
-            title.isBlank() -> TitleplateStage.Empty
+            !interacted -> TitleplateStage.Empty
             degraded -> TitleplateStage.Degraded
             else -> TitleplateStage.Ready
         }
@@ -188,8 +202,12 @@ class TitleplateHost {
     }
 
     private fun publish(): PlateState {
-        state = PlateSpec(title = title, charSpacing = spacing).let { spec ->
+        // 空态派生量回零：未设标题时分列/溢出按空快照下发，不用下限默认值重算。
+        val spec = PlateSpec(title = title, charSpacing = spacing)
+        state = if (titleSet) {
             PlateState(spec = spec, columns = columns, overflow = overflow)
+        } else {
+            PlateState(spec = spec, columns = 0, overflow = false)
         }
         return state
     }

@@ -18,6 +18,9 @@ import io.legado.app.core.host.voiceread.VoiceState
  * - 判据④：[VoiceEvent.Buffer] 进 BUFFERING 并只记最长等待，恢复时清 0 计 buffered；
  * - 判据⑤：PAUSED 下的 [VoiceEvent.SentenceDone] 被丢弃计 rejected；
  * - 判据⑥：五相位如上；Degraded = 有钳制或 invalid。
+ *
+ * 状态口径（D3）：Empty 以「章节已载入 / 配置已下发」两个显式标志判定，
+ * 不用句数为零隐式判空；仅下发过配置并发生钳制的宿主不得被压回 Empty。
  */
 class VoiceReadHost {
 
@@ -59,6 +62,12 @@ class VoiceReadHost {
     var stats: VoiceReadStats = VoiceReadStats.Empty
         private set
 
+    /** 章节是否已成功载入（负值载入不计为已载入）。 */
+    private var chapterLoaded: Boolean = false
+
+    /** 语音配置是否已显式下发。 */
+    private var profileSet: Boolean = false
+
     /** 降级标记：一旦出现钳制或非法入参，持续保持 Degraded。 */
     private var degradedSeen: Boolean = false
 
@@ -89,6 +98,7 @@ class VoiceReadHost {
             refreshStage()
             return state
         }
+        chapterLoaded = true
         state = state.copy(sentenceCount = count, sentenceIndex = 0, pendingMs = 0L)
         lastMark = VoiceMark.PLAIN
         lastHint = null
@@ -101,6 +111,7 @@ class VoiceReadHost {
         val pitch = p.pitch.coerceIn(PITCH_MIN, PITCH_MAX)
         val outOfBounds = p.speechRate < RATE_MIN || p.speechRate > RATE_MAX ||
             p.pitch < PITCH_MIN || p.pitch > PITCH_MAX
+        profileSet = true
         state = state.copy(profile = VoiceProfile(rate, pitch, p.voiceId))
         if (outOfBounds) {
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
@@ -223,6 +234,9 @@ class VoiceReadHost {
             sentenceCount = 0,
             pendingMs = 0L,
         )
+        chapterLoaded = false
+        profileSet = false
+        degradedSeen = false
         reason = null
         lastMark = VoiceMark.PLAIN
         lastHint = null
@@ -234,7 +248,7 @@ class VoiceReadHost {
     private fun refreshStage() {
         if (stage == VoiceStage.Failed) return
         stage = when {
-            state.sentenceCount == 0 -> VoiceStage.Empty
+            !chapterLoaded && !profileSet -> VoiceStage.Empty
             degradedSeen -> VoiceStage.Degraded
             else -> VoiceStage.Ready
         }

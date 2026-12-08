@@ -18,6 +18,8 @@ import io.legado.app.core.host.inkterreverte2.Terreverte2State
  * - ④ ironRatio > 0.65f 时 muddy=true，计 muddy（0.65 不判）。
  * - ⑤ 同土份 / 铁比重复下发幂等，计 idempotent，不改状态。
  * - ⑥ 四态 Ready / Degraded（clamped / muddy）/ Empty（未设土份）/ Failed；铁比先于土份被挡回。
+ *
+ * 幂等口径（D5）：守卫按本维原始入参 + 已设标志比对，不拿钳制后回读值比对。
  */
 class Inkterreverte2Host {
 
@@ -83,6 +85,12 @@ class Inkterreverte2Host {
     /** 铁比是否已设过；用于区分首次下发与同值幂等。 */
     private var ironSet: Boolean = false
 
+    /** 上一条原始土份；幂等守卫按 raw 入参比对（判据⑤）。 */
+    private var lastRawEarth: Int? = null
+
+    /** 上一条原始铁比；幂等守卫按 raw 入参比对（判据⑤）。 */
+    private var lastRawIron: Float? = null
+
     /** 降级置位：发生过 clamped / muddy 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -100,8 +108,7 @@ class Inkterreverte2Host {
         if (stage == Inkterreverte2Stage.Failed) {
             return reject()
         }
-        val stored = earth
-        if (earthSet && stored != null && raw == stored) {
+        if (earthSet && lastRawEarth != null && raw == lastRawEarth) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = Inkterreverte2Mark.IDEMPOTENT
             refreshStage()
@@ -110,6 +117,7 @@ class Inkterreverte2Host {
         val clamped = raw < EARTH_MIN || raw > EARTH_MAX
         earth = raw.coerceIn(EARTH_MIN, EARTH_MAX)
         earthSet = true
+        lastRawEarth = raw
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
@@ -133,7 +141,7 @@ class Inkterreverte2Host {
             fail("铁比含非有限浮点值：$raw")
             return state
         }
-        if (ironSet && raw == iron) {
+        if (ironSet && lastRawIron != null && raw == lastRawIron) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = Inkterreverte2Mark.IDEMPOTENT
             refreshStage()
@@ -142,6 +150,7 @@ class Inkterreverte2Host {
         val clamped = raw < IRON_MIN || raw > IRON_MAX
         iron = raw.coerceIn(IRON_MIN, IRON_MAX)
         ironSet = true
+        lastRawIron = raw
         // 判据④：只在 false→true 跃迁时落一次发浑坏账，同态不双计。
         val wasMuddy = muddyOf()
         val muddyNow = iron > MUDDY_ABOVE
@@ -170,6 +179,8 @@ class Inkterreverte2Host {
         iron = 0f
         earthSet = false
         ironSet = false
+        lastRawEarth = null
+        lastRawIron = null
         degraded = false
         reason = null
         stage = Inkterreverte2Stage.Empty

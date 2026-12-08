@@ -46,6 +46,9 @@ class CovercacheHost {
 
     private var degradedSeen: Boolean = false
 
+    /** 是否已有被接受落定的事件；Empty 以「尚未交互」为口径，而非条目计数为零。 */
+    private var interacted: Boolean = false
+
     /** 事件入口。 */
     fun dispatch(event: CovercacheEvent): CacheState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -63,6 +66,7 @@ class CovercacheHost {
             fail("书 id 或尺寸非法：bookId=$bookId, size=${width}x${height}")
             return snapshot()
         }
+        interacted = true
         val key = CoverKey(bookId, width, height).stableKey()
         val existing = entries[key]
         if (existing != null) {
@@ -90,6 +94,7 @@ class CovercacheHost {
     }
 
     private fun onGet(key: String, nowMs: Long): CacheState {
+        interacted = true
         val existing = entries[key]
         if (existing != null) {
             val updated = existing.copy(hits = existing.hits + 1, lastUsedMs = nowMs)
@@ -112,6 +117,7 @@ class CovercacheHost {
             stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
             return snapshot()
         }
+        interacted = true
         evictOne()
         stats = stats.copy(evictedCount = stats.evictedCount + 1)
         lastMark = CovercacheMark.EVICTED
@@ -120,6 +126,7 @@ class CovercacheHost {
     }
 
     private fun onSetCapacity(n: Int): CacheState {
+        interacted = true
         val target = if (n < MIN_CAPACITY) MIN_CAPACITY else n
         if (n < MIN_CAPACITY) {
             stats = stats.copy(invalidCount = stats.invalidCount + 1)
@@ -147,6 +154,8 @@ class CovercacheHost {
         lastLookup = null
         lastMark = CovercacheMark.PLAIN
         reason = ""
+        interacted = false
+        degradedSeen = false
         refreshStage()
         return snapshot()
     }
@@ -174,7 +183,7 @@ class CovercacheHost {
     private fun refreshStage() {
         if (stage == CovercacheStage.Failed) return
         stage = when {
-            entries.isEmpty() -> CovercacheStage.Empty
+            !interacted -> CovercacheStage.Empty
             degradedSeen -> CovercacheStage.Degraded
             else -> CovercacheStage.Ready
         }

@@ -133,6 +133,7 @@ class Inkazurite3Host {
         rawGrit = n
         gritKnown = true
 
+        recomputeDepthBlue()
         // 判据④：次维（蓝比）未上报时不据默认零值判浮粉；齐套后按 false→true 跃迁落账一次。
         val wasPowdery = powdery
         val powderyNow = blueKnown && blue > POWDERY_ABOVE
@@ -182,6 +183,7 @@ class Inkazurite3Host {
         rawBlue = v
         blueKnown = true
 
+        recomputeDepthBlue()
         val wasPowdery = powdery
         val powderyNow = blue > POWDERY_ABOVE
         powdery = powderyNow
@@ -254,10 +256,12 @@ class Inkazurite3Host {
     }
 
     private fun publish(): Azurite3State {
+        // 空态派生量回零：未设研度时不按钳制下限默认值重算湛蓝调，浮粉一并回读 false。
+        val currentDepth = if (gritKnown) depthBlue else 0f
         state = Azurite3State(
             spec = Azurite3Spec(grit = grit, blueRatio = blue),
-            depthBlue = depthBlue,
-            powdery = powdery,
+            depthBlue = currentDepth,
+            powdery = gritKnown && powdery,
         )
         return state
     }

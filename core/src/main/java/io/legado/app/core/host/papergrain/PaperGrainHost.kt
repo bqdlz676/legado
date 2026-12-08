@@ -17,7 +17,7 @@ import io.legado.app.core.host.papergrain.PaperGrainStats
  * - ③ 纤维密度随 scale 反向映射到 [0.15, 0.85]，触及上沿计 saturated。
  * - ④ 对比度钳到 [0.1, 0.9]，被钳计 clamped。
  * - ⑤ scale ≥ 2.5 时 grainVisible 置 false，计 suppressed。
- * - ⑥ 四态 Ready / Degraded（invalid / clamped / saturated / suppressed）/ Empty / Failed。
+ * - ⑥ 四态 Ready / Degraded（invalid / clamped / saturated / suppressed）/ Empty(尚无被接受事件) / Failed。
  */
 class PaperGrainHost {
 
@@ -94,6 +94,9 @@ class PaperGrainHost {
     /** 当前再生种子。 */
     private var seed: Int = 0
 
+    /** 是否已有被接受落定的事件；Empty 以「尚未交互」为口径，而非缩放维度是否已设。 */
+    private var interacted: Boolean = false
+
     /** 降级置位：发生过 invalid / clamped / saturated / suppressed 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -118,6 +121,7 @@ class PaperGrainHost {
             fail("缩放含非有限浮点值：$raw")
             return state
         }
+        interacted = true
 
         val scaleClamped = raw < SCALE_MIN || raw > SCALE_MAX
         val nextScale = raw.coerceIn(SCALE_MIN, SCALE_MAX)
@@ -158,6 +162,7 @@ class PaperGrainHost {
         if (stage == GrainStage.Failed) {
             return reject()
         }
+        interacted = true
         if (kind in VALID_PAPERS) {
             paperKind = kind
             lastMark = GrainMark.PLAIN
@@ -176,6 +181,7 @@ class PaperGrainHost {
         if (stage == GrainStage.Failed) {
             return reject()
         }
+        interacted = true
         seed = nextSeed
         lastMark = GrainMark.PLAIN
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -187,6 +193,7 @@ class PaperGrainHost {
         scale = null
         paperKind = DEFAULT_PAPER
         seed = 0
+        interacted = false
         degraded = false
         stage = GrainStage.Empty
         reason = null
@@ -205,8 +212,10 @@ class PaperGrainHost {
         if (stage == GrainStage.Failed) {
             return
         }
+        // Empty 只表示尚无被接受事件；已交互后出现 invalid/clamped/saturated/suppressed 即落 Degraded，
+        // 空态判定不得抢占降级判定。
         stage = when {
-            scale == null -> GrainStage.Empty
+            !interacted -> GrainStage.Empty
             degraded -> GrainStage.Degraded
             else -> GrainStage.Ready
         }

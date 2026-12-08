@@ -139,7 +139,9 @@ class ReadingcasementHost {
             }
             else -> lastMark = ReadingcasementMark.PLAIN
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
+        if (!idempotent) {
+            stats = stats.copy(successCount = stats.successCount + 1)
+        }
         refreshStage()
         return publish()
     }
@@ -187,7 +189,9 @@ class ReadingcasementHost {
             }
             else -> lastMark = ReadingcasementMark.PLAIN
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
+        if (!idempotent) {
+            stats = stats.copy(successCount = stats.successCount + 1)
+        }
         refreshStage()
         return publish()
     }
@@ -232,11 +236,12 @@ class ReadingcasementHost {
     }
 
     private fun publish(): CasementState {
-        val ventilation = computeVentilation()
+        // 未设态下发显式空快照：派生通风量归 0、坏布尔 false；统计字段保留不清零。
+        val ventilation = if (widthSet) computeVentilation() else 0f
         state = CasementState(
             spec = CasementSpec(sashWidthDp = width, openAngleDeg = angle),
             ventilation = ventilation,
-            backlit = angleSet && backlit,
+            backlit = widthSet && angleSet && backlit,
         )
         return state
     }

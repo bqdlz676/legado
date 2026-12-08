@@ -123,40 +123,43 @@ class ReadingatriumHost {
             fail("面积非有限值：$a")
             return state
         }
-        areaKnown = true
 
-        // 判据⑤：连续同面积同天窗比幂等，早退不改状态，避免重复累加幽暗 / 钳制计数。
-        val idempotent = rawArea != null && rawArea == a && rawRatio != null && rawRatio == skylightRatio
+        val clamped = a < AREA_MIN || a > AREA_MAX
+        val areaClamped = a.coerceIn(AREA_MIN, AREA_MAX)
+        // 判据⑤：本维已设且原始入参与上一条一致才幂等；守卫排在钳制判定之后，
+        // 幂等标记不得顶掉 clamped / gloom 等坏标记。
+        val idempotent = areaKnown && rawArea != null && rawArea == a
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingatriumMark.IDEMPOTENT
             return publish()
         }
 
-        val clamped = a < AREA_MIN || a > AREA_MAX
-        atriumAreaDp2 = a.coerceIn(AREA_MIN, AREA_MAX)
+        atriumAreaDp2 = areaClamped
         rawArea = a
         rawRatio = skylightRatio
+        areaKnown = true
 
         // 判据④：天窗比未上报时不据默认零值判幽暗；齐套后按 false→true 跃迁落账一次。
         val wasGloom = gloom
         recomputeFlux()
         val gloomNow = skylightSet && flux < GLOOM_THRESHOLD
         gloom = gloomNow
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = ReadingatriumMark.CLAMPED
+        // 钳制与幽暗用独立 if 双落，两者不互斥吞掉。
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+        }
+        if (gloomNow) {
+            degraded = true
+            if (!wasGloom) {
+                stats = stats.copy(gloomCount = stats.gloomCount + 1)
             }
-            gloomNow -> {
-                degraded = true
-                if (!wasGloom) {
-                    stats = stats.copy(gloomCount = stats.gloomCount + 1)
-                }
-                lastMark = ReadingatriumMark.GLOOM
-            }
-            else -> lastMark = ReadingatriumMark.PLAIN
+        }
+        lastMark = when {
+            clamped -> ReadingatriumMark.CLAMPED
+            gloomNow -> ReadingatriumMark.GLOOM
+            else -> ReadingatriumMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
@@ -176,16 +179,17 @@ class ReadingatriumHost {
             return state
         }
 
-        // 判据⑤：连续同天窗比同面积幂等，早退不改状态。
-        val idempotent = rawArea != null && rawRatio != null && rawRatio == r
+        val clamped = r < RATIO_MIN || r > RATIO_MAX
+        val ratioClamped = r.coerceIn(RATIO_MIN, RATIO_MAX)
+        // 判据⑤：本维已设且原始入参与上一条一致才幂等；早退排在钳制 / 坏标记判定之后。
+        val idempotent = skylightSet && rawRatio != null && rawRatio == r
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingatriumMark.IDEMPOTENT
             return publish()
         }
 
-        val clamped = r < RATIO_MIN || r > RATIO_MAX
-        skylightRatio = r.coerceIn(RATIO_MIN, RATIO_MAX)
+        skylightRatio = ratioClamped
         rawRatio = r
         skylightSet = true
 
@@ -194,20 +198,20 @@ class ReadingatriumHost {
         recomputeFlux()
         val gloomNow = flux < GLOOM_THRESHOLD
         gloom = gloomNow
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = ReadingatriumMark.CLAMPED
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+        }
+        if (gloomNow) {
+            degraded = true
+            if (!wasGloom) {
+                stats = stats.copy(gloomCount = stats.gloomCount + 1)
             }
-            gloomNow -> {
-                degraded = true
-                if (!wasGloom) {
-                    stats = stats.copy(gloomCount = stats.gloomCount + 1)
-                }
-                lastMark = ReadingatriumMark.GLOOM
-            }
-            else -> lastMark = ReadingatriumMark.PLAIN
+        }
+        lastMark = when {
+            clamped -> ReadingatriumMark.CLAMPED
+            gloomNow -> ReadingatriumMark.GLOOM
+            else -> ReadingatriumMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

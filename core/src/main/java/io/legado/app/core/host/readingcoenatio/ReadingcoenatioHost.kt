@@ -61,41 +61,66 @@ class ReadingcoenatioHost {
     private fun onSetReaders(raw: Int): CoenatioResult {
         val clampedValue = raw.coerceIn(READERS_MIN, READERS_MAX)
         val wasClamped = raw < READERS_MIN || raw > READERS_MAX
-        val repeat = readers != null && beat != null && readers == clampedValue
+        val currentBeat = beat
+        // 判据⑤：两维均已设且归一后两维都相同才幂等；幂等早退不顶掉 clamped / jostling。
+        val repeat = readers != null && currentBeat != null &&
+            readers == clampedValue && currentBeat == this.beat
+        if (repeat) {
+            recorder.recordIdempotent()
+            return publish(CoenatioMark.IDEMPOTENT, null)
+        }
         if (wasClamped) {
             recorder.recordClamped()
             everClamped = true
         }
-        if (repeat) {
-            recorder.recordIdempotent()
-        }
         readers = clampedValue
-        val jostling = effectiveBeat() < JOSTLE_LIMIT
-        if (jostling) {
-            recorder.recordJostling()
+        // 判据④：节拍未上报时不据默认下限判抢读；只在 false→true 跃迁落一次抢读账。
+        val wasJostling = everJostling
+        val jostlingNow = currentBeat != null && currentBeat < JOSTLE_LIMIT
+        if (jostlingNow) {
+            if (!wasJostling) {
+                recorder.recordJostling()
+            }
             everJostling = true
         }
-        return publish(mark(repeat, jostling, wasClamped), null)
+        // 钳制与抢读独立双落；标记优先级 clamped → jostling → idempotent → OK。
+        val mark = when {
+            wasClamped -> CoenatioMark.CLAMPED
+            jostlingNow -> CoenatioMark.JOSTLING
+            else -> CoenatioMark.OK
+        }
+        return publish(mark, null)
     }
 
     private fun onSetBeat(raw: Int): CoenatioResult {
         val clampedValue = raw.coerceIn(BEAT_MIN, BEAT_MAX)
         val wasClamped = raw < BEAT_MIN || raw > BEAT_MAX
-        val repeat = beat != null && readers != null && beat == clampedValue
+        val currentReaders = readers
+        val repeat = beat != null && currentReaders != null &&
+            beat == clampedValue && currentReaders == this.readers
+        if (repeat) {
+            recorder.recordIdempotent()
+            return publish(CoenatioMark.IDEMPOTENT, null)
+        }
         if (wasClamped) {
             recorder.recordClamped()
             everClamped = true
         }
-        if (repeat) {
-            recorder.recordIdempotent()
-        }
         beat = clampedValue
-        val jostling = clampedValue < JOSTLE_LIMIT
-        if (jostling) {
-            recorder.recordJostling()
+        val wasJostling = everJostling
+        val jostlingNow = clampedValue < JOSTLE_LIMIT
+        if (jostlingNow) {
+            if (!wasJostling) {
+                recorder.recordJostling()
+            }
             everJostling = true
         }
-        return publish(mark(repeat, jostling, wasClamped), null)
+        val mark = when {
+            wasClamped -> CoenatioMark.CLAMPED
+            jostlingNow -> CoenatioMark.JOSTLING
+            else -> CoenatioMark.OK
+        }
+        return publish(mark, null)
     }
 
     private fun onReset(): CoenatioResult {
@@ -125,13 +150,6 @@ class ReadingcoenatioHost {
         readers == null -> CoenatioStage.Empty
         everClamped || everJostling -> CoenatioStage.Degraded
         else -> CoenatioStage.Ready
-    }
-
-    private fun mark(idempotent: Boolean, jostling: Boolean, clamped: Boolean): CoenatioMark = when {
-        idempotent -> CoenatioMark.IDEMPOTENT
-        jostling -> CoenatioMark.JOSTLING
-        clamped -> CoenatioMark.CLAMPED
-        else -> CoenatioMark.OK
     }
 
     private fun publish(mark: CoenatioMark, reason: String?): CoenatioResult =

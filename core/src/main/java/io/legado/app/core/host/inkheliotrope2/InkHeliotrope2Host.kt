@@ -18,6 +18,8 @@ import io.legado.app.core.host.inkheliotrope2.Inkheliotrope2Stage
  * - ④ magentaRatio > 0.85f 时 washed=true，计 washed；0.85 不判。
  * - ⑤ 同花瓣 / 品红比重复下发幂等，计 idempotent，不改状态。
  * - ⑥ 品红比在花瓣未设时被拒，计 rejected；四态 Ready / Degraded / Empty / Failed。
+ *
+ * 幂等口径（D5）：守卫按本维原始入参 + 已设标志比对，不拿钳制后回读值比对默认/下限。
  */
 class InkHeliotrope2Host {
 
@@ -80,6 +82,9 @@ class InkHeliotrope2Host {
     /** 品红比是否已设过；用于区分首次下发、同值幂等与默认误判。 */
     private var magentaSet: Boolean = false
 
+    /** 上一条原始花瓣数；幂等守卫按 raw 入参比对（判据⑤）。 */
+    private var lastRawPetal: Int? = null
+
     /** 降级置位：发生过 clamped / washed 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -97,8 +102,7 @@ class InkHeliotrope2Host {
         if (stage == Inkheliotrope2Stage.Failed) {
             return reject()
         }
-        val stored = petals
-        if (petalsSet && stored != null && raw == stored) {
+        if (petalsSet && lastRawPetal != null && raw == lastRawPetal) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = Inkheliotrope2Mark.IDEMPOTENT
             refreshStage()
@@ -107,6 +111,7 @@ class InkHeliotrope2Host {
         val clamped = raw < PETALS_MIN || raw > PETALS_MAX
         petals = raw.coerceIn(PETALS_MIN, PETALS_MAX)
         petalsSet = true
+        lastRawPetal = raw
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
@@ -165,6 +170,7 @@ class InkHeliotrope2Host {
         magenta = 0f
         petalsSet = false
         magentaSet = false
+        lastRawPetal = null
         degraded = false
         reason = null
         stage = Inkheliotrope2Stage.Empty

@@ -16,7 +16,7 @@ import io.legado.app.core.host.mapbanner.MapBannerStats
  * - ③ 旗标 x/y 钳到 [0,1]，越界计 clamped。
  * - ④ [MapBannerEvent.Focus] 到不存在 id 被拒；成功则仅保留该旗标在 visible 并记 focusId。
  * - ⑤ 同 id 重复 [MapBannerEvent.DataReady] 写覆盖，计 overwrite。
- * - ⑥ 四态 Ready / Degraded(filtered/clamped/overwrite) / Empty(无旗标) / Failed。
+ * - ⑥ 四态 Ready / Degraded(filtered/clamped/overwrite) / Empty(尚无被接受事件) / Failed。
  *
  * Host 不取系统时钟、不碰平台类型；非有限浮点输入进 Failed，不产生 NaN 快照。
  */
@@ -76,6 +76,9 @@ class MapBannerHost {
     /** 当前可见旗标 id 列表。 */
     private var visibleIds: List<String> = emptyList()
 
+    /** 是否已有被接受落定的事件；Empty 以「尚未交互」为口径，而非旗标列表为空。 */
+    private var interacted: Boolean = false
+
     /** 降级置位：发生过 filtered / clamped / overwrite 即保持，Reset 才清。 */
     private var degraded = false
 
@@ -100,6 +103,7 @@ class MapBannerHost {
                 return state
             }
         }
+        interacted = true
         var clampedFields = 0
         val incoming = list.map { raw ->
             val x = raw.x.coerceIn(0f, 1f)
@@ -145,6 +149,7 @@ class MapBannerHost {
             fail("缩放级别含非有限浮点：$z")
             return state
         }
+        interacted = true
         val clamped = z.coerceIn(ZOOM_MIN, ZOOM_MAX)
         if (clamped != z) {
             degraded = true
@@ -172,6 +177,7 @@ class MapBannerHost {
             // 判据④：聚焦不存在的 id 被拒，可见清单不动。
             return reject()
         }
+        interacted = true
         focusId = target.id
         visibleIds = listOf(target.id)
         lastMark = BannerMark.PLAIN
@@ -185,6 +191,7 @@ class MapBannerHost {
         zoom = DEFAULT_ZOOM
         focusId = null
         visibleIds = emptyList()
+        interacted = false
         degraded = false
         stage = BannerStage.Empty
         reason = null
@@ -211,8 +218,10 @@ class MapBannerHost {
         if (stage == BannerStage.Failed) {
             return
         }
+        // 判据⑥：Empty 只表示尚无被接受事件；已交互后出现 filtered/clamped/overwrite 即落 Degraded，
+        // 空态判定不得抢占降级判定。
         stage = when {
-            banners.isEmpty() -> BannerStage.Empty
+            !interacted -> BannerStage.Empty
             degraded -> BannerStage.Degraded
             else -> BannerStage.Ready
         }

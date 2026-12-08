@@ -22,6 +22,10 @@ import io.legado.app.core.host.shelfrowlabel.ShelfRowLabelStats
  * - 判据⑥：visibleRows 钳到 [1, 200]，计 clamped；
  * - 判据⑦：Ready 常规；Degraded 有 dropped / deduped / filled / forcedOpen / clamped；
  *   Empty 无标签；Failed 保留位。
+ *
+ * 空态口径（D3/T2-a）：Empty 只由「尚无被接受落定事件」的显式交互标志判定，
+ * 不用标签列表为空隐式判空；钳制 / 降级造成的 Degraded 不得被空态门控压成 Empty；
+ * Reset 清交互标志与降级锁存。
  */
 class ShelfRowLabelHost {
 
@@ -41,7 +45,10 @@ class ShelfRowLabelHost {
     var stats: ShelfRowLabelStats = ShelfRowLabelStats.Empty
         private set
 
-    /** 是否出现过降级标记；一旦出现持续保持 Degraded。 */
+    /** 是否已有被接受落定的事件；Empty 口径用交互标志，而非标签列表 == 0。 */
+    private var interacted: Boolean = false
+
+    /** 是否出现过降级标记；一旦出现持续保持 Degraded，Reset 才清。 */
     private var degradedSeen: Boolean = false
 
     /** 事件入口；事件总数无条件累计。 */
@@ -94,6 +101,9 @@ class ShelfRowLabelHost {
         if (dropped + deduped + filled + forcedOpen > 0) {
             degradedSeen = true
         }
+        if (kept.isNotEmpty()) {
+            interacted = true
+        }
         state = RowLabelState(labels = kept, visibleRows = state.visibleRows)
         lastMark = when {
             forcedOpen > 0 -> LabelMark.FORCED_OPEN
@@ -121,6 +131,7 @@ class ShelfRowLabelHost {
             refreshStage()
             return state
         }
+        interacted = true
         val existing = state.labels[idx]
         val nextCollapsed: Boolean
         if (row == 0) {
@@ -146,6 +157,7 @@ class ShelfRowLabelHost {
         // 判据⑥：visibleRows 钳到 [1, 200]。
         val next = n.coerceIn(VISIBLE_MIN, VISIBLE_MAX)
         val clamped = n < VISIBLE_MIN || n > VISIBLE_MAX
+        interacted = true
         if (clamped) {
             degradedSeen = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
@@ -158,15 +170,17 @@ class ShelfRowLabelHost {
 
     private fun onReset(): RowLabelState {
         state = RowLabelState(labels = emptyList(), visibleRows = DEFAULT_VISIBLE_ROWS)
+        interacted = false
+        degradedSeen = false
         lastMark = LabelMark.PLAIN
         refreshStage()
         return state
     }
 
-    /** 按标签是否存在与降级标记落四态；统计累计值不在复位时清零。 */
+    /** 按交互标志与降级标记落四态；统计累计值不在复位时清零。 */
     private fun refreshStage() {
         stage = when {
-            state.labels.isEmpty() -> LabelStage.Empty
+            !interacted -> LabelStage.Empty
             degradedSeen -> LabelStage.Degraded
             else -> LabelStage.Ready
         }
