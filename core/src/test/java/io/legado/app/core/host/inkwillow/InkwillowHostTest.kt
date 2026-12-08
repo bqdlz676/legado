@@ -151,4 +151,23 @@ class InkwillowHostTest {
         val emptySnap = InkwillowStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names droop field`() {
+        val h = InkwillowHost()
+        h.dispatch(InkwillowEvent.SetThreads(15))
+        h.dispatch(InkwillowEvent.SetDroop(Float.NaN))
+        assertTrue(h.reason!!.contains("墨垂度"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkwillowHost()
+        h.dispatch(InkwillowEvent.SetThreads(15))
+        h.dispatch(InkwillowEvent.SetDroop(Float.POSITIVE_INFINITY))
+        h.dispatch(InkwillowEvent.Reset)
+        assertEquals(InkwillowStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkwillowMark.PLAIN, h.lastMark)
+    }
 }

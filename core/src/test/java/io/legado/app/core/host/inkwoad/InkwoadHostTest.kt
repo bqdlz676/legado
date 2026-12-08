@@ -185,4 +185,23 @@ class InkwoadHostTest {
         val emptySnap = InkwoadStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names lime field`() {
+        val h = InkwoadHost()
+        h.dispatch(InkwoadEvent.SetDays(15))
+        h.dispatch(InkwoadEvent.SetLime(Float.NaN))
+        assertTrue(h.reason!!.contains("石灰比例"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkwoadHost()
+        h.dispatch(InkwoadEvent.SetDays(15))
+        h.dispatch(InkwoadEvent.SetLime(Float.POSITIVE_INFINITY))
+        h.dispatch(InkwoadEvent.Reset)
+        assertEquals(InkwoadStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkwoadMark.PLAIN, h.lastMark)
+    }
 }
