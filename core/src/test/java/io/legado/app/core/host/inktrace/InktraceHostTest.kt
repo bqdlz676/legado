@@ -161,4 +161,21 @@ class InktraceHostTest {
         val emptySnap = InktraceStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names trace length field`() {
+        val h = InktraceHost()
+        h.dispatch(InktraceEvent.SetLength(Float.NaN))
+        assertTrue(h.reason!!.contains("痕长"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InktraceHost()
+        h.dispatch(InktraceEvent.SetLength(Float.POSITIVE_INFINITY))
+        h.dispatch(InktraceEvent.Reset)
+        assertEquals(InktraceStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InktraceMark.PLAIN, h.lastMark)
+    }
 }

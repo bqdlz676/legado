@@ -157,4 +157,21 @@ class InkthatchHostTest {
         val emptySnap = InkthatchStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names eave width field`() {
+        val h = InkthatchHost()
+        h.dispatch(InkthatchEvent.SetWidth(Float.NaN))
+        assertTrue(h.reason!!.contains("檐宽"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkthatchHost()
+        h.dispatch(InkthatchEvent.SetWidth(Float.POSITIVE_INFINITY))
+        h.dispatch(InkthatchEvent.Reset)
+        assertEquals(InkthatchStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkthatchMark.PLAIN, h.lastMark)
+    }
 }
