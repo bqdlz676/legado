@@ -106,7 +106,8 @@ class AuditTest {
     @Test
     fun `original foreground color preserved unchanged`() {
         // 守卫只读：不达条目回传的前景色与入参逐项相等，不改写原色。
-        val original = 0xFF776655L
+        // 夹具取不达正文档的中灰 #888（对白底约 3.55:1 < 4.5），保证落 Reviewed 态。
+        val original = 0xFF888888L
         val reviewed = requireReviewed(
             ContrastGuard.audit(whiteBg, listOf(entry(AuditRole.BODY, original))),
         )

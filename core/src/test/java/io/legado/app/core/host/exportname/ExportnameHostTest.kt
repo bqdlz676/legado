@@ -52,7 +52,7 @@ class ExportnameHostTest {
     @Test
     fun `overlong title is truncated to max title length`() {
         val h = host()
-        val longTitle = "金" + "石".repeat(25)
+        val longTitle = "金" + "石".repeat(40)
         val r = compose(h, title = longTitle)
         assertEquals(MAX_TITLE_LEN, r.sanitizedTitle.length)
         assertTrue(r.truncated)

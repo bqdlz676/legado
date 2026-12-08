@@ -127,8 +127,10 @@ object YueLing {
             .flatMap { y -> openingStamps(y) }
             .sortedBy { it.ms }
 
-        val current = anchors.lastOrNull { it.ms <= dateMs } ?: return null
-        val next = anchors.firstOrNull { it.ms > dateMs }
+        // 归属按日界比较（不含交节当日的近似钟点）：交节日当天归新节，与 KDoc 端点口径一致。
+        val dateDay = dateMs / DAY_MS
+        val current = anchors.lastOrNull { it.ms / DAY_MS <= dateDay } ?: return null
+        val next = anchors.firstOrNull { it.ms / DAY_MS > dateDay }
         val daysToNext = if (next != null) {
             floor((next.ms - dateMs).toDouble() / DAY_MS.toDouble()).toInt().coerceAtLeast(0)
         } else {

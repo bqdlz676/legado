@@ -220,7 +220,7 @@ object RhythmKernel {
         val a = v % 10L
         val b = (v / 10L) % 10L
         val c = (v / 100L) % 10L
-        val d = v / 100L
+        val d = v / 1000L
         return "$d$c$b$a"
     }
 }

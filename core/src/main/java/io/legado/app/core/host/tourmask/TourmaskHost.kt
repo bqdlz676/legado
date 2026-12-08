@@ -26,7 +26,7 @@ data class TourmaskResult(
  * 新手引导遮罩挖孔状态机（纯 JVM，无渲染、无系统时钟、无 IO）。
  *
  * 迁移口径：
- * - 屏尺寸非正、目标坐标或尺寸为负：整帧驳回，不进快照，计 invalid。
+ * - 屏尺寸非正、目标宽高为负：整帧驳回，不进快照，计 invalid；目标坐标为负不驳回，走钳位入屏内。
  * - 目标越出屏界：坐标先钳到屏内，宽高按剩余屏宽高收窄，计 clamped。
  * - 钳位后宽或高为 0：挖孔退化，进入 Failed。
  * - 四块遮罩带 = 屏矩形减去挖孔矩形；贴边方向对应带宽高为 0。
@@ -77,11 +77,11 @@ class TourmaskHost {
 
     private fun onFrame(raw: TourmaskRect, rawScreenW: Int, rawScreenH: Int): TourmaskResult {
         if (rawScreenW < MIN_SCREEN || rawScreenH < MIN_SCREEN ||
-            raw.x < 0 || raw.y < 0 || raw.width < 0 || raw.height < 0
+            raw.width < 0 || raw.height < 0
         ) {
             recorder.recordInvalid()
             hasInvalid = true
-            return TourmaskResult(state(), TourmaskMark.INVALID, "帧字段含负数或屏尺寸非正，帧未采纳")
+            return TourmaskResult(state(), TourmaskMark.INVALID, "目标宽高为负或屏尺寸非正，帧未采纳")
         }
         val screenW = rawScreenW.coerceAtMost(MAX_SCREEN)
         val screenH = rawScreenH.coerceAtMost(MAX_SCREEN)

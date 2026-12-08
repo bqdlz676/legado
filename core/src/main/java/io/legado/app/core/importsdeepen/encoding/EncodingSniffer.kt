@@ -54,7 +54,8 @@ object EncodingSniffer {
         bomCandidate(head)?.let {
             candidates += it
             notes += it.bomNote()
-            return finish(candidates, notes, n)
+            // BOM 定死命中：短样本不封顶其 1.0 置信度，避免把字节级铁证压成低置信度启发式。
+            return finish(candidates, notes, n, capShort = false)
         }
 
         // 第二路：UTF-8 逐字节严格校验；通过才出 UTF-8 候选。
@@ -198,9 +199,14 @@ object EncodingSniffer {
         }
     }
 
-    /** 收尾：短样本封顶置信度；候选降序稳定排列；首项低于采信阈值置空。 */
-    private fun finish(candidates: List<EncodingCandidate>, notes: List<EncodingNote>, sampleBytes: Int): EncodingResult {
-        val capped = if (sampleBytes < SHORT_SAMPLE_BYTES) {
+    /** 收尾：短样本封顶置信度（BOM 铁证除外）；候选降序稳定排列；首项低于采信阈值置空。 */
+    private fun finish(
+        candidates: List<EncodingCandidate>,
+        notes: List<EncodingNote>,
+        sampleBytes: Int,
+        capShort: Boolean = true,
+    ): EncodingResult {
+        val capped = if (capShort && sampleBytes < SHORT_SAMPLE_BYTES) {
             candidates.map { it.copy(confidence = it.confidence.coerceAtMost(0.50)) }
         } else {
             candidates

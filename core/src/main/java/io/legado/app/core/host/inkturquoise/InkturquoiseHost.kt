@@ -142,20 +142,17 @@ class InkturquoiseHost {
         val wasDulled = dulled
         val dulledNow = copperKnown && copper < DULLED_GATE
         dulled = dulledNow
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = InkturquoiseMark.CLAMPED
-            }
-            dulledNow -> {
-                degraded = true
-                if (!wasDulled) {
-                    stats = stats.copy(dulledCount = stats.dulledCount + 1)
-                }
-                lastMark = InkturquoiseMark.DULLED
-            }
-            else -> lastMark = InkturquoiseMark.PLAIN
+        // 粒度事件只回读快照：失透标记由铜比事件落账，粒度事件不覆写为 DULLED，避免同态双计。
+        if (dulledNow && !wasDulled) {
+            degraded = true
+            stats = stats.copy(dulledCount = stats.dulledCount + 1)
+        }
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = InkturquoiseMark.CLAMPED
+        } else {
+            lastMark = InkturquoiseMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

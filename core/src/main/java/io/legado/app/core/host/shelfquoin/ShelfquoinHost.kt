@@ -177,12 +177,14 @@ class ShelfquoinHost {
 
         recomputeStability()
         refreshLoose()
-        if (clamped) {
-            degraded = true
-            stats = stats.copy(clampedCount = stats.clampedCount + 1)
-            lastMark = ShelfquoinMark.CLAMPED
-        } else {
-            lastMark = ShelfquoinMark.PLAIN
+        when {
+            clamped -> {
+                degraded = true
+                stats = stats.copy(clampedCount = stats.clampedCount + 1)
+                lastMark = ShelfquoinMark.CLAMPED
+            }
+            loose -> lastMark = ShelfquoinMark.LOOSE
+            else -> lastMark = ShelfquoinMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

@@ -44,7 +44,7 @@ data class SettleDamping(
     /** 阻尼态：按 ζ 三态分流；非法参数落 [State.INVALID]。 */
     val state: State = when {
         !valid -> State.INVALID
-        dampingRatio < CRITICAL_EPS -> State.UNDERDAMPED
+        dampingRatio < 1.0 - CRITICAL_EPS -> State.UNDERDAMPED
         dampingRatio > 1.0 + CRITICAL_EPS -> State.OVERDAMPED
         else -> State.CRITICAL
     }

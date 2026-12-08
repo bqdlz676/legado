@@ -141,14 +141,15 @@ class SearchSuggestHost {
                 tail.add(item)
             }
         }
-        // 兜底组不随权重裸排，组内按词面字典序升序，保证非前缀条目次序可复现。
-        val tailSorted = tail.sortedBy { it.text }
-        for (item in tailSorted) {
+        // 兜底组沿用整体权重降序 / 词面字典序次序（tail 来自已排序序列），不再按词面二次重排，
+        // 否则权重次序在兜底组内被丢掉。
+        val tailOrdered = tail
+        for (item in tailOrdered) {
             recorder.recordDeprioritized()
         }
-        this.items = (head + tailSorted).toMutableList()
+        this.items = (head + tailOrdered).toMutableList()
         tailTexts.clear()
-        tailTexts.addAll(tailSorted.map { it.text })
+        tailTexts.addAll(tailOrdered.map { it.text })
         pending = false
         rebuild()
         return SuggestResult(state, SuggestMark.OK, null)

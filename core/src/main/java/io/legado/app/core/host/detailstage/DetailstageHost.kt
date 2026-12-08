@@ -142,16 +142,20 @@ class DetailstageHost {
     }
 
     private fun onRetry(nowMs: Long): StageSnapshot {
-        val failed = state.stage as? DetailstageStage.Failed ?: return reject()
+        if (state.stage !is DetailstageStage.Failed) {
+            return reject()
+        }
         if (nowMs < 0L) {
             return reject()
         }
         if (nowMs < state.nextRetryAtMs) {
             return reject()
         }
+        // 重试脱离 Failed 相位：阶段回到空态占位，Loading 相位由 phase 表达，
+        // 否则后续 Succeed 仍会被 Failed 守卫挡回（见 succeed clears accumulated retry）。
         state = state.copy(
             phase = StagePhase.Loading,
-            stage = failed,
+            stage = DetailstageStage.Empty,
             backoffMs = 0L,
             nextRetryAtMs = 0L,
         )

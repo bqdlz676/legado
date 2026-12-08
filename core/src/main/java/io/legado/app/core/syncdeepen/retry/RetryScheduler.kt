@@ -42,7 +42,7 @@ object RetryScheduler {
             return RetryDecision(proceed = true, backoffMs = policy.longCooldownMs, reason = RetryReason.LongCooldown, state = state, traces = listOf(trace))
         }
 
-        val raw = exponential(policy.baseDelayMs, policy.backoffFactor, state.attempt, policy.maxDelayMs)
+        val raw = exponential(policy.baseDelayMs, policy.backoffFactor, state.attempt)
         val capped = raw > policy.maxDelayMs
         val backoff = minOf(raw, policy.maxDelayMs)
         val reason = if (capped) RetryReason.Capped else RetryReason.Exponential
@@ -69,15 +69,12 @@ object RetryScheduler {
      */
     fun recordSuccess(): RetryState = RetryState.fresh()
 
-    /** 指数增长：base × factor^attempt；循环内一旦超过封顶即停止放大，避免 Double 溢出。 */
-    private fun exponential(base: Long, factor: Double, attempt: Int, maxDelayMs: Long): Long {
+    /** 指数增长：base × factor^attempt；返回未封顶原值，封顶标记在裁决处按上限比对，避免内部钳回丢失「已超上限」结论。 */
+    private fun exponential(base: Long, factor: Double, attempt: Int): Long {
         if (attempt <= 0) return base
         var delay = base.toDouble()
-        repeat(attempt) {
-            delay *= factor
-            if (delay > maxDelayMs) return maxDelayMs.toDouble().toLong()
-        }
-        return delay.toLong()
+        repeat(attempt) { delay *= factor }
+        return delay.coerceAtMost(Long.MAX_VALUE.toDouble()).toLong()
     }
 }
 

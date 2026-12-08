@@ -126,7 +126,9 @@ class RestoreProgressHost {
     }
 
     private fun onRetry(): RestoreState {
-        if (state.failure == null) {
+        // 仅「无未处理失败且尚未进入重试轮次」时拒绝；一次 Retry 清失败标记后仍处于重试会话内，
+        // 后续 Retry 继续累加次数，直到达到上限，避免连续重试被误挡回。
+        if (state.failure == null && state.retries == 0) {
             stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
             lastMark = RestoreProgressMark.REJECTED
             return state

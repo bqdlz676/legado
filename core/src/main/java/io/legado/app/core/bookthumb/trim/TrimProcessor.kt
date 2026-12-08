@@ -38,6 +38,7 @@ internal object TrimProcessor {
 
         var pairKept = false
         var unpairedQuoteStripped = false
+        var pairInner: Pair<Int, Int>? = null
 
         if (lo < hi && QuoteGuard.isOpenQuote(text[lo]) &&
             QuoteGuard.isCloseQuote(text[hi - 1]) &&
@@ -53,6 +54,7 @@ internal object TrimProcessor {
             while (innerHi > innerLo && stripPunct.contains(text[innerHi - 1])) innerHi--
             leadingStripped += innerLo - (quoteLo + 1)
             trailingStripped += (quoteHi - 1) - innerHi
+            pairInner = innerLo to innerHi
             lo = quoteLo
             hi = quoteHi
         } else {
@@ -77,7 +79,10 @@ internal object TrimProcessor {
             }
         }
 
-        val trimmed = text.substring(lo, hi)
+        // 成对引号：成品 = 左引号 + 裁切后的内侧 + 右引号；非成对仍按外层区间截取。
+        val trimmed = pairInner?.let { (innerLo, innerHi) ->
+            text[lo] + text.substring(innerLo, innerHi) + text[hi - 1]
+        } ?: text.substring(lo, hi)
 
         // ④ 全裁空兜底：原句被裁到只剩空白 / 标点时，回退未裁切原句，不出空串缩略；
         // 适用条件是裁切后成品空白，避免上层拿到不可读的空预览。

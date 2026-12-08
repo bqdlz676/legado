@@ -110,7 +110,7 @@ class TrimTest {
         val outcome = outcomeOf(BookthumbTrim.trim("  ，笔记。  "))
         assertEquals("笔记", outcome.text)
         assertEquals(3, outcome.leadingStripped)
-        assertEquals(2, outcome.trailingStripped)
+        assertEquals(3, outcome.trailingStripped)
     }
 
     @Test

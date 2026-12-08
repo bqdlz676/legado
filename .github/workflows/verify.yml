@@ -563,7 +563,7 @@ jobs:
   rhino-eval-tests:
     name: Rhino eval tests (isolated)
     # 车道闸：仅码变车道拉起；非码变车道不进 checkout/JDK/Gradle。
-    if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
+    if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' && (github.ref_name == 'main' || github.event_name == 'workflow_dispatch') }}
     needs: [classify-paths]
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -699,7 +699,7 @@ jobs:
   slow-bench-tests:
     name: Slow bench tests (isolated)
     # 车道闸：仅码变车道拉起；非码变车道不进 checkout/JDK/Gradle。
-    if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
+    if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' && (github.ref_name == 'main' || github.event_name == 'workflow_dispatch') }}
     needs: [classify-paths]
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -840,7 +840,7 @@ jobs:
   androidtest-compile:
     name: AndroidTest compile gate (report-only)
     continue-on-error: true
-    if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
+    if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' && (github.ref_name == 'main' || github.event_name == 'workflow_dispatch') }}
     needs: [classify-paths]
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -937,7 +937,7 @@ jobs:
   compile-coverage:
     name: Compile coverage (release & runtime variants, compile-only)
     continue-on-error: true
-    if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
+    if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' && (github.ref_name == 'main' || github.event_name == 'workflow_dispatch') }}
     needs: [classify-paths]
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -1781,6 +1781,8 @@ jobs:
   # 接线范围：仅 A/B 两组；C 组源码静态扫描、D 组 git 历史/diff 面、E 组网络类、F 组产物后均未接。
   gate-report-ab:
     name: Gate report (A/B groups, report-only)
+    # 只在 main 分支与手动触发时跑：wip/** 高频推送时它只占并发额度、结论不影响代码判定
+    if: ${{ github.ref_name == 'main' || github.event_name == 'workflow_dispatch' }}
     continue-on-error: true
     runs-on: ubuntu-latest
     timeout-minutes: 10

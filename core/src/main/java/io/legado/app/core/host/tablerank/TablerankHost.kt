@@ -71,7 +71,8 @@ class TablerankHost {
         val columns = frame.headers.indices.map { index -> scoreColumn(frame, index) }
         val primaryKey = argmax(columns) { it.uniqueRate }
         val sortKey = argmax(columns) { it.numericRate + it.dateRate }
-        val weak = columns.all { it.score < WEAK_SCORE }
+        // 单行样本不足以判定「普遍低分」：唯一率恒为 1.0，弱信号判定需 ≥2 行对照，单行不计 weak。
+        val weak = frame.rows.size > 1 && columns.all { it.score < WEAK_SCORE }
         state = if (weak) {
             TablerankState.Degraded(columns, primaryKey, sortKey, weak = true)
         } else {
