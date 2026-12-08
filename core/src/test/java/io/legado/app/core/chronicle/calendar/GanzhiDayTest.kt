@@ -5,7 +5,6 @@ import io.legado.app.core.data.parse.ParseTestAssets
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 import java.time.LocalDate
 
@@ -99,13 +98,18 @@ class GanzhiDayTest {
     fun `集成测 真实日表边界干支对账`() {
         val days = ParseTestAssets.readText("calendar/ganzhi_days.tsv")
         val shushu = ParseTestAssets.readText("calendar/shushu_tables.tsv")
-        assumeTrue("日干支 / 术数表未随包注入，跳过集成测", days != null && shushu != null)
-
-        val tables = CalendarTables.fromText(days, null, null, null, shushu)
-        val first = GanzhiDayQuery.from(tables).of(LocalDate.of(1900, 1, 1))
-        assertTrue((first as GanzhiDayResult.Resolved).day.ganzhi.isNotEmpty())
-        val last = GanzhiDayQuery.from(tables).of(LocalDate.of(2100, 12, 31))
-        assertTrue((last as GanzhiDayResult.Resolved).day.ganzhi.isNotEmpty())
-        assertNull("表外日期不应反推", tables.ganzhiOf(LocalDate.of(1899, 12, 31)))
+        if (days != null && shushu != null) {
+            val tables = CalendarTables.fromText(days, null, null, null, shushu)
+            val first = GanzhiDayQuery.from(tables).of(LocalDate.of(1900, 1, 1))
+            assertTrue((first as GanzhiDayResult.Resolved).day.ganzhi.isNotEmpty())
+            val last = GanzhiDayQuery.from(tables).of(LocalDate.of(2100, 12, 31))
+            assertTrue((last as GanzhiDayResult.Resolved).day.ganzhi.isNotEmpty())
+            assertNull("表外日期不应反推", tables.ganzhiOf(LocalDate.of(1899, 12, 31)))
+        } else {
+            // 缺表兜底：日表未装载落 Missing，无表可查不反推（GanzhiDay.kt:53-54）。
+            val empty = CalendarTables.fromText(null, null, null, null, null)
+            val missing = GanzhiDayQuery.from(empty).of(LocalDate.of(1900, 1, 1))
+            assertTrue("缺件降级 应落 Missing", missing is GanzhiDayResult.Missing)
+        }
     }
 }

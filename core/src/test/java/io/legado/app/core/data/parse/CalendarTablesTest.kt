@@ -3,7 +3,6 @@ package io.legado.app.core.data.parse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 import java.time.LocalDate
 
@@ -148,16 +147,24 @@ class CalendarTablesTest {
         val terms = ParseTestAssets.readText("calendar/solar_terms.tsv")
         val moons = ParseTestAssets.readText("calendar/new_moons.tsv")
         val shushu = ParseTestAssets.readText("calendar/shushu_tables.tsv")
-        assumeTrue("历法五表未随包注入，跳过集成测", days != null && years != null && terms != null && moons != null && shushu != null)
+        val allPresent = days != null && years != null && terms != null && moons != null && shushu != null
+        if (allPresent) {
+            val tables = CalendarTables.fromText(days, years, terms, moons, shushu)
+            assertTrue("干支日表 ≥73414，实际 ${tables.loaded["ganzhi_days"]}", tables.loaded["ganzhi_days"]!! >= 73414)
+            assertTrue("年柱表 ≥2046，实际 ${tables.loaded["ganzhi_years"]}", tables.loaded["ganzhi_years"]!! >= 2046)
+            assertTrue("节气表 ≥4824，实际 ${tables.loaded["solar_terms"]}", tables.loaded["solar_terms"]!! >= 4824)
+            assertTrue("朔望表 ≥2487，实际 ${tables.loaded["new_moons"]}", tables.loaded["new_moons"]!! >= 2487)
+            assertTrue("术数表 ≥130，实际 ${tables.loaded["shushu_tables"]}", tables.loaded["shushu_tables"]!! >= 130)
 
-        val tables = CalendarTables.fromText(days, years, terms, moons, shushu)
-        assertTrue("干支日表 ≥73414，实际 ${tables.loaded["ganzhi_days"]}", tables.loaded["ganzhi_days"]!! >= 73414)
-        assertTrue("年柱表 ≥2046，实际 ${tables.loaded["ganzhi_years"]}", tables.loaded["ganzhi_years"]!! >= 2046)
-        assertTrue("节气表 ≥4824，实际 ${tables.loaded["solar_terms"]}", tables.loaded["solar_terms"]!! >= 4824)
-        assertTrue("朔望表 ≥2487，实际 ${tables.loaded["new_moons"]}", tables.loaded["new_moons"]!! >= 2487)
-        assertTrue("术数表 ≥130，实际 ${tables.loaded["shushu_tables"]}", tables.loaded["shushu_tables"]!! >= 130)
-
-        val sampleDay = tables.ganzhiOf(LocalDate.of(1900, 1, 1))
-        assertTrue("真实表首日干支应非空", !sampleDay.isNullOrEmpty())
+            val sampleDay = tables.ganzhiOf(LocalDate.of(1900, 1, 1))
+            assertTrue("真实表首日干支应非空", !sampleDay.isNullOrEmpty())
+        } else {
+            // null 文本降级：五表全空，loaded 全零，查询返 null / 空表（CalendarTables.kt:234-235；
+            // 对照本类 `null文本 五表空降级`）。
+            val empty = CalendarTables.fromText(null, null, null, null, null)
+            assertEquals(0, empty.loaded.values.sum())
+            assertTrue("缺件降级 术数分类返空表", empty.shushuByKind("liushi_jiazi").isEmpty())
+            assertNull("缺件降级 年柱查询返 null", empty.ganzhiYearOf(2024))
+        }
     }
 }

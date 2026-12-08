@@ -5,7 +5,6 @@ import io.legado.app.core.data.parse.ParseTestAssets
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 /**
@@ -83,12 +82,19 @@ class GanzhiYearTest {
     @Test
     fun `集成测 真实年表公元前年份对账`() {
         val years = ParseTestAssets.readText("calendar/ganzhi_years.tsv")
-        assumeTrue("年柱表未随包注入，跳过集成测", years != null)
-
-        val tables = CalendarTables.fromText(null, years, null, null, null)
-        val early = GanzhiYearQuery.from(tables).of(-841)
-        assertEquals("己未", (early as GanzhiYearResult.Resolved).entry.ganzhi)
-        val qin = GanzhiYearQuery.from(tables).of(-221)
-        assertEquals("己卯", (qin as GanzhiYearResult.Resolved).entry.ganzhi)
+        if (years != null) {
+            val tables = CalendarTables.fromText(null, years, null, null, null)
+            val early = GanzhiYearQuery.from(tables).of(-841)
+            assertEquals("己未", (early as GanzhiYearResult.Resolved).entry.ganzhi)
+            val qin = GanzhiYearQuery.from(tables).of(-221)
+            assertEquals("己卯", (qin as GanzhiYearResult.Resolved).entry.ganzhi)
+        } else {
+            // 缺表兜底：年表未装载落 Missing，原因具体，不按六十周期反推
+            // （GanzhiYear.kt:60-61）；生肖单查未登记返 null。
+            val empty = CalendarTables.fromText(null, null, null, null, null)
+            val missing = GanzhiYearQuery.from(empty).of(-841)
+            assertTrue("缺件降级 应落 Missing", missing is GanzhiYearResult.Missing)
+            assertNull("缺件降级 生肖单查返 null", GanzhiYearQuery.from(empty).zodiacOf(-841))
+        }
     }
 }

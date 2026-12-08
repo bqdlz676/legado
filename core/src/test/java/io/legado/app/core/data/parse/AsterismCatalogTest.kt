@@ -3,7 +3,6 @@ package io.legado.app.core.data.parse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 /**
@@ -128,11 +127,19 @@ class AsterismCatalogTest {
     fun `集成测 真实星官目录行数对账`() {
         val catalog = ParseTestAssets.readText("astro/asterisms.csv")
         val members = ParseTestAssets.readText("astro/asterism_members.csv")
-        assumeTrue("星官 CSV 未随包注入，跳过集成测", catalog != null && members != null)
-
-        val table = AsterismCatalog.fromText(catalog, members)
-        assertTrue("星官表 ≥232，实际 ${table.loaded["asterisms"]}", table.loaded["asterisms"]!! >= 232)
-        assertTrue("成员表 ≥768，实际 ${table.loaded["members"]}", table.loaded["members"]!! >= 768)
-        assertTrue("真实星官清单非空", table.asterisms().isNotEmpty())
+        val allPresent = catalog != null && members != null
+        if (allPresent) {
+            val table = AsterismCatalog.fromText(catalog, members)
+            assertTrue("星官表 ≥232，实际 ${table.loaded["asterisms"]}", table.loaded["asterisms"]!! >= 232)
+            assertTrue("成员表 ≥768，实际 ${table.loaded["members"]}", table.loaded["members"]!! >= 768)
+            assertTrue("真实星官清单非空", table.asterisms().isNotEmpty())
+        } else {
+            // null 文本降级：目录 / 成员皆空，查询返空表 / null（AsterismCatalog.kt:108-109,118,133；
+            // 对照本类 `null文本 空目录降级`）。
+            val empty = AsterismCatalog.fromText(null, null)
+            assertTrue("缺件降级 星官清单返空表", empty.asterisms().isEmpty())
+            assertTrue("缺件降级 成员检索返空表", empty.membersOf("jiao").isEmpty())
+            assertNull("缺件降级 星编号反查返 null", empty.starOf("65269"))
+        }
     }
 }

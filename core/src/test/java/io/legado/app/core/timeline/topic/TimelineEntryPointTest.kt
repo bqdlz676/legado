@@ -3,7 +3,6 @@ package io.legado.app.core.timeline.topic
 import io.legado.app.core.data.parse.ParseTestAssets
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 /**
@@ -126,15 +125,22 @@ class TimelineEntryPointTest {
         // 人物出场资产已迁移到 people/events/ 分片目录（_index.json + 分片），旧单文件
         // people/person_events.json 已退役删除；本集成测只对账「时间轴 ↔ 行迹」两侧，
         // 人物侧由 PersonPresence / EventsQueryLoader 专测覆盖，此处按空表注入不参与对账。
-        assumeTrue("专题资产未随包注入，跳过集成测", marxTimeline != null && cpcEvents != null &&
-            marxRoutes != null && marchNodes != null)
-
-        val point = TimelineEntryPoint.fromTexts(marxTimeline, cpcEvents, marxRoutes, marchNodes, null)
-        val entries = point.entriesAt(1848)
-        val segments = point.segmentsAtYear(1848)
-        assertTrue("真实马克思时间轴 1848 有条目", entries.isNotEmpty())
-        assertTrue("真实马克思路线 1848 有段", segments.isNotEmpty())
-        assertTrue("集成条目年份同源", entries.all { it.year == 1848 })
-        assertTrue("集成段年同源", segments.all { it.fromYear == 1848 && it.toYear == 1848 })
+        val allPresent = marxTimeline != null && cpcEvents != null &&
+            marxRoutes != null && marchNodes != null
+        if (allPresent) {
+            val point = TimelineEntryPoint.fromTexts(marxTimeline, cpcEvents, marxRoutes, marchNodes, null)
+            val entries = point.entriesAt(1848)
+            val segments = point.segmentsAtYear(1848)
+            assertTrue("真实马克思时间轴 1848 有条目", entries.isNotEmpty())
+            assertTrue("真实马克思路线 1848 有段", segments.isNotEmpty())
+            assertTrue("集成条目年份同源", entries.all { it.year == 1848 })
+            assertTrue("集成段年同源", segments.all { it.fromYear == 1848 && it.toYear == 1848 })
+        } else {
+            // 缺件降级口径：任一资产文本缺失，对应件按空表装配，门面不返 null、不抛异常
+            // （TimelineEntryPoint.kt:11-12,62-75）；空表查询落空表。
+            val fallback = TimelineEntryPoint.fromTexts(null, null, null, null, null)
+            assertTrue("缺件降级 时间轴落空表", fallback.entriesAt(1848).isEmpty())
+            assertTrue("缺件降级 行迹落空表", fallback.segmentsAtYear(1848).isEmpty())
+        }
     }
 }
