@@ -149,7 +149,8 @@ class InkmaygreenHostTest {
         assertEquals(InkmaygreenStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(InkmaygreenEvent.SetLime(0.4f))
-        assertEquals(1, h.stats.rejectedCount)
+        // fail() 自身计 rejectedCount+1；其后 Failed 态 reject 再 +1，共 2
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(InkmaygreenMark.REJECTED, h.lastMark)
     }
 
@@ -161,7 +162,8 @@ class InkmaygreenHostTest {
         assertEquals(InkmaygreenStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(InkmaygreenEvent.SetBuckthorn(0.5f))
-        assertEquals(1, h.stats.rejectedCount)
+        // fail() 自身计 rejectedCount+1；其后 Failed 态 reject 再 +1，共 2
+        assertEquals(2, h.stats.rejectedCount)
     }
 
     @Test

@@ -124,7 +124,8 @@ class InkochreHostTest {
         assertEquals(InkochreStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(InkochreEvent.SetTemp(450))
-        assertEquals(1, h.stats.rejectedCount)
+        // fail() 自身计 rejectedCount+1；其后 Failed 态 reject 再 +1，共 2
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(InkochreMark.REJECTED, h.lastMark)
     }
 

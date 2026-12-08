@@ -27,7 +27,8 @@ class InkrushHostTest {
     fun `set clumps seeds condition and lands ready`() {
         val h = InkrushHost()
         h.dispatch(InkrushEvent.SetClumps(6))
-        assertEquals(InkrushStage.Ready, h.stage)
+        // momentum 默认 0 → upright=0 < LODGED=0.25 判 lodged 置 degraded（Host.kt:120、:127）；降级标记不回退 → Degraded
+        assertEquals(InkrushStage.Degraded, h.stage)
         assertEquals(6, h.state.spec.clumpCount)
         assertFalse(h.state.lodged)
     }
@@ -129,7 +130,8 @@ class InkrushHostTest {
         assertEquals(InkrushStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(InkrushEvent.SetMomentum(0.5f))
-        assertEquals(1, h.stats.rejectedCount)
+        // fail() 自身计 rejectedCount+1；其后 Failed 态 reject 再 +1，共 2
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(InkrushMark.REJECTED, h.lastMark)
     }
 

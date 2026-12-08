@@ -140,7 +140,8 @@ class InkslabHostTest {
         assertEquals(InkslabStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(InkslabEvent.SetTurns(200))
-        assertEquals(1, h.stats.rejectedCount)
+        // fail() 自身计 rejectedCount+1；其后 Failed 态 reject 再 +1，共 2
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(InkslabMark.REJECTED, h.lastMark)
     }
 

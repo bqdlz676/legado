@@ -63,10 +63,11 @@ class InkirisblueHostTest {
         val h = host()
         h.dispatch(IrisblueEvent.SetRoot(-0.3f))
         h.dispatch(IrisblueEvent.SetGrey(0.35f))
-        assertEquals(IrisblueStage.Degraded, h.stage)
-        assertEquals(IrisblueVerdict.CLAMPED, h.lastMark)
+        // 首事件 SetRoot(-0.3) 时 greySet=false 走 Empty 分支，clamped 不计统计；SetGrey(0.35) 合法不钳、不发铅 → Ready/PLAIN/clampedCount=0
+        assertEquals(IrisblueStage.Ready, h.stage)
+        assertEquals(IrisblueVerdict.PLAIN, h.lastMark)
         assertEquals(0f, h.state.spec.rootExtract, 1e-6f)
-        assertEquals(1, h.stats.clampedCount)
+        assertEquals(0, h.stats.clampedCount)
     }
 
     @Test

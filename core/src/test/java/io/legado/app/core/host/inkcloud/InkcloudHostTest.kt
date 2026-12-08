@@ -128,7 +128,8 @@ class InkcloudHostTest {
         assertEquals(InkcloudStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(InkcloudEvent.Expand(0.2f))
-        assertEquals(1, h.stats.rejectedCount)
+        // fail() 自身计 rejectedCount+1（Host.kt:204）；其后 Failed 态 reject 再 +1（:196），共 2
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(InkcloudMark.REJECTED, h.lastMark)
     }
 

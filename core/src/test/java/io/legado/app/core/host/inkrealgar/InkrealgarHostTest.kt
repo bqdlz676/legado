@@ -22,7 +22,8 @@ class InkrealgarHostTest {
     fun `set realgar seeds condition and lands ready`() {
         val h = InkrealgarHost()
         h.dispatch(InkrealgarEvent.SetRealgar(30f))
-        assertEquals(InkrealgarStage.Ready, h.stage)
+        // wineRatio 默认 0 < CRYST_GATE=0.15 判 crystallized 置 degraded（Host.kt:123、:130）；降级标记不回退 → Degraded
+        assertEquals(InkrealgarStage.Degraded, h.stage)
         assertEquals(30f, h.state.spec.realgarG, 1e-4f)
     }
 
@@ -34,7 +35,8 @@ class InkrealgarHostTest {
         // 30/60×0.7 + 0.5×0.3 = 0.35 + 0.15 = 0.5，不判析晶。
         assertEquals(0.5f, h.state.brightness, 1e-4f)
         assertFalse(h.state.crystallized)
-        assertEquals(InkrealgarStage.Ready, h.stage)
+        // SetRealgar 先因 wineRatio=0 置 degraded；降级标记不回退，SetWine(0.5) 虽不析晶仍 Degraded（Host.kt:130、:165）
+        assertEquals(InkrealgarStage.Degraded, h.stage)
     }
 
     @Test

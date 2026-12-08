@@ -221,4 +221,17 @@ class FoldsnapHostTest {
         assertEquals(2, h.stats.clampedCount)
         assertEquals(FoldsnapStage.Empty, h.stage)
     }
+
+    /** 同一拖拽重复触发：第二次走幂等支，不重复累计成功记账。 */
+    @Test
+    fun `repeated identical drag does not repeat success bookkeeping`() {
+        val h = FoldsnapHost()
+        h.dispatch(FoldsnapEvent.SetPage(300, 400, 1000L))
+        h.dispatch(FoldsnapEvent.SetDrag(20, 30, 1001L))
+        assertEquals(1, h.stats.successCount)
+        h.dispatch(FoldsnapEvent.SetDrag(20, 30, 1002L))
+        assertEquals(1, h.stats.idempotentCount)
+        assertEquals(FoldsnapMark.IDEMPOTENT, h.lastMark)
+        assertEquals(1, h.stats.successCount)
+    }
 }

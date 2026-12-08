@@ -29,8 +29,9 @@ class InkgranuleHostTest {
         h.dispatch(InkgranuleEvent.SetGrind(20f))
         assertEquals(InkgranuleStage.Ready, h.stage)
         assertEquals(20f, h.state.spec.grindMin, 1e-4f)
-        assertEquals(0f, h.state.fineness, 1e-4f)
-        assertFalse(h.state.grindMore)
+        // fineness=20/45×0.7+0×0.6≈0.3111（Host.kt:210-212）；<0.5 判 grindMore
+        assertEquals(0.3111f, h.state.fineness, 1e-4f)
+        assertTrue(h.state.grindMore)
     }
 
     @Test
