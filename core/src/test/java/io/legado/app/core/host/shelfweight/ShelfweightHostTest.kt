@@ -167,4 +167,24 @@ class ShelfweightHostTest {
         val emptySnap = ShelfweightStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：石重等于下限 0.5kg 不钳制，回读 0.5，clampedCount=0。
+    @Test
+    fun `mass at lower bound stays half without clamp`() {
+        val h = ShelfweightHost()
+        h.dispatch(ShelfweightEvent.SetMass(0.5f))
+        h.dispatch(ShelfweightEvent.SetStack(200f))
+        assertEquals(0.5f, h.state.spec.stoneMassKg, 1e-6f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：堆高等于上限 400mm 不钳制，回读 400，clampedCount=0。
+    @Test
+    fun `stack at upper bound stays four hundred without clamp`() {
+        val h = ShelfweightHost()
+        h.dispatch(ShelfweightEvent.SetMass(3f))
+        h.dispatch(ShelfweightEvent.SetStack(400f))
+        assertEquals(400f, h.state.spec.stackHeightMm, 1e-6f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

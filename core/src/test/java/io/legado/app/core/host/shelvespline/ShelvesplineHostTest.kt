@@ -178,4 +178,24 @@ class ShelvesplineHostTest {
         val emptySnap = ShelvesplineStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：键槽数等于下限 2 不钳制，回读 2，clampedCount=0。
+    @Test
+    fun `count at lower bound stays two without clamp`() {
+        val h = ShelvesplineHost()
+        h.dispatch(ShelvesplineEvent.SetCount(2))
+        h.dispatch(ShelvesplineEvent.SetWidth(10f))
+        assertEquals(2, h.state.spec.splineCount)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：键宽等于上限 20mm 不钳制，回读 20，clampedCount=0。
+    @Test
+    fun `width at upper bound stays twenty without clamp`() {
+        val h = ShelvesplineHost()
+        h.dispatch(ShelvesplineEvent.SetCount(8))
+        h.dispatch(ShelvesplineEvent.SetWidth(20f))
+        assertEquals(20f, h.state.spec.keyWidthMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }
