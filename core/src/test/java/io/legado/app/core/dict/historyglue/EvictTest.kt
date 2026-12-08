@@ -5,7 +5,6 @@ import io.legado.app.core.dict.historyglue.evict.EvictStatsRecorder
 import io.legado.app.core.dict.historyglue.evict.Evictor
 import io.legado.app.core.dict.historyglue.evict.HistorySlot
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -20,19 +19,19 @@ class EvictTest {
 
     /** 取 Kept 分支；非该态直接红，避免空断言。 */
     private fun kept(result: EvictOutcome): EvictOutcome.Kept {
-        assertTrue(result is EvictOutcome.Kept)
+        assertEquals(true, result is EvictOutcome.Kept)
         return result as EvictOutcome.Kept
     }
 
     /** 取 Cleared 分支；非该态直接红。 */
     private fun cleared(result: EvictOutcome): EvictOutcome.Cleared {
-        assertTrue(result is EvictOutcome.Cleared)
+        assertEquals(true, result is EvictOutcome.Cleared)
         return result as EvictOutcome.Cleared
     }
 
     /** 取 Empty 分支；非该态直接红。 */
     private fun empty(result: EvictOutcome): EvictOutcome.Empty {
-        assertTrue(result is EvictOutcome.Empty)
+        assertEquals(true, result is EvictOutcome.Empty)
         return result as EvictOutcome.Empty
     }
 

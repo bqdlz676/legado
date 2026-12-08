@@ -2,6 +2,7 @@ package io.legado.app.core.dict.char
 
 import io.legado.app.core.data.source.DegradationLog
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -34,9 +35,8 @@ class CharDictKernelTest {
         val index = CharDictIndex.build(
             loader(cnRows("# ch\tpy\tmean", "一\tyī\t数词最小正整数")),
         )
-        val entry = index.of("一")
-        assertTrue(entry != null)
-        assertEquals(listOf("yī"), entry!!.pinyin)
+        val entry = assertNotNull(index.of("一"))
+        assertEquals(listOf("yī"), entry.pinyin)
         assertEquals("数词最小正整数", entry.gloss)
         assertNull(entry.radical)
         assertNull(entry.strokes)
@@ -52,9 +52,8 @@ class CharDictKernelTest {
             pinyin to listOf("行\txíng,háng,xìng\tkangxi;unihan\thigh"),
         )
         val index = CharDictIndex.build(loader(rows))
-        val entry = index.of("行")
-        assertTrue(entry != null)
-        assertEquals(listOf("xíng", "háng", "xìng"), entry!!.pinyin)
+        val entry = assertNotNull(index.of("行"))
+        assertEquals(listOf("xíng", "háng", "xìng"), entry.pinyin)
         assertEquals("道路", entry.gloss)
     }
 
@@ -72,9 +71,8 @@ class CharDictKernelTest {
             ),
         )
         val index = CharDictIndex.build(loader(rows))
-        val entry = index.of("丘")
-        assertTrue(entry != null)
-        assertEquals(listOf("㐀", "㐁"), entry!!.variants)
+        val entry = assertNotNull(index.of("丘"))
+        assertEquals(listOf("㐀", "㐁"), entry.variants)
     }
 
     // ---- ④ 畸形行跳过不抛 ----
@@ -92,7 +90,7 @@ class CharDictKernelTest {
         )
         val index = CharDictIndex.build(loader(rows))
         assertEquals(2, index.skipped)
-        assertTrue(index.of("七") != null)
+        assertNotNull(index.of("七"))
     }
 
     // ---- ⑤ 缺文件空索引且记日志 ----
@@ -120,9 +118,9 @@ class CharDictKernelTest {
         val lookup = CharLookup(CharDictIndex.build(loader(cnRows("一\tyī\t数词"))))
         assertNull(lookup.of("龘"))
         assertEquals(1, lookup.misses())
-        assertTrue(lookup.pinyinOf("龘").isEmpty())
+        assertEquals(0, lookup.pinyinOf("龘").size)
         assertEquals(2, lookup.misses())
-        assertTrue(lookup.variantsOf("龘").isEmpty())
+        assertEquals(0, lookup.variantsOf("龘").size)
         assertEquals(3, lookup.misses())
         assertNull(lookup.radicalOf("龘"))
         assertEquals(4, lookup.misses())
@@ -136,7 +134,7 @@ class CharDictKernelTest {
         val emptyShuowen = ShuowenIndex.build(loader(emptyMap()))
         assertNull(emptyShuowen.explainOf("一"))
         val emptyUsage = UsageIndex.build(loader(emptyMap()))
-        assertTrue(emptyUsage.usagesOf("一").isEmpty())
+        assertEquals(0, emptyUsage.usagesOf("一").size)
 
         val shuowen = ShuowenIndex.build(
             loader(mapOf(ShuowenIndex.DEFAULT_PATH to listOf(
@@ -186,6 +184,6 @@ class CharDictKernelTest {
             loader(cnRows("# ch\tpy\tmean", "丁\tdīnɡ\t象形钉子")),
         )
         assertEquals(0, index.skipped)
-        assertTrue(index.of("丁") != null)
+        assertNotNull(index.of("丁"))
     }
 }

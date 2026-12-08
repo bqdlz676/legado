@@ -20,13 +20,13 @@ class SenseTest {
 
     /** 取 Ordered 分支；非该态直接红，避免空断言。 */
     private fun ordered(result: SenseOrderOutcome): SenseOrderOutcome.Ordered {
-        assertTrue(result is SenseOrderOutcome.Ordered)
+        assertEquals(true, result is SenseOrderOutcome.Ordered)
         return result as SenseOrderOutcome.Ordered
     }
 
     /** 取 Empty 分支；非该态直接红。 */
     private fun empty(result: SenseOrderOutcome): SenseOrderOutcome.Empty {
-        assertTrue(result is SenseOrderOutcome.Empty)
+        assertEquals(true, result is SenseOrderOutcome.Empty)
         return result as SenseOrderOutcome.Empty
     }
 

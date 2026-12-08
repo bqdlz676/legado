@@ -5,7 +5,6 @@ import io.legado.app.core.dict.entry.trim.TrimItem
 import io.legado.app.core.dict.entry.trim.TrimOutcome
 import io.legado.app.core.dict.entry.trim.TrimStatsRecorder
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -20,13 +19,13 @@ class TrimTest {
 
     /** 取 Trimmed 分支；非该态直接红，避免空断言。 */
     private fun trimmed(result: TrimOutcome): TrimOutcome.Trimmed {
-        assertTrue(result is TrimOutcome.Trimmed)
+        assertEquals(true, result is TrimOutcome.Trimmed)
         return result as TrimOutcome.Trimmed
     }
 
     /** 取 Empty 分支；非该态直接红。 */
     private fun empty(result: TrimOutcome): TrimOutcome.Empty {
-        assertTrue(result is TrimOutcome.Empty)
+        assertEquals(true, result is TrimOutcome.Empty)
         return result as TrimOutcome.Empty
     }
 
@@ -39,7 +38,7 @@ class TrimTest {
     fun shortSenseKeptIntact() {
         val result = trimmed(SenseTrimmer.trim(listOf(item(0, "短释义。"))))
         val sense = result.senses.first()
-        assertFalse(sense.truncated)
+        assertEquals(false, sense.truncated)
         assertEquals(0, sense.cutAt)
         assertEquals("短释义。", sense.text)
     }
@@ -50,7 +49,7 @@ class TrimTest {
         val text = "甲乙丙丁。".repeat(6)
         val result = trimmed(SenseTrimmer.trim(listOf(item(0, text)), maxChars = 20))
         val sense = result.senses.first()
-        assertTrue(sense.truncated)
+        assertEquals(true, sense.truncated)
         assertTrue(sense.text.endsWith(SenseTrimmer.ELLIPSIS))
         assertEquals(20, sense.cutAt)
         assertEquals("sentenceBoundary", result.trace.truncated.first().reason)
@@ -62,7 +61,7 @@ class TrimTest {
         val text = "字".repeat(40)
         val result = trimmed(SenseTrimmer.trim(listOf(item(0, text)), maxChars = 20))
         val sense = result.senses.first()
-        assertTrue(sense.truncated)
+        assertEquals(true, sense.truncated)
         assertEquals(20, sense.cutAt)
         assertEquals("hardCut", result.trace.truncated.first().reason)
         assertEquals(20 + SenseTrimmer.ELLIPSIS.length, sense.text.length)
@@ -77,9 +76,9 @@ class TrimTest {
                 maxChars = 20,
             ),
         )
-        assertFalse(result.senses.first().truncated)
+        assertEquals(false, result.senses.first().truncated)
         assertEquals(50, result.senses.first().text.length)
-        assertTrue(result.trace.firstIntact)
+        assertEquals(true, result.trace.firstIntact)
     }
 
     /** 上限 ≤0 回落默认值，不崩不空转；改坏上限钳制会红。 */
@@ -91,7 +90,7 @@ class TrimTest {
                 maxChars = 0,
             ),
         )
-        assertTrue(result.senses[1].truncated)
+        assertEquals(true, result.senses[1].truncated)
         assertEquals(1, result.trace.truncated.size)
     }
 
@@ -105,8 +104,8 @@ class TrimTest {
                 keepFirstIntact = false,
             ),
         )
-        assertTrue(result.senses.first().truncated)
-        assertFalse(result.trace.firstIntact)
+        assertEquals(true, result.senses.first().truncated)
+        assertEquals(false, result.trace.firstIntact)
     }
 
     // ---- 空白与空态 ----
@@ -188,7 +187,7 @@ class TrimTest {
         )
         assertEquals(3, result.senses.size)
         assertEquals(2, result.trace.truncated.size)
-        assertTrue(result.trace.firstIntact)
+        assertEquals(true, result.trace.firstIntact)
         assertEquals(listOf(false, true, true), result.senses.map { it.truncated })
     }
 }

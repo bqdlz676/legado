@@ -6,7 +6,7 @@ import io.legado.app.core.dict.entry.lookup.LookupOutcome
 import io.legado.app.core.dict.entry.lookup.LookupQuery
 import io.legado.app.core.dict.entry.lookup.LookupStatsRecorder
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -21,19 +21,19 @@ class LookupTest {
 
     /** 取 Hit 分支；非该态直接红，避免空断言。 */
     private fun hit(result: LookupOutcome): LookupOutcome.Hit {
-        assertTrue(result is LookupOutcome.Hit)
+        assertEquals(true, result is LookupOutcome.Hit)
         return result as LookupOutcome.Hit
     }
 
     /** 取 Suggested 分支；非该态直接红。 */
     private fun suggested(result: LookupOutcome): LookupOutcome.Suggested {
-        assertTrue(result is LookupOutcome.Suggested)
+        assertEquals(true, result is LookupOutcome.Suggested)
         return result as LookupOutcome.Suggested
     }
 
     /** 取 Empty 分支；非该态直接红。 */
     private fun empty(result: LookupOutcome): LookupOutcome.Empty {
-        assertTrue(result is LookupOutcome.Empty)
+        assertEquals(true, result is LookupOutcome.Empty)
         return result as LookupOutcome.Empty
     }
 
@@ -60,8 +60,8 @@ class LookupTest {
         assertEquals(1, result.entries.size)
         val entry = result.entries.first()
         assertEquals(listOf("dictA", "dictB"), entry.sources)
-        assertTrue(entry.exact)
-        assertTrue(entry.prefixOf == null)
+        assertEquals(true, entry.exact)
+        assertNull(entry.prefixOf)
         assertEquals(listOf("释义甲", "释义乙"), entry.texts)
         assertEquals(1, result.trace.exactCount)
         assertEquals(0, result.trace.prefixCount)
@@ -78,7 +78,7 @@ class LookupTest {
         )
         assertEquals(1, result.entries.size)
         val entry = result.entries.first()
-        assertFalse(entry.exact)
+        assertEquals(false, entry.exact)
         assertEquals("春秋", entry.prefixOf)
         assertEquals(0, result.trace.exactCount)
         assertEquals(1, result.trace.prefixCount)

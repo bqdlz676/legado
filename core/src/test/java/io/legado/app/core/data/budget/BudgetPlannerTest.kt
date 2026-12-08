@@ -45,10 +45,10 @@ class BudgetPlannerTest {
             ),
             device = device(heap = 600),
         )
-        val high = plan.entryOf("high")!!
-        val low = plan.entryOf("low")!!
+        val high = assertNotNull(plan.entryOf("high"))
+        val low = assertNotNull(plan.entryOf("low"))
         assertEquals(ResidentTier.RESIDENT, high.tier)
-        assertFalse(low.tier == ResidentTier.RESIDENT)
+        assertEquals(false, low.tier == ResidentTier.RESIDENT)
         assertTrue(BudgetVerdict.canResident(plan, "high"))
         assertFalse(BudgetVerdict.canResident(plan, "low"))
     }
@@ -63,8 +63,10 @@ class BudgetPlannerTest {
             ),
             device = device(heap = 400),
         )
-        assertEquals(ResidentTier.RESIDENT, plan.entryOf("small")!!.tier)
-        assertFalse(plan.entryOf("big")!!.tier == ResidentTier.RESIDENT)
+        val small = assertNotNull(plan.entryOf("small"))
+        val big = assertNotNull(plan.entryOf("big"))
+        assertEquals(ResidentTier.RESIDENT, small.tier)
+        assertEquals(false, big.tier == ResidentTier.RESIDENT)
     }
 
     @Test
@@ -77,7 +79,7 @@ class BudgetPlannerTest {
             ),
             device = device(heap = 500),
         )
-        val big = plan.entryOf("big")!!
+        val big = assertNotNull(plan.entryOf("big"))
         assertEquals(ResidentTier.INDEX_ONLY, big.tier)
         assertEquals(100L, big.usedBytes)
     }
@@ -91,7 +93,7 @@ class BudgetPlannerTest {
             ),
             device = device(heap = 100),
         )
-        val huge = plan.entryOf("huge")!!
+        val huge = assertNotNull(plan.entryOf("huge"))
         assertEquals(ResidentTier.ON_DEMAND, huge.tier)
         assertEquals(0L, huge.usedBytes)
         assertEquals(100L, huge.indexShortfallBytes)
@@ -119,11 +121,11 @@ class BudgetPlannerTest {
     fun `非法设备参数钳制且 sane 为 false`() {
         // 红点：非法入参抛异常，或钳制后仍标 sane=true，体检页看不到快照不可信。
         val broken = DeviceBudget(totalMemBytes = 0, heapLimitBytes = -5, reservedBytes = 100)
-        assertFalse(broken.sane)
+        assertEquals(false, broken.sane)
         assertEquals(0L, broken.availableBytes)
 
         val overflow = DeviceBudget(totalMemBytes = 1000, heapLimitBytes = 2000, reservedBytes = 500)
-        assertFalse(overflow.sane)
+        assertEquals(false, overflow.sane)
         // 堆上限钳到总内存 1000，保留钳到 500，可用 500。
         assertEquals(500L, overflow.availableBytes)
     }
@@ -141,7 +143,7 @@ class BudgetPlannerTest {
         assertFalse(BudgetVerdict.canResident(plan, "victim"))
         val why = BudgetVerdict.whyNot(plan, "victim")
         assertNotNull(why)
-        assertTrue(why!!.contains("300"))
+        assertTrue(why.contains("300"))
         assertTrue(why.contains("blocker"))
         assertEquals(null, BudgetVerdict.whyNot(plan, "blocker"))
     }
@@ -177,8 +179,8 @@ class BudgetPlannerTest {
             ),
             device = device(heap = 1000),
         )
-        val lazy = plan.entryOf("lazy")!!
-        assertFalse(lazy.tier == ResidentTier.RESIDENT)
+        val lazy = assertNotNull(plan.entryOf("lazy"))
+        assertEquals(false, lazy.tier == ResidentTier.RESIDENT)
         assertEquals(ResidentTier.INDEX_ONLY, lazy.tier)
     }
 
