@@ -169,4 +169,24 @@ class ShelfbroachHostTest {
         val empty = ShelfbroachStats.Empty.snapshot()
         assertTrue(empty.values.all { it == 0 })
     }
+
+    // 主路径：锥角等于下限 30 度不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `angle equal lower bound clamps neither`() {
+        val h = host()
+        h.dispatch(ShelfbroachEvent.SetAngle(30f))
+        assertEquals(30f, h.state.spec.coneAngleDeg, 0f)
+        assertEquals(ShelfbroachMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：出挑长等于上限 80mm 不钳制，不计 clamped。
+    @Test
+    fun `overhang equal upper bound clamps neither`() {
+        val h = host()
+        h.dispatch(ShelfbroachEvent.SetAngle(60f))
+        h.dispatch(ShelfbroachEvent.SetOverhang(80f))
+        assertEquals(80f, h.state.spec.overhangMm, 0f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

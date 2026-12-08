@@ -226,4 +226,25 @@ class ShelfcartoucheHostTest {
         val emptySnap = ShelfcartoucheStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：外框宽等于下限 10mm 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `width equal lower bound clamps neither`() {
+        val h = ShelfcartoucheHost()
+        h.dispatch(ShelfcartoucheEvent.SetWidth(10f))
+        assertEquals(10f, h.state.spec.frameWidthMm, 1e-4f)
+        assertEquals(ShelfcartoucheMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：卷曲圈数等于上限 8 不钳制，不计 clamped。
+    @Test
+    fun `curls equal upper bound clamps neither`() {
+        val h = ShelfcartoucheHost()
+        h.dispatch(ShelfcartoucheEvent.SetWidth(120f))
+        h.dispatch(ShelfcartoucheEvent.SetHeight(120f))
+        h.dispatch(ShelfcartoucheEvent.SetCurls(8))
+        assertEquals(8, h.state.spec.curlTurns)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }
