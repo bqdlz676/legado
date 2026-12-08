@@ -191,4 +191,27 @@ class HitspanHostTest {
         val state = h.dispatch(SpanEvent.Scan("正文", "文", 4242L))
         assertEquals(4242L, snap(state).nowMs)
     }
+
+    // 对账 · 显式状态枚举回查：初始空闲、命中 Ready、关键词过长 Failed。
+    @Test
+    fun `stage reflects empty ready and failed`() {
+        val h = host()
+        assertEquals(SpanStage.Empty, h.stage())
+        h.dispatch(SpanEvent.Scan("abc", "ab", 1000L))
+        assertEquals(SpanStage.Ready, h.stage())
+        h.dispatch(SpanEvent.Scan("短", "更长的词", 1000L))
+        assertEquals(SpanStage.Failed, h.stage())
+    }
+
+    // 对账 · 复位不清累计：事件数、扫描轮次与命中总数保留。
+    @Test
+    fun `reset keeps cumulative stats`() {
+        val h = host()
+        h.dispatch(SpanEvent.Scan("ab ab", "ab", 1000L))
+        h.dispatch(SpanEvent.Reset)
+        assertEquals(2L, h.stats().events)
+        assertEquals(1L, h.stats().scanned)
+        assertEquals(2L, h.stats().matches)
+        assertTrue(h.state() is SpanHostState.Empty)
+    }
 }

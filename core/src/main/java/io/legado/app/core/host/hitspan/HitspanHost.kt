@@ -37,7 +37,10 @@ class HitspanHost {
     private var lastReason: String = ""
     private val recorder = HitspanStatsRecorder()
 
-    /** 投递一个扫描事件，返回迁移后的状态。 */
+    /**
+     * 投递一个扫描事件，返回迁移后的状态。
+     * 事件先计入累计统计再分流，匹配规则与上限钳位收口在本层，展示层只按态取命中快照。
+     */
     fun dispatch(event: SpanEvent): SpanHostState {
         recorder.recordEvent()
         return when (event) {

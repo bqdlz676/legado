@@ -199,4 +199,27 @@ class HitjumpHostTest {
         assertFalse(HitjumpStats.Empty === stats)
         assertEquals(0, HitjumpStats.Empty.snapshot()["stepped"])
     }
+
+    // 对账 · 显式状态枚举回查：初始空闲、载入就绪、越界直跳 Failed。
+    @Test
+    fun `stage reflects empty ready and failed`() {
+        val h = host()
+        assertEquals(JumpStage.Empty, h.stage())
+        h.dispatch(JumpEvent.SetHits(three()))
+        assertEquals(JumpStage.Ready, h.stage())
+        h.dispatch(JumpEvent.JumpTo(3))
+        assertEquals(JumpStage.Failed, h.stage())
+    }
+
+    // 对账 · 复位不清累计：事件数与步进次数保留，状态回到空闲。
+    @Test
+    fun `reset keeps cumulative stats`() {
+        val h = host()
+        h.dispatch(JumpEvent.SetHits(three()))
+        h.dispatch(JumpEvent.Next)
+        h.dispatch(JumpEvent.Reset)
+        assertEquals(2L, h.stats().events)
+        assertEquals(1L, h.stats().stepped)
+        assertTrue(h.state() is JumpHostState.Empty)
+    }
 }

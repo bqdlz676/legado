@@ -172,4 +172,25 @@ class HitblankHostTest {
         assertFalse(HitblankStats.Empty === stats)
         assertEquals(0, HitblankStats.Empty.snapshot()["degraded"])
     }
+
+    // 对账 · 显式状态枚举回查：初始空闲、合法上报 Ready、未知码 Failed。
+    @Test
+    fun `stage reflects empty ready and failed`() {
+        val h = host()
+        assertEquals(BlankStage.Empty, h.stage())
+        h.dispatch(BlankEvent.Report(BlankKind.EmptyKeyword, 0, 1L))
+        assertEquals(BlankStage.Ready, h.stage())
+        h.dispatch(BlankEvent.ReportRaw("blocked", 4, 2L))
+        assertEquals(BlankStage.Failed, h.stage())
+    }
+
+    // 对账 · 拦截原因码：未知码记 unknownScenario，合法上报后原因清空。
+    @Test
+    fun `last reason unknown then cleared`() {
+        val h = host()
+        h.dispatch(BlankEvent.ReportRaw("blocked", 4, 1L))
+        assertEquals("unknownScenario", h.lastReason())
+        h.dispatch(BlankEvent.Report(BlankKind.EmptyKeyword, 0, 2L))
+        assertEquals("", h.lastReason())
+    }
 }
