@@ -139,4 +139,26 @@ class GlyphfallbackHostTest {
         assertEquals(1, snap["registeredSlots"])
         assertEquals(0, snap["missingCount"])
     }
+
+    @Test
+    fun `其余分档边界数字小写标点与生僻兜底回查`() {
+        assertEquals(GlyphSlot.Latin, GlyphfallbackHost.classify(0x0039))
+        assertEquals(GlyphSlot.Latin, GlyphfallbackHost.classify(0x007a))
+        assertEquals(GlyphSlot.Punct, GlyphfallbackHost.classify(0x303f))
+        assertEquals(GlyphSlot.Rare, GlyphfallbackHost.classify(0x0001))
+    }
+
+    @Test
+    fun `命中计数累计复位后统计保留`() {
+        val h = GlyphfallbackHost()
+        register(h, GlyphSlot.Han, "song")
+        register(h, GlyphSlot.Latin, "latin")
+        resolve(h, 0x4e2d, 0x0061)
+        assertEquals(2, h.stats.coveredCount)
+        assertEquals(0, h.stats.missingCount)
+        h.dispatch(GlyphfallbackEvent.Reset)
+        assertEquals(3, h.stats.eventTotal)
+        assertEquals(2, h.stats.coveredCount)
+        assertEquals(GlyphfallbackStage.Empty, h.stage)
+    }
 }

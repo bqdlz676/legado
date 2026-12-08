@@ -174,4 +174,22 @@ class GluegripHostTest {
         assertEquals(0L, snap["failed"])
         assertEquals(1L, snap["events"])
     }
+
+    @Test
+    fun `拉力越界优先于页数负判定`() {
+        val h = host()
+        assertEquals("force", h.probe(1001, -3).reason)
+    }
+
+    @Test
+    fun `页数负细分计数复位后保留`() {
+        val h = host()
+        h.probe(500, -3)
+        h.accept(GripEvent.Reset)
+        val s = h.stats()
+        assertEquals(1L, s.events)
+        assertEquals(1L, s.failed)
+        assertEquals(1L, s.pagesNegative)
+        assertEquals(GripStage.Empty, h.stage())
+    }
 }

@@ -21,7 +21,8 @@ class GluecureHost {
     private var current: CureStage = CureStage.Empty
     private var last: CureOut = idleState()
 
-    /** 投递一个固化探测事件，返回固化进度结果。 */
+    /** 投递一个固化探测事件，返回固化进度结果。
+     * 为什么单设事件入口：壳层只发封闭事件不直改内部状态，保证探测与复位共用同一套统计口径。 */
     fun accept(event: CureEvent): CureOut = when (event) {
         is CureEvent.Probe -> probe(
             nowMs = event.nowMs,

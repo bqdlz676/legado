@@ -194,4 +194,29 @@ class GluecureHostTest {
         assertEquals(0L, snap["failed"])
         assertEquals(1L, snap["events"])
     }
+
+    @Test
+    fun `慢干固化时长恰达阈值可翻`() {
+        val h = host()
+        val r = h.probe(17000L, 1000L, 3)
+        assertEquals(16000L, r.elapsedMs)
+        assertEquals(16000L, r.thresholdMs)
+        assertTrue(r.canTurn)
+        assertEquals(0L, r.remainingMs)
+        assertEquals(CureStage.Ready, h.stage())
+    }
+
+    @Test
+    fun `倒流与胶性非法细分计数复位后保留`() {
+        val h = host()
+        h.probe(100L, 500L, 2)
+        h.probe(5000L, 1000L, 4)
+        h.accept(CureEvent.Reset)
+        val s = h.stats()
+        assertEquals(2L, s.events)
+        assertEquals(2L, s.failed)
+        assertEquals(1L, s.backward)
+        assertEquals(1L, s.kindIllegal)
+        assertEquals(CureStage.Empty, h.stage())
+    }
 }
