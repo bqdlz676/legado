@@ -67,7 +67,8 @@ class Typeline2Host {
             refreshHostState()
             return snapshot()
         }
-        val lineHeightPx = fontPx * ratioPerMille / RATIO_FULL
+        // 字号 × 倍率先在 Long 上相乘再除千分比，避免 Int 乘积回绕后行高失真绕过上下行闸。
+        val lineHeightPx = (fontPx.toLong() * ratioPerMille / RATIO_FULL).toInt()
         if (lineHeightPx <= 0) {
             stats = stats.copy(failedCount = stats.failedCount + 1)
             history.add(invalidResult(fontPx, ratioPerMille, viewportHeightPx, nowMs))

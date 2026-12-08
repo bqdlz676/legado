@@ -160,12 +160,13 @@ class SilkfoldweightHost {
     ): List<RankMovement> {
         val toRankMap = to.all.associate { it.item.id to it.rank }
         return from.all.map { r ->
-            val toRank = toRankMap[r.item.id] ?: 0
+            val toRank = toRankMap[r.item.id]
+            // 缺名次按哨兵 0 占位展示，但不把 0 当真实名次相减：缺席记 0 差值，避免全榜垫底被误读成最大挪动。
             RankMovement(
                 id = r.item.id,
                 fromRank = r.rank,
-                toRank = toRank,
-                delta = r.rank - toRank,
+                toRank = toRank ?: 0,
+                delta = if (toRank == null) 0 else r.rank - toRank,
             )
         }
     }

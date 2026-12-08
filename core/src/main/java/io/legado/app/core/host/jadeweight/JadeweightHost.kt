@@ -51,7 +51,13 @@ class JadeweightHost {
     /** 单条评分：铭文归一到基准字数，密度直接取用，分项加权后合计。 */
     fun scoreItem(item: WeightItem, scheme: WeightScheme): WeightContribution {
         val charNorm = normalizeChars(item.inscriptionChars)
-        val density = item.ornamentDensity.coerceIn(WEIGHT_DENSITY_MIN, WEIGHT_DENSITY_MAX)
+        val rawDensity = item.ornamentDensity
+        // 夹紧对 NaN/±Inf 的比较恒为 false，非有限值会被原样透传；先判有限，非有限归中性下限，不把脏值带进份额与排序。
+        val density = if (rawDensity.isFinite()) {
+            rawDensity.coerceIn(WEIGHT_DENSITY_MIN, WEIGHT_DENSITY_MAX)
+        } else {
+            WEIGHT_DENSITY_MIN
+        }
         val charPart = scheme.charWeight * charNorm
         val densityPart = scheme.densityWeight * density
         val total = charPart + densityPart

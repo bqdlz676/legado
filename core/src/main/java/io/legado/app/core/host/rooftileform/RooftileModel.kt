@@ -95,8 +95,8 @@ data class RooftileFormInput(
 data class RooftileFormResult(
     val ridgeCount: Int,
     val tilesPerRidge: Int,
-    val totalTiles: Int,
-    val tilesWithWaste: Int,
+    val totalTiles: Long,
+    val tilesWithWaste: Long,
     val slopeLengthM: Double,
     val coverAreaM2: Double,
     val areaPerRidgeM2: Double,
@@ -144,10 +144,10 @@ object RooftileGuard {
         return ceil(slopeLengthM / RooftileConst.TILE_EFFECTIVE_LENGTH_M).toInt()
     }
 
-    /** 含损耗下料：净用量乘 (1 + 损耗率) 后向上取整，损耗片数只进不出。 */
-    fun tilesWithWaste(netTiles: Int): Int {
-        if (netTiles <= 0) return 0
-        return ceil(netTiles * (1.0 + RooftileConst.TILE_WASTE_RATE)).toInt()
+    /** 含损耗下料：净用量乘 (1 + 损耗率) 后向上取整，损耗片数只进不出；净用量按 Long 承接，避免大用量回绕。 */
+    fun tilesWithWaste(netTiles: Long): Long {
+        if (netTiles <= 0) return 0L
+        return ceil(netTiles * (1.0 + RooftileConst.TILE_WASTE_RATE)).toLong()
     }
 
     /** 单垄均摊面积：垄数为 0 时返回 0，避免除零。 */
