@@ -153,4 +153,28 @@ class AromakeepweightHostTest {
         assertEquals(AromakeepweightConst.SCHEME_BALANCED, scheme.key)
         assertEquals(2, host.schemes().size)
     }
+
+    // 手算：合法性判定为 `<AROMA_MIN` 或 `>AROMA_MAX` 才非法，等于边界不越界；
+    // 香气 0.0（下限）与 100.0（上限）配中段耗炭 2.0，两条均应判有效。
+    @Test
+    fun `香气留存恰好等于上下限仍判有效`() {
+        val edge = listOf(
+            AromakeepweightBatch("aromaMin", 0.0, 2.0),
+            AromakeepweightBatch("aromaMax", 100.0, 2.0)
+        )
+        val scored = host.scoreAll(edge, AromakeepweightConst.SCHEME_BALANCED)
+        assertEquals(2, scored.count { it.valid })
+    }
+
+    // 手算：耗炭判定为 `<CHARCOAL_MIN` 或 `>CHARCOAL_MAX` 才非法，等于边界不越界；
+    // 耗炭 0.0（下限）与 10000.0（上限）配中段香气 70.0，两条均应判有效。
+    @Test
+    fun `耗炭量恰好等于上下限仍判有效`() {
+        val edge = listOf(
+            AromakeepweightBatch("charMin", 70.0, 0.0),
+            AromakeepweightBatch("charMax", 70.0, 10000.0)
+        )
+        val scored = host.scoreAll(edge, AromakeepweightConst.SCHEME_BALANCED)
+        assertEquals(2, scored.count { it.valid })
+    }
 }

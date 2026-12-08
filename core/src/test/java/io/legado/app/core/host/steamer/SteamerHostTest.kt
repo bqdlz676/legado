@@ -96,6 +96,24 @@ class SteamerHostTest {
         assertEquals(CODE_OUT_OF_RANGE, model.code)
     }
 
+    // 量程边界：判定式 `temp < MIN_TEMP || temp > MAX_TEMP`（Host:32），包容性；
+    // 手算 -20.0 恰等于下限、500.0 恰等于上限，均不命中越界分支，落阶成功。
+    @Test
+    fun resolve_atLowerRangeBoundary_resolvesMicroFire() {
+        val model = host.resolve(-20.0)
+        assertEquals(CODE_OK, model.code)
+        assertEquals(0, model.stepIndex)
+        assertEquals("微火", model.stepName)
+    }
+
+    @Test
+    fun resolve_atUpperRangeBoundary_resolvesBlazeFire() {
+        val model = host.resolve(500.0)
+        assertEquals(CODE_OK, model.code)
+        assertEquals(4, model.stepIndex)
+        assertEquals("猛火", model.stepName)
+    }
+
     @Test
     fun resolve_idempotent() {
         val first = host.resolve(210.0)

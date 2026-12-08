@@ -134,6 +134,28 @@ class SpeckseedHostTest {
         assertEquals(SpeckseedStage.Failed, h.stage)
     }
 
+    // 边界值恰好等于上限：斑数/宽/高判定式为 `> 256` 才越界（Host:67-70），等于 256 不命中；
+    // 手算：count=256、width=256、height=256、nowMs=0，非负非越界 → 不落 Failed，请求斑数与模版宽高原样留痕。
+    @Test
+    fun `边界等于上限 256 不判非法`() {
+        val h = host()
+        h.scatter(seed = 5L, count = 256, width = 256, height = 256, nowMs = 0L)
+        assertTrue(h.stage != SpeckseedStage.Failed)
+        assertEquals(256, h.state.requestedCount)
+        assertEquals(256, h.state.width)
+        assertEquals(256, h.state.height)
+    }
+
+    // 边界值恰好等于下限：斑数/宽/高判定式为 `<= 0` 才判非正（Host:67-70），等于 1 不命中；
+    // 手算：count=1、width=1、height=1，唯一格 (0,0) 一次落位无重合 → Ready，有效 1 斑。
+    @Test
+    fun `边界等于下限 1 落 Ready`() {
+        val h = host()
+        h.scatter(seed = 5L, count = 1, width = 1, height = 1, nowMs = 0L)
+        assertEquals(SpeckseedStage.Ready, h.stage)
+        assertEquals(1, h.state.validCount)
+    }
+
     @Test
     fun `negative time fails invalid`() {
         val h = host()

@@ -121,6 +121,24 @@ class TypescaleHostTest {
     }
 
     @Test
+    fun `base font at hard ceiling 64 degrades as high edge`() {
+        // 硬上限闭端：MAX_BASE_FONT=64，落在边缘上沿 49..64 内，判 Degraded 而非 Failed。
+        val h = host()
+        evaluate(h, 64, 0, 201L)
+        assertEquals(TypescaleHostState.Degraded, h.hostState)
+        assertEquals(64, h.state.latest.fontPx)
+    }
+
+    @Test
+    fun `base font one over ceiling 65 lands failed`() {
+        // 硬上限外第一值：65 > 64 越界，判 Failed，三项产物置 0。
+        val h = host()
+        evaluate(h, 65, 0, 202L)
+        assertEquals(TypescaleHostState.Failed, h.hostState)
+        assertEquals(0, h.state.latest.fontPx)
+    }
+
+    @Test
     fun `level below minus two lands failed`() {
         val h = host()
         evaluate(h, 16, -3, 210L)

@@ -61,6 +61,25 @@ class TypetrackHostTest {
     }
 
     @Test
+    fun `loose wrap boundary at font ten equals width does not wrap`() {
+        // 字号 10、LOOSE 单字距 1；10 字增量 10 == 字宽 10，判定式为严格 >，相等不换行。
+        val h = host()
+        measure(h, TrackMode.LOOSE, 10, 10, 131L)
+        assertEquals(1, h.state.latest.trackingPx)
+        assertEquals(10, h.state.latest.lineWidthDelta)
+        assertFalse(h.state.latest.earlyWrap)
+    }
+
+    @Test
+    fun `loose wrap boundary one over width wraps`() {
+        // 同上口径：11 字增量 11 > 字宽 10，严格大于成立，记提前换行。
+        val h = host()
+        measure(h, TrackMode.LOOSE, 11, 10, 132L)
+        assertEquals(11, h.state.latest.lineWidthDelta)
+        assertTrue(h.state.latest.earlyWrap)
+    }
+
+    @Test
     fun `tight mode never triggers early wrap`() {
         val h = host()
         measure(h, TrackMode.TIGHT, 30, 20, 140L)
@@ -89,6 +108,16 @@ class TypetrackHostTest {
         measure(h, TrackMode.NORMAL, 0, 16, 170L)
         assertEquals(TypetrackHostState.Degraded, h.hostState)
         assertEquals(1, h.stats.degradedCount)
+    }
+
+    @Test
+    fun `smallest positive font and one glyph are ready`() {
+        // 合法下限：字号 1（>0 最小正整数）、字数 1（>0 最小），NORMAL 字距 0，判 Ready。
+        val h = host()
+        measure(h, TrackMode.NORMAL, 1, 1, 171L)
+        assertEquals(TypetrackHostState.Ready, h.hostState)
+        assertEquals(0, h.state.latest.trackingPx)
+        assertEquals(0, h.state.latest.lineWidthDelta)
     }
 
     @Test
