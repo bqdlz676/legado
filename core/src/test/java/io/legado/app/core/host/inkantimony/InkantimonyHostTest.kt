@@ -177,4 +177,13 @@ class InkantimonyHostTest {
         assertEquals(null, h.reason)
         assertEquals(InkantimonyMark.PLAIN, h.lastMark)
     }
+
+    @Test
+    fun `oven exactly nine hundred does not exude`() {
+        val h = InkantimonyHost()
+        h.dispatch(InkantimonyEvent.SetPowder(40f))
+        h.dispatch(InkantimonyEvent.SetTemp(900))
+        assertFalse(h.state.exuded)
+        assertEquals(0, h.stats.exudedCount)
+    }
 }

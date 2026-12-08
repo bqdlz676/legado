@@ -210,4 +210,13 @@ class InkasphaltHostTest {
         assertEquals(null, h.reason)
         assertEquals(InkasphaltMark.PLAIN, h.lastMark)
     }
+
+    @Test
+    fun `purity point nine one blooms`() {
+        val h = InkasphaltHost()
+        h.dispatch(InkasphaltEvent.SetPurity(0.91f))
+        h.dispatch(InkasphaltEvent.SetMesh(300))
+        assertTrue(h.state.bloom)
+        assertEquals(1, h.stats.bloomCount)
+    }
 }

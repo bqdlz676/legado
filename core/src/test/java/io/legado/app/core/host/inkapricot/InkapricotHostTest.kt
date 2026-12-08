@@ -189,4 +189,13 @@ class InkapricotHostTest {
         assertEquals(null, h.reason)
         assertEquals(InkapricotMark.PLAIN, h.lastMark)
     }
+
+    @Test
+    fun `ideal fruits and zero dot saturates balance at one`() {
+        val h = InkapricotHost()
+        h.dispatch(InkapricotEvent.SetFruits(5))
+        h.dispatch(InkapricotEvent.SetDot(0f))
+        assertEquals(1f, h.state.balance, 1e-4f)
+        assertFalse(h.state.piled)
+    }
 }

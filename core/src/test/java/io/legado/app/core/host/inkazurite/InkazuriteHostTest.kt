@@ -210,4 +210,14 @@ class InkazuriteHostTest {
         assertEquals(null, h.reason)
         assertEquals(InkazuriteMark.PLAIN, h.lastMark)
     }
+
+    @Test
+    fun `wash exactly two with heavy powder effloresces`() {
+        val h = InkazuriteHost()
+        h.dispatch(InkazuriteEvent.SetPowder(50f))
+        h.dispatch(InkazuriteEvent.SetWash(2))
+        // 漂洗 2 满足 ≤ 2，粉重 50 > 40，闸门等号成立判返碱。
+        assertTrue(h.state.efflorescent)
+        assertEquals(1, h.stats.efflorescentCount)
+    }
 }
