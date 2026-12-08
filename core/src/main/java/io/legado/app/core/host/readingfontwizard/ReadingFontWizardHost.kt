@@ -9,6 +9,8 @@ import io.legado.app.core.host.readingfontwizard.WizardStep
 
 /**
  * 阅读字体向导状态机迁移器（纯 JVM，可单测）。
+ * 为什么这样做：事件进、快照出，步骤推进 / 回退与取值校验收口在本类，接线侧只能发事件不能就地改状态；
+ * 适用条件：不依赖系统时钟、不碰平台类型。
  *
  * 迁移要点（对应派单判据）：
  * - 步骤顺序推进：未选字体就 PickSize / PickWeight 跳步被拒计 rejected；
