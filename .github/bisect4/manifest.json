@@ -1,11 +1,9 @@
 {
-  "round": 3,
-  "locked_slice": "b2 (12 classes)",
+  "round": 4,
+  "verify": "fix-verification",
   "baseline": "0bd1c044a6",
   "groups": {
-    "a": 6,
-    "b": 6,
-    "c": 0,
-    "d": 0
+    "a": "ReadingTimerHostTest alone",
+    "b": "other 5 a1 classes"
   }
 }

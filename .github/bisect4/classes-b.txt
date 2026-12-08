@@ -1,6 +1,5 @@
-io.legado.app.core.host.ribbonstack.RibbonstackHostTest
-io.legado.app.core.host.searchblank.SearchblankHostTest
-io.legado.app.core.host.searchmerge.SearchmergeHostTest
-io.legado.app.core.host.settingfind.SettingfindHostTest
-io.legado.app.core.host.shelfabacus3.Shelfabacus3HostTest
-io.legado.app.core.host.shelfancon.ShelfanconHostTest
+io.legado.app.core.host.readingtabularium.ReadingtabulariumHostTest
+io.legado.app.core.host.readingvestibulum.ReadingvestibulumHostTest
+io.legado.app.core.host.readseal.ReadsealHostTest
+io.legado.app.core.host.relicmerge.RelicmergeHostTest
+io.legado.app.core.host.reviewblank.ReviewblankHostTest

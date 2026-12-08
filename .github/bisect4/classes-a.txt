@@ -1,6 +1,1 @@
-io.legado.app.core.host.readingtabularium.ReadingtabulariumHostTest
 io.legado.app.core.host.readingtimer.ReadingTimerHostTest
-io.legado.app.core.host.readingvestibulum.ReadingvestibulumHostTest
-io.legado.app.core.host.readseal.ReadsealHostTest
-io.legado.app.core.host.relicmerge.RelicmergeHostTest
-io.legado.app.core.host.reviewblank.ReviewblankHostTest
