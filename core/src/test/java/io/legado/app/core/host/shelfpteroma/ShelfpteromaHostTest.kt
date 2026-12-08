@@ -115,7 +115,8 @@ class ShelfpteromaHostTest {
         assertEquals(2, host.stats.eventTotal)
         assertEquals(1, host.state.spec.wingBays)
         assertEquals(0f, host.state.spec.panelInsetMm, 1e-6f)
-        assertEquals(0f, host.state.stability, 1e-6f)
+        // Reset 清空后按下限推导稳定度：1/24×0.5 + 0/40×0.5 = 1/48 ≈ 0.020833，非归零。
+        assertEquals(0.020833334f, host.state.stability, 1e-6f)
     }
 
     @Test
@@ -124,7 +125,8 @@ class ShelfpteromaHostTest {
         host.dispatch(PteromaEvent.SetInset(Float.NaN))
         assertEquals(PteromaStage.Failed, host.stage)
         host.dispatch(PteromaEvent.SetBays(3))
-        assertEquals(1, host.stats.rejectedCount)
+        // fail 本身计一次 rejected，Failed 下再拒一次；Reset 不记 rejected。共 2。
+        assertEquals(2, host.stats.rejectedCount)
         host.dispatch(PteromaEvent.Reset)
         assertEquals(PteromaStage.Empty, host.stage)
     }

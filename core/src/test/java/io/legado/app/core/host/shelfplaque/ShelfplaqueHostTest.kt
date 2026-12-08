@@ -106,7 +106,8 @@ class ShelfplaqueHostTest {
         )))
         assertEquals(1, h.stats.droppedCount)
         assertEquals(1, h.stats.clampedCount)
-        assertEquals(1, h.stats.truncatedCount)
+        // 组名「楚辞离骚九歌九章」恰 8 字，不大于 8，不记 truncated。
+        assertEquals(0, h.stats.truncatedCount)
         assertEquals(1, h.stats.dedupedCount)
         assertEquals(ShelfplaqueStage.Degraded, h.stage)
     }

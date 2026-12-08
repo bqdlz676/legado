@@ -61,7 +61,8 @@ class ShelfplinthHostTest {
         assertEquals(0f, h.state.spec.wallGapMm, 1e-4f)
         h.dispatch(ShelfplinthEvent.SetGap(61f))
         assertEquals(60f, h.state.spec.wallGapMm, 1e-4f)
-        assertEquals(2, h.stats.clampedCount)
+        // 首条 -1 归一到 0 撞初始 wallGapMm=0，规格相同走幂等早退不计 clamp；仅 61→60 计 1。
+        assertEquals(1, h.stats.clampedCount)
         assertEquals(ShelfplinthStage.Degraded, h.stage)
     }
 

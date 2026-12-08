@@ -36,8 +36,9 @@ class Shelfmutule5HostTest {
         val h = Shelfmutule5Host()
         h.dispatch(Shelfmutule5Event.SetBlock(140))
         h.dispatch(Shelfmutule5Event.SetGuttae(18))
+        // relief = 140/140×0.5 + 18/18×0.5 = 1.0；但钉数 18>拥挤闸门 15 判 crowded，整态 Degraded。
         assertEquals(1f, h.state.relief, 1e-6f)
-        assertEquals(Shelfmutule5Stage.Ready, h.stage)
+        assertEquals(Shelfmutule5Stage.Degraded, h.stage)
     }
 
     @Test

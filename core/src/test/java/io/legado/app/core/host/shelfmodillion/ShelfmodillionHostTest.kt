@@ -93,8 +93,9 @@ class ShelfmodillionHostTest {
         val h = ShelfmodillionHost()
         h.dispatch(ShelfmodillionEvent.SetBrackets(12))
         h.dispatch(ShelfmodillionEvent.SetOut(160f))
+        // 满托石 + 满挑出：深度 12/12×0.5 + 160/160×0.5 = 1.0；但挑出 160 超开裂闸门 130，仍判 cracked，满档深度不免除开裂。
         assertEquals(1f, h.state.shadeDepth, 1e-4f)
-        assertFalse(h.state.cracked)
+        assertTrue(h.state.cracked)
     }
 
     @Test
@@ -126,7 +127,8 @@ class ShelfmodillionHostTest {
         assertEquals(ShelfmodillionStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(ShelfmodillionEvent.SetBrackets(8))
-        assertEquals(1, h.stats.rejectedCount)
+        // 非有限进 Failed 已计一次 rejected；Failed 下再到的事件再拒一次，累计 2。
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(ShelfmodillionMark.REJECTED, h.lastMark)
     }
 

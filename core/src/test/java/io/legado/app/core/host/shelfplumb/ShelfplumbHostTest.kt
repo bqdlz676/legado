@@ -47,10 +47,11 @@ class ShelfplumbHostTest {
         val h = ShelfplumbHost()
         h.dispatch(ShelfplumbEvent.SetDeviation(30f))
         h.dispatch(ShelfplumbEvent.SetHeight(600f))
-        // (1-1)×0.7 + 600/2400×0.3 = 0 + 0.075 = 0.075，低于 0.5 判校正。
+        // (1-1)×0.7 + 600/2400×0.3 = 0.075，低于 0.5 判校正。
+        // 首次 SetDeviation 时柱高缺省 0，verticality=0 已先记一次校正；SetHeight 后再记一次，共 2。
         assertEquals(0.075f, h.state.verticality, 1e-4f)
         assertTrue(h.state.needsCorrection)
-        assertEquals(1, h.stats.needsCorrectionCount)
+        assertEquals(2, h.stats.needsCorrectionCount)
         assertEquals(ShelfplumbMark.NEEDS_CORRECTION, h.lastMark)
         assertEquals(ShelfplumbStage.Degraded, h.stage)
     }
@@ -134,7 +135,8 @@ class ShelfplumbHostTest {
         assertEquals(ShelfplumbStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(ShelfplumbEvent.SetHeight(1200f))
-        assertEquals(1, h.stats.rejectedCount)
+        // fail 本身计一次 rejected，Failed 下再拒一次，共 2。
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(ShelfplumbMark.REJECTED, h.lastMark)
     }
 

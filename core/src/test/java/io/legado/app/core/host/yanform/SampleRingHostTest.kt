@@ -1,6 +1,7 @@
 package io.legado.app.core.host.yanform
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -37,6 +38,25 @@ class SampleRingHostTest {
         val result = host.analyze(RingInput(-1.0, 0.5, listOf(0.5)))
         assertEquals(RingErrorCode.RADIUS_NEGATIVE, result.code)
         assertNotNull(result.stats)
+    }
+
+    @Test
+    fun `positiveInf radius rejected and snapshot zeroed finite`() {
+        val result = host.analyze(RingInput(Double.POSITIVE_INFINITY, 0.5, listOf(0.5)))
+        assertEquals(RingErrorCode.RADIUS_NAN, result.code)
+        assertEquals(0.0, result.stats.haloRadius, 1e-6)
+        assertEquals(0.0, result.stats.centerConcentration, 1e-6)
+        assertTrue(result.stats.haloRadius.isFinite())
+        assertFalse(result.stats.haloRadius.isNaN())
+    }
+
+    @Test
+    fun `negativeInf radius rejected without NaN halo`() {
+        val result = host.analyze(RingInput(Double.NEGATIVE_INFINITY, 0.5, listOf(0.5)))
+        assertEquals(RingErrorCode.RADIUS_NAN, result.code)
+        assertEquals(0.0, result.stats.edgeSharpness, 1e-6)
+        assertTrue(result.stats.edgeSharpness.isFinite())
+        assertFalse(result.stats.edgeSharpness.isNaN())
     }
 
     @Test

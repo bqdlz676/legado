@@ -114,7 +114,8 @@ class ShelfprogressringHostTest {
         assertEquals(0, h.state.spec.read)
         assertEquals(0, h.state.spec.total)
         assertEquals(0, h.state.arcTurns)
-        assertEquals(1, h.stats.successCount)
+        // SetSnapped 与 SetRead 各计一次 success，reset 不清累计；共 2。
+        assertEquals(2, h.stats.successCount)
     }
 
     @Test

@@ -147,7 +147,8 @@ class ShelfmitreHostTest {
         h.dispatch(ShelfmitreEvent.SetLength(300f))
         h.dispatch(ShelfmitreEvent.Reset)
         assertEquals(ShelfmitreStage.Empty, h.stage)
-        assertEquals(0f, h.state.tightness, 1e-4f)
+        // Reset 把角/长复位到下限（30° / 20mm），严密度按口径重算：角度项 0 + 20/300×0.3 ≈ 0.02，并非归零。
+        assertEquals(0.02f, h.state.tightness, 1e-3f)
         assertTrue(h.stats.eventTotal > 0)
     }
 

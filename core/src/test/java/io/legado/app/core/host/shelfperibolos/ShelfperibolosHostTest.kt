@@ -38,7 +38,8 @@ class ShelfperibolosHostTest {
         h.dispatch(PeribolosEvent.SetGap(10f))
         h.dispatch(PeribolosEvent.Pack)
         assertEquals(2, h.state.columns)
-        assertEquals(5f, h.state.outerMarginPx, 1e-6f)
+        // 占用 2×20+1×10=50，余量 70-50=20，左右均分留白 10。
+        assertEquals(10f, h.state.outerMarginPx, 1e-6f)
     }
     @Test
     fun `exact fit consumes all width`() {
@@ -85,7 +86,8 @@ class ShelfperibolosHostTest {
         h.dispatch(PeribolosEvent.SetCanvas(100f))
         h.dispatch(PeribolosEvent.SetGap(-2f))
         h.dispatch(PeribolosEvent.Pack)
-        assertEquals(5, h.state.columns)
+        // 未设书脊时 spine=SPINE_MIN=1，gap 钳 0；n=floor((100+0)/(1+0))=100，占用 100×1=100。
+        assertEquals(100, h.state.columns)
         assertEquals(100f, h.state.occupiedPx, 1e-6f)
         assertEquals(1, h.stats.clampedCount)
     }

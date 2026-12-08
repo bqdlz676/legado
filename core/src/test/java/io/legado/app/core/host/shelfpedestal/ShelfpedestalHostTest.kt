@@ -61,7 +61,8 @@ class ShelfpedestalHostTest {
         assertEquals(0f, h.state.spec.totalWeightKg, 1e-4f)
         h.dispatch(ShelfpedestalEvent.SetWeight(201f))
         assertEquals(200f, h.state.spec.totalWeightKg, 1e-4f)
-        assertEquals(2, h.stats.clampedCount)
+        // 首次 -1 钳到下限 0，撞上初始总重 0，按主件幂等口径早退不计 clamp；仅第二次 201 计一次。
+        assertEquals(1, h.stats.clampedCount)
         assertEquals(ShelfpedestalStage.Degraded, h.stage)
     }
 

@@ -51,7 +51,8 @@ class ShelfneckingHostTest {
         // 15/120×0.6 + 3/6×0.4 = 0.075 + 0.2 = 0.275；15 < 20 判脱箍。
         assertEquals(0.275f, h.state.taper, 1e-3f)
         assertTrue(h.state.slipped)
-        assertEquals(1, h.stats.slippedCount)
+        // SetHeight 与 SetBands 两条事件都落 slipped 分支，各计一次脱箍，累计 2。
+        assertEquals(2, h.stats.slippedCount)
         assertEquals(ShelfneckingMark.SLIPPED, h.lastMark)
         assertEquals(ShelfneckingStage.Degraded, h.stage)
     }
