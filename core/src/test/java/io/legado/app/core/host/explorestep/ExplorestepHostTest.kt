@@ -236,4 +236,25 @@ class ExplorestepHostTest {
         assertEquals(0, snap["visibleZeroCount"])
         assertEquals(0, snap["contentZeroCount"])
     }
+
+    // 对账 · 可视零与内容零分别进各自计数器，空态累计两次。
+    @Test
+    fun `two zero kinds tally separately`() {
+        val h = host()
+        probe(h, 0, 0, 1200, 0)
+        probe(h, 0, 0, 0, 400)
+        val snap = h.stats.snapshot()
+        assertEquals(1, snap["visibleZeroCount"])
+        assertEquals(1, snap["contentZeroCount"])
+        assertEquals(2, snap["emptyCount"])
+    }
+
+    // 对账 · 铺底件同时进降级与铺底计数。
+    @Test
+    fun `padded probe tallies degraded and padded`() {
+        val h = host()
+        probe(h, 0, 0, 500, 400)
+        assertEquals(1, h.stats.degradedCount)
+        assertEquals(1, h.stats.paddedCount)
+    }
 }
