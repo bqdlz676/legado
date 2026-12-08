@@ -18,6 +18,7 @@ class HpresetHost {
 
     /**
      * 预设入口：先挡负值与非法时刻，再挡缺参，随后折算容量，字数不足或版面过紧落 Degraded。
+     * 校验先于容量折算，缺参与负值在整除和行高计算前被拦下，避免零字号、零页宽触发除零与脏版面参数。
      */
     fun evaluate(input: PresetInput): PresetResult {
         if (input.nowMs < 0L) {

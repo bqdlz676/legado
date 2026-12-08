@@ -190,4 +190,25 @@ class HpresetHostTest {
         assertEquals(HpresetHost.SUG_NONE, h.suggestionOf(r))
         assertFalse(h.hasAction(r))
     }
+
+    // 对账 · 状态名回查：字数不足降级与缺字号空态各自映射固定状态串。
+    @Test
+    fun `state of degraded and empty`() {
+        val h = HpresetHost()
+        val degraded = h.evaluate(input(size = 63, width = 1080))
+        val empty = h.evaluate(input(size = 0))
+        assertEquals(HpresetStats.STATE_DEGRADED, HpresetStats.stateOf(degraded))
+        assertEquals(HpresetStats.STATE_EMPTY, HpresetStats.stateOf(empty))
+    }
+
+    // 对账 · 非失败态错误码回零；空态时刻仍按入参回传。
+    @Test
+    fun `code zero for non failed and empty ms echoed`() {
+        val h = HpresetHost()
+        val ready = h.evaluate(input())
+        val empty = h.evaluate(input(size = 0, nowMs = 4242L))
+        assertEquals(0, h.codeOf(ready))
+        assertEquals(0, h.codeOf(empty))
+        assertEquals(4242L, h.snapshotMs(empty))
+    }
 }
