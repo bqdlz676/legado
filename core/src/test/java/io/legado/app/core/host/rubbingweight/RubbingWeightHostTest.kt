@@ -76,8 +76,8 @@ class RubbingWeightHostTest {
             RubbingWeightEntry("y", "己", 0.4, 900)
         )
         val scores = host.eraScores(sameYear)
-        assertEquals(0.5, scores["x"], 1e-9)
-        assertEquals(0.5, scores["y"], 1e-9)
+        assertEquals(0.5, scores["x"]!!, 1e-9)
+        assertEquals(0.5, scores["y"]!!, 1e-9)
     }
 
     @Test

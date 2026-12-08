@@ -132,8 +132,8 @@ class SilverRuleHostTest {
         val h = SilverRuleHost()
         val r = h.diagnose(RuleInput(pageWidth = 0, lineGap = 12, nowMs = 1000L))
         assertTrue(r is RuleResult.Empty)
-        assertEquals(SilverRuleHost.KEY_WIDTH_ZERO, r.reasonKey)
-        assertEquals(SilverRuleHost.SUG_ADD_WIDTH, r.suggestionKey)
+        assertEquals(SilverRuleHost.KEY_WIDTH_ZERO, (r as RuleResult.Empty).reasonKey)
+        assertEquals(SilverRuleHost.SUG_ADD_WIDTH, (r as RuleResult.Empty).suggestionKey)
         assertEquals(1, h.stats().emptyCount)
     }
 
@@ -143,8 +143,8 @@ class SilverRuleHostTest {
         val r = h.diagnose(RuleInput(pageWidth = 10, lineGap = 0, nowMs = 1000L))
         assertTrue(r is RuleResult.Failed)
         assertEquals(SilverRuleHost.CODE_ZERO_GAP, (r as RuleResult.Failed).code)
-        assertEquals(SilverRuleHost.KEY_ZERO_GAP, r.reasonKey)
-        assertEquals(SilverRuleHost.SUG_PICK_GAP, r.suggestionKey)
+        assertEquals(SilverRuleHost.KEY_ZERO_GAP, (r as RuleResult.Failed).reasonKey)
+        assertEquals(SilverRuleHost.SUG_PICK_GAP, (r as RuleResult.Failed).suggestionKey)
         assertEquals(1, h.stats().failedCount)
     }
 
@@ -154,7 +154,7 @@ class SilverRuleHostTest {
         val r = h.diagnose(RuleInput(pageWidth = -1, lineGap = 12, nowMs = 1000L))
         assertTrue(r is RuleResult.Failed)
         assertEquals(SilverRuleHost.CODE_NEGATIVE, (r as RuleResult.Failed).code)
-        assertEquals(SilverRuleHost.KEY_NEGATIVE, r.reasonKey)
+        assertEquals(SilverRuleHost.KEY_NEGATIVE, (r as RuleResult.Failed).reasonKey)
         assertEquals(1, h.stats().failedCount)
     }
 

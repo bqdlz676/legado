@@ -70,8 +70,8 @@ class SilverSegHostTest {
         assertEquals(1, s.remainder)
         assertEquals(180, s.totalAngleDeg)
         assertEquals(1, h.stats().remainderCount)
-        assertEquals(SilverSegHost.KEY_REMAINDER, r.reasonKey)
-        assertEquals(SilverSegHost.SUG_ADJUST_LENGTH, r.suggestionKey)
+        assertEquals(SilverSegHost.KEY_REMAINDER, (r as SegResult.Degraded).reasonKey)
+        assertEquals(SilverSegHost.SUG_ADJUST_LENGTH, (r as SegResult.Degraded).suggestionKey)
     }
 
     @Test
@@ -94,7 +94,7 @@ class SilverSegHostTest {
         assertEquals(3, s.remainder)
         assertEquals(450, s.totalAngleDeg)
         assertEquals(1, h.stats().shortCount)
-        assertEquals(SilverSegHost.KEY_SHORT, r.reasonKey)
+        assertEquals(SilverSegHost.KEY_SHORT, (r as SegResult.Degraded).reasonKey)
     }
 
     @Test
@@ -102,8 +102,8 @@ class SilverSegHostTest {
         val h = SilverSegHost()
         val r = h.diagnose(SegInput(totalLength = 0, turns = 2, nowMs = 1000L))
         assertTrue(r is SegResult.Empty)
-        assertEquals(SilverSegHost.KEY_LEN_ZERO, r.reasonKey)
-        assertEquals(SilverSegHost.SUG_ADD_LENGTH, r.suggestionKey)
+        assertEquals(SilverSegHost.KEY_LEN_ZERO, (r as SegResult.Empty).reasonKey)
+        assertEquals(SilverSegHost.SUG_ADD_LENGTH, (r as SegResult.Empty).suggestionKey)
         assertEquals(1, h.stats().emptyCount)
     }
 
@@ -113,7 +113,7 @@ class SilverSegHostTest {
         val r = h.diagnose(SegInput(totalLength = -1, turns = 2, nowMs = 1000L))
         assertTrue(r is SegResult.Failed)
         assertEquals(SilverSegHost.CODE_NEGATIVE, (r as SegResult.Failed).code)
-        assertEquals(SilverSegHost.KEY_NEGATIVE, r.reasonKey)
+        assertEquals(SilverSegHost.KEY_NEGATIVE, (r as SegResult.Failed).reasonKey)
         assertEquals(1, h.stats().failedCount)
     }
 

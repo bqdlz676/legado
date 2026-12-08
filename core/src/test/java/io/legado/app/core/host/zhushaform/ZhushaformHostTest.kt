@@ -100,7 +100,7 @@ class ZhushaformHostTest {
         val first = host.analyze(sample)
         val second = host.analyze(sample)
         assertEquals(first.issue, second.issue)
-        assertEquals(first.metrics?.sharpness, second.metrics?.sharpness, 1e-9)
+        assertEquals(first.metrics!!.sharpness, second.metrics!!.sharpness, 1e-9)
     }
 
     @Test

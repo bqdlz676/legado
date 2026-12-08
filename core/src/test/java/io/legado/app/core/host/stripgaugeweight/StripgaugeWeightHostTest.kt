@@ -20,7 +20,7 @@ class StripgaugeWeightHostTest {
     @Test
     fun `正常批次排序有效`() {
         val r = host.rank(sample(), WeightScheme.BALANCED, 2)
-        assertTrue(r.valid)
+        assertEquals(StripgaugeWeightConst.CODE_OK, r.code)
         assertEquals(3, r.validCount)
     }
 
@@ -113,7 +113,7 @@ class StripgaugeWeightHostTest {
 
     @Test
     fun `同值样本归一取中性零点五`() {
-        const val same = listOf(
+        val same = listOf(
             GaugeEntry("a", "甲", 100.0, 10.0),
             GaugeEntry("b", "乙", 100.0, 10.0)
         )
