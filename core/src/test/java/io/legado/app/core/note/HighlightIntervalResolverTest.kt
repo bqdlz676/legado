@@ -237,6 +237,18 @@ class HighlightIntervalResolverTest {
     }
 
     @Test
+    fun `mark name reverse lookup hits known and null unknown`() {
+        assertEquals(HighlightMark.TONG, HighlightMark.fromName("铜"))
+        assertEquals(null, HighlightMark.fromName("石青"))
+    }
+
+    @Test
+    fun `priority ordinal order cinnabar top blank bottom`() {
+        assertEquals(0, HighlightMark.ZHU_SHA.ordinal)
+        assertEquals(4, HighlightMark.LIU_BAI.ordinal)
+    }
+
+    @Test
     fun `包含内层之外的未覆盖空隙不产着色段`() {
         // 红点：内层 / 外层之外的空白位置被补出默认段，段数与区间断言会红。
         val resolved = resolve(seg(5, 45, "朱砂"), seg(10, 20, "墨")) as Verdict.Resolved

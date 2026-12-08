@@ -97,6 +97,27 @@ class PageTurnGestureClassifierTest {
         assertEquals(248.0, tap.tapX, 0.01)
     }
 
+    /** 轻点中区：右分界点 x=200 归中（右中点归中口径）；把分界判成右区即红。 */
+    @Test
+    fun tapCenter_rightBoundaryBelongsToCenter() {
+        val events = listOf(
+            ev(TouchPhase.DOWN, 200.0, 100.0, 0L),
+            ev(TouchPhase.UP, 200.0, 100.0, 20L),
+        )
+        val outcome = PageTurnGestureClassifier.classify(events, width)
+        assertTrue(outcome is GestureOutcome.TapCenter)
+        val tap = outcome as GestureOutcome.TapCenter
+        assertEquals(200.0, tap.tapX, 0.01)
+    }
+
+    /** 屏宽非有限（NaN）→ 入参非法态；屏宽不存在时三分区无从切。 */
+    @Test
+    fun invalidInput_nanWidth() {
+        val events = listOf(ev(TouchPhase.DOWN, 1.0, 1.0, 0L))
+        val outcome = PageTurnGestureClassifier.classify(events, Double.NaN)
+        assertTrue(outcome is GestureOutcome.InvalidInput)
+    }
+
     /** 长按：时长 450ms ≥ 400ms 且全程贴住起点；改坏长按位移容差即红。 */
     @Test
     fun longPress_heldStillBeyondDuration() {
