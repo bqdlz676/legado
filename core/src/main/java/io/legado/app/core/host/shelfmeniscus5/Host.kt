@@ -2,6 +2,16 @@ package io.legado.app.core.host.shelfmeniscus5
 
 import kotlin.math.floor
 
+// 域内阈值与交叉相乘系数：const 只允许出现在顶层 / 命名对象 / companion，
+// 不能挂在类实例作用域；这些常量仅此文件使用，故提为顶层 private const。
+private const val SPAN_MIN: Int = 0
+private const val SPAN_MAX: Int = 24
+private const val RISE_MIN: Int = 0
+private const val RISE_MAX: Int = 16
+private const val BROAD_THRESHOLD: Int = 240
+private const val STEEP_RISE_FACTOR: Int = 5
+private const val STEEP_SPAN_FACTOR: Int = 3
+
 /**
  * 液面跨距宿主：纯 JVM 纯函数式状态机，无时钟、无随机、无平台类型。
  *
@@ -135,12 +145,4 @@ class SpanRiseHost {
         /** 空基线宿主。 */
         val Empty = SpanRiseHost()
     }
-
-    private val SPAN_MIN: Int = 0
-    private val SPAN_MAX: Int = 24
-    private val RISE_MIN: Int = 0
-    private val RISE_MAX: Int = 16
-    private val BROAD_THRESHOLD: Int = 240
-    private val STEEP_RISE_FACTOR: Int = 5
-    private val STEEP_SPAN_FACTOR: Int = 3
 }
