@@ -150,4 +150,26 @@ class ShortcutmapHostTest {
         assertEquals(0, snap["deferredCount"])
         assertEquals(0, snap["placeholderCount"])
     }
+
+    // 主路径：键码 0 为下限等号（非负）合法绑定并命中，回读 keyCode=0，hitCount=1。
+    @Test
+    fun `keycode zero lower bound binds and matches`() {
+        val h = host()
+        h.dispatch(MapEvent.Bind(0, 0, "actZero"))
+        h.dispatch(MapEvent.Match(0, 0, 10L))
+        assertEquals(MapHit.HIT, h.state.hit)
+        assertEquals(0, h.state.keyCode)
+        assertEquals(1, h.stats.hitCount)
+    }
+
+    // 边界：修饰位 15 为低四位上限等号合法（0xF 全位），命中回读 modifiers=15。
+    @Test
+    fun `modifiers fifteen upper bound binds and matches`() {
+        val h = host()
+        h.dispatch(MapEvent.Bind(15, 65, "actF"))
+        h.dispatch(MapEvent.Match(15, 65, 10L))
+        assertEquals(MapHit.HIT, h.state.hit)
+        assertEquals(15, h.state.modifiers)
+        assertEquals((15 shl 16) or 65, h.state.code)
+    }
 }

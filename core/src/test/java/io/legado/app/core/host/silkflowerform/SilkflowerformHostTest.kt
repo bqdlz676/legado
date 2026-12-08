@@ -219,4 +219,24 @@ class SilkflowerformHostTest {
         assertTrue(band.count >= 0)
         assertTrue(SilkflowerformStats().avgPetalCount(stats, results) > 0.0)
     }
+
+    // 主路径：瓣径 1.0 为下限等号合法，单瓣单层出单，花头直径回读 1.0。
+    @Test
+    fun `瓣径一下限等号合法出单`() {
+        val r = host().evaluate(1.0, 1, 1)
+        assertTrue(r.ok)
+        assertEquals(FormCode.OK, r.code)
+        assertEquals(1, r.totalPetals)
+        assertEquals(1.0, r.headDiameterMm, 1e-9)
+    }
+
+    // 边界：瓣径 300.0 为上限等号合法，单瓣单层出单，花头直径回读 300.0。
+    @Test
+    fun `瓣径三百上限等号合法出单`() {
+        val r = host().evaluate(300.0, 1, 1)
+        assertTrue(r.ok)
+        assertEquals(FormCode.OK, r.code)
+        assertEquals(1, r.totalPetals)
+        assertEquals(300.0, r.headDiameterMm, 1e-9)
+    }
 }
