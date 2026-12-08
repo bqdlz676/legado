@@ -2,6 +2,7 @@ package io.legado.app.core.text.layout.frame2
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -123,16 +124,19 @@ class Frame2Test {
         val left = border("LEFT", thickness = 1.0, inset = 5.0)
         val corners = Corner.corner(listOf(top, left))
 
-        val topLeft = corners[CornerKind.TOP_LEFT]!!
+        val topLeft = assertNotNull(corners[CornerKind.TOP_LEFT])
         assertTrue(topLeft.mismatch)
         assertEquals(3.0, topLeft.thicknessPx, 1e-9)
         assertTrue(topLeft.insetDiff)
         assertEquals(2.0, topLeft.insetPx, 1e-9)
 
         // 仅单面到场的角不算无角；两面皆无（BR）才标 noCorner。
-        assertFalse(corners[CornerKind.TOP_RIGHT]!!.noCorner)
-        assertFalse(corners[CornerKind.BOTTOM_LEFT]!!.noCorner)
-        assertTrue(corners[CornerKind.BOTTOM_RIGHT]!!.noCorner)
+        val topRight = assertNotNull(corners[CornerKind.TOP_RIGHT])
+        val bottomLeft = assertNotNull(corners[CornerKind.BOTTOM_LEFT])
+        val bottomRight = assertNotNull(corners[CornerKind.BOTTOM_RIGHT])
+        assertFalse(topRight.noCorner)
+        assertFalse(bottomLeft.noCorner)
+        assertTrue(bottomRight.noCorner)
     }
 
     /** ⑩ 墨阶折算：乘线宽、低于 0.5px 托底 1px 标 invisible、超上限标 dominant；level ≤0 归 0.5；空面返空 invalid。 */

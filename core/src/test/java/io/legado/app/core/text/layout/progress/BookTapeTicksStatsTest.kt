@@ -1,6 +1,7 @@
 package io.legado.app.core.text.layout.progress
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -20,15 +21,14 @@ class BookTapeTicksStatsTest {
         assertEquals(10, tape.totalLines)
         assertEquals(3, tape.chapterCount)
 
-        val ch0 = tape.interval(0)
-        val ch1 = tape.interval(1)
-        val ch2 = tape.interval(2)
-        assertTrue(ch0 != null && ch1 != null && ch2 != null)
-        assertEquals(0, ch0!!.start)
+        val ch0 = assertNotNull(tape.interval(0))
+        val ch1 = assertNotNull(tape.interval(1))
+        val ch2 = assertNotNull(tape.interval(2))
+        assertEquals(0, ch0.start)
         assertEquals(3, ch0.end)
-        assertEquals(3, ch1!!.start)
+        assertEquals(3, ch1.start)
         assertEquals(8, ch1.end)
-        assertEquals(8, ch2!!.start)
+        assertEquals(8, ch2.start)
         assertEquals(10, ch2.end)
 
         // 半开口径：行 3 不在第 0 章，落在第 1 章首行。

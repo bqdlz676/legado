@@ -2,6 +2,7 @@ package io.legado.app.core.text.layout.readpos
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -180,18 +181,18 @@ class ReadPosLedgerTest {
 
         assertNull(Diff.diff(anchor, otherBook, stats))
 
-        val spot = Diff.diff(anchor, sameSpot, stats)
-        assertEquals(DiffRelation.SAME_SPOT, spot!!.relation)
+        val spot = assertNotNull(Diff.diff(anchor, sameSpot, stats))
+        assertEquals(DiffRelation.SAME_SPOT, spot.relation)
         assertEquals(0, spot.pageDiff)
         assertEquals(0, spot.chapterDiff)
 
-        val chapter = Diff.diff(anchor, sameChapter, stats)
-        assertEquals(DiffRelation.SAME_CHAPTER, chapter!!.relation)
+        val chapter = assertNotNull(Diff.diff(anchor, sameChapter, stats))
+        assertEquals(DiffRelation.SAME_CHAPTER, chapter.relation)
         assertEquals(3, chapter.pageDiff)
         assertEquals(0, chapter.chapterDiff)
 
-        val distant = Diff.diff(anchor, otherChapter, stats)
-        assertEquals(DiffRelation.OTHER_CHAPTER, distant!!.relation)
+        val distant = assertNotNull(Diff.diff(anchor, otherChapter, stats))
+        assertEquals(DiffRelation.OTHER_CHAPTER, distant.relation)
         assertEquals(0, distant.pageDiff)
         assertEquals(3, distant.chapterDiff)
 

@@ -2,6 +2,7 @@ package io.legado.app.core.text.layout.orient
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -59,8 +60,8 @@ class OrientTest {
     fun `rank keeps same nth glyph across modes`() {
         // 改坏：竖排序号按镜像列号另算一套前缀和，同一 n 两模式落点不同 → 本用例红。
         for (n in 0 until map.totalChars) {
-            val h = map.coordOfRank(n, WritingMode.HORIZONTAL)!!
-            val v = map.coordOfRank(n, WritingMode.VERTICAL)!!
+            val h = assertNotNull(map.coordOfRank(n, WritingMode.HORIZONTAL))
+            val v = assertNotNull(map.coordOfRank(n, WritingMode.VERTICAL))
             assertEquals(h, v)
             assertEquals(n, map.readingRank(h, WritingMode.HORIZONTAL))
             assertEquals(n, map.readingRank(v, WritingMode.VERTICAL))
@@ -74,8 +75,8 @@ class OrientTest {
         for (line in 0 until 3) {
             for (char in 0 until 3) {
                 val coord = GlyphCoord(line, char)
-                val rank = map.readingRank(coord, WritingMode.HORIZONTAL)!!
-                assertEquals(coord, map.coordOfRank(rank, WritingMode.HORIZONTAL)!!)
+                val rank = assertNotNull(map.readingRank(coord, WritingMode.HORIZONTAL))
+                assertEquals(coord, assertNotNull(map.coordOfRank(rank, WritingMode.HORIZONTAL)))
             }
         }
         assertNull(map.readingRank(GlyphCoord(3, 0), WritingMode.HORIZONTAL))

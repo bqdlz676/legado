@@ -42,14 +42,18 @@ class InkPathStatsTest {
         assertEquals(cleaned.clamped + spline.clamped + widths.clamped, snapshot.clamped)
 
         val expectedAvg = widths.widths.average().toFloat()
-        assertNotNull(snapshot.avgWidth)
-        assertEquals(expectedAvg, snapshot.avgWidth!!, 1e-6f)
+        val avgWidth = assertNotNull(snapshot.avgWidth)
+        assertEquals(expectedAvg, avgWidth, 1e-6f)
 
         val anchors = thinned.points
         val expectedLengths = (0 until anchors.size - 1).map { i ->
             hypot(anchors[i + 1].x - anchors[i].x, anchors[i + 1].y - anchors[i].y)
         }
-        assertEquals(expectedLengths.minOrNull()!!, snapshot.minSegmentLen!!, 1e-6f)
-        assertEquals(expectedLengths.maxOrNull()!!, snapshot.maxSegmentLen!!, 1e-6f)
+        val minLen = assertNotNull(expectedLengths.minOrNull())
+        val maxLen = assertNotNull(expectedLengths.maxOrNull())
+        val minSegment = assertNotNull(snapshot.minSegmentLen)
+        val maxSegment = assertNotNull(snapshot.maxSegmentLen)
+        assertEquals(minLen, minSegment, 1e-6f)
+        assertEquals(maxLen, maxSegment, 1e-6f)
     }
 }

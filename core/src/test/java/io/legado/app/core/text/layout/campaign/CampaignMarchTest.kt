@@ -2,6 +2,7 @@ package io.legado.app.core.text.layout.campaign
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -33,7 +34,8 @@ class CampaignMarchTest {
         val force = Force.resolve(100, 0.0, 10, 80)
         assertFalse(force.invalid)
         assertTrue(force.assumed)
-        assertEquals(Force.ASSUMED_SPEED, force.force!!.speedBaseKmPerDay, 0.0)
+        val troop = assertNotNull(force.force)
+        assertEquals(Force.ASSUMED_SPEED, troop.speedBaseKmPerDay, 0.0)
     }
 
     /** ③ 给养天数 <0 钳 0 并标 clamped。 */
@@ -41,7 +43,8 @@ class CampaignMarchTest {
     fun `negative supply days clamp to zero`() {
         val force = Force.resolve(100, 20.0, -3, 80)
         assertTrue(force.clamped)
-        assertEquals(0, force.force!!.supplyDays)
+        val troop = assertNotNull(force.force)
+        assertEquals(0, troop.supplyDays)
     }
 
     /** ④ 士气越界钳到边界并标 clamped。 */
@@ -49,11 +52,13 @@ class CampaignMarchTest {
     fun `out of range morale clamps to boundary`() {
         val low = Force.resolve(100, 20.0, 10, -7)
         assertTrue(low.clamped)
-        assertEquals(Force.MORALE_MIN, low.force!!.morale)
+        val lowTroop = assertNotNull(low.force)
+        assertEquals(Force.MORALE_MIN, lowTroop.morale)
 
         val high = Force.resolve(100, 20.0, 10, 150)
         assertTrue(high.clamped)
-        assertEquals(Force.MORALE_MAX, high.force!!.morale)
+        val highTroop = assertNotNull(high.force)
+        assertEquals(Force.MORALE_MAX, highTroop.morale)
     }
 
     /** ⑤ 未知路况归无路 0.2 并标 assumed。 */

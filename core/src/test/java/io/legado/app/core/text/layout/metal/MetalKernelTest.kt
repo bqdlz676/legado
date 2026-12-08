@@ -211,16 +211,16 @@ class MetalKernelTest {
         assertEquals(1, snap.excessCount)
 
         val expectedAvgReflectivity = (f1.reflectivity + f2.reflectivity + f3.reflectivity) / 3.0
-        assertNotNull(snap.avgReflectivity)
-        assertEquals(expectedAvgReflectivity, snap.avgReflectivity!!, 1e-9)
+        val avgReflectivity = assertNotNull(snap.avgReflectivity)
+        assertEquals(expectedAvgReflectivity, avgReflectivity, 1e-9)
 
         val expectedMaxSpecular = maxOf(s1.intensity, s2.intensity, s3.intensity)
-        assertNotNull(snap.maxSpecular)
-        assertEquals(expectedMaxSpecular, snap.maxSpecular!!, 1e-9)
+        val maxSpecular = assertNotNull(snap.maxSpecular)
+        assertEquals(expectedMaxSpecular, maxSpecular, 1e-9)
 
         val expectedAvgHue = (h1.shiftDeg + h2.shiftDeg + h3.shiftDeg) / 3.0
-        assertNotNull(snap.avgHueShift)
-        assertEquals(expectedAvgHue, snap.avgHueShift!!, 1e-9)
+        val avgHueShift = assertNotNull(snap.avgHueShift)
+        assertEquals(expectedAvgHue, avgHueShift, 1e-9)
 
         assertEquals(2, snap.gradeSamples[gold.name])
         assertEquals(1, snap.gradeSamples[copper.name])
