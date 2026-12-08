@@ -181,4 +181,34 @@ class ErrorclassHostTest {
         assertEquals("readonly", h.state.latest.message)
         assertEquals(777L, h.state.latest.atMs)
     }
+
+    @Test
+    fun `中文解析文件关键词归类且非相邻同码不计重复`() {
+        val h = host()
+        h.dispatch(ErrorclassEvent.Classify("X_P", "正则解析失败", 1L))
+        assertEquals(FaultKind.PARSE, h.state.latest.kind)
+        assertEquals(Confidence.MEDIUM, h.state.latest.confidence)
+        h.dispatch(ErrorclassEvent.Classify("X_F", "磁盘文件截断", 2L))
+        assertEquals(FaultKind.FILE, h.state.latest.kind)
+        assertEquals(2, h.stats.keywordCount)
+
+        val r = host()
+        r.dispatch(ErrorclassEvent.Classify("NET_TIMEOUT", "a", 1L))
+        r.dispatch(ErrorclassEvent.Classify("FILE_NOT_FOUND", "b", 2L))
+        r.dispatch(ErrorclassEvent.Classify("NET_TIMEOUT", "c", 3L))
+        assertEquals(0, r.stats.repeatCount)
+        assertEquals(3, r.stats.total)
+    }
+
+    @Test
+    fun `复位后忽略被拒且快照键集合完整`() {
+        val h = host()
+        h.dispatch(ErrorclassEvent.Classify("NET_TIMEOUT", "a", 1L))
+        h.dispatch(ErrorclassEvent.Reset)
+        h.dispatch(ErrorclassEvent.Dismiss)
+        assertEquals(0, h.stats.dismissedCount)
+        assertEquals(ErrorclassHostState.Empty, h.hostState)
+        assertEquals("nothing-to-dismiss", h.lastHint)
+        assertEquals(9, h.stats.snapshot().size)
+    }
 }

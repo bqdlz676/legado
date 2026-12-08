@@ -40,7 +40,7 @@ class EmbroideryformHost {
 
     private var configured: Boolean = false
 
-    /** 事件入口。 */
+    /** 事件入口：每条事件先累计 eventTotal，再按 Inspect 核算或 Reset 复位，判定与累计统计在同一处收口。 */
     fun dispatch(event: FormEvent): FormResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

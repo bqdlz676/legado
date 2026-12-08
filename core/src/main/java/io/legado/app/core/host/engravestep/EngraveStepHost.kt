@@ -104,7 +104,7 @@ class EngraveStepHost {
         if (known.isEmpty()) {
             return EngraveStep.UNKNOWN
         }
-        return known.minByOrNull { it.step.level }!!.step
+        return known.minByOrNull { it.step.level }?.step ?: EngraveStep.UNKNOWN
     }
 
     /** 一批结论里的最差阶：阶号最大（最漫漶）；空批返回 UNKNOWN。 */
@@ -113,7 +113,7 @@ class EngraveStepHost {
         if (known.isEmpty()) {
             return EngraveStep.UNKNOWN
         }
-        return known.maxByOrNull { it.step.level }!!.step
+        return known.maxByOrNull { it.step.level }?.step ?: EngraveStep.UNKNOWN
     }
 
     /** 阶位夹取：把外部阶号收敛到五阶范围内，越界取两端阶。 */

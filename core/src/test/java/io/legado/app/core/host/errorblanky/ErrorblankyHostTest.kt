@@ -178,4 +178,25 @@ class ErrorblankyHostTest {
         h.dispatch(ErrorblankyEvent.Assemble(true, "C", "msg", 777L))
         assertEquals(777L, h.state.latest.atMs)
     }
+
+    @Test
+    fun `非相邻同情形不计入重复`() {
+        val h = host()
+        h.dispatch(ErrorblankyEvent.Assemble(true, "", "a", 1L))
+        h.dispatch(ErrorblankyEvent.Assemble(true, "C", "  ", 2L))
+        h.dispatch(ErrorblankyEvent.Assemble(true, "", "c", 3L))
+        assertEquals(3, h.stats.assembledTotal)
+        assertEquals(0, h.stats.repeatCount)
+    }
+
+    @Test
+    fun `复位后忽略被拒回到空态`() {
+        val h = host()
+        h.dispatch(ErrorblankyEvent.Assemble(false, "X", "weird", 100L))
+        h.dispatch(ErrorblankyEvent.Reset)
+        h.dispatch(ErrorblankyEvent.Dismiss)
+        assertEquals(0, h.stats.dismissedCount)
+        assertEquals(ErrorblankyHostState.Empty, h.hostState)
+        assertEquals("nothing-to-dismiss", h.lastHint)
+    }
 }

@@ -213,4 +213,33 @@ class EmbroideryformHostTest {
         assertEquals(8000.0, snap["totalAreaMm2"] as Double, 1e-9)
         assertEquals(357L, snap["totalStitchCount"] as Long)
     }
+
+    @Test
+    fun `逐分支计数器累计到对应桶`() {
+        val h = host()
+        inspect(h, 100.0, 80.0, 5.0, 0.2)
+        inspect(h, 0.0, 80.0, 5.0, 0.2)
+        inspect(h, 100.0, 80.0, 0.0, 0.2)
+        inspect(h, 100.0, 80.0, 5.0, 0.0)
+        inspect(h, Double.NaN, 80.0, 5.0, 0.2)
+        assertEquals(5, h.stats.eventTotal)
+        assertEquals(1, h.stats.readyCount)
+        assertEquals(2, h.stats.emptyCount)
+        assertEquals(2, h.stats.invalidCount)
+        assertEquals(1, h.stats.groundZeroCount)
+        assertEquals(1, h.stats.spacingZeroCount)
+        assertEquals(1, h.stats.threadInvalidCount)
+        assertEquals(1, h.stats.nanCount)
+    }
+
+    @Test
+    fun `快照键集合完整且线长合计只累加 ready`() {
+        val h = host()
+        inspect(h, 100.0, 80.0, 5.0, 0.2)
+        inspect(h, 0.0, 80.0, 5.0, 0.2)
+        val snap = h.stats.snapshot()
+        assertEquals(11, snap.size)
+        assertEquals(1856.4, snap["totalThreadLengthMm"] as Double, 1e-9)
+        assertEquals(357L, snap["totalStitchCount"] as Long)
+    }
 }
