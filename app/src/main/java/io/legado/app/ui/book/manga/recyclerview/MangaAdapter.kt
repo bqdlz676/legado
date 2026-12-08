@@ -93,7 +93,8 @@ class MangaAdapter(private val context: Context) :
                 binding.flProgress
             )
             binding.retry.setOnClickListener {
-                val item = mDiffer.currentList[layoutPosition]
+                // 与 getItem(position) 的 getOrNull 口径一致：布局位错位/越界时返回 null，避免直接下标越界崩溃
+                val item = getItem(layoutPosition)
                 if (item is MangaPage) {
                     val isLastImage = item.imageCount > 0 && item.index == item.imageCount - 1
                     loadImageWithRetry(

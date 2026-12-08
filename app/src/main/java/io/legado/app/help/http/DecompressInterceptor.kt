@@ -9,6 +9,7 @@ import okhttp3.internal.http.promisesBody
 import okio.buffer
 import okio.source
 import org.brotli.dec.BrotliInputStream
+import java.io.FilterInputStream
 import java.util.zip.GZIPInputStream
 import java.util.zip.Inflater
 import java.util.zip.InflaterInputStream
@@ -28,7 +29,21 @@ internal fun decompressResponse(response: Response): Response {
     val source = try {
         when (response.header("Content-Encoding")?.lowercase()) {
             "gzip" -> GZIPInputStream(body.byteStream()).source().buffer()
-            "deflate" -> InflaterInputStream(body.byteStream(), Inflater(true)).source().buffer()
+            "deflate" -> {
+                // InflaterInputStream 收到外部 Inflater 时 close() 不会 end() 它，包一层在 finally 里回收，
+                // 保证底层流关闭抛异常时 native zlib 实例也会被释放。
+                val inflater = Inflater(true)
+                val decompressed = InflaterInputStream(body.byteStream(), inflater)
+                object : FilterInputStream(decompressed) {
+                    override fun close() {
+                        try {
+                            super.close()
+                        } finally {
+                            inflater.end()
+                        }
+                    }
+                }.source().buffer()
+            }
             "br" -> BrotliInputStream(body.byteStream()).source().buffer()
             else -> return response
         }

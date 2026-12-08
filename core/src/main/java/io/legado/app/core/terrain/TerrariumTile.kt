@@ -207,8 +207,8 @@ object TerrariumTiles {
 
     /** IDAT 充气：循环充气直到 finished；输入截断 / 解压长度不符期望返回 null。 */
     private fun inflateIdat(idat: ByteArray, expectedRaw: Int): ByteArray? {
+        val inflater = Inflater(false)
         return try {
-            val inflater = Inflater(false)
             inflater.setInput(idat)
             val out = ByteArrayOutputStream()
             val buf = ByteArray(65536)
@@ -219,11 +219,13 @@ object TerrariumTiles {
                 if (n <= 0) return null
                 out.write(buf, 0, n)
             }
-            inflater.end()
             if (out.size() != expectedRaw) return null
             out.toByteArray()
         } catch (_: Throwable) {
             null
+        } finally {
+            // 早退/异常路径同样释放 zlib 原生句柄：坏瓦片反复解码不能堆积原生内存。
+            inflater.end()
         }
     }
 

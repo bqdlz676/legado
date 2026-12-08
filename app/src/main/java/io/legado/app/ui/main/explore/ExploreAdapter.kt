@@ -652,7 +652,10 @@ class ExploreAdapter(context: Context, val callBack: CallBack) :
                 val position = holder.layoutPosition
                 val oldEx = exIndex
                 exIndex = if (exIndex == position) -1 else position
-                notifyItemChanged(oldEx, false)
+                // oldEx 初始/复位为 -1（无先前展开项），不能把负数传给 notify；对齐 compressExplore 与 ChapterListFragment 的 >=0 守卫
+                if (oldEx >= 0) {
+                    notifyItemChanged(oldEx, false)
+                }
                 if (exIndex != -1) {
                     scrollTo = position
                     callBack.scrollTo(position)
