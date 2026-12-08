@@ -213,6 +213,22 @@ class AuthorPageHostTest {
     }
 
     @Test
+    fun `toggle follow without author carries reason`() {
+        val h = host()
+        h.dispatch(AuthorEvent.ToggleFollow)
+        assertEquals("toggle follow without author", h.reason)
+        assertEquals(1, h.stats.rejectedCount)
+    }
+
+    @Test
+    fun `retry without eligibility carries reason`() {
+        val h = host()
+        h.dispatch(AuthorEvent.Retry)
+        assertEquals("retry without prior data missing", h.reason)
+        assertEquals("RETRY_NOT_ELIGIBLE", h.lastHint)
+    }
+
+    @Test
     fun `stats snapshot carries stable keys and empty is zero`() {
         val h = host()
         h.dispatch(

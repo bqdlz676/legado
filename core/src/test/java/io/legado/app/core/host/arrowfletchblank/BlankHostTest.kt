@@ -256,4 +256,33 @@ class BlankHostTest {
         assertEquals(2, stats.countByStatus(outcomes, BlankStatus.REJECTED))
         assertEquals(0, stats.countByStatus(outcomes, BlankStatus.CLAMPED))
     }
+
+    /** 未命中六类脏输入：走兜底完整性分支，估算仍有限 */
+    @Test
+    fun cleanRaw_fallsThroughWithFiniteEstimate() {
+        val outcome = host.rescue(BlankRaw(70.0, 5.0, 65.0))
+        assertEquals(BlankStatus.SAFE_DEFAULT, outcome.status)
+        assertTrue(host.estimateIsFinite(outcome))
+    }
+
+    /** 空台账占比：六类全部记 0.0 */
+    @Test
+    fun kindShare_emptyAllZero() {
+        val share = stats.kindShare(emptyList())
+        assertEquals(BlankKind.values().size, share.size)
+        assertTrue(share.values.all { it == 0.0 })
+    }
+
+    /** 可估算率：拒绝不计入分母，夹回与默认两条占 2/3 */
+    @Test
+    fun summarize_rescueRateExcludesRejected() {
+        val outcomes = host.rescueBatch(
+            listOf(
+                BlankRaw(0.0, 5.0, 65.0),
+                BlankRaw(70.0, -3.0, 65.0),
+                BlankRaw(Double.NaN, 5.0, 65.0)
+            )
+        )
+        assertEquals(0.67, stats.summarize(outcomes).rescueRate, 1e-9)
+    }
 }

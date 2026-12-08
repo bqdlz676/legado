@@ -50,7 +50,7 @@ class AuthorPageHost {
     /** 重试资格：仅在最近一次 DataMissing 后置位，消费一次即清。 */
     private var retryEligible: Boolean = false
 
-    /** 事件入口。 */
+    /** 事件入口：装载、缺失、切换关注、重试、复位统一在此分派到私有迁移，外部不直接改内部主页状态，保证关注态与对账口径收口一处。 */
     fun dispatch(event: AuthorEvent): AuthorState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

@@ -125,4 +125,43 @@ class AudiofadeHostTest {
         assertEquals(0, h.state.gain)
         assertEquals(FadeStage.Empty, h.stage)
     }
+
+    @Test
+    fun `probe without envelope marks off with hint`() {
+        val h = host()
+        h.dispatch(FadeEvent.Probe(500L))
+        assertEquals(FadeMark.OFF, h.lastMark)
+        assertEquals("no-envelope", h.lastHint)
+        assertFalse(h.state.configured)
+    }
+
+    @Test
+    fun `failed define carries reason and hint`() {
+        val h = host()
+        h.dispatch(FadeEvent.Define(800L, 100L, 2000L, 3000L))
+        assertEquals("envelope points out of order", h.reason)
+        assertEquals("invalid-envelope", h.lastHint)
+    }
+
+    @Test
+    fun `failed stage is not overwritten by later valid define`() {
+        val h = host()
+        h.dispatch(FadeEvent.Define(800L, 100L, 2000L, 3000L))
+        define(h)
+        assertEquals(FadeStage.Failed, h.stage)
+        assertEquals("envelope points out of order", h.reason)
+    }
+
+    @Test
+    fun `snapshot records event ramp hold and zero placeholder`() {
+        val h = host()
+        define(h)
+        h.dispatch(FadeEvent.Probe(500L))
+        val snap = h.stats.snapshot()
+        assertEquals(2, snap["eventTotal"])
+        assertEquals(1, snap["rampCount"])
+        assertEquals(0, snap["holdCount"])
+        assertEquals(0, snap["clampedCount"])
+        assertEquals(0, snap["placeholderCount"])
+    }
 }

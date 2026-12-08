@@ -120,4 +120,33 @@ class AudiochapterHostTest {
         assertEquals(1, snap["remainderCount"])
         assertEquals(0, snap["evenCount"])
     }
+
+    @Test
+    fun `failed split carries reason and hint`() {
+        val h = host()
+        h.dispatch(ChapterEvent.Split(totalMs = 1000L, chapterCount = 0))
+        assertEquals("total duration non-negative and chapter count positive", h.reason)
+        assertEquals("invalid-split", h.lastHint)
+    }
+
+    @Test
+    fun `failed stage is not overwritten by later valid split`() {
+        val h = host()
+        h.dispatch(ChapterEvent.Split(totalMs = 1000L, chapterCount = 0))
+        h.dispatch(ChapterEvent.Split(totalMs = 1000L, chapterCount = 4))
+        assertEquals(ChapterStage.Failed, h.stage)
+        assertEquals("total duration non-negative and chapter count positive", h.reason)
+    }
+
+    @Test
+    fun `snapshot records event total survivors and zero placeholder`() {
+        val h = host()
+        h.dispatch(ChapterEvent.Split(totalMs = 1000L, chapterCount = 4))
+        val snap = h.stats.snapshot()
+        assertEquals(1, snap["eventTotal"])
+        assertEquals(4, snap["survivorsCount"])
+        assertEquals(1, snap["evenCount"])
+        assertEquals(0, snap["remainderCount"])
+        assertEquals(0, snap["placeholderCount"])
+    }
 }

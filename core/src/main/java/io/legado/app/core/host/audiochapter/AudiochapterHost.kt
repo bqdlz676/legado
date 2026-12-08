@@ -41,7 +41,7 @@ class AudiochapterHost {
     var stats: AudiochapterStats = AudiochapterStats.Empty
         private set
 
-    /** 事件入口。 */
+    /** 事件入口：均分切分与复位统一在此分派到私有迁移，外部不直接改内部切片表，保证均分余数口径收口一处。 */
     fun dispatch(event: ChapterEvent): ChapterState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
