@@ -153,4 +153,23 @@ class ShelfspicatumHostTest {
         val emptySnap = ShelfspicatumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：穗数等于下限 1 不钳制，回读穗数，不计 clamped。
+    @Test
+    fun `ears equal lower bound clamps neither`() {
+        val h = ShelfspicatumHost()
+        h.dispatch(ShelfspicatumEvent.SetEars(1))
+        assertEquals(1, h.state.spec.ears)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：秆长等于上限 800mm 不钳制，回读秆长，不计 clamped。
+    @Test
+    fun `stalk equal upper bound clamps neither`() {
+        val h = ShelfspicatumHost()
+        h.dispatch(ShelfspicatumEvent.SetEars(8))
+        h.dispatch(ShelfspicatumEvent.SetStalk(800))
+        assertEquals(800, h.state.spec.stalkMm)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

@@ -198,4 +198,23 @@ class ShelfsoccusHostTest {
         val emptySnap = ShelfsoccusStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：鞋底厚等于下限 2mm 不钳制，回读厚度，不计 clamped。
+    @Test
+    fun `sole equal lower bound clamps neither`() {
+        val h = ShelfsoccusHost()
+        h.dispatch(ShelfsoccusEvent.SetSole(2f))
+        assertEquals(2f, h.state.spec.soleThicknessMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：贴合度等于上限 1 不钳制，回读贴合，不计 clamped。
+    @Test
+    fun `arch equal upper bound clamps neither`() {
+        val h = ShelfsoccusHost()
+        h.dispatch(ShelfsoccusEvent.SetSole(10f))
+        h.dispatch(ShelfsoccusEvent.SetArch(1f))
+        assertEquals(1f, h.state.spec.archFit, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }
