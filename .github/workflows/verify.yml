@@ -2,6 +2,13 @@ name: Verify (unit tests)
 
 on:
   push:
+    # 纯文档/数据类提交不触发整条 verify（仓库无分支保护，不影响合并）：
+    # 只要本次提交还动到任何其他路径，paths-ignore 不生效，仍会正常起测。
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - 'data/**'
+      - 'screenshot/**'
     # 为什么加 wip/**：本项目直接推 wip/* 工作分支、不经 PR 合并；只列 main 时 wip 推送不触发任何 verify run
     # （2026-12-02 实测：447145f9 之后 9 连推到 wip/q549-… 零新 run）。main 保留，与原语义一致。
     branches: [ main, 'wip/**' ]
@@ -26,7 +33,8 @@ concurrency:
   # 为什么改 false：连推时 cancel-in-progress 会把上一轮正在跑的 shard 连同失败 XML 一起掐掉，
   # 等于"每个新提交都销毁前一轮证据"（2026-11-26 实测 f590b58/a10e0b3 两轮 Verify 全 cancelled，零结论）。
   # 改为排队：新 run 等到旧 run 结束再跑，证据链完整；代价是最多等一轮，可接受。
-  cancel-in-progress: false
+  # PR 上后推取消旧 run（PR 不承载证据链，只要最新一条结论）；push 仍排队保证据完整。
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # 口径与护栏（改动前先读）：
 # - app 基线单一来源：data_scripts/app-test-baseline.json（历史 3185 出自 run 45404217394 / commit a978f15；
@@ -1214,9 +1222,9 @@ jobs:
     if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
     needs: [classify-paths, core-discover]
     runs-on: ubuntu-latest
-    # 超时 45 分钟：8 分片后单片负载约为原 4 片的一半；45 分钟只让"静默挂死"白等有限时长，
-    # 超时取消仍由下面 failure()||cancelled() 兜底上传 XML 与日志留证。
-    timeout-minutes: 45
+    # 超时 22 分钟：实测健康片 4.2~8.3 分钟（含冷编译），22 分钟留 2.5 倍余量；
+    # 静默挂死时最多占 runner 22 分钟（原 45 分钟），取消后仍由 failure()||cancelled() 兜底上传 XML 与日志。
+    timeout-minutes: 22
     strategy:
       fail-fast: false
       matrix:

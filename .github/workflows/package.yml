@@ -7,6 +7,8 @@ on:
   workflow_run:
     workflows: ["Verify (unit tests)"]
     types: [completed]
+    # 只跟 main 与 wip/* 的 verify；历史/临时分支的完成事件不再拉起打包 run。
+    branches: [ main, 'wip/**' ]
   # 保留手动入口（baseline 对照模式直接出包等场景）。
   workflow_dispatch:
     inputs:
