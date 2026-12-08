@@ -44,15 +44,15 @@ class DimcurveHost {
     )
         private set
 
-    /** 宿主显式状态：Ready / Degraded / Empty / Failed。 */
+    /** 宿主显式状态：Ready / Degraded / Empty / Failed；视觉层按枚举分流，Failed 一旦落定不被常规事件覆盖。 */
     var stage: DimcurveStage = DimcurveStage.Empty
         private set
 
-    /** Failed 携带的原因；常规态为 null。 */
+    /** Failed 携带的原因；常规态为 null；原因只读透出供界面提示，不再参与判定。 */
     var reason: String? = null
         private set
 
-    /** 最近一次事件的处置标记。 */
+    /** 最近一次事件的处置标记；逐分支可观测，测试按标记判定走了哪条迁移路径。 */
     var lastMark: DimcurveMark = DimcurveMark.PLAIN
         private set
 

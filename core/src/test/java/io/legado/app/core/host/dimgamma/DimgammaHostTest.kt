@@ -161,4 +161,30 @@ class DimgammaHostTest {
         val emptySnap = DimgammaStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `accepted grade increments success count`() {
+        val h = host()
+        h.dispatch(DimgammaEvent.SetGrade(GammaGrade.SOFT))
+        assertEquals(1, h.stats.successCount)
+    }
+
+    @Test
+    fun `snapshot carries all six stat keys`() {
+        val h = host()
+        h.dispatch(DimgammaEvent.SetGrade(GammaGrade.SOFT))
+        val snap = h.stats.snapshot()
+        assertEquals(
+            setOf("eventTotal", "rejectedCount", "invalidCount", "clampedCount", "shiftedCount", "successCount"),
+            snap.keys,
+        )
+    }
+
+    @Test
+    fun `reset keeps accumulated stats`() {
+        val h = host()
+        h.dispatch(DimgammaEvent.SetTempBias(130))
+        h.dispatch(DimgammaEvent.Reset)
+        assertEquals(1, h.stats.clampedCount)
+    }
 }

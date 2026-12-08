@@ -178,4 +178,30 @@ class DimautoHostTest {
         val emptySnap = DimautoStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `accepted events increment success count`() {
+        val h = host()
+        dayAt(h, 0.50f)
+        assertEquals(2, h.stats.successCount)
+    }
+
+    @Test
+    fun `snapshot carries all six stat keys`() {
+        val h = host()
+        dayAt(h, 0.50f)
+        val snap = h.stats.snapshot()
+        assertEquals(
+            setOf("eventTotal", "rejectedCount", "invalidCount", "clampedCount", "continuityCount", "successCount"),
+            snap.keys,
+        )
+    }
+
+    @Test
+    fun `reset keeps accumulated stats`() {
+        val h = host()
+        nightAt(h, nightPm, 1.40f)
+        h.dispatch(DimautoEvent.Reset)
+        assertEquals(1, h.stats.clampedCount)
+    }
 }

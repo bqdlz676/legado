@@ -179,4 +179,30 @@ class DimcurveHostTest {
         val emptySnap = DimcurveStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `accepted slider increments success count`() {
+        val h = host()
+        h.dispatch(DimcurveEvent.SetSlider(50))
+        assertEquals(1, h.stats.successCount)
+    }
+
+    @Test
+    fun `snapshot carries all seven stat keys`() {
+        val h = host()
+        h.dispatch(DimcurveEvent.SetSlider(50))
+        val snap = h.stats.snapshot()
+        assertEquals(
+            setOf("eventTotal", "rejectedCount", "invalidCount", "clampedCount", "floorHoldCount", "shapeChangeCount", "successCount"),
+            snap.keys,
+        )
+    }
+
+    @Test
+    fun `reset keeps accumulated stats`() {
+        val h = host()
+        h.dispatch(DimcurveEvent.SetSlider(130))
+        h.dispatch(DimcurveEvent.Reset)
+        assertEquals(1, h.stats.clampedCount)
+    }
 }

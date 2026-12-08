@@ -23,19 +23,19 @@ class DictWordCardHost {
     var state: WordCardState = WordCardState(card = null, expanded = false, star = false)
         private set
 
-    /** 宿主显式状态：Ready / Degraded / Empty / Failed。 */
+    /** 宿主显式状态：Ready / Degraded / Empty / Failed；视觉层按枚举分流，不必逐条标记做 when。 */
     var stage: DictWordCardStage = DictWordCardStage.Empty
         private set
 
-    /** Failed / Degraded 携带的原因；常规态为 null。 */
+    /** Failed / Degraded 携带的原因；常规态为 null；原因只读透出供界面提示，不再参与判定。 */
     var reason: String? = null
         private set
 
-    /** 最近一次事件的处置标记。 */
+    /** 最近一次事件的处置标记；逐分支可观测，测试按标记判定走了哪条迁移路径。 */
     var lastMark: DictWordCardMark = DictWordCardMark.PLAIN
         private set
 
-    /** 最近一次可读提示码（无则 null）。 */
+    /** 最近一次可读提示码（无则 null）；提示码只透出展示，不回写状态判定。 */
     var lastHint: String? = null
         private set
 
