@@ -192,4 +192,26 @@ class ReadingAndron2HostTest {
         h.dispatch(Readingandron2Event.SetPassage(1800))
         assertEquals(Andron2Spec(beds = 4, passageMm = 1800), h.state.spec)
     }
+
+    @Test
+    fun `cramped clears when passage widened`() {
+        val h = ReadingAndron2Host()
+        h.dispatch(Readingandron2Event.SetBeds(3))
+        h.dispatch(Readingandron2Event.SetPassage(900))
+        assertTrue(h.state.cramped)
+        h.dispatch(Readingandron2Event.SetPassage(1500))
+        assertFalse(h.state.cramped)
+        assertEquals(1, h.stats.crampedCount)
+        assertEquals(0.5688f, h.state.privacy, 1e-3f)
+        assertEquals(Readingandron2Stage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingAndron2Host()
+        h.dispatch(Readingandron2Event.SetBeds(3))
+        h.dispatch(Readingandron2Event.SetPassage(1500))
+        h.dispatch(Readingandron2Event.SetPassage(1500))
+        assertEquals(3, h.stats.eventTotal)
+    }
 }

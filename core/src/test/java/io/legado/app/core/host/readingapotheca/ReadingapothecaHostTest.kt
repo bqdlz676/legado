@@ -171,4 +171,26 @@ class ReadingapothecaHostTest {
         val emptySnap = ReadingapothecaStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `dusty clears when chests reduced`() {
+        val h = ReadingapothecaHost()
+        h.dispatch(ReadingapothecaEvent.SetTiers(5))
+        h.dispatch(ReadingapothecaEvent.SetChests(180))
+        assertTrue(h.state.dusty)
+        h.dispatch(ReadingapothecaEvent.SetChests(100))
+        assertFalse(h.state.dusty)
+        assertEquals(1, h.stats.dustyCount)
+        assertEquals(0.52778f, h.state.access, 1e-3f)
+        assertEquals(ReadingapothecaStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingapothecaHost()
+        h.dispatch(ReadingapothecaEvent.SetTiers(5))
+        h.dispatch(ReadingapothecaEvent.SetChests(100))
+        h.dispatch(ReadingapothecaEvent.SetChests(100))
+        assertEquals(3, h.stats.eventTotal)
+    }
 }

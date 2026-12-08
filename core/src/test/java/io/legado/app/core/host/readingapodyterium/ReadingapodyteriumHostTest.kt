@@ -152,4 +152,26 @@ class ReadingapodyteriumHostTest {
         val emptySnap = ReadingapodyteriumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `cluttered clears when lockers reduced`() {
+        val h = ReadingapodyteriumHost()
+        h.dispatch(ApodyteriumEvent.SetLockers(10))
+        h.dispatch(ApodyteriumEvent.SetBench(1200))
+        assertTrue(h.state.cluttered)
+        h.dispatch(ApodyteriumEvent.SetLockers(6))
+        assertFalse(h.state.cluttered)
+        assertEquals(1, h.stats.clutteredCount)
+        assertEquals(0.5227f, h.state.order, 1e-3f)
+        assertEquals(ApodyteriumStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingapodyteriumHost()
+        h.dispatch(ApodyteriumEvent.SetLockers(6))
+        h.dispatch(ApodyteriumEvent.SetBench(1400))
+        h.dispatch(ApodyteriumEvent.SetBench(1400))
+        assertEquals(3, h.stats.eventTotal)
+    }
 }

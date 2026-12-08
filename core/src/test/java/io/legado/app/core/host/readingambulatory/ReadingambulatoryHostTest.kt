@@ -184,4 +184,26 @@ class ReadingambulatoryHostTest {
         val emptySnap = ReadingambulatoryStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `disoriented clears when path shortened`() {
+        val h = ReadingambulatoryHost()
+        h.dispatch(ReadingambulatoryEvent.SetBays(32))
+        h.dispatch(ReadingambulatoryEvent.SetPath(360))
+        assertTrue(h.state.disoriented)
+        h.dispatch(ReadingambulatoryEvent.SetPath(200))
+        assertFalse(h.state.disoriented)
+        assertEquals(1, h.stats.disorientedCount)
+        assertEquals(0.515f, h.state.ease, 1e-3f)
+        assertEquals(ReadingambulatoryStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingambulatoryHost()
+        h.dispatch(ReadingambulatoryEvent.SetBays(32))
+        h.dispatch(ReadingambulatoryEvent.SetPath(200))
+        h.dispatch(ReadingambulatoryEvent.SetPath(200))
+        assertEquals(3, h.stats.eventTotal)
+    }
 }
