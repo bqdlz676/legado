@@ -18,7 +18,8 @@ class GutterBlankHost {
     /** 默认建议字号（像素），字号为零时给出。 */
     private val defaultFontSize = 18L
 
-    /** 依据模型输入判定空态，返回四态之一。 */
+    /** 依据模型输入判定空态，返回四态之一。
+     * 判定按固定优先级逐级收口，先命中先返回，避免多类空态同时命中时文案互相覆盖。 */
     fun resolve(model: GutterBlankModel): GutterBlankState {
         val width = model.canvasWidth
         val height = model.canvasHeight

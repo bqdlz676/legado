@@ -205,4 +205,22 @@ class GutterMarginHostTest {
         val state = host().resolve(model(19L, 1600L, 1, 20))
         assertTrue(state is GutterMarginState.Empty)
     }
+
+    // 守恒 · Ready 左右边距加版心宽等于画布宽。
+    @Test
+    fun `margins plus text width equal canvas`() {
+        val state = host().resolve(model(1000L, 1600L, 20, 20))
+        val stats = (state as GutterMarginState.Ready).stats
+        assertEquals(1000L, stats.marginLeft + stats.marginRight + stats.textWidth)
+    }
+
+    // 对账 · 降级按字宽折算可容字数，余像素计入右边距。
+    @Test
+    fun `degraded fit chars by char width`() {
+        val state = host().resolve(model(340L, 1600L, 20, 20))
+        val stats = (state as GutterMarginState.Degraded).stats
+        assertEquals(17, stats.charsPerLine)
+        assertEquals(340L, stats.textWidth)
+        assertEquals(0L, stats.marginRight)
+    }
 }

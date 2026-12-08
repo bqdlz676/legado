@@ -182,4 +182,22 @@ class GutterBlankHostTest {
         assertEquals("gutter.blank.font.zero", stats.copyKey)
         assertEquals(18L, stats.suggestedValue)
     }
+
+    // 优先级 · 行高短先于画布小：窄画布仍回行高短档。
+    @Test
+    fun `short line wins over narrow canvas`() {
+        val state = host().resolve(model(30L, 1600L, 20, 18))
+        val stats = (state as GutterBlankState.Empty).stats
+        assertEquals("gutter.blank.line.short", stats.copyKey)
+        assertEquals(28L, stats.suggestedValue)
+    }
+
+    // 边界 · 1.4 倍行高整除取整：字号 17 建议 23。
+    @Test
+    fun `line height suggestion truncates for odd font`() {
+        val state = host().resolve(model(1000L, 1600L, 17, 16))
+        val stats = (state as GutterBlankState.Empty).stats
+        assertEquals("gutter.blank.line.short", stats.copyKey)
+        assertEquals(23L, stats.suggestedValue)
+    }
 }

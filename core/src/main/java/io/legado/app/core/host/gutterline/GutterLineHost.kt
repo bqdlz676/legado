@@ -13,7 +13,8 @@ package io.legado.app.core.host.gutterline
  */
 class GutterLineHost {
 
-    /** 依据模型输入测算本页行数，返回四态之一。 */
+    /** 依据模型输入测算本页行数，返回四态之一。
+     * 先把非法几何与非正行距收口到失败/空态，再按步长进取容量，避免除零与负余量进入测算。 */
     fun resolve(model: GutterLineModel): GutterLineState {
         val areaHeight = model.areaHeight
 

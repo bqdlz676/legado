@@ -198,4 +198,23 @@ class GutterLineHostTest {
         assertEquals(33, stats.linesPerPage)
         assertFalse(stats.overflow)
     }
+
+    // 边界 · 降级单行容量下，正文两行仍判溢出。
+    @Test
+    fun `degraded single capacity overflows second line`() {
+        val state = host().resolve(model(45L, 40, 8, 2))
+        val stats = (state as GutterLineState.Degraded).stats
+        assertEquals(1, stats.linesPerPage)
+        assertTrue(stats.overflow)
+    }
+
+    // 对账 · 无段距双行容量，余量为版心高减两倍行高。
+    @Test
+    fun `two lines without spacing leave leftover`() {
+        val state = host().resolve(model(88L, 40, 0, 2))
+        val stats = (state as GutterLineState.Ready).stats
+        assertEquals(2, stats.linesPerPage)
+        assertEquals(8L, stats.lastLineRemainder)
+        assertFalse(stats.overflow)
+    }
 }
