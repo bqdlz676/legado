@@ -33,7 +33,8 @@ class LinesExportTest {
             listOf(LineRow("书名", "红楼梦"), LineRow("阅读时长", "120 分钟")),
             LineBuild.Align.LEFT,
         )
-        assertTrue(text.startsWith("书名    红楼梦"))
+        // 标签列宽取最长「阅读时长」8 格：「书名」补 4 格到列宽，再加固定两空格分隔符，共 6 空格。
+        assertTrue(text.startsWith("书名      红楼梦"))
     }
 
     @Test

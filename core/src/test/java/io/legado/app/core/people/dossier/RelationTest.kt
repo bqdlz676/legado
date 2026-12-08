@@ -129,7 +129,12 @@ class RelationTest {
             ),
         )
         val ordered = verdict.relations.map { "${it.fromId}->${it.toId}:${it.relationType}" }
-        assertEquals(listOf("a->b:师事", "a->c:友人", "b->a:同门"), ordered)
+        // b->a 同门 与 a->b 师事 是一对互指边，主件第二遍合并为一条双向关系：先出现者 b->a 作正向，
+        // 师事回填 reverseType，不再单列 a->b；故归约后只剩 a->c 友人 与 b->a 同门两条。
+        assertEquals(listOf("a->c:友人", "b->a:同门"), ordered)
+        val ba = verdict.relations.first { it.fromId == "b" && it.toId == "a" }
+        assertTrue(ba.bidirectional)
+        assertEquals("师事", ba.reverseType)
     }
 
     @Test

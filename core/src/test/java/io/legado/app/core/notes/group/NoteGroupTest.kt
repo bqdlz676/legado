@@ -43,11 +43,12 @@ class NoteGroupTest {
     /** ② 组内按起点升序；同起点再按终点、时刻兜底，不回退入参次序。 */
     @Test
     fun `entries within group sorted by position`() {
+        // 半开区间 [start, end) 须 end>start 才合法；逐条给合法结束下标，避免 start>end 被判非法剔除。
         val groups = NoteGroup.byChapter(
             listOf(
-                entry(chapter = 0, start = 8, excerpt = "远"),
-                entry(chapter = 0, start = 2, excerpt = "近"),
-                entry(chapter = 0, start = 5, excerpt = "中"),
+                entry(chapter = 0, start = 8, end = 9, excerpt = "远"),
+                entry(chapter = 0, start = 2, end = 3, excerpt = "近"),
+                entry(chapter = 0, start = 5, end = 6, excerpt = "中"),
             )
         )
         assertEquals(listOf(2, 5, 8), groups[0].entries.map { it.span.charStart })

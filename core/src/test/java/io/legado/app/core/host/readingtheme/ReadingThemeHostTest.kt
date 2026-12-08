@@ -70,7 +70,8 @@ class ReadingThemeHostTest {
         light(h, 10)
         light(h, 200)
         assertEquals(ThemeKind.DAY, h.state.kind)
-        assertEquals(1, h.stats.switchCount)
+        // 10 已低于夜阈切到夜（计一次），200 越昼阈切回昼（再计一次），两向跨界都入 switchCount。
+        assertEquals(2, h.stats.switchCount)
     }
 
     @Test

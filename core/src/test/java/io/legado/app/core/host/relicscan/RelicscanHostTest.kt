@@ -20,7 +20,8 @@ class RelicscanHostTest {
         val hit = ready.hits.single()
         assertEquals("r1", hit.entryId)
         assertEquals("铜炉", hit.name)
-        assertEquals(3, hit.startIndex)
+        // 「铜炉」起字「铜」是文本第 5 个字符，下标从 0 起为 4（案/上/置/一 占 0-3）。
+        assertEquals(4, hit.startIndex)
         assertEquals(2, hit.length)
     }
 

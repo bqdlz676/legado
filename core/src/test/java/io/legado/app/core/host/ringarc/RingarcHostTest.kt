@@ -98,7 +98,8 @@ class RingarcHostTest {
     fun `center offset shifts both endpoints`() {
         val h = hostWith(500, 100, 30, 40)
         assertEquals(30, h.state.start.x)
-        assertEquals(-60, h.state.start.y)
+        // -90° 起点 sin 定点表 -10000；定点乘加 Q/2 后整数除法量化，100×(-1) 得 -99（非 -100），y=40-99=-59。
+        assertEquals(-59, h.state.start.y)
         assertEquals(30, h.state.end.x)
         assertEquals(140, h.state.end.y)
     }

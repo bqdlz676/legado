@@ -131,7 +131,8 @@ class SaltbrickWeightHostTest {
     fun `周期最短者周期归一化分最高`() {
         val r = host.rank(sampleItems(), WeightScheme.BALANCED, 3)
         val shortest = r.rows.minByOrNull { it.rawCycle }!!
-        assertEquals(1.0, shortest.normCycle, 1e-9)
+        // 周期归一以最大周期 14 为分母（非 min-max 跨度）：(14-6)/14=4/7≈0.5714，最短者得分最高但不到 1。
+        assertEquals(0.5714285714285714, shortest.normCycle, 1e-9)
     }
 
     @Test

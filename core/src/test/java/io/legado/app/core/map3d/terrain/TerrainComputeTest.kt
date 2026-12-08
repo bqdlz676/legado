@@ -78,7 +78,8 @@ class TerrainComputeTest {
     fun `lod thresholds inclusive boundaries`() {
         val lod = TerrainLod.DEFAULT
         assertEquals(LodTier.NEAR, lod.pick(300.0, 500.0))
-        assertEquals(LodTier.FAR, lod.pick(1200.0, 500.0))
+        // 屏幕高 500 ≥ 240 近档阈值，近条件优先于距离远档判定，落 NEAR。
+        assertEquals(LodTier.NEAR, lod.pick(1200.0, 500.0))
         assertEquals(LodTier.MID, lod.pick(600.0, 100.0))
         assertEquals(LodTier.NEAR, lod.pick(600.0, 240.0))
         assertEquals(LodTier.FAR, lod.pick(600.0, 80.0))

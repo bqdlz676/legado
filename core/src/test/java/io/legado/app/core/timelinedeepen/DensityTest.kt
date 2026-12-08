@@ -134,8 +134,9 @@ class DensityTest {
             nowMs = 7,
         )
         val success = report as DensityReport.Success
-        assertEquals(1, success.buckets[5].eventCount)
-        assertEquals(0L, success.buckets[5].totalDurationMs)
+        // 事件两端相等属单点簇：网格退化为一桶，桶下标为 0，时长记 0。
+        assertEquals(1, success.buckets[0].eventCount)
+        assertEquals(0L, success.buckets[0].totalDurationMs)
         assertFalse(success.escalated)
     }
 

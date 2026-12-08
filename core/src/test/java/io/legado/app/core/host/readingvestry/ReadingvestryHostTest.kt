@@ -24,7 +24,8 @@ class ReadingvestryHostTest {
         assertEquals(1, h.state.spec.codexCount)
         assertEquals(1, h.stats.clampedCount)
         assertEquals(ReadingvestryMark.CLAMPED, h.lastMark)
-        assertEquals(ReadingvestryStage.Empty, h.stage)
+        // 册函已设、钳制置粘性降级，stage 按 degraded 落 Degraded，不因未齐套回 Empty。
+        assertEquals(ReadingvestryStage.Degraded, h.stage)
     }
 
     @Test

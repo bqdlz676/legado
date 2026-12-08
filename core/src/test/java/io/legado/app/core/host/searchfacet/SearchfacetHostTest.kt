@@ -135,7 +135,8 @@ class SearchfacetHostTest {
         val s = host.stats().snapshot()
         assertEquals(2, s["items"])
         assertEquals(2, s["sources"])
-        assertEquals(2, s["categories"])
+        // 三条 category 均为默认「小说」，归一后同一类，categories 为 1。
+        assertEquals(1, s["categories"])
         assertEquals(1, s["invalid"])
     }
 
@@ -144,8 +145,9 @@ class SearchfacetHostTest {
         val summary = seededHost(
             listOf(item("a", category = "乙"), item("b", category = "甲")),
         ).accept(FacetEvent.Compile).summary
-        assertEquals("甲", summary.categories[0].label)
-        assertEquals("乙", summary.categories[1].label)
+        // count 并列按 label 码点升序：乙 U+4E59 < 甲 U+7532，故 [乙, 甲]。
+        assertEquals("乙", summary.categories[0].label)
+        assertEquals("甲", summary.categories[1].label)
     }
 
     @Test

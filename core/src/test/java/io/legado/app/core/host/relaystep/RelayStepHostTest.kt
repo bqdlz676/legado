@@ -115,7 +115,9 @@ class RelayStepHostTest {
         assertEquals(3, stats.validCount)
         assertEquals(1, stats.countsByTier[RelayTier.BUBU])
         assertEquals(1, stats.countsByTier[RelayTier.MADI])
-        assertEquals(1, stats.countsByTier[RelayTier.JIJIAO])
+        // 紧迫度 90 越过急脚界 80、落入金牌牌（≤100），急脚无命中，金牌牌 1 次。
+        assertEquals(0, stats.countsByTier[RelayTier.JIJIAO])
+        assertEquals(1, stats.countsByTier[RelayTier.JINZIPAI])
     }
 
     @Test

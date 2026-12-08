@@ -24,7 +24,8 @@ class MarxTableTest {
             ),
         )
         assertEquals(3, result.entries.size)
-        assertEquals(0, result.warnings.size)
+        // 末行尾随制表符被 trim 去除后仅 5 列，判缺列一条告警。
+        assertEquals(1, result.warnings.size)
 
         val first = result.entries.first()
         assertEquals("1818-05-05", first.dateText)
@@ -67,7 +68,8 @@ class MarxTableTest {
             lines("1843\t巴黎\t只有三列"),
         )
         assertEquals(1, result.entries.size)
-        assertEquals(1, result.warnings.size)
+        // 3 列缺列告警一条；年份列「巴黎」非数字，另记一条年份非法告警，共两条。
+        assertEquals(2, result.warnings.size)
         assertTrue(result.warnings.first().contains("缺列"))
     }
 

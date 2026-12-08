@@ -182,4 +182,15 @@ class ReadingpalaestraHostTest {
         assertEquals(0.5f, h.state.tension, 1e-4f)
         assertFalse(h.state.sunbaked)
     }
+
+    @Test
+    fun `later track event keeps sunbaked count without double count`() {
+        val h = ReadingpalaestraHost()
+        h.dispatch(ReadingpalaestraEvent.SetTrack(200))
+        h.dispatch(ReadingpalaestraEvent.SetTerraces(7))
+        assertTrue(h.state.sunbaked)
+        h.dispatch(ReadingpalaestraEvent.SetTrack(300))
+        assertTrue(h.state.sunbaked)
+        assertEquals(1, h.stats.sunbakedCount)
+    }
 }

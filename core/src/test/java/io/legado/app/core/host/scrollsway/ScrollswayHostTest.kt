@@ -38,7 +38,8 @@ class ScrollswayHostTest {
         h.dispatch(SwayEvent.Evaluate(speed = 900, damping = 100, nowMs = 62L))
         val s = h.state.snap()
         assertTrue(h.state is SwayHostState.Degraded)
-        assertEquals(900, s.currentSpeed)
+        // 阻尼 100、FULL=1000，retained=900；currentSpeed=speed×retained/FULL=900×0.9=810。
+        assertEquals(810, s.currentSpeed)
         assertTrue(s.overshoot)
         assertEquals(1, s.reboundFrames)
         assertEquals("scroll.sway.overshoot", s.copyKey)

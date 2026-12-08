@@ -164,7 +164,8 @@ class ReadingvestibuleHostTest {
         h.dispatch(ReadingvestibuleEvent.SetDepth(2200f))
         val snap = h.stats.snapshot()
         assertEquals(2, snap["eventTotal"])
-        assertEquals(1, snap["clampedCount"])
+        // 换气尚未设过，幂等要求 rawAir 同值不成立；两次 2200 均越 1500 上限，各钳制计一次。
+        assertEquals(2, snap["clampedCount"])
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = ReadingvestibuleStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })

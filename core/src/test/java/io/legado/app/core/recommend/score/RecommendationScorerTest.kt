@@ -43,8 +43,9 @@ class RecommendationScorerTest {
         assertEquals(1, scored.size)
         val item = scored.first()
         assertEquals(0.0, item.total, 1e-9)
-        assertEquals(0.0, item.factors.freshness, 1e-9)
-        assertEquals(0.0, item.factors.completion, 1e-9)
+        // 分项是因子原值，不乘权重；候选 lastOpenedAt=now 新鲜度 1.0，完成度取进度 0.6。
+        assertEquals(1.0, item.factors.freshness, 1e-9)
+        assertEquals(0.6, item.factors.completion, 1e-9)
         assertEquals(0.0, item.factors.similarity, 1e-9)
         assertEquals(0.0, item.factors.source, 1e-9)
     }

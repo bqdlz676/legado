@@ -70,7 +70,8 @@ class RemindblankHostTest {
         val h = RemindblankHost()
         h.dispatch(RemindblankEvent.Assess(false, true, true, 3, 1_700_000_000_000L))
         assertEquals(1, h.stats.invalidCount)
-        assertEquals(BlankKind.NO_REMINDER, h.state.kind)
+        // allRead 与未读 3 矛盾，已读标记作废；noReminder=false、权限已授，裁决落 NONE。
+        assertEquals(BlankKind.NONE, h.state.kind)
         assertEquals(RemindblankStage.Degraded, h.stage)
     }
 

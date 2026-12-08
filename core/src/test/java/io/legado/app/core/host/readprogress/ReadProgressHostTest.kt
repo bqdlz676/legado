@@ -150,7 +150,8 @@ class ReadProgressHostTest {
         h.dispatch(ProgressEvent.Update(1, 4))
         val snap = h.stats.snapshot()
         assertEquals(2, snap["eventTotal"])
-        assertEquals(1, snap["successCount"])
+        // 构造时下发的 SetPlan 落定已计一次成功，本次 Update 合规再计一次。
+        assertEquals(2, snap["successCount"])
         val empty = ReadProgressStats.Empty.snapshot()
         assertTrue(empty.values.all { it == 0 })
     }

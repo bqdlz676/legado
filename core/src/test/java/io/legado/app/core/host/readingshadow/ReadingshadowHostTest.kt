@@ -173,4 +173,17 @@ class ReadingshadowHostTest {
         assertEquals(0.3f, h.state.shadeDepth, 1e-4f)
         assertFalse(h.state.tooDark)
     }
+
+    // 过暗状态延续到投影事件时，投影事件只回读标记，不二次累计过暗计数。
+    @Test
+    fun `remaining too dark on cast event does not increment count again`() {
+        val h = ReadingshadowHost()
+        h.dispatch(ReadingshadowEvent.SetCast(800f))
+        h.dispatch(ReadingshadowEvent.SetElevation(10f))
+        assertTrue(h.state.tooDark)
+        assertEquals(1, h.stats.tooDarkCount)
+        h.dispatch(ReadingshadowEvent.SetCast(700f))
+        assertTrue(h.state.tooDark)
+        assertEquals(1, h.stats.tooDarkCount)
+    }
 }

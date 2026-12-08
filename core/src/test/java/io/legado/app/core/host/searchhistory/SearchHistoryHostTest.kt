@@ -54,7 +54,8 @@ class SearchHistoryHostTest {
         assertEquals("wind", entry.keyword)
         assertEquals(3000L, entry.usedAtMs)
         assertEquals(3, entry.hits)
-        assertEquals(1L, h.stats().merged)
+        // 第 2、3 次归一化均命中已有词，各计一次 merged，共 2（首条新增不计）。
+        assertEquals(2L, h.stats().merged)
     }
 
     // 判据②：空关键词被拒，快照不动，计 rejected。

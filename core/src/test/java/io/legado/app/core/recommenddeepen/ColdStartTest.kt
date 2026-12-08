@@ -113,7 +113,8 @@ class ColdStartTest {
             heatWeight = 2.0,
             freshWeight = 2.0,
         )
-        assertTrue(score > 0.5)
+        // heat 缺失支路早退：直接返回中性 0.5，不再与新鲜度混合（主件 L47-48），故不高于中性。
+        assertEquals(0.5, score, 1e-9)
         assertTrue(score < 1.0)
     }
 

@@ -88,6 +88,7 @@ class ReadingthermopoliumHostTest {
         h.dispatch(ReadingthermopoliumEvent.SetJars(50))
         h.dispatch(ReadingthermopoliumEvent.SetCounter(3000))
         assertTrue(h.state.jammed)
+        // 拥挤由瓮数单字段决定，柜台事件只回读标记不重复累计，jammedCount 计一次。
         assertEquals(1, h.stats.jammedCount)
         assertEquals(ReadingthermopoliumMark.JAMMED, h.lastMark)
         assertEquals(ReadingthermopoliumStage.Degraded, h.stage)
@@ -199,5 +200,16 @@ class ReadingthermopoliumHostTest {
         h.dispatch(ReadingthermopoliumEvent.SetJars(30))
         assertEquals(0.75f, h.state.warmth, 1e-4f)
         assertFalse(h.state.jammed)
+    }
+
+    @Test
+    fun `later counter event keeps jammed count without double count`() {
+        val h = host()
+        h.dispatch(ReadingthermopoliumEvent.SetJars(50))
+        h.dispatch(ReadingthermopoliumEvent.SetCounter(3000))
+        assertTrue(h.state.jammed)
+        h.dispatch(ReadingthermopoliumEvent.SetCounter(2000))
+        assertTrue(h.state.jammed)
+        assertEquals(1, h.stats.jammedCount)
     }
 }

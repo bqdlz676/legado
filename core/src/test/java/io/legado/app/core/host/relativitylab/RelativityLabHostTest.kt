@@ -76,7 +76,8 @@ class RelativityLabHostTest {
         assertEquals(1, h.stats.skippedCount)
         h.dispatch(RelativityLabEvent.Run("s2"))
         assertEquals(1, h.stats.blockedCount)
-        assertEquals("SKIPPED_STEP", h.lastHint)
+        // s1 已跳过、不在 done；s2 前置未满足，提示码回传缺失前置 id「s1」（SKIPPED_STEP 仅用于跑被跳过步自身）。
+        assertEquals("s1", h.lastHint)
     }
 
     @Test

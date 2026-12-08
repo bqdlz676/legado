@@ -57,7 +57,9 @@ class DiversifyTest {
         )
         val result = DiversifyReorder.reorder(items, DiversifyCap(1))
         assertEquals(listOf("a1", "b1", "a2", "a3"), result.ordered.map { it.id })
-        assertFalse(result.relaxed)
+        // 末位 a3 仍是武侠，落位 a2 后同类连续已达上限，剩余同质候选严格档选不满，触发放宽兜底。
+        assertTrue(result.relaxed)
+        assertEquals(1, result.deferredCount)
         assertTrue(result.trace.any { it.reason == DiversifyReason.DEFERRED_CAP })
     }
 

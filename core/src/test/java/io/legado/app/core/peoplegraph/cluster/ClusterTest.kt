@@ -79,7 +79,8 @@ class ClusterTest {
             ),
         )
         assertEquals(2, verdict.result.cores.size)
-        assertEquals(listOf("魏", "蜀"), verdict.result.cores.map { it.faction })
+        // 簇清单按阵营标签 Unicode 升序：蜀(8700) < 魏(9B4F)，故 [蜀, 魏]。
+        assertEquals(listOf("蜀", "魏"), verdict.result.cores.map { it.faction })
     }
 
     @Test

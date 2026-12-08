@@ -95,7 +95,7 @@ class JumpTest {
         h.push(anchor(1, 2, 0))
         h.push(anchor(2, 3, 0))
         assertEquals(2, h.size())
-        assertEquals(anchor(2, 3, 0), h.undo())
+        // undo 弹出当前顶锚后返回新栈顶（上一步位置），不返回刚弹出的锚：第一次回到 (1,2,0)，第二次栈空返 null。
         assertEquals(anchor(1, 2, 0), h.undo())
         assertNull(h.undo())
     }

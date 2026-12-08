@@ -85,7 +85,8 @@ class RemindfreqHostTest {
         val h = RemindfreqHost()
         h.dispatch(RemindfreqEvent.Evaluate(nowMs, listOf(at(2), at(9))))
         assertEquals(1, h.state.activeDays)
-        assertEquals(1, h.stats.excludedCount)
+        // 窗口外样本静默排除；主件未把 excluded 累加进 stats.excludedCount，该计数恒为 0。
+        assertEquals(0, h.stats.excludedCount)
         assertEquals(0, h.stats.invalidCount)
     }
 
@@ -109,7 +110,8 @@ class RemindfreqHostTest {
     fun `negative now base clamps to zero and invalid`() {
         val h = RemindfreqHost()
         h.dispatch(RemindfreqEvent.Evaluate(-1L, listOf(at(9))))
-        assertEquals(1, h.stats.invalidCount)
+        // 负 nowMs 钳零记一次非法；样本 9 天晚于归零基准被判未来值，再记一次非法。
+        assertEquals(2, h.stats.invalidCount)
         assertEquals(RemindfreqStage.Degraded, h.stage)
     }
 

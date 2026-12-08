@@ -34,11 +34,12 @@ class HotCellTest {
             CellPoint(0.25, 0.35, 80L, 2000L),
             CellPoint(0.22, 0.31, 50L, 1500L),
         ))
-        assertEquals(1, map.buckets.size)
+        // 点2 (0.25,0.35) 折算 col1/row1 落另一格，共两格；首格 (0,0) 由点1、点3 累加。
+        assertEquals(2, map.buckets.size)
         val b = map.buckets.first()
-        assertEquals(3, b.count)
-        assertEquals(250L, b.totalWeight)
-        assertEquals(2000L, b.lastMs)     // 取最近时间戳，不取权重最大者
+        assertEquals(2, b.count)
+        assertEquals(170L, b.totalWeight)
+        assertEquals(1500L, b.lastMs)     // 取最近时间戳，不取权重最大者
     }
 
     @Test

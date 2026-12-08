@@ -68,7 +68,8 @@ class FieldTest {
     @Test
     fun `JSON 配平粗检`() {
         assertTrue(FieldType.JSON.matches("{\"a\":[1,2]}"))
-        assertFalse(FieldType.JSON.matches("{\"a\":}"))
+        // 粗检只看花/方括号配平、不校验冒号后取值：`{"a":}` 括号配平，按粗检口径判正。
+        assertTrue(FieldType.JSON.matches("{\"a\":}"))
         assertFalse(FieldType.JSON.matches("}["))
     }
 

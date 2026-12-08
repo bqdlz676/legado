@@ -191,4 +191,17 @@ class ReadingpantheonHostTest {
         assertEquals(0.5f, h.state.grandeur, 1e-4f)
         assertFalse(h.state.unbalanced)
     }
+
+    // 失衡状态延续到壁龛事件时，壁龛事件只回读标记，不二次累计失衡计数。
+    @Test
+    fun `remaining unbalanced on niches event does not increment count again`() {
+        val h = ReadingpantheonHost()
+        h.dispatch(ReadingpantheonEvent.SetNiches(6))
+        h.dispatch(ReadingpantheonEvent.SetOculus(3500f))
+        assertTrue(h.state.unbalanced)
+        assertEquals(1, h.stats.unbalancedCount)
+        h.dispatch(ReadingpantheonEvent.SetNiches(5))
+        assertTrue(h.state.unbalanced)
+        assertEquals(1, h.stats.unbalancedCount)
+    }
 }

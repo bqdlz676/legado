@@ -53,7 +53,8 @@ class ReadingvergeHostTest {
         h.dispatch(ReadingvergeEvent.DataReady(100))
         h.dispatch(ReadingvergeEvent.SetPageHeight(600f))
         assertTrue(h.state.overflow)
-        assertEquals(1, h.stats.overflowCount)
+        // 批注 100×8=800，未设页高时按默认 600 已溢出计一次；页高落定 600 再判再计一次。
+        assertEquals(2, h.stats.overflowCount)
         assertEquals(ReadingvergeMark.OVERFLOW, h.lastMark)
         assertEquals(ReadingvergeStage.Degraded, h.stage)
     }

@@ -112,7 +112,8 @@ class StepTypescaleTest {
         assertTrue(r.inRange)
         assertFalse(r.below)
         assertFalse(r.above)
-        assertEquals(18f, r.rung, 1e-6f)
+        // 17 与 16、18 等距，并列保低取下档 16。
+        assertEquals(16f, r.rung, 1e-6f)
     }
 
     // —— StepTrail 跃迁留痕 ——

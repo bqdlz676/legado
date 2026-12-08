@@ -172,4 +172,17 @@ class ReadingpergolaHostTest {
         assertEquals(0f, h.state.shade, 0.0001f)
         assertFalse(h.state.tooDark)
     }
+
+    // 过暗状态延续到架高事件时，架高事件只回读标记，不二次累计过暗计数。
+    @Test
+    fun `remaining too dark on height event does not increment count again`() {
+        val h = ReadingpergolaHost()
+        h.dispatch(ReadingpergolaEvent.SetHeight(220f))
+        h.dispatch(ReadingpergolaEvent.SetVine(1f))
+        assertTrue(h.state.tooDark)
+        assertEquals(1, h.stats.tooDarkCount)
+        h.dispatch(ReadingpergolaEvent.SetHeight(250f))
+        assertTrue(h.state.tooDark)
+        assertEquals(1, h.stats.tooDarkCount)
+    }
 }
