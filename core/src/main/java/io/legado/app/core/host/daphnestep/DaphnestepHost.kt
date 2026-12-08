@@ -48,7 +48,10 @@ class DaphnestepHost {
 
     private var configured: Boolean = false
 
-    /** 事件入口。 */
+    /**
+     * 事件入口。
+     * 每来一条事件先累计 eventTotal 再分派，统计计数与判定路径解耦，复位后累计读数仍可追溯全部过往事件。
+     */
     fun dispatch(event: StepEvent): StepResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

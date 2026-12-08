@@ -193,4 +193,25 @@ class DaphneformHostTest {
         assertEquals(0, snap["countZeroCount"])
         assertEquals(0, snap["diameterZeroCount"])
     }
+
+    // 对账 · 复位后面孔回退：错误码归零、提示清空、标记回到 READY。
+    @Test
+    fun `reset reverts mark hint and reason code`() {
+        val h = host()
+        inspect(h, 6, 30)
+        h.dispatch(FormEvent.Reset)
+        assertEquals(0, h.reasonCode)
+        assertEquals("", h.lastHint)
+        assertEquals(FormMark.READY, h.lastMark)
+    }
+
+    // 对账 · 簇径过大反推建议簇数不足一时钳到 1，仍记过密降级。
+    @Test
+    fun `back off count clamped to one`() {
+        val h = host()
+        inspect(h, 12, 400)
+        assertTrue(h.state.tooDense)
+        assertEquals(1, h.state.advisedCount)
+        assertEquals(FormStage.Degraded, h.stage)
+    }
 }
