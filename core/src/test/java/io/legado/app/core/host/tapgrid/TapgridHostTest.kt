@@ -138,4 +138,21 @@ class TapgridHostTest {
         assertEquals(TapgridStage.Empty, h.stage)
         assertEquals(0, h.stats.finishedCount)
     }
+
+    // 主路径：坐标原点 0,0 等号合法入排，贴左上容差带归左上区。
+    @Test
+    fun `origin zero coordinates accepted lower bound`() {
+        val h = host()
+        h.hit(0, 0, 1080, 1920, 0L)
+        assertTrue(h.state.inside)
+        assertEquals(TapgridZone.LEFT_TOP, h.state.zone)
+    }
+
+    // 边界：x 压在右三分界 720 等号，归右列，不归中栏。
+    @Test
+    fun `thirds boundary two thirds lands right`() {
+        val h = host()
+        h.hit(720, 960, 1080, 1920, 0L)
+        assertEquals(TapgridCol.RIGHT, h.state.col)
+    }
 }

@@ -161,4 +161,20 @@ class TeacakeformHostTest {
         assertEquals(FormReason.OK, r.reason)
         assertTrue(r.brewCount in 3..15)
     }
+
+    // 主路径：直径 500 / 厚度 100 / 投茶 500 压软界上限等号，仍归合法主路径。
+    @Test
+    fun `soft upper bound equal values resolve ok`() {
+        val r = host().resolve(cake(FormBounds.DIAMETER_MAX, FormBounds.THICKNESS_MAX, FormBounds.TEA_MAX))
+        assertTrue(r.valid)
+        assertEquals(FormReason.OK, r.reason)
+    }
+
+    // 阈值等号：茶水比 15.0 归适中（不属浓），耐泡 5 泡归少。
+    @Test
+    fun `band thresholds at equal boundary`() {
+        val h = host()
+        assertEquals("适中", h.ratioBand(15.0))
+        assertEquals("少", h.brewBand(5))
+    }
 }
