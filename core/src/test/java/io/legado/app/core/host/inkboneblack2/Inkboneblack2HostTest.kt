@@ -157,4 +157,29 @@ class Inkboneblack2HostTest {
         assertEquals(a, Inkboneblack2Stats.Empty.merge(a))
         assertTrue(Inkboneblack2Stats.Empty.snapshot().values.all { it == 0 })
     }
+
+    @Test
+    fun `infinite glue enters invalid and leaves glue unchanged`() {
+        val h = fresh()
+        h.dispatch(Inkboneblack2Event.SetGlue(Float.POSITIVE_INFINITY))
+        assertEquals(BoneblackMark.INVALID, h.lastMark)
+        assertEquals(1, h.stats.invalidCount)
+        assertEquals(0.4f, h.state.spec.glueRatio, 1e-6f)
+    }
+
+    @Test
+    fun `reset after invalid restores seed and cooled false`() {
+        val h = fresh()
+        h.dispatch(Inkboneblack2Event.SetChar(Float.NaN))
+        h.dispatch(Inkboneblack2Event.Reset)
+        assertEquals(BoneblackStage.Reset, h.stage)
+        assertEquals(0.5f, h.state.spec.charRatio, 1e-6f)
+        assertFalse(h.state.cooled)
+    }
+
+    @Test
+    fun `bump unknown key leaves stats unchanged`() {
+        val empty = Inkboneblack2Stats.Empty
+        assertEquals(empty, empty.bump("unknownKey"))
+    }
 }

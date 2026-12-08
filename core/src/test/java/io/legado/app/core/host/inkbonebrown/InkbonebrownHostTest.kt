@@ -180,4 +180,21 @@ class InkbonebrownHostTest {
         assertTrue(snap.containsKey("idempotentCount"))
         assertEquals(2, snap["eventTotal"])
     }
+
+    @Test
+    fun `infinite glue reason names glue field`() {
+        val h = host()
+        h.dispatch(BonebrownEvent.SetGlue(Float.POSITIVE_INFINITY))
+        assertEquals("glue density non-finite", h.reason)
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = host()
+        h.dispatch(BonebrownEvent.SetChar(Float.NaN))
+        h.dispatch(BonebrownEvent.Reset)
+        assertEquals(BonebrownStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(BonebrownVerdict.PLAIN, h.lastMark)
+    }
 }
