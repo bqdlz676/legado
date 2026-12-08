@@ -102,7 +102,7 @@ class BookridgeHost {
     /** 降级置位：发生过 clamped / invalid 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发；统一收口分派，外部不直接改内部规格，钳制与回落口径只此一处。 */
     fun dispatch(event: BookridgeEvent): BookridgeState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

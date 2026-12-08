@@ -183,4 +183,61 @@ class BookLoanCardHostTest {
         assertTrue(stats.snapshot().containsKey("filled"))
         assertNull(BookLoanCardStats.Empty.snapshot()["nope"])
     }
+
+    @Test
+    fun `clean ready run counters all zero except events`() {
+        val host = BookLoanCardHost()
+        host.accept(BookLoanCardEvent.DataReady(listOf(record("k1"))))
+        val stats = host.stats()
+        assertEquals(1, stats.events)
+        assertEquals(0, stats.dropped)
+        assertEquals(0, stats.overwrite)
+        assertEquals(0, stats.filled)
+        assertEquals(0, stats.overdue)
+        assertEquals(BookLoanCardStage.Ready, host.stage())
+    }
+
+    @Test
+    fun `nowMs equal dueMs is not overdue by strict boundary`() {
+        val host = BookLoanCardHost()
+        host.accept(BookLoanCardEvent.DataReady(listOf(record("k1", dueMs = 2000L))))
+        host.accept(BookLoanCardEvent.SetNow(2000L))
+        assertTrue(host.overdueSorted().isEmpty())
+        assertEquals(0, host.stats().overdue)
+    }
+
+    @Test
+    fun `mixed batch drops duplicates and fills borrower`() {
+        val host = BookLoanCardHost()
+        host.accept(
+            BookLoanCardEvent.DataReady(
+                listOf(
+                    record("dirty", outMs = 2000L, dueMs = 1000L),
+                    record("k1", outMs = 1000L, dueMs = 2000L),
+                    record("k1", outMs = 1500L, dueMs = 2500L),
+                    record("k2", borrower = "   "),
+                ),
+            ),
+        )
+        val stats = host.stats()
+        assertEquals(1, stats.dropped)
+        assertEquals(1, stats.overwrite)
+        assertEquals(1, stats.filled)
+        assertEquals(2, host.state().records.size)
+        assertEquals(BookLoanCardStage.Degraded, host.stage())
+        assertEquals(1, stats.snapshot()["events"])
+    }
+
+    @Test
+    fun `reset retains accumulated counters`() {
+        val host = BookLoanCardHost()
+        host.accept(BookLoanCardEvent.DataReady(listOf(record("k1"), record("d", outMs = 2000L, dueMs = 1000L))))
+        host.accept(BookLoanCardEvent.MarkReturned("missing", 4000L))
+        host.accept(BookLoanCardEvent.Reset)
+        assertTrue(host.state().records.isEmpty())
+        assertEquals(0, host.state().nowMs)
+        assertEquals(3, host.stats().events)
+        assertEquals(1, host.stats().rejected)
+        assertEquals(1, host.stats().dropped)
+    }
 }

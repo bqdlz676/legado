@@ -54,7 +54,7 @@ class BookLoanCardHost {
 
     private val recorder = BookLoanCardStatsRecorder()
 
-    /** 投递一个借阅事件，返回迁移回执。 */
+    /** 投递一个借阅事件，返回迁移回执；统一收口分派，外部不直接改内部记录，脏数据与归一口径只此一处。 */
     fun accept(event: BookLoanCardEvent): BookLoanCardResult {
         recorder.recordEvent()
         return when (event) {

@@ -159,4 +159,39 @@ class BookmarkfoldHostTest {
         h.dispatch(FoldEvent.DataReady(listOf(mark("b1", 0, 10, "   "))))
         assertNull(h.state.groups.single().note)
     }
+
+    @Test
+    fun `clean ready counters except eventTotal are zero`() {
+        val h = host()
+        h.dispatch(FoldEvent.DataReady(listOf(mark("b1", 0, 10))))
+        val snap = h.stats.snapshot()
+        assertEquals(1, snap["eventTotal"])
+        assertEquals(0, snap["invalidCount"])
+        assertEquals(0, snap["foldedGroupCount"])
+        assertEquals(0, snap["absorbedCount"])
+        assertEquals(1, snap["groupCount"])
+        assertEquals(FoldStage.Ready, h.stage)
+    }
+
+    @Test
+    fun `missing state resets to empty and clears reason`() {
+        val h = host()
+        h.dispatch(FoldEvent.DataMissing("bookmarks offline"))
+        h.dispatch(FoldEvent.Reset)
+        assertEquals(FoldStage.Empty, h.stage)
+        assertNull(h.reason)
+        assertEquals(FoldVerdict.PLAIN, h.lastMark)
+        assertTrue(h.state.groups.isEmpty())
+    }
+
+    @Test
+    fun `reset retains accumulated counters`() {
+        val h = host()
+        h.dispatch(FoldEvent.DataReady(listOf(mark("b1", 0, 10), mark("b2", 0, 30))))
+        h.dispatch(FoldEvent.Reset)
+        assertTrue(h.state.groups.isEmpty())
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(1, h.stats.absorbedCount)
+        assertEquals(1, h.stats.foldedGroupCount)
+    }
 }

@@ -131,4 +131,45 @@ class BookridgeHostTest {
         val emptySnap = BookridgeStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `clean ready run counters`() {
+        val h = BookridgeHost()
+        h.dispatch(BookridgeEvent.SetThickness(20f))
+        h.dispatch(BookridgeEvent.SetVolume(2))
+        val snap = h.stats.snapshot()
+        assertEquals(2, snap["eventTotal"])
+        assertEquals(2, snap["successCount"])
+        assertEquals(0, snap["rejectedCount"])
+        assertEquals(0, snap["invalidCount"])
+        assertEquals(0, snap["clampedCount"])
+        assertEquals(0, snap["idempotentCount"])
+        assertEquals(BookridgeStage.Ready, h.stage)
+    }
+
+    @Test
+    fun `failed stage rejects both later events`() {
+        val h = BookridgeHost()
+        h.dispatch(BookridgeEvent.SetThickness(Float.NaN))
+        h.dispatch(BookridgeEvent.SetThickness(20f))
+        h.dispatch(BookridgeEvent.SetVolume(3))
+        assertEquals(BookridgeStage.Failed, h.stage)
+        assertEquals(2, h.stats.rejectedCount)
+        assertEquals(BookridgeMark.REJECTED, h.lastMark)
+        assertTrue(h.reason != null)
+    }
+
+    @Test
+    fun `reset retains counters and clears reason`() {
+        val h = BookridgeHost()
+        h.dispatch(BookridgeEvent.SetThickness(40f))
+        h.dispatch(BookridgeEvent.SetVolume(2))
+        h.dispatch(BookridgeEvent.Reset)
+        assertEquals(BookridgeStage.Empty, h.stage)
+        assertEquals(3, h.stats.eventTotal)
+        assertEquals(2, h.stats.successCount)
+        assertTrue(h.reason == null)
+        assertEquals(BookridgeMark.PLAIN, h.lastMark)
+        assertEquals(0f, h.state.ridgeDepth, 1e-4f)
+    }
 }

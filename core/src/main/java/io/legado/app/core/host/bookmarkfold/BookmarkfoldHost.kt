@@ -39,7 +39,7 @@ class BookmarkfoldHost {
     /** 折叠阈值。 */
     private var threshold: Int = DEFAULT_THRESHOLD
 
-    /** 事件入口。 */
+    /** 事件入口：每条事件先计入总数，再按封闭集合分发；统一收口分派，外部不直接改内部书签，分组与阈值口径只此一处。 */
     fun dispatch(event: FoldEvent): FoldState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         when (event) {
