@@ -102,7 +102,11 @@ class ShelfProscaenium3Host {
     /** 降级置位：发生过 clamped / narrow 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /**
+     * 事件入口：每条事件先计入事件总数，再按封闭集合分发。
+     * 为什么事件收口在这一个分派：柱数/台深钳制、台前宽感折算与逼仄判定只此一处改内部规格，
+     * 外部不就地改柱数台深，保证 Ready/Degraded/Empty/Failed 四态迁移与折算口径一致。
+     */
     fun dispatch(event: Shelfproscaenium3Event): Proscaenium3State {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

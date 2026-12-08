@@ -156,4 +156,46 @@ class ShelfpaneHostTest {
         assertEquals(0, empty.eventTotal)
         assertTrue(empty.snapshot().values.all { it == 0 })
     }
+
+    @Test
+    fun `reset retains accumulated empty clamped event counters`() {
+        val h = host()
+        h.dispatch(ShelfpaneEvent.DataReady(width = 1080, count = 0, gap = 12, padding = 16, hintColumns = 3))
+        h.dispatch(ShelfpaneEvent.DataReady(width = 1080, count = 4, gap = 12, padding = 16, hintColumns = 20))
+        h.dispatch(ShelfpaneEvent.Reset)
+        assertEquals(PaneStage.Empty, h.stage)
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(1, h.stats.emptyCount)
+        assertEquals(1, h.stats.clampedCount)
+    }
+
+    @Test
+    fun `failed stage sticky after later valid load`() {
+        val h = host()
+        h.dispatch(ShelfpaneEvent.DataReady(width = -1, count = 4, gap = 12, padding = 16, hintColumns = 3))
+        h.dispatch(ShelfpaneEvent.DataReady(width = 1080, count = 9, gap = 12, padding = 16, hintColumns = 3))
+        assertEquals(PaneStage.Failed, h.stage)
+        assertEquals(1, h.stats.invalidCount)
+        assertEquals(9, h.state.cells.size)
+    }
+
+    @Test
+    fun `set columns on empty layout clamps and stays empty`() {
+        val h = host()
+        h.dispatch(ShelfpaneEvent.SetColumns(20))
+        assertEquals(PaneStage.Empty, h.stage)
+        assertEquals(8, h.state.columns)
+        assertEquals(0, h.state.cells.size)
+    }
+
+    @Test
+    fun `mixed batch tally matches dispatched events`() {
+        val h = host()
+        h.dispatch(ShelfpaneEvent.DataReady(width = 1080, count = 0, gap = 12, padding = 16, hintColumns = 3))
+        h.dispatch(ShelfpaneEvent.DataReady(width = 1080, count = 4, gap = 12, padding = 16, hintColumns = 20))
+        h.dispatch(ShelfpaneEvent.DataReady(width = 1080, count = 9, gap = 12, padding = 16, hintColumns = 3))
+        assertEquals(3, h.stats.eventTotal)
+        assertEquals(1, h.stats.emptyCount)
+        assertEquals(1, h.stats.clampedCount)
+    }
 }
