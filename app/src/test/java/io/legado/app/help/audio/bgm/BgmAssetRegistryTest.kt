@@ -2,6 +2,7 @@ package io.legado.app.help.audio.bgm
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -50,7 +51,8 @@ class BgmAssetRegistryTest {
         val sink = RecordingSink()
         val pool = BgmPlaceholderPool(sink)
         for (key in BgmAssetKeys.ALL) {
-            val phase = BgmAssetRegistry.entryFor(key)!!.usagePhases.first()
+            val entry = assertNotNull(BgmAssetRegistry.entryFor(key))
+            val phase = entry.usagePhases.first()
             // 不抛异常即占位降级路径成立；异常外抛会让本方法直接红。
             pool.play(key, phase)
         }

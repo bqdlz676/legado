@@ -64,9 +64,8 @@ class AppearanceTableJournalTest {
         waitUntil { journal.isFile && journal.readLines().any { it.startsWith("jt:a\t") } }
         val journalLines = journal.readLines()
         assertEquals("journal 应只追加本用例这一行", 1, journalLines.size)
-        val decoded = AppearanceRecord.decode(journalLines.single())
-        assertNotNull(decoded)
-        assertEquals(rec.personId, decoded!!.personId)
+        val decoded = assertNotNull(AppearanceRecord.decode(journalLines.single()))
+        assertEquals(rec.personId, decoded.personId)
         assertEquals(rec.bookId, decoded.bookId)
         assertEquals(rec.chapterId, decoded.chapterId)
         assertEquals(rec.order, decoded.order)

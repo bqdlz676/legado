@@ -207,9 +207,8 @@ class ArtifactEntryAssemblerTest {
 
         assertInstanceOf(ArtifactEntryAssembly.Collapsed::class.java, result)
         val out = collapsed(result)
-        val merged = out.blocks.firstOrNull { it.kind == ArtifactBlockKind.MERGED }
-        assertNotNull(merged)
-        assertEquals(2 + 2, merged!!.itemCount)
+        val merged = assertNotNull(out.blocks.firstOrNull { it.kind == ArtifactBlockKind.MERGED })
+        assertEquals(2 + 2, merged.itemCount)
         assertTrue(out.reason.contains("合并"))
     }
 

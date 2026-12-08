@@ -9,11 +9,18 @@ import io.legado.app.data.entities.BookSource
 import io.legado.app.help.rhino.NativeBaseSource
 import io.legado.app.utils.GSON
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Test
 import io.legado.app.RhinoEvalTest
 import org.junit.experimental.categories.Category
 
 @Category(RhinoEvalTest::class)
+/**
+ * 内容规则向后兼容单测（Rhino 脚本 + GSON 往返）。
+ *
+ * 覆盖：旧规则保留其 JS/JSON 表示；批量规则双字段在字符串表示中保留；
+ * 批量字段经 GSON 往返后仍可读回并在 JS 侧读出一致值。
+ */
 class ContentRuleCompatibilityTest {
 
     @Test
@@ -46,7 +53,7 @@ class ContentRuleCompatibilityTest {
         val converters = BookSource.Converters()
         for ((batch, size) in listOf(null to null) + batchSettings) {
             val original = legacyRule.copy(contentBatch = batch, maxBatchSize = size)
-            val restored = converters.stringToContentRule(converters.contentRuleToString(original))!!
+            val restored = assertNotNull(converters.stringToContentRule(converters.contentRuleToString(original)))
             assertEquals(original, restored)
 
             val result = evaluate(

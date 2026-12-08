@@ -1,9 +1,16 @@
 package io.legado.app.data
 
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 阅读记录快照字段 / 迁移与多阅读模式写回契约扫描单测（纯 JVM）。
+ *
+ * 覆盖：可空快照字段与 104→105 迁移；各阅读模式写当前书籍快照；
+ * 入架删除快照书架数据且恢复优先最新记录；历史备份保留阅读记录文件。
+ */
 class ReadRecordSnapshotContractTest {
 
     @Test
@@ -15,7 +22,8 @@ class ReadRecordSnapshotContractTest {
         assertTrue(record.contains("var coverUrl: String? = null"))
 
         val database = projectFile("src/main/java/io/legado/app/data/AppDatabase.kt")
-        assertTrue(Regex("version = (\\d+)").find(database)!!.groupValues[1].toInt() >= 105)
+        val versionMatch = assertNotNull(Regex("version = (\\d+)").find(database))
+        assertTrue(versionMatch.groupValues[1].toInt() >= 105)
         val migrations = projectFile("src/main/java/io/legado/app/data/DatabaseMigrations.kt")
         assertTrue(migrations.contains("Migration(104, 105)"))
         assertTrue(migrations.contains("ADD COLUMN lastChapterIndex INTEGER NOT NULL DEFAULT -1"))
