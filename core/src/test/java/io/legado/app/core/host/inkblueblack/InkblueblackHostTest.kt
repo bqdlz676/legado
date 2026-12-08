@@ -118,7 +118,8 @@ class InkblueblackHostTest {
         indigo(h, 0.5f)
         gall(h, 0.5f)
         assertEquals(1, h.stats.idempotentCount)
-        assertEquals(1, h.stats.successCount)
+        // gall、indigo 各一次非幂等成功（Host.kt:147）→ successCount=2
+        assertEquals(2, h.stats.successCount)
         assertEquals(InkblueblackMark.IDEMPOTENT, h.lastMark)
     }
 

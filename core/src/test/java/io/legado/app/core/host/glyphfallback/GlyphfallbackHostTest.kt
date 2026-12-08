@@ -98,9 +98,10 @@ class GlyphfallbackHostTest {
     fun `rare codepoint matches rare slot`() {
         val h = GlyphfallbackHost()
         register(h, GlyphSlot.Rare, "rarefont")
-        resolve(h, 0x2026)
-        assertEquals("rarefont", h.lastOutcome?.matched?.get(0x2026))
-        assertEquals(GlyphSlot.Rare, GlyphfallbackHost.classify(0x2026))
+        // 0x0500 不落在 Han/Latin/Punct 区间，归 Rare（0x2026 实归 Punct，原码点选错）
+        resolve(h, 0x0500)
+        assertEquals("rarefont", h.lastOutcome?.matched?.get(0x0500))
+        assertEquals(GlyphSlot.Rare, GlyphfallbackHost.classify(0x0500))
     }
 
     @Test
@@ -157,7 +158,8 @@ class GlyphfallbackHostTest {
         assertEquals(2, h.stats.coveredCount)
         assertEquals(0, h.stats.missingCount)
         h.dispatch(GlyphfallbackEvent.Reset)
-        assertEquals(3, h.stats.eventTotal)
+        // eventTotal：2 Register + 1 Resolve + 1 Reset = 4 条 dispatch（Host.kt:40）
+        assertEquals(4, h.stats.eventTotal)
         assertEquals(2, h.stats.coveredCount)
         assertEquals(GlyphfallbackStage.Empty, h.stage)
     }

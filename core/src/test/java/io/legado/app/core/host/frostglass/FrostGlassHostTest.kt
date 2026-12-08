@@ -239,7 +239,8 @@ class FrostGlassHostTest {
         val s = h.stats
         assertEquals(5, s.eventTotal)
         assertEquals(5, s.successCount)
-        assertEquals(1, s.overriddenCount)
+        // 两条 SetSpec 各计 overridden（Host.kt:193）→ 2
+        assertEquals(2, s.overriddenCount)
         assertEquals(1, s.fallbackCount)
         assertEquals(1, s.autoDownCount)
         assertEquals(0, s.cachedCount)

@@ -164,4 +164,23 @@ class InkreedHostTest {
         assertFalse(h.state.messy)
         assertEquals(0, h.stats.messyCount)
     }
+
+    @Test
+    fun `failed reason names wetness field`() {
+        val h = InkreedHost()
+        h.dispatch(InkreedEvent.SetStalks(10))
+        h.dispatch(InkreedEvent.SetWetness(Float.NaN))
+        assertTrue(h.reason!!.contains("墨润"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkreedHost()
+        h.dispatch(InkreedEvent.SetStalks(10))
+        h.dispatch(InkreedEvent.SetWetness(Float.POSITIVE_INFINITY))
+        h.dispatch(InkreedEvent.Reset)
+        assertEquals(InkreedStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkreedMark.PLAIN, h.lastMark)
+    }
 }

@@ -202,4 +202,16 @@ class InkbonewhiteHostTest {
         assertEquals(null, h.reason)
         assertEquals(InkbonewhiteMark.PLAIN, h.lastMark)
     }
+
+    @Test
+    fun `second thin event while bluish does not recount`() {
+        val h = InkbonewhiteHost()
+        h.dispatch(InkbonewhiteEvent.SetWhite(0.34f))
+        assertTrue(h.state.bluish)
+        assertEquals(1, h.stats.bluishCount)
+        // 二次下发胶薄度另一值，白度仍在发青闸门之下，发青计数不再增加。
+        h.dispatch(InkbonewhiteEvent.SetThin(0.5f))
+        assertTrue(h.state.bluish)
+        assertEquals(1, h.stats.bluishCount)
+    }
 }

@@ -166,7 +166,8 @@ class FrameLineHostTest {
     fun `内框恰余一边为合法边界内框为零失败`() {
         val one = FrameLineHost()
         one.dispatch(FrameLineEvent.SetPage(21, 201, 10, 1000L))
-        assertEquals(FrameLineStage.Ready, one.stage)
+        // inset=10 < MIN_MARGIN=12 判需缩版心（Host.kt:117）→ Degraded（:149）；innerW=1 仍合法
+        assertEquals(FrameLineStage.Degraded, one.stage)
         assertEquals(1, one.state.innerW)
 
         val zero = FrameLineHost()

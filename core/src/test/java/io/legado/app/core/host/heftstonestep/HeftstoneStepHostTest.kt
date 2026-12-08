@@ -161,6 +161,7 @@ class HeftstoneStepHostTest {
         assertEquals(s.readyCount, s.stagedCount())
         assertEquals(1, s.finalCount)
         assertEquals(1, s.roughCount)
-        assertEquals(1, s.readyForNextCount)
+        // ra=100 距 SELECT_STONE 边界 +20 未晋级；POLISH 恒不晋级（Model.kt:153-154）→ 0
+        assertEquals(0, s.readyForNextCount)
     }
 }

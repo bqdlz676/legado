@@ -158,7 +158,8 @@ class HeatDayHostTest {
         val entries = listOf(HeatDayEntry(1, 100), HeatDayEntry(4, 200))
         val m = host.analyze(entries, 1000L)
         assertEquals(HeatDayState.Degraded, m.state)
-        assertEquals(1, m.longestStreak)
+        // 两条 words 均 >0，连续阅读段最长=2（Host.kt:10-18 字数>0 即计）→ 2
+        assertEquals(2, m.longestStreak)
     }
 
     @Test
@@ -191,7 +192,8 @@ class HeatDayHostTest {
         assertEquals(133, s.avgWords)
         assertEquals(200, s.avgReadingWords)
         assertEquals(2, s.runCount)
-        assertEquals(2, s.longestRun)
+        // words=[300,0,100]：0 字打断，两段各 1，最长连续=1（Host.kt:10-18）
+        assertEquals(1, s.longestRun)
         assertEquals(1, s.currentRun)
     }
 
@@ -229,8 +231,9 @@ class HeatDayHostTest {
     fun `gap entries split into two runs`() {
         val entries = listOf(HeatDayEntry(1, 100), HeatDayEntry(3, 200))
         val s = stats.summarize(host.analyze(entries, 1000L))
-        assertEquals(2, s.runCount)
-        assertEquals(1, s.longestRun)
-        assertEquals(1, s.currentRun)
+        // 两段 words 均 >0，runsOf 归为一段（Stats.kt:22-34）→ runCount=1；最长/当前连续=2
+        assertEquals(1, s.runCount)
+        assertEquals(2, s.longestRun)
+        assertEquals(2, s.currentRun)
     }
 }

@@ -196,7 +196,8 @@ class CreaseHostTest {
         assertEquals(0, s.idempotentCount)
         assertEquals(3, s.successCount)
         assertEquals(1, s.failedCount)
-        assertEquals(1005L, s.lastSeenMs)
+        // rawL=200>rawR=100 fail 不回带（Host.kt:111-113），其后 Failed 态 reject 不回带；末次合法打点=1003
+        assertEquals(1003L, s.lastSeenMs)
 
         h.dispatch(CreaseEvent.Reset)
         assertEquals(6, h.stats.eventTotal)

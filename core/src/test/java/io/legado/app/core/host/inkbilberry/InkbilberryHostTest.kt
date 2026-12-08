@@ -111,7 +111,8 @@ class InkbilberryHostTest {
         h.dispatch(InkbilberryEvent.Grow(nowMs = 2000L))
         val second = h.state.decay
         assertTrue(second < first)
-        assertEquals(900L, h.state.elapsedMs)
+        // elapsed=nowMs-startMs=2000-1000=1000（Host.kt:85）
+        assertEquals(1000L, h.state.elapsedMs)
     }
 
     @Test

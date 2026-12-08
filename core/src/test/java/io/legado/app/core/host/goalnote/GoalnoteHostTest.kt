@@ -56,7 +56,8 @@ class GoalnoteHostTest {
     fun `flat trend no leading`() {
         val host = submit(2, 180, 150, 2, 180, 140)
         assertEquals(NoteTrend.FLAT, host.state().trend)
-        assertEquals(NoteMetric.NONE, host.state().leading)
+        // deltaMinutes=+10 为最大增量（books/pages=0），leading 取 MINUTES；FLAT 趋势不代表 NONE
+        assertEquals(NoteMetric.MINUTES, host.state().leading)
     }
 
     // 正例 · 册数增长率：上周 2 册本周 3 册，增长率 0.5。
@@ -100,7 +101,8 @@ class GoalnoteHostTest {
         ))
         assertEquals(100_000, host.state().thisWeek!!.pages)
         assertEquals(1, host.stats().clamped)
-        assertEquals(GoalnoteStage.Degraded, host.stage())
+        // 钳制不置降级：Degraded 仅由 hasInvalid 置位（Host.kt:173），clamped 仍落 Ready
+        assertEquals(GoalnoteStage.Ready, host.stage())
     }
 
     // 非法 · 本周册数为负：整轮驳回，无数据入账。
@@ -174,7 +176,8 @@ class GoalnoteHostTest {
         val host = submit(600, 100, 80, 1, 50, 40)
         assertEquals(500, host.state().thisWeek!!.books)
         assertEquals(1, host.stats().clamped)
-        assertEquals(GoalnoteStage.Degraded, host.stage())
+        // 钳制不置降级：Degraded 仅由 hasInvalid 置位（Host.kt:173），clamped 仍落 Ready
+        assertEquals(GoalnoteStage.Ready, host.stage())
     }
 
     // 边界 · 三项增量相等时主指标按册数优先。

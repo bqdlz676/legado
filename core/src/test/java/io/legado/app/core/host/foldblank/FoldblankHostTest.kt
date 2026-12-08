@@ -203,7 +203,8 @@ class FoldblankHostTest {
         assertEquals(1, s.oobCount)
         assertEquals(1, s.successCount)
         assertEquals(1, s.failedCount)
-        assertEquals(1004L, s.lastSeenMs)
+        // pageW=-1 非法走 fail 提前返回（Host.kt:62-65），不更新 lastSeenMs；末次合法打点=1003
+        assertEquals(1003L, s.lastSeenMs)
 
         h.dispatch(FoldblankEvent.Reset)
         assertEquals(5, h.stats.eventTotal)

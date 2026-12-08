@@ -34,7 +34,8 @@ class IndigovatformHostTest {
     @Test
     fun `溶氧需求按液容折算`() {
         val r = host.evaluate(2.0, 0.5, 1.0)
-        val expected = Math.PI * 0.5 * DISSOLVED_O2_MG_PER_LITRE / GRAM_PER_MILLIGRAM
+        // 体积 m³ 先折升（×1000）再折克（÷1000），二者抵消（Model.kt:92-95）；原公式漏乘折升
+        val expected = Math.PI * 0.5 * LITRE_PER_CUBIC_METRE * DISSOLVED_O2_MG_PER_LITRE / GRAM_PER_MILLIGRAM
         assertEquals(expected, r.doDemandGrams, 1e-9)
     }
 
@@ -237,8 +238,9 @@ class IndigovatformHostTest {
         val overflow = host.evaluate(2.0, 0.5, 99.0)
         val summary = stats.summarize(listOf(ok, bad, overflow))
         assertEquals(ok.dyeableLength, stats.capacityOf(ok), 1e-9)
-        assertEquals(1.0 / 3.0, stats.errorRatio(summary), 1e-9)
-        assertEquals(2.0 / 3.0, stats.okRatio(summary), 1e-9)
+        // bad、overflow 均非 ok（Host.kt:58）→ error=2/3，ok=1/3（Stats.kt:77/:102）
+        assertEquals(2.0 / 3.0, stats.errorRatio(summary), 1e-9)
+        assertEquals(1.0 / 3.0, stats.okRatio(summary), 1e-9)
         assertEquals(ok.dyeableLength, stats.medianCapacity(listOf(ok, overflow)), 1e-9)
         assertTrue(stats.demandPerMetre(listOf(ok)) > 0.0)
         assertTrue(stats.maxRemainder(listOf(ok, overflow)) > 0.0)

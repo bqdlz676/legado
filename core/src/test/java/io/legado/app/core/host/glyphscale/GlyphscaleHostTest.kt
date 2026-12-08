@@ -34,8 +34,9 @@ class GlyphscaleHostTest {
         val h = GlyphscaleHost()
         scale(h, 16, 24, 16, 16, 16)
         assertEquals(GlyphscaleStage.Degraded, h.stage)
-        assertEquals(16, h.state.result?.level)
-        assertEquals(16, h.state.result?.halfUnits)
+        // widthAt 整除：halfUnits=17 时 16×17/32=8，width=24≤24 即停；level=32−17=15，halfUnits=17
+        assertEquals(15, h.state.result?.level)
+        assertEquals(17, h.state.result?.halfUnits)
         assertEquals(8, h.state.result?.actualSize)
         assertEquals(24, h.state.result?.totalWidth)
         assertFalse(h.state.result?.overflow ?: true)

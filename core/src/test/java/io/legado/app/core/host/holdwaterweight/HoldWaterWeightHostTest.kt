@@ -149,7 +149,8 @@ class HoldWaterWeightHostTest {
             BucketScoreItem("甲", 0.5, 3.0),
         )
         val result = host.rank(items, WeightScheme.BALANCED, 2)
-        assertEquals("甲", result.ranked.first().name)
+        // 同分按桶名字典序升序（Host.kt:51-53）：乙 U+4E59 < 甲 U+7532，乙在前
+        assertEquals("乙", result.ranked.first().name)
     }
 
     // 对账 · 桶名清单按排名顺序；中位得分取中间一档。

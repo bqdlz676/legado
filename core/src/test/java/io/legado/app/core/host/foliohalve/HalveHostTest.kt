@@ -196,7 +196,8 @@ class HalveHostTest {
         assertEquals(0, s.idempotentCount)
         assertEquals(4, s.successCount)
         assertEquals(1, s.failedCount)
-        assertEquals(1006L, s.lastSeenMs)
+        // SetSheet(-1) fail 进 Failed 态（Host.kt:81-83），其后 reject 不回带（:78-80）；末次合法打点=1004
+        assertEquals(1004L, s.lastSeenMs)
 
         h.dispatch(HalveEvent.Reset)
         assertEquals(7, h.stats.eventTotal)

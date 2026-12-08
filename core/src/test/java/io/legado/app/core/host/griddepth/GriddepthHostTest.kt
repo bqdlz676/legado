@@ -130,7 +130,8 @@ class GriddepthHostTest {
         h.dispatch(GriddepthEvent.Reset)
         assertEquals(GriddepthStage.Empty, h.stage)
         assertTrue(h.stats.eventTotal > 0)
-        assertEquals(1, h.stats.successCount)
+        // SetDepth、SetPaper 各计一次 successCount（Host.kt:99、:114）→ 2
+        assertEquals(2, h.stats.successCount)
     }
 
     @Test
@@ -210,7 +211,8 @@ class GriddepthHostTest {
         h.dispatch(GriddepthEvent.SetDepth(12))
         h.dispatch(GriddepthEvent.SetPaper(10))
         assertEquals(1, h.stats.safeCount)
-        assertEquals(1, h.stats.piercedCount)
+        // depth=9 两次 recompute（SetDepth 9 / SetPaper 10）均 pierced=9>6，各 +1（Host.kt:149）→ 2
+        assertEquals(2, h.stats.piercedCount)
         assertEquals(1, h.stats.failedCount)
     }
 }

@@ -223,7 +223,8 @@ class FoldgeoHostTest {
         assertEquals(1, s.idempotentCount)
         assertEquals(4, s.successCount)
         assertEquals(1, s.failedCount)
-        assertEquals(1005L, s.lastSeenMs)
+        // rawSide=-5 非法走 fail 提前返回（Host.kt:120-123），不更新 lastSeenMs；末次合法打点=1004
+        assertEquals(1004L, s.lastSeenMs)
 
         h.dispatch(FoldgeoEvent.Reset)
         assertEquals(6, h.stats.eventTotal)

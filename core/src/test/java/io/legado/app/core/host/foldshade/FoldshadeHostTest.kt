@@ -229,7 +229,8 @@ class FoldshadeHostTest {
         assertEquals(2, s.idempotentCount)
         assertEquals(3, s.successCount)
         assertEquals(1, s.failedCount)
-        assertEquals(1007L, s.lastSeenMs)
+        // SetLight 在 side 未知时 reject 不回带（Host.kt:149-153）；负 side fail 不回带（:107-109）；末次合法打点=1005
+        assertEquals(1005L, s.lastSeenMs)
 
         h.dispatch(FoldshadeEvent.Reset)
         assertEquals(8, h.stats.eventTotal)

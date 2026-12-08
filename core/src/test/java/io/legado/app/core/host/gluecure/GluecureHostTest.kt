@@ -161,7 +161,8 @@ class GluecureHostTest {
     fun `probe through accept probe event path`() {
         val h = host()
         val r = h.accept(CureEvent.Probe(9000L, 1000L, 2))
-        assertEquals(CureStage.Ready, h.stage())
+        // kind=2 STANDARD 阈值 12000ms；elapsed=8000 < 12000 未固化 → Degraded（非 Ready）
+        assertEquals(CureStage.Degraded, h.stage())
         assertEquals(8000L, r.elapsedMs)
         assertEquals(9000L, r.nowMs)
         assertEquals(1000L, r.startMs)

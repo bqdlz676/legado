@@ -201,4 +201,17 @@ class Inkazurite3HostTest {
         assertEquals(null, h.reason)
         assertEquals(Inkazurite3Mark.PLAIN, h.lastMark)
     }
+
+    @Test
+    fun `second grit event while powdery does not recount`() {
+        val h = Inkazurite3Host()
+        h.dispatch(Inkazurite3Event.SetGrit(18))
+        h.dispatch(Inkazurite3Event.SetBlue(0.9f))
+        assertTrue(h.state.powdery)
+        assertEquals(1, h.stats.powderyCount)
+        // 二次下发研度另一值，蓝比仍在浮粉闸门之上，浮粉计数不再增加。
+        h.dispatch(Inkazurite3Event.SetGrit(9))
+        assertTrue(h.state.powdery)
+        assertEquals(1, h.stats.powderyCount)
+    }
 }

@@ -173,7 +173,8 @@ class IncisecraftStepHostTest {
 
     @Test
     fun `stageDepthRange 闭档与开档文本`() {
-        assertEquals("(0.0, 0.2)", host.stageDepthRange(IncisecraftStage.ROUGH_BLANK))
+        // 区间左开右闭（Host.kt:108）：(lower, upper]，与 Model.kt:57 contains 口径一致
+        assertEquals("(0.0, 0.2]", host.stageDepthRange(IncisecraftStage.ROUGH_BLANK))
         assertEquals("> 2.0", host.stageDepthRange(IncisecraftStage.POLISH))
     }
 

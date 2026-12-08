@@ -133,7 +133,8 @@ class GridshiftHostTest {
         h.dispatch(GridshiftEvent.Reset)
         assertEquals(GridshiftStage.Empty, h.stage)
         assertTrue(h.stats.eventTotal > 0)
-        assertEquals(1, h.stats.successCount)
+        // SetThickness、SetSide 各计一次 successCount（Host.kt:95、:110）→ 2
+        assertEquals(2, h.stats.successCount)
     }
 
     @Test
@@ -203,7 +204,8 @@ class GridshiftHostTest {
         h.dispatch(GridshiftEvent.SetSide(12))
         h.dispatch(GridshiftEvent.SetSide(0))
         assertEquals(1, h.stats.cleanCount)
-        assertEquals(1, h.stats.smudgedCount)
+        // thickness=5 两次 recompute（SetThickness 5 / SetSide 12）均 > quarter=3，各 +1（Host.kt:145）→ 2
+        assertEquals(2, h.stats.smudgedCount)
         assertEquals(1, h.stats.failedCount)
     }
 }

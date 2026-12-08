@@ -146,7 +146,8 @@ class GoalbadgeHostTest {
         val host = GoalbadgeHost()
         host.accept(GoalbadgeEvent.Evaluate(400, 5))
         assertEquals(1, host.stats().clamped)
-        assertEquals(GoalbadgeStage.Degraded, host.stage())
+        // 钳制不置降级：Degraded 仅由 hasInvalid 置位（Host.kt:126），clamped 仍落 Ready
+        assertEquals(GoalbadgeStage.Ready, host.stage())
     }
 
     // 对账 · 统计快照键名固定；Empty 基线与实测快照不同对象。

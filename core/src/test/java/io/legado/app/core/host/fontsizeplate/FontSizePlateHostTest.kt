@@ -211,4 +211,19 @@ class FontSizePlateHostTest {
         assertEquals(6, h.stats.eventTotal)
         assertFalse(h.state.dirty)
     }
+
+    @Test
+    fun `nan and infinite nudge fail stage without clamping to upper bound`() {
+        val nan = host()
+        nan.dispatch(PlateEvent.Nudge(Float.NaN))
+        assertEquals(PlateStage.Failed, nan.stage)
+        assertEquals("nudge delta is not finite", nan.reason)
+        assertEquals(16f, nan.state.plate.sizeSp, 0f)
+
+        val inf = host()
+        inf.dispatch(PlateEvent.Nudge(Float.POSITIVE_INFINITY))
+        assertEquals(PlateStage.Failed, inf.stage)
+        assertEquals("nudge delta is not finite", inf.reason)
+        assertEquals(16f, inf.state.plate.sizeSp, 0f)
+    }
 }

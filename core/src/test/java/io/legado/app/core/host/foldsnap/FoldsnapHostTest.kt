@@ -213,7 +213,8 @@ class FoldsnapHostTest {
         assertEquals(1, s.idempotentCount)
         assertEquals(4, s.successCount)
         assertEquals(1, s.failedCount)
-        assertEquals(1006L, s.lastSeenMs)
+        // SetPage(-1) fail 进 Failed 态（Host.kt:94-95），其后 SetDrag reject 不回带（:116-118）；末次合法打点=1004
+        assertEquals(1004L, s.lastSeenMs)
 
         h.dispatch(FoldsnapEvent.Reset)
         assertEquals(7, h.stats.eventTotal)

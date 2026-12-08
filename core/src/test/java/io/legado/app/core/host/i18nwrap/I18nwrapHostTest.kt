@@ -30,9 +30,11 @@ class I18nwrapHostTest {
     fun `western word is not split inside`() {
         val h = I18nwrapHost()
         h.dispatch(I18nwrapEvent.Wrap(WrapRequest("hello world", 5), 1000L))
-        assertEquals(2, h.state.lines.size)
+        // 宽 5：hello 满行后，空格随满行新开一行（Host.kt:147-150），world 再占一行 → 3 行；词未被拆
+        assertEquals(3, h.state.lines.size)
         assertEquals("hello", h.state.lines[0].text)
-        assertEquals("world", h.state.lines[1].text)
+        assertEquals(" ", h.state.lines[1].text)
+        assertEquals("world", h.state.lines[2].text)
     }
 
     @Test

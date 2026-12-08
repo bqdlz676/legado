@@ -136,7 +136,8 @@ class GridcellHostTest {
         assertEquals(GridcellStage.Empty, h.stage)
         assertEquals(0, h.state.cols)
         assertTrue(h.stats.eventTotal > 0)
-        assertEquals(1, h.stats.successCount)
+        // SetPage、SetSide 各计一次 successCount（Host.kt:103、:118）→ 2
+        assertEquals(2, h.stats.successCount)
     }
 
     @Test

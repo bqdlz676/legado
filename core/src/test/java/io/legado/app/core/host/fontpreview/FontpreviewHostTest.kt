@@ -158,7 +158,8 @@ class FontpreviewHostTest {
         h.dispatch(FontpreviewEvent.Assemble(180, 170, 1080, -1, sample(20)))
         val s = h.stats
         assertEquals(5, s.eventTotal)
-        assertEquals(1, s.assembleCount)
+        // 走到装配即计 assembleCount（Host.kt:127）：正常/越界兜底/空文本各 1 → 3
+        assertEquals(3, s.assembleCount)
         assertEquals(1, s.emptyTextCount)
         assertEquals(2, s.rejectedCount)
         assertEquals(1, s.invalidCount)

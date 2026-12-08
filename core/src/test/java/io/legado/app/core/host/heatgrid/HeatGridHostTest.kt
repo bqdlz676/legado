@@ -165,8 +165,9 @@ class HeatGridHostTest {
         assertEquals(3, s.total)
         assertEquals(2, s.inMonthCount)
         assertEquals(1, s.outsideMonthCount)
-        assertEquals(1, s.readyCount)
-        assertEquals(2, s.degradedCount)
+        // day=7、9 落在月内为 Ready，day=20 在月外为 Degraded（Host.kt:55-56）
+        assertEquals(2, s.readyCount)
+        assertEquals(1, s.degradedCount)
         assertEquals(1, s.minRow)
         assertEquals(2, s.maxRow)
         assertEquals(2, s.rowCount)
@@ -208,5 +209,18 @@ class HeatGridHostTest {
         assertEquals(1, s.emptyCount)
         assertEquals(1, s.failedCount)
         assertEquals(2, s.total)
+    }
+
+    // 全坏批次（Empty+Failed）无有效行：行跨度归零，minRow/maxRow 为空态 0，坏行 -1 不进跨度。
+    @Test
+    fun `全坏批次行跨度归零`() {
+        val cells = listOf(
+            host.resolve(3, 0, 0, 0, 1L),
+            host.resolve(-1, 0, 7, 5, 1L),
+        )
+        val s = stats.summarize(cells, listOf(0, 6))
+        assertEquals(0, s.rowCount)
+        assertEquals(0, s.minRow)
+        assertEquals(0, s.maxRow)
     }
 }

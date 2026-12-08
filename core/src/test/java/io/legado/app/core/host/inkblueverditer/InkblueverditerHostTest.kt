@@ -188,7 +188,8 @@ class InkblueverditerHostTest {
         assertTrue(h.stats.eventTotal > 0)
         assertTrue(h.stats.clampedCount > 0)
         val snap = h.stats.snapshot()
-        assertEquals(0, snap["chalkyCount"])
+        // Reset 只清面孔状态，不清累计统计（Host.kt:161-170）；chalkyCount 累计保留=1
+        assertEquals(1, snap["chalkyCount"])
         val emptySnap = InkblueverditerStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }

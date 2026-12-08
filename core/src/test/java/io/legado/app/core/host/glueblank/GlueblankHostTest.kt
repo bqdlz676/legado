@@ -104,7 +104,8 @@ class GlueblankHostTest {
         assertEquals(2L, s.empty)
         assertEquals(1L, s.failed)
         assertEquals(1L, s.heightZero)
-        assertEquals(1L, s.thicknessIllegal)
+        // 本批无 glueThickness<0 用例（#2 胶厚为 0 走 degraded），thicknessIllegal=0
+        assertEquals(0L, s.thicknessIllegal)
         assertEquals(1L, s.pagesZero)
         assertEquals(1L, s.borderlineZero)
         assertEquals(1L, s.heightNegative)

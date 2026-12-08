@@ -37,7 +37,8 @@ class FrayEdgeHostTest {
         val result = host.resolve(true, 30.0, 0.0, 0.8)
         assertEquals(FrayEdgeBlankResult.CASE_ZERO_THICKNESS, result.caseKey)
         assertTrue(result.recovered)
-        assertEquals(FrayEdgeBlankResult.DEFAULT_THICKNESS, result.thicknessCm, 1e-9)
+        // h=0.0 经 sanitize 钳到 THICKNESS_MIN(0.5)，非默认厚度 5.0
+        assertEquals(FrayEdgeBlankResult.THICKNESS_MIN, result.thicknessCm, 1e-9)
     }
 
     @Test

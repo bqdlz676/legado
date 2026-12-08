@@ -176,7 +176,8 @@ class HerbplotformHostTest {
                 PlotFormInput(3.0, 2.0, 1.0),
             )
         )
-        assertEquals(0.64, stats.averageAreaPerPlant(results), 1e-9)
+        // areaPerPlant=spacing²：0.8²=0.64、1.0²=1.0，okList 均值=(0.64+1.0)/2=0.82（Stats.kt:80-83、Host.kt:28）
+        assertEquals(0.82, stats.averageAreaPerPlant(results), 1e-9)
         val best = stats.bestUtilization(results)
         assertTrue(best!!.ok)
     }

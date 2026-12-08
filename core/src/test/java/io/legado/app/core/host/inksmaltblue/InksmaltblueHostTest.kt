@@ -155,4 +155,28 @@ class InksmaltblueHostTest {
         val emptySnap = InksmaltblueStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names grain field`() {
+        val h = InksmaltblueHost()
+        h.dispatch(InksmaltblueEvent.SetGrain(Float.NaN))
+        assertTrue(h.reason!!.contains("玻璃粉粗细"))
+    }
+
+    @Test
+    fun `failed reason names oil field`() {
+        val h = InksmaltblueHost()
+        h.dispatch(InksmaltblueEvent.SetOil(Float.NaN))
+        assertTrue(h.reason!!.contains("油量"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InksmaltblueHost()
+        h.dispatch(InksmaltblueEvent.SetGrain(Float.POSITIVE_INFINITY))
+        h.dispatch(InksmaltblueEvent.Reset)
+        assertEquals(InksmaltblueStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InksmaltblueMark.PLAIN, h.lastMark)
+    }
 }

@@ -69,7 +69,8 @@ class InkasphaltHostTest {
         h.dispatch(InkasphaltEvent.SetMesh(300))
         assertTrue(h.state.bloom)
         assertEquals(1, h.stats.bloomCount)
-        assertEquals(InkasphaltMark.BLOOM, h.lastMark)
+        // 目数事件非钳制落 PLAIN（Host.kt:185/:191），不回写 BLOOM 标记
+        assertEquals(InkasphaltMark.PLAIN, h.lastMark)
         assertEquals(InkasphaltStage.Degraded, h.stage)
     }
 

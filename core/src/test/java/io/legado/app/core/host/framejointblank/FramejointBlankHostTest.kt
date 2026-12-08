@@ -129,8 +129,9 @@ class FramejointBlankHostTest {
         )
         val snap = FramejointBlankStats().summarize(rows)
         assertEquals(3, snap.total)
-        assertEquals(1, snap.fallbackCount)
-        assertEquals(2, snap.normalCount)
+        // emptyPlaque、zeroLength 均非 CODE_OK（Stats.kt:28）→ fallback=2；resolve 正常 normal=1
+        assertEquals(2, snap.fallbackCount)
+        assertEquals(1, snap.normalCount)
         assertTrue(snap.allSafeFinite)
     }
 

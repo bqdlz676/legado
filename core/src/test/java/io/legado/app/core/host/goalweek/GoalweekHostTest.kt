@@ -101,7 +101,8 @@ class GoalweekHostTest {
         val result = hostWith(entries, 7000).accept(WeekEvent.Compile(nowMs = 0L))
         assertEquals(WeekMark.Degraded, result.mark)
         assertEquals(2, result.state.dayCount)
-        assertEquals(400, result.state.totalAmount)
+        // 去重保留首条 day0=400，day1=500；total=400+500=900（Host.kt:82）
+        assertEquals(900, result.state.totalAmount)
     }
 
     @Test

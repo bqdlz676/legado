@@ -71,8 +71,9 @@ class ForgeBlankHostTest {
     @Test
     fun `very gradual curve classified gradual`() {
         val stats = resultStats(host().resolve(model(sample(0, 20.0), sample(100000, 21.0))))
-        assertEquals(ForgeBlankStats.ARCH_GRADUAL, stats.archetype)
-        assertEquals(ForgeBlankStats.BAND_GRADUAL, stats.steepBand)
+        // 温差 1.0 ≤ PLATEAU_TOLERANCE(2.0) 先判持平（plateau 优先于速率档）→ CONSTANT / FLAT
+        assertEquals(ForgeBlankStats.ARCH_CONSTANT, stats.archetype)
+        assertEquals(ForgeBlankStats.BAND_FLAT, stats.steepBand)
         assertTrue(host().isExtreme(stats))
         assertEquals(0.01, stats.maxRisePerSec, 1e-9)
     }
@@ -118,7 +119,8 @@ class ForgeBlankHostTest {
         val stats = resultStats(host().resolve(model(sample(0, 20.0), sample(0, 80.0))))
         assertEquals(2, stats.finiteCount)
         assertEquals(0.0, stats.meanRatePerSec, 1e-9)
-        assertEquals(ForgeBlankStats.BAND_NONE, stats.steepBand)
+        // 同时间戳跳过斜率，maxRise=0 ≤ GRADUAL_THRESHOLD(1.0) → BAND_GRADUAL（非 NONE）
+        assertEquals(ForgeBlankStats.BAND_GRADUAL, stats.steepBand)
     }
 
     @Test
@@ -188,7 +190,8 @@ class ForgeBlankHostTest {
         assertEquals(500.0, steep.maxRisePerSec, 1e-9)
 
         val gradual = resultStats(host().resolve(model(sample(0, 20.0), sample(1000, 21.0))))
-        assertEquals(ForgeBlankStats.BAND_GRADUAL, gradual.steepBand)
+        // 温差 1.0 ≤ 容差 2.0 先判持平，steepBand 优先归 FLAT（maxRise 仍为 1.0）
+        assertEquals(ForgeBlankStats.BAND_FLAT, gradual.steepBand)
         assertEquals(1.0, gradual.maxRisePerSec, 1e-9)
 
         val plateau = resultStats(host().resolve(model(sample(0, 20.0), sample(1000, 21.5))))
