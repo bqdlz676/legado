@@ -162,6 +162,10 @@ class ShelfplumbHost {
         if (!deviationKnown) {
             return reject()
         }
+        if (h.isNaN() || h.isInfinite()) {
+            fail("柱高非有限值：$h")
+            return state
+        }
 
         // 判据⑤：连续同柱高同偏差幂等，早退不改状态。
         val idempotent = rawDeviation != null && rawDeviation == deviationMm && rawHeight != null && rawHeight == h

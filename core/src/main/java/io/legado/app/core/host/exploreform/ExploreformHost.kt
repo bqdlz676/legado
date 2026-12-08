@@ -51,7 +51,6 @@ class ExploreformHost {
     var stats: ExploreformStats = ExploreformStats.Empty
         private set
 
-    private var configured: Boolean = false
 
     /**
      * 事件入口：每条事件先计入事件总数，再分派到槽位排布或复位分支。
@@ -99,7 +98,6 @@ class ExploreformHost {
                 needFiller = true,
                 advisedFiller = MIN_FILLER,
             )
-            configured = true
             stage = FormStage.Empty
             return state
         }
@@ -128,7 +126,6 @@ class ExploreformHost {
                 needFiller = true,
                 advisedFiller = MIN_FILLER,
             )
-            configured = true
             stage = FormStage.Empty
             return state
         }
@@ -157,18 +154,17 @@ class ExploreformHost {
                 needFiller = false,
                 advisedFiller = 0,
             )
-            configured = true
             stage = FormStage.Empty
             return state
         }
         val step = e.cardWidth + e.cardGap
-        val lastRightEdge = (e.cardCount - 1) * step + e.cardWidth
+        val lastRightEdge = ((e.cardCount - 1).toLong() * step + e.cardWidth).toInt()
         val trailingRaw = e.visibleWidth - lastRightEdge
         val trailingWidth = if (trailingRaw > 0) trailingRaw else 0
         val visibleCount = computeVisibleCount(e.cardCount, step, e.visibleWidth)
         val needFiller = trailingWidth > 0
         val advisedFiller = if (needFiller) {
-            val ceil = (trailingWidth + step - 1) / step
+            val ceil = ((trailingWidth.toLong() + step - 1) / step).toInt()
             if (ceil < MIN_FILLER) MIN_FILLER else ceil
         } else {
             0
@@ -198,7 +194,6 @@ class ExploreformHost {
                 needFiller = true,
                 advisedFiller = advisedFiller,
             )
-            configured = true
             stage = FormStage.Degraded
             return state
         }
@@ -223,7 +218,6 @@ class ExploreformHost {
             needFiller = false,
             advisedFiller = 0,
         )
-        configured = true
         stage = FormStage.Ready
         return state
     }
@@ -253,7 +247,6 @@ class ExploreformHost {
             needFiller = false,
             advisedFiller = 0,
         )
-        configured = false
         stage = FormStage.Empty
         reasonCode = 0
         lastMark = FormMark.READY

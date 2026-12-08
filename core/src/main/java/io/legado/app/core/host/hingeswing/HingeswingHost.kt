@@ -37,9 +37,9 @@ class HingeswingHost {
         }
         // 轴长已在上文判过零，此处两处除法均安全。
         val quarter = input.spineLength / TEAR_DIVISOR
-        val displacement = input.spineLength * input.swingAngle / ANGLE_FULL
+        val displacement = (input.spineLength.toLong() * input.swingAngle / ANGLE_FULL).toInt()
         val tearing = displacement > quarter
-        val suggestedAngle = if (tearing) quarter * ANGLE_FULL / input.spineLength else input.swingAngle
+        val suggestedAngle = if (tearing) (quarter.toLong() * ANGLE_FULL / input.spineLength).toInt() else input.swingAngle
         if (tearing) {
             return HingeswingResult.Degraded(
                 reasonKey = KEY_TEAR_RISK,

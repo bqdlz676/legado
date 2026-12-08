@@ -171,6 +171,7 @@ class ReadingtabernaHost {
         rawSeats = seats
 
         recomputeLiveliness()
+        // 嘈杂由柜台位闸门判定：酒坛事件只回读快照标记，不重复累计嘈杂计数，避免同态双计。
         noisy = seats > NOISY_GATE
         when {
             clamped -> {
@@ -180,7 +181,6 @@ class ReadingtabernaHost {
             }
             noisy -> {
                 degraded = true
-                stats = stats.copy(noisyCount = stats.noisyCount + 1)
                 lastMark = ReadingtabernaMark.NOISY
             }
             else -> lastMark = ReadingtabernaMark.PLAIN

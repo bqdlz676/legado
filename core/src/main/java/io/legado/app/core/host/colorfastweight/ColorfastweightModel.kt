@@ -87,6 +87,9 @@ object WeightSpec {
     /** 仿真度满分：与 0–100 口径对应，归一化时作分母。 */
     const val FIDELITY_MAX = 100.0
 
+    /** 高仿真门槛：仿真度不低于此值入主推清单。 */
+    const val FIDELITY_HIGH = 80.0
+
     /** 得分下限：两段加权后理论最小值。 */
     const val SCORE_MIN = 0.0
 

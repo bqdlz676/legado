@@ -30,7 +30,7 @@ class LockweightHost {
 
         val pressDepth = model.pressDepth
         val paperThickness = model.paperThickness
-        val suggestedDepth = paperThickness * 3 / 5
+        val suggestedDepth = paperThickness.toLong() * 3 / 5
         val punchedThrough = pressDepth > suggestedDepth
         val convexHeight = (paperThickness - pressDepth).coerceAtLeast(0)
         val safeMargin = suggestedDepth - pressDepth
@@ -38,8 +38,8 @@ class LockweightHost {
         val stats = LockweightStats(
             convexHeight = convexHeight,
             punchedThrough = punchedThrough,
-            suggestedDepth = suggestedDepth,
-            safeMargin = safeMargin
+            suggestedDepth = suggestedDepth.toInt(),
+            safeMargin = safeMargin.toInt()
         )
 
         if (punchedThrough) {

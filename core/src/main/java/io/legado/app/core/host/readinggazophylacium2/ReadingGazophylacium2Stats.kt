@@ -7,7 +7,7 @@ package io.legado.app.core.host.readinggazophylacium2
  *
  * 口径（对齐三包统计契约，按本包取子集）：
  * 事件总数 = Host 收到的每一条事件；拒数 = 空态 / Failed 下被挡回的动作；
- * 钳制数 = 柜数或过道宽越界被钳回；封塞数 = 过道宽 < 850 判定封塞的成功事件；
+ * 钳制数 = 柜数或过道宽越界被钳回；封塞数 = 过道宽 < 850 判定封塞的过道宽事件次数，柜数事件只回读标记不重复累计；
  * 幂等数 = 连续相同 (柜数, 过道宽) 未改状态；成功数 = 被接受并改了状态的事件。
  */
 data class ReadingGazophylacium2Stats(

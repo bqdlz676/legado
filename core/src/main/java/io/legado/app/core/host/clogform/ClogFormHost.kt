@@ -92,11 +92,11 @@ class ClogFormHost {
 
     /**
      * 板型档位：按屐长归 紧凑 / 标准 / 长身三档。
-     * 档位只作工艺注记，不改变几何量；阈值写死在本函数内，便于上层对照排产。
+     * 档位只作工艺注记，不改变几何量；阈值接 ClogFormSpec 常量，便于上层对照排产。
      */
     fun boardClass(length: Double): String = when {
-        length < 150.0 -> "紧凑"
-        length <= 280.0 -> "标准"
+        length < ClogFormSpec.BOARD_CLASS_SHORT -> "紧凑"
+        length <= ClogFormSpec.BOARD_CLASS_STANDARD -> "标准"
         else -> "长身"
     }
 

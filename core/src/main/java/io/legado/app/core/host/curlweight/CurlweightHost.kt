@@ -45,7 +45,6 @@ class CurlweightHost {
     var stats: CurlweightStats = CurlweightStats.Empty
         private set
 
-    private var configured: Boolean = false
 
     /** 事件入口。 */
     fun dispatch(event: WeightEvent): WeightResolution {
@@ -65,7 +64,7 @@ class CurlweightHost {
             stage = WeightStage.Failed
             return state
         }
-        val advisedDepth = e.paperThickness * THREE / FIVE
+        val advisedDepth = (e.paperThickness.toLong() * THREE / FIVE).toInt()
         if (e.pressDepth == 0) {
             stats = stats.copy(emptyCount = stats.emptyCount + 1)
             lastMark = WeightMark.NO_PRESS
@@ -83,7 +82,6 @@ class CurlweightHost {
                 pierced = false,
                 advisedDepth = advisedDepth,
             )
-            configured = true
             stage = WeightStage.Empty
             return state
         }
@@ -110,7 +108,6 @@ class CurlweightHost {
                 pierced = true,
                 advisedDepth = advisedDepth,
             )
-            configured = true
             stage = WeightStage.Degraded
             return state
         }
@@ -130,7 +127,6 @@ class CurlweightHost {
             pierced = false,
             advisedDepth = advisedDepth,
         )
-        configured = true
         stage = WeightStage.Ready
         return state
     }
@@ -148,7 +144,6 @@ class CurlweightHost {
             pierced = false,
             advisedDepth = 0,
         )
-        configured = false
         stage = WeightStage.Empty
         reasonCode = 0
         lastMark = WeightMark.READY

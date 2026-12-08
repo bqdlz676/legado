@@ -64,7 +64,8 @@ class AnnotatepinHost {
             return
         }
         val lengths = paragraphs.map { it.length }
-        val total = lengths.sum()
+        // 段长累加走 Long：paragraphs 为外部事件入参，包内无段长/条数上界闸，Int 累加回绕会让上界钳制闸失真。
+        val total = lengths.sumOf { it.toLong() }
         val point: PinPoint
         val clamped: Boolean
         when {
@@ -90,7 +91,7 @@ class AnnotatepinHost {
         stage = if (clamped) PinStage.Degraded else PinStage.Ready
         lastMark = if (clamped) PinVerdict.CLAMPED else PinVerdict.PLAIN
         reason = null
-        publish(point, paragraphs.size, total)
+        publish(point, paragraphs.size, total.toInt())
     }
 
     private fun onReset() {
@@ -107,13 +108,13 @@ class AnnotatepinHost {
         publish(PinPoint(0, 0), 0, 0)
     }
 
-    /** 段内命中：顺序累加段长，找到首个容纳偏移的段落。 */
+    /** 段内命中：顺序累加段长，找到首个容纳偏移的段落；累加器走 Long，避免回绕后段内定位越界。 */
     private fun locateIn(paragraphs: List<String>, lengths: List<Int>, offset: Int): PinPoint {
-        var acc = 0
+        var acc = 0L
         for (index in paragraphs.indices) {
-            val len = lengths[index]
+            val len = lengths[index].toLong()
             if (offset < acc + len) {
-                return PinPoint(paragraphIndex = index, lineOffset = offset - acc)
+                return PinPoint(paragraphIndex = index, lineOffset = (offset - acc).toInt())
             }
             acc += len
         }

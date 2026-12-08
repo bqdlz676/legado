@@ -107,8 +107,8 @@ class GooseformHost {
         val stepX = BASE_STEP
         val stepY = BASE_STEP * e.angleDeg / MAX_ANGLE
         val span = e.gooseCount - 1
-        val formationWidth = span * stepX
-        val formationHeight = span * stepY
+        val formationWidth = (span.toLong() * stepX).toInt()
+        val formationHeight = (span.toLong() * stepY).toInt()
         val needTrim = e.gooseCount > MAX_GEESE || formationWidth > MAX_WIDTH
         val rawAdvised = if (needTrim) MAX_GEESE else e.gooseCount
         val advisedCount = if (rawAdvised < ADVISED_FLOOR) ADVISED_FLOOR else rawAdvised

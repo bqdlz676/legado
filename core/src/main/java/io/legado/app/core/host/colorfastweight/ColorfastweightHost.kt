@@ -63,7 +63,7 @@ class ColorfastweightHost {
 
         // TopK 收口：K ≤ 0 返空；K 超过候选数取全部；负数已并入 ≤ 0 口径。
         val limit = when {
-            topK <= 0 -> 0
+            topK < WeightDefaults.MIN_TOP_K -> 0
             topK > ordered.size -> ordered.size
             else -> topK
         }
@@ -136,9 +136,9 @@ class ColorfastweightHost {
         }
     }
 
-    /** 高仿真候选：仿真度不低于 80，供主推清单另列。 */
+    /** 高仿真候选：仿真度不低于主推门槛，供主推清单另列。 */
     fun highFidelity(candidates: List<BloomCandidate>): List<BloomCandidate> =
-        candidates.filter { it.fidelity >= 80.0 }
+        candidates.filter { it.fidelity >= WeightSpec.FIDELITY_HIGH }
 
     /** 最省绸候选编号：耗绸最低者；空表返空串。 */
     fun mostEconomical(candidates: List<BloomCandidate>): String {

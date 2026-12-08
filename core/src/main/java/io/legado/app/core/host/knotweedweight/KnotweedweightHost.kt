@@ -65,7 +65,7 @@ class KnotweedweightHost {
             stage = WeightStage.Failed
             return state
         }
-        val advisedDepth = e.paperThickness * THREE / FIVE
+        val advisedDepth = e.paperThickness.toLong() * THREE / FIVE
         if (e.pressDepth == 0) {
             stats = stats.copy(emptyCount = stats.emptyCount + 1)
             lastMark = WeightMark.NO_PRESS
@@ -80,7 +80,7 @@ class KnotweedweightHost {
                 paperThickness = e.paperThickness,
                 reliefHeight = e.paperThickness,
                 pierce = false,
-                advisedDepth = advisedDepth,
+                advisedDepth = advisedDepth.toInt(),
                 capturedAt = e.nowMs,
             )
             configured = true
@@ -106,7 +106,7 @@ class KnotweedweightHost {
                 paperThickness = e.paperThickness,
                 reliefHeight = reliefHeight,
                 pierce = true,
-                advisedDepth = advisedDepth,
+                advisedDepth = advisedDepth.toInt(),
                 capturedAt = e.nowMs,
             )
             configured = true
@@ -126,7 +126,7 @@ class KnotweedweightHost {
             paperThickness = e.paperThickness,
             reliefHeight = reliefHeight,
             pierce = false,
-            advisedDepth = advisedDepth,
+            advisedDepth = advisedDepth.toInt(),
             capturedAt = e.nowMs,
         )
         configured = true

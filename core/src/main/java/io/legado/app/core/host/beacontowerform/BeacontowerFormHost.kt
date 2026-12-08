@@ -28,9 +28,9 @@ object BeaconFormHost {
      * 校验顺序为什么先查 NaN：NaN 参与大小比较恒为 false，若先比负值会漏判，单列错误码 4。
      */
     fun evaluate(input: BeaconFormInput): BeaconFormResult {
-        if (input.height.isNaN() || input.fuel.isNaN() || input.weather.isNaN()) {
+        if (!input.height.isFinite() || !input.fuel.isFinite() || !input.weather.isFinite()) {
             return BeaconFormResult(
-                BeaconFormCode.HAS_NAN, 0.0, 0.0, 0.0, "参数含 NaN，拒绝测算"
+                BeaconFormCode.HAS_NAN, 0.0, 0.0, 0.0, "参数含 NaN 或无穷，拒绝测算"
             )
         }
         if (input.height < 0.0) {
@@ -126,7 +126,7 @@ object BeaconFormHost {
 
     /** 台高是否达到立烽最低规格（1 米）；低于规格记为不可靠墩台。 */
     fun isQualifiedHeight(height: Double): Boolean =
-        height.isFinite() && height >= 1.0 && !height.isNaN()
+        height.isFinite() && height >= 1.0
 
     /**
      * 输入校验：返回问题清单而非抛异常，issues 为空即通过。
@@ -134,11 +134,11 @@ object BeaconFormHost {
      */
     fun validate(input: BeaconFormInput): FormInputCheck {
         val issues = ArrayList<String>()
-        if (input.height.isNaN()) issues.add("高度为 NaN")
+        if (!input.height.isFinite()) issues.add("高度为非有限值")
         else if (input.height < 0.0) issues.add("高度为负")
-        if (input.fuel.isNaN()) issues.add("燃料为 NaN")
+        if (!input.fuel.isFinite()) issues.add("燃料为非有限值")
         else if (input.fuel < 0.0) issues.add("燃料为负")
-        if (input.weather.isNaN()) issues.add("天气为 NaN")
+        if (!input.weather.isFinite()) issues.add("天气为非有限值")
         else if (input.weather < 0.0 || input.weather > 1.0) issues.add("天气越界")
         return FormInputCheck(issues.isEmpty(), issues)
     }

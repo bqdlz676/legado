@@ -74,6 +74,9 @@ class ReadinglanternHost {
     /** 当前灯罩透光率（钳制后）。 */
     private var shade: Float = SHADE_MIN
 
+    /** 当前刺目标记（快照回读；记忆前值供边沿收口，避免同态二次累计）。 */
+    private var glaring: Boolean = false
+
     /** 上一条原始灯芯亮度；用于判据⑤幂等比对。 */
     private var lastRawWick: Float? = null
 
@@ -109,15 +112,21 @@ class ReadinglanternHost {
         lastRawWick = l
         lastRawShade = shade
 
+        val wasGlaring = glaring
+        glaring = glaringNow()
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadinglanternMark.CLAMPED
             }
-            glaringNow() -> {
+            glaring && !wasGlaring -> {
                 degraded = true
                 stats = stats.copy(glaringCount = stats.glaringCount + 1)
+                lastMark = ReadinglanternMark.GLARING
+            }
+            glaring -> {
+                degraded = true
                 lastMark = ReadinglanternMark.GLARING
             }
             idempotent -> {
@@ -150,15 +159,21 @@ class ReadinglanternHost {
         lastRawWick = wick
         lastRawShade = t
 
+        val wasGlaring = glaring
+        glaring = glaringNow()
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadinglanternMark.CLAMPED
             }
-            glaringNow() -> {
+            glaring && !wasGlaring -> {
                 degraded = true
                 stats = stats.copy(glaringCount = stats.glaringCount + 1)
+                lastMark = ReadinglanternMark.GLARING
+            }
+            glaring -> {
+                degraded = true
                 lastMark = ReadinglanternMark.GLARING
             }
             idempotent -> {
@@ -178,6 +193,7 @@ class ReadinglanternHost {
         hasWick = false
         lastRawWick = null
         lastRawShade = null
+        glaring = false
         degraded = false
         stage = ReadinglanternStage.Empty
         reason = null
@@ -215,7 +231,7 @@ class ReadinglanternHost {
         state = LanternState(
             spec = LanternSpec(wickLumen = wick, shadeTransmittance = shade),
             illuminance = illuminance,
-            glaring = glaringNow(),
+            glaring = glaring,
         )
         return state
     }

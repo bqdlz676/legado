@@ -5,7 +5,7 @@ package io.legado.app.core.host.sealstamp
  *
  * 口径：eventTotal = Host 收到的每一条事件；rejectedCount = Failed 态挡回的事件；
  * invalidCount = 进度 / 边长 / 墨量非法次数；clampedCount = 越界夹紧次数；
- * completedCount = 进度达到 1000 完成落章次数；saturatedCount = 浓度封顶次数；
+ * completedCount = 进度达到 1000 完成落章次数（仅进度事件判定，Spec 事件只回读不重复累计）；saturatedCount = 浓度封顶次数；
  * successCount = 被接受并改了状态的事件。
  */
 data class SealStampStats(

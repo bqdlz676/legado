@@ -29,6 +29,9 @@ class InkreedHost {
         /** 苇秆数上限（判据①）。 */
         const val STALK_MAX = 20
 
+        /** 苇秆归一满量程：20 秆时秆项为零萧疏（判据③）。 */
+        const val STALK_BASE = 20f
+
         /** 墨润下限（判据②）。 */
         const val WET_MIN = 0f
 
@@ -226,7 +229,7 @@ class InkreedHost {
 
     /** 萧疏度 = min(1, (1 − 苇秆数/20)×0.6 + 墨润×0.4)，钳到 [0, 1]（判据③）。 */
     private fun computeSparse(): Float {
-        val stalkTerm = (1f - stalk / 20f) * STALK_WEIGHT
+        val stalkTerm = (1f - stalk / STALK_BASE) * STALK_WEIGHT
         val wetTerm = wet * WET_WEIGHT
         return min(SPARSE_MAX, (stalkTerm + wetTerm).coerceIn(0f, SPARSE_MAX))
     }

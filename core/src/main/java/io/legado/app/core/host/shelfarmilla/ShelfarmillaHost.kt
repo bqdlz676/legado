@@ -140,6 +140,7 @@ class ShelfarmillaHost {
         recomputeTension()
         // 箍数未设时不判松脱：松脱只在箍数已知语境下成立（判据④）。
         loose = rawBand != null && bandCount < LOOSE_BAND_GATE
+        // loose 由箍数单字段决定，松脱计数收口 onSetBands；环径事件只回读标记与置降级，不重复累计。
         when {
             clamped -> {
                 degraded = true
@@ -148,7 +149,6 @@ class ShelfarmillaHost {
             }
             loose -> {
                 degraded = true
-                stats = stats.copy(looseCount = stats.looseCount + 1)
                 lastMark = ShelfarmillaMark.LOOSE
             }
             else -> lastMark = ShelfarmillaMark.PLAIN

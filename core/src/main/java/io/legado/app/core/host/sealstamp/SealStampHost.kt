@@ -65,7 +65,7 @@ class SealStampHost {
         }
         progress = e.progress
         lastEventMs = e.nowMs
-        applyResult()
+        applyResult(countCompleted = true)
         configured = true
         reasonCode = 0
         refreshStage()
@@ -99,7 +99,7 @@ class SealStampHost {
         side = sideAdj
         inkWet = inkAdj
         lastEventMs = e.nowMs
-        applyResult()
+        applyResult(countCompleted = false)
         configured = true
         reasonCode = 0
         lastMark = if (clamped) StampMark.CLAMPED else StampMark.PLAIN
@@ -108,8 +108,10 @@ class SealStampHost {
         return state
     }
 
-    /** 按当前进度 / 边长 / 墨量重算结果；除法前先判零，全部整数运算。 */
-    private fun applyResult() {
+    /** 按当前进度 / 边长 / 墨量重算结果；除法前先判零，全部整数运算。
+     *  completed 由 progress 单字段决定，计数仅在 progress 事件（countCompleted=true）收口；
+     *  Spec 事件只回读完成标记，不重复累计 completedCount。 */
+    private fun applyResult(countCompleted: Boolean) {
         val ratio = if (progress == 0) 0 else progress * progress / PROGRESS_MAX
         val area = if (side == 0) 0 else side * side * ratio / PROGRESS_MAX
         val rawDensity = inkWet * (DENSITY_BASE + progress) / DENSITY_DIVISOR
@@ -126,7 +128,7 @@ class SealStampHost {
             completed -> StampMark.COMPLETED
             else -> StampMark.PLAIN
         }
-        if (completed) {
+        if (completed && countCompleted) {
             stats = stats.copy(completedCount = stats.completedCount + 1)
         }
         stats = stats.copy(successCount = stats.successCount + 1)

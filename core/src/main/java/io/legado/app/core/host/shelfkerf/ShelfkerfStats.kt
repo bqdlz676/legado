@@ -5,7 +5,7 @@ package io.legado.app.core.host.shelfkerf
  * 适用条件：后续壳层接线观测打点只消费 [snapshot]，不参与 Ready/Degraded 判定）。
  *
  * 口径：事件总数 = Host 收到的每一条事件；拒数 = 空态 / Failed 下被挡回的动作；
- * 钳制数 = 缝宽 / 厚差越界；夹书数 = 贴合度低于阈值；幂等数 = 连续相同输入重复事件；
+ * 钳制数 = 缝宽 / 厚差越界；夹书数 = 贴合度低于阈值（边沿 false→true 新进入才累计，延续夹书不重复计）；幂等数 = 连续相同输入重复事件；
  * 成功数 = 被接受并改了状态的事件。
  */
 data class ShelfkerfStats(

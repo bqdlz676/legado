@@ -70,9 +70,9 @@ class ReadingcoenatioHost {
             recorder.recordIdempotent()
         }
         readers = clampedValue
+        // 抢读归属节拍维度：席数事件只回读快照标记，不重复累计抢读计数，避免同态双计。
         val jostling = effectiveBeat() < JOSTLE_LIMIT
         if (jostling) {
-            recorder.recordJostling()
             everJostling = true
         }
         return publish(mark(repeat, jostling, wasClamped), null)

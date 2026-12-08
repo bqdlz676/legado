@@ -23,7 +23,7 @@ class SolarFormHost {
         for (s in samples) {
             if (!minuteSet.add(s.minute)) return SolarFormCode.DUPLICATE_MINUTE
         }
-        if (samples.all { it.altitude.isNaN() }) return SolarFormCode.ALL_NAN
+        if (samples.all { !it.altitude.isFinite() }) return SolarFormCode.ALL_NAN
         return null
     }
 
@@ -36,7 +36,7 @@ class SolarFormHost {
         if (invalid != null) {
             return SolarFormResult(invalid, 0, Double.NaN, -1, -1, -1, 0, messageOf(invalid))
         }
-        val valid = samples.filter { !it.altitude.isNaN() }
+        val valid = samples.filter { it.altitude.isFinite() }
         val above = valid.filter { it.altitude > 0.0 }
         val dayLength = dayLengthOf(above, valid.size)
         val maxSample = maxSampleOf(valid)
@@ -68,7 +68,7 @@ class SolarFormHost {
                 SolarTrend.UNKNOWN, 0, 0, 0, messageOf(invalid)
             )
         }
-        val valid = samples.sortedBy { it.minute }
+        val valid = samples.filter { it.altitude.isFinite() }.sortedBy { it.minute }
         val above = valid.filter { it.altitude > 0.0 }
         val twilight = valid.filter { it.altitude >= TWILIGHT_DEGREE }
         val maxSample = maxSampleOf(valid)

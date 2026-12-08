@@ -33,7 +33,7 @@ class SolarFormStats {
      */
     fun summarize(samples: List<SolarSample>): SolarFormSummary {
         val total = samples.size
-        val valid = samples.filter { !it.altitude.isNaN() }
+        val valid = samples.filter { it.altitude.isFinite() }
         if (valid.isEmpty()) {
             return SolarFormSummary(
                 total, 0, Double.NaN, Double.NaN, Double.NaN,

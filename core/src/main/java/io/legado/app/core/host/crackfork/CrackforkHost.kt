@@ -18,6 +18,12 @@ class CrackforkHost {
     private companion object {
         /** 幂等比对的哨兵：尚未携入参数时用 −1，避免可空字段。 */
         const val RAW_NONE = -1
+
+        /** 限深触发主裂长下限（毫米）：长于此值且角过大易穿坯。 */
+        const val DEPTH_LIMIT_LEN = 180
+
+        /** 限深触发分叉角下限（度）：长裂且角过大需限深。 */
+        const val DEPTH_LIMIT_ANGLE = 100
     }
 
     /** 当前分叉快照（不可变，外部只读）。 */
@@ -122,7 +128,7 @@ class CrackforkHost {
                 stats = stats.copy(successCount = stats.successCount + 1)
             }
         }
-        if (rawLen > 180 && rawAngle > 100) {
+        if (rawLen > DEPTH_LIMIT_LEN && rawAngle > DEPTH_LIMIT_ANGLE) {
             stats = stats.copy(limitedCount = stats.limitedCount + 1)
         }
         refreshStage()
@@ -171,7 +177,7 @@ class CrackforkHost {
         val curSpacing = if (forkAngle >= 0) 30 + forkAngle / 6 else 0
         val points = if (curSpacing > 0 && mainLen > 0) mainLen / curSpacing else 0
         val segment = if (points + 1 > 0) mainLen / (points + 1) else 0
-        val limit = mainLen > 180 && forkAngle > 100 && mainLen > 0
+        val limit = mainLen > DEPTH_LIMIT_LEN && forkAngle > DEPTH_LIMIT_ANGLE
         val result = CrackforkResult(
             mainLen = mainLen,
             forkAngle = forkAngle,

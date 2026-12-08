@@ -111,14 +111,17 @@ class ReadingporticusHost {
         }
         span = spanClamped
         spanSet = true
+        val wasLeaking = leaking
         recompute()
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (leaking) {
+        if (leaking && !wasLeaking) {
             degraded = true
             stats = stats.copy(leakingCount = stats.leakingCount + 1)
+        } else if (leaking) {
+            degraded = true
         }
         lastMark = when {
             clamped -> ReadingporticusMark.CLAMPED
@@ -148,14 +151,17 @@ class ReadingporticusHost {
         }
         bay = bayClamped
         baySet = true
+        val wasLeaking = leaking
         recompute()
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (leaking) {
+        if (leaking && !wasLeaking) {
             degraded = true
             stats = stats.copy(leakingCount = stats.leakingCount + 1)
+        } else if (leaking) {
+            degraded = true
         }
         lastMark = when {
             clamped -> ReadingporticusMark.CLAMPED

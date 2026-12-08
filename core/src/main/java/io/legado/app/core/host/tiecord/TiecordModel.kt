@@ -93,6 +93,13 @@ object TiecordModel {
         if (allNaN(lengthMm, widthMm, porosity, weightG)) {
             return fallback(BlankKind.ALL_NAN, "tiecord.blank.allnan")
         }
+        // 个别参数为 NaN/±Inf（其余合法）时，各大小比较均不命中，会把非有限值原样带进快照字段；
+        // 这里前置剔出非有限，统一落默认囊形。全 NaN 口径仍由 [allNaN] 单独判定，保持不变。
+        if (!lengthMm.isFinite() || !widthMm.isFinite() ||
+            !porosity.isFinite() || !weightG.isFinite()
+        ) {
+            return fallback(BlankKind.ALL_NAN, "tiecord.blank.allnan")
+        }
         if (weightG < 0.0) {
             return fallback(BlankKind.NEGATIVE_WEIGHT, "tiecord.blank.negative.weight")
         }

@@ -84,6 +84,9 @@ class ReadingbelvedereHost {
     /** 当前窗比（钳制后）。 */
     private var ratio: Float = RATIO_MIN
 
+    /** 当前眩晕标记（快照回读；记忆前值供边沿收口，避免同态二次累计）。 */
+    private var dizzy: Boolean = false
+
     /** 上一条原始楼高；用于判据⑤幂等比对。 */
     private var lastRawHeight: Float? = null
 
@@ -120,15 +123,21 @@ class ReadingbelvedereHost {
         lastRawHeight = h
         lastRawRatio = ratio
 
+        val wasDizzy = dizzy
+        dizzy = isDizzy()
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingbelvedereMark.CLAMPED
             }
-            isDizzy() -> {
+            dizzy && !wasDizzy -> {
                 degraded = true
                 stats = stats.copy(dizzyCount = stats.dizzyCount + 1)
+                lastMark = ReadingbelvedereMark.DIZZY
+            }
+            dizzy -> {
+                degraded = true
                 lastMark = ReadingbelvedereMark.DIZZY
             }
             idempotent -> {
@@ -162,15 +171,21 @@ class ReadingbelvedereHost {
         lastRawHeight = height
         lastRawRatio = r
 
+        val wasDizzy = dizzy
+        dizzy = isDizzy()
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingbelvedereMark.CLAMPED
             }
-            isDizzy() -> {
+            dizzy && !wasDizzy -> {
                 degraded = true
                 stats = stats.copy(dizzyCount = stats.dizzyCount + 1)
+                lastMark = ReadingbelvedereMark.DIZZY
+            }
+            dizzy -> {
+                degraded = true
                 lastMark = ReadingbelvedereMark.DIZZY
             }
             idempotent -> {
@@ -190,6 +205,7 @@ class ReadingbelvedereHost {
         heightSet = false
         lastRawHeight = null
         lastRawRatio = null
+        dizzy = false
         degraded = false
         stage = ReadingbelvedereStage.Empty
         reason = null
@@ -226,7 +242,7 @@ class ReadingbelvedereHost {
         state = BelvedereState(
             spec = BelvedereSpec(towerHeightDp = height, windowRatio = ratio),
             vista = vista,
-            dizzy = isDizzy(),
+            dizzy = dizzy,
         )
         return state
     }

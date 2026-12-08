@@ -47,13 +47,14 @@ class DetailfeedHost {
     /** 被接受条目（保持入流顺序，装配时再排序）。 */
     private val accepted: MutableList<FeedEntry> = mutableListOf()
 
-    /** 入流序号，用于同权重稳定排序（判据⑤）。 */
-    private var order: Int = 0
-
     /** 降级置位：出现过钳制即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /**
+     * 事件入口：每条事件先计入事件总数，再按封闭集合分发。
+     * 为什么事件收口在这一个分派：钳制、拒入、稳定排序与序号回填只此一处改内部流，
+     * 外部不就地增删条目，保证 Ready/Degraded/Empty/Failed 四态迁移与排序口径一致。
+     */
     fun dispatch(event: DetailfeedEvent): FeedSnapshot {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -74,7 +75,6 @@ class DetailfeedHost {
             return publish()
         }
         accepted.add(FeedEntry(id = id, kind = kind, weight = clampedWeight, title = title))
-        order += 1
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
@@ -92,7 +92,6 @@ class DetailfeedHost {
             return reject()
         }
         accepted.clear()
-        order = 0
         degraded = false
         var droppedNow = 0
         for (raw in entries) {
@@ -106,7 +105,6 @@ class DetailfeedHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
             }
             accepted.add(raw.copy(weight = clampedWeight))
-            order += 1
         }
         if (droppedNow > 0) {
             stats = stats.copy(droppedCount = stats.droppedCount + droppedNow)
@@ -119,7 +117,6 @@ class DetailfeedHost {
 
     private fun onReset(): FeedSnapshot {
         accepted.clear()
-        order = 0
         degraded = false
         stage = DetailfeedStage.Empty
         lastMark = DetailfeedMark.PLAIN

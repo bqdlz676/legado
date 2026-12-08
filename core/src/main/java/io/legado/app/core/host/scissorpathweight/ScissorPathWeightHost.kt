@@ -6,10 +6,10 @@ package io.legado.app.core.host.scissorpathweight
  */
 class ScissorPathWeightHost {
 
-    /** 密度归一：夹到 [0,1]；NaN 回退 0，避免缺失密度拖垮总分。 */
+    /** 密度归一：夹到 [0,1]；NaN 或无穷大回退 0，避免缺失密度拖垮总分。 */
     private fun normalizeDensity(density: Double): Double {
-        // NaN 单独排：密度缺失按零密度处理，不参与加权。
-        if (density.isNaN()) return 0.0
+        // 非有限值（NaN / ±Inf）单独排：密度缺失按零密度处理，不参与加权。
+        if (!density.isFinite()) return 0.0
         // 负密度截零，超 1 截 1；保证归一结果落在闭区间。
         if (density <= 0.0) return 0.0
         if (density >= 1.0) return 1.0
@@ -18,8 +18,8 @@ class ScissorPathWeightHost {
 
     /** 纸张利用分：耗用越少分越高；最大耗用为零或非正时给中性 0.5，避免除零与极端倾斜。 */
     private fun paperUtilization(paperUse: Double, maxUse: Double): Double {
-        // NaN 耗用按最省处理：记 0 耗用，对应利用分 1。
-        if (paperUse.isNaN()) return 1.0
+        // 耗用 NaN 或无穷大按最省处理：记 0 耗用，对应利用分 1。
+        if (!paperUse.isFinite()) return 1.0
         // 批次里没有正耗用，说明纸张口径缺失；给中性分 0.5，不偏不倚。
         if (maxUse <= 0.0) return 0.5
         // 按最大耗用归一：本条耗用占最大耗用的比例，取补数即利用分。
@@ -70,7 +70,7 @@ class ScissorPathWeightHost {
             return WeightBoard(scheme, 0, emptyList(), emptyList())
         }
         // 批次最大耗用先算出来：纸张利用分归一的基准，整批共用一个基准才可比。
-        val maxUse = items.maxOf { if (it.paperUseMm2.isNaN()) 0.0 else it.paperUseMm2 }
+        val maxUse = items.maxOf { if (!it.paperUseMm2.isFinite()) 0.0 else it.paperUseMm2 }
         // 逐条打分并组装排序条目；名次稍后按排定顺序回填。
         val scored = items.map { item ->
             val (score, contribution) = scoreItem(item, scheme, maxUse)

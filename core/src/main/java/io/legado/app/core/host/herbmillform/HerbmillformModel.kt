@@ -71,6 +71,5 @@ internal object HerbmillformLimits {
 
     const val LOW_FEED_KG = 0.15      // 小料档上界：低于此值按兑研小料处理
     const val HIGH_FEED_KG = 0.40     // 大料档下界：高于此值需分次粗碾
-    const val DEFAULT_CYCLE_MINUTES = 12.0  // 单槽碾制一轮的常规工时，用于小时产能估算
     const val MIN_CYCLE_MINUTES = 1.0       // 工时下限：低于 1 分钟视为记录异常，不参与产能折算
 }

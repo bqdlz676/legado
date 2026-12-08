@@ -34,8 +34,8 @@ data class DougongFormModel(
     val sizeClass: Int
         get() = when {
             !caiDengValid -> 0
-            caiDeng in 1..2 -> SIZE_DA
-            caiDeng in 3..5 -> SIZE_ZHONG
+            caiDeng in MIN_CAI_DENG..DA_MAX_DENG -> SIZE_DA
+            caiDeng in (DA_MAX_DENG + 1)..ZHONG_MAX_DENG -> SIZE_ZHONG
             else -> SIZE_XIAO
         }
 

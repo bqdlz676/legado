@@ -41,6 +41,21 @@ class InkParticleHost {
 
         /** 低帧档预算系数。 */
         const val TIER_FACTOR_LOW = 0.4f
+
+        /** 高帧档下界（判据①）：fps ≥ 此值用满预算。 */
+        const val FPS_HIGH_GATE = 55f
+
+        /** 中帧档下界（判据①）：fps ≥ 此值用七成预算，否则四成。 */
+        const val FPS_MID_GATE = 30f
+
+        /** 低画质系数（判据③）。 */
+        const val QUALITY_FACTOR_LOW = 0.5f
+
+        /** 中画质系数（判据③）。 */
+        const val QUALITY_FACTOR_MID = 0.75f
+
+        /** 高画质系数（判据③）。 */
+        const val QUALITY_FACTOR_HIGH = 1f
     }
 
     /** 当前粒子快照（不可变，外部只读）。 */
@@ -223,17 +238,17 @@ class InkParticleHost {
             InkFpsTier.LOW_FPS -> TIER_FACTOR_LOW
         }
         val qualityFactor = when (quality) {
-            InkQuality.LOW -> 0.5f
-            InkQuality.MID -> 0.75f
-            InkQuality.HIGH -> 1f
+            InkQuality.LOW -> QUALITY_FACTOR_LOW
+            InkQuality.MID -> QUALITY_FACTOR_MID
+            InkQuality.HIGH -> QUALITY_FACTOR_HIGH
         }
         val raw = DEFAULT_TARGET.toFloat() * fpsFactor * qualityFactor
         return raw.roundToInt().coerceAtLeast(0)
     }
 
     private fun tierOf(frameFps: Float): InkFpsTier = when {
-        frameFps >= 55f -> InkFpsTier.HIGH_FPS
-        frameFps >= 30f -> InkFpsTier.MID_FPS
+        frameFps >= FPS_HIGH_GATE -> InkFpsTier.HIGH_FPS
+        frameFps >= FPS_MID_GATE -> InkFpsTier.MID_FPS
         else -> InkFpsTier.LOW_FPS
     }
 

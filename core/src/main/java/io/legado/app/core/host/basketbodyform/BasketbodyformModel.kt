@@ -31,6 +31,10 @@ object BasketBodyFormBound {
     const val MAX_LOAD_N = 50000.0
     // 承重估算系数：纯工艺相对比较用，无量纲换算依据见承重公式注释
     const val LOAD_FACTOR = 0.02
+    // 耗篾密度低档分界：低于此值记低耗（mm/mm³）
+    const val GRADE_LOW_CONSUMPTION = 0.004
+    // 耗篾密度中档分界：达到此值记密料，介于两界之间记均衡
+    const val GRADE_MID_CONSUMPTION = 0.007
 }
 
 /** 错误码表：0 为成功，其余各码对应一类越界；注释写明触发条件便于调用方分流。 */
@@ -224,8 +228,8 @@ object BasketBodyFormCalc {
 
     // 耗篾密度分档：阈值按常见篓样耗篾分布取经验分界，低于低档为省篾，高于高档为密料
     private fun gradeOf(consumption: Double): String = when {
-        consumption < 0.004 -> "低耗"
-        consumption < 0.007 -> "均衡"
+        consumption < BasketBodyFormBound.GRADE_LOW_CONSUMPTION -> "低耗"
+        consumption < BasketBodyFormBound.GRADE_MID_CONSUMPTION -> "均衡"
         else -> "密料"
     }
 }

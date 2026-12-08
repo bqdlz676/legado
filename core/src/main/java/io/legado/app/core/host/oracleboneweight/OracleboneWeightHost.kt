@@ -8,12 +8,6 @@ package io.legado.app.core.host.oracleboneweight
  */
 class OracleboneWeightHost {
 
-    /** 混合方案变数系数，写死在执行层，避免调用方各自配系数造成口径漂移。 */
-    private val mixedChangeWeight = 0.6
-
-    /** 混合方案笔画系数，与变数系数之和为一。 */
-    private val mixedStrokeWeight = 0.4
-
     /**
      * 主入口：对条目按指定方案排序并截取前 K。
      * 空条目定格错误码一；K 非正定格错误码二，明细为空但总数仍交代。
@@ -122,7 +116,7 @@ class OracleboneWeightHost {
 
     /** 混合系数是否凑整：两系数之和应为一，不一致说明口径被改动。 */
     fun mixedWeightsBalanced(): Boolean {
-        return Math.abs(mixedChangeWeight + mixedStrokeWeight - 1.0) <= 1e-9
+        return Math.abs(WeightConvention.MIXED_CHANGE_WEIGHT + WeightConvention.MIXED_STROKE_WEIGHT - 1.0) <= 1e-9
     }
 
     /** 默认 TopK 排序：调用方未给数目时按常量默认值取前列。 */
@@ -155,8 +149,8 @@ class OracleboneWeightHost {
                 rank = 0
             )
             WeightScheme.MIXED -> {
-                val changePart = change * mixedChangeWeight
-                val strokePart = stroke * mixedStrokeWeight
+                val changePart = change * WeightConvention.MIXED_CHANGE_WEIGHT
+                val strokePart = stroke * WeightConvention.MIXED_STROKE_WEIGHT
                 WeightRanked(
                     entry = entry,
                     scheme = scheme,

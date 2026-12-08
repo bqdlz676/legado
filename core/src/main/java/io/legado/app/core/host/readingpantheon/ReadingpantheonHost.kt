@@ -132,6 +132,7 @@ class ReadingpantheonHost {
         rawOculus = oculusMm
 
         recomputeGrandeur()
+        val wasUnbalanced = unbalanced
         unbalanced = oculusKnown && oculusMm > OCULUS_BIG && nicheCount < NICHE_FEW
         when {
             clamped -> {
@@ -139,9 +140,13 @@ class ReadingpantheonHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingpantheonMark.CLAMPED
             }
-            unbalanced -> {
+            unbalanced && !wasUnbalanced -> {
                 degraded = true
                 stats = stats.copy(unbalancedCount = stats.unbalancedCount + 1)
+                lastMark = ReadingpantheonMark.UNBALANCED
+            }
+            unbalanced -> {
+                degraded = true
                 lastMark = ReadingpantheonMark.UNBALANCED
             }
             else -> lastMark = ReadingpantheonMark.PLAIN
@@ -178,6 +183,7 @@ class ReadingpantheonHost {
         rawOculus = d
 
         recomputeGrandeur()
+        val wasUnbalanced = unbalanced
         unbalanced = oculusMm > OCULUS_BIG && nicheCount < NICHE_FEW
         when {
             clamped -> {
@@ -185,9 +191,13 @@ class ReadingpantheonHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingpantheonMark.CLAMPED
             }
-            unbalanced -> {
+            unbalanced && !wasUnbalanced -> {
                 degraded = true
                 stats = stats.copy(unbalancedCount = stats.unbalancedCount + 1)
+                lastMark = ReadingpantheonMark.UNBALANCED
+            }
+            unbalanced -> {
+                degraded = true
                 lastMark = ReadingpantheonMark.UNBALANCED
             }
             else -> lastMark = ReadingpantheonMark.PLAIN

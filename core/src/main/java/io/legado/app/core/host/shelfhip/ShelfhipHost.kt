@@ -105,6 +105,9 @@ class ShelfhipHost {
     /** 降级置位：发生过 clamped / needsSegment 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
+    /** 分段边沿记忆：仅 false→true 新进入分段累计 segmentCount，延续态后续事件只回读不重复累计。 */
+    private var wasSegment: Boolean = false
+
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: ShelfhipEvent): HipState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -139,19 +142,20 @@ class ShelfhipHost {
 
         recomputeResist()
         needsSegment = bendResist < SEGMENT_GATE
+        if (needsSegment) degraded = true
+        if (needsSegment && !wasSegment) {
+            stats = stats.copy(segmentCount = stats.segmentCount + 1)
+        }
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfhipMark.CLAMPED
             }
-            needsSegment -> {
-                degraded = true
-                stats = stats.copy(segmentCount = stats.segmentCount + 1)
-                lastMark = ShelfhipMark.NEEDS_SEGMENT
-            }
+            needsSegment -> lastMark = ShelfhipMark.NEEDS_SEGMENT
             else -> lastMark = ShelfhipMark.PLAIN
         }
+        wasSegment = needsSegment
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
@@ -184,19 +188,20 @@ class ShelfhipHost {
 
         recomputeResist()
         needsSegment = bendResist < SEGMENT_GATE
+        if (needsSegment) degraded = true
+        if (needsSegment && !wasSegment) {
+            stats = stats.copy(segmentCount = stats.segmentCount + 1)
+        }
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfhipMark.CLAMPED
             }
-            needsSegment -> {
-                degraded = true
-                stats = stats.copy(segmentCount = stats.segmentCount + 1)
-                lastMark = ShelfhipMark.NEEDS_SEGMENT
-            }
+            needsSegment -> lastMark = ShelfhipMark.NEEDS_SEGMENT
             else -> lastMark = ShelfhipMark.PLAIN
         }
+        wasSegment = needsSegment
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
@@ -210,6 +215,7 @@ class ShelfhipHost {
         bendResist = 0f
         rawThick = null
         rawLen = null
+        wasSegment = false
         degraded = false
         stage = ShelfhipStage.Empty
         reason = null

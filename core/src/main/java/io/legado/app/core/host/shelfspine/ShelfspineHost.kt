@@ -87,6 +87,9 @@ class ShelfspineHost {
     /** 降级置位：发生过 clamped / hardToFind 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
+    /** 难寻边沿记忆：仅 false→true 新进入难寻累计 hardToFindCount，延续态后续事件只回读不重复累计。 */
+    private var wasHard: Boolean = false
+
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: ShelfspineEvent): SpineState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -122,19 +125,20 @@ class ShelfspineHost {
 
         recomputeRec()
         hardToFind = recognizability < HARD_FIND
+        if (hardToFind) degraded = true
+        if (hardToFind && !wasHard) {
+            stats = stats.copy(hardToFindCount = stats.hardToFindCount + 1)
+        }
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfspineMark.CLAMPED
             }
-            hardToFind -> {
-                degraded = true
-                stats = stats.copy(hardToFindCount = stats.hardToFindCount + 1)
-                lastMark = ShelfspineMark.HARDFIND
-            }
+            hardToFind -> lastMark = ShelfspineMark.HARDFIND
             else -> lastMark = ShelfspineMark.PLAIN
         }
+        wasHard = hardToFind
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
@@ -147,6 +151,10 @@ class ShelfspineHost {
         // 判据⑥：未设间距时倾角上报被拒，快照保持 Empty。
         if (!gapKnown) {
             return reject()
+        }
+        if (t.isNaN() || t.isInfinite()) {
+            fail("倾角非有限值：$t")
+            return state
         }
 
         // 判据⑤：连续同倾角同间距幂等，早退不改状态。
@@ -163,19 +171,20 @@ class ShelfspineHost {
 
         recomputeRec()
         hardToFind = recognizability < HARD_FIND
+        if (hardToFind) degraded = true
+        if (hardToFind && !wasHard) {
+            stats = stats.copy(hardToFindCount = stats.hardToFindCount + 1)
+        }
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfspineMark.CLAMPED
             }
-            hardToFind -> {
-                degraded = true
-                stats = stats.copy(hardToFindCount = stats.hardToFindCount + 1)
-                lastMark = ShelfspineMark.HARDFIND
-            }
+            hardToFind -> lastMark = ShelfspineMark.HARDFIND
             else -> lastMark = ShelfspineMark.PLAIN
         }
+        wasHard = hardToFind
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
@@ -189,6 +198,7 @@ class ShelfspineHost {
         recognizability = 0f
         rawGap = null
         rawTilt = null
+        wasHard = false
         degraded = false
         stage = ShelfspineStage.Empty
         reason = null

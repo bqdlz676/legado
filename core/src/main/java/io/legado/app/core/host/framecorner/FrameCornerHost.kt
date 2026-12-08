@@ -97,7 +97,7 @@ class FrameCornerHost {
         cornerLen = rawLen
         frameW = rawW
 
-        val ratio = rawLen * PERMILLE / rawW
+        val ratio = (rawLen.toLong() * PERMILLE / rawW).toInt()
         val crowded = ratio > CROWD_AT
         if (crowded) {
             stats = stats.copy(crowdedCount = stats.crowdedCount + 1)
@@ -147,9 +147,9 @@ class FrameCornerHost {
     }
 
     private fun publish(): CornerResult {
-        val ratio = if (frameW == 0) 0 else cornerLen * PERMILLE / frameW
+        val ratio = if (frameW == 0) 0 else (cornerLen.toLong() * PERMILLE / frameW).toInt()
         val crowded = ratio > CROWD_AT
-        val suggestedLen = if (frameW == 0) 0 else frameW * CROWD_AT / PERMILLE
+        val suggestedLen = if (frameW == 0) 0 else (frameW.toLong() * CROWD_AT / PERMILLE).toInt()
         state = CornerResult(
             cornerLen = cornerLen,
             frameW = frameW,

@@ -124,6 +124,10 @@ class MapZoomHost {
             )
             return state
         }
+        if (!dx.isFinite() || !dy.isFinite()) {
+            fail("拖拽增量非有限值：($dx, $dy)")
+            return state
+        }
         val rawX = state.focalX + dx
         val rawY = state.focalY + dy
         val nx = rawX.coerceIn(FOCAL_MIN, FOCAL_MAX)

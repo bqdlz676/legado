@@ -53,8 +53,8 @@ class SailclothStepHost {
      * 狂风档上界用无穷大，注记时由展示层格式化。
      */
     fun classify(windSpeed: Double): SailclothStepModel {
-        if (windSpeed.isNaN()) {
-            return fail(windSpeed, "风速为非数值")
+        if (!windSpeed.isFinite()) {
+            return fail(windSpeed, "风速为非数值或无穷大")
         }
         if (windSpeed < SailclothStepModel.SPEED_MIN) {
             return fail(windSpeed, "风速为负，超出读数范围")

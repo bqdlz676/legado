@@ -62,15 +62,15 @@ class JacketspineHost {
         }
 
         val sheets = input.spineW / input.paperT
-        val reserve = input.paperT * HINGE_STRIPS
-        val spare = input.spineW - reserve
+        val reserve = input.paperT.toLong() * HINGE_STRIPS
+        val spare = input.spineW.toLong() - reserve
         val lineOffset = spare / DIV_SIDE
 
         if (spare <= CREASE_AT) {
             return JacketspineResult.Degraded(
                 sheets = sheets,
-                spare = spare,
-                lineOffset = lineOffset,
+                spare = spare.toInt(),
+                lineOffset = lineOffset.toInt(),
                 reasonKey = KEY_TIGHT,
                 suggestionKey = SUG_CREASE,
                 nowMs = input.nowMs
@@ -78,8 +78,8 @@ class JacketspineHost {
         }
         return JacketspineResult.Ready(
             sheets = sheets,
-            spare = spare,
-            lineOffset = lineOffset,
+            spare = spare.toInt(),
+            lineOffset = lineOffset.toInt(),
             titleKey = KEY_OK_TITLE,
             bodyKey = KEY_OK_BODY,
             nowMs = input.nowMs

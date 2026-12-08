@@ -108,6 +108,10 @@ class SilkBlankHost {
     }
 
     private fun onClear(nowMs: Long): BlankState {
+        if (nowMs < 0) {
+            reject(nowMs)
+            return state
+        }
         state = BlankState(BlankKind.NONE, "", "", 0, 0, 0)
         stage = SilkBlankStage.Empty
         reason = ""

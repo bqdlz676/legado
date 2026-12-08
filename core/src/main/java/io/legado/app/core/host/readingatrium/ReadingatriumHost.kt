@@ -135,6 +135,7 @@ class ReadingatriumHost {
         rawArea = a
         rawRatio = skylightRatio
 
+        val wasGloom = gloom
         recomputeFlux()
         gloom = flux < GLOOM_THRESHOLD
         when {
@@ -143,9 +144,13 @@ class ReadingatriumHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingatriumMark.CLAMPED
             }
-            gloom -> {
+            gloom && !wasGloom -> {
                 degraded = true
                 stats = stats.copy(gloomCount = stats.gloomCount + 1)
+                lastMark = ReadingatriumMark.GLOOM
+            }
+            gloom -> {
+                degraded = true
                 lastMark = ReadingatriumMark.GLOOM
             }
             else -> lastMark = ReadingatriumMark.PLAIN
@@ -180,6 +185,7 @@ class ReadingatriumHost {
         skylightRatio = r.coerceIn(RATIO_MIN, RATIO_MAX)
         rawRatio = r
 
+        val wasGloom = gloom
         recomputeFlux()
         gloom = flux < GLOOM_THRESHOLD
         when {
@@ -188,9 +194,13 @@ class ReadingatriumHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingatriumMark.CLAMPED
             }
-            gloom -> {
+            gloom && !wasGloom -> {
                 degraded = true
                 stats = stats.copy(gloomCount = stats.gloomCount + 1)
+                lastMark = ReadingatriumMark.GLOOM
+            }
+            gloom -> {
+                degraded = true
                 lastMark = ReadingatriumMark.GLOOM
             }
             else -> lastMark = ReadingatriumMark.PLAIN

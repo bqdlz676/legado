@@ -30,6 +30,9 @@ class InkboneglueHost {
         /** 胶份上限（判据①）。 */
         const val GLUE_MAX = 20
 
+        /** 胶份归一满量程：满黏结力对应胶份 20（判据③）。 */
+        const val GLUE_BASE = 20f
+
         /** 水比下限（判据②）。 */
         const val WATER_MIN = 0f
 
@@ -172,7 +175,7 @@ class InkboneglueHost {
 
     /** 黏结力：胶份/20×0.7 + (1 − 水比)×0.3，取 min(1) 后钳到 [0,1]（判据③）。 */
     private fun tackOf(): Float {
-        val gluePart = (glue ?: 0) / 20f * WEIGHT_GLUE
+        val gluePart = (glue ?: 0) / GLUE_BASE * WEIGHT_GLUE
         val waterPart = (1f - water) * WEIGHT_WATER
         val raw = min(1f, gluePart + waterPart)
         return raw.coerceIn(0f, 1f)

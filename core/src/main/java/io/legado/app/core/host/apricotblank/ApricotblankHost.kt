@@ -42,7 +42,6 @@ class ApricotblankHost {
     var stats: ApricotblankStats = ApricotblankStats.Empty
         private set
 
-    private var configured: Boolean = false
 
     /** 事件入口。 */
     fun dispatch(event: BlankEvent): BlankResolution {
@@ -79,7 +78,6 @@ class ApricotblankHost {
                 flowerDiameter = e.flowerDiameter,
                 flowerCount = e.flowerCount,
             )
-            configured = true
             stage = BlankStage.Failed
             return state
         }
@@ -100,7 +98,6 @@ class ApricotblankHost {
                 flowerDiameter = e.flowerDiameter,
                 flowerCount = e.flowerCount,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -121,7 +118,6 @@ class ApricotblankHost {
                 flowerDiameter = 0,
                 flowerCount = e.flowerCount,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -142,7 +138,6 @@ class ApricotblankHost {
                 flowerDiameter = e.flowerDiameter,
                 flowerCount = 0,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -159,7 +154,6 @@ class ApricotblankHost {
             flowerDiameter = e.flowerDiameter,
             flowerCount = e.flowerCount,
         )
-        configured = true
         stage = BlankStage.Ready
         return state
     }
@@ -174,7 +168,6 @@ class ApricotblankHost {
             flowerDiameter = 0,
             flowerCount = 0,
         )
-        configured = false
         stage = BlankStage.Empty
         reasonCode = 0
         lastMark = BlankMark.READY

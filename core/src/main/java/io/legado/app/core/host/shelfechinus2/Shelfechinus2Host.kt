@@ -137,6 +137,7 @@ class Shelfechinus2Host {
 
         recomputeCushion()
         bulbous = flare > BULBOUS_ABOVE
+        // bulbous 由外张量单字段决定，膨鼓计数收口 onSetFlare；瓣数事件只回读标记与置降级，不重复累计。
         when {
             clamped -> {
                 degraded = true
@@ -145,7 +146,6 @@ class Shelfechinus2Host {
             }
             bulbous -> {
                 degraded = true
-                stats = stats.copy(bulbousCount = stats.bulbousCount + 1)
                 lastMark = Shelfechinus2Mark.BULBOUS
             }
             else -> lastMark = Shelfechinus2Mark.PLAIN

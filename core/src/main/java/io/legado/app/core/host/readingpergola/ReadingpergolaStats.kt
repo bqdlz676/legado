@@ -5,7 +5,7 @@ package io.legado.app.core.host.readingpergola
  * 适用条件：后续壳层接线观测打点只消费 [snapshot]，不参与 Ready/Degraded 判定）。
  *
  * 口径：事件总数 = Host 收到的每一条事件；拒数 = 空态 / Failed 下被挡回的动作；
- * 钳制数 = 架高 / 藤蔓越界；过暗数 = 遮阴度超阈值；幂等数 = 连续相同输入重复事件；
+ * 钳制数 = 架高 / 藤蔓越界；过暗数 = 由不过暗进入过暗的边沿次数（延续过暗的后续事件不重复累计）；幂等数 = 连续相同输入重复事件；
  * 成功数 = 被接受并改了状态的事件。
  */
 data class ReadingpergolaStats(

@@ -139,17 +139,14 @@ class ShelfpulvinusHost {
 
         recomputeCushioning()
         cracked = areaCm2 < CRACKED_GATE
+        if (cracked) degraded = true
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfpulvinusMark.CLAMPED
             }
-            cracked -> {
-                degraded = true
-                stats = stats.copy(crackedCount = stats.crackedCount + 1)
-                lastMark = ShelfpulvinusMark.CRACKED
-            }
+            cracked -> lastMark = ShelfpulvinusMark.CRACKED
             else -> lastMark = ShelfpulvinusMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

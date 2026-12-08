@@ -51,10 +51,10 @@ class GestureswipeHost {
         private set
 
     /** 最小有效位移（px），默认 30。 */
-    private var minDistancePx: Float = 30.0F
+    private var minDistancePx: Float = DEFAULT_MIN_DISTANCE_PX
 
     /** 最小有效速度（px / ms），默认 0.2。 */
-    private var minVelocityPxPerMs: Float = 0.2F
+    private var minVelocityPxPerMs: Float = DEFAULT_MIN_VELOCITY_PX
 
     /** 累积采样点（首末两点参与分析）。 */
     private val points: MutableList<SwipePoint> = mutableListOf()
@@ -62,7 +62,8 @@ class GestureswipeHost {
     /** 是否完成过至少一次成功分析。 */
     private var analyzedOnce: Boolean = false
 
-    /** 事件入口。 */
+    /** 事件入口：先累计事件总数，再按封闭集合分发到采样 / 配置 / 分析 / 复位。
+     * 为什么单设入口：壳层只发事件不直改采样点列表与阈值，保证各类动作共用同一计数口径。 */
     fun dispatch(event: SwipeEvent): SwipeState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -187,8 +188,8 @@ class GestureswipeHost {
         )
         points.clear()
         analyzedOnce = false
-        minDistancePx = 30.0F
-        minVelocityPxPerMs = 0.2F
+        minDistancePx = DEFAULT_MIN_DISTANCE_PX
+        minVelocityPxPerMs = DEFAULT_MIN_VELOCITY_PX
         stage = SwipeStage.Empty
         reason = ""
         lastMark = SwipeMark.PLAIN
@@ -208,4 +209,12 @@ class GestureswipeHost {
 
     /** 内部采样点：坐标 Int，时刻 nowMs 入参。 */
     private data class SwipePoint(val x: Int, val y: Int, val timeMs: Long)
+
+    private companion object {
+        /** 默认最小有效位移（px）；字段初值与复位回退共用同一口径。 */
+        const val DEFAULT_MIN_DISTANCE_PX: Float = 30.0F
+
+        /** 默认最小有效速度（px / ms）；字段初值与复位回退共用同一口径。 */
+        const val DEFAULT_MIN_VELOCITY_PX: Float = 0.2F
+    }
 }

@@ -141,10 +141,9 @@ class BahnBlankHost {
         )
     }
 
-    // 极小托底：NaN 或小于保底值回保底值；负值同按保底处理，不保留负尺寸。
+    // 极小托底：NaN、无穷或小于保底值（含负值）一律回保底值；本方法只托底，钳顶归 sanitizeDim，不保留负尺寸/无穷。
     private fun floorDim(value: Double, floor: Double): Double {
-        if (value.isNaN() || value < floor) return floor
-        if (value.isInfinite()) return BahnBlankInput.OVERLOAD_WIDTH
+        if (value.isNaN() || value.isInfinite() || value < floor) return floor
         return value
     }
 

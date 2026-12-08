@@ -75,6 +75,9 @@ class ReadingloggiaHost {
     /** 当前出挑（钳制后）。 */
     private var eave: Float = EAVE_MIN
 
+    /** 当前飘雨标记（快照回读；记忆前值供边沿收口，避免同态二次累计）。 */
+    private var splashed: Boolean = false
+
     /** 上一条原始开间；用于判据⑤幂等比对。 */
     private var lastRawBay: Float? = null
 
@@ -111,15 +114,21 @@ class ReadingloggiaHost {
         lastRawBay = w
         lastRawEave = eave
 
+        val wasSplashed = splashed
+        splashed = computeRainReady() < SPLASHED_THRESHOLD
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = LoggiaMark.CLAMPED
             }
-            computeRainReady() < SPLASHED_THRESHOLD -> {
+            splashed && !wasSplashed -> {
                 degraded = true
                 stats = stats.copy(splashedCount = stats.splashedCount + 1)
+                lastMark = LoggiaMark.SPLASHED
+            }
+            splashed -> {
+                degraded = true
                 lastMark = LoggiaMark.SPLASHED
             }
             idempotent -> {
@@ -153,15 +162,21 @@ class ReadingloggiaHost {
         lastRawBay = bay
         lastRawEave = o
 
+        val wasSplashed = splashed
+        splashed = computeRainReady() < SPLASHED_THRESHOLD
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = LoggiaMark.CLAMPED
             }
-            computeRainReady() < SPLASHED_THRESHOLD -> {
+            splashed && !wasSplashed -> {
                 degraded = true
                 stats = stats.copy(splashedCount = stats.splashedCount + 1)
+                lastMark = LoggiaMark.SPLASHED
+            }
+            splashed -> {
+                degraded = true
                 lastMark = LoggiaMark.SPLASHED
             }
             idempotent -> {
@@ -181,6 +196,7 @@ class ReadingloggiaHost {
         baySet = false
         lastRawBay = null
         lastRawEave = null
+        splashed = false
         degraded = false
         stage = LoggiaStage.Empty
         reason = null
@@ -217,7 +233,7 @@ class ReadingloggiaHost {
         state = LoggiaState(
             spec = LoggiaSpec(bayWidthDp = bay, eaveOverhangDp = eave),
             rainReady = ready,
-            splashed = ready < SPLASHED_THRESHOLD,
+            splashed = splashed,
         )
         return state
     }

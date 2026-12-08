@@ -124,9 +124,9 @@ class ReadingdiploisHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
+        // 局促归属架宽维度：层数事件只回读快照标记，不重复累计局促计数，避免同态双计。
         if (cramped) {
             degraded = true
-            stats = stats.copy(crampedCount = stats.crampedCount + 1)
         }
         lastMark = when {
             cramped -> ReadingdiploisMark.CRAMPED

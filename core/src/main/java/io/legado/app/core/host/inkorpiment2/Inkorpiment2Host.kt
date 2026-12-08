@@ -128,6 +128,9 @@ class Inkorpiment2Host(initial: OrpimentSpec) {
     }
 
     private fun onSetGlue(g: Float): OrpimentState {
+        if (!g.isFinite()) {
+            return invalid()
+        }
         // 判据⑤：连续同胶比幂等，早退不改状态。
         val idempotent = rawGlue != null && rawGlue == g
         if (idempotent) {

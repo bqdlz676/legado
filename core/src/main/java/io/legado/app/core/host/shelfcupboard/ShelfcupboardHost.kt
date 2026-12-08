@@ -163,6 +163,7 @@ class ShelfcupboardHost {
         rawShelf = n
 
         recomputeDoor()
+        // doubleDoor 由柜宽单字段分档决定，双开计数收口 onSetWidth；层数事件只回读标记与置降级，不重复累计。
         when {
             clamped -> {
                 degraded = true
@@ -171,7 +172,6 @@ class ShelfcupboardHost {
             }
             doubleDoor -> {
                 degraded = true
-                stats = stats.copy(doubleDoorCount = stats.doubleDoorCount + 1)
                 lastMark = ShelfcupboardMark.DOOR_DOUBLE
             }
             else -> lastMark = ShelfcupboardMark.PLAIN

@@ -86,6 +86,9 @@ class Shelfantefix2Host {
     /** 降级置位：发生过 clamped / leaking 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
+    /** 渗漏边沿记忆：仅 false→true 新进入渗漏累计 leakingCount，延续态后续事件只回读不重复累计。 */
+    private var wasLeaking: Boolean = false
+
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: Shelfantefix2Event): Antefix2State {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -117,8 +120,11 @@ class Shelfantefix2Host {
         val leaking = leakingOf()
         if (leaking) {
             degraded = true
-            stats = stats.copy(leakingCount = stats.leakingCount + 1)
+            if (!wasLeaking) {
+                stats = stats.copy(leakingCount = stats.leakingCount + 1)
+            }
         }
+        wasLeaking = leaking
         lastMark = when {
             leaking -> Shelfantefix2Mark.LEAKING
             clamped -> Shelfantefix2Mark.CLAMPED
@@ -147,8 +153,11 @@ class Shelfantefix2Host {
         val leaking = tileSet && leakingOf()
         if (leaking) {
             degraded = true
-            stats = stats.copy(leakingCount = stats.leakingCount + 1)
+            if (!wasLeaking) {
+                stats = stats.copy(leakingCount = stats.leakingCount + 1)
+            }
         }
+        wasLeaking = leaking
         lastMark = if (leaking) Shelfantefix2Mark.LEAKING else Shelfantefix2Mark.PLAIN
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
@@ -179,6 +188,7 @@ class Shelfantefix2Host {
         fixedSet = false
         rawTile = null
         rawFixed = null
+        wasLeaking = false
         degraded = false
         reason = null
         stage = Shelfantefix2Stage.Empty

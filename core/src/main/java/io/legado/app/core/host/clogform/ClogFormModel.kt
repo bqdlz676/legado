@@ -59,6 +59,12 @@ object ClogFormSpec {
     const val BOARD_THICKNESS = 8.0
     /** 屐齿对数：传统木屐前一后一共两齿，接触面积与齿体体积皆按双齿折算。 */
     const val TOOTH_PAIR_COUNT = 2
+
+    /** 板型紧凑档上限（毫米）：短于此值归紧凑，长身标准按屐长归三档。 */
+    const val BOARD_CLASS_SHORT = 150.0
+
+    /** 板型标准档上限（毫米）：介于紧凑上限与此值之间归标准，超出归长身。 */
+    const val BOARD_CLASS_STANDARD = 280.0
 }
 
 /** 校验器：纯函数，三参依次过四道闸；顺序写死，先拦非有限值，再拦负值，最后比区间。 */

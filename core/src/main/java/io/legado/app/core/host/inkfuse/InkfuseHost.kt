@@ -125,9 +125,4 @@ class InkfuseHost {
         val maxX: Int,
         val maxY: Int,
     )
-
-    companion object {
-        /** 空笔画原因码。 */
-        const val REASON_EMPTY: String = "EMPTY_STROKE"
-    }
 }

@@ -64,10 +64,10 @@ class WhitenessWeightHost {
         return state
     }
 
-    /** 逐条查度量：NaN 与负值都视为缺失，归一化无法在缺失值上成立。 */
+    /** 逐条查度量：非有限值与负值都视为缺失，归一化无法在缺失值上成立。 */
     private fun hasInvalidRecord(records: List<WhitenessWeightRecord>): Boolean {
         for (record in records) {
-            if (record.yieldRate.isNaN() || record.coalTons.isNaN()) return true
+            if (!record.yieldRate.isFinite() || !record.coalTons.isFinite()) return true
             if (record.yieldRate < 0.0 || record.coalTons < 0.0) return true
         }
         return false

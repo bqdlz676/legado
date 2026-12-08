@@ -75,7 +75,7 @@ class ReadingtholosHost {
         val clamped = n != clampedColumns
         columns = clampedColumns
         columnsSet = true
-        evaluate(clamped)
+        evaluate(clamped, countConfining = false)
     }
 
     private fun onSetDiameter(v: Float) {
@@ -95,7 +95,7 @@ class ReadingtholosHost {
         val clamped = v != clampedDiameter
         diameter = clampedDiameter
         diameterSet = true
-        evaluate(clamped)
+        evaluate(clamped, countConfining = true)
     }
 
     private fun onReset() {
@@ -109,8 +109,8 @@ class ReadingtholosHost {
         state = TholosState(TholosSpec(0, 0f), openness = 0f, confining = false)
     }
 
-    /** 规格齐套后落定快照；柱数未设则回 Empty。 */
-    private fun evaluate(clamped: Boolean) {
+    /** 规格齐套后落定快照；柱数未设则回 Empty。[countConfining] 为 true 才在幽闭态累计，柱数事件只回读标记。 */
+    private fun evaluate(clamped: Boolean, countConfining: Boolean) {
         if (!columnsSet || !diameterSet) {
             stage = TholosStage.Empty
             reason = null
@@ -124,7 +124,7 @@ class ReadingtholosHost {
         val degraded = clamped || confining
         stats = stats.copy(
             clampedCount = stats.clampedCount + if (clamped) 1 else 0,
-            confiningCount = stats.confiningCount + if (confining) 1 else 0,
+            confiningCount = stats.confiningCount + if (confining && countConfining) 1 else 0,
             settleCount = stats.settleCount + 1,
         )
         stage = if (degraded) TholosStage.Degraded else TholosStage.Ready

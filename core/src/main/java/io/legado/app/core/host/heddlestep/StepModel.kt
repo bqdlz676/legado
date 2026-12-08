@@ -58,7 +58,7 @@ data class StepModel(
      * 零值单独成码，便于上游区分“停车”与“脏数据”。
      */
     fun validate(): StepCode {
-        if (picksPerMin.isNaN()) {
+        if (!picksPerMin.isFinite()) {
             return StepCode.NAN_RPM
         }
         if (picksPerMin < 0.0) {
@@ -77,7 +77,7 @@ data class StepModel(
      */
     fun diagnostics(): List<StepCode> {
         val hits = mutableListOf<StepCode>()
-        if (picksPerMin.isNaN()) {
+        if (!picksPerMin.isFinite()) {
             hits.add(StepCode.NAN_RPM)
         }
         if (!picksPerMin.isNaN() && picksPerMin < 0.0) {

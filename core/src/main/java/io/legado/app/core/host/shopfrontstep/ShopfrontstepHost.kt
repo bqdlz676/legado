@@ -9,11 +9,11 @@ package io.legado.app.core.host.shopfrontstep
  */
 object ShopfrontstepHost {
 
-    /** 摊档指标阶边界（含下界），与 [MarketTier] 顺序一一对应。 */
-    private val stallBounds = listOf(1, 21, 81, 301, 801)
+    /** 摊档指标阶边界（含下界），与 [MarketTier] 顺序一一对应，取自枚举下界。 */
+    private val stallBounds = MarketTier.entries.map { it.minStalls }
 
-    /** 客流指标阶边界（含下界，人次/日），与阶序一一对应。 */
-    private val visitorBounds = listOf(1, 501, 2001, 8001, 30001)
+    /** 客流指标阶边界（含下界，人次/日），与阶序一一对应，取自枚举下界。 */
+    private val visitorBounds = MarketTier.entries.map { it.minVisitors }
 
     /**
      * 旧称/俗名归属表（写死，不接外部词库）。
@@ -117,7 +117,7 @@ object ShopfrontstepHost {
 
     /**
      * 导出五阶边界表：上一阶下界减一为本阶上界，都会市无上界记 null。
-     * 边界表与 [stallBounds]、[visitorBounds] 同源，改口径只需改两处常量。
+     * 边界表与 [stallBounds]、[visitorBounds] 同源，均取自 [MarketTier] 枚举下界，改口径只需改枚举一处。
      */
     fun boundaries(): List<TierBoundary> {
         val list = ArrayList<TierBoundary>()

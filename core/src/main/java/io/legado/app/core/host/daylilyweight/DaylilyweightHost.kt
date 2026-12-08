@@ -45,7 +45,6 @@ class DaylilyweightHost {
     var stats: DaylilyweightStats = DaylilyweightStats.Empty
         private set
 
-    private var configured: Boolean = false
 
     /**
      * 事件入口。
@@ -85,13 +84,12 @@ class DaylilyweightHost {
                 thresholdDepth = 0,
                 suggestedDepth = 0,
             )
-            configured = true
             stage = WeightStage.Empty
             return state
         }
-        val thresholdDepth = e.paperThickness * SAFE_NUMERATOR / SAFE_DENOMINATOR
+        val thresholdDepth = (e.paperThickness.toLong() * SAFE_NUMERATOR / SAFE_DENOMINATOR).toInt()
         val pierced = e.pressDepth > thresholdDepth
-        val reliefHeight = e.pressDepth * CONVEX_NUMERATOR / CONVEX_DENOMINATOR
+        val reliefHeight = (e.pressDepth.toLong() * CONVEX_NUMERATOR / CONVEX_DENOMINATOR).toInt()
         val suggestedRaw = if (pierced) thresholdDepth else e.pressDepth
         val suggestedDepth = if (pierced) {
             if (suggestedRaw < SUGGEST_FLOOR) SUGGEST_FLOOR else suggestedRaw
@@ -118,7 +116,6 @@ class DaylilyweightHost {
                 thresholdDepth = thresholdDepth,
                 suggestedDepth = suggestedDepth,
             )
-            configured = true
             stage = WeightStage.Degraded
             return state
         }
@@ -138,7 +135,6 @@ class DaylilyweightHost {
             thresholdDepth = thresholdDepth,
             suggestedDepth = suggestedDepth,
         )
-        configured = true
         stage = WeightStage.Ready
         return state
     }
@@ -156,7 +152,6 @@ class DaylilyweightHost {
             thresholdDepth = 0,
             suggestedDepth = 0,
         )
-        configured = false
         stage = WeightStage.Empty
         reasonCode = 0
         lastMark = WeightMark.READY

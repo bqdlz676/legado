@@ -123,7 +123,7 @@ class ReadingexhedraHost {
         rawSeats = n
 
         recomputeQuiet()
-        // 喧杂由人均廊深闸门判定：座数事件只回读快照标记，不重复累计喧杂计数，避免同态双计。
+        // 喧杂归属廊深维度：座数事件只回读快照标记，不重复累计喧杂计数，避免同态双计。
         noisy = perSeat() < NOISY_GATE
         when {
             clamped -> {
@@ -133,7 +133,6 @@ class ReadingexhedraHost {
             }
             noisy -> {
                 degraded = true
-                stats = stats.copy(noisyCount = stats.noisyCount + 1)
                 lastMark = ReadingexhedraMark.NOISY
             }
             else -> lastMark = ReadingexhedraMark.PLAIN

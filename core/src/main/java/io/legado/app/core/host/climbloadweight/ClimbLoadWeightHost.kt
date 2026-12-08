@@ -92,10 +92,10 @@ class ClimbLoadWeightHost {
     /** 逐项查非法：荷载先查、耗竹后查；NaN 与负值同列一码。 */
     private fun detectInvalid(candidates: List<LadderCandidate>): Int {
         for (candidate in candidates) {
-            if (candidate.allowableLoadKg.isNaN() || candidate.allowableLoadKg < 0.0) {
+            if (!candidate.allowableLoadKg.isFinite() || candidate.allowableLoadKg < 0.0) {
                 return WeightErrorCode.LOAD_INVALID
             }
-            if (candidate.bambooUsageKg.isNaN() || candidate.bambooUsageKg < 0.0) {
+            if (!candidate.bambooUsageKg.isFinite() || candidate.bambooUsageKg < 0.0) {
                 return WeightErrorCode.USAGE_INVALID
             }
         }

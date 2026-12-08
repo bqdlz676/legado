@@ -144,7 +144,6 @@ class ReadingodeonHost {
             }
             reverberant -> {
                 degraded = true
-                stats = stats.copy(reverberantCount = stats.reverberantCount + 1)
                 lastMark = ReadingodeonMark.REVERBERANT
             }
             else -> lastMark = ReadingodeonMark.PLAIN

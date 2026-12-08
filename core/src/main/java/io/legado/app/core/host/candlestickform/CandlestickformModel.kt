@@ -58,6 +58,9 @@ object FormLimit {
 
     /** 蜡烛直径相对底盘径的稳定比例上限：蜡烛宽不过底盘约三分之一强，避免头重脚轻。 */
     const val CANDLE_STABLE_RATIO = 0.35
+
+    /** 弱底盘判定角（度）：稳定角低于此值判底盘弱；Host 画像与 Stats 计数共用同一阈值。 */
+    const val WEAK_BASE_ANGLE_DEG = 20.0
 }
 
 /**

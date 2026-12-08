@@ -91,6 +91,9 @@ class ShelfphialeHost {
     /** 降级置位：发生过 clamped / slipping 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
+    /** 易滑边沿记忆：仅 false→true 新进入易滑累计 slippingCount，延续态后续事件只回读不重复累计。 */
+    private var wasSlipping: Boolean = false
+
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: ShelfphialeEvent): PhialeState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -120,10 +123,11 @@ class ShelfphialeHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (slipping) {
-            degraded = true
+        if (slipping) degraded = true
+        if (slipping && !wasSlipping) {
             stats = stats.copy(slippingCount = stats.slippingCount + 1)
         }
+        wasSlipping = slipping
         lastMark = when {
             clamped -> ShelfphialeMark.CLAMPED
             slipping -> ShelfphialeMark.SLIPPING
@@ -157,10 +161,11 @@ class ShelfphialeHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (slipping) {
-            degraded = true
+        if (slipping) degraded = true
+        if (slipping && !wasSlipping) {
             stats = stats.copy(slippingCount = stats.slippingCount + 1)
         }
+        wasSlipping = slipping
         lastMark = when {
             clamped -> ShelfphialeMark.CLAMPED
             slipping -> ShelfphialeMark.SLIPPING
@@ -189,6 +194,7 @@ class ShelfphialeHost {
         depthSet = false
         grip = 0f
         slipping = false
+        wasSlipping = false
         degraded = false
         stage = ShelfphialeStage.Empty
         reason = null

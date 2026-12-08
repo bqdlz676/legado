@@ -80,7 +80,7 @@ class JasmineweightHost {
             stage = WeightStage.Empty
             return state
         }
-        val safeDepth = e.paperThickness * SAFE_FRACTION_NUMERATOR / SAFE_FRACTION_DENOMINATOR
+        val safeDepth = e.paperThickness.toLong() * SAFE_FRACTION_NUMERATOR / SAFE_FRACTION_DENOMINATOR
         val reliefHeight = e.paperThickness - e.pressDepth
         val through = e.pressDepth > safeDepth
         if (through) {
@@ -97,7 +97,7 @@ class JasmineweightHost {
                 paperThickness = e.paperThickness,
                 reliefHeight = reliefHeight,
                 through = true,
-                suggestedDepth = safeDepth,
+                suggestedDepth = safeDepth.toInt(),
             )
             stage = WeightStage.Degraded
             return state
@@ -115,7 +115,7 @@ class JasmineweightHost {
             paperThickness = e.paperThickness,
             reliefHeight = reliefHeight,
             through = false,
-            suggestedDepth = safeDepth,
+            suggestedDepth = safeDepth.toInt(),
         )
         stage = WeightStage.Ready
         return state

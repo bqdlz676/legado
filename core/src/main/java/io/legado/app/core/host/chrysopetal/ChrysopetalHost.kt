@@ -43,7 +43,6 @@ class ChrysopetalHost {
     var stats: ChrysopetalStats = ChrysopetalStats.Empty
         private set
 
-    private var configured: Boolean = false
 
     /** 事件入口。 */
     fun dispatch(event: PetalEvent): PetalResolution {
@@ -79,7 +78,6 @@ class ChrysopetalHost {
                 petalWidth = 0,
                 needReduce = true,
             )
-            configured = true
             stage = PetalStage.Empty
             return state
         }
@@ -99,7 +97,6 @@ class ChrysopetalHost {
                 petalWidth = 0,
                 needReduce = false,
             )
-            configured = true
             stage = PetalStage.Empty
             return state
         }
@@ -125,7 +122,6 @@ class ChrysopetalHost {
                 petalWidth = petalWidth,
                 needReduce = true,
             )
-            configured = true
             stage = PetalStage.Degraded
             return state
         }
@@ -144,7 +140,6 @@ class ChrysopetalHost {
             petalWidth = petalWidth,
             needReduce = false,
         )
-        configured = true
         stage = PetalStage.Ready
         return state
     }
@@ -161,7 +156,6 @@ class ChrysopetalHost {
             petalWidth = 0,
             needReduce = false,
         )
-        configured = false
         stage = PetalStage.Empty
         reasonCode = 0
         lastMark = PetalMark.READY

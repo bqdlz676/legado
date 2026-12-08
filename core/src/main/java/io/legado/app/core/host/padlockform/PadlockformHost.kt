@@ -166,7 +166,7 @@ class PadlockformHost {
         // 互开率取倒数；组合数已由上游保证大于零，这里仍留零值保护。
         val rate = if (combo > 0) 1.0 / combo else 0.0
         // 插入深度：锁宽按簧片层数摊分，整数商丢弃不足一层的零头。
-        val depth = e.bodyWidth * e.springCount / (e.springCount + 1)
+        val depth = (e.bodyWidth.toLong() * e.springCount / (e.springCount + 1)).toInt()
         // 破坏力矩走 Long 中间量防溢出，再触顶截断到 TORQUE_CAP。
         val torqueRaw = e.springCount.toLong() * e.toothCount * TORQUE_UNIT
         val torque = if (torqueRaw > TORQUE_CAP) TORQUE_CAP else torqueRaw.toInt()

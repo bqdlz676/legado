@@ -93,8 +93,8 @@ class DanceSleeveFormHost {
     /** 偏差档位：综合幅度越小，两条舞姿越接近，供界面提示“变势大小”。档位只作界面提示，不参与落阶或排序判定。 */
     fun deltaBand(delta: DanceSleeveFormDelta): String = when {
         delta.magnitude <= 0.0 -> "同姿"
-        delta.magnitude < 40.0 -> "小变势"
-        delta.magnitude < 100.0 -> "中变势"
+        delta.magnitude < Bounds.DELTA_BAND_SMALL -> "小变势"
+        delta.magnitude < Bounds.DELTA_BAND_MID -> "中变势"
         else -> "大变势"
     }
 

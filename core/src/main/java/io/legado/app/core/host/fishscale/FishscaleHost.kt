@@ -45,7 +45,6 @@ class FishscaleHost {
     var stats: FishscaleStats = FishscaleStats.Empty
         private set
 
-    private var configured: Boolean = false
 
     /** 事件入口：每条事件先累计 eventTotal，再按 Layout 排布或 Reset 复位；
      *  计数与分流在同一处收口，避免漏计事件或把复位误当成一次排布结论。 */
@@ -85,12 +84,11 @@ class FishscaleHost {
                 needReduce = false,
                 advisedCount = advisedCount,
             )
-            configured = true
             stage = ScaleStage.Empty
             return state
         }
         val slot = e.boardWidth / e.fishCount
-        val fishWidth = slot * THREE / FOUR
+        val fishWidth = (slot.toLong() * THREE / FOUR).toInt()
         val spacing = slot - fishWidth
         val needReduce = spacing < MIN_GAP
         if (needReduce) {
@@ -114,7 +112,6 @@ class FishscaleHost {
                 needReduce = true,
                 advisedCount = advisedCount,
             )
-            configured = true
             stage = ScaleStage.Degraded
             return state
         }
@@ -135,7 +132,6 @@ class FishscaleHost {
             needReduce = false,
             advisedCount = advisedCount,
         )
-        configured = true
         stage = ScaleStage.Ready
         return state
     }
@@ -154,7 +150,6 @@ class FishscaleHost {
             needReduce = false,
             advisedCount = 0,
         )
-        configured = false
         stage = ScaleStage.Empty
         reasonCode = 0
         lastMark = ScaleMark.READY

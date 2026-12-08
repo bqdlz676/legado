@@ -39,7 +39,7 @@ class ChalkTintHost {
 
     /** 综合釉色分：白垩 0.5，水洗 0.3，罩色 0.2。 */
     fun score(): Double =
-        0.5 * (model.chalk / 10.0) + 0.3 * (model.wash / 2.0) + 0.2 * model.tint
+        0.5 * (model.chalk / CHALK_BASE) + 0.3 * (model.wash / WASH_BASE) + 0.2 * model.tint
 
     /** 当前不可变状态。 */
     fun state(): ChalkTintModel = model
@@ -181,10 +181,14 @@ class ChalkTintHost {
         private const val CHALK_MIN: Double = 0.0
         /** 白垩分量区间上界。 */
         private const val CHALK_MAX: Double = 10.0
+        /** 白垩归一满量程：10.0 时白垩项满额（判据③）。 */
+        private const val CHALK_BASE: Double = 10.0
         /** 水洗分量区间下界。 */
         private const val WASH_MIN: Double = 0.0
         /** 水洗分量区间上界。 */
         private const val WASH_MAX: Double = 2.0
+        /** 水洗归一满量程：2.0 时水洗项满额（判据③）。 */
+        private const val WASH_BASE: Double = 2.0
         /** 罩色分量区间下界。 */
         private const val TINT_MIN: Double = 0.0
         /** 罩色分量区间上界。 */

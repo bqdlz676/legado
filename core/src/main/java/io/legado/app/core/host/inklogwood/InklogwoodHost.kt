@@ -29,6 +29,9 @@ class InklogwoodHost {
     private companion object {
         const val STEEPS_MIN = 0
         const val STEEPS_MAX = 12
+
+        /** 浸出次数归一满量程：12 次时浸出项满额（判据③）。 */
+        const val STEEPS_BASE = 12f
         const val IRON_LOWER = 0f
         const val IRON_UPPER = 1f
         const val GREY_LIMIT = 0.7f
@@ -126,7 +129,7 @@ class InklogwoodHost {
     }
 
     private fun depth(s: Int, i: Float): Float {
-        val raw = s / 12f * 0.65f + i * 0.35f
+        val raw = s / STEEPS_BASE * 0.65f + i * 0.35f
         return min(1f, raw).coerceIn(0f, 1f)
     }
 

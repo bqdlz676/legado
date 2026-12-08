@@ -7,11 +7,11 @@ package io.legado.app.core.host.watchpostweight
  */
 object WatchpostWeightHost {
 
-    /** 校验单条线路：标识非空，距离与时延非 NaN 且不为负。 */
+    /** 校验单条线路：标识非空，距离与时延为有限值且不为负。 */
     private fun isValid(route: WeightRoute): Boolean {
         if (route.id.isBlank()) return false
-        if (route.distanceKm.isNaN() || route.distanceKm < 0.0) return false
-        if (route.delaySeconds.isNaN() || route.delaySeconds < 0.0) return false
+        if (!route.distanceKm.isFinite() || route.distanceKm < 0.0) return false
+        if (!route.delaySeconds.isFinite() || route.delaySeconds < 0.0) return false
         return true
     }
 
@@ -127,8 +127,8 @@ object WatchpostWeightHost {
     /** 线路健全度标签：合法为"可用"，非法标注具体短板，供排障直接读。 */
     fun sanityLabel(route: WeightRoute): String {
         if (route.id.isBlank()) return "标识缺失"
-        if (route.distanceKm.isNaN() || route.distanceKm < 0.0) return "距离非法"
-        if (route.delaySeconds.isNaN() || route.delaySeconds < 0.0) return "时延非法"
+        if (!route.distanceKm.isFinite() || route.distanceKm < 0.0) return "距离非法"
+        if (!route.delaySeconds.isFinite() || route.delaySeconds < 0.0) return "时延非法"
         return "可用"
     }
 

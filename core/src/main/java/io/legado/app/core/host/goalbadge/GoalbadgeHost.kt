@@ -43,7 +43,6 @@ class GoalbadgeHost {
     private var lastNewly: List<BadgeId> = emptyList()
     private var evaluations: Int = 0
     private var hasInvalid: Boolean = false
-    private var hasClamped: Boolean = false
     private val recorder = GoalbadgeStatsRecorder()
 
     private val defs: List<BadgeDef> = listOf(
@@ -90,7 +89,6 @@ class GoalbadgeHost {
         }
         if (clamped) {
             recorder.recordClamped()
-            hasClamped = true
         }
         val newly = mutableListOf<BadgeId>()
         for (def in defs) {
@@ -117,7 +115,6 @@ class GoalbadgeHost {
         lastNewly = emptyList()
         evaluations = 0
         hasInvalid = false
-        hasClamped = false
         return BadgeResult(state(), GoalbadgeMark.OK, null)
     }
 

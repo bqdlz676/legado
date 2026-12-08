@@ -18,7 +18,7 @@ class SolarBlankHost {
     fun resolve(samples: List<BlankSample>): BlankSafeResult {
         val diagnosis = diagnose(samples)
         val category = categoryOf(diagnosis)
-        val valid = samples.filter { !it.altitude.isNaN() }
+        val valid = samples.filter { it.altitude.isFinite() }
         val maxAltitude = if (valid.isEmpty()) Double.NaN else valid.maxOf { it.altitude }
         val dayLength = dayLengthOf(samples, valid, category)
         val fallback = category != BlankCategory.NORMAL
@@ -37,7 +37,7 @@ class SolarBlankHost {
      * 标志位与最终类别解耦，便于测试单独核对每一类判据。
      */
     fun diagnose(samples: List<BlankSample>): BlankDiagnosis {
-        val valid = samples.filter { !it.altitude.isNaN() }
+        val valid = samples.filter { it.altitude.isFinite() }
         val allNan = samples.isNotEmpty() && valid.isEmpty()
         val polarDay = valid.isNotEmpty() && valid.all { it.altitude > 0.0 }
         val polarNight = valid.isNotEmpty() && valid.all { it.altitude < polarNightThreshold }

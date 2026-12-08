@@ -46,7 +46,6 @@ class CassiaformHost {
     var stats: CassiaformStats = CassiaformStats.Empty
         private set
 
-    private var configured: Boolean = false
 
     /** 事件入口。 */
     fun dispatch(event: FormEvent): FormResolution {
@@ -87,7 +86,6 @@ class CassiaformHost {
                 baseSpan = BASE_SPAN,
                 advisedCount = DEFAULT_SEED_COUNT,
             )
-            configured = true
             stage = FormStage.Empty
             return state
         }
@@ -112,7 +110,6 @@ class CassiaformHost {
                 baseSpan = BASE_SPAN,
                 advisedCount = e.seedCount,
             )
-            configured = true
             stage = FormStage.Empty
             return state
         }
@@ -146,7 +143,6 @@ class CassiaformHost {
                 baseSpan = BASE_SPAN,
                 advisedCount = advisedCount,
             )
-            configured = true
             stage = FormStage.Degraded
             return state
         }
@@ -167,7 +163,6 @@ class CassiaformHost {
             baseSpan = BASE_SPAN,
             advisedCount = advisedCount,
         )
-        configured = true
         stage = FormStage.Ready
         return state
     }
@@ -186,7 +181,6 @@ class CassiaformHost {
             baseSpan = BASE_SPAN,
             advisedCount = 0,
         )
-        configured = false
         stage = FormStage.Empty
         reasonCode = 0
         lastMark = FormMark.READY
