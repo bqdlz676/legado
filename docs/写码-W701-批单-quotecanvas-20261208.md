@@ -30,7 +30,9 @@
 ## DUP
 - 无重复改造：quotecanvas 为新建包，未复用或改动 Legado 既有排版层文件；无旧格式兼容层。
 
-## RECEIPT / CI / OUT
+## RECEIPT
 - RECEIPT：12 生产件 + 3 测试件全部落盘，路径见回报清单；本地未编译（禁本地编译）。
+## CI
 - CI：待云端 CI 编译与单测回归；本单不提供 CI 结果，红则回仓修红。
+## OUT
 - OUT：产物仅上述 Kotlin 文件与本批单；无 APK、无资源文件、无系统侧改动。

@@ -29,7 +29,9 @@
 - 不依赖既有 UI/渲染层；仅 column 包被 flow 包单向引用，无环。
 - 与 Legado 原排版引擎无代码复用，仅对齐其分章分页的数值职责。
 
-## RECEIPT / CI / OUT
+## RECEIPT
 - RECEIPT：12 生产件 + 3 测试 + 本批单全部新建落盘；未改既有文件。
+## CI
 - CI：禁本地编译，编译只走云端 CI；本单未跑 gradlew/gradle/javac/kotlinc，未执行 git 命令。
+## OUT
 - OUT：测试断言条数与文件行数见调度回报；未落盘项无。

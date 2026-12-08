@@ -21,7 +21,9 @@
 ## DUP
 - 与既有 core 包无同名类；新增类全部置于 fontfallback 子包隔离，不产生重复定义。
 
-## RECEIPT / CI / OUT
+## RECEIPT
 - RECEIPT：落盘后由验收层逐字对照本批单与源文件，三道断言齐备方可通过。
+## CI
 - CI：禁本地编译，编译只走云端 CI；本批不含 gradlew/gradle/javac/kotlinc/git 调用。
+## OUT
 - OUT：无磁盘产物读取；输出仅为上述 12 个 Kotlin 源文件、3 个测试与本批单。

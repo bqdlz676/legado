@@ -200,3 +200,7 @@ winner 迁移：序列一 `0 → 1 → 0 → 1`（切换累计 3）；序列二 
 未验证: 未本地编译（禁本地编译，红绿等 CI）
 state: 待验
 RECEIPT: 12 文件 + 1 报告
+
+DUP: 三包与既有 host 包无复用；未保留旧格式兼容层。
+CI: 云端 CI 绿红待回填；本单未本地编译，禁 gradlew/gradle/javac/kotlinc。
+OUT: 9 生产件（Model/Host/Stats ×3）+ 3 测试件 + 本批单（合计 12 代码文件）。
