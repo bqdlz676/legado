@@ -59,7 +59,7 @@ class LongtableformHostTest {
         assertEquals(FormReason.LENGTH_ZERO, h.state.reason)
         assertEquals(FormStage.Empty, h.stage)
         assertEquals(0.0, h.state.areaMm2, 1e-6)
-        assertEquals(0, h.state.deflectionMm, 1e-6)
+        assertEquals(0.0, h.state.deflectionMm, 1e-6)
     }
 
     @Test
@@ -75,9 +75,9 @@ class LongtableformHostTest {
         val h = host()
         inspect(h, 1200.0, 600.0, 0.0)
         assertEquals(FormReason.THICK_ZERO, h.state.reason)
-        assertEquals(0, h.state.momentInertia, 1e-6)
-        assertEquals(0, h.state.deflectionMm, 1e-6)
-        assertEquals(0, h.state.spanThickRatio, 1e-6)
+        assertEquals(0.0, h.state.momentInertia, 1e-6)
+        assertEquals(0.0, h.state.deflectionMm, 1e-6)
+        assertEquals(0.0, h.state.spanThickRatio, 1e-6)
     }
 
     @Test

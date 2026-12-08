@@ -92,7 +92,7 @@ class SnapchalkstepHostTest {
     }
 
     @Test
-    fun NaN 线径返回非有限错误码() {
+    fun `NaN 线径返回非有限错误码()`() {
         val result = host.classify(Double.NaN)
         assertEquals(SnapchalkstepCode.NON_FINITE, result.errorCode)
     }

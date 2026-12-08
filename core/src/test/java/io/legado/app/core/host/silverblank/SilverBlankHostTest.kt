@@ -40,8 +40,8 @@ class SilverBlankHostTest {
         val h = SilverBlankHost()
         val r = h.diagnose(BlankInput(pageWidth = 100, lineGap = 0, turns = 2, nowMs = 1000L))
         assertTrue(r is BlankResult.Empty)
-        assertEquals(SilverBlankHost.KEY_GAP_INVALID, r.reasonKey)
-        assertEquals(SilverBlankHost.SUG_PICK_GAP, r.suggestionKey)
+        assertEquals(SilverBlankHost.KEY_GAP_INVALID, h.reasonOf(r))
+        assertEquals(SilverBlankHost.SUG_PICK_GAP, h.suggestionOf(r))
         assertEquals(1, h.stats().gapInvalidCount)
     }
 
@@ -59,8 +59,8 @@ class SilverBlankHostTest {
         val h = SilverBlankHost()
         val r = h.diagnose(BlankInput(pageWidth = 0, lineGap = 12, turns = 2, nowMs = 1000L))
         assertTrue(r is BlankResult.Empty)
-        assertEquals(SilverBlankHost.KEY_WIDTH_ZERO, r.reasonKey)
-        assertEquals(SilverBlankHost.SUG_ADD_WIDTH, r.suggestionKey)
+        assertEquals(SilverBlankHost.KEY_WIDTH_ZERO, h.reasonOf(r))
+        assertEquals(SilverBlankHost.SUG_ADD_WIDTH, h.suggestionOf(r))
         assertEquals(1, h.stats().widthZeroCount)
     }
 
@@ -69,8 +69,8 @@ class SilverBlankHostTest {
         val h = SilverBlankHost()
         val r = h.diagnose(BlankInput(pageWidth = 100, lineGap = 12, turns = 0, nowMs = 1000L))
         assertTrue(r is BlankResult.Empty)
-        assertEquals(SilverBlankHost.KEY_TURN_ZERO, r.reasonKey)
-        assertEquals(SilverBlankHost.SUG_ADD_TURN, r.suggestionKey)
+        assertEquals(SilverBlankHost.KEY_TURN_ZERO, h.reasonOf(r))
+        assertEquals(SilverBlankHost.SUG_ADD_TURN, h.suggestionOf(r))
         assertEquals(1, h.stats().turnZeroCount)
     }
 
@@ -80,7 +80,7 @@ class SilverBlankHostTest {
         val r = h.diagnose(BlankInput(pageWidth = -3, lineGap = 12, turns = 2, nowMs = 1000L))
         assertTrue(r is BlankResult.Failed)
         assertEquals(SilverBlankHost.CODE_NEGATIVE, (r as BlankResult.Failed).code)
-        assertEquals(SilverBlankHost.KEY_NEGATIVE, r.reasonKey)
+        assertEquals(SilverBlankHost.KEY_NEGATIVE, h.reasonOf(r))
         assertEquals(1, h.stats().failedCount)
     }
 
@@ -98,8 +98,8 @@ class SilverBlankHostTest {
         val h = SilverBlankHost()
         val r = h.diagnose(BlankInput(pageWidth = 8, lineGap = 12, turns = 2, nowMs = 1000L))
         assertTrue(r is BlankResult.Degraded)
-        assertEquals(SilverBlankHost.KEY_LOW_WIDTH, r.reasonKey)
-        assertEquals(SilverBlankHost.SUG_CHECK_RANGE, r.suggestionKey)
+        assertEquals(SilverBlankHost.KEY_LOW_WIDTH, h.reasonOf(r))
+        assertEquals(SilverBlankHost.SUG_CHECK_RANGE, h.suggestionOf(r))
         assertEquals(1, h.stats().degradedCount)
     }
 
@@ -116,7 +116,7 @@ class SilverBlankHostTest {
         val h = SilverBlankHost()
         val r = h.diagnose(BlankInput(pageWidth = 0, lineGap = 0, turns = 2, nowMs = 1000L))
         assertTrue(r is BlankResult.Empty)
-        assertEquals(SilverBlankHost.KEY_GAP_INVALID, r.reasonKey)
+        assertEquals(SilverBlankHost.KEY_GAP_INVALID, h.reasonOf(r))
         assertEquals(0, h.stats().widthZeroCount)
         assertEquals(1, h.stats().gapInvalidCount)
     }
@@ -126,7 +126,7 @@ class SilverBlankHostTest {
         val h = SilverBlankHost()
         val r = h.diagnose(BlankInput(pageWidth = 0, lineGap = 12, turns = 0, nowMs = 1000L))
         assertTrue(r is BlankResult.Empty)
-        assertEquals(SilverBlankHost.KEY_WIDTH_ZERO, r.reasonKey)
+        assertEquals(SilverBlankHost.KEY_WIDTH_ZERO, h.reasonOf(r))
         assertEquals(0, h.stats().turnZeroCount)
         assertEquals(1, h.stats().widthZeroCount)
     }
