@@ -89,8 +89,9 @@ class ArtifactContractTest {
         assertEquals("龙泉剑", content.token)
         assertEquals("龙泉剑", content.headline)
         assertNull(content.phonetic)
-        assertNotNull(content.body)
-        assertNotNull(content.detail)
+        // 空壳兜底不造正文：body / detail 落具体空串，而非仅判非空。
+        assertEquals("", content.body)
+        assertEquals("", content.detail)
         assertTrue(content.actions.isEmpty())
         assertTrue(content.candidates.isEmpty())
         assertEquals(MISSING_SOURCE, content.source)
@@ -105,8 +106,8 @@ class ArtifactContractTest {
             assertEquals(MISSING_SOURCE, content.source)
             assertTrue(content.actions.isEmpty())
             assertTrue(content.candidates.isEmpty())
-            assertNotNull(content.body)
-            assertNotNull(content.detail)
+            assertEquals("", content.body)
+            assertEquals("", content.detail)
         }
     }
 
@@ -141,8 +142,8 @@ class ArtifactContractTest {
         assertEquals(MISSING_SOURCE, content.source)
         assertTrue(content.actions.isEmpty())
         assertTrue(content.candidates.isEmpty())
-        assertNotNull(content.body)
-        assertNotNull(content.detail)
+        assertEquals("", content.body)
+        assertEquals("", content.detail)
 
         // 阈值单点：全包唯一超时阈值常量，值可回读，实现层不得另立第二份。
         assertEquals(5_000L, ArtifactLoadStrategy.LOAD_TIMEOUT_MS)
@@ -215,7 +216,7 @@ class ArtifactContractTest {
         assertTrue(LandscapeStore::class.java.isInterface)
         assertTrue(PlaceStore::class.java.isInterface)
         assertFalse(LandscapeStore::class.java == PlaceStore::class.java)
-        assertNotNull(LandscapeStore::class.java.methods.firstOrNull { it.name == "queryByName" })
-        assertNotNull(PlaceStore::class.java.methods.firstOrNull { it.name == "queryByName" })
+        assertTrue(LandscapeStore::class.java.methods.any { it.name == "queryByName" })
+        assertTrue(PlaceStore::class.java.methods.any { it.name == "queryByName" })
     }
 }
