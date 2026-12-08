@@ -178,4 +178,29 @@ class InkpalecadmiumHostTest {
         val emptySnap = InkpalecadmiumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names cadmium field`() {
+        val h = InkpalecadmiumHost()
+        h.dispatch(InkpalecadmiumEvent.SetCadmium(Float.NaN))
+        assertTrue(h.reason!!.contains("镉黄"))
+    }
+
+    @Test
+    fun `failed reason names white field`() {
+        val h = InkpalecadmiumHost()
+        h.dispatch(InkpalecadmiumEvent.SetCadmium(0.5f))
+        h.dispatch(InkpalecadmiumEvent.SetWhite(Float.NaN))
+        assertTrue(h.reason!!.contains("调白"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkpalecadmiumHost()
+        h.dispatch(InkpalecadmiumEvent.SetCadmium(Float.POSITIVE_INFINITY))
+        h.dispatch(InkpalecadmiumEvent.Reset)
+        assertEquals(InkpalecadmiumStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkpalecadmiumMark.PLAIN, h.lastMark)
+    }
 }
