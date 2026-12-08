@@ -167,4 +167,19 @@ class ReedmouthBlankHostTest {
         assertEquals(0, summary.recoveredCount)
         assertEquals(0, summary.unrecoveredCount)
     }
+
+    @Test
+    fun `lower bound endpoints resolve as ok`() {
+        val r = host.guard(ReedmouthBlankInput.LENGTH_MIN, ReedmouthBlankInput.BORE_MIN, ReedmouthBlankInput.WALL_MIN)
+        assertEquals(ReedmouthBlankStatus.OK, r.status)
+        assertTrue(r.issueFields.isEmpty())
+        assertTrue(r.recovered)
+    }
+
+    @Test
+    fun `upper bound endpoints resolve as ok`() {
+        val r = host.guard(ReedmouthBlankInput.LENGTH_MAX, ReedmouthBlankInput.BORE_MAX, ReedmouthBlankInput.WALL_MAX)
+        assertEquals(ReedmouthBlankStatus.OK, r.status)
+        assertTrue(r.issueFields.isEmpty())
+    }
 }

@@ -128,4 +128,23 @@ class RegexpickHostTest {
         assertEquals(PickStage.Empty, h.stage())
         assertEquals(0, h.state().ranked.size)
     }
+
+    @Test
+    fun `single hit score sits at lower hit boundary`() {
+        val h = host()
+        val r = h.rank(listOf(rule("b", "b")), "abc", 100L)
+        val top = r.ranked.first()
+        assertEquals(1, top.hits)
+        assertEquals(1, top.totalLength)
+        assertEquals(1001L, top.score)
+        assertEquals(PickMark.OK, r.mark)
+    }
+
+    @Test
+    fun `two valid rules both retained in ranked list`() {
+        val h = host()
+        val r = h.rank(listOf(rule("hit", "b"), rule("miss", "x")), "abc", 100L)
+        assertEquals(2, r.ranked.size)
+        assertEquals(0, r.ranked.last().score)
+    }
 }

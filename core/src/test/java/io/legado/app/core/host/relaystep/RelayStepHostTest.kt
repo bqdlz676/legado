@@ -153,4 +153,20 @@ class RelayStepHostTest {
     fun `边界常量为二十五十八十一百`() {
         assertEquals(listOf(20.0, 50.0, 80.0, 100.0), RelayStepHost.boundaries())
     }
+
+    @Test
+    fun `zero urgency stays valid at lower bound`() {
+        val r = RelayStepHost.classify(request(0.0, 1.0))
+        assertTrue(r.isOk)
+        assertEquals(RelayTier.BUBU, r.tier)
+        assertEquals(0.0, r.urgency, 1e-9)
+    }
+
+    @Test
+    fun `feasible holds when needed speed equals tier upper bound`() {
+        val req = request(100.0, 1.0)
+        val r = RelayStepHost.classify(req)
+        assertEquals(RelayTier.JINZIPAI, r.tier)
+        assertTrue(RelayStepHost.feasible(req, r))
+    }
 }

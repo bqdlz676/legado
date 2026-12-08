@@ -148,7 +148,10 @@ class ReviewthreadHostTest {
             ),
         )
         assertEquals(2, h.state.nodes.size)
-        assertTrue(h.state.nodes.all { it.depth == 0 })
+        val nodeA = h.state.nodes.first { it.id == "a" }
+        val nodeB = h.state.nodes.first { it.id == "b" }
+        assertEquals(2, nodeA.depth)
+        assertEquals(2, nodeB.depth)
         assertTrue(h.stats.cycleCount > 0)
         assertEquals(ReviewthreadStage.Degraded, h.stage)
     }
