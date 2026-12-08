@@ -75,6 +75,13 @@ class BookMetadataMergerTest {
     private fun <T> FieldValue<T>.resolved() = (this as FieldValue.Resolved<T>).winner
 
     @Test
+    fun `可信度档位权重 High3 Medium2 Low1`() {
+        assertEquals(3, Credibility.High.weight)
+        assertEquals(2, Credibility.Medium.weight)
+        assertEquals(1, Credibility.Low.weight)
+    }
+
+    @Test
     fun `零来源落 EmptyInput 封闭态不抛异常`() {
         // 红点：空列表被当成成功合并出空元数据，本用例状态断言会红。
         val outcome = BookMetadataMerger.merge(emptyList(), referenceYear)

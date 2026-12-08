@@ -76,6 +76,13 @@ class ProvenanceTest {
     }
 
     @Test
+    fun `置信度大写 HIGH 大小写不敏感放行`() {
+        val p = valid().copy(confidence = "HIGH")
+        val issues = validate(p)
+        assertTrue("大写置信度不应判 P-03，实得 $issues", issues.isEmpty())
+    }
+
+    @Test
     fun `调用方可覆盖白名单 自定义许可放行`() {
         val p = valid().copy(license = "GPL-3.0")
         val issues = validate(p, allowed = setOf("GPL-3.0", "MIT"))

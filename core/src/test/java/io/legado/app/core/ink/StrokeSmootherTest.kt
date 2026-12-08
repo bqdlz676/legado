@@ -299,6 +299,23 @@ class StrokeSmootherTest {
         assertTrue("合法输入不应有钳位留痕", snapshot.clamped.isEmpty())
     }
 
+    /** 容差为无穷大：非有限值拒绝，落 [StrokeResult.ToleranceInvalid]。 */
+    @Test
+    fun toleranceInvalid_infinite() {
+        val result = smooth(listOf(pt(0f, 0f), pt(1f, 1f)), tolerance = Float.POSITIVE_INFINITY)
+        assertTrue(result is StrokeResult.ToleranceInvalid)
+    }
+
+    /** 压力边界 0.0 与 1.0 属合法区间，不产生钳位留痕。 */
+    @Test
+    fun pressureBoundaryValuesAreKeptWithoutClamp() {
+        val points = listOf(pt(0f, 0f, pressure = 0f), pt(10f, 10f, pressure = 1f))
+        val snapshot = requireOk(smooth(points))
+        assertTrue("边界压力不应钳位", snapshot.clamped.isEmpty())
+        assertEquals(0f, snapshot.anchors.first().pressure, delta)
+        assertEquals(1f, snapshot.anchors.last().pressure, delta)
+    }
+
     /** 压力 NaN：属非有限值，落 [StrokeResult.CoordinateInvalid]，不进入钳位分支。 */
     @Test
     fun pressureNanRejectedAsCoordinateInvalid() {
