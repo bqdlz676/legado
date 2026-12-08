@@ -68,7 +68,9 @@ class DyeStepStats {
         val valid = outcomes.filter { it.errorCode == DyeStepCode.OK }
         if (valid.isEmpty()) return 0
         val ordinals = valid.map { it.level.ordinal }
-        return ordinals.maxOrNull()!! - ordinals.minOrNull()!!
+        val maxOrdinal = ordinals.maxOrNull() ?: 0
+        val minOrdinal = ordinals.minOrNull() ?: 0
+        return maxOrdinal - minOrdinal
     }
 
     /** 素浅合计：低阶占比，判断整体染色偏淡还是偏浓。 */

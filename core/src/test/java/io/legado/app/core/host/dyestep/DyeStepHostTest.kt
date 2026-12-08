@@ -151,4 +151,47 @@ class DyeStepHostTest {
         assertTrue(mixed in 0.0..1.0)
         assertTrue(mixed > host.midpointOf(DyeStepLevel.PLAIN))
     }
+
+    @Test
+    fun `阶内位置阶差边界中点与归一深度`() {
+        val middle = host.classify(DyeStepInput(0.5))
+        assertEquals(0.5, host.intraLevel(0.5, middle.level), 1e-9)
+        assertEquals(3, host.stepGap(DyeStepLevel.DEEP, DyeStepLevel.PLAIN))
+        assertEquals(3, host.contrast(DyeStepLevel.DEEP, DyeStepLevel.PLAIN))
+        val (lo, hi) = host.boundsOf(DyeStepLevel.MIDDLE)
+        assertEquals(0.4, lo, 1e-9)
+        assertEquals(0.6, hi, 1e-9)
+        assertEquals(0.5, host.midpointOf(DyeStepLevel.MIDDLE), 1e-9)
+        assertEquals(0.0, host.normalizeDepth(Double.NaN), 1e-9)
+        assertEquals(1.0, host.normalizeDepth(1.2), 1e-9)
+    }
+
+    @Test
+    fun `上下阶色带族别与重阶判定`() {
+        assertEquals(DyeStepLevel.LIGHT, host.upperOf(DyeStepLevel.PLAIN))
+        assertEquals(DyeStepLevel.DEEP, host.lowerOf(DyeStepLevel.RICH))
+        assertEquals(0.2, host.bandOf(DyeStepLevel.LIGHT).width, 1e-9)
+        assertEquals(DyeToneFamily.LIGHT, host.familyOf(DyeStepLevel.PLAIN))
+        assertTrue(host.isHeavyLevel(DyeStepLevel.DEEP))
+        assertTrue(!host.isHeavyLevel(DyeStepLevel.PLAIN))
+    }
+
+    @Test
+    fun `批次占比均值跨度中位数与非法计数`() {
+        val outcomes = listOf(
+            host.classify(DyeStepInput(0.1)),
+            host.classify(DyeStepInput(0.3)),
+            host.classify(DyeStepInput(0.5)),
+            host.classify(DyeStepInput(0.7)),
+            host.classify(DyeStepInput(0.9))
+        )
+        val dist = stats.aggregate(outcomes)
+        assertEquals(0.4, stats.heavyRatio(dist), 1e-9)
+        assertEquals(0.4, stats.lightRatio(dist), 1e-9)
+        assertEquals(2.0, stats.averageOrdinal(outcomes), 1e-9)
+        assertEquals(4, stats.ordinalSpread(outcomes))
+        assertEquals(1, stats.countOf(dist, DyeStepLevel.MIDDLE))
+        assertEquals(2.0, stats.medianOrdinal(outcomes), 1e-9)
+        assertEquals(0, stats.invalidCount(outcomes))
+    }
 }

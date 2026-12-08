@@ -22,31 +22,31 @@ import kotlin.math.abs
  */
 class DynastySliderHost {
 
-    /** 原始带清单（含缺年份带，不参与吸附但保留）。 */
+    /** 原始带清单（含缺年份带，不参与吸附但保留）；原表与可吸附表分开存，便于回查被剔除的带。 */
     var bands: List<DynastyBand> = emptyList()
         private set
 
-    /** 可吸附带清单：缺年份带剔除后按 startYear 稳定升序。 */
+    /** 可吸附带清单：缺年份带剔除后按 startYear 稳定升序；吸附与惯性只在这份清单上走，避免空年份参与距离比较。 */
     var eligibleBands: List<DynastyBand> = emptyList()
         private set
 
-    /** 当前滑条状态（不可变，外部只读）。 */
+    /** 当前滑条状态（不可变，外部只读）；每次迁移整份替换，上层拿不到可变内部表。 */
     var slider: SliderState = SliderState(offset = 0f, snappedIndex = -1, dragging = false, velocity = 0f)
         private set
 
-    /** 宿主显式状态：Ready / Degraded / Empty / Failed。 */
+    /** 宿主显式状态：Ready / Degraded / Empty / Failed；界面按枚举分流，Failed 一旦落定不被常规吸附事件覆盖。 */
     var stage: SliderStage = SliderStage.Empty
         private set
 
-    /** Failed / Degraded 携带的原因；常规态为 null。 */
+    /** Failed / Degraded 携带的原因；常规态为 null；原因只读透出供界面提示，不再参与吸附判定。 */
     var reason: String? = null
         private set
 
-    /** 最近一次事件的处置标记。 */
+    /** 最近一次事件的处置标记；逐分支可观测，测试按标记判定走了拖拽/钳制/越界/跳过哪条路径。 */
     var lastMark: SliderMark = SliderMark.PLAIN
         private set
 
-    /** 最近一次可读提示码（无则 null）。 */
+    /** 最近一次可读提示码（无则 null）；提示码只读透出供界面展示，不参与后续迁移判定。 */
     var lastHint: String? = null
         private set
 

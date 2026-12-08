@@ -86,19 +86,19 @@ class DuskstepStats {
         )
     }
 
-    /** 夜与昼的时长差：正值夜长，负值昼长，供排布亮度权重时参考。 */
+    /** 夜与昼的时长差：正值夜长、负值昼长；排布亮度权重时按差值倾向决定夜间权重。 */
     fun nightMinusDay(stats: StepStats): Int = stats.nightMinutes - stats.dayMinutes
 
     /** 夜是否长于昼：时长差为正即夜长，相等不算夜长。 */
     fun isNightLonger(stats: StepStats): Boolean = stats.nightMinutes > stats.dayMinutes
 
-    /** 晨昏合计占比：展示暮色窗口用，不重复算进昼或夜。 */
+    /** 晨昏合计占比：展示暮色窗口用；占比直接取归并后的 twilightRatio，不在此处另算一遍。 */
     fun twilightShare(stats: StepStats): Double = stats.twilightRatio
 
     /** 昼是否长于夜：时长差为正即昼长，相等不算昼长。 */
     fun isDayLonger(stats: StepStats): Boolean = stats.dayMinutes > stats.nightMinutes
 
-    /** 昼与夜之外的暮色窗口分钟数：晨昏两段合计，不并入昼或夜。 */
+    /** 昼与夜之外的暮色窗口分钟数：晨昏两段合计；单列口径避免暮色窗口被误并进昼或夜。 */
     fun twilightTotal(stats: StepStats): Int = stats.twilightMinutes
 
     /** 五段是否齐全：计划正常且段数为 5，缺段则下游统计不可信。 */

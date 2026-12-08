@@ -73,7 +73,7 @@ class DyeStepHost {
         return ((depth - lower) / span).coerceIn(0.0, 1.0)
     }
 
-    /** 相邻阶差：返回目标阶相对当前阶的序号差，用于翻阶时的动画档位计算。 */
+    /** 相邻阶差：返回目标阶相对当前阶的序号差；翻阶动画按此差值取档位，方向由序号差正负表达。 */
     fun stepGap(from: DyeStepLevel, to: DyeStepLevel): Int {
         return to.ordinal - from.ordinal
     }
@@ -90,7 +90,7 @@ class DyeStepHost {
         return bounds.any { kotlin.math.abs(it - depth) <= BOUNDARY_EPS }
     }
 
-    /** 到最近边界的距离：用于判断当前深度是否处在翻阶临界点，距离越小越接近换阶。 */
+    /** 到最近边界的距离：判断当前深度是否处在翻阶临界点；距离越小越接近换阶，渲染据此提前过渡。 */
     fun distanceToNearestBoundary(depth: Double): Double {
         if (depth.isNaN()) return Double.NaN
         var nearest = Double.MAX_VALUE
@@ -112,7 +112,7 @@ class DyeStepHost {
         return if (prev < 0) level else DyeStepLevel.values()[prev]
     }
 
-    /** 阶间对比：两阶序号差的绝对值，差越大配色拉开幅度越大。 */
+    /** 阶间对比：两阶序号差的绝对值；差越大配色拉开幅度越大，供整批色带按阶距分级。 */
     fun contrast(a: DyeStepLevel, b: DyeStepLevel): Int {
         return kotlin.math.abs(a.ordinal - b.ordinal)
     }
@@ -128,13 +128,13 @@ class DyeStepHost {
         return intraLevel(normalizeDepth(depth), level)
     }
 
-    /** 色带描述：把某一阶的区间与宽度打包，图例渲染一次取出，不必重复算边界。 */
+    /** 色带描述：把某一阶的区间与宽度打包；图例渲染一次取出，不必重复算边界与宽度。 */
     fun bandOf(level: DyeStepLevel): DyeStepBand {
         val (lower, upper) = boundsOf(level)
         return DyeStepBand(level = level, lower = lower, upper = upper, width = upper - lower)
     }
 
-    /** 族归并：素浅归浅族，深浓归重族，中阶单列；供整批底纹按族调色。 */
+    /** 族归并：素浅归浅族、深浓归重族、中阶单列；整批底纹按族调色，同族取相近色。 */
     fun familyOf(level: DyeStepLevel): DyeToneFamily {
         return when (level) {
             DyeStepLevel.PLAIN, DyeStepLevel.LIGHT -> DyeToneFamily.LIGHT
@@ -143,7 +143,7 @@ class DyeStepHost {
         }
     }
 
-    /** 阶中点深度：取阶内正中位置，作为该阶默认样色的采样点。 */
+    /** 阶中点深度：取阶内正中位置；作为该阶默认样色采样点，避免样色贴到某侧边界。 */
     fun midpointOf(level: DyeStepLevel): Double {
         val (lower, upper) = boundsOf(level)
         return (lower + upper) / 2.0
@@ -157,7 +157,7 @@ class DyeStepHost {
         return a + (b - a) * clamped
     }
 
-    /** 是否重阶：深、浓两阶判为重，判断纹样是否需要叠加厚墨粒子。 */
+    /** 是否重阶：深、浓两阶判为重；纹样是否叠加厚墨粒子据此分流，浅中阶不加重墨。 */
     fun isHeavyLevel(level: DyeStepLevel): Boolean {
         return familyOf(level) == DyeToneFamily.HEAVY
     }

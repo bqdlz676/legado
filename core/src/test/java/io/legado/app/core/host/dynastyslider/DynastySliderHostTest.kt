@@ -174,4 +174,27 @@ class DynastySliderHostTest {
         assertEquals("timeline source down", h.reason)
         assertFalse(h.slider.dragging)
     }
+
+    @Test
+    fun `accepted event increments success count and snapshot keys`() {
+        val h = hostWith(band("a", 0, 100), band("b", 100, 200))
+        h.dispatch(SliderEvent.DragEnd(0.1f))
+        assertEquals(1, h.stats.successCount)
+        val snap = h.stats.snapshot()
+        assertEquals(
+            setOf("eventTotal", "rejectedCount", "implicitOffCount", "clampedCount", "invalidCount", "successCount", "skippedCount"),
+            snap.keys,
+        )
+        assertEquals(0, snap["rejectedCount"])
+        assertEquals(0, snap["implicitOffCount"])
+    }
+
+    @Test
+    fun `data missing on empty host stays empty`() {
+        val h = DynastySliderHost()
+        h.dispatch(SliderEvent.DataMissing("source down"))
+        assertEquals(SliderStage.Empty, h.stage)
+        assertEquals("source down", h.reason)
+        assertEquals(1, h.stats.eventTotal)
+    }
 }
