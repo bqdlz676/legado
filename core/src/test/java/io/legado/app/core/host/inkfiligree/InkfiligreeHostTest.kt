@@ -189,4 +189,23 @@ class InkfiligreeHostTest {
         val emptySnap = InkfiligreeStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names fineness field`() {
+        val h = InkfiligreeHost()
+        h.dispatch(InkfiligreeEvent.SetOpenwork(20))
+        h.dispatch(InkfiligreeEvent.SetFineness(Float.NaN))
+        assertTrue(h.reason!!.contains("墨丝"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkfiligreeHost()
+        h.dispatch(InkfiligreeEvent.SetOpenwork(20))
+        h.dispatch(InkfiligreeEvent.SetFineness(Float.POSITIVE_INFINITY))
+        h.dispatch(InkfiligreeEvent.Reset)
+        assertEquals(InkfiligreeStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkfiligreeMark.PLAIN, h.lastMark)
+    }
 }

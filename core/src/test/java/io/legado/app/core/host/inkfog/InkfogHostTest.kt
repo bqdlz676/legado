@@ -164,4 +164,23 @@ class InkfogHostTest {
         assertTrue(h.state.murky)
         assertEquals(1, h.stats.murkyCount)
     }
+
+    @Test
+    fun `failed reason names pale field`() {
+        val h = InkfogHost()
+        h.dispatch(InkfogEvent.SetLayers(4))
+        h.dispatch(InkfogEvent.SetPale(Float.NaN))
+        assertTrue(h.reason!!.contains("墨淡"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkfogHost()
+        h.dispatch(InkfogEvent.SetLayers(4))
+        h.dispatch(InkfogEvent.SetPale(Float.POSITIVE_INFINITY))
+        h.dispatch(InkfogEvent.Reset)
+        assertEquals(InkfogStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkfogMark.PLAIN, h.lastMark)
+    }
 }

@@ -153,4 +153,23 @@ class InkfernHostTest {
         assertFalse(h.state.curled)
         assertEquals(0, h.stats.curledCount)
     }
+
+    @Test
+    fun `failed reason names depth field`() {
+        val h = InkfernHost()
+        h.dispatch(InkfernEvent.SetFronds(8))
+        h.dispatch(InkfernEvent.SetDepth(Float.NaN))
+        assertTrue(h.reason!!.contains("墨绿"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkfernHost()
+        h.dispatch(InkfernEvent.SetFronds(8))
+        h.dispatch(InkfernEvent.SetDepth(Float.POSITIVE_INFINITY))
+        h.dispatch(InkfernEvent.Reset)
+        assertEquals(InkfernStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkfernMark.PLAIN, h.lastMark)
+    }
 }
