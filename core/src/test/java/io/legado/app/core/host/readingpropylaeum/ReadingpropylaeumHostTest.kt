@@ -161,4 +161,22 @@ class ReadingpropylaeumHostTest {
         val emptySnap = ReadingpropylaeumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设柱数 + 设进深两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingpropylaeumHost()
+        h.dispatch(ReadingpropylaeumEvent.SetColumns(6))
+        h.dispatch(ReadingpropylaeumEvent.SetDepth(3000))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设满幅柱数 12、进深未设取 0，仪式 = 12/12×0.5 + 0/6000×0.5 = 0.5；进深未超 4000 不遮光。
+    @Test
+    fun `columns only blends zero depth part`() {
+        val h = ReadingpropylaeumHost()
+        h.dispatch(ReadingpropylaeumEvent.SetColumns(12))
+        assertEquals(0.5f, h.state.ceremony, 1e-4f)
+        assertFalse(h.state.shadowed)
+    }
 }
