@@ -32,7 +32,7 @@ class ClipTest {
         // 红点：空遮罩走进减法分支误删旧段，或 covered 误计。
         val result = clip(listOf(seg(start = 0, end = 4), seg(start = 6, end = 10)), emptyList())
         assertEquals(2, result.survivors.size)
-        assertTrue(result.covered.isEmpty())
+        assertEquals(0, result.covered.size)
     }
 
     @Test
@@ -60,7 +60,7 @@ class ClipTest {
     fun `整段被覆盖进留痕不静默丢`() {
         // 红点：全盖段未进 covered，或 traces 为空导致身份不可追溯。
         val result = clip(listOf(seg(start = 2, end = 6, noteId = "x")), listOf(seg(start = 0, end = 8)))
-        assertTrue(result.survivors.isEmpty())
+        assertEquals(0, result.survivors.size)
         assertEquals(1, result.covered.size)
         assertEquals(1, result.report.traces.size)
     }
@@ -115,8 +115,8 @@ class ClipTest {
     fun `旧段零长不参与裁切`() {
         // 红点：旧零长段被当成全盖留痕，污染 covered 清单。
         val result = clip(listOf(seg(start = 3, end = 3)), listOf(seg(start = 0, end = 8)))
-        assertTrue(result.survivors.isEmpty())
-        assertTrue(result.covered.isEmpty())
+        assertEquals(0, result.survivors.size)
+        assertEquals(0, result.covered.size)
     }
 
     @Test

@@ -156,7 +156,7 @@ class AnchorRelocatorTest {
     fun `旧锚脏数据（负章序、负偏移）拒入`() {
         // 红点：脏锚进入匹配分支给出落点，或落 Lost 丢失拒入口径，类型断言会红。
         val outcome = relocate(anchor(chapterIndex = -1), chapters(bodyA))
-        assertTrue(outcome is InsufficientData)
+        assertEquals(true, outcome is InsufficientData)
         assertTrue((outcome as InsufficientData).reason.isNotEmpty())
     }
 
@@ -164,14 +164,14 @@ class AnchorRelocatorTest {
     fun `选中原文为空拒入`() {
         // 红点：空原文被当成有效锚参与匹配，类型断言会红。
         val outcome = relocate(anchor(excerpt = ""), chapters(bodyA))
-        assertTrue(outcome is InsufficientData)
+        assertEquals(true, outcome is InsufficientData)
     }
 
     @Test
     fun `新正文章节列表为空拒入`() {
         // 红点：空拓扑进入匹配给落点，类型断言会红。
         val outcome = relocate(anchor(), chapters())
-        assertTrue(outcome is InsufficientData)
+        assertEquals(true, outcome is InsufficientData)
     }
 
     @Test
@@ -188,7 +188,7 @@ class AnchorRelocatorTest {
         // 红点：超长上下文被截断强行使用而非显式拒入，类型断言会红。
         val dirty = anchor(before = "溪".repeat(33))
         val outcome = relocate(dirty, chapters(bodyA))
-        assertTrue(outcome is InsufficientData)
+        assertEquals(true, outcome is InsufficientData)
         assertTrue((outcome as InsufficientData).reason.contains("越界"))
     }
 
@@ -196,13 +196,13 @@ class AnchorRelocatorTest {
     fun `原文短于最短长度拒入`() {
         // 红点：单字片段被当锚参与子串匹配，类型断言会红。
         val outcome = relocate(anchor(excerpt = "松"), chapters(bodyA))
-        assertTrue(outcome is InsufficientData)
+        assertEquals(true, outcome is InsufficientData)
     }
 
     @Test
     fun `全部章节正文为空拒入`() {
         // 红点：全空正文走到模糊通道误报命中，类型断言会红。
         val outcome = relocate(anchor(), chapters(""))
-        assertTrue(outcome is InsufficientData)
+        assertEquals(true, outcome is InsufficientData)
     }
 }

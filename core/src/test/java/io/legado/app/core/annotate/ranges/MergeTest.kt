@@ -32,7 +32,7 @@ class MergeTest {
     fun `空表出空结果且计数归零`() {
         // 红点：空表走进合并分支产出幽灵段，或 inputCount 残留脏值。
         val outcome = merge(emptyList())
-        assertTrue(outcome.segments.isEmpty())
+        assertEquals(0, outcome.segments.size)
         assertEquals(0, outcome.report.inputCount)
         assertEquals(0, outcome.report.outputCount)
     }
@@ -67,7 +67,7 @@ class MergeTest {
     fun `零长区间剔除并留痕`() {
         // 红点：零长段漏剔进输出，或 traces 为空导致处置不可追溯。
         val outcome = merge(listOf(seg(start = 2, end = 2, noteId = "z")))
-        assertTrue(outcome.segments.isEmpty())
+        assertEquals(0, outcome.segments.size)
         assertEquals(1, outcome.report.zeroLengthDropped)
         assertEquals(1, outcome.report.traces.size)
     }
@@ -104,7 +104,7 @@ class MergeTest {
     fun `脏章序段剔除留痕`() {
         // 红点：chapterIndex<0 被当成合法段合并，invalidChapterDropped 未计数。
         val outcome = merge(listOf(seg(chapter = -1, start = 0, end = 4)))
-        assertTrue(outcome.segments.isEmpty())
+        assertEquals(0, outcome.segments.size)
         assertEquals(1, outcome.report.invalidChapterDropped)
     }
 
@@ -122,7 +122,7 @@ class MergeTest {
         // 红点：章长 5、段 [6,9) 钳成 [5,5) 后仍留在输出，钳制与零长口径串线。
         val policy = MergePolicy.defaultPolicy(chapterLengths = mapOf(0 to 5))
         val outcome = merge(listOf(seg(start = 6, end = 9)), policy)
-        assertTrue(outcome.segments.isEmpty())
+        assertEquals(0, outcome.segments.size)
         assertEquals(1, outcome.report.zeroLengthDropped)
     }
 

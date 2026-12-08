@@ -2,6 +2,7 @@ package io.legado.app.core.timeline.topic
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -55,7 +56,7 @@ class RouteLineTest {
         )
         assertEquals("一段空坐标路线", 1, line.segments.size)
         val segment = line.segments.first()
-        assertTrue("该段标记断档", segment.hasGap)
+        assertEquals("该段标记断档", true, segment.hasGap)
         assertEquals("两个端点槽位缺考", 2, line.gapNodeCount)
         assertEquals("节点槽位总数 2", 2, line.nodeCount)
         assertEquals("折线点序列两个点", 2, line.polyline().size)
@@ -70,7 +71,7 @@ class RouteLineTest {
         val segment = segments.first()
         assertEquals(1848, segment.fromYear)
         assertEquals(1848, segment.toYear)
-        assertFalse("双侧坐标齐，不断档", segment.hasGap)
+        assertEquals("双侧坐标齐，不断档", false, segment.hasGap)
     }
 
     /** 长征节点连段：三节点成两段；null 节点跳过连线并计入断档。 */
@@ -93,7 +94,7 @@ class RouteLineTest {
         val line = load()
         assertEquals(2, line.segmentsOf("marx").size)
         assertEquals(2, line.segmentsOf("cpc").size)
-        assertTrue(line.segmentsOf("unknown").isEmpty())
+        assertEquals(0, line.segmentsOf("unknown").size)
     }
 
     /** 年份集合：两侧已落年份去重升序。 */
@@ -122,8 +123,10 @@ class RouteLineTest {
             null,
         )
         val segment = line.segments.first()
-        assertEquals("起点坐标由登记册补回", 6.6414, segment.points.first().lon!!, 0.0001)
-        assertTrue("终点登记册缺考仍记断档", segment.hasGap)
+        val startLon = segment.points.first().lon
+        assertNotNull("起点坐标由登记册补回", startLon)
+        assertEquals("起点坐标由登记册补回", 6.6414, startLon!!, 0.0001)
+        assertEquals("终点登记册缺考仍记断档", true, segment.hasGap)
         assertEquals("仅终点一个缺考槽位", 1, line.gapNodeCount)
     }
 
@@ -131,8 +134,8 @@ class RouteLineTest {
     @Test
     fun `缺件降级 空线不崩`() {
         val line = RouteLine.fromTexts(null, null)
-        assertTrue(line.segments.isEmpty())
-        assertTrue(line.polyline().isEmpty())
+        assertEquals(0, line.segments.size)
+        assertEquals(0, line.polyline().size)
         assertEquals(0, line.gapNodeCount)
     }
 }

@@ -24,7 +24,7 @@ class PalettePickTest {
         // 红点：类型映射串线，或已知类型被误标兜底。
         val entry = PalettePicker.pick(HighlightKind.MARK)
         assertEquals("annotate.mark", entry.tokenName)
-        assertFalse(entry.matchedFallback)
+        assertEquals(false, entry.matchedFallback)
     }
 
     @Test
@@ -32,14 +32,14 @@ class PalettePickTest {
         // 红点：未知类型抛异常 / 返回 null，或兜底标记漏置 true。
         val entry = PalettePicker.pick("xyz-kind")
         assertEquals("annotate.fallback", entry.tokenName)
-        assertTrue(entry.matchedFallback)
+        assertEquals(true, entry.matchedFallback)
     }
 
     @Test
     fun `空串类型落兜底`() {
         // 红点：空串走进映射表命中空键，或被当作已知类型。
         val entry = PalettePicker.pick("")
-        assertTrue(entry.matchedFallback)
+        assertEquals(true, entry.matchedFallback)
     }
 
     @Test
@@ -111,7 +111,7 @@ class PalettePickTest {
         )
         val entry = PalettePicker.pick("crimson", custom)
         assertEquals("annotate.crimson", entry.tokenName)
-        assertFalse(entry.matchedFallback)
+        assertEquals(false, entry.matchedFallback)
     }
 
     @Test

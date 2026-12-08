@@ -80,7 +80,7 @@ class HighlightLayerGroupingTest {
             marker("n2", chapter = 1),
         )
         val outcome = HighlightLayerGrouping.group(markers)
-        assertTrue(outcome is LayerOutcome.PartiallyGrouped)
+        assertEquals(true, outcome is LayerOutcome.PartiallyGrouped)
         val partial = outcome as LayerOutcome.PartiallyGrouped
         assertEquals(1, partial.layers.size)
         assertEquals(2, partial.layers.first().memberCount)
@@ -140,7 +140,7 @@ class HighlightLayerGroupingTest {
             marker("w4", volume = 2, chapter = 0),
         )
         val outcome = HighlightLayerGrouping.group(markers, maxLayers = 2)
-        assertTrue(outcome is LayerOutcome.PartiallyGrouped)
+        assertEquals(true, outcome is LayerOutcome.PartiallyGrouped)
         val partial = outcome as LayerOutcome.PartiallyGrouped
         assertEquals(2, partial.layers.size)
         assertTrue(partial.layers.any { it.span == 2 })
@@ -157,7 +157,7 @@ class HighlightLayerGroupingTest {
     fun `标记列表为空返回数据不足`() {
         // 红点：空列表被兜成空层或空结果，类型断言会红。
         val outcome = HighlightLayerGrouping.group(emptyList())
-        assertTrue(outcome is LayerOutcome.InsufficientData)
+        assertEquals(true, outcome is LayerOutcome.InsufficientData)
         assertTrue((outcome as LayerOutcome.InsufficientData).reason.contains("标记列表为空"))
     }
 
@@ -166,7 +166,7 @@ class HighlightLayerGroupingTest {
         // 红点：负序号被当成 0 参与归层，类型 / 原因断言会红。
         val markers = listOf(marker("o1", chapter = -1))
         val outcome = HighlightLayerGrouping.group(markers)
-        assertTrue(outcome is LayerOutcome.InsufficientData)
+        assertEquals(true, outcome is LayerOutcome.InsufficientData)
         assertTrue((outcome as LayerOutcome.InsufficientData).reason.contains("位置越界"))
     }
 
@@ -175,7 +175,7 @@ class HighlightLayerGroupingTest {
         // 红点：非正上限被兜成默认上限，类型 / 原因断言会红。
         val markers = listOf(marker("z1"))
         val outcome = HighlightLayerGrouping.group(markers, maxLayers = 0)
-        assertTrue(outcome is LayerOutcome.InsufficientData)
+        assertEquals(true, outcome is LayerOutcome.InsufficientData)
         assertTrue((outcome as LayerOutcome.InsufficientData).reason.contains("层数上限"))
     }
 
@@ -187,7 +187,7 @@ class HighlightLayerGroupingTest {
             marker("g2", chapter = 2),
         )
         val outcome = HighlightLayerGrouping.group(markers)
-        assertTrue(outcome is LayerOutcome.Degraded)
+        assertEquals(true, outcome is LayerOutcome.Degraded)
         val degraded = outcome as LayerOutcome.Degraded
         assertTrue(degraded.reason.contains("区间不连"))
         assertEquals(2, degraded.layers.size)
@@ -202,7 +202,7 @@ class HighlightLayerGroupingTest {
         // 红点：未登记类型码被猜成默认类型参与归层，类型 / 原因断言会红。
         val markers = listOf(marker("t1", typeCode = "note"))
         val outcome = HighlightLayerGrouping.group(markers)
-        assertTrue(outcome is LayerOutcome.InsufficientData)
+        assertEquals(true, outcome is LayerOutcome.InsufficientData)
         assertTrue((outcome as LayerOutcome.InsufficientData).reason.contains("类型"))
     }
 
@@ -234,7 +234,7 @@ class HighlightLayerGroupingTest {
             marker("dup", chapter = 1),
         )
         val outcome = HighlightLayerGrouping.group(markers)
-        assertTrue(outcome is LayerOutcome.InsufficientData)
+        assertEquals(true, outcome is LayerOutcome.InsufficientData)
         assertTrue((outcome as LayerOutcome.InsufficientData).reason.contains("重复"))
     }
 }

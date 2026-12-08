@@ -140,7 +140,7 @@ class AnnotationThreadTest {
         )
         val threaded = AnnotationThread.build(annotation(), replies, merge = false) as Threaded
         assertEquals(listOf("r1", "r3"), threaded.filterByAuthor("砚秋").map { it.id })
-        assertTrue(threaded.filterByAuthor("").isEmpty())
+        assertEquals(0, threaded.filterByAuthor("").size)
     }
 
     @Test
@@ -155,7 +155,7 @@ class AnnotationThreadTest {
         val threaded = AnnotationThread.build(annotation(), replies, merge = false) as Threaded
         assertEquals(listOf("r3", "r4"), threaded.unreadAfter(1).map { it.id })
         assertEquals(4, threaded.unreadAfter(-1).size)
-        assertTrue(threaded.unreadAfter(10).isEmpty())
+        assertEquals(0, threaded.unreadAfter(10).size)
     }
 
     @Test
