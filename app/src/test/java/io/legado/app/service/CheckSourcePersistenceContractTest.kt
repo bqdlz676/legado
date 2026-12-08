@@ -5,6 +5,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 校验源落库字段与会话释放次序契约守卫（源码静态闸门）。
+ *
+ * 守的边界：校验服务只写归属字段（completeCheck），不整体 update；会话停止先取消 job 再停自身，
+ * 完成事件排在释放调试会话之后，onDestroy 不再补发 DONE。
+ */
 class CheckSourcePersistenceContractTest {
 
     @Test
@@ -50,7 +56,7 @@ class CheckSourcePersistenceContractTest {
     }
 
     private fun projectFile(path: String): String {
-        var root = File(requireNotNull(System.getProperty("user.dir")))
+        var root = File(requireNotNull(System.getProperty("user.dir")) { "工作目录系统属性应存在" })
         repeat(6) {
             val candidate = File(root, path)
             if (candidate.isFile) return candidate.readText()

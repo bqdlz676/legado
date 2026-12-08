@@ -8,6 +8,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 音频阅读时长追踪的区间归属与结算契约守卫。
+ *
+ * 守的边界：重复 start/stop 每个播放区间只计一次；活动区间归属原书，同名不同作者开独立记录；
+ * 切书数据不改前一书作者 / 章节 / 封面；服务只记实际播放态；代际失效先结算旧播放再停播放器。
+ */
 class AudioReadTimeTrackerTest {
 
     @Test
@@ -17,13 +23,13 @@ class AudioReadTimeTrackerTest {
 
         tracker.start(1_000)
         tracker.start(1_500)
-        val first = requireNotNull(tracker.stop(2_000, 10_000))
+        val first = requireNotNull(tracker.stop(2_000, 10_000)) { "结束区间应返回已结算记录" }
         assertEquals(1_100L, first.first.readTime)
         assertEquals(1_000L, first.second)
         assertNull(tracker.stop(2_500, 11_000))
 
         tracker.start(3_000)
-        val next = requireNotNull(tracker.stop(3_500, 12_000))
+        val next = requireNotNull(tracker.stop(3_500, 12_000)) { "结束区间应返回已结算记录" }
         assertEquals(1_600L, next.first.readTime)
         assertEquals(500L, next.second)
     }
@@ -46,11 +52,11 @@ class AudioReadTimeTrackerTest {
         tracker.setRecord(ReadRecord(bookName = "book", author = "A", readTime = 100))
         tracker.start(100)
         tracker.setRecord(ReadRecord(bookName = "book", author = "B", readTime = 500))
-        val a = requireNotNull(tracker.stop(200, 1_000)).first
+        val a = requireNotNull(tracker.stop(200, 1_000)) { "结束区间应返回已结算记录" }.first
         assertEquals("A", a.author)
         assertEquals(200L, a.readTime)
         tracker.start(300)
-        val b = requireNotNull(tracker.stop(450, 2_000)).first
+        val b = requireNotNull(tracker.stop(450, 2_000)) { "结束区间应返回已结算记录" }.first
         assertEquals("B", b.author)
         assertEquals(650L, b.readTime)
     }
@@ -64,7 +70,7 @@ class AudioReadTimeTrackerTest {
         val other = Book(bookUrl = "B", name = "book", author = "B",
             durChapterTitle = "B chapter", coverUrl = "B cover")
         tracker.updateSnapshot(other, 9, 50)
-        val saved = requireNotNull(tracker.stop(200, 1000)).first
+        val saved = requireNotNull(tracker.stop(200, 1000)) { "结束区间应返回已结算记录" }.first
         assertEquals("A", saved.author)
         assertEquals("A chapter", saved.lastChapterTitle)
         assertEquals("A cover", saved.coverUrl)

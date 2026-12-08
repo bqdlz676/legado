@@ -5,6 +5,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 后台封面取用的源身份一致性契约守卫（源码静态闸门）。
+ *
+ * 守的边界：音频 / 朗读 / 视频 / 导出各端封面都带展示封面与封面源起源；视频快照与封面不回退到静态播放源，
+ * 保证封面加载走与书籍匹配的书源，不串源。
+ */
 class BackgroundCoverSourceContractTest {
 
     @Test
@@ -53,7 +59,7 @@ class BackgroundCoverSourceContractTest {
     }
 
     private fun repositoryRoot(): File {
-        val userDir = requireNotNull(System.getProperty("user.dir"))
+        val userDir = requireNotNull(System.getProperty("user.dir")) { "工作目录系统属性应存在" }
         return generateSequence(File(userDir)) { it.parentFile }
             .first { File(it, "app/src/main").isDirectory }
     }

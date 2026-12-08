@@ -5,6 +5,12 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * 导出正文的评论标记与图片清洗契约守卫。
+ *
+ * 守的边界：评论图（getDP/getZP/dpshow/reviewCount/零宽）移除，普通图片与文本保留；非评论 svg 与普通点击图不动；
+ * 缓存 html 漏出的不可见控制字符按白名单保留；txt 格式化前剔除剩余正文图片。
+ */
 class ExportContentSanitizerTest {
 
     @Test

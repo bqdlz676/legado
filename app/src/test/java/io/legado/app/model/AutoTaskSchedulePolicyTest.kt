@@ -7,6 +7,12 @@ import org.junit.Test
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
+/**
+ * 自动任务调度的宽限窗与槽位交替契约守卫。
+ *
+ * 守的边界：新任务在宽限窗内命中近期 cron 点即跑，窗外等下一个 cron 点；禁用 / 非法任务忽略；先排未来点再处理当前批；
+ * 不可能日程无未来批；持久化 job 槽位在两槽间交替。
+ */
 class AutoTaskSchedulePolicyTest {
 
     private val utc = ZoneId.of("UTC")

@@ -19,6 +19,12 @@ import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.experimental.categories.Category
 
+/**
+ * JS 书源配置抽取的字段、能力与校验契约守卫（Rhino 求值桩）。
+ *
+ * 守的边界：批量大小要精确整数、超界回落上限；评论能力忽略注释且要求成对函数；config 优先于旧 source 对象，
+ * 忽略无关 / 残缺 / undefined 配置；核心函数与文件源要求分档；登录表单归一、空表单折叠；取消能逃出死循环；更新时间只加盖声明对象。
+ */
 @Category(RhinoEvalTest::class)
 class JsSourceConfigTest {
 

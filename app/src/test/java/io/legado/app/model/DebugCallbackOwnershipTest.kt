@@ -10,6 +10,12 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 
+/**
+ * 调试回调的持有权互斥契约守卫。
+ *
+ * 守的边界：既有回调不能被覆盖，只有持有者能释放 / 取消；活动持有者不可替换；源校验与调试回调互斥；
+ * 并发抢锁只产生单一赢家，回调归属与赢家一致。
+ */
 class DebugCallbackOwnershipTest {
 
     @Test

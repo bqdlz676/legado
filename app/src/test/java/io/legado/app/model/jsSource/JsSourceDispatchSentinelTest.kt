@@ -4,6 +4,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 网文入口分派次序的哨兵契约守卫（源码静态闸门）。
+ *
+ * 守的边界：搜索 / 发现 / 书籍信息 / 目录 / 正文五个入口，先分派到 JS 源实现，再走声明式规则处理；
+ * 分派调用必须排在声明式起点之前，避免 JS 源被规则分支抢先拦截。
+ */
 class JsSourceDispatchSentinelTest {
 
     @Test
@@ -55,7 +61,7 @@ class JsSourceDispatchSentinelTest {
     }
 
     private fun readProjectFile(path: String): String {
-        val userDirectory = File(requireNotNull(System.getProperty("user.dir"))).absoluteFile
+        val userDirectory = File(requireNotNull(System.getProperty("user.dir")) { "工作目录系统属性应存在" }).absoluteFile
         val repositoryRoot = generateSequence(userDirectory) { it.parentFile }
             .firstOrNull { File(it, "app/src/main").isDirectory }
         requireNotNull(repositoryRoot) { "Repository root not found from $userDirectory" }

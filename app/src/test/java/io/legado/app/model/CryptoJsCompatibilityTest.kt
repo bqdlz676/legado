@@ -28,6 +28,12 @@ import java.util.concurrent.TimeUnit
 import io.legado.app.RhinoEvalTest
 import org.junit.experimental.categories.Category
 
+/**
+ * CryptoJS 与共享 JS 作用域的兼容隔离契约守卫（Rhino 并发桩）。
+ *
+ * 守的边界：哈希 / HMAC / base64 / AES 结果固定；随机源不用 Math.random；空 jsLib 四入口回落；作用域按源实例隔离、跨线程隔离、并发稳定；
+ * 共享全局看当前态无陈旧快照，清全局失效旧句柄、清理按源区分；同库并发只构造一次，加密 bundle 跨 owner 只编译一次。
+ */
 @Category(RhinoEvalTest::class)
 class CryptoJsCompatibilityTest {
 
@@ -102,7 +108,7 @@ class CryptoJsCompatibilityTest {
     fun `uses secure random for word arrays and passphrase salts`() {
         val scope = requireNotNull(
             SharedJsScope.getScope("var cryptoJsRandomScope = true;", null),
-        )
+        ) { "共享 JS 作用域应构建成功" }
         val result = evalInChildScope(
             scope,
             """
@@ -507,8 +513,8 @@ class CryptoJsCompatibilityTest {
             bookSourceUrl = "https://127.0.0.1/second",
             bookSourceName = "Second source",
         )
-        val first = requireNotNull(SharedJsScope.getCryptoScope(firstSource, null))
-        val second = requireNotNull(SharedJsScope.getCryptoScope(secondSource, null))
+        val first = requireNotNull(SharedJsScope.getCryptoScope(firstSource, null)) { "共享 JS 作用域应构建成功" }
+        val second = requireNotNull(SharedJsScope.getCryptoScope(secondSource, null)) { "共享 JS 作用域应构建成功" }
 
         assertNotSame(first, second)
         evalInChildScope(
@@ -532,10 +538,10 @@ class CryptoJsCompatibilityTest {
     fun `custom library scopes include isolated crypto instances`() {
         val first = requireNotNull(
             SharedJsScope.getScope("var customScopeName = 'first';", null),
-        )
+        ) { "共享 JS 作用域应构建成功" }
         val second = requireNotNull(
             SharedJsScope.getScope("var customScopeName = 'second';", null),
-        )
+        ) { "共享 JS 作用域应构建成功" }
 
         assertNotSame(first, second)
         assertEquals("function", evalInChildScope(first, "typeof CryptoJS.MD5"))
@@ -554,7 +560,7 @@ class CryptoJsCompatibilityTest {
     fun `custom library properties remain deletable after initialization`() {
         val scope = requireNotNull(
             SharedJsScope.getScope("removableLibraryValue = 'ready';", null),
-        )
+        ) { "共享 JS 作用域应构建成功" }
 
         assertEquals(
             "undefined",
@@ -571,7 +577,7 @@ class CryptoJsCompatibilityTest {
     fun `brace wrapped JavaScript is not parsed as a library map`() {
         val jsLib = "{}{}"
 
-        requireNotNull(SharedJsScope.getScope(jsLib, null))
+        requireNotNull(SharedJsScope.getScope(jsLib, null)) { "共享 JS 作用域应构建成功" }
         SharedJsScope.remove(jsLib)
     }
 
@@ -592,8 +598,8 @@ class CryptoJsCompatibilityTest {
     @Test
     fun `same owner reuses crypto scope on the same thread`() {
         val owner = Any()
-        val first = requireNotNull(SharedJsScope.getCryptoScope(owner, null))
-        val second = requireNotNull(SharedJsScope.getCryptoScope(owner, null))
+        val first = requireNotNull(SharedJsScope.getCryptoScope(owner, null)) { "共享 JS 作用域应构建成功" }
+        val second = requireNotNull(SharedJsScope.getCryptoScope(owner, null)) { "共享 JS 作用域应构建成功" }
 
         assertSame(first, second)
     }
@@ -608,8 +614,8 @@ class CryptoJsCompatibilityTest {
             val futures = List(2) {
                 executor.submit(Callable {
                     start.await()
-                    val first = requireNotNull(SharedJsScope.getCryptoScope(owner, null))
-                    val second = requireNotNull(SharedJsScope.getCryptoScope(owner, null))
+                    val first = requireNotNull(SharedJsScope.getCryptoScope(owner, null)) { "共享 JS 作用域应构建成功" }
+                    val second = requireNotNull(SharedJsScope.getCryptoScope(owner, null)) { "共享 JS 作用域应构建成功" }
                     if (first !== second) error("Same thread did not reuse its CryptoJS scope")
                     barrier.await(5, TimeUnit.SECONDS)
                     first to List(40) {
@@ -632,10 +638,10 @@ class CryptoJsCompatibilityTest {
     fun `crypto bundle is compiled once across isolated owners`() {
         val firstOwner = Any()
         val secondOwner = Any()
-        requireNotNull(SharedJsScope.getCryptoScope(firstOwner, null))
-        val firstCompiledScript = requireNotNull(field("cryptoJsScript").get(SharedJsScope))
+        requireNotNull(SharedJsScope.getCryptoScope(firstOwner, null)) { "共享 JS 作用域应构建成功" }
+        val firstCompiledScript = requireNotNull(field("cryptoJsScript").get(SharedJsScope)) { "加密脚本编译产物应存在" }
 
-        requireNotNull(SharedJsScope.getCryptoScope(secondOwner, null))
+        requireNotNull(SharedJsScope.getCryptoScope(secondOwner, null)) { "共享 JS 作用域应构建成功" }
 
         assertSame(firstCompiledScript, field("cryptoJsScript").get(SharedJsScope))
     }
@@ -682,7 +688,7 @@ class CryptoJsCompatibilityTest {
 
     private fun evalWithCrypto(script: String): Any? {
         return evalInChildScope(
-            requireNotNull(SharedJsScope.getCryptoScope(cryptoOwner, null)),
+            requireNotNull(SharedJsScope.getCryptoScope(cryptoOwner, null)) { "共享 JS 作用域应构建成功" },
             script,
         )
     }
@@ -711,7 +717,7 @@ class CryptoJsCompatibilityTest {
             }
             start.countDown()
             futures.map { future ->
-                requireNotNull(future.get(30, TimeUnit.SECONDS))
+                requireNotNull(future.get(30, TimeUnit.SECONDS)) { "并发任务应返回结果" }
             }
         } finally {
             executor.shutdownNow()
