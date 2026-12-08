@@ -200,8 +200,8 @@ class TocFold2Host {
 
         var invalid = 0
         var clamped = 0
-        val normalized = raw.map { original ->
-            val node = byId[original.id] ?: continue
+        val normalized = raw.mapNotNull { original ->
+            val node = byId[original.id] ?: return@mapNotNull null
             var level = original.level
             if (level < 1 || level > 4) {
                 clamped += 1
