@@ -196,4 +196,14 @@ class ReadingcapitulumHostTest {
         assertEquals(1, h.stats.deadlockCount)
         assertEquals(ReadingcapitulumStage.Degraded, h.stage)
     }
+
+    @Test
+    fun `later rings event keeps deadlock count without double count`() {
+        val h = ReadingcapitulumHost()
+        h.dispatch(ReadingcapitulumEvent.SetRings(3))
+        h.dispatch(ReadingcapitulumEvent.SetMinutes(200))
+        h.dispatch(ReadingcapitulumEvent.SetRings(4))
+        assertTrue(h.state.deadlock)
+        assertEquals(1, h.stats.deadlockCount)
+    }
 }

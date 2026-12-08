@@ -142,11 +142,7 @@ class ReadingchapelHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingchapelMark.CLAMPED
             }
-            dazzled -> {
-                degraded = true
-                stats = stats.copy(dazzledCount = stats.dazzledCount + 1)
-                lastMark = ReadingchapelMark.DAZZLED
-            }
+            dazzled -> lastMark = ReadingchapelMark.DAZZLED
             else -> lastMark = ReadingchapelMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

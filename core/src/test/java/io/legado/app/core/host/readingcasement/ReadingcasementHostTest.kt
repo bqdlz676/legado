@@ -201,4 +201,14 @@ class ReadingcasementHostTest {
         assertEquals(0.5f, h.state.ventilation, 1e-4f)
         assertEquals(ReadingcasementStage.Degraded, h.stage)
     }
+
+    @Test
+    fun `later width event keeps backlit count without double count`() {
+        val h = ReadingcasementHost()
+        h.dispatch(ReadingcasementEvent.SetWidth(600f))
+        h.dispatch(ReadingcasementEvent.SetAngle(14f))
+        h.dispatch(ReadingcasementEvent.SetWidth(700f))
+        assertTrue(h.state.backlit)
+        assertEquals(1, h.stats.backlitCount)
+    }
 }

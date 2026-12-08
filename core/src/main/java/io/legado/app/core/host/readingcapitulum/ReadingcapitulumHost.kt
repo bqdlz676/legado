@@ -152,11 +152,7 @@ class ReadingcapitulumHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingcapitulumMark.CLAMPED
             }
-            deadlock -> {
-                degraded = true
-                stats = stats.copy(deadlockCount = stats.deadlockCount + 1)
-                lastMark = ReadingcapitulumMark.DEADLOCK
-            }
+            deadlock -> lastMark = ReadingcapitulumMark.DEADLOCK
             else -> lastMark = ReadingcapitulumMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

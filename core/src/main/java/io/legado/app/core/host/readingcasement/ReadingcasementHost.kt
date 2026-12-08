@@ -117,11 +117,7 @@ class ReadingcasementHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingcasementMark.CLAMPED
             }
-            angle < BACKLIT_GATE -> {
-                degraded = true
-                stats = stats.copy(backlitCount = stats.backlitCount + 1)
-                lastMark = ReadingcasementMark.BACKLIT
-            }
+            angle < BACKLIT_GATE -> lastMark = ReadingcasementMark.BACKLIT
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
                 lastMark = ReadingcasementMark.IDEMPOTENT
