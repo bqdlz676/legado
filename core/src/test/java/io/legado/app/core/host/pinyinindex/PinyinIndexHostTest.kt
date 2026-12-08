@@ -34,7 +34,8 @@ class PinyinIndexHostTest {
         val state = host.build("java三水", stamp)
         val ready = state as PinyinIndexState.Ready
         assertEquals("javaSS", ready.index)
-        assertEquals(7, ready.charCount)
+        // why：charCount = source.length（PinyinIndexHost.kt L41），「java三水」4 ASCII + 2 汉字 = 6 字符。
+        assertEquals(6, ready.charCount)
     }
 
     @Test

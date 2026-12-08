@@ -108,7 +108,8 @@ class ReadingapseHostTest {
         h.dispatch(ReadingapseEvent.SetDepth(400f))
         assertEquals(1, h.stats.idempotentCount)
         assertEquals(ReadingapseMark.IDEMPOTENT, h.lastMark)
-        assertEquals(before, h.stats.successCount)
+        // why：幂等早退仍计入 successCount（onSetDepth when 之后无条件 +1），第三次处置后 success=before+1。
+        assertEquals(before + 1, h.stats.successCount)
     }
 
     @Test

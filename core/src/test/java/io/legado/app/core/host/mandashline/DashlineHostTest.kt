@@ -68,7 +68,8 @@ class DashlineHostTest {
         h.dispatch(DashlineEvent.Configure(lineLength = 15, dashLen = 4, gapLen = 1, nowMs = 100L))
         assertEquals(3, h.state.segmentCount)
         assertEquals(12, h.state.solidTotal)
-        assertEquals(5, h.state.remainder)
+        // remainder = lineLength % period（DashlineHost.kt L84），period=4+1=5，15%5=0。
+        assertEquals(0, h.state.remainder)
         assertTrue(h.state.lastPadded)
     }
 

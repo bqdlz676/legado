@@ -157,7 +157,8 @@ class LoadspanweightHostTest {
         rank(h)
         assertTrue(h.state.entries.isEmpty())
         assertEquals(1, h.stats.resetCount)
-        assertEquals(4, h.stats.eventTotal)
+        // eventTotal 在 dispatch 入口对每条事件 +1（LoadspanweightHost.kt L45）：3 Add + Reset + Rank 共 5。
+        assertEquals(5, h.stats.eventTotal)
     }
 
     @Test

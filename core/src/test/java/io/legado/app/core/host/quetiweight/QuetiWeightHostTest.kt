@@ -136,6 +136,7 @@ class QuetiWeightHostTest {
             QuetiComponent("甲", 4, 4.0)
         )
         val r = host.rank(list, 2, WeightScheme.BALANCED)
+        // 第 3 轮 was=乙 为旧主件排序残留；当前实现 score、count 均并列后按名升序破并列（QuetiWeightHost.kt compareEntries 末支 name.compareTo），保留原期望。
         assertEquals("甲", r.entries.first().name)
     }
 

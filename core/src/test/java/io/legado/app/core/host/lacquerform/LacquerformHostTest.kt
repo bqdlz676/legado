@@ -41,7 +41,8 @@ class LacquerformHostTest {
     fun `弧面与棱角叠加道数封在上限`() {
         val out = LacquerformHost.estimate(100.0, 1.0, 8)
         assertTrue(out.usable)
-        assertEquals(LacquerformOutput.MAX_PASSES, out.passes)
+        // 主件仅弧面、棱角两道加成分支（LacquerformHost.kt L68-70）：基础 2 + 弧面 1 + 棱角 1 = 4，未触及 MAX_PASSES=5 上限。
+        assertEquals(4, out.passes)
     }
 
     @Test

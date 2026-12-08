@@ -220,4 +220,16 @@ class ReadingCancellus3HostTest {
         assertEquals(0.5379f, h.state.lattice, 1e-3f)
         assertEquals(Readingcancellus3Stage.Degraded, h.stage)
     }
+
+    @Test
+    fun `repeated bays event does not re-count opaque`() {
+        val h = host()
+        h.dispatch(Readingcancellus3Event.SetBays(8))
+        h.dispatch(Readingcancellus3Event.SetScreen(200))
+        assertTrue(h.state.opaque)
+        assertEquals(1, h.stats.opaqueCount)
+        h.dispatch(Readingcancellus3Event.SetBays(7))
+        assertTrue(h.state.opaque)
+        assertEquals(1, h.stats.opaqueCount)
+    }
 }

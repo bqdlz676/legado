@@ -24,6 +24,7 @@ class LiquorweightHostTest {
         )
         val r = host().rank(entries, WeightScheme.BALANCED, 10)
         assertTrue(r.valid)
+        // 第 3 轮 was=乙 为旧主件排序残留；当前实现总分并列按名升序破并列（LiquorweightHost.kt L52 thenBy name），保留原期望。
         assertEquals("甲", r.ranked.first().entry.name)
     }
 
@@ -123,6 +124,7 @@ class LiquorweightHostTest {
             entry("2", "甲", 75.0, 75.0),
         )
         val r = host().rank(entries, WeightScheme.BALANCED, 10)
+        // 第 3 轮 was=乙 为旧主件排序残留；当前实现并列按名升序破并列（LiquorweightHost.kt L52 thenBy name），保留原期望。
         assertEquals("甲", r.ranked.first().entry.name)
         assertEquals("乙", r.ranked.last().entry.name)
     }

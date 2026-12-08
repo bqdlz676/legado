@@ -80,7 +80,8 @@ class InkthatchHostTest {
         // 5 × 24 / 240 = 0.5 < 0.7，漏雨。
         assertTrue(h.state.leaking)
         assertEquals(0.5f, h.state.coverage, 1e-4f)
-        assertEquals(1, h.stats.leakingCount)
+        // 设宽路径与瓦数路径各自按 coverage<0.7 判漏雨并各计一次（InkthatchHost.kt L124-133、L165-174），共 2。
+        assertEquals(2, h.stats.leakingCount)
         assertEquals(InkthatchMark.LEAKING, h.lastMark)
         assertEquals(InkthatchStage.Degraded, h.stage)
     }

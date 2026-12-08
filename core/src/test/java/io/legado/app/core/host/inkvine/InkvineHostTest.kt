@@ -179,6 +179,7 @@ class InkvineHostTest {
         h.dispatch(InkvineEvent.SetDryness(1f))
         assertEquals(1, h.stats.brittleCount)
         h.dispatch(InkvineEvent.SetTurns(3))
+        // 第 3 轮 was=2 为旧主件行为；当前实现圈数事件不重复累计枯断计数（InkvineHost.kt L116 注释，计数只在干度 setter 收口），保留原期望。
         assertEquals(1, h.stats.brittleCount)
     }
 }

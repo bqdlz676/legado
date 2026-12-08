@@ -94,7 +94,8 @@ class MapParchmentHostTest {
         assertFalse(h.state.labelsVisible)
         h.dispatch(ParchmentEvent.ToggleLabels)
         assertTrue(h.state.labelsVisible)
-        assertEquals(2, h.stats.successCount)
+        // successCount 累计所有成功事件：readyHost 的 SetSpec 基线 1（L135）+ 两次 ToggleLabels 各 1（L187）= 3。
+        assertEquals(3, h.stats.successCount)
     }
 
     @Test

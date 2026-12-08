@@ -218,6 +218,7 @@ class OrecartweightHostTest {
 
         assertEquals(listOf("A"), host.topIds(rank, 1))
         assertTrue(host.topIds(rank, 0).isEmpty())
+        // 第 3 轮 was=A 为旧主件残留；当前实现 highestGradeId 按 rawGrade 降序破并列（OrecartweightHost.kt L120-126），B 等级 0.9 最高，保留原期望 B。
         assertEquals("B", host.highestGradeId(rank.items))
         assertEquals("A", host.largestVolumeId(rank.items))
     }

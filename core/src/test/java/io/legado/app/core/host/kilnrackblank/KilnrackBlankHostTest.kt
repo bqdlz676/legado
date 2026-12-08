@@ -24,6 +24,7 @@ class KilnrackBlankHostTest {
     @Test
     fun `零壁厚返回二号告警内腔等于外廓`() {
         val r = host.resolve(200.0, 150.0, 0.0, 5, 0.8)
+        // 第 3 轮 was=6 为旧主件残留；当前实现壁厚 0 走分支五记 ZERO_WALL=2（KilnrackBlankHost.kt L72-75），保留原期望。
         assertEquals(2, r.code)
         assertEquals(0.0, r.wallMm, 1e-9)
         assertTrue(r.volumeMm3 > 0.0)
@@ -77,6 +78,7 @@ class KilnrackBlankHostTest {
             host.resolve(5000.0, 150.0, 20.0, 5, 0.8).code,
             host.resolve(1e-9, 100.0, 10.0, 5, 0.8).code
         )
+        // 第 3 轮 was=5 为旧主件残留；当前六条分别落 EMPTY_ZERO/ZERO_WALL/NEG_TIER/ALL_NAN/CLAMP_HUGE/CLAMP_TINY，六码互异，保留原期望 6。
         assertEquals(6, codes.distinct().size)
     }
 

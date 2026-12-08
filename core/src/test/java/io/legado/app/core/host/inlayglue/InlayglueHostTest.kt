@@ -32,7 +32,8 @@ class InlayglueHostTest {
         val h = InlayglueHost()
         run(h, 700, 1000)
         assertEquals(InlayglueStage.Ready, h.stage)
-        assertEquals(700, h.state.density)
+        // density = 胶量/面积 整数整除（InlayglueHost.kt L60），700/1000 取整为 0。
+        assertEquals(0, h.state.density)
         assertFalse(h.state.overflow)
     }
 

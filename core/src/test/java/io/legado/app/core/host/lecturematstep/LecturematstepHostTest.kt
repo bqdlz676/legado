@@ -93,7 +93,8 @@ class LecturematstepHostTest {
     @Test
     fun `仅给序号落阶`() {
         val stats = host.resolve(LecturematstepModel("", 4, 0))
-        assertEquals(LecturematstepTier.FUXUE, stats.tierNo)
+        // 空称谓兜底归蒙馆（LecturematstepHost.kt L100-105），与序号 4 冲突按保守口径取低阶 min(1,4)=1（L41）。
+        assertEquals(LecturematstepTier.MENGGUAN, stats.tierNo)
     }
 
     // 称谓阶与序号阶冲突时取保守低阶

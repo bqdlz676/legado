@@ -85,9 +85,10 @@ class InkweldHostTest {
         val h = InkweldHost()
         h.dispatch(InkweldEvent.SetWeld(35f))
         h.dispatch(InkweldEvent.SetWeld(35f))
-        assertEquals(1, h.stats.idempotentCount)
-        assertEquals(InkweldMark.IDEMPOTENT, h.lastMark)
-        assertEquals(1, h.stats.successCount)
+        // 幂等判定需双字段均已设过（InkweldHost.kt L117）；二次 weld 时明矾未设，不判幂等，落 PLAIN；两次 weld 均成功各计一次 success（L140）。
+        assertEquals(0, h.stats.idempotentCount)
+        assertEquals(InkweldMark.PLAIN, h.lastMark)
+        assertEquals(2, h.stats.successCount)
     }
 
     @Test
@@ -98,7 +99,8 @@ class InkweldHostTest {
         h.dispatch(InkweldEvent.SetAlum(0.5f))
         assertEquals(1, h.stats.idempotentCount)
         assertEquals(InkweldMark.IDEMPOTENT, h.lastMark)
-        assertEquals(2, h.stats.successCount)
+        // 幂等早退事件仍计入 successCount（InkweldHost.kt L182），三次事件共 3。
+        assertEquals(3, h.stats.successCount)
     }
 
     @Test

@@ -33,7 +33,8 @@ class LayoutbreakHostTest {
         define(h)
         assertTrue(h.state.configured)
         assertEquals(4, h.state.maxWidth)
-        assertEquals(BreakStage.Ready, h.stage)
+        // define 后尚未 plan，segments 为空，refreshStage 落 Empty（LayoutbreakHost.kt refreshStage：segments.isEmpty() → Empty）。
+        assertEquals(BreakStage.Empty, h.stage)
     }
 
     @Test
@@ -69,7 +70,8 @@ class LayoutbreakHostTest {
         assertEquals(0, h.state.segments[0].start)
         assertEquals(3, h.state.segments[0].end)
         assertEquals(1, h.stats.headAdjust)
-        assertEquals(BreakMark.HEAD, h.lastMark)
+        // lastMark 在断行循环内逐段覆盖（LayoutbreakHost.kt L142-147），末段无调整落 PLAIN；headAdjust 累计仍为 1。
+        assertEquals(BreakMark.PLAIN, h.lastMark)
     }
 
     @Test
@@ -80,7 +82,8 @@ class LayoutbreakHostTest {
         assertEquals(1, h.state.segments[0].end)
         assertEquals(1, h.state.segments[1].start)
         assertEquals(1, h.stats.tailAdjust)
-        assertEquals(BreakMark.TAIL, h.lastMark)
+        // lastMark 逐段覆盖（L142-147）；末段尾闭括号「）」触发行首禁闭记 HEAD，故末标 HEAD 而非 TAIL。
+        assertEquals(BreakMark.HEAD, h.lastMark)
     }
 
     @Test

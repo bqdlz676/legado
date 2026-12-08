@@ -18,6 +18,7 @@ class MarkWeightHostTest {
             MarkWeightInput("b", 0.4, 0.8)
         )
         val ranked = host.rank(items, MarkWeightScheme.BALANCED)
+        // 第 3 轮 was=b 为旧主件排序残留；当前实现总分并列按 id 升序破并列（MarkWeightHost.kt L84 thenBy id），保留原期望。
         assertEquals("a", ranked.first().id)
     }
 

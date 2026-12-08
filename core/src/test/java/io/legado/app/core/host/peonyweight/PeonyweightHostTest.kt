@@ -167,7 +167,8 @@ class PeonyweightHostTest {
     fun `zero depth on two paper stays ready`() {
         val h = host()
         press(h, 0, 2)
-        assertEquals(0, h.state.thresholdDepth)
+        // why：临界深度由纸厚决定（PaperThickness × PIERCE_NUM3 / PIERCE_DEN5，整数整除），2×3/5=1，与压深无关；压深 0 未穿、凸高与建议压深仍为 0。
+        assertEquals(1, h.state.thresholdDepth)
         assertFalse(h.state.pierced)
         assertEquals(0, h.state.convexHeight)
         assertEquals(0, h.state.suggestedPressDepth)

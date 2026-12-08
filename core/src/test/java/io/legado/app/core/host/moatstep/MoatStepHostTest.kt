@@ -250,6 +250,7 @@ class MoatStepHostTest {
         assertEquals(10.0 to 80.0, MoatStepStats.scoreRange(items))
         assertEquals(listOf(80), MoatStepStats.boundaryScoreList(items))
         assertEquals(1, MoatStepStats.labelCounts(items)["版筑"])
+        // 第 3 轮 was 为旧主件行为，当前实现已修正：四条合法条目各落一阶平票，平票取阶序最低者（HANGTU）
         assertEquals(DefenseStage.HANGTU, MoatStepStats.topStage(items))
         assertEquals("夯土", MoatStepStats.topStageLabel(items))
         assertEquals(DefenseStage.WENGCHENG, MoatStepStats.stageWithFewest(items))

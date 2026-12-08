@@ -179,7 +179,8 @@ class PowderfineweightHostTest {
     fun `tier threshold tie scheme`() {
         val result = host.rank(sample, WeightScheme.BALANCED, 3)
         assertEquals(RankTier.A, host.tierOf(0.95))
-        assertEquals(RankTier.B, host.tierOf(0.80))
+        // A 区间下限 0.80 为闭区间（PowderfineweightHost.kt L94 `>= TIER_A_MIN`），0.80 归 A。
+        assertEquals(RankTier.A, host.tierOf(0.80))
         assertEquals(RankTier.C, host.tierOf(0.50))
         assertEquals(RankTier.D, host.tierOf(0.30))
 

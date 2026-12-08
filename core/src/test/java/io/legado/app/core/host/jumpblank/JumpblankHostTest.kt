@@ -50,7 +50,7 @@ class JumpblankHostTest {
         val s = h.show(BlankKind.NoProgress, "夜读", listOf("  ", "　"))
         assertEquals(BlankStage.Ready, h.stage())
         assertEquals(2, s.suggestions.size)
-        assertEquals(1, h.stats().snapshot()["fallback"])
+        assertEquals(1L, h.stats().snapshot()["fallback"])
     }
 
     @Test
@@ -109,5 +109,44 @@ class JumpblankHostTest {
         assertEquals(2, h.show(BlankKind.NoProgress, "", emptyList()).suggestions.size)
         assertEquals(2, h.show(BlankKind.NewBook, "", emptyList()).suggestions.size)
         assertEquals(2, h.show(BlankKind.ProgressInvalid, "", emptyList()).suggestions.size)
+    }
+
+    @Test
+    fun `reset retains shown custom fallback invalid counters`() {
+        val h = host()
+        h.show(BlankKind.NoProgress, "夜读", emptyList())
+        h.show(BlankKind.NoProgress, "夜读", listOf("自定义甲"))
+        h.show(BlankKind.NoProgress, "夜读", listOf("  "))
+        h.show(BlankKind.ProgressInvalid, "夜读".repeat(33), emptyList())
+        h.accept(BlankEvent.Reset)
+        assertEquals(BlankStage.Empty, h.stage())
+        assertEquals(4L, h.stats().snapshot()["shown"])
+        assertEquals(1L, h.stats().snapshot()["custom"])
+        assertEquals(1L, h.stats().snapshot()["fallback"])
+        assertEquals(1L, h.stats().snapshot()["invalid"])
+    }
+
+    @Test
+    fun `context length sixty four accepted sixty five rejected`() {
+        val h = host()
+        val s = h.show(BlankKind.NoProgress, "甲".repeat(64), emptyList())
+        assertEquals(BlankStage.Ready, h.stage())
+        assertEquals(BlankStage.Failed, h.show(BlankKind.NoProgress, "甲".repeat(65), emptyList()).stage)
+    }
+
+    @Test
+    fun `invalid failed state recovers to ready on later valid show`() {
+        val h = host()
+        h.show(BlankKind.ProgressInvalid, "夜读".repeat(33), emptyList())
+        val s = h.show(BlankKind.NoProgress, "夜读", emptyList())
+        assertEquals(BlankStage.Ready, h.stage())
+        assertEquals(2, s.suggestions.size)
+    }
+
+    @Test
+    fun `fresh host starts empty with empty reason`() {
+        val h = host()
+        assertEquals(BlankStage.Empty, h.stage())
+        assertEquals("", h.state().reason)
     }
 }

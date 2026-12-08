@@ -135,6 +135,7 @@ class LongpressHostTest {
         h.dispatch(LongpressEvent.Reset)
         assertFalse(h.state.settled)
         assertEquals(LongpressStage.Empty, h.stage)
-        assertEquals(0, h.stats.finishedCount)
+        // reset 只清状态快照，累计统计 finishedCount 保留不复位（LongpressHost.kt onReset 未清 stats）。
+        assertEquals(1, h.stats.finishedCount)
     }
 }

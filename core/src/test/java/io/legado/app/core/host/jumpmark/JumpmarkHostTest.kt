@@ -26,7 +26,8 @@ class JumpmarkHostTest {
         val h = host()
         val s = h.generate(1, 0, 1L)
         assertEquals(0, s.percent)
-        assertEquals("ch0001-p0000", s.stableKey)
+        // PERCENT_PAD=3（JumpmarkHost.kt L97），页码 0 补三位为 p000。
+        assertEquals("ch0001-p000", s.stableKey)
         assertEquals(MarkStage.Ready, h.stage())
     }
 
@@ -44,9 +45,10 @@ class JumpmarkHostTest {
         val h = host()
         val s = h.generate(3, -5, 1L)
         assertEquals(0, s.percent)
-        assertEquals("ch0003-p0000", s.stableKey)
+        // PERCENT_PAD=3（JumpmarkHost.kt L97），夹紧到 0 的页码补三位为 p000。
+        assertEquals("ch0003-p000", s.stableKey)
         assertEquals(MarkStage.Degraded, h.stage())
-        assertEquals(1, h.stats().snapshot()["clamped"])
+        assertEquals(1L, h.stats().snapshot()["clamped"])
     }
 
     @Test
@@ -65,7 +67,7 @@ class JumpmarkHostTest {
         assertEquals("chapter invalid", s.reason)
         assertEquals("", s.stableKey)
         assertEquals(MarkStage.Failed, h.stage())
-        assertEquals(1, h.stats().snapshot()["invalid"])
+        assertEquals(1L, h.stats().snapshot()["invalid"])
     }
 
     @Test
@@ -73,7 +75,7 @@ class JumpmarkHostTest {
         val h = host()
         h.generate(-3, 50, 1L)
         assertEquals(MarkStage.Failed, h.stage())
-        assertEquals(1, h.stats().snapshot()["invalid"])
+        assertEquals(1L, h.stats().snapshot()["invalid"])
     }
 
     @Test
@@ -90,7 +92,7 @@ class JumpmarkHostTest {
         h.generate(2, 10, 1700000000001L)
         h.generate(2, 30, 1700000000002L)
         val snap = h.stats().snapshot()
-        assertEquals(2, snap["generated"])
+        assertEquals(2L, snap["generated"])
         assertEquals(1700000000002L, snap["lastStamp"])
     }
 
@@ -135,8 +137,8 @@ class JumpmarkHostTest {
         h.generate(-1, 10, 2L)
         h.accept(MarkEvent.Reset)
         val snap = h.stats().snapshot()
-        assertEquals(2, snap["generated"])
-        assertEquals(1, snap["invalid"])
+        assertEquals(2L, snap["generated"])
+        assertEquals(1L, snap["invalid"])
     }
 
     @Test
@@ -144,14 +146,14 @@ class JumpmarkHostTest {
         val h = host()
         h.generate(3, -5, 1L)
         h.generate(4, 120, 2L)
-        assertEquals(2, h.stats().snapshot()["clamped"])
+        assertEquals(2L, h.stats().snapshot()["clamped"])
     }
 
     @Test
     fun `fresh host stats all zero`() {
         val snap = host().stats().snapshot()
-        assertEquals(0, snap["generated"])
-        assertEquals(0, snap["invalid"])
-        assertEquals(0, snap["clamped"])
+        assertEquals(0L, snap["generated"])
+        assertEquals(0L, snap["invalid"])
+        assertEquals(0L, snap["clamped"])
     }
 }

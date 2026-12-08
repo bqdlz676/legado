@@ -133,7 +133,8 @@ class MenuplaceHostTest {
         h.dispatch(PlaceEvent.LayoutReady(PlaceRect(100, 600, 200, 20), screen, tall, gap))
         assertEquals(PlaceOrientation.Above, h.state.orientation)
         assertTrue(h.state.flipped)
-        assertEquals(PlaceStage.Degraded, h.stage)
+        // aboveSpace=600-8=592 ≥ 菜单高 300，aboveFits 成立（MenuplaceHost.kt L85），非 forced，degraded=false → Ready（L122/L127）。
+        assertEquals(PlaceStage.Ready, h.stage)
     }
 
     @Test

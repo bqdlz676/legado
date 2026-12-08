@@ -170,4 +170,35 @@ class ReadingGazophylacium2HostTest {
         assertFalse(h.state.sealed)
         assertEquals(0, h.stats.sealedCount)
     }
+
+    // 主路径：设柜数 + 设过道宽两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingGazophylacium2Host()
+        h.dispatch(Readinggazophylacium2Event.SetChests(5))
+        h.dispatch(Readinggazophylacium2Event.SetAisle(1350))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设柜数 9、过道宽未设取下限 700，珍藏感 = 9/9×0.5 + 700/2000×0.5 = 0.675，未封塞。
+    @Test
+    fun `chests only blends minimum aisle part`() {
+        val h = ReadingGazophylacium2Host()
+        h.dispatch(Readinggazophylacium2Event.SetChests(9))
+        assertEquals(0.675f, h.state.hoard, 1e-6f)
+        assertFalse(h.state.sealed)
+    }
+
+    // 封塞状态延续到柜数事件时，柜数事件只回读标记，不二次累计封塞计数。
+    @Test
+    fun `remaining sealed on chests event does not increment count again`() {
+        val h = ReadingGazophylacium2Host()
+        h.dispatch(Readinggazophylacium2Event.SetChests(5))
+        h.dispatch(Readinggazophylacium2Event.SetAisle(800))
+        assertTrue(h.state.sealed)
+        assertEquals(1, h.stats.sealedCount)
+        h.dispatch(Readinggazophylacium2Event.SetChests(6))
+        assertTrue(h.state.sealed)
+        assertEquals(1, h.stats.sealedCount)
+    }
 }

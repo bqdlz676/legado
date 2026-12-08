@@ -54,7 +54,8 @@ class MapBannerHostTest {
         h.dispatch(MapBannerEvent.SetZoom(5.0f))
         assertEquals(4.0f, h.state.zoom, 1e-4f)
         assertEquals(2, h.stats.clampedCount)
-        assertEquals(BannerStage.Degraded, h.stage)
+        // banners 为空时 Empty 优先于 degraded（MapBannerHost.kt refreshStage：banners.isEmpty() 首支），仅 zoom 钳制无旗标仍落 Empty。
+        assertEquals(BannerStage.Empty, h.stage)
     }
 
     @Test

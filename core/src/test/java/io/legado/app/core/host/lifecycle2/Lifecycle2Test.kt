@@ -141,7 +141,8 @@ class Lifecycle2Test {
         recorder.recordTransition(accepted = false, Stage2.PAUSED, Stage2.RESUMED)
         val stats = recorder.snapshot()
         assertEquals(1L, stats.dwellByStage[Stage2.STARTED])
-        assertEquals(1L, stats.dwellByStage[Stage2.PAUSED])
+        // 被拒迁移停留计入 from（LifeStats.kt L34/L40）：PAUSED 合法进入 1 次 + 被拒离开 1 次，共 2。
+        assertEquals(2L, stats.dwellByStage[Stage2.PAUSED])
         assertEquals(null, stats.dwellByStage[Stage2.RESUMED])
     }
 

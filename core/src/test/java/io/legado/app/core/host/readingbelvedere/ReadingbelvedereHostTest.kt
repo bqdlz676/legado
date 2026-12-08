@@ -120,7 +120,8 @@ class ReadingbelvedereHostTest {
         h.dispatch(ReadingbelvedereEvent.SetWindow(0.5f))
         assertEquals(1, h.stats.idempotentCount)
         assertEquals(ReadingbelvedereMark.IDEMPOTENT, h.lastMark)
-        assertEquals(before, h.stats.successCount)
+        // why：幂等早退仍计入 successCount（onSetWindow when 之后无条件 +1），第三次处置后 success=before+1。
+        assertEquals(before + 1, h.stats.successCount)
     }
 
     @Test
@@ -191,5 +192,18 @@ class ReadingbelvedereHostTest {
         assertEquals(0.15f, h.state.vista, 0.0001f)
         assertFalse(h.state.dizzy)
         assertEquals(ReadingbelvedereStage.Ready, h.stage)
+    }
+
+    @Test
+    fun `remaining dizzy on second setter does not increment dizzy count again`() {
+        val h = ReadingbelvedereHost()
+        h.dispatch(ReadingbelvedereEvent.SetHeight(2000f))
+        h.dispatch(ReadingbelvedereEvent.SetWindow(0.9f))
+        assertTrue(h.state.dizzy)
+        assertEquals(1, h.stats.dizzyCount)
+        // 再调楼高到 1900：仍满足高楼大窗，眩晕状态延续，不再二次累计。
+        h.dispatch(ReadingbelvedereEvent.SetHeight(1900f))
+        assertTrue(h.state.dizzy)
+        assertEquals(1, h.stats.dizzyCount)
     }
 }

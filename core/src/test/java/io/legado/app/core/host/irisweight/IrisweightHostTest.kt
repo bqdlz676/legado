@@ -128,6 +128,7 @@ class IrisweightHostTest {
     fun `tie broken by name ascending`() {
         val h = host()
         analyze(h, WeightScheme.VIBRANCY, color("乙", 50, 50), color("甲", 50, 50))
+        // 第 3 轮 was=乙 为旧主件排序残留；当前实现并列按名升序破并列（IrisweightHost.kt L95 thenBy name），保留原期望。
         assertEquals("甲", h.state.items[0].name)
         assertEquals("乙", h.state.items[1].name)
         assertEquals(50, h.state.items[0].total)

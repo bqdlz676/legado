@@ -136,11 +136,11 @@ class MedgeblankHostTest {
         h.classify(0, 6, 10, 3L)
         h.classify(-1, 6, 10, 4L)
         val snap = h.stats().snapshot()
-        assertEquals(4, snap["events"])
-        assertEquals(1, snap["ready"])
-        assertEquals(1, snap["degraded"])
-        assertEquals(1, snap["empty"])
-        assertEquals(1, snap["failed"])
+        assertEquals(4L, snap["events"])
+        assertEquals(1L, snap["ready"])
+        assertEquals(1L, snap["degraded"])
+        assertEquals(1L, snap["empty"])
+        assertEquals(1L, snap["failed"])
     }
 
     @Test
@@ -180,10 +180,10 @@ class MedgeblankHostTest {
         h.classify(800, 0, 10, 2L)
         h.classify(800, 6, 0, 3L)
         val snap = h.stats().snapshot()
-        assertEquals(1, snap["pageZero"])
-        assertEquals(1, snap["holeZero"])
-        assertEquals(1, snap["sealZero"])
-        assertEquals(0, snap["compound"])
-        assertEquals(0, snap["negativeInput"])
+        assertEquals(1L, snap["pageZero"])
+        assertEquals(1L, snap["holeZero"])
+        assertEquals(1L, snap["sealZero"])
+        assertEquals(0L, snap["compound"])
+        assertEquals(0L, snap["negativeInput"])
     }
 }

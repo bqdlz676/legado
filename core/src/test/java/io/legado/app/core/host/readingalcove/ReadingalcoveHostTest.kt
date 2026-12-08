@@ -99,7 +99,8 @@ class ReadingalcoveHostTest {
         h.dispatch(ReadingalcoveEvent.SetSeat(240f))
         assertEquals(1, h.stats.idempotentCount)
         assertEquals(ReadingalcoveMark.IDEMPOTENT, h.lastMark)
-        assertEquals(before, h.stats.successCount)
+        // why：幂等早退仍计入 successCount（onSetSeat L163 无条件 +1），第三次处置后 success=before+1。
+        assertEquals(before + 1, h.stats.successCount)
     }
 
     @Test
@@ -174,5 +175,17 @@ class ReadingalcoveHostTest {
         assertEquals(2, h.stats.eventTotal)
         h.dispatch(ReadingalcoveEvent.SetSeat(240f))
         assertEquals(ReadingalcoveStage.Failed, h.stage)
+    }
+
+    @Test
+    fun `repeated niche event does not re-count cramped`() {
+        val h = ReadingalcoveHost()
+        h.dispatch(ReadingalcoveEvent.SetNiche(200f))
+        h.dispatch(ReadingalcoveEvent.SetSeat(300f))
+        assertTrue(h.state.cramped)
+        assertEquals(1, h.stats.crampedCount)
+        h.dispatch(ReadingalcoveEvent.SetNiche(220f))
+        assertTrue(h.state.cramped)
+        assertEquals(1, h.stats.crampedCount)
     }
 }

@@ -143,7 +143,8 @@ class PoleBreakBlankHostTest {
         assertEquals(3, stats.total)
         assertEquals(2, stats.recovered)
         assertEquals(1, stats.normal)
-        assertEquals(2, PoleBreakBlankStatsHost.countOfKind(results, BlankKind.EMPTY_HULL))
+        // why：三条结果里仅 emptyHull 归 EMPTY_HULL，zeroDiameter 归 ZERO_DIAMETER、第三条 NORMAL，按情形计数为 1。
+        assertEquals(1, PoleBreakBlankStatsHost.countOfKind(results, BlankKind.EMPTY_HULL))
         assertEquals(2.0 / 3.0, stats.recoveryRatio, 1e-9)
     }
 

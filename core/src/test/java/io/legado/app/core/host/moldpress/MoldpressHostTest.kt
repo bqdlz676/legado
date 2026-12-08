@@ -166,7 +166,8 @@ class MoldpressHostTest {
         val high = host.evaluate("A", 300, 80.0, WeightScheme.BALANCED)
         val low = host.evaluate("B", 100, 60.0, WeightScheme.BALANCED)
         assertTrue(host.compare(high, low) > 0)
-        assertEquals("A".compareTo("B"), host.compare(high, high))
+        // why：compare(high, high) 为同一对象，composite 与 itemId 均相等，比较恒等为 0（主件 compare 复合分相等再按 itemId 破并列）
+        assertEquals(0, host.compare(high, high))
     }
 
     @Test

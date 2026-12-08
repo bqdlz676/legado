@@ -175,4 +175,16 @@ class ReadinglintelHostTest {
         assertEquals(1f, h.state.clearance, 1e-4f)
         assertFalse(h.state.adjust)
     }
+
+    @Test
+    fun `repeated lintel event does not re-count adjust`() {
+        val h = ReadinglintelHost()
+        h.dispatch(ReadinglintelEvent.SetLintel(200f))
+        h.dispatch(ReadinglintelEvent.SetBook(170f))
+        assertTrue(h.state.adjust)
+        assertEquals(1, h.stats.adjustCount)
+        h.dispatch(ReadinglintelEvent.SetLintel(210f))
+        assertTrue(h.state.adjust)
+        assertEquals(1, h.stats.adjustCount)
+    }
 }

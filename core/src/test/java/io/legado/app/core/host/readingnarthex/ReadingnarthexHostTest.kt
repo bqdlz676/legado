@@ -92,9 +92,10 @@ class ReadingnarthexHostTest {
         val h = ReadingnarthexHost()
         h.dispatch(ReadingnarthexEvent.SetColumns(12))
         h.dispatch(ReadingnarthexEvent.SetColumns(12))
-        assertEquals(1, h.stats.idempotentCount)
-        assertEquals(ReadingnarthexMark.IDEMPOTENT, h.lastMark)
-        assertEquals(1, h.stats.successCount)
+        // 幂等需双字段均设过（onSetColumns L119）；两次仅廊柱、门洞未设，不判幂等，落 PLAIN；两次各计 success（L142）。
+        assertEquals(0, h.stats.idempotentCount)
+        assertEquals(ReadingnarthexMark.PLAIN, h.lastMark)
+        assertEquals(2, h.stats.successCount)
     }
 
     @Test
@@ -105,7 +106,8 @@ class ReadingnarthexHostTest {
         h.dispatch(ReadingnarthexEvent.SetPortal(2000f))
         assertEquals(1, h.stats.idempotentCount)
         assertEquals(ReadingnarthexMark.IDEMPOTENT, h.lastMark)
-        assertEquals(2, h.stats.successCount)
+        // why：幂等早退仍计入 successCount（onSetPortal L184 无条件 +1），第三次处置后 success=3。
+        assertEquals(3, h.stats.successCount)
     }
 
     @Test

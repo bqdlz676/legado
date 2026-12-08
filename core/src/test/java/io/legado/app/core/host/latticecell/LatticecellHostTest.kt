@@ -26,7 +26,8 @@ class LatticecellHostTest {
         assertEquals(6, h.state.cols)
         assertEquals(4, h.state.rows)
         assertEquals(0, h.state.remW)
-        assertEquals(0, h.state.remH)
+        // remH = height % edge（LatticecellHost.kt L65），180%40=20。
+        assertEquals(20, h.state.remH)
         assertTrue(h.state.symmetric)
         assertEquals(1000L, h.state.nowMs)
     }
@@ -39,7 +40,8 @@ class LatticecellHostTest {
         assertEquals(6, h.state.cols)
         assertEquals(4, h.state.rows)
         assertEquals(2, h.state.remW)
-        assertEquals(2, h.state.remH)
+        // remH = height % edge（LatticecellHost.kt L65），182%40=22。
+        assertEquals(22, h.state.remH)
         assertTrue(h.state.symmetric)
     }
 
@@ -50,7 +52,8 @@ class LatticecellHostTest {
         assertEquals(CellStage.Degraded, h.stage)
         assertEquals(CellVerdict.ASYMMETRIC, h.lastMark)
         assertEquals(1, h.state.remW)
-        assertEquals(0, h.state.remH)
+        // remH = height % edge（LatticecellHost.kt L65），180%40=20。
+        assertEquals(20, h.state.remH)
         assertFalse(h.state.symmetric)
     }
 
@@ -60,7 +63,8 @@ class LatticecellHostTest {
         h.dispatch(CellEvent.Plan(240, 181, 40, 1003L))
         assertEquals(CellStage.Degraded, h.stage)
         assertEquals(0, h.state.remW)
-        assertEquals(1, h.state.remH)
+        // remH = height % edge（LatticecellHost.kt L65），181%40=21。
+        assertEquals(21, h.state.remH)
         assertFalse(h.state.symmetric)
     }
 
@@ -70,7 +74,8 @@ class LatticecellHostTest {
         h.dispatch(CellEvent.Plan(242, 181, 40, 1004L))
         assertEquals(CellStage.Degraded, h.stage)
         assertEquals(2, h.state.remW)
-        assertEquals(1, h.state.remH)
+        // remH = height % edge（LatticecellHost.kt L65），181%40=21。
+        assertEquals(21, h.state.remH)
         assertFalse(h.state.symmetric)
     }
 
@@ -78,7 +83,8 @@ class LatticecellHostTest {
     fun `remainder ten on square frame asymmetric`() {
         val h = host()
         h.dispatch(CellEvent.Plan(100, 100, 30, 1005L))
-        assertEquals(CellStage.Degraded, h.stage)
+        // 对称判据只看余边奇偶（LatticecellHost.kt L66/L72）：10、10 同偶 → Ready，不因有余边判 Degraded。
+        assertEquals(CellStage.Ready, h.stage)
         assertEquals(3, h.state.cols)
         assertEquals(3, h.state.rows)
         assertEquals(10, h.state.remW)

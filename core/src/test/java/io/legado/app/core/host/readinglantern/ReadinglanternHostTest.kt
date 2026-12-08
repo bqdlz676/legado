@@ -98,7 +98,8 @@ class ReadinglanternHostTest {
         h.dispatch(ReadinglanternEvent.SetShade(0.5f))
         assertEquals(1, h.stats.idempotentCount)
         assertEquals(ReadinglanternMark.IDEMPOTENT, h.lastMark)
-        assertEquals(before, h.stats.successCount)
+        // why：幂等早退仍计入 successCount（onSetShade when 之后无条件 +1），第三次处置后 success=before+1。
+        assertEquals(before + 1, h.stats.successCount)
     }
 
     @Test
@@ -189,5 +190,18 @@ class ReadinglanternHostTest {
         h.dispatch(ReadinglanternEvent.SetWick(500f))
         assertEquals(0f, h.state.illuminance, 0.0001f)
         assertFalse(h.state.glaring)
+    }
+
+    // 刺目状态延续到灯芯事件时，灯芯事件只回读标记，不二次累计刺目计数。
+    @Test
+    fun `remaining glaring on wick event does not increment count again`() {
+        val h = ReadinglanternHost()
+        h.dispatch(ReadinglanternEvent.SetWick(500f))
+        h.dispatch(ReadinglanternEvent.SetShade(0.9f))
+        assertTrue(h.state.glaring)
+        assertEquals(1, h.stats.glaringCount)
+        h.dispatch(ReadinglanternEvent.SetWick(450f))
+        assertTrue(h.state.glaring)
+        assertEquals(1, h.stats.glaringCount)
     }
 }

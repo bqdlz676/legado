@@ -51,7 +51,8 @@ class InsertpeekHostTest {
     fun `negative y clamps to origin and degrades`() {
         val h = host()
         val r = h.probe(40, 30, 10, -2, 24, 24, 100L)
-        assertFalse(r.hit)
+        // 负坐标夹紧到原点，原点仍落在区域内即命中（InsertpeekHost.kt L64-72）；降级由 rawNegative 另判。
+        assertTrue(r.hit)
         assertEquals(PeekStage.Degraded, h.stage())
     }
 
@@ -59,7 +60,8 @@ class InsertpeekHostTest {
     fun `negative x clamps to origin and degrades`() {
         val h = host()
         val r = h.probe(40, 30, -4, 5, 24, 24, 100L)
-        assertFalse(r.hit)
+        // 负坐标夹紧到原点，原点仍落在区域内即命中（InsertpeekHost.kt L64-72）；降级由 rawNegative 另判。
+        assertTrue(r.hit)
         assertEquals(PeekStage.Degraded, h.stage())
     }
 
@@ -131,13 +133,13 @@ class InsertpeekHostTest {
         h.probe(0, 30, 0, 0, 24, 24, 4L)
         h.probe(-1, 30, 0, 0, 24, 24, 5L)
         val snap = h.stats().snapshot()
-        assertEquals(5, snap["events"])
-        assertEquals(1, snap["ready"])
-        assertEquals(1, snap["degraded"])
-        assertEquals(1, snap["empty"])
-        assertEquals(1, snap["failed"])
-        assertEquals(1, snap["hit"])
-        assertEquals(1, snap["enlarge"])
+        assertEquals(5L, snap["events"])
+        assertEquals(1L, snap["ready"])
+        assertEquals(1L, snap["degraded"])
+        assertEquals(1L, snap["empty"])
+        assertEquals(1L, snap["failed"])
+        assertEquals(1L, snap["hit"])
+        assertEquals(1L, snap["enlarge"])
     }
 
     @Test

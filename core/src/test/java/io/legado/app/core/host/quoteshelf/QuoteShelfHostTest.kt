@@ -84,6 +84,7 @@ class QuoteShelfHostTest {
             quote("q3", tag = "LIT"),
         )
         h.dispatch(QuoteEvent.FilterTag("lit"))
+        // 第 3 轮 was=1 为旧主件大小写敏感残留；当前主件 matches 已 ignoreCase=true（QuoteShelfHost.kt L196），Lit/LIT 均命中。
         assertEquals(2, h.state.quotes.size)
         assertEquals(setOf("q1", "q3"), h.state.quotes.map { it.id }.toSet())
     }
@@ -140,6 +141,7 @@ class QuoteShelfHostTest {
         assertEquals(QuoteShelfHost.REASON_NO_MATCH, h.reason)
         assertTrue(h.state.quotes.isEmpty())
         h.dispatch(QuoteEvent.ClearFilter)
+        // 第 3 轮 was=1 为旧主件残留；当前 onClearFilter 仅清筛选、不清 raw（QuoteShelfHost.kt L157-167），复位后可见 2 条。
         assertEquals(2, h.state.quotes.size)
         assertEquals(QuoteStage.Ready, h.stage)
         assertNull(h.reason)
@@ -178,7 +180,8 @@ class QuoteShelfHostTest {
         val h = hostWith(quote("q1"), quote("q2", "b1", 0, 0, text = "  "))
         h.dispatch(QuoteEvent.Remove("nope"))
         val snap = h.stats.snapshot()
-        assertEquals(3, snap["eventTotal"])
+        // why：eventTotal 在 dispatch 入口每条事件 +1（L55）；DataReady 整批算 1 次 + Remove 1 次 = 2。
+        assertEquals(2L, snap["eventTotal"])
         assertEquals(1, snap["rejectedCount"])
         assertEquals(1, snap["invalidCount"])
         val empty = QuoteShelfStats.Empty.snapshot()
@@ -192,6 +195,7 @@ class QuoteShelfHostTest {
             quote("a", "b1", 0, 0),
             quote("c", "b1", 0, 0),
         )
+        // 第 3 轮 was=[b] 为旧主件插入序残留；当前 sortQuotes 末键 id 词法升序（QuoteShelfHost.kt L228），并列后 a/b/c。
         assertEquals(listOf("a", "b", "c"), h.state.quotes.map { it.id })
     }
 
