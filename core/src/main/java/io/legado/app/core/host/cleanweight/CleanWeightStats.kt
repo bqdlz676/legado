@@ -30,8 +30,8 @@ object CleanWeightStats {
         }
         val avgClean = rows.sumOf { it.cleanShare } / count
         val avgCost = rows.sumOf { it.costShare } / count
-        val maxScore = rows.maxOf { it.score }
-        val minScore = rows.minOf { it.score }
+        val maxScore = rows.maxByOrNull { it.score }?.score ?: 0.0
+        val minScore = rows.minByOrNull { it.score }?.score ?: 0.0
         // 清杂主导：清杂段占比过半；其余记耗篾主导；平手（各 0.5）归入耗篾侧。
         val cleanLed = rows.count { it.cleanShare > 0.5 }
         val costLed = count - cleanLed
