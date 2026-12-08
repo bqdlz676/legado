@@ -38,7 +38,7 @@ class SearchQueryTest {
     @Test
     fun `parse space combines and`() {
         val q = QueryParser.parse("松风 月色")
-        assertTrue(q is Query.And)
+        assertEquals(true, q is Query.And)
         q as Query.And
         assertTrue(q.left is Query.Term && q.right is Query.Term)
     }
@@ -47,7 +47,7 @@ class SearchQueryTest {
     @Test
     fun `parse pipe combines or`() {
         val q = QueryParser.parse("松风 | 云起")
-        assertTrue(q is Query.Or)
+        assertEquals(true, q is Query.Or)
         q as Query.Or
         assertTrue(q.left is Query.Term && q.right is Query.Term)
     }
@@ -56,7 +56,7 @@ class SearchQueryTest {
     @Test
     fun `parse dash prefix becomes not`() {
         val q = QueryParser.parse("-云起")
-        assertTrue(q is Query.Not)
+        assertEquals(true, q is Query.Not)
         q as Query.Not
         assertTrue(q.inner is Query.Term && q.inner.value == "云起")
     }
@@ -72,7 +72,7 @@ class SearchQueryTest {
     @Test
     fun `unbalanced quote degrades to term`() {
         val q = QueryParser.parse("\"松风入耳")
-        assertTrue(q is Query.Term)
+        assertEquals(true, q is Query.Term)
     }
 
     // ── 求值 ─────────────────────────────────────────────

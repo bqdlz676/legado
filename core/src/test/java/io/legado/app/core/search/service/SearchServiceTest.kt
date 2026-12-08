@@ -76,7 +76,7 @@ class SearchServiceTest {
     fun `unindexed doc disappears from search`() {
         val svc = service(doc("d1", "松风入耳来"), doc("d2", "云起天边"))
         svc.unindex("d1")
-        assertTrue(svc.search("松风").isEmpty())
+        assertEquals(0, svc.search("松风").size)
     }
 
     // ── 前缀建议 ──────────────────────────────────────────
@@ -132,7 +132,7 @@ class SearchServiceTest {
         val history = SearchHistory()
         history.push("a")
         history.clear()
-        assertTrue(history.all().isEmpty())
+        assertEquals(0, history.all().size)
     }
 
     // ── 统计 ──────────────────────────────────────────────
