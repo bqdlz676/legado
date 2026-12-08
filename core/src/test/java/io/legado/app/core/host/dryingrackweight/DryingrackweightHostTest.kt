@@ -153,4 +153,38 @@ class DryingrackweightHostTest {
         val state = host.rank(mixed, WeightScheme.BALANCED, 5)
         assertEquals(1, state.invalidCount)
     }
+
+    @Test
+    fun `校验问题码权重快照名次表与极差`() {
+        assertEquals(WeightErr.ERR_BLANK_ID, host.validate(WeightBatch(" ", 40L, 30.0))!!.code)
+        assertEquals(WeightErr.ERR_NEGATIVE_COUNT, host.validate(WeightBatch("C", -1L, 30.0))!!.code)
+        assertEquals(WeightErr.ERR_NAN_MOISTURE, host.validate(WeightBatch("E", 40L, Double.NaN))!!.code)
+        assertEquals(WeightErr.ERR_MOISTURE_RANGE, host.validate(WeightBatch("F", 40L, 120.0))!!.code)
+        assertEquals(0.5, host.weightsOf(WeightScheme.BALANCED).countWeight, 1e-9)
+        val state = host.rank(batches, WeightScheme.BALANCED, 2)
+        assertEquals(1, host.rankMap(state)["A"])
+        assertEquals(0.0, host.scoreSpread(state), 1e-9)
+    }
+
+    @Test
+    fun `复位动作精选标识满编与切片`() {
+        val reset = host.apply(WeightAction.Reset)
+        assertTrue(!reset.ok)
+        val state = host.rank(batches, WeightScheme.BALANCED, 2)
+        assertEquals(listOf("A", "B"), host.topIds(state))
+        assertTrue(host.isFullRanked(state))
+        assertTrue(host.hasTop(state))
+        assertEquals(1, host.sliceTop(state, 1).size)
+    }
+
+    @Test
+    fun `末位 id 合法占比方案名精选占比与偏科度`() {
+        val state = host.rank(batches, WeightScheme.BALANCED, 2)
+        assertEquals("B", stats.lastId(state))
+        assertEquals(1.0, stats.validRatio(state), 1e-9)
+        assertEquals(0.0, stats.invalidRatio(state), 1e-9)
+        assertEquals("均衡", stats.schemeName(state))
+        assertEquals(1.0, stats.topRatio(state), 1e-9)
+        assertTrue(stats.segmentGap(state) in 0.0..1.0)
+    }
 }

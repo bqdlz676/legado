@@ -7,7 +7,7 @@ package io.legado.app.core.host.dryingrackweight
  */
 class DryingrackweightHost {
 
-    /** 主入口：对一批批次按指定方案排序并给出 TopK；非法批次单列，不参与打分。 */
+    /** 主入口：对一批批次按指定方案排序并给出 TopK；非法批次先剔出单列，不参与归一化，避免污染值拉偏 min/max。 */
     fun rank(batches: List<WeightBatch>, scheme: WeightScheme, topK: Int): WeightRankState {
         val valid = mutableListOf<WeightBatch>()
         val invalidIds = mutableListOf<String>()
@@ -103,7 +103,7 @@ class DryingrackweightHost {
         return state.ranked.take(safeK)
     }
 
-    /** 动作入口：消费 sealed 动作并回排序状态；Reset 回空态。 */
+    /** 动作入口：消费 sealed 动作并回排序状态；上层意图封成动作传入，宿主只回状态、不反向回调。 */
     fun apply(action: WeightAction): WeightRankState = when (action) {
         is WeightAction.Rank -> rank(action.batches, action.scheme, action.topK)
         WeightAction.Reset -> WeightRankState.empty(WeightScheme.BALANCED, 0, emptyList(), 0)
@@ -122,18 +122,18 @@ class DryingrackweightHost {
         return state.ranked.maxOf { it.score } - state.ranked.minOf { it.score }
     }
 
-    /** 方案标签直取：统计与展示统一从这里取中文名。 */
+    /** 方案标签直取：统计与展示统一从这里取中文名，避免各处硬编码方案文案。 */
     fun schemeLabel(scheme: WeightScheme): String = scheme.label
 
-    /** 精选批次 id 列表：按名次顺序返回；无合法批次时为空表。 */
+    /** 精选批次 id 列表：按名次顺序返回；榜单渲染只取编号列，不必再遍历分解字段。 */
     fun topIds(state: WeightRankState): List<String> =
         state.topItems.map { it.id }
 
-    /** 是否满编排名：合法批次全部进入排名表时为 true。 */
+    /** 是否满编排名：合法批次全部进排名表时为 true；供上层发现是否有被剔出的条目需要回查。 */
     fun isFullRanked(state: WeightRankState): Boolean =
         state.validCount == state.ranked.size
 
-    /** 精选列表是否非空，供上层决定是否展示榜首区。 */
+    /** 精选列表是否非空；上层据此决定是否展示榜首区，空态不渲染空榜单卡片。 */
     fun hasTop(state: WeightRankState): Boolean = state.topItems.isNotEmpty()
 
     /**

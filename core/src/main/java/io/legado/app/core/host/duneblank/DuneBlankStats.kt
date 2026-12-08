@@ -4,6 +4,7 @@ package io.legado.app.core.host.duneblank
 // 空批次返回确定空批次对象，不抛空指针。
 class DuneBlankStatsHost {
 
+    /** 汇总一批归一化结果；七种情形预置零计数，空批次直接回确定空对象，不走空集合极值分支。 */
     fun summarize(outcomes: List<DuneBlankOutcome>): DuneBlankBatch {
         val counts = HashMap<DuneBlankCase, Int>()
         for (case in DuneBlankCase.values()) {
@@ -61,12 +62,12 @@ class DuneBlankStatsHost {
         return outcomes.map { it.fallbackLat to it.fallbackLon }
     }
 
-    // 退化率：非正常样本占比；与 validRatio 互补。
+    /** 退化率：非正常样本占比；与 validRatio 互补，质量面板可直接用它标注需清洗的比例。 */
     fun degenerateRatio(batch: DuneBlankBatch): Double {
         return 1.0 - batch.validRatio
     }
 
-    // 正常轮廓条数；供图层直接取可渲染样本数。
+    /** 正常轮廓条数；图层直接取可渲染样本数，不必再遍历结果逐条判 NORMAL。 */
     fun cleanCount(batch: DuneBlankBatch): Int {
         return countOf(batch, DuneBlankCase.NORMAL)
     }
@@ -76,7 +77,7 @@ class DuneBlankStatsHost {
         return outcomes.filter { it.case != DuneBlankCase.NORMAL }
     }
 
-    // 出现过的退化类型标签去重列表；供数据质量面板分类展示。
+    /** 出现过的退化类型标签去重列表；按枚举顺序导出，质量面板分类展示时顺序固定可复验。 */
     fun activeDegenerateLabels(batch: DuneBlankBatch): List<String> {
         val out = ArrayList<String>()
         for (case in DuneBlankCase.values()) {
@@ -94,7 +95,7 @@ class DuneBlankStatsHost {
         return outcomes.map { it.fallbackLat }.sumOf { it } / outcomes.size
     }
 
-    // 兜底中心平均经度；与纬度配套使用，定位退化样本的集中区域。
+    /** 兜底中心平均经度；与平均纬度配套，定位退化样本集中区域，空样本记 0 防除零。 */
     fun averageFallbackLon(outcomes: List<DuneBlankOutcome>): Double {
         if (outcomes.isEmpty()) return 0.0
         return outcomes.map { it.fallbackLon }.sumOf { it } / outcomes.size
@@ -105,7 +106,7 @@ class DuneBlankStatsHost {
         return batch.total > 0 && batch.validRatio == 0.0
     }
 
-    // 情形计数行列表：按枚举顺序成对导出，质量面板逐行绑定类型与数量。
+    /** 情形计数行列表：按枚举顺序成对导出；质量面板逐行绑定类型与数量，行序不随计数大小漂移。 */
     fun caseRows(batch: DuneBlankBatch): List<DuneCaseRow> {
         return DuneBlankCase.values().map { case ->
             DuneCaseRow(case, countOf(batch, case))

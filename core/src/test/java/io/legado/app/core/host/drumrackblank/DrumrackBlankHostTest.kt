@@ -149,4 +149,48 @@ class DrumrackBlankHostTest {
         val stats = summarizer.summarize(list)
         assertEquals(DrumrackBlankScenario.EMPTY_LENGTH, summarizer.dominantScenario(stats))
     }
+
+    @Test
+    fun `场景标签回查正常描述与安全三元组`() {
+        assertEquals("空架长", host.labelOf(DrumrackBlankScenario.EMPTY_LENGTH.code))
+        assertEquals("正常", host.labelOf(99))
+        val normal = host.resolve(2000.0, 400.0, 8)
+        assertTrue(host.describe(normal).contains("规格有效"))
+        val (len, hgt, cnt) = host.safeValues(normal)
+        assertEquals(2000.0, len, 1e-9)
+        assertEquals(400.0, hgt, 1e-9)
+        assertEquals(8, cnt)
+        assertTrue(host.isSafe(normal))
+    }
+
+    @Test
+    fun `场景计数存在性与标签清单`() {
+        val list = host.resolveAll(
+            listOf(
+                Triple(2000.0, 400.0, 8),
+                Triple(0.0, 400.0, 8),
+                Triple(0.0, 400.0, 8)
+            )
+        )
+        val stats = summarizer.summarize(list)
+        assertEquals(2, summarizer.countOf(stats, DrumrackBlankScenario.EMPTY_LENGTH))
+        assertTrue(summarizer.hasAnyFallback(stats))
+        assertEquals(listOf("空架长", "正常"), summarizer.scenarioLabels(stats))
+    }
+
+    @Test
+    fun `兜底评语三档与最严重场景`() {
+        val allNormal = summarizer.summarize(host.resolveAll(listOf(Triple(2000.0, 400.0, 8))))
+        assertEquals("全部入参有效", summarizer.fallbackComment(allNormal))
+        val allFallback = summarizer.summarize(host.resolveAll(listOf(Triple(0.0, 400.0, 8))))
+        assertEquals("全部走兜底", summarizer.fallbackComment(allFallback))
+        val mixed = summarizer.summarize(
+            host.resolveAll(listOf(Triple(2000.0, 400.0, 8), Triple(0.0, 400.0, 8)))
+        )
+        assertEquals("存在 1 条兜底", summarizer.fallbackComment(mixed))
+        val severe = summarizer.summarize(
+            host.resolveAll(listOf(Triple(Double.NaN, 400.0, 8), Triple(0.0, 400.0, 8)))
+        )
+        assertEquals(DrumrackBlankScenario.ALL_NAN, summarizer.mostSevereScenario(severe))
+    }
 }

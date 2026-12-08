@@ -24,7 +24,7 @@ class DrumrackBlankHost {
         }
     }
 
-    /** 批量兜底：逐条独立判定，单条坏值不影响其余条目。 */
+    /** 批量兜底：逐条独立判定，单条坏值不影响其余条目；批次内各走各的兜底分支，不互相串档。 */
     fun resolveAll(entries: List<Triple<Double, Double, Int>>): List<DrumrackBlankModel> =
         entries.map { resolve(it.first, it.second, it.third) }
 
@@ -117,7 +117,7 @@ class DrumrackBlankHost {
     /** 按场景码取标签；未登记码回正常标签，不抛异常。 */
     fun labelOf(code: Int): String = DrumrackBlankScenario.byCode(code).label
 
-    /** 注记短句：场景标签加兜底说明；正常态直接报安全规格。 */
+    /** 注记短句：场景标签加兜底说明；正常态直接报安全规格，两条文案路径分开，避免兜底提示污染有效条目。 */
     fun describe(model: DrumrackBlankModel): String {
         if (!model.isFallback) {
             return "规格有效：架长 ${model.safeLengthMm} mm，架高 ${model.safeHeightMm} mm，枚数 ${model.safeCount}"
@@ -125,7 +125,7 @@ class DrumrackBlankHost {
         return "[${model.scenarioLabel}] ${model.note}"
     }
 
-    /** 安全值三元组：供下游一次性取钳制后的尺寸与枚数。 */
+    /** 安全值三元组：下游一次性取钳制后的尺寸与枚数，不必分三个字段重复取值。 */
     fun safeValues(model: DrumrackBlankModel): Triple<Double, Double, Int> =
         Triple(model.safeLengthMm, model.safeHeightMm, model.safeCount)
 

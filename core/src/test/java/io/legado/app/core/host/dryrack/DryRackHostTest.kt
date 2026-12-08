@@ -270,5 +270,18 @@ class DryRackHostTest {
         assertEquals(0, snap["invalidBatchCount"])
         assertEquals(0, snap["emptyCount"])
         assertEquals(0, snap["schemeSwitchCount"])
+        assertEquals(
+            setOf("eventTotal", "rankedEventCount", "rankedBatchCount", "invalidBatchCount", "emptyCount", "schemeSwitchCount"),
+            snap.keys,
+        )
+    }
+
+    @Test
+    fun `平均每次排序批次与归一化零跨度`() {
+        val h = host()
+        rank(h, listOf(BatchRecord("A", 0.80, 150.0)))
+        assertEquals(1.0, h.stats.avgBatchesPerEvent(), 1e-9)
+        assertEquals(0.5, DryRackHost.normalize(0.6, 0.6, 0.6), 1e-9)
+        assertEquals(0.5, DryRackHost.normalize(0.5, 0.0, 1.0), 1e-9)
     }
 }

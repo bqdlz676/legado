@@ -25,6 +25,7 @@ data class DrumrackBlankStats(
 /** 兜底序列汇总计算器。 */
 class DrumrackBlankStatsSummarizer {
 
+    /** 汇总一批兜底结果；空批次直接回全零 EMPTY，不走到除零与空集合极值分支。 */
     fun summarize(models: List<DrumrackBlankModel>): DrumrackBlankStats {
         if (models.isEmpty()) {
             return DrumrackBlankStats.EMPTY
@@ -42,7 +43,7 @@ class DrumrackBlankStatsSummarizer {
         )
     }
 
-    /** 某一场景的条数；未出现记 0。 */
+    /** 某一场景的条数；未出现记 0，调取方不必再判空映射。 */
     fun countOf(stats: DrumrackBlankStats, scenario: DrumrackBlankScenario): Int =
         stats.countByScenario[scenario.code] ?: 0
 
@@ -63,11 +64,11 @@ class DrumrackBlankStatsSummarizer {
         return DrumrackBlankScenario.byCode(code)
     }
 
-    /** 出现过的场景标签清单：按码升序排列，供注记层汇总列出。 */
+    /** 出现过的场景标签清单：按码升序排列，注记层汇总列出时顺序固定、可复验。 */
     fun scenarioLabels(stats: DrumrackBlankStats): List<String> =
         stats.countByScenario.keys.sorted().map { DrumrackBlankScenario.byCode(it).label }
 
-    /** 批次兜底评语：全正常、有兜底、全兜底三档，口径固定。 */
+    /** 批次兜底评语：全正常、有兜底、全兜底三档；档口固定，注记文案不在现场临时拼装。 */
     fun fallbackComment(stats: DrumrackBlankStats): String = when {
         stats.total == 0 -> "无批次记录"
         stats.fallbackCount == 0 -> "全部入参有效"
