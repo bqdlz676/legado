@@ -149,4 +149,22 @@ class WoodblockFormHostTest {
         assertEquals(1, result.capacity)
         assertEquals(30.0, result.cell.cellWidth, 1e-9)
     }
+
+    // 主路径：行数 1、每行字数 1 压正整数下限等号，合法入算。
+    @Test
+    fun `row char lower bound equal valid`() {
+        val result = host.analyze(240.0, 150.0, 1, 1)
+        assertTrue(result.valid)
+        assertEquals(WoodblockFormCode.OK, result.errorCode)
+        assertEquals(1, result.capacity)
+    }
+
+    // 边界：文本总高恰等于版框高、余量 0 等号，不判高向越界，余量归零但有效。
+    @Test
+    fun `zero leftover equal height stays valid`() {
+        val result = host.analyze(10.0, 30.0, 10, 30)
+        assertTrue(result.valid)
+        assertEquals(0.0, result.leftoverHeight, 1e-9)
+        assertEquals(WoodblockFormCode.OK, result.errorCode)
+    }
 }
