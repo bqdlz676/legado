@@ -177,4 +177,23 @@ class ShelfastragalHostTest {
         val emptySnap = ShelfastragalStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：半径等于下限 1mm 不钳制，回读 1、不计 clamped（磨圆闸门另判，不臆断标记方向）。
+    @Test
+    fun `radius equal lower bound clamps neither`() {
+        val h = ShelfastragalHost()
+        h.dispatch(ShelfastragalEvent.SetRadius(1f))
+        assertEquals(1f, h.state.spec.mouldRadiusMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：凹槽数等于上限 6 不钳制，不计 clamped。
+    @Test
+    fun `grooves equal upper bound clamps neither`() {
+        val h = ShelfastragalHost()
+        h.dispatch(ShelfastragalEvent.SetRadius(10f))
+        h.dispatch(ShelfastragalEvent.SetGrooves(6))
+        assertEquals(6, h.state.spec.grooveCount)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

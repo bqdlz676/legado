@@ -156,4 +156,23 @@ class ShelfbackboardHostTest {
         val emptySnap = ShelfbackboardStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：板厚等于下限 3mm 不钳制，回读 3、不计 clamped（中撑闸门另判，不臆断标记方向）。
+    @Test
+    fun `thickness equal lower bound clamps neither`() {
+        val h = ShelfbackboardHost()
+        h.dispatch(ShelfbackboardEvent.SetThickness(3f))
+        assertEquals(3f, h.state.spec.thicknessMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：柜宽等于下限 300mm 不钳制，不计 clamped。
+    @Test
+    fun `width equal lower bound clamps neither`() {
+        val h = ShelfbackboardHost()
+        h.dispatch(ShelfbackboardEvent.SetThickness(25f))
+        h.dispatch(ShelfbackboardEvent.SetWidth(300f))
+        assertEquals(300f, h.state.spec.cabinetWidthMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

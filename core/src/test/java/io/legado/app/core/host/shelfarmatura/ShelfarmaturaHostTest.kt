@@ -155,4 +155,24 @@ class ShelfarmaturaHostTest {
         val emptySnap = ShelfarmaturaStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：构件数等于下限 3 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `members equal lower bound clamps neither`() {
+        val h = ShelfarmaturaHost()
+        h.dispatch(ShelfarmaturaEvent.SetMembers(3))
+        assertEquals(3, h.state.spec.memberCount)
+        assertEquals(ShelfarmaturaMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：节点刚度等于上限 1 不钳制，不计 clamped。
+    @Test
+    fun `stiffness equal upper bound clamps neither`() {
+        val h = ShelfarmaturaHost()
+        h.dispatch(ShelfarmaturaEvent.SetMembers(30))
+        h.dispatch(ShelfarmaturaEvent.SetStiffness(1f))
+        assertEquals(1f, h.state.spec.nodeStiffness, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }
