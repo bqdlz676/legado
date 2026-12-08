@@ -212,4 +212,21 @@ class ShearEdgeBlankHostTest {
         val r = host.resolve(BlankInput(100.0, 100.0, 0, -0.2))
         assertEquals(FallbackKind.ZERO_FOLD, r.kind)
     }
+
+    // 主路径：两条合法入参的宽长均值按 OK 条目折算。
+    @Test
+    fun `average ok dimension over clean entries`() {
+        val results = listOf(
+            host.resolve(BlankInput(120.0, 80.0, 2, 0.12)),
+            host.resolve(BlankInput(100.0, 100.0, 1, 0.1))
+        )
+        assertEquals(100.0, stats.averageOkDimension(results), 1e-9)
+    }
+
+    // 边界：幅宽等于极微下限 0.5 不算极微，按合法入参通过。
+    @Test
+    fun `tiny floor equal lower bound passes ok`() {
+        val r = host.resolve(BlankInput(0.5, 100.0, 1, 0.1))
+        assertEquals(FallbackKind.OK, r.kind)
+    }
 }

@@ -151,4 +151,25 @@ class ShelfabacusHostTest {
         val emptySnap = ShelfabacusStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：板宽等于下限 80 不钳制，承托余量按 80/400×0.6 折算。
+    @Test
+    fun `span equal lower bound clamps neither`() {
+        val h = ShelfabacusHost()
+        h.dispatch(ShelfabacusEvent.SetSpan(80f))
+        assertEquals(80f, h.state.spec.plateSpanMm, 1e-4f)
+        assertEquals(ShelfabacusMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+        assertEquals(0.12f, h.state.bearing, 1e-4f)
+    }
+
+    // 边界：板宽等于上限 400 不钳制，出檐为零时承托余量为 0.6。
+    @Test
+    fun `span equal upper bound clamps neither`() {
+        val h = ShelfabacusHost()
+        h.dispatch(ShelfabacusEvent.SetSpan(400f))
+        assertEquals(400f, h.state.spec.plateSpanMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+        assertEquals(0.6f, h.state.bearing, 1e-4f)
+    }
 }
