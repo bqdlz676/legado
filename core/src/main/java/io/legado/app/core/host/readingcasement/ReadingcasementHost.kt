@@ -84,6 +84,9 @@ class ReadingcasementHost {
     /** 上一条原始角度；用于判据⑤幂等比对。 */
     private var lastRawAngle: Float? = null
 
+    /** 当前逆光标记（快照回读）。 */
+    private var backlit: Boolean = false
+
     /** 降级置位：发生过 clamped / backlit 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -196,6 +199,7 @@ class ReadingcasementHost {
         angleSet = false
         lastRawWidth = null
         lastRawAngle = null
+        backlit = false
         degraded = false
         stage = ReadingcasementStage.Empty
         reason = null

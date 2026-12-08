@@ -75,6 +75,9 @@ class ReadingvergeHost {
     /** 当前页高（dp，钳制后）。 */
     private var pageHeightDp: Float = 0f
 
+    /** 当前溢出标记（快照回读）。 */
+    private var overflow: Boolean = false
+
     /** 降级置位：发生过 clamped / overflow 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -166,6 +169,7 @@ class ReadingvergeHost {
         noteCount = 0
         heightSet = false
         pageHeightDp = 0f
+        overflow = false
         degraded = false
         stage = ReadingvergeStage.Empty
         reason = null

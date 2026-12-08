@@ -81,6 +81,9 @@ class InkfogHost {
     /** 上一条原始墨淡；用于判据⑤幂等比对。 */
     private var lastRawPale: Float? = null
 
+    /** 当前浑浊标记（快照回读）。 */
+    private var murky: Boolean = false
+
     /** 降级置位：发生过 clamped / murky 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -195,6 +198,7 @@ class InkfogHost {
         paleSet = false
         lastRawLayers = null
         lastRawPale = null
+        murky = false
         degraded = false
         stage = InkfogStage.Empty
         reason = null

@@ -81,6 +81,9 @@ class ReadingterraceHost {
     /** 上一条原始围板高；用于判据⑤幂等比对。 */
     private var lastRawParapet: Float? = null
 
+    /** 当前外露标记（快照回读）。 */
+    private var exposed: Boolean = false
+
     /** 降级置位：发生过 clamped / exposed 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -198,6 +201,7 @@ class ReadingterraceHost {
         parapetSet = false
         lastRawWidth = null
         lastRawParapet = null
+        exposed = false
         degraded = false
         stage = ReadingterraceStage.Empty
         reason = null
