@@ -16,7 +16,7 @@ enum class StepLevel(
     ILLEGAL(0, "非法")
 }
 
-/** 载重输入注记：load 单位为吨，双精度纯数值。 */
+/** 载重输入注记：load 单位为吨，双精度纯数值；入参只承载数值，校验与落阶口径统一归 Host。 */
 data class AxleStepInput(val load: Double)
 
 /**

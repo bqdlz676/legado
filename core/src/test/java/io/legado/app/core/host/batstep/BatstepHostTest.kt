@@ -196,4 +196,22 @@ class BatstepHostTest {
         h.dispatch(StepEvent.Reset)
         assertEquals(3, h.stats.eventTotal)
     }
+
+    @Test
+    fun `ready event leaves empty hint and zero reason`() {
+        val h = host()
+        adjust(h, 3, 20, 100)
+        assertEquals("", h.lastHint)
+        assertEquals(0, h.reasonCode)
+    }
+
+    @Test
+    fun `reset keeps accumulated counters`() {
+        val h = host()
+        adjust(h, 3, 20, 100)
+        h.dispatch(StepEvent.Reset)
+        assertEquals(3, h.stats.batTotal)
+        assertEquals(60, h.stats.widthTotal)
+        assertEquals(2, h.stats.eventTotal)
+    }
 }

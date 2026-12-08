@@ -168,6 +168,7 @@ class AditstepHost {
 
     /**
      * 人读描述：拼出阶名、深度与抵界状态，无效条目注明问题类别。
+     * 为什么描述与判定分开：文案只作展示，是否可用仍以 isOk 为准，拼文案分支不反写状态。
      */
     fun describe(result: StepResult): String {
         if (!result.isOk) {
