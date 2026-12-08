@@ -58,7 +58,8 @@ class BleedhaloHostTest {
         assertEquals(40, h.state.halfExtent)
         assertTrue(h.state.coversLine)
         assertEquals(480, h.state.suggestedInk)
-        assertEquals(1, h.stats.coversCount)
+        // SetRadius/SetStroke/SetLineSpacing 三事件 coversLine 均命中，coversCount 累计 3（Host:162/:201/:240）。
+        assertEquals(3, h.stats.coversCount)
         assertEquals(HaloStage.Degraded, h.stage)
         assertEquals(HaloMark.COVERS, h.lastMark)
     }
@@ -144,6 +145,7 @@ class BleedhaloHostTest {
         val h = BleedhaloHost()
         h.dispatch(HaloEvent.Invalidate("坏数据"))
         h.dispatch(HaloEvent.SetRadius(40))
+        // Failed 态后续 SetRadius 走 reject() 计 rejectedCount（Host:137-138/:301-303）。
         assertEquals(1, h.stats.rejectedCount)
         assertEquals(HaloStage.Failed, h.stage)
         assertEquals(0, h.state.outerDiameter)

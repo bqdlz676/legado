@@ -181,8 +181,9 @@ class BellsStepHostTest {
     @Test
     fun tierGapAbsolute() {
         assertEquals(0, host.gap(BellsStepTier.ZHONGBAN, BellsStepTier.ZHONGBAN))
-        assertEquals(2, host.gap(BellsStepTier.SANBAN, BellsStepTier.KUAIBAN))
-        assertEquals(2, host.gap(BellsStepTier.JIBAN, BellsStepTier.MANBAN))
+        // gap=|index 差|（Host:54）：SANBAN0/KUAIBAN3=3，JIBAN4/MANBAN1=3。
+        assertEquals(3, host.gap(BellsStepTier.SANBAN, BellsStepTier.KUAIBAN))
+        assertEquals(3, host.gap(BellsStepTier.JIBAN, BellsStepTier.MANBAN))
     }
 
     /** 中位阶：有效条目按阶序中位数回落。 */

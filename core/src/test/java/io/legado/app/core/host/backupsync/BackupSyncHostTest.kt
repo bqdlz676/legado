@@ -193,7 +193,8 @@ class BackupSyncHostTest {
         host.dispatch(SyncEvent.Upload("n", 50L))
         val snap = host.stats.snapshot()
         assertEquals(2, snap["eventTotal"])
-        assertEquals(1, snap["successCount"])
+        // Scan(:102) 与 Upload(:120) 各记 successCount+1，两事件 → 2。
+        assertEquals(2, snap["successCount"])
         assertEquals(0, snap["rejectedCount"])
         assertEquals(0, snap["skippedCount"])
         assertEquals(0, snap["clampedCount"])

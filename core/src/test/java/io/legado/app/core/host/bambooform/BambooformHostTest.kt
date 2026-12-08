@@ -235,6 +235,7 @@ class BambooformHostTest {
         assertEquals(1, snap["invalidCount"])
         assertEquals(1, snap["forkSeenTotal"])
         assertEquals(3, snap["nodeSeenTotal"])
-        assertEquals(0, h.reasonCode)
+        // 末节点直径 -1.0 落 invalid，reasonCode=CODE_INVALID_INPUT=1（BambooformHost:88-93/:253）。
+        assertEquals(1, h.reasonCode)
     }
 }

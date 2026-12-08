@@ -205,6 +205,7 @@ class BambloopHostTest {
         assertEquals(1, snap["emptyCount"])
         assertEquals(1, snap["invalidCount"])
         assertEquals(1, snap["shortTailCount"])
-        assertEquals(0, h.reasonCode)
+        // 末条 inspect(100,0) pitch=0 落 invalid，reasonCode=CODE_INVALID_INPUT=1（Host:59-63/:154）。
+        assertEquals(1, h.reasonCode)
     }
 }

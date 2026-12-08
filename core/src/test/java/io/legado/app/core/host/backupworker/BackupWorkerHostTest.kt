@@ -167,7 +167,8 @@ class BackupWorkerHostTest {
         h.dispatch(BackupWorkerEvent.ChunkDone("a"))
         val snap = h.stats.snapshot()
         assertEquals(3, snap["eventTotal"])
-        assertEquals(1, snap["successCount"])
+        // Plan(:95)、Start(:109)、ChunkDone 成功各记 successCount+1，runningHost 三事件 → 3。
+        assertEquals(3, snap["successCount"])
         val empty = BackupWorkerStats.Empty.snapshot()
         assertTrue(empty.values.all { it == 0 })
     }
