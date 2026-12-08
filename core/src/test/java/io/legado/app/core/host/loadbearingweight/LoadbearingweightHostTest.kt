@@ -241,4 +241,27 @@ class LoadbearingweightHostTest {
         assertTrue(WeightDiagnostics.describeScheme(WeightScheme.BALANCED).isNotBlank())
         assertTrue(WeightDiagnostics.describeScheme(WeightScheme.STRIP_SAVING).isNotBlank())
     }
+
+    // 严重度阈值边界：承重 0.4 与耗篾 8.0 均不越档；用料偏高标签映射
+    @Test
+    fun `severity thresholds at boundary`() {
+        assertEquals(0, WeightDiagnostics.severityOf(WeightItem("EDGE", 0.4, 8.0)))
+        assertEquals("用料偏高", WeightDiagnostics.labelOfSeverity(2))
+    }
+
+    // 首名条目承重比与耗篾回显一致
+    @Test
+    fun `top entry raw values echoed`() {
+        val result = host.rank(baseline(), WeightScheme.BALANCED, 3)
+        val stats = host.summarize(result)
+        assertEquals(0.6, stats.topLoadRatio, 1.0e-9)
+        assertEquals(4.0, stats.topConsumption, 1.0e-9)
+    }
+
+    // 两套方案承重权重与耗篾权重之和恒为 1
+    @Test
+    fun `scheme weights sum to one`() {
+        assertEquals(1.0, WeightScheme.BALANCED.weightLoad + WeightScheme.BALANCED.weightStrip, 1.0e-12)
+        assertEquals(1.0, WeightScheme.STRIP_SAVING.weightLoad + WeightScheme.STRIP_SAVING.weightStrip, 1.0e-12)
+    }
 }

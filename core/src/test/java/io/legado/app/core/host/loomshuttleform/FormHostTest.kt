@@ -185,4 +185,40 @@ class FormHostTest {
         assertEquals(plus.stats.effectiveStrokeMm, minus.stats.effectiveStrokeMm, 1.0E-9)
         assertEquals(plus.stats.longitudinalSwingMm, minus.stats.longitudinalSwingMm, 1.0E-9)
     }
+
+    @Test
+    fun `loss label three bands by loss ratio`() {
+        fun stats(ratio: Double) = FormStats(
+            0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, ratio, "", "C", ""
+        )
+        assertEquals("损耗轻微", stats(0.1).lossLabel())
+        assertEquals("损耗明显", stats(0.3).lossLabel())
+        assertEquals("损耗严重", stats(0.6).lossLabel())
+    }
+
+    @Test
+    fun `elongated and wide shape predicates`() {
+        assertTrue(FormModel(200.0, 40.0, 0.0).isElongated())
+        assertTrue(FormModel(40.0, 100.0, 0.0).isWide())
+    }
+
+    @Test
+    fun `stroke delta returns zero when either invalid`() {
+        val delta = host.strokeDelta(FormModel(-1.0, 40.0, 0.0), FormModel(80.0, 30.0, 0.0))
+        assertEquals(0.0, delta, 1.0E-9)
+    }
+
+    @Test
+    fun `summary max swing min margin and grade b count`() {
+        val models = listOf(
+            FormModel(100.0, 40.0, 0.0),
+            FormModel(80.0, 30.0, 45.0),
+            FormModel(-1.0, 40.0, 0.0)
+        )
+        val summary = host.summarize(models)
+        assertEquals(80.0 * sin(Math.PI / 4), summary.maxSwingMm, 1.0E-9)
+        val bMargin = 30.0 - 80.0 * sin(Math.PI / 4) - FormHost.WEAR_ALLOWANCE_MM
+        assertEquals(bMargin, summary.minMarginMm, 1.0E-9)
+        assertEquals(0, summary.gradeBCount)
+    }
 }

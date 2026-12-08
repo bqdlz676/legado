@@ -173,4 +173,30 @@ class LongtableformHostTest {
         assertEquals(40.0, h.state.spanThickRatio, 1e-6)
         assertTrue(h.state.deflectionRatio >= 0.0)
     }
+
+    @Test
+    fun `oversize width returns over limit`() {
+        val h = host()
+        inspect(h, 1200.0, 2500.0, 30.0)
+        assertEquals(FormReason.OVER_LIMIT, h.state.reason)
+        assertEquals(FormStage.Failed, h.stage)
+    }
+
+    @Test
+    fun `allowable deflection equals span over 250`() {
+        val h = host()
+        inspect(h, 1200.0, 600.0, 30.0)
+        assertEquals(4.8, h.state.allowableDeflectionMm, 1e-6)
+    }
+
+    @Test
+    fun `cumulative counts for zero thick over limit and degraded`() {
+        val h = host()
+        inspect(h, 1200.0, 2500.0, 30.0)
+        inspect(h, 1200.0, 600.0, 0.0)
+        inspect(h, 5000.0, 600.0, 15.0)
+        assertEquals(1, h.stats.overLimitCount)
+        assertEquals(1, h.stats.zeroThickCount)
+        assertEquals(1, h.stats.degradedCount)
+    }
 }
