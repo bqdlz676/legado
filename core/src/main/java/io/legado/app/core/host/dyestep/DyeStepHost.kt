@@ -2,7 +2,7 @@ package io.legado.app.core.host.dyestep
 
 import io.legado.app.core.host.dyestep.DyeStepCode.ERR_NAN
 import io.legado.app.core.host.dyestep.DyeStepCode.ERR_NEGATIVE
-import io.legado.app.core.host.dyestep.DyeStepCode.ERR_OK
+import io.legado.app.core.host.dyestep.DyeStepCode.OK
 import io.legado.app.core.host.dyestep.DyeStepCode.ERR_TOO_DEEP
 
 /**
@@ -18,7 +18,7 @@ class DyeStepHost {
     /** 入口：判定一条深度；非法输入返回带错误码的占位结果，指标字段不保留 NaN。 */
     fun classify(input: DyeStepInput): DyeStepOutcome {
         val code = validate(input.depth)
-        if (code != ERR_OK) {
+        if (code != OK) {
             return DyeStepOutcome(
                 depth = input.depth,
                 level = DyeStepLevel.PLAIN,
@@ -35,7 +35,7 @@ class DyeStepHost {
         if (depth.isNaN()) return ERR_NAN
         if (depth < 0.0) return ERR_NEGATIVE
         if (depth > 1.0) return ERR_TOO_DEEP
-        return ERR_OK
+        return OK
     }
 
     /**
@@ -54,12 +54,12 @@ class DyeStepHost {
                     level = levels[i],
                     lower = lower,
                     upper = upper,
-                    errorCode = ERR_OK
+                    errorCode = OK
                 )
             }
         }
         // 理论上不会走到：校验已保证 depth 在 0..1，循环必命中；此分支仅作兜底。
-        return DyeStepOutcome(depth, DyeStepLevel.RICH, bounds[4], bounds[5], ERR_OK)
+        return DyeStepOutcome(depth, DyeStepLevel.RICH, bounds[4], bounds[5], OK)
     }
 
     /** 阶内相对位置：0 到 1，供渲染层在阶内做轻微明暗过渡；越界返回 0。 */

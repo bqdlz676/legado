@@ -134,12 +134,20 @@ class SheetDensityHost {
     companion object {
         /** 空基线宿主。 */
         val Empty = SheetDensityHost()
-    }
 
-    private val SHEETS_MIN: Int = 0
-    private val SHEETS_MAX: Int = 40
-    private val MARGIN_MIN: Int = 0
-    private val MARGIN_MAX: Int = 12
-    private val PACKED_THRESHOLD: Int = 30
-    private val DENSE_THRESHOLD: Int = 300
+        // 为什么放在 companion：const 只允许顶层/命名对象/companion，类体实例属性不能加 const；
+        // 这些是编译期边界常量，不随实例变化，收敛到 companion 既合法又不重复建字段。
+        /** 图版读数区间下界。 */
+        private const val SHEETS_MIN: Int = 0
+        /** 图版读数区间上界。 */
+        private const val SHEETS_MAX: Int = 40
+        /** 边距读数区间下界。 */
+        private const val MARGIN_MIN: Int = 0
+        /** 边距读数区间上界。 */
+        private const val MARGIN_MAX: Int = 12
+        /** 满版判定线：sheets >= 30 置 packed（latch）。 */
+        private const val PACKED_THRESHOLD: Int = 30
+        /** 密排判定线：sheets * margin >= 300 置 dense（乘积，可回落）。 */
+        private const val DENSE_THRESHOLD: Int = 300
+    }
 }
