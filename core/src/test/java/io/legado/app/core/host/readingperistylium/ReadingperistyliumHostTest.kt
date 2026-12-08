@@ -184,4 +184,22 @@ class ReadingperistyliumHostTest {
         assertTrue(snap.containsKey("clampedCount"))
         assertTrue(snap.containsKey("successCount"))
     }
+
+    // 主路径：设柱列 + 设院宽两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = host()
+        columns(h, 48)
+        court(h, 15f)
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设满幅柱列 96、院宽未设取 2，通畅 = 96/96×0.4 + 2/30×0.6 = 0.44；院宽未设前不触发遮光。
+    @Test
+    fun `columns only blends minimum court part`() {
+        val h = host()
+        columns(h, 96)
+        assertEquals(0.44f, h.state.circulation, 1e-3f)
+        assertFalse(h.state.shaded)
+    }
 }

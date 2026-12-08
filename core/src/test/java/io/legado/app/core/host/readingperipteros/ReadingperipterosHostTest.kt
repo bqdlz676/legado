@@ -155,4 +155,22 @@ class ReadingperipterosHostTest {
         val emptySnap = ReadingperipterosStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设柱数 + 设廊宽两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingperipterosHost()
+        h.dispatch(ReadingperipterosEvent.SetColumns(12))
+        h.dispatch(ReadingperipterosEvent.SetWalkway(1900))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设满幅柱数 24、廊宽未设取 800，通透 = 24/24×0.5 + 800/3000×0.5 ≈ 0.6333，廊宽未超 2400 不穿风。
+    @Test
+    fun `columns only blends minimum walkway part`() {
+        val h = ReadingperipterosHost()
+        h.dispatch(ReadingperipterosEvent.SetColumns(24))
+        assertEquals(0.6333f, h.state.airy, 1e-3f)
+        assertFalse(h.state.draughty)
+    }
 }
