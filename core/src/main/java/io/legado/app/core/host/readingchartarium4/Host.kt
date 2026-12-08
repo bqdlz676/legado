@@ -160,15 +160,17 @@ class SheetSealHost {
     companion object {
         /** 空基线宿主。 */
         val Empty = SheetSealHost()
-    }
 
-    private val SHEETS_MIN: Int = 0
-    private val SHEETS_MAX: Int = 42
-    private val MARGIN_MIN: Int = 0
-    private val MARGIN_MAX: Int = 14
-    private val SEAL_MIN: Int = 0
-    private val SEAL_MAX: Int = 6
-    private val PACKED_FLAG: Int = 34
-    private val WIDE_MARGIN_FLAG: Int = 10
-    private val SEALED_FLAG: Int = 4
+        // 区间与判定阈值：Kotlin 只允许 const val 出现在顶层/命名对象/companion，
+        // 类实例成员不能挂 const；这些均为不可变整数字面量，仅本类内部消费。
+        private const val SHEETS_MIN: Int = 0
+        private const val SHEETS_MAX: Int = 42
+        private const val MARGIN_MIN: Int = 0
+        private const val MARGIN_MAX: Int = 14
+        private const val SEAL_MIN: Int = 0
+        private const val SEAL_MAX: Int = 6
+        private const val PACKED_FLAG: Int = 34
+        private const val WIDE_MARGIN_FLAG: Int = 10
+        private const val SEALED_FLAG: Int = 4
+    }
 }

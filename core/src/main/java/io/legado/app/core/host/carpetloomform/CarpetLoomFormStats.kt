@@ -1,6 +1,6 @@
 package io.legado.app.core.host.carpetloomform
 
-import io.legado.app.core.host.carpetloomform.CarpetLoomFormCode.ERR_OK
+import io.legado.app.core.host.carpetloomform.CarpetLoomFormCode.OK
 
 /**
  * Stats：批量汇总多条形制样本。
@@ -24,7 +24,7 @@ class CarpetLoomFormStats {
 
         for (input in inputs) {
             val result = host.analyze(input)
-            if (result.errorCode == ERR_OK) {
+            if (result.errorCode == OK) {
                 valid.add(result)
             } else {
                 errorCount++
@@ -42,6 +42,8 @@ class CarpetLoomFormStats {
                 meanYarnPerSqmG = 0.0,
                 meanWarpCount = 0.0,
                 meanTotalLengthM = 0.0,
+                meanPileYarnLengthM = 0.0,
+                warpShareRatio = 0.0,
                 meanCoverageAreaSqm = 0.0,
                 maxYieldSqm = 0.0,
                 minYieldSqm = 0.0,

@@ -2,7 +2,7 @@ package io.legado.app.core.host.carpetloomform
 
 import io.legado.app.core.host.carpetloomform.CarpetLoomFormCode.ERR_NAN
 import io.legado.app.core.host.carpetloomform.CarpetLoomFormCode.ERR_NEGATIVE
-import io.legado.app.core.host.carpetloomform.CarpetLoomFormCode.ERR_OK
+import io.legado.app.core.host.carpetloomform.CarpetLoomFormCode.OK
 import io.legado.app.core.host.carpetloomform.CarpetLoomFormCode.ERR_OUT_OF_RANGE
 import io.legado.app.core.host.carpetloomform.CarpetLoomFormCode.ERR_ZERO
 import org.junit.Assert.assertEquals
@@ -25,7 +25,7 @@ class CarpetLoomFormHostTest {
     @Test
     fun analyzeValidReturnsPositiveMetrics() {
         val result = host.analyze(validInput())
-        assertEquals(ERR_OK, result.errorCode)
+        assertEquals(OK, result.errorCode)
         assertTrue(result.yieldSqm > 0.0)
         assertTrue(result.yarnWarpLengthM > 0.0)
         assertTrue(result.yarnWeightG > 0.0)
@@ -159,7 +159,7 @@ class CarpetLoomFormHostTest {
     @Test
     fun unitWidthIsValid() {
         val result = host.analyze(CarpetLoomFormInput(1.0, 12.0, 500.0))
-        assertEquals(ERR_OK, result.errorCode)
+        assertEquals(OK, result.errorCode)
         assertEquals(3.0, result.yieldSqm, 1.0e-9)
     }
 

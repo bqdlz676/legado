@@ -2,7 +2,7 @@ package io.legado.app.core.host.carpetloomform
 
 import io.legado.app.core.host.carpetloomform.CarpetLoomFormCode.ERR_NAN
 import io.legado.app.core.host.carpetloomform.CarpetLoomFormCode.ERR_NEGATIVE
-import io.legado.app.core.host.carpetloomform.CarpetLoomFormCode.ERR_OK
+import io.legado.app.core.host.carpetloomform.CarpetLoomFormCode.OK
 import io.legado.app.core.host.carpetloomform.CarpetLoomFormCode.ERR_OUT_OF_RANGE
 import io.legado.app.core.host.carpetloomform.CarpetLoomFormCode.ERR_ZERO
 import io.legado.app.core.host.carpetloomform.CarpetLoomFormSpec.CM_PER_M
@@ -33,7 +33,7 @@ class CarpetLoomFormHost {
      */
     fun analyze(input: CarpetLoomFormInput): CarpetLoomFormResult {
         val code = validate(input)
-        if (code != ERR_OK) {
+        if (code != OK) {
             return fallback(code)
         }
         return compute(input)
@@ -62,7 +62,7 @@ class CarpetLoomFormHost {
         ) {
             return ERR_OUT_OF_RANGE
         }
-        return ERR_OK
+        return OK
     }
 
     /**
@@ -107,7 +107,7 @@ class CarpetLoomFormHost {
             yarnPerSqmG = yarnPerSqmG,
             coverageAreaSqm = coverageAreaSqm,
             warpDensityPerCm = densityPerCm,
-            errorCode = ERR_OK
+            errorCode = OK
         )
     }
 
@@ -131,7 +131,7 @@ class CarpetLoomFormHost {
      * 未知码统一归为“未知错误”，保证任何码值都有确定文案。
      */
     fun errorMessage(code: Int): String = when (code) {
-        ERR_OK -> "有效"
+        OK -> "有效"
         ERR_NAN -> "含非数值参数"
         ERR_NEGATIVE -> "存在负值参数"
         ERR_ZERO -> "幅宽或经密为零"
