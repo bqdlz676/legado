@@ -3,6 +3,7 @@
 package io.legado.app.core.host.academyhallform
 
 import kotlin.math.floor
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
 
@@ -150,7 +151,7 @@ class AcademyhallformHost {
      */
     private fun closeEnough(a: Int, b: Int): Boolean {
         if (a == 0 && b == 0) return true
-        val base = maxOf(a, b)
+        val base = max(a, b)
         if (base == 0) return false
         return kotlin.math.abs(a - b) <= base * 0.1
     }

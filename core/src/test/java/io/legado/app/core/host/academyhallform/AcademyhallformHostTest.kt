@@ -197,4 +197,53 @@ class AcademyhallformHostTest {
         assertEquals(first.sightFar, second.sightFar, 1e-9)
         assertEquals(first.zone, second.zone)
     }
+
+    // 模型单项校验 getter：合法模型全 true，脏模型逐项回落 false。
+    @Test
+    fun `模型单项校验取值`() {
+        val ok = AcademyhallformModel(10.0, 8.0, 40, 0.15)
+        assertTrue(ok.seatNonNegative)
+        assertTrue(ok.dimensionFinite)
+        assertTrue(ok.aisleRatioValid)
+        assertTrue(ok.widthValid())
+        assertTrue(ok.depthValid())
+        assertTrue(ok.seatsValid())
+        assertTrue(ok.seatsPositive())
+        val bad = AcademyhallformModel(Double.NaN, -3.0, -5, 1.5)
+        assertFalse(bad.seatNonNegative)
+        assertFalse(bad.dimensionFinite)
+        assertFalse(bad.aisleRatioValid)
+        assertFalse(bad.widthValid())
+        assertFalse(bad.depthValid())
+        assertFalse(bad.seatsValid())
+        assertFalse(bad.seatsPositive())
+    }
+
+    // 标准讲堂派生字段：讲台/通道面积、排布容量、保守容量与间距取具体值。
+    @Test
+    fun `标准讲堂派生字段取值`() {
+        val stats = host.evaluate(AcademyhallformModel(10.0, 8.0, 40))
+        assertEquals(8.0, stats.podiumArea, 1e-9)
+        assertEquals(12.0, stats.aisleArea, 1e-9)
+        assertEquals(20.0, stats.aislePlusPodiumArea, 1e-9)
+        assertEquals(96, stats.layoutCapacity)
+        assertEquals(56, stats.conservativeCapacity)
+        assertEquals(1.0, stats.estimatedRowDepth, 1e-9)
+        assertEquals("宽松", stats.densityGrade)
+        assertTrue(stats.rowDepthOk)
+        assertTrue(stats.seatWidthOk)
+    }
+
+    // 非法结果字段安全零值：不除零、不回空串以外的派生等级。
+    @Test
+    fun `非法结果字段安全零值`() {
+        val stats = host.evaluate(AcademyhallformModel(10.0, 8.0, 0))
+        assertFalse(stats.valid)
+        assertEquals(0.0, stats.area, 1e-9)
+        assertEquals(0, stats.capacity)
+        assertEquals(0, stats.layoutCapacity)
+        assertEquals("", stats.densityGrade)
+        assertEquals("", stats.zone)
+        assertTrue(stats.note.contains("空席"))
+    }
 }
