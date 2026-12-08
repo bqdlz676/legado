@@ -49,7 +49,8 @@ class OrchisFormHost {
         // 逐条校验：先查 NaN 与越界，定位到首个违规样本，避免下游除零或产生无穷值。
         for ((i, s) in samples.withIndex()) {
             if (s.gap.isNaN()) return FormState.Failed("gap_nan", i, nowMs)
-            if (s.gap < 0) return FormState.Failed("gap_negative", i, nowMs)
+            if (s.gap.isInfinite()) return FormState.Failed("gap_infinite", i, nowMs)
+            if (s.gap < 0.0) return FormState.Failed("gap_negative", i, nowMs)
             if (s.angle.isNaN()) return FormState.Failed("angle_nan", i, nowMs)
             if (s.angle < 0 || s.angle >= 360.0) {
                 return FormState.Failed("angle_out_of_range", i, nowMs)
