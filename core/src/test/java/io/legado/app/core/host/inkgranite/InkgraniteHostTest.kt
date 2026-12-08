@@ -179,4 +179,23 @@ class InkgraniteHostTest {
         val emptySnap = InkgraniteStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names density field`() {
+        val h = InkgraniteHost()
+        h.dispatch(InkgraniteEvent.SetStrata(6))
+        h.dispatch(InkgraniteEvent.SetDensity(Float.NaN))
+        assertTrue(h.reason!!.contains("密度"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkgraniteHost()
+        h.dispatch(InkgraniteEvent.SetStrata(6))
+        h.dispatch(InkgraniteEvent.SetDensity(Float.POSITIVE_INFINITY))
+        h.dispatch(InkgraniteEvent.Reset)
+        assertEquals(InkgraniteStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkgraniteMark.PLAIN, h.lastMark)
+    }
 }

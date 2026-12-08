@@ -161,4 +161,22 @@ class Inkgamboge2HostTest {
         assertEquals(a.merge(b), b.merge(a))
         assertEquals(Inkgamboge2Stats.Empty.merge(a), a)
     }
+
+    @Test
+    fun `non finite water is rejected and state unchanged`() {
+        val h = Inkgamboge2Host()
+        h.dispatch(Inkgamboge2Event.SetWater(Float.NaN))
+        assertEquals(Gamboge2Stage.Dry, h.stage)
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(Gamboge2Mark.REJECTED, h.lastMark)
+    }
+
+    @Test
+    fun `reset after rejected clears mark`() {
+        val h = Inkgamboge2Host()
+        h.dispatch(Inkgamboge2Event.SetWater(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkgamboge2Event.Reset)
+        assertEquals(Gamboge2Stage.Reset, h.stage)
+        assertEquals(Gamboge2Mark.PLAIN, h.lastMark)
+    }
 }

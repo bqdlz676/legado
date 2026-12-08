@@ -158,4 +158,28 @@ class InkgrainHostTest {
         val emptySnap = InkgrainStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names ink field`() {
+        val h = InkgrainHost()
+        h.dispatch(InkgrainEvent.SetInk(Float.POSITIVE_INFINITY))
+        assertTrue(h.reason!!.contains("墨量"))
+    }
+
+    @Test
+    fun `failed reason names paper field`() {
+        val h = InkgrainHost()
+        h.dispatch(InkgrainEvent.SetPaper(Float.NaN))
+        assertTrue(h.reason!!.contains("纸纹"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkgrainHost()
+        h.dispatch(InkgrainEvent.SetInk(Float.NaN))
+        h.dispatch(InkgrainEvent.Reset)
+        assertEquals(InkgrainStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkgrainMark.PLAIN, h.lastMark)
+    }
 }
