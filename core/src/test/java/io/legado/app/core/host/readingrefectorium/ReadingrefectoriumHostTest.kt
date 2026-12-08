@@ -154,4 +154,22 @@ class ReadingrefectoriumHostTest {
         val emptySnap = ReadingrefectoriumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设长桌 + 设取书口两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingrefectoriumHost()
+        h.dispatch(ReadingrefectoriumEvent.SetTables(10))
+        h.dispatch(ReadingrefectoriumEvent.SetHatches(5))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设满幅长桌 20、取书口未设取 0，补给 = 20/20×0.5 + 0/10×0.5 = 0.5；取书口未设前不判拥塞。
+    @Test
+    fun `tables only blends zero hatch part`() {
+        val h = ReadingrefectoriumHost()
+        h.dispatch(ReadingrefectoriumEvent.SetTables(20))
+        assertEquals(0.5f, h.state.supply, 1e-4f)
+        assertFalse(h.state.jammed)
+    }
 }

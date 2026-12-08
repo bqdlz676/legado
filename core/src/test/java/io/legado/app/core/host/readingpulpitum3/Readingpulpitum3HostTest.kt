@@ -160,4 +160,22 @@ class Readingpulpitum3HostTest {
         val emptySnap = Readingpulpitum3Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设板数 + 设壁高两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = Readingpulpitum3Host()
+        h.dispatch(Readingpulpitum3Event.SetPanels(6))
+        h.dispatch(Readingpulpitum3Event.SetHeight(1800))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设满幅板数 10、壁高未设取 600，背景 = 10/10×0.4 + 600/3000×0.6 = 0.52；壁高未设前不判过矮。
+    @Test
+    fun `panels only blends minimum height part`() {
+        val h = Readingpulpitum3Host()
+        h.dispatch(Readingpulpitum3Event.SetPanels(10))
+        assertEquals(0.52f, h.state.backdrop, 1e-4f)
+        assertFalse(h.state.dwarfed)
+    }
 }

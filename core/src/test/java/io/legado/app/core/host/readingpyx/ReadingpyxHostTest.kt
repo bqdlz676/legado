@@ -168,4 +168,22 @@ class ReadingpyxHostTest {
         assertTrue(emptySnap.values.all { it == 0 })
         assertEquals(PyxSpec(1, 1), h.state.spec)
     }
+
+    // 主路径：设匣格 + 设锁舌两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingpyxHost()
+        h.dispatch(ReadingpyxEvent.SetCompartments(6))
+        h.dispatch(ReadingpyxEvent.SetLatches(3))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设满幅匣格 12、锁舌未设取 1，庄重 = 12/12×0.5 + 1/6×0.5 ≈ 0.5833；锁舌未到 5 不判卡涩。
+    @Test
+    fun `compartments only blends minimum latch part`() {
+        val h = ReadingpyxHost()
+        h.dispatch(ReadingpyxEvent.SetCompartments(12))
+        assertEquals(0.5833f, h.state.solemnity, 1e-3f)
+        assertFalse(h.state.sticking)
+    }
 }
