@@ -176,4 +176,22 @@ class ReadingLibrarium3HostTest {
         val emptySnap = ReadingLibrarium3Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设书柜 + 设案面宽两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingLibrarium3Host()
+        h.dispatch(Readinglibrarium3Event.SetCases(6))
+        h.dispatch(Readinglibrarium3Event.SetTable(1600))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设满书柜 12、案面宽未设取 0，研读感 = 12/12×0.4 + 0/2600×0.6 = 0.4，未设案面宽不判拥挤。
+    @Test
+    fun `cases only blends zero table part`() {
+        val h = ReadingLibrarium3Host()
+        h.dispatch(Readinglibrarium3Event.SetCases(12))
+        assertEquals(0.4f, h.state.study, 1e-6f)
+        assertFalse(h.state.crammed)
+    }
 }
