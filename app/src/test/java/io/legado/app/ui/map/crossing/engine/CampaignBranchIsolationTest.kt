@@ -28,8 +28,8 @@ class CampaignBranchIsolationTest {
         controller.step()
         val branch = controller.saveBranch()
 
-        assertTrue("夹具必须产生非空占领计数（否则断言空转，M2）", branch.captureHold.isNotEmpty())
-        assertTrue("夹具必须产生非空归属表（否则断言空转，M2）", branch.pointHolders.isNotEmpty())
+        assertEquals(1, branch.captureHold.size, "夹具必须产生非空占领计数（否则断言空转，M2）")
+        assertEquals(1, branch.pointHolders.size, "夹具必须产生非空归属表（否则断言空转，M2）")
         val holderA = branch.pointHolders.values.firstOrNull()
         assertNotNull("存档时刻据点应有占据方", holderA)
         assertEquals("首回合占据方应为胜利方 a", "a", holderA)
@@ -78,7 +78,7 @@ class CampaignBranchIsolationTest {
         val controller = CampaignController.load(HOLD_A_JSON, null)
         controller.step()
         val live = controller.saveBranch()
-        assertTrue("推进后计数非空", live.captureHold.isNotEmpty())
+        assertEquals(1, live.captureHold.size, "推进后计数非空")
 
         // 模拟旧版存档：只传核心四字段，captureHold / pointHolders 走缺省空值。
         val oldStyle = BranchSnapshot(

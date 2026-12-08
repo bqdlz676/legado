@@ -47,7 +47,7 @@ class InkSlateContractTest {
             chapterTitle = "左传·隐公元年",
             plainText = "郑伯克段于鄢。",
         )
-        assertTrue(InkExportPayload.hasAllThreeParts(payload))
+        assertEquals(true, InkExportPayload.hasAllThreeParts(payload))
     }
 
     @Test
@@ -108,7 +108,7 @@ class InkSlateContractTest {
         val pending = InkPalette.pendingRegistration.map { it.label }
         assertEquals(listOf("墨灰", "花青", "藤黄"), pending)
         InkPalette.bar.filterNot { it.fallback }.forEach {
-            assertTrue("${it.label} 应为 token 直接对应", !it.fallback)
+            assertEquals(false, it.fallback, "${it.label} 应为 token 直接对应")
         }
         assertEquals(
             listOf("朱砂", "暖金", "石青"),

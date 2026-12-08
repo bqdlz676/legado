@@ -1,7 +1,7 @@
 package io.legado.app.ui.components
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -23,7 +23,7 @@ class ReaderSnapshotTest {
     @Test
     fun `全同快照还原判定为真`() {
         val after = base.copy()
-        assertTrue(isRestoredExactly(base, after))
+        assertEquals(true, isRestoredExactly(base, after))
     }
 
     @Test
@@ -42,7 +42,7 @@ class ReaderSnapshotTest {
     fun `空状态快照往返还原为真`() {
         val before = ReaderSnapshot.Empty
         val after = ReaderSnapshot.Empty.copy()
-        assertTrue(isRestoredExactly(before, after))
+        assertEquals(true, isRestoredExactly(before, after))
     }
 
     @Test
@@ -72,6 +72,6 @@ class ReaderSnapshotTest {
             underlineVisible = base.underlineVisible,
             selectedSegments = linkedSetOf("seg-b", "seg-a"),
         )
-        assertTrue(isRestoredExactly(base, reversed))
+        assertEquals(true, isRestoredExactly(base, reversed))
     }
 }

@@ -1,7 +1,6 @@
 package io.legado.app.ui.perf.contract
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -51,7 +50,7 @@ class PerfTierParamsTest {
 
     @Test
     fun `low tier static frame flag is true`() {
-        assertTrue(PerfTierParams.STATIC_FRAME_LOW)
+        assertEquals(true, PerfTierParams.STATIC_FRAME_LOW)
     }
 
     @Test

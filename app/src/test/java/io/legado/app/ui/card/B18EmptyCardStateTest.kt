@@ -115,7 +115,7 @@ class B18EmptyCardStateTest {
         assertEquals(1f, ComponentVisualState.OFFLINE.contentAlpha, 1e-6f)
         assertFalse(ComponentVisualState.OFFLINE.eventsAllowed)
         assertEquals(1f, ComponentVisualState.EMPTY.contentAlpha, 1e-6f)
-        assertTrue(ComponentVisualState.EMPTY.eventsAllowed)
+        assertEquals(true, ComponentVisualState.EMPTY.eventsAllowed)
     }
 
     private fun isCommentLine(line: String): Boolean {

@@ -2,7 +2,6 @@ package io.legado.app.ui.components
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -19,8 +18,8 @@ class SheetDetentTest {
 
     @Test
     fun `拖过低段阈值关闭 未过阈值回弹`() {
-        assertTrue(SheetDetent.shouldDismiss(0.10f, 0f))
-        assertTrue(SheetDetent.shouldDismiss(0.25f, 800f))
+        assertEquals(true, SheetDetent.shouldDismiss(0.10f, 0f))
+        assertEquals(true, SheetDetent.shouldDismiss(0.25f, 800f))
         assertFalse(SheetDetent.shouldDismiss(0.28f, 0f))
         assertFalse(SheetDetent.shouldDismiss(0.60f, 100f))
     }

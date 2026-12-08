@@ -2,7 +2,6 @@ package io.legado.app.ui.components
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -35,8 +34,8 @@ class HalfSheetAnchorsTest {
 
     @Test
     fun `拖过低阈值关闭 慢速未过阈值回弹`() {
-        assertTrue(HalfSheetAnchors.shouldDismiss(0.10f, 0f))
-        assertTrue(HalfSheetAnchors.shouldDismiss(0.30f, 800f))
+        assertEquals(true, HalfSheetAnchors.shouldDismiss(0.10f, 0f))
+        assertEquals(true, HalfSheetAnchors.shouldDismiss(0.30f, 800f))
         assertFalse(HalfSheetAnchors.shouldDismiss(0.50f, 100f))
         // 中段高度 + 慢速松手：未过低阈值，回弹到 60% 锚点。
         assertFalse(HalfSheetAnchors.shouldDismiss(0.40f, 120f))
