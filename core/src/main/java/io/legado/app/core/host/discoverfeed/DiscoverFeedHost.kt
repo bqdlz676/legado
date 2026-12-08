@@ -80,7 +80,7 @@ class DiscoverFeedHost {
     private var reason: String? = null
     private val recorder = DiscoverFeedStatsRecorder()
 
-    /** 投递一个卡流事件，返回迁移回执。 */
+    /** 投递一个卡流事件，返回迁移回执；统一入口按事件类型分流，外部不直接改动内部卡表与计数。 */
     fun accept(event: FeedEvent): FeedResult {
         recorder.recordEvent()
         return when (event) {
@@ -92,7 +92,7 @@ class DiscoverFeedHost {
         }
     }
 
-    /** 当前累计统计只读快照。 */
+    /** 当前累计统计只读快照；对外复制一份计数，外部改不动内部累计账本。 */
     fun stats(): DiscoverFeedStats = recorder.snapshot()
 
     private fun onDataReady(cards: List<FeedCard>): FeedResult {
@@ -179,10 +179,21 @@ class DiscoverFeedHost {
         var swaps = 0
         var i = 2
         while (i < order.size) {
-            val kind = known[order[i]]!!.kind
-            if (known[order[i - 1]]!!.kind == kind && known[order[i - 2]]!!.kind == kind) {
+            val current = known[order[i]]
+            val prev1 = known[order[i - 1]]
+            val prev2 = known[order[i - 2]]
+            if (current == null || prev1 == null || prev2 == null) {
+                i++
+                continue
+            }
+            val kind = current.kind
+            if (prev1.kind == kind && prev2.kind == kind) {
                 var j = i + 1
-                while (j < order.size && known[order[j]]!!.kind == kind) j++
+                while (j < order.size) {
+                    val next = known[order[j]] ?: break
+                    if (next.kind != kind) break
+                    j++
+                }
                 if (j < order.size) {
                     val tmp = order[i]
                     order[i] = order[j]
@@ -201,7 +212,7 @@ class DiscoverFeedHost {
         var windowHeight = 0
         var i = visibleCount
         while (i < order.size && added < PAGE_SIZE) {
-            val card = known[order[i]]!!
+            val card = known[order[i]] ?: break
             if (windowHeight > 0 && windowHeight + card.heightPx > HEIGHT_BUDGET) {
                 recorder.recordClipped()
                 degraded = true
@@ -216,7 +227,7 @@ class DiscoverFeedHost {
     }
 
     private fun visibleCards(): List<FeedCard> =
-        order.take(visibleCount).map { known[it]!! }
+        order.take(visibleCount).mapNotNull { known[it] }
 
     private fun snapshot(): FeedState = FeedState(visibleCards(), page, hasMore, loading)
 
@@ -226,8 +237,9 @@ class DiscoverFeedHost {
 
     private fun resolve() {
         val snap = snapshot()
+        val currentReason = reason
         resolved = when {
-            reason != null -> FeedHostState.Failed(reason!!, snap)
+            currentReason != null -> FeedHostState.Failed(currentReason, snap)
             visibleCount == 0 && !hasMore -> FeedHostState.Empty(snap)
             degraded -> FeedHostState.Degraded(
                 snap,

@@ -39,7 +39,7 @@ data class WeightStats(
                 topScore = scores.maxOrNull() ?: 0.0,
                 worstScore = scores.minOrNull() ?: 0.0,
                 scoreSpread = (scores.maxOrNull() ?: 0.0) - (scores.minOrNull() ?: 0.0),
-                avgScore = scores.fold(0.0) { acc, next -> acc + next } / scores.size
+                avgScore = if (scores.isEmpty()) 0.0 else scores.average()
             )
         }
     }

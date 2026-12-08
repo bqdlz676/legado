@@ -101,8 +101,10 @@ class DynastySliderHost {
 
         // 1. 先取第一个包含当前年份的带；找不到再退回中心最近者。
         val currentYear = yearAt(slider.offset)
-        var target = eligibleBands.firstOrNull {
-            it.startYear!! <= currentYear && currentYear <= it.endYear!!
+        var target = eligibleBands.firstOrNull { band ->
+            val start = band.startYear
+            val end = band.endYear
+            start != null && end != null && start <= currentYear && currentYear <= end
         } ?: nearestCenter()
 
         // 2. 惯性：超阈值按方向跨档，最多 3 档，逐档衰减。
@@ -166,7 +168,7 @@ class DynastySliderHost {
         // SnapTo 再命中该带只标 SKIPPED，不重复计数。
         val missingCount = bands.count { it.startYear == null || it.endYear == null }
         eligibleBands = bands.filter { it.startYear != null && it.endYear != null }
-            .sortedBy { it.startYear!! }
+            .sortedBy { it.startYear ?: 0 }
         hasBands = bands.isNotEmpty()
         stage = when {
             bands.isEmpty() -> SliderStage.Empty
@@ -194,7 +196,9 @@ class DynastySliderHost {
         val min = yearMin() ?: return 0.5f
         val max = yearMax() ?: return 0.5f
         if (max <= min) return 0.5f
-        val center = (band.startYear!! + band.endYear!!) / 2f
+        val start = band.startYear ?: return 0.5f
+        val end = band.endYear ?: return 0.5f
+        val center = (start + end) / 2f
         return ((center - min) / (max - min)).coerceIn(0f, 1f)
     }
 
@@ -218,9 +222,9 @@ class DynastySliderHost {
         return (min + offset * (max - min)).toInt()
     }
 
-    private fun yearMin(): Int? = eligibleBands.minOfOrNull { it.startYear!! }
+    private fun yearMin(): Int? = eligibleBands.mapNotNull { it.startYear }.minOrNull()
 
-    private fun yearMax(): Int? = eligibleBands.maxOfOrNull { it.endYear!! }
+    private fun yearMax(): Int? = eligibleBands.mapNotNull { it.endYear }.maxOrNull()
 
     companion object {
         /** 惯性跨档阈值：每秒归一化单位。 */

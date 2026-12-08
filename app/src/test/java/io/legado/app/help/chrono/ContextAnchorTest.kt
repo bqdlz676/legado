@@ -70,7 +70,7 @@ class ContextAnchorTest {
     fun `resolve without anchor year returns all candidates with no default`() {
         val cands = ContextAnchor.resolve("晋", null)
         assertTrue(cands.size > 1)
-        assertEquals(0, cands.count { it.isDefault })
+        assertTrue(cands.all { !it.isDefault })
     }
 
     @Test
@@ -78,14 +78,14 @@ class ContextAnchorTest {
         // 2000 年：种子里只有现代晋城在区间内，且为 low → 不设默认命中
         val cands = ContextAnchor.resolve("晋", 2000)
         assertTrue(cands.isNotEmpty())
-        assertEquals(0, cands.count { it.isDefault })
+        assertTrue(cands.all { !it.isDefault })
         assertTrue(cands.any { it.confidence == ContextAnchor.Confidence.LOW })
     }
 
     @Test
     fun `blank name resolves to empty`() {
-        assertEquals(emptyList<ContextAnchor.Candidate>(), ContextAnchor.resolve("", -700))
-        assertEquals(emptyList<ContextAnchor.Candidate>(), ContextAnchor.resolve("   ", null))
+        assertTrue(ContextAnchor.resolve("", -700).isEmpty())
+        assertTrue(ContextAnchor.resolve("   ", null).isEmpty())
     }
 
     @Test

@@ -22,7 +22,7 @@ class MeshWeaveStats {
     fun summarize(results: List<MeshWeaveResult>): Summary {
         val valid = results.filter { it.isValid }
         val invalid = results.size - valid.size
-        val stages = valid.groupingBy { it.stage!! }.eachCount()
+        val stages = valid.mapNotNull { it.stage }.groupingBy { it }.eachCount()
         val boundaryCount = valid.count { it.onBoundary }
         val missing = missingStages(results)
         val laborAvg = avg(valid.map { it.laborMinutes })

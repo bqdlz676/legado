@@ -104,7 +104,7 @@ class BubbleD8FieldsTest {
         assertEquals(1, appearance.bookCount)
         assertTrue(appearance.firstLabel.contains("卷一"))
         assertTrue(appearance.lastLabel.contains("卷三"))
-        assertEquals(emptyList<CoPresentPerson>(), bubble.coPresence)
+        assertTrue(bubble.coPresence.isEmpty())
     }
 
     // ---------- 3. 指称回指词条挂到气泡 prefix ----------
@@ -155,7 +155,7 @@ class BubbleD8FieldsTest {
 
         val bubble = PersonProvider.query("独行甲", ContextAnchor)
         assertNotNull(bubble)
-        assertEquals(emptyList<CoPresentPerson>(), bubble!!.coPresence)
+        assertTrue(bubble!!.coPresence.isEmpty())
         assertNull(bubble.appearance)
     }
 

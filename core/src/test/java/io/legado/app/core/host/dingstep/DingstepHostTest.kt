@@ -13,59 +13,59 @@ class DingstepHostTest {
     private val host = DingstepHost()
 
     @Test
-    fun 低分落庶阶() {
+    fun lowScoreCommoner() {
         val result = host.resolve(0.4)
         assertEquals(StepTier.COMMONER, result.tier)
         assertEquals(StepError.OK, result.error)
     }
 
     @Test
-    fun 中低分落士阶() {
+    fun midLowScoreScholar() {
         val result = host.resolve(1.5)
         assertEquals(StepTier.SCHOLAR, result.tier)
     }
 
     @Test
-    fun 中分落大夫阶() {
+    fun midScoreMinister() {
         val result = host.resolve(2.5)
         assertEquals(StepTier.MINISTER, result.tier)
     }
 
     @Test
-    fun 中高分落卿阶() {
+    fun midHighScoreNoble() {
         val result = host.resolve(3.5)
         assertEquals(StepTier.NOBLE, result.tier)
     }
 
     @Test
-    fun 高分落诸侯阶() {
+    fun highScoreLord() {
         val result = host.resolve(6.0)
         assertEquals(StepTier.LORD, result.tier)
     }
 
     @Test
-    fun 阶界一归士阶并标记踩界() {
+    fun boundaryOneScholarMarksBoundary() {
         val result = host.resolve(STEP_BOUNDARY_SCHOLAR)
         assertEquals(StepTier.SCHOLAR, result.tier)
         assertTrue(result.onBoundary)
     }
 
     @Test
-    fun 阶界二归大夫阶() {
+    fun boundaryTwoMinister() {
         val result = host.resolve(STEP_BOUNDARY_MINISTER)
         assertEquals(StepTier.MINISTER, result.tier)
         assertTrue(result.onBoundary)
     }
 
     @Test
-    fun 阶界三归卿阶() {
+    fun boundaryThreeNoble() {
         val result = host.resolve(STEP_BOUNDARY_NOBLE)
         assertEquals(StepTier.NOBLE, result.tier)
         assertTrue(result.onBoundary)
     }
 
     @Test
-    fun 阶界四归诸侯阶() {
+    fun boundaryFourLord() {
         val result = host.resolve(STEP_BOUNDARY_LORD)
         assertEquals(StepTier.LORD, result.tier)
         assertTrue(result.onBoundary)
@@ -78,26 +78,26 @@ class DingstepHostTest {
     }
 
     @Test
-    fun 负规格分归入非法错误码() {
+    fun negativeScoreFlaggedInvalid() {
         val result = host.resolve(-1.0)
         assertEquals(StepError.NEGATIVE, result.error)
     }
 
     @Test
-    fun 超量程极大分归入越界错误码() {
+    fun outOfRangeScoreFlagged() {
         val result = host.resolve(200.0)
         assertEquals(StepError.OUT_OF_RANGE, result.error)
     }
 
     @Test
-    fun 零分落庶阶不抛异常() {
+    fun zeroScoreCommonerNoCrash() {
         val result = host.resolve(0.0)
         assertEquals(StepTier.COMMONER, result.tier)
         assertEquals(StepError.OK, result.error)
     }
 
     @Test
-    fun 同一规格分两次落阶幂等相等() {
+    fun repeatedResolveIdempotent() {
         val first = host.resolve(2.5)
         val second = host.resolve(2.5)
         assertEquals(first.tier, second.tier)
@@ -133,7 +133,7 @@ class DingstepHostTest {
     }
 
     @Test
-    fun 踩界次数按结果累计() {
+    fun boundaryHitsCounted() {
         val stats = DingstepStats().tally(
             listOf(
                 host.resolve(2.0),

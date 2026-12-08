@@ -36,7 +36,9 @@ class StripgaugeWeightStatsHost(private val ranker: StripgaugeWeightHost = Strip
             return GaugeStats(0, 0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
         }
         val scores = entries.map { it.totalScore }
-        val spread = scores.maxOrNull()!! - scores.minOrNull()!!
+        val lo = scores.minOrNull() ?: 0.0
+        val hi = scores.maxOrNull() ?: 0.0
+        val spread = hi - lo
         val avgScore = scores.average()
         val avgAreaShare = entries.map { it.areaShare }.average()
         val avgTimeShare = entries.map { it.timeShare }.average()

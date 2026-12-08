@@ -83,12 +83,13 @@ class PageTurnEffectHost {
     }
 
     private fun onDrag(x: Float): TurnState {
-        if (anchorX == null) {
+        val anchor = anchorX
+        if (anchor == null) {
             reject("NO_DRAG", "drag before begin")
             return state
         }
         if (!x.isFinite()) return invalid("BAD_X", "drag x not finite")
-        val raw = (x - anchorX!!) / DRAG_SPAN_PX
+        val raw = (x - anchor) / DRAG_SPAN_PX
         val clampedRatio = raw.coerceIn(0f, 1f)
         if (clampedRatio != raw) {
             stats = stats.copy(clampedCount = stats.clampedCount + 1)

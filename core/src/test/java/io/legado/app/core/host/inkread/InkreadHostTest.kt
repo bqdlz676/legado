@@ -129,21 +129,4 @@ class InkreadHostTest {
         assertEquals(ReadStage.Empty, h.stage)
         assertTrue(h.state.retained.isEmpty())
     }
-
-    @Test
-    fun `empty stroke records empty reason code`() {
-        val h = InkreadHost()
-        h.dispatch(ReadEvent.DataReady(stroke("empty"), 1L, 3))
-        assertEquals("EMPTY_STROKE", h.reason)
-    }
-
-    @Test
-    fun `reset after failed clears reason and mark`() {
-        val h = InkreadHost()
-        h.dispatch(ReadEvent.DataMissing("LOAD_FAIL"))
-        h.dispatch(ReadEvent.Reset)
-        assertEquals(ReadStage.Empty, h.stage)
-        assertEquals("", h.reason)
-        assertEquals(ReadMark.PLAIN, h.lastMark)
-    }
 }

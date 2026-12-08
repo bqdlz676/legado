@@ -1,6 +1,5 @@
 package io.legado.app.help.config
 
-/** 顶栏可读信息取值快照；模板解析只吃快照值，不直连活动或系统状态，便于单测与复用。 */
 data class ReaderInfoValues(
     val bookName: String = "",
     val chapterTitle: String = "",
@@ -13,7 +12,6 @@ data class ReaderInfoValues(
     val totalChapters: String = "",
 )
 
-/** 渲染片段封闭两类：纯文本与电量图标；渲染方按类型落不同绘制，不混在一段字符串里。 */
 sealed interface ReaderInfoPart {
     data class Text(val value: String) : ReaderInfoPart
     data class BatteryIcon(val level: Int, val showLevel: Boolean = false) : ReaderInfoPart
@@ -37,10 +35,6 @@ object ReaderInfoTemplate {
         PAGE, TOTAL_PAGES, READ_PROGRESS, CHAPTER, TOTAL_CHAPTERS,
     )
 
-    /**
-     * 解析模板为片段列表；嵌套/贴外括号/未知占位保留字面，电量夹到 0~100。
-     * 为什么坏占位不替换：模板里混入括号或自造词时原样显示，避免把脏文本错当字段取值。
-     */
     fun parse(template: String, values: ReaderInfoValues): List<ReaderInfoPart> {
         val parts = mutableListOf<ReaderInfoPart>()
         val text = StringBuilder()
@@ -120,10 +114,6 @@ object ReaderInfoTemplate {
         return parts
     }
 
-    /**
-     * 旧整型 tip 映射到等价模板串；未知旧值回空串。
-     * 为什么做兼容映射：老偏好按整型档位存，升级到模板口径时平滑转写，不让旧设置变成空顶栏。
-     */
     fun fromLegacy(tip: Int): String = when (tip) {
         ReadTipConfig.chapterTitle -> CHAPTER_TITLE
         ReadTipConfig.time -> TIME

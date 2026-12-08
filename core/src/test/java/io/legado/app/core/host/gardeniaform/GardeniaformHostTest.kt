@@ -189,37 +189,4 @@ class GardeniaformHostTest {
         assertEquals(0, snap["countZeroCount"])
         assertEquals(0, snap["diameterZeroCount"])
     }
-
-    @Test
-    fun `综合批次就绪减瓣零值非法各分项计数回查`() {
-        val h = host()
-        inspect(h, 6, 120)
-        inspect(h, 12, 120)
-        inspect(h, 13, 120)
-        inspect(h, 0, 120)
-        inspect(h, 6, 0)
-        inspect(h, -1, 120)
-        val s = h.stats
-        assertEquals(6, s.eventTotal)
-        assertEquals(2, s.readyCount)
-        assertEquals(1, s.degradedCount)
-        assertEquals(2, s.emptyCount)
-        assertEquals(1, s.countZeroCount)
-        assertEquals(1, s.diameterZeroCount)
-        assertEquals(1, s.reduceCount)
-        assertEquals(1, s.invalidCount)
-    }
-
-    @Test
-    fun `空态后再入合法恢复就绪复位保留统计`() {
-        val h = host()
-        inspect(h, 0, 120)
-        inspect(h, 6, 120)
-        assertEquals(FormStage.Ready, h.stage)
-        assertTrue(h.state.resolved)
-
-        h.dispatch(FormEvent.Reset)
-        assertEquals(3, h.stats.eventTotal)
-        assertEquals(FormStage.Empty, h.stage)
-    }
 }

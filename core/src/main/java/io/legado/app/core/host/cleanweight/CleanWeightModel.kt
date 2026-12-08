@@ -89,7 +89,7 @@ object WeightSchemeCatalog {
     // 省篾优先方案：压低耗篾权重倾向更强，清杂只守底线；适合篾料紧张的批次。
     val STRIP_FIRST = WeightScheme("省篾优先", 0.35, 0.65)
 
-    // 按名取方案：查不到回退均衡，保证调用方永远拿到确定方案对象。
+    /** 按名取方案：查不到回退均衡，保证调用方永远拿到确定方案对象。 */
     fun byName(name: String): WeightScheme = when (name) {
         STRIP_FIRST.name -> STRIP_FIRST
         else -> BALANCE

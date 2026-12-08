@@ -24,7 +24,7 @@ class CordBundleWeightHost {
         if (items.isEmpty() || k <= 0) {
             return WeightRanking(scheme = scheme, requestedK = k, scores = emptyList())
         }
-        val maxChars = items.map { it.safeChars }.max()
+        val maxChars = items.map { it.safeChars }.maxOrNull() ?: 0L
         val scored = items.map { item -> scoreOne(item, maxChars, scheme) }
         val ordered = scored.sortedWith(
             compareByDescending<WeightScore> { it.total }.thenBy { it.itemId }
@@ -61,7 +61,7 @@ class CordBundleWeightHost {
     /** 批量打分：不落名次，只给单件分解，供自定义排序复用。 */
     fun scoreBatch(items: List<WeightItem>, scheme: WeightScheme): List<WeightScore> {
         if (items.isEmpty()) return emptyList()
-        val maxChars = items.map { it.safeChars }.max()
+        val maxChars = items.map { it.safeChars }.maxOrNull() ?: 0L
         return items.map { scoreOne(it, maxChars, scheme) }
     }
 
@@ -123,8 +123,9 @@ class CordBundleWeightHost {
     /** 总分跨度：榜首减榜末；入榜不足两件记 0。 */
     fun scoreSpread(ranking: WeightRanking): Double {
         if (ranking.scores.size < 2) return 0.0
-        return ranking.scores.maxByOrNull { it.total }!!.total -
-            ranking.scores.minByOrNull { it.total }!!.total
+        val topTotal = ranking.scores.maxByOrNull { it.total }?.total ?: 0.0
+        val bottomTotal = ranking.scores.minByOrNull { it.total }?.total ?: 0.0
+        return topTotal - bottomTotal
     }
 
     /** 归一字数表：与藏品同序，空批返回空表。 */

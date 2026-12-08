@@ -153,4 +153,23 @@ class BmkfileHostTest {
         assertEquals(0, snap["emptyTextCount"])
         assertEquals(0, snap["resetCount"])
     }
+
+    @Test
+    fun `lastHint 随结论落码覆盖单批分批空文失败`() {
+        val ready = host()
+        ready.dispatch(BmkfileEvent.Plan(textOf(3), rule("book"), 1900L, 0))
+        assertEquals("file.ok", ready.lastHint)
+
+        val batch = host()
+        batch.dispatch(BmkfileEvent.Plan(textOf(6), rule("book", size = 5), 1901L, 0))
+        assertEquals("file.need-batch", batch.lastHint)
+
+        val empty = host()
+        empty.dispatch(BmkfileEvent.Plan("", rule("book"), 1902L, 0))
+        assertEquals("file.empty-text", empty.lastHint)
+
+        val failed = host()
+        failed.dispatch(BmkfileEvent.Plan(textOf(2), rule("   "), 1903L, 0))
+        assertEquals("file.rule.prefix-blank", failed.lastHint)
+    }
 }

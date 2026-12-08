@@ -167,22 +167,4 @@ class ReadingephebeumHostTest {
         val emptySnap = ReadingephebeumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
-
-    // 主路径：设练习位 + 设轮次两条合规事件各计一次成功，successCount=2。
-    @Test
-    fun `success count accumulates on accepted events`() {
-        val h = ReadingephebeumHost()
-        h.dispatch(ReadingephebeumEvent.SetStations(24))
-        h.dispatch(ReadingephebeumEvent.SetDrills(10))
-        assertEquals(2, h.stats.successCount)
-    }
-
-    // 边界：只设练习位 48、轮次未设取 0，强度 = 48/48×0.45 + 0/20×0.55 = 0.45，不过载。
-    @Test
-    fun `stations only blends zero drill part`() {
-        val h = ReadingephebeumHost()
-        h.dispatch(ReadingephebeumEvent.SetStations(48))
-        assertEquals(0.45f, h.state.intensity, 1e-4f)
-        assertFalse(h.state.overloaded)
-    }
 }

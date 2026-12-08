@@ -105,9 +105,10 @@ class ShelfpolyspastonHost {
             return publish()
         }
         val clamped = raw < ROPES_MIN || raw > ROPES_MAX
-        ropes = raw.coerceIn(ROPES_MIN, ROPES_MAX)
+        val ropesNow = raw.coerceIn(ROPES_MIN, ROPES_MAX)
+        ropes = ropesNow
         ropesSet = true
-        val jammed = ropes!! < JAMMED_BELOW
+        val jammed = ropesNow < JAMMED_BELOW
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
@@ -173,7 +174,10 @@ class ShelfpolyspastonHost {
     }
 
     /** 卡死：绳数严格小于 2（判据④）。 */
-    private fun jammedOf(): Boolean = ropes != null && ropes!! < JAMMED_BELOW
+    private fun jammedOf(): Boolean {
+        val r = ropes
+        return r != null && r < JAMMED_BELOW
+    }
 
     private fun refreshStage() {
         if (stage == ShelfpolyspastonStage.Failed) {

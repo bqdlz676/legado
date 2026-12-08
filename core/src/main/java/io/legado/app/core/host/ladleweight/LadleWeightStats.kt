@@ -71,7 +71,7 @@ class LadleWeightStats {
         )) counter[seg] = 0
         for (sample in samples) {
             val seg = host.capacitySegmentScore(sample.capacityMl)
-            counter[seg] = counter[seg]!! + 1
+            counter[seg] = (counter[seg] ?: 0) + 1
         }
         return counter
     }

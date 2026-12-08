@@ -114,9 +114,10 @@ class ShelfpluteusHost {
             return publish()
         }
         val clamped = raw < SHELF_MIN || raw > SHELF_MAX
-        shelf = raw.coerceIn(SHELF_MIN, SHELF_MAX)
+        val shelfNow = raw.coerceIn(SHELF_MIN, SHELF_MAX)
+        shelf = shelfNow
         shelfSet = true
-        val sagging = shelf!! > SAGGING_ABOVE
+        val sagging = shelfNow > SAGGING_ABOVE
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)

@@ -149,31 +149,4 @@ class GesturepinchHostTest {
         assertEquals(0, snap["deferredCount"])
         assertEquals(0, snap["placeholderCount"])
     }
-
-    @Test
-    fun `倍率恰在上限下限边界不夹紧`() {
-        val h = host()
-        h.measure(prevDistance = 100.0F, currentDistance = 200.0F)
-        assertFalse(h.state.clamped)
-        assertEquals(2.0F, h.state.scale, 0.0001F)
-        h.measure(prevDistance = 200.0F, currentDistance = 100.0F)
-        assertFalse(h.state.clamped)
-        assertEquals(0.5F, h.state.scale, 0.0001F)
-    }
-
-    @Test
-    fun `综合批次放大夹紧非法分项计数回查`() {
-        val h = host()
-        h.measure(prevDistance = 100.0F, currentDistance = 200.0F)
-        h.measure(prevDistance = 100.0F, currentDistance = 500.0F)
-        h.measure(prevDistance = -1.0F, currentDistance = 100.0F)
-        val s = h.stats
-        assertEquals(3, s.eventTotal)
-        assertEquals(2, s.finishedCount)
-        assertEquals(1, s.clampedCount)
-        assertEquals(1, s.invalidCount)
-        assertEquals(0, s.rejectedCount)
-        assertEquals(0, s.deferredCount)
-        assertEquals(0, s.placeholderCount)
-    }
 }

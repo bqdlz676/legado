@@ -44,16 +44,18 @@ data class FormStats(
             }
 
             val host = ZhushaformHost()
-            val sharpnessSum = validResults.sumOf { it.metrics!!.sharpness }
-            val haloSum = validResults.sumOf { it.metrics!!.haloRadius }
-            val densitySum = validResults.sumOf { it.metrics!!.centerDensity }
-            val count = validResults.size
+            val validMetrics = validResults.mapNotNull { it.metrics }
+            val count = validMetrics.size
+
+            val sharpnessSum = validMetrics.sumOf { it.sharpness }
+            val haloSum = validMetrics.sumOf { it.haloRadius }
+            val densitySum = validMetrics.sumOf { it.centerDensity }
 
             var li = 0
             var run = 0
             var yin = 0
-            for (result in validResults) {
-                when (host.bandOf(result.metrics!!)) {
+            for (metrics in validMetrics) {
+                when (host.bandOf(metrics)) {
                     SharpnessBand.LI -> li++
                     SharpnessBand.RUN -> run++
                     SharpnessBand.YIN -> yin++
@@ -69,8 +71,8 @@ data class FormStats(
                 avgSharpness = sharpnessSum / count,
                 avgHaloRadius = haloSum / count,
                 avgCenterDensity = densitySum / count,
-                maxSharpness = validResults.maxOf { it.metrics!!.sharpness },
-                minCenterDensity = validResults.minOf { it.metrics!!.centerDensity },
+                maxSharpness = validMetrics.maxOf { it.sharpness },
+                minCenterDensity = validMetrics.minOf { it.centerDensity },
                 liCount = li,
                 runCount = run,
                 yinCount = yin

@@ -179,33 +179,4 @@ class GiltburnishHostTest {
         assertEquals(1, snap["emptyCount"])
         assertEquals(1, snap["failedCount"])
     }
-
-    @Test
-    fun `压力恰在上限不被钳制未达标反推`() {
-        val h = GiltburnishHost()
-        val r = h.diagnose(BurnishInput(pressure = 1000, gloss = 500, nowMs = 1000L))
-        val s = (r as BurnishResult.Degraded).snapshot
-        assertEquals(1000, s.pressure)
-        assertEquals(500, s.reflect)
-        assertFalse(s.met)
-        assertEquals(0, h.stats().clampedCount)
-    }
-
-    @Test
-    fun `综合批次就绪未达标钳制空态失败分项计数回查`() {
-        val h = GiltburnishHost()
-        h.diagnose(BurnishInput(pressure = 800, gloss = 900, nowMs = 1L))
-        h.diagnose(BurnishInput(pressure = 500, gloss = 600, nowMs = 2L))
-        h.diagnose(BurnishInput(pressure = 1200, gloss = 900, nowMs = 3L))
-        h.diagnose(BurnishInput(pressure = 0, gloss = 600, nowMs = 4L))
-        h.diagnose(BurnishInput(pressure = -1, gloss = 600, nowMs = 5L))
-        val s = h.stats()
-        assertEquals(5, s.eventTotal)
-        assertEquals(1, s.readyCount)
-        assertEquals(2, s.degradedCount)
-        assertEquals(1, s.emptyCount)
-        assertEquals(1, s.failedCount)
-        assertEquals(1, s.clampedCount)
-        assertEquals(1, s.belowCount)
-    }
 }

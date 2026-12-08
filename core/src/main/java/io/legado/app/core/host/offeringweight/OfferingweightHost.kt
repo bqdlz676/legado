@@ -27,7 +27,7 @@ class OfferingweightHost {
     var stats: OfferingweightStats = OfferingweightStats.Empty
         private set
 
-    /** 事件入口。 */
+    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发；复位与空批同样记账，观测口径不丢。 */
     fun dispatch(event: WeightEvent): WeightReport {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

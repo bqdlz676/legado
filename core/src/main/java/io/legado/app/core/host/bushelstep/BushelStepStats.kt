@@ -54,7 +54,7 @@ class BushelStepStats {
     /** 落阶最多的阶序号；空账回落 -1。 */
     fun dominantTierIndex(): Int {
         if (tierCount.isEmpty()) return -1
-        return tierCount.entries.maxByOrNull { it.value }!!.key
+        return tierCount.entries.maxByOrNull { it.value }?.key ?: -1
     }
 
     /** 边界命中条数：压在阶边界上的落阶数量。 */

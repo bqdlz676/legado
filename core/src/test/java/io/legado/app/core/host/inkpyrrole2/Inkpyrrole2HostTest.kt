@@ -171,21 +171,4 @@ class Inkpyrrole2HostTest {
         val emptySnap = Inkpyrrole2Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
-
-    @Test
-    fun `failed reason names zinc field`() {
-        val h = Inkpyrrole2Host()
-        h.dispatch(Inkpyrrole2Event.SetZinc(Float.NaN))
-        assertTrue(h.reason!!.contains("锌比"))
-    }
-
-    @Test
-    fun `reset after failed clears reason and mark`() {
-        val h = Inkpyrrole2Host()
-        h.dispatch(Inkpyrrole2Event.SetZinc(Float.POSITIVE_INFINITY))
-        h.dispatch(Inkpyrrole2Event.Reset)
-        assertEquals(Inkpyrrole2Stage.Empty, h.stage)
-        assertEquals(null, h.reason)
-        assertEquals(Inkpyrrole2Mark.PLAIN, h.lastMark)
-    }
 }

@@ -16,8 +16,8 @@ class LacquerfilmweightHost {
         if (code != WeightErrorCode.OK) {
             return WeightResult(code, scheme.label, emptyList(), emptyList(), messageFor(code))
         }
-        val maxArea = items.maxOf { it.area }
-        val maxHours = items.maxOf { it.hours }
+        val maxArea = items.maxOrNull { it.area } ?: 0.0
+        val maxHours = items.maxOrNull { it.hours } ?: 0.0
         val scored = items.map { item -> score(item, maxArea, maxHours, scheme) }
             .sortedWith(
                 compareByDescending<WeightScore> { it.composite }

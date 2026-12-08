@@ -61,7 +61,7 @@ class InchruleBlankStats {
     /** 最常见兜底情形码；空账回落 0。 */
     fun dominantCaseCode(): Int {
         if (caseCount.isEmpty()) return 0
-        return caseCount.entries.maxByOrNull { it.value }!!.key
+        return caseCount.entries.maxByOrNull { it.value }?.key ?: 0
     }
 
     /** 导出只读快照：对外只给 val 快照，避免内部累计被外部引用旁路改写。 */

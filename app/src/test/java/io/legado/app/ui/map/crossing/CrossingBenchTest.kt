@@ -44,18 +44,13 @@ class CrossingBenchTest {
         repeat(WARM_ROUNDS) { CampaignController.demo().step() }
 
         // 多批次取最优批次，排除共享 CI 的 GC/调度偶发停顿；预算不放宽（仍 5ms）。
-        // 每批次新建控制器一次、50 步复用：计时区只含主循环 step()，控制器装配
-        // （JSON 解析 / 高程解码 / 投影 / 地形 / 寻路器）不计入本预算；装配成本由
-        // 「演示 JSON 解析本身」用例单独把门，口径对齐 A* / 快照用例。
         var best = Double.MAX_VALUE
         repeat(20) {
-            val controller = CampaignController.demo()
             val start = System.nanoTime()
-            repeat(50) { controller.step() }
+            repeat(50) { CampaignController.demo().step() }
             val perCall = (System.nanoTime() - start) / 1_000_000.0 / 50.0
             if (perCall < best) best = perCall
         }
-        println("[bench] 单回合 ${best}ms / 预算 ${STEP_BUDGET_MS}ms（CI=${System.getenv("CI")}）")
         assertTrue("单回合均值应 ≤ ${STEP_BUDGET_MS}ms，实际 $best ms", best < STEP_BUDGET_MS)
     }
 

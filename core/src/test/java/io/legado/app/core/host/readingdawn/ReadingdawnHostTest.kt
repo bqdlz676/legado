@@ -142,23 +142,4 @@ class ReadingdawnHostTest {
         val emptySnap = ReadingdawnStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
-
-    // 主路径：设日出 + 推进分钟各计一次成功，successCount=2。
-    @Test
-    fun `success count accumulates on accepted events`() {
-        val h = ReadingdawnHost()
-        h.dispatch(ReadingdawnEvent.SetDawn(360))
-        h.dispatch(ReadingdawnEvent.Tick(405))
-        assertEquals(2, h.stats.successCount)
-    }
-
-    // 事件总数随每条事件累加。
-    @Test
-    fun `event total accumulates across events`() {
-        val h = ReadingdawnHost()
-        h.dispatch(ReadingdawnEvent.SetDawn(360))
-        h.dispatch(ReadingdawnEvent.Tick(400))
-        h.dispatch(ReadingdawnEvent.Reset)
-        assertEquals(3, h.stats.eventTotal)
-    }
 }

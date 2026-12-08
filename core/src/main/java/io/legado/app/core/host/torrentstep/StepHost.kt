@@ -85,7 +85,8 @@ object StepHost {
             lastValidIndex = index
 
             if (prevGrade != null && prevGrade != grade) {
-                transitions.add(StepTransition(index, prevGrade!!, grade))
+                val previous = prevGrade
+                transitions.add(StepTransition(index, previous, grade))
                 transitionCount += 1
                 closeRun(runs, runGrade, runStart, lastValidIndex - 1)
                 runStart = index

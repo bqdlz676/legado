@@ -35,7 +35,7 @@ class BronzeTripodFormHost {
      * @return 定型结果；任何非法输入都返回确定对象，不抛异常、不返 null。
      */
     fun compute(heightMm: Double, mouthMm: Double, earCount: Int): BronzeTripodFormModel {
-        if (!heightMm.isFinite() || !mouthMm.isFinite()) {
+        if (!isFinite(heightMm) || !isFinite(mouthMm)) {
             return BronzeTripodFormModel.fail(
                 FORM_CODE_NON_FINITE, "器高或口径含 NaN/无穷，不能成器", heightMm, mouthMm, earCount,
             )
@@ -180,4 +180,7 @@ class BronzeTripodFormHost {
         }
         return model.centerGravityMm < model.heightMm * 0.5
     }
+
+    /** 有限性判断：NaN 与正负无穷都视为不可用。 */
+    private fun isFinite(value: Double): Boolean = !value.isNaN() && !value.isInfinite()
 }

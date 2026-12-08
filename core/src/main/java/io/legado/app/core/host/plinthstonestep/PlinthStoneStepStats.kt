@@ -59,10 +59,12 @@ class PlinthStoneStepStats {
                     val tier = model.tier
                     tierCounts[tier] = (tierCounts[tier] ?: 0) + 1
                     // 逐样本刷新最低 / 最高阶：序号小者为最低，大者为最高。
-                    if (lowest == null || tier.index < lowest!!.index) {
+                    val prevLowest = lowest
+                    if (prevLowest == null || tier.index < prevLowest.index) {
                         lowest = tier
                     }
-                    if (highest == null || tier.index > highest!!.index) {
+                    val prevHighest = highest
+                    if (prevHighest == null || tier.index > prevHighest.index) {
                         highest = tier
                     }
                 }
@@ -92,8 +94,10 @@ class PlinthStoneStepStats {
         }
 
         // 阶位跨度：有成功样本时取最高减最低；空列表为 0。
-        val tierSpan = if (lowest != null && highest != null) {
-            highest!!.index - lowest!!.index
+        val lo = lowest
+        val hi = highest
+        val tierSpan = if (lo != null && hi != null) {
+            hi.index - lo.index
         } else {
             0
         }

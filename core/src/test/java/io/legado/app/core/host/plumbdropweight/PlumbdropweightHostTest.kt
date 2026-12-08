@@ -21,14 +21,14 @@ class PlumbdropweightHostTest {
     }
 
     @Test
-    fun 均衡方案下省墨的条目排在首位() {
+    fun balancedSchemeInkSaverRanksFirst() {
         val ranking = host.rank(sampleItems(), PlumbdropweightScheme.BALANCED, 3)
         assertEquals("B", ranking.top.first().id)
         assertEquals(3, ranking.total)
     }
 
     @Test
-    fun 长线段优先方案下长线条目排在首位() {
+    fun linePriorityLongEntryRanksFirst() {
         val ranking = host.rank(sampleItems(), PlumbdropweightScheme.LINE_PRIORITY, 3)
         assertEquals("A", ranking.top.first().id)
     }
@@ -46,7 +46,7 @@ class PlumbdropweightHostTest {
     }
 
     @Test
-    fun 逐条贡献两段占比之和闭合为一() {
+    fun contributionSharesSumToUnit() {
         val ranking = host.rank(sampleItems(), PlumbdropweightScheme.BALANCED, 3)
         for (scored in ranking.top) {
             val sum = scored.lineShare + scored.inkShare
@@ -77,7 +77,7 @@ class PlumbdropweightHostTest {
     }
 
     @Test
-    fun 负耗墨条目标记为非法() {
+    fun negativeInkItemMarkedInvalid() {
         val items = listOf(PlumbdropweightItem("Z", 8.0, -1.0))
         val ranking = host.rank(items, PlumbdropweightScheme.BALANCED, 5)
         assertEquals(listOf("Z"), ranking.invalidIds)
@@ -85,7 +85,7 @@ class PlumbdropweightHostTest {
     }
 
     @Test
-    fun 空编号条目标记为非法并落未编号注记() {
+    fun blankIdItemMarkedInvalid() {
         val items = listOf(PlumbdropweightItem("  ", 8.0, 1.0))
         val ranking = host.rank(items, PlumbdropweightScheme.BALANCED, 5)
         assertTrue(ranking.invalidIds.first().isNotBlank())
@@ -105,7 +105,7 @@ class PlumbdropweightHostTest {
     }
 
     @Test
-    fun 两套方案名次可以翻转() {
+    fun schemeRankOrderCanFlip() {
         val balanced = host.rank(sampleItems(), PlumbdropweightScheme.BALANCED, 3)
         val lineFirst = host.rank(sampleItems(), PlumbdropweightScheme.LINE_PRIORITY, 3)
         assertEquals("B", balanced.top.first().id)
@@ -113,7 +113,7 @@ class PlumbdropweightHostTest {
     }
 
     @Test
-    fun 同分按编号升序破并列() {
+    fun tieBrokenByIdAscending() {
         val items = listOf(
             PlumbdropweightItem("B", 6.0, 2.0),
             PlumbdropweightItem("A", 6.0, 2.0)
@@ -124,7 +124,7 @@ class PlumbdropweightHostTest {
     }
 
     @Test
-    fun 重复排序名次与得分保持一致() {
+    fun repeatRankingStable() {
         val first = host.rank(sampleItems(), PlumbdropweightScheme.BALANCED, 3)
         val second = host.rank(sampleItems(), PlumbdropweightScheme.BALANCED, 3)
         assertEquals(first.top.map { it.id }, second.top.map { it.id })
@@ -141,7 +141,7 @@ class PlumbdropweightHostTest {
     }
 
     @Test
-    fun 非法条目计入汇总非法计数() {
+    fun invalidItemsCountedInSummary() {
         val items = listOf(
             PlumbdropweightItem("M", 4.0, 1.0),
             PlumbdropweightItem("N", Double.NaN, 1.0)
@@ -152,14 +152,14 @@ class PlumbdropweightHostTest {
     }
 
     @Test
-    fun 长线段主导条目按线长占比过半识别() {
+    fun lineDominatedEntryRecognized() {
         val ranking = host.rank(sampleItems(), PlumbdropweightScheme.LINE_PRIORITY, 3)
         val batch = stats.summarize(ranking)
         assertTrue(stats.lineDominatedCount(batch, ranking) >= 1)
     }
 
     @Test
-    fun 方案平均分差为确定有限值() {
+    fun schemeAverageGapFinite() {
         val balanced = host.rank(sampleItems(), PlumbdropweightScheme.BALANCED, 3)
         val lineFirst = host.rank(sampleItems(), PlumbdropweightScheme.LINE_PRIORITY, 3)
         val gap = stats.schemeGap(balanced, lineFirst)

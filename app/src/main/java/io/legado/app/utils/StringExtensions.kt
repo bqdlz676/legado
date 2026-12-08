@@ -18,14 +18,12 @@ import java.util.Locale
 import java.util.regex.Pattern
 import androidx.core.net.toUri
 
-/** 去空白；空白串回 null 而非空串，便于区分「未填」与「填了空白」。 */
 fun String?.safeTrim() = if (this.isNullOrBlank()) null else this.trim()
 
 fun String?.isContentScheme(): Boolean = this?.startsWith("content://") == true
 
 fun String.toEditable(): Editable = Editable.Factory.getInstance().newEditable(this)
 
-/** 串转 Uri：已是 URI 直接解析，否则按本地文件路径拼 file Uri，兼容两类来源。 */
 fun String.parseToUri(): Uri {
     return if (isUri()) this.toUri() else {
         Uri.fromFile(File(this))
@@ -75,10 +73,6 @@ fun String?.isXml(): Boolean =
         str.startsWith("<") && str.endsWith(">")
     } ?: false
 
-/**
- * 宽松判定布尔：命中 false/no/not/0 否定表为假，其余非空为真。
- * 为什么留 nullIsTrue：历史脏数据可能缺省，缺省按调用方约定兜底，不硬编码真假。
- */
 fun String?.isTrue(nullIsTrue: Boolean = false): Boolean {
     if (this.isNullOrBlank() || this == "null") {
         return nullIsTrue
@@ -102,8 +96,8 @@ fun String.splitNotBlank(regex: Regex, limit: Int = 0): Array<String> = run {
 }
 
 /**
- * 按完整成员精确改名；旧组不是独立成员时回 null。
- * 为什么只做整成员匹配：分组是逗号/分号并列集合，子串包含会把「硬科幻」误当成「科幻」改掉。
+ * Returns the normalized group list after an exact rename, or null when [oldGroup]
+ * is not a complete group member.
  */
 fun String?.renameGroupExact(oldGroup: String, newGroup: String?): String? {
     val groups = this
@@ -159,24 +153,18 @@ fun CharSequence.toStringArray(): Array<String> {
     }
 }
 
-/** 转义正则元字符；用户输入拼进模式时先转义，避免把普通符号当成量词或分组符。 */
 fun String.escapeRegex(): String {
     return replace(AppPattern.regexCharRegex, "\\\\$0")
 }
 
 fun String.encodeURI(): String = URLEncodeUtil.encodeQuery(this)
 
-/** 清洗非法文件名字符；落盘前统一替换为下划线，避免路径分隔符等字符破坏文件名。 */
 fun String.normalizeFileName(): String {
     return replace(AppPattern.fileNameRegex2, "_")
 }
 
 /**
  * 将ip字符串转为InetAddress
- */
-/**
- * 逗号分隔串逐个解析成 IP；单个解析失败丢弃，整体为空才回 null。
- * 为什么坏 IP 单独跳过：一个脏地址不该拖垮整串里其余可用地址。
  */
 fun String.parseIpsFromString(): List<InetAddress>? =
     split(",")
@@ -186,7 +174,6 @@ fun String.parseIpsFromString(): List<InetAddress>? =
         .takeIf { it.isNotEmpty() }
 
 
-/** 正则替换串里的反斜杠二次转义；否则替换回填时反斜杠会被当成转义符吞掉。 */
 fun String.quoteReplacementJs(): String {
     if (!this.contains('\\')) {
         return this

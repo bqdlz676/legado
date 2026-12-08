@@ -55,33 +55,33 @@ object CleanWeightStats {
         )
     }
 
-    // TopK 平均得分：前列箕次的分值基线；TopK 为空记 0，避免除零。
+    /** TopK 平均得分：前列箕次的分值基线；TopK 为空记 0，避免除零。 */
     fun topKMeanScore(ranking: WeightRanking): Double {
         if (ranking.topK.isEmpty()) return 0.0
         return ranking.topK.sumOf { it.score } / ranking.topK.size
     }
 
-    // 方案切换前后名次差概数：返回前列 id 集合，供上层比对两套方案的取舍。
+    /** 方案切换前后名次差概数：返回前列 id 集合，供上层比对两套方案的取舍。 */
     fun topKIds(ranking: WeightRanking): List<String> = ranking.topK.map { it.id }
 
-    // 前列分值集中度：TopK 分之和/全量分之和；全量和为 0 记 0，避免除零。
+    /** 前列分值集中度：TopK 分之和/全量分之和；全量和为 0 记 0，避免除零。 */
     fun topKScoreShare(ranking: WeightRanking): Double {
         val total = ranking.rows.sumOf { it.score }
         if (total <= EPS_LOCAL) return 0.0
         return ranking.topK.sumOf { it.score } / total
     }
 
-    // 指定档位条数：供报表单点核对。
+    /** 指定档位条数：供报表单点核对。 */
     fun countOfBand(ranking: WeightRanking, band: ScoreBand): Int =
         ranking.rows.count { CleanWeightHost.bandOf(it.score) == band }
 
-    // 优档占比：优档条数/全量条数；空表记 0，避免除零。
+    /** 优档占比：优档条数/全量条数；空表记 0，避免除零。 */
     fun excellentRate(ranking: WeightRanking): Double {
         if (ranking.rows.isEmpty()) return 0.0
         return countOfBand(ranking, ScoreBand.EXCELLENT).toDouble() / ranking.rows.size
     }
 
-    // 差档条数：供排产识别需重做的箕次。
+    /** 差档条数：供排产识别需重做的箕次。 */
     fun poorCount(ranking: WeightRanking): Int =
         countOfBand(ranking, ScoreBand.POOR)
 

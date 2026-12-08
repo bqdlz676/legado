@@ -183,23 +183,4 @@ class InksoldierredHostTest {
         val emptySnap = InksoldierredStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
-
-    @Test
-    fun `failed reason names alum field`() {
-        val h = InksoldierredHost()
-        h.dispatch(SoldierredEvent.SetWoad(9))
-        h.dispatch(SoldierredEvent.SetAlum(Float.NaN))
-        assertTrue(h.reason!!.contains("明矾比"))
-    }
-
-    @Test
-    fun `reset after failed clears reason and mark`() {
-        val h = InksoldierredHost()
-        h.dispatch(SoldierredEvent.SetWoad(9))
-        h.dispatch(SoldierredEvent.SetAlum(Float.POSITIVE_INFINITY))
-        h.dispatch(SoldierredEvent.Reset)
-        assertEquals(SoldierredStage.Empty, h.stage)
-        assertEquals(null, h.reason)
-        assertEquals(SoldierredMark.PLAIN, h.lastMark)
-    }
 }

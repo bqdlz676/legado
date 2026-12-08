@@ -8,7 +8,6 @@ import io.legado.app.help.artifact.registry.ArtifactRegistry
 import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.bubble.contract.MISSING_SOURCE
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -61,9 +60,9 @@ class RegistryEntityProviderTest {
         val content = provider.query("测试名", "no_such_type", null)
         assertNotNull(content)
         assertEquals(MISSING_SOURCE, content.source)
-        assertEquals(emptyList(), content.candidates)
-        assertEquals(emptyList<Action>(), content.actions)
-        assertEquals("", content.body)
+        assertTrue(content.candidates.isEmpty())
+        assertTrue(content.actions.isEmpty())
+        assertTrue(content.body.isEmpty())
     }
 
     @Test
@@ -73,7 +72,7 @@ class RegistryEntityProviderTest {
         val cross = provider.query("赤兔", "sword", null)
         assertEquals(MISSING_SOURCE, cross.source)
         val hit = provider.query("赤兔", "horse", null)
-        assertFalse(hit.source == MISSING_SOURCE)
+        assertTrue(hit.source != MISSING_SOURCE)
         assertEquals("赤兔", hit.token)
         // 反向：龙泉是名剑种子；用名马 type 查同样未命中。
         val reverse = provider.query("龙泉", "horse", null)
@@ -87,8 +86,8 @@ class RegistryEntityProviderTest {
         val place = provider.query("洛阳", "place", null)
         assertEquals(MISSING_SOURCE, person.source)
         assertEquals(MISSING_SOURCE, place.source)
-        assertEquals(emptyList<Action>(), person.actions)
-        assertEquals(emptyList<Action>(), place.actions)
+        assertTrue(person.actions.isEmpty())
+        assertTrue(place.actions.isEmpty())
     }
 
     @Test
@@ -97,7 +96,7 @@ class RegistryEntityProviderTest {
         val content = provider.query("白马寺", "temple", null)
         assertNotNull(content)
         assertEquals(MISSING_SOURCE, content.source)
-        assertEquals(emptyList<Action>(), content.actions)
+        assertTrue(content.actions.isEmpty())
     }
 
     @Test
@@ -113,7 +112,7 @@ class RegistryEntityProviderTest {
         val provider = RegistryEntityProvider()
         val content = provider.query("白马寺", "temple", null)
         assertNotNull(content)
-        assertFalse(content.source == MISSING_SOURCE)
+        assertTrue(content.source != MISSING_SOURCE)
         assertTrue(content.headline.isNotBlank())
         assertTrue(content.body.isNotBlank())
         assertTrue(content.detail.isNotBlank())
@@ -133,7 +132,7 @@ class RegistryEntityProviderTest {
 
         // 无关联地名的条目不挂地图按钮，不造占位地名。
         val sword = provider.query("龙泉", "sword", null)
-        assertEquals(emptyList<Action.OpenMap>(), sword.actions.filterIsInstance<Action.OpenMap>())
+        assertTrue(sword.actions.filterIsInstance<Action.OpenMap>().isEmpty())
     }
 
     @Test
@@ -144,7 +143,7 @@ class RegistryEntityProviderTest {
         )
         val provider = RegistryEntityProvider(seedSource = FakeSource(mapOf("landscape" to duplicates)))
         val content = provider.query("庐山", "mountain", null)
-        assertFalse(content.source == MISSING_SOURCE)
+        assertTrue(content.source != MISSING_SOURCE)
         assertEquals("landscape-lushan-a", content.actions.filterIsInstance<Action.OpenArtifact>().first().artifactId)
         assertEquals(2, content.candidates.size)
         assertTrue(content.body.contains("疑似"))
@@ -156,7 +155,7 @@ class RegistryEntityProviderTest {
         // deity-08 社神（别名「后土」）与 deity-25 五神·后土（主名「后土」）同名异轨；
         // 两条都必须进 candidates，首条取种子序首位，另一条不得被 first-hit 静默丢弃。
         val content = provider.query("后土", "deity", null)
-        assertFalse(content.source == MISSING_SOURCE)
+        assertTrue(content.source != MISSING_SOURCE)
         // 期望主名从种子表回取：别名挂「后土」的那条条目，其 name 即首条 token；
         // 与种子现状做一致性对比，不把种子主名写成固定字面量，种子改名时断言不随之漂移。
         val aliasEntry = io.legado.app.help.artifact.seed.ArtifactSeedTable
@@ -178,9 +177,9 @@ class RegistryEntityProviderTest {
             assertTrue("${registration.id} 种子不应为空", seeds.isNotEmpty())
             val first = seeds.first()
             val content = provider.query(first.name, registration.schemaType ?: registration.id, null)
-            assertFalse(
+            assertTrue(
                 "${registration.id} 首条「${first.name}」应被本类 type 命中",
-                content.source == MISSING_SOURCE,
+                content.source != MISSING_SOURCE,
             )
             assertEquals(first.name, content.token)
         }
@@ -190,7 +189,7 @@ class RegistryEntityProviderTest {
     fun `懒加载策略对未驻留类别触发按需加载`() {
         val strategy = RecordingStrategy()
         val provider = RegistryEntityProvider(loadStrategy = strategy)
-        assertEquals(emptySet<ArtifactCategory>(), strategy.loaded)
+        assertTrue(strategy.loaded.isEmpty())
         provider.query("桃", "plant", null)
         assertTrue(strategy.loaded.contains(ArtifactCategory.PLANT))
     }
@@ -215,7 +214,7 @@ class RegistryEntityProviderTest {
         )
         bySystem.forEach { (type, name) ->
             val hit = provider.query(name, type, null)
-            assertFalse("$type 路由结果缺少有效来源（source 不应为 MISSING）", hit.source == MISSING_SOURCE)
+            assertTrue("$type 路由结果缺少有效来源（source 不应为 MISSING）", hit.source != MISSING_SOURCE)
             assertEquals(name, hit.token)
         }
         // 一级跳转动作：artifactId 为 deity 条目 id，动作类别固定 "deity"，不带四体系 wire。
@@ -232,7 +231,7 @@ class RegistryEntityProviderTest {
         // 仅土地（deity-45，S-11 待核）仍为骨架：duty/body/detail 空；气泡 body 兜底到 headline，
         // 再兜底到条目名，不得出空气泡。其余 C/D 条目已回填史源句，body 不再走兜底。
         val content = provider.query("土地", "folk", null)
-        assertFalse(content.source == MISSING_SOURCE)
+        assertTrue(content.source != MISSING_SOURCE)
         assertTrue("骨架条目「土地」气泡 body 不得为空", content.body.isNotBlank())
         assertTrue(content.body == content.headline || content.body == content.token)
     }
@@ -243,6 +242,6 @@ class RegistryEntityProviderTest {
         val miss = provider.query("昊天上帝", "no_such_type", null)
         assertNotNull(miss)
         assertEquals(MISSING_SOURCE, miss.source)
-        assertEquals(emptyList<Action>(), miss.actions)
+        assertTrue(miss.actions.isEmpty())
     }
 }

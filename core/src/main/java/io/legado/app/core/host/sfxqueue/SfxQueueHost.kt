@@ -90,7 +90,8 @@ class SfxQueueHost {
         val priority = priorityOf(kind)
         val candidate = SfxRequest(kind = kind, atMs = atMs, priority = priority)
         val beatsHead = queue.isEmpty() || priority > queue.first().priority
-        val beatsPlaying = playing == null || priority > playing!!.priority
+        val currentPlaying = playing
+        val beatsPlaying = currentPlaying == null || priority > currentPlaying.priority
         if (beatsHead && beatsPlaying) {
             queue.add(0, candidate)
         } else {

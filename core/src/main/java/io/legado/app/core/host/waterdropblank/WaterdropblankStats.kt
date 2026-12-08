@@ -20,7 +20,7 @@ object WaterdropblankStats {
             return BlankSummary(0, 0, emptyMap(), 0, emptyList(), 0, 0)
         }
         val counts = outcomes.groupingBy { it.kind.code }.eachCount()
-        val mostFrequent = counts.maxByOrNull { it.value }!!.key
+        val mostFrequent = counts.maxByOrNull { it.value }?.key ?: 0
         val keys = outcomes.map { it.determinismKey }
         val flagged = outcomes.count { it.measure.flagged }
         return BlankSummary(

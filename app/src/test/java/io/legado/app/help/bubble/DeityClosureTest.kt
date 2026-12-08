@@ -69,7 +69,7 @@ class DeityClosureTest {
             val content = provider.query(name, DeityClosure.DEITY_TYPE, null)
             // 「后土」是 deity-08 社神别名与 deity-25 五神正名双挂：按规格首条取种子序首位（社神），
             // 正名不保证是 token。正向路由以动作 artifactId 为唯一判据，token 只要求命中该名或候选表。
-            assertFalse("「$name」路由结果缺少有效来源（source 不应为 MISSING）", content.source == MISSING_SOURCE)
+            assertTrue("「$name」路由结果缺少有效来源（source 不应为 MISSING）", content.source != MISSING_SOURCE)
             assertTrue(
                 "「$name」应在 token 或候选表中可见",
                 content.token == name || content.candidates.contains(name),
@@ -110,7 +110,7 @@ class DeityClosureTest {
         }
         nonClosureSamples.forEach { name ->
             val content = provider.query(name, DeityClosure.DEITY_TYPE, null)
-            assertFalse(content.source == MISSING_SOURCE)
+            assertTrue(content.source != MISSING_SOURCE)
             val entry = InMemoryArtifactSeedSource.entriesFor(DeityClosure.DEITY_TYPE)
                 .first { it.name == name }
             assertFalse(DeityClosure.isClosureDeity(entry.id))
@@ -168,8 +168,8 @@ class DeityClosureTest {
     fun `无命中落既有Missing兜底动作列表为空不造假条目`() {
         val miss = provider.query("魁罡斗姆未收录神名", DeityClosure.DEITY_TYPE, null)
         assertEquals(MISSING_SOURCE, miss.source)
-        assertEquals(emptyList<Action>(), miss.actions)
-        assertEquals(emptyList(), miss.candidates)
+        assertTrue(miss.actions.isEmpty())
+        assertTrue(miss.candidates.isEmpty())
     }
 
     @Test
@@ -179,7 +179,7 @@ class DeityClosureTest {
         assertNotNull(entry)
         assertEquals("大皞", entry!!.name)
         val offlineHit = provider.query("句芒", DeityClosure.DEITY_TYPE, null)
-        assertFalse(offlineHit.source == MISSING_SOURCE)
+        assertTrue(offlineHit.source != MISSING_SOURCE)
     }
 
     @Test
@@ -190,7 +190,7 @@ class DeityClosureTest {
         // 不把种子主名写成固定字面量，种子改名时断言不随之漂移。
         val aliasEntry = io.legado.app.help.artifact.seed.ArtifactSeedTable
             .forRegistration(DeityClosure.DEITY_TYPE).first { it.aliases.contains("后土") }
-        assertFalse(content.source == MISSING_SOURCE)
+        assertTrue(content.source != MISSING_SOURCE)
         assertEquals(2, content.candidates.size)
         assertTrue(content.body.contains("疑似"))
         assertTrue(content.candidates.any { it.startsWith(aliasEntry.name) })

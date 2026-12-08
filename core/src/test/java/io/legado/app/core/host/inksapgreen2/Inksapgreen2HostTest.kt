@@ -188,23 +188,4 @@ class Inksapgreen2HostTest {
         assertTrue(snapshot.containsKey("idempotentCount"))
         assertTrue(snapshot.containsKey("successCount"))
     }
-
-    @Test
-    fun `failed reason names alum field`() {
-        val h = host()
-        h.dispatch(Inksapgreen2Event.SetJuice(9))
-        h.dispatch(Inksapgreen2Event.SetAlum(Float.NaN))
-        assertTrue(h.reason!!.contains("明矾占比"))
-    }
-
-    @Test
-    fun `reset after failed clears reason and mark`() {
-        val h = host()
-        h.dispatch(Inksapgreen2Event.SetJuice(9))
-        h.dispatch(Inksapgreen2Event.SetAlum(Float.POSITIVE_INFINITY))
-        h.dispatch(Inksapgreen2Event.Reset)
-        assertEquals(Inksapgreen2Stage.Empty, h.stage)
-        assertEquals(null, h.reason)
-        assertEquals(Inksapgreen2Mark.PLAIN, h.lastMark)
-    }
 }

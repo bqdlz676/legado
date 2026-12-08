@@ -211,4 +211,40 @@ class SieveFrameHostTest {
         assertEquals(SieveFrameSpec.STRIP_MIN_WIDTH_MM, host.stripWidthMm(200.0), 1e-9)
         assertEquals(SieveFrameSpec.BASE_STRIP_WIDTH_MM, host.stripWidthMm(0.0), 1e-9)
     }
+
+    @Test
+    fun `areaMm2 圆面积与零直径回落零`() {
+        assertEquals(PI * 50.0 * 50.0, host.areaMm2(100.0), 1e-6)
+        assertEquals(0.0, host.areaMm2(0.0), 1e-9)
+    }
+
+    @Test
+    fun `经纬篾数同口径条数一致`() {
+        assertEquals(host.warpStripCount(300.0, 24.0), host.weftStripCount(300.0, 24.0), 1e-9)
+        assertEquals(139.0, host.warpStripCount(300.0, 24.0), 1e-9)
+    }
+
+    @Test
+    fun `stripLengthMm 经纬条数乘直径`() {
+        assertEquals((139.0 + 139.0) * 300.0, host.stripLengthMm(300.0, 24.0), 1e-9)
+    }
+
+    @Test
+    fun `stripWeightG 与同入参计算结果一致且为正`() {
+        val width = host.stripWidthMm(24.0)
+        val length = host.stripLengthMm(300.0, 24.0)
+        val direct = host.stripWeightG(length, width)
+        val result = host.compute(validInput())
+        assertTrue(direct > 0.0)
+        assertEquals(result.stripWeightG, direct, 1e-6)
+    }
+
+    @Test
+    fun `sameArea 同输入等值异输入不等值`() {
+        val a = host.compute(validInput())
+        val b = host.compute(validInput())
+        val c = host.compute(SieveFrameInput(120.0, 20.0, 12.0))
+        assertTrue(stats.sameArea(a, b))
+        assertFalse(stats.sameArea(a, c))
+    }
 }

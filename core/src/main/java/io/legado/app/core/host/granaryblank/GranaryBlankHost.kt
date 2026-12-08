@@ -101,7 +101,7 @@ class GranaryBlankHost {
 
     /** 空尺寸：长宽补默认值；刃角有限则保留，否则补默认角。 */
     private fun resolveEmpty(input: GranaryBlankInput): GranaryBlankResult {
-        val angle = if (input.edgeAngleDeg.isFinite() && input.edgeAngleDeg > 0.0) {
+        val angle = if (isFinite(input.edgeAngleDeg) && input.edgeAngleDeg > 0.0) {
             input.edgeAngleDeg
         } else {
             GranaryBlankRange.DEFAULT_ANGLE
@@ -125,12 +125,12 @@ class GranaryBlankHost {
 
     /** 零刃角：楔角补到最小可用角；尺寸有限为正则保留，否则补默认。 */
     private fun resolveZeroAngle(input: GranaryBlankInput): GranaryBlankResult {
-        val length = if (input.lengthMm.isFinite() && input.lengthMm > 0.0) {
+        val length = if (isFinite(input.lengthMm) && input.lengthMm > 0.0) {
             input.lengthMm
         } else {
             GranaryBlankRange.DEFAULT_LENGTH
         }
-        val width = if (input.widthMm.isFinite() && input.widthMm > 0.0) {
+        val width = if (isFinite(input.widthMm) && input.widthMm > 0.0) {
             input.widthMm
         } else {
             GranaryBlankRange.DEFAULT_WIDTH
@@ -217,24 +217,24 @@ class GranaryBlankHost {
 
     /** 极微判定：正值且小于阈值；NaN 与负值不在此列，由上游类别承接。 */
     private fun positiveAndTiny(value: Double): Boolean {
-        return value.isFinite() && value > 0.0 && value < GranaryBlankRange.TINY_THRESHOLD
+        return isFinite(value) && value > 0.0 && value < GranaryBlankRange.TINY_THRESHOLD
     }
 
     /** 尺寸夹回 [MIN_MM, MAX_MM]；非有限值回落到默认长度。 */
     private fun clampLength(value: Double): Double {
-        if (!value.isFinite()) return GranaryBlankRange.DEFAULT_LENGTH
+        if (!isFinite(value)) return GranaryBlankRange.DEFAULT_LENGTH
         return value.coerceIn(GranaryBlankRange.MIN_MM, GranaryBlankRange.MAX_MM)
     }
 
     /** 刃角夹回 [MIN_ANGLE_DEG, MAX_ANGLE_DEG]；非有限值回落到默认角。 */
     private fun clampAngle(value: Double): Double {
-        if (!value.isFinite()) return GranaryBlankRange.DEFAULT_ANGLE
+        if (!isFinite(value)) return GranaryBlankRange.DEFAULT_ANGLE
         return value.coerceIn(GranaryBlankRange.MIN_ANGLE_DEG, GranaryBlankRange.MAX_ANGLE_DEG)
     }
 
     /** 极微抬底：非有限值或非正值回落对应默认值，正值抬到下限。 */
     private fun floorToMin(value: Double, min: Double, fallback: Double): Double {
-        if (!value.isFinite() || value <= 0.0) return fallback
+        if (!isFinite(value) || value <= 0.0) return fallback
         return if (value < min) min else value
     }
 
@@ -251,4 +251,7 @@ class GranaryBlankHost {
         val wear = (0.08 * edgeThin * (lengthMm / widthMm)).coerceIn(0.01, 1.0)
         return Triple(depth, resistance, wear)
     }
+
+    /** 有限性判断：NaN 与正负无穷都视为不可用。 */
+    private fun isFinite(value: Double): Boolean = !value.isNaN() && !value.isInfinite()
 }

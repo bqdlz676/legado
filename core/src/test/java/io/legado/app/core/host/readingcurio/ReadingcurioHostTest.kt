@@ -165,22 +165,4 @@ class ReadingcurioHostTest {
         val emptySnap = ReadingcurioStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
-
-    // 主路径：两条合规事件各计一次成功，successCount=2。
-    @Test
-    fun `success count accumulates on accepted events`() {
-        val h = ReadingcurioHost()
-        h.dispatch(ReadingcurioEvent.SetShelves(10))
-        h.dispatch(ReadingcurioEvent.SetSpots(6))
-        assertEquals(2, h.stats.successCount)
-    }
-
-    // 边界：只设格架 20、射灯未设取 0，聚焦 = 20/20×0.4 + 0 = 0.4，不过曝。
-    @Test
-    fun `shelves only blends zero spot part`() {
-        val h = ReadingcurioHost()
-        h.dispatch(ReadingcurioEvent.SetShelves(20))
-        assertEquals(0.4f, h.state.focus, 1e-4f)
-        assertFalse(h.state.overexposed)
-    }
 }

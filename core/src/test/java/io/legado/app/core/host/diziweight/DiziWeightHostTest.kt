@@ -165,4 +165,42 @@ class DiziWeightHostTest {
         }
         assertTrue(!crashed)
     }
+
+    @Test
+    fun `topKOf 在原结果上重截不重算权重`() {
+        val result = host().rank(candidates(), 3, WeightScheme.BLENDED)
+        assertEquals(2, host().topKOf(result, 2).size)
+        assertEquals(3, host().topKOf(result, 0).size)
+        assertEquals(3, host().topKOf(result, 10).size)
+    }
+
+    @Test
+    fun `混合公式按半量折算两分量`() {
+        assertEquals(0.5, host().blendedScore(0.8, 0.2), 1e-9)
+    }
+
+    @Test
+    fun `按名次取候选越界返回 null`() {
+        val result = host().rank(candidates(), 3, WeightScheme.BLENDED)
+        assertEquals(1, host().scoreAt(result, 1)!!.index)
+        assertNull(host().scoreAt(result, 0))
+        assertNull(host().scoreAt(result, 99))
+    }
+
+    @Test
+    fun `中位数奇数取中位项空结果返回 null`() {
+        val ordered = host().rank(candidates(), 3, WeightScheme.ORDER_FIRST)
+        assertEquals(0.272727, host().medianScore(ordered)!!, 1e-6)
+        assertNull(host().medianScore(host().rank(emptyList(), 3)))
+    }
+
+    @Test
+    fun `统计贡献分解分数区间与错误码短名`() {
+        val result = host().rank(candidates(), 3, WeightScheme.BLENDED)
+        val stats = DiziWeightStats()
+        assertEquals(0.5, stats.contributionOf(result, 1)!!.first + stats.contributionOf(result, 1)!!.second, 1e-9)
+        assertTrue(stats.scoreRange(result) > 0.0)
+        assertEquals("空候选", stats.labelOf(DiziWeightHost.ERROR_EMPTY))
+        assertEquals(1.0, stats.topKShare(result), 1e-9)
+    }
 }

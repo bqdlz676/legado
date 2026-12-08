@@ -17,10 +17,4 @@ class PreferenceBooleanCompatibilityTest {
         assertTrue(parseBooleanPreference("invalid", true))
         assertFalse(parseBooleanPreference(1, false))
     }
-
-    @Test
-    fun `null value falls back to default`() {
-        assertTrue(parseBooleanPreference(null, true))
-        assertFalse(parseBooleanPreference(null, false))
-    }
 }

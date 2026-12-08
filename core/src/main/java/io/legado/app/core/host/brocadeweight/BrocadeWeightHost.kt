@@ -101,11 +101,13 @@ class BrocadeWeightHost {
             )
         }
         val totals = entries.map { it.total }
+        val maxTotal = totals.maxOrNull() ?: 0.0
+        val minTotal = totals.minOrNull() ?: 0.0
         return RankOverview(
             rankCount = entries.size,
             topId = entries.first().id,
             bottomId = entries.last().id,
-            scoreSpan = totals.maxOrNull()!! - totals.minOrNull()!!,
+            scoreSpan = maxTotal - minTotal,
             invalidCount = result.invalidCount
         )
     }

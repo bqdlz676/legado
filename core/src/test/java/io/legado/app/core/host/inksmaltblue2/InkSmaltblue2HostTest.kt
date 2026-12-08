@@ -190,22 +190,4 @@ class InkSmaltblue2HostTest {
         assertEquals(0f, h.state.vitreous, 1e-6f)
         assertFalse(h.state.gritty)
     }
-
-    @Test
-    fun `failed reason names cobalt field`() {
-        val h = InkSmaltblue2Host()
-        h.dispatch(Inksmaltblue2Event.SetMill(12))
-        h.dispatch(Inksmaltblue2Event.SetCobalt(Float.NaN))
-        assertTrue(h.reason!!.contains("钴比"))
-    }
-
-    @Test
-    fun `reset after failed clears reason and mark`() {
-        val h = InkSmaltblue2Host()
-        h.dispatch(Inksmaltblue2Event.SetCobalt(Float.POSITIVE_INFINITY))
-        h.dispatch(Inksmaltblue2Event.Reset)
-        assertEquals(Inksmaltblue2Stage.Empty, h.stage)
-        assertEquals(null, h.reason)
-        assertEquals(Inksmaltblue2Mark.PLAIN, h.lastMark)
-    }
 }

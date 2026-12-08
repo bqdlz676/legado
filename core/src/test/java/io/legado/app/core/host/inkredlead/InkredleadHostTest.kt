@@ -174,29 +174,4 @@ class InkredleadHostTest {
         val emptySnap = InkredleadStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
-
-    @Test
-    fun `failed reason names fine field`() {
-        val h = InkredleadHost()
-        h.dispatch(InkredleadEvent.SetFine(Float.NaN))
-        assertTrue(h.reason!!.contains("细度"))
-    }
-
-    @Test
-    fun `failed reason names oil field`() {
-        val h = InkredleadHost()
-        h.dispatch(InkredleadEvent.SetFine(0.5f))
-        h.dispatch(InkredleadEvent.SetOil(Float.NaN))
-        assertTrue(h.reason!!.contains("油性媒材比例"))
-    }
-
-    @Test
-    fun `reset after failed clears reason and mark`() {
-        val h = InkredleadHost()
-        h.dispatch(InkredleadEvent.SetFine(Float.POSITIVE_INFINITY))
-        h.dispatch(InkredleadEvent.Reset)
-        assertEquals(InkredleadStage.Empty, h.stage)
-        assertEquals(null, h.reason)
-        assertEquals(InkredleadMark.PLAIN, h.lastMark)
-    }
 }

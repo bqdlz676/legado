@@ -99,11 +99,7 @@ class ShelfAbacus5Host {
     /** 降级置位：发生过 clamped / chipped 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
-    /**
-     * 事件入口：每条事件先计入事件总数，再按封闭集合分发。
-     * 为什么事件收口在这一个分派：板格/倒角钳制、平板感折算与缺损判定只此一处改内部规格，
-     * 外部不就地改板格倒角，保证 Ready/Degraded/Empty/Failed 四态迁移与折算口径一致。
-     */
+    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: Shelfabacus5Event): Abacus5State {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

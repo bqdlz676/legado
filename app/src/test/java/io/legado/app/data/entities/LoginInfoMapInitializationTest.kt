@@ -13,10 +13,6 @@ import org.junit.Test
 import io.legado.app.RhinoEvalTest
 import org.junit.experimental.categories.Category
 
-/**
- * 登录信息初始化重入闸纯 JVM 验收：同 sourceKey 重入走空 Map 兜底、不同源可独立初始化、失败后释放闸可重试。
- * 为什么可离线测：守卫与回退口径都在 BaseSource 纯逻辑内，脚本引擎只出默认值，本类只回读 Map、计数与落库串。
- */
 @Category(RhinoEvalTest::class)
 class LoginInfoMapInitializationTest {
 
@@ -36,7 +32,7 @@ class LoginInfoMapInitializationTest {
         val loginInfo = source.getLoginInfoMap()
 
         assertEquals(1, source.evaluationCount)
-        assertEquals(emptyMap<String, String>(), source.nestedLoginInfo ?: emptyMap())
+        assertTrue(source.nestedLoginInfo?.isEmpty() == true)
         assertEquals("default-token", loginInfo["token"])
         assertNotNull(source.savedLoginInfo)
         val savedLoginInfo = GSON.fromJsonObject<Map<String, String>>(source.savedLoginInfo)
@@ -72,7 +68,7 @@ class LoginInfoMapInitializationTest {
                 mutableMapOf("unexpected" to "value")
             }
 
-            assertEquals(emptyMap<String, String>(), nested)
+            assertTrue(nested.isEmpty())
             mutableMapOf("token" to "default")
         }
 

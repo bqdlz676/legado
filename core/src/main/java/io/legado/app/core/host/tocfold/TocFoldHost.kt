@@ -170,7 +170,8 @@ class TocFoldHost {
                 val toRoot = listOf(start) + chain
                 cycleNodes += toRoot.size
                 for (id in toRoot) {
-                    byId[id] = byId[id]!!.copy(parentId = null)
+                    val node = byId[id] ?: continue
+                    byId[id] = node.copy(parentId = null)
                 }
             }
         }
@@ -191,7 +192,7 @@ class TocFoldHost {
 
         var invalidDepth = 0
         val normalized = raw.map { original ->
-            val node = byId[original.id]!!
+            val node = byId[original.id] ?: continue
             val expected = expectedDepth(original.id)
             if (original.depth != expected) {
                 invalidDepth += 1

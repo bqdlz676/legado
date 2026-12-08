@@ -23,7 +23,7 @@ class BrewvatBlankStats {
         val counter = HashMap<BrewvatBlankSource, Int>()
         for (source in BrewvatBlankSource.values()) counter[source] = 0
         for (item in items) {
-            counter[item.source] = counter[item.source]!! + 1
+            counter[item.source] = (counter[item.source] ?: 0) + 1
         }
         return counter
     }
@@ -40,7 +40,7 @@ class BrewvatBlankStats {
         val counter = HashMap<BrewvatBlankErrorCode, Int>()
         for (code in BrewvatBlankErrorCode.values()) counter[code] = 0
         for (item in items) {
-            counter[item.errorCode] = counter[item.errorCode]!! + 1
+            counter[item.errorCode] = (counter[item.errorCode] ?: 0) + 1
         }
         return counter
     }

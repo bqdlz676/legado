@@ -51,14 +51,14 @@ object ArchbridgeStepStats {
     fun largestSpan(results: List<ArchbridgeStepResult>): Double {
         val ok = okResults(results)
         if (ok.isEmpty()) return 0.0
-        return ok.map { it.spanM }.maxOrNull()!!
+        return ok.map { it.spanM }.maxOrNull() ?: 0.0
     }
 
     /** 成功记录中的最小跨径；空表回退 0.0。 */
     fun smallestSpan(results: List<ArchbridgeStepResult>): Double {
         val ok = okResults(results)
         if (ok.isEmpty()) return 0.0
-        return ok.map { it.spanM }.minOrNull()!!
+        return ok.map { it.spanM }.minOrNull() ?: 0.0
     }
 
     /** 成功记录平均跨径；空表回退 0.0。 */
@@ -77,14 +77,14 @@ object ArchbridgeStepStats {
         val byStep = ArchbridgeStepResult.LABELS.indices.map { index ->
             okResults(results).filter { it.stepIndex == index }.map { it.spanM }
         }
-        return byStep.map { list -> if (list.isEmpty()) null else list.maxOrNull()!! }
+        return byStep.map { list -> if (list.isEmpty()) null else list.maxOrNull() ?: 0.0 }
     }
 
     /** 主导阶：计数最多的阶位；并列取阶位靠前者，空表回退 -1。 */
     fun dominantStep(results: List<ArchbridgeStepResult>): Int {
         val counts = countByStep(results)
         if (counts.all { it == 0 }) return -1
-        return counts.indexOf(counts.maxOrNull()!!)
+        return counts.indexOf(counts.maxOrNull() ?: 0)
     }
 
     /** 各阶占比：成功条数为分母，空表回退全零映射。 */
@@ -109,7 +109,7 @@ object ArchbridgeStepStats {
     fun maxCountPerStep(results: List<ArchbridgeStepResult>): Int {
         val counts = countByStep(results)
         if (counts.isEmpty()) return 0
-        return counts.maxOrNull()!!
+        return counts.maxOrNull() ?: 0
     }
 
     /** 每阶平均跨径；该阶无记录回退 null，展示层渲染空缺刻度。 */

@@ -186,4 +186,39 @@ class WeftWeightHostTest {
         assertEquals(0.5 to 0.5, host.weights(WeightScheme.BALANCED))
         assertEquals(0.35 to 0.65, host.weights(WeightScheme.SMOOTH_FIRST))
     }
+
+    @Test
+    fun `explain 单条输出两段占比与总分三行`() {
+        val result = balancedResult()
+        val top = result.ranking.first { it.id == "C" }
+        assertEquals(
+            listOf("容纬段占比 0.50", "顺滑段占比 0.50", "总分 0.8000"),
+            host.explain(top)
+        )
+    }
+
+    @Test
+    fun `describeScheme 写成权重口径一句文案`() {
+        assertEquals("均衡：容纬权重 0.50，顺滑权重 0.50", host.describeScheme(WeightScheme.BALANCED))
+        assertEquals("顺滑优先：容纬权重 0.35，顺滑权重 0.65", host.describeScheme(WeightScheme.SMOOTH_FIRST))
+    }
+
+    @Test
+    fun `explainResult 首行方案口径其后逐名次列榜首`() {
+        val result = balancedResult()
+        val lines = host.explainResult(result)
+        assertEquals(host.describeScheme(result.scheme), lines.first())
+        assertEquals(4, lines.size)
+        assertEquals("第 1 名 C，总分 0.8000", lines[1])
+    }
+
+    @Test
+    fun `describeFailure 错误码文案回源`() {
+        assertEquals("候选表为空，无可排序梭次", WeftWeightMath.describeFailure(WeightErrorCode.ERR_EMPTY))
+    }
+
+    @Test
+    fun `schemeList 两套方案在册`() {
+        assertEquals(2, WeftWeightMath.schemeList().size)
+    }
 }

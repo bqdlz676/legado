@@ -85,7 +85,9 @@ class WeightStats {
 
         // 领先差距：次名存在时取榜首减次名；单条记 0。
         val leaderGap = if (entries.size >= 2) entries[0].composite - entries[1].composite else 0.0
-        val range = composites.maxOrNull()!! - composites.minOrNull()!!
+        val maxComp = composites.maxOrNull() ?: 0.0
+        val minComp = composites.minOrNull() ?: 0.0
+        val range = maxComp - minComp
 
         val meanPShare = entries.map { it.precisionShare }.average()
         val meanDShare = entries.map { it.durationShare }.average()

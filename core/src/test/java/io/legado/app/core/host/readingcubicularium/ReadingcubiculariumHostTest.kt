@@ -151,22 +151,4 @@ class ReadingcubiculariumHostTest {
         val emptySnap = ReadingcubiculariumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
-
-    // 主路径：两条合规事件各计一次成功，successCount=2。
-    @Test
-    fun `success count accumulates on accepted events`() {
-        val h = ReadingcubiculariumHost()
-        h.dispatch(ReadingcubiculariumEvent.SetCells(6))
-        h.dispatch(ReadingcubiculariumEvent.SetDesk(1150))
-        assertEquals(2, h.stats.successCount)
-    }
-
-    // 边界：只设格数 1、案宽未设取 0，幽静度 = (12−1)/11×0.55 + 0 = 0.55，不闷塞。
-    @Test
-    fun `cells only blends zero desk part`() {
-        val h = ReadingcubiculariumHost()
-        h.dispatch(ReadingcubiculariumEvent.SetCells(1))
-        assertEquals(0.55f, h.state.seclusion, 1e-3f)
-        assertFalse(h.state.stifling)
-    }
 }

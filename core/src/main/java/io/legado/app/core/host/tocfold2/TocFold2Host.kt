@@ -175,7 +175,8 @@ class TocFold2Host {
                 val toRoot = listOf(start) + chain
                 cycle += toRoot.size
                 for (id in toRoot) {
-                    byId[id] = byId[id]!!.copy(parentId = "")
+                    val node = byId[id] ?: continue
+                    byId[id] = node.copy(parentId = "")
                 }
             }
         }
@@ -200,7 +201,7 @@ class TocFold2Host {
         var invalid = 0
         var clamped = 0
         val normalized = raw.map { original ->
-            val node = byId[original.id]!!
+            val node = byId[original.id] ?: continue
             var level = original.level
             if (level < 1 || level > 4) {
                 clamped += 1

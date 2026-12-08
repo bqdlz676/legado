@@ -17,7 +17,7 @@ class SkinStretchStepHost {
             stats = stats.copy(rejected = stats.rejected + 1)
             return StretchState.Failed(StepErrorCode.EMPTY_INPUT, "皮号与张力同时缺省")
         }
-        if (!spec.tensionLevel.isFinite()) {
+        if (!isFinite(spec.tensionLevel)) {
             lastEvent = StretchEvent.Rejected(StepErrorCode.NOT_FINITE)
             stats = stats.copy(rejected = stats.rejected + 1)
             return StretchState.Failed(StepErrorCode.NOT_FINITE, "张力含 NaN 或无穷值")
@@ -151,4 +151,7 @@ class SkinStretchStepHost {
         StretchStage.TAMP -> current.copy(tamp = current.tamp + 1)
         StretchStage.EDGE_NAIL -> current.copy(edgeNail = current.edgeNail + 1)
     }
+
+    /** 有限性判断：NaN 与正负无穷都视为不可用。 */
+    private fun isFinite(value: Double): Boolean = !value.isNaN() && !value.isInfinite()
 }

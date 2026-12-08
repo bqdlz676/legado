@@ -218,4 +218,38 @@ class DiscoverFeedHostTest {
         assertEquals(0, DiscoverFeedStats.Empty.snapshot()["reordered"])
         assertEquals(0, DiscoverFeedStats.Empty.snapshot()["clipped"])
     }
+
+    @Test
+    fun `events and rejected counters count concrete values`() {
+        val host = hostWith(
+            listOf(card("a", CardKind.HISTORY), card("a", CardKind.RELIC), card("b", CardKind.QUOTE)),
+        )
+        host.accept(FeedEvent.LoadMore)
+        host.accept(FeedEvent.LoadMore)
+        val stats = host.stats()
+        assertEquals(3, stats.events)
+        assertEquals(1, stats.rejected)
+        assertEquals(1, stats.deduped)
+    }
+
+    @Test
+    fun `snapshot carries all five stat keys`() {
+        val host = hostWith(
+            listOf(card("a", CardKind.HISTORY), card("b", CardKind.RELIC)),
+        )
+        val snap = host.stats().snapshot()
+        assertEquals(
+            setOf("events", "rejected", "deduped", "reordered", "clipped"),
+            snap.keys,
+        )
+    }
+
+    @Test
+    fun `reset keeps accumulated stats`() {
+        val host = hostWith(
+            listOf(card("a", CardKind.HISTORY), card("a", CardKind.RELIC)),
+        )
+        host.accept(FeedEvent.Reset)
+        assertEquals(1, host.stats().deduped)
+    }
 }

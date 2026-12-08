@@ -53,7 +53,7 @@ object PontoonFormStats {
         val ok = okResults(results)
         if (ok.isEmpty()) return 0.0 to 0.0
         val values = ok.map { it.capacityIndex }
-        return values.minOrNull()!! to values.maxOrNull()!!
+        return (values.minOrNull() ?: 0.0) to (values.maxOrNull() ?: 0.0)
     }
 
     /** 成功记录的矢跨比区间；空表回退 (0.0, 0.0)，避免返回空区间歧义。 */
@@ -61,7 +61,7 @@ object PontoonFormStats {
         val ok = okResults(results)
         if (ok.isEmpty()) return 0.0 to 0.0
         val ratios = ok.map { it.riseSpanRatio }
-        return ratios.minOrNull()!! to ratios.maxOrNull()!!
+        return (ratios.minOrNull() ?: 0.0) to (ratios.maxOrNull() ?: 0.0)
     }
 
     /** 成功记录矢跨比均值；空表回退 0.0。 */

@@ -75,7 +75,8 @@ class RudderWeightHostTest {
     fun `负值入参按零夹持`() {
         val boats = listOf(RudderWeightBoat("x", -3.0, -4.0))
         val scores = host.rank(boats, RudderWeightScheme.BALANCED, 10)
-        assertEquals(0.0, scores.first().normalizedThrust, 1e-9)
+        // 单船同值 span≤0，按 Host.kt:81-85 中性规则回 0.5（与本文件 :85/:136 口径一致）
+        assertEquals(0.5, scores.first().normalizedThrust, 1e-9)
     }
 
     @Test

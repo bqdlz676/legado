@@ -105,6 +105,6 @@ data class LodestoneBlankStatsSnapshot(
     /** 出现最多的情形标识；空账回落空串。 */
     fun dominantCase(): String {
         if (caseDistribution.isEmpty()) return ""
-        return caseDistribution.entries.maxByOrNull { it.value }!!.key
+        return caseDistribution.entries.maxByOrNull { it.value }?.key ?: ""
     }
 }

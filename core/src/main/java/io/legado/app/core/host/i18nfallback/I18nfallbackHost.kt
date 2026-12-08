@@ -80,7 +80,7 @@ class I18nfallbackHost {
             resolved = request.key
             tier = FallbackTier.ORIGINAL
         }
-        entry = FallbackEntry(request.key, resolved!!, tier, chain.toList())
+        entry = FallbackEntry(request.key, resolved ?: request.key, tier, chain.toList())
         degraded = tier != FallbackTier.EXACT
         stats = if (degraded) {
             stats.copy(fallbackCount = stats.fallbackCount + 1)

@@ -115,6 +115,8 @@ class QuenchStageStats {
     fun profileHourSpread(results: List<StageResult>, host: QuenchStageHost): Double {
         if (results.size < 2) return 0.0
         val hours = results.map { host.profileFor(it.stage).referenceHours }
-        return hours.maxOrNull()!! - hours.minOrNull()!!
+        val maxHour = hours.maxOrNull() ?: 0.0
+        val minHour = hours.minOrNull() ?: 0.0
+        return maxHour - minHour
     }
 }

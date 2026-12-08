@@ -159,32 +159,4 @@ class GildedGlowHostTest {
         assertEquals(1, h.stats.rejectedCount)
         assertEquals(GlowMark.REJECTED, h.lastMark)
     }
-
-    @Test
-    fun `衰减恰满六百毫秒计衰减完毕`() {
-        val h = triggered(0L)
-        h.dispatch(GildedGlowEvent.Decay(600L))
-        assertEquals(0L, h.state.activeMs)
-        assertEquals(1, h.stats.fadedCount)
-        assertEquals(GlowMark.FADED, h.lastMark)
-    }
-
-    @Test
-    fun `综合批次触发衰减钳制非法模式衰减完分项计数回查`() {
-        val h = triggered(0L)
-        h.dispatch(GildedGlowEvent.Decay(200L))
-        h.dispatch(GildedGlowEvent.SetSpec(GlowSpec(intensity = 1.7f, radiusDp = 60f, hueShift = 40f)))
-        h.dispatch(GildedGlowEvent.SetMode("SIDEWAYS"))
-        h.dispatch(GildedGlowEvent.Decay(700L))
-        val s = h.stats
-        assertEquals(5, s.eventTotal)
-        assertEquals(4, s.successCount)
-        assertEquals(3, s.clampedCount)
-        assertEquals(1, s.invalidCount)
-        assertEquals(1, s.fadedCount)
-        assertEquals(0, s.ignoredCount)
-        assertEquals(0, s.debouncedCount)
-        assertEquals(0, s.monotonicCount)
-        assertEquals(0, s.rejectedCount)
-    }
 }

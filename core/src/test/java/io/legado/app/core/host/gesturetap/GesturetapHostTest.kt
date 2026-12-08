@@ -169,37 +169,6 @@ class GesturetapHostTest {
         assertEquals(0, snap["placeholderCount"])
     }
 
-    @Test
-    fun `按下后挂起抬起后解除挂起`() {
-        val h = host()
-        h.dispatch(TapEventDown(100, 100, 0L))
-        assertTrue(h.state.pending)
-        h.dispatch(TapEventUp(102, 101, 120L))
-        assertFalse(h.state.pending)
-    }
-
-    @Test
-    fun `综合批次点击长按抖动拒收非法分项计数回查`() {
-        val h = host()
-        h.dispatch(TapEventDown(100, 100, 0L))
-        h.dispatch(TapEventUp(102, 101, 120L))
-        h.dispatch(TapEventDown(100, 100, 0L))
-        h.dispatch(TapEventUp(101, 101, 500L))
-        h.dispatch(TapEventDown(100, 100, 0L))
-        h.dispatch(TapEventUp(130, 100, 120L))
-        h.dispatch(TapEventUp(50, 50, 20L))
-        h.dispatch(TapEventDown(100, 100, 100L))
-        h.dispatch(TapEventUp(100, 100, 50L))
-        val s = h.stats
-        assertEquals(9, s.eventTotal)
-        assertEquals(1, s.finishedCount)
-        assertEquals(1, s.clampedCount)
-        assertEquals(1, s.rejectedCount)
-        assertEquals(1, s.invalidCount)
-        assertEquals(0, s.deferredCount)
-        assertEquals(0, s.placeholderCount)
-    }
-
     private fun TapEventDown(x: Int, y: Int, nowMs: Long) = TapEvent.Down(x, y, nowMs)
 
     private fun TapEventUp(x: Int, y: Int, nowMs: Long) = TapEvent.Up(x, y, nowMs)

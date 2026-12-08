@@ -134,8 +134,8 @@ class InkBubbleRouteResolverTest {
         assertTrue(bubble.source.isNotBlank())
         assertTrue(bubble.allowWebSearch)
         assertTrue(bubble.allowNotebook)
-        assertEquals(emptyList<Action>(), bubble.actions)
-        assertEquals(emptyList(), bubble.candidates)
+        assertTrue(bubble.actions.isEmpty())
+        assertTrue(bubble.candidates.isEmpty())
     }
 
     @Test
@@ -152,8 +152,8 @@ class InkBubbleRouteResolverTest {
         assertTrue(bubble.source.isNotBlank())
         assertTrue(bubble.allowWebSearch)
         assertTrue(bubble.allowNotebook)
-        assertEquals(emptyList<Action>(), bubble.actions)
-        assertEquals(emptyList(), bubble.candidates)
+        assertTrue(bubble.actions.isEmpty())
+        assertTrue(bubble.candidates.isEmpty())
     }
 
     @Test

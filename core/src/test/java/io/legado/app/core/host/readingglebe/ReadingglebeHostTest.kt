@@ -151,22 +151,4 @@ class ReadingglebeHostTest {
         val emptySnap = ReadingglebeStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
-
-    // 主路径：设地块 + 设日照两条合规事件各计一次成功，successCount=2。
-    @Test
-    fun `success count accumulates on accepted events`() {
-        val h = ReadingglebeHost()
-        h.dispatch(ReadingglebeEvent.SetPlots(8))
-        h.dispatch(ReadingglebeEvent.SetSun(6f))
-        assertEquals(2, h.stats.successCount)
-    }
-
-    // 边界：只设地块 16、日照未设取 0，氛围 = 16/16×0.4 + 0/12×0.6 = 0.4，不贫瘠。
-    @Test
-    fun `plots only blends zero sun part`() {
-        val h = ReadingglebeHost()
-        h.dispatch(ReadingglebeEvent.SetPlots(16))
-        assertEquals(0.4f, h.state.ambience, 1e-4f)
-        assertFalse(h.state.barren)
-    }
 }

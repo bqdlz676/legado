@@ -60,7 +60,7 @@ object ChineseDict {
     fun getShuowen(ch: String): String? =
         if (ch.length == 1) getShuowen(ch[0]) else null
 
-    /** 古籍用例（《出处》例句）；无载返回空列表，永不返回 null。调用方不必判空即可直接遍历。 */
+    /** 古籍用例（《出处》例句）；无载返回空列表，永不返回 null。 */
     fun getUsage(ch: Char): List<String> =
         ensureChar()[ch.toString()]?.usage.orEmpty()
 
@@ -105,7 +105,7 @@ object ChineseDict {
         return null
     }
 
-    /** 预热全部种子表；解析挪到启动协程期，首触查询不再现场解析卡顿；失败不阻启动。 */
+    /** 预热全部种子表（App 启动协程调用；失败不阻启动）。 */
     fun preload() {
         ensureChar()
         ensureWord()

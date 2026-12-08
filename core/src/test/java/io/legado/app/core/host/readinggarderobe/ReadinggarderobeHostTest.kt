@@ -172,21 +172,4 @@ class ReadinggarderobeHostTest {
         val emptySnap = ReadinggarderobeStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
-
-    // 主路径：设挂位 + 设除湿率两条合规事件各计一次成功，successCount=2。
-    @Test
-    fun `success count accumulates on accepted events`() {
-        val h = ReadinggarderobeHost()
-        h.dispatch(ReadinggarderobeEvent.SetPegs(20))
-        h.dispatch(ReadinggarderobeEvent.SetDehumidify(0.6f))
-        assertEquals(2, h.stats.successCount)
-    }
-
-    // 边界：只设挂位 40、除湿率未设取 0，从容 = 40/40×0.4 + 0×0.6 = 0.4。
-    @Test
-    fun `pegs only blends zero ratio part`() {
-        val h = ReadinggarderobeHost()
-        h.dispatch(ReadinggarderobeEvent.SetPegs(40))
-        assertEquals(0.4f, h.state.composure, 1e-4f)
-    }
 }

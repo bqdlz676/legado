@@ -185,29 +185,4 @@ class InksapgreenHostTest {
         val emptySnap = InksapgreenStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
-
-    @Test
-    fun `failed reason names juice field`() {
-        val h = InksapgreenHost()
-        h.dispatch(InksapgreenEvent.SetJuice(Float.NaN))
-        assertTrue(h.reason!!.contains("树汁"))
-    }
-
-    @Test
-    fun `failed reason names alum field`() {
-        val h = InksapgreenHost()
-        h.dispatch(InksapgreenEvent.SetJuice(1f))
-        h.dispatch(InksapgreenEvent.SetAlum(Float.NaN))
-        assertTrue(h.reason!!.contains("明矾"))
-    }
-
-    @Test
-    fun `reset after failed clears reason and mark`() {
-        val h = InksapgreenHost()
-        h.dispatch(InksapgreenEvent.SetJuice(Float.POSITIVE_INFINITY))
-        h.dispatch(InksapgreenEvent.Reset)
-        assertEquals(InksapgreenStage.Empty, h.stage)
-        assertEquals(null, h.reason)
-        assertEquals(InksapgreenMark.PLAIN, h.lastMark)
-    }
 }

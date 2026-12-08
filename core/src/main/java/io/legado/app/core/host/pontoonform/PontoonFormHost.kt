@@ -33,19 +33,19 @@ object PontoonFormHost {
         val width = input.widthM
 
         // 有限性必须先于大小比较检查：NaN 参与 <= 0 判定会落空，导致错误码归属错乱。
-        if (!span.isFinite()) {
+        if (!isFinite(span)) {
             return fail(PontoonFormInput.ERR_SPAN_NONFINITE, "跨径非有限", input)
         }
         if (span <= 0.0) {
             return fail(PontoonFormInput.ERR_SPAN_NONPOSITIVE, "跨径必须为正", input)
         }
-        if (!rise.isFinite()) {
+        if (!isFinite(rise)) {
             return fail(PontoonFormInput.ERR_RISE_NONFINITE, "拱矢非有限", input)
         }
         if (rise < 0.0) {
             return fail(PontoonFormInput.ERR_RISE_NEGATIVE, "拱矢不能为负", input)
         }
-        if (!width.isFinite()) {
+        if (!isFinite(width)) {
             return fail(PontoonFormInput.ERR_WIDTH_NONFINITE, "桥宽非有限", input)
         }
         if (width <= 0.0) {
@@ -162,4 +162,7 @@ object PontoonFormHost {
         riseM = input.riseM,
         widthM = input.widthM
     )
+
+    /** 有限性判断：NaN 与正负无穷都视为不可用。 */
+    private fun isFinite(value: Double): Boolean = !value.isNaN() && !value.isInfinite()
 }

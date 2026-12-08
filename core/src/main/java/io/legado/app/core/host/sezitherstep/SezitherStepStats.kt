@@ -52,7 +52,9 @@ class SezitherStepStats {
     fun ratioRange(results: List<StepResult>): Double {
         val ratios = validRatios(results)
         if (ratios.isEmpty()) return 0.0
-        return ratios.maxOrNull()!! - ratios.minOrNull()!!
+        val maxRatio = ratios.maxOrNull() ?: 0.0
+        val minRatio = ratios.minOrNull() ?: 0.0
+        return maxRatio - minRatio
     }
 
     /** 提取非法结果的错误码列表：逐条保留顺序，供排查入参分布。 */

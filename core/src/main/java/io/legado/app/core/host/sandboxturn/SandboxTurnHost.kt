@@ -129,8 +129,8 @@ class SandboxTurnHost {
         }
         for (i in hostile.indices) {
             for (j in i + 1 until hostile.size) {
-                val a = delta[hostile[i].id]!!
-                val b = delta[hostile[j].id]!!
+                val a = delta[hostile[i].id] ?: 0
+                val b = delta[hostile[j].id] ?: 0
                 if (!isOppositeEqual(a, b)) {
                     reject("HOSTILE_UNBALANCED", "hostile delta not opposite-equal")
                     return state

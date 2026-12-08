@@ -16,14 +16,14 @@ internal fun JsonObject.strOrNull(key: String): String? {
     return el.asString.takeIf { it.isNotBlank() }
 }
 
-/** 取整型字段；非数字 / 0 / 缺失回落 null。0 常是缺省占位，不当真实年份或计数取值。 */
+/** 取整型字段；非数字 / 0 / 缺失回落 null。 */
 internal fun JsonObject.intOrNull(key: String): Int? {
     val el = get(key) ?: return null
     if (!el.isJsonPrimitive) return null
     return el.asString.toIntOrNull()?.takeIf { it != 0 }
 }
 
-/** 数组字段 → 字符串清单；非数组 / 空白项剔除。对象与 null 属脏数据，只保留 primitive 文本项。 */
+/** 数组字段 → 字符串清单；非数组 / 空白项剔除。 */
 internal fun JsonObject.jsonStringList(key: String): List<String> {
     val arr = runCatching { getAsJsonArray(key) }.getOrNull() ?: return emptyList()
     val out = ArrayList<String>(arr.size())

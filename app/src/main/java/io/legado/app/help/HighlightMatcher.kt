@@ -1,14 +1,7 @@
 package io.legado.app.help
 
-/**
- * Resolves chapter-relative half-open highlight ranges onto laid-out text columns.
- * 为什么单独成层：章节坐标与排版列是两套口径，本层只做区间到列的重叠映射，标题/正文分道由开关控制，不碰绘制与裁决。
- */
+/** Resolves chapter-relative half-open highlight ranges onto laid-out text columns. */
 object HighlightMatcher {
-    /**
-     * 章节相对半开区间 + 样式 + 标题/正文开关。
-     * 为什么带 applyToTitle/applyToBody：同一区间可只作用于标题或正文，避免正文高亮漏到标题行。
-     */
     data class Range(
         val start: Int,
         val end: Int,
@@ -21,10 +14,6 @@ object HighlightMatcher {
         val opacity: Double? = null,
     )
 
-    /**
-     * 一行排版规格：列长、段落尾、标题标记、缩位列。
-     * 为什么只传元数据：匹配层据此算坐标重叠，不持有字形或画布，便于纯 JVM 单测。
-     */
     data class LineSpec(
         val charSize: Int,
         val columnCharLengths: List<Int>,
@@ -33,10 +22,6 @@ object HighlightMatcher {
         val paragraphIndentColumns: List<Boolean> = emptyList()
     )
 
-    /**
-     * 把高亮区间逐列映射到排版结果；缩位列保留章节偏移但自身不上色。
-     * 为什么列级裁决外推：重叠混色归约、生效档与拒绝回退统一交 [HighlightWire]，本层只判坐标重叠，口径不重复实现。
-     */
     fun resolve(
         pageBase: Int,
         lines: List<LineSpec>,

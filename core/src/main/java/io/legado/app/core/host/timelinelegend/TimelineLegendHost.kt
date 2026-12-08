@@ -31,10 +31,12 @@ class TimelineLegendHost {
 
     /** 起始年升序、null 排末的绘制序比较器；同岁次序交给稳定排序保留输入原序。 */
     private val drawOrder: Comparator<LegendBand> = Comparator { a, b ->
-        if (a.startYear == null && b.startYear == null) return@Comparator 0
-        if (a.startYear == null) return@Comparator 1
-        if (b.startYear == null) return@Comparator -1
-        a.startYear!!.compareTo(b.startYear!!)
+        val ay = a.startYear
+        val by = b.startYear
+        if (ay == null && by == null) return@Comparator 0
+        if (ay == null) return@Comparator 1
+        if (by == null) return@Comparator -1
+        ay.compareTo(by)
     }
 
     /** 当前图例快照（不可变，外部只读）。 */

@@ -49,8 +49,6 @@ class TablefoldHost {
 
     /**
      * 展开 [table]，调用时刻 [nowMs] 由外部传入。返回迁移后的状态；非法入参不抛异常，落 Failed。
-     * 为什么展开收口在这一个入口：按列自上而下的继承溯源、未解析计数与四态迁移只此一处改内部快照，
-     * 外部不就地改写格内文本与溯源坐标，保证 Ready/Degraded/Empty/Failed 口径一致。
      */
     fun expand(table: FoldTable, nowMs: Long): TablefoldState {
         stats = stats.bumpProbe(nowMs)

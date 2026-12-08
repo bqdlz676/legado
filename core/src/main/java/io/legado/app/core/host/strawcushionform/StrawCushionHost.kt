@@ -18,13 +18,13 @@ class StrawCushionHost {
         val r = input.ropeDiameterCm
 
         // 先拦非有限值：NaN/Infinite 参与几何公式会污染全部结果，必须在乘除之前剔除。
-        if (!d.isFinite()) {
+        if (!isFinite(d)) {
             return fail(StrawCushionFormResult.CODE_DIAMETER_NAN, "直径非有限值", input)
         }
-        if (!h.isFinite()) {
+        if (!isFinite(h)) {
             return fail(StrawCushionFormResult.CODE_THICKNESS_NAN, "厚度非有限值", input)
         }
-        if (!r.isFinite()) {
+        if (!isFinite(r)) {
             return fail(StrawCushionFormResult.CODE_ROPE_NAN, "绳径非有限值", input)
         }
 
@@ -79,7 +79,7 @@ class StrawCushionHost {
      * 适用条件：与叠层圈数互补，前者看厚度、本方法看盘面；只作工艺估算，不参与总长公式。
      */
     fun radialCoilCount(input: StrawCushionFormInput): Double {
-        if (!input.ropeDiameterCm.isFinite() || input.ropeDiameterCm <= 0.0) {
+        if (!isFinite(input.ropeDiameterCm) || input.ropeDiameterCm <= 0.0) {
             return 0.0
         }
         return (input.diameterCm / 2.0) / input.ropeDiameterCm
@@ -90,7 +90,7 @@ class StrawCushionHost {
      * 适用条件：直径与厚度均为正数；非正数回 0.0，避免上层拿无穷大去比较。
      */
     fun proportionRatio(input: StrawCushionFormInput): Double {
-        if (input.thicknessCm <= 0.0 || !input.diameterCm.isFinite()) {
+        if (input.thicknessCm <= 0.0 || !isFinite(input.diameterCm)) {
             return 0.0
         }
         return input.diameterCm / input.thicknessCm
@@ -113,7 +113,7 @@ class StrawCushionHost {
      * 适用条件：荷载非负；面积由形制结果给出。荷载非法回 0.0，不抛异常。
      */
     fun seatPressure(loadKg: Double, result: StrawCushionFormResult): Double {
-        if (!result.valid || result.seatAreaCm2 <= 0.0 || loadKg < 0.0 || !loadKg.isFinite()) {
+        if (!result.valid || result.seatAreaCm2 <= 0.0 || loadKg < 0.0 || !isFinite(loadKg)) {
             return 0.0
         }
         return loadKg / result.seatAreaCm2
@@ -155,4 +155,7 @@ class StrawCushionHost {
             ropeDiameterCm = input.ropeDiameterCm
         )
     }
+
+    /** 有限性判断：NaN 与正负无穷都视为不可用。 */
+    private fun isFinite(value: Double): Boolean = !value.isNaN() && !value.isInfinite()
 }

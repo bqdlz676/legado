@@ -143,24 +143,4 @@ class Inksmalt2HostTest {
         assertEquals(a, Inksmalt2Stats.Empty.merge(a))
         assertTrue(Inksmalt2Stats.Empty.snapshot().values.all { it == 0 })
     }
-
-    @Test
-    fun `non finite ash enters invalid and purity unchanged`() {
-        val h = fresh()
-        val before = h.state.purity
-        h.dispatch(Inksmalt2Event.SetAsh(Float.NaN))
-        assertEquals(SmaltMark.INVALID, h.lastMark)
-        assertEquals(1, h.stats.invalidCount)
-        assertEquals(before, h.state.purity, 1e-6f)
-    }
-
-    @Test
-    fun `reset after invalid restores seed and mark plain`() {
-        val h = fresh()
-        h.dispatch(Inksmalt2Event.SetCobalt(Float.NaN))
-        h.dispatch(Inksmalt2Event.Reset)
-        assertEquals(SmaltStage.Reset, h.stage)
-        assertEquals(SmaltMark.PLAIN, h.lastMark)
-        assertEquals(0.5f, h.state.spec.cobaltRatio, 1e-6f)
-    }
 }

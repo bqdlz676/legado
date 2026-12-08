@@ -1,5 +1,6 @@
 package io.legado.app.core.host.sinkweightblank
 
+import kotlin.math.max
 
 /**
  * 兜底宿主：对六类异常输入逐条分类，并把非法值回填到安全区间。
@@ -142,7 +143,7 @@ class SinkweightBlankHost {
         val gapLength = kotlin.math.abs(spec.lengthMm - result.recoveredLengthMm)
         val gapHeight = kotlin.math.abs(spec.heightMm - result.recoveredHeightMm)
         val gapMesh = kotlin.math.abs(spec.meshMm - result.recoveredMeshMm)
-        return listOf(gapLength, gapHeight, gapMesh).maxOf { it }
+        return max(gapLength, max(gapHeight, gapMesh))
     }
 
     /** 兜底结论摘要：类别加风险档，单行可读，供回执与日志留档。 */

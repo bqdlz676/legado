@@ -5,10 +5,6 @@ import java.util.*
 
 private const val JSON_SNIFF_LIMIT = 64 * 1024
 
-/**
- * 嗅探流首部是否像 JSON：跳过前导空白，见到 `{` 或 `[` 即判候选。
- * 为什么只看首部限量读取：全量读流会拖慢探测；64KiB 封顶，超限按非 JSON 处理，null 安全回 false。
- */
 fun InputStream?.looksLikeJson(): Boolean {
     this ?: return false
     return use { input ->
@@ -60,10 +56,6 @@ fun InputStream?.looksLikeJson(): Boolean {
 private fun Int.isJsonWhitespace(): Boolean =
     this == ' '.code || this == '\t'.code || this == '\n'.code || this == '\r'.code
 
-/**
- * 流内是否包含指定子串；命中即返回，不把整流读进内存。
- * 为什么用 Scanner 边扫边找：大文件先全量入库再查找会占双倍内存，流式查找只保留当前扫描位置。
- */
 fun InputStream?.contains(str: String): Boolean {
     this ?: return false
     this.use {

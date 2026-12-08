@@ -33,8 +33,6 @@ class ShelftriglyphHost(initial: TriglyphSpec) {
 
     /**
      * 分发事件；返回迁移后的状态。
-     * 为什么事件收口在这一个分派：规格校验、派生量折算与阈值判定只此一处改内部快照，
-     * 外部不就地改槽深刻符数，保证 Blank/Grooved/Carved/Reset 四态迁移与派生口径一致。
      * 判据④：Carve 后 carved > 0.65f → Carved，否则留在 Grooved。
      * 判据⑤：同参重复下发不改状态，幂等计数 +1。
      */

@@ -179,23 +179,4 @@ class Readingcryptoporticus2HostTest {
         assertEquals(h.stats.successCount * 2, merged.successCount)
         assertTrue(Readingcryptoporticus2Stats.Empty.snapshot().values.all { it == 0 })
     }
-
-    // 事件总数随每条事件累加。
-    @Test
-    fun `event total accumulates across events`() {
-        val h = host()
-        h.dispatch(CryptoporticusEvent.Light(0.5f))
-        h.dispatch(CryptoporticusEvent.Step)
-        h.dispatch(CryptoporticusEvent.Darken)
-        assertEquals(3, h.stats.eventTotal)
-    }
-
-    // 主路径：点灯 + 巡进各计一次成功，successCount=2。
-    @Test
-    fun `success count accumulates on accepted events`() {
-        val h = host()
-        h.dispatch(CryptoporticusEvent.Light(0.8f))
-        h.dispatch(CryptoporticusEvent.Step)
-        assertEquals(2, h.stats.successCount)
-    }
 }

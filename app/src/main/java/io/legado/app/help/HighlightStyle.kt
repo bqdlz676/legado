@@ -89,54 +89,43 @@ data class HighlightStyle(
 
     enum class FillShape { RECTANGLE, ROUNDED, MARKER, HALF, BASELINE, PILL }
 
-    /** 填充形状未指定时默认矩形；避免空形状落到无背景绘制分支。 */
     val resolvedFillShape: FillShape
         get() = fillShape ?: FillShape.RECTANGLE
 
-    /** 字体路径归一为空串；避免 `""` 与缺省混判成两条不同通道。 */
     val resolvedFontPath: String
         get() = fontPath.orEmpty()
 
-    /** 胶囊内边距比例夹回 0.25~2，NaN/无穷回退 1；坏值不进绘制。 */
     val resolvedPillPaddingScale: Float
         get() = pillPaddingScale?.takeIf { it.isFinite() }?.coerceIn(0.25f, 2f) ?: 1f
 
-    /** 字号夹回 5~100，非法有限值回 null；超出排版合理范围的字号不生效。 */
     val resolvedFontSize: Float?
         get() = fontSize?.takeIf { it.isFinite() }?.coerceIn(5f, 100f)
 
-    /** 字距夹回 -0.5~1，非法有限值回 null；避免字距把字挤成一团或散架。 */
     val resolvedLetterSpacing: Float?
         get() = letterSpacing?.takeIf { it.isFinite() }?.coerceIn(-0.5f, 1f)
 
-    /** 水平内边距夹回 0~64，非法有限值回 null；边距过大不会撑破行宽。 */
     val resolvedHorizontalPadding: Float?
         get() = horizontalPadding?.takeIf { it.isFinite() }?.coerceIn(0f, 64f)
 
     // Text-only overlays must not introduce new background caps or padding boundaries.
-    /** 背景几何是否一致：纯文字叠加不引入新背景帽/边界，据此判断背景能否复用同一绘制路径。 */
     fun hasSameFillGeometry(other: HighlightStyle): Boolean =
         fill == other.fill && resolvedFillShape == other.resolvedFillShape &&
             resolvedHorizontalPadding == other.resolvedHorizontalPadding &&
             (resolvedFillShape != FillShape.PILL || resolvedPillPaddingScale == other.resolvedPillPaddingScale)
 
-    /** 是否改动排版度量：字号/字距变化会改行宽与折行，供上层决定是否重排。 */
     val changesTextMetrics: Boolean
         get() = resolvedFontSize != null || resolvedLetterSpacing != null
 
-    /** 是否空样式：全通道关闭即无绘制内容，可走快速路径跳过渲染。 */
     val isEmpty: Boolean
         get() = fill == 0 && textColor == 0 && !bold && !italic &&
             underline == null && strike == null && box == null && emphasis == null &&
             shadow == null && resolvedFontPath.isEmpty() && !changesTextMetrics && resolvedHorizontalPadding == null
 
-    /** 是否需逐列绘制：文字类叠加逐列落色，纯填色可走整段快速路径。 */
     val needsPerColumnDraw: Boolean
         get() = textColor != 0 || bold || italic || underline != null || strike != null ||
             box != null || emphasis != null || shadow != null || resolvedFontPath.isNotEmpty() || changesTextMetrics ||
             resolvedHorizontalPadding != null
 
-    /** 绘制前归一：非法/越界值夹回合法区间，合法实例直接复用不新建对象。 */
     fun normalized(): HighlightStyle {
         val normalizedUnderline = underline?.normalized()
         val normalizedShadow = shadow?.normalized()
@@ -154,10 +143,6 @@ data class HighlightStyle(
     }
 
     companion object {
-        /**
-         * 按通道 last-wins 合并；空样式不覆盖已配置通道，布尔叠加为或。
-         * 为什么逐通道合并：多层高亮叠加时只补各自开启的通道，避免一层空样式把另一层配置抹掉。
-         */
         fun merge(base: HighlightStyle?, other: HighlightStyle): HighlightStyle {
             val current = base ?: HighlightStyle()
             return current.copy(

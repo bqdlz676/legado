@@ -92,7 +92,7 @@ class DiziWeightStats {
         return loud > order
     }
 
-    /** 首位分数：供上报主音强度；空结果返回 0.0。 */
+    /** 首位分数：供上报主音强度；空结果给 0.0 占位，不拿 null 参与上报数值累加。 */
     fun topScore(result: WeightResult): Double {
         return result.voices.maxOfOrNull { it.score } ?: 0.0
     }

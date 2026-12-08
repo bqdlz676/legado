@@ -97,14 +97,14 @@ object MoatStepStats {
     fun strongestStage(items: List<StageAssigned>): DefenseStage {
         val valid = validAssignments(items)
         if (valid.isEmpty()) return DefenseStage.HANGTU
-        return valid.maxByOrNull { MoatStepHost.stageOrder(it.stage) }!!.stage
+        return valid.maxByOrNull { MoatStepHost.stageOrder(it.stage) }?.stage ?: DefenseStage.HANGTU
     }
 
     /** 最弱阶：合法样本中阶序最低者；空批次兜底夯土。 */
     fun weakestStage(items: List<StageAssigned>): DefenseStage {
         val valid = validAssignments(items)
         if (valid.isEmpty()) return DefenseStage.HANGTU
-        return valid.minByOrNull { MoatStepHost.stageOrder(it.stage) }!!.stage
+        return valid.minByOrNull { MoatStepHost.stageOrder(it.stage) }?.stage ?: DefenseStage.HANGTU
     }
 
     /** 合法样本占比；空批次返回 0.0。 */

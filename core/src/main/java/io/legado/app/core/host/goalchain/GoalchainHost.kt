@@ -49,11 +49,7 @@ class GoalchainHost {
     private var hasLongAbsence: Boolean = false
     private val recorder = GoalchainStatsRecorder()
 
-    /**
-     * 投递一个连读事件，返回迁移回执。
-     * 为什么事件收口在这一个入口：序号校验、相邻性截断与最长段折算只此一处改内部链，
-     * 外部不就地追加记录，保证 Ready/Degraded/Empty/Failed 四态迁移与连读口径一致。
-     */
+    /** 投递一个连读事件，返回迁移回执。 */
     fun accept(event: GoalchainEvent): ChainResult {
         recorder.recordEvent()
         return when (event) {

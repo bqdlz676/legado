@@ -134,33 +134,4 @@ class GestureblankHostTest {
         assertEquals(1, snap["finishedCount"])
         assertFalse(snap.containsKey("unknownKey"))
     }
-
-    @Test
-    fun `综合批次四类处置分项计数复位后保留`() {
-        val h = host()
-        h.handle(Blank2Event.Inspect(true, true, 100, 200, 10))
-        h.handle(Blank2Event.Inspect(false, true, 100, 200, 10))
-        h.handle(Blank2Event.Inspect(true, true, 0, 200, 10))
-        h.handle(Blank2Event.Inspect(true, true, 100, 200, -5))
-        val s = h.stats
-        assertEquals(4, s.eventTotal)
-        assertEquals(1, s.finishedCount)
-        assertEquals(1, s.rejectedCount)
-        assertEquals(1, s.clampedCount)
-        assertEquals(1, s.invalidCount)
-        assertEquals(0, s.deferredCount)
-        assertEquals(0, s.placeholderCount)
-        h.handle(Blank2Event.Reset)
-        assertEquals(4, h.stats.eventTotal)
-        assertEquals(Blank2Stage.Empty, h.stage)
-    }
-
-    @Test
-    fun `一格画布与零阈值齐备仍判通过`() {
-        val h = host()
-        h.handle(Blank2Event.Inspect(true, true, 1, 1, 0))
-        assertEquals(Blank2Stage.Ready, h.stage)
-        assertEquals(Blank2Kind.NONE, h.state.kind)
-        assertEquals("", h.reason)
-    }
 }

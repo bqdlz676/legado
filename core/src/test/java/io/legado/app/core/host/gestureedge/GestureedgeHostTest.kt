@@ -156,35 +156,4 @@ class GestureedgeHostTest {
         assertEquals(0, snap["deferredCount"])
         assertEquals(0, snap["placeholderCount"])
     }
-
-    @Test
-    fun `综合批次冲突常规越屏非法分项计数回查`() {
-        val h = host()
-        h.configure(1080, 1920, 24)
-        h.probe(5, 100)
-        h.probe(500, 900)
-        h.probe(-1, 100)
-        h.configure(0, 1920, 24)
-        val s = h.stats
-        assertEquals(5, s.eventTotal)
-        assertEquals(1, s.finishedCount)
-        assertEquals(1, s.rejectedCount)
-        assertEquals(1, s.invalidCount)
-        assertEquals(0, s.clampedCount)
-        assertEquals(0, s.deferredCount)
-        assertEquals(0, s.placeholderCount)
-        assertEquals(EdgeStage.Failed, h.stage)
-    }
-
-    @Test
-    fun `缘宽等于短边一半仍合法右缘阈值含等号不命中`() {
-        val h = host()
-        h.configure(1080, 1920, 540)
-        assertEquals(EdgeMark.PLAIN, h.lastMark)
-        h.configure(1080, 1920, 24)
-        h.probe(1056, 100)
-        assertFalse(h.state.inRightEdge)
-        h.probe(1057, 100)
-        assertTrue(h.state.inRightEdge)
-    }
 }

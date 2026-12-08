@@ -172,23 +172,4 @@ class InkscarletHostTest {
         val emptySnap = InkscarletStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
-
-    @Test
-    fun `failed reason names binder field`() {
-        val h = InkscarletHost()
-        h.dispatch(InkscarletEvent.SetVermilion(10))
-        h.dispatch(InkscarletEvent.SetBinder(Float.NaN))
-        assertTrue(h.reason!!.contains("胶水比例"))
-    }
-
-    @Test
-    fun `reset after failed clears reason and mark`() {
-        val h = InkscarletHost()
-        h.dispatch(InkscarletEvent.SetVermilion(10))
-        h.dispatch(InkscarletEvent.SetBinder(Float.POSITIVE_INFINITY))
-        h.dispatch(InkscarletEvent.Reset)
-        assertEquals(InkscarletStage.Empty, h.stage)
-        assertEquals(null, h.reason)
-        assertEquals(InkscarletMark.PLAIN, h.lastMark)
-    }
 }

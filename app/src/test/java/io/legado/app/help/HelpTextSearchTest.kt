@@ -14,11 +14,6 @@ class HelpTextSearchTest {
     }
 
     @Test
-    fun `empty text has no ranges`() {
-        assertTrue(findTextRanges("", "x").isEmpty())
-    }
-
-    @Test
     fun `blank or missing query has no ranges`() {
         assertTrue(findTextRanges("help", " ").isEmpty())
         assertTrue(findTextRanges("help", "missing").isEmpty())

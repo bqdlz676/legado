@@ -215,7 +215,7 @@ class ArtifactRegistryTest {
         assertEquals("deity", ArtifactRegistry.byType("myth")?.id)
         assertEquals("deity", ArtifactRegistry.byType("taoist")?.id)
         assertEquals("deity", ArtifactRegistry.byType("folk")?.id)
-        assertNull(ArtifactRegistry.byType("no_such_type"))
+        assertTrue(ArtifactRegistry.byType("no_such_type") == null)
     }
 
     @Test
@@ -224,7 +224,7 @@ class ArtifactRegistryTest {
         assertNotNull(landscape)
         assertEquals("landscape", landscape!!.schemaTable)
         ArtifactRegistry.byTable("artifact").forEach {
-            assertFalse(it.id == "landscape")
+            assertTrue(it.id != "landscape")
         }
     }
 

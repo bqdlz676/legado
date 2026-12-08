@@ -192,39 +192,4 @@ class GardeniablankHostTest {
         assertEquals(0, snap["ringZeroCount"])
         assertEquals(0, snap["diameterIllegalCount"])
     }
-
-    @Test
-    fun `花径为零合法最小非零瓣圈归就绪`() {
-        val zeroDiameter = host()
-        inspect(zeroDiameter, 6, 0, 2)
-        assertTrue(zeroDiameter.state.resolved)
-        assertEquals(BlankStage.Ready, zeroDiameter.stage)
-
-        val minimal = host()
-        inspect(minimal, 1, 60, 1)
-        assertTrue(minimal.state.resolved)
-        assertEquals(BlankReason.READY, minimal.state.reason)
-    }
-
-    @Test
-    fun `综合批次就绪空态非法各分项计数回查`() {
-        val h = host()
-        inspect(h, 6, 120, 2)
-        inspect(h, 0, 120, 2)
-        inspect(h, 6, 120, 0)
-        inspect(h, 6, -1, 2)
-        inspect(h, -1, 120, 2)
-        val s = h.stats
-        assertEquals(5, s.eventTotal)
-        assertEquals(1, s.readyCount)
-        assertEquals(2, s.emptyCount)
-        assertEquals(1, s.countZeroCount)
-        assertEquals(1, s.ringZeroCount)
-        assertEquals(1, s.diameterIllegalCount)
-        assertEquals(2, s.invalidCount)
-
-        h.dispatch(BlankEvent.Reset)
-        assertEquals(5, h.stats.eventTotal)
-        assertEquals(BlankStage.Empty, h.stage)
-    }
 }

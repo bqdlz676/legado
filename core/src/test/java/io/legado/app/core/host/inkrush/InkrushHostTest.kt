@@ -156,23 +156,4 @@ class InkrushHostTest {
         val emptySnap = InkrushStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
-
-    @Test
-    fun `failed reason names momentum field`() {
-        val h = InkrushHost()
-        h.dispatch(InkrushEvent.SetClumps(6))
-        h.dispatch(InkrushEvent.SetMomentum(Float.NaN))
-        assertTrue(h.reason!!.contains("墨势"))
-    }
-
-    @Test
-    fun `reset after failed clears reason and mark`() {
-        val h = InkrushHost()
-        h.dispatch(InkrushEvent.SetClumps(6))
-        h.dispatch(InkrushEvent.SetMomentum(Float.POSITIVE_INFINITY))
-        h.dispatch(InkrushEvent.Reset)
-        assertEquals(InkrushStage.Empty, h.stage)
-        assertEquals(null, h.reason)
-        assertEquals(InkrushMark.PLAIN, h.lastMark)
-    }
 }

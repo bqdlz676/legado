@@ -105,9 +105,10 @@ class ShelfsigillumHost {
             return publish()
         }
         val clamped = raw < STAMP_MIN || raw > STAMP_MAX
-        stamp = raw.coerceIn(STAMP_MIN, STAMP_MAX)
+        val stampNow = raw.coerceIn(STAMP_MIN, STAMP_MAX)
+        stamp = stampNow
         stampSet = true
-        val blurry = stamp!! > BLURRY_ABOVE
+        val blurry = stampNow > BLURRY_ABOVE
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
@@ -173,7 +174,10 @@ class ShelfsigillumHost {
     }
 
     /** 模糊：印面宽严格大于 45（判据④）。 */
-    private fun blurryOf(): Boolean = stamp != null && stamp!! > BLURRY_ABOVE
+    private fun blurryOf(): Boolean {
+        val s = stamp
+        return s != null && s > BLURRY_ABOVE
+    }
 
     private fun refreshStage() {
         if (stage == ShelfsigillumStage.Failed) {

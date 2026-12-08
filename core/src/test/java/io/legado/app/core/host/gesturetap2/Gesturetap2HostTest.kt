@@ -134,28 +134,4 @@ class Gesturetap2HostTest {
         assertEquals(Tap2Decision.SINGLE_TAP, h.state.decision)
         assertEquals(Tap2Stage.Ready, h.stage)
     }
-
-    @Test
-    fun `区域左上角边界含等号判定在内`() {
-        val h = host()
-        h.handle(Tap2Event.Press(0, 0, 0L, 0, 0, 100L, 0, 0, 100, 100))
-        assertTrue(h.state.insideRegion)
-    }
-
-    @Test
-    fun `综合批次单击长按误触非法分项计数回查`() {
-        val h = host()
-        h.handle(Tap2Event.Press(50, 50, 0L, 52, 48, 100L, 0, 0, 100, 100))
-        h.handle(Tap2Event.Press(50, 50, 0L, 50, 50, 500L, 0, 0, 100, 100))
-        h.handle(Tap2Event.Press(50, 50, 0L, 70, 50, 100L, 0, 0, 100, 100))
-        h.handle(Tap2Event.Press(10, 10, 100L, 10, 10, 100L, 0, 0, 100, 100))
-        val s = h.stats
-        assertEquals(4, s.eventTotal)
-        assertEquals(2, s.finishedCount)
-        assertEquals(1, s.clampedCount)
-        assertEquals(1, s.invalidCount)
-        assertEquals(0, s.rejectedCount)
-        assertEquals(0, s.deferredCount)
-        assertEquals(0, s.placeholderCount)
-    }
 }

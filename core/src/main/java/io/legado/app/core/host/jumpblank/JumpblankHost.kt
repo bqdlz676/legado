@@ -20,11 +20,7 @@ class JumpblankHost(maxSuggestions: Int = DEFAULT_MAX_SUGGESTIONS) {
     private var last: BlankState = BlankState(BlankKind.NoProgress, "", emptyList(), "")
     private var lastMark: BlankMark = BlankMark.OK
 
-    /**
-     * 投递一个空态事件，返回空态只读快照。
-     * 为什么事件收口在这一个入口：上下文长度校验、建议项去空截断与内置/自定义取舍
-     * 只此一处改内部空态，外部不就地改建议列表，保证 Ready/Degraded/Empty/Failed 四态口径一致。
-     */
+    /** 投递一个空态事件，返回空态只读快照。 */
     fun accept(event: BlankEvent): BlankState = when (event) {
         is BlankEvent.Show -> show(event.kind, event.context, event.customSuggestions)
         is BlankEvent.Reset -> onReset()

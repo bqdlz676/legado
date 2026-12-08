@@ -126,7 +126,9 @@ class WeftInsertStepHost {
     fun validDensityRange(outcomes: List<StepOutcome>): Double {
         val valid = outcomes.filter { it.code == StepCode.OK }.map { it.result.density }
         if (valid.isEmpty()) return 0.0
-        return valid.maxOrNull()!! - valid.minOrNull()!!
+        val max = valid.maxOrNull() ?: 0.0
+        val min = valid.minOrNull() ?: 0.0
+        return max - min
     }
 
     /** 距给定密度最近的边界值；边界表固定非空，回落 0 仅作兜底 */

@@ -162,4 +162,16 @@ class PressgridWeightHostTest {
         assertEquals("A", r.bestId)
         assertEquals("C", r.worstId)
     }
+
+    @Test
+    fun `stats ratios split valid invalid and schemes`() {
+        val h = host()
+        h.evaluate(sample(), WeightScheme.BALANCED, 3)
+        h.evaluate(listOf(PressgridItem("Z", Double.NaN, 1.0)), WeightScheme.PRESS_FIRST, 3)
+        val s = h.stats()
+        assertEquals(0.75, s.validRatio(), 1e-9)
+        assertEquals(0.25, s.invalidRatio(), 1e-9)
+        assertEquals(0.5, s.balancedRatio(), 1e-9)
+        assertEquals(0.5, s.pressFirstRatio(), 1e-9)
+    }
 }

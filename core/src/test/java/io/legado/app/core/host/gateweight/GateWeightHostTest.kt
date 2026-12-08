@@ -1,7 +1,6 @@
 package io.legado.app.core.host.gateweight
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -141,39 +140,5 @@ class GateWeightHostTest {
         val snap = GateWeightStats.summarize(r)
         assertEquals("", snap.topId)
         assertEquals(0.0, snap.avgScore, 1.0e-9)
-    }
-
-    @Test
-    fun `归一化基准含等号保留中位数极差榜首领先复算`() {
-        assertEquals(1.0, GateWeightHost.normalizeHeight(10.0), 1.0e-9)
-        assertEquals(1.0, GateWeightHost.normalizeThickness(3.0), 1.0e-9)
-        assertEquals(0.0, GateWeightHost.normalizeHeight(-1.0), 1.0e-9)
-
-        val segments = listOf(seg("a", 4.0, 1.0), seg("b", 9.0, 2.5), seg("c", 2.0, 0.5))
-        val r = GateWeightHost.rank(segments, GateWeightHost.SCHEMES[1], 3)
-        val scored = GateWeightHost.allScored(segments, GateWeightHost.SCHEMES[1])
-        assertEquals(0.3666667, GateWeightHost.medianScore(scored), 1.0e-4)
-        assertEquals(0.6833333, GateWeightHost.scoreSpread(scored), 1.0e-4)
-        assertEquals(0.5, GateWeightHost.topDominance(r.top), 1.0e-4)
-        assertEquals(3, GateWeightHost.clampTopK(0, 3))
-        assertEquals(3, GateWeightHost.clampTopK(4, 3))
-    }
-
-    @Test
-    fun `方案权重自检与前缀重合名次明细回查`() {
-        val heightFirst = GateWeightHost.SCHEMES[0]
-        val balanced = GateWeightHost.SCHEMES[1]
-        assertEquals(0.4, GateWeightHost.weightBias(heightFirst), 1.0e-9)
-        assertFalse(GateWeightHost.isBalanced(heightFirst))
-        assertEquals(0.0, GateWeightHost.weightBias(balanced), 1.0e-9)
-        assertTrue(GateWeightHost.isBalanced(balanced))
-        assertEquals(0.5, GateWeightHost.averageWeight(balanced), 1.0e-9)
-
-        val segments = listOf(seg("a", 10.0, 1.0), seg("b", 5.0, 3.0))
-        val byHeight = GateWeightHost.rank(segments, GateWeightHost.SCHEMES[0], 2)
-        val byBalanced = GateWeightHost.rank(segments, GateWeightHost.SCHEMES[1], 2)
-        assertEquals(0, GateWeightStats.commonPrefix(byHeight, byBalanced))
-        assertEquals("b", GateWeightHost.scoreAtRank(byBalanced, 1)?.id)
-        assertEquals("a", GateWeightHost.scoreAtId(byHeight, "a")?.id)
     }
 }

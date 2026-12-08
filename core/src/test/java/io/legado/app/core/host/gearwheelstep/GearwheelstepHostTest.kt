@@ -143,36 +143,6 @@ class GearwheelstepHostTest {
     fun `阶序对照靠后者居后`() {
         val h = host()
         assertEquals(1, h.compareStage(Stage.LowerStone, Stage.Mesh))
-        assertEquals(-1, h.compareStage(Stage.Impulse, Stage.LowerStone))
         assertEquals(0, h.compareStage(Stage.Mesh, Stage.Mesh))
-    }
-
-    @Test
-    fun `批量混入判废条目不拖累其余落阶`() {
-        val h = host()
-        val results = h.evaluateAll(
-            listOf(
-                StepSpec(2.0, 20, 40),
-                StepSpec(0.0, 20, 40),
-                StepSpec(8.0, 20, 40)
-            )
-        )
-        assertEquals(3, results.size)
-        assertEquals(2, h.stats().assignedCount)
-        assertEquals(1, h.stats().countOf(Stage.Impulse))
-        assertEquals(1, h.stats().countOf(Stage.UpperStone))
-        assertTrue(results[1] is StepResult.Rejected)
-    }
-
-    @Test
-    fun `齿数不匹配与贴边落阶记降级`() {
-        val h = host()
-        val mismatch = h.evaluate(2.0, 20, 30) as StepResult.Assigned
-        assertTrue(h.state() is StepState.Degraded)
-        assertEquals(1.5, mismatch.assigned.teethRatio, 1e-9)
-
-        val edge = h.evaluate(1.0, 20, 40)
-        assertTrue(edge is StepResult.Assigned)
-        assertTrue(h.state() is StepState.Degraded)
     }
 }

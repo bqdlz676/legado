@@ -12,10 +12,6 @@ import org.junit.Rule
 import org.junit.Test
 import java.io.File
 
-/**
- * RSS 正文分页接线验收：首页正文与媒体链接原样保留，不翻页 / 历史媒体不续翻的边界；
- * 桩件 StrResponse 替代真实网络响应，不触网。
- */
 class RssContentPaginationTest {
 
     @get:Rule
@@ -73,7 +69,7 @@ class RssContentPaginationTest {
         )
 
         assertEquals("first page", result.first)
-        assertEquals(emptyList<String>(), result.second)
+        assertTrue(result.second.isEmpty())
     }
 
     @Test
@@ -101,7 +97,7 @@ class RssContentPaginationTest {
             )
 
             assertEquals("https://media.example/item", result.first)
-            assertEquals(emptyList<String>(), result.second)
+            assertTrue(result.second.isEmpty())
         }
     }
 
@@ -130,7 +126,7 @@ class RssContentPaginationTest {
         )
 
         assertEquals("https://media.example/item", result.first)
-        assertEquals(emptyList<String>(), result.second)
+        assertTrue(result.second.isEmpty())
     }
 
     @Test

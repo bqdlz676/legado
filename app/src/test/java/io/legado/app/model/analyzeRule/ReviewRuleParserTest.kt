@@ -14,10 +14,6 @@ import kotlin.coroutines.EmptyCoroutineContext
 import io.legado.app.RhinoEvalTest
 import org.junit.experimental.categories.Category
 
-/**
- * 评论 / 回复解析规则验收：条目字段、徽章、回复层级与内联回复不重复挂接的口径；
- * Rhino 脚本环境由注入桩件提供，不依赖真实书源。
- */
 @Category(RhinoEvalTest::class)
 class ReviewRuleParserTest {
 
@@ -227,7 +223,7 @@ class ReviewRuleParserTest {
             assertEquals("https://example.com/reply.jpg", imageUrl)
             assertEquals("now", time)
             assertEquals(4, likeCount)
-            assertEquals(emptyList<DetailItem>(), this.replies)
+            assertTrue(this.replies.isEmpty())
         }
     }
 
@@ -255,7 +251,7 @@ class ReviewRuleParserTest {
         )
 
         assertEquals(1, result.items.size)
-        assertEquals(emptyList<DetailItem>(), result.items.single().replies)
+        assertTrue(result.items.single().replies.isEmpty())
         assertFalse(chapter.variableMap.containsKey("inlineReplyRule"))
     }
 
@@ -359,13 +355,13 @@ class ReviewRuleParserTest {
             assertEquals("root-1", id)
             assertEquals("Alice", name)
             assertEquals("Root comment", content)
-            assertEquals(emptyList<String>(), badges)
+            assertTrue(badges.isEmpty())
             assertEquals(1, replies.size)
             with(replies.single()) {
                 assertEquals("reply-1", id)
                 assertEquals("Bob", name)
                 assertEquals("Reply comment", content)
-                assertEquals(emptyList<String>(), badges)
+                assertTrue(badges.isEmpty())
             }
         }
     }

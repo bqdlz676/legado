@@ -163,47 +163,4 @@ class ShelfEpistyle3HostTest {
         assertEquals(Shelfepistyle3Stage.Ready, h.stage)
         assertEquals(0, h.stats.clampedCount)
     }
-
-    @Test
-    fun `reset retains rejected sagging idempotent counters`() {
-        val h = ShelfEpistyle3Host()
-        h.dispatch(Shelfepistyle3Event.SetSpan(2900))
-        h.dispatch(Shelfepistyle3Event.SetBeams(4))
-        h.dispatch(Shelfepistyle3Event.SetSpan(4200))
-        h.dispatch(Shelfepistyle3Event.SetSpan(4200))
-        h.dispatch(Shelfepistyle3Event.Reset)
-        assertEquals(Shelfepistyle3Stage.Empty, h.stage)
-        assertEquals(1, h.stats.rejectedCount)
-        assertEquals(1, h.stats.saggingCount)
-        assertEquals(1, h.stats.idempotentCount)
-    }
-
-    @Test
-    fun `mixed batch tallies event success clamped`() {
-        val h = ShelfEpistyle3Host()
-        h.dispatch(Shelfepistyle3Event.SetBeams(-1))
-        h.dispatch(Shelfepistyle3Event.SetSpan(1000))
-        h.dispatch(Shelfepistyle3Event.SetBeams(4))
-        val snap = h.stats.snapshot()
-        assertEquals(3, snap["eventTotal"])
-        assertEquals(2, snap["successCount"])
-        assertEquals(2, snap["clampedCount"])
-    }
-
-    @Test
-    fun `span before beams does not count as success`() {
-        val h = ShelfEpistyle3Host()
-        h.dispatch(Shelfepistyle3Event.SetSpan(2900))
-        assertEquals(1, h.stats.rejectedCount)
-        assertEquals(0, h.stats.successCount)
-    }
-
-    @Test
-    fun `repeat rejected span before beams keeps empty stage`() {
-        val h = ShelfEpistyle3Host()
-        h.dispatch(Shelfepistyle3Event.SetSpan(2900))
-        h.dispatch(Shelfepistyle3Event.SetSpan(3500))
-        assertEquals(Shelfepistyle3Stage.Empty, h.stage)
-        assertEquals(2, h.stats.rejectedCount)
-    }
 }

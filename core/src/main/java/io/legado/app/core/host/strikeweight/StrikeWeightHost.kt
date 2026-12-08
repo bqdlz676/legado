@@ -96,7 +96,7 @@ object StrikeWeightHost {
         // 排序：得分降序；同分按标识字典序升序，避免同分时结果随输入顺序漂移。
         val sorted = raw.sortedWith(compareByDescending<StrikeWeightEntry> { it.score }.thenBy { it.itemId })
         val entries = sorted.mapIndexed { index, e -> e.copy(rank = index + 1) }
-        val k = if (topK <= 0) 0 else minOf(topK, entries.size)
+        val k = if (topK <= 0) 0 else kotlin.math.min(topK, entries.size)
         val top = entries.take(k)
         return StrikeWeightResult(
             scheme = scheme,

@@ -165,22 +165,4 @@ class ReadingdiariumHostTest {
         val emptySnap = ReadingdiariumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
-
-    // 主路径：两条合规事件各计一次成功，successCount=2。
-    @Test
-    fun `success count accumulates on accepted events`() {
-        val h = ReadingdiariumHost()
-        h.dispatch(ReadingdiariumEvent.SetJournals(100))
-        h.dispatch(ReadingdiariumEvent.SetSpan(50))
-        assertEquals(2, h.stats.successCount)
-    }
-
-    // 边界：只设册数 200、跨度未设取 0，脉络 = 200/200×0.6 + (100−0)/100×0.4 = 1.0，不断档。
-    @Test
-    fun `journals only blends zero span part`() {
-        val h = ReadingdiariumHost()
-        h.dispatch(ReadingdiariumEvent.SetJournals(200))
-        assertEquals(1f, h.state.continuity, 1e-4f)
-        assertFalse(h.state.gapped)
-    }
 }

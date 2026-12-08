@@ -136,14 +136,14 @@ class RibbendstepStats {
     fun rawestStage(results: List<RibbendstepResult>): Int {
         val valid = results.filter { it.ok }
         if (valid.isEmpty()) return 0
-        return valid.minByOrNull { it.stepIndex }!!.stepIndex
+        return valid.minByOrNull { it.stepIndex }?.stepIndex ?: 0
     }
 
     /** 最收口的一阶：阶号最大的有效料所在阶；空台账回 0。 */
     fun finishedStage(results: List<RibbendstepResult>): Int {
         val valid = results.filter { it.ok }
         if (valid.isEmpty()) return 0
-        return valid.maxByOrNull { it.stepIndex }!!.stepIndex
+        return valid.maxByOrNull { it.stepIndex }?.stepIndex ?: 0
     }
 
     /** 五阶名称顺序清单：排程表头直读，阶名不另拼。 */

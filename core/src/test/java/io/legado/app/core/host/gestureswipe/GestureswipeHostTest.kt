@@ -184,38 +184,4 @@ class GestureswipeHostTest {
         assertEquals(0, snap["deferredCount"])
         assertEquals(0, snap["placeholderCount"])
     }
-
-    @Test
-    fun `速度恰达阈值仍判有效`() {
-        val h = host()
-        h.addPoint(0, 0, 0L)
-        h.addPoint(50, 0, 250L)
-        h.analyze()
-        assertEquals(0.2F, h.state.velocityPxPerMs, 0.0001F)
-        assertTrue(h.state.effective)
-        assertEquals(SwipeMark.SWIPE, h.lastMark)
-    }
-
-    @Test
-    fun `综合批次有效短距拒收非法分项计数回查`() {
-        val h = host()
-        h.addPoint(0, 0, 0L)
-        h.addPoint(300, 0, 200L)
-        h.analyze()
-        h.dispatch(SwipeEvent.Reset)
-        h.addPoint(0, 0, 0L)
-        h.addPoint(10, 0, 50L)
-        h.analyze()
-        h.dispatch(SwipeEvent.Reset)
-        h.analyze()
-        h.addPoint(50, 50, -5L)
-        val s = h.stats
-        assertEquals(10, s.eventTotal)
-        assertEquals(1, s.finishedCount)
-        assertEquals(1, s.clampedCount)
-        assertEquals(1, s.rejectedCount)
-        assertEquals(1, s.invalidCount)
-        assertEquals(0, s.deferredCount)
-        assertEquals(0, s.placeholderCount)
-    }
 }

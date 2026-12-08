@@ -74,11 +74,11 @@ class StepStats {
      * 适用条件：无有效结果返回 0；权重与阶序一致，均值可横向比较。
      */
     fun averageWeight(results: List<StepResult>): Double {
-        val valid = results.filter { it.isOk && it.rank != null }
+        val valid = results.filter { it.isOk }.mapNotNull { it.rank }
         if (valid.isEmpty()) {
             return 0.0
         }
-        return valid.map { it.rank!!.weight }.average()
+        return valid.map { it.weight }.average()
     }
 
     /**
@@ -104,7 +104,7 @@ class StepStats {
 
     /** 有效结果的阶序序列：保持原顺序，非法结果跳过；供界面画阶次曲线。 */
     fun rankSequence(results: List<StepResult>): List<StepRank> {
-        return results.filter { it.isOk && it.rank != null }.map { it.rank!! }
+        return results.filter { it.isOk }.mapNotNull { it.rank }
     }
 
     /** 五阶边界对照表：顺序与枚举一致，等值归属口径在 rangeText 里体现。 */

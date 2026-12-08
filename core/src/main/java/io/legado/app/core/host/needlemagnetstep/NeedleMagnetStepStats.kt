@@ -136,6 +136,6 @@ data class NeedleMagnetStepStatsSnapshot(
     /** 出现最多的阶名；空账回落空串。 */
     fun dominantStage(): String {
         if (stageDistribution.isEmpty()) return ""
-        return stageDistribution.entries.maxByOrNull { it.value }!!.key
+        return stageDistribution.entries.maxByOrNull { it.value }?.key ?: ""
     }
 }

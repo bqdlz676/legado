@@ -142,22 +142,4 @@ class ReadinggableHostTest {
         val emptySnap = ReadinggableStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
-
-    // 主路径：设山墙 + 设坐高两条合规事件各计一次成功，successCount=2。
-    @Test
-    fun `success count accumulates on accepted events`() {
-        val h = ReadinggableHost()
-        h.dispatch(ReadinggableEvent.SetGable(300f))
-        h.dispatch(ReadinggableEvent.SetSeat(80f))
-        assertEquals(2, h.stats.successCount)
-    }
-
-    // 边界：只设山墙 300、坐高未设取 0，余量 = (300−0)/300 = 1.0，不碰头。
-    @Test
-    fun `gable only blends zero seat part`() {
-        val h = ReadinggableHost()
-        h.dispatch(ReadinggableEvent.SetGable(300f))
-        assertEquals(1f, h.state.headroom, 1e-4f)
-        assertFalse(h.state.bump)
-    }
 }

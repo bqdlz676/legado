@@ -15,7 +15,7 @@ object ArchbridgeStepHost {
         val span = input.spanM
 
         // 非有限先拦：NaN 走任何大小比较都为 false，不拦会误落特跨。
-        if (!span.isFinite()) {
+        if (!isFinite(span)) {
             return fail(ArchbridgeStepResult.ERR_NONFINITE, "跨径非有限", span)
         }
         if (span < 0.0) {
@@ -65,7 +65,7 @@ object ArchbridgeStepHost {
     /** 判断跨径是否落在指定阶内；失败记录与越界阶位一律判否。 */
     fun contains(index: Int, span: Double): Boolean {
         if (index < 0 || index >= ArchbridgeStepResult.LABELS.size) return false
-        if (!span.isFinite() || span < 0.0) return false
+        if (!isFinite(span) || span < 0.0) return false
         val bounds = boundsOf(index)
         return span >= bounds.first && span < bounds.second
     }
@@ -150,4 +150,7 @@ object ArchbridgeStepHost {
             upperBound = 0.0,
             spanM = span
         )
+
+    /** 有限性判断：NaN 与正负无穷都视为不可用。 */
+    private fun isFinite(value: Double): Boolean = !value.isNaN() && !value.isInfinite()
 }

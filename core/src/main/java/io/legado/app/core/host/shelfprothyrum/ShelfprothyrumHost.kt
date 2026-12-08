@@ -109,9 +109,10 @@ class ShelfprothyrumHost {
             return publish()
         }
         val clamped = raw < SPACING_MIN || raw > SPACING_MAX
-        spacing = raw.coerceIn(SPACING_MIN, SPACING_MAX)
+        val spacingNow = raw.coerceIn(SPACING_MIN, SPACING_MAX)
+        spacing = spacingNow
         spacingSet = true
-        val cramped = spacing!! < CRAMPED_BELOW
+        val cramped = spacingNow < CRAMPED_BELOW
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
@@ -178,7 +179,10 @@ class ShelfprothyrumHost {
     }
 
     /** 过窄：柱距严格小于 600mm（判据④）。 */
-    private fun crampedOf(): Boolean = spacing != null && spacing!! < CRAMPED_BELOW
+    private fun crampedOf(): Boolean {
+        val s = spacing
+        return s != null && s < CRAMPED_BELOW
+    }
 
     private fun refreshStage() {
         if (stage == ShelfprothyrumStage.Failed) {

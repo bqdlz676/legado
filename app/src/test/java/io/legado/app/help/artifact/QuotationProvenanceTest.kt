@@ -180,7 +180,7 @@ class QuotationProvenanceTest {
         assertInstanceOf(QuotationProvenance.InsufficientData::class.java, result)
         val insufficient = result as QuotationProvenance.InsufficientData
         assertTrue(insufficient.reason.contains("候选出处列表为空"))
-        assertEquals(emptyList<ProvenanceSource>(), insufficient.candidates)
+        assertTrue(insufficient.candidates.isEmpty())
     }
 
     @Test

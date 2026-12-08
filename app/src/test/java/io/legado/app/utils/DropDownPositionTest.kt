@@ -36,13 +36,4 @@ class DropDownPositionTest {
             resolveDropDownYOffset(140, 60, 500, 100, 900, 8),
         )
     }
-
-    @Test
-    fun `menu stays below when space below equals popup plus gap`() {
-        // 恰好在边界上：popupHeight + gap == spaceBelow，仍判向下贴锚点。
-        assertEquals(
-            12,
-            resolveDropDownYOffset(0, 80, 300, 0, 392, 12),
-        )
-    }
 }

@@ -403,4 +403,107 @@ class StarCatalogIndexTest {
         val result = asHit(index.query(100.0, 20.0, 0.0, 6.0))
         assertTrue(result.scannedBuckets >= 1)
     }
+
+    // ─────────────────────────── 索引定位层边界（补契约） ───────────────────────────
+
+    /** bucketOf 赤经折返：-10.0° 折到 350.0°，与 350.0° 落同一带同一扇（band 7 / sector 23）。 */
+    @Test
+    fun bucketOfWrapsNegativeRaIntoSameSector() {
+        val index = buildIndex(listOf(star("anchor")))
+        val negative = index.bucketOf(-10.0, 20.0)
+        val wrapped = index.bucketOf(350.0, 20.0)
+        assertEquals(StarCatalogIndex.BucketId(7, 23), negative)
+        assertEquals(StarCatalogIndex.BucketId(7, 23), wrapped)
+        assertEquals(negative.band, wrapped.band)
+        assertEquals(negative.sector, wrapped.sector)
+    }
+
+    /** bucketOf 赤纬钳位：-120.0 与 -90.0 同落首带 0；120.0 与 90.0 同落末带 11。 */
+    @Test
+    fun bucketOfClampsOutOfRangeDecToPolarBands() {
+        val index = buildIndex(listOf(star("anchor")))
+        val southClamped = index.bucketOf(100.0, -120.0)
+        val southPole = index.bucketOf(100.0, -90.0)
+        val northClamped = index.bucketOf(100.0, 120.0)
+        val northPole = index.bucketOf(100.0, 90.0)
+        assertEquals(0, southClamped.band)
+        assertEquals(0, southPole.band)
+        assertEquals(southClamped.band, southPole.band)
+        assertEquals(11, northClamped.band)
+        assertEquals(11, northPole.band)
+        assertEquals(northClamped.band, northPole.band)
+    }
+
+    /** bucketSize 越界：负带 / 负扇 / 超界带 / 超界扇四例全返回 0，不抛异常。 */
+    @Test
+    fun bucketSizeReturnsZeroForOutOfRangeBandOrSector() {
+        val index = buildIndex(listOf(star("anchor")))
+        assertEquals(0, index.bucketSize(-1, 0))
+        assertEquals(0, index.bucketSize(0, -1))
+        assertEquals(0, index.bucketSize(index.bandCount, 0))
+        assertEquals(0, index.bucketSize(0, index.sectorCount))
+    }
+
+    /** countForLayer：三层各 1 颗（mag 2.0 / 7.0 / 10.0），分层计数之和 == totalCount == 3。 */
+    @Test
+    fun layerCountsSumToTotalCount() {
+        val index = buildIndex(
+            listOf(
+                star("builtin", ra = 100.0, dec = 20.0, mag = 2.0),
+                star("l9", ra = 101.0, dec = 20.0, mag = 7.0),
+                star("l11", ra = 100.0, dec = 21.0, mag = 10.0),
+            ),
+        )
+        val builtin = index.countForLayer(CatalogLayer.BUILTIN)
+        val l9 = index.countForLayer(CatalogLayer.L9)
+        val l11 = index.countForLayer(CatalogLayer.L11)
+        assertEquals(1, builtin)
+        assertEquals(1, l9)
+        assertEquals(1, l11)
+        assertEquals(3, index.totalCount)
+        assertEquals(index.totalCount, builtin + l9 + l11)
+    }
+
+    // ─────────────────────────── build 入参校验与折回口径（补契约） ───────────────────────────
+
+    /** 坐标非有限：赤经 NaN 行进 invalidStars 留痕（COORD_NON_FINITE），合法行入桶、totalCount 1。 */
+    @Test
+    fun nonFiniteCoordinateRejectedAsInvalidCoord() {
+        val verdict = StarCatalogIndex.build(
+            listOf(
+                star("good", ra = 100.0, dec = 20.0, mag = 3.0),
+                star("nanRa", ra = Double.NaN, dec = 20.0, mag = 3.0),
+            ),
+        )
+        assertTrue(verdict is IndexVerdict.Built)
+        val built = verdict as IndexVerdict.Built
+        assertEquals(1, built.index.totalCount)
+        assertEquals(1, built.invalidStars.size)
+        assertEquals(StarCatalogIndex.REASON_COORD_NON_FINITE, built.invalidStars.first().reasonCode)
+    }
+
+    /** 赤纬越界：dec=-95.0 行进 invalidStars 留痕（DEC_OUT_OF_RANGE），合法行入桶、totalCount 1。 */
+    @Test
+    fun outOfRangeDecRejectedAsInvalidDec() {
+        val verdict = StarCatalogIndex.build(
+            listOf(
+                star("good", ra = 100.0, dec = 20.0, mag = 3.0),
+                star("farSouth", ra = 100.0, dec = -95.0, mag = 3.0),
+            ),
+        )
+        assertTrue(verdict is IndexVerdict.Built)
+        val built = verdict as IndexVerdict.Built
+        assertEquals(1, built.index.totalCount)
+        assertEquals(1, built.invalidStars.size)
+        assertEquals(StarCatalogIndex.REASON_DEC_OUT_OF_RANGE, built.invalidStars.first().reasonCode)
+    }
+
+    /** wrapRa 折回 [0,360)：负角、超 360、零、整周四例具体值。 */
+    @Test
+    fun wrapRaMapsKnownAnglesToRange() {
+        assertEquals(350.0, StarCatalogIndex.wrapRa(-10.0), 1e-9)
+        assertEquals(10.0, StarCatalogIndex.wrapRa(370.0), 1e-9)
+        assertEquals(0.0, StarCatalogIndex.wrapRa(0.0), 1e-9)
+        assertEquals(0.0, StarCatalogIndex.wrapRa(360.0), 1e-9)
+    }
 }

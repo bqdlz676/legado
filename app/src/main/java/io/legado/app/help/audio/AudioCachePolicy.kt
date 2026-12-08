@@ -17,19 +17,11 @@ object AudioCachePolicy {
         "webm", "amr", "3gp"
     )
 
-    /**
-     * 规整章节区间；起始越界、倒置、超章数回 null，结束夹到末章。
-     * 为什么先验后夹：越界区间直接拒绝比静默截断更安全，避免读到不存在的章节。
-     */
     fun normalizeRange(start: Int, endInclusive: Int, chapterCount: Int): IntRange? {
         if (start < 0 || endInclusive < start || start >= chapterCount) return null
         return start..minOf(endInclusive, chapterCount - 1)
     }
 
-    /**
-     * 校验播放链接可缓存；多段 JSON 与 HLS 分片提前拦下。
-     * 为什么在下载前拦截：这两类缓存口径尚未支持，走到下载链路才失败会留下半成品缓存。
-     */
     internal fun requireCacheablePlayUrl(playUrl: String) {
         if (playUrl.isBlank()) throw IllegalStateException("播放链接为空")
         if (playUrl.isJsonArray()) {
@@ -40,10 +32,6 @@ object AudioCachePolicy {
         }
     }
 
-    /**
-     * 判定音频扩展名；先看 Content-Type，再回退最终 URL 与播放链接后缀。
-     * 为什么兜底 audio：识别不出具体格式时也要落一个合法扩展名，避免缓存文件名后缀留空。
-     */
     internal fun detectExtension(
         contentType: String?,
         finalUrl: String,
@@ -76,10 +64,6 @@ object AudioCachePolicy {
         }
     }
 
-    /**
-     * 拼缓存文件名；标题清洗后与键、链接哈希、修订号一并入名。
-     * 为什么带哈希与修订号：标题可改，哈希/修订号保证同章重录或换源时缓存条目可区分、不串档。
-     */
     internal fun buildFileName(
         chapterIndex: Int,
         key: AudioCacheKey,
@@ -113,10 +97,6 @@ object AudioCachePolicy {
         )
     }
 
-    /**
-     * 从文件名回解缓存条目；正则命中后再校验键与扩展名。
-     * 为什么二次校验：临时文件、异物文件可能撞正则前缀，键或扩展名不合法就不当缓存条目收。
-     */
     internal fun parseFileName(fileName: String): CachedAudioFile? {
         val match = cacheFileRegex.matchEntire(fileName) ?: return null
         val key = AudioCacheKey.parse(match.groupValues[2]) ?: return null
@@ -129,10 +109,6 @@ object AudioCachePolicy {
         )
     }
 
-    /**
-     * 判定落盘文件是否完整；空文件不算完整，长度未知时只要求非空。
-     * 为什么空文件排除：零字节可能是写入中断的残留，当成已缓存会跳过重试。
-     */
     internal fun isCompleteFile(actualSize: Long, expectedSize: Long?): Boolean {
         return actualSize > 0L && (expectedSize == null || actualSize == expectedSize)
     }
@@ -162,12 +138,10 @@ internal object AudioCacheMetadata {
 
     private const val VERSION = "1"
 
-    /** 编码元数据：版本号 + 16 位摘要 + 原文三段落盘；版本位便于后续格式演进识别旧档。 */
     fun encode(playUrl: String): String {
         return "$VERSION\n${MD5Utils.md5Encode16(playUrl)}\n$playUrl"
     }
 
-    /** 解码元数据；摘要比对防原文被改坏，版本不符或摘要不符回 null。 */
     fun decode(metadata: String): String? {
         val parts = metadata.split('\n', limit = 3)
         if (parts.size != 3 || parts[0] != VERSION) return null

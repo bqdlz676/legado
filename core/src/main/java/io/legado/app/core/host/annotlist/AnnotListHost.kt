@@ -52,11 +52,7 @@ class AnnotListHost {
     /** 两步删除确认中的待删 id；null 表示无待删项。 */
     private var pendingDelete: String? = null
 
-    /**
-     * 事件入口：每条事件先计入事件总数，再按封闭集合分发。
-     * 为什么事件收口在这一个分派：去重、类型筛选与两步删除只此一处改内部列表，
-     * 外部不就地增删批注，保证 Ready/Degraded/Empty/Failed 四态迁移与排序口径一致。
-     */
+    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: AnnotEvent): AnnotState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         when (event) {

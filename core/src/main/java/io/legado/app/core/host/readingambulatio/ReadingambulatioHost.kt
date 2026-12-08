@@ -108,9 +108,10 @@ class ReadingambulatioHost {
             return publish()
         }
         val clamped = raw < GARDEN_MIN || raw > GARDEN_MAX
-        gardenMm = raw.coerceIn(GARDEN_MIN, GARDEN_MAX)
+        val gardenClamped = raw.coerceIn(GARDEN_MIN, GARDEN_MAX)
+        gardenMm = gardenClamped
         gardenSet = true
-        val open = gardenMm!! > OPEN_ABOVE
+        val open = gardenClamped > OPEN_ABOVE
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)

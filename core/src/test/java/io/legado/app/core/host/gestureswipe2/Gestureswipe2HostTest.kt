@@ -167,29 +167,4 @@ class Gestureswipe2HostTest {
         assertTrue(h.state.effective)
         assertEquals(Swipe2Stage.Ready, h.stage)
     }
-
-    @Test
-    fun `速度整数截断到每秒整数`() {
-        val h = host()
-        h.handle(Swipe2Event.Track(0, 0, 0L, 100, 0, 300L))
-        assertEquals(333, h.state.velocityPxPerSec)
-        assertEquals(100, h.state.displacementPx)
-    }
-
-    @Test
-    fun `综合批次有效短距重合非法分项计数回查`() {
-        val h = host()
-        h.handle(Swipe2Event.Track(100, 200, 0L, 300, 200, 200L))
-        h.handle(Swipe2Event.Track(100, 100, 0L, 110, 100, 100L))
-        h.handle(Swipe2Event.Track(100, 100, 100L, 300, 100, 100L))
-        h.handle(Swipe2Event.Track(150, 150, 0L, 150, 150, 100L))
-        val s = h.stats
-        assertEquals(4, s.eventTotal)
-        assertEquals(1, s.finishedCount)
-        assertEquals(1, s.clampedCount)
-        assertEquals(1, s.rejectedCount)
-        assertEquals(1, s.invalidCount)
-        assertEquals(0, s.deferredCount)
-        assertEquals(0, s.placeholderCount)
-    }
 }

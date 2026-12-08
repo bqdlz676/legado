@@ -114,7 +114,7 @@ class ErrataCollationTest {
 
         assertInstanceOf(ErrataResult.Aligned::class.java, result)
         val aligned = result as ErrataResult.Aligned
-        assertEquals(emptyList<DiffSegment>(), aligned.diffs)
+        assertTrue(aligned.diffs.isEmpty())
         assertEquals(1, aligned.skipped.size)
         assertEquals("天地玄黄宇宙洪荒日月盈昃辰宿列张".length, aligned.skipped.first().baseLength)
         assertTrue(aligned.skipped.first().diffCharCount > 2)

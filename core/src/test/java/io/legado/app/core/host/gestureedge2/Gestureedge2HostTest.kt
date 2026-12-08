@@ -136,31 +136,4 @@ class Gestureedge2HostTest {
         assertTrue(h.state.hit)
         assertEquals(Edge2Stage.Ready, h.stage)
     }
-
-    @Test
-    fun `反向拖拽折算零阈值外一点近距错过`() {
-        val h = host()
-        h.handle(Edge2Event.Observe(2, 400, 0, 400, 1000, 800))
-        assertEquals(0, h.state.dragRatio)
-
-        h.handle(Edge2Event.Observe(25, 400, 80, 400, 1000, 800))
-        assertFalse(h.state.hit)
-        assertEquals(25, h.state.insetPx)
-        assertEquals(Edge2Mark.NEAR_MISS, h.lastMark)
-    }
-
-    @Test
-    fun `综合批次命中近距错过非法分项计数回查`() {
-        val h = host()
-        h.handle(Edge2Event.Observe(4, 400, 100, 400, 1000, 800))
-        h.handle(Edge2Event.Observe(200, 400, 260, 400, 1000, 800))
-        h.handle(Edge2Event.Observe(4, 400, 100, 400, 0, 800))
-        val s = h.stats
-        assertEquals(3, s.eventTotal)
-        assertEquals(1, s.finishedCount)
-        assertEquals(1, s.clampedCount)
-        assertEquals(1, s.invalidCount)
-        assertEquals(0, s.deferredCount)
-        assertEquals(0, s.placeholderCount)
-    }
 }

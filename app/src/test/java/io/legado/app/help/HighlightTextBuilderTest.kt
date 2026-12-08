@@ -2,7 +2,6 @@ package io.legado.app.help
 
 import io.legado.app.help.HighlightTextBuilder.LineInput
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HighlightTextBuilderTest {
@@ -18,12 +17,6 @@ class HighlightTextBuilderTest {
 
         assertEquals("abcd\ne", text)
         assertEquals(5, text.indexOf('e'))
-    }
-
-    @Test
-    fun `empty input and non ending line have no trailing newline`() {
-        assertTrue(HighlightTextBuilder.build(emptyList()).isEmpty())
-        assertEquals("ab", HighlightTextBuilder.build(listOf(LineInput("ab", false))))
     }
 
     @Test

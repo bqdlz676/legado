@@ -161,7 +161,7 @@ class ShelfSortHost {
 
     private fun rebuild() {
         missing = books.count { !hasValue(it) }
-        clamped = books.count { it.progress != null && (it.progress!! < 0f || it.progress!! > 1f) }
+        clamped = books.count { val p = it.progress; p != null && (p < 0f || p > 1f) }
         if (clamped > 0) recorder.recordClamped()
         val sorted = sortBooks()
         val next = when {
@@ -195,10 +195,16 @@ class ShelfSortHost {
     private fun comparatorFor(key: SortKey): Comparator<Indexed> = Comparator { a, b ->
         when (key) {
             SortKey.NAME -> compareCodePoints(a.book.name, b.book.name)
-            SortKey.RECENT_READ -> a.book.lastReadAt!!.compareTo(b.book.lastReadAt!!)
+            SortKey.RECENT_READ -> compareNullableLong(a.book.lastReadAt, b.book.lastReadAt)
             SortKey.PROGRESS -> clampedProgress(a.book).compareTo(clampedProgress(b.book))
-            SortKey.SIZE -> a.book.sizeBytes!!.compareTo(b.book.sizeBytes!!)
+            SortKey.SIZE -> compareNullableLong(a.book.sizeBytes, b.book.sizeBytes)
         }
+    }
+
+    /** 缺失项已在排序前滤到末尾；此处仅做防御性兜底，null 按相等处理。 */
+    private fun compareNullableLong(x: Long?, y: Long?): Int {
+        if (x == null || y == null) return 0
+        return x.compareTo(y)
     }
 
     private fun clampedProgress(book: SortableBook): Float {

@@ -123,7 +123,7 @@ class GlyphVariantsNormalizerTest {
         val part = partial(result)
         assertEquals("麒麟", part.text)
         assertEquals(listOf('麒', '麟'), part.unknown)
-        assertEquals(emptyList<GlyphVariantsNormalizer.GlyphMapping>(), part.mapping)
+        assertTrue(part.mapping.isEmpty())
     }
 
     @Test

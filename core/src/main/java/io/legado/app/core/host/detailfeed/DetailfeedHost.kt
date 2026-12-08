@@ -53,11 +53,7 @@ class DetailfeedHost {
     /** 降级置位：出现过钳制即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
-    /**
-     * 事件入口：每条事件先计入事件总数，再按封闭集合分发。
-     * 为什么事件收口在这一个分派：钳制、拒入、稳定排序与序号回填只此一处改内部流，
-     * 外部不就地增删条目，保证 Ready/Degraded/Empty/Failed 四态迁移与排序口径一致。
-     */
+    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: DetailfeedEvent): FeedSnapshot {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

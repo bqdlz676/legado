@@ -1,6 +1,7 @@
 package io.legado.app.core.host.silkfoldweight
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -79,7 +80,8 @@ class SilkfoldweightHostTest {
     fun `面积 NaN 清洗为零分不抛异常`() {
         val items = listOf(SilkfoldItem("X", Double.NaN, 5.0))
         val board = host.rank(items, WeightScheme.BALANCED)
-        assertTrue(board.all[0].scoreIsZero)
+        // 面积 NaN 清洗归 0、工时 5.0 归一 1.0，BALANCED 权重 0.5/0.5 → score=0.5，非零分
+        assertFalse(board.all[0].scoreIsZero)
         assertEquals(0.0, board.all[0].areaNorm, 1e-9)
     }
 

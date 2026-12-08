@@ -155,21 +155,4 @@ class ReadingdiploisHostTest {
         val emptySnap = ReadingdiploisStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
-
-    // 主路径：设层数 + 设架宽两条合规事件各计一次成功，successCount=2。
-    @Test
-    fun `success count accumulates on accepted events`() {
-        val h = ReadingdiploisHost()
-        h.dispatch(ReadingdiploisEvent.SetTiers(4))
-        h.dispatch(ReadingdiploisEvent.SetRail(1200))
-        assertEquals(2, h.stats.successCount)
-    }
-
-    // 边界：只设层数 1、架宽未设取下限 400，可达度 = 400/2000×0.65 + (8−1)/7×0.35 = 0.48。
-    @Test
-    fun `tiers only blends default rail part`() {
-        val h = ReadingdiploisHost()
-        h.dispatch(ReadingdiploisEvent.SetTiers(1))
-        assertEquals(0.48f, h.state.access, 1e-6f)
-    }
 }

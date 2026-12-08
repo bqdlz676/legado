@@ -14,13 +14,8 @@ data class ReaderMenuConfig(
     val more: List<String> = emptyList()
 ) {
 
-    /** 序列化为 JSON 落盘；菜单分区与顺序跨会话保留，不必每次重排。 */
     fun toJson(): String = gson.toJson(this)
 
-    /**
-     * 归一配置：剔除未知与重复项并保序；新动作默认进一级菜单。
-     * 为什么新动作进 primary：对齐初始全选口径；显式收进 more 的条目保留隐藏位置，不被新动作顶回一级。
-     */
     fun normalized(knownKeys: List<String> = ALL_KEYS): ReaderMenuConfig {
         val known = knownKeys.toHashSet()
         val seen = LinkedHashSet<String>()
@@ -61,13 +56,8 @@ data class ReaderMenuConfig(
             "help"
         )
 
-        /** 初始配置：全部动作进一级菜单，对齐首次使用时的菜单排布。 */
         fun default(): ReaderMenuConfig = ReaderMenuConfig(primary = ALL_KEYS)
 
-        /**
-         * 从 JSON 还原；空串/坏 JSON 回退默认。
-         * 为什么回退默认：偏好解析失败不能让菜单空白，缺省全选比空菜单更可用。
-         */
         fun fromJson(json: String?): ReaderMenuConfig {
             if (json.isNullOrBlank()) return default()
             val parsed = runCatching {

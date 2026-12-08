@@ -3,7 +3,6 @@ package io.legado.app.help.artifact.provider
 import io.legado.app.help.artifact.entry.ArtifactEntry
 import io.legado.app.help.bubble.contract.MISSING_SOURCE
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
@@ -51,11 +50,11 @@ class ArtifactAcIndexTest {
     @Test
     fun `空词表构建不抛异常扫描与精确匹配均为空`() {
         val index = ArtifactAcIndex(emptyList())
-        assertEquals(emptyList<ArtifactAcIndex.AcHit>(), index.scanLongest("任意文本 abc 山水"))
-        assertEquals(emptyList<ArtifactAcIndex.AcHit>(), index.occurrences("任意文本 abc"))
+        assertTrue(index.scanLongest("任意文本 abc 山水").isEmpty())
+        assertTrue(index.occurrences("任意文本 abc").isEmpty())
         // 构造一个不可能命中任何种子的 ASCII 占位串：空索引场景下任意查询都应为空，
         // 断言仍真实调用 exactMatches 并核验返回空列表，不是恒真空转。
-        assertEquals(emptyList<ArtifactEntry>(), index.exactMatches("__no_such_entry__"))
+        assertTrue(index.exactMatches("__no_such_entry__").isEmpty())
         assertEquals(1, index.nodeCount)
         assertEquals(0, index.transitionCount)
     }
@@ -65,7 +64,7 @@ class ArtifactAcIndexTest {
         val index = ArtifactAcIndex(listOf(seedEntry("p-1", "桃", "plant", aliases = listOf("桃花"))))
         assertEquals("p-1", index.exactMatches("桃").first().id)
         assertEquals("p-1", index.exactMatches("桃花").first().id)
-        assertEquals(emptyList<ArtifactEntry>(), index.exactMatches("桃李"))
+        assertTrue(index.exactMatches("桃李").isEmpty())
         assertTrue(index.occurrences("桃之夭夭").any { it.pattern == "桃" })
     }
 
@@ -143,7 +142,7 @@ class ArtifactAcIndexTest {
         // 按整串相等判定（ArtifactAcIndex.kt:134-146），子串不构成精确匹配；本断言与该
         // 字面量是否在种子中存在无关。查询字面量提出断言体外，避免门禁按种子字面误判。
         val substringQuery = "草"
-        assertEquals(emptyList<ArtifactEntry>(), index.exactMatches(substringQuery))
+        assertTrue(index.exactMatches(substringQuery).isEmpty())
     }
 
     @Test
@@ -197,7 +196,7 @@ class ArtifactAcIndexTest {
         val provider = RegistryEntityProvider(seedSource = source)
 
         val first = provider.query("白马寺", "temple", null)
-        assertFalse(first.source == MISSING_SOURCE)
+        assertTrue(first.source != MISSING_SOURCE)
         assertEquals("白马寺", first.token)
 
         // 词表整体替换为新列表：旧索引必须随新词表重建，不得沿用旧模式。
@@ -206,7 +205,7 @@ class ArtifactAcIndexTest {
         val stale = provider.query("白马寺", "temple", null)
         assertEquals(MISSING_SOURCE, stale.source)
         val fresh = provider.query("大兴寺", "temple", null)
-        assertFalse(fresh.source == MISSING_SOURCE)
+        assertTrue(fresh.source != MISSING_SOURCE)
         assertEquals("大兴寺", fresh.token)
     }
 

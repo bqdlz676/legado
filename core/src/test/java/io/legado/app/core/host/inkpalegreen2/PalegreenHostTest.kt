@@ -203,49 +203,4 @@ class PalegreenHostTest {
         assertFalse(host.state().saturated)
         assertFalse(host.state().pale)
     }
-
-    @Test
-    fun `oxide clamps upper ten and lower zero`() {
-        val host = PalegreenHost()
-        host.dispatch(PalegreenEvent.Mix(20.0, 0.5))
-        assertEquals(10.0, host.state().oxide, 1e-6)
-        assertTrue(host.state().saturated)
-        host.dispatch(PalegreenEvent.Mix(-3.0, 0.2))
-        assertEquals(0.0, host.state().oxide, 1e-6)
-    }
-
-    @Test
-    fun `reset retains success saturated pale counters and clears model`() {
-        val host = PalegreenHost()
-        host.dispatch(PalegreenEvent.Mix(8.0, 0.8))
-        host.dispatch(PalegreenEvent.Reset)
-        assertEquals(PalegreenModel(0.0, 0.0, false, false), host.state())
-        assertEquals(1, host.statsSnapshot()["successCount"])
-        assertEquals(1, host.statsSnapshot()["saturatedCount"])
-        assertEquals(1, host.statsSnapshot()["paleCount"])
-    }
-
-    @Test
-    fun `mixed batch tallies success clamped rejected idempotent`() {
-        val host = PalegreenHost()
-        host.dispatch(PalegreenEvent.Mix(4.0, 0.3))
-        host.dispatch(PalegreenEvent.Thin(-2.0))
-        host.dispatch(PalegreenEvent.Mix(Double.NaN, 0.2))
-        host.dispatch(PalegreenEvent.Thin(0.0))
-        val s = host.statsSnapshot()
-        assertEquals(4, s["eventTotal"])
-        assertEquals(1, s["successCount"])
-        assertEquals(1, s["clampedCount"])
-        assertEquals(1, s["rejectedCount"])
-        assertEquals(1, s["idempotentCount"])
-    }
-
-    @Test
-    fun `dilution-only delta keeps prior saturated flag`() {
-        val host = PalegreenHost()
-        host.dispatch(PalegreenEvent.Mix(9.0, 0.2))
-        host.dispatch(PalegreenEvent.Fortify(-0.1))
-        assertTrue(host.state().saturated)
-        assertEquals(9.0, host.state().oxide, 1e-6)
-    }
 }

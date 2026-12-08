@@ -19,10 +19,7 @@ object BottomBarSkinFormat {
     /** 允许的图片后缀(小写,不含点) */
     val IMAGE_EXTS = listOf("png", "jpg", "jpeg", "webp", "bmp", "gif", "svg")
 
-    /**
-     * 文件名是否是允许的图片(按后缀,大小写不敏感;先取 basename 再判扩展名)。
-     * 为什么先剥路径再判后缀：目录路径里可能含点号，白名单后缀只认 basename 末尾，避免误判。
-     */
+    /** 文件名是否是允许的图片(按后缀,大小写不敏感;先取 basename 再判扩展名) */
     fun isImageName(name: String): Boolean {
         val file = name.substringAfterLast('/').substringAfterLast('\\').lowercase()
         val ext = file.substringAfterLast('.', "")
@@ -31,10 +28,7 @@ object BottomBarSkinFormat {
 
     data class Entry(val slot: String, val selected: Boolean)
 
-    /**
-     * 解析条目名 -> 槽位+状态; 非图片/非法/未知槽位返回 null。供智能预填用。
-     * 为什么只认 _selected/_normal 与 4 个映射槽位：其余文件名不预填，避免把无关图片错配到底栏。
-     */
+    /** 解析条目名 -> 槽位+状态; 非图片/非法/未知槽位返回 null。供智能预填用。 */
     fun parseEntryName(name: String): Entry? {
         val file = name.substringAfterLast('/').substringAfterLast('\\').lowercase()
         val dot = file.lastIndexOf('.')
@@ -52,10 +46,7 @@ object BottomBarSkinFormat {
         return Entry(slot, selected)
     }
 
-    /**
-     * 生成不冲突的皮肤名: 重名追加 " (2)"、" (3)" …
-     * 为什么序号从 2 起：1 留给原名，重名时先截主干再挂序号，保证挂完序号仍在长度/字节上限内。
-     */
+    /** 生成不冲突的皮肤名: 重名追加 " (2)"、" (3)" … */
     fun uniqueName(desired: String, existing: Collection<String>): String {
         val base = sanitize(desired)
         if (base !in existing) return base
@@ -73,10 +64,7 @@ object BottomBarSkinFormat {
         }
     }
 
-    /**
-     * 去掉文件系统非法字符, 作为目录名; 空白回退 "skin"。
-     * 为什么剥首尾点：防止清洗结果成为隐藏文件或穿越路径；清洗后全空才回退默认名。
-     */
+    /** 去掉文件系统非法字符, 作为目录名; 空白回退 "skin" */
     fun sanitize(name: String): String {
         val cleaned = name.replace(invalidFileChars, "_")
             .trim()
@@ -87,10 +75,6 @@ object BottomBarSkinFormat {
         return truncated.ifBlank { "skin" }
     }
 
-    /**
-     * 校验皮肤目录名：与 [sanitize] 结果互校。
-     * 为什么互校：路径穿越、控制符、点开头隐藏名、超长名即便手工传入也一律拒收。
-     */
     fun isValidSkinName(name: String): Boolean {
         return name.isNotBlank() &&
             name.codePointCount(0, name.length) <= MAX_SKIN_NAME_LENGTH &&
@@ -99,10 +83,6 @@ object BottomBarSkinFormat {
             name == sanitize(name)
     }
 
-    /**
-     * 清洗图集图片名：只留 basename 与合法图片后缀，非法字符替换为下划线。
-     * 为什么按码点与字节双限截断：CJK 与 emoji 占多字节，单按字符数截可能超出文件名字节上限。
-     */
     fun sanitizeImageName(name: String): String? {
         val base = name.substringAfterLast('/').substringAfterLast('\\')
         val dot = base.lastIndexOf('.')
@@ -122,10 +102,6 @@ object BottomBarSkinFormat {
         return "$stem$suffix".takeIf { stem.isNotEmpty() }
     }
 
-    /**
-     * 在扩展名前挂序号后缀；挂后缀前先给后缀与扩展名预留长度。
-     * 为什么预留：否则截断主干时可能把扩展名挤掉，导致落盘后后缀失效。
-     */
     internal fun addImageNameSuffix(name: String, suffix: String): String {
         val dot = name.lastIndexOf('.')
         require(dot > 0) { "invalid image name" }

@@ -44,7 +44,7 @@ class GardeniablankHost {
 
     private var configured: Boolean = false
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发；归因结论在此收口，避免旁路直接改状态。 */
+    /** 事件入口。 */
     fun dispatch(event: BlankEvent): BlankResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
