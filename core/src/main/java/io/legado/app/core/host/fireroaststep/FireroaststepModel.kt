@@ -51,7 +51,7 @@ data class FireroaststepResult(
 )
 
 /** 一批落阶记录的汇总：分阶计数、各阶均温、边界命中次数、参考时长合计。 */
-data class FireroaststepStats(
+data class FireroaststepStatsSummary(
     val total: Int,
     val errorCount: Int,
     val stageCounts: Map<Int, Int>,

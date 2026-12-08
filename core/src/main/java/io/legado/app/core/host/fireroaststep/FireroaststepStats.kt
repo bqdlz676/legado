@@ -7,7 +7,7 @@ package io.legado.app.core.host.fireroaststep
 class FireroaststepStats {
 
     /** 汇总一批落阶结果；空列表返回全零统计。 */
-    fun summarize(results: List<FireroaststepResult>): FireroaststepStats {
+    fun summarize(results: List<FireroaststepResult>): FireroaststepStatsSummary {
         val total = results.size
         val valid = results.filter { it.errorCode == FireroaststepConst.OK }
         val errors = results.size - valid.size
@@ -23,7 +23,7 @@ class FireroaststepStats {
         val cold = valid.count { it.temperatureC <= FireroaststepConst.COLD_LIMIT_C }
         val hot = valid.count { it.temperatureC > FireroaststepConst.HOT_LIMIT_C }
 
-        return FireroaststepStats(
+        return FireroaststepStatsSummary(
             total = total,
             errorCount = errors,
             stageCounts = stageCounts,
