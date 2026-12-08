@@ -122,4 +122,22 @@ class SyncpushHostTest {
         assertFalse(h.state.packed)
         assertEquals(PushStage.Empty, h.stage)
     }
+
+    // 主路径：条目时刻与基线同为 0L 等号，视为已同步，不进待推。
+    @Test
+    fun `zero modified equal lastSynced counts synced`() {
+        val h = host()
+        pack(h, listOf(PushEntry("a", 0L, "x")), lastSyncedMs = 0L, nowMs = 0L)
+        assertEquals(0, h.state.totalPending)
+        assertEquals(1, h.state.alreadySynced)
+    }
+
+    // 边界：基线 0L 等号下限，条目 5L 晚于基线，进待推新增。
+    @Test
+    fun `zero lastSynced newer entry pending`() {
+        val h = host()
+        pack(h, listOf(PushEntry("a", 5L, "x")), lastSyncedMs = 0L, nowMs = 0L)
+        assertEquals(1, h.state.totalPending)
+        assertEquals(1, h.stats.newCount)
+    }
 }

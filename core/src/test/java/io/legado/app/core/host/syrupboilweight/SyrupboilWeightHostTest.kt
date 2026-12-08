@@ -152,4 +152,22 @@ class SyrupboilWeightHostTest {
         val result = SyrupboilWeightHost.rank(batches, SyrupboilScheme.BALANCED, 10)
         assertEquals(1, result.ranks.size)
     }
+
+    // 主路径：TopK 取 1 为合法下限等号，榜单只留首名一条。
+    @Test
+    fun `topK one lower bound returns single`() {
+        val batches = listOf(batch("a", 0.5, 2.0), batch("b", 0.6, 3.0))
+        val result = SyrupboilWeightHost.rank(batches, SyrupboilScheme.BALANCED, 1)
+        assertEquals(1, result.topK.size)
+        assertEquals(2, result.ranks.size)
+    }
+
+    // 边界：出糖与耗柴同为 0.0 等号非负下限，合法入排，得分非负有限。
+    @Test
+    fun `zero yield and cost accepted lower bound`() {
+        val batches = listOf(batch("z", 0.0, 0.0))
+        val result = SyrupboilWeightHost.rank(batches, SyrupboilScheme.BALANCED, 10)
+        assertEquals(1, result.ranks.size)
+        assertTrue(result.ranks.first().score >= 0.0)
+    }
 }

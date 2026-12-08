@@ -155,4 +155,28 @@ class TallowBlankHostTest {
         assertEquals(TallowBlankModel.FALLBACK_DIAMETER, d, 1.0e-12)
         assertEquals(TallowBlankModel.FALLBACK_APERTURE, a, 1.0e-12)
     }
+
+    // 主路径：三项恰为下限 1e-9 等号，不判极微，正常收口不兜底。
+    @Test
+    fun minDimensionEqualValidNormal() {
+        val model = host.guard(
+            TallowBlankModel.MIN_DIM_MM,
+            TallowBlankModel.MIN_DIM_MM,
+            TallowBlankModel.MIN_DIM_MM
+        )
+        assertEquals(BlankCase.OK, model.caseTag)
+        assertFalse(model.recovered)
+    }
+
+    // 边界：三项恰为上限 1e6 等号，不判极巨，正常收口不兜底。
+    @Test
+    fun maxDimensionEqualValidNormal() {
+        val model = host.guard(
+            TallowBlankModel.MAX_DIM_MM,
+            TallowBlankModel.MAX_DIM_MM,
+            TallowBlankModel.MAX_DIM_MM
+        )
+        assertEquals(BlankCase.OK, model.caseTag)
+        assertFalse(model.recovered)
+    }
 }
