@@ -162,4 +162,46 @@ class FlapwidthHostTest {
         val emptySnap = FlapwidthStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `综合批次分项计数快照键与打点时间戳`() {
+        val h = FlapwidthHost()
+        h.dispatch(FlapwidthEvent.SetThickness(10, 2, 1000L))
+        h.dispatch(FlapwidthEvent.SetThickness(70, 2, 1001L))
+        h.dispatch(FlapwidthEvent.SetThickness(0, 2, 1002L))
+        h.dispatch(FlapwidthEvent.SetThickness(10, 2, 1003L))
+        h.dispatch(FlapwidthEvent.SetThickness(10, 0, 1004L))
+        val s = h.stats
+        assertEquals(5, s.eventTotal)
+        assertEquals(2, s.successCount)
+        assertEquals(1, s.widenCount)
+        assertEquals(1, s.idempotentCount)
+        assertEquals(1, s.failedCount)
+        assertEquals(0, s.rejectedCount)
+        assertEquals(1003L, s.lastSeenMs)
+        val snap = s.snapshot()
+        assertEquals(7, snap.size)
+        assertTrue(snap.containsKey("eventTotal"))
+        assertTrue(snap.containsKey("widenCount"))
+        assertTrue(snap.containsKey("idempotentCount"))
+    }
+
+    @Test
+    fun `脊厚阈值恰六十触发复位保留计数挡回不改时间戳`() {
+        val h = FlapwidthHost()
+        h.dispatch(FlapwidthEvent.SetThickness(60, 2, 2000L))
+        assertTrue(h.state.bySpine)
+        assertTrue(h.state.widen)
+        h.dispatch(FlapwidthEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(1, h.stats.successCount)
+        assertEquals(2000L, h.stats.lastSeenMs)
+
+        val h2 = FlapwidthHost()
+        h2.dispatch(FlapwidthEvent.SetThickness(10, 0, 3000L))
+        h2.dispatch(FlapwidthEvent.SetThickness(10, 2, 3001L))
+        assertEquals(1, h2.stats.rejectedCount)
+        assertEquals(FlapwidthStage.Failed, h2.stage)
+        assertEquals(0L, h2.stats.lastSeenMs)
+    }
 }

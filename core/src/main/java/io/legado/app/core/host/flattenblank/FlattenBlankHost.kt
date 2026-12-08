@@ -41,6 +41,7 @@ class FlattenBlankHost {
      * 判定空态。
      * 非法条件：压力越界（小于 0 或大于 1000），或温度、页数为负 → PressureIllegal 记 Failed；
      * 温度为 0 → TempZero；页数为 0 → PagesZero；其余 → None 记 Ready。
+     * 优先级自上而下先命中先归，避免同一组入参被多类同时认领、文案键互相打架。
      */
     fun classify(temperature: Int, pages: Int, pressure: Int): FlattenBlankModel {
         val illegal = pressure < 0 || pressure > maxPressure || temperature < 0 || pages < 0
