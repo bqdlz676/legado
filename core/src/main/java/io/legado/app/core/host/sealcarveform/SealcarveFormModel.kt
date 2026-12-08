@@ -24,6 +24,15 @@ const val FORM_CHARS_MIN = 1
 /** 字数上限：边框与章法所能容纳的排字上限，超出归多面印。 */
 const val FORM_CHARS_MAX = 120
 
+/** 名章字数上限：≤2 字为名章。 */
+const val FORM_NAME_CHARS_MAX = 2
+
+/** 闲章字数上限：≤6 字为闲章。 */
+const val FORM_LEISURE_CHARS_MAX = 6
+
+/** 压角章字数上限：≤12 字为压角章，超出归丛印。 */
+const val FORM_CORNER_CHARS_MAX = 12
+
 /** 边框宽占边长的基准比例。为什么取 0.08：汉印边框约为字面宽的一成，留出章法呼吸。 */
 const val FORM_BORDER_RATIO = 0.08
 

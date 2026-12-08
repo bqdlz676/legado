@@ -15,8 +15,8 @@ class SickleStepHost {
     fun classify(intensity: Double): SickleStepResult {
         when {
             !intensity.isFinite() -> return SickleStepResult(null, intensity, "指数非有限值", SickleStepError.ERR_NAN)
-            intensity < 0.0 -> return SickleStepResult(null, intensity, "强度为负", SickleStepError.ERR_LOW)
-            intensity > 100.0 -> return SickleStepResult(null, intensity, "强度超出上限", SickleStepError.ERR_HIGH)
+            intensity < SickleStepBoundary.MIN -> return SickleStepResult(null, intensity, "强度为负", SickleStepError.ERR_LOW)
+            intensity > SickleStepBoundary.MAX -> return SickleStepResult(null, intensity, "强度超出上限", SickleStepError.ERR_HIGH)
             else -> {
                 val level = SickleStepLevel.values().firstOrNull { it.accepts(intensity) }
                 return if (level == null) {
@@ -55,7 +55,7 @@ class SickleStepHost {
 
     /** 校验指数是否在量程内，供上层预检使用；不落阶只判合法。 */
     fun isValid(intensity: Double): Boolean {
-        return intensity.isFinite() && intensity >= 0.0 && intensity <= 100.0
+        return intensity.isFinite() && intensity >= SickleStepBoundary.MIN && intensity <= SickleStepBoundary.MAX
     }
 
     /** 阶别区间中点：用于在档内取代表强度，破土中点同样按闭区间算。 */

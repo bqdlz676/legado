@@ -33,11 +33,11 @@ class BellowsstepHost(
     }
 
     /**
-     * 入参校验：先拦 NaN 再拦负值。
-     * 为什么 NaN 先判：NaN 与任何数比较都为 false，先判 `< 0` 会漏网，NaN 落阶会把边界比较全部带偏。
+     * 入参校验：先拦非有限（NaN / ±Inf）再拦负值。
+     * 为什么非有限先判：NaN、±Inf 与任何数比较都为 false 或越界，先判 `< 0` 会漏网，Inf 落阶会顶到最高档，把边界比较全部带偏。
      */
     private fun validate(force: Double): StepErrorCode {
-        if (force.isNaN()) return StepErrorCode.FORCE_NAN
+        if (!force.isFinite()) return StepErrorCode.FORCE_NAN
         if (force < 0.0) return StepErrorCode.FORCE_NEGATIVE
         return StepErrorCode.OK
     }

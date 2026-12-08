@@ -35,13 +35,13 @@ data class FormGrid(
             return heights.all { it.size == cols }
         }
 
-    /** 有效（非 NaN）高程点数量；缺测点在坡度/走向计算中跳过，而不是按零米折算。 */
+    /** 有效（有限）高程点数量；缺测点在坡度/走向计算中跳过，而不是按零米折算。 */
     val validCount: Int
-        get() = heights.flatten().count { !it.isNaN() }
+        get() = heights.flatten().count { it.isFinite() }
 
     /** 缺测点数量；与有效点之和应等于总单元数，供自检核对守恒。 */
     val nanCount: Int
-        get() = heights.flatten().count { it.isNaN() }
+        get() = heights.flatten().count { !it.isFinite() }
 
     /** 总单元数（含缺测）；空表记零。 */
     val cellCount: Int
@@ -60,7 +60,7 @@ data class FormGrid(
             val line = heights.getOrNull(r) ?: continue
             for (c in 0 until cols) {
                 val h = line.getOrNull(c) ?: Double.NaN
-                if (!h.isNaN()) out.add(FormCell(r, c, h))
+                if (h.isFinite()) out.add(FormCell(r, c, h))
             }
         }
         return out

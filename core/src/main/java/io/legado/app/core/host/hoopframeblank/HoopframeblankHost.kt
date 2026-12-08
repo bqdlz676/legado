@@ -132,8 +132,13 @@ class HoopframeblankHost {
                 if (spacing > 0.0) spacing else DEFAULT_SPACING,
                 if (thread > 0.0) thread else DEFAULT_THREAD,
             )
-            BlankReason.ZERO_SPACING -> Quad(width, height, DEFAULT_SPACING, if (thread > 0.0) thread else DEFAULT_THREAD)
-            BlankReason.NEGATIVE_THREAD -> Quad(width, height, spacing, DEFAULT_THREAD)
+            BlankReason.ZERO_SPACING -> Quad(
+                clampMax(width),
+                clampMax(height),
+                DEFAULT_SPACING,
+                if (thread > 0.0) clampMax(thread) else DEFAULT_THREAD,
+            )
+            BlankReason.NEGATIVE_THREAD -> Quad(clampMax(width), clampMax(height), clampMax(spacing), DEFAULT_THREAD)
             BlankReason.ALL_NAN -> Quad(DEFAULT_GROUND, DEFAULT_GROUND, DEFAULT_SPACING, DEFAULT_THREAD)
             BlankReason.EXTREME_LARGE -> Quad(
                 clampMax(width),

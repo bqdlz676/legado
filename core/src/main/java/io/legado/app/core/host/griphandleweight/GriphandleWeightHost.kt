@@ -121,11 +121,11 @@ object GriphandleWeightHost {
         return items.filter { it.safetyLoadN < GriphandleWeightLimits.WEAK_LOAD_N }.map { it.id }
     }
 
-    /** 校验：空批次先拦；再逐件查 NaN 与负值。NaN 必须先于大小比较判断，避免比较失真。 */
+    /** 校验：空批次先拦；再逐件查非有限值与负值。非有限必须先于大小比较判断，避免比较失真。 */
     private fun validate(items: List<GriphandleWeightItem>): String? {
         if (items.isEmpty()) return GriphandleWeightCodes.ERR_EMPTY
         for (item in items) {
-            if (item.safetyLoadN.isNaN() || item.laborHours.isNaN()) {
+            if (!item.safetyLoadN.isFinite() || !item.laborHours.isFinite()) {
                 return GriphandleWeightCodes.ERR_NAN
             }
             if (item.safetyLoadN < 0.0 || item.laborHours < 0.0) {

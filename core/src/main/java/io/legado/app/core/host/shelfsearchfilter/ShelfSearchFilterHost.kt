@@ -124,7 +124,7 @@ class ShelfSearchFilterHost {
         FilterKind.ALL -> true
         FilterKind.UNREAD -> row.progress == 0
         FilterKind.READING -> row.progress in 1..99
-        FilterKind.FINISHED -> row.progress >= 100
+        FilterKind.FINISHED -> row.progress >= FilterState.PROGRESS_FINISHED
         FilterKind.AUTHOR -> true
     }
 

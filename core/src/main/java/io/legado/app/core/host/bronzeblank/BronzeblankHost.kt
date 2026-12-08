@@ -41,7 +41,7 @@ class BronzeblankHost {
             bellyDepth = 0.0,
             legHeight = settledLeg,
             kind = BlankKind.ZERO_BELLY,
-            normalized = rim.isNaN() || leg.isNaN() || rim <= 0.0 || leg <= 0.0,
+            normalized = !rim.isFinite() || !leg.isFinite() || rim <= 0.0 || leg <= 0.0,
             note = "腹深登记为零，按无腹残件占位"
         )
     }
@@ -141,25 +141,25 @@ class BronzeblankHost {
         )
     }
 
-    /** 数值归一：NaN 回默认，非正回默认，正值保留，供单值与零腹深分支复用。 */
+    /** 数值归一：非有限（NaN / ±Inf）回默认，非正回默认，正值保留，供单值与零腹深分支复用。 */
     private fun settle(value: Double, default: Double): Double {
-        if (value.isNaN() || value <= 0.0) {
+        if (!value.isFinite() || value <= 0.0) {
             return default
         }
         return value
     }
 
-    /** 上限钳制：NaN 回默认，超过上限记上限，其余保留。 */
+    /** 上限钳制：非有限（NaN / ±Inf）回默认，超过上限记上限，其余保留。 */
     private fun clampUpper(value: Double): Double {
-        if (value.isNaN()) {
+        if (!value.isFinite()) {
             return BLANK_DEFAULT_RIM
         }
         return if (value > BLANK_MAX_MM) BLANK_MAX_MM else value
     }
 
-    /** 下限钳制：NaN 与负值回下限，低于下限记下限，其余保留。 */
+    /** 下限钳制：非有限（NaN / ±Inf）与负值回下限，低于下限记下限，其余保留。 */
     private fun clampLower(value: Double): Double {
-        if (value.isNaN() || value <= 0.0) {
+        if (!value.isFinite() || value <= 0.0) {
             return BLANK_MIN_MM
         }
         return if (value < BLANK_MIN_MM) BLANK_MIN_MM else value

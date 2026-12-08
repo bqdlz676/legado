@@ -90,7 +90,7 @@ class ScaledepthHost {
         val reliefHeight = e.pressDepth
         val margin = e.scaleThickness - e.pressDepth
         val percent = (e.pressDepth.toLong() * 100 / e.scaleThickness).toInt()
-        val threshold = (e.scaleThickness.toLong() * 3 / 4).toInt()
+        val threshold = (e.scaleThickness.toLong() * TOO_DEEP_NUM / TOO_DEEP_DEN).toInt()
         val tooDeep = e.pressDepth > threshold
         val suggestedDepth = if (tooDeep) threshold else e.pressDepth
         state = DepthResult(
@@ -168,5 +168,11 @@ class ScaledepthHost {
 
         /** 压穿鳞厚原因码。 */
         const val CODE_PRESS_THROUGH = 2
+
+        /** 过深比例分子：压深 > 鳞厚 × 3/4 判过深。 */
+        const val TOO_DEEP_NUM = 3
+
+        /** 过深比例分母。 */
+        const val TOO_DEEP_DEN = 4
     }
 }

@@ -61,8 +61,8 @@ class MeniscusHost {
         // 守卫口径：edge/depth 本次都被改写，才回读对应 flag；未改写字段保留旧值。
         val edgeSet = true
         val depthSet = true
-        val ragged = if (edgeSet) newEdge > 180 else model.ragged
-        val brimming = if (depthSet) newDepth >= 80 else model.brimming
+        val ragged = if (edgeSet) newEdge > EDGE_RAGGED_MIN else model.ragged
+        val brimming = if (depthSet) newDepth >= DEPTH_BRIM_MIN else model.brimming
         commit(MeniscusModel(newEdge, newDepth, ragged, brimming), clamped)
     }
 
@@ -82,8 +82,8 @@ class MeniscusHost {
         // edge 本次未改写，ragged 必须保留旧值；depth 改写后才回读 brimming。
         val edgeSet = false
         val depthSet = true
-        val ragged = if (edgeSet) newEdge > 180 else model.ragged
-        val brimming = if (depthSet) newDepth >= 80 else model.brimming
+        val ragged = if (edgeSet) newEdge > EDGE_RAGGED_MIN else model.ragged
+        val brimming = if (depthSet) newDepth >= DEPTH_BRIM_MIN else model.brimming
         commit(MeniscusModel(model.edge, newDepth, ragged, brimming), clamped)
     }
 
@@ -103,8 +103,8 @@ class MeniscusHost {
         // 同 Raise：edge 未改写，ragged 保留旧值。
         val edgeSet = false
         val depthSet = true
-        val ragged = if (edgeSet) newEdge > 180 else model.ragged
-        val brimming = if (depthSet) newDepth >= 80 else model.brimming
+        val ragged = if (edgeSet) newEdge > EDGE_RAGGED_MIN else model.ragged
+        val brimming = if (depthSet) newDepth >= DEPTH_BRIM_MIN else model.brimming
         commit(MeniscusModel(model.edge, newDepth, ragged, brimming), clamped)
     }
 
@@ -134,6 +134,12 @@ class MeniscusHost {
     private fun scorePermille(): Int = floor(score() * 10000.0 + 0.5).toInt()
 
     companion object {
+        /** 破烂门槛：边沿超过此值记 ragged。 */
+        const val EDGE_RAGGED_MIN = 180
+
+        /** 满溢门槛：深度达到此值记 brimming。 */
+        const val DEPTH_BRIM_MIN = 80
+
         /** 空基线宿主。 */
         val Empty = MeniscusHost()
     }

@@ -58,7 +58,7 @@ class RavineWeightHost {
         for (r in 0 until grid.rows) {
             for (c in 0 until grid.cols) {
                 val h = grid.at(r, c)
-                if (h.isNaN()) continue
+                if (!h.isFinite()) continue
                 if (!isPeak(grid, r, c, h)) continue
                 val (volume, slope, neighbors) = neighborhood(grid, r, c, h)
                 out.add(PeakBody(id, r, c, h, volume, slope, neighbors))
@@ -73,7 +73,7 @@ class RavineWeightHost {
             for (dc in -1..1) {
                 if (dr == 0 && dc == 0) continue
                 val n = grid.at(r + dr, c + dc)
-                if (!n.isNaN() && h <= n) return false
+                if (n.isFinite() && h <= n) return false
             }
         }
         return true
@@ -92,7 +92,7 @@ class RavineWeightHost {
             for (dc in -1..1) {
                 if (dr == 0 && dc == 0) continue
                 val n = grid.at(r + dr, c + dc)
-                if (n.isNaN()) continue
+                if (!n.isFinite()) continue
                 neighbors += 1
                 volume += maxOf(0.0, h - n)
                 slopeSum += abs(h - n)

@@ -57,7 +57,7 @@ class CurdlewHost {
      */
     private fun isValidRecord(r: CurdlewRecord): Boolean {
         if (r.batchId.isBlank()) return false
-        if (r.yieldRate.isNaN() || r.fuelKg.isNaN()) return false
+        if (!r.yieldRate.isFinite() || !r.fuelKg.isFinite()) return false
         if (r.yieldRate < 0.0 || r.fuelKg < 0.0) return false
         return true
     }
@@ -104,7 +104,7 @@ class CurdlewHost {
      */
     fun bandOf(score: Double): CurdlewBandResult {
         val code = when {
-            score.isNaN() -> CurdlewBand.C
+            !score.isFinite() -> CurdlewBand.C
             score >= CurdlewBand.A_MIN -> CurdlewBand.A
             score >= CurdlewBand.B_MIN -> CurdlewBand.B
             else -> CurdlewBand.C

@@ -1,5 +1,8 @@
 package io.legado.app.core.host.pagemini
 
+/** 进度条量程：游标刻度折算到 0–1000，超出按此值夹紧。 */
+const val PROGRESS_MAX = 1000
+
 /** 迷你进度条快照：游标 0–1000 位置与各章边界在条上的刻度位置列表。 */
 data class MiniState(
     val configured: Boolean,

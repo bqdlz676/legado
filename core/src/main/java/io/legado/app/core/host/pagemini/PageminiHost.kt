@@ -47,7 +47,7 @@ class PageminiHost {
         var cur = current
         if (cur < 0) { cur = 0; clamped = true }
         if (cur > total) { cur = total; clamped = true }
-        val thumb = cur * 1000 / total
+        val thumb = cur * PROGRESS_MAX / total
         val marks = ArrayList<Int>()
         var dropped = 0
         var cumulative = 0
@@ -57,8 +57,8 @@ class PageminiHost {
                 continue
             }
             cumulative += pages
-            val raw = cumulative * 1000 / total
-            marks.add(if (raw > 1000) 1000 else raw)
+            val raw = cumulative * PROGRESS_MAX / total
+            marks.add(if (raw > PROGRESS_MAX) PROGRESS_MAX else raw)
         }
         val degraded = clamped || dropped > 0
         state = MiniState(true, thumb, marks.toList(), marks.size)

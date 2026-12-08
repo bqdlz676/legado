@@ -74,6 +74,18 @@ data class PanelEntry(
         /** 停读天数上限，超出按上限计。 */
         const val MAX_IDLE: Int = 365
 
+        /** 闲置达此天数判 IDLE。 */
+        const val IDLE_DAYS_IDLE: Int = 14
+
+        /** 未读达此数判 HIGH。 */
+        const val HIGH_UNREAD: Int = 5
+
+        /** 闲置达此天数判 HIGH。 */
+        const val IDLE_DAYS_HIGH: Int = 7
+
+        /** 闲置达此天数判 NORMAL。 */
+        const val IDLE_DAYS_NORMAL: Int = 3
+
         /** 空条目：无书、低优先、无动作。 */
         val Empty: PanelEntry = PanelEntry(
             bookKey = "",

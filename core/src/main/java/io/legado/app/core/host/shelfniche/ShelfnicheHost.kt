@@ -163,6 +163,10 @@ class ShelfnicheHost {
         if (!depthKnown) {
             return reject()
         }
+        if (w.isNaN() || w.isInfinite()) {
+            fail("龛宽非有限值：$w")
+            return state
+        }
         widthKnown = true
 
         // 判据⑤：连续同宽同深幂等，早退不改状态。

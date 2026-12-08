@@ -29,6 +29,15 @@ class GiltblankHost {
                 nowMs = input.nowMs,
             )
         }
+        if (input.thickness < 0 || input.passes < 0) {
+            stats = stats.copy(failedCount = stats.failedCount + 1)
+            return BlankResult.Failed(
+                code = CODE_DIMENSION_ILLEGAL,
+                reasonKey = KEY_DIMENSION_NEG,
+                suggestionKey = SUG_CHECK_DIMENSION,
+                nowMs = input.nowMs,
+            )
+        }
         if (input.thickness == 0) {
             stats = stats.copy(
                 emptyCount = stats.emptyCount + 1,
@@ -116,7 +125,11 @@ class GiltblankHost {
         /** 压力非法错误码。 */
         const val CODE_PRESSURE_ILLEGAL = 1
 
+        /** 书厚 / 遍数为负错误码。 */
+        const val CODE_DIMENSION_ILLEGAL = 2
+
         const val KEY_PRESSURE_ILLEGAL = "gilt.blank.pressure_illegal"
+        const val KEY_DIMENSION_NEG = "gilt.blank.dimension_negative"
         const val KEY_THICK_ZERO = "gilt.blank.thick_zero"
         const val KEY_PASS_ZERO = "gilt.blank.pass_zero"
         const val KEY_OVERSTOCK = "gilt.blank.overstock"
@@ -124,6 +137,7 @@ class GiltblankHost {
         const val KEY_OK_BODY = "gilt.blank.ok_body"
 
         const val SUG_PICK_PRESSURE = "gilt.blank.sug_pick_pressure"
+        const val SUG_CHECK_DIMENSION = "gilt.blank.sug_check_dimension"
         const val SUG_ADD_BOARD = "gilt.blank.sug_add_board"
         const val SUG_ADD_PASS = "gilt.blank.sug_add_pass"
         const val SUG_REDUCE = "gilt.blank.sug_reduce"

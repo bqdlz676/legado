@@ -59,7 +59,7 @@ enum class WeightError {
     NO_PEAK
 }
 
-/** 权重输入网格：行列与二维表一致；NaN 视为缺测，邻域计算时跳过。 */
+/** 权重输入网格：行列与二维表一致；NaN 与 ±Inf 视为缺测，邻域计算时跳过。 */
 data class WeightGrid(
     val rows: Int,
     val cols: Int,
@@ -75,11 +75,11 @@ data class WeightGrid(
 
     /** 有效高程点数量。 */
     val validCount: Int
-        get() = heights.flatten().count { !it.isNaN() }
+        get() = heights.flatten().count { it.isFinite() }
 
     /** 缺测点数量；与有效点之和应等于总单元数。 */
     val nanCount: Int
-        get() = heights.flatten().count { it.isNaN() }
+        get() = heights.flatten().count { !it.isFinite() }
 
     /** 总单元数（含缺测）；空表记零。 */
     val cellCount: Int
@@ -97,7 +97,7 @@ data class WeightGrid(
         for (r in 0 until rows) {
             for (c in 0 until cols) {
                 val h = at(r, c)
-                if (!h.isNaN()) out.add(h)
+                if (h.isFinite()) out.add(h)
             }
         }
         return out

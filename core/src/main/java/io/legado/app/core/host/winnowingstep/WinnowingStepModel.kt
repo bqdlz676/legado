@@ -83,4 +83,7 @@ object StepThreshold {
 
     /** 精选下界：95 及以上为精选。 */
     const val PREMIUM_MIN = 95.0
+
+    /** 纯度百分制上限：超出按非法/超量程处理。 */
+    const val PURITY_MAX = 100.0
 }

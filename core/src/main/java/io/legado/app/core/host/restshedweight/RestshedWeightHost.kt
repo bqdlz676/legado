@@ -89,7 +89,7 @@ class RestshedWeightHost {
 
     /** 得分档位：0.6 以上记高分，0.3 至 0.6 记中分，其余记低分。 */
     fun scoreBand(score: Double): String = when {
-        score.isNaN() || score < 0.0 -> "无效"
+        !score.isFinite() || score < 0.0 -> "无效"
         score >= SCORE_HIGH -> "高分"
         score >= SCORE_MID -> "中分"
         else -> "低分"

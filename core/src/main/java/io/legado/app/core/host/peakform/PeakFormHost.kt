@@ -95,11 +95,11 @@ class PeakFormHost(
         for (r in 0 until grid.rows) {
             for (c in 0 until grid.cols) {
                 val h = grid.at(r, c)
-                if (h.isNaN()) continue
+                if (!h.isFinite()) continue
                 val right = grid.at(r, c + 1)
-                if (!right.isNaN()) out.add(abs(right - h) / cellSpacingM)
+                if (right.isFinite()) out.add(abs(right - h) / cellSpacingM)
                 val down = grid.at(r + 1, c)
-                if (!down.isNaN()) out.add(abs(down - h) / cellSpacingM)
+                if (down.isFinite()) out.add(abs(down - h) / cellSpacingM)
             }
         }
         return out
@@ -111,7 +111,7 @@ class PeakFormHost(
         for (r in 0 until grid.rows) {
             for (c in 0 until grid.cols) {
                 val h = grid.at(r, c)
-                if (h.isNaN()) continue
+                if (!h.isFinite()) continue
                 if (isRidge(grid, r, c, h)) out.add(FormCell(r, c, h))
             }
         }
@@ -123,7 +123,7 @@ class PeakFormHost(
             for (dc in -1..1) {
                 if (dr == 0 && dc == 0) continue
                 val n = grid.at(r + dr, c + dc)
-                if (!n.isNaN() && h <= n) return false
+                if (n.isFinite() && h <= n) return false
             }
         }
         return true
@@ -137,7 +137,7 @@ class PeakFormHost(
                 for (dc in -1..1) {
                     if (dr == 0 && dc == 0) continue
                     val n = grid.at(ridge.row + dr, ridge.col + dc)
-                    if (!n.isNaN()) sum += maxOf(0.0, ridge.heightM - n)
+                    if (n.isFinite()) sum += maxOf(0.0, ridge.heightM - n)
                 }
             }
         }
@@ -168,15 +168,15 @@ class PeakFormHost(
         val up = grid.at(r - 1, c)
         val down = grid.at(r + 1, c)
         val dzdx = when {
-            !left.isNaN() && !right.isNaN() -> (right - left) / 2.0
-            !right.isNaN() -> right - h
-            !left.isNaN() -> h - left
+            left.isFinite() && right.isFinite() -> (right - left) / 2.0
+            right.isFinite() -> right - h
+            left.isFinite() -> h - left
             else -> 0.0
         }
         val dzdy = when {
-            !up.isNaN() && !down.isNaN() -> (down - up) / 2.0
-            !down.isNaN() -> down - h
-            !up.isNaN() -> h - up
+            up.isFinite() && down.isFinite() -> (down - up) / 2.0
+            down.isFinite() -> down - h
+            up.isFinite() -> h - up
             else -> 0.0
         }
         if (dzdx == 0.0 && dzdy == 0.0) return 0.0

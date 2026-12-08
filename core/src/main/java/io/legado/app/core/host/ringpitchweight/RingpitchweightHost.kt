@@ -140,7 +140,7 @@ class RingpitchweightHost {
      * NaN 音高视为无效样本。
      */
     private fun pitchScore(pitchHz: Double): Double? {
-        if (pitchHz.isNaN()) return null
+        if (!pitchHz.isFinite()) return null
         val span = RingpitchweightBounds.PITCH_HIGH_HZ - RingpitchweightBounds.PITCH_LOW_HZ
         val raw = (pitchHz - RingpitchweightBounds.PITCH_LOW_HZ) / span
         return clamp01(raw)
@@ -153,6 +153,7 @@ class RingpitchweightHost {
      */
     private fun consistencyScore(walls: List<Double>): Double? {
         if (walls.isEmpty()) return null
+        if (walls.any { !it.isFinite() || it <= 0.0 }) return null
         val mean = walls.sumOf { it } / walls.size
         if (mean <= 0.0) return null
         val variance = walls.sumOf { (it - mean) * (it - mean) } / walls.size

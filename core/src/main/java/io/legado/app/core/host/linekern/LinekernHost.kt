@@ -49,6 +49,10 @@ class LinekernHost {
     private fun onKern(glyphs: List<KernGlyph>, nowMs: Long): KernState {
         if (stage == LinekernStage.Failed) return reject()
         for (glyph in glyphs) {
+            if (!glyph.width.isFinite()) {
+                fail("字符宽度为非有限：char=${glyph.char}, width=${glyph.width}")
+                return publish(nowMs)
+            }
             if (glyph.width < 0f) {
                 fail("字符宽度为负：char=${glyph.char}, width=${glyph.width}")
                 return publish(nowMs)

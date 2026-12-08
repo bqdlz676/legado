@@ -135,18 +135,13 @@ class Inkcinnabar4Host {
         gradeKnown = true
 
         recomputeVermilion()
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = Inkcinnabar4Mark.CLAMPED
-            }
-            burnt -> {
-                degraded = true
-                stats = stats.copy(burntCount = stats.burntCount + 1)
-                lastMark = Inkcinnabar4Mark.BURNT
-            }
-            else -> lastMark = Inkcinnabar4Mark.PLAIN
+        // 焦暗由火候决定：品级事件只回读 burnt 快照标记，不累计焦暗计数，避免同态双计；焦暗计数只在火候 setter 收口。
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = Inkcinnabar4Mark.CLAMPED
+        } else {
+            lastMark = Inkcinnabar4Mark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

@@ -134,10 +134,10 @@ class TtswordHost {
     /** 句内进度：整数运算，结果夹到 0–1000。 */
     private fun progressOf(segment: WordSegment, cursor: Int): Int {
         if (segment.end <= segment.start) return 0
-        val raw = (cursor - segment.start) * 1000 / (segment.end - segment.start)
+        val raw = (cursor - segment.start) * PROGRESS_MAX / (segment.end - segment.start)
         return when {
             raw < 0 -> 0
-            raw > 1000 -> 1000
+            raw > PROGRESS_MAX -> PROGRESS_MAX
             else -> raw
         }
     }

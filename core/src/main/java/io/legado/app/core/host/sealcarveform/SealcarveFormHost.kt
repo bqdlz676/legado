@@ -144,9 +144,9 @@ class SealcarveFormHost {
      */
     private fun gradeOf(chars: Int): FormGrade {
         return when {
-            chars <= 2 -> FormGrade.NAME_SEAL
-            chars <= 6 -> FormGrade.LEISURE_SEAL
-            chars <= 12 -> FormGrade.CORNER_SEAL
+            chars <= FORM_NAME_CHARS_MAX -> FormGrade.NAME_SEAL
+            chars <= FORM_LEISURE_CHARS_MAX -> FormGrade.LEISURE_SEAL
+            chars <= FORM_CORNER_CHARS_MAX -> FormGrade.CORNER_SEAL
             else -> FormGrade.CLUSTER_SEAL
         }
     }
