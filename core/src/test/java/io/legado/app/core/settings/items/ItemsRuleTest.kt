@@ -13,7 +13,6 @@ import io.legado.app.core.settings.items.rule.SettingValidator
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -31,7 +30,7 @@ class ItemsRuleTest {
     fun `CLAMP 低于下界夹取下界`() {
         val range = SettingRange(0.0, 10.0, 1.0, BoundPolicy.CLAMP)
         val result = range.resolve(-3.0)
-        assertTrue(result is SettingRange.RangeResult.Clamped)
+        assertEquals(true, result is SettingRange.RangeResult.Clamped)
         assertEquals(0.0, (result as SettingRange.RangeResult.Clamped).value, 1e-9)
     }
 
@@ -39,27 +38,27 @@ class ItemsRuleTest {
     fun `CLAMP 高于上界夹取上界`() {
         val range = SettingRange(0.0, 10.0, 1.0, BoundPolicy.CLAMP)
         val result = range.resolve(99.0)
-        assertTrue(result is SettingRange.RangeResult.Clamped)
+        assertEquals(true, result is SettingRange.RangeResult.Clamped)
         assertEquals(10.0, (result as SettingRange.RangeResult.Clamped).value, 1e-9)
     }
 
     @Test
     fun `REJECT 低于下界判拒绝`() {
         val range = SettingRange(0.0, 10.0, 1.0, BoundPolicy.REJECT)
-        assertTrue(range.resolve(-3.0) is SettingRange.RangeResult.Rejected)
+        assertEquals(true, range.resolve(-3.0) is SettingRange.RangeResult.Rejected)
     }
 
     @Test
     fun `REJECT 高于上界判拒绝`() {
         val range = SettingRange(0.0, 10.0, 1.0, BoundPolicy.REJECT)
-        assertTrue(range.resolve(99.0) is SettingRange.RangeResult.Rejected)
+        assertEquals(true, range.resolve(99.0) is SettingRange.RangeResult.Rejected)
     }
 
     @Test
     fun `界内值 Accepted 并按步进对齐`() {
         val range = SettingRange(0.0, 10.0, 2.0, BoundPolicy.CLAMP)
         val result = range.resolve(3.0)
-        assertTrue(result is SettingRange.RangeResult.Accepted)
+        assertEquals(true, result is SettingRange.RangeResult.Accepted)
         assertEquals(4.0, (result as SettingRange.RangeResult.Accepted).value, 1e-9)
     }
 
@@ -85,7 +84,7 @@ class ItemsRuleTest {
             key = intKey("nightStart"),
             value = SettingValue.BoolValue(true),
         )
-        assertTrue(result is SettingValidator.ValidationResult.Invalid)
+        assertEquals(true, result is SettingValidator.ValidationResult.Invalid)
     }
 
     @Test
@@ -94,21 +93,21 @@ class ItemsRuleTest {
             key = intKey("nightStart"),
             value = SettingValue.IntValue(9),
         )
-        assertTrue(result is SettingValidator.ValidationResult.Valid)
+        assertEquals(true, result is SettingValidator.ValidationResult.Valid)
     }
 
     @Test
     fun `REJECT 区间越界判 Invalid`() {
         val range = SettingRange(0.0, 23.0, 1.0, BoundPolicy.REJECT)
         val result = SettingValidator.validate(intKey("nightStart"), SettingValue.IntValue(99), range)
-        assertTrue(result is SettingValidator.ValidationResult.Invalid)
+        assertEquals(true, result is SettingValidator.ValidationResult.Invalid)
     }
 
     @Test
     fun `CLAMP 区间越界夹取后判 Valid`() {
         val range = SettingRange(0.0, 23.0, 1.0, BoundPolicy.CLAMP)
         val result = SettingValidator.validate(intKey("nightStart"), SettingValue.IntValue(99), range)
-        assertTrue(result is SettingValidator.ValidationResult.Valid)
+        assertEquals(true, result is SettingValidator.ValidationResult.Valid)
     }
 
     @Test
@@ -121,8 +120,8 @@ class ItemsRuleTest {
         val outSet = SettingValidator.validate(
             enumKey, SettingValue.EnumValue("none", "pageAnim"), allowedEnum = allowed,
         )
-        assertTrue(inSet is SettingValidator.ValidationResult.Valid)
-        assertTrue(outSet is SettingValidator.ValidationResult.Invalid)
+        assertEquals(true, inSet is SettingValidator.ValidationResult.Valid)
+        assertEquals(true, outSet is SettingValidator.ValidationResult.Invalid)
     }
 
     // ---- SettingCoerce ----
@@ -132,7 +131,7 @@ class ItemsRuleTest {
         val key = SettingKey("reader", "keepScreenOn", SettingType.BOOLEAN)
         val coerced = SettingCoerce.coerce(key, "true", SettingValue.BoolValue(false))
         assertEquals(true, (coerced.value as SettingValue.BoolValue).value)
-        assertTrue(coerced.trace.isEmpty())
+        assertEquals(0, coerced.trace.size)
     }
 
     @Test
@@ -141,7 +140,7 @@ class ItemsRuleTest {
         val coerced = SettingCoerce.coerce(key, "maybe", SettingValue.BoolValue(false))
         assertEquals(false, (coerced.value as SettingValue.BoolValue).value)
         assertEquals(1, coerced.trace.size)
-        assertTrue(coerced.trace.first() is SettingCoerce.CoerceTrace.FallbackToDefault)
+        assertEquals(true, coerced.trace.first() is SettingCoerce.CoerceTrace.FallbackToDefault)
     }
 
     @Test
@@ -192,14 +191,14 @@ class ItemsRuleTest {
     fun `开关开启子项 Active`() {
         val outcome = depend(OffPolicy.READ_ONLY)
             .evaluate(SettingValue.BoolValue(true), nightItems())
-        assertTrue(outcome is SettingDepend.DependOutcome.Active)
+        assertEquals(true, outcome is SettingDepend.DependOutcome.Active)
     }
 
     @Test
     fun `开关关闭只读策略子项 ReadOnly`() {
         val outcome = depend(OffPolicy.READ_ONLY)
             .evaluate(SettingValue.BoolValue(false), nightItems())
-        assertTrue(outcome is SettingDepend.DependOutcome.ReadOnly)
+        assertEquals(true, outcome is SettingDepend.DependOutcome.ReadOnly)
         assertEquals(2, (outcome as SettingDepend.DependOutcome.ReadOnly).children.size)
     }
 
@@ -207,7 +206,7 @@ class ItemsRuleTest {
     fun `开关关闭重置策略子项回默认且缺键不捏造`() {
         val outcome = depend(OffPolicy.RESET_TO_DEFAULT)
             .evaluate(SettingValue.BoolValue(false), nightItems())
-        assertTrue(outcome is SettingDepend.DependOutcome.Reset)
+        assertEquals(true, outcome is SettingDepend.DependOutcome.Reset)
         val reset = outcome as SettingDepend.DependOutcome.Reset
         // nightEnd 不在项表中，不补默认项；只重置存在的 nightStart。
         assertEquals(1, reset.resetItems.size)
@@ -218,6 +217,6 @@ class ItemsRuleTest {
     fun `开关非布尔裁决 InvalidSwitch`() {
         val outcome = depend(OffPolicy.READ_ONLY)
             .evaluate(SettingValue.IntValue(1), nightItems())
-        assertTrue(outcome is SettingDepend.DependOutcome.InvalidSwitch)
+        assertEquals(true, outcome is SettingDepend.DependOutcome.InvalidSwitch)
     }
 }

@@ -43,10 +43,10 @@ class SettingsMigrationArbiterTest {
         // 红点：同版本仍跑映射 / 回填，下面全等与清单空断言会红。
         val snapshot = mapOf("theme" to "dark", "font" to "song")
         val verdict = arbitrate(snapshot, oldV = 2, targetV = 2, rules = listOf(rule("theme", "app.theme")))
-        assertTrue(verdict is MigrationVerdict.NoMigrationRequired)
+        assertEquals(true, verdict is MigrationVerdict.NoMigrationRequired)
         assertEquals(snapshot, verdict.result.migrated)
         assertTrue(verdict.result.deleted.isEmpty() && verdict.result.backfilled.isEmpty())
-        assertTrue(verdict.result.failures.isEmpty())
+        assertEquals(0, verdict.result.failures.size)
     }
 
     @Test
@@ -57,7 +57,7 @@ class SettingsMigrationArbiterTest {
             newDefaults = mapOf("reading.fontSize" to "16", "anim" to "full"),
             legacyDefaults = mapOf("anim" to "restrained"),
         )
-        assertTrue(verdict is MigrationVerdict.Migrated)
+        assertEquals(true, verdict is MigrationVerdict.Migrated)
         assertEquals(2, verdict.result.backfilled.size)
         assertTrue(verdict.result.backfilled.all { it.source == DefaultSource.NEW_USER_DEFAULT })
         assertEquals("full", verdict.result.backfilled.first { it.newKey == "anim" }.value)
@@ -71,7 +71,7 @@ class SettingsMigrationArbiterTest {
             rules = listOf(rule("legacy_font", "reading.fontSize")),
             newDefaults = mapOf("anim" to "full"), legacyDefaults = mapOf("anim" to "restrained"),
         )
-        assertTrue(verdict is MigrationVerdict.Migrated)
+        assertEquals(true, verdict is MigrationVerdict.Migrated)
         val anim = verdict.result.backfilled.first { it.newKey == "anim" }
         assertEquals(DefaultSource.LEGACY_CONSERVATIVE_DEFAULT, anim.source)
         assertEquals("restrained", anim.value)
@@ -85,8 +85,8 @@ class SettingsMigrationArbiterTest {
             mapOf("legacy_font" to "14"), rules = listOf(rule("legacy_font", "reading.fontSize")),
             newDefaults = mapOf("anim" to "full"),
         )
-        assertTrue(verdict is MigrationVerdict.NeedsConfirmation)
-        assertTrue(verdict.result.backfilled.isEmpty())
+        assertEquals(true, verdict is MigrationVerdict.NeedsConfirmation)
+        assertEquals(0, verdict.result.backfilled.size)
         assertTrue(verdict.result.unresolvedBackfill.contains("anim"))
         assertFalse(verdict.result.migrated.containsKey("anim"))
     }
@@ -95,7 +95,7 @@ class SettingsMigrationArbiterTest {
     fun `mapped integer converts and writes new key`() {
         val verdict = arbitrate(mapOf("font_size" to "42"),
             rules = listOf(rule("font_size", "reading.fontSize", ValueKind.INTEGER)))
-        assertTrue(verdict is MigrationVerdict.Migrated)
+        assertEquals(true, verdict is MigrationVerdict.Migrated)
         assertEquals("42", verdict.result.migrated["reading.fontSize"])
     }
 
@@ -119,7 +119,7 @@ class SettingsMigrationArbiterTest {
         val verdict = arbitrate(mapOf("note" to ""),
             rules = listOf(rule("note", "reading.note", ValueKind.STRING)))
         assertEquals("", verdict.result.migrated["reading.note"])
-        assertTrue(verdict.result.failures.isEmpty())
+        assertEquals(0, verdict.result.failures.size)
     }
 
     @Test
@@ -160,9 +160,9 @@ class SettingsMigrationArbiterTest {
             rules = listOf(rule("vibrate", "reading.vibrate", ValueKind.BOOLEAN)))
         assertEquals(1, verdict.result.failures.size)
         assertEquals("yes", verdict.result.failures.first().rawValue)
-        assertTrue(verdict.result.deleted.isEmpty())
+        assertEquals(0, verdict.result.deleted.size)
         assertTrue(verdict.result.rollback.unresolvedRetained.contains("vibrate"))
-        assertTrue(verdict.result.confirmItems.isEmpty())
+        assertEquals(0, verdict.result.confirmItems.size)
     }
 
     @Test
@@ -195,41 +195,41 @@ class SettingsMigrationArbiterTest {
     @Test
     fun `old version zero is not acceptable`() {
         val verdict = arbitrate(mapOf("a" to "1"), oldV = 0, rules = listOf(rule("a", "b")))
-        assertTrue(verdict is MigrationVerdict.NotAcceptable)
+        assertEquals(true, verdict is MigrationVerdict.NotAcceptable)
         assertFalse(verdict.reversible)
-        assertTrue((verdict as MigrationVerdict.NotAcceptable).conflicts.isEmpty())
+        assertEquals(0, (verdict as MigrationVerdict.NotAcceptable).conflicts.size)
     }
 
     @Test
     fun `negative old version is not acceptable`() {
         val verdict = arbitrate(mapOf("a" to "1"), oldV = -3, rules = listOf(rule("a", "b")))
-        assertTrue(verdict is MigrationVerdict.NotAcceptable)
+        assertEquals(true, verdict is MigrationVerdict.NotAcceptable)
     }
 
     @Test
     fun `target version zero is not acceptable`() {
         val verdict = arbitrate(mapOf("a" to "1"), oldV = 1, targetV = 0, rules = listOf(rule("a", "b")))
-        assertTrue(verdict is MigrationVerdict.NotAcceptable)
+        assertEquals(true, verdict is MigrationVerdict.NotAcceptable)
     }
 
     @Test
     fun `old version above target is not acceptable`() {
         val verdict = arbitrate(mapOf("a" to "1"), oldV = 3, targetV = 2, rules = listOf(rule("a", "b")))
-        assertTrue(verdict is MigrationVerdict.NotAcceptable)
+        assertEquals(true, verdict is MigrationVerdict.NotAcceptable)
         assertTrue(verdict.notes.first().contains("拒绝回退迁移"))
     }
 
     @Test
     fun `empty mapping table is not acceptable`() {
         val verdict = arbitrate(mapOf("a" to "1"))
-        assertTrue(verdict is MigrationVerdict.NotAcceptable)
+        assertEquals(true, verdict is MigrationVerdict.NotAcceptable)
         assertTrue(verdict.notes.first().contains("映射表为空"))
     }
 
     @Test
     fun `one old key targeting two new keys reports conflict`() {
         val verdict = arbitrate(mapOf("a" to "1"), rules = listOf(rule("a", "x"), rule("a", "y")))
-        assertTrue(verdict is MigrationVerdict.NotAcceptable)
+        assertEquals(true, verdict is MigrationVerdict.NotAcceptable)
         val rejected = verdict as MigrationVerdict.NotAcceptable
         assertEquals(1, rejected.conflicts.size)
         assertEquals(ConflictKind.OLD_KEY_MULTI_TARGET, rejected.conflicts.first().kind)
@@ -239,7 +239,7 @@ class SettingsMigrationArbiterTest {
     fun `mapping chain cycle reports conflict`() {
         val verdict = arbitrate(mapOf("a" to "1", "b" to "2"),
             rules = listOf(rule("a", "b"), rule("b", "a")))
-        assertTrue(verdict is MigrationVerdict.NotAcceptable)
+        assertEquals(true, verdict is MigrationVerdict.NotAcceptable)
         assertTrue((verdict as MigrationVerdict.NotAcceptable).conflicts.any { it.kind == ConflictKind.CHAIN_CYCLE })
     }
 
@@ -247,7 +247,7 @@ class SettingsMigrationArbiterTest {
     fun `two old keys pointing to one new key reports conflict`() {
         val verdict = arbitrate(mapOf("a" to "1", "b" to "2"),
             rules = listOf(rule("a", "x"), rule("b", "x")))
-        assertTrue(verdict is MigrationVerdict.NotAcceptable)
+        assertEquals(true, verdict is MigrationVerdict.NotAcceptable)
         assertEquals(ConflictKind.NEW_KEY_MULTI_SOURCE, (verdict as MigrationVerdict.NotAcceptable).conflicts.first().kind)
     }
 
@@ -255,10 +255,10 @@ class SettingsMigrationArbiterTest {
     fun `confirm key present in snapshot goes to needs confirmation`() {
         val verdict = arbitrate(mapOf("theme" to "dark"),
             rules = listOf(rule("theme", "app.theme")), confirm = setOf("theme"))
-        assertTrue(verdict is MigrationVerdict.NeedsConfirmation)
+        assertEquals(true, verdict is MigrationVerdict.NeedsConfirmation)
         assertEquals(1, verdict.result.confirmItems.size)
         assertEquals("dark", verdict.result.confirmItems.first().currentValue)
-        assertTrue(verdict.result.confirmMissing.isEmpty())
+        assertEquals(0, verdict.result.confirmMissing.size)
     }
 
     @Test
@@ -266,8 +266,8 @@ class SettingsMigrationArbiterTest {
         // 红点：不在快照的确认键被当成命中确认项，下面计数断言会红。
         val verdict = arbitrate(mapOf("theme" to "dark"),
             rules = listOf(rule("theme", "app.theme")), confirm = setOf("ghost"))
-        assertTrue(verdict is MigrationVerdict.Migrated)
-        assertTrue(verdict.result.confirmItems.isEmpty())
+        assertEquals(true, verdict is MigrationVerdict.Migrated)
+        assertEquals(0, verdict.result.confirmItems.size)
         assertEquals(listOf("ghost"), verdict.result.confirmMissing)
     }
 
@@ -276,7 +276,7 @@ class SettingsMigrationArbiterTest {
         val verdict = arbitrate(mapOf("ok" to "5", "bad" to "maybe"),
             rules = listOf(rule("ok", "new.ok", ValueKind.INTEGER),
                 rule("bad", "new.bad", ValueKind.BOOLEAN)))
-        assertTrue(verdict is MigrationVerdict.PartialMigration)
+        assertEquals(true, verdict is MigrationVerdict.PartialMigration)
         assertEquals(1, verdict.result.failures.size)
         assertEquals("5", verdict.result.migrated["new.ok"])
     }
@@ -287,10 +287,10 @@ class SettingsMigrationArbiterTest {
         val verdict = arbitrate(snapshot,
             rules = listOf(rule("theme", "app.theme"),
                 rule("font_size", "reading.fontSize", ValueKind.INTEGER)))
-        assertTrue(verdict is MigrationVerdict.Migrated)
-        assertTrue(verdict.reversible)
+        assertEquals(true, verdict is MigrationVerdict.Migrated)
+        assertEquals(true, verdict.reversible)
         assertEquals(snapshot, verdict.result.rollback.originalSnapshot)
-        assertTrue(verdict.result.rollback.unresolvedRetained.isEmpty())
+        assertEquals(0, verdict.result.rollback.unresolvedRetained.size)
     }
 
     @Test

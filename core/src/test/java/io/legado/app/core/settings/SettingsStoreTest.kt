@@ -78,7 +78,7 @@ class SettingsStoreTest {
     @Test
     fun `合法输入 decodeIssues 为空表`() {
         val encoded = SettingsCodec.encode(AppSettings.DEFAULT)
-        assertTrue(SettingsCodec.decodeIssues(encoded).isEmpty())
+        assertEquals(0, SettingsCodec.decodeIssues(encoded).size)
     }
 
     @Test
