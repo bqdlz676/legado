@@ -9,7 +9,7 @@ import org.junit.Test
 class HitSnippetCutterTest {
 
     private fun built(result: SnippetCutResult): SnippetCutResult.Built {
-        assertTrue(result is SnippetCutResult.Built)
+        assertEquals(true, result is SnippetCutResult.Built)
         return result as SnippetCutResult.Built
     }
 
@@ -20,19 +20,19 @@ class HitSnippetCutterTest {
     @Test
     fun `空正文落不可受理`() {
         val result = HitSnippetCutter.cut(body = "", hits = listOf(HitOffset(0, 1)))
-        assertTrue(result is SnippetCutResult.Unacceptable)
+        assertEquals(true, result is SnippetCutResult.Unacceptable)
     }
 
     @Test
     fun `null 正文落不可受理`() {
         val result = HitSnippetCutter.cut(body = null, hits = listOf(HitOffset(0, 1)))
-        assertTrue(result is SnippetCutResult.Unacceptable)
+        assertEquals(true, result is SnippetCutResult.Unacceptable)
     }
 
     @Test
     fun `命中列表为空落 EmptyHits`() {
         val result = HitSnippetCutter.cut(body = "一段足够长的正文内容用于测试检索切窗", hits = emptyList())
-        assertTrue(result is SnippetCutResult.EmptyHits)
+        assertEquals(true, result is SnippetCutResult.EmptyHits)
     }
 
     @Test
@@ -42,7 +42,7 @@ class HitSnippetCutterTest {
             hits = listOf(HitOffset(0, 2)),
             windowChars = 0,
         )
-        assertTrue(result is SnippetCutResult.Unacceptable)
+        assertEquals(true, result is SnippetCutResult.Unacceptable)
     }
 
     @Test
@@ -52,7 +52,7 @@ class HitSnippetCutterTest {
             hits = listOf(HitOffset(0, 2)),
             windowChars = -3,
         )
-        assertTrue(result is SnippetCutResult.Unacceptable)
+        assertEquals(true, result is SnippetCutResult.Unacceptable)
     }
 
     @Test
@@ -62,26 +62,26 @@ class HitSnippetCutterTest {
             hits = listOf(HitOffset(0, 2)),
             mergeGapChars = -1,
         )
-        assertTrue(result is SnippetCutResult.Unacceptable)
+        assertEquals(true, result is SnippetCutResult.Unacceptable)
     }
 
     @Test
     fun `起始偏移为负落越界态`() {
         val result = HitSnippetCutter.cut(body = "正文内容甲乙丙", hits = listOf(HitOffset(-1, 2)))
-        assertTrue(result is SnippetCutResult.OffsetOutOfRange)
+        assertEquals(true, result is SnippetCutResult.OffsetOutOfRange)
         assertEquals(-1, (result as SnippetCutResult.OffsetOutOfRange).bad.start)
     }
 
     @Test
     fun `结束偏移超出正文长度落越界态`() {
         val result = HitSnippetCutter.cut(body = "正文内容", hits = listOf(HitOffset(2, 9)))
-        assertTrue(result is SnippetCutResult.OffsetOutOfRange)
+        assertEquals(true, result is SnippetCutResult.OffsetOutOfRange)
     }
 
     @Test
     fun `起止倒置落越界态`() {
         val result = HitSnippetCutter.cut(body = "正文内容甲乙丙", hits = listOf(HitOffset(5, 3)))
-        assertTrue(result is SnippetCutResult.OffsetOutOfRange)
+        assertEquals(true, result is SnippetCutResult.OffsetOutOfRange)
     }
 
     @Test
@@ -89,7 +89,7 @@ class HitSnippetCutterTest {
         val body = "命中词在开头后面跟着足够长的上下文内容用于填满测试窗口宽度"
         val hit = HitOffset(0, 3)
         val snippet = built(HitSnippetCutter.cut(body = body, hits = listOf(hit))).snippets.single()
-        assertFalse(snippet.leadingEllipsis)
+        assertEquals(false, snippet.leadingEllipsis)
         assertEquals(0, snippet.sourceStart)
     }
 
@@ -100,7 +100,7 @@ class HitSnippetCutterTest {
         val snippet = built(
             HitSnippetCutter.cut(body = body, hits = listOf(HitOffset(hitStart, body.length))),
         ).snippets.single()
-        assertFalse(snippet.trailingEllipsis)
+        assertEquals(false, snippet.trailingEllipsis)
         assertEquals(body.length, snippet.sourceEnd)
     }
 
@@ -139,10 +139,10 @@ class HitSnippetCutterTest {
         val snippet = built(
             HitSnippetCutter.cut(body = body, hits = listOf(HitOffset(hitStart, hitStart + 5))),
         ).snippets.single()
-        assertTrue(snippet.wholeParagraph)
-        assertFalse(snippet.leadingEllipsis)
-        assertFalse(snippet.trailingEllipsis)
-        assertFalse(snippet.truncatedByWindow)
+        assertEquals(true, snippet.wholeParagraph)
+        assertEquals(false, snippet.leadingEllipsis)
+        assertEquals(false, snippet.trailingEllipsis)
+        assertEquals(false, snippet.truncatedByWindow)
         assertEquals(body, snippet.text)
     }
 
@@ -157,7 +157,7 @@ class HitSnippetCutterTest {
                 windowChars = 30,
             ),
         ).snippets.single()
-        assertTrue(snippet.truncatedByWindow)
+        assertEquals(true, snippet.truncatedByWindow)
         assertTrue(snippet.leadingEllipsis || snippet.trailingEllipsis)
         assertTrue(snippet.text.length <= 30)
     }
@@ -206,7 +206,7 @@ class HitSnippetCutterTest {
                 windowChars = 999,
             ),
         ).snippets.single()
-        assertTrue(snippet.wholeParagraph)
+        assertEquals(true, snippet.wholeParagraph)
         assertEquals(body, snippet.text)
     }
 

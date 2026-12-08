@@ -32,19 +32,19 @@ class ContrastAuditTest {
         AuditEntry(role = role, foreground = foreground, large = large)
 
     private fun requirePassed(o: ContrastAuditOutcome): ContrastAuditOutcome.Passed {
-        assertTrue("应通过，实得 $o", o is ContrastAuditOutcome.Passed); return o as ContrastAuditOutcome.Passed
+        assertEquals("应通过，实得 $o", true, o is ContrastAuditOutcome.Passed); return o as ContrastAuditOutcome.Passed
     }
 
     private fun requireAdjusted(o: ContrastAuditOutcome): ContrastAuditOutcome.Adjusted {
-        assertTrue("应可返修，实得 $o", o is ContrastAuditOutcome.Adjusted); return o as ContrastAuditOutcome.Adjusted
+        assertEquals("应可返修，实得 $o", true, o is ContrastAuditOutcome.Adjusted); return o as ContrastAuditOutcome.Adjusted
     }
 
     private fun requireFailed(o: ContrastAuditOutcome): ContrastAuditOutcome.Failed {
-        assertTrue("应不可返修，实得 $o", o is ContrastAuditOutcome.Failed); return o as ContrastAuditOutcome.Failed
+        assertEquals("应不可返修，实得 $o", true, o is ContrastAuditOutcome.Failed); return o as ContrastAuditOutcome.Failed
     }
 
     private fun requireInsufficient(o: ContrastAuditOutcome): ContrastAuditOutcome.InsufficientData {
-        assertTrue("应数据不足，实得 $o", o is ContrastAuditOutcome.InsufficientData)
+        assertEquals("应数据不足，实得 $o", true, o is ContrastAuditOutcome.InsufficientData)
         return o as ContrastAuditOutcome.InsufficientData
     }
 
@@ -82,7 +82,7 @@ class ContrastAuditTest {
             listOf(entry(AuditRole.BODY, "#1A1A1A")))).report.entries.first()
         assertTrue("正文对比 ${body.contrast} ≥ ${Contract.LIGHT_BODY_MIN}",
             body.contrast >= Contract.LIGHT_BODY_MIN - Contract.EPS)
-        assertTrue("正文标记达标", body.passed)
+        assertEquals("正文标记达标", true, body.passed)
     }
 
     @Test
@@ -199,7 +199,7 @@ class ContrastAuditTest {
         // 图形档：分隔线恒走 3.0；#808080 约 3.95:1 作分隔线通过，同色作正文不达 4.5。
         val divider = requirePassed(audit(whiteBg, AuditMode.LIGHT,
             listOf(entry(AuditRole.DIVIDER, "#808080")))).report.entries.first()
-        assertTrue("分隔线按图形档达标", divider.passed)
+        assertEquals("分隔线按图形档达标", true, divider.passed)
         val bodyOutcome = audit(whiteBg, AuditMode.LIGHT, listOf(entry(AuditRole.BODY, "#808080")))
         assertTrue("同色按正文不应通过，实得 $bodyOutcome", bodyOutcome !is ContrastAuditOutcome.Passed)
     }

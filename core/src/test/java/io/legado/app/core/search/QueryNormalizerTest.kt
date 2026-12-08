@@ -17,37 +17,37 @@ class QueryNormalizerTest {
 
     /** 取 Normalized 分支；非该态直接红，避免空断言。 */
     private fun normalized(result: QueryNormalizeResult): QueryNormalizeResult.Normalized {
-        assertTrue(result is QueryNormalizeResult.Normalized)
+        assertEquals(true, result is QueryNormalizeResult.Normalized)
         return result as QueryNormalizeResult.Normalized
     }
 
     /** 取 SyntaxError 分支；非该态直接红。 */
     private fun syntaxError(result: QueryNormalizeResult): QueryNormalizeResult.SyntaxError {
-        assertTrue(result is QueryNormalizeResult.SyntaxError)
+        assertEquals(true, result is QueryNormalizeResult.SyntaxError)
         return result as QueryNormalizeResult.SyntaxError
     }
 
     /** 取 Empty 分支；非该态直接红。 */
     private fun empty(result: QueryNormalizeResult): QueryNormalizeResult.Empty {
-        assertTrue(result is QueryNormalizeResult.Empty)
+        assertEquals(true, result is QueryNormalizeResult.Empty)
         return result as QueryNormalizeResult.Empty
     }
 
     /** 取 Overflow 分支；非该态直接红。 */
     private fun overflow(result: QueryNormalizeResult): QueryNormalizeResult.Overflow {
-        assertTrue(result is QueryNormalizeResult.Overflow)
+        assertEquals(true, result is QueryNormalizeResult.Overflow)
         return result as QueryNormalizeResult.Overflow
     }
 
     /** 取普通词项；非 Term 直接红。 */
     private fun term(entry: QueryEntry): QueryEntry.Term {
-        assertTrue(entry is QueryEntry.Term)
+        assertEquals(true, entry is QueryEntry.Term)
         return entry as QueryEntry.Term
     }
 
     /** 取精确短语；非 Phrase 直接红。 */
     private fun phrase(entry: QueryEntry): QueryEntry.Phrase {
-        assertTrue(entry is QueryEntry.Phrase)
+        assertEquals(true, entry is QueryEntry.Phrase)
         return entry as QueryEntry.Phrase
     }
 
@@ -125,7 +125,7 @@ class QueryNormalizerTest {
         val result = normalized(QueryNormalizer.normalize("红楼*"))
         val t = term(result.entries.first())
         assertEquals("红楼", t.text)
-        assertTrue(t.prefixWildcard)
+        assertEquals(true, t.prefixWildcard)
     }
 
     /** 星号出现在词面中部按普通字符保留，不视为通配；改坏会红。 */
@@ -134,14 +134,14 @@ class QueryNormalizerTest {
         val result = normalized(QueryNormalizer.normalize("a*b"))
         val t = term(result.entries.first())
         assertEquals("a*b", t.text)
-        assertFalse(t.prefixWildcard)
+        assertEquals(false, t.prefixWildcard)
     }
 
     /** 普通词项不是前缀通配；改坏通配标记会红。 */
     @Test
     fun plainTermNotWildcard() {
         val result = normalized(QueryNormalizer.normalize("黛玉"))
-        assertFalse(term(result.entries.first()).prefixWildcard)
+        assertEquals(false, term(result.entries.first()).prefixWildcard)
     }
 
     // ---- 边界四态 ----
