@@ -1,6 +1,7 @@
 package io.legado.app.core.host.bellclockblank
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -182,5 +183,54 @@ class BlankHostTest {
         for (input in inputs) {
             assertTrue(host.resolve(input).advice.isNotBlank())
         }
+    }
+
+    @Test
+    fun presenceAndLevelJudgement() {
+        val input = BlankInput(1.0, null, 0.1, "")
+        val presence = host.presence(input)
+        assertTrue(presence.diameterPresent)
+        assertTrue(!presence.heightPresent)
+        assertTrue(presence.orificePresent)
+        assertEquals(2, presence.count())
+        assertTrue(host.isDegraded(BlankKind.EMPTY_VESSEL))
+        assertFalse(host.isDegraded(BlankKind.NORMAL))
+        assertTrue(host.isWatch(BlankKind.OVERSIZE))
+        assertFalse(host.isWatch(BlankKind.NORMAL))
+    }
+
+    @Test
+    fun kindLabelAllKindsDefaultsAndSnapshot() {
+        assertEquals("正常", host.kindLabel(BlankKind.NORMAL))
+        assertEquals(7, host.allKinds().size)
+        val defaults = host.defaults()
+        assertEquals(BlankBoundary.DEFAULT_DIAMETER, defaults.first, 1e-9)
+        assertEquals(BlankBoundary.DEFAULT_HEIGHT, defaults.second, 1e-9)
+        assertEquals(BlankBoundary.DEFAULT_ORIFICE, defaults.third, 1e-9)
+        val snap = host.thresholdSnapshot()
+        assertEquals(BlankBoundary.MAX_VALUE, snap.maxValue, 1e-9)
+        assertEquals(BlankBoundary.MIN_VALUE, snap.minValue, 1e-9)
+    }
+
+    @Test
+    fun statsRatiosAdviceAndFollowUp() {
+        val reports = host.resolveAll(
+            listOf(
+                BlankInput(2.0, 1.0, 0.2, ""),
+                BlankInput(2e6, 1.0, 0.1, ""),
+                BlankInput(null, null, null, "")
+            )
+        )
+        val report = stats.analyze(reports)
+        assertEquals(1.0 / 3.0, report.normalRatio, 1e-9)
+        assertEquals(1.0 / 3.0, report.watchRatio, 1e-9)
+        assertEquals(1.0 / 3.0, report.degradedRatio, 1e-9)
+        assertEquals(3, report.adviceCount)
+        assertEquals(3, report.distinctKindCount)
+        assertTrue(report.followUpNeeded)
+        assertEquals(1, report.oversizeCount)
+        assertEquals(0, report.tinyCount)
+        assertEquals(BlankKind.EMPTY_VESSEL, report.degradedKinds.single())
+        assertTrue(stats.needsFollowUp(report).isNotEmpty())
     }
 }

@@ -200,4 +200,49 @@ class BellsStepHostTest {
         assertEquals("BPM 为负", host.explain(BellsStepCode.ERR_NEGATIVE))
         assertEquals("未知错误码", host.explain(77))
     }
+
+    /** 跃迁序列：不同阶相邻记一条，无效条目打断不跨档。 */
+    @Test
+    fun transitionsOfAndAdjacency() {
+        val rs = host.resolveAll(listOf(50.0, 55.0, 70.0, 100.0, -3.0))
+        val transitions = host.transitionsOf(rs)
+        assertEquals(2, transitions.size)
+        assertEquals(1, transitions[0].gap)
+        assertTrue(host.isAdjacent(BellsStepTier.MANBAN, BellsStepTier.ZHONGBAN))
+        assertFalse(host.isAdjacent(BellsStepTier.SANBAN, BellsStepTier.KUAIBAN))
+    }
+
+    /** BPM 夹取：负抬零、极巨压上限、NaN 原样。 */
+    @Test
+    fun clampBpmBounds() {
+        assertEquals(0.0, host.clampBpm(-5.0), 1e-12)
+        assertEquals(BellsStepBounds.EXTREME, host.clampBpm(2.0E9), 1e-12)
+        assertTrue(host.clampBpm(Double.NaN).isNaN())
+        assertNull(host.tierByIndex(99))
+        assertEquals(BellsStepTier.ZHONGBAN, host.tierByIndex(2))
+    }
+
+    /** 统计：单阶计数、起伏标注、最快最慢阶与 BPM 跨度。 */
+    @Test
+    fun statsCountMotionExtremesAndSpan() {
+        val rs = host.resolveAll(listOf(30.0, 50.0, 100.0))
+        assertEquals(1, stats.countOf(stats.summarize(rs), BellsStepTier.MANBAN))
+        assertEquals("小幅起伏", stats.motionLabel(2))
+        assertEquals(BellsStepTier.SANBAN, stats.slowestTier(rs))
+        assertEquals(BellsStepTier.KUAIBAN, stats.fastestTier(rs))
+        assertEquals(70.0, stats.bpmSpan(rs), 1e-9)
+        assertEquals(listOf(BellsStepTier.SANBAN, BellsStepTier.MANBAN, BellsStepTier.KUAIBAN), stats.tierSequence(rs))
+        assertEquals(listOf(30.0, 50.0, 100.0), stats.validBpms(rs))
+        assertEquals("有效", stats.codeLabel(BellsStepCode.OK))
+    }
+
+    /** 跃迁均值与全相邻判定。 */
+    @Test
+    fun averageGapAndAllAdjacent() {
+        val rs = host.resolveAll(listOf(50.0, 70.0, 100.0))
+        val transitions = host.transitionsOf(rs)
+        assertEquals(1.0, stats.averageGap(transitions), 1e-9)
+        assertTrue(stats.allAdjacent(transitions))
+        assertEquals(0.0, stats.averageGap(emptyList()), 1e-9)
+    }
 }

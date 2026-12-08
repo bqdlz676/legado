@@ -197,4 +197,37 @@ class BellowsstepHostTest {
         assertEquals(StepTier.SLEDGE, h.nextTier(StepTier.SLEDGE))
         assertEquals(StepTier.TAP, h.previousTier(StepTier.TAP))
     }
+
+    @Test
+    fun `stats validRatio invalidBreakdown and forceSum`() {
+        val recorder = BellowsstepStatsRecorder()
+        recorder.record(StepResult(StepTier.SHAPE, 20.0, 10.0, 30.0, false, 10.0, 10.0, StepErrorCode.OK, "ok"))
+        recorder.record(StepResult(StepTier.SET, 30.0, 30.0, 60.0, true, 0.0, 30.0, StepErrorCode.OK, "ok"))
+        recorder.record(StepResult(StepTier.TAP, 0.0, 0.0, 10.0, false, 0.0, 0.0, StepErrorCode.FORCE_NEGATIVE, "bad"))
+        val s = recorder.snapshot()
+        assertEquals(2.0 / 3.0, s.validRatio, 1e-9)
+        assertEquals(1, s.invalidBreakdown[StepErrorCode.FORCE_NEGATIVE])
+        assertEquals(50.0, s.forceSum, 1e-9)
+        assertEquals(1, s.tierBreakdown[StepTier.SHAPE])
+        assertEquals(1, s.tierBreakdown[StepTier.SET])
+    }
+
+    @Test
+    fun `empty profile zeros and fallback tier`() {
+        val empty = BellowsstepStats.Empty
+        assertEquals(0, empty.rounds)
+        assertEquals(0.0, empty.avgForce, 1e-9)
+        assertEquals(0.0, empty.validRatio, 1e-9)
+        assertEquals(0, empty.countOf(StepTier.SET))
+        assertEquals(StepTier.TAP, empty.topTier)
+        assertEquals(0, empty.maxTierHits)
+    }
+
+    @Test
+    fun `adjacent tap shape and tier rank zero`() {
+        val h = host()
+        assertTrue(h.adjacent(StepTier.TAP, StepTier.SHAPE))
+        assertFalse(h.adjacent(StepTier.TAP, StepTier.SET))
+        assertEquals(0, h.tierRank(StepTier.TAP))
+    }
 }

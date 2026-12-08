@@ -1,6 +1,7 @@
 package io.legado.app.core.host.beaterweight
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -118,5 +119,48 @@ class WeightHostTest {
         val result = host.rankRaw(raw, WeightSpec.WeightScheme.BALANCED, 5)
         assertEquals(WeightSpec.WeightCode.OK, result.code)
         assertEquals(2, result.ranked.size)
+    }
+
+    @Test
+    fun `方案倾向差与首条非法定位`() {
+        assertEquals(40.0, host.schemeGap(specs.first()), 1.0E-9)
+        assertEquals(WeightSpec.WeightCode.OK, host.findInvalid(specs))
+        val bad = listOf(WeightSpec("X", -10.0, 20.0))
+        assertEquals(WeightSpec.WeightCode.INVALID_DENSITY, host.findInvalid(bad))
+    }
+
+    @Test
+    fun `三方案对照倾向与榜单汇总`() {
+        val compare = host.compareAll(specs)
+        assertEquals(3, compare.size)
+        assertEquals("经向", compare.first().leanSide)
+        val summary = host.summarize(specs, WeightSpec.WeightScheme.BALANCED)
+        assertEquals(3, summary.count)
+        assertEquals(60.0, summary.topScore, 1.0E-9)
+        assertEquals(160.0 / 3.0, summary.averageScore, 1.0E-9)
+        assertEquals(1, summary.warpLeanCount)
+        assertEquals(1, summary.weftLeanCount)
+    }
+
+    @Test
+    fun `clampedTopK 空批与越界钳制`() {
+        assertEquals(1, host.clampedTopK(emptyList(), 0))
+        assertEquals(3, host.clampedTopK(specs, 50))
+        assertEquals(1, host.clampedTopK(specs, 0))
+    }
+
+    @Test
+    fun `模型纯函数占比差值与疏密分类`() {
+        val a = specs.first()
+        assertEquals(100.0, a.densitySum(), 1.0E-9)
+        assertEquals(1.0, a.warpShareOfDensity(), 1.0E-9)
+        assertEquals(100.0, a.densitySpread(), 1.0E-9)
+        assertEquals(100.0, a.densityMax(), 1.0E-9)
+        assertTrue(a.isWarpLeanDensity())
+        assertFalse(a.isWeftLeanDensity())
+        assertEquals("常规", a.densityCategory())
+        assertTrue(WeightSpec.schemeWeightsValid(WeightSpec.WeightScheme.WARP_LEAN))
+        assertTrue(a.validate() == WeightSpec.WeightCode.OK)
+        assertTrue(a.diagnostics().isEmpty())
     }
 }
