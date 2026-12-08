@@ -95,6 +95,15 @@ class TerrainComputeTest {
     }
 
     @Test
+    fun `negative requested cells clamp to zero without downgrade`() {
+        val b = TerrainBudget.DEFAULT
+        val a = b.allocate(LodTier.NEAR, -5)
+        assertFalse(a.downgraded)
+        assertFalse(a.clamped)
+        assertEquals(0, a.allocatedCells)
+    }
+
+    @Test
     fun `budget downgrades over cap with trace`() {
         val b = TerrainBudget.DEFAULT
         val d1 = b.allocate(LodTier.NEAR, 5000)

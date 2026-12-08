@@ -101,6 +101,16 @@ class DupTest {
         assertTrue(v.basis.isNotBlank())
     }
 
+    /** 缺省阈值：标题/作者/指纹 0.8，字数差异比 0.15。 */
+    @Test
+    fun `default thresholds match frozen values`() {
+        val t = DupThresholds.default
+        assertEquals(0.8, t.titleMin, 1e-12)
+        assertEquals(0.8, t.authorMin, 1e-12)
+        assertEquals(0.15, t.wordCountRatio, 1e-12)
+        assertEquals(0.8, t.fingerprintMin, 1e-12)
+    }
+
     /** 首段摘要稳定：同一段落两次摘要必须一致。 */
     @Test
     fun digest_stable() {
