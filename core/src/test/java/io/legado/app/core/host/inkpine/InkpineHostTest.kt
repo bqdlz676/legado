@@ -153,4 +153,21 @@ class InkpineHostTest {
         val emptySnap = InkpineStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names dryness field`() {
+        val h = InkpineHost()
+        h.dispatch(InkpineEvent.SetDryness(Float.NaN))
+        assertTrue(h.reason!!.contains("墨枯度"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkpineHost()
+        h.dispatch(InkpineEvent.SetDryness(Float.POSITIVE_INFINITY))
+        h.dispatch(InkpineEvent.Reset)
+        assertEquals(InkpineStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkpineMark.PLAIN, h.lastMark)
+    }
 }
