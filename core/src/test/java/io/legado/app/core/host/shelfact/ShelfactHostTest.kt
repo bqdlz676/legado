@@ -185,4 +185,35 @@ class ShelfactHostTest {
         assertEquals(0, empty.eventTotal)
         assertTrue(empty.snapshot().values.all { it == 0 })
     }
+
+    // 主路径：选中数量恰等于书目数属合法边界，不进 Failed。
+    @Test
+    fun `selected count equal book count is valid`() {
+        val h = host()
+        h.dispatch(ShelfactEvent.SelectionReady(
+            books = listOf(
+                ShelfActBook(read = false, cached = false),
+                ShelfActBook(read = true, cached = true),
+            ),
+            selectedCount = 2,
+        ))
+        assertFalse(h.stage == ActStage.Failed)
+        assertEquals(2, h.state.selectedCount)
+    }
+
+    // 边界：出现过非法数量落 Failed 后，后续合法选中仍粘连在 Failed。
+    @Test
+    fun `failed stage stays sticky after later valid selection`() {
+        val h = host()
+        h.dispatch(ShelfactEvent.SelectionReady(
+            books = listOf(ShelfActBook(read = false, cached = false)),
+            selectedCount = -1,
+        ))
+        h.dispatch(ShelfactEvent.SelectionReady(
+            books = listOf(ShelfActBook(read = false, cached = false)),
+            selectedCount = 1,
+        ))
+        assertEquals(ActStage.Failed, h.stage)
+        assertEquals(1, h.stats.invalidCount)
+    }
 }

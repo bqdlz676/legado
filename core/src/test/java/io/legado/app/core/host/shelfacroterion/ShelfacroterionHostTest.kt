@@ -185,4 +185,24 @@ class ShelfacroterionHostTest {
         val emptySnap = ShelfacroterionStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：高度等于下限 20 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `height equal lower bound clamps neither`() {
+        val h = ShelfacroterionHost()
+        h.dispatch(ShelfacroterionEvent.SetHeight(20))
+        assertEquals(20, h.state.spec.heightMm)
+        assertEquals(ShelfacroterionMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：基座宽度等于上限 300 不钳制，不计 clamped。
+    @Test
+    fun `base equal upper bound clamps neither`() {
+        val h = ShelfacroterionHost()
+        h.dispatch(ShelfacroterionEvent.SetHeight(160))
+        h.dispatch(ShelfacroterionEvent.SetBase(300f))
+        assertEquals(300f, h.state.spec.baseWidthMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }
