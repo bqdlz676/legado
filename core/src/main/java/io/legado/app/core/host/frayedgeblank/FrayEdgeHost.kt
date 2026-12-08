@@ -1,6 +1,7 @@
 package io.legado.app.core.host.frayedgeblank
 
 import kotlin.math.abs
+import kotlin.math.isFinite
 
 /**
  * 兜底 Host：六种坏输入各返回确定对象，纠正到安全默认值后再交上层。

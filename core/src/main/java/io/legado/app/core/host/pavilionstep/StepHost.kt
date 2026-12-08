@@ -1,5 +1,6 @@
 package io.legado.app.core.host.pavilionstep
 
+import kotlin.math.isFinite
 
 /**
  * 意境阶判定门面。

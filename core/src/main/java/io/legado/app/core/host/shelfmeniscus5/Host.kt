@@ -136,11 +136,11 @@ class SpanRiseHost {
         val Empty = SpanRiseHost()
     }
 
-    private const val SPAN_MIN: Int = 0
-    private const val SPAN_MAX: Int = 24
-    private const val RISE_MIN: Int = 0
-    private const val RISE_MAX: Int = 16
-    private const val BROAD_THRESHOLD: Int = 240
-    private const val STEEP_RISE_FACTOR: Int = 5
-    private const val STEEP_SPAN_FACTOR: Int = 3
+    private val SPAN_MIN: Int = 0
+    private val SPAN_MAX: Int = 24
+    private val RISE_MIN: Int = 0
+    private val RISE_MAX: Int = 16
+    private val BROAD_THRESHOLD: Int = 240
+    private val STEEP_RISE_FACTOR: Int = 5
+    private val STEEP_SPAN_FACTOR: Int = 3
 }

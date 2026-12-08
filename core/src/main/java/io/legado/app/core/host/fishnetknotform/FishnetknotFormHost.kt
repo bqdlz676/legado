@@ -1,6 +1,7 @@
 package io.legado.app.core.host.fishnetknotform
 
 import kotlin.math.floor
+import kotlin.math.isFinite
 
 /**
  * 网身形制宿主：接收规格，先做有限性与边界校验，全部通过后再推算目数、耗线与面积。

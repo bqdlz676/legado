@@ -1,5 +1,6 @@
 package io.legado.app.core.host.rovingblank
 
+import kotlin.math.isFinite
 
 /**
  * 六种兜底判定入口（Host 层）。

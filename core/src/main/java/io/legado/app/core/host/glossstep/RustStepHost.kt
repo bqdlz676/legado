@@ -1,5 +1,6 @@
 package io.legado.app.core.host.glossstep
 
+import kotlin.math.isNaN
 
 /**
  * 锈蚀判级 Host。

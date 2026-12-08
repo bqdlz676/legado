@@ -2,6 +2,7 @@ package io.legado.app.core.host.birdcageform
 
 import kotlin.math.PI
 import kotlin.math.ceil
+import kotlin.math.isNaN
 
 /**
  * 形制测算宿主。

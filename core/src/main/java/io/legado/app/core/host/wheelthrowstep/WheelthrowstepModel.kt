@@ -1,5 +1,6 @@
 package io.legado.app.core.host.wheelthrowstep
 
+import kotlin.math.isNaN
 
 /**
  * 拉坯分阶注记（wheelthrowstep）。

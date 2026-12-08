@@ -136,10 +136,10 @@ class SheetDensityHost {
         val Empty = SheetDensityHost()
     }
 
-    private const val SHEETS_MIN: Int = 0
-    private const val SHEETS_MAX: Int = 40
-    private const val MARGIN_MIN: Int = 0
-    private const val MARGIN_MAX: Int = 12
-    private const val PACKED_THRESHOLD: Int = 30
-    private const val DENSE_THRESHOLD: Int = 300
+    private val SHEETS_MIN: Int = 0
+    private val SHEETS_MAX: Int = 40
+    private val MARGIN_MIN: Int = 0
+    private val MARGIN_MAX: Int = 12
+    private val PACKED_THRESHOLD: Int = 30
+    private val DENSE_THRESHOLD: Int = 300
 }

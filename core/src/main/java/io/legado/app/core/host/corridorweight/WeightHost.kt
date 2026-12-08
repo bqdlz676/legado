@@ -1,5 +1,6 @@
 package io.legado.app.core.host.corridorweight
 
+import kotlin.math.isFinite
 
 /**
  * 游线权重排序门面。

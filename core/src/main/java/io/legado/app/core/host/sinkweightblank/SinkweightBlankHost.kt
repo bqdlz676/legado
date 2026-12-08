@@ -1,5 +1,6 @@
 package io.legado.app.core.host.sinkweightblank
 
+import kotlin.math.isFinite
 import kotlin.math.maxOf
 
 /**

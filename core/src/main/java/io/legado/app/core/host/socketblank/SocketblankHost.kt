@@ -1,5 +1,6 @@
 package io.legado.app.core.host.socketblank
 
+import kotlin.math.isFinite
 
 /**
  * 六种兜底情形的入口。

@@ -1,6 +1,7 @@
 package io.legado.app.core.host.aqueductblank
 
 import kotlin.math.abs
+import kotlin.math.isFinite
 
 /**
  * 空态兜底宿主：六类输入各归一档，洗出全有限的确定报告。

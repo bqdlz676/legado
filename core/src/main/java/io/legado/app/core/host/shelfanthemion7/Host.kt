@@ -120,10 +120,10 @@ class VoluteHost {
         val Empty = VoluteHost()
     }
 
-    private const val BAND_MIN: Int = 0
-    private const val BAND_MAX: Int = 360
-    private const val SCROLL_MIN: Int = 0
-    private const val SCROLL_MAX: Int = 28
-    private const val DENSE_BAND_FLAG: Int = 288
-    private const val FULL_SCROLL_FLAG: Int = 24
+    private val BAND_MIN: Int = 0
+    private val BAND_MAX: Int = 360
+    private val SCROLL_MIN: Int = 0
+    private val SCROLL_MAX: Int = 28
+    private val DENSE_BAND_FLAG: Int = 288
+    private val FULL_SCROLL_FLAG: Int = 24
 }

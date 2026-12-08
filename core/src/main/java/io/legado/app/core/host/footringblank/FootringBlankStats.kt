@@ -120,7 +120,7 @@ object FootringBlankStatsKeeper {
 
     /** 夹值口径最大值；空集返回 0。 */
     fun maxClampedMouth(outcomes: List<FootringBlankOutcome>): Double =
-        outcomes.maxOfOrNull { it.clampedMouth } ?: 0.0
+        outcomes.maxOrNull()?.clampedMouth ?: 0.0
 
     /** 兜底原因种类数；无兜底返回 0。 */
     fun reasonKinds(outcomes: List<FootringBlankOutcome>): Int =
@@ -132,11 +132,11 @@ object FootringBlankStatsKeeper {
 
     /** 夹值底径最大值；空集返回 0。 */
     fun maxClampedBase(outcomes: List<FootringBlankOutcome>): Double =
-        outcomes.maxOfOrNull { it.clampedBase } ?: 0.0
+        outcomes.maxOrNull()?.clampedBase ?: 0.0
 
     /** 夹值盆高最大值；空集返回 0。 */
     fun maxClampedHeight(outcomes: List<FootringBlankOutcome>): Double =
-        outcomes.maxOfOrNull { it.clampedHeight } ?: 0.0
+        outcomes.maxOrNull()?.clampedHeight ?: 0.0
 
     /** 三向夹值总平均；空集返回 0。 */
     fun averageClampedAll(outcomes: List<FootringBlankOutcome>): Double {

@@ -1,5 +1,6 @@
 package io.legado.app.core.host.patinaweight
 
+import kotlin.math.isNaN
 
 /**
  * 镜样排序 Host。

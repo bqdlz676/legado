@@ -1,5 +1,6 @@
 package io.legado.app.core.host.raincapeweight
 
+import kotlin.math.isFinite
 
 /**
  * 双权重排序 Host：清洗非法笠品 → 归一化 → 加权打分 → 降序取 TopK。

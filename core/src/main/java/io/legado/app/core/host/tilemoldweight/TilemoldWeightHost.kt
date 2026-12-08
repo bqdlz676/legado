@@ -1,5 +1,6 @@
 package io.legado.app.core.host.tilemoldweight
 
+import kotlin.math.isFinite
 import kotlin.math.ceil
 
 /**

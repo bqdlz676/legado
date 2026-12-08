@@ -1,5 +1,6 @@
 package io.legado.app.core.host.scoopweight
 
+import kotlin.math.isFinite
 
 /**
  * 双权重排序主机（weight 包执行层）。

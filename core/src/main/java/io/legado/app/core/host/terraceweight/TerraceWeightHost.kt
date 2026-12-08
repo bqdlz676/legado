@@ -1,5 +1,6 @@
 package io.legado.app.core.host.terraceweight
 
+import kotlin.math.isNaN
 
 /**
  * 廊庑排序宿主：纯函数打分，同一批条目与同一方案多次排序结果一致。

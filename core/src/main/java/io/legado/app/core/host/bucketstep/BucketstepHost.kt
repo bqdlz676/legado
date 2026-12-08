@@ -1,6 +1,7 @@
 package io.legado.app.core.host.bucketstep
 
 import kotlin.math.abs
+import kotlin.math.isFinite
 
 /**
  * 水位五阶宿主：阶边界写死，落阶判定为纯函数。

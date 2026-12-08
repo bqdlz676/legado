@@ -121,10 +121,10 @@ class ColumnHost {
         val Empty = ColumnHost()
     }
 
-    private const val COLUMNS_MIN: Int = 0
-    private const val COLUMNS_MAX: Int = 20
-    private const val SPAN_MIN: Int = 0
-    private const val SPAN_MAX: Int = 12
-    private const val HALL_FLAG: Int = 15
-    private const val AIRY_FLAG: Int = 9
+    private val COLUMNS_MIN: Int = 0
+    private val COLUMNS_MAX: Int = 20
+    private val SPAN_MIN: Int = 0
+    private val SPAN_MAX: Int = 12
+    private val HALL_FLAG: Int = 15
+    private val AIRY_FLAG: Int = 9
 }

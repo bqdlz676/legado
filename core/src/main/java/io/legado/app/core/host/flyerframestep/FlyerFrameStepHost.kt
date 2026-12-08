@@ -1,5 +1,6 @@
 package io.legado.app.core.host.flyerframestep
 
+import kotlin.math.isFinite
 
 /**
  * 牵伸分阶判定入口（Host 层）。

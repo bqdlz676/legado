@@ -1,6 +1,7 @@
 package io.legado.app.core.host.candlestickform
 
 import kotlin.math.atan
+import kotlin.math.isFinite
 import kotlin.math.min
 import kotlin.math.toDegrees
 

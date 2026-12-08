@@ -1,6 +1,7 @@
 package io.legado.app.core.host.mirrorboxstep
 
 import kotlin.math.abs
+import kotlin.math.isFinite
 
 /**
  * 浓淡落阶宿主：纯函数，不读系统钟、不做 IO。

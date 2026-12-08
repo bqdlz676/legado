@@ -1,5 +1,7 @@
 package io.legado.app.core.host.tideform
 
+import kotlin.math.isFinite
+import kotlin.math.isNaN
 
 /**
  * 单个水位观测样本。

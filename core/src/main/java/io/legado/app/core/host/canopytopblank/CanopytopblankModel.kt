@@ -1,5 +1,6 @@
 package io.legado.app.core.host.canopytopblank
 
+import kotlin.math.isNaN
 
 /**
  * 六种兜底注记模型。

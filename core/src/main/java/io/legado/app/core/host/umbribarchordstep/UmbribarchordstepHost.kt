@@ -1,6 +1,7 @@
 package io.legado.app.core.host.umbribarchordstep
 
 import kotlin.math.PI
+import kotlin.math.isNaN
 import kotlin.math.maxOf
 import kotlin.math.minOf
 

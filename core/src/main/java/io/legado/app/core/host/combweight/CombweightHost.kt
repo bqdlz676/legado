@@ -1,5 +1,6 @@
 package io.legado.app.core.host.combweight
 
+import kotlin.math.isFinite
 
 /**
  * 双权重排序宿主：纯函数，不读系统钟、不做 IO。

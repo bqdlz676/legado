@@ -1,5 +1,7 @@
 package io.legado.app.core.host.torrentstep
 
+import kotlin.math.isFinite
+import kotlin.math.isNaN
 
 /**
  * 水位五级分级 Host。

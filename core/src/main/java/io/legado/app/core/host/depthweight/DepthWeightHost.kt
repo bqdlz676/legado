@@ -1,5 +1,6 @@
 package io.legado.app.core.host.depthweight
 
+import kotlin.math.isFinite
 
 /**
  * 印色量双权重排序注记——计算层。

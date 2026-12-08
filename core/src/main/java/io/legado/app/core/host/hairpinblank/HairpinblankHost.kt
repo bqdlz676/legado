@@ -2,6 +2,8 @@ package io.legado.app.core.host.hairpinblank
 
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.isFinite
+import kotlin.math.isNaN
 
 /**
  * 空态兜底宿主：纯函数，任何输入都返确定对象，不抛异常、不出 null。

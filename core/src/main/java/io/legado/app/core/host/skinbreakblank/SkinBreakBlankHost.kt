@@ -1,5 +1,6 @@
 package io.legado.app.core.host.skinbreakblank
 
+import kotlin.math.isFinite
 
 /**
  * 兜底宿主：六种破损输入各返回确定对象，钳到安全规格，不返回 null，不抛异常。

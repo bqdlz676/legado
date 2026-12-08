@@ -1,5 +1,6 @@
 package io.legado.app.core.host.bamboohateform
 
+import kotlin.math.isFinite
 
 /**
  * 笠面形制推算 Host：接收 [FormInput]，先做有限性与区间校验，

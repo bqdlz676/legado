@@ -1,6 +1,7 @@
 package io.legado.app.core.host.spindleform
 
 import kotlin.math.PI
+import kotlin.math.isFinite
 import kotlin.math.pow
 
 /**

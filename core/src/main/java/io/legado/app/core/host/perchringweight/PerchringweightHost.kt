@@ -1,5 +1,6 @@
 package io.legado.app.core.host.perchringweight
 
+import kotlin.math.isNaN
 
 /**
  * 双权重排序宿主。

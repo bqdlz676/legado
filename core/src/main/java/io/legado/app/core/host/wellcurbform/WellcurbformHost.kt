@@ -3,6 +3,7 @@ package io.legado.app.core.host.wellcurbform
 import kotlin.math.PI
 import kotlin.math.ceil
 import kotlin.math.floor
+import kotlin.math.isFinite
 import kotlin.math.min
 
 /**

@@ -1,5 +1,6 @@
 package io.legado.app.core.host.bronzemirrorform
 
+import kotlin.math.isNaN
 
 /**
  * 镜形评估 Host。

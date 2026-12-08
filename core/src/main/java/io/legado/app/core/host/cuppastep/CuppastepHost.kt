@@ -1,6 +1,7 @@
 package io.legado.app.core.host.cuppastep
 
 import kotlin.math.abs
+import kotlin.math.isFinite
 
 /**
  * 铸座分阶判定入口。

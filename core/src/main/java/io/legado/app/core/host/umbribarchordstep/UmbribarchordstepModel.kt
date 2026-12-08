@@ -1,5 +1,6 @@
 package io.legado.app.core.host.umbribarchordstep
 
+import kotlin.math.isNaN
 
 /**
  * 糊纸分阶注记模型。

@@ -1,6 +1,8 @@
 package io.legado.app.core.host.sidehallstep
 
 import kotlin.math.abs
+import kotlin.math.isFinite
+import kotlin.math.isNaN
 
 /**
  * 台基层阶判定宿主：纯函数，落档规则与边界口径固定在本类内，不依赖外部配置。

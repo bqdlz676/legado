@@ -1,5 +1,6 @@
 package io.legado.app.core.host.eddyweight
 
+import kotlin.math.isFinite
 
 /**
  * 河段重要度双权重排序 Host。

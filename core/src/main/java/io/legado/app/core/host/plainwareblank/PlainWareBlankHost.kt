@@ -1,6 +1,7 @@
 package io.legado.app.core.host.plainwareblank
 
 import kotlin.math.PI
+import kotlin.math.isFinite
 
 /**
  * 空器形兜底主机（blank 包执行层）。

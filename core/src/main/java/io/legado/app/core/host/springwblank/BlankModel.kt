@@ -1,5 +1,6 @@
 package io.legado.app.core.host.springwblank
 
+import kotlin.math.isFinite
 
 /**
  * 六种退化输入类型加正常类型。

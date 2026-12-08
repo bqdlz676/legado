@@ -1,5 +1,6 @@
 package io.legado.app.core.host.tautweight
 
+import kotlin.math.isFinite
 
 /**
  * 双权重排序宿主：校验条目、分段打分、排序截断、贡献分解，不读写外部资源。

@@ -1,5 +1,6 @@
 package io.legado.app.core.host.hatweavestep
 
+import kotlin.math.isFinite
 
 /**
  * 分阶判定 Host：对篾宽做有限性、区间校验后落入五档之一。

@@ -1,5 +1,6 @@
 package io.legado.app.core.host.stemcrackblank
 
+import kotlin.math.isFinite
 
 /**
  * 兜底 Host：识别六种情形 → 夹紧归一 → 返回确定对象。

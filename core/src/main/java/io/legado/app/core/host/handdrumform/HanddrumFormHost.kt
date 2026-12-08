@@ -1,5 +1,6 @@
 package io.legado.app.core.host.handdrumform
 
+import kotlin.math.isFinite
 
 /**
  * 形制宿主：只做校验—计算—收口，不读写外部资源。

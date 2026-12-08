@@ -3,7 +3,7 @@
 package io.legado.app.core.host.panblank
 
 // 兜底汇总结果：deterministic 为 true 表示两次归一结果完全一致。
-data class PanBlankSummary(
+data class PanBlankStats(
     val total: Int,                 // 入注兜底条数
     val finiteCount: Int,           // 归一后全部有限的条数（应等于 total）
     val kindTally: Map<String, Int>, // 归一方式 → 条数
@@ -19,7 +19,7 @@ class PanBlankStats {
 
     // 汇总入口：统计有限条数、方式分布与场景分布；安全杆长逐条比较更新极值。
     // 为什么单独记 finiteCount：兜底包的硬闸就是“不留脏值”，这条数直接验收用。
-    fun summarize(models: List<PanBlankModel>): PanBlankSummary {
+    fun summarize(models: List<PanBlankModel>): PanBlankStats {
         val total = models.size
         val kindTally = LinkedHashMap<String, Int>()
         val scenarioTally = LinkedHashMap<String, Int>()
@@ -59,7 +59,7 @@ class PanBlankStats {
             }
         }
 
-        return PanBlankSummary(
+        return PanBlankStats(
             total = total,
             finiteCount = finiteCount,
             kindTally = kindTally,

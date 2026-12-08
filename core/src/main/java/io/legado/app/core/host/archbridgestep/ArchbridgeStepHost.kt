@@ -1,5 +1,6 @@
 package io.legado.app.core.host.archbridgestep
 
+import kotlin.math.isFinite
 
 /**
  * 跨度分阶宿主：纯函数、不抛异常。

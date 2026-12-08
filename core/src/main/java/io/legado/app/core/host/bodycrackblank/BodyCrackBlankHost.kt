@@ -1,5 +1,6 @@
 package io.legado.app.core.host.bodycrackblank
 
+import kotlin.math.isFinite
 
 /**
  * 六种兜底主机。

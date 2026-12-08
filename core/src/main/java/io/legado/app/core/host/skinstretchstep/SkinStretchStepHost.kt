@@ -1,5 +1,6 @@
 package io.legado.app.core.host.skinstretchstep
 
+import kotlin.math.isFinite
 
 /**
  * 分阶宿主：校验张力档位并落阶，不读写外部资源。

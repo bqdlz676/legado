@@ -1,5 +1,6 @@
 package io.legado.app.core.host.weighbeamstep
 
+import kotlin.math.isFinite
 
 /**
  * 权衡精度落阶主机（step 包执行层）。

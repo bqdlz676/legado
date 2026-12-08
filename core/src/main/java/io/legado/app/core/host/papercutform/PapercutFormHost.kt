@@ -1,5 +1,7 @@
 package io.legado.app.core.host.papercutform
 
+import kotlin.math.isFinite
+import kotlin.math.isNaN
 
 /**
  * 纸样形制判定宿主：把原始入参按口径校验后推算三项形制量。

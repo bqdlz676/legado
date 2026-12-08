@@ -128,10 +128,10 @@ class CoatHost {
         val Empty = CoatHost()
     }
 
-    private const val COAT_MIN: Double = 0.0
-    private const val COAT_MAX: Double = 7.0
-    private const val DAMP_MIN: Double = 0.0
-    private const val DAMP_MAX: Double = 2.5
-    private const val CRUSTED_FLAG: Double = 5.25
-    private const val HUMID_FLAG: Double = 1.75
+    private val COAT_MIN: Double = 0.0
+    private val COAT_MAX: Double = 7.0
+    private val DAMP_MIN: Double = 0.0
+    private val DAMP_MAX: Double = 2.5
+    private val CRUSTED_FLAG: Double = 5.25
+    private val HUMID_FLAG: Double = 1.75
 }

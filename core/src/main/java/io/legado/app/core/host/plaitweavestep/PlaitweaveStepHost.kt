@@ -1,6 +1,7 @@
 package io.legado.app.core.host.plaitweavestep
 
 import kotlin.math.abs
+import kotlin.math.isNaN
 
 /**
  * 编辫分阶判定入口（Host 层）。

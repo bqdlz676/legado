@@ -1,5 +1,6 @@
 package io.legado.app.core.host.brimringblank
 
+import kotlin.math.isFinite
 
 /**
  * 六类兜底 Host：按场景把坏输入折算成安全确定值。

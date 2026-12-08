@@ -1,5 +1,6 @@
 package io.legado.app.core.host.barfitstep
 
+import kotlin.math.isNaN
 
 /**
  * 分阶宿主。

@@ -1,6 +1,8 @@
 package io.legado.app.core.host.kilnrackblank
 
 import kotlin.math.PI
+import kotlin.math.isFinite
+import kotlin.math.isNaN
 
 /**
  * 窑具空态兜底执行层：六类边界输入各走确定分支，钳制后再算容积与负荷。

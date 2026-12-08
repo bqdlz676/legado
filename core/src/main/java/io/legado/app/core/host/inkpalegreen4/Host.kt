@@ -176,13 +176,13 @@ class ChalkTintHost {
         val Empty = ChalkTintHost()
     }
 
-    private const val CHALK_MIN: Double = 0.0
-    private const val CHALK_MAX: Double = 10.0
-    private const val WASH_MIN: Double = 0.0
-    private const val WASH_MAX: Double = 2.0
-    private const val TINT_MIN: Double = 0.0
-    private const val TINT_MAX: Double = 1.0
-    private const val MATTE_FLAG: Double = 7.5
-    private const val FLUID_FLAG: Double = 1.5
-    private const val TINTED_FLAG: Double = 0.6
+    private val CHALK_MIN: Double = 0.0
+    private val CHALK_MAX: Double = 10.0
+    private val WASH_MIN: Double = 0.0
+    private val WASH_MAX: Double = 2.0
+    private val TINT_MIN: Double = 0.0
+    private val TINT_MAX: Double = 1.0
+    private val MATTE_FLAG: Double = 7.5
+    private val FLUID_FLAG: Double = 1.5
+    private val TINTED_FLAG: Double = 0.6
 }

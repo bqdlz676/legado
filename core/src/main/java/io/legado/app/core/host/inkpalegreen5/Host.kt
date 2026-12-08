@@ -146,10 +146,10 @@ class ChalkWashHost {
         val Empty = ChalkWashHost()
     }
 
-    private const val CHALK_MIN: Double = 0.0
-    private const val CHALK_MAX: Double = 9.0
-    private const val WASH_MIN: Double = 0.0
-    private const val WASH_MAX: Double = 1.8
-    private const val MATTE_THRESHOLD: Double = 6.0
-    private const val RICH_THRESHOLD: Double = 4.5
+    private val CHALK_MIN: Double = 0.0
+    private val CHALK_MAX: Double = 9.0
+    private val WASH_MIN: Double = 0.0
+    private val WASH_MAX: Double = 1.8
+    private val MATTE_THRESHOLD: Double = 6.0
+    private val RICH_THRESHOLD: Double = 4.5
 }
