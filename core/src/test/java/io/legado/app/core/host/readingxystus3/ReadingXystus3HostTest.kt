@@ -170,4 +170,23 @@ class ReadingXystus3HostTest {
         assertEquals(1, h.stats.successCount)
         assertEquals(1, h.stats.clampedCount)
     }
+
+    // 主路径：成对合规输入各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted pair`() {
+        val h = ReadingXystus3Host()
+        h.dispatch(Readingxystus3Event.SetBeds(6))
+        h.dispatch(Readingxystus3Event.SetWalk(2000))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：花坛满档 12、步道下限 800，游廊感 = 12/12×0.4 + 800/3200×0.6 = 0.55；800 < 1200 判狭窄。
+    @Test
+    fun `full beds and low walk compute partial promenade and narrow`() {
+        val h = ReadingXystus3Host()
+        h.dispatch(Readingxystus3Event.SetBeds(12))
+        h.dispatch(Readingxystus3Event.SetWalk(800))
+        assertEquals(0.55f, h.state.promenade, 1e-3f)
+        assertTrue(h.state.narrow)
+    }
 }

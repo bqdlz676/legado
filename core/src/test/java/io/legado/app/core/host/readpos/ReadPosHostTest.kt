@@ -203,4 +203,24 @@ class ReadPosHostTest {
         assertEquals(-1, h.pos.pageInChapter)
         assertEquals(PosState(-1, -1, 0), h.pos)
     }
+
+    // 主路径：设章 + 翻一页 + 跳页三处合规步进各计一次成功，successCount=3。
+    @Test
+    fun `success count accumulates on accepted navigation events`() {
+        val h = hostWith(0, 5)
+        h.dispatch(PosEvent.NextPage)
+        h.dispatch(PosEvent.JumpPage(3))
+        assertEquals(3, h.stats.successCount)
+        assertEquals(3, h.pos.pageInChapter)
+    }
+
+    // 边界：跳到当前所在页不动作，mark 仍 PLAIN，不累计成功。
+    @Test
+    fun `jump to current page is plain without success increment`() {
+        val h = hostWith(0, 5)
+        h.dispatch(PosEvent.JumpPage(0))
+        assertEquals(PosMark.PLAIN, h.lastMark)
+        assertEquals(1, h.stats.successCount)
+        assertEquals(0, h.pos.pageInChapter)
+    }
 }

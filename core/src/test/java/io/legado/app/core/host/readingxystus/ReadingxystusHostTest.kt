@@ -151,4 +151,22 @@ class ReadingxystusHostTest {
         val emptySnap = ReadingxystusStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：成对合规输入各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted pair`() {
+        val h = ReadingxystusHost()
+        h.dispatch(XystusEvent.SetLength(3000))
+        h.dispatch(XystusEvent.SetTrees(10))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设中位廊长 3400、树数未设取 0，静气度 = 3400/6000×0.45 + 0/20×0.55 = 0.255；树数未设前不判光秃。
+    @Test
+    fun `length only blends zero trees part`() {
+        val h = ReadingxystusHost()
+        h.dispatch(XystusEvent.SetLength(3400))
+        assertEquals(0.255f, h.state.calm, 1e-4f)
+        assertFalse(h.state.bare)
+    }
 }
