@@ -20,8 +20,8 @@ class SearchReducerTest {
     fun `initial state is idle`() {
         val state = SearchUiState()
         assertTrue(state.loadState is SearchLoadState.Idle)
-        assertTrue(state.history.isEmpty())
-        assertTrue(state.hot.isEmpty())
+        assertEquals(emptyList<String>(), state.history)
+        assertEquals(emptyList<String>(), state.hot)
     }
 
     @Test
@@ -47,7 +47,7 @@ class SearchReducerTest {
     @Test
     fun `focus gained and lost toggle flag`() {
         val focused = SearchReducer.reduce(SearchUiState(), SearchIntent.FocusGained)
-        assertTrue(focused.focused)
+        assertEquals(true, focused.focused)
         val blurred = SearchReducer.reduce(focused, SearchIntent.FocusLost)
         assertFalse(blurred.focused)
     }
@@ -59,7 +59,7 @@ class SearchReducerTest {
             SearchIntent.Submit,
         )
         assertTrue(state.loadState is SearchLoadState.Idle)
-        assertTrue(state.history.isEmpty())
+        assertEquals(emptyList<String>(), state.history)
     }
 
     @Test
@@ -106,7 +106,7 @@ class SearchReducerTest {
         val removed = SearchReducer.reduce(base, SearchIntent.RemoveHistory("史记"))
         assertEquals(listOf("左传"), removed.history)
         val cleared = SearchReducer.reduce(removed, SearchIntent.ClearHistory)
-        assertTrue(cleared.history.isEmpty())
+        assertEquals(emptyList<String>(), cleared.history)
     }
 
     @Test

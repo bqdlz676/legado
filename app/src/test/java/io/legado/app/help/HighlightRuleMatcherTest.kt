@@ -6,6 +6,11 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * 高亮规则匹配器验收：字面量 / 正则命中不重叠并保偏移；标题正文作用域各自保留锚点；
+ * 零宽与非法正则跳过；重叠规则各自保留命中；灾难性正则在截止时间内中断且前缀标记不完整；
+ * 全规则共享章节命中上限；任务取消即停止扫描。
+ */
 class HighlightRuleMatcherTest {
 
     private val style = HighlightStyle(fill = 1)
@@ -64,11 +69,13 @@ class HighlightRuleMatcherTest {
 
     @Test
     fun `zero width and invalid regexes are skipped`() {
-        assertTrue(
-            HighlightRuleMatcher.match("bbb", listOf(Rule(1, "a*", true, style))).isEmpty()
+        assertEquals(
+            emptyList<HighlightRuleMatcher.RuleMatch>(),
+            HighlightRuleMatcher.match("bbb", listOf(Rule(1, "a*", true, style)))
         )
-        assertTrue(
-            HighlightRuleMatcher.match("text", listOf(Rule(1, "[", true, style))).isEmpty()
+        assertEquals(
+            emptyList<HighlightRuleMatcher.RuleMatch>(),
+            HighlightRuleMatcher.match("text", listOf(Rule(1, "[", true, style)))
         )
     }
 
@@ -94,7 +101,7 @@ class HighlightRuleMatcherTest {
         )
 
         val elapsedMs = (System.nanoTime() - startedAt) / 1_000_000L
-        assertTrue(result.matches.isEmpty())
+        assertEquals(emptyList<HighlightRuleMatcher.RuleMatch>(), result.matches)
         assertFalse(result.completed)
         assertTrue("regex matching took $elapsedMs ms", elapsedMs < 2_000L)
     }
