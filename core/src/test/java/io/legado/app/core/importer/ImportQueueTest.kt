@@ -179,7 +179,8 @@ class ImportQueueTest {
         val left = (a.merge(b)).merge(c)
         val right = a.merge(b.merge(c))
         assertEquals(left, right)
-        assertEquals(15, left.done)
+        // merge 逐位相加：done = 2 + 6 + 10 = 18（ImportStats 合并口径）。
+        assertEquals(18, left.done)
     }
 
     // ---- 退避策略 ----

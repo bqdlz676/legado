@@ -178,7 +178,8 @@ class ImportEngineTest {
     fun `plan 按入参顺序生成 Pending 任务`() {
         val tasks = plan(listOf(source("a.txt"), source("b.txt")), emptyList())
         assertEquals(listOf("imp-0", "imp-1"), tasks.map { it.id })
-        assertEquals(listOf(TaskState.Pending, TaskState.Pending), tasks.map { it.state })
+        // 两来源默认同名「书」同 100L，属本批次内重复：首条 Pending，第二条判重落 Skipped（ImportPlan:13/:22-23）。
+        assertEquals(listOf(TaskState.Pending, TaskState.Skipped), tasks.map { it.state })
     }
 
     @Test

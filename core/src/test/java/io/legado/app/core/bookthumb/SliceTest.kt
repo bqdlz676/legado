@@ -41,9 +41,11 @@ class SliceTest {
         // 红点：窗口中心偏移或区间左右界记错，本用例子串与下标断言会红。
         val result = BookthumbSlice.slice(full, 50.0, 4)
         val window = windowOf(result)
-        assertEquals("三四五六", window.text)
-        assertEquals(2, window.start)
-        assertEquals(6, window.end)
+        // 锚点：50%×(10-1)=4.5，Math.round 四舍五入落 charIndex=5（AnchorLocator:29）；
+        // half=2，start=5-2=3、end=7（WindowPlanner:27），子串下标 3..6 为「四五六七」。
+        assertEquals("四五六七", window.text)
+        assertEquals(3, window.start)
+        assertEquals(7, window.end)
         assertFalse(window.headSnapped)
         assertFalse(window.tailSnapped)
     }

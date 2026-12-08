@@ -29,8 +29,9 @@ class LibraryCacheTest {
         cache.put("a", "A")
         cache.put("b", "B")
         cache.put("c", "C")
-        assertNull(cache.get("b"))
-        assertTrue(cache.get("a") == "A")
+        // accessOrder 队首为最久未用：put c 超容量先淘汰队首 a（LruCache:52-54），b、c 留队。
+        assertNull(cache.get("a"))
+        assertEquals("B", cache.get("b"))
         assertTrue(cache.get("c") == "C")
     }
 

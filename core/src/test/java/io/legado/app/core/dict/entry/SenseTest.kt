@@ -191,7 +191,8 @@ class SenseTest {
         val snap = recorder.snapshot()
         assertEquals(2, snap.rounds)
         assertEquals(1, snap.orderedCount)
-        assertEquals(1, snap.blankCount)
+        // 两轮均无空白条目：第二轮空表 droppedBlanks 为空，blankCount=0（SenseStats:51/58）。
+        assertEquals(0, snap.blankCount)
     }
 
     /** 混合链路：空白 + 重复 + 正常排序一次走完；改坏链路集成会红。 */

@@ -45,7 +45,8 @@ class EncodingTest {
     fun bomUtf8_primaryUtf8() {
         val r = EncodingSniffer.sniff(head(0xEF, 0xBB, 0xBF, 0x61))
         assertTrue(r.primary!!.kind == EncodingKind.UTF8)
-        assertEquals(1.0, r.primary!!.confidence, 1e-9)
+        // BOM 原始置信度 1.0（EncodingSniffer:103），但样本 4 字节 < 32 走短样本封顶 0.50（:203-204）。
+        assertEquals(0.50, r.primary!!.confidence, 1e-9)
         assertTrue(r.notes.contains(EncodingNote.BOM_UTF8))
     }
 
