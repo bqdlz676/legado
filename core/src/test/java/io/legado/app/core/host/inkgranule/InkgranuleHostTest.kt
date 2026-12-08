@@ -164,4 +164,30 @@ class InkgranuleHostTest {
         val emptySnap = InkgranuleStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names grind field`() {
+        val h = InkgranuleHost()
+        h.dispatch(InkgranuleEvent.SetGrind(Float.POSITIVE_INFINITY))
+        assertTrue(h.reason!!.contains("时长"))
+    }
+
+    @Test
+    fun `failed reason names glue field`() {
+        val h = InkgranuleHost()
+        h.dispatch(InkgranuleEvent.SetGrind(20f))
+        h.dispatch(InkgranuleEvent.SetGlue(Float.NaN))
+        assertEquals(InkgranuleStage.Failed, h.stage)
+        assertTrue(h.reason!!.contains("胶重比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkgranuleHost()
+        h.dispatch(InkgranuleEvent.SetGrind(Float.NaN))
+        h.dispatch(InkgranuleEvent.Reset)
+        assertEquals(InkgranuleStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkgranuleMark.PLAIN, h.lastMark)
+    }
 }

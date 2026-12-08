@@ -147,4 +147,21 @@ class InkgridpaperHostTest {
         val emptySnap = InkgridpaperStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names line width field`() {
+        val h = InkgridpaperHost()
+        h.dispatch(InkgridpaperEvent.SetLineWidth(Float.NaN))
+        assertTrue(h.reason!!.contains("linePx"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkgridpaperHost()
+        h.dispatch(InkgridpaperEvent.SetLineWidth(Float.POSITIVE_INFINITY))
+        h.dispatch(InkgridpaperEvent.Reset)
+        assertEquals(GridStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(GridMark.PLAIN, h.lastMark)
+    }
 }
