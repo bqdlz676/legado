@@ -175,7 +175,7 @@ class PersonSheetSectionsTest {
         // ① 本段行为：excerpt 首句截到句读标点，首行加粗。
         assertEquals("本段行为", sections[0].title)
         assertEquals(listOf("沛公拔剑斩蛇起义。"), sections[0].lines)
-        assertTrue(sections[0].boldFirst)
+        assertEquals(true, sections[0].boldFirst)
 
         // ② 本段同场人物：共现三人，展示名逐行对齐。
         assertEquals("本段同场人物", sections[1].title)
@@ -223,7 +223,7 @@ class PersonSheetSectionsTest {
             resolver,
         )
 
-        assertFalse(sections.any { it.kind == PersonSectionKind.ACTION })
+        assertEquals(emptyList<PersonSheetSection>(), sections.filter { it.kind == PersonSectionKind.ACTION })
         assertEquals(
             listOf(
                 PersonSectionKind.CAST,
@@ -296,7 +296,7 @@ class PersonSheetSectionsTest {
 
         // 源码 timelineSection 空列表返空段（PersonSheetSections.kt:215-217），
         // 装配层空段不入列（:156-158）；故结果中无 TIMELINE 段。
-        assertFalse(sections.any { it.kind == PersonSectionKind.TIMELINE })
+        assertEquals(emptyList<PersonSheetSection>(), sections.filter { it.kind == PersonSectionKind.TIMELINE })
     }
 
     // ---------- ④ 档案全空兜底 ----------
@@ -331,7 +331,7 @@ class PersonSheetSectionsTest {
             resolver,
         )
 
-        assertFalse(sections.any { it.kind == PersonSectionKind.DOUBLETS })
+        assertEquals(emptyList<PersonSheetSection>(), sections.filter { it.kind == PersonSectionKind.DOUBLETS })
     }
 
     // ---------- 容错：三路取值抛异常 ----------
@@ -349,9 +349,9 @@ class PersonSheetSectionsTest {
 
         assertTrue(sections.isNotEmpty())
         assertTrue(sections.size >= 1)
-        assertFalse(sections.any { it.kind == PersonSectionKind.CAST })
-        assertFalse(sections.any { it.kind == PersonSectionKind.TIMELINE })
-        assertFalse(sections.any { it.kind == PersonSectionKind.DOUBLETS })
+        assertEquals(emptyList<PersonSheetSection>(), sections.filter { it.kind == PersonSectionKind.CAST })
+        assertEquals(emptyList<PersonSheetSection>(), sections.filter { it.kind == PersonSectionKind.TIMELINE })
+        assertEquals(emptyList<PersonSheetSection>(), sections.filter { it.kind == PersonSectionKind.DOUBLETS })
     }
 
     // ---------- 称呼兜底：personId 为 null ----------
@@ -366,7 +366,7 @@ class PersonSheetSectionsTest {
         )
 
         assertNull(resolver.profilePersonIdArg)
-        assertTrue(sections.isNotEmpty())
+        assertFalse(sections.isEmpty())
     }
 
     // ---------- ⑤ 空主键边界（Q-828） ----------
@@ -385,7 +385,7 @@ class PersonSheetSectionsTest {
             resolver,
         )
 
-        assertFalse(sections.any { it.kind == PersonSectionKind.DOUBLETS })
+        assertEquals(emptyList<PersonSheetSection>(), sections.filter { it.kind == PersonSectionKind.DOUBLETS })
     }
 
     @Test
@@ -434,9 +434,9 @@ class PersonSheetSectionsTest {
         )
 
         // ① 段按既有空段省略口径整段不入列。
-        assertFalse(sections.any { it.kind == PersonSectionKind.ACTION })
+        assertEquals(emptyList<PersonSheetSection>(), sections.filter { it.kind == PersonSectionKind.ACTION })
         // 前任摘录串不出现在任何段的展示行里（拿 A 的证据讲 B 的路径在装配层不可达）。
-        assertTrue(sections.none { section -> section.lines.any { it.contains(formerExcerpt) } })
+        assertEquals(emptyList<PersonSheetSection>(), sections.filter { section -> section.lines.any { it.contains(formerExcerpt) } })
         // 其余段按新人物重算：档案本名张良、时间轴取新人出场章、同场为新人共现者。
         val archive = sections.first { it.kind == PersonSectionKind.ARCHIVE }
         assertEquals("张良", archive.lines.first())
@@ -460,9 +460,9 @@ class PersonSheetSectionsTest {
             resolver,
         )
 
-        assertFalse(sections.any { it.kind == PersonSectionKind.ACTION })
-        assertFalse(sections.any { it.kind == PersonSectionKind.TIMELINE })
-        assertTrue(sections.none { section -> section.lines.any { it.isBlank() } })
+        assertEquals(emptyList<PersonSheetSection>(), sections.filter { it.kind == PersonSectionKind.ACTION })
+        assertEquals(emptyList<PersonSheetSection>(), sections.filter { it.kind == PersonSectionKind.TIMELINE })
+        assertEquals(emptyList<PersonSheetSection>(), sections.filter { section -> section.lines.any { it.isBlank() } })
     }
 
     // ---------- ④ 字号同键去重（Q-849） ----------
