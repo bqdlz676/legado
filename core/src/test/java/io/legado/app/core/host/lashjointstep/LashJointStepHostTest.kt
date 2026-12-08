@@ -187,4 +187,31 @@ class LashJointStepHostTest {
         )
         assertEquals(3.0, LashJointStepStatsHost.meanDiameterOfStage(results, LashJointStage.SHAVE), 1e-9)
     }
+
+    @Test
+    fun `monotonic empty and ascending sequences valid`() {
+        assertTrue(LashJointStepHost.isMonotonic(emptyList()))
+        assertTrue(LashJointStepHost.isMonotonic(listOf(1, 2, 3)))
+    }
+
+    @Test
+    fun `stage title out of range and order validity`() {
+        assertEquals("未分阶", LashJointStepHost.stageTitle(99))
+        assertFalse(LashJointStepHost.isValidStageOrder(0))
+    }
+
+    @Test
+    fun `upper boundary launch null and select band`() {
+        assertNull(LashJointStepHost.upperBoundary(LashJointStage.LAUNCH))
+        assertEquals(0.0 to LashJointBoundary.B1, LashJointStepHost.diameterBand(LashJointStage.SELECT))
+    }
+
+    @Test
+    fun `batch labor totals per stage labor`() {
+        val results = listOf(
+            LashJointStepHost.classify(3.0),
+            LashJointStepHost.classify(9.0),
+        )
+        assertEquals(1.0 + 0.8, LashJointStepStatsHost.laborTotal(results), 1e-9)
+    }
 }

@@ -203,4 +203,33 @@ class Layout2Test {
         assertTrue(second.invalid)
         assertFalse(second.hit)
     }
+
+    /** 写入超容量时 put 返回本次被淘汰的键。 */
+    @Test
+    fun `put returns evicted eldest key`() {
+        val cache = Cache2<String, Int>(capacity = 3)
+        cache.put("a", 1)
+        cache.put("b", 2)
+        cache.put("c", 3)
+        assertEquals("a", cache.put("d", 4))
+    }
+
+    /** 测量缓存命中刷新访问序，刚访问的宽在超限时保留。 */
+    @Test
+    fun `measure hit refreshes lru order`() {
+        val measure = Measure(maxEntries = 2)
+        measure.measure(1) { it * 10 }
+        measure.measure(2) { it * 10 }
+        measure.measure(1) { it * 10 }
+        measure.measure(3) { it * 10 }
+        assertTrue(measure.measure(1) { it * 10 }.hit)
+    }
+
+    /** 零宽为合法测量输入，不入 invalid 支路。 */
+    @Test
+    fun `zero width is valid input`() {
+        val measure = Measure()
+        val result = measure.measure(0) { 0 }
+        assertFalse(result.invalid)
+    }
 }

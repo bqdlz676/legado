@@ -249,4 +249,31 @@ class LayerToggleHostTest {
         assertTrue(snap.containsKey("clampedCount"))
         assertTrue(snap.containsKey("invalidCount"))
     }
+
+    @Test
+    fun `reset clears reason mark and focus`() {
+        val h = host()
+        h.dispatch(LayerEvent.Toggle(LayerKind.RIVER))
+        h.dispatch(LayerEvent.Reset)
+        assertNull(h.reason)
+        assertEquals(Mark.PLAIN, h.lastMark)
+        assertNull(h.snapshot.focus)
+    }
+
+    @Test
+    fun `snapshot carries implicit off tally key`() {
+        val h = host()
+        h.dispatch(LayerEvent.Toggle(LayerKind.STAR))
+        assertEquals(1, h.stats.snapshot()["implicitOffCount"])
+    }
+
+    @Test
+    fun `data ready keeps visible focus`() {
+        val h = host()
+        h.dispatch(LayerEvent.Focus(LayerKind.ROUTE))
+        val subset = LayerKind.values().filter { it == LayerKind.ROUTE }
+            .map { LayerState(it, true, 2, it.ordinal) }
+        h.dispatch(LayerEvent.DataReady(subset))
+        assertEquals(LayerKind.ROUTE, h.snapshot.focus)
+    }
 }
