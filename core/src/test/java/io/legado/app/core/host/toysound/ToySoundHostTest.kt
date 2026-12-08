@@ -78,6 +78,29 @@ class ToySoundHostTest {
         assertTrue(result.valid)
     }
 
+    // 手算：孔数 `coerceIn(0,8)` 闭端，0 与 8 压线保留；9 邻外上界夹回 8，-1 邻外下界夹回 0。
+    @Test
+    fun `孔数钳制上下界压线与邻外`() {
+        assertEquals(0, host.clampHoles(0))
+        assertEquals(8, host.clampHoles(8))
+        assertEquals(8, host.clampHoles(9))
+        assertEquals(0, host.clampHoles(-1))
+    }
+
+    // 手算：极微 `<MIN` 严格低于，wall=0.499<0.5、mouth=0.999<1.0 落 TINY；
+    // 极巨 `>MAX` 严格高于，wall=20.01>20.0、mouth=500.1>500.0 落 HUGE。
+    @Test
+    fun `壁厚哨口邻外第一值各落极微极巨`() {
+        val tinyWall = host.resolve(SoundInput(60.0, 0.499, 12.0, 4, "哨"))
+        assertEquals(FallbackKind.TINY, tinyWall.kind)
+        val tinyMouth = host.resolve(SoundInput(60.0, 2.5, 0.999, 4, "哨"))
+        assertEquals(FallbackKind.TINY, tinyMouth.kind)
+        val hugeWall = host.resolve(SoundInput(60.0, 20.01, 12.0, 4, "哨"))
+        assertEquals(FallbackKind.HUGE, hugeWall.kind)
+        val hugeMouth = host.resolve(SoundInput(60.0, 2.5, 500.1, 4, "哨"))
+        assertEquals(FallbackKind.HUGE, hugeMouth.kind)
+    }
+
     @Test
     fun `兜底结果消息非空`() {
         val result = host.resolve(SoundInput(-1.0, 0.0, 0.0, 0, ""))

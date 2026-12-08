@@ -87,6 +87,26 @@ class ShedformHostTest {
         assertTrue(result.measure!!.floorAreaM2 > 0.0)
     }
 
+    // 手算：锥角安全上限 MAX_ANGLE=89.999，判定 `>MAX_ANGLE` 才拒；等值合法，
+    // 紧邻外 89.9995>89.999 判 BAD_ANGLE（仍小于 90，走陡角分支）。
+    @Test
+    fun `锥角恰在安全上限合法紧邻外判坏角度`() {
+        val ok = host.analyze(10.0, 6.0, MAX_ANGLE)
+        assertEquals(FormErrorCode.OK, ok.code)
+        val bad = host.analyze(10.0, 6.0, 89.9995)
+        assertEquals(FormErrorCode.BAD_ANGLE, bad.code)
+    }
+
+    // 手算：尺寸安全上限 MAX_DIMENSION=1.0e6，判定 `>MAX_DIMENSION` 才越界；
+    // 等值合法，紧邻外 1000001.0>1.0e6 判 OUT_OF_RANGE。
+    @Test
+    fun `尺寸恰在安全上限合法紧邻外判越界`() {
+        val ok = host.analyze(MAX_DIMENSION, 6.0, 30.0)
+        assertEquals(FormErrorCode.OK, ok.code)
+        val bad = host.analyze(MAX_DIMENSION + 1.0, 6.0, 30.0)
+        assertEquals(FormErrorCode.OUT_OF_RANGE, bad.code)
+    }
+
     @Test
     fun `同一入参两次测算结果一致即幂等`() {
         val first = host.analyze(8.0, 5.0, 25.0)

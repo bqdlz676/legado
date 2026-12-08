@@ -94,6 +94,32 @@ class GuqinslabFormHostTest {
         assertTrue(measure.isOk)
     }
 
+    // 手算：区间闭端——length=140=上限、shoulder=30=上限、thick=12=上限，均不满足 `<MIN || >MAX`；
+    // 贴界容差 0.01 内归 Degraded，measure.isOk=true，不落 Failed。
+    @Test
+    fun `三项上限边界值收下归降级态`() {
+        val state = host.resolve(spec(140.0, 30.0, 12.0))
+        assertTrue(state is GuqinslabFormState.Degraded)
+        assertTrue(measureOf(state)!!.isOk)
+    }
+
+    // 手算：紧邻界外第一值——length=59.9<60、shoulder=30.1>30、thick=2.9<3，分别落 CODE_OUT_OF_BOUNDS。
+    @Test
+    fun `三项紧邻界外第一值判越界`() {
+        assertEquals(
+            GuqinslabFormMeasure.CODE_OUT_OF_BOUNDS,
+            (host.resolve(spec(59.9, 20.0, 6.0)) as GuqinslabFormState.Failed).errorCode
+        )
+        assertEquals(
+            GuqinslabFormMeasure.CODE_OUT_OF_BOUNDS,
+            (host.resolve(spec(120.0, 30.1, 6.0)) as GuqinslabFormState.Failed).errorCode
+        )
+        assertEquals(
+            GuqinslabFormMeasure.CODE_OUT_OF_BOUNDS,
+            (host.resolve(spec(120.0, 20.0, 2.9)) as GuqinslabFormState.Failed).errorCode
+        )
+    }
+
     @Test
     fun `三项全NaN走入空态`() {
         val state = host.resolve(spec(Double.NaN, Double.NaN, Double.NaN))

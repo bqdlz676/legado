@@ -109,6 +109,46 @@ class LockHostTest {
     }
 
     @Test
+    fun `位移恰在上限十万不钳制记纯态`() {
+        // 钳制式 `> DISP_LIMIT` 才钳；100_000 等值不越界，clamped=false，落 Ready/PLAIN。
+        val h = host()
+        h.dispatch(LockEvent.Toggle(100_000, 0, locked = true, nowMs = 1000L))
+        assertEquals(LockStage.Ready, h.stage)
+        assertEquals(LockVerdict.PLAIN, h.lastMark)
+        assertEquals(100_000, h.state.dx)
+    }
+
+    @Test
+    fun `位移恰在下限负十万不钳制记纯态`() {
+        // 负向钳制 `< -DISP_LIMIT` 才钳；-100_000 等值不越界，落 Ready/PLAIN。
+        val h = host()
+        h.dispatch(LockEvent.Toggle(-100_000, 0, locked = true, nowMs = 1000L))
+        assertEquals(LockStage.Ready, h.stage)
+        assertEquals(LockVerdict.PLAIN, h.lastMark)
+        assertEquals(-100_000, h.state.dx)
+    }
+
+    @Test
+    fun `刚超上限十万零一钳制到量程`() {
+        // 100_001 > 100_000 钳到 100_000，clamped=true，落 Degraded/CLAMPED。
+        val h = host()
+        h.dispatch(LockEvent.Toggle(100_001, 0, locked = true, nowMs = 1000L))
+        assertEquals(LockStage.Degraded, h.stage)
+        assertEquals(LockVerdict.CLAMPED, h.lastMark)
+        assertEquals(100_000, h.state.dx)
+    }
+
+    @Test
+    fun `刚超下限负十万零一钳制到量程`() {
+        // -100_001 < -100_000 钳到 -100_000，clamped=true，落 Degraded/CLAMPED。
+        val h = host()
+        h.dispatch(LockEvent.Toggle(-100_001, 0, locked = true, nowMs = 1000L))
+        assertEquals(LockStage.Degraded, h.stage)
+        assertEquals(LockVerdict.CLAMPED, h.lastMark)
+        assertEquals(-100_000, h.state.dx)
+    }
+
+    @Test
     fun `locked state blocks drift`() {
         val h = host()
         h.dispatch(LockEvent.Toggle(5, 5, locked = true, nowMs = 1000L))

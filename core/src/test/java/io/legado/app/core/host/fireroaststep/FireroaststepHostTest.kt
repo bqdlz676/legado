@@ -111,6 +111,29 @@ class FireroaststepHostTest {
         assertEquals(first.matchedBoundary, second.matchedBoundary, 1e-12)
     }
 
+    // 手算：冷段 ≤COLD_LIMIT_C(80)，80.0 压线入冷段、80.01 出冷段；
+    // 热段 >HOT_LIMIT_C(120)，120.0 压线不入热段、120.01 入热段。
+    @Test
+    fun `冷热段边界压线归属与邻外第一值`() {
+        val atCold = host.resolve(80.0)
+        assertTrue(host.isColdStage(atCold))
+        assertFalse(host.isHotStage(atCold))
+        assertFalse(host.isColdStage(host.resolve(80.01)))
+
+        val atHot = host.resolve(120.0)
+        assertFalse(host.isHotStage(atHot))
+        assertFalse(host.isColdStage(atHot))
+        assertTrue(host.isHotStage(host.resolve(120.01)))
+    }
+
+    // 手算：阶界归低阶，邻外第一值升入高阶：80.01>80 落初焙(2)，120.01>120 落复焙(3)，150.01>150 落足干(4)。
+    @Test
+    fun `三道阶界邻外第一值升入高阶`() {
+        assertEquals(FireroaststepStage.FIRST_ROAST.code, host.resolve(80.01).stageCode)
+        assertEquals(FireroaststepStage.SECOND_ROAST.code, host.resolve(120.01).stageCode)
+        assertEquals(FireroaststepStage.DRY.code, host.resolve(150.01).stageCode)
+    }
+
     @Test
     fun `区间判定温度落在阶带内外`() {
         assertTrue(host.isInBand(FireroaststepStage.FIX.code, 50.0))

@@ -113,6 +113,14 @@ class GlazeWashStepHostTest {
         assertEquals(GlazeStage.KILN.index, r.stageIndex)
     }
 
+    // 手算：量程判定 `<RANGE_MIN || >RANGE_MAX` 排他；紧邻界外第一值 -50.1<-50.0、
+    // 300.1>300.0，均落 OUT_OF_RANGE。
+    @Test
+    fun `紧邻量程上下限外第一值判越界`() {
+        assertEquals(StepErrorCode.OUT_OF_RANGE, GlazeWashStepHost.classify(-50.1).errorCode)
+        assertEquals(StepErrorCode.OUT_OF_RANGE, GlazeWashStepHost.classify(300.1).errorCode)
+    }
+
     @Test
     fun `重复同参判定幂等一致`() {
         val first = GlazeWashStepHost.classify(150.0)

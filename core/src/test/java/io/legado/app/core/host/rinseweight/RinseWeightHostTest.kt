@@ -64,6 +64,28 @@ class RinseWeightHostTest {
         assertEquals("hi", result.entries.first().id)
     }
 
+    // 手算：容水比判定 `in 0.0..1.0`，紧邻界外第一值 1.001>1.0、-0.001<0.0 均非法。
+    @Test
+    fun `紧邻容水比界外第一值判非法记录`() {
+        val over = RinseWeightHost.rank(
+            listOf(RinseRecord("over", 1.001, 0.2)), WeightScheme.BALANCED, 2
+        )
+        assertEquals(WeightErrorCode.INVALID_RECORD, over.errorCode)
+        val under = RinseWeightHost.rank(
+            listOf(RinseRecord("under", -0.001, 0.2)), WeightScheme.BALANCED, 2
+        )
+        assertEquals(WeightErrorCode.INVALID_RECORD, under.errorCode)
+    }
+
+    // 手算：耗釉判定 `glazeUse >= 0.0`，紧邻零下界外第一值 -0.001<0.0 非法。
+    @Test
+    fun `紧邻耗釉零下界外第一值判非法记录`() {
+        val bad = RinseWeightHost.rank(
+            listOf(RinseRecord("neg", 0.5, -0.001)), WeightScheme.BALANCED, 2
+        )
+        assertEquals(WeightErrorCode.INVALID_RECORD, bad.errorCode)
+    }
+
     @Test
     fun `空记录列表返回空输入错误码`() {
         val result = RinseWeightHost.rank(emptyList(), WeightScheme.BALANCED, 3)

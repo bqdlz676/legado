@@ -140,6 +140,26 @@ class OilpressformHostTest {
         assertTrue(state.valid)
     }
 
+    // 手算：inRange 为闭区间 `>= lo && <= hi`，紧邻下限外第一值即落对应错误码：
+    // 长 9.999<10.0、宽 9.999<10.0、楔 0.999<1.0、层 0.999<1.0。
+    @Test
+    fun `紧邻各下限外第一值返回对应错误码`() {
+        assertEquals(LengthInvalid, host.submit(9.999, 200.0, 40.0, 80.0, nowMs).error)
+        assertEquals(WidthInvalid, host.submit(300.0, 9.999, 40.0, 80.0, nowMs).error)
+        assertEquals(WedgeInvalid, host.submit(300.0, 200.0, 0.999, 80.0, nowMs).error)
+        assertEquals(LayerInvalid, host.submit(300.0, 200.0, 40.0, 0.999, nowMs).error)
+    }
+
+    // 紧邻上限外第一值：长 2000.001>2000.0、宽 2000.001>2000.0、
+    // 楔 120.001>120.0、层 300.001>300.0，各落对应错误码。
+    @Test
+    fun `紧邻各上限外第一值返回对应错误码`() {
+        assertEquals(LengthInvalid, host.submit(2000.001, 2000.0, 120.0, 300.0, nowMs).error)
+        assertEquals(WidthInvalid, host.submit(300.0, 2000.001, 40.0, 80.0, nowMs).error)
+        assertEquals(WedgeInvalid, host.submit(300.0, 200.0, 120.001, 80.0, nowMs).error)
+        assertEquals(LayerInvalid, host.submit(300.0, 200.0, 40.0, 300.001, nowMs).error)
+    }
+
     @Test
     fun `相同入参两次推算结果等值幂等`() {
         val first = host.submit(300.0, 200.0, 40.0, 80.0, nowMs)

@@ -95,6 +95,21 @@ class FanleafblankHostTest {
         assertFalse(r.matched)
     }
 
+    // 手算：极巨判定 `> MAX` 严格高于，紧邻上界外第一值即归极巨：
+    // 骨数 65>64、骨长 1000.1>1000.0、开度角 180.1>180.0。
+    @Test
+    fun `紧邻三上限外第一值归极巨`() {
+        assertEquals(BLANK_OVERSIZE, host.classify(65, 150.0, 90.0).reasonCode)
+        assertEquals(BLANK_OVERSIZE, host.classify(12, 1000.1, 90.0).reasonCode)
+        assertEquals(BLANK_OVERSIZE, host.classify(12, 150.0, 180.1).reasonCode)
+    }
+
+    // 手算：极微骨长判定 `>0.0 && < MIN_LENGTH(10.0)`，紧邻下限外第一值 9.999<10.0 归极微。
+    @Test
+    fun `紧邻骨长下限外第一值归极微`() {
+        assertEquals(BLANK_UNDERSIZE, host.classify(12, 9.999, 90.0).reasonCode)
+    }
+
     @Test
     fun `同优先级同码条目归并为一条队列项`() {
         // 两条 OVERSIZE 同码 5、同优先级 5，队列按 (priority, code) 排序后聚成一条、条数记 2，不重复排位。

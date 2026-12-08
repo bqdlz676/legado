@@ -262,4 +262,21 @@ class TuftStepHostTest {
         assertTrue(host.isAdjacentToBoundary(5.0))
         assertFalse(host.isAdjacentToBoundary(14.0))
     }
+
+    // 特殊值：validate 顺序 NaN → 非正 → 越界（Host:49-54）。
+    // 手算：+∞ 不 NaN、非非正，`>MAX_HEIGHT_MM(60.0)` 成立 → ERR_OUT_OF_RANGE，不被静默夹紧；
+    // -∞ 命中 `<=0.0` → ERR_NON_POSITIVE。
+    @Test
+    fun `正负无穷分别落越界与非正`() {
+        assertEquals(ERR_OUT_OF_RANGE, classify(Double.POSITIVE_INFINITY).errorCode)
+        assertEquals(ERR_NON_POSITIVE, classify(Double.NEGATIVE_INFINITY).errorCode)
+    }
+
+    // 临界带宽闭端：判定 `distance <= ADJACENT_BAND_MM(0.5)`（Host:170），含端点；
+    // 手算：5.5 距边界 5.0 恰为 0.5 → 判贴近；5.51 距 5.0 为 0.51 > 0.5 → 不贴近。
+    @Test
+    fun `临界带宽闭端零点五内判贴近`() {
+        assertTrue(host.isAdjacentToBoundary(5.5))
+        assertFalse(host.isAdjacentToBoundary(5.51))
+    }
 }

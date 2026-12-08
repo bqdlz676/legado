@@ -71,6 +71,14 @@ class DryingrackweightHostTest {
     }
 
     @Test
+    fun `零株数批次不判负纳入合法表`() {
+        // 手算：判定式 plantCount < 0L 才判负株数，恰为 0 属非负；含水率 30.0 在 [0,100] 闭区间内，合法入账。
+        val state = host.rank(listOf(WeightBatch("Z", 0L, 30.0)), WeightScheme.BALANCED, 1)
+        assertEquals(1, state.validCount)
+        assertEquals(0, state.invalidCount)
+    }
+
+    @Test
     fun `含水率为 NaN 批次判非法`() {
         val mixed = listOf(WeightBatch("E", 40L, Double.NaN))
         val state = host.rank(mixed, WeightScheme.BALANCED, 5)

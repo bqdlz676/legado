@@ -51,6 +51,36 @@ class HollowCarveStepHostTest {
     }
 
     @Test
+    fun `壁厚零闭端落入打磨阶`() {
+        // 0.0 非负（不触发 ERR_NEGATIVE），不满足任一阶下界，落打磨阶 [0,6) 闭端下界。
+        val model = host.resolveStage(0.0)
+        assertEquals(HollowCarveStage.POLISH, model.stage)
+        assertTrue(model.isResolved)
+    }
+
+    @Test
+    fun `边界六开侧紧邻归打磨`() {
+        // 6.0 归开音孔厚侧；5.99 不足 6.0 下界，开区间上界外侧紧邻值落打磨阶。
+        val model = host.resolveStage(5.99)
+        assertEquals(HollowCarveStage.POLISH, model.stage)
+    }
+
+    // 手算：四档边界归厚侧，邻外第一值 39.99<40 落开料(2)，24.99<25 落掏膛(3)，11.99<12 落开音孔(4)。
+    @Test
+    fun `三道阶界邻外第一值落入薄侧阶`() {
+        assertEquals(HollowCarveStage.ROUGH_CUT, host.resolveStage(39.99).stage)
+        assertEquals(HollowCarveStage.HOLLOW, host.resolveStage(24.99).stage)
+        assertEquals(HollowCarveStage.SOUND_HOLE, host.resolveStage(11.99).stage)
+    }
+
+    // 手算：腹径预检 `>=MIN_BELLY_FOR_STEP(30.0)`，30.0 压线通过，29.99 邻外第一值不通过。
+    @Test
+    fun `腹径预检下限邻外第一值不通过`() {
+        assertTrue(host.precheckBelly(30.0))
+        assertFalse(host.precheckBelly(29.99))
+    }
+
+    @Test
     fun `NaN 壁厚判 NaN 错误`() {
         val model = host.resolveStage(Double.NaN)
         assertEquals(HollowCarveStepCode.ERR_NAN, model.statusCode)

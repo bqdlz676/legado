@@ -67,6 +67,13 @@ class SugarmillStepHostTest {
         assertEquals(SugarmillStepModel.STAGE_READY, model.stageCode)
     }
 
+    // 手算：落阶 `>=` 归高阶，邻外第一值 31.999<32 落密泡(3)、61.999<62 落砂粒(4)，不越入上一阶。
+    @Test
+    fun `密泡砂粒分界下邻各留低阶`() {
+        assertEquals(SugarmillStepModel.STAGE_DENSE, SugarmillStepHost.classify(31.999).stageCode)
+        assertEquals(SugarmillStepModel.STAGE_GRAIN, SugarmillStepHost.classify(61.999).stageCode)
+    }
+
     @Test
     fun `边界下邻十五点九九九仍归清汁`() {
         val model = SugarmillStepHost.classify(15.999)
