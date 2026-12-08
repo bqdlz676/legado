@@ -162,4 +162,67 @@ class InchruleBlankHostTest {
         val summary = host.describe(InchruleBlankInput(100.0, 0.5, listOf(1.0), "t"))
         assertTrue(summary.isNotEmpty())
     }
+
+    /** 情形清单：含正常与六类兜底，枚举首尾固定。 */
+    @Test
+    fun knownCasesListAllSeven() {
+        val cases = host.knownCases()
+        assertEquals(7, cases.size)
+        assertEquals(InchruleBlankCase.NORMAL, cases.first())
+        assertEquals(InchruleBlankCase.TINY, cases.last())
+    }
+
+    /** 摘要描述：正常与空刻度分别回各自固定文案。 */
+    @Test
+    fun describeConcreteSummaryByCase() {
+        assertEquals("输入正常，刻度可读", host.describe(InchruleBlankInput(100.0, 0.5, listOf(1.0), "t")))
+        assertEquals("无样本刻度，器具状态待补录", host.describe(InchruleBlankInput(null, null, null, "t")))
+    }
+
+    /** 结果率与兜底标记：有限样本占比按有限条数算，正常条目无兜底。 */
+    @Test
+    fun outcomeRateAndFallbackFlag() {
+        val normal = host.resolve(InchruleBlankInput(100.0, 0.5, listOf(1.0, Double.NaN, 3.0), "t"))
+        assertEquals(2.0 / 3.0, normal.validSampleRate(), 1e-9)
+        assertFalse(normal.hasFallback())
+        val empty = host.resolve(InchruleBlankInput(null, null, null, "t"))
+        assertTrue(empty.hasFallback())
+        assertEquals(0.0, empty.validSampleRate(), 1e-9)
+    }
+
+    /** 统计：多数情形码即主导码。 */
+    @Test
+    fun dominantCaseCodeMatchesMajority() {
+        val stats = InchruleBlankStats()
+        stats.record(host.resolve(InchruleBlankInput(null, null, null, "a")))
+        stats.record(host.resolve(InchruleBlankInput(null, null, null, "b")))
+        stats.record(host.resolve(InchruleBlankInput(100.0, 0.5, listOf(1.0), "c")))
+        assertEquals(InchruleBlankCase.EMPTY_SCALE.code, stats.dominantCaseCode())
+    }
+
+    /** 统计：两账合并后合计与分布按码累加。 */
+    @Test
+    fun mergeAccumulatesTotalsAndCases() {
+        val a = InchruleBlankStats()
+        val b = InchruleBlankStats()
+        a.record(host.resolve(InchruleBlankInput(100.0, 0.5, listOf(1.0), "a")))
+        b.record(host.resolve(InchruleBlankInput(null, null, null, "b")))
+        a.merge(b)
+        val snap = a.snapshot()
+        assertEquals(2, snap.total)
+        assertEquals(1, snap.normalCount)
+        assertEquals(1, snap.fallbackCount)
+        assertEquals(1, snap.caseCount(InchruleBlankCase.EMPTY_SCALE.code))
+    }
+
+    /** 统计：清空后回落空账。 */
+    @Test
+    fun resetReturnsEmptyLedger() {
+        val stats = InchruleBlankStats()
+        stats.record(host.resolve(InchruleBlankInput(100.0, 0.5, listOf(1.0), "t")))
+        stats.reset()
+        val snap = stats.snapshot()
+        assertTrue(snap.isEmpty())
+        assertEquals(0, snap.total)
+    }
 }

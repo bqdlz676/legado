@@ -162,4 +162,85 @@ class IndigovatformHostTest {
         assertEquals(0.0, r.doDemandGrams, 1e-9)
         assertEquals(0.0, r.dyeableLength, 1e-9)
     }
+
+    /** 三参重载：与 data class 入口同口径同结果 */
+    @Test
+    fun `三参重载与对象入口一致`() {
+        val r = host.evaluate(2.0, 0.5, 1.0)
+        assertTrue(r.ok)
+        assertEquals(VatFormCode.OK, r.errorCode)
+    }
+
+    /** 完整档案：液重、铺布比率、停歇与安全容量按派生口径落值 */
+    @Test
+    fun `profileOf 派生指标落值`() {
+        val profile = host.profileOf(VatFormInput(2.0, 0.5, 1.0))
+        val volume = Math.PI * 0.5
+        assertEquals(volume * WATER_DENSITY_KG_PER_M3, profile.liquidWeightKg, 1e-9)
+        val capacity = Math.PI * BATH_COVERAGE / CLOTH_WIDTH_METRE
+        assertEquals(1.0 / capacity, profile.fitRatio, 1e-9)
+        assertEquals(0.0, profile.restMinutes, 1e-9)
+        assertEquals(capacity * SAFETY_FACTOR, profile.safeCapacity, 1e-9)
+    }
+
+    /** 液重与铺布比率反查：容量为 0 时比率回落 0 */
+    @Test
+    fun `liquidWeight 与 fitRatio 反查`() {
+        val r = host.evaluate(2.0, 0.5, 1.0)
+        assertEquals(r.liquidVolume * WATER_DENSITY_KG_PER_M3, host.liquidWeightKg(r), 1e-9)
+        assertEquals(1.0 / r.dyeableLength, host.fitRatio(1.0, r.dyeableLength), 1e-9)
+        assertEquals(0.0, host.fitRatio(1.0, 0.0), 1e-9)
+    }
+
+    /** 缸径单项校验：合法/非正/越界/脏值各回对应码 */
+    @Test
+    fun `diameterCode 分档判码`() {
+        assertEquals(VatFormCode.OK, host.diameterCode(2.0))
+        assertEquals(VatFormCode.BAD_DIAMETER, host.diameterCode(0.0))
+        assertEquals(VatFormCode.OUT_OF_RANGE, host.diameterCode(5.0))
+        assertEquals(VatFormCode.DIRTY_FLOAT, host.diameterCode(Double.NaN))
+    }
+
+    /** 液深单项校验：合法/非正/越界各回对应码 */
+    @Test
+    fun `depthCode 分档判码`() {
+        assertEquals(VatFormCode.OK, host.depthCode(0.5))
+        assertEquals(VatFormCode.BAD_DEPTH, host.depthCode(0.0))
+        assertEquals(VatFormCode.OUT_OF_RANGE, host.depthCode(2.0))
+    }
+
+    /** 布量单项校验：合法/负值/超长/脏值各回对应码 */
+    @Test
+    fun `clothCode 分档判码`() {
+        assertEquals(VatFormCode.OK, host.clothCode(1.0))
+        assertEquals(VatFormCode.BAD_CLOTH, host.clothCode(-1.0))
+        assertEquals(VatFormCode.CLOTH_OVERFLOW, host.clothCode(200.0))
+        assertEquals(VatFormCode.DIRTY_FLOAT, host.clothCode(Double.NaN))
+    }
+
+    /** 容量比较：按可染布长前后排序，持平回 0 */
+    @Test
+    fun `compareCapacity 按布长比较`() {
+        val big = host.evaluate(2.0, 0.5, 1.0)
+        val small = host.evaluate(1.2, 0.4, 1.0)
+        assertEquals(1, host.compareCapacity(big, small))
+        assertEquals(-1, host.compareCapacity(small, big))
+        assertEquals(0, host.compareCapacity(big, host.evaluate(2.0, 0.5, 1.0)))
+    }
+
+    /** 统计：容量反查、成败率、中位容量、单位布长溶氧与最大余数 */
+    @Test
+    fun `stats 派生指标口径`() {
+        val stats = IndigovatformStats()
+        val ok = host.evaluate(2.0, 0.5, 1.0)
+        val bad = host.evaluate(-1.0, 0.5, 1.0)
+        val overflow = host.evaluate(2.0, 0.5, 99.0)
+        val summary = stats.summarize(listOf(ok, bad, overflow))
+        assertEquals(ok.dyeableLength, stats.capacityOf(ok), 1e-9)
+        assertEquals(1.0 / 3.0, stats.errorRatio(summary), 1e-9)
+        assertEquals(2.0 / 3.0, stats.okRatio(summary), 1e-9)
+        assertEquals(ok.dyeableLength, stats.medianCapacity(listOf(ok, overflow)), 1e-9)
+        assertTrue(stats.demandPerMetre(listOf(ok)) > 0.0)
+        assertTrue(stats.maxRemainder(listOf(ok, overflow)) > 0.0)
+    }
 }

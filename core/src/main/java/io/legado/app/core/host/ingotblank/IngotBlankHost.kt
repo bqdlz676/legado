@@ -13,7 +13,7 @@ class IngotBlankHost(private val spec: IngotBlankSpec? = null) {
     /** 当前状态只读出口：上层按 State 分流，不摸内部可变字段。 */
     fun state(): IngotBlankState = state
 
-    /** 动作分派：Assess 走分类加兜底，Reset 归零。 */
+    /** 动作分派：Assess 走分类加兜底，Reset 归零；分派收口在一处，新增动作只改这一处分支。 */
     fun dispatch(action: IngotBlankAction): IngotBlankState {
         return when (action) {
             is IngotBlankAction.Assess -> assess(action.diameterMm, action.holeMm, action.thicknessMm)
