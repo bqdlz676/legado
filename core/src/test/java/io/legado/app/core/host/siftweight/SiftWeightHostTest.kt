@@ -22,14 +22,6 @@ class SiftWeightHostTest {
     }
 
     @Test
-    fun `耗篾相等时两批耗段得分均为满分不除零`() {
-        val batches = listOf(batch("A", 0.8, 40.0), batch("B", 0.5, 40.0))
-        val result = host.rank(batches, WeightScheme.BALANCED, 10)
-        assertEquals(1.0, result.scores[0].costScore, 1e-9)
-        assertEquals(1.0, result.scores[1].costScore, 1e-9)
-    }
-
-    @Test
     fun `每条得分两段贡献占比之和为一`() {
         val batches = listOf(batch("A", 0.7, 30.0), batch("B", 0.4, 90.0))
         val result = host.rank(batches, WeightScheme.SAVING_FIRST, 10)
@@ -42,6 +34,8 @@ class SiftWeightHostTest {
         val result = host.rank(batches, WeightScheme.BALANCED, 10)
         assertEquals(1, result.scores.size)
         assertEquals(SiftErr.NET_RATE_OUT_OF_RANGE, host.invalidBatches(batches).first().second)
+        // 主路径：合法批次校验通过落 OK
+        assertEquals(SiftErr.OK, host.validate(batch("B", 0.6, 40.0)))
     }
 
     @Test

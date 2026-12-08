@@ -223,4 +223,24 @@ class AbrasivestepHostTest {
         assertEquals(500.0, stats.minGritByStage(results)[2] ?: -1.0, 1e-9)
         assertTrue(stats.maxGritByStage(emptyList()).isEmpty())
     }
+
+    @Test
+    fun `stage purpose list carries label and purpose for all five stages`() {
+        assertEquals(
+            listOf(
+                "开料：锯切分割坯料，去大块余料",
+                "粗琢：打荒定形，琢出器形轮廓",
+                "细琢：修顺线条，细化表面起伏",
+                "抛光：磨去细痕，提亮表面光泽",
+                "上蜡：封护表面，补足温润光泽"
+            ),
+            host.stagePurposeList()
+        )
+    }
+
+    @Test
+    fun `stats coarse-to-fine delegates to host order check`() {
+        assertTrue(stats.isCoarseToFine(host.classifyAll(listOf(2000.0, 500.0, 5.0))))
+        assertFalse(stats.isCoarseToFine(host.classifyAll(listOf(5.0, 2000.0))))
+    }
 }
