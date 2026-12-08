@@ -160,4 +160,21 @@ class InkcraneHostTest {
         val emptySnap = InkcraneStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names neck field`() {
+        val h = InkcraneHost()
+        h.dispatch(InkcraneEvent.SetNeck(Float.NaN))
+        assertTrue(h.reason!!.contains("颈角"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkcraneHost()
+        h.dispatch(InkcraneEvent.SetNeck(Float.POSITIVE_INFINITY))
+        h.dispatch(InkcraneEvent.Reset)
+        assertEquals(InkcraneStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkcraneMark.PLAIN, h.lastMark)
+    }
 }

@@ -162,4 +162,23 @@ class Inkcochineal2HostTest {
         assertTrue(h.stats.snapshot().containsKey("eventTotal"))
         assertTrue(h.stats.snapshot().containsKey("orangeyCount"))
     }
+
+    @Test
+    fun `failed reason names tin field`() {
+        val h = host()
+        h.dispatch(Inkcochineal2Event.SetScales(10))
+        h.dispatch(Inkcochineal2Event.SetTin(Float.NaN))
+        assertTrue(h.reason!!.contains("锡媒"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = host()
+        h.dispatch(Inkcochineal2Event.SetScales(10))
+        h.dispatch(Inkcochineal2Event.SetTin(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkcochineal2Event.Reset)
+        assertEquals(Inkcochineal2Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(Inkcochineal2Mark.PLAIN, h.lastMark)
+    }
 }

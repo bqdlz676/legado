@@ -176,4 +176,29 @@ class InkcudbearHostTest {
         val emptySnap = InkcudbearStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names extract field`() {
+        val h = InkcudbearHost()
+        h.dispatch(InkcudbearEvent.SetExtract(Float.NaN))
+        assertTrue(h.reason!!.contains("浸取"))
+    }
+
+    @Test
+    fun `failed reason names alkali field`() {
+        val h = InkcudbearHost()
+        h.dispatch(InkcudbearEvent.SetExtract(0.5f))
+        h.dispatch(InkcudbearEvent.SetAlkali(Float.POSITIVE_INFINITY))
+        assertTrue(h.reason!!.contains("碱液"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkcudbearHost()
+        h.dispatch(InkcudbearEvent.SetExtract(Float.NEGATIVE_INFINITY))
+        h.dispatch(InkcudbearEvent.Reset)
+        assertEquals(InkcudbearStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkcudbearMark.PLAIN, h.lastMark)
+    }
 }
