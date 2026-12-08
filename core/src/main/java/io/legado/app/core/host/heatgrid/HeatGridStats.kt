@@ -3,7 +3,7 @@ package io.legado.app.core.host.heatgrid
 /**
  * 一组网格格点的汇总统计（纯整数；空集归零，不用 null）。
  */
-data class HeatGridStats(
+data class HeatGridStatsSummary(
     val total: Int,
     val readyCount: Int,
     val degradedCount: Int,
@@ -30,7 +30,7 @@ class HeatGridStats {
         return count
     }
 
-    fun summarize(cells: List<HeatGridModel>, weekendColumns: List<Int>): HeatGridStats {
+    fun summarize(cells: List<HeatGridModel>, weekendColumns: List<Int>): HeatGridStatsSummary {
         var ready = 0
         var degraded = 0
         var empty = 0
@@ -58,7 +58,7 @@ class HeatGridStats {
             }
         }
         val rowCount = if (cells.isEmpty()) 0 else maxRow - minRow + 1
-        return HeatGridStats(
+        return HeatGridStatsSummary(
             total = cells.size,
             readyCount = ready,
             degradedCount = degraded,

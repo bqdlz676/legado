@@ -3,7 +3,7 @@ package io.legado.app.core.host.heatcell
 /**
  * 一组热力格的汇总统计（纯整数：均值整除，空集各项归零，不用 null）。
  */
-data class HeatCellStats(
+data class HeatCellStatsSummary(
     val total: Int,
     val readyCount: Int,
     val degradedCount: Int,
@@ -32,7 +32,7 @@ class HeatCellStats {
         else -> 0
     }
 
-    fun summarize(cells: List<HeatCellModel>): HeatCellStats {
+    fun summarize(cells: List<HeatCellModel>): HeatCellStatsSummary {
         var ready = 0
         var degraded = 0
         var empty = 0
@@ -64,7 +64,7 @@ class HeatCellStats {
             if (cell.words > maxWords) maxWords = cell.words
         }
         val avg = if (cells.isEmpty()) 0 else totalWords / cells.size
-        return HeatCellStats(
+        return HeatCellStatsSummary(
             total = cells.size,
             readyCount = ready,
             degradedCount = degraded,

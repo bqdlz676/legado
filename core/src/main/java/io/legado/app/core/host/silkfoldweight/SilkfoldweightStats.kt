@@ -139,6 +139,6 @@ class SilkfoldweightStats {
 
     /** 榜首编号：TopK 首位；空榜单回 null。 */
     fun championId(board: SilkfoldBoard): String? {
-        return board.top.firstOrNull()?.item.id
+        return board.top.firstOrNull()?.item?.id
     }
 }

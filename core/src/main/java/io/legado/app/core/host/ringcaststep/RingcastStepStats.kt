@@ -8,7 +8,7 @@ package io.legado.app.core.host.ringcaststep
  */
 
 /** 分阶批次统计结果。 */
-data class RingcastStepStats(
+data class RingcastStepSummary(
     val total: Int,
     val validCount: Int,
     val errorCount: Int,
@@ -23,7 +23,7 @@ data class RingcastStepStats(
 object RingcastStepStats {
 
     /** 汇总主入口：空列表直接给零值统计。 */
-    fun summarize(results: List<RingcastStepResult>): RingcastStepStats {
+    fun summarize(results: List<RingcastStepResult>): RingcastStepSummary {
         if (results.isEmpty()) {
             return zero()
         }
@@ -38,7 +38,7 @@ object RingcastStepStats {
         val top = tally.maxByOrNull { it.value }?.key ?: -1
         val rate = if (results.isEmpty()) 0.0 else valid.size.toDouble() / results.size
 
-        return RingcastStepStats(
+        return RingcastStepSummary(
             total = results.size,
             validCount = valid.size,
             errorCount = errors.size,
@@ -52,7 +52,7 @@ object RingcastStepStats {
     }
 
     /** 指定阶别出现次数；表中缺该阶时记 0。 */
-    fun countOf(stats: RingcastStepStats, stageCode: Int): Int {
+    fun countOf(stats: RingcastStepSummary, stageCode: Int): Int {
         return stats.stageTally[stageCode] ?: 0
     }
 
@@ -84,12 +84,12 @@ object RingcastStepStats {
     }
 
     /** 批次是否全部合法：无错误且非空；空批次不算全合法。 */
-    fun allValid(stats: RingcastStepStats): Boolean {
+    fun allValid(stats: RingcastStepSummary): Boolean {
         return stats.total > 0 && stats.errorCount == 0
     }
 
     /** 贴边率：贴边条数 / 合法条数；合法条数为 0 时回 0。 */
-    fun adjacentRate(stats: RingcastStepStats): Double {
+    fun adjacentRate(stats: RingcastStepSummary): Double {
         if (stats.validCount == 0) {
             return 0.0
         }
@@ -97,13 +97,13 @@ object RingcastStepStats {
     }
 
     /** 平均距下一边界温差：数值越小表示批次整体贴近换阶点，需盯紧炉温。 */
-    fun avgDeltaToNext(stats: RingcastStepStats): Double {
+    fun avgDeltaToNext(stats: RingcastStepSummary): Double {
         return stats.avgDeltaToNext
     }
 
     /** 空批次零值统计。 */
-    private fun zero(): RingcastStepStats {
-        return RingcastStepStats(
+    private fun zero(): RingcastStepSummary {
+        return RingcastStepSummary(
             total = 0,
             validCount = 0,
             errorCount = 0,

@@ -8,7 +8,7 @@ package io.legado.app.core.host.leafgradeblank
 class LeafgradeblankStats {
 
     /** 汇总一批兜底记录；空列表返回全零统计。 */
-    fun summarize(records: List<LeafgradeblankRecord>): LeafgradeblankStats {
+    fun summarize(records: List<LeafgradeblankRecord>): LeafgradeblankStatsSummary {
         val total = records.size
         val normal = records.filter { it.fallbackCode == LeafgradeblankFallback.NORMAL.code }
         val fallback = records - normal.toSet()
@@ -19,7 +19,7 @@ class LeafgradeblankStats {
         val avgWeight = if (records.isEmpty()) 0.0 else records.sumOf { it.repairedWeightKg } / records.size
         val breakdown = records.groupingBy { it.fallbackCode }.eachCount()
 
-        return LeafgradeblankStats(
+        return LeafgradeblankStatsSummary(
             total = total,
             normalCount = normal.size,
             fallbackCount = fallback.size,

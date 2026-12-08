@@ -123,7 +123,7 @@ class RudderWeightStats {
 
     /** 榜首 id 直取：空表返回空串，避免展示层再取 firstOrNull。 */
     fun topBoatId(scores: List<RudderWeightScore>): String {
-        return scores.firstOrNull()?.boat.id ?: ""
+        return scores.firstOrNull()?.boat?.id ?: ""
     }
 
     /** 样本条数直取：与快照 cohortSize 对齐，供列表层直接渲染。 */

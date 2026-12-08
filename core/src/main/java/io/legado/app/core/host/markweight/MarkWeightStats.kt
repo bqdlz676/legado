@@ -3,7 +3,7 @@
 package io.legado.app.core.host.markweight
 
 // 排序汇总结果：贡献合计反映本批偏向灵敏度还是余量。
-data class MarkWeightStats(
+data class MarkWeightSummary(
     val total: Int,                 // 入注总条数
     val valid: Int,                 // 有效条数
     val invalid: Int,               // 非法条数
@@ -22,7 +22,7 @@ class MarkWeightStats {
 
     // 汇总入口：只累计有效项的分数与占比；非法项计入无效数。
     // 为什么占比合计按有效项算：非法项占比为零，混进分母会拉低贡献结构。
-    fun summarize(models: List<MarkWeightModel>, scheme: MarkWeightScheme): MarkWeightStats {
+    fun summarize(models: List<MarkWeightModel>, scheme: MarkWeightScheme): MarkWeightSummary {
         val total = models.size
         var valid = 0
         var scoreSum = 0.0
@@ -55,7 +55,7 @@ class MarkWeightStats {
         // 有效率：总条数为零时记零。
         val validRate = if (total > 0) valid.toDouble() / total else 0.0
 
-        return MarkWeightStats(
+        return MarkWeightSummary(
             total = total,
             valid = valid,
             invalid = total - valid,
@@ -73,7 +73,7 @@ class MarkWeightStats {
 
     // 贡献偏向：灵敏度合计减余量合计；正为偏灵敏，负为偏余量，零为持平。
     // 适用条件：只在有效批上有解释力，空批返回 0。
-    fun lean(stats: MarkWeightStats): Double {
+    fun lean(stats: MarkWeightSummary): Double {
         return stats.sensShareTotal - stats.marginShareTotal
     }
 
@@ -93,7 +93,7 @@ class MarkWeightStats {
 
     // 短板段：灵敏度合计与余量合计谁低，返回段名；持平记 "持平"。
     // 为什么看短板：选型补强项要先认哪一段拖分，不能只看总分。
-    fun weakestSegment(stats: MarkWeightStats): String {
+    fun weakestSegment(stats: MarkWeightSummary): String {
         return when {
             stats.sensShareTotal < stats.marginShareTotal -> "灵敏度段"
             stats.marginShareTotal < stats.sensShareTotal -> "余量段"

@@ -176,7 +176,7 @@ class SkeletonpulseHost {
         }
         skew = false
         val elapsed = elapsedRaw
-        cycle = elapsed.floorDiv(periodMs)
+        cycle = Math.floorDiv(elapsed, periodMs)
         val phase = elapsed.mod(periodMs)
         val half = periodMs / 2L
         ratio = if (half <= 0L) {

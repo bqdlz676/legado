@@ -7,7 +7,7 @@ package io.legado.app.core.host.aromakeepweight
 class AromakeepweightStats {
 
     /** 汇总一批打分结果；空列表返回全零统计。 */
-    fun summarize(scored: List<AromakeepweightScored>): AromakeepweightStats {
+    fun summarize(scored: List<AromakeepweightScored>): AromakeepweightStatsSummary {
         val total = scored.size
         val valid = scored.filter { it.valid }
         val invalid = total - valid.size
@@ -25,7 +25,7 @@ class AromakeepweightStats {
         }
         val schemeUsed = valid.firstOrNull()?.schemeKey ?: AromakeepweightConst.SCHEME_BALANCED
 
-        return AromakeepweightStats(
+        return AromakeepweightStatsSummary(
             total = total,
             validCount = valid.size,
             invalidCount = invalid,

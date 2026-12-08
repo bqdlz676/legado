@@ -5,7 +5,7 @@ package io.legado.app.core.host.flattensettle
  * total：样本数；ready/degraded/empty/failedCount：四态分桶；flippableCount：可翻样本数；
  * averageCooledMs：非失败样本平均已冷却毫秒（整除）；maxRemainMs：非失败样本最大剩余毫秒。
  */
-data class FlattenSettleStats(
+data class FlattenSettleStatsSummary(
     val total: Int,
     val readyCount: Int,
     val degradedCount: Int,
@@ -23,7 +23,7 @@ class FlattenSettleStats {
     private fun countable(model: FlattenSettleModel): Boolean =
         model.state != FlattenSettleState.Failed
 
-    fun summarize(models: List<FlattenSettleModel>): FlattenSettleStats {
+    fun summarize(models: List<FlattenSettleModel>): FlattenSettleStatsSummary {
         var ready = 0
         var degraded = 0
         var empty = 0
@@ -47,7 +47,7 @@ class FlattenSettleStats {
             }
         }
         val average = if (counted == 0) 0L else cooledSum / counted
-        return FlattenSettleStats(
+        return FlattenSettleStatsSummary(
             total = models.size,
             readyCount = ready,
             degradedCount = degraded,

@@ -33,7 +33,7 @@ class PeaktierweightHost {
         // 逐条加权得分。
         val composed = items.map { PeaktierweightCalc.compose(it, scheme, maxCapacity, maxHours) }
         // 排序：总分降序，同分按编号升序。
-        val sorted = composed.sortedWith(PeaktierweightCalc.compare)
+        val sorted = composed.sortedWith(Comparator { a, b -> PeaktierweightCalc.compare(a, b) })
         // 名次赋值：从 1 起，名次与排序位置一致。
         val ranked = sorted.mapIndexed { index, entry -> entry.copy(rank = index + 1) }
         // TopK 截断：先把 K 钳到 0 与条数之间，防止越界取子列表。

@@ -87,22 +87,26 @@ class PasscheckBlankStatsRecorder {
     )
 
     // 各桶直取：供上层按种类读计数，不必展开数据类字段表。
-    fun emptyBrickRounds(): Int = emptyBrickCount
+    fun emptyBrickRounds(): Int = emptyBrick
     fun zeroRounds(): Int = zeroCount
-    fun negativeHorseRounds(): Int = negativeHorseCount
-    fun allNanRounds(): Int = allNanCount
-    fun overLimitRounds(): Int = overLimitCount
-    fun underLimitRounds(): Int = underLimitCount
+    fun negativeHorseRounds(): Int = negativeHorse
+    fun allNanRounds(): Int = allNan
+    fun overLimitRounds(): Int = overLimit
+    fun underLimitRounds(): Int = underLimit
+
+    // 兜底合计：六种兜底桶之和；供占比与汇总口径复用。
+    private fun fallbackTotal(): Int =
+        emptyBrick + zeroCount + negativeHorse + allNan + overLimit + underLimit
 
     // 兜底占比：兜底轮次 / 总轮次；总轮次为 0 回 0，避免除零。
     fun fallbackRate(): Double =
-        if (rounds > 0) fallbackRounds().toDouble() / rounds.toDouble() else 0.0
+        if (rounds > 0) fallbackTotal().toDouble() / rounds.toDouble() else 0.0
 
     // 汇总对象：分桶数与占比一并带出，供上层落注记而不重复算口径。
     fun toSummary(): FallbackSummary = FallbackSummary(
         total = rounds,
-        fallback = fallbackRounds(),
-        plain = plainCount,
+        fallback = fallbackTotal(),
+        plain = plain,
         fallbackRate = fallbackRate(),
     )
 }

@@ -2,7 +2,6 @@ package io.legado.app.core.host.shedform
 
 import kotlin.math.min
 import kotlin.math.tan
-import kotlin.math.toRadians
 
 /**
  * 仓廒形制测算 Host：校验口径、几何换算、两仓对比与储量区间都收敛在本类。
@@ -105,7 +104,7 @@ class ShedformHost {
         val floorArea = input.lengthM * input.widthM
         val coneRadius = min(input.lengthM, input.widthM) / 2.0
         // 休止角对应的堆高：半径乘正切，角度先转弧度。
-        val pileHeight = coneRadius * tan(toRadians(input.angleDeg))
+        val pileHeight = coneRadius * tan(Math.toRadians(input.angleDeg))
         // 仓内下部为方柱段，上部收成锥顶段；锥体积按矩形底锥三分之一计。
         val columnVolume = floorArea * pileHeight
         val coneVolume = floorArea * pileHeight / 3.0

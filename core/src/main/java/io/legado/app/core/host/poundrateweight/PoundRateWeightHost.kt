@@ -102,7 +102,7 @@ class PoundRateWeightHost {
     /** 头名标识：Ready 取第一行 id，其余回空串，不返回 null。 */
     fun topId(state: PoundRateWeightState): String {
         return when (state) {
-            is PoundRateWeightState.Ready -> state.rows.firstOrNull()?.item.id ?: ""
+            is PoundRateWeightState.Ready -> state.rows.firstOrNull()?.item?.id ?: ""
             else -> ""
         }
     }
@@ -118,7 +118,7 @@ class PoundRateWeightHost {
         return when (state) {
             is PoundRateWeightState.Ready -> PoundRateSummary(
                 count = state.rows.size,
-                topId = state.rows.firstOrNull()?.item.id ?: "",
+                topId = state.rows.firstOrNull()?.item?.id ?: "",
                 avgScore = averageScore(state.rows),
                 schemeLabel = state.scheme.label
             )

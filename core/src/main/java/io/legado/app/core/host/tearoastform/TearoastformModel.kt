@@ -44,7 +44,7 @@ data class TearoastformResult(
 )
 
 /** 一批形制记录的汇总统计，供焙坊台账与趋势图表使用。 */
-data class TearoastformStats(
+data class TearoastformSummary(
     val total: Int,
     val okCount: Int,
     val errorCount: Int,

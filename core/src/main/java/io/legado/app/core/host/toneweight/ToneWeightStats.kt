@@ -19,7 +19,7 @@ package io.legado.app.core.host.toneweight
  * @param averageWoodShare 上榜平均耗木段占比
  * @param topId 榜首候选标识，无上榜时为空串
  */
-data class ToneWeightStats(
+data class ToneWeightSummary(
     val schemeLabel: String,
     val acceptedCount: Int,
     val rejectedCount: Int,
@@ -135,12 +135,12 @@ class ToneWeightStats {
      * 入选计数 = 上榜数 + 剔除数之外的通过数；这里以榜单长度与剔除名单分别记账，
      * 便于看出有多少候选通过校验但未进 TopK。
      */
-    fun summarize(result: ToneWeightResult): ToneWeightStats {
+    fun summarize(result: ToneWeightResult): ToneWeightSummary {
         val host = ToneWeightHost()
         val avgScore = averageScore(result)
         val avgBright = averageBrightnessShare(result)
         val avgWood = averageWoodShare(result)
-        return ToneWeightStats(
+        return ToneWeightSummary(
             schemeLabel = result.scheme.label,
             acceptedCount = result.entries.size,
             rejectedCount = result.rejected.size,

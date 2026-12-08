@@ -46,7 +46,7 @@ data class LeafgradeblankRecord(
 )
 
 /** 一批兜底记录的汇总：各类计数、已修复条数、可挂账条数、兜底占比。 */
-data class LeafgradeblankStats(
+data class LeafgradeblankStatsSummary(
     val total: Int,
     val normalCount: Int,
     val fallbackCount: Int,

@@ -7,7 +7,7 @@ package io.legado.app.core.host.doorknockerform
  */
 
 /** 形制批次统计结果：合法/非法计数、均值与极值、错误码分布、超挂计数。 */
-data class DoorknockerFormStats(
+data class DoorknockerFormStatsSummary(
     val total: Int,
     val validCount: Int,
     val errorCount: Int,
@@ -24,7 +24,7 @@ data class DoorknockerFormStats(
 object DoorknockerFormStats {
 
     /** 汇总主入口：空列表直接给零值统计，避免下游除零与空指针。 */
-    fun summarize(results: List<DoorknockerFormResult>): DoorknockerFormStats {
+    fun summarize(results: List<DoorknockerFormResult>): DoorknockerFormStatsSummary {
         if (results.isEmpty()) {
             return zero()
         }
@@ -42,7 +42,7 @@ object DoorknockerFormStats {
         // 错误码分布：按码值归桶，未出现的码值不进表，供来料问题归类。
         val breakdown = errors.groupingBy { it.status }.eachCount()
 
-        return DoorknockerFormStats(
+        return DoorknockerFormStatsSummary(
             total = results.size,
             validCount = valid.size,
             errorCount = errors.size,
@@ -58,7 +58,7 @@ object DoorknockerFormStats {
     }
 
     /** 合法率：合法条数 / 总条数；总条数为 0 时回 0，禁止除零。 */
-    fun validRate(stats: DoorknockerFormStats): Double {
+    fun validRate(stats: DoorknockerFormStatsSummary): Double {
         if (stats.total == 0) {
             return 0.0
         }
@@ -66,7 +66,7 @@ object DoorknockerFormStats {
     }
 
     /** 超挂率：超挂条数 / 合法条数；合法条数为 0 时回 0。 */
-    fun overloadRate(stats: DoorknockerFormStats): Double {
+    fun overloadRate(stats: DoorknockerFormStatsSummary): Double {
         if (stats.validCount == 0) {
             return 0.0
         }
@@ -74,33 +74,33 @@ object DoorknockerFormStats {
     }
 
     /** 指定错误码出现次数；表中缺该码值时记 0。 */
-    fun errorCountOf(stats: DoorknockerFormStats, status: Int): Int {
+    fun errorCountOf(stats: DoorknockerFormStatsSummary, status: Int): Int {
         return stats.errorBreakdown[status] ?: 0
     }
 
     /** 批次是否全部合法：无错误且非空；空批次不算全合法，避免空单误判通过。 */
-    fun allValid(stats: DoorknockerFormStats): Boolean {
+    fun allValid(stats: DoorknockerFormStatsSummary): Boolean {
         return stats.total > 0 && stats.errorCount == 0
     }
 
     /** 批次是否需要返工：存在超挂或非法入参即记需要返工。 */
-    fun needsRework(stats: DoorknockerFormStats): Boolean {
+    fun needsRework(stats: DoorknockerFormStatsSummary): Boolean {
         return stats.errorCount > 0 || stats.overloadCount > 0
     }
 
     /** 最重衔环克数：供用料采购按上限备料；无合法条目回 0。 */
-    fun heaviestWeight(stats: DoorknockerFormStats): Double {
+    fun heaviestWeight(stats: DoorknockerFormStatsSummary): Double {
         return stats.maxWeightG
     }
 
     /** 兽面估重均值：与衔环均值对照，判断挂重主要来自兽面还是环身。 */
-    fun avgBeastWeight(stats: DoorknockerFormStats): Double {
+    fun avgBeastWeight(stats: DoorknockerFormStatsSummary): Double {
         return stats.avgBeastWeightG
     }
 
     /** 空批次零值统计：各项数值为 0，分布为空表。 */
-    private fun zero(): DoorknockerFormStats {
-        return DoorknockerFormStats(
+    private fun zero(): DoorknockerFormStatsSummary {
+        return DoorknockerFormStatsSummary(
             total = 0,
             validCount = 0,
             errorCount = 0,

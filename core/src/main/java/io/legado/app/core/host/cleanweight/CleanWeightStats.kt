@@ -4,7 +4,7 @@ package io.legado.app.core.host.cleanweight
  * 排序结果汇总：分值跨度与两段贡献占比的批次均值。
  * 空结果给出零值确定对象，不抛异常。
  */
-data class CleanWeightStats(
+data class CleanWeightStatsSummary(
     val rowCount: Int,
     val avgCleanShare: Double,
     val avgCostShare: Double,
@@ -22,11 +22,11 @@ object CleanWeightStats {
      * 分值跨度=最高分行-最低分行，反映批次箕次优劣是否拉开；空结果跨度记 0。
      * 两段占比均值分别求，合计应接近 1；占比已在宿主内归一，此处只做平均。
      */
-    fun summarize(ranking: WeightRanking): CleanWeightStats {
+    fun summarize(ranking: WeightRanking): CleanWeightStatsSummary {
         val rows = ranking.rows
         val count = rows.size
         if (count == 0) {
-            return CleanWeightStats(0, 0.0, 0.0, 0.0, 0, 0, emptyMap(), ranking.schemeName)
+            return CleanWeightStatsSummary(0, 0.0, 0.0, 0.0, 0, 0, emptyMap(), ranking.schemeName)
         }
         val avgClean = rows.sumOf { it.cleanShare } / count
         val avgCost = rows.sumOf { it.costShare } / count
@@ -43,7 +43,7 @@ object CleanWeightStats {
             val band = CleanWeightHost.bandOf(row.score)
             bandCounts[band] = (bandCounts[band] ?: 0) + 1
         }
-        return CleanWeightStats(
+        return CleanWeightStatsSummary(
             rowCount = count,
             avgCleanShare = avgClean,
             avgCostShare = avgCost,

@@ -7,10 +7,10 @@ package io.legado.app.core.host.brocadeweight
 class BrocadeWeightStats {
 
     /** 汇总：空结果返回零值对象，topId 为 null 属合法空态，调用方需自行判空。 */
-    fun aggregate(result: RankResult): BrocadeWeightStats {
+    fun aggregate(result: RankResult): BrocadeWeightStatsSummary {
         val entries = result.entries
         if (entries.isEmpty()) {
-            return BrocadeWeightStats(
+            return BrocadeWeightStatsSummary(
                 itemCount = 0,
                 totalSilk = 0.0,
                 totalDye = 0.0,
@@ -26,7 +26,7 @@ class BrocadeWeightStats {
             totalDye += entry.dyePart
             totalScore += entry.total
         }
-        return BrocadeWeightStats(
+        return BrocadeWeightStatsSummary(
             itemCount = entries.size,
             totalSilk = totalSilk,
             totalDye = totalDye,
@@ -36,21 +36,21 @@ class BrocadeWeightStats {
     }
 
     /** 用丝占比：用丝分项 / 两项总分；全零返回 0，避免除零。 */
-    fun silkShare(stats: BrocadeWeightStats): Double {
+    fun silkShare(stats: BrocadeWeightStatsSummary): Double {
         val sum = stats.totalSilk + stats.totalDye
         if (sum <= 0.0) return 0.0
         return stats.totalSilk / sum
     }
 
     /** 成本占比：与用丝占比互补，两者相加为 1（全零时均为 0）。 */
-    fun dyeShare(stats: BrocadeWeightStats): Double {
+    fun dyeShare(stats: BrocadeWeightStatsSummary): Double {
         val sum = stats.totalSilk + stats.totalDye
         if (sum <= 0.0) return 0.0
         return stats.totalDye / sum
     }
 
     /** 均衡度：两项占比离 0.5 的距离越小越均衡，返回 0..1，1 为完全对半。 */
-    fun balance(stats: BrocadeWeightStats): Double {
+    fun balance(stats: BrocadeWeightStatsSummary): Double {
         val share = silkShare(stats)
         val distance = kotlin.math.abs(share - 0.5)
         return (1.0 - 2.0 * distance).coerceIn(0.0, 1.0)
@@ -93,19 +93,19 @@ class BrocadeWeightStats {
     }
 
     /** 条目密度：平均每条总分，反映整批纹样用丝与染色的整体偏重程度。 */
-    fun averagePerItem(stats: BrocadeWeightStats): Double {
+    fun averagePerItem(stats: BrocadeWeightStatsSummary): Double {
         if (stats.itemCount == 0) return 0.0
         return (stats.totalSilk + stats.totalDye) / stats.itemCount
     }
 
     /** 平均每条用丝量：与染色量分开看，判断整批是费丝还是费染。 */
-    fun averageSilkPerItem(stats: BrocadeWeightStats): Double {
+    fun averageSilkPerItem(stats: BrocadeWeightStatsSummary): Double {
         if (stats.itemCount == 0) return 0.0
         return stats.totalSilk / stats.itemCount
     }
 
     /** 平均每条染色成本：口径与用丝量一致，两项可并排展示。 */
-    fun averageDyePerItem(stats: BrocadeWeightStats): Double {
+    fun averageDyePerItem(stats: BrocadeWeightStatsSummary): Double {
         if (stats.itemCount == 0) return 0.0
         return stats.totalDye / stats.itemCount
     }

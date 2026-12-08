@@ -135,7 +135,7 @@ object WeftWeightMath {
     /** 单条贡献分解文案：两段占比加总分，供选型记录逐条引用。 */
     fun explain(item: RankedCandidate): List<String> = listOf(
         String.format("容纬段占比 %.2f", item.capacityShare),
-        String.format("顺滑段占比 %.2f", item.smoothShare),
+        String.format("顺滑段占比 %.2f", item.smoothnessShare),
         String.format("总分 %.4f", item.totalScore)
     )
 

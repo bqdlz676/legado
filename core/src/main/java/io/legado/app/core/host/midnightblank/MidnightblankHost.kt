@@ -130,10 +130,6 @@ class MidnightblankHost {
     fun countNonFinite(samples: List<BlankSample>): Int =
         samples.size - extractFinite(samples).size
 
-    /** 地下条数：与地上条数对照，判断采样偏向夜间。 */
-    fun countBelow(samples: List<BlankSample>): Int =
-        samples.count { it.side() == -1 }
-
     /** 有限采样时刻列表：供峰值与趋势展示，保持原顺序。 */
     fun finiteMinutes(samples: List<BlankSample>): List<Int> =
         extractFinite(samples).map { it.minute }

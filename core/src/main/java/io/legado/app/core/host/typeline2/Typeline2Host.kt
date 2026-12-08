@@ -39,7 +39,7 @@ class Typeline2Host {
         private set
 
     /** 最近一次事件处置标记。 */
-    var lastMark: Typeline2Mark = Typeline2Mark.PLAIN
+    private var lastMark: Typeline2Mark = Typeline2Mark.PLAIN
         private set
 
     private val history: MutableList<Typeline2Result> = mutableListOf()

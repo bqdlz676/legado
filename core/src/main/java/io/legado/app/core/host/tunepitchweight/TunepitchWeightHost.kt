@@ -139,7 +139,7 @@ class TunepitchWeightHost {
 
     /** TopK 口径描述：把截断后的名次范围翻成一句注记，供台账留痕。 */
     fun topKDescription(result: TunepitchWeightRankResult): String {
-        return "方案 ${result.schemeLabel}，保留前 ${result.topK} 条，清洗异常参数 ${result.cleanedCount} 条"
+        return "方案 ${result.scheme.label}，保留前 ${result.topK} 条，清洗异常参数 ${result.cleanedCount} 条"
     }
 
     /** Composite 区间自检：合成分必须落在 0–1，越界说明归一化或权重有误。 */

@@ -119,7 +119,7 @@ class SieveWeightHost {
 
     /** 榜首 id：给定方案下排行第一的批次编号；空列表返回 null。 */
     fun leaderId(records: List<BatchRecord>, scheme: WeightScheme): String? {
-        return rankAll(records, scheme).firstOrNull()?.record.id
+        return rankAll(records, scheme).firstOrNull()?.record?.id
     }
 
     /** 合格编号列表：通过双门槛的批次 id，供入库候选清单直接取用。 */

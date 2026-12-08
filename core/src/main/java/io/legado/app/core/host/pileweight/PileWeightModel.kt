@@ -66,6 +66,8 @@ data class PileWeightResult(
 object PileWeightCode {
     /** 有效。 */
     const val OK = 0
+    /** 有效别名：兼容历史调用名 ERR_OK。 */
+    const val ERR_OK = OK
     /** 样本列表为空，无可排序对象。 */
     const val ERR_EMPTY = 1
     /** 样本含 NaN，无法归一化。 */

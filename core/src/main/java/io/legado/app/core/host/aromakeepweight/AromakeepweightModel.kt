@@ -47,7 +47,7 @@ data class AromakeepweightScored(
 )
 
 /** 一批打分结果的汇总指标。 */
-data class AromakeepweightStats(
+data class AromakeepweightStatsSummary(
     val total: Int,
     val validCount: Int,
     val invalidCount: Int,

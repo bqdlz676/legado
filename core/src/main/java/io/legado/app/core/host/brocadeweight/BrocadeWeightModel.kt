@@ -39,7 +39,7 @@ data class RankResult(
 )
 
 /** 批量统计：用丝总量、成本总量、平均总分、最高分项，供纹样库概览使用。 */
-data class BrocadeWeightStats(
+data class BrocadeWeightStatsSummary(
     val itemCount: Int,
     val totalSilk: Double,
     val totalDye: Double,

@@ -39,7 +39,7 @@ class TypescaleHost {
         private set
 
     /** 最近一次事件处置标记。 */
-    var lastMark: TypescaleMark = TypescaleMark.PLAIN
+    private var lastMark: TypescaleMark = TypescaleMark.PLAIN
         private set
 
     private val history: MutableList<TypescaleResult> = mutableListOf()

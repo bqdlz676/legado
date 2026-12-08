@@ -15,11 +15,11 @@ class BracingpostStepHost {
     fun classify(thicknessMm: Double): BracingpostStepState {
         // 先排非有限值：NaN 参与大小比较会全部落空，必须在分阶之前拦截。
         if (!thicknessMm.isFinite()) {
-            return BracingpostStepState.Failed(CODE_NONFINITE, "厚度为 NaN 或无穷，无法落阶")
+            return BracingpostStepState.Failed(BracingpostStepResult.CODE_NONFINITE, "厚度为 NaN 或无穷，无法落阶")
         }
         // 负厚度：漆灰不可为负，记 2002 并兜底，不把负厚算进任何一阶。
         if (thicknessMm < 0.0) {
-            return BracingpostStepState.Failed(CODE_NEGATIVE, "厚度为负，按残误兜底")
+            return BracingpostStepState.Failed(BracingpostStepResult.CODE_NEGATIVE, "厚度为负，按残误兜底")
         }
 
         val result = classifyResult(thicknessMm)

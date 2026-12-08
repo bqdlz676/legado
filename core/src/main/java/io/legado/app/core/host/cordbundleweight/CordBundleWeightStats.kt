@@ -87,7 +87,7 @@ class CordBundleWeightStats {
     fun decomposeCheck(ranking: WeightRanking): Map<String, Boolean> {
         return ranking.scores.associate { score ->
             val sum = score.charPart + score.preservePart
-            score.itemId to kotlin.math.abs(sum - score.total) < 1.0E-4
+            score.itemId to (kotlin.math.abs(sum - score.total) < 1.0E-4)
         }
     }
 

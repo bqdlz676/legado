@@ -15,7 +15,7 @@ package io.legado.app.core.host.woodfishform
  * @param resonanceClass 共鸣判语：饱满 / 适中 / 浅腔
  * @param riskNote 风险提示，形制越界或薄壁掏穿风险时给出文字说明
  */
-data class WoodfishFormStats(
+data class WoodfishFormSummary(
     val volumePerLength: Double,
     val wallGrade: String,
     val resonanceClass: String,
@@ -162,13 +162,13 @@ class WoodfishFormStats {
      * 调用顺序：先算密度，再定判语，最后拼风险；任一环节输入非法时各判语仍给确定值，
      * 不向调用方抛异常。
      */
-    fun summarize(result: WoodfishFormResult): WoodfishFormStats {
+    fun summarize(result: WoodfishFormResult): WoodfishFormSummary {
         val density = volumePerLength(result)
         val wall = classifyWall(result.wallUniformity)
         val resonance = classifyResonance(result.resonanceRatio)
         val shape = classifyShape(result.model.length, result.model.bellyDiameter)
         val note = riskNote(result, wall, resonance, shape)
-        return WoodfishFormStats(
+        return WoodfishFormSummary(
             volumePerLength = density,
             wallGrade = wall,
             resonanceClass = resonance,

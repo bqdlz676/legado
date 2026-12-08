@@ -54,6 +54,8 @@ enum class TuftStepTier(val tier: Int, val label: String, val blurb: String) {
 object TuftStepCode {
     /** 有效。 */
     const val OK = 0
+    /** 有效别名：兼容历史调用名 ERR_OK。 */
+    const val ERR_OK = OK
     /** 绒高为 NaN，无法比较落阶。 */
     const val ERR_NAN = 1
     /** 绒高非正（零或负），绒簇不存在或方向非法。 */

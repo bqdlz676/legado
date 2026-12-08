@@ -1,7 +1,7 @@
 package io.legado.app.core.host.bucketstaveform
 
 /** 桶身形制派生统计值：在 Host 产出的形制结果上再算一组工艺参考量，不反向改写结果。 */
-data class BucketFormStats(
+data class BucketFormStatsSummary(
     val meanDiameter: Double,
     val taperDifference: Double,
     val diameterHeightRatio: Double,
@@ -21,9 +21,9 @@ class BucketFormStats {
      * 由单次形制结果派生统计值。
      * 入参非法时 isValid 置 false，派生量回退 0.0，避免用失败结果反推比例。
      */
-    fun summarize(result: BucketFormResult, input: BucketFormInput): BucketFormStats {
+    fun summarize(result: BucketFormResult, input: BucketFormInput): BucketFormStatsSummary {
         if (result.errorCode != BucketFormCode.OK) {
-            return BucketFormStats(
+            return BucketFormStatsSummary(
                 meanDiameter = 0.0,
                 taperDifference = 0.0,
                 diameterHeightRatio = 0.0,
@@ -43,7 +43,7 @@ class BucketFormStats {
         // 单板分摊容量：总容量按板条数均分，板越多单板承重越小。
         val capacityPerStave = safeDivide(result.capacityLiter, result.staveCount.toDouble())
 
-        return BucketFormStats(
+        return BucketFormStatsSummary(
             meanDiameter = meanDiameter,
             taperDifference = taperDifference,
             diameterHeightRatio = diameterHeightRatio,

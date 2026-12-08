@@ -3,7 +3,7 @@ package io.legado.app.core.host.heatday
 /**
  * 日序分析结果的二次汇总（纯整数；均值整除，空集归零，不用 null）。
  */
-data class HeatDayStats(
+data class HeatDayStatsSummary(
     val entryCount: Int,
     val readingDayCount: Int,
     val zeroDayCount: Int,
@@ -34,12 +34,12 @@ class HeatDayStats {
         return runs
     }
 
-    fun summarize(model: HeatDayModel): HeatDayStats {
+    fun summarize(model: HeatDayModel): HeatDayStatsSummary {
         val entryCount = model.entries.size
         val avgWords = if (entryCount == 0) 0 else model.totalWords / entryCount
         val avgReading = if (model.readingDayCount == 0) 0 else model.totalWords / model.readingDayCount
         val runs = runsOf(model.entries)
-        return HeatDayStats(
+        return HeatDayStatsSummary(
             entryCount = entryCount,
             readingDayCount = model.readingDayCount,
             zeroDayCount = model.zeroDayCount,

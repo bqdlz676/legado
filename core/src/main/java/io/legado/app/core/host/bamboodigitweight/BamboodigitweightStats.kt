@@ -40,7 +40,7 @@ class BamboodigitweightStats {
         val plans = latest.plans
         val avgScore = plans.map { it.score }.average()
         val avgRod = plans.map { it.rodShare }.average()
-        val avgSpan = plans.map { it.spanShare }.average()
+        val avgSpanShare = plans.map { it.spanShare }.average()
         val avgRodUse = plans.map { it.rodUse }.average()
         val avgSpan = plans.map { it.span }.average()
         val ties = countTies(plans)
@@ -50,7 +50,7 @@ class BamboodigitweightStats {
             topKCount = latest.topK.size,
             averageScore = avgScore,
             averageRodShare = avgRod,
-            averageSpanShare = avgSpan,
+            averageSpanShare = avgSpanShare,
             averageRodUse = avgRodUse,
             averageSpan = avgSpan,
             tieCount = ties,

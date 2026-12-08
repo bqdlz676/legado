@@ -153,11 +153,11 @@ object PressgridWeightModel {
 
     /** 最高总分：空表返回零，供与均分对照判断头部是否拉得开。 */
     fun maxScore(entries: List<PressgridEntry>): Double =
-        entries.maxOrNull()?.score ?: 0.0
+        entries.maxOfOrNull { it.score } ?: 0.0
 
     /** 最低总分：空表返回零，口径与 maxScore 对称。 */
     fun minScore(entries: List<PressgridEntry>): Double =
-        entries.minOrNull()?.score ?: 0.0
+        entries.minOfOrNull { it.score } ?: 0.0
 
     /** TopK 是否取满：展示条数等于请求 K 且有效条目不少于 K；K 非正时视为未取满。 */
     fun isTopKFull(entries: List<PressgridEntry>, k: Int): Boolean =

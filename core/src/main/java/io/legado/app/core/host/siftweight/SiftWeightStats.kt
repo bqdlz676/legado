@@ -104,7 +104,7 @@ class SiftWeightStats {
 
     /** 榜首标识：名次第一的批次；空结果返回 null 由调用方兜底。 */
     fun topBatchId(result: SiftRankResult): String? =
-        result.scores.firstOrNull()?.batch.id
+        result.scores.firstOrNull()?.batch?.id
 
     /** 末位标识：综合分最低的批次，供复盘投料结构使用。 */
     fun bottomBatchId(result: SiftRankResult): String? =

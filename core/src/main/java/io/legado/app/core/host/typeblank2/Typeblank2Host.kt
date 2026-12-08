@@ -38,7 +38,7 @@ class Typeblank2Host {
         private set
 
     /** 最近一次事件处置标记。 */
-    var lastMark: Typeblank2Mark = Typeblank2Mark.PLAIN
+    private var lastMark: Typeblank2Mark = Typeblank2Mark.PLAIN
         private set
 
     /** 最近一次可读提示码（无则空串，不做 null 兜底）。 */

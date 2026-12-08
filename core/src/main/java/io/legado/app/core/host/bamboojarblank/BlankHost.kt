@@ -56,10 +56,10 @@ object BlankHost {
             val area = safeLateralArea(repaired)
             return BlankResult(
                 fault = fault,
-                repairedTop = repaired.first,
-                repairedBottom = repaired.second,
-                repairedHeight = repaired.third,
-                repairedSpacing = repaired.fourth,
+                repairedTop = repaired.repairedTop,
+                repairedBottom = repaired.repairedBottom,
+                repairedHeight = repaired.repairedHeight,
+                repairedSpacing = repaired.repairedSpacing,
                 safeArea = area,
                 note = "参数在工程区间内，几何量已按圆台估算",
                 severity = BlankSeverity.NONE
@@ -68,10 +68,10 @@ object BlankHost {
 
         return BlankResult(
             fault = fault,
-            repairedTop = repaired.first,
-            repairedBottom = repaired.second,
-            repairedHeight = repaired.third,
-            repairedSpacing = repaired.fourth,
+            repairedTop = repaired.repairedTop,
+            repairedBottom = repaired.repairedBottom,
+            repairedHeight = repaired.repairedHeight,
+            repairedSpacing = repaired.repairedSpacing,
             safeArea = 0.0,
             note = "${fault.label}：${reasonOf(fault)}，几何量记零不算危险值",
             severity = severityOf(fault)

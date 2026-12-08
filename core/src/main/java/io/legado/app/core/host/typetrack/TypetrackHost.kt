@@ -39,7 +39,7 @@ class TypetrackHost {
         private set
 
     /** 最近一次事件处置标记。 */
-    var lastMark: TypetrackMark = TypetrackMark.PLAIN
+    private var lastMark: TypetrackMark = TypetrackMark.PLAIN
         private set
 
     private val history: MutableList<TypetrackResult> = mutableListOf()

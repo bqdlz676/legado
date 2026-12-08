@@ -4,7 +4,7 @@ package io.legado.app.core.host.bambooweavestep
  * 分阶批次汇总：统计各工序落阶数量与主导体工序。
  * 空批次给出零值确定对象，不抛异常。
  */
-data class BambooWeaveStepStats(
+data class BambooWeaveStepStatsSummary(
     val total: Int,
     val unknownCount: Int,
     val perStage: Map<WeaveStage, Int>,
@@ -34,7 +34,7 @@ object BambooWeaveStepStats {
      * 主导工序=计数最多的工序；平手时按枚举顺序取先出现者，保证同一批次重复汇总结果一致。
      * 空批次：主导记 UNKNOWN、计数 0，不做除零与取最大值。
      */
-    fun summarize(results: List<BambooWeaveStepResult>): BambooWeaveStepStats {
+    fun summarize(results: List<BambooWeaveStepResult>): BambooWeaveStepStatsSummary {
         val total = results.size
         val perStage = tally(results)
         val unknownCount = perStage[WeaveStage.UNKNOWN] ?: 0
@@ -63,7 +63,7 @@ object BambooWeaveStepStats {
         val avgStageIndex = if (valid.isEmpty()) 0.0 else {
             valid.sumOf { it.stage.index.toDouble() } / valid.size
         }
-        return BambooWeaveStepStats(
+        return BambooWeaveStepStatsSummary(
             total = total,
             unknownCount = unknownCount,
             perStage = perStage,

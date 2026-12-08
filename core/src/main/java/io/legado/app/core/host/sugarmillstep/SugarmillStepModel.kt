@@ -38,6 +38,9 @@ data class SugarmillStepModel(
         /** 五阶·起锅：挂线成糖，准备起锅。 */
         const val STAGE_READY = 5
 
+        /** 有效码：错误码为零表示落阶有效。 */
+        const val CODE_OK = 0
+
         /** 锤度非有限：NaN 或无穷，无法判阶。 */
         const val CODE_NON_FINITE = 201
 

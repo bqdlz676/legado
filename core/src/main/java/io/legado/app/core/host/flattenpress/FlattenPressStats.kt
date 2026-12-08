@@ -5,7 +5,7 @@ package io.legado.app.core.host.flattenpress
  * total：样本数；ready/degraded/empty/failedCount：四态分桶；needMoreCount：需加压样本数；
  * totalPages：非失败样本页数合计；averagePerPage：非失败样本每页受压均值（整除）。
  */
-data class FlattenPressStats(
+data class FlattenPressStatsSummary(
     val total: Int,
     val readyCount: Int,
     val degradedCount: Int,
@@ -23,7 +23,7 @@ class FlattenPressStats {
     private fun countable(model: FlattenPressModel): Boolean =
         model.state != FlattenPressState.Failed
 
-    fun summarize(models: List<FlattenPressModel>): FlattenPressStats {
+    fun summarize(models: List<FlattenPressModel>): FlattenPressStatsSummary {
         var ready = 0
         var degraded = 0
         var empty = 0
@@ -47,7 +47,7 @@ class FlattenPressStats {
             }
         }
         val average = if (counted == 0) 0 else perPageSum / counted
-        return FlattenPressStats(
+        return FlattenPressStatsSummary(
             total = models.size,
             readyCount = ready,
             degradedCount = degraded,

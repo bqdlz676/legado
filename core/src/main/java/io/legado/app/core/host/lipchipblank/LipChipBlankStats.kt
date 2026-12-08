@@ -13,7 +13,7 @@ package io.legado.app.core.host.lipchipblank
  * @param blankRate 兜底占比：回收数 / 总数；空批次为 0
  * @param distinctCases 批次中出现过的场景数
  */
-data class LipChipBlankStats(
+data class LipChipBlankStatsSummary(
     val totalCount: Int,
     val recoveredCount: Int,
     val caseCounts: Map<BlankCase, Int>,
@@ -28,10 +28,10 @@ object LipChipBlankStats {
         BlankCase.values().associateWith { 0 }
 
     /** 批次聚合主入口。 */
-    fun summarize(blanks: List<LipChipBlank>): LipChipBlankStats {
+    fun summarize(blanks: List<LipChipBlank>): LipChipBlankStatsSummary {
         val total = blanks.size
         if (total == 0) {
-            return LipChipBlankStats(
+            return LipChipBlankStatsSummary(
                 totalCount = 0,
                 recoveredCount = 0,
                 caseCounts = emptyCounts(),
@@ -43,7 +43,7 @@ object LipChipBlankStats {
         val counts = emptyCounts().toMutableMap()
         blanks.forEach { counts[it.caseCode] = (counts[it.caseCode] ?: 0) + 1 }
         val distinct = counts.count { it.value > 0 }
-        return LipChipBlankStats(
+        return LipChipBlankStatsSummary(
             totalCount = total,
             recoveredCount = recovered,
             caseCounts = counts,

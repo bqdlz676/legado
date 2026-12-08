@@ -127,7 +127,7 @@ class OilpressformHost(private val spec: FormSpec = FormSpec.DEFAULT) {
         bestYieldRate = bestYieldRate,
         maxPressureKpa = maxPressureKpa,
         maxBatchKg = maxBatchKg,
-        averageBatchKg = averageBatch(),
+        averageBatchKg = averageBatchKg(),
         lastError = lastError,
         snapshotAtMs = lastState.snapshotAtMs
     )

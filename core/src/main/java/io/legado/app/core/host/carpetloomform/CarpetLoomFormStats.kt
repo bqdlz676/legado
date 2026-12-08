@@ -1,6 +1,6 @@
 package io.legado.app.core.host.carpetloomform
 
-import io.legado.app.core.host.carpetloomform.CarpetLoomFormCode.ERR_OK
+import io.legado.app.core.host.carpetloomform.CarpetLoomFormCode.OK
 
 /**
  * Stats：批量汇总多条形制样本。
@@ -24,7 +24,7 @@ class CarpetLoomFormStats {
 
         for (input in inputs) {
             val result = host.analyze(input)
-            if (result.errorCode == ERR_OK) {
+            if (result.errorCode == OK) {
                 valid.add(result)
             } else {
                 errorCount++

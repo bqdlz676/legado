@@ -8,7 +8,7 @@ package io.legado.app.core.host.tearoastform
 class TearoastformStats {
 
     /** 汇总一批推算结果；空列表返回全零统计，不抛异常。 */
-    fun summarize(results: List<TearoastformResult>): TearoastformStats {
+    fun summarize(results: List<TearoastformResult>): TearoastformSummary {
         val total = results.size
         val oks = results.filter { it.errorCode == TearoastformConst.OK }
         val errors = results.filter { it.errorCode != TearoastformConst.OK }
@@ -40,7 +40,7 @@ class TearoastformStats {
 
         val breakdown = errors.groupingBy { it.errorCode }.eachCount()
 
-        return TearoastformStats(
+        return TearoastformSummary(
             total = total,
             okCount = oks.size,
             errorCount = errors.size,
