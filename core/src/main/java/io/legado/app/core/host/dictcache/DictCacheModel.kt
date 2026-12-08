@@ -68,11 +68,12 @@ enum class DictCacheMark {
  * - [Ready] 常规；
  * - [Degraded] 有非法容量入参；
  * - [Empty] 空缓存；
- * - [Failed] 状态不变量被破坏。
+ * - [Failed] 状态不变量被破坏（预留，尚未接线：当前 Host 仅判 `== Failed` 守，未构造置位）。
  */
 enum class DictCacheStage {
     Ready,
     Degraded,
     Empty,
+    /** 预留，尚未接线。 */
     Failed,
 }

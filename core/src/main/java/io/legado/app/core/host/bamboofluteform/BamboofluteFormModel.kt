@@ -78,8 +78,6 @@ data class BamboofluteFormResult(
         val FINGER_HOLE_POSITIONS: List<Double> = listOf(0.42, 0.52, 0.61, 0.69, 0.76)
         // 参考温度：声速与温度挂钩，20℃ 为干空气参考口径。
         const val REF_TEMP_C = 20.0
-        // 温度修正：每升温 1℃ 声速约增 0.6 m/s，频率随声速同比变化。
-        const val TEMP_SPEED_COEF = 0.6
 
         /** 构造一条失败结果：派生量全部置零，便于下游做安全累加而不必判空。 */
         fun invalid(code: Int, message: String): BamboofluteFormResult = BamboofluteFormResult(

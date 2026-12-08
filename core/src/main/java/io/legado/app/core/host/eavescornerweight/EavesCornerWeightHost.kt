@@ -59,9 +59,9 @@ class EavesCornerWeightHost {
     fun breakdown(raw: WeightRaw, scheme: WeightScheme): WeightBreakdown {
         val grade = DecorGrade.fromLevel(raw.gradeLevel)
         // 开间段归一：间数除以九间上限，落到 0..1。
-        val bayScore = raw.bays / 9.0
+        val bayScore = raw.bays / BAY_MAX.toDouble()
         // 雕饰段归一：等级除以五级上限，落到 0..1。
-        val decorScore = grade.level / 5.0
+        val decorScore = grade.level / DecorGrade.REGAL.level.toDouble()
         return composeBreakdown(scheme, bayScore, decorScore)
     }
 
@@ -127,8 +127,8 @@ class EavesCornerWeightHost {
      */
     private fun resolveReason(raw: WeightRaw): WeightErrorCode? {
         if (raw.id.isBlank()) return WeightErrorCode.INVALID_ID
-        if (raw.bays !in 1..9) return WeightErrorCode.INVALID_BAYS
-        if (raw.gradeLevel !in 1..5) return WeightErrorCode.INVALID_GRADE
+        if (raw.bays !in BAY_MIN..BAY_MAX) return WeightErrorCode.INVALID_BAYS
+        if (raw.gradeLevel !in DecorGrade.PLAIN.level..DecorGrade.REGAL.level) return WeightErrorCode.INVALID_GRADE
         return null
     }
 

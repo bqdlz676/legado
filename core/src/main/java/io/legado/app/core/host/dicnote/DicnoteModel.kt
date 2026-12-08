@@ -27,7 +27,7 @@ data class NoteEntry(
 )
 
 /**
- * 笔记归档事件回执集合。
+ * 笔记归档事件回执集合（预留，尚未接线：当前 Host 经 archive/list 直接方法归档列举，未走本事件集合）。
  * 为什么动作与回执分开承载：Archive 描述入参、Listing 描述查询条件，链路两端各取所需不混读。
  */
 sealed interface NoteEvent {

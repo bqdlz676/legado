@@ -12,6 +12,8 @@ enum class StepReason {
     READY,
     NO_SWING,
     OUT_OF_FRAME,
+
+    /** 预留，尚未接线：入参非法当前只置 StepMark.INVALID 与 reasonCode，未回填本归因。 */
     INVALID,
 }
 

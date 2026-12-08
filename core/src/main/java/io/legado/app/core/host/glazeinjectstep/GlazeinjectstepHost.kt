@@ -77,7 +77,7 @@ class GlazeinjectstepHost {
     /** 按阶序取工序；越界回 null，便于调用方显式判空而不靠异常。 */
     fun stageAt(index: Int): GlazeStage? = GlazeStage.entries.getOrNull(index)
 
-    /** 是否处于出窑末阶：供快速筛选成品件。 */
+    /** 是否处于出窑末阶：供快速筛选成品件。预留，尚未接线：当前经 classify 结果的 stageIndex 判定，本便捷方法未被调用。 */
     fun isFinished(thickness: Double): Boolean =
         classify(thickness).stageIndex == GlazeStage.FINISHED.index
 
@@ -87,7 +87,7 @@ class GlazeinjectstepHost {
     /** 末阶工序名：成品出窑阶，供边界文案与统计表头取用。 */
     fun finalStageName(): String = GlazeStage.FINISHED.stageName
 
-    /** 按阶序取工艺注记；越界回 null，便于调用方显式判空。 */
+    /** 按阶序取工艺注记；越界回 null，便于调用方显式判空。预留，尚未接线：当前经 stageNotes 映射表取注记，本方法未被调用。 */
     fun stageNote(index: Int): String? = stageAt(index)?.note
 
     /** 区间中值：有限区间取上下限中点；末阶上限无穷，按下限与前档半宽估算。 */

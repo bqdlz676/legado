@@ -45,6 +45,7 @@ enum class CutStage(val code: Int, val zh: String) {
 
     companion object {
         // 按阶序取阶段；越序编号回退起稿，保证查表永不落空。
+        // 预留，尚未接线：当前 Host 经 stage.code 正向取值，未反查本查表。
         fun ofCode(code: Int): CutStage {
             // 遍历枚举逐项匹配；匹配不到时回退首阶，避免返回 null。
             return values().firstOrNull { it.code == code } ?: DRAFT

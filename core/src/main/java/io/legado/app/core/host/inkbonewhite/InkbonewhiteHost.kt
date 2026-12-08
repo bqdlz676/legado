@@ -237,10 +237,10 @@ class InkbonewhiteHost {
     }
 
     private fun fail(reasonText: String) {
+        // 非有限输入进 Failed 属 INVALID 收口，不计 rejectedCount；拒数只记空态 / Failed 下被挡回的动作。
         reason = reasonText
         stage = InkbonewhiteStage.Failed
         lastMark = InkbonewhiteMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): BonewhiteState {

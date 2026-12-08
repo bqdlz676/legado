@@ -86,6 +86,7 @@ class GuqinFormHost(
      * 整组采样相对基准弦的频率比列表。
      * 为什么单独出列表：analyze 只给首根弦的比值，上层做序列对照时需要每根的比值；
      * 非法采样在列表中以 null 占位，不混入 0.0 冒充有效比。
+     * 预留，尚未接线：当前主源与测试均未调用本方法。
      */
     fun analyzeRatios(samples: List<StringSample>): List<Double?> {
         if (samples.isEmpty()) return emptyList()
@@ -142,6 +143,7 @@ class GuqinFormHost(
     /**
      * 计算两弦定弦偏差：以音分表示 b 相对 a 的偏移。
      * 音分 = 1200·log2(比值)；非法输入返回 null，避免对数里出现非正数。
+     * 预留，尚未接线：当前主源与测试均未调用本方法。
      */
     fun centsBetween(a: StringSample, b: StringSample): Double? {
         val ratio = intervalBetween(a, b) ?: return null
@@ -149,18 +151,18 @@ class GuqinFormHost(
         return 1200.0 * kotlin.math.log2(ratio)
     }
 
-    /** 徽位节点比例表的只读副本：上层画徽位刻度时取用，不直接改内部常量表。 */
+    /** 徽位节点比例表的只读副本：上层画徽位刻度时取用，不直接改内部常量表。预留，尚未接线：当前主源与测试均未调用本方法。 */
     fun huiNodeRatios(): List<Double> = HUI_RATIOS.toList()
 
     /** 徽位总数：固定十三徽，供界面刻度与覆盖率分母对齐。 */
     fun huiCount(): Int = HUI_RATIOS.size
 
-    /** 整组采样的基频列表：非法样本以 null 占位，序列长度与输入一致，便于按位对齐。 */
+    /** 整组采样的基频列表：非法样本以 null 占位，序列长度与输入一致，便于按位对齐。预留，尚未接线：当前主源与测试均未调用本方法。 */
     fun sampleFreqList(samples: List<StringSample>): List<Double?> {
         return samples.map { s -> if (validate(s) == ERROR_OK) baseFreq(s) else null }
     }
 
-    /** 泛音列是否全部可闻：逐阶检查赫兹是否落在可闻频段；基频非法返回 false。 */
+    /** 泛音列是否全部可闻：逐阶检查赫兹是否落在可闻频段；基频非法返回 false。预留，尚未接线：当前主源与测试均未调用本方法。 */
     fun overtonesAudible(result: FormResult): Boolean {
         if (!result.ok) return false
         return result.overtones.all { it.hertz?.let { h -> inAudibleBand(h) } ?: false }

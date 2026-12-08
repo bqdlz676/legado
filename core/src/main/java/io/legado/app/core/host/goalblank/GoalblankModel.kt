@@ -46,6 +46,7 @@ sealed interface BlankStage {
 
     data object Ready : BlankStage
 
+    /** 预留，尚未接线：信号矛盾当前经 BlankMark.Degraded 标记表达，stage 仍落 Empty，未置本态。 */
     data object Degraded : BlankStage
 
     data object Empty : BlankStage

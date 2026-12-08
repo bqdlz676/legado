@@ -11,6 +11,8 @@ enum class WeightReason {
     READY,
     THICKNESS_ZERO,
     THROUGH,
+
+    /** 预留，尚未接线：入参非法当前只置 WeightMark.INVALID 与 reasonCode，未回填本归因。 */
     INVALID,
 }
 

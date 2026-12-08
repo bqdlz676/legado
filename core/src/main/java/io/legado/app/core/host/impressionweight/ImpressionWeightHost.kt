@@ -68,7 +68,7 @@ object ImpressionWeightHost {
         return rankAll(plates, scheme).entries.map { it.id }
     }
 
-    /** 两方案对比：榜首一致性、榜首得分差与名次翻转条数；空表返回空口径结论。 */
+    /** 两方案对比：榜首一致性、榜首得分差与名次翻转条数；空表返回空口径结论。预留，尚未接线：当前主源与测试未调用本方法。 */
     fun compareSchemes(plates: List<ImpressionPlate>): SchemeVerdict {
         val balanced = rankAll(plates, WeightScheme.BALANCED)
         val yieldFirst = rankAll(plates, WeightScheme.YIELD_FIRST)
@@ -102,12 +102,12 @@ object ImpressionWeightHost {
         return flips
     }
 
-    /** 均衡方案便捷入口：全量有序表，口径与主入口 rankAll 一致。 */
+    /** 均衡方案便捷入口：全量有序表，口径与主入口 rankAll 一致。预留，尚未接线：当前主源与测试未调用本方法。 */
     fun balancedRank(plates: List<ImpressionPlate>): ImpressionRanking {
         return rankAll(plates, WeightScheme.BALANCED)
     }
 
-    /** 成品率优先方案便捷入口：全量有序表，便于看板直接取第二套排名。 */
+    /** 成品率优先方案便捷入口：全量有序表，便于看板直接取第二套排名。预留，尚未接线：当前主源与测试未调用本方法。 */
     fun yieldFirstRank(plates: List<ImpressionPlate>): ImpressionRanking {
         return rankAll(plates, WeightScheme.YIELD_FIRST)
     }

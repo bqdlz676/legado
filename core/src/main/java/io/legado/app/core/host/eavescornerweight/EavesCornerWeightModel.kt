@@ -33,6 +33,10 @@ enum class WeightScheme(
     val weightSum: Double get() = bayWeight + decorWeight
 }
 
+/** 开间合法区间：间数下限/上限。 */
+const val BAY_MIN = 1
+const val BAY_MAX = 9
+
 /** 排序前的原始输入：id 标识牌坊，bays 开间数，gradeLevel 雕饰等级 1..5。 */
 data class WeightRaw(
     val id: String,

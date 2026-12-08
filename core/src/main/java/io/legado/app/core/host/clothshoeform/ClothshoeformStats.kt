@@ -96,7 +96,7 @@ class ClothshoeformStats {
      * 为什么单列：发料按片数清点，与面积口径分开记账。
      */
     fun batchPieceCount(results: List<ClothshoeformResult>): Int =
-        results.filter { it.ok }.size * 2
+        results.filter { it.ok }.size * ClothshoeformBounds.PAIR_PIECES
 
     /**
      * 批次平均底厚：按各条目层数折算厚度后取均值。
@@ -115,7 +115,8 @@ class ClothshoeformStats {
      * 排料余量面积：总面积按 8% 估裁剪损耗。
      * 为什么留 8%：布边对花与裁片斜向排布都会出损耗，不留余量首批就缺布。
      */
-    fun wasteArea(results: List<ClothshoeformResult>): Double = totalArea(results) * 0.08
+    fun wasteArea(results: List<ClothshoeformResult>): Double =
+        totalArea(results) * ClothshoeformBounds.WASTE_RATIO
 
     /**
      * 批次用布总克重：各条鞋面布重求和，供采购按重量发布。

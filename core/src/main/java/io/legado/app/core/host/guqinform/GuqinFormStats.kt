@@ -83,6 +83,7 @@ class GuqinFormStats {
     /**
      * 徽位覆盖率：带音高比的徽位占全部徽位的比例。
      * 覆盖率低说明弦长参数异常，多数节点落不到有效位置，上层应提示重新采样。
+     * 预留，尚未接线：当前主源与测试均未调用本方法。
      */
     fun huiCoverage(hui: List<HuiPosition>): Double {
         if (hui.isEmpty()) return 0.0
@@ -103,6 +104,7 @@ class GuqinFormStats {
     /**
      * 合并两份统计：计数相加、错误码分布归并、均值按样本数重算。
      * 适用条件：两份统计来自同一 Host 口径；跨口径合并前需先对齐错误码表。
+     * 预留，尚未接线：当前主源与测试均未调用本方法。
      */
     fun merge(first: FormStats, second: FormStats): FormStats {
         val totalSamples = first.sampleCount + second.sampleCount
@@ -126,6 +128,7 @@ class GuqinFormStats {
     /**
      * 错误码转中文短名，供上报与空态展示使用。
      * 未知码返回“其他”，不抛异常；新增错误码时先补这里的映射。
+     * 预留，尚未接线：当前主源与测试均未调用本方法。
      */
     fun labelOf(code: Int): String = when (code) {
         GuqinFormHost.ERROR_OK -> "正常"

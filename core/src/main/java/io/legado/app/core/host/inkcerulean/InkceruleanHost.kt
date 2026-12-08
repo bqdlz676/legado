@@ -172,7 +172,7 @@ class InkceruleanHost {
 
     /** 明亮度：钴蓝份/12×0.7 + (1 − 蜡比)×0.3，取 min(1) 后钳到 [0,1]（判据③）。 */
     private fun skyOf(): Float {
-        val cobaltPart = (cobalt ?: 0).toFloat() / 12f * WEIGHT_COBALT
+        val cobaltPart = (cobalt ?: 0).toFloat() / COBALT_MAX.toFloat() * WEIGHT_COBALT
         val waxPart = (1f - wax) * WEIGHT_WAX
         val raw = min(1f, cobaltPart + waxPart)
         return raw.coerceIn(0f, 1f)

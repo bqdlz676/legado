@@ -102,7 +102,7 @@ class HerbplotformHost {
     fun evaluateAll(inputs: List<PlotFormInput>): List<PlotFormState> =
         inputs.map { evaluate(it) }
 
-    /** 动作入口：消费 sealed 动作并回状态列表；Reset 回空态单元素列表。 */
+    /** 动作入口：消费 sealed 动作并回状态列表；Reset 回空态单元素列表。预留，尚未接线：当前主源与测试均未调用本方法。 */
     fun apply(action: PlotAction): List<PlotFormState> = when (action) {
         is PlotAction.Evaluate -> listOf(evaluate(action.input))
         is PlotAction.EvaluateAll -> evaluateAll(action.inputs)

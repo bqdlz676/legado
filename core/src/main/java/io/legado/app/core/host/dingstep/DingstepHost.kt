@@ -93,13 +93,13 @@ class DingstepHost {
         return "[${result.lowerBound}, ${result.upperBound})"
     }
 
-    /** 是否踩界或近界：距离小于 0.05 视为近界，供复核标记边界样本。 */
+    /** 是否踩界或近界：距阶界小于近界阈值视为近界，供复核标记边界样本。 */
     fun nearBoundary(result: StepResult): Boolean {
         if (result.error != StepError.OK) {
             return false
         }
         val gap = distanceToBoundary(result)
-        return !gap.isNaN() && gap < 0.05
+        return !gap.isNaN() && gap < NEAR_BOUNDARY_GAP
     }
 
     /** 落阶判定：阈值与模型层边界常量一致，等值走 >= 分支归入上一阶。 */

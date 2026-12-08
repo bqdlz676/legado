@@ -9,7 +9,11 @@ package io.legado.app.core.host.fontpreview
 enum class FontpreviewStage { Ready, Degraded, Empty, Failed }
 
 /** 最近一次事件处置标记。 */
-enum class FontpreviewMark { PLAIN, INVALID, FALLBACK, REJECTED, TRUNCATED, EMPTY_TEXT }
+enum class FontpreviewMark { PLAIN, INVALID,
+
+    /** 预留，尚未接线：字号/倍数越界回落默认当前只累加 fallbackCount，未置本标记。 */
+    FALLBACK, REJECTED, TRUNCATED, EMPTY_TEXT
+}
 
 /** 预览装配常量与折算单一源。 */
 object FontpreviewSpec {
@@ -19,7 +23,6 @@ object FontpreviewSpec {
     const val MIN_RATIO_X100: Int = 100
     const val MAX_RATIO_X100: Int = 240
     const val DEFAULT_RATIO_X100: Int = 170
-    const val MIN_SIDE_PX: Int = 240
 
     /** 每行字数：widthPx*10/sizeX10，整数截断。 */
     fun charsPerLine(sizeX10: Int, widthPx: Int): Int = widthPx * 10 / sizeX10

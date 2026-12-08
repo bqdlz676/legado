@@ -184,4 +184,35 @@ class GardeniaweightHostTest {
         assertEquals(0, snap["throughCount"])
         assertEquals(0, snap["thicknessZeroCount"])
     }
+
+    @Test
+    fun `综合批次安全压穿零厚非法各分项计数回查`() {
+        val h = host()
+        inspect(h, 50, 100)
+        inspect(h, 60, 100)
+        inspect(h, 61, 100)
+        inspect(h, 30, 0)
+        inspect(h, -1, 100)
+        val s = h.stats
+        assertEquals(5, s.eventTotal)
+        assertEquals(2, s.readyCount)
+        assertEquals(1, s.degradedCount)
+        assertEquals(1, s.emptyCount)
+        assertEquals(1, s.thicknessZeroCount)
+        assertEquals(1, s.throughCount)
+        assertEquals(1, s.invalidCount)
+    }
+
+    @Test
+    fun `空态后再入合法恢复就绪复位保留统计`() {
+        val h = host()
+        inspect(h, 30, 0)
+        inspect(h, 50, 100)
+        assertEquals(WeightStage.Ready, h.stage)
+        assertTrue(h.state.resolved)
+
+        h.dispatch(WeightEvent.Reset)
+        assertEquals(3, h.stats.eventTotal)
+        assertEquals(WeightStage.Empty, h.stage)
+    }
 }

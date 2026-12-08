@@ -6,12 +6,13 @@ package io.legado.app.core.host.daphneblank
  * 为什么单包归因：壳层只需一个入口判断该不该展示空态提示，三种空态的优先级在此固定。
  */
 
-/** 空态归因：READY 无空态；COUNT_ZERO 花簇数为零；SPIKE_ZERO 花序数为零；DIAMETER_ILLEGAL 簇径非法；INVALID 入参非法。 */
+/** 空态归因：READY 无空态；COUNT_ZERO 花簇数为零；SPIKE_ZERO 花序数为零；DIAMETER_ILLEGAL 簇径非法；INVALID 入参非法（预留，尚未接线：当前负值归因走 BlankMark.INVALID，reason 未置本项）。 */
 enum class BlankReason {
     READY,
     COUNT_ZERO,
     SPIKE_ZERO,
     DIAMETER_ILLEGAL,
+    /** 预留，尚未接线。 */
     INVALID,
 }
 

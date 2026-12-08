@@ -6,7 +6,11 @@ enum class ImportcheckMark {
     ACCEPTED,
     WARN,
     FAIL,
+
+    /** 预留，尚未接线：非法入参当前只置 FAIL 并记 invalidCount，未置本标记。 */
     INVALID,
+
+    /** 预留，尚未接线：当前主源与测试均未置本标记。 */
     REJECTED,
 }
 

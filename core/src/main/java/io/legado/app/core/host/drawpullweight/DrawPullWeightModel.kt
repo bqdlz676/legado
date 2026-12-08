@@ -79,7 +79,7 @@ val WEIGHT_REASON_MESSAGES: Map<Int, String> = mapOf(
     WEIGHT_CODE_LABOR_OUT to "工时越界",
 )
 
-/** 方案说明表：方案 → 权重配比文案，供对照展示。 */
+/** 方案说明表（预留，尚未接线）：方案 → 权重配比文案，供对照展示。 */
 val WEIGHT_SCHEME_NOTES: Map<WeightScheme, String> = mapOf(
     WeightScheme.BALANCED to "通畅与工时各占一半",
     WeightScheme.OPENNESS_FIRST to "通畅占七成，工时占三成",
@@ -97,13 +97,7 @@ fun weightSum(scheme: WeightScheme): Double {
     return scheme.weightOpenness + scheme.weightLabor
 }
 
-/** 排序名次起点：第 1 名对应索引 0，对外展示名次需在此基础上 +1。 */
-const val RANK_BASE_INDEX = 0
-
-/** 排序结果展示名次偏移：索引 0 对应第 1 名，展示名次 = 索引 + 此偏移。 */
-const val RANK_DISPLAY_OFFSET = 1
-
-/** 条目编号是否为空串：空编号会让排序键缺失，校验前先判空。 */
+/** 条目编号是否为空串（预留，尚未接线：当前 rejectReason 未调用本谓词）。空编号会让排序键缺失，校验前先判空。 */
 fun hasValidId(item: WeightItem): Boolean {
     return item.id.isNotBlank()
 }

@@ -42,7 +42,7 @@ object Blank2Spec {
     const val KEY_RELIEF_ZERO: String = "emboss.blank2.relief_zero"
     const val KEY_INVALID: String = "emboss.blank2.invalid"
 
-    /** 原因码对应文案键。 */
+    /** 原因码对应文案键（预留，尚未接线：当前 Host 直接引用 KEY_* 常量赋值）。 */
     fun copyKey(reason: Blank2Reason): String = when (reason) {
         Blank2Reason.INITIAL -> KEY_INITIAL
         Blank2Reason.READY -> KEY_READY

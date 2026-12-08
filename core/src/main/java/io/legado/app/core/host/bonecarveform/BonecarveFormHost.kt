@@ -113,7 +113,7 @@ class BonecarveFormHost {
         return coreVolume / outerVolume
     }
 
-    /** 壁厚与坯宽配比：超过阈值说明料壁过厚，Stats 可单列告警；坯宽非正回零。 */
+    /** 壁厚与坯宽配比；坯宽非正回零。 */
     fun wallRatio(input: BonecarveFormInput): Double {
         if (input.width <= 0.0) {
             return 0.0
