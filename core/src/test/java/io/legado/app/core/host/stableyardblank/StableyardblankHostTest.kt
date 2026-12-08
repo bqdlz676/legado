@@ -152,4 +152,18 @@ class StableyardblankHostTest {
         assertEquals(0, BlankStats.Empty.samples)
         assertEquals(0.0, BlankStats.Empty.repairedSum, 1e-9)
     }
+
+    // 主路径：数值恰为回收下限 80.0 等号，落在合法区间内，归空马具复核支路，不判极微。
+    @Test
+    fun `lower bound equal classifies in range`() {
+        assertEquals(BlankKind.EMPTY_TACK, host.classify(BlankBounds.LOWER))
+        assertTrue(host.isWithinBounds(BlankBounds.LOWER))
+    }
+
+    // 边界：数值恰为回收上限 200.0 等号，落在合法区间内，归空马具复核支路，不判极巨。
+    @Test
+    fun `upper bound equal classifies in range`() {
+        assertEquals(BlankKind.EMPTY_TACK, host.classify(BlankBounds.UPPER))
+        assertTrue(host.isWithinBounds(BlankBounds.UPPER))
+    }
 }
