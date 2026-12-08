@@ -153,4 +153,43 @@ class MilestoneStepHostTest {
         val model = host.assign(-1.0)
         assertTrue(host.describe(model).startsWith("无效"))
     }
+
+    @Test
+    fun emptyBatchSummaryAllZero() {
+        val stats = MilestoneStepStats.summarize(emptyList())
+        assertEquals(0, stats.validCount)
+        assertEquals(0, stats.invalidCount)
+        assertEquals(0.0, stats.maxDistance, 1e-9)
+        assertEquals(0.0, stats.minDistance, 1e-9)
+        assertTrue(stats.tierCounts.all { it == 0 })
+    }
+
+    @Test
+    fun labelOfOutOfRangeReturnsEmpty() {
+        assertEquals("", host.labelOf(99))
+    }
+
+    @Test
+    fun previousAndNextTierWalkAdjacent() {
+        val twenty = host.assign(20.0)
+        assertEquals(MilestoneStepTier.TEN, host.previousTier(twenty))
+        val ten = host.assign(5.0)
+        assertEquals(MilestoneStepTier.TWENTY, host.nextTier(ten))
+    }
+
+    @Test
+    fun nearestBoundaryPicksClosestUpper() {
+        assertEquals(20.0, host.nearestBoundary(17.0), 1e-9)
+    }
+
+    @Test
+    fun standardCountExcludesOverExtended() {
+        val models = listOf(host.assign(20.0), host.assign(60.0), host.assign(0.0))
+        assertEquals(1, host.standardCount(models))
+    }
+
+    @Test
+    fun intervalLabelFirstTierStartsAtZero() {
+        assertEquals("(0.0, 10.0]", host.intervalLabel(MilestoneStepTier.TEN))
+    }
 }

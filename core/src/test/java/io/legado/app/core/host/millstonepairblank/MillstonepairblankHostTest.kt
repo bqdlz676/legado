@@ -1,6 +1,7 @@
 package io.legado.app.core.host.millstonepairblank
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -162,5 +163,53 @@ class MillstonepairblankHostTest {
             )
         )
         assertEquals(0.5, h.stats().fallbackRate(), 1e-9)
+    }
+
+    @Test
+    fun `merge sums per kind counts`() {
+        val a = BlankStats.fromOutcome(outcome(host().fallbackEmptyWheel(2.0, 3.0)))
+        val b = BlankStats.fromOutcome(outcome(host().fallbackZeroDiameter(3.0, 0.5)))
+        val merged = BlankStats.merge(a, b)
+        assertEquals(2, merged.outcomeCount)
+        assertEquals(1, merged.emptyWheelCount)
+        assertEquals(1, merged.zeroDiameterCount)
+    }
+
+    @Test
+    fun `merge with empty stats keeps other side`() {
+        val a = BlankStats.fromOutcome(outcome(host().fallbackAllNaN()))
+        val merged = BlankStats.merge(a, BlankStats.Empty)
+        assertEquals(a.outcomeCount, merged.outcomeCount)
+        assertEquals(a.allNaNCount, merged.allNaNCount)
+    }
+
+    @Test
+    fun `apply resolve enters ready and reset back to idle`() {
+        val h = host()
+        h.apply(BlankAction.Resolve(2.0, 3.0, 0.5))
+        assertTrue(h.state() is BlankState.Ready)
+        h.apply(BlankAction.Reset)
+        assertTrue(h.state() is BlankState.Idle)
+    }
+
+    @Test
+    fun `lower bound legal values classify nominal`() {
+        val result = host().resolve(0.5, 0.1, 0.001)
+        assertEquals(BlankKind.Nominal, outcome(result).kind)
+    }
+
+    @Test
+    fun `fallback and total hit exports match mixed batch`() {
+        val h = host()
+        h.resolveAll(
+            listOf(
+                BlankRequest(2.0, 99.0, 0.5),
+                BlankRequest(0.01, 3.0, 0.5),
+                BlankRequest(2.0, 3.0, 0.5)
+            )
+        )
+        assertEquals(2, h.fallbackHits())
+        assertEquals(3, h.totalHits())
+        assertFalse(h.stats().allNominal())
     }
 }

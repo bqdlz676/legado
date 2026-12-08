@@ -15,7 +15,11 @@ class MillstonepairblankHost(private val nowMs: Long) {
     /** 最近一次统计快照；空态返回 BlankStats.Empty，不造 null。 */
     fun stats(): BlankStats = lastStats.snapshot()
 
-    /** 动作入口：Resolve 分发兜底，Reset 回空态；两条语句以上必须带花括号。 */
+    /**
+     * 动作入口。
+     * 为什么兜底分发与复位收口在本入口：六档优先级、安全值置零与空态回退只随本入口推进，
+     * 外部不就地改兜底对象与统计计数，保证同一坏输入重复处置类别一致，复位只清视图而统计基线由 Empty 重新起算。
+     */
     fun apply(action: BlankAction): BlankState {
         when (action) {
             is BlankAction.Resolve -> resolve(action.diameterM, action.headM, action.flowM3s)
