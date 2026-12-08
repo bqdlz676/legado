@@ -132,4 +132,34 @@ class WatchtowerStepHostTest {
         assertTrue(compare.delta > 0)
         assertEquals("更强", compare.relation)
     }
+
+    @Test
+    fun `超配要素返回上限错误码不抛异常`() {
+        val out = host.evaluate(StepInput(0, 13, 0, 0))
+        assertTrue(!out.ok)
+        assertEquals(StepCode.ELEMENT_OVER_CAP, out.code)
+    }
+
+    @Test
+    fun `max tier derive leaves next tier empty and gap zero`() {
+        val out = host.evaluate(StepInput(0, 0, 0, 2))
+        val derived = stats.derive(out)
+        assertTrue(derived.isMaxTier)
+        assertEquals("", derived.nextTierName)
+        assertEquals(0, derived.nextTierGap)
+    }
+
+    @Test
+    fun `element coverage equals reached over four`() {
+        val out = host.evaluate(StepInput(2, 0, 0, 2))
+        assertEquals(0.5, stats.elementCoverage(out), 1e-9)
+    }
+
+    @Test
+    fun `invalid output derive falls back to safe defaults`() {
+        val out = host.evaluate(StepInput(-1, 0, 0, 0))
+        val derived = stats.derive(out)
+        assertEquals(0.0, derived.strength, 1e-9)
+        assertEquals(0, derived.reachedCount)
+    }
 }

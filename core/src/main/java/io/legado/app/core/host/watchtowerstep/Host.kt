@@ -9,7 +9,11 @@ package io.legado.app.core.host.watchtowerstep
  */
 class WatchtowerStepHost {
 
-    /** 对一组防御要素落阶。 */
+    /**
+     * 对一组防御要素落阶。
+     * 为什么阈值对照与最高阶归一只此一处：四要素达标判定与取阶收口在本方法，
+     * 外部不就地改命中标记，保证临界归属（≥ 计入高阶）与最终阶位口径一致。
+     */
     fun evaluate(input: StepInput): StepOutput {
         // 第一步：负数量校验。防御要素不存在负数，先拦下再谈阈值。
         if (input.wallLayers < 0 || input.towers < 0 ||

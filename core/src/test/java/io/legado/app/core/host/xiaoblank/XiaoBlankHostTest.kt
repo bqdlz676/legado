@@ -167,4 +167,41 @@ class XiaoBlankHostTest {
         }
         assertTrue(!crashed)
     }
+
+    @Test
+    fun `merge sums recovered failed and total samples`() {
+        val a = XiaoBlankStats().summarize(
+            listOf(host().forSingle(BlankSample(1.0, 4.0))), 1
+        )
+        val b = XiaoBlankStats().summarize(
+            listOf(host().forZeroTension(BlankSample(1.0, 0.0))), 1
+        )
+        val m = XiaoBlankStats().merge(a, b)
+        assertEquals(1, m.recoveredCount)
+        assertEquals(1, m.failedCount)
+        assertEquals(2, m.totalSamples)
+    }
+
+    @Test
+    fun `recovered ratio splits recovered over total`() {
+        val outcomes = listOf(
+            host().forSingle(BlankSample(1.0, 4.0)),
+            host().forZeroTension(BlankSample(1.0, 0.0))
+        )
+        val stats = XiaoBlankStats().summarize(outcomes, 2)
+        assertEquals(0.5, XiaoBlankStats().recoveredRatio(stats), 1e-9)
+    }
+
+    @Test
+    fun `scenario count groups by scenario`() {
+        val samples = listOf(BlankSample(1.0, 4.0), BlankSample(1.0, 0.0))
+        val count = host().scenarioCount(samples)
+        assertEquals(2, count.size)
+        assertEquals(1, count[XiaoBlankHost.SCENARIO_SINGLE])
+    }
+
+    @Test
+    fun `labelOf unknown code returns other`() {
+        assertEquals("其他", XiaoBlankStats().labelOf(99))
+    }
 }

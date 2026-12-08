@@ -116,4 +116,30 @@ class SampleRingHostTest {
         assertTrue(stats.renderable())
         assertEquals(RingErrorCode.OK, stats.errorCode)
     }
+
+    @Test
+    fun `非法帧后未装载且快照保留错误码`() {
+        host.analyze(RingInput(-3.0, 0.5, listOf(0.5)))
+        assertTrue(!host.isLoaded())
+        assertEquals(RingErrorCode.RADIUS_NEGATIVE, host.currentStats().errorCode)
+    }
+
+    @Test
+    fun `单滴样本不成环`() {
+        val stats = host.analyze(RingInput(5.0, 0.7, listOf(0.6))).stats
+        assertTrue(!stats.multiRing)
+    }
+
+    @Test
+    fun `内浓外淡方向成立且内外差为正`() {
+        val stats = host.analyze(RingInput(10.0, 0.9, listOf(0.9, 0.85, 0.3, 0.25))).stats
+        assertTrue(stats.innerDenser())
+        assertTrue(stats.innerOuterGap() > 0.0)
+    }
+
+    @Test
+    fun `样本间距等于半径除以样本数减一`() {
+        val stats = host.analyze(RingInput(10.0, 0.7, listOf(0.8, 0.6, 0.4))).stats
+        assertEquals(5.0, stats.sampleSpacing, 1e-9)
+    }
 }
