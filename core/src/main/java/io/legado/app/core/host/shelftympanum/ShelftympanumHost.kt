@@ -10,6 +10,8 @@ import io.legado.app.core.host.shelftympanum.ShelftympanumStats
  * 三角区占位状态机迁移器（纯 JVM，可单测；事件进、快照出；不依赖系统时钟、不碰平台类型）。
  * 判据：① 第 i 行=max(0,base-(rows-1-i)×step)；② 总占位=Σ各行；③ 顶端非空才 safe；
  * ④ 规格越界钳制；⑤ 行号越界被拒；⑥ 四态 Ready/Degraded/Empty/Failed。
+ * 为什么这样做：逐行占位折算、越界钳制与顶端安全判定收口在本类，接线侧只能发事件
+ * 不就地改状态，避免壳层各算一套；适用条件不读系统时钟、不碰平台类型。
  */
 class ShelftympanumHost {
 

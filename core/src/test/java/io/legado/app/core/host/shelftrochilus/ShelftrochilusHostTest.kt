@@ -184,4 +184,23 @@ class ShelftrochilusHostTest {
         assertTrue(snap.containsKey("clampedCount"))
         assertTrue(snap.containsKey("successCount"))
     }
+
+    // 主路径：圈数等于下限 1 不钳制，回读圈数，不计 clamped。
+    @Test
+    fun `turns equal lower bound clamps neither`() {
+        val h = host()
+        turns(h, 1)
+        assertEquals(1, h.state.spec.coilTurns)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：内旋半径等于上限 40mm 不钳制，回读半径，不计 clamped（散卷标记按在册闸门方向，不与 PLAIN 绑定）。
+    @Test
+    fun `radius equal upper bound clamps neither`() {
+        val h = host()
+        turns(h, 4)
+        radius(h, 40f)
+        assertEquals(40f, h.state.spec.innerRadiusMm, 1e-6f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }
