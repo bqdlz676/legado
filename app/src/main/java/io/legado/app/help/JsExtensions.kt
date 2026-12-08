@@ -928,7 +928,7 @@ interface JsExtensions : JsEncodeUtils {
                     contents.append(String(f.readBytes(), charset(charsetName)))
                         .append("\n")
                 }
-                contents.deleteCharAt(contents.length - 1)
+                if (contents.isNotEmpty()) contents.deleteCharAt(contents.length - 1)
             }
         }
         FileUtils.delete(folder.absolutePath)

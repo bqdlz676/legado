@@ -351,6 +351,9 @@ abstract class RecyclerAdapter<ITEM, VB : ViewBinding>(protected val context: Co
     @SuppressLint("NotifyDataSetChanged")
     @Synchronized
     fun clearItems() {
+        listUpdateVersion++
+        diffJob?.cancel()
+        diffJob = null
         kotlin.runCatching {
             this.items.clear()
             notifyDataSetChanged()
