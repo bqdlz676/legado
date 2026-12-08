@@ -167,4 +167,21 @@ class GoalnoteHostTest {
         assertEquals(-170, host.state().deltas!!.deltaPages)
         assertEquals(-130, host.state().deltas!!.deltaMinutes)
     }
+
+    // 边界 · 册数超上界钳到五百并计 clamped。
+    @Test
+    fun `books above max clamped to five hundred`() {
+        val host = submit(600, 100, 80, 1, 50, 40)
+        assertEquals(500, host.state().thisWeek!!.books)
+        assertEquals(1, host.stats().clamped)
+        assertEquals(GoalnoteStage.Degraded, host.stage())
+    }
+
+    // 边界 · 三项增量相等时主指标按册数优先。
+    @Test
+    fun `leading picks books on equal increments`() {
+        val host = submit(3, 3, 3, 0, 0, 0)
+        assertEquals(NoteMetric.BOOKS, host.state().leading)
+        assertEquals(NoteTrend.UP, host.state().trend)
+    }
 }

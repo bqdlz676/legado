@@ -16,7 +16,7 @@ class GoaldayHost {
     private var stage: DayStage = DayStage.Empty
     private val recorder = GoaldayStatsRecorder()
 
-    /** 投递一个当日事件，返回回执。 */
+    /** 投递一个当日事件，返回回执；入口收口封闭事件，口径切换与缺口折算只此一处改内部快照，壳层不就地读数。 */
     fun accept(event: DayEvent): DayResult {
         recorder.recordEvent()
         return when (event) {

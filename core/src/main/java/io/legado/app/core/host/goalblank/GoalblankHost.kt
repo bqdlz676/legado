@@ -17,7 +17,7 @@ class GoalblankHost {
     private var stage: BlankStage = BlankStage.Empty
     private val recorder = GoalblankStatsRecorder()
 
-    /** 投递一个空态事件，返回回执。 */
+    /** 投递一个空态事件，返回回执；入口收口封闭探测，判定口径与建议默认值只在本宿主管，壳层不直改快照。 */
     fun accept(event: BlankEvent): BlankResult {
         recorder.recordEvent()
         return when (event) {

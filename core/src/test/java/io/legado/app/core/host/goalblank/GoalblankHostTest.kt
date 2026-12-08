@@ -139,4 +139,22 @@ class GoalblankHostTest {
         assertEquals(BlankKind.None, host.snapshot().kind)
         assertFalse(host.snapshot().blank)
     }
+
+    @Test
+    fun `非法与矛盾分项计数回查`() {
+        val host = GoalblankHost()
+        host.accept(BlankEvent.Probe(probe(-1, listOf(100), hasRecord = true)))
+        host.accept(BlankEvent.Probe(probe(0, listOf(500), hasRecord = false)))
+        val s = host.stats().snapshot()
+        assertEquals(2, s["events"])
+        assertEquals(1, s["invalid"])
+        assertEquals(1, s["degraded"])
+    }
+
+    @Test
+    fun `无记录优先判首次使用即使周量为空`() {
+        val host = hostProbe(probe(5000, emptyList(), hasRecord = false))
+        assertEquals(BlankKind.FirstUse, host.snapshot().kind)
+        assertEquals(BlankCopyKeys.FirstUse, host.snapshot().copyKey)
+    }
 }
