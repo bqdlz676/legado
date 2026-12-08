@@ -79,6 +79,9 @@ class ShelfproscaeniumHost {
     /** 是否已设台口宽（判据⑥ Empty 口径）。 */
     private var widthKnown: Boolean = false
 
+    /** 是否已设进深；过扁判定需两维齐套（判据④）。 */
+    private var depthKnown: Boolean = false
+
     /** 当前过扁标记（快照回读）。 */
     private var flat: Boolean = false
 
@@ -123,17 +126,21 @@ class ShelfproscaeniumHost {
         rawWidth = mm
 
         recomputeSight()
-        // 过扁由宽深比闸门判定：宽事件只回读快照标记，不重复累计过扁计数，避免同态双计。
-        flat = currentAspect() > FLAT_GATE
+        // 判据④：次维进深未上报时不据默认零值判过扁；齐套后按 false→true 跃迁落账一次。
+        val wasFlat = flat
+        val flatNow = depthKnown && currentAspect() > FLAT_GATE
+        flat = flatNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfproscaeniumMark.CLAMPED
             }
-            flat -> {
+            flatNow -> {
                 degraded = true
-                stats = stats.copy(flatCount = stats.flatCount + 1)
+                if (!wasFlat) {
+                    stats = stats.copy(flatCount = stats.flatCount + 1)
+                }
                 lastMark = ShelfproscaeniumMark.FLAT
             }
             else -> lastMark = ShelfproscaeniumMark.PLAIN
@@ -162,19 +169,24 @@ class ShelfproscaeniumHost {
 
         val clamped = mm < DEPTH_MIN || mm > DEPTH_MAX
         depth = mm.coerceIn(DEPTH_MIN, DEPTH_MAX)
+        depthKnown = true
         rawDepth = mm
 
         recomputeSight()
-        flat = currentAspect() > FLAT_GATE
+        val wasFlat = flat
+        val flatNow = currentAspect() > FLAT_GATE
+        flat = flatNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfproscaeniumMark.CLAMPED
             }
-            flat -> {
+            flatNow -> {
                 degraded = true
-                stats = stats.copy(flatCount = stats.flatCount + 1)
+                if (!wasFlat) {
+                    stats = stats.copy(flatCount = stats.flatCount + 1)
+                }
                 lastMark = ShelfproscaeniumMark.FLAT
             }
             else -> lastMark = ShelfproscaeniumMark.PLAIN
@@ -197,6 +209,7 @@ class ShelfproscaeniumHost {
         width = WIDTH_MIN
         depth = DEPTH_MIN
         widthKnown = false
+        depthKnown = false
         flat = false
         sight = 0f
         rawWidth = null

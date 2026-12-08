@@ -15,7 +15,8 @@ import io.legado.app.core.host.inkazurite3.Inkazurite3Stats
  * - ① grit 钳到 [0, 18]，越界计 clamped。
  * - ② blueRatio 钳到 [0, 1]，非有限浮点值（NaN / Inf）落 Failed 计 invalid。
  * - ③ depthBlue = min(1, 研度/18×0.65 + 蓝比×0.35)，再钳到 [0,1]。
- * - ④ blueRatio > 0.88f 时 powdery=true，计 powdery（0.88 不判）。
+ * - ④ blueRatio > 0.88f 时 powdery=true，计 powdery（0.88 不判）；浮粉判定需蓝比
+ *   齐套，且只在 false→true 跃迁时落一次账，重复落定事件不重复累计。
  * - ⑤ 同研度同蓝比重复下发幂等，计 idempotent，不改状态。
  * - ⑥ 四态 Ready / Degraded（clamped / powdery）/ Empty（未设研度）/ Failed。
  */
@@ -132,17 +133,21 @@ class Inkazurite3Host {
         rawGrit = n
         gritKnown = true
 
-        recomputeDepthBlue()
-        powdery = blue > POWDERY_ABOVE
+        // 判据④：次维（蓝比）未上报时不据默认零值判浮粉；齐套后按 false→true 跃迁落账一次。
+        val wasPowdery = powdery
+        val powderyNow = blueKnown && blue > POWDERY_ABOVE
+        powdery = powderyNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = Inkazurite3Mark.CLAMPED
             }
-            powdery -> {
+            powderyNow -> {
                 degraded = true
-                stats = stats.copy(powderyCount = stats.powderyCount + 1)
+                if (!wasPowdery) {
+                    stats = stats.copy(powderyCount = stats.powderyCount + 1)
+                }
                 lastMark = Inkazurite3Mark.POWDERY
             }
             else -> lastMark = Inkazurite3Mark.PLAIN
@@ -177,17 +182,20 @@ class Inkazurite3Host {
         rawBlue = v
         blueKnown = true
 
-        recomputeDepthBlue()
-        powdery = blue > POWDERY_ABOVE
+        val wasPowdery = powdery
+        val powderyNow = blue > POWDERY_ABOVE
+        powdery = powderyNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = Inkazurite3Mark.CLAMPED
             }
-            powdery -> {
+            powderyNow -> {
                 degraded = true
-                stats = stats.copy(powderyCount = stats.powderyCount + 1)
+                if (!wasPowdery) {
+                    stats = stats.copy(powderyCount = stats.powderyCount + 1)
+                }
                 lastMark = Inkazurite3Mark.POWDERY
             }
             else -> lastMark = Inkazurite3Mark.PLAIN

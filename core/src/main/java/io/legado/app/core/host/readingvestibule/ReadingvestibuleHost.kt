@@ -132,17 +132,22 @@ class ReadingvestibuleHost {
         depthDp = d.coerceIn(DEPTH_MIN, DEPTH_MAX)
         rawDepth = d
 
+        // 判据④：只在 false→true 跃迁时落一次闷滞账，重复落定事件不重复累计。
+        val wasStagnant = stagnant
         recomputeTransition()
-        stagnant = airKnown && airChangePerHour < STAGNANT_AIR
+        val stagnantNow = airKnown && airChangePerHour < STAGNANT_AIR
+        stagnant = stagnantNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingvestibuleMark.CLAMPED
             }
-            stagnant -> {
+            stagnantNow -> {
                 degraded = true
-                stats = stats.copy(stagnantCount = stats.stagnantCount + 1)
+                if (!wasStagnant) {
+                    stats = stats.copy(stagnantCount = stats.stagnantCount + 1)
+                }
                 lastMark = ReadingvestibuleMark.STAGNANT
             }
             else -> lastMark = ReadingvestibuleMark.PLAIN
@@ -178,17 +183,22 @@ class ReadingvestibuleHost {
         rawAir = a
         airKnown = true
 
+        // 判据④：只在 false→true 跃迁时落一次闷滞账，重复落定事件不重复累计。
+        val wasStagnant = stagnant
         recomputeTransition()
-        stagnant = airChangePerHour < STAGNANT_AIR
+        val stagnantNow = airChangePerHour < STAGNANT_AIR
+        stagnant = stagnantNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingvestibuleMark.CLAMPED
             }
-            stagnant -> {
+            stagnantNow -> {
                 degraded = true
-                stats = stats.copy(stagnantCount = stats.stagnantCount + 1)
+                if (!wasStagnant) {
+                    stats = stats.copy(stagnantCount = stats.stagnantCount + 1)
+                }
                 lastMark = ReadingvestibuleMark.STAGNANT
             }
             else -> lastMark = ReadingvestibuleMark.PLAIN
@@ -241,7 +251,6 @@ class ReadingvestibuleHost {
         reason = reasonText
         stage = ReadingvestibuleStage.Failed
         lastMark = ReadingvestibuleMark.INVALID
-        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): VestibuleState {

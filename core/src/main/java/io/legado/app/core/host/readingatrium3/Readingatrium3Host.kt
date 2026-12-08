@@ -10,7 +10,8 @@ package io.legado.app.core.host.readingatrium3
  * - ① courtMm 钳到 [1200, 8000]，越界计 clamped。
  * - ② porticoes 钳到 [0, 8]，越界计 clamped。
  * - ③ airiness = min(1, 院宽/8000×0.55 + 廊柱/8×0.45)，钳到 [0,1]。
- * - ④ courtMm > 6000 时 draughty = true，计 draughty。
+ * - ④ courtMm > 6000 时 draughty = true，计 draughty；只在 false→true 跃迁时落一次账，
+ *   重复落定事件不重复累计。
  * - ⑤ 同一 (院宽, 廊柱数) 幂等，计 idempotent。
  * - ⑥ 四态 Ready / Degraded（有 clamped / draughty）/ Empty（未设院宽）/ Failed。
  */
@@ -117,17 +118,22 @@ class Readingatrium3Host {
         }
         court = courtClamped
         courtSet = true
+        val wasDraughty = draughty
         recompute()
+        val draughtyNow = court > DRAUGHT_ABOVE
+        draughty = draughtyNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (draughty) {
+        if (draughtyNow) {
             degraded = true
-            stats = stats.copy(draughtyCount = stats.draughtyCount + 1)
+            if (!wasDraughty) {
+                stats = stats.copy(draughtyCount = stats.draughtyCount + 1)
+            }
         }
         lastMark = when {
-            draughty -> Readingatrium3Mark.DRAUGHTY
+            draughtyNow -> Readingatrium3Mark.DRAUGHTY
             clamped -> Readingatrium3Mark.CLAMPED
             else -> Readingatrium3Mark.PLAIN
         }
@@ -154,17 +160,22 @@ class Readingatrium3Host {
         }
         porticoes = porticoesClamped
         porticoesSet = true
+        val wasDraughty = draughty
         recompute()
+        val draughtyNow = court > DRAUGHT_ABOVE
+        draughty = draughtyNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (draughty) {
+        if (draughtyNow) {
             degraded = true
-            stats = stats.copy(draughtyCount = stats.draughtyCount + 1)
+            if (!wasDraughty) {
+                stats = stats.copy(draughtyCount = stats.draughtyCount + 1)
+            }
         }
         lastMark = when {
-            draughty -> Readingatrium3Mark.DRAUGHTY
+            draughtyNow -> Readingatrium3Mark.DRAUGHTY
             clamped -> Readingatrium3Mark.CLAMPED
             else -> Readingatrium3Mark.PLAIN
         }
@@ -173,23 +184,20 @@ class Readingatrium3Host {
         return publish()
     }
 
-    /** 通透度 = min(1, 院宽/8000×0.55 + 廊柱/8×0.45)；穿堂风 = 院宽 > 6000（判据③④）。 */
+    /** 通透度 = min(1, 院宽/8000×0.55 + 廊柱/8×0.45)（判据③）；穿堂风判定在分发侧落账。 */
     private fun recompute() {
         if (!courtSet) {
             airiness = 0f
-            draughty = false
             return
         }
         if (!porticoesSet) {
             airiness = 0f
-            draughty = court > DRAUGHT_ABOVE
             return
         }
         val courtPart = court.toFloat() / COURT_DIVISOR * WEIGHT_COURT
         val porticoPart = porticoes.toFloat() / PORTICO_DIVISOR * WEIGHT_PORTICO
         val raw = courtPart + porticoPart
         airiness = minOf(1f, raw).coerceIn(0f, AIRINESS_MAX)
-        draughty = court > DRAUGHT_ABOVE
     }
 
     private fun onReset(): Atrium3State {

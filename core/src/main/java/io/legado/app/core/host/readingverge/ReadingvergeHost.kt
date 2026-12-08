@@ -99,10 +99,16 @@ class ReadingvergeHost {
         val idempotent = countSet && count == noteCount
         noteCount = count
         countSet = true
+        // 判据④：页高维未上报时不按兜底默认高度复合误判溢出；齐套后按 false→true 跃迁落账一次。
+        val wasOverflow = overflow
+        val overflowNow = heightSet && isOverflow()
+        overflow = overflowNow
         when {
-            isOverflow() -> {
+            overflowNow -> {
                 degraded = true
-                stats = stats.copy(overflowCount = stats.overflowCount + 1)
+                if (!wasOverflow) {
+                    stats = stats.copy(overflowCount = stats.overflowCount + 1)
+                }
                 lastMark = ReadingvergeMark.OVERFLOW
             }
             idempotent -> {
@@ -128,15 +134,20 @@ class ReadingvergeHost {
         val clamped = h < HEIGHT_MIN || h > HEIGHT_MAX
         pageHeightDp = h.coerceIn(HEIGHT_MIN, HEIGHT_MAX)
         heightSet = true
+        val wasOverflow = overflow
+        val overflowNow = isOverflow()
+        overflow = overflowNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingvergeMark.CLAMPED
             }
-            isOverflow() -> {
+            overflowNow -> {
                 degraded = true
-                stats = stats.copy(overflowCount = stats.overflowCount + 1)
+                if (!wasOverflow) {
+                    stats = stats.copy(overflowCount = stats.overflowCount + 1)
+                }
                 lastMark = ReadingvergeMark.OVERFLOW
             }
             idempotent -> {
@@ -189,7 +200,7 @@ class ReadingvergeHost {
         state = VergeState(
             spec = VergeSpec(noteCount = noteCount, pageHeightDp = pageHeightDp),
             tickDensity = computeDensity(),
-            overflow = isOverflow(),
+            overflow = heightSet && overflow,
         )
         return state
     }

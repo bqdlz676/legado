@@ -131,16 +131,21 @@ class ReadingbarrowHost {
         rawCount = n
 
         recomputeResistance()
-        needsWheel = resistance > NEEDS_WHEEL_RESISTANCE
+        // 判据④：轮径维未上报时不按兜底默认值复合误判加轮；齐套后按 false→true 跃迁落账一次。
+        val wasWheel = needsWheel
+        val wheelNow = wheelKnown && resistance > NEEDS_WHEEL_RESISTANCE
+        needsWheel = wheelNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingbarrowMark.CLAMPED
             }
-            needsWheel -> {
+            wheelNow -> {
                 degraded = true
-                stats = stats.copy(needsWheelCount = stats.needsWheelCount + 1)
+                if (!wasWheel) {
+                    stats = stats.copy(needsWheelCount = stats.needsWheelCount + 1)
+                }
                 lastMark = ReadingbarrowMark.NEEDS_WHEEL
             }
             else -> lastMark = ReadingbarrowMark.PLAIN
@@ -178,16 +183,20 @@ class ReadingbarrowHost {
         rawCount = loadCount
 
         recomputeResistance()
-        needsWheel = resistance > NEEDS_WHEEL_RESISTANCE
+        val wasWheel = needsWheel
+        val wheelNow = resistance > NEEDS_WHEEL_RESISTANCE
+        needsWheel = wheelNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingbarrowMark.CLAMPED
             }
-            needsWheel -> {
+            wheelNow -> {
                 degraded = true
-                stats = stats.copy(needsWheelCount = stats.needsWheelCount + 1)
+                if (!wasWheel) {
+                    stats = stats.copy(needsWheelCount = stats.needsWheelCount + 1)
+                }
                 lastMark = ReadingbarrowMark.NEEDS_WHEEL
             }
             else -> lastMark = ReadingbarrowMark.PLAIN

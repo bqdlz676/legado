@@ -111,6 +111,8 @@ class Shelftriglyph4Host {
         grooves = raw.coerceIn(GROOVES_MIN, GROOVES_MAX)
         groovesSet = true
         crowdSet = true
+        // 判据④：只在 false→true 跃迁时落一次拥挤账，重复落定事件不重复累计。
+        val wasCrowded = crowdedOf()
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
@@ -118,7 +120,9 @@ class Shelftriglyph4Host {
         val crowded = crowdedOf()
         if (crowded) {
             degraded = true
-            stats = stats.copy(crowdedCount = stats.crowdedCount + 1)
+            if (!wasCrowded) {
+                stats = stats.copy(crowdedCount = stats.crowdedCount + 1)
+            }
         }
         lastMark = when {
             crowded -> Shelftriglyph4Mark.CROWDED

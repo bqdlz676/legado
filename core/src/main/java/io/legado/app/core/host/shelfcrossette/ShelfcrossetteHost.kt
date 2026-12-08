@@ -128,13 +128,21 @@ class ShelfcrossetteHost {
         curls = n.coerceIn(CURLS_MIN, CURLS_MAX)
         rawCurls = n
 
+        // 判据④：出挑未上报时不据默认零值判折断；齐套后按 false→true 跃迁落账一次。
+        val wasSnapped = snapped
         recomputeSpread()
-        // 折断由出挑闸门判定：圈数事件只回读快照标记，不重复累计折断计数，避免同态双计。
-        snapped = outriggerKnown && outrigger > SNAP_GATE
+        val snappedNow = outriggerKnown && outrigger > SNAP_GATE
+        snapped = snappedNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
             lastMark = ShelfcrossetteMark.CLAMPED
+        } else if (snappedNow) {
+            degraded = true
+            if (!wasSnapped) {
+                stats = stats.copy(snappedCount = stats.snappedCount + 1)
+            }
+            lastMark = ShelfcrossetteMark.SNAPPED
         } else {
             lastMark = ShelfcrossetteMark.PLAIN
         }
@@ -169,17 +177,22 @@ class ShelfcrossetteHost {
         outrigger = v.coerceIn(OUTRIGGER_MIN, OUTRIGGER_MAX)
         rawOutrigger = v
 
+        // 判据④：只在 false→true 跃迁时落一次折断账，重复落定事件不重复累计。
+        val wasSnapped = snapped
         recomputeSpread()
-        snapped = outrigger > SNAP_GATE
+        val snappedNow = outrigger > SNAP_GATE
+        snapped = snappedNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfcrossetteMark.CLAMPED
             }
-            snapped -> {
+            snappedNow -> {
                 degraded = true
-                stats = stats.copy(snappedCount = stats.snappedCount + 1)
+                if (!wasSnapped) {
+                    stats = stats.copy(snappedCount = stats.snappedCount + 1)
+                }
                 lastMark = ShelfcrossetteMark.SNAPPED
             }
             else -> lastMark = ShelfcrossetteMark.PLAIN

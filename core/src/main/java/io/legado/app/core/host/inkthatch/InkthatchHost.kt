@@ -72,6 +72,9 @@ class InkthatchHost {
     /** 是否已设檐宽（判据⑥ Empty 口径）。 */
     private var widthKnown: Boolean = false
 
+    /** 是否已设瓦数；漏雨判定需两维齐套（判据④）。 */
+    private var countSet: Boolean = false
+
     /** 当前漏雨标记（快照回读）。 */
     private var leaking: Boolean = false
 
@@ -121,16 +124,21 @@ class InkthatchHost {
         rawCount = tileCount
 
         recomputeCoverage()
-        leaking = coverage < LEAKING_COVERAGE
+        // 判据④：次维瓦数未上报时不据默认零值判漏雨；齐套后按 false→true 跃迁落账一次。
+        val wasLeaking = leaking
+        val leakingNow = countSet && coverage < LEAKING_COVERAGE
+        leaking = leakingNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkthatchMark.CLAMPED
             }
-            leaking -> {
+            leakingNow -> {
                 degraded = true
-                stats = stats.copy(leakingCount = stats.leakingCount + 1)
+                if (!wasLeaking) {
+                    stats = stats.copy(leakingCount = stats.leakingCount + 1)
+                }
                 lastMark = InkthatchMark.LEAKING
             }
             else -> lastMark = InkthatchMark.PLAIN
@@ -159,19 +167,24 @@ class InkthatchHost {
 
         val clamped = n < 0
         tileCount = n.coerceAtLeast(0)
+        countSet = true
         rawCount = n
 
         recomputeCoverage()
-        leaking = coverage < LEAKING_COVERAGE
+        val wasLeaking = leaking
+        val leakingNow = coverage < LEAKING_COVERAGE
+        leaking = leakingNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkthatchMark.CLAMPED
             }
-            leaking -> {
+            leakingNow -> {
                 degraded = true
-                stats = stats.copy(leakingCount = stats.leakingCount + 1)
+                if (!wasLeaking) {
+                    stats = stats.copy(leakingCount = stats.leakingCount + 1)
+                }
                 lastMark = InkthatchMark.LEAKING
             }
             else -> lastMark = InkthatchMark.PLAIN
@@ -185,6 +198,7 @@ class InkthatchHost {
         eaveWidthDp = 0f
         tileCount = 0
         widthKnown = false
+        countSet = false
         leaking = false
         coverage = 0f
         rawWidth = null

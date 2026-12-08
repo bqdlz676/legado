@@ -76,6 +76,9 @@ class ReadingbalconyHost {
     /** 出挑深度是否已设置；未设置落 Empty（判据⑥）。 */
     private var cantileverSet: Boolean = false
 
+    /** 是否已设栏高；不安全判定需两维齐套（判据④）。 */
+    private var railSet: Boolean = false
+
     /** 当前归一后的出挑深度（dp）。 */
     private var cantileverDp: Float = 0f
 
@@ -122,17 +125,23 @@ class ReadingbalconyHost {
         cantileverDp = cantilever
         cantileverSet = true
         recompute()
+        // 判据④：次维栏高未上报时不据默认零值判不安全；齐套后按 false→true 跃迁落账一次。
+        val wasUnsafe = unsafe
+        val unsafeNow = railSet && railHeightDp < UNSAFE_THRESHOLD
+        unsafe = unsafeNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (unsafe) {
+        if (unsafeNow) {
             degraded = true
-            stats = stats.copy(unsafeCount = stats.unsafeCount + 1)
+            if (!wasUnsafe) {
+                stats = stats.copy(unsafeCount = stats.unsafeCount + 1)
+            }
         }
         lastMark = when {
             clamped -> ReadingbalconyMark.CLAMPED
-            unsafe -> ReadingbalconyMark.UNSAFE
+            unsafeNow -> ReadingbalconyMark.UNSAFE
             else -> ReadingbalconyMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -159,18 +168,24 @@ class ReadingbalconyHost {
         }
 
         railHeightDp = rail
+        railSet = true
         recompute()
+        val wasUnsafe = unsafe
+        val unsafeNow = railHeightDp < UNSAFE_THRESHOLD
+        unsafe = unsafeNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (unsafe) {
+        if (unsafeNow) {
             degraded = true
-            stats = stats.copy(unsafeCount = stats.unsafeCount + 1)
+            if (!wasUnsafe) {
+                stats = stats.copy(unsafeCount = stats.unsafeCount + 1)
+            }
         }
         lastMark = when {
             clamped -> ReadingbalconyMark.CLAMPED
-            unsafe -> ReadingbalconyMark.UNSAFE
+            unsafeNow -> ReadingbalconyMark.UNSAFE
             else -> ReadingbalconyMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -181,11 +196,11 @@ class ReadingbalconyHost {
     /** 采光量 = 出挑深度/800（钳到 [0,1]）；不安全 = 栏高 < 100（判据③④）。 */
     private fun recompute() {
         daylight = min(DAYLIGHT_MAX, (cantileverDp / CANTILEVER_FULL).coerceIn(DAYLIGHT_MIN, DAYLIGHT_MAX))
-        unsafe = railHeightDp < UNSAFE_THRESHOLD
     }
 
     private fun onReset(): BalconyState {
         cantileverSet = false
+        railSet = false
         cantileverDp = 0f
         railHeightDp = 0f
         daylight = 0f

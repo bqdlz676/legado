@@ -16,7 +16,8 @@ import kotlin.math.min
  * - ① cadmiumRatio 钳到 [0, 1]，越界计 clamped。
  * - ② whitening 钳到 [0, 1]，越界计 clamped。
  * - ③ softness = min(1, 镉黄×0.65 + 调白×0.35)，钳到 [0, 1]。
- * - ④ whitening > 0.7 时 pinkening=true，计 pinkening。
+ * - ④ whitening > 0.7 时 pinkening=true，计 pinkening；发粉需调白量齐套，且只在
+ *   false→true 跃迁时落一次账，重复落定事件不重复累计。
  * - ⑤ 同比例同调白幂等，计 idempotent。
  * - ⑥ Ready / Degraded（clamped / pinkening）/ Empty（未设镉黄）/ Failed。
  */
@@ -132,17 +133,21 @@ class InkpalecadmiumHost {
         rawRatio = v
 
         recomputeSoftness()
-        // 调白量未设时不判发粉：发粉只在调白量已知语境下成立（判据④）。
-        pinkening = rawWhite != null && whitening > PINK_WHITE_GATE
+        // 调白量未设时不判发粉：发粉只在调白量已知语境下成立（判据④）；跃迁时才落账。
+        val wasPinkening = pinkening
+        val pinkeningNow = rawWhite != null && whitening > PINK_WHITE_GATE
+        pinkening = pinkeningNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkpalecadmiumMark.CLAMPED
             }
-            pinkening -> {
+            pinkeningNow -> {
                 degraded = true
-                stats = stats.copy(pinkeningCount = stats.pinkeningCount + 1)
+                if (!wasPinkening) {
+                    stats = stats.copy(pinkeningCount = stats.pinkeningCount + 1)
+                }
                 lastMark = InkpalecadmiumMark.PINKENING
             }
             else -> lastMark = InkpalecadmiumMark.PLAIN
@@ -178,16 +183,20 @@ class InkpalecadmiumHost {
         rawWhite = v
 
         recomputeSoftness()
-        pinkening = whitening > PINK_WHITE_GATE
+        val wasPinkening = pinkening
+        val pinkeningNow = whitening > PINK_WHITE_GATE
+        pinkening = pinkeningNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkpalecadmiumMark.CLAMPED
             }
-            pinkening -> {
+            pinkeningNow -> {
                 degraded = true
-                stats = stats.copy(pinkeningCount = stats.pinkeningCount + 1)
+                if (!wasPinkening) {
+                    stats = stats.copy(pinkeningCount = stats.pinkeningCount + 1)
+                }
                 lastMark = InkpalecadmiumMark.PINKENING
             }
             else -> lastMark = InkpalecadmiumMark.PLAIN

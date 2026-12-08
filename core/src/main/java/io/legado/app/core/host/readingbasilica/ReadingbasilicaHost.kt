@@ -168,17 +168,22 @@ class ReadingbasilicaHost {
         aisles = k.coerceIn(AISLES_MIN, AISLES_MAX)
         rawAisles = k
 
+        // 判据④：只在 false→true 跃迁时落一次局促账，重复落定事件不重复累计。
+        val wasCramped = cramped
         recomputeSpace()
-        cramped = aisles < CRAMP_GATE
+        val crampedNow = aisles < CRAMP_GATE
+        cramped = crampedNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingbasilicaMark.CLAMPED
             }
-            cramped -> {
+            crampedNow -> {
                 degraded = true
-                stats = stats.copy(crampedCount = stats.crampedCount + 1)
+                if (!wasCramped) {
+                    stats = stats.copy(crampedCount = stats.crampedCount + 1)
+                }
                 lastMark = ReadingbasilicaMark.CRAMPED
             }
             else -> lastMark = ReadingbasilicaMark.PLAIN

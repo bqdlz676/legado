@@ -92,6 +92,9 @@ class ShelfcolumnHost {
     /** 是否已设截面（判据⑥ Empty 口径）。 */
     private var sectionKnown: Boolean = false
 
+    /** 是否已设层高；未设前双柱标记不按基准默认值误判（次维齐套守卫）。 */
+    private var tierKnown: Boolean = false
+
     /** 当前需双柱标记（快照回读）。 */
     private var doubleColumn: Boolean = false
 
@@ -141,16 +144,21 @@ class ShelfcolumnHost {
         rawTier = tierHeightMm
 
         recomputeCapacity()
-        doubleColumn = capacityKg < DOUBLE_THRESHOLD
+        // 判据④：层高维未上报时不按基准默认值复合误判需双柱；齐套后按 false→true 跃迁落账一次。
+        val wasDouble = doubleColumn
+        val doubleNow = tierKnown && capacityKg < DOUBLE_THRESHOLD
+        doubleColumn = doubleNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfcolumnMark.CLAMPED
             }
-            doubleColumn -> {
+            doubleNow -> {
                 degraded = true
-                stats = stats.copy(doubleColumnCount = stats.doubleColumnCount + 1)
+                if (!wasDouble) {
+                    stats = stats.copy(doubleColumnCount = stats.doubleColumnCount + 1)
+                }
                 lastMark = ShelfcolumnMark.DOUBLE
             }
             else -> lastMark = ShelfcolumnMark.PLAIN
@@ -179,19 +187,24 @@ class ShelfcolumnHost {
 
         val clamped = h < TIER_MIN || h > TIER_MAX
         tierHeightMm = h.coerceIn(TIER_MIN, TIER_MAX)
+        tierKnown = true
         rawTier = h
 
         recomputeCapacity()
-        doubleColumn = capacityKg < DOUBLE_THRESHOLD
+        val wasDouble = doubleColumn
+        val doubleNow = capacityKg < DOUBLE_THRESHOLD
+        doubleColumn = doubleNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfcolumnMark.CLAMPED
             }
-            doubleColumn -> {
+            doubleNow -> {
                 degraded = true
-                stats = stats.copy(doubleColumnCount = stats.doubleColumnCount + 1)
+                if (!wasDouble) {
+                    stats = stats.copy(doubleColumnCount = stats.doubleColumnCount + 1)
+                }
                 lastMark = ShelfcolumnMark.DOUBLE
             }
             else -> lastMark = ShelfcolumnMark.PLAIN
@@ -205,6 +218,7 @@ class ShelfcolumnHost {
         sectionMm = 0f
         tierHeightMm = TIER_BASE
         sectionKnown = false
+        tierKnown = false
         doubleColumn = false
         capacityKg = 0f
         rawSection = null

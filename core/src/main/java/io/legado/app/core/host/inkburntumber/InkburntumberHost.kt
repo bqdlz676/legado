@@ -11,7 +11,8 @@ import kotlin.math.min
  * - ① calcineTempC 钳到 [120, 600]，越界计 clamped。
  * - ② ironOxideRatio 钳到 [0, 1]，越界计 clamped。
  * - ③ warmth = min(1, 煅温/600×0.5 + (1 − |铁氧比−0.4|/1.0)×0.5)，钳到 [0, 1]。
- * - ④ calcineTempC > 520 时 blackened=true，计 blackened。
+ * - ④ calcineTempC > 520 时 blackened=true，计 blackened；只在 false→true 跃迁时落
+ *   一次账，重复落定事件不重复累计。
  * - ⑤ 同温同铁幂等，计 idempotent。
  * - ⑥ Ready / Degraded（clamped / blackened）/ Empty（未设煅温）/ Failed。
  */
@@ -134,16 +135,20 @@ class InkburntumberHost {
         rawIron = iron
 
         recomputeWarmth()
-        blackened = tempC > BLACKEN_GATE
+        val wasBlackened = blackened
+        val blackenedNow = tempC > BLACKEN_GATE
+        blackened = blackenedNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkburntumberMark.CLAMPED
             }
-            blackened -> {
+            blackenedNow -> {
                 degraded = true
-                stats = stats.copy(blackenedCount = stats.blackenedCount + 1)
+                if (!wasBlackened) {
+                    stats = stats.copy(blackenedCount = stats.blackenedCount + 1)
+                }
                 lastMark = InkburntumberMark.BLACKENED
             }
             else -> lastMark = InkburntumberMark.PLAIN
@@ -179,16 +184,20 @@ class InkburntumberHost {
         rawIron = r
 
         recomputeWarmth()
-        blackened = tempC > BLACKEN_GATE
+        val wasBlackened = blackened
+        val blackenedNow = tempC > BLACKEN_GATE
+        blackened = blackenedNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkburntumberMark.CLAMPED
             }
-            blackened -> {
+            blackenedNow -> {
                 degraded = true
-                stats = stats.copy(blackenedCount = stats.blackenedCount + 1)
+                if (!wasBlackened) {
+                    stats = stats.copy(blackenedCount = stats.blackenedCount + 1)
+                }
                 lastMark = InkburntumberMark.BLACKENED
             }
             else -> lastMark = InkburntumberMark.PLAIN

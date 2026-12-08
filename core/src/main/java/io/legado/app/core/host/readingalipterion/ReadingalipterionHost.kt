@@ -121,12 +121,13 @@ class ReadingalipterionHost {
         }
         unguent = unguentClamped
         unguentSet = true
+        val wasSticky = sticky
         recompute()
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (sticky) {
+        if (!wasSticky && sticky) {
             degraded = true
             stats = stats.copy(stickyCount = stats.stickyCount + 1)
         }
@@ -158,12 +159,13 @@ class ReadingalipterionHost {
         }
         temp = tempClamped
         tempSet = true
+        val wasSticky = sticky
         recompute()
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (sticky) {
+        if (!wasSticky && sticky) {
             degraded = true
             stats = stats.copy(stickyCount = stats.stickyCount + 1)
         }

@@ -15,7 +15,8 @@ import io.legado.app.core.host.shelfcymatium5.Shelfcymatium5Stats
  * - ① waveMm 钳到 [2, 30]，越界计 clamped。
  * - ② pitchMm 钳到 [10, 120]，越界计 clamped。
  * - ③ rhythm = min(1, 波幅/30×0.5 + (120−波长)/110×0.5)，再钳到 [0,1]。
- * - ④ waveMm > 24 时 noisy=true，计 noisy（24 不判）。
+ * - ④ waveMm > 24 时 noisy=true，计 noisy（24 不判）；只在 false→true 跃迁时落一次账，
+ *   重复落定事件不重复累计。
  * - ⑤ 同波幅同波长重复下发幂等，计 idempotent，不改状态。
  * - ⑥ 四态 Ready / Degraded（clamped / noisy）/ Empty（未设波幅）/ Failed。
  */
@@ -136,16 +137,20 @@ class Shelfcymatium5Host {
         waveKnown = true
 
         recomputeRhythm()
-        noisy = wave > NOISY_ABOVE
+        val wasNoisy = noisy
+        val noisyNow = wave > NOISY_ABOVE
+        noisy = noisyNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = Shelfcymatium5Mark.CLAMPED
             }
-            noisy -> {
+            noisyNow -> {
                 degraded = true
-                stats = stats.copy(noisyCount = stats.noisyCount + 1)
+                if (!wasNoisy) {
+                    stats = stats.copy(noisyCount = stats.noisyCount + 1)
+                }
                 lastMark = Shelfcymatium5Mark.NOISY
             }
             else -> lastMark = Shelfcymatium5Mark.PLAIN
@@ -177,16 +182,20 @@ class Shelfcymatium5Host {
         pitchKnown = true
 
         recomputeRhythm()
-        noisy = wave > NOISY_ABOVE
+        val wasNoisy = noisy
+        val noisyNow = wave > NOISY_ABOVE
+        noisy = noisyNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = Shelfcymatium5Mark.CLAMPED
             }
-            noisy -> {
+            noisyNow -> {
                 degraded = true
-                stats = stats.copy(noisyCount = stats.noisyCount + 1)
+                if (!wasNoisy) {
+                    stats = stats.copy(noisyCount = stats.noisyCount + 1)
+                }
                 lastMark = Shelfcymatium5Mark.NOISY
             }
             else -> lastMark = Shelfcymatium5Mark.PLAIN

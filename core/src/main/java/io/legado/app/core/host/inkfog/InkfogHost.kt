@@ -15,7 +15,8 @@ import io.legado.app.core.host.inkfog.InkfogStats
  * - ① fogLayers 钳到 [1, 8]，越界计 clamped。
  * - ② inkPale 钳到 [0, 1]，越界计 clamped。
  * - ③ haze = min(1, 雾层/8 × 0.6 + 墨淡 × 0.4)，钳到 [0, 1]。
- * - ④ haze < 0.25 时 murky=true，计 murky。
+ * - ④ haze < 0.25 时 murky=true，计 murky；浑浊判定需两维齐套，且只在 false→true
+ *   跃迁时落一次账，重复落定事件不重复累计。
  * - ⑤ 同 layers+pale 重复提交幂等，计 idempotent。
  * - ⑥ 四态 Ready / Degraded（clamped / murky）/ Empty（未设雾层）/ Failed。
  */
@@ -65,6 +66,9 @@ class InkfogHost {
     /** 雾层是否已设置；未设置落 Empty（判据⑥）。 */
     private var hasLayers: Boolean = false
 
+    /** 墨淡是否已上报；浑浊判定需两维齐套（判据④）。 */
+    private var paleSet: Boolean = false
+
     /** 当前雾层（钳制后）。 */
     private var layers: Int = LAYERS_MIN
 
@@ -103,15 +107,22 @@ class InkfogHost {
         lastRawLayers = n
         lastRawPale = pale
 
+        // 判据④：次维未上报时不据默认零值判浑浊；齐套后按 false→true 跃迁落账一次。
+        val wasMurky = murky
+        val murkyNow = paleSet && computeHaze() < MURKY_HAZE
+        murky = murkyNow
+
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkfogMark.CLAMPED
             }
-            computeHaze() < MURKY_HAZE -> {
+            murkyNow -> {
                 degraded = true
-                stats = stats.copy(murkyCount = stats.murkyCount + 1)
+                if (!wasMurky) {
+                    stats = stats.copy(murkyCount = stats.murkyCount + 1)
+                }
                 lastMark = InkfogMark.MURKY
             }
             idempotent -> {
@@ -141,10 +152,15 @@ class InkfogHost {
 
         val clamped = p < PALE_MIN || p > PALE_MAX
         pale = p.coerceIn(PALE_MIN, PALE_MAX)
+        paleSet = true
         val idempotent = lastRawLayers != null && lastRawPale != null &&
             lastRawLayers == layers && lastRawPale == p
         lastRawLayers = layers
         lastRawPale = p
+
+        val wasMurky = murky
+        val murkyNow = computeHaze() < MURKY_HAZE
+        murky = murkyNow
 
         when {
             clamped -> {
@@ -152,9 +168,11 @@ class InkfogHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkfogMark.CLAMPED
             }
-            computeHaze() < MURKY_HAZE -> {
+            murkyNow -> {
                 degraded = true
-                stats = stats.copy(murkyCount = stats.murkyCount + 1)
+                if (!wasMurky) {
+                    stats = stats.copy(murkyCount = stats.murkyCount + 1)
+                }
                 lastMark = InkfogMark.MURKY
             }
             idempotent -> {
@@ -174,6 +192,7 @@ class InkfogHost {
         layers = LAYERS_MIN
         pale = PALE_MIN
         hasLayers = false
+        paleSet = false
         lastRawLayers = null
         lastRawPale = null
         degraded = false
@@ -209,11 +228,12 @@ class InkfogHost {
     }
 
     private fun publish(): FogState {
-        val haze = computeHaze()
+        // 空态派生量回零：未设雾层时不按钳制下限默认值重算朦胧度。
+        val haze = if (hasLayers) computeHaze() else 0f
         state = FogState(
             spec = FogSpec(fogLayers = layers, inkPale = pale),
             haze = haze,
-            murky = haze < MURKY_HAZE,
+            murky = hasLayers && murky,
         )
         return state
     }

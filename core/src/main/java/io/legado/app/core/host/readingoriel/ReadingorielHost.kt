@@ -16,7 +16,8 @@ import kotlin.math.min
  * - ① projectionDp 钳到 [200, 900]，越界计 clamped。
  * - ② glassRatio 钳到 [0, 1]，越界计 clamped。
  * - ③ outlook = min(1, projectionDp/900 × 0.5 + glassRatio × 0.5)，钳到 [0,1]。
- * - ④ glassRatio > 0.85 且 projectionDp > 700 时 sunBaked=true，计 sunBaked。
+ * - ④ glassRatio > 0.85 且 projectionDp > 700 时 sunBaked=true，计 sunBaked；西晒判定
+ *   需两维齐套，且只在 false→true 跃迁时落一次账，重复落定事件不重复累计。
  * - ⑤ 同进深同窗比幂等，计 idempotent。
  * - ⑥ Ready / Degraded（clamped / sunBaked）/ Empty（未设凸出）/ Failed。
  */
@@ -123,16 +124,21 @@ class ReadingorielHost {
         rawProjection = p
 
         recomputeOutlook()
-        sunBaked = glass > BAKED_GLASS && projection > BAKED_PROJECTION
+        // 判据④：次维（采光比）未上报时不据默认零值判西晒；齐套后按 false→true 跃迁落账一次。
+        val wasSunBaked = sunBaked
+        val sunBakedNow = rawGlass != null && glass > BAKED_GLASS && projection > BAKED_PROJECTION
+        sunBaked = sunBakedNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingorielMark.CLAMPED
             }
-            sunBaked -> {
+            sunBakedNow -> {
                 degraded = true
-                stats = stats.copy(sunBakedCount = stats.sunBakedCount + 1)
+                if (!wasSunBaked) {
+                    stats = stats.copy(sunBakedCount = stats.sunBakedCount + 1)
+                }
                 lastMark = ReadingorielMark.SUNBAKED
             }
             else -> lastMark = ReadingorielMark.PLAIN
@@ -168,16 +174,20 @@ class ReadingorielHost {
         rawGlass = g
 
         recomputeOutlook()
-        sunBaked = glass > BAKED_GLASS && projection > BAKED_PROJECTION
+        val wasSunBaked = sunBaked
+        val sunBakedNow = glass > BAKED_GLASS && projection > BAKED_PROJECTION
+        sunBaked = sunBakedNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingorielMark.CLAMPED
             }
-            sunBaked -> {
+            sunBakedNow -> {
                 degraded = true
-                stats = stats.copy(sunBakedCount = stats.sunBakedCount + 1)
+                if (!wasSunBaked) {
+                    stats = stats.copy(sunBakedCount = stats.sunBakedCount + 1)
+                }
                 lastMark = ReadingorielMark.SUNBAKED
             }
             else -> lastMark = ReadingorielMark.PLAIN

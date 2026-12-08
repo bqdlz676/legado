@@ -82,6 +82,9 @@ class ShelfhingeHost {
     /** 角度是否已设置；未设置落 Empty（判据⑥）。 */
     private var openSet: Boolean = false
 
+    /** 书重是否已上报；双铰判定需两维齐套（判据④）。 */
+    private var weightSet: Boolean = false
+
     /** 当前归一后的开合角度（度）。 */
     private var openDeg: Float = 0f
 
@@ -127,18 +130,24 @@ class ShelfhingeHost {
 
         openDeg = open
         openSet = true
+        // 判据④：书重未上报时不据默认零值判双铰；齐套后按 false→true 跃迁落账一次。
+        val wasHinge = doubleHinge
         recompute()
+        val hingeNow = weightSet && openDeg > DOUBLE_OPEN && bookWeightKg > DOUBLE_WEIGHT
+        doubleHinge = hingeNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (doubleHinge) {
+        if (hingeNow) {
             degraded = true
-            stats = stats.copy(doubleHingeCount = stats.doubleHingeCount + 1)
+            if (!wasHinge) {
+                stats = stats.copy(doubleHingeCount = stats.doubleHingeCount + 1)
+            }
         }
         lastMark = when {
             clamped -> ShelfhingeMark.CLAMPED
-            doubleHinge -> ShelfhingeMark.DOUBLE_HINGE
+            hingeNow -> ShelfhingeMark.DOUBLE_HINGE
             else -> ShelfhingeMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -165,18 +174,25 @@ class ShelfhingeHost {
         }
 
         bookWeightKg = weight
+        weightSet = true
+        // 判据④：只在 false→true 跃迁时落一次双铰账，重复落定事件不重复累计。
+        val wasHinge = doubleHinge
         recompute()
+        val hingeNow = openDeg > DOUBLE_OPEN && bookWeightKg > DOUBLE_WEIGHT
+        doubleHinge = hingeNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (doubleHinge) {
+        if (hingeNow) {
             degraded = true
-            stats = stats.copy(doubleHingeCount = stats.doubleHingeCount + 1)
+            if (!wasHinge) {
+                stats = stats.copy(doubleHingeCount = stats.doubleHingeCount + 1)
+            }
         }
         lastMark = when {
             clamped -> ShelfhingeMark.CLAMPED
-            doubleHinge -> ShelfhingeMark.DOUBLE_HINGE
+            hingeNow -> ShelfhingeMark.DOUBLE_HINGE
             else -> ShelfhingeMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -184,17 +200,17 @@ class ShelfhingeHost {
         return publish()
     }
 
-    /** 负荷比 = min(1, 书重/6 × (1 + 角度/180 × 0.6))；双铰 = 角度 >150 且书重 >4.5（判据③④）。 */
+    /** 负荷比 = min(1, 书重/6 × (1 + 角度/180 × 0.6))（判据③）；双铰判定在两个 setter 内按齐套守卫落账（判据④）。 */
     private fun recompute() {
         loadRatio = min(
             LOAD_CAP,
             bookWeightKg / WEIGHT_DIVISOR * (1f + openDeg / OPEN_FULL * OPEN_FACTOR),
         )
-        doubleHinge = openDeg > DOUBLE_OPEN && bookWeightKg > DOUBLE_WEIGHT
     }
 
     private fun onReset(): HingeState {
         openSet = false
+        weightSet = false
         openDeg = 0f
         bookWeightKg = 0f
         loadRatio = 0f

@@ -85,6 +85,9 @@ class ShelfbackboardHost {
     /** 板厚是否已设置；未设置落 Empty（判据⑥）。 */
     private var thicknessSet: Boolean = false
 
+    /** 是否已设柜宽；中撑判定需两维齐套（判据④）。 */
+    private var widthSet: Boolean = false
+
     /** 当前归一后的板厚（毫米）。 */
     private var thicknessMm: Float = 0f
 
@@ -131,17 +134,23 @@ class ShelfbackboardHost {
         thicknessMm = thick
         thicknessSet = true
         recompute()
+        // 判据④：次维柜宽未上报时不据默认零值判中撑；齐套后按 false→true 跃迁落账一次。
+        val wasMidBrace = needsMidBrace
+        val midBraceNow = widthSet && rigidity < MID_BRACE_THRESHOLD
+        needsMidBrace = midBraceNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (needsMidBrace) {
+        if (midBraceNow) {
             degraded = true
-            stats = stats.copy(midBraceCount = stats.midBraceCount + 1)
+            if (!wasMidBrace) {
+                stats = stats.copy(midBraceCount = stats.midBraceCount + 1)
+            }
         }
         lastMark = when {
             clamped -> ShelfbackboardMark.CLAMPED
-            needsMidBrace -> ShelfbackboardMark.MID_BRACE
+            midBraceNow -> ShelfbackboardMark.MID_BRACE
             else -> ShelfbackboardMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -168,18 +177,24 @@ class ShelfbackboardHost {
         }
 
         cabinetWidthMm = width
+        widthSet = true
         recompute()
+        val wasMidBrace = needsMidBrace
+        val midBraceNow = rigidity < MID_BRACE_THRESHOLD
+        needsMidBrace = midBraceNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (needsMidBrace) {
+        if (midBraceNow) {
             degraded = true
-            stats = stats.copy(midBraceCount = stats.midBraceCount + 1)
+            if (!wasMidBrace) {
+                stats = stats.copy(midBraceCount = stats.midBraceCount + 1)
+            }
         }
         lastMark = when {
             clamped -> ShelfbackboardMark.CLAMPED
-            needsMidBrace -> ShelfbackboardMark.MID_BRACE
+            midBraceNow -> ShelfbackboardMark.MID_BRACE
             else -> ShelfbackboardMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -192,11 +207,11 @@ class ShelfbackboardHost {
         val thickPart = thicknessMm / THICK_FULL * THICK_WEIGHT
         val widthPart = (1f - cabinetWidthMm / WIDTH_FULL) * WIDTH_WEIGHT
         rigidity = min(RIGIDITY_MAX, (thickPart + widthPart).coerceIn(RIGIDITY_MIN, RIGIDITY_MAX))
-        needsMidBrace = rigidity < MID_BRACE_THRESHOLD
     }
 
     private fun onReset(): BackboardState {
         thicknessSet = false
+        widthSet = false
         thicknessMm = 0f
         cabinetWidthMm = 0f
         rigidity = 0f

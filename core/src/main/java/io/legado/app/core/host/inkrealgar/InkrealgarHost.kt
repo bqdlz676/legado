@@ -10,7 +10,8 @@ import kotlin.math.min
  * - ① realgarG 钳到 [0, 60]，越界计 clamped。
  * - ② wineRatio 钳到 [0, 1]，越界计 clamped。
  * - ③ brightness = min(1, 雄黄/60×0.7 + 酒研比×0.3)，钳到 [0, 1]。
- * - ④ wineRatio < 0.15 时 crystallized=true，计 crystallized。
+ * - ④ wineRatio < 0.15 时 crystallized=true，计 crystallized；析晶归属酒研比维度，
+ *   需两维齐套后判定，且只在 false→true 跃迁时落一次账。
  * - ⑤ 同雄黄同酒研比幂等，计 idempotent。
  * - ⑥ Ready / Degraded（clamped / crystallized）/ Empty（未设雄黄）/ Failed。
  */
@@ -78,6 +79,9 @@ class InkrealgarHost {
     /** 是否已设雄黄量（判据⑥ Empty 口径）。 */
     private var realgarKnown: Boolean = false
 
+    /** 酒研比是否已上报；析晶判定需两维齐套（判据④）。 */
+    private var wineSet: Boolean = false
+
     /** 当前析晶标记（快照回读）。 */
     private var crystallized: Boolean = false
 
@@ -119,17 +123,23 @@ class InkrealgarHost {
         val idempotent = rawRealgar != null && rawRealgar == g && (rawWine == null || rawWine == wineRatio)
         rawRealgar = g
 
+        // 判据④：析晶归属酒研比维度；次维未上报时不据默认零值误置析晶 / 降级锁存。
+        val wasCryst = crystallized
+        val crystNow = wineSet && wineRatio < CRYST_GATE
+        crystallized = crystNow
         recomputeBrightness()
-        crystallized = wineRatio < CRYST_GATE
+
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkrealgarMark.CLAMPED
             }
-            crystallized -> {
-                // 析晶归属酒研比维度：雄黄事件只回读标记，不重复累计 crystallizedCount。
+            crystNow -> {
                 degraded = true
+                if (!wasCryst) {
+                    stats = stats.copy(crystallizedCount = stats.crystallizedCount + 1)
+                }
                 lastMark = InkrealgarMark.CRYSTALLIZED
             }
             idempotent -> {
@@ -158,20 +168,26 @@ class InkrealgarHost {
 
         val clamped = r < WINE_MIN || r > WINE_MAX
         wineRatio = r.coerceIn(WINE_MIN, WINE_MAX)
+        wineSet = true
         val idempotent = rawWine != null && rawWine == r && (rawRealgar == null || rawRealgar == realgarG)
         rawWine = r
 
+        val wasCryst = crystallized
+        val crystNow = wineRatio < CRYST_GATE
+        crystallized = crystNow
         recomputeBrightness()
-        crystallized = wineRatio < CRYST_GATE
+
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkrealgarMark.CLAMPED
             }
-            crystallized -> {
+            crystNow -> {
                 degraded = true
-                stats = stats.copy(crystallizedCount = stats.crystallizedCount + 1)
+                if (!wasCryst) {
+                    stats = stats.copy(crystallizedCount = stats.crystallizedCount + 1)
+                }
                 lastMark = InkrealgarMark.CRYSTALLIZED
             }
             idempotent -> {
@@ -189,6 +205,7 @@ class InkrealgarHost {
         realgarG = RG_MIN
         wineRatio = WINE_MIN
         realgarKnown = false
+        wineSet = false
         crystallized = false
         brightness = 0f
         rawRealgar = null
@@ -232,10 +249,12 @@ class InkrealgarHost {
     }
 
     private fun publish(): RealgarState {
+        // 空态派生量回零：未设雄黄时不按钳制下限默认值重算明度。
+        val currentBrightness = if (realgarKnown) brightness else 0f
         state = RealgarState(
             spec = RealgarSpec(realgarG = realgarG, wineRatio = wineRatio),
-            brightness = brightness,
-            crystallized = crystallized,
+            brightness = currentBrightness,
+            crystallized = realgarKnown && crystallized,
         )
         return state
     }

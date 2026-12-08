@@ -78,6 +78,9 @@ class InkstainHost {
     /** 是否已设墨点（判据⑥ Empty 口径）。 */
     private var dropKnown: Boolean = false
 
+    /** 是否已设吸墨性；未设前透背标记不按默认 0 误判（次维齐套守卫）。 */
+    private var absorbKnown: Boolean = false
+
     /** 当前透背标志（快照回读）。 */
     private var bleedThrough: Boolean = false
 
@@ -126,16 +129,21 @@ class InkstainHost {
         rawDrop = r
 
         recomputeSpread()
-        bleedThrough = dropRadiusMm * (1f + absorb) > BLEED_THRESHOLD
+        // 判据④：吸墨性维未上报时不按默认零值判透背；齐套后按 false→true 跃迁落账一次。
+        val wasBleed = bleedThrough
+        val bleedNow = absorbKnown && dropRadiusMm * (1f + absorb) > BLEED_THRESHOLD
+        bleedThrough = bleedNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkstainMark.CLAMPED
             }
-            bleedThrough -> {
+            bleedNow -> {
                 degraded = true
-                stats = stats.copy(bleedThroughCount = stats.bleedThroughCount + 1)
+                if (!wasBleed) {
+                    stats = stats.copy(bleedThroughCount = stats.bleedThroughCount + 1)
+                }
                 lastMark = InkstainMark.BLEED_THROUGH
             }
             else -> lastMark = InkstainMark.PLAIN
@@ -168,19 +176,24 @@ class InkstainHost {
 
         val clamped = a < ABSORB_MIN || a > ABSORB_MAX
         absorb = a.coerceIn(ABSORB_MIN, ABSORB_MAX)
+        absorbKnown = true
         rawAbsorb = a
 
         recomputeSpread()
-        bleedThrough = dropRadiusMm * (1f + absorb) > BLEED_THRESHOLD
+        val wasBleed = bleedThrough
+        val bleedNow = dropRadiusMm * (1f + absorb) > BLEED_THRESHOLD
+        bleedThrough = bleedNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkstainMark.CLAMPED
             }
-            bleedThrough -> {
+            bleedNow -> {
                 degraded = true
-                stats = stats.copy(bleedThroughCount = stats.bleedThroughCount + 1)
+                if (!wasBleed) {
+                    stats = stats.copy(bleedThroughCount = stats.bleedThroughCount + 1)
+                }
                 lastMark = InkstainMark.BLEED_THROUGH
             }
             else -> lastMark = InkstainMark.PLAIN
@@ -194,6 +207,7 @@ class InkstainHost {
         dropRadiusMm = 0f
         absorb = 0f
         dropKnown = false
+        absorbKnown = false
         bleedThrough = false
         spread = 0f
         rawDrop = null

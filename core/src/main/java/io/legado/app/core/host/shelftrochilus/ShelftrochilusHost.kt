@@ -11,7 +11,8 @@ import kotlin.math.min
  * - ① coilTurns 钳到 [1, 7]，越界计 clamped。
  * - ② innerRadiusMm 钳到 [2, 40]，越界计 clamped。
  * - ③ tightness = min(1, 圈数/7×0.55 + (40−半径)/38×0.45)，钳到 [0, 1]。
- * - ④ innerRadiusMm > 30mm 时 uncoiled=true，计 uncoiled。
+ * - ④ innerRadiusMm > 30mm 时 uncoiled=true，计 uncoiled；散卷判定需半径齐套，且只在
+ *   false→true 跃迁时落一次账，重复落定事件不重复累计。
  * - ⑤ 同圈数同半径幂等，计 idempotent。
  * - ⑥ Ready / Degraded（clamped / uncoiled）/ Empty（未设圈数）/ Failed。
  */
@@ -173,16 +174,20 @@ class ShelftrochilusHost {
         rawRadius = v
 
         recomputeTightness()
-        uncoiled = radius > UNCOILED_GATE
+        val wasUncoiled = uncoiled
+        val uncoiledNow = radius > UNCOILED_GATE
+        uncoiled = uncoiledNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelftrochilusMark.CLAMPED
             }
-            uncoiled -> {
+            uncoiledNow -> {
                 degraded = true
-                stats = stats.copy(uncoiledCount = stats.uncoiledCount + 1)
+                if (!wasUncoiled) {
+                    stats = stats.copy(uncoiledCount = stats.uncoiledCount + 1)
+                }
                 lastMark = ShelftrochilusMark.UNCOILED
             }
             else -> lastMark = ShelftrochilusMark.PLAIN

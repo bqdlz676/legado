@@ -87,6 +87,9 @@ class ReadingatriumHost {
     /** 是否已设面积（判据⑥ Empty 口径）。 */
     private var areaKnown: Boolean = false
 
+    /** 天窗比是否已上报；幽暗判定需两维齐套（判据④）。 */
+    private var skylightSet: Boolean = false
+
     /** 当前幽暗标记（快照回读）。 */
     private var gloom: Boolean = false
 
@@ -135,17 +138,22 @@ class ReadingatriumHost {
         rawArea = a
         rawRatio = skylightRatio
 
+        // 判据④：天窗比未上报时不据默认零值判幽暗；齐套后按 false→true 跃迁落账一次。
+        val wasGloom = gloom
         recomputeFlux()
-        gloom = flux < GLOOM_THRESHOLD
+        val gloomNow = skylightSet && flux < GLOOM_THRESHOLD
+        gloom = gloomNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingatriumMark.CLAMPED
             }
-            gloom -> {
+            gloomNow -> {
                 degraded = true
-                stats = stats.copy(gloomCount = stats.gloomCount + 1)
+                if (!wasGloom) {
+                    stats = stats.copy(gloomCount = stats.gloomCount + 1)
+                }
                 lastMark = ReadingatriumMark.GLOOM
             }
             else -> lastMark = ReadingatriumMark.PLAIN
@@ -179,18 +187,24 @@ class ReadingatriumHost {
         val clamped = r < RATIO_MIN || r > RATIO_MAX
         skylightRatio = r.coerceIn(RATIO_MIN, RATIO_MAX)
         rawRatio = r
+        skylightSet = true
 
+        // 判据④：只在 false→true 跃迁时落一次幽暗账，重复落定事件不重复累计。
+        val wasGloom = gloom
         recomputeFlux()
-        gloom = flux < GLOOM_THRESHOLD
+        val gloomNow = flux < GLOOM_THRESHOLD
+        gloom = gloomNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingatriumMark.CLAMPED
             }
-            gloom -> {
+            gloomNow -> {
                 degraded = true
-                stats = stats.copy(gloomCount = stats.gloomCount + 1)
+                if (!wasGloom) {
+                    stats = stats.copy(gloomCount = stats.gloomCount + 1)
+                }
                 lastMark = ReadingatriumMark.GLOOM
             }
             else -> lastMark = ReadingatriumMark.PLAIN
@@ -204,6 +218,7 @@ class ReadingatriumHost {
         atriumAreaDp2 = 0f
         skylightRatio = 0f
         areaKnown = false
+        skylightSet = false
         gloom = false
         flux = 0f
         rawArea = null

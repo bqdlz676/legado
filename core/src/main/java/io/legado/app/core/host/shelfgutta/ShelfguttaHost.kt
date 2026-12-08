@@ -90,6 +90,9 @@ class ShelfguttaHost {
     /** 是否已设间距（判据⑥ Empty 口径）。 */
     private var spacingKnown: Boolean = false
 
+    /** 是否已设槽深；未设前溢出标记不按默认 2mm 误判（次维齐套守卫）。 */
+    private var depthKnown: Boolean = false
+
     /** 当前溢出标记（快照回读）。 */
     private var overflowing: Boolean = false
 
@@ -138,17 +141,21 @@ class ShelfguttaHost {
         rawSpacing = v
 
         recomputeDrainage()
-        // 溢出由槽深闸门判定：间距事件只回读快照标记，不重复累计溢出计数，避免同态双计。
-        overflowing = depth < OVERFLOW_GATE
+        // 判据④：槽深维未上报时不按默认 2mm 误判溢出；齐套后按 false→true 跃迁落账一次。
+        val wasOverflowing = overflowing
+        val overflowingNow = depthKnown && depth < OVERFLOW_GATE
+        overflowing = overflowingNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfguttaMark.CLAMPED
             }
-            overflowing -> {
+            overflowingNow -> {
                 degraded = true
-                stats = stats.copy(overflowingCount = stats.overflowingCount + 1)
+                if (!wasOverflowing) {
+                    stats = stats.copy(overflowingCount = stats.overflowingCount + 1)
+                }
                 lastMark = ShelfguttaMark.OVERFLOWING
             }
             else -> lastMark = ShelfguttaMark.PLAIN
@@ -181,19 +188,24 @@ class ShelfguttaHost {
 
         val clamped = v < DEPTH_MIN || v > DEPTH_MAX
         depth = v.coerceIn(DEPTH_MIN, DEPTH_MAX)
+        depthKnown = true
         rawDepth = v
 
         recomputeDrainage()
-        overflowing = depth < OVERFLOW_GATE
+        val wasOverflowing = overflowing
+        val overflowingNow = depth < OVERFLOW_GATE
+        overflowing = overflowingNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfguttaMark.CLAMPED
             }
-            overflowing -> {
+            overflowingNow -> {
                 degraded = true
-                stats = stats.copy(overflowingCount = stats.overflowingCount + 1)
+                if (!wasOverflowing) {
+                    stats = stats.copy(overflowingCount = stats.overflowingCount + 1)
+                }
                 lastMark = ShelfguttaMark.OVERFLOWING
             }
             else -> lastMark = ShelfguttaMark.PLAIN
@@ -215,6 +227,7 @@ class ShelfguttaHost {
         spacing = SPACING_MIN
         depth = DEPTH_MIN
         spacingKnown = false
+        depthKnown = false
         overflowing = false
         drainage = 0f
         rawSpacing = null

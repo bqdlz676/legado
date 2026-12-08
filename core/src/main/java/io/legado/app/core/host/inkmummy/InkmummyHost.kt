@@ -87,6 +87,9 @@ class InkmummyHost {
     /** 是否已设树脂（判据⑥ Empty 口径）。 */
     private var ratioKnown: Boolean = false
 
+    /** 遍数是否已上报；结块判定需两维齐套（判据④）。 */
+    private var passesSet: Boolean = false
+
     /** 当前结块标记（快照回读）。 */
     private var clumped: Boolean = false
 
@@ -134,18 +137,22 @@ class InkmummyHost {
         ratio = v.coerceIn(RATIO_MIN, RATIO_MAX)
         rawRatio = v
 
+        // 判据④：遍数未上报时不据默认零值判结块；齐套后按 false→true 跃迁落账一次。
+        val wasClumped = clumped
         recomputeOpacity()
-        // 结块由遍数闸门判定：比例事件只回读快照标记，不重复累计结块计数，避免同态双计。
-        clumped = passes < CLUMP_GATE
+        val clumpedNow = passesSet && passes < CLUMP_GATE
+        clumped = clumpedNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkmummyMark.CLAMPED
             }
-            clumped -> {
+            clumpedNow -> {
                 degraded = true
-                stats = stats.copy(clumpedCount = stats.clumpedCount + 1)
+                if (!wasClumped) {
+                    stats = stats.copy(clumpedCount = stats.clumpedCount + 1)
+                }
                 lastMark = InkmummyMark.CLUMPED
             }
             else -> lastMark = InkmummyMark.PLAIN
@@ -175,18 +182,24 @@ class InkmummyHost {
         val clamped = n < PASSES_MIN || n > PASSES_MAX
         passes = n.coerceIn(PASSES_MIN, PASSES_MAX)
         rawPasses = n
+        passesSet = true
 
+        // 判据④：只在 false→true 跃迁时落一次结块账，重复落定事件不重复累计。
+        val wasClumped = clumped
         recomputeOpacity()
-        clumped = passes < CLUMP_GATE
+        val clumpedNow = passes < CLUMP_GATE
+        clumped = clumpedNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkmummyMark.CLAMPED
             }
-            clumped -> {
+            clumpedNow -> {
                 degraded = true
-                stats = stats.copy(clumpedCount = stats.clumpedCount + 1)
+                if (!wasClumped) {
+                    stats = stats.copy(clumpedCount = stats.clumpedCount + 1)
+                }
                 lastMark = InkmummyMark.CLUMPED
             }
             else -> lastMark = InkmummyMark.PLAIN
@@ -208,6 +221,7 @@ class InkmummyHost {
         ratio = RATIO_MIN
         passes = PASSES_MIN
         ratioKnown = false
+        passesSet = false
         clumped = false
         opacity = 0f
         rawRatio = null

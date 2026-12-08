@@ -131,16 +131,20 @@ class ReadingpronaosHost {
         rawDoors = n
 
         recomputeThroughput()
-        congested = doors < CONGEST_GATE
+        val wasCongested = congested
+        val congestedNow = doors < CONGEST_GATE
+        congested = congestedNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = PronaosMark.CLAMPED
             }
-            congested -> {
+            congestedNow -> {
                 degraded = true
-                stats = stats.copy(congestedCount = stats.congestedCount + 1)
+                if (!wasCongested) {
+                    stats = stats.copy(congestedCount = stats.congestedCount + 1)
+                }
                 lastMark = PronaosMark.CONGESTED
             }
             else -> lastMark = PronaosMark.PLAIN

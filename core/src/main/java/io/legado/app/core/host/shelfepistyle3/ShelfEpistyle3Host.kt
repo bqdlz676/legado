@@ -139,17 +139,21 @@ class ShelfEpistyle3Host {
         beamsKnown = true
 
         recomputeLintel()
-        // 下挠由跨度决定：跨度未设前不回读，避免首字段刚设置、第二字段仍是默认值时误判。
-        sagging = spanKnown && span > SAGGING_ABOVE
+        // 判据④：次维跨度未上报时不据默认零值判下挠；齐套后按 false→true 跃迁落账一次。
+        val wasSagging = sagging
+        val saggingNow = spanKnown && span > SAGGING_ABOVE
+        sagging = saggingNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = Shelfepistyle3Mark.CLAMPED
             }
-            sagging -> {
+            saggingNow -> {
                 degraded = true
-                stats = stats.copy(saggingCount = stats.saggingCount + 1)
+                if (!wasSagging) {
+                    stats = stats.copy(saggingCount = stats.saggingCount + 1)
+                }
                 lastMark = Shelfepistyle3Mark.SAGGING
             }
             else -> lastMark = Shelfepistyle3Mark.PLAIN
@@ -181,16 +185,20 @@ class ShelfEpistyle3Host {
         spanKnown = true
 
         recomputeLintel()
-        sagging = span > SAGGING_ABOVE
+        val wasSagging = sagging
+        val saggingNow = span > SAGGING_ABOVE
+        sagging = saggingNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = Shelfepistyle3Mark.CLAMPED
             }
-            sagging -> {
+            saggingNow -> {
                 degraded = true
-                stats = stats.copy(saggingCount = stats.saggingCount + 1)
+                if (!wasSagging) {
+                    stats = stats.copy(saggingCount = stats.saggingCount + 1)
+                }
                 lastMark = Shelfepistyle3Mark.SAGGING
             }
             else -> lastMark = Shelfepistyle3Mark.PLAIN

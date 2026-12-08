@@ -15,7 +15,8 @@ import io.legado.app.core.host.inkstoneblue.InkstoneblueStats
  * - ① azuriteParts 钳到 [0, 14]，越界计 clamped。
  * - ② binderRatio 钳到 [0, 1]；NaN / 无穷大落 Failed 计 INVALID。
  * - ③ coolness = 石青份/14×0.65 + (1−胶比)×0.35，取 min(1) 后钳到 [0,1]。
- * - ④ binderRatio < 0.18f 时 granulating=true，计 granulating。
+ * - ④ binderRatio < 0.18f 时 granulating=true，计 granulating；颗粒判定需胶比齐套，
+ *   且只在 false→true 跃迁时落一次账，重复落定事件不重复累计。
  * - ⑤ 同石青份 / 胶比重复下发幂等，计 idempotent，不改状态。
  * - ⑥ 四态 Ready / Degraded（clamped / granulating）/ Empty（未设石青份）/ Failed。
  */
@@ -83,6 +84,9 @@ class InkstoneblueHost {
     /** 胶比是否已设过；用于区分首次下发与同值幂等。 */
     private var binderSet: Boolean = false
 
+    /** 当前颗粒标记（快照回读）。 */
+    private var granulating: Boolean = false
+
     /** 降级置位：发生过 clamped / granulating 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -110,6 +114,8 @@ class InkstoneblueHost {
         val clamped = raw < AZURITE_MIN || raw > AZURITE_MAX
         azurite = raw.coerceIn(AZURITE_MIN, AZURITE_MAX)
         azuriteSet = true
+        // 判据④：颗粒归属胶比维度；胶比未上报时不据默认零值误置颗粒标记 / 降级锁存。
+        granulating = binderSet && binder < GRANULATING_BELOW
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
@@ -140,14 +146,17 @@ class InkstoneblueHost {
         val clamped = raw < BINDER_MIN || raw > BINDER_MAX
         binder = raw.coerceIn(BINDER_MIN, BINDER_MAX)
         binderSet = true
-        val granulating = binder < GRANULATING_BELOW
+        val wasGranulating = granulating
+        granulating = binder < GRANULATING_BELOW
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
         if (granulating) {
             degraded = true
-            stats = stats.copy(granulatingCount = stats.granulatingCount + 1)
+            if (!wasGranulating) {
+                stats = stats.copy(granulatingCount = stats.granulatingCount + 1)
+            }
         }
         lastMark = when {
             granulating -> InkstoneblueMark.GRANULATING
@@ -164,6 +173,7 @@ class InkstoneblueHost {
         binder = 0f
         azuriteSet = false
         binderSet = false
+        granulating = false
         degraded = false
         reason = null
         stage = InkstoneblueStage.Empty
@@ -178,9 +188,6 @@ class InkstoneblueHost {
         val raw = minOf(1f, azuritePart + binderPart)
         return raw.coerceIn(0f, 1f)
     }
-
-    /** 颗粒：胶比严格小于 0.18（判据④）。 */
-    private fun granulatingOf(): Boolean = binder < GRANULATING_BELOW
 
     private fun refreshStage() {
         if (stage == InkstoneblueStage.Failed) {
@@ -207,7 +214,7 @@ class InkstoneblueHost {
 
     private fun publish(): StoneblueState {
         val spec = StoneblueSpec(azuriteParts = azurite ?: 0, binderRatio = binder)
-        state = StoneblueState(spec = spec, coolness = coolnessOf(), granulating = granulatingOf())
+        state = StoneblueState(spec = spec, coolness = coolnessOf(), granulating = azuriteSet && granulating)
         return state
     }
 }

@@ -17,7 +17,8 @@ import kotlin.math.min
  * - ① radiusMm 钳到 [2, 50]，越界计 clamped。
  * - ② transitionRatio 钳到 [0, 1]，越界计 clamped。
  * - ③ cushion = min(1, 半径/50×0.5 + 过渡比×0.5)，钳到 [0, 1]。
- * - ④ transitionRatio < 0.15 时 broken=true，计 broken。
+ * - ④ transitionRatio < 0.15 时 broken=true，计 broken；断弧判定需过渡宽齐套，且只在
+ *   false→true 跃迁时落一次账，重复落定事件不重复累计。
  * - ⑤ 同半径同过渡幂等，计 idempotent。
  * - ⑥ Ready / Degraded（clamped / broken）/ Empty（未设半径）/ Failed。
  */
@@ -138,17 +139,21 @@ class ShelfapophygeHost {
         rawTransition = transition
 
         recomputeCushion()
-        // 断弧由过渡比闸门判定；半径事件只回读快照标记，不重复累计断弧计数，避免同态双计。
-        broken = transitionKnown && transition < BROKEN_GATE
+        // 断弧由过渡比闸门判定；过渡比未上报时不据默认零值判断弧，半径事件只回读快照标记。
+        val wasBroken = broken
+        val brokenNow = transitionKnown && transition < BROKEN_GATE
+        broken = brokenNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfapophygeMark.CLAMPED
             }
-            broken -> {
+            brokenNow -> {
                 degraded = true
-                stats = stats.copy(brokenCount = stats.brokenCount + 1)
+                if (!wasBroken) {
+                    stats = stats.copy(brokenCount = stats.brokenCount + 1)
+                }
                 lastMark = ShelfapophygeMark.BROKEN
             }
             else -> lastMark = ShelfapophygeMark.PLAIN
@@ -185,14 +190,18 @@ class ShelfapophygeHost {
         rawTransition = v
 
         recomputeCushion()
-        broken = transition < BROKEN_GATE
+        val wasBroken = broken
+        val brokenNow = transition < BROKEN_GATE
+        broken = brokenNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
             lastMark = ShelfapophygeMark.CLAMPED
-        } else if (broken) {
+        } else if (brokenNow) {
             degraded = true
-            stats = stats.copy(brokenCount = stats.brokenCount + 1)
+            if (!wasBroken) {
+                stats = stats.copy(brokenCount = stats.brokenCount + 1)
+            }
             lastMark = ShelfapophygeMark.BROKEN
         } else {
             lastMark = ShelfapophygeMark.PLAIN

@@ -16,7 +16,8 @@ import kotlin.math.min
  * - ① rootAgeYears 钳到 [1, 15]，越界计 clamped。
  * - ② extractPasses 钳到 [1, 12]，越界计 clamped。
  * - ③ purity = min(1, (15-根龄)/14×0.5 + 遍数/12×0.5)，钳到 [0, 1]。
- * - ④ rootAgeYears > 8 时 darkened=true，计 darkened。
+ * - ④ rootAgeYears > 8 时 darkened=true，计 darkened；只在 false→true 跃迁时落一次账，
+ *   重复落定事件不重复累计。
  * - ⑤ 同龄同遍幂等，计 idempotent。
  * - ⑥ Ready / Degraded（clamped / darkened）/ Empty（未设根龄）/ Failed。
  */
@@ -137,17 +138,21 @@ class InkmadderHost {
         rawAge = n
 
         recomputePurity()
-        // 发暗由根龄闸门判定：遍数事件只回读快照标记，不重复累计发暗计数，避免同态双计。
-        darkened = age > DARKEN_GATE
+        // 发暗由根龄闸门判定；只在 false→true 跃迁时落一次账，遍数事件只回读快照标记。
+        val wasDarkened = darkened
+        val darkenedNow = age > DARKEN_GATE
+        darkened = darkenedNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkmadderMark.CLAMPED
             }
-            darkened -> {
+            darkenedNow -> {
                 degraded = true
-                stats = stats.copy(darkenedCount = stats.darkenedCount + 1)
+                if (!wasDarkened) {
+                    stats = stats.copy(darkenedCount = stats.darkenedCount + 1)
+                }
                 lastMark = InkmadderMark.DARKENED
             }
             else -> lastMark = InkmadderMark.PLAIN
@@ -179,16 +184,20 @@ class InkmadderHost {
         rawPasses = n
 
         recomputePurity()
-        darkened = age > DARKEN_GATE
+        val wasDarkened = darkened
+        val darkenedNow = age > DARKEN_GATE
+        darkened = darkenedNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkmadderMark.CLAMPED
             }
-            darkened -> {
+            darkenedNow -> {
                 degraded = true
-                stats = stats.copy(darkenedCount = stats.darkenedCount + 1)
+                if (!wasDarkened) {
+                    stats = stats.copy(darkenedCount = stats.darkenedCount + 1)
+                }
                 lastMark = InkmadderMark.DARKENED
             }
             else -> lastMark = InkmadderMark.PLAIN

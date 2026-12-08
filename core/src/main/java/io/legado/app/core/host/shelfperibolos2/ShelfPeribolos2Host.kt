@@ -144,6 +144,8 @@ class ShelfPeribolos2Host {
 
         court = courtClamped
         courtSet = true
+        // 判据④：只在 false→true 跃迁时落一次敞口账，重复落定事件不重复累计。
+        val wasOpen = openOf()
         val open = openOf()
         if (clamped) {
             degraded = true
@@ -151,7 +153,9 @@ class ShelfPeribolos2Host {
         }
         if (open) {
             degraded = true
-            stats = stats.copy(openCount = stats.openCount + 1)
+            if (!wasOpen) {
+                stats = stats.copy(openCount = stats.openCount + 1)
+            }
         }
         lastMark = when {
             open -> ShelfPeribolos2Mark.OPEN

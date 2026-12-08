@@ -119,17 +119,23 @@ class Inkstibnite2Host {
 
         needle = needleClamped
         needleSet = true
+        // 判据④：闪泽比未上报时不据默认零值判发脆；齐套后按 false→true 跃迁落账一次。
+        val wasBrittle = brittle
         recompute()
+        val brittleNow = sheenSet && sheen < BRITTLE_BELOW
+        brittle = brittleNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (brittle) {
+        if (brittleNow) {
             degraded = true
-            stats = stats.copy(brittleCount = stats.brittleCount + 1)
+            if (!wasBrittle) {
+                stats = stats.copy(brittleCount = stats.brittleCount + 1)
+            }
         }
         lastMark = when {
-            brittle -> Inkstibnite2Mark.BRITTLE
+            brittleNow -> Inkstibnite2Mark.BRITTLE
             clamped -> Inkstibnite2Mark.CLAMPED
             else -> Inkstibnite2Mark.PLAIN
         }
@@ -162,17 +168,23 @@ class Inkstibnite2Host {
 
         sheen = sheenClamped
         sheenSet = true
+        // 判据④：只在 false→true 跃迁时落一次发脆账，重复落定事件不重复累计。
+        val wasBrittle = brittle
         recompute()
+        val brittleNow = sheen < BRITTLE_BELOW
+        brittle = brittleNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (brittle) {
+        if (brittleNow) {
             degraded = true
-            stats = stats.copy(brittleCount = stats.brittleCount + 1)
+            if (!wasBrittle) {
+                stats = stats.copy(brittleCount = stats.brittleCount + 1)
+            }
         }
         lastMark = when {
-            brittle -> Inkstibnite2Mark.BRITTLE
+            brittleNow -> Inkstibnite2Mark.BRITTLE
             clamped -> Inkstibnite2Mark.CLAMPED
             else -> Inkstibnite2Mark.PLAIN
         }
@@ -181,12 +193,11 @@ class Inkstibnite2Host {
         return publish()
     }
 
-    /** 闪泽 = 针数/20×0.6 + 闪泽比×0.4，钳到 [0,1]；发脆 = 闪泽比 < 0.2（判据③④）。 */
+    /** 闪泽 = 针数/20×0.6 + 闪泽比×0.4，钳到 [0,1]（判据③）；发脆判定在两个 setter 内按齐套守卫落账（判据④）。 */
     private fun recompute() {
         val needlePart = needle.toFloat() / NEEDLE_FULL * WEIGHT_NEEDLE
         val sheenPart = sheen * WEIGHT_SHEEN
         glint = minOf(1f, needlePart + sheenPart).coerceIn(0f, 1f)
-        brittle = sheen < BRITTLE_BELOW
     }
 
     private fun onReset(): Stibnite2State {

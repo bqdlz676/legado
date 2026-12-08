@@ -16,7 +16,8 @@ import io.legado.app.core.host.inkchromegreen4.InkChromegreen4Stats
  * - ① oxide 钳到 [0, 19]，越界计 clamped。
  * - ② chromeRatio 钳到 [0, 1]，越界计 clamped；NaN / ±Inf 落 Failed 计 INVALID。
  * - ③ bottle = min(1, 氧化份/19×0.6 + 铬比×0.4)，取 min(1) 后钳到 [0,1]。
- * - ④ chromeRatio > 0.86f 时 speckled=true，计 speckled（0.86 不判）。
+ * - ④ chromeRatio > 0.86f 时 speckled=true，计 speckled（0.86 不判）；花斑判定需
+ *   铬比齐套，且只在 false→true 跃迁时落一次账，重复落定事件不重复累计。
  * - ⑤ 归一后同一规格重复下发幂等，计 idempotent，不改状态。
  * - ⑥ 四态 Ready / Degraded（clamped / speckled）/ Empty（未设氧化份）/ Failed；未设氧化份时铬比动作被拒。
  */
@@ -121,6 +122,7 @@ class InkChromegreen4Host {
         }
         oxide = oxideClamped
         oxideSet = true
+        val wasSpeckled = speckled
         recompute()
         if (clamped) {
             degraded = true
@@ -128,7 +130,9 @@ class InkChromegreen4Host {
         }
         if (speckled) {
             degraded = true
-            stats = stats.copy(speckledCount = stats.speckledCount + 1)
+            if (!wasSpeckled) {
+                stats = stats.copy(speckledCount = stats.speckledCount + 1)
+            }
         }
         lastMark = when {
             speckled -> InkChromegreen4Mark.SPECKLED
@@ -163,6 +167,7 @@ class InkChromegreen4Host {
         }
         chrome = chromeClamped
         chromeSet = true
+        val wasSpeckled = speckled
         recompute()
         if (clamped) {
             degraded = true
@@ -170,7 +175,9 @@ class InkChromegreen4Host {
         }
         if (speckled) {
             degraded = true
-            stats = stats.copy(speckledCount = stats.speckledCount + 1)
+            if (!wasSpeckled) {
+                stats = stats.copy(speckledCount = stats.speckledCount + 1)
+            }
         }
         lastMark = when {
             speckled -> InkChromegreen4Mark.SPECKLED

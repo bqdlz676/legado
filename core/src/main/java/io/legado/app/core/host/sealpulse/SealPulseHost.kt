@@ -17,7 +17,7 @@ import io.legado.app.core.host.sealpulse.SealPulseStats
  * - ③ 阶段只允许 IDLE / PRESSED / STAMPED，未知名回落 IDLE（白名单见 [SealPhase.fromName]）。
  * - ④ 非 IDLE 态再次 [SealPulseEvent.Press] 被拒，防连续盖印，计 rejected。
  * - ⑤ [SealPulseEvent.Release] 后 pulseCount +1 计 stamped，直接回 IDLE，不依赖 Tick / 时间。
- * - ⑥ 四态 Ready / Degraded(saturated/clamped/invalid) / Empty(未盖印) / Failed。
+ * - ⑥ 四态 Ready / Degraded(saturated/clamped/invalid) / Empty(尚无被接受事件) / Failed。
  *
  * Host 不取系统时钟、不碰平台类型；非有限浮点输入进 Failed，不产生 NaN 快照。
  */
@@ -27,7 +27,7 @@ class SealPulseHost {
         /** 印面尺寸下限（dp，判据②）。 */
         const val SIZE_MIN = 24f
 
-        /** 印面尺寸上限（dp）。 */
+        /** 印面尺寸上限（dp，判据②）。 */
         const val SIZE_MAX = 96f
 
         /** 浓度映射下限（判据①）。 */
@@ -91,6 +91,9 @@ class SealPulseHost {
     /** 累计盖印次数。 */
     private var pulseCount = 0
 
+    /** 是否已有被接受落定的事件；Empty 以「尚未交互」为口径，而非零盖印次数。 */
+    private var interacted: Boolean = false
+
     /** 降级置位：发生过 saturated / clamped / invalid 即保持，Reset 才清。 */
     private var degraded = false
 
@@ -129,6 +132,7 @@ class SealPulseHost {
         pressure = p
         inkDensity = density
         phase = SealPhase.PRESSED
+        interacted = true
         lastMark = if (saturated) SealMark.SATURATED else SealMark.PLAIN
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
@@ -145,6 +149,7 @@ class SealPulseHost {
         // 判据⑤：完成一次盖印，计数 +1，直接回 IDLE，不依赖 Tick 或系统时间。
         pulseCount += 1
         phase = SealPhase.IDLE
+        interacted = true
         lastMark = SealMark.STAMPED
         stats = stats.copy(stampedCount = stats.stampedCount + 1)
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -177,6 +182,7 @@ class SealPulseHost {
         sizeDp = size
         pressure = p
         inkDensity = density
+        interacted = true
         lastMark = if (clampedFields > 0) SealMark.CLAMPED else SealMark.PLAIN
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
@@ -189,6 +195,7 @@ class SealPulseHost {
         inkDensity = DEFAULT_DENSITY
         phase = SealPhase.IDLE
         pulseCount = 0
+        interacted = false
         degraded = false
         stage = SealStage.Empty
         reason = null
@@ -200,8 +207,10 @@ class SealPulseHost {
         if (stage == SealStage.Failed) {
             return
         }
+        // 判据⑥：Empty 只表示尚无被接受事件；已交互后出现 saturated/clamped/invalid 即落 Degraded，
+        // 空态判定不得抢占降级判定。
         stage = when {
-            pulseCount == 0 -> SealStage.Empty
+            !interacted -> SealStage.Empty
             degraded -> SealStage.Degraded
             else -> SealStage.Ready
         }

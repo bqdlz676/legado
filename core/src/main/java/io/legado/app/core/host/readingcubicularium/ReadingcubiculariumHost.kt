@@ -15,7 +15,8 @@ import io.legado.app.core.host.readingcubicularium.CubiculariumState
  * - ① cells 钳到 [1, 12]，越界计 clamped。
  * - ② deskMm 钳到 [500, 1800]，越界计 clamped。
  * - ③ seclusion = (12−格数)/11×0.55 + 案宽/1800×0.45，取 min(1) 后钳到 [0,1]。
- * - ④ deskMm > 1500 时 stifling=true，计 stifling（1500 不判）。
+ * - ④ deskMm > 1500 时 stifling=true，计 stifling（1500 不判）；闷塞判定需案宽齐套，
+ *   且只在 false→true 跃迁时落一次账，重复落定事件不重复累计。
  * - ⑤ 同格数 / 案宽重复下发幂等，计 idempotent，不改状态。
  * - ⑥ 四态 Ready / Degraded（clamped / stifling）/ Empty（未设格数）/ Failed；案宽先于格数被挡回。
  */
@@ -83,6 +84,9 @@ class ReadingcubiculariumHost {
     /** 案宽是否已设过；用于区分首次下发与同值幂等。 */
     private var deskSet: Boolean = false
 
+    /** 当前闷塞标记（快照回读）。 */
+    private var stifling: Boolean = false
+
     /** 降级置位：发生过 clamped / stifling 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -110,6 +114,8 @@ class ReadingcubiculariumHost {
         val clamped = raw < CELL_MIN || raw > CELL_MAX
         cells = raw.coerceIn(CELL_MIN, CELL_MAX)
         cellsSet = true
+        // 判据④：闷塞归属案宽维度；案宽未上报时不据默认零值误置闷塞标记 / 降级锁存。
+        stifling = deskSet && desk > STIFLING_ABOVE
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
@@ -137,14 +143,17 @@ class ReadingcubiculariumHost {
         val clamped = raw < DESK_MIN || raw > DESK_MAX
         desk = raw.coerceIn(DESK_MIN, DESK_MAX)
         deskSet = true
-        val stifling = desk > STIFLING_ABOVE
+        val wasStifling = stifling
+        stifling = desk > STIFLING_ABOVE
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
         if (stifling) {
             degraded = true
-            stats = stats.copy(stiflingCount = stats.stiflingCount + 1)
+            if (!wasStifling) {
+                stats = stats.copy(stiflingCount = stats.stiflingCount + 1)
+            }
         }
         lastMark = when {
             stifling -> ReadingcubiculariumMark.STIFLING
@@ -161,6 +170,7 @@ class ReadingcubiculariumHost {
         desk = 0
         cellsSet = false
         deskSet = false
+        stifling = false
         degraded = false
         reason = null
         stage = ReadingcubiculariumStage.Empty
@@ -176,9 +186,6 @@ class ReadingcubiculariumHost {
         val raw = minOf(SCORE_MAX, cellsPart + deskPart)
         return raw.coerceIn(0f, 1f)
     }
-
-    /** 闷塞：案宽严格大于 1500（判据④）。 */
-    private fun stiflingOf(): Boolean = desk > STIFLING_ABOVE
 
     private fun refreshStage() {
         if (stage == ReadingcubiculariumStage.Failed) {
@@ -208,7 +215,7 @@ class ReadingcubiculariumHost {
         state = CubiculariumState(
             spec = spec,
             seclusion = seclusionOf(),
-            stifling = stiflingOf(),
+            stifling = cellsSet && stifling,
         )
         return state
     }

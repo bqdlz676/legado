@@ -81,6 +81,9 @@ class ReadingporchHost {
     /** 是否已设柱距（判据⑥ Empty 口径）。 */
     private var spanKnown: Boolean = false
 
+    /** 是否已设檐挑；眩雨判定需两维齐套（判据④）。 */
+    private var overhangSet: Boolean = false
+
     /** 当前眩雨标记（快照回读）。 */
     private var rainDrift: Boolean = false
 
@@ -122,14 +125,17 @@ class ReadingporchHost {
         spanKnown = true
 
         recomputeShade()
-        rainDrift = isRainDrift()
+        // 判据④：次维檐挑未上报时不据默认零值判眩雨；齐套后按 false→true 跃迁落账一次。
+        val wasRainDrift = rainDrift
+        val rainDriftNow = overhangSet && isRainDrift()
+        rainDrift = rainDriftNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingporchMark.CLAMPED
             }
-            rainDrift -> {
+            rainDriftNow -> {
                 // 眩雨归属檐挑维度：柱距事件只回读标记，不重复累计 rainDriftCount。
                 degraded = true
                 lastMark = ReadingporchMark.RAIN_DRIFT
@@ -164,18 +170,23 @@ class ReadingporchHost {
         overhang = o.coerceIn(OVERHANG_MIN, OVERHANG_MAX)
         val idempotent = rawSpan != null && rawOverhang != null && rawSpan == span && rawOverhang == o
         rawOverhang = o
+        overhangSet = true
 
         recomputeShade()
-        rainDrift = isRainDrift()
+        val wasRainDrift = rainDrift
+        val rainDriftNow = isRainDrift()
+        rainDrift = rainDriftNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingporchMark.CLAMPED
             }
-            rainDrift -> {
+            rainDriftNow -> {
                 degraded = true
-                stats = stats.copy(rainDriftCount = stats.rainDriftCount + 1)
+                if (!wasRainDrift) {
+                    stats = stats.copy(rainDriftCount = stats.rainDriftCount + 1)
+                }
                 lastMark = ReadingporchMark.RAIN_DRIFT
             }
             idempotent -> {
@@ -195,6 +206,7 @@ class ReadingporchHost {
         span = SPAN_MIN
         overhang = OVERHANG_MIN
         spanKnown = false
+        overhangSet = false
         rainDrift = false
         shade = 0f
         rawSpan = null

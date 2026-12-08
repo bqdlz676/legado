@@ -170,16 +170,20 @@ class ReadingperistyliumHost {
         rawCourt = v
 
         recomputeCirculation()
-        shaded = court < SHADE_GATE
+        val wasShaded = shaded
+        val shadedNow = court < SHADE_GATE
+        shaded = shadedNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingperistyliumMark.CLAMPED
             }
-            shaded -> {
+            shadedNow -> {
                 degraded = true
-                stats = stats.copy(shadedCount = stats.shadedCount + 1)
+                if (!wasShaded) {
+                    stats = stats.copy(shadedCount = stats.shadedCount + 1)
+                }
                 lastMark = ReadingperistyliumMark.SHADED
             }
             else -> lastMark = ReadingperistyliumMark.PLAIN

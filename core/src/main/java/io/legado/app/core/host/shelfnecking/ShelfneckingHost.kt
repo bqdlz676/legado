@@ -138,17 +138,21 @@ class ShelfneckingHost {
         rawHeight = v
 
         recomputeTaper()
-        // 脱箍由颈高闸门判定：箍数事件只回读快照标记，不重复累计脱箍计数，避免同态双计。
-        slipped = heightMm < SLIP_GATE
+        // 脱箍由颈高闸门判定；按 false→true 跃迁落账一次，同态重复落定不双计。
+        val wasSlip = slipped
+        val slipNow = heightMm < SLIP_GATE
+        slipped = slipNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfneckingMark.CLAMPED
             }
-            slipped -> {
+            slipNow -> {
                 degraded = true
-                stats = stats.copy(slippedCount = stats.slippedCount + 1)
+                if (!wasSlip) {
+                    stats = stats.copy(slippedCount = stats.slippedCount + 1)
+                }
                 lastMark = ShelfneckingMark.SLIPPED
             }
             else -> lastMark = ShelfneckingMark.PLAIN
@@ -180,16 +184,20 @@ class ShelfneckingHost {
         rawBands = n
 
         recomputeTaper()
-        slipped = heightMm < SLIP_GATE
+        val wasSlip = slipped
+        val slipNow = heightMm < SLIP_GATE
+        slipped = slipNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfneckingMark.CLAMPED
             }
-            slipped -> {
+            slipNow -> {
                 degraded = true
-                stats = stats.copy(slippedCount = stats.slippedCount + 1)
+                if (!wasSlip) {
+                    stats = stats.copy(slippedCount = stats.slippedCount + 1)
+                }
                 lastMark = ShelfneckingMark.SLIPPED
             }
             else -> lastMark = ShelfneckingMark.PLAIN

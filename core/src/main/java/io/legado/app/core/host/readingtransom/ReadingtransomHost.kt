@@ -78,6 +78,9 @@ class ReadingtransomHost {
     /** 是否已设窗高（判据⑥ Empty 口径）。 */
     private var ventKnown: Boolean = false
 
+    /** 是否已设风力；吹动判定需两维齐套（判据④）。 */
+    private var windSet: Boolean = false
+
     /** 当前吹动标志（快照回读）。 */
     private var pageFlutter: Boolean = false
 
@@ -126,16 +129,21 @@ class ReadingtransomHost {
         rawVent = h
 
         recomputeDraft()
-        pageFlutter = draft > FLUTTER_DRAFT
+        // 判据④：次维风力未上报时不据默认零值判吹动；齐套后按 false→true 跃迁落账一次。
+        val wasFlutter = pageFlutter
+        val flutterNow = windSet && draft > FLUTTER_DRAFT
+        pageFlutter = flutterNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingtransomMark.CLAMPED
             }
-            pageFlutter -> {
+            flutterNow -> {
                 degraded = true
-                stats = stats.copy(flutterCount = stats.flutterCount + 1)
+                if (!wasFlutter) {
+                    stats = stats.copy(flutterCount = stats.flutterCount + 1)
+                }
                 lastMark = ReadingtransomMark.FLUTTER
             }
             else -> lastMark = ReadingtransomMark.PLAIN
@@ -168,19 +176,24 @@ class ReadingtransomHost {
 
         val clamped = v < WIND_MIN || v > WIND_MAX
         windLevel = v.coerceIn(WIND_MIN, WIND_MAX)
+        windSet = true
         rawWind = v
 
         recomputeDraft()
-        pageFlutter = draft > FLUTTER_DRAFT
+        val wasFlutter = pageFlutter
+        val flutterNow = draft > FLUTTER_DRAFT
+        pageFlutter = flutterNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingtransomMark.CLAMPED
             }
-            pageFlutter -> {
+            flutterNow -> {
                 degraded = true
-                stats = stats.copy(flutterCount = stats.flutterCount + 1)
+                if (!wasFlutter) {
+                    stats = stats.copy(flutterCount = stats.flutterCount + 1)
+                }
                 lastMark = ReadingtransomMark.FLUTTER
             }
             else -> lastMark = ReadingtransomMark.PLAIN
@@ -194,6 +207,7 @@ class ReadingtransomHost {
         ventHeightDp = 0f
         windLevel = 0f
         ventKnown = false
+        windSet = false
         pageFlutter = false
         draft = 0f
         rawVent = null

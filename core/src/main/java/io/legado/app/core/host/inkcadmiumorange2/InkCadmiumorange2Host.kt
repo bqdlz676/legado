@@ -123,16 +123,21 @@ class InkCadmiumorange2Host {
         charge = chargeClamped
         chargeSet = true
         recompute()
+        val wasMuddy = muddy
+        val muddyNow = cadmiumSet && cadmium > MUDDY_ABOVE
+        muddy = muddyNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (muddy) {
+        if (muddyNow) {
             degraded = true
-            stats = stats.copy(muddyCount = stats.muddyCount + 1)
+            if (!wasMuddy) {
+                stats = stats.copy(muddyCount = stats.muddyCount + 1)
+            }
         }
         lastMark = when {
-            muddy -> Inkcadmiumorange2Mark.MUDDY
+            muddyNow -> Inkcadmiumorange2Mark.MUDDY
             clamped -> Inkcadmiumorange2Mark.CLAMPED
             else -> Inkcadmiumorange2Mark.PLAIN
         }
@@ -167,16 +172,21 @@ class InkCadmiumorange2Host {
         cadmium = cadmiumClamped
         cadmiumSet = true
         recompute()
+        val wasMuddy = muddy
+        val muddyNow = cadmium > MUDDY_ABOVE
+        muddy = muddyNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (muddy) {
+        if (muddyNow) {
             degraded = true
-            stats = stats.copy(muddyCount = stats.muddyCount + 1)
+            if (!wasMuddy) {
+                stats = stats.copy(muddyCount = stats.muddyCount + 1)
+            }
         }
         lastMark = when {
-            muddy -> Inkcadmiumorange2Mark.MUDDY
+            muddyNow -> Inkcadmiumorange2Mark.MUDDY
             clamped -> Inkcadmiumorange2Mark.CLAMPED
             else -> Inkcadmiumorange2Mark.PLAIN
         }
@@ -190,7 +200,6 @@ class InkCadmiumorange2Host {
         val chargePart = charge.toFloat() / CHARGE_FULL * WEIGHT_CHARGE
         val cadmiumPart = cadmium * WEIGHT_CADMIUM
         fiery = minOf(1f, chargePart + cadmiumPart).coerceIn(0f, 1f)
-        muddy = cadmiumSet && cadmium > MUDDY_ABOVE
     }
 
     private fun onReset(): Cadmiumorange2State {

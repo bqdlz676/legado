@@ -16,7 +16,8 @@ import io.legado.app.core.host.readingplatea.ReadingplateaStage
  * - ① widthMm 钳到 [800, 6000]，越界计 clamped。
  * - ② riseMm 钳到 [0, 400]，越界计 clamped。
  * - ③ expanse = min(1, 场宽/6000×0.55 + 起坡/400×0.45)，钳到 [0,1]。
- * - ④ riseMm < 30 时 sunken=true，计 sunken（30 不判）。
+ * - ④ riseMm < 30 时 sunken=true，计 sunken（30 不判）；下沉判定需两维齐套，
+ *   且只在 false→true 跃迁时落一次账，重复落定事件不重复累计。
  * - ⑤ 同一 (widthMm, riseMm) 幂等，计 idempotent。
  * - ⑥ 四态 Ready / Degraded（有 clamped / sunken）/ Empty（未设场宽）/ Failed。
  * - ⑦ 未设场宽时起坡动作被拒，计 rejected。
@@ -79,6 +80,9 @@ class ReadingPlateaHost {
     /** 场宽是否已设置；未设置落 Empty（判据⑥）。 */
     private var widthSet: Boolean = false
 
+    /** 起坡是否已上报；下沉判定需两维齐套（判据④）。 */
+    private var riseSet: Boolean = false
+
     /** 当前归一后的场宽 mm。 */
     private var width: Int = WIDTH_MIN
 
@@ -119,18 +123,26 @@ class ReadingPlateaHost {
 
         width = widthClamped
         widthSet = true
+
+        // 判据④：次维未上报时不据默认零值判下沉；齐套后按 false→true 跃迁落账一次。
+        val wasSunken = sunken
+        val sunkenNow = riseSet && rise < SUNKEN_BELOW
+        sunken = sunkenNow
         recompute()
+
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (sunken) {
+        if (sunkenNow) {
             degraded = true
-            stats = stats.copy(sunkenCount = stats.sunkenCount + 1)
+            if (!wasSunken) {
+                stats = stats.copy(sunkenCount = stats.sunkenCount + 1)
+            }
         }
         lastMark = when {
-            sunken -> ReadingplateaMark.SUNKEN
             clamped -> ReadingplateaMark.CLAMPED
+            sunkenNow -> ReadingplateaMark.SUNKEN
             else -> ReadingplateaMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -157,18 +169,26 @@ class ReadingPlateaHost {
         }
 
         rise = riseClamped
+        riseSet = true
+
+        val wasSunken = sunken
+        val sunkenNow = rise < SUNKEN_BELOW
+        sunken = sunkenNow
         recompute()
+
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (sunken) {
+        if (sunkenNow) {
             degraded = true
-            stats = stats.copy(sunkenCount = stats.sunkenCount + 1)
+            if (!wasSunken) {
+                stats = stats.copy(sunkenCount = stats.sunkenCount + 1)
+            }
         }
         lastMark = when {
-            sunken -> ReadingplateaMark.SUNKEN
             clamped -> ReadingplateaMark.CLAMPED
+            sunkenNow -> ReadingplateaMark.SUNKEN
             else -> ReadingplateaMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -181,11 +201,11 @@ class ReadingPlateaHost {
         val widthPart = width.toFloat() / WIDTH_FULL * WEIGHT_WIDTH
         val risePart = rise.toFloat() / RISE_FULL * WEIGHT_RISE
         expanse = minOf(1f, widthPart + risePart).coerceIn(0f, 1f)
-        sunken = rise < SUNKEN_BELOW
     }
 
     private fun onReset(): PlateaState {
         widthSet = false
+        riseSet = false
         width = WIDTH_MIN
         rise = RISE_MIN
         expanse = 0f
@@ -215,10 +235,12 @@ class ReadingPlateaHost {
     }
 
     private fun publish(): PlateaState {
+        // 空态派生量回零：未设场宽时不按钳制下限默认值重算开阔度。
+        val currentExpanse = if (widthSet) expanse else 0f
         state = PlateaState(
             spec = PlateaSpec(widthMm = width, riseMm = rise),
-            expanse = expanse,
-            sunken = sunken,
+            expanse = currentExpanse,
+            sunken = widthSet && sunken,
         )
         return state
     }

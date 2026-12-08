@@ -15,7 +15,8 @@ import io.legado.app.core.host.readingsolarium.SolariumState
  * - ① terraceMm 钳到 [1200, 6000]，越界计 clamped。
  * - ② awnings 钳到 [0, 8]，越界计 clamped。
  * - ③ glare = 晒台宽/6000×0.6 + (8 − 遮篷数)/8×0.4，取 min(1) 后钳到 [0,1]。
- * - ④ glare > 0.8f 时 harsh=true，计 harsh。
+ * - ④ glare > 0.8f 时 harsh=true，计 harsh；刺眼判定需两维齐套，且只在 false→true
+ *   跃迁时落一次账，重复落定事件不重复累计。
  * - ⑤ 同 terrace / awnings 重复下发幂等，计 idempotent，不改状态。
  * - ⑥ 四态 Ready / Degraded（clamped / harsh）/ Empty（未设晒台宽）/ Failed；awnings 先于 terrace 判 rejected。
  */
@@ -80,6 +81,9 @@ class ReadingsolariumHost {
     /** 遮篷数是否已设过；用于区分首次下发与同值幂等。 */
     private var awningsSet: Boolean = false
 
+    /** 当前刺眼标记（快照回读）。 */
+    private var harsh: Boolean = false
+
     /** 降级置位：发生过 clamped / harsh 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -107,13 +111,22 @@ class ReadingsolariumHost {
         val clamped = raw < TERRACE_MIN || raw > TERRACE_MAX
         terrace = raw.coerceIn(TERRACE_MIN, TERRACE_MAX)
         terraceSet = true
+        // 判据④：次维（遮篷数）未上报时不据默认零值判刺眼；齐套后按 false→true 跃迁落账一次。
+        val wasHarsh = harsh
+        val harshNow = awningsSet && glareOf() > HARSH_ABOVE
+        harsh = harshNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        applyDerived()
+        if (harshNow) {
+            degraded = true
+            if (!wasHarsh) {
+                stats = stats.copy(harshCount = stats.harshCount + 1)
+            }
+        }
         lastMark = when {
-            harshOf() -> ReadingsolariumMark.HARSH
+            harshNow -> ReadingsolariumMark.HARSH
             clamped -> ReadingsolariumMark.CLAMPED
             else -> ReadingsolariumMark.PLAIN
         }
@@ -138,13 +151,21 @@ class ReadingsolariumHost {
         val clamped = raw < AWNINGS_MIN || raw > AWNINGS_MAX
         awnings = raw.coerceIn(AWNINGS_MIN, AWNINGS_MAX)
         awningsSet = true
+        val wasHarsh = harsh
+        val harshNow = glareOf() > HARSH_ABOVE
+        harsh = harshNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        applyDerived()
+        if (harshNow) {
+            degraded = true
+            if (!wasHarsh) {
+                stats = stats.copy(harshCount = stats.harshCount + 1)
+            }
+        }
         lastMark = when {
-            harshOf() -> ReadingsolariumMark.HARSH
+            harshNow -> ReadingsolariumMark.HARSH
             clamped -> ReadingsolariumMark.CLAMPED
             else -> ReadingsolariumMark.PLAIN
         }
@@ -158,6 +179,7 @@ class ReadingsolariumHost {
         awnings = AWNINGS_MIN
         terraceSet = false
         awningsSet = false
+        harsh = false
         degraded = false
         reason = null
         stage = ReadingsolariumStage.Empty
@@ -171,17 +193,6 @@ class ReadingsolariumHost {
         val awningsPart = (8 - awnings).toFloat() / 8f * WEIGHT_AWNINGS
         val raw = minOf(1f, terracePart + awningsPart)
         return raw.coerceIn(0f, 1f)
-    }
-
-    /** 刺眼：光感强度严格大于 0.8（判据④）。 */
-    private fun harshOf(): Boolean = glareOf() > HARSH_ABOVE
-
-    /** 派生量收口：按最新字段重判刺眼，命中即置降级并计 harsh；标记在分发侧定。 */
-    private fun applyDerived() {
-        if (harshOf()) {
-            degraded = true
-            stats = stats.copy(harshCount = stats.harshCount + 1)
-        }
     }
 
     private fun refreshStage() {
@@ -209,7 +220,7 @@ class ReadingsolariumHost {
 
     private fun publish(): SolariumState {
         val spec = SolariumSpec(terraceMm = terrace ?: 0, awnings = awnings)
-        state = SolariumState(spec = spec, glare = glareOf(), harsh = harshOf())
+        state = SolariumState(spec = spec, glare = glareOf(), harsh = terraceSet && harsh)
         return state
     }
 }

@@ -15,7 +15,8 @@ import io.legado.app.core.host.readingterrace.TerraceState
  * - ① terraceWidthDp 钳到 [400, 2000]，越界计 clamped。
  * - ② parapetHeightDp 钳到 [0, 300]，越界计 clamped。
  * - ③ privacy = min(1, 围板高/300 × 0.7 + (1 − 露台宽/2000) × 0.3)，钳到 [0, 1]。
- * - ④ privacy < 0.3 时 exposed=true，计 exposed。
+ * - ④ privacy < 0.3 时 exposed=true，计 exposed；外露判定需两维齐套，且只在
+ *   false→true 跃迁时落一次账，重复落定事件不重复累计。
  * - ⑤ 同 width+parapet 重复提交幂等，计 idempotent。
  * - ⑥ 四态 Ready / Degraded（clamped / exposed）/ Empty（未设露台宽）/ Failed。
  */
@@ -65,6 +66,9 @@ class ReadingterraceHost {
     /** 露台宽是否已设置；未设置落 Empty（判据⑥）。 */
     private var hasWidth: Boolean = false
 
+    /** 围板高是否已上报；外露判定需两维齐套（判据④）。 */
+    private var parapetSet: Boolean = false
+
     /** 当前露台宽（钳制后）。 */
     private var width: Float = WIDTH_MIN
 
@@ -106,15 +110,22 @@ class ReadingterraceHost {
         lastRawWidth = w
         lastRawParapet = parapet
 
+        // 判据④：次维未上报时不据默认零值判外露；齐套后按 false→true 跃迁落账一次。
+        val wasExposed = exposed
+        val exposedNow = parapetSet && computePrivacy() < EXPOSED_PRIVACY
+        exposed = exposedNow
+
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingterraceMark.CLAMPED
             }
-            computePrivacy() < EXPOSED_PRIVACY -> {
+            exposedNow -> {
                 degraded = true
-                stats = stats.copy(exposedCount = stats.exposedCount + 1)
+                if (!wasExposed) {
+                    stats = stats.copy(exposedCount = stats.exposedCount + 1)
+                }
                 lastMark = ReadingterraceMark.EXPOSED
             }
             idempotent -> {
@@ -144,10 +155,15 @@ class ReadingterraceHost {
 
         val clamped = h < PARA_MIN || h > PARA_MAX
         parapet = h.coerceIn(PARA_MIN, PARA_MAX)
+        parapetSet = true
         val idempotent = lastRawWidth != null && lastRawParapet != null &&
             lastRawWidth == width && lastRawParapet == h
         lastRawWidth = width
         lastRawParapet = h
+
+        val wasExposed = exposed
+        val exposedNow = computePrivacy() < EXPOSED_PRIVACY
+        exposed = exposedNow
 
         when {
             clamped -> {
@@ -155,9 +171,11 @@ class ReadingterraceHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingterraceMark.CLAMPED
             }
-            computePrivacy() < EXPOSED_PRIVACY -> {
+            exposedNow -> {
                 degraded = true
-                stats = stats.copy(exposedCount = stats.exposedCount + 1)
+                if (!wasExposed) {
+                    stats = stats.copy(exposedCount = stats.exposedCount + 1)
+                }
                 lastMark = ReadingterraceMark.EXPOSED
             }
             idempotent -> {
@@ -177,6 +195,7 @@ class ReadingterraceHost {
         width = WIDTH_MIN
         parapet = PARA_MIN
         hasWidth = false
+        parapetSet = false
         lastRawWidth = null
         lastRawParapet = null
         degraded = false
@@ -212,11 +231,12 @@ class ReadingterraceHost {
     }
 
     private fun publish(): TerraceState {
-        val privacy = computePrivacy()
+        // 空态派生量回零：未设露台宽时不按钳制下限默认值重算私密感。
+        val privacy = if (hasWidth) computePrivacy() else 0f
         state = TerraceState(
             spec = TerraceSpec(terraceWidthDp = width, parapetHeightDp = parapet),
             privacy = privacy,
-            exposed = privacy < EXPOSED_PRIVACY,
+            exposed = hasWidth && exposed,
         )
         return state
     }

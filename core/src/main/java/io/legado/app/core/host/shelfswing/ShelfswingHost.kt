@@ -81,6 +81,9 @@ class ShelfswingHost {
     /** 是否已设翻角（判据⑥ Empty 口径）。 */
     private var flipKnown: Boolean = false
 
+    /** 是否已设书重；未设前落闩标记不按默认 0 误判（次维齐套守卫）。 */
+    private var weightKnown: Boolean = false
+
     /** 当前锁止标志（快照回读）。 */
     private var latch: Boolean = false
 
@@ -129,16 +132,21 @@ class ShelfswingHost {
         rawDeg = deg
 
         recomputeResistance()
-        latch = resistance > LATCH_RESISTANCE
+        // 判据④：书重维未上报时不按默认 0 复合误判落闩；齐套后按 false→true 跃迁落账一次。
+        val wasLatch = latch
+        val latchNow = weightKnown && resistance > LATCH_RESISTANCE
+        latch = latchNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfswingMark.CLAMPED
             }
-            latch -> {
+            latchNow -> {
                 degraded = true
-                stats = stats.copy(latchCount = stats.latchCount + 1)
+                if (!wasLatch) {
+                    stats = stats.copy(latchCount = stats.latchCount + 1)
+                }
                 lastMark = ShelfswingMark.LATCH
             }
             else -> lastMark = ShelfswingMark.PLAIN
@@ -171,19 +179,24 @@ class ShelfswingHost {
 
         val clamped = kg < WEIGHT_MIN || kg > WEIGHT_MAX
         bookKg = kg.coerceIn(WEIGHT_MIN, WEIGHT_MAX)
+        weightKnown = true
         rawKg = kg
 
         recomputeResistance()
-        latch = resistance > LATCH_RESISTANCE
+        val wasLatch = latch
+        val latchNow = resistance > LATCH_RESISTANCE
+        latch = latchNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfswingMark.CLAMPED
             }
-            latch -> {
+            latchNow -> {
                 degraded = true
-                stats = stats.copy(latchCount = stats.latchCount + 1)
+                if (!wasLatch) {
+                    stats = stats.copy(latchCount = stats.latchCount + 1)
+                }
                 lastMark = ShelfswingMark.LATCH
             }
             else -> lastMark = ShelfswingMark.PLAIN
@@ -197,6 +210,7 @@ class ShelfswingHost {
         flipDeg = 0f
         bookKg = 0f
         flipKnown = false
+        weightKnown = false
         latch = false
         resistance = 0f
         rawDeg = null

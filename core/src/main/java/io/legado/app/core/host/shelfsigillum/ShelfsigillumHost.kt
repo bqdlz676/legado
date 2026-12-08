@@ -15,7 +15,8 @@ import io.legado.app.core.host.shelfsigillum.SigillumState
  * - ① stampMm 钳到 [10, 60]，越界计 clamped。
  * - ② presses 钳到 [1, 5]，越界计 clamped；未设印面时先到的压印事件被拒。
  * - ③ imprint = 印面宽/60×0.5 + 压印次数/5×0.5，取 min(1) 后钳到 [0,1]。
- * - ④ stampMm > 45 时 blurry=true，计 blurry。
+ * - ④ stampMm > 45 时 blurry=true，计 blurry；只在 false→true 跃迁时落一次账，
+ *   重复落定事件不重复累计。
  * - ⑤ 同 stamp / presses 重复下发幂等，计 idempotent，不改状态。
  * - ⑥ 四态 Ready / Degraded（clamped / blurry）/ Empty（未设印面）/ Failed。
  */
@@ -80,6 +81,9 @@ class ShelfsigillumHost {
     /** 压印次数是否已设过；用于区分首次下发与同值幂等。 */
     private var pressesSet: Boolean = false
 
+    /** 当前模糊标记（快照回读）。 */
+    private var blurry: Boolean = false
+
     /** 降级置位：发生过 clamped / blurry 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -107,14 +111,18 @@ class ShelfsigillumHost {
         val clamped = raw < STAMP_MIN || raw > STAMP_MAX
         stamp = raw.coerceIn(STAMP_MIN, STAMP_MAX)
         stampSet = true
-        val blurry = stamp!! > BLURRY_ABOVE
+        // 判据④：模糊只在 false→true 跃迁时落一次账，重复落定事件不重复累计。
+        val wasBlurry = blurry
+        blurry = (stamp ?: 0) > BLURRY_ABOVE
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
         if (blurry) {
             degraded = true
-            stats = stats.copy(blurryCount = stats.blurryCount + 1)
+            if (!wasBlurry) {
+                stats = stats.copy(blurryCount = stats.blurryCount + 1)
+            }
         }
         lastMark = when {
             blurry -> ShelfsigillumMark.BLURRY
@@ -142,6 +150,7 @@ class ShelfsigillumHost {
         val clamped = raw < PRESSES_MIN || raw > PRESSES_MAX
         presses = raw.coerceIn(PRESSES_MIN, PRESSES_MAX)
         pressesSet = true
+        blurry = (stamp ?: 0) > BLURRY_ABOVE
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
@@ -157,6 +166,7 @@ class ShelfsigillumHost {
         presses = 0
         stampSet = false
         pressesSet = false
+        blurry = false
         degraded = false
         reason = null
         stage = ShelfsigillumStage.Empty
@@ -171,9 +181,6 @@ class ShelfsigillumHost {
         val raw = minOf(1f, stampPart + pressesPart)
         return raw.coerceIn(0f, 1f)
     }
-
-    /** 模糊：印面宽严格大于 45（判据④）。 */
-    private fun blurryOf(): Boolean = stamp != null && stamp!! > BLURRY_ABOVE
 
     private fun refreshStage() {
         if (stage == ShelfsigillumStage.Failed) {
@@ -194,7 +201,7 @@ class ShelfsigillumHost {
 
     private fun publish(): SigillumState {
         val spec = SigillumSpec(stampMm = stamp ?: 0, presses = presses)
-        state = SigillumState(spec = spec, imprint = imprintOf(), blurry = blurryOf())
+        state = SigillumState(spec = spec, imprint = imprintOf(), blurry = stampSet && blurry)
         return state
     }
 }

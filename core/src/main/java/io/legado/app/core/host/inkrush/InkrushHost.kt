@@ -72,6 +72,9 @@ class InkrushHost {
     /** 是否已设蒲叶簇数（判据⑥ Empty 口径）。 */
     private var clumpsKnown: Boolean = false
 
+    /** 墨势是否已上报；倒伏判定需两维齐套（判据④）。 */
+    private var momentumSet: Boolean = false
+
     /** 当前倒伏标记（快照回读）。 */
     private var lodged: Boolean = false
 
@@ -116,17 +119,22 @@ class InkrushHost {
         rawClumps = n
         rawMomentum = momentum
 
+        // 判据④：墨势未上报时不据默认零值判倒伏；齐套后按 false→true 跃迁落账一次。
+        val wasLodged = lodged
         recomputeUpright()
-        lodged = upright < LODGED
+        val lodgedNow = momentumSet && upright < LODGED
+        lodged = lodgedNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkrushMark.CLAMPED
             }
-            lodged -> {
+            lodgedNow -> {
                 degraded = true
-                stats = stats.copy(lodgedCount = stats.lodgedCount + 1)
+                if (!wasLodged) {
+                    stats = stats.copy(lodgedCount = stats.lodgedCount + 1)
+                }
                 lastMark = InkrushMark.LODGED
             }
             else -> lastMark = InkrushMark.PLAIN
@@ -160,18 +168,24 @@ class InkrushHost {
         val clamped = m < MOMENTUM_MIN || m > MOMENTUM_MAX
         momentum = m.coerceIn(MOMENTUM_MIN, MOMENTUM_MAX)
         rawMomentum = m
+        momentumSet = true
 
+        // 判据④：只在 false→true 跃迁时落一次倒伏账，重复落定事件不重复累计。
+        val wasLodged = lodged
         recomputeUpright()
-        lodged = upright < LODGED
+        val lodgedNow = upright < LODGED
+        lodged = lodgedNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkrushMark.CLAMPED
             }
-            lodged -> {
+            lodgedNow -> {
                 degraded = true
-                stats = stats.copy(lodgedCount = stats.lodgedCount + 1)
+                if (!wasLodged) {
+                    stats = stats.copy(lodgedCount = stats.lodgedCount + 1)
+                }
                 lastMark = InkrushMark.LODGED
             }
             else -> lastMark = InkrushMark.PLAIN
@@ -185,6 +199,7 @@ class InkrushHost {
         clumps = CLUMPS_MIN
         momentum = 0f
         clumpsKnown = false
+        momentumSet = false
         lodged = false
         upright = 0f
         rawClumps = null

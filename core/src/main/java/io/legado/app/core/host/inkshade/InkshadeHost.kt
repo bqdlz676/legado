@@ -16,7 +16,8 @@ import kotlin.math.min
  * - ① shadowAreaRatio 钳到 [0, 1]，越界计 clamped。
  * - ② inkGrayness 钳到 [0, 1]，越界计 clamped。
  * - ③ depth = min(1, shadowAreaRatio × 0.6 + inkGrayness × 0.4)，钳到 [0, 1]。
- * - ④ inkGrayness > 0.92 时 deadBlack=true，计 deadBlack。
+ * - ④ inkGrayness > 0.92 时 deadBlack=true，计 deadBlack；死黑判定需灰度齐套，且只在
+ *   false→true 跃迁时落一次账，重复落定事件不重复累计。
  * - ⑤ 同比同灰度幂等，计 idempotent。
  * - ⑥ Ready / Degraded（clamped / deadBlack）/ Empty（未设背光比）/ Failed。
  */
@@ -132,16 +133,21 @@ class InkshadeHost {
         rawArea = a
 
         recomputeDepth()
-        deadBlack = inkGrayness > DEAD_GATE
+        // 判据④：次维（灰度）未上报时不据默认零值判死黑；齐套后按 false→true 跃迁落账一次。
+        val wasDeadBlack = deadBlack
+        val deadBlackNow = rawGray != null && inkGrayness > DEAD_GATE
+        deadBlack = deadBlackNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkshadeMark.CLAMPED
             }
-            deadBlack -> {
+            deadBlackNow -> {
                 degraded = true
-                stats = stats.copy(deadBlackCount = stats.deadBlackCount + 1)
+                if (!wasDeadBlack) {
+                    stats = stats.copy(deadBlackCount = stats.deadBlackCount + 1)
+                }
                 lastMark = InkshadeMark.DEAD_BLACK
             }
             else -> lastMark = InkshadeMark.PLAIN
@@ -177,16 +183,20 @@ class InkshadeHost {
         rawGray = g
 
         recomputeDepth()
-        deadBlack = inkGrayness > DEAD_GATE
+        val wasDeadBlack = deadBlack
+        val deadBlackNow = inkGrayness > DEAD_GATE
+        deadBlack = deadBlackNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkshadeMark.CLAMPED
             }
-            deadBlack -> {
+            deadBlackNow -> {
                 degraded = true
-                stats = stats.copy(deadBlackCount = stats.deadBlackCount + 1)
+                if (!wasDeadBlack) {
+                    stats = stats.copy(deadBlackCount = stats.deadBlackCount + 1)
+                }
                 lastMark = InkshadeMark.DEAD_BLACK
             }
             else -> lastMark = InkshadeMark.PLAIN

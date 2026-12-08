@@ -87,6 +87,9 @@ class InkindianyellowHost {
     /** 是否已设浓缩度（判据⑥ Empty 口径）。 */
     private var ratioKnown: Boolean = false
 
+    /** 是否已设蒸发时长；结皮判定需两维齐套（判据④）。 */
+    private var minutesSet: Boolean = false
+
     /** 当前结皮标记（快照回读）。 */
     private var skinned: Boolean = false
 
@@ -135,17 +138,21 @@ class InkindianyellowHost {
         rawConcentrate = r
 
         recomputeRadiance()
-        // 结皮由时长闸门判定：浓缩事件只回读快照标记，不重复累计结皮计数，避免同态双计。
-        skinned = minutes < SKIN_GATE
+        // 判据④：次维时长未上报时不据默认零值判结皮；齐套后按 false→true 跃迁落账一次。
+        val wasSkinned = skinned
+        val skinnedNow = minutesSet && minutes < SKIN_GATE
+        skinned = skinnedNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkindianyellowMark.CLAMPED
             }
-            skinned -> {
+            skinnedNow -> {
                 degraded = true
-                stats = stats.copy(skinnedCount = stats.skinnedCount + 1)
+                if (!wasSkinned) {
+                    stats = stats.copy(skinnedCount = stats.skinnedCount + 1)
+                }
                 lastMark = InkindianyellowMark.SKINNED
             }
             else -> lastMark = InkindianyellowMark.PLAIN
@@ -174,19 +181,24 @@ class InkindianyellowHost {
 
         val clamped = m < MIN_MIN || m > MIN_MAX
         minutes = m.coerceIn(MIN_MIN, MIN_MAX)
+        minutesSet = true
         rawMinutes = m
 
         recomputeRadiance()
-        skinned = minutes < SKIN_GATE
+        val wasSkinned = skinned
+        val skinnedNow = minutes < SKIN_GATE
+        skinned = skinnedNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkindianyellowMark.CLAMPED
             }
-            skinned -> {
+            skinnedNow -> {
                 degraded = true
-                stats = stats.copy(skinnedCount = stats.skinnedCount + 1)
+                if (!wasSkinned) {
+                    stats = stats.copy(skinnedCount = stats.skinnedCount + 1)
+                }
                 lastMark = InkindianyellowMark.SKINNED
             }
             else -> lastMark = InkindianyellowMark.PLAIN
@@ -208,6 +220,7 @@ class InkindianyellowHost {
         concentrate = RATIO_MIN
         minutes = MIN_MIN
         ratioKnown = false
+        minutesSet = false
         skinned = false
         radiance = 0f
         rawConcentrate = null

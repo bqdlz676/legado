@@ -90,6 +90,9 @@ class ShelfpulvinusHost {
     /** 是否已设垫高（判据⑥ Empty 口径）。 */
     private var heightKnown: Boolean = false
 
+    /** 是否已设承压面；未设时压裂标记不按默认 0 误判（第二维默认值不触发负向标记）。 */
+    private var areaKnown: Boolean = false
+
     /** 当前压裂标记（快照回读）。 */
     private var cracked: Boolean = false
 
@@ -138,16 +141,21 @@ class ShelfpulvinusHost {
         rawHeight = v
 
         recomputeCushioning()
-        cracked = areaCm2 < CRACKED_GATE
+        // 判据④（空维度豁免）：面积维未设时高度事件不按默认 0 误判开裂；按 false→true 跃迁落账一次。
+        val wasCracked = cracked
+        val crackNow = areaKnown && areaCm2 < CRACKED_GATE
+        cracked = crackNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfpulvinusMark.CLAMPED
             }
-            cracked -> {
+            crackNow -> {
                 degraded = true
-                stats = stats.copy(crackedCount = stats.crackedCount + 1)
+                if (!wasCracked) {
+                    stats = stats.copy(crackedCount = stats.crackedCount + 1)
+                }
                 lastMark = ShelfpulvinusMark.CRACKED
             }
             else -> lastMark = ShelfpulvinusMark.PLAIN
@@ -181,18 +189,23 @@ class ShelfpulvinusHost {
         val clamped = v < AREA_MIN || v > AREA_MAX
         areaCm2 = v.coerceIn(AREA_MIN, AREA_MAX)
         rawArea = v
+        areaKnown = true
 
         recomputeCushioning()
-        cracked = areaCm2 < CRACKED_GATE
+        val wasCracked = cracked
+        val crackNow = areaCm2 < CRACKED_GATE
+        cracked = crackNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfpulvinusMark.CLAMPED
             }
-            cracked -> {
+            crackNow -> {
                 degraded = true
-                stats = stats.copy(crackedCount = stats.crackedCount + 1)
+                if (!wasCracked) {
+                    stats = stats.copy(crackedCount = stats.crackedCount + 1)
+                }
                 lastMark = ShelfpulvinusMark.CRACKED
             }
             else -> lastMark = ShelfpulvinusMark.PLAIN
@@ -206,6 +219,7 @@ class ShelfpulvinusHost {
         heightMm = 0f
         areaCm2 = 0f
         heightKnown = false
+        areaKnown = false
         cracked = false
         cushioning = 0f
         rawHeight = null

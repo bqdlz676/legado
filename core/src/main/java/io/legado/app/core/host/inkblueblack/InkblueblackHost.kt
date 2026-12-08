@@ -130,16 +130,21 @@ class InkblueblackHost {
         rawGall = v
 
         recomputeCoolness()
-        rusty = gall > RUSTY_GATE
+        // 判据④：次维蓝靛未上报时不据默认零值判锈蚀；齐套后按 false→true 跃迁落账一次。
+        val wasRusty = rusty
+        val rustyNow = indigoKnown && gall > RUSTY_GATE
+        rusty = rustyNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkblueblackMark.CLAMPED
             }
-            rusty -> {
+            rustyNow -> {
                 degraded = true
-                stats = stats.copy(rustyCount = stats.rustyCount + 1)
+                if (!wasRusty) {
+                    stats = stats.copy(rustyCount = stats.rustyCount + 1)
+                }
                 lastMark = InkblueblackMark.RUSTY
             }
             else -> lastMark = InkblueblackMark.PLAIN
@@ -176,8 +181,9 @@ class InkblueblackHost {
         rawIndigo = v
 
         recomputeCoolness()
-        // 锈蚀由五倍子闸门判定：蓝靛事件只回读快照标记，不重复累计锈蚀计数，避免同态双计。
-        rusty = gall > RUSTY_GATE
+        val wasRusty = rusty
+        val rustyNow = gall > RUSTY_GATE
+        rusty = rustyNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)

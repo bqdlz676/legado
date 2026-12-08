@@ -16,7 +16,8 @@ import kotlin.math.min
  * - ① grindMin 钳到 [0, 60]，计 clamped。
  * - ② glueRatio 钳到 [0, 0.5]，计 clamped。
  * - ③ fineness = min(1, grindMin/45 × 0.7 + glueRatio × 0.6)，钳到 [0, 1]。
- * - ④ fineness < 0.5 时 grindMore=true，计 grindMore。
+ * - ④ fineness < 0.5 时 grindMore=true，计 grindMore；再研判定需两维齐套，且只在
+ *   false→true 跃迁时落一次账，重复落定事件不重复累计。
  * - ⑤ 同时长同胶比幂等，计 idempotent。
  * - ⑥ Ready / Degraded（clamped / grindMore）/ Empty（未设时长）/ Failed。
  */
@@ -84,6 +85,9 @@ class InkgranuleHost {
     /** 是否已设时长（判据⑥ Empty 口径）。 */
     private var grindKnown: Boolean = false
 
+    /** 是否已设胶重比；再研判定需两维齐套（判据④）。 */
+    private var glueKnown: Boolean = false
+
     /** 当前需再研标志（快照回读）。 */
     private var grindMore: Boolean = false
 
@@ -131,17 +135,22 @@ class InkgranuleHost {
         grindMin = min.coerceIn(GRIND_MIN, GRIND_MAX)
         rawGrind = min
 
+        // 判据④：次维（胶重比）未上报时不据默认零值判再研；齐套后按 false→true 跃迁落账一次。
         recomputeFineness()
-        grindMore = fineness < MORE_FINENESS
+        val wasGrindMore = grindMore
+        val grindMoreNow = glueKnown && fineness < MORE_FINENESS
+        grindMore = grindMoreNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkgranuleMark.CLAMPED
             }
-            grindMore -> {
+            grindMoreNow -> {
                 degraded = true
-                stats = stats.copy(grindMoreCount = stats.grindMoreCount + 1)
+                if (!wasGrindMore) {
+                    stats = stats.copy(grindMoreCount = stats.grindMoreCount + 1)
+                }
                 lastMark = InkgranuleMark.GRIND_MORE
             }
             else -> lastMark = InkgranuleMark.PLAIN
@@ -175,18 +184,23 @@ class InkgranuleHost {
         val clamped = r < GLUE_MIN || r > GLUE_MAX
         glueRatio = r.coerceIn(GLUE_MIN, GLUE_MAX)
         rawGlue = r
+        glueKnown = true
 
         recomputeFineness()
-        grindMore = fineness < MORE_FINENESS
+        val wasGrindMore = grindMore
+        val grindMoreNow = fineness < MORE_FINENESS
+        grindMore = grindMoreNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkgranuleMark.CLAMPED
             }
-            grindMore -> {
+            grindMoreNow -> {
                 degraded = true
-                stats = stats.copy(grindMoreCount = stats.grindMoreCount + 1)
+                if (!wasGrindMore) {
+                    stats = stats.copy(grindMoreCount = stats.grindMoreCount + 1)
+                }
                 lastMark = InkgranuleMark.GRIND_MORE
             }
             else -> lastMark = InkgranuleMark.PLAIN
@@ -200,6 +214,7 @@ class InkgranuleHost {
         grindMin = 0f
         glueRatio = 0f
         grindKnown = false
+        glueKnown = false
         grindMore = false
         fineness = 0f
         rawGrind = null

@@ -16,7 +16,8 @@ import io.legado.app.core.host.readingbasis.ReadingbasisStats
  * - ① steps 钳到 [1, 9]，越界计 clamped。
  * - ② plinthMm 钳到 [200, 1500]，越界计 clamped。
  * - ③ stance = min(1, 级数/9×0.5 + 基座宽/1500×0.5)，钳到 [0,1]。
- * - ④ plinthMm > 1200 时 squat=true，计 squat（1200 不判）。
+ * - ④ plinthMm > 1200 时 squat=true，计 squat（1200 不判）；矮趴判定需基座宽齐套，
+ *   且只在 false→true 跃迁时落一次账，重复落定事件不重复累计。
  * - ⑤ 同一 (steps, plinthMm) 幂等，计 idempotent。
  * - ⑥ 四态 Ready / Degraded（有 clamped / squat）/ Empty（未设级数）/ Failed。
  * - ⑦ 未设级数时基座宽动作被拒，计 rejected。
@@ -122,17 +123,23 @@ class ReadingbasisHost {
 
         steps = stepClamped
         stepsSet = true
+        val wasSquat = squat
         recompute()
+        // 判据④：次维（基座宽）未上报时不据默认零值判矮趴；齐套后按 false→true 跃迁落账一次。
+        val squatNow = plinthSet && plinth > SQUAT_ABOVE
+        squat = squatNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (squat) {
+        if (squatNow) {
             degraded = true
-            stats = stats.copy(squatCount = stats.squatCount + 1)
+            if (!wasSquat) {
+                stats = stats.copy(squatCount = stats.squatCount + 1)
+            }
         }
         lastMark = when {
-            squat -> ReadingbasisMark.SQUAT
+            squatNow -> ReadingbasisMark.SQUAT
             clamped -> ReadingbasisMark.CLAMPED
             else -> ReadingbasisMark.PLAIN
         }
@@ -161,17 +168,22 @@ class ReadingbasisHost {
 
         plinth = plinthClamped
         plinthSet = true
+        val wasSquat = squat
         recompute()
+        val squatNow = plinth > SQUAT_ABOVE
+        squat = squatNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (squat) {
+        if (squatNow) {
             degraded = true
-            stats = stats.copy(squatCount = stats.squatCount + 1)
+            if (!wasSquat) {
+                stats = stats.copy(squatCount = stats.squatCount + 1)
+            }
         }
         lastMark = when {
-            squat -> ReadingbasisMark.SQUAT
+            squatNow -> ReadingbasisMark.SQUAT
             clamped -> ReadingbasisMark.CLAMPED
             else -> ReadingbasisMark.PLAIN
         }
@@ -180,12 +192,11 @@ class ReadingbasisHost {
         return publish()
     }
 
-    /** 稳重度 = 级数/9×0.5 + 基座宽/1500×0.5，钳到 [0,1]；矮趴 = 基座宽 > 1200（判据③④）。 */
+    /** 稳重度 = 级数/9×0.5 + 基座宽/1500×0.5，钳到 [0,1]（判据③）；矮趴判定在分发侧落账。 */
     private fun recompute() {
         val stepPart = steps.toFloat() / STEP_FULL * WEIGHT_STEP
         val plinthPart = plinth.toFloat() / PLINTH_FULL * WEIGHT_PLINTH
         stance = minOf(1f, stepPart + plinthPart).coerceIn(0f, 1f)
-        squat = plinth > SQUAT_ABOVE
     }
 
     private fun onReset(): BasisState {

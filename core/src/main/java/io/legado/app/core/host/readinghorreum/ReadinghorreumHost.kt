@@ -10,7 +10,8 @@ import kotlin.math.min
  * - ① bayCount 钳到 [1, 12]，越界计 clamped。
  * - ② ventCount 钳到 [0, 16]，越界计 clamped。
  * - ③ dryness = min(1, 囤间/12×0.4 + 气窗/16×0.6)，钳到 [0, 1]。
- * - ④ ventCount < 3 时 mouldy=true，计 mouldy。
+ * - ④ ventCount < 3 时 mouldy=true，计 mouldy；霉变判定需气窗齐套，且只在 false→true
+ *   跃迁时落一次账，重复落定事件不重复累计。
  * - ⑤ 同囤间同气窗幂等，计 idempotent。
  * - ⑥ Ready / Degraded（clamped / mouldy）/ Empty（未设囤间）/ Failed。
  */
@@ -126,6 +127,8 @@ class ReadinghorreumHost {
         bayKnown = true
         rawBay = n
         recompute()
+        // 判据④：霉变归属气窗维度；气窗未上报时不据默认零值误置霉变标记 / 降级锁存。
+        mouldy = rawVent != null && ventCount < MOULD_THRESHOLD
 
         if (clamped) {
             degraded = true
@@ -160,19 +163,23 @@ class ReadinghorreumHost {
         ventCount = v.coerceIn(VENT_MIN, VENT_MAX)
         rawVent = v
         recompute()
-        mouldy = ventCount < MOULD_THRESHOLD
+        val wasMouldy = mouldy
+        val mouldyNow = ventCount < MOULD_THRESHOLD
+        mouldy = mouldyNow
 
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (mouldy) {
+        if (mouldyNow) {
             degraded = true
-            stats = stats.copy(mouldyCount = stats.mouldyCount + 1)
+            if (!wasMouldy) {
+                stats = stats.copy(mouldyCount = stats.mouldyCount + 1)
+            }
         }
         lastMark = when {
             clamped -> ReadinghorreumMark.CLAMPED
-            mouldy -> ReadinghorreumMark.MOULDY
+            mouldyNow -> ReadinghorreumMark.MOULDY
             else -> ReadinghorreumMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

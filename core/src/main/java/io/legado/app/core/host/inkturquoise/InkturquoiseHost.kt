@@ -138,17 +138,21 @@ class InkturquoiseHost {
         rawCopper = copper
 
         recomputeSaturation()
-        // 失透由铜比闸门判定；粒度事件只回读快照标记，不重复累计失透计数，避免同态双计。
-        dulled = copperKnown && copper < DULLED_GATE
+        // 失透由铜比闸门判定；铜比未齐套前不据默认零值误判，且只在 false→true 跃迁落账一次。
+        val wasDulled = dulled
+        val dulledNow = copperKnown && copper < DULLED_GATE
+        dulled = dulledNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkturquoiseMark.CLAMPED
             }
-            dulled -> {
+            dulledNow -> {
                 degraded = true
-                stats = stats.copy(dulledCount = stats.dulledCount + 1)
+                if (!wasDulled) {
+                    stats = stats.copy(dulledCount = stats.dulledCount + 1)
+                }
                 lastMark = InkturquoiseMark.DULLED
             }
             else -> lastMark = InkturquoiseMark.PLAIN
@@ -185,14 +189,18 @@ class InkturquoiseHost {
         rawCopper = v
 
         recomputeSaturation()
-        dulled = copper < DULLED_GATE
+        val wasDulled = dulled
+        val dulledNow = copper < DULLED_GATE
+        dulled = dulledNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
             lastMark = InkturquoiseMark.CLAMPED
-        } else if (dulled) {
+        } else if (dulledNow) {
             degraded = true
-            stats = stats.copy(dulledCount = stats.dulledCount + 1)
+            if (!wasDulled) {
+                stats = stats.copy(dulledCount = stats.dulledCount + 1)
+            }
             lastMark = InkturquoiseMark.DULLED
         } else {
             lastMark = InkturquoiseMark.PLAIN

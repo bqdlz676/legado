@@ -136,15 +136,21 @@ class Shelfmutule5Host {
         blockKnown = true
 
         recomputeRelief()
+        // 判据④：次维钉数未上报时不据默认零值判拥挤；齐套后按 false→true 跃迁落账一次。
+        val wasCrowded = crowded
+        val crowdedNow = guttaeKnown && guttae > CROWDED_ABOVE
+        crowded = crowdedNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = Shelfmutule5Mark.CLAMPED
             }
-            crowded -> {
+            crowdedNow -> {
                 degraded = true
-                stats = stats.copy(crowdedCount = stats.crowdedCount + 1)
+                if (!wasCrowded) {
+                    stats = stats.copy(crowdedCount = stats.crowdedCount + 1)
+                }
                 lastMark = Shelfmutule5Mark.CROWDED
             }
             else -> lastMark = Shelfmutule5Mark.PLAIN
@@ -176,16 +182,20 @@ class Shelfmutule5Host {
         guttaeKnown = true
 
         recomputeRelief()
-        crowded = guttae > CROWDED_ABOVE
+        val wasCrowded = crowded
+        val crowdedNow = guttae > CROWDED_ABOVE
+        crowded = crowdedNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = Shelfmutule5Mark.CLAMPED
             }
-            crowded -> {
+            crowdedNow -> {
                 degraded = true
-                stats = stats.copy(crowdedCount = stats.crowdedCount + 1)
+                if (!wasCrowded) {
+                    stats = stats.copy(crowdedCount = stats.crowdedCount + 1)
+                }
                 lastMark = Shelfmutule5Mark.CROWDED
             }
             else -> lastMark = Shelfmutule5Mark.PLAIN

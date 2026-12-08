@@ -123,16 +123,22 @@ class ReadingperipterosHost {
         columns = colClamped
         columnsSet = true
         recompute()
+        // 判据④：次维廊宽未上报时不据默认零值判穿风；齐套后按 false→true 跃迁落账一次。
+        val wasDraughty = draughty
+        val draughtyNow = walkwaySet && walkway > DRAUGHTY_ABOVE
+        draughty = draughtyNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (draughty) {
+        if (draughtyNow) {
             degraded = true
-            stats = stats.copy(draughtyCount = stats.draughtyCount + 1)
+            if (!wasDraughty) {
+                stats = stats.copy(draughtyCount = stats.draughtyCount + 1)
+            }
         }
         lastMark = when {
-            draughty -> ReadingperipterosMark.DRAUGHTY
+            draughtyNow -> ReadingperipterosMark.DRAUGHTY
             clamped -> ReadingperipterosMark.CLAMPED
             else -> ReadingperipterosMark.PLAIN
         }
@@ -162,16 +168,21 @@ class ReadingperipterosHost {
         walkway = walkClamped
         walkwaySet = true
         recompute()
+        val wasDraughty = draughty
+        val draughtyNow = walkway > DRAUGHTY_ABOVE
+        draughty = draughtyNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (draughty) {
+        if (draughtyNow) {
             degraded = true
-            stats = stats.copy(draughtyCount = stats.draughtyCount + 1)
+            if (!wasDraughty) {
+                stats = stats.copy(draughtyCount = stats.draughtyCount + 1)
+            }
         }
         lastMark = when {
-            draughty -> ReadingperipterosMark.DRAUGHTY
+            draughtyNow -> ReadingperipterosMark.DRAUGHTY
             clamped -> ReadingperipterosMark.CLAMPED
             else -> ReadingperipterosMark.PLAIN
         }
@@ -185,7 +196,6 @@ class ReadingperipterosHost {
         val colPart = columns.toFloat() / COL_FULL * WEIGHT_COL
         val walkPart = walkway.toFloat() / WALK_FULL * WEIGHT_WALK
         airy = minOf(1f, colPart + walkPart).coerceIn(0f, 1f)
-        draughty = walkway > DRAUGHTY_ABOVE
     }
 
     private fun onReset(): PeripterosState {

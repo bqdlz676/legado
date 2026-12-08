@@ -16,7 +16,8 @@ import io.legado.app.core.host.readingplinth.ReadingplinthStats
  * - ① tiltDeg 钳到 [0,60] 度，越界计 clamped。
  * - ② bookThickMm 钳到 [3,80] 毫米，越界计 clamped。
  * - ③ centerShift = (书厚/80) × (倾角/60) × 1.6，钳到 [0,1.6]。
- * - ④ centerShift > 1.0 时 needWeight = true，计 needWeight。
+ * - ④ centerShift > 1.0 时 needWeight = true，计 needWeight；配重判定需两维齐套，且只在
+ *   false→true 跃迁时落一次账，重复落定事件不重复累计。
  * - ⑤ 同一 (tiltDeg, bookThickMm) 幂等，计 idempotent。
  * - ⑥ 四态 Ready / Degraded（有 clamped / needWeight）/ Empty（未设倾角）/ Failed。
  */
@@ -81,6 +82,9 @@ class ReadingplinthHost {
     /** 倾角是否已设置；未设置落 Empty（判据⑥）。 */
     private var tiltSet: Boolean = false
 
+    /** 书厚是否已设置；配重判定需两维齐套（判据④）。 */
+    private var thickSet: Boolean = false
+
     /** 当前归一后的倾角（度）。 */
     private var tiltDeg: Float = 0f
 
@@ -126,18 +130,24 @@ class ReadingplinthHost {
 
         tiltDeg = tilt
         tiltSet = true
+        val wasNeedWeight = needWeight
         recompute()
+        // 判据④：次维（书厚）未上报时不据默认零值判配重；齐套后按 false→true 跃迁落账一次。
+        val needWeightNow = thickSet && centerShift > NEED_WEIGHT
+        needWeight = needWeightNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (needWeight) {
+        if (needWeightNow) {
             degraded = true
-            stats = stats.copy(needWeightCount = stats.needWeightCount + 1)
+            if (!wasNeedWeight) {
+                stats = stats.copy(needWeightCount = stats.needWeightCount + 1)
+            }
         }
         lastMark = when {
             clamped -> ReadingplinthMark.CLAMPED
-            needWeight -> ReadingplinthMark.NEED_WEIGHT
+            needWeightNow -> ReadingplinthMark.NEED_WEIGHT
             else -> ReadingplinthMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -164,18 +174,24 @@ class ReadingplinthHost {
         }
 
         bookThickMm = thick
+        thickSet = true
+        val wasNeedWeight = needWeight
         recompute()
+        val needWeightNow = centerShift > NEED_WEIGHT
+        needWeight = needWeightNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (needWeight) {
+        if (needWeightNow) {
             degraded = true
-            stats = stats.copy(needWeightCount = stats.needWeightCount + 1)
+            if (!wasNeedWeight) {
+                stats = stats.copy(needWeightCount = stats.needWeightCount + 1)
+            }
         }
         lastMark = when {
             clamped -> ReadingplinthMark.CLAMPED
-            needWeight -> ReadingplinthMark.NEED_WEIGHT
+            needWeightNow -> ReadingplinthMark.NEED_WEIGHT
             else -> ReadingplinthMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -183,15 +199,15 @@ class ReadingplinthHost {
         return publish()
     }
 
-    /** 重心偏移 = (书厚/80) × (倾角/60) × 1.6（钳到 [0,1.6]）；配重 = 偏移 >1.0（判据③④）。 */
+    /** 重心偏移 = (书厚/80) × (倾角/60) × 1.6（钳到 [0,1.6]）（判据③）；配重判定在分发侧落账。 */
     private fun recompute() {
         centerShift = (bookThickMm / SHIFT_FULL_THICK * (tiltDeg / SHIFT_FULL_TILT) * SHIFT_FACTOR)
             .coerceIn(SHIFT_MIN, SHIFT_MAX)
-        needWeight = centerShift > NEED_WEIGHT
     }
 
     private fun onReset(): PlinthState {
         tiltSet = false
+        thickSet = false
         tiltDeg = 0f
         bookThickMm = 0f
         centerShift = 0f

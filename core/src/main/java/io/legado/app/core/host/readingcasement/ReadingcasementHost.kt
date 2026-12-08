@@ -69,6 +69,9 @@ class ReadingcasementHost {
     /** 扇宽是否已设置；未设置落 Empty（判据⑥）。 */
     private var widthSet: Boolean = false
 
+    /** 开启角是否已设置；未设前逆光标记不按默认 0 误判（次维齐套守卫）。 */
+    private var angleSet: Boolean = false
+
     /** 当前扇宽（钳制后）。 */
     private var width: Float = WIDTH_MIN
 
@@ -111,15 +114,20 @@ class ReadingcasementHost {
         lastRawWidth = w
         lastRawAngle = angle
 
+        val wasBacklit = backlit
+        val backlitNow = angleSet && angle < BACKLIT_GATE
+        backlit = backlitNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingcasementMark.CLAMPED
             }
-            angle < BACKLIT_GATE -> {
+            backlitNow -> {
                 degraded = true
-                stats = stats.copy(backlitCount = stats.backlitCount + 1)
+                if (!wasBacklit) {
+                    stats = stats.copy(backlitCount = stats.backlitCount + 1)
+                }
                 lastMark = ReadingcasementMark.BACKLIT
             }
             idempotent -> {
@@ -148,20 +156,26 @@ class ReadingcasementHost {
 
         val clamped = a < ANGLE_MIN || a > ANGLE_MAX
         angle = a.coerceIn(ANGLE_MIN, ANGLE_MAX)
+        angleSet = true
         val idempotent = lastRawWidth != null && lastRawAngle != null &&
             lastRawWidth == width && lastRawAngle == a
         lastRawWidth = width
         lastRawAngle = a
 
+        val wasBacklit = backlit
+        val backlitNow = angle < BACKLIT_GATE
+        backlit = backlitNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingcasementMark.CLAMPED
             }
-            angle < BACKLIT_GATE -> {
+            backlitNow -> {
                 degraded = true
-                stats = stats.copy(backlitCount = stats.backlitCount + 1)
+                if (!wasBacklit) {
+                    stats = stats.copy(backlitCount = stats.backlitCount + 1)
+                }
                 lastMark = ReadingcasementMark.BACKLIT
             }
             idempotent -> {
@@ -179,6 +193,7 @@ class ReadingcasementHost {
         width = WIDTH_MIN
         angle = ANGLE_MIN
         widthSet = false
+        angleSet = false
         lastRawWidth = null
         lastRawAngle = null
         degraded = false
@@ -217,7 +232,7 @@ class ReadingcasementHost {
         state = CasementState(
             spec = CasementSpec(sashWidthDp = width, openAngleDeg = angle),
             ventilation = ventilation,
-            backlit = angle < BACKLIT_GATE,
+            backlit = angleSet && backlit,
         )
         return state
     }

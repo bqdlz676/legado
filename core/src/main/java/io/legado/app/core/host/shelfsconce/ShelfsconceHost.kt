@@ -72,6 +72,9 @@ class ShelfsconceHost {
     /** 灯数是否已设置；未设置落 Empty（判据⑥）。 */
     private var lampSet: Boolean = false
 
+    /** 书数是否已上报；补灯判定需两维齐套（判据④）。 */
+    private var bookSet: Boolean = false
+
     /** 当前归一后的灯数。 */
     private var lamp: Int = 0
 
@@ -113,18 +116,24 @@ class ShelfsconceHost {
 
         lamp = lampClamped
         lampSet = true
+        // 判据④：书数未上报时不据默认零值判补灯；齐套后按 false→true 跃迁落账一次。
+        val wasNeedMore = needMore
         recompute()
+        val needNow = bookSet && book > BOOK_MIN && coverage < NEED_MORE_THRESHOLD
+        needMore = needNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (needMore) {
+        if (needNow) {
             degraded = true
-            stats = stats.copy(needMoreCount = stats.needMoreCount + 1)
+            if (!wasNeedMore) {
+                stats = stats.copy(needMoreCount = stats.needMoreCount + 1)
+            }
         }
         lastMark = when {
             clamped -> ShelfsconceMark.CLAMPED
-            needMore -> ShelfsconceMark.NEED_MORE
+            needNow -> ShelfsconceMark.NEED_MORE
             book == BOOK_MIN -> ShelfsconceMark.FULL_COVER
             else -> ShelfsconceMark.PLAIN
         }
@@ -152,18 +161,25 @@ class ShelfsconceHost {
         }
 
         book = bookClamped
+        bookSet = true
+        // 判据④：只在 false→true 跃迁时落一次补灯账，重复落定事件不重复累计。
+        val wasNeedMore = needMore
         recompute()
+        val needNow = book > BOOK_MIN && coverage < NEED_MORE_THRESHOLD
+        needMore = needNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (needMore) {
+        if (needNow) {
             degraded = true
-            stats = stats.copy(needMoreCount = stats.needMoreCount + 1)
+            if (!wasNeedMore) {
+                stats = stats.copy(needMoreCount = stats.needMoreCount + 1)
+            }
         }
         lastMark = when {
             clamped -> ShelfsconceMark.CLAMPED
-            needMore -> ShelfsconceMark.NEED_MORE
+            needNow -> ShelfsconceMark.NEED_MORE
             book == BOOK_MIN -> ShelfsconceMark.FULL_COVER
             else -> ShelfsconceMark.PLAIN
         }
@@ -172,7 +188,7 @@ class ShelfsconceHost {
         return publish()
     }
 
-    /** 覆盖：书数为 0 记满覆盖；否则 灯数×25/书数 钳到 [0,1]；补灯 = 书数>0 且覆盖 <0.5（判据③④）。 */
+    /** 覆盖：书数为 0 记满覆盖；否则 灯数×25/书数 钳到 [0,1]（判据③）；补灯判定在两个 setter 内按齐套守卫落账（判据④）。 */
     private fun recompute() {
         coverage = if (book == BOOK_MIN) {
             COVER_MAX
@@ -180,11 +196,11 @@ class ShelfsconceHost {
             val raw = lamp.toFloat() * BOOK_PER_LAMP / book.toFloat()
             raw.coerceIn(0f, COVER_MAX)
         }
-        needMore = book > BOOK_MIN && coverage < NEED_MORE_THRESHOLD
     }
 
     private fun onReset(): SconceState {
         lampSet = false
+        bookSet = false
         lamp = 0
         book = 0
         coverage = 0f

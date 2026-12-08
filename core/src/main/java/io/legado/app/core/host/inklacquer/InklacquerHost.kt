@@ -78,6 +78,9 @@ class InklacquerHost {
     /** 涂层是否已设置；未设置落 Empty（判据⑥）。 */
     private var coatSet: Boolean = false
 
+    /** 水磨是否已上报；再磨判定需两维齐套（判据④）。 */
+    private var polishSet: Boolean = false
+
     /** 当前归一后的涂层数。 */
     private var coat: Int = 0
 
@@ -119,18 +122,24 @@ class InklacquerHost {
 
         coat = coatClamped
         coatSet = true
+        // 判据④：水磨未上报时不据默认零值判再磨；齐套后按 false→true 跃迁落账一次。
+        val wasPolish = polishAgain
         recompute()
+        val polishNow = polishSet && coat > COAT_MIN && sheen < POLISH_AGAIN_THRESHOLD
+        polishAgain = polishNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (polishAgain) {
+        if (polishNow) {
             degraded = true
-            stats = stats.copy(polishAgainCount = stats.polishAgainCount + 1)
+            if (!wasPolish) {
+                stats = stats.copy(polishAgainCount = stats.polishAgainCount + 1)
+            }
         }
         lastMark = when {
             clamped -> InklacquerMark.CLAMPED
-            polishAgain -> InklacquerMark.POLISH_AGAIN
+            polishNow -> InklacquerMark.POLISH_AGAIN
             else -> InklacquerMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -157,18 +166,25 @@ class InklacquerHost {
         }
 
         polish = polishClamped
+        polishSet = true
+        // 判据④：只在 false→true 跃迁时落一次坏账，重复落定事件不重复累计。
+        val wasPolish = polishAgain
         recompute()
+        val polishNow = coat > COAT_MIN && sheen < POLISH_AGAIN_THRESHOLD
+        polishAgain = polishNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (polishAgain) {
+        if (polishNow) {
             degraded = true
-            stats = stats.copy(polishAgainCount = stats.polishAgainCount + 1)
+            if (!wasPolish) {
+                stats = stats.copy(polishAgainCount = stats.polishAgainCount + 1)
+            }
         }
         lastMark = when {
             clamped -> InklacquerMark.CLAMPED
-            polishAgain -> InklacquerMark.POLISH_AGAIN
+            polishNow -> InklacquerMark.POLISH_AGAIN
             else -> InklacquerMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -176,16 +192,16 @@ class InklacquerHost {
         return publish()
     }
 
-    /** 面光 = 涂层×0.12 + 水磨/200×0.4，钳到 [0,1]；再磨 = 涂层>0 且面光 <0.75（判据③④）。 */
+    /** 面光 = 涂层×0.12 + 水磨/200×0.4，钳到 [0,1]（判据③）；再磨判定在两个 setter 内按齐套守卫落账（判据④）。 */
     private fun recompute() {
         val coatPart = coat.toFloat() * COAT_FACTOR
         val polishPart = polish.toFloat() / POLISH_DIV * POLISH_WEIGHT
         sheen = (coatPart + polishPart).coerceIn(0f, SHEEN_MAX)
-        polishAgain = coat > COAT_MIN && sheen < POLISH_AGAIN_THRESHOLD
     }
 
     private fun onReset(): LacquerState {
         coatSet = false
+        polishSet = false
         coat = 0
         polish = 0
         sheen = 0f

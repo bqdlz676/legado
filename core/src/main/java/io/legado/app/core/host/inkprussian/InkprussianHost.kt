@@ -137,17 +137,20 @@ class InkprussianHost {
         val clamped = raw < ACID_MIN || raw > ACID_MAX
         acid = raw.coerceIn(ACID_MIN, ACID_MAX)
         acidSet = true
-        val bronzing = acid > BRONZING_ABOVE
+        val wasBronzing = bronzingOf()
+        val bronzingNow = acid > BRONZING_ABOVE
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (bronzing) {
+        if (bronzingNow) {
             degraded = true
-            stats = stats.copy(bronzingCount = stats.bronzingCount + 1)
+            if (!wasBronzing) {
+                stats = stats.copy(bronzingCount = stats.bronzingCount + 1)
+            }
         }
         lastMark = when {
-            bronzing -> InkprussianMark.BRONZING
+            bronzingNow -> InkprussianMark.BRONZING
             clamped -> InkprussianMark.CLAMPED
             else -> InkprussianMark.PLAIN
         }

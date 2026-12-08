@@ -116,17 +116,23 @@ class ReadinglaconicumHost {
         chamberTemp = tempClamped
         tempSet = true
         recompute()
+        // 判据④：次维热源未上报时不据默认零值判焦脆；齐套后按 false→true 跃迁落账一次。
+        val wasBrittle = brittle
+        val brittleNow = sourcesSet && chamberTemp > BRITTLE_TEMP
+        brittle = brittleNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (brittle) {
+        if (brittleNow) {
             degraded = true
-            stats = stats.copy(brittleCount = stats.brittleCount + 1)
+            if (!wasBrittle) {
+                stats = stats.copy(brittleCount = stats.brittleCount + 1)
+            }
         }
         lastMark = when {
             clamped -> ReadinglaconicumMark.CLAMPED
-            brittle -> ReadinglaconicumMark.BRITTLE
+            brittleNow -> ReadinglaconicumMark.BRITTLE
             else -> ReadinglaconicumMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -155,17 +161,22 @@ class ReadinglaconicumHost {
         sources = sourcesClamped
         sourcesSet = true
         recompute()
+        val wasBrittle = brittle
+        val brittleNow = chamberTemp > BRITTLE_TEMP
+        brittle = brittleNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (brittle) {
+        if (brittleNow) {
             degraded = true
-            stats = stats.copy(brittleCount = stats.brittleCount + 1)
+            if (!wasBrittle) {
+                stats = stats.copy(brittleCount = stats.brittleCount + 1)
+            }
         }
         lastMark = when {
             clamped -> ReadinglaconicumMark.CLAMPED
-            brittle -> ReadinglaconicumMark.BRITTLE
+            brittleNow -> ReadinglaconicumMark.BRITTLE
             else -> ReadinglaconicumMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -178,7 +189,6 @@ class ReadinglaconicumHost {
         val raw = (TEMP_MAX.toFloat() - chamberTemp.toFloat()) / 100f * 0.4f +
             sources.toFloat() / 6f * 0.6f
         dryness = raw.coerceIn(0f, DRY_MAX)
-        brittle = chamberTemp > BRITTLE_TEMP
     }
 
     private fun onReset(): LaconicumState {

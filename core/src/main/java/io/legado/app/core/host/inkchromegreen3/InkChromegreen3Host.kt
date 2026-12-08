@@ -121,17 +121,22 @@ class InkChromegreen3Host {
         }
         frit = fritClamped
         fritSet = true
+        // 判据④：只在 false→true 跃迁时落一次坏账，重复落定事件不重复累计。
+        val wasMuddy = muddy
         recompute()
+        val muddyNow = muddy
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (muddy) {
+        if (muddyNow) {
             degraded = true
-            stats = stats.copy(muddyCount = stats.muddyCount + 1)
+            if (!wasMuddy) {
+                stats = stats.copy(muddyCount = stats.muddyCount + 1)
+            }
         }
         lastMark = when {
-            muddy -> Inkchromegreen3Mark.MUDDY
+            muddyNow -> Inkchromegreen3Mark.MUDDY
             clamped -> Inkchromegreen3Mark.CLAMPED
             else -> Inkchromegreen3Mark.PLAIN
         }
@@ -163,17 +168,22 @@ class InkChromegreen3Host {
         }
         chromium = chromClamped
         chromSet = true
+        // 判据④：只在 false→true 跃迁时落一次坏账，重复落定事件不重复累计。
+        val wasMuddy = muddy
         recompute()
+        val muddyNow = muddy
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (muddy) {
+        if (muddyNow) {
             degraded = true
-            stats = stats.copy(muddyCount = stats.muddyCount + 1)
+            if (!wasMuddy) {
+                stats = stats.copy(muddyCount = stats.muddyCount + 1)
+            }
         }
         lastMark = when {
-            muddy -> Inkchromegreen3Mark.MUDDY
+            muddyNow -> Inkchromegreen3Mark.MUDDY
             clamped -> Inkchromegreen3Mark.CLAMPED
             else -> Inkchromegreen3Mark.PLAIN
         }

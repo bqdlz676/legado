@@ -135,16 +135,22 @@ class Readingscalae2Host {
         rawRisers = n
         risersKnown = true
 
+        // 判据④：踏面未上报时不据默认零值判陡窄；齐套后按 false→true 跃迁落账一次。
+        val wasSteep = steep
         recomputeClimb()
+        val steepNow = treadKnown && tread < STEEP_BELOW
+        steep = steepNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = Readingscalae2Mark.CLAMPED
             }
-            steep -> {
+            steepNow -> {
                 degraded = true
-                stats = stats.copy(steepCount = stats.steepCount + 1)
+                if (!wasSteep) {
+                    stats = stats.copy(steepCount = stats.steepCount + 1)
+                }
                 lastMark = Readingscalae2Mark.STEEP
             }
             else -> lastMark = Readingscalae2Mark.PLAIN
@@ -176,17 +182,22 @@ class Readingscalae2Host {
         rawTread = n
         treadKnown = true
 
+        // 判据④：只在 false→true 跃迁时落一次陡窄账，重复落定事件不重复累计。
+        val wasSteep = steep
         recomputeClimb()
-        steep = tread < STEEP_BELOW
+        val steepNow = tread < STEEP_BELOW
+        steep = steepNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = Readingscalae2Mark.CLAMPED
             }
-            steep -> {
+            steepNow -> {
                 degraded = true
-                stats = stats.copy(steepCount = stats.steepCount + 1)
+                if (!wasSteep) {
+                    stats = stats.copy(steepCount = stats.steepCount + 1)
+                }
                 lastMark = Readingscalae2Mark.STEEP
             }
             else -> lastMark = Readingscalae2Mark.PLAIN

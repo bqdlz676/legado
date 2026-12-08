@@ -90,6 +90,9 @@ class ReadinggazophylaciumHost {
     /** 是否已设柜匣数（判据⑥ Empty 口径）。 */
     private var chestKnown: Boolean = false
 
+    /** 锁检次数是否已上报；失守判定需两维齐套（判据④）。 */
+    private var checkSet: Boolean = false
+
     /** 当前失守标记（快照回读）。 */
     private var breached: Boolean = false
 
@@ -133,18 +136,22 @@ class ReadinggazophylaciumHost {
         chests = n.coerceIn(CHEST_MIN, CHEST_MAX)
         rawChest = n
 
+        // 判据④：锁检未上报时不据默认零值判失守；齐套后按 false→true 跃迁落账一次。
+        val wasBreached = breached
         recomputeSafety()
-        // 锁检未设时不判失守：失守只在锁检已知语境下成立（判据④）。
-        breached = rawCheck != null && lockChecks < BREACH_CHECK_GATE
+        val breachedNow = checkSet && lockChecks < BREACH_CHECK_GATE
+        breached = breachedNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadinggazophylaciumMark.CLAMPED
             }
-            breached -> {
+            breachedNow -> {
                 degraded = true
-                stats = stats.copy(breachedCount = stats.breachedCount + 1)
+                if (!wasBreached) {
+                    stats = stats.copy(breachedCount = stats.breachedCount + 1)
+                }
                 lastMark = ReadinggazophylaciumMark.BREACHED
             }
             else -> lastMark = ReadinggazophylaciumMark.PLAIN
@@ -174,18 +181,24 @@ class ReadinggazophylaciumHost {
         val clamped = k < CHECK_MIN || k > CHECK_MAX
         lockChecks = k.coerceIn(CHECK_MIN, CHECK_MAX)
         rawCheck = k
+        checkSet = true
 
+        // 判据④：只在 false→true 跃迁时落一次失守账，重复落定事件不重复累计。
+        val wasBreached = breached
         recomputeSafety()
-        breached = lockChecks < BREACH_CHECK_GATE
+        val breachedNow = lockChecks < BREACH_CHECK_GATE
+        breached = breachedNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadinggazophylaciumMark.CLAMPED
             }
-            breached -> {
+            breachedNow -> {
                 degraded = true
-                stats = stats.copy(breachedCount = stats.breachedCount + 1)
+                if (!wasBreached) {
+                    stats = stats.copy(breachedCount = stats.breachedCount + 1)
+                }
                 lastMark = ReadinggazophylaciumMark.BREACHED
             }
             else -> lastMark = ReadinggazophylaciumMark.PLAIN
@@ -199,6 +212,7 @@ class ReadinggazophylaciumHost {
         chests = 0
         lockChecks = 0
         chestKnown = false
+        checkSet = false
         breached = false
         safety = 0f
         rawChest = null

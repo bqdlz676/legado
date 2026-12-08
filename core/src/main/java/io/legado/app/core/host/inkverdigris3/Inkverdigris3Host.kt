@@ -15,7 +15,8 @@ import io.legado.app.core.host.inkverdigris3.Verdigris3State
  * - ① tarnish 钳到 [0, 24]，越界计 clamped。
  * - ② copperRatio 钳到 [0, 1]，非有限浮点值（NaN / Inf）落 Failed 计 invalid。
  * - ③ green = min(1, 锈龄/24×0.55 + 铜占比×0.45)，再钳到 [0,1]。
- * - ④ copperRatio > 0.8f 时 crusty=true，计 crusty（0.8 不判）。
+ * - ④ copperRatio > 0.8f 时 crusty=true，计 crusty（0.8 不判）；结壳判定需铜占比
+ *   齐套，且只在 false→true 跃迁时落一次账，重复落定事件不重复累计。
  * - ⑤ 同锈龄同铜比重复下发幂等，计 idempotent，不改状态。
  * - ⑥ 四态 Ready / Degraded（clamped / crusty）/ Empty（未设锈龄）/ Failed。
  */
@@ -133,16 +134,21 @@ class Inkverdigris3Host {
         tarnishKnown = true
 
         recomputeGreen()
-        crusty = copper > CRUSTY_ABOVE
+        // 判据④：次维（铜占比）未上报时不据默认零值判结壳；齐套后按 false→true 跃迁落账一次。
+        val wasCrusty = crusty
+        val crustyNow = copperKnown && copper > CRUSTY_ABOVE
+        crusty = crustyNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = Inkverdigris3Mark.CLAMPED
             }
-            crusty -> {
+            crustyNow -> {
                 degraded = true
-                stats = stats.copy(crustyCount = stats.crustyCount + 1)
+                if (!wasCrusty) {
+                    stats = stats.copy(crustyCount = stats.crustyCount + 1)
+                }
                 lastMark = Inkverdigris3Mark.CRUSTY
             }
             else -> lastMark = Inkverdigris3Mark.PLAIN
@@ -178,16 +184,20 @@ class Inkverdigris3Host {
         copperKnown = true
 
         recomputeGreen()
-        crusty = copper > CRUSTY_ABOVE
+        val wasCrusty = crusty
+        val crustyNow = copper > CRUSTY_ABOVE
+        crusty = crustyNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = Inkverdigris3Mark.CLAMPED
             }
-            crusty -> {
+            crustyNow -> {
                 degraded = true
-                stats = stats.copy(crustyCount = stats.crustyCount + 1)
+                if (!wasCrusty) {
+                    stats = stats.copy(crustyCount = stats.crustyCount + 1)
+                }
                 lastMark = Inkverdigris3Mark.CRUSTY
             }
             else -> lastMark = Inkverdigris3Mark.PLAIN

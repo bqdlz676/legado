@@ -133,15 +133,21 @@ class Inkcobalt3Host {
         fritKnown = true
 
         recomputeRoyalBlue()
+        // 判据④：次维钴比未上报时不据默认零值判花斑；齐套后按 false→true 跃迁落账一次。
+        val wasStreaky = streaky
+        val streakyNow = cobaltKnown && cobalt > STREAKY_ABOVE
+        streaky = streakyNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = Inkcobalt3Mark.CLAMPED
             }
-            streaky -> {
+            streakyNow -> {
                 degraded = true
-                stats = stats.copy(streakyCount = stats.streakyCount + 1)
+                if (!wasStreaky) {
+                    stats = stats.copy(streakyCount = stats.streakyCount + 1)
+                }
                 lastMark = Inkcobalt3Mark.STREAKY
             }
             else -> lastMark = Inkcobalt3Mark.PLAIN
@@ -177,16 +183,20 @@ class Inkcobalt3Host {
         cobaltKnown = true
 
         recomputeRoyalBlue()
-        streaky = cobalt > STREAKY_ABOVE
+        val wasStreaky = streaky
+        val streakyNow = cobalt > STREAKY_ABOVE
+        streaky = streakyNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = Inkcobalt3Mark.CLAMPED
             }
-            streaky -> {
+            streakyNow -> {
                 degraded = true
-                stats = stats.copy(streakyCount = stats.streakyCount + 1)
+                if (!wasStreaky) {
+                    stats = stats.copy(streakyCount = stats.streakyCount + 1)
+                }
                 lastMark = Inkcobalt3Mark.STREAKY
             }
             else -> lastMark = Inkcobalt3Mark.PLAIN

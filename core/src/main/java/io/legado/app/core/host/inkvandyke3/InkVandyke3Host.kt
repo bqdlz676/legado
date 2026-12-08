@@ -137,6 +137,8 @@ class InkVandyke3Host {
         val clamped = raw < BITUMEN_MIN || raw > BITUMEN_MAX
         bitumen = raw.coerceIn(BITUMEN_MIN, BITUMEN_MAX)
         bitumenSet = true
+        // 判据④：只在 false→true 跃迁时落一次烟黑账，重复落定事件不重复累计。
+        val wasSooty = sootyOf()
         val sooty = bitumen > SOOTY_ABOVE
         if (clamped) {
             degraded = true
@@ -144,7 +146,9 @@ class InkVandyke3Host {
         }
         if (sooty) {
             degraded = true
-            stats = stats.copy(sootyCount = stats.sootyCount + 1)
+            if (!wasSooty) {
+                stats = stats.copy(sootyCount = stats.sootyCount + 1)
+            }
         }
         lastMark = when {
             sooty -> Inkvandyke3Mark.SOOTY

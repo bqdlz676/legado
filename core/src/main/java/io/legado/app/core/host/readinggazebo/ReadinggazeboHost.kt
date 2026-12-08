@@ -71,6 +71,9 @@ class ReadinggazeboHost {
     /** 是否已设亭宽（判据⑥ Empty 口径）。 */
     private var pavilionKnown: Boolean = false
 
+    /** 是否已设柱距；未设前穿风标记不按默认 0 误判（次维齐套守卫）。 */
+    private var postKnown: Boolean = false
+
     /** 当前通透度（快照回读）。 */
     private var openness: Float = 0f
 
@@ -120,15 +123,21 @@ class ReadinggazeboHost {
         rawPost = postSpacingDp
 
         recomputeOpenness()
+        // 判据④：柱距维未上报时不按默认零值复合误判穿风；齐套后按 false→true 跃迁落账一次。
+        val wasDrafty = drafty
+        val draftyNow = postKnown && openness > DRAFTY_THRESHOLD
+        drafty = draftyNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadinggazeboMark.CLAMPED
             }
-            drafty -> {
+            draftyNow -> {
                 degraded = true
-                stats = stats.copy(draftyCount = stats.draftyCount + 1)
+                if (!wasDrafty) {
+                    stats = stats.copy(draftyCount = stats.draftyCount + 1)
+                }
                 lastMark = ReadinggazeboMark.DRAFTY
             }
             else -> lastMark = ReadinggazeboMark.PLAIN
@@ -161,18 +170,24 @@ class ReadinggazeboHost {
 
         val clamped = d < POST_MIN || d > POST_MAX
         postSpacingDp = d.coerceIn(POST_MIN, POST_MAX)
+        postKnown = true
         rawPost = d
 
         recomputeOpenness()
+        val wasDrafty = drafty
+        val draftyNow = openness > DRAFTY_THRESHOLD
+        drafty = draftyNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadinggazeboMark.CLAMPED
             }
-            drafty -> {
+            draftyNow -> {
                 degraded = true
-                stats = stats.copy(draftyCount = stats.draftyCount + 1)
+                if (!wasDrafty) {
+                    stats = stats.copy(draftyCount = stats.draftyCount + 1)
+                }
                 lastMark = ReadinggazeboMark.DRAFTY
             }
             else -> lastMark = ReadinggazeboMark.PLAIN
@@ -186,6 +201,7 @@ class ReadinggazeboHost {
         pavilionDp = 0f
         postSpacingDp = 0f
         pavilionKnown = false
+        postKnown = false
         openness = 0f
         drafty = false
         rawPavilion = null
@@ -201,7 +217,6 @@ class ReadinggazeboHost {
     private fun recomputeOpenness() {
         val rawOpenness = (pavilionDp - postSpacingDp) / pavilionDp
         openness = rawOpenness.coerceIn(0f, 1f)
-        drafty = openness > DRAFTY_THRESHOLD
     }
 
     private fun refreshStage() {

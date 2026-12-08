@@ -137,11 +137,21 @@ class Shelfanthemion5Host {
         rawPetals = n
         petalsKnown = true
 
+        // 判据④：棱线未上报时不据默认零值判蜡亮；齐套后按 false→true 跃迁落账一次。
+        val wasWaxy = waxy
         recomputeBloom()
+        val waxyNow = ridgeKnown && ridge > WAXY_ABOVE
+        waxy = waxyNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
             lastMark = Shelfanthemion5Mark.CLAMPED
+        } else if (waxyNow) {
+            degraded = true
+            if (!wasWaxy) {
+                stats = stats.copy(waxyCount = stats.waxyCount + 1)
+            }
+            lastMark = Shelfanthemion5Mark.WAXY
         } else {
             lastMark = Shelfanthemion5Mark.PLAIN
         }
@@ -172,17 +182,22 @@ class Shelfanthemion5Host {
         rawRidge = mm
         ridgeKnown = true
 
+        // 判据④：只在 false→true 跃迁时落一次蜡亮账，重复落定事件不重复累计。
+        val wasWaxy = waxy
         recomputeBloom()
-        waxy = ridge > WAXY_ABOVE
+        val waxyNow = ridge > WAXY_ABOVE
+        waxy = waxyNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = Shelfanthemion5Mark.CLAMPED
             }
-            waxy -> {
+            waxyNow -> {
                 degraded = true
-                stats = stats.copy(waxyCount = stats.waxyCount + 1)
+                if (!wasWaxy) {
+                    stats = stats.copy(waxyCount = stats.waxyCount + 1)
+                }
                 lastMark = Shelfanthemion5Mark.WAXY
             }
             else -> lastMark = Shelfanthemion5Mark.PLAIN

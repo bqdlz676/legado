@@ -15,7 +15,8 @@ import io.legado.app.core.host.shelfpluteus.ShelfpluteusStats
  * - ① shelfMm 钳到 [200, 1600]，越界计 clamped。
  * - ② brackets 钳到 [2, 8]，越界计 clamped。
  * - ③ rigidity = (1600−板长)/1400×0.6 + 托架/8×0.4，取 min(1) 后钳到 [0,1]。
- * - ④ shelfMm > 1200 时 sagging=true，计 sagging。
+ * - ④ shelfMm > 1200 时 sagging=true，计 sagging；只在 false→true 跃迁时落一次账，
+ *   重复落定事件不重复累计。
  * - ⑤ 同板长 / 托架数重复下发幂等，计 idempotent，不改状态。
  * - ⑥ 四态 Ready / Degraded（clamped / sagging）/ Empty（未设板长）/ Failed。
  */
@@ -89,6 +90,9 @@ class ShelfpluteusHost {
     /** 托架数是否已设过；用于区分首次下发与同值幂等。 */
     private var bracketsSet: Boolean = false
 
+    /** 当前下弯标记（快照回读）。 */
+    private var sagging: Boolean = false
+
     /** 降级置位：发生过 clamped / sagging 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -116,14 +120,18 @@ class ShelfpluteusHost {
         val clamped = raw < SHELF_MIN || raw > SHELF_MAX
         shelf = raw.coerceIn(SHELF_MIN, SHELF_MAX)
         shelfSet = true
-        val sagging = shelf!! > SAGGING_ABOVE
+        // 判据④：下弯只在 false→true 跃迁时落一次账，重复落定事件不重复累计。
+        val wasSagging = sagging
+        sagging = (shelf ?: 0) > SAGGING_ABOVE
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
         if (sagging) {
             degraded = true
-            stats = stats.copy(saggingCount = stats.saggingCount + 1)
+            if (!wasSagging) {
+                stats = stats.copy(saggingCount = stats.saggingCount + 1)
+            }
         }
         lastMark = when {
             sagging -> PluteusMark.SAGGING
@@ -151,6 +159,7 @@ class ShelfpluteusHost {
         val clamped = raw < BRACKET_MIN || raw > BRACKET_MAX
         brackets = raw.coerceIn(BRACKET_MIN, BRACKET_MAX)
         bracketsSet = true
+        sagging = (shelf ?: 0) > SAGGING_ABOVE
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
@@ -166,6 +175,7 @@ class ShelfpluteusHost {
         brackets = 0
         shelfSet = false
         bracketsSet = false
+        sagging = false
         degraded = false
         reason = null
         stage = PluteusStage.Empty
@@ -180,9 +190,6 @@ class ShelfpluteusHost {
         val raw = minOf(1f, shelfPart + bracketPart)
         return raw.coerceIn(0f, 1f)
     }
-
-    /** 下弯：板长严格大于 1200（判据④）。 */
-    private fun saggingOf(): Boolean = (shelf ?: 0) > SAGGING_ABOVE
 
     private fun refreshStage() {
         if (stage == PluteusStage.Failed) {
@@ -210,7 +217,7 @@ class ShelfpluteusHost {
 
     private fun publish(): PluteusState {
         val spec = PluteusSpec(shelfMm = shelf ?: 0, brackets = brackets)
-        state = PluteusState(spec = spec, rigidity = rigidityOf(), sagging = saggingOf())
+        state = PluteusState(spec = spec, rigidity = rigidityOf(), sagging = shelfSet && sagging)
         return state
     }
 }

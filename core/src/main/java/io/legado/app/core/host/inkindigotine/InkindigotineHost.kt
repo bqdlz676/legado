@@ -171,16 +171,20 @@ class InkindigotineHost {
         rawVat = v
 
         recomputeDepth()
-        greyed = vat < GREY_GATE
+        val wasGreyed = greyed
+        val greyedNow = vat < GREY_GATE
+        greyed = greyedNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkindigotineMark.CLAMPED
             }
-            greyed -> {
+            greyedNow -> {
                 degraded = true
-                stats = stats.copy(greyedCount = stats.greyedCount + 1)
+                if (!wasGreyed) {
+                    stats = stats.copy(greyedCount = stats.greyedCount + 1)
+                }
                 lastMark = InkindigotineMark.GREYED
             }
             else -> lastMark = InkindigotineMark.PLAIN

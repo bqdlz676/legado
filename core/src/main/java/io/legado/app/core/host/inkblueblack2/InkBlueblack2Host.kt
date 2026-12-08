@@ -134,6 +134,7 @@ class InkBlueblack2Host {
             refreshStage()
             return publish()
         }
+        val wasMurky = indigoSet && indigo > MUDDY_ABOVE
         val clamped = raw < INDIGO_MIN || raw > INDIGO_MAX
         indigo = raw.coerceIn(INDIGO_MIN, INDIGO_MAX)
         indigoSet = true
@@ -142,7 +143,7 @@ class InkBlueblack2Host {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (muddy) {
+        if (muddy && !wasMurky) {
             degraded = true
             stats = stats.copy(muddyCount = stats.muddyCount + 1)
         }

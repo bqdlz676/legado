@@ -131,16 +131,22 @@ class InkcedarHost {
         rawTwist = n
 
         recomputeAntiquity()
-        rigid = antiquity < RIGID_GATE
+        // 判据④（空维度豁免 + 跃迁落账）：墨积维未设时扭势事件不得按默认零值复合误判僵硬；
+        // 仅在 false→true 跃迁时计一次 rigidCount，同态重复落定不双计，恢复后再转坏可再计一次。
+        val wasRigid = rigid
+        val rigidNow = rawAcc != null && antiquity < RIGID_GATE
+        rigid = rigidNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkcedarMark.CLAMPED
             }
-            rigid -> {
+            rigidNow -> {
                 degraded = true
-                stats = stats.copy(rigidCount = stats.rigidCount + 1)
+                if (!wasRigid) {
+                    stats = stats.copy(rigidCount = stats.rigidCount + 1)
+                }
                 lastMark = InkcedarMark.RIGID
             }
             else -> lastMark = InkcedarMark.PLAIN
@@ -176,16 +182,20 @@ class InkcedarHost {
         rawAcc = a
 
         recomputeAntiquity()
-        rigid = antiquity < RIGID_GATE
+        val wasRigid = rigid
+        val rigidNow = antiquity < RIGID_GATE
+        rigid = rigidNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkcedarMark.CLAMPED
             }
-            rigid -> {
+            rigidNow -> {
                 degraded = true
-                stats = stats.copy(rigidCount = stats.rigidCount + 1)
+                if (!wasRigid) {
+                    stats = stats.copy(rigidCount = stats.rigidCount + 1)
+                }
                 lastMark = InkcedarMark.RIGID
             }
             else -> lastMark = InkcedarMark.PLAIN

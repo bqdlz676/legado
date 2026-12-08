@@ -69,6 +69,9 @@ class ReadinglintelHost {
     /** 楣高是否已设置；未设置落 Empty（判据⑥）。 */
     private var lintelSet: Boolean = false
 
+    /** 书高是否已设置；未设前调整标记不按默认 0 误判（次维齐套守卫）。 */
+    private var bookSet: Boolean = false
+
     /** 当前归一后的楣高（dp）。 */
     private var lintel: Float = 0f
 
@@ -114,18 +117,24 @@ class ReadinglintelHost {
 
         lintel = lintelClamped
         lintelSet = true
+        val wasAdjust = adjust
         recompute()
+        // 判据④：书高维未上报时不按默认零值复合误判需调整；齐套后按 false→true 跃迁落账一次。
+        val adjustNow = bookSet && clearance < ADJUST_THRESHOLD
+        adjust = adjustNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (adjust) {
+        if (adjustNow) {
             degraded = true
-            stats = stats.copy(adjustCount = stats.adjustCount + 1)
+            if (!wasAdjust) {
+                stats = stats.copy(adjustCount = stats.adjustCount + 1)
+            }
         }
         lastMark = when {
             clamped -> ReadinglintelMark.CLAMPED
-            adjust -> ReadinglintelMark.ADJUST
+            adjustNow -> ReadinglintelMark.ADJUST
             else -> ReadinglintelMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -156,18 +165,24 @@ class ReadinglintelHost {
         }
 
         book = bookClamped
+        bookSet = true
+        val wasAdjust = adjust
         recompute()
+        val adjustNow = clearance < ADJUST_THRESHOLD
+        adjust = adjustNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (adjust) {
+        if (adjustNow) {
             degraded = true
-            stats = stats.copy(adjustCount = stats.adjustCount + 1)
+            if (!wasAdjust) {
+                stats = stats.copy(adjustCount = stats.adjustCount + 1)
+            }
         }
         lastMark = when {
             clamped -> ReadinglintelMark.CLAMPED
-            adjust -> ReadinglintelMark.ADJUST
+            adjustNow -> ReadinglintelMark.ADJUST
             else -> ReadinglintelMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -186,6 +201,7 @@ class ReadinglintelHost {
         lintelSet = false
         lintel = 0f
         book = 0f
+        bookSet = false
         clearance = 0f
         adjust = false
         degraded = false

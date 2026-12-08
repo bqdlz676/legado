@@ -90,6 +90,9 @@ class ReadingstoaHost {
     /** 是否已设开间数（判据⑥ Empty 口径）。 */
     private var baysKnown: Boolean = false
 
+    /** 是否已设檐高；闷热判定需两维齐套（判据④）。 */
+    private var eaveSet: Boolean = false
+
     /** 当前闷热标记（快照回读）。 */
     private var stuffy: Boolean = false
 
@@ -134,17 +137,21 @@ class ReadingstoaHost {
         rawBays = n
 
         recomputeShadeWalk()
-        // 闷热由檐高闸门判定：开间事件只回读快照标记，不重复累计闷热计数，避免同态双计。
-        stuffy = eave < STUFFY_GATE
+        // 判据④：次维檐高未上报时不据默认零值判闷热；齐套后按 false→true 跃迁落账一次。
+        val wasStuffy = stuffy
+        val stuffyNow = eaveSet && eave < STUFFY_GATE
+        stuffy = stuffyNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingstoaMark.CLAMPED
             }
-            stuffy -> {
+            stuffyNow -> {
                 degraded = true
-                stats = stats.copy(stuffyCount = stats.stuffyCount + 1)
+                if (!wasStuffy) {
+                    stats = stats.copy(stuffyCount = stats.stuffyCount + 1)
+                }
                 lastMark = ReadingstoaMark.STUFFY
             }
             else -> lastMark = ReadingstoaMark.PLAIN
@@ -173,19 +180,24 @@ class ReadingstoaHost {
 
         val clamped = v < EAVE_MIN || v > EAVE_MAX
         eave = v.coerceIn(EAVE_MIN, EAVE_MAX)
+        eaveSet = true
         rawEave = v
 
         recomputeShadeWalk()
-        stuffy = eave < STUFFY_GATE
+        val wasStuffy = stuffy
+        val stuffyNow = eave < STUFFY_GATE
+        stuffy = stuffyNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingstoaMark.CLAMPED
             }
-            stuffy -> {
+            stuffyNow -> {
                 degraded = true
-                stats = stats.copy(stuffyCount = stats.stuffyCount + 1)
+                if (!wasStuffy) {
+                    stats = stats.copy(stuffyCount = stats.stuffyCount + 1)
+                }
                 lastMark = ReadingstoaMark.STUFFY
             }
             else -> lastMark = ReadingstoaMark.PLAIN
@@ -207,6 +219,7 @@ class ReadingstoaHost {
         bays = BAY_MIN
         eave = EAVE_MIN
         baysKnown = false
+        eaveSet = false
         stuffy = false
         shadeWalk = 0f
         rawBays = null

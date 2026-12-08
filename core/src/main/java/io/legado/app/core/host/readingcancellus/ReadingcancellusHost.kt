@@ -76,6 +76,9 @@ class ReadingcancellusHost {
     /** 是否已设格数（判据⑥ Empty 口径）。 */
     private var cellsKnown: Boolean = false
 
+    /** 是否已设透光率；憋闷判定需两维齐套（判据④）。 */
+    private var lightSet: Boolean = false
+
     /** 当前憋闷标记（快照回读）。 */
     private var stuffy: Boolean = false
 
@@ -120,16 +123,21 @@ class ReadingcancellusHost {
         cellsKnown = true
 
         recomputeClarity()
-        stuffy = clarity < STUFFY_GATE
+        // 判据④：次维透光未上报时不据默认零值判憋闷；齐套后按 false→true 跃迁落账一次。
+        val wasStuffy = stuffy
+        val stuffyNow = lightSet && clarity < STUFFY_GATE
+        stuffy = stuffyNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingcancellusMark.CLAMPED
             }
-            stuffy -> {
+            stuffyNow -> {
                 degraded = true
-                stats = stats.copy(stuffyCount = stats.stuffyCount + 1)
+                if (!wasStuffy) {
+                    stats = stats.copy(stuffyCount = stats.stuffyCount + 1)
+                }
                 lastMark = ReadingcancellusMark.STUFFY
             }
             else -> lastMark = ReadingcancellusMark.PLAIN
@@ -158,19 +166,24 @@ class ReadingcancellusHost {
 
         val clamped = pct < LIGHT_MIN || pct > LIGHT_MAX
         light = pct.coerceIn(LIGHT_MIN, LIGHT_MAX)
+        lightSet = true
         rawLight = pct
 
         recomputeClarity()
-        stuffy = clarity < STUFFY_GATE
+        val wasStuffy = stuffy
+        val stuffyNow = clarity < STUFFY_GATE
+        stuffy = stuffyNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingcancellusMark.CLAMPED
             }
-            stuffy -> {
+            stuffyNow -> {
                 degraded = true
-                stats = stats.copy(stuffyCount = stats.stuffyCount + 1)
+                if (!wasStuffy) {
+                    stats = stats.copy(stuffyCount = stats.stuffyCount + 1)
+                }
                 lastMark = ReadingcancellusMark.STUFFY
             }
             else -> lastMark = ReadingcancellusMark.PLAIN
@@ -191,6 +204,7 @@ class ReadingcancellusHost {
         cells = CELL_MIN
         light = LIGHT_MIN
         cellsKnown = false
+        lightSet = false
         stuffy = false
         clarity = 0f
         rawCells = null

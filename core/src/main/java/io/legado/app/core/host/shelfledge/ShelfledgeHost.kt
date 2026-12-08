@@ -16,7 +16,8 @@ import kotlin.math.min
  * - ① stripThickMm 钳到 [0.5, 6] mm，计 clamped。
  * - ② bookWidthMm 钳到 [80, 400] mm，计 clamped。
  * - ③ holdRate = min(1, stripThickMm / bookWidthMm × 60)，钳到 [0, 1]。
- * - ④ holdRate < 0.08 时 sags=true，计 sags。
+ * - ④ holdRate < 0.08 时 sags=true，计 sags；塌边判定需两维齐套，且只在 false→true
+ *   跃迁时落一次账，重复落定事件不重复累计。
  * - ⑤ 同厚同宽幂等，计 idempotent。
  * - ⑥ Ready / Degraded（clamped / sags）/ Empty（未设压条）/ Failed。
  */
@@ -126,16 +127,21 @@ class ShelfledgeHost {
         rawStrip = mm
 
         recomputeHoldRate()
-        sags = holdRate < SAG_RATE
+        // 判据④：次维（书宽）未上报时不据默认零值判塌边；齐套后按 false→true 跃迁落账一次。
+        val wasSags = sags
+        val sagsNow = rawWidth != null && holdRate < SAG_RATE
+        sags = sagsNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfledgeMark.CLAMPED
             }
-            sags -> {
+            sagsNow -> {
                 degraded = true
-                stats = stats.copy(sagCount = stats.sagCount + 1)
+                if (!wasSags) {
+                    stats = stats.copy(sagCount = stats.sagCount + 1)
+                }
                 lastMark = ShelfledgeMark.SAG
             }
             else -> lastMark = ShelfledgeMark.PLAIN
@@ -171,16 +177,20 @@ class ShelfledgeHost {
         rawWidth = mm
 
         recomputeHoldRate()
-        sags = holdRate < SAG_RATE
+        val wasSags = sags
+        val sagsNow = holdRate < SAG_RATE
+        sags = sagsNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfledgeMark.CLAMPED
             }
-            sags -> {
+            sagsNow -> {
                 degraded = true
-                stats = stats.copy(sagCount = stats.sagCount + 1)
+                if (!wasSags) {
+                    stats = stats.copy(sagCount = stats.sagCount + 1)
+                }
                 lastMark = ShelfledgeMark.SAG
             }
             else -> lastMark = ShelfledgeMark.PLAIN

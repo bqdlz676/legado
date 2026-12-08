@@ -78,6 +78,9 @@ class InkmassicotHost {
     /** 是否已设氧化铅（判据⑥ Empty 口径）。 */
     private var oxideKnown: Boolean = false
 
+    /** 是否已设遍数；未设前结块标记不按默认 0 误判（次维齐套守卫）。 */
+    private var passesKnown: Boolean = false
+
     /** 当前结块标记（快照回读）。 */
     private var clumped: Boolean = false
 
@@ -127,16 +130,21 @@ class InkmassicotHost {
         rawPasses = passes
 
         recomputeCoverage()
-        clumped = passes < CLUMP_GATE
+        // 判据④：遍数维未上报时不按默认零值判结块；齐套后按 false→true 跃迁落账一次。
+        val wasClumped = clumped
+        val clumpedNow = passesKnown && passes < CLUMP_GATE
+        clumped = clumpedNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkmassicotMark.CLAMPED
             }
-            clumped -> {
+            clumpedNow -> {
                 degraded = true
-                stats = stats.copy(clumpedCount = stats.clumpedCount + 1)
+                if (!wasClumped) {
+                    stats = stats.copy(clumpedCount = stats.clumpedCount + 1)
+                }
                 lastMark = InkmassicotMark.CLUMPED
             }
             else -> lastMark = InkmassicotMark.PLAIN
@@ -165,20 +173,25 @@ class InkmassicotHost {
 
         val clamped = n < PASSES_MIN || n > PASSES_MAX
         passes = n.coerceIn(PASSES_MIN, PASSES_MAX)
+        passesKnown = true
         rawPasses = n
         rawOxide = oxide
 
         recomputeCoverage()
-        clumped = passes < CLUMP_GATE
+        val wasClumped = clumped
+        val clumpedNow = passes < CLUMP_GATE
+        clumped = clumpedNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkmassicotMark.CLAMPED
             }
-            clumped -> {
+            clumpedNow -> {
                 degraded = true
-                stats = stats.copy(clumpedCount = stats.clumpedCount + 1)
+                if (!wasClumped) {
+                    stats = stats.copy(clumpedCount = stats.clumpedCount + 1)
+                }
                 lastMark = InkmassicotMark.CLUMPED
             }
             else -> lastMark = InkmassicotMark.PLAIN
@@ -192,6 +205,7 @@ class InkmassicotHost {
         oxide = 0f
         passes = 0
         oxideKnown = false
+        passesKnown = false
         clumped = false
         coverage = 0f
         rawOxide = null

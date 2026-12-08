@@ -90,6 +90,9 @@ class ReadingodeonHost {
     /** 是否已设包厢层数（判据⑥ Empty 口径）。 */
     private var tiersKnown: Boolean = false
 
+    /** 开口宽度是否已上报；混响判定需两维齐套（判据④）。 */
+    private var widthSet: Boolean = false
+
     /** 当前混响标记（快照回读）。 */
     private var reverberant: Boolean = false
 
@@ -133,18 +136,22 @@ class ReadingodeonHost {
         tiers = n.coerceIn(TIER_MIN, TIER_MAX)
         rawTiers = n
 
+        // 判据④：开口宽度未上报时不据默认零值判混响；齐套后按 false→true 跃迁落账一次。
+        val wasReverb = reverberant
         recomputeWrap()
-        // 混响由开口宽度闸门判定：层数事件只回读快照标记，不重复累计混响计数，避免同态双计。
-        reverberant = width > REVERB_GATE
+        val reverbNow = widthSet && width > REVERB_GATE
+        reverberant = reverbNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingodeonMark.CLAMPED
             }
-            reverberant -> {
+            reverbNow -> {
                 degraded = true
-                stats = stats.copy(reverberantCount = stats.reverberantCount + 1)
+                if (!wasReverb) {
+                    stats = stats.copy(reverberantCount = stats.reverberantCount + 1)
+                }
                 lastMark = ReadingodeonMark.REVERBERANT
             }
             else -> lastMark = ReadingodeonMark.PLAIN
@@ -174,18 +181,24 @@ class ReadingodeonHost {
         val clamped = v < WIDTH_MIN || v > WIDTH_MAX
         width = v.coerceIn(WIDTH_MIN, WIDTH_MAX)
         rawWidth = v
+        widthSet = true
 
+        // 判据④：只在 false→true 跃迁时落一次混响账，重复落定事件不重复累计。
+        val wasReverb = reverberant
         recomputeWrap()
-        reverberant = width > REVERB_GATE
+        val reverbNow = width > REVERB_GATE
+        reverberant = reverbNow
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingodeonMark.CLAMPED
             }
-            reverberant -> {
+            reverbNow -> {
                 degraded = true
-                stats = stats.copy(reverberantCount = stats.reverberantCount + 1)
+                if (!wasReverb) {
+                    stats = stats.copy(reverberantCount = stats.reverberantCount + 1)
+                }
                 lastMark = ReadingodeonMark.REVERBERANT
             }
             else -> lastMark = ReadingodeonMark.PLAIN
@@ -207,6 +220,7 @@ class ReadingodeonHost {
         tiers = TIER_MIN
         width = WIDTH_MIN
         tiersKnown = false
+        widthSet = false
         reverberant = false
         wrap = 0f
         rawTiers = null
