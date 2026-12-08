@@ -161,4 +161,24 @@ class ShelfanconHostTest {
         val expected = 10f / 400f * 0.6f
         assertEquals(expected, h.state.cantilever, 1e-4f)
     }
+
+    // 主路径：托臂长等于下限 10 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `arm equal lower bound clamps neither`() {
+        val h = ShelfanconHost()
+        h.dispatch(ShelfanconEvent.SetArm(10))
+        assertEquals(10, h.state.spec.armLengthMm)
+        assertEquals(ShelfanconMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：涡卷圈数等于上限 6 不钳制，不计 clamped。
+    @Test
+    fun `turns equal upper bound clamps neither`() {
+        val h = ShelfanconHost()
+        h.dispatch(ShelfanconEvent.SetArm(120))
+        h.dispatch(ShelfanconEvent.SetTurns(6))
+        assertEquals(6, h.state.spec.voluteTurns)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }
