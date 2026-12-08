@@ -119,12 +119,20 @@ class ColumnHost {
     companion object {
         /** 空基线宿主。 */
         val Empty = ColumnHost()
-    }
 
-    private val COLUMNS_MIN: Int = 0
-    private val COLUMNS_MAX: Int = 20
-    private val SPAN_MIN: Int = 0
-    private val SPAN_MAX: Int = 12
-    private val HALL_FLAG: Int = 15
-    private val AIRY_FLAG: Int = 9
+        // 为什么放在 companion：const 只允许顶层/命名对象/companion，类体实例属性不能加 const；
+        // 这些是编译期边界常量，不随实例变化，收敛到 companion 既合法又不重复建字段。
+        /** 柱列数区间下界。 */
+        private const val COLUMNS_MIN: Int = 0
+        /** 柱列数区间上界。 */
+        private const val COLUMNS_MAX: Int = 20
+        /** 开间跨度区间下界。 */
+        private const val SPAN_MIN: Int = 0
+        /** 开间跨度区间上界。 */
+        private const val SPAN_MAX: Int = 12
+        /** 通高厅堂判定线：columns >= 15 置 hall（latch）。 */
+        private const val HALL_FLAG: Int = 15
+        /** 通透判定线：span >= 9 置 airy。 */
+        private const val AIRY_FLAG: Int = 9
+    }
 }
