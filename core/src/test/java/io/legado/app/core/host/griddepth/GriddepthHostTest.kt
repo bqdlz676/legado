@@ -188,4 +188,29 @@ class GriddepthHostTest {
         assertEquals(4, spec.depth)
         assertEquals(12, spec.paper)
     }
+
+    // 边界 · 纸厚极薄时建议压深回落到下限一。
+    @Test
+    fun `suggested depth floors to one on thin paper`() {
+        val h = GriddepthHost()
+        h.dispatch(GriddepthEvent.SetDepth(0))
+        h.dispatch(GriddepthEvent.SetPaper(1))
+        assertEquals(0, h.state.threshold)
+        assertEquals(1, h.state.suggestedDepth)
+        assertEquals(1, h.state.remaining)
+    }
+
+    @Test
+    fun `安全压穿穿透分项计数回查`() {
+        val h = GriddepthHost()
+        h.dispatch(GriddepthEvent.SetDepth(2))
+        h.dispatch(GriddepthEvent.SetPaper(10))
+        h.dispatch(GriddepthEvent.SetDepth(9))
+        h.dispatch(GriddepthEvent.SetPaper(10))
+        h.dispatch(GriddepthEvent.SetDepth(12))
+        h.dispatch(GriddepthEvent.SetPaper(10))
+        assertEquals(1, h.stats.safeCount)
+        assertEquals(1, h.stats.piercedCount)
+        assertEquals(1, h.stats.failedCount)
+    }
 }

@@ -183,4 +183,27 @@ class GridshiftHostTest {
         assertEquals(3, spec.thickness)
         assertEquals(15, spec.side)
     }
+
+    // 边界 · 内径恰为一不被格线相吞。
+    @Test
+    fun `inner exactly one not overlap`() {
+        val h = GridshiftHost()
+        h.dispatch(GridshiftEvent.SetThickness(2))
+        h.dispatch(GridshiftEvent.SetSide(5))
+        assertEquals(1, h.state.inner)
+        assertFalse(h.state.overlap)
+    }
+
+    @Test
+    fun `清爽糊格相吞分项计数回查`() {
+        val h = GridshiftHost()
+        h.dispatch(GridshiftEvent.SetThickness(2))
+        h.dispatch(GridshiftEvent.SetSide(12))
+        h.dispatch(GridshiftEvent.SetThickness(5))
+        h.dispatch(GridshiftEvent.SetSide(12))
+        h.dispatch(GridshiftEvent.SetSide(0))
+        assertEquals(1, h.stats.cleanCount)
+        assertEquals(1, h.stats.smudgedCount)
+        assertEquals(1, h.stats.failedCount)
+    }
 }
