@@ -285,10 +285,10 @@ class CatalogIndex internal constructor(
         val scanned = scannedBuckets(centerRa, half, decLo, decHi)
         val (matched, matchedBuckets) = matchIn(scanned, centerRa, decLo, decHi, half, magLimit)
 
-        matched.sortWith(compareBy({ it.magnitude }, { it.id }))
+        val ordered = matched.sortedWith(compareBy({ it.magnitude }, { it.id }))
         return StarCatalogIndex.QueryVerdict.Hit(
             StarCatalogIndex.QueryResult(
-                entries = matched,
+                entries = ordered,
                 scannedBuckets = scanned.size,
                 matchedBuckets = matchedBuckets.size,
             ),
