@@ -32,7 +32,7 @@ class Shelfsima2HostTest {
         h.dispatch(Shelfsima2Event.SetLift(45))
         assertEquals(Shelfsima2Stage.Ready, h.stage)
         assertEquals(45, h.state.spec.liftMm)
-        assertEquals(0f, h.state.spec.overhangMm)
+        assertEquals(0, h.state.spec.overhangMm)
         // 45/90×0.6 = 0.3，出挑未设项为 0。
         assertEquals(0.3f, h.state.softness, 1e-4f)
         assertFalse(h.state.harsh)

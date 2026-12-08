@@ -111,14 +111,15 @@ class ShelfbookendHost {
             if (rawT < THICK_MIN || rawT > THICK_MAX) {
                 clamped += 1
             }
+            // 总厚按钳后值累计；落挡段累计按原始厚度（判据③④），二者口径分离。
             total += t
             val positionBefore = acc
-            acc += t
+            acc += rawT
             if (acc > MAX_TOTAL) {
                 val rawTilt = TILT_MAX * (1f - positionBefore / MAX_TOTAL)
                 val tilt = rawTilt.coerceIn(TILT_MIN, TILT_MAX)
                 placed.add(BookendSpec(afterBook = index, tilt = tilt))
-                acc = t
+                acc = rawT
             }
         }
 

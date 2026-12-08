@@ -67,7 +67,7 @@ class TocSearchHost {
     private fun onSearch(kw: String): TocSearchState {
         state = state.copy(keyword = kw.trim())
         refilter()
-        stats = stats.copy(hitCount = stats.hitCount + state.matched.size)
+        stats = stats.copy(hitCount = stats.hitCount + 1)
         lastMark = TocSearchMark.PLAIN
         lastHint = null
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -95,6 +95,7 @@ class TocSearchHost {
             lastHint = null
             stats = stats.copy(successCount = stats.successCount + 1)
         }
+        recomputeStage()
         return state
     }
 
@@ -118,6 +119,7 @@ class TocSearchHost {
             lastHint = null
             stats = stats.copy(successCount = stats.successCount + 1)
         }
+        recomputeStage()
         return state
     }
 

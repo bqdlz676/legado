@@ -62,8 +62,9 @@ class ReadingSessionTest {
     @Test
     fun `seek 越界章号偏移夹到合法位置`() {
         val pos = newSession().seek(-5, 999)
-        assertEquals(2, pos.chapterIndex)
-        assertEquals(15, pos.charOffset)
+        // 章号夹到 [0, lastIndex]：负章号贴到首章；偏移夹到首章长度 10（normalized 契约）。
+        assertEquals(0, pos.chapterIndex)
+        assertEquals(10, pos.charOffset)
     }
 
     @Test

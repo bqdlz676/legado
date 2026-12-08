@@ -134,6 +134,7 @@ class ShelfplumbHost {
         rawDeviation = d
         rawHeight = columnHeightMm
 
+        val wasCorrection = needsCorrection
         recomputeVerticality()
         needsCorrection = verticality < CORRECTION_THRESHOLD
         when {
@@ -142,11 +143,12 @@ class ShelfplumbHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfplumbMark.CLAMPED
             }
-            needsCorrection -> {
+            needsCorrection && !wasCorrection -> {
                 degraded = true
                 stats = stats.copy(needsCorrectionCount = stats.needsCorrectionCount + 1)
                 lastMark = ShelfplumbMark.NEEDS_CORRECTION
             }
+            needsCorrection -> lastMark = ShelfplumbMark.NEEDS_CORRECTION
             else -> lastMark = ShelfplumbMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -175,6 +177,7 @@ class ShelfplumbHost {
         columnHeightMm = h.coerceIn(HEIGHT_MIN, HEIGHT_MAX)
         rawHeight = h
 
+        val wasCorrection = needsCorrection
         recomputeVerticality()
         needsCorrection = verticality < CORRECTION_THRESHOLD
         when {
@@ -183,11 +186,12 @@ class ShelfplumbHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfplumbMark.CLAMPED
             }
-            needsCorrection -> {
+            needsCorrection && !wasCorrection -> {
                 degraded = true
                 stats = stats.copy(needsCorrectionCount = stats.needsCorrectionCount + 1)
                 lastMark = ShelfplumbMark.NEEDS_CORRECTION
             }
+            needsCorrection -> lastMark = ShelfplumbMark.NEEDS_CORRECTION
             else -> lastMark = ShelfplumbMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

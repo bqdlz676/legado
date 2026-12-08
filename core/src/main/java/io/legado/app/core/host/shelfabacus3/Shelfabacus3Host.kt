@@ -78,6 +78,8 @@ class Shelfabacus3Host {
 
     /** 柱宽是否已设置；未设置落 Empty（判据⑥）。 */
     private var pillarSet: Boolean = false
+    /** 线脚是否已设置；未设置前钳后默认值与初值相撞会被误判幂等。 */
+    private var mouldingsSet: Boolean = false
 
     /** 当前归一后的柱宽 mm。 */
     private var pillar: Int = PILLAR_MIN
@@ -129,8 +131,8 @@ class Shelfabacus3Host {
             stats = stats.copy(chippedCount = stats.chippedCount + 1)
         }
         lastMark = when {
-            chipped -> Shelfabacus3Mark.CHIPPED
             clamped -> Shelfabacus3Mark.CLAMPED
+            chipped -> Shelfabacus3Mark.CHIPPED
             else -> Shelfabacus3Mark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -150,13 +152,14 @@ class Shelfabacus3Host {
         val clamped = n < MOULD_MIN || n > MOULD_MAX
         val mouldClamped = n.coerceIn(MOULD_MIN, MOULD_MAX)
         // 判据⑤：归一后规格完全相同才幂等。
-        if (pillarSet && mouldClamped == mouldings && pillar == this.pillar) {
+        if (mouldingsSet && mouldClamped == mouldings && pillar == this.pillar) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = Shelfabacus3Mark.IDEMPOTENT
             return publish()
         }
 
         mouldings = mouldClamped
+        mouldingsSet = true
         recompute()
         if (clamped) {
             degraded = true
@@ -167,8 +170,8 @@ class Shelfabacus3Host {
             stats = stats.copy(chippedCount = stats.chippedCount + 1)
         }
         lastMark = when {
-            chipped -> Shelfabacus3Mark.CHIPPED
             clamped -> Shelfabacus3Mark.CLAMPED
+            chipped -> Shelfabacus3Mark.CHIPPED
             else -> Shelfabacus3Mark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -186,6 +189,7 @@ class Shelfabacus3Host {
 
     private fun onReset(): Abacus3State {
         pillarSet = false
+        mouldingsSet = false
         pillar = PILLAR_MIN
         mouldings = MOULD_MIN
         crisp = 0f

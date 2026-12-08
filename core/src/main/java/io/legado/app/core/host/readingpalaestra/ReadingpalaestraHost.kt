@@ -126,7 +126,6 @@ class ReadingpalaestraHost {
         val clamped = meters < TRACK_MIN || meters > TRACK_MAX
         trackLengthM = meters.coerceIn(TRACK_MIN, TRACK_MAX)
         rawTrack = meters
-        rawTier = terraceTiers
 
         recomputeTension()
         sunbaked = terraceTiers > SUN_GATE

@@ -78,6 +78,9 @@ class ReadinglocutoryHost {
     /** 是否已设隔间数（判据⑥ Empty 口径）。 */
     private var cellsKnown: Boolean = false
 
+    /** 是否已设吸音率；次维未齐套前不据默认零值判串音（判据④守卫）。 */
+    private var absorptionKnown: Boolean = false
+
     /** 当前串音标记（快照回读）。 */
     private var crosstalk: Boolean = false
 
@@ -110,7 +113,8 @@ class ReadinglocutoryHost {
         cellsKnown = true
 
         recomputePrivacy()
-        crosstalk = isCrosstalk()
+        // 次维（吸音率）未齐套前不据默认零值判串音；串音归属吸音率维度。
+        crosstalk = absorptionKnown && isCrosstalk()
         when {
             clamped -> {
                 degraded = true
@@ -153,6 +157,7 @@ class ReadinglocutoryHost {
         val clamped = r < ABS_MIN || r > ABS_MAX
         absorption = r.coerceIn(ABS_MIN, ABS_MAX)
         val idempotent = cellsKnown && cells == oldCells && absorption == oldAbs
+        absorptionKnown = true
 
         recomputePrivacy()
         crosstalk = isCrosstalk()
@@ -196,6 +201,7 @@ class ReadinglocutoryHost {
         cells = CELL_MIN
         absorption = ABS_MIN
         cellsKnown = false
+        absorptionKnown = false
         crosstalk = false
         privacy = 0f
         degraded = false

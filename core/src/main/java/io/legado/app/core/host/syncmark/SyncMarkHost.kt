@@ -91,7 +91,7 @@ class SyncMarkHost {
             return state
         }
         entries[compositeKey(existing.bookId, existing.id)] = existing.copy(dirty = true)
-        state = state.copy(pendingPush = state.pendingPush + 1)
+        state = state.copy(items = snapshotList(), pendingPush = state.pendingPush + 1)
         lastTag = SyncMarkTag.PLAIN
         lastHint = null
         refreshStage()
@@ -116,6 +116,7 @@ class SyncMarkHost {
             lastTag = SyncMarkTag.PLAIN
             lastHint = null
         }
+        state = state.copy(items = snapshotList())
         refreshStage()
         return state
     }

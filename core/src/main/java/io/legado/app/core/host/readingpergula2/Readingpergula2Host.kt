@@ -151,7 +151,11 @@ class Readingpergula2Host {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        lastMark = if (clamped) Readingpergula2Mark.CLAMPED else Readingpergula2Mark.PLAIN
+        lastMark = when {
+            saggingOf() -> Readingpergula2Mark.SAGGING
+            clamped -> Readingpergula2Mark.CLAMPED
+            else -> Readingpergula2Mark.PLAIN
+        }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()

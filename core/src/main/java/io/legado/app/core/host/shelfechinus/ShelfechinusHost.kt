@@ -184,17 +184,13 @@ class ShelfechinusHost {
         rawBulge = v
 
         recomputeBearing()
+        // 开裂归属瓣数维度：鼓凸事件只回读快照标记，不重复累计开裂计数。
         cracked = petals > CRACK_GATE
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfechinusMark.CLAMPED
-            }
-            cracked -> {
-                degraded = true
-                stats = stats.copy(crackedCount = stats.crackedCount + 1)
-                lastMark = ShelfechinusMark.CRACKED
             }
             else -> lastMark = ShelfechinusMark.PLAIN
         }

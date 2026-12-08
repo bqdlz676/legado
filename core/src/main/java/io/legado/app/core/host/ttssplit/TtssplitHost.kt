@@ -200,7 +200,6 @@ class TtssplitHost {
         if (stage == SplitStage.Failed) return
         stage = when {
             !state.loaded -> SplitStage.Empty
-            state.chunks.isEmpty() -> SplitStage.Empty
             degraded -> SplitStage.Degraded
             else -> SplitStage.Ready
         }

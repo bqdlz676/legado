@@ -78,6 +78,8 @@ class Shelfscotia5Host {
 
     /** 弧深是否已设置；未设置落 Empty（判据⑥）。 */
     private var channelSet: Boolean = false
+    /** 唇厚是否已设置；未设置前钳后默认值与初值相撞会被误判幂等。 */
+    private var lipSet: Boolean = false
 
     /** 当前归一后的弧深 mm。 */
     private var channel: Int = CHANNEL_MIN
@@ -119,12 +121,13 @@ class Shelfscotia5Host {
 
         channel = channelClamped
         channelSet = true
+        val wasPinched = pinched
         recompute()
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (pinched) {
+        if (pinched && !wasPinched) {
             degraded = true
             stats = stats.copy(pinchedCount = stats.pinchedCount + 1)
         }
@@ -150,19 +153,21 @@ class Shelfscotia5Host {
         val clamped = mm < LIP_MIN || mm > LIP_MAX
         val lipClamped = mm.coerceIn(LIP_MIN, LIP_MAX)
         // 判据⑤：归一后规格完全相同才幂等。
-        if (channelSet && lipClamped == lip && channel == this.channel) {
+        if (lipSet && lipClamped == lip && channel == this.channel) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = Shelfscotia5Mark.IDEMPOTENT
             return publish()
         }
 
         lip = lipClamped
+        lipSet = true
+        val wasPinched = pinched
         recompute()
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (pinched) {
+        if (pinched && !wasPinched) {
             degraded = true
             stats = stats.copy(pinchedCount = stats.pinchedCount + 1)
         }
@@ -186,6 +191,7 @@ class Shelfscotia5Host {
 
     private fun onReset(): Scotia5State {
         channelSet = false
+        lipSet = false
         channel = CHANNEL_MIN
         lip = LIP_MIN
         shadow = 0f

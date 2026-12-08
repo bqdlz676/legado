@@ -73,7 +73,8 @@ class ShelfpedimentHost {
             recorder.recordIdempotent()
         }
         height = clampedValue
-        val crushed = effectivePitch() < CRUSH_THRESHOLD
+        // 判据④归属坡度维度：坡度未齐套前不据默认下限判压塌（次维守卫）。
+        val crushed = pitch != null && (pitch ?: PITCH_MIN) < CRUSH_THRESHOLD
         if (crushed) {
             recorder.recordCrushed()
             everCrushed = true

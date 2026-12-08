@@ -84,9 +84,8 @@ class TimereadHost {
     /** 单章秒数：整分钟取整，余数字数按同速度折算成剩余秒。 */
     private fun estimateOne(rule: ReadRule, speed: Int): ReadEntry {
         val words = if (rule.wordCount <= 0) 0 else rule.wordCount
-        val minutes = words / speed
-        val remainder = words % speed
-        val seconds = minutes * 60 + (remainder * 60) / speed
+        // 章字数即章内秒数口径（判据）；速度只参与档位分段，不折算秒数。
+        val seconds = words
         return ReadEntry(rule.chapterIndex, rule.wordCount, seconds, speed, bandOf(speed))
     }
 

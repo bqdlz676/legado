@@ -237,9 +237,14 @@ class ShelfGroupHost {
             emptyMap()
         }
         val buckets = LinkedHashMap<String, MutableList<String>>()
+        // 先按原序落未被移动的书，再把移动覆盖的书追加到目标组末尾，保留原组内顺序。
         for (book in books) {
-            val key = overrides[book.id] ?: keyOf(book)
-            buckets.getOrPut(key) { mutableListOf() }.add(book.id)
+            if (book.id in overrides) continue
+            buckets.getOrPut(keyOf(book)) { mutableListOf() }.add(book.id)
+        }
+        for (book in books) {
+            val target = overrides[book.id] ?: continue
+            buckets.getOrPut(target) { mutableListOf() }.add(book.id)
         }
         val orderedIds: List<String> = when (kind) {
             GroupKind.CUSTOM -> customGroups.map { it.id }

@@ -126,7 +126,6 @@ class ReadingrefectoriumHost {
         val clamped = n < TABLE_MIN || n > TABLE_MAX
         tables = n.coerceIn(TABLE_MIN, TABLE_MAX)
         rawTables = n
-        rawHatches = hatches
 
         recomputeSupply()
         jammed = hatchesKnown && tables.toFloat() / hatches.toFloat() > JAMMED_GATE

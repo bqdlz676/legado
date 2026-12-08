@@ -186,7 +186,7 @@ class ShelfanthemiaHost {
             }
             else -> lastMark = AnthemiaMark.PLAIN
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
+        // successCount 只归口首维（花瓣）事件；节距为次维回读，不计成功数。
         refreshStage()
         return publish()
     }

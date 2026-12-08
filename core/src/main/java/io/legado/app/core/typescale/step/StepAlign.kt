@@ -37,15 +37,20 @@ object StepAlign {
         val idx = scale.nearestIndex(target)
         if (idx < 0) return AlignResult.INVALID
 
-        // 并列判定：左右邻档与目标距离相等时取低（下标较小者），nearestIndex 已默认保低，这里留痕
-        var tie = false
-        if (idx > 0 && idx < scale.size - 1) {
-            val leftGap = abs(scale.at(idx - 1) - target)
-            val rightGap = abs(scale.at(idx + 1) - target)
-            tie = abs(leftGap - rightGap) <= StepScale.DEDUPE_EPS
-        }
         val rung = scale.at(idx)
-        val exact = abs(rung - target) <= StepScale.DEDUPE_EPS
+        val chosenGap = abs(rung - target)
+        val exact = chosenGap <= StepScale.DEDUPE_EPS
+        // 并列判定：命中档与某一相邻邻档到目标等距即记 tie（nearestIndex 已默认保低）；
+        // 精确命中不算并列。
+        var tie = false
+        if (!exact) {
+            if (idx > 0 && abs(scale.at(idx - 1) - target) - chosenGap <= StepScale.DEDUPE_EPS) {
+                tie = true
+            }
+            if (idx < scale.size - 1 && abs(scale.at(idx + 1) - target) - chosenGap <= StepScale.DEDUPE_EPS) {
+                tie = true
+            }
+        }
         return AlignResult(idx, rung, exact, tie)
     }
 }

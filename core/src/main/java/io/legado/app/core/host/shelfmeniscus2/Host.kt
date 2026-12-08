@@ -63,7 +63,7 @@ class MeniscusHost {
         val depthSet = true
         val ragged = if (edgeSet) newEdge > 180 else model.ragged
         val brimming = if (depthSet) newDepth >= 80 else model.brimming
-        commit(MeniscusModel(newEdge, newDepth, ragged, brimming), clamped)
+        commit(MeniscusModel(newEdge, newDepth, ragged, brimming), clamped, countSuccess = true)
     }
 
     private fun onRaise(delta: Int) {
@@ -84,7 +84,7 @@ class MeniscusHost {
         val depthSet = true
         val ragged = if (edgeSet) newEdge > 180 else model.ragged
         val brimming = if (depthSet) newDepth >= 80 else model.brimming
-        commit(MeniscusModel(model.edge, newDepth, ragged, brimming), clamped)
+        commit(MeniscusModel(model.edge, newDepth, ragged, brimming), clamped, countSuccess = false)
     }
 
     private fun onTrim(delta: Int) {
@@ -105,20 +105,22 @@ class MeniscusHost {
         val depthSet = true
         val ragged = if (edgeSet) newEdge > 180 else model.ragged
         val brimming = if (depthSet) newDepth >= 80 else model.brimming
-        commit(MeniscusModel(model.edge, newDepth, ragged, brimming), clamped)
+        commit(MeniscusModel(model.edge, newDepth, ragged, brimming), clamped, countSuccess = false)
     }
 
     private fun onReset() {
-        commit(MeniscusModel(0, 0, false, false), false)
+        commit(MeniscusModel(0, 0, false, false), false, countSuccess = false)
     }
 
-    private fun commit(next: MeniscusModel, clamped: Boolean) {
+    private fun commit(next: MeniscusModel, clamped: Boolean, countSuccess: Boolean = true) {
         val unchanged = next == model
         if (unchanged && !clamped) {
             stats.idempotentCount++
             return
         }
-        stats.successCount++
+        if (countSuccess) {
+            stats.successCount++
+        }
         if (clamped) {
             stats.clampedCount++
         }

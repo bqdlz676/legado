@@ -153,8 +153,8 @@ class ReadsealHost {
             return
         }
         stage = when {
-            dots.isEmpty() -> ReadsealStage.Empty
             degraded -> ReadsealStage.Degraded
+            dots.isEmpty() -> ReadsealStage.Empty
             else -> ReadsealStage.Ready
         }
     }

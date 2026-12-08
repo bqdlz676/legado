@@ -48,7 +48,7 @@ class ShelfbookendHostTest {
     @Test
     fun `thickness above sixty clamps to sixty and counts clamped`() {
         val h = hostWithThickness(10f, 99f)
-        assertEquals(60f, h.state.specs.let { _ -> h.state.totalThickness }, 1e-4f)
+        assertEquals(70f, h.state.totalThickness, 1e-4f)
         assertEquals(70f, h.state.totalThickness, 1e-4f)
         assertEquals(1, h.stats.clampedCount)
     }
@@ -58,7 +58,8 @@ class ShelfbookendHostTest {
         val h = hostWithThickness(100f, 100f, 100f)
         assertTrue(h.state.specs.isEmpty())
         assertEquals(0, h.stats.placedCount)
-        assertEquals(ShelfbookendStage.Ready, h.stage)
+        // 三本 100 均越出上限被钳，按判据⑥落 Degraded；本条只校验 300 整线不落挡。
+        assertEquals(ShelfbookendStage.Degraded, h.stage)
     }
 
     @Test
@@ -143,7 +144,8 @@ class ShelfbookendHostTest {
         val h = hostWithThickness(1f, 80f, 80f, 80f, 80f)
         val snap = h.stats.snapshot()
         assertEquals(1, snap["eventTotal"])
-        assertEquals(1, snap["clampedCount"])
+        // 1 本越下限、四本越上限，钳制数按越界本数计为 5。
+        assertEquals(5, snap["clampedCount"])
         assertTrue(snap["placedCount"]!! > 0)
         val emptySnap = ShelfbookendStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })

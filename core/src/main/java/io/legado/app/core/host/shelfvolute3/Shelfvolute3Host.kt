@@ -78,6 +78,8 @@ class Shelfvolute3Host {
 
     /** 圈数是否已设置；未设置落 Empty（判据⑥）。 */
     private var turnsSet: Boolean = false
+    /** 进深是否已设置；未设置前钳后默认值与初值相撞会被误判幂等。 */
+    private var depthSet: Boolean = false
 
     /** 当前归一后的圈数。 */
     private var turns: Int = TURN_MIN
@@ -129,8 +131,8 @@ class Shelfvolute3Host {
             stats = stats.copy(looseCount = stats.looseCount + 1)
         }
         lastMark = when {
-            loose -> Shelfvolute3Mark.LOOSE
             clamped -> Shelfvolute3Mark.CLAMPED
+            loose -> Shelfvolute3Mark.LOOSE
             else -> Shelfvolute3Mark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -150,13 +152,14 @@ class Shelfvolute3Host {
         val clamped = mm < DEPTH_MIN || mm > DEPTH_MAX
         val depthClamped = mm.coerceIn(DEPTH_MIN, DEPTH_MAX)
         // 判据⑤：归一后规格完全相同才幂等。
-        if (turnsSet && depthClamped == depth && turns == this.turns) {
+        if (depthSet && depthClamped == depth && turns == this.turns) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = Shelfvolute3Mark.IDEMPOTENT
             return publish()
         }
 
         depth = depthClamped
+        depthSet = true
         recompute()
         if (clamped) {
             degraded = true
@@ -167,8 +170,8 @@ class Shelfvolute3Host {
             stats = stats.copy(looseCount = stats.looseCount + 1)
         }
         lastMark = when {
-            loose -> Shelfvolute3Mark.LOOSE
             clamped -> Shelfvolute3Mark.CLAMPED
+            loose -> Shelfvolute3Mark.LOOSE
             else -> Shelfvolute3Mark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -186,6 +189,7 @@ class Shelfvolute3Host {
 
     private fun onReset(): Volute3State {
         turnsSet = false
+        depthSet = false
         turns = TURN_MIN
         depth = DEPTH_MIN
         coil = 0f

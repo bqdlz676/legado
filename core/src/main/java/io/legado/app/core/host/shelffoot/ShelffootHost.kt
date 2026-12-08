@@ -118,7 +118,7 @@ class ShelffootHost {
         padKnown = true
 
         // 判据⑤：连续同厚度同坡度幂等，早退不改状态，避免重复累加调平 / 钳制计数。
-        val idempotent = rawPad != null && rawPad == t && rawSlope != null && rawSlope == floorSlopeDeg
+        val idempotent = rawPad != null && rawPad == t && (rawSlope == null || rawSlope == floorSlopeDeg)
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ShelffootMark.IDEMPOTENT

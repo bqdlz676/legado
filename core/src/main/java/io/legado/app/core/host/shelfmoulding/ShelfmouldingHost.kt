@@ -86,6 +86,16 @@ class ShelfmouldingHost(initial: MouldingSpec) {
     )
         private set
 
+    init {
+        // 构造入参即基线规格：初始化时先按判据③折起伏，避免快照 relief 停在零值。
+        recomputeRelief()
+        state = MouldingState(
+            spec = MouldingSpec(profileDepth = depth, courseCount = courses),
+            relief = relief,
+            courses = courses,
+        )
+    }
+
     /** 宿主显式阶段：Rough / Planed / Profiled / Reset。 */
     var stage: MouldingStage = MouldingStage.Rough
         private set

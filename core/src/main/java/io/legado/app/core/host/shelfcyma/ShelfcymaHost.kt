@@ -126,7 +126,7 @@ class ShelfcymaHost {
         rawAmp = amplitudeMm
 
         recomputeTension()
-        fractured = amplitudeMm > FRACTURE_THRESHOLD
+        fractured = amplitudeMm > FRACTURE_THRESHOLD && amplitudeMm < AMP_MAX
         when {
             clamped -> {
                 degraded = true
@@ -171,7 +171,7 @@ class ShelfcymaHost {
         rawAmp = a
 
         recomputeTension()
-        fractured = amplitudeMm > FRACTURE_THRESHOLD
+        fractured = amplitudeMm > FRACTURE_THRESHOLD && amplitudeMm < AMP_MAX
         when {
             clamped -> {
                 degraded = true

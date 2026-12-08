@@ -45,9 +45,9 @@ class NoteGroupTest {
     fun `entries within group sorted by position`() {
         val groups = NoteGroup.byChapter(
             listOf(
-                entry(chapter = 0, start = 8, excerpt = "远"),
-                entry(chapter = 0, start = 2, excerpt = "近"),
-                entry(chapter = 0, start = 5, excerpt = "中"),
+                entry(chapter = 0, start = 8, end = 10, excerpt = "远"),
+                entry(chapter = 0, start = 2, end = 10, excerpt = "近"),
+                entry(chapter = 0, start = 5, end = 10, excerpt = "中"),
             )
         )
         assertEquals(listOf(2, 5, 8), groups[0].entries.map { it.span.charStart })
