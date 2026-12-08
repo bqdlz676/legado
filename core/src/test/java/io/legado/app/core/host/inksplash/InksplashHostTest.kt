@@ -141,4 +141,21 @@ class InksplashHostTest {
         assertFalse(h.state.splotches.isEmpty())
         assertEquals(InksplashStage.Ready, h.stage)
     }
+
+    @Test
+    fun `failed reason names splash params`() {
+        val h = InksplashHost()
+        h.dispatch(InksplashEvent.Splash(Float.NaN, 0.5f))
+        assertTrue(h.reason!!.contains("溅射参数"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InksplashHost()
+        h.dispatch(InksplashEvent.Splash(0.5f, Float.POSITIVE_INFINITY))
+        h.dispatch(InksplashEvent.Reset)
+        assertEquals(InksplashStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InksplashMark.PLAIN, h.lastMark)
+    }
 }

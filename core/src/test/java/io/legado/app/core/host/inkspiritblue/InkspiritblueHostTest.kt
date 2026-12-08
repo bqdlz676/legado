@@ -183,4 +183,23 @@ class InkspiritblueHostTest {
         val emptySnap = InkspiritblueStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names gum field`() {
+        val h = InkspiritblueHost()
+        h.dispatch(InkspiritblueEvent.SetSpirit(8))
+        h.dispatch(InkspiritblueEvent.SetGum(Float.NaN))
+        assertTrue(h.reason!!.contains("胶比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkspiritblueHost()
+        h.dispatch(InkspiritblueEvent.SetSpirit(8))
+        h.dispatch(InkspiritblueEvent.SetGum(Float.POSITIVE_INFINITY))
+        h.dispatch(InkspiritblueEvent.Reset)
+        assertEquals(InkspiritblueStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkspiritblueMark.PLAIN, h.lastMark)
+    }
 }

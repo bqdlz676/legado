@@ -154,4 +154,29 @@ class InkstainHostTest {
         val emptySnap = InkstainStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names drop field`() {
+        val h = InkstainHost()
+        h.dispatch(InkstainEvent.SetDrop(Float.NaN))
+        assertTrue(h.reason!!.contains("墨点半径"))
+    }
+
+    @Test
+    fun `failed reason names absorb field`() {
+        val h = InkstainHost()
+        h.dispatch(InkstainEvent.SetDrop(1f))
+        h.dispatch(InkstainEvent.SetAbsorb(Float.NaN))
+        assertTrue(h.reason!!.contains("吸墨性"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkstainHost()
+        h.dispatch(InkstainEvent.SetDrop(Float.POSITIVE_INFINITY))
+        h.dispatch(InkstainEvent.Reset)
+        assertEquals(InkstainStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkstainMark.PLAIN, h.lastMark)
+    }
 }
