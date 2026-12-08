@@ -19,6 +19,7 @@ class CacheledgerHost {
     private var configured: Boolean = false
     private var hasInvalid: Boolean = false
 
+    /** 事件入口：每条事件先计入总数，再按封闭集合分发；统一收口分派，外部不直接改账本计数，命中率与负数口径只此一处。 */
     fun dispatch(event: LedgerEvent): LedgerState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

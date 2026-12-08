@@ -59,7 +59,7 @@ class CacheCleanHost {
     /** 是否出现过字节钳制（Degraded 口径）。 */
     private var hasClamped: Boolean = false
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /** 事件入口：每条事件先计入总数，再按封闭集合分发；统一收口分派，外部不直接改内部清单与进度，保护与钳制口径只此一处。 */
     fun dispatch(event: CacheCleanEvent): CleanState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

@@ -168,4 +168,37 @@ class CacheevictHostTest {
         assertEquals(0, snap["clampedCount"])
         assertEquals(0, snap["emptyCount"])
     }
+
+    @Test
+    fun `future used entry is invalid and excluded`() {
+        val h = host()
+        h.dispatch(EvictEvent.Snapshot(
+            listOf(entry(1, EvictReadState.READ, 2000L, 10L)),
+            100L, 1000L,
+        ))
+        assertEquals(1, h.stats.invalidCount)
+        assertEquals(0, h.state.entries.size)
+    }
+
+    @Test
+    fun `decide on empty snapshot records empty count`() {
+        val h = host()
+        h.dispatch(EvictEvent.Snapshot(emptyList(), 100L, 1000L))
+        h.dispatch(EvictEvent.Decide(1000L))
+        assertEquals(1, h.stats.emptyCount)
+        assertTrue(h.state.evicted.isEmpty())
+        assertEquals(0L, h.state.survivorBytes)
+        assertTrue(h.state.decided)
+    }
+
+    @Test
+    fun `reset retains event total and clears reason`() {
+        val h = host()
+        h.dispatch(EvictEvent.Snapshot(listOf(entry(1, EvictReadState.READ, 10L, 10L)), 100L, 1000L))
+        h.dispatch(EvictEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+        assertTrue(h.state.entries.isEmpty())
+        assertEquals(0L, h.state.survivorBytes)
+        assertEquals("", h.reason)
+    }
 }

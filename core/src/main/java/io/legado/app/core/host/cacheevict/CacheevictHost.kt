@@ -20,6 +20,7 @@ class CacheevictHost {
     private var hasInvalid: Boolean = false
     private var hasClamped: Boolean = false
 
+    /** 事件入口：每条事件先计入总数，再按封闭集合分发；统一收口分派，外部不直接改淘汰清单，优先序与容量口径只此一处。 */
     fun dispatch(event: EvictEvent): EvictState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

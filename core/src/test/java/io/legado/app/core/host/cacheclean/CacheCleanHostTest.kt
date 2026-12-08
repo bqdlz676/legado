@@ -181,4 +181,43 @@ class CacheCleanHostTest {
         assertEquals(CleanPhase.SCANNING, h.state.phase)
         assertEquals(CleanStage.Empty, h.stage)
     }
+
+    @Test
+    fun `failed stage rejects later cleaned report`() {
+        val h = host()
+        h.dispatch(CacheCleanEvent.ScanResult(listOf(item("image", 1000L))))
+        h.dispatch(CacheCleanEvent.StartClean(setOf("image")))
+        h.dispatch(CacheCleanEvent.ItemCleaned(300L))
+        h.dispatch(CacheCleanEvent.Fail("io-error"))
+        h.dispatch(CacheCleanEvent.ItemCleaned(200L))
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(300L, h.state.freedBytes)
+        assertEquals("io-error", h.reason)
+        assertEquals(CleanStage.Failed, h.stage)
+    }
+
+    @Test
+    fun `reset retains accumulated counters`() {
+        val h = host()
+        h.dispatch(CacheCleanEvent.ScanResult(listOf(item("image", 1000L))))
+        h.dispatch(CacheCleanEvent.StartClean(setOf("image")))
+        h.dispatch(CacheCleanEvent.ItemCleaned(300L))
+        h.dispatch(CacheCleanEvent.Reset)
+        assertEquals(4, h.stats.eventTotal)
+        assertEquals(0, h.stats.invalidCount)
+        assertEquals(0, h.state.freedBytes)
+        assertTrue(h.state.items.isEmpty())
+    }
+
+    @Test
+    fun `mixed snapshot tallies skip and clamp`() {
+        val h = host()
+        h.dispatch(CacheCleanEvent.ScanResult(listOf(item("db", 800L, `protected` = true), item("image", 200L))))
+        h.dispatch(CacheCleanEvent.StartClean(setOf("db", "image")))
+        h.dispatch(CacheCleanEvent.ItemCleaned(1200L))
+        val snap = h.stats.snapshot()
+        assertEquals(1, snap["skippedProtectedCount"])
+        assertEquals(1, snap["clampedCount"])
+        assertEquals(200L, h.state.freedBytes)
+    }
 }
