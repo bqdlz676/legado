@@ -163,4 +163,22 @@ class ReadingpalaestraHostTest {
         assertEquals(1f, h.state.tension, 1e-4f)
         assertTrue(h.state.sunbaked)
     }
+
+    // 主路径：设跑道 + 设层数两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingpalaestraHost()
+        h.dispatch(ReadingpalaestraEvent.SetTrack(200))
+        h.dispatch(ReadingpalaestraEvent.SetTerraces(5))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设满跑道 400、层数未设取 1，张力 = 400/400×0.5 + 1/10×0.5 = 0.55，不曝晒。
+    @Test
+    fun `track only blends minimum tier part`() {
+        val h = ReadingpalaestraHost()
+        h.dispatch(ReadingpalaestraEvent.SetTrack(400))
+        assertEquals(0.55f, h.state.tension, 1e-4f)
+        assertFalse(h.state.sunbaked)
+    }
 }

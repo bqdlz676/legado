@@ -172,4 +172,22 @@ class ReadingpantheonHostTest {
         h.dispatch(ReadingpantheonEvent.SetOculus(3500f))
         assertTrue(h.state.unbalanced)
     }
+
+    // 主路径：设壁龛 + 设口径两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingpantheonHost()
+        h.dispatch(ReadingpantheonEvent.SetNiches(16))
+        h.dispatch(ReadingpantheonEvent.SetOculus(2000f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设满壁龛 32、口径未设取 400，庄重 = 32/32×0.5 + 400/4000×0.5 = 0.55，不失衡。
+    @Test
+    fun `niches only blends minimum oculus part`() {
+        val h = ReadingpantheonHost()
+        h.dispatch(ReadingpantheonEvent.SetNiches(32))
+        assertEquals(0.55f, h.state.grandeur, 1e-4f)
+        assertFalse(h.state.unbalanced)
+    }
 }

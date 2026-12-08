@@ -182,4 +182,22 @@ class ReadingparlorHostTest {
         val emptySnap = ReadingparlorStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设座距 + 设墙比两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingparlorHost()
+        h.dispatch(ReadingparlorEvent.SetDistance(1200f))
+        h.dispatch(ReadingparlorEvent.SetWall(0.5f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设居中座距 1200、墙比未设取 0，舒适度 = (1−0/2000)×0.5 + 0×0.5 = 0.5，未设墙比不判局促。
+    @Test
+    fun `distance only blends zero wall part`() {
+        val h = ReadingparlorHost()
+        h.dispatch(ReadingparlorEvent.SetDistance(1200f))
+        assertEquals(0.5f, h.state.cosiness, 1e-4f)
+        assertFalse(h.state.cramped)
+    }
 }

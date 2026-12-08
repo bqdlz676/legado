@@ -181,4 +181,22 @@ class ReadingorielHostTest {
         assertEquals(0.1111f, h.state.outlook, 1e-3f)
         assertFalse(h.state.sunBaked)
     }
+
+    // 主路径：设进深 + 设采光比两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingorielHost()
+        h.dispatch(ReadingorielEvent.SetProjection(450f))
+        h.dispatch(ReadingorielEvent.SetGlass(0.5f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设满进深 900、采光比未设取 0，视野 = 900/900×0.5 + 0×0.5 = 0.5，不西晒。
+    @Test
+    fun `projection only blends zero glass part`() {
+        val h = ReadingorielHost()
+        h.dispatch(ReadingorielEvent.SetProjection(900f))
+        assertEquals(0.5f, h.state.outlook, 1e-4f)
+        assertFalse(h.state.sunBaked)
+    }
 }
