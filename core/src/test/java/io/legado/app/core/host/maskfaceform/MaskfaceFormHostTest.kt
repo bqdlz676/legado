@@ -142,4 +142,50 @@ class MaskfaceFormHostTest {
         assertEquals(0.0, result.coverageRatio, 1e-9)
         assertEquals(0, result.freedom)
     }
+
+    @Test
+    fun `audit marks each validation branch`() {
+        val ok = host.audit(MaskfaceFormSpec(30.0, 20.0, 8.0, 5, 45.0))
+        assertTrue(ok.allOk)
+        val badJoint = host.audit(MaskfaceFormSpec(30.0, 20.0, 8.0, -1, 30.0))
+        assertFalse(badJoint.jointOk)
+        assertFalse(badJoint.allOk)
+    }
+
+    @Test
+    fun `split valid separates valid and invalid`() {
+        val results = host.evaluateAll(
+            listOf(
+                MaskfaceFormSpec(30.0, 20.0, 8.0, 5, 45.0),
+                MaskfaceFormSpec(0.0, 20.0, 8.0, 3, 30.0)
+            )
+        )
+        val (valid, invalid) = host.splitValid(results)
+        assertEquals(1, valid.size)
+        assertEquals(1, invalid.size)
+    }
+
+    @Test
+    fun `empty batch summary all zero`() {
+        val summary = MaskfaceFormStatsCalculator().summarize(emptyList())
+        assertEquals(0, summary.total)
+        assertEquals(0, summary.validCount)
+        assertEquals(0.0, summary.avgCoverageRatio, 1e-9)
+    }
+
+    @Test
+    fun `coverage and rod labels map to bands`() {
+        assertEquals("窄", MaskfaceFormLevel.coverageLabel(0.1))
+        assertEquals("适中", MaskfaceFormLevel.coverageLabel(0.4))
+        assertEquals("宽", MaskfaceFormLevel.coverageLabel(0.7))
+        assertEquals("短", MaskfaceFormLevel.rodLabel(0.5))
+        assertEquals("等称", MaskfaceFormLevel.rodLabel(1.1))
+        assertEquals("长", MaskfaceFormLevel.rodLabel(1.6))
+    }
+
+    @Test
+    fun `eye spacing equal to width stays valid`() {
+        val result = host.evaluate(MaskfaceFormSpec(30.0, 20.0, 20.0, 3, 30.0))
+        assertTrue(result.isValid)
+    }
 }

@@ -30,7 +30,11 @@ class MenublankHost {
     var stats: MenublankStats = MenublankStats.Empty
         private set
 
-    /** 事件入口。 */
+    /**
+     * 事件入口。
+     * 为什么空态判定、优先级排序与文案键收口在本入口：屏小/选区失效/无可操作项的优先级与取值只随本入口推进，
+     * 外部不就地改快照类别与文案，保证同一组评估重复迁移四态结论一致，复位只清视图而累计台账不清零。
+     */
     fun dispatch(event: BlankEvent): BlankState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

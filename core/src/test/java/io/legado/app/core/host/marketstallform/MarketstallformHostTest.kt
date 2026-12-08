@@ -123,4 +123,54 @@ class MarketstallformHostTest {
         assertEquals(9, summary.totalStalls)
         assertTrue(summary.avgStallArea > 0.0)
     }
+
+    @Test
+    fun `double row aisle splits by per row count`() {
+        assertEquals(2.5, host.doubleRowAisleWidth(10.0, 5), 1.0e-9)
+    }
+
+    @Test
+    fun `gap to passable returns zero when met and missing meters otherwise`() {
+        val met = host.measure(FormInput(10.0, 4.0, 5)) as FormOutcome.Ok
+        val narrow = host.measure(FormInput(6.0, 4.0, 5)) as FormOutcome.Ok
+        assertEquals(0.0, host.gapToPassable(met.measure), 1.0e-9)
+        assertEquals(0.2, host.gapToPassable(narrow.measure), 1.0e-9)
+    }
+
+    @Test
+    fun `stall tier boundaries map to buckets`() {
+        assertEquals(StallTier.SMALL, host.stallTier(2.0))
+        assertEquals(StallTier.STANDARD, host.stallTier(4.0))
+        assertEquals(StallTier.LARGE, host.stallTier(8.0))
+    }
+
+    @Test
+    fun `all failed batch summary falls back to empty`() {
+        val results = listOf(
+            host.measure(FormInput(0.0, 4.0, 5)),
+            host.measure(FormInput(10.0, 0.0, 5))
+        )
+        val summary = MarketstallformStats.summarize(results)
+        assertEquals(0, summary.okCount)
+        assertEquals(0.0, summary.avgStallArea, 1.0e-9)
+        assertEquals(0.0, summary.minStallArea, 1.0e-9)
+    }
+
+    @Test
+    fun `tier distribution counts three buckets`() {
+        val results = listOf(
+            host.measure(FormInput(10.0, 4.0, 5)),
+            host.measure(FormInput(8.0, 2.0, 4))
+        )
+        val dist = MarketstallformStats.tierDistribution(results)
+        assertTrue(dist.small + dist.standard + dist.large == 2)
+    }
+
+    @Test
+    fun `actual density divides capacity by walkable area`() {
+        val ok = host.measure(FormInput(10.0, 4.0, 5)) as FormOutcome.Ok
+        val totalArea = 10.0 * 4.0
+        val expected = ok.measure.capacity / (totalArea * MarketstallformHost.WALKABLE_RATIO)
+        assertEquals(expected, host.actualDensity(ok.measure, totalArea), 1.0e-9)
+    }
 }

@@ -141,4 +141,41 @@ class MenublankHostTest {
         assertTrue(snap.containsKey("degradedCount"))
         assertTrue(snap.containsKey("cycleCount"))
     }
+
+    @Test
+    fun `negative min width settles failed`() {
+        val h = host()
+        h.dispatch(BlankEvent.AssessReady(assess(mw = -1)))
+        assertEquals(BlankStage.Failed, h.stage)
+        assertEquals(1, h.stats.invalidCount)
+    }
+
+    @Test
+    fun `event total increments per dispatched event`() {
+        val h = host()
+        h.dispatch(BlankEvent.AssessReady(assess()))
+        assertEquals(1, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `snapshot exposes stable six keys`() {
+        val snap = host().stats.snapshot()
+        assertEquals(6, snap.size)
+        assertTrue(snap.containsKey("rejectedCount"))
+        assertTrue(snap.containsKey("clampedCount"))
+    }
+
+    @Test
+    fun `empty baseline snapshot all zero`() {
+        val snap = MenublankStats.Empty.snapshot()
+        assertTrue(snap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `context missing keeps blank flag false`() {
+        val h = host()
+        h.dispatch(BlankEvent.ContextMissing("offline"))
+        assertFalse(h.state.blank)
+        assertNull(h.state.kind)
+    }
 }
