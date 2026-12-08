@@ -80,7 +80,7 @@ object GlazeWashStepStats {
         )
     }
 
-    /** 指定阶序的条目数；空批次或未出现阶序返回 0。 */
+    /** 指定阶序的条目数；只计 OK 条目，空批次或未出现阶序返回 0，避免非法条计入阶序分布。 */
     fun countOf(results: List<GlazeStepResult>, stage: GlazeStage): Int =
         results.count { GlazeWashStepHost.isUsable(it) && it.stageIndex == stage.index }
 
@@ -124,7 +124,7 @@ object GlazeWashStepStats {
         return count
     }
 
-    /** 批次出现过的工序名，按阶序去重排列；空批次返回空表。 */
+    /** 批次出现过的工序名，按阶序去重排列；只取 OK 条目，空批次返回空表，报告不补全未出现阶名。 */
     fun orderedStageLabels(results: List<GlazeStepResult>): List<String> {
         val present = results
             .filter { GlazeWashStepHost.isUsable(it) }

@@ -1,6 +1,7 @@
 package io.legado.app.core.host.sieveform
 
 import kotlin.math.abs
+import kotlin.math.max
 
 /** 筛框形制统计宿主：汇总一批形制结果的有效率、派生量均值/极值与档位分布。 */
 class SieveFrameStats {
@@ -63,7 +64,7 @@ class SieveFrameStats {
 
     /** 同口径复核：过筛量等值判定，容差随量级放大，避免浮点尾差误判。 */
     fun sameThroughput(a: SieveFrameResult, b: SieveFrameResult): Boolean {
-        val scale = maxOf(1.0, abs(a.throughputPerHour), abs(b.throughputPerHour))
+        val scale = max(max(1.0, abs(a.throughputPerHour)), abs(b.throughputPerHour))
         return abs(a.throughputPerHour - b.throughputPerHour) <= 1e-6 * scale
     }
 

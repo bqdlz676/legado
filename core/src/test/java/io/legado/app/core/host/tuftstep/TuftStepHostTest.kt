@@ -10,6 +10,7 @@ import io.legado.app.core.host.tuftstep.TuftStepTier.MEDIUM
 import io.legado.app.core.host.tuftstep.TuftStepTier.PLUSH
 import io.legado.app.core.host.tuftstep.TuftStepTier.SPARSE
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -168,5 +169,81 @@ class TuftStepHostTest {
         assertEquals(0, dist.validCount)
         assertEquals(0, dist.dominantTier)
         assertTrue(dist.counts.all { it == 0 })
+    }
+
+    /** 边界列表与在册四档一致；序号越界回 -1。 */
+    @Test
+    fun boundariesAndBoundaryAt() {
+        assertEquals(listOf(5.0, 10.0, 18.0, 28.0), host.boundaries())
+        assertEquals(5.0, host.boundaryAt(0), 1e-9)
+        assertEquals(-1.0, host.boundaryAt(4), 1e-9)
+    }
+
+    /** 有效阶位返回工艺说明；越界阶位回兜底文案。 */
+    @Test
+    fun describeTierFallsBackWhenUnknown() {
+        assertEquals(DENSE.blurb, host.describeTier(DENSE.tier))
+        assertEquals("无有效绒高", host.describeTier(99))
+    }
+
+    /** 先后比较：前小后大返回 -1，相等 1，非法回 0。 */
+    @Test
+    fun compareHeightsOrderAndInvalid() {
+        assertEquals(-1, host.compareHeights(2.0, 7.0))
+        assertEquals(1, host.compareHeights(7.0, 2.0))
+        assertEquals(0, host.compareHeights(2.0, 2.0))
+        assertEquals(0, host.compareHeights(Double.NaN, 7.0))
+    }
+
+    /** 档名按阶位排列，分档总数固定为五。 */
+    @Test
+    fun tierLabelsAndTierCount() {
+        assertEquals(listOf("疏绒", "中绒", "密绒", "满绒", "堆绒"), host.tierLabels())
+        assertEquals(5, host.tierCount())
+    }
+
+    /** 阶位号 1..5 有效，兜底 0 与越界 6 无效。 */
+    @Test
+    fun isValidTierRange() {
+        assertTrue(host.isValidTier(1))
+        assertFalse(host.isValidTier(0))
+        assertFalse(host.isValidTier(6))
+    }
+
+    /** 边界刻度文字依次为 “≤边界值”。 */
+    @Test
+    fun boundaryLabelsFormat() {
+        assertEquals(listOf("≤5.0", "≤10.0", "≤18.0", "≤28.0"), host.boundaryLabels())
+    }
+
+    /** 有效绒高拼档名与区间；非法绒高回兜底档名。 */
+    @Test
+    fun describeHeightValidAndFallback() {
+        assertTrue(host.describeHeight(7.0).contains(MEDIUM.label))
+        assertEquals("未入阶", host.describeHeight(0.0))
+    }
+
+    /** 阶差后减前；任一条为兜底阶位回 0。 */
+    @Test
+    fun tierDifferenceSecondMinusFirst() {
+        val low = classify(7.0)
+        val high = classify(22.0)
+        assertEquals(2, host.tierDifference(low, high))
+        val invalid = classify(0.0)
+        assertEquals(0, host.tierDifference(low, invalid))
+    }
+
+    /** 距最近边界距离：压线为 0，非法回 -1。 */
+    @Test
+    fun nearestBoundaryDistanceZeroAndInvalid() {
+        assertEquals(0.0, host.nearestBoundaryDistance(5.0), 1e-9)
+        assertEquals(-1.0, host.nearestBoundaryDistance(0.0), 1e-9)
+    }
+
+    /** 临界带宽内判贴近，带外判不贴近。 */
+    @Test
+    fun adjacentToBoundaryBand() {
+        assertTrue(host.isAdjacentToBoundary(5.0))
+        assertFalse(host.isAdjacentToBoundary(14.0))
     }
 }

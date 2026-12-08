@@ -92,7 +92,7 @@ class TuftStepHost {
     /** 四档边界对外暴露：界面绘制阶梯刻度与临界提示都取这一份口径。 */
     fun boundaries(): List<Double> = listOf(BOUND_1, BOUND_2, BOUND_3, BOUND_4)
 
-    /** 按阶位号取工艺说明；兜底阶位返回“无有效绒高”。 */
+    /** 按阶位号取工艺说明；查不到阶位时回退兜底文案，避免界面出现空说明。 */
     fun describeTier(tier: Int): String {
         return TuftStepTier.byTier(tier)?.blurb ?: "无有效绒高"
     }

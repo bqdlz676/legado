@@ -116,7 +116,8 @@ class GlazeWashStepHostTest {
         val stats = GlazeWashStepStats.summarize(results)
         assertEquals(5, stats.usableCount)
         assertEquals(1, stats.stageCounts[GlazeStage.THROW.index])
-        assertEquals(1, stats.stageCounts[GlazeStage.KILN.index])
+        // 180 恰为 B4 边界按规则归高阶入窑，220 亦入 KILN，故 KILN 计 2（与单测 B4→KILN 口径一致）。
+        assertEquals(2, stats.stageCounts[GlazeStage.KILN.index])
         assertEquals(1.0, stats.stageShares.values.sum(), 1e-9)
     }
 
@@ -141,5 +142,75 @@ class GlazeWashStepHostTest {
         assertEquals(2, stats.totalCount)
         assertEquals(1, stats.usableCount)
         assertEquals(1, stats.invalidCount)
+    }
+
+    @Test
+    fun `compareStage 阶序先后与同龄判等`() {
+        assertTrue(GlazeWashStepHost.compareStage(30.0, 220.0) < 0)
+        assertTrue(GlazeWashStepHost.compareStage(220.0, 30.0) > 0)
+        assertEquals(0, GlazeWashStepHost.compareStage(150.0, 150.0))
+    }
+
+    @Test
+    fun `isBehind 早于为真同阶不算落后`() {
+        assertTrue(GlazeWashStepHost.isBehind(30.0, 220.0))
+        assertFalse(GlazeWashStepHost.isBehind(150.0, 150.0))
+    }
+
+    @Test
+    fun `progressInStage 阶内中点与越界兜底为零`() {
+        assertEquals(0.5, GlazeWashStepHost.progressInStage(30.0), 1e-9)
+        assertEquals(0.0, GlazeWashStepHost.progressInStage(-80.0), 1e-9)
+        assertEquals(0.0, GlazeWashStepHost.progressInStage(Double.NaN), 1e-9)
+    }
+
+    @Test
+    fun `stageBand 拉坯带与在册边界一致`() {
+        assertEquals(StepSpec.BOUNDARY_1 to StepSpec.BOUNDARY_2, GlazeWashStepHost.stageBand(GlazeStage.THROW))
+        assertEquals(4, GlazeWashStepHost.boundaryValues().size)
+    }
+
+    @Test
+    fun `countOf 只计 OK 且空批次为零`() {
+        val results = GlazeWashStepHost.classifyAll(listOf(Double.NaN, 150.0))
+        assertEquals(1, GlazeWashStepStats.countOf(results, GlazeStage.GLAZE))
+        assertEquals(0, GlazeWashStepStats.countOf(results, GlazeStage.CLAY))
+        assertEquals(0, GlazeWashStepStats.countOf(emptyList(), GlazeStage.THROW))
+    }
+
+    @Test
+    fun `orderedStageLabels 只列出现阶名且空批次为空`() {
+        val results = GlazeWashStepHost.classifyAll(listOf(60.0, 220.0))
+        assertEquals(listOf("修坯", "入窑"), GlazeWashStepStats.orderedStageLabels(results))
+        assertEquals(emptyList<String>(), GlazeWashStepStats.orderedStageLabels(emptyList()))
+    }
+
+    @Test
+    fun `averageStageIndex 空批次回退首阶`() {
+        assertEquals(1.0, GlazeWashStepStats.averageStageIndex(emptyList()), 1e-9)
+        val results = GlazeWashStepHost.classifyAll(listOf(150.0, 150.0))
+        assertEquals(4.0, GlazeWashStepStats.averageStageIndex(results), 1e-9)
+    }
+
+    @Test
+    fun `invalidRate 空批次为零半合法半非法为半`() {
+        assertEquals(0.0, GlazeWashStepStats.invalidRate(emptyList()), 1e-9)
+        val results = GlazeWashStepHost.classifyAll(listOf(Double.NaN, 150.0))
+        assertEquals(0.5, GlazeWashStepStats.invalidRate(results), 1e-9)
+    }
+
+    @Test
+    fun `adjacentTransitionCount 单点不足两条记零相邻记一`() {
+        assertEquals(0, GlazeWashStepStats.adjacentTransitionCount(GlazeWashStepHost.classifyAll(listOf(30.0))))
+        val adjacent = GlazeWashStepHost.classifyAll(listOf(30.0, 60.0))
+        assertEquals(1, GlazeWashStepStats.adjacentTransitionCount(adjacent))
+    }
+
+    @Test
+    fun `stageRatioList 与 stageCountList 恒为五阶空批次全零`() {
+        assertEquals(5, GlazeWashStepStats.stageRatioList(emptyList()).size)
+        assertEquals(5, GlazeWashStepStats.stageCountList(emptyList()).size)
+        assertTrue(GlazeWashStepStats.stageRatioList(emptyList()).all { it == 0.0 })
+        assertTrue(GlazeWashStepStats.stageCountList(emptyList()).all { it == 0 })
     }
 }

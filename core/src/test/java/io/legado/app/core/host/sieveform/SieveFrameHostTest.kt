@@ -149,4 +149,49 @@ class SieveFrameHostTest {
         val tp = host.throughputPerHour(0.0, 24.0, 45.0)
         assertEquals(0.0, tp, 1e-9)
     }
+
+    @Test
+    fun `circumferenceMm 圆周长与零直径回落零`() {
+        assertEquals(PI * 100.0, host.circumferenceMm(100.0), 1e-6)
+        assertEquals(0.0, host.circumferenceMm(0.0), 1e-9)
+    }
+
+    @Test
+    fun `radiusMm 半径为直径一半`() {
+        assertEquals(150.0, host.compute(validInput()).radiusMm, 1e-9)
+    }
+
+    @Test
+    fun `meshPerCm 每厘米孔数按二点五四换算`() {
+        assertEquals(10.0, host.compute(SieveFrameInput(300.0, 45.0, 25.4)).meshPerCm, 1e-9)
+    }
+
+    @Test
+    fun `openAreaRatio 有效筛在零到一之间非法回落零`() {
+        val valid = host.compute(validInput())
+        assertTrue(valid.openAreaRatio > 0.0 && valid.openAreaRatio < 1.0)
+        val invalid = host.compute(SieveFrameInput(0.0, 45.0, 24.0))
+        assertEquals(0.0, invalid.openAreaRatio, 1e-9)
+    }
+
+    @Test
+    fun `laborMinutes 面积为正零面积回落零`() {
+        assertTrue(host.laborMinutes(70685.8, 24.0) > 0.0)
+        assertEquals(0.0, host.laborMinutes(0.0, 24.0), 1e-9)
+    }
+
+    @Test
+    fun `throughputRanking 按过筛量降序空批次为空`() {
+        val coarse = host.compute(SieveFrameInput(300.0, 45.0, 12.0))
+        val fine = host.compute(SieveFrameInput(300.0, 45.0, 60.0))
+        val ranked = stats.throughputRanking(listOf(coarse, fine))
+        assertEquals(fine.throughputPerHour, ranked[0].throughputPerHour, 1e-6)
+        assertEquals(emptyList<SieveFrameResult>(), stats.throughputRanking(emptyList()))
+    }
+
+    @Test
+    fun `stripWidthMm 高目数压下限零目数回落基准`() {
+        assertEquals(SieveFrameSpec.STRIP_MIN_WIDTH_MM, host.stripWidthMm(200.0), 1e-9)
+        assertEquals(SieveFrameSpec.BASE_STRIP_WIDTH_MM, host.stripWidthMm(0.0), 1e-9)
+    }
 }
