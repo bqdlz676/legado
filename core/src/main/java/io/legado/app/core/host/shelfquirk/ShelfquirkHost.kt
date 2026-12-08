@@ -187,12 +187,17 @@ class ShelfquirkHost {
 
         recomputeSoftening()
         refreshChipped()
-        if (clamped) {
-            degraded = true
-            stats = stats.copy(clampedCount = stats.clampedCount + 1)
-            lastMark = ShelfquirkMark.CLAMPED
-        } else {
-            lastMark = ShelfquirkMark.PLAIN
+        when {
+            clamped -> {
+                degraded = true
+                stats = stats.copy(clampedCount = stats.clampedCount + 1)
+                lastMark = ShelfquirkMark.CLAMPED
+            }
+            chipped -> {
+                degraded = true
+                lastMark = ShelfquirkMark.CHIPPED
+            }
+            else -> lastMark = ShelfquirkMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

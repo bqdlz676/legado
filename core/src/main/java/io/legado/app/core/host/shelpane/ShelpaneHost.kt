@@ -57,9 +57,10 @@ class ShelfpaneHost {
             refreshStage()
             return state
         }
-        val wanted = if (hintColumns in COLUMNS_MIN..COLUMNS_MAX) hintColumns else deriveColumns(width, padding)
-        val columns = wanted.coerceIn(COLUMNS_MIN, COLUMNS_MAX)
+        // 判据①：期望列数显式给定时按原值钳到 [MIN, MAX] 并计越界；负哨兵表示无期望，按屏宽折算。
+        val wanted = if (hintColumns < 0) deriveColumns(width, padding) else hintColumns
         val clamped = wanted < COLUMNS_MIN || wanted > COLUMNS_MAX
+        val columns = wanted.coerceIn(COLUMNS_MIN, COLUMNS_MAX)
         if (clamped) {
             clampedSeen = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)

@@ -135,12 +135,11 @@ class ShelfactHost {
         return state
     }
 
-    /** 按非法标记 / 是否空选 / 是否存在禁用闸口落四态；统计累计值不在复位时清零。 */
+    /** 按非法标记 / 是否空选落四态；禁用闸口属动作可用性，不构成宿主降级。统计累计值不在复位时清零。 */
     private fun refreshStage() {
         stage = when {
             invalidSeen -> ActStage.Failed
             state.selectedCount == 0 -> ActStage.Empty
-            state.gates.any { !it.enabled } -> ActStage.Degraded
             else -> ActStage.Ready
         }
     }
