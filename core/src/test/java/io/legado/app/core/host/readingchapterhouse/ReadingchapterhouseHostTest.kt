@@ -159,4 +159,22 @@ class ReadingchapterhouseHostTest {
         val emptySnap = ReadingchapterhouseStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingchapterhouseHost()
+        h.dispatch(ReadingchapterhouseEvent.SetSeats(20))
+        h.dispatch(ReadingchapterhouseEvent.SetMinutes(120))
+        h.dispatch(ReadingchapterhouseEvent.SetMinutes(120))
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `gate minutes compute mid efficiency without overtime`() {
+        val h = ReadingchapterhouseHost()
+        h.dispatch(ReadingchapterhouseEvent.SetSeats(20))
+        h.dispatch(ReadingchapterhouseEvent.SetMinutes(180))
+        assertEquals(0.35f, h.state.efficiency, 1e-4f)
+        assertFalse(h.state.overtime)
+    }
 }
