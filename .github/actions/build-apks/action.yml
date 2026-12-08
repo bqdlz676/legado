@@ -6,6 +6,26 @@ description: >-
 runs:
   using: composite
   steps:
+    # 跨 job / 跨 runner 构建产物缓存（build-cache-1）：调用方 job 内 wrapper/modules 缓存之外的第二层。
+    # 分层口径：modules/wrapper 存下载产物（依赖包、Gradle 分发包）；本层只快照
+    # ~/.gradle/caches/build-cache-1 里的 task 输出缓存（编译/处理产物），供同一 run 内其它 job
+    # 与后续 run 复用，避免每个分片都从空 Gradle 本地目录重编一遍主源码。
+    #
+    # 正确性（防假绿）：
+    # - 主 key 串入 github.sha：每次新提交落一份新缓存，不覆盖同分支历史提交的缓存；前缀回退只做历史条目复用。
+    # - restore-keys 前缀回退拉回的历史条目，Gradle 命中前会按 task 输入指纹（源码/类路径/构建属性）逐条校验，
+    #   指纹不一致即判不命中、回退重编；陈旧字节码不会被当成新产物——前缀回退不会造成“改了代码仍缓存命中”的假绿。
+    # - 构建输入指纹覆盖 gradle.properties / 全部 build.gradle[.kts] / 版本目录；wrapper 分发包与依赖
+    #   版本漂移由调用方 job wrapper/modules 缓存的 dist-hash + libs.versions.toml 指纹兜底。
+    - name: Cache Gradle build cache (cross-job, build-cache-1)
+      uses: actions/cache@v4
+      with:
+        path: ~/.gradle/caches/build-cache-1
+        key: gradle-bc-${{ runner.os }}-${{ github.ref_name }}-${{ github.sha }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
+        restore-keys: |
+          gradle-bc-${{ runner.os }}-${{ github.ref_name }}-
+          gradle-bc-${{ runner.os }}-
+
     # 预检快照：Gradle 启动前先落一份环境/资源证据。上一轮卡死（run 48104372834）整段 60 分钟
     # 没有任何可读日志，job 被超时杀掉后日志 blob 未固化（BlobNotFound），无法定位卡在哪个阶段。
     # 本步在调用 gradlew 之前执行，即使后续 Gradle 静默挂起，也能从本步产物判断是环境/资源问题

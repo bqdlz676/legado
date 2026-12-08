@@ -57,7 +57,7 @@ jobs:
   classify-paths:
     name: Classify changed paths (lane)
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     outputs:
       code_changed: ${{ steps.classify.outputs.code_changed }}
       lane: ${{ steps.classify.outputs.lane }}
@@ -66,7 +66,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          # 2026-12-09 提速：仓库 6.3GB，classify 只需要路径树不需要 blob。
+          # 全量 checkout 53,863 个文件曾在 5 分钟闸口被杀（实验A run 48182971681 全程未进 Gradle）。
+          # blob:none 部分克隆只取 commit+tree，路径 diff 仍准确。
           fetch-depth: 0
+          filter: blob:none
 
       - name: Classify changed files into lane
         id: classify
@@ -161,7 +165,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          # 2026-12-09 提速：仓库 6.3GB，classify 只需要路径树不需要 blob。
+          # 全量 checkout 53,863 个文件曾在 5 分钟闸口被杀（实验A run 48182971681 全程未进 Gradle）。
+          # blob:none 部分克隆只取 commit+tree，路径 diff 仍准确。
           fetch-depth: 0
+          filter: blob:none
 
       - name: Compile gate scripts (syntax only, no Gradle)
         run: python3 -m py_compile data_scripts/*.py
@@ -300,6 +308,26 @@ jobs:
           restore-keys: |
             gradle-${{ steps.cachekey.outputs.dist-hash }}-
             gradle-
+
+      # 跨 job / 跨 runner 构建产物缓存（build-cache-1）：与上方 wrapper/modules 缓存分层。
+      # 分层口径：modules/wrapper 存下载产物（依赖包、Gradle 分发包）；本层只快照
+      # ~/.gradle/caches/build-cache-1 里的 task 输出缓存（编译/处理产物），供同一 run 内其它 job
+      # 与后续 run 复用，避免每个分片都从空 Gradle 本地目录重编一遍主源码。
+      #
+      # 正确性（防假绿）：
+      # - 主 key 串入 github.sha：每次新提交落一份新缓存，不覆盖同分支历史提交的缓存；前缀回退只做历史条目复用。
+      # - restore-keys 前缀回退拉回的历史条目，Gradle 命中前会按 task 输入指纹（源码/类路径/构建属性）逐条校验，
+      #   指纹不一致即判不命中、回退重编；陈旧字节码不会被当成新产物——前缀回退不会造成“改了代码仍缓存命中”的假绿。
+      # - 构建输入指纹覆盖 gradle.properties / 全部 build.gradle[.kts] / 版本目录；wrapper 分发包与依赖
+      #   版本漂移由上方 wrapper/modules 缓存的 dist-hash + libs.versions.toml 指纹兜底。
+      - name: Cache Gradle build cache (cross-job, build-cache-1)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          key: gradle-bc-${{ runner.os }}-${{ github.ref_name }}-${{ github.sha }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          restore-keys: |
+            gradle-bc-${{ runner.os }}-${{ github.ref_name }}-
+            gradle-bc-${{ runner.os }}-
 
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
@@ -472,6 +500,26 @@ jobs:
             gradle-${{ steps.cachekey.outputs.dist-hash }}-
             gradle-
 
+      # 跨 job / 跨 runner 构建产物缓存（build-cache-1）：与上方 wrapper/modules 缓存分层。
+      # 分层口径：modules/wrapper 存下载产物（依赖包、Gradle 分发包）；本层只快照
+      # ~/.gradle/caches/build-cache-1 里的 task 输出缓存（编译/处理产物），供同一 run 内其它 job
+      # 与后续 run 复用，避免每个分片都从空 Gradle 本地目录重编一遍主源码。
+      #
+      # 正确性（防假绿）：
+      # - 主 key 串入 github.sha：每次新提交落一份新缓存，不覆盖同分支历史提交的缓存；前缀回退只做历史条目复用。
+      # - restore-keys 前缀回退拉回的历史条目，Gradle 命中前会按 task 输入指纹（源码/类路径/构建属性）逐条校验，
+      #   指纹不一致即判不命中、回退重编；陈旧字节码不会被当成新产物——前缀回退不会造成“改了代码仍缓存命中”的假绿。
+      # - 构建输入指纹覆盖 gradle.properties / 全部 build.gradle[.kts] / 版本目录；wrapper 分发包与依赖
+      #   版本漂移由上方 wrapper/modules 缓存的 dist-hash + libs.versions.toml 指纹兜底。
+      - name: Cache Gradle build cache (cross-job, build-cache-1)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          key: gradle-bc-${{ runner.os }}-${{ github.ref_name }}-${{ github.sha }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          restore-keys: |
+            gradle-bc-${{ runner.os }}-${{ github.ref_name }}-
+            gradle-bc-${{ runner.os }}-
+
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
 
@@ -637,6 +685,26 @@ jobs:
             gradle-${{ steps.cachekey.outputs.dist-hash }}-
             gradle-
 
+      # 跨 job / 跨 runner 构建产物缓存（build-cache-1）：与上方 wrapper/modules 缓存分层。
+      # 分层口径：modules/wrapper 存下载产物（依赖包、Gradle 分发包）；本层只快照
+      # ~/.gradle/caches/build-cache-1 里的 task 输出缓存（编译/处理产物），供同一 run 内其它 job
+      # 与后续 run 复用，避免每个分片都从空 Gradle 本地目录重编一遍主源码。
+      #
+      # 正确性（防假绿）：
+      # - 主 key 串入 github.sha：每次新提交落一份新缓存，不覆盖同分支历史提交的缓存；前缀回退只做历史条目复用。
+      # - restore-keys 前缀回退拉回的历史条目，Gradle 命中前会按 task 输入指纹（源码/类路径/构建属性）逐条校验，
+      #   指纹不一致即判不命中、回退重编；陈旧字节码不会被当成新产物——前缀回退不会造成“改了代码仍缓存命中”的假绿。
+      # - 构建输入指纹覆盖 gradle.properties / 全部 build.gradle[.kts] / 版本目录；wrapper 分发包与依赖
+      #   版本漂移由上方 wrapper/modules 缓存的 dist-hash + libs.versions.toml 指纹兜底。
+      - name: Cache Gradle build cache (cross-job, build-cache-1)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          key: gradle-bc-${{ runner.os }}-${{ github.ref_name }}-${{ github.sha }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          restore-keys: |
+            gradle-bc-${{ runner.os }}-${{ github.ref_name }}-
+            gradle-bc-${{ runner.os }}-
+
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
 
@@ -773,6 +841,26 @@ jobs:
             gradle-${{ steps.cachekey.outputs.dist-hash }}-
             gradle-
 
+      # 跨 job / 跨 runner 构建产物缓存（build-cache-1）：与上方 wrapper/modules 缓存分层。
+      # 分层口径：modules/wrapper 存下载产物（依赖包、Gradle 分发包）；本层只快照
+      # ~/.gradle/caches/build-cache-1 里的 task 输出缓存（编译/处理产物），供同一 run 内其它 job
+      # 与后续 run 复用，避免每个分片都从空 Gradle 本地目录重编一遍主源码。
+      #
+      # 正确性（防假绿）：
+      # - 主 key 串入 github.sha：每次新提交落一份新缓存，不覆盖同分支历史提交的缓存；前缀回退只做历史条目复用。
+      # - restore-keys 前缀回退拉回的历史条目，Gradle 命中前会按 task 输入指纹（源码/类路径/构建属性）逐条校验，
+      #   指纹不一致即判不命中、回退重编；陈旧字节码不会被当成新产物——前缀回退不会造成“改了代码仍缓存命中”的假绿。
+      # - 构建输入指纹覆盖 gradle.properties / 全部 build.gradle[.kts] / 版本目录；wrapper 分发包与依赖
+      #   版本漂移由上方 wrapper/modules 缓存的 dist-hash + libs.versions.toml 指纹兜底。
+      - name: Cache Gradle build cache (cross-job, build-cache-1)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          key: gradle-bc-${{ runner.os }}-${{ github.ref_name }}-${{ github.sha }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          restore-keys: |
+            gradle-bc-${{ runner.os }}-${{ github.ref_name }}-
+            gradle-bc-${{ runner.os }}-
+
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
 
@@ -902,6 +990,26 @@ jobs:
             gradle-${{ steps.cachekey.outputs.dist-hash }}-
             gradle-
 
+      # 跨 job / 跨 runner 构建产物缓存（build-cache-1）：与上方 wrapper/modules 缓存分层。
+      # 分层口径：modules/wrapper 存下载产物（依赖包、Gradle 分发包）；本层只快照
+      # ~/.gradle/caches/build-cache-1 里的 task 输出缓存（编译/处理产物），供同一 run 内其它 job
+      # 与后续 run 复用，避免每个分片都从空 Gradle 本地目录重编一遍主源码。
+      #
+      # 正确性（防假绿）：
+      # - 主 key 串入 github.sha：每次新提交落一份新缓存，不覆盖同分支历史提交的缓存；前缀回退只做历史条目复用。
+      # - restore-keys 前缀回退拉回的历史条目，Gradle 命中前会按 task 输入指纹（源码/类路径/构建属性）逐条校验，
+      #   指纹不一致即判不命中、回退重编；陈旧字节码不会被当成新产物——前缀回退不会造成“改了代码仍缓存命中”的假绿。
+      # - 构建输入指纹覆盖 gradle.properties / 全部 build.gradle[.kts] / 版本目录；wrapper 分发包与依赖
+      #   版本漂移由上方 wrapper/modules 缓存的 dist-hash + libs.versions.toml 指纹兜底。
+      - name: Cache Gradle build cache (cross-job, build-cache-1)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          key: gradle-bc-${{ runner.os }}-${{ github.ref_name }}-${{ github.sha }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          restore-keys: |
+            gradle-bc-${{ runner.os }}-${{ github.ref_name }}-
+            gradle-bc-${{ runner.os }}-
+
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
 
@@ -995,13 +1103,24 @@ jobs:
             gradle-${{ steps.cachekey.outputs.dist-hash }}-
             gradle-
 
-      # 跨 runner / 跨 run 构建产物缓存：key 与既有 Gradle 作业逐字一致，只快照 build-cache-1。
-      - name: Cache Gradle build cache (cross-runner)
+      # 跨 job / 跨 runner 构建产物缓存（build-cache-1）：与上方 wrapper/modules 缓存分层。
+      # 分层口径：modules/wrapper 存下载产物（依赖包、Gradle 分发包）；本层只快照
+      # ~/.gradle/caches/build-cache-1 里的 task 输出缓存（编译/处理产物），供同一 run 内其它 job
+      # 与后续 run 复用，避免每个分片都从空 Gradle 本地目录重编一遍主源码。
+      #
+      # 正确性（防假绿）：
+      # - 主 key 串入 github.sha：每次新提交落一份新缓存，不覆盖同分支历史提交的缓存；前缀回退只做历史条目复用。
+      # - restore-keys 前缀回退拉回的历史条目，Gradle 命中前会按 task 输入指纹（源码/类路径/构建属性）逐条校验，
+      #   指纹不一致即判不命中、回退重编；陈旧字节码不会被当成新产物——前缀回退不会造成“改了代码仍缓存命中”的假绿。
+      # - 构建输入指纹覆盖 gradle.properties / 全部 build.gradle[.kts] / 版本目录；wrapper 分发包与依赖
+      #   版本漂移由上方 wrapper/modules 缓存的 dist-hash + libs.versions.toml 指纹兜底。
+      - name: Cache Gradle build cache (cross-job, build-cache-1)
         uses: actions/cache@v4
         with:
           path: ~/.gradle/caches/build-cache-1
-          key: gradle-bc-${{ runner.os }}-${{ hashFiles('**/*.kt', '**/*.java', '**/*.gradle', '**/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}
+          key: gradle-bc-${{ runner.os }}-${{ github.ref_name }}-${{ github.sha }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
           restore-keys: |
+            gradle-bc-${{ runner.os }}-${{ github.ref_name }}-
             gradle-bc-${{ runner.os }}-
 
       - name: Grant execute permission to gradlew
@@ -1134,6 +1253,26 @@ jobs:
           restore-keys: |
             gradle-${{ steps.cachekey.outputs.dist-hash }}-
             gradle-
+
+      # 跨 job / 跨 runner 构建产物缓存（build-cache-1）：与上方 wrapper/modules 缓存分层。
+      # 分层口径：modules/wrapper 存下载产物（依赖包、Gradle 分发包）；本层只快照
+      # ~/.gradle/caches/build-cache-1 里的 task 输出缓存（编译/处理产物），供同一 run 内其它 job
+      # 与后续 run 复用，避免每个分片都从空 Gradle 本地目录重编一遍主源码。
+      #
+      # 正确性（防假绿）：
+      # - 主 key 串入 github.sha：每次新提交落一份新缓存，不覆盖同分支历史提交的缓存；前缀回退只做历史条目复用。
+      # - restore-keys 前缀回退拉回的历史条目，Gradle 命中前会按 task 输入指纹（源码/类路径/构建属性）逐条校验，
+      #   指纹不一致即判不命中、回退重编；陈旧字节码不会被当成新产物——前缀回退不会造成“改了代码仍缓存命中”的假绿。
+      # - 构建输入指纹覆盖 gradle.properties / 全部 build.gradle[.kts] / 版本目录；wrapper 分发包与依赖
+      #   版本漂移由上方 wrapper/modules 缓存的 dist-hash + libs.versions.toml 指纹兜底。
+      - name: Cache Gradle build cache (cross-job, build-cache-1)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          key: gradle-bc-${{ runner.os }}-${{ github.ref_name }}-${{ github.sha }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          restore-keys: |
+            gradle-bc-${{ runner.os }}-${{ github.ref_name }}-
+            gradle-bc-${{ runner.os }}-
 
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
@@ -1289,6 +1428,26 @@ jobs:
           restore-keys: |
             gradle-${{ steps.cachekey.outputs.dist-hash }}-
             gradle-
+
+      # 跨 job / 跨 runner 构建产物缓存（build-cache-1）：与上方 wrapper/modules 缓存分层。
+      # 分层口径：modules/wrapper 存下载产物（依赖包、Gradle 分发包）；本层只快照
+      # ~/.gradle/caches/build-cache-1 里的 task 输出缓存（编译/处理产物），供同一 run 内其它 job
+      # 与后续 run 复用，避免每个分片都从空 Gradle 本地目录重编一遍主源码。
+      #
+      # 正确性（防假绿）：
+      # - 主 key 串入 github.sha：每次新提交落一份新缓存，不覆盖同分支历史提交的缓存；前缀回退只做历史条目复用。
+      # - restore-keys 前缀回退拉回的历史条目，Gradle 命中前会按 task 输入指纹（源码/类路径/构建属性）逐条校验，
+      #   指纹不一致即判不命中、回退重编；陈旧字节码不会被当成新产物——前缀回退不会造成“改了代码仍缓存命中”的假绿。
+      # - 构建输入指纹覆盖 gradle.properties / 全部 build.gradle[.kts] / 版本目录；wrapper 分发包与依赖
+      #   版本漂移由上方 wrapper/modules 缓存的 dist-hash + libs.versions.toml 指纹兜底。
+      - name: Cache Gradle build cache (cross-job, build-cache-1)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          key: gradle-bc-${{ runner.os }}-${{ github.ref_name }}-${{ github.sha }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          restore-keys: |
+            gradle-bc-${{ runner.os }}-${{ github.ref_name }}-
+            gradle-bc-${{ runner.os }}-
 
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
@@ -1750,6 +1909,26 @@ jobs:
           restore-keys: |
             gradle-${{ steps.cachekey.outputs.dist-hash }}-
             gradle-
+
+      # 跨 job / 跨 runner 构建产物缓存（build-cache-1）：与上方 wrapper/modules 缓存分层。
+      # 分层口径：modules/wrapper 存下载产物（依赖包、Gradle 分发包）；本层只快照
+      # ~/.gradle/caches/build-cache-1 里的 task 输出缓存（编译/处理产物），供同一 run 内其它 job
+      # 与后续 run 复用，避免每个分片都从空 Gradle 本地目录重编一遍主源码。
+      #
+      # 正确性（防假绿）：
+      # - 主 key 串入 github.sha：每次新提交落一份新缓存，不覆盖同分支历史提交的缓存；前缀回退只做历史条目复用。
+      # - restore-keys 前缀回退拉回的历史条目，Gradle 命中前会按 task 输入指纹（源码/类路径/构建属性）逐条校验，
+      #   指纹不一致即判不命中、回退重编；陈旧字节码不会被当成新产物——前缀回退不会造成“改了代码仍缓存命中”的假绿。
+      # - 构建输入指纹覆盖 gradle.properties / 全部 build.gradle[.kts] / 版本目录；wrapper 分发包与依赖
+      #   版本漂移由上方 wrapper/modules 缓存的 dist-hash + libs.versions.toml 指纹兜底。
+      - name: Cache Gradle build cache (cross-job, build-cache-1)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          key: gradle-bc-${{ runner.os }}-${{ github.ref_name }}-${{ github.sha }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          restore-keys: |
+            gradle-bc-${{ runner.os }}-${{ github.ref_name }}-
+            gradle-bc-${{ runner.os }}-
 
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
