@@ -10,6 +10,10 @@ import io.legado.app.help.book.BookContent
 import io.legado.app.help.book.processBookParagraphs
 import io.legado.app.ui.book.read.findContentMatches
 
+/**
+ * 落文 · 正文内容搜索作用域单测（纯 JVM）：标题 / 正文分段锚点抓取、区间匹配与规范缺口映射、
+ * 跨章作用域隔离、空查询与越界位置兜底；段落预处理与标题解析口径在此断言。
+ */
 class ContentSearchScopeTest {
     private fun hits(chapter: Int) = listOf(10, 40, 90).mapIndexed { index, position ->
         SearchResult(chapterIndex = chapter, resultCountWithinChapter = index,
@@ -91,7 +95,7 @@ class ContentSearchScopeTest {
                     resolveContentSearchMatch(result, renderedTitle + body + "\n", renderedTitle.length))
             }
             if (enabled) {
-                assertTrue(findContentMatches(search, "章 标", false, true).isEmpty())
+                assertEquals(emptyList<IntRange>(), findContentMatches(search, "章 标", false, true))
             }
         }
     }

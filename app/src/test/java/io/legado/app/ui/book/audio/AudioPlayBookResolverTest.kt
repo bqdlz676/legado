@@ -8,12 +8,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 落文 · 音频播放书籍解析单测（纯 JVM）：通知栏 / 任务入口复用当前音频页的口径，
+ * 请求书与缓存书 / 数据库书的选用顺序；服务与 ViewModel 接线由源码契约断言覆盖。
+ */
 class AudioPlayBookResolverTest {
 
     @Test
     fun `existing audio screen is reused for notification and task entry`() {
-        assertTrue(shouldReuseCurrentAudioPlay(null, "book-a"))
-        assertTrue(shouldReuseCurrentAudioPlay("book-a", "book-a"))
+        assertEquals(true, shouldReuseCurrentAudioPlay(null, "book-a"))
+        assertEquals(true, shouldReuseCurrentAudioPlay("book-a", "book-a"))
         assertFalse(shouldReuseCurrentAudioPlay("book-b", "book-a"))
         assertFalse(shouldReuseCurrentAudioPlay("book-a", null))
     }

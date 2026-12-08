@@ -1,11 +1,15 @@
 package io.legado.app.ui.book.changesource
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * 落文 · 换源操作状态机单测（纯 JVM）：手工操作 / 任务准备 / 测量刷新的现行性判定，
+ * 旧任务不可消费更新的待办刷新，停止后待办刷新与准备状态一并失效；非空守卫按返回值口径保留。
+ */
 class ChangeSourceOperationStateTest {
 
     @Test
@@ -15,7 +19,7 @@ class ChangeSourceOperationStateTest {
         val manual = state.reserveOperation()
 
         assertFalse(state.runIfCurrent(measurement) {})
-        assertTrue(state.runIfCurrent(manual) {})
+        assertEquals(true, state.runIfCurrent(manual) {})
     }
 
     @Test
@@ -39,10 +43,10 @@ class ChangeSourceOperationStateTest {
         val newer = state.reserveOperation()
 
         assertNull(state.reserveMeasurementRefresh(true, true))
-        assertTrue(state.startTaskIfCurrent(newer) {})
+        assertEquals(true, state.startTaskIfCurrent(newer) {})
         assertNull(state.finishPreparation(newer))
         assertNull(state.finishTask(older))
-        assertTrue(state.hasPendingMeasurementRefresh())
+        assertEquals(true, state.hasPendingMeasurementRefresh())
         assertNotNull(state.finishTask(newer))
     }
 

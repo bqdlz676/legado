@@ -4,16 +4,19 @@ import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.utils.GSON
 import io.legado.app.utils.fromJsonObject
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * 落文 · 批注图标 SVG 模板配置单测（纯 JVM）：旧配置起步为空模板，模板归一化去重、
+ * 独立拷贝互不影响，并经 JSON / Map 导出往返保持一致。
+ */
 class ReviewIconSvgTemplateTest {
 
     @Test
     fun `legacy config starts with no svg templates`() {
         val config = GSON.fromJsonObject<ReadBookConfig.Config>("{}").getOrThrow()
 
-        assertTrue(config.reviewIconSvgTemplates.isEmpty())
+        assertEquals(emptyList<ReadBookConfig.ReviewIconSvgTemplate>(), config.reviewIconSvgTemplates)
     }
 
     @Test

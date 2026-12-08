@@ -3,9 +3,12 @@ package io.legado.app.ui.book.read.paragraph
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * 落文 · 朗读高亮段落定位单测（纯 JVM）：跨页段落文本起点、同章长段偏移、HTML 区间与
+ * 规范缺口映射、标题同坐标口径、书章作用域隔离、空段 / 图片段排除及 UTF-16 代理对不断裂。
+ */
 class ParagraphAloudHighlightTest {
     private fun highlight(position: Int, itemId: String = "text") =
         ParagraphAloudHighlight("book", "chapter", itemId, position)
@@ -67,7 +70,7 @@ class ParagraphAloudHighlightTest {
     @Test
     fun repeatedItemIdsAreStillScopedToBookAndChapter() {
         val position = highlight(10)
-        assertTrue(position.matchesChapter("book", "chapter"))
+        assertEquals(true, position.matchesChapter("book", "chapter"))
         assertFalse(position.matchesChapter("another-book", "chapter"))
         assertFalse(position.matchesChapter("book", "another-chapter"))
         assertFalse(position.matchesChapter(null, "chapter"))
