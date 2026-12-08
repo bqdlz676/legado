@@ -2,6 +2,7 @@ package io.legado.app.core.host.bamboowareform
 
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -222,5 +223,19 @@ class FormHostTest {
         val upWide = FormStats.filterByTaper(listOf(valid, invalid), FormStats.TaperKind.UP_WIDE)
         assertEquals(1, upWide.size)
         assertEquals(0, FormStats.filterByTaper(listOf(valid, invalid), FormStats.TaperKind.DOWN_WIDE).size)
+    }
+
+    @Test
+    fun `narrow top wide bottom curvature negative`() {
+        val mouth = FormHost.compute(FormInput(topDiameter = 20.0, bottomDiameter = 30.0, height = 25.0, stripSpacing = 0.5))
+        assertTrue(mouth.rimCurvature < 0.0)
+    }
+
+    @Test
+    fun `taper ratio above one point six notes unstable base`() {
+        val slim = FormHost.compute(FormInput(topDiameter = 30.0, bottomDiameter = 15.0, height = 25.0, stripSpacing = 0.5))
+        assertEquals(2.0, slim.taperRatio, 1e-9)
+        assertTrue(slim.stabilityNote.contains("偏窄"))
+        assertFalse(slim.stabilityNote.contains("稳定区间"))
     }
 }

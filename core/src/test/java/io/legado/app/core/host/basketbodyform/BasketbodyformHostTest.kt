@@ -222,4 +222,18 @@ class BasketbodyformHostTest {
         assertEquals(outs[0].consumptionPerVolume + outs[1].consumptionPerVolume, stats.avgConsumption * 2, 1e-9)
         assertEquals(2, stats.gradeBreakdown.size)
     }
+
+    // 上限边界值：口径 2000、高度 1500、篾宽 20 均在闭区间内合法
+    @Test
+    fun `upper boundary endpoints stay valid`() {
+        val out = host.evaluate(
+            BasketBodyFormInput(
+                BasketBodyFormBound.MAX_DIAMETER,
+                BasketBodyFormBound.MAX_HEIGHT,
+                BasketBodyFormBound.MAX_STRIP
+            )
+        )
+        assertEquals(FormErrorCode.OK, out.errorCode)
+        assertTrue(out.totalStripLengthMm > 0.0)
+    }
 }

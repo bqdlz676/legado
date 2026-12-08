@@ -215,4 +215,19 @@ class BambooRaftFormHostTest {
         assertEquals(0.0, BambooRaftFormStatsHost.heavyRatio(results), 1e-9)
         assertEquals(ok.ratedLoadKg / ok.poleCount, BambooRaftFormStatsHost.avgLoadPerPole(results), 1e-9)
     }
+
+    @Test
+    fun `width boundary endpoints stay valid`() {
+        val low = BambooRaftFormHost.form(6.0, BambooRaftFormModel.WIDTH_MIN, 6.0)
+        assertEquals(BambooRaftFormModel.CODE_OK, low.errorCode)
+        val high = BambooRaftFormHost.form(6.0, BambooRaftFormModel.WIDTH_MAX, 6.0)
+        assertEquals(BambooRaftFormModel.CODE_OK, high.errorCode)
+    }
+
+    @Test
+    fun `load class gates close at hundred fifty and four hundred`() {
+        assertEquals(LoadClass.LIGHT, LoadClass.of(149.9))
+        assertEquals(LoadClass.MEDIUM, LoadClass.of(150.0))
+        assertEquals(LoadClass.HEAVY, LoadClass.of(400.0))
+    }
 }

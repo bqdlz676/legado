@@ -141,4 +141,18 @@ class BargeWeightHostTest {
         val res = host.rank(sampleFleet(), BargeWeightScheme.BALANCED, 10) as BargeWeightResult.Success
         assertEquals(3, res.value.topK.size)
     }
+
+    @Test
+    fun `winner leader margin and tie group settle on scores`() {
+        val res = host.rank(sampleFleet(), BargeWeightScheme.BALANCED, 3) as BargeWeightResult.Success
+        assertEquals("v3", host.winner(res.value)!!.vesselId)
+        assertEquals(0.05, host.winnerMargin(res.value), 1e-9)
+        assertEquals(1, host.tieGroupSize(res.value))
+    }
+
+    @Test
+    fun `both schemes balance to unit weight`() {
+        assertTrue(host.schemeIsBalanced(BargeWeightScheme.BALANCED))
+        assertTrue(host.schemeIsBalanced(BargeWeightScheme.CARGO_FIRST))
+    }
 }
