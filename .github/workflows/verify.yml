@@ -306,15 +306,21 @@ jobs:
           set -uo pipefail
           # 保留完整日志用于失败诊断：管道 tee 让日志落盘，PIPESTATUS 取 gradle 真实退出码。
           LOG=gradle-discover.log
+          : > "$LOG"
           MAX_RETRY=3
           ATTEMPT=0
           RC=1
           while :; do
-            ./gradlew :app:compileAppDebugUnitTestKotlin :app:compileAppDebugUnitTestJavaWithJavac --no-daemon --build-cache --stacktrace 2>&1 | tee "$LOG"
+            ./gradlew :app:compileAppDebugUnitTestKotlin :app:compileAppDebugUnitTestJavaWithJavac --no-daemon --build-cache --stacktrace 2>&1 | tee -a "$LOG"
             RC=${PIPESTATUS[0]}
             [ "$RC" -eq 0 ] && break
-            # 仅依赖下载限流（429 / Too Many Requests / Could not GET）才重试；断言失败、编译错误等非网络问题直接判红。
-            if ! grep -qE '429|Too Many Requests|Could not GET' "$LOG"; then
+            # 用例失败一律判红：Gradle 出现 There were failing tests 即断言/测试失败，不进重试。
+            if grep -qF 'There were failing tests' "$LOG"; then
+              echo "::error::存在失败用例（There were failing tests），不重试，退出码 $RC"
+              exit "$RC"
+            fi
+            # 仅 Maven Central 限流（status code 429 / Too Many Requests）才重试；其它下载类报错（404/依赖缺失、Gradle 自重试残留文本）不进重试。
+            if ! grep -qE 'status code 429|Too Many Requests' "$LOG"; then
               echo "::error::非网络限流类失败（退出码 $RC），不重试"
               exit "$RC"
             fi
@@ -475,15 +481,21 @@ jobs:
           # 不用 set -e：tee 之后要按 PIPESTATUS[0] 取 gradle 的真实退出码，
           # 否则失败信息会被管道吞掉、红因只剩一个空退出码。
           LOG="gradle-shard-${{ matrix.shard }}.log"
+          : > "$LOG"
           MAX_RETRY=3
           ATTEMPT=0
           RC=1
           while :; do
-            ./gradlew :app:testAppDebugUnitTest -PexcludeRhino -PexcludeSlowBench --no-daemon --build-cache --stacktrace "${ARGS[@]}" 2>&1 | tee "$LOG"
+            ./gradlew :app:testAppDebugUnitTest -PexcludeRhino -PexcludeSlowBench --no-daemon --build-cache --stacktrace "${ARGS[@]}" 2>&1 | tee -a "$LOG"
             RC=${PIPESTATUS[0]}
             [ "$RC" -eq 0 ] && break
-            # 仅依赖下载限流（429 / Too Many Requests / Could not GET）才重试；断言失败、编译错误等非网络问题直接判红。
-            if ! grep -qE '429|Too Many Requests|Could not GET' "$LOG"; then
+            # 用例失败一律判红：Gradle 出现 There were failing tests 即断言/测试失败，不进重试。
+            if grep -qF 'There were failing tests' "$LOG"; then
+              echo "::error::存在失败用例（There were failing tests），不重试，退出码 $RC"
+              exit "$RC"
+            fi
+            # 仅 Maven Central 限流（status code 429 / Too Many Requests）才重试；其它下载类报错（404/依赖缺失、Gradle 自重试残留文本）不进重试。
+            if ! grep -qE 'status code 429|Too Many Requests' "$LOG"; then
               echo "::error::非网络限流类失败（退出码 $RC），不重试"
               exit "$RC"
             fi
@@ -633,15 +645,21 @@ jobs:
         run: |
           set -uo pipefail
           LOG=gradle-rhino.log
+          : > "$LOG"
           MAX_RETRY=3
           ATTEMPT=0
           RC=1
           while :; do
-            ./gradlew :app:testAppDebugUnitTest -PincludeRhino --no-daemon --build-cache --stacktrace 2>&1 | tee "$LOG"
+            ./gradlew :app:testAppDebugUnitTest -PincludeRhino --no-daemon --build-cache --stacktrace 2>&1 | tee -a "$LOG"
             RC=${PIPESTATUS[0]}
             [ "$RC" -eq 0 ] && break
-            # 仅依赖下载限流（429 / Too Many Requests / Could not GET）才重试；断言失败、编译错误等非网络问题直接判红。
-            if ! grep -qE '429|Too Many Requests|Could not GET' "$LOG"; then
+            # 用例失败一律判红：Gradle 出现 There were failing tests 即断言/测试失败，不进重试。
+            if grep -qF 'There were failing tests' "$LOG"; then
+              echo "::error::存在失败用例（There were failing tests），不重试，退出码 $RC"
+              exit "$RC"
+            fi
+            # 仅 Maven Central 限流（status code 429 / Too Many Requests）才重试；其它下载类报错（404/依赖缺失、Gradle 自重试残留文本）不进重试。
+            if ! grep -qE 'status code 429|Too Many Requests' "$LOG"; then
               echo "::error::非网络限流类失败（退出码 $RC），不重试"
               exit "$RC"
             fi
@@ -780,15 +798,21 @@ jobs:
         run: |
           set -uo pipefail
           LOG=gradle-slow-bench.log
+          : > "$LOG"
           MAX_RETRY=3
           ATTEMPT=0
           RC=1
           while :; do
-            ./gradlew :app:testAppDebugUnitTest -PincludeSlowBench --no-daemon --build-cache --stacktrace 2>&1 | tee "$LOG"
+            ./gradlew :app:testAppDebugUnitTest -PincludeSlowBench --no-daemon --build-cache --stacktrace 2>&1 | tee -a "$LOG"
             RC=${PIPESTATUS[0]}
             [ "$RC" -eq 0 ] && break
-            # 仅依赖下载限流（429 / Too Many Requests / Could not GET）才重试；断言失败、编译错误等非网络问题直接判红。
-            if ! grep -qE '429|Too Many Requests|Could not GET' "$LOG"; then
+            # 用例失败一律判红：Gradle 出现 There were failing tests 即断言/测试失败，不进重试。
+            if grep -qF 'There were failing tests' "$LOG"; then
+              echo "::error::存在失败用例（There were failing tests），不重试，退出码 $RC"
+              exit "$RC"
+            fi
+            # 仅 Maven Central 限流（status code 429 / Too Many Requests）才重试；其它下载类报错（404/依赖缺失、Gradle 自重试残留文本）不进重试。
+            if ! grep -qE 'status code 429|Too Many Requests' "$LOG"; then
               echo "::error::非网络限流类失败（退出码 $RC），不重试"
               exit "$RC"
             fi
@@ -907,15 +931,21 @@ jobs:
         run: |
           set -uo pipefail
           LOG=gradle-androidtest-compile.log
+          : > "$LOG"
           MAX_RETRY=3
           ATTEMPT=0
           RC=1
           while :; do
-            ./gradlew :app:compileAppDebugAndroidTestKotlin --no-daemon --build-cache --stacktrace 2>&1 | tee "$LOG"
+            ./gradlew :app:compileAppDebugAndroidTestKotlin --no-daemon --build-cache --stacktrace 2>&1 | tee -a "$LOG"
             RC=${PIPESTATUS[0]}
             [ "$RC" -eq 0 ] && break
-            # 仅依赖下载限流（429 / Too Many Requests / Could not GET）才重试；断言失败、编译错误等非网络问题直接判红。
-            if ! grep -qE '429|Too Many Requests|Could not GET' "$LOG"; then
+            # 用例失败一律判红：Gradle 出现 There were failing tests 即断言/测试失败，不进重试。
+            if grep -qF 'There were failing tests' "$LOG"; then
+              echo "::error::存在失败用例（There were failing tests），不重试，退出码 $RC"
+              exit "$RC"
+            fi
+            # 仅 Maven Central 限流（status code 429 / Too Many Requests）才重试；其它下载类报错（404/依赖缺失、Gradle 自重试残留文本）不进重试。
+            if ! grep -qE 'status code 429|Too Many Requests' "$LOG"; then
               echo "::error::非网络限流类失败（退出码 $RC），不重试"
               exit "$RC"
             fi
@@ -1021,16 +1051,22 @@ jobs:
         run: |
           set -uo pipefail
           LOG=gradle-compilecov-app-release-test.log
+          : > "$LOG"
           MAX_RETRY=3
           ATTEMPT=0
           RC=1
           while :; do
             ./gradlew :app:compileAppReleaseUnitTestKotlin :app:compileAppReleaseUnitTestJavaWithJavac \
-              --no-daemon --build-cache --stacktrace 2>&1 | tee "$LOG"
+              --no-daemon --build-cache --stacktrace 2>&1 | tee -a "$LOG"
             RC=${PIPESTATUS[0]}
             [ "$RC" -eq 0 ] && break
-            # 仅依赖下载限流（429 / Too Many Requests / Could not GET）才重试；断言失败、编译错误等非网络问题直接判红。
-            if ! grep -qE '429|Too Many Requests|Could not GET' "$LOG"; then
+            # 用例失败一律判红：Gradle 出现 There were failing tests 即断言/测试失败，不进重试。
+            if grep -qF 'There were failing tests' "$LOG"; then
+              echo "::error::存在失败用例（There were failing tests），不重试，退出码 $RC"
+              exit "$RC"
+            fi
+            # 仅 Maven Central 限流（status code 429 / Too Many Requests）才重试；其它下载类报错（404/依赖缺失、Gradle 自重试残留文本）不进重试。
+            if ! grep -qE 'status code 429|Too Many Requests' "$LOG"; then
               echo "::error::非网络限流类失败（退出码 $RC），不重试"
               exit "$RC"
             fi
@@ -1051,16 +1087,22 @@ jobs:
         run: |
           set -uo pipefail
           LOG=gradle-compilecov-core-release-test.log
+          : > "$LOG"
           MAX_RETRY=3
           ATTEMPT=0
           RC=1
           while :; do
             ./gradlew :core:compileReleaseUnitTestKotlin \
-              --no-daemon --build-cache --stacktrace 2>&1 | tee "$LOG"
+              --no-daemon --build-cache --stacktrace 2>&1 | tee -a "$LOG"
             RC=${PIPESTATUS[0]}
             [ "$RC" -eq 0 ] && break
-            # 仅依赖下载限流（429 / Too Many Requests / Could not GET）才重试；断言失败、编译错误等非网络问题直接判红。
-            if ! grep -qE '429|Too Many Requests|Could not GET' "$LOG"; then
+            # 用例失败一律判红：Gradle 出现 There were failing tests 即断言/测试失败，不进重试。
+            if grep -qF 'There were failing tests' "$LOG"; then
+              echo "::error::存在失败用例（There were failing tests），不重试，退出码 $RC"
+              exit "$RC"
+            fi
+            # 仅 Maven Central 限流（status code 429 / Too Many Requests）才重试；其它下载类报错（404/依赖缺失、Gradle 自重试残留文本）不进重试。
+            if ! grep -qE 'status code 429|Too Many Requests' "$LOG"; then
               echo "::error::非网络限流类失败（退出码 $RC），不重试"
               exit "$RC"
             fi
@@ -1080,16 +1122,22 @@ jobs:
         run: |
           set -uo pipefail
           LOG=gradle-compilecov-cronet.log
+          : > "$LOG"
           MAX_RETRY=3
           ATTEMPT=0
           RC=1
           while :; do
             ./gradlew -I .github/scripts/cronet-runtime-test.init.gradle :app:compileAppReleaseKotlin \
-              --no-daemon --build-cache --stacktrace 2>&1 | tee "$LOG"
+              --no-daemon --build-cache --stacktrace 2>&1 | tee -a "$LOG"
             RC=${PIPESTATUS[0]}
             [ "$RC" -eq 0 ] && break
-            # 仅依赖下载限流（429 / Too Many Requests / Could not GET）才重试；断言失败、编译错误等非网络问题直接判红。
-            if ! grep -qE '429|Too Many Requests|Could not GET' "$LOG"; then
+            # 用例失败一律判红：Gradle 出现 There were failing tests 即断言/测试失败，不进重试。
+            if grep -qF 'There were failing tests' "$LOG"; then
+              echo "::error::存在失败用例（There were failing tests），不重试，退出码 $RC"
+              exit "$RC"
+            fi
+            # 仅 Maven Central 限流（status code 429 / Too Many Requests）才重试；其它下载类报错（404/依赖缺失、Gradle 自重试残留文本）不进重试。
+            if ! grep -qE 'status code 429|Too Many Requests' "$LOG"; then
               echo "::error::非网络限流类失败（退出码 $RC），不重试"
               exit "$RC"
             fi
@@ -1109,16 +1157,22 @@ jobs:
         run: |
           set -uo pipefail
           LOG=gradle-compilecov-pdf.log
+          : > "$LOG"
           MAX_RETRY=3
           ATTEMPT=0
           RC=1
           while :; do
             ./gradlew -I .github/scripts/pdf-runtime-test.init.gradle :app:compileAppReleaseKotlin \
-              --no-daemon --build-cache --stacktrace 2>&1 | tee "$LOG"
+              --no-daemon --build-cache --stacktrace 2>&1 | tee -a "$LOG"
             RC=${PIPESTATUS[0]}
             [ "$RC" -eq 0 ] && break
-            # 仅依赖下载限流（429 / Too Many Requests / Could not GET）才重试；断言失败、编译错误等非网络问题直接判红。
-            if ! grep -qE '429|Too Many Requests|Could not GET' "$LOG"; then
+            # 用例失败一律判红：Gradle 出现 There were failing tests 即断言/测试失败，不进重试。
+            if grep -qF 'There were failing tests' "$LOG"; then
+              echo "::error::存在失败用例（There were failing tests），不重试，退出码 $RC"
+              exit "$RC"
+            fi
+            # 仅 Maven Central 限流（status code 429 / Too Many Requests）才重试；其它下载类报错（404/依赖缺失、Gradle 自重试残留文本）不进重试。
+            if ! grep -qE 'status code 429|Too Many Requests' "$LOG"; then
               echo "::error::非网络限流类失败（退出码 $RC），不重试"
               exit "$RC"
             fi
@@ -1223,15 +1277,21 @@ jobs:
         run: |
           set -uo pipefail
           LOG=gradle-core-test.log
+          : > "$LOG"
           MAX_RETRY=3
           ATTEMPT=0
           RC=1
           while :; do
-            ./gradlew :core:testDebugUnitTest --no-daemon --build-cache --stacktrace 2>&1 | tee "$LOG"
+            ./gradlew :core:testDebugUnitTest --no-daemon --build-cache --stacktrace 2>&1 | tee -a "$LOG"
             RC=${PIPESTATUS[0]}
             [ "$RC" -eq 0 ] && break
-            # 仅依赖下载限流（429 / Too Many Requests / Could not GET）才重试；断言失败、编译错误等非网络问题直接判红。
-            if ! grep -qE '429|Too Many Requests|Could not GET' "$LOG"; then
+            # 用例失败一律判红：Gradle 出现 There were failing tests 即断言/测试失败，不进重试。
+            if grep -qF 'There were failing tests' "$LOG"; then
+              echo "::error::存在失败用例（There were failing tests），不重试，退出码 $RC"
+              exit "$RC"
+            fi
+            # 仅 Maven Central 限流（status code 429 / Too Many Requests）才重试；其它下载类报错（404/依赖缺失、Gradle 自重试残留文本）不进重试。
+            if ! grep -qE 'status code 429|Too Many Requests' "$LOG"; then
               echo "::error::非网络限流类失败（退出码 $RC），不重试"
               exit "$RC"
             fi
@@ -1517,15 +1577,21 @@ jobs:
         run: |
           set -uo pipefail
           LOG=gradle-baseline.log
+          : > "$LOG"
           MAX_RETRY=3
           ATTEMPT=0
           RC=1
           while :; do
-            ./gradlew testAppDebugUnitTest :core:testDebugUnitTest --no-daemon --build-cache --stacktrace 2>&1 | tee "$LOG"
+            ./gradlew testAppDebugUnitTest :core:testDebugUnitTest --no-daemon --build-cache --stacktrace 2>&1 | tee -a "$LOG"
             RC=${PIPESTATUS[0]}
             [ "$RC" -eq 0 ] && break
-            # 仅依赖下载限流（429 / Too Many Requests / Could not GET）才重试；断言失败、编译错误等非网络问题直接判红。
-            if ! grep -qE '429|Too Many Requests|Could not GET' "$LOG"; then
+            # 用例失败一律判红：Gradle 出现 There were failing tests 即断言/测试失败，不进重试。
+            if grep -qF 'There were failing tests' "$LOG"; then
+              echo "::error::存在失败用例（There were failing tests），不重试，退出码 $RC"
+              exit "$RC"
+            fi
+            # 仅 Maven Central 限流（status code 429 / Too Many Requests）才重试；其它下载类报错（404/依赖缺失、Gradle 自重试残留文本）不进重试。
+            if ! grep -qE 'status code 429|Too Many Requests' "$LOG"; then
               echo "::error::非网络限流类失败（退出码 $RC），不重试"
               exit "$RC"
             fi
