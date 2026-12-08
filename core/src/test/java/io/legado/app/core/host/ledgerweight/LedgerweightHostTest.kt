@@ -2,6 +2,7 @@ package io.legado.app.core.host.ledgerweight
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -234,5 +235,49 @@ class LedgerweightHostTest {
         val result = host.rank(records)
         val top = host.topContributor(result.entries)
         assertEquals("A", top?.granaryId)
+    }
+
+    @Test
+    fun `单条中位数等于自身得分`() {
+        val result = host.rank(listOf(WeightRecord("A", 5.0, 0.2)))
+        assertEquals(result.entries.first().rawScore, host.medianScore(result.entries), 1e-9)
+    }
+
+    @Test
+    fun `空条目得分极差回零`() {
+        assertEquals(0.0, host.scoreSpread(emptyList()), 1e-9)
+    }
+
+    @Test
+    fun `合法条数按诊断通过项统计`() {
+        val records = listOf(
+            WeightRecord("A", 5.0, 0.2),
+            WeightRecord("B", 5.0, -0.1)
+        )
+        assertEquals(1, host.validCount(records))
+    }
+
+    @Test
+    fun `空批次规模回零`() {
+        assertEquals(0, host.batchSize(emptyList()))
+    }
+
+    @Test
+    fun `汇总末位条目为最差条目`() {
+        val records = listOf(
+            WeightRecord("A", 9.0, 0.1),
+            WeightRecord("B", 4.0, 0.2)
+        )
+        val result = host.rank(records)
+        val stats = LedgerweightStats().summarize(result.entries, result.scheme)
+        assertEquals("B", stats.worstEntry?.granaryId)
+    }
+
+    @Test
+    fun `空汇总无头名且计数归零`() {
+        val stats = LedgerweightStats().summarize(emptyList(), WeightScheme.TURNOVER_FIRST)
+        assertEquals(0, stats.recordCount)
+        assertNull(stats.bestEntry)
+        assertNull(stats.topContribEntry)
     }
 }

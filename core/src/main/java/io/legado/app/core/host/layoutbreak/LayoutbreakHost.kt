@@ -44,7 +44,11 @@ class LayoutbreakHost {
     private var headAdjust: Int = 0
     private var tailAdjust: Int = 0
 
-    /** 事件入口。 */
+    /**
+     * 事件入口。
+     * 为什么阈值校验、贪心落行与禁则调整收口在本入口：行宽边界、行首禁闭与行尾禁开括号的先后顺序只随本入口推进，
+     * 外部不就地改行序列，保证同一文本重复规划断点一致，复位只清结论而累计台账不清零。
+     */
     fun dispatch(event: BreakEvent): BreakState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

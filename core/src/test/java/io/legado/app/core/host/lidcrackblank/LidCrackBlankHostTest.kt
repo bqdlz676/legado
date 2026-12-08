@@ -1,6 +1,7 @@
 package io.legado.app.core.host.lidcrackblank
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -139,5 +140,40 @@ class LidCrackBlankHostTest {
     fun `越界类别码查询返回零`() {
         val stats = LidCrackBlankStats()
         assertEquals(0, stats.countOf(99))
+    }
+
+    @Test
+    fun `未知类别码分派回空盒身`() {
+        assertEquals(BLANK_EMPTY_BODY, host.resolve(99).kind)
+    }
+
+    @Test
+    fun `工艺档内尺寸归类为清洁哨兵`() {
+        assertEquals(BLANK_CLEAN, host.kindOf(100.0, 50.0, 100.0))
+    }
+
+    @Test
+    fun `越界类别说明文案为空串`() {
+        assertEquals("", host.describe(99))
+    }
+
+    @Test
+    fun `清洁哨兵不属于六类兜底`() {
+        assertFalse(host.isFallback(BLANK_CLEAN))
+        assertTrue(host.isFallback(BLANK_TOO_HUGE))
+    }
+
+    @Test
+    fun `空账类别占比回零`() {
+        val stats = LidCrackBlankStats()
+        assertEquals(0.0, stats.ratioOf(BLANK_ZERO_DIAMETER), 1e-12)
+    }
+
+    @Test
+    fun `未命中类别列入零档列表`() {
+        val stats = LidCrackBlankStats()
+        stats.record(host.zeroDiameter())
+        assertTrue(stats.zeroKinds().contains(BLANK_ALL_NAN))
+        assertFalse(stats.zeroKinds().contains(BLANK_ZERO_DIAMETER))
     }
 }

@@ -142,4 +142,42 @@ class LimbtillerstepHostTest {
         val rate = LimbtillerstepStatsCollector().finishedRate(emptyList())
         assertEquals(0.0, rate, 1e-9)
     }
+
+    @Test
+    fun `废品率为非法条目占比`() {
+        val items = host.classifyBatch(listOf(10.0, 40.0, 90.0, 150.0, -1.0))
+        assertEquals(1.0 / 5.0, LimbtillerstepStatsCollector().rejectRate(items), 1e-9)
+    }
+
+    @Test
+    fun `重械件数归重弩加强弩`() {
+        val items = host.classifyBatch(listOf(10.0, 40.0, 90.0, 150.0))
+        assertEquals(2, LimbtillerstepStatsCollector().heavyCount(items))
+    }
+
+    @Test
+    fun `边界件数按三条边界累计`() {
+        val items = host.classifyBatch(listOf(BOUND_MID, BOUND_HEAVY, BOUND_STRONG))
+        assertEquals(3, LimbtillerstepStatsCollector().boundaryCount(items))
+    }
+
+    @Test
+    fun `平均工序序号按有效条目折算`() {
+        val items = host.classifyBatch(listOf(10.0, 40.0, 90.0, 150.0))
+        assertEquals(1.5, LimbtillerstepStatsCollector().averageStageIndex(items), 1e-9)
+    }
+
+    @Test
+    fun `量程自检合法与越界分别判定`() {
+        assertTrue(host.inRange(150.0))
+        assertTrue(!host.inRange(301.0))
+    }
+
+    @Test
+    fun `非法模型推进时原样回落`() {
+        val invalid = host.classify(-1.0)
+        val advanced = host.advance(invalid)
+        assertEquals(invalid.stageIndex, advanced.stageIndex)
+        assertEquals(invalid.grade, advanced.grade)
+    }
 }

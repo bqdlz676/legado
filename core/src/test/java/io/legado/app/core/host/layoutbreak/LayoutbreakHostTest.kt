@@ -171,4 +171,51 @@ class LayoutbreakHostTest {
         assertEquals(BreakMark.EMPTY, h.lastMark)
         assertEquals(0, h.state.segmentCount)
     }
+
+    @Test
+    fun `reset keeps plan and segment tally`() {
+        val h = host()
+        define(h, limit = 3)
+        h.dispatch(BreakEvent.Plan(text = "一二三四五六", widths = widths(6), nowMs = 11L))
+        h.dispatch(BreakEvent.Reset)
+        assertEquals(1, h.stats.planCount)
+        assertEquals(2, h.stats.segmentCount)
+    }
+
+    @Test
+    fun `reset keeps head and tail adjustment tally`() {
+        val h = host()
+        define(h, limit = 2)
+        h.dispatch(BreakEvent.Plan(text = "你好，世界", widths = widths(5), nowMs = 3L))
+        h.dispatch(BreakEvent.Reset)
+        assertEquals(1, h.stats.headAdjust)
+        assertEquals(0, h.stats.tailAdjust)
+    }
+
+    @Test
+    fun `event total increments per dispatched event`() {
+        val h = host()
+        define(h)
+        h.dispatch(BreakEvent.Plan(text = "甲", widths = listOf(1), nowMs = 1L))
+        h.dispatch(BreakEvent.Reset)
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `fresh host stats snapshot all zero`() {
+        val snap = host().stats.snapshot()
+        assertEquals(0, snap["eventTotal"])
+        assertEquals(0, snap["planCount"])
+        assertEquals(0, snap["invalidCount"])
+    }
+
+    @Test
+    fun `snapshot exposes stable seven keys`() {
+        val h = host()
+        define(h)
+        val snap = h.stats.snapshot()
+        assertEquals(7, snap.size)
+        assertTrue(snap.containsKey("headAdjust"))
+        assertTrue(snap.containsKey("oversizeCount"))
+    }
 }
