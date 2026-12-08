@@ -30,6 +30,7 @@ data class ScanCandidate(
 
 /**
  * 扫描事件回执集合。
+ * 为什么动作与回执分开承载：Probe 描述入参与光标、Result 只带回候选表，链路两端各取所需不混读。
  */
 sealed interface ScanEvent {
 

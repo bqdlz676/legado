@@ -187,4 +187,23 @@ class Inkbice2HostTest {
         val emptySnap = Inkbice2Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names white field`() {
+        val h = Inkbice2Host()
+        h.dispatch(Inkbice2Event.SetBlue(5))
+        h.dispatch(Inkbice2Event.SetWhite(Float.NaN))
+        assertTrue(h.reason!!.contains("白比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = Inkbice2Host()
+        h.dispatch(Inkbice2Event.SetBlue(5))
+        h.dispatch(Inkbice2Event.SetWhite(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkbice2Event.Reset)
+        assertEquals(Inkbice2Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(Inkbice2Mark.PLAIN, h.lastMark)
+    }
 }

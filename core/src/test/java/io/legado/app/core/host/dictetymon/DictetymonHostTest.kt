@@ -175,4 +175,26 @@ class DictetymonHostTest {
         assertEquals(EtymonState("", emptyList(), false), h.state)
         assertFalse(h.state.collapsed)
     }
+
+    @Test
+    fun `ready chain keeps reason null`() {
+        val h = hostWith("道", listOf(EtymonStep("本义", "道路")))
+        assertTrue(h.reason == null)
+    }
+
+    @Test
+    fun `accepted load increments success count`() {
+        val h = hostWith("道", listOf(EtymonStep("本义", "道路")))
+        assertEquals(1, h.stats.successCount)
+    }
+
+    @Test
+    fun `snapshot carries all six stat keys`() {
+        val h = hostWith("道", listOf(EtymonStep("本义", "道路")))
+        val snap = h.stats.snapshot()
+        assertEquals(
+            setOf("eventTotal", "rejectedCount", "invalidCount", "droppedCount", "toggledCount", "successCount"),
+            snap.keys,
+        )
+    }
 }

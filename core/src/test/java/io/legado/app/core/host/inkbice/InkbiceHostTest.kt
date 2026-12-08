@@ -183,4 +183,21 @@ class InkbiceHostTest {
         val emptySnap = InkbiceStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names mineral field`() {
+        val h = InkbiceHost()
+        h.dispatch(InkbiceEvent.SetMineral(Float.NaN))
+        assertTrue(h.reason!!.contains("矿粉"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkbiceHost()
+        h.dispatch(InkbiceEvent.SetMineral(Float.POSITIVE_INFINITY))
+        h.dispatch(InkbiceEvent.Reset)
+        assertEquals(InkbiceStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkbiceMark.PLAIN, h.lastMark)
+    }
 }

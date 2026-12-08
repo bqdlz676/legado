@@ -57,6 +57,7 @@ class DicscanHost(maxWindow: Int) {
 
     /**
      * 扫描 [text]，光标下标 [caret]。返回迁移后的状态；非法入参不抛异常，落 Failed。
+     * 为什么标点处切断：成字词只取连续字母/数字/汉字，标点空白不进候选；窗口夹界，越界光标判非法不静默截断。
      */
     fun scan(text: String, caret: Int): DicscanState {
         stats = stats.bumpScan()
@@ -105,10 +106,10 @@ class DicscanHost(maxWindow: Int) {
         return state
     }
 
-    /** 当前状态只读副本。 */
+    /** 当前状态只读副本；引用透出后内部状态字段不被外部改乱。 */
     fun state(): DicscanState = state
 
-    /** 当前宿主显式状态。 */
+    /** 当前宿主显式状态；视觉层按枚举分流，不必逐条密封状态做 when。 */
     fun stage(): DicscanStage = when (state) {
         is DicscanState.Ready -> DicscanStage.Ready
         is DicscanState.Degraded -> DicscanStage.Degraded

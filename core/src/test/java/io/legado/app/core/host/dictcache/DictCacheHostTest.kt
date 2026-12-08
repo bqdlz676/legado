@@ -174,4 +174,33 @@ class DictCacheHostTest {
         assertTrue(h.state.entries.size <= h.state.capacity)
         assertTrue(h.state.capacity >= 8)
     }
+
+    @Test
+    fun `capacity above min is accepted`() {
+        val h = host()
+        h.dispatch(DictCacheEvent.SetCapacity(12))
+        assertEquals(12, h.state.capacity)
+        assertEquals(0, h.stats.invalidCount)
+        assertEquals(DictCacheMark.PLAIN, h.lastMark)
+    }
+
+    @Test
+    fun `event total counts every dispatch`() {
+        val h = host()
+        h.dispatch(DictCacheEvent.Get("none", 1L))
+        h.dispatch(DictCacheEvent.Put("a", "甲", 2L))
+        h.dispatch(DictCacheEvent.Evict(3L))
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `reset retains accumulated event stats`() {
+        val h = host()
+        h.dispatch(DictCacheEvent.Put("a", "甲", 10L))
+        h.dispatch(DictCacheEvent.Get("a", 20L))
+        h.dispatch(DictCacheEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(0, h.stats.evictedCount)
+        assertEquals(0, h.stats.overwriteCount)
+    }
 }

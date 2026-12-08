@@ -181,4 +181,23 @@ class Inkazurite3HostTest {
         val emptySnap = Inkazurite3Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names blue field`() {
+        val h = Inkazurite3Host()
+        h.dispatch(Inkazurite3Event.SetGrit(9))
+        h.dispatch(Inkazurite3Event.SetBlue(Float.NaN))
+        assertTrue(h.reason!!.contains("蓝比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = Inkazurite3Host()
+        h.dispatch(Inkazurite3Event.SetGrit(9))
+        h.dispatch(Inkazurite3Event.SetBlue(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkazurite3Event.Reset)
+        assertEquals(Inkazurite3Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(Inkazurite3Mark.PLAIN, h.lastMark)
+    }
 }

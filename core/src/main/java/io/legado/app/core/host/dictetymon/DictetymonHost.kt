@@ -24,15 +24,15 @@ class DictetymonHost {
     var state: EtymonState = EtymonState(word = "", steps = emptyList(), collapsed = false)
         private set
 
-    /** 宿主显式状态：Ready / Degraded / Empty / Failed。 */
+    /** 宿主显式状态：Ready / Degraded / Empty / Failed；视觉层按枚举分流，Failed 为契约对称预留。 */
     var stage: EtymonStage = EtymonStage.Empty
         private set
 
-    /** Failed / Degraded 携带的原因；常规态为 null。 */
+    /** Failed / Degraded 携带的原因；常规态为 null；原因只读透出，供界面提示而非再参与判定。 */
     var reason: String? = null
         private set
 
-    /** 最近一次事件的处置标记。 */
+    /** 最近一次事件的处置标记；逐分支可观测，测试按标记判定走了哪条迁移路径。 */
     var lastMark: EtymonMark = EtymonMark.PLAIN
         private set
 

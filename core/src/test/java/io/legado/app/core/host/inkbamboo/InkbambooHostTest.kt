@@ -153,4 +153,23 @@ class InkbambooHostTest {
         assertFalse(h.state.tooFull)
         assertEquals(0, h.stats.tooFullCount)
     }
+
+    @Test
+    fun `failed reason names ink tone field`() {
+        val h = InkbambooHost()
+        h.dispatch(InkbambooEvent.DataReady(40))
+        h.dispatch(InkbambooEvent.SetTone(Float.NaN))
+        assertTrue(h.reason!!.contains("墨色"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkbambooHost()
+        h.dispatch(InkbambooEvent.DataReady(40))
+        h.dispatch(InkbambooEvent.SetTone(Float.POSITIVE_INFINITY))
+        h.dispatch(InkbambooEvent.Reset)
+        assertEquals(InkbambooStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkbambooMark.PLAIN, h.lastMark)
+    }
 }

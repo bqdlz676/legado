@@ -35,15 +35,15 @@ class DictCacheHost {
     var state: CacheState = CacheState(emptyList(), MIN_CAPACITY, 0, 0)
         private set
 
-    /** 宿主显式状态：Ready / Degraded / Empty / Failed。 */
+    /** 宿主显式状态：Ready / Degraded / Empty / Failed；视觉层按枚举分流，Failed 一旦落定不被常规事件覆盖。 */
     var stage: DictCacheStage = DictCacheStage.Empty
         private set
 
-    /** 最近一次查询命中的条目；未命中为 null。 */
+    /** 最近一次查询命中的条目；未命中为 null；条目不可变，透出引用后内部表不会被外部改乱。 */
     var lastLookup: DictCacheEntry? = null
         private set
 
-    /** 最近一次事件的处置标记。 */
+    /** 最近一次事件的处置标记；逐分支可观测，测试按标记判定走了哪条迁移路径。 */
     var lastMark: DictCacheMark = DictCacheMark.PLAIN
         private set
 
@@ -58,7 +58,10 @@ class DictCacheHost {
     /** 降级标记：一旦出现非法容量入参，持续保持 Degraded。 */
     private var degradedSeen: Boolean = false
 
-    /** 事件入口。 */
+    /**
+     * 事件入口：五条事件分流到对应迁移规则。
+     * 为什么先累加 eventTotal：未命中、被拒、非法容量也计入事件总数，上报口径与实际入口一致。
+     */
     fun dispatch(event: DictCacheEvent): CacheState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

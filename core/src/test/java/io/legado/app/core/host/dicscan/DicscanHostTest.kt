@@ -142,4 +142,29 @@ class DicscanHostTest {
         val merged = a.merge(b)
         assertEquals(DicscanSnapshot(scans = 2, emitted = 3, misses = 1), merged.snapshot())
     }
+
+    @Test
+    fun `stage mirrors ready and empty state`() {
+        val h = host()
+        h.scan("ab", 1)
+        assertEquals(DicscanStage.Ready, h.stage())
+        h.scan("，。", 1)
+        assertEquals(DicscanStage.Empty, h.stage())
+    }
+
+    @Test
+    fun `window above max clamps to four`() {
+        val h = host(99)
+        val state = h.scan("abcde", 5)
+        val degraded = state as DicscanState.Degraded
+        assertEquals(4, degraded.candidates.size)
+        assertEquals(listOf("e", "de", "cde", "bcde"), degraded.candidates.map { it.word })
+        assertEquals(1, degraded.clipped)
+    }
+
+    @Test
+    fun `stats bumps produce immutable counters`() {
+        val s = DicscanStats.Empty.bumpScan().bumpHit(4).bumpMiss()
+        assertEquals(DicscanSnapshot(scans = 1, emitted = 4, misses = 1), s.snapshot())
+    }
 }
