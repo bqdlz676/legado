@@ -190,4 +190,26 @@ class ReadingThemeHostTest {
         assertEquals(1, h.stats.ignoredCount)
         assertEquals(ThemeStage.Ready, h.stage)
     }
+
+    // 主路径：显式切纸墨 + 光感低于下限切夜间，两条落位切换各计一次，switchCount=2。
+    @Test
+    fun `switch count accumulates explicit and light-driven switches`() {
+        val h = host()
+        h.dispatch(ReadingThemeEvent.SetKind(ThemeKind.PAPER))
+        h.dispatch(ReadingThemeEvent.AutoNight(true))
+        light(h, 10)
+        assertEquals(ThemeKind.NIGHT, h.state.kind)
+        assertEquals(2, h.stats.switchCount)
+    }
+
+    // 边界：初始日间进滞回中间区间 lux=60，保持 DAY 不切夜，计滞回 1。
+    @Test
+    fun `day entering hysteresis band stays day`() {
+        val h = host()
+        h.dispatch(ReadingThemeEvent.AutoNight(true))
+        light(h, 60)
+        assertEquals(ThemeKind.DAY, h.state.kind)
+        assertEquals(1, h.stats.hysteresisCount)
+        assertEquals(ThemeMark.HYSTERESIS, h.lastMark)
+    }
 }
