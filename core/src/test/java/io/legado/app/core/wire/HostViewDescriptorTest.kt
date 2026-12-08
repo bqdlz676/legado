@@ -41,7 +41,7 @@ class HostViewDescriptorTest {
             ),
         )
         val descriptor = report.toHealthPanelDescriptor()
-        assertTrue(descriptor is HealthPanelDescriptor.Valid)
+        assertEquals(true, descriptor is HealthPanelDescriptor.Valid)
         val valid = descriptor as HealthPanelDescriptor.Valid
 
         assertEquals(2, valid.totalIssueCount)
@@ -65,7 +65,7 @@ class HostViewDescriptorTest {
             ),
         )
         val descriptor = clean.toHealthPanelDescriptor()
-        assertTrue(descriptor is HealthPanelDescriptor.Valid)
+        assertEquals(true, descriptor is HealthPanelDescriptor.Valid)
         val valid = descriptor as HealthPanelDescriptor.Valid
 
         assertEquals(0, valid.issues.size)
@@ -77,14 +77,14 @@ class HostViewDescriptorTest {
     fun `empty library report maps to empty library descriptor`() {
         val report = HealthReport.EmptyLibrary("上游中文理由句")
         val descriptor = report.toHealthPanelDescriptor()
-        assertTrue(descriptor is HealthPanelDescriptor.EmptyLibrary)
+        assertEquals(true, descriptor is HealthPanelDescriptor.EmptyLibrary)
     }
 
     @Test
     fun `overflow report keeps book count upper bound and reason key`() {
         val report = HealthReport.Overflow(bookCount = 120_000, reason = "上游中文理由句")
         val descriptor = report.toHealthPanelDescriptor()
-        assertTrue(descriptor is HealthPanelDescriptor.Overflow)
+        assertEquals(true, descriptor is HealthPanelDescriptor.Overflow)
         val overflow = descriptor as HealthPanelDescriptor.Overflow
 
         assertEquals(120_000, overflow.bookCount)
@@ -96,7 +96,7 @@ class HostViewDescriptorTest {
     fun `id conflict report keeps conflicting ids and reason key`() {
         val report = HealthReport.IdConflict(listOf("dup-1", "dup-2"), "上游中文理由句")
         val descriptor = report.toHealthPanelDescriptor()
-        assertTrue(descriptor is HealthPanelDescriptor.IdConflict)
+        assertEquals(true, descriptor is HealthPanelDescriptor.IdConflict)
         val conflict = descriptor as HealthPanelDescriptor.IdConflict
 
         assertEquals(listOf("dup-1", "dup-2"), conflict.conflictingIds)
@@ -119,7 +119,7 @@ class HostViewDescriptorTest {
 
     /** 取角标 Ready 分支；非该态直接红。 */
     private fun badgeReady(result: BadgeResult): BadgeResult.Ready {
-        assertTrue(result is BadgeResult.Ready)
+        assertEquals(true, result is BadgeResult.Ready)
         return result as BadgeResult.Ready
     }
 
@@ -150,7 +150,7 @@ class HostViewDescriptorTest {
             NOW,
         )
         val descriptor = badgeReady(result).toBadgePanelDescriptor()
-        assertTrue(descriptor is BadgePanelDescriptor.Ready)
+        assertEquals(true, descriptor is BadgePanelDescriptor.Ready)
         val ready = descriptor as BadgePanelDescriptor.Ready
 
         val annotation = ready.badges.first { it.code == BadgeType.ANNOTATION.code }
@@ -182,7 +182,7 @@ class HostViewDescriptorTest {
     fun `not in shelf maps to descriptor branch`() {
         val result = BookStateBadge.adjudicate(snapshot(inShelf = false), NOW)
         val descriptor = result.toBadgePanelDescriptor()
-        assertTrue(descriptor is BadgePanelDescriptor.NotInShelf)
+        assertEquals(true, descriptor is BadgePanelDescriptor.NotInShelf)
     }
 
     @Test
@@ -193,21 +193,21 @@ class HostViewDescriptorTest {
             BadgeCapacity(maxCount = -1, corners = emptyList()),
         )
         val descriptor = result.toBadgePanelDescriptor()
-        assertTrue(descriptor is BadgePanelDescriptor.InvalidCapacity)
+        assertEquals(true, descriptor is BadgePanelDescriptor.InvalidCapacity)
     }
 
     @Test
     fun `invalid progress maps to descriptor branch`() {
         val result = BookStateBadge.adjudicate(snapshot(progress = 1.5), NOW)
         val descriptor = result.toBadgePanelDescriptor()
-        assertTrue(descriptor is BadgePanelDescriptor.InvalidProgress)
+        assertEquals(true, descriptor is BadgePanelDescriptor.InvalidProgress)
     }
 
     @Test
     fun `clock backward maps to descriptor branch`() {
         val result = BookStateBadge.adjudicate(snapshot(lastOpenedAt = NOW + 1_000L), NOW)
         val descriptor = result.toBadgePanelDescriptor()
-        assertTrue(descriptor is BadgePanelDescriptor.ClockBackward)
+        assertEquals(true, descriptor is BadgePanelDescriptor.ClockBackward)
     }
 
     @Test
@@ -221,7 +221,7 @@ class HostViewDescriptorTest {
         val descriptor = badgeReady(result).toBadgePanelDescriptor()
         val ready = descriptor as BadgePanelDescriptor.Ready
 
-        assertTrue(ready.badges.isEmpty())
+        assertEquals(0, ready.badges.size)
         assertTrue(ready.dropped.isNotEmpty())
     }
 
@@ -261,7 +261,7 @@ class HostViewDescriptorTest {
         val result = ShelfSortPlanner.plan(books, request("TITLE", SortDirection.ASC))
         val descriptor = result.toOrderDescriptor(request("TITLE", SortDirection.ASC))
 
-        assertTrue(descriptor is ShelfOrderDescriptor.Ordered)
+        assertEquals(true, descriptor is ShelfOrderDescriptor.Ordered)
         val ordered = descriptor as ShelfOrderDescriptor.Ordered
         assertEquals(ShelfSortKey.TITLE, ordered.primaryKey)
         assertEquals(null, ordered.secondaryKey)
@@ -275,14 +275,14 @@ class HostViewDescriptorTest {
     fun `empty shelf maps to empty shelf descriptor`() {
         val result = ShelfSortPlanner.plan(emptyList(), request("TITLE"))
         val descriptor = result.toOrderDescriptor(request("TITLE"))
-        assertTrue(descriptor is ShelfOrderDescriptor.EmptyShelf)
+        assertEquals(true, descriptor is ShelfOrderDescriptor.EmptyShelf)
     }
 
     @Test
     fun `invalid key keeps raw key name and reason key`() {
         val result = ShelfSortPlanner.plan(listOf(entry("a")), request("NO_SUCH_KEY"))
         val descriptor = result.toOrderDescriptor(request("NO_SUCH_KEY"))
-        assertTrue(descriptor is ShelfOrderDescriptor.InvalidKey)
+        assertEquals(true, descriptor is ShelfOrderDescriptor.InvalidKey)
         val invalid = descriptor as ShelfOrderDescriptor.InvalidKey
 
         assertEquals("NO_SUCH_KEY", invalid.keyName)
@@ -293,7 +293,7 @@ class HostViewDescriptorTest {
     fun `duplicate key descriptor keeps both keys`() {
         val result = ShelfSortPlanner.plan(listOf(entry("a")), request("TITLE", secondary = "TITLE"))
         val descriptor = result.toOrderDescriptor(request("TITLE", secondary = "TITLE"))
-        assertTrue(descriptor is ShelfOrderDescriptor.DuplicateKey)
+        assertEquals(true, descriptor is ShelfOrderDescriptor.DuplicateKey)
         val dup = descriptor as ShelfOrderDescriptor.DuplicateKey
 
         assertEquals(ShelfSortKey.TITLE, dup.primary)
@@ -305,7 +305,7 @@ class HostViewDescriptorTest {
         val books = listOf(entry("a", manualOrder = 5), entry("b", manualOrder = 5))
         val result = ShelfSortPlanner.plan(books, request("MANUAL_ORDER"))
         val descriptor = result.toOrderDescriptor(request("MANUAL_ORDER"))
-        assertTrue(descriptor is ShelfOrderDescriptor.DuplicateManualOrder)
+        assertEquals(true, descriptor is ShelfOrderDescriptor.DuplicateManualOrder)
         val dup = descriptor as ShelfOrderDescriptor.DuplicateManualOrder
 
         assertEquals(5, dup.manualOrder)
@@ -315,7 +315,7 @@ class HostViewDescriptorTest {
     @Test
     fun `pinned invalid maps to descriptor branch`() {
         val descriptor = ShelfSortResult.PinnedInvalid.toOrderDescriptor(request("TITLE"))
-        assertTrue(descriptor is ShelfOrderDescriptor.PinnedInvalid)
+        assertEquals(true, descriptor is ShelfOrderDescriptor.PinnedInvalid)
     }
 
     @Test

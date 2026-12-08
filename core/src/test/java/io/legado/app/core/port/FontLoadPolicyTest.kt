@@ -4,7 +4,6 @@ import io.legado.app.core.port.FontLoadOutcome
 import io.legado.app.core.port.FontLoadPolicy
 import io.legado.app.core.port.FontSourcePort
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -34,14 +33,14 @@ class FontLoadPolicyTest {
     fun `judgeBudget accepts size exactly equal to budget`() {
         // 契约：老实现仅 `size > budget` 拒，等于上限不拒 → WithinBudget。
         val verdict = FontLoadPolicy.judgeBudget(bytes = 204800, budgetBytes = 204800)
-        assertTrue(verdict is FontLoadPolicy.BudgetVerdict.WithinBudget)
+        assertEquals(true, verdict is FontLoadPolicy.BudgetVerdict.WithinBudget)
     }
 
     @Test
     fun `judgeBudget rejects size one byte above budget`() {
         // 契约：超上限一点即超限拒绝，分型须带回实际体积与预算两条值。
         val verdict = FontLoadPolicy.judgeBudget(bytes = 204801, budgetBytes = 204800)
-        assertTrue(verdict is FontLoadPolicy.BudgetVerdict.ExceedsBudget)
+        assertEquals(true, verdict is FontLoadPolicy.BudgetVerdict.ExceedsBudget)
         val rejected = verdict as FontLoadPolicy.BudgetVerdict.ExceedsBudget
         assertEquals(204801, rejected.bytes)
         assertEquals(204800, rejected.budgetBytes)
@@ -51,14 +50,14 @@ class FontLoadPolicyTest {
     fun `judgeBudget accepts size far below budget`() {
         // 契约：远低上限 → WithinBudget。
         val verdict = FontLoadPolicy.judgeBudget(bytes = 1024, budgetBytes = 204800)
-        assertTrue(verdict is FontLoadPolicy.BudgetVerdict.WithinBudget)
+        assertEquals(true, verdict is FontLoadPolicy.BudgetVerdict.WithinBudget)
     }
 
     @Test
     fun `judgeBudget passes through null budget with no red line`() {
         // 契约：老 `maxSubsetBytes?.let` 空预算跳过分支，不配置红线即不校验，再大也通过。
         val verdict = FontLoadPolicy.judgeBudget(bytes = Long.MAX_VALUE, budgetBytes = null)
-        assertTrue(verdict is FontLoadPolicy.BudgetVerdict.WithinBudget)
+        assertEquals(true, verdict is FontLoadPolicy.BudgetVerdict.WithinBudget)
     }
 
     @Test
@@ -71,7 +70,7 @@ class FontLoadPolicyTest {
             budgetBytes = 204800,
             constructHandle = { error("构造缝不应被调用") },
         )
-        assertTrue(outcome is FontLoadOutcome.LoadFailed.SizeUnreadable)
+        assertEquals(true, outcome is FontLoadOutcome.LoadFailed.SizeUnreadable)
         assertEquals("Body.otf", outcome.identity)
     }
 
@@ -88,7 +87,7 @@ class FontLoadPolicyTest {
             budgetBytes = 204800,
             constructHandle = { error("构造缝不应被调用") },
         )
-        assertTrue(outcome is FontLoadOutcome.LoadFailed.BytesUnreadable)
+        assertEquals(true, outcome is FontLoadOutcome.LoadFailed.BytesUnreadable)
         assertEquals("Body.otf", outcome.identity)
     }
 
@@ -105,7 +104,7 @@ class FontLoadPolicyTest {
             budgetBytes = 204800,
             constructHandle = { null },
         )
-        assertTrue(outcome is FontLoadOutcome.LoadFailed.HandleConstructionFailed)
+        assertEquals(true, outcome is FontLoadOutcome.LoadFailed.HandleConstructionFailed)
         assertEquals("Body.otf", outcome.identity)
     }
 
@@ -122,7 +121,7 @@ class FontLoadPolicyTest {
             budgetBytes = 204800,
             constructHandle = { "fake-handle" },
         )
-        assertTrue(outcome is FontLoadOutcome.Ready)
+        assertEquals(true, outcome is FontLoadOutcome.Ready)
         val ready = outcome as FontLoadOutcome.Ready
         assertEquals("Body.otf", ready.identity)
         assertEquals(1024L, ready.bytes)
@@ -142,7 +141,7 @@ class FontLoadPolicyTest {
             budgetBytes = 204800,
             constructHandle = { error("构造缝不应被调用") },
         )
-        assertTrue(outcome is FontLoadOutcome.RejectedOversize)
+        assertEquals(true, outcome is FontLoadOutcome.RejectedOversize)
         val rejected = outcome as FontLoadOutcome.RejectedOversize
         assertEquals("Heavy.otf", rejected.identity)
         assertEquals(300000L, rejected.bytes)

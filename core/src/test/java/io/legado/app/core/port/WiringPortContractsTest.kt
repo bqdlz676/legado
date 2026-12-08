@@ -24,7 +24,7 @@ class WiringPortContractsTest {
         val mutations = listOf(Mutation("book/a", "第三回"), Mutation("book/b", "第四回"))
 
         val first = store.commit(mutations, emptyMap())
-        assertTrue(first is PersistenceCommit.Committed)
+        assertEquals(true, first is PersistenceCommit.Committed)
         val firstVersions = (first as PersistenceCommit.Committed).newVersions
         assertEquals(1L, firstVersions["book/a"])
         assertEquals(1L, firstVersions["book/b"])
@@ -34,7 +34,7 @@ class WiringPortContractsTest {
             listOf(Mutation("book/a", "第三回改")),
             mapOf("book/a" to 1L),
         )
-        assertTrue(second is PersistenceCommit.Committed)
+        assertEquals(true, second is PersistenceCommit.Committed)
         assertEquals(2L, (second as PersistenceCommit.Committed).newVersions["book/a"])
 
         val reloaded = store.load(listOf("book/a")).first()
@@ -47,8 +47,8 @@ class WiringPortContractsTest {
         // 依据：PersistenceCommit.InvalidBatch —— 空批量提交整批拒绝
         val store = InMemoryPersistence()
         val result = store.commit(emptyList(), emptyMap())
-        assertTrue(result is PersistenceCommit.InvalidBatch)
-        assertTrue(store.listPrefix("").isEmpty())
+        assertEquals(true, result is PersistenceCommit.InvalidBatch)
+        assertEquals(0, store.listPrefix("").size)
     }
 
     @Test
@@ -58,7 +58,7 @@ class WiringPortContractsTest {
         val mutations = (0 until 100_000).map { Mutation("bk/$it", "v$it") }
 
         val result = store.commit(mutations, emptyMap())
-        assertTrue(result is PersistenceCommit.Committed)
+        assertEquals(true, result is PersistenceCommit.Committed)
         assertEquals(100_000, (result as PersistenceCommit.Committed).newVersions.size)
         assertEquals(100_000, store.listPrefix("bk/").size)
         assertEquals(100_000, store.load(mutations.map { it.key }).size)
@@ -75,12 +75,12 @@ class WiringPortContractsTest {
             listOf(Mutation("old/1", "被改"), Mutation("new/2", "新写")),
             mapOf("old/1" to 3L),
         )
-        assertTrue(result is PersistenceCommit.WriteFailed)
+        assertEquals(true, result is PersistenceCommit.WriteFailed)
 
         val old = store.load(listOf("old/1")).first()
         assertEquals("存留", old.value)
         assertEquals(3L, old.version)
-        assertTrue(store.load(listOf("new/2")).isEmpty())
+        assertEquals(0, store.load(listOf("new/2")).size)
     }
 
     @Test
@@ -90,7 +90,7 @@ class WiringPortContractsTest {
         store.seed("s/1", "原", 5L)
 
         val result = store.commit(listOf(Mutation("s/1", "新")), mapOf("s/1" to 4L))
-        assertTrue(result is PersistenceCommit.Conflict)
+        assertEquals(true, result is PersistenceCommit.Conflict)
         assertEquals(listOf("s/1"), (result as PersistenceCommit.Conflict).conflictingKeys)
         assertEquals("原", store.load(listOf("s/1")).first().value)
     }
@@ -105,7 +105,7 @@ class WiringPortContractsTest {
             listOf(Mutation("w/1", "回绕")),
             mapOf("w/1" to Long.MAX_VALUE),
         )
-        assertTrue(result is PersistenceCommit.Committed)
+        assertEquals(true, result is PersistenceCommit.Committed)
         val entry = store.load(listOf("w/1")).first()
         assertEquals(0L, entry.version)
         assertEquals("回绕", entry.value)
@@ -133,7 +133,7 @@ class WiringPortContractsTest {
         tts.setProgressSink { events += it }
 
         val dispatch = tts.enqueue(SpeechSegment(0, "满庭芳", 0), 1.0)
-        assertTrue(dispatch is TtsDispatch.Accepted)
+        assertEquals(true, dispatch is TtsDispatch.Accepted)
         assertEquals(0, (dispatch as TtsDispatch.Accepted).queueIndex)
         assertEquals(1.0, tts.lastRate, 1e-9)
         assertEquals(1, events.size)
@@ -145,9 +145,9 @@ class WiringPortContractsTest {
         // 边界：空文本朗读 —— 落 RejectedEmptyText，不进队列
         val tts = FakeTts()
         val blank = tts.enqueue(SpeechSegment(0, "   ", 0), 1.0)
-        assertTrue(blank is TtsDispatch.RejectedEmptyText)
+        assertEquals(true, blank is TtsDispatch.RejectedEmptyText)
         val empty = tts.enqueue(SpeechSegment(1, "", 0), 1.0)
-        assertTrue(empty is TtsDispatch.RejectedEmptyText)
+        assertEquals(true, empty is TtsDispatch.RejectedEmptyText)
     }
 
     @Test
@@ -155,9 +155,9 @@ class WiringPortContractsTest {
         // 边界：语速越界 —— 落 RejectedRateOutOfRange，装配倍率不被更新
         val tts = FakeTts()
         val low = tts.enqueue(SpeechSegment(0, "短句", 0), 0.2)
-        assertTrue(low is TtsDispatch.RejectedRateOutOfRange)
+        assertEquals(true, low is TtsDispatch.RejectedRateOutOfRange)
         val high = tts.enqueue(SpeechSegment(1, "短句", 0), 3.0)
-        assertTrue(high is TtsDispatch.RejectedRateOutOfRange)
+        assertEquals(true, high is TtsDispatch.RejectedRateOutOfRange)
         assertTrue(java.lang.Double.isNaN(tts.lastRate))
     }
 
@@ -171,9 +171,9 @@ class WiringPortContractsTest {
         assertNotNull(tts.advance())
 
         val paused = tts.pause()
-        assertTrue(paused is TtsControlResult.Paused)
+        assertEquals(true, paused is TtsControlResult.Paused)
         val resumed = tts.resume()
-        assertTrue(resumed is TtsControlResult.Resumed)
+        assertEquals(true, resumed is TtsControlResult.Resumed)
 
         val states = events.map { it.state }
         assertTrue(states.contains(SpeechState.PAUSED))
@@ -206,8 +206,8 @@ class WiringPortContractsTest {
     fun `pause and resume on idle return Idle without fabricating state`() {
         // 边界：从未持有朗读 —— 暂停 / 恢复均空操作，落 Idle
         val tts = FakeTts()
-        assertTrue(tts.pause() is TtsControlResult.Idle)
-        assertTrue(tts.resume() is TtsControlResult.Idle)
+        assertEquals(true, tts.pause() is TtsControlResult.Idle)
+        assertEquals(true, tts.resume() is TtsControlResult.Idle)
     }
 
     // ---- AudioFocusPort · RecordingAudioFocus ----
@@ -217,7 +217,7 @@ class WiringPortContractsTest {
         // 依据：FocusResult.Granted + currentHolder —— 申请成功持有者可查
         val focus = RecordingAudioFocus()
         val result = focus.request("reader", FocusStrategy.PAUSE)
-        assertTrue(result is FocusResult.Granted)
+        assertEquals(true, result is FocusResult.Granted)
         assertEquals("reader", focus.currentHolder())
     }
 
@@ -227,7 +227,7 @@ class WiringPortContractsTest {
         val focus = RecordingAudioFocus()
         focus.request("reader", FocusStrategy.PAUSE)
         val again = focus.request("reader", FocusStrategy.DUCK)
-        assertTrue(again is FocusResult.AlreadyHeld)
+        assertEquals(true, again is FocusResult.AlreadyHeld)
         assertEquals("reader", focus.currentHolder())
     }
 
@@ -240,11 +240,11 @@ class WiringPortContractsTest {
         focus.request("reader", FocusStrategy.PAUSE)
 
         val second = focus.request("alarm", FocusStrategy.DUCK)
-        assertTrue(second is FocusResult.Granted)
+        assertEquals(true, second is FocusResult.Granted)
         assertEquals("alarm", focus.currentHolder())
 
         val preempted = events.first()
-        assertTrue(preempted is FocusEvent.Preempted)
+        assertEquals(true, preempted is FocusEvent.Preempted)
         assertEquals("reader", (preempted as FocusEvent.Preempted).holder)
         assertEquals(FocusStrategy.PAUSE, preempted.strategy)
     }
@@ -254,7 +254,7 @@ class WiringPortContractsTest {
         // 边界：从未持有就让出 —— 落 Rejected，不抛异常、不改持有者
         val focus = RecordingAudioFocus()
         val result = focus.release("ghost")
-        assertTrue(result is FocusResult.Rejected)
+        assertEquals(true, result is FocusResult.Rejected)
         assertNull(focus.currentHolder())
     }
 
@@ -268,11 +268,11 @@ class WiringPortContractsTest {
         focus.request("alarm", FocusStrategy.DUCK)
 
         val released = focus.release("alarm")
-        assertTrue(released is FocusResult.Released)
+        assertEquals(true, released is FocusResult.Released)
         assertEquals("reader", focus.currentHolder())
 
         val regained = events.last()
-        assertTrue(regained is FocusEvent.Regained)
+        assertEquals(true, regained is FocusEvent.Regained)
         assertEquals("reader", (regained as FocusEvent.Regained).holder)
     }
 
@@ -294,7 +294,7 @@ class WiringPortContractsTest {
         // 边界：空标识申请 —— 落 Rejected，焦点仍无人持有
         val focus = RecordingAudioFocus()
         val result = focus.request("", FocusStrategy.PAUSE)
-        assertTrue(result is FocusResult.Rejected)
+        assertEquals(true, result is FocusResult.Rejected)
         assertNull(focus.currentHolder())
     }
 }

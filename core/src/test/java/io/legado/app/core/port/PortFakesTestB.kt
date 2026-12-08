@@ -3,7 +3,6 @@ package io.legado.app.core.port
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -39,7 +38,7 @@ class PortFakesTestB {
 
         assertEquals(0, scheduler.pendingCount())
         assertEquals(0, scheduler.runAll())
-        assertTrue(executed.isEmpty())
+        assertEquals(0, executed.size)
     }
 
     // ---- ClipboardPort ----
@@ -63,14 +62,14 @@ class PortFakesTestB {
     fun `notify records by id and cancel removes it`() {
         // 依据：NotificationPort.notify/cancel；同标识覆盖语义
         val notifications = FakeNotificationPort()
-        assertTrue(notifications.notify("plan-1", "夜读提醒", "第三回待续"))
+        assertEquals(true, notifications.notify("plan-1", "夜读提醒", "第三回待续"))
         assertEquals(1, notifications.snapshot().size)
 
         notifications.notify("plan-1", "夜读提醒", "已读完")
         assertEquals("已读完", notifications.snapshot()["plan-1"]?.body)
 
         notifications.cancel("plan-1")
-        assertTrue(notifications.snapshot().isEmpty())
+        assertEquals(0, notifications.snapshot().size)
     }
 
     @Test
@@ -78,7 +77,7 @@ class PortFakesTestB {
         // 依据：NotificationPort.notify —— 空标识返回 false，不入表
         val notifications = FakeNotificationPort()
         assertFalse(notifications.notify("", "标题", "正文"))
-        assertTrue(notifications.snapshot().isEmpty())
+        assertEquals(0, notifications.snapshot().size)
     }
 
     // ---- FontParsePort ----

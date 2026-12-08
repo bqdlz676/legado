@@ -35,6 +35,7 @@ import io.legado.app.core.zip.ArchiveImportSelector.ArchiveEntry
 import io.legado.app.core.zip.ArchiveImportSelector.SelectResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -95,8 +96,8 @@ class CorePipelinesTest {
         val records = listOf(record("b", "乙", "甲"), record("a", "甲", "乙", hasAnnotation = true))
         val outcome = CorePipelines.shelfPipeline(shelfInput(records))
 
-        assertTrue((outcome.health as StepOutcome.Ok).value is HealthReport.Valid)
-        assertTrue((outcome.sort as StepOutcome.Ok).value is ShelfSortResult.Sorted)
+        assertEquals(true, (outcome.health as StepOutcome.Ok).value is HealthReport.Valid)
+        assertEquals(true, (outcome.sort as StepOutcome.Ok).value is ShelfSortResult.Sorted)
         val displayed = outcome.display as ShelfDisplay.Displayed
         assertEquals(2, displayed.books.size)
         assertEquals("b", displayed.books[0].entry.id)
@@ -107,10 +108,10 @@ class CorePipelinesTest {
     @Test
     fun `空书库体检空库下游仍出空但可显示描述`() {
         val outcome = CorePipelines.shelfPipeline(shelfInput(emptyList()))
-        assertTrue((outcome.health as StepOutcome.Ok).value is HealthReport.EmptyLibrary)
-        assertTrue((outcome.sort as StepOutcome.Ok).value is ShelfSortResult.EmptyShelf)
+        assertEquals(true, (outcome.health as StepOutcome.Ok).value is HealthReport.EmptyLibrary)
+        assertEquals(true, (outcome.sort as StepOutcome.Ok).value is ShelfSortResult.EmptyShelf)
         assertEquals(0, outcome.badgeByBook.size)
-        assertTrue(outcome.display is ShelfDisplay.Empty)
+        assertEquals(true, outcome.display is ShelfDisplay.Empty)
         assertTrue((outcome.display as ShelfDisplay.Empty).summary.isNotBlank())
     }
 
@@ -125,7 +126,7 @@ class CorePipelinesTest {
         val outcome = CorePipelines.shelfPipeline(input)
         val valid = (outcome.health as StepOutcome.Ok).value as HealthReport.Valid
         assertTrue(valid.issues.size >= 3)
-        assertTrue(outcome.display is ShelfDisplay.Displayed)
+        assertEquals(true, outcome.display is ShelfDisplay.Displayed)
         assertEquals(3, (outcome.display as ShelfDisplay.Displayed).books.size)
     }
 
@@ -138,7 +139,7 @@ class CorePipelinesTest {
         val ready = (outcome.badgeByBook[0].badge as StepOutcome.Ok).value as BadgeResult.Ready
         assertEquals(0, ready.selected.size)
         assertTrue(ready.dropped.isNotEmpty())
-        assertTrue(outcome.display is ShelfDisplay.Displayed)
+        assertEquals(true, outcome.display is ShelfDisplay.Displayed)
     }
 
     @Test
@@ -154,8 +155,8 @@ class CorePipelinesTest {
     fun `角标非法容量落非法容量态流水线其余步骤照常`() {
         val capacity = BadgeCapacity(maxCount = -1, corners = ALL_CORNERS)
         val outcome = CorePipelines.shelfPipeline(shelfInput(listOf(record("a", "甲", "乙")), capacity = capacity))
-        assertTrue((outcome.badgeByBook[0].badge as StepOutcome.Ok).value is BadgeResult.InvalidCapacity)
-        assertTrue(outcome.display is ShelfDisplay.Displayed)
+        assertEquals(true, (outcome.badgeByBook[0].badge as StepOutcome.Ok).value is BadgeResult.InvalidCapacity)
+        assertEquals(true, outcome.display is ShelfDisplay.Displayed)
     }
 
     @Test
@@ -164,7 +165,7 @@ class CorePipelinesTest {
         val outcome = CorePipelines.shelfPipeline(shelfInput(listOf(record("a", "甲", "乙")), request = request))
         val invalid = (outcome.sort as StepOutcome.Ok).value as ShelfSortResult.InvalidKey
         assertEquals("NO_SUCH_KEY", invalid.keyName)
-        assertTrue(outcome.display is ShelfDisplay.Blocked)
+        assertEquals(true, outcome.display is ShelfDisplay.Blocked)
     }
 
     @Test
@@ -174,7 +175,7 @@ class CorePipelinesTest {
             shelfInput(listOf(record("a", "甲", "乙", lastOpenedAt = NOW - 1_000)), now = clock.nowMillis()),
         )
         assertEquals(1, clock.readCount)
-        assertTrue(outcome.display is ShelfDisplay.Displayed)
+        assertEquals(true, outcome.display is ShelfDisplay.Displayed)
     }
 
     // ─────────────────────────── 导入流水线 ───────────────────────────
@@ -193,10 +194,12 @@ class CorePipelinesTest {
     @Test
     fun `正常导入选择切章去重新增导出两段`() {
         val filePort = InMemoryFilePort(mapOf("红楼梦.txt" to TWO_CHAPTER_TEXT.toByteArray(Charsets.UTF_8)))
-        val body = filePort.readText("红楼梦.txt")!!
+        val rawBody = filePort.readText("红楼梦.txt")
+        assertNotNull(rawBody)
+        val body = rawBody!!
         val outcome = CorePipelines.importPipeline(importInput(listOf(importRecord("红楼梦.txt", body))))
 
-        assertTrue((outcome.select as StepOutcome.Ok).value is SelectResult.Importable)
+        assertEquals(true, (outcome.select as StepOutcome.Ok).value is SelectResult.Importable)
         assertEquals(1, outcome.splits.size)
         val split = (outcome.splits[0].split as StepOutcome.Ok).value as SplitResult.Split
         assertEquals(2, split.chapters.size)
@@ -204,22 +207,22 @@ class CorePipelinesTest {
         assertTrue(outcome.dedupe.all { it.accepted })
         val planned = (outcome.export as StepOutcome.Ok).value as ExportPlanResult.Planned
         assertEquals(2, planned.segments.size)
-        assertTrue(outcome.display is ImportDisplay.Planned)
+        assertEquals(true, outcome.display is ImportDisplay.Planned)
     }
 
     @Test
     fun `空包零候选出空可显示描述`() {
         val outcome = CorePipelines.importPipeline(importInput(emptyList()))
-        assertTrue((outcome.select as StepOutcome.Ok).value is SelectResult.EmptyPackage)
+        assertEquals(true, (outcome.select as StepOutcome.Ok).value is SelectResult.EmptyPackage)
         assertEquals(0, outcome.splits.size)
-        assertTrue((outcome.export as StepOutcome.Ok).value is ExportPlanResult.EmptyChapters)
-        assertTrue(outcome.display is ImportDisplay.Empty)
+        assertEquals(true, (outcome.export as StepOutcome.Ok).value is ExportPlanResult.EmptyChapters)
+        assertEquals(true, outcome.display is ImportDisplay.Empty)
     }
 
     @Test
     fun `无可导入条目不支持类型进丢弃留痕`() {
         val outcome = CorePipelines.importPipeline(importInput(listOf(importRecord("readme.md", "正文内容若干"))))
-        assertTrue((outcome.select as StepOutcome.Ok).value is SelectResult.NoImportable)
+        assertEquals(true, (outcome.select as StepOutcome.Ok).value is SelectResult.NoImportable)
         assertEquals(0, outcome.splits.size)
         assertTrue(outcome.dropped.any { it.stage == WireStep.IMPORT_SELECT })
     }
@@ -231,10 +234,10 @@ class CorePipelinesTest {
             "又是一行普通正文仍然不构成任何标题候选句式零散长短不一语气平缓",
         ).joinToString("\n")
         val outcome = CorePipelines.importPipeline(importInput(listOf(importRecord("a.txt", prose))))
-        assertTrue((outcome.splits[0].split as StepOutcome.Ok).value is SplitResult.Unrecognized)
+        assertEquals(true, (outcome.splits[0].split as StepOutcome.Ok).value is SplitResult.Unrecognized)
         assertTrue(outcome.dropped.any { it.stage == WireStep.CHAPTER_SPLIT })
-        assertTrue((outcome.export as StepOutcome.Ok).value is ExportPlanResult.EmptyChapters)
-        assertTrue(outcome.display is ImportDisplay.Empty)
+        assertEquals(true, (outcome.export as StepOutcome.Ok).value is ExportPlanResult.EmptyChapters)
+        assertEquals(true, outcome.display is ImportDisplay.Empty)
     }
 
     @Test
@@ -246,8 +249,8 @@ class CorePipelinesTest {
         assertEquals(1, outcome.dedupe.size)
         assertFalse(outcome.dedupe[0].accepted)
         assertTrue(outcome.dropped.first { it.stage == WireStep.DEDUPE }.reason.startsWith("完全重复"))
-        assertTrue((outcome.export as StepOutcome.Ok).value is ExportPlanResult.EmptyChapters)
-        assertTrue(outcome.display is ImportDisplay.Empty)
+        assertEquals(true, (outcome.export as StepOutcome.Ok).value is ExportPlanResult.EmptyChapters)
+        assertEquals(true, outcome.display is ImportDisplay.Empty)
     }
 
     @Test
@@ -257,7 +260,7 @@ class CorePipelinesTest {
         )
         val missing = (outcome.export as StepOutcome.Ok).value as ExportPlanResult.MissingBookTitle
         assertTrue(missing.reason.isNotBlank())
-        assertTrue(outcome.display is ImportDisplay.Blocked)
+        assertEquals(true, outcome.display is ImportDisplay.Blocked)
     }
 
     @Test
@@ -267,7 +270,7 @@ class CorePipelinesTest {
             importRecord("正文.txt", TWO_CHAPTER_TEXT),
         )
         val outcome = CorePipelines.importPipeline(importInput(records))
-        assertTrue((outcome.select as StepOutcome.Ok).value is SelectResult.ContainsUnsafe)
+        assertEquals(true, (outcome.select as StepOutcome.Ok).value is SelectResult.ContainsUnsafe)
         assertTrue(outcome.dropped.any { it.candidate == "../evil.txt" && it.stage == WireStep.IMPORT_SELECT })
         assertEquals(1, outcome.splits.size)
         assertEquals("正文.txt", outcome.splits[0].bookName)

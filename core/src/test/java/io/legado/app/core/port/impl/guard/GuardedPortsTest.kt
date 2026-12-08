@@ -17,7 +17,6 @@ import io.legado.app.core.port.impl.memory.MemoryVisionPort
 import io.legado.app.core.port.VisionOutcome
 import io.legado.app.core.port.VisionQuery
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -80,7 +79,7 @@ class GuardedPortsTest {
         val guard = GuardedArtifactQueryPort(delegate, counter)
 
         val result = guard.query(ArtifactQueryRequest(keyword = "山"))
-        assertTrue(result is ArtifactQueryResult.Found)
+        assertEquals(true, result is ArtifactQueryResult.Found)
         assertEquals(1L, counter.calls())
         assertEquals(0L, counter.failures())
         assertEquals(1L, counter.successes())
@@ -92,7 +91,7 @@ class GuardedPortsTest {
         val guard = GuardedArtifactQueryPort(MemoryArtifactQueryPort(), counter)
 
         val result = guard.query(ArtifactQueryRequest(keyword = "   "))
-        assertTrue(result is ArtifactQueryResult.InsufficientData)
+        assertEquals(true, result is ArtifactQueryResult.InsufficientData)
         assertEquals(1L, counter.calls())
         assertEquals(1L, counter.failures())
     }
@@ -103,13 +102,13 @@ class GuardedPortsTest {
         val guard = GuardedArtifactQueryPort(MemoryArtifactQueryPort(), counter)
 
         val zeroLimit = guard.query(ArtifactQueryRequest(keyword = "山", limit = 0))
-        assertTrue(zeroLimit is ArtifactQueryResult.InsufficientData)
+        assertEquals(true, zeroLimit is ArtifactQueryResult.InsufficientData)
 
         val overLimit = guard.query(ArtifactQueryRequest(keyword = "山", limit = MAX_QUERY_LIMIT + 1))
-        assertTrue(overLimit is ArtifactQueryResult.InsufficientData)
+        assertEquals(true, overLimit is ArtifactQueryResult.InsufficientData)
 
         val longKeyword = guard.query(ArtifactQueryRequest(keyword = "山".repeat(65)))
-        assertTrue(longKeyword is ArtifactQueryResult.InsufficientData)
+        assertEquals(true, longKeyword is ArtifactQueryResult.InsufficientData)
 
         assertEquals(3L, counter.calls())
         assertEquals(3L, counter.failures())
@@ -126,7 +125,7 @@ class GuardedPortsTest {
                 chapterRange = ArtifactChapterRange(fromChapter = 5, toChapter = 2),
             ),
         )
-        assertTrue(result is ArtifactQueryResult.InsufficientData)
+        assertEquals(true, result is ArtifactQueryResult.InsufficientData)
         assertEquals(1L, counter.failures())
     }
 
@@ -137,7 +136,7 @@ class GuardedPortsTest {
         val guard = GuardedArtifactQueryPort(delegate, counter)
 
         val result = guard.query(ArtifactQueryRequest(keyword = "山"))
-        assertTrue(result is ArtifactQueryResult.Unavailable)
+        assertEquals(true, result is ArtifactQueryResult.Unavailable)
         assertEquals(1L, counter.failures())
     }
 
@@ -151,7 +150,7 @@ class GuardedPortsTest {
         val guard = GuardedFetchPort(delegate, counter)
 
         val outcome = guard.fetch(FetchRequest(url = "https://example.com/a"))
-        assertTrue(outcome is FetchOutcome.Success)
+        assertEquals(true, outcome is FetchOutcome.Success)
         assertEquals(1L, counter.calls())
         assertEquals(0L, counter.failures())
     }
@@ -162,11 +161,11 @@ class GuardedPortsTest {
         val guard = GuardedFetchPort(MemoryFetchPort(), counter)
 
         val blank = guard.fetch(FetchRequest(url = "   "))
-        assertTrue(blank is FetchOutcome.Failure)
+        assertEquals(true, blank is FetchOutcome.Failure)
         assertEquals(FetchFailure.MALFORMED_URL, (blank as FetchOutcome.Failure).reason)
 
         val long = guard.fetch(FetchRequest(url = "https://example.com/" + "x".repeat(2048)))
-        assertTrue(long is FetchOutcome.Failure)
+        assertEquals(true, long is FetchOutcome.Failure)
         assertEquals(FetchFailure.MALFORMED_URL, (long as FetchOutcome.Failure).reason)
 
         assertEquals(2L, counter.calls())
@@ -180,11 +179,11 @@ class GuardedPortsTest {
         val guard = GuardedFetchPort(delegate, counter)
 
         val blankMethod = guard.fetch(FetchRequest(url = "https://example.com/a", method = "  "))
-        assertTrue(blankMethod is FetchOutcome.Failure)
+        assertEquals(true, blankMethod is FetchOutcome.Failure)
         assertEquals(FetchFailure.UNKNOWN, (blankMethod as FetchOutcome.Failure).reason)
 
         val delegateMiss = guard.fetch(FetchRequest(url = "https://example.com/b"))
-        assertTrue(delegateMiss is FetchOutcome.Failure)
+        assertEquals(true, delegateMiss is FetchOutcome.Failure)
 
         assertEquals(2L, counter.calls())
         assertEquals(2L, counter.failures())
@@ -200,7 +199,7 @@ class GuardedPortsTest {
         val guard = GuardedVisionPort(delegate, counter)
 
         val outcome = guard.lineOfSight(VisionQuery(observer, target, snapshotOk))
-        assertTrue(outcome is VisionOutcome.Visible)
+        assertEquals(true, outcome is VisionOutcome.Visible)
         assertEquals(1L, counter.calls())
         assertEquals(0L, counter.failures())
     }
@@ -213,12 +212,12 @@ class GuardedPortsTest {
         val badCoord = guard.lineOfSight(
             VisionQuery(observer, GeoPoint(95.0, 106.0, null), snapshotOk),
         )
-        assertTrue(badCoord is VisionOutcome.Unknown)
+        assertEquals(true, badCoord is VisionOutcome.Unknown)
 
         val deadSnapshot = guard.lineOfSight(
             VisionQuery(observer, target, TerrainSnapshot(emptyList(), available = false)),
         )
-        assertTrue(deadSnapshot is VisionOutcome.Unknown)
+        assertEquals(true, deadSnapshot is VisionOutcome.Unknown)
 
         assertEquals(2L, counter.calls())
         assertEquals(2L, counter.failures())
@@ -230,7 +229,7 @@ class GuardedPortsTest {
         val guard = GuardedVisionPort(MemoryVisionPort(), counter)
 
         val outcome = guard.lineOfSight(VisionQuery(observer, target, snapshotOk))
-        assertTrue(outcome is VisionOutcome.Unknown)
+        assertEquals(true, outcome is VisionOutcome.Unknown)
         assertEquals(1L, counter.failures())
     }
 }

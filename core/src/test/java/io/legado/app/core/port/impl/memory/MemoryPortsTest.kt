@@ -47,7 +47,7 @@ class MemoryPortsTest {
         assertEquals(1, port.size())
 
         val result = port.query(ArtifactQueryRequest(keyword = "山"))
-        assertTrue(result is ArtifactQueryResult.Found)
+        assertEquals(true, result is ArtifactQueryResult.Found)
         val hits = (result as ArtifactQueryResult.Found).hits
         assertEquals(1, hits.size)
         assertEquals("山", hits.first().primaryName)
@@ -59,7 +59,7 @@ class MemoryPortsTest {
         port.register("山", listOf(sampleHit("山")))
 
         val result = port.query(ArtifactQueryRequest(keyword = "水"))
-        assertTrue(result is ArtifactQueryResult.NoHit)
+        assertEquals(true, result is ArtifactQueryResult.NoHit)
     }
 
     @Test
@@ -71,8 +71,8 @@ class MemoryPortsTest {
 
         assertEquals("甲", evicted)
         assertEquals(2, port.size())
-        assertTrue(port.query(ArtifactQueryRequest(keyword = "甲")) is ArtifactQueryResult.NoHit)
-        assertTrue(port.query(ArtifactQueryRequest(keyword = "丙")) is ArtifactQueryResult.Found)
+        assertEquals(true, port.query(ArtifactQueryRequest(keyword = "甲")) is ArtifactQueryResult.NoHit)
+        assertEquals(true, port.query(ArtifactQueryRequest(keyword = "丙")) is ArtifactQueryResult.Found)
     }
 
     @Test
@@ -82,7 +82,7 @@ class MemoryPortsTest {
         port.clear()
 
         assertEquals(0, port.size())
-        assertTrue(port.query(ArtifactQueryRequest(keyword = "山")) is ArtifactQueryResult.NoHit)
+        assertEquals(true, port.query(ArtifactQueryRequest(keyword = "山")) is ArtifactQueryResult.NoHit)
     }
 
     // ---- FetchPort ----
@@ -94,11 +94,11 @@ class MemoryPortsTest {
         port.register("https://example.com/a", success)
 
         val hit = port.fetch(FetchRequest(url = "https://example.com/a"))
-        assertTrue(hit is FetchOutcome.Success)
+        assertEquals(true, hit is FetchOutcome.Success)
         assertEquals(200, (hit as FetchOutcome.Success).statusCode)
 
         val miss = port.fetch(FetchRequest(url = "https://example.com/b"))
-        assertTrue(miss is FetchOutcome.Failure)
+        assertEquals(true, miss is FetchOutcome.Failure)
         assertEquals(FetchFailure.NETWORK_UNREACHABLE, (miss as FetchOutcome.Failure).reason)
     }
 
@@ -110,11 +110,11 @@ class MemoryPortsTest {
 
         assertEquals("https://example.com/1", evicted)
         assertEquals(1, port.size())
-        assertTrue(port.fetch(FetchRequest(url = "https://example.com/1")) is FetchOutcome.Failure)
+        assertEquals(true, port.fetch(FetchRequest(url = "https://example.com/1")) is FetchOutcome.Failure)
 
         port.clear()
         assertEquals(0, port.size())
-        assertTrue(port.fetch(FetchRequest(url = "https://example.com/2")) is FetchOutcome.Failure)
+        assertEquals(true, port.fetch(FetchRequest(url = "https://example.com/2")) is FetchOutcome.Failure)
     }
 
     // ---- VisionPort ----
@@ -125,11 +125,11 @@ class MemoryPortsTest {
         port.register(targetA, VisionOutcome.Visible(1.25))
 
         val hit = port.lineOfSight(VisionQuery(observer, targetA, sampleSnapshot))
-        assertTrue(hit is VisionOutcome.Visible)
+        assertEquals(true, hit is VisionOutcome.Visible)
         assertEquals(1.25, (hit as VisionOutcome.Visible).distanceKm, 1e-9)
 
         val miss = port.lineOfSight(VisionQuery(observer, targetB, sampleSnapshot))
-        assertTrue(miss is VisionOutcome.Unknown)
+        assertEquals(true, miss is VisionOutcome.Unknown)
     }
 
     @Test
@@ -140,11 +140,11 @@ class MemoryPortsTest {
 
         assertEquals(targetA, evicted)
         assertEquals(1, port.size())
-        assertTrue(port.lineOfSight(VisionQuery(observer, targetA, sampleSnapshot)) is VisionOutcome.Unknown)
+        assertEquals(true, port.lineOfSight(VisionQuery(observer, targetA, sampleSnapshot)) is VisionOutcome.Unknown)
 
         port.clear()
         assertEquals(0, port.size())
-        assertTrue(port.lineOfSight(VisionQuery(observer, targetB, sampleSnapshot)) is VisionOutcome.Unknown)
+        assertEquals(true, port.lineOfSight(VisionQuery(observer, targetB, sampleSnapshot)) is VisionOutcome.Unknown)
     }
 
     // ---- MemoryCapacity 直测 ----
