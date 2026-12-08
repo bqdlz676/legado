@@ -1,6 +1,7 @@
 package io.legado.app.core.host.ocarinaform
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -128,5 +129,45 @@ class OcarinaFormHostTest {
         assertEquals(2, summary.total)
         assertEquals(1, summary.validCount)
         assertEquals(0.5, stats.validFraction(summary), 1e-9)
+    }
+
+    @Test
+    fun `validator helpers fixed conversions and sqrt guard`() {
+        assertEquals(60000.0, FormValidator.toCubicMm(60.0), 1e-9)
+        assertEquals(Math.PI * 6.25, FormValidator.holeFootprintMm2(), 1e-9)
+        assertEquals(3.0, FormValidator.safeSqrt(9.0), 1e-9)
+        assertEquals(0.0, FormValidator.safeSqrt(-4.0), 1e-9)
+        assertEquals(0.0, FormValidator.safeSqrt(Double.NaN), 1e-9)
+        assertTrue(FormValidator.innerRadiusCm(60.0) > 0.0)
+        assertTrue(FormValidator.innerSurfaceMm2(60.0) > 0.0)
+    }
+
+    @Test
+    fun `describe code and batch estimate keep every result`() {
+        assertEquals("入参合法", host.describeCode(FormErrorCode.OK))
+        assertEquals("壁厚超过上限", host.describeCode(FormErrorCode.WALL_HIGH))
+        val batch = host.estimateAll(listOf(validInput(), FormInput(-1.0, 1.0, 1.0)))
+        assertEquals(2, batch.size)
+        assertTrue(batch[0].ok)
+        assertFalse(batch[1].ok)
+    }
+
+    @Test
+    fun `stats histogram tally and clay per hole`() {
+        val results = listOf(
+            host.estimate(validInput()),
+            host.estimate(FormInput(120.0, 3.0, 20.0)),
+            host.estimate(FormInput(-1.0, 1.0, 1.0))
+        )
+        val summary = stats.summarize(results)
+        assertEquals(3, summary.total)
+        assertEquals(2, summary.validCount)
+        assertEquals(1, summary.invalidCount)
+        assertEquals(1, summary.errorTally[FormErrorCode.VOLUME_LOW])
+        assertTrue(summary.holeHistogram.containsKey(0))
+        assertTrue(summary.holeHistogram.containsKey(FormBounds.MAX_HOLES))
+        assertTrue(summary.totalClayGrams > 0.0)
+        assertEquals(0.0, stats.clayPerHole(results[2]), 1e-9)
+        assertTrue(stats.clayPerHole(results[0]) > 0.0)
     }
 }

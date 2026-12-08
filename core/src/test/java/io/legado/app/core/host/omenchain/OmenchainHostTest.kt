@@ -139,4 +139,29 @@ class OmenchainHostTest {
         h.dispatch(OmenchainEvent.ChainReady(listOf(omen("彗星")), 4242L))
         assertEquals(4242L, h.state.builtAt)
     }
+
+    @Test
+    fun `last mark and reason track stage`() {
+        val ready = hostWith(omen("彗星"), response("大水"))
+        assertEquals(ChainMark.PLAIN, ready.lastMark)
+        assertEquals("", ready.reason)
+
+        val degraded = hostWith(omen("流星"))
+        assertEquals(ChainMark.DEGRADED, degraded.lastMark)
+
+        val failed = hostWith(omen("彗星"))
+        failed.dispatch(OmenchainEvent.ChainMissing("序列断了"))
+        assertEquals(ChainMark.INVALID, failed.lastMark)
+        assertEquals("序列断了", failed.reason)
+    }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = hostWith(omen("彗星"), response("大水"))
+        h.dispatch(OmenchainEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+        val snap = h.stats.snapshot()
+        assertEquals(0, snap["rejectedCount"])
+        assertEquals(0, snap["dedupedCount"])
+    }
 }
