@@ -28,6 +28,7 @@ import kotlin.math.roundToInt
  * 规格切片未把任何一种标为「暂不实现」，故无动作被降级为纯 no-op；
  * 仅有的两条显式不做副作用路径：① 全局事件无目标军；② 未知 action（else 告警登记）。
  */
+/** 一次已生效事件的记录：动作、目标、理由并列；供回合 notes 与回放展示，不回写军队状态。 */
 data class FiredEvent(val action: String, val target: String?, val reason: String)
 
 object EventTrigger {
@@ -45,6 +46,10 @@ object EventTrigger {
     private const val LOSS_BREAKTHROUGH: Double = 0.25
     private const val LOSS_NAVAL_ROUT: Double = 0.20
 
+    /**
+     * 按回合/部队/兵力/士气条件触发事件；已 done 事件跳过保证一次性语义。
+     * 为什么边界不抛异常：目标缺失、已阵亡、未知动作只记告警台账，单条坏事件不拖垮整回合推演。
+     */
     fun fire(
         events: List<EventSpec>?,
         armies: List<SimArmy>,
