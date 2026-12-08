@@ -6,6 +6,7 @@ import io.legado.app.ui2.sourcepage.state.UNGROUPED
 import io.legado.app.ui2.sourcepage.state.apply
 import io.legado.app.ui2.sourcepage.state.groupBy
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -45,22 +46,22 @@ class SourceFilterTest {
 
     @Test
     fun `empty list stays empty under all`() {
-        assertTrue(apply(emptyList(), SourceFilterMode.All).isEmpty())
+        assertEquals(emptyList<SourceItemUi>(), apply(emptyList(), SourceFilterMode.All))
     }
 
     @Test
     fun `empty list stays empty under enabled`() {
-        assertTrue(apply(emptyList(), SourceFilterMode.Enabled).isEmpty())
+        assertEquals(emptyList<SourceItemUi>(), apply(emptyList(), SourceFilterMode.Enabled))
     }
 
     @Test
     fun `empty list stays empty under disabled`() {
-        assertTrue(apply(emptyList(), SourceFilterMode.Disabled).isEmpty())
+        assertEquals(emptyList<SourceItemUi>(), apply(emptyList(), SourceFilterMode.Disabled))
     }
 
     @Test
     fun `groupBy empty map`() {
-        assertTrue(groupBy(emptyList()).isEmpty())
+        assertEquals(emptyMap<String, List<SourceItemUi>>(), groupBy(emptyList()))
     }
 
     @Test
@@ -79,7 +80,7 @@ class SourceFilterTest {
     @Test
     fun `groupBy preserves in group order`() {
         val grouped = groupBy(mixed())
-        assertEquals(listOf("a", "c"), grouped["武侠"]!!.map { it.id })
+        assertEquals(listOf("a", "c"), assertNotNull(grouped["武侠"]).map { it.id })
     }
 
     @Test
