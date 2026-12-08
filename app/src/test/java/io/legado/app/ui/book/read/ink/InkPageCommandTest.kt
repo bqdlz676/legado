@@ -2,7 +2,6 @@ package io.legado.app.ui.book.read.ink
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -163,7 +162,7 @@ class InkPageCommandTest {
     @Test
     fun `翻页命令方向与手势分区 EdgeDirection 同口径`() {
         val turn = InkPageKeys.resolveMediaKey(InkPageKeys.KEYCODE_MEDIA_PREVIOUS) as PageCommand.Turn
-        assertTrue(turn.direction == EdgeDirection.Prev)
+        assertEquals(EdgeDirection.Prev, turn.direction)
     }
 
     @Test
