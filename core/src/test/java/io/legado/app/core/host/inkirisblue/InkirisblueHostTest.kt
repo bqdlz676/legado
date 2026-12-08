@@ -177,4 +177,21 @@ class InkirisblueHostTest {
         assertTrue(snap.containsKey("idempotentCount"))
         assertEquals(2, snap["eventTotal"])
     }
+
+    @Test
+    fun `failed reason names grey field`() {
+        val h = host()
+        h.dispatch(IrisblueEvent.SetGrey(Float.NaN))
+        assertEquals("grey shift non-finite", h.reason)
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = host()
+        h.dispatch(IrisblueEvent.SetRoot(Float.POSITIVE_INFINITY))
+        h.dispatch(IrisblueEvent.Reset)
+        assertEquals(IrisblueStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(IrisblueVerdict.PLAIN, h.lastMark)
+    }
 }

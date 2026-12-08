@@ -192,4 +192,23 @@ class InkIndigo3HostTest {
         val emptySnap = InkIndigo3Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names indigo field`() {
+        val h = InkIndigo3Host()
+        h.dispatch(Inkindigo3Event.SetVat(11))
+        h.dispatch(Inkindigo3Event.SetIndigo(Float.NaN))
+        assertTrue(h.reason!!.contains("靛比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkIndigo3Host()
+        h.dispatch(Inkindigo3Event.SetVat(11))
+        h.dispatch(Inkindigo3Event.SetIndigo(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkindigo3Event.Reset)
+        assertEquals(InkIndigo3Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkIndigo3Mark.PLAIN, h.lastMark)
+    }
 }
