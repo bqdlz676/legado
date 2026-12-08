@@ -82,6 +82,18 @@ class ReadingvestibuleHostTest {
     }
 
     @Test
+    fun `depth reseat after stagnant does not double count stagnant`() {
+        val h = ReadingvestibuleHost()
+        h.dispatch(ReadingvestibuleEvent.SetDepth(300f))
+        h.dispatch(ReadingvestibuleEvent.SetAirChange(0f))
+        assertEquals(1, h.stats.stagnantCount)
+        // 进深重设：闷滞持续，计数不再增加。
+        h.dispatch(ReadingvestibuleEvent.SetDepth(320f))
+        assertEquals(1, h.stats.stagnantCount)
+        assertTrue(h.state.stagnant)
+    }
+
+    @Test
     fun `air change exactly two does not stagnate`() {
         val h = ReadingvestibuleHost()
         h.dispatch(ReadingvestibuleEvent.SetDepth(900f))

@@ -6,6 +6,7 @@ import io.legado.app.core.host.readingpluteum.ReadingpluteumEvent
 import io.legado.app.core.host.readingpluteum.ReadingpluteumMark
 import io.legado.app.core.host.readingpluteum.ReadingpluteumStage
 import io.legado.app.core.host.readingpluteum.ReadingpluteumStats
+import kotlin.math.min
 
 /**
  * 书架隔板状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，进深 / 板厚钳制与
@@ -133,17 +134,13 @@ class ReadingpluteumHost {
         depthKnown = true
 
         recomputeSupport()
-        thin = board < THIN_GATE
+        // 过薄归板厚 setter：进深事件只回读快照标记，不累计过薄计数；板厚未设前不回读。
+        thin = boardKnown && board < THIN_GATE
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingpluteumMark.CLAMPED
-            }
-            thin -> {
-                degraded = true
-                stats = stats.copy(thinCount = stats.thinCount + 1)
-                lastMark = ReadingpluteumMark.THIN
             }
             else -> lastMark = ReadingpluteumMark.PLAIN
         }
@@ -198,7 +195,7 @@ class ReadingpluteumHost {
         val depthPart = (DEPTH_MAX - depth).toFloat() / DEPTH_SPAN * DEPTH_WEIGHT
         val boardPart = board.toFloat() / BOARD_MAX.toFloat() * BOARD_WEIGHT
         val rawSupport = depthPart + boardPart
-        support = minOf(SUPPORT_MAX, rawSupport.coerceIn(SUPPORT_MIN, SUPPORT_MAX))
+        support = min(SUPPORT_MAX, rawSupport.coerceIn(SUPPORT_MIN, SUPPORT_MAX))
     }
 
     private fun onReset(): PluteumState {

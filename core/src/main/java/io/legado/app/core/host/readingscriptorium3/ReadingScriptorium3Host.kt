@@ -6,6 +6,7 @@ import io.legado.app.core.host.readingscriptorium3.ReadingScriptorium3Stats
 import io.legado.app.core.host.readingscriptorium3.Readingscriptorium3Event
 import io.legado.app.core.host.readingscriptorium3.Scriptorium3Spec
 import io.legado.app.core.host.readingscriptorium3.Scriptorium3State
+import kotlin.math.min
 
 /**
  * 缮写室（scriptorium3）状态机迁移器（纯 JVM，可单测）。
@@ -167,7 +168,7 @@ class ReadingScriptorium3Host {
     private fun clarityOf(): Float {
         val desksPart = (desks ?: 0).toFloat() / DESKS_FULL * WEIGHT_DESKS
         val windowPart = window.toFloat() / WINDOW_FULL * WEIGHT_WINDOW
-        val raw = minOf(1f, desksPart + windowPart)
+        val raw = min(1f, desksPart + windowPart)
         return raw.coerceIn(0f, 1f)
     }
 

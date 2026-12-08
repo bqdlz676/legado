@@ -1,5 +1,7 @@
 package io.legado.app.core.host.readingcubiculum2
 
+import kotlin.math.min
+
 /**
  * 阅览室卧读间状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，入住 / 离开封顶落地、
  * 暗度折算与满员判定收口在本类，接线侧只能发事件不能就地改状态；
@@ -174,5 +176,5 @@ class Readingcubiculum2Host(initial: CubiculumSpec) {
     }
 
     private fun derive(warmth: Float, sleepers: Int): Float =
-        minOf(DIM_MAX, warmth * WARMTH_WEIGHT + sleepers * SLEEPER_WEIGHT)
+        min(DIM_MAX, warmth * WARMTH_WEIGHT + sleepers * SLEEPER_WEIGHT)
 }

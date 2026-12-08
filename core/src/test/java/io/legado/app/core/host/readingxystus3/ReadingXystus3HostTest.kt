@@ -69,6 +69,18 @@ class ReadingXystus3HostTest {
     }
 
     @Test
+    fun `beds reseat after narrow does not double count narrow`() {
+        val h = ReadingXystus3Host()
+        h.dispatch(Readingxystus3Event.SetBeds(6))
+        h.dispatch(Readingxystus3Event.SetWalk(1100))
+        assertEquals(1, h.stats.narrowCount)
+        // 花坛重设：狭窄持续，计数不再增加。
+        h.dispatch(Readingxystus3Event.SetBeds(8))
+        assertEquals(1, h.stats.narrowCount)
+        assertTrue(h.state.narrow)
+    }
+
+    @Test
     fun `walk at twelve hundred stays not narrow`() {
         val h = ReadingXystus3Host()
         h.dispatch(Readingxystus3Event.SetBeds(6))

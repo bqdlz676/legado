@@ -6,6 +6,7 @@ import io.legado.app.core.host.readingthermae2.Readingthermae2Stage
 import io.legado.app.core.host.readingthermae2.ReadingThermae2Stats
 import io.legado.app.core.host.readingthermae2.Thermae2Spec
 import io.legado.app.core.host.readingthermae2.Thermae2State
+import kotlin.math.min
 
 /**
  * 浴场状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，池数 / 厅宽钳制与
@@ -169,7 +170,7 @@ class ReadingThermae2Host {
     private fun steamOf(): Float {
         val poolPart = (pools ?: 0).toFloat() / 8f * WEIGHT_POOL
         val hallPart = hallMm.toFloat() / 7000f * WEIGHT_HALL
-        val raw = minOf(1f, poolPart + hallPart)
+        val raw = min(1f, poolPart + hallPart)
         return raw.coerceIn(0f, 1f)
     }
 

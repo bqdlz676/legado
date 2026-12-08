@@ -133,17 +133,13 @@ class ReadingvestibuleHost {
         rawDepth = d
 
         recomputeTransition()
+        // 闷滞归换气 setter：进深事件只回读快照标记，不累计闷滞计数、不发闷滞标记；换气未设前不回读。
         stagnant = airKnown && airChangePerHour < STAGNANT_AIR
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingvestibuleMark.CLAMPED
-            }
-            stagnant -> {
-                degraded = true
-                stats = stats.copy(stagnantCount = stats.stagnantCount + 1)
-                lastMark = ReadingvestibuleMark.STAGNANT
             }
             else -> lastMark = ReadingvestibuleMark.PLAIN
         }

@@ -198,4 +198,23 @@ class CubiculumHostTest {
         val merged = Readingcubiculum2Stats.Empty.merge(h.stats)
         assertEquals(h.stats.eventTotal, merged.eventTotal)
     }
+
+    // 主路径：入住 + 调光各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = fresh()
+        h.dispatch(CubiculumEvent.Occupy)
+        h.dispatch(CubiculumEvent.Dim(0.4f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 事件总数随每条事件累加。
+    @Test
+    fun `event total accumulates across events`() {
+        val h = fresh()
+        h.dispatch(CubiculumEvent.Occupy)
+        h.dispatch(CubiculumEvent.Leave)
+        h.dispatch(CubiculumEvent.Dim(0.3f))
+        assertEquals(3, h.stats.eventTotal)
+    }
 }

@@ -90,6 +90,9 @@ class ReadingstoaHost {
     /** 是否已设开间数（判据⑥ Empty 口径）。 */
     private var baysKnown: Boolean = false
 
+    /** 是否已设檐高；未设前不回读闷热标记，避免空数据误报。 */
+    private var eaveKnown: Boolean = false
+
     /** 当前闷热标记（快照回读）。 */
     private var stuffy: Boolean = false
 
@@ -134,18 +137,13 @@ class ReadingstoaHost {
         rawBays = n
 
         recomputeShadeWalk()
-        // 闷热由檐高闸门判定：开间事件只回读快照标记，不重复累计闷热计数，避免同态双计。
-        stuffy = eave < STUFFY_GATE
+        // 闷热归檐高 setter：开间事件只回读快照标记，不累计闷热计数；檐高未设前不回读。
+        stuffy = eaveKnown && eave < STUFFY_GATE
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingstoaMark.CLAMPED
-            }
-            stuffy -> {
-                degraded = true
-                stats = stats.copy(stuffyCount = stats.stuffyCount + 1)
-                lastMark = ReadingstoaMark.STUFFY
             }
             else -> lastMark = ReadingstoaMark.PLAIN
         }
@@ -174,6 +172,7 @@ class ReadingstoaHost {
         val clamped = v < EAVE_MIN || v > EAVE_MAX
         eave = v.coerceIn(EAVE_MIN, EAVE_MAX)
         rawEave = v
+        eaveKnown = true
 
         recomputeShadeWalk()
         stuffy = eave < STUFFY_GATE
@@ -207,6 +206,7 @@ class ReadingstoaHost {
         bays = BAY_MIN
         eave = EAVE_MIN
         baysKnown = false
+        eaveKnown = false
         stuffy = false
         shadeWalk = 0f
         rawBays = null

@@ -6,6 +6,7 @@ import io.legado.app.core.host.readingscriniolum.ReadingscriniolumEvent
 import io.legado.app.core.host.readingscriniolum.ReadingscriniolumMark
 import io.legado.app.core.host.readingscriniolum.ReadingscriniolumStage
 import io.legado.app.core.host.readingscriniolum.ReadingscriniolumStats
+import kotlin.math.min
 
 /**
  * 卷册小架状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，层数 / 积尘钳制与
@@ -168,7 +169,7 @@ class ReadingscriniolumHost {
     private fun orderOf(): Float {
         val shelvesPart = (shelves ?: 0).toFloat() / 10f * WEIGHT_SHELVES
         val dustPart = (100 - dust).toFloat() / 100f * WEIGHT_DUST
-        val raw = minOf(1f, shelvesPart + dustPart)
+        val raw = min(1f, shelvesPart + dustPart)
         return raw.coerceIn(0f, 1f)
     }
 

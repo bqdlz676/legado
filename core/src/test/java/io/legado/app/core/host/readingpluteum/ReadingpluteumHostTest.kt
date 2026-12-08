@@ -90,6 +90,18 @@ class ReadingpluteumHostTest {
     }
 
     @Test
+    fun `depth reseat after thin does not double count thin`() {
+        val h = ReadingpluteumHost()
+        h.dispatch(ReadingpluteumEvent.SetDepth(300))
+        h.dispatch(ReadingpluteumEvent.SetBoard(13))
+        assertEquals(1, h.stats.thinCount)
+        // 进深重设：过薄持续，计数不再增加。
+        h.dispatch(ReadingpluteumEvent.SetDepth(280))
+        assertEquals(1, h.stats.thinCount)
+        assertTrue(h.state.thin)
+    }
+
+    @Test
     fun `board fourteen stays not thin`() {
         val h = ReadingpluteumHost()
         h.dispatch(ReadingpluteumEvent.SetDepth(300))

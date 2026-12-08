@@ -50,12 +50,24 @@ class ReadingstoaHostTest {
         h.dispatch(ReadingstoaEvent.SetBays(10))
         h.dispatch(ReadingstoaEvent.SetEave(2200))
         // 10/40×0.4 + 2200/8000×0.6 = 0.1 + 0.165 = 0.265；2200 < 2500 判闷热。
-        // 开间事件以檐高初值 2000 先计一次闷热，檐高落定后再计一次，故 stuffyCount=2。
+        // 闷热归檐高 setter：开间事件不计数，仅檐高落定时累计一次，故 stuffyCount=1。
         assertEquals(0.265f, h.state.shadeWalk, 1e-3f)
         assertTrue(h.state.stuffy)
-        assertEquals(2, h.stats.stuffyCount)
+        assertEquals(1, h.stats.stuffyCount)
         assertEquals(ReadingstoaMark.STUFFY, h.lastMark)
         assertEquals(ReadingstoaStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `bays reseat after stuffy does not double count stuffy`() {
+        val h = ReadingstoaHost()
+        h.dispatch(ReadingstoaEvent.SetBays(10))
+        h.dispatch(ReadingstoaEvent.SetEave(2200))
+        assertEquals(1, h.stats.stuffyCount)
+        // 开间重设：闷热持续，计数不再增加。
+        h.dispatch(ReadingstoaEvent.SetBays(12))
+        assertEquals(1, h.stats.stuffyCount)
+        assertTrue(h.state.stuffy)
     }
 
     @Test

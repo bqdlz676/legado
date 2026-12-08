@@ -74,6 +74,18 @@ class ReadingrefectoriumHostTest {
     }
 
     @Test
+    fun `tables reseat after jam does not double count jammed`() {
+        val h = ReadingrefectoriumHost()
+        h.dispatch(ReadingrefectoriumEvent.SetTables(20))
+        h.dispatch(ReadingrefectoriumEvent.SetHatches(4))
+        assertEquals(1, h.stats.jammedCount)
+        // 长桌重设：拥塞持续，计数不再增加。
+        h.dispatch(ReadingrefectoriumEvent.SetTables(18))
+        assertEquals(1, h.stats.jammedCount)
+        assertTrue(h.state.jammed)
+    }
+
+    @Test
     fun `ratio exactly four does not jam`() {
         val h = ReadingrefectoriumHost()
         h.dispatch(ReadingrefectoriumEvent.SetTables(12))
