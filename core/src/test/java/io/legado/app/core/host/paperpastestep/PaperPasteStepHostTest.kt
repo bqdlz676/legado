@@ -124,4 +124,39 @@ class PaperPasteStepHostTest {
         assertEquals(a.tier, b.tier)
         assertEquals(a.onBoundary, b.onBoundary)
     }
+
+    @Test
+    fun `plan flow and next stage`() {
+        val mid = host.plan(3)
+        assertEquals(PasteStep.PASTE, mid.current)
+        assertEquals(PasteStep.PAINT, mid.next)
+        assertEquals(listOf(PasteStep.PAINT, PasteStep.CANDLE), mid.remaining)
+        assertFalse(mid.done)
+
+        val done = host.plan(7)
+        assertTrue(done.done)
+        assertEquals(null, done.next)
+        assertTrue(done.remaining.isEmpty())
+
+        assertEquals(PasteStep.FRAME, host.nextStage(1))
+        assertEquals(listOf(PasteStep.SPLIT, PasteStep.FRAME, PasteStep.PASTE, PasteStep.PAINT, PasteStep.CANDLE), host.flowOrder())
+        assertEquals(4, host.gapBetween(PasteStep.SPLIT, PasteStep.CANDLE))
+    }
+
+    @Test
+    fun `helpers boundaries ranges tiers`() {
+        val table = host.boundaryTable()
+        assertEquals(listOf(2, 4, 6), table.map { it.value })
+        assertTrue(host.isBoundaryLayer(2))
+        assertFalse(host.isBoundaryLayer(3))
+        assertEquals(IntRange(1, 2), host.layerRangeOf(PasteStep.FRAME))
+        assertEquals(4, host.tierRank(PaperTier.THICK))
+        assertTrue(host.reachedStage(5, PasteStep.PAINT))
+        assertFalse(host.reachedStage(3, PasteStep.PAINT))
+
+        val later = host.laterStage(host.classify(1), host.classify(7))
+        assertEquals(PasteStep.CANDLE, later.stage)
+        assertEquals(8, host.suggestLayers(PasteStep.CANDLE))
+        assertEquals(5, host.stageInfos().size)
+    }
 }

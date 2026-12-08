@@ -156,4 +156,24 @@ class PaperGrainHostTest {
         assertEquals(3f, h.state.spec.scale, 1e-4f)
         assertFalse(h.state.grainVisible)
     }
+
+    @Test
+    fun `ready leaves reason null and reset clears reason`() {
+        val ready = hostWithScale(1.5f)
+        assertEquals(GrainMark.PLAIN, ready.lastMark)
+        assertEquals(null, ready.reason)
+
+        ready.dispatch(PaperGrainEvent.Reset)
+        assertEquals(null, ready.reason)
+        assertEquals(0, ready.state.seed)
+    }
+
+    @Test
+    fun `failed rejects later scale too`() {
+        val h = PaperGrainHost()
+        h.dispatch(PaperGrainEvent.SetScale(Float.NaN))
+        h.dispatch(PaperGrainEvent.SetScale(1.5f))
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(GrainMark.REJECTED, h.lastMark)
+    }
 }
