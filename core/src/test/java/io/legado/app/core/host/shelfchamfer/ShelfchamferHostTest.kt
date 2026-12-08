@@ -188,4 +188,24 @@ class ShelfchamferHostTest {
         val emptySnap = ShelfchamferStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：棱边数等于下限 4 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `edges equal lower bound clamps neither`() {
+        val h = ShelfchamferHost()
+        h.dispatch(ShelfchamferEvent.SetChamfer(12f))
+        h.dispatch(ShelfchamferEvent.SetEdges(4))
+        assertEquals(4, h.state.spec.edgeCount)
+        assertEquals(ShelfchamferMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：倒角尺寸等于上限 15mm 不钳制，不计 clamped。
+    @Test
+    fun `chamfer equal upper bound clamps neither`() {
+        val h = ShelfchamferHost()
+        h.dispatch(ShelfchamferEvent.SetChamfer(15f))
+        assertEquals(15f, h.state.spec.chamferMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }
