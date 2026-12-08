@@ -7,16 +7,16 @@ package io.legado.app.core.host.watermillform
  */
 
 /** 清水密度 1000 kg/m³；重力加速度 9.81 m/s²；旧式水轮综合效率取 0.72，预留损耗余量。 */
-private const val WATER_DENSITY = 1000.0
-private const val GRAVITY = 9.81
-private const val WHEEL_EFFICIENCY = 0.72
+const val WATER_DENSITY = 1000.0
+const val GRAVITY = 9.81
+const val WHEEL_EFFICIENCY = 0.72
 
 /** 每日有效运转折 10 个时辰；每千瓦时出粉 0.85 kg，仅作横向比较的工艺注记系数。 */
-private const val DAILY_HOURS = 10.0
-private const val FLOUR_KG_PER_KWH = 0.85
+const val DAILY_HOURS = 10.0
+const val FLOUR_KG_PER_KWH = 0.85
 
 /** 效率折损：未被水轮接住的水力在水斗溅落与轴承摩擦中耗散，用于拆分可用功率与出力。 */
-private const val HYDRAULIC_LOSS_RATIO = 1.0 - WHEEL_EFFICIENCY
+const val HYDRAULIC_LOSS_RATIO = 1.0 - WHEEL_EFFICIENCY
 
 /** 参数取值上下界：轮径 0.5–10 m，水头 0.1–30 m，流量 0.001–5 m³/s；越界即判废，不外推。 */
 internal object FormBound {

@@ -83,21 +83,21 @@ class SoundboardWeightHostTest {
     fun `K非正失败码2`() {
         val state = host.resolve(model(sample, SoundboardWeightMode.BALANCED, 0))
         assertTrue(state is SoundboardWeightState.Failed)
-        assertEquals(CODE_INVALID_K, (state as SoundboardWeightState.Failed).stats.errorCode)
+        assertEquals(SoundboardWeightStats.CODE_INVALID_K, (state as SoundboardWeightState.Failed).stats.errorCode)
     }
 
     @Test
     fun `非有限值失败码4`() {
         val bad = listOf(item("X", Double.NaN, 10.0))
         val state = host.resolve(model(bad, SoundboardWeightMode.BALANCED, 2))
-        assertEquals(CODE_NONFINITE, (state as SoundboardWeightState.Failed).stats.errorCode)
+        assertEquals(SoundboardWeightStats.CODE_NONFINITE, (state as SoundboardWeightState.Failed).stats.errorCode)
     }
 
     @Test
     fun `负容积失败码3`() {
         val bad = listOf(item("X", -5.0, 10.0))
         val state = host.resolve(model(bad, SoundboardWeightMode.BALANCED, 2))
-        assertEquals(CODE_NEGATIVE, (state as SoundboardWeightState.Failed).stats.errorCode)
+        assertEquals(SoundboardWeightStats.CODE_NEGATIVE, (state as SoundboardWeightState.Failed).stats.errorCode)
     }
 
     @Test

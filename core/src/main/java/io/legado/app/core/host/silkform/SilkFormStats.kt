@@ -4,7 +4,8 @@ package io.legado.app.core.host.silkform
  * Stats：对一批 [SilkFormResult] 做聚合。
  * 口径：错误样本只计入 errorCount，不进入均值与极值，避免脏数据拉偏底纹参数。
  */
-class SilkFormStats {
+/** 汇总执行器：命名带 Calculator 以区别于同包的记录类 [SilkFormStats]，避免同名重声明。 */
+class SilkFormStatsCalculator {
 
     /** 按样本顺序汇总；空列表返回全零确定对象，不抛异常、不含 null。 */
     fun aggregate(results: List<SilkFormResult>): SilkFormStats {

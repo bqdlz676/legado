@@ -2,7 +2,7 @@ package io.legado.app.core.host.silkform
 
 import io.legado.app.core.host.silkform.SilkFormCode.ERR_NAN
 import io.legado.app.core.host.silkform.SilkFormCode.ERR_NEGATIVE
-import io.legado.app.core.host.silkform.SilkFormCode.ERR_OK
+import io.legado.app.core.host.silkform.SilkFormCode.OK
 import io.legado.app.core.host.silkform.SilkFormCode.ERR_OUT_OF_RANGE
 import io.legado.app.core.host.silkform.SilkFormCode.ERR_ZERO_DENSITY
 
@@ -21,7 +21,7 @@ class SilkFormHost {
     /** 入口：分析一条样本；返回结果中的 errorCode 非 0 时，其余指标给兜底常量，不保留 NaN。 */
     fun analyze(sample: SilkFormSample): SilkFormResult {
         val code = validate(sample)
-        if (code != ERR_OK) {
+        if (code != OK) {
             return SilkFormResult(
                 periodWarp = FALLBACK_PERIOD,
                 periodWeft = FALLBACK_PERIOD,
@@ -40,7 +40,7 @@ class SilkFormHost {
         if (sample.warpDensity <= 0.0 || sample.weftDensity <= 0.0) return ERR_ZERO_DENSITY
         if (sample.warpDensity > maxDensity || sample.weftDensity > maxDensity) return ERR_OUT_OF_RANGE
         if (sample.warpTension > maxTension || sample.weftTension > maxTension) return ERR_OUT_OF_RANGE
-        return ERR_OK
+        return OK
     }
 
     private fun anyNaNs(s: SilkFormSample): Boolean {
@@ -64,7 +64,7 @@ class SilkFormHost {
             periodWeft = periodWeft,
             anisotropy = anisotropy,
             gloss = gloss,
-            errorCode = ERR_OK
+            errorCode = OK
         )
     }
 

@@ -14,20 +14,20 @@ class SoundboardWeightHost {
 
         // 空序列先拦截：没有条目，最大值归一与 TopK 都无从建立。
         if (items.isEmpty()) {
-            val stats = SoundboardWeightStats.Empty.copy(errorCode = CODE_EMPTY)
+            val stats = SoundboardWeightStats.Empty.copy(errorCode = SoundboardWeightStats.CODE_EMPTY)
             return SoundboardWeightState.Empty("条目序列为空：无可排序对象")
         }
 
         // K 校验：非正条数没有截取意义，先于条目字段拦下。
         if (model.k <= 0) {
-            val stats = SoundboardWeightStats.Empty.copy(errorCode = CODE_INVALID_K)
+            val stats = SoundboardWeightStats.Empty.copy(errorCode = SoundboardWeightStats.CODE_INVALID_K)
             return SoundboardWeightState.Failed(stats, "TopK 条数必须为正：k=${model.k}")
         }
 
         // 非有限值扫描：NaN 与无穷会污染归一化与求和，先整段拦下并给出错误码。
         for (item in items) {
             if (!item.resonanceVolumeCm3.isFinite() || !item.lacquerHours.isFinite()) {
-                val stats = SoundboardWeightStats.Empty.copy(errorCode = CODE_NONFINITE)
+                val stats = SoundboardWeightStats.Empty.copy(errorCode = SoundboardWeightStats.CODE_NONFINITE)
                 return SoundboardWeightState.Failed(stats, "字段含非有限值：name=${item.name}")
             }
         }
@@ -35,7 +35,7 @@ class SoundboardWeightHost {
         // 负值扫描：容积、工时均不为负，否则排序无工艺意义。
         for (item in items) {
             if (item.resonanceVolumeCm3 < 0.0 || item.lacquerHours < 0.0) {
-                val stats = SoundboardWeightStats.Empty.copy(errorCode = CODE_NEGATIVE)
+                val stats = SoundboardWeightStats.Empty.copy(errorCode = SoundboardWeightStats.CODE_NEGATIVE)
                 return SoundboardWeightState.Failed(stats, "字段出现负值：name=${item.name}")
             }
         }
@@ -52,8 +52,8 @@ class SoundboardWeightHost {
 
     /** 两套权重系数：均衡 0.5 / 0.5，共鸣优先 0.7 / 0.3，系数和恒为 1。 */
     private fun weights(mode: SoundboardWeightMode): Pair<Double, Double> = when (mode) {
-        SoundboardWeightMode.BALANCED -> ALPHA_BALANCED to BETA_BALANCED
-        SoundboardWeightMode.RESONANCE_FIRST -> ALPHA_RESONANCE_FIRST to BETA_RESONANCE_FIRST
+        SoundboardWeightMode.BALANCED -> SoundboardWeightStats.ALPHA_BALANCED to SoundboardWeightStats.BETA_BALANCED
+        SoundboardWeightMode.RESONANCE_FIRST -> SoundboardWeightStats.ALPHA_RESONANCE_FIRST to SoundboardWeightStats.BETA_RESONANCE_FIRST
     }
 
     /** 模式中文标签：展示层直读，不把枚举名散到界面文案里。 */
