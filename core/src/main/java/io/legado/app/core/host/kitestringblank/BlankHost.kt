@@ -13,6 +13,8 @@ class BlankHost {
 
     /**
      * 按兜底链路评估一条入参。
+     * 为什么六类分流收口在本方法：空骨架/NaN/零值/符号/尺度越界的先后顺序只随本入口固定，
+     * 外部不就地改写兜底口径，保证同一入参重复评估类别与兜底值一致，每道分支都落成确定对象。
      */
     fun evaluate(params: BlankParams): BlankResult {
         if (!params.present) {

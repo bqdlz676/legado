@@ -142,4 +142,43 @@ class LacinghookWeightHostTest {
         val result = host.rank(items, WeightScheme.BALANCED, 1)
         assertEquals(0, result.entries.first().rawPatterns)
     }
+
+    @Test
+    fun `按标识反查名次未命中回负一`() {
+        val result = host.rank(sampleItems(), WeightScheme.BALANCED, 3)
+        assertEquals(1, host.rankOf(result, "a"))
+        assertEquals(-1, host.rankOf(result, "z"))
+    }
+
+    @Test
+    fun `标识是否在 TopK 名单内`() {
+        val result = host.rank(sampleItems(), WeightScheme.BALANCED, 2)
+        assertTrue(host.isInTopK(result, "a"))
+        assertTrue(!host.isInTopK(result, "b"))
+    }
+
+    @Test
+    fun `得分跨度等于最高减最低`() {
+        val result = host.rank(sampleItems(), WeightScheme.BALANCED, 3)
+        assertEquals(stats.summarize(result).maxScore - stats.summarize(result).minScore, stats.scoreSpread(result), 1e-9)
+    }
+
+    @Test
+    fun `空结果占比差距回零`() {
+        val empty = host.rank(emptyList(), WeightScheme.BALANCED, 3)
+        assertEquals(0.0, stats.averageShareGap(empty), 1e-9)
+    }
+
+    @Test
+    fun `三类主导计数之和等于条目数`() {
+        val result = host.rank(sampleItems(), WeightScheme.BALANCED, 3)
+        val summary = stats.summarize(result)
+        assertEquals(3, summary.patternLedCount + summary.timeLedCount + summary.balancedCount)
+    }
+
+    @Test
+    fun `全量条目数与结果同源`() {
+        val result = host.rank(sampleItems(), WeightScheme.BALANCED, 3)
+        assertEquals(3, host.entryCount(result))
+    }
 }

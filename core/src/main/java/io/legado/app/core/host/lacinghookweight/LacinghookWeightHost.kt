@@ -10,6 +10,8 @@ class LacinghookWeightHost {
     /**
      * 主入口：按指定方案排序并截取 TopK。
      * 适用条件：items 可为空；k 为非负整数，越界自动夹到合法区间。
+     * 为什么清洗、归一与并列兜底收口在本方法：脏值归零、min-max 缩分与标识次序只随本入口固定，
+     * 外部不就地改分量口径，保证同一份输入重复排序名次与入选名单一致，空清单回确定空结果。
      */
     fun rank(items: List<WeightItem>, scheme: WeightScheme, k: Int): WeightResult {
         if (items.isEmpty()) {
