@@ -179,4 +179,21 @@ class InkprussianHostTest {
         val emptySnap = InkprussianStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names acid field`() {
+        val h = InkprussianHost()
+        h.dispatch(InkprussianEvent.SetAcid(Float.NaN))
+        assertTrue(h.reason!!.contains("酸比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkprussianHost()
+        h.dispatch(InkprussianEvent.SetAcid(Float.POSITIVE_INFINITY))
+        h.dispatch(InkprussianEvent.Reset)
+        assertEquals(InkprussianStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkprussianMark.PLAIN, h.lastMark)
+    }
 }

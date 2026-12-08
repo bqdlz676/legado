@@ -150,4 +150,41 @@ class InkpuddleHostTest {
         assertEquals(InkpuddleStage.Failed, h.stage)
         assertEquals(2, h.stats.rejectedCount)
     }
+
+    @Test
+    fun `failed reason names depth field`() {
+        val h = InkpuddleHost()
+        h.dispatch(InkpuddleEvent.SetDepth(Float.NaN))
+        assertTrue(h.reason!!.contains("depthMm"))
+    }
+
+    @Test
+    fun `failed reason names tilt field`() {
+        val h = InkpuddleHost()
+        h.dispatch(InkpuddleEvent.SetDepth(0.5f))
+        h.dispatch(InkpuddleEvent.SetTilt(Float.NaN))
+        assertTrue(h.reason!!.contains("tiltDeg"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkpuddleHost()
+        h.dispatch(InkpuddleEvent.SetDepth(Float.POSITIVE_INFINITY))
+        h.dispatch(InkpuddleEvent.Reset)
+        assertEquals(InkpuddleStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkpuddleMark.PLAIN, h.lastMark)
+    }
+
+    @Test
+    fun `gleam boundary excludes equal thresholds`() {
+        val depthEdge = InkpuddleHost()
+        depthEdge.dispatch(InkpuddleEvent.SetDepth(0.3f))
+        depthEdge.dispatch(InkpuddleEvent.SetTilt(3f))
+        assertFalse(depthEdge.state.gleam)
+        val tiltEdge = InkpuddleHost()
+        tiltEdge.dispatch(InkpuddleEvent.SetDepth(0.5f))
+        tiltEdge.dispatch(InkpuddleEvent.SetTilt(5f))
+        assertFalse(tiltEdge.state.gleam)
+    }
 }

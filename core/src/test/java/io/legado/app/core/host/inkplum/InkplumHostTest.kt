@@ -161,4 +161,23 @@ class InkplumHostTest {
         val emptySnap = InkplumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names scorch field`() {
+        val h = InkplumHost()
+        h.dispatch(InkplumEvent.SetZigzag(12))
+        h.dispatch(InkplumEvent.SetScorch(Float.NaN))
+        assertTrue(h.reason!!.contains("墨焦"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkplumHost()
+        h.dispatch(InkplumEvent.SetZigzag(12))
+        h.dispatch(InkplumEvent.SetScorch(Float.POSITIVE_INFINITY))
+        h.dispatch(InkplumEvent.Reset)
+        assertEquals(InkplumStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkplumMark.PLAIN, h.lastMark)
+    }
 }
