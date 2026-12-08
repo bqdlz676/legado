@@ -80,7 +80,7 @@ class HighlightWireTest {
         assertTrue(style != null)
         assertEquals(0x112233, style?.fill)
         assertEquals(0x22, style?.textColor)
-        assertTrue(style?.bold == true)
+        assertEquals(true, style!!.bold)
     }
 
     @Test
@@ -178,6 +178,6 @@ class HighlightWireTest {
                 rangeB to HighlightWire.PageSlice(1, 4, 6, "乙"),
             )
         )
-        assertTrue(states.isEmpty())
+        assertEquals(emptyMap<HighlightMatcher.Range, CrossPageHighlightState>(), states)
     }
 }

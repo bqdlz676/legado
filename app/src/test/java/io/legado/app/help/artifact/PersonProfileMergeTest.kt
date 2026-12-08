@@ -65,7 +65,7 @@ class PersonProfileMergeTest {
         assertEquals("琅琊阳都", profile.nativePlace)
         assertEquals("丞相", profile.office)
         assertEquals(listOf("主公：刘备"), profile.relations)
-        assertTrue(merged(result).conflicts.isEmpty())
+        assertEquals(emptyList<PersonFieldConflict>(), merged(result).conflicts)
     }
 
     @Test
@@ -83,7 +83,7 @@ class PersonProfileMergeTest {
         assertEquals("琅琊阳都", profile.nativePlace)
         assertEquals(181, profile.birthYear)
         assertEquals(234, profile.deathYear)
-        assertTrue(merged(result).conflicts.isEmpty())
+        assertEquals(emptyList<PersonFieldConflict>(), merged(result).conflicts)
     }
 
     @Test
@@ -245,7 +245,7 @@ class PersonProfileMergeTest {
         val result = PersonProfileMerge.merge(listOf(first, second))
 
         assertInstanceOf(PersonMergeResult.Merged::class.java, result)
-        assertTrue(merged(result).conflicts.none { it.field == PersonField.NATIVE_PLACE })
+        assertEquals(0, merged(result).conflicts.count { it.field == PersonField.NATIVE_PLACE })
     }
 
     @Test

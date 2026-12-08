@@ -2,9 +2,12 @@ package io.legado.app.help
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * 阅读页菜单分区配置验收：默认全量进主区、more 留空；JSON 往返保留分区与顺序；
+ * 未知 / 重复条目归一，显式收进 more 的项在新动作加入时仍留在隐藏区。
+ */
 class ReaderMenuConfigTest {
 
     @Test
@@ -12,7 +15,7 @@ class ReaderMenuConfigTest {
         val config = ReaderMenuConfig.default()
 
         assertEquals(ReaderMenuConfig.ALL_KEYS, config.primary)
-        assertTrue(config.more.isEmpty())
+        assertEquals(emptyList<String>(), config.more)
     }
 
     @Test
