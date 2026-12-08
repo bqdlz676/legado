@@ -162,10 +162,10 @@ object BlankHost {
 
     /** 正常态下的安全侧面积：圆台侧面积，分母与开方均有正值护住。 */
     private fun safeLateralArea(q: Quad): Double {
-        if (q.repairedHeight <= 0.0) return 0.0
-        val topRadius = q.repairedTop / 2.0
-        val bottomRadius = q.repairedBottom / 2.0
-        val slant = hypot(q.repairedHeight, topRadius - bottomRadius)
+        if (q.third <= 0.0) return 0.0
+        val topRadius = q.first / 2.0
+        val bottomRadius = q.second / 2.0
+        val slant = hypot(q.third, topRadius - bottomRadius)
         return PI * (topRadius + bottomRadius) * slant
     }
 
@@ -180,11 +180,11 @@ object BlankHost {
         BlankFault.UNDERSIZE -> "低于工程下限"
     }
 
-    /** 修复值四元组，避免返回值挤在长参数表里。 */
+    /** 修复值四元组，避免返回值挤在长参数表里；命名随仓内 Quad 约定：first 口径、second 底径、third 高、fourth 篾距。 */
     private data class Quad(
-        val repairedTop: Double,
-        val repairedBottom: Double,
-        val repairedHeight: Double,
-        val repairedSpacing: Double
+        val first: Double,
+        val second: Double,
+        val third: Double,
+        val fourth: Double
     )
 }

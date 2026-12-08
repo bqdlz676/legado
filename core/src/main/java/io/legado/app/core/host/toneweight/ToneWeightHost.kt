@@ -118,7 +118,8 @@ class ToneWeightHost {
             return 0.0
         }
         val gap = result.entries[0].score - result.entries[1].score
-        return maxOf(0.0, gap)
+        // 分差下限兜底 0：用 Double 成员 coerceAtLeast，不依赖 kotlin.math 标量函数。
+        return gap.coerceAtLeast(0.0)
     }
 
     /**

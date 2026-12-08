@@ -16,7 +16,7 @@ package io.legado.app.core.host.hollowcarvestep
  * @param bandText 当前阶壁厚区间的文字描述
  * @param craftNote 当前阶工艺要点
  */
-data class HollowCarveStepStats(
+data class HollowCarveStepSummary(
     val progress: Double,
     val nextLabel: String,
     val removalNeed: Double,
@@ -81,7 +81,7 @@ class HollowCarveStepStats {
      * 组装顺序：进度 → 下一阶 → 余量 → 区间 → 工艺要点。
      * 余量取自 Host 的削去估算；非法模型下各字段仍给兜底值，保证返回非空对象。
      */
-    fun summarize(model: HollowCarveStepModel, host: HollowCarveStepHost): HollowCarveStepStats {
+    fun summarize(model: HollowCarveStepModel, host: HollowCarveStepHost): HollowCarveStepSummary {
         val progressValue = progress(model)
         val next = host.nextStageLabel(model)
         val removal = host.removalToNext(model)
@@ -90,7 +90,7 @@ class HollowCarveStepStats {
         val rework = host.needsRework(model)
         val band = bandText(model)
         val note = if (model.isResolved) model.stage.craftNote else "入参非法，暂不记工艺要点"
-        return HollowCarveStepStats(
+        return HollowCarveStepSummary(
             progress = progressValue,
             nextLabel = next,
             removalNeed = removal,
