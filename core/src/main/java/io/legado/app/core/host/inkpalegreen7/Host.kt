@@ -2,6 +2,9 @@ package io.legado.app.core.host.inkpalegreen7
 
 import kotlin.math.round
 
+/** 桶数量：类体属性初始化要用它，必须顶层 const（类体内 const val 非法、实例属性前向引用非法）。 */
+private const val BUCKET_COUNT: Int = 5
+
 /**
  * 粉笔色桶直方图宿主：纯 JVM 纯函数式状态机，无时钟、无随机、无平台类型。
  *
@@ -110,6 +113,5 @@ class ChalkBucketHistogramHost {
     private val CHALK_MIN: Int = 0
     private val CHALK_MAX: Int = 9
     private val BUCKET_DIVISOR: Int = 2
-    private val BUCKET_COUNT: Int = 5
     private val MAX_BUCKET_INDEX: Int = 4
 }

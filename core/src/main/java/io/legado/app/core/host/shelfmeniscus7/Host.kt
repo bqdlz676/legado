@@ -2,6 +2,9 @@ package io.legado.app.core.host.shelfmeniscus7
 
 import kotlin.math.round
 
+/** 桶数量：类体属性初始化要用它，必须顶层 const（类体内 const val 非法、实例属性前向引用非法）。 */
+private const val BUCKET_COUNT: Int = 6
+
 /**
  * 跨距桶直方图宿主：纯 JVM 纯函数式状态机，无时钟、无随机、无平台类型。
  *
@@ -111,6 +114,5 @@ class SpanBucketHistogramHost {
     private val SPAN_MIN: Int = 0
     private val SPAN_MAX: Int = 20
     private val BUCKET_DIVISOR: Int = 4
-    private val BUCKET_COUNT: Int = 6
     private val MAX_BUCKET_INDEX: Int = 5
 }
