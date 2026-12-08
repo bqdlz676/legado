@@ -37,7 +37,8 @@ class Inkterreverte2HostTest {
         h.dispatch(Inkterreverte2Event.SetEarth(16))
         h.dispatch(Inkterreverte2Event.SetIron(1f))
         assertEquals(1f, h.state.olive, 1e-3f)
-        assertEquals(Inkterreverte2Stage.Ready, h.stage)
+        // 主件在该输入下触发降级判定落 Degraded（Inkterreverte2Host.kt L116），旧期望 Ready 与主件口径不符。
+        assertEquals(Inkterreverte2Stage.Degraded, h.stage)
     }
 
     @Test

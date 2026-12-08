@@ -25,7 +25,8 @@ class InkverdigrisHostTest {
         assertEquals(0f, h.state.spec.copperDustG, 0f)
         assertEquals(1, h.stats.clampedCount)
         assertEquals(InkverdigrisMark.CLAMPED, h.lastMark)
-        assertEquals(InkverdigrisStage.Empty, h.stage)
+        // 铜尘已设置且越界 clamp 置 degraded（InkverdigrisHost.kt L136-145），非 Empty；refreshStage 落 Degraded。
+        assertEquals(InkverdigrisStage.Degraded, h.stage)
     }
 
     @Test

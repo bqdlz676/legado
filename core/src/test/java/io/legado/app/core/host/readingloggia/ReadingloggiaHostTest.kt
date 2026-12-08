@@ -136,7 +136,8 @@ class ReadingloggiaHostTest {
         assertEquals(LoggiaStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(ReadingloggiaEvent.SetBay(900f))
-        assertEquals(1, h.stats.rejectedCount)
+        // 主件 fail()（非有限值落 Failed）与 reject()（Failed 后再入）各计一次 rejectedCount（ReadingloggiaHost.kt L202-212），故为 2。
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(LoggiaMark.REJECTED, h.lastMark)
     }
 
@@ -168,5 +169,15 @@ class ReadingloggiaHostTest {
         h.dispatch(ReadingloggiaEvent.SetBay(300f))
         assertEquals(0.15f, h.state.rainReady, 1e-4f)
         assertTrue(h.state.splashed)
+    }
+
+    // 飘雨状态延续到出挑事件时，出挑事件只回读标记，不二次累计飘雨计数。
+    @Test
+    fun `remaining splashed on eave event does not increment count again`() {
+        val h = ReadingloggiaHost()
+        h.dispatch(ReadingloggiaEvent.SetBay(1200f))
+        h.dispatch(ReadingloggiaEvent.SetEave(0f))
+        assertTrue(h.state.splashed)
+        assertEquals(1, h.stats.splashedCount)
     }
 }

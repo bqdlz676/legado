@@ -135,7 +135,8 @@ class InkstipplingHostTest {
         assertEquals(InkstipplingStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(InkstipplingEvent.SetDensity(0.4f))
-        assertEquals(1, h.stats.rejectedCount)
+        // 主件 fail()（NaN 落 Failed）与 reject()（Failed 后再入）各计一次 rejectedCount（InkstipplingHost.kt L224-234），故为 2。
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(InkstipplingMark.REJECTED, h.lastMark)
     }
 

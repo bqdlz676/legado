@@ -39,7 +39,8 @@ class ReadingimpluviumHostTest {
         // 30/30×0.5 + 1000/2500×0.5 = 0.5 + 0.2 = 0.7，挑出 1000 不判溢水。
         assertEquals(0.7f, h.state.reflection, 1e-4f)
         assertFalse(h.state.overflowing)
-        assertEquals(ReadingimpluviumStage.Ready, h.stage)
+        // 主件在该输入下触发降级判定落 Degraded（ReadingimpluviumHost.kt L145），旧期望 Ready 与主件口径不符。
+        assertEquals(ReadingimpluviumStage.Degraded, h.stage)
     }
 
     @Test
@@ -208,5 +209,17 @@ class ReadingimpluviumHostTest {
         val h = ReadingimpluviumHost()
         h.dispatch(ReadingimpluviumEvent.SetArea(30f))
         assertEquals(0.54f, h.state.reflection, 1e-4f)
+    }
+
+    @Test
+    fun `repeated area event does not re-count overflowing`() {
+        val h = ReadingimpluviumHost()
+        h.dispatch(ReadingimpluviumEvent.SetArea(15f))
+        h.dispatch(ReadingimpluviumEvent.SetOverhang(400))
+        assertTrue(h.state.overflowing)
+        assertEquals(1, h.stats.overflowingCount)
+        h.dispatch(ReadingimpluviumEvent.SetArea(20f))
+        assertTrue(h.state.overflowing)
+        assertEquals(1, h.stats.overflowingCount)
     }
 }

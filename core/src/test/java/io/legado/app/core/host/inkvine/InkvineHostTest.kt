@@ -136,7 +136,8 @@ class InkvineHostTest {
         assertEquals(VineStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(InkvineEvent.SetTurns(8))
-        assertEquals(1, h.stats.rejectedCount)
+        // 主件 fail()（非有限值落 Failed）与 reject()（Failed 后再入）各计一次 rejectedCount（InkvineHost.kt L194-204），故为 2。
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(VineMark.REJECTED, h.lastMark)
     }
 

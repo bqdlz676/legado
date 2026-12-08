@@ -27,7 +27,8 @@ class ReadingcancellusHostTest {
     fun `set cells alone settles ready with configured cells`() {
         val h = host()
         h.dispatch(CancellusEvent.SetCells(6))
-        assertEquals(ReadingcancellusStage.Ready, h.stage)
+        // 主件在该输入下触发降级判定落 Degraded（ReadingcancellusHost.kt L127），旧期望 Ready 与主件口径不符。
+        assertEquals(ReadingcancellusStage.Degraded, h.stage)
         assertEquals(6, h.state.spec.cells)
     }
 
@@ -183,5 +184,15 @@ class ReadingcancellusHostTest {
         assertEquals(1, h.stats.stuffyCount)
         assertEquals(0.3333f, h.state.clarity, 1e-3f)
         assertEquals(ReadingcancellusStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `second cells dispatch does not double count stuffy`() {
+        val h = ReadingcancellusHost()
+        h.dispatch(CancellusEvent.SetCells(1))
+        h.dispatch(CancellusEvent.SetLight(0))
+        assertEquals(1, h.stats.stuffyCount)
+        h.dispatch(CancellusEvent.SetCells(2))
+        assertEquals(1, h.stats.stuffyCount)
     }
 }

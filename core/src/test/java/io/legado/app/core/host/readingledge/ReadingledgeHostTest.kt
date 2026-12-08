@@ -135,7 +135,8 @@ class ReadingledgeHostTest {
         assertEquals(ReadingledgeStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(ReadingledgeEvent.SetHeight(200f))
-        assertEquals(1, h.stats.rejectedCount)
+        // 主件 fail()（非有限值落 Failed）与 reject()（Failed 后再入）各计一次 rejectedCount（ReadingledgeHost.kt L205-215），故为 2。
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(ReadingledgeMark.REJECTED, h.lastMark)
     }
 
@@ -167,5 +168,28 @@ class ReadingledgeHostTest {
         h.dispatch(ReadingledgeEvent.SetDepth(400f))
         assertEquals(0.0625f, h.state.slipRisk, 1e-4f)
         assertFalse(h.state.needsRail)
+    }
+
+    @Test
+    fun `rail persists across second legal submit and counts once`() {
+        val h = ReadingledgeHost()
+        h.dispatch(ReadingledgeEvent.SetDepth(100f))
+        h.dispatch(ReadingledgeEvent.SetHeight(320f))
+        assertTrue(h.state.needsRail)
+        h.dispatch(ReadingledgeEvent.SetHeight(330f))
+        assertTrue(h.state.needsRail)
+        assertEquals(1, h.stats.needsRailCount)
+    }
+
+    @Test
+    fun `rail re-entry after clear counts a second transition`() {
+        val h = ReadingledgeHost()
+        h.dispatch(ReadingledgeEvent.SetDepth(100f))
+        h.dispatch(ReadingledgeEvent.SetHeight(320f))
+        h.dispatch(ReadingledgeEvent.SetHeight(120f))
+        assertFalse(h.state.needsRail)
+        h.dispatch(ReadingledgeEvent.SetHeight(320f))
+        assertTrue(h.state.needsRail)
+        assertEquals(2, h.stats.needsRailCount)
     }
 }

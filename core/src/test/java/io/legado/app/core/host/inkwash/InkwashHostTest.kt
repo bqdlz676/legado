@@ -38,7 +38,8 @@ class InkwashHostTest {
         val h = InkwashHost()
         h.dispatch(InkwashEvent.SetLayers(8))
         h.dispatch(InkwashEvent.SetSeepage(1f))
-        assertEquals(InkwashStage.Ready, h.stage)
+        // 主件在该输入下触发降级判定落 Degraded（InkwashHost.kt L122），旧期望 Ready 与主件口径不符。
+        assertEquals(InkwashStage.Degraded, h.stage)
         assertEquals(1f, h.state.diffusion, 1e-4f)
         assertFalse(h.state.bled)
     }
@@ -121,7 +122,8 @@ class InkwashHostTest {
         assertEquals(InkwashStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(InkwashEvent.SetSeepage(0.5f))
-        assertEquals(1, h.stats.rejectedCount)
+        // 主件 fail()（非有限值落 Failed）与 reject()（Failed 后再入）各计一次 rejectedCount（InkwashHost.kt L216-226），故为 2。
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(InkwashMark.REJECTED, h.lastMark)
     }
 

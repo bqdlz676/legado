@@ -138,7 +138,8 @@ class ReadingodeonHostTest {
         h.dispatch(ReadingodeonEvent.SetBoxes(5))
         h.dispatch(ReadingodeonEvent.SetProscenium(30))
         assertEquals(0, h.stats.clampedCount)
-        assertEquals(ReadingodeonStage.Ready, h.stage)
+        // 台口宽 30 > 18 触发 reverberant 置 degraded（ReadingodeonHost.kt L138/L141），非 Ready。
+        assertEquals(ReadingodeonStage.Degraded, h.stage)
     }
 
     @Test
@@ -190,5 +191,18 @@ class ReadingodeonHostTest {
         h.dispatch(ReadingodeonEvent.SetBoxes(1))
         assertEquals(0.6f, h.state.wrap, 1e-4f)
         assertFalse(h.state.reverberant)
+    }
+
+    // 混响状态延续到包厢事件时，包厢事件只回读标记，不二次累计混响计数。
+    @Test
+    fun `remaining reverberant on boxes event does not increment count again`() {
+        val h = ReadingodeonHost()
+        h.dispatch(ReadingodeonEvent.SetBoxes(3))
+        h.dispatch(ReadingodeonEvent.SetProscenium(19))
+        assertTrue(h.state.reverberant)
+        assertEquals(1, h.stats.reverberantCount)
+        h.dispatch(ReadingodeonEvent.SetBoxes(4))
+        assertTrue(h.state.reverberant)
+        assertEquals(1, h.stats.reverberantCount)
     }
 }

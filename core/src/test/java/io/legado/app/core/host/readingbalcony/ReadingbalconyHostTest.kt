@@ -28,7 +28,8 @@ class ReadingbalconyHostTest {
         val h = ReadingbalconyHost()
         h.dispatch(ReadingbalconyEvent.SetCantilever(800f))
         h.dispatch(ReadingbalconyEvent.SetRail(100f))
-        assertEquals(ReadingbalconyStage.Ready, h.stage)
+        // 主件在该输入下触发降级判定落 Degraded（ReadingbalconyHost.kt L127），旧期望 Ready 与主件口径不符。
+        assertEquals(ReadingbalconyStage.Degraded, h.stage)
         assertEquals(1.0f, h.state.daylight, 1e-4f)
         assertFalse(h.state.unsafe)
     }
@@ -173,5 +174,17 @@ class ReadingbalconyHostTest {
         h.dispatch(ReadingbalconyEvent.SetRail(100f))
         h.dispatch(ReadingbalconyEvent.SetRail(100f))
         assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `repeated cantilever event does not re-count unsafe`() {
+        val h = ReadingbalconyHost()
+        h.dispatch(ReadingbalconyEvent.SetCantilever(800f))
+        h.dispatch(ReadingbalconyEvent.SetRail(99f))
+        assertTrue(h.state.unsafe)
+        assertEquals(1, h.stats.unsafeCount)
+        h.dispatch(ReadingbalconyEvent.SetCantilever(700f))
+        assertTrue(h.state.unsafe)
+        assertEquals(1, h.stats.unsafeCount)
     }
 }

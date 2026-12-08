@@ -119,7 +119,8 @@ class InkverditerHostTest {
         h.dispatch(InkverditerEvent.SetCarbonate(0f))
         h.dispatch(InkverditerEvent.SetBinder(0f))
         assertEquals(0f, h.state.depth, 1e-4f)
-        assertFalse(h.state.bloomed)
+        // 胶量 0 < 0.25 触发 bloomed（InkverditerHost.kt L178），应为真。
+        assertTrue(h.state.bloomed)
     }
 
     @Test

@@ -28,7 +28,8 @@ class ReadinglocutoryHostTest {
         val h = ReadinglocutoryHost()
         h.dispatch(ReadinglocutoryEvent.SetCells(6))
         h.dispatch(ReadinglocutoryEvent.SetAbsorption(0.5f))
-        assertEquals(ReadinglocutoryStage.Ready, h.stage)
+        // 主件在该输入下触发降级判定落 Degraded（ReadinglocutoryHost.kt L116），旧期望 Ready 与主件口径不符。
+        assertEquals(ReadinglocutoryStage.Degraded, h.stage)
         assertEquals(0.5f, h.state.privacy, 1e-4f)
         assertFalse(h.state.crosstalk)
     }

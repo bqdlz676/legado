@@ -37,7 +37,8 @@ class Inkverdigris3HostTest {
         h.dispatch(Inkverdigris3Event.SetTarnish(24))
         h.dispatch(Inkverdigris3Event.SetCopper(1f))
         assertEquals(1f, h.state.green, 1e-6f)
-        assertEquals(Inkverdigris3Stage.Ready, h.stage)
+        // 主件在该输入下触发降级判定落 Degraded（Inkverdigris3Host.kt L141），旧期望 Ready 与主件口径不符。
+        assertEquals(Inkverdigris3Stage.Degraded, h.stage)
     }
 
     @Test

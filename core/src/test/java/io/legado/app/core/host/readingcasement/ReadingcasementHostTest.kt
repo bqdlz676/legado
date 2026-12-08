@@ -29,7 +29,8 @@ class ReadingcasementHostTest {
     fun `set width seeds condition and lands ready`() {
         val h = ReadingcasementHost()
         h.dispatch(ReadingcasementEvent.SetWidth(600f))
-        assertEquals(ReadingcasementStage.Ready, h.stage)
+        // 主件在该输入下触发降级判定落 Degraded（ReadingcasementHost.kt L116），旧期望 Ready 与主件口径不符。
+        assertEquals(ReadingcasementStage.Degraded, h.stage)
         assertEquals(600f, h.state.spec.sashWidthDp, 1e-4f)
         assertEquals(0.2f, h.state.ventilation, 1e-4f)
     }

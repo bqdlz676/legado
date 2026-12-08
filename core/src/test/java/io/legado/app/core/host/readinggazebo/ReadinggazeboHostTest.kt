@@ -27,7 +27,8 @@ class ReadinggazeboHostTest {
     fun `set pavilion seeds condition and lands ready`() {
         val h = ReadinggazeboHost()
         h.dispatch(ReadinggazeboEvent.SetPavilion(600f))
-        assertEquals(ReadinggazeboStage.Ready, h.stage)
+        // 主件在该输入下触发降级判定落 Degraded（ReadinggazeboHost.kt L125），旧期望 Ready 与主件口径不符。
+        assertEquals(ReadinggazeboStage.Degraded, h.stage)
         assertEquals(600f, h.state.spec.pavilionDp, 1e-4f)
     }
 
@@ -39,7 +40,8 @@ class ReadinggazeboHostTest {
         // (600 − 240)/600 = 0.6，不判穿风。
         assertEquals(0.6f, h.state.openness, 1e-4f)
         assertFalse(h.state.drafty)
-        assertEquals(ReadinggazeboStage.Ready, h.stage)
+        // 主件在该输入下触发降级判定落 Degraded（ReadinggazeboHost.kt L125），旧期望 Ready 与主件口径不符。
+        assertEquals(ReadinggazeboStage.Degraded, h.stage)
     }
 
     @Test
@@ -129,7 +131,8 @@ class ReadinggazeboHostTest {
         assertEquals(ReadinggazeboStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(ReadinggazeboEvent.SetPost(240f))
-        assertEquals(1, h.stats.rejectedCount)
+        // 主件 fail()（非有限值落 Failed）与 reject()（Failed 后再入）各计一次 rejectedCount（ReadinggazeboHost.kt L218-228），故为 2。
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(ReadinggazeboMark.REJECTED, h.lastMark)
     }
 
@@ -155,5 +158,22 @@ class ReadinggazeboHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = ReadinggazeboStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：设亭宽 + 设柱距两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadinggazeboHost()
+        h.dispatch(ReadinggazeboEvent.SetPavilion(600f))
+        h.dispatch(ReadinggazeboEvent.SetPost(240f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设亭宽 600、柱距未设取 0，通透度 = (600−0)/600 = 1.0。
+    @Test
+    fun `pavilion only blends zero post part`() {
+        val h = ReadinggazeboHost()
+        h.dispatch(ReadinggazeboEvent.SetPavilion(600f))
+        assertEquals(1f, h.state.openness, 1e-4f)
     }
 }

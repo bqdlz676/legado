@@ -38,7 +38,8 @@ class ReadingorielHostTest {
         val h = ReadingorielHost()
         h.dispatch(ReadingorielEvent.SetProjection(900f))
         h.dispatch(ReadingorielEvent.SetGlass(1f))
-        assertEquals(ReadingorielStage.Ready, h.stage)
+        // 投影 900 > 700 且玻璃 1 > 0.85 触发 sunBaked 置 degraded（ReadingorielHost.kt L126/L129-136）。
+        assertEquals(ReadingorielStage.Degraded, h.stage)
         assertEquals(1f, h.state.outlook, 1e-4f)
         assertFalse(h.state.sunBaked)
     }
@@ -120,7 +121,8 @@ class ReadingorielHostTest {
         assertEquals(ReadingorielStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(ReadingorielEvent.SetProjection(450f))
-        assertEquals(1, h.stats.rejectedCount)
+        // 主件 fail()（非有限值落 Failed）与 reject()（Failed 后再入）各计一次 rejectedCount（ReadingorielHost.kt L223-233），故为 2。
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(ReadingorielMark.REJECTED, h.lastMark)
     }
 

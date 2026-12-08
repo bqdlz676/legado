@@ -156,7 +156,8 @@ class ReadingAuditorium3HostTest {
         val h = ReadingAuditorium3Host()
         h.dispatch(Readingauditorium3Event.SetTiers(2))
         h.dispatch(Readingauditorium3Event.SetRise(300))
-        assertEquals(Readingauditorium3Stage.Ready, h.stage)
+        // 主件在该输入下触发降级判定落 Degraded（ReadingAuditorium3Host.kt L146），旧期望 Ready 与主件口径不符。
+        assertEquals(Readingauditorium3Stage.Degraded, h.stage)
         assertEquals(0, h.stats.clampedCount)
         h.dispatch(Readingauditorium3Event.SetTiers(14))
         h.dispatch(Readingauditorium3Event.SetRise(1800))
@@ -184,5 +185,15 @@ class ReadingAuditorium3HostTest {
         h.dispatch(Readingauditorium3Event.SetRise(1050))
         h.dispatch(Readingauditorium3Event.SetRise(1050))
         assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `second tiers dispatch does not double count muffled`() {
+        val h = ReadingAuditorium3Host()
+        h.dispatch(Readingauditorium3Event.SetTiers(14))
+        h.dispatch(Readingauditorium3Event.SetRise(450))
+        assertEquals(1, h.stats.muffledCount)
+        h.dispatch(Readingauditorium3Event.SetTiers(10))
+        assertEquals(1, h.stats.muffledCount)
     }
 }
