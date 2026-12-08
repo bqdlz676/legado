@@ -48,7 +48,7 @@ class HairtipstepHost {
 
     private var configured: Boolean = false
 
-    /** 事件入口。 */
+    /** 事件入口：Inspect 落阶、Reset 回空态；每条事件先累计 eventTotal 再分流，保证待修队列计数不漏。 */
     fun dispatch(event: StepEvent): StepResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

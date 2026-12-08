@@ -152,4 +152,24 @@ class HairpinblankHostTest {
     fun `空列表统计回退 Empty 画像`() {
         assertEquals(HairpinblankStats.Empty, HairpinblankStats.snapshot(emptyList()))
     }
+
+    // 对账 · 严重度按四档分级：无碍/缺录/符号错/数值不可用。
+    @Test
+    fun `severity levels by guard`() {
+        assertEquals(0, host.severity(HairpinGuard.Healthy))
+        assertEquals(1, host.severity(HairpinGuard.ZeroCells))
+        assertEquals(2, host.severity(HairpinGuard.NegativeHeight))
+        assertEquals(3, host.severity(HairpinGuard.ExtremeHuge))
+    }
+
+    // 边界 · 全健康批次 allSafe 且最急严重度为零；混入负径判待修且严重度二。
+    @Test
+    fun `all safe and worst severity reflect batch`() {
+        val healthy = listOf(host.inspect(2.0, 1.0, 4, 0.5))
+        assertTrue(host.allSafe(healthy))
+        assertEquals(0, host.worstSeverity(healthy))
+        val mixed = healthy + listOf(host.inspect(-1.0, 1.0, 4, 0.0))
+        assertFalse(host.allSafe(mixed))
+        assertEquals(2, host.worstSeverity(mixed))
+    }
 }

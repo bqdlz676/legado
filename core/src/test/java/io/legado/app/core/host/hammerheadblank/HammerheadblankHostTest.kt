@@ -198,4 +198,19 @@ class HammerheadblankHostTest {
         assertEquals(0.0, h.state.copperMassKg, 1e-9)
         assertEquals("尚未兜底", h.state.message)
     }
+
+    // 对账 · 熔铜量 = 净化容积 × 装填率 × 铜密度。
+    @Test
+    fun `copper mass recomputed from volume and constants`() {
+        val r = resolve(BlankScenario.ZERO_AIRFLOW)
+        assertEquals(64.512, r.copperMassKg, 1e-6)
+    }
+
+    // 边界 · 超大风量的炉温被封顶到温度上限。
+    @Test
+    fun `peak temp capped at temperature ceiling`() {
+        val h = host()
+        val r = h.resolve(BlankCase(BlankScenario.ZERO_AIRFLOW, 10.0, 1.0e15, 6.0))
+        assertEquals(BlankConstants.DEFAULT.tempCapC, r.peakTempC, 1e-9)
+    }
 }
