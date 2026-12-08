@@ -177,4 +177,29 @@ class HblankHostTest {
             assertEquals(theme, (r as BlankResult.Ready).themeIndex)
         }
     }
+
+    // 边界 · 每行字数恰 18 落 Ready，少一字即偏挤 Degraded。
+    @Test
+    fun `chars eighteen ready and seventeen degrades`() {
+        val h = HblankHost()
+        val ready = h.diagnose(input(size = 60, width = 1080))
+        assertTrue(ready is BlankResult.Ready)
+        assertEquals(18, (ready as BlankResult.Ready).charsPerLine)
+        val narrow = h.diagnose(input(size = 61, width = 1080))
+        assertTrue(narrow is BlankResult.Degraded)
+        assertEquals(17, (narrow as BlankResult.Degraded).charsPerLine)
+    }
+
+    // 对账 · 失败桶独立计数，合并后四态总数守恒。
+    @Test
+    fun `failed bucket counted separately and merged total`() {
+        val h = HblankHost()
+        val ready = h.diagnose(input())
+        val failed = h.diagnose(input(size = -3))
+        val merged = HblankStats.merge(HblankStats.of(ready), HblankStats.of(failed))
+        assertEquals(1, merged.readyCount)
+        assertEquals(1, merged.failedCount)
+        assertEquals(0, merged.narrowCount)
+        assertEquals(2, merged.total)
+    }
 }

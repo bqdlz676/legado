@@ -195,4 +195,25 @@ class HapticPlanHostTest {
         val empty = HapticPlanStats.Empty.snapshot()
         assertTrue(empty.values.all { it == 0 })
     }
+
+    // 边界 · Failed 态后续请求落 INVALID，计划不被改写。
+    @Test
+    fun `failed stage rejects later request as invalid`() {
+        val h = HapticPlanHost()
+        h.dispatch(HapticEvent.DataMissing("触感配置丢失"))
+        request(h, HapticKind.LONG_PRESS, 5L)
+        assertEquals(HapticStage.Failed, h.stage)
+        assertEquals(HapticMark.INVALID, h.lastMark)
+        assertTrue(h.plan.pulses.isEmpty())
+    }
+
+    // 边界 · 合并间隔恰 80ms 不满足 <80，按替换处理。
+    @Test
+    fun `merge boundary eighty millis does not merge`() {
+        val h = HapticPlanHost()
+        request(h, HapticKind.LONG_PRESS, 0L)
+        request(h, HapticKind.LONG_PRESS, 80L)
+        assertEquals(0, h.stats.mergedCount)
+        assertEquals(80L, h.plan.pulses[0].atMs)
+    }
 }

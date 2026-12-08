@@ -8,7 +8,8 @@ package io.legado.app.core.host.hatweavestep
  */
 class HatweavestepHost {
 
-    /** 主入口：先挡非有限与越界，再由宽到窄逐级下沉，命中即返回。 */
+    /** 主入口：先挡非有限与越界，再由宽到窄逐级下沉，命中即返回。
+     * 非有限值最前拦，避免 NaN 参与大小比较失真；落阶结果不可变，重复调用等值。 */
     fun classify(input: StepInput): StepResult {
         val width = input.widthMm
 

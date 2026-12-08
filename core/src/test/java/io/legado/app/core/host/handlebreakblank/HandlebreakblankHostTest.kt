@@ -246,4 +246,30 @@ class HandlebreakblankHostTest {
         assertEquals(BlankBound.DEFAULT_HEIGHT, s.height, 0.0)
         assertEquals(BlankBound.DEFAULT_STRIP, s.stripWidth, 0.0)
     }
+
+    // 对账 · 回退字段数：分项兜底改一处，整组兜底改三处。
+    @Test
+    fun `revised field count per fallback kind`() {
+        val zeroStrip = host.resolve(BlankInput(280.0, 360.0, 0.0))
+        val emptyBody = host.resolve(BlankInput(0.0, 0.0, 0.0))
+        assertEquals(1, zeroStrip.revisedFields)
+        assertEquals(3, emptyBody.revisedFields)
+    }
+
+    // 对账 · 平均改动字段数与退化标签清单。
+    @Test
+    fun `stats average revised fields and fallback labels`() {
+        val results = host.resolveAll(
+            listOf(
+                BlankInput(300.0, 400.0, 5.0),
+                BlankInput(0.0, 0.0, 0.0),
+                BlankInput(280.0, 360.0, 0.0)
+            )
+        )
+        val stats = host.summarize(results)
+        assertEquals(4, stats.revisedFieldTotal)
+        assertEquals(2, stats.fallbackCount)
+        assertEquals(2.0, stats.avgRevisedPerFallback, 1e-9)
+        assertEquals(2, stats.fallbackLabels.size)
+    }
 }

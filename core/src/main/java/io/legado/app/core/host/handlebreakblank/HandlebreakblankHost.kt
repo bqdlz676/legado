@@ -6,7 +6,8 @@ package io.legado.app.core.host.handlebreakblank
  */
 class HandlebreakblankHost {
 
-    /** 单条兜底分流：转交 resolver，任何退化形态都返回非空结果。 */
+    /** 单条兜底分流：转交 resolver，任何退化形态都返回非空结果。
+     * 分流收口在 resolver 纯函数内，门面不持状态，保证同输入重复兜底等值可重放。 */
     fun resolve(input: BlankInput): BlankResult {
         return BlankResolver.resolve(input)
     }
