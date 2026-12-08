@@ -155,4 +155,22 @@ class SkinmigrateHostTest {
         assertEquals(h.state.table.size, h.state.migrated)
         assertEquals(2, h.state.migrated)
     }
+
+    // 主路径：色值 0x000000 为打包色下限等号合法，迁入纸令牌，不拒入。
+    @Test
+    fun `black zero lower bound migrates`() {
+        val h = importLegacy(mapOf("paper" to 0x000000))
+        assertEquals(0, h.stats.rejectedCount)
+        assertEquals(0, h.state.table[MigrateToken.PAPER])
+        assertEquals(1, h.stats.migratedCount)
+    }
+
+    // 边界：色值 0xFFFFFF 为打包色上限等号合法，迁入墨令牌，不拒入。
+    @Test
+    fun `white upper bound migrates`() {
+        val h = importLegacy(mapOf("ink" to 0xFFFFFF))
+        assertEquals(0, h.stats.rejectedCount)
+        assertEquals(0xFFFFFF, h.state.table[MigrateToken.INK])
+        assertEquals(1, h.stats.migratedCount)
+    }
 }

@@ -134,4 +134,26 @@ class SkintokenHostTest {
         val emptySnap = SkintokenStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：覆盖色 0x000000 为打包色下限等号合法，落 OVERRIDE，不走回退。
+    @Test
+    fun `black zero lower bound override accepted`() {
+        val h = resolve(TokenKind.PAPER, 0x000000)
+        val e = h.state.entries[0]
+        assertEquals(0, e.color)
+        assertEquals(TokenSource.OVERRIDE, e.source)
+        assertTrue(!e.fallback)
+        assertEquals(0, h.stats.rejectedCount)
+    }
+
+    // 边界：覆盖色 0xFFFFFF 为打包色上限等号合法，落 OVERRIDE，不走回退。
+    @Test
+    fun `white upper bound override accepted`() {
+        val h = resolve(TokenKind.INK, 0xFFFFFF)
+        val e = h.state.entries[0]
+        assertEquals(0xFFFFFF, e.color)
+        assertEquals(TokenSource.OVERRIDE, e.source)
+        assertTrue(!e.fallback)
+        assertEquals(0, h.stats.rejectedCount)
+    }
 }

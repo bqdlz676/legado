@@ -153,4 +153,24 @@ class SkincontrastHostTest {
         val emptySnap = SkincontrastStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：门槛 1.0 为下界等号合法，不钳制，黑白对比通过，PLAIN。
+    @Test
+    fun `threshold one lower bound stays plain`() {
+        val h = evaluate(fg = black, bg = white, threshold = 1.0f)
+        val e = h.state.entries[0]
+        assertTrue(e.passes)
+        assertEquals(ContrastMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.thresholdClampedCount)
+    }
+
+    // 边界：门槛 21.0 为上界等号合法，不钳制，黑白对比比 21 等号达标通过。
+    @Test
+    fun `threshold twenty one upper bound stays plain`() {
+        val h = evaluate(fg = black, bg = white, threshold = 21.0f)
+        val e = h.state.entries[0]
+        assertTrue(e.passes)
+        assertEquals(ContrastMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.thresholdClampedCount)
+    }
 }
