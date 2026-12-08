@@ -133,4 +133,27 @@ class GuqinslabFormHostTest {
         assertEquals(0.0, host.shoulderRatio(0.0, 20.0), 1e-9)
         assertEquals(0.16666666666666666, host.shoulderRatio(120.0, 20.0), 1e-9)
     }
+
+    // 对账 · 两合法形制面积比回查；任一条无效回零。
+    @Test
+    fun `compare ratio legal divides and invalid returns zero`() {
+        val left = measureOf(host.resolve(spec(120.0, 20.0, 6.0)))!!
+        val right = measureOf(host.resolve(spec(100.0, 15.0, 10.0)))!!
+        assertEquals(1.6, host.compareRatio(left, right), 1e-9)
+        val bad = GuqinslabFormMeasure.Empty.copy(errorCode = GuqinslabFormMeasure.CODE_NEGATIVE, message = "负")
+        assertEquals(0.0, host.compareRatio(left, bad), 1e-9)
+    }
+
+    // 对账 · 统计面积极值、均值与错误码计数回查。
+    @Test
+    fun `stats area extremes average and code count`() {
+        val stats = GuqinslabFormStats()
+        stats.add(measureOf(host.resolve(spec(120.0, 20.0, 6.0)))!!)
+        stats.add(measureOf(host.resolve(spec(100.0, 15.0, 10.0)))!!)
+        val snapshot = stats.snapshot()
+        assertEquals(2400.0, snapshot.maxArea, 1e-9)
+        assertEquals(1500.0, snapshot.minArea, 1e-9)
+        assertEquals(1950.0, snapshot.averageArea, 1e-9)
+        assertEquals(2, stats.countOf(0))
+    }
 }
