@@ -171,4 +171,29 @@ class ReadingapronHostTest {
         assertEquals(ReadingapronStage.Failed, h.stage)
         assertEquals(2, h.stats.rejectedCount)
     }
+
+    @Test
+    fun `stooping clears when deepened`() {
+        val h = ReadingapronHost()
+        h.dispatch(ReadingapronEvent.SetDepth(300f))
+        h.dispatch(ReadingapronEvent.SetApron(0f))
+        assertTrue(h.state.stooping)
+        h.dispatch(ReadingapronEvent.SetDepth(600f))
+        assertFalse(h.state.stooping)
+        assertEquals(1, h.stats.stoopingCount)
+        assertEquals(0.4f, h.state.support, 0.0001f)
+        assertEquals(ReadingapronStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `non finite apron fails and event total`() {
+        val h = ReadingapronHost()
+        h.dispatch(ReadingapronEvent.SetDepth(600f))
+        h.dispatch(ReadingapronEvent.SetApron(Float.NaN))
+        assertEquals(ReadingapronStage.Failed, h.stage)
+        assertTrue(h.reason != null)
+        assertEquals(2, h.stats.eventTotal)
+        h.dispatch(ReadingapronEvent.SetApron(100f))
+        assertEquals(ReadingapronStage.Failed, h.stage)
+    }
 }

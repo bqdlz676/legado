@@ -167,4 +167,26 @@ class ReadingarmariumHostTest {
         assertTrue(emptySnap.values.all { it == 0 })
         assertEquals(ArmariumSpec(1, 10), h.state.spec)
     }
+
+    @Test
+    fun `damp clears when shelves reduced`() {
+        val h = ReadingarmariumHost()
+        h.dispatch(ReadingarmariumEvent.SetShelves(7))
+        h.dispatch(ReadingarmariumEvent.SetVolumes(300))
+        assertTrue(h.state.damp)
+        h.dispatch(ReadingarmariumEvent.SetShelves(6))
+        assertFalse(h.state.damp)
+        assertEquals(1, h.stats.dampCount)
+        assertEquals(0.6f, h.state.retrievability, 1e-4f)
+        assertEquals(ReadingarmariumStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingarmariumHost()
+        h.dispatch(ReadingarmariumEvent.SetShelves(4))
+        h.dispatch(ReadingarmariumEvent.SetVolumes(300))
+        h.dispatch(ReadingarmariumEvent.SetVolumes(300))
+        assertEquals(3, h.stats.eventTotal)
+    }
 }

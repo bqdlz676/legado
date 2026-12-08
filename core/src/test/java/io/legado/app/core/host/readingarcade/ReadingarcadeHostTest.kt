@@ -153,4 +153,26 @@ class ReadingarcadeHostTest {
         val emptySnap = ReadingarcadeStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `oppressive clears when arch raised`() {
+        val h = ReadingarcadeHost()
+        h.dispatch(ReadingarcadeEvent.SetArch(400f))
+        h.dispatch(ReadingarcadeEvent.SetSpan(1600f))
+        assertTrue(h.state.oppressive)
+        h.dispatch(ReadingarcadeEvent.SetArch(1600f))
+        assertFalse(h.state.oppressive)
+        assertEquals(1, h.stats.oppressiveCount)
+        assertEquals(0.5f, h.state.lightRatio, 1e-4f)
+        assertEquals(ReadingarcadeStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingarcadeHost()
+        h.dispatch(ReadingarcadeEvent.SetArch(1600f))
+        h.dispatch(ReadingarcadeEvent.SetSpan(800f))
+        h.dispatch(ReadingarcadeEvent.SetSpan(800f))
+        assertEquals(3, h.stats.eventTotal)
+    }
 }
