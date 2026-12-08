@@ -91,7 +91,7 @@ class PalegreenHostTest {
         val host = PalegreenHost()
         host.dispatch(PalegreenEvent.Mix(8.0, Double.POSITIVE_INFINITY))
         assertEquals(1, host.statsSnapshot()["rejectedCount"])
-        assertEquals(0.0, host.state().dilution, 1e-6)
+        assertEquals(0, host.state().dilution, 1e-6)
     }
 
     // 拒绝：delta 为 -Infinity。
