@@ -155,4 +155,41 @@ class WaterrunHostTest {
         assertEquals(2, r.invalidCount)
         assertEquals(5, r.validCount + r.invalidCount)
     }
+
+    @Test
+    fun `空批汇总归零份额偏差记一`() {
+        val r = host.rank(emptyList(), WeightScheme.BALANCED, 10)
+        val stats = WaterrunStatsHost().summarize(r)
+        assertEquals(0, stats.validCount)
+        assertEquals(0.0, stats.maxScore, 1e-9)
+        assertEquals(1.0, stats.shareDrift(), 1e-9)
+    }
+
+    @Test
+    fun `空批可上报比例与尾部比例归零`() {
+        val r = host.rank(emptyList(), WeightScheme.BALANCED, 10)
+        val stats = WaterrunStatsHost().summarize(r)
+        assertEquals(0.0, stats.reportableRatio(), 1e-9)
+        assertEquals(0.0, stats.tailRatio(), 1e-9)
+    }
+
+    @Test
+    fun `档位条数合计等于有效条数`() {
+        val r = host.rank(items, WeightScheme.BALANCED, 10)
+        val breakdown = host.tierBreakdown(r)
+        assertEquals(3, breakdown.values.sum())
+    }
+
+    @Test
+    fun `两套方案榜首对照均非空`() {
+        val (bTop, aTop) = host.switchTopIds(items)
+        assertTrue(bTop.isNotBlank())
+        assertTrue(aTop.isNotBlank())
+    }
+
+    @Test
+    fun `头部标识按名次取前三`() {
+        val r = host.rank(items, WeightScheme.BALANCED, 10)
+        assertEquals(3, host.headIdsOf(r).size)
+    }
 }
