@@ -80,13 +80,13 @@ class RooftileHostTest {
     /** 边界值：长/宽恰等于上限 1000、垄距恰等于下限 0.01，判定式 `> MAX_DIM`/`< MIN_PITCH`（Host:35,41），包容性。 */
     @Test
     fun `尺寸与垄距恰等于上下限 仍判 OK`() {
-        val r = host.compute(RooftileConst.MAX_DIM_MM, RooftileConst.MAX_DIM_MM, 30.0, RooftileConst.MIN_PITCH_M)
+        val r = host.compute(RooftileConst.MAX_DIM_M, RooftileConst.MAX_DIM_M, 30.0, RooftileConst.MIN_PITCH_M)
         assertEquals(RooftileErr.OK, r.err)
     }
 
     /** 边界值：坡角恰等于上界 89.5°，判定式 `angle < MAX_ANGLE_DEG`（Host:125），上界排他。 */
     @Test
-    fun `坡角恰等于上界 89.5 返回 ERR_ANGLE`() {
+    fun `坡角恰等于上界八九点五返回 ERR_ANGLE`() {
         val r = host.compute(10.0, 6.0, RooftileConst.MAX_ANGLE_DEG, 0.3)
         assertEquals(RooftileErr.ERR_ANGLE, r.err)
     }

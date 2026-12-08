@@ -110,7 +110,7 @@ class DrainholeWeightHostTest {
     // 手算 BALANCED 两段各半：maxV=maxA=1.0，容积 1.0/面积 0.4 → normV=1.0、normA=0.4，
     // 总分 = 0.5×1.0 + 0.5×0.4 = 0.7，恰好压 TOP 下界，归 TOP。
     @Test
-    fun `总分恰好 0.7 归高分段`() {
+    fun `总分恰好零点七归高分段`() {
         val row = DrainholeWeightHost.scoreOf(
             DrainholeWeightItem("t", 1.0, 0.4), 1.0, 1.0, WeightScheme.BALANCED
         )
@@ -121,7 +121,7 @@ class DrainholeWeightHostTest {
     // 手算：容积 0.6/面积 0.2 → normV=0.6、normA=0.2，
     // 总分 = 0.5×0.6 + 0.5×0.2 = 0.4，恰好压 MIDDLE 下界，归 MIDDLE。
     @Test
-    fun `总分恰好 0.4 归中分段`() {
+    fun `总分恰好零点四归中分段`() {
         val row = DrainholeWeightHost.scoreOf(
             DrainholeWeightItem("m", 0.6, 0.2), 1.0, 1.0, WeightScheme.BALANCED
         )

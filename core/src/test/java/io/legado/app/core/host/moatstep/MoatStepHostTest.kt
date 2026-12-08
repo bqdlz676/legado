@@ -256,7 +256,7 @@ class MoatStepHostTest {
         assertEquals(4, MoatStepStats.stageSpread(items))
         assertEquals(4, MoatStepStats.upgradeNeeded(DefenseStage.HANGTU, DefenseStage.DUOCHONG))
         assertEquals("夯土、版筑、砖包", MoatStepStats.upgradePathText(DefenseStage.HANGTU, DefenseStage.ZHUBAO))
-        assertEquals(0.25, MoatStepStats.distribution(items)[DefenseStage.BANZHU], 1.0e-9)
+        assertEquals(0.25, MoatStepStats.distribution(items)[DefenseStage.BANZHU]!!, 1.0e-9)
         assertTrue(MoatStepStats.distributionText(items).contains("版筑"))
     }
 

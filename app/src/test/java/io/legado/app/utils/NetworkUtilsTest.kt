@@ -96,7 +96,7 @@ class NetworkUtilsTest {
             "https://other.com/x.png",
             NetworkUtils.getAbsoluteURL("https://example.com/books/1.html", "https://other.com/x.png")
         )
-        assertEquals("/x", NetworkUtils.getAbsoluteURL(null, "  /x "))
+        assertEquals("/x", NetworkUtils.getAbsoluteURL(null as String?, "  /x "))
     }
 
     @Test
