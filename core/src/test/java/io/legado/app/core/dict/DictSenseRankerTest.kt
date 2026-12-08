@@ -17,19 +17,19 @@ class DictSenseRankerTest {
 
     /** 取 Ranked 分支；非该态直接红，避免空断言。 */
     private fun ranked(result: SenseRankResult): SenseRankResult.Ranked {
-        assertTrue(result is SenseRankResult.Ranked)
+        assertEquals(true, result is SenseRankResult.Ranked)
         return result as SenseRankResult.Ranked
     }
 
     /** 取 Empty 分支；非该态直接红。 */
     private fun empty(result: SenseRankResult): SenseRankResult.Empty {
-        assertTrue(result is SenseRankResult.Empty)
+        assertEquals(true, result is SenseRankResult.Empty)
         return result as SenseRankResult.Empty
     }
 
     /** 取 IllegalTier 分支；非该态直接红。 */
     private fun illegal(result: SenseRankResult): SenseRankResult.IllegalTier {
-        assertTrue(result is SenseRankResult.IllegalTier)
+        assertEquals(true, result is SenseRankResult.IllegalTier)
         return result as SenseRankResult.IllegalTier
     }
 
@@ -79,7 +79,7 @@ class DictSenseRankerTest {
         val long = "字".repeat(DictSenseRanker.MAX_SENSE_LENGTH + 1)
         val result = ranked(DictSenseRanker.rank(listOf(RawSense(0, long, 0))))
         val sense = result.senses.first()
-        assertTrue(sense.truncated)
+        assertEquals(true, sense.truncated)
         assertEquals(DictSenseRanker.MAX_SENSE_LENGTH, sense.text.length)
         assertTrue(result.trace.truncatedSenses.contains(0))
     }
@@ -90,9 +90,9 @@ class DictSenseRankerTest {
         val exact = "字".repeat(DictSenseRanker.MAX_SENSE_LENGTH)
         val result = ranked(DictSenseRanker.rank(listOf(RawSense(0, exact, 0))))
         val sense = result.senses.first()
-        assertFalse(sense.truncated)
+        assertEquals(false, sense.truncated)
         assertEquals(DictSenseRanker.MAX_SENSE_LENGTH, sense.text.length)
-        assertTrue(result.trace.truncatedSenses.isEmpty())
+        assertEquals(0, result.trace.truncatedSenses.size)
     }
 
     /** 被截断条目原始下标进留痕，可回源；改坏回源下标会红。 */
@@ -130,7 +130,7 @@ class DictSenseRankerTest {
     fun emptyInputIsEmptySenseState() {
         val e = empty(DictSenseRanker.rank(emptyList()))
         assertTrue(e.reason.isNotEmpty())
-        assertTrue(e.droppedBlanks.isEmpty())
+        assertEquals(0, e.droppedBlanks.size)
     }
 
     /** 全空白（含纯空格 / 制表换行 / null）条目剔入留痕、不占位；改坏空白判定会红。 */
@@ -258,7 +258,7 @@ class DictSenseRankerTest {
             ),
         )
         assertEquals(2, result.senses.size)
-        assertTrue(result.allObscure)
+        assertEquals(true, result.allObscure)
     }
 
     /** 混有现代 / 古籍义时不置全生僻位；改坏置位条件会红。 */
@@ -272,7 +272,7 @@ class DictSenseRankerTest {
                 ),
             ),
         )
-        assertFalse(result.allObscure)
+        assertEquals(false, result.allObscure)
     }
 
     // ---- 确定性 ----
@@ -312,7 +312,7 @@ class DictSenseRankerTest {
         assertTrue(result.trace.deduplicated.any { it.duplicateIndex == 5 })
         assertTrue(result.trace.truncatedSenses.contains(2))
         assertTrue(result.trace.overflowedSenses.isNotEmpty())
-        assertFalse(result.allObscure)
+        assertEquals(false, result.allObscure)
         assertEquals(DictSenseRanker.MAX_SENSE_COUNT, result.senses.size)
     }
 }

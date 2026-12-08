@@ -132,7 +132,7 @@ class WeeklyReadingAccumulatorTest {
         assertEquals(1, result.weeks.size)
         assertEquals(360_000L, result.weeks.first().totalDurationMs)
         assertEquals(listOf("r1", "r2"), result.weeks.first().sourceRecordIds)
-        assertFalse(result.weeks.first().isBackfilled)
+        assertEquals(false, result.weeks.first().isBackfilled)
     }
 
     @Test
@@ -149,10 +149,10 @@ class WeeklyReadingAccumulatorTest {
         assertEquals(2, result.weeks.size)
         assertEquals("2026-W10", result.weeks[0].weekKey)
         assertEquals(120_000L, result.weeks[0].totalDurationMs)
-        assertFalse(result.weeks[0].isBackfilled)
+        assertEquals(false, result.weeks[0].isBackfilled)
         assertEquals("2026-W11", result.weeks[1].weekKey)
         assertEquals(0L, result.weeks[1].totalDurationMs)
-        assertTrue(result.weeks[1].isBackfilled)
+        assertEquals(true, result.weeks[1].isBackfilled)
     }
 
     @Test
@@ -162,7 +162,7 @@ class WeeklyReadingAccumulatorTest {
             epoch(2026, 3, 2, 0, 0, 0, 0),
             epoch(2026, 3, 9, 0, 0, 0, 0),
         )
-        assertTrue(result is WeeklyAccumulation.NoRecords)
+        assertEquals(true, result is WeeklyAccumulation.NoRecords)
     }
 
     @Test
@@ -228,7 +228,7 @@ class WeeklyReadingAccumulatorTest {
         )
         assertEquals(1, result.abnormalRecords.size)
         assertEquals(WeeklyReadingAccumulator.REASON_DURATION_OVERFLOW, result.abnormalRecords.first().reason)
-        assertTrue(result.weeks.first().isBackfilled)
+        assertEquals(true, result.weeks.first().isBackfilled)
     }
 
     @Test
@@ -239,7 +239,7 @@ class WeeklyReadingAccumulatorTest {
             epoch(2026, 3, 9, 0, 0, 0, 0),
             epoch(2026, 3, 2, 0, 0, 0, 0),
         )
-        assertTrue(result is WeeklyAccumulation.InvalidRange)
+        assertEquals(true, result is WeeklyAccumulation.InvalidRange)
         val invalid = result as WeeklyAccumulation.InvalidRange
         assertEquals(epoch(2026, 3, 9, 0, 0, 0, 0), invalid.requestedStartEpochMs)
         assertEquals(epoch(2026, 3, 2, 0, 0, 0, 0), invalid.requestedEndEpochMs)
@@ -307,8 +307,8 @@ class WeeklyReadingAccumulatorTest {
             ),
         )
         assertEquals(1, result.weeks.size)
-        assertTrue(result.weeks.first().isBackfilled)
-        assertTrue(result.weeks.first().sourceRecordIds.isEmpty())
+        assertEquals(true, result.weeks.first().isBackfilled)
+        assertEquals(0, result.weeks.first().sourceRecordIds.size)
         assertEquals(0L, result.weeks.first().totalDurationMs)
     }
 

@@ -128,7 +128,7 @@ class StatsAggregateTest {
                 ReadingSpan("b2", 3 * DAY, 3 * DAY, 100),
             ),
         )
-        assertTrue(buckets.isEmpty())
+        assertEquals(0, buckets.size)
     }
 
     /** 10：同日两本书，books 按书号去重为 2。 */
