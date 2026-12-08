@@ -118,7 +118,7 @@ class HairtipstepHostTest {
         assertEquals(StepStage.Failed, h.stage)
         assertEquals(3, h.state.reasonCode)
         assertEquals("hairtipstep-invalid-negative", h.lastHint)
-        assertEquals(1, h.stats.invalidCount)
+        assertEquals(1, h.stats.failedCount)
     }
 
     @Test

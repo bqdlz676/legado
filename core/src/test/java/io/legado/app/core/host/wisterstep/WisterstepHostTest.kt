@@ -171,7 +171,7 @@ class WisterstepHostTest {
         adjust(h, 0, 120)
         assertEquals(1, h.stats.reduceCount)
         assertEquals(1, h.stats.emptyCount)
-        assertEquals(0, h.stats.readyCount)
+        assertEquals(0, h.stats.invalidCount)
     }
 
     @Test
