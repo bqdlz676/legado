@@ -49,7 +49,7 @@ class ShelfOverlaySearchTest {
         assertEquals(ShelfSearch.OverlayBody.HIDDEN, ShelfSearch.bodyOf(state, idle))
 
         state = ShelfSearch.open(state)
-        assertEquals(true, state.isOpen, "打开后浮层处于展开态")
+        assertTrue("打开后浮层处于展开态", state.isOpen)
         assertEquals(ShelfSearch.OverlayBody.HISTORY_HOT, ShelfSearch.bodyOf(state, idle))
 
         state = ShelfSearch.updateQuery(state, "左传")

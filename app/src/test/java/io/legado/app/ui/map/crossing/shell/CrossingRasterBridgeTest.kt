@@ -75,7 +75,7 @@ class CrossingRasterBridgeTest {
         val nullName = CrossingRasterBridge.fromDecoder(FakeDecoder(), null, gridN)
 
         listOf(noDecoder, blankName, nullName).forEach { out ->
-            assertEquals(true, out.degraded, "无解码能力必须降级")
+            assertTrue("无解码能力必须降级", out.degraded)
             assertEquals(gridN, out.width)
             assertEquals(gridN, out.height)
         }
@@ -87,7 +87,7 @@ class CrossingRasterBridgeTest {
         val boom = CrossingRasterBridge.fromDecoder(FakeDecoder(boom = true), "boom.png", gridN)
 
         listOf(nullResult, boom).forEach { out ->
-            assertEquals(true, out.degraded, "解码失败必须降级")
+            assertTrue("解码失败必须降级", out.degraded)
             assertEquals(gridN, out.width)
             assertEquals(gridN, out.height)
             assertEquals(gridN * gridN, out.size)
@@ -114,7 +114,7 @@ class CrossingRasterBridgeTest {
         val zeroDims = HeightRaster(0, 0, IntArray(0), degraded = false)
         val out = CrossingRasterBridge.fromDecoder(FakeDecoder(zeroDims), "zero.png", gridN)
 
-        assertEquals(true, out.degraded, "0 维畸形栅格必须降级")
+        assertTrue("0 维畸形栅格必须降级", out.degraded)
         assertTrue("兜底栅格边长必须为正", out.width > 0 && out.height > 0)
         assertEquals(gridN, out.width)
         assertEquals(gridN, out.height)
@@ -126,7 +126,7 @@ class CrossingRasterBridgeTest {
         val wrongSize = HeightRaster(64, 64, IntArray(100) { 128 }, degraded = false)
         val out = CrossingRasterBridge.fromDecoder(FakeDecoder(wrongSize), "truncated.png", gridN)
 
-        assertEquals(true, out.degraded, "长度不符畸形栅格必须降级")
+        assertTrue("长度不符畸形栅格必须降级", out.degraded)
         assertTrue("兜底栅格边长必须为正", out.width > 0 && out.height > 0)
         assertEquals(gridN, out.width)
         assertEquals(gridN, out.height)
@@ -141,7 +141,7 @@ class CrossingRasterBridgeTest {
         val zeroDims = CrossingRasterBridge.fromInlinePixels(0, 0, null, gridN)
 
         listOf(wrongSize, nullPixels, zeroDims).forEach { out ->
-            assertEquals(true, out.degraded, "畸形内嵌栅格必须降级")
+            assertTrue("畸形内嵌栅格必须降级", out.degraded)
             assertTrue("兜底栅格边长必须为正", out.width > 0 && out.height > 0)
             assertEquals(out.size, out.width * out.height)
         }

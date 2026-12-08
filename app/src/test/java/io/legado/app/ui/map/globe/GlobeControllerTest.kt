@@ -4,7 +4,6 @@ import io.legado.app.ui.map.globe.astro.contract.CameraYawPitch
 import io.legado.app.ui.map.globe.astro.contract.SkyViewMode
 import io.legado.app.ui.map.globe.astro.data.SiderealTime
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.Instant
@@ -31,7 +30,7 @@ class GlobeControllerTest {
         val controller = GlobeController()
         controller.focusFieldRegion("雍州", null)
 
-        val sky = assertNotNull("反向聚焦后星空帧必须建立", controller.scene.sky)
+        val sky = requireNotNull(controller.scene.sky) { "反向聚焦后星空帧必须建立" }
         assertEquals(SkyViewMode.SKY_HEAVEN, sky.mode)
         // 改坏推演：若 focusFieldRegion 误调 enterSky 地上观或写入默认姿态，
         // 上面 mode 断言 / 下面姿态断言依次变红；target=null 时 cameraYawPitch 保持 null。
@@ -48,14 +47,14 @@ class GlobeControllerTest {
         controller.setObserver(30.0, 120.0)
         val snapshot = controller.nextFrame(0.016, FIXED_UTC_B)
 
-        val observer = assertNotNull(assertNotNull(snapshot.sky).observerLatLon)
+        val observer = requireNotNull(requireNotNull(snapshot.sky).observerLatLon)
         assertEquals(30.0, observer.latDeg, 1e-9)
         assertEquals(120.0, observer.lonDeg, 1e-9)
 
         // 改坏推演：若钳制缺失，999° 会原样写进快照，下面两条断言变红。
         controller.setObserver(999.0, 999.0)
         val clamped = controller.nextFrame(0.016, FIXED_UTC_B)
-        val clampedObserver = assertNotNull(assertNotNull(clamped.sky).observerLatLon)
+        val clampedObserver = requireNotNull(requireNotNull(clamped.sky).observerLatLon)
         assertEquals(90.0, clampedObserver.latDeg, 1e-9)
         assertEquals(180.0, clampedObserver.lonDeg, 1e-9)
     }
@@ -70,14 +69,14 @@ class GlobeControllerTest {
         val expectedLst = SiderealTime.localSiderealTimeDeg(FIXED_UTC_B, DEFAULT_LON_DEG)
         // 改坏推演：若注入入口没接进 nextFrame（仍读 utcMillis），这里 LST 按 0 时刻算，
         // 与期望值偏差数百度，断言在下面 assertEquals 变红。
-        assertEquals(expectedLst, assertNotNull(snapshot.sky).siderealTimeDeg, 1e-9)
+        assertEquals(expectedLst, requireNotNull(snapshot.sky).siderealTimeDeg, 1e-9)
 
         // 传 null 恢复跟随帧驱动墙钟。
         controller.setObservationTime(null)
         val restored = controller.nextFrame(0.016, FIXED_UTC_B)
         assertEquals(
             SiderealTime.localSiderealTimeDeg(FIXED_UTC_B, DEFAULT_LON_DEG),
-            assertNotNull(restored.sky).siderealTimeDeg,
+            requireNotNull(restored.sky).siderealTimeDeg,
             1e-9,
         )
     }
@@ -88,7 +87,7 @@ class GlobeControllerTest {
         controller.focusFieldRegion("雍州", CameraYawPitch(30.0, 10.0))
         val snapshot = controller.nextFrame(0.016, FIXED_UTC_B)
         // 改坏推演：若 aimSkyTo 没接 beginTransition，帧弹簧不推进，cameraYawPitch 仍为 null，
-        // 下面 assertNotNull 变红。
-        assertNotNull(snapshot.sky?.cameraYawPitch)
+        // 下面 requireNotNull 变红。
+        requireNotNull(snapshot.sky?.cameraYawPitch)
     }
 }

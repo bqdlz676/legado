@@ -3,7 +3,6 @@ package io.legado.app.ui.map.crossing.terrain
 import io.legado.app.ui.map.crossing.engine.CampaignJsonParser
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -144,7 +143,7 @@ class HeightMapDecoderTest {
         val png = encodePng(4, 4, colorType = 0, channels = 1, pixel = { x, y ->
             intArrayOf((x * 64 + y * 16).coerceIn(0, 255))
         })
-        val raster = assertNotNull(HeightMapDecoder.decodeBytes(png))
+        val raster = requireNotNull(HeightMapDecoder.decodeBytes(png))
         assertEquals(4, raster.width)
         assertEquals(4, raster.height)
         assertEquals(16, raster.size)
@@ -161,7 +160,7 @@ class HeightMapDecoderTest {
         val png = encodePng(2, 2, colorType = 6, channels = 4, pixel = { _, _ ->
             intArrayOf(100, 150, 200, 0) // alpha=0 不应影响高程
         })
-        val raster = assertNotNull(HeightMapDecoder.decodeBytes(png))
+        val raster = requireNotNull(HeightMapDecoder.decodeBytes(png))
         assertEquals(2, raster.width)
         assertEquals(2, raster.height)
         val expect = (100 + 150 + 200) / 3 / 255f
@@ -216,14 +215,14 @@ class HeightMapDecoderTest {
     @Test
     fun `全零图解码为全零栅格`() {
         val png = encodePng(3, 3, colorType = 0, channels = 1, pixel = { _, _ -> intArrayOf(0) })
-        val raster = assertNotNull(HeightMapDecoder.decodeBytes(png))
+        val raster = requireNotNull(HeightMapDecoder.decodeBytes(png))
         assertTrue(raster.toFloatArray().all { it == 0f })
     }
 
     @Test
     fun `1 乘 1 图解码单格高程`() {
         val png = encodePng(1, 1, colorType = 0, channels = 1, pixel = { _, _ -> intArrayOf(200) })
-        val raster = assertNotNull(HeightMapDecoder.decodeBytes(png))
+        val raster = requireNotNull(HeightMapDecoder.decodeBytes(png))
         assertEquals(1, raster.width)
         assertEquals(1, raster.height)
         assertEquals(200 / 255f, raster.valueAt(0), 1e-6f)
@@ -237,13 +236,13 @@ class HeightMapDecoderTest {
             intArrayOf((x * 40 + y * 20).coerceIn(0, 255))
         })
         val b64 = Base64.getEncoder().encodeToString(png)
-        val raster = assertNotNull(HeightMapDecoder.decodeInline(b64))
+        val raster = requireNotNull(HeightMapDecoder.decodeInline(b64))
         assertEquals(4, raster.width)
         assertEquals(4, raster.height)
         assertEquals(SourceKind.BASE64, raster.source)
 
         val dataUri = "data:image/png;base64,$b64"
-        val fromUri = assertNotNull(HeightMapDecoder.decodeInline(dataUri))
+        val fromUri = requireNotNull(HeightMapDecoder.decodeInline(dataUri))
         assertArrayEquals(raster.toFloatArray(), fromUri.toFloatArray(), 1e-7f)
     }
 
@@ -289,7 +288,7 @@ class HeightMapDecoderTest {
     }
 
     private fun assertGray2x2(raster: HeightMapRaster?) {
-        val r = assertNotNull(raster)
+        val r = requireNotNull(raster)
         assertEquals(2, r.width)
         assertEquals(2, r.height)
         assertEquals(80 / 255f, r.valueAt(0), 1e-6f)
@@ -334,7 +333,7 @@ class HeightMapDecoderTest {
         val png = encodePng(1, 2, colorType = 2, channels = 3, pixel = { _, y ->
             if (y == 0) intArrayOf(60, 120, 180) else intArrayOf(30, 90, 150)
         })
-        val raster = assertNotNull(HeightMapDecoder.decodeBytes(png))
+        val raster = requireNotNull(HeightMapDecoder.decodeBytes(png))
         assertEquals(120 / 255f, raster.valueAt(0), 1e-6f)
         assertEquals(90 / 255f, raster.valueAt(1), 1e-6f)
     }
@@ -347,7 +346,7 @@ class HeightMapDecoderTest {
         val png = encodePng(2, 1, colorType = 3, channels = 1, palette = palette, pixel = { x, _ ->
             intArrayOf(x)
         })
-        val raster = assertNotNull(HeightMapDecoder.decodeBytes(png))
+        val raster = requireNotNull(HeightMapDecoder.decodeBytes(png))
         assertEquals(170 / 255f, raster.valueAt(0), 1e-6f)
         assertEquals(85 / 255f, raster.valueAt(1), 1e-6f)
     }
@@ -406,13 +405,13 @@ class HeightMapDecoderTest {
         HeightMapDecoder.resetCache()
         val b64 = Base64.getEncoder().encodeToString(onePixelPng(128))
         val first = HeightMapDecoder.decodeInline(b64)
-        assertNotNull(first)
+        requireNotNull(first)
         assertEquals(1, HeightMapDecoder.cacheMisses)
         assertEquals(0, HeightMapDecoder.cacheHits)
         assertEquals(1, HeightMapDecoder.cacheSize)
 
         val second = HeightMapDecoder.decodeInline(b64)
-        assertNotNull(second)
+        requireNotNull(second)
         assertEquals(1, HeightMapDecoder.cacheMisses)
         assertEquals(1, HeightMapDecoder.cacheHits)
         // 命中返回同一栅格实例（同一份缓存，沙盘 / 回放共用）。
@@ -440,10 +439,10 @@ class HeightMapDecoderTest {
         val a = Base64.getEncoder().encodeToString(onePixelPng(10))
         val b = Base64.getEncoder().encodeToString(onePixelPng(80))
         val c = Base64.getEncoder().encodeToString(onePixelPng(150))
-        assertNotNull(HeightMapDecoder.decodeInline(a))
-        assertNotNull(HeightMapDecoder.decodeInline(b))
+        requireNotNull(HeightMapDecoder.decodeInline(a))
+        requireNotNull(HeightMapDecoder.decodeInline(b))
         // 第三次插入超出容量 2，最久未用的 A 应被逐出。
-        assertNotNull(HeightMapDecoder.decodeInline(c))
+        requireNotNull(HeightMapDecoder.decodeInline(c))
         assertEquals(2, HeightMapDecoder.cacheSize)
         assertEquals(1, HeightMapDecoder.cacheEvictions)
         assertEquals(1, HeightMapDecoder.cacheEvictLog.size)
@@ -454,7 +453,7 @@ class HeightMapDecoderTest {
     fun `Q238 resetCache 清空槽位与命中未命中逐出计数`() {
         HeightMapDecoder.resetCache()
         val b64 = Base64.getEncoder().encodeToString(onePixelPng(200))
-        assertNotNull(HeightMapDecoder.decodeInline(b64))
+        requireNotNull(HeightMapDecoder.decodeInline(b64))
         HeightMapDecoder.resetCache()
         assertEquals(0, HeightMapDecoder.cacheSize)
         assertEquals(0, HeightMapDecoder.cacheHits)

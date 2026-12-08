@@ -108,7 +108,7 @@ class InkSlateContractTest {
         val pending = InkPalette.pendingRegistration.map { it.label }
         assertEquals(listOf("墨灰", "花青", "藤黄"), pending)
         InkPalette.bar.filterNot { it.fallback }.forEach {
-            assertEquals(false, it.fallback, "${it.label} 应为 token 直接对应")
+            assertFalse("${it.label} 应为 token 直接对应", it.fallback)
         }
         assertEquals(
             listOf("朱砂", "暖金", "石青"),

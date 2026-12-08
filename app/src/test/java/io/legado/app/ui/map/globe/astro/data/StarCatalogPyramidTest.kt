@@ -2,7 +2,6 @@ package io.legado.app.ui.map.globe.astro.data
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayOutputStream
@@ -192,7 +191,7 @@ class StarCatalogPyramidTest {
         writeShard(dir, 1, listOf(pyrRow(2007, "12.5", "30.0", "8.0", "0.5")), tamper = true)
         assertEquals(PyramidResult.Corrupt, c.loadPyramid(1, dir))
         // 改坏：若损坏处理清空整个缓存目录，L1 隔离文件不存在，下一行断言变红。
-        assertTrue(assertNotNull(dir.listFiles()).any { it.name.startsWith("level_1.csv.corrupt-") })
+        assertTrue(requireNotNull(dir.listFiles()).any { it.name.startsWith("level_1.csv.corrupt-") })
         // 好片 L2 仍可正常加载，不被 L1 坏片波及。
         writeShard(dir, 2, listOf(pyrRow(2008, "200.0", "-10.0", "10.5", "")))
         assertEquals(PyramidResult.Loaded(2, 1), c.loadPyramid(2, dir))
@@ -324,7 +323,7 @@ class StarCatalogPyramidTest {
         assertEquals(PyramidResult.Loaded(1, 1), c.loadPyramid(1, dir))
         assertTrue(File(dir, "level_1.csv.gz").exists())
         assertTrue(File(dir, "level_1.csv.gz.sha256").exists())
-        assertEquals(0, assertNotNull(dir.listFiles()).count { it.name.endsWith(".part") })
+        assertEquals(0, requireNotNull(dir.listFiles()).count { it.name.endsWith(".part") })
     }
 
     @Test
@@ -338,7 +337,7 @@ class StarCatalogPyramidTest {
         val dir = tmpDir("pyramid-download-bad-")
         assertEquals(PyramidResult.Missing, c.loadPyramid(1, dir))
         assertFalse(File(dir, "level_1.csv.gz").exists())
-        assertEquals(0, assertNotNull(dir.listFiles()).count { it.name.endsWith(".part") })
+        assertEquals(0, requireNotNull(dir.listFiles()).count { it.name.endsWith(".part") })
         assertEquals(0, c.pyramidSize)
     }
 
@@ -350,7 +349,7 @@ class StarCatalogPyramidTest {
         val dir = tmpDir("pyramid-download-404-")
         // 改坏推演：若缺片抛异常未收敛，下一行断言前先红；若半片残留，part 计数断言变红。
         assertEquals(PyramidResult.Missing, c.loadPyramid(1, dir))
-        assertEquals(0, assertNotNull(dir.listFiles()).count { it.name.endsWith(".part") })
+        assertEquals(0, requireNotNull(dir.listFiles()).count { it.name.endsWith(".part") })
     }
 
     @Test
@@ -364,7 +363,7 @@ class StarCatalogPyramidTest {
         File(dir, "level_1.csv.gz.part").writeBytes(byteArrayOf(1, 2, 3))
         File(dir, "level_1.csv.gz.sha256.part").writeText("stale\n", Charsets.UTF_8)
         assertEquals(PyramidResult.Loaded(1, 1), c.loadPyramid(1, dir))
-        assertEquals(0, assertNotNull(dir.listFiles()).count { it.name.endsWith(".part") })
+        assertEquals(0, requireNotNull(dir.listFiles()).count { it.name.endsWith(".part") })
     }
 
     @Test

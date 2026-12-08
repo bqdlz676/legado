@@ -2,7 +2,6 @@ package io.legado.app.ui.map.globe.astro.contract
 
 import io.legado.app.ui.map.globe.GlobeController
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -25,8 +24,8 @@ class SkySheetDismissStateTest {
         controller.setSkyPose(25.0, -10.0)
         controller.selectStar(7L)
 
-        val before = assertNotNull(controller.scene.sky)
-        val beforePose = assertNotNull(before.cameraYawPitch)
+        val before = requireNotNull(controller.scene.sky)
+        val beforePose = requireNotNull(before.cameraYawPitch)
         val beforeZoom = controller.scene.distanceRatio
         assertEquals(7L, before.selectedId)
 
@@ -34,8 +33,8 @@ class SkySheetDismissStateTest {
         // 整条 dismiss 链无任何相机姿态 / 距离写回。
         controller.selectStar(null)
 
-        val after = assertNotNull(controller.scene.sky)
-        val afterPose = assertNotNull(after.cameraYawPitch)
+        val after = requireNotNull(controller.scene.sky)
+        val afterPose = requireNotNull(after.cameraYawPitch)
         // 相机姿态逐位相等：yaw / pitch 双标量不变（四元数口径冲突见报告留痕）。
         assertEquals(beforePose.yawDeg, afterPose.yawDeg, 0.0)
         assertEquals(beforePose.pitchDeg, afterPose.pitchDeg, 0.0)
@@ -55,7 +54,7 @@ class SkySheetDismissStateTest {
 
         val fresh = GlobeController()
         // 新鲜控制器未入星空（sky=null）；本控制器关闭后 selectedId 同为 null 初始口径。
-        assertNull(assertNotNull(controller.scene.sky).selectedId)
+        assertNull(requireNotNull(controller.scene.sky).selectedId)
         assertNull(fresh.scene.sky?.selectedId)
     }
 }

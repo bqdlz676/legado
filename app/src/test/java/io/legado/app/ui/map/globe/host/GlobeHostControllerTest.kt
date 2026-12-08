@@ -4,7 +4,6 @@ import io.legado.app.ui.map.globe.offline.DegradationLevel
 import io.legado.app.ui.map.globe.offline.TextureKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -29,7 +28,7 @@ class GlobeHostControllerTest {
         val host = newHost(online = false)
         val snapshot = host.frame(0.016, System.currentTimeMillis())
 
-        assertNotNull(snapshot.route)
+        requireNotNull(snapshot.route)
         assertTrue("离线兜底光针不能为空", snapshot.markers.isNotEmpty())
         assertTrue("离线兜底地名标签不能为空", snapshot.visibleLabels.isNotEmpty())
         assertEquals(DegradationLevel.PROCEDURAL_ONLY, snapshot.degradation)
@@ -49,7 +48,7 @@ class GlobeHostControllerTest {
         // 在线未缓存 = PENDING_DOWNLOAD，门面仍返回兜底快照，不等待下载。
         assertEquals(DegradationLevel.PROCEDURAL_ONLY, snapshot.degradation)
         assertEquals(DegradationLevel.PROCEDURAL_ONLY, snapshot.skyDegradation)
-        assertNotNull(snapshot.route)
+        requireNotNull(snapshot.route)
         assertTrue(snapshot.markers.isNotEmpty())
     }
 
@@ -95,7 +94,7 @@ class GlobeHostControllerTest {
     @Test
     fun `播放按时间推进回合，重置归零`() {
         val host = newHost()
-        val rounds = assertNotNull(host.currentCampaign).rounds
+        val rounds = requireNotNull(host.currentCampaign).rounds
         host.play()
         repeat(rounds + 2) { host.frame(dtSec = 1.0, utcMillis = System.currentTimeMillis()) }
         assertEquals(rounds.toDouble(), host.turn, 1e-9)
@@ -108,7 +107,7 @@ class GlobeHostControllerTest {
     @Test
     fun `seek 钳制在零到总回合之间`() {
         val host = newHost()
-        val rounds = assertNotNull(host.currentCampaign).rounds
+        val rounds = requireNotNull(host.currentCampaign).rounds
         host.seekTurn(-5.0)
         assertEquals(0.0, host.turn, 1e-9)
         host.seekTurn(9999.0)
@@ -153,7 +152,7 @@ class GlobeHostControllerTest {
         assertTrue(host.routeSummary(snapshot).contains("公里"))
         assertTrue(host.fallbackSummary(snapshot).contains("素材就位"))
         assertTrue(host.sidesLabel().isNotBlank())
-        assertNotNull(host.phaseLabel())
+        requireNotNull(host.phaseLabel())
     }
 
     @Test

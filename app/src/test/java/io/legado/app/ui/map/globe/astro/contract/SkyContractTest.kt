@@ -6,7 +6,6 @@ import io.legado.app.ui.map.globe.astro.proj.StarProjector
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -389,7 +388,7 @@ class SkyContractTest {
                 yawDeg = 0.0, expectedAltDeg = 30.0, expectedAzDeg = 0.0),
         )
         for (c in cases) {
-            val recovered = assertNotNull("${c.tag} 投影被深度剔除，地平坐标不可恢复", recoverHorizonAltAz(c))
+            val recovered = requireNotNull(recoverHorizonAltAz(c)) { "${c.tag} 投影被深度剔除，地平坐标不可恢复" }
             val (alt, az) = recovered
             assertEquals("${c.tag} 高度角偏差", c.expectedAltDeg, alt, HORIZON_TOLERANCE_DEG)
             assertEquals("${c.tag} 方位角偏差", c.expectedAzDeg, az, HORIZON_TOLERANCE_DEG)
@@ -454,8 +453,8 @@ class SkyContractTest {
         controller.setObservationTime(injectedUtc)
 
         val snapshot = controller.nextFrame(0.016, 0L)
-        val frame = assertNotNull(snapshot.sky)
-        val obs = assertNotNull(frame.observerLatLon)
+        val frame = requireNotNull(snapshot.sky)
+        val obs = requireNotNull(frame.observerLatLon)
         assertEquals(0.0, obs.latDeg, 1e-9)
         assertEquals(0.0, obs.lonDeg, 1e-9)
 

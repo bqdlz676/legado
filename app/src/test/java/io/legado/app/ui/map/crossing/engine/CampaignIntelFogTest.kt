@@ -4,7 +4,6 @@ import io.legado.app.ui.map.crossing.model.ArmyType
 import io.legado.app.ui.map.crossing.model.Corps
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -33,13 +32,13 @@ class CampaignIntelFogTest {
 
         // 决策层：敌军仍在感知集（存在性已知，来自开局部署情报），但位置是开局报告而非实时透视。
         val perceived: List<Corps> = controller.perceivedEnemiesOf("a1")
-        val reported = assertNotNull(perceived.firstOrNull { it.id == "b1" })
+        val reported = requireNotNull(perceived.firstOrNull { it.id == "b1" })
         assertEquals("感知位置应取开局部署报告经度", 0.40, reported.latLng.lng, 1e-9)
         assertEquals("感知位置应取开局部署报告纬度", 0.40, reported.latLng.lat, 1e-9)
 
         val ownView = controller.snapshot().corps.first { it.id == "a1" }
-        assertEquals(true, ownView.observed, "本方军队应标记观测")
-        assertNotNull("本方军队下发实时坐标", ownView.reportLat)
+        assertTrue("本方军队应标记观测", ownView.observed)
+        requireNotNull(ownView.reportLat) { "本方军队下发实时坐标" }
     }
 
     @Test
@@ -50,14 +49,14 @@ class CampaignIntelFogTest {
         val real = controller.corps.first { it.id == "b1" }
         val enemyView = controller.snapshot().corps.first { it.id == "b1" }
 
-        assertEquals(true, enemyView.observed, "同格近距离敌军应被标记观测")
-        val reportLat = assertNotNull(enemyView.reportLat)
-        val reportLng = assertNotNull(enemyView.reportLng)
+        assertTrue("同格近距离敌军应被标记观测", enemyView.observed)
+        val reportLat = requireNotNull(enemyView.reportLat)
+        val reportLng = requireNotNull(enemyView.reportLng)
         assertEquals("上报纬度应刷新为实时真值", real.latLng.lat, reportLat, 1e-9)
         assertEquals("上报经度应刷新为实时真值", real.latLng.lng, reportLng, 1e-9)
         assertEquals("刚目睹的敌军模糊半径为 0", 0, controller.reportRadiusCells("b1"))
 
-        val perceived = assertNotNull(controller.perceivedEnemiesOf("a1").firstOrNull { it.id == "b1" })
+        val perceived = requireNotNull(controller.perceivedEnemiesOf("a1").firstOrNull { it.id == "b1" })
         assertEquals("感知格应与实时格一致", real.position, perceived.position)
     }
 
@@ -91,7 +90,7 @@ class CampaignIntelFogTest {
 
         // 恢复后感知集仍含敌军，位置取恢复存档中的军位（回滚后的报告），不沿用回滚前的实时机动。
         val perceived = controller.perceivedEnemiesOf("a1")
-        val reported = assertNotNull(perceived.firstOrNull { it.id == "b1" })
+        val reported = requireNotNull(perceived.firstOrNull { it.id == "b1" })
         val restoredEnemy = controller.corps.first { it.id == "b1" }
         assertEquals("感知位置应与回滚后存档位置一致", restoredEnemy.position, reported.position)
         assertNull("视图目睹记录随回滚清空，需重新侦察", controller.reportRadiusCells("b1"))

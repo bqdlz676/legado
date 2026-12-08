@@ -2,7 +2,6 @@ package io.legado.app.ui.map.crossing.terrain
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotSame
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertSame
 import org.junit.Test
 
@@ -37,8 +36,8 @@ class HeightMapRasterCacheTest {
         val first = HeightMapRasterCache.getOrDecode("q247-same", producer)
         val second = HeightMapRasterCache.getOrDecode("q247-same", producer)
 
-        assertNotNull(first)
-        assertNotNull(second)
+        requireNotNull(first)
+        requireNotNull(second)
         assertSame(first, second)
         assertEquals(1, producerCalls)
         assertEquals(1, HeightMapRasterCache.cacheMisses)
@@ -48,7 +47,7 @@ class HeightMapRasterCacheTest {
     @Test
     fun `导出副本互相独立 改写副本不污染缓存源栅格`() {
         HeightMapRasterCache.resetCache()
-        val raster = assertNotNull(HeightMapRasterCache.getOrDecode("q247-iso") { stubRaster(0.2f) })
+        val raster = requireNotNull(HeightMapRasterCache.getOrDecode("q247-iso") { stubRaster(0.2f) })
         val originalFirst = raster.valueAt(0)
 
         val copyA = raster.toFloatArray()
@@ -65,7 +64,7 @@ class HeightMapRasterCacheTest {
     @Test
     fun `两个调用方各取副本读值互不影响`() {
         HeightMapRasterCache.resetCache()
-        val raster = assertNotNull(HeightMapRasterCache.getOrDecode("q247-two") { stubRaster(0.3f) })
+        val raster = requireNotNull(HeightMapRasterCache.getOrDecode("q247-two") { stubRaster(0.3f) })
         val sourceThird = raster.valueAt(2)
 
         val callerA = raster.toFloatArray()
@@ -91,7 +90,7 @@ class HeightMapRasterCacheTest {
         assertEquals(1, HeightMapRasterCache.cacheEvictions)
 
         val again = HeightMapRasterCache.getOrDecode("q247-a") { producerCallsA++; stubRaster(0.4f) }
-        assertNotNull(again)
+        requireNotNull(again)
         assertEquals(2, producerCallsA)
         // a 首解、b、c、a 逐出后重解：共 4 次未命中，0 次命中。
         assertEquals(4, HeightMapRasterCache.cacheMisses)

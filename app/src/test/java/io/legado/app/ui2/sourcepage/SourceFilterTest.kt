@@ -6,7 +6,6 @@ import io.legado.app.ui2.sourcepage.state.UNGROUPED
 import io.legado.app.ui2.sourcepage.state.apply
 import io.legado.app.ui2.sourcepage.state.groupBy
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -80,7 +79,7 @@ class SourceFilterTest {
     @Test
     fun `groupBy preserves in group order`() {
         val grouped = groupBy(mixed())
-        assertEquals(listOf("a", "c"), assertNotNull(grouped["武侠"]).map { it.id })
+        assertEquals(listOf("a", "c"), requireNotNull(grouped["武侠"]).map { it.id })
     }
 
     @Test

@@ -3,7 +3,6 @@ package io.legado.app.ui.map.crossing.engine
 import io.legado.app.ui.map.crossing.model.Morale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -42,7 +41,7 @@ class CampaignDispatchEventTest {
         controller.step()
 
         val target = controller.corps.first { it.id == "c_target" }
-        val targetPos = assertNotNull(target.target)
+        val targetPos = requireNotNull(target.target)
         // targetPos 数组口径 [lng, lat]；夹具给 [0.90, 0.30]。
         assertEquals(0.30, targetPos.lat, 1e-6)
         assertEquals(0.90, targetPos.lng, 1e-6)
@@ -79,7 +78,7 @@ class CampaignDispatchEventTest {
             controller.warnings.any { it.contains("action 未知") },
         )
         val unknown = controller.corps.first { it.id == "c_nuke" }
-        assertEquals(true, unknown.alive, "未知动作不得改动目标状态")
+        assertTrue("未知动作不得改动目标状态", unknown.alive)
         assertEquals(10.0, unknown.strength, 1e-6)
     }
 

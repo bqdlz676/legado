@@ -3,7 +3,7 @@ package io.legado.app.ui.map.globe.render
 import io.legado.app.ui.map.globe.geo.Geo
 import io.legado.app.ui.map.globe.math.Vec3
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -26,7 +26,7 @@ class GlobeCameraTest {
     @Test
     fun `正面方向可见且深度为正`() {
         val p = camera.project(Vec3.UNIT_Z)
-        assertEquals(true, p.visible, "正面应可见")
+        assertTrue("正面应可见", p.visible)
         assertTrue("深度应为正", p.depth > 0f)
         assertEquals(500f, p.x, 1e-2f)
         // UNIT_Z 经地轴 23.5° 倾斜后纵向偏离屏幕中心（y≈579.7）；x 不受绕 X 轴倾斜影响仍居中。
@@ -38,14 +38,13 @@ class GlobeCameraTest {
     fun `背面方向深度为负且不可见`() {
         val p = camera.project(Vec3(0.0, 0.0, -1.0))
         assertTrue("背面深度应为负", p.depth < 0f)
-        assertEquals(false, p.visible, "背面不可见")
+        assertFalse("背面不可见", p.visible)
     }
 
     @Test
     fun `反投影圆盘中心往返一致`() {
-        val dir = camera.unproject(500f, 500f)
-        assertNotNull(dir)
-        val back = camera.project(dir!!)
+        val dir = requireNotNull(camera.unproject(500f, 500f))
+        val back = camera.project(dir)
         assertEquals(500f, back.x, 1e-2f)
         assertEquals(500f, back.y, 1e-2f)
     }

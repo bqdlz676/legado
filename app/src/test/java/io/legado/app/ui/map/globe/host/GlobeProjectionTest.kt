@@ -2,6 +2,7 @@ package io.legado.app.ui.map.globe.host
 
 import io.legado.app.ui.map.globe.math.Vec3
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -24,7 +25,7 @@ class GlobeProjectionTest {
     @Test
     fun `正面方向可见且落在圆盘半径内`() {
         val p = projection.project(Vec3.UNIT_Z)
-        assertEquals(true, p.visible, "正面应可见")
+        assertTrue("正面应可见", p.visible)
         // UNIT_Z 绕 X 倾 23.5° 后 x 分量为 0，水平回圆心；y 分量 = -sin(23.5°)，屏幕 y 取反下移；深度 = cos(23.5°)。
         assertEquals(500f, p.x, 1e-2f)
         assertEquals(579.75f, p.y, 1e-2f)
@@ -35,7 +36,7 @@ class GlobeProjectionTest {
     fun `背面方向剔除不可见`() {
         val p = projection.project(Vec3(0.0, 0.0, -1.0))
         assertTrue("背面深度应为负", p.depth < 0f)
-        assertEquals(false, p.visible, "背面不可见")
+        assertFalse("背面不可见", p.visible)
     }
 
     @Test

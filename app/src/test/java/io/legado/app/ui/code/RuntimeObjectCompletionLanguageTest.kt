@@ -2,7 +2,6 @@ package io.legado.app.ui.code
 
 import io.github.rosemoe.sora.lang.completion.CompletionItemKind
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -16,11 +15,11 @@ class RuntimeObjectCompletionLanguageTest {
 
     @Test
     fun `runtime object members keep methods properties and global scope distinct`() {
-        val crypto = assertNotNull(RuntimeObjectCompletionLanguage.complete("java.cre"))
+        val crypto = requireNotNull(RuntimeObjectCompletionLanguage.complete("java.cre"))
             .suggestions.first { it.label == "createSymmetricCrypto" }
-        val androidId = assertNotNull(RuntimeObjectCompletionLanguage.complete("java.android"))
+        val androidId = requireNotNull(RuntimeObjectCompletionLanguage.complete("java.android"))
             .suggestions.single { it.label == "androidId()" }
-        val bookName = assertNotNull(RuntimeObjectCompletionLanguage.complete("book.na"))
+        val bookName = requireNotNull(RuntimeObjectCompletionLanguage.complete("book.na"))
             .suggestions.single { it.label == "name" }
 
         assertEquals("createSymmetricCrypto()", crypto.commitText)
@@ -29,19 +28,19 @@ class RuntimeObjectCompletionLanguageTest {
         assertEquals(0, androidId.cursorOffset)
         assertEquals(CompletionItemKind.Property, bookName.kind)
         assertTrue(
-            assertNotNull(RuntimeObjectCompletionLanguage.complete("chapter.ti"))
+            requireNotNull(RuntimeObjectCompletionLanguage.complete("chapter.ti"))
                 .suggestions.any { it.label == "title" }
         )
         assertTrue(
-            assertNotNull(RuntimeObjectCompletionLanguage.complete("config.bookS"))
+            requireNotNull(RuntimeObjectCompletionLanguage.complete("config.bookS"))
                 .suggestions.any { it.label == "bookSourceName" }
         )
         assertTrue(
-            assertNotNull(RuntimeObjectCompletionLanguage.complete("book.getV"))
+            requireNotNull(RuntimeObjectCompletionLanguage.complete("book.getV"))
                 .suggestions.any { it.label == "getVariable" }
         )
         assertTrue(
-            assertNotNull(RuntimeObjectCompletionLanguage.complete("chapter.getV"))
+            requireNotNull(RuntimeObjectCompletionLanguage.complete("chapter.getV"))
                 .suggestions.any { it.label == "getVariable" }
         )
         assertNull(RuntimeObjectCompletionLanguage.complete("unknown.cre"))
@@ -49,7 +48,7 @@ class RuntimeObjectCompletionLanguageTest {
 
         listOf("java", "source", "config", "cookie", "cache", "book", "chapter")
             .forEach { objectName ->
-                val labels = assertNotNull(RuntimeObjectCompletionLanguage.complete("$objectName."))
+                val labels = requireNotNull(RuntimeObjectCompletionLanguage.complete("$objectName."))
                     .suggestions.map { it.label }
                 assertEquals(labels.distinct().size, labels.size)
             }

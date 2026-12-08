@@ -4,7 +4,6 @@ import io.legado.app.ui.map.sandbox.DemTerrainElevation
 import io.legado.app.ui.map.sandbox.TerrainElevation
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -128,8 +127,8 @@ class ReplayTerrainTest {
             elevation = dem,
         )
         val visuals = director.visuals().associate { it.piece.id to it.groundHeight }
-        val nw = assertNotNull(visuals["nw"])
-        val se = assertNotNull(visuals["se"])
+        val nw = requireNotNull(visuals["nw"])
+        val se = requireNotNull(visuals["se"])
         assertEquals(0.0, nw, 1e-9)
         assertEquals(63.0, se, 1e-9)
         assertTrue(visuals.values.all { it.isFinite() })

@@ -77,8 +77,8 @@ class ShelfOverlayBodyBehaviorTest {
 
         assertEquals(ShelfSearch.OverlayBody.ERROR, body)
         assertEquals(ShelfSearch.OverlayComponent.ERROR_FALLBACK, spec.component)
-        assertEquals(true, spec.hasRetryAction, "失败态必须给可重试入口")
-        assertEquals(true, spec.showsCached, "失败态允许挂缓存结果列")
+        assertTrue("失败态必须给可重试入口", spec.hasRetryAction)
+        assertTrue("失败态允许挂缓存结果列", spec.showsCached)
         assertEquals("错态可见结果取缓存列", cached, search.visibleResults)
     }
 
@@ -97,8 +97,8 @@ class ShelfOverlayBodyBehaviorTest {
 
         assertEquals(ShelfSearch.OverlayBody.OFFLINE, body)
         assertEquals(ShelfSearch.OverlayComponent.OFFLINE_FALLBACK, spec.component)
-        assertEquals(true, spec.hasRetryAction, "离线态必须给可重试入口")
-        assertEquals(true, spec.showsCached, "离线态允许挂本地缓存列")
+        assertTrue("离线态必须给可重试入口", spec.hasRetryAction)
+        assertTrue("离线态允许挂本地缓存列", spec.showsCached)
         assertEquals("离线态可见结果取本地缓存", cached, search.visibleResults)
     }
 
@@ -144,8 +144,8 @@ class ShelfOverlayBodyBehaviorTest {
             when (body) {
                 ShelfSearch.OverlayBody.ERROR,
                 ShelfSearch.OverlayBody.OFFLINE -> {
-                    assertEquals(true, spec.hasRetryAction, "$body 应有重试入口")
-                    assertEquals(true, spec.showsCached, "$body 应允许缓存列")
+                    assertTrue("$body 应有重试入口", spec.hasRetryAction)
+                    assertTrue("$body 应允许缓存列", spec.showsCached)
                 }
                 else -> {
                     assertFalse("$body 不应有重试入口", spec.hasRetryAction)
