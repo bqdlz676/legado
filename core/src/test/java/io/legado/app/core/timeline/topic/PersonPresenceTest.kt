@@ -39,16 +39,16 @@ class PersonPresenceTest {
         // 红点：未命中抛异常，或造空区间 / 空人物名占位，断言红。
         val presence = load()
         assertNull("未登记人物返 null", presence.presenceOf("路人甲", "罗贯中·三国演义"))
-        assertTrue("未知书人物返空表", presence.personsIn("不存在的书", 3).isEmpty())
+        assertEquals("未知书人物返空表", 0, presence.personsIn("不存在的书", 3).size)
     }
 
     /** 回目边界：0 与超出总回目 121 一律返空表。 */
     @Test
     fun `回目边界 零与一百二十一 返空表`() {
         val presence = load()
-        assertTrue("回目 0 越界返空表", presence.personsIn("罗贯中·三国演义", 0).isEmpty())
-        assertTrue("回目 121 越界返空表", presence.personsIn("罗贯中·三国演义", 121).isEmpty())
-        assertTrue("西游回目 121 越界返空表", presence.personsIn("吴承恩·西游记", 121).isEmpty())
+        assertEquals("回目 0 越界返空表", 0, presence.personsIn("罗贯中·三国演义", 0).size)
+        assertEquals("回目 121 越界返空表", 0, presence.personsIn("罗贯中·三国演义", 121).size)
+        assertEquals("西游回目 121 越界返空表", 0, presence.personsIn("吴承恩·西游记", 121).size)
     }
 
     /** 四块归一：西游 canonical 正名可查，回目区间收口到首末回。 */
@@ -93,8 +93,8 @@ class PersonPresenceTest {
     @Test
     fun `缺件降级 空表不崩`() {
         val presence = PersonPresence.fromText(null)
-        assertTrue(presence.bookKeys.isEmpty())
-        assertTrue(presence.personsIn("书", 1).isEmpty())
+        assertEquals(0, presence.bookKeys.size)
+        assertEquals(0, presence.personsIn("书", 1).size)
         assertNull(presence.presenceOf("人", "书"))
     }
 }

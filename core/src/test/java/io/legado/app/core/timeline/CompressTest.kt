@@ -26,7 +26,7 @@ class CompressTest {
     @Test
     fun `空输入出空簇不崩溃`() {
         val result = Clusterizer.cluster(emptyList(), 4.0)
-        assertTrue(result is Empty)
+        assertEquals(true, result is Empty)
         assertTrue((result as Empty).reason.isNotBlank())
     }
 
@@ -119,19 +119,19 @@ class CompressTest {
     fun `簇数上限非法判非法`() {
         val points = listOf(pt("a", 0.0))
         val base = Clusterizer.cluster(points, 1.0) as Success
-        assertTrue(ClusterBudget.enforce(base.clusters, 0, points) is Invalid)
+        assertEquals(true, ClusterBudget.enforce(base.clusters, 0, points) is Invalid)
     }
 
     @Test
     fun `重复id判非法`() {
         val result = Clusterizer.cluster(listOf(pt("a", 0.0), pt("a", 5.0)), 1.0)
-        assertTrue(result is Invalid)
+        assertEquals(true, result is Invalid)
         assertTrue((result as Invalid).badIds.contains("a"))
     }
 
     @Test
     fun `负间距门槛判非法`() {
         val result = Clusterizer.cluster(listOf(pt("a", 0.0)), -1.0)
-        assertTrue(result is Invalid)
+        assertEquals(true, result is Invalid)
     }
 }

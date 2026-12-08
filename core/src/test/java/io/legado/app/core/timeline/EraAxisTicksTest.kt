@@ -43,7 +43,7 @@ class EraAxisTicksTest {
     fun `正年区间成功出轴且起点终点落刻度`() {
         // 红点：成功分支被误判成缺年 / 冲突，或起点终点未强制落轴，下列断言会红。
         val result = axis(618, 907, 12, listOf(cover("唐", 618, 907)))
-        assertTrue(result is Success)
+        assertEquals(true, result is Success)
         val success = result as Success
         assertEquals(618, success.ticks.first().year)
         assertEquals(EraAxisTicks.TickRole.START, success.ticks.first().role)
@@ -56,7 +56,7 @@ class EraAxisTicksTest {
     fun `跨公元前后区间不含公元0年且两端落轴`() {
         // 红点：折算仍按带符号整数直算，-1 与 1 之间会多出 0 年刻度，本用例命中 0 即红。
         val result = axis(-1, 1, 3, listOf(cover("交界", -1, -1), cover("公元", 1, 1)))
-        assertTrue(result is Success)
+        assertEquals(true, result is Success)
         val ticks = (result as Success).ticks.map { it.year }
         assertTrue(ticks.contains(-1))
         assertTrue(ticks.contains(1))
@@ -94,7 +94,7 @@ class EraAxisTicksTest {
     fun `分段表未覆盖年份列出两段缺年缺口`() {
         // 红点：缺年被静默补段或缺口合并成一段，缺口数量 / 端点 / 年数断言会红。
         val result = axis(50, 300, 10, listOf(cover("中段", 100, 200)))
-        assertTrue(result is MissingYears)
+        assertEquals(true, result is MissingYears)
         val missing = result as MissingYears
         assertEquals(2, missing.gaps.size)
         assertEquals(50, missing.gaps[0].startYear)
@@ -112,7 +112,7 @@ class EraAxisTicksTest {
             cover("甲", 100, 200),
             cover("乙", 150, 250),
         ))
-        assertTrue(result is SegmentConflict)
+        assertEquals(true, result is SegmentConflict)
         val conflict = result as SegmentConflict
         assertEquals(1, conflict.conflicts.size)
         assertTrue(conflict.conflicts[0].names.contains("甲"))
@@ -125,7 +125,7 @@ class EraAxisTicksTest {
     fun `区间倒置落入区间非法态`() {
         // 红点：倒置区间被夹取成正区间继续出轴，类型断言即红。
         val result = axis(907, 618, 10, listOf(cover("唐", 618, 907)))
-        assertTrue(result is InvalidInterval)
+        assertEquals(true, result is InvalidInterval)
         assertTrue((result as InvalidInterval).reason.contains("倒置"))
     }
 
@@ -133,23 +133,23 @@ class EraAxisTicksTest {
     fun `起止年相同落入区间非法态`() {
         // 红点：单点区间被当成跨度 0 出一条刻度，类型断言即红。
         val result = axis(100, 100, 10, listOf(cover("单点", 100, 100)))
-        assertTrue(result is InvalidInterval)
+        assertEquals(true, result is InvalidInterval)
     }
 
     @Test
     fun `目标刻度数为零落入参数非法态`() {
         // 红点：≤0 目标数被当成默认值继续出轴，类型断言即红。
         val result = axis(1, 100, 0, listOf(cover("全段", 1, 100)))
-        assertTrue(result is InvalidParameter)
+        assertEquals(true, result is InvalidParameter)
     }
 
     @Test
     fun `目标刻度数超上限落入参数非法态`() {
         // 红点：>200 未被上限闸拦住而继续择优，类型断言即红。
         val over = axis(1, 100, 201, listOf(cover("全段", 1, 100)))
-        assertTrue(over is InvalidParameter)
+        assertEquals(true, over is InvalidParameter)
         val negative = axis(1, 100, -3, listOf(cover("全段", 1, 100)))
-        assertTrue(negative is InvalidParameter)
+        assertEquals(true, negative is InvalidParameter)
     }
 
     @Test
@@ -196,7 +196,7 @@ class EraAxisTicksTest {
     fun `空分段表整段判缺年不出空白成功态`() {
         // 红点：空表被静默当成全覆盖出轴，类型断言即红。
         val result = axis(100, 200, 10, emptyList())
-        assertTrue(result is MissingYears)
+        assertEquals(true, result is MissingYears)
         val missing = result as MissingYears
         assertEquals(1, missing.gaps.size)
         assertEquals(100, missing.gaps[0].startYear)
@@ -208,7 +208,7 @@ class EraAxisTicksTest {
     fun `段内边界倒置落入分段冲突态`() {
         // 红点：段内 start>end 未被结构闸检出，被当成正常区间参与重叠 / 覆盖计算即红。
         val result = axis(100, 200, 10, listOf(cover("倒段", 200, 100)))
-        assertTrue(result is SegmentConflict)
+        assertEquals(true, result is SegmentConflict)
         val conflict = result as SegmentConflict
         assertEquals(1, conflict.conflicts[0].names.size)
         assertEquals("倒段", conflict.conflicts[0].names[0])
@@ -219,7 +219,7 @@ class EraAxisTicksTest {
         // 红点：覆盖合并把衔接段误判成缺口，成功态 gaps 非空即红。
         val result = axis(100, 200, 10, listOf(cover("全段", 100, 200)))
         val success = result as Success
-        assertTrue(success.gaps.isEmpty())
+        assertEquals(0, success.gaps.size)
     }
 
     @Test
@@ -247,7 +247,7 @@ class EraAxisTicksTest {
             cover("前", -10, -1),
             cover("后", 1, 10),
         ))
-        assertTrue(result is Success)
-        assertTrue((result as Success).gaps.isEmpty())
+        assertEquals(true, result is Success)
+        assertEquals(0, (result as Success).gaps.size)
     }
 }

@@ -24,7 +24,7 @@ class MarxTableTest {
             ),
         )
         assertEquals(3, result.entries.size)
-        assertTrue(result.warnings.isEmpty())
+        assertEquals(0, result.warnings.size)
 
         val first = result.entries.first()
         assertEquals("1818-05-05", first.dateText)
@@ -40,8 +40,8 @@ class MarxTableTest {
     fun `空序列返回空条目与空告警不抛错`() {
         // 红点：空输入返 null 或抛异常，类型 / 空清单断言红。
         val result = MarxTable.parseLines(emptySequence())
-        assertTrue(result.entries.isEmpty())
-        assertTrue(result.warnings.isEmpty())
+        assertEquals(0, result.entries.size)
+        assertEquals(0, result.warnings.size)
     }
 
     @Test
@@ -56,7 +56,7 @@ class MarxTableTest {
             ),
         )
         assertEquals(1, result.entries.size)
-        assertTrue(result.warnings.isEmpty())
+        assertEquals(0, result.warnings.size)
         assertEquals("《莱茵报》主编", result.entries.first().event)
     }
 
