@@ -105,4 +105,12 @@ class FolioComposerTest {
         val sheet = FolioComposer.compose(spec(3), title = "诗经", nowMs = 290)
         assertEquals(290, sheet.recordedAtMs)
     }
+
+    @Test
+    fun `negative total pages rejected invalid`() {
+        val sheet = FolioComposer.compose(spec(-2), title = "诗经", nowMs = 300)
+        assertTrue(sheet.invalid)
+        assertTrue(sheet.marks.isEmpty())
+        assertEquals(300, sheet.recordedAtMs)
+    }
 }

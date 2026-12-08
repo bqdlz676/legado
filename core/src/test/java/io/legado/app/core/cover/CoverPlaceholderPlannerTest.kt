@@ -167,6 +167,18 @@ class CoverPlaceholderPlannerTest {
         assertEquals(0, (result as InvalidCell).cellHeight)
     }
 
+    @Test
+    fun negativeCellWidthIsInvalidCell() {
+        val result = plan("史记", width = -8, height = 160)
+        assertTrue(result is InvalidCell)
+        assertEquals(-8, (result as InvalidCell).cellWidth)
+    }
+
+    @Test
+    fun nullTitleIsUnusable() {
+        assertTrue(plan(null) is UnusableTitle)
+    }
+
     /** 极端瘦长格（1:10）：仍成立裁决，强制竖排并在依据码里打标。 */
     @Test
     fun extremeAspectRatioForcesVertical() {
