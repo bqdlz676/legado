@@ -128,6 +128,31 @@ class CocoonBoilHostTest {
         assertEquals(2, stats.total)
     }
 
+    @Test
+    fun `纯温度列表工厂 主路径保留批次号与温度顺序`() {
+        val model = CocoonBoilModel.fromTemperatures("b1", listOf(24.0, 60.0, 85.0, 95.0, 101.0))
+        assertEquals("b1", model.batchId)
+        assertEquals(5, model.samples.size)
+        assertEquals("", model.samples[0].timeLabel)
+        assertEquals(101.0, model.samples[4].temperature, 1e-9)
+        assertEquals(listOf(24.0, 60.0, 85.0, 95.0, 101.0), model.temperatures)
+    }
+
+    @Test
+    fun `纯温度列表工厂 空列表返回空模型不抛异常`() {
+        val model = CocoonBoilModel.fromTemperatures("b0", emptyList())
+        assertTrue(model.samples.isEmpty())
+        assertTrue(model.temperatures.isEmpty())
+    }
+
+    @Test
+    fun `纯温度列表工厂 单点温度逐字相等`() {
+        val model = CocoonBoilModel.fromTemperatures("b2", listOf(85.5))
+        assertEquals(1, model.samples.size)
+        assertEquals(85.5, model.samples[0].temperature, 1e-9)
+        assertEquals("", model.samples[0].timeLabel)
+    }
+
     private fun stagesAllZero(stats: CocoonBoilStats): Boolean =
         stats.stages.all { it.count == 0 }
 }

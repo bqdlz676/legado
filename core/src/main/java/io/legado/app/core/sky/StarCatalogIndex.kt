@@ -277,6 +277,32 @@ class CatalogIndex internal constructor(
     fun query(
         centerRaDeg: Double, centerDecDeg: Double, fovDeg: Double, magLimit: Double,
     ): StarCatalogIndex.QueryVerdict {
+        validateQueryWindow(centerRaDeg, centerDecDeg, fovDeg)?.let { return it }
+        val centerRa = StarCatalogIndex.wrapRa(centerRaDeg)
+        val half = fovDeg / 2.0
+        val decLo = (centerDecDeg - half).coerceIn(-90.0, 90.0)
+        val decHi = (centerDecDeg + half).coerceIn(-90.0, 90.0)
+        val scanned = scannedBuckets(centerRa, half, decLo, decHi)
+        val (matched, matchedBuckets) = matchIn(scanned, centerRa, decLo, decHi, half, magLimit)
+
+        matched.sortWith(compareBy({ it.magnitude }, { it.id }))
+        return StarCatalogIndex.QueryVerdict.Hit(
+            StarCatalogIndex.QueryResult(
+                entries = matched,
+                scannedBuckets = scanned.size,
+                matchedBuckets = matchedBuckets.size,
+            ),
+        )
+    }
+
+    /**
+     * 窗口入参校验：非有限值 / 赤纬越界 / 视场角越界任一不合法即带回对应 [QueryVerdict.InvalidWindow]，
+     * 合法返 null。单独成函数是为把三段早退判定从查询主流程剥离，缩小主方法的数据流图，
+     * 便于 codegen 分函数做数据流分析；校验顺序与文案口径与原内联实现逐字一致。
+     */
+    private fun validateQueryWindow(
+        centerRaDeg: Double, centerDecDeg: Double, fovDeg: Double,
+    ): StarCatalogIndex.QueryVerdict.InvalidWindow? {
         if (!centerRaDeg.isFinite() || !centerDecDeg.isFinite() || !fovDeg.isFinite()) {
             return StarCatalogIndex.QueryVerdict.InvalidWindow("窗口中心坐标与视场角必须为有限值")
         }
@@ -290,10 +316,16 @@ class CatalogIndex internal constructor(
                 "视场角 ${fovDeg} 越界，合法区间 [0, 180]",
             )
         }
-        val centerRa = StarCatalogIndex.wrapRa(centerRaDeg)
-        val half = fovDeg / 2.0
-        val decLo = (centerDecDeg - half).coerceIn(-90.0, 90.0)
-        val decHi = (centerDecDeg + half).coerceIn(-90.0, 90.0)
+        return null
+    }
+
+    /**
+     * 枚举窗口相交桶：按赤纬带区间 × 赤经扇区序列展开桶号，带号外层、扇区内层，遍历顺序与原内联实现一致。
+     * 单独成函数是为把桶枚举循环移出查询主流程；本步只产出待遍历桶表，不做星点精筛。
+     */
+    private fun scannedBuckets(
+        centerRa: Double, half: Double, decLo: Double, decHi: Double,
+    ): List<StarCatalogIndex.BucketId> {
         val bandLo = StarCatalogIndex.bandOf(decLo, decBands)
         val bandHi = StarCatalogIndex.bandOf(decHi, decBands)
         val scanned = mutableListOf<StarCatalogIndex.BucketId>()
@@ -302,6 +334,17 @@ class CatalogIndex internal constructor(
                 scanned += StarCatalogIndex.BucketId(band, sector)
             }
         }
+        return scanned
+    }
+
+    /**
+     * 桶内精筛：遍历待查桶，按星等上限、赤纬带区间、赤经圆周差逐条过滤，带回命中条目与实际命中桶集合。
+     * 单独成函数是为把精筛双循环从查询主流程剥离；过滤条件、桶集合去重语义与原内联实现一致。
+     */
+    private fun matchIn(
+        scanned: List<StarCatalogIndex.BucketId>,
+        centerRa: Double, decLo: Double, decHi: Double, half: Double, magLimit: Double,
+    ): Pair<List<StarCatalogIndex.QueryEntry>, Set<StarCatalogIndex.BucketId>> {
         val matched = mutableListOf<StarCatalogIndex.QueryEntry>()
         val matchedBuckets = HashSet<StarCatalogIndex.BucketId>()
         for (bucketId in scanned) {
@@ -314,15 +357,7 @@ class CatalogIndex internal constructor(
                 matchedBuckets += bucketId
             }
         }
-
-        matched.sortWith(compareBy({ it.magnitude }, { it.id }))
-        return StarCatalogIndex.QueryVerdict.Hit(
-            StarCatalogIndex.QueryResult(
-                entries = matched.toList(),
-                scannedBuckets = scanned.size,
-                matchedBuckets = matchedBuckets.size,
-            ),
-        )
+        return matched.toList() to matchedBuckets
     }
     /**
      * 选层：按目标星等与请求口径给出应载层与应载条数；金字塔层落空或目标深于深度上限时

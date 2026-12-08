@@ -327,4 +327,80 @@ class StarCatalogIndexTest {
         val r2 = asHit(buildIndex(rows).query(100.0, 20.0, 30.0, 11.5))
         assertEquals(r1.entries.map { it.id }, r2.entries.map { it.id })
     }
+
+    // ─────────────────────────── query 四态边界（补契约） ───────────────────────────
+
+    /** InvalidWindow：中心赤经 NaN，有限值文案逐字匹配。 */
+    @Test
+    fun invalidWindowWhenCenterRaIsNaN() {
+        val index = buildIndex(listOf(star("a")))
+        val verdict = index.query(Double.NaN, 0.0, 10.0, 6.0)
+        assertTrue(verdict is QueryVerdict.InvalidWindow)
+        assertEquals(
+            "窗口中心坐标与视场角必须为有限值",
+            (verdict as QueryVerdict.InvalidWindow).reason,
+        )
+    }
+
+    /** InvalidWindow：中心赤纬 91.0 越界，文案以「中心赤纬 91.0 越界」开头。 */
+    @Test
+    fun invalidWindowWhenCenterDecOutOfRange() {
+        val index = buildIndex(listOf(star("a")))
+        val verdict = index.query(0.0, 91.0, 10.0, 6.0)
+        assertTrue(verdict is QueryVerdict.InvalidWindow)
+        assertTrue(
+            (verdict as QueryVerdict.InvalidWindow).reason.startsWith("中心赤纬 91.0 越界"),
+        )
+    }
+
+    /** InvalidWindow：视场角 181.0 越界，文案以「视场角 181.0 越界」开头。 */
+    @Test
+    fun invalidWindowWhenFovOutOfRange() {
+        val index = buildIndex(listOf(star("a")))
+        val verdict = index.query(0.0, 0.0, 181.0, 6.0)
+        assertTrue(verdict is QueryVerdict.InvalidWindow)
+        assertTrue(
+            (verdict as QueryVerdict.InvalidWindow).reason.startsWith("视场角 181.0 越界"),
+        )
+    }
+
+    /** 正常命中：3 星小索引，10° 窗口只落中心 1 颗；命中桶 1、粗筛桶 ≥1。 */
+    @Test
+    fun queryHitsSingleStarWithinTenDegreeWindow() {
+        val index = buildIndex(
+            listOf(
+                star("target", ra = 100.0, dec = 20.0, mag = 3.0),
+                star("farRa", ra = 200.0, dec = 20.0, mag = 3.0),
+                star("farDec", ra = 100.0, dec = 60.0, mag = 3.0),
+            ),
+        )
+        val result = asHit(index.query(100.0, 20.0, 10.0, 6.0))
+        assertEquals(1, result.entries.size)
+        assertEquals("target", result.entries[0].id)
+        assertTrue(result.scannedBuckets >= 1)
+        assertEquals(1, result.matchedBuckets)
+    }
+
+    /** 空命中：magLimit 压到比所有星等更暗，落 Hit 空表（非 Empty 态），命中桶 0。 */
+    @Test
+    fun queryEmptyHitWhenMagLimitDarkerThanAllStars() {
+        val index = buildIndex(
+            listOf(
+                star("m1", ra = 100.0, dec = 20.0, mag = 2.0),
+                star("m2", ra = 101.0, dec = 20.0, mag = 3.0),
+                star("m3", ra = 100.0, dec = 21.0, mag = 4.0),
+            ),
+        )
+        val result = asHit(index.query(100.0, 20.0, 30.0, -1.0))
+        assertTrue(result.entries.isEmpty())
+        assertEquals(0, result.matchedBuckets)
+    }
+
+    /** 视场 0 退化：点定位不抛异常，粗筛桶 ≥1。 */
+    @Test
+    fun zeroFovPointQueryScansAtLeastOneBucket() {
+        val index = buildIndex(listOf(star("center", ra = 100.0, dec = 20.0, mag = 3.0)))
+        val result = asHit(index.query(100.0, 20.0, 0.0, 6.0))
+        assertTrue(result.scannedBuckets >= 1)
+    }
 }

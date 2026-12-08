@@ -8,7 +8,7 @@ import kotlin.math.sin
  * 墨爆粒子发射器：纯 Kotlin 物理积分，零 Compose 依赖，可在纯 JVM 单测复算。
  *
  * 物理约定（全部与帧率无关，以秒为 dt 积分）：
- *  - 重力：vy 每帧叠加 `0.6f * dt`；
+ *  - 重力：vy 每帧叠加 `GRAVITY * dt`（半隐式欧拉：先更新速度，再用新速度积分位置）；
  *  - 阻尼：速度乘 0.985f，按 60fps 基准折算成 dt 指数，掉帧 / 高刷屏上衰减幅度一致；
  *  - 寿命到即回收槽位，交还环形缓冲复用；
  *  - 方向、速度、寿命、尺寸全部由传入 seed 的整数哈希派生，禁止 Random。
@@ -76,8 +76,8 @@ class ParticleEmitter(val capacity: Int) {
             val nextVx = p.vx * damp
             val nextVy = (p.vy + gravity) * damp
             pool[i] = p.copy(
-                x = p.x + p.vx * dt,
-                y = p.y + p.vy * dt,
+                x = p.x + nextVx * dt,
+                y = p.y + nextVy * dt,
                 vx = nextVx,
                 vy = nextVy,
                 life = life,
@@ -98,10 +98,10 @@ class ParticleEmitter(val capacity: Int) {
 
     private companion object {
         const val DAMP_BASE = 0.985f
-        const val GRAVITY = 0.6f
+        const val GRAVITY = 120f
         val TWO_PI = (PI * 2f).toFloat()
 
-        /** 整数哈希归一化到 0f..1f；纯位运算，不碰 Random。 */
+        /** 整数哈希归一化到 0f..1f；纯位运算，不碰 Random。种子在两轮雪崩后再折回槽位输出，保证相邻种子逐槽位可分，同种子同次序结果不变。 */
         fun hash01(seed: Int, salt: Int): Float {
             var h = seed * 31 + salt * 17
             h = h xor (h ushr 16)
@@ -109,6 +109,8 @@ class ParticleEmitter(val capacity: Int) {
             h = h xor (h ushr 13)
             h *= 0x27d4eb2d
             h = h xor (h ushr 16)
+            h = h + seed * 131 + salt
+            h = h xor (h ushr 15)
             return (h and 0x7FFFFFFF).toFloat() / 2147483647f
         }
     }
