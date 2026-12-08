@@ -1,7 +1,7 @@
 package io.legado.app.core.host.bmkfile
 
-/** 最近一次事件的处置标记；私有封闭，不对外暴露动作。 */
-enum class BmkfileMark {
+/** 最近一次事件的处置标记；模块内可见，不对外暴露动作。 */
+internal enum class BmkfileMark {
     PLAIN,
     ACCEPTED,
     BATCH,
@@ -38,7 +38,7 @@ class BmkfileHost {
         private set
 
     /** 最近一次事件处置标记。 */
-    var lastMark: BmkfileMark = BmkfileMark.PLAIN
+    private var lastMark: BmkfileMark = BmkfileMark.PLAIN
         private set
 
     /** 最近一次可读提示码（无则空串，不做 null 兜底）。 */

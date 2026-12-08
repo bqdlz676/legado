@@ -1,7 +1,7 @@
 package io.legado.app.core.host.typeline2
 
-/** 最近一次事件的处置标记；私有封闭，不对外暴露动作。 */
-private enum class Typeline2Mark {
+/** 最近一次事件的处置标记；模块内可见，不对外暴露动作。 */
+internal enum class Typeline2Mark {
     PLAIN,
     OK,
     DEGRADED,

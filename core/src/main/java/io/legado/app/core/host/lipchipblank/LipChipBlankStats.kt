@@ -42,7 +42,7 @@ object LipChipBlankStats {
         val recovered = blanks.count { LipChipBlankHost.isRecovered(it) }
         val counts: MutableMap<BlankCase, Int> = emptyCounts().toMutableMap()
         blanks.forEach { counts[it.caseCode] = (counts[it.caseCode] ?: 0) + 1 }
-        val distinct = counts.count<BlankCase, Int> { it.value > 0 }
+        val distinct = counts.count { it.value > 0 }
         return LipChipBlankStatsSummary(
             totalCount = total,
             recoveredCount = recovered,

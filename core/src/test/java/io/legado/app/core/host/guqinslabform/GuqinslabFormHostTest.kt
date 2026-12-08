@@ -1,6 +1,5 @@
 package io.legado.app.core.host.guqinslabform
 
-import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.Companion.*
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -51,40 +50,40 @@ class GuqinslabFormHostTest {
     fun `非有限值返回失败码1001`() {
         val state = host.resolve(spec(Double.NaN, 20.0, 6.0))
         assertTrue(state is GuqinslabFormState.Failed)
-        assertEquals(CODE_NONFINITE, (state as GuqinslabFormState.Failed).errorCode)
+        assertEquals(GuqinslabFormMeasure.CODE_NONFINITE, (state as GuqinslabFormState.Failed).errorCode)
     }
 
     @Test
     fun `负面板厚返回失败码1002`() {
         val state = host.resolve(spec(120.0, 20.0, -2.0))
         assertTrue(state is GuqinslabFormState.Failed)
-        assertEquals(CODE_NEGATIVE, (state as GuqinslabFormState.Failed).errorCode)
+        assertEquals(GuqinslabFormMeasure.CODE_NEGATIVE, (state as GuqinslabFormState.Failed).errorCode)
     }
 
     @Test
     fun `零琴长返回失败码1003`() {
         val state = host.resolve(spec(0.0, 20.0, 6.0))
         assertTrue(state is GuqinslabFormState.Failed)
-        assertEquals(CODE_ZERO_LENGTH, (state as GuqinslabFormState.Failed).errorCode)
+        assertEquals(GuqinslabFormMeasure.CODE_ZERO_LENGTH, (state as GuqinslabFormState.Failed).errorCode)
     }
 
     @Test
     fun `琴长超上限返回失败码1004`() {
         val state = host.resolve(spec(150.0, 20.0, 6.0))
         assertTrue(state is GuqinslabFormState.Failed)
-        assertEquals(CODE_OUT_OF_BOUNDS, (state as GuqinslabFormState.Failed).errorCode)
+        assertEquals(GuqinslabFormMeasure.CODE_OUT_OF_BOUNDS, (state as GuqinslabFormState.Failed).errorCode)
     }
 
     @Test
     fun `肩宽过窄返回失败码1004`() {
         val state = host.resolve(spec(120.0, 5.0, 6.0))
-        assertEquals(CODE_OUT_OF_BOUNDS, (state as GuqinslabFormState.Failed).errorCode)
+        assertEquals(GuqinslabFormMeasure.CODE_OUT_OF_BOUNDS, (state as GuqinslabFormState.Failed).errorCode)
     }
 
     @Test
     fun `板厚超上限返回失败码1004`() {
         val state = host.resolve(spec(120.0, 20.0, 20.0))
-        assertEquals(CODE_OUT_OF_BOUNDS, (state as GuqinslabFormState.Failed).errorCode)
+        assertEquals(GuqinslabFormMeasure.CODE_OUT_OF_BOUNDS, (state as GuqinslabFormState.Failed).errorCode)
     }
 
     @Test
@@ -121,7 +120,7 @@ class GuqinslabFormHostTest {
     fun `统计按通过失败分流计数`() {
         val stats = GuqinslabFormStats()
         stats.add(measureOf(host.resolve(spec(120.0, 20.0, 6.0)))!!)
-        stats.add(GuqinslabFormMeasure.Empty.copy(errorCode = CODE_OUT_OF_BOUNDS, message = "越界"))
+        stats.add(GuqinslabFormMeasure.Empty.copy(errorCode = GuqinslabFormMeasure.CODE_OUT_OF_BOUNDS, message = "越界"))
         val snapshot = stats.snapshot()
         assertEquals(2, snapshot.totalCount)
         assertEquals(1, snapshot.readyCount)
