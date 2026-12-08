@@ -4,7 +4,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -57,7 +56,7 @@ class VerticalMeasureCacheTest {
         cache.putRect(cell(0))
         cache.putRect(cell(1))
 
-        assertTrue(cache.coversRects(2))
+        assertEquals(true, cache.coversRects(2))
         assertFalse(cache.coversRects(3))
     }
 

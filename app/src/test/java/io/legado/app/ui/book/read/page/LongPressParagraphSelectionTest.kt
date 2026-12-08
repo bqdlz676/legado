@@ -5,6 +5,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 落文 · 长按段落选区纯函数与源码接线契约单测（纯 JVM）。
+ *
+ * 纯函数侧：可见页边界段落区间、可选段落区间、首段选中列索引；
+ * 接线侧：偏好键 / AppConfig / 配置 xml 与 ReadView 装配段的字面量仍在对应位置。
+ */
 class LongPressParagraphSelectionTest {
 
     @Test

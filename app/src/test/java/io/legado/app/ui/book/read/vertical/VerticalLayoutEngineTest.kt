@@ -104,7 +104,7 @@ class VerticalLayoutEngineTest {
         val text = "城濮之战晋师败楚".repeat(80)
         val first = engine.layout(text, W, H)
 
-        assertTrue("长文应翻页", engine.canNext)
+        assertEquals(true, engine.canNext)
         assertEquals(0, first.pageIndex)
 
         var page = first
@@ -130,7 +130,7 @@ class VerticalLayoutEngineTest {
         val engine = newEngine()
         val page = engine.layout("", W, H)
 
-        assertTrue(page.columns.isEmpty())
+        assertEquals(emptyList<Column>(), page.columns)
         assertEquals(0f, page.progress, 1e-6f)
         assertNull(engine.hitTest(540f, 960f))
         // 空白页下翻页分区仍然可用。
@@ -257,15 +257,15 @@ class VerticalLayoutEngineTest {
         assertFalse("首次排版应为冷排版", engine.lastLayoutReusedCache)
 
         val second = engine.layout(text, W, H)
-        assertTrue("同尺寸重排应复用字位缓存", engine.lastLayoutReusedCache)
-        assertTrue(second.columns.isNotEmpty())
+        assertEquals(true, engine.lastLayoutReusedCache)
+        assertFalse(second.columns.isEmpty())
 
         engine.invalidateCache()
         assertNull(engine.currentPage)
         assertFalse(engine.lastLayoutReusedCache)
 
         val third = engine.layout(text, W, H)
-        assertTrue(third.columns.isNotEmpty())
+        assertFalse(third.columns.isEmpty())
         assertFalse("清缓存后再次排版应为冷排版", engine.lastLayoutReusedCache)
     }
 
@@ -300,8 +300,8 @@ class VerticalLayoutEngineTest {
         assertEquals(CharKind.PUNCT, VerticalCharClassifier.classify('，'))
         assertEquals(CharKind.SPACE, VerticalCharClassifier.classify(' '))
 
-        assertTrue(VerticalCharClassifier.isInlineScript(CharKind.LATIN))
-        assertTrue(VerticalCharClassifier.isInlineScript(CharKind.DIGIT))
+        assertEquals(true, VerticalCharClassifier.isInlineScript(CharKind.LATIN))
+        assertEquals(true, VerticalCharClassifier.isInlineScript(CharKind.DIGIT))
         assertFalse(VerticalCharClassifier.isInlineScript(CharKind.CJK))
     }
 
@@ -319,10 +319,10 @@ class VerticalLayoutEngineTest {
         assertTrue(byChar.containsKey('年'))
 
         // 拉丁/数字/年份 90° 侧排；CJK 正立。
-        assertTrue(byChar.getValue('A').rotated)
-        assertTrue(byChar.getValue('B').rotated)
-        assertTrue(byChar.getValue('1').rotated)
-        assertTrue(byChar.getValue('9').rotated)
+        assertEquals(true, byChar.getValue('A').rotated)
+        assertEquals(true, byChar.getValue('B').rotated)
+        assertEquals(true, byChar.getValue('1').rotated)
+        assertEquals(true, byChar.getValue('9').rotated)
         assertFalse(byChar.getValue('年').rotated)
     }
 }
