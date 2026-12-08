@@ -188,4 +188,61 @@ class LoomStepHostTest {
         assertTrue(state is LoomStepState.Ready)
         assertEquals(2, readyStats(state).counts[0])
     }
+
+    @Test
+    fun `extremes and mean reflect sampled sequence`() {
+        val stats = readyStats(host().resolve(model(100.0, 300.0, 600.0, 900.0, 1200.0)))
+        assertEquals(100.0, stats.minTemp, 1e-9)
+        assertEquals(1200.0, stats.maxTemp, 1e-9)
+        assertEquals(620.0, stats.meanTemp, 1e-9)
+    }
+
+    @Test
+    fun `band max echoes highest temperature inside each band`() {
+        val stats = readyStats(host().resolve(model(100.0, 300.0, 600.0, 900.0, 1200.0)))
+        assertEquals(100.0, stats.bandMaxes[0], 1e-9)
+        assertEquals(300.0, stats.bandMaxes[1], 1e-9)
+        assertEquals(600.0, stats.bandMaxes[2], 1e-9)
+        assertEquals(900.0, stats.bandMaxes[3], 1e-9)
+        assertEquals(1200.0, stats.bandMaxes[4], 1e-9)
+    }
+
+    @Test
+    fun `single point records missed bands`() {
+        val stats = readyStats(host().resolve(model(650.0)))
+        assertEquals(listOf(0, 1, 3, 4), stats.missedBands)
+        assertEquals(listOf("还原"), stats.coveredLabels)
+    }
+
+    @Test
+    fun `band spans follow fixed boundaries`() {
+        val h = host()
+        assertEquals(200.0 - LoomStepStats.MIN_TEMP, h.spanOf(0), 1e-9)
+        assertEquals(300.0, h.spanOf(1), 1e-9)
+        assertEquals(300.0, h.spanOf(2), 1e-9)
+        assertEquals(200.0, h.spanOf(3), 1e-9)
+        assertEquals(800.0, h.spanOf(4), 1e-9)
+    }
+
+    @Test
+    fun `label lookup falls back and label list copied`() {
+        val h = host()
+        assertEquals("冷却", h.labelOf(9))
+        assertEquals(5, h.allLabels().size)
+        assertEquals(4, h.boundaryCount())
+    }
+
+    @Test
+    fun `descending sequence flags descending not ascending`() {
+        val stats = readyStats(host().resolve(model(1200.0, 900.0, 600.0, 300.0, 100.0)))
+        assertFalse(stats.ascending)
+        assertTrue(stats.descending)
+    }
+
+    @Test
+    fun `longest run recorded by band and length`() {
+        val stats = readyStats(host().resolve(model(100.0, 300.0, 600.0, 900.0, 1200.0)))
+        assertEquals(1, stats.longestRunLength)
+        assertEquals(0, stats.longestRunBand)
+    }
 }

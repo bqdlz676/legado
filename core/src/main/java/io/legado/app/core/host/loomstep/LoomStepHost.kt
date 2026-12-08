@@ -12,7 +12,11 @@ package io.legado.app.core.host.loomstep
  */
 class LoomStepHost {
 
-    /** 依据模型输入落段计数，返回三态之一；非法入参以错误码收口。 */
+    /**
+     * 依据模型输入落段计数，返回三态之一；非法入参以错误码收口。
+     * 为什么校验、落段与统计收口在本入口：空序列/非有限值/越下限只在此处按固定顺序拦下，
+     * 边界归属与平局归左口径不向外放开，外部不就地改温度序列，保证同一序列重复解析结论一致。
+     */
     fun resolve(model: LoomStepModel): LoomStepState {
         val temperatures = model.temperatures
 
