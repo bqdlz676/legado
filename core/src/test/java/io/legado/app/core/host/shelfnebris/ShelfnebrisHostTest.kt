@@ -157,4 +157,24 @@ class ShelfnebrisHostTest {
         h.dispatch(ShelfnebrisEvent.SetTan(10))
         assertEquals(0, h.stats.clampedCount)
     }
+
+    // 主路径：皮张厚度等于下限 0.5mm 不钳制，回读规格值，标记 PLAIN，不计 clamped。
+    @Test
+    fun `hide equal lower bound clamps neither`() {
+        val h = ShelfnebrisHost()
+        h.dispatch(ShelfnebrisEvent.SetHide(0.5f))
+        assertEquals(0.5f, h.state.spec.hideThicknessMm, 1e-6f)
+        assertEquals(ShelfnebrisMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：鞣制轮次等于上限 10 不钳制，回读轮次，不计 clamped。
+    @Test
+    fun `tan equal upper bound clamps neither`() {
+        val h = ShelfnebrisHost()
+        h.dispatch(ShelfnebrisEvent.SetHide(5f))
+        h.dispatch(ShelfnebrisEvent.SetTan(10))
+        assertEquals(10, h.state.spec.tanningRounds)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

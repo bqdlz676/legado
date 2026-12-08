@@ -152,4 +152,24 @@ class ShelfnarthexHostTest {
         val emptySnap = ShelfnarthexStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：门数等于下限 1 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `doors equal lower bound clamps neither`() {
+        val h = ShelfnarthexHost()
+        h.dispatch(NarthexEvent.SetDoors(1))
+        assertEquals(1, h.state.spec.doors)
+        assertEquals(ShelfnarthexMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：廊宽等于上限 3000mm 不钳制，不计 clamped。
+    @Test
+    fun `porch equal upper bound clamps neither`() {
+        val h = ShelfnarthexHost()
+        h.dispatch(NarthexEvent.SetDoors(3))
+        h.dispatch(NarthexEvent.SetPorch(3000))
+        assertEquals(3000, h.state.spec.porchMm)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

@@ -152,4 +152,24 @@ class ShelfmutulusHostTest {
         val emptySnap = ShelfmutulusStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：块长等于下限 30mm 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `block equal lower bound clamps neither`() {
+        val h = ShelfmutulusHost()
+        h.dispatch(MutulusEvent.SetBlock(30))
+        assertEquals(30, h.state.spec.blockMm)
+        assertEquals(MutulusMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：栓数等于上限 4 不钳制，不计 clamped。
+    @Test
+    fun `pegs equal upper bound clamps neither`() {
+        val h = ShelfmutulusHost()
+        h.dispatch(MutulusEvent.SetBlock(120))
+        h.dispatch(MutulusEvent.SetPegs(4))
+        assertEquals(4, h.state.spec.pegs)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }
