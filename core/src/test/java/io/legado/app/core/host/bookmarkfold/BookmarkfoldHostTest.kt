@@ -150,7 +150,8 @@ class BookmarkfoldHostTest {
         val h = host()
         h.dispatch(FoldEvent.DataReady(listOf(mark("c", 2, 40), mark("a", 0, 30), mark("b", 0, 10))))
         val order = h.state.groups.map { it.chapterIndex to it.anchorOffset }
-        assertEquals(listOf(0 to 10, 0 to 30, 2 to 40), order)
+        // threshold=120，章内 offset 差 20 < 120 并入同一组，锚点取最早 offset=10（Host:119-141, :163），故 (0,30) 为组成员、不独立成组
+        assertEquals(listOf(0 to 10, 2 to 40), order)
     }
 
     @Test

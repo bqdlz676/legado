@@ -66,7 +66,8 @@ class BookinlayHostTest {
         h.dispatch(BookinlayEvent.SetWidth(300f))
         assertEquals(200f, h.state.spec.widthMm, 0.0001f)
         assertEquals(12f, h.state.insetMm, 0.0001f)
-        assertEquals(1, h.stats.clampedCount)
+        // 钳位后 width=200 > COVER_WIDTH 120，先命中 oversize 分支，clamped 计数让位（BookinlayHost:130-137 if oversize 优先于 clamped）
+        assertEquals(0, h.stats.clampedCount)
     }
 
     @Test

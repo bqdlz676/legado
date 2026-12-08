@@ -203,7 +203,8 @@ class BookDetailPaneHostTest {
         assertEquals(DetailStage.Empty, h.stage)
         assertTrue(h.state.fields.isEmpty())
         assertNull(h.state.coverPath)
-        assertEquals(2, h.stats.eventTotal)
+        // dispatch 每事件 eventTotal+1（Host:53），DataReady + CopyField + Reset 共 3 事件
+        assertEquals(3, h.stats.eventTotal)
         assertEquals(1, h.stats.rejectedCount)
     }
 
