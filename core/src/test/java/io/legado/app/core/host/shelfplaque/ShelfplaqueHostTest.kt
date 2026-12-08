@@ -148,4 +148,24 @@ class ShelfplaqueHostTest {
         assertEquals(0, h.stats.rejectedCount)
         assertEquals(0, h.stats.successCount)
     }
+
+    // 主路径：书数等于下限 0 不钳制，牌宽取下限 64dp，不计 clamped。
+    @Test
+    fun `book count equal lower bound clamps neither`() {
+        val h = ShelfplaqueHost()
+        h.dispatch(ShelfplaqueEvent.DataReady(listOf(PlaqueSpec(group = "空架", bookCount = 0))))
+        assertEquals(0, h.state.spec.bookCount)
+        assertEquals(64f, h.state.plateWidthDp, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：书数等于上限 500 不钳制，牌宽取上限 184dp，不计 clamped。
+    @Test
+    fun `book count equal upper bound clamps neither`() {
+        val h = ShelfplaqueHost()
+        h.dispatch(ShelfplaqueEvent.DataReady(listOf(PlaqueSpec(group = "满架", bookCount = 500))))
+        assertEquals(500, h.state.spec.bookCount)
+        assertEquals(184f, h.state.plateWidthDp, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }
