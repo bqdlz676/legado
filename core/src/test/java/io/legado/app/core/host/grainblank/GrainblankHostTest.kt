@@ -161,4 +161,24 @@ class GrainblankHostTest {
         assertEquals(1, h.stats.eventTotal)
         assertEquals(GrainblankStage.Ready, h.stage)
     }
+
+    @Test
+    fun `占位完成非法分项计数回查`() {
+        val h = host()
+        h.inspect(wavelength = 0, pressure = 500, thickness = 300, nowMs = 0L)
+        h.inspect(wavelength = 120, pressure = 500, thickness = 300, nowMs = 0L)
+        h.inspect(wavelength = -1, pressure = 500, thickness = 300, nowMs = 0L)
+        assertEquals(3, h.stats.eventTotal)
+        assertEquals(1, h.stats.placeholderCount)
+        assertEquals(1, h.stats.finishedCount)
+        assertEquals(1, h.stats.invalidCount)
+    }
+
+    @Test
+    fun `负压力优先于负波长判非法`() {
+        val h = host()
+        h.inspect(wavelength = -1, pressure = -1, thickness = 300, nowMs = 0L)
+        assertEquals("negative-pressure", h.lastHint)
+        assertEquals(GrainblankStage.Failed, h.stage)
+    }
 }

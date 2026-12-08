@@ -171,4 +171,27 @@ class GrainpressHostTest {
         assertEquals(1, h.stats.eventTotal)
         assertEquals(GrainpressStage.Ready, h.stage)
     }
+
+    // 边界 · 凹深恰达纸厚一半判逼近透背，尚未透背。
+    @Test
+    fun `indent at half thickness enters danger band`() {
+        val h = host()
+        h.press(pressure = 500, thickness = 300, nowMs = 0L)
+        assertEquals(150, h.state.indentDepth)
+        assertFalse(h.state.pierced)
+        assertTrue(h.state.dangerBand)
+    }
+
+    @Test
+    fun `就绪逼近非法分项计数回查`() {
+        val h = host()
+        h.press(pressure = 400, thickness = 300, nowMs = 0L)
+        h.press(pressure = 600, thickness = 300, nowMs = 0L)
+        h.press(pressure = 1001, thickness = 300, nowMs = 0L)
+        assertEquals(3, h.stats.eventTotal)
+        assertEquals(1, h.stats.finishedCount)
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(1, h.stats.clampedCount)
+        assertEquals(1, h.stats.invalidCount)
+    }
 }
