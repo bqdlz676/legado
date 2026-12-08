@@ -1,7 +1,6 @@
 package io.legado.app.core.host.sieveform
 
 import kotlin.math.abs
-import kotlin.math.maxOf
 
 /** 筛框形制统计宿主：汇总一批形制结果的有效率、派生量均值/极值与档位分布。 */
 class SieveFrameStats {

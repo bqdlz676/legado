@@ -1,7 +1,5 @@
 package io.legado.app.core.host.tautweight
 
-import kotlin.math.minOf
-
 /**
  * 双权重排序宿主：校验条目、分段打分、排序截断、贡献分解，不读写外部资源。
  * 幂等约定：同一批条目与方案重复排序，名次与占比一致；nowMs 仅留痕，不参与打分。

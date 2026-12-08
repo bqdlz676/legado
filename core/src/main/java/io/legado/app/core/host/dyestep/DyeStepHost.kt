@@ -4,7 +4,6 @@ import io.legado.app.core.host.dyestep.DyeStepCode.ERR_NAN
 import io.legado.app.core.host.dyestep.DyeStepCode.ERR_NEGATIVE
 import io.legado.app.core.host.dyestep.DyeStepCode.OK
 import io.legado.app.core.host.dyestep.DyeStepCode.ERR_TOO_DEEP
-import kotlin.math.minOf
 
 /**
  * Host：染色深度落阶判定。

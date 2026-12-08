@@ -154,12 +154,13 @@ class KilnFormHost {
             meanRise < KilnFormStats.GENTLE_LIMIT -> KilnFormStats.BAND_GENTLE
             else -> KilnFormStats.BAND_FAST
         }
+        val firstTime = samples.first().timeMs
+        val lastTime = samples.last().timeMs
+
         // 峰值是否落在末端：末点即峰说明曲线一路冲到顶，保温与冷却段无从衔接。
         val peakIsTerminal = peakTimeMs == lastTime
 
         // 峰值偏移：峰值时刻减时间轴中点，折成秒；右偏为正，左偏为负。
-        val firstTime = samples.first().timeMs
-        val lastTime = samples.last().timeMs
         val midpointMs = (firstTime + lastTime) / 2.0
         val peakShiftSec = (peakTimeMs - midpointMs) / 1000.0
 

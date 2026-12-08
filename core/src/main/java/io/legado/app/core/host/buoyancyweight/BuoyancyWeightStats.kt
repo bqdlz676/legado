@@ -39,7 +39,7 @@ object BuoyancyWeightStatsHost {
         val totalPoles = all.sumOf { it.item.poleCount }
         val meanRatio = all.map { it.buoyRatio }.average()
         val meanPoles = if (all.isNotEmpty()) totalPoles.toDouble() / all.size else 0.0
-        val topId = all.firstOrNull()?.item.id ?: ""
+        val topId = all.firstOrNull()?.item?.id ?: ""
 
         return BuoyancyWeightStats(
             total = all.size,

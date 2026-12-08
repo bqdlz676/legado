@@ -1,7 +1,6 @@
 package io.legado.app.core.host.siftweight
 
 import kotlin.math.abs
-import kotlin.math.maxOf
 
 /** 双权重排序统计宿主：方案对比、名次漂移、贡献分解汇总与幂等复核。 */
 class SiftWeightStats {

@@ -1,7 +1,5 @@
 package io.legado.app.core.host.sinkweightblank
 
-import kotlin.math.maxOf
-
 /**
  * 兜底宿主：对六类异常输入逐条分类，并把非法值回填到安全区间。
  * 判定链顺序写死：全 NaN → 空网身 → 零网高 → 负网目 → 极巨 → 极微 → 正常。
