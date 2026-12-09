@@ -91,16 +91,21 @@ jobs:
       # 只做编译（不跑测试）：目标是拿到 kotlinc 的 e: 行，跑测试只会多花时间且同样红。
       # GitHub 默认 shell 是 bash -e，gradle 一红就整步 abort，后面的日志提取根本不会跑
       # （2026-12-09 首轮实测：fail fast，Extract/Publish 全 skipped）。所以这里显式 set +e 并 continue-on-error。
-      - name: Compile unit test sources (core + app)
+      # 为什么分两次 gradle 调用：in-process 编译器与 Gradle 共用同一片堆，
+      # 并行跑 core 与 app 两个大编译任务会把峰值翻倍（首轮实测就是 codegen OOM）。
+      # 串行两次调用，峰值只保留一份；--continue 用于同一模块内继续报错。
+      - name: Compile unit test sources (core then app)
         continue-on-error: true
         run: |
           set +e
           set -uo pipefail
-          ./gradlew :core:compileDebugUnitTestKotlin \
-                    :app:compileAppDebugUnitTestKotlin \
-                    :app:compileAppDebugUnitTestJavaWithJavac \
-                    --no-daemon --build-cache --continue --stacktrace > ci-compile.log 2>&1
-          echo "gradle_exit=$?" | tee -a ci-compile.log
+          echo "=== core:compileDebugUnitTestKotlin ===" > ci-compile.log
+          ./gradlew :core:compileDebugUnitTestKotlin --no-daemon --build-cache --continue --stacktrace >> ci-compile.log 2>&1
+          echo "core_exit=$?" >> ci-compile.log
+          echo "=== app:compileAppDebugUnitTestKotlin ===" >> ci-compile.log
+          ./gradlew :app:compileAppDebugUnitTestKotlin :app:compileAppDebugUnitTestJavaWithJavac \
+              --no-daemon --build-cache --continue --stacktrace --max-workers=1 >> ci-compile.log 2>&1
+          echo "app_exit=$?" >> ci-compile.log
           exit 0
 
       # 只留可读的部分：kotlinc 的 e: 行（含 文件:行:列 + 消息）、javac 的 error:、以及失败段。
