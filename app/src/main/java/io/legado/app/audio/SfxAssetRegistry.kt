@@ -175,4 +175,18 @@ object SfxAssetRegistry {
     /** 按键位查条目；未知键返回 null，由调用面走静默 no-op 降级。 */
     fun entryFor(assetKey: String): SfxAssetEntry? =
         ALL.firstOrNull { it.assetKey == assetKey }
+
+    /**
+     * 素材在 assets 下的相对路径解析（键位 `sfx.<suffix>` → `sfx/<suffix>.wav`）。
+     * 目录取键位前缀，文件名主干取后缀；不落 `res/raw`，避开被 ignoreAssetsPattern
+     * 排除的数据目录。键位非法（无前缀点号）返回 null，由播放链路走降级告警。
+     */
+    fun assetPath(assetKey: String): String? {
+        val dot = assetKey.indexOf('.')
+        if (dot <= 0 || dot == assetKey.length - 1) return null
+        val prefix = assetKey.substring(0, dot)
+        val suffix = assetKey.substring(dot + 1)
+        if (prefix != "sfx") return null
+        return "$prefix/$suffix.wav"
+    }
 }

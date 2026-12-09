@@ -13,8 +13,8 @@ package io.legado.app.audio
  * （docs/落文-模块契约索引.md:33）；本层不申请长持有音频焦点，不与 BGM / 朗读抢通道，
  * 不复用 ExoPlayer / MediaSession 队列。
  *
- * 占位期口径：真实音效资产未入库，预加载 / 播放全链路经可注入桩口收口；资产表缺失、
- * 键未登记、解码失败一律静默返回，不崩、不向 UI 抛异常、不日志刷屏。
+ * 降级口径：资产表缺失、键未登记、解码失败一律静默返回，不崩、不向 UI 抛异常；
+ * 降级原因经告警口逐条记录，生产侧接 AppLog，不靠静默 no-op 掩盖缺素材。
  */
 object InkSoundPool {
 
@@ -123,14 +123,16 @@ object InkSoundPool {
     }
 
     /**
-     * 预加载：占位期逐条登记占位 / 缺失告警，不触达真实解码；批 1 接 `R.raw` 资产后
-     * 在此逐条 `load` 并回填 [soundIds]（docs/落文-规格切片/切片-23-全App音效.md:44）。
+     * 预加载：按 [SfxAssetRegistry.assetPath] 逐条从 assets 解码入池并回填 [soundIds]；
+     * 路径缺失 / 解码失败逐条记降级告警，不崩、不向 UI 抛异常
+     * （docs/落文-规格切片/切片-23-全App音效.md:44）。
      */
     fun preload() {
         runCatching {
             for (entry in SfxAssetRegistry.ALL) {
                 if (entry.silent) continue
-                if (entry.isPlaceholder) {
+                val path = SfxAssetRegistry.assetPath(entry.assetKey)
+                if (path == null) {
                     warn("音效资产占位缺失，静默跳过: ${entry.assetKey}", null)
                     continue
                 }

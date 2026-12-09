@@ -17,6 +17,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import io.legado.app.audio.InkSoundPool
+import io.legado.app.audio.SfxAssetKeys
 import kotlinx.coroutines.flow.collectLatest
 
 /**
@@ -61,7 +63,11 @@ fun InkIconButton(
                 interactionSource = interactionSource,
                 indication = null, // 自绘墨触，禁用 ripple
                 enabled = enabled,
-                onClick = onClick,
+                onClick = {
+                    // D27 点按钮/图标：统一经 InkSoundPool 播木鱼单敲；开关闸门在池内收口。
+                    InkSoundPool.play(SfxAssetKeys.SFX_TAP_BUTTON)
+                    onClick()
+                },
             ),
     ) {
         androidx.compose.foundation.layout.Row(content = content)

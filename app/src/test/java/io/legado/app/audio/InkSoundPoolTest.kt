@@ -3,6 +3,7 @@ package io.legado.app.audio
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -15,7 +16,7 @@ import org.junit.Test
  * ② 两项静音键经 `play` 为安全 no-op，底层池零调用；
  * ③ 未知键 / 缺资产路径静默 no-op，不抛异常，告警链路逐条记录；
  * ④ 假工厂捕获 maxStreams 实参，断言并发上限 4 被真实设置；
- * ⑤ 占位期预加载不触达底层池解码，逐条记占位告警。
+ * ⑤ 预加载逐条解码 12 个可播键并回填 soundId，两项静音键跳过、不触达 load。
  */
 class InkSoundPoolTest {
 
@@ -155,7 +156,7 @@ class InkSoundPoolTest {
     }
 
     @Test
-    fun `预加载占位期逐条记占位告警，不触达底层池解码`() {
+    fun `预加载逐条解码可播键回填 soundId，静音键跳过且不记告警`() {
         val factory = FakeFactory()
         val sink = RecordingSink()
         InkSoundPool.bindFactory(factory)
@@ -163,10 +164,21 @@ class InkSoundPoolTest {
 
         InkSoundPool.preload()
 
-        assertEquals("占位条目不触达 load", 0, factory.pools.first().loadCount)
-        assertEquals(12, sink.messages.size)
-        assertTrue(sink.messages.all { it.contains("占位缺失") })
+        assertEquals("12 个可播键逐条触达 load", 12, factory.pools.first().loadCount)
+        assertEquals(
+            SfxAssetKeys.PLAYABLE,
+            factory.pools.first().loadedKeys,
+        )
+        assertEquals("落档素材齐备，不产生占位 / 解码降级告警", 0, sink.messages.size)
         assertTrue(sink.throwables.all { it == null })
+    }
+
+    @Test
+    fun `素材路径解析按键位前缀映射，非法键返回 null`() {
+        assertEquals("sfx/tap_button.wav", SfxAssetRegistry.assetPath(SfxAssetKeys.SFX_TAP_BUTTON))
+        assertNull(SfxAssetRegistry.assetPath("bgm.drum_bass"))
+        assertNull(SfxAssetRegistry.assetPath("sfx."))
+        assertNull(SfxAssetRegistry.assetPath("not_a_key"))
     }
 
     @Test

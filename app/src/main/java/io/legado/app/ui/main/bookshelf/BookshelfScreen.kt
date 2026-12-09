@@ -55,6 +55,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.audio.InkSoundPool
+import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.ui.components.rememberInkGesture
 import io.legado.app.ui.components.resolveEventsAllowed
 import io.legado.app.ui.components.compat.toVisualState
@@ -309,7 +311,11 @@ fun BookshelfScreen(
                 onOpenBook = onOpenBook,
                 onDeleteBook = onDeleteBook,
                 onImport = onImport,
-                onSearch = { searchState = ShelfSearch.open(searchState) },
+                onSearch = {
+                    // D27 长按放大镜出现：极轻玻璃嗡鸣；浮层收起为无声项，不挂关闭音。
+                    InkSoundPool.play(SfxAssetKeys.SFX_MAGNIFIER)
+                    searchState = ShelfSearch.open(searchState)
+                },
             )
 
             else -> ShelfGrid(
@@ -326,7 +332,11 @@ fun BookshelfScreen(
                 onImport = onImport,
                 onOpenBook = onOpenBook,
                 onDeleteBook = onDeleteBook,
-                onSearch = { searchState = ShelfSearch.open(searchState) },
+                onSearch = {
+                    // D27 长按放大镜出现：极轻玻璃嗡鸣；浮层收起为无声项，不挂关闭音。
+                    InkSoundPool.play(SfxAssetKeys.SFX_MAGNIFIER)
+                    searchState = ShelfSearch.open(searchState)
+                },
             )
         }
 

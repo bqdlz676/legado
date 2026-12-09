@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import io.legado.app.audio.InkSoundPool
+import io.legado.app.audio.SfxAssetKeys
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -129,6 +131,8 @@ fun ShelfBookCard(
     val droplets = remember(book.id) { ShelfParticles.seedInkDroplets(14) }
     LaunchedEffect(shattering) {
         if (shattering) {
+            // D27 删除：碎墨泼洒噪声 + 墨滴散落声，碎墨动画起手同步播。
+            InkSoundPool.play(SfxAssetKeys.SFX_DELETE)
             shatter.animateTo(
                 targetValue = 1f,
                 animationSpec = tween(ShelfTokens.SHATTER_MS.toInt()),

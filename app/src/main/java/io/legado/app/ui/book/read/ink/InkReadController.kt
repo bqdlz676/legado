@@ -8,6 +8,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.geometry.Rect
+import io.legado.app.audio.InkSoundPool
+import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.constant.PreferKey
 import io.legado.app.help.bubble.BubbleCandidate
 import io.legado.app.help.bubble.BubbleContent
@@ -270,6 +272,8 @@ class InkReadController(
     override fun turnPage(direction: EdgeDirection) {
         val e = engine ?: return
         if (pageView.isTurnAnimating()) return
+        // D27 翻页：宣纸轻擦两层声，动画起手即播；闸门 / 缺资产降级在池内收口。
+        InkSoundPool.play(SfxAssetKeys.SFX_PAGE_TURN)
         // 掀角动画自右下掀起；动画期间由 isPageAnimating 屏蔽新的翻页与气泡。
         pageView.startPageTurn(direction)
         // 页内翻页先走 ReadBook 页通道；章边界页通道落空后续接翻章通道。翻页状态真值在 ReadBook。
@@ -298,6 +302,8 @@ class InkReadController(
 
     override fun requestBubble(hit: CharHit) {
         // 点字墨爆：独立 100ms 字面冲击，挂在字心；与气泡 250ms 入场动画互不挂接。
+        // D27 气泡墨爆：浓墨落水闷响 + 金粉细碎响，随墨滴坠落同步起手。
+        InkSoundPool.play(SfxAssetKeys.SFX_BUBBLE_INK)
         val anchor = hit.anchor
         pageView.burstAt((anchor.left + anchor.right) / 2f, (anchor.top + anchor.bottom) / 2f)
 

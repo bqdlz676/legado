@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,6 +35,14 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import io.legado.app.audio.InkSoundPool
+import io.legado.app.audio.SfxAssetKeys
+import io.legado.app.help.audio.bgm.BgmController
+import io.legado.app.help.sim.CombatResolver
+import io.legado.app.help.sim.MoveRecord
+import io.legado.app.help.sim.TurnResult
 import io.legado.app.ui.map.sandbox.DemTerrainCache
 import io.legado.app.ui.map.sandbox.DemTerrainLoader
 import io.legado.app.ui.map.sandbox.TerrainElevation
@@ -87,6 +97,66 @@ fun ReplayScreenHost(
                 tick++
             }
         }
+    }
+
+    // ── D27 交战 / 渡口水波音效 + D26 推演 BGM 阶段喂入 ──
+    val scope = rememberCoroutineScope()
+    var lastClashCount by remember { mutableStateOf(0) }
+    var lastEncounterCount by remember { mutableStateOf(0) }
+    var lastComplete by remember { mutableStateOf(false) }
+    // 阶段判定只看列表空非空；占位记录不参与数值结算，仅满足 TurnResult 构造。
+    val dummyMove = remember {
+        MoveRecord("shell", "shell", "shell", "move",
+            doubleArrayOf(0.0, 0.0), doubleArrayOf(0.0, 0.0), "shell", "shell")
+    }
+    val dummyCombat = remember {
+        CombatResolver.CombatResult("shell", "shell", "shell", "shell", 0, 0,
+            doubleArrayOf(0.0, 0.0))
+    }
+
+    LaunchedEffect(activeDirector) {
+        // 绑定本方视角：胜负阶段按 OWN 侧胜负切胜 / 败曲。
+        activeDirector.campaign.sides.firstOrNull { it.role == SideRole.OWN }?.id
+            ?.let { BgmController.bindPlayerSide(it) }
+    }
+
+    SideEffect {
+        val d = activeDirector
+        // 新增交战效果：战鼓 + 铜镲短击；同步把 BGM 压到 duck 档，音效过后恢复。
+        if (d.clashes.size > lastClashCount) {
+            InkSoundPool.play(SfxAssetKeys.SFX_BATTLE_CLASH)
+            BgmController.duckBgm()
+            scope.launch {
+                delay(800)
+                BgmController.restoreBgm()
+            }
+        }
+        lastClashCount = d.clashes.size
+        // 新增遭遇环：渡口水浪轻拍，极轻。
+        if (d.encounters.size > lastEncounterCount) {
+            InkSoundPool.play(SfxAssetKeys.SFX_RIVER_CROSS)
+        }
+        lastEncounterCount = d.encounters.size
+
+        val complete = d.campaign.isComplete(d.turn)
+        if (complete) {
+            if (!lastComplete) BgmController.finale()
+        } else {
+            val moves = if (d.playing && d.turn > 0.0) listOf(dummyMove) else emptyList()
+            val encounters = if (d.clashes.isNotEmpty()) listOf(dummyCombat) else emptyList()
+            BgmController.checkPhase(
+                TurnResult(
+                    turn = d.turn.toInt().coerceAtLeast(0),
+                    moves = moves,
+                    encounters = encounters,
+                    highlights = emptyList(),
+                    events = emptyList(),
+                    notes = emptyList(),
+                    victory = null,
+                ),
+            )
+        }
+        lastComplete = complete
     }
 
     val campaign = activeDirector.campaign
