@@ -1,0 +1,5 @@
+{
+  "_note": "数据包发布台账。由 data_scripts/make_packs.py 依据 assets 里被排除的大语料生成：每个包一个 zip + sha256 + 成员清单。当前为空表示尚无已发布包，App 只用内置精选。",
+  "_schema": "packs[]: pack_id / tier(essential|standard|optional) / bytes / sha256 / member_paths / requires / min_core_version",
+  "packs": []
+}

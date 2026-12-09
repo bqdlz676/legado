@@ -43,7 +43,21 @@ android {
     // 未解台账整目录是开发期产物（164 MiB：域 tsv + 81.6 MB 总视图），
     // 运行时无人读取，打进 APK 只会平白撑爆包体；数据域正式表仍在包内。
     androidResources {
-        ignoreAssetsPattern = "_unresolved"
+        // 排除清单按「数据分层」而非「哪个文件大」来定，判据是这份数据在冷启动首屏是否必需：
+        //  - _unresolved / _archive：开发期台账与归档，运行时无人读取；
+        //  - books / map / people / dict / lexicon / poetry / reading / entity：大语料与索引，
+        //    合计约 5.3 GB（books 就 4.2 GB），改走按需安装的数据包（assets/data_packs/manifest.json 登记）；
+        //  - 大单人表（person_*、place*、en_dict、zh_ci）：同属可按需安装的词表域。
+        // 保留在包内的只剩：字体、模板（web/scripts/epub/textmate）、日历与星宿小表、精选古籍、
+        // 字词典核心（char_*.txt/bin）、各清单与法务文本 —— 这些构成「开箱即可读、可查字、可看历法」的最小集合。
+        // 运行侧由 io.legado.app.help.data.DataAssets 统一「包优先、内置回落」，缺失返 null 不崩。
+        // 边界：新增数据域时先判断是否首屏必需；非必需一律进 manifest，不要再往 assets 里堆。
+        ignoreAssetsPattern = "_unresolved:_archive:books:map:people:dict:lexicon:poetry:reading:entity:" +
+                "en_dict.bin:en_dict.tsv:zh_ci.bin:" +
+                "person.txt:person_core.txt:person_l1.txt:person_l1.frozen.txt:person_dup.txt:" +
+                "person_alias.txt:person_terms.txt:person_confidence.tsv:person_dup_groups.tsv:" +
+                "person_conflicts.tsv:place.txt:place_name.txt:place_entity.txt:" +
+                "world_place.txt:world_place_en.txt:princes.txt:allusion.txt"
     }
     kotlin {
         jvmToolchain {
