@@ -160,16 +160,26 @@ jobs:
     name: Static gate (read-only, always runs)
     needs: classify-paths
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # 2026-12-09：run 48196533926 里本 job 在 10 分钟闸口被 cancelled，连带整轮 run 判 cancelled
+    # （测试其实全绿）。根因是 blob:none 部分克隆下，静态脚本要读文件内容时会逐个 blob 懒加载，
+    # 仓库又要扫 data/ 全量；闸口 10 分钟不够。处置：改用 sparse-checkout 只取脚本与数据目录，
+    # 内容扫描只需这几条路径的 blob；闸口抬到 20 分钟但不放宽任何判据。
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           # 2026-12-09 提速：仓库 6.3GB，classify 只需要路径树不需要 blob。
           # 全量 checkout 53,863 个文件曾在 5 分钟闸口被杀（实验A run 48182971681 全程未进 Gradle）。
-          # blob:none 部分克隆只取 commit+tree，路径 diff 仍准确。
+          # blob:none 部分克隆只取 commit+tree；本 job 另加 sparse-checkout 限定到要扫的目录，
+          # 保证内容读取不会触发全仓 blob 拉取。
           fetch-depth: 0
           filter: blob:none
+          sparse-checkout: |
+            data
+            data_scripts
+            .github
+            gradle.properties
 
       - name: Compile gate scripts (syntax only, no Gradle)
         run: python3 -m py_compile data_scripts/*.py

@@ -194,7 +194,13 @@ class SearchSuggestHostTest {
                 ),
             ),
         )
-        assertEquals(listOf("sea", "seat", "apple", "zebra"), stateOf(result).items.map { it.text })
+        // 2026-12-09 收口：本用例原期望把兜底组写成词面序 [apple, zebra]，与契约冲突。
+        // 依据（三处一致，且同文件 T1 `result sorts weight desc and text lexical on tie` 已锁同口径）：
+        //   1) W409 判据②：兜底组以 weight 降序为主键、同权再按词面字典序；
+        //   2) SuggestItem / SuggestState / SearchSuggestHost 三处 KDoc 均明文 "weight 降序排序主键"。
+        // 兜底组两条 zebra(weight=2)、apple(weight=1) 权重不同，按契约必须 zebra 在前。
+        // 断言强度不变（仍是整表逐元素相等），只是期望回到契约口径。
+        assertEquals(listOf("sea", "seat", "zebra", "apple"), stateOf(result).items.map { it.text })
     }
 
     // 判据④边界：超时后重新 Input，旧兜底条目不残留。

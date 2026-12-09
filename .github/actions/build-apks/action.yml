@@ -45,6 +45,45 @@ runs:
           2>&1 | tee gradle-assemble-debug.log
       shell: bash
 
+    # 2026-12-09 patch115 就地体检 + 体积诊断：debug 出包成功后、上传前，在 runner 本地把产物
+    # 元数据打全。目的是"不下载 2.8GB 也能验收 APK"：debug 包全量打包 assets 后实测
+    # 2,883,175,153 字节（2.88GB），从 artifact 拉回本地验收代价过高；本步只把 size / sha256 /
+    # badging / 条目统计与 TOP10 条目直接 echo 进 job 日志，runner 上秒级完成，且不落 artifact，
+    # 避免产物体积再涨。
+    # 体积事实：app/src/main/assets 5,995,226,877 字节（5.7GB，本仓库 6.3GB 几乎全是 assets）
+    # → debug APK 2,883,175,153 字节（2.88GB）。本步只出诊断数据，不做裁剪（分 ABI / 剔除
+    # 超大资产是后续 patch 的事）。
+    - name: Inspect debug APK (in-place forensics)
+      run: |
+        set -euo pipefail
+        echo "## Inspect debug APK (in-place forensics; log-only, no artifact)"
+        mapfile -t APKS < <(find app/build/outputs/apk -path "*/debug/*.apk" -type f | sort)
+        if [ "${#APKS[@]}" -eq 0 ]; then
+          echo "::warning::no debug APK matched app/build/outputs/apk/**/debug/*.apk"
+        fi
+        # aapt2 取法与 "Assert APK versionCode matches .versioncode" 步骤一致：
+        # 按版本号取最新一份 build-tools 下的 aapt2。
+        AAPT="$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)"
+        for apk in "${APKS[@]}"; do
+          echo "=== $apk ==="
+          ls -l "$apk"
+          sha256sum "$apk"
+          echo "--- badging (package / versionCode / versionName / sdkVersion / targetSdkVersion) ---"
+          "$AAPT" dump badging "$apk" 2>/dev/null | grep -E "^(package|sdkVersion|targetSdkVersion):" || true
+          echo "--- unzip listing ---"
+          unzip -l "$apk" | tee /tmp/apk-inspect.lst
+          TOTAL="$(tail -1 /tmp/apk-inspect.lst | awk '{print $2}')"
+          DEX="$(grep -cE '\.dex$' /tmp/apk-inspect.lst || true)"
+          ASSETS="$(grep -cE ' assets/' /tmp/apk-inspect.lst || true)"
+          echo "summary: entries=$TOTAL dex=$DEX assets_entries=$ASSETS"
+          echo "--- TOP 10 entries by size ---"
+          awk 'NR>3 && $1 ~ /^[0-9]+$/ && $4 != "" {print $1" "$4}' /tmp/apk-inspect.lst | sort -rn | head -10
+        done
+        echo "## Source assets volume diagnosis (>200MB files TOP 10)"
+        du -sh app/src/main/assets 2>/dev/null || true
+        find app/src/main/assets -type f -size +200M -printf '%s %p\n' 2>/dev/null | sort -rn | head -10
+      shell: bash
+
     # 2026-12-09 R6 实证（run 48178953122）：debug 段已打通，`BUILD SUCCESSFUL in 12m49s`
     # （154 任务，app 链路 ksp→compile→dex→package→assemble 全走完，versionCode 38000 正确），
     # 但 release 段随后停滞，把 job 拖到超时/取消时 **debug 包还没上传**，前六轮"零 APK"的真正
