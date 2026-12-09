@@ -1,0 +1,127 @@
+# compile errors @ 51102c4bedf0a93644c404722fe231c5fb30baef (ci/diag)
+## e:/error: lines
+
+## failure blocks
+BUILD SUCCESSFUL in 5m 51s
+
+## tail 120
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/index/TocFlattenerTest.kt:168:33 Cast is redundant.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/lock/ScreenTimeoutPolicyTest.kt:81:21 Check for instance is always 'false'. This will become an error in language version 2.4. See https://youtrack.jetbrains.com/issue/KTLC-365.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/lock/gesture/LockStateTest.kt:51:24 Cast is redundant.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/meta/BookMetadataMergerTest.kt:264:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/pack/PackSchedulerTest.kt:146:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PackScheduler'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/pack/PackSchedulerTest.kt:148:30 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PackScheduler'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/pack/PackSchedulerTest.kt:157:18 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PackScheduler'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/pack/PackSchedulerTest.kt:158:31 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PackScheduler'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/preset/TypesetPresetResolverTest.kt:204:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/preset/TypesetPresetResolverTest.kt:205:55 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/quotecanvas/canvas/CanvasPlannerTest.kt:21:9 Name contains character(s) that can cause problems on Windows: %
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/quotecanvas/canvas/CanvasPlannerTest.kt:29:9 Name contains character(s) that can cause problems on Windows: %
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/reading/page/jump/JumpTest.kt:68:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ReadAnchor'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/reading/position/PositionKernelTest.kt:120:62 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/render/BrushWritingTimelineTest.kt:242:44 Check for instance is always 'true'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/render/BrushWritingTimelineTest.kt:243:45 Cast is redundant.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/render/BrushWritingTimelineTest.kt:245:47 Cast is redundant.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/render/BrushWritingTimelineTest.kt:247:47 Cast is redundant.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/render/ForceLayoutTest.kt:25:81 Redundant call of conversion method.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/render/InkBurstParticleSystemTest.kt:218:21 Check for instance is always 'false'. This will become an error in language version 2.4. See https://youtrack.jetbrains.com/issue/KTLC-365.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/render/PageCurlGeometryTest.kt:196:68 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/render/PageCurlGeometryTest.kt:267:61 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/render/PageCurlGeometryTest.kt:268:63 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/schedule/ScheduleConflictWindowTest.kt:161:78 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/search/BookSearchSchedulerTest.kt:211:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SearchBreakpoint'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/shelf/ShelfReducerTest.kt:64:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ShelfAnchor'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/shelf/ShelfReducerTest.kt:85:36 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ShelfAnchor'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/shelf/ShelfReducerTest.kt:114:31 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ShelfAnchor'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/shelfdensity/density/DensityTest.kt:51:35 Unnecessary non-null assertion (!!) on a non-null receiver of type 'DensityBand'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/sky/FieldAllocationTest.kt:240:35 Unnecessary non-null assertion (!!) on a non-null receiver of type 'FieldAllocationContract.AllocationResult.FromMansion'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/sky/FieldAllocationTest.kt:241:35 Unnecessary non-null assertion (!!) on a non-null receiver of type 'FieldAllocationContract.AllocationResult.FromMansion'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/sync/delta/ClockTest.kt:63:21 Check for instance is always 'false'. This will become an error in language version 2.4. See https://youtrack.jetbrains.com/issue/KTLC-365.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/tagboard/TagTreeTest.kt:81:24 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TagTreeNode'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/tagboard/TagTreeTest.kt:82:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TagTreeNode'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/terrain/TerrainSamplerTest.kt:125:58 Elvis operator (?:) is redundant if the right operand is always null.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/terrain/TerrainTestAssets.kt:18:24 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/text/glossary/wire/GlossaryPrewarmPlanTest.kt:37:38 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/text/glossary/wire/GlossaryPrewarmPlanTest.kt:38:38 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/text/layout/floatbox/FloatLayoutTest.kt:33:81 Unnecessary non-null assertion (!!) on a non-null receiver of type 'FloatRect'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/text/layout/floatbox/FloatLayoutTest.kt:45:81 Unnecessary non-null assertion (!!) on a non-null receiver of type 'FloatRect'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/text/layout/floatbox/FloatLayoutTest.kt:57:82 Unnecessary non-null assertion (!!) on a non-null receiver of type 'FloatRect'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/text/layout/floatbox/FloatLayoutTest.kt:72:85 Unnecessary non-null assertion (!!) on a non-null receiver of type 'FloatRect'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/text/layout/floatbox/FloatLayoutTest.kt:89:46 Unnecessary non-null assertion (!!) on a non-null receiver of type 'FloatRect'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/text/layout/furniture/FurnitureKernelTest.kt:174:51 Unnecessary non-null assertion (!!) on a non-null receiver of type 'FurnitureBox'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/text/layout/furniture/FurnitureKernelTest.kt:176:59 Unnecessary non-null assertion (!!) on a non-null receiver of type 'FurnitureBox'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/text/layout/luma/LumaKernelTest.kt:165:43 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/text/layout/upright/UprightTest.kt:178:83 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/timeline/topic/TimelineWindowTest.kt:97:27 Elvis operator (?:) is redundant if the left operand is always null.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/topic/satellite/SatelliteOrbitTest.kt:168:81 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/topic/satellite/SatelliteTestAssets.kt:25:24 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/topics/catalog/TopicCatalogKernelTest.kt:116:38 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TopicManifest'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/topics/catalog/TopicCatalogKernelTest.kt:117:38 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TopicManifest'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/topics/catalog/TopicCatalogKernelTest.kt:118:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TopicManifest'.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt:132:33 Cast is redundant.
+w: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/zip/ArchiveImportSelectorTest.kt:133:39 Cast is redundant.
+
+[Incubating] Problems report is available at: file:///home/runner/work/legado/legado/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 5m 51s
+10 actionable tasks: 6 executed, 4 from cache
+core_exit=0
+=== app:compileAppDebugUnitTestKotlin ===
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.4/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :app:adaptCronetLoader
+Cronet 152: adapted only Java library loading; official native/JNI initialization unchanged
+
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preAppDebugBuild UP-TO-DATE
+> Task :app:dataBindingMergeDependencyArtifactsAppDebug
+> Task :app:generateAppDebugResources
+> Task :core:preBuild UP-TO-DATE
+> Task :core:preDebugBuild UP-TO-DATE
+> Task :core:generateDebugResources UP-TO-DATE
+> Task :core:packageDebugResources UP-TO-DATE
+> Task :modules:book:preBuild UP-TO-DATE
+> Task :modules:book:preDebugBuild UP-TO-DATE
+> Task :modules:book:generateDebugResources FROM-CACHE
+> Task :modules:book:packageDebugResources FROM-CACHE
+> Task :modules:rhino:preBuild UP-TO-DATE
+> Task :modules:rhino:preDebugBuild UP-TO-DATE
+> Task :modules:rhino:generateDebugResources FROM-CACHE
+> Task :modules:rhino:packageDebugResources FROM-CACHE
+> Task :app:mergeAppDebugResources
+> Task :app:packageAppDebugResources
+> Task :core:processDebugNavigationResources UP-TO-DATE
+> Task :modules:book:processDebugNavigationResources FROM-CACHE
+> Task :modules:rhino:processDebugNavigationResources FROM-CACHE
+> Task :app:processAppDebugNavigationResources
+> Task :app:parseAppDebugLocalResources
+> Task :core:parseDebugLocalResources UP-TO-DATE
+> Task :core:generateDebugRFile UP-TO-DATE
+> Task :modules:book:parseDebugLocalResources FROM-CACHE
+> Task :modules:book:generateDebugRFile FROM-CACHE
+> Task :modules:rhino:parseDebugLocalResources FROM-CACHE
+> Task :modules:rhino:generateDebugRFile FROM-CACHE
+> Task :app:dataBindingGenBaseClassesAppDebug
+> Task :app:generateAppDebugBuildConfig
+> Task :core:writeDebugAarMetadata
+> Task :modules:book:writeDebugAarMetadata
+> Task :modules:rhino:writeDebugAarMetadata
+> Task :app:checkAppDebugAarMetadata
+> Task :app:compileAppDebugNavigationResources FROM-CACHE
+> Task :app:mapAppDebugSourceSetPaths
+> Task :app:createAppDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksAppDebug FROM-CACHE
+> Task :core:extractDeepLinksDebug FROM-CACHE
+> Task :core:processDebugManifest
+> Task :modules:book:extractDeepLinksDebug FROM-CACHE
+> Task :modules:book:processDebugManifest FROM-CACHE
+> Task :modules:rhino:extractDeepLinksDebug FROM-CACHE
+> Task :modules:rhino:processDebugManifest FROM-CACHE
+> Task :app:processAppDebugMainManifest
+> Task :app:processAppDebugManifest
+> Task :app:processAppDebugManifestForPackage
+> Task :core:compileDebugLibraryResources FROM-CACHE
+> Task :modules:book:compileDebugLibraryResources FROM-CACHE
+> Task :modules:rhino:compileDebugLibraryResources FROM-CACHE
