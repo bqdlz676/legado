@@ -38,6 +38,7 @@ import io.legado.app.help.AppWebDav
 import io.legado.app.help.CrashHandler
 import io.legado.app.help.DefaultData
 import io.legado.app.help.DispatchersMonitor
+import io.legado.app.help.data.CoreRuntime
 import io.legado.app.help.data.PackAutoPilot
 import io.legado.app.help.LifecycleHelp
 import io.legado.app.help.RuleBigDataHelp
@@ -119,6 +120,10 @@ class App : Application() {
             // 闸口（开关/WiFi/P1 未装/每日节流）与失败收口都在 PackAutoPilot 内部，
             // 失败只落日志与 lastError，不弹阻塞弹窗、不做即时重试。
             launch { runCatching { PackAutoPilot.schedule() } }
+            // 内核装配：复用同一个既有 IO 后台协程起独立子任务，主线程零阻塞；
+            // 各域缺件 / 磁盘不可写 / 构造异常只落对应空槽 + AppLog，不阻首屏、不崩，
+            // 装配结果由 CoreRuntime 单例持有，供全 App 取用。
+            launch { runCatching { CoreRuntime.boot() } }
             AppFreezeMonitor.init(this@App)
             DispatchersMonitor.init()
             URL.setURLStreamHandlerFactory(ObsoleteUrlFactory(okHttpClient))
