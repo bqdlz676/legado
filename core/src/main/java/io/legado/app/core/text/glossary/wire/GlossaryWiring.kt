@@ -2,6 +2,7 @@ package io.legado.app.core.text.glossary.wire
 
 import io.legado.app.core.data.source.AssetSource
 import io.legado.app.core.data.source.DegradationLog
+import io.legado.app.core.lexicon.unresolved.UnresolvedLedgerReader
 import io.legado.app.core.text.glossary.GlossaryCatalog
 import io.legado.app.core.text.glossary.GlossaryKind
 import io.legado.app.core.text.glossary.GlossaryScanner
@@ -111,4 +112,24 @@ object GlossaryWiring {
      */
     fun resolvePersonEventsIndex(source: AssetSource): String? =
         if (source.exists(PERSON_EVENTS_INDEX_PATH)) PERSON_EVENTS_INDEX_PATH else null
+
+    /** 未解台账分片索引路径；域扁平表（`<domain>.tsv`）与分片表（`<domain>/part-000…tsv`）均由索引定位。 */
+    const val UNRESOLVED_INDEX_PATH: String = UnresolvedLedgerReader.INDEX_PATH
+
+    /**
+     * 未解台账装配（与词条扫描平行的只读绑定）：读索引定位在池分片，建「待考词 → 台账条目」只读索引。
+     *
+     * 缺件口径：索引缺件 / 解析失败由 [UnresolvedLedgerReader.from] 返 null，此处记一条降级留痕，
+     * 置空序列交上层走降级出口；不放假台账、不抛穿透。`_retired/` 退役留痕与 `aux` 派生视图不进在池。
+     */
+    fun buildUnresolved(
+        source: AssetSource,
+        degradationLog: DegradationLog = DegradationLog(),
+    ): UnresolvedLedgerReader? {
+        val reader = runCatching { UnresolvedLedgerReader.from(source) }.getOrNull()
+        if (reader == null) {
+            degradationLog.record(UNRESOLVED_INDEX_PATH, "missing: 未解台账缺件或解析失败，待考标注降级为空")
+        }
+        return reader
+    }
 }

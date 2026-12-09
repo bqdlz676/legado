@@ -20,6 +20,7 @@ object CoreWiringTable {
     const val SKELETON = "skeleton"
     const val ALLUSION = "allusion"
     const val REF = "ref"
+    const val UNRESOLVED = "unresolved"
     const val NOTES = "notes"
     const val POSITION = "position"
     const val EVENTS = "events"
@@ -44,6 +45,7 @@ object CoreWiringTable {
      * 7. [SKELETON] 卷篇骨架，供书目 / 阅读层按书定位卷次。
      * 8. [ALLUSION] 典故索引在骨架之后；典故回链需落回书目卷次口径。
      * 9. [REF] 典章 / 类书引用索引，独立读资产，紧随典故层。
+     * 9b. [UNRESOLVED] 未解台账只读读取器；独立读 `_unresolved/` 分片，不挂写路径，紧随引用层。
      * 10. [NOTES] 注疏锚索引；依赖书目书名列口径，故排在书目骨架之后。
      * 11. [POSITION] 阅读位置恢复为纯算术对象，不读资产，放在阅读层入口前。
      * 12. [EVENTS] 人物出场分片索引；查询期再按需加载单片，装配期只读索引文本。
@@ -65,6 +67,7 @@ object CoreWiringTable {
         SKELETON,
         ALLUSION,
         REF,
+        UNRESOLVED,
         NOTES,
         POSITION,
         EVENTS,

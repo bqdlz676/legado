@@ -19,6 +19,12 @@ object AutoTask {
     const val SOURCE_KEY = "auto_task"
     const val DEFAULT_CRON = "*/30 * * * *"
     internal const val BOOK_UPDATE_GENERATOR = "bookUpdate"
+
+    /** 「未解断点自愈」内置任务类型标识（用法③后台静默重试，清单 C3）。 */
+    const val SELF_HEAL_GENERATOR = "unresolvedSelfHeal"
+    const val SELF_HEAL_TASK_NAME = "未解断点自愈"
+    const val SELF_HEAL_TASK_ID = "auto_task:unresolved_self_heal"
+
     private const val LEGACY_RULES_KEY = "autoTaskRules"
     private val legacyRulesLoader = LegacyAutoTaskRulesLoader()
 

@@ -1,0 +1,42 @@
+# 未解终态定性账（20261207）；口径依据 未解构成深挖-20261207.md §6.1；只读台账生成，未改任何数据文件
+domain	tier	terminal_state	count	source_or_reason	resume_hint
+people	A-站内可补	resolved	116	people-review 同名多指归并候选；本地 person.txt / person_alias.txt / person_terms.txt 名册归一命中 116/116；原缺口为一侧命中多人未消歧	断点：朝代/生卒旁证不足。复跑：逐条名册复核，唯一命中转 SOLVED-CANDIDATE 待 L1/人工复核，多义者保留
+people	D-豁免红线	resolved	1577	status=SOLVED-CANDIDATE 二轮人物归并候选；证据落 _evidence/，未回写主表	断点：待复核补录。复跑：L1/人工核对通过后入主表，下轮 collect-unresolved.py --sync-ledger 对账移出
+people	D-豁免红线	exempt	1358	status=NOT-PERSON：称谓/官署/机构 token，按人物库口径不入条	设计口径排除，不需补源；规则层销账移出未解池，不进重试队列
+people	B-外部稳定源	unreachable	153260	nextSources=www.wikidata.org;dbpedia.org；别名有书证但正名不在 person.txt；事件主体未对齐；本地名册/别名表已先耗尽，离线未复测	断点：源名已登记、当前离线不可达。复跑：联网后按 wikidata/dbpedia 别名→正名逐条探测；正史立传人物命中预期中—高，小说别名/称谓低；证据落 _evidence 后走候选复核
+people	C-硬缺口	exhausted	101945	称谓代词无法归人 61,894；段内多人无法定关系 22,684；亲属称谓不具名 9,173；动作词缺 5,488；仅有姓无名 2,230；关系词歧义 613；跨句指代不明 36；无人名/字号可锚，本地名册与外部百科均无对应实体	源尽：不再排队周更自动重试；转人工判读/转域处理，或降级为不立条候选。子类型按 missingFields 关键词归类，个别行多命中
+place	D-豁免红线	resolved	968	status=SOLVED-CANDIDATE：坐标已探得候选，待复核回填	断点：候选坐标待复核。复跑：复核通过后回填 center，sync-ledger 对账移出
+place	B-外部稳定源	unreachable	44611	nextSources=www.geonames.org;geonames.nga.mil（GNS 派生快照）；近现代地名坐标概位；本地 place_entity.txt(135)/place_name.txt(334)/place.txt(157) 底表无锚点；attempts=0	断点：GNS 快照无第二源、镜像恢复前不可复测。复跑：快照刷新或 GNS/NGA 直连镜像恢复后重跑 prep+build；现代通名城镇命中预期中，村级/古地名低
+place	C-硬缺口	exhausted	8721	同省同名多候选按纪律不填坐标；山川无坐标；上级不可考；缺上级政区绑定；无可读方位；专名噪声；无同名今地；同名异地；跨府歧义；重名跨省；triedSources 记 multi / GNS 快照无同省同名幸存记录	源尽：本地底表与 GNS 快照均无幸存锚点；不自动重试；需人工定锚或接入第二地名词典后再议
+world	B-外部稳定源	unreachable	14399	nextSources=离线补充城镇/一级区双语对照；GeoNames 无 zh 记录；policy=manual；本地 world_place.txt(302)/world_place_en.txt(76) 全量比对 0 命中	断点：外部双语对照源未接入。复跑：接入中外文地名对照源后复测，主要城镇中、小聚落低
+world	C-硬缺口	exhausted	28375	subject 仅英文名；本地离线双语表 0 命中；与 B 档同源问题的未覆盖子集	源尽：无第二本地交叉键；不再周更重试；转世界势力层或人工双语对照处理
+poetry	C-硬缺口	exhausted	19957	作者缺失 15,609（books/_catalog.tsv 目录/名册双比对 0 命中）；正文边界不明 1,653；词牌缺失 1,375；同名同题歧义 1,164；题行不可判 156	源尽：结构切分/消歧类缺口非数据缺；作者类无第二交叉键。复跑：切分类改本地索引流水线规则，作者类转人工别集继承核对；不排队外部拉源
+allusion	A-站内可补	resolved	3745	note 已列本地 books/*.txt 回扫候选且文件在库；subject 本就出自 allusion.txt；本地回扫可落地	断点：原句/出处篇名待回扫命中。复跑：按 note 候选书名回扫原句，命中回填出处/篇名；先跑 build-allusion-resolve.py 既有流水线复核
+allusion	D-豁免红线	resolved	62	status=RESOLVED-MERGED：产物已落主表，台账仅留痕	断点：留痕待移出。复跑：下轮 collect-unresolved.py --sync-ledger 对账移出
+allusion	C-硬缺口	exhausted	11826	exact/variant/alias/homophone/prefix-miss 各档已扫；断卷/断句未命中；铁律前低置信遗留 6,975；nextSources 为异体字逐字复核/外部典故语料/别称表扩容/本地 allusion-index，均无开放锚点	源尽：外部公版典故语料扩容前不再自动重试。复跑：本地索引流水线复核 + 别称表扩容后再扫一遍；legacy 遗留项挂对应回填流水线消化
+entity	D-豁免红线	resolved	1316	status=RESOLVED-MERGED：已落主表/中心，台账留痕	断点：留痕待移出。复跑：下轮 sync-ledger 对账移出
+entity	D-豁免红线	noise	3003	missingFields 命中：药名非专名/规则未命中兵制礼制选举语义/泛称或行文偶合/不作条目/句首字非训释；重复登记类噪声，应销账而非补数据	噪声已定性：规则层销账移出池，不分配回填源、不进重试队列
+entity	B-外部稳定源	unreachable	1881	nextSources=kangxizidian.com;ctext.org（erya-derived/kangxi-recheck 等）；名物/草木/兵器/礼制条目待他本训释回源；其中 8 行实测 blocked-by-cloudflare-tos（ctext）/ unreachable-000（zh.wikisource）	断点：源被云拦/不可达，已记源名与结果。复跑：换镜像或换他本（楚辞补注/尔雅/说文等本地可查部分优先）；常见名物命中中低，生僻字物低
+entity	C-硬缺口	exhausted	61	unmatched-gloss-other；条目无性味/主治明载；传刻缺字符无法归一正名	源尽：规则未命中域内语义、本地分表无对应；不自动重试；缺字符条目待字形归一规则修订后复核
+dict	C-硬缺口	exhausted	5414	7 轮探测 STILL-MISSING；triedSources 记康熙/说文/玉篇/广韵/类篇/集韵/慧琳音义均未收成训，汉典 missing-gloss；扩展区 ExtB 4,961、ExtA 265、ExtE 80、ExtF 48、ExtC 29、ExtD 11、未标 20；note 标义未详/弱训释/互见/半岛专用义项	断点：nextSources=Kanripo KR6s0014《续一切经音义》/KR6s0015《随函录》、五音篇海/历代钟鼎字源、教育部重编国语辞典（CC BY-ND 仅核对不入包）、汉语大字典（保护期仅人工查检不入包）。复跑：PD 字书续拉复核，存疑字中低、扩展区字低；保护期字书不得自动入包
+leishu	C-硬缺口	exhausted	1208	标目括号错位/越界 720；引文行位于首个子目之前 229；注文不立条 196；空类目 63；nextSources 全 `-`	源尽：结构切分失败类，无外部源可拉。复跑：改本地类书索引流水线规则后重建索引，不靠外部拉源
+campaign	D-豁免红线	resolved	101	status=RESOLVED-CENTER：坐标/中心已落，台账留痕	断点：留痕待移出。复跑：下轮 sync-ledger 对账移出
+campaign	B-外部稳定源	unreachable	95	nextSources=zh.wikisource.org;people.com.cn（公版年谱/年表）；战役锚点、里程、兵力回源未得明载	断点：公版语料未接入复测。复跑：wikisource/人民网年谱年表接入后探测；有名战役中、边地战事低
+campaign	C-硬缺口	exhausted	66	FOREIGN 域外政权 28；WARLORD 割据军阀 25；近现代地名未收 20；water-feature 无聚落 9；REBEL 义军 9；no-name-match 8；兵力缺口 6 等；归属层设计上不收域外/军阀/义军；本地地名表为古代层；兵力无整数明载	源尽：归属口径排除 + 无开放源；不自动重试；域外/军阀/义军类转域或人工建档
+water	C-硬缺口	exhausted	107	湖面多边形名称对齐 88；strahler 拓扑推级 18；岸线省份归属 1；本地 ne_10m_lakes.geojson 归一未命中；快照无省界属性；缺权威湖泊名录与中外文对照	源尽：快照属性不全。复跑：接入权威湖泊名录/省界快照后重跑拓扑与归属；拓扑推级类改本地规则
+reading	C-硬缺口	exhausted	84	反切缺上下字 14；白文无注/注本未收 35；注文捆段/定位失败 35；缓存 json 无反切/直音；正史白文未收旧注；注与章句捆段无干净边界	源尽：无外部注本开放源。复跑：注文捆段类改本地章句切分规则；白文无注类待公版注本入库后复核
+astro	B-外部稳定源	unreachable	22	nextSources=ian.org（Schlyter 星表）；另核 BSC5/HD 星表/SIMBAD；星官成员拜耳/佛氏锚点复核	断点：外部星表未联网复测。复跑：ian.org/SIMBAD 可达后核对；亮星中、暗星低
+astro	C-硬缺口	exhausted	24	暗星/未收录 16；密近双星无位距证据；超 6.5 等裁剪上限；同位冲突不重复认领；内置 6.5 等星表裁剪上限内无唯一锚点	源尽：非源可达问题，属裁剪上限/证据不足；不自动重试；同位冲突保留现状
+books	B-外部稳定源	unreachable	9	nextSources=gutenberg.org 书目/译者页；nlc.cn/opac 馆藏目录；译者/编者/卒年/版次依据不足，公版结论不能成立	断点：馆藏/书目源未复测。复跑：gutenberg/nlc opac 可达后查译本与版本；西方译本中、国内小说版本低
+books	C-硬缺口	exhausted	8	旧快照仅节选（798/1330/501/27 行），待 W375 交付核对；正文抓取失败残留	断点：正文属专用抓取流水线。复跑：W375 正文包交付后核对补齐；本地台账不回填正文
+books	D-豁免红线	exempt	16	正文全文抓取红线流水线 8；现代版权层（作者/编者/电子层）在保护期或被条款禁止商用、所附现代译本受限 8；policy=manual，法务/放行前禁自动回填	豁免：版权/正文红线已登记理由。复跑：仅在版权放行或公版译本到位后由人工/专用流水线处理，不进自动重试队列
+marx	B-外部稳定源	unreachable	23	nextSources=dbpedia.org/resource/Karl_Marx;zh.wikisource.org；年谱时间锚冲突（成立日期/阅览证年份/大会年份）待公版书信/编年史交叉	断点：冲突裁决需多源互证。复跑：wikisource 书信/编年史可达后交叉核对；预期低—中
+marx	D-豁免红线	exempt	1	note/missingFields 明示：法务复核放行后逐条从 S8 取摘录	豁免：法务放行前禁填。复跑：法务放行后人工从 S8 取摘录
+dianzhang	C-硬缺口	exhausted	7	条例行位于首门类之前、父级类目与卷次缺失 6；剥离书名后题名为空 1；nextSources 全 `-`	源尽：典籍索引切分失败。复跑：改本地典籍索引流水线规则后重建，不靠外部拉源
+civ	D-豁免红线	exempt	1	王朝分期学界有两说，本表取通行口径并降 confidence，设计保留	豁免：学界争议口径保留；不回填、不重试，confidence 标注维持现状
+# 合计		resolved	7885		
+# 合计		unreachable	214300		
+# 合计		exhausted	177803		
+# 合计		exempt	1376		
+# 合计		noise	3003		
+# 总量			404367	与 _index.json totals.rows 闭合

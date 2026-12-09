@@ -425,6 +425,9 @@ enum class WireStep {
     CHAPTER_SPLIT, // 切章步
     DEDUPE, // 内容指纹去重步
     EXPORT_PLAN, // 导出命名步
+    WITNESS_JUDGE, // 异象见证判定步（W256）
+    DIRECTOR_PLAN, // 异象演出编排步（W253）
+    WIRE_ADJUDICATE, // 异象接线仲裁步（W301）
 }
 
 /**

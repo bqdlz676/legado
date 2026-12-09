@@ -206,7 +206,7 @@ object AnomalySourceIndex {
         return SourceEntry(type, anchor, missingOf(anchor))
     }
 
-    /** 兜底条目工厂：仓内无事件句；四字段全缺，理由逐字登记，禁空串冒充有源。 */
+    /** 兜底条目工厂：内置段无锚点四字段；理由逐字登记，禁空串冒充有源。 */
     private fun fallback(type: AnomalyType, reason: String): SourceEntry {
         val anchor = AnomalyLexiconContract.SourceAnchor(
             bookName = "",
@@ -221,7 +221,8 @@ object AnomalySourceIndex {
 
     /**
      * 内置史源表（Kotlin 常量，沿切片-27 冲突 7，不建外部数据文件）。
-     * 行号与原句均由 `grep -n` 对仓内 45 部书实测；兜底条目理由与 W251 同口径。
+     * 行号与原句均由 `grep -n` 对仓内语料实测；兜底条目理由与 W251 同口径，
+     * 2026-12-07 已按正史群补源现状更正，不再表述为「仓内 0 命中」。
      */
     private val REGISTRY: List<SourceEntry> = listOf(
         // 日食
@@ -266,19 +267,24 @@ object AnomalySourceIndex {
         // 景星
         sourced(AnomalyType.AUSPICIOUS_STAR, "春秋繁露", "卷第四·王道第六", 41,
             "王正，则元气和顺，风雨时，景星见，黄龙下"),
-        // 兜底·无仓内源（事件句仓内 0 命中；释义 / 比喻义不计事件源）
+        // 兜底·内置占位（该类型已有多条正史有源回源行经史源表同 anomalyId 条目并入；
+        // 本条供外部锚点缺失时降级展示，非仓内无对应天象事件；旧「0 命中」表述为早期批次口径，已更正）。
         fallback(AnomalyType.MARS_RETROGRADE_COR,
-            "仓内「荧惑」仅见《庄子集释》释文通假注与《春秋繁露》比喻义（谗邪荧惑其君），" +
-                "无「荧惑守心」天象事件句；「守心」命中皆为「守陴」「有守心」等动词短语，非守心占。"),
+            "该类型已有多条正史有源回源行经史源表（sources.tsv）同 anomalyId 条目并入；" +
+                "本条为内核内置兜底描述占位，供外部锚点缺失时降级展示，" +
+                "非仓内无「荧惑守心」天象事件。"),
         fallback(AnomalyType.FIVE_PLANETS_ALIGN,
-            "仓内「五星连珠」「五星聚」0 命中；「连珠」仅见《庄子集释》释文、《楚辞补注》" +
-                "注语，非天象五星连珠占。"),
+            "该类型已有多条正史有源回源行经史源表（sources.tsv）同 anomalyId 条目并入；" +
+                "本条为内核内置兜底描述占位，供外部锚点缺失时降级展示，" +
+                "非仓内无「五星聚 / 五星连珠」天象事件。"),
         fallback(AnomalyType.VENUS_DAYLIGHT,
-            "仓内「昼见」「太白昼」0 命中；「太白」仅见《广雅》星名释义（太白谓之长庚）" +
-                "与《说文解字》引星经注，无太白昼见事件句。"),
+            "该类型已有多条正史有源回源行经史源表（sources.tsv）同 anomalyId 条目并入；" +
+                "本条为内核内置兜底描述占位，供外部锚点缺失时降级展示，" +
+                "非仓内无「太白昼见」天象事件。"),
         fallback(AnomalyType.SKY_DOG,
-            "仓内「天狗」仅见《尔雅》《说文解字》鸟名「鴗，天狗也」与《广雅》星气名罗列，" +
-                "无天狗坠陨 / 妖星事件句。"),
+            "该类型已有多条正史有源回源行经史源表（sources.tsv）同 anomalyId 条目并入；" +
+                "本条为内核内置兜底描述占位，供外部锚点缺失时降级展示，" +
+                "非仓内无天狗坠陨 / 妖星事件。"),
     ).let { dedupe(it) }
 
     /** 重复条目（类型 + 书名 + 篇卷 + 行号 + 原句全等）只留首条；登记序即确定性序。 */

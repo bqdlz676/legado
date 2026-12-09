@@ -11,6 +11,7 @@ import io.legado.app.core.lexicon.allusion.AllusionIndex
 import io.legado.app.core.lexicon.allusion.AllusionLookup
 import io.legado.app.core.lexicon.ref.RefIndex
 import io.legado.app.core.lexicon.ref.RefQuery
+import io.legado.app.core.lexicon.unresolved.UnresolvedLedgerReader
 import io.legado.app.core.lexicon.skeleton.SkeletonLookup
 import io.legado.app.core.person.disambiguate.Disambiguator
 import io.legado.app.core.person.events.EventsIndex
@@ -144,6 +145,9 @@ object CoreBootstrap {
             RefQuery.build(RefIndex.build(lineReader(assets, degradationLog), degradationLog))
         }
 
+        // 9b 未解台账：只读读取器，不挂任何写路径；缺件由装配绑定降级置空并留痕。
+        wire(CoreWiringTable.UNRESOLVED) { GlossaryWiring.buildUnresolved(assets, degradationLog) }
+
         // 10 注疏锚索引：需逐篇表路径清单，AssetSource 无目录列举口，跳过待接线层按清单注入。
         skip(
             CoreWiringTable.NOTES,
@@ -198,6 +202,7 @@ object CoreBootstrap {
             skeleton = slots[CoreWiringTable.SKELETON] as? SkeletonLookup,
             allusion = slots[CoreWiringTable.ALLUSION] as? AllusionLookup,
             ref = slots[CoreWiringTable.REF] as? RefQuery,
+            unresolved = slots[CoreWiringTable.UNRESOLVED] as? UnresolvedLedgerReader,
             notes = null,
             position = slots[CoreWiringTable.POSITION] as? PositionRestore,
             events = slots[CoreWiringTable.EVENTS] as? EventsIndex,

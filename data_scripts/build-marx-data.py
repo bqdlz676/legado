@@ -118,7 +118,7 @@ ALLOWED_QUOTE_LANG = {"de", "en", "zh", None}
 # ── 许可分层（短码 ↔ sources.md 全称；openPackage: 是否允许进 luowen-data 开源包） ──
 LICENSES = {
     "PD-ORIGINAL": {
-        "full": "原著公版（作者去世逾 70 年；本包未取到原文，仅著作事实层标注公版属性）",
+        "full": "原著公版（作者逝世逾 70 年；德/英原著公版原文摘录，转录自在线公版文本；转录标点与整理层不计入权利）",
         "openPackage": True,
     },
     "TRANSLATION-CPC-PENDING": {
@@ -369,6 +369,20 @@ SOURCES = {
         "retrieved": "2026-12-06",
         "url": "https://www.gutenberg.org/",
         "scope": "马克思/恩格斯原著英/德文公版锚点；仅登记 URL/字节/sha256 与在册概念·著作对应关系，不取摘录入包；英译旧版权注记待法务复核",
+    },
+    "S9": {
+        "name": "公版原著在线文本：《资本论》第二卷 Untermann 英译本（Charles H. Kerr & Co., 1909；MIA 镜像/econlib）与 DTA 1885 汉堡第 2 版德文原版",
+        "license": "PD-ORIGINAL",
+        "retrieved": "2026-12-07",
+        "url": "https://www.econlib.org/library/YPDBooks/Marx/mrxCpB.html ; https://www.historyisaweapon.com/defcon6/works/1885-c2/ch20_01.html ; https://www.marxistleninists.org/M&E/1885-c2/ch20_01.htm ; https://www.deutschestextarchiv.de/book/view/marx_kapital02_1885/420",
+        "scope": "《资本论》第二卷第三篇第二十章「简单再生产（Simple Reproduction / Einfache Reproduktion）」§1「问题的提出（The Formulation of the Question / Stellung der Frage）」定义句；英/德文公版原文对校；在线转录层权利未计入",
+    },
+    "S10": {
+        "name": "Project Gutenberg 公版原著文本：恩格斯《家庭、私有制和国家的起源》（G. E. Untermann 译，Charles H. Kerr & Co., 1902；PG eBook #33111）",
+        "license": "PD-ORIGINAL",
+        "retrieved": "2026-12-07",
+        "url": "https://www.gutenberg.org/cache/epub/33111/pg33111.txt",
+        "scope": "《家庭、私有制和国家的起源》第九章「Barbarism and Civilization」原始公社共产制家庭与公共财产句；公版英文原文；转录层权利未计入",
     },
 }
 
@@ -1275,8 +1289,9 @@ NEW_CONCEPTS = [
      "quote_lang": "zh", "prev": ["surplus-value"], "next": ["simple-reproduction", "expanded-reproduction"],
      "source": "S2b", "license": "TRANSLATION-CPC-PENDING"},
     {"id": "simple-reproduction", "label": "简单再生产", "firstYear": 1885, "work": "资本论·第二卷",
-     "excerpt": None, "quote_lang": None, "prev": ["reproduction"], "next": ["expanded-reproduction"],
-     "source": "S2b", "license": "TRANSLATION-CPC-PENDING"},
+     "excerpt": "Simple reproduction, reproduction on the same scale, appears as an abstraction, inasmuch as on the one hand the absence of all accumulation or reproduction on an extended scale is a strange assumption in capitalist conditions, and on the other hand conditions of production do not remain exactly the same in different years (and this is assumed).",
+     "quote_lang": "en", "prev": ["reproduction"], "next": ["expanded-reproduction"],
+     "source": "S9", "license": "PD-ORIGINAL", "confidence": "high"},
     {"id": "expanded-reproduction", "label": "扩大再生产", "firstYear": 1885, "work": "资本论·第二卷",
      "excerpt": "扩大再生产的物质基础是在简单再生产内部生产出来的。",
      "quote_lang": "zh", "prev": ["reproduction", "simple-reproduction"], "next": [],
@@ -1385,9 +1400,10 @@ NEW_CONCEPTS = [
      "excerpt": "政治解放并不是人的解放的最后形式，它只是人的解放的一个历史阶段。",
      "quote_lang": "zh", "prev": ["religion-critique"], "next": [],
      "source": "S2a", "license": "TRANSLATION-CPC-PENDING"},
-    {"id": "primitive-community", "label": "原始公社", "firstYear": 1877, "work": "摩尔根《古代社会》摘录",
-     "excerpt": None, "quote_lang": None, "prev": ["social-formations"], "next": ["origin-family-state"],
-     "source": "S5i", "license": "PUBLIC-WEB-FACT"},
+    {"id": "primitive-community", "label": "原始公社", "firstYear": 1884, "work": "家庭、私有制和国家的起源",
+     "excerpt": "The household was communistic, comprising several, and often many, families. Whatever was produced and used collectively, was regarded as common property: the house, the garden, the long boat.",
+     "quote_lang": "en", "prev": ["social-formations"], "next": ["origin-family-state"],
+     "source": "S10", "license": "PD-ORIGINAL", "confidence": "high"},
 ]
 
 # 城市行迹段（R4）：from/to 城市与起止年月；坐标由 CITY_COORDS 回填，未收录置 null 入 unresolved。
@@ -1455,9 +1471,6 @@ NEW_UNRESOLVED = [
     {"kind": "route-year", "anchor": "伦敦→卡尔斯巴德疗养起止年月",
      "reason": "三锚：人名=马克思；地点=伦敦/卡尔斯巴德；时间缺——S1 仅记卡尔斯巴德疗养地名，1874/1875/1876 各次疗养月份无可达出处，year/month 置 null。20261203 判定：维持未解，缺年月锚；待公版书信年谱交叉",
      "source": "S1", "confidence": "low"},
-    {"kind": "concept-excerpt", "anchor": "简单再生产 / 原始公社 摘录",
-     "reason": "原始公社已锚定 S8/PG 33111（《家庭、私有制和国家的起源》），摘录句段仍未取入包；简单再生产对应《资本论》第二卷，本轮 PG 目录无对应公版件，quote 置 null。20261207 判定：维持未解，缺德/英公版原文附中译；待法务复核与资本论二卷公版源可达后补",
-     "source": "S2b/S5i/S8", "confidence": "low"},
     {"kind": "world-context", "anchor": "1818—1895 世界史锚点为公版常识骨架",
      "reason": "S6 条目为教科书级通行史学年表，未取到在线公版编年史页；年份与城市待公版年表逐条复核，confidence 一律 low。20261203 判定：维持未解，缺公版编年史出处（书名·卷次·页）",
      "source": "S6", "confidence": "low"},
@@ -1738,7 +1751,7 @@ def build_concepts():
         "schemaVersion": 2,
         "topic": "marx",
         "layer": "concepts",
-        "note": "概念地图力导向节点；prev/next 为概念 id 链，related 为两者合并；quote 为 null 表示摘录待补（见 unresolved）；quote_lang 本轮仅 zh（德/英公版原文不可达）。",
+        "note": "概念地图力导向节点；prev/next 为概念 id 链，related 为两者合并；quote 为 null 表示摘录待补（见 unresolved）；quote_lang：zh=中文选读件译文，en/de=公版原著原文，null=无摘录。",
         "concepts": concepts,
     }
 

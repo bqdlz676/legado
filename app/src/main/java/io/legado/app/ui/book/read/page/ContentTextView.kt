@@ -5,6 +5,8 @@ import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PathMeasure
@@ -24,6 +26,16 @@ import android.view.ViewGroup
 import android.view.animation.OvershootInterpolator
 import android.widget.PopupWindow
 import io.legado.app.R
+import io.legado.app.core.data.source.DegradationLog
+import io.legado.app.core.data.source.MapAssetSource
+import io.legado.app.core.lexicon.unresolved.PendingSpan
+import io.legado.app.core.lexicon.unresolved.TerminalState
+import io.legado.app.core.lexicon.unresolved.UnresolvedEntry
+import io.legado.app.core.lexicon.unresolved.UnresolvedLedgerReader
+import io.legado.app.core.lexicon.unresolved.UnresolvedReconciler
+import io.legado.app.core.lexicon.unresolved.UnresolvedSegmentKind
+import io.legado.app.core.text.glossary.GlossaryScanner
+import io.legado.app.core.text.glossary.wire.GlossaryWiring
 import io.legado.app.data.entities.BookHighlight
 import io.legado.app.data.entities.Bookmark
 import io.legado.app.help.book.isPdf
@@ -76,6 +88,37 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
             color = 0x80567A46.toInt()
             style = Paint.Style.STROKE
             strokeWidth = 1.3f * resources.displayMetrics.density
+        }
+    }
+    /** 待考标注按页缓存：行 → 待考区间 + 主表扫描截断标记；与典故缓存同口径，翻页超限整表清空。 */
+    private class PendingPageMarks(
+        val spans: Map<TextLine, List<PendingSpan>>,
+        val truncated: Boolean,
+    )
+    private val pendingCache = IdentityHashMap<TextPage, PendingPageMarks>()
+    /** 待考虚线笔：原型口径 1.5px 虚线（rust #b4552d），常驻可见，区别于点按气泡。 */
+    private val pendingPaint by lazy {
+        val density = resources.displayMetrics.density
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(255, 180, 85, 45)
+            style = Paint.Style.STROKE
+            strokeWidth = 1.3f * density
+            pathEffect = DashPathEffect(floatArrayOf(4f * density, 3f * density), 0f)
+        }
+    }
+    /** 待考「?」角标圆牌底色（同虚线色）。 */
+    private val pendingBadgePaint by lazy {
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(255, 180, 85, 45)
+            style = Paint.Style.FILL
+        }
+    }
+    /** 角标白字「?」：居中压在圆牌上。 */
+    private val pendingBadgeTextPaint by lazy {
+        TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            textSize = 9f * resources.displayMetrics.density
+            textAlign = Paint.Align.CENTER
         }
     }
     var selectAble = AppConfig.textSelectAble
@@ -207,6 +250,7 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
         var relativeOffset = relativeOffset(0)
         textPage.draw(this, canvas, relativeOffset)
         drawAllusions(canvas, textPage, relativeOffset)
+        drawPending(canvas, textPage, relativeOffset)
         if (!callBack.isScroll) return
         //滚动翻页
         if (!pageFactory.hasNext()) return
@@ -214,12 +258,14 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
         relativeOffset += textPage.height
         textPage1.draw(this, canvas, relativeOffset)
         drawAllusions(canvas, textPage1, relativeOffset)
+        drawPending(canvas, textPage1, relativeOffset)
         if (!pageFactory.hasNextPlus()) return
         relativeOffset += textPage1.height
         if (relativeOffset < ChapterProvider.visibleHeight) {
             val textPage2 = relativePage(2)
             textPage2.draw(this, canvas, relativeOffset)
             drawAllusions(canvas, textPage2, relativeOffset)
+            drawPending(canvas, textPage2, relativeOffset)
         }
     }
 
@@ -246,6 +292,76 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
                 val c1 = line.getColumn(h.start) as? TextColumn ?: continue
                 val c2 = line.getColumn(h.end - 1) as? TextColumn ?: continue
                 canvas.drawLine(c1.start, y, c2.end, y, allusionPaint)
+            }
+        }
+    }
+
+    /** 单行对账结果：[spans] 待考区间；[truncated] 为主表扫描预算截断标记，透传标注层。 */
+    private class LinePending(
+        val spans: List<PendingSpan>,
+        val truncated: Boolean,
+    )
+
+    /**
+     * 单行待考区间：core 对账薄层出「已解 / 待考 / 纯文本」分段，本层只取 PENDING 段。
+     * 既有典故细线已覆盖的区间不重复挂待考记号（已解口径交既有链路）；对账异常按空序列回落。
+     */
+    private fun reconcileLine(line: TextLine): LinePending {
+        val text = line.text
+        if (text.length < 2) return LinePending(emptyList(), false)
+        val result = runCatching {
+            UnresolvedReconciler.reconcile(text, glossaryScanner, unresolvedReader)
+        }.getOrNull() ?: return LinePending(emptyList(), false)
+        val pending = result.segments
+            .filter { it.kind == UnresolvedSegmentKind.PENDING }
+            .mapNotNull { it.pending }
+        val allusionRanges = AllusionDict.match(context, text)
+            .map { it.start until it.end }
+        val filtered = if (allusionRanges.isEmpty()) pending else pending.filter { span ->
+            allusionRanges.none { span.start < it.last + 1 && it.first < span.end }
+        }
+        return LinePending(filtered, result.truncated)
+    }
+
+    /**
+     * 待考条目常驻标注：词下虚线 + 词尾「?」圆牌角标。常驻可见，与点按气泡并存，
+     * 不替代既有点按链路；台账 / 扫描器缺件时整行不画，不崩。
+     */
+    private fun drawPending(canvas: Canvas, page: TextPage, offset: Float) {
+        if (page.lines.isEmpty()) return
+        val marks = pendingCache[page] ?: run {
+            if (pendingCache.size > 8) pendingCache.clear()
+            val map = HashMap<TextLine, List<PendingSpan>>()
+            var truncated = false
+            for (line in page.lines) {
+                val linePending = reconcileLine(line)
+                truncated = truncated || linePending.truncated
+                if (linePending.spans.isNotEmpty()) map[line] = linePending.spans
+            }
+            val pageMarks = PendingPageMarks(map, truncated)
+            pendingCache[page] = pageMarks
+            pageMarks
+        }
+        if (marks.spans.isEmpty()) return
+        val density = resources.displayMetrics.density
+        val dy = 2.5f * density
+        val badgeRadius = 5f * density
+        for ((line, list) in marks.spans) {
+            val y = line.lineBottom + offset + dy
+            for (span in list) {
+                val c1 = line.getColumn(span.start) as? TextColumn ?: continue
+                val c2 = line.getColumn(span.end - 1) as? TextColumn ?: continue
+                canvas.drawLine(c1.start, y, c2.end, y, pendingPaint)
+                // 词尾「?」角标：圆牌对齐行高中线，白字居中。
+                val badgeX = c2.end + badgeRadius
+                val badgeY = line.lineTop + offset + line.height / 2f
+                canvas.drawCircle(badgeX, badgeY, badgeRadius, pendingBadgePaint)
+                canvas.drawText(
+                    "?",
+                    badgeX,
+                    badgeY + pendingBadgeTextPaint.textSize * 0.35f,
+                    pendingBadgeTextPaint,
+                )
             }
         }
     }
@@ -645,7 +761,17 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
                                             personDetail
                                         )
                                     } else {
-                                        showCharBubble(ch, x, y, relativeOffset, textLine)
+                                        // 待考对账（B1）：主表 / 典故 / 人名地名链路全 miss 后，
+                                        // 再查只读未解台账；命中在池条目走待考档案卡，既有链路顺序与行为不变。
+                                        // 豁免 / 噪声态不标注；台账缺件 / 查询异常静默回落单字气泡。
+                                        val unresolved = if (colIdx >= 0) {
+                                            unresolvedLedgerHit(lineText, colIdx)
+                                        } else null
+                                        if (unresolved != null) {
+                                            showUnresolvedBubble(unresolved, x, y, relativeOffset, textLine)
+                                        } else {
+                                            showCharBubble(ch, x, y, relativeOffset, textLine)
+                                        }
                                     }
                                 }
                                 handled = true
@@ -1162,6 +1288,101 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
             entry.meaning + "\n〔出处〕" + entry.source,
             x, y, relativeOffset, textLine, entry.word.length >= 3, false
         )
+    }
+
+    /**
+     * core 资产接缝：由 `AssetManager` 供数，缺件开口返 null；内核不持有平台句柄。
+     * 台账读取器与主表扫描器共用同一只只读接缝，本层不写 assets / 不写 manifest。
+     */
+    private val coreAssetSource: MapAssetSource by lazy {
+        MapAssetSource { path ->
+            runCatching {
+                context.applicationContext.assets.open(path).use { it.readBytes() }
+            }.getOrNull()
+        }
+    }
+
+    /**
+     * 待考台账只读读取器（B1 对账源）。装配失败 / 台账缺件为 null，整条待考对账链
+     * 静默回落单字气泡，不抛穿透。读取器只读，本层不写台账 / 不写 manifest。
+     */
+    private val unresolvedReader: UnresolvedLedgerReader? by lazy {
+        runCatching { UnresolvedLedgerReader.from(coreAssetSource) }.getOrNull()
+    }
+
+    /**
+     * 主表词条扫描器（A1 已解命中来源）。装配失败 / 源缺件为 null：标注层按「无已解区间」
+     * 回落，待考匹配在整行上进行，不抛穿透、不造候选。
+     */
+    private val glossaryScanner: GlossaryScanner? by lazy {
+        runCatching {
+            GlossaryWiring.build(coreAssetSource, emptySet(), DegradationLog())
+        }.getOrNull()
+    }
+
+    /**
+     * 待考台账对账：在点字窗口内取 2–4 字候选按 subject 查台账；最长优先，首条可标注条目
+     * 命中即返。豁免（EXEMPT）/ 噪声（NOISE）态不标注（红线口径）；候选待复核态由档案卡
+     * 角标区分，不在标注层压制。同形多义不择一，仅返首条在池项。查询异常按空序列处理，
+     * 不把异常抛进点按链路。
+     */
+    private fun unresolvedLedgerHit(text: String, pos: Int): UnresolvedEntry? {
+        val reader = unresolvedReader ?: return null
+        if (!reader.ledgerPresent) return null
+        for (len in 4 downTo 2) {
+            val s0 = maxOf(0, pos - len + 1)
+            val s1 = minOf(pos, text.length - len)
+            if (s1 < s0) continue
+            for (s in s0..s1) {
+                val candidate = text.substring(s, s + len).trim()
+                if (candidate.length < 2) continue
+                val entries = runCatching { reader.bySubject(candidate) }.getOrElse { emptyList() }
+                val hit = entries.firstOrNull { entry ->
+                    val state = runCatching { reader.terminalState(entry.subject) }.getOrNull()
+                    state != TerminalState.EXEMPT && state != TerminalState.NOISE
+                }
+                if (hit != null) return hit
+            }
+        }
+        return null
+    }
+
+    /** 待考气泡：缺口一句话内联展示；详情动作打开未解档案卡（B1 → B6 分派 UNRESOLVED）。 */
+    private fun showUnresolvedBubble(
+        entry: UnresolvedEntry,
+        x: Float,
+        y: Float,
+        relativeOffset: Float,
+        textLine: TextLine,
+    ) {
+        val reader = unresolvedReader
+        val state = runCatching { reader?.terminalState(entry.subject) }.getOrNull()
+        val request = ReaderDetailRequest(
+            kind = ReaderDetailKind.UNRESOLVED,
+            token = entry.subject,
+            source = entry.domain,
+            ledgerId = entry.id,
+            terminalState = state?.name,
+            missingFields = entry.missingFields.ifBlank { null },
+            triedSources = entry.triedSources.ifBlank { null },
+            nextSources = entry.nextSources.ifBlank { null },
+            note = entry.note.ifBlank { null },
+            attempts = entry.attempts,
+            lastAttempt = entry.lastAttemptUtc.ifBlank { null },
+            status = entry.status.ifBlank { null },
+        )
+        val meaning = entry.missingFields.ifBlank { "台账在池，待外部源复核" }
+        showBubble(
+            entry.subject,
+            "",
+            meaning,
+            x, y, relativeOffset, textLine,
+            entry.subject.length >= 4,
+            true,
+        ) {
+            dismissCharBubble()
+            callBack.openReaderSheet(request)
+        }
     }
 
 

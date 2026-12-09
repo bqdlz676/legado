@@ -191,6 +191,20 @@ AUX_REGISTRY = [
     # 适用条件：仅当清单实盘存在时由 _refresh_aux_block 按实盘补算 rows/bytes/sha256。
     {"path": "_allusion_lost_anchor_exhausted_ids.tsv", "role": "allusion-lost-anchor-exhausted",
      "note": "2026-12-04 D20 离线多源交叉收敛后仍无可回源锚点的典故 id 清单；缺源条目永不重试也需登记以免被静默剔除；非待办域台账，不参与源耗尽判定。"},
+    # 人物收敛流水线派生结果视图：自有列 schema，非 11 列未解台账；登记 aux 后不参与
+    # 孤儿域判定 / 跨表对账 / 三样检查，避免被动态发现误当域台账（2026-12-07 归位）。
+    {"path": "person_round1_outcome.tsv", "role": "person-round1-outcome",
+     "note": "首轮五池判定结果视图（落定=SOLVED-CANDIDATE 候选；仍不定=留台账标注缺维）；派生留痕，不进域对账。"},
+    {"path": "person_round1_pool.tsv", "role": "person-round1-pool",
+     "note": "首轮无主候选分池视图（朝代池 × 身份组条数，实数不含百分比）；派生留痕，不进域对账。"},
+    {"path": "person_round1_settled.tsv", "role": "person-round1-settled",
+     "note": "首轮落定候选视图（未回写主表；待人工复核后由 L1 补录流程入主表）；派生留痕，不进域对账。"},
+    {"path": "person_round2_candidates.tsv", "role": "person-round2-candidates",
+     "note": "二轮归并候选视图（SOLVED-CANDIDATE 层）；注意：无独立 id 列，台账读取时 id 塌缩为 group 值（物理 8,111 行仅解析 2 行）；待流水线 owner 补 id 列，本轮不擅自改视图数据。派生留痕，不进域对账。"},
+    {"path": "person_round2_dynasty_backfill.tsv", "role": "person-round2-dynasty-backfill",
+     "note": "二轮朝代推补候选视图（唯一命中主表且主表有朝代与生卒；未回写主表）；派生留痕，不进域对账。"},
+    {"path": "person_round2_office_triage.tsv", "role": "person-round2-office-triage",
+     "note": "二轮官署/机构 token 三类判定视图（官署 / 官署兼人名 / 存疑）；派生留痕，不进域对账。"},
 ]
 
 
@@ -695,18 +709,26 @@ def collect_legacy_allusion(registry: dict[str, dict[str, dict]]) -> int:
     return added
 
 
+def _aux_basenames() -> set[str]:
+    """已登记 aux 辅助文件的去扩展名基名；域台账发现/装载须排除，避免误判孤儿域。"""
+    return {os.path.splitext(os.path.basename(r["path"]))[0] for r in AUX_REGISTRY}
+
+
 def discover_registry_files() -> list[tuple[str, str]]:
-    """磁盘动态发现台账域 tsv（排除 ``_`` 开头的汇总/回执文件）。
+    """磁盘动态发现台账域 tsv（排除 ``_`` 开头的汇总/回执文件与已登记 aux 视图）。
 
     为什么动态发现：四条 map 数据单并行在飞，会在本目录追加新域 tsv；
     写死域清单会让完整性闸看不见新域（2026-12-02 terrain.tsv 实测暴露）。
     """
     out: list[tuple[str, str]] = []
+    aux = _aux_basenames()
     if not os.path.isdir(UNRESOLVED_DIR):
         return out
     for name in sorted(os.listdir(UNRESOLVED_DIR)):
         if not name.endswith(".tsv") or name.startswith("_"):
             continue
+        if name[:-4] in aux:
+            continue  # aux 派生视图：不参与域台账对账
         out.append((name[:-4], os.path.join(UNRESOLVED_DIR, name)))
     return out
 
@@ -807,6 +829,9 @@ def _refresh_index_flat_entries() -> None:
             "sha256": _sha256_file(flat),
             "shards": None,
         }
+    # 已归位 aux 的派生视图：从域登记块摘除（其指标进 aux 块，不占 domains 计数）。
+    for aux_base in _aux_basenames():
+        domains.pop(aux_base, None)
     payload["totals"] = {
         "domains": len(domains),
         "rows": sum(v.get("rows", 0) for v in domains.values()),
@@ -986,6 +1011,9 @@ def load_existing_registry() -> dict[str, dict[str, dict]]:
             continue
         registry.setdefault(dom, {})
         registry[dom].update(_read_registry_tsv(path, dom))
+    # aux 派生视图即便残留在 index 登记里也不进域台账对账口径。
+    for aux_base in _aux_basenames():
+        registry.pop(aux_base, None)
     return registry
 
 
