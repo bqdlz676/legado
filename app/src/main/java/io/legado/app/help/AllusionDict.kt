@@ -2,6 +2,7 @@ package io.legado.app.help
 
 import android.content.Context
 import android.util.LruCache
+import io.legado.app.help.data.DataAssets
 import io.legado.app.utils.printOnDebug
 
 /**
@@ -46,10 +47,12 @@ object AllusionDict {
         synchronized(this) {
             index?.let { return it }
             val map = HashMap<Int, MutableList<Entry>>(16384)
+            // 走 DataAssets 门面：allusion.txt 已从 APK 排除、按需安装；缺包时 open 返 null，
+            // 跳过解析、map 保持空表，典故扫描自然返回空命中，不抛异常到阅读页。
             runCatching {
-                context.applicationContext.assets.open("allusion.txt")
-                    .bufferedReader()
-                    .useLines { lines ->
+                DataAssets.open("allusion.txt")
+                    ?.bufferedReader()
+                    ?.useLines { lines ->
                         lines.forEach { line ->
                             if (line.isEmpty()) return@forEach
                             val p1 = line.indexOf('\t')

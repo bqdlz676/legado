@@ -1,12 +1,16 @@
 package io.legado.app.help
 
 import android.content.Context
+import io.legado.app.help.data.DataAssets
 
 /**
  * 繁简互转
  * ts.txt：繁体 → 简体（OpenCC TSCharacters）
  * st.txt：简体 → 繁体（OpenCC STCharacters，取官方第一候选，避免「苏→囌」这类错字）
  * 只做单字映射，够用于字头、词头、姓名；不做词组级异体校正。
+ *
+ * 读取走 DataAssets：包优先、内置回落；词表被排除后若尚未安装对应数据包，
+ * 缺件返 null，映射表留空，转换按原文返回，不崩。
  */
 object HanConv {
 
@@ -23,16 +27,17 @@ object HanConv {
         if (loaded) return
         synchronized(this) {
             if (loaded) return
-            t2s = readMap(context, "ts.txt")
-            s2t = readMap(context, "st.txt")
+            t2s = readMap("ts.txt")
+            s2t = readMap("st.txt")
             loaded = true
         }
     }
 
-    private fun readMap(context: Context, asset: String): Map<Char, Char> {
+    private fun readMap(asset: String): Map<Char, Char> {
         val m = HashMap<Char, Char>(4600)
         runCatching {
-            context.assets.open(asset).bufferedReader().use { r ->
+            val ins = DataAssets.open(asset) ?: return@runCatching
+            ins.bufferedReader().use { r ->
                 while (true) {
                     val ln = r.readLine() ?: break
                     if (ln.isEmpty() || ln.startsWith("#")) continue

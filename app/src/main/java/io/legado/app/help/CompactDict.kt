@@ -1,6 +1,7 @@
 package io.legado.app.help
 
 import android.content.Context
+import io.legado.app.help.data.DataAssets
 import io.legado.app.utils.printOnDebug
 import java.nio.ByteBuffer
 import java.nio.charset.StandardCharsets
@@ -86,7 +87,9 @@ object CompactDict {
         synchronized(this) {
             cache[name]?.let { return it }
             val t = runCatching {
-                val bytes = context.applicationContext.assets.open(name).use { it.readBytes() }
+                // 词表分两层：ci_pinyin.bin 仍随包携带；zh_ci.bin / en_dict.bin 已被排除，
+                // 由按需数据包提供。DataAssets 包优先、内置回落，缺件返 null 不抛。
+                val bytes = DataAssets.open(name)?.use { it.readBytes() } ?: return null
                 if (bytes.size < 16) return null
                 val bb = ByteBuffer.wrap(bytes)
                 val magic = String(bytes, 0, 4, StandardCharsets.US_ASCII)

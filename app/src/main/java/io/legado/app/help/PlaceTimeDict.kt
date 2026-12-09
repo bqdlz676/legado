@@ -4,6 +4,7 @@ import android.content.Context
 import io.legado.app.help.chrono.ChronoPlaces
 import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.help.chrono.SourceChannel
+import io.legado.app.help.data.DataAssets
 import io.legado.app.utils.printOnDebug
 
 /**
@@ -137,8 +138,10 @@ object PlaceTimeDict {
             val ents = HashMap<String, Ent>(120)
             val names = HashMap<String, MutableList<Ent>>(320)
             runCatching {
-                context.applicationContext.assets.open("place_entity.txt")
-                    .bufferedReader().useLines { lines ->
+                // 走 DataAssets 门面：place_entity.txt 已从 APK 排除、按需安装；缺包时 open 返 null，
+                // 实体表为空，时空消歧无候选（resolve 返回 hit=null、候选空），不崩。
+                DataAssets.open("place_entity.txt")
+                    ?.bufferedReader()?.useLines { lines ->
                         lines.forEach { line ->
                             if (line.isEmpty() || line.startsWith("#")) return@forEach
                             val p = line.split('\t')
@@ -170,8 +173,10 @@ object PlaceTimeDict {
                         }
                     }
 
-                context.applicationContext.assets.open("place_name.txt")
-                    .bufferedReader().useLines { lines ->
+                // 走 DataAssets 门面：place_name.txt 已从 APK 排除、按需安装；缺包时 open 返 null，
+                // 名称快照不灌，消歧只按实体正名命中；实体也缺时整体为空表，不崩。
+                DataAssets.open("place_name.txt")
+                    ?.bufferedReader()?.useLines { lines ->
                         lines.forEach { line ->
                             if (line.isEmpty() || line.startsWith("#")) return@forEach
                             val p = line.split('\t')

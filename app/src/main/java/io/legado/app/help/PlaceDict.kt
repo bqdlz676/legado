@@ -1,6 +1,7 @@
 package io.legado.app.help
 
 import android.content.Context
+import io.legado.app.help.data.DataAssets
 import io.legado.app.utils.printOnDebug
 
 /**
@@ -87,10 +88,12 @@ object PlaceDict {
         synchronized(this) {
             table?.let { return it }
             val loaded = HashMap<String, Entry>(300)
+            // 走 DataAssets 门面：place.txt 已从 APK 排除、按需安装；缺包时 open 返 null，
+            // 古地名表保持空表，地名匹配返回 null，不抛异常到阅读页。
             runCatching {
-                context.applicationContext.assets.open("place.txt")
-                    .bufferedReader()
-                    .useLines { lines ->
+                DataAssets.open("place.txt")
+                    ?.bufferedReader()
+                    ?.useLines { lines ->
                         lines.forEach { line ->
                             if (line.isEmpty() || line.startsWith("#")) return@forEach
                             val p = line.split('\t')
@@ -98,9 +101,11 @@ object PlaceDict {
                             loaded[p[0]] = Entry(p[0], p[1], p.getOrElse(2) { "" })
                         }
                     }
-                context.applicationContext.assets.open("world_place.txt")
-                    .bufferedReader()
-                    .useLines { lines ->
+                // 走 DataAssets 门面：world_place.txt 已从 APK 排除、按需安装；缺包时 open 返 null，
+                // 世界地名这一片跳过不灌，loaded 里只留已解析条目，不崩。
+                DataAssets.open("world_place.txt")
+                    ?.bufferedReader()
+                    ?.useLines { lines ->
                         lines.forEach { line ->
                             if (line.isEmpty() || line.startsWith("#")) return@forEach
                             val p = line.split('\t')
@@ -115,9 +120,11 @@ object PlaceDict {
                             )
                         }
                     }
-                context.applicationContext.assets.open("world_place_en.txt")
-                    .bufferedReader()
-                    .useLines { lines ->
+                // 走 DataAssets 门面：world_place_en.txt 已从 APK 排除、按需安装；缺包时 open 返 null，
+                // 英文别名表为空，外文地名匹配直接返回 null，不崩。
+                DataAssets.open("world_place_en.txt")
+                    ?.bufferedReader()
+                    ?.useLines { lines ->
                         lines.forEach { line ->
                             if (line.isEmpty() || line.startsWith("#")) return@forEach
                             val p = line.split('\t')

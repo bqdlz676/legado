@@ -1,6 +1,7 @@
 package io.legado.app.help.person
 
 import android.content.Context
+import io.legado.app.help.data.DataAssets
 
 /**
  * person 资产解析层（交接清单 #17：旧 relation 资产经 [PersonDirectory.register] 扩展点回填）。
@@ -287,8 +288,13 @@ object PersonAssets {
         return start to end
     }
 
+    /**
+     * 走 DataAssets 门面：入参都是 person_* 大表（l1/core/alias/dup/person.txt），已从 APK 排除、按需安装；
+     * 缺包时 open 返 null，按空行列表兜底，上层解析为空、不注册任何档案，不抛异常。
+     * （context 形参保留，仅为维持现有调用点签名，门面自身不需要 Context。）
+     */
     private fun readAsset(context: Context, name: String): List<String> =
         runCatching {
-            context.assets.open(name).bufferedReader().use { it.readLines() }
-        }.getOrDefault(emptyList())
+            DataAssets.open(name)?.bufferedReader()?.use { it.readLines() }
+        }.getOrNull() ?: emptyList()
 }

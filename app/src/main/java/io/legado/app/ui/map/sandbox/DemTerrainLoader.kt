@@ -12,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import io.legado.app.help.data.DataAssets
 import splitties.init.appCtx
 
 /**
@@ -74,20 +75,28 @@ object DemTerrainLoader {
         ensureMemoryCallbacks()
         scope.launch {
             DemTerrainCache.decodeOnce(ASSET_PATH) {
-                decodeOverride?.invoke() ?: decodeBlocking(context)
+                decodeOverride?.invoke() ?: decodeBlocking()
             }
         }
         return TerrainElevation.Flat
     }
 
-    /** 后台解码块：assets 开流 → ARGB_8888 解码 → 取 R 通道灰度 → 交核心校验。 */
-    private fun decodeBlocking(context: Context): TerrainElevation {
+    /**
+     * 后台解码块：门面开流 → ARGB_8888 解码 → 取 R 通道灰度 → 交核心校验。
+     *
+     * 为什么走门面：`map/` 已排除出 APK，直读 AssetManager 会在缺件时抛 FileNotFoundException；
+     * 经 [DataAssets] 后缺件返 null，本层回落 [TerrainElevation.Flat]——地形这一层不隆起、
+     * 不抛到 Compose；首帧先画 Flat，后台解码出真值后缓存回写、壳层重组再换。
+     */
+    private fun decodeBlocking(): TerrainElevation {
         return try {
-            context.assets.open(ASSET_PATH).use { input ->
+            val input = DataAssets.open(ASSET_PATH)
+                ?: return fallback("DEM 资产缺失（门面返 null），回落平面地形")
+            input.use { stream ->
                 val options = BitmapFactory.Options().apply {
                     inPreferredConfig = Bitmap.Config.ARGB_8888
                 }
-                val bitmap = BitmapFactory.decodeStream(input, null, options)
+                val bitmap = BitmapFactory.decodeStream(stream, null, options)
                     ?: return fallback("decodeStream 返回 null（资产缺失或损坏）")
                 val width = bitmap.width
                 val height = bitmap.height

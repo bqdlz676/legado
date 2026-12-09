@@ -2,6 +2,7 @@ package io.legado.app.help.person.graph
 
 import android.content.Context
 import io.legado.app.help.chrono.ContextAnchor
+import io.legado.app.help.data.DataAssets
 import io.legado.app.help.person.PersonDirectory
 import io.legado.app.help.person.PersonProfile
 import io.legado.app.utils.printOnDebug
@@ -67,8 +68,11 @@ object PersonGraphExtractor {
         synchronized(this) {
             extTermsCache?.let { return it }
             val list = ArrayList<String>(30000)
+            // 走 DataAssets 门面：person_terms.txt 已从 APK 排除、按需安装；缺包时 open 返 null，
+            // 保底词表为空，人物抽取只靠 KNOWN 专名 + D2 在册称呼，不抛异常。
             runCatching {
-                context.assets.open("person_terms.txt").bufferedReader().use { r ->
+                DataAssets.open("person_terms.txt")
+                    ?.bufferedReader()?.use { r ->
                     while (true) {
                         val ln = r.readLine() ?: break
                         val t = ln.trim()

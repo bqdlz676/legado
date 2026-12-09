@@ -3,6 +3,7 @@ package io.legado.app.ui.tool.marx
 import android.content.Context
 import com.google.gson.JsonParser
 import io.legado.app.core.timeline.topic.TimelineEntryPoint
+import io.legado.app.help.data.DataAssets
 import io.legado.app.help.intOrNull
 import io.legado.app.help.jsonStringList
 import io.legado.app.help.strOrNull
@@ -66,9 +67,9 @@ data class MarxTopicData(
          * 只读三份 schema v2 JSON：timeline.json / concepts.json / routes.json。
          */
         fun load(context: Context): MarxTopicData {
-            val timelineText = readAsset(context, "topics/marx/timeline.json")
-            val conceptsText = readAsset(context, "topics/marx/concepts.json")
-            val routesText = readAsset(context, "topics/marx/routes.json")
+            val timelineText = readAsset("topics/marx/timeline.json")
+            val conceptsText = readAsset("topics/marx/concepts.json")
+            val routesText = readAsset("topics/marx/routes.json")
             val entryPoint = TimelineEntryPoint.fromTexts(
                 marxTimeline = timelineText,
                 cpcEvents = null,
@@ -83,9 +84,12 @@ data class MarxTopicData(
             )
         }
 
-        /** 读资产文本；缺失 / 异常返 null，调用侧按空表降级。 */
-        private fun readAsset(context: Context, relative: String): String? = runCatching {
-            context.assets.open(relative).bufferedReader().use { it.readText() }
+        /**
+         * 读资产文本；走统一门面 [DataAssets]（包优先、内置回落），缺失 / 异常返 null。
+         * 缺件时对应表走空表 / 空 map 降级：该组条目不渲染（跳过该项），不抛异常穿透到页面。
+         */
+        private fun readAsset(relative: String): String? = runCatching {
+            DataAssets.readText(relative)
         }.getOrNull()
     }
 }

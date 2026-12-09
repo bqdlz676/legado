@@ -2,6 +2,7 @@ package io.legado.app.help
 
 import android.content.Context
 import io.legado.app.help.chrono.Chronology
+import io.legado.app.help.data.DataAssets
 import io.legado.app.help.person.NameVariantKey
 import io.legado.app.help.person.PersonDirectory
 import io.legado.app.help.person.PersonProfile
@@ -130,8 +131,11 @@ object NameResolver {
         synchronized(this) {
             lordMap?.let { return it }
             val loaded = HashMap<String, Lord>(520)
+            // 走 DataAssets 门面：princes.txt 已从 APK 排除、按需安装；缺包时 open 返 null，
+            // loaded 保持空表，君主命中路径直接返回 null（按普通人名/地名流程走），不崩。
             runCatching {
-                context.applicationContext.assets.open("princes.txt").bufferedReader().useLines { lines ->
+                DataAssets.open("princes.txt")
+                    ?.bufferedReader()?.useLines { lines ->
                     lines.forEach { line ->
                         if (line.isEmpty() || line.startsWith("#")) return@forEach
                         val p = line.split('\t')
@@ -307,8 +311,11 @@ object NameResolver {
         synchronized(this) {
             extTermsCache?.let { return it }
             val list = ArrayList<String>(30000)
+            // 走 DataAssets 门面：person_terms.txt 已从 APK 排除、按需安装；缺包时 open 返 null，
+            // 保底词表为空，人名识别只靠 D2 在册称呼，不抛异常。
             runCatching {
-                context.assets.open("person_terms.txt").bufferedReader().use { r ->
+                DataAssets.open("person_terms.txt")
+                    ?.bufferedReader()?.use { r ->
                     while (true) {
                         val ln = r.readLine() ?: break
                         val t = ln.trim()

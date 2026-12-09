@@ -5,6 +5,7 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import io.legado.app.core.timeline.topic.TimelineEntry
 import io.legado.app.core.timeline.topic.TimelineEntryPoint
+import io.legado.app.help.data.DataAssets
 import io.legado.app.help.intOrNull
 import io.legado.app.help.jsonStringList
 import io.legado.app.help.strOrNull
@@ -110,10 +111,10 @@ data class CpcTopicData(
          * long_march.json。
          */
         fun load(context: Context): CpcTopicData {
-            val eventsText = readAsset(context, "topics/cpc/events.json")
-            val areasText = readAsset(context, "topics/cpc/base_areas.json")
-            val phasesText = readAsset(context, "topics/cpc/chishui_phases.json")
-            val marchText = readAsset(context, "topics/cpc/long_march.json")
+            val eventsText = readAsset("topics/cpc/events.json")
+            val areasText = readAsset("topics/cpc/base_areas.json")
+            val phasesText = readAsset("topics/cpc/chishui_phases.json")
+            val marchText = readAsset("topics/cpc/long_march.json")
             val entryPoint = TimelineEntryPoint.fromTexts(
                 marxTimeline = null,
                 cpcEvents = eventsText,
@@ -128,9 +129,12 @@ data class CpcTopicData(
             )
         }
 
-        /** 读资产文本；缺失 / 异常返 null，调用侧按空表降级。 */
-        private fun readAsset(context: Context, relative: String): String? = runCatching {
-            context.assets.open(relative).bufferedReader().use { it.readText() }
+        /**
+         * 读资产文本；走统一门面 [DataAssets]（包优先、内置回落），缺失 / 异常返 null。
+         * 缺件时对应表走空表降级：该组条目不渲染（跳过该项），不抛异常穿透到页面。
+         */
+        private fun readAsset(relative: String): String? = runCatching {
+            DataAssets.readText(relative)
         }.getOrNull()
     }
 }

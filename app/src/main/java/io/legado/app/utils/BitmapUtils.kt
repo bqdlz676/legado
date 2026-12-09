@@ -14,6 +14,7 @@ import android.util.LruCache
 import android.util.Size
 import androidx.annotation.RequiresApi
 import com.google.android.renderscript.Toolkit
+import io.legado.app.help.data.DataAssets
 import java.io.*
 import java.nio.ByteBuffer
 import kotlin.math.*
@@ -394,16 +395,17 @@ object BitmapUtils {
         width: Int,
         height: Int
     ): Bitmap? {
-        var inputStream = context.assets.open(fileNameInAssets)
+        val inputStream = DataAssets.open(fileNameInAssets) ?: return null
         return inputStream.use {
             val op = BitmapFactory.Options()
             // inJustDecodeBounds如果设置为true,仅仅返回图片实际的宽和高,宽和高是赋值给opts.outWidth,opts.outHeight;
             op.inJustDecodeBounds = true
             BitmapFactory.decodeStream(inputStream, null, op) //获取尺寸信息
             op.inSampleSize = calculateInSampleSize(op, width, height)
-            inputStream = context.assets.open(fileNameInAssets)
-            op.inJustDecodeBounds = false
-            BitmapFactory.decodeStream(inputStream, null, op)
+            DataAssets.open(fileNameInAssets)?.use { second ->
+                op.inJustDecodeBounds = false
+                BitmapFactory.decodeStream(second, null, op)
+            }
         }
     }
 

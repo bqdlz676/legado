@@ -7,6 +7,7 @@ import com.script.ScriptBindings
 import com.script.rhino.RhinoScriptEngine
 import io.legado.app.constant.AppLog
 import io.legado.app.exception.NoStackTraceException
+import io.legado.app.help.data.DataAssets
 import io.legado.app.help.http.newCallStrResponse
 import io.legado.app.help.http.okHttpClient
 import io.legado.app.utils.ACache
@@ -57,9 +58,7 @@ object SharedJsScope {
         synchronized(cryptoTextLock) {
             cryptoJsText?.let { return it }
             return try {
-                appCtx.assets.open(CRYPTO_JS_ASSET).bufferedReader().use { reader ->
-                    reader.readText().also { cryptoJsText = it }
-                }
+                DataAssets.readText(CRYPTO_JS_ASSET)?.also { cryptoJsText = it }
             } catch (error: Exception) {
                 val message = "加载CryptoJS失败: ${error.message}"
                 runCatching {

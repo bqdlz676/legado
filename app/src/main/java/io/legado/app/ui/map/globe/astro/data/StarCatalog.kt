@@ -2,6 +2,7 @@ package io.legado.app.ui.map.globe.astro.data
 
 import android.content.res.AssetManager
 import io.legado.app.constant.AppLog
+import io.legado.app.help.data.DataAssets
 import io.legado.app.ui.map.globe.astro.contract.SkyParams
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -483,11 +484,24 @@ class StarCatalog private constructor(
          *
          * 任何失败（assets 缺失、文件读不出、列不全、零行）都收敛为占位态星表，绝不向上抛；
          * 失败原因与计数写进 [importReport] 并落 AppLog 留痕，不静默。
+         *
+         * 读取口径：走统一门面 [DataAssets]（已装包优先、内置 assets 回落），不再直拿
+         * AssetManager 句柄；缺件时门面返 null。本层按既有占位态回落——上层见
+         * [isPlaceholder] 回种子 9173 程序化散点 + 示意横幅：星表这一层不画真实星，
+         * 不抛异常到 Compose。
          */
         fun fromAssets(assets: AssetManager?): StarCatalog {
-            if (assets == null) return placeholder("assets=null：目录句柄缺失，回落占位态")
+            // 形参 assets 仅为兼容既有接线层（StarStoreProvider）传参；实际读取已收口到门面。
+            val stream = try {
+                DataAssets.open(ASSET_PATH)
+            } catch (e: Exception) {
+                val report = "assets 读取异常：${e.javaClass.simpleName}，回落占位态"
+                runCatching { AppLog.put("星表导入留痕 · $report") }
+                return placeholder(report)
+            }
+            if (stream == null) return placeholder("assets=null：星表缺失，回落占位态")
             val rows: List<Array<String>> = try {
-                assets.open(ASSET_PATH).bufferedReader().useLines { lines ->
+                stream.bufferedReader().useLines { lines ->
                     val out = ArrayList<Array<String>>()
                     var headerSkipped = false
                     for (line in lines) {

@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import io.legado.app.R
+import io.legado.app.help.data.DataAssets
 import io.legado.app.ui.config.sections.BackupSection
 import io.legado.app.ui.config.sections.CoverFontSection
 import io.legado.app.ui.config.sections.CoverSection
@@ -99,8 +100,9 @@ class ConfigActivity : AppCompatActivity() {
             },
             showDialog = { clazz -> showConfigDialog(clazz) },
             showMdAsset = { titleRes, assetName ->
-                // 合规文档落点：读取 assets 内 MD 后走既有 TextDialog（MD 模式）展示，与旧关于页同一渲染通道。
-                val md = String(assets.open(assetName).readBytes())
+                // 合规文档落点：读取资产内 MD 后走既有 TextDialog（MD 模式）展示，与旧关于页同一渲染通道；缺件时跳过弹层，不抛到 UI。
+                val bytes = DataAssets.readBytes(assetName) ?: return@showMdAsset
+                val md = String(bytes)
                 showDialogFragment(TextDialog(getString(titleRes), md, TextDialog.Mode.MD))
             },
             showVideoSettings = {
