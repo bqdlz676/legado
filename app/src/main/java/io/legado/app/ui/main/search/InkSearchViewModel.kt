@@ -4,9 +4,11 @@ import android.app.Application
 import androidx.lifecycle.viewModelScope
 import io.legado.app.base.BaseViewModel
 import io.legado.app.constant.AppLog
+import io.legado.app.core.host.searchblank.BlankScenario
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.SearchBook
 import io.legado.app.data.entities.SearchKeyword
+import io.legado.app.help.SystemClockPort
 import io.legado.app.help.config.AppConfig
 import io.legado.app.model.webBook.SearchModel
 import io.legado.app.ui.book.search.SearchScope
@@ -56,6 +58,16 @@ class InkSearchViewModel(application: Application) : BaseViewModel(application) 
     private val pagingOrchestrator = SearchPagingOrchestrator(commandGate)
 
     /**
+     * 搜索域 core 桥（并行规则观测，可见行为仍走归约器 / 匹配器既有口径）。
+     * 桥为纯 JVM 薄封装；状态与统计经只读访问器回读，不回写归约态。
+     */
+    internal val inputBridge = SearchInputBridge(SystemClockPort)
+    internal val resultBridge = SearchResultBridge()
+    internal val suggestBridge = SearchSuggestBridge()
+    internal val hintBridge = SearchHintBridge()
+    internal val blankBridge = SearchBlankBridge(SystemClockPort)
+
+    /**
      * 入口接线：Intent 透传的初始关键词 / 搜索范围在此落位；重复进入（onNewIntent 语义）
      * 只更新范围与初始词，不重建模型。
      */
@@ -98,7 +110,30 @@ class InkSearchViewModel(application: Application) : BaseViewModel(application) 
     // ─────────────────────────── 事件入口 ───────────────────────────
 
     fun dispatch(intent: SearchIntent) {
+        wireCoreBridge(intent)
         _uiState.update { SearchReducer.reduce(it, intent) }
+    }
+
+    /**
+     * core 桥并行观测：事件单向流进对应桥，不改写归约态 / 可见列表；
+     * 桥内统计与四态经只读访问器回读。
+     */
+    private fun wireCoreBridge(intent: SearchIntent) {
+        when (intent) {
+            is SearchIntent.QueryChange -> {
+                inputBridge.type(intent.text, false)
+                hintBridge.input(intent.text)
+                suggestBridge.input(intent.text)
+            }
+            is SearchIntent.PickHistory -> inputBridge.commit(intent.key)
+            is SearchIntent.Submit -> inputBridge.submit()
+            is SearchIntent.ClearQuery -> inputBridge.clear()
+            is SearchIntent.ResultsReady -> resultBridge.dataReady(intent.results, emptyMap())
+            is SearchIntent.Offline -> blankBridge.report(BlankScenario.Offline)
+            is SearchIntent.Failure -> blankBridge.report(BlankScenario.NoResult)
+            is SearchIntent.Retry -> blankBridge.retry()
+            else -> Unit
+        }
     }
 
     /** 提交检索（回车 / 点词条）；空词不检索、不写历史。 */

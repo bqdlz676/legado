@@ -32,6 +32,12 @@ sealed interface GestureIntent {
     companion object {
 
         /**
+         * 触控九宫 core 桥（并行观测；可见三带裁决仍以 [TapZone] 为准）。
+         * 桥为纯 JVM 薄封装，状态 / 统计经只读访问器回读。
+         */
+        internal val tapZoneBridge = TapZoneBridge()
+
+        /**
          * 手势 → 意图全组合裁决表（[tapZoneEnabled] 为 false 时一切归 [None]）：
          *
          * | 点按区 \ 主轴 | 无滑动 None | 横向 Horizontal | 纵向 Vertical |
@@ -50,6 +56,17 @@ sealed interface GestureIntent {
             tapZoneEnabled: Boolean,
         ): GestureIntent {
             if (!tapZoneEnabled) return None
+            tapZoneBridge.setConfig(0.3f)
+            // 三带 → core 九宫探测点：左 / 中 / 右分别取代表横坐标；None 不带坐标，不进 core。
+            val probeX = when (tap) {
+                TapZone.Left -> 10f
+                TapZone.Center -> 50f
+                TapZone.Right -> 90f
+                TapZone.None -> null
+            }
+            if (probeX != null) {
+                tapZoneBridge.tap(probeX, 50f, 100f, 100f, System.currentTimeMillis())
+            }
             return when (swipe) {
                 SwipeAxis.None -> when (tap) {
                     TapZone.Left -> PrevPage

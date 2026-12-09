@@ -137,25 +137,12 @@ fun InkReaderShell(
                         detectTapGestures(
                             onTap = { offset ->
                                 (engineView as? VerticalPageView)?.notifyInteraction()
-                                val zone = ZoneClassifier.classify(
-                                    x = offset.x,
-                                    y = offset.y,
-                                    width = viewW,
-                                    height = viewH,
-                                    bottomBarPx = bottomBarPx,
-                                )
-                                GestureRouter.onTap(shellHost, zone, offset.x, offset.y)
+                                // 经桥接侧分区 + 路由；桥内并行喂 core 手势桥，可见结论不变。
+                                bridge.tap(offset.x, offset.y, viewW, viewH)
                             },
                             onLongPress = { offset ->
                                 (engineView as? VerticalPageView)?.notifyInteraction()
-                                val zone = ZoneClassifier.classify(
-                                    x = offset.x,
-                                    y = offset.y,
-                                    width = viewW,
-                                    height = viewH,
-                                    bottomBarPx = bottomBarPx,
-                                )
-                                GestureRouter.onLongPress(shellHost, zone, offset.x, offset.y)
+                                bridge.longPress(offset.x, offset.y, viewW, viewH)
                             },
                         )
                     },
