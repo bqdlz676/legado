@@ -34,6 +34,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.help.data.DataAssets
 import io.legado.app.ui.card.CardTokens
 import io.legado.app.ui.map.globe.GlobeTokens
 import io.legado.app.ui.map.globe.astro.cosmo.CosmoParams
@@ -365,10 +366,10 @@ fun GlobeScreenHost(
 
         // 星空 Sheet（§九.3）：仅选中星时出现；关闭只清 selectedId，相机与姿态一字不动（§十四.12）。
         val skyNames = remember {
+            // 为什么走门面：星名 CSV 可能随数据包下发，直读内置 assets 在目录被排除时会抛 FileNotFoundException；
+            // DataAssets 包优先、内置回落，缺件返 null。缺件表现：nameProvider 为 null，Sheet 按星编号兜底显示，不崩。
             runCatching {
-                CsvSkyNameProvider(
-                    context.assets.open("astro/star_names.csv").bufferedReader().use { it.readLines() },
-                )
+                DataAssets.readText("astro/star_names.csv")?.lines()?.let { CsvSkyNameProvider(it) }
             }.getOrNull()
         }
         snapshot.sky?.selectedId?.let { id ->

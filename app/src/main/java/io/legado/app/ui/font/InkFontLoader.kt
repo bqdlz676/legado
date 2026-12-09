@@ -3,6 +3,9 @@ package io.legado.app.ui.font
 import android.content.Context
 import android.graphics.Typeface
 import io.legado.app.constant.AppLog
+import io.legado.app.help.data.DataAssets
+import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * U9 字体系统 Android 收口（切片-14）。
@@ -26,10 +29,27 @@ object InkFontLoader {
     @Volatile
     private var source: FontAssetSource? = null
 
+    /** 已构造字体句柄缓存：键为资产相对路径；同一字体只落盘 / 构造一次，避免重复写临时文件。 */
+    private val typefaceCache = ConcurrentHashMap<String, Typeface>()
+
     private val handleLoader = FontHandleLoader { _, assetPath, _ ->
-        val assets = appContext?.assets ?: error("InkFontLoader not initialized")
-        // Typeface 只能从资产路径 / fd 构造，字节流仅用于体积校验。
-        Typeface.createFromAsset(assets, assetPath)
+        val ctx = appContext ?: return@FontHandleLoader null
+        // 为什么走门面：Typeface 没有「从字节直接构造」的公开 API，而统一门面只暴露字节、不暴露 AssetManager；
+        // 故经 DataAssets.readBytes 取字节 → 落 cacheDir 临时字体文件 → createFromFile。
+        // 缺件 / 落盘 / 解析任一失败：返 null，注册表记 LoadFailed，上层回落系统字体，不向 UI 层抛异常。
+        runCatching {
+            typefaceCache[assetPath]?.let { return@runCatching it }
+            val bytes = DataAssets.readBytes(assetPath) ?: return@runCatching null
+            val fontDir = File(ctx.cacheDir, "legado_fonts").apply { mkdirs() }
+            val fontFile = File(fontDir, assetPath.substringAfterLast('/'))
+            // 已有同体积文件直接复用；体积不符才重写，避免每次启动重复落盘。
+            if (!fontFile.exists() || fontFile.length() != bytes.size) {
+                fontFile.writeBytes(bytes)
+            }
+            val tf = Typeface.createFromFile(fontFile.absolutePath)
+            typefaceCache[assetPath] = tf
+            tf
+        }.getOrNull()
     }
 
     /**

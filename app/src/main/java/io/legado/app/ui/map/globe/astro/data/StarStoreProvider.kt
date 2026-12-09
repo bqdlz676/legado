@@ -1,6 +1,7 @@
 package io.legado.app.ui.map.globe.astro.data
 
 import android.content.res.AssetManager
+import io.legado.app.help.data.DataAssets
 import io.legado.app.ui.map.globe.astro.layer.FieldEntry
 import java.io.File
 
@@ -55,8 +56,8 @@ object StarStoreProvider {
             val catalog = StarCatalog.fromAssets(assets)
             // 接线期把当前远程基址带进目录层；目录层自身不持有默认分支地址。
             catalog.pyramidRemoteBase = pyramidRemoteBase
-            val entries = loadFieldEntries(assets)
-            val members = loadMemberMap(assets)
+            val entries = loadFieldEntries()
+            val members = loadMemberMap()
             val store = StarStore(catalog, null, null, null, entries, members)
             attempted = true
             cached = store
@@ -76,27 +77,27 @@ object StarStoreProvider {
     fun hasAttempted(): Boolean = attempted
 
     /** 解析分野表；读不出 / 缺列时回落空列表，不抛。 */
-    private fun loadFieldEntries(assets: AssetManager?): List<FieldEntry> {
-        if (assets == null) return emptyList()
+    private fun loadFieldEntries(): List<FieldEntry> {
+        // 为什么走门面：分野 CSV 可能随数据包下发，不能直读内置 assets；DataAssets 包优先、内置回落，
+        // 缺件返 null。缺件表现：分野层按空表走程序化散点，不抛 FileNotFoundException、不向 UI 层冒泡。
+        val text = DataAssets.readText("astro/field_allocations.csv") ?: return emptyList()
         return try {
-            assets.open("astro/field_allocations.csv").bufferedReader().useLines { lines ->
-                val out = ArrayList<FieldEntry>()
-                var header = true
-                for (line in lines) {
-                    if (header) { header = false; continue }
-                    if (line.isBlank()) continue
-                    val f = line.split(',')
-                    if (f.size < 5) continue
-                    out += FieldEntry(
-                        asterismCode = f[0],
-                        regionName = f[1],
-                        stateName = f[2].ifBlank { null },
-                        source = f[3].ifBlank { null },
-                        isVariant = f[4].trim().equals("True", ignoreCase = true),
-                    )
-                }
-                out
+            val out = ArrayList<FieldEntry>()
+            var header = true
+            for (line in text.lines()) {
+                if (header) { header = false; continue }
+                if (line.isBlank()) continue
+                val f = line.split(',')
+                if (f.size < 5) continue
+                out += FieldEntry(
+                    asterismCode = f[0],
+                    regionName = f[1],
+                    stateName = f[2].ifBlank { null },
+                    source = f[3].ifBlank { null },
+                    isVariant = f[4].trim().equals("True", ignoreCase = true),
+                )
             }
+            out
         } catch (_: Exception) {
             emptyList()
         }
@@ -107,27 +108,27 @@ object StarStoreProvider {
      * 表头按契约列名定位（切片-26:230）：asterismId / memberIndex / starId /
      * linkToNext / source / confidence；种子期 asterismId 存星官内码。
      */
-    private fun loadMemberMap(assets: AssetManager?): Map<String, List<Long>> {
-        if (assets == null) return emptyMap()
+    private fun loadMemberMap(): Map<String, List<Long>> {
+        // 为什么走门面：星官成员表同样可能在数据包内，直读内置 assets 会在目录被排除时崩；
+        // DataAssets 包优先、内置回落，缺件返 null。缺件表现：成员关系空表，星官锚点回落程序化散点，不抛、不崩。
+        val text = DataAssets.readText("astro/asterism_members.csv") ?: return emptyMap()
         return try {
             val map = HashMap<String, MutableList<Long>>()
-            assets.open("astro/asterism_members.csv").bufferedReader().useLines { lines ->
-                var header: List<String>? = null
-                var codeCol = 0
-                var starCol = 1
-                for (line in lines) {
-                    if (line.isBlank()) continue
-                    val f = line.split(',')
-                    if (header == null) {
-                        header = f
-                        codeCol = f.indexOf("asterismId").let { if (it >= 0) it else 0 }
-                        starCol = f.indexOf("starId").let { if (it >= 0) it else 1 }
-                        continue
-                    }
-                    if (f.size <= maxOf(codeCol, starCol)) continue
-                    val starId = f[starCol].toLongOrNull() ?: continue
-                    map.getOrPut(f[codeCol]) { ArrayList() }.add(starId)
+            var header: List<String>? = null
+            var codeCol = 0
+            var starCol = 1
+            for (line in text.lines()) {
+                if (line.isBlank()) continue
+                val f = line.split(',')
+                if (header == null) {
+                    header = f
+                    codeCol = f.indexOf("asterismId").let { if (it >= 0) it else 0 }
+                    starCol = f.indexOf("starId").let { if (it >= 0) it else 1 }
+                    continue
                 }
+                if (f.size <= maxOf(codeCol, starCol)) continue
+                val starId = f[starCol].toLongOrNull() ?: continue
+                map.getOrPut(f[codeCol]) { ArrayList() }.add(starId)
             }
             map
         } catch (_: Exception) {

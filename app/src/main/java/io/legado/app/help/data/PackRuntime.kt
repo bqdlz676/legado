@@ -151,7 +151,9 @@ object PackRuntime {
             packId = spec.packId,
             tier = spec.tier,
             bytes = spec.bytes,
-            installed = store.isInstalled(spec.packId),
+            // P0 片（字符层 / 日历 / 星宿 / 专题）按数据包分层契约第 21 行是随 APK 内置的；
+            // 若照索引判「未装」，用户会为同一批文件再下一次十几兆。故 P0 一律按可用口径呈现。
+            installed = spec.tier == PackTier.P0 || store.isInstalled(spec.packId),
             chosen = selection.isChosen(spec.packId),
             missing = DataAssets.missSnapshot().any { it in spec.memberPaths },
             title = titleOf(spec.packId),
