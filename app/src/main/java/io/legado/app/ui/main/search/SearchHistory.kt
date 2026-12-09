@@ -66,10 +66,19 @@ object SearchHistory {
             .take(cap)
     }
 
-    /** 用既有词表播种一个临时桥：DataReady 把旧清单交给 core Host 归一去重。 */
+    /**
+     * 用既有词表播种一个临时桥：DataReady 把旧清单交给 core Host 归一去重。
+     *
+     * 时刻按入参次序递减（首项最新、末项最旧），使 core 的"按 usedAtMs 降序"排序结果与
+     * 壳层既有清单顺序一致——顺序语义仍由 core 裁决，本处只负责把有序入参如实体现在时刻上。
+     * 基准时刻取当前时钟，因此随后 record 的新词（nowMillis）必然排在播种项之前。
+     */
     private fun seeded(history: List<String>): SearchHistoryBridge {
         val bridge = SearchHistoryBridge(clock)
-        val entries = history.map { HistoryEntry(it, 0L, 1) }
+        val base = clock.nowMillis()
+        val entries = history.mapIndexed { index, key ->
+            HistoryEntry(key, base - index.toLong() - 1L, 1)
+        }
         bridge.dataReady(entries)
         return bridge
     }
