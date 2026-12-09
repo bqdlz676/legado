@@ -1540,4 +1540,14 @@
     <string name="search_preview_label_mark">Mark</string>
     <string name="search_preview_label_reason">Reason</string>
     <string name="search_preview_label_stats">Stats</string>
+    <string name="dictpick_preview_title">取词清洗预览</string>
+    <string name="dictpick_preview_summary">对照 core 取词清洗与 app 原文透传，仅预览不接查词链路</string>
+    <string name="dict_popup_preview_title">查词弹窗状态对照</string>
+    <string name="dict_popup_preview_summary">可视化 core 加载 / 去重 / STALE 丢弃状态机，仅预览</string>
+    <string name="ttsvoice_preview_title">音色候选匹配</string>
+    <string name="ttsvoice_preview_summary">按语种与性别偏好查看 core 候选排序，仅预览</string>
+    <string name="asset_pack_summary_mismatch">资源包版本过旧，请重新导入最新包</string>
+    <string name="asset_pack_summary_corrupted">资源包损坏，请删除后重新导入</string>
+    <string name="asset_pack_import_ok">资源包导入完成</string>
+    <string name="asset_pack_import_fail">资源包导入失败：%1$s</string>
 </resources>
