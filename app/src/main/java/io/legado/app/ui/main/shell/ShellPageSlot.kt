@@ -21,8 +21,7 @@ import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.contract.ComponentVisualState
 import io.legado.app.ui.config.b3.B3SettingScreen
 import io.legado.app.ui.main.bookshelf.InkShelfFragment
-import io.legado.app.ui.main.explore.ExploreLoadState
-import io.legado.app.ui.main.explore.InkExploreScreen
+import io.legado.app.ui.main.explore.ExploreScreenHost
 
 /**
  * B2 壳内页面挂载槽：三槽各自的页面编排归后续批次，未接线槽只给空态兜底占位，
@@ -31,7 +30,7 @@ import io.legado.app.ui.main.explore.InkExploreScreen
  * 挂载位：
  *  - [ShellTab.BOOKSHELF] → 书架批次：[InkShelfFragment] 宿主接回 Compose 槽位
  *    （FragmentContainerView + 事务内嵌；书籍流 / 检索 VM / 视差桥 / 投递口在 Fragment 侧接线）；
- *  - [ShellTab.EXPLORE]   → 发现批次：InkExploreScreen 数据流接线；
+ *  - [ShellTab.EXPLORE]   → 发现批次：[ExploreScreenHost] 装配真实典籍 / 战役 / 专题数据；
  *  - [ShellTab.SETTINGS]  → B3 设置批次：[B3SettingScreen] 已接线（偏好 / 分组 / 搜索 / 备份）。
  *
  * 编号漂移回写（N7）：缺口盘点曾称 B5、旧注释曾称 B6，以最新派单口径 B3 为准。
@@ -50,11 +49,9 @@ fun ShellPageSlot(
 
         ShellTab.BOOKSHELF -> ShelfFragmentHost(modifier = modifier)
 
-        // C5：发现页本体挂 Ink 自绘屏；数据源端口装配前落 EMPTY 契约空态，带重试入口，不留白屏。
-        ShellTab.EXPLORE -> InkExploreScreen(
-            state = ExploreLoadState.Empty,
-            modifier = modifier,
-        )
+        // 发现页：挂真实数据装配宿主（典籍 / 战役 / 专题三态驱动 + 三个跳转回调）；
+        // 数据缺件由宿主落 Empty / Error 兜底，槽位不再硬编码空态。
+        ShellTab.EXPLORE -> ExploreScreenHost(modifier = modifier)
     }
 }
 
