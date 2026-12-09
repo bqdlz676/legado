@@ -200,6 +200,13 @@
             android:exported="false"
             android:label="舆图三模"
             android:theme="@style/AppTheme.Light" />
+        <!-- 数据馆：数据包清单 / 安装状态 / 下载进度 / 本地导入 -->
+        <activity
+            android:name="io.legado.app.ui2.datapage.DataStoreActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="数据馆"
+            android:theme="@style/AppTheme.Light" />
         <activity
             android:name=".ui.main.BattleActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
