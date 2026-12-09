@@ -10,6 +10,8 @@ import io.legado.app.constant.AppLog
 import io.legado.app.constant.PreferKey
 import io.legado.app.data.appDb
 import io.legado.app.help.AppWebDav
+import io.legado.app.help.DefaultData
+import io.legado.app.help.ExternalAssetsPack
 import io.legado.app.help.book.BookHelp
 import io.legado.app.help.storage.Backup
 import io.legado.app.help.storage.ImportOldData
@@ -87,6 +89,22 @@ class ConfigViewModel(application: Application) : BaseViewModel(application) {
     /** 从本地 zip 恢复。 */
     suspend fun restoreFromUri(uri: Uri) {
         withContext(Dispatchers.IO) { Restore.restore(appCtx, uri) }
+    }
+
+    /**
+     * 导入外置资源包（patch132，方案 A）：books / map / people 三棵大树的侧载包。
+     * 校验在 IO 线程完成；[onProgress] 回吐 `(已处理条数, 当前条目名)` 供进度提示；
+     * 成功后把包内书籍登记进书架。返回 Result 供设置页弹提示，失败可重试。
+     */
+    suspend fun importAssetPack(
+        uri: Uri,
+        onProgress: (done: Int, entryName: String) -> Unit = { _, _ -> },
+    ): Result<ExternalAssetsPack.ImportResult> = runCatching {
+        withContext(Dispatchers.IO) {
+            val result = ExternalAssetsPack.importPack(appCtx, uri, onProgress)
+            DefaultData.importBundledBooks()
+            result
+        }
     }
 
     /** 导入旧版数据。 */

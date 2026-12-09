@@ -83,36 +83,77 @@ object DefaultData {
     }
 
     /**
-     * 首次启动：把 assets/books 里的古籍原文铺到私有目录并导入书架
+     * 首次启动 / 资源包导入后：把 books 目录里的 txt 铺到私有目录并导入书架。
+     *
+     * patch132（方案 A）：books 树可能已从 APK 摘出，资产来自外置资源包解包目录；
+     * 解析统一走 [ExternalAssetResolver]（外置包优先、APK assets 兜底）。
+     *
+     * 幂等口径与旧版一致：已存在且非空的文件跳过；已入库的书（按 bookUrl）跳过。
+     * 树不可得（资源包未导入）时静默返回——首启书架为空，由设置页提示导入资源包，不报错、不崩。
+     *
+     * 外置包原文已在私有目录（external-assets/books），直接登记入库，不再二次拷贝；
+     * APK 内置资产（切回单体包时）仍按旧版拷到 filesDir/books 再登记。
      */
     fun importBundledBooks() {
         Coroutine.async {
             try {
+                val names = ExternalAssetResolver.list(appCtx, "books") ?: return@async
                 val dir = File(appCtx.filesDir, "books")
                 if (!dir.exists()) dir.mkdirs()
-                val names = appCtx.assets.list("books") ?: emptyArray()
                 for (n in names) {
                     if (!n.endsWith(".txt")) continue
                     val out = File(dir, n)
                     if (out.exists() && out.length() > 0L) continue
-                    appCtx.assets.open("books/$n").use { ins ->
+                    // 外置包：原文已落私有目录，无需再拷一份。
+                    if (ExternalAssetResolver.externalFile(appCtx, "books/$n") != null) continue
+                    ExternalAssetResolver.open(appCtx, "books/$n")?.use { ins ->
                         out.outputStream().use { o -> ins.copyTo(o) }
                     }
                 }
-                for (f in dir.listFiles() ?: emptyArray()) {
-                    if (!f.name.endsWith(".txt") || f.length() == 0L) continue
-                    val uri = Uri.fromFile(f)
-                    if (appDb.bookDao.getBook(uri.toString()) != null) continue
-                    try {
-                        LocalBook.importFile(uri)
-                    } catch (e: Exception) {
-                        e.printOnDebug()
+                // 书架登记：filesDir/books（旧拷贝 / 单体包）与外置包解包目录一并扫描。
+                val scanDirs = listOf(
+                    dir,
+                    File(ExternalAssetResolver.externalRoot(appCtx), "books"),
+                )
+                for (scanDir in scanDirs) {
+                    for (f in scanDir.listFiles() ?: emptyArray()) {
+                        if (!f.name.endsWith(".txt") || f.length() == 0L) continue
+                        val uri = Uri.fromFile(f)
+                        if (appDb.bookDao.getBook(uri.toString()) != null) continue
+                        try {
+                            LocalBook.importFile(uri)
+                        } catch (e: Exception) {
+                            e.printOnDebug()
+                        }
                     }
                 }
             } catch (e: Exception) {
                 e.printOnDebug()
             }
         }.onError {
+            it.printOnDebug()
+        }
+    }
+
+    /**
+     * 从用户选择的外置资源包 zip 导入 books / map / people（patch132）。
+     *
+     * 校验（版本号 + 逐条 sha256）由 [ExternalAssetsPack.importPack] 负责；
+     * 导入成功后回调 [importBundledBooks] 把新解出的书登记进书架。
+     * 失败不抛到 UI 层之外：错误消息经 [onError] 回吐，可重试。
+     */
+    fun importExternalPack(
+        uri: Uri,
+        onError: (String) -> Unit = {},
+        onSuccess: (ExternalAssetsPack.ImportResult) -> Unit = {},
+    ) {
+        Coroutine.async {
+            ExternalAssetsPack.importPack(appCtx, uri)
+        }.onSuccess { result ->
+            importBundledBooks()
+            onSuccess(result)
+        }.onError {
+            onError(it.localizedMessage ?: it.message ?: "资源包导入失败")
             it.printOnDebug()
         }
     }

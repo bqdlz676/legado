@@ -12,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import io.legado.app.help.ExternalAssetResolver
 import splitties.init.appCtx
 
 /**
@@ -80,14 +81,16 @@ object DemTerrainLoader {
         return TerrainElevation.Flat
     }
 
-    /** 后台解码块：assets 开流 → ARGB_8888 解码 → 取 R 通道灰度 → 交核心校验。 */
+    /** 后台解码块：外置包优先、assets 兜底开流 → ARGB_8888 解码 → 取 R 通道灰度 → 交核心校验。 */
     private fun decodeBlocking(context: Context): TerrainElevation {
+        val input = ExternalAssetResolver.open(context, ASSET_PATH)
+            ?: return fallback("资产缺失（资源包未导入）：$ASSET_PATH")
         return try {
-            context.assets.open(ASSET_PATH).use { input ->
+            input.use { stream ->
                 val options = BitmapFactory.Options().apply {
                     inPreferredConfig = Bitmap.Config.ARGB_8888
                 }
-                val bitmap = BitmapFactory.decodeStream(input, null, options)
+                val bitmap = BitmapFactory.decodeStream(stream, null, options)
                     ?: return fallback("decodeStream 返回 null（资产缺失或损坏）")
                 val width = bitmap.width
                 val height = bitmap.height
