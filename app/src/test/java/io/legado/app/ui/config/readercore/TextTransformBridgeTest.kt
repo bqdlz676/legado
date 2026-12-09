@@ -1,7 +1,8 @@
 package io.legado.app.ui.config.readercore
 
+import io.legado.app.core.host.texttransform.TextTransformStage
 import io.legado.app.core.host.texttransform.TransformKind
-import io.legado.app.core.host.texttransform.TransformStage
+import io.legado.app.ui.config.readercore.bridge.TextTransformBridge
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -21,7 +22,7 @@ class TextTransformBridgeTest {
         val bridge = TextTransformBridge()
         bridge.load("读书们")
         bridge.apply(TransformKind.TRADITIONAL)
-        assertEquals(TransformStage.Ready, bridge.stage())
+        assertEquals(TextTransformStage.Ready, bridge.stage())
         assertEquals("讀書們", bridge.state().current)
         assertEquals(listOf(TransformKind.TRADITIONAL), bridge.state().applied)
     }
@@ -74,7 +75,7 @@ class TextTransformBridgeTest {
     fun `empty original lands empty`() {
         val bridge = TextTransformBridge()
         bridge.load("")
-        assertEquals(TransformStage.Empty, bridge.stage())
+        assertEquals(TextTransformStage.Empty, bridge.stage())
         assertEquals(1, bridge.stats().snapshot()["rejectedCount"])
     }
 }

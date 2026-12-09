@@ -2,6 +2,7 @@ package io.legado.app.ui.config.readercore
 
 import io.legado.app.core.host.pageheader.HeaderMark
 import io.legado.app.core.host.pageheader.HeaderStage
+import io.legado.app.ui.config.readercore.bridge.PageHeaderBridge
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

@@ -2,6 +2,7 @@ package io.legado.app.ui.config.readercore
 
 import io.legado.app.core.host.readingtimer.TimerStage
 import io.legado.app.core.port.ClockPort
+import io.legado.app.ui.config.readercore.bridge.ReadingTimerBridge
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

@@ -38,7 +38,7 @@ class DiagnosticRegistrationTest {
         val opened = mutableListOf<DiagnosticPanelRoute>()
         val rows = b3DiagPanelRows { route -> opened.add(route) }
         rows.forEach { row ->
-            row.onClick()
+            (row as B3DiagPanelRow).onClick()
         }
         assertEquals(DiagnosticPanelRoute.entries.toSet(), opened.toSet())
         rows.forEach { row ->

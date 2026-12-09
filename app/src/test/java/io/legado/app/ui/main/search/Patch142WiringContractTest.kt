@@ -53,7 +53,7 @@ class Patch142WiringContractTest {
     }
 
     @Test
-    fun `既有手势桥接持有六桥并在触摸 / 点击 / 长按入口调用`() {
+    fun `既有手势桥接持有六桥并在触摸-点击-长按入口调用`() {
         val lines = codeLines(source("io/legado/app/ui/book/read/ink/ViewGestureBridge.kt"))
         listOf("edgeBridge", "edge2Bridge", "swipeBridge", "swipe2Bridge", "tapBridge", "tap2Bridge")
             .forEach { name ->

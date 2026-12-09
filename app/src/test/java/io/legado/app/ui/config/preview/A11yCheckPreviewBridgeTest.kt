@@ -98,7 +98,8 @@ class A11yCheckPreviewBridgeTest {
         val readability = checkNotNull(view.readability)
         assertFalse(readability.ready)
         assertFalse(readability.passed)
-        assertTrue(readability.invalidReason.isNotBlank())
+        val invalidReason = requireNotNull(readability.invalidReason)
+        assertTrue(invalidReason.isNotBlank())
         assertNull(readability.suggestionFg)
     }
 
@@ -130,7 +131,8 @@ class A11yCheckPreviewBridgeTest {
         val touch = checkNotNull(view.touch)
         assertFalse(touch.validated)
         assertTrue(touch.items.isEmpty())
-        assertTrue(touch.noTargetsReason.isNotBlank())
+        val noTargetsReason = requireNotNull(touch.noTargetsReason)
+        assertTrue(noTargetsReason.isNotBlank())
     }
 
     @Test

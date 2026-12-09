@@ -2,6 +2,7 @@ package io.legado.app.ui.config.readercore
 
 import io.legado.app.core.host.pagefooter.FooterMark
 import io.legado.app.core.host.pagefooter.FooterStage
+import io.legado.app.ui.config.readercore.bridge.PageFooterBridge
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

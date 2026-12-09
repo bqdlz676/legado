@@ -95,7 +95,8 @@ class PermPlanPreviewBridgeTest {
         )
         deniedOnce.rows.forEach { row ->
             assertEquals(AskDecision.SKIPPED_DENIED, row.decision)
-            assertTrue(row.denyNote.isNotBlank())
+            val denyNote = requireNotNull(row.denyNote)
+            assertTrue(denyNote.isNotBlank())
         }
 
         val seeded = bridge()
@@ -120,7 +121,8 @@ class PermPlanPreviewBridgeTest {
         )
         view.rows.forEach { row ->
             assertEquals(AskDecision.SETTINGS_SUGGEST, row.decision)
-            assertTrue(row.denyNote.isNotBlank())
+            val denyNote = requireNotNull(row.denyNote)
+            assertTrue(denyNote.isNotBlank())
             assertEquals(PermState.DENIED_MULTIPLE, row.state)
         }
         assertEquals(5, view.audit.settingsGuideCount.size)

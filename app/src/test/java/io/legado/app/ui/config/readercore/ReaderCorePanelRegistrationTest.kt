@@ -38,7 +38,7 @@ class ReaderCorePanelRegistrationTest {
         val opened = mutableListOf<ReaderCorePanelRoute>()
         val rows = b3ReaderCorePanelRows { route -> opened.add(route) }
         rows.forEach { row ->
-            row.onClick()
+            (row as B3PanelRow).onClick()
         }
         assertEquals(ReaderCorePanelRoute.entries.toSet(), opened.toSet())
         rows.forEach { row ->

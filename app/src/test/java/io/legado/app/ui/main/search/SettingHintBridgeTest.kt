@@ -35,7 +35,7 @@ class SettingHintBridgeTest {
     fun `候选进入 core 后前缀档位与上屏序列可观测`() {
         val b = bridge()
         b.input("设置")
-        b.supply(listOf(HintCandidate("设置项", "szx", "")))
+        b.supply(listOf(HintCandidate("设置项", "szx")))
         assertEquals(1, b.ranked().size)
         assertEquals(HintSource.PREFIX, b.sourceOf(b.ranked().first()))
         assertEquals(HintStage.Ready, b.stage())
@@ -55,7 +55,7 @@ class SettingHintBridgeTest {
     fun `未命中候选不进上屏清单`() {
         val b = bridge()
         b.input("设置")
-        b.supply(listOf(HintCandidate("别的词", "bdc", "")))
+        b.supply(listOf(HintCandidate("别的词", "bdc")))
         assertTrue(b.ranked().isEmpty())
     }
 

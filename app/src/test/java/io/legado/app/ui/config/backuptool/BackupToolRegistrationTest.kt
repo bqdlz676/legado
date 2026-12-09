@@ -37,7 +37,7 @@ class BackupToolRegistrationTest {
     fun `row click forwards matching route to openBackupTool`() {
         val opened = mutableListOf<BackupToolRoute>()
         val rows = b3BackupToolRows { route -> opened.add(route) }
-        rows.forEach { row -> row.onClick() }
+        rows.forEach { row -> (row as B3BackupToolRow).onClick() }
         assertEquals(BackupToolRoute.entries.toSet(), opened.toSet())
         rows.forEach { row ->
             val toolRow = row as B3BackupToolRow

@@ -1,6 +1,7 @@
 package io.legado.app.ui.config.readercore
 
 import io.legado.app.core.host.typeline2.Typeline2HostState
+import io.legado.app.ui.config.readercore.bridge.TypeLineBridge
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

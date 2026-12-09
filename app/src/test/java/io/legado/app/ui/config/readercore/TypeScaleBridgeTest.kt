@@ -1,6 +1,7 @@
 package io.legado.app.ui.config.readercore
 
 import io.legado.app.core.host.typescale.TypescaleHostState
+import io.legado.app.ui.config.readercore.bridge.TypeScaleBridge
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

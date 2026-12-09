@@ -3,6 +3,7 @@ package io.legado.app.ui.config.readercore
 import io.legado.app.core.host.statreport.ReportMetric
 import io.legado.app.core.host.statreport.ReportStage
 import io.legado.app.core.host.statreport.Trend
+import io.legado.app.ui.config.readercore.bridge.StatreportBridge
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue

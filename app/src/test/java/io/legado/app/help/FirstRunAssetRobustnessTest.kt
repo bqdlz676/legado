@@ -5,9 +5,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
 import org.junit.Test
 import java.io.File
+import java.io.InputStream
 
 /**
  * patch144 首启健壮性核验：外置资产包缺失 / 损坏 / 半装 / 升级路径 / 读取复杂度。
@@ -143,9 +143,10 @@ class FirstRunAssetRobustnessTest {
         val root = newTempRoot()
         writeFile(root, "books/existing.txt", "离线正文")
 
-        val openPresent = ExternalAssetResolver.openInRoot(root, "books/existing.txt") { null }
-            ?: fail("外置存在的条目应可读")
-        openPresent.use { assertEquals("离线正文", it.readText()) }
+        val openPresent: InputStream = requireNotNull(
+            ExternalAssetResolver.openInRoot(root, "books/existing.txt") { null },
+        ) { "外置存在的条目应可读" }
+        openPresent.use { input -> assertEquals("离线正文", input.readText()) }
 
         assertNull(ExternalAssetResolver.openInRoot(root, "books/missing.txt") { null })
         assertTrue(ExternalAssetResolver.existsInRoot(root, "books/existing.txt") { false })
@@ -170,8 +171,9 @@ class FirstRunAssetRobustnessTest {
         writeFile(root, "books/top.txt", "top")
         writeFile(root, "books/sub/deep.txt", "deep")
 
-        val listing = ExternalAssetResolver.listInRoot(root, "books") { null }
-            ?: fail("外置目录应可列")
+        val listing: Array<String> = requireNotNull(
+            ExternalAssetResolver.listInRoot(root, "books") { null },
+        ) { "外置目录应可列" }
         assertEquals(setOf("top.txt", "sub"), listing.toSet())
     }
 
@@ -200,8 +202,9 @@ class FirstRunAssetRobustnessTest {
         writeFile(root, "map/heightmaps/deep.png", "x")
         writeFile(root, "map/top.js", "y")
 
-        val listing = ExternalAssetResolver.listInRoot(root, "map") { null }
-            ?: fail("map 目录应可列")
+        val listing: Array<String> = requireNotNull(
+            ExternalAssetResolver.listInRoot(root, "map") { null },
+        ) { "map 目录应可列" }
         assertEquals(setOf("heightmaps", "top.js"), listing.toSet())
     }
 

@@ -2,6 +2,7 @@ package io.legado.app.ui.config.readercore
 
 import io.legado.app.core.host.selectionmenu.MenuAction
 import io.legado.app.core.host.selectionmenu.SelectionStage
+import io.legado.app.ui.config.readercore.bridge.SelectionMenuBridge
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

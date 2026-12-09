@@ -3,6 +3,7 @@ package io.legado.app.ui.config.readercore
 import io.legado.app.core.host.readprogress.ProgressStage
 import io.legado.app.core.host.readprogress.ReadProgressHost
 import io.legado.app.core.host.readprogress.VolumePlan
+import io.legado.app.ui.config.readercore.bridge.ReadProgressBridge
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
