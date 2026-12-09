@@ -31,7 +31,7 @@ object WidthEstimator {
                 width += defaultEmRatio
                 fallbackCount++
             }
-            i += text.charCount(cp)
+            i += Character.charCount(cp)
         }
         return MeasureReport(width = width, glyphCount = glyphCount, fallbackCount = fallbackCount)
     }
