@@ -181,6 +181,7 @@ internal fun shelfGateOf(state: ShelfState, recoveryEntry: Boolean): ShelfGate =
 fun BookshelfScreen(
     state: ShelfState,
     books: List<ShelfBookUi>,
+    gridSpanCount: Int,
     newBookCount: Int,
     onOpenBook: (ShelfBookUi) -> Unit,
     onImport: () -> Unit,
@@ -302,6 +303,7 @@ fun BookshelfScreen(
             ShelfState.OFFLINE -> OfflineShelf(
                 listState = listState,
                 books = books,
+                gridSpanCount = gridSpanCount,
                 parallax = parallax,
                 parallaxState = parallaxState,
                 parallaxOn = parallaxOn,
@@ -315,6 +317,7 @@ fun BookshelfScreen(
             else -> ShelfGrid(
                 listState = listState,
                 books = books,
+                gridSpanCount = gridSpanCount,
                 parallax = parallax,
                 parallaxState = parallaxState,
                 parallaxOn = parallaxOn,
@@ -369,6 +372,7 @@ fun BookshelfScreen(
 private fun ShelfGrid(
     listState: LazyGridState,
     books: List<ShelfBookUi>,
+    gridSpanCount: Int,
     parallax: Float,
     parallaxState: ShelfParallaxState,
     parallaxOn: Boolean,
@@ -384,7 +388,7 @@ private fun ShelfGrid(
     modifier: Modifier = Modifier,
 ) {
     LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
+        columns = GridCells.Fixed(gridSpanCount),
         state = listState,
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(
@@ -735,6 +739,7 @@ private fun EmptyShelf(
 private fun OfflineShelf(
     listState: LazyGridState,
     books: List<ShelfBookUi>,
+    gridSpanCount: Int,
     parallax: Float,
     parallaxState: ShelfParallaxState,
     parallaxOn: Boolean,
@@ -777,6 +782,7 @@ private fun OfflineShelf(
             ShelfGrid(
                 listState = listState,
                 books = books,
+                gridSpanCount = gridSpanCount,
                 parallax = parallax,
                 parallaxState = parallaxState,
                 parallaxOn = parallaxOn,

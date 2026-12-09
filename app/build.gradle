@@ -51,9 +51,11 @@ android {
     // externalizeAssets=true 时，再把 books/ map/ people/ 三棵大树从打包清单摘出
     // （ignoreAssetsPattern 是正则，冒号分隔；仅影响 aapt 打包，不动磁盘源文件）。
     androidResources {
+        // aapt2 的 --ignore-assets 按"路径分量"匹配（不是完整路径、也不是正则整体），
+        // 因此这里写裸目录名；写成 "books/.*" 不生效（首轮出包实测 release 仍有 2.45GiB）。
         def excludedAssetPatterns = ["_unresolved"]
         if (externalizeAssets) {
-            excludedAssetPatterns += ["books/.*", "map/.*", "people/.*"]
+            excludedAssetPatterns += ["books", "map", "people"]
         }
         ignoreAssetsPattern = excludedAssetPatterns.join(":")
     }

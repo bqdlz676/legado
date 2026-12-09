@@ -1,5 +1,8 @@
 package io.legado.app.ui.main.bookshelf
 
+import io.legado.app.core.host.bookcardgrid.CardItem
+import kotlin.math.roundToInt
+
 /**
  * 书架卡片纯展示模型（U4 独占）。
  *
@@ -71,6 +74,10 @@ object ShelfBookMath {
 /**
  * 展示模型工厂：进度、文案、新书标记全部在此换算，字段缺失走兜底。
  * 接入层只负责把原始字段传进来，不接触卡片渲染。
+ *
+ * 进度钳制（0..100 区间）规则收口在 core [BookCardGridHost]，经 [BookCardGridBridge]
+ * 事件转发；门面只做 Float 0..1 ↔ Int 0..100 换算。章节口径进度比、章节标题兜底、
+ * 新书时间窗、竖排标题 core 未覆盖，暂留壳层本地（见接线报告缺口节）。
  */
 fun shelfBookUi(
     id: String,
@@ -82,10 +89,20 @@ fun shelfBookUi(
     latestChapterTime: Long,
     now: Long = System.currentTimeMillis(),
 ): ShelfBookUi {
+    val chapterProgress = ShelfBookMath.progressOf(durChapterIndex, totalChapterNum)
+    val bridge = BookCardGridBridge()
+    val rawPercent = (chapterProgress * 100).roundToInt()
+    // core CardItem 标识位为 Long，app 条目标识为 URL 字符串；归并身份暂留门面，
+    // 桥内条目以顺序号占位（缺口：core 条目标识类型未覆盖字符串 id）。
+    bridge.dataReady(
+        listOf(CardItem(id = 0L, title = title, author = author, readPercent = rawPercent)),
+    )
+    val clampedPercent = bridge.snapshot().items.firstOrNull()?.readPercent ?: 0
+    val progress = clampedPercent / 100f
+
     val titleText = title.takeIf { it.isNotBlank() } ?: "无名卷"
     val authorText = author.takeIf { it.isNotBlank() } ?: "佚名"
     val chapterText = chapterTitle?.takeIf { it.isNotBlank() } ?: "未起读"
-    val progress = ShelfBookMath.progressOf(durChapterIndex, totalChapterNum)
     val fallbackId = id.ifBlank { "$titleText|$authorText" }
     return ShelfBookUi(
         id = fallbackId,

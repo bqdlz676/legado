@@ -1,5 +1,6 @@
 package io.legado.app.ui.main.search
 
+import io.legado.app.core.host.searchmerge.MergeEntry
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.SearchBook
 
@@ -29,10 +30,11 @@ fun Book.toSearchItem(): SearchResultItem = SearchResultItem(
 )
 
 /**
- * 本地书架 + 远程书源合并去重：
- * - 同 id（或同名同作者）视为同一条，先出现者保留，本地书架条目前置；
- * - 标题为空的脏数据不参与展示；
- * - 入参为空安全回落空列表。纯 JVM 可单测。
+ * 本地书架 + 远程书源合并去重。
+ *
+ * 分组、正本优选（信息最全者，并列简介更长、来源字典序靠前）、副本计数、去重来源数规则
+ * 收口在 core [SearchmergeHost]，经 [SearchMergeBridge] 事件转发；标题为空的脏数据不参与
+ * 展示（core 归并条目不判标题空，该防御口径暂留壳层，见报告缺口节）。
  */
 object SearchMerger {
 
@@ -40,16 +42,30 @@ object SearchMerger {
         local: List<SearchResultItem>,
         remote: List<SearchResultItem>,
     ): List<SearchResultItem> {
-        val seen = HashSet<String>()
-        val out = ArrayList<SearchResultItem>()
-        (local + remote).forEach { item ->
-            val key = dedupKey(item)
-            if (seen.add(key) && item.title.isNotBlank()) {
-                out.add(item)
-            }
+        val bridge = SearchMergeBridge()
+        val entries = (local.map { it.toMergeEntry("local") } +
+            remote.map { it.toMergeEntry("remote") })
+            .filter { it.title.isNotBlank() }
+        bridge.dataReady(entries)
+        bridge.compile()
+        return bridge.report().books.map { book ->
+            SearchResultItem(
+                id = book.canonical.bookId,
+                title = book.canonical.title,
+                author = book.canonical.author,
+                snippet = book.canonical.description.orEmpty(),
+                field = SearchField.BOOK_TITLE,
+            )
         }
-        return out
     }
+
+    private fun SearchResultItem.toMergeEntry(source: String): MergeEntry = MergeEntry(
+        bookId = dedupKey(this),
+        title = title,
+        author = author,
+        description = snippet.ifBlank { null },
+        source = source,
+    )
 
     private fun dedupKey(item: SearchResultItem): String =
         item.id.ifBlank { "${item.title}::${item.author}" }.trim().lowercase()

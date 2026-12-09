@@ -14,6 +14,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import io.legado.app.base.BaseFragment
 import io.legado.app.constant.AppLog
+import io.legado.app.core.host.bookcardgrid.CardItem
 import io.legado.app.data.AppDatabase
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.Book
@@ -63,6 +64,13 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
     private var uiBooks by mutableStateOf(emptyList<ShelfBookUi>())
 
     /**
+     * 书架网格桥：批次条目经 core [BookCardGridHost] 推导列数 / 行数 / 进度钳制 / 兜底判定；
+     * 桥纯 JVM，不持 Context / Dispatcher。列数快照回填 Compose 网格，不再硬编码固定列数。
+     */
+    private val gridBridge = BookCardGridBridge()
+    private var gridSpanCount by mutableStateOf(3)
+
+    /**
      * 浮层检索主控：复用既有搜索栈 ViewModel（联网书源检索 / 历史词 / 热门词双路流 /
      * 分页翻页全部归它编排），书架浮层只透传状态与回调，不另建第二套检索栈。
      * 作用域绑本 Fragment；与旧独立搜索 Activity 各自持有实例，互不干扰。
@@ -89,6 +97,7 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
             BookshelfScreen(
                 state = state,
                 books = uiBooks,
+                gridSpanCount = gridSpanCount,
                 newBookCount = uiBooks.count { it.isNew },
                 scrollTopSignal = scrollTopSignal,
                 // Q441：视差开关偏好归宿主（Fragment 侧 appCtx 已初始化；Compose 屏自身不碰 AppConfig）。
@@ -177,6 +186,8 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
                 .collect { list ->
                     books = list
                     uiBooks = list.map { it.toShelfBookUi() }
+                    gridBridge.dataReady(uiBooks.map { it.toCardItem() })
+                    gridSpanCount = gridBridge.snapshot().spanCount
                     state = when {
                         list.isEmpty() -> ShelfState.EMPTY
                         !NetworkUtils.isAvailable() -> ShelfState.OFFLINE
@@ -199,6 +210,14 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
         totalChapterNum = totalChapterNum,
         chapterTitle = durChapterTitle,
         latestChapterTime = durChapterTime,
+    )
+
+    /** 展示模型 → core 网格条目；身份标识仍留 app 层（core 条目 id 为 Long，见报告缺口节）。 */
+    private fun ShelfBookUi.toCardItem(): CardItem = CardItem(
+        id = 0L,
+        title = title,
+        author = author,
+        readPercent = (progress * 100).toInt(),
     )
 
     private fun openBook(ui: ShelfBookUi) {

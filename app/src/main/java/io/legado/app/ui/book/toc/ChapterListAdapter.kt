@@ -15,6 +15,8 @@ import io.legado.app.base.adapter.ItemViewHolder
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookChapter
 import io.legado.app.data.entities.ReplaceBook
+import io.legado.app.core.host.chapterlistpane.ChapterMark
+import io.legado.app.core.host.chapterlistpane.ChapterRow
 import io.legado.app.databinding.ItemChapterListBinding
 import io.legado.app.help.book.ContentProcessor
 import io.legado.app.help.config.AppConfig
@@ -44,6 +46,9 @@ class ChapterListAdapter(context: Context, val callback: Callback) :
     private val baseStartPadding = 12.dpToPx()
     private val depthIndent = 10.dpToPx()
     private var released = false
+
+    /** 章节面板桥：越界驳回 / READ 让位 CURRENT / 倒序展示 / 重复已读幂等规则收口在 core。 */
+    private val paneBridge = ChapterListPaneBridge()
 
     override val diffItemCallback: DiffUtil.ItemCallback<TocListItem>
         get() = object : DiffUtil.ItemCallback<TocListItem>() {
@@ -96,8 +101,26 @@ class ChapterListAdapter(context: Context, val callback: Callback) :
     override fun onCurrentListChanged() {
         super.onCurrentListChanged()
         if (released) return
+        syncPaneBridge()
         callback.onListChanged()
         callback.onItemsUpdated()
+    }
+
+    /** 目录行 → core 面板行：已读章经桥 MarkRead 回灌；选中索引经桥跳转，越界由桥驳回。 */
+    private fun syncPaneBridge() {
+        val current = callback.durChapterIndex()
+        val rows = getItems().map { item ->
+            ChapterRow(
+                index = item.chapter.index,
+                title = item.chapter.title,
+                mark = ChapterMark.NONE,
+            )
+        }
+        paneBridge.dataReady(rows)
+        if (current in rows.indices) {
+            paneBridge.jump(current)
+            rows.filter { it.index < current }.forEach { paneBridge.markRead(it.index) }
+        }
     }
 
     fun attach() {
@@ -192,7 +215,7 @@ class ChapterListAdapter(context: Context, val callback: Callback) :
         binding.run {
             val chapter = item.chapter
             val isVolume = item is TocListItem.Volume
-            val isCurrentChapter = callback.durChapterIndex() == item.readingChapter?.index
+            val isCurrentChapter = paneBridge.state().current == item.readingChapter?.index
             val cached = callback.isLocalBook || isVolume ||
                     if (callback.isAudioBook) {
                         !callback.isAudioCacheStateReady ||
