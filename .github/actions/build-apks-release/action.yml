@@ -1,0 +1,115 @@
+name: Build & verify release APK
+description: >-
+  【release-only 复合动作】只跑 assembleRelease：预检 → 编 release（独立 JVM 堆 /
+  独立并行度预算）→ 列产物 → 从 APK 二进制读 versionCode 与 .versioncode 比对 → 上传 release 产物。
+  与 debug 复合动作互不调用、互不共享构建生命周期；release OOM / 超时只把本 job 标红，
+  不会回灌 debug 交付。
+runs:
+  using: composite
+  steps:
+    # 预检快照：与 debug 复合动作同口径，Gradle 启动前先落环境/资源证据，
+    # 失败/超时后可从本步产物判断是环境问题还是 Gradle 内部阶段问题。不使用 continue-on-error。
+    - name: Build environment snapshot (pre-flight)
+      run: |
+        set -euo pipefail
+        echo "## Build env snapshot (release)"
+        echo "HEAD=$(git rev-parse HEAD 2>/dev/null || echo unknown)"
+        echo "JAVA_HOME=${JAVA_HOME:-}"
+        java -version 2>&1 | head -3
+        echo "ANDROID_HOME=${ANDROID_HOME:-}"
+        ls -d "${ANDROID_HOME}"/build-tools/*/ 2>/dev/null || true
+        free -h || true
+        df -h . || true
+        echo "--- gradle wrapper version ---"
+        ./gradlew --version 2>&1 | head -20
+      shell: bash
+
+    - name: Build release APK
+      # 内存/并行处置（2026-12-09 patch124）：
+      # - release 的 dex/package 段要处理 app/src/main/assets 约 5.99GB 资源，D8/R8 与 AGP 合并
+      #   是主要内存压力源（实验 B 实证：:app:mergeDexAppRelease 被 D8 打死，
+      #   java.lang.OutOfMemoryError: GC overhead limit exceeded，release 段 30m33s）。
+      # - JVM 堆从 gradle.properties 的 2g 抬到 6g（命令行 -Dorg.gradle.jvmargs 覆盖），
+      #   MaxMetaspaceSize 1g，GC 用 ParallelGC；命令行 jvmargs 只作用于本 release 构建，
+      #   不改 gradle.properties 基线，也不回灌 debug 车道。
+      # - 并行度与 debug 同口径串行化：--max-workers=2 + -Dorg.gradle.parallel=false，
+      #   避免多模块并发吃满 15Gi 物理内存导致 GC 抖动停滞。
+      # - 资源压缩维持现状：gradle.properties 已开
+      #   android.experimental.enableNewResourceShrinker.preciseShrinking=true；
+      #   不在命令行乱加 -Pandroid.enableR8.fullMode=false 之类的混淆/裁剪开关，
+      #   本方案的重点是给 JVM 堆留余量，而不是改裁剪口径。
+      # - kspAppReleaseKotlin 若再停滞：本步失败/取消后由下面的
+      #   "Capture Gradle/Kotlin daemon stacks on failure" 步用 jcmd Thread.print
+      #   落线程栈取证（已有先例），不用 continue-on-error / if:always() 掩盖停滞。
+      run: |
+        set -euo pipefail
+        ./gradlew assembleRelease --no-daemon --build-cache --console=plain --stacktrace \
+          -Dorg.gradle.jvmargs="-XX:+UseParallelGC -Xmx6g -XX:MaxMetaspaceSize=1g" \
+          --max-workers=2 -Dorg.gradle.parallel=false \
+          2>&1 | tee gradle-assemble-release.log
+      shell: bash
+
+    - name: List release APK outputs
+      run: find app/build/outputs/apk -path '*/release/*' -name "*.apk" -type f
+      shell: bash
+
+    # 实证断言：直接从产出的 APK 二进制里读 versionCode，与 .versioncode 比对；
+    # 口径与 debug 复合动作逐字一致，只断言 release 产物。
+    - name: Assert release APK versionCode matches .versioncode
+      run: |
+        VC="$(tr -d '[:space:]' < .versioncode)"
+        AAPT="$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)"
+        for apk in $(find app/build/outputs/apk -path '*/release/*' -name "*.apk" -type f); do
+          GOT="$("$AAPT" dump badging "$apk" 2>/dev/null | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" | head -1)"
+          echo "$apk -> versionCode=$GOT (期望 $VC)"
+          [ "$GOT" = "$VC" ] || { echo "::error::$apk versionCode=$GOT 与 .versioncode=$VC 不一致"; exit 1; }
+        done
+      shell: bash
+
+    - name: Upload release APK
+      # 方案 A 下 release 是独立 job：产物缺失仍按 error 如实标红，不用 warning 掩盖。
+      uses: actions/upload-artifact@v4
+      with:
+        name: legado-release-apk
+        path: app/build/outputs/apk/**/release/*.apk
+        if-no-files-found: error
+
+    # 失败/取消时回捞 Gradle/Kotlin daemon 线程栈，供下一轮定位挂起阶段。
+    # 取证口径：先 jstack；jstack 拿不到 Full thread dump（daemon 挂起/无响应）时，
+    # 补 jcmd <pid> Thread.print；并记录宿主机内存占用，供区分 OOM 与死锁/停滞。
+    - name: Capture Gradle/Kotlin daemon stacks on failure
+      if: failure() || cancelled()
+      run: |
+        set +e
+        echo "## JVM daemons (jps -l)" > gradle-daemon-threads.txt
+        JPS="${JAVA_HOME}/bin/jps"; [ -x "$JPS" ] || JPS="$(command -v jps)"
+        JSTACK="${JAVA_HOME}/bin/jstack"; [ -x "$JSTACK" ] || JSTACK="$(command -v jstack)"
+        "$JPS" -l 2>/dev/null >> gradle-daemon-threads.txt
+        mapfile -t PIDS < <("$JPS" -q 2>/dev/null | tr -d '\r')
+        for pid in "${PIDS[@]}"; do
+          [ -n "$pid" ] || continue
+          echo "----- stack pid=$pid -----" >> gradle-daemon-threads.txt
+          "$JSTACK" "$pid" >> gradle-daemon-threads.txt 2>&1 || true
+          if ! grep -q "Full thread dump" <(tail -80 gradle-daemon-threads.txt); then
+            "${JAVA_HOME}/bin/jcmd" "$pid" Thread.print >> gradle-daemon-threads.txt 2>&1 || true
+          fi
+          # 堆占用取证：jcmd GC.heap_info 读各 daemon 已用/已提交堆，配合 free -h 判断是
+          # 堆打满（OOM）还是 CPU/锁停滞；命令失败不阻断取证文件落盘。
+          echo "----- heap_info pid=$pid -----" >> gradle-daemon-threads.txt
+          "${JAVA_HOME}/bin/jcmd" "$pid" GC.heap_info >> gradle-daemon-threads.txt 2>&1 || true
+        done
+        free -h >> gradle-daemon-threads.txt 2>&1 || true
+      shell: bash
+
+    # 回捞 Gradle 日志与 daemon 栈：always() 覆盖 success / failure / cancelled / 超时；
+    # release 产物上传仍保持 error-gated，不用日志步掩盖构建失败。
+    - name: Upload Gradle build logs and daemon stacks
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: apk-build-gradle-logs
+        path: |
+          gradle-assemble-debug.log
+          gradle-assemble-release.log
+          gradle-daemon-threads.txt
+        if-no-files-found: warn

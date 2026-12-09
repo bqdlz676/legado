@@ -1,8 +1,9 @@
-name: Build & verify APKs
+name: Build & verify debug APK
 description: >-
-  出包与实证断言：assembleDebug/assembleRelease → 列产物 → 从 APK 二进制读 versionCode
-  与 .versioncode 比对 → 上传 debug/release 产物。分片模式与 baseline 模式共用此 composite，
-  避免出包步骤在两个 job 里各抄一份导致漂移。
+  【debug-only 复合动作】只跑 assembleDebug：预检 → 编 debug → 就地体检（in-place forensics）
+  → 上传 debug 产物 → 列产物 → 从 APK 二进制读 versionCode 与 .versioncode 比对。
+  release 段已拆到独立 composite build-apks-release 与独立 job（build-release），
+  本动作不再包含任何 release 构建/上传步骤，release 失败不会回流污染 debug 交付。
 runs:
   using: composite
   steps:
@@ -85,10 +86,8 @@ runs:
       shell: bash
 
     # 2026-12-09 R6 实证（run 48178953122）：debug 段已打通，`BUILD SUCCESSFUL in 12m49s`
-    # （154 任务，app 链路 ksp→compile→dex→package→assemble 全走完，versionCode 38000 正确），
-    # 但 release 段随后停滞，把 job 拖到超时/取消时 **debug 包还没上传**，前六轮"零 APK"的真正
-    # 原因是步骤顺序而非编译失败。这里把 debug 的列产物 / 版本号断言 / 上传整体前置到 release
-    # 之前：debug 一成功就落 artifact，release 失败或卡住都不再影响 debug 交付。
+    # （154 任务，app 链路 ksp→compile→dex→package→assemble 全走完，versionCode 38000 正确）。
+    # debug 一成功就落 artifact；方案 A 下 release 是另一个 job，本动作内不存在 release 失败回灌路径。
     - name: Upload debug APK
       uses: actions/upload-artifact@v4
       with:
@@ -96,35 +95,23 @@ runs:
         path: app/build/outputs/apk/**/debug/*.apk
         if-no-files-found: error
 
-    - name: Build release APK
-      run: |
-        set -euo pipefail
-        ./gradlew assembleRelease --no-daemon --build-cache --console=plain --stacktrace 2>&1 | tee gradle-assemble-release.log
-      shell: bash
-
-    - name: List APK outputs
-      run: find app/build/outputs/apk -name "*.apk" -type f
+    - name: List debug APK outputs
+      run: find app/build/outputs/apk -path '*/debug/*' -name "*.apk" -type f
       shell: bash
 
     # 实证断言：直接从产出的 APK 二进制里读 versionCode，与 .versioncode 比对；
     # 光看 gradle 读文件不算验证，只有包里的号对上，才证明"能覆盖安装"这条路真的通了。
-    - name: Assert APK versionCode matches .versioncode
+    # 本动作只断言 debug 产物；release 产物的同口径断言在 build-apks-release 复合动作内。
+    - name: Assert debug APK versionCode matches .versioncode
       run: |
         VC="$(tr -d '[:space:]' < .versioncode)"
         AAPT="$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)"
-        for apk in $(find app/build/outputs/apk -name "*.apk" -type f); do
+        for apk in $(find app/build/outputs/apk -path '*/debug/*' -name "*.apk" -type f); do
           GOT="$("$AAPT" dump badging "$apk" 2>/dev/null | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" | head -1)"
           echo "$apk -> versionCode=$GOT (期望 $VC)"
           [ "$GOT" = "$VC" ] || { echo "::error::$apk versionCode=$GOT 与 .versioncode=$VC 不一致"; exit 1; }
         done
       shell: bash
-
-    - name: Upload release APK
-      uses: actions/upload-artifact@v4
-      with:
-        name: legado-release-apk
-        path: app/build/outputs/apk/**/release/*.apk
-        if-no-files-found: error
 
     # 2026-12-09 patch73 快照：出包段被超时/cancelled 杀掉时，failure() 不触发，日志 artifact 整段丢失
     # （run 48120479200 实证：零 artifact、无法判断卡在哪个 Gradle 阶段）。先在失败/取消时回捞

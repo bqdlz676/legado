@@ -141,15 +141,15 @@ jobs:
 
   # ---------- 出包（verify 闸门码变车道）：verify 全绿 + 本轮落码变车道后放行 ----------
   build-shard:
-    name: Build & verify APKs (verify-gated code lane)
+    name: Build & verify debug APK (verify-gated code lane)
     needs: [classify-paths]
     # 仅 workflow_run（verify 全绿闸门）的码变车道走这条。workflow_dispatch 不挂 verify 产物，
-    # 统一落到 build-baseline 单 job 全量出包；本仓 package.yml 已无 download-artifact 步骤，
+    # 统一落到 build-baseline 出包；本仓 package.yml 已无 download-artifact 步骤，
     # "shard 路径消费 verify 分片产物"是旧单体 build.yml 的遗留命名，dispatch 走这条没有产物可依赖。
+    # 方案 A：本 job 只编 debug；release 由独立 build-release job 承担。
     if: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && needs.classify-paths.outputs.code_changed == 'true' }}
     runs-on: ubuntu-latest
-    # 2026-12-09 patch73 快照：与 build-baseline 对齐放宽到 60 分钟；30 分钟在 4 vCPU runner 上
-    # 跑不完 debug+release 双 assemble（run 48120479200 实证）。
+    # 60 分钟为 debug 独立预算（debug 段实证 ~13 分钟）；release 额度在 build-release job 的 90 分钟内。
     timeout-minutes: 60
     steps:
 
@@ -264,7 +264,7 @@ jobs:
             echo "::error::.versioncode 非法或低于硬地板 38000: '$VC'"; exit 1
           fi
 
-      - name: Build & verify APKs (shared composite)
+      - name: Build debug APK (debug-only composite)
         uses: ./.github/actions/build-apks
 
       # D24 / F-05 包体预算实测：列产物 APK 字节数对照 25MiB 预算。当前内置资源未转按需下载，
@@ -319,17 +319,200 @@ jobs:
           path: apk-budget-report.txt
           if-no-files-found: warn
 
-  # ---------- 出包（单 job 全量）：手动 workflow_dispatch 的唯一出包路径 ----------
-  build-baseline:
-    name: Build & verify APKs (single-job full build)
+  # ---------- 出包（release 独立 job，方案 A）：与 debug 解耦，独立预算 + 独立内存 ----------
+  # 为什么独立成 job：release 的 dex/package 段要处理约 5.99GB assets，D8/R8 内存压力大
+  # （实验 B 实证 :app:mergeDexAppRelease OOM，GC overhead limit exceeded）。独立 job 后：
+  # 1) 独立超时预算 90 分钟，不再与 debug 共用 60 分钟额度互相挤占；
+  # 2) 独立 JVM 堆/并行度配置（见 build-apks-release 复合动作）；
+  # 3) release OOM / 超时只把本 job 标红，debug 产物在 build-shard / build-baseline 早已落 artifact，
+  #    不回灌污染 debug 交付与 verify 结论。
+  # 触发口径同时覆盖两条入口：workflow_run 的 verify 全绿码变车道，与手动 workflow_dispatch 码变车道。
+  build-release:
+    name: Build & verify release APKs (release-only job)
     needs: [classify-paths]
-    # dispatch 没有 verify run、也不消费分片产物，直接在本 job 内全量编译 + 打包。
+    if: ${{ needs.classify-paths.outputs.code_changed == 'true' && ((github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    # release 独立超时预算：debug 段实证 ~13 分钟，release 段实证 30m33s 且在 D8 被打死；
+    # 给到 90 分钟，独立于 debug job 的 60 分钟额度。
+    timeout-minutes: 90
+    steps:
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # 2026-12-09 提速：仓库 6.3GB，classify 只需要路径树不需要 blob。
+          # 全量 checkout 53,863 个文件曾在 5 分钟闸口被杀（实验A run 48182971681 全程未进 Gradle）。
+          # blob:none 部分克隆只取 commit+tree，路径 diff 仍准确。
+          fetch-depth: 0
+          filter: blob:none
+
+      # 不用 actions/setup-java：4 个分片并发下载同一份 temurin 包时，Adoptium 下载接口会限流，
+      # 实测 verify #1/#2 都是"discover（先跑、单路下载）绿、4 个分片全部红在 Set up JDK 这一步"。
+      # runner 镜像本身预装 Temurin 21（JAVA_HOME_21_X64），本地可取、零网络；
+      # 仅镜像缺 21 时才回落下拉，三次重试仍失败才红——红灯因此只会来自真实缺 JDK，而不是并发限流。
+      - name: Set up JDK 21 (preinstalled, no network)
+        run: |
+          set -euo pipefail
+          for H in "${JAVA_HOME_21_X64:-}" "${JAVA_HOME_21_ARM64:-}"; do
+            if [ -n "$H" ] && [ -x "$H/bin/java" ]; then
+              echo "JAVA_HOME=$H" >> "$GITHUB_ENV"
+              echo "$H/bin" >> "$GITHUB_PATH"
+              "$H/bin/java" -version 2>&1 | head -3
+              echo "using preinstalled JDK21 at $H"
+              exit 0
+            fi
+          done
+          echo "::warning::runner 未预装 JDK21，回落下拉 temurin"
+          for i in 1 2 3; do
+            if curl -fsSL -o /tmp/jdk21.tar.gz \
+              "https://api.adoptium.net/v3/binary/latest/21/ga/linux/x64/jdk/hotspot/normal/eclipse"; then
+              mkdir -p /opt/jdk21
+              tar -xzf /tmp/jdk21.tar.gz -C /opt/jdk21 --strip-components=1
+              echo "JAVA_HOME=/opt/jdk21" >> "$GITHUB_ENV"
+              echo "/opt/jdk21/bin" >> "$GITHUB_PATH"
+              /opt/jdk21/bin/java -version 2>&1 | head -3
+              exit 0
+            fi
+            echo "::warning::jdk download attempt $i failed"; sleep 15
+          done
+          echo "::error::JDK21 三条路径都不可用（预装缺失 + 下载三次失败）"; exit 1
+
+      - name: Install SDK components (skip when image preinstalled)
+        run: |
+          set -e
+          # 快路径：镜像已带 platform 36 + build-tools 36.0.0 时直接跳过（每 job 省 30~60s，
+          # 5~6 个 job 合计一轮省 3~6 分钟）。组件缺失才走原 retry 安装，语义不变。
+          if [ -d "${ANDROID_HOME}/platforms/android-36" ] && [ -d "${ANDROID_HOME}/build-tools/36.0.0" ]; then
+            echo "SDK 组件已预装，跳过 sdkmanager"; exit 0
+          fi
+          SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKMANAGER" ] || SDKMANAGER="$(command -v sdkmanager)"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          # Google 对同一 IP 的并发 sdkmanager 有 429 限流：4 个分片同时装同一套组件时
+          # 偶发只成功 1 个、其余失败，会被误读成代码回归。故重试 3 次（间隔 20s），
+          # 三次全失败才让 job 红，红灯含义仍是"组件装不上"而不是"测试没通过"。
+          for i in 1 2 3; do
+            if "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"; then
+              echo "sdk components ok (attempt $i)"; exit 0
+            fi
+            echo "::warning::sdkmanager attempt $i failed, retry in 20s"; sleep 20
+          done
+          echo "::error::sdkmanager failed 3 times"; exit 1
+
+      - name: Compute cache key inputs
+        id: cachekey
+        run: |
+          set -e
+          DIST="$(grep '^distributionUrl=' gradle/wrapper/gradle-wrapper.properties | cut -d= -f2- | tr -d '\\')"
+          echo "dist-hash=$(printf '%s' "$DIST" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Gradle wrapper and modules
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+          restore-keys: |
+            gradle-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-
+
+      # 跨 job / 跨 runner 构建产物缓存（build-cache-1）：与上方 wrapper/modules 缓存分层。
+      # 分层口径：modules/wrapper 存下载产物（依赖包、Gradle 分发包）；本层只快照
+      # ~/.gradle/caches/build-cache-1 里的 task 输出缓存（编译/处理产物），供同一 run 内其它 job
+      # 与后续 run 复用，避免每个分片都从空 Gradle 本地目录重编一遍主源码。
+      #
+      # 正确性（防假绿）：
+      # - 主 key 串入 github.sha：每次新提交落一份新缓存，不覆盖同分支历史提交的缓存；前缀回退只做历史条目复用。
+      # - restore-keys 前缀回退拉回的历史条目，Gradle 命中前会按 task 输入指纹（源码/类路径/构建属性）逐条校验，
+      #   指纹不一致即判不命中、回退重编；陈旧字节码不会被当成新产物——前缀回退不会造成“改了代码仍缓存命中”的假绿。
+      # - 构建输入指纹覆盖 gradle.properties / 全部 build.gradle[.kts] / 版本目录；wrapper 分发包与依赖
+      #   版本漂移由上方 wrapper/modules 缓存的 dist-hash + libs.versions.toml 指纹兜底。
+      - name: Cache Gradle build cache (cross-job, build-cache-1)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          key: gradle-bc-${{ runner.os }}-${{ github.ref_name }}-${{ github.sha }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          restore-keys: |
+            gradle-bc-${{ runner.os }}-${{ github.ref_name }}-
+            gradle-bc-${{ runner.os }}-
+
+      - name: Grant execute permission to gradlew
+        run: chmod +x gradlew
+
+      - name: Resolve versionCode (.versioncode single source)
+        run: |
+          VC="$(tr -d '[:space:]' < .versioncode)"
+          echo "versionCode=$VC" | tee -a "$GITHUB_STEP_SUMMARY"
+          if ! [[ "$VC" =~ ^[0-9]+$ ]] || (( VC < 38000 )); then
+            echo "::error::.versioncode 非法或低于硬地板 38000: '$VC'"; exit 1
+          fi
+
+      - name: Build & verify release APK (release-only composite)
+        uses: ./.github/actions/build-apks-release
+
+      # D24 / F-05 包体预算实测：列产物 APK 字节数对照 25MiB 预算。当前内置资源未转按需下载，
+      # release/debug 均超预算；本步只把实测字节数写入 step summary（continue-on-error 不阻断
+      # 出包链），资源迁移收口后再翻转为阻断闸（待裁，见 docs/实现-D24架构约束-2026-11-30.md）。
+      - name: APK budget measure (audit, non-blocking)
+        continue-on-error: true
+        run: |
+          set +e
+          echo "### D24 包体预算实测（预算 25 MiB = 26,214,400 B）" >> "$GITHUB_STEP_SUMMARY"
+          for apk in $(find app/build/outputs/apk -name '*.apk' -type f); do
+            python3 data_scripts/check-apk-budget.py "$apk" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+
+      # g85 出包后体积闸（真出数）：build-apks 复合 action 已上传 legado-debug-apk /
+      # legado-release-apk 之后，把本轮全部产物 APK 一次性交 check-apk-budget.py 判字节数；
+      # 完整输出写入 step summary 并落 artifact apk-budget-report。本步 continue-on-error
+      # 不阻断出包链（当前 release/debug 均超 25 MiB，构成见 docs/实现-APK体积接线与构成-2026-11-30.md §四）；
+      # 切阻断条件与改法见 docs/实现-APK闸真出数-2026-11-30.md。
+      - name: APK budget report (post-build, summary + artifact)
+        continue-on-error: true
+        run: |
+          set +e
+          REPORT=apk-budget-report.txt
+          : > "$REPORT"
+          echo "### g85 APK 包体预算报告（出包后实测；预算 25 MiB = 26,214,400 B）" >> "$GITHUB_STEP_SUMMARY"
+          APKS=$(find app/build/outputs/apk -name '*.apk' -type f | sort)
+          RC=0
+          if [ -z "$APKS" ]; then
+            echo "EMPTY：未检出 APK 产物（app/build/outputs/apk 无 .apk；空集不判 PASS）" | tee -a "$REPORT"
+            RC=2
+          else
+            # 多 APK 一次调用（CLI：<apk路径> [apk路径...]）；判据阈值本单未改。
+            python3 data_scripts/check-apk-budget.py $APKS 2>&1 | tee -a "$REPORT"
+            RC=${PIPESTATUS[0]}
+          fi
+          # 完整输出同时落 step summary；artifact apk-budget-report 留档同一份内容。
+          cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"
+          case "$RC" in
+            0)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：PASS（全部 APK ≤ 25 MiB）；完整明细见 artifact apk-budget-report。**" >> "$GITHUB_STEP_SUMMARY" ;;
+            1)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：FAIL（存在 APK 超 25 MiB 预算；各包超支 MiB 见上方 OVER_BUDGET 行）；完整明细见 artifact apk-budget-report。**" >> "$GITHUB_STEP_SUMMARY" ;;
+            2)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：EMPTY（无产物/未提供 APK 路径，空集不判 PASS、不记失败）；完整明细见 artifact apk-budget-report。**" >> "$GITHUB_STEP_SUMMARY" ;;
+            3)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：ENV（产物缺失/非文件，验不了）；完整明细见 artifact apk-budget-report。**" >> "$GITHUB_STEP_SUMMARY" ;;
+            *)  echo "" >> "$GITHUB_STEP_SUMMARY"; echo "**结论：FAIL(rc=$RC)；完整明细见 artifact apk-budget-report。**" >> "$GITHUB_STEP_SUMMARY" ;;
+          esac
+
+      - name: Upload APK budget report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-budget-report
+          path: apk-budget-report.txt
+          if-no-files-found: warn
+
+  # ---------- 出包（手动 workflow_dispatch 的 debug 路径）：release 走 build-release ----------
+  build-baseline:
+    name: Build & verify debug APK (dispatch, debug only)
+    needs: [classify-paths]
+    # dispatch 没有 verify run、也不消费分片产物，直接在本 job 内编译 + 打 debug 包。
     # baseline_full_test 输入保留以兼容旧手动入口，不再用它把 dispatch 分流到 shard 车道。
+    # 方案 A：本 job 只编 debug；dispatch 触发的 release 由 build-release job 一并承担。
     if: ${{ github.event_name == 'workflow_dispatch' && needs.classify-paths.outputs.code_changed == 'true' }}
     runs-on: ubuntu-latest
-    # 2026-12-09 patch73 快照：30 分钟不足以在 4 vCPU runner 上跑完 debug+release 双 assemble
-    # （run 48120479200 在 app Kotlin 编译段被 30 分钟超时杀掉，无产物）。放宽到 60 分钟；
-    # 若仍超时，应拆成 debug/release 两个 job，而不是在单 job 里串行两套全量编译。
+    # 60 分钟为 debug 独立预算；release 额度在 build-release job 的 90 分钟内。
     timeout-minutes: 60
     steps:
 
@@ -444,7 +627,7 @@ jobs:
             echo "::error::.versioncode 非法或低于硬地板 38000: '$VC'"; exit 1
           fi
 
-      - name: Build & verify APKs (shared composite)
+      - name: Build debug APK (debug-only composite)
         uses: ./.github/actions/build-apks
 
       # D24 / F-05 包体预算实测：列产物 APK 字节数对照 25MiB 预算。当前内置资源未转按需下载，
