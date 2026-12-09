@@ -117,8 +117,8 @@ class CoilBindHostTest {
         val results = listOf(classify(0.20), classify(0.45), classify(0.80), classify(1.20), classify(2.20))
         val summary = stats.summarize(results)
         assertEquals(5, summary.validCount)
-        assertEquals(1, stats.countOfStep(results, 1))
-        assertEquals(1, stats.countOfStep(results, 5))
+        assertEquals(1, summary.countOfStep(results, 1))
+        assertEquals(1, summary.countOfStep(results, 5))
     }
 
     @Test

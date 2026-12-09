@@ -69,7 +69,7 @@ class InkverdigrisHostTest {
     }
 
     @Test
-    fun `判据3 派生量按公式氧化0_8盐析0_5得0_686`() {
+    fun `判据3 派生量按公式氧化0.8盐析0.5得0.686`() {
         val h = InkverdigrisHost(VerdigrisSpec(0.8f, 0.5f))
         assertEquals(0.686f, h.state.patina, 1e-6f)
     }
@@ -82,7 +82,7 @@ class InkverdigrisHostTest {
     }
 
     @Test
-    fun `判据4 包浆超过0_55封釉转入Patina`() {
+    fun `判据4 包浆超过0.55封釉转入Patina`() {
         val h = InkverdigrisHost(VerdigrisSpec(1f, 1f))
         h.dispatch(InkverdigrisEvent.Seal)
         assertTrue(h.state.sealed)
@@ -90,7 +90,7 @@ class InkverdigrisHostTest {
     }
 
     @Test
-    fun `判据4 包浆低于0_55不封釉留在Oxidizing`() {
+    fun `判据4 包浆低于0.55不封釉留在Oxidizing`() {
         val h = InkverdigrisHost(VerdigrisSpec(0.2f, 0f))
         h.dispatch(InkverdigrisEvent.Seal)
         assertFalse(h.state.sealed)

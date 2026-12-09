@@ -26,7 +26,7 @@ class CpcblankHostTest {
     fun `initial host sits in empty placeholder`() {
         val h = CpcblankHost()
         assertEquals("", h.resolution.messageKey)
-        assertEquals(BlankStage.Empty::class, h.stage::class)
+        assertEquals(BlankStage.Empty, h.stage)
     }
 
     @Test
@@ -155,7 +155,7 @@ class CpcblankHostTest {
     fun `reset returns to empty placeholder`() {
         val h = inspect(50, 1921, 2021, 0, 17)
         h.dispatch(CpcblankEvent.Reset)
-        assertEquals(BlankStage.Empty::class, h.stage::class)
+        assertEquals(BlankStage.Empty, h.stage)
         assertEquals("", h.resolution.messageKey)
     }
 

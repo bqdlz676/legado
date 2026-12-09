@@ -74,7 +74,7 @@ class BronzeblankHostTest {
     }
 
     @Test
-    fun `单值传入 NaN 回默认口径`() {
+    fun 单值传入 NaN 回默认口径() {
         val sample = host.singleValue(Double.NaN)
         assertEquals(BLANK_DEFAULT_RIM, sample.rimDiameter, 1e-9)
         assertTrue(sample.normalized)
@@ -115,7 +115,7 @@ class BronzeblankHostTest {
     }
 
     @Test
-    fun `全 NaN 输入路由全缺测分支`() {
+    fun 全 NaN 输入路由全缺测分支() {
         val sample = host.resolve(Double.NaN, Double.NaN, Double.NaN)
         assertEquals(BlankKind.ALL_NAN, sample.kind)
     }
@@ -134,7 +134,7 @@ class BronzeblankHostTest {
     }
 
     @Test
-    fun `兜底对象字段均无 NaN`() {
+    fun 兜底对象字段均无 NaN() {
         val samples = listOf(
             host.resolve(Double.NaN, 0.0, -3.0),
             host.resolve(9000.0, 0.2, 10.0),
@@ -146,7 +146,7 @@ class BronzeblankHostTest {
     }
 
     @Test
-    fun `汇总两次 tally 结果幂等一致`() {
+    fun 汇总两次 tally 结果幂等一致() {
         val samples = listOf(
             host.resolve(60.0, 40.0, 20.0),
             host.resolve(0.0, 0.0, 0.0),

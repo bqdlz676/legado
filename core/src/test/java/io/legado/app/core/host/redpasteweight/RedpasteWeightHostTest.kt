@@ -120,7 +120,7 @@ class RedpasteWeightHostTest {
         val a = (first as WeightResult.Ranked).entries
         val b = (second as WeightResult.Ranked).entries
         assertEquals(a.map { it.id }, b.map { it.id })
-        a.zip(b).forEach { (x, y) -> assertEquals(x.score, y.score, 0.0001) }
+        assertEquals(a.map { it.score }, b.map { it.score }, 0.0001)
     }
 
     @Test

@@ -134,8 +134,7 @@ class ScissorPathWeightHostTest {
         // 幂等：无缓存无随机，两次排序 id 序列与总分一致。
         val (first, second) = host.rankTwice(sampleItems(), WeightScheme.BALANCED)
         assertEquals(first.ranked.map { it.id }, second.ranked.map { it.id })
-        assertEquals(first.ranked.size, second.ranked.size)
-        first.ranked.zip(second.ranked) { a, b -> assertEquals(a.score, b.score, 1e-9) }
+        assertEquals(first.ranked.map { it.score }, second.ranked.map { it.score }, 1e-9)
     }
 
     @Test

@@ -14,7 +14,7 @@ object CoverageScore {
         while (i < text.length) {
             val cp = text.codePointAt(i)
             if (cp in font.coverage) covered++
-            i += Character.charCount(cp)
+            i += text.charCount(cp)
         }
         val ratio = covered.toFloat() / total.toFloat()
         // 钳制到 [0,1]，防止浮点误差或异常计数把结果推出区间。

@@ -139,7 +139,7 @@ class EarthenjarStepHostTest {
     @Test
     fun `空样本分布计数全零`() {
         val dist = stats.distribution(emptyList())
-        for (count in dist.values) assertEquals(0, count)
+        for (count in dist.values()) assertEquals(0, count)
     }
 
     @Test

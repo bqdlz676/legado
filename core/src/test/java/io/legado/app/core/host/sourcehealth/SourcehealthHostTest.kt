@@ -20,9 +20,10 @@ class SourcehealthHostTest {
     private fun record(id: String, success: Int, failure: Int, lastFailAt: Long) =
         HealthRecord(id, success, failure, lastFailAt)
 
-    private fun hostWith(records: List<HealthRecord>): HealthResult {
+    private fun hostWith(records: List<HealthRecord>): SourcehealthHost {
         val host = SourcehealthHost()
-        return host.accept(HealthEvent.DataReady(records, nowMs))
+        host.accept(HealthEvent.DataReady(records, nowMs))
+        return host
     }
 
     private fun ordered(result: HealthResult): List<RankedHealth> = when (result.state) {
@@ -168,15 +169,11 @@ class SourcehealthHostTest {
     // 对账：Empty 基线与实测快照不同对象；快照键名固定。
     @Test
     fun `stats baseline distinct and snapshot keys fixed`() {
-        val host = SourcehealthHost()
-        host.accept(
-            HealthEvent.DataReady(
-                listOf(
-                    record("a", success = 8, failure = 0, lastFailAt = 0),
-                    record("b", success = 0, failure = 3, lastFailAt = oldFail),
-                ),
-                nowMs,
-            )
+        val host = hostWith(
+            listOf(
+                record("a", success = 8, failure = 0, lastFailAt = 0),
+                record("b", success = 0, failure = 3, lastFailAt = oldFail),
+            ),
         )
         assertFalse(SourcehealthStats.Empty === host.stats())
         assertEquals(0, SourcehealthStats.Empty.snapshot()["invalid"])

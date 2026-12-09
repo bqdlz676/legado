@@ -114,7 +114,7 @@ class RankerTest {
     @Test
     fun allBlankCandidatesGoEmpty() {
         val result = empty(
-            HitRanker.rank(listOf(cand(0, "", 0, 0), cand(1, "　 ", 0, 0))),
+            HitRanker.rank(listOf(cand(0, ""), cand(1, "　 "))),
         )
         assertTrue(result.reason.isNotEmpty())
         assertEquals(2, result.blankCount)
@@ -155,7 +155,7 @@ class RankerTest {
     fun statsRecorderAccumulatesRounds() {
         val recorder = RankerStatsRecorder()
         recorder.record(HitRanker.rank(listOf(cand(0, "甲", 0, 2))))
-        recorder.record(HitRanker.rank(listOf(cand(0, "　 ", 0, 0))))
+        recorder.record(HitRanker.rank(listOf(cand(0, "　 "))))
         val snap = recorder.snapshot()
         assertEquals(2, snap.rounds)
         assertEquals(1, snap.rankedCount)

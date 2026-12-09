@@ -25,7 +25,7 @@ class PeonystepHostTest {
         assertEquals(24, h.state.totalPetals)
         assertFalse(h.state.needLimitLayer)
         assertEquals(3, h.state.advisedLayerCount)
-        assertEquals(StepStage.Ready, h.stage)
+        assertEquals(FormStage.Ready, h.stage)
         assertEquals(StepMark.READY, h.lastMark)
         assertEquals("", h.lastHint)
     }
@@ -38,7 +38,7 @@ class PeonystepHostTest {
         assertEquals(29, h.state.totalPetals)
         assertTrue(h.state.needLimitLayer)
         assertEquals(3, h.state.advisedLayerCount)
-        assertEquals(StepStage.Degraded, h.stage)
+        assertEquals(FormStage.Degraded, h.stage)
         assertEquals(StepMark.LIMIT, h.lastMark)
         assertEquals("peonystep-need-limit", h.lastHint)
         assertEquals(1, h.stats.limitCount)
@@ -51,7 +51,7 @@ class PeonystepHostTest {
         assertEquals(listOf(4), h.state.layerPetals)
         assertEquals(4, h.state.totalPetals)
         assertFalse(h.state.needLimitLayer)
-        assertEquals(StepStage.Ready, h.stage)
+        assertEquals(FormStage.Ready, h.stage)
     }
 
     @Test
@@ -61,7 +61,7 @@ class PeonystepHostTest {
         assertEquals(listOf(2, 1, 1, 1), h.state.layerPetals)
         assertEquals(5, h.state.totalPetals)
         assertTrue(h.state.needLimitLayer)
-        assertEquals(StepStage.Degraded, h.stage)
+        assertEquals(FormStage.Degraded, h.stage)
     }
 
     @Test
@@ -70,7 +70,7 @@ class PeonystepHostTest {
         inspect(h, 2, 60)
         assertEquals(listOf(5, 3), h.state.layerPetals)
         assertEquals(8, h.state.totalPetals)
-        assertEquals(StepStage.Ready, h.stage)
+        assertEquals(FormStage.Ready, h.stage)
     }
 
     @Test
@@ -80,7 +80,7 @@ class PeonystepHostTest {
         assertEquals(listOf(16, 15, 13, 11, 10), h.state.layerPetals)
         assertEquals(65, h.state.totalPetals)
         assertTrue(h.state.needLimitLayer)
-        assertEquals(StepStage.Degraded, h.stage)
+        assertEquals(FormStage.Degraded, h.stage)
     }
 
     @Test
@@ -91,7 +91,7 @@ class PeonystepHostTest {
         assertEquals(0, h.state.totalPetals)
         assertEquals(StepMark.LAYER_ZERO, h.lastMark)
         assertEquals("peonystep-layer-zero", h.lastHint)
-        assertEquals(StepStage.Empty, h.stage)
+        assertEquals(FormStage.Empty, h.stage)
         assertEquals(1, h.stats.emptyCount)
     }
 
@@ -101,7 +101,7 @@ class PeonystepHostTest {
         inspect(h, 3, 0)
         assertEquals(StepMark.DIAMETER_ZERO, h.lastMark)
         assertEquals("peonystep-diameter-zero", h.lastHint)
-        assertEquals(StepStage.Empty, h.stage)
+        assertEquals(FormStage.Empty, h.stage)
     }
 
     @Test
@@ -110,7 +110,7 @@ class PeonystepHostTest {
         inspect(h, -2, 100)
         assertEquals(StepMark.INVALID, h.lastMark)
         assertEquals("peonystep-invalid-input", h.lastHint)
-        assertEquals(StepStage.Failed, h.stage)
+        assertEquals(FormStage.Failed, h.stage)
         assertEquals(1, h.reasonCode)
         assertEquals(1, h.stats.invalidCount)
     }
@@ -120,7 +120,7 @@ class PeonystepHostTest {
         val h = host()
         inspect(h, 3, -5)
         assertEquals(StepMark.INVALID, h.lastMark)
-        assertEquals(StepStage.Failed, h.stage)
+        assertEquals(FormStage.Failed, h.stage)
     }
 
     @Test
@@ -129,7 +129,7 @@ class PeonystepHostTest {
         inspect(h, 3, 60)
         assertEquals(listOf(5, 3, 1), h.state.layerPetals)
         assertEquals(9, h.state.totalPetals)
-        assertEquals(StepStage.Ready, h.stage)
+        assertEquals(FormStage.Ready, h.stage)
     }
 
     @Test
@@ -138,7 +138,7 @@ class PeonystepHostTest {
         inspect(h, 2, 120)
         assertEquals(listOf(10, 8), h.state.layerPetals)
         assertEquals(18, h.state.totalPetals)
-        assertEquals(StepStage.Ready, h.stage)
+        assertEquals(FormStage.Ready, h.stage)
     }
 
     @Test
@@ -147,7 +147,7 @@ class PeonystepHostTest {
         inspect(h, 3, 36)
         assertEquals(listOf(3, 1, 1), h.state.layerPetals)
         assertEquals(5, h.state.totalPetals)
-        assertEquals(StepStage.Ready, h.stage)
+        assertEquals(FormStage.Ready, h.stage)
     }
 
     @Test
@@ -167,7 +167,7 @@ class PeonystepHostTest {
         h.dispatch(StepEvent.Reset)
         assertEquals(emptyList<Int>(), h.state.layerPetals)
         assertEquals(0, h.state.totalPetals)
-        assertEquals(StepStage.Empty, h.stage)
+        assertEquals(FormStage.Empty, h.stage)
         assertEquals(2, h.stats.eventTotal)
         assertEquals(3, h.stats.layerTotal)
         assertEquals(24, h.stats.petalTotal)
@@ -178,7 +178,7 @@ class PeonystepHostTest {
     fun `negative layer beats zero diameter into failed`() {
         val h = host()
         inspect(h, -1, 0)
-        assertEquals(StepStage.Failed, h.stage)
+        assertEquals(FormStage.Failed, h.stage)
         assertEquals(StepMark.INVALID, h.lastMark)
     }
 }

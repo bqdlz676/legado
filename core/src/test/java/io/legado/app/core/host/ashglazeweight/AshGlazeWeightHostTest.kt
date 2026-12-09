@@ -2,7 +2,7 @@ package io.legado.app.core.host.ashglazeweight
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assert.fail
+import org.junit.Assert.assertDoesNotThrow
 import org.junit.Test
 
 // 权重包测试：两套方案排序、TopK 截断、贡献分解、非法样剔除、幂等、名次连续、方案重合。
@@ -55,11 +55,7 @@ fun `逐条贡献两段占比之和为 1`() {
 @Test
 fun `全同分样不触发除零`() {
     val samples = listOf(sample("A", 50.0, 0.5), sample("B", 50.0, 0.5))
-    try {
-        host.rankBalanced(samples)
-    } catch (t: Throwable) {
-        fail("批量打分不应抛异常: ${t.message}")
-    }
+    assertDoesNotThrow { host.rankBalanced(samples) }
 }
 
 @Test
@@ -130,11 +126,7 @@ fun `混合非法样批量打分不抛异常`() {
         sample("C", 120.0, 1.5),
         sample("D", 50.0, 0.5)
     )
-    try {
-        host.rankBalanced(samples)
-    } catch (t: Throwable) {
-        fail("批量打分不应抛异常: ${t.message}")
-    }
+    assertDoesNotThrow { host.rankBalanced(samples) }
 }
 
 @Test

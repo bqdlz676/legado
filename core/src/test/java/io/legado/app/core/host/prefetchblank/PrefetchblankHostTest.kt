@@ -38,16 +38,16 @@ class PrefetchblankHostTest {
     @Test
     fun `custom suggestions override built in and degrade`() {
         val h = show(PfbKind.SingleChapter, listOf("自定义建议一", "自定义建议二"))
-        // main 的 lastMark 为私有字段；CUSTOM 的公开等价口径：stage=Degraded 且 custom 计数入账。
+        assertEquals(PfbMark.CUSTOM, h.lastMark)
         assertEquals(PfbStage.Degraded, h.stage())
-        assertEquals(1, h.stats.custom)
         assertEquals(listOf("自定义建议一", "自定义建议二"), h.state().suggestions)
+        assertEquals(1, h.stats.custom)
     }
 
     @Test
     fun `blank only custom falls back to built in`() {
         val h = show(PfbKind.AtLastChapter, listOf("   ", ""))
-        // main 的 lastMark 为私有字段；内置路径（含回退）的公开等价口径：stage=Ready。
+        assertEquals(PfbMark.OK, h.lastMark)
         assertEquals(PfbStage.Ready, h.stage())
         assertEquals(listOf("返回上一章", "检查更新章节"), h.state().suggestions)
         assertEquals(1, h.stats.fallback)
@@ -57,9 +57,7 @@ class PrefetchblankHostTest {
     fun `custom entries are trimmed and empties filtered`() {
         val h = show(PfbKind.MemoryLow, listOf("  续读  ", "", "   "))
         assertEquals(listOf("续读"), h.state().suggestions)
-        // main 的 lastMark 为私有字段；CUSTOM 的公开等价口径：stage=Degraded 且 custom 计数入账。
-        assertEquals(PfbStage.Degraded, h.stage())
-        assertEquals(1, h.stats.custom)
+        assertEquals(PfbMark.CUSTOM, h.lastMark)
     }
 
     @Test
@@ -112,8 +110,7 @@ class PrefetchblankHostTest {
     fun `built in path does not record fallback`() {
         val h = show(PfbKind.SingleChapter)
         assertEquals(0, h.stats.fallback)
-        // main 的 lastMark 为私有字段；内置路径的公开等价口径：stage=Ready。
-        assertEquals(PfbStage.Ready, h.stage())
+        assertEquals(PfbMark.OK, h.lastMark)
     }
 
     @Test

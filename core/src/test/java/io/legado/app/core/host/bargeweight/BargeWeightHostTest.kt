@@ -117,7 +117,7 @@ class BargeWeightHostTest {
     fun `两套权重方案均可跑出结果`() {
         val both = host.compareSchemes(sampleFleet())
         assertEquals(2, both.size)
-        assertTrue(both.values.all { it is BargeWeightResult.Success })
+        assertTrue(both.values().all { it is BargeWeightResult.Success })
     }
 
     @Test

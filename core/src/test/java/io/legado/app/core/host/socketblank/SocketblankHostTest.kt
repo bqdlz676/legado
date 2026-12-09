@@ -125,7 +125,7 @@ class SocketblankHostTest {
 
     @Test
     fun `汇总按情形分别计数`() {
-        val items = listOf(host.empty(), host.zeroBase(), normalSample())
+        val items = listOf(host.empty(), host.zeroBase(), host.normalSample())
         val s = stats.summarize(items)
         assertEquals(3, s.total)
         assertEquals(2, s.recoveredCount)
@@ -136,7 +136,7 @@ class SocketblankHostTest {
 
     @Test
     fun `恢复率等于兜底条数除以总数`() {
-        val items = listOf(host.allNan(), host.allNan(), normalSample())
+        val items = listOf(host.allNan(), host.allNan(), host.normalSample())
         val s = stats.summarize(items)
         assertEquals(2.0 / 3.0, s.recoveryRate, 1.0e-6)
     }

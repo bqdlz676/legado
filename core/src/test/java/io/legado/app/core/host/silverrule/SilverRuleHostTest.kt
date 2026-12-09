@@ -132,8 +132,8 @@ class SilverRuleHostTest {
         val h = SilverRuleHost()
         val r = h.diagnose(RuleInput(pageWidth = 0, lineGap = 12, nowMs = 1000L))
         assertTrue(r is RuleResult.Empty)
-        assertEquals(SilverRuleHost.KEY_WIDTH_ZERO, (r as RuleResult.Empty).reasonKey)
-        assertEquals(SilverRuleHost.SUG_ADD_WIDTH, (r as RuleResult.Empty).suggestionKey)
+        assertEquals(SilverRuleHost.KEY_WIDTH_ZERO, r.reasonKey)
+        assertEquals(SilverRuleHost.SUG_ADD_WIDTH, r.suggestionKey)
         assertEquals(1, h.stats().emptyCount)
     }
 

@@ -19,12 +19,12 @@ class SettingsModelTest {
     private fun base() = AppSettings.DEFAULT.copy()
 
     @Test
-    fun `fontScale 低于下限夹回 0_8`() {
+    fun `fontScale 低于下限夹回 0.8`() {
         assertEquals(0.8f, base().copy(fontScale = 0.1f).clamped().fontScale, 1e-6f)
     }
 
     @Test
-    fun `fontScale 高于上限夹回 1_6`() {
+    fun `fontScale 高于上限夹回 1.6`() {
         assertEquals(1.6f, base().copy(fontScale = 9.9f).clamped().fontScale, 1e-6f)
     }
 
@@ -34,12 +34,12 @@ class SettingsModelTest {
     }
 
     @Test
-    fun `lineSpacing 低于下限夹回 1_0`() {
+    fun `lineSpacing 低于下限夹回 1.0`() {
         assertEquals(1.0f, base().copy(lineSpacing = 0.2f).clamped().lineSpacing, 1e-6f)
     }
 
     @Test
-    fun `lineSpacing 高于上限夹回 2_0`() {
+    fun `lineSpacing 高于上限夹回 2.0`() {
         assertEquals(2.0f, base().copy(lineSpacing = 5f).clamped().lineSpacing, 1e-6f)
     }
 

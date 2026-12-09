@@ -2,6 +2,7 @@ package io.legado.app.core.host.flambeform
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertDoesNotThrow
 import org.junit.Test
 
 // 形制包测试：正常样、三类越界、NaN、边界量纲、单调性、幂等、空批聚合。
@@ -96,21 +97,12 @@ fun `同一输入两次求值结果相等（幂等）`() {
 
 @Test
 fun `零温差不触发除零`() {
-    // JUnit4 无 assertDoesNotThrow：用 reached 计数回传是否全程未抛异常（与 RicehullerFormHostTest 同款）。
-    var reached = 0
-    try {
-        host.evaluate(FlambeFormInput(2.0, 10.0, 0.0))
-        reached += 1
-    } catch (t: Throwable) {
-        reached -= 1
-    }
-    assertEquals(1, reached)
+    assertDoesNotThrow { host.evaluate(FlambeFormInput(2.0, 10.0, 0.0)) }
 }
 
 @Test
 fun `非法入参批量求值不抛异常`() {
-    var reached = 0
-    try {
+    assertDoesNotThrow {
         host.evaluateAll(
             listOf(
                 FlambeFormInput(99.0, 99.0, 99.0),
@@ -118,11 +110,7 @@ fun `非法入参批量求值不抛异常`() {
                 FlambeFormInput(0.0, 0.0, 0.0)
             )
         )
-        reached += 1
-    } catch (t: Throwable) {
-        reached -= 1
     }
-    assertEquals(1, reached)
 }
 
 @Test

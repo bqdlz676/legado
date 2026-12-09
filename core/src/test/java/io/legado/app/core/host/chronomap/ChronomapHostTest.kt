@@ -14,9 +14,9 @@ class ChronomapHostTest {
         MapEvent(id = id, label = label, year = year)
 
     private fun hostWith(
-        vararg items: MapEvent,
         width: Int = 300,
         gap: Int = 60,
+        vararg items: MapEvent,
     ): ChronomapHost {
         val h = ChronomapHost()
         h.dispatch(ChronomapEvent.Layout(items.toList(), widthPx = width, minGapPx = gap))
@@ -60,7 +60,7 @@ class ChronomapHostTest {
 
     @Test
     fun `well spread points share the single track`() {
-        val h = hostWith(ev("a", year = 0), ev("b", year = 500), gap = 40)
+        val h = hostWith(gap = 40, ev("a", year = 0), ev("b", year = 500))
         assertEquals(1, h.state.trackCount)
         assertTrue(h.state.points.all { it.track == 0 })
         assertEquals(MapStage.Ready, h.stage)
@@ -92,7 +92,7 @@ class ChronomapHostTest {
 
     @Test
     fun `too narrow width fails with narrow reason`() {
-        val h = hostWith(ev("a", year = 100), width = 8)
+        val h = hostWith(width = 8, ev("a", year = 100))
         assertEquals(MapStage.Failed, h.stage)
         assertEquals(ChronomapHost.REASON_TOO_NARROW, h.reason)
         assertEquals(1, h.stats.invalidCount)
@@ -100,7 +100,7 @@ class ChronomapHostTest {
 
     @Test
     fun `gap below minimum fails with gap reason`() {
-        val h = hostWith(ev("a", year = 100), gap = 0)
+        val h = hostWith(gap = 0, ev("a", year = 100))
         assertEquals(MapStage.Failed, h.stage)
         assertEquals(ChronomapHost.REASON_GAP_TOO_SMALL, h.reason)
         assertEquals(1, h.stats.invalidCount)

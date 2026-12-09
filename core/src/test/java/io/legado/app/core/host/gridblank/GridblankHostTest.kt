@@ -166,9 +166,9 @@ class GridblankHostTest {
 
     @Test
     fun `empty baseline snapshot all zero`() {
-        val snap = GridblankStats().snapshot()
+        val snap = GridblankStats.Empty.snapshot()
         assertTrue(snap.values.all { it == 0 })
-        assertEquals(0, GridblankStats().total)
+        assertEquals(0, GridblankStats.Empty.total)
     }
 
     @Test

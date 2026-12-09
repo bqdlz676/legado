@@ -12,7 +12,7 @@ import org.junit.Test
 class HairStatsTest {
 
     private fun sampleStats(): HairStats {
-        val builder = HairStats.Builder()
+        val builder = HairStats.Companion.Builder()
 
         // A：正常横线，宽 2px，相位位移 0.4px。
         val a = HairSnap.snap(HairSpec.of(1f, 2f, HairAxis.HORIZONTAL), 0f, 10.4f)

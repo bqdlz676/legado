@@ -110,7 +110,7 @@ class RodplacestepHostTest {
     @Test
     fun `恰在边界时记命中该边界`() {
         val r = classify(0.40)
-        assertEquals(0.40, r.boundaryMatched ?: 0.0, 1e-12)
+        assertEquals(0.40, r.boundaryMatched, 1e-12)
     }
 
     @Test

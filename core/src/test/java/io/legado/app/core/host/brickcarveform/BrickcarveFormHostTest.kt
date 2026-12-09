@@ -21,7 +21,7 @@ class BrickcarveFormHostTest {
         assertTrue(state is BrickcarveFormState.Ready)
         val result = (state as BrickcarveFormState.Ready).result
         assertEquals(4, result.brickCount)
-        assertEquals(2, result.layout.jointCount)
+        assertEquals(2, result.jointCount)
         assertEquals(2304.0, result.carvableVolumeCm3, 1e-6)
     }
 
@@ -48,7 +48,7 @@ class BrickcarveFormHostTest {
         val state = host.compute(spec(12.0, 10.0, 3.0, 0.4))
         val result = (state as BrickcarveFormState.Ready).result
         assertEquals(1, result.brickCount)
-        assertEquals(0, result.layout.jointCount)
+        assertEquals(0, result.jointCount)
         assertEquals(144.0, result.carvableVolumeCm3, 1e-6)
     }
 
@@ -165,7 +165,7 @@ class BrickcarveFormHostTest {
         val a = (first as BrickcarveFormState.Ready).result
         val b = (second as BrickcarveFormState.Ready).result
         assertEquals(a.brickCount, b.brickCount)
-        assertEquals(a.layout.jointCount, b.layout.jointCount)
+        assertEquals(a.jointCount, b.jointCount)
         assertEquals(a.carvableVolumeCm3, b.carvableVolumeCm3, 1e-6)
     }
 

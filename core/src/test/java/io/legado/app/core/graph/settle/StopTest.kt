@@ -1,7 +1,6 @@
 package io.legado.app.core.graph.settle
 
 import io.legado.app.core.graph.settle.stop.ConvergenceJudge
-import io.legado.app.core.graph.settle.stop.ConvergenceOutcome
 import io.legado.app.core.graph.settle.stop.DisplacementBudget
 import io.legado.app.core.graph.settle.stop.MotionSample
 import io.legado.app.core.graph.settle.stop.StepBudget
@@ -84,8 +83,8 @@ class StopTest {
             threshold = 1f,
             nowMs = 1765000000000L,
         )
-        assertTrue(outcome is ConvergenceOutcome.Converged)
-        assertFalse((outcome as ConvergenceOutcome.Converged).capped)
+        assertTrue(outcome is ConvergenceJudge.ConvergenceOutcome.Converged)
+        assertFalse((outcome as ConvergenceJudge.ConvergenceOutcome.Converged).capped)
         assertEquals(3, outcome.stepsUsed)
     }
 
@@ -99,8 +98,8 @@ class StopTest {
             threshold = 1f,
             nowMs = 0L,
         )
-        assertTrue(outcome is ConvergenceOutcome.Converged)
-        assertTrue((outcome as ConvergenceOutcome.Converged).capped)
+        assertTrue(outcome is ConvergenceJudge.ConvergenceOutcome.Converged)
+        assertTrue((outcome as ConvergenceJudge.ConvergenceOutcome.Converged).capped)
     }
 
     @Test
@@ -113,8 +112,8 @@ class StopTest {
             threshold = 1f,
             nowMs = 0L,
         )
-        assertTrue(outcome is ConvergenceOutcome.StillRunning)
-        assertEquals(15, (outcome as ConvergenceOutcome.StillRunning).remainingSteps)
+        assertTrue(outcome is ConvergenceJudge.ConvergenceOutcome.StillRunning)
+        assertEquals(15, (outcome as ConvergenceJudge.ConvergenceOutcome.StillRunning).remainingSteps)
     }
 
     @Test

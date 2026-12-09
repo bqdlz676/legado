@@ -141,7 +141,7 @@ class SeedbedstepHostTest {
         assertEquals(1, snapshot.byStage[BedStage.SEEDLING.code])
         assertEquals(1, snapshot.byStage[BedStage.TRANSPLANT.code])
         assertEquals(1, snapshot.byStage[BedStage.SEAL.code])
-        assertEquals(1.0 / 3.0, snapshot.stageRatio[BedStage.SEAL.code]!!, 1e-9)
+        assertEquals(1.0 / 3.0, snapshot.stageRatio[BedStage.SEAL.code], 1e-9)
     }
 
     @Test

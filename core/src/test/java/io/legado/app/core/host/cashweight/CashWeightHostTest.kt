@@ -87,7 +87,7 @@ class CashWeightHostTest {
         assertTrue(state is CashWeightState.Degraded)
         val batch = (state as CashWeightState.Degraded).batch
         assertEquals(1, batch.rejected.size)
-        assertEquals("bad", batch.rejected.first().id)
+        assertEquals("bad", batch.rejected.first().item.id)
     }
 
     @Test

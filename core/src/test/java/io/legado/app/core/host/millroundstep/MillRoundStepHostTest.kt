@@ -48,28 +48,28 @@ class MillRoundStepHostTest {
     fun `边界 1 0 归高阶开料`() {
         val result = host.classify(StepInput(1.0))
         assertEquals(StepStage.ROUGH_BLOCK, result.stage)
-        assertEquals(1.0, result.boundaryHit!!, 1e-9)
+        assertEquals(1.0, result.boundaryHit, 1e-9)
     }
 
     @Test
     fun `边界 2 5 归高阶凿齿`() {
         val result = host.classify(StepInput(2.5))
         assertEquals(StepStage.CHISEL_TOOTH, result.stage)
-        assertEquals(2.5, result.boundaryHit!!, 1e-9)
+        assertEquals(2.5, result.boundaryHit, 1e-9)
     }
 
     @Test
     fun `边界 4 0 归高阶合盘`() {
         val result = host.classify(StepInput(4.0))
         assertEquals(StepStage.MATE_PAIR, result.stage)
-        assertEquals(4.0, result.boundaryHit!!, 1e-9)
+        assertEquals(4.0, result.boundaryHit, 1e-9)
     }
 
     @Test
     fun `边界 5 5 归高阶校轴`() {
         val result = host.classify(StepInput(5.5))
         assertEquals(StepStage.TRUE_AXIS, result.stage)
-        assertEquals(5.5, result.boundaryHit!!, 1e-9)
+        assertEquals(5.5, result.boundaryHit, 1e-9)
     }
 
     @Test
@@ -134,8 +134,8 @@ class MillRoundStepHostTest {
         aggregator.add(host.classify(StepInput(3.2)))
         val stats = aggregator.summarize()
         assertEquals(3, stats.success)
-        assertEquals(1, stats.countsByStage[StepStage.SELECT_STONE.index] ?: 0)
-        assertEquals(2, stats.countsByStage[StepStage.CHISEL_TOOTH.index] ?: 0)
+        assertEquals(1, stats.countOf(StepStage.SELECT_STONE))
+        assertEquals(2, stats.countOf(StepStage.CHISEL_TOOTH))
     }
 
     @Test

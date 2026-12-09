@@ -132,7 +132,7 @@ class OmenmarkHostTest {
         val points = buildList {
             repeat(4) { add(SkyMark(ra = 0, dec = 0, label = "聚")) }
         }
-        val h = hostWith(*points)
+        val h = hostWith(points)
         val last = h.state.entries.last().box
         assertTrue(last.displaced)
         assertEquals(0, last.dy)

@@ -2,6 +2,7 @@ package io.legado.app.core.host.copperredstep
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertDoesNotThrow
 import org.junit.Test
 
 // 分阶包测试：五阶区间、四道边界归属（归高阶）、NaN 与负值、幂等、单调性、分布覆盖。
@@ -76,10 +77,8 @@ fun `同一读数两次落阶一致（幂等）`() {
 
 @Test
 fun `批量落阶不抛异常`() {
-    try {
+    assertDoesNotThrow {
         host.classifyMany(listOf(21.0, 5.0, 1.0, 0.1, 0.01, 0.001, Double.NaN, -3.0))
-    } catch (e: Throwable) {
-        throw AssertionError("批量落阶不应抛异常: ${e.message}", e)
     }
 }
 

@@ -72,7 +72,7 @@ class DingstepHostTest {
     }
 
     @Test
-    fun `NaN 规格分归入缺测错误码`() {
+    fun NaN 规格分归入缺测错误码() {
         val result = host.resolve(Double.NaN)
         assertEquals(StepError.NAN_INPUT, result.error)
     }
@@ -105,21 +105,21 @@ class DingstepHostTest {
     }
 
     @Test
-    fun `合法 rank 反查对应阶位`() {
+    fun 合法 rank 反查对应阶位() {
         val result = host.resolveRank(3)
         assertEquals(StepTier.NOBLE, result.tier)
         assertEquals(StepError.OK, result.error)
     }
 
     @Test
-    fun `越界 rank 兜底庶阶且记非法不崩`() {
+    fun 越界 rank 兜底庶阶且记非法不崩() {
         val result = host.resolveRank(9)
         assertEquals(StepTier.COMMONER, result.tier)
         assertEquals(StepError.OUT_OF_RANGE, result.error)
     }
 
     @Test
-    fun `汇总平均 rank 只计有效落阶`() {
+    fun 汇总平均 rank 只计有效落阶() {
         val stats = DingstepStats().tally(
             listOf(
                 host.resolve(0.4),

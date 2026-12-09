@@ -105,7 +105,7 @@ class QuoteTest {
     @Test
     fun `尾锚点保留末段首部出省略号`() {
         // 红点：尾锚点仍从头裁，或首省略号缺失，锚点方向断言会红。
-        val clip = clip(cut("甲。乙。丙。", 4, QuoteAnchor.TAIL))
+        val clip = clip("甲。乙。丙。", 4, QuoteAnchor.TAIL)
         assertTrue(clip.headEllipsis)
         assertFalse(clip.tailEllipsis)
         assertEquals("丙。", clip.text.removePrefix("…"))

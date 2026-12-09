@@ -25,7 +25,7 @@ class JadeweightHostTest {
     }
 
     @Test
-    fun `TopK 截取指定数量`() {
+    fun TopK 截取指定数量() {
         val result = host.rank(sampleItems(), WeightScheme.BALANCED, 1)
         assertEquals(1, result.topK.size)
         assertEquals(2, result.ranked.size)
@@ -115,7 +115,7 @@ class JadeweightHostTest {
     }
 
     @Test
-    fun `密度为 NaN 归入非法密度错误码`() {
+    fun 密度为 NaN 归入非法密度错误码() {
         val result = host.rank(
             listOf(WeightItem("bad", 30, Double.NaN)),
             WeightScheme.BALANCED,
@@ -145,7 +145,7 @@ class JadeweightHostTest {
     }
 
     @Test
-    fun `并列时按 id 升序稳定兜底`() {
+    fun 并列时按 id 升序稳定兜底() {
         val items = listOf(
             WeightItem("d", 50, 0.5),
             WeightItem("c", 50, 0.5)
@@ -156,13 +156,13 @@ class JadeweightHostTest {
     }
 
     @Test
-    fun `TopK 大于条目数时返回全部`() {
+    fun TopK 大于条目数时返回全部() {
         val result = host.rank(sampleItems(), WeightScheme.BALANCED, 10)
         assertEquals(2, result.topK.size)
     }
 
     @Test
-    fun `TopK 取零返回空榜并记错误码`() {
+    fun TopK 取零返回空榜并记错误码() {
         val result = host.rank(sampleItems(), WeightScheme.BALANCED, 0)
         assertEquals(WeightError.BAD_TOPK, result.error)
         assertTrue(result.topK.isEmpty())

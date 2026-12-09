@@ -60,7 +60,7 @@ class OrnamentArcTest {
         }
         val keptTotal = kept.sumOf { it.endDeg - it.startDeg }
         val gapTotal = ArcBreak.gaps(arc, 2).sumOf { it.endDeg - it.startDeg }
-        assertEquals(arc.spanDeg.toDouble(), (keptTotal + gapTotal).toDouble(), 1.0)
+        assertEquals(arc.spanDeg, keptTotal + gapTotal, 1)
     }
 
     @Test

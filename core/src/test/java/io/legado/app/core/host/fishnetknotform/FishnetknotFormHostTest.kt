@@ -139,6 +139,6 @@ class FishnetknotFormHostTest {
         val stats = accumulator.snapshot()
         assertEquals(2, stats.evaluatedCount)
         assertNotNull(FormStats.Empty)
-        assertTrue(accumulator.lineSanity())
+        assertTrue(stats.lineSanity())
     }
 }

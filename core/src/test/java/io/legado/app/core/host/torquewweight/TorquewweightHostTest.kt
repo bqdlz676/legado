@@ -144,10 +144,7 @@ class TorquewweightHostTest {
         val first = host.rank(sampleRecords(), WeightScheme.BALANCED, 3)
         val second = host.rank(sampleRecords(), WeightScheme.BALANCED, 3)
         assertEquals(first.map { it.rank }, second.map { it.rank })
-        assertEquals(first.size, second.size)
-        first.zip(second).forEach { (a, b) ->
-            assertEquals(a.score, b.score, 1e-9)
-        }
+        assertEquals(first.map { it.score }, second.map { it.score }, 1e-9)
     }
 
     @Test

@@ -57,7 +57,7 @@ class ResumeTest {
         assertTrue(verdict is ResumeVerdict.Fallback)
         val fallback = (verdict as ResumeVerdict.Fallback).mark
         assertEquals(1, fallback.chapterIndex)
-        assertTrue((verdict as ResumeVerdict.Fallback).reason.contains("末章"))
+        assertTrue(verdict.reason.contains("末章"))
     }
 
     @Test
@@ -139,7 +139,7 @@ class ResumeTest {
         archive.remember(mark("b1", 0, 1))
         val verdict = archive.restore("b1", emptyList())
         assertTrue(verdict is ResumeVerdict.Fallback)
-        assertTrue((verdict as ResumeVerdict.Fallback).reason.contains("结构为空"))
+        assertTrue(verdict.reason.contains("结构为空"))
     }
 
     @Test

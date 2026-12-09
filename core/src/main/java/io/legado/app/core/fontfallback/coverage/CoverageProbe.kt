@@ -11,12 +11,12 @@ object CoverageProbe {
         val uncovered = LinkedHashSet<Int>() // 去重容器，最后统一排序输出
         var i = 0
         while (i < text.length) {
-            // codePointAt 自动把高/低代理合并为补充码点；步进用 Character.charCount 区分 BMP 与补充平面。
+            // codePointAt 自动把高/低代理合并为补充码点；步进用 charCount 区分 BMP 与补充平面。
             val cp = text.codePointAt(i)
             if (cp !in font.coverage) {
                 uncovered.add(cp)
             }
-            i += Character.charCount(cp)
+            i += text.charCount(cp)
         }
         return uncovered.sorted()
     }

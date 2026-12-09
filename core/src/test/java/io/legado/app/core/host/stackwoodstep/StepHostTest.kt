@@ -130,7 +130,7 @@ class StepHostTest {
         val tally = stats.tally(results)
         assertEquals(5, tally.validCount)
         assertEquals(1, tally.counts[StepStage.SMOTHER])
-        assertTrue(tally.distribution[StepStage.EXTRACT]!! in 0.0..1.0)
+        assertTrue(tally.distribution[StepStage.EXTRACT] in 0.0..1.0)
     }
 
     @Test

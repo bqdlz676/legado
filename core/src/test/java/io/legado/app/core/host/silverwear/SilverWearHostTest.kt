@@ -28,8 +28,8 @@ class SilverWearHostTest {
         val h = SilverWearHost()
         val r = h.diagnose(WearInput(frictionCount = 0, indentDepth = 0, nowMs = 1000L))
         assertTrue(r is WearResult.Empty)
-        assertEquals(SilverWearHost.KEY_NONE, (r as WearResult.Empty).reasonKey)
-        assertEquals(SilverWearHost.SUG_KEEP, (r as WearResult.Empty).suggestionKey)
+        assertEquals(SilverWearHost.KEY_NONE, r.reasonKey)
+        assertEquals(SilverWearHost.SUG_KEEP, r.suggestionKey)
         assertEquals(1, h.stats().emptyCount)
     }
 
@@ -53,8 +53,8 @@ class SilverWearHostTest {
         assertEquals(700, s.wear)
         assertFalse(s.exposedBase)
         assertTrue(s.needTouchUp)
-        assertEquals(SilverWearHost.KEY_TOUCHUP, (r as WearResult.Degraded).reasonKey)
-        assertEquals(SilverWearHost.SUG_REGILD, (r as WearResult.Degraded).suggestionKey)
+        assertEquals(SilverWearHost.KEY_TOUCHUP, r.reasonKey)
+        assertEquals(SilverWearHost.SUG_REGILD, r.suggestionKey)
     }
 
     @Test
@@ -66,7 +66,7 @@ class SilverWearHostTest {
         assertEquals(821, s.wear)
         assertTrue(s.exposedBase)
         assertTrue(s.needTouchUp)
-        assertEquals(SilverWearHost.KEY_EXPOSED, (r as WearResult.Degraded).reasonKey)
+        assertEquals(SilverWearHost.KEY_EXPOSED, r.reasonKey)
         assertEquals(1, h.stats().exposedCount)
     }
 
@@ -95,7 +95,7 @@ class SilverWearHostTest {
         val r = h.diagnose(WearInput(frictionCount = -1, indentDepth = 5, nowMs = 1000L))
         assertTrue(r is WearResult.Failed)
         assertEquals(SilverWearHost.CODE_NEGATIVE, (r as WearResult.Failed).code)
-        assertEquals(SilverWearHost.KEY_NEGATIVE, (r as WearResult.Failed).reasonKey)
+        assertEquals(SilverWearHost.KEY_NEGATIVE, r.reasonKey)
         assertEquals(1, h.stats().failedCount)
     }
 

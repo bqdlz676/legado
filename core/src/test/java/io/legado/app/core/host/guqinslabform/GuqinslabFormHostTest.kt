@@ -1,9 +1,6 @@
 package io.legado.app.core.host.guqinslabform
 
-import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.Companion.CODE_NONFINITE
-import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.Companion.CODE_NEGATIVE
-import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.Companion.CODE_ZERO_LENGTH
-import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.Companion.CODE_OUT_OF_BOUNDS
+import io.legado.app.core.host.guqinslabform.GuqinslabFormMeasure.Companion.*
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

@@ -111,7 +111,7 @@ class StepHostTest {
 
     @Test
     fun `自定义边界改变定级结果`() {
-        val tight = StepBoundaries(1.0, 2.0, 3.0, 4.0)
+        const val tight = StepBoundaries(1.0, 2.0, 3.0, 4.0)
         assertEquals(WaterLevelGrade.LOW, StepHost.classify(1.5, tight))
         assertEquals(WaterLevelGrade.FLOOD, StepHost.classify(4.5, tight))
     }

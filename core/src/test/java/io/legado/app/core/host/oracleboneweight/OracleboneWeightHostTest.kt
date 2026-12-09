@@ -80,7 +80,7 @@ class OracleboneWeightHostTest {
     /** 并列兜底：同分按标识升序，次序确定可复现。 */
     @Test
     fun `同分按标识升序`() {
-        val tie = listOf(
+        const val tie = listOf(
             WeightEntry("z", "卦戊", 2, 2),
             WeightEntry("m", "卦己", 2, 2)
         )

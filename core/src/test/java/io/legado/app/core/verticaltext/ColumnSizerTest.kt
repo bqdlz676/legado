@@ -33,7 +33,7 @@ class ColumnSizerTest {
     }
 
     @Test
-    fun `默认 gapRatio 为0_2且间距非负`() {
+    fun `默认 gapRatio 为0.2且间距非负`() {
         val plan = ColumnSizer.plan(width = 100, glyphSize = 24f)
         assertTrue("间距非负", plan.columnGap >= 0)
         assertEquals("0.2 × 列宽四舍五入", 5, plan.columnGap)

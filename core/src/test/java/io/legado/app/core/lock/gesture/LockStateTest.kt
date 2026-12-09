@@ -94,7 +94,7 @@ class LockStateTest {
     }
 
     @Test
-    fun `非法转移不改态_Rejected_current 与入参完全一致`() {
+    fun `非法转移不改态：Rejected.current 与入参完全一致`() {
         val r = transit(LockFace.COOLDOWN, LockEvent.RELOCK)
         assertTrue(r is LockStateResult.Rejected)
         assertEquals(LockFace.COOLDOWN, (r as LockStateResult.Rejected).current)

@@ -110,8 +110,8 @@ class MirrorFormHostTest {
     @Test
     fun thinnerMirror_hasHigherDeformation() {
         // 口径与半径固定时，厚度越薄形变率越高：校验形变公式的单调性方向。
-        val d = 200.0
-        val r = 1000.0
+        const val d = 200.0
+        const val r = 1000.0
         val thick = host.evaluate(d, r, 8.0)
         val thin = host.evaluate(d, r, 2.0)
         assertTrue(thin.deformationRate > thick.deformationRate)
