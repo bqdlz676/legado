@@ -92,7 +92,7 @@ object Masker {
         for (i in 0 until n) {
             if (masked[i]) output.append(resolved) else output.appendCodePoint(codePoints[i])
         }
-        return MaskResult(
+        return MaskResult.Masked(
             output = output.toString(),
             maskedCodePoints = maskedCount,
             spans = norm.merged,

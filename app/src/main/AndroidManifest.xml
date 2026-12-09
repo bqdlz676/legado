@@ -256,6 +256,12 @@
             android:theme="@style/AppTheme.Light" />
 
         <!-- 阅读漫画界面 -->
+        <activity
+            android:name=".ui.book.manga.ReadMangaActivity"
+            android:exported="false"
+            android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="com.samsung.android.support.REMOTE_ACTION" />
             </intent-filter>
 
             <meta-data
@@ -679,12 +685,6 @@
         <meta-data
             android:name="channel"
             android:value="${APP_CHANNEL_VALUE}" />
-        <activity
-            android:name=".ui.book.manga.ReadMangaActivity"
-            android:exported="false"
-            android:launchMode="singleTask">
-            <intent-filter>
-                <action android:name="com.samsung.android.support.REMOTE_ACTION" />
         <activity
             android:name="io.legado.app.ui.video.VideoPlayerActivity"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize|uiMode"
