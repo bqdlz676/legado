@@ -42,7 +42,7 @@ fun Modifier.spineShadow(
         color = softInk.copy(alpha = SOFT_ALPHA),
         topLeft = softOffset,
         size = Size(size.width, size.height),
-        cornerRadius = CornerRadius(6.dp),
+        cornerRadius = CornerRadius(6.dp.toPx()),
     )
 
     // 接触阴影：贴身一层，偏移小，alpha 封顶 0.28
@@ -51,7 +51,7 @@ fun Modifier.spineShadow(
         color = contactInk.copy(alpha = CONTACT_ALPHA),
         topLeft = contactOffset,
         size = Size(size.width, size.height),
-        cornerRadius = CornerRadius(3.dp),
+        cornerRadius = CornerRadius(3.dp.toPx()),
     )
 }
 

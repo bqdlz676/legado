@@ -120,7 +120,9 @@ private fun TopBarIcon(
             .clickable(onClick = onClick)
             .drawBehind(onDraw),
         contentAlignment = Alignment.Center,
-    )
+    ) {
+        // 线稿由 drawBehind 直接画在背景上，Box 只需占位承接尺寸/点击/语义；空内容不是降级。
+    }
 }
 
 private const val STROKE_DP = 1.2f
