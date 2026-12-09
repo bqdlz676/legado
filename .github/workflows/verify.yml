@@ -116,6 +116,7 @@ jobs:
                         'gradle.properties', 'gradlew', 'gradlew.bat',
                         '.versioncode', 'package.json'}
           CI_INVOKED_SCRIPTS = {'data_scripts/emit-shard-lists.py',
+                                'data_scripts/discover-source-scan.py',
                                 'data_scripts/frame-manifest.py'}
 
           def is_code(p):
@@ -237,122 +238,22 @@ jobs:
           python3 data_scripts/check-gpu-contention.py
           python3 data_scripts/check-gpu-contention.py --selftest
 
-  # ---------- 分片 0：编译测试源码，枚举测试类并切成 6 份确定性清单 ----------
+  # ---------- 分片 0：源码扫描枚举测试类并切成 6 份确定性清单（2026-12-09 patch133）----------
+  # 旧 discover 先跑一次 :app:compileAppDebugUnitTestKotlin/Javac（配置 → KSP → 编 main debug
+  # → 编单测，实测 9:51–14:24），再从编译产物 *.class 回扫源码净化。新口径直接源码扫描枚举，
+  # 不编译、不装 JDK/SDK、不拉 Gradle 缓存；净化/分类口径与旧 emit-shard-lists.py 逐类一致，
+  # 测试集合、分片数（6）、守恒/不重叠/非空断言一字未改。
   discover:
     name: Discover test classes (shard lists)
     needs: classify-paths
     if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
     runs-on: ubuntu-latest
-    env:
-      # 2026-12-09 第二批：verify 测试车道显式打开 Kotlin 增量编译；
-      # 根 gradle.properties 不再一刀切 false。停滞判定看 compileAppDebugKotlin
-      # / ksp 任务 CPU 增量（近 0 且无输出=停滞；CPU 在涨=真慢），回滚即改回 false。
-      ORG_GRADLE_PROJECT_kotlin.incremental: "true"
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
-
-      # 不用 actions/setup-java：4 个分片并发下载同一份 temurin 包时，Adoptium 下载接口会限流，
-      # 实测 verify #1/#2 都是"discover（先跑、单路下载）绿、4 个分片全部红在 Set up JDK 这一步"。
-      # runner 镜像本身预装 Temurin 21（JAVA_HOME_21_X64），本地可取、零网络；
-      # 仅镜像缺 21 时才回落下拉，三次重试仍失败才红——红灯因此只会来自真实缺 JDK，而不是并发限流。
-      - name: Set up JDK 21 (preinstalled, no network)
-        run: |
-          set -euo pipefail
-          for H in "${JAVA_HOME_21_X64:-}" "${JAVA_HOME_21_ARM64:-}"; do
-            if [ -n "$H" ] && [ -x "$H/bin/java" ]; then
-              echo "JAVA_HOME=$H" >> "$GITHUB_ENV"
-              echo "$H/bin" >> "$GITHUB_PATH"
-              "$H/bin/java" -version 2>&1 | head -3
-              echo "using preinstalled JDK21 at $H"
-              exit 0
-            fi
-          done
-          echo "::warning::runner 未预装 JDK21，回落下拉 temurin"
-          for i in 1 2 3; do
-            if curl -fsSL -o /tmp/jdk21.tar.gz \
-              "https://api.adoptium.net/v3/binary/latest/21/ga/linux/x64/jdk/hotspot/normal/eclipse"; then
-              mkdir -p /opt/jdk21
-              tar -xzf /tmp/jdk21.tar.gz -C /opt/jdk21 --strip-components=1
-              echo "JAVA_HOME=/opt/jdk21" >> "$GITHUB_ENV"
-              echo "/opt/jdk21/bin" >> "$GITHUB_PATH"
-              /opt/jdk21/bin/java -version 2>&1 | head -3
-              exit 0
-            fi
-            echo "::warning::jdk download attempt $i failed"; sleep 15
-          done
-          echo "::error::JDK21 三条路径都不可用（预装缺失 + 下载三次失败）"; exit 1
-
-      - name: Install SDK components (skip when image preinstalled)
-        run: |
-          set -e
-          # 快路径：镜像已带 platform 36 + build-tools 36.0.0 就直接跳过（每 job 省 30~60s，
-          # 6 个 job 合计一轮省 3~6 分钟）。组件缺失才走原 retry 安装，安装语义一字未改。
-          if [ -d "${ANDROID_HOME}/platforms/android-36" ] && [ -d "${ANDROID_HOME}/build-tools/36.0.0" ]; then
-            echo "SDK 组件已预装，跳过 sdkmanager"; exit 0
-          fi
-          SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
-          [ -x "$SDKMANAGER" ] || SDKMANAGER="$(command -v sdkmanager)"
-          echo "Using sdkmanager: $SDKMANAGER"
-          yes | "$SDKMANAGER" --licenses >/dev/null || true
-          # Google 对同一 IP 的并发 sdkmanager 有 429 限流：4 个分片同时装同一套组件时
-          # 偶发只成功 1 个、其余失败，会被误读成代码回归。故重试 3 次（间隔 20s），
-          # 三次全失败才让 job 红，红灯含义仍是"组件装不上"而不是"测试没通过"。
-          for i in 1 2 3; do
-            if "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"; then
-              echo "sdk components ok (attempt $i)"; exit 0
-            fi
-            echo "::warning::sdkmanager attempt $i failed, retry in 20s"; sleep 20
-          done
-          echo "::error::sdkmanager failed 3 times"; exit 1
-
-      # 缓存 key 第一部分：wrapper distributionUrl 指纹（换 Gradle 版本必然换 key）
-      - name: Compute cache key inputs
-        id: cachekey
-        run: |
-          set -e
-          DIST="$(grep '^distributionUrl=' gradle/wrapper/gradle-wrapper.properties | cut -d= -f2- | tr -d '\\')"
-          echo "distributionUrl=$DIST"
-          echo "dist-hash=$(printf '%s' "$DIST" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
-
-      - name: Cache Gradle wrapper and modules
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches/modules-2
-            ~/.gradle/wrapper
-          # key = distributionUrl 指纹 + 全部 build.gradle* / 版本目录 / wrapper 配置 hash；
-          # restore-keys 先同 Gradle 版本前缀回退，再裸前缀回退，保证依赖变更后可部分复用。
-          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', '**/build.gradle', '**/build.gradle.kts') }}
-          restore-keys: |
-            gradle-${{ steps.cachekey.outputs.dist-hash }}-
-            gradle-
-
-      # 跨 job / 跨 runner 构建产物缓存（build-cache-1）：与上方 wrapper/modules 缓存分层。
-      # 分层口径：modules/wrapper 存下载产物（依赖包、Gradle 分发包）；本层只快照
-      # ~/.gradle/caches/build-cache-1 里的 task 输出缓存（编译/处理产物），供同一 run 内其它 job
-      # 与后续 run 复用，避免每个分片都从空 Gradle 本地目录重编一遍主源码。
-      #
-      # 正确性（防假绿）：
-      # - 主 key 串入 github.sha：每次新提交落一份新缓存，不覆盖同分支历史提交的缓存；前缀回退只做历史条目复用。
-      # - restore-keys 前缀回退拉回的历史条目，Gradle 命中前会按 task 输入指纹（源码/类路径/构建属性）逐条校验，
-      #   指纹不一致即判不命中、回退重编；陈旧字节码不会被当成新产物——前缀回退不会造成“改了代码仍缓存命中”的假绿。
-      # - 构建输入指纹覆盖 gradle.properties / 全部 build.gradle[.kts] / 版本目录；wrapper 分发包与依赖
-      #   版本漂移由上方 wrapper/modules 缓存的 dist-hash + libs.versions.toml 指纹兜底。
-      - name: Cache Gradle build cache (cross-job, build-cache-1)
-        uses: actions/cache@v4
-        with:
-          path: ~/.gradle/caches/build-cache-1
-          key: gradle-bc-${{ runner.os }}-${{ github.ref_name }}-${{ github.sha }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
-          restore-keys: |
-            gradle-bc-${{ runner.os }}-${{ github.ref_name }}-
-            gradle-bc-${{ runner.os }}-
-
-      - name: Grant execute permission to gradlew
-        run: chmod +x gradlew
 
       # versionCode 的唯一权威是仓库根 .versioncode；低于硬地板 38000 直接 fail。
       - name: Resolve versionCode (.versioncode single source)
@@ -363,39 +264,13 @@ jobs:
             echo "::error::.versioncode 非法或低于硬地板 38000: '$VC'"; exit 1
           fi
 
-      - name: Compile unit test sources
-        run: |
-          set -uo pipefail
-          # 保留完整日志用于失败诊断：管道 tee 让日志落盘，PIPESTATUS 取 gradle 真实退出码。
-          ./gradlew :app:compileAppDebugUnitTestKotlin :app:compileAppDebugUnitTestJavaWithJavac --no-daemon --build-cache --stacktrace 2>&1 | tee gradle-discover.log
-          exit "${PIPESTATUS[0]}"
-
-      - name: Dump discover failure diagnostics
-        if: failure()
-        run: |
-          {
-            echo "### discover 失败诊断"
-            echo "- gradle 版本: $(./gradlew --version 2>&1 | grep -m1 Gradle || echo NA)"
-            echo '```text'
-            grep -E 'FAILURE|error:|Exception|Could not|AAPT|Cannot' gradle-discover.log 2>/dev/null | head -40 || true
-            echo '--- tail 40 ---'
-            tail -40 gradle-discover.log 2>/dev/null || echo "(no log)"
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      # 枚举编译产物 → 按磁盘源码逐条净化（脚本内完成 object/interface/data/sealed/enum/abstract、
-      # facade、无 @Test 辅助类剔除；@Category 打标类归 rhino/slow-bench 独立 job）。
-      # 净化口径逻辑落在 data_scripts/emit-shard-lists.py：可回放既有 artifact 清单、可 --selftest
-      # 双向夹具。本步骤读取 manifest.shard_classes（= 净化后全集），交 weighted-shard-pack.py
-      # 按耗时画像 LPT 装箱成 6 路；净化/分类判定不复制、不改写，只改变类到片的归属。
-      # 并集必须 == 净化后全集、两两不得重叠（装箱脚本内断言，"分片并集=全集"第一道机制保证）。
-      - name: Enumerate, purify compiled test classes and split into 6 shards
+      # 枚举源码测试类（不编译）→ 净化口径对齐旧 emit-shard-lists.py，产出 manifest.json；
+      # 再接既有 weighted-shard-pack.py 按历史耗时画像 LPT 装箱成 6 片。画像缺失/类未覆盖时
+      # 权重记 0，自动退化为 round-robin 兜底。并集守恒、两两不重叠、非空片三道断言在装箱脚本内兜底。
+      - name: Enumerate source test classes and split into 6 shards
         run: |
           set -euo pipefail
-          python3 data_scripts/emit-shard-lists.py --from-build --out-dir .
-          # 加权装箱（LPT）：按历史 testcase@time 画像 data_scripts/test-time-profile.json
-          # 把 6 片墙钟负载压平；画像缺失/类未覆盖时权重记 0，自动退化为 round-robin 兜底。
-          # 并集守恒、两两不重叠、非空片三道断言在 weighted-shard-pack.py 内部兜底，口径不变。
+          python3 data_scripts/discover-source-scan.py --root . --out-dir .
           python3 data_scripts/weighted-shard-pack.py \
             --manifest manifest.json --shards 6 \
             --profile data_scripts/test-time-profile.json --out-dir .
