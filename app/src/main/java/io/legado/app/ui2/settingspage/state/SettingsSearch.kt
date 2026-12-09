@@ -6,13 +6,13 @@ package io.legado.app.ui2.settingspage.state
  * 边界：
  *  - 关键词为空（含纯空白）返回空表，不退回全量条目；
  *  - 命中结果按分组平铺顺序输出，不保留分组层级；
- *  - 匹配为子串包含，不去重、不改写原文。
+ *  - 子串匹配 / 空组隐藏等规则收口在 core `settingsrows` 宿主，本门面只经
+ *    [SettingsRowsBridge] 做模型翻译，不在门面内复制匹配规则。
  */
 fun search(groups: List<SettingGroup>, kw: String): List<SettingItem> {
-    val query = kw.trim()
-    if (query.isEmpty()) return emptyList()
-    return groups.flatMap { it.items }.filter { item ->
-        item.title.contains(query, ignoreCase = true) ||
-            item.subtitle.contains(query, ignoreCase = true)
-    }
+    if (kw.isBlank()) return emptyList()
+    val bridge = SettingsRowsBridge()
+    bridge.dataReady(groups)
+    bridge.search(kw)
+    return bridge.matches()
 }

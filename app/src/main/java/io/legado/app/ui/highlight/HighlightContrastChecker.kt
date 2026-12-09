@@ -1,16 +1,13 @@
 package io.legado.app.ui.highlight
 
-import kotlin.math.max
-import kotlin.math.min
-import kotlin.math.pow
-
 /**
  * WB128 · 高亮对比度校验 / 逐档降档纯函数状态机：零平台依赖、不持有可变状态、同输入幂等。
  *
  * 为什么存在：把 [HighlightContrastState] 四态之间的编排规则从 ViewModel 抽成可单测纯逻辑：
- * 入口先显式拒绝越界 / 空表 / 同色 / 未知档；合法输入按 sRGB 相对亮度公式算比值；请求档
- * 不达标则按色档表次序逐档下移，首个达标档落 [HighlightContrastState.Downgraded]；走到
- * 末档仍不足落 [HighlightContrastState.Unreachable] 并回报最大可达比值。
+ * 入口先显式拒绝越界 / 空表 / 同色 / 未知档；合法输入经 [HighlightContrastBridge] 走 core
+ * WCAG 亮度与对比比规则；请求档不达标则按色档表次序逐档下移，首个达标档落
+ * [HighlightContrastState.Downgraded]；走到末档仍不足落 [HighlightContrastState.Unreachable]
+ * 并回报最大可达比值。
  *
  * 确定性口径：档位遍历只按传入表的列表次序，不依赖 hash 遍历序；同一输入两次调用逐字段
  * 一致；入参列表不被修改，输出快照不可变；不读时钟、不抛业务运行时异常。
@@ -126,27 +123,15 @@ object HighlightContrastChecker {
     private fun isPassed(ratio: Double): Boolean =
         ratio >= HighlightContrastLimits.CONTRAST_THRESHOLD - HighlightContrastLimits.RATIO_EPSILON
 
-    /** WCAG sRGB 相对亮度：单通道线性化后按 0.2126 / 0.7152 / 0.0722 加权，闭区间 [0,1]。 */
-    private fun relativeLuminance(color: HighlightColor): Double {
-        val r = linearize(color.red)
-        val g = linearize(color.green)
-        val b = linearize(color.blue)
-        return 0.2126 * r + 0.7152 * g + 0.0722 * b
-    }
-
-    /** 单通道 sRGB 线性化：≤ 0.03928 除 12.92，否则按 gamma 2.4 幂次（WCAG 2.1 公式内联实现）。 */
-    private fun linearize(channel: Int): Double {
-        val c = channel / 255.0
-        return if (c <= 0.03928) c / 12.92 else ((c + 0.055) / 1.055).pow(2.4)
-    }
-
-    /** WCAG 对比度比值：较亮者加 0.05 为分子、较暗者加 0.05 为分母；取值 [1, 21]。 */
+    /** WCAG 对比度比值：经桥转发 core 计算；较亮者加 0.05 为分子、较暗者加 0.05 为分母。 */
     private fun contrastRatio(
         foreground: HighlightColor,
         background: HighlightColor,
-    ): Double {
-        val light = max(relativeLuminance(foreground), relativeLuminance(background))
-        val dark = min(relativeLuminance(foreground), relativeLuminance(background))
-        return (light + 0.05) / (dark + 0.05)
-    }
+    ): Double =
+        HighlightContrastBridge()
+            .evaluate(foreground, background, CONTRAST_THRESHOLD)
+            .ratio
+            .toDouble()
+
+    private const val CONTRAST_THRESHOLD: Float = 4.5f
 }
