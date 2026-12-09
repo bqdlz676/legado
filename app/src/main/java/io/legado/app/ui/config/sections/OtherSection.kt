@@ -1,5 +1,6 @@
 package io.legado.app.ui.config.sections
 
+import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,6 +53,32 @@ fun OtherSection(actions: SectionActions) {
     val homeValues = context.resources.getStringArray(R.array.default_home_page_value).toList()
 
     val groups = listOf(
+        SettingGroup(
+            "数据资料",
+            listOf(
+                // 自动补全数据包：默认开；关闭后 PackAutoPilot 不再在首启 WiFi 下自动下载 P1 基础语料，
+                // 大语料仍可在数据馆手动补装。落盘键即 PreferKey.autoDataPackInstall。
+                SwitchRow(
+                    PreferKey.autoDataPackInstall,
+                    "自动补全数据包",
+                    "WiFi 下首启自动补装 P1 基础语料；关闭后不再自动下载",
+                    def = true,
+                ),
+                // 数据馆入口：页面在 ui2/datapage，独立 Activity；这里只负责打开，不复制其状态。
+                // 为什么放「数据资料」组：与上面的自动补装开关是同一件事（数据装没装、要不要补），
+                // 用户关掉自动补装后必定要来这里手动装，两行必须挨着。
+                ValueRow(
+                    title = "数据馆",
+                    summary = "数据包清单、安装进度与本地导入",
+                    onClick = {
+                        context.startActivity(
+                            Intent(context, io.legado.app.ui2.datapage.DataStoreActivity::class.java)
+                        )
+                    },
+                    keywords = listOf("datastore", "datapack", "数据包", "语料"),
+                ),
+            ),
+        ),
         SettingGroup(
             null,
             listOf(

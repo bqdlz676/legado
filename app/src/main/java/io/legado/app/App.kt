@@ -37,6 +37,7 @@ import io.legado.app.help.AppWebDav
 import io.legado.app.help.CrashHandler
 import io.legado.app.help.DefaultData
 import io.legado.app.help.DispatchersMonitor
+import io.legado.app.help.data.PackAutoPilot
 import io.legado.app.help.LifecycleHelp
 import io.legado.app.help.RuleBigDataHelp
 import io.legado.app.help.book.BookHelp
@@ -111,6 +112,10 @@ class App : Application() {
             DefaultData.upVersion()
             DefaultData.importDefaultBookSourcesIfEmpty()
             DefaultData.importBundledBooks()
+            // 数据包按需补装：放在既有后台协程里起独立子任务，不进主线程、不阻首屏；
+            // 闸口（开关/WiFi/P1 未装/每日节流）与失败收口都在 PackAutoPilot 内部，
+            // 失败只落日志与 lastError，不弹阻塞弹窗、不做即时重试。
+            launch { runCatching { PackAutoPilot.schedule() } }
             AppFreezeMonitor.init(this@App)
             DispatchersMonitor.init()
             URL.setURLStreamHandlerFactory(ObsoleteUrlFactory(okHttpClient))

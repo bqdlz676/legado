@@ -28,6 +28,8 @@ import io.legado.app.help.book.simulatedTotalChapterNum
 import io.legado.app.help.book.update
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.ReadBookConfig
+import io.legado.app.help.data.DataStoreRequest
+import io.legado.app.help.data.PackMissingHints
 import io.legado.app.help.coroutine.Coroutine
 import io.legado.app.model.ImageProvider
 import io.legado.app.model.CacheBook
@@ -82,6 +84,10 @@ class ReadBookViewModel(application: Application) : BaseViewModel(application) {
     private var resourceRefreshCoroutine: Coroutine<*>? = null
     val resourceRefreshing = MutableLiveData(false)
     val pendingSourceReimport = MutableLiveData<ReaderSourceReimport?>()
+
+    // 缺数据包提示：非空表示当前书来自一片未安装的数据包，由阅读页弹可点击提示条跳转数据馆；
+    // 判定口径归 PackMissingHints，ViewModel 只做一次性状态转发，不引用数据馆页类名。
+    val dataStoreTip = MutableLiveData<DataStoreRequest?>()
     internal var sourceReimportLoading = false
         private set
 
@@ -155,6 +161,11 @@ class ReadBookViewModel(application: Application) : BaseViewModel(application) {
             ReadBook.resetData(book)
         }
         isInitFinish = true
+        // 缺数据包提示：仅判定本地书是否来自未安装的 books 片；命中后把一次性请求转发给阅读页弹提示条，
+        // 不在模型层直接跳转，也不阻塞章节加载；判定失败回落 null（不提示）。
+        PackMissingHints.missingPackForBook(book)?.let { packId ->
+            dataStoreTip.postValue(DataStoreRequest(packId, "此书对应的完整语料尚未下载"))
+        }
         if (!book.isLocal && book.tocUrl.isEmpty() && !loadBookInfo(book)) {
             return
         }

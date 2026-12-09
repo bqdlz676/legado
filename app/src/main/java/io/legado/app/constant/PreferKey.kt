@@ -272,6 +272,9 @@ object PreferKey {
     const val autoBackupIntervalDays = "autoBackupIntervalDays"
     const val liveUpdateNotifications = "liveUpdateNotifications"
 
+    // 自动补全数据包：默认开；关掉后 PackAutoPilot 不再在首启后台自动下载 P1 基础语料
+    const val autoDataPackInstall = "autoDataPackInstall"
+
     const val dThemeName = "durThemeName"
     const val dNThemeName = "durThemeNameNight"
 

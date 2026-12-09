@@ -79,7 +79,14 @@ jobs:
           asset = 'app/src/main/assets/data_packs/manifest.json'
           def norm(p):
               with open(p, encoding='utf-8') as f:
-                  return json.dumps(json.load(f), sort_keys=True, ensure_ascii=False, indent=2)
+                  data = json.load(f)
+              # 注解键（_note/_schema 等下划线开头）只给人看，不是契约字段：脚本不写、内置副本会写，
+              # 若参与比较会让本闸永久红。故比较前一律剔除，只比 packs 台账本体。
+              # generatedAtUtc 同理：每轮打包都会变，属生成元数据而非契约，纳入比较等于每轮必红。
+              if isinstance(data, dict):
+                  data = {k: v for k, v in data.items()
+                          if not str(k).startswith('_') and k != 'generatedAtUtc'}
+              return json.dumps(data, sort_keys=True, ensure_ascii=False, indent=2)
           try:
               if norm(root) != norm(asset):
                   print('::error::data_packs/manifest.json 与 app/src/main/assets/data_packs/manifest.json 不一致')

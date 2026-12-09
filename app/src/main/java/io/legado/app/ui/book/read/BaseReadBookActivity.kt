@@ -29,6 +29,7 @@ import io.legado.app.help.book.savePreservingCustomCoverUrl
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.LocalConfig
 import io.legado.app.help.config.ReadBookConfig
+import io.legado.app.help.data.PackMissingHints
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.lib.dialogs.selector
 import io.legado.app.lib.theme.ThemeStore
@@ -46,6 +47,7 @@ import io.legado.app.utils.FileDoc
 import io.legado.app.utils.find
 import io.legado.app.utils.getPrefString
 import io.legado.app.utils.gone
+import io.legado.app.utils.indefiniteSnackbar
 import io.legado.app.utils.isTv
 import io.legado.app.utils.setLightStatusBar
 import io.legado.app.utils.setNavigationBarColorAuto
@@ -132,6 +134,17 @@ abstract class BaseReadBookActivity :
             selectBookFolderResult.launch {
                 mode = HandleFileContract.DIR_SYS
                 title = "选择书籍所在文件夹"
+            }
+        }
+        // 缺数据包提示：命中未装 books 片时弹可点击提示条；动作只发 OPEN_DATA_STORE 事件，
+        // 数据馆页订阅后自行打开，本页不引用其类名。提示条为 indefinite，点动作后关闭。
+        viewModel.dataStoreTip.observe(this) { request ->
+            request ?: return@observe
+            binding.readView.indefiniteSnackbar(
+                "该书完整语料尚未下载，可在数据馆补全",
+                "去数据馆"
+            ) {
+                PackMissingHints.requestOpenDataStore(request.packId, request.reason)
             }
         }
         if (!LocalConfig.readHelpVersionIsLast) {

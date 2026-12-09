@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -59,7 +60,12 @@ import kotlinx.coroutines.launch
  * 返回文案，其次回落 [PackRuntime.lastError]。所有颜色取自 `LocalSkin.current.palette`。
  */
 @Composable
-fun DataStoreScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun DataStoreScreen(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** 定向进入的目标片（阅读页缺语料提示跳来）；null 表示普通进入，不滚动。 */
+    focusPackId: String? = null,
+) {
     val spec = LocalSkin.current
     val scope = rememberCoroutineScope()
     var state by remember { mutableStateOf<DataStoreState>(DataStoreState.Loading) }
@@ -163,8 +169,19 @@ private fun ReadyContent(
             NoticeBanner(msg = banner)
         }
 
+        // 定向进入：等列表有数据后滚到目标片一次。只认「进入时的目标片」与「列表就绪」两个键，
+        // 不依赖用户滚动，避免每次重组把用户手指滑到的位置拽回去。
+        val listState = rememberLazyListState()
+        LaunchedEffect(focusPackId, state) {
+            val ready = state as? DataStoreState.Ready ?: return@LaunchedEffect
+            val target = focusPackId ?: return@LaunchedEffect
+            val index = ready.rows.indexOfFirst { it.packId == target }
+            if (index >= 0) listState.scrollToItem(index)
+        }
+
         LazyColumn(
             Modifier.weight(1f).padding(horizontal = 16.dp),
+            state = listState,
             verticalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = PaddingValues(vertical = 12.dp),
         ) {
