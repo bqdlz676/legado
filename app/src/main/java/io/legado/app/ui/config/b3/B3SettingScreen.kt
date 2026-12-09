@@ -26,6 +26,9 @@ import io.legado.app.ui.config.settings.NumberPickerSheet
 import io.legado.app.ui.config.settings.SheetExitHost
 import io.legado.app.ui.config.settings.TextEditSheet
 import io.legado.app.ui.config.settings.rememberSheetExitController
+import io.legado.app.ui.config.inspector.ContrastCheckSheet
+import io.legado.app.ui.config.inspector.DimmaskPreviewSheet
+import io.legado.app.ui.config.inspector.FontsizeLadderSheet
 import io.legado.app.utils.putPrefBoolean
 
 /**
@@ -59,10 +62,17 @@ fun B3SettingScreen(
     var numberTarget by remember { mutableStateOf<B3SheetTarget.Number?>(null) }
     var listTarget by remember { mutableStateOf<B3SheetTarget.ListPick?>(null) }
     var confirmTarget by remember { mutableStateOf<B3SheetTarget.Confirm?>(null) }
+    // 皮肤主题 / 视觉自检三槽位：对比度自检、夜间遮罩预览、字号分级预览，各持独立离场控制器。
+    var contrastTarget by remember { mutableStateOf<B3SheetTarget.ContrastCheck?>(null) }
+    var dimmaskTarget by remember { mutableStateOf<B3SheetTarget.DimmaskPreview?>(null) }
+    var fontsizeTarget by remember { mutableStateOf<B3SheetTarget.FontsizeLadder?>(null) }
     val textExit = rememberSheetExitController()
     val numberExit = rememberSheetExitController()
     val listExit = rememberSheetExitController()
     val confirmExit = rememberSheetExitController()
+    val contrastExit = rememberSheetExitController()
+    val dimmaskExit = rememberSheetExitController()
+    val fontsizeExit = rememberSheetExitController()
 
     val groups = b3SettingGroups(
         actions = actions,
@@ -90,6 +100,18 @@ fun B3SettingScreen(
                 is B3SheetTarget.Confirm -> if (confirmExit.canOpen) {
                     confirmTarget = target
                     confirmExit.open()
+                }
+                is B3SheetTarget.ContrastCheck -> if (contrastExit.canOpen) {
+                    contrastTarget = target
+                    contrastExit.open()
+                }
+                is B3SheetTarget.DimmaskPreview -> if (dimmaskExit.canOpen) {
+                    dimmaskTarget = target
+                    dimmaskExit.open()
+                }
+                is B3SheetTarget.FontsizeLadder -> if (fontsizeExit.canOpen) {
+                    fontsizeTarget = target
+                    fontsizeExit.open()
                 }
             }
         },
@@ -190,6 +212,30 @@ fun B3SettingScreen(
                 danger = true,
                 onConfirm = { target.onConfirm() },
                 onDismiss = { confirmExit.beginExit() },
+            )
+        }
+    }
+    contrastTarget?.let {
+        SheetExitHost(contrastExit, onFinished = { contrastTarget = null }) {
+            ContrastCheckSheet(
+                visible = contrastExit.visible,
+                onDismiss = { contrastExit.beginExit() },
+            )
+        }
+    }
+    dimmaskTarget?.let {
+        SheetExitHost(dimmaskExit, onFinished = { dimmaskTarget = null }) {
+            DimmaskPreviewSheet(
+                visible = dimmaskExit.visible,
+                onDismiss = { dimmaskExit.beginExit() },
+            )
+        }
+    }
+    fontsizeTarget?.let {
+        SheetExitHost(fontsizeExit, onFinished = { fontsizeTarget = null }) {
+            FontsizeLadderSheet(
+                visible = fontsizeExit.visible,
+                onDismiss = { fontsizeExit.beginExit() },
             )
         }
     }

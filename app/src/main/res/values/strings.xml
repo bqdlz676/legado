@@ -1468,68 +1468,50 @@
     <string name="content_search_scope_up">From here up</string>
     <string name="content_search_anchor_unavailable">The reading position could not be located after text processing. Return to the reader and try again, or choose Whole book.</string>
     <string name="content_search_result_unavailable">This result could not be located reliably in the displayed text. Check text replacement and title settings, then search again.</string>
-
-    <!-- Q-855 马恩党史卡：槽位标签与待核空态文案；槽位无数据时渲染待核文案，不留白、不占位假数据 -->
-    <string name="hero_label_events">生平事件</string>
-    <string name="hero_label_works">代表著作</string>
-    <string name="hero_label_concepts">核心概念</string>
-    <string name="hero_label_tracks">行迹</string>
-    <string name="hero_slot_event_pending">事件待核 · 未接入公开源</string>
-    <string name="hero_slot_work_pending">著作待核 · 未接入公开源</string>
-    <string name="hero_slot_concept_pending">概念待核 · 未接入公开源</string>
-    <string name="hero_slot_track_pending">行迹待核 · 未接入公开源</string>
-    <string name="hero_slot_license_pending">出处待核 · 未接入公开源</string>
-    <string name="hero_year_start_pending">起始年待核</string>
-    <string name="hero_year_end_pending">终年待核</string>
-
-    <!-- patch132 外置资源包（书库 · 地图 · 人物）侧载入口与状态文案 -->
-    <string name="asset_pack_title">资源包（书库 · 地图 · 人物）</string>
-    <string name="asset_pack_summary_not_installed">未导入：离线书库 / 地图 / 人物功能暂不可用，请选择资源包 zip 导入</string>
-    <string name="asset_pack_summary_ready">资源包已导入（版本 %1$s）</string>
-    <string name="asset_pack_summary_mismatch">资源包版本过旧，请重新导入最新包</string>
-    <string name="asset_pack_summary_corrupted">资源包损坏，请删除后重新导入</string>
-    <string name="asset_pack_import_ok">资源包导入完成</string>
-    <string name="asset_pack_import_fail">资源包导入失败：%1$s</string>
-    <string name="asset_pack_importing">导入中：%1$s</string>
-
-    <!-- patch147 core 词典辞书 / 音频朗读域只读预览入口（查看型，不改既有查词与朗读链路） -->
-    <string name="dictpick_preview_title">取词清洗预览</string>
-    <string name="dictpick_preview_summary">对照 core 取词清洗与 app 原文透传，仅预览不接查词链路</string>
-    <string name="dict_popup_preview_title">查词弹窗状态对照</string>
-    <string name="dict_popup_preview_summary">可视化 core 加载 / 去重 / STALE 丢弃状态机，仅预览</string>
-    <string name="ttsvoice_preview_title">音色候选匹配</string>
-    <string name="ttsvoice_preview_summary">按语种与性别偏好查看 core 候选排序，仅预览</string>
-
-    <string name="dictpick_hint_empty">输入一段选区文本后查看清洗对照</string>
-    <string name="dictpick_action_parse">取词清洗</string>
-    <string name="dictpick_action_longest">挑最长候选</string>
-    <string name="dictpick_action_reset">复位</string>
-    <string name="dictpick_label_passthrough">app 原始透传</string>
-    <string name="dictpick_label_cleaned">core 清洗结果</string>
-    <string name="dictpick_label_normalized">异体归并</string>
-    <string name="dictpick_label_mark">判定标记</string>
-    <string name="dictpick_label_stage">状态</string>
-    <string name="preview_label_reason">原因</string>
-    <string name="preview_label_stats">统计</string>
-
-    <string name="dict_popup_label_query">查询词</string>
-    <string name="dict_popup_label_defs">释义（逗号分隔，可空）</string>
-    <string name="dict_popup_action_query">查询</string>
-    <string name="dict_popup_action_result">回送结果</string>
-    <string name="dict_popup_action_timeout">超时</string>
-    <string name="dict_popup_action_retry">重试</string>
-    <string name="dict_popup_action_dismiss">收起</string>
-    <string name="dict_popup_label_phase">相位</string>
-    <string name="dict_popup_label_mark">处置标记</string>
-    <string name="dict_popup_label_result">当前结果</string>
-    <string name="dict_popup_rule_legend">规则：同词加载中重复查询去重；结果词与查询词不符按 STALE 丢弃；空释义按未查到；收起后缓存保留，同词再来直接命中缓存。</string>
-
-    <string name="ttsvoice_label_language">语种</string>
-    <string name="ttsvoice_label_gender">性别偏好</string>
-    <string name="ttsvoice_action_load">载入示例候选</string>
-    <string name="ttsvoice_action_match">匹配</string>
-    <string name="ttsvoice_label_chosen">命中音色</string>
-    <string name="ttsvoice_label_candidates">候选表</string>
-    <string name="ttsvoice_fallback_mark">（回退）</string>
-    <string name="ttsvoice_diff_note">差别：app 现有朗读用系统引擎默认音色 / HTTP 朗读源配置；core 按 语种+性别 精确优先、次同语种任意性别、再缺档回退首条并标记降级。</string>
+    <!-- 皮肤主题 / 视觉自检（core skincontrast / dimmask / fontsize） -->
+    <string name="inspector_contrast_title">对比度自检</string>
+    <string name="inspector_contrast_fg">前景灰度</string>
+    <string name="inspector_contrast_bg">背景灰度</string>
+    <string name="inspector_contrast_threshold">WCAG 门槛对比比</string>
+    <string name="inspector_contrast_ratio">对比比</string>
+    <string name="inspector_contrast_pass_label">WCAG 判定</string>
+    <string name="inspector_contrast_pass">达标</string>
+    <string name="inspector_contrast_fail">未达标</string>
+    <string name="inspector_contrast_suggestion">降档建议</string>
+    <string name="inspector_contrast_suggestion_none">无需调整</string>
+    <string name="inspector_contrast_suggestion_deepen">建议前景加深</string>
+    <string name="inspector_contrast_suggestion_lighten">建议前景提亮</string>
+    <string name="inspector_contrast_empty">尚未评估：拖动滑块生成前景 / 背景对比</string>
+    <string name="inspector_contrast_failed_blank">评估被拒绝</string>
+    <string name="inspector_dimmask_title">夜间遮罩预览</string>
+    <string name="inspector_dimmask_sys">系统亮度</string>
+    <string name="inspector_dimmask_mask">遮罩不透明度</string>
+    <string name="inspector_dimmask_combined">合成暗度</string>
+    <string name="inspector_dimmask_floor">可见度保护</string>
+    <string name="inspector_dimmask_capped">叠加上限</string>
+    <string name="inspector_dimmask_empty">尚未合成：调整系统亮度与遮罩</string>
+    <string name="inspector_dimmask_failed_blank">合成被拒绝</string>
+    <string name="inspector_fontsize_title">字号分级与每行字数</string>
+    <string name="inspector_fontsize_width">屏宽（px）</string>
+    <string name="inspector_fontsize_size">字号（x10）</string>
+    <string name="inspector_fontsize_chars">每行字数</string>
+    <string name="inspector_fontsize_ladder">档位</string>
+    <string name="inspector_fontsize_ladder_index">第 %1$d 档</string>
+    <string name="inspector_fontsize_ladder_off">不在八档内</string>
+    <string name="inspector_fontsize_step_up">加大一档</string>
+    <string name="inspector_fontsize_step_down">减小一档</string>
+    <string name="inspector_fontsize_empty">尚未下发屏宽：拖动滑块开始折算</string>
+    <string name="inspector_fontsize_failed_blank">字号被拒绝</string>
+    <string name="inspector_row_contrast_summary">自检高亮前景 / 背景 WCAG 对比比与降档建议</string>
+    <string name="inspector_row_dimmask_summary">预览夜间遮罩与系统亮度的并联合成</string>
+    <string name="inspector_row_fontsize_summary">按字号与屏宽折算每行字数与档位</string>
+    <string name="inspector_stage">状态</string>
+    <string name="inspector_stage_ready">常规</string>
+    <string name="inspector_stage_degraded">降级（已发生钳制 / 保底 / 上限）</string>
+    <string name="inspector_stage_empty">待评估</string>
+    <string name="inspector_stage_failed">不可用</string>
+    <string name="inspector_hit">命中</string>
+    <string name="inspector_miss">未命中</string>
+    <string name="inspector_reset">复位</string>
+    <string name="inspector_close">关闭</string>
 </resources>
