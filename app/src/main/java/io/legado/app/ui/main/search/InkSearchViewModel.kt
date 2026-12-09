@@ -216,6 +216,11 @@ class InkSearchViewModel(application: Application) : BaseViewModel(application) 
             // 新检索作废在途翻页命令（commandGate.next 已递增序号），清翻页去抖账（D1-R2）。
             pagingOrchestrator.onNewSearch()
 
+            // 历史词落盘与联网状态解耦：离线检索同样写库，否则离线搜过的词重开浮层 / 重启后丢失
+            // （验收口径：历史落盘重启不丢）。这里只写关键词表，不碰书源 / 本地书架；
+            // 无可用书源、本地空库或入库异常时 saveSearchKey 内部按“已存在则累加用法、否则新插”兜底，不抛崩。
+            saveSearchKey(key)
+
             if (!NetworkUtils.isAvailable()) {
                 // 离线兜底：本地书架照搜，结果作离线缓存展示，不阻断入口。
                 val local = queryLocal(key)
@@ -224,7 +229,6 @@ class InkSearchViewModel(application: Application) : BaseViewModel(application) 
                 return@execute
             }
 
-            saveSearchKey(key)
             searchModel?.search(searchID, key)
         }
     }

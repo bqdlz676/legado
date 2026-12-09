@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ShelfParams
+import io.legado.app.ui.motion.contract.springSpecFor
 import kotlinx.coroutines.delay
 
 /**
@@ -63,6 +64,9 @@ fun ShelfBookCard(
     index: Int,
     parallax: Float,
     parallaxState: ShelfParallaxState,
+    scrollTiltX: Float = 0f,
+    scrollTiltY: Float = 0f,
+    reduceMotion: Boolean = false,
     onOpen: (ShelfBookUi) -> Unit,
     onDelete: (ShelfBookUi) -> Unit,
     modifier: Modifier = Modifier,
@@ -109,6 +113,27 @@ fun ShelfBookCard(
         targetValue = if (pressed) 0.985f else 1f,
         animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
         label = "shelf-card-scale",
+    )
+
+    // S-10 滚动速度前倾：归一化倾角 × 最大角度；弹簧参数回 MotionSpec 单源（PANEL 档），
+    // reduce-motion 下目标恒 0、弹簧走瞬时档。倾角只作用于 graphicsLayer 渲染层，
+    // Compose 命中测试仍按布局矩形，点哪本进哪本不跑偏（不另加位移 / 不改手势区）。
+    val scrollMotionSpec = springSpecFor("PANEL", reduceMotion)
+    val scrollTiltXDeg by animateFloatAsState(
+        targetValue = if (reduceMotion) 0f else scrollTiltX * ShelfTokens.SCROLL_TILT_MAX_DEG,
+        animationSpec = spring(
+            dampingRatio = scrollMotionSpec.dampingRatio,
+            stiffness = scrollMotionSpec.stiffness,
+        ),
+        label = "shelf-card-scroll-tilt-x",
+    )
+    val scrollTiltYDeg by animateFloatAsState(
+        targetValue = if (reduceMotion) 0f else scrollTiltY * ShelfTokens.SCROLL_TILT_MAX_DEG,
+        animationSpec = spring(
+            dampingRatio = scrollMotionSpec.dampingRatio,
+            stiffness = scrollMotionSpec.stiffness,
+        ),
+        label = "shelf-card-scroll-tilt-y",
     )
 
     // —— 点进：飞来放大 + 书名爆字粒，收口后回调翻开 ——
@@ -199,8 +224,8 @@ fun ShelfBookCard(
                     .background(ShelfTokens.bgSurface)
                     .drawPaperGrain(book.id.hashCode())
                     .graphicsLayer(
-                        rotationY = tiltY,
-                        rotationX = tiltX,
+                        rotationY = tiltY + scrollTiltYDeg,
+                        rotationX = tiltX + scrollTiltXDeg,
                         scaleX = scale * (1f + openProgress.value * 0.15f),
                         scaleY = scale * (1f + openProgress.value * 0.15f),
                         alpha = reveal.value * (1f - shatter.value),

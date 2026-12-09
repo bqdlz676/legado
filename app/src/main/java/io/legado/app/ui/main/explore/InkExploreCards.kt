@@ -3,7 +3,6 @@ package io.legado.app.ui.main.explore
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -450,64 +449,4 @@ private fun SkeletonBar(
             .clip(RoundedCornerShape(4.dp))
             .background(InkExploreTokens.ColorDivider)
     )
-}
-
-/**
- * 空数据 / 离线 / 错误兜底态：朱砂短竖 + 引导语 + 可选动作按钮。
- * 任何分区拿不到数据都走这里，不留空白、不崩溃。
- */
-@Composable
-fun ExploreEmptyState(
-    title: String,
-    hint: String,
-    modifier: Modifier = Modifier,
-    actionLabel: String? = null,
-    onAction: (() -> Unit)? = null
-) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(28.dp, 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Box(
-            Modifier
-                .width(3.dp)
-                .height(20.dp)
-                .background(InkExploreTokens.TextAccent)
-        )
-        Spacer(Modifier.height(12.dp))
-        InkText(
-            text = title,
-            fontSize = 15.sp,
-            color = InkExploreTokens.TextSecondary,
-            fontFamily = TitleFont,
-            fontWeight = FontWeight.SemiBold
-        )
-        Spacer(Modifier.height(6.dp))
-        InkText(
-            text = hint,
-            fontSize = 11.sp,
-            textAlign = TextAlign.Center,
-            color = InkExploreTokens.TextTertiary
-        )
-        if (actionLabel != null && onAction != null) {
-            Spacer(Modifier.height(14.dp))
-            val interaction = rememberInkCardInteraction()
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(10.dp))
-                    .border(1.dp, InkExploreTokens.BrandGold, RoundedCornerShape(10.dp))
-                    .inkClickable(interaction, onAction)
-                    .padding(16.dp, 8.dp)
-            ) {
-                InkText(
-                    text = actionLabel,
-                    fontSize = 12.sp,
-                    color = InkExploreTokens.BrandCopper
-                )
-            }
-        }
-    }
 }

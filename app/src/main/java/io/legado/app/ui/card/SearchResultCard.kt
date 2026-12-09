@@ -14,7 +14,6 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -176,7 +175,7 @@ private fun OnlineSourceTag() {
                 width = 1.dp,
                 color = CardTokens.warmGold,
                 // 圆角 4dp：规格指定标签圆角；适用：小标签四角轻圆，区别于卡片 16dp 大圆角。
-                shape = RoundedCornerShape(4.dp),
+                shape = RoundedCornerShape(CardTokens.tagRadius),
             )
             // 横向 4dp / 纵向 1dp 内边距：规格未给的兜底值；适用：8sp 文字在描边内不贴边。
             .padding(horizontal = 4.dp, vertical = 1.dp),
@@ -194,8 +193,7 @@ private fun OnlineSourceTag() {
 
 /**
  * 命中词朱砂高亮：忽略大小写匹配，保留原文大小写；无命中 / 空词时原样返回。
- * 为什么字面量朱砂色：验收判据 2 允许该卡类原文指定的朱砂色在组件内落字面量，
- * 与 [CardTokens.cinnabar] 同口径（#C23B2E），不得另改明度或色相；适用：书名 / 作者命中片段。
+ * 朱砂色取 [CardTokens.cinnabar] 单源，不在组件内另落字面量；适用：书名 / 作者命中片段。
  */
 private fun highlightMatch(text: String, query: String): AnnotatedString {
     val key = query.trim()
@@ -205,7 +203,7 @@ private fun highlightMatch(text: String, query: String): AnnotatedString {
     val end = start + key.length
     return buildAnnotatedString {
         append(text.substring(0, start))
-        withStyle(SpanStyle(color = Color(0xFFC23B2E))) {
+        withStyle(SpanStyle(color = CardTokens.cinnabar)) {
             append(text.substring(start, end))
         }
         append(text.substring(end))

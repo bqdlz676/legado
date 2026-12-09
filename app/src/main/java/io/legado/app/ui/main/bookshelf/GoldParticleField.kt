@@ -19,12 +19,17 @@ import kotlin.math.sin
  *
  * 微粒只在页面下半部缓慢上浮、左右微摆，暖金核心 + 外层微光；
  * 数量固定、轨迹由种子决定，不随重组抖动；低端机靠单条无限动画驱动，不逐粒开协程。
+ *
+ * [enabled] 减少动效 / 无障碍档为 false 时整层不组合：不开无限动画、不绘制，
+ * 与 S-10 墨粉层共用同一道动效闸；默认 true 保持既有调用口径不变。
  */
 @Composable
 fun GoldParticleField(
     modifier: Modifier = Modifier,
     count: Int = ShelfTokens.PARTICLE_DEFAULT,
+    enabled: Boolean = true,
 ) {
+    if (!enabled) return
     val motes = remember(count) { ShelfParticles.seedGoldMotes(count) }
     val transition = rememberInfiniteTransition(label = "shelf-gold-field")
     val loop by transition.animateFloat(

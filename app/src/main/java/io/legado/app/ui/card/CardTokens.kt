@@ -1,9 +1,9 @@
 package io.legado.app.ui.card
 
-// ── 视觉面已冻结（D29 去视觉重做，2026-11-30）──
-// 本对象全部色值 / 圆角 / 间距 / 颗粒 / 字号 / 弹簧参数均为视觉外观，归视觉侧；
-// core 侧只在 io.legado.app.core.host.card.CardAppearanceProvider 声明槽位名与档位语义，
-// 不持有任何具体值。本文件留作对照参考，数值不再改动。
+// ── 卡片域视觉 token 唯一来源 ──
+// 本对象收口卡片色值 / 圆角 / 间距 / 颗粒 / 字号 / 弹簧参数；语义色转发组件单源
+// [ComponentPalette]，卡片专属阴影与骨架色在本对象定档。core 侧只在
+// io.legado.app.core.host.card.CardAppearanceProvider 声明槽位名与档位语义，不持有具体值。
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
@@ -17,45 +17,41 @@ import io.legado.app.ui.components.ComponentPalette
  *
  * 为什么收口到本对象：验收判据 2 要求纸白 / 三档阴影 / 圆角 16 / 间距 12 / 颗粒 0.03
  * 各只定义一处，具体卡片组件内不允许再硬编码色值；因此包内所有卡片只能读本对象，
- * 不得另造色值、圆角或间距。语义色与阅读页 [io.legado.app.ui.components.ComponentPalette]
- * 同口径（墨色 / 石青 / 云灰 / 暖金 / 朱砂），卡片侧在此独立声明是为了让基座包自洽、
- * 不反向依赖组件包。
+ * 不得另造色值、圆角或间距。语义色转发 [ComponentPalette] 同口径常量（墨色 / 石青 / 云灰 /
+ * 暖金 / 朱砂），卡片侧只做类型转换，不再保留第二份色值副本。
  *
  * 适用条件：仅服务 [io.legado.app.ui.card.CardBase] 及其下属 12 类具体卡片；
  * 非卡片场景（按钮 / 气泡 / Sheet）仍取各自包内 token，不要混用。
  *
- * TODO(D23 收口)：语义色真值源为 io.legado.app.ui.components.ComponentPalette；本对象为卡片基座副本，
- * 本轮只留值不改引用，后续改为转发到单源后删除重复色值。
- *
  * B18 已收口子集：禁用压淡系数不再在本对象另写 0.30f，[disabledAlpha] 转发
- * [ComponentPalette.DISABLED_OPACITY]，全仓禁用压淡数值单源；色值副本仍归 D23。
+ * [ComponentPalette.DISABLED_OPACITY]，全仓禁用压淡数值单源。
  */
 object CardTokens {
 
-    // ─────────────────────────── 底面与语义色 ───────────────────────────
+    // ─────────────────────────── 底面与语义色（转发组件单源） ───────────────────────────
 
-    /** 卡片纸白底 #F7F1E6；适用：Default / Hover / Pressed / Disabled 四态纯色底面，Loading 态改用骨架灰。 */
-    val cardPaper: Color = Color(0xFFF7F1E6)
+    /** 卡片纸白底；适用：Default / Hover / Pressed / Disabled 四态纯色底面，Loading 态改用骨架灰。 */
+    val cardPaper: Color = Color(ComponentPalette.BG_PAGE)
 
-    /** 墨色 #1A1410；适用：书名 / 标题 / 条目名称等主文字，与阅读页 TEXT_PRIMARY 同口径。 */
-    val ink: Color = Color(0xFF1A1410)
+    /** 墨色；适用：书名 / 标题 / 条目名称等主文字，与阅读页 TEXT_PRIMARY 同口径。 */
+    val ink: Color = Color(ComponentPalette.TEXT_PRIMARY)
 
-    /** 石青 #3A6B66；适用：作者 / 朝代 / 副标题 / 出处斜体等次级标注文字。 */
-    val stoneBlue: Color = Color(0xFF3A6B66)
+    /** 石青；适用：作者 / 朝代 / 副标题 / 出处斜体等次级标注文字。 */
+    val stoneBlue: Color = Color(ComponentPalette.STONE_BLUE)
 
-    /** 云灰 #9B9687；适用：字数 / 一句话描述 / 占位辅助文字与未读进度段。 */
-    val cloudGray: Color = Color(0xFF9B9687)
+    /** 云灰；适用：字数 / 一句话描述 / 占位辅助文字与未读进度段。 */
+    val cloudGray: Color = Color(ComponentPalette.TEXT_TERTIARY)
 
-    /** 暖金 #D4A54A；适用：金点 / 强调标签 / 骨架屏斜光带，悬浮辉光同色系。 */
-    val warmGold: Color = Color(0xFFD4A54A)
+    /** 暖金；适用：金点 / 强调标签 / 骨架屏斜光带，悬浮辉光同色系。 */
+    val warmGold: Color = Color(ComponentPalette.BRAND_GOLD)
 
-    /** 朱砂 #C23B2E；适用：点击暗影 / 已读进度 / 匹配高亮，只在交互与强调处出现，不铺大面积。 */
-    val cinnabar: Color = Color(0xFFC23B2E)
+    /** 朱砂；适用：点击暗影 / 已读进度 / 匹配高亮，只在交互与强调处出现，不铺大面积。 */
+    val cinnabar: Color = Color(ComponentPalette.TEXT_ACCENT)
 
     // ─────────────────────────── 三档阴影（切片-25 通用卡片 Token） ───────────────────────────
 
     /** 默认阴影色 rgba(212,165,74,0.3) 暖金微光；适用：Default 态常态投影，把卡片从纸面托起。 */
-    val shadowDefault: Color = Color(0x4DD4A54A)
+    val shadowDefault: Color = Color(ComponentPalette.COLOR_GLOW)
 
     /** 默认阴影扩散 12dp（规格 `0 0 12px`）；适用：Default 态 elevation。 */
     val shadowDefaultElevation: Dp = 12.dp
@@ -79,6 +75,12 @@ object CardTokens {
 
     /** 卡片圆角 16dp；适用：全部卡片外形轮廓，具体变体不得自行改圆角（分享卡等特例在规格另行注明）。 */
     val cardRadius: Dp = 16.dp
+
+    /** 小标签圆角 4dp；适用：在线源标签等微型描边标签，区别于卡片 16dp 大圆角。 */
+    val tagRadius: Dp = 4.dp
+
+    /** 动作按钮圆角 20dp；适用：空态 / 卡片内动作键，区别于卡片 16dp 大圆角。 */
+    val buttonRadius: Dp = 20.dp
 
     /**
      * 边框：无。规格明确「卡片靠阴影拉开层次，不靠边线」，故基座不提供 stroke / border 修饰符；

@@ -24,6 +24,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui2.emptystate.EmptyStateVariants
+import io.legado.app.ui2.emptystate.EmptyVariant
 
 /**
  * 落文 · 发现页入口（可复用 Composable）
@@ -74,7 +76,7 @@ fun InkExploreScreen(
                             target.classics.isEmpty() &&
                             target.topics.isEmpty()
                         ) {
-                            FullEmptyBody(onRetry)
+                            EmptyStateVariants(EmptyVariant.FirstRun, onAction = onRetry)
                         } else {
                             ContentBody(
                                 state = target,
@@ -86,20 +88,21 @@ fun InkExploreScreen(
                         }
                     }
 
-                    ExploreLoadState.Empty -> FullEmptyBody(onRetry)
-
-                    is ExploreLoadState.Error -> ExploreEmptyState(
-                        title = "加载失败",
-                        hint = target.message.ifEmpty { "数据暂时取不到，可重试一次" },
-                        actionLabel = "重试",
-                        onAction = onRetry
+                    ExploreLoadState.Empty -> EmptyStateVariants(
+                        EmptyVariant.FirstRun,
+                        onAction = onRetry,
                     )
 
-                    ExploreLoadState.Offline -> ExploreEmptyState(
-                        title = "网络断开",
-                        hint = "已为你保留本地典藏，联网后更新专题与典故",
-                        actionLabel = "重试",
-                        onAction = onRetry
+                    is ExploreLoadState.Error -> EmptyStateVariants(
+                        variant = EmptyVariant.Unavailable,
+                        description = target.message.ifEmpty { "数据暂时取不到，可重试一次" },
+                        onAction = onRetry,
+                    )
+
+                    ExploreLoadState.Offline -> EmptyStateVariants(
+                        variant = EmptyVariant.Unavailable,
+                        description = "已为你保留本地典藏，联网后更新专题与典故",
+                        onAction = onRetry,
                     )
                 }
             }
@@ -243,14 +246,4 @@ private fun SectionHeaderSkeleton() {
                 .background(InkExploreTokens.ColorDivider)
         )
     }
-}
-
-@Composable
-private fun FullEmptyBody(onRetry: () -> Unit) {
-    ExploreEmptyState(
-        title = "发现页暂无内容",
-        hint = "典籍与典故正在汇编，稍后再来翻看",
-        actionLabel = "刷新",
-        onAction = onRetry
-    )
 }

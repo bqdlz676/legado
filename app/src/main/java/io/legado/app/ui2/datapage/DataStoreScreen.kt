@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -48,6 +47,8 @@ import androidx.compose.ui.unit.sp
 import io.legado.app.core.pack.PackProgress
 import io.legado.app.help.data.PackRow
 import io.legado.app.help.data.PackRuntime
+import io.legado.app.ui2.emptystate.EmptyStateVariants
+import io.legado.app.ui2.emptystate.EmptyVariant
 import io.legado.app.ui2.skin.compose.LocalSkin
 import io.legado.app.ui2.skin.modifier.frostedGlass
 import kotlinx.coroutines.launch
@@ -131,8 +132,16 @@ fun DataStoreScreen(
                     }
                 },
             )
-            DataStoreState.Empty -> EmptyBody(onRetry = ::refresh)
-            is DataStoreState.Error -> ErrorBody(msg = current.msg, onRetry = ::refresh)
+            DataStoreState.Empty -> EmptyStateVariants(
+                variant = EmptyVariant.FirstRun,
+                description = "联网更新清单后，可在这里安装所需数据；也可以导入本地 zip。",
+                onAction = ::refresh,
+            )
+            is DataStoreState.Error -> EmptyStateVariants(
+                variant = EmptyVariant.Unavailable,
+                description = current.msg.ifBlank { "读取数据包清单失败" },
+                onAction = ::refresh,
+            )
         }
     }
 }
@@ -406,72 +415,6 @@ private fun DataStoreSkeleton(modifier: Modifier = Modifier) {
                 )
             }
         }
-    }
-}
-
-/** 空态：清单里没有数据包；仍给「重新载入」触点，不只画插画不出路。 */
-@Composable
-private fun EmptyBody(onRetry: () -> Unit, modifier: Modifier = Modifier) {
-    val spec = LocalSkin.current
-    Column(
-        modifier.fillMaxSize().padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        BasicText(
-            text = "清单里还没有数据包",
-            style = TextStyle(color = Color(spec.palette.textPrimary), fontSize = 15.sp),
-        )
-        Spacer(Modifier.height(8.dp))
-        BasicText(
-            text = "联网更新清单后，可在这里安装所需数据；也可以导入本地 zip。",
-            style = TextStyle(color = Color(spec.palette.textSecondary), fontSize = 12.sp),
-        )
-        Spacer(Modifier.height(16.dp))
-        RetryButton("重新载入", onRetry)
-    }
-}
-
-/** 失败态：回显 [msg] 原文；空串兜底「读取数据包清单失败」，底部给重试。 */
-@Composable
-private fun ErrorBody(msg: String, onRetry: () -> Unit, modifier: Modifier = Modifier) {
-    val spec = LocalSkin.current
-    val title = msg.ifBlank { "读取数据包清单失败" }
-    Column(
-        modifier.fillMaxSize().padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        BasicText(
-            text = "读取失败",
-            style = TextStyle(
-                color = Color(spec.palette.warn),
-                fontWeight = FontWeight(spec.type.displayWeight),
-                fontSize = 15.sp,
-            ),
-        )
-        Spacer(Modifier.height(8.dp))
-        BasicText(
-            text = title,
-            style = TextStyle(color = Color(spec.palette.textSecondary), fontSize = 12.sp),
-        )
-        Spacer(Modifier.height(16.dp))
-        RetryButton("重试", onRetry)
-    }
-}
-
-/** 通用重试按钮：强调底 + 主文字，空态与失败态共用。 */
-@Composable
-private fun RetryButton(label: String, onRetry: () -> Unit) {
-    val spec = LocalSkin.current
-    Box(
-        Modifier
-            .background(Color(spec.palette.accent))
-            .padding(horizontal = 18.dp, vertical = 10.dp)
-            .clickable(onClick = onRetry),
-        contentAlignment = Alignment.Center,
-    ) {
-        BasicText(label, style = TextStyle(color = Color(spec.palette.textPrimary), fontSize = 14.sp))
     }
 }
 

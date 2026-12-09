@@ -9,6 +9,7 @@ import io.legado.app.audio.InkSoundPool
 import io.legado.app.audio.SfxMode
 import io.legado.app.audio.SfxModePrefStore
 import io.legado.app.constant.PreferKey
+import io.legado.app.help.study.ReviewReminder
 import io.legado.app.utils.putPrefInt
 import io.legado.app.utils.putPrefString
 
@@ -181,6 +182,15 @@ internal fun b3SettingGroups(
                     summary = "剔除彩色，仅保留黑白灰阶",
                     def = false,
                     keywords = listOf("gray", "灰度", "黑白"),
+                ),
+                // Y-04 复习提醒总开关：关闭后书架页眉微标整条隐藏；待复习计数口径见 ReviewReminder，
+                // 无阅读记录时兜底为 0，不在设置页内另算第二份计数。
+                B3SwitchRow(
+                    key = ReviewReminder.PREF_ENABLED,
+                    title = "复习提醒",
+                    summary = "按阅读记录提示今日待复习书卷；关闭后书架微标隐藏",
+                    def = true,
+                    keywords = listOf("review", "复习", "提醒", "遗忘"),
                 ),
             ),
         ),
