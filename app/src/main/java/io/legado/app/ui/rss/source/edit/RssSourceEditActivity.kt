@@ -44,7 +44,7 @@ class RssSourceEditActivity : AppCompatActivity() {
                 onPaste = {
                     viewModel.pasteSource { source -> sourceState = source }
                 },
-                onImport = { qrCodeResult.launch() },
+                onImport = { qrCodeResult.launch(null) },
                 onBack = { finish() },
             )
         }

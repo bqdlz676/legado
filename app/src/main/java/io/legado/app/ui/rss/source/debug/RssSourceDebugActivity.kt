@@ -5,6 +5,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -55,10 +56,10 @@ class RssSourceDebugActivity : AppCompatActivity() {
         logsState.clear()
         viewModel.startDebug(
             key,
-            onStart = { loading = true },
-            onError = { error ->
+            start = { loading = true },
+            error = { throwable: Throwable ->
                 loading = false
-                toastOnUi(error.localizedMessage ?: "调试失败")
+                toastOnUi(throwable.localizedMessage ?: "调试失败")
             },
         )
     }

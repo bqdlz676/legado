@@ -77,7 +77,7 @@ class RssSourceActivity : AppCompatActivity() {
                     }
                 },
                 onImportOnline = { showImportDialog() },
-                onImportQr = { qrCodeResult.launch() },
+                onImportQr = { qrCodeResult.launch(null) },
                 onGroupManage = { showDialogFragment<GroupManageDialog>() },
                 onImportDefault = { viewModel.importDefault() },
                 onEdit = { source ->

@@ -38,6 +38,7 @@ import io.legado.app.ui.rss.ink.RssOfflineBanner
 import io.legado.app.ui.rss.ink.RssOfflineState
 import io.legado.app.ui.rss.ink.formatUpdateTime
 import io.legado.app.ui.rss.ink.rssCardRadius
+import io.legado.app.ui.rss.ink.rssDivider
 import io.legado.app.ui.rss.ink.rssGap
 import io.legado.app.ui.rss.ink.rssGold
 import io.legado.app.ui.rss.ink.rssInk
@@ -123,12 +124,14 @@ fun RssSourceManageShell(
                     onAction = onAdd,
                     modifier = Modifier.fillMaxSize(),
                 )
-                // 加载中且列表为空：留空 LazyColumn 占位，避免提前弹出空态。
+                // 加载中且列表为空：铺与正式条目同构的骨架行占位，避免提前弹出空态、也不留空容器。
                 else -> LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(horizontal = rssGap, vertical = rssGap),
                     verticalArrangement = Arrangement.spacedBy(rssGap),
-                )
+                ) {
+                    items(5) { ManageRowSkeleton() }
+                }
             }
         }
     }
@@ -232,6 +235,39 @@ private fun ManageRow(
         ManageAction("置顶", onTop)
         ManageAction(if (source.enabled) "停用" else "启用", onToggleEnable)
         ManageAction("删除", onDelete)
+    }
+}
+
+/** 骨架占位行：加载态与正式 [ManageRow] 同构（书脊 + 标题条 + 元信息条），墨色 8% 透分隔色画条。 */
+@Composable
+private fun ManageRowSkeleton() {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(rssCardRadius))
+            .background(rssSurface)
+            .padding(horizontal = 14.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.width(2.dp).height(34.dp).background(rssGold))
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Box(
+                Modifier
+                    .fillMaxWidth(0.6f)
+                    .height(16.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(rssDivider),
+            )
+            Spacer(Modifier.height(8.dp))
+            Box(
+                Modifier
+                    .width(80.dp)
+                    .height(10.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(rssDivider),
+            )
+        }
     }
 }
 

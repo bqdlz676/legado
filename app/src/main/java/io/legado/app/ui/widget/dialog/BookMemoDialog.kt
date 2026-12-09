@@ -18,7 +18,6 @@ import io.legado.app.data.entities.BookMemo
 import io.legado.app.databinding.DialogBookMemoBinding
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.lib.theme.ThemeStore
-import io.legado.app.ui.book.read.ReadBookActivity
 import io.legado.app.ui.widget.DialogHosts
 import io.legado.app.utils.hideSoftInput
 import io.legado.app.utils.setLayout
