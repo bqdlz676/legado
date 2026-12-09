@@ -1,6 +1,6 @@
 package io.legado.app.core.text.layout.inkburst
 
-import kotlin.random.Random
+import io.legado.app.core.random.DeterministicRng
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -46,8 +46,8 @@ class InkBurstKernelTest {
     // ③ 同种子两次播种：逐字段相等（data class 全等比较），供截图 / 回放钉帧。
     @Test
     fun `same seed seedings equal field by field`() {
-        val first = BurstSeed.seed(8, 10.0, 20.0, 30.0, Random(42L)).particles
-        val second = BurstSeed.seed(8, 10.0, 20.0, 30.0, Random(42L)).particles
+        val first = BurstSeed.seed(8, 10.0, 20.0, 30.0, DeterministicRng(42L)).particles
+        val second = BurstSeed.seed(8, 10.0, 20.0, 30.0, DeterministicRng(42L)).particles
         assertEquals(first.size, second.size)
         first.forEachIndexed { index, p ->
             assertEquals(p, second[index])
@@ -57,20 +57,20 @@ class InkBurstKernelTest {
     // ④ count ≤0 返回空：0 与负数都不抛、不出粒子。
     @Test
     fun `non positive count returns empty`() {
-        assertTrue(BurstSeed.seed(0, 0.0, 0.0, 10.0, Random(1L)).particles.isEmpty())
-        assertTrue(BurstSeed.seed(-3, 0.0, 0.0, 10.0, Random(1L)).particles.isEmpty())
+        assertTrue(BurstSeed.seed(0, 0.0, 0.0, 10.0, DeterministicRng(1L)).particles.isEmpty())
+        assertTrue(BurstSeed.seed(-3, 0.0, 0.0, 10.0, DeterministicRng(1L)).particles.isEmpty())
     }
 
     // ⑤ spreadPx<0 钳制标 clamped；非负不标；钳到 0 后初速为 0。
     @Test
     fun `negative spread clamped and flagged`() {
-        val negative = BurstSeed.seed(4, 0.0, 0.0, -4.0, Random(7L))
+        val negative = BurstSeed.seed(4, 0.0, 0.0, -4.0, DeterministicRng(7L))
         assertTrue(negative.clamped)
         negative.particles.forEach {
             assertEquals(0.0, it.speed, 1e-9)
         }
 
-        val normal = BurstSeed.seed(4, 0.0, 0.0, 10.0, Random(7L))
+        val normal = BurstSeed.seed(4, 0.0, 0.0, 10.0, DeterministicRng(7L))
         assertFalse(normal.clamped)
     }
 
