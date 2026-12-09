@@ -27,7 +27,6 @@ import io.legado.app.help.config.ReadTipConfig
 import io.legado.app.help.config.ReaderInfoValues
 import io.legado.app.lib.theme.accentColor
 import io.legado.app.model.ReadBook
-import io.legado.app.ui.book.read.ReadBookActivity
 import io.legado.app.ui.book.read.page.entities.TextLine
 import io.legado.app.ui.book.read.page.entities.TextPage
 import io.legado.app.ui.book.read.page.entities.TextPos
@@ -58,12 +57,13 @@ internal object BookmarkIndicatorGeometry {
 class PageView(context: Context) : FrameLayout(context) {
 
     private val binding = ViewBookPageBinding.inflate(LayoutInflater.from(context), this, true)
-    private val readBookActivity get() = activity as? ReadBookActivity
     private var battery = 100
     private var readerInfoValues = ReaderInfoValues(battery = 100)
     private var readerInfoViews = emptyArray<ReaderInfoView>()
     private var isMainView = false
     private var bookmarkIndicatorVisible = false
+    // 最近一次书签指示显隐：宿主 Activity 回调下线后，insets 变化时靠它原地重刷，避免位置陈旧
+    private var lastBookmarkShown = false
     var isScroll = false
     internal val contentViewTop: Float
         get() = binding.vwRoot.top + binding.contentTextView.top.toFloat()
@@ -165,7 +165,7 @@ class PageView(context: Context) : FrameLayout(context) {
      */
     fun upStatusBar() = with(binding.vwStatusBar) {
 //        setPadding(paddingLeft, context.statusBarHeight, paddingRight, paddingBottom)
-        isGone = ReadBookConfig.hideStatusBar || readBookActivity?.isInMultiWindow == true
+        isGone = ReadBookConfig.hideStatusBar || activity?.isInMultiWindowMode == true
     }
 
     fun upNavigationBar() {
@@ -187,7 +187,8 @@ class PageView(context: Context) : FrameLayout(context) {
                     insets.bottom
                 )
                 if (isMainView) {
-                    readBookActivity?.upBookmarkIndicator()
+                    // 旧横排壳的 upBookmarkIndicator 已下线：改为按本视图记住的显隐态原地重刷
+                    showBookmarkIndicator(lastBookmarkShown)
                 }
                 windowInsets
             }
@@ -276,6 +277,7 @@ class PageView(context: Context) : FrameLayout(context) {
     }
 
     fun showBookmarkIndicator(show: Boolean) {
+        lastBookmarkShown = show
         val showInHeader = show && !binding.llHeader.isGone
         if (bookmarkIndicatorVisible != showInHeader) {
             bookmarkIndicatorVisible = showInHeader

@@ -223,11 +223,6 @@
             android:theme="@style/AppTheme.Light"
             android:windowSoftInputMode="adjustResize" />
         <!-- 阅读界面（Legacy 横排通道，降级备选保留） -->
-        <activity
-            android:name=".ui.book.read.ReadBookActivity"
-            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout"
-            android:exported="false"
-            android:launchMode="singleTask" />
 
         <!-- 对照阅读面板宿主（Y-04）：全屏 Compose 容器，只读当前章节正文与既有批注，不回写阅读状态 -->
         <activity

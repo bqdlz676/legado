@@ -33,7 +33,6 @@ import io.legado.app.lib.dialogs.alert
 import io.legado.app.lib.theme.elevation
 import io.legado.app.lib.theme.getPrimaryTextColor
 import io.legado.app.lib.theme.primaryColor
-import io.legado.app.ui.book.read.ReadBookActivity
 import io.legado.app.ui.book.source.edit.BookSourceEditActivity
 import io.legado.app.ui.book.source.manage.BookSourceActivity
 import io.legado.app.ui.widget.dialog.WaitDialog
@@ -91,7 +90,8 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
         autoScrollCurrentSource = true
         binding.toolBar.setBackgroundColor(primaryColor)
-        viewModel.initData(arguments, callBack?.oldBook, activity is ReadBookActivity)
+        // 旧横排阅读壳已下线，宿主恒为竖排壳：不再按宿主类型分支，统一走非阅读页口径
+        viewModel.initData(arguments, callBack?.oldBook, false)
         showTitle()
         initMenu()
         initRecyclerView()

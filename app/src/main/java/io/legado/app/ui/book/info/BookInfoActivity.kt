@@ -81,9 +81,10 @@ import io.legado.app.ui.book.changecover.ChangeCoverDialog
 import io.legado.app.ui.book.changesource.ChangeBookSourceDialog
 import io.legado.app.ui.book.group.GroupSelectDialog
 import io.legado.app.ui.book.info.edit.BookInfoEditActivity
-import io.legado.app.ui.book.read.ReadBookActivity
-import io.legado.app.ui.book.read.ReadBookActivity.Companion.RESULT_DELETED
 import io.legado.app.ui.book.read.ink.InkReadActivity
+
+/** 阅读页回传「本书已删除」的结果码；旧横排壳下线后由本页自持，保持 100 与历史调用方一致。 */
+private const val RESULT_DELETED = 100
 import io.legado.app.ui.book.search.SearchScope
 import io.legado.app.ui.main.bookshelf.ShelfSearchRouter
 import io.legado.app.model.SourceCallBack
