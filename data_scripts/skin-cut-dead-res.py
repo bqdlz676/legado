@@ -72,12 +72,24 @@ def source_texts():
     return texts
 
 
+def binding_names(name):
+    """ViewBinding 会把 layout 名转成 PascalCase + Binding（dialog_edit_text → DialogEditTextBinding）。
+    这类引用不出现 R.layout.*，只出现在代码里的 *Binding 类名上；
+    2026-12-09 首轮清理正是漏了它，删掉 dialog_edit_text.xml 后 app 六个分片全红
+    （Unresolved reference 'DialogEditTextBinding'）。故对 layout 额外比对绑定类名。"""
+    parts = [p for p in re.split(r'[^0-9A-Za-z]+', name) if p]
+    pascal = ''.join(p[:1].upper() + p[1:] for p in parts)
+    return (pascal + 'Binding',)
+
+
 def referenced(rtype, name, texts, define_paths):
     pats = [
         re.compile(r'@%s/%s\b' % (rtype, re.escape(name))),
         re.compile(r'R\.%s\.%s\b' % (rtype, re.escape(name))),
         re.compile(r'@\+%s/%s\b' % (rtype, re.escape(name))),
     ]
+    if rtype == 'layout':
+        pats += [re.compile(r'\b%s\b' % re.escape(b)) for b in binding_names(name)]
     for p, txt in texts:
         if p in define_paths:
             continue
