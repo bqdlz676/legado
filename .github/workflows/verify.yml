@@ -178,10 +178,13 @@ jobs:
           # 2026-12-09：Problem finding gate 会读 docs/ 下的报告正文（origin/main..HEAD 新增的报告），
           # 上一版 sparse 没含 docs/，导致它靠 blob:none 懒加载逐个拉 blob，20 分钟闸口被杀。
           # 这里补上 docs；并把闸口抬到 30 分钟。
+          # 2026-12-09 追加 app/src：astro_check_pyramid.py 的契约校验要读
+          # app/src/main/java/.../astro/contract/SkyParams.kt，sparse 缺 app/src 会 FileNotFoundError。
           sparse-checkout: |
             data
             data_scripts
             docs
+            app/src
             .github
             gradle.properties
 
