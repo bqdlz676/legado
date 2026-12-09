@@ -12,16 +12,16 @@ package io.legado.app.core.random
 class DeterministicRng(seed: Long) {
 
     /** LCG 乘子（Numerical Recipes）；状态推进常数。 */
-    private const val MULT: Long = 6364136223846793005L
+    private val MULT: Long = 6364136223846793005L
 
     /** LCG 增量；状态推进常数。 */
-    private const val INC: Long = 1442695040888963407L
+    private val INC: Long = 1442695040888963407L
 
     /** 正长整型掩码：把状态压到非负区间，避免负余数污染取模结果。 */
-    private const val POSITIVE_MASK: Long = 0x7FFFFFFFFFFFFFFFL
+    private val POSITIVE_MASK: Long = 0x7FFFFFFFFFFFFFFFL
 
     /** 双精度尾数位数；[0,1) 单位值由高位 52 位折算。 */
-    private const val DOUBLE_BITS: Long = 52
+    private val DOUBLE_BITS: Int = 52
 
     /** 当前 LCG 状态；私有可变，外部无法篡改序列走向。 */
     private var state: Long = (seed xor SEED_SALT) and POSITIVE_MASK
@@ -68,6 +68,7 @@ class DeterministicRng(seed: Long) {
 
     private companion object {
         /** 种子异或盐：打散相近种子（如 0 / 1）的初始状态，避免首值过近。 */
-        const val SEED_SALT: Long = 0x9E3779B97F4A7C15L
+        // 0x9E3779B97F4A7C15 的有符号写法：Kotlin 十进制/十六进制字面量超 Long.MAX 会报 Value out of range。
+        const val SEED_SALT: Long = -7046029254386353131L
     }
 }
