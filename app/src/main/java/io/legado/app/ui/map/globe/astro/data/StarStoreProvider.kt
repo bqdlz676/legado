@@ -1,7 +1,10 @@
 package io.legado.app.ui.map.globe.astro.data
 
 import android.content.res.AssetManager
+import io.legado.app.data.appDb
 import io.legado.app.help.data.DataAssets
+import io.legado.app.ui.map.globe.astro.layer.AsterismGroup
+import io.legado.app.ui.map.globe.astro.layer.AsterismMember
 import io.legado.app.ui.map.globe.astro.layer.FieldEntry
 import java.io.File
 
@@ -14,8 +17,8 @@ import java.io.File
  * 见到占位标志回落种子 9173 程序化散点 + 示意横幅，绝不向上抛、绝不每帧重试重建。
  *
  * 〔不持有 Context〕只吃应用级 [AssetManager] 资源句柄，不存 Activity / Context 引用；
- * DAO 一律传空：关系路径（星官成员 / 分野反查）回落内置 CSV 解析表或空列表不崩，
- * Room 注入留 AppDatabase 接线单（见交接项），本单不新建全局可变单例持有 Activity。
+ * Room DAO 经 `appDb` 懒加载取用，取 DB 失败（纯 JVM 单测 / 库未开）回落 null，
+ * 关系路径回落内置 CSV 解析表或空列表不崩。
  */
 object StarStoreProvider {
 
@@ -57,8 +60,14 @@ object StarStoreProvider {
             // 接线期把当前远程基址带进目录层；目录层自身不持有默认分支地址。
             catalog.pyramidRemoteBase = pyramidRemoteBase
             val entries = loadFieldEntries()
-            val members = loadMemberMap()
-            val store = StarStore(catalog, null, null, null, entries, members)
+            val groups = loadAsterismGroups()
+            val members = groups.associate { it.code to it.members.map { m -> m.starId } }
+            // Room DAO 注入：实体星等 / 距离行与关系反查走 `appDb`；取库异常（单测 / 未开库）
+            // 回落 null，StarStore 内部关系查询回落内置表 / 空列表，不向上抛、不崩。
+            val starDao = runCatching { appDb.starDao }.getOrNull()
+            val asterismDao = runCatching { appDb.asterismDao }.getOrNull()
+            val fieldDao = runCatching { appDb.fieldAllocationDao }.getOrNull()
+            val store = StarStore(catalog, starDao, asterismDao, fieldDao, entries, members, groups)
             attempted = true
             cached = store
             return store
@@ -104,35 +113,57 @@ object StarStoreProvider {
     }
 
     /**
-     * 解析星官锚点成员表：星官内码 → 成员星主键列表；读不出回落空表。
-     * 表头按契约列名定位（切片-26:230）：asterismId / memberIndex / starId /
-     * linkToNext / source / confidence；种子期 asterismId 存星官内码。
+     * 解析星官组：`asterisms.csv`（code / name / parentGroup）+ `asterism_members.csv`
+     *（asterismId / memberIndex / starId / linkToNext）。读不出 / 缺列回落空表，不抛；
+     * 成员序名与连线标志保留，供星官内容线与选中名竖排消费。
      */
-    private fun loadMemberMap(): Map<String, List<Long>> {
-        // 为什么走门面：星官成员表同样可能在数据包内，直读内置 assets 会在目录被排除时崩；
-        // DataAssets 包优先、内置回落，缺件返 null。缺件表现：成员关系空表，星官锚点回落程序化散点，不抛、不崩。
-        val text = DataAssets.readText("astro/asterism_members.csv") ?: return emptyMap()
-        return try {
-            val map = HashMap<String, MutableList<Long>>()
-            var header: List<String>? = null
-            var codeCol = 0
-            var starCol = 1
-            for (line in text.lines()) {
-                if (line.isBlank()) continue
-                val f = line.split(',')
-                if (header == null) {
-                    header = f
-                    codeCol = f.indexOf("asterismId").let { if (it >= 0) it else 0 }
-                    starCol = f.indexOf("starId").let { if (it >= 0) it else 1 }
-                    continue
-                }
-                if (f.size <= maxOf(codeCol, starCol)) continue
-                val starId = f[starCol].toLongOrNull() ?: continue
-                map.getOrPut(f[codeCol]) { ArrayList() }.add(starId)
+    private fun loadAsterismGroups(): List<AsterismGroup> {
+        val memberText = DataAssets.readText("astro/asterism_members.csv") ?: return emptyList()
+        val memberByCode = HashMap<String, MutableList<AsterismMember>>()
+        var header: List<String>? = null
+        var codeCol = 0
+        var indexCol = 1
+        var starCol = 2
+        var linkCol = 3
+        for (line in memberText.lines()) {
+            if (line.isBlank()) continue
+            val f = line.split(",")
+            if (header == null) {
+                header = f
+                codeCol = f.indexOf("asterismId").let { if (it >= 0) it else 0 }
+                indexCol = f.indexOf("memberIndex").let { if (it >= 0) it else 1 }
+                starCol = f.indexOf("starId").let { if (it >= 0) it else 2 }
+                linkCol = f.indexOf("linkToNext").let { if (it >= 0) it else 3 }
+                continue
             }
-            map
+            if (f.size <= maxOf(codeCol, starCol, indexCol, linkCol)) continue
+            val starId = f[starCol].toLongOrNull() ?: continue
+            memberByCode.getOrPut(f[codeCol]) { ArrayList() } += AsterismMember(
+                starId = starId,
+                memberIndex = f[indexCol],
+                linkToNext = f[linkCol] == "1" || f[linkCol].toBooleanStrictOrNull() == true,
+            )
+        }
+        val nameText = DataAssets.readText("astro/asterisms.csv") ?: return emptyList()
+        return try {
+            val out = ArrayList<AsterismGroup>()
+            var headerSkipped = false
+            for (line in nameText.lines()) {
+                if (!headerSkipped) { headerSkipped = true; continue }
+                if (line.isBlank()) continue
+                val f = line.split(",")
+                if (f.size < 3) continue
+                val code = f[0]
+                out += AsterismGroup(
+                    code = code,
+                    name = f[1],
+                    parentGroup = f[2].ifBlank { null },
+                    members = memberByCode[code].orEmpty(),
+                )
+            }
+            out
         } catch (_: Exception) {
-            emptyMap()
+            emptyList()
         }
     }
 

@@ -1,7 +1,9 @@
 package io.legado.app.ui.map.globe.host
 
+import android.content.Context
 import android.content.Intent
 import android.graphics.Paint
+import android.location.LocationManager
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
@@ -88,6 +90,20 @@ fun GlobeScreenHost(
     }
     val context = LocalContext.current
     val density = context.resources.displayMetrics.density
+    // 观测点注入（§十三.5 / §十四.2，N3）：装配期取系统最后一次已知定位写入门面；
+    // 未授权 / 无定位提供者 / 无缓存定位时回落控制器默认长安示意，observerIsDefault 置 true，
+    // 顶栏明示「示意」，不静默不注入、不弹权限墙。选点反向链另由 SkyInputHandler.setObserver 覆盖。
+    var observerIsDefault by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) {
+        val lm = runCatching {
+            context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
+        }.getOrNull()
+        val last = runCatching { lm?.lastLocation }.getOrNull()
+        if (last != null) {
+            host.controller.setObserver(last.latitude, last.longitude)
+            observerIsDefault = false
+        }
+    }
     var starStore by remember { mutableStateOf(StarStoreProvider.get(context.assets)) }
     val scope = rememberCoroutineScope()
     val skyHandler = remember {
@@ -279,6 +295,15 @@ fun GlobeScreenHost(
                     },
             )
             Spacer(Modifier.weight(1f))
+            // 观测点口径明示：未取到定位时标长安示意，避免默认观测点被当成真实定位（§十三.5）。
+            BasicText(
+                text = if (observerIsDefault) "观测点 长安·示意" else "观测点 定位",
+                style = TextStyle(
+                    color = Color(GlobeTokens.textTertiary),
+                    fontSize = 11.sp,
+                    fontFamily = FontFamily.Serif,
+                ),
+            )
             BasicText(
                 text = host.degradationLabel(snapshot.degradation),
                 style = TextStyle(
@@ -364,7 +389,8 @@ fun GlobeScreenHost(
                 .padding(top = 56.dp, end = 12.dp),
         )
 
-        // 星空 Sheet（§九.3）：仅选中星时出现；关闭只清 selectedId，相机与姿态一字不动（§十四.12）。
+        // 星空 Sheet（§九.3）：仅选中星时出现。关闭只隐藏卡片本地态；门面 dismissSheet 不清
+        // selectedId、不回写相机姿态——关闭前后相机姿态与选中 id 逐位相等（§十四.12）。
         val skyNames = remember {
             // 为什么走门面：星名 CSV 可能随数据包下发，直读内置 assets 在目录被排除时会抛 FileNotFoundException；
             // DataAssets 包优先、内置回落，缺件返 null。缺件表现：nameProvider 为 null，Sheet 按星编号兜底显示，不崩。
@@ -372,12 +398,20 @@ fun GlobeScreenHost(
                 DataAssets.readText("astro/star_names.csv")?.lines()?.let { CsvSkyNameProvider(it) }
             }.getOrNull()
         }
-        snapshot.sky?.selectedId?.let { id ->
+        val sheetSelectedId = snapshot.sky?.selectedId
+        // 卡片可见性本地态：选中 id 切换时重新出卡；关闭只是隐藏，不动帧内选中态与姿态。
+        var sheetHidden by remember { mutableStateOf(false) }
+        LaunchedEffect(sheetSelectedId) { sheetHidden = false }
+        if (sheetSelectedId != null && !sheetHidden) {
             SkySheet(
-                selectedId = id,
+                selectedId = sheetSelectedId,
                 store = starStore,
                 nameProvider = skyNames,
-                onDismiss = { host.controller.selectStar(null) },
+                onDismiss = {
+                    // 关闭意图回传门面：快照（姿态 + 选中 id）原样保留供逐位比对；本地隐藏卡片。
+                    host.controller.dismissSheet()
+                    sheetHidden = true
+                },
             )
         }
     }

@@ -6,6 +6,7 @@ import io.legado.app.data.dao.StarDao
 import io.legado.app.data.entities.AsterismMemberEntity
 import io.legado.app.data.entities.FieldAllocationEntity
 import io.legado.app.data.entities.StarEntity
+import io.legado.app.ui.map.globe.astro.layer.AsterismGroup
 import io.legado.app.ui.map.globe.astro.layer.FieldEntry
 import java.io.File
 import kotlin.math.cos
@@ -30,6 +31,8 @@ class StarStore(
     val fieldEntries: List<FieldEntry> = emptyList(),
     /** 星官内码 → 成员星主键列表（内置锚点成员；示意轮廓几何来源）。 */
     val memberIdsByAsterism: Map<String, List<Long>> = emptyMap(),
+    /** 星官组（code / 名 / 归属组 / 成员序）；内置 CSV 装配，DAO 未就位时回落这份内置表。 */
+    val asterismGroups: List<AsterismGroup> = emptyList(),
 ) {
 
     /** 内置星数（占位态为 0）。 */

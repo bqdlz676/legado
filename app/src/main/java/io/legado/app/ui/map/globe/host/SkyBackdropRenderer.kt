@@ -43,7 +43,11 @@ internal class SkyBackdropRenderer {
         if (sky.mode != SkyViewMode.SKY_EARTH) { c.drawRect(0f, h * 0.55f, w, h, glow); return }
         val focal = (min(w, h) / 2.0) / Math.tan(SkyParams.GROUND_VIEW_FOV_DEG / 2.0 * PI / 180.0)
         val pitch = (sky.cameraYawPitch?.pitchDeg ?: 0.0) * PI / 180.0
-        val hy = (h / 2.0 + focal * Math.tan(pitch)).toFloat(); val bandH = (focal * Math.tan(SkyParams.OBSERVER_HORIZON_GLOW_DEG * PI / 180.0)).toFloat()
+        // horizonDipDeg：地平线下压暗倾角（度），地上观专用；正值把压暗边界沿屏幕向下推，
+        // 辉光带与暗区整体随之下移。字段为 0 时退化为原视平线口径，天外帧该字段恒 0。
+        val dipOffset = (focal * Math.tan(sky.horizonDipDeg.toDouble() * PI / 180.0)).toFloat()
+        val hy = (h / 2.0 + focal * Math.tan(pitch) + dipOffset).toFloat().coerceIn(0f, h)
+        val bandH = (focal * Math.tan(SkyParams.OBSERVER_HORIZON_GLOW_DEG * PI / 180.0)).toFloat()
         c.drawRect(0f, (hy - bandH).coerceAtLeast(0f), w, hy, glow)
         val dark = Paint(Paint.ANTI_ALIAS_FLAG); dark.color = skyArgb(GlobeTokens.skyNightBase, GROUND_DARKEN_RATIO)
         c.drawRect(0f, hy, w, h, dark)

@@ -207,6 +207,8 @@ class SkyInputHandler(
         }
         val id = renderer.pickStar(x, y)
         controller.selectStar(if (id >= 0L) id else null)
+        // §十四.3 正向链：选中星 → 反查所属星官并 select；线框层据此高亮该宿，再由线框 pass 反查分野起脉冲。
+        if (id >= 0L) renderer.selectAsterismForStar(id)
     }
 
     /**
@@ -230,6 +232,9 @@ class SkyInputHandler(
         val region = resolver.resolve(lat, lng) ?: return
         // 选点即观测点：触点经纬度写回观测点（N3 选点入口接线），再聚焦分野州域。
         controller.setObserver(lat, lng)
+        // §十四.3 反向链：地球命中州域 → 渲染层分野层记选中并起脉冲、同步选中首项关联星官；
+        // 主表未命中时 focusRegion 返回空列表，选中态保持原值不清空（避免空脉冲落屏心）。
+        renderer.focusRegion(region, clock())
         controller.focusFieldRegion(region, null)
     }
 

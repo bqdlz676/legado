@@ -21,6 +21,7 @@ class GlobeHostBaselineTest {
         val replaySource = "io/legado/app/ui/map/globe/host/ReplayConsole.kt"
         val earthPassSource = "io/legado/app/ui/map/globe/host/EarthGlobePass.kt"
         val rendererSource = "io/legado/app/ui/map/globe/host/SkyCanvasRenderer.kt"
+        val handlerSource = "io/legado/app/ui/map/globe/host/SkyInputHandler.kt"
     }
 
     private fun sourceRoot(): File =
@@ -47,7 +48,7 @@ class GlobeHostBaselineTest {
         assertTrue("宿主应调用 EarthGlobePass 地球 pass", host.contains("EarthGlobePass("))
         assertTrue("返回闭包 onBack 接线丢失", host.contains("onBack()"))
         assertTrue("重试闭包 retryAction 接线丢失", host.contains("retryAction"))
-        assertTrue("Sheet 关闭 selectStar(null) 接线丢失", host.contains("selectStar(null)"))
+        assertTrue("Sheet 关闭走 dismissSheet 快照保留口径", host.contains("dismissSheet()"))
         assertTrue("帧节拍 LaunchedEffect 丢失", host.contains("LaunchedEffect(Unit)"))
         assertTrue("三棵手势 pointerInput 丢失", host.split("pointerInput").size - 1 >= 3)
     }
@@ -61,6 +62,16 @@ class GlobeHostBaselineTest {
         // 改坏推演：renderer 桥接漏转发 fieldLayer.focusRegion，选中态 / 脉冲运行时无消费方，下两行断言红。
         assertTrue("renderer 桥接应转发 fieldLayer.focusRegion", renderer.contains("fieldLayer.focusRegion(region, nowMs)"))
         assertTrue("renderer 桥接应同步选中首项关联星官", renderer.contains("asterismLayer.select(it)"))
+    }
+
+    @Test
+    fun `D39 正向链路接线 点星反查星官并装载星官组`() {
+        val handler = read(handlerSource)
+        val renderer = read(rendererSource)
+        // 改坏推演：拾取星后漏走反查，星官线框无选中态、分野脉冲不起来，下面断言红。
+        assertTrue("点选星后应调用星官反查桥接", handler.contains("renderer.selectAsterismForStar(id)"))
+        assertTrue("renderer 应提供星主键 → 星官 code 反查桥接", renderer.contains("fun selectAsterismForStar(starId: Long)"))
+        assertTrue("星官组应随图层装载进 AsterismLayer 反查索引", renderer.contains("asterismLayer.loadGroups(store.asterismGroups)"))
     }
 
     @Test
