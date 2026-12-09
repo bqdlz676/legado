@@ -96,8 +96,12 @@ object BgmController {
     /** 写入三态；枚举映射在控制器层收口（docs/路线-D26-推演BGM.md:125）。 */
     fun setSwitch(next: BgmSwitch) {
         store?.writeSwitchCode(next.code)
-        // 切到 OFF 立即停掉在播轨；未实现停止口的桩池静默跳过。
-        if (next == BgmSwitch.OFF) (pool as? BgmStoppable)?.stop()
+        when (next) {
+            // 切到 OFF 立即停掉在播轨；未实现停止口的桩池静默跳过。
+            BgmSwitch.OFF -> (pool as? BgmStoppable)?.stop()
+            // 切到 ON / LOW：在播轨立即按新档音量重刷；未实现刷新口的桩池静默跳过。
+            else -> (pool as? BgmVolumeRefreshable)?.refreshVolume()
+        }
     }
 
     /** 点一下切一态：ON → LOW → OFF → ON 循环（docs/落文-规格切片/切片-22-推演BGM.md:70）。 */

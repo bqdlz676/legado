@@ -24,7 +24,7 @@ import java.io.FileOutputStream
  */
 class RealBgmPool(
     private val warningSink: BgmWarningSink = BgmWarningSink.Noop,
-) : BgmController.BgmPool, BgmDuckable, BgmStoppable {
+) : BgmController.BgmPool, BgmDuckable, BgmStoppable, BgmVolumeRefreshable {
 
     /** 当前在播轨键位；null 表示无轨。 */
     private var currentKey: String? = null
@@ -82,6 +82,14 @@ class RealBgmPool(
         }
     }
 
+    /** 三态切到 ON / LOW 后立即重刷在播轨基准音量；无在播轨时静默 no-op。 */
+    override fun refreshVolume() {
+        runCatching {
+            baseVolume = volumeForSwitch(BgmController.currentSwitch)
+            player?.setVolume(baseVolume, baseVolume)
+        }
+    }
+
     /** 释放当前轨；切轨 / 退出时调用，不残留持有音频焦点。 */
     fun release() {
         stopCurrent()
@@ -134,4 +142,9 @@ interface BgmDuckable {
 /** 可停轨的 BGM 池扩展口；切到 OFF / 退出推演时由控制器经停止口释放在播轨。 */
 interface BgmStoppable {
     fun stop()
+}
+
+/** 档位音量刷新扩展口；ON / LOW 切换时控制器经此口让在播轨立即按新档音量重刷，不必等下一阶段重起。 */
+interface BgmVolumeRefreshable {
+    fun refreshVolume()
 }

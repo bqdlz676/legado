@@ -88,6 +88,8 @@ object SeedReplay {
             ),
         ),
         dailyLi = DAILY_LI_MARCH,
+        // 剧本预设胜方：秦（对齐 changping.json victory.side）；己方为秦，种子战役走 POST_WIN。
+        victorSideId = "qin",
     )
 
     /** 日行里数中档 50 里；回放模块本地口径，避免反向依赖沙盘配置。 */

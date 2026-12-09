@@ -192,11 +192,32 @@ data class Campaign(
     val dailyLi: Int,
     /** 势力 / 战线多边形；资产暂无该字段时为空列表，渲染 pass 跳过（贴地采样见 [ReplayFrontSector]）。 */
     val sectors: List<ReplayFrontSector> = emptyList(),
+    /**
+     * 剧本预设胜方阵营 id（对齐 campaign JSON `victory.side`）；null = 数据未给。
+     * 为什么放模型：胜方来源属战役静态口径，与 sides/armies 同层；数据管道灌入 JSON 时直填，
+     * 解析兜底在 [resolveVictorSideId]（导演层）收口，模型不持有运行态。
+     */
+    val victorSideId: String? = null,
 ) {
 
     fun sideOf(army: ArmyPiece): BattleSide? = sides.firstOrNull { it.id == army.sideId }
 
     fun sideById(sideId: String): BattleSide? = sides.firstOrNull { it.id == sideId }
+
+    /**
+     * 显式预设胜方：值非空且能在 [sides] 中对上号才采信；对不上号不臆造，回落反推 / 兜底。
+     * 失败时怎样：返回 null，由导演层继续走运行态 / 事件反推，不在模型层抛异常。
+     */
+    fun presetVictorSideId(): String? =
+        victorSideId?.takeIf { explicit -> sides.any { it.id == explicit } }
+
+    /**
+     * 确定性兜底胜方：预设 / 反推都缺时取 OWN 视角阵营；单边战役取唯一一方；都没有返回 null。
+     * 口径对齐 BGM 胜败分流裁决第 3 条：宁可放错一条轨也要留可观测告警，不静默 no-op。
+     * 失败时怎样：空战役（无阵营）返回 null，宿主不喂 victory，走控制器既有降级分支。
+     */
+    fun fallbackVictorSideId(): String? =
+        sides.firstOrNull { it.role == SideRole.OWN }?.id ?: sides.firstOrNull()?.id
 
     /** 某回合所处阶段（turn ≥ phase.turn 的最后一个）；无阶段返回 null。 */
     fun phaseAt(turn: Int): BattlePhase? {
