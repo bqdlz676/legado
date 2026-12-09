@@ -136,7 +136,7 @@ class PermPlanAskTest {
         assertNull(lastStorage)
         val lastNetwork = trace.lastFor(PermKind.NETWORK)
         assertTrue(lastNetwork != null)
-        assertEquals(AskResult.DENIED, lastNetwork.result)
-        assertEquals(6L, lastNetwork.atMs)
+        assertEquals(AskResult.DENIED, lastNetwork!!.result)
+        assertEquals(6L, lastNetwork!!.atMs)
     }
 }

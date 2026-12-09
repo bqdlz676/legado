@@ -95,7 +95,7 @@ class SealPatternWeightHostTest {
 
     @Test
     fun `同分按 id 字典序兜底`() {
-        const val same = 50.0
+        val same = 50.0
         val items = listOf(
             WeightItem("z", "后列", same, same),
             WeightItem("a", "前列", same, same)

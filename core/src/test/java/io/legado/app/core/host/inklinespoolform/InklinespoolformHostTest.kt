@@ -69,13 +69,13 @@ class InklinespoolformHostTest {
     }
 
     @Test
-    fun 全 NaN 入参返回非有限错误码() {
+    fun `全 NaN 入参返回非有限错误码`() {
         val result = host.compute(Double.NaN, Double.NaN, Double.NaN, Double.NaN)
         assertEquals(InklinespoolformCode.NON_FINITE, result.errorCode)
     }
 
     @Test
-    fun 单参数 NaN 同样判非有限() {
+    fun `单参数 NaN 同样判非有限`() {
         val result = host.compute(120.0, Double.NaN, 12.0, 6.0)
         assertEquals(InklinespoolformCode.NON_FINITE, result.errorCode)
     }

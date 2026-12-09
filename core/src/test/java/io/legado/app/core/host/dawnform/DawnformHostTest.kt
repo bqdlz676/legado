@@ -158,6 +158,6 @@ class DawnformHostTest {
         val result = host().compute(samples)
         val stats = DawnformStats().summarize(samples, result)
         assertEquals(-5.0 / 3.0, stats.meanAltitude, 1e-9)
-        assertFalse(Double.isNaN(stats.meanAltitude))
+        assertFalse(stats.meanAltitude.isNaN())
     }
 }

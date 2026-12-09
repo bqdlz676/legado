@@ -49,7 +49,7 @@ class MidnightblankHostTest {
         assertEquals(BlankCase.ALL_NAN, result.case)
         assertEquals(0, result.finiteCount)
         assertEquals(-1, result.peakMinute)
-        assertTrue(Double.isNaN(result.meanAltitude))
+        assertTrue(result.meanAltitude.isNaN())
     }
 
     /** 全在地上归 POLAR_DAY，昼长记满 1440。 */
@@ -82,8 +82,8 @@ class MidnightblankHostTest {
     @Test
     fun `空结果字段齐备不缺省`() {
         val result = host().resolve(emptyList())
-        assertTrue(Double.isNaN(result.meanAltitude))
-        assertTrue(Double.isNaN(result.peakAltitude))
+        assertTrue(result.meanAltitude.isNaN())
+        assertTrue(result.peakAltitude.isNaN())
         assertTrue(result.note.isNotEmpty())
     }
 

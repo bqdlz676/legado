@@ -66,7 +66,7 @@ class WeightHostTest {
     }
 
     @Test
-    fun `篾宽全同时细度段记中性分 0.5`() {
+    fun `篾宽全同时细度段记中性分 0_5`() {
         val sameWidth = listOf(WeightItem("x", 5.0, 2.0), WeightItem("y", 3.0, 2.0))
         val report = WeightHost.rank(sameWidth, WeightScheme.BALANCED, 2)
         report.items.forEach { assertEquals(0.5, it.fineScore, 1e-9) }
