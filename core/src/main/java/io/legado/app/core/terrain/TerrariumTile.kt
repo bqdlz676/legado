@@ -207,8 +207,8 @@ object TerrariumTiles {
 
     /** IDAT 充气：循环充气直到 finished；输入截断 / 解压长度不符期望返回 null。 */
     private fun inflateIdat(idat: ByteArray, expectedRaw: Int): ByteArray? {
+        val inflater = Inflater(false)
         return try {
-            val inflater = Inflater(false)
             inflater.setInput(idat)
             val out = ByteArrayOutputStream()
             val buf = ByteArray(65536)
@@ -219,11 +219,13 @@ object TerrariumTiles {
                 if (n <= 0) return null
                 out.write(buf, 0, n)
             }
-            inflater.end()
             if (out.size() != expectedRaw) return null
             out.toByteArray()
         } catch (_: Throwable) {
             null
+        } finally {
+            // 提前返 null（截断流 / 短读）与 catch 两条路径同样释放本地 inflater，对齐流 use 的 finally 收口口径。
+            inflater.end()
         }
     }
 

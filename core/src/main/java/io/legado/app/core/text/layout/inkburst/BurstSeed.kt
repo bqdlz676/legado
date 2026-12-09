@@ -1,15 +1,15 @@
 package io.legado.app.core.text.layout.inkburst
 
+import io.legado.app.core.random.DeterministicRng
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
-import kotlin.random.Random
 
 /**
- * 墨爆播种：从触点按显式 [Random] 撒出一批初始粒子。
+ * 墨爆播种：从触点按显式 [DeterministicRng] 撒出一批初始粒子。
  *
  * 确定性口径：角度、速度、寿命、回显种子全部由传入的 [random] 按固定次序派生；
- * 同一个子序列用两个新的同种子 [Random] 各跑一遍，逐字段相等，供截图 / 回放钉帧。
+ * 同一个子序列用两个新的同种子 [DeterministicRng] 各跑一遍，逐字段相等，供截图 / 回放钉帧。
  *
  * 边界口径：
  *  - [count] ≤ 0 返回空列表，不抛；
@@ -39,7 +39,7 @@ object BurstSeed {
         originX: Double,
         originY: Double,
         spreadPx: Double,
-        random: Random,
+        random: DeterministicRng,
     ): BurstSeedResult {
         val clamped = spreadPx < 0.0
         val spread = if (clamped) 0.0 else spreadPx

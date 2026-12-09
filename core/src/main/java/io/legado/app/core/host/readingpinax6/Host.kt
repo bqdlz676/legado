@@ -2,6 +2,13 @@ package io.legado.app.core.host.readingpinax6
 
 import kotlin.math.round
 
+/** 域内边界与分段阈值：const 只能放顶层（类体内 const val 非法、实例属性前向引用非法），仅此文件使用。 */
+private const val SLIPS_MIN: Int = 0
+private const val SLIPS_MAX: Int = 36
+private const val GAP_MIN: Int = 0
+private const val GAP_MAX: Int = 10
+private const val GAP_SPLIT: Int = 6
+
 /**
  * 简牍签条宿主：纯 JVM 纯函数式状态机，无时钟、无随机、无平台类型。
  *
@@ -118,10 +125,4 @@ class SlipStepHost {
         /** 空基线宿主。 */
         val Empty = SlipStepHost()
     }
-
-    private val SLIPS_MIN: Int = 0
-    private val SLIPS_MAX: Int = 36
-    private val GAP_MIN: Int = 0
-    private val GAP_MAX: Int = 10
-    private val GAP_SPLIT: Int = 6
 }

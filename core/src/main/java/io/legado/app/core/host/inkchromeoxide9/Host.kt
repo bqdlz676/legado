@@ -1,5 +1,13 @@
 package io.legado.app.core.host.inkchromeoxide9
 
+/** 说明：类体属性初始化要用它，const 只能放顶层。 */
+private const val CHALK_MIN: Int = 0
+private const val CHALK_MAX: Int = 9
+private const val COEFFICIENT: Int = 1000
+private const val STAGE_FULL: Int = 3
+private const val STAGE_SCORE_BASE: Int = 1000
+private const val SCORE_DIVISOR: Int = 10
+
 /**
  * 闸门分阶宿主：纯 JVM 纯函数式状态机，无时钟、无随机、无平台类型。
  *
@@ -75,11 +83,5 @@ class ChalkGateStageHost {
         val Empty = ChalkGateStageHost()
     }
 
-    private val CHALK_MIN: Int = 0
-    private val CHALK_MAX: Int = 9
-    private val COEFFICIENT: Int = 1000
-    private val STAGE_FULL: Int = 3
-    private val STAGE_SCORE_BASE: Int = 1000
-    private val SCORE_DIVISOR: Int = 10
     private val gates: List<Int> = listOf(3000, 6000, 8000)
 }

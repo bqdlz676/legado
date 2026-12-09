@@ -1,5 +1,15 @@
 package io.legado.app.core.host.shelfmeniscus9
 
+// 域界、死区宽度与计分口径：const 只允许出现在顶层 / 命名对象 / companion，
+// 不能挂在类实例作用域；这些常量仅此文件使用，故提为顶层 private const。
+private const val SPAN_MIN: Int = 0
+private const val SPAN_MAX: Int = 20
+private const val DEADBAND: Int = 3
+private const val SCORE_BASE: Int = 5000
+private const val SCORE_PER_UNIT: Int = 100
+private const val SCORE_MIN: Int = 0
+private const val SCORE_MAX: Int = 10000
+
 /**
  * 液面跨距死区差分宿主：纯 JVM 纯函数式状态机，无时钟、无随机、无平台类型。
  *
@@ -89,12 +99,4 @@ class SpanDeadbandHost {
         /** 空基线宿主。 */
         val Empty = SpanDeadbandHost()
     }
-
-    private val SPAN_MIN: Int = 0
-    private val SPAN_MAX: Int = 20
-    private val DEADBAND: Int = 3
-    private val SCORE_BASE: Int = 5000
-    private val SCORE_PER_UNIT: Int = 100
-    private val SCORE_MIN: Int = 0
-    private val SCORE_MAX: Int = 10000
 }

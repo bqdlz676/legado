@@ -1,6 +1,6 @@
 package io.legado.app.core.text.layout.seal
 
-import kotlin.random.Random
+import io.legado.app.core.random.DeterministicRng
 
 /** 磨损缺角方向；未磨损格为 [NONE]。 */
 enum class WearCorner {
@@ -38,7 +38,7 @@ data class SealMaskResult(
 /**
  * 按种子确定性生成印面磨损遮罩占位。
  *
- * 〔确定性口径〕缺墨与否、缺角方向全部由显式 [Random] 按固定次序派生；同一 seed 跑两遍，
+ * 〔确定性口径〕缺墨与否、缺角方向全部由显式 [DeterministicRng] 按固定次序派生；同一 seed 跑两遍，
  * 逐字段相等，供截图钉帧与回放对齐——磨损不能每次盖出来都不一样。
  * 〔强度口径〕[wearStrength] ∈ [0,1]：0 全新无磨损，1 磨损概率拉到上限；越界钳制并标
  * [SealMaskResult.clamped]。概率上限锁死在 [MAX_WEAR_PROBABILITY]，强度满格也不会把印文磨没。
@@ -58,7 +58,8 @@ object SealMask {
     fun mask(spec: SealSpec, seed: Long, wearStrength: Double): SealMaskResult {
         val clamped = wearStrength < 0.0 || wearStrength > 1.0
         val strength = wearStrength.coerceIn(0.0, 1.0)
-        val random = Random(seed)
+        // 口径替换：显式 seed 构造确定性 LCG，序列同种子可复算，不引 kotlin.random.Random。
+        val random = DeterministicRng(seed)
 
         val slots = listOf(
             SealSlot.TOP_LEFT,

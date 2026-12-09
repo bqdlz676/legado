@@ -7,6 +7,34 @@ import io.legado.app.core.host.readingpinax2.Readingpinax2Mark
 import io.legado.app.core.host.readingpinax2.Readingpinax2Stage
 import io.legado.app.core.host.readingpinax2.Readingpinax2Stats
 
+// 说明：类体属性初始化要用它，const 只能放顶层；这些常量仅此文件使用，故提为顶层 private const。
+/** 版数下限（判据①）。 */
+private const val TABLETS_MIN: Int = 1
+
+/** 版数上限（判据①）。 */
+private const val TABLETS_MAX: Int = 10
+
+/** 版数折算基准：10 版时版数项为 0（判据③）。 */
+private const val TABLETS_BASE: Float = 9f
+
+/** 架宽下限（毫米，判据②）。 */
+private const val RAIL_MIN: Int = 500
+
+/** 架宽上限（毫米，判据②）。 */
+private const val RAIL_MAX: Int = 2000
+
+/** 架宽折算基准：2000mm 时架宽项为 1（判据③）。 */
+private const val RAIL_BASE: Float = 2000f
+
+/** 局促闸门：架宽严格小于此值判 cramped（判据④）。 */
+private const val CRAMP_BELOW: Int = 700
+
+/** 架宽项权重（判据③）。 */
+private const val WEIGHT_RAIL: Float = 0.6f
+
+/** 版数项权重（判据③）。 */
+private const val WEIGHT_TABLETS: Float = 0.4f
+
 /**
  * 版牍架状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，版数 / 架宽钳制与
  * 顺手度 / 局促判定收口在本类，接线侧只能发事件不能就地改状态；适用条件：不依赖系统时钟、不碰平台类型）。
@@ -20,35 +48,6 @@ import io.legado.app.core.host.readingpinax2.Readingpinax2Stats
  * - ⑥ 四态 Ready / Degraded（clamped / cramped）/ Empty（未设版数）/ Failed。
  */
 class Readingpinax2Host {
-
-    private companion object {
-        /** 版数下限（判据①）。 */
-        const val TABLETS_MIN = 1
-
-        /** 版数上限（判据①）。 */
-        const val TABLETS_MAX = 10
-
-        /** 版数折算基准：10 版时版数项为 0（判据③）。 */
-        const val TABLETS_BASE = 9f
-
-        /** 架宽下限（毫米，判据②）。 */
-        const val RAIL_MIN = 500
-
-        /** 架宽上限（毫米，判据②）。 */
-        const val RAIL_MAX = 2000
-
-        /** 架宽折算基准：2000mm 时架宽项为 1（判据③）。 */
-        const val RAIL_BASE = 2000f
-
-        /** 局促闸门：架宽严格小于此值判 cramped（判据④）。 */
-        const val CRAMP_BELOW = 700
-
-        /** 架宽项权重（判据③）。 */
-        const val WEIGHT_RAIL = 0.6f
-
-        /** 版数项权重（判据③）。 */
-        const val WEIGHT_TABLETS = 0.4f
-    }
 
     /** 当前版牍架快照（不可变，外部只读）；未设版数时规格为下限零值。 */
     var state: Pinax2State = Pinax2State(

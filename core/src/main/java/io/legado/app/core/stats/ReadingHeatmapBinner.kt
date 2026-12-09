@@ -1,7 +1,6 @@
 package io.legado.app.core.stats
 
-import java.time.LocalDate
-import java.time.format.DateTimeParseException
+import io.legado.app.core.date.CivilDate
 
 /**
  * 日历行首口径：决定一周 7 行从星期几开始排。
@@ -232,7 +231,7 @@ object ReadingHeatmapBinner {
             ?: return HeatmapOutcome.InvalidRange(REASON_RANGE_BAD_DATE, rangeStart, rangeEnd)
         val end = parseDate(rangeEnd)
             ?: return HeatmapOutcome.InvalidRange(REASON_RANGE_BAD_DATE, rangeStart, rangeEnd)
-        if (start.isAfter(end)) {
+        if (start > end) {
             return HeatmapOutcome.InvalidRange(REASON_RANGE_REVERSED, rangeStart, rangeEnd)
         }
         if (tierCount < MIN_TIER_COUNT) {
@@ -280,13 +279,14 @@ object ReadingHeatmapBinner {
         val startOffset = weekdayOffset(start, anchor)
 
         var cursor = start
-        while (!cursor.isAfter(end)) {
-            val dateKey = cursor.toString()
+        while (cursor <= end) {
+            // 口径替换：日序直接迭代，日期串由 CivilDate 格式化；不再走 LocalDate.plusDays。
+            val dateKey = CivilDate.formatIso(cursor)
             val recorded = byDate.containsKey(dateKey)
             val seconds = byDate[dateKey] ?: 0L
             val tier = tierFor(seconds, maxPositive, tierCount)
             val color = colorFor(seconds, tier, recorded, tierCount)
-            val shifted = (cursor.toEpochDay() - start.toEpochDay()).toInt() + startOffset
+            val shifted = (cursor - start).toInt() + startOffset
             val cell = HeatCell(
                 row = shifted % 7,
                 col = shifted / 7,
@@ -304,7 +304,7 @@ object ReadingHeatmapBinner {
                 // 日期升序遍历，严格更大才替换；并列时先到的较早日期保留。
                 maxDay = MaxDay(dateKey, seconds)
             }
-            cursor = cursor.plusDays(1)
+            cursor = cursor + 1
         }
 
         return HeatmapOutcome.Binned(
@@ -347,18 +347,18 @@ object ReadingHeatmapBinner {
      * 星期偏移（0 起）：按行首锚点把 `DayOfWeek` 归到网格行序。
      * 周一锚点：周一=0…周日=6；周日锚点：周日=0…周六=6。
      */
-    private fun weekdayOffset(date: LocalDate, anchor: WeekAnchor): Int = when (anchor) {
-        WeekAnchor.MONDAY -> date.dayOfWeek.value - 1
-        WeekAnchor.SUNDAY -> date.dayOfWeek.value % 7
+    private fun weekdayOffset(date: Long, anchor: WeekAnchor): Int {
+        // 口径替换：原 LocalDate.dayOfWeek.value 取号改为纯整数星期序（周一=1…周日=7），按锚点归行序。
+        val iso = CivilDate.dayOfWeekIso(date)
+        return when (anchor) {
+            WeekAnchor.MONDAY -> iso - 1
+            WeekAnchor.SUNDAY -> iso % 7
+        }
     }
 
     /**
-     * 解析 ISO 日期串；格式非法返回 null，不抛异常给调用方。
+     * 解析 ISO 日期串为日序；格式非法返回 null，不抛异常给调用方。
      * 为什么只认 `yyyy-MM-dd`：内核不引日期库、不猜格式；宽松解析会把脏日期静默归到错档。
      */
-    private fun parseDate(raw: String): LocalDate? = try {
-        LocalDate.parse(raw)
-    } catch (_: DateTimeParseException) {
-        null
-    }
+    private fun parseDate(raw: String): Long? = CivilDate.parseIsoOrNull(raw)
 }

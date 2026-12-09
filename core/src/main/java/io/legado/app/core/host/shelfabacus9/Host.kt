@@ -2,6 +2,13 @@ package io.legado.app.core.host.shelfabacus9
 
 import kotlin.math.round
 
+/** 说明：类体属性初始化要用它，const 只能放顶层。 */
+private const val RAIL_MIN: Int = 0
+private const val RAIL_MAX: Int = 16
+private const val BEAD_MIN: Int = 0
+private const val BEAD_MAX: Int = 24
+private const val BEAD_SPLIT: Int = 12
+
 /**
  * 算筹轨距宿主：纯 JVM 纯函数式状态机，无时钟、无随机、无平台类型。
  *
@@ -118,10 +125,4 @@ class PieceRailHost {
         /** 空基线宿主。 */
         val Empty = PieceRailHost()
     }
-
-    private val RAIL_MIN: Int = 0
-    private val RAIL_MAX: Int = 16
-    private val BEAD_MIN: Int = 0
-    private val BEAD_MAX: Int = 24
-    private val BEAD_SPLIT: Int = 12
 }

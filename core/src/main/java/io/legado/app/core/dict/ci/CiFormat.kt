@@ -85,7 +85,8 @@ object CiFormat {
         if (dataOff <= idxOff) {
             return HeaderCheck.UnsupportedFormat("头字段非法：dataOff=$dataOff ≤ idxOff=$idxOff")
         }
-        val indexEnd = idxOff + count * INT32_BYTES
+        // 索引区末端按 Long 算：count×4 在 Int 内回绕会把越界闸误放行，对齐 TerrariumTile 像素数 Long 比较口径。
+        val indexEnd = idxOff.toLong() + count.toLong() * INT32_BYTES
         if (indexEnd > blob.size) {
             return HeaderCheck.UnsupportedFormat("索引区越界：indexEnd=$indexEnd > blob=${blob.size}")
         }

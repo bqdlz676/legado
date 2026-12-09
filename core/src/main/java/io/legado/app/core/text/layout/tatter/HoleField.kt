@@ -1,8 +1,8 @@
 package io.legado.app.core.text.layout.tatter
 
+import io.legado.app.core.random.DeterministicRng
 import kotlin.math.hypot
 import kotlin.math.min
-import kotlin.random.Random
 
 /**
  * 单颗虫蛀孔：圆心 + 半径（不可变）。
@@ -53,7 +53,8 @@ object HoleField {
         val invalid = !pageW.isFinite() || !pageH.isFinite() || pageW <= 0.0 || pageH <= 0.0
         if (invalid) return HoleFieldResult(emptyList(), seed, invalid = true)
 
-        val random = Random(seed)
+        // 口径替换：显式 seed 构造确定性 LCG，孔位同种子可复算，不引 kotlin.random.Random。
+        val random = DeterministicRng(seed)
         val placed = mutableListOf<Hole>()
         repeat(spec.holeCount) {
             val factor = RADIUS_FLOOR + random.nextDouble() * (1.0 - RADIUS_FLOOR)
@@ -64,7 +65,7 @@ object HoleField {
     }
 
     private fun placeOne(
-        random: Random,
+        random: DeterministicRng,
         radius: Double,
         pageW: Double,
         pageH: Double,

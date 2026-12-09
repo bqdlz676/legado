@@ -1,7 +1,5 @@
 package io.legado.app.core.fontsubset.charset
 
-import java.lang.Character
-
 /**
  * 正文取字符集：把正文拆成逐码位 token 序列（纯 JVM，不读 IO / 时钟 / 随机）。
  *

@@ -1,8 +1,6 @@
 package io.legado.app.core.sky
 
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.ZoneOffset
+import io.legado.app.core.date.CivilDate
 import kotlin.math.floor
 
 /**
@@ -119,8 +117,8 @@ object YueLing {
      */
     fun of(year: Int, month: Int, day: Int): YueLingOf? {
         if (!isValidDate(year, month, day)) return null
-        val dateMs = LocalDate.of(year, month, day)
-            .atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+        // 口径替换：原 LocalDate.of(...).atStartOfDay(UTC) 折算为日序乘一日毫秒，纯整数历法，不引日期库。
+        val dateMs = CivilDate.daysFromCivil(year, month, day) * DAY_MS
 
         // 取前一年、本年、后一年的「节」锚点，吸收跨年段（1 月上旬仍属上年子月）。
         val anchors = listOf(year - 1, year, year + 1)
@@ -153,11 +151,10 @@ object YueLing {
         val maxDay = monthLength(meta.month, isLeap(year))
         val dayOfMonth = floor(raw).toInt().coerceIn(1, maxDay)
         val hour = ((raw - floor(raw)) * 24.0).coerceIn(0.0, 23.99)
-        val dateTime = LocalDateTime.of(
-            year, meta.month, dayOfMonth,
-            hour.toInt(), ((hour % 1.0) * 60).toInt(),
-        )
-        return TermStamp(meta.name, dateTime.toInstant(ZoneOffset.UTC).toEpochMilli())
+        // 口径替换：原 LocalDateTime.of(...).toInstant(UTC) 折算为「日序毫秒 + 时分毫秒」，纯整数历法，不引日期库。
+        val stampMs = CivilDate.daysFromCivil(year, meta.month, dayOfMonth) * DAY_MS +
+            hour.toInt() * 3_600_000L + ((hour % 1.0) * 60).toInt() * 60_000L
+        return TermStamp(meta.name, stampMs)
     }
 
     /** 某年全部「节」的近似锚点（时序表顺序）。 */

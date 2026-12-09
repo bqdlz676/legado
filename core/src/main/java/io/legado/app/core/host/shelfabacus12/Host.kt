@@ -1,5 +1,13 @@
 package io.legado.app.core.host.shelfabacus12
 
+/** 说明：类体属性初始化要用它，const 只能放顶层。 */
+private const val SPAN_MIN: Int = 0
+private const val SPAN_MAX: Int = 20
+private const val COEFFICIENT: Int = 500
+private const val STAGE_FULL: Int = 3
+private const val STAGE_SCORE_BASE: Int = 1000
+private const val SCORE_DIVISOR: Int = 10
+
 /**
  * 闸门分阶宿主：纯 JVM 纯函数式状态机，无时钟、无随机、无平台类型。
  *
@@ -75,11 +83,5 @@ class SpanGateStageHost {
         val Empty = SpanGateStageHost()
     }
 
-    private val SPAN_MIN: Int = 0
-    private val SPAN_MAX: Int = 20
-    private val COEFFICIENT: Int = 500
-    private val STAGE_FULL: Int = 3
-    private val STAGE_SCORE_BASE: Int = 1000
-    private val SCORE_DIVISOR: Int = 10
     private val gates: List<Int> = listOf(2500, 5000, 7500)
 }

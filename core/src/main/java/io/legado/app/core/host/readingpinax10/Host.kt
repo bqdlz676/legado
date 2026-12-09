@@ -1,5 +1,11 @@
 package io.legado.app.core.host.readingpinax10
 
+/** 域内边界、折算系数与溢出阈值：const 只能放顶层（类体内 const val 非法、实例属性前向引用非法），仅此文件使用。 */
+private const val SLIPS_MIN: Int = 0
+private const val SLIPS_MAX: Int = 36
+private const val COEFFICIENT: Int = 150
+private const val OVERFLOW: Int = 10000
+
 /**
  * 笺签累加宿主：纯 JVM 纯函数式状态机，无时钟、无随机、无平台类型。
  *
@@ -76,9 +82,4 @@ class SlipAccumulateHost {
         /** 空基线宿主。 */
         val Empty = SlipAccumulateHost()
     }
-
-    private val SLIPS_MIN: Int = 0
-    private val SLIPS_MAX: Int = 36
-    private val COEFFICIENT: Int = 150
-    private val OVERFLOW: Int = 10000
 }

@@ -1,5 +1,11 @@
 package io.legado.app.core.host.shelfabacus13
 
+/** 说明：类体属性初始化要用它，const 只能放顶层。 */
+private const val BEAD_MIN: Int = 0
+private const val BEAD_MAX: Int = 24
+private const val COEFFICIENT: Int = 250
+private const val OVERFLOW: Int = 10000
+
 /**
  * 算珠累加宿主：纯 JVM 纯函数式状态机，无时钟、无随机、无平台类型。
  *
@@ -76,9 +82,4 @@ class BeadAccumulateHost {
         /** 空基线宿主。 */
         val Empty = BeadAccumulateHost()
     }
-
-    private val BEAD_MIN: Int = 0
-    private val BEAD_MAX: Int = 24
-    private val COEFFICIENT: Int = 250
-    private val OVERFLOW: Int = 10000
 }

@@ -1,8 +1,6 @@
 package io.legado.app.core.compute
 
-import java.time.LocalDate
-import java.time.format.DateTimeParseException
-import java.time.temporal.ChronoUnit
+import io.legado.app.core.date.CivilDate
 import kotlin.math.max
 
 /**
@@ -444,9 +442,8 @@ object ReadingPaceEstimator {
         if (record.dateKey.isBlank()) {
             return "日期键为空"
         }
-        try {
-            LocalDate.parse(record.dateKey)
-        } catch (_: DateTimeParseException) {
+        // 口径替换：原 LocalDate.parse 合法性校验改为纯整数历法解析，不引日期库。
+        if (CivilDate.parseIsoOrNull(record.dateKey) == null) {
             return "日期键「${record.dateKey}」非 ISO yyyy-MM-dd 格式"
         }
         if (record.chars < 0) {
@@ -469,12 +466,13 @@ object ReadingPaceEstimator {
      * 单段返回 1，空列表返回 0（调用方已在记录空闸拒绝，此处兜底）。
      */
     private fun longestStreak(dateKeys: List<String>): Int {
-        val dates = dateKeys.map { LocalDate.parse(it) }.distinct().sorted()
+        // 口径替换：日期键解析为日序，相邻日差 1 计同段；原 ChronoUnit.DAYS.between 由日序差替代。
+        val dates = dateKeys.mapNotNull { CivilDate.parseIsoOrNull(it) }.distinct().sorted()
         if (dates.isEmpty()) return 0
         var best = 1
         var run = 1
         for (index in 1 until dates.size) {
-            run = if (ChronoUnit.DAYS.between(dates[index - 1], dates[index]) == 1L) run + 1 else 1
+            run = if (dates[index] - dates[index - 1] == 1L) run + 1 else 1
             best = max(best, run)
         }
         return best

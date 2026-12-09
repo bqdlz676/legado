@@ -1,6 +1,6 @@
 package io.legado.app.core.text.layout.tatter
 
-import kotlin.random.Random
+import io.legado.app.core.random.DeterministicRng
 
 /** 撕裂边所属页边方向；法向朝页内为正方向。 */
 enum class TearSide { TOP, RIGHT, BOTTOM, LEFT }
@@ -29,7 +29,7 @@ data class TearEdgeResult(
 )
 
 /**
- * 按种子派生一条撕裂边的点列：沿边参数均匀取点，法向按显式 [Random] 抖动。
+ * 按种子派生一条撕裂边的点列：沿边参数均匀取点，法向按显式 [DeterministicRng] 抖动。
  * 同种子两次调用逐字段相等；幅度 0 时不消耗随机数，直线可复算。
  */
 object TearEdge {
@@ -52,7 +52,8 @@ object TearEdge {
         val depth = spec.tearDepthPx
         val flat = depth <= 0.0 || !depth.isFinite() || lengthPx <= 0.0 || !lengthPx.isFinite()
 
-        val random = Random(seed)
+        // 口径替换：显式 seed 构造确定性 LCG，抖动同种子可复算，不引 kotlin.random.Random。
+        val random = DeterministicRng(seed)
         val points = buildList {
             repeat(count) { i ->
                 val t = if (count <= 1) 0.0 else i.toDouble() / (count - 1)

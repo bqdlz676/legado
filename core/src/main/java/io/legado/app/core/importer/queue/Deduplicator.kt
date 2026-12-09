@@ -27,5 +27,6 @@ class Deduplicator {
     }
 
     private fun matches(name: String, size: Long, entries: List<Pair<String, Long>>): Boolean =
-        entries.any { (otherName, otherSize) -> otherName == name && otherSize == size }
+        // size<=0 为大小未知（ImportSource 口径）：哨兵不参与等值判重；对齐 ArchiveImportSelector 非正体积不做数值判定的写法。
+        size > 0L && entries.any { (otherName, otherSize) -> otherName == name && otherSize == size }
 }

@@ -1,7 +1,6 @@
 package io.legado.app.core.stats
 
-import java.time.LocalDate
-import java.time.temporal.WeekFields
+import io.legado.app.core.date.CivilDate
 
 /**
  * 一条阅读计时记录的纯 JVM 数据载体。
@@ -180,10 +179,8 @@ object WeeklyReadingAccumulator {
      */
     fun weekKeyFor(recordedAtEpochMs: Long, zoneOffsetMinutes: Int): String {
         val mondayDayIndex = mondayDayIndex(recordedAtEpochMs, zoneOffsetMinutes)
-        val mondayDate = LocalDate.ofEpochDay(mondayDayIndex)
-        val fields = WeekFields.ISO
-        val weekBasedYear = mondayDate.get(fields.weekBasedYear())
-        val weekOfYear = mondayDate.get(fields.weekOfWeekBasedYear())
+        // 口径替换：原 WeekFields.ISO 周序年 / 周序由纯整数 ISO 周键算法给出，不引日期库。
+        val (weekBasedYear, weekOfYear) = CivilDate.isoWeekKey(mondayDayIndex)
         return "%04d-W%02d".format(weekBasedYear, weekOfYear)
     }
 
