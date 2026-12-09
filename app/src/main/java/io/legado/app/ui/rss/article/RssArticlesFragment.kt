@@ -1,44 +1,41 @@
 package io.legado.app.ui.rss.article
 
-import android.content.res.Configuration
-import android.graphics.Rect
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.recyclerview.widget.DiffUtil
-import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
-import androidx.recyclerview.widget.StaggeredGridLayoutManager
-import io.legado.app.R
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
 import io.legado.app.base.VMBaseFragment
 import io.legado.app.constant.AppLog
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.RssArticle
-import io.legado.app.databinding.FragmentRssArticlesBinding
-import io.legado.app.databinding.ViewLoadMoreBinding
-import io.legado.app.lib.theme.accentColor
-import io.legado.app.lib.theme.primaryColor
 import io.legado.app.ui.rss.read.ReadRss
-import io.legado.app.ui.widget.recycler.LoadMoreView
-import io.legado.app.ui.widget.recycler.VerticalDivider
-import io.legado.app.utils.applyNavigationBarPadding
-import io.legado.app.utils.setEdgeEffectColor
-import io.legado.app.utils.viewbindingdelegate.viewBinding
+import io.legado.app.ui.rss.ink.RssTimelineShell
+import io.legado.app.utils.NetworkUtils
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 
-class RssArticlesFragment() : VMBaseFragment<RssArticlesViewModel>(R.layout.fragment_rss_articles),
-    BaseRssArticlesAdapter.CallBack {
+/**
+ * 文章列表（落文 Compose 时间轴壳宿主）。
+ *
+ * 拉取 / 入库链路原样保留：仍由 [RssArticlesViewModel.loadArticles] 经 `Rss.getArticles`
+ * 解析并写入 [appDb.rssArticleDao]，DB 流回填 Compose 时间轴；本类只替换旧 RecyclerView
+ * 与多版式适配器，不再按 articleStyle 切网格 / 瀑布流。
+ */
+class RssArticlesFragment() : VMBaseFragment<RssArticlesViewModel>(R.layout.fragment_rss_articles) {
 
     constructor(sortName: String, sortUrl: String, searchKey: String?) : this() {
         arguments = Bundle().apply {
@@ -47,133 +44,52 @@ class RssArticlesFragment() : VMBaseFragment<RssArticlesViewModel>(R.layout.frag
             putString("searchKey", searchKey)
         }
     }
-    private var isResumed = false
 
-    private val binding by viewBinding(FragmentRssArticlesBinding::bind)
     private val activityViewModel by activityViewModels<RssSortViewModel>()
     override val viewModel by viewModels<RssArticlesViewModel>()
-    private val isPreload by lazy { activityViewModel.rssSource?.preload ?: false }
-    private val orientation by lazy { resources.configuration.orientation }
-    private val adapter: BaseRssArticlesAdapter<*> by lazy {
-        when (activityViewModel.articleStyle) {
-            1 -> RssArticlesAdapter1(requireContext(), this@RssArticlesFragment)
-            2 -> RssArticlesAdapter2(requireContext(), this@RssArticlesFragment)
-            4 -> RssArticlesAdapter4(requireContext(), this@RssArticlesFragment)
-            3 -> RssArticlesAdapter3(requireContext(), this@RssArticlesFragment)
-            else -> RssArticlesAdapter(requireContext(), this@RssArticlesFragment)
-        }
-    }
-    private val loadMoreView: LoadMoreView by lazy {
-        LoadMoreView(requireContext())
-    }
+
+    private val articlesState = mutableStateListOf<RssArticle>()
+    private var errorState by mutableStateOf<String?>(null)
+    private var offline by mutableStateOf(false)
+    private var loading by mutableStateOf(false)
+
     private var articlesFlowJob: Job? = null
-    override val isGridLayout: Boolean
-        get() = activityViewModel.articleStyle == 2
     private var fullRefresh = true
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        val composeView = ComposeView(requireContext())
+        composeView.setContent {
+            RssTimelineShell(
+                articles = articlesState,
+                loading = loading,
+                errorMessage = errorState,
+                offline = offline,
+                sourceName = activityViewModel.sourceName,
+                onRead = { article -> readRss(article) },
+                onRetry = { loadArticles() },
+            )
+        }
+        return composeView
+    }
 
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
         viewModel.init(arguments)
-        initView()
         initData()
-    }
-
-    private fun initView() = binding.run {
-        refreshLayout.setColorSchemeColors(accentColor)
-        recyclerView.setEdgeEffectColor(primaryColor)
-        recyclerView.applyNavigationBarPadding()
-        loadMoreView.setOnClickListener {
-            if (!loadMoreView.isLoading) {
-                val result = viewModel.loadResultLiveData.value
-                if (result == null || viewModel.isLatestResult(result)) {
-                    when (result) {
-                        is RssArticlesLoadResult.Error -> when (result.retryTarget) {
-                            RssRetryTarget.Refresh -> retryRefresh(result)
-                            RssRetryTarget.NextPage -> scrollToBottom(true)
-                        }
-                        else -> scrollToBottom(true)
-                    }
+        // 预加载 / 首屏刷新口径与旧版一致：预载源直接拉取，否则可见时触发一次刷新。
+        if (activityViewModel.rssSource?.preload == true) {
+            loadArticles()
+        } else {
+            viewLifecycleOwner.lifecycleScope.launch {
+                repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                    loadArticles()
+                    this@launch.cancel()
                 }
             }
         }
-        val layoutManager = when (activityViewModel.articleStyle) {
-            3 -> {
-                recyclerView.setPadding(20, 0, 20, 0)
-                recyclerView.addItemDecoration(object : RecyclerView.ItemDecoration() {
-                    override fun getItemOffsets(
-                        outRect: Rect,
-                        view: View,
-                        parent: RecyclerView,
-                        state: RecyclerView.State
-                    ) {
-                        outRect.set(20,30,20,30)
-                    }
-                })
-                recyclerView.itemAnimator = null
-                if (orientation == Configuration.ORIENTATION_LANDSCAPE) { //横屏三列
-                    StaggeredGridLayoutManager(3, StaggeredGridLayoutManager.VERTICAL)
-                } else {
-                    StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL)
-                }
-            }
-            2 -> {
-                recyclerView.setPadding(8, 0, 8, 0)
-                GridLayoutManager(requireContext(), 2)
-            }
-            4 -> {
-                recyclerView.setPadding(4, 0, 4, 0)
-                GridLayoutManager(requireContext(), 3)
-            }
-            else -> {
-                recyclerView.addItemDecoration(VerticalDivider(requireContext()))
-                LinearLayoutManager(requireContext())
-            }
-        }
-        recyclerView.layoutManager = layoutManager
-        recyclerView.adapter = adapter
-        adapter.addFooterView {
-            ViewLoadMoreBinding.bind(loadMoreView)
-        }
-        refreshLayout.setOnRefreshListener {
-            if (!loadArticles()) {
-                refreshLayout.isRefreshing = false
-            }
-        }
-        recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                super.onScrolled(recyclerView, dx, dy)
-                if (!recyclerView.canScrollVertically(1)) {
-                    scrollToBottom()
-                    return
-                }
-                if (layoutManager is StaggeredGridLayoutManager) {
-                    val visibleItemCount = layoutManager.childCount
-                    val totalItemCount = layoutManager.itemCount
-                    val firstVisibleItemPositions = layoutManager.findFirstVisibleItemPositions(null)
-                    val firstVisibleItemPosition = firstVisibleItemPositions?.minOrNull() ?: 0
-                    if (isPreload  && (visibleItemCount + firstVisibleItemPosition) >= (totalItemCount - 5)) {
-                        scrollToBottom()
-                    }
-                }
-            }
-        })
-        if (isPreload) {
-            refreshLayout.post {
-                refreshLayout.isRefreshing = true
-                if (!loadArticles()) {
-                    refreshLayout.isRefreshing = false
-                }
-            }
-            return@run
-        }
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                refreshLayout.isRefreshing = true
-                if (!loadArticles()) {
-                    refreshLayout.isRefreshing = false
-                }
-                this@launch.cancel()
-            }
-        } //只刷新可见页面,非预加载时使用
     }
 
     private fun initData() {
@@ -184,98 +100,41 @@ class RssArticlesFragment() : VMBaseFragment<RssArticlesViewModel>(R.layout.frag
                 .catch {
                     AppLog.put("订阅文章界面获取数据失败\n${it.localizedMessage}", it)
                 }.flowOn(IO).collect { newList ->
-                    if (!isResumed || fullRefresh || newList.isEmpty()) {
-                        adapter.setItems(newList)
+                    if (!fullRefresh || newList.isEmpty()) {
+                        articlesState.clear()
+                        articlesState.addAll(newList)
                     } else {
-                        //用DiffUtil只对差异数据进行更新
-                        //注意RecyclerView的复用机制,切换标签时采用差异化更新会报ViewHolder的状态管理混乱
-                        adapter.setItems(newList, object : DiffUtil.ItemCallback<RssArticle>() {
-                            override fun areItemsTheSame(
-                                oldItem: RssArticle, newItem: RssArticle
-                            ): Boolean {
-                                return oldItem.link == newItem.link
-                            }
-
-                            override fun areContentsTheSame(
-                                oldItem: RssArticle, newItem: RssArticle
-                            ): Boolean {
-                                return oldItem.title == newItem.title && oldItem.image == newItem.image && oldItem.read == newItem.read
-                            }
-
-                            override fun getChangePayload(
-                                oldItem: RssArticle, newItem: RssArticle
-                            ): Any? {
-                                return if (oldItem.image != newItem.image) { null }
-                                else if (oldItem.read != newItem.read) { "read" }
-                                else if (oldItem.title != newItem.title) { "title" }
-                                else { null }
-                            }
-                        }, true)
+                        articlesState.clear()
+                        articlesState.addAll(newList)
                     }
-                    delay(200) // 200毫秒防抖
                 }
         }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        isResumed = true
-        adapter.upResumed(isResumed)
-    }
-
-    override fun onPause() {
-        isResumed = false
-        adapter.upResumed(isResumed)
-        super.onPause()
     }
 
     private fun loadArticles(): Boolean {
         val rssSource = activityViewModel.rssSource ?: return false
         if (!viewModel.loadArticles(rssSource)) return false
         fullRefresh = true
+        loading = true
         return true
-    }
-
-    private fun retryRefresh(error: RssArticlesLoadResult.Error) {
-        loadMoreView.hasMore()
-        if (!loadArticles() && viewModel.isLatestResult(error)) {
-            loadMoreView.error(error.message)
-        }
-    }
-
-    private fun scrollToBottom(forceLoad: Boolean = false) {
-        if (viewModel.isLoading) return
-        fullRefresh = false
-        if ((loadMoreView.hasMore && adapter.getActualItemCount() > 0) || forceLoad) {
-            loadMoreView.hasMore()
-            val rssSource = activityViewModel.rssSource
-            if (rssSource == null || !viewModel.loadMore(rssSource)) {
-                loadMoreView.stopLoad()
-            }
-        }
     }
 
     override fun observeLiveBus() {
         viewModel.loadResultLiveData.observe(viewLifecycleOwner) { result ->
-            if (viewModel.isLatestResult(result)) {
-                binding.refreshLayout.isRefreshing = false
-                when (result) {
-                    is RssArticlesLoadResult.Success -> {
-                        if (result.hasMore) {
-                            loadMoreView.hasMore()
-                            loadMoreView.stopLoad()
-                        } else {
-                            loadMoreView.noMore()
-                        }
-                    }
-                    is RssArticlesLoadResult.Error -> loadMoreView.error(result.message)
+            if (!viewModel.isLatestResult(result)) return@observe
+            loading = false
+            when (result) {
+                is RssArticlesLoadResult.Success -> errorState = null
+                is RssArticlesLoadResult.Error -> {
+                    errorState = result.message
+                    AppLog.put("rss获取内容失败", Throwable(result.message))
                 }
             }
         }
     }
 
-    override fun readRss(rssArticle: RssArticle) {
-        fullRefresh = false //read会触发数据库更新,此时进行差异化更新
+    private fun readRss(rssArticle: RssArticle) {
+        fullRefresh = false // 阅读会触发数据库更新，回填走整表替换口径
         ReadRss.readRss(this, rssArticle, activityViewModel.rssSource)
     }
 }

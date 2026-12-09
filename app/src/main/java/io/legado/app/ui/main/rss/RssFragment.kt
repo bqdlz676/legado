@@ -1,25 +1,25 @@
 package io.legado.app.ui.main.rss
 
 import android.os.Bundle
-import android.view.Menu
-import android.view.MenuItem
-import android.view.SubMenu
+import android.view.LayoutInflater
 import android.view.View
-import androidx.appcompat.widget.SearchView
+import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
 import io.legado.app.R
 import io.legado.app.base.VMBaseFragment
 import io.legado.app.constant.AppLog
 import io.legado.app.data.AppDatabase
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.RssSource
-import io.legado.app.databinding.FragmentRssBinding
-import io.legado.app.databinding.ItemRssBinding
 import io.legado.app.lib.dialogs.alert
-import io.legado.app.lib.theme.primaryColor
-import io.legado.app.lib.theme.primaryTextColor
+import io.legado.app.lib.dialogs.selector
 import io.legado.app.ui.main.MainFragmentInterface
 import io.legado.app.ui.rss.article.ReadRecordDialog
 import io.legado.app.ui.rss.article.RssSortActivity
@@ -28,27 +28,27 @@ import io.legado.app.ui.rss.read.ReadRssActivity
 import io.legado.app.ui.rss.source.edit.RssSourceEditActivity
 import io.legado.app.ui.rss.source.manage.RssSourceActivity
 import io.legado.app.ui.rss.subscription.RuleSubActivity
-import io.legado.app.utils.applyTint
+import io.legado.app.ui.login.SourceLoginActivity
+import io.legado.app.utils.NetworkUtils
 import io.legado.app.utils.flowWithLifecycleAndDatabaseChange
 import io.legado.app.utils.openUrl
-import io.legado.app.utils.setEdgeEffectColor
 import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.startActivity
-import io.legado.app.utils.transaction
-import io.legado.app.utils.viewbindingdelegate.viewBinding
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
-import io.legado.app.ui.login.SourceLoginActivity
 
 /**
- * 订阅界面
+ * 订阅界面（落文 Compose 新壳宿主）。
+ *
+ * 抓取 / 解析 / 入库链路原样保留：订阅源流仍走 [appDb.rssSourceDao]，打开源仍按
+ * singleUrl / startHtml 分流到 [ReadRssActivity] 或 [RssSortActivity]；本类只把旧
+ * RecyclerView 视图换成 Compose 书卷列表，行动菜单回调仍交 ViewModel。
  */
-class RssFragment() : VMBaseFragment<RssViewModel>(R.layout.fragment_rss), MainFragmentInterface,
-    RssAdapter.CallBack {
+class RssFragment() : VMBaseFragment<RssViewModel>(R.layout.fragment_rss), MainFragmentInterface {
 
     constructor(position: Int) : this() {
         val bundle = Bundle()
@@ -58,85 +58,43 @@ class RssFragment() : VMBaseFragment<RssViewModel>(R.layout.fragment_rss), MainF
 
     override val position: Int? get() = arguments?.getInt("position")
 
-    private val binding by viewBinding(FragmentRssBinding::bind)
     override val viewModel by viewModels<RssViewModel>()
-    private val adapter by lazy {
-        RssAdapter(requireContext(), this, this, viewLifecycleOwner.lifecycle)
-    }
-    private val searchView: SearchView by lazy {
-        binding.titleBar.findViewById(R.id.search_view)
-    }
+
+    // Compose 列表状态：宿主收集源流后回填，壳内不复制第二份数据真值。
+    private val sourcesState = mutableStateListOf<RssSource>()
+    private var errorState by mutableStateOf<String?>(null)
+    private var offline by mutableStateOf(false)
+
     private var groupsFlowJob: Job? = null
     private var rssFlowJob: Job? = null
     private val groups = linkedSetOf<String>()
-    private var groupsMenu: SubMenu? = null
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        // 旧 binding 布局不再承载视图；改挂 ComposeView，setContent 进书卷壳。
+        val composeView = ComposeView(requireContext())
+        composeView.setContent {
+            io.legado.app.ui.main.rss.ink.RssSubscriptionShell(
+                sources = sourcesState,
+                loading = false,
+                errorMessage = errorState,
+                offline = offline,
+                onOpenRuleSub = { startActivity<RuleSubActivity>() },
+                onOpen = ::openRss,
+                onOverflow = ::showSourceMenu,
+                onRetry = { upRssFlowJob() },
+                onQueryChange = { upRssFlowJob(it) },
+            )
+        }
+        return composeView
+    }
 
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
-        setSupportToolbar(binding.titleBar.toolbar)
-        initSearchView()
-        initRecyclerView()
         initGroupData()
         upRssFlowJob()
-    }
-
-    override fun onCompatCreateOptionsMenu(menu: Menu) {
-        menuInflater.inflate(R.menu.main_rss, menu)
-        groupsMenu = menu.findItem(R.id.menu_group)?.subMenu
-        upGroupsMenu()
-    }
-
-    override fun onCompatOptionsItemSelected(item: MenuItem) {
-        super.onCompatOptionsItemSelected(item)
-        when (item.itemId) {
-            R.id.menu_read_record -> showDialogFragment<ReadRecordDialog>()
-            R.id.menu_rss_config -> startActivity<RssSourceActivity>()
-            R.id.menu_rss_star -> startActivity<RssFavoritesActivity>()
-            else -> if (item.groupId == R.id.menu_group_text) {
-                searchView.setQuery("group:${item.title}", true)
-            }
-        }
-    }
-
-    override fun onPause() {
-        super.onPause()
-        searchView.clearFocus()
-    }
-
-    private fun upGroupsMenu() = groupsMenu?.transaction { subMenu ->
-        subMenu.removeGroup(R.id.menu_group_text)
-        groups.forEach {
-            subMenu.add(R.id.menu_group_text, Menu.NONE, Menu.NONE, it)
-        }
-    }
-
-    private fun initSearchView() {
-        searchView.applyTint(primaryTextColor)
-        searchView.isSubmitButtonEnabled = true
-        searchView.queryHint = getString(R.string.rss)
-        searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
-            override fun onQueryTextSubmit(query: String?): Boolean {
-                return false
-            }
-
-            override fun onQueryTextChange(newText: String?): Boolean {
-                upRssFlowJob(newText)
-                return false
-            }
-        })
-    }
-
-    private fun initRecyclerView() {
-        binding.recyclerView.setEdgeEffectColor(primaryColor)
-        binding.recyclerView.adapter = adapter
-        adapter.addHeaderView {
-            ItemRssBinding.inflate(layoutInflater, it, false).apply {
-                tvName.setText(R.string.rule_subscription)
-                ivIcon.setImageResource(R.drawable.image_legado)
-                root.setOnClickListener {
-                    startActivity<RuleSubActivity>()
-                }
-            }
-        }
     }
 
     private fun initGroupData() {
@@ -151,35 +109,52 @@ class RssFragment() : VMBaseFragment<RssViewModel>(R.layout.fragment_rss), MainF
             ).conflate().collect {
                 groups.clear()
                 groups.addAll(it)
-                upGroupsMenu()
             }
         }
     }
 
     private fun upRssFlowJob(searchKey: String? = null) {
+        offline = !NetworkUtils.isAvailable()
         rssFlowJob?.cancel()
         rssFlowJob = viewLifecycleOwner.lifecycleScope.launch {
-            when {
+            val flow = when {
                 searchKey.isNullOrEmpty() -> appDb.rssSourceDao.flowEnabled()
                 searchKey.startsWith("group:") -> {
                     val key = searchKey.substringAfter("group:")
                     appDb.rssSourceDao.flowEnabledByGroup(key)
                 }
-
                 else -> appDb.rssSourceDao.flowEnabled(searchKey)
-            }.flowWithLifecycleAndDatabaseChange(
+            }
+            flow.flowWithLifecycleAndDatabaseChange(
                 viewLifecycleOwner.lifecycle,
                 Lifecycle.State.RESUMED,
                 AppDatabase.RSS_SOURCE_TABLE_NAME
             ).catch {
+                errorState = it.localizedMessage
                 AppLog.put("订阅界面更新数据出错", it)
-            }.flowOn(IO).collect {
-                adapter.setItems(it)
+            }.flowOn(IO).conflate().collect { list ->
+                errorState = null
+                sourcesState.clear()
+                sourcesState.addAll(list)
             }
         }
     }
 
-    override fun openRss(rssSource: RssSource) {
+    /** 行动菜单：selector 列出 编辑 / 置顶 / 登录 / 停用 / 删除，按序号回调旧 ViewModel 链路。 */
+    private fun showSourceMenu(rssSource: RssSource) {
+        val labels = listOf("编辑", "置顶", "登录", "停用", "删除")
+        requireContext().selector(rssSource.sourceName, labels) { _, index ->
+            when (index) {
+                0 -> edit(rssSource)
+                1 -> toTop(rssSource)
+                2 -> login(rssSource)
+                3 -> disable(rssSource)
+                4 -> del(rssSource)
+            }
+        }
+    }
+
+    private fun openRss(rssSource: RssSource) {
         if (rssSource.singleUrl) {
             viewModel.getSingleUrl(rssSource) { url ->
                 if (url.startsWith("http", true)) {
@@ -211,24 +186,24 @@ class RssFragment() : VMBaseFragment<RssViewModel>(R.layout.fragment_rss), MainF
         }
     }
 
-    override fun toTop(rssSource: RssSource) {
+    private fun toTop(rssSource: RssSource) {
         viewModel.topSource(rssSource)
     }
 
-    override fun login(rssSource: RssSource) {
+    private fun login(rssSource: RssSource) {
         startActivity<SourceLoginActivity> {
             putExtra("type", "rssSource")
             putExtra("key", rssSource.sourceUrl)
         }
     }
 
-    override fun edit(rssSource: RssSource) {
+    private fun edit(rssSource: RssSource) {
         startActivity<RssSourceEditActivity> {
             putExtra("sourceUrl", rssSource.sourceUrl)
         }
     }
 
-    override fun del(rssSource: RssSource) {
+    private fun del(rssSource: RssSource) {
         alert(R.string.draw) {
             setMessage(getString(R.string.sure_del) + "\n" + rssSource.sourceName)
             noButton()
@@ -238,7 +213,22 @@ class RssFragment() : VMBaseFragment<RssViewModel>(R.layout.fragment_rss), MainF
         }
     }
 
-    override fun disable(rssSource: RssSource) {
+    private fun disable(rssSource: RssSource) {
         viewModel.disable(rssSource)
+    }
+
+    // 收藏入口：主壳菜单通道调用，跳转收藏夹页。
+    fun openFavorites() {
+        startActivity<RssFavoritesActivity>()
+    }
+
+    // 阅读记录入口；旧 ReadRecordDialog 逻辑保留。
+    fun openReadRecord() {
+        showDialogFragment<ReadRecordDialog>()
+    }
+
+    // 源管理入口：主壳菜单调用。
+    fun openSourceManage() {
+        startActivity<RssSourceActivity>()
     }
 }

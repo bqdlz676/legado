@@ -7,10 +7,12 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.os.Build
 import android.os.Bundle
+import android.view.FrameLayout
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.textclassifier.TextClassifier
 import android.webkit.WebResourceRequest
@@ -26,9 +28,9 @@ import androidx.media3.common.util.UnstableApi
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.LinearSmoothScroller
 import androidx.recyclerview.widget.RecyclerView
+import androidx.compose.ui.platform.ComposeView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.RequestOptions
-import com.shuyu.gsyvideoplayer.listener.GSYSampleCallBack
 import io.legado.app.R
 import io.legado.app.base.VMBaseActivity
 import io.legado.app.constant.BookType
@@ -66,6 +68,8 @@ import io.legado.app.ui.login.SourceLoginActivity
 import io.legado.app.ui.rss.favorites.RssFavoritesDialog
 import io.legado.app.ui.rss.source.edit.RssSourceEditActivity
 import io.legado.app.ui.video.config.SettingsDialog
+import io.legado.app.ui.video.ink.VideoControllerBridge
+import io.legado.app.ui.video.ink.VideoInkShell
 import io.legado.app.ui.widget.dialog.PhotoDialog
 import io.legado.app.ui.widget.text.ScrollTextView
 import io.legado.app.utils.StartActivityContract
@@ -100,6 +104,9 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
     override val binding by viewBinding(ActivityVideoPlayerBinding::inflate)
     override val viewModel by viewModels<VideoPlayerViewModel>()
     private val playerView: VideoPlayer by lazy { binding.playerView }
+
+    // Compose 新壳桥接：壳层所有播放动作经它落到 gsy 内核，内核播放链路不在 ui/video/ink 改动。
+    private val bridge by lazy { VideoControllerBridge(this) }
     private var starMenuItem: MenuItem? = null
     private var isIntroTextViewAttached = false
     private val introTextView by lazy {
@@ -223,6 +230,7 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
             binding.titleBar.title = VideoPlay.videoTitle
         }
         setupPlayerView()
+        attachInkShell()
         initView()
         upView()
         onBackPressedDispatcher.addCallback(this) {
@@ -592,42 +600,94 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
         playerView.isNeedOrientationUtils = false //关闭自带的屏幕方向控制
         playerView.fullscreenButton.setOnClickListener { toggleFullScreen() }
         playerView.setBackFromFullScreenListener { toggleFullScreen() }
-        playerView.setVideoAllCallBack(object : GSYSampleCallBack() {
-            @SuppressLint("SourceLockedOrientationActivity")
-            override fun onPrepared(url: String?, vararg objects: Any?) {
-                super.onPrepared(url, *objects)
-                playerView.post {
-                    val player = playerView.getCurrentPlayer()
-                    if (VideoPlay.lockCurScreen &&  !player.getLockCurScreen()) {
-                        player.lockTouchLogic()
-                    }
-                    //根据实际视频比例再次调整
-                    val videoWidth = playerView.currentVideoWidth
-                    val videoHeight = playerView.currentVideoHeight
-                    if (videoWidth > 0 && videoHeight > 0) {
-                        val layoutParams = playerView.layoutParams
-                        val parentWidth = playerView.width
-                        val aspectRatio = videoHeight.toFloat() / videoWidth.toFloat()
-                        val isPortraitVideo = if (aspectRatio > 1.2) true else false
-                        VideoPlay.isPortraitVideo = isPortraitVideo
-                        if (isFullScreen && isPortraitVideo) {
-                            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT //提前进入了全屏，并且默认横屏了，纠正回来
-                            return@post
-                        }
-                        if (VideoPlay.startFull && VideoPlay.autoPlay && !isFullScreen) {
-                            toggleFullScreen()
-                            return@post
-                        }
-                        val height = (parentWidth * aspectRatio).toInt()
-                        val displayMetrics = resources.displayMetrics
-                        val screenHeight = displayMetrics.heightPixels
-                        //高度不超过一半屏幕
-                        layoutParams.height = if (height < screenHeight / 2) height else screenHeight / 2
-                        playerView.layoutParams = layoutParams
-                    }
-                }
+        // 全局回调已迁到桥接层 [VideoControllerBridge.attach]；prepared 后的锁屏 / 比例校正见 applyPreparedAdjustment。
+    }
+
+    /**
+     * 包一层 FrameLayout 并在其上叠 Compose 新壳；内核视图保持原布局参数不动。
+     * 为什么叠层而非替换布局：gsy 内核 surface 仍由 playerView 承载，壳层只接管控制与手势，
+     * 视频表面 / 弹幕 / 缓冲视图不进 Compose 树。
+     */
+    private fun attachInkShell() {
+        val parent = playerView.parent as? ViewGroup ?: return
+        val index = parent.indexOfChild(playerView)
+        val wrapper = FrameLayout(this)
+        parent.removeView(playerView)
+        parent.addView(wrapper, index, playerView.layoutParams)
+        wrapper.addView(
+            playerView,
+            FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT),
+        )
+        val composeView = ComposeView(this)
+        wrapper.addView(
+            composeView,
+            FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT),
+        )
+        composeView.setContent {
+            VideoInkShell(
+                bridge = bridge,
+                title = VideoPlay.videoTitle ?: "",
+                onBack = { if (isFullScreen) toggleFullScreen() else finish() },
+                onOpenChapter = {
+                    VideoPlay.book?.bookUrl?.let { tocActivityResult.launch(it) }
+                },
+                qualities = emptyList(),
+                onQualityPick = { /* 内核未暴露清晰度轨道，预留占位 */ },
+            )
+        }
+        bridge.onToggleFullscreen = { toggleFullScreen() }
+        bridge.attach(playerView) { applyPreparedAdjustment() }
+        hideLegacyControls()
+    }
+
+    /** prepared 后原逻辑：按内核真实分辨率校正锁屏标记与视图高度；时机不能提前，宽高此时才回拿到。 */
+    @SuppressLint("SourceLockedOrientationActivity")
+    private fun applyPreparedAdjustment() {
+        playerView.post {
+            val player = playerView.getCurrentPlayer()
+            if (VideoPlay.lockCurScreen && !player.getLockCurScreen()) {
+                player.lockTouchLogic()
             }
-        })
+            //根据实际视频比例再次调整
+            val videoWidth = playerView.currentVideoWidth
+            val videoHeight = playerView.currentVideoHeight
+            if (videoWidth > 0 && videoHeight > 0) {
+                val layoutParams = playerView.layoutParams
+                val parentWidth = playerView.width
+                val aspectRatio = videoHeight.toFloat() / videoWidth.toFloat()
+                val isPortraitVideo = aspectRatio > 1.2
+                VideoPlay.isPortraitVideo = isPortraitVideo
+                if (isFullScreen && isPortraitVideo) {
+                    requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT //提前进入了全屏，并且默认横屏了，纠正回来
+                    return@post
+                }
+                if (VideoPlay.startFull && VideoPlay.autoPlay && !isFullScreen) {
+                    toggleFullScreen()
+                    return@post
+                }
+                val height = (parentWidth * aspectRatio).toInt()
+                val displayMetrics = resources.displayMetrics
+                val screenHeight = displayMetrics.heightPixels
+                //高度不超过一半屏幕
+                layoutParams.height = if (height < screenHeight / 2) height else screenHeight / 2
+                playerView.layoutParams = layoutParams
+            }
+        }
+    }
+
+    /**
+     * 收起内核自带的旧控制器控件（底栏 / 起始钮 / 全屏钮 / 倍速 / 选集 / 时间文案 / 浮层提示等）。
+     * 保留 surface_container、弹幕视图、缓冲圈、封面图；旧 View 代码随壳层上线弃用，不删内核资源。
+     */
+    private fun hideLegacyControls() {
+        val legacyIds = listOf(
+            R.id.layout_bottom, R.id.start, R.id.fullscreen, R.id.playback_speed,
+            R.id.episode_list, R.id.next, R.id.current, R.id.total, R.id.tip_view,
+            R.id.back_tiny, R.id.bottom_progressbar, R.id.preview_layout,
+        )
+        legacyIds.forEach { id ->
+            playerView.findViewById<View>(id)?.visibility = View.GONE
+        }
     }
 
     override fun onCompatCreateOptionsMenu(menu: Menu): Boolean {

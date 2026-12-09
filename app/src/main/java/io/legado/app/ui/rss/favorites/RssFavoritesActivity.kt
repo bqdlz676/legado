@@ -16,7 +16,6 @@ import io.legado.app.constant.AppLog
 import io.legado.app.data.appDb
 import io.legado.app.databinding.ActivityRssFavoritesBinding
 import io.legado.app.lib.dialogs.alert
-import io.legado.app.lib.theme.accentColor
 import io.legado.app.utils.gone
 import io.legado.app.utils.viewbindingdelegate.viewBinding
 import io.legado.app.utils.visible
@@ -28,7 +27,10 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 
 /**
- * 收藏夹
+ * 收藏夹（壳容器）。
+ *
+ * 分组页签 + 收藏条目由 [RssFavoritesFragment] 的 Compose 列表壳承载；本 Activity 只保留
+ * 分组流、按组切换与删除分组 / 清空收藏的库操作，视图层旧 ViewPager 仅作容器。
  */
 class RssFavoritesActivity : BaseActivity<ActivityRssFavoritesBinding>() {
 
@@ -78,10 +80,8 @@ class RssFavoritesActivity : BaseActivity<ActivityRssFavoritesBinding>() {
             }
 
             override fun onPageScrollStateChanged(state: Int) {}
-
         })
         binding.tabLayout.setupWithViewPager(binding.viewPager)
-        binding.tabLayout.setSelectedTabIndicatorColor(accentColor)
     }
 
     override fun onCompatCreateOptionsMenu(menu: Menu): Boolean {
@@ -179,6 +179,5 @@ class RssFavoritesActivity : BaseActivity<ActivityRssFavoritesBinding>() {
         override fun getCount(): Int {
             return groupList.size
         }
-
     }
 }
