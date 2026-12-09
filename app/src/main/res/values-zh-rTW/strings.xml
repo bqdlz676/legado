@@ -1069,9 +1069,4 @@
     <string name="ttsvoice_label_chosen">已選音色</string>
     <string name="ttsvoice_label_gender">性別</string>
     <string name="ttsvoice_label_language">語種</string>
-    <string name="backup_destination_summary">備份去向：本地或 WebDAV</string>
-    <string name="backup_local_only">僅本地</string>
-    <string name="backup_local_webdav">本地 / WebDAV</string>
-    <string name="auto_backup_interval_days">自動備份間隔（天）</string>
-
 </resources>
