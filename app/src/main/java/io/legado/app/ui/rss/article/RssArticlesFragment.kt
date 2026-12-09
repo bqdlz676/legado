@@ -112,7 +112,10 @@ class RssArticlesFragment() : VMBaseFragment<RssArticlesViewModel>(R.layout.frag
     }
 
     private fun loadArticles(): Boolean {
+        // 离线判断接既有 NetworkUtils：断网时不发网络请求，缓存条目仍由 DAO 流回填，壳层走离线兜底画面。
+        offline = !NetworkUtils.isAvailable()
         val rssSource = activityViewModel.rssSource ?: return false
+        if (offline) return true
         if (!viewModel.loadArticles(rssSource)) return false
         fullRefresh = true
         loading = true

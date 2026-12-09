@@ -75,6 +75,37 @@ object ReadRss {
         readNoHtml(fragment, rssArticle, rssSource, type)
     }
 
+    /**
+     * 以 Activity 上下文打开文章：分流口径与 fragment 重载一致；生命周期作用域取
+     * activity.lifecycleScope，供收藏夹 / 列表壳等非 Fragment 宿主调用。
+     */
+    fun readRss(activity: AppCompatActivity, rssArticle: RssArticle, rssSource: RssSource? = null) {
+        val rssReadRecord = rssArticle.toRecord()
+        if (AppConfig.enableRssReadRecord) {
+            appDb.rssReadRecordDao.insertRecord(rssReadRecord)
+        }
+        val type = rssArticle.type
+        if (type == 0) {
+            ReadRssActivity.start(
+                activity,
+                rssArticle.origin,
+                rssArticle.title,
+                link = rssArticle.link,
+                sort = rssArticle.sort
+            )
+            return
+        }
+        if (type == 2) {
+            activity.startActivity<VideoPlayerActivity> {
+                putExtra("sourceKey", rssArticle.origin)
+                putExtra("sourceType", SourceType.rss)
+                putExtra("record", rssArticle.link)
+            }
+            return
+        }
+        readNoHtml(activity, rssArticle, rssSource, type)
+    }
+
     private fun readNoHtml(fragment: Fragment, rssArticle: RssArticle, rssSource: RssSource? = null, type: Int) {
         val rssSource = rssSource ?: appDb.rssSourceDao.getByKey(rssArticle.origin)
         rssSource?.let { s ->
@@ -92,6 +123,31 @@ object ReadRss {
                         val url = NetworkUtils.getAbsoluteURL(rssArticle.link, body)
                         when (type) {
                             1 -> fragment.showDialogFragment(PhotoDialog(url))
+                        }
+                    }.onError {
+                        AppLog.put("加载为链接的正文失败", it, true)
+                    }
+            }
+        }
+    }
+
+    private fun readNoHtml(activity: AppCompatActivity, rssArticle: RssArticle, rssSource: RssSource? = null, type: Int) {
+        val rssSource = rssSource ?: appDb.rssSourceDao.getByKey(rssArticle.origin)
+        rssSource?.let { s ->
+            val ruleContent = s.ruleContent
+            if (ruleContent.isNullOrBlank()) {
+                when (type) {
+                    1 -> activity.showDialogFragment(PhotoDialog(rssArticle.link))
+                }
+            } else {
+                Rss.getContent(activity.lifecycleScope, rssArticle, ruleContent, s)
+                    .onSuccess(IO) { body ->
+                        if (body.isBlank()) {
+                            throw ContentEmptyException("正文为空")
+                        }
+                        val url = NetworkUtils.getAbsoluteURL(rssArticle.link, body)
+                        when (type) {
+                            1 -> activity.showDialogFragment(PhotoDialog(url))
                         }
                     }.onError {
                         AppLog.put("加载为链接的正文失败", it, true)

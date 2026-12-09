@@ -3,143 +3,117 @@
 package io.legado.app.ui.rss.favorites
 
 import android.os.Bundle
-import android.view.Menu
-import android.view.MenuItem
-import android.view.SubMenu
-import androidx.fragment.app.Fragment
-import androidx.fragment.app.FragmentStatePagerAdapter
+import androidx.activity.compose.setContent
+import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import androidx.viewpager.widget.ViewPager
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import io.legado.app.R
-import io.legado.app.base.BaseActivity
 import io.legado.app.constant.AppLog
 import io.legado.app.data.appDb
-import io.legado.app.databinding.ActivityRssFavoritesBinding
+import io.legado.app.data.entities.RssStar
 import io.legado.app.lib.dialogs.alert
-import io.legado.app.utils.gone
-import io.legado.app.utils.viewbindingdelegate.viewBinding
-import io.legado.app.utils.visible
+import io.legado.app.ui.rss.favorites.ink.RssFavoritesShell
+import io.legado.app.ui.rss.read.ReadRss
+import io.legado.app.utils.NetworkUtils
 import kotlinx.coroutines.Dispatchers.IO
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 
 /**
- * 收藏夹（壳容器）。
+ * 收藏夹（落文 Compose 壳宿主）。
  *
- * 分组页签 + 收藏条目由 [RssFavoritesFragment] 的 Compose 列表壳承载；本 Activity 只保留
- * 分组流、按组切换与删除分组 / 清空收藏的库操作，视图层旧 ViewPager 仅作容器。
+ * 分组流 / 收藏条目流 / 删除分组 / 清空收藏的库操作原样保留，仍直接走 `rssStarDao`；本类只把
+ * 旧 ViewPager + TabLayout 容器换成 Compose 壳（分组 chips + 书卷条目 + 离线 / 失败兜底）。
  */
-class RssFavoritesActivity : BaseActivity<ActivityRssFavoritesBinding>() {
+class RssFavoritesActivity : AppCompatActivity() {
 
-    override val binding by viewBinding(ActivityRssFavoritesBinding::inflate)
-    private val adapter by lazy { TabFragmentPageAdapter() }
-    private var groupList = mutableListOf<String>()
-    private var groupsMenu: SubMenu? = null
-    private var currentGroup = ""
+    private val groupList = mutableStateListOf<String>()
+    private var currentGroup by mutableStateOf("")
+    private val starsState = mutableStateListOf<RssStar>()
+    private var offline by mutableStateOf(false)
+    private var errorState by mutableStateOf<String?>(null)
 
-    override fun onActivityCreated(savedInstanceState: Bundle?) {
-        initView()
-        upFragments()
-    }
+    private var starsJob: Job? = null
 
-    override fun onResume() {
-        super.onResume()
-        //从ReadRssActivity退出时，判断是否需要重新定位tabLayout选中项
-        if (currentGroup.isNotEmpty() && groupList.isNotEmpty()) {
-            var item = groupList.indexOf(currentGroup)
-            val currentItem = binding.viewPager.currentItem
-            //如果坐标没有变化，则结束
-            if (item == currentItem) {
-                return
-            }
-            if (item == -1) {
-                item = currentItem
-            }
-            lifecycleScope.launch {
-                delay(100)
-                binding.tabLayout.getTabAt(item)?.select()
-            }
-        }
-    }
-
-    private fun initView() {
-        binding.viewPager.adapter = adapter
-        binding.viewPager.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
-            override fun onPageScrolled(
-                position: Int,
-                positionOffset: Float,
-                positionOffsetPixels: Int
-            ) {
-            }
-
-            override fun onPageSelected(position: Int) {
-                currentGroup = groupList[position]
-            }
-
-            override fun onPageScrollStateChanged(state: Int) {}
-        })
-        binding.tabLayout.setupWithViewPager(binding.viewPager)
-    }
-
-    override fun onCompatCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.rss_favorites, menu)
-        groupsMenu = menu.findItem(R.id.menu_group)?.subMenu
-        upGroupsMenu()
-        return super.onCompatCreateOptionsMenu(menu)
-    }
-
-    private fun upGroupsMenu() = groupsMenu?.let { subMenu ->
-        subMenu.removeGroup(R.id.menu_group)
-        groupList.forEachIndexed { index, it ->
-            subMenu.add(R.id.menu_group, Menu.NONE, index, it)
-        }
-    }
-
-    override fun onCompatOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.groupId == R.id.menu_group) {
-            binding.viewPager.setCurrentItem(item.order)
-        } else {
-            when (item.itemId) {
-                R.id.menu_del_group -> deleteGroup()
-                R.id.menu_del_all -> deleteAll()
-            }
-        }
-        return super.onCompatOptionsItemSelected(item)
-    }
-
-    private fun upFragments() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // 离线判断接既有 NetworkUtils：断网时壳层走离线兜底画面，缓存条目仍由 DAO 流回填。
+        offline = !NetworkUtils.isAvailable()
         lifecycleScope.launch {
             appDb.rssStarDao.flowGroups().catch {
                 AppLog.put("订阅分组数据获取失败\n${it.localizedMessage}", it)
-            }.distinctUntilChanged().flowOn(IO).collect {
+            }.distinctUntilChanged().flowOn(IO).collect { groups ->
                 groupList.clear()
-                groupList.addAll(it)
-                if (groupList.size == 1) {
-                    binding.tabLayout.gone()
-                } else {
-                    binding.tabLayout.visible()
+                groupList.addAll(groups)
+                if (currentGroup.isBlank() && groups.isNotEmpty()) {
+                    currentGroup = groups.first()
                 }
-                if (groupsMenu != null) {
-                    upGroupsMenu()
-                }
-                adapter.notifyDataSetChanged()
+                upStars()
+            }
+        }
+        setContent {
+            RssFavoritesShell(
+                groups = groupList,
+                currentGroup = currentGroup,
+                stars = starsState,
+                offline = offline,
+                errorMessage = errorState,
+                onGroupSelect = { group ->
+                    currentGroup = group
+                    upStars()
+                },
+                onRead = { star -> readRss(star) },
+                onDelete = { star -> delStar(star) },
+                onDeleteGroup = ::deleteGroup,
+                onDeleteAll = ::deleteAll,
+                onRetry = {
+                    offline = !NetworkUtils.isAvailable()
+                    upStars()
+                },
+            )
+        }
+    }
+
+    private fun upStars() {
+        starsJob?.cancel()
+        val group = currentGroup.takeIf { it.isNotBlank() } ?: return
+        starsJob = lifecycleScope.launch {
+            appDb.rssStarDao.flowByGroup(group).catch {
+                errorState = it.localizedMessage
+                AppLog.put("收藏文章界面获取数据失败\n${it.localizedMessage}", it)
+            }.flowOn(IO).collect { list ->
+                errorState = null
+                starsState.clear()
+                starsState.addAll(list)
+            }
+        }
+    }
+
+    private fun readRss(rssStar: RssStar) {
+        ReadRss.readRss(this, rssStar.toRssArticle())
+    }
+
+    private fun delStar(rssStar: RssStar) {
+        alert(R.string.draw) {
+            setMessage(getString(R.string.sure_del) + "\n<" + rssStar.title + ">")
+            noButton()
+            yesButton {
+                appDb.rssStarDao.delete(rssStar.origin, rssStar.link)
             }
         }
     }
 
     private fun deleteGroup() {
-        if (groupList.isEmpty()) {
-            return
-        }
+        if (groupList.isEmpty()) return
+        val group = currentGroup.ifBlank { groupList.first() }
         alert(R.string.draw) {
-            val item = binding.viewPager.currentItem
-            val group = groupList[item]
-            setMessage(
-                getString(R.string.sure_del) + "\n<" + group + ">" + getString(R.string.group)
-            )
+            setMessage(getString(R.string.sure_del) + "\n<" + group + ">" + getString(R.string.group))
             noButton()
             yesButton {
                 appDb.rssStarDao.deleteByGroup(group)
@@ -151,33 +125,12 @@ class RssFavoritesActivity : BaseActivity<ActivityRssFavoritesBinding>() {
         alert(R.string.draw) {
             setMessage(
                 getString(R.string.sure_del) + "\n<" + getString(R.string.all) + ">"
-                        + getString(R.string.favorite)
+                    + getString(R.string.favorite)
             )
             noButton()
             yesButton {
                 appDb.rssStarDao.deleteAll()
             }
-        }
-    }
-
-    private inner class TabFragmentPageAdapter :
-        FragmentStatePagerAdapter(supportFragmentManager, BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT) {
-
-        override fun getItemPosition(`object`: Any): Int {
-            return POSITION_NONE
-        }
-
-        override fun getPageTitle(position: Int): CharSequence {
-            return groupList[position]
-        }
-
-        override fun getItem(position: Int): Fragment {
-            val group = groupList[position]
-            return RssFavoritesFragment(group)
-        }
-
-        override fun getCount(): Int {
-            return groupList.size
         }
     }
 }

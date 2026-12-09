@@ -29,6 +29,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.data.entities.RssStar
 import io.legado.app.ui.rss.ink.RssEmptyState
+import io.legado.app.ui.rss.ink.RssErrorState
+import io.legado.app.ui.rss.ink.RssOfflineState
+import io.legado.app.ui.rss.ink.RssTopAction
+import io.legado.app.ui.rss.ink.RssTopBar
 import io.legado.app.ui.rss.ink.rssBodyFamily
 import io.legado.app.ui.rss.ink.rssCardRadius
 import io.legado.app.ui.rss.ink.rssGap
@@ -44,8 +48,9 @@ import io.legado.app.ui.rss.ink.stripHtmlToText
 /**
  * 落文 · 收藏夹 Compose 新壳。
  *
- * 上部分组横向 chips（暖金描边，选中暖金墨字）；下部书卷条目：标题 + 发布时间 + 分组，
- * 单击阅读，溢出点删除收藏。整壳无 Material ripple / 实心彩色按钮。
+ * 顶栏“收藏夹” + 删除分组 / 清空收藏动作；上部分组横向 chips（暖金描边，选中暖金墨字）；
+ * 下部书卷条目：标题 + 发布时间 + 分组，单击阅读，溢出点删除收藏。整壳无 Material ripple /
+ * 实心彩色按钮。离线 / 拉取失败有独立兜底画面与重试入口，断网不白屏。
  *
  * 接线：分组与收藏条目由宿主 DAO 流喂入；删除分组 / 清空收藏的库操作仍在宿主调用。
  */
@@ -54,21 +59,37 @@ fun RssFavoritesShell(
     groups: List<String>,
     currentGroup: String,
     stars: List<RssStar>,
+    offline: Boolean,
+    errorMessage: String?,
     onGroupSelect: (String) -> Unit,
     onRead: (RssStar) -> Unit,
     onDelete: (RssStar) -> Unit,
     onDeleteGroup: () -> Unit,
     onDeleteAll: () -> Unit,
+    onRetry: () -> Unit,
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(rssPaper),
     ) {
+        RssTopBar(
+            title = "收藏夹",
+            actions = listOf(
+                RssTopAction(label = "删分组", danger = true, onClick = onDeleteGroup),
+                RssTopAction(label = "清空", danger = true, onClick = onDeleteAll),
+            ),
+        )
         if (groups.size > 1) {
             GroupChipRow(groups = groups, current = currentGroup, onSelect = onGroupSelect)
         }
         when {
+            offline -> RssOfflineState(onRetry = onRetry, modifier = Modifier.fillMaxSize())
+            errorMessage != null -> RssErrorState(
+                message = errorMessage,
+                onRetry = onRetry,
+                modifier = Modifier.fillMaxSize(),
+            )
             stars.isEmpty() -> RssEmptyState(
                 title = "收藏夹为空",
                 subtitle = "阅读时收藏的条目会归集到这里",

@@ -3,18 +3,17 @@ package io.legado.app.ui.rss.source.manage
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.legado.app.R
-import io.legado.app.base.VMBaseActivity
 import io.legado.app.constant.AppLog
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.RssSource
 import io.legado.app.databinding.DialogEditTextBinding
-import io.legado.app.databinding.ActivityRssSourceBinding
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.ui.association.ImportRssSourceDialog
 import io.legado.app.ui.file.HandleFileContract
@@ -25,7 +24,6 @@ import io.legado.app.utils.NetworkUtils
 import io.legado.app.utils.isAbsUrl
 import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.startActivity
-import io.legado.app.utils.viewbindingdelegate.viewBinding
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -41,10 +39,9 @@ import kotlinx.coroutines.launch
  * 导入（本地 / 在线 / 二维码）、分组管理、导入默认源的入口与回调原样保留。批量多选、拖拽
  * 排序、导出分享等进阶动作沿用旧控制器，本轮 Compose 壳未复制其选择态（见交付报告）。
  */
-class RssSourceActivity : VMBaseActivity<ActivityRssSourceBinding, RssSourceViewModel>() {
+class RssSourceActivity : AppCompatActivity() {
 
-    override val binding by viewBinding(ActivityRssSourceBinding::inflate)
-    override val viewModel by viewModels<RssSourceViewModel>()
+    private val viewModel by viewModels<RssSourceViewModel>()
 
     private val sourcesState = mutableStateListOf<RssSource>()
     private var errorState by mutableStateOf<String?>(null)
@@ -63,7 +60,8 @@ class RssSourceActivity : VMBaseActivity<ActivityRssSourceBinding, RssSourceView
         }
     }
 
-    override fun onActivityCreated(savedInstanceState: Bundle?) {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
         upSourceFlow()
         setContent {
             RssSourceManageShell(
