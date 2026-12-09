@@ -172,6 +172,13 @@
             android:exported="false"
             android:label="舆图地球仪"
             android:theme="@style/AppTheme.Light" />
+        <!-- 星图天象与战役对照面板共享宿主（星等外观 / 战损推演 / 战功榜；按 inspect_target extra 选面板） -->
+        <activity
+            android:name="io.legado.app.ui.map.inspect.AstroInspectHostActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="星图天象对照"
+            android:theme="@style/AppTheme.Light" />
         <activity
             android:name=".ui.main.BattleActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"

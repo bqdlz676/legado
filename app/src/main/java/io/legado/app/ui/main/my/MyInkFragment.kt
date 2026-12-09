@@ -28,6 +28,8 @@ import io.legado.app.ui.dict.rule.DictRuleActivity
 import io.legado.app.ui.file.FileManageActivity
 import io.legado.app.ui.main.MainFragmentInterface
 import io.legado.app.ui.map.globe.host.GlobeActivity
+import io.legado.app.ui.map.inspect.AstroInspectHostActivity
+import io.legado.app.ui.map.inspect.AstroInspectTarget
 import io.legado.app.ui.replace.ReplaceRuleActivity
 import io.legado.app.utils.getPrefBoolean
 import io.legado.app.utils.putPrefBoolean
@@ -63,6 +65,11 @@ class MyInkFragment() : BaseFragment(R.layout.fragment_my_ink), MainFragmentInte
         startActivity(Intent(ctx, cls))
     }
 
+    /** 星图天象对照面板统一启动口：Intent 仅由 [AstroInspectHostActivity.launchIntent] 构造，不自拼 extra。 */
+    private fun launchAstroInspect(target: AstroInspectTarget) {
+        startActivity(AstroInspectHostActivity.launchIntent(ctx, target))
+    }
+
     private fun openConfig(tag: String) {
         startActivity(Intent(ctx, ConfigActivity::class.java).putExtra("configTag", tag))
     }
@@ -88,6 +95,19 @@ class MyInkFragment() : BaseFragment(R.layout.fragment_my_ink), MainFragmentInte
         // 球面几何 / 大圆寻路 / LOD / 势力 / 回放 / 离线兜底全部走门面，断网走种子舆图。
         rows += Row(Row.NAV, "舆图地球仪", "球面战役 · 势力舆图 · 离线兜底", R.drawable.ic_cfg_other) {
             open(GlobeActivity::class.java)
+        }
+
+        // 星图天象与战役「查看 / 对比」面板：经 AstroInspectHostActivity 进入；
+        // 只对照 core Host 快照，不替换地球仪既有渲染口径，也不替换 CombatResolver 损耗池结算口径。
+        rows += Row(Row.HEAD, "星图天象")
+        rows += Row(Row.NAV, "星等外观对照", "AstromarkHost · 半径 / 透明度 / 可见性", R.drawable.ic_cfg_other) {
+            launchAstroInspect(AstroInspectTarget.MARK)
+        }
+        rows += Row(Row.NAV, "战损推演", "BattlelossHost · 平方律余量对照", R.drawable.ic_cfg_other) {
+            launchAstroInspect(AstroInspectTarget.LOSS)
+        }
+        rows += Row(Row.NAV, "战功榜", "BattlerankHost · 加权排序对照", R.drawable.ic_cfg_other) {
+            launchAstroInspect(AstroInspectTarget.RANK)
         }
 
         rows += Row(Row.HEAD, "外 观")
