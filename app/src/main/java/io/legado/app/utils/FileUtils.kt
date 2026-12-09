@@ -363,10 +363,8 @@ object FileUtils {
     fun copy(src: File, tar: File): Boolean {
         try {
             if (src.isFile) {
-                val inputStream = FileInputStream(src)
-                val outputStream = FileOutputStream(tar)
-                inputStream.use {
-                    outputStream.use {
+                FileInputStream(src).use { inputStream ->
+                    FileOutputStream(tar).use { outputStream ->
                         inputStream.copyTo(outputStream)
                         outputStream.flush()
                     }

@@ -1,0 +1,135 @@
+# ---------- 数据包发布：分片 zip + 清单 → GitHub Release 资产 ----------
+# 职责边界（与 package.yml / verify.yml / data-refresh.yml 物理拆分，互不 gate）：
+# - 本文件只做数据包发布：跑分片脚本 → 幂等自检/核对 → 上传 artifact → 发布到固定 tag；
+# - 不改 verify.yml / package.yml / 任何脚本与源码；不联网拉语料、不把原始语料入库；
+# - 同步动作由人/CI 显式完成：脚本只读打包，不偷偷改写 app/src/main/assets 下的内置清单。
+#
+# 真实依赖核查（读 data_scripts/build-data-packs.py 顶部 import 得出）：
+# - 脚本仅用标准库（argparse/hashlib/io/json/os/re/sys/tempfile/zipfile/datetime），
+#   不读 gradle.properties、不需要 JDK/Gradle，故本 workflow 不装 JDK、不跑 gradle；
+# - Python 用 runner 预装版本即可，这里显式 setup 3.12 钉死口径，避免镜像漂移。
+name: Data packs release
+
+on:
+  # 仅手动触发：数据包发布是显式动作，不挂 push/schedule，避免旁路把语料切片推上 release。
+  workflow_dispatch:
+    inputs:
+      fixed_time:
+        description: '固定 generatedAtUtc（ISO8601，可选；如 2026-12-06T00:00:00Z），留空取当前 UTC'
+        type: string
+        default: ''
+
+permissions:
+  # 写 release 资产需要 contents: write；读仓库内容由 checkout 自带的 read 范围满足。
+  contents: write
+
+# 同分支排队、不取消在飞：发布一轮要传整批分片 zip（约百片、最大单片 40 MiB），
+# 打断在飞等于重传整批；跨分支互不进同一组。口径与 package.yml concurrency 对齐。
+concurrency:
+  group: data-packs-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish-data-packs:
+    name: Build packs and publish to release data-packs-v1
+    runs-on: ubuntu-latest
+    # 分片 + 解包自检 + 上传整批资产，留足余量；超时熔断，不让任务挂死占 runner。
+    timeout-minutes: 60
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # 自检闸：脚本对 P1/P2/P3 各取一片解包，与源文件逐字节比对；
+      # 清单或 dist 缺失时脚本内部会先补建一轮，保证后续 --check 有包可核。
+      - name: Self-test packs (unpack three shards, byte-compare against sources)
+        run: python3 data_scripts/build-data-packs.py --self-test
+
+      # 幂等核对闸：只比对现有清单与实况（字节 / sha256 / 成员），不重写；
+      # 任一片不符（缺包、字节或摘要漂移、成员缺失）直接返回非零，job 变红。
+      - name: Check manifest against built packs (idempotency gate)
+        run: python3 data_scripts/build-data-packs.py --check
+
+      # 真实打包（不带 --dry-run）：落 dist/data_packs/<packId>.zip 并写 data_packs/manifest.json。
+      # fixed_time 非空才追加 --fixed-time：用于固定 generatedAtUtc 保证连跑清单字节一致；
+      # 留空时脚本取当前 UTC。空字符串分支单独走，避免数组展开在 set -u 下踩空数组坑。
+      - name: Build data packs for real (no dry-run)
+        run: |
+          set -euo pipefail
+          if [ -n "${{ inputs.fixed_time }}" ]; then
+            python3 data_scripts/build-data-packs.py --fixed-time "${{ inputs.fixed_time }}"
+          else
+            python3 data_scripts/build-data-packs.py
+          fi
+
+      # 一致性硬闸：仓库根生成清单 与 App 内置清单 必须一致（规范化 JSON 后逐字符比较）。
+      # 两者同步只能由人/CI 显式复制，脚本不偷改 assets；不一致直接 exit 1，并给出复述指引。
+      - name: Verify root manifest matches bundled asset manifest (hard gate)
+        run: |
+          python3 -c "
+          import json, sys
+          root = 'data_packs/manifest.json'
+          asset = 'app/src/main/assets/data_packs/manifest.json'
+          def norm(p):
+              with open(p, encoding='utf-8') as f:
+                  return json.dumps(json.load(f), sort_keys=True, ensure_ascii=False, indent=2)
+          try:
+              if norm(root) != norm(asset):
+                  print('::error::data_packs/manifest.json 与 app/src/main/assets/data_packs/manifest.json 不一致')
+                  print('请把 data_packs/manifest.json 复制到 app/src/main/assets/data_packs/manifest.json 后重跑')
+                  sys.exit(1)
+          except FileNotFoundError as e:
+              print('::error::清单文件缺失: %s' % e)
+              print('请把 data_packs/manifest.json 复制到 app/src/main/assets/data_packs/manifest.json 后重跑')
+              sys.exit(1)
+          print('manifest consistent: root 与 assets 内置清单一致')
+          "
+
+      # 出件清单留痕：日志里直接能看到本轮片数与各片大小，失败时便于定位是哪一片。
+      - name: List produced pack zips and manifest
+        run: |
+          set -euo pipefail
+          ls -lh dist/data_packs/*.zip
+          echo "pack count: $(ls dist/data_packs/*.zip | wc -l)"
+          ls -lh data_packs/manifest.json
+
+      # 上传 artifact：只收分片 zip 与清单，原始语料不进产物；保留期 14 天（≤30 天上限）。
+      - name: Upload pack zips and manifest as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-packs
+          path: |
+            dist/data_packs/*.zip
+            data_packs/manifest.json
+          retention-days: 14
+          if-no-files-found: error
+
+      # Release 固定 tag：data-packs-v1（App 下载 base 已写死指向该 tag，不许改名）。
+      # 不存在才 create；已存在则复用，绝不重复建 tag。标题固定「数据包 v1」。
+      - name: Ensure release tag data-packs-v1 exists (create if missing)
+        run: |
+          set -euo pipefail
+          if gh release view "data-packs-v1" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "release data-packs-v1 已存在，复用"
+          else
+            gh release create "data-packs-v1" --repo "$GITHUB_REPOSITORY" \
+              --title "数据包 v1" \
+              --notes "数据包 v1：分片 zip + manifest.json；App 按 base + <packId>.zip 下载。"
+          fi
+
+      # 上传资产：--clobber 覆盖同名片，重复跑不产生重复资产、不报错退出。
+      # 清单一并作为资产上传，保证下载端拿到的成员/摘要与内置清单口径一致。
+      - name: Upload zips and manifest to release (clobber, idempotent)
+        run: |
+          set -euo pipefail
+          gh release upload "data-packs-v1" --repo "$GITHUB_REPOSITORY" \
+            dist/data_packs/*.zip \
+            data_packs/manifest.json \
+            --clobber

@@ -203,6 +203,14 @@ jobs:
           python3 data_scripts/check-gpu-contention.py
           python3 data_scripts/check-gpu-contention.py --selftest
 
+      # 排除资产直读门禁：拦截源码直读 ignoreAssetsPattern 已排除出 APK 的目录/文件
+      # （目录按首段、文件按 basename 匹配）；动态路径列 WARN 待人工复核。
+      # 排除清单单一来源 app/build.gradle，脚本源码解析、不自拷副本；ERR 即判红。
+      - name: Excluded assets direct-read gate
+        run: |
+          python3 data_scripts/check-assets-gate.py
+          python3 data_scripts/check-assets-gate.py --selftest
+
   # ---------- 分片 0：编译测试源码，枚举测试类并切成 4 份确定性清单 ----------
   discover:
     name: Discover test classes (shard lists)

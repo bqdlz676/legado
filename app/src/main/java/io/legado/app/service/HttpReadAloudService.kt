@@ -566,7 +566,9 @@ class HttpReadAloudService : BaseReadAloudService(),
                 preDownloadAudios(httpTts, sessionId)
             }
         }.onError {
-            AppLog.put("朗读下载出错\n${it.localizedMessage}", it, true)
+            if (it !is CancellationException) {
+                AppLog.put("朗读下载出错\n${it.localizedMessage}", it, true)
+            }
         }
     }
 
@@ -665,7 +667,9 @@ class HttpReadAloudService : BaseReadAloudService(),
                 }
             }
         }.onError {
-            AppLog.put("朗读下载出错\n${it.localizedMessage}", it, true)
+            if (it !is CancellationException) {
+                AppLog.put("朗读下载出错\n${it.localizedMessage}", it, true)
+            }
         }
     }
 

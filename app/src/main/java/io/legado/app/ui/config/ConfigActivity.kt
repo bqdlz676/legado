@@ -99,9 +99,10 @@ class ConfigActivity : AppCompatActivity() {
                 }
             },
             showDialog = { clazz -> showConfigDialog(clazz) },
-            showMdAsset = { titleRes, assetName ->
+            showMdAsset = mdAsset@{ titleRes, assetName ->
                 // 合规文档落点：读取资产内 MD 后走既有 TextDialog（MD 模式）展示，与旧关于页同一渲染通道；缺件时跳过弹层，不抛到 UI。
-                val bytes = DataAssets.readBytes(assetName) ?: return@showMdAsset
+                // 显式标签：lambda 作为具名实参传入时，隐式标签取的是被调函数名而非参数名，写 @showMdAsset 无法解析。
+                val bytes = DataAssets.readBytes(assetName) ?: return@mdAsset
                 val md = String(bytes)
                 showDialogFragment(TextDialog(getString(titleRes), md, TextDialog.Mode.MD))
             },

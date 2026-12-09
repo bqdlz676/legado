@@ -652,7 +652,9 @@ class ExploreAdapter(context: Context, val callBack: CallBack) :
                 val position = holder.layoutPosition
                 val oldEx = exIndex
                 exIndex = if (exIndex == position) -1 else position
-                notifyItemChanged(oldEx, false)
+                if (oldEx >= 0) {
+                    notifyItemChanged(oldEx, false)
+                }
                 if (exIndex != -1) {
                     scrollTo = position
                     callBack.scrollTo(position)

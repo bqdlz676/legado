@@ -9,6 +9,7 @@ import io.legado.app.data.appDb
 import io.legado.app.data.entities.BookSource
 import io.legado.app.data.entities.BookSourcePart
 import io.legado.app.help.IntentData
+import io.legado.app.help.data.DataAssets
 import io.legado.app.help.http.CookieManager
 import io.legado.app.help.http.CookieStore
 import io.legado.app.help.http.HttpLogRecord
@@ -20,7 +21,6 @@ import io.legado.app.model.jsSource.JsSourceEngine
 import io.legado.app.model.jsSource.JsSourceUpsert
 import io.legado.app.utils.GSON
 import io.legado.app.utils.NetworkUtils
-import io.legado.app.utils.printOnDebug
 import io.modelcontextprotocol.kotlin.sdk.server.ClientConnection
 import io.modelcontextprotocol.kotlin.sdk.server.Server
 import io.modelcontextprotocol.kotlin.sdk.server.ServerOptions
@@ -61,7 +61,6 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 import splitties.init.appCtx
-import java.io.IOException
 import java.time.Instant
 
 object McpToolServer {
@@ -106,13 +105,9 @@ object McpToolServer {
     }
 
     private fun registerResources(server: Server) {
-        val assetDir = "web/help/md"
-        val fileNames = try {
-            appCtx.assets.list(assetDir).orEmpty().toList()
-        } catch (error: IOException) {
-            error.printOnDebug()
-            emptyList()
-        }
+        // 帮助文档走统一门面：包优先、内置回落；缺件返 null，不抛到 MCP 协议层。
+        val helpDir = "web/help/md"
+        val fileNames = DataAssets.list(helpDir).toList()
         fileNames
             .filter { it.endsWith(".md") }
             .sorted()
@@ -125,13 +120,13 @@ object McpToolServer {
                     description = "Legado 应用内帮助文档：$name",
                     mimeType = "text/markdown",
                 ) { _ ->
-                    val text = appCtx.assets.open("$assetDir/$fileName")
-                        .bufferedReader(Charsets.UTF_8)
-                        .use { it.readText() }
+                    val text = DataAssets.readText("$helpDir/$fileName")
+                    // 缺包给调用方可读提示（不带协议外异常、不回 500）；路径即缺片标识。
+                    val body = text ?: "数据包未安装：$helpDir/$fileName"
                     ReadResourceResult(
                         contents = listOf(
                             TextResourceContents(
-                                text = text,
+                                text = body,
                                 uri = uri,
                                 mimeType = "text/markdown",
                             )

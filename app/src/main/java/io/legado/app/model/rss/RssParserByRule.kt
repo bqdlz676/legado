@@ -11,6 +11,7 @@ import io.legado.app.model.analyzeRule.AnalyzeRule.Companion.setCoroutineContext
 import io.legado.app.model.analyzeRule.AnalyzeRule.Companion.setRuleData
 import io.legado.app.model.analyzeRule.RuleData
 import io.legado.app.utils.NetworkUtils
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import splitties.init.appCtx
 import java.util.Locale
@@ -126,6 +127,9 @@ object RssParserByRule {
                 }
             }
             Debug.log(sourceUrl, "└${rssArticle.image ?: ""}", log)
+        } catch (e: CancellationException) {
+            // 取消必须向上传播,不能被规则异常分支吞掉(对齐 JsSourceEngine/HttpServer 既有写法)
+            throw e
         } catch (e: Exception) {
             Debug.log(sourceUrl, "└${e.localizedMessage}", log)
         }

@@ -86,8 +86,10 @@ public class UmdUtils {
                 int count = inflater.inflate(buff);
                 baos.write(buff, 0, count);
             }
+        } finally {
+            // 异常路径同样释放本地 inflater，对齐 core 侧 Inflater finally 收口口径。
+            inflater.end();
         }
-        inflater.end();
         return baos.toByteArray();
     }
 
