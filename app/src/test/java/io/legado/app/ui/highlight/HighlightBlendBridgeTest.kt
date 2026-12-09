@@ -10,7 +10,9 @@ import org.junit.Test
 class HighlightBlendBridgeTest {
 
     private val bridge = HighlightBlendBridge()
-    private val eps = 1e-9
+    // core 内部以 Float 合成（0.3f 转 double = 0.30000001192092896），
+    // 断言容差必须大于 Float 粒度（~6e-8），否则比的是类型转换误差而不是公式。
+    private val eps = 1e-6
 
     @Test
     fun `mask only on full bright passes through`() {
