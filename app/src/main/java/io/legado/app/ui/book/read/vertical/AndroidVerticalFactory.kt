@@ -45,12 +45,20 @@ object VerticalLayoutEngineFactory {
     /**
      * @param bodySp 正文字号，默认 18sp（规格锁定值）。
      * @param typeface Noto Serif SC 字体实例，上层加载字体资产后注入；null 走系统 serif 兜底。
+     * @param bodyLineMul 正文行距倍率（ReadBookConfig.lineSpacingExtra / 10）；1f 基准。
+     * @param titleLineMul 标题行距倍率（(100 + titleLineSpacingExtra) / 100）；1f 基准。
+     * @param titleNumberGapPx 标题序号与标题名纵向额外间距（px，dp 换算后传入）。
+     * @param splitTitle 是否拆分标题序号与标题名（对齐 splitChapterTitle）。
      */
     fun create(
         viewWidthPx: Int,
         viewHeightPx: Int,
         bodySp: Float = VerticalTokens.BODY_SP,
         typeface: Typeface? = null,
+        bodyLineMul: Float = 1f,
+        titleLineMul: Float = 1f,
+        titleNumberGapPx: Float = 0f,
+        splitTitle: Boolean = false,
     ): VerticalLayoutEngine {
         val metrics = Resources.getSystem().displayMetrics
         val spec = VerticalPxResolver.resolve(
@@ -64,6 +72,10 @@ object VerticalLayoutEngineFactory {
             titleSizePx = spec.titleSizePx,
             metrics = paintMetrics,
             titleGapPx = spec.titleGapPx,
+            bodyLineMul = bodyLineMul,
+            titleLineMul = titleLineMul,
+            titleNumberGapPx = titleNumberGapPx,
+            splitTitle = splitTitle,
         )
     }
 

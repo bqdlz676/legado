@@ -12,6 +12,10 @@ import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -23,6 +27,8 @@ import io.legado.app.data.entities.BookHighlight
 import io.legado.app.data.entities.BookProgress
 import io.legado.app.help.bubble.BubbleResolver
 import io.legado.app.help.bubble.NotebookStore
+import io.legado.app.help.config.ReadBookConfig
+import io.legado.app.ui.book.read.page.provider.ChapterProvider
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.model.ReadAloud
 import io.legado.app.model.ReadBook
@@ -295,11 +301,15 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
                 }
             }
 
+            // 「更多」菜单与正文样式面板在场态；样式面板无草稿，进程重建回落到关闭态即可。
+            var moreMenuVisible by remember { mutableStateOf(false) }
+            var stylePanelVisible by remember { mutableStateOf(false) }
+
             InkReaderBook(
                 onCatalog = { tocLauncher.launch(ReadBook.book?.bookUrl.orEmpty()) },
                 onTts = { runCatching { ReadAloud.play(this@InkReadActivity) } },
-                // 菜单通道：打开内容编辑半屏面板（B31 承接件第 1 件）；其余排版 / 字体菜单后续批次接入。
-                onMenu = { openContentEdit() },
+                // 菜单通道：打开「更多」半屏菜单（内容编辑 / 正文样式）；面板跳转回调在下方覆盖层收口。
+                onMenu = { moreMenuVisible = true },
                 // 对照阅读：只读拉起并行对照面板宿主；不回写进度 / 字号 / 主题 / 翻页模式，正文与批注由目标 Activity 自 ReadBook 现读。
                 onParallelReading = {
                     startActivity(Intent(this@InkReadActivity, ParallelReadingActivity::class.java))
@@ -319,6 +329,30 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
                 onTogglePlainText = { togglePlainText(it) },
                 onReload = { reloadContentEdit() },
                 onDismiss = { handleContentEditDismiss() },
+            )
+
+            // 「更多」菜单半屏：条目跳转内容编辑 / 正文样式，复用既有 InkHalfSheet 容器。
+            InkMoreMenuSheet(
+                visible = moreMenuVisible,
+                onDismiss = { moreMenuVisible = false },
+                onOpenContentEdit = {
+                    moreMenuVisible = false
+                    openContentEdit()
+                },
+                onOpenStyle = {
+                    moreMenuVisible = false
+                    stylePanelVisible = true
+                },
+            )
+
+            // 正文样式面板覆盖层：拖动经 onStyleChanged 走既有样式变更 / 重组路径；关闭收口并落盘。
+            InkStylePanelSheet(
+                visible = stylePanelVisible,
+                onDismiss = {
+                    stylePanelVisible = false
+                    persistStyle()
+                },
+                onStyleChanged = { applyStyleChange() },
             )
         }
     }
@@ -475,6 +509,26 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
     /** 遮罩 / 取消关闭请求：离场裁决在状态层，脏数据先弹放弃确认。 */
     private fun handleContentEditDismiss() {
         contentEditState.requestDismiss()
+    }
+
+    /**
+     * 正文样式变更后的重组（既有样式变更路径，对照旧 ReadStyleDialog 的 UP_CONFIG(8,5)）：
+     * 先 [ChapterProvider.upStyle] 按新配置刷新排版度量（行距 / 标题间距 / 字号画笔），
+     * 再 [ReadBook.loadContent] 重建当前章分页；章正文就绪由 ReadBook 回调 upContent 回源
+     * [refreshFromReadBook] → 控制器 syncChapterFromReadBook 重排上屏，不只改配置对象不刷新。
+     */
+    private fun applyStyleChange() {
+        ChapterProvider.upStyle()
+        ReadBook.loadContent(ReadBook.durChapterIndex, resetPageOffset = false)
+    }
+
+    /**
+     * 样式面板关闭后落盘（沿用旧 ReadStyleDialog / TipConfigDialog 现存写回口径）：
+     * [ReadBookConfig.save] 后台把 configList + shareConfig 序列化回 readConfig.json /
+     * shareReadConfig.json；[ReadTipConfig] 提示字号写入同一 config，随此一并持久化。
+     */
+    private fun persistStyle() {
+        ReadBookConfig.save()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

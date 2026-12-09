@@ -26,6 +26,20 @@ data class VerticalEnginePxSpec(
 object VerticalPxResolver {
 
     /**
+     * 正文行距配置 Int（[-10, 40]）→ 行距倍率。
+     * 口径对齐旧排版 ChapterProvider.upStyle：`lineSpacingExtra = config / 10f`，
+     * 竖排把该倍率落在列内纵向 pitch 上，不改字号、不改列厚。
+     */
+    fun bodyLineMul(lineSpacingExtra: Int): Float = lineSpacingExtra / 10f
+
+    /**
+     * 标题行距配置 Int（[-20, 30]）→ 行距倍率。
+     * 口径对齐 upStyle：`(100 + extra.clamp(-20,30)) / 100f`，默认 0 → 1.0。
+     */
+    fun titleLineMul(titleLineSpacingExtra: Int): Float =
+        (100 + titleLineSpacingExtra.coerceIn(-20, 30)) / 100f
+
+    /**
      * @param bodySp 正文字号 sp（默认规格锁定 18sp）。
      * @param density 显示密度，dp → px 乘数（取自 DisplayMetrics.density）。
      * @param fontScale 字号缩放，sp → px 乘数（取自 DisplayMetrics.scaledDensity）。

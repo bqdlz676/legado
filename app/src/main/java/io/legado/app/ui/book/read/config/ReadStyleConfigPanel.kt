@@ -29,7 +29,11 @@ import kotlin.math.roundToInt
  * 面板不持 Activity / View 引用，状态随 Composition 记住；外部配置改动不主动回灌草稿进度。
  */
 @Composable
-fun ReadStyleConfigPanel(modifier: Modifier = Modifier) {
+fun ReadStyleConfigPanel(
+    // 样式变更回调：每条滑杆回写配置后触发，宿主走壳内既有样式变更/重组路径刷新正文。
+    onStyleChanged: () -> Unit = {},
+    modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current
 
     // 正文行距：数值 [-10, 40] ↔ 进度 [0, 50]，显示倍率文案。
@@ -65,6 +69,7 @@ fun ReadStyleConfigPanel(modifier: Modifier = Modifier) {
                 val progress = fraction.roundToInt()
                 lineSpacingProgress = progress
                 ReadBookConfig.lineSpacingExtra = lineSpacingFromProgress(progress)
+                onStyleChanged()
             },
         )
 
@@ -78,6 +83,7 @@ fun ReadStyleConfigPanel(modifier: Modifier = Modifier) {
                 val progress = fraction.roundToInt()
                 titleLineSpacingProgress = progress
                 ReadBookConfig.titleLineSpacingExtra = titleLineSpacingFromProgress(progress)
+                onStyleChanged()
             },
         )
 
@@ -91,6 +97,7 @@ fun ReadStyleConfigPanel(modifier: Modifier = Modifier) {
                 val progress = fraction.roundToInt()
                 titleNumberSpacingProgress = progress
                 ReadBookConfig.titleNumberSpacing = titleNumberSpacingFromProgress(progress)
+                onStyleChanged()
             },
         )
 
@@ -104,6 +111,7 @@ fun ReadStyleConfigPanel(modifier: Modifier = Modifier) {
                 val progress = fraction.roundToInt()
                 tipTextSizeProgress = progress
                 ReadTipConfig.tipTextSize = tipTextSizeFromProgress(progress)
+                onStyleChanged()
             },
         )
     }

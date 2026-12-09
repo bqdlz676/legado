@@ -18,14 +18,17 @@ import io.legado.app.help.bubble.BubbleResolver
 import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.help.config.AppConfig
+import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.model.ReadBook
 import io.legado.app.service.BaseReadAloudService
 import io.legado.app.ui.book.read.page.entities.TextPage
 import io.legado.app.ui.book.read.vertical.VerticalLayoutEngine
 import io.legado.app.ui.book.read.vertical.VerticalLayoutEngineFactory
 import io.legado.app.ui.book.read.vertical.VerticalPage
+import io.legado.app.ui.book.read.vertical.VerticalPxResolver
 import io.legado.app.ui.book.read.vertical.verticalBodyText
 import io.legado.app.ui.book.read.vertical.verticalTitle
+import io.legado.app.utils.dpToPx
 import io.legado.app.utils.getPrefBoolean
 import io.legado.app.utils.getPrefString
 import kotlinx.coroutines.CoroutineScope
@@ -89,6 +92,9 @@ class InkReadController(
     val pageView: VerticalPageView = VerticalPageView(context)
 
     private var engine: VerticalLayoutEngine? = null
+
+    /** 当前引擎构造时所用样式配置的指纹；与 [currentStyleKey] 不一致即废弃旧引擎重建。 */
+    private var engineStyleKey: Long? = null
 
     /**
      * 被动出场扫描协程作用域（Q-783）：人名匹配是 CPU 密集活，挂 Default 调度离开主线程；
@@ -216,9 +222,27 @@ class InkReadController(
     /** 版面尺寸确定 / 变化后重排；空尺寸兜底直接返回，不崩。正文从 [ReadBook] 当前章现取。 */
     internal fun layoutIfNeeded(widthPx: Int, heightPx: Int) {
         if (widthPx <= 0 || heightPx <= 0) return
+        val styleKey = currentStyleKey()
+        if (engine != null && styleKey != engineStyleKey) {
+            // 行距 / 标题间距 / 序号间距 / 拆题任一变化：旧引擎的度量与字位快照整体废弃，
+            // 不能在旧引擎上直接重排——否则会沿用旧 pitch 的缓存，出现“拖滑杆正文不动”。
+            engine?.invalidateCache()
+            engine = null
+        }
         val e = engine ?: VerticalLayoutEngineFactory
-            .create(widthPx, heightPx, typeface = InkFonts.viewTypeface)
-            .also { engine = it }
+            .create(
+                widthPx = widthPx,
+                heightPx = heightPx,
+                typeface = InkFonts.viewTypeface,
+                bodyLineMul = VerticalPxResolver.bodyLineMul(ReadBookConfig.lineSpacingExtra),
+                titleLineMul = VerticalPxResolver.titleLineMul(ReadBookConfig.titleLineSpacingExtra),
+                titleNumberGapPx = ReadBookConfig.titleNumberSpacing.toFloat().dpToPx(),
+                splitTitle = ReadBookConfig.splitChapterTitle,
+            )
+            .also {
+                engine = it
+                engineStyleKey = styleKey
+            }
         val chapter = ReadBook.curTextChapter
         val body = chapter?.verticalBodyText().orEmpty()
         val title = chapter?.verticalTitle()
@@ -227,6 +251,17 @@ class InkReadController(
         }.getOrNull()
         publishPage(page)
     }
+
+    /**
+     * 样式配置指纹：参与竖排度量的四项配置任一变化即视为不同样式。
+     * 字号 / 字体不在本指纹内——它们走既有字号路径与引擎重建口径，避免越权收编。
+     */
+    private fun currentStyleKey(): Long = listOf(
+        ReadBookConfig.lineSpacingExtra,
+        ReadBookConfig.titleLineSpacingExtra,
+        ReadBookConfig.titleNumberSpacing,
+        ReadBookConfig.splitChapterTitle,
+    ).hashCode().toLong()
 
     private fun publishPage(page: VerticalPage?) {
         pageView.render(page)
@@ -550,6 +585,7 @@ class InkReadController(
         onReadAloudToggle = null
         engine?.invalidateCache()
         engine = null
+        engineStyleKey = null
         pageView.onSizeChanged = null
         pageView.onTurnAnimEnd = null
     }
