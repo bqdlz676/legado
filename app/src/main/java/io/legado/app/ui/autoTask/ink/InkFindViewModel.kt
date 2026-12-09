@@ -53,7 +53,8 @@ import java.util.concurrent.atomic.AtomicLong
 class InkFindViewModel(application: Application) : BaseViewModel(application) {
 
     private val _uiState = MutableStateFlow(InkFindState())
-    val uiState: StateFlow<InkFindState> = _uiState.asStateFlow()
+    // internal：仅同模块宿主读状态；避免公开属性暴露 internal 类型 InkFindState。
+    internal val uiState: StateFlow<InkFindState> = _uiState.asStateFlow()
 
     private var searchModel: SearchModel? = null
     private val searchId = AtomicLong(0L)

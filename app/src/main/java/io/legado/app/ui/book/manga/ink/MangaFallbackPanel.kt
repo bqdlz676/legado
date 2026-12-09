@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.book.read.ink.InkFonts
@@ -111,7 +112,9 @@ fun MangaFallbackPanel(
  */
 @Composable
 private fun FallbackIcon(kind: MangaFallbackKind) {
-    val ringStroke = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round)
+    // Dp→Px 需要密度接收器；Canvas 的 DrawScope 自带密度，此处用 LocalDensity 显式取。
+    val density = LocalDensity.current
+    val ringStroke = with(density) { Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round) }
     Canvas(modifier = Modifier.size(48.dp)) {
         when (kind) {
             MangaFallbackKind.EMPTY -> {

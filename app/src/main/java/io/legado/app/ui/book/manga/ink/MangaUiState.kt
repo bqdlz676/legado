@@ -77,6 +77,13 @@ class MangaUiState {
 
     /** 批量缓存面板章节快照；宿主打开面板时从章节库灌入，含每章已缓存标记。 */
     var downloadChapters by mutableStateOf(emptyList<MangaChapterOption>())
+
+    /**
+     * 本书是否有手动批量缓存在途（排队中或在途章节）。
+     * 真值由宿主按本书 CacheBookModel 的 manual 工作态回填；为 true 时壳层才露「取消下载」入口，
+     * 避免恒显示一个无效按钮。纯阅读预取（借阅票）不计入本态。
+     */
+    var downloadRunning by mutableStateOf(false)
 }
 
 /**
@@ -114,6 +121,9 @@ interface MangaShellActions {
 
     /** 批量面板确认下载：把选中章节（0 基索引）交宿主走既有缓存下载链路。 */
     fun onDownloadChapters(indexes: List<Int>)
+
+    /** 取消本书在途批量缓存：停止排队与在途章节，已落盘章节保留；仅在 [MangaUiState.downloadRunning] 时可触发。 */
+    fun onCancelDownload()
 
     /** 仅缓存当前章节；与批量面板并存，互不替代。 */
     fun onDownloadCurrentChapter()

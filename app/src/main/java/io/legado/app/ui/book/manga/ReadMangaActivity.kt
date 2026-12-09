@@ -149,8 +149,9 @@ class ReadMangaActivity : AppCompatActivity(),
     private val actions = object : MangaShellActions {
         override fun onToggleMenu(open: Boolean) = setMenuOpen(open)
         override fun onOpenCatalog() { closePanel(); tocActivity.launch(ReadManga.book?.bookUrl.orEmpty()) }
-        override fun onPrevChapter() = ReadManga.moveToPrevChapter()
-        override fun onNextChapter() = ReadManga.moveToNextChapter()
+        // 接口动作回 Unit；模型翻章返回的布尔（是否翻得动）就地忽略，翻不动时模型内部已不动作。
+        override fun onPrevChapter() { ReadManga.moveToPrevChapter() }
+        override fun onNextChapter() { ReadManga.moveToNextChapter() }
         override fun onChangeSource() {
             ReadManga.book?.let { showDialogFragment(ChangeBookSourceDialog(it.name, it.author)) }
         }
@@ -159,6 +160,8 @@ class ReadMangaActivity : AppCompatActivity(),
         // 批量下载：打开章节多选面板；章节快照由宿主从章节库灌入，确认后走既有缓存链路。
         override fun onDownload() = openDownloadPanel()
         override fun onDownloadChapters(indexes: List<Int>) = startDownloadChapters(indexes)
+        // 取消本书在途批量缓存：按书走既有 remove 链路，已落盘章节保留。
+        override fun onCancelDownload() = cancelBatchDownload()
         // 缓存当前章：与批量面板并存，只回填当前章图片，不替代批量下载。
         override fun onDownloadCurrentChapter() = triggerDownload()
         override fun onOpenColorFilter() = showDialogFragment(MangaColorFilterDialog())
@@ -322,6 +325,18 @@ class ReadMangaActivity : AppCompatActivity(),
             val item = mAdapter.getItem(recyclerView.findCenterViewPosition())
             upInfoBar(item)
         }
+        // 缓存队列 / 在途态变化（入队、完成、取消、服务心跳）后回填本书批量在途态，驱动取消入口显隐。
+        observeEvent<String>(EventBus.UP_DOWNLOAD) { refreshDownloadRunning() }
+    }
+
+    /** 回填本书是否有手动批量缓存在途；只认本书模型的 manual 工作态，阅读预取借阅票不计入。 */
+    private fun refreshDownloadRunning() {
+        val book = ReadManga.book
+        uiState.downloadRunning = if (book == null) {
+            false
+        } else {
+            CacheBook.cacheBookMap[book.bookUrl]?.hasManualWork() == true
+        }
     }
 
     // ── ReadManga.Callback：模型内容回填到壳状态 ──
@@ -421,7 +436,8 @@ class ReadMangaActivity : AppCompatActivity(),
         networkChangedListener.onNetworkChanged = {
             // 联网恢复且非首屏初始化、已在书架时同步进度（与旧实现同口径）。
             if (AppConfig.syncBookProgressPlus && NetworkUtils.isAvailable() && !justInitData && ReadManga.inBookshelf) {
-                ReadManga.syncProgress { progress -> sureNewProgress(progress) }
+                // 具名入参绑定 newProgressAction，避免尾参 lambda 位置歧义导致进度类型推不出。
+                ReadManga.syncProgress(newProgressAction = { progress -> sureNewProgress(progress) })
             }
         }
         if (enableAutoScrollPage) mScrollTimer.isEnabledPage = true
@@ -678,7 +694,8 @@ class ReadMangaActivity : AppCompatActivity(),
         window.decorView.postInvalidate()
     }
 
-    override fun skipToPage(index: Int) {
+    // 页内跳转是宿主内部辅助方法（seekTo 调用），不在壳动作接口上暴露；故不加 override。
+    private fun skipToPage(index: Int) {
         val durChapterIndex = ReadManga.durChapterIndex
         val itemPos = mAdapter.getItems().fastBinarySearch {
             val chapterIndex: Int
@@ -870,8 +887,22 @@ class ReadMangaActivity : AppCompatActivity(),
         indexes.sorted().distinct().groupContiguous().forEach { (start, end) ->
             CacheBook.start(this, book, start, end)
         }
+        // 入队后先置在途态；UP_DOWNLOAD 事件随后按模型真值回填纠正。
+        uiState.downloadRunning = true
         uiState.downloadPanelVisible = false
         toastOnUi("已开始缓存 ${indexes.size} 章")
+    }
+
+    /**
+     * 取消本书在途批量缓存：调既有按书取消 API（CacheBook.remove → 服务 remove 动作 → 本书模型 stop()）。
+     * stop 链路只清内存排队 / 在途票与手动任务，不删已落盘的章节图片缓存；取消后界面回到可再次开始状态。
+     */
+    private fun cancelBatchDownload() {
+        val book = ReadManga.book ?: return
+        CacheBook.remove(this, book.bookUrl)
+        uiState.downloadRunning = false
+        uiState.downloadPanelVisible = false
+        toastOnUi("已取消，已下载的章节保留")
     }
 
     /** 把升序章号压成连续段（起，止）；不连续处断开，供缓存链路按段入队。 */

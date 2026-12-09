@@ -19,7 +19,8 @@ import io.legado.app.constant.AppLog
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.RssArticle
 import io.legado.app.ui.rss.read.ReadRss
-import io.legado.app.ui.rss.ink.RssTimelineShell
+// 新壳位于 article.ink 子包（时间轴 Compose 壳），非 rss.ink 工具包
+import io.legado.app.ui.rss.article.ink.RssTimelineShell
 import io.legado.app.utils.NetworkUtils
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.Job

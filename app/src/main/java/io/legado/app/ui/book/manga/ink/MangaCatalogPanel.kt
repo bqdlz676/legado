@@ -120,7 +120,12 @@ fun MangaCatalogPanel(
         PanelRow("切换书源", onClick = actions::onChangeSource)
         PanelRow("书籍详情", onClick = actions::onOpenBookInfo)
         PanelRow("刷新本页", onClick = actions::onRefresh)
-        PanelRow("批量下载", onClick = actions::onDownload)
+        // 批量缓存在途时「批量下载」位置换为朱砂取消入口；非在途不露出无效按钮。
+        if (state.downloadRunning) {
+            PanelRow("取消下载", accent = true, onClick = actions::onCancelDownload)
+        } else {
+            PanelRow("批量下载", onClick = actions::onDownload)
+        }
         PanelRow("缓存当前章", onClick = actions::onDownloadCurrentChapter)
 
         SectionLabel("画面与阅读")
@@ -157,11 +162,13 @@ private fun SectionLabel(text: String) {
 /**
  * 面板单行：墨触（无 ripple），右侧按开关态画一枚暖金 / 云灰小点。
  * [checked] 为 null 时不画状态点（纯跳转动作）。
+ * [accent] 为 true 时文字走朱砂（取消下载等危险动作行），不画开关点。
  */
 @Composable
 private fun PanelRow(
     label: String,
     checked: Boolean? = null,
+    accent: Boolean = false,
     onClick: () -> Unit,
 ) {
     Row(
@@ -177,7 +184,7 @@ private fun PanelRow(
             style = TextStyle(
                 fontFamily = InkFonts.composeFamily,
                 fontSize = 14.sp,
-                color = InkTokens.TEXT_PRIMARY,
+                color = if (accent) InkTokens.TEXT_ACCENT else InkTokens.TEXT_PRIMARY,
             ),
         )
         if (checked != null) {

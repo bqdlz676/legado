@@ -21,8 +21,9 @@ import io.legado.app.ui.card.CardTokens
  * 为什么不在 BookCard 内加印章：书脊卡是书架通用组件，印章属自动找书域语义，
  * 故在本壳外层叠 Box，不改通用卡本体。
  */
+// 仅本壳包内书卷列表调用；internal 避免公开签名暴露 internal 类型 FoundBook（不把模型放宽成 public）。
 @Composable
-fun InkFindBookCard(
+internal fun InkFindBookCard(
     book: FoundBook,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,

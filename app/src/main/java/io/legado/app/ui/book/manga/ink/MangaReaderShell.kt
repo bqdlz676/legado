@@ -95,7 +95,9 @@ fun MangaReaderShell(
             bookName = state.bookName,
             chapterTitle = state.chapterTitle,
             visible = state.overlayVisible || state.bookName.isNotBlank(),
+            downloadRunning = state.downloadRunning,
             onCatalog = actions::onOpenCatalog,
+            onCancelDownload = actions::onCancelDownload,
         )
 
         // 4) 底部浮层：页码 / 章节 / 总进度文案 + 1.5dp 金线进度条；收起态只留金线。
@@ -119,6 +121,7 @@ fun MangaReaderShell(
             visible = state.downloadPanelVisible,
             state = state,
             onDownload = actions::onDownloadChapters,
+            onCancelDownload = actions::onCancelDownload,
             onDismiss = actions::onDismissDownloadPanel,
         )
     }
@@ -127,13 +130,16 @@ fun MangaReaderShell(
 /**
  * 顶部书名浮层：墨色半透明绢面 + 暖金 1.5dp 底线；右侧一枚「目录」墨触入口。
  * 收起时副行（章节名）隐去，只留书名，避免长期遮挡画面。
+ * [downloadRunning] 为 true 时目录旁补一枚朱砂细线「取消」入口，仅本书批量缓存在途时出现。
  */
 @Composable
 private fun TopOverlay(
     bookName: String,
     chapterTitle: String,
     visible: Boolean,
+    downloadRunning: Boolean,
     onCatalog: () -> Unit,
+    onCancelDownload: () -> Unit,
 ) {
     AnimatedVisibility(
         visible = visible,
@@ -186,6 +192,23 @@ private fun TopOverlay(
                             color = InkTokens.BG_PAGE,
                         ),
                     )
+                }
+                // 本书批量缓存在途才露出；朱砂细线禁用图标 + 明示文字，不用 Material 组件。
+                if (downloadRunning) {
+                    InkIconButton(
+                        onClick = onCancelDownload,
+                        modifier = Modifier.padding(start = 8.dp),
+                    ) {
+                        CancelGlyph()
+                        BasicText(
+                            text = "取消",
+                            style = TextStyle(
+                                fontFamily = InkFonts.composeFamily,
+                                fontSize = 13.sp,
+                                color = InkTokens.TEXT_ACCENT,
+                            ),
+                        )
+                    }
                 }
             }
             // 暖金细线描边：1.5dp，贴浮层底边。
@@ -309,5 +332,27 @@ private fun LoadingWash() {
                 ),
             )
         }
+    }
+}
+
+/** 取消下载朱砂细线图标：细描边圆 + 斜杠，纯 Canvas 自绘，不引入 Material 图标。 */
+@Composable
+private fun CancelGlyph() {
+    Canvas(modifier = Modifier.size(13.dp)) {
+        val stroke = 1.2.dp.toPx()
+        val r = size.minDimension / 2f - stroke / 2f
+        drawCircle(
+            color = InkTokens.TEXT_ACCENT,
+            radius = r,
+            style = androidx.compose.ui.graphics.drawscope.Stroke,
+            strokeWidth = stroke,
+        )
+        // 斜杠右上 → 左下，细线表中止
+        drawLine(
+            color = InkTokens.TEXT_ACCENT,
+            start = Offset(size.width * 0.70f, size.height * 0.30f),
+            end = Offset(size.width * 0.30f, size.height * 0.70f),
+            strokeWidth = stroke,
+        )
     }
 }

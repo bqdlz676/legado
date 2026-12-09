@@ -243,16 +243,25 @@ fun RssEmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
+        // BasicText 无 textAlign 形参，对齐口径放入 TextStyle 内
         BasicText(
             text = title,
-            style = TextStyle(fontFamily = rssSerifFamily, fontSize = rssTitleSize, color = rssInk),
-            textAlign = TextAlign.Center,
+            style = TextStyle(
+                fontFamily = rssSerifFamily,
+                fontSize = rssTitleSize,
+                color = rssInk,
+                textAlign = TextAlign.Center,
+            ),
         )
         Spacer(Modifier.height(8.dp))
         BasicText(
             text = subtitle,
-            style = TextStyle(fontFamily = rssBodyFamily, fontSize = rssCaptionSize, color = rssTertiary),
-            textAlign = TextAlign.Center,
+            style = TextStyle(
+                fontFamily = rssBodyFamily,
+                fontSize = rssCaptionSize,
+                color = rssTertiary,
+                textAlign = TextAlign.Center,
+            ),
         )
         if (actionLabel != null && onAction != null) {
             Spacer(Modifier.height(16.dp))
@@ -283,8 +292,12 @@ fun RssErrorState(
         Spacer(Modifier.height(8.dp))
         BasicText(
             text = message.ifBlank { "未知错误" },
-            style = TextStyle(fontFamily = rssMonoFamily, fontSize = rssMonoSize, color = rssSecondary),
-            textAlign = TextAlign.Center,
+            style = TextStyle(
+                fontFamily = rssMonoFamily,
+                fontSize = rssMonoSize,
+                color = rssSecondary,
+                textAlign = TextAlign.Center,
+            ),
         )
         Spacer(Modifier.height(16.dp))
         RssActionButton(label = "重试", onClick = onRetry)

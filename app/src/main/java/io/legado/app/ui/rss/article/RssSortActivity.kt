@@ -25,6 +25,8 @@ import io.legado.app.ui.rss.source.edit.RssSourceEditActivity
 import io.legado.app.ui.widget.dialog.VariableDialog
 import io.legado.app.utils.GSONStrict
 import io.legado.app.utils.StartActivityContract
+// Gson.fromJsonObject 为 utils 包内扩展函数，需显式导入
+import io.legado.app.utils.fromJsonObject
 import io.legado.app.utils.hideSoftInput
 import io.legado.app.utils.isJsonObject
 import io.legado.app.utils.shouldHideSoftInput

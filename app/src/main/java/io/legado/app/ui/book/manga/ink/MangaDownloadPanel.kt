@@ -56,6 +56,7 @@ fun MangaDownloadPanel(
     visible: Boolean,
     state: MangaUiState,
     onDownload: (List<Int>) -> Unit,
+    onCancelDownload: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -184,28 +185,33 @@ fun MangaDownloadPanel(
                     )
                 }
 
-                // 底部确认条：未选章时按钮置灰，避免空缓存任务。
+                // 底部确认条：未选章时按钮置灰，避免空缓存任务；在途批次改露朱砂取消入口。
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 20.dp, vertical = 14.dp),
                     horizontalArrangement = Arrangement.End,
                 ) {
-                    ToolAction(
-                        label = "开始缓存（${selection.size} 章）",
-                        enabled = selection.isNotEmpty(),
-                    ) { onDownload(selection.toList()) }
+                    if (state.downloadRunning) {
+                        ToolAction(label = "取消下载", accent = true) { onCancelDownload() }
+                    } else {
+                        ToolAction(
+                            label = "开始缓存（${selection.size} 章）",
+                            enabled = selection.isNotEmpty(),
+                        ) { onDownload(selection.toList()) }
+                    }
                 }
             }
         }
     }
 }
 
-/** 工具条墨触动作；置灰态不可点，不画 ripple。 */
+/** 工具条墨触动作；置灰态不可点，不画 ripple。[accent] 朱砂文字（取消下载行）。 */
 @Composable
 private fun ToolAction(
     label: String,
     enabled: Boolean = true,
+    accent: Boolean = false,
     onClick: () -> Unit,
 ) {
     BasicText(
@@ -213,7 +219,11 @@ private fun ToolAction(
         style = TextStyle(
             fontFamily = InkFonts.composeFamily,
             fontSize = 13.sp,
-            color = if (enabled) InkTokens.TEXT_PRIMARY else InkTokens.TEXT_TERTIARY,
+            color = when {
+                accent -> InkTokens.TEXT_ACCENT
+                !enabled -> InkTokens.TEXT_TERTIARY
+                else -> InkTokens.TEXT_PRIMARY
+            },
         ),
         modifier = Modifier
             .clickable(enabled = enabled, onClick = onClick)

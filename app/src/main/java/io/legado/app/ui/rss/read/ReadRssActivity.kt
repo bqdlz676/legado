@@ -8,6 +8,9 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.observe
+// by mutableStateOf 委托需要 Compose runtime 的 getValue/setValue 扩展
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import io.legado.app.R
 import io.legado.app.ui.rss.read.ink.RssReaderShell
 import io.legado.app.ui.rss.ink.stripHtmlToText

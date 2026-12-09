@@ -2,6 +2,7 @@ package io.legado.app.ui.autoTask.ink
 
 import io.legado.app.constant.AppLog
 import io.legado.app.data.appDb
+import io.legado.app.help.CacheManager
 import io.legado.app.utils.GSON
 import io.legado.app.utils.fromJsonArray
 import io.legado.app.utils.fromJsonObject

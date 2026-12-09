@@ -57,8 +57,9 @@ import io.legado.app.ui.config.settings.TextEditSheet
  * 视觉：绢帛底、墨色层次、暖金细线、宋体标题；不引 Material 水波纹 / 大圆角 / 彩色实心块 /
  * 进度百分比。色值只取 [CardTokens] / [ComponentTokens]，本页不内联 hex。
  */
+// 仅同模块宿主 AutoTaskActivity 调用；internal 签名仍可跨包访问，同时不暴露 internal 的 InkFindState / FoundBook。
 @Composable
-fun InkFindShell(
+internal fun InkFindShell(
     state: InkFindState,
     onBack: () -> Unit,
     onToggleMaster: (Boolean) -> Unit,
