@@ -89,8 +89,12 @@ jobs:
 
       # --continue：core 与 app 两边编译错一起出，不要第一个任务红了就停。
       # 只做编译（不跑测试）：目标是拿到 kotlinc 的 e: 行，跑测试只会多花时间且同样红。
+      # GitHub 默认 shell 是 bash -e，gradle 一红就整步 abort，后面的日志提取根本不会跑
+      # （2026-12-09 首轮实测：fail fast，Extract/Publish 全 skipped）。所以这里显式 set +e 并 continue-on-error。
       - name: Compile unit test sources (core + app)
+        continue-on-error: true
         run: |
+          set +e
           set -uo pipefail
           ./gradlew :core:compileDebugUnitTestKotlin \
                     :app:compileAppDebugUnitTestKotlin \
@@ -101,7 +105,9 @@ jobs:
 
       # 只留可读的部分：kotlinc 的 e: 行（含 文件:行:列 + 消息）、javac 的 error:、以及失败段。
       # 截断 4000 行：报错动辄上千条，全文没意义，先看前 4000 条足够定位根因族。
+      # if: always()：上一步红也要提取日志，否则等于什么都没抓到。
       - name: Extract errors
+        if: always()
         run: |
           set -uo pipefail
           mkdir -p ci-logs
@@ -121,6 +127,7 @@ jobs:
       # 这一步是把日志变"可匿名读"的唯一手段：提交到 ci/logs 分支，raw.githubusercontent 无需登录。
       # 先 fetch 目标分支再基于它建本地分支，保证是快进提交，不需要 force（项目规矩：不 force、不 rebase）。
       - name: Publish log to ci/logs branch
+        if: always()
         run: |
           set -uo pipefail
           OUT="/tmp/ci-logs-out"
