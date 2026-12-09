@@ -6,16 +6,22 @@ package io.legado.app.core.host.sieveweight
  */
 class SieveWeightStats {
 
-    /** 平均净度：归一后取算术平均；NaN 已在 Host 归一为 0，这里不再二次过滤。 */
+    /** 百分数归一：非有限值按 0，再截断到 0..100；与 Host.normalize 同口径，夹紧前先守有限。 */
+    private fun normalizePct(pct: Double): Double {
+        val safe = if (pct.isNaN() || pct.isInfinite()) 0.0 else pct
+        return safe.coerceIn(0.0, 100.0)
+    }
+
+    /** 平均净度：归一后取算术平均；非有限记录按 0 计入，不把 NaN 带进均值。 */
     fun averagePurity(records: List<BatchRecord>): Double {
         if (records.isEmpty()) return 0.0
-        return records.map { it.purityPct.coerceIn(0.0, 100.0) }.average()
+        return records.map { normalizePct(it.purityPct) }.average()
     }
 
     /** 平均损失率：口径同平均净度，损失越低越好，汇总只呈现数值不做方向翻转。 */
     fun averageLoss(records: List<BatchRecord>): Double {
         if (records.isEmpty()) return 0.0
-        return records.map { it.lossRatePct.coerceIn(0.0, 100.0) }.average()
+        return records.map { normalizePct(it.lossRatePct) }.average()
     }
 
     /** 方案平均分：在给定方案下逐条打分后取均值；空批记 0。 */

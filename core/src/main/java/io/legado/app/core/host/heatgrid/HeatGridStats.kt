@@ -12,7 +12,9 @@ data class HeatGridStatsSummary(
     val inMonthCount: Int,
     val outsideMonthCount: Int,
     val rowCount: Int,
+    /** 有效行下限；无任何行列可算的单元格时为 0 空态占位，不是真实行号。 */
     val minRow: Int,
+    /** 有效行上限；无任何行列可算的单元格时为 0 空态占位，不是真实行号。 */
     val maxRow: Int,
     val weekendCount: Int,
 )
@@ -39,7 +41,7 @@ class HeatGridStats {
         var outside = 0
         var minRow = 0
         var maxRow = 0
-        var first = true
+        var hasRow = false
         for (cell in cells) {
             when (cell.state) {
                 HeatGridState.Ready -> ready++
@@ -48,16 +50,20 @@ class HeatGridStats {
                 HeatGridState.Failed -> failed++
             }
             if (cell.inCurrentMonth) inMonth++ else outside++
-            if (first) {
-                minRow = cell.row
-                maxRow = cell.row
-                first = false
-            } else {
-                if (cell.row < minRow) minRow = cell.row
-                if (cell.row > maxRow) maxRow = cell.row
+            // 行跨度只统计行列可算的 Ready/Degraded；Empty/Failed 的 row=-1 是未决空态，不计入跨度。
+            if (cell.state == HeatGridState.Ready || cell.state == HeatGridState.Degraded) {
+                if (!hasRow) {
+                    minRow = cell.row
+                    maxRow = cell.row
+                    hasRow = true
+                } else {
+                    if (cell.row < minRow) minRow = cell.row
+                    if (cell.row > maxRow) maxRow = cell.row
+                }
             }
         }
-        val rowCount = if (cells.isEmpty()) 0 else maxRow - minRow + 1
+        // 无任何有效行时 rowCount=0；minRow/maxRow 保持 0 空态占位，不是真实行号。
+        val rowCount = if (hasRow) maxRow - minRow + 1 else 0
         return HeatGridStatsSummary(
             total = cells.size,
             readyCount = ready,
