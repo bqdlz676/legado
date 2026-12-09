@@ -14,7 +14,7 @@ import org.junit.Test
  */
 class ShelfUiStateTest {
 
-    private fun sampleBook() = ShelfBook(
+    private fun sampleBook() = ShelfBook.of(
         id = "b1",
         title = "诗经",
         author = "佚名",

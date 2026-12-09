@@ -56,7 +56,7 @@ fun ReadingSkeleton(modifier: Modifier = Modifier) {
                         Color(spec.palette.paperSunken),
                         RoundedCornerShape(4.dp),
                     )
-                    .skeletonShimmer(spec),
+                    .skeletonShimmer(),
             )
         }
     }

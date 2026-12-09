@@ -147,15 +147,25 @@ object AppearIndexProvider : BubbleProvider {
 
     private fun hitContent(hit: AppearIndexResult.Hit): BubbleContent {
         val person = hit.person
+        val records = hit.records
         val firstLine = "首次　${chapterLabel(hit.first)}　${lineText(hit.first)}"
         val lastLine = "末次　${chapterLabel(hit.last)}　${lineText(hit.last)}"
-        val books = hit.records.map { it.bookId }.distinct()
+        // 书数只数非空 bookId 去重，口径与 PersonProvider 的 appearance 装配一致。
+        val books = records.map { it.bookId }.filter { it.isNotBlank() }.distinct()
 
         val detail = buildList {
             add(firstLine)
             add(lastLine)
-            add("共 ${hit.records.size} 段 · ${books.size} 书")
+            add("共 ${records.size} 段 · ${books.size} 书")
         }.joinToString("\n")
+
+        // D8 附加字段：首末标签 / 段数 / 书数全部按范围内真实 records 装配，不返回空壳或固定值。
+        val appearance = BubbleAppearance(
+            firstLabel = chapterLabel(hit.first),
+            lastLabel = chapterLabel(hit.last),
+            recordCount = records.size,
+            bookCount = books.size,
+        )
 
         return BubbleContent(
             kind = BubbleKind.PERSON,
@@ -167,6 +177,7 @@ object AppearIndexProvider : BubbleProvider {
             actions = listOf(Action.OpenPerson(person.name, person.personId)),
             candidates = emptyList(),
             source = person.source.label,
+            appearance = appearance,
         )
     }
 

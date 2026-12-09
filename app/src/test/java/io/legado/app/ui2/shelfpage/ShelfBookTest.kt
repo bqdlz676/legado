@@ -9,7 +9,7 @@ import org.junit.Test
  */
 class ShelfBookTest {
 
-    private fun book(progress: Float, unread: Int, spineWidthDp: Float) = ShelfBook(
+    private fun book(progress: Float, unread: Int, spineWidthDp: Float) = ShelfBook.of(
         id = "b1",
         title = "诗经",
         author = "佚名",
@@ -76,7 +76,7 @@ class ShelfBookTest {
 
     @Test
     fun `identity fields round trip`() {
-        val source = ShelfBook("b9", "楚辞", "屈原", 42L, 0.2f, 1, 30f)
+        val source = ShelfBook.of("b9", "楚辞", "屈原", 42L, 0.2f, 1, 30f)
         assertEquals("b9", source.id)
         assertEquals("楚辞", source.title)
         assertEquals("屈原", source.author)

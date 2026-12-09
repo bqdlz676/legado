@@ -15,7 +15,7 @@ import org.junit.Test
 class ShelfGroupingTest {
 
     private fun book(id: String, progress: Float, unread: Int) =
-        ShelfBook(id = id, title = id, author = "", coverSeed = 0L, progress = progress, unread = unread, spineWidthDp = 28f)
+        ShelfBook.of(id = id, title = id, author = "", coverSeed = 0L, progress = progress, unread = unread, spineWidthDp = 28f)
 
     @Test
     fun `reading book with unread goes to reading group`() {

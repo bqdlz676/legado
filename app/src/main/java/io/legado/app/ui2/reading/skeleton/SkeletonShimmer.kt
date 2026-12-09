@@ -21,9 +21,28 @@ import io.legado.app.ui2.skin.spec.SkinSpec
  * 取静止扫光位置、不跑循环（与书架骨架同一降级口径，避免运行时钩子顺序翻转）。
  * 取色只走 [spec] 色板（gold1 高光），组件内不硬编码颜色。
  */
+/** 干活的非 @Composable 重载：显式传 [spec] 与扫光位置 [sweep]，供跨层装配与测试复用。 */
+fun Modifier.skeletonShimmer(spec: SkinSpec, sweep: Float = 0.5f): Modifier = this.drawWithContent {
+    drawContent()
+    val bandWidth = size.width * 0.35f
+    val bandStart = sweep * size.width - bandWidth
+    val highlight = Color(spec.palette.gold1).copy(alpha = 0.12f)
+    drawRect(
+        brush = Brush.horizontalGradient(
+            colors = listOf(Color.Transparent, highlight, Color.Transparent),
+            startX = bandStart,
+            endX = bandStart + bandWidth,
+        ),
+    )
+}
+
+/**
+ * @Composable 便捷重载：在组合上下文里读 [LocalSkin]、挂无限过渡，再转交上面的非 Composable 重载。
+ * reduced 动效下取静止位置 0.5f，不跑循环；非组合重载体内不出现 LocalSkin / remember / animate 调用。
+ */
 @Composable
-fun Modifier.skeletonShimmer(spec: SkinSpec = LocalSkin.current): Modifier {
-    val reduced = spec.motion.reduced
+fun Modifier.skeletonShimmer(): Modifier {
+    val spec = LocalSkin.current
 
     val transition = rememberInfiniteTransition(label = "skeleton-shimmer")
     val animatedSweep by transition.animateFloat(
@@ -38,19 +57,7 @@ fun Modifier.skeletonShimmer(spec: SkinSpec = LocalSkin.current): Modifier {
         ),
         label = "skeleton-shimmer-x",
     )
-    val sweep = if (reduced) 0.5f else animatedSweep
+    val sweep = if (spec.motion.reduced) 0.5f else animatedSweep
 
-    return this.drawWithContent {
-        drawContent()
-        val bandWidth = size.width * 0.35f
-        val bandStart = sweep * size.width - bandWidth
-        val highlight = Color(spec.palette.gold1).copy(alpha = 0.12f)
-        drawRect(
-            brush = Brush.horizontalGradient(
-                colors = listOf(Color.Transparent, highlight, Color.Transparent),
-                startX = bandStart,
-                endX = bandStart + bandWidth,
-            ),
-        )
-    }
+    return this.skeletonShimmer(spec, sweep)
 }
