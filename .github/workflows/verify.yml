@@ -163,8 +163,8 @@ jobs:
     # 2026-12-09：run 48196533926 里本 job 在 10 分钟闸口被 cancelled，连带整轮 run 判 cancelled
     # （测试其实全绿）。根因是 blob:none 部分克隆下，静态脚本要读文件内容时会逐个 blob 懒加载，
     # 仓库又要扫 data/ 全量；闸口 10 分钟不够。处置：改用 sparse-checkout 只取脚本与数据目录，
-    # 内容扫描只需这几条路径的 blob；闸口抬到 20 分钟但不放宽任何判据。
-    timeout-minutes: 20
+    # 内容扫描只需这几条路径的 blob；闸口 30 分钟但不放宽任何判据。
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -175,9 +175,13 @@ jobs:
           # 保证内容读取不会触发全仓 blob 拉取。
           fetch-depth: 0
           filter: blob:none
+          # 2026-12-09：Problem finding gate 会读 docs/ 下的报告正文（origin/main..HEAD 新增的报告），
+          # 上一版 sparse 没含 docs/，导致它靠 blob:none 懒加载逐个拉 blob，20 分钟闸口被杀。
+          # 这里补上 docs；并把闸口抬到 30 分钟。
           sparse-checkout: |
             data
             data_scripts
+            docs
             .github
             gradle.properties
 
