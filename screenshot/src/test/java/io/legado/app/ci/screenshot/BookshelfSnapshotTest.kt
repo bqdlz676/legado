@@ -25,6 +25,7 @@ class BookshelfSnapshotTest {
             BookshelfScreen(
                 state = ShelfState.CONTENT,
                 books = ScreenshotFixtures.books(6),
+                gridSpanCount = 3,
                 newBookCount = 2,
                 onOpenBook = {},
                 onImport = {},
@@ -53,6 +54,7 @@ class BookshelfSnapshotTest {
             BookshelfScreen(
                 state = ShelfState.INIT_LOADING,
                 books = emptyList(),
+                gridSpanCount = 3,
                 newBookCount = 0,
                 onOpenBook = {},
                 onImport = {},
@@ -81,6 +83,7 @@ class BookshelfSnapshotTest {
             BookshelfScreen(
                 state = ShelfState.EMPTY,
                 books = emptyList(),
+                gridSpanCount = 3,
                 newBookCount = 0,
                 onOpenBook = {},
                 onImport = {},
@@ -109,6 +112,7 @@ class BookshelfSnapshotTest {
             BookshelfScreen(
                 state = ShelfState.ERROR,
                 books = emptyList(),
+                gridSpanCount = 3,
                 newBookCount = 0,
                 onOpenBook = {},
                 onImport = {},
