@@ -123,20 +123,15 @@ object Masker {
         val kept = mutableListOf<MaskSpan>()
         var clamped = 0
         for (span in spans) {
-            var s = span.start
-            var e = span.end
-            // 逆序归一：起点终点互换，保证后续区间方向一致。
-            if (s > e) {
-                val swap = s
-                s = e
-                e = swap
-            }
+            // 逆序归一：先取上下界，再交换方向，保证后续区间方向一致。
+            val lo = minOf(span.start, span.end)
+            val hi = maxOf(span.start, span.end)
             // 整体越界：整段落在串外，剔除留待原因统计，不参与合并。
-            if (e <= 0 || s >= n) continue
-            val clampedStart = s.coerceIn(0, n)
-            val clampedEnd = e.coerceIn(0, n)
+            if (hi <= 0 || lo >= n) continue
+            val clampedStart = lo.coerceIn(0, n)
+            val clampedEnd = hi.coerceIn(0, n)
             if (clampedStart >= clampedEnd) continue // 钳制后零长，剔除
-            if (clampedStart != span.start || clampedEnd != span.end) clamped++
+            if (clampedStart != lo || clampedEnd != hi) clamped++
             kept += MaskSpan(clampedStart, clampedEnd)
         }
         if (kept.isEmpty()) {
