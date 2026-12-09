@@ -34,6 +34,9 @@ internal object InkFindPrefs {
 
     /** 最近找到书目快照在 CacheManager 中的键（离线 / 远程失败时回落此缓存）。 */
     const val CACHE_BOOKS = "inkAutoFindFoundBooks"
+
+    /** 最近一轮找书摘要在 CacheManager 中的键：与书目快照同一缓存通道，只存统计标量与结束原因。 */
+    const val CACHE_LAST_ROUND = "inkAutoFindLastRound"
 }
 
 /** 每轮入架上限默认值：后台一轮最多新入 5 本，避免搜索结果全量一次性塞进书架。 */
@@ -131,6 +134,18 @@ internal data class FoundBook(
     }
 }
 
+/**
+ * 一轮找书的落架摘要：[foundCount] 本轮搜到的本数，[added] 实际入架，[skipped] 重复 / 封顶跳过，
+ * [reason] 结束原因（正常出结果 / 离线拦截 / 仅 Wi-Fi 拦截 / 空关键词 / 超时 / 空结果），[finishedAt] 结束时刻。
+ */
+internal data class FindRoundSummary(
+    val foundCount: Int,
+    val added: Int,
+    val skipped: Int,
+    val reason: String,
+    val finishedAt: Long,
+)
+
 /** 壳页整体状态；纯展示镜像，副作用全部走 [io.legado.app.ui.autoTask.ink.InkFindViewModel]。 */
 internal data class InkFindState(
     /** 总开关：读写既有 PreferKey.autoTaskService，全 App 仅此一份任务开关状态。 */
@@ -158,6 +173,8 @@ internal data class InkFindState(
     val sourceGroups: List<String> = emptyList(),
     /** 可读错误 / 拦截提示；null 表示无提示。 */
     val message: String? = null,
+    /** 最近一轮找书摘要（后台 / 手动同一份缓存）；null 视为从未运行。 */
+    val lastRound: FindRoundSummary? = null,
 ) {
     /** 频率档位展示名；cron 命中不到预设时回退原 cron 文本，不让行内出现空白。 */
     val frequencyLabel: String

@@ -2,6 +2,7 @@ package io.legado.app.model
 
 import android.content.Context
 import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import io.legado.app.R
@@ -20,7 +21,10 @@ import io.legado.app.model.localBook.LocalBook
 import io.legado.app.model.webBook.SearchModel
 import io.legado.app.model.webBook.WebBook
 import io.legado.app.ui.autoTask.ink.DEFAULT_SHELF_LIMIT
+import io.legado.app.ui.autoTask.ink.FindRoundSummary
+import io.legado.app.ui.autoTask.ink.FoundBook
 import io.legado.app.ui.autoTask.ink.InkFindPrefs
+import io.legado.app.ui.autoTask.ink.InkFindSnapshot
 import io.legado.app.ui.book.search.SearchScope
 import io.legado.app.utils.GSON
 import io.legado.app.utils.NetworkUtils
@@ -187,10 +191,19 @@ object AutoTaskProtocol {
         val limit = integer(action, "shelfLimit")
             ?: context.getPrefInt(InkFindPrefs.PREF_SHELF_LIMIT, DEFAULT_SHELF_LIMIT)
 
-        // 兜底拦截：空关键词 / 离线 / 仅 Wi-Fi 被拦都不记失败，本轮跳过并给可读摘要。
-        if (keyword.isBlank()) return "findBook: 未设置关键词，本轮跳过"
-        if (!NetworkUtils.isAvailable()) return "findBook: 离线，本轮跳过"
-        if (wifiOnly && !isWifiOrEthernet(context)) return "findBook: 仅 Wi-Fi 约束，本轮跳过"
+        // 兜底拦截：空关键词 / 离线 / 仅 Wi-Fi 被拦都不记失败，本轮跳过并给可读摘要；摘要同样回写壳页，留结束原因。
+        if (keyword.isBlank()) {
+            persistSkippedRound("未设置关键词，本轮跳过")
+            return "findBook: 未设置关键词，本轮跳过"
+        }
+        if (!NetworkUtils.isAvailable()) {
+            persistSkippedRound("离线，本轮跳过")
+            return "findBook: 离线，本轮跳过"
+        }
+        if (wifiOnly && !isWifiOrEthernet(context)) {
+            persistSkippedRound("仅 Wi-Fi 约束，本轮跳过")
+            return "findBook: 仅 Wi-Fi 约束，本轮跳过"
+        }
 
         val scope = CoroutineScope(currentCoroutineContext())
         val finishDeferred = CompletableDeferred<List<SearchBook>>()
@@ -225,14 +238,30 @@ object AutoTaskProtocol {
                 }
             } catch (error: TimeoutCancellationException) {
                 // 整轮超时只结束本轮，不按协程取消向上抛，避免拖垮同批其他任务。
+                persistSkippedRound("本轮找书超时")
                 return "findBook: 本轮找书超时"
             } catch (error: Throwable) {
                 // 其余协程取消照常向上抛；非取消异常只结束本轮。
                 error.autoTaskCancellation()?.let { throw it }
+                persistSkippedRound("本轮找书超时")
                 return "findBook: 本轮找书超时"
             }
-            if (found.isEmpty()) return "findBook: 本轮未找到匹配书目"
+            if (found.isEmpty()) {
+                persistSkippedRound("本轮未找到匹配书目")
+                return "findBook: 本轮未找到匹配书目"
+            }
             val shelfResult = if (autoShelf) AutoTaskBookShelf.shelf(found, limit) else null
+            // 回写壳页快照：书目并入同一快照格式（去重 / 封顶裁旧），摘要落找到 / 入架 / 跳过 / 结束原因。
+            InkFindSnapshot.mergeBooks(found.map(FoundBook::from))
+            InkFindSnapshot.persistRound(
+                FindRoundSummary(
+                    foundCount = found.size,
+                    added = shelfResult?.added ?: 0,
+                    skipped = shelfResult?.skipped ?: 0,
+                    reason = "本轮找到匹配书目",
+                    finishedAt = System.currentTimeMillis(),
+                )
+            )
             buildString {
                 append("找到 ").append(found.size).append(" 本")
                 if (shelfResult != null) {
@@ -243,6 +272,13 @@ object AutoTaskProtocol {
         } finally {
             model.close()
         }
+    }
+
+    /** 跳过 / 异常轮次也落一份摘要：壳页据此展示上一轮结束原因，书目快照保持上一轮不变。 */
+    private fun persistSkippedRound(reason: String) {
+        InkFindSnapshot.persistRound(
+            FindRoundSummary(0, 0, 0, reason, System.currentTimeMillis())
+        )
     }
 
     /** Wi-Fi / 以太网判定；系统能力取不到时保守按非 Wi-Fi 处理，交给仅 Wi-Fi 拦截兜底。 */

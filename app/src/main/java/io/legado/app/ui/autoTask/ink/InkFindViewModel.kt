@@ -11,7 +11,6 @@ import io.legado.app.constant.PreferKey
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.AutoTaskRule
 import io.legado.app.data.entities.SearchBook
-import io.legado.app.help.CacheManager
 import io.legado.app.model.AutoTask
 import io.legado.app.model.AutoTaskBookShelf
 import io.legado.app.service.AutoTaskScheduler
@@ -19,7 +18,6 @@ import io.legado.app.model.webBook.SearchModel
 import io.legado.app.ui.book.search.SearchScope
 import io.legado.app.utils.GSON
 import io.legado.app.utils.NetworkUtils
-import io.legado.app.utils.fromJsonArray
 import io.legado.app.utils.getPrefBoolean
 import io.legado.app.utils.getPrefInt
 import io.legado.app.utils.getPrefString
@@ -46,7 +44,7 @@ import java.util.concurrent.atomic.AtomicLong
  *    [AutoTaskScheduler.refresh]；关 → [AutoTaskScheduler.cancelAll]。
  *  - 一轮找书：复用既有在线搜书内核 [SearchModel]（书源范围走 [SearchScope]），
  *    结果由模型写入 searchBooks 表；本壳只做去重快照、可选入架与缓存回落。
- *  - 结果去向：书卷列表读内存快照 + [CacheManager] 缓存；自动入架走共享规则
+ *  - 结果去向：书卷列表读内存快照 + 共享缓存入口 [InkFindSnapshot]；自动入架走共享规则
  *    [AutoTaskBookShelf.shelf]（去未入架标记、同名同作者去重、每轮封顶），与后台协议同源。
  *
  * 兜底：离线 / 仅 Wi-Fi 被拦 / 空关键词 / 书源为空 / 仓储异常 都给可读文案并保留缓存，
@@ -68,7 +66,9 @@ class InkFindViewModel(application: Application) : BaseViewModel(application) {
     // ─────────────────────────── 偏好 / 快照 ───────────────────────────
 
     private fun loadPrefs() {
-        val snapshot = runCatching { loadSnapshot() }.getOrDefault(emptyList())
+        // 书目快照与轮次摘要都走共享入口 [InkFindSnapshot]，后台 / 手动读同一份缓存。
+        val snapshot = InkFindSnapshot.readBooks()
+        val round = InkFindSnapshot.readRound()
         _uiState.update {
             it.copy(
                 masterOn = context.getPrefBoolean(PreferKey.autoTaskService, false),
@@ -83,8 +83,24 @@ class InkFindViewModel(application: Application) : BaseViewModel(application) {
                 keyword = context.getPrefString(InkFindPrefs.PREF_KEYWORD).orEmpty(),
                 found = snapshot,
                 lastFoundCount = snapshot.size,
-                lastRunAt = snapshot.firstOrNull()?.time ?: 0L,
+                lastRunAt = snapshot.firstOrNull()?.time ?: round?.finishedAt ?: 0L,
+                lastRound = round,
             )
+        }
+        reconcileSnapshot()
+    }
+
+    /** 兜底对账：IO 线程清掉 searchBooks 表中已不存在的过期条目再回写内存；对账异常回落原快照，不空屏。 */
+    private fun reconcileSnapshot() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val fresh = runCatching { InkFindSnapshot.reconcile() }.getOrDefault(emptyList())
+            _uiState.update {
+                it.copy(
+                    found = fresh,
+                    lastFoundCount = fresh.size,
+                    lastRunAt = fresh.firstOrNull()?.time ?: it.lastRound?.finishedAt ?: 0L,
+                )
+            }
         }
     }
 
@@ -100,17 +116,6 @@ class InkFindViewModel(application: Application) : BaseViewModel(application) {
                     _uiState.update { it.copy(sourceGroups = groups) }
                 }
         }
-    }
-
-    private fun loadSnapshot(): List<FoundBook> {
-        val json = CacheManager.get(InkFindPrefs.CACHE_BOOKS) ?: return emptyList()
-        return GSON.fromJsonArray<FoundBook>(json).getOrNull().orEmpty()
-    }
-
-    private fun persistSnapshot(books: List<FoundBook>) {
-        runCatching {
-            CacheManager.put(InkFindPrefs.CACHE_BOOKS, GSON.toJson(books))
-        }.onFailure { AppLog.put("找书快照落缓存失败\n${it.localizedMessage}", it) }
     }
 
     // ─────────────────────────── 总开关 / 内置任务 ───────────────────────────
@@ -259,12 +264,12 @@ class InkFindViewModel(application: Application) : BaseViewModel(application) {
         override fun onSearchSuccess(searchBooks: List<SearchBook>) {
             if (searchBooks.isEmpty()) return
             execute {
-                val merged = mergeSnapshot(searchBooks.map(FoundBook::from))
+                // 与后台轮次共用同一份合并落缓存入口，快照格式 / 去重 / 裁旧口径一致。
+                val merged = InkFindSnapshot.mergeBooks(searchBooks.map(FoundBook::from))
                 if (_uiState.value.autoShelf) addToShelf(searchBooks)
                 _uiState.update {
                     it.copy(found = merged, lastFoundCount = merged.size, lastRunAt = System.currentTimeMillis())
                 }
-                persistSnapshot(merged)
             }
         }
 
@@ -281,16 +286,6 @@ class InkFindViewModel(application: Application) : BaseViewModel(application) {
                 it.copy(running = false, message = exception?.localizedMessage ?: "找书已取消")
             }
         }
-    }
-
-    /** 按 bookUrl 去重新增，最新在前，超过 [FOUND_SNAPSHOT_LIMIT] 先裁旧条目。 */
-    private fun mergeSnapshot(incoming: List<FoundBook>): List<FoundBook> {
-        val byUrl = LinkedHashMap<String, FoundBook>()
-        incoming.forEach { byUrl[it.bookUrl] = it }
-        _uiState.value.found.forEach { existing ->
-            byUrl.putIfAbsent(existing.bookUrl, existing)
-        }
-        return byUrl.values.sortedByDescending { it.time }.take(FOUND_SNAPSHOT_LIMIT)
     }
 
     /**
