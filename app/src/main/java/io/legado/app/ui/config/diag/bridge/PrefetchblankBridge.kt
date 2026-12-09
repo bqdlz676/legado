@@ -16,11 +16,14 @@ class PrefetchblankBridge(
 ) {
 
     /** 展示空态；上下文超长由 core 判 Failed，自定义建议全空回退内置。 */
-    fun show(kind: PfbKind, context: String, customSuggestions: List<String>): Unit =
+    fun show(kind: PfbKind, context: String, customSuggestions: List<String>) {
         host.accept(PfbEvent.Show(kind, context, customSuggestions))
+    }
 
     /** 复位：回到无空态初始态，累计统计不清零。 */
-    fun reset(): Unit = host.accept(PfbEvent.Reset)
+    fun reset() {
+        host.accept(PfbEvent.Reset)
+    }
 
     /** 当前 core 显式状态名。 */
     fun stageName(): String = host.stage().name

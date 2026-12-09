@@ -26,7 +26,9 @@ class BindingThreadBridge(
     }
 
     /** 复位到无孔态；累计统计不清零。 */
-    fun reset(): Unit = host.dispatch(BindingThreadEvent.Reset)
+    fun reset() {
+        host.dispatch(BindingThreadEvent.Reset)
+    }
 
     /** 当前 core 显式状态名。 */
     fun stageName(): String = host.stage.name

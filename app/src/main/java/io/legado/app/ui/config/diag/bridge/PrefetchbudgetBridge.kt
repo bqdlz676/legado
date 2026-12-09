@@ -15,11 +15,14 @@ class PrefetchbudgetBridge(
 ) {
 
     /** 按总可用内存与预留内存分配预算；负值或扣减后余量为负由 core 判 Failed。 */
-    fun allocate(freeMemKb: Int, reservedKb: Int, nowMs: Long): Unit =
+    fun allocate(freeMemKb: Int, reservedKb: Int, nowMs: Long) {
         host.dispatch(AllocateEvent.Allocate(freeMemKb, reservedKb, nowMs))
+    }
 
     /** 复位：回到无分配初始态，累计统计不清零。 */
-    fun reset(): Unit = host.dispatch(AllocateEvent.Reset)
+    fun reset() {
+        host.dispatch(AllocateEvent.Reset)
+    }
 
     /** 当前 core 显式状态名。 */
     fun stageName(): String = host.stage.name

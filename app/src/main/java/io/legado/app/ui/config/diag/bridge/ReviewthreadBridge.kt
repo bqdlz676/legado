@@ -17,11 +17,14 @@ class ReviewthreadBridge(
 ) {
 
     /** 按引用关系整批还原楼层；foldThreshold 为折叠深度阈值。 */
-    fun build(posts: List<ThreadPost>, foldThreshold: Int, nowMs: Long): Unit =
+    fun build(posts: List<ThreadPost>, foldThreshold: Int, nowMs: Long) {
         host.dispatch(ReviewthreadEvent.Build(posts, foldThreshold, nowMs))
+    }
 
     /** 复位：清空森林，累计统计不清零。 */
-    fun reset(): Unit = host.dispatch(ReviewthreadEvent.Reset)
+    fun reset() {
+        host.dispatch(ReviewthreadEvent.Reset)
+    }
 
     /** 当前 core 显式状态名。 */
     fun stageName(): String = host.stage.name

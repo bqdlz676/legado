@@ -25,7 +25,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.legado.app.core.port.ClockPort
+import io.legado.app.help.SystemClockPort
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkEmptyState
 
@@ -72,7 +72,7 @@ internal fun ProjRouteScreen(
 @Composable
 private fun ProjPanel() {
     val model = remember {
-        ProjRouteModel(ProjRouteBridge(ClockPort { System.currentTimeMillis() }))
+        ProjRouteModel(ProjRouteBridge(SystemClockPort))
     }
     var fwdView by remember { mutableStateOf(model.forward("116.4", "39.9", "2")) }
     var backView by remember { mutableStateOf(model.back("512", "512", "2")) }
@@ -113,7 +113,7 @@ private fun ProjPanel() {
 @Composable
 private fun RoutePanel() {
     val model = remember {
-        ProjRouteModel(ProjRouteBridge(ClockPort { System.currentTimeMillis() }))
+        ProjRouteModel(ProjRouteBridge(SystemClockPort))
     }
     var view by remember { mutableStateOf(model.loadRoute(ProjRouteModel.sampleRoute())) }
     var idText by remember { mutableStateOf("") }

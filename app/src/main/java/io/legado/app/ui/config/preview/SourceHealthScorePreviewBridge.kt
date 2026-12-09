@@ -4,6 +4,7 @@ import io.legado.app.core.host.sourcehealth.HealthEvent
 import io.legado.app.core.host.sourcehealth.HealthHostState
 import io.legado.app.core.host.sourcehealth.HealthRecord
 import io.legado.app.core.host.sourcehealth.RankedHealth
+import io.legado.app.core.host.sourcehealth.SourcehealthHost
 import io.legado.app.core.host.sourcehealth.SourcehealthStats
 
 /**

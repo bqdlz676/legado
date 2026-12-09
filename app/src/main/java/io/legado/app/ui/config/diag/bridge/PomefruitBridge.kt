@@ -16,11 +16,14 @@ class PomefruitBridge(
 ) {
 
     /** 按果径、籽数收口；负值进 Failed，任一为零落 Empty，格径过密落 Degraded。 */
-    fun inspect(fruitDiameter: Int, seedCount: Int, nowMs: Long): Unit =
+    fun inspect(fruitDiameter: Int, seedCount: Int, nowMs: Long) {
         host.dispatch(FruitEvent.Inspect(fruitDiameter, seedCount, nowMs))
+    }
 
     /** 复位：清空排布结论，累计统计不清零。 */
-    fun reset(): Unit = host.dispatch(FruitEvent.Reset)
+    fun reset() {
+        host.dispatch(FruitEvent.Reset)
+    }
 
     /** 当前 core 显式状态名（FruitStage 为 sealed interface，显式映射，不取对象名）。 */
     fun stageName(): String = when (host.stage) {

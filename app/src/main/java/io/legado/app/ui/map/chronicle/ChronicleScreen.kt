@@ -25,7 +25,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.legado.app.core.port.ClockPort
+import io.legado.app.help.SystemClockPort
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkEmptyState
 
@@ -72,7 +72,7 @@ internal fun ChronicleScreen(
 @Composable
 private fun ChroniclePanel() {
     val model = remember {
-        ChronicleModel(ChronicleBridge(ClockPort { System.currentTimeMillis() }))
+        ChronicleModel(ChronicleBridge(SystemClockPort))
     }
     var view by remember { mutableStateOf(model.submitChronicle(ChronicleModel.sampleChronicle())) }
     var idText by remember { mutableStateOf("") }
@@ -127,7 +127,7 @@ private fun ChroniclePanel() {
 @Composable
 private fun OmenPanel() {
     val model = remember {
-        ChronicleModel(ChronicleBridge(ClockPort { System.currentTimeMillis() }))
+        ChronicleModel(ChronicleBridge(SystemClockPort))
     }
     var view by remember { mutableStateOf(model.analyzeOmen(ChronicleModel.sampleOmenText())) }
     var text by remember { mutableStateOf(ChronicleModel.sampleOmenText()) }

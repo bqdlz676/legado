@@ -5,7 +5,9 @@ import io.legado.app.core.host.shelfgroup.GroupHostState
 import io.legado.app.core.host.shelfgroup.GroupKind
 import io.legado.app.core.host.shelfgroup.GroupSnapshot
 import io.legado.app.core.host.shelfgroup.ShelfBook
+import io.legado.app.core.host.shelfgroup.ShelfGroupHost
 import io.legado.app.core.host.shelfgroup.ShelfGroupStats
+import io.legado.app.core.host.shelfsort.ShelfSortHost
 import io.legado.app.core.host.shelfsort.SortEvent
 import io.legado.app.core.host.shelfsort.SortHostState
 import io.legado.app.core.host.shelfsort.SortKey

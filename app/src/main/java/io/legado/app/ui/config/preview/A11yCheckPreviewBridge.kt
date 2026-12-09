@@ -4,7 +4,6 @@ import io.legado.app.core.a11y.deepen.touch.TouchItemReport
 import io.legado.app.core.a11y.deepen.touch.TouchReport
 import io.legado.app.core.a11y.deepen.touch.TouchTarget
 import io.legado.app.core.a11y.deepen.touch.TouchTargetValidator
-import io.legado.app.core.a11y.guard.GuardResult
 import io.legado.app.core.a11y.guard.ReadabilityGuard
 import io.legado.app.core.a11y.preference.A11yPreferenceSnapshot
 
@@ -110,7 +109,7 @@ class A11yCheckPreviewBridge {
             background = background,
             threshold = threshold,
         )) {
-            is GuardResult.Ready -> {
+            is ReadabilityGuard.GuardResult.Ready -> {
                 val v = result.verdict
                 ReadabilityView(
                     ready = true,
@@ -126,7 +125,7 @@ class A11yCheckPreviewBridge {
                     invalidReason = null,
                 )
             }
-            is GuardResult.Invalid -> ReadabilityView(
+            is ReadabilityGuard.GuardResult.Invalid -> ReadabilityView(
                 ready = false,
                 passed = false,
                 ratio = 0.0,

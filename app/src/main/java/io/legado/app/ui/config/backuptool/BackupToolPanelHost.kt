@@ -240,10 +240,10 @@ private fun selectStageLabel(stage: SelectStage): String = when (stage) {
 @Composable
 private fun LedgerRow(label: String, value: String, accent: Boolean = false) {
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-        BasicText(label, TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp))
+        BasicText(label, style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp))
         BasicText(
             value,
-            TextStyle(
+            style = TextStyle(
                 color = if (accent) ComponentTokens.brandCopper else ComponentTokens.textPrimary,
                 fontSize = 15.sp,
             ),

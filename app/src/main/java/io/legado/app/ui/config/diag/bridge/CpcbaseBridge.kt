@@ -18,15 +18,18 @@ class CpcbaseBridge(
 ) {
 
     /** 按顶点列与千分比度量；两轴不等长 / 顶点不足 / 千分比越界由 core 判 Failed。 */
-    fun measure(xs: List<Int>, ys: List<Int>, scalePermille: Int, nowMs: Long): Unit =
+    fun measure(xs: List<Int>, ys: List<Int>, scalePermille: Int, nowMs: Long) {
         host.dispatch(
             CpcbaseEvent.Measure(
                 BasePolygon(xs = xs, ys = ys, scalePermille = scalePermille, nowMs = nowMs),
             ),
         )
+    }
 
     /** 复位：清空度量快照，累计统计不清零。 */
-    fun reset(): Unit = host.dispatch(CpcbaseEvent.Reset)
+    fun reset() {
+        host.dispatch(CpcbaseEvent.Reset)
+    }
 
     private fun stageName(stage: BaseStage): String = when (stage) {
         is BaseStage.Ready -> "Ready"

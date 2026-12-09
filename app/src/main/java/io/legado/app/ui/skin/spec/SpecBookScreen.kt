@@ -144,7 +144,7 @@ private fun EntryCard(entry: SpecEntry) {
             BasicText(
                 text = "${row.label}：${row.value}",
                 style = PanelText,
-                modifier = Modifier.padding(start = 12.dp, vertical = 1.dp),
+                modifier = Modifier.padding(start = 12.dp, top = 1.dp, bottom = 1.dp),
             )
         }
         entry.reason?.let {

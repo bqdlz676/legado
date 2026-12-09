@@ -3,6 +3,7 @@ package io.legado.app.ui.map.chronicle
 import io.legado.app.core.host.chronoscan.ScanEvent
 import io.legado.app.core.host.chronoscan.ScanStage
 import io.legado.app.core.host.omenread.ReadStage
+import io.legado.app.help.SystemClockPort
 
 /** 面板输入的一条编年事件（文案态；年份文案尚未归一）。 */
 data class ChronicleEventInput(
@@ -57,7 +58,7 @@ data class OmenView(
  * 单一源在 core Host，本类不复制第二份。非法 / 缺源输入经 core Failed 收口，reason 原样上屏。
  */
 class ChronicleModel(
-    private val bridge: ChronicleBridge = ChronicleBridge(ClockPort { 0L }),
+    private val bridge: ChronicleBridge = ChronicleBridge(SystemClockPort),
 ) {
 
     /** 提交一批编年事件做排布；空 id / 空标签 / 重复 id 由 core 拒收与去重计数。 */

@@ -25,6 +25,7 @@ import io.legado.app.core.host.readingtimer.TimerStage
 import io.legado.app.core.host.statreport.ReportMetric
 import io.legado.app.core.host.statreport.Trend
 import io.legado.app.core.port.ClockPort
+import io.legado.app.help.SystemClockPort
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
@@ -93,7 +94,7 @@ private fun ProgressTimerPanel() {
         }
     }
     val timer = remember {
-        ReadingTimerBridge(ClockPort { System.currentTimeMillis() }).apply {
+        ReadingTimerBridge(SystemClockPort).apply {
             enterForeground()
             leaveBackground()
         }
@@ -327,17 +328,19 @@ private fun TransformPanel() {
 /** 字号分级 + 行距分行面板。 */
 @Composable
 private fun TypographyPanel() {
-    val line = remember {
-        TypeLineBridge().evaluate(
-            fontSp = 16f, lineHeightMultiplier = 1.5f, viewportHeightPx = 480, density = 1f,
-        )
+    val lineBridge = remember {
+        TypeLineBridge().apply {
+            evaluate(
+                fontSp = 16f, lineHeightMultiplier = 1.5f, viewportHeightPx = 480, density = 1f,
+            )
+        }
     }
-    val scale = remember {
-        TypeScaleBridge().evaluate(baseSp = 16f, scale = 1.0f, density = 1f)
+    val scaleBridge = remember {
+        TypeScaleBridge().apply { evaluate(baseSp = 16f, scale = 1.0f, density = 1f) }
     }
-    StatBlock(title = "行距分行", stage = line.hostState().name, stats = line.stats().snapshot())
+    StatBlock(title = "行距分行", stage = lineBridge.hostState().name, stats = lineBridge.stats().snapshot())
     Spacer(Modifier.height(12.dp))
-    StatBlock(title = "字号分级", stage = scale.hostState().name, stats = scale.stats().snapshot())
+    StatBlock(title = "字号分级", stage = scaleBridge.hostState().name, stats = scaleBridge.stats().snapshot())
 }
 
 /** 单个统计块：状态枚举 + 累计计数键值表；空态 / 失败态落兜底文案。 */
@@ -347,9 +350,9 @@ private fun StatBlock(title: String, stage: String, stats: Map<String, Int>) {
         BasicText(text = title, style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 15.sp))
         Spacer(Modifier.height(6.dp))
         when (stage) {
-            "Empty" -> InkEmptyState(message = "暂无$title记录", compact = true)
+            "Empty" -> InkEmptyState(message = "暂无${title}记录", compact = true)
             "Failed" -> InkEmptyState(
-                message = "$title状态不可用，已保留上次结果",
+                message = "${title}状态不可用，已保留上次结果",
                 state = ComponentVisualState.OFFLINE,
                 compact = true,
             )
@@ -374,10 +377,10 @@ private fun StatBlock(title: String, stage: String, stats: Map<String, Int>) {
 @Composable
 private fun LedgerRow(label: String, value: String, accent: Boolean = false) {
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-        BasicText(label, TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp))
+        BasicText(label, style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp))
         BasicText(
             value,
-            TextStyle(
+            style = TextStyle(
                 color = if (accent) ComponentTokens.brandCopper else ComponentTokens.textPrimary,
                 fontSize = 15.sp,
             ),

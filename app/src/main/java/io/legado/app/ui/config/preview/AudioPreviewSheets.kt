@@ -69,7 +69,8 @@ fun TtsqueuePreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
                     view = bridge.snapshot()
                 }
                 InkButton("复位", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
-                    view = bridge.reset()
+                    bridge.reset()
+                    view = bridge.snapshot()
                 }
             }
             Spacer(Modifier.height(16.dp))
@@ -126,7 +127,8 @@ fun AudiofadePreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
                 }
                 InkButton("复位", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
                     probeIndex = 0
-                    view = bridge.reset()
+                    bridge.reset()
+                    view = bridge.snapshot()
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -220,7 +222,8 @@ fun AudioResumeBookmarkPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
                     view = bridge.snapshot()
                 }
                 InkButton("复位", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
-                    view = bridge.reset()
+                    bridge.reset()
+                    view = bridge.snapshot()
                 }
             }
             Spacer(Modifier.height(16.dp))

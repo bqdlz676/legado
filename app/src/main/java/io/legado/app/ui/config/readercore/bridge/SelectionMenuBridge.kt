@@ -1,6 +1,7 @@
 package io.legado.app.ui.config.readercore.bridge
 
 import io.legado.app.core.host.selectionmenu.MenuAction
+import io.legado.app.core.host.selectionmenu.MenuState
 import io.legado.app.core.host.selectionmenu.Mark
 import io.legado.app.core.host.selectionmenu.Selection
 import io.legado.app.core.host.selectionmenu.SelectionEvent

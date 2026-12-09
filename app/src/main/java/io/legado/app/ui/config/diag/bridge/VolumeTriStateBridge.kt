@@ -16,23 +16,34 @@ class VolumeTriStateBridge(
 ) {
 
     /** 顺时针循环三态：FULL → SFX_ONLY → MUTED → FULL。 */
-    fun toggle(): Unit = host.dispatch(VolumeEvent.Toggle)
+    fun toggle() {
+        host.dispatch(VolumeEvent.Toggle)
+    }
 
     /** 直接指定三态。 */
-    fun setMode(mode: VolumeMode): Unit = host.dispatch(VolumeEvent.SetMode(mode))
+    fun setMode(mode: VolumeMode) {
+        host.dispatch(VolumeEvent.SetMode(mode))
+    }
 
     /** 用户音乐起 / 停（事实态）。 */
-    fun userMusic(active: Boolean): Unit = host.dispatch(VolumeEvent.UserMusic(active))
+    fun userMusic(active: Boolean) {
+        host.dispatch(VolumeEvent.UserMusic(active))
+    }
 
     /** 压制 BGM 至指定时间戳；Host 不取系统时钟。 */
-    fun suppressBgm(untilMs: Long): Unit = host.dispatch(VolumeEvent.SuppressBgm(untilMs))
+    fun suppressBgm(untilMs: Long) {
+        host.dispatch(VolumeEvent.SuppressBgm(untilMs))
+    }
 
     /** 解除 BGM 压制。 */
-    fun restore(): Unit = host.dispatch(VolumeEvent.Restore)
+    fun restore() {
+        host.dispatch(VolumeEvent.Restore)
+    }
 
     /** 持久化回填；非法 / 缺失值由 core 回落 fallback 并记 Degraded。 */
-    fun fromPersist(map: Map<String, String>, fallback: VolumeMode = VolumeMode.FULL): Unit =
+    fun fromPersist(map: Map<String, String>, fallback: VolumeMode = VolumeMode.FULL) {
         host.fromPersist(map, fallback)
+    }
 
     /** 当前 core 显式状态名（Ready / Degraded / Failed，音量域无 Empty）。 */
     fun stageName(): String = host.stage.name

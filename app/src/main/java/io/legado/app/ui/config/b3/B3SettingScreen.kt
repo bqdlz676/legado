@@ -20,6 +20,9 @@ import io.legado.app.ui.config.backuptool.BackupToolPanelHost
 import io.legado.app.ui.config.backuptool.BackupToolRoute
 import io.legado.app.ui.config.diag.DiagnosticPanelHost
 import io.legado.app.ui.config.diag.DiagnosticPanelRoute
+import io.legado.app.ui.config.inspector.ContrastCheckSheet
+import io.legado.app.ui.config.inspector.DimmaskPreviewSheet
+import io.legado.app.ui.config.inspector.FontsizeLadderSheet
 import io.legado.app.ui.config.readercore.ReaderCorePanelHost
 import io.legado.app.ui.config.readercore.ReaderCorePanelRoute
 import io.legado.app.ui.components.InkEmptyState
@@ -71,6 +74,8 @@ fun B3SettingScreen(
     var backupToolRoute by remember { mutableStateOf<BackupToolRoute?>(null) }
     // 诊断面板槽位：注册行点击后挂起对应只读 core Host 诊断面板，返回清槽位。
     var diagRoute by remember { mutableStateOf<DiagnosticPanelRoute?>(null) }
+    // 自检预览槽位：对比度 / 夜间遮罩 / 字号分级三目标共用，弹层返回清槽位。
+    var inspectorTarget by remember { mutableStateOf<B3SheetTarget?>(null) }
     val textExit = rememberSheetExitController()
     val numberExit = rememberSheetExitController()
     val listExit = rememberSheetExitController()
@@ -103,6 +108,9 @@ fun B3SettingScreen(
                     confirmTarget = target
                     confirmExit.open()
                 }
+                is B3SheetTarget.ContrastCheck -> inspectorTarget = B3SheetTarget.ContrastCheck
+                is B3SheetTarget.DimmaskPreview -> inspectorTarget = B3SheetTarget.DimmaskPreview
+                is B3SheetTarget.FontsizeLadder -> inspectorTarget = B3SheetTarget.FontsizeLadder
             }
         },
         openPanel = { route -> panelRoute = route },
@@ -223,6 +231,20 @@ fun B3SettingScreen(
     diagRoute?.let { route ->
         DiagnosticPanelHost(route = route, onBack = { diagRoute = null })
     }
+
+    // 自检预览三弹层：目标入槽后挂起对应既有 inspector 面板，dismiss 清槽位。
+    ContrastCheckSheet(
+        visible = inspectorTarget == B3SheetTarget.ContrastCheck,
+        onDismiss = { inspectorTarget = null },
+    )
+    DimmaskPreviewSheet(
+        visible = inspectorTarget == B3SheetTarget.DimmaskPreview,
+        onDismiss = { inspectorTarget = null },
+    )
+    FontsizeLadderSheet(
+        visible = inspectorTarget == B3SheetTarget.FontsizeLadder,
+        onDismiss = { inspectorTarget = null },
+    )
 }
 
 /** 行实例卡渲染：开关行读偏好并落盘；取值 / 导航行挂点击；说明行只读。 */

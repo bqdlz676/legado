@@ -16,11 +16,14 @@ class PrefetchcalcBridge(
 ) {
 
     /** 批量估算一组章节；速度低于下限或字数为负由 core 判 Failed，规则为空落 Empty。 */
-    fun estimate(rules: List<EstimateRule>, speedPagesPerMin: Int, nowMs: Long): Unit =
+    fun estimate(rules: List<EstimateRule>, speedPagesPerMin: Int, nowMs: Long) {
         host.dispatch(EstimateEvent.Estimate(rules, speedPagesPerMin, nowMs))
+    }
 
     /** 复位：回到无估算初始态，累计统计不清零。 */
-    fun reset(): Unit = host.dispatch(EstimateEvent.Reset)
+    fun reset() {
+        host.dispatch(EstimateEvent.Reset)
+    }
 
     /** 当前 core 显式状态名。 */
     fun stageName(): String = host.stage.name

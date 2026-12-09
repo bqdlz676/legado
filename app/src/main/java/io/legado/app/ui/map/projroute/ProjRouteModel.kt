@@ -4,6 +4,7 @@ import io.legado.app.core.host.maproute.MapRouteStage
 import io.legado.app.core.host.maproute.Waypoint
 import io.legado.app.core.host.mercproj.MercprojResult
 import io.legado.app.core.host.mercproj.MercprojStage
+import io.legado.app.help.SystemClockPort
 import kotlin.math.roundToLong
 
 /** 投影面板视图态（不可变，外部只读）。 */
@@ -56,7 +57,7 @@ data class RouteView(
  * 非法 / 缺源输入经 core Failed 收口，reason 原样上屏。
  */
 class ProjRouteModel(
-    private val bridge: ProjRouteBridge = ProjRouteBridge(ClockPort { 0L }),
+    private val bridge: ProjRouteBridge = ProjRouteBridge(SystemClockPort),
 ) {
 
     /** 正算：十进制度数 → 微度整数，交 core 出世界像素。 */

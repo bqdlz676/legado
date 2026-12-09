@@ -16,11 +16,14 @@ class PrefetchwinBridge(
 ) {
 
     /** 按中心章、总数与方向解析窗口；总数小于 1 由 core 判 Failed，无候选落 Empty。 */
-    fun resolve(center: Int, totalChapters: Int, direction: WinDirection, nowMs: Long): Unit =
+    fun resolve(center: Int, totalChapters: Int, direction: WinDirection, nowMs: Long) {
         host.dispatch(WinEvent.Resolve(center, totalChapters, direction, nowMs))
+    }
 
     /** 复位：回到无窗口初始态，累计统计不清零。 */
-    fun reset(): Unit = host.dispatch(WinEvent.Reset)
+    fun reset() {
+        host.dispatch(WinEvent.Reset)
+    }
 
     /** 当前 core 显式状态名。 */
     fun stageName(): String = host.stage.name
