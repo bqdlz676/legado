@@ -84,9 +84,6 @@ import io.legado.app.ui.book.group.GroupSelectDialog
 import io.legado.app.ui.book.info.edit.BookInfoEditActivity
 import io.legado.app.ui.book.manga.ReadMangaActivity
 import io.legado.app.ui.book.read.ink.InkReadActivity
-
-/** 阅读页回传「本书已删除」结果码；旧横排壳下线后由本页自持，值 100 与历史调用一致。 */
-private const val RESULT_DELETED = 100
 import io.legado.app.ui.book.search.SearchScope
 import io.legado.app.ui.main.bookshelf.ShelfSearchRouter
 import io.legado.app.model.SourceCallBack
@@ -133,6 +130,9 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
+
+/** 阅读页回传「本书已删除」结果码；旧横排壳下线后由本页自持，值 100 与历史调用一致。 */
+private const val RESULT_DELETED = 100
 
 class BookInfoActivity :
     VMBaseActivity<ActivityBookInfoBinding, BookInfoViewModel>(toolBarTheme = Theme.Dark, showOpenMenuIcon = false),
