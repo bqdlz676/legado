@@ -113,6 +113,14 @@ fun MangaReaderShell(
             state = state,
             actions = actions,
         )
+
+        // 6) 章节多选批量离线缓存面板；盖在目录面板之上，开合由宿主独立控制。
+        MangaDownloadPanel(
+            visible = state.downloadPanelVisible,
+            state = state,
+            onDownload = actions::onDownloadChapters,
+            onDismiss = actions::onDismissDownloadPanel,
+        )
     }
 }
 

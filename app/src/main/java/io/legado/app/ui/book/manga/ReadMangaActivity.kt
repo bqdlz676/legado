@@ -28,17 +28,20 @@ import io.legado.app.R
 import io.legado.app.constant.AppConst
 import io.legado.app.constant.BookType
 import io.legado.app.constant.EventBus
+import io.legado.app.data.appDb
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookChapter
 import io.legado.app.data.entities.BookProgress
 import io.legado.app.data.entities.BookSource
 import io.legado.app.databinding.ViewLoadMoreBinding
+import io.legado.app.help.book.BookHelp
 import io.legado.app.help.book.isImage
 import io.legado.app.help.book.isPdf
 import io.legado.app.help.book.removeType
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.storage.Backup
 import io.legado.app.lib.dialogs.alert
+import io.legado.app.model.CacheBook
 import io.legado.app.model.ReadManga
 import io.legado.app.model.localBook.PdfFile
 import io.legado.app.receiver.NetworkChangedListener
@@ -51,6 +54,7 @@ import io.legado.app.ui.book.manga.config.MangaFooterConfig
 import io.legado.app.ui.book.manga.config.MangaFooterSettingDialog
 import io.legado.app.ui.book.manga.entities.BaseMangaPage
 import io.legado.app.ui.book.manga.entities.MangaPage
+import io.legado.app.ui.book.manga.ink.MangaChapterOption
 import io.legado.app.ui.book.manga.ink.MangaFallbackKind
 import io.legado.app.ui.book.manga.ink.MangaOptionRow
 import io.legado.app.ui.book.manga.ink.MangaReaderShell
@@ -79,7 +83,9 @@ import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.toastOnUi
 import io.legado.app.utils.toggleSystemBar
 import io.legado.app.utils.visible
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.DecimalFormat
 import kotlin.math.ceil
 
@@ -150,15 +156,19 @@ class ReadMangaActivity : AppCompatActivity(),
         }
         override fun onOpenBookInfo() = openBookInfo()
         override fun onRefresh() { showLoading(); ReadManga.book?.let { viewModel.refreshContentDur(it) } }
-        // 章节批量选择下载对话框随旧横排通道已删除（代码库内无存活实现）；迂回走既有内容回填
-        // 通道缓存当前章节图片，不引用已删除的 dialog 组件。
-        override fun onDownload() = triggerDownload()
+        // 批量下载：打开章节多选面板；章节快照由宿主从章节库灌入，确认后走既有缓存链路。
+        override fun onDownload() = openDownloadPanel()
+        override fun onDownloadChapters(indexes: List<Int>) = startDownloadChapters(indexes)
+        // 缓存当前章：与批量面板并存，只回填当前章图片，不替代批量下载。
+        override fun onDownloadCurrentChapter() = triggerDownload()
         override fun onOpenColorFilter() = showDialogFragment(MangaColorFilterDialog())
         override fun onOpenFooterConfig() = showDialogFragment(MangaFooterSettingDialog())
+        override fun onOpenEpaperThreshold() = showDialogFragment(MangaEpaperDialog())
         override fun onRetry() = retryLoad()
         override fun onSeek(fraction: Float) = seekTo(fraction)
         override fun onOption(key: String) = handleOption(key)
         override fun onDismissPanel() = setMenuOpen(false)
+        override fun onDismissDownloadPanel() { uiState.downloadPanelVisible = false }
     }
 
     // 打开目录返回选择章节结果
@@ -709,6 +719,7 @@ class ReadMangaActivity : AppCompatActivity(),
             MangaOptionRow("click_scroll", "禁用点按翻页", AppConfig.disableClickScroll),
             MangaOptionRow("gray", "灰度图片", AppConfig.enableMangaGray),
             MangaOptionRow("eink", "电纸模式", AppConfig.enableMangaEInk),
+            MangaOptionRow("hide_title", "隐藏书名", AppConfig.hideMangaTitle),
             MangaOptionRow("auto_page", "自动翻页", enableAutoScrollPage),
             MangaOptionRow("auto_scroll", "自动滚动", enableAutoScroll),
             MangaOptionRow("snap", "横向不吸附", AppConfig.disableHorizontalPageSnap),
@@ -751,6 +762,8 @@ class ReadMangaActivity : AppCompatActivity(),
                 if (AppConfig.enableMangaEInk) AppConfig.enableMangaGray = false
                 mAdapter.enableMangaEInk(AppConfig.enableMangaEInk, AppConfig.mangaEInkThreshold)
             }
+            // 隐藏书名：只翻既有 AppConfig 键；标题行在模型回填时按该键取舍，不另存副本。
+            "hide_title" -> AppConfig.hideMangaTitle = !AppConfig.hideMangaTitle
             "auto_page" -> {
                 enableAutoScrollPage = !enableAutoScrollPage
                 mScrollTimer.isEnabledPage = enableAutoScrollPage
@@ -820,10 +833,64 @@ class ReadMangaActivity : AppCompatActivity(),
         else viewModel.saveImage(src, path.toUri())
     }
 
-    /** 缓存当前章节：走既有内容回填通道把当前章图片落到缓存；全章批量选择对话框待后续批次。 */
+    /** 缓存当前章节：走既有内容回填通道把当前章图片落到缓存；批量多章由面板另走缓存链路。 */
     private fun triggerDownload() {
         ReadManga.loadOrUpContent()
         toastOnUi("已开始缓存当前章节")
+    }
+
+    /**
+     * 打开批量离线缓存面板：IO 线程灌章节快照（含每章已缓存标记），快照就绪后再展开面板。
+     * 章节列表取既有章节库；已缓存探针与 CacheBook 链路同口径（BookHelp 图片缓存）。
+     */
+    private fun openDownloadPanel() {
+        val book = ReadManga.book ?: return
+        lifecycleScope.launch {
+            val chapters = withContext(Dispatchers.IO) {
+                appDb.bookChapterDao.getChapterList(book.bookUrl).map { chapter ->
+                    MangaChapterOption(
+                        index = chapter.index,
+                        title = chapter.title,
+                        cached = BookHelp.hasImageContent(book, chapter),
+                    )
+                }
+            }
+            uiState.downloadChapters = chapters
+            uiState.downloadPanelVisible = true
+        }
+    }
+
+    /**
+     * 批量缓存：选中章节按连续段分组，逐段走既有 CacheBook 服务链路（与旧版离线缓存对话框同链）。
+     * 已缓存章由链路内部探针跳过；空选择不启动下载任务，面板随后收口。
+     */
+    private fun startDownloadChapters(indexes: List<Int>) {
+        val book = ReadManga.book ?: return
+        if (indexes.isEmpty()) return
+        indexes.sorted().distinct().groupContiguous().forEach { (start, end) ->
+            CacheBook.start(this, book, start, end)
+        }
+        uiState.downloadPanelVisible = false
+        toastOnUi("已开始缓存 ${indexes.size} 章")
+    }
+
+    /** 把升序章号压成连续段（起，止）；不连续处断开，供缓存链路按段入队。 */
+    private fun List<Int>.groupContiguous(): List<Pair<Int, Int>> {
+        if (isEmpty()) return emptyList()
+        val result = mutableListOf<Pair<Int, Int>>()
+        var rangeStart = first()
+        var prev = rangeStart
+        for (index in drop(1)) {
+            if (index == prev + 1) {
+                prev = index
+            } else {
+                result += rangeStart to prev
+                rangeStart = index
+                prev = index
+            }
+        }
+        result += rangeStart to prev
+        return result
     }
 
     private fun openBookInfo() {

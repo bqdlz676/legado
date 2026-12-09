@@ -24,6 +24,16 @@ data class MangaOptionRow(
 )
 
 /**
+ * 批量离线缓存面板的一行章节。
+ * [cached] 为 true 表示该章图片已落本地缓存（探针走既有 BookHelp 图片缓存口径），行内标「已缓存」。
+ */
+data class MangaChapterOption(
+    val index: Int,
+    val title: String,
+    val cached: Boolean,
+)
+
+/**
  * 漫画 Compose 壳可读状态持有者（纯状态层：不持 Activity / View / Context）。
  *
  * 为什么单设一层：宿主 Activity 仍持有 ReadManga 模型、Adapter、RecyclerView 这套既有阅读链路；
@@ -61,6 +71,12 @@ class MangaUiState {
 
     /** 目录面板开关行快照；宿主在设置变更后整体重算灌入，壳不维护勾选态副本。 */
     var options by mutableStateOf(emptyList<MangaOptionRow>())
+
+    /** 批量离线缓存面板是否展开；与目录面板互斥，分别由宿主开合。 */
+    var downloadPanelVisible by mutableStateOf(false)
+
+    /** 批量缓存面板章节快照；宿主打开面板时从章节库灌入，含每章已缓存标记。 */
+    var downloadChapters by mutableStateOf(emptyList<MangaChapterOption>())
 }
 
 /**
@@ -93,14 +109,23 @@ interface MangaShellActions {
     /** 刷新当前章节。 */
     fun onRefresh()
 
-    /** 打开批量下载对话框。 */
+    /** 打开章节多选批量离线缓存面板。 */
     fun onDownload()
+
+    /** 批量面板确认下载：把选中章节（0 基索引）交宿主走既有缓存下载链路。 */
+    fun onDownloadChapters(indexes: List<Int>)
+
+    /** 仅缓存当前章节；与批量面板并存，互不替代。 */
+    fun onDownloadCurrentChapter()
 
     /** 打开彩滤（亮度 / 反色）设置对话框。 */
     fun onOpenColorFilter()
 
     /** 打开页脚信息显示配置对话框。 */
     fun onOpenFooterConfig()
+
+    /** 打开电纸阈值（墨屏阈值滑块）对话框。 */
+    fun onOpenEpaperThreshold()
 
     /** 兜底画面的重新加载动作。 */
     fun onRetry()
@@ -113,4 +138,7 @@ interface MangaShellActions {
 
     /** 点遮罩 / 返回键关闭目录面板。 */
     fun onDismissPanel()
+
+    /** 关闭批量离线缓存面板（不连带收起目录面板）。 */
+    fun onDismissDownloadPanel()
 }

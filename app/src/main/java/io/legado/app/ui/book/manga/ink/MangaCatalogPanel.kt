@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.sp
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.book.read.ink.InkTokens
 import io.legado.app.ui.book.read.ink.frostedSurface
+import io.legado.app.ui.motion.contract.springSpecFor
 
 /**
  * 章节目录 / 设置磨砂玻璃侧滑面板。
@@ -42,8 +43,8 @@ import io.legado.app.ui.book.read.ink.frostedSurface
  * 面板分「导航 / 画面与阅读 / 外观」三组，行内勾选态由 [MangaUiState.options] 快照驱动，
  * 本层不持有开关副本。所有动作经 [MangaShellActions] 回传宿主，取数与落库在 Activity 收口。
  *
- * 弹簧口径：刚度 / 阻尼对齐 [InkTokens.PEEL_SPRING_STIFFNESS] / [PEEL_SPRING_DAMPING_RATIO]，
- * 整段滑入落在 300–500ms 区间；遮罩淡入淡出走 [InkTokens.DURATION_MASK]。
+ * 弹簧口径：侧滑复用 MotionSpec.PANEL（REVEAL 刚度 360 / 阻尼 0.80，350ms 档），
+ * 不在面板内自造 stiffness / damping；遮罩淡入淡出走 [InkTokens.DURATION_MASK]。
  */
 @Composable
 fun MangaCatalogPanel(
@@ -68,20 +69,22 @@ fun MangaCatalogPanel(
         )
     }
 
+    // 面板侧滑弹簧回 MotionSpec.PANEL 单源；刚度 / 阻尼不在此处写死。
+    val panelSpring = springSpecFor("PANEL", false)
     AnimatedVisibility(
         visible = visible,
         modifier = Modifier.fillMaxSize(),
         enter = slideInHorizontally(
             animationSpec = spring(
-                dampingRatio = InkTokens.PEEL_SPRING_DAMPING_RATIO,
-                stiffness = InkTokens.PEEL_SPRING_STIFFNESS,
+                dampingRatio = panelSpring.dampingRatio,
+                stiffness = panelSpring.stiffness,
             ),
             initialOffsetX = { it },
         ),
         exit = slideOutHorizontally(
             animationSpec = spring(
-                dampingRatio = InkTokens.PEEL_SPRING_DAMPING_RATIO,
-                stiffness = InkTokens.PEEL_SPRING_STIFFNESS,
+                dampingRatio = panelSpring.dampingRatio,
+                stiffness = panelSpring.stiffness,
             ),
             targetOffsetX = { it },
         ),
@@ -118,6 +121,7 @@ fun MangaCatalogPanel(
         PanelRow("书籍详情", onClick = actions::onOpenBookInfo)
         PanelRow("刷新本页", onClick = actions::onRefresh)
         PanelRow("批量下载", onClick = actions::onDownload)
+        PanelRow("缓存当前章", onClick = actions::onDownloadCurrentChapter)
 
         SectionLabel("画面与阅读")
         state.options.forEach { row ->
@@ -131,6 +135,7 @@ fun MangaCatalogPanel(
         SectionLabel("外观")
         PanelRow("色彩滤镜", onClick = actions::onOpenColorFilter)
         PanelRow("页脚信息", onClick = actions::onOpenFooterConfig)
+        PanelRow("电纸阈值", onClick = actions::onOpenEpaperThreshold)
             }
         }
     }
