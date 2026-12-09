@@ -432,7 +432,10 @@ jobs:
     runs-on: ubuntu-latest
     # 超时 15 分钟：6 分片后单片负载约为原 4 片的 2/3；15 分钟只让"静默挂死"白等有限时长且拿不到证据；
     # 收到 15 分钟后 job 取消 → 可直接下载 job 日志，用 testLogging 的 STARTED 行定位最后用例（Q-261 起有此日志）。
-    timeout-minutes: 15
+    # 2026-12-09: app 分片在构建缓存未命中时要现场编 :core 与 :app（实测 core:compileDebugKotlin 3:13,
+    # app ksp/compile 各数分钟）, 15 分钟闸口会在 compileAppDebugKotlin 中途把 job 判 cancelled
+    # (run 48211644166 shard 4). 闸口只加预算, 不改任何测试集合与断言.
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:

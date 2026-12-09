@@ -78,11 +78,16 @@ runs:
           ASSETS="$(grep -cE ' assets/' /tmp/apk-inspect.lst || true)"
           echo "summary: entries=$TOTAL dex=$DEX assets_entries=$ASSETS"
           echo "--- TOP 10 entries by size ---"
-          awk 'NR>3 && $1 ~ /^[0-9]+$/ && $4 != "" {print $1" "$4}' /tmp/apk-inspect.lst | sort -rn | head -10
+          # SIGPIPE 防护（2026-12-09 patch124）：sort 输出先落临时文件再 head，避免 head 提前
+          # 关管道让 sort 吃 SIGPIPE(141)、在 pipefail 下把本取证步误判红。本步是 log-only
+          # 诊断，不放宽任何判据；版本号断言在独立的 Assert 步。
+          awk 'NR>3 && $1 ~ /^[0-9]+$/ && $4 != "" {print $1" "$4}' /tmp/apk-inspect.lst | sort -rn > /tmp/apk-top10.txt
+          head -10 /tmp/apk-top10.txt
         done
         echo "## Source assets volume diagnosis (>200MB files TOP 10)"
         du -sh app/src/main/assets 2>/dev/null || true
-        find app/src/main/assets -type f -size +200M -printf '%s %p\n' 2>/dev/null | sort -rn | head -10
+        find app/src/main/assets -type f -size +200M -printf '%s %p\n' 2>/dev/null | sort -rn > /tmp/big-assets.txt
+        head -10 /tmp/big-assets.txt
       shell: bash
 
     # 2026-12-09 R6 实证（run 48178953122）：debug 段已打通，`BUILD SUCCESSFUL in 12m49s`

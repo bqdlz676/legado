@@ -44,6 +44,7 @@ import subprocess
 import sys
 import tempfile
 import pathlib
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 NAME_RE = re.compile(r'docs/(修复|验收|诊断|分析|门禁全量|CI核验|复扫|复盘)-[^/]*\.md$')
@@ -136,11 +137,14 @@ def _f8_boundary_ct() -> int:
 def _bulk_add_ct() -> dict:
     """一次性扫全史 A 事件：路径 -> 最早一次 add 的 committer time。
     为什么批量：逐文件 `git log` 在 280 份报告上要拉起数百次子进程，门禁耗时不可接受；
-    必须带 `-c core.quotepath=false`，否则中文路径被转成八进制转义串，键匹配不上真实路径。"""
+    必须带 `-c core.quotepath=false`，否则中文路径被转成八进制转义串，键匹配不上真实路径。
+    2026-12-09 提速：路径收敛到 `docs/`——判据目标由 NAME_RE 锚定 docs/ 前缀，非 docs 子树
+    （第三方资源/截图等巨型入库）的 A 事件与判据无关，全史逐提交 diff 整棵树是纯浪费；
+    表只服务目标路径查表，未命中仍走 `_first_add_ct` 的 follow 单查兜底，口径不变。"""
     first: dict[str, int] = {}
     try:
         r = subprocess.run(['git', '-c', 'core.quotepath=false', 'log',
-                            '--diff-filter=A', '--format=%ct', '--name-only'],
+                            '--diff-filter=A', '--format=%ct', '--name-only', '--', 'docs/'],
                            cwd=ROOT, capture_output=True, text=True)
         cur = None
         for line in r.stdout.splitlines():
@@ -168,6 +172,19 @@ def _first_add_ct(rel: str, bulk: dict) -> int | None:
         return int(out[0]) if out else None
     except Exception:
         return None
+
+
+def _follow_first_ct(rel: str) -> tuple[str, int | None]:
+    """改名链 / 删后重建路径的首现 ct 单查（--follow）；取不到返回 None。
+    口径与 `_first_add_ct` 的兜底分支完全一致，只是抽出供并发池调用。"""
+    try:
+        r = subprocess.run(['git', '-c', 'core.quotepath=false', 'log', '--follow',
+                            '--diff-filter=A', '--format=%ct', '-1', '--', rel],
+                           cwd=ROOT, capture_output=True, text=True)
+        out = [l for l in r.stdout.strip().splitlines() if l.isdigit()]
+        return rel, (int(out[0]) if out else None)
+    except Exception:
+        return rel, None
 
 
 def _time_bucket(rel: str, bulk: dict, boundary: int) -> tuple[str, int | None]:
@@ -198,39 +215,98 @@ def _decide(rel: str, txt: str, data: bytes, base: dict, bulk: dict, boundary: i
     return 'pass', why
 
 
-def report_paths() -> list[pathlib.Path]:
-    out = []
+def _range_report_paths() -> set[str]:
+    """origin/main..HEAD 变更集里命中命名口径的报告相对路径。
+    2026-12-09：一次 `git diff-tree --name-status -r` 替代原 `rev-list --objects` 枚举全量对象
+    （后者 8.9 万行对象清单，前者只列改动路径；同一 head 下两边命中集合已实测逐路径一致）。"""
+    out: set[str] = set()
     try:
-        r = subprocess.run(['git', '-c', 'core.quotepath=false', 'rev-list', '--objects', 'origin/main..HEAD'],
+        r = subprocess.run(['git', '-c', 'core.quotepath=false', 'diff-tree', '--no-commit-id',
+                            '--name-status', '-r', 'origin/main', 'HEAD'],
                            cwd=ROOT, capture_output=True, text=True)
         for line in r.stdout.splitlines():
-            parts = line.split(' ', 1)
-            if len(parts) == 2 and NAME_RE.match(parts[1]):
-                p = ROOT / parts[1]
-                if p.is_file():
-                    out.append(p)
+            parts = line.split('\t')
+            if len(parts) < 2:
+                continue
+            if parts[0][:1] in ('R', 'C') and len(parts) > 2:
+                p = parts[2]
+            else:
+                p = parts[1]
+            p = p.strip().strip('"').strip("'")
+            if NAME_RE.match(p):
+                out.add(p)
     except Exception as exc:
         _UNKNOWN.append(f"origin/main..HEAD 清单取不到：{type(exc).__name__}: {exc}")
-    r2 = subprocess.run(['git', '-c', 'core.quotepath=false', 'status', '--porcelain', '-uall'], cwd=ROOT, capture_output=True, text=True)
-    for line in r2.stdout.splitlines():
-        p = _status_path(line)
-        if NAME_RE.match(p) and (ROOT / p).is_file():
-            out.append(ROOT / p)
+    return out
+
+
+def _dirty_report_paths() -> set[str]:
+    """工作区未提交的命中报告：已跟踪改动（重命名取右侧新路径）+ 未跟踪文件。
+    2026-12-09：替代原 `git status --porcelain -uall` 全树扫描；命名口径只可能命中 docs/，
+    已跟踪改动走 `git diff HEAD -- docs/`，未跟踪走 `ls-files --others -- docs/`，扫描面收敛。"""
+    out: set[str] = set()
+    try:
+        r = subprocess.run(['git', '-c', 'core.quotepath=false', 'diff', '--name-status', '-M',
+                            'HEAD', '--', 'docs/'],
+                           cwd=ROOT, capture_output=True, text=True)
+        for line in r.stdout.splitlines():
+            parts = line.split('\t')
+            if len(parts) < 2:
+                continue
+            if parts[0][:1] in ('R', 'C') and len(parts) > 2:
+                p = parts[2]
+            else:
+                p = parts[1]
+            p = p.strip().strip('"').strip("'")
+            if NAME_RE.match(p):
+                out.add(p)
+    except Exception as exc:
+        _UNKNOWN.append(f"工作区已跟踪改动清单取不到：{type(exc).__name__}: {exc}")
+    try:
+        r = subprocess.run(['git', '-c', 'core.quotepath=false', 'ls-files', '--others',
+                            '--exclude-standard', '--', 'docs/'],
+                           cwd=ROOT, capture_output=True, text=True)
+        for line in r.stdout.splitlines():
+            p = line.strip().strip('"').strip("'")
+            if NAME_RE.match(p):
+                out.add(p)
+    except Exception as exc:
+        _UNKNOWN.append(f"工作区未跟踪清单取不到：{type(exc).__name__}: {exc}")
+    return out
+
+
+def report_paths() -> list[pathlib.Path]:
+    rels = _range_report_paths() | _dirty_report_paths()
+    out = [ROOT / rel for rel in rels if (ROOT / rel).is_file()]
     # 回退窗口：工作区已全部提交并推送后，"origin/main..HEAD + 工作树"会空集，
     # 而空集按 ㊾ 不许判 PASS，会让每次 push 之后 55 必红（假红比漏检更贵：会把真红淹没）。
     # 故空集时从最近 30 条提交里回溯"最近一次真的新增/改动报告"的那一棒，覆盖面只增不减。
+    # 2026-12-09：原实现对 30 条提交逐条 `git show` 拉子进程；改为一次 `git log --name-only` 批量取。
     if not out:
         try:
-            c = subprocess.run(['git', '-c', 'core.quotepath=false', 'log', '-30', '--format=%H', '--', 'docs/'],
+            c = subprocess.run(['git', '-c', 'core.quotepath=false', 'log', '-30',
+                                '--name-only', '--format=%H', '--', 'docs/'],
                                cwd=ROOT, capture_output=True, text=True)
-            for sha in [s.strip() for s in c.stdout.splitlines() if s.strip()]:
-                r3 = subprocess.run(['git', '-c', 'core.quotepath=false', 'show', '--pretty=format:', '--name-only', sha],
-                                    cwd=ROOT, capture_output=True, text=True)
-                hits = [n.strip() for n in r3.stdout.splitlines()
+            block: list[str] = []
+            cur_sha: str | None = None
+            picked: list[str] = []
+            for line in c.stdout.splitlines():
+                if re.fullmatch(r'[0-9a-f]{40}', line.strip()):
+                    if cur_sha is not None and not picked:
+                        hits = [n.strip() for n in block
+                                if NAME_RE.match(n.strip()) and (ROOT / n.strip()).is_file()]
+                        if hits:
+                            picked = hits
+                    cur_sha = line.strip()
+                    block = []
+                elif line.strip():
+                    block.append(line.strip())
+            if not picked and cur_sha is not None:
+                hits = [n.strip() for n in block
                         if NAME_RE.match(n.strip()) and (ROOT / n.strip()).is_file()]
                 if hits:
-                    out.extend(ROOT / n for n in hits)
-                    break
+                    picked = hits
+            out.extend(ROOT / n for n in picked)
         except Exception as exc:
             _UNKNOWN.append(f"近 30 提交回溯报告取不到：{type(exc).__name__}: {exc}")
     return sorted(set(out))
@@ -430,6 +506,13 @@ def main(argv: list[str]) -> int:
     _UNKNOWN.clear()
     bulk = _bulk_add_ct()
     boundary = _f8_boundary_ct()
+    # 批量表未命中的路径（R100 改名链 / 删后重建）：并发 follow 单查，不再逐文件串行拉子进程。
+    # None 也落表：时间不可判，交基线兜底，口径同原 `_first_add_ct` 兜底返回。
+    miss_rels = [_rel(p) for p in targets if _rel(p) not in bulk]
+    if miss_rels:
+        with ThreadPoolExecutor(max_workers=min(8, len(miss_rels))) as pool:
+            for rel, ct in pool.map(_follow_first_ct, miss_rels):
+                bulk[rel] = ct
     hist: list[str] = []       # 规则前首现，历史豁免
     base_ex: list[str] = []    # 时间不可判 / R100 改名，基线双匹配豁免
     passed: list[str] = []     # 现行判据通过
