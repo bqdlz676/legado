@@ -119,7 +119,9 @@ jobs:
           {
             echo "# compile errors @ $GITHUB_SHA ($GITHUB_REF_NAME)"
             echo "## e:/error: lines"
-            grep -E '^e: |^\s*e: |error: ' ci-compile.log | head -4000 || true
+            # -A 3：Kotlin 的 "Overload resolution ambiguity" 会把候选写在后续行，
+            # 只截首行等于把最关键的证据丢掉（2026-12-09 实测 269 条歧义全是无候选的废行）。
+            grep -A 3 -E '^e: |^\s*e: |error: ' ci-compile.log | head -6000 || true
             echo
             echo "## failure blocks"
             grep -E 'FAILURE: Build|What went wrong|Caused by:|Could not |Execution failed|> Task .* FAILED|BUILD (FAILED|SUCCESSFUL)|No tests found' ci-compile.log | head -200 || true
