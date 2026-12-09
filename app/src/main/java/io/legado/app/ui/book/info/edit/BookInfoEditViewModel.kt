@@ -8,6 +8,7 @@ import io.legado.app.constant.AppLog
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.Book
 import io.legado.app.model.ReadBook
+import io.legado.app.model.ReadManga
 import io.legado.app.model.AudioPlay
 import io.legado.app.help.book.BookHelp
 import io.legado.app.help.globalExecutor
@@ -48,6 +49,7 @@ class BookInfoEditViewModel(application: Application) : BaseViewModel(applicatio
                 ReadBook.book = book
                 ReadBook.loadHighlights(book)
             }
+            if (ReadManga.book?.bookUrl == book.bookUrl) ReadManga.book = book
             if (AudioPlay.book?.bookUrl == book.bookUrl) AudioPlay.replaceBook(book)
             if (metadataChanged) {
                 // The first active interval may only be queued by replaceBook above.

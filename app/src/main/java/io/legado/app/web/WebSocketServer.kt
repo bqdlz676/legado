@@ -36,6 +36,9 @@ class WebSocketServer(serverPort: Int) : NanoWSD(serverPort) {
             "/bookSourceDebug" -> {
                 BookSourceDebugWebSocket(handshake)
             }
+            "/rssSourceDebug" -> {
+                RssSourceDebugWebSocket(handshake)
+            }
             "/searchBook" -> {
                 BookSearchWebSocket(handshake)
             }
@@ -46,6 +49,7 @@ class WebSocketServer(serverPort: Int) : NanoWSD(serverPort) {
     companion object {
         private val WEBSOCKET_ROUTES = setOf(
             "/bookSourceDebug",
+            "/rssSourceDebug",
             "/searchBook",
         )
     }

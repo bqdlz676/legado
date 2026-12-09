@@ -109,6 +109,7 @@ fun OtherSection(actions: SectionActions) {
                 SwitchRow(PreferKey.defaultToRead, stringRes(R.string.pt_default_read), stringRes(R.string.ps_default_read), false),
                 SwitchRow(PreferKey.showDiscovery, stringRes(R.string.show_discovery), def = true),
                 SwitchRow(PreferKey.showDiscoveryFastScroller, stringRes(R.string.show_discovery_fast_scroller), def = false),
+                SwitchRow(PreferKey.showRss, stringRes(R.string.show_rss), def = true),
                 ListRow(
                     key = PreferKey.defaultHomePage,
                     title = stringRes(R.string.default_home_page),
@@ -190,6 +191,9 @@ fun OtherSection(actions: SectionActions) {
                 SwitchRow("autoUpdateVariant", stringRes(R.string.auto_update), stringRes(R.string.auto_update_summary), true),
                 SwitchRow(PreferKey.liveUpdateNotifications, stringRes(R.string.live_update_notifications), stringRes(R.string.live_update_notifications_summary), false),
                 SwitchRow(PreferKey.showMangaUi, stringRes(R.string.show_manga_ui), def = true),
+                ValueRow(stringRes(R.string.video_setting), stringRes(R.string.video_setting_summary)) {
+                    actions.showVideoSettings()
+                },
                 ValueRow(stringRes(R.string.web_port_title), AppConfig.webPort.toString()) {
                     if (numberExit.canOpen) {
                         numberTarget = NumberTarget(R.string.web_port_title, 1024, 60000, AppConfig.webPort) { AppConfig.webPort = it }

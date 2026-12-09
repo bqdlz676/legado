@@ -77,13 +77,15 @@ import io.legado.app.model.remote.RemoteBookWebDav
 import io.legado.app.ui.about.AppLogDialog
 import io.legado.app.ui.autoTask.AutoTaskEditActivity
 import io.legado.app.ui.autoTask.ImportAutoTaskDialog
+import io.legado.app.ui.book.audio.AudioPlayActivity
 import io.legado.app.ui.book.changecover.ChangeCoverDialog
 import io.legado.app.ui.book.changesource.ChangeBookSourceDialog
 import io.legado.app.ui.book.group.GroupSelectDialog
 import io.legado.app.ui.book.info.edit.BookInfoEditActivity
+import io.legado.app.ui.book.manga.ReadMangaActivity
 import io.legado.app.ui.book.read.ink.InkReadActivity
 
-/** 阅读页回传「本书已删除」的结果码；旧横排壳下线后由本页自持，保持 100 与历史调用方一致。 */
+/** 阅读页回传「本书已删除」结果码；旧横排壳下线后由本页自持，值 100 与历史调用一致。 */
 private const val RESULT_DELETED = 100
 import io.legado.app.ui.book.search.SearchScope
 import io.legado.app.ui.main.bookshelf.ShelfSearchRouter
@@ -93,6 +95,7 @@ import io.legado.app.ui.book.source.edit.BookSourceEditActivity
 import io.legado.app.ui.book.toc.TocActivityResult
 import io.legado.app.ui.file.HandleFileContract
 import io.legado.app.ui.login.SourceLoginActivity
+import io.legado.app.ui.video.VideoPlayerActivity
 import io.legado.app.ui.widget.dialog.PhotoDialog
 import io.legado.app.ui.widget.dialog.VariableDialog
 import io.legado.app.ui.widget.dialog.WaitDialog
@@ -1359,8 +1362,9 @@ class BookInfoActivity :
         highlightAnchorText: String?,
     ) {
         viewModel.getBook(false)?.let { book ->
-            // 音频／视频／图集已下线，这三类不再走「延后定位」特例，统一按文字阅读处理
-            val deferHighlightPosition = highlightLayoutTitleLength != null
+            val deferHighlightPosition = highlightLayoutTitleLength != null &&
+                !book.isAudio && !book.isVideo &&
+                (book.isLocal || !book.isImage || !AppConfig.showMangaUi)
             if (!deferHighlightPosition) {
                 book.durChapterIndex = index
                 book.durChapterPos = pos
@@ -1517,35 +1521,44 @@ class BookInfoActivity :
         highlightLayoutTitleLength: Int? = null,
         highlightAnchorText: String? = null,
     ) {
-        // 音频／视频／图集三种原版格式已下线：先如实告知，再统一落竖排文字阅读，不静默、不空白
-        val legacyFormat = when {
-            book.isVideo -> "视频"
-            book.isAudio -> "音频"
-            !book.isLocal && book.isImage -> "图集"
-            else -> null
-        }
-        if (legacyFormat != null) toastOnUi("本书为${legacyFormat}格式，当前版本仅支持文字阅读")
-        readBookResult.launch(
-            Intent(this, InkReadActivity::class.java).apply {
-                putExtra("bookUrl", book.bookUrl)
-                putExtra("inBookshelf", viewModel.inBookshelf)
-                putExtra("chapterChanged", chapterChanged)
-                if (highlightIndex != null &&
-                    highlightChapterPos != null &&
-                    highlightLayoutTitleLength != null
-                ) {
-                    putExtra("index", highlightIndex)
-                    putExtra("chapterPos", highlightChapterPos)
-                    putExtra(
-                        TocActivityResult.EXTRA_HIGHLIGHT_LAYOUT_TITLE_LENGTH,
-                        highlightLayoutTitleLength
-                    )
-                    highlightAnchorText?.let {
-                        putExtra(TocActivityResult.EXTRA_HIGHLIGHT_ANCHOR_TEXT, it)
+        when {
+            book.isAudio -> readBookResult.launch(
+                Intent(this, AudioPlayActivity::class.java)
+                    .putExtra("bookUrl", book.bookUrl)
+                    .putExtra("inBookshelf", viewModel.inBookshelf)
+            )
+            book.isVideo -> readBookResult.launch(
+                Intent(this, VideoPlayerActivity::class.java)
+                    .putExtra("bookUrl", book.bookUrl)
+                    .putExtra("inBookshelf", viewModel.inBookshelf)
+            )
+
+            else -> readBookResult.launch(
+                Intent(
+                    this,
+                    if (!book.isLocal && book.isImage && AppConfig.showMangaUi) ReadMangaActivity::class.java
+                    else InkReadActivity::class.java
+                ).apply {
+                    putExtra("bookUrl", book.bookUrl)
+                    putExtra("inBookshelf", viewModel.inBookshelf)
+                    putExtra("chapterChanged", chapterChanged)
+                    if (highlightIndex != null &&
+                        highlightChapterPos != null &&
+                        highlightLayoutTitleLength != null
+                    ) {
+                        putExtra("index", highlightIndex)
+                        putExtra("chapterPos", highlightChapterPos)
+                        putExtra(
+                            TocActivityResult.EXTRA_HIGHLIGHT_LAYOUT_TITLE_LENGTH,
+                            highlightLayoutTitleLength
+                        )
+                        highlightAnchorText?.let {
+                            putExtra(TocActivityResult.EXTRA_HIGHLIGHT_ANCHOR_TEXT, it)
+                        }
                     }
                 }
-            }
-        )
+            )
+        }
     }
 
     override val oldBook: Book?

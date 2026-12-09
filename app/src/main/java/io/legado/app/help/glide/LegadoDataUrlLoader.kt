@@ -9,6 +9,7 @@ import com.bumptech.glide.load.model.ModelLoaderFactory
 import com.bumptech.glide.load.model.MultiModelLoaderFactory
 import com.bumptech.glide.signature.ObjectKey
 import io.legado.app.exception.NoStackTraceException
+import io.legado.app.model.ReadManga
 import io.legado.app.model.analyzeRule.AnalyzeUrl
 import io.legado.app.utils.ImageUtils
 import com.script.rhino.runScriptWithContext
@@ -43,12 +44,12 @@ class LegadoDataUrlLoader : ModelLoader<String, InputStream> {
         ) {
             try {
                 val bytes = AnalyzeUrl(
-                    model, source = null,
+                    model, source = ReadManga.bookSource,
                     coroutineContext = coroutineContext
                 ).getByteArray()
                 val decoded = runScriptWithContext(coroutineContext) {
                     ImageUtils.decode(
-                        model, bytes, isCover = false, null, null
+                        model, bytes, isCover = false, ReadManga.bookSource, ReadManga.book
                     )?.inputStream()
                 }
                 if (decoded == null) {

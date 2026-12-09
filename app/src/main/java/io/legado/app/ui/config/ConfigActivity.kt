@@ -106,6 +106,9 @@ class ConfigActivity : AppCompatActivity() {
                 val md = String(bytes)
                 showDialogFragment(TextDialog(getString(titleRes), md, TextDialog.Mode.MD))
             },
+            showVideoSettings = {
+                showDialogFragment(io.legado.app.ui.video.config.SettingsDialog(this))
+            },
             toast = { toastOnUi(it) },
             scanQr = { cb -> qrResult = cb; qrContract.launch(null) },
         )

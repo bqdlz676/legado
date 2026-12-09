@@ -44,6 +44,10 @@ import io.legado.app.help.book.isAudio
 import io.legado.app.help.book.isImage
 import io.legado.app.help.book.isLocal
 import io.legado.app.help.book.isVideo
+import io.legado.app.help.config.AppConfig
+import io.legado.app.ui.book.audio.AudioPlayActivity
+import io.legado.app.ui.video.VideoPlayerActivity
+import io.legado.app.ui.book.manga.ReadMangaActivity
 import io.legado.app.ui.book.read.ink.InkReadActivity
 import splitties.systemservices.clipboardManager
 import splitties.systemservices.connectivityManager
@@ -63,16 +67,12 @@ fun Context.startActivityForBook(
     book: Book,
     configIntent: Intent.() -> Unit = {},
 ) {
-    // 提示放在建 Intent 之前：用户点开音频／视频／图集书时先得到一句实话，不会以为点击失效
-    val legacyFormat = when {
-        book.isVideo -> "视频"
-        book.isAudio -> "音频"
-        !book.isLocal && book.isImage -> "图集"
-        else -> null
+    val cls = when {
+        book.isVideo -> VideoPlayerActivity::class.java
+        book.isAudio -> AudioPlayActivity::class.java
+        !book.isLocal && book.isImage && AppConfig.showMangaUi -> ReadMangaActivity::class.java
+        else -> InkReadActivity::class.java
     }
-    if (legacyFormat != null) toastOnUi("本书为${legacyFormat}格式，当前版本仅支持文字阅读")
-    // 音频／视频／图集三种原版格式已下线，统一落文字阅读（竖排壳），不空白不崩
-    val cls = InkReadActivity::class.java
     val intent = Intent(this, cls)
     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     intent.putExtra("bookUrl", book.bookUrl)

@@ -1,12 +1,9 @@
-package io.legado.app.help.webView
+package io.legado.app.ui.rss.read
 
 import android.content.Context
 import android.util.AttributeSet
 import android.webkit.WebView
 
-/**
- * 由原 ui.rss.read.VisibleWebView 迁移至 WebView 池所在包；可见性行为保持不变。
- */
 class VisibleWebView(
     context: Context,
     attrs: AttributeSet? = null
