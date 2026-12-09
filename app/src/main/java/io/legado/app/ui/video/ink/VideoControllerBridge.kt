@@ -2,12 +2,14 @@ package io.legado.app.ui.video.ink
 
 import android.app.Activity
 import com.shuyu.gsyvideoplayer.listener.GSYSampleCallBack
+import com.shuyu.gsyvideoplayer.video.base.GSYVideoView
 import io.legado.app.help.gsyVideo.VideoPlayer
 import io.legado.app.model.VideoPlay
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -132,9 +134,18 @@ class VideoControllerBridge(private val activity: Activity) : VideoPlay.ParseErr
         watchdogScope.cancel()
     }
 
-    /** 中央印纹：播放 / 暂停切换，直调内核 clickStartIcon，状态由回调回写。 */
+    /**
+     * 中央印纹：播放 / 暂停切换。
+     * 内核 clickStartIcon 为 protected，桥接层不可直调；按公开的 getCurrentState() 复刻其分支：
+     * 播放态→onVideoPause()，暂停态→onVideoResume()，其余（未起播 / 出错 / 播完）→startPlayLogic() 重起播。
+     */
     fun togglePlay() {
-        player?.clickStartIcon()
+        val p = player ?: return
+        when (p.getCurrentState()) {
+            GSYVideoView.CURRENT_STATE_PLAYING -> p.onVideoPause()
+            GSYVideoView.CURRENT_STATE_PAUSE -> p.onVideoResume()
+            else -> p.startPlayLogic()
+        }
     }
 
     /**

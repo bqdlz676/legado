@@ -19,7 +19,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.legado.app.ui.book.read.ink.InkFrost
+import io.legado.app.ui.book.read.ink.frostedSurface
 import io.legado.app.ui.book.read.ink.InkTokens
 
 /** 浮层面板种类：倍速 / 清晰度；None 表示面板收起。 */
