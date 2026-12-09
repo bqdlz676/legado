@@ -88,7 +88,7 @@ class SkyActivityClosureTest {
         assertEquals(3, s.size)
 
         val sink = Sink()
-        val source = StarProjectionSource.fromFrame(heavenFrame(0.0), VIEW_W, VIEW_H)
+        val source = StarProjectionSource.fromFrame(heavenFrame(0.0), VIEW_W, VIEW_H, ObserverLatLon(OBSERVER_LAT, OBSERVER_LON))
         val visible = source.project(s, SkyParams.MAG_BRIGHT_ENTITY, sink)
 
         assertTrue("前半球亮星必须有可见投影", visible > 0)
@@ -112,10 +112,10 @@ class SkyActivityClosureTest {
         )
 
         val sinkA = Sink()
-        StarProjectionSource.fromFrame(heavenFrame(0.0), VIEW_W, VIEW_H)
+        StarProjectionSource.fromFrame(heavenFrame(0.0), VIEW_W, VIEW_H, ObserverLatLon(OBSERVER_LAT, OBSERVER_LON))
             .project(s, SkyParams.MAG_BRIGHT_ENTITY, sinkA)
         val sinkB = Sink()
-        StarProjectionSource.fromFrame(heavenFrame(180.0), VIEW_W, VIEW_H)
+        StarProjectionSource.fromFrame(heavenFrame(180.0), VIEW_W, VIEW_H, ObserverLatLon(OBSERVER_LAT, OBSERVER_LON))
             .project(s, SkyParams.MAG_BRIGHT_ENTITY, sinkB)
 
         val meanA = if (sinkA.count == 0) 0f else sinkA.xs.average().toFloat()

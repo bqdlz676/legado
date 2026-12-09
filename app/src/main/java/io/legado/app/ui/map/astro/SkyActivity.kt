@@ -105,7 +105,7 @@ class SkyActivity : AppCompatActivity() {
          * 本解析器不另写默认数值；姿态标量非有限落 0°；下沉角缺省按 [SkyFrame] 既有默认 0°。
          * 〔健壮性〕intent 本身无 extra 属正常冷启动路径，不抛异常、不留空态。
          */
-        fun handOffFromIntent(intent: Intent): SkyHandOff {
+        internal fun handOffFromIntent(intent: Intent): SkyHandOff {
             val fallback = GlobeController.defaultObserver
             val rawLat = intent.getDoubleExtra(EXTRA_OBSERVER_LAT, Double.NaN)
             val rawLon = intent.getDoubleExtra(EXTRA_OBSERVER_LON, Double.NaN)
@@ -127,7 +127,10 @@ class SkyActivity : AppCompatActivity() {
  * 〔为什么是标量快照〕与 [io.legado.app.ui.map.globe.SheetOpenSnapshot] 同一不可变口径：
  * 离开地球页后快照不再随门面漂移；本页不持有门面实例，关闭路径无残留监听 / 协程。
  */
-internal data class SkyHandOff(
+// 为什么是 public 而不是 internal：handOffFromIntent 声明在 companion object 里，
+// companion 成员在 JVM 层面按 public 暴露，返回类型若更私会触发
+// "'public' function exposes its 'internal' return type" 编译错。快照本身无副作用，公开无损。
+data class SkyHandOff(
     val latDeg: Double,
     val lonDeg: Double,
     val horizonDipDeg: Float,

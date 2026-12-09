@@ -3,6 +3,7 @@ package io.legado.app.ui.map.globe.host
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import io.legado.app.ui.map.globe.GlobeController
 import io.legado.app.ui.map.globe.GlobeTokens
 import io.legado.app.ui.map.globe.astro.contract.SkyFrame
 import io.legado.app.ui.map.globe.astro.contract.SkyParams
@@ -85,12 +86,17 @@ internal class SkyBackdropRenderer {
     /** 黄道：黄经 λ 按黄赤交角 23.44° 换算 RA/Dec 后采样投影。 */
     private fun traceEcliptic(c: Canvas, sky: SkyFrame, focal: Double, w: Float, h: Float, tmp: FloatArray, paint: Paint) {
         val eps = 23.44 * PI / 180.0
+        // 兜底口径：快照缺观测点时回门面唯一默认（长安示意）；黄道与星点投影同一观测点，
+        // 底图层不另写经纬度字面量。
+        val fallback = GlobeController.defaultObserver
+        val lat = sky.observerLatLon?.latDeg ?: fallback.latDeg
+        val lon = sky.observerLatLon?.lonDeg ?: fallback.lonDeg
         var px = 0f; var py = 0f; var prev = false
         for (lam in 0 until 360 step 5) {
             val l = lam * PI / 180.0; val cl = cos(l); val sl = sin(l)
             val dec = asin(sl * sin(eps)) * 180.0 / PI; val ra = (atan2(sl * cos(eps), cl) * 180.0 / PI + 360.0) % 360.0
             val ok = StarProjector.project(sky.mode, ra, dec, 0.0, 0.0, focal,
-                w / 2.0, h / 2.0, 34.34, 108.94, sky.siderealTimeDeg, tmp)
+                w / 2.0, h / 2.0, lat, lon, sky.siderealTimeDeg, tmp)
             if (!ok) { prev = false; continue }
             if (prev) c.drawLine(px, py, tmp[0], tmp[1], paint)
             px = tmp[0]; py = tmp[1]; prev = true
@@ -101,11 +107,15 @@ internal class SkyBackdropRenderer {
         val raStep = if (fixedDec == null) 30 else 5
         val decStart = if (fixedDec == null) -80 else 0; val decEnd = if (fixedDec == null) 80 else 0
         val decStep = if (fixedDec == null) 10 else 1
+        // 兜底口径：同黄道采样回门面 defaultObserver；网格随快照观测点走，不内置独立经纬度字面量。
+        val fallback = GlobeController.defaultObserver
+        val lat = sky.observerLatLon?.latDeg ?: fallback.latDeg
+        val lon = sky.observerLatLon?.lonDeg ?: fallback.lonDeg
         for (ra in 0 until 360 step raStep) {
             var px = 0f; var py = 0f; var prev = false
             for (dec in decStart..decEnd step decStep) {
                 val ok = StarProjector.project(sky.mode, ra.toDouble(), fixedDec ?: dec.toDouble(),
-                    0.0, 0.0, focal, w / 2.0, h / 2.0, 34.34, 108.94, sky.siderealTimeDeg, tmp)
+                    0.0, 0.0, focal, w / 2.0, h / 2.0, lat, lon, sky.siderealTimeDeg, tmp)
                 if (!ok) { prev = false; continue }
                 if (prev) c.drawLine(px, py, tmp[0], tmp[1], paint)
                 px = tmp[0]; py = tmp[1]; prev = true

@@ -1,5 +1,6 @@
 package io.legado.app.ui.map.globe.astro.proj
 
+import io.legado.app.ui.map.globe.astro.contract.ObserverLatLon
 import io.legado.app.ui.map.globe.astro.contract.SkyFrame
 import io.legado.app.ui.map.globe.astro.contract.SkyParams
 import io.legado.app.ui.map.globe.astro.contract.SkyViewMode
@@ -30,8 +31,10 @@ class StarProjectionSource(
     private val focalPx: Double,
     private val cx: Double,
     private val cy: Double,
-    private val latDeg: Double,
-    private val lonDeg: Double,
+    /** 观测点纬度（度）；公开只读仅作单测回读缝，渲染侧不回写。 */
+    val latDeg: Double,
+    /** 观测点经度（度）；口径同 [latDeg]。 */
+    val lonDeg: Double,
     private val lstDeg: Double,
 ) {
 
@@ -120,16 +123,26 @@ class StarProjectionSource(
 
     companion object {
         /**
-         * 从帧快照装配投影源：视场 / 焦距 / 相机姿态 / 观测点默认值沿用渲染器既有口径
-         *（地上观 60° 视场，天外 90°；无定位默认长安示意 34.34°N / 108.94°E，不弹权限墙）。
+         * 从帧快照装配投影源：视场 / 焦距 / 相机姿态沿用渲染器既有口径
+         *（地上观 60° 视场，天外 90°）。
+         *
+         * 〔兜底观测点为何走注入而非直连门面〕本投影引擎属 globe/astro 内层，刻意不反向
+         * import globe 门面 GlobeController，避免引擎与门面形成包级反向耦合；快照未携带
+         * 观测点时回退的默认观测点由宿主（host 渲染器）以 [fallbackObserver] 注入，与门面
+         * `defaultObserver` 同一来源，引擎内不写第二套经纬度字面量。快照自带观测点时以快照为准。
          */
-        fun fromFrame(sky: SkyFrame, widthPx: Float, heightPx: Float): StarProjectionSource {
+        fun fromFrame(
+            sky: SkyFrame,
+            widthPx: Float,
+            heightPx: Float,
+            fallbackObserver: ObserverLatLon,
+        ): StarProjectionSource {
             val fov = if (sky.mode == SkyViewMode.SKY_EARTH) SkyParams.GROUND_VIEW_FOV_DEG else 90.0
             val focal = (min(widthPx, heightPx) / 2.0) / Math.tan(fov / 2.0 * PI / 180.0)
             val yaw = sky.cameraYawPitch?.yawDeg ?: 0.0
             val pitch = sky.cameraYawPitch?.pitchDeg ?: 0.0
-            val lat = sky.observerLatLon?.latDeg ?: 34.34
-            val lon = sky.observerLatLon?.lonDeg ?: 108.94
+            val lat = sky.observerLatLon?.latDeg ?: fallbackObserver.latDeg
+            val lon = sky.observerLatLon?.lonDeg ?: fallbackObserver.lonDeg
             return StarProjectionSource(
                 mode = sky.mode,
                 yawDeg = yaw,

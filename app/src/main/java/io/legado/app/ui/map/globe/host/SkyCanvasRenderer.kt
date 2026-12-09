@@ -8,6 +8,7 @@ import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
+import io.legado.app.ui.map.globe.GlobeController
 import io.legado.app.ui.map.globe.GlobeTokens
 import io.legado.app.ui.map.globe.astro.contract.AnomalyStageState
 import io.legado.app.ui.map.globe.astro.contract.SkyFrame
@@ -161,7 +162,8 @@ object SkyCanvasRenderer {
             return
         }
         // L0 ∪ 已加载金字塔 L1/L2 双层合并投影；层级短路 / 连续裁剪 / 前半球判定见投影行星源。
-        StarProjectionSource.fromFrame(sky, w, h).project(store, magLimit, out)
+        // 投影源兜底观测点取门面 defaultObserver（与本渲染器缓存判据同一来源），引擎内不自造默认值。
+        StarProjectionSource.fromFrame(sky, w, h, GlobeController.defaultObserver).project(store, magLimit, out)
     }
 
     /** 投影缓存命中判定：输入标量逐项比对；store 按引用 + 目录规模双保险，目录增层即失效。 */
@@ -173,8 +175,11 @@ object SkyCanvasRenderer {
         if (projCacheW != w || projCacheH != h || projCacheMagLimit != magLimit || projCacheDensity != density) return false
         val yaw = sky.cameraYawPitch?.yawDeg ?: 0.0
         val pitch = sky.cameraYawPitch?.pitchDeg ?: 0.0
-        val lat = sky.observerLatLon?.latDeg ?: 34.34
-        val lon = sky.observerLatLon?.lonDeg ?: 108.94
+        // 兜底口径：快照未携带观测点时回门面唯一默认（长安示意）；缓存判据与实算投影同源，
+        // 渲染层不另写第二套经纬度字面量，避免两套默认值导致缓存误命中或漏命中。
+        val fallback = GlobeController.defaultObserver
+        val lat = sky.observerLatLon?.latDeg ?: fallback.latDeg
+        val lon = sky.observerLatLon?.lonDeg ?: fallback.lonDeg
         if (projCacheYaw != yaw || projCachePitch != pitch || projCacheLat != lat || projCacheLon != lon) return false
         if (projCacheLst != sky.siderealTimeDeg) return false
         if (store != null && (projCacheCatalogSize != store.size || projCachePyramidSize != store.pyramidSize)) return false
@@ -191,8 +196,11 @@ object SkyCanvasRenderer {
         projCacheMode = sky.mode.ordinal
         projCacheYaw = sky.cameraYawPitch?.yawDeg ?: 0.0
         projCachePitch = sky.cameraYawPitch?.pitchDeg ?: 0.0
-        projCacheLat = sky.observerLatLon?.latDeg ?: 34.34
-        projCacheLon = sky.observerLatLon?.lonDeg ?: 108.94
+        // 兜底口径：与上方缓存命中判定同一来源（门面 defaultObserver）；快照自带观测点原样记档，
+        // 仅快照缺观测点时回退默认值，不新增独立字面量。
+        val fallback = GlobeController.defaultObserver
+        projCacheLat = sky.observerLatLon?.latDeg ?: fallback.latDeg
+        projCacheLon = sky.observerLatLon?.lonDeg ?: fallback.lonDeg
         projCacheLst = sky.siderealTimeDeg
         projCacheW = w
         projCacheH = h

@@ -64,7 +64,9 @@ fun OtherSection(actions: SectionActions) {
                     "WiFi 下首启自动补装 P1 基础语料；关闭后不再自动下载",
                     def = true,
                 ),
-                // 数据馆入口：页面在 ui2/datapage，独立 Activity；这里只负责打开，不复制其状态。
+                // 【唯一入口】数据馆设置行：页面在 ui2/datapage，独立 Activity；这里只负责打开，不复制其状态。
+                // 唯一性依据：旧 ui2/settingspage/view/SettingsList.kt 内的重复入口已随死文件整体删除；
+                // 阅读页等其它跳转只发 EventBus.OPEN_DATA_STORE 事件由 DataStoreActivity 自订阅，不在设置页复制第二行。
                 // 为什么放「数据资料」组：与上面的自动补装开关是同一件事（数据装没装、要不要补），
                 // 用户关掉自动补装后必定要来这里手动装，两行必须挨着。
                 ValueRow(
