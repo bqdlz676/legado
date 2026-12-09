@@ -1,0 +1,128 @@
+# compile errors @ b4e690e2dd5271b188ed0eb79c5ab7002fa93043 (ci/diag)
+## e:/error: lines
+
+## failure blocks
+BUILD SUCCESSFUL in 35s
+BUILD SUCCESSFUL in 4m 45s
+
+## tail 120
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/book/read/page/ContentTextView.kt:1555:47 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/book/read/page/ContentTextView.kt:1556:40 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/book/read/page/ContentTextView.kt:1557:34 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/book/read/page/ReadView.kt:954:33 'constructor(p0: View): Magnifier' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/book/read/vertical/AndroidVerticalFactory.kt:59:33 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/book/read/vertical/AndroidVerticalFactory.kt:75:33 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/book/searchContent/ContentSearchScope.kt:42:32 Non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+
+The generated 'copy()' will change its visibility in future releases.
+
+To suppress the warning do one of the following:
+- Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+- Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+- Annotate the data class with the '@ExposedCopyVisibility' annotation 
+  (Discouraged, but can be used to keep binary compatibility).
+
+To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+
+This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/book/source/manage/SourceManageScreen.kt:405:43 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/code/CodeEditViewModel.kt:280:16 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'String?'.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/config/BottomBarSkinAssignActivity.kt:151:26 'val LocalLifecycleOwner: ProvidableCompositionLocal<LifecycleOwner>' is deprecated. Moved to lifecycle-runtime-compose library in androidx.lifecycle.compose package.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/dict/DictDialog.kt:172:43 Elvis operator (?:) always returns the left operand of non-nullable type 'String'.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/dict/rule/DictRuleScreen.kt:111:58 Elvis operator (?:) always returns the left operand of non-nullable type 'String'.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/file/FileManageActivity.kt:34:28 'fun onBackPressed(): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/file/FileManageActivity.kt:60:19 'fun onBackPressed(): Unit' is deprecated. This method has been deprecated in favor of using the
+      {@link OnBackPressedDispatcher} via {@link #getOnBackPressedDispatcher()}.
+      The OnBackPressedDispatcher controls how back button events are dispatched
+      to one or more {@link OnBackPressedCallback} objects.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/file/FileManageScreen.kt:83:39 Elvis operator (?:) always returns the left operand of non-nullable type 'String'.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/file/FilePickerDialog.kt:189:43 Elvis operator (?:) always returns the left operand of non-nullable type 'String'.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/main/BattleActivity.kt:68:53 'val defaultDisplay: Display!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/main/PaintActivity.kt:111:9 'fun overridePendingTransition(p0: Int, p1: Int): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/main/PaintActivity.kt:116:9 'fun overridePendingTransition(p0: Int, p1: Int): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/main/PlaceMapActivity.kt:267:18 'var allowFileAccessFromFileURLs: Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/main/PlaceMapActivity.kt:268:18 'var allowUniversalAccessFromFileURLs: Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/main/PlaceMapActivity.kt:282:57 'val defaultDisplay: Display!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/main/bookshelf/InkShelfFragment.kt:293:53 'val defaultDisplay: Display!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/main/explore/ExploreInkFragment.kt:181:40 'fun getDrawable(p0: Int): Drawable!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/main/explore/ExploreInkFragment.kt:227:40 'fun getDrawable(p0: Int): Drawable!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/main/explore/ExploreInkFragment.kt:272:36 'fun getDrawable(p0: Int): Drawable!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/main/explore/ExploreInkFragment.kt:358:40 'fun getDrawable(p0: Int): Drawable!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/crossing/engine/Pathfinder.kt:163:17 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Pathfinder.Node?'.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/crossing/engine/Pathfinder.kt:164:23 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Pathfinder.Node?'.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/crossing/engine/Pathfinder.kt:165:30 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Pathfinder.Node?'.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/crossing/engine/Pathfinder.kt:166:57 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Pathfinder.Node?'.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/crossing/engine/Pathfinder.kt:186:41 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Pathfinder.Node?'.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/crossing/engine/Pathfinder.kt:188:37 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Pathfinder.Node?'.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/crossing/engine/TriggerEngine.kt:70:79 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/crossing/model/CampaignModels.kt:19:34 Elvis operator (?:) always returns the left operand of non-nullable type 'Double'.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/crossing/model/CampaignModels.kt:19:52 Elvis operator (?:) always returns the left operand of non-nullable type 'Double'.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/crossing/shell/CrossingShell.kt:588:28 Unnecessary non-null assertion (!!) on a non-null receiver of type 'CorpsDiff'.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/crossing/terrain/HeightRaster.kt:67:40 Unnecessary non-null assertion (!!) on a non-null receiver of type 'IntArray'.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/globe/GlobeTokens.kt:82:41 Redundant call of conversion method.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/globe/astro/data/StarCatalog.kt:423:42 Unchecked cast of 'Array<String?>' to 'Array<String>'.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/globe/astro/ui/SkySheet.kt:245:53 Unnecessary safe call on a non-null receiver of type 'Long'.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/globe/mesh/LodSelector.kt:57:22 Redundant call of conversion method.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/globe/offline/TextureCache.kt:115:18 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'File?'.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/globe/offline/TextureCache.kt:115:44 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'File?'.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/replay/ReplayDirector.kt:333:21 'when' is exhaustive so 'else' is redundant here.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/sandbox/DemTerrainElevation.kt:105:40 Unnecessary non-null assertion (!!) on a non-null receiver of type 'IntArray'.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/sandbox/DemTerrainLoader.kt:128:30 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/replace/ReplaceRuleListViewModel.kt:62:88 Cast is redundant.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/replace/ReplaceRuleListViewModel.kt:63:86 Cast is redundant.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/replace/ReplaceRuleScreen.kt:137:58 Elvis operator (?:) always returns the left operand of non-nullable type 'String'.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/widget/dialog/BookMemoDialog.kt:55:57 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/widget/dialog/CodeDialog.kt:116:23 Java type mismatch: inferred type is 'String?', but 'CharSequence' was expected.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/widget/dialog/CodeDialog.kt:313:23 Java type mismatch: inferred type is 'String?', but 'CharSequence' was expected.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/view/ReadingEmptyError.kt:47:9 'when' is exhaustive so 'else' is redundant here.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/view/ReadingEmptyError.kt:52:9 'when' is exhaustive so 'else' is redundant here.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/view/ReadingEmptyError.kt:87:17 'when' is exhaustive so 'else' is redundant here.
+w: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/settingspage/state/SettingsDraft.kt:53:20 Redundant call of conversion method.
+
+> Task :app:javaPreCompileAppDebug FROM-CACHE
+> Task :app:compileAppDebugJavaWithJavac
+> Task :app:bundleAppDebugClassesToCompileJar
+> Task :app:kspAppDebugUnitTestKotlin
+> Task :app:compileAppDebugUnitTestKotlin
+w: file:///home/runner/work/legado/legado/app/src/test/java/io/legado/app/help/artifact/ArtifactAssetIndexTest.kt:198:21 Check for instance is always 'false'. This will become an error in language version 2.4. See https://youtrack.jetbrains.com/issue/KTLC-365.
+w: file:///home/runner/work/legado/legado/app/src/test/java/io/legado/app/help/artifact/ArtifactAssetIndexTest.kt:234:21 Check for instance is always 'false'. This will become an error in language version 2.4. See https://youtrack.jetbrains.com/issue/KTLC-365.
+w: file:///home/runner/work/legado/legado/app/src/test/java/io/legado/app/help/artifact/ArtifactTaxonomyTest.kt:156:21 Check for instance is always 'false'. This will become an error in language version 2.4. See https://youtrack.jetbrains.com/issue/KTLC-365.
+w: file:///home/runner/work/legado/legado/app/src/test/java/io/legado/app/help/artifact/ArtifactTaxonomyTest.kt:157:21 Check for instance is always 'false'. This will become an error in language version 2.4. See https://youtrack.jetbrains.com/issue/KTLC-365.
+w: file:///home/runner/work/legado/legado/app/src/test/java/io/legado/app/help/artifact/AssertCompat.kt:22:12 Java type mismatch: inferred type is 'T? (of fun <T> assertInstanceOf)', but 'T (of fun <T> assertInstanceOf)' was expected.
+w: file:///home/runner/work/legado/legado/app/src/test/java/io/legado/app/help/bubble/ActionContractConsolidationTest.kt:89:41 Cast is redundant.
+w: file:///home/runner/work/legado/legado/app/src/test/java/io/legado/app/help/bubble/BubbleResolverTest.kt:537:31 Unnecessary non-null assertion (!!) on a non-null receiver of type 'BubbleContent'.
+w: file:///home/runner/work/legado/legado/app/src/test/java/io/legado/app/help/chrono/ChronoAnchorSourceTest.kt:46:26 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Chronology.AnchorGuess'.
+w: file:///home/runner/work/legado/legado/app/src/test/java/io/legado/app/help/dict/ChineseDictTest.kt:219:35 Unnecessary non-null assertion (!!) on a non-null receiver of type 'WordHit'.
+w: file:///home/runner/work/legado/legado/app/src/test/java/io/legado/app/help/place/PlaceDictTest.kt:213:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PlaceGeo'.
+w: file:///home/runner/work/legado/legado/app/src/test/java/io/legado/app/help/place/PlaceDictTest.kt:216:43 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PlaceGeo'.
+w: file:///home/runner/work/legado/legado/app/src/test/java/io/legado/app/help/storage/ReadRecordBackupTest.kt:18:9 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'File?'.
+w: file:///home/runner/work/legado/legado/app/src/test/java/io/legado/app/help/storage/ReadRecordBackupTest.kt:34:9 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'File?'.
+w: file:///home/runner/work/legado/legado/app/src/test/java/io/legado/app/model/AutoTaskCoreTest.kt:74:27 Unnecessary safe call on a non-null receiver of type 'Map<String, Any?>'.
+w: file:///home/runner/work/legado/legado/app/src/test/java/io/legado/app/ui/book/read/ink/InkTokensTest.kt:91:9 Name contains character(s) that can cause problems on Windows: %
+w: file:///home/runner/work/legado/legado/app/src/test/java/io/legado/app/ui/main/bookshelf/ShelfTokensTest.kt:71:9 Name contains character(s) that can cause problems on Windows: %
+w: file:///home/runner/work/legado/legado/app/src/test/java/io/legado/app/ui/map/globe/GlobeControllerTest.kt:53:41 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SkyFrame'.
+w: file:///home/runner/work/legado/legado/app/src/test/java/io/legado/app/ui/map/globe/GlobeControllerTest.kt:53:58 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ObserverLatLon'.
+w: file:///home/runner/work/legado/legado/app/src/test/java/io/legado/app/ui/map/globe/GlobeControllerTest.kt:59:40 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SkyFrame'.
+w: file:///home/runner/work/legado/legado/app/src/test/java/io/legado/app/ui/map/globe/GlobeControllerTest.kt:59:57 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ObserverLatLon'.
+w: file:///home/runner/work/legado/legado/app/src/test/java/io/legado/app/ui/map/globe/astro/cosmo/CosmoStateTest.kt:137:56 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///home/runner/work/legado/legado/app/src/test/java/io/legado/app/ui2/reader/gesture/GestureIntentTest.kt:164:28 Check for instance is always 'true'.
+w: file:///home/runner/work/legado/legado/app/src/test/java/io/legado/app/ui2/reading/ReadingUiStateTest.kt:19:20 Check for instance is always 'true'.
+w: file:///home/runner/work/legado/legado/app/src/test/java/io/legado/app/ui2/reading/ReadingUiStateTest.kt:20:36 Cast is redundant.
+w: file:///home/runner/work/legado/legado/app/src/test/java/io/legado/app/ui2/reading/ReadingUiStateTest.kt:31:20 Check for instance is always 'true'.
+w: file:///home/runner/work/legado/legado/app/src/test/java/io/legado/app/ui2/reading/ReadingUiStateTest.kt:32:29 Cast is redundant.
+w: file:///home/runner/work/legado/legado/app/src/test/java/io/legado/app/ui2/reading/ReadingUiStateTest.kt:47:27 Cast is redundant.
+w: file:///home/runner/work/legado/legado/app/src/test/java/io/legado/app/ui2/reading/ReadingUiStateTest.kt:94:20 Check for instance is always 'true'.
+w: file:///home/runner/work/legado/legado/app/src/test/java/io/legado/app/ui2/reading/ReadingUiStateTest.kt:95:20 Check for instance is always 'true'.
+w: file:///home/runner/work/legado/legado/app/src/test/java/io/legado/app/ui2/reading/ReadingUiStateTest.kt:96:20 Check for instance is always 'true'.
+w: file:///home/runner/work/legado/legado/app/src/test/java/io/legado/app/ui2/settingspage/SettingsStateTest.kt:44:20 Check for instance is always 'true'.
+
+> Task :app:preAppDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileAppDebugUnitTest FROM-CACHE
+> Task :app:compileAppDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:copyRoomSchemas
+
+[Incubating] Problems report is available at: file:///home/runner/work/legado/legado/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 4m 45s
+64 actionable tasks: 16 executed, 40 from cache, 8 up-to-date
+app_exit=0
