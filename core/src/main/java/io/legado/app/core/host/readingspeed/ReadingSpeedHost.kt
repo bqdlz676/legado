@@ -55,12 +55,15 @@ class ReadingSpeedHost {
     fun dispatch(event: ReadingSpeedEvent): SpeedState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         lastMark = ReadingSpeedMark.PLAIN
-        return when (event) {
+        val result = when (event) {
             is ReadingSpeedEvent.Sample -> onSample(event.atMs, event.chars)
             is ReadingSpeedEvent.SetWindow -> onSetWindow(event.ms)
             ReadingSpeedEvent.Reset -> onReset()
             is ReadingSpeedEvent.ComputeNow -> onComputeNow(event.atMs)
         }
+        // 根因修复：dispatch 计算出快照后必须回写 state，否则外部读 h.state 永远是初值（.state.* 断言全红）。
+        state = result
+        return result
     }
 
     private fun onSample(atMs: Long, chars: Int): SpeedState {
