@@ -113,7 +113,7 @@ private fun StatusRow(status: StatusLabel) {
     val color = statusColor(status.kind)
     BasicText(
         text = status.label,
-        style = TextStyle(color = color, fontSize = 13.sp),
+        style = TextStyle(color = Color(color), fontSize = 13.sp),
     )
     status.fraction?.let { fraction ->
         Box(

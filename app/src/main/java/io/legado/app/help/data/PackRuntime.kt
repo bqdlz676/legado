@@ -1,6 +1,7 @@
 package io.legado.app.help.data
 
 import android.content.Context
+import android.content.Intent
 import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -357,8 +358,6 @@ object PackRuntime {
         return label ?: packId
     }
 
-    private companion object {
-        /** 本地导入拷贝块 8 KiB：与下载 / 解包块口径一致，内存占用封顶。 */
-        const val COPY_BUFFER: Int = 8 * 1024
-    }
+    /** 本地导入拷贝块 8 KiB：与下载 / 解包块口径一致，内存占用封顶。 */
+    private const val COPY_BUFFER: Int = 8 * 1024
 }

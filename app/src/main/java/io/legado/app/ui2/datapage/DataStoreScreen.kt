@@ -75,6 +75,15 @@ fun DataStoreScreen(
 
     // 待导入的包：文件选择器回调回来时按这个 packId 交安装器校验摘要与成员。
     var pendingImportPackId by remember { mutableStateOf<String?>(null) }
+    /** 回读清单：清单装配异常落到错误态，不抛穿透、不留空白。 */
+    fun refresh() {
+        val rows = runCatching { PackRuntime.rows() }.getOrElse {
+            state = DataStoreState.Error(it.message ?: "读取数据包清单失败")
+            return
+        }
+        state = if (rows.isEmpty()) DataStoreState.Empty else DataStoreState.Ready(rows)
+    }
+
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val packId = pendingImportPackId
         pendingImportPackId = null
@@ -84,15 +93,6 @@ fun DataStoreScreen(
             notice = result.getOrElse { it.message ?: "导入失败" }
             refresh()
         }
-    }
-
-    /** 回读清单：清单装配异常落到错误态，不抛穿透、不留空白。 */
-    fun refresh() {
-        val rows = runCatching { PackRuntime.rows() }.getOrElse {
-            state = DataStoreState.Error(it.message ?: "读取数据包清单失败")
-            return
-        }
-        state = if (rows.isEmpty()) DataStoreState.Empty else DataStoreState.Ready(rows)
     }
 
     LaunchedEffect(Unit) { refresh() }
@@ -115,6 +115,7 @@ fun DataStoreScreen(
                 rows = current.rows,
                 progress = progress,
                 notice = notice,
+                focusPackId = focusPackId,
                 onToggleChosen = { row ->
                     PackRuntime.setChosen(row.packId, !row.chosen)
                     refresh()
@@ -152,6 +153,8 @@ private fun ReadyContent(
     rows: List<PackRow>,
     progress: PackProgress?,
     notice: String?,
+    /** 定向进入的目标片；只用于首次滚动定位，不参与其它渲染。 */
+    focusPackId: String? = null,
     onToggleChosen: (PackRow) -> Unit,
     onUninstall: (PackRow) -> Unit,
     onImport: (PackRow) -> Unit,
@@ -181,10 +184,9 @@ private fun ReadyContent(
         // 定向进入：等列表有数据后滚到目标片一次。只认「进入时的目标片」与「列表就绪」两个键，
         // 不依赖用户滚动，避免每次重组把用户手指滑到的位置拽回去。
         val listState = rememberLazyListState()
-        LaunchedEffect(focusPackId, state) {
-            val ready = state as? DataStoreState.Ready ?: return@LaunchedEffect
+        LaunchedEffect(focusPackId, rows) {
             val target = focusPackId ?: return@LaunchedEffect
-            val index = ready.rows.indexOfFirst { it.packId == target }
+            val index = rows.indexOfFirst { it.packId == target }
             if (index >= 0) listState.scrollToItem(index)
         }
 

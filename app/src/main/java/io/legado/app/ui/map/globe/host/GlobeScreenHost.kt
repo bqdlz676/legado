@@ -3,6 +3,7 @@ package io.legado.app.ui.map.globe.host
 import android.content.Context
 import android.content.Intent
 import android.graphics.Paint
+import android.location.Location
 import android.location.LocationManager
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -98,7 +99,13 @@ fun GlobeScreenHost(
         val lm = runCatching {
             context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
         }.getOrNull()
-        val last = runCatching { lm?.lastLocation }.getOrNull()
+        // lastLocation 是 API 30+ 属性且要定位权限：这里走 getLastKnownLocation（全版本可用），
+        // 无权限抛 SecurityException 由 runCatching 兜住，结果落 null 就走长安示意，不弹权限墙。
+        @Suppress("MissingPermission")
+        val last: Location? = runCatching {
+            lm?.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+                ?: lm?.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
+        }.getOrNull()
         if (last != null) {
             host.controller.setObserver(last.latitude, last.longitude)
             observerIsDefault = false

@@ -98,16 +98,18 @@ object CoreRuntime {
         val reports = result.report.domains
 
         val perDomain = reports.joinToString("；") { r ->
-            val statusText = when (r.status) {
+            // 跨模块属性不能 smart cast：先落局部 val 再用，否则 is 判定后仍按父类型取值。
+            val status = r.status
+            val statusText = when (status) {
                 DomainStatus.Wired -> "接上"
-                is DomainStatus.Skipped -> "跳过（${r.status.reason}）"
-                is DomainStatus.Failed -> "失败（${r.status.reason}）"
+                is DomainStatus.Skipped -> "跳过（${status.reason}）"
+                is DomainStatus.Failed -> "失败（${status.reason}）"
             }
             "${r.domain}: $statusText（${r.elapsedMs}ms）"
         }
         AppLog.put("内核装配逐域结论：$perDomain")
 
-        val failed = reports.filter { it.status is DomainStatus.Failed }
+        val failed = reports.filter { (it.status as? DomainStatus.Failed) != null }
         if (failed.isNotEmpty()) {
             AppLog.put(
                 "内核装配失败域：${failed.joinToString("；") {

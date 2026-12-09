@@ -63,7 +63,7 @@ class HttpTransport(
 
     override fun contentLength(url: String): Long = runCatching {
         // 第一记：HEAD 取 Content-Length；有些对象存储不支持 HEAD，再用 Range 0-0 退避记。
-        headLength(url) ?: rangedLength(url)
+        headLength(url) ?: rangedLength(url) ?: -1L
     }.getOrElse { -1L }
 
     /** HEAD 取整段字节数；不支持 HEAD / 未登记长度返 null（不在这里判失败）。 */

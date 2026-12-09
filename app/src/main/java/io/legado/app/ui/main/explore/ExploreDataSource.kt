@@ -198,8 +198,10 @@ object ExploreDataSource {
         val stream = DataAssets.open("allusion.txt") ?: return null
         val words = mutableListOf<String>()
         var count = 0
-        runCatching {
-            stream.useLines { lines ->
+        // 用 try/catch 而不是 runCatching：catch 里要提前 return null，runCatching 的 R 推断会因此失败。
+        try {
+            // InputStream 没有 useLines（那是 File/Reader 的扩展）：先包一层 reader 再逐行。
+            stream.bufferedReader(Charsets.UTF_8).useLines { lines ->
                 lines.forEach { line ->
                     if (line.isBlank()) return@forEach
                     val p1 = line.indexOf('\t')
@@ -210,8 +212,8 @@ object ExploreDataSource {
                     if (words.size < 4) words += word
                 }
             }
-        }.onFailure {
-            AppLog.put("发现页典故汇编读取失败", it)
+        } catch (e: Exception) {
+            AppLog.put("发现页典故汇编读取失败", e)
             return null
         }
         if (count == 0) return null

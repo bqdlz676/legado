@@ -43,7 +43,7 @@ object InkFontLoader {
             val fontDir = File(ctx.cacheDir, "legado_fonts").apply { mkdirs() }
             val fontFile = File(fontDir, assetPath.substringAfterLast('/'))
             // 已有同体积文件直接复用；体积不符才重写，避免每次启动重复落盘。
-            if (!fontFile.exists() || fontFile.length() != bytes.size) {
+            if (!fontFile.exists() || fontFile.length() != bytes.size.toLong()) {
                 fontFile.writeBytes(bytes)
             }
             val tf = Typeface.createFromFile(fontFile.absolutePath)
