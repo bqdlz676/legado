@@ -111,7 +111,7 @@ object RimBreakBlankHost {
     // 单项夹取：非有限值回填下限，再夹到 [min, max]；保证返回有限数。
     internal fun safeClamp(v: Double, min: Double, max: Double): Double {
         if (!v.isFinite()) return min
-        return min(max(v, min), max)
+        return kotlin.math.min(kotlin.math.max(v, min), max)
     }
 
     // 六类判定谓词逐一拆开：主入口按优先级串联，测试与上层也可单点直调。

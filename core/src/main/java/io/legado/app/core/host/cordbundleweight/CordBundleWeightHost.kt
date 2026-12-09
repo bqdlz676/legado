@@ -106,7 +106,7 @@ class CordBundleWeightHost {
     /** 本批最大字数：空批或全零记 0，作为归一基准。 */
     fun maxChars(items: List<WeightItem>): Long {
         if (items.isEmpty()) return 0L
-        return items.map { it.safeChars }.max()
+        return items.map { it.safeChars }.maxOrNull() ?: 0L
     }
 
     /** 按编号取单件得分：查不到返回 null。 */

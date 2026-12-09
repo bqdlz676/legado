@@ -54,7 +54,9 @@ class SiftWeightHost {
         val valid = batches.filter { validate(it) == SiftErr.OK }
         if (valid.isEmpty()) return 0.0 to 0.0
         val costs = valid.map { it.stripCostG }
-        return costs.minOrNull()!! to costs.maxOrNull()!!
+        val minCost = costs.minOrNull() ?: return 0.0 to 0.0
+        val maxCost = costs.maxOrNull() ?: return 0.0 to 0.0
+        return minCost to maxCost
     }
 
     /**

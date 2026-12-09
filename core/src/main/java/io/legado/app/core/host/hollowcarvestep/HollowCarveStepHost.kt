@@ -19,12 +19,12 @@ class HollowCarveStepHost {
      * 造成工序跳步；厚侧判定优先，宁可多留一阶复核。判断用 >= 依次下行，自然落进厚侧区间。
      */
     fun resolveStage(wallThickness: Double): HollowCarveStepModel {
-        if (wallThickness.isNaN()) {
+        if (!wallThickness.isFinite()) {
             return HollowCarveStepModel(
                 wallThickness = wallThickness,
                 stage = HollowCarveStage.UNKNOWN,
                 statusCode = HollowCarveStepCode.ERR_NAN,
-                statusMessage = "壁厚含 NaN，无法落阶"
+                statusMessage = "壁厚含 NaN 或无穷大，无法落阶"
             )
         }
         if (wallThickness < 0.0) {
@@ -65,12 +65,12 @@ class HollowCarveStepHost {
         bellyDiameter: Double,
         cavityDepth: Double
     ): HollowCarveStepModel {
-        if (bellyDiameter.isNaN() || cavityDepth.isNaN()) {
+        if (!bellyDiameter.isFinite() || !cavityDepth.isFinite()) {
             return HollowCarveStepModel(
                 wallThickness = Double.NaN,
                 stage = HollowCarveStage.UNKNOWN,
                 statusCode = HollowCarveStepCode.ERR_NAN,
-                statusMessage = "腹径或膛深含 NaN"
+                statusMessage = "腹径或膛深含 NaN 或无穷大"
             )
         }
         if (bellyDiameter <= 0.0) {
@@ -79,6 +79,14 @@ class HollowCarveStepHost {
                 stage = HollowCarveStage.UNKNOWN,
                 statusCode = HollowCarveStepCode.ERR_DIM_INVALID,
                 statusMessage = "腹径非正，无法推算壁厚"
+            )
+        }
+        if (cavityDepth < 0.0) {
+            return HollowCarveStepModel(
+                wallThickness = 0.0,
+                stage = HollowCarveStage.UNKNOWN,
+                statusCode = HollowCarveStepCode.ERR_DIM_INVALID,
+                statusMessage = "膛深不允许为负"
             )
         }
         val thickness = (bellyDiameter - cavityDepth) / 2.0

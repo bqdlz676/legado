@@ -66,13 +66,13 @@ data class StepGrid(
             return heights.all { it.size == cols }
         }
 
-    /** 有效高程点数量；缺测点不计入直方图。 */
+    /** 有效高程点数量；缺测点（NaN/±Inf）不计入直方图。 */
     val validCount: Int
-        get() = heights.flatten().count { !it.isNaN() }
+        get() = heights.flatten().count { it.isFinite() }
 
-    /** 缺测点数量；与有效点之和应等于总单元数，供自检核对总量守恒。 */
+    /** 缺测点数量（NaN/±Inf）；与有效点之和应等于总单元数，供自检核对总量守恒。 */
     val nanCount: Int
-        get() = heights.flatten().count { it.isNaN() }
+        get() = heights.flatten().count { !it.isFinite() }
 
     /** 总单元数（含缺测）；空表记零。 */
     val cellCount: Int
@@ -91,7 +91,7 @@ data class StepGrid(
             val line = heights.getOrNull(r) ?: continue
             for (c in 0 until cols) {
                 val cell = line.getOrNull(c)
-                if (cell == null || cell.isNaN()) continue
+                if (cell == null || !cell.isFinite()) continue
                 out.add(Pair(r, c))
             }
         }

@@ -7,12 +7,12 @@ package io.legado.app.core.host.strikeweight
  */
 object StrikeWeightHost {
 
-    /** 条目合法性：标识非空、响度在区间内、耗铜非负且均非 NaN；任一不满足即剔除。 */
+    /** 条目合法性：标识非空、响度在区间内、耗铜为有限非负；任一不满足即剔除。 */
     fun isValidItem(item: StrikeWeightItem): Boolean {
         if (item.id.isBlank()) {
             return false
         }
-        if (item.loudness.isNaN() || item.copperG.isNaN()) {
+        if (item.loudness.isNaN() || !item.copperG.isFinite()) {
             return false
         }
         if (item.loudness < LOUD_MIN || item.loudness > LOUD_MAX) {

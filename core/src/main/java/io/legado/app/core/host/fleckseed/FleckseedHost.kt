@@ -19,9 +19,6 @@ class FleckseedHost {
     private var ys: IntArray = IntArray(0)
     private var wraps: BooleanArray = BooleanArray(0)
 
-    private var paperWidth: Int = 0
-    private var paperHeight: Int = 0
-
     /** 初始占位面孔：未撒屑。 */
     var state: FleckseedFace = emptyFace()
         private set
@@ -122,8 +119,6 @@ class FleckseedHost {
         xs = coords
         ys = ysOut
         wraps = wrapOut
-        paperWidth = width
-        paperHeight = height
 
         val reorderNeeded = wrapCount * 4 > total || dedup * 4 < total
         val face = FleckseedFace(
@@ -178,8 +173,6 @@ class FleckseedHost {
         xs = IntArray(0)
         ys = IntArray(0)
         wraps = BooleanArray(0)
-        paperWidth = 0
-        paperHeight = 0
         seededOnce = false
         stage = FleckseedStage.Empty
         reason = ""

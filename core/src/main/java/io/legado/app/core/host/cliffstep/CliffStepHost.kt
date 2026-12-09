@@ -76,7 +76,7 @@ class CliffStepHost {
             nanCount = grid.nanCount,
             minM = min,
             maxM = max,
-            averageM = if (min.isNaN()) 0.0 else grid.averageValid(),
+            averageM = if (!min.isFinite()) 0.0 else grid.averageValid(),
             reliefM = range,
             bandWidths = widths,
             emptyBandCount = emptyBands,

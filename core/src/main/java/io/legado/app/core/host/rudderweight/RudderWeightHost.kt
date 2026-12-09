@@ -69,8 +69,8 @@ class RudderWeightHost {
 
     /** 数值兜底：NaN 与负值都按 0 处理；负值视为缺测，不参与归一化拉伸。 */
     private fun sanitize(boat: RudderWeightBoat): RudderWeightBoat {
-        val thrust = if (boat.thrust.isNaN() || boat.thrust < 0.0) 0.0 else boat.thrust
-        val stability = if (boat.stability.isNaN() || boat.stability < 0.0) 0.0 else boat.stability
+        val thrust = if (!boat.thrust.isFinite() || boat.thrust < 0.0) 0.0 else boat.thrust
+        val stability = if (!boat.stability.isFinite() || boat.stability < 0.0) 0.0 else boat.stability
         return boat.copy(thrust = thrust, stability = stability)
     }
 

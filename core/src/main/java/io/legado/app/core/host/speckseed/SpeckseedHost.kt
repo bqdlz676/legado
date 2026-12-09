@@ -20,9 +20,6 @@ class SpeckseedHost {
     /** 当前布点扁平化存储；未布点为空表。 */
     private var placed: List<SpeckPoint> = emptyList()
 
-    private var templateWidth: Int = 0
-    private var templateHeight: Int = 0
-
     /** 初始占位面孔：未布点。 */
     var state: SpeckseedFace = emptyFace()
         private set
@@ -99,8 +96,6 @@ class SpeckseedHost {
         }
 
         placed = bag
-        templateWidth = width
-        templateHeight = height
 
         val face = SpeckseedFace(
             seed = seed,
@@ -171,8 +166,6 @@ class SpeckseedHost {
     private fun onReset(): SpeckseedFace {
         state = emptyFace()
         placed = emptyList()
-        templateWidth = 0
-        templateHeight = 0
         seededOnce = false
         stage = SpeckseedStage.Empty
         reason = ""

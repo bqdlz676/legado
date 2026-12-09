@@ -105,10 +105,10 @@ class TuftStepHost {
 
     /**
      * 比较两绒高先后：前小于后返回 -1，相等返回 0，前大于后返回 1。
-     * 任一非法（NaN 或非正）返回 0，表示不参与先后排序。
+     * 任一非法（非有限 NaN/±Inf，或非正）返回 0，表示不参与先后排序。
      */
     fun compareHeights(first: Double, second: Double): Int {
-        if (first.isNaN() || second.isNaN() || first <= 0.0 || second <= 0.0) return 0
+        if (!first.isFinite() || !second.isFinite() || first <= 0.0 || second <= 0.0) return 0
         return when {
             first < second -> -1
             first > second -> 1
@@ -155,7 +155,7 @@ class TuftStepHost {
      * 用于临界样本提示；绒高非法时返回 -1 作为确定标识，不抛异常。
      */
     fun nearestBoundaryDistance(heightMm: Double): Double {
-        if (heightMm.isNaN() || heightMm <= 0.0) return -1.0
+        if (!heightMm.isFinite() || heightMm <= 0.0) return -1.0
         val bounds = listOf(BOUND_1, BOUND_2, BOUND_3, BOUND_4)
         return bounds.minOf { kotlin.math.abs(it - heightMm) }
     }

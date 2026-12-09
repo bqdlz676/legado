@@ -97,11 +97,11 @@ class BoulderBlankHost {
         for (r in 0 until grid.rows) {
             for (c in 0 until grid.cols) {
                 val h = grid.at(r, c)
-                if (h.isNaN()) continue
+                if (!h.isFinite()) continue
                 val right = grid.at(r, c + 1)
-                if (!right.isNaN()) pairs.add(abs(right - h))
+                if (right.isFinite()) pairs.add(abs(right - h))
                 val down = grid.at(r + 1, c)
-                if (!down.isNaN()) pairs.add(abs(down - h))
+                if (down.isFinite()) pairs.add(abs(down - h))
             }
         }
         val mean = if (pairs.isEmpty()) 0.0 else pairs.average()

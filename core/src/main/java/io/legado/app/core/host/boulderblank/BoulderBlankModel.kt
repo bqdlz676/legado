@@ -32,11 +32,11 @@ data class BlankGrid(
 
     /** 有效高程点数量；缺测点不参与分类与统计。 */
     val validCount: Int
-        get() = heights.flatten().count { !it.isNaN() }
+        get() = heights.flatten().count { it.isFinite() }
 
     /** 缺测点数量；与有效点之和应等于总单元数，供自检核对守恒。 */
     val nanCount: Int
-        get() = heights.flatten().count { it.isNaN() }
+        get() = heights.flatten().count { !it.isFinite() }
 
     /** 总单元数（含缺测）；空表记零。 */
     val cellCount: Int
@@ -59,7 +59,7 @@ data class BlankGrid(
             val line = heights.getOrNull(r) ?: continue
             for (c in 0 until cols) {
                 val cell = line.getOrNull(c)
-                if (cell == null || cell.isNaN()) continue
+                if (cell == null || !cell.isFinite()) continue
                 out.add(Pair(r, c))
             }
         }

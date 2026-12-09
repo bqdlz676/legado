@@ -79,19 +79,19 @@ data class BlankInput(
      */
     fun classify(): BlankKind {
         if (samples.isEmpty()) return BlankKind.EMPTY
-        if (samples.all { it.isNaN() }) return BlankKind.ALL_NAN
+        if (samples.all { !it.isFinite() }) return BlankKind.ALL_NAN
         if (radius == BlankThreshold.MIN_RADIUS) return BlankKind.ZERO_RADIUS
         if (samples.size == 1) return BlankKind.SINGLE_DROP
-        if (!concentration.isNaN() && concentration >= BlankThreshold.THICK) return BlankKind.SUPER_THICK
-        if (!concentration.isNaN() && concentration <= BlankThreshold.THIN) return BlankKind.SUPER_THIN
+        if (concentration.isFinite() && concentration >= BlankThreshold.THICK) return BlankKind.SUPER_THICK
+        if (concentration.isFinite() && concentration <= BlankThreshold.THIN) return BlankKind.SUPER_THIN
         return BlankKind.NORMAL
     }
 
-    /** 有效样本数：剔除 NaN 后的个数。 */
-    fun validSampleCount(): Int = samples.count { !it.isNaN() }
+    /** 有效样本数：剔除 NaN 与 ±Inf 后的个数。 */
+    fun validSampleCount(): Int = samples.count { it.isFinite() }
 
     /** 首个有效样本；没有时返回 null，由 Host 按回退值兜底。 */
-    fun firstValid(): Double? = samples.firstOrNull { !it.isNaN() }
+    fun firstValid(): Double? = samples.firstOrNull { it.isFinite() }
 
     /** 样本覆盖率：有效样本数 / 样本总数；空列表记 0，避免除零。 */
     fun sampleCoverage(): Double {
@@ -99,12 +99,12 @@ data class BlankInput(
         return validSampleCount().toDouble() / samples.size
     }
 
-    /** 几何是否合法：半径非负且非 NaN；非法几何走兜底分支。 */
-    fun geometryValid(): Boolean = !radius.isNaN() && radius >= BlankThreshold.MIN_RADIUS
+    /** 几何是否合法：半径非负且有限；非法几何走兜底分支。 */
+    fun geometryValid(): Boolean = radius.isFinite() && radius >= BlankThreshold.MIN_RADIUS
 
     /** 是否极浓（独立判定，供 Host 封顶前复核）。 */
-    fun isExtremeThick(): Boolean = !concentration.isNaN() && concentration >= BlankThreshold.THICK
+    fun isExtremeThick(): Boolean = concentration.isFinite() && concentration >= BlankThreshold.THICK
 
     /** 是否极淡（独立判定，供 Host 托底前复核）。 */
-    fun isExtremeThin(): Boolean = !concentration.isNaN() && concentration <= BlankThreshold.THIN
+    fun isExtremeThin(): Boolean = concentration.isFinite() && concentration <= BlankThreshold.THIN
 }

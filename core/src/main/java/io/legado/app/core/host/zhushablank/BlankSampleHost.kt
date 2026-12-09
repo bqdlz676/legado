@@ -195,16 +195,16 @@ class BlankSampleHost {
 
     /** 有效样本均值：无有效样本返回 0，避免除零。 */
     private fun meanValid(input: BlankInput): Double {
-        val valid = input.samples.filter { !it.isNaN() }
+        val valid = input.samples.filter { it.isFinite() }
         if (valid.isEmpty()) return 0.0
         var sum = 0.0
         for (v in valid) sum += v
         return sum / valid.size
     }
 
-    /** 钳到 [0,1]：NaN 退 0，越界值不允许流出兜底层。 */
+    /** 钳到 [0,1]：NaN 或 ±Inf 退 0，越界值不允许流出兜底层。 */
     private fun clamp01(v: Double): Double {
-        if (v.isNaN()) return 0.0
+        if (!v.isFinite()) return 0.0
         if (v < 0.0) return 0.0
         if (v > 1.0) return 1.0
         return v

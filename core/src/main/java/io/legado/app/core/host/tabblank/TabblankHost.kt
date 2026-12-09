@@ -48,9 +48,6 @@ class TabblankHost {
     var stats: TabblankStats = TabblankStats.Empty
         private set
 
-    private var everInspected: Boolean = false
-    private var degraded: Boolean = false
-
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: TabblankEvent): TabblankState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -77,8 +74,6 @@ class TabblankHost {
             fail("隐藏数越界：hidden=$hiddenCount, count=$count")
             return state
         }
-        everInspected = true
-        degraded = false
         when {
             count == 0 -> {
                 state = TabblankState(
@@ -119,7 +114,6 @@ class TabblankHost {
                     ),
                 )
                 stage = TabblankStage.Degraded
-                degraded = true
                 lastMark = TabblankMark.TOO_SHORT
                 stats = stats.copy(tooShortCount = stats.tooShortCount + 1)
             }
@@ -139,8 +133,6 @@ class TabblankHost {
     }
 
     private fun onReset(): TabblankState {
-        everInspected = false
-        degraded = false
         reason = ""
         lastMark = TabblankMark.PLAIN
         state = TabblankState(
