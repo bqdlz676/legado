@@ -344,8 +344,7 @@ private fun CancelGlyph() {
         drawCircle(
             color = InkTokens.TEXT_ACCENT,
             radius = r,
-            style = androidx.compose.ui.graphics.drawscope.Stroke,
-            strokeWidth = stroke,
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = stroke),
         )
         // 斜杠右上 → 左下，细线表中止
         drawLine(

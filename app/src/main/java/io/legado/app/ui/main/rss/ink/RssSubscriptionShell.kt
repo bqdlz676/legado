@@ -121,7 +121,9 @@ fun RssSubscriptionShell(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(horizontal = rssGap, vertical = rssGap),
                     verticalArrangement = Arrangement.spacedBy(rssGap),
-                )
+                ) {
+                    // 加载中且列表为空：空内容占位，避免提前弹空态
+                }
             }
         }
     }

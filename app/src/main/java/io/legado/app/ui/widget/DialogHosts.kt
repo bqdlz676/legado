@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import io.legado.app.ui.association.OnLineImportActivity
-import io.legado.app.ui.book.read.ReadBookActivity
 import io.legado.app.ui.code.CodeEditActivity
 import io.legado.app.ui.code.CodeTextTransfer
 
@@ -79,13 +78,12 @@ interface TextBufferTransfer {
 /** 默认实现：第一步保持现有调用路径不变；B 线注入后随旧 import 一并删除。 */
 private object DefaultReaderPanelHost : ReaderPanelHost {
 
-    override fun onPanelAttached(activity: Context?) {
-        (activity as? ReadBookActivity)?.let { it.bottomDialog++ }
-    }
+    // 旧横排壳 ReadBookActivity 已下线，它的 bottomDialog 计数随之消失；
+    // 竖排壳 InkReadActivity 自己在壳内管面板与系统栏，不需要外部计数，
+    // 因此默认实现留空——挂载/卸载通知照发，但不产生任何副作用。
+    override fun onPanelAttached(activity: Context?) = Unit
 
-    override fun onPanelDetached(activity: Context?) {
-        (activity as? ReadBookActivity)?.let { it.bottomDialog-- }
-    }
+    override fun onPanelDetached(activity: Context?) = Unit
 }
 
 private object DefaultImportPageHost : ImportPageHost {

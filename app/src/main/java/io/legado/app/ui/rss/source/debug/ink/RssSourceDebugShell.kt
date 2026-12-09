@@ -33,6 +33,7 @@ import io.legado.app.ui.rss.ink.RssEmptyState
 import io.legado.app.ui.rss.ink.RssTopAction
 import io.legado.app.ui.rss.ink.RssTopBar
 import io.legado.app.ui.rss.ink.rssCardRadius
+import io.legado.app.ui.rss.ink.rssCinnabar
 import io.legado.app.ui.rss.ink.rssGap
 import io.legado.app.ui.rss.ink.rssGold
 import io.legado.app.ui.rss.ink.rssInk
@@ -152,7 +153,7 @@ private fun DebugLogLine(line: String) {
             style = TextStyle(
                 fontFamily = rssMonoFamily,
                 fontSize = 12.sp,
-                color = if (isError) io.legado.app.ui.rss.ink.rssCinnabar else rssInk,
+                color = if (isError) rssCinnabar else rssInk,
             ),
         )
     }

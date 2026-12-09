@@ -90,7 +90,7 @@ class MaskerTest {
         // 红点：空串走进遮蔽分支产出空展示串，上层无因可溯。
         val result = Masker.maskSpans("", listOf(MaskSpan(0, 1)), token = "*", atMs)
         assertTrue(result is MaskResult.SourceBlank)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as MaskResult.SourceBlank).reason.isNotBlank())
     }
 
     @Test
@@ -98,7 +98,7 @@ class MaskerTest {
         // 红点：纯空白串被当成正常原文做遮蔽。
         val result = Masker.maskHeadTail("   ", keepHead = 1, keepTail = 1, token = "*", atMs)
         assertTrue(result is MaskResult.SourceBlank)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as MaskResult.SourceBlank).reason.isNotBlank())
     }
 
     @Test
@@ -106,7 +106,7 @@ class MaskerTest {
         // 红点：空格遮蔽串混进结果，遮蔽串与原文无法区分。
         val result = Masker.maskHeadTail("LegadoReader", keepHead = 3, keepTail = 2, token = "   ", atMs)
         assertTrue(result is MaskResult.TokenInvalid)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as MaskResult.TokenInvalid).reason.isNotBlank())
     }
 
     @Test
@@ -114,7 +114,7 @@ class MaskerTest {
         // 红点：整体落在串外的区间未拦截，归一后仍误判为可遮蔽。
         val result = Masker.maskSpans("abcd", listOf(MaskSpan(9, 12)), token = "*", atMs)
         assertTrue(result is MaskResult.SpanInvalid)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as MaskResult.SpanInvalid).reason.isNotBlank())
     }
 
     @Test
@@ -122,7 +122,7 @@ class MaskerTest {
         // 红点：空表走进装配分支，遮蔽集合为空却返回正常态。
         val result = Masker.maskSpans("abcd", emptyList(), token = "*", atMs)
         assertTrue(result is MaskResult.SpanInvalid)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as MaskResult.SpanInvalid).reason.isNotBlank())
     }
 
     @Test
@@ -130,7 +130,7 @@ class MaskerTest {
         // 红点：负 head 未拦截，区间方向反转。
         val result = Masker.maskHeadTail("abcd", keepHead = -1, keepTail = 2, token = "*", atMs)
         assertTrue(result is MaskResult.SpanInvalid)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as MaskResult.SpanInvalid).reason.isNotBlank())
     }
 
     @Test

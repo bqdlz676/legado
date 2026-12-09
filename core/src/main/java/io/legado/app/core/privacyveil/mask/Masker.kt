@@ -158,4 +158,5 @@ object Masker {
  * 逐码点拆串：遮蔽必须按码点切，按 UTF-16 char 切会把代理对（emoji、生僻字）劈成两个乱码。
  * 为什么不用 String.codePoints().boxed()：这里只要 int 数组，toArray 少一层装箱。
  */
-private fun String.codePointArray(): IntArray = codePoints().toArray()
+// 保持 internal 而非 private：MaskerTest 需要核对码点级长度守恒口径
+internal fun String.codePointArray(): IntArray = codePoints().toArray()

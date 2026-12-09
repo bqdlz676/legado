@@ -43,7 +43,7 @@ class ReadingMarkNormalizerTest {
         // 红点：空 id 标记通过校验，落库后无法定位删除。
         val result = normalize(id = "")
         assertTrue(result is ReadingMarkResult.MarkEmpty)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as ReadingMarkResult.MarkEmpty).reason.isNotBlank())
     }
 
     @Test
@@ -51,7 +51,7 @@ class ReadingMarkNormalizerTest {
         // 红点：纯空白 id 被当成合法身份。
         val result = normalize(id = "   ")
         assertTrue(result is ReadingMarkResult.MarkEmpty)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as ReadingMarkResult.MarkEmpty).reason.isNotBlank())
     }
 
     @Test
@@ -59,7 +59,7 @@ class ReadingMarkNormalizerTest {
         // 红点：空目录未拦截，章号失去对照基准。
         val result = normalize(chapterCount = 0)
         assertTrue(result is ReadingMarkResult.CatalogInvalid)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as ReadingMarkResult.CatalogInvalid).reason.isNotBlank())
     }
 
     @Test
@@ -67,7 +67,7 @@ class ReadingMarkNormalizerTest {
         // 红点：负目录规模未拦截，区间判断反向。
         val result = normalize(chapterCount = -1)
         assertTrue(result is ReadingMarkResult.CatalogInvalid)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as ReadingMarkResult.CatalogInvalid).reason.isNotBlank())
     }
 
     @Test
@@ -75,7 +75,7 @@ class ReadingMarkNormalizerTest {
         // 红点：负章号未拦截，定位落到目录之前。
         val result = normalize(chapter = -1)
         assertTrue(result is ReadingMarkResult.ChapterOutOfRange)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as ReadingMarkResult.ChapterOutOfRange).reason.isNotBlank())
     }
 
     @Test
@@ -83,7 +83,7 @@ class ReadingMarkNormalizerTest {
         // 红点：chapterIndex == chapterCount 端点漏判，章号超出末章。
         val result = normalize(chapter = 3, chapterCount = 3)
         assertTrue(result is ReadingMarkResult.ChapterOutOfRange)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as ReadingMarkResult.ChapterOutOfRange).reason.isNotBlank())
     }
 
     @Test
@@ -91,7 +91,7 @@ class ReadingMarkNormalizerTest {
         // 红点：负偏移未拦截，章内定位落到章首之前。
         val result = normalize(offset = -1)
         assertTrue(result is ReadingMarkResult.OffsetInvalid)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as ReadingMarkResult.OffsetInvalid).reason.isNotBlank())
     }
 
     @Test

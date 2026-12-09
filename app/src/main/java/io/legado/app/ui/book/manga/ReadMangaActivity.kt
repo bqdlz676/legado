@@ -570,8 +570,8 @@ class ReadMangaActivity : AppCompatActivity(),
             val direction = when (keyCode) {
                 KeyEvent.KEYCODE_DPAD_LEFT -> if (mLayoutManager.reverseLayout) 1 else -1
                 KeyEvent.KEYCODE_DPAD_RIGHT -> if (mLayoutManager.reverseLayout) -1 else 1
-                KeyEvent.KEYCODE_UP, KeyEvent.KEYCODE_PAGE_UP -> -1
-                KeyEvent.KEYCODE_DOWN, KeyEvent.KEYCODE_PAGE_DOWN -> 1
+                KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_PAGE_UP -> -1
+                KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_PAGE_DOWN -> 1
                 KeyEvent.KEYCODE_SPACE -> if (event.isShiftPressed) -1 else 1
                 else -> 0
             }

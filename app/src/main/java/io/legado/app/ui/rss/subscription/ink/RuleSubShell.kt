@@ -30,6 +30,7 @@ import io.legado.app.data.entities.RuleSub
 import io.legado.app.ui.rss.ink.RssEmptyState
 import io.legado.app.ui.rss.ink.rssBodyFamily
 import io.legado.app.ui.rss.ink.rssCardRadius
+import io.legado.app.ui.rss.ink.rssCinnabar
 import io.legado.app.ui.rss.ink.rssGap
 import io.legado.app.ui.rss.ink.rssGold
 import io.legado.app.ui.rss.ink.rssInk
@@ -165,7 +166,10 @@ private fun RuleSubRow(
                 .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) { onEdit() }
                 .padding(8.dp),
         ) {
-            BasicText("编辑", TextStyle(fontFamily = rssSerifFamily, fontSize = 12.sp, color = rssSecondary))
+            BasicText(
+                text = "编辑",
+                style = TextStyle(fontFamily = rssSerifFamily, fontSize = 12.sp, color = rssSecondary),
+            )
         }
         Box(
             modifier = Modifier
@@ -173,7 +177,10 @@ private fun RuleSubRow(
                 .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) { onDelete() }
                 .padding(8.dp),
         ) {
-            BasicText("删除", TextStyle(fontFamily = rssSerifFamily, fontSize = 12.sp, color = io.legado.app.ui.rss.ink.rssCinnabar))
+            BasicText(
+                text = "删除",
+                style = TextStyle(fontFamily = rssSerifFamily, fontSize = 12.sp, color = rssCinnabar),
+            )
         }
     }
 }

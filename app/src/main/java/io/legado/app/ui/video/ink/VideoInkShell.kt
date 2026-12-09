@@ -136,14 +136,15 @@ fun VideoInkShell(
             )
         }
         // 左右滑拖动进度；起拖即展开控制条，落点抬手后 seek 到预览位置。
+        // 注：横向检测器的拖动回调形参名是 onHorizontalDrag，dragAmount 为单轴 Float（非 Offset）。
         .pointerInput(Unit) {
             detectHorizontalDragGestures(
                 onDragStart = {
                     dragging = true
                     controlsVisible = true
                 },
-                onDragChange = { _, delta ->
-                    dragFraction += delta.x / sizePx.width.coerceAtLeast(1).toFloat()
+                onHorizontalDrag = { _, dragAmount ->
+                    dragFraction += dragAmount / sizePx.width.coerceAtLeast(1).toFloat()
                 },
                 onDragEnd = {
                     bridge.seekTo(previewMs)
@@ -153,15 +154,16 @@ fun VideoInkShell(
             )
         }
         // 上下滑：左半亮度、右半音量；分区在起拖瞬间按触点横坐标锁定，拖动中不换区。
+        // 注：纵向检测器的拖动回调形参名是 onVerticalDrag，dragAmount 为单轴 Float（非 Offset）。
         .pointerInput(Unit) {
             detectVerticalDragGestures(
                 onDragStart = { zone = zoneOf(it.x, sizePx.width.toFloat()) },
-                onDragChange = { _, delta ->
+                onVerticalDrag = { _, dragAmount ->
                     if (zone == VideoGestureZone.LeftBrightness) {
                         if (brightness.isNaN()) {
                             brightness = currentBrightness(context).let { b -> if (b >= 0f) b else 0.5f }
                         }
-                        brightness = (brightness - delta.y / sizePx.height.coerceAtLeast(1))
+                        brightness = (brightness - dragAmount / sizePx.height.coerceAtLeast(1))
                             .coerceIn(0.02f, 1f)
                         applyBrightness(context, brightness)
                         tip = "亮度 ${(brightness * 100).toInt()}"
@@ -170,7 +172,7 @@ fun VideoInkShell(
                         if (volume < 0) {
                             volume = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
                         }
-                        volume = (volume - (delta.y / sizePx.height.coerceAtLeast(1)) * maxVol)
+                        volume = (volume - (dragAmount / sizePx.height.coerceAtLeast(1)) * maxVol)
                             .toInt()
                             .coerceIn(0, maxVol)
                         audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, volume, 0)
@@ -559,32 +561,37 @@ private fun SealButton(
 @Composable
 private fun FullscreenGlyph() {
     Canvas(modifier = Modifier.size(20.dp)) {
-        val stroke = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round)
+        // drawLine 只收 strokeWidth: Float，无 style 形参；Stroke 描边样式仅用于 drawPath/drawCircle。
+        val lineWidth = 1.5.dp.toPx()
         val inset = size.width * 0.18f
         // 左上 / 右下括弧
         drawLine(
-            InkTokens.BG_PAGE,
-            androidx.compose.ui.geometry.Offset(inset, inset * 2),
-            androidx.compose.ui.geometry.Offset(inset, inset),
-            stroke,
+            color = InkTokens.BG_PAGE,
+            start = androidx.compose.ui.geometry.Offset(inset, inset * 2),
+            end = androidx.compose.ui.geometry.Offset(inset, inset),
+            strokeWidth = lineWidth,
+            cap = StrokeCap.Round,
         )
         drawLine(
-            InkTokens.BG_PAGE,
-            androidx.compose.ui.geometry.Offset(inset, inset),
-            androidx.compose.ui.geometry.Offset(inset * 2, inset),
-            stroke,
+            color = InkTokens.BG_PAGE,
+            start = androidx.compose.ui.geometry.Offset(inset, inset),
+            end = androidx.compose.ui.geometry.Offset(inset * 2, inset),
+            strokeWidth = lineWidth,
+            cap = StrokeCap.Round,
         )
         drawLine(
-            InkTokens.BG_PAGE,
-            androidx.compose.ui.geometry.Offset(size.width - inset, size.height - inset * 2),
-            androidx.compose.ui.geometry.Offset(size.width - inset, size.height - inset),
-            stroke,
+            color = InkTokens.BG_PAGE,
+            start = androidx.compose.ui.geometry.Offset(size.width - inset, size.height - inset * 2),
+            end = androidx.compose.ui.geometry.Offset(size.width - inset, size.height - inset),
+            strokeWidth = lineWidth,
+            cap = StrokeCap.Round,
         )
         drawLine(
-            InkTokens.BG_PAGE,
-            androidx.compose.ui.geometry.Offset(size.width - inset, size.height - inset),
-            androidx.compose.ui.geometry.Offset(size.width - inset * 2, size.height - inset),
-            stroke,
+            color = InkTokens.BG_PAGE,
+            start = androidx.compose.ui.geometry.Offset(size.width - inset, size.height - inset),
+            end = androidx.compose.ui.geometry.Offset(size.width - inset * 2, size.height - inset),
+            strokeWidth = lineWidth,
+            cap = StrokeCap.Round,
         )
     }
 }

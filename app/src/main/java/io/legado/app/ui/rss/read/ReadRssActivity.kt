@@ -16,6 +16,7 @@ import io.legado.app.ui.rss.read.ink.RssReaderShell
 import io.legado.app.ui.rss.ink.stripHtmlToText
 import io.legado.app.utils.NetworkUtils
 import io.legado.app.utils.openUrl
+import io.legado.app.utils.startActivity
 import io.legado.app.utils.toastOnUi
 import kotlinx.coroutines.launch
 
@@ -34,6 +35,9 @@ class ReadRssActivity : AppCompatActivity() {
 
     private val viewModel by viewModels<ReadRssViewModel>()
 
+    // 离线态要在 retry() 里改写，放类级；onCreate 里的局部委托无法跨函数共享
+    private var offline by androidx.compose.runtime.mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -42,7 +46,6 @@ class ReadRssActivity : AppCompatActivity() {
         var errorMessage by androidx.compose.runtime.mutableStateOf<String?>(null)
         var starred by androidx.compose.runtime.mutableStateOf(false)
         var loading by androidx.compose.runtime.mutableStateOf(true)
-        var offline by androidx.compose.runtime.mutableStateOf(false)
 
         // 标题 / 收藏态 / 正文 / 起始 HTML / 地址观察：沿用旧 LiveData 通道，壳层只取派生态。
         viewModel.upTitleData.observe(this) { title = it }

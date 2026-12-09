@@ -67,7 +67,7 @@ class RevealManagerTest {
         // 红点：0 时长被放行，开出零长窗口。
         val verdict = RevealManager.open(durationMs = 0, nowMs = 1_000, maxGrantMs)
         assertTrue(verdict is RevealVerdict.DurationInvalid)
-        assertTrue(verdict.reason.isNotBlank())
+        assertTrue((verdict as RevealVerdict.DurationInvalid).reason.isNotBlank())
     }
 
     @Test
@@ -75,7 +75,7 @@ class RevealManagerTest {
         // 红点：负时长未拦截，截止时刻早于开启时刻。
         val verdict = RevealManager.open(durationMs = -1_000, nowMs = 1_000, maxGrantMs)
         assertTrue(verdict is RevealVerdict.DurationInvalid)
-        assertTrue(verdict.reason.isNotBlank())
+        assertTrue((verdict as RevealVerdict.DurationInvalid).reason.isNotBlank())
     }
 
     @Test
@@ -83,7 +83,7 @@ class RevealManagerTest {
         // 红点：超上限授予未拦截，单次窗口突破封顶。
         val verdict = RevealManager.open(durationMs = 15_000, nowMs = 1_000, maxGrantMs)
         assertTrue(verdict is RevealVerdict.DurationInvalid)
-        assertTrue(verdict.reason.isNotBlank())
+        assertTrue((verdict as RevealVerdict.DurationInvalid).reason.isNotBlank())
     }
 
     @Test
@@ -93,7 +93,7 @@ class RevealManagerTest {
         val closed = RevealManager.close(opened.session, 2_000) as RevealVerdict.Revealed
         val renewed = RevealManager.renew(closed.session, extraMs = 2_000, nowMs = 2_500, maxGrantMs)
         assertTrue(renewed is RevealVerdict.Closed)
-        assertTrue(renewed.reason.isNotBlank())
+        assertTrue((renewed as RevealVerdict.Closed).reason.isNotBlank())
     }
 
     @Test
@@ -102,7 +102,7 @@ class RevealManagerTest {
         val opened = RevealManager.open(5_000, 1_000, maxGrantMs) as RevealVerdict.Revealed
         val renewed = RevealManager.renew(opened.session, extraMs = 2_000, nowMs = 6_000, maxGrantMs)
         assertTrue(renewed is RevealVerdict.Expired)
-        assertTrue(renewed.reason.isNotBlank())
+        assertTrue((renewed as RevealVerdict.Expired).reason.isNotBlank())
     }
 
     @Test

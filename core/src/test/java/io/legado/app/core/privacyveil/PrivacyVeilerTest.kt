@@ -40,7 +40,7 @@ class PrivacyVeilerTest {
         // 红点：空串走进遮蔽分支产出空展示串，上层无因可溯。
         val result = veil("")
         assertTrue(result is PrivacyVeilResult.SourceBlank)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as PrivacyVeilResult.SourceBlank).reason.isNotBlank())
     }
 
     @Test
@@ -48,7 +48,7 @@ class PrivacyVeilerTest {
         // 红点：纯空白串被当成正常原文做中段遮蔽。
         val result = veil("   ")
         assertTrue(result is PrivacyVeilResult.SourceBlank)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as PrivacyVeilResult.SourceBlank).reason.isNotBlank())
     }
 
     @Test
@@ -56,7 +56,7 @@ class PrivacyVeilerTest {
         // 红点：atMs == activeUntilMs 仍放行遮蔽，过期口径漏边界。
         val result = veil("LegadoReader", keepHead = 3, atMs = 10_000)
         assertTrue(result is PrivacyVeilResult.SessionExpired)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as PrivacyVeilResult.SessionExpired).reason.isNotBlank())
     }
 
     @Test
@@ -64,7 +64,7 @@ class PrivacyVeilerTest {
         // 红点：晚于截止时刻仍返回遮蔽结果。
         val result = veil("LegadoReader", keepHead = 3, atMs = 10_001)
         assertTrue(result is PrivacyVeilResult.SessionExpired)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as PrivacyVeilResult.SessionExpired).reason.isNotBlank())
     }
 
     @Test
@@ -72,7 +72,7 @@ class PrivacyVeilerTest {
         // 红点：空格遮蔽符混进结果，遮蔽串与原文无法区分。
         val result = veil("LegadoReader", keepHead = 3, mask = ' ')
         assertTrue(result is PrivacyVeilResult.MaskInvalid)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as PrivacyVeilResult.MaskInvalid).reason.isNotBlank())
     }
 
     @Test
@@ -80,7 +80,7 @@ class PrivacyVeilerTest {
         // 红点：负 head 未拦截，substring 区间反转。
         val result = veil("LegadoReader", keepHead = -1, keepTail = 2)
         assertTrue(result is PrivacyVeilResult.SpanInvalid)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as PrivacyVeilResult.SpanInvalid).reason.isNotBlank())
     }
 
     @Test
@@ -88,7 +88,7 @@ class PrivacyVeilerTest {
         // 红点：负 tail 未拦截，尾部截取位置越界。
         val result = veil("LegadoReader", keepHead = 3, keepTail = -1)
         assertTrue(result is PrivacyVeilResult.SpanInvalid)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as PrivacyVeilResult.SpanInvalid).reason.isNotBlank())
     }
 
     @Test
@@ -96,7 +96,7 @@ class PrivacyVeilerTest {
         // 红点：head+tail 超长度仍拼接，遮蔽段长度算成负值。
         val result = veil("abcd", keepHead = 3, keepTail = 2)
         assertTrue(result is PrivacyVeilResult.SpanInvalid)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as PrivacyVeilResult.SpanInvalid).reason.isNotBlank())
     }
 
     @Test
