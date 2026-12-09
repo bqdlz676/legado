@@ -21,6 +21,7 @@ import kotlin.math.sqrt
  *  - 斥力：F_rep = k² / d，距离越近推开越强；k = √(画布面积 / 节点数)；
  *  - 引力：F_attr = d² / k × weight，连边把两端拉近，权重越大拉得越紧；
  *  - 温度：每轮 temp = t0 × (1 − round / rounds) 线性降温，t0 取短边 0.1；
+ *  - 单步位移：每节点合力向量先按长度封顶到本轮温度（方向不变、等比缩放），再叠加到旧坐标；
  *  - 轮末：先把位移后坐标钳制到 [0, width] × [0, height]，再做一轮最小间距松弛。
  *
  * 〔边界口径〕
@@ -110,8 +111,15 @@ fun layout(
         accumulateAttraction(xs, ys, links, fx, fy, k)
 
         for (i in ids.indices) {
-            var nx = xs[i] + fx[i] * temp
-            var ny = ys[i] + fy[i] * temp
+            // 单步位移向量长度封顶到当前温度：方向保角等比缩放，防强引力首轮过冲对撞后被斥力
+            // 反弹到画布边、振荡停在远端（重边被算得比轻边更远的根因）。
+            val disp = hypot(fx[i], fy[i]).toFloat()
+            val stepScale = when {
+                disp <= temp || disp == 0f -> 1f
+                else -> temp / disp
+            }
+            var nx = xs[i] + fx[i] * stepScale
+            var ny = ys[i] + fy[i] * stepScale
             nx = nx.coerceIn(0f, safeWidth)
             ny = ny.coerceIn(0f, safeHeight)
             xs[i] = nx

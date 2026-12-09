@@ -84,8 +84,9 @@ class RibbonplaceHostTest {
     fun `nearest anchor tie resolves to first candidate`() {
         val h = RibbonplaceHost()
         h.dispatch(RibbonplaceEvent.Bind(pageH = 800, nowMs = 1000L))
-        h.dispatch(RibbonplaceEvent.SetAnchors(listOf(100, 300), nowMs = 1001L))
-        h.dispatch(RibbonplaceEvent.Drop(dragY = 200, nowMs = 1002L))
+        // 两侧等距 20px，落在 24px 吸附半径内；并列时保留首候选。
+        h.dispatch(RibbonplaceEvent.SetAnchors(listOf(100, 140), nowMs = 1001L))
+        h.dispatch(RibbonplaceEvent.Drop(dragY = 120, nowMs = 1002L))
         assertEquals(0, h.state.result.anchorIndex)
         assertEquals(100, h.state.result.snappedY)
     }

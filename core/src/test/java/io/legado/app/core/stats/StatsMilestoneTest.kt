@@ -106,8 +106,10 @@ class StatsMilestoneTest {
     fun `重复裁决幂等不重标`() {
         val first = MilestoneEngine(MilestoneCatalog.all())
             .evaluate(StatsSummary(100, 300L, 1, 3, 60), NOW)
+        // 第二轮摘要高于首轮但不越过任何首轮未达的阈值（分钟 1000 / 册数 10 / 天数 7 / 连读 30），
+        // 只回读已达条目的原时刻，不触发新盖章；已达条目时刻保持 NOW，未达保持 null。
         val second = MilestoneEngine(first).evaluate(
-            StatsSummary(1_000, 9_000L, 10, 30, 90),
+            StatsSummary(500, 9_000L, 5, 5, 90),
             NOW + 1L,
         )
         assertEquals(first.size, second.size)
