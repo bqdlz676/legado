@@ -53,7 +53,7 @@ class FlowPlannerTest {
         // 红点：空清单造出零页占位，上层拿到空白页计划。
         val result = flow(emptyList(), availHeight = 60.0)
         assertTrue(result is FlowResult.NoBlocks)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as FlowResult.NoBlocks).reason.isNotBlank())
     }
 
     @Test
@@ -61,7 +61,7 @@ class FlowPlannerTest {
         // 红点：零高度未拦截，装箱占高比较口径崩坏。
         val result = flow(listOf(span(0, 2, 48.0)), availHeight = 0.0)
         assertTrue(result is FlowResult.HeightTooSmall)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as FlowResult.HeightTooSmall).reason.isNotBlank())
     }
 
     @Test
@@ -69,7 +69,7 @@ class FlowPlannerTest {
         // 红点：放不下一行仍装箱，页内出现占高越界的残页。
         val result = flow(listOf(span(0, 1, 40.0)), availHeight = 20.0)
         assertTrue(result is FlowResult.HeightTooSmall)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as FlowResult.HeightTooSmall).reason.isNotBlank())
     }
 
     @Test
@@ -77,7 +77,7 @@ class FlowPlannerTest {
         // 红点：行数为 0 的坏块未拦截，除零或空页混入计划。
         val result = flow(listOf(span(0, 0, 24.0)), availHeight = 60.0)
         assertTrue(result is FlowResult.HeightTooSmall)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as FlowResult.HeightTooSmall).reason.isNotBlank())
     }
 
     @Test

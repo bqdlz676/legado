@@ -33,7 +33,8 @@ class PagePlannerTest {
         // 红点：空清单造出零页占位，上层拿到空白页计划。
         val result = paginate(emptyList(), maxPerPage = 2)
         assertTrue(result is PaginateResult.ItemsEmpty)
-        assertTrue(result.reason.isNotBlank())
+        // 断言不是契约，K2 不做 smart cast，显式取子类再读 reason
+        assertTrue((result as PaginateResult.ItemsEmpty).reason.isNotBlank())
     }
 
     @Test
@@ -41,7 +42,7 @@ class PagePlannerTest {
         // 红点：零容量未拦截，chunked 边界异常。
         val result = paginate(listOf("一", "二"), maxPerPage = 0)
         assertTrue(result is PaginateResult.CapacityInvalid)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as PaginateResult.CapacityInvalid).reason.isNotBlank())
     }
 
     @Test
@@ -49,7 +50,7 @@ class PagePlannerTest {
         // 红点：负容量未拦截，分页步长为负。
         val result = paginate(listOf("一", "二"), maxPerPage = -3)
         assertTrue(result is PaginateResult.CapacityInvalid)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as PaginateResult.CapacityInvalid).reason.isNotBlank())
     }
 
     @Test
@@ -57,7 +58,7 @@ class PagePlannerTest {
         // 红点：空白块被当成正常块入页，页内出现空占位。
         val result = paginate(listOf("一", "  ", "三"), maxPerPage = 2)
         assertTrue(result is PaginateResult.BlockInvalid)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as PaginateResult.BlockInvalid).reason.isNotBlank())
     }
 
     @Test

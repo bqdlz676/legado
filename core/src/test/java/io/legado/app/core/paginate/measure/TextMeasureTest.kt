@@ -45,7 +45,7 @@ class TextMeasureTest {
         // 红点：空串造出零尺寸块，上层拿到空白占位。
         val result = measure("")
         assertTrue(result is MeasureResult.TextEmpty)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as MeasureResult.TextEmpty).reason.isNotBlank())
     }
 
     @Test
@@ -53,7 +53,7 @@ class TextMeasureTest {
         // 红点：纯空格被当成可排字符，占出整行宽度。
         val result = measure("  　")
         assertTrue(result is MeasureResult.TextEmpty)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as MeasureResult.TextEmpty).reason.isNotBlank())
     }
 
     @Test
@@ -61,7 +61,7 @@ class TextMeasureTest {
         // 红点：零字号未拦截，推进宽全部塌成 0。
         val result = measure("一", metrics(fontSize = 0.0))
         assertTrue(result is MeasureResult.MetricsInvalid)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as MeasureResult.MetricsInvalid).reason.isNotBlank())
     }
 
     @Test
@@ -76,7 +76,7 @@ class TextMeasureTest {
         // 红点：负字距未拦截，字符推进宽被压成负值。
         val result = measure("一", metrics(letterSpacing = -1.0))
         assertTrue(result is MeasureResult.MetricsInvalid)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as MeasureResult.MetricsInvalid).reason.isNotBlank())
     }
 
     @Test
@@ -84,7 +84,7 @@ class TextMeasureTest {
         // 红点：窄宽未拦截，半角字推进宽超出可用宽仍排进单行。
         val result = measure("a", metrics(availWidth = 1.0))
         assertTrue(result is MeasureResult.WidthTooNarrow)
-        assertTrue(result.reason.isNotBlank())
+        assertTrue((result as MeasureResult.WidthTooNarrow).reason.isNotBlank())
     }
 
     @Test
