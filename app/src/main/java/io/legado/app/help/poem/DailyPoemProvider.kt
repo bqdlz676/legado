@@ -74,7 +74,7 @@ object DailyPoemProvider {
     fun fallback(): DailyPoem = FALLBACK_POEM
 
     /** 内部候选行：解析后只保留选诗真正用到的字段。 */
-    private data class Candidate(
+    internal data class Candidate( // 为什么 internal：pick() 是 internal 供单测调用，参数/返回也不能比它更私
         val title: String,
         val author: String,
         val dynasty: String,

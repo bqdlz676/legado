@@ -9,6 +9,14 @@ package io.legado.app.ui.map.replay
  */
 object SeedReplay {
 
+    /**
+     * 种子战役胜方事实的内联源 JSON（口径对齐 assets/map/campaigns/changping.json 的 victory
+     * 块：`side`=胜方阵营 id；`target`=败方主帅军 id，不是阵营 id，解析器不读它）。
+     * 内联字面量保证种子离线可读、不打开 assets；批量战役由数据管道读同名 JSON 走同一解析器。
+     */
+    private const val SEED_VICTORY_SOURCE_JSON =
+        """{"victory":{"type":"annihilate","target":"zhaokuo","side":"qin"}}"""
+
     val changping: Campaign = Campaign(
         id = "changping",
         title = "长平之战",
@@ -88,8 +96,10 @@ object SeedReplay {
             ),
         ),
         dailyLi = DAILY_LI_MARCH,
-        // 剧本预设胜方：秦（对齐 changping.json victory.side）；己方为秦，种子战役走 POST_WIN。
-        victorSideId = "qin",
+        // 剧本预设胜方：经 VictorSideParser 从源 JSON 折算——Exact/Inferred 才写值，Unknown
+        // （矛盾/缺失/类型错位/非 JSON）回落 null，由 ReplayDirector 四层优先级继续兜底，不用
+        // 猜出来的值污染预设位；己方为秦，种子战役走 POST_WIN。
+        victorSideId = VictorSideParser.resolveVictorSideId(SEED_VICTORY_SOURCE_JSON),
     )
 
     /** 日行里数中档 50 里；回放模块本地口径，避免反向依赖沙盘配置。 */

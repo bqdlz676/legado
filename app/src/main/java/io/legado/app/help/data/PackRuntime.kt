@@ -32,6 +32,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import splitties.init.appCtx
+import java.net.HttpURLConnection
+import java.net.URL
 
 /**
  * 数据包列表行：UI 订阅这一份不可变快照渲染，不反向持有下载器 / 安装器状态。
@@ -128,6 +130,12 @@ object PackRuntime {
     @Volatile
     private var lastErrorInternal: String? = null
 
+    /** 探测结果缓存；null 表示本轮尚未探过。缓存口径见 [probeSource]。 */
+    private var probeCache: PackSourceVerdict? = null
+
+    /** 缓存写入时间戳（epoch 毫秒）；配合 TTL 判断是否复用旧判定。 */
+    private var probeCacheAtMs: Long = 0L
+
     /** 最近一次失败原因；null 表示上一次操作未见失败。 */
     val lastError: String? get() = lastErrorInternal
 
@@ -203,6 +211,57 @@ object PackRuntime {
             return@withContext "本轮无可下载包：$firstReason"
         }
         "没有需要下载的数据包"
+    }
+
+    /**
+     * 前置探一次分发源基址可达性；结果按 TTL 缓存，页面驻留内连点不重复发 HEAD。
+     *
+     * 口径：只做轻量状态码判定，不开下载流、不改选择集；真正下载链仍由 [runOnce] 走既有 Range 续传。
+     * 探测缝（HEAD 请求 / 时钟）交给 [PackSourceProbe] 注入，本方法只做生产装配与缓存收口。
+     */
+    suspend fun probeSource(): PackSourceVerdict = withContext(Dispatchers.IO) {
+        probeCache?.takeIf { withinProbeCache(it, probeCacheAtMs) }?.let { return@withContext it }
+        val probe = PackSourceProbe(
+            fetchHead = { url -> headStatus(url) },
+            clockMs = { System.currentTimeMillis() },
+        )
+        val verdict = probe.probe(BASE_DOWNLOAD_URL)
+        probeCache = verdict
+        probeCacheAtMs = System.currentTimeMillis()
+        verdict
+    }
+
+    /**
+     * 缓存是否仍在有效期：确定结论长缓存，瞬时结论短缓存。
+     * 为什么分两档：未发布 / 下线 / 可达不会几秒内翻转，长缓存挡重复探测；超时 / 服务异常可能随网络恢复，
+     * 短缓存既挡连点风暴，又不让用户卡在旧失败结论上。
+     */
+    private fun withinProbeCache(verdict: PackSourceVerdict, atMs: Long): Boolean {
+        val ttl = when (verdict) {
+            PackSourceVerdict.Timeout, PackSourceVerdict.NetworkError -> PROBE_CACHE_TRANSIENT_MS
+            else -> PROBE_CACHE_DEFINITIVE_MS
+        }
+        return System.currentTimeMillis() - atMs < ttl
+    }
+
+    /**
+     * HEAD 探一次地址并回状态码；任何异常向上抛，由 [PackSourceProbe] 收口为 NetworkError。
+     *
+     * 只取状态码不取响应体；finally 断连避免句柄泄漏。建连 / 读超时小于探测总预算，
+     * 单轮不挂死槽位，超时归类交探测层判定。
+     */
+    private fun headStatus(url: String): Int {
+        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = HEAD_PROBE_CONNECT_TIMEOUT_MS
+            readTimeout = HEAD_PROBE_READ_TIMEOUT_MS
+            instanceFollowRedirects = true
+            requestMethod = "HEAD"
+        }
+        return try {
+            conn.responseCode
+        } finally {
+            conn.disconnect()
+        }
     }
 
     /**
@@ -360,4 +419,16 @@ object PackRuntime {
 
     /** 本地导入拷贝块 8 KiB：与下载 / 解包块口径一致，内存占用封顶。 */
     private const val COPY_BUFFER: Int = 8 * 1024
+
+    /** 确定结论（可达 / 未发布 / 永久下线）缓存时长：页面驻留内复用，不随每次点击重探。 */
+    private const val PROBE_CACHE_DEFINITIVE_MS: Long = 30L * 1000L
+
+    /** 瞬时结论（超时 / 服务异常）缓存时长：只挡连点风暴，网络恢复后下次点击即可重探。 */
+    private const val PROBE_CACHE_TRANSIENT_MS: Long = 5L * 1000L
+
+    /** HEAD 探测建连超时：小于探测总预算 2500ms，避免单轮挂死下载槽位。 */
+    private const val HEAD_PROBE_CONNECT_TIMEOUT_MS: Int = 1_500
+
+    /** HEAD 探测读超时：只取状态码不读响应体，阈值与建连超时对齐。 */
+    private const val HEAD_PROBE_READ_TIMEOUT_MS: Int = 1_500
 }

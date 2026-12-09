@@ -47,6 +47,8 @@ import androidx.compose.ui.unit.sp
 import io.legado.app.core.pack.PackProgress
 import io.legado.app.help.data.PackRow
 import io.legado.app.help.data.PackRuntime
+import io.legado.app.help.data.PackSourceVerdict
+import io.legado.app.help.data.userHint
 import io.legado.app.ui2.emptystate.EmptyStateVariants
 import io.legado.app.ui2.emptystate.EmptyVariant
 import io.legado.app.ui2.skin.compose.LocalSkin
@@ -128,8 +130,17 @@ fun DataStoreScreen(
                 onRefresh = ::refresh,
                 onDownloadSelected = {
                     scope.launch {
-                        notice = PackRuntime.runOnce()
-                        refresh()
+                        // 前置探测：基址不可达时不进既有下载链，按判定给用户能自救的下一步动作；
+                        // 仅 Ok 放行到既有 runOnce 链路，其余判定文案走探测层统一口径。
+                        when (val verdict = PackRuntime.probeSource()) {
+                            PackSourceVerdict.Ok -> {
+                                notice = PackRuntime.runOnce()
+                                refresh()
+                            }
+                            // 未发布 / 超时 / 服务异常 / 永久下线：横幅提示挂在列表上方，
+                            // 各行「本地导入」入口保持可见，不新造按钮。
+                            else -> notice = userHint(verdict)
+                        }
                     }
                 },
             )

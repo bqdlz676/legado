@@ -47,6 +47,17 @@ object EtymologyTokens {
     /** 未知字兜底文案；兜底时照常展示「日」的字形集，角标提示暂无字源，不出空白态。 */
     const val FALLBACK_LABEL: String = "暂无字源"
 
+    /** 卡片外形：圆角 / 描边 / 内容内边距 / 行间距（dp）。收进 token 的理由是
+     *  这四项只影响卡片骨架观感，与字形数据无关；散落在组件里改一次要翻全文。 */
+    const val CARD_CORNER_DP: Int = 12
+    const val CARD_BORDER_DP: Int = 1
+    const val CARD_PADDING_DP: Int = 12
+    const val CARD_ROW_GAP_DP: Int = 8
+
+    /** 字形坐标标尺：手写轮廓以 1000×1000 的方格为画布，渲染时按此归一到实际尺寸。
+     *  独立成 token 是因为插值、采样、渲染三处都要用同一个基准，写死会在改标尺时漏改一处。 */
+    const val GLYPH_GRID: Float = 1000f
+
     /** 角标 / 提示字号（sp）；标题字与提示字两级，收进 token 避免散落裸值。 */
     const val CHAR_FONT_SP: Float = 16f
     const val LABEL_FONT_SP: Float = 11f

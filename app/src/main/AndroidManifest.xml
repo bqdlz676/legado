@@ -229,6 +229,14 @@
             android:exported="false"
             android:launchMode="singleTask" />
 
+        <!-- 对照阅读面板宿主（Y-04）：全屏 Compose 容器，只读当前章节正文与既有批注，不回写阅读状态 -->
+        <activity
+            android:name=".ui.book.read.ink.ParallelReadingActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout"
+            android:exported="false"
+            android:label="对照阅读"
+            android:theme="@style/AppTheme.Light" />
+
         <!-- 落文竖排阅读壳（灵魂闭环入口）；S-Pen 远程动作关联目标，翻页键处理待新壳接入 -->
         <activity
             android:name=".ui.book.read.ink.InkReadActivity"

@@ -181,7 +181,7 @@ fun EmptyStateVariants(
         modifier
             .fillMaxWidth()
             .background(Color(palette.paperBase))
-            .graphicsLayer(alpha = alphaAnimated, translationY = riseAnimated.dp)
+            .graphicsLayer(alpha = alphaAnimated, translationY = riseAnimated) // riseOffsetPx 已是 px，不要再 .dp（会把 Dp 传给 Float 形参）
             .padding(horizontal = 32.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),

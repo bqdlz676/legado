@@ -115,7 +115,7 @@ internal fun rememberShelfDustTier(): ShelfDustTier = remember {
  * @param tier 设备静态档位，决定池内粒数上限。
  */
 @Composable
-fun ShelfDustField(
+internal fun ShelfDustField( // 为什么 internal：形参 ShelfDustTier 是 internal 档位枚举，public 会暴露内部类型
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     tier: ShelfDustTier = ShelfDustTier.MID,

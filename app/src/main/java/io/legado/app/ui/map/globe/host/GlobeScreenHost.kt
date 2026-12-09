@@ -243,7 +243,19 @@ fun GlobeScreenHost(
                 modifier = Modifier
                     .padding(start = 16.dp)
                     .pointerInput(Unit) {
-                        detectTapGestures { context.startActivity(Intent(context, SkyActivity::class.java)) }
+                        detectTapGestures {
+                            // 跳转前把地球页当前观测点 / 地平下沉角 / 相机姿态拍一份标量快照塞进 extras：
+                            // 口径同 SheetOpenSnapshot 不可变快照；天象页只读本快照，不持门面引用、
+                            // 不挂监听器或协程，返回后地球页姿态与观测点由门面原样自持，不被反写。
+                            val skyIntent = Intent(context, SkyActivity::class.java).apply {
+                                putExtra(SkyActivity.EXTRA_OBSERVER_LAT, host.controller.currentObserver.latDeg)
+                                putExtra(SkyActivity.EXTRA_OBSERVER_LON, host.controller.currentObserver.lonDeg)
+                                putExtra(SkyActivity.EXTRA_HORIZON_DIP_DEG, host.controller.currentHorizonDipDeg)
+                                putExtra(SkyActivity.EXTRA_YAW_DEG, host.controller.handOffPose.yawDeg)
+                                putExtra(SkyActivity.EXTRA_PITCH_DEG, host.controller.handOffPose.pitchDeg)
+                            }
+                            context.startActivity(skyIntent)
+                        }
                     },
             )
             // W912 闭环入口：顶栏「回放」跳转独立战役回放页（ReplayActivity）。

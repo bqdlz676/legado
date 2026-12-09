@@ -104,9 +104,9 @@ fun EtymologyMorphCard(
     Column(
         modifier = modifier
             .scale(pressScale)
-            .background(InkTokens.BG_SURFACE, RoundedCornerShape(12.dp))
-            .border(1.dp, InkTokens.BRAND_GOLD, RoundedCornerShape(12.dp))
-            .padding(12.dp)
+            .background(InkTokens.BG_SURFACE, RoundedCornerShape(Tokens.CARD_CORNER_DP.dp))
+            .border(Tokens.CARD_BORDER_DP.dp, InkTokens.BRAND_GOLD, RoundedCornerShape(Tokens.CARD_CORNER_DP.dp))
+            .padding(Tokens.CARD_PADDING_DP.dp)
             .pointerInput(resolved) {
                 detectTapGestures(
                     onPress = {
@@ -117,7 +117,7 @@ fun EtymologyMorphCard(
                     onTap = { cycle() },
                 )
             },
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(Tokens.CARD_ROW_GAP_DP.dp),
     ) {
         // 顶行：当前体序名；右侧留字位，窄屏时体名先行不折行抢位。
         Row(
@@ -209,8 +209,8 @@ private fun MorphCanvas(
             val path = Path()
             stroke.forEachIndexed { index, pt ->
                 // 归一化 1000×1000 → 画布 px；x/y 各自按可用宽高映射，保持字形不拉伸变形。
-                val px = inset + pt.x / 1000f * availW
-                val py = inset + pt.y / 1000f * availH
+                val px = inset + pt.x / Tokens.GLYPH_GRID * availW
+                val py = inset + pt.y / Tokens.GLYPH_GRID * availH
                 if (index == 0) path.moveTo(px, py) else path.lineTo(px, py)
             }
             drawPath(

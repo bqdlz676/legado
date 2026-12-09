@@ -249,6 +249,27 @@ class GlobeController(
     /** 当前帧选中 id（只读回读）；未选中返回 null。 */
     val currentSelectedId: Long? get() = scene.sky?.selectedId
 
+    // ───────────────────── 天象页跳转接线（只读快照；天象页不得回写本门面状态）─────────────────────
+
+    /**
+     * 当前观测点只读回读（天象页启动瞬间拍 extras 快照用）。
+     * 为什么只暴露只读口：天象页是独立 Activity，取一份标量后即与门面脱钩；门面不开写入口，
+     * 天象页内手势改姿态不会反写地球页观测点，返回后地球页状态一字不差（§十四.12 同口径）。
+     */
+    val currentObserver: ObserverLatLon get() = observer
+
+    /** 当前地平下沉角只读回读；未入星空帧时按 [SkyFrame] 既有默认 0°（地上观专用，天外视角不压暗）。 */
+    val currentHorizonDipDeg: Float get() = scene.sky?.horizonDipDeg ?: 0f
+
+    /**
+     * 当前相机姿态只读快照：已入星空取星空帧姿态；仍处地球仪态取惯性旋转器姿态。
+     * 天象页按这份姿态对准初始视场；偏航（方位角）为主联动量，俯仰沿同一标量桥接，
+     * 两类视角手势符号差异由各自本地态消化，门面不做二次换算。
+     */
+    val handOffPose: CameraYawPitch
+        get() = scene.sky?.cameraYawPitch
+            ?: CameraYawPitch(scene.rotator.yawDeg, scene.rotator.pitchDeg)
+
     /**
      * 异象五槽在播状态写回（高亮 / 脉冲 / 特效迹 / 注记 / 时间轴摘要）；未入星空时先建
      * 默认帧。状态为不可变快照，逐帧 copy 保留，不在帧循环内回写。
@@ -358,10 +379,17 @@ class GlobeController(
         return poseValue
     }
 
-    private companion object {
+    companion object {
         /** 无定位时默认观测点：长安（34.34°N / 108.94°E），标「示意」（§十三.5）。 */
         const val DEFAULT_OBSERVER_LAT_DEG: Double = 34.34
         const val DEFAULT_OBSERVER_LON_DEG: Double = 108.94
+
+        /**
+         * 无定位兜底观测点（长安示意）；天象页 extras 缺失 / 非法时回这份同口径默认，
+         * 天象页不另造默认经纬度。伴生对象级只读口：不依赖门面实例即可取值。
+         */
+        val defaultObserver: ObserverLatLon
+            get() = ObserverLatLon(DEFAULT_OBSERVER_LAT_DEG, DEFAULT_OBSERVER_LON_DEG)
 
         /** 道相默认相位键；与 host 层 `CosmoFocus.PHASE_COSMO` 同值，门面不反向依赖 host 包。 */
         const val COSMO_MODE_DEFAULT: String = "cosmo"

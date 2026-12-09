@@ -129,6 +129,7 @@ import io.legado.app.ui.book.read.page.ContentTextView
 import io.legado.app.ui.book.read.page.ReaderDetailRequest
 import io.legado.app.ui.book.read.page.InkView
 import io.legado.app.ui.book.read.page.ReadView
+import io.legado.app.ui.book.read.ink.ParallelReadingActivity
 import io.legado.app.ui.book.read.ink.ReaderSheetOverlay
 import io.legado.app.ui.book.read.ink.ReaderSheetState
 import io.legado.app.ui.components.HalfSheetAnchors
@@ -1165,6 +1166,8 @@ class ReadBookActivity : BaseReadBookActivity(),
             R.id.menu_download -> showDownloadDialog()
             R.id.menu_add_bookmark -> addBookmark()
             R.id.menu_hand_annotate -> startHandAnnotation()
+            // 对照阅读：打开并行对照面板宿主；只读当前章节正文与既有批注，不回写进度 / 字号 / 主题 / 翻页模式
+            R.id.menu_parallel_reading -> startActivity(Intent(this, ParallelReadingActivity::class.java))
             R.id.menu_relation -> startActivity(Intent(this, RelationActivity::class.java))
             R.id.menu_highlight_rule -> startActivity<HighlightRuleActivity>()
             R.id.menu_simulated_reading -> showSimulatedReading()

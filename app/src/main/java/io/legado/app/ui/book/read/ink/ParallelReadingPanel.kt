@@ -18,7 +18,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,6 +36,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
+// 为什么不用 min()/max()：Kotlin 2.x 已移除 Iterable.min()/max()，只留 minOrNull()/maxOrNull()。
+// 保留 roundToInt 是因为差异高亮的 dp→px 换算要用。
 
 /**
  * 对照阅读纯组件（Y-04）：左列底本、右列当前选中注本，逐字 LCS 对齐后把异文以暖金薄染标出。
@@ -80,6 +83,9 @@ object ParallelReadingTokens {
 
     /** 差异段起点短横线宽度（dp）：短记号线，不拖满整行。 */
     const val MARKER_WIDTH_DP: Float = 16f
+
+    /** 记号线与正文之间的间距（dp）。 */
+    const val MARKER_GAP_DP: Float = 2f
 
     /** 注本 chip 圆角（dp）。 */
     const val CHIP_RADIUS_DP: Float = 14f
@@ -184,12 +190,12 @@ internal fun alignedDiffPairs(a: String, b: String): List<DiffPair> {
 
     // 公共前缀剪枝：逐字吃掉开头一致的部分，这部分两侧必然无差异，不进中段对齐。
     var prefix = 0
-    val prefixLimit = min(n, m)
+    val prefixLimit = minOf(n, m)
     while (prefix < prefixLimit && a[prefix] == b[prefix]) prefix++
 
     // 公共后缀剪枝：从尾向头吃掉结尾一致的部分，且不越过已剥掉的前缀。
     var suffix = 0
-    val suffixLimit = min(n - prefix, m - prefix)
+    val suffixLimit = minOf(n - prefix, m - prefix)
     while (suffix < suffixLimit && a[n - 1 - suffix] == b[m - 1 - suffix]) suffix++
 
     val aMid = a.substring(prefix, n - suffix)
@@ -252,12 +258,12 @@ private fun alignMiddleCharLevel(
         val left = if (pendingA.isEmpty()) {
             IntRange.EMPTY
         } else {
-            (pendingA.min() + aOffset)..(pendingA.max() + aOffset)
+            (pendingA.minOrNull()!! + aOffset)..(pendingA.maxOrNull()!! + aOffset)
         }
         val right = if (pendingB.isEmpty()) {
             IntRange.EMPTY
         } else {
-            (pendingB.min() + bOffset)..(pendingB.max() + bOffset)
+            (pendingB.minOrNull()!! + bOffset)..(pendingB.maxOrNull()!! + bOffset)
         }
         pairs.add(DiffPair(left, right))
         pendingA = mutableListOf()
@@ -318,7 +324,13 @@ private fun alignMiddleSentenceLevel(
             flush()
             i++; j++
         } else {
-            val hit = bSlices.indexOfFirst(fromIndex = j) { it.text == aSlices[i].text }
+            var hit = -1
+            for (k in j until bSlices.size) {
+                if (bSlices[k].text == aSlices[i].text) {
+                    hit = k
+                    break
+                }
+            }
             if (hit >= 0) {
                 for (k in j until hit) pendingB.add(bSlices[k].localRange())
                 j = hit
@@ -526,7 +538,7 @@ private fun VariantChipRow(
                         vertical = ParallelReadingTokens.CHIP_VERTICAL_PAD_DP.dp,
                     ),
             ) {
-                Text(
+                BasicText(
                     text = variant.editionName.ifBlank { variant.id },
                     style = TextStyle(
                         fontFamily = InkFonts.composeSansFamily,
@@ -553,7 +565,7 @@ private fun ReadingColumn(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(ParallelReadingTokens.ROW_GAP_DP.dp),
     ) {
-        Text(
+        BasicText(
             text = label,
             style = TextStyle(
                 fontFamily = InkFonts.composeTitleFamily,
@@ -606,7 +618,7 @@ private fun HighlightedParagraph(
     // 差异段起点落在本段内才画记号线：起点对齐段首，不重复画在每个差异字上。
     val marksStart = ranges.any { it.first in paragraph.offset until paragraph.offset + paragraph.text.length }
 
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(ParallelReadingTokens.MARKER_GAP_DP.dp)) {
         if (marksStart) {
             Box(
                 modifier = Modifier
@@ -615,7 +627,7 @@ private fun HighlightedParagraph(
                     .background(InkTokens.BRAND_GOLD),
             )
         }
-        Text(
+        BasicText(
             text = annotated,
             style = TextStyle(
                 fontFamily = InkFonts.composeFamily,
@@ -639,7 +651,7 @@ private fun HintBlock(text: String) {
             .padding(ParallelReadingTokens.PANEL_PADDING_DP.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
+        BasicText(
             text = text,
             style = TextStyle(
                 fontFamily = InkFonts.composeFamily,

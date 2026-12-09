@@ -59,6 +59,12 @@
         android:title="手写批注"
         app:showAsAction="never" />
 
+    <!-- 对照阅读：并行底本 / 注本面板（Y-04）；注本缺数据时面板自带「暂无对照本」空态 -->
+    <item
+        android:id="@+id/menu_parallel_reading"
+        android:title="对照阅读"
+        app:showAsAction="never" />
+
     <item
         android:id="@+id/menu_highlight_rule"
         android:title="@string/highlight_rule"
