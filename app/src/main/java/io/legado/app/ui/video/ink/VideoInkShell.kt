@@ -101,6 +101,11 @@ fun VideoInkShell(
         }
     }
 
+    // 起播超时看门狗：未 prepared 且未出错即由桥接层计时；成功 / 出错后取消，重试重置状态后重新计时。
+    LaunchedEffect(state.prepared, state.error) {
+        bridge.armStartTimeout()
+    }
+
     // 播放中静置 3s 自动收起控制条与面板；暂停 / 出错 / 完成时保持展开，方便用户操作。
     LaunchedEffect(state.playing, controlsVisible, panel) {
         if (state.playing && controlsVisible && panel == VideoPanelKind.None) {

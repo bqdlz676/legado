@@ -637,6 +637,8 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
         }
         bridge.onToggleFullscreen = { toggleFullScreen() }
         bridge.attach(playerView) { applyPreparedAdjustment() }
+        // 解析阶段失败回写桥接层：四类 onError 上报后停呼吸环、出失败覆盖层与重试入口。
+        VideoPlay.parseErrorListener = bridge
         hideLegacyControls()
     }
 
@@ -890,6 +892,8 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
 
     override fun onDestroy() {
         destroyWeb()
+        bridge.release() // 取消超时看门狗协程；解绑单例监听，避免 Activity 被 VideoPlay 单例引用泄漏。
+        VideoPlay.parseErrorListener = null
         super.onDestroy()
         if (initGetter) {
             glideImageGetter.clear()

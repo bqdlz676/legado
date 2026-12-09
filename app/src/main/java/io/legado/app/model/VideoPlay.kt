@@ -130,6 +130,57 @@ object VideoPlay : CoroutineScope by MainScope(){
     var danmakuShow = true
 
     /**
+     * 解析阶段失败原因分类；壳层按类展示不同可读文案，不把堆栈直接甩给用户。
+     * 适用条件：仅覆盖 startPlay 解析 / 取地址阶段；内核起播后的解码失败仍走 gsy 回调。
+     */
+    enum class ParseFailureReason {
+        /** 网络层异常：断网 / 连接超时 / DNS 解析失败。 */
+        NETWORK,
+
+        /** 源返回正文为空：规则没取到内容，或正文被清洗成空串。 */
+        EMPTY_CONTENT,
+
+        /** 拿到正文但提取 / 分析不出可用播放地址。 */
+        NO_PLAY_URL,
+
+        /** 兜底未分类异常：原始信息进日志，壳层走通用失败文案。 */
+        UNKNOWN
+    }
+
+    /**
+     * 解析 / 起播阶段失败监听；方法带默认空实现，既有调用方不必实现，避免大面积签名变更。
+     */
+    interface ParseErrorListener {
+        fun onParseError(reason: ParseFailureReason, message: String) {}
+    }
+
+    /** 宿主壳层注册的解析失败监听；同一时刻单宿主（Activity / 悬浮窗），后注册覆盖前者。 */
+    @Volatile
+    var parseErrorListener: ParseErrorListener? = null
+
+    /** 按异常类型归类失败原因；沿 cause 链向上找 IOException，兼容脚本 / OkHttp 包一层再抛出的情况。 */
+    private fun classifyParseError(it: Throwable): ParseFailureReason {
+        if (it is ContentEmptyException) return ParseFailureReason.EMPTY_CONTENT
+        var cause: Throwable? = it
+        while (cause != null) {
+            if (cause is java.io.IOException) return ParseFailureReason.NETWORK
+            cause = cause.cause
+        }
+        // 上层把网络失败包成普通 Exception 只留文案时，按关键词兜底判网络，避免误落「取不到地址」。
+        val msg = it.message.orEmpty()
+        if (msg.contains("网络", true) || msg.contains("UnknownHost", true) ||
+            msg.contains("timeout", true) || msg.contains("timed out", true) ||
+            msg.contains("unreachable", true) || msg.contains("connect", true)
+        ) return ParseFailureReason.NETWORK
+        return ParseFailureReason.NO_PLAY_URL
+    }
+
+    /** 把解析失败回写壳层；toast / 日志仍由各 onError 分支保留，这里只做分类上报。 */
+    private fun reportParseError(it: Throwable, fallback: String) {
+        parseErrorListener?.onParseError(classifyParseError(it), it.localizedMessage ?: fallback)
+    }
+
+    /**
      * 开始播放
      */
     fun startPlay(player: StandardGSYVideoPlayer) {
@@ -159,7 +210,8 @@ object VideoPlay : CoroutineScope by MainScope(){
                     }
                 }
             }.onError {
-                AppLog.put("加载视频链接失败", it, true)
+                AppLog.put("加载视频链接失败", it, true) // 既有 toast / 日志保留，用户立刻可见
+                reportParseError(it, "加载视频链接失败") // 分类后回写壳层，停呼吸环并出重试入口
             }
             return
         }
@@ -194,7 +246,8 @@ object VideoPlay : CoroutineScope by MainScope(){
                         }
                     }
                 }.onError {
-                    AppLog.put("加载订阅源视频链接失败", it, true)
+                    AppLog.put("加载订阅源视频链接失败", it, true) // 既有 toast / 日志保留
+                    reportParseError(it, "加载订阅源视频链接失败")
                 }
             } else {
                 Rss.getContent(loadScope, rssArticle, ruleContent, s)
@@ -225,7 +278,8 @@ object VideoPlay : CoroutineScope by MainScope(){
                             }
                         }
                     }.onError {
-                        AppLog.put("加载订阅源为链接的正文失败", it, true)
+                        AppLog.put("加载订阅源为链接的正文失败", it, true) // 既有 toast / 日志保留
+                        reportParseError(it, "加载订阅源为链接的正文失败")
                     }
             }
             return
@@ -289,7 +343,8 @@ object VideoPlay : CoroutineScope by MainScope(){
                     }
                 }
             }.onError {
-                AppLog.put("获取资源链接出错\n$it", it, true)
+                AppLog.put("获取资源链接出错\n$it", it, true) // 既有 toast / 日志保留
+                reportParseError(it, "获取资源链接出错")
             }
         isLoading = false
     }

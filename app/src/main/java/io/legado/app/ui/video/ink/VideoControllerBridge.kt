@@ -4,6 +4,12 @@ import android.app.Activity
 import com.shuyu.gsyvideoplayer.listener.GSYSampleCallBack
 import io.legado.app.help.gsyVideo.VideoPlayer
 import io.legado.app.model.VideoPlay
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * Compose 壳 ↔ gsy 内核之间的唯一桥接层。
@@ -12,7 +18,7 @@ import io.legado.app.model.VideoPlay
  * 日后 gsy 升级改方法名 / 状态口径，改动只落在本类，Compose 壳不动。
  * 内核播放链路（startPlay / setUp / startPlayLogic / release）一行不改，仍由 VideoPlay 模型与宿主驱动。
  */
-class VideoControllerBridge(private val activity: Activity) {
+class VideoControllerBridge(private val activity: Activity) : VideoPlay.ParseErrorListener {
 
     /** 壳层读取的状态快照；回写入口全部在本类内。 */
     val state = VideoPlayState()
@@ -23,6 +29,13 @@ class VideoControllerBridge(private val activity: Activity) {
 
     /** 全屏切换委托给宿主 Activity（原 toggleFullScreen 持有方向 / 系统栏 / 容器显隐逻辑）。 */
     var onToggleFullscreen: (() -> Unit)? = null
+
+    /** 起播超时兜底时限：解析 / 首帧在此时限内无成功或失败回调，按超时失败收口，避免呼吸环永久转。 */
+    private val startTimeoutMs = 15_000L
+
+    /** 超时看门狗独占协程域；宿主销毁时随 [release] 取消，不泄漏到后台。 */
+    private val watchdogScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private var timeoutJob: Job? = null
 
     /**
      * 绑定内核视图并注册全局回调。
@@ -36,6 +49,7 @@ class VideoControllerBridge(private val activity: Activity) {
                 state.prepared = true
                 state.error = false
                 state.completed = false
+                cancelTimeout() // 首帧到位，超时看门狗无需再守
                 onPrepared()
             }
 
@@ -55,6 +69,7 @@ class VideoControllerBridge(private val activity: Activity) {
                 state.error = true
                 state.playing = false
                 state.message = "播放失败，请检查网络后重试"
+                cancelTimeout()
             }
 
             override fun onAutoComplete(url: String?, vararg objects: Any?) {
@@ -67,6 +82,54 @@ class VideoControllerBridge(private val activity: Activity) {
                 state.playing = false
             }
         })
+    }
+
+    /**
+     * 解析阶段失败回写（来自 [VideoPlay.parseErrorListener]）：停呼吸环、出失败覆盖层。
+     * 与内核 onPlayError 同一状态收口；重试仍走 [retry] 既有起播入口。
+     */
+    override fun onParseError(reason: VideoPlay.ParseFailureReason, message: String) {
+        state.error = true
+        state.playing = false
+        state.prepared = false
+        state.message = failureMessage(reason, message)
+        cancelTimeout()
+    }
+
+    /** 解析失败分类 → 壳层可读文案；三类常见失败各自成句，未分类才回退原始信息。 */
+    private fun failureMessage(reason: VideoPlay.ParseFailureReason, detail: String): String = when (reason) {
+        VideoPlay.ParseFailureReason.NETWORK -> "网络不可用，请检查连接后重试"
+        VideoPlay.ParseFailureReason.EMPTY_CONTENT -> "正文为空，未解析到视频内容"
+        VideoPlay.ParseFailureReason.NO_PLAY_URL -> "未取到播放地址，请重试或更换线路"
+        VideoPlay.ParseFailureReason.UNKNOWN -> detail.ifBlank { "播放失败，请重试" }
+    }
+
+    /**
+     * 起播超时看门狗：进入「未 prepared 且未出错」态时由壳层 LaunchedEffect 拉起；
+     * 已成功 / 已失败则直接收口不计时。重试重置状态后会再次进入本方法重新计时。
+     */
+    fun armStartTimeout() {
+        cancelTimeout()
+        if (state.prepared || state.error) return
+        timeoutJob = watchdogScope.launch {
+            delay(startTimeoutMs)
+            if (!state.prepared && !state.error) {
+                state.error = true
+                state.playing = false
+                state.message = "起播超时，请重试"
+            }
+        }
+    }
+
+    private fun cancelTimeout() {
+        timeoutJob?.cancel()
+        timeoutJob = null
+    }
+
+    /** 宿主销毁时调用：取消看门狗协程，避免 Activity 被单例监听 / 协程引用泄漏。 */
+    fun release() {
+        cancelTimeout()
+        watchdogScope.cancel()
     }
 
     /** 中央印纹：播放 / 暂停切换，直调内核 clickStartIcon，状态由回调回写。 */
@@ -105,6 +168,7 @@ class VideoControllerBridge(private val activity: Activity) {
         state.completed = false
         state.message = ""
         VideoPlay.startPlay(p)
+        armStartTimeout() // 新一轮起播重新挂超时看门狗
     }
 
     /** 轮询刷新进度 / 时长；拖动期间壳层用本地预览，不回读内核。 */
