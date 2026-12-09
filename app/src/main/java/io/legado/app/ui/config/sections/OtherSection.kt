@@ -10,6 +10,9 @@ import io.legado.app.R
 import io.legado.app.constant.PreferKey
 import io.legado.app.help.config.AppConfig
 import io.legado.app.ui.about.CrashLogsDialog
+import io.legado.app.ui.config.preview.DictionaryPopupPreviewSheet
+import io.legado.app.ui.config.preview.DictpickPreviewSheet
+import io.legado.app.ui.config.preview.TtsvoicePreviewSheet
 import io.legado.app.ui.config.settings.ListRow
 import io.legado.app.ui.config.settings.NumberPickerSheet
 import io.legado.app.ui.config.settings.NumberTarget
@@ -40,6 +43,9 @@ fun OtherSection(actions: SectionActions) {
     // B29：数字盘 / 文本编辑各持一份两段式离场控制器，离场段拒收重复打开。
     val numberExit = rememberSheetExitController()
     val textExit = rememberSheetExitController()
+    // core 词典 / 朗读域只读预览面板槽位（查看型入口，不接既有查词与朗读链路）。
+    val previewExit = rememberSheetExitController()
+    var previewTarget by remember { mutableStateOf<PreviewTarget?>(null) }
 
     // 文本编辑弹层目标（回调回写型；与 BackupSection 按偏好键回写的 PrefTextTarget 包内唯一名，避免同名 Redeclaration）
     var textTarget by remember { mutableStateOf<TextEditTarget?>(null) }
@@ -203,6 +209,27 @@ fun OtherSection(actions: SectionActions) {
                 ValueRow(stringRes(R.string.crash_log)) {
                     actions.showDialog(CrashLogsDialog::class.java)
                 },
+                // core 词典辞书域：取词清洗预览（只读对照面板，不改既有查词链路）。
+                ValueRow(stringRes(R.string.dictpick_preview_title), stringRes(R.string.dictpick_preview_summary)) {
+                    if (previewExit.canOpen) {
+                        previewTarget = PreviewTarget.Dictpick
+                        previewExit.open()
+                    }
+                },
+                // core 词典辞书域：查词弹窗状态对照（可视化 core 状态机，不接既有 DictDialog 链路）。
+                ValueRow(stringRes(R.string.dict_popup_preview_title), stringRes(R.string.dict_popup_preview_summary)) {
+                    if (previewExit.canOpen) {
+                        previewTarget = PreviewTarget.Popup
+                        previewExit.open()
+                    }
+                },
+                // core 音频与朗读域：音色候选匹配（只读预览，不改既有朗读链路）。
+                ValueRow(stringRes(R.string.ttsvoice_preview_title), stringRes(R.string.ttsvoice_preview_summary)) {
+                    if (previewExit.canOpen) {
+                        previewTarget = PreviewTarget.Ttsvoice
+                        previewExit.open()
+                    }
+                },
                 // 迁移自旧关于页：三份合规文档（隐私协议 / 开源许可 / 免责声明，Q-280）。
                 ValueRow(stringRes(R.string.privacy_policy)) {
                     actions.showMdAsset(R.string.privacy_policy, "privacyPolicy.md")
@@ -244,6 +271,24 @@ fun OtherSection(actions: SectionActions) {
             )
         }
     }
+    previewTarget?.let { target ->
+        SheetExitHost(previewExit, onFinished = { previewTarget = null }) {
+            when (target) {
+                PreviewTarget.Dictpick -> DictpickPreviewSheet(
+                    visible = previewExit.visible,
+                    onDismiss = { previewExit.beginExit() },
+                )
+                PreviewTarget.Popup -> DictionaryPopupPreviewSheet(
+                    visible = previewExit.visible,
+                    onDismiss = { previewExit.beginExit() },
+                )
+                PreviewTarget.Ttsvoice -> TtsvoicePreviewSheet(
+                    visible = previewExit.visible,
+                    onDismiss = { previewExit.beginExit() },
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -256,3 +301,12 @@ private fun stringRes(id: Int): String = androidx.compose.ui.res.stringResource(
  * Kotlin 同包两个顶层声明即便都标 private，同名仍按 Redeclaration 冲突（可见性管访问、不管身份）。
  */
 private data class TextEditTarget(val titleRes: Int, val initial: String?, val apply: (String) -> Unit)
+
+/**
+ * core 只读预览面板槽位标识；三个面板共用一份离场控制器，互不串阶段。
+ */
+private enum class PreviewTarget {
+    Dictpick,
+    Popup,
+    Ttsvoice,
+}

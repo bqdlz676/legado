@@ -1491,4 +1491,45 @@
     <string name="asset_pack_import_ok">资源包导入完成</string>
     <string name="asset_pack_import_fail">资源包导入失败：%1$s</string>
     <string name="asset_pack_importing">导入中：%1$s</string>
+
+    <!-- patch147 core 词典辞书 / 音频朗读域只读预览入口（查看型，不改既有查词与朗读链路） -->
+    <string name="dictpick_preview_title">取词清洗预览</string>
+    <string name="dictpick_preview_summary">对照 core 取词清洗与 app 原文透传，仅预览不接查词链路</string>
+    <string name="dict_popup_preview_title">查词弹窗状态对照</string>
+    <string name="dict_popup_preview_summary">可视化 core 加载 / 去重 / STALE 丢弃状态机，仅预览</string>
+    <string name="ttsvoice_preview_title">音色候选匹配</string>
+    <string name="ttsvoice_preview_summary">按语种与性别偏好查看 core 候选排序，仅预览</string>
+
+    <string name="dictpick_hint_empty">输入一段选区文本后查看清洗对照</string>
+    <string name="dictpick_action_parse">取词清洗</string>
+    <string name="dictpick_action_longest">挑最长候选</string>
+    <string name="dictpick_action_reset">复位</string>
+    <string name="dictpick_label_passthrough">app 原始透传</string>
+    <string name="dictpick_label_cleaned">core 清洗结果</string>
+    <string name="dictpick_label_normalized">异体归并</string>
+    <string name="dictpick_label_mark">判定标记</string>
+    <string name="dictpick_label_stage">状态</string>
+    <string name="preview_label_reason">原因</string>
+    <string name="preview_label_stats">统计</string>
+
+    <string name="dict_popup_label_query">查询词</string>
+    <string name="dict_popup_label_defs">释义（逗号分隔，可空）</string>
+    <string name="dict_popup_action_query">查询</string>
+    <string name="dict_popup_action_result">回送结果</string>
+    <string name="dict_popup_action_timeout">超时</string>
+    <string name="dict_popup_action_retry">重试</string>
+    <string name="dict_popup_action_dismiss">收起</string>
+    <string name="dict_popup_label_phase">相位</string>
+    <string name="dict_popup_label_mark">处置标记</string>
+    <string name="dict_popup_label_result">当前结果</string>
+    <string name="dict_popup_rule_legend">规则：同词加载中重复查询去重；结果词与查询词不符按 STALE 丢弃；空释义按未查到；收起后缓存保留，同词再来直接命中缓存。</string>
+
+    <string name="ttsvoice_label_language">语种</string>
+    <string name="ttsvoice_label_gender">性别偏好</string>
+    <string name="ttsvoice_action_load">载入示例候选</string>
+    <string name="ttsvoice_action_match">匹配</string>
+    <string name="ttsvoice_label_chosen">命中音色</string>
+    <string name="ttsvoice_label_candidates">候选表</string>
+    <string name="ttsvoice_fallback_mark">（回退）</string>
+    <string name="ttsvoice_diff_note">差别：app 现有朗读用系统引擎默认音色 / HTTP 朗读源配置；core 按 语种+性别 精确优先、次同语种任意性别、再缺档回退首条并标记降级。</string>
 </resources>
