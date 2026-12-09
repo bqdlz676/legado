@@ -295,7 +295,7 @@ internal object SkyCosmoLabel {
             is GanzhiCosmoContract.MonthJianResult.Resolved -> r.branch
             else -> "—"
         }
-        return CosmoLabel(jieqiName = jieqiName, yearGanzhi = yearGanzhi, monthJian = monthJian)
+        return CosmoLabel(jieqi = jieqiName, yearGanzhi = yearGanzhi, monthJian = monthJian)
     }
 }
 
@@ -306,25 +306,27 @@ internal data class CosmoLabel(
     val monthJian: String,
 )
 
-private companion object {
-    /** 无定位默认观测点：长安示意 34.34°N / 108.94°E，与投影源既有默认值同口径。 */
-    const val OBSERVER_LAT: Double = 34.34
-    const val OBSERVER_LON: Double = 108.94
+// 本文件顶部声明的 Composable / 私有函数与 [SkyCosmoLabel] 均为文件级顶层成员，
+// 顶层成员无法访问 Activity 类私有 companion 的成员，故这些天文口径常量以文件级
+// private const val 落位（数值为天文口径，不许改动）。
 
-    /** 东八区偏移分钟；南充与默认观测点同属北京时间口径。 */
-    const val ZONE_OFFSET_MINUTES: Int = 480
+/** 无定位默认观测点：长安示意 34.34°N / 108.94°E，与投影源既有默认值同口径。 */
+private const val OBSERVER_LAT: Double = 34.34
+private const val OBSERVER_LON: Double = 108.94
 
-    /** 天外上帝视角视场 90°；地上观 60° 归地球仪宿主，本页暂只挂天外视角。 */
-    const val SKY_HEAVEN_FOV_DEG: Double = 90.0
+/** 东八区偏移分钟；南充与默认观测点同属北京时间口径。 */
+private const val ZONE_OFFSET_MINUTES: Int = 480
 
-    /** 拖动灵敏度：单 px 平移折算的偏航 / 俯仰角度。 */
-    const val DRAG_YAW_DEG_PER_PX: Double = 0.25
-    const val DRAG_PITCH_DEG_PER_PX: Double = 0.25
+/** 天外上帝视角视场 90°；地上观 60° 归地球仪宿主，本页暂只挂天外视角。 */
+private const val SKY_HEAVEN_FOV_DEG: Double = 90.0
 
-    /** 捏合缩放倍率上下限；1 = 基准焦距。 */
-    const val MIN_ZOOM: Float = 0.5f
-    const val MAX_ZOOM: Float = 3.0f
+/** 拖动灵敏度：单 px 平移折算的偏航 / 俯仰角度。 */
+private const val DRAG_YAW_DEG_PER_PX: Double = 0.25
+private const val DRAG_PITCH_DEG_PER_PX: Double = 0.25
 
-    /** 亮星染金取模槽位：与种子散点 gold 标记相互独立，仅用于真实目录星染色。 */
-    const val GOLD_STAR_MOD: Long = 17L
-}
+/** 捏合缩放倍率上下限；1 = 基准焦距。 */
+private const val MIN_ZOOM: Float = 0.5f
+private const val MAX_ZOOM: Float = 3.0f
+
+/** 亮星染金取模槽位：与种子散点 gold 标记相互独立，仅用于真实目录星染色。 */
+private const val GOLD_STAR_MOD: Long = 17L

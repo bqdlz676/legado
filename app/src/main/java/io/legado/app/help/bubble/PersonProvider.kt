@@ -2,6 +2,7 @@ package io.legado.app.help.bubble
 
 import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.chrono.ContextAnchor
+import io.legado.app.help.person.AppearanceRecord
 import io.legado.app.help.person.ConfidenceTier
 import io.legado.app.help.person.NameVariantKey
 import io.legado.app.help.person.PersonDirectory
@@ -118,9 +119,19 @@ object PersonProvider : BubbleProvider {
                 ?.others.orEmpty()
         }.getOrNull().orEmpty()
 
+        // Hit 为不可变纯数据；BubbleAppearance 在此装配（首末标签 / 段数 / 书数），
+        // 未命中或任一槽位缺失均回退 null，不凭上下文补位置。
         val appearance = runCatching {
             (AppearIndexProvider.resolve(selected.name, anchor) as? AppearIndexResult.Hit)
-                ?.let { AppearIndexProvider.appearanceOf(it) }
+                ?.let { hit ->
+                    val records = hit.records
+                    BubbleAppearance(
+                        firstLabel = appearanceLabel(hit.first),
+                        lastLabel = appearanceLabel(hit.last),
+                        recordCount = records.size,
+                        bookCount = records.map { it.bookId }.filter { it.isNotBlank() }.distinct().size,
+                    )
+                }
         }.getOrNull()
 
         return BubbleContent(
@@ -240,4 +251,9 @@ object PersonProvider : BubbleProvider {
         if (withMid.isEmpty()) return null
         return withMid.minByOrNull { abs(it.second - target) }!!.first
     }
+
+    /** 出场记录 → 首末出场标签：书号非空时括注书号；口径同 AppearIndexProvider.chapterLabel。 */
+    private fun appearanceLabel(record: AppearanceRecord): String =
+        if (record.bookId.isNotBlank()) "${record.chapterTitle}（${record.bookId}）"
+        else record.chapterTitle
 }

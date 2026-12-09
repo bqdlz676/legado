@@ -16,7 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import io.legado.app.ui2.skin.compose.LocalSkin
-import io.legado.app.ui2.skin.model.SkinSpec
+import io.legado.app.ui2.skin.spec.SkinSpec
 import io.legado.app.ui2.detail.state.BookDetail
 
 /**

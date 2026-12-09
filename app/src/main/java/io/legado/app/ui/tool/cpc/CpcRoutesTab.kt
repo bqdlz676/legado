@@ -3,12 +3,14 @@ package io.legado.app.ui.tool.cpc
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
@@ -198,21 +200,6 @@ private fun PhaseBlock(label: String, body: String) {
             text = body,
             style = TextStyle(color = InkTokens.TEXT_PRIMARY, fontSize = 13.sp),
             modifier = Modifier.padding(top = 2.dp),
-        )
-    }
-}
-
-/** Sheet 单行：标签 + 值。 */
-@Composable
-internal fun SheetRow(label: String, value: String) {
-    Row(Modifier.padding(vertical = 3.dp)) {
-        BasicText(
-            text = "$label：",
-            style = TextStyle(color = InkTokens.TEXT_SECONDARY, fontSize = 11.sp),
-        )
-        BasicText(
-            text = value,
-            style = TextStyle(color = InkTokens.TEXT_PRIMARY, fontSize = 11.sp),
         )
     }
 }

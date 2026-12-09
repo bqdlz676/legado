@@ -21,8 +21,9 @@ import io.legado.app.ui2.skin.spec.SkinSpec
  *
  * [intensity] 整体缩放辉光强度（≥0）；取色全部来自当前皮肤色板，组件内不硬编码颜色。
  */
+/** 干活的非 @Composable 重载：显式传 [spec]，供跨层装配与测试复用。 */
 fun Modifier.inkGlow(
-    spec: SkinSpec = LocalSkin.current,
+    spec: SkinSpec,
     intensity: Float = 1f,
 ): Modifier = this.drawWithCache {
     val scale = intensity.coerceAtLeast(0f).coerceAtMost(2f)
@@ -39,6 +40,15 @@ fun Modifier.inkGlow(
             ),
         )
     }
+}
+
+/**
+ * @Composable 便捷重载：在组合上下文里读 [LocalSkin]，再转交上面的非 Composable 重载。
+ */
+@Composable
+fun Modifier.inkGlow(intensity: Float = 1f): Modifier {
+    val spec = LocalSkin.current
+    return this.inkGlow(spec, intensity)
 }
 
 /** 从 0xAARRGGBB 取 alpha 通道换算成 0f..1f。 */

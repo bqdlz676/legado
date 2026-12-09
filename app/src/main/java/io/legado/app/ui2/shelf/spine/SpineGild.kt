@@ -11,7 +11,8 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Stroke
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.legado.app.ui2.skin.compose.LocalSkin
@@ -25,8 +26,9 @@ import io.legado.app.ui2.skin.spec.SkinSpec
  * 描边取 [SkinPalette.gold3]，辉光取 [SkinPalette.glowWarm]；[enabled] 为 false 时
  * 只保留描边、关闭发光（降级不空白，书名轮廓仍在）。色值全部来自色板，不硬编码。
  */
+/** 干活的非 @Composable 重载：显式传 [spec]，供跨层装配与测试复用。 */
 fun Modifier.spineGild(
-    spec: SkinSpec = LocalSkin.current,
+    spec: SkinSpec,
     enabled: Boolean = true,
 ): Modifier = this.drawBehind {
     val stroke = Color(spec.palette.gold3)
@@ -49,6 +51,16 @@ fun Modifier.spineGild(
     )
 }
 
+/**
+ * @Composable 便捷重载：在组合上下文里读 [LocalSkin]，再转交上面的非 Composable 重载。
+ * 不带 [spec] 的调用点落到本重载；显式传 spec 的调用点落到干活重载。
+ */
+@Composable
+fun Modifier.spineGild(enabled: Boolean = true): Modifier {
+    val spec = LocalSkin.current
+    return this.spineGild(spec, enabled)
+}
+
 private const val STROKE_WIDTH = 0.75f
 private const val GLOW_ALPHA = 0.18f
 
@@ -64,7 +76,7 @@ private fun DemoSpine(skin: SkinSpec) {
         ) {
             BasicText(
                 text = "书名",
-                color = Color(LocalSkin.current.palette.textPrimary),
+                style = TextStyle(color = Color(LocalSkin.current.palette.textPrimary)),
             )
         }
     }

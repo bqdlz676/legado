@@ -424,26 +424,24 @@ object ErrataCollation {
         fun alignSide(self: String): Map<Int, List<Char>> {
             val mapped = mutableMapOf<Int, MutableList<Char>>()
             var lastSelfIndex = -1
-            val pendingInsert = mutableListOf<Char>()
-            fun flushPending(slot: Int) {
-                if (pendingInsert.isNotEmpty()) {
-                    mapped.getOrPut(slot) { mutableListOf() }.addAll(pendingInsert)
-                    pendingInsert.clear()
+            var pendingDel = mutableListOf<Int>()
+            var pendingIns = mutableListOf<Int>()
+
+            // 同一增删交错段内，删位与第三版增字按序配对成替换对；配对不依赖 LCS 输出的删 / 增先后。
+            fun flushRun() {
+                val pairs = minOf(pendingDel.size, pendingIns.size)
+                for (k in 0 until pairs) {
+                    mapped.getOrPut(pendingDel[k]) { mutableListOf() }.add(third[pendingIns[k]])
                 }
-            }
-            lcsOps(self, third).forEach { op ->
-                when (op) {
-                    is EditOp.Keep -> {
-                        flushPending(op.baseIndex)
-                        mapped.getOrPut(op.baseIndex) { mutableListOf() }.add(third[op.otherIndex])
-                        lastSelfIndex = op.baseIndex
-                    }
-                    is EditOp.Delete -> {
-                        flushPending(op.baseIndex)
-                        lastSelfIndex = op.baseIndex
-                    }
-                    is EditOp.Insert -> {
-                        pendingInsert += third[op.otherIndex]
+                for (k in pairs until pendingDel.size) {
+                    mapped.getOrPut(pendingDel[k]) { mutableListOf() }
+                }
+                if (pendingIns.size > pendingDel.size) {
+                    val anchor = pendingDel.lastOrNull() ?: lastSelfIndex
+                    if (anchor >= 0) {
+                        for (k in pairs until pendingIns.size) {
+                            mapped.getOrPut(anchor) { mutableListOf() }.add(third[pendingIns[k]])
+                        }
                     }
                 }
                 pendingDel = mutableListOf()

@@ -38,6 +38,7 @@ fun ShelfTopBar(
     modifier: Modifier = Modifier,
 ) {
     val spec = LocalSkin.current
+    val strokeColor = Color(spec.palette.strokeStrong)
     Row(
         modifier
             .frostedGlass(cornerRadius = 0.dp)
@@ -55,46 +56,46 @@ fun ShelfTopBar(
             ),
         )
         Row(Modifier.weight(1f)) { }
-        TopBarIcon(description = "导入", onClick = onImport) { color ->
+        TopBarIcon(description = "导入", onClick = onImport) {
             // 托盘底线
             drawLine(
-                color = color,
+                color = strokeColor,
                 start = Offset(size.width * 0.2f, size.height * 0.78f),
                 end = Offset(size.width * 0.8f, size.height * 0.78f),
                 strokeWidth = STROKE_DP.dp.toPx(),
             )
             // 向下箭头：竖线 + 两翼
             drawLine(
-                color = color,
+                color = strokeColor,
                 start = Offset(size.width * 0.5f, size.height * 0.28f),
                 end = Offset(size.width * 0.5f, size.height * 0.66f),
                 strokeWidth = STROKE_DP.dp.toPx(),
             )
             drawLine(
-                color = color,
+                color = strokeColor,
                 start = Offset(size.width * 0.36f, size.height * 0.52f),
                 end = Offset(size.width * 0.5f, size.height * 0.66f),
                 strokeWidth = STROKE_DP.dp.toPx(),
             )
             drawLine(
-                color = color,
+                color = strokeColor,
                 start = Offset(size.width * 0.64f, size.height * 0.52f),
                 end = Offset(size.width * 0.5f, size.height * 0.66f),
                 strokeWidth = STROKE_DP.dp.toPx(),
             )
         }
-        TopBarIcon(description = "排序", onClick = onSort) { color ->
+        TopBarIcon(description = "排序", onClick = onSort) {
             // 三条横线，右缘配虚线小箭头
             for (row in 0 until 3) {
                 val y = size.height * (0.28f + row * 0.22f)
                 drawLine(
-                    color = color,
+                    color = strokeColor,
                     start = Offset(size.width * 0.2f, y),
                     end = Offset(size.width * 0.68f, y),
                     strokeWidth = STROKE_DP.dp.toPx(),
                 )
                 drawLine(
-                    color = color,
+                    color = strokeColor,
                     start = Offset(size.width * 0.8f, y - 3.dp.toPx()),
                     end = Offset(size.width * 0.8f, y + 3.dp.toPx()),
                     strokeWidth = STROKE_DP.dp.toPx(),
@@ -110,16 +111,14 @@ fun ShelfTopBar(
 private fun TopBarIcon(
     description: String,
     onClick: () -> Unit,
-    draw: DrawScope.(color: Color) -> Unit,
+    onDraw: DrawScope.() -> Unit,
 ) {
-    val spec = LocalSkin.current
-    val iconColor = Color(spec.palette.strokeStrong)
     Box(
         Modifier
             .size(28.dp)
             .semantics { contentDescription = description }
             .clickable(onClick = onClick)
-            .drawBehind { draw(iconColor) },
+            .drawBehind(onDraw),
         contentAlignment = Alignment.Center,
     )
 }

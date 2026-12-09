@@ -21,7 +21,8 @@ import io.legado.app.ui2.skin.spec.SkinSpec
  * 降级策略：密度 >0.8 时线距翻倍保帧率（低端机减线条密度，不删纹理本身）；
  * 密度为 0 时不画线；透明度为 0 时线全透，不产生可见绘制负担。
  */
-fun Modifier.silkTexture(spec: SkinSpec = LocalSkin.current): Modifier = this.drawWithCache {
+/** 干活的非 @Composable 重载：显式传 [spec]，供跨层装配与测试复用。 */
+fun Modifier.silkTexture(spec: SkinSpec): Modifier = this.drawWithCache {
     val density = spec.material.silkWeaveDensity.coerceIn(0f, 1f)
     val opacity = spec.material.silkOpacity.coerceIn(0f, 1f)
     val spacing = if (density > 0.8f) {
@@ -53,6 +54,15 @@ fun Modifier.silkTexture(spec: SkinSpec = LocalSkin.current): Modifier = this.dr
             y += spacing
         }
     }
+}
+
+/**
+ * @Composable 便捷重载：在组合上下文里读 [LocalSkin]，再转交上面的非 Composable 重载。
+ */
+@Composable
+fun Modifier.silkTexture(): Modifier {
+    val spec = LocalSkin.current
+    return this.silkTexture(spec)
 }
 
 @Preview(showBackground = true, name = "绢帛墨金·暗")

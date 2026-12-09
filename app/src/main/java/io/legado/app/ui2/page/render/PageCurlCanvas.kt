@@ -7,9 +7,9 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
-import io.legado.app.ui2.page.curl.BackfaceShade
 import io.legado.app.ui2.page.curl.Corner
 import io.legado.app.ui2.page.curl.CurlGeometry
+import io.legado.app.ui2.page.curl.backfaceAlpha
 import io.legado.app.ui2.skin.compose.LocalSkin
 import kotlin.math.PI
 
@@ -17,7 +17,7 @@ import kotlin.math.PI
  * 翻页曲面画布：把 [content] 包在一层可透视折角的容器里。
  *
  * - [graphicsLayer] 按折角弧度做 rotationY / rotationX 透视倾斜，配 cameraDistance 出 3D 翻卷感；
- * - [drawWithCache] 在内容背后叠一层纸背阴影，透明度随折角进度走 [BackfaceShade.backfaceAlpha]，
+ * - [drawWithCache] 在内容背后叠一层纸背阴影，透明度随折角进度走 [backfaceAlpha]，
  *   暗皮封顶 0.40、亮皮封顶 0.55，最卷时纸背仍可读，不许全黑。
  * - [curl] 为 null 时不倾斜、不叠阴影，即平页。
  * 颜色全部取自 `LocalSkin.current.palette`，组件内不硬编码色值。
@@ -49,7 +49,7 @@ fun PageCurlCanvas(
                 val backface = if (curl != null) {
                     val foldT = (curl.angle / CurlGeometry.MAX_ANGLE).coerceIn(0f, 1f)
                     Color(spec.palette.paperSunken).copy(
-                        alpha = BackfaceShade.backfaceAlpha(foldT, spec.isDark),
+                        alpha = backfaceAlpha(foldT, spec.isDark),
                     )
                 } else {
                     Color.Transparent

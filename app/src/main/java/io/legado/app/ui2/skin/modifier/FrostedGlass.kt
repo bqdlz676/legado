@@ -23,8 +23,9 @@ import io.legado.app.ui2.skin.spec.SkinSpec
  * 降级策略：[SkinMaterial.blurEnabled] 为 false 时退化为纯 scrim 叠层（不删叠层、不留空白）；
  * 模糊半径取 [SkinMaterial.blurRadius]，负值夹到 0。
  */
+/** 干活的非 @Composable 重载：显式传 [spec]，供跨层装配与测试复用。 */
 fun Modifier.frostedGlass(
-    spec: SkinSpec = LocalSkin.current,
+    spec: SkinSpec,
     cornerRadius: Dp = 16.dp,
 ): Modifier {
     val blurred = if (spec.material.blurEnabled) {
@@ -35,6 +36,15 @@ fun Modifier.frostedGlass(
     return blurred
         .clip(RoundedCornerShape(cornerRadius))
         .background(Color(spec.palette.scrim))
+}
+
+/**
+ * @Composable 便捷重载：在组合上下文里读 [LocalSkin]，再转交上面的非 Composable 重载。
+ */
+@Composable
+fun Modifier.frostedGlass(cornerRadius: Dp = 16.dp): Modifier {
+    val spec = LocalSkin.current
+    return this.frostedGlass(spec, cornerRadius)
 }
 
 @Preview(showBackground = true, name = "绢帛墨金·暗")

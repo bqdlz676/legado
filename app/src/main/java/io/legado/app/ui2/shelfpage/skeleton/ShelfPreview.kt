@@ -72,8 +72,8 @@ private fun PreviewErrorOffline() {
 }
 
 private fun sampleBooks(): List<ShelfBook> = listOf(
-    ShelfBook(id = "b1", title = "诗经", author = "佚名", coverSeed = 11L, progress = 0.62f, unread = 3, spineWidthDp = 28f),
-    ShelfBook(id = "b2", title = "楚辞", author = "屈原", coverSeed = 22L, progress = 0.18f, unread = 1, spineWidthDp = 30f),
-    ShelfBook(id = "b3", title = "古文观止", author = "吴楚材", coverSeed = 33L, progress = 1f, unread = 0, spineWidthDp = 26f),
-    ShelfBook(id = "b4", title = "史记", author = "司马迁", coverSeed = 44L, progress = 0.4f, unread = 0, spineWidthDp = 32f),
+    ShelfBook.of(id = "b1", title = "诗经", author = "佚名", coverSeed = 11L, progress = 0.62f, unread = 3, spineWidthDp = 28f),
+    ShelfBook.of(id = "b2", title = "楚辞", author = "屈原", coverSeed = 22L, progress = 0.18f, unread = 1, spineWidthDp = 30f),
+    ShelfBook.of(id = "b3", title = "古文观止", author = "吴楚材", coverSeed = 33L, progress = 1f, unread = 0, spineWidthDp = 26f),
+    ShelfBook.of(id = "b4", title = "史记", author = "司马迁", coverSeed = 44L, progress = 0.4f, unread = 0, spineWidthDp = 32f),
 )

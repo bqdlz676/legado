@@ -21,8 +21,9 @@ import io.legado.app.ui2.skin.spec.SkinSpec
  *
  * 线宽由 [width] 传入，圆角固定 12dp；颜色全部来自当前皮肤色板，不硬编码。
  */
+/** 干活的非 @Composable 重载：显式传 [spec]，供跨层装配与测试复用。 */
 fun Modifier.inkStroke(
-    spec: SkinSpec = LocalSkin.current,
+    spec: SkinSpec,
     width: Dp = 1.dp,
     strong: Boolean = false,
 ): Modifier {
@@ -32,6 +33,18 @@ fun Modifier.inkStroke(
         Color(spec.palette.strokeHairline)
     }
     return this.border(width, color, RoundedCornerShape(12.dp))
+}
+
+/**
+ * @Composable 便捷重载：在组合上下文里读 [LocalSkin]，再转交上面的非 Composable 重载。
+ */
+@Composable
+fun Modifier.inkStroke(
+    width: Dp = 1.dp,
+    strong: Boolean = false,
+): Modifier {
+    val spec = LocalSkin.current
+    return this.inkStroke(spec, width, strong)
 }
 
 @Preview(showBackground = true, name = "绢帛墨金·暗")

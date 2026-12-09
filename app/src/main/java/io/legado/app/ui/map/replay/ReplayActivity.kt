@@ -224,7 +224,8 @@ private fun TimelineBar(
 private fun seekAt(x: Float, width: Float, director: ReplayDirector) {
     if (width <= 0f) return
     val fraction = (x / width).coerceIn(0f, 1f)
-    director.seek(fraction * director.campaign.rounds)
+    // seek 入参为 Double 回合值；先把归一比例抬到 Double 再乘回合数，不在 Float 域折损精度。
+    director.seek(fraction.toDouble() * director.campaign.rounds)
 }
 
 /** 重置按钮：换新导演实例回到初始态；文字 ↺ 走 tertiary 墨色，不抢播放主钮视觉。 */

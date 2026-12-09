@@ -11,6 +11,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.legado.app.ui2.skin.compose.LocalSkin
@@ -24,9 +25,8 @@ import io.legado.app.ui2.skin.spec.SkinSpec
  * 亮皮 alpha [LIGHT_ALPHA]（0.55）；暗色皮肤下自动降到 [DARK_ALPHA]（0.35），
  * 避免暗底金线过曝。线色全部来自色板，组件内不硬编码色值。
  */
-fun Modifier.spineHighlight(
-    spec: SkinSpec = LocalSkin.current,
-): Modifier = this.drawBehind {
+/** 干活的非 @Composable 重载：显式传 [spec]，供跨层装配与测试复用。 */
+fun Modifier.spineHighlight(spec: SkinSpec): Modifier = this.drawBehind {
     val alpha = if (spec.isDark) DARK_ALPHA else LIGHT_ALPHA
     val gold = Color(spec.palette.gold2).copy(alpha = alpha)
     val lineWidth = HIGHLINE_WIDTH.dp.toPx()
@@ -35,6 +35,15 @@ fun Modifier.spineHighlight(
         topLeft = Offset(0f, 0f),
         size = Size(size.width, lineWidth),
     )
+}
+
+/**
+ * @Composable 便捷重载：在组合上下文里读 [LocalSkin]，再转交上面的非 Composable 重载。
+ */
+@Composable
+fun Modifier.spineHighlight(): Modifier {
+    val spec = LocalSkin.current
+    return this.spineHighlight(spec)
 }
 
 private const val HIGHLINE_WIDTH = 0.5f
@@ -53,7 +62,7 @@ private fun DemoSpine(skin: SkinSpec) {
         ) {
             BasicText(
                 text = "书名",
-                color = Color(LocalSkin.current.palette.textPrimary),
+                style = TextStyle(color = Color(LocalSkin.current.palette.textPrimary)),
             )
         }
     }

@@ -2,9 +2,7 @@ package io.legado.app.ui2.reading.skeleton
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
-import io.legado.app.ui2.reading.state.Empty
 import io.legado.app.ui2.reading.state.EmptyReason
-import io.legado.app.ui2.reading.state.Error
 import io.legado.app.ui2.reading.state.ReadingUiState
 import io.legado.app.ui2.reading.state.emptyHint
 import io.legado.app.ui2.reading.view.ReadingScreen
@@ -47,7 +45,7 @@ private fun ContentPreview() {
 private fun EmptyPreview() {
     SkinProvider(skin = BuiltinSkins.silkInkGold) {
         ReadingScreen(
-            state = Empty(
+            state = ReadingUiState.Empty(
                 reason = EmptyReason.NoContent,
                 hint = emptyHint(EmptyReason.NoContent),
                 actionLabel = "换一章看看",
@@ -62,7 +60,10 @@ private fun EmptyPreview() {
 private fun ErrorPreview() {
     SkinProvider(skin = BuiltinSkins.silkInkGold) {
         ReadingScreen(
-            state = Error(reason = "目录载入失败，请检查网络后重试。", retryable = true),
+            state = ReadingUiState.Error(
+                reason = "目录载入失败，请检查网络后重试。",
+                retryable = true,
+            ),
             onEvent = {},
         )
     }

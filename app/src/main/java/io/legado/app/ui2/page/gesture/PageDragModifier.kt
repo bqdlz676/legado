@@ -41,7 +41,14 @@ fun Modifier.pageDrag(
             if (consumed) change.consume()
             val delta = hypot(dragAmount.x.toDouble(), dragAmount.y.toDouble()).toFloat()
             state.accumulate(delta, delta)
-            val geo = curlFrom(state.dx, state.dy, size.width, size.height, threshold.distance)
+            // pointerInput 作用域内 size 为 IntSize，宽高是 Int；curlFrom 形参为 Float，先显式换算。
+            val geo = curlFrom(
+                state.dx,
+                state.dy,
+                size.width.toFloat(),
+                size.height.toFloat(),
+                threshold.distance,
+            )
             state.bindCorner(geo?.corner)
         },
     )
