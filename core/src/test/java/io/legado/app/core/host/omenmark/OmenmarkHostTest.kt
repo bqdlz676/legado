@@ -132,7 +132,8 @@ class OmenmarkHostTest {
         val points = buildList {
             repeat(4) { add(SkyMark(ra = 0, dec = 0, label = "聚")) }
         }
-        val h = hostWith(*points)
+        // spread 只能展开数组，不能展开 List；先 toTypedArray（与上文 repeat(4) 造的 4 个同点标记等价）
+        val h = hostWith(*points.toTypedArray())
         val last = h.state.entries.last().box
         assertTrue(last.displaced)
         assertEquals(0, last.dy)
