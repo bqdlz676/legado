@@ -261,7 +261,10 @@ fun RssEmptyState(
     }
 }
 
-/** 拉取 / 解析失败态：可读错误信息 + 重试入口。 */
+/**
+ * 拉取 / 解析失败整页兜底：列表为空且无法载入时呈现；本地仍有旧条目时改用 [RssErrorBanner]
+ * 顶部轻提示，不整屏打断浏览。
+ */
 @Composable
 fun RssErrorState(
     message: String,
@@ -288,7 +291,10 @@ fun RssErrorState(
     }
 }
 
-/** 离线态：无网络可读画面 + 重试入口；不区分弱网 / 断网，统一兜底文案。 */
+/**
+ * 离线整页空态：仅在本地无缓存条目时呈现；有缓存时改用 [RssOfflineBanner] 叠在列表顶部。
+ * 不区分弱网 / 断网，统一兜底文案。
+ */
 @Composable
 fun RssOfflineState(
     onRetry: () -> Unit,
@@ -296,11 +302,77 @@ fun RssOfflineState(
 ) {
     RssEmptyState(
         title = "暂无网络",
-        subtitle = "离线状态下无法拉取订阅与正文，已缓存内容仍可查看",
+        subtitle = "本地暂无缓存内容；联网后点击重试即可刷新",
         actionLabel = "重试",
         onAction = onRetry,
         modifier = modifier,
     )
+}
+
+/**
+ * 离线轻提示条：本地已有缓存条目时叠在列表顶部，不遮挡书卷列表；附重试入口。
+ * 为什么不整屏：缓存可看优先，断网只打断“刷新”，不打断“浏览”。
+ */
+@Composable
+fun RssOfflineBanner(onRetry: () -> Unit, modifier: Modifier = Modifier) {
+    StatusBanner(
+        tone = rssSecondary,
+        message = "当前离线，缓存内容可查看，联网后可刷新",
+        onRetry = onRetry,
+        modifier = modifier,
+    )
+}
+
+/**
+ * 错误轻提示条：拉取 / 解析出错但本地仍有旧条目时叠在列表顶部，不整屏打断浏览。
+ * 适用：列表非空的文章 / 收藏 / 订阅源列表；列表为空时仍用 [RssErrorState] 整页兜底。
+ */
+@Composable
+fun RssErrorBanner(message: String, onRetry: () -> Unit, modifier: Modifier = Modifier) {
+    StatusBanner(
+        tone = rssCinnabar,
+        message = message.ifBlank { "未能载入" },
+        onRetry = onRetry,
+        modifier = modifier,
+    )
+}
+
+/** 提示条内芯：状态色小圆点 + 说明文案 + 右侧重试热区；无 Material ripple。 */
+@Composable
+private fun StatusBanner(
+    tone: Color,
+    message: String,
+    onRetry: () -> Unit,
+    modifier: Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = rssGap, vertical = 6.dp)
+            .clip(RoundedCornerShape(rssCardRadius))
+            .background(rssSurface)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(7.dp).clip(RoundedCornerShape(50)).background(tone))
+        Spacer(Modifier.width(10.dp))
+        BasicText(
+            text = message,
+            style = TextStyle(fontFamily = rssBodyFamily, fontSize = rssCaptionSize, color = rssSecondary),
+            modifier = Modifier.weight(1f),
+        )
+        BasicText(
+            text = "重试",
+            style = TextStyle(fontFamily = rssBodyFamily, fontSize = rssCaptionSize, color = rssGold),
+            modifier = Modifier
+                .clip(RoundedCornerShape(rssTagRadius))
+                .clickable(
+                    indication = null,
+                    interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                ) { onRetry() }
+                .padding(horizontal = 10.dp, vertical = 4.dp),
+        )
+    }
 }
 
 /** 分组 / 日期小节标题：茶褐小字，前置暖金短竖线。 */

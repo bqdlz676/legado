@@ -31,7 +31,7 @@ import kotlinx.coroutines.withContext
  * 规则订阅（落文 Compose 书卷壳宿主）。
  *
  * 规则订阅的增删改 / 导入分流仍直接走 `ruleSubDao`；本类只替换旧 RecyclerView。编辑弹窗
- * 沿用旧 Alert 表单（规则字段较多，本轮 Compose 未复刻），拖拽排序回写 [upOrder] 保留。
+ * 沿用旧 Alert 表单（规则字段较多，本轮 Compose 未复刻）；旧拖拽排序回写入口已随适配器解绑移除。
  */
 class RuleSubActivity : AppCompatActivity() {
 
@@ -122,17 +122,6 @@ class RuleSubActivity : AppCompatActivity() {
     private fun delSubscription(ruleSub: RuleSub) {
         lifecycleScope.launch(IO) {
             appDb.ruleSubDao.delete(ruleSub)
-        }
-    }
-
-    /** 拖拽排序回写：旧 ItemTouchHelper 解绑后，顺序修正入口保留。 */
-    private fun upOrder() {
-        lifecycleScope.launch(IO) {
-            val sourceSubs = appDb.ruleSubDao.all
-            for ((index, ruleSub) in sourceSubs.withIndex()) {
-                ruleSub.customOrder = index + 1
-            }
-            appDb.ruleSubDao.update(*sourceSubs.toTypedArray())
         }
     }
 }

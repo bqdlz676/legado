@@ -34,8 +34,10 @@ import kotlinx.coroutines.launch
  * 拉取 / 入库链路原样保留：仍由 [RssArticlesViewModel.loadArticles] 经 `Rss.getArticles`
  * 解析并写入 [appDb.rssArticleDao]，DB 流回填 Compose 时间轴；本类只替换旧 RecyclerView
  * 与多版式适配器，不再按 articleStyle 切网格 / 瀑布流。
+ *
+ * 旧 XML 布局已不 inflate：onCreateView 直接挂 ComposeView，基类构造传 0 占位（对齐 InkShelfFragment 口径）。
  */
-class RssArticlesFragment() : VMBaseFragment<RssArticlesViewModel>(R.layout.fragment_rss_articles) {
+class RssArticlesFragment() : VMBaseFragment<RssArticlesViewModel>(0) {
 
     constructor(sortName: String, sortUrl: String, searchKey: String?) : this() {
         arguments = Bundle().apply {
@@ -112,7 +114,7 @@ class RssArticlesFragment() : VMBaseFragment<RssArticlesViewModel>(R.layout.frag
     }
 
     private fun loadArticles(): Boolean {
-        // 离线判断接既有 NetworkUtils：断网时不发网络请求，缓存条目仍由 DAO 流回填，壳层走离线兜底画面。
+        // 离线判断接既有 NetworkUtils：断网时不发网络请求，缓存条目仍由 DAO 流回填，壳层以顶部离线轻提示呈现。
         offline = !NetworkUtils.isAvailable()
         val rssSource = activityViewModel.rssSource ?: return false
         if (offline) return true

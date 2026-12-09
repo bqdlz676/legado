@@ -47,8 +47,10 @@ import kotlinx.coroutines.launch
  * 抓取 / 解析 / 入库链路原样保留：订阅源流仍走 [appDb.rssSourceDao]，打开源仍按
  * singleUrl / startHtml 分流到 [ReadRssActivity] 或 [RssSortActivity]；本类只把旧
  * RecyclerView 视图换成 Compose 书卷列表，行动菜单回调仍交 ViewModel。
+ *
+ * 旧 XML 布局已不 inflate：onCreateView 直接挂 ComposeView，基类构造传 0 占位（对齐 InkShelfFragment 口径）。
  */
-class RssFragment() : VMBaseFragment<RssViewModel>(R.layout.fragment_rss), MainFragmentInterface {
+class RssFragment() : VMBaseFragment<RssViewModel>(0), MainFragmentInterface {
 
     constructor(position: Int) : this() {
         val bundle = Bundle()

@@ -29,7 +29,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.data.entities.RssStar
 import io.legado.app.ui.rss.ink.RssEmptyState
+import io.legado.app.ui.rss.ink.RssErrorBanner
 import io.legado.app.ui.rss.ink.RssErrorState
+import io.legado.app.ui.rss.ink.RssOfflineBanner
 import io.legado.app.ui.rss.ink.RssOfflineState
 import io.legado.app.ui.rss.ink.RssTopAction
 import io.legado.app.ui.rss.ink.RssTopBar
@@ -50,7 +52,7 @@ import io.legado.app.ui.rss.ink.stripHtmlToText
  *
  * 顶栏“收藏夹” + 删除分组 / 清空收藏动作；上部分组横向 chips（暖金描边，选中暖金墨字）；
  * 下部书卷条目：标题 + 发布时间 + 分组，单击阅读，溢出点删除收藏。整壳无 Material ripple /
- * 实心彩色按钮。离线 / 拉取失败有独立兜底画面与重试入口，断网不白屏。
+ * 实心彩色按钮。有收藏条目时离线 / 失败只出顶部轻提示；无条目才整页兜底，断网不白屏。
  *
  * 接线：分组与收藏条目由宿主 DAO 流喂入；删除分组 / 清空收藏的库操作仍在宿主调用。
  */
@@ -83,31 +85,47 @@ fun RssFavoritesShell(
         if (groups.size > 1) {
             GroupChipRow(groups = groups, current = currentGroup, onSelect = onGroupSelect)
         }
-        when {
-            offline -> RssOfflineState(onRetry = onRetry, modifier = Modifier.fillMaxSize())
-            errorMessage != null -> RssErrorState(
-                message = errorMessage,
-                onRetry = onRetry,
-                modifier = Modifier.fillMaxSize(),
-            )
-            stars.isEmpty() -> RssEmptyState(
-                title = "收藏夹为空",
-                subtitle = "阅读时收藏的条目会归集到这里",
-                modifier = Modifier.fillMaxSize(),
-            )
-            else -> LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = rssGap, vertical = rssGap),
-                verticalArrangement = Arrangement.spacedBy(rssGap),
-            ) {
-                items(stars, key = { it.link.ifBlank { it.title } }) { star ->
-                    FavoriteRow(
-                        star = star,
-                        onClick = { onRead(star) },
-                        onDelete = { onDelete(star) },
-                    )
-                }
+        if (stars.isNotEmpty()) {
+            // 收藏条目为本地库数据：离线 / 错误只出顶部轻提示条，收藏列表照常渲染滚动。
+            if (offline) RssOfflineBanner(onRetry = onRetry)
+            errorMessage?.let { RssErrorBanner(message = it, onRetry = onRetry) }
+            FavoriteList(stars = stars, onRead = onRead, onDelete = onDelete)
+        } else {
+            when {
+                offline -> RssOfflineState(onRetry = onRetry, modifier = Modifier.fillMaxSize())
+                errorMessage != null -> RssErrorState(
+                    message = errorMessage,
+                    onRetry = onRetry,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                else -> RssEmptyState(
+                    title = "收藏夹为空",
+                    subtitle = "阅读时收藏的条目会归集到这里",
+                    modifier = Modifier.fillMaxSize(),
+                )
             }
+        }
+    }
+}
+
+/** 收藏条目书卷列表：标题 + 时间 / 分组；右侧动作点删除收藏。 */
+@Composable
+private fun FavoriteList(
+    stars: List<RssStar>,
+    onRead: (RssStar) -> Unit,
+    onDelete: (RssStar) -> Unit,
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = rssGap, vertical = rssGap),
+        verticalArrangement = Arrangement.spacedBy(rssGap),
+    ) {
+        items(stars, key = { it.link.ifBlank { it.title } }) { star ->
+            FavoriteRow(
+                star = star,
+                onClick = { onRead(star) },
+                onDelete = { onDelete(star) },
+            )
         }
     }
 }

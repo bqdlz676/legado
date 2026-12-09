@@ -43,7 +43,7 @@ class RssFavoritesActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // 离线判断接既有 NetworkUtils：断网时壳层走离线兜底画面，缓存条目仍由 DAO 流回填。
+        // 离线判断接既有 NetworkUtils：断网时不发网络请求，收藏条目仍由 DAO 流回填，壳层以顶部离线轻提示呈现。
         offline = !NetworkUtils.isAvailable()
         lifecycleScope.launch {
             appDb.rssStarDao.flowGroups().catch {

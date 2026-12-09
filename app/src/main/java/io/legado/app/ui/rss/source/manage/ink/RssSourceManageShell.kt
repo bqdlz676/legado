@@ -32,7 +32,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.data.entities.RssSource
 import io.legado.app.ui.rss.ink.RssEmptyState
+import io.legado.app.ui.rss.ink.RssErrorBanner
 import io.legado.app.ui.rss.ink.RssErrorState
+import io.legado.app.ui.rss.ink.RssOfflineBanner
 import io.legado.app.ui.rss.ink.RssOfflineState
 import io.legado.app.ui.rss.ink.formatUpdateTime
 import io.legado.app.ui.rss.ink.rssCardRadius
@@ -87,21 +89,11 @@ fun RssSourceManageShell(
             onGroupManage = onGroupManage,
             onImportDefault = onImportDefault,
         )
-        when {
-            offline -> RssOfflineState(onRetry = onRetry, modifier = Modifier.fillMaxSize())
-            errorMessage != null -> RssErrorState(
-                message = errorMessage,
-                onRetry = onRetry,
-                modifier = Modifier.fillMaxSize(),
-            )
-            sources.isEmpty() && !loading -> RssEmptyState(
-                title = "暂无订阅源",
-                subtitle = "新增订阅源，或从规则 / 默认源导入",
-                actionLabel = "新增",
-                onAction = onAdd,
-                modifier = Modifier.fillMaxSize(),
-            )
-            else -> LazyColumn(
+        if (sources.isNotEmpty()) {
+            // 本地源流已有条目：离线 / 错误只出顶部轻提示条，源列表照常渲染滚动。
+            if (offline) RssOfflineBanner(onRetry = onRetry)
+            errorMessage?.let { RssErrorBanner(message = it, onRetry = onRetry) }
+            LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(horizontal = rssGap, vertical = rssGap),
                 verticalArrangement = Arrangement.spacedBy(rssGap),
@@ -115,6 +107,28 @@ fun RssSourceManageShell(
                         onDelete = { onDelete(source) },
                     )
                 }
+            }
+        } else {
+            when {
+                offline -> RssOfflineState(onRetry = onRetry, modifier = Modifier.fillMaxSize())
+                errorMessage != null -> RssErrorState(
+                    message = errorMessage,
+                    onRetry = onRetry,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                !loading -> RssEmptyState(
+                    title = "暂无订阅源",
+                    subtitle = "新增订阅源，或从规则 / 默认源导入",
+                    actionLabel = "新增",
+                    onAction = onAdd,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                // 加载中且列表为空：留空 LazyColumn 占位，避免提前弹出空态。
+                else -> LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = rssGap, vertical = rssGap),
+                    verticalArrangement = Arrangement.spacedBy(rssGap),
+                )
             }
         }
     }

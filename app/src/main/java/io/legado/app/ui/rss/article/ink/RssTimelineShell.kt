@@ -28,7 +28,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.data.entities.RssArticle
 import io.legado.app.ui.rss.ink.RssEmptyState
+import io.legado.app.ui.rss.ink.RssErrorBanner
 import io.legado.app.ui.rss.ink.RssErrorState
+import io.legado.app.ui.rss.ink.RssOfflineBanner
 import io.legado.app.ui.rss.ink.RssOfflineState
 import io.legado.app.ui.rss.ink.rssBodyFamily
 import io.legado.app.ui.rss.ink.rssCardRadius
@@ -70,36 +72,57 @@ fun RssTimelineShell(
             .fillMaxSize()
             .background(rssPaper),
     ) {
-        when {
-            offline -> RssOfflineState(onRetry = onRetry, modifier = Modifier.fillMaxSize())
-            errorMessage != null -> RssErrorState(
-                message = errorMessage,
-                onRetry = onRetry,
-                modifier = Modifier.fillMaxSize(),
-            )
-            articles.isEmpty() && !loading -> RssEmptyState(
-                title = "暂无文章",
-                subtitle = sourceName?.let { "「$it」还没有可阅读的文章，下拉重试" } ?: "还没有可阅读的文章",
-                actionLabel = "重试",
-                onAction = onRetry,
-                modifier = Modifier.fillMaxSize(),
-            )
-            else -> LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = rssGap, vertical = rssGap),
-                verticalArrangement = Arrangement.spacedBy(rssGap),
-            ) {
-                groups.forEach { (date, items) ->
-                    item(key = "head-$date") {
-                        TimelineDateNode(date = date)
-                    }
-                    items(items, key = { it.link.ifBlank { it.title } }) { article ->
-                        TimelineArticleRow(
-                            article = article,
-                            onClick = { onRead(article) },
-                        )
-                    }
-                }
+        if (articles.isNotEmpty()) {
+            // 有缓存条目：离线 / 错误只出顶部轻提示条，时间轴列表照常渲染滚动，不被整页面板遮挡。
+            if (offline) RssOfflineBanner(onRetry = onRetry)
+            errorMessage?.let { RssErrorBanner(message = it, onRetry = onRetry) }
+            TimelineList(groups = groups, onRead = onRead)
+        } else {
+            when {
+                offline -> RssOfflineState(onRetry = onRetry, modifier = Modifier.fillMaxSize())
+                errorMessage != null -> RssErrorState(
+                    message = errorMessage,
+                    onRetry = onRetry,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                !loading -> RssEmptyState(
+                    title = "暂无文章",
+                    subtitle = sourceName?.let { "「$it」还没有可阅读的文章，下拉重试" } ?: "还没有可阅读的文章",
+                    actionLabel = "重试",
+                    onAction = onRetry,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                // 加载中且列表为空：留空 LazyColumn 占位，避免提前弹出空态。
+                else -> LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = rssGap, vertical = rssGap),
+                    verticalArrangement = Arrangement.spacedBy(rssGap),
+                )
+            }
+        }
+    }
+}
+
+/** 时间轴书卷列表：按发布日期分组渲染条目。 */
+@Composable
+private fun TimelineList(
+    groups: Map<String, List<RssArticle>>,
+    onRead: (RssArticle) -> Unit,
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = rssGap, vertical = rssGap),
+        verticalArrangement = Arrangement.spacedBy(rssGap),
+    ) {
+        groups.forEach { (date, items) ->
+            item(key = "head-$date") {
+                TimelineDateNode(date = date)
+            }
+            items(items, key = { it.link.ifBlank { it.title } }) { article ->
+                TimelineArticleRow(
+                    article = article,
+                    onClick = { onRead(article) },
+                )
             }
         }
     }
