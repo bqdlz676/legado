@@ -1,0 +1,216 @@
+name: Fastlane (dispatch-only targeted tests)
+
+# 快车道定位（patch157）：
+# - 只由 workflow_dispatch 手动触发，不挂 push / pull_request；不进自动验证链路，
+#   不替代 verify.yml 的全量闸门。verify 仍是全量分片 + 基线总数硬断言的唯一权威结论。
+# - 用途：代码迭代时只编译并跑受影响包前缀下的单测，把单轮反馈从 verify 全量的
+#   十几分钟压到 3~6 分钟量级；默认入参为空时跑一组轻量核心包。
+# - 质量边界（不降口径）：
+#   * 本车道不带基线总数断言、不做分片并集核对；Rhino 阻塞求值 / SlowBench 重负载
+#     分类沿用 verify 分片车道的排除口径（-PexcludeRhino -PexcludeSlowBench），
+#     这两类仍由 verify 的独立隔离 job 执行，快车道不重复收编、也不宣称覆盖它们。
+#   * 不使用 continue-on-error，不用 if: always() 掩盖失败；测试步骤失败即 job 红，
+#     失败产物由 if: failure() 兜底步骤上传，状态语义与 verify 分片车道一致。
+#   * 基线用例数闸门（app-test-baseline.json / core-test-baseline.json）只在 verify
+#     aggregate 判定，快车道不复制、不下调该阈值。
+
+on:
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: '逗号分隔的测试包前缀（如 io.legado.app.ui.config）；留空跑默认核心包组'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  fastlane-test:
+    name: Targeted unit tests (fastlane)
+    runs-on: ubuntu-latest
+    # 20 分钟熔断：快车道只跑目标包；冷缓存编译为主预算，静默挂死时最多占 runner 20 分钟，
+    # 取消后仍由 failure() 兜底步骤上传日志与 XML。不改测试集合、不改断言阈值。
+    timeout-minutes: 20
+    steps:
+      - name: Checkout (sparse)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          # 稀疏检出：只取编译 :app 单测所需的模块源码、构建面与本地 maven 仓；
+          # 截图模块 / 文档 / 数据资产不进工作区，缩短检出与依赖解析时间。
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            app/
+            core/
+            modules/
+            third_party/maven/
+            gradle/
+            gradlew
+            gradlew.bat
+            settings.gradle
+            build.gradle
+            gradle.properties
+            .versioncode
+
+      # 与 verify 分片车道相同的预装 JDK21 取值路径：runner 镜像预装 Temurin 21，
+      # 本地可取零网络；仅镜像缺 21 时才回落下拉，三次重试仍失败才红。
+      - name: Set up JDK 21 (preinstalled, no network)
+        run: |
+          set -euo pipefail
+          for H in "${JAVA_HOME_21_X64:-}" "${JAVA_HOME_21_ARM64:-}"; do
+            if [ -n "$H" ] && [ -x "$H/bin/java" ]; then
+              echo "JAVA_HOME=$H" >> "$GITHUB_ENV"
+              echo "$H/bin" >> "$GITHUB_PATH"
+              "$H/bin/java" -version 2>&1 | head -3
+              echo "using preinstalled JDK21 at $H"
+              exit 0
+            fi
+          done
+          echo "::warning::runner 未预装 JDK21，回落下拉 temurin"
+          for i in 1 2 3; do
+            if curl -fsSL -o /tmp/jdk21.tar.gz \
+              "https://api.adoptium.net/v3/binary/latest/21/ga/linux/x64/jdk/hotspot/normal/eclipse"; then
+              mkdir -p /opt/jdk21
+              tar -xzf /tmp/jdk21.tar.gz -C /opt/jdk21 --strip-components=1
+              echo "JAVA_HOME=/opt/jdk21" >> "$GITHUB_ENV"
+              echo "/opt/jdk21/bin" >> "$GITHUB_PATH"
+              /opt/jdk21/bin/java -version 2>&1 | head -3
+              exit 0
+            fi
+            echo "::warning::jdk download attempt $i failed"; sleep 15
+          done
+          echo "::error::JDK21 三条路径都不可用（预装缺失 + 下载三次失败）"; exit 1
+
+      - name: Install SDK components (skip when image preinstalled)
+        run: |
+          set -e
+          if [ -d "${ANDROID_HOME}/platforms/android-36" ] && [ -d "${ANDROID_HOME}/build-tools/36.0.0" ]; then
+            echo "SDK 组件已预装，跳过 sdkmanager"; exit 0
+          fi
+          SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKMANAGER" ] || SDKMANAGER="$(command -v sdkmanager)"
+          echo "Using sdkmanager: $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          for i in 1 2 3; do
+            if "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"; then
+              echo "sdk components ok (attempt $i)"; exit 0
+            fi
+            echo "::warning::sdkmanager attempt $i failed, retry in 20s"; sleep 20
+          done
+          echo "::error::sdkmanager failed 3 times"; exit 1
+
+      - name: Compute cache key inputs
+        id: cachekey
+        run: |
+          set -e
+          DIST="$(grep '^distributionUrl=' gradle/wrapper/gradle-wrapper.properties | cut -d= -f2- | tr -d '\\')"
+          echo "dist-hash=$(printf '%s' "$DIST" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      # 缓存命名空间与 verify discover / 分片 / rhino / bench 共用同一 key 与 restore-keys，
+      # 跨 job / 跨 run 命中 wrapper、依赖与 build-cache-1 task 输出缓存；缓存未命中时
+      # actions/cache 自动跳过 restore，Gradle 正常走网络下载，任何位置不加 --offline。
+      - name: Cache Gradle wrapper and modules
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', '**/build.gradle', '**/build.gradle.kts') }}
+          restore-keys: |
+            gradle-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-
+
+      - name: Cache Gradle build cache (cross-job, build-cache-1)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          key: gradle-bc-${{ runner.os }}-${{ github.ref_name }}-${{ github.sha }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          restore-keys: |
+            gradle-bc-${{ runner.os }}-${{ github.ref_name }}-
+            gradle-bc-${{ runner.os }}-
+
+      - name: Grant execute permission to gradlew
+        run: chmod +x gradlew
+
+      # 解析包前缀入参：逗号分隔，逐段 trim；只允许 FQCN 前缀字符（字母 / 数字 / 点 / 下划线），
+      # 非法字符直接红灯，不把拼接串送进 shell。留空时回落默认核心包组（轻量、普通单测）。
+      # 入参走环境变量传入，不直接拼进 shell 命令行（防 dispatch 输入夹带引号/元字符）。
+      - name: Resolve target package prefixes
+        id: resolve
+        env:
+          PACKAGES_INPUT: ${{ github.event.inputs.packages }}
+        run: |
+          set -euo pipefail
+          RAW="${PACKAGES_INPUT}"
+          if [ -z "$(echo "$RAW" | tr -d '[:space:]')" ]; then
+            RAW="io.legado.app.base,io.legado.app.utils,io.legado.app.config,io.legado.app.data"
+            echo "未提供 packages，使用默认核心包组: $RAW"
+          fi
+          ARGS=()
+          IFS=',' read -ra PKG_RAW <<< "$RAW"
+          for p in "${PKG_RAW[@]}"; do
+            p="$(printf '%s' "$p" | xargs)"
+            [ -z "$p" ] && continue
+            if [[ ! "$p" =~ ^[a-zA-Z0-9_.]+$ ]]; then
+              echo "::error::非法包前缀（仅允许字母/数字/点/下划线）: '$p'"; exit 1
+            fi
+            ARGS+=(--tests "$p.*")
+          done
+          if [ ${#ARGS[@]} -eq 0 ]; then
+            echo "::error::解析后无有效包前缀"; exit 1
+          fi
+          # 数组无法跨步骤持久化：把 --tests 片段写到临时文件，测试步骤读入。
+          : > fastlane-tests.args
+          for a in "${ARGS[@]}"; do printf '%s\n' "$a" >> fastlane-tests.args; done
+          echo "target prefixes: $RAW"
+          cat fastlane-tests.args
+
+      # 只跑目标包前缀下的类；-PexcludeRhino / -PexcludeSlowBench 与 verify 普通分片车道
+      # 同一排除口径，阻塞求值与重负载 bench 分类不在快车道求值。--tests 为包含式过滤。
+      - name: Run targeted unit tests
+        run: |
+          set -uo pipefail
+          mapfile -t TEST_ARGS < fastlane-tests.args
+          echo "fastlane: ${#TEST_ARGS[@]} 个 --tests 前缀"
+          ./gradlew :app:testAppDebugUnitTest -PexcludeRhino -PexcludeSlowBench \
+            --no-daemon --build-cache --stacktrace "${TEST_ARGS[@]}" 2>&1 | tee gradle-fastlane.log
+          exit "${PIPESTATUS[0]}"
+
+      - name: Dump fastlane failure diagnostics
+        if: failure()
+        run: |
+          LOG="gradle-fastlane.log"
+          {
+            echo "### fastlane 失败诊断"
+            echo "- 测试 XML 数: $(ls app/build/test-results/testAppDebugUnitTest/*.xml 2>/dev/null | wc -l)"
+            echo '```text'
+            grep -E 'FAILED|error:|Exception|No tests found|Could not|FAILURE|BUILD' "$LOG" 2>/dev/null | head -40 || true
+            echo '--- tail 40 ---'
+            tail -40 "$LOG" 2>/dev/null || echo "(no log)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          FAILED_CASES="$(grep -E 'FAILED$' "$LOG" 2>/dev/null | sed 's/^ *//' | head -12 | tr '\n' ';')"
+          if [ -n "$FAILED_CASES" ]; then
+            echo "::error::fastlane 失败用例: ${FAILED_CASES:0:900}"
+          else
+            echo "::error::fastlane 无匹配失败用例行,尾部: $(tail -6 "$LOG" 2>/dev/null | tr '\n' ';' | cut -c1-700)"
+          fi
+
+      # 绿跑 XML：默认 success() 条件；失败分片 XML 由下面 failure() 兜底步骤上传。
+      - name: Upload fastlane JUnit XML results
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-fastlane
+          path: app/build/test-results/**/*.xml
+          if-no-files-found: warn
+
+      # 失败专用取证：测试步骤失败时默认 success() 条件的上传步骤被跳过，本步骤显式
+      # if: failure() 兜底，artifact 名带 -failed 后缀；不改变 job 失败状态语义。
+      - name: Upload failed-fastlane JUnit XML (failure-only)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-fastlane-failed
+          path: app/build/test-results/**/*.xml
+          if-no-files-found: warn

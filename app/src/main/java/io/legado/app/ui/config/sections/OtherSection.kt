@@ -10,10 +10,16 @@ import io.legado.app.R
 import io.legado.app.constant.PreferKey
 import io.legado.app.help.config.AppConfig
 import io.legado.app.ui.about.CrashLogsDialog
+import io.legado.app.ui.config.preview.AudioResumeBookmarkPreviewSheet
+import io.legado.app.ui.config.preview.AudiofadePreviewSheet
 import io.legado.app.ui.config.preview.DictionaryPopupPreviewSheet
 import io.legado.app.ui.config.preview.DictpickPreviewSheet
 import io.legado.app.ui.config.preview.FacetPreviewSheet
 import io.legado.app.ui.config.preview.RecallPreviewSheet
+import io.legado.app.ui.config.preview.ShelfArrangePreviewSheet
+import io.legado.app.ui.config.preview.ShelfGridSpecPreviewSheet
+import io.legado.app.ui.config.preview.SourceHealthScorePreviewSheet
+import io.legado.app.ui.config.preview.TtsqueuePreviewSheet
 import io.legado.app.ui.config.preview.TtsvoicePreviewSheet
 import io.legado.app.ui.config.settings.ListRow
 import io.legado.app.ui.config.settings.NumberPickerSheet
@@ -48,6 +54,9 @@ fun OtherSection(actions: SectionActions) {
     // core 词典 / 朗读域只读预览面板槽位（查看型入口，不接既有查词与朗读链路）。
     val previewExit = rememberSheetExitController()
     var previewTarget by remember { mutableStateOf<PreviewTarget?>(null) }
+    // core 音频与朗读域只读查看面板槽位（查看型入口，不接既有朗读 / 播放链路）。
+    val audioPreviewExit = rememberSheetExitController()
+    var audioPreviewTarget by remember { mutableStateOf<AudioPreviewTarget?>(null) }
 
     // 文本编辑弹层目标（回调回写型；与 BackupSection 按偏好键回写的 PrefTextTarget 包内唯一名，避免同名 Redeclaration）
     var textTarget by remember { mutableStateOf<TextEditTarget?>(null) }
@@ -246,6 +255,48 @@ fun OtherSection(actions: SectionActions) {
                         previewExit.open()
                     }
                 },
+                // core 书架域：排序 / 分组规则对照查看（只读面板，不改既有书架链路）。
+                ValueRow("书架排序 / 分组规则", "core 排序键位、缺失兜底与分组规则对照") {
+                    if (previewExit.canOpen) {
+                        previewTarget = PreviewTarget.Arrange
+                        previewExit.open()
+                    }
+                },
+                // core 书源域：健康度评分规则对照查看（只读面板，不改既有书源检查链路）。
+                ValueRow("书源校验 / 评分规则", "core 成功率基数、新鲜度扣减与五级映射对照") {
+                    if (previewExit.canOpen) {
+                        previewTarget = PreviewTarget.SourceHealth
+                        previewExit.open()
+                    }
+                },
+                // core 书架域：书卡网格布局规格推导查看（只读面板，不改既有书架卡片链路）。
+                ValueRow("书卡 / 网格布局规格", "core 列数 / 行数推导与兜底文案对照") {
+                    if (previewExit.canOpen) {
+                        previewTarget = PreviewTarget.GridSpec
+                        previewExit.open()
+                    }
+                },
+                // core 音频与朗读域：朗读队列状态查看（只读面板，不改既有朗读链路）。
+                ValueRow("朗读队列查看器", "core 队列排序、出队、打断挂起与跨章出队状态对照") {
+                    if (audioPreviewExit.canOpen) {
+                        audioPreviewTarget = AudioPreviewTarget.Ttsqueue
+                        audioPreviewExit.open()
+                    }
+                },
+                // core 音频与朗读域：淡入淡出包络取样预览（只读面板，不改既有播放器淡入淡出设置）。
+                ValueRow("淡入淡出包络预览", "core 四段包络时间点与取样增益曲线对照") {
+                    if (audioPreviewExit.canOpen) {
+                        audioPreviewTarget = AudioPreviewTarget.Audiofade
+                        audioPreviewExit.open()
+                    }
+                },
+                // core 音频与朗读域：断点续播 / 书签规则对照（只读面板，不改既有播放进度持久化）。
+                ValueRow("断点续播 / 书签对照", "core 越界钳制、读完顺延与书签去重合并规则对照") {
+                    if (audioPreviewExit.canOpen) {
+                        audioPreviewTarget = AudioPreviewTarget.ResumeBookmark
+                        audioPreviewExit.open()
+                    }
+                },
                 // 迁移自旧关于页：三份合规文档（隐私协议 / 开源许可 / 免责声明，Q-280）。
                 ValueRow(stringRes(R.string.privacy_policy)) {
                     actions.showMdAsset(R.string.privacy_policy, "privacyPolicy.md")
@@ -310,6 +361,36 @@ fun OtherSection(actions: SectionActions) {
                     visible = previewExit.visible,
                     onDismiss = { previewExit.beginExit() },
                 )
+                PreviewTarget.Arrange -> ShelfArrangePreviewSheet(
+                    visible = previewExit.visible,
+                    onDismiss = { previewExit.beginExit() },
+                )
+                PreviewTarget.SourceHealth -> SourceHealthScorePreviewSheet(
+                    visible = previewExit.visible,
+                    onDismiss = { previewExit.beginExit() },
+                )
+                PreviewTarget.GridSpec -> ShelfGridSpecPreviewSheet(
+                    visible = previewExit.visible,
+                    onDismiss = { previewExit.beginExit() },
+                )
+            }
+        }
+    }
+    audioPreviewTarget?.let { target ->
+        SheetExitHost(audioPreviewExit, onFinished = { audioPreviewTarget = null }) {
+            when (target) {
+                AudioPreviewTarget.Ttsqueue -> TtsqueuePreviewSheet(
+                    visible = audioPreviewExit.visible,
+                    onDismiss = { audioPreviewExit.beginExit() },
+                )
+                AudioPreviewTarget.Audiofade -> AudiofadePreviewSheet(
+                    visible = audioPreviewExit.visible,
+                    onDismiss = { audioPreviewExit.beginExit() },
+                )
+                AudioPreviewTarget.ResumeBookmark -> AudioResumeBookmarkPreviewSheet(
+                    visible = audioPreviewExit.visible,
+                    onDismiss = { audioPreviewExit.beginExit() },
+                )
             }
         }
     }
@@ -335,4 +416,16 @@ private enum class PreviewTarget {
     Ttsvoice,
     Recall,
     Facet,
+    Arrange,
+    SourceHealth,
+    GridSpec,
+}
+
+/**
+ * core 音频与朗读域只读查看面板槽位标识；三个面板共用一份离场控制器，互不串阶段。
+ */
+private enum class AudioPreviewTarget {
+    Ttsqueue,
+    Audiofade,
+    ResumeBookmark,
 }
