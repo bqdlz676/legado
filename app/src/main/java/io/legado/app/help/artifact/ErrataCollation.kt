@@ -446,22 +446,7 @@ object ErrataCollation {
                         pendingInsert += third[op.otherIndex]
                     }
                 }
-                pendingDel = mutableListOf()
-                pendingIns = mutableListOf()
             }
-
-            lcsOps(self, third).forEach { op ->
-                when (op) {
-                    is EditOp.Keep -> {
-                        flushRun()
-                        mapped.getOrPut(op.baseIndex) { mutableListOf() }.add(third[op.otherIndex])
-                        lastSelfIndex = op.baseIndex
-                    }
-                    is EditOp.Delete -> pendingDel.add(op.baseIndex)
-                    is EditOp.Insert -> pendingIns.add(op.otherIndex)
-                }
-            }
-            flushRun()
             return mapped
         }
         return ThirdAlignment(alignSide(base), alignSide(other))

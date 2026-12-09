@@ -168,7 +168,7 @@ object UnresolvedSelfHealRunner {
         fun idleOrCharging(context: Context): Boolean = runCatching {
             val power = context.getSystemService(Context.POWER_SERVICE) as PowerManager
             val battery = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
-            battery.isCharging || power.isIdleMode
+            battery.isCharging || !power.isInteractive
         }.getOrDefault(false)
     }
 

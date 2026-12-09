@@ -67,8 +67,7 @@ class RecommendationScorerTest {
         assertTrue(byId.getValue("stale").factors.freshness >
             byId.getValue("never").factors.freshness)
         assertEquals(1.0, byId.getValue("recent").factors.freshness, 1e-9)
-        assertEquals(RecommendationScorer.NEVER_OPENED_FRESHNESS,
-            byId.getValue("never").factors.freshness, 1e-9)
+        assertEquals(0.15, byId.getValue("never").factors.freshness, 1e-9) // = RecommendationScorer.NEVER_OPENED_FRESHNESS (private const)
     }
 
     @Test

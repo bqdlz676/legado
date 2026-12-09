@@ -1,5 +1,6 @@
 package io.legado.app.ui2.page.render
 
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
@@ -15,12 +16,13 @@ import io.legado.app.ui2.skin.spec.SkinSpec
  *   只降密度、不删纹理本身；
  * - 点色取 `palette.ink3`，透明度随 grain 缩放，不硬编码色值。
  */
+@Composable
 fun Modifier.pageTexture(
     spec: SkinSpec = LocalSkin.current,
 ): Modifier = this.drawWithCache {
     val grain = spec.material.paperGrain.coerceIn(0f, 1f)
     // 规格约定：该开关为 false 时降低噪点密度，保帧率但保留纸面颗粒。
-    val halveDensity = !spec.material.blurBudgetLowEnd
+    val halveDensity = !spec.motion.blurBudgetLowEnd
     val baseStep = 16f / grain.coerceAtLeast(0.05f)
     val step = if (halveDensity) baseStep * 2f else baseStep
     val dotColor = Color(spec.palette.ink3).copy(alpha = 0.12f * grain)

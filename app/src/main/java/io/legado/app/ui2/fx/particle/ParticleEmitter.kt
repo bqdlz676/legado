@@ -20,6 +20,13 @@ class ParticleEmitter(val capacity: Int) {
 
     private val pool = ParticlePool(capacity)
 
+    /**
+     * 粒子总开关：false 时 [burst] 不再发放新粒子；在场残余仍由 [step] 按寿命自然回收。
+     * 缺省 true（标准模式）。本类不读 SharedPreferences，开关值由渲染层读取偏好后
+     * 镜像下来，保持物理件纯 JVM、可直接单测。
+     */
+    var enabled: Boolean = true
+
     /** 累计统计：发放 / 回收 / 满槽牺牲；只读，变更经帧循环产生。 */
     var stats: ParticleStats = ParticleStats.Zero
         private set
@@ -30,6 +37,7 @@ class ParticleEmitter(val capacity: Int) {
      * @param seed 整型种子；同 seed + 同次序必得同一团轨迹。
      */
     fun burst(x: Float, y: Float, count: Int, seed: Int) {
+        if (!enabled) return
         if (count <= 0 || capacity <= 0) return
         repeat(count) { i ->
             val old = pool.acquire()

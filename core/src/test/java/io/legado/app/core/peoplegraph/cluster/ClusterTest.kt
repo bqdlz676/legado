@@ -35,7 +35,7 @@ class ClusterTest {
     @Test
     fun `空白阵营落 Unacceptable 并列坏标识`() {
         // 红点：空白阵营未拦，聚团混入空阵营断言红。
-        val verdict = ClusterProcessor.cluster(listOf(member("m-1", "  ", 0f, 0f)), 1000L)
+        val verdict = ClusterProcessor.cluster(listOf(member("m-1", "  ", 0f, 0f)), nowMs = 1000L)
         assertTrue(verdict is ClusterVerdict.Unacceptable)
         assertEquals(listOf("m-1"), (verdict as ClusterVerdict.Unacceptable).badMemberIds)
     }
@@ -43,7 +43,7 @@ class ClusterTest {
     @Test
     fun `负权重落 Unacceptable`() {
         // 红点：负权重未兜底，加权平均口径断言红。
-        val verdict = ClusterProcessor.cluster(listOf(member("m-1", "蜀", 0f, 0f, weight = -1)), 1000L)
+        val verdict = ClusterProcessor.cluster(listOf(member("m-1", "蜀", 0f, 0f, weight = -1)), nowMs = 1000L)
         assertTrue(verdict is ClusterVerdict.Unacceptable)
         assertTrue((verdict as ClusterVerdict.Unacceptable).badMemberIds.contains("m-1"))
     }
@@ -51,7 +51,7 @@ class ClusterTest {
     @Test
     fun `NaN 坐标落 Unacceptable`() {
         // 红点：NaN 坐标进簇心会污染全团，必须拦在入口。
-        val verdict = ClusterProcessor.cluster(listOf(member("m-1", "蜀", Float.NaN, 0f)), 1000L)
+        val verdict = ClusterProcessor.cluster(listOf(member("m-1", "蜀", Float.NaN, 0f)), nowMs = 1000L)
         assertTrue(verdict is ClusterVerdict.Unacceptable)
     }
 

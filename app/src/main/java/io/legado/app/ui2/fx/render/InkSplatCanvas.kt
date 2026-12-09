@@ -11,6 +11,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import io.legado.app.help.config.AppConfig
 import io.legado.app.ui2.fx.budget.BudgetGuard
 import io.legado.app.ui2.fx.particle.ParticleEmitter
 import io.legado.app.ui2.skin.compose.LocalSkin
@@ -22,6 +23,10 @@ import io.legado.app.ui2.skin.spec.SkinSpec
  * - 颜色取 `LocalSkin.current.palette` 的 `particleInk` / `particleGold`，按生命周期进度插值，不硬编码；
  * - 当帧渲染粒数受 [guard.allowance] 限制，本组件不另写死循环上限；
  * - 物理步长用帧间隔 dt（秒）积分，与刷新率无关。
+ *
+ * R14 关粒子（[AppConfig.noParticle]）：开关收口在本画布这一处——关闭后不再向发射器
+ * 放开新粒子，当帧也不绘制任何粒子；在场残余继续由既有 [ParticleEmitter.step] 按寿命
+ * 自然收敛，不另造批量清空机制。
  *
  * @param emitter 粒子发射器，持有场上粒子与统计。
  * @param guard 预算守卫，提供当帧允许粒子数。
@@ -35,7 +40,12 @@ fun InkSplatCanvas(
     val spec: SkinSpec = LocalSkin.current
     val ink = Color(spec.palette.particleInk)
     val gold = Color(spec.palette.particleGold)
+    val particlesDisabled = AppConfig.noParticle
     var lastNanos by remember { mutableStateOf<Long?>(null) }
+
+    LaunchedEffect(particlesDisabled) {
+        emitter.enabled = !particlesDisabled
+    }
 
     LaunchedEffect(Unit) {
         while (true) {
@@ -53,6 +63,7 @@ fun InkSplatCanvas(
     }
 
     Canvas(modifier) {
+        if (particlesDisabled) return@Canvas
         val allowance = guard.allowance()
         emitter.snapshot().take(allowance).forEach { p ->
             val t = p.progress()

@@ -177,8 +177,10 @@ class B3SettingModelsTest {
         assertEquals(PreferKey.enableMangaGray, gray.key)
         assertTrue(animated.landed)
         assertTrue(gray.landed)
-        assertNull(b3EInkOptions.first { it.title == "关粒子" }.key)
-        assertNull(b3EInkOptions.first { it.title == "关 3D" }.key)
+        assertEquals(PreferKey.noParticle, b3EInkOptions.first { it.title == "关粒子" }.key)
+        assertEquals(PreferKey.no3D, b3EInkOptions.first { it.title == "关 3D" }.key)
+        assertTrue(b3EInkOptions.first { it.title == "关粒子" }.landed)
+        assertTrue(b3EInkOptions.first { it.title == "关 3D" }.landed)
     }
 
     @Test

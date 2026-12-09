@@ -110,7 +110,7 @@ class CurveTest {
 
     @Test
     fun `guard clamps ease output outside unit range`() {
-        const val OVERSHOOT = 1.8
+        val OVERSHOOT = 1.8
         val over = object : FlipEase {
             override fun map(t: Double): Double = OVERSHOOT
             override fun slopeAt(t: Double): Double = 0.0

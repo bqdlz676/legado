@@ -16,8 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
-import io.legado.app.ui2.reading.state.Empty
-import io.legado.app.ui2.reading.state.Error
+import io.legado.app.ui2.reading.state.ReadingUiState.Empty
+import io.legado.app.ui2.reading.state.ReadingUiState.Error
 import io.legado.app.ui2.reading.state.ReadingEvent
 import io.legado.app.ui2.reading.state.ReadingUiState
 import io.legado.app.ui2.skin.compose.LocalSkin

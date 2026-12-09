@@ -2,9 +2,9 @@ package io.legado.app.ui2.reading.skeleton
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
-import io.legado.app.ui2.reading.state.Empty
+import io.legado.app.ui2.reading.state.ReadingUiState.Empty
 import io.legado.app.ui2.reading.state.EmptyReason
-import io.legado.app.ui2.reading.state.Error
+import io.legado.app.ui2.reading.state.ReadingUiState.Error
 import io.legado.app.ui2.reading.state.ReadingUiState
 import io.legado.app.ui2.reading.state.emptyHint
 import io.legado.app.ui2.reading.view.ReadingScreen

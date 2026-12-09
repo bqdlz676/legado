@@ -214,14 +214,13 @@ fun b3PickLaterTimestamp(localTs: Long, backupTs: Long): Long =
 
 /**
  * 墨水屏单项描述。[key] 为既有偏好键；[landed] = 本页已有对应开关行。
- * 关粒子 / 关 3D 无既有偏好键，待地图 / 沙盘批次落键位后补开关行。
  */
 data class B3EInkOption(val title: String, val key: String?, val landed: Boolean)
 
 /** R14 四项口径，顺序与规格切片-05:39 一致。 */
 val b3EInkOptions: List<B3EInkOption> = listOf(
     B3EInkOption("关动画", PreferKey.noAnimScrollPage, true),
-    B3EInkOption("关粒子", null, false),
-    B3EInkOption("关 3D", null, false),
+    B3EInkOption("关粒子", PreferKey.noParticle, true),
+    B3EInkOption("关 3D", PreferKey.no3D, true),
     B3EInkOption("黑白灰配色", PreferKey.enableMangaGray, true),
 )

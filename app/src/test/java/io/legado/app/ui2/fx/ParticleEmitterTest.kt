@@ -125,4 +125,36 @@ class ParticleEmitterTest {
         e.burst(0f, 0f, 0, seed = 47)
         assertFalse(e.liveCount() > 0)
     }
+
+    @Test
+    fun `enabled defaults to standard on`() {
+        assertTrue(emitter().enabled)
+    }
+
+    @Test
+    fun `disabled emitter emits no new particles and counts nothing`() {
+        val e = emitter()
+        e.enabled = false
+        e.burst(100f, 100f, 10, seed = 53)
+        assertEquals(0, e.liveCount())
+        assertEquals(0, e.stats.snapshot().first)
+    }
+
+    @Test
+    fun `residual drains naturally while disabled`() {
+        val e = emitter().apply { burst(100f, 100f, 4, seed = 55) }
+        e.enabled = false
+        repeat(200) { e.step(0.05f) }
+        assertEquals(0, e.liveCount())
+    }
+
+    @Test
+    fun `re-enabling emitter resumes emission`() {
+        val e = emitter()
+        e.enabled = false
+        e.burst(100f, 100f, 10, seed = 59)
+        e.enabled = true
+        e.burst(100f, 100f, 6, seed = 61)
+        assertEquals(6, e.liveCount())
+    }
 }

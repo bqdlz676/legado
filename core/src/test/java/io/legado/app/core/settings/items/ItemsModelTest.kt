@@ -60,7 +60,7 @@ class ItemsModelTest {
     }
 
     @Test
-    fun `path 拼接为 group.name`() {
+    fun `path 拼接为 group_name`() {
         assertEquals("reader.fontScale", boolKey("fontScale").path)
     }
 

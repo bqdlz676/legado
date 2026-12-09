@@ -4,8 +4,8 @@ import io.legado.app.core.library.model.BookMeta
 import io.legado.app.core.library.model.BookSourceRef
 import io.legado.app.core.library.model.BookStatus
 import io.legado.app.core.library.model.ChapterMeta
-import io.legado.app.core.library.validate.BrokenLinkDetector
-import io.legado.app.core.library.validate.DuplicateFinder
+import io.legado.app.core.library.validate.detectBroken
+import io.legado.app.core.library.validate.findDuplicates
 import io.legado.app.core.library.validate.SourceVerdict
 import io.legado.app.core.library.validate.validate
 import org.junit.Assert.assertEquals
@@ -146,7 +146,7 @@ class LibraryValidateTest {
             book(id = "b1", title = "Dream", author = "Xueqin"),
             book(id = "b2", title = "dream", author = "xueqin"),
         )
-        val dup = DuplicateFinder.findDuplicates(books)
+        val dup = findDuplicates(books)
         assertEquals(1, dup.size)
         assertEquals(listOf("b1", "b2"), dup.values.first())
     }
@@ -158,7 +158,7 @@ class LibraryValidateTest {
             book(id = "b1", title = "ＡＢＣ", author = "曹"),
             book(id = "b2", title = "ABC", author = "曹"),
         )
-        assertEquals(1, DuplicateFinder.findDuplicates(books).size)
+        assertEquals(1, findDuplicates(books).size)
     }
 
     @Test
@@ -168,7 +168,7 @@ class LibraryValidateTest {
             book(id = "b1", title = " 冬 梅 ", author = "鲁"),
             book(id = "b2", title = "冬梅", author = "鲁"),
         )
-        assertEquals(1, DuplicateFinder.findDuplicates(books).size)
+        assertEquals(1, findDuplicates(books).size)
     }
 
     @Test
@@ -177,7 +177,7 @@ class LibraryValidateTest {
             book(id = "b1", title = "甲", author = "作者A"),
             book(id = "b2", title = "乙", author = "作者B"),
         )
-        assertTrue(DuplicateFinder.findDuplicates(books).isEmpty())
+        assertTrue(findDuplicates(books).isEmpty())
     }
 
     // ---------- 断链三判 ----------
@@ -185,7 +185,7 @@ class LibraryValidateTest {
     @Test
     fun `无章节条目判为断链`() {
         val books = listOf(book(id = "b1"))
-        assertEquals(listOf("b1"), BrokenLinkDetector.detectBroken(books, emptyMap()))
+        assertEquals(listOf("b1"), detectBroken(books, emptyMap()))
     }
 
     @Test
@@ -194,21 +194,21 @@ class LibraryValidateTest {
         val chaps = mapOf(
             "b1" to listOf(ChapterMeta(0, "  ", "u1", 0), ChapterMeta(1, "", "u2", 0)),
         )
-        assertEquals(listOf("b1"), BrokenLinkDetector.detectBroken(books, chaps))
+        assertEquals(listOf("b1"), detectBroken(books, chaps))
     }
 
     @Test
     fun `来源为空判为断链`() {
         val books = listOf(book(id = "b1", source = ""))
         val chaps = mapOf("b1" to listOf(ChapterMeta(0, "第一章", "u1", 10)))
-        assertEquals(listOf("b1"), BrokenLinkDetector.detectBroken(books, chaps))
+        assertEquals(listOf("b1"), detectBroken(books, chaps))
     }
 
     @Test
     fun `章节齐全且来源正常不断链`() {
         val books = listOf(book(id = "b1"))
         val chaps = mapOf("b1" to listOf(ChapterMeta(0, "第一章", "u1", 10)))
-        assertTrue(BrokenLinkDetector.detectBroken(books, chaps).isEmpty())
+        assertTrue(detectBroken(books, chaps).isEmpty())
     }
 
     @Test
@@ -216,6 +216,6 @@ class LibraryValidateTest {
         // 红点：输出依赖入参或哈希迭代序，两次顺序不等。
         val books = listOf(book(id = "z9"), book(id = "a1"), book(id = "m4"))
         val chaps = emptyMap<String, List<ChapterMeta>>()
-        assertEquals(listOf("a1", "m4", "z9"), BrokenLinkDetector.detectBroken(books, chaps))
+        assertEquals(listOf("a1", "m4", "z9"), detectBroken(books, chaps))
     }
 }

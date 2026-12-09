@@ -1,9 +1,9 @@
 package io.legado.app.core.audio.ttsplan
 
 import io.legado.app.core.audio.ttsplan.prosody.ProsodyCurvePlanner
+import io.legado.app.core.audio.ttsplan.prosody.ProsodyCurvePlanner.ProsodyVerdict
 import io.legado.app.core.audio.ttsplan.prosody.ProsodyInheritance
 import io.legado.app.core.audio.ttsplan.prosody.ProsodyRequest
-import io.legado.app.core.audio.ttsplan.prosody.ProsodyVerdict
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

@@ -1,6 +1,7 @@
 package io.legado.app.core.pageflip
 
 import io.legado.app.core.pageflip.fold.FoldCorner
+import io.legado.app.core.pageflip.fold.EdgeVerdict
 import io.legado.app.core.pageflip.fold.FoldEdgeTopology
 import io.legado.app.core.pageflip.fold.FoldPolygon
 import io.legado.app.core.pageflip.fold.FoldRadius
@@ -87,7 +88,7 @@ class FoldTest {
     fun `generated outline is non crossing`() {
         FoldCorner.values().forEach { corner ->
             val outline = FoldPolygon.outline(100.0, 200.0, corner, 20.0)
-            assertEquals(FoldEdgeTopology.EdgeVerdict.NON_CROSSING, FoldEdgeTopology.checkOutline(outline))
+            assertEquals(EdgeVerdict.NON_CROSSING, FoldEdgeTopology.checkOutline(outline))
         }
     }
 
@@ -95,28 +96,28 @@ class FoldTest {
     fun `crossing chains are detected`() {
         val top = listOf(FoldVertex(0.0, 5.0), FoldVertex(10.0, 5.0))
         val bottom = listOf(FoldVertex(0.0, 1.0), FoldVertex(10.0, 1.0))
-        assertEquals(FoldEdgeTopology.EdgeVerdict.CROSSING, FoldEdgeTopology.checkChains(top, bottom))
+        assertEquals(EdgeVerdict.CROSSING, FoldEdgeTopology.checkChains(top, bottom))
     }
 
     @Test
     fun `valid parallel chains stay non crossing`() {
         val top = listOf(FoldVertex(0.0, 0.0), FoldVertex(10.0, 0.0))
         val bottom = listOf(FoldVertex(0.0, 8.0), FoldVertex(10.0, 8.0))
-        assertEquals(FoldEdgeTopology.EdgeVerdict.NON_CROSSING, FoldEdgeTopology.checkChains(top, bottom))
+        assertEquals(EdgeVerdict.NON_CROSSING, FoldEdgeTopology.checkChains(top, bottom))
     }
 
     @Test
     fun `degenerate chain is invalid`() {
         val single = listOf(FoldVertex(0.0, 0.0))
         val bottom = listOf(FoldVertex(0.0, 8.0), FoldVertex(10.0, 8.0))
-        assertEquals(FoldEdgeTopology.EdgeVerdict.INVALID, FoldEdgeTopology.checkChains(single, bottom))
+        assertEquals(EdgeVerdict.INVALID, FoldEdgeTopology.checkChains(single, bottom))
     }
 
     @Test
     fun `x reversal chain is invalid`() {
         val top = listOf(FoldVertex(0.0, 0.0), FoldVertex(10.0, 0.0), FoldVertex(4.0, 0.0))
         val bottom = listOf(FoldVertex(0.0, 8.0), FoldVertex(10.0, 8.0), FoldVertex(4.0, 8.0))
-        assertEquals(FoldEdgeTopology.EdgeVerdict.INVALID, FoldEdgeTopology.checkChains(top, bottom))
+        assertEquals(EdgeVerdict.INVALID, FoldEdgeTopology.checkChains(top, bottom))
     }
 
     @Test

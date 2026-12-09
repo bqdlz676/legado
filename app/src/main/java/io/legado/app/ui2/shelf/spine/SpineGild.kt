@@ -11,7 +11,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Stroke
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.legado.app.ui2.skin.compose.LocalSkin
@@ -25,6 +25,7 @@ import io.legado.app.ui2.skin.spec.SkinSpec
  * 描边取 [SkinPalette.gold3]，辉光取 [SkinPalette.glowWarm]；[enabled] 为 false 时
  * 只保留描边、关闭发光（降级不空白，书名轮廓仍在）。色值全部来自色板，不硬编码。
  */
+@Composable
 fun Modifier.spineGild(
     spec: SkinSpec = LocalSkin.current,
     enabled: Boolean = true,
@@ -62,9 +63,10 @@ private fun DemoSpine(skin: SkinSpec) {
                 .spineGild(enabled = true),
             contentAlignment = Alignment.Center,
         ) {
+            val textColor = Color(LocalSkin.current.palette.textPrimary)
             BasicText(
                 text = "书名",
-                color = Color(LocalSkin.current.palette.textPrimary),
+                color = { textColor },
             )
         }
     }

@@ -88,7 +88,7 @@ fun SourceDetailSheet(
                         style = TextStyle(color = Color(spec.palette.textSecondary), fontSize = 14.sp),
                     )
                     Row(
-                        Arrangement.spacedBy(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         TestButton(onClick = { onTest(source) })
