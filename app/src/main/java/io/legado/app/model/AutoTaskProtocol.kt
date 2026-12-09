@@ -1,6 +1,7 @@
 package io.legado.app.model
 
 import android.content.Context
+import android.net.ConnectivityManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import io.legado.app.R
@@ -10,21 +11,32 @@ import io.legado.app.constant.NotificationId
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookChapter
+import io.legado.app.data.entities.SearchBook
 import io.legado.app.help.book.BookHelp
 import io.legado.app.help.book.isLocal
 import io.legado.app.help.book.update
 import io.legado.app.model.jsSource.JsSourceEngine
 import io.legado.app.model.localBook.LocalBook
+import io.legado.app.model.webBook.SearchModel
 import io.legado.app.model.webBook.WebBook
+import io.legado.app.ui.autoTask.ink.DEFAULT_SHELF_LIMIT
+import io.legado.app.ui.autoTask.ink.InkFindPrefs
+import io.legado.app.ui.book.search.SearchScope
 import io.legado.app.utils.GSON
+import io.legado.app.utils.NetworkUtils
 import io.legado.app.utils.fromJsonArray
 import io.legado.app.utils.fromJsonObject
+import io.legado.app.utils.getPrefInt
 import io.legado.app.utils.isJsonArray
 import io.legado.app.utils.isJsonObject
 import io.legado.app.utils.isTrue
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withTimeout
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -34,6 +46,9 @@ object AutoTaskProtocol {
 
     internal const val MAX_NOTIFICATION_TITLE_LENGTH = 200
     internal const val MAX_NOTIFICATION_CONTENT_LENGTH = 4_000
+
+    /** 后台一轮找书的整体等待上限：单书源已有 30s 超时，这里兜底整轮，避免后台任务无限挂起。 */
+    internal const val FIND_BOOK_TIMEOUT_MS = 120_000L
 
     suspend fun handle(
         result: Any?,
@@ -48,6 +63,8 @@ object AutoTaskProtocol {
             val summary = when (actionType(action)) {
                 "refreshtoc" -> handleRefreshToc(action, context)
                 "notify" -> handleNotify(action, context, taskName)
+                // findBook：后台一轮自动找书，复用界面侧 SearchModel + SearchScope 搜书内核。
+                "findBook" -> handleFindBook(action, context)
                 else -> error("Unsupported automatic task action")
             }
             currentCoroutineContext().ensureActive()
@@ -82,7 +99,7 @@ object AutoTaskProtocol {
 
     internal fun actionType(action: Map<String, Any?>): String {
         val type = string(action, "type")?.lowercase(Locale.ROOT).orEmpty()
-        require(type == "notify" || type == "refreshtoc") {
+        require(type == "notify" || type == "refreshtoc" || type == "findBook") {
             "Unsupported automatic task action: $type"
         }
         return type
@@ -150,6 +167,92 @@ object AutoTaskProtocol {
             if (notified) append(", notified")
             if (cached > 0) append(", cached ").append(cached)
         }
+    }
+
+    /**
+     * findBook：后台触发一轮自动找书。
+     *
+     * 搜书内核直接复用界面侧同一套 [SearchModel] + [SearchScope]（分组空串=全部启用源），
+     * 不另写搜索实现；落架规则交 [AutoTaskBookShelf.shelf]，与壳页手动轮次同一套去重 / 封顶口径。
+     */
+    private suspend fun handleFindBook(
+        action: Map<String, Any?>,
+        context: Context
+    ): String {
+        // 配置口径：动作字段（内置任务固化快照）优先，缺省回落壳偏好；与界面侧一轮找书同源。
+        val keyword = string(action, "keyword").orEmpty()
+        val sourceGroup = string(action, "sourceGroup").orEmpty()
+        val wifiOnly = boolean(action, "wifiOnly", false)
+        val autoShelf = boolean(action, "autoShelf", true)
+        val limit = integer(action, "shelfLimit")
+            ?: context.getPrefInt(InkFindPrefs.PREF_SHELF_LIMIT, DEFAULT_SHELF_LIMIT)
+
+        // 兜底拦截：空关键词 / 离线 / 仅 Wi-Fi 被拦都不记失败，本轮跳过并给可读摘要。
+        if (keyword.isBlank()) return "findBook: 未设置关键词，本轮跳过"
+        if (!NetworkUtils.isAvailable()) return "findBook: 离线，本轮跳过"
+        if (wifiOnly && !isWifiOrEthernet(context)) return "findBook: 仅 Wi-Fi 约束，本轮跳过"
+
+        val scope = CoroutineScope(currentCoroutineContext())
+        val finishDeferred = CompletableDeferred<List<SearchBook>>()
+        var results: List<SearchBook> = emptyList()
+        val callback = object : SearchModel.CallBack {
+            override fun getSearchScope(): SearchScope =
+                SearchScope(sourceGroup.split(",").filter { it.isNotBlank() })
+
+            override fun onSearchStart() = Unit
+
+            override fun onSearchProgress(searched: Int, total: Int) = Unit
+
+            override fun onSearchSuccess(searchBooks: List<SearchBook>) {
+                // SearchModel 内部已按书源去重合并，回调列表即最新全量，逐批覆盖即可。
+                results = searchBooks
+            }
+
+            override fun onSearchFinish(isEmpty: Boolean, hasMore: Boolean) {
+                if (!finishDeferred.isCompleted) finishDeferred.complete(results)
+            }
+
+            override fun onSearchCancel(exception: Throwable?) {
+                if (!finishDeferred.isCompleted) finishDeferred.complete(results)
+            }
+        }
+        val model = SearchModel(scope, callback)
+        return try {
+            val found = try {
+                withTimeout(FIND_BOOK_TIMEOUT_MS) {
+                    model.search(System.currentTimeMillis(), keyword)
+                    finishDeferred.await()
+                }
+            } catch (error: TimeoutCancellationException) {
+                // 整轮超时只结束本轮，不按协程取消向上抛，避免拖垮同批其他任务。
+                return "findBook: 本轮找书超时"
+            } catch (error: Throwable) {
+                // 其余协程取消照常向上抛；非取消异常只结束本轮。
+                error.autoTaskCancellation()?.let { throw it }
+                return "findBook: 本轮找书超时"
+            }
+            if (found.isEmpty()) return "findBook: 本轮未找到匹配书目"
+            val shelfResult = if (autoShelf) AutoTaskBookShelf.shelf(found, limit) else null
+            buildString {
+                append("找到 ").append(found.size).append(" 本")
+                if (shelfResult != null) {
+                    append("，入架 ").append(shelfResult.added)
+                    if (shelfResult.skipped > 0) append("，跳过 ").append(shelfResult.skipped)
+                }
+            }
+        } finally {
+            model.close()
+        }
+    }
+
+    /** Wi-Fi / 以太网判定；系统能力取不到时保守按非 Wi-Fi 处理，交给仅 Wi-Fi 拦截兜底。 */
+    private fun isWifiOrEthernet(context: Context): Boolean {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+            ?: return false
+        val network = cm.activeNetwork ?: return false
+        val caps = cm.getNetworkCapabilities(network) ?: return false
+        return caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
     }
 
     private suspend fun cacheNewChapters(book: Book, chapters: List<BookChapter>): Int {
