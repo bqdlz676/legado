@@ -16,6 +16,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import io.legado.app.ui.card.SettingRowCard
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.config.backuptool.BackupToolPanelHost
+import io.legado.app.ui.config.backuptool.BackupToolRoute
+import io.legado.app.ui.config.diag.DiagnosticPanelHost
+import io.legado.app.ui.config.diag.DiagnosticPanelRoute
+import io.legado.app.ui.config.readercore.ReaderCorePanelHost
+import io.legado.app.ui.config.readercore.ReaderCorePanelRoute
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.contract.ComponentVisualState
 import io.legado.app.ui.config.settings.ConfirmSheet
@@ -26,9 +32,6 @@ import io.legado.app.ui.config.settings.NumberPickerSheet
 import io.legado.app.ui.config.settings.SheetExitHost
 import io.legado.app.ui.config.settings.TextEditSheet
 import io.legado.app.ui.config.settings.rememberSheetExitController
-import io.legado.app.ui.config.inspector.ContrastCheckSheet
-import io.legado.app.ui.config.inspector.DimmaskPreviewSheet
-import io.legado.app.ui.config.inspector.FontsizeLadderSheet
 import io.legado.app.utils.putPrefBoolean
 
 /**
@@ -62,17 +65,16 @@ fun B3SettingScreen(
     var numberTarget by remember { mutableStateOf<B3SheetTarget.Number?>(null) }
     var listTarget by remember { mutableStateOf<B3SheetTarget.ListPick?>(null) }
     var confirmTarget by remember { mutableStateOf<B3SheetTarget.Confirm?>(null) }
-    // 皮肤主题 / 视觉自检三槽位：对比度自检、夜间遮罩预览、字号分级预览，各持独立离场控制器。
-    var contrastTarget by remember { mutableStateOf<B3SheetTarget.ContrastCheck?>(null) }
-    var dimmaskTarget by remember { mutableStateOf<B3SheetTarget.DimmaskPreview?>(null) }
-    var fontsizeTarget by remember { mutableStateOf<B3SheetTarget.FontsizeLadder?>(null) }
+    // 阅读核心面板槽位：注册行点击后挂起对应 core Host 面板，返回清槽位。
+    var panelRoute by remember { mutableStateOf<ReaderCorePanelRoute?>(null) }
+    // 备份与导入工具面板槽位：注册行点击后挂起对应 core Host 面板，返回清槽位。
+    var backupToolRoute by remember { mutableStateOf<BackupToolRoute?>(null) }
+    // 诊断面板槽位：注册行点击后挂起对应只读 core Host 诊断面板，返回清槽位。
+    var diagRoute by remember { mutableStateOf<DiagnosticPanelRoute?>(null) }
     val textExit = rememberSheetExitController()
     val numberExit = rememberSheetExitController()
     val listExit = rememberSheetExitController()
     val confirmExit = rememberSheetExitController()
-    val contrastExit = rememberSheetExitController()
-    val dimmaskExit = rememberSheetExitController()
-    val fontsizeExit = rememberSheetExitController()
 
     val groups = b3SettingGroups(
         actions = actions,
@@ -101,20 +103,11 @@ fun B3SettingScreen(
                     confirmTarget = target
                     confirmExit.open()
                 }
-                is B3SheetTarget.ContrastCheck -> if (contrastExit.canOpen) {
-                    contrastTarget = target
-                    contrastExit.open()
-                }
-                is B3SheetTarget.DimmaskPreview -> if (dimmaskExit.canOpen) {
-                    dimmaskTarget = target
-                    dimmaskExit.open()
-                }
-                is B3SheetTarget.FontsizeLadder -> if (fontsizeExit.canOpen) {
-                    fontsizeTarget = target
-                    fontsizeExit.open()
-                }
             }
         },
+        openPanel = { route -> panelRoute = route },
+        openBackupTool = { route -> backupToolRoute = route },
+        openDiagPanel = { route -> diagRoute = route },
     )
     val visibleGroups = filterB3Groups(groups, query)
     val searching = query.trim().isNotEmpty()
@@ -215,29 +208,20 @@ fun B3SettingScreen(
             )
         }
     }
-    contrastTarget?.let {
-        SheetExitHost(contrastExit, onFinished = { contrastTarget = null }) {
-            ContrastCheckSheet(
-                visible = contrastExit.visible,
-                onDismiss = { contrastExit.beginExit() },
-            )
-        }
+
+    // 阅读核心面板：注册行点击后挂起；返回清槽位回到设置列表。
+    panelRoute?.let { route ->
+        ReaderCorePanelHost(route = route, onBack = { panelRoute = null })
     }
-    dimmaskTarget?.let {
-        SheetExitHost(dimmaskExit, onFinished = { dimmaskTarget = null }) {
-            DimmaskPreviewSheet(
-                visible = dimmaskExit.visible,
-                onDismiss = { dimmaskExit.beginExit() },
-            )
-        }
+
+    // 备份与导入工具面板：注册行点击后挂起；返回清槽位回到设置列表。
+    backupToolRoute?.let { route ->
+        BackupToolPanelHost(route = route, onBack = { backupToolRoute = null })
     }
-    fontsizeTarget?.let {
-        SheetExitHost(fontsizeExit, onFinished = { fontsizeTarget = null }) {
-            FontsizeLadderSheet(
-                visible = fontsizeExit.visible,
-                onDismiss = { fontsizeExit.beginExit() },
-            )
-        }
+
+    // 诊断面板：注册行点击后挂起；返回清槽位回到设置列表。
+    diagRoute?.let { route ->
+        DiagnosticPanelHost(route = route, onBack = { diagRoute = null })
     }
 }
 
@@ -271,6 +255,30 @@ private fun B3RowCard(
             showDivider = showDivider,
         )
 
+        is B3PanelRow -> SettingRowCard(
+            title = row.title,
+            value = row.summary,
+            showArrow = true,
+            onClick = row.onClick,
+            showDivider = showDivider,
+        )
+
+        is B3BackupToolRow -> SettingRowCard(
+            title = row.title,
+            value = row.summary,
+            showArrow = true,
+            onClick = row.onClick,
+            showDivider = showDivider,
+        )
+
+        is B3DiagPanelRow -> SettingRowCard(
+            title = row.title,
+            value = row.summary,
+            showArrow = true,
+            onClick = row.onClick,
+            showDivider = showDivider,
+        )
+
         is B3InfoRow -> SettingRowCard(
             title = row.title,
             value = row.summary,
@@ -283,5 +291,8 @@ private fun B3RowCard(
 private fun rowKey(row: B3Row, fallback: Int): String = when (row) {
     is B3SwitchRow -> "sw-${row.key}"
     is B3ValueRow -> "val-${row.title}"
+    is B3PanelRow -> "panel-${row.route.id}"
+    is B3BackupToolRow -> "tool-${row.route.id}"
+    is B3DiagPanelRow -> "diag-${row.route.id}"
     is B3InfoRow -> "info-${row.title}"
 }.takeIf { it.isNotBlank() } ?: "row-$fallback"
