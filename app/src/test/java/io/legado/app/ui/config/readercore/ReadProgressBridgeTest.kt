@@ -25,11 +25,11 @@ class ReadProgressBridgeTest {
     fun `app chapter progress matches legacy book formula`() {
         val bridge = ReadProgressBridge()
         // Book(11, index 5) → 5/10 = 0.5f
-        assertEquals(0.5f, bridge.appChapterProgress(5, 11, 0), 1e-6f)
+        assertEquals(0.5f, requireNotNull(bridge.appChapterProgress(5, 11, 0)), 1e-6f)
         // 越界章序夹到末章 → 1f
-        assertEquals(1f, bridge.appChapterProgress(20, 10, 0), 1e-6f)
+        assertEquals(1f, requireNotNull(bridge.appChapterProgress(20, 10, 0)), 1e-6f)
         // 单章已起读 → 1f
-        assertEquals(1f, bridge.appChapterProgress(0, 1, 1), 1e-6f)
+        assertEquals(1f, requireNotNull(bridge.appChapterProgress(0, 1, 1)), 1e-6f)
         // 未起读 → null
         assertNull(bridge.appChapterProgress(0, 20, 0))
         // 总章数缺失 → null

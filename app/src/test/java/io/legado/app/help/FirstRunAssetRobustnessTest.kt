@@ -146,7 +146,7 @@ class FirstRunAssetRobustnessTest {
         val openPresent: InputStream = requireNotNull(
             ExternalAssetResolver.openInRoot(root, "books/existing.txt") { null },
         ) { "外置存在的条目应可读" }
-        openPresent.use { input -> assertEquals("离线正文", input.readText()) }
+        openPresent.use { input -> assertEquals("离线正文", String(input.readAllBytes(), Charsets.UTF_8)) }
 
         assertNull(ExternalAssetResolver.openInRoot(root, "books/missing.txt") { null })
         assertTrue(ExternalAssetResolver.existsInRoot(root, "books/existing.txt") { false })

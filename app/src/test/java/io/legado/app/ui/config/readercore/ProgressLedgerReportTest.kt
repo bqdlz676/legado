@@ -53,7 +53,7 @@ class ProgressLedgerReportTest {
         // core 进度 = (1*10 + 3) / 20 = 0.65。
         assertEquals(0.65f, bridge.snapshot().percent, 1e-4f)
         // app 章进度公式：总章数 2，末章已起读 → 1f。
-        assertEquals(1f, bridge.appChapterProgress(1, 2, 3), 1e-4f)
+        assertEquals(1f, requireNotNull(bridge.appChapterProgress(1, 2, 3)), 1e-4f)
         assertTrue((bridge.stats().snapshot()["successCount"] ?: 0) >= 1)
     }
 
@@ -66,7 +66,7 @@ class ProgressLedgerReportTest {
         assertTrue(bridge.snapshot().percent < 1f)
         assertEquals(0.95f, bridge.snapshot().percent, 1e-4f)
         // app 展示口径：末章读完记 1f。
-        assertEquals(1f, bridge.appChapterProgress(1, 2, 9), 1e-4f)
+        assertEquals(1f, requireNotNull(bridge.appChapterProgress(1, 2, 9)), 1e-4f)
     }
 
     @Test
