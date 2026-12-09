@@ -30,7 +30,12 @@ import io.legado.app.ui.main.MainFragmentInterface
 import io.legado.app.ui.map.globe.host.GlobeActivity
 import io.legado.app.ui.map.inspect.AstroInspectHostActivity
 import io.legado.app.ui.map.inspect.AstroInspectTarget
+import io.legado.app.ui.map.chronicle.ChronicleHostActivity
+import io.legado.app.ui.map.chronicle.ChronicleTarget
+import io.legado.app.ui.map.projroute.ProjRouteHostActivity
+import io.legado.app.ui.map.projroute.ProjRouteTarget
 import io.legado.app.ui.replace.ReplaceRuleActivity
+import io.legado.app.ui.skin.spec.SpecBookHostActivity
 import io.legado.app.utils.getPrefBoolean
 import io.legado.app.utils.putPrefBoolean
 import io.legado.app.utils.showHelp
@@ -68,6 +73,16 @@ class MyInkFragment() : BaseFragment(R.layout.fragment_my_ink), MainFragmentInte
     /** 星图天象对照面板统一启动口：Intent 仅由 [AstroInspectHostActivity.launchIntent] 构造，不自拼 extra。 */
     private fun launchAstroInspect(target: AstroInspectTarget) {
         startActivity(AstroInspectHostActivity.launchIntent(ctx, target))
+    }
+
+    /** 天象 / 谶兆编年查阅器启动口：面板目标经 [ChronicleRouter] 裁决，Intent 仅由 launchIntent 构造。 */
+    private fun launchChronicle(target: ChronicleTarget) {
+        startActivity(ChronicleHostActivity.launchIntent(ctx, target))
+    }
+
+    /** 地图投影 / 巡游路径查看器启动口：面板目标经 [ProjRouteRouter] 裁决，Intent 仅由 launchIntent 构造。 */
+    private fun launchProjRoute(target: ProjRouteTarget) {
+        startActivity(ProjRouteHostActivity.launchIntent(ctx, target))
     }
 
     private fun openConfig(tag: String) {
@@ -109,10 +124,30 @@ class MyInkFragment() : BaseFragment(R.layout.fragment_my_ink), MainFragmentInte
         rows += Row(Row.NAV, "战功榜", "BattlerankHost · 加权排序对照", R.drawable.ic_cfg_other) {
             launchAstroInspect(AstroInspectTarget.RANK)
         }
+        // 星图天象 / 战役域只读对照展览：编年事件与谶兆异象挂 ChronoscanHost / OmenreadHost，
+        // 投影换算与巡游路径挂 MercprojHost / MapRouteHost；只做参数收集与 core 快照展示，
+        // 不替换既有地球仪渲染与战役结算口径。
+        rows += Row(Row.NAV, "编年事件查阅", "ChronoscanHost · 按年排布时间轴", R.drawable.ic_cfg_other) {
+            launchChronicle(ChronicleTarget.CHRONICLE)
+        }
+        rows += Row(Row.NAV, "谶兆异象查阅", "OmenreadHost · 征兆词命中判定", R.drawable.ic_cfg_other) {
+            launchChronicle(ChronicleTarget.OMEN)
+        }
+        rows += Row(Row.NAV, "投影换算", "MercprojHost · 经纬 ↔ 世界像素", R.drawable.ic_cfg_other) {
+            launchProjRoute(ProjRouteTarget.PROJ)
+        }
+        rows += Row(Row.NAV, "巡游路径", "MapRouteHost · 航点成线与游标", R.drawable.ic_cfg_other) {
+            launchProjRoute(ProjRouteTarget.ROUTE)
+        }
 
         rows += Row(Row.HEAD, "外 观")
         rows += Row(Row.VALUE, "主题模式", "日间 / 夜间 / 跟随系统", R.drawable.ic_cfg_theme, "", "跟随系统") {
             openConfig(ConfigTag.THEME_CONFIG)
+        }
+        // 装帧规格：core 皮肤装饰几何 Host 只读对照展览（回纹 / 烫银 / 装订 / 拱架 / 托架倾角），
+        // 快照经 SpecBookBridge 调 core，不替换既有皮肤渲染口径。
+        rows += Row(Row.NAV, "装帧规格", "回纹 / 烫银 / 装订 / 拱架构造规格对照", R.drawable.ic_cfg_other) {
+            open(SpecBookHostActivity::class.java)
         }
         // Q-280：旧关于页拆除后，崩溃日志 / 三份合规文档迁移至「其他设置」分区，由此入口可达。
         rows += Row(Row.NAV, "其他设置", "崩溃日志、隐私协议与更多选项", R.drawable.ic_settings) {

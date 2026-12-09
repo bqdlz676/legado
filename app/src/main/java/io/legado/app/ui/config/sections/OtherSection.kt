@@ -10,6 +10,7 @@ import io.legado.app.R
 import io.legado.app.constant.PreferKey
 import io.legado.app.help.config.AppConfig
 import io.legado.app.ui.about.CrashLogsDialog
+import io.legado.app.ui.config.preview.A11yCheckPreviewSheet
 import io.legado.app.ui.config.preview.AudioResumeBookmarkPreviewSheet
 import io.legado.app.ui.config.preview.AudiofadePreviewSheet
 import io.legado.app.ui.config.preview.DictionaryPopupPreviewSheet
@@ -19,6 +20,7 @@ import io.legado.app.ui.config.preview.RecallPreviewSheet
 import io.legado.app.ui.config.preview.ShelfArrangePreviewSheet
 import io.legado.app.ui.config.preview.ShelfGridSpecPreviewSheet
 import io.legado.app.ui.config.preview.SourceHealthScorePreviewSheet
+import io.legado.app.ui.config.preview.PermPlanPreviewSheet
 import io.legado.app.ui.config.preview.TtsqueuePreviewSheet
 import io.legado.app.ui.config.preview.TtsvoicePreviewSheet
 import io.legado.app.ui.config.settings.ListRow
@@ -57,6 +59,11 @@ fun OtherSection(actions: SectionActions) {
     // core 音频与朗读域只读查看面板槽位（查看型入口，不接既有朗读 / 播放链路）。
     val audioPreviewExit = rememberSheetExitController()
     var audioPreviewTarget by remember { mutableStateOf<AudioPreviewTarget?>(null) }
+    // core 无障碍域只读查看面板槽位：适配检查 / 申请计划（查看型入口，不接既有无障碍 / 权限链路）。
+    val a11yPreviewExit = rememberSheetExitController()
+    var a11yPreviewTarget by remember { mutableStateOf<A11yPreviewTarget?>(null) }
+    val permPlanPreviewExit = rememberSheetExitController()
+    var permPlanPreviewTarget by remember { mutableStateOf<PermPlanPreviewTarget?>(null) }
 
     // 文本编辑弹层目标（回调回写型；与 BackupSection 按偏好键回写的 PrefTextTarget 包内唯一名，避免同名 Redeclaration）
     var textTarget by remember { mutableStateOf<TextEditTarget?>(null) }
@@ -297,6 +304,20 @@ fun OtherSection(actions: SectionActions) {
                         audioPreviewExit.open()
                     }
                 },
+                // core 无障碍域：字号 / 行距 / 对比度 / 控件触达适配判定与建议对照（只读面板，不改既有无障碍设置）。
+                ValueRow("无障碍适配检查", "core 字号行距对比度裁决、建议色与 48dp 触达校验对照") {
+                    if (a11yPreviewExit.canOpen) {
+                        a11yPreviewTarget = A11yPreviewTarget.Check
+                        a11yPreviewExit.open()
+                    }
+                },
+                // core 无障碍域：按场景推导的权限申请顺序 / 时机 / 理由对照（只读面板，不实际申请权限）。
+                ValueRow("权限申请计划", "core 时机档、本轮裁决、拒绝降级路径与申请顺序对照") {
+                    if (permPlanPreviewExit.canOpen) {
+                        permPlanPreviewTarget = PermPlanPreviewTarget.Plan
+                        permPlanPreviewExit.open()
+                    }
+                },
                 // 迁移自旧关于页：三份合规文档（隐私协议 / 开源许可 / 免责声明，Q-280）。
                 ValueRow(stringRes(R.string.privacy_policy)) {
                     actions.showMdAsset(R.string.privacy_policy, "privacyPolicy.md")
@@ -394,6 +415,26 @@ fun OtherSection(actions: SectionActions) {
             }
         }
     }
+    a11yPreviewTarget?.let { target ->
+        SheetExitHost(a11yPreviewExit, onFinished = { a11yPreviewTarget = null }) {
+            when (target) {
+                A11yPreviewTarget.Check -> A11yCheckPreviewSheet(
+                    visible = a11yPreviewExit.visible,
+                    onDismiss = { a11yPreviewExit.beginExit() },
+                )
+            }
+        }
+    }
+    permPlanPreviewTarget?.let { target ->
+        SheetExitHost(permPlanPreviewExit, onFinished = { permPlanPreviewTarget = null }) {
+            when (target) {
+                PermPlanPreviewTarget.Plan -> PermPlanPreviewSheet(
+                    visible = permPlanPreviewExit.visible,
+                    onDismiss = { permPlanPreviewExit.beginExit() },
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -428,4 +469,18 @@ private enum class AudioPreviewTarget {
     Ttsqueue,
     Audiofade,
     ResumeBookmark,
+}
+
+/**
+ * core 无障碍域适配检查面板槽位标识；单面板专用离场控制器。
+ */
+private enum class A11yPreviewTarget {
+    Check,
+}
+
+/**
+ * core 无障碍域权限申请计划面板槽位标识；单面板专用离场控制器。
+ */
+private enum class PermPlanPreviewTarget {
+    Plan,
 }
