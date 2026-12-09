@@ -12,6 +12,8 @@ import io.legado.app.help.config.AppConfig
 import io.legado.app.ui.about.CrashLogsDialog
 import io.legado.app.ui.config.preview.DictionaryPopupPreviewSheet
 import io.legado.app.ui.config.preview.DictpickPreviewSheet
+import io.legado.app.ui.config.preview.FacetPreviewSheet
+import io.legado.app.ui.config.preview.RecallPreviewSheet
 import io.legado.app.ui.config.preview.TtsvoicePreviewSheet
 import io.legado.app.ui.config.settings.ListRow
 import io.legado.app.ui.config.settings.NumberPickerSheet
@@ -230,6 +232,20 @@ fun OtherSection(actions: SectionActions) {
                         previewExit.open()
                     }
                 },
+                // core 搜索与推荐域：多源召回排序对照（只读预览，不改既有搜索结果流）。
+                ValueRow(stringRes(R.string.recall_preview_title), stringRes(R.string.recall_preview_summary)) {
+                    if (previewExit.canOpen) {
+                        previewTarget = PreviewTarget.Recall
+                        previewExit.open()
+                    }
+                },
+                // core 搜索与推荐域：三档分面统计对照（只读预览，不改既有结果分组口径）。
+                ValueRow(stringRes(R.string.facet_preview_title), stringRes(R.string.facet_preview_summary)) {
+                    if (previewExit.canOpen) {
+                        previewTarget = PreviewTarget.Facet
+                        previewExit.open()
+                    }
+                },
                 // 迁移自旧关于页：三份合规文档（隐私协议 / 开源许可 / 免责声明，Q-280）。
                 ValueRow(stringRes(R.string.privacy_policy)) {
                     actions.showMdAsset(R.string.privacy_policy, "privacyPolicy.md")
@@ -286,6 +302,14 @@ fun OtherSection(actions: SectionActions) {
                     visible = previewExit.visible,
                     onDismiss = { previewExit.beginExit() },
                 )
+                PreviewTarget.Recall -> RecallPreviewSheet(
+                    visible = previewExit.visible,
+                    onDismiss = { previewExit.beginExit() },
+                )
+                PreviewTarget.Facet -> FacetPreviewSheet(
+                    visible = previewExit.visible,
+                    onDismiss = { previewExit.beginExit() },
+                )
             }
         }
     }
@@ -309,4 +333,6 @@ private enum class PreviewTarget {
     Dictpick,
     Popup,
     Ttsvoice,
+    Recall,
+    Facet,
 }
