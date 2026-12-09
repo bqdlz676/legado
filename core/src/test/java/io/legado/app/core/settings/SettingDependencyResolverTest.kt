@@ -10,7 +10,6 @@ import io.legado.app.core.settings.SettingDependencyResolver.TraceKind
 import io.legado.app.core.settings.SettingDependencyResolver.ValueKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -432,6 +431,6 @@ class SettingDependencyResolverTest {
         )
 
         assertTrue(verdict is ResolverVerdict.DanglingDependency)
-        assertNotNull(verdict)
+        requireNotNull(verdict) { "悬空依赖裁决不应为空" }
     }
 }

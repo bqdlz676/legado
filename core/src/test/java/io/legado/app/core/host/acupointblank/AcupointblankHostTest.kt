@@ -1,7 +1,6 @@
 package io.legado.app.core.host.acupointblank
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Test
 
 class AcupointblankHostTest {
@@ -86,16 +85,16 @@ class AcupointblankHostTest {
     fun fallbackDose_notNull() {
         val host = AcupointblankHost()
         val result = host.inspect(BlankSpec(sample(emptyList(), Double.NaN)))
-        assertNotNull(result.state.fallbackDose)
+        requireNotNull(result.state.fallbackDose) { "回落剂量不应为空" }
     }
 
     @Test
     fun emptyState_fieldsPresent() {
         val host = AcupointblankHost()
         val result = host.inspect(BlankSpec(sample(emptyList(), 0.0)))
-        assertNotNull(result.state)
-        assertNotNull(result.state.normalized)
-        assertNotNull(result.state.kind)
+        requireNotNull(result.state) { "状态结果不应为空" }
+        requireNotNull(result.state.normalized) { "归一化序列不应为空" }
+        requireNotNull(result.state.kind) { "命中档位不应为空" }
     }
 
     @Test

@@ -1,7 +1,6 @@
 package io.legado.app.core.host.arrowfletchblank
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -65,7 +64,7 @@ class BlankHostTest {
         val outcome = host.rescue(BlankRaw(1e-12, 5.0, 65.0))
         assertEquals(BlankKind.TINY_VALUE, outcome.kind)
         assertEquals(BlankStatus.CLAMPED, outcome.status)
-        assertNotNull(outcome.note)
+        requireNotNull(outcome.note) { "极微正值兜底应带回备注" }
     }
 
     /** 无穷量纲：按极巨失真兜底，不崩 */
@@ -87,7 +86,7 @@ class BlankHostTest {
             BlankRaw(1e13, 5.0, 65.0),
             BlankRaw(1e-12, 5.0, 65.0)
         )
-        raws.forEach { assertNotNull(host.rescue(it)) }
+        raws.forEach { requireNotNull(host.rescue(it)) { "各脏输入应返回确定结果" } }
     }
 
     /** 批量脏输入：顺序兜底，不抛异常 */

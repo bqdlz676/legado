@@ -3,7 +3,6 @@ package io.legado.app.core.pack
 import io.legado.app.core.data.source.MapAssetSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -37,9 +36,8 @@ class PackManifestTest {
         assertNull("解析错误应为空", manifest.parseError)
         assertEquals("条目数应为 1", 1, manifest.specs.size)
 
-        val spec = manifest.specOf("p1-zh-ci")
-        assertNotNull("按 id 应取到条目", spec)
-        assertEquals(PackTier.P1, spec!!.tier)
+        val spec = requireNotNull(manifest.specOf("p1-zh-ci")) { "按 id 应取到条目" }
+        assertEquals(PackTier.P1, spec.tier)
         assertEquals(307L, spec.bytes)
         assertEquals("abc123", spec.sha256)
         assertEquals(listOf("dict/zh_ci.bin"), spec.memberPaths)
@@ -53,7 +51,7 @@ class PackManifestTest {
 
         assertFalse("畸形清单不可用", manifest.available)
         assertTrue("条目应为空", manifest.specs.isEmpty())
-        assertNotNull("应留解析错误原因", manifest.parseError)
+        requireNotNull(manifest.parseError) { "应留解析错误原因" }
     }
 
     @Test
@@ -62,7 +60,7 @@ class PackManifestTest {
 
         assertFalse("缺件清单不可用", manifest.available)
         assertTrue(manifest.specs.isEmpty())
-        assertNotNull(manifest.parseError)
+        requireNotNull(manifest.parseError) { "缺件清单应留解析错误原因" }
     }
 
     @Test
@@ -81,8 +79,7 @@ class PackManifestTest {
 
         assertTrue(manifest.available)
         assertEquals("两条畸形条目跳过，只留合法条", 1, manifest.specs.size)
-        val good = manifest.specOf("good")
-        assertNotNull(good)
-        assertEquals(PackTier.P2, good!!.tier)
+        val good = requireNotNull(manifest.specOf("good")) { "应取到合法条目" }
+        assertEquals(PackTier.P2, good.tier)
     }
 }

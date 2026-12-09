@@ -2,7 +2,6 @@ package io.legado.app.core.host
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -56,7 +55,7 @@ class HostLifecycleTest {
             val result = HostLifecycleMachine.reduce(state, event)
             assertFalse("$state + $event 必须判非法", result.legal)
             assertEquals("非法迁移状态原样", state, result.next)
-            assertNotNull("非法原因非空", result.reason)
+            requireNotNull(result.reason) { "非法原因非空" }
         }
     }
 

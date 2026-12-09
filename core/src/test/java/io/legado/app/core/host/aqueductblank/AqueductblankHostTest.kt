@@ -94,7 +94,7 @@ class AqueductblankHostTest {
         )
         for (state in scenarios) {
             assertTrue(state is AqueductblankState.Ready)
-            assertNotNull((state as AqueductblankState.Ready).report)
+            requireNotNull((state as AqueductblankState.Ready).report) { "报告对象不应为 null" }
         }
     }
 
@@ -158,9 +158,5 @@ class AqueductblankHostTest {
         val stats = AqueductblankStats.Empty
         assertEquals(0, stats.inspected)
         assertEquals(stats, stats.snapshot())
-    }
-
-    private fun assertNotNull(value: Any?) {
-        assertTrue("报告对象不应为 null", value != null)
     }
 }

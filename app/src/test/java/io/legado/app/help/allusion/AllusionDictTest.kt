@@ -2,7 +2,6 @@ package io.legado.app.help.allusion
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -42,9 +41,8 @@ class AllusionDictTest {
             "孟母三迁",
         )
         hits.forEach { word ->
-            val entry = AllusionDict.find(word)
-            assertNotNull("典故「$word」应命中，实际 null", entry)
-            assertEquals(word, entry!!.word)
+            val entry = requireNotNull(AllusionDict.find(word)) { "典故「$word」应命中，实际 null" }
+            assertEquals(word, entry.word)
             assertEquals(word, entry.headline)
             assertTrue("「$word」拼音为空", !entry.phonetic.isNullOrBlank())
             assertTrue("「$word」一句话释义为空", entry.body.isNotBlank())

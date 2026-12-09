@@ -2,7 +2,6 @@ package io.legado.app.help.artifact
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -66,12 +65,10 @@ class ArtifactTaxonomyTreeTest {
         assertEquals(listOf("器用", "酒器", "爵"), paths.first())
         assertEquals(listOf("礼制", "礼器", "爵"), paths.last())
 
-        val firstNode = ArtifactTaxonomyTree.findNodeByPath(tree, paths.first())
-        val secondNode = ArtifactTaxonomyTree.findNodeByPath(tree, paths.last())
-        assertNotNull(firstNode)
-        assertNotNull(secondNode)
-        assertTrue("爵应同时挂在两个分支节点上", firstNode!!.entries.contains("爵"))
-        assertTrue("爵应同时挂在两个分支节点上", secondNode!!.entries.contains("爵"))
+        val firstNode = requireNotNull(ArtifactTaxonomyTree.findNodeByPath(tree, paths.first())) { "爵首条路径应命中分支节点" }
+        val secondNode = requireNotNull(ArtifactTaxonomyTree.findNodeByPath(tree, paths.last())) { "爵次条路径应命中分支节点" }
+        assertTrue("爵应同时挂在两个分支节点上", firstNode.entries.contains("爵"))
+        assertTrue("爵应同时挂在两个分支节点上", secondNode.entries.contains("爵"))
     }
 
     @Test
@@ -138,9 +135,8 @@ class ArtifactTaxonomyTreeTest {
         )
         val tree = (result as TaxonomyTreeResult.Built).tree
 
-        val hit = ArtifactTaxonomyTree.findNodeByPath(tree, listOf("器用", "酒器", "爵"))
-        assertNotNull(hit)
-        assertEquals("爵", hit!!.label)
+        val hit = requireNotNull(ArtifactTaxonomyTree.findNodeByPath(tree, listOf("器用", "酒器", "爵"))) { "命中路径应返回分类节点" }
+        assertEquals("爵", hit.label)
 
         val missingBranch = ArtifactTaxonomyTree.findNodeByPath(tree, listOf("器用", "兵器", "剑"))
         assertNull(missingBranch)
@@ -174,9 +170,8 @@ class ArtifactTaxonomyTreeTest {
         assertEquals(listOf("佚名"), partial.unmapped)
         assertTrue(partial.reason.isNotBlank())
 
-        val pending = partial.tree.children.firstOrNull { it.label == ArtifactTaxonomyTree.UNCLASSIFIED_LABEL }
-        assertNotNull(pending)
-        assertEquals(listOf("佚名"), pending!!.entries)
+        val pending = requireNotNull(partial.tree.children.firstOrNull { it.label == ArtifactTaxonomyTree.UNCLASSIFIED_LABEL }) { "未归类条目应挂到待考节点" }
+        assertEquals(listOf("佚名"), pending.entries)
         assertEquals(2, partial.tree.subtreeEntryCount)
     }
 
@@ -194,7 +189,7 @@ class ArtifactTaxonomyTreeTest {
         assertTrue(cycled.cycle.contains("器用"))
         assertTrue(cycled.cycle.contains("酒器"))
         assertTrue(cycled.reason.isNotBlank())
-        assertNotNull(cycled.tree)
+        requireNotNull(cycled.tree) { "成环结论应带回回环树" }
     }
 
     @Test

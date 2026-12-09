@@ -3,7 +3,6 @@ package io.legado.app.help.allusion
 import io.legado.app.help.chrono.ContextAnchor
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -35,9 +34,9 @@ class AllusionAnchorProviderTest {
     @Test
     fun `bind registers allusion candidate onto shared anchor bus`() {
         AllusionAnchorProvider.bindAnchorProvider()
-        assertNotNull(ContextAnchor.allusionProvider)
+        val provider = requireNotNull(ContextAnchor.allusionProvider) { "注册后典故 Provider 应在位" }
 
-        val candidates = ContextAnchor.allusionProvider!!.invoke("破釜沉舟")
+        val candidates = provider.invoke("破釜沉舟")
         assertEquals(1, candidates.size)
         val c = candidates.single()
         assertEquals(ContextAnchor.Type.ALLUSION, c.type)
@@ -56,9 +55,10 @@ class AllusionAnchorProviderTest {
     fun `registered allusion candidate flows into resolve chain`() {
         AllusionAnchorProvider.bindAnchorProvider()
         val resolved = ContextAnchor.resolve("破釜沉舟", null)
-        val allusion = resolved.firstOrNull { it.type == ContextAnchor.Type.ALLUSION }
-        assertNotNull(allusion)
-        assertEquals("破釜沉舟", allusion!!.name)
+        val allusion = requireNotNull(
+            resolved.firstOrNull { it.type == ContextAnchor.Type.ALLUSION }
+        ) { "resolve 链路应含典故候选" }
+        assertEquals("破釜沉舟", allusion.name)
     }
 
     @Test

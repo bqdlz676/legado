@@ -1,7 +1,6 @@
 package io.legado.app.core.host.armorform
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -18,7 +17,7 @@ class ArmorFormHostTest {
         val result = ArmorFormHost.evaluate(raw)
         assertTrue(result is ArmorFormResult.Ok)
         val outcome = (result as ArmorFormResult.Ok).outcome
-        assertNotNull(outcome)
+        requireNotNull(outcome) { "Ok 结果应带派生量" }
     }
 
     /** 覆盖率：露出面积比名义面积，叠量 20/片长 100 时露出八成，覆盖率应为 0.8。 */
@@ -170,8 +169,8 @@ class ArmorFormHostTest {
         assertEquals(0, board.total)
         assertEquals(0, board.okCount)
         assertTrue(board.avgCoverage.isNaN())
-        assertNotNull(board.failByCode)
-        assertNotNull(board.bandByCoverage)
+        requireNotNull(board.failByCode) { "空态统计板失败原因分档字典应存在" }
+        requireNotNull(board.bandByCoverage) { "空态统计板覆盖率分档表应存在" }
     }
 
     /** 混合批次：成功项计入均值，失败项按错误码归字典；通过率与主因可查。 */

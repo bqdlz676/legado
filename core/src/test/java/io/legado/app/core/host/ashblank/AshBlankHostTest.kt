@@ -1,7 +1,6 @@
 package io.legado.app.core.host.ashblank
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -14,8 +13,7 @@ class AshBlankHostTest {
     @Test
     fun `空容积回退安全缺省且对象非空`() {
         val host = AshBlankHost()
-        val snap = host.resolve(0.0, 2.0, 3.0)
-        assertNotNull(snap)
+        val snap = requireNotNull(host.resolve(0.0, 2.0, 3.0)) { "快照对象不应为 null" }
         assertEquals(AshBlankKind.EMPTY_VOLUME, snap.kind)
         assertEquals(AshBlankError.FALLBACK_VOLUME, snap.errorCode)
         assertEquals(AshBlankConst.VOLUME_SAFE, snap.volume, 1.0e-12)

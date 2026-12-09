@@ -3,7 +3,6 @@ package io.legado.app.help
 import io.legado.app.help.HighlightMatcher.LineSpec
 import io.legado.app.help.HighlightMatcher.Range
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -95,7 +94,7 @@ class HighlightMatcherTest {
                 Range(3, 6, HighlightStyle(fill = 0x22))
             )
         )
-        assertNotNull(result[0][0])
+        requireNotNull(result[0][0]) { "标题行首列应命中高亮" }
         assertNull(result[0][1])
     }
 
@@ -106,8 +105,8 @@ class HighlightMatcherTest {
             listOf(LineSpec(6, listOf(3, 3), true)),
             listOf(Range(0, 6, HighlightStyle(fill = 0x22)))
         )
-        assertNotNull(result[0][0])
-        assertNotNull(result[0][1])
+        requireNotNull(result[0][0]) { "非标题行首列应命中高亮" }
+        requireNotNull(result[0][1]) { "非标题行次列应命中高亮" }
     }
 
     @Test
@@ -128,7 +127,7 @@ class HighlightMatcherTest {
         )
 
         assertNull(result[0][0])
-        assertNotNull(result[0][1])
+        requireNotNull(result[0][1]) { "正文行次列应命中高亮" }
     }
 
     @Test
