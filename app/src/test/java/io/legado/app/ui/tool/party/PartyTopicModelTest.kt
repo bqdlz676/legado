@@ -184,7 +184,8 @@ class PartyTopicModelTest {
         PartyChishuiRoster.nodes().forEach { n ->
             assertNull(n.counterfactualBranch)
             assertFalse(n.nonFactual)
-            assertTrue(n.source.isNotBlank())
+            // source 可空，先判非空再判非空白（CI: Only safe (?.) or non-null asserted (!!.) calls allowed）
+            assertTrue(n.source?.isNotBlank() == true)
         }
     }
 }

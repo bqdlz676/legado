@@ -90,7 +90,8 @@ class TypeScaleTest {
 
     @Test
     fun `font scaled to one point six does not overflow`() {
-        const val density = 2f
+        // const 只允许用于顶层/对象成员，局部变量必须用 val（CI: Modifier 'const' is not applicable to 'local variable'）
+        val density = 2f
         val big = spec.copy(type = spec.type.copy(scale = 1.6f))
         TypeKind.entries.forEach { kind ->
             val px = typeFor(kind, big).toPx(density)
