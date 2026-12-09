@@ -189,6 +189,13 @@ fun InkReaderShell(
             )
         }
         val noteReduceMotion = rememberReduceMotion()
+        // 顶栏：章节名 / 源地址，随底栏同一显隐态（旧 ReadMenu 顶栏与底栏同开合）；
+        // 数据自 ReadBook 现读，见 [InkReadTopBar] 头注。
+        if (state.barVisible) {
+            Box(modifier = Modifier.align(Alignment.TopCenter)) {
+                InkReadTopBar()
+            }
+        }
         Column(modifier = Modifier.align(Alignment.BottomCenter)) {
             ReadNoteFooterHost(
                 notes = noteEntries,

@@ -211,7 +211,6 @@ class DesignTokenGuardTest {
             "io/legado/app/ui/widget/InkPaperDrawable.kt",
             "io/legado/app/ui/widget/InkPress.kt",
             "io/legado/app/ui/widget/InkProgressLineView.kt",
-            "io/legado/app/ui/widget/InkReadBar.kt",
             "io/legado/app/ui/widget/InkShelfBar.kt",
             "io/legado/app/ui/widget/InkSwitchView.kt",
             "io/legado/app/ui/widget/InkThinProgress.kt",
