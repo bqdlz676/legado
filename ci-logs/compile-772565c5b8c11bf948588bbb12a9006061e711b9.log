@@ -1,0 +1,944 @@
+# compile errors @ 772565c5b8c11bf948588bbb12a9006061e711b9 (bc2fix/o_000MdaRZYUn-1209)
+## e:/error: lines
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:27:65 Unresolved reference 'Ready'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:27:99 Unresolved reference 'Ready'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:35:74 Unresolved reference 'EmptyInput'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:44:32 Unresolved reference 'units'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:45:27 Unresolved reference 'units'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:46:30 Unresolved reference 'globalStart'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:47:43 Unresolved reference 'globalEndExclusive'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:48:36 Unresolved reference 'label'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:49:38 Unresolved reference 'pageText'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:61:32 Unresolved reference 'units'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:62:30 Cannot infer type for type parameter 'V'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:62:37 Unresolved reference 'units'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:62:46 Unresolved reference 'text'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:63:30 Cannot infer type for type parameter 'V'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:63:37 Unresolved reference 'units'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:63:46 Unresolved reference 'text'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:64:30 Cannot infer type for type parameter 'V'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:64:37 Unresolved reference 'units'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:64:46 Unresolved reference 'text'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:65:16 Unresolved reference 'units'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:65:39 Cannot infer type for value parameter 'i'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:65:42 Cannot infer type for value parameter 'u'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:66:53 Unresolved reference 'units'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:66:66 Unresolved reference 'globalEndExclusive' on receiver of type 'MatchGroup?'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:67:37 Unresolved reference 'globalStart'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:80:35 Unresolved reference 'units'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:88:33 Unresolved reference 'units'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:106:20 Unresolved reference 'units'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:106:32 Unresolved reference 'it'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:120:32 Unresolved reference 'units'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:121:42 Cannot infer type for type parameter 'V'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:121:49 Unresolved reference 'units'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:121:58 Unresolved reference 'kind'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:122:37 Cannot infer type for type parameter 'V'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:122:44 Unresolved reference 'units'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:122:53 Unresolved reference 'kind'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:123:28 Cannot infer type for type parameter 'V'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:123:35 Unresolved reference 'units'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:123:44 Unresolved reference 'label'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:124:20 Cannot infer type for type parameter 'V'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:124:27 Unresolved reference 'units'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:124:36 Unresolved reference 'text'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/a11y/FocusUnitPlannerTest.kt:138:32 Unresolved reference 'units'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/anomaly/AnomalySourceIndexAttachTest.kt:131:5 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/anomaly/AnomalySourceIndexAttachTest.kt:131:8 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/anomaly/AnomalySourceIndexAttachTest.kt:131:48 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/anomaly/AnomalySourceIndexAttachTest.kt:131:49 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/anomaly/AnomalySourceIndexAttachTest.kt:131:51 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/anomaly/AnomalySourceIndexAttachTest.kt:131:51 Function declaration must have a name.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/audiobridge/ResumeTest.kt:142:28 Unresolved reference 'reason' on receiver of type 'ResumeVerdict'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/campaign/ScoutIntelContractTest.kt:55:5 Missing return statement.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/campaign/ScoutIntelContractTest.kt:63:5 Missing return statement.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/cardpost/ColophonTest.kt:20:13 Const 'val' is only allowed on top level, in named objects, in companion objects or companion blocks.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/cardpost/QuoteTest.kt:108:25 Argument type mismatch: actual type is 'String', but 'QuoteCutResult' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/cardpost/QuoteTest.kt:108:35 Too many arguments for 'fun clip(result: QuoteCutResult): QuoteClip'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/cardpost/QuoteTest.kt:108:38 Too many arguments for 'fun clip(result: QuoteCutResult): QuoteClip'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt:302:42 Unresolved reference 'pagesCarriedOf'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt:302:42 Operator call 'component1()' is ambiguous for destructuring of type '??? (Unresolved name: pagesCarriedOf)'. Applicable candidates:
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt:302:42 Operator call 'component2()' is ambiguous for destructuring of type '??? (Unresolved name: pagesCarriedOf)'. Applicable candidates:
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt:303:44 Unresolved reference 'pagesCarriedOf'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt:303:44 Operator call 'component1()' is ambiguous for destructuring of type '??? (Unresolved name: pagesCarriedOf)'. Applicable candidates:
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/compute/FootnoteFlowTest.kt:303:44 Operator call 'component2()' is ambiguous for destructuring of type '??? (Unresolved name: pagesCarriedOf)'. Applicable candidates:
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/compute/HorizontalPaginationPlanTest.kt:97:9 Modifier 'const' is not applicable to 'local variable'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/compute/card/watermark/tile/WatermarkTileTest.kt:26:29 Unresolved reference 'rightPx' on receiver of type 'LatticeCell'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/compute/card/watermark/tile/WatermarkTileTest.kt:27:29 Unresolved reference 'bottomPx' on receiver of type 'LatticeCell'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/compute/card/watermark/tile/WatermarkTileTest.kt:30:32 Unresolved reference 'rightPx' on receiver of type 'LatticeCell'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/compute/card/watermark/tile/WatermarkTileTest.kt:31:32 Unresolved reference 'bottomPx' on receiver of type 'LatticeCell'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/data/shared/SharedStoreRegistryTest.kt:127:41 Expression 'size' of type 'Int' cannot be invoked as a function. Function 'invoke()' is not found.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/emptystate/ornament/arc/OrnamentArcTest.kt:63:9 None of the following candidates is applicable:
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/graph/settle/StopTest.kt:86:48 Unresolved reference 'ConvergenceOutcome'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/graph/settle/StopTest.kt:87:50 Unresolved reference 'ConvergenceOutcome'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/graph/settle/StopTest.kt:87:80 Unresolved reference 'capped'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/graph/settle/StopTest.kt:101:48 Unresolved reference 'ConvergenceOutcome'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/graph/settle/StopTest.kt:102:49 Unresolved reference 'ConvergenceOutcome'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/graph/settle/StopTest.kt:102:79 Unresolved reference 'capped'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/graph/settle/StopTest.kt:115:48 Unresolved reference 'ConvergenceOutcome'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/graph/settle/StopTest.kt:116:55 Unresolved reference 'ConvergenceOutcome'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/graph/settle/StopTest.kt:116:88 Unresolved reference 'remainingSteps'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/abrasivestep/AbrasivestepHostTest.kt:134:29 Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/ashglazeweight/AshGlazeWeightHostTest.kt:5:25 Unresolved reference 'assertDoesNotThrow'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/ashglazeweight/AshGlazeWeightHostTest.kt:58:5 Unresolved reference 'assertDoesNotThrow'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/ashglazeweight/AshGlazeWeightHostTest.kt:129:5 Unresolved reference 'assertDoesNotThrow'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/azaleastep/AzaleastepHostTest.kt:52:9 Name contains illegal characters: ..
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/azaleastep/AzaleastepHostTest.kt:63:9 Name contains illegal characters: ..
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/azaleastep/AzaleastepHostTest.kt:71:9 Name contains illegal characters: ..
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/azaleastep/AzaleastepHostTest.kt:89:9 Name contains illegal characters: ..
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/azaleastep/AzaleastepHostTest.kt:99:9 Name contains illegal characters: ..
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/azaleastep/AzaleastepHostTest.kt:107:9 Name contains illegal characters: ..
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bargeweight/BargeWeightHostTest.kt:120:25 Expression 'values' of type 'Collection<BargeWeightResult>' cannot be invoked as a function. Function 'invoke()' is not found.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bargeweight/BargeWeightHostTest.kt:120:40 Unresolved reference 'it'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/basketweaveweight/WeightHostTest.kt:69:9 Name contains illegal characters: ..
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bellform/BellformHostTest.kt:66:5 Function 'NaN' without a body must be abstract.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bellform/BellformHostTest.kt:66:12 Syntax error: Expecting '('.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bellform/BellformHostTest.kt:66:13 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bellform/BellformHostTest.kt:66:22 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bellform/BellformHostTest.kt:66:23 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bellform/BellformHostTest.kt:66:25 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bellform/BellformHostTest.kt:66:25 Function declaration must have a name.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/borestep/BoreStepHostTest.kt:54:27 Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/brickcarveform/BrickcarveFormHostTest.kt:24:32 Unresolved reference 'jointCount' on receiver of type 'BrickcarveFormResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/brickcarveform/BrickcarveFormHostTest.kt:51:32 Unresolved reference 'jointCount' on receiver of type 'BrickcarveFormResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/brickcarveform/BrickcarveFormHostTest.kt:168:24 Unresolved reference 'jointCount' on receiver of type 'BrickcarveFormResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/brickcarveform/BrickcarveFormHostTest.kt:168:38 Unresolved reference 'jointCount' on receiver of type 'BrickcarveFormResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzeblank/BronzeblankHostTest.kt:77:5 Function '单值传入' without a body must be abstract.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzeblank/BronzeblankHostTest.kt:77:13 Syntax error: Expecting '('.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzeblank/BronzeblankHostTest.kt:77:14 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzeblank/BronzeblankHostTest.kt:77:18 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzeblank/BronzeblankHostTest.kt:77:23 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzeblank/BronzeblankHostTest.kt:77:24 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzeblank/BronzeblankHostTest.kt:77:26 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzeblank/BronzeblankHostTest.kt:77:26 Function declaration must have a name.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzeblank/BronzeblankHostTest.kt:118:5 Function '全' without a body must be abstract.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzeblank/BronzeblankHostTest.kt:118:10 Syntax error: Expecting '('.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzeblank/BronzeblankHostTest.kt:118:11 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzeblank/BronzeblankHostTest.kt:118:15 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzeblank/BronzeblankHostTest.kt:118:24 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzeblank/BronzeblankHostTest.kt:118:25 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzeblank/BronzeblankHostTest.kt:118:27 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzeblank/BronzeblankHostTest.kt:118:27 Function declaration must have a name.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzeblank/BronzeblankHostTest.kt:137:5 Function '兜底对象字段均无' without a body must be abstract.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzeblank/BronzeblankHostTest.kt:137:17 Syntax error: Expecting '('.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzeblank/BronzeblankHostTest.kt:137:18 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzeblank/BronzeblankHostTest.kt:137:21 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzeblank/BronzeblankHostTest.kt:137:22 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzeblank/BronzeblankHostTest.kt:137:24 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzeblank/BronzeblankHostTest.kt:137:24 Function declaration must have a name.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzeblank/BronzeblankHostTest.kt:149:5 Function '汇总两次' without a body must be abstract.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzeblank/BronzeblankHostTest.kt:149:13 Syntax error: Expecting '('.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzeblank/BronzeblankHostTest.kt:149:14 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzeblank/BronzeblankHostTest.kt:149:20 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzeblank/BronzeblankHostTest.kt:149:26 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzeblank/BronzeblankHostTest.kt:149:27 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzeblank/BronzeblankHostTest.kt:149:29 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzeblank/BronzeblankHostTest.kt:149:29 Function declaration must have a name.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzemirrorform/MirrorFormHostTest.kt:113:9 Modifier 'const' is not applicable to 'local variable'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/bronzemirrorform/MirrorFormHostTest.kt:114:9 Modifier 'const' is not applicable to 'local variable'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/cashweight/CashWeightHostTest.kt:90:52 Unresolved reference 'item' on receiver of type 'CashWeightItem'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/chronomap/ChronomapHostTest.kt:28:26 Argument type mismatch: actual type is 'MapEvent', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/chronomap/ChronomapHostTest.kt:28:47 Argument type mismatch: actual type is 'MapEvent', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/chronomap/ChronomapHostTest.kt:38:26 Argument type mismatch: actual type is 'MapEvent', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/chronomap/ChronomapHostTest.kt:38:47 Argument type mismatch: actual type is 'MapEvent', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/chronomap/ChronomapHostTest.kt:48:26 Argument type mismatch: actual type is 'MapEvent', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/chronomap/ChronomapHostTest.kt:48:51 Argument type mismatch: actual type is 'MapEvent', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/chronomap/ChronomapHostTest.kt:57:26 Argument type mismatch: actual type is 'MapEvent', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/chronomap/ChronomapHostTest.kt:57:47 Argument type mismatch: actual type is 'MapEvent', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/chronomap/ChronomapHostTest.kt:63:36 Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/chronomap/ChronomapHostTest.kt:63:55 Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/chronomap/ChronomapHostTest.kt:71:26 Argument type mismatch: actual type is 'MapEvent', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/chronomap/ChronomapHostTest.kt:71:53 Argument type mismatch: actual type is 'MapEvent', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/chronomap/ChronomapHostTest.kt:79:26 Argument type mismatch: actual type is 'MapEvent', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/chronomap/ChronomapHostTest.kt:79:42 Argument type mismatch: actual type is 'MapEvent', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/chronomap/ChronomapHostTest.kt:95:37 Argument type mismatch: actual type is 'MapEvent', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/chronomap/ChronomapHostTest.kt:103:35 Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/chronomap/ChronomapHostTest.kt:111:26 Argument type mismatch: actual type is 'MapEvent', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/chronomap/ChronomapHostTest.kt:119:26 Argument type mismatch: actual type is 'MapEvent', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/chronomap/ChronomapHostTest.kt:119:47 Argument type mismatch: actual type is 'MapEvent', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/chronomap/ChronomapHostTest.kt:128:26 Argument type mismatch: actual type is 'MapEvent', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/chronomap/ChronomapHostTest.kt:135:26 Argument type mismatch: actual type is 'MapEvent', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/chronomap/ChronomapHostTest.kt:135:47 Argument type mismatch: actual type is 'MapEvent', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/clipfmt/ClipfmtHostTest.kt:93:11 No value passed for parameter 'nowMs'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/clipfmt/ClipfmtHostTest.kt:93:41 Argument type mismatch: actual type is 'Long', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/clipfmt/ClipfmtHostTest.kt:94:11 No value passed for parameter 'nowMs'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/clipfmt/ClipfmtHostTest.kt:94:39 Argument type mismatch: actual type is 'Long', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/clipfmt/ClipfmtHostTest.kt:95:11 No value passed for parameter 'nowMs'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/clipfmt/ClipfmtHostTest.kt:95:39 Argument type mismatch: actual type is 'Long', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/clipfmt/ClipfmtHostTest.kt:108:11 No value passed for parameter 'nowMs'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/clipfmt/ClipfmtHostTest.kt:108:41 Argument type mismatch: actual type is 'Long', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/clipfmt/ClipfmtHostTest.kt:109:11 No value passed for parameter 'nowMs'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/clipfmt/ClipfmtHostTest.kt:109:42 Argument type mismatch: actual type is 'Long', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/clipfmt/ClipfmtHostTest.kt:110:11 No value passed for parameter 'nowMs'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/clipfmt/ClipfmtHostTest.kt:110:39 Argument type mismatch: actual type is 'Long', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/clipfmt/ClipfmtHostTest.kt:118:11 No value passed for parameter 'nowMs'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/clipfmt/ClipfmtHostTest.kt:118:40 Argument type mismatch: actual type is 'Long', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/clipfmt/ClipfmtHostTest.kt:119:11 No value passed for parameter 'nowMs'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/clipfmt/ClipfmtHostTest.kt:119:37 Argument type mismatch: actual type is 'Long', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/clipfmt/ClipfmtHostTest.kt:127:11 No value passed for parameter 'nowMs'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/clipfmt/ClipfmtHostTest.kt:127:41 Argument type mismatch: actual type is 'Long', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/coilbindstep/CoilBindHostTest.kt:120:33 Unresolved reference 'countOfStep' on receiver of type 'CoilBindStepSummary'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/coilbindstep/CoilBindHostTest.kt:121:33 Unresolved reference 'countOfStep' on receiver of type 'CoilBindStepSummary'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/copperredstep/CopperRedStepHostTest.kt:5:25 Unresolved reference 'assertDoesNotThrow'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/copperredstep/CopperRedStepHostTest.kt:80:5 Unresolved reference 'assertDoesNotThrow'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/cpcblank/CpcblankHostTest.kt:29:33 Classifier 'data class Empty : BlankStage' does not have a companion object, so it cannot be used as an expression.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/cpcblank/CpcblankHostTest.kt:158:33 Classifier 'data class Empty : BlankStage' does not have a companion object, so it cannot be used as an expression.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/crackleblank/CrackleBlankHostTest.kt:6:25 Unresolved reference 'assertDoesNotThrow'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/crackleblank/CrackleBlankHostTest.kt:76:5 Unresolved reference 'assertDoesNotThrow'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/crazingblank/CrazingblankHostTest.kt:95:22 No value passed for parameter 'triggers'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/crazingblank/CrazingblankHostTest.kt:102:22 No value passed for parameter 'triggers'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dawnform/DawnformHostTest.kt:161:28 Unresolved reference 'isNaN'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dingstep/DingstepHostTest.kt:75:5 Function 'NaN' without a body must be abstract.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dingstep/DingstepHostTest.kt:75:12 Syntax error: Expecting '('.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dingstep/DingstepHostTest.kt:75:13 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dingstep/DingstepHostTest.kt:75:23 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dingstep/DingstepHostTest.kt:75:24 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dingstep/DingstepHostTest.kt:75:26 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dingstep/DingstepHostTest.kt:75:26 Function declaration must have a name.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dingstep/DingstepHostTest.kt:108:5 Function '合法' without a body must be abstract.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dingstep/DingstepHostTest.kt:108:11 Syntax error: Expecting '('.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dingstep/DingstepHostTest.kt:108:12 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dingstep/DingstepHostTest.kt:108:17 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dingstep/DingstepHostTest.kt:108:23 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dingstep/DingstepHostTest.kt:108:24 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dingstep/DingstepHostTest.kt:108:26 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dingstep/DingstepHostTest.kt:108:26 Function declaration must have a name.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dingstep/DingstepHostTest.kt:115:5 Function '越界' without a body must be abstract.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dingstep/DingstepHostTest.kt:115:11 Syntax error: Expecting '('.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dingstep/DingstepHostTest.kt:115:12 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dingstep/DingstepHostTest.kt:115:17 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dingstep/DingstepHostTest.kt:115:27 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dingstep/DingstepHostTest.kt:115:28 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dingstep/DingstepHostTest.kt:115:30 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dingstep/DingstepHostTest.kt:115:30 Function declaration must have a name.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dingstep/DingstepHostTest.kt:122:5 Function '汇总平均' without a body must be abstract.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dingstep/DingstepHostTest.kt:122:13 Syntax error: Expecting '('.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dingstep/DingstepHostTest.kt:122:14 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dingstep/DingstepHostTest.kt:122:19 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dingstep/DingstepHostTest.kt:122:25 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dingstep/DingstepHostTest.kt:122:26 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dingstep/DingstepHostTest.kt:122:28 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/dingstep/DingstepHostTest.kt:122:28 Function declaration must have a name.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/earthenjarstep/EarthenjarStepHostTest.kt:142:28 Expression 'values' of type 'Collection<Int>' cannot be invoked as a function. Function 'invoke()' is not found.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/earthenjarstep/EarthenjarStepHostTest.kt:142:28 Method 'iterator()' is ambiguous for this expression. Applicable candidates:
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/exportname/ExportnameHostTest.kt:46:9 Unresolved reference 'assertTrue'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/exportname/ExportnameHostTest.kt:57:9 Unresolved reference 'assertTrue'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/fishnetknotform/FishnetknotFormHostTest.kt:142:26 Unresolved reference 'lineSanity' on receiver of type 'FormStats'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/flambeform/FlambeFormHostTest.kt:5:25 Unresolved reference 'assertDoesNotThrow'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/flambeform/FlambeFormHostTest.kt:100:5 Unresolved reference 'assertDoesNotThrow'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/flambeform/FlambeFormHostTest.kt:105:5 Unresolved reference 'assertDoesNotThrow'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/furrowblank/FurrowBlankHostTest.kt:137:31 Unresolved reference 'countOf' on receiver of type 'BlankStats'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/furrowblank/FurrowBlankHostTest.kt:138:31 Unresolved reference 'countOf' on receiver of type 'BlankStats'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/giltblank/GiltblankHostTest.kt:44:54 Unresolved reference 'reasonKey' on receiver of type 'BlankResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/giltblank/GiltblankHostTest.kt:45:53 Unresolved reference 'suggestionKey' on receiver of type 'BlankResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/giltblank/GiltblankHostTest.kt:56:53 Unresolved reference 'reasonKey' on receiver of type 'BlankResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/giltblank/GiltblankHostTest.kt:57:52 Unresolved reference 'suggestionKey' on receiver of type 'BlankResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/giltblank/GiltblankHostTest.kt:81:60 Unresolved reference 'reasonKey' on receiver of type 'BlankResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/giltblank/GiltblankHostTest.kt:104:53 Unresolved reference 'reasonKey' on receiver of type 'BlankResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/giltblank/GiltblankHostTest.kt:105:50 Unresolved reference 'suggestionKey' on receiver of type 'BlankResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/giltblank/GiltblankHostTest.kt:115:53 Unresolved reference 'reasonKey' on receiver of type 'BlankResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/giltburnish/GiltburnishHostTest.kt:98:50 Unresolved reference 'reasonKey' on receiver of type 'BurnishResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/giltburnish/GiltburnishHostTest.kt:99:51 Unresolved reference 'suggestionKey' on receiver of type 'BurnishResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/giltedge/GiltedgeHostTest.kt:81:53 Unresolved reference 'reasonKey' on receiver of type 'EdgeResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/giltedge/GiltedgeHostTest.kt:82:52 Unresolved reference 'suggestionKey' on receiver of type 'EdgeResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/giltedge/GiltedgeHostTest.kt:91:52 Unresolved reference 'reasonKey' on receiver of type 'EdgeResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/giltedge/GiltedgeHostTest.kt:92:51 Unresolved reference 'suggestionKey' on receiver of type 'EdgeResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/giltline/GiltlineHostTest.kt:96:53 Unresolved reference 'reasonKey' on receiver of type 'LineResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/giltline/GiltlineHostTest.kt:97:52 Unresolved reference 'suggestionKey' on receiver of type 'LineResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/gridblank/GridblankHostTest.kt:169:35 Unresolved reference 'Empty'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/gridblank/GridblankHostTest.kt:170:38 Unresolved reference 'it'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/gridblank/GridblankHostTest.kt:171:40 Unresolved reference 'Empty'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/guqinslabform/GuqinslabFormHostTest.kt:3:67 Cannot import on demand from object 'Companion'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/importstage/ImportstageHostTest.kt:16:20 Argument type mismatch: actual type is 'Unit', but 'ImportstageEvent' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/importstage/ImportstageHostTest.kt:16:37 Classifier 'data class BeginSelect : ImportstageEvent' does not have a companion object, so it cannot be used as an expression.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/importstage/ImportstageHostTest.kt:38:20 Argument type mismatch: actual type is 'Unit', but 'ImportstageEvent' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/importstage/ImportstageHostTest.kt:38:37 Classifier 'data class BeginSelect : ImportstageEvent' does not have a companion object, so it cannot be used as an expression.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/importstage/ImportstageHostTest.kt:59:20 Argument type mismatch: actual type is 'Unit', but 'ImportstageEvent' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/importstage/ImportstageHostTest.kt:59:37 Classifier 'data class BeginSelect : ImportstageEvent' does not have a companion object, so it cannot be used as an expression.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/importstage/ImportstageHostTest.kt:77:20 Argument type mismatch: actual type is 'Unit', but 'ImportstageEvent' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/importstage/ImportstageHostTest.kt:77:37 Classifier 'data class BeginSelect : ImportstageEvent' does not have a companion object, so it cannot be used as an expression.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/importstage/ImportstageHostTest.kt:92:20 Argument type mismatch: actual type is 'Unit', but 'ImportstageEvent' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/importstage/ImportstageHostTest.kt:92:37 Classifier 'data class BeginSelect : ImportstageEvent' does not have a companion object, so it cannot be used as an expression.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/importstage/ImportstageHostTest.kt:112:20 Argument type mismatch: actual type is 'Unit', but 'ImportstageEvent' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/importstage/ImportstageHostTest.kt:112:37 Classifier 'data class BeginSelect : ImportstageEvent' does not have a companion object, so it cannot be used as an expression.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/importstage/ImportstageHostTest.kt:121:20 Argument type mismatch: actual type is 'Unit', but 'ImportstageEvent' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/importstage/ImportstageHostTest.kt:121:37 Classifier 'data class BeginSelect : ImportstageEvent' does not have a companion object, so it cannot be used as an expression.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/importstage/ImportstageHostTest.kt:130:20 Argument type mismatch: actual type is 'Unit', but 'ImportstageEvent' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/importstage/ImportstageHostTest.kt:130:37 Classifier 'data class BeginSelect : ImportstageEvent' does not have a companion object, so it cannot be used as an expression.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/importstage/ImportstageHostTest.kt:141:20 Argument type mismatch: actual type is 'Unit', but 'ImportstageEvent' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/importstage/ImportstageHostTest.kt:141:37 Classifier 'data class BeginSelect : ImportstageEvent' does not have a companion object, so it cannot be used as an expression.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/importstage/ImportstageHostTest.kt:153:20 Argument type mismatch: actual type is 'Unit', but 'ImportstageEvent' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/importstage/ImportstageHostTest.kt:153:37 Classifier 'data class BeginSelect : ImportstageEvent' does not have a companion object, so it cannot be used as an expression.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/importstage/ImportstageHostTest.kt:174:20 Argument type mismatch: actual type is 'Unit', but 'ImportstageEvent' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/importstage/ImportstageHostTest.kt:174:37 Classifier 'data class BeginSelect : ImportstageEvent' does not have a companion object, so it cannot be used as an expression.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/importstage/ImportstageHostTest.kt:184:20 Argument type mismatch: actual type is 'Unit', but 'ImportstageEvent' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/importstage/ImportstageHostTest.kt:184:37 Classifier 'data class BeginSelect : ImportstageEvent' does not have a companion object, so it cannot be used as an expression.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/inklinespoolform/InklinespoolformHostTest.kt:72:5 Function '全' without a body must be abstract.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/inklinespoolform/InklinespoolformHostTest.kt:72:10 Syntax error: Expecting '('.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/inklinespoolform/InklinespoolformHostTest.kt:72:11 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/inklinespoolform/InklinespoolformHostTest.kt:72:15 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/inklinespoolform/InklinespoolformHostTest.kt:72:25 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/inklinespoolform/InklinespoolformHostTest.kt:72:26 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/inklinespoolform/InklinespoolformHostTest.kt:72:28 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/inklinespoolform/InklinespoolformHostTest.kt:72:28 Function declaration must have a name.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/inklinespoolform/InklinespoolformHostTest.kt:78:5 Function '单参数' without a body must be abstract.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/inklinespoolform/InklinespoolformHostTest.kt:78:12 Syntax error: Expecting '('.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/inklinespoolform/InklinespoolformHostTest.kt:78:13 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/inklinespoolform/InklinespoolformHostTest.kt:78:17 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/inklinespoolform/InklinespoolformHostTest.kt:78:23 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/inklinespoolform/InklinespoolformHostTest.kt:78:24 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/inklinespoolform/InklinespoolformHostTest.kt:78:26 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/inklinespoolform/InklinespoolformHostTest.kt:78:26 Function declaration must have a name.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/inkstickform/InkstickFormHostTest.kt:116:9 Name contains illegal characters: ..
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/inkstickform/InkstickFormHostTest.kt:122:9 Name contains illegal characters: ..
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/inkverdigris2/InkverdigrisHostTest.kt:72:9 Name contains illegal characters: ..
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/inkverdigris2/InkverdigrisHostTest.kt:85:9 Name contains illegal characters: ..
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/inkverdigris2/InkverdigrisHostTest.kt:93:9 Name contains illegal characters: ..
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:28:5 Conflicting overloads:
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:28:5 Function 'TopK' without a body must be abstract.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:28:13 Syntax error: Expecting '('.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:28:14 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:28:20 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:28:21 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:28:23 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:28:23 Function declaration must have a name.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:118:5 Function '密度为' without a body must be abstract.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:118:12 Syntax error: Expecting '('.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:118:13 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:118:17 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:118:26 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:118:27 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:118:29 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:118:29 Function declaration must have a name.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:148:5 Function '并列时按' without a body must be abstract.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:148:13 Syntax error: Expecting '('.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:148:14 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:148:17 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:148:23 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:148:24 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:148:26 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:148:26 Function declaration must have a name.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:159:5 Conflicting overloads:
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:159:5 Function 'TopK' without a body must be abstract.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:159:13 Syntax error: Expecting '('.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:159:14 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:159:24 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:159:25 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:159:27 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:159:27 Function declaration must have a name.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:165:5 Conflicting overloads:
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:165:5 Function 'TopK' without a body must be abstract.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:165:13 Syntax error: Expecting '('.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:165:14 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:165:25 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:165:26 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:165:28 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/jadeweight/JadeweightHostTest.kt:165:28 Function declaration must have a name.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/kilnfirestep/KilnfireStepHostTest.kt:85:35 Argument type mismatch: actual type is 'List<Double>', but 'KilnfireStepSpec' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/kilnfirestep/KilnfireStepHostTest.kt:91:35 Argument type mismatch: actual type is 'List<Double>', but 'KilnfireStepSpec' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/kilnfirestep/KilnfireStepHostTest.kt:98:35 Argument type mismatch: actual type is 'List<Double>', but 'KilnfireStepSpec' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/kilnfirestep/KilnfireStepHostTest.kt:109:35 Argument type mismatch: actual type is 'List<Double>', but 'KilnfireStepSpec' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/kilnfirestep/KilnfireStepHostTest.kt:116:35 Argument type mismatch: actual type is 'List<Double>', but 'KilnfireStepSpec' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/kilnfirestep/KilnfireStepHostTest.kt:125:35 Argument type mismatch: actual type is 'List<Double>', but 'KilnfireStepSpec' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/kilnfirestep/KilnfireStepHostTest.kt:126:36 Argument type mismatch: actual type is 'List<Double>', but 'KilnfireStepSpec' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/longtableform/LongtableformHostTest.kt:62:9 None of the following candidates is applicable:
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/longtableform/LongtableformHostTest.kt:78:9 None of the following candidates is applicable:
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/longtableform/LongtableformHostTest.kt:79:9 None of the following candidates is applicable:
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/longtableform/LongtableformHostTest.kt:80:9 None of the following candidates is applicable:
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/midnightblank/MidnightblankHostTest.kt:52:27 Unresolved reference 'isNaN'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/midnightblank/MidnightblankHostTest.kt:85:27 Unresolved reference 'isNaN'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/midnightblank/MidnightblankHostTest.kt:86:27 Unresolved reference 'isNaN'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/millroundstep/MillRoundStepHostTest.kt:51:27 Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/millroundstep/MillRoundStepHostTest.kt:58:27 Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/millroundstep/MillRoundStepHostTest.kt:65:27 Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/millroundstep/MillRoundStepHostTest.kt:72:27 Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/millroundstep/MillRoundStepHostTest.kt:137:31 Unresolved reference 'countOf' on receiver of type 'StepStats'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/millroundstep/MillRoundStepHostTest.kt:138:31 Unresolved reference 'countOf' on receiver of type 'StepStats'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/offeringweight/OfferingweightHostTest.kt:226:27 Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/offeringweight/OfferingweightHostTest.kt:227:28 Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/omenmark/OmenmarkHostTest.kt:135:26 Argument type mismatch: actual type is 'List<SkyMark>', but 'SkyMark' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/oracleboneweight/OracleboneWeightHostTest.kt:83:9 Modifier 'const' is not applicable to 'local variable'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonyblank/PeonyblankHostTest.kt:25:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonyblank/PeonyblankHostTest.kt:36:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonyblank/PeonyblankHostTest.kt:48:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonyblank/PeonyblankHostTest.kt:60:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonyblank/PeonyblankHostTest.kt:70:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonyblank/PeonyblankHostTest.kt:80:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonyblank/PeonyblankHostTest.kt:89:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonyblank/PeonyblankHostTest.kt:99:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonyblank/PeonyblankHostTest.kt:107:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonyblank/PeonyblankHostTest.kt:114:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonyblank/PeonyblankHostTest.kt:122:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonyblank/PeonyblankHostTest.kt:129:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonyblank/PeonyblankHostTest.kt:137:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonyblank/PeonyblankHostTest.kt:148:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonyblank/PeonyblankHostTest.kt:160:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonystep/PeonystepHostTest.kt:28:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonystep/PeonystepHostTest.kt:41:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonystep/PeonystepHostTest.kt:54:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonystep/PeonystepHostTest.kt:64:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonystep/PeonystepHostTest.kt:73:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonystep/PeonystepHostTest.kt:83:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonystep/PeonystepHostTest.kt:94:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonystep/PeonystepHostTest.kt:104:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonystep/PeonystepHostTest.kt:113:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonystep/PeonystepHostTest.kt:123:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonystep/PeonystepHostTest.kt:132:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonystep/PeonystepHostTest.kt:141:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonystep/PeonystepHostTest.kt:150:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonystep/PeonystepHostTest.kt:170:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonystep/PeonystepHostTest.kt:181:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonyweight/PeonyweightHostTest.kt:28:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonyweight/PeonyweightHostTest.kt:41:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonyweight/PeonyweightHostTest.kt:55:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonyweight/PeonyweightHostTest.kt:66:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonyweight/PeonyweightHostTest.kt:77:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonyweight/PeonyweightHostTest.kt:88:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonyweight/PeonyweightHostTest.kt:99:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonyweight/PeonyweightHostTest.kt:108:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonyweight/PeonyweightHostTest.kt:118:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonyweight/PeonyweightHostTest.kt:128:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonyweight/PeonyweightHostTest.kt:138:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonyweight/PeonyweightHostTest.kt:152:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonyweight/PeonyweightHostTest.kt:163:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonyweight/PeonyweightHostTest.kt:174:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonyweight/PeonyweightHostTest.kt:181:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/peonyweight/PeonyweightHostTest.kt:193:22 Unresolved reference 'FormStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/permplan/ask/PermPlanAskTest.kt:139:51 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'AskRecord?'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/permplan/ask/PermPlanAskTest.kt:140:37 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'AskRecord?'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:37:5 Conflicting overloads:
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:37:5 Function 'TopK' without a body must be abstract.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:37:13 Syntax error: Expecting '('.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:37:14 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:37:21 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:37:22 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:37:24 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:37:24 Function declaration must have a name.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:43:5 Conflicting overloads:
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:43:5 Function 'TopK' without a body must be abstract.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:43:13 Syntax error: Expecting '('.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:43:14 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:43:25 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:43:26 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:43:28 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:43:28 Function declaration must have a name.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:59:5 Function '空批次返回空' without a body must be abstract.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:59:15 Syntax error: Expecting '('.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:59:16 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:59:21 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:59:26 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:59:27 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:59:29 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:59:29 Function declaration must have a name.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:69:5 Function 'NaN' without a body must be abstract.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:69:12 Syntax error: Expecting '('.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:69:13 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:69:25 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:69:26 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:69:28 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:69:28 Function declaration must have a name.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:95:5 Function '全部线长为零时得分落零不产生' without a body must be abstract.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:95:23 Syntax error: Expecting '('.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:95:24 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:95:27 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:95:28 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:95:30 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:95:30 Function declaration must have a name.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:135:5 Function '汇总平均分按' without a body must be abstract.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:135:15 Syntax error: Expecting '('.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:135:16 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:135:21 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:135:25 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:135:26 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:135:28 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/plumbdropweight/PlumbdropweightHostTest.kt:135:28 Function declaration must have a name.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/prefetchblank/PrefetchblankHostTest.kt:41:40 Cannot access 'var lastMark: PfbMark': it is private in 'io.legado.app.core.host.prefetchblank.PrefetchblankHost'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/prefetchblank/PrefetchblankHostTest.kt:50:36 Cannot access 'var lastMark: PfbMark': it is private in 'io.legado.app.core.host.prefetchblank.PrefetchblankHost'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/prefetchblank/PrefetchblankHostTest.kt:60:40 Cannot access 'var lastMark: PfbMark': it is private in 'io.legado.app.core.host.prefetchblank.PrefetchblankHost'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/prefetchblank/PrefetchblankHostTest.kt:113:36 Cannot access 'var lastMark: PfbMark': it is private in 'io.legado.app.core.host.prefetchblank.PrefetchblankHost'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/redpasteweight/RedpasteWeightHostTest.kt:123:9 None of the following candidates is applicable:
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/rodplacestep/RodplacestepHostTest.kt:113:28 Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/rubbingweight/RubbingWeightHostTest.kt:79:27 Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/rubbingweight/RubbingWeightHostTest.kt:80:27 Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/scissorpathweight/ScissorPathWeightHostTest.kt:137:9 None of the following candidates is applicable:
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/sealpatternweight/SealPatternWeightHostTest.kt:98:9 Modifier 'const' is not applicable to 'local variable'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/searchshelf/SearchshelfHostTest.kt:83:103 Syntax error: Unexpected tokens (use ';' to separate expressions on the same line).
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/searchshelf/SearchshelfHostTest.kt:186:74 Syntax error: Unexpected tokens (use ';' to separate expressions on the same line).
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/searchshelf/SearchshelfHostTest.kt:197:91 Syntax error: Unexpected tokens (use ';' to separate expressions on the same line).
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/seedbedstep/SeedbedstepHostTest.kt:144:33 Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/shedform/ShedformHostTest.kt:9:20 Unresolved reference 'toRadians'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/shedform/ShedformHostTest.kt:37:34 Unresolved reference 'toRadians'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/shelftriglyph2/ShelftriglyphHostTest.kt:72:9 Name contains illegal characters: ..
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/silkfoldweight/SilkfoldweightHostTest.kt:141:38 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'SilkfoldItem?'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/silverblank/SilverBlankHostTest.kt:43:57 Unresolved reference 'reasonKey' on receiver of type 'BlankResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/silverblank/SilverBlankHostTest.kt:44:54 Unresolved reference 'suggestionKey' on receiver of type 'BlankResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/silverblank/SilverBlankHostTest.kt:62:56 Unresolved reference 'reasonKey' on receiver of type 'BlankResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/silverblank/SilverBlankHostTest.kt:63:55 Unresolved reference 'suggestionKey' on receiver of type 'BlankResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/silverblank/SilverBlankHostTest.kt:72:55 Unresolved reference 'reasonKey' on receiver of type 'BlankResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/silverblank/SilverBlankHostTest.kt:73:54 Unresolved reference 'suggestionKey' on receiver of type 'BlankResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/silverblank/SilverBlankHostTest.kt:101:55 Unresolved reference 'reasonKey' on receiver of type 'BlankResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/silverblank/SilverBlankHostTest.kt:102:57 Unresolved reference 'suggestionKey' on receiver of type 'BlankResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/silverblank/SilverBlankHostTest.kt:119:57 Unresolved reference 'reasonKey' on receiver of type 'BlankResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/silverblank/SilverBlankHostTest.kt:129:56 Unresolved reference 'reasonKey' on receiver of type 'BlankResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/silverrule/SilverRuleHostTest.kt:135:55 Unresolved reference 'reasonKey' on receiver of type 'RuleResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/silverrule/SilverRuleHostTest.kt:136:54 Unresolved reference 'suggestionKey' on receiver of type 'RuleResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/silverseg/SilverSegHostTest.kt:105:52 Unresolved reference 'reasonKey' on receiver of type 'SegResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/silverseg/SilverSegHostTest.kt:106:54 Unresolved reference 'suggestionKey' on receiver of type 'SegResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/silverwear/SilverWearHostTest.kt:31:49 Unresolved reference 'reasonKey' on receiver of type 'WearResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/silverwear/SilverWearHostTest.kt:32:49 Unresolved reference 'suggestionKey' on receiver of type 'WearResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/smokepotstep/SmokepotStepHostTest.kt:132:27 Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/snapchalkstep/SnapchalkstepHostTest.kt:95:5 Function 'NaN' without a body must be abstract.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/snapchalkstep/SnapchalkstepHostTest.kt:95:12 Syntax error: Expecting '('.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/snapchalkstep/SnapchalkstepHostTest.kt:95:13 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/snapchalkstep/SnapchalkstepHostTest.kt:95:23 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/snapchalkstep/SnapchalkstepHostTest.kt:95:24 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/snapchalkstep/SnapchalkstepHostTest.kt:95:26 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/snapchalkstep/SnapchalkstepHostTest.kt:95:26 Function declaration must have a name.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/socketblank/SocketblankHostTest.kt:128:64 Unresolved reference 'normalSample' on receiver of type 'SocketblankHost'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/socketblank/SocketblankHostTest.kt:139:63 Unresolved reference 'normalSample' on receiver of type 'SocketblankHost'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/sourcehealth/SourcehealthHostTest.kt:43:27 Argument type mismatch: actual type is 'SourcehealthHost', but 'HealthResult' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/sourcehealth/SourcehealthHostTest.kt:53:33 Argument type mismatch: actual type is 'SourcehealthHost', but 'HealthResult' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/sourcehealth/SourcehealthHostTest.kt:54:50 Argument type mismatch: actual type is 'SourcehealthHost', but 'HealthResult' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/sourcehealth/SourcehealthHostTest.kt:61:26 Argument type mismatch: actual type is 'SourcehealthHost', but 'HealthResult' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/sourcehealth/SourcehealthHostTest.kt:72:26 Argument type mismatch: actual type is 'SourcehealthHost', but 'HealthResult' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/sourcehealth/SourcehealthHostTest.kt:82:31 Argument type mismatch: actual type is 'SourcehealthHost', but 'HealthResult' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/sourcehealth/SourcehealthHostTest.kt:83:50 Argument type mismatch: actual type is 'SourcehealthHost', but 'HealthResult' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/sourcehealth/SourcehealthHostTest.kt:90:30 Argument type mismatch: actual type is 'SourcehealthHost', but 'HealthResult' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/sourcehealth/SourcehealthHostTest.kt:91:32 Argument type mismatch: actual type is 'SourcehealthHost', but 'HealthResult' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/sourcehealth/SourcehealthHostTest.kt:100:31 Argument type mismatch: actual type is 'SourcehealthHost', but 'HealthResult' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/sourcehealth/SourcehealthHostTest.kt:101:31 Argument type mismatch: actual type is 'SourcehealthHost', but 'HealthResult' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/sourcehealth/SourcehealthHostTest.kt:113:44 Argument type mismatch: actual type is 'SourcehealthHost', but 'HealthResult' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/sourcehealth/SourcehealthHostTest.kt:114:31 Cannot access 'var state: HealthHostState': it is private in 'io.legado.app.core.host.sourcehealth.SourcehealthHost'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/sourcehealth/SourcehealthHostTest.kt:129:50 Argument type mismatch: actual type is 'SourcehealthHost', but 'HealthResult' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/sourcehealth/SourcehealthHostTest.kt:130:45 Argument type mismatch: actual type is 'SourcehealthHost', but 'HealthResult' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/sourcehealth/SourcehealthHostTest.kt:131:45 Argument type mismatch: actual type is 'SourcehealthHost', but 'HealthResult' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/sourcehealth/SourcehealthHostTest.kt:132:45 Argument type mismatch: actual type is 'SourcehealthHost', but 'HealthResult' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/sourcehealth/SourcehealthHostTest.kt:133:47 Argument type mismatch: actual type is 'SourcehealthHost', but 'HealthResult' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/sourcehealth/SourcehealthHostTest.kt:140:27 Cannot access 'var state: HealthHostState': it is private in 'io.legado.app.core.host.sourcehealth.SourcehealthHost'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/sourcehealth/SourcehealthHostTest.kt:141:28 Argument type mismatch: actual type is 'SourcehealthHost', but 'HealthResult' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/sourcehealth/SourcehealthHostTest.kt:164:53 Argument type mismatch: actual type is 'SourcehealthHost', but 'HealthResult' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/sourcehealth/SourcehealthHostTest.kt:165:31 Argument type mismatch: actual type is 'SourcehealthHost', but 'HealthResult' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/sourcehealth/SourcehealthHostTest.kt:166:31 Argument type mismatch: actual type is 'SourcehealthHost', but 'HealthResult' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/sourcestate/SourcestateHostTest.kt:106:27 Cannot access 'var state: StateHostState': it is private in 'io.legado.app.core.host.sourcestate.SourcestateHost'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/sourcestate/SourcestateHostTest.kt:107:30 Argument type mismatch: actual type is 'SourcestateHost', but 'StateResult' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/spinecurve/SpinecurveHostTest.kt:142:9 Unresolved reference 'assertFalse'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/splitstripstep/StepHostTest.kt:30:9 Name contains illegal characters: ..
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/splitstripstep/StepHostTest.kt:35:9 Name contains illegal characters: ..
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/splitstripstep/StepHostTest.kt:55:9 Name contains illegal characters: ..
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/stackwoodstep/StepHostTest.kt:133:20 Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/stemcrackblank/StemCrackBlankHostTest.kt:163:33 Unresolved reference 'averageDiameterMm' on receiver of type 'StemCrackBlankStats'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/stripgaugeweight/StripgaugeWeightHostTest.kt:23:22 Unresolved reference 'valid' on receiver of type 'GaugeResult'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/stripgaugeweight/StripgaugeWeightHostTest.kt:116:9 Modifier 'const' is not applicable to 'local variable'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/tabstack2/Tabstack2HostTest.kt:19:22 Unresolved reference 'TabstackStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/tabstack2/Tabstack2HostTest.kt:29:22 Unresolved reference 'TabstackStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/tabstack2/Tabstack2HostTest.kt:66:22 Unresolved reference 'TabstackStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/tabstack2/Tabstack2HostTest.kt:85:22 Unresolved reference 'TabstackStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/tabstack2/Tabstack2HostTest.kt:94:22 Unresolved reference 'TabstackStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/tabstack2/Tabstack2HostTest.kt:102:22 Unresolved reference 'TabstackStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/tabstack2/Tabstack2HostTest.kt:110:22 Unresolved reference 'TabstackStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/tabstack2/Tabstack2HostTest.kt:117:22 Unresolved reference 'TabstackStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/tabstack2/Tabstack2HostTest.kt:126:22 Unresolved reference 'TabstackStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/tabstack2/Tabstack2HostTest.kt:134:22 Unresolved reference 'TabstackStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/tabstack2/Tabstack2HostTest.kt:144:22 Unresolved reference 'TabstackStage'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/tallyblank/TallyblankHostTest.kt:124:39 Expression 'values' of type 'Collection<Int>' cannot be invoked as a function. Function 'invoke()' is not found.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/tallyblank/TallyblankHostTest.kt:124:54 Unresolved reference 'it'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/torquewweight/TorquewweightHostTest.kt:147:9 None of the following candidates is applicable:
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/torrentstep/StepHostTest.kt:114:9 Modifier 'const' is not applicable to 'local variable'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/translayer/TranslayerHostTest.kt:25:19 No value passed for parameter 'lineHeight'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/translayer/TranslayerHostTest.kt:25:19 No value passed for parameter 'wrapChars'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/translayer/TranslayerHostTest.kt:25:19 No value passed for parameter 'gap'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/translayer/TranslayerHostTest.kt:64:19 No value passed for parameter 'lineHeight'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/translayer/TranslayerHostTest.kt:64:19 No value passed for parameter 'wrapChars'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/translayer/TranslayerHostTest.kt:64:19 No value passed for parameter 'gap'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/trysquareblank/TrysquareblankHostTest.kt:52:5 Function '全' without a body must be abstract.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/trysquareblank/TrysquareblankHostTest.kt:52:10 Syntax error: Expecting '('.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/trysquareblank/TrysquareblankHostTest.kt:52:11 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/trysquareblank/TrysquareblankHostTest.kt:52:15 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/trysquareblank/TrysquareblankHostTest.kt:52:22 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/trysquareblank/TrysquareblankHostTest.kt:52:23 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/trysquareblank/TrysquareblankHostTest.kt:52:25 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/trysquareblank/TrysquareblankHostTest.kt:52:25 Function declaration must have a name.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/trysquareblank/TrysquareblankHostTest.kt:60:5 Function '单项' without a body must be abstract.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/trysquareblank/TrysquareblankHostTest.kt:60:11 Syntax error: Expecting '('.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/trysquareblank/TrysquareblankHostTest.kt:60:12 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/trysquareblank/TrysquareblankHostTest.kt:60:16 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/trysquareblank/TrysquareblankHostTest.kt:60:24 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/trysquareblank/TrysquareblankHostTest.kt:60:25 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/trysquareblank/TrysquareblankHostTest.kt:60:27 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/trysquareblank/TrysquareblankHostTest.kt:60:27 Function declaration must have a name.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/trysquareblank/TrysquareblankHostTest.kt:88:5 Function '六种兜底结果字段均为有限值无' without a body must be abstract.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/trysquareblank/TrysquareblankHostTest.kt:88:23 Syntax error: Expecting '('.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/trysquareblank/TrysquareblankHostTest.kt:88:24 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/trysquareblank/TrysquareblankHostTest.kt:88:29 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/trysquareblank/TrysquareblankHostTest.kt:88:31 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/trysquareblank/TrysquareblankHostTest.kt:88:32 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/trysquareblank/TrysquareblankHostTest.kt:88:34 Syntax error: Expecting member declaration.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/trysquareblank/TrysquareblankHostTest.kt:88:34 Function declaration must have a name.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/zhushaform/ZhushaformHostTest.kt:103:22 Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/host/zhushaform/ZhushaformHostTest.kt:103:48 Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/library/LibraryModelTest.kt:170:23 'infix' modifier is required on 'fun merge(other: LibraryCounters): LibraryCounters'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/library/LibraryModelTest.kt:170:32 'infix' modifier is required on 'fun merge(other: LibraryCounters): LibraryCounters'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/library/LibraryModelTest.kt:171:23 'infix' modifier is required on 'fun merge(other: LibraryCounters): LibraryCounters'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/library/LibraryModelTest.kt:171:32 'infix' modifier is required on 'fun merge(other: LibraryCounters): LibraryCounters'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/lock/gesture/LockStateTest.kt:97:9 Name contains illegal characters: ..
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/pageflip/CurveTest.kt:113:9 Modifier 'const' is not applicable to 'local variable'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/pageflip/FoldTest.kt:90:43 Unresolved reference 'EdgeVerdict'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/pageflip/FoldTest.kt:98:39 Unresolved reference 'EdgeVerdict'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/pageflip/FoldTest.kt:105:39 Unresolved reference 'EdgeVerdict'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/pageflip/FoldTest.kt:112:39 Unresolved reference 'EdgeVerdict'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/pageflip/FoldTest.kt:119:39 Unresolved reference 'EdgeVerdict'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/peoplegraph/cluster/ClusterTest.kt:38:40 No value passed for parameter 'nowMs'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/peoplegraph/cluster/ClusterTest.kt:38:85 Argument type mismatch: actual type is 'Long', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/peoplegraph/cluster/ClusterTest.kt:46:40 No value passed for parameter 'nowMs'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/peoplegraph/cluster/ClusterTest.kt:46:97 Argument type mismatch: actual type is 'Long', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/peoplegraph/cluster/ClusterTest.kt:54:40 No value passed for parameter 'nowMs'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/peoplegraph/cluster/ClusterTest.kt:54:91 Argument type mismatch: actual type is 'Long', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/recommenddeepen/ColdStartTest.kt:72:27 Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/searchexpand/RankerTest.kt:117:35 No value passed for parameter 'position'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/searchexpand/RankerTest.kt:117:35 No value passed for parameter 'length'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/searchexpand/RankerTest.kt:117:48 No value passed for parameter 'position'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/searchexpand/RankerTest.kt:117:48 No value passed for parameter 'length'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/searchexpand/RankerTest.kt:158:47 No value passed for parameter 'position'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/searchexpand/RankerTest.kt:158:47 No value passed for parameter 'length'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/settings/SettingsModelTest.kt:22:9 Name contains illegal characters: ..
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/settings/SettingsModelTest.kt:27:9 Name contains illegal characters: ..
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/settings/SettingsModelTest.kt:37:9 Name contains illegal characters: ..
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/settings/SettingsModelTest.kt:42:9 Name contains illegal characters: ..
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/settings/items/ItemsModelTest.kt:63:9 Name contains illegal characters: ..
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/skin/palette/SkinPaletteBuildTest.kt:116:9 Name contains illegal characters: ..
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/skindeepen/AuditTest.kt:71:35 Argument type mismatch: actual type is 'Double?', but 'Double' was expected.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/source/SourceRuleTest.kt:158:9 Name contains illegal characters: >.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/summary/score/SentenceSplitterTest.kt:135:9 Name contains illegal characters: ..
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/text/layout/hairline/HairStatsTest.kt:15:43 Unresolved reference 'Builder'.
+e: file:///home/runner/work/legado/legado/core/src/test/java/io/legado/app/core/verticaltext/ColumnSizerTest.kt:36:9 Name contains illegal characters: ..
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/help/artifact/ErrataCollation.kt:449:17 Unresolved reference 'pendingDel'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/help/artifact/ErrataCollation.kt:449:30 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/help/artifact/ErrataCollation.kt:450:17 Unresolved reference 'pendingIns'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/help/artifact/ErrataCollation.kt:450:30 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/help/artifact/ErrataCollation.kt:456:25 Unresolved reference 'flushRun'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/help/artifact/ErrataCollation.kt:460:41 Unresolved reference 'pendingDel'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/help/artifact/ErrataCollation.kt:461:41 Unresolved reference 'pendingIns'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/help/artifact/ErrataCollation.kt:464:13 Unresolved reference 'flushRun'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/help/bubble/PersonProvider.kt:121:26 Cannot infer type for type parameter 'R'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/help/bubble/PersonProvider.kt:123:19 Cannot infer type for type parameter 'R'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/help/bubble/PersonProvider.kt:123:45 Unresolved reference 'appearanceOf'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/astro/SkyActivity.kt:90:74 Unresolved reference 'ZONE_OFFSET_MINUTES'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/astro/SkyActivity.kt:98:39 Unresolved reference 'DRAG_YAW_DEG_PER_PX'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/astro/SkyActivity.kt:99:41 Unresolved reference 'DRAG_PITCH_DEG_PER_PX'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/astro/SkyActivity.kt:100:58 Unresolved reference 'MIN_ZOOM'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/astro/SkyActivity.kt:100:68 Unresolved reference 'MAX_ZOOM'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/astro/SkyActivity.kt:165:67 Unresolved reference 'OBSERVER_LON'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/astro/SkyActivity.kt:169:45 Unresolved reference 'OBSERVER_LAT'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/astro/SkyActivity.kt:169:59 Unresolved reference 'OBSERVER_LON'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/astro/SkyActivity.kt:174:22 Unresolved reference 'SKY_HEAVEN_FOV_DEG'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/astro/SkyActivity.kt:183:22 Unresolved reference 'OBSERVER_LAT'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/astro/SkyActivity.kt:184:22 Unresolved reference 'OBSERVER_LON'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/astro/SkyActivity.kt:197:41 Unresolved reference 'GOLD_STAR_MOD'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/astro/SkyActivity.kt:234:22 Unresolved reference 'OBSERVER_LAT'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/astro/SkyActivity.kt:235:22 Unresolved reference 'OBSERVER_LON'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/astro/SkyActivity.kt:298:16 No value passed for parameter 'jieqi'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/astro/SkyActivity.kt:298:27 No parameter with name 'jieqiName' found.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/astro/SkyActivity.kt:309:9 Modifier 'companion' is not applicable inside 'file'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/astro/SkyActivity.kt:309:25 Syntax error: Name expected.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/globe/astro/ui/cosmo/JieqiDial.kt:123:36 Argument type mismatch: actual type is 'Double', but 'Float' was expected.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/globe/astro/ui/cosmo/JieqiDial.kt:123:67 Argument type mismatch: actual type is 'Double', but 'Float' was expected.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/globe/astro/ui/cosmo/JieqiDial.kt:124:36 Argument type mismatch: actual type is 'Double', but 'Float' was expected.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/globe/astro/ui/cosmo/JieqiDial.kt:124:67 Argument type mismatch: actual type is 'Double', but 'Float' was expected.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/globe/astro/ui/cosmo/JieqiDial.kt:136:17 Argument type mismatch: actual type is 'Double', but 'Float' was expected.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/globe/astro/ui/cosmo/JieqiDial.kt:137:17 Argument type mismatch: actual type is 'Double', but 'Float' was expected.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/map/replay/ReplayActivity.kt:227:19 Argument type mismatch: actual type is 'Float', but 'Double' was expected.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcRoutesTab.kt:49:48 Unresolved reference 'padding' on receiver of type 'Modifier'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcRoutesTab.kt:60:18 Unresolved reference 'padding' on receiver of type 'Modifier'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcRoutesTab.kt:73:41 Unresolved reference 'padding'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcRoutesTab.kt:85:9 Unresolved reference 'Box'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcRoutesTab.kt:94:33 Unresolved reference 'padding'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcRoutesTab.kt:104:14 Unresolved reference 'padding'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcRoutesTab.kt:106:14 Unresolved reference 'padding' on receiver of type 'Modifier'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcRoutesTab.kt:111:13 Unresolved reference 'Box'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcRoutesTab.kt:122:45 Unresolved reference 'padding'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcRoutesTab.kt:131:37 Unresolved reference 'padding'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcRoutesTab.kt:140:21 Unresolved reference 'padding'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcRoutesTab.kt:141:54 Cannot infer type for type parameter 'R'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcRoutesTab.kt:142:13 Overload resolution ambiguity between candidates:
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcRoutesTab.kt:145:13 Overload resolution ambiguity between candidates:
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcRoutesTab.kt:154:29 Unresolved reference 'padding'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcRoutesTab.kt:163:45 Unresolved reference 'padding'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcRoutesTab.kt:183:37 Unresolved reference 'padding'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcRoutesTab.kt:192:21 Unresolved reference 'padding'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcRoutesTab.kt:200:33 Unresolved reference 'padding'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcRoutesTab.kt:207:10 Conflicting overloads:
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcRoutesTab.kt:208:18 Unresolved reference 'padding'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcSectionTab.kt:105:13 Unresolved reference 'Box'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcSectionTab.kt:139:20 Cannot infer type for type parameter 'R'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcSectionTab.kt:139:34 Overload resolution ambiguity between candidates:
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcSectionTab.kt:140:20 Cannot infer type for type parameter 'R'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcSectionTab.kt:140:34 Overload resolution ambiguity between candidates:
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcSectionTab.kt:141:48 Cannot infer type for type parameter 'R'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcSectionTab.kt:141:62 Overload resolution ambiguity between candidates:
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcSectionTab.kt:155:50 Cannot infer type for type parameter 'R'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcSectionTab.kt:155:66 Overload resolution ambiguity between candidates:
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcSectionTab.kt:157:13 Overload resolution ambiguity between candidates:
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcSectionTab.kt:164:10 Conflicting overloads:
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcTimelineTab.kt:190:21 Cannot infer type for type parameter 'R'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcTimelineTab.kt:196:13 Overload resolution ambiguity between candidates:
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcTimelineTab.kt:198:50 Cannot infer type for type parameter 'R'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcTimelineTab.kt:199:13 Overload resolution ambiguity between candidates:
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcTimelineTab.kt:201:51 Cannot infer type for type parameter 'R'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcTimelineTab.kt:202:13 Overload resolution ambiguity between candidates:
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcTimelineTab.kt:204:55 Cannot infer type for type parameter 'R'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcTimelineTab.kt:205:13 Overload resolution ambiguity between candidates:
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui/tool/cpc/CpcTimelineTab.kt:223:10 Conflicting overloads:
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/detail/view/CoverPane.kt:19:37 Unresolved reference 'SkinSpec'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/detail/view/CoverPane.kt:62:47 Unresolved reference 'SkinSpec'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/detail/view/CoverPane.kt:72:54 Unresolved reference 'palette'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/fx/render/InkBloom.kt:17:14 Functions which invoke @Composable functions must be marked with the @Composable annotation
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/fx/render/InkBloom.kt:18:32 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/page/gesture/PageDragModifier.kt:44:52 Argument type mismatch: actual type is 'Int', but 'Float' was expected.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/page/gesture/PageDragModifier.kt:44:64 Argument type mismatch: actual type is 'Int', but 'Float' was expected.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/page/gesture/PagePreview.kt:42:9 No value passed for parameter 'content'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/page/gesture/PagePreview.kt:42:44 Argument type mismatch: actual type is '() -> ??? (Unknown lambda return type)', but 'Modifier' was expected.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/page/gesture/PagePreview.kt:43:13 None of the following candidates is applicable:
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/page/gesture/PagePreview.kt:45:25 Argument type mismatch: actual type is 'Color', but 'ColorProducer?' was expected.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/page/render/FoldHighlight.kt:16:14 Functions which invoke @Composable functions must be marked with the @Composable annotation
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/page/render/FoldHighlight.kt:17:32 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/page/render/PageCurlCanvas.kt:10:36 Unresolved reference 'BackfaceShade'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/page/render/PageCurlCanvas.kt:52:33 Unresolved reference 'BackfaceShade'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/page/render/PageShadow.kt:17:14 Functions which invoke @Composable functions must be marked with the @Composable annotation
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/page/render/PageShadow.kt:18:32 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/page/render/PageTexture.kt:18:14 Functions which invoke @Composable functions must be marked with the @Composable annotation
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/page/render/PageTexture.kt:19:32 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/page/render/PageTexture.kt:23:39 Unresolved reference 'blurBudgetLowEnd' on receiver of type 'SkinMaterial'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/skeleton/ReadingPreview.kt:5:40 Unresolved reference 'Empty'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/skeleton/ReadingPreview.kt:7:40 Unresolved reference 'Error'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/skeleton/ReadingPreview.kt:50:21 Unresolved reference 'Empty'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/skeleton/ReadingPreview.kt:65:21 None of the following candidates is applicable:
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/skeleton/ReadingPreview.kt:65:27 Named arguments are prohibited for non-Kotlin functions.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/skeleton/ReadingPreview.kt:65:27 No parameter with name 'reason' found.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/skeleton/ReadingPreview.kt:65:56 Named arguments are prohibited for non-Kotlin functions.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/skeleton/ReadingPreview.kt:65:56 No parameter with name 'retryable' found.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/state/ReadingViewport.kt:23:73 Argument type mismatch: actual type is 'Float', but 'Int' was expected.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/view/ReadingEmptyError.kt:19:40 Unresolved reference 'Empty'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/view/ReadingEmptyError.kt:20:40 Unresolved reference 'Error'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/view/ReadingEmptyError.kt:40:12 Unresolved reference 'Empty'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/view/ReadingEmptyError.kt:45:12 Unresolved reference 'Empty'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/view/ReadingEmptyError.kt:45:27 Unresolved reference 'hint' on receiver of type 'ReadingUiState'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/view/ReadingEmptyError.kt:46:27 Unresolved reference 'reason'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/view/ReadingEmptyError.kt:50:12 Unresolved reference 'Empty'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/view/ReadingEmptyError.kt:81:20 Unresolved reference 'Empty'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/view/ReadingEmptyError.kt:81:35 Unresolved reference 'actionLabel' on receiver of type 'ReadingUiState'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/view/ReadingEmptyError.kt:81:48 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/view/ReadingEmptyError.kt:81:48 Cannot infer type for type parameter 'R'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/view/ReadingEmptyError.kt:81:54 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/view/ReadingEmptyError.kt:84:39 Unresolved reference 'retryable'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/view/ReadingToolbar.kt:18:40 Unresolved reference 'OpenCatalog'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/view/ReadingToolbar.kt:19:40 Unresolved reference 'PickSkin'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/view/ReadingToolbar.kt:21:40 Unresolved reference 'TapCenter'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/view/ReadingToolbar.kt:60:48 Unresolved reference 'TapCenter'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/view/ReadingToolbar.kt:61:48 Unresolved reference 'OpenCatalog'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/view/ReadingToolbar.kt:62:48 Unresolved reference 'PickSkin'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/reading/view/ReadingToolbar.kt:64:48 Unresolved reference 'TapCenter'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/settingspage/view/SettingsList.kt:9:41 Unresolved reference 'stickyHeader'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/settingspage/view/SkinPickerRow.kt:69:30 Unresolved reference 'padding' on receiver of type 'Modifier'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/settingspage/view/SkinPickerRow.kt:86:29 Unresolved reference 'TextStyle'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/shelf/spine/SpineGild.kt:14:37 Unresolved reference 'Stroke'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/shelf/spine/SpineGild.kt:28:14 Functions which invoke @Composable functions must be marked with the @Composable annotation
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/shelf/spine/SpineGild.kt:29:32 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/shelf/spine/SpineGild.kt:48:17 Unresolved reference 'Stroke'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/shelf/spine/SpineGild.kt:65:13 None of the following candidates is applicable:
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/shelf/spine/SpineGild.kt:67:25 Argument type mismatch: actual type is 'Color', but 'ColorProducer?' was expected.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/shelf/spine/SpineHighlight.kt:27:14 Functions which invoke @Composable functions must be marked with the @Composable annotation
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/shelf/spine/SpineHighlight.kt:28:32 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/shelf/spine/SpineHighlight.kt:54:13 None of the following candidates is applicable:
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/shelf/spine/SpineHighlight.kt:56:25 Argument type mismatch: actual type is 'Color', but 'ColorProducer?' was expected.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/shelf/spine/SpineShadow.kt:28:14 Functions which invoke @Composable functions must be marked with the @Composable annotation
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/shelf/spine/SpineShadow.kt:29:32 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/shelf/spine/SpineShadow.kt:43:24 None of the following candidates is applicable:
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/shelf/spine/SpineShadow.kt:52:24 None of the following candidates is applicable:
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/shelf/spine/SpineShadow.kt:69:13 None of the following candidates is applicable:
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/shelf/spine/SpineShadow.kt:71:25 Argument type mismatch: actual type is 'Color', but 'ColorProducer?' was expected.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/shelfpage/skeleton/ShelfEmptyIllustration.kt:31:25 Unresolved reference 'toPx' on receiver of type 'Dp'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/shelfpage/skeleton/ShelfSkeleton.kt:32:37 Unresolved reference 'animateFloat' on receiver of type 'InfiniteTransition'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/shelfpage/skeleton/ShelfSkeleton.kt:35:25 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/shelfpage/skeleton/ShelfSkeleton.kt:36:25 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/shelfpage/state/ShelfBook.kt:24:5 Primary constructor of data class must only have property ('val' / 'var') parameters.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/shelfpage/state/ShelfBook.kt:25:5 Primary constructor of data class must only have property ('val' / 'var') parameters.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/shelfpage/state/ShelfBook.kt:26:5 Primary constructor of data class must only have property ('val' / 'var') parameters.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/shelfpage/view/ShelfTopBar.kt:117:5 None of the following candidates is applicable:
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/skin/compose/SkinProvider.kt:65:9 None of the following candidates is applicable:
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/skin/compose/SkinProvider.kt:67:21 Argument type mismatch: actual type is 'Color', but 'ColorProducer?' was expected.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/skin/modifier/FrostedGlass.kt:26:14 Functions which invoke @Composable functions must be marked with the @Composable annotation
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/skin/modifier/FrostedGlass.kt:27:32 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/skin/modifier/InkGlow.kt:24:14 Functions which invoke @Composable functions must be marked with the @Composable annotation
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/skin/modifier/InkGlow.kt:25:32 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/skin/modifier/InkStroke.kt:24:14 Functions which invoke @Composable functions must be marked with the @Composable annotation
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/skin/modifier/InkStroke.kt:25:32 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/skin/modifier/SilkTexture.kt:24:14 Functions which invoke @Composable functions must be marked with the @Composable annotation
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/skin/modifier/SilkTexture.kt:24:53 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/sourcepage/skeleton/SourceSkeleton.kt:33:37 Unresolved reference 'animateFloat' on receiver of type 'InfiniteTransition'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/sourcepage/skeleton/SourceSkeleton.kt:36:25 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/sourcepage/skeleton/SourceSkeleton.kt:37:25 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/sourcepage/skeleton/SourceSkeleton.kt:54:21 Unresolved reference 'Box'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/sourcepage/skeleton/SourceSkeleton.kt:60:21 Unresolved reference 'Box'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/sourcepage/view/SourceDetailSheet.kt:91:25 Argument type mismatch: actual type is 'Arrangement.HorizontalOrVertical', but 'Modifier' was expected.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/sourcepage/view/SourceToolbar.kt:19:39 Unresolved reference 'KeyboardOptions'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/sourcepage/view/SourceToolbar.kt:85:31 Unresolved reference 'KeyboardOptions'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/statspage/skeleton/StatsEmpty.kt:41:14 Unresolved reference 'padding' on receiver of type 'Modifier'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/statspage/skeleton/StatsEmpty.kt:58:18 Unresolved reference 'padding' on receiver of type 'Modifier'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/statspage/skeleton/StatsError.kt:47:14 Unresolved reference 'padding' on receiver of type 'Modifier'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/statspage/skeleton/StatsError.kt:67:18 Unresolved reference 'padding' on receiver of type 'Modifier'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/statspage/skeleton/StatsMotion.kt:24:20 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/statspage/skeleton/StatsSkeleton.kt:14:43 Cannot access 'val RowColumnParentData?.weight: Float': it is internal in file.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/statspage/skeleton/StatsSkeleton.kt:35:37 Unresolved reference 'animateFloat' on receiver of type 'InfiniteTransition'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/statspage/skeleton/StatsSkeleton.kt:38:25 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/statspage/skeleton/StatsSkeleton.kt:39:25 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/statspage/view/StatsSummaryCards.kt:7:43 Cannot access 'val RowColumnParentData?.weight: Float': it is internal in file.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/statspage/view/TrendChart.kt:108:32 No parameter with name 'strokeWidth' found.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/toc/skeleton/TocEmpty.kt:40:14 Unresolved reference 'padding' on receiver of type 'Modifier'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/toc/skeleton/TocEmpty.kt:65:18 Unresolved reference 'padding' on receiver of type 'Modifier'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/toc/skeleton/TocError.kt:34:14 Unresolved reference 'padding' on receiver of type 'Modifier'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/toc/skeleton/TocError.kt:63:18 Unresolved reference 'padding' on receiver of type 'Modifier'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/toc/skeleton/TocSkeleton.kt:49:14 Unresolved reference 'padding' on receiver of type 'Modifier'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/typo/adjust/TypoPreview.kt:38:17 Argument type mismatch: actual type is 'String', but 'Char' was expected.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/typo/render/BodyText.kt:13:38 Unresolved reference 'IndentRule'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/typo/render/BodyText.kt:33:20 Unresolved reference 'IndentRule'.
+e: file:///home/runner/work/legado/legado/app/src/main/java/io/legado/app/ui2/typo/render/BodyText.kt:35:20 Cannot infer type for type parameter 'R'. Specify it explicitly.
+
+## failure blocks
+> Task :core:compileDebugUnitTestKotlin FAILED
+FAILURE: Build failed with an exception.
+* What went wrong:
+Execution failed for task ':core:compileDebugUnitTestKotlin'.
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':core:compileDebugUnitTestKotlin'.
+Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilation error. See log for more details
+BUILD FAILED in 5m 8s
+> Task :app:compileAppDebugKotlin FAILED
+FAILURE: Build failed with an exception.
+* What went wrong:
+Execution failed for task ':app:compileAppDebugKotlin'.
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:compileAppDebugKotlin'.
+Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilation error. See log for more details
+BUILD FAILED in 1m 41s
+
+## tail 120
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:107)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:56)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:64)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:43)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.executeWithNonEmptySources(AbstractSkipEmptyWorkStep.java:125)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:61)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:36)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:36)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:23)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:75)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:41)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$execute$0(AssignMutableWorkspaceStep.java:35)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:289)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:31)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:22)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:48)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:35)
+	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:64)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:127)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:116)
+	at org.gradle.api.internal.tasks.execution.ProblemsTaskPathTrackingTaskExecuter.execute(ProblemsTaskPathTrackingTaskExecuter.java:41)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.LocalTaskNodeExecutor.execute(LocalTaskNodeExecutor.java:42)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:331)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:318)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:303)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.execution.plan.DefaultPlanExecutor.process(DefaultPlanExecutor.java:111)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.executeWithServices(DefaultTaskExecutionGraph.java:138)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.execute(DefaultTaskExecutionGraph.java:123)
+	at org.gradle.execution.SelectedTaskExecutionAction.execute(SelectedTaskExecutionAction.java:35)
+	at org.gradle.execution.DryRunBuildExecutionAction.execute(DryRunBuildExecutionAction.java:51)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:54)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:43)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor.execute(BuildOperationFiringBuildWorkerExecutor.java:40)
+	at org.gradle.internal.build.DefaultBuildLifecycleController.lambda$executeTasks$10(DefaultBuildLifecycleController.java:313)
+	at org.gradle.internal.model.StateTransitionController.doTransition(StateTransitionController.java:266)
+	at org.gradle.internal.model.StateTransitionController.lambda$tryTransition$8(StateTransitionController.java:177)
+	at org.gradle.internal.work.DefaultSynchronizer.withLock(DefaultSynchronizer.java:46)
+	at org.gradle.internal.model.StateTransitionController.tryTransition(StateTransitionController.java:177)
+	at org.gradle.internal.build.DefaultBuildLifecycleController.executeTasks(DefaultBuildLifecycleController.java:304)
+	at org.gradle.internal.build.DefaultBuildWorkGraphController$DefaultBuildWorkGraph.runWork(DefaultBuildWorkGraphController.java:220)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:263)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:127)
+	at org.gradle.composite.internal.DefaultBuildController.doRun(DefaultBuildController.java:181)
+	at org.gradle.composite.internal.DefaultBuildController.access$000(DefaultBuildController.java:50)
+	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.lambda$run$0(DefaultBuildController.java:198)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.run(DefaultBuildController.java:198)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
+Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilation error. See log for more details
+	at org.jetbrains.kotlin.gradle.tasks.TasksUtilsKt.throwExceptionIfCompilationFailed(tasksUtils.kt:21)
+	at org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork.execute(BuildToolsApiCompilationWork.kt:214)
+	at org.gradle.workers.internal.DefaultWorkerServer.execute(DefaultWorkerServer.java:63)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:66)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:62)
+	at org.gradle.internal.classloader.ClassLoaderUtils.executeInClassloader(ClassLoaderUtils.java:100)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.lambda$execute$0(NoIsolationWorkerFactory.java:62)
+	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:44)
+	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:41)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+	at org.gradle.workers.internal.AbstractWorker.executeWrappedInBuildOperation(AbstractWorker.java:41)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.execute(NoIsolationWorkerFactory.java:59)
+	at org.gradle.workers.internal.DefaultWorkerExecutor.lambda$submitWork$0(DefaultWorkerExecutor.java:174)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runExecution(DefaultConditionalExecutionQueue.java:194)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.access$700(DefaultConditionalExecutionQueue.java:127)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner$1.run(DefaultConditionalExecutionQueue.java:169)
+	at org.gradle.internal.Factories$1.create(Factories.java:31)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:263)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:127)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:132)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runBatch(DefaultConditionalExecutionQueue.java:164)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.run(DefaultConditionalExecutionQueue.java:133)
+	... 2 more
+
+
+BUILD FAILED in 1m 41s
+60 actionable tasks: 25 executed, 27 from cache, 8 up-to-date
+app_exit=1
