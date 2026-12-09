@@ -231,8 +231,8 @@ class InkReadController(
         }
         val e = engine ?: VerticalLayoutEngineFactory
             .create(
-                widthPx = widthPx,
-                heightPx = heightPx,
+                viewWidthPx = widthPx,
+                viewHeightPx = heightPx,
                 typeface = InkFonts.viewTypeface,
                 bodyLineMul = VerticalPxResolver.bodyLineMul(ReadBookConfig.lineSpacingExtra),
                 titleLineMul = VerticalPxResolver.titleLineMul(ReadBookConfig.titleLineSpacingExtra),
