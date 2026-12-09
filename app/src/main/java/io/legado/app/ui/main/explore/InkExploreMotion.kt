@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
+import io.legado.app.help.config.AppConfig
 
 /**
  * 落文 · 发现页动效件
@@ -93,8 +94,11 @@ fun Modifier.tiltLayer(
     interaction: InkCardInteraction,
     baseTilt: Float = 2.5f
 ): Modifier = composed {
+    // 关 3D：只保留按压缩放，卡片放平不绕 Y 轴倾斜。
+    val threeDDisabled = AppConfig.no3D
     val rotationY by animateFloatAsState(
-        targetValue = if (interaction.pressed) baseTilt + 4.5f else baseTilt,
+        targetValue = if (threeDDisabled) 0f
+        else if (interaction.pressed) baseTilt + 4.5f else baseTilt,
         animationSpec = tween(
             durationMillis = if (interaction.pressed) InkExploreTokens.MicroMs.toInt()
             else InkExploreTokens.CardMs.toInt(),
@@ -115,7 +119,8 @@ fun Modifier.tiltLayer(
         this.rotationY = rotationY
         scaleX = scale
         scaleY = scale
-        cameraDistance = 12 * density
+        // 关 3D 时不配透视相机距离，平面卡片不做近大远小校正。
+        if (!threeDDisabled) cameraDistance = 12 * density
     }
 }
 

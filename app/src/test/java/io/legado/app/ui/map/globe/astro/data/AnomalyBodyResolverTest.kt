@@ -76,7 +76,7 @@ class AnomalyBodyResolverTest {
     }
 
     @Test
-    fun `前缀剥离只去 body: 字面量`() {
+    fun `前缀剥离只去 body：字面量`() {
         assertEquals("mars", AnomalyBodyResolver.stripPrefix("body:mars"))
         assertEquals("mars", AnomalyBodyResolver.stripPrefix("mars"))
     }

@@ -69,7 +69,8 @@ class ColdStartTest {
         val result = ColdFallback.recommend(items, nowMs)
         assertEquals(1, result.items.size)
         assertEquals(1, result.dedupedCount)
-        assertEquals(0.9, result.items.first().item.heat, 1e-9)
+        val firstHeat = requireNotNull(result.items.first().item.heat) { "首条候选热度不应缺失" }
+        assertEquals(0.9, firstHeat, 1e-9)
         assertTrue(result.trace.any { it.reason == ColdReason.DEDUPED })
     }
 

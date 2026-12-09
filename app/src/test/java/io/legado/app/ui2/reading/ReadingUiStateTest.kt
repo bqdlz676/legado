@@ -1,15 +1,15 @@
 package io.legado.app.ui2.reading
 
-import io.legado.app.ui2.reading.state.Empty
 import io.legado.app.ui2.reading.state.EmptyReason
-import io.legado.app.ui2.reading.state.Error
-import io.legado.app.ui2.reading.state.NextPage
-import io.legado.app.ui2.reading.state.OpenCatalog
-import io.legado.app.ui2.reading.state.PickSkin
-import io.legado.app.ui2.reading.state.PrevPage
 import io.legado.app.ui2.reading.state.ReadingEvent
+import io.legado.app.ui2.reading.state.ReadingEvent.NextPage
+import io.legado.app.ui2.reading.state.ReadingEvent.OpenCatalog
+import io.legado.app.ui2.reading.state.ReadingEvent.PickSkin
+import io.legado.app.ui2.reading.state.ReadingEvent.PrevPage
+import io.legado.app.ui2.reading.state.ReadingEvent.TapCenter
 import io.legado.app.ui2.reading.state.ReadingUiState
-import io.legado.app.ui2.reading.state.TapCenter
+import io.legado.app.ui2.reading.state.ReadingUiState.Empty
+import io.legado.app.ui2.reading.state.ReadingUiState.Error
 import io.legado.app.ui2.skin.model.SkinId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

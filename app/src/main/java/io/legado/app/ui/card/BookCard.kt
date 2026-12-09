@@ -41,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.help.config.AppConfig
 
 /**
  * 书架页 · 书籍卡片（切片-25「一、书架页 · 书籍卡片」逐字落地）。
@@ -76,6 +77,8 @@ fun BookCard(
 ) {
     val configuration = LocalConfiguration.current
     val density = LocalDensity.current
+    // 关 3D：卡片放平不俯仰；按压 / 悬停态仍照常切换（影档 / 泛色不受影响）。
+    val threeDDisabled = AppConfig.no3D
 
     // 宽=屏宽×0.28：书架竖排书脊卡的列宽占比；适用：窄列内只排竖排书名 + 作者 / 字数两行标注。
     val cardWidthDp = configuration.screenWidthDp * 0.28f
@@ -91,7 +94,8 @@ fun BookCard(
     var dragDx by remember { mutableStateOf(0f) }
 
     // 前倾角度：悬浮 5°、点击加深到 8°；适用：graphicsLayer.rotationX 俯仰，模拟书脊前倾立体感。
-    val tiltTarget = when {
+    // 关 3D 时目标角恒 0：动画仍在但无倾角可跑，不另改动画结构。
+    val tiltTarget = if (threeDDisabled) 0f else when {
         pressed -> 8f
         hovered -> 5f
         else -> 0f
@@ -122,20 +126,23 @@ fun BookCard(
 
     // 右滑删除阈值 40dp：超过该位移才判为删除手势，避免普通横向滚动误触；适用：触屏书架列表。
     val swipeThresholdPx = with(density) { 40.dp.toPx() }
+    // 透视相机距离 12dp 当量：在密度上下文内算好，避免 block 作用域里 density 被 GraphicsLayerScope 同名属性遮蔽。
+    val cameraDistancePx = with(density) { 12.dp.toPx() }
 
     CardBase(
         state = cardState,
         modifier = modifier
             .width(cardWidthDp.dp)
             .height(cardHeightDp.dp)
-            .graphicsLayer(
+            .graphicsLayer {
                 // cameraDistance 取 density×12px 基准：距离过近俯仰会畸变，故沿用基座投影口径；角度由 tilt 驱动。
-                cameraDistance = density.density * 12f,
-                rotationX = tilt,
-                scaleX = dismiss.value,
-                scaleY = dismiss.value,
-                alpha = dismiss.value,
-            )
+                rotationX = tilt
+                // 关 3D 时不配透视相机距离，平面卡片不做近大远小校正。
+                if (!threeDDisabled) cameraDistance = cameraDistancePx
+                scaleX = dismiss.value
+                scaleY = dismiss.value
+                alpha = dismiss.value
+            }
             // 指针进入 / 离开：鼠标悬停置 hovered；触屏按下由 onPress 覆盖。
             .pointerInput(Unit) {
                 awaitPointerEventScope {

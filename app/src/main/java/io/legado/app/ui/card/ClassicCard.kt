@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.help.config.AppConfig
 
 /**
  * 典籍竖卡数据模型。
@@ -69,10 +70,15 @@ fun ClassicCard(
     // 屏幕宽度取当前配置；适用：卡宽 = 屏宽 × 0.28 的分母来源，旋转 / 分屏后随配置重组。
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
     val density = LocalDensity.current
+    // 关 3D：卡片放平不俯仰；五态影档 / 边框仍由 [CardBase] 照常渲染。
+    val threeDDisabled = AppConfig.no3D
+    // 透视相机距离 12dp 当量：在密度上下文内算好，避免 block 作用域里 density 被 GraphicsLayerScope 同名属性遮蔽。
+    val cameraDistancePx = with(density) { 12.dp.toPx() }
 
     // 悬浮前倾 3°：仅 Hover 态起倾角，其余四态回正；弹簧阻尼 / 刚度沿用基座 token，与阴影抬升同曲线。
+    // 关 3D 时目标角恒 0：动画仍在但无倾角可跑，不另改动画结构。
     val tilt by animateFloatAsState(
-        targetValue = if (state == CardState.Hover) 3f else 0f,
+        targetValue = if (threeDDisabled || state != CardState.Hover) 0f else 3f,
         animationSpec = spring(
             dampingRatio = CardTokens.cardSpringDamping,
             stiffness = CardTokens.cardSpringStiffness,
@@ -90,7 +96,8 @@ fun ClassicCard(
                 // 前倾绕 X 轴 3°；适用：悬浮时卡片朝读者方向轻倾，强化纸卡浮起感。
                 rotationX = tilt
                 // 相机距离按密度放大，避免小角度 3D 变换出现近大远小畸变；适用：rotationX 透视校正。
-                cameraDistance = density.density * 12f
+                // 关 3D 时不配透视相机距离，平面卡片不做近大远小校正。
+                if (!threeDDisabled) cameraDistance = cameraDistancePx
             },
     ) {
         CardBase(state = state, modifier = Modifier.fillMaxSize()) {

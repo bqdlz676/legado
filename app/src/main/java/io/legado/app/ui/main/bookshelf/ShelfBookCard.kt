@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.help.config.AppConfig
 import io.legado.app.ui.components.ShelfParams
 import kotlinx.coroutines.delay
 
@@ -86,9 +87,13 @@ fun ShelfBookCard(
         label = "shelf-card-press",
     )
 
+    // 关 3D：卡片放平，不做按压俯仰与视差前倾；视差 2D 位移 / 阴影偏移仍照常生效。
+    val threeDDisabled = AppConfig.no3D
+
     // —— 前倾：spring 带回弹；按下前倾 5°，松开回正 ——
+    // 关 3D 时目标角恒 0：动画仍在但无倾角可跑，不另改动画结构。
     val tiltY by animateFloatAsState(
-        targetValue = if (pressed) ShelfParams.CARD_TILT_DEGREES.toFloat() else 0f,
+        targetValue = if (!threeDDisabled && pressed) ShelfParams.CARD_TILT_DEGREES.toFloat() else 0f,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioMediumBouncy,
             stiffness = Spring.StiffnessMedium,
@@ -96,7 +101,7 @@ fun ShelfBookCard(
         label = "shelf-card-tilt-y",
     )
     val tiltX by animateFloatAsState(
-        targetValue = if (pressed) -2f else parallax * 2f,
+        targetValue = if (threeDDisabled) 0f else if (pressed) -2f else parallax * 2f,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioMediumBouncy,
             stiffness = Spring.StiffnessMedium,
@@ -139,6 +144,8 @@ fun ShelfBookCard(
 
     val density = LocalDensity.current
     val revealDy = with(density) { 26.dp.toPx() }
+    // 透视相机距离 12dp 当量：在密度上下文内算好，避免 block 作用域里 density 被 GraphicsLayerScope 同名属性遮蔽。
+    val cameraDistancePx = with(density) { 12.dp.toPx() }
     val glowPad = with(density) { ShelfParams.SHADOW_BLUR_DP.toFloat().dp.toPx() }
     // 按下微光由暖金转为朱砂（切片-10：阴影从暖金变为朱砂）
     val glowColor = if (pressed) ShelfTokens.textAccent else ShelfTokens.colorGlow
@@ -194,17 +201,18 @@ fun ShelfBookCard(
                     .clip(cardShape)
                     .background(ShelfTokens.bgSurface)
                     .drawPaperGrain(book.id.hashCode())
-                    .graphicsLayer(
-                        rotationY = tiltY,
-                        rotationX = tiltX,
-                        scaleX = scale * (1f + openProgress.value * 0.15f),
-                        scaleY = scale * (1f + openProgress.value * 0.15f),
-                        alpha = reveal.value * (1f - shatter.value),
+                    .graphicsLayer {
+                        rotationY = tiltY
+                        rotationX = tiltX
+                        scaleX = scale * (1f + openProgress.value * 0.15f)
+                        scaleY = scale * (1f + openProgress.value * 0.15f)
+                        alpha = reveal.value * (1f - shatter.value)
                         // Q441 视差 2D 位移：roll→dx、pitch→dy；与入场浮入位移叠加，不做 3D 旋转。
-                        translationX = parallaxState.translationX,
-                        translationY = (1f - reveal.value) * revealDy + parallaxState.translationY,
-                        cameraDistance = density.density * 12f,
-                    )
+                        translationX = parallaxState.translationX
+                        translationY = (1f - reveal.value) * revealDy + parallaxState.translationY
+                        // 关 3D 时不配透视相机距离，平面卡片不做近大远小校正。
+                        if (!threeDDisabled) cameraDistance = cameraDistancePx
+                    }
                     .pointerInput(book.id) {
                         detectTapGestures(
                             onPress = {

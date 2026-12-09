@@ -1,11 +1,11 @@
 package io.legado.app.ui2.toc
 
 import io.legado.app.ui2.toc.state.ChapterNode
-import io.legado.app.ui2.toc.state.Empty
-import io.legado.app.ui2.toc.state.Failed
-import io.legado.app.ui2.toc.state.Loading
-import io.legado.app.ui2.toc.state.Ready
 import io.legado.app.ui2.toc.state.TocUiState
+import io.legado.app.ui2.toc.state.TocUiState.Empty
+import io.legado.app.ui2.toc.state.TocUiState.Failed
+import io.legado.app.ui2.toc.state.TocUiState.Loading
+import io.legado.app.ui2.toc.state.TocUiState.Ready
 import io.legado.app.ui2.toc.state.flatten
 import io.legado.app.ui2.toc.state.indexOfTitle
 import org.junit.Assert.assertEquals
@@ -47,7 +47,7 @@ class TocStateTest {
         val state: TocUiState = Ready(chapters, current = 2)
         assertTrue(state is Ready)
         assertEquals(2, (state as Ready).current)
-        assertEquals(chapters, state.chapters)
+        assertEquals(chapters, (state as Ready).chapters)
     }
 
     @Test
