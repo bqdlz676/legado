@@ -243,6 +243,11 @@ jobs:
     needs: classify-paths
     if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
     runs-on: ubuntu-latest
+    env:
+      # 2026-12-09 第二批：verify 测试车道显式打开 Kotlin 增量编译；
+      # 根 gradle.properties 不再一刀切 false。停滞判定看 compileAppDebugKotlin
+      # / ksp 任务 CPU 增量（近 0 且无输出=停滞；CPU 在涨=真慢），回滚即改回 false。
+      ORG_GRADLE_PROJECT_kotlin.incremental: "true"
     timeout-minutes: 30
     steps:
       - name: Checkout
@@ -317,11 +322,11 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            ~/.gradle/caches
+            ~/.gradle/caches/modules-2
             ~/.gradle/wrapper
           # key = distributionUrl 指纹 + 全部 build.gradle* / 版本目录 / wrapper 配置 hash；
           # restore-keys 先同 Gradle 版本前缀回退，再裸前缀回退，保证依赖变更后可部分复用。
-          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', '**/build.gradle', '**/build.gradle.kts') }}
           restore-keys: |
             gradle-${{ steps.cachekey.outputs.dist-hash }}-
             gradle-
@@ -381,41 +386,19 @@ jobs:
       # 枚举编译产物 → 按磁盘源码逐条净化（脚本内完成 object/interface/data/sealed/enum/abstract、
       # facade、无 @Test 辅助类剔除；@Category 打标类归 rhino/slow-bench 独立 job）。
       # 净化口径逻辑落在 data_scripts/emit-shard-lists.py：可回放既有 artifact 清单、可 --selftest
-      # 双向夹具。脚本内部仍按 4 路 round-robin 落盘；本步骤读取 manifest.shard_classes（= 净化后
-      # 全集）在 CI 内重切为 6 路 round-robin——净化/分类判定不复制、不改写，只扩大扇出份数。
-      # 并集必须 == 净化后全集、两两不得重叠（内联断言，"分片并集=全集"第一道机制保证）。
+      # 双向夹具。本步骤读取 manifest.shard_classes（= 净化后全集），交 weighted-shard-pack.py
+      # 按耗时画像 LPT 装箱成 6 路；净化/分类判定不复制、不改写，只改变类到片的归属。
+      # 并集必须 == 净化后全集、两两不得重叠（装箱脚本内断言，"分片并集=全集"第一道机制保证）。
       - name: Enumerate, purify compiled test classes and split into 6 shards
         run: |
           set -euo pipefail
           python3 data_scripts/emit-shard-lists.py --from-build --out-dir .
-          python3 - <<'PY'
-          import glob, json, os
-          N = 6
-          with open('manifest.json', encoding='utf-8') as fh:
-              manifest = json.load(fh)
-          kept = sorted(manifest['shard_classes'])
-          if not kept:
-              raise SystemExit('::error::app 净化后无可执行测试类，拒绝空分片')
-          shards = [sorted(kept[i::N]) for i in range(N)]
-          # 守恒断言：并集 == 全集；两两不重叠（与脚本内 shard_round_robin 同一道保险）。
-          union = set().union(*map(set, shards))
-          if union != set(kept):
-              raise SystemExit('::error::app 6 分片并集 != 净化后全量清单')
-          for a in range(N):
-              for b in range(a + 1, N):
-                  overlap = set(shards[a]) & set(shards[b])
-                  if overlap:
-                      raise SystemExit(f'::error::app 分片 {a + 1} 与 {b + 1} 重叠: {sorted(overlap)[:5]}')
-          for stale in glob.glob('shard-*.txt'):
-              os.remove(stale)
-          for idx, shard in enumerate(shards, start=1):
-              with open(f'shard-{idx}.txt', 'w', encoding='utf-8') as fh:
-                  fh.write('\n'.join(shard) + ('\n' if shard else ''))
-          manifest['shard_count'] = N
-          with open('manifest.json', 'w', encoding='utf-8') as fh:
-              json.dump(manifest, fh, ensure_ascii=False, indent=1)
-          print(f'app 测试类 {len(kept)} 类 → 6 分片，各片 {[len(s) for s in shards]}')
-          PY
+          # 加权装箱（LPT）：按历史 testcase@time 画像 data_scripts/test-time-profile.json
+          # 把 6 片墙钟负载压平；画像缺失/类未覆盖时权重记 0，自动退化为 round-robin 兜底。
+          # 并集守恒、两两不重叠、非空片三道断言在 weighted-shard-pack.py 内部兜底，口径不变。
+          python3 data_scripts/weighted-shard-pack.py \
+            --manifest manifest.json --shards 6 \
+            --profile data_scripts/test-time-profile.json --out-dir .
 
       - name: Upload test class lists
         uses: actions/upload-artifact@v4
@@ -433,6 +416,11 @@ jobs:
     if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
     needs: [classify-paths, discover]
     runs-on: ubuntu-latest
+    env:
+      # 2026-12-09 第二批：verify 测试车道显式打开 Kotlin 增量编译；
+      # 根 gradle.properties 不再一刀切 false。停滞判定看 compileAppDebugKotlin
+      # / ksp 任务 CPU 增量（近 0 且无输出=停滞；CPU 在涨=真慢），回滚即改回 false。
+      ORG_GRADLE_PROJECT_kotlin.incremental: "true"
     # 超时 15 分钟：6 分片后单片负载约为原 4 片的 2/3；15 分钟只让"静默挂死"白等有限时长且拿不到证据；
     # 收到 15 分钟后 job 取消 → 可直接下载 job 日志，用 testLogging 的 STARTED 行定位最后用例（Q-261 起有此日志）。
     # 2026-12-09: app 分片在构建缓存未命中时要现场编 :core 与 :app（实测 core:compileDebugKotlin 3:13,
@@ -513,9 +501,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            ~/.gradle/caches
+            ~/.gradle/caches/modules-2
             ~/.gradle/wrapper
-          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', '**/build.gradle', '**/build.gradle.kts') }}
           restore-keys: |
             gradle-${{ steps.cachekey.outputs.dist-hash }}-
             gradle-
@@ -634,6 +622,11 @@ jobs:
     if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' && (github.ref_name == 'main' || github.event_name == 'workflow_dispatch') }}
     needs: [classify-paths]
     runs-on: ubuntu-latest
+    env:
+      # 2026-12-09 第二批：verify 测试车道显式打开 Kotlin 增量编译；
+      # 根 gradle.properties 不再一刀切 false。停滞判定看 compileAppDebugKotlin
+      # / ksp 任务 CPU 增量（近 0 且无输出=停滞；CPU 在涨=真慢），回滚即改回 false。
+      ORG_GRADLE_PROJECT_kotlin.incremental: "true"
     timeout-minutes: 20
     steps:
       - name: Checkout
@@ -698,9 +691,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            ~/.gradle/caches
+            ~/.gradle/caches/modules-2
             ~/.gradle/wrapper
-          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', '**/build.gradle', '**/build.gradle.kts') }}
           restore-keys: |
             gradle-${{ steps.cachekey.outputs.dist-hash }}-
             gradle-
@@ -790,6 +783,11 @@ jobs:
     if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' && (github.ref_name == 'main' || github.event_name == 'workflow_dispatch') }}
     needs: [classify-paths]
     runs-on: ubuntu-latest
+    env:
+      # 2026-12-09 第二批：verify 测试车道显式打开 Kotlin 增量编译；
+      # 根 gradle.properties 不再一刀切 false。停滞判定看 compileAppDebugKotlin
+      # / ksp 任务 CPU 增量（近 0 且无输出=停滞；CPU 在涨=真慢），回滚即改回 false。
+      ORG_GRADLE_PROJECT_kotlin.incremental: "true"
     timeout-minutes: 20
     steps:
       - name: Checkout
@@ -854,9 +852,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            ~/.gradle/caches
+            ~/.gradle/caches/modules-2
             ~/.gradle/wrapper
-          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', '**/build.gradle', '**/build.gradle.kts') }}
           restore-keys: |
             gradle-${{ steps.cachekey.outputs.dist-hash }}-
             gradle-
@@ -951,6 +949,11 @@ jobs:
     if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' && (github.ref_name == 'main' || github.event_name == 'workflow_dispatch') }}
     needs: [classify-paths]
     runs-on: ubuntu-latest
+    env:
+      # 2026-12-09 第二批：verify 测试车道显式打开 Kotlin 增量编译；
+      # 根 gradle.properties 不再一刀切 false。停滞判定看 compileAppDebugKotlin
+      # / ksp 任务 CPU 增量（近 0 且无输出=停滞；CPU 在涨=真慢），回滚即改回 false。
+      ORG_GRADLE_PROJECT_kotlin.incremental: "true"
     timeout-minutes: 25
     steps:
       - name: Checkout
@@ -1001,11 +1004,11 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            ~/.gradle/caches
+            ~/.gradle/caches/modules-2
             ~/.gradle/wrapper
           # 统一缓存命名空间：与 discover/分片/rhino/bench/core 共用同一 key 与 restore-keys，
           # 避免本 job 独占 gradle-androidtest- 前缀导致每次冷缓存重下依赖。
-          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', '**/build.gradle', '**/build.gradle.kts') }}
           restore-keys: |
             gradle-${{ steps.cachekey.outputs.dist-hash }}-
             gradle-
@@ -1068,6 +1071,11 @@ jobs:
     if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' && (github.ref_name == 'main' || github.event_name == 'workflow_dispatch') }}
     needs: [classify-paths]
     runs-on: ubuntu-latest
+    env:
+      # 2026-12-09 第二批：verify 测试车道显式打开 Kotlin 增量编译；
+      # 根 gradle.properties 不再一刀切 false。停滞判定看 compileAppDebugKotlin
+      # / ksp 任务 CPU 增量（近 0 且无输出=停滞；CPU 在涨=真慢），回滚即改回 false。
+      ORG_GRADLE_PROJECT_kotlin.incremental: "true"
     timeout-minutes: 25
     steps:
       - name: Checkout
@@ -1114,11 +1122,11 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            ~/.gradle/caches
+            ~/.gradle/caches/modules-2
             ~/.gradle/wrapper
           # 统一缓存命名空间：与 discover/分片/rhino/bench/core 共用同一 key 与 restore-keys，
           # 避免本 job 独占 gradle-compilecov- 前缀导致每次冷缓存重下依赖。
-          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', '**/build.gradle', '**/build.gradle.kts') }}
           restore-keys: |
             gradle-${{ steps.cachekey.outputs.dist-hash }}-
             gradle-
@@ -1265,11 +1273,11 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            ~/.gradle/caches
+            ~/.gradle/caches/modules-2
             ~/.gradle/wrapper
           # 统一缓存命名空间：与 discover/分片/rhino/bench 共用同一 key 与 restore-keys，
           # 避免 core job 独占 gradle-core- 前缀导致每次冷缓存重下依赖。
-          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', '**/build.gradle', '**/build.gradle.kts') }}
           restore-keys: |
             gradle-${{ steps.cachekey.outputs.dist-hash }}-
             gradle-
@@ -1389,6 +1397,11 @@ jobs:
     if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
     needs: [classify-paths, core-discover]
     runs-on: ubuntu-latest
+    env:
+      # 2026-12-09 第二批：verify 测试车道显式打开 Kotlin 增量编译；
+      # 根 gradle.properties 不再一刀切 false。停滞判定看 compileAppDebugKotlin
+      # / ksp 任务 CPU 增量（近 0 且无输出=停滞；CPU 在涨=真慢），回滚即改回 false。
+      ORG_GRADLE_PROJECT_kotlin.incremental: "true"
     # 超时 16 分钟：最近 3 轮健康片实测 6.5~12.7 分钟（含冷编译/缓存恢复），16 分钟留约 3 分钟余量；
     # 静默挂死时最多占 runner 16 分钟（原 45 → 22 → 16），取消后仍由 failure()||cancelled() 兜底上传 XML 与日志。
     timeout-minutes: 18
@@ -1440,11 +1453,11 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            ~/.gradle/caches
+            ~/.gradle/caches/modules-2
             ~/.gradle/wrapper
           # 统一缓存命名空间：与 discover/分片/rhino/bench 共用同一 key 与 restore-keys，
           # 避免 core job 独占 gradle-core- 前缀导致每次冷缓存重下依赖。
-          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', '**/build.gradle', '**/build.gradle.kts') }}
           restore-keys: |
             gradle-${{ steps.cachekey.outputs.dist-hash }}-
             gradle-
@@ -1823,6 +1836,21 @@ jobs:
                   fh.write(f'- 各分片条数：{dict(sorted(per_shard.items()))}\n')
           PY
 
+      # 第二批（方案 4）：从本轮全绿 XML 累计每类 testcase@time 耗时，产出画像 artifact。
+      # 用途：下一轮 discover 的 weighted-shard-pack.py 据此 LPT 装箱；画像不落仓库时由
+      # 装箱脚本按 0 权重回退 round-robin。本步不参与基线断言，不增减测试、不改口径。
+      - name: Build test-time profile from this run's XML
+        run: |
+          python3 data_scripts/build-time-profile.py --xml-dir results \
+            --out test-time-profile.json
+
+      - name: Upload test-time profile artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-time-profile
+          path: test-time-profile.json
+          if-no-files-found: warn
+
   # ---------- 非码变车道汇总：docs-only / scripts-only 车道的明确 success 结论 ----------
   # 为什么独立成 job：needs 只挂恒存在的 classify-paths / static-gate，不依赖会被整链跳过的
   # Android 链下游；非码变车道下本 job 给出本车道的显式成功结论。
@@ -1852,6 +1880,11 @@ jobs:
     name: Baseline full unit tests (single job)
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.baseline_full_test == true }}
     runs-on: ubuntu-latest
+    env:
+      # 2026-12-09 第二批：verify 测试车道显式打开 Kotlin 增量编译；
+      # 根 gradle.properties 不再一刀切 false。停滞判定看 compileAppDebugKotlin
+      # / ksp 任务 CPU 增量（近 0 且无输出=停滞；CPU 在涨=真慢），回滚即改回 false。
+      ORG_GRADLE_PROJECT_kotlin.incremental: "true"
     timeout-minutes: 60
     steps:
       - name: Checkout
@@ -1923,9 +1956,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            ~/.gradle/caches
+            ~/.gradle/caches/modules-2
             ~/.gradle/wrapper
-          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', '**/build.gradle', '**/build.gradle.kts') }}
           restore-keys: |
             gradle-${{ steps.cachekey.outputs.dist-hash }}-
             gradle-

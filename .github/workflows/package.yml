@@ -149,6 +149,10 @@ jobs:
     # 方案 A：本 job 只编 debug；release 由独立 build-release job 承担。
     if: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && needs.classify-paths.outputs.code_changed == 'true' }}
     runs-on: ubuntu-latest
+    env:
+      # 2026-12-09 第二批：包车道仍是长杆，KSP2 增量脏状态曾停滞（R3/R4），
+      # 显式保持 kotlin.incremental=false；根 gradle.properties 已不再一刀切关闭。
+      ORG_GRADLE_PROJECT_kotlin.incremental: "false"
     # 60 分钟为 debug 独立预算（debug 段实证 ~13 分钟）；release 额度在 build-release job 的 90 分钟内。
     timeout-minutes: 60
     steps:
@@ -226,9 +230,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            ~/.gradle/caches
+            ~/.gradle/caches/modules-2
             ~/.gradle/wrapper
-          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', '**/build.gradle', '**/build.gradle.kts') }}
           restore-keys: |
             gradle-${{ steps.cachekey.outputs.dist-hash }}-
             gradle-
@@ -332,6 +336,10 @@ jobs:
     needs: [classify-paths]
     if: ${{ needs.classify-paths.outputs.code_changed == 'true' && ((github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
+    env:
+      # 2026-12-09 第二批：包车道仍是长杆，KSP2 增量脏状态曾停滞（R3/R4），
+      # 显式保持 kotlin.incremental=false；根 gradle.properties 已不再一刀切关闭。
+      ORG_GRADLE_PROJECT_kotlin.incremental: "false"
     # release 独立超时预算：debug 段实证 ~13 分钟，release 段实证 30m33s 且在 D8 被打死；
     # 给到 90 分钟，独立于 debug job 的 60 分钟额度。
     timeout-minutes: 90
@@ -410,9 +418,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            ~/.gradle/caches
+            ~/.gradle/caches/modules-2
             ~/.gradle/wrapper
-          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', '**/build.gradle', '**/build.gradle.kts') }}
           restore-keys: |
             gradle-${{ steps.cachekey.outputs.dist-hash }}-
             gradle-
@@ -512,6 +520,10 @@ jobs:
     # 方案 A：本 job 只编 debug；dispatch 触发的 release 由 build-release job 一并承担。
     if: ${{ github.event_name == 'workflow_dispatch' && needs.classify-paths.outputs.code_changed == 'true' }}
     runs-on: ubuntu-latest
+    env:
+      # 2026-12-09 第二批：包车道仍是长杆，KSP2 增量脏状态曾停滞（R3/R4），
+      # 显式保持 kotlin.incremental=false；根 gradle.properties 已不再一刀切关闭。
+      ORG_GRADLE_PROJECT_kotlin.incremental: "false"
     # 60 分钟为 debug 独立预算；release 额度在 build-release job 的 90 分钟内。
     timeout-minutes: 60
     steps:
@@ -589,9 +601,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            ~/.gradle/caches
+            ~/.gradle/caches/modules-2
             ~/.gradle/wrapper
-          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', '**/build.gradle', '**/build.gradle.kts') }}
           restore-keys: |
             gradle-${{ steps.cachekey.outputs.dist-hash }}-
             gradle-
