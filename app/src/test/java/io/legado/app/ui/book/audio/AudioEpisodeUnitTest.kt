@@ -28,8 +28,8 @@ class AudioEpisodeUnitTest {
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
-        val readAloudDialog = projectFile(
-            "src/main/java/io/legado/app/ui/book/read/config/ReadAloudDialog.kt"
+        val readAloudHost = projectFile(
+            "src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt"
         ).readText()
         val dialog = projectFile(
             "src/main/java/io/legado/app/ui/widget/dialog/SleepTimerDialog.kt"
@@ -61,12 +61,13 @@ class AudioEpisodeUnitTest {
                     "useEpisodes = true,\\s*\\)"
             ).containsMatchIn(activity)
         )
+        // 朗读侧仍走 BaseReadAloudService 通道（章节口径）；定时对话框默认 useEpisodes=false，
+        // 即朗读侧按章节计数。旧 ReadAloudDialog 已拆除，朗读定时入口待阅读壳补挂（见报告缺口表）。
+        assertTrue(readAloudHost.contains("BaseReadAloudService"))
         assertTrue(
             Regex(
-                "SleepTimerDialog\\.newInstance\\(\\s*" +
-                    "BaseReadAloudService\\.timeMinute,\\s*" +
-                    "BaseReadAloudService\\.chapterToStop,\\s*\\)"
-            ).containsMatchIn(readAloudDialog)
+                "fun newInstance\\(\\s*minute: Int,\\s*chapter: Int,\\s*useEpisodes: Boolean = false"
+            ).containsMatchIn(dialog)
         )
         assertTrue(
             Regex(

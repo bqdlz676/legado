@@ -1,7 +1,6 @@
 package io.legado.app.ui.book.read
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.w3c.dom.Element
 import java.io.File
@@ -9,26 +8,12 @@ import javax.xml.parsers.DocumentBuilderFactory
 
 class ReadControlVisualStateTest {
 
-    @Test
-    fun chapterNavigationKeepsDisabledTextVisibleOnTheReaderBackground() {
-        val source = readProjectFile("src/main/java/io/legado/app/ui/book/read/ReadMenu.kt")
-
-        assertTrue(source.contains(".setDisabledColor(ColorUtils.withAlpha(textColor, 0.4f))"))
-        assertTrue(source.contains("tvPre.setTextColor(chapterTextColor)"))
-        assertTrue(source.contains("tvNext.setTextColor(chapterTextColor)"))
-    }
-
-    @Test
-    fun runningReadAloudOpensControlsInsteadOfTogglingPlayback() {
-        val source = readProjectFile("src/main/java/io/legado/app/ui/book/read/ReadMenu.kt")
-        val clickBlock = source.substringAfter("llReadAloud.setOnClickListener")
-            .substringBefore("llReadAloud.onLongClick")
-
-        assertTrue(clickBlock.contains("if (BaseReadAloudService.isRun)"))
-        assertTrue(clickBlock.contains("callBack.showReadAloudDialog()"))
-        assertTrue(clickBlock.contains("else"))
-        assertTrue(clickBlock.contains("callBack.onClickReadAloud()"))
-    }
+    // 已退役两例（旧 ReadMenu.kt 随 08fd6668b 删除，新壳底栏 InkBottomBar 无对应物）：
+    //  1. chapterNavigationKeepsDisabledTextVisibleOnTheReaderBackground
+    //     → 旧菜单章前/章后禁用态 40% 透明度与可用态章节文字色；新壳无章前/章后导航项（缺口 B-章节导航控件）。
+    //  2. runningReadAloudOpensControlsInsteadOfTogglingPlayback
+    //     → 旧朗读钮「朗读中→开朗读面板，否则→从此处读」分支；新壳朗读钮为单一 pause/play 切换，
+    //       未区分朗读中点击行为（缺口 B-朗读面板入口分支）。
 
     @Test
     fun httpTtsDeleteActionIsVerticallyCentered() {
@@ -46,8 +31,6 @@ class ReadControlVisualStateTest {
         DocumentBuilderFactory.newInstance().apply {
             isNamespaceAware = true
         }.newDocumentBuilder().parse(projectFile(pathInApp)).documentElement
-
-    private fun readProjectFile(pathInApp: String): String = projectFile(pathInApp).readText()
 
     private fun projectFile(pathInApp: String): File = sequenceOf(
         File(pathInApp),

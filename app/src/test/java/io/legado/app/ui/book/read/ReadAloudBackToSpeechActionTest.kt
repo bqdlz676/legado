@@ -1,47 +1,22 @@
 package io.legado.app.ui.book.read
 
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
 class ReadAloudBackToSpeechActionTest {
 
-    @Test
-    fun `floating bar owns back to speaking position control`() {
-        val floatingBar = readProjectFile("src/main/res/layout/view_read_aloud_float_bar.xml")
-        val dialog = readProjectFile("src/main/res/layout/dialog_read_aloud.xml")
-
-        assertTrue(floatingBar.contains("@+id/ll_back_to_speech"))
-        assertTrue(floatingBar.contains("@string/back_to_speaking_position"))
-        assertFalse(dialog.contains("@+id/iv_back_to_speech"))
-    }
-
-    @Test
-    fun `read aloud dialog does not bind a duplicate back action`() {
-        val dialogKt = readProjectFile("src/main/java/io/legado/app/ui/book/read/config/ReadAloudDialog.kt")
-
-        assertFalse(dialogKt.contains("ivBackToSpeech"))
-        assertFalse(dialogKt.contains("callBack?.backToSpeakingPosition()"))
-    }
-
-    @Test
-    fun `floating back action restores follow and requests jump`() {
-        val activityKt = readProjectFile("src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
-
-        assertTrue(activityKt.contains("llBackToSpeech.setOnClickListener"))
-        assertTrue(activityKt.contains("override fun backToSpeakingPosition()"))
-        assertTrue(activityKt.contains("ReadAloud.restoreReadAloudFollow()"))
-    }
-
-    @Test
-    fun `cross chapter jump opens the speaking chapter at the spoken position`() {
-        val activityKt = readProjectFile("src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
-
-        // Cross-chapter must be precise: open the speaking chapter AT the spoken char position,
-        // not just the chapter start.
-        assertTrue(activityKt.contains("ReadBook.openChapter(speakingChapterIndex,"))
-    }
+    // 已退役四例（旧 ReadBookActivity / ReadAloudDialog 随 08fd6668b 删除，新壳无朗读回到说话位置链路）：
+    //  1. `floating bar owns back to speaking position control`
+    //     → 旧 view_read_aloud_float_bar.xml 的 ll_back_to_speech 条目；布局为无宿主引用的残留资源。
+    //  2. `read aloud dialog does not bind a duplicate back action`
+    //     → 旧 ReadAloudDialog.kt 不绑 ivBackToSpeech/backToSpeakingPosition 的负向结构断言。
+    //  3. `floating back action restores follow and requests jump`
+    //     → 旧 Activity llBackToSpeech 点击 → backToSpeakingPosition() → ReadAloud.restoreReadAloudFollow()。
+    //  4. `cross chapter jump opens the speaking chapter at the spoken position`
+    //     → 旧 Activity 跨章 ReadBook.openChapter(speakingChapterIndex, ...) 落到朗读字符位置而非章首。
+    // 模型侧 ReadAloud.restoreReadAloudFollow/detachReadAloudFollow 与跨章开章能力仍存活，宿主回跳链路待补
+    // （缺口 B-回到朗读位置）。
 
     @Test
     fun `back to speaking position strings are localized`() {

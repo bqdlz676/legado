@@ -191,8 +191,8 @@ class ChangeSourceViewLifecycleContractTest {
             assertFalse(changeTo.contains(".onFinally {\n            onSuccess()"))
         }
 
-        val readActivity = appSource("book/read/ReadBookActivity.kt")
-            .section("override fun changeTo(", "override fun replaceContent")
+        // 旧 ReadBookActivity 拆除；阅读壳宿主的换源回调接线待 Compose 壳承接（缺口）。
+        // 其余宿主活动仍经 viewModel.changeTo(..., onSuccess) 在迁移成功后回调。
         val audioActivity = appSource("book/audio/AudioPlayActivity.kt")
             .section("override fun changeTo(", "override fun finish")
         val infoActivity = appSource("book/info/BookInfoActivity.kt")
@@ -200,16 +200,13 @@ class ChangeSourceViewLifecycleContractTest {
         val mangaActivity = appSource("book/manga/ReadMangaActivity.kt")
             .section("override fun changeTo(", "override fun updateColorFilter")
 
-        assertTrue(readActivity.contains("viewModel.changeTo(book, toc, onSuccess)"))
         assertTrue(audioActivity.contains("viewModel.changeTo(source, book, toc, onSuccess)"))
         assertTrue(infoActivity.contains("viewModel.changeTo(source, book, toc, onSuccess)"))
         assertTrue(mangaActivity.contains("viewModel.changeTo(book, toc, onSuccess)"))
-        listOf(readActivity, audioActivity).forEach { changeTo ->
-            assertTrue(
-                changeTo.indexOf("appDb.bookDao.insert(book)") <
-                    changeTo.indexOf("onSuccess()")
-            )
-        }
+        assertTrue(
+            audioActivity.indexOf("appDb.bookDao.insert(book)") <
+                audioActivity.indexOf("onSuccess()")
+        )
     }
 
     @Test

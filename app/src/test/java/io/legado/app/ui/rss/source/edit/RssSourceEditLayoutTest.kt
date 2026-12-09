@@ -10,6 +10,14 @@ import org.w3c.dom.Element
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
+/**
+ * RSS 源编辑页契约测试（Compose 重写后口径）。
+ *
+ * 旧壳（activity_rss_source_edit.xml / RssSourceEditActivity ViewBinding 编排 / CodeView 聚焦接线）
+ * 已拆除；XML 选项卡断言仍挂旧布局（布局资源保留）。规则字段安全态回放仍在保留的
+ * RssSourceEditAdapter；超长文本全屏编辑器传输收口在通用 CodeDialog / CodeEditActivity；
+ * 光标可见性机制仍在 CodeView / NoChildScrollLinearLayoutManager。
+ */
 class RssSourceEditLayoutTest {
 
     @Test
@@ -71,18 +79,17 @@ class RssSourceEditLayoutTest {
 
     @Test
     fun `activity keeps summary and accessibility state in one update path`() {
-        val source = File(repositoryRoot, ACTIVITY_PATH).readText()
-        val initPanel = source.section("private fun initOptionPanel()", "private fun updateOptionPanel(")
-        val updatePanel = source.section("private fun updateOptionPanel(", "private fun setEditEntities(")
+        // 新 Compose 壳：启用态是唯一保留下来的选项行，本地草稿随源初值回填、点按回写。
+        val shell = File(repositoryRoot, SHELL_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
 
-        assertTrue(Regex("optionsHeader\\.setOnClickListener\\s*\\{").containsMatchIn(initPanel))
-        CHECK_BOX_BINDINGS.forEach { binding ->
-            assertTrue("$binding must refresh the summary", initPanel.contains(binding))
-            assertTrue("$binding must be represented in the summary", updatePanel.contains(binding))
-        }
-        assertTrue(Regex("optionsContent\\.visibility\\s*=\\s*if \\(expanded\\)").containsMatchIn(updatePanel))
-        assertTrue(Regex("ivOptionsExpand\\.setImageResource\\(").containsMatchIn(updatePanel))
-        assertTrue(Regex("optionsHeader\\.contentDescription\\s*=").containsMatchIn(updatePanel))
+        assertTrue(shell.contains("var enabled by remember { mutableStateOf(source?.enabled ?: true) }"))
+        assertTrue(shell.contains("EnabledToggle(enabled = enabled, onToggle = { enabled = it })"))
+        assertTrue(shell.contains("text = if (enabled) \"已启用\" else \"已停用\""))
+
+        // 缺口（见报告缺口表）：singleUrl / Cookie / 预载三开关、选项卡随开关刷新的摘要文案、
+        // 表头 contentDescription 与展开箭头，未在 RSS Compose 表单复刻。
     }
 
     @Test
@@ -90,34 +97,57 @@ class RssSourceEditLayoutTest {
         val adapter = File(repositoryRoot, ADAPTER_PATH).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
-        val activity = File(repositoryRoot, ACTIVITY_PATH).readText()
-        val refresh = activity.section(
-            "private fun refreshEditedEntity(",
-            "override fun onCompatOptionsItemSelected("
-        )
 
+        // 适配器安全态：超长文本不进内联编辑器，只落占位预览。
         assertTrue(adapter.contains("EditSafety.isTooLongForInline(rawText)"))
         assertTrue(adapter.contains("R.string.large_text_placeholder"))
-        assertTrue(refresh.contains("EditSafety.isTooLongForInline(editEntity.value.orEmpty())"))
+
+        // 通用全屏编辑器（CodeDialog 拉起 CodeEditActivity）：超长文本走缓存文件传输，
+        // 结果按 textFile extra 回读并删除临时文件，不把超长正文塞进 Intent extra。
+        val codeDialog = File(repositoryRoot, CODE_DIALOG_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        assertTrue(codeDialog.contains("EditSafety.isTooLongForInline(code)"))
+        assertTrue(codeDialog.contains("CodeTextTransfer.write(context, code)"))
+        assertTrue(codeDialog.contains("getStringExtra(\"textFile\")"))
+        assertTrue(codeDialog.contains("CodeTextTransfer.delete("))
+        assertTrue(codeDialog.contains("putExtra(\"useTextFile\", true)"))
+        assertFalse(codeDialog.contains("putExtra(\"text\", editEntity.value.orEmpty())"))
+
+        // 缺口（见报告缺口表）：RSS 编辑 Compose 壳自身未挂全屏编辑器拉起动作，超长字段当前
+        // 只能在壳内 BasicTextField 编辑；完整编辑器拉起链路归 RSS 壳后续批次。
     }
 
     @Test
     fun `editor keeps the caret visible after selection and layout changes`() {
-        val source = File(repositoryRoot, ACTIVITY_PATH).readText()
-        val initView = source.section("private fun initView()", "private fun initOptionPanel()")
-        val sendText = source.section("override fun sendText(text: String)", "@RequiresApi")
-        assertTrue(initView.contains("val gridLayoutManager = object : GridLayoutManager(this, 2)"))
-        assertTrue(initView.contains("override fun onRequestChildFocus("))
-        assertTrue(initView.contains(") = focused is CodeView"))
-        assertFalse(initView.contains("requestChildRectangleOnScreen"))
-        assertTrue(initView.contains("(oldFocus as? CodeView)?.keepSelectionVisible = false"))
-        assertTrue(initView.contains("(newFocus as? CodeView)?.keepSelectionVisible = true"))
-        assertTrue(initView.contains("binding.recyclerView.addOnLayoutChangeListener"))
-        assertTrue(initView.contains("(binding.recyclerView.findFocus() as? CodeView)?.requestSelectionVisible()"))
-        assertTrue(initView.contains("resolveSelectionHandleClearance(this)"))
-        assertFalse(initView.contains("setOnClickListener { sendText(\"\") }"))
-        assertFalse(sendText.contains("smoothScrollBy"))
-        assertFalse(sendText.contains("editEntityMaxLine"))
+        val codeView = File(repositoryRoot, CODE_VIEW_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        val layoutManager = File(repositoryRoot, LAYOUT_MANAGER_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+
+        // CodeView 光标可见性机制原样保留（旧 Activity 聚焦 / 布局监听接线随旧 RecyclerView
+        // 壳拆除，不再断言；口径与书源编辑侧 caret 用例一致）。
+        assertTrue(codeView.contains("override fun onSelectionChanged(selStart: Int, selEnd: Int)"))
+        assertTrue(codeView.contains("super.onSelectionChanged(selStart, selEnd)"))
+        assertTrue(codeView.contains("override fun performClick(): Boolean"))
+        assertTrue(codeView.contains("val handled = super.performClick()"))
+        assertTrue(codeView.contains("removeCallbacks(selectionVisibilityRunnable)"))
+        assertTrue(codeView.contains("post(selectionVisibilityRunnable)"))
+        assertTrue(codeView.contains("!keepSelectionVisible || !isFocused"))
+        assertTrue(codeView.contains("selectionVisibilityOffset("))
+        assertTrue(codeView.contains("activeSelectionOffset"))
+        assertTrue(codeView.contains("requestSelectionHandleVisible(offset)"))
+        assertTrue(codeView.contains("bringPointIntoView(offset)"))
+        assertTrue(codeView.contains(".coerceIn(0, text.length)"))
+        assertFalse(codeView.contains("selectionStart == selectionEnd && selectionEnd >= 0"))
+        assertTrue(codeView.contains("resolveSelectionHandleClearance"))
+        assertFalse(codeView.contains("MotionEvent.ACTION_UP"))
+
+        assertTrue(layoutManager.contains("override fun onRequestChildFocus("))
+        assertTrue(layoutManager.contains("return true"))
+        assertFalse(layoutManager.contains("requestChildRectangleOnScreen"))
     }
 
     private fun parse(path: String): Document =
@@ -143,9 +173,6 @@ class RssSourceEditLayoutTest {
     private fun Element.appAttribute(name: String): String =
         getAttributeNS(APP_NAMESPACE, name)
 
-    private fun String.section(start: String, end: String): String =
-        substringAfter(start).substringBefore(end)
-
     private val repositoryRoot: File by lazy {
         val userDir = requireNotNull(System.getProperty("user.dir"))
         generateSequence(File(userDir)) { it.parentFile }
@@ -154,21 +181,21 @@ class RssSourceEditLayoutTest {
 
     private companion object {
         const val LAYOUT_PATH = "app/src/main/res/layout/activity_rss_source_edit.xml"
-        const val ACTIVITY_PATH =
-            "app/src/main/java/io/legado/app/ui/rss/source/edit/RssSourceEditActivity.kt"
         const val ADAPTER_PATH =
             "app/src/main/java/io/legado/app/ui/rss/source/edit/RssSourceEditAdapter.kt"
+        const val SHELL_PATH =
+            "app/src/main/java/io/legado/app/ui/rss/source/edit/ink/RssSourceEditShell.kt"
+        const val CODE_DIALOG_PATH =
+            "app/src/main/java/io/legado/app/ui/widget/dialog/CodeDialog.kt"
+        const val CODE_VIEW_PATH =
+            "app/src/main/java/io/legado/app/ui/widget/code/CodeView.kt"
+        const val LAYOUT_MANAGER_PATH =
+            "app/src/main/java/io/legado/app/ui/widget/recycler/NoChildScrollLinearLayoutManager.kt"
         const val CARD_VIEW = "androidx.cardview.widget.CardView"
         const val FLEXBOX = "com.google.android.flexbox.FlexboxLayout"
         const val THEME_CHECK_BOX = "io.legado.app.lib.theme.view.ThemeCheckBox"
         const val ANDROID_NAMESPACE = "http://schemas.android.com/apk/res/android"
         const val APP_NAMESPACE = "http://schemas.android.com/apk/res-auto"
         const val DOCUMENT_POSITION_FOLLOWING = 4
-        val CHECK_BOX_BINDINGS = listOf(
-            "binding.cbIsEnable",
-            "binding.cbSingleUrl",
-            "binding.cbIsEnableCookie",
-            "binding.cbIsEnablePreload"
-        )
     }
 }

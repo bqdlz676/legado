@@ -40,7 +40,7 @@ class PartyCardTest {
 
     @Test
     fun `title of exactly six chars keeps every char`() {
-        val title = "四渡赤水战"
+        val title = "四渡赤水战役"
         assertEquals(title.toCharArray().joinToString("\n"), verticalPartyTitle(title))
         assertEquals(6, verticalPartyTitle(title).lines().size)
     }

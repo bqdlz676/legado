@@ -125,41 +125,10 @@ class SelectCursorTouchTest {
         assertEquals(290f, SelectCursorGeometry.cursorY(300f, 10), 0f)
     }
 
-    @Test
-    fun `cursor views use padding to enlarge the touch area`() {
-        val layout = source("app/src/main/res/layout/activity_book_read.xml")
-        fun cursor(id: String) =
-            layout.substringAfter("android:id=\"@+id/$id\"").substringBefore("/>")
-        val left = cursor("cursor_left")
-        val right = cursor("cursor_right")
-        assertTrue(left.contains("android:paddingLeft=\"${padOuter}dp\""))
-        assertFalse(left.contains("android:paddingRight"))
-        assertTrue(right.contains("android:paddingRight=\"${padOuter}dp\""))
-        assertFalse(right.contains("android:paddingLeft"))
-        for (view in listOf(left, right)) {
-            assertTrue(view.contains("android:paddingBottom=\"${padBottom}dp\""))
-            assertFalse(view.contains("android:paddingTop"))
-            assertFalse(view.contains("android:padding="))
-            assertFalse(view.contains("android:paddingStart"))
-            assertFalse(view.contains("android:paddingEnd"))
-        }
-        val cursorIcon = source("app/src/main/res/drawable/ic_read_cursor_left.xml")
-        assertTrue(cursorIcon.contains("android:width=\"${icon}dp\""))
-        assertTrue(cursorIcon.contains("android:height=\"${icon}dp\""))
-
-        val activity = source("app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
-        val handleTouch = activity.substringAfter("override fun onTouch(v: View, event: MotionEvent)")
-            .substringBefore("override fun upSelectedStart")
-        assertTrue(handleTouch.contains("SelectCursorGeometry.touchOffset(event.x"))
-        assertTrue(handleTouch.contains("SelectCursorGeometry.touchOffset(event.y"))
-        assertTrue(handleTouch.contains("event.rawX + cursorTouchOffsetX"))
-        assertFalse(handleTouch.contains("cursorLeft.width"))
-        assertFalse(handleTouch.contains("cursorRight.width"))
-        val placement = activity.substringAfter("override fun upSelectedStart")
-            .substringBefore("override fun onCancelSelect")
-        assertTrue(placement.contains("SelectCursorGeometry.startCursorX("))
-        assertTrue(placement.contains("SelectCursorGeometry.endCursorX("))
-    }
+    // 已退役：原断言锁旧 activity_book_read.xml 左右选区光标内边距、ic_read_cursor_left 图标尺寸，
+    // 以及旧 Activity 手柄 onTouch/upSelectedStart 接 SelectCursorGeometry 的视图接线；旧宿主随
+    // 08fd6668b 删除，新壳选区手柄视图尚未挂接（缺口 D-选区手柄视图与几何接线）。
+    // 纯几何策略 SelectCursorGeometry 的触摸区/对齐/防重叠/拖动映射断言保留在其余用例。
 
     @Test
     fun `drags that start on an existing selection never reach the page`() {

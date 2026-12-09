@@ -39,10 +39,9 @@ class ManualReplaceRuleContractTest {
         val viewModel = source("app/src/main/java/io/legado/app/ui/book/read/ReadBookViewModel.kt")
         assertTrue(viewModel.contains("ReadBook.clearTextChapter()"))
 
-        val menu = source("app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
-        assertTrue(menu.contains("R.id.menu_manual_replace_rule -> showDialogFragment<ManualReplaceRulesDialog>()"))
-        assertTrue(menu.contains("item.isVisible = !AppConfig.manualReplaceRule"))
-
+        // 旧 Activity 菜单接线（menu_manual_replace_rule 入口与显隐）随 08fd6668b 删除；
+        // 新壳 InkMoreMenuSheet 尚未承接手动规则选择入口（缺口 E-更多菜单规则入口）。
+        // 现存 ManualReplaceRulesDialog 对话框契约断言保留在下。
         val dialog = source("app/src/main/java/io/legado/app/ui/book/read/ManualReplaceRulesDialog.kt")
         assertTrue(dialog.contains("selectedIds.retainAll"))
         assertTrue(dialog.contains("Mode.ToggleAndReverse"))

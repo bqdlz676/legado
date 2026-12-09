@@ -41,7 +41,9 @@ class ManifestExportedContractTest {
     fun `internal-only activities are not exported`() {
         val map = exportedByComponent()
         assertEquals("MainActivity 仅内部显式 Intent 拉起，必须 exported=false", "false", map[".ui.main.MainActivity"])
-        assertEquals("ReadBookActivity legacy 通道无外部拉起，必须 exported=false", "false", map[".ui.book.read.ReadBookActivity"])
+        // 旧 ReadBookActivity 已随旧壳拆除；阅读宿主迁到 Compose 新壳 InkReadActivity，
+        // 内部阅读通道仍无外部拉起，契约不变量（内部组件不得导出）锁到新宿主。
+        assertEquals("InkReadActivity 阅读宿主仅内部显式 Intent 拉起，必须 exported=false", "false", map[".ui.book.read.ink.InkReadActivity"])
     }
 
     @Test

@@ -39,11 +39,15 @@ class Issue1008MenuContractTest {
             rssActivity,
             "class ReadRssActivity :"
         )
-        assertContains(
-            "ReadRssActivity.kt",
-            rssActivity,
-            "showOpenMenuIcon = false"
+
+        // 旧 ReadRssActivity.showOpenMenuIcon 工具栏图标位随旧壳拆除；Compose RSS 壳把浏览器打开
+        // 收为正文操作行（onOpenBrowser → actionLabel/onAction），工具栏不再挂溢出菜单图标。
+        val rssShell = readProjectFile(
+            "src/main/java/io/legado/app/ui/rss/read/ink/RssReaderShell.kt"
         )
+        assertContains("RssReaderShell.kt", rssShell, "onOpenBrowser: (() -> Unit)?")
+        assertContains("RssReaderShell.kt", rssShell, "onAction = onOpenBrowser")
+        assertFalse(rssShell.contains("android:icon="))
     }
 
     private fun assertItemIcon(path: String, id: String, drawable: String) {

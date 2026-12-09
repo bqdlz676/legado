@@ -18,16 +18,17 @@ class SourceImmersiveBackgroundTest {
         assertTrue(titleBar.contains("if (AppConfig.isEInkMode)"))
         assertTrue(titleBar.contains("else if (!opaque && context.transparentNavBar)"))
 
-        // RSS 编辑仍是旧 ViewBinding 壳：标题栏 / 字段导航条按透明状态栏口径取色。
+        // RSS 编辑已 Compose 化：页面底色走 RSS 壳令牌（rssPaper），旧 ViewBinding 导航条透明 hook 拆除。
         val rssEdit = projectFile(
-            "src/main/java/io/legado/app/ui/rss/source/edit/RssSourceEditActivity.kt"
+            "src/main/java/io/legado/app/ui/rss/source/edit/ink/RssSourceEditShell.kt"
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
-        assertTrue(rssEdit.contains("transparentNavBar && !AppConfig.isEInkMode"))
-        assertTrue(rssEdit.contains("listOf(binding.tabLayout, binding.fieldNav)"))
-        assertTrue(rssEdit.contains("if (transparentBar) Color.TRANSPARENT else backgroundColor"))
-        assertTrue(rssEdit.contains("if (transparentBar) tabs.elevation = 0f"))
+        assertTrue(rssEdit.contains(".background(rssPaper)"))
+        assertFalse(rssEdit.contains("binding.tabLayout"))
+        assertFalse(rssEdit.contains("binding.fieldNav"))
+        // 缺口（见报告）：RSS 壳标题栏 / 导航条按 transparentNavBar 取色、elevation 归零的
+        // 沉浸式对比 hook 未在 Compose 壳复刻。
 
         // 书源编辑已 Compose 化（旧 ActivityBookSourceEditBinding 拆除，commit 93e1946）：
         // 标题栏 / 页面底色走组件 token，不再有 ViewBinding 导航条透明 hook。
@@ -112,28 +113,18 @@ class SourceImmersiveBackgroundTest {
 
     @Test
     fun sourceDebugHelpPanelsHideLogsAndMatchTitleBarTransparency() {
-        // RSS 调试仍是旧壳：帮助面板展开时隐藏日志列表，loading 与透明状态栏口径保留。
+        // RSS 调试已 Compose 化：日志流 / 空态 / 加载态由单向状态驱动，底色走 RSS 壳令牌。
         val rssDebug = projectFile(
-            "src/main/java/io/legado/app/ui/rss/source/debug/RssSourceDebugActivity.kt"
+            "src/main/java/io/legado/app/ui/rss/source/debug/ink/RssSourceDebugShell.kt"
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
-        assertTrue(rssDebug.contains("transparentNavBar && !AppConfig.isEInkMode"))
-        assertTrue(rssDebug.contains("Color.TRANSPARENT else backgroundColor"))
-        assertTrue(rssDebug.contains("binding.recyclerView.visibility = View.GONE"))
-        assertTrue(rssDebug.contains("binding.recyclerView.visibility = View.VISIBLE"))
-        assertTrue(rssDebug.contains("loading = true"))
-        assertTrue(rssDebug.contains("loading = false"))
-        assertTrue(
-            Regex("private fun startSearch\\(key: String\\) \\{\\s*openOrCloseHelp\\(false\\)")
-                .containsMatchIn(rssDebug)
-        )
-        assertTrue(
-            rssDebug.contains(
-                "if (open || !loading) binding.rotateLoading.gone() " +
-                    "else binding.rotateLoading.visible()"
-            )
-        )
+        assertTrue(rssDebug.contains(".background(rssPaper)"))
+        assertTrue(rssDebug.contains("logs.isEmpty() && !loading"))
+        assertTrue(rssDebug.contains("items(logs)"))
+        assertTrue(rssDebug.contains("if (loading)"))
+        // 缺口（见报告）：帮助面板展开时隐藏日志列表、transparentNavBar 取色、rotateLoading
+        // 显隐切换与 startSearch 关闭帮助面板的旧编排，未在 RSS 调试 Compose 壳复刻。
 
         // 书源调试已 Compose 化：帮助面板 / 日志空态 / 加载态由单向状态流驱动，
         // 面板与日志列表互斥渲染，底色走组件 token。

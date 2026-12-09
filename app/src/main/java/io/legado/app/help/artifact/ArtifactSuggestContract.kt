@@ -413,29 +413,29 @@ object ArtifactSuggestContract {
     }
 
     /**
-     * Levenshtein 编辑距离（滚动两行 DP）。
-     * 长度差已超阈值时直接返回超界值，不再跑完整 DP；输入为短名物词，DP 量级可控。
-     */
-    /**
-     * 前缀补全口径的编辑距离：纠错发生在输入过程中，候选正名相对查询多出的尾部后缀属补全
-     * （不计为纠错改动）；只在查询长度范围内逐位比对，超出查询长度的候选尾缀不纳入距离。
+     * 前缀补全口径的 Levenshtein 编辑距离（滚动两行 DP）。
+     * 纠错发生在输入过程中：候选多出的尾部后缀、或查询未完多出的尾部残字都属补全，
+     * 不计为纠错改动；只在两侧公共前缀长度内逐位比对，尾缀不纳入距离。
+     * 长度差已超 MAX_EDIT_DISTANCE_THRESHOLD 时直接返回超界值，不再跑完整 DP；短名物词 DP 量级可控。
      */
     internal fun editDistance(a: String, b: String): Int {
         if (a == b) return 0
-        val alignedB = if (b.length > a.length) b.substring(0, a.length) else b
-        if (abs(a.length - alignedB.length) > MAX_EDIT_DISTANCE_THRESHOLD) {
+        val common = minOf(a.length, b.length)
+        if (abs(a.length - b.length) > MAX_EDIT_DISTANCE_THRESHOLD) {
             return MAX_EDIT_DISTANCE_THRESHOLD + 1
         }
-        var prev = IntArray(alignedB.length + 1) { it }
-        for (i in 1..a.length) {
-            val cur = IntArray(alignedB.length + 1)
+        val x = a.substring(0, common)
+        val y = b.substring(0, common)
+        var prev = IntArray(common + 1) { it }
+        for (i in 1..common) {
+            val cur = IntArray(common + 1)
             cur[0] = i
-            for (j in 1..alignedB.length) {
-                val cost = if (a[i - 1] == alignedB[j - 1]) 0 else 1
+            for (j in 1..common) {
+                val cost = if (x[i - 1] == y[j - 1]) 0 else 1
                 cur[j] = minOf(cur[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost)
             }
             prev = cur
         }
-        return prev[alignedB.length]
+        return prev[common]
     }
 }

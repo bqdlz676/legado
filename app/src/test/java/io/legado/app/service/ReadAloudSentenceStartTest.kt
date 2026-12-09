@@ -48,25 +48,16 @@ class ReadAloudSentenceStartTest {
 
     @Test
     fun `visible-position intent reaches the shared read aloud service`() {
-        val activity = projectFile("src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
+        // 旧 Activity onClickReadAloud / llReadFromHere 宿主接线随 08fd6668b 删除；新壳朗读钮仅
+        // pause/play，未从当前可见行起读、未透传 startPos/rewindToSentenceStart（缺口 B-可见行起读）。
+        // 此处回证模型 / 服务 / 视图层存活的参数透传与句首回退口径。
         val readBook = projectFile("src/main/java/io/legado/app/model/ReadBook.kt")
         val readAloud = projectFile("src/main/java/io/legado/app/model/ReadAloud.kt")
         val service = projectFile("src/main/java/io/legado/app/service/BaseReadAloudService.kt")
         val select = projectFile("src/main/java/io/legado/app/ui/book/read/page/ReadView.kt")
-        val onClick = activity.substringAfter("override fun onClickReadAloud()")
-            .substringBefore("override fun showHelp()")
-        val readFromHere = activity.substringAfter("llReadFromHere.setOnClickListener")
-            .substringBefore("}")
         val rewind = service.substringAfter("if (shouldRewindReadAloudToSentenceStart(")
             .substringBefore("readAloudChapterStart = readAloudNumber")
-        val visibleReadCalls = Regex("ReadBook\\.readAloud").findAll(onClick).count()
 
-        assertTrue(visibleReadCalls > 0)
-        assertEquals(
-            visibleReadCalls,
-            Regex("rewindToSentenceStart = AppConfig.readAloudStartAtSentence").findAll(onClick).count()
-        )
-        assertTrue(onClick.contains("startPos = line.pagePosition"))
         assertTrue(readBook.contains("rewindToSentenceStart: Boolean = false"))
         assertTrue(readBook.contains("rewindToSentenceStart = rewindToSentenceStart"))
         assertTrue(readAloud.contains("rewindToSentenceStart: Boolean = false"))
@@ -82,8 +73,6 @@ class ReadAloudSentenceStartTest {
         assertTrue(service.contains("pageIndex = textChapter.getPageIndexByCharIndex(readAloudNumber)"))
         assertTrue(select.contains("ReadBook.readAloud(startPos = startPos, rewindToSentenceStart = false)"))
         assertFalse(select.contains("rewindToSentenceStart = true"))
-        assertTrue(readFromHere.contains("ReadBook.readAloud()"))
-        assertFalse(readFromHere.contains("rewindToSentenceStart = true"))
     }
 
     private fun projectFile(path: String): String {

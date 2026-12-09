@@ -11,15 +11,15 @@ class LoginHeaderDialogContractTest {
         val sourceLogin = readProjectFile(
             "src/main/java/io/legado/app/ui/login/SourceLoginDialog.kt"
         )
-        val httpTts = readProjectFile(
-            "src/main/java/io/legado/app/ui/book/read/config/HttpTtsEditDialog.kt"
+        // 旧 HttpTtsEditDialog 拆除；TTS 请求头编辑器待 Compose 面板复刻（缺口）。数据层承接件：HttpTTS.header。
+        val httpTtsEntity = readProjectFile(
+            "src/main/java/io/legado/app/data/entities/HttpTTS.kt"
         )
 
         val sourceLoginAction = loginHeaderAction(sourceLogin)
-        val httpTtsAction = loginHeaderAction(httpTts)
 
         assertEmptyHeaderFallback(sourceLoginAction)
-        assertEmptyHeaderFallback(httpTtsAction)
+        assertTrue(httpTtsEntity.contains("override var header: String? = null"))
         val populatedHeaderBranch = sourceLoginAction.substringAfter(
             "?.let { loginHeader ->",
             missingDelimiterValue = ""

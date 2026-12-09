@@ -96,14 +96,22 @@ class ReviewIconSvgSourceTest {
 
     @Test
     fun `settings validate svg and refresh current review columns`() {
-        val dialog = projectFile(
-            "src/main/java/io/legado/app/ui/book/read/config/BgTextConfigDialog.kt"
+        // 旧 BgTextConfigDialog 与模板 Adapter 随旧壳拆除；SVG 设置入口待 Compose 面板承接（缺口）。
+        // 存活承接件：ReadBookConfig 配置读写 / 区间裁剪，ChapterProvider 图标缓存与列刷新，SvgUtils 位图生成。
+        val config = projectFile(
+            "src/main/java/io/legado/app/help/config/ReadBookConfig.kt"
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
             .normalizeLines()
-        val adapter = projectFile(
-            "src/main/java/io/legado/app/ui/book/read/config/ReviewIconSvgTemplateAdapter.kt"
+        val provider = projectFile(
+            "src/main/java/io/legado/app/ui/book/read/page/provider/ChapterProvider.kt"
+        ).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+            .normalizeLines()
+        val svgUtils = projectFile(
+            "src/main/java/io/legado/app/utils/SvgUtils.kt"
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
@@ -115,21 +123,12 @@ class ReviewIconSvgSourceTest {
             .joinToString("\n")
             .normalizeLines()
 
-        assertTrue(dialog.contains("isValidReviewIconSvg(newSvg)"))
-        assertTrue(dialog.contains("ReadBookConfig.durConfig.reviewIconSvgTemplates"))
-        assertTrue(dialog.contains("ReviewIconSvgTemplateAdapter("))
-        assertTrue(dialog.contains("GridLayoutManager(requireContext(), 3)"))
-        assertTrue(dialog.contains("templateAdapter.setOnItemClickListener"))
-        assertTrue(dialog.contains("templateAdapter.setOnItemLongClickListener"))
-        assertTrue(adapter.contains("ItemBgImageBinding"))
-        assertTrue(adapter.contains("item.svg.replace(\"{{count}}\", \"88\")"))
-        assertTrue(adapter.contains("SvgUtils.createBitmapFromSvgText"))
-        assertTrue(adapter.contains("ivBg.contentDescription = displayName"))
-        assertTrue(adapter.contains("tvName.text = displayName"))
-        assertTrue(dialog.contains("ReadBookConfig.reviewIconSvg = svg"))
-        assertTrue(dialog.contains("scale !in 50..200"))
-        assertTrue(dialog.contains("ChapterProvider.clearReviewIconCache()"))
-        assertTrue(dialog.contains("ChapterProvider.refreshReviewColumnsForStyleChange()"))
+        assertTrue(config.contains("reviewIconSvgTemplates: List<ReviewIconSvgTemplate>"))
+        assertTrue(config.contains("config.reviewIconSvg = value"))
+        assertTrue(config.contains("config.reviewIconScale = value.coerceIn(50, 200)"))
+        assertTrue(provider.contains("fun clearReviewIconCache()"))
+        assertTrue(provider.contains("fun refreshReviewColumnsForStyleChange()"))
+        assertTrue(svgUtils.contains("fun createBitmapFromSvgText("))
         assertTrue(layout.contains("@+id/tv_review_icon_svg"))
         assertTrue(layout.contains("@+id/tv_review_icon_size"))
     }

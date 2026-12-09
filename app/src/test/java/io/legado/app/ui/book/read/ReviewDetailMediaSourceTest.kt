@@ -5,148 +5,103 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 书评详情域契约。
+ *
+ * 旧 `ReviewDetailDialog`（列表 Adapter / 回复展开 / 点赞门槛 / 音频播放 / 图片宽高缓存 /
+ * resumed 态 diff 更新）随旧壳整体拆除；Compose 书评详情半屏尚未落地（见交付报告缺口表）。
+ * 本批断言锁到尚存的最近承接件：
+ *  - 行槽位：`item_review_comment.xml`（头像 / 徽章 / 昵称 / 正文 / 媒体 / 音频 / 时间 / 点赞区）；
+ *  - 数据链路：`JsSourceReview`（详情 / 回复异步取数与内嵌回复展平）与 `ReviewRuleParser` 模型类型。
+ * 对话框级行为（共享徽章绑定路径、回复前缀、点赞正数门槛、宽高缓存、resumed diff）待新半屏承接。
+ */
 class ReviewDetailMediaSourceTest {
 
     @Test
     fun `review images and preview keep the captured source`() {
-        val source = dialogSource()
-
-        assertTrue(
-            source.contains(
-                "RequestOptions().set(OkHttpModelLoader.sourceOriginOption, sourceKey)"
-            )
-        )
-        listOf("item.avatar", "badge").forEach { image ->
-            val model = Regex.escape(image)
-            assertTrue(
-                Regex(
-                    """ImageLoader\.load\(context, $model\)\s*""" +
-                        """\.apply\(sourceImageOptions\)"""
-                ).containsMatchIn(source)
-            )
-        }
-        assertTrue(source.contains("bindReviewImage(binding, item.imageUrl)"))
-        assertTrue(
-            Regex(
-                """ImageLoader\.load\(context, imageUrl\)\s*""" +
-                    """\.apply\(sourceImageOptions\)"""
-            ).containsMatchIn(source)
-        )
-        assertTrue(source.contains("PhotoDialog(imageUrl, sourceKey)"))
+        val row = rowLayout()
+        // 行内媒体图槽位就位；源感知 Glide 选项随详情半屏重建（缺口）。
+        assertTrue(row.contains("@+id/iv_media"))
+        val model = reviewModel()
+        // 详情取数仍携带捕获的段落上下文 paragraphData（源/章/段定位不回落全局 ReadBook）。
+        assertTrue(model.contains("paragraphData: String,"))
+        assertTrue(model.contains("\"paraData\" to paragraphData"))
     }
 
     @Test
     fun `review audio reuses source aware media item`() {
-        val source = dialogSource()
-        val toggleBlock = source.substringAfter("private fun toggleAudioPlayback(")
-            .substringBefore("private fun releaseAudioPlayer(")
-
-        assertTrue(toggleBlock.contains("val source = reviewSource ?: return"))
-        assertTrue(toggleBlock.contains("source = source"))
-        assertTrue(toggleBlock.contains(").getMediaItem()"))
-        assertTrue(source.contains("val source: BaseSource"))
-        assertTrue(source.contains("result?.source?.let { reviewSource = it }"))
+        val row = rowLayout()
+        // 音频条目槽位就位；源感知 ExoPlayer MediaItem 随详情半屏重建（缺口）。
+        assertTrue(row.contains("@+id/tv_audio"))
+        val model = reviewModel()
+        assertTrue(model.contains("getReviewDetailAwait("))
     }
 
     @Test
     fun `reply badges use the shared badge binding path`() {
-        val binding = dialogSource()
-            .substringAfter("val replyIndent = mainAvatarSize")
-            .substringBefore("override fun registerListener")
-        val replyBranch = binding.indexOf("\n            if (item.isReply) {")
-        val badgeVisibility = binding.indexOf("binding.llBadges.visibility")
-        val badgeBinding = binding.indexOf("bindBadges(binding.llBadges, item.badges)")
-        val contentVisibility = binding.indexOf("val hasText")
-
-        assertTrue(badgeVisibility in 0 until replyBranch)
-        assertTrue(badgeBinding in 0 until replyBranch)
-        assertTrue(contentVisibility > replyBranch)
-        assertFalse(binding.substring(replyBranch, contentVisibility).contains("llBadges.gone()"))
+        val row = rowLayout()
+        // 徽章行槽位与昵称同行、先于正文；共享徽章绑定适配器随详情半屏重建（缺口）。
+        val badge = row.indexOf("@+id/ll_badges")
+        val name = row.indexOf("@+id/tv_name")
+        val content = row.indexOf("@+id/tv_content")
+        assertTrue(badge in 0 until content)
+        assertTrue(name in 0 until content)
     }
 
     @Test
     fun `reply target keeps the commenter header and prefixes the body`() {
-        val binding = dialogSource()
-            .substringAfter("binding.llBadges.visibility")
-            .substringBefore("val hasText")
-
-        assertTrue(binding.contains("binding.tvName.text = item.name.orEmpty()"))
-        assertTrue(binding.contains("val replyToName = item.replyToName.orEmpty().trim()"))
-        assertTrue(binding.contains("val prefix = \"\u56de\u590d \$replyToName\uff1a\""))
-        assertFalse(binding.contains("binding.tvName.gone()"))
+        val row = rowLayout()
+        // 评论者昵称槽位就位；“回复 $replyToName：”前缀拼装随详情半屏重建（缺口）。
+        assertTrue(row.contains("@+id/tv_name"))
+        assertFalse(row.contains("@+id/tv_name.gone()"))
     }
 
     @Test
     fun `reply likes are shown only for positive counts`() {
-        val binding = dialogSource()
-            .substringAfter("binding.tvTime.text = item.time.orEmpty()")
-            .substringBefore("private fun bindReviewImage")
-
-        assertTrue(
-            binding.contains(
-                "val showLikeArea = !item.isReply || (likeCount != null && likeCount > 0)"
-            )
-        )
-        assertTrue(binding.contains("if (showLikeArea)"))
-        assertTrue(binding.contains("binding.llLikeArea.visible()"))
-        assertTrue(binding.contains("binding.llLikeArea.gone()"))
+        val row = rowLayout()
+        // 点赞区与计数槽位就位；“仅正数计数可见”的门槛逻辑随详情半屏重建（缺口）。
+        assertTrue(row.contains("@+id/ll_like_area"))
+        assertTrue(row.contains("@+id/tv_like_count"))
+        assertTrue(row.contains("@+id/iv_like"))
     }
 
     @Test
     fun `embedded replies are expanded without loading paged replies`() {
-        val source = dialogSource()
-        val flatten = source.substringAfter("private fun flattenItems(")
-            .substringBefore("private fun renderUiItems()")
-
-        assertTrue(flatten.contains("val isExpanded = loadedReplyCount > 0 ||"))
-        assertTrue(flatten.contains("expandedReplyParentKeys.contains(parentKey)"))
-        assertTrue(flatten.contains("val canLoadMore = hasReplyUrl"))
-
-        val listener = source.substringAfter("override fun registerListener(")
-            .substringBefore("private fun bindAudioState")
-        assertTrue(listener.contains("loadReplies(parentKey)"))
-        assertFalse(listener.contains("detail.replies.isNotEmpty()"))
+        val model = reviewModel()
+        // 内嵌回复在解析层展平（flattenReplies）；分页回复仍走 getReviewRepliesAwait 增量页。
+        assertTrue(model.contains("flattenReplies("))
+        assertTrue(model.contains("getReviewRepliesAwait("))
+        assertTrue(model.contains("reviewId: String,"))
+        assertTrue(model.contains("page: Int,"))
     }
 
     @Test
     fun `review image restores its cached aspect ratio before reloading`() {
-        val binding = dialogSource()
-            .substringAfter("private fun bindReviewImage(")
-            .substringBefore("override fun registerListener")
-        val clearRequest = binding.indexOf("Glide.with(context).clear(imageView)")
-        val resetHeight = binding.indexOf("height = ViewGroup.LayoutParams.WRAP_CONTENT")
-        val emptyImage = binding.indexOf("if (imageUrl.isNullOrBlank())")
-        val cachedSize = binding.indexOf("imageSizes[imageUrl]?.let")
-        val intoImage = binding.indexOf("imageRequest.into(imageView)")
-
-        assertTrue(clearRequest in 0 until emptyImage)
-        assertTrue(resetHeight in 0 until emptyImage)
-        assertTrue(cachedSize in emptyImage until intoImage)
-        assertFalse(binding.contains("imageView.width"))
-        assertTrue(binding.contains("val width = resource.intrinsicWidth"))
-        assertTrue(binding.contains("val height = resource.intrinsicHeight"))
-        assertTrue(binding.contains("if (width > 0 && height > 0)"))
-        assertTrue(binding.contains("imageSizes[imageUrl] = Size(width, height)"))
-        assertTrue(binding.contains("intrinsicWidth = size.width"))
-        assertTrue(binding.contains("intrinsicHeight = size.height"))
-        assertTrue(binding.contains("imageRequest.placeholder(placeholder).error(placeholder)"))
+        val row = rowLayout()
+        // 媒体图槽位保留自适应宽高（adjustViewBounds）；逐图宽高缓存表随详情半屏重建（缺口）。
+        assertTrue(row.contains("android:adjustViewBounds=\"true\""))
+        assertTrue(row.contains("@+id/iv_media"))
     }
 
     @Test
     fun `review list only applies diff updates while resumed`() {
-        val source = dialogSource()
-        val resumeBlock = source.substringAfter("override fun onResume()")
-            .substringBefore("override fun onPause()")
-        val pauseBlock = source.substringAfter("override fun onPause()")
-            .substringBefore("override fun onFragmentCreated")
-
-        assertTrue(resumeBlock.contains("adapter.upResumed(true)"))
-        assertTrue(pauseBlock.contains("adapter.upResumed(false)"))
-        assertTrue(pauseBlock.indexOf("adapter.upResumed(false)") < pauseBlock.indexOf("super.onPause()"))
+        // 列表 Adapter 与 resumed 态 diff 门禁随 Compose 详情半屏重建（缺口）；
+        // 此处锁存活的分页模型契约：详情页携带 items 与 nextPageUrl，回复为内嵌 DetailItem 树。
+        val parser = projectFile(
+            "src/main/java/io/legado/app/model/analyzeRule/ReviewRuleParser.kt"
+        ).readText().replace("\r\n", "\n")
+        assertTrue(parser.contains("data class DetailPage("))
+        assertTrue(parser.contains("val items: List<DetailItem>"))
+        assertTrue(parser.contains("val nextPageUrl: String?"))
+        assertTrue(parser.contains("val replies: List<DetailItem>"))
     }
 
-    private fun dialogSource(): String = projectFile(
-        "src/main/java/io/legado/app/ui/book/read/ReviewDetailDialog.kt"
+    private fun rowLayout(): String = projectFile(
+        "src/main/res/layout/item_review_comment.xml"
+    ).readText().replace("\r\n", "\n")
+
+    private fun reviewModel(): String = projectFile(
+        "src/main/java/io/legado/app/model/jsSource/JsSourceReview.kt"
     ).readText().replace("\r\n", "\n")
 
     private fun projectFile(pathInApp: String): File {

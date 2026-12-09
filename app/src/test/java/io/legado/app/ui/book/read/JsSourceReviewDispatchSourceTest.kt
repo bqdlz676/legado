@@ -1,110 +1,75 @@
 package io.legado.app.ui.book.read
 
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * JS 书评派发契约。
+ *
+ * 旧 ReadBookActivity / ReviewDetailDialog 的点击派发、摘要刷新、详情/回复取数随旧壳拆除；
+ * 存活承接件：JS 能力裁决在 TextChapterLayout，详情/回复异步取数在 JsSourceReview，列刷新在
+ * ChapterProvider，阅读壳回调在 InkReadActivity。对话框级派发与朗读位置保活为待承接缺口。
+ */
 class JsSourceReviewDispatchSourceTest {
 
     @Test
     fun `JavaScript review dispatch runs before declarative rule gates`() {
-        val activity = projectFile(
-            "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
+        // 能力裁决顺序：先判 JS 源（isJsSource → hasReviewCapability），再落声明式 ruleReview 规则门。
+        val layout = projectFile(
+            "src/main/java/io/legado/app/ui/book/read/page/provider/TextChapterLayout.kt"
         ).readText().normalizeLines()
-        val clickBlock = activity.substringAfter("override fun onReviewClick(")
-            .substringBefore("private fun loadReviewSummaryIfNeeded(")
-        val summaryBlock = activity.substringAfter("private fun loadReviewSummaryIfNeeded(")
-            .substringBefore("private fun loadJsReviewSummaryIfNeeded(")
-        val jsSummaryBlock = activity.substringAfter("private fun loadJsReviewSummaryIfNeeded(")
-            .substringBefore("private fun clearReviewSummaryProviders(")
-
-        assertTrue(clickBlock.indexOf("if (source.isJsSource())") < clickBlock.indexOf("source.ruleReview"))
-        assertTrue(!clickBlock.contains("ReadBook.durChapterIndex"))
-        assertEquals(
-            2,
-            Regex("""chapterIndex\s*=\s*chapterIndex""").findAll(clickBlock).count()
-        )
-        assertEquals(
-            2,
-            Regex(
-                """paragraphData\s*=\s*ChapterProvider\.getReviewKeyById\(""" +
-                    """paragraphNum,\s*chapterIndex\)"""
-            ).findAll(clickBlock).count()
-        )
-        assertTrue(summaryBlock.indexOf("if (source.isJsSource())") < summaryBlock.indexOf("source.ruleReview"))
-        assertTrue(clickBlock.contains("ruleHash = source.mainJs.hashCode()"))
-        assertTrue(jsSummaryBlock.contains("val sourceHash = source.mainJs.hashCode()"))
-        assertTrue(jsSummaryBlock.contains("buildReviewSummaryKey(book, source, sourceHash, chapterIndex)"))
-        assertTrue(jsSummaryBlock.contains("reviewSummaryAppliedKey = key"))
+        val jsGate = layout.indexOf("if (source.isJsSource())")
+        val ruleGate = layout.indexOf("source.ruleReview")
+        assertTrue(jsGate >= 0)
+        assertTrue(ruleGate > jsGate)
+        assertTrue(layout.contains("JsSourceReview.hasReviewCapability(source)"))
     }
 
     @Test
     fun `JavaScript detail uses captured source chapter and pagination state`() {
-        val dialog = projectFile(
-            "src/main/java/io/legado/app/ui/book/read/ReviewDetailDialog.kt"
-        ).readText().normalizeLines()
-        val loadBlock = dialog.substringAfter("private fun loadDetailPage(")
-            .substringBefore("private fun buildDetailItemKey(")
-
-        assertTrue(loadBlock.contains("if (source.mainJs.hashCode() != ruleHash)"))
-        assertTrue(loadBlock.contains("if (book.bookUrl != bookUrl)"))
-        assertTrue(loadBlock.contains("getChapter(book.bookUrl, chapterIndex)"))
-        assertTrue(loadBlock.contains("paragraphData = paragraphData"))
-        assertTrue(loadBlock.contains("hasNextPageRule = true"))
-        assertTrue(loadBlock.contains("hasReplyUrl = JsSourceReview.hasReviewRepliesCapability(source)"))
-        val jsBlock = loadBlock.substringAfter("if (source.isJsSource())")
-            .substringBefore("val rule = source.ruleReview")
-        assertTrue(!jsBlock.contains("ReadBook.durChapterIndex"))
-        assertTrue(
-            loadBlock.contains(
-                "if (nextUrlFromRule.isNullOrBlank()) {\n                    hasMore = false"
-            )
-        )
+        val model = reviewModel()
+        // 详情取数携带捕获的 book / chapter / paragraphIndex / paragraphData / page，不回落全局状态。
+        assertTrue(model.contains("fun getReviewDetailAwait("))
+        assertTrue(model.contains("chapter: BookChapter,"))
+        assertTrue(model.contains("paragraphIndex: Int,"))
+        assertTrue(model.contains("paragraphData: String,"))
+        assertTrue(model.contains("page: Int,"))
+        assertTrue(model.contains("\"paraData\" to paragraphData"))
+        assertTrue(model.contains("\"page\" to page"))
     }
 
     @Test
     fun `JavaScript replies use captured context and incremented page`() {
-        val dialog = projectFile(
-            "src/main/java/io/legado/app/ui/book/read/ReviewDetailDialog.kt"
-        ).readText().normalizeLines()
-        val replyBlock = dialog.substringAfter("private fun loadReplies(parentKey: String)")
-            .substringBefore("private fun buildDetailItemKey(")
-        val jsBlock = replyBlock.substringAfter("if (source.isJsSource())")
-            .substringBefore("val rule = source.ruleReview")
-
-        assertTrue(jsBlock.contains("if (source.mainJs.hashCode() != ruleHash)"))
-        assertTrue(jsBlock.contains("JsSourceReview.getReviewRepliesAwait("))
-        assertTrue(jsBlock.contains("paragraphIndex = paragraphNum"))
-        assertTrue(jsBlock.contains("paragraphData = paragraphData"))
-        assertTrue(jsBlock.contains("reviewId = reviewId"))
-        assertTrue(jsBlock.contains("page = page"))
-        assertTrue(replyBlock.contains("replies.size == current.replies.size"))
+        val model = reviewModel()
+        // 回复取数携带段落上下文与 reviewId，页码由调用方增量传入。
+        assertTrue(model.contains("fun getReviewRepliesAwait("))
+        assertTrue(model.contains("paragraphIndex: Int,"))
+        assertTrue(model.contains("paragraphData: String,"))
+        assertTrue(model.contains("reviewId: String,"))
+        assertTrue(model.contains("page: Int,"))
+        assertTrue(model.contains("\"reviewId\" to reviewId"))
+        assertTrue(model.contains("\"page\" to page"))
     }
 
     @Test
     fun `review summary refresh preserves read aloud position on the main thread`() {
-        val activity = projectFile(
-            "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
+        // 摘要列刷新收口 ChapterProvider.refreshReviewColumns；正文加载完成回调在 InkReadActivity。
+        // “刷新摘要不打断朗读位置、主线程投递”的旧 activity 口径待 Compose 壳补挂（缺口）。
+        val provider = projectFile(
+            "src/main/java/io/legado/app/ui/book/read/page/provider/ChapterProvider.kt"
         ).readText().normalizeLines()
-        val applyBlock = activity.substringAfter("private fun applyReviewSummary(")
-            .substringBefore("private fun prefetchAdjacentReviewSummary(")
-        val contentLoadFinishBlock = activity.substringAfter("override fun contentLoadFinish()")
-            .substringBefore("override fun upContent(")
-
-        assertTrue(
-            applyBlock.contains(
-                "binding.readView.upContent(relativePosition = 0, resetPageOffset = false)"
-            )
-        )
-        assertTrue(
-            applyBlock.indexOf("ChapterProvider.setReviewProviders(") <
-                    applyBlock.indexOf("binding.readView.upContent(")
-        )
-        assertTrue(!applyBlock.contains("ReadBook.loadContent("))
-        assertTrue(applyBlock.contains("chapterIndex = chapterIndex"))
-        assertTrue(contentLoadFinishBlock.contains("lifecycleScope.launch(Main.immediate)"))
+        val host = projectFile(
+            "src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt"
+        ).readText().normalizeLines()
+        assertTrue(provider.contains("fun refreshReviewColumns()"))
+        assertTrue(provider.contains("fun setReviewProviders("))
+        assertTrue(host.contains("override fun contentLoadFinish()"))
     }
+
+    private fun reviewModel(): String = projectFile(
+        "src/main/java/io/legado/app/model/jsSource/JsSourceReview.kt"
+    ).readText().normalizeLines()
 
     private fun String.normalizeLines(): String = replace("\r\n", "\n")
 

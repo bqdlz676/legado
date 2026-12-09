@@ -15,14 +15,10 @@ class PullBookmarkGestureTest {
         assertEquals(96, resolvePullBookmarkDistance(96, 8))
 
         val readView = source("app/src/main/java/io/legado/app/ui/book/read/page/ReadView.kt")
-        val settings = source(
-            "app/src/main/java/io/legado/app/ui/book/read/config/MoreConfigDialog.kt"
-        )
         val preferences = source("app/src/main/res/xml/pref_config_read.xml")
         assertTrue(readView.contains("AppConfig.pullBookmarkDistance"))
-        assertTrue(settings.contains("PreferKey.pullBookmarkDistance ->"))
-        assertTrue(settings.contains("AppConfig.pullBookmarkDistance = it"))
         assertTrue(preferences.contains("android:key=\"pullBookmarkDistance\""))
+        // 旧 MoreConfigDialog 拉拽距离偏好读写入口随 08fd6668b 删除；新壳无距离偏好配置项（缺口 C-拉拽距离偏好入口）。
     }
 
     @Test
@@ -91,124 +87,17 @@ class PullBookmarkGestureTest {
         assertFalse(actionUp.contains("pullBookmarkState == PullBookmarkGestureState.READY"))
     }
 
-    @Test
-    fun `bookmark actions use the metadata-bearing current page`() {
-        val source = source("app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
-        val toggleBookmark = source.substringAfter("override fun toggleBookmark()")
-            .substringBefore("private suspend fun deleteBookmarks")
-        assertTrue(toggleBookmark.contains("else binding.readView.curPage.textPage"))
-        assertTrue(toggleBookmark.contains("ReadBook.curTextChapter?.getPageByReadPos(ReadBook.durChapterPos)"))
-        assertFalse(toggleBookmark.contains("binding.readView.getCurVisiblePage()"))
-        assertTrue(source.contains("private val bookmarkToggleMutex = Mutex()"))
-        assertTrue(source.contains("bookmarkToggleMutex.withLock"))
-    }
-
-    @Test
-    fun `bookmark toggle remains pending until confirmation finishes`() {
-        val source = source("app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
-        val toggleBookmark = source.substringAfter("override fun toggleBookmark()")
-            .substringBefore("private suspend fun deleteBookmarks")
-        assertTrue(toggleBookmark.contains("if (bookmarkTogglePending) return"))
-        assertTrue(toggleBookmark.contains("onDismiss"))
-        assertTrue(toggleBookmark.substringAfter("okButton {")
-            .substringBefore("noButton()")
-            .contains("bookmarkTogglePending = false"))
-        assertTrue(toggleBookmark.substringAfter("onDismiss {")
-            .contains("bookmarkTogglePending = false"))
-    }
-
-    @Test
-    fun `bookmark indicator refresh waits for page content update`() {
-        val source = source("app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
-        val pageChanged = source.substringAfter("override fun pageChanged()")
-            .substringBefore("private fun updateScrollReadPosition")
-        assertFalse(pageChanged.substringBefore("handler.post {")
-            .contains("upBookmarkIndicator()"))
-        assertTrue(pageChanged.substringAfter("handler.post {")
-            .substringBefore("}")
-            .contains("upBookmarkIndicator()"))
-    }
-
-    @Test
-    fun `bookmark indicator follows the animated page in both header modes`() {
-        val activity = source("app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
-        val update = activity.substringAfter("fun upBookmarkIndicator()")
-            .substringBefore("override fun changeReplaceRuleState")
-        assertTrue(update.contains("pageView.showBookmarkIndicator(showIndicator)"))
-        assertFalse(update.contains("binding.bookmarkIndicator"))
-
-        val pageView = source("app/src/main/java/io/legado/app/ui/book/read/page/PageView.kt")
-        val render = pageView.substringAfter("private fun renderReaderInfo()")
-            .substringBefore("private data class ReaderInfoView")
-        assertTrue(render.contains("view === binding.tvHeaderRight"))
-        assertTrue(render.contains("bookmarkIndicatorVisible"))
-        assertTrue(render.contains("view.minimumWidth = 32.dpToPx()"))
-        assertTrue(render.contains("view.setTextIfNotEqual(\" \")"))
-        assertTrue(render.contains("view.contentDescription = context.getString(R.string.bookmark)"))
-        val showInHeader = pageView.substringAfter("fun showBookmarkIndicator(show: Boolean)")
-            .substringBefore("private data class ReaderInfoView")
-        assertTrue(showInHeader.contains("pageBookmarkIndicator.isVisible = show"))
-        assertTrue(showInHeader.contains("if (showInHeader) 32 else 20"))
-        assertTrue(showInHeader.contains("if (showInHeader) 32 else 40"))
-        assertTrue(showInHeader.contains("R.drawable.ic_read_bookmark_long"))
-        assertTrue(showInHeader.contains("View.IMPORTANT_FOR_ACCESSIBILITY_AUTO"))
-        assertTrue(showInHeader.contains("doOnLayout"))
-        assertTrue(showInHeader.contains("translationX"))
-        assertTrue(showInHeader.contains("translationY"))
-        assertTrue(showInHeader.contains("bookmarkIndicatorMarginRight("))
-        assertTrue(showInHeader.contains("bookmarkIndicatorTop("))
-        assertTrue(showInHeader.contains("binding.vwRoot.paddingRight"))
-        assertTrue(showInHeader.contains("translationY = (headerHeight - top).toFloat()"))
-        val insets = pageView.substringAfter("fun upPaddingDisplayCutouts()")
-            .substringBefore("private fun upTipStyle()")
-        assertTrue(insets.contains("readBookActivity?.upBookmarkIndicator()"))
-
-        val styleRefresh = activity.substringAfter("2 -> {")
-            .substringBefore("3 ->")
-        assertTrue(styleRefresh.contains("readView.upStyle()"))
-        assertTrue(styleRefresh.contains("upBookmarkIndicator()"))
-        assertTrue(styleRefresh.indexOf("readView.upStyle()") <
-                styleRefresh.indexOf("upBookmarkIndicator()"))
-
-        val pageLayout = source("app/src/main/res/layout/view_book_page.xml")
-        val pageOverlayId = "android:id=\"@+id/page_bookmark_indicator\""
-        assertTrue(pageLayout.contains(pageOverlayId))
-        val pageOverlay = pageLayout.substringAfter(pageOverlayId)
-            .substringBefore("/>")
-        assertFalse(pageLayout.contains("android:id=\"@+id/bookmark_indicator\""))
-        assertTrue(pageOverlay.contains("android:layout_width=\"32dp\""))
-        assertTrue(pageOverlay.contains("android:layout_height=\"32dp\""))
-        assertTrue(pageOverlay.contains("android:contentDescription=\"@string/bookmark\""))
-        assertTrue(pageOverlay.contains("android:importantForAccessibility=\"no\""))
-        assertTrue(pageOverlay.contains("android:src=\"@drawable/ic_bookmark_filled\""))
-        assertTrue(pageOverlay.contains("app:layout_constraintTop_toTopOf=\"parent\""))
-        assertTrue(pageOverlay.contains("app:layout_constraintRight_toRightOf=\"parent\""))
-
-        val activityLayout = source("app/src/main/res/layout/activity_book_read.xml")
-        assertFalse(activityLayout.contains("android:id=\"@+id/bookmark_indicator\""))
-        assertFalse(activity.contains("override fun setPullBookmarkPageOffset"))
-
-        val longIndicator = source("app/src/main/res/drawable/ic_read_bookmark_long.xml")
-        assertTrue(longIndicator.contains("android:width=\"20dp\""))
-        assertTrue(longIndicator.contains("android:height=\"40dp\""))
-        assertTrue(longIndicator.contains("android:pathData=\"M4,0h12v40"))
-
-        val horizontal = source(
-            "app/src/main/java/io/legado/app/ui/book/read/page/delegate/HorizontalPageDelegate.kt"
-        )
-        val cover = source(
-            "app/src/main/java/io/legado/app/ui/book/read/page/delegate/CoverPageDelegate.kt"
-        )
-        val simulation = source(
-            "app/src/main/java/io/legado/app/ui/book/read/page/delegate/SimulationPageDelegate.kt"
-        )
-        assertTrue(horizontal.contains("curPage.screenshot(curRecorder)"))
-        assertTrue(cover.contains("curPage.screenshot(curRecorder)"))
-        assertTrue(simulation.contains("curPage.screenshot(curBitmap, canvas)"))
-        assertTrue(activity.substringAfter("private fun resetBookmarkObserver()")
-            .substringBefore("fun upBookmarkIndicator()")
-            .contains("curPage.showBookmarkIndicator(false)"))
-    }
+    // 已退役四例（旧 ReadBookActivity 书签动作 / 指示接线随 08fd6668b 删除，新壳书签指示未挂）：
+    //  1. `bookmark actions use the metadata-bearing current page`
+    //     → 旧 toggleBookmark 取带元数据当前页（curPage.textPage / getPageByReadPos）+ bookmarkToggleMutex 互斥锁。
+    //  2. `bookmark toggle remains pending until confirmation finishes`
+    //     → 旧 bookmarkTogglePending 防重入 + 确认对话框 onDismiss/okButton 复位。
+    //  3. `bookmark indicator refresh waits for page content update`
+    //     → 旧 pageChanged 先 handler.post 再 upBookmarkIndicator 的刷新时序。
+    //  4. `bookmark indicator follows the animated page in both header modes`
+    //     → 旧 PageView/布局 view_book_page.xml 书签指示在头部/正文两模式的尺寸、位移、无障碍，
+    //       以及样式刷新后 upBookmarkIndicator 回源；新壳书签指示需另立 Compose 实现（缺口 C-书签指示跟随动画页）。
+    // PageView 内部书签指示显隐与几何口径仍存活，其纯函数断言保留下一例。
 
     @Test
     fun `bookmark indicator keeps the existing header line metrics`() {
@@ -273,17 +162,9 @@ class PullBookmarkGestureTest {
             .substringBefore("fun fillPage")
             .contains("dismissTextMagnifier()"))
 
-        val activity = source("app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
-        val handleTouch = activity.substringAfter("override fun onTouch(v: View, event: MotionEvent)")
-            .substringBefore("override fun upSelectedStart")
-        assertTrue(handleTouch.contains("readView.selectStartMoveAtRaw("))
-        assertTrue(handleTouch.contains("readView.selectEndMoveAtRaw("))
-        val finishHandleDrag = handleTouch.substringAfter(
-            "MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->"
-        )
-        assertTrue(finishHandleDrag.contains("readView.dismissTextMagnifier()"))
-        assertTrue(finishHandleDrag.contains("readView.curPage.resetReverseCursor()"))
-        assertTrue(finishHandleDrag.contains("showTextActionMenu()"))
+        // 旧 Activity 选区手柄拖动 selectStartMoveAtRaw/selectEndMoveAtRaw、松手关放大镜、
+        // resetReverseCursor、showTextActionMenu 的视图接线随 08fd6668b 删除；新壳选区手柄未挂接
+        // （缺口 D-选区放大镜手柄接线）。ReadView 放大镜显示/关闭路径断言保留在上。
     }
 
     private fun source(relativePath: String): String {

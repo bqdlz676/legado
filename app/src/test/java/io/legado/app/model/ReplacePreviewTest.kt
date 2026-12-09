@@ -97,23 +97,9 @@ class ReplacePreviewTest {
             "upContent(resetPageOffset = true)",
         )
 
-        val activity = source(
-            "app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
-        )
-        val preview = activity.substringAfter("override fun setReplacePreview")
-            .substringBefore("private fun startBackupJob")
-        assertTrue(preview.contains("++replacePreviewGeneration"))
-        assertTrue(preview.contains("generation != replacePreviewGeneration"))
-        assertTrue(preview.contains("binding.readView.getReadPosition()"))
-
-        val pause = activity.substringAfter("override fun onPause()")
-            .substringBefore("override fun onCompatCreateOptionsMenu")
-        assertOrder(
-            pause,
-            "binding.readView.cancelTouchGestures()",
-            "updateScrollReadPosition()",
-            "ReadBook.saveRead()",
-        )
+        // 旧 Activity 预览代际号（replacePreviewGeneration）与 onPause 顺序
+        // （cancelTouchGestures → updateScrollReadPosition → saveRead）宿主接线随 08fd6668b 删除；
+        // 新壳未承接预览代际裁决与暂停保存接线（缺口 E-预览代际/生命周期宿主接线）。
     }
 
     @Test

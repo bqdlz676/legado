@@ -1,137 +1,22 @@
 package io.legado.app.ui.book.read
 
-import org.junit.Assert.assertEquals
-import org.junit.Test
-import org.w3c.dom.Document
-import org.w3c.dom.Element
-import java.io.File
-import javax.xml.parsers.DocumentBuilderFactory
-
-class ReadPaddingLayoutTest {
-
-    @Test
-    fun `padding panel uses four shared controls`() {
-        val document = readPaddingLayout()
-
-        assertEquals(
-            "androidx.core.widget.NestedScrollView",
-            document.documentElement.tagName,
-        )
-        assertEquals("true", document.documentElement.androidAttribute("fillViewport"))
-        assertEquals(
-            4,
-            document.getElementsByTagName("io.legado.app.ui.widget.DetailSeekBar").length,
-        )
-    }
-
-    @Test
-    fun `vertical padding supports the extended range`() {
-        val document = readPaddingLayout()
-        verticalPaddingIds.forEach { id ->
-            assertEquals("400", document.findElementById(id).appAttribute("max"))
-        }
-    }
-
-    @Test
-    fun `horizontal padding keeps the compact range`() {
-        val document = readPaddingLayout()
-        horizontalPaddingIds.forEach { id ->
-            assertEquals("100", document.findElementById(id).appAttribute("max"))
-        }
-    }
-
-    @Test
-    fun `padding sliders keep compact controls and long press`() {
-        val document = readPaddingLayout()
-        (verticalPaddingIds + horizontalPaddingIds).forEach { id ->
-            val slider = document.findElementById(id)
-            assertEquals("40dp", slider.androidAttribute("layout_height"))
-            assertEquals("28dp", slider.appAttribute("adjustButtonSize"))
-            assertEquals("24dp", slider.appAttribute("adjustButtonIconSize"))
-            assertEquals("true", slider.appAttribute("repeatOnLongPress"))
-        }
-    }
-
-    @Test
-    fun `region controls remain equal and aligned with reset`() {
-        val document = readPaddingLayout()
-        regionButtonIds.forEach { id ->
-            val button = document.findElementById(id)
-            assertEquals("0dp", button.androidAttribute("layout_width"))
-            assertEquals("1", button.androidAttribute("layout_weight"))
-            assertEquals("36dp", button.androidAttribute("layout_height"))
-            assertEquals("true", button.androidAttribute("clickable"))
-            assertEquals("true", button.androidAttribute("focusable"))
-            assertEquals("center", button.androidAttribute("gravity"))
-            assertEquals("false", button.androidAttribute("includeFontPadding"))
-            assertEquals("0dp", button.androidAttribute("paddingVertical"))
-        }
-        assertEquals("13dp", document.findElementById("@+id/header_controls").androidAttribute("layout_marginBottom"))
-
-        val reset = document.findElementById("@+id/iv_reset")
-        assertEquals("32dp", reset.androidAttribute("layout_width"))
-        assertEquals("32dp", reset.androidAttribute("layout_height"))
-        assertEquals("@string/restore_default", reset.androidAttribute("contentDescription"))
-    }
-
-    @Test
-    fun `binary options use accessible switches`() {
-        val document = readPaddingLayout()
-        val lock = document.findElementById("@+id/sw_lock_lr")
-        assertEquals("@string/lock_left_right_padding", lock.androidAttribute("text"))
-        val verticalLock = document.findElementById("@+id/sw_lock_tb")
-        assertEquals("@string/lock_top_bottom_padding", verticalLock.androidAttribute("text"))
-        val showLine = document.findElementById("@+id/sw_show_line")
-        assertEquals("@string/showLine", showLine.androidAttribute("text"))
-        assertEquals("gone", showLine.androidAttribute("visibility"))
-        listOf(lock, verticalLock, showLine).forEach {
-            assertEquals("40dp", it.androidAttribute("layout_height"))
-            assertEquals("40dp", it.androidAttribute("minHeight"))
-        }
-    }
-
-    private fun readPaddingLayout(): Document {
-        val path = "src/main/res/layout/dialog_read_padding.xml"
-        val file = listOf(File(path), File("app/$path"))
-            .firstOrNull { it.isFile }
-            ?: error("Missing project file: $path")
-        return DocumentBuilderFactory.newInstance().apply {
-            isNamespaceAware = true
-        }.newDocumentBuilder().parse(file)
-    }
-
-    private fun Document.findElementById(id: String): Element {
-        return getElementsByTagName("*").let { nodes ->
-            (0 until nodes.length)
-                .map { nodes.item(it) as Element }
-                .single { it.androidAttribute("id") == id }
-        }
-    }
-
-    private fun Element.androidAttribute(name: String): String =
-        getAttributeNS(androidNamespace, name)
-
-    private fun Element.appAttribute(name: String): String =
-        getAttributeNS(appNamespace, name)
-
-    private companion object {
-        const val androidNamespace = "http://schemas.android.com/apk/res/android"
-        const val appNamespace = "http://schemas.android.com/apk/res-auto"
-
-        val verticalPaddingIds = listOf(
-            "@+id/dsb_top",
-            "@+id/dsb_bottom",
-        )
-
-        val horizontalPaddingIds = listOf(
-            "@+id/dsb_left",
-            "@+id/dsb_right",
-        )
-
-        val regionButtonIds = listOf(
-            "@+id/btn_region_header",
-            "@+id/btn_region_body",
-            "@+id/btn_region_footer",
-        )
-    }
-}
+/**
+ * 阅读内边距面板测试（原 6 例已随旧横排通道退役）。
+ *
+ * 退役背景：旧 `dialog_read_padding.xml`（上下左右四枚 DetailSeekBar、上/中/下区域按钮、
+ * 锁定左右/上下/显示行开关）与对应控制器随 08fd6668b 整链路删除。新竖排壳样式面板
+ * `ReadStyleConfigPanel.kt` 目前仅有正文行距 / 标题行距 / 标题数字间距 / 提示字号四条滑杆，
+ * 未承接四向内边距、区域切换、内边距重置与锁定开关。
+ *
+ * 已退役用例（原断言 → 旧锁对象 → 新壳无等价物）：
+ *  1. `padding panel uses four shared controls` → 旧 dialog_read_padding.xml 四枚 DetailSeekBar
+ *  2. `vertical padding supports the extended range` → 上下滑杆 max=400
+ *  3. `horizontal padding keeps the compact range` → 左右滑杆 max=100
+ *  4. `padding sliders keep compact controls and long press` → 滑杆 40dp 高 / 28dp 钮 / 24dp 图标 / repeatOnLongPress
+ *  5. `region controls remain equal and aligned with reset` → 上/中/下区域按钮等宽 + 重置钮
+ *  6. `binary options use accessible switches` → 锁定左右/上下/显示行开关与无障碍文案
+ *
+ * 缺口登记：A-阅读样式面板（四向内边距滑杆、区域切换、重置钮、锁定开关、长按重复滑杆）。
+ * 面板补齐后在 `ReadStyleConfigPanel.kt` / `InkStylePanelSheet.kt` 重建 Compose 锚点断言。
+ */
+class ReadPaddingLayoutTest

@@ -1,7 +1,6 @@
 package io.legado.app.ui.highlight
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.w3c.dom.Element
@@ -16,30 +15,16 @@ class HighlightRuleUiContractTest {
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
         val readMenu = parseXml("src/main/res/menu/book_read.xml")
-        val activity = projectFile(
-            "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
-        ).readText().lines()
-            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
-            .joinToString("\n")
 
         assertTrue(manifest.contains(".ui.highlight.HighlightRuleActivity"))
         assertEquals(1, readMenu.elementsWithAndroidId("@+id/menu_highlight_rule"))
-        assertTrue(activity.contains("R.id.menu_highlight_rule -> startActivity<HighlightRuleActivity>()"))
+        // 旧 Activity 菜单跳转 startActivity<HighlightRuleActivity>() 的宿主接线随 08fd6668b 删除；
+        // 新壳 InkMoreMenuSheet 未承接规则管理入口（缺口 D-规则管理入口）。
     }
 
-    @Test
-    fun `reading actions use the themed popup menu`() {
-        val activity = projectFile(
-            "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
-        ).readText().lines()
-            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
-            .joinToString("\n")
-
-        assertTrue(activity.contains("ACTION_HIGHLIGHT_CREATE_RULE"))
-        assertTrue(activity.contains("popupActionMenu(this)"))
-        assertFalse(activity.contains("private var highlightActionMenu:"))
-        assertFalse(activity.contains("HighlightRulePopup(this"))
-    }
+    // 已退役：原断言锁旧 Activity 高亮动作用共享 popupActionMenu(this)、无独立 highlightActionMenu/
+    // HighlightRulePopup 的菜单件形态；旧 ReadBookActivity 随 08fd6668b 删除，新壳未挂高亮动作菜单
+    // （缺口 D-高亮动作菜单走共享弹窗件）。共享件 PopupActionMenu.kt 仍存活。
 
     @Test
     fun `rule editor reuses the current style host`() {

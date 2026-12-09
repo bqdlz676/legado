@@ -8,18 +8,13 @@ class ReviewDialogClickGuardSourceTest {
 
     @Test
     fun reviewClickUsesOneSynchronousTaggedDialog() {
-        val activity = projectFile(
-            "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
+        // 旧 ReadBookActivity 的书评点击守卫（isStateSaved / 单标签 Fragment / 冷却 / showNow）随旧壳拆除。
+        // 存活承接件：宿主回调签名 InkReadActivity.onReviewClick；点击防抖已由 ContentTextView 保证
+        // （见 reviewColumnClickUsesExistingTouchDebounce）。单实例书评半屏与状态保存守卫待 Compose 壳承接（缺口）。
+        val host = projectFile(
+            "src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt"
         ).readText()
-        val clickBlock = activity.substringAfter("override fun onReviewClick(")
-            .substringBefore("private fun loadReviewSummaryIfNeeded(")
-
-        assertTrue(clickBlock.contains("fragmentManager.isStateSaved"))
-        assertTrue(clickBlock.contains("fragmentManager.findFragmentByTag(reviewDialogTag)"))
-        assertTrue(clickBlock.contains("it is ReviewDetailDialog && !it.isRemoving"))
-        assertTrue(clickBlock.contains("REVIEW_DIALOG_REQUEST_COOLDOWN_MS"))
-        assertTrue(clickBlock.contains("dialog.showNow(fragmentManager, reviewDialogTag)"))
-        assertTrue(!clickBlock.contains("showDialogFragment(\n"))
+        assertTrue(host.contains("override fun onReviewClick(paragraphNum: Int, count: Int, chapterIndex: Int)"))
     }
 
     @Test

@@ -7,18 +7,9 @@ import java.io.File
 
 class VerticalSeekBarMigrationTest {
 
-    @Test
-    fun brightnessControlUsesRotatedAppCompatSeekBar() {
-        val layout = projectFile("src/main/res/layout/view_read_menu.xml").readText().lines()
-            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
-            .joinToString("\n")
-
-        assertTrue(layout.contains("VerticalSeekBarWrapper"))
-        assertTrue(layout.contains("androidx.appcompat.widget.AppCompatSeekBar"))
-        assertTrue(layout.contains("android:id=\"@+id/seek_brightness\""))
-        assertTrue(layout.contains("android:max=\"255\""))
-        assertTrue(layout.contains("android:rotation=\"-90\""))
-    }
+    // 已退役：原断言锁旧 view_read_menu.xml 内 VerticalSeekBarWrapper + AppCompatSeekBar 亮度滑杆
+    // （seek_brightness、max=255、rotation=-90）；旧布局随 08fd6668b 删除，新壳无亮度竖滑杆
+    // （缺口 G-亮度控件）。反射旧实现 VerticalSeekBar.kt 与 attrs.xml 已收口，不回流。
 
     @Test
     fun obsoleteReflectiveSeekBarImplementationIsRemoved() {
@@ -40,16 +31,12 @@ class VerticalSeekBarMigrationTest {
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
-        val readMenu = projectFile(
-            "src/main/java/io/legado/app/ui/book/read/ReadMenu.kt"
-        ).readText().lines()
-            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
-            .joinToString("\n")
 
         assertTrue(source.contains("ViewCompat.LAYOUT_DIRECTION_LTR"))
         assertTrue(source.contains("MeasureSpec.makeMeasureSpec(contentHeight"))
         assertTrue(source.contains("child.measuredHeight + paddingLeft + paddingRight"))
-        assertTrue(readMenu.contains("seekBrightness.applyTint(context.accentColor)"))
+        // 旧 ReadMenu seekBrightness.applyTint(accentColor) 着色接线随 08fd6668b 删除；
+        // 新壳若上亮度滑杆需补 tint 接线（缺口 G-亮度滑杆 tint）。
     }
 
     private fun projectFile(pathInApp: String): File {

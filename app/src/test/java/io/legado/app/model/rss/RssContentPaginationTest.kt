@@ -183,20 +183,29 @@ class RssContentPaginationTest {
     @Test
     fun `runtime keeps book-source pagination semantics and editor wiring`() {
         val rss = projectFile("src/main/java/io/legado/app/model/rss/Rss.kt")
-        val editor = projectFile(
-            "src/main/java/io/legado/app/ui/rss/source/edit/RssSourceEditActivity.kt"
+        val shell = projectFile(
+            "src/main/java/io/legado/app/ui/rss/source/edit/ink/RssSourceEditShell.kt"
+        )
+        val viewModel = projectFile(
+            "src/main/java/io/legado/app/ui/rss/source/edit/RssSourceEditViewModel.kt"
         )
         val help = projectFile("src/main/assets/web/help/md/rssRuleHelp.md")
 
+        // 引擎分页语义原样保留：单链串行去重、多链并发一轮、线程数收口 AppConfig。
         assertTrue(rss.contains("contentData.second.size == 1"))
         assertTrue(rss.contains("visitedUrls.add(nextUrl)"))
         assertTrue(rss.contains("contentData.second.size > 1"))
         assertTrue(rss.contains("AppConfig.threadCount"))
         assertTrue(rss.contains("mapAsync(concurrency)"))
         assertTrue(rss.contains("contentList.joinToString(\"\\n\")"))
-        assertTrue(editor.indexOf("\"ruleContent\"") < editor.indexOf("\"nextContentUrl\""))
-        assertTrue(editor.contains("R.string.rule_next_content"))
-        assertTrue(editor.contains("ruleComplete(it.value, type = 2)"))
+
+        // 编辑器接线：正文规则字段仍在 RSS 表单；规则补全入口在 ViewModel 层。
+        assertTrue(shell.contains("var ruleContent by remember { mutableStateOf(source?.ruleContent.orEmpty()) }"))
+        assertTrue(shell.contains("FormField(\"正文规则\", ruleContent,"))
+        assertTrue(viewModel.contains("fun ruleComplete(rule: String?, preRule: String? = null, type: Int = 1)"))
+
+        // 缺口（见报告）：nextContentUrl（正文翻页规则）编辑行、rule_next_content 标签、
+        // ruleComplete(type = 2) 的表单接线未在 RSS Compose 壳复刻。
         assertTrue(help.contains("仅用于网页类型"))
         assertTrue(help.contains("一次返回多个 URL 时会并发获取一轮"))
     }

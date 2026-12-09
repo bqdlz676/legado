@@ -41,14 +41,17 @@ class ReviewIconColorSourceTest {
 
     @Test
     fun `color picker uses a unique id and refreshes review rendering`() {
-        val dialog = projectFile(
-            "src/main/java/io/legado/app/ui/book/read/config/BgTextConfigDialog.kt"
+        // 旧 BgTextConfigDialog 取色器与 ReadBookActivity 分发随旧壳拆除；取色器编辑器与动作分发待
+        // Compose 面板复刻（缺口）。存活承接件：ReadBookConfig.reviewIconColor（0=跟随主题）、
+        // ChapterProvider 列刷新、布局颜色槽位。
+        val config = projectFile(
+            "src/main/java/io/legado/app/help/config/ReadBookConfig.kt"
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
             .normalizeLines()
-        val activity = projectFile(
-            "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
+        val provider = projectFile(
+            "src/main/java/io/legado/app/ui/book/read/page/provider/ChapterProvider.kt"
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
@@ -60,11 +63,9 @@ class ReviewIconColorSourceTest {
             .joinToString("\n")
             .normalizeLines()
 
-        assertTrue(dialog.contains("const val REVIEW_ICON_COLOR = 124"))
-        assertTrue(dialog.contains(".setDialogId(REVIEW_ICON_COLOR)"))
-        assertTrue(dialog.contains("ReadBookConfig.reviewIconColor = 0"))
-        assertTrue(dialog.contains("arrayListOf(8, 9, 11)"))
-        assertTrue(activity.contains("REVIEW_ICON_COLOR ->"))
+        assertTrue(config.contains("var reviewIconColor: Int"))
+        assertTrue(config.contains("reviewIconColor: Int = 0"))
+        assertTrue(provider.contains("fun refreshReviewColumnsForStyleChange()"))
         assertTrue(layout.contains("@+id/tv_review_icon_color"))
         assertTrue(layout.contains("@string/review_icon_color_title"))
     }

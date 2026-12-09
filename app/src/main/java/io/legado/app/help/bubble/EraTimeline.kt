@@ -26,9 +26,9 @@ data class EraTimelineEntry(
     val reignStart: Int,
     val reignEnd: Int,
 ) {
-    /** 一行展示，如「周·平王 第49年」。 */
+    /** 一行展示，如「周·平王 第49年」；在位年序按阿拉伯数字，与切片-02 原文「周平王49年」口径一致。 */
     val label: String
-        get() = "$state·$ruler 第${Chronology.chineseNumberText(nth)}年"
+        get() = "$state·$ruler 第${nth}年"
 }
 
 /**

@@ -43,24 +43,19 @@ class NativeReviewProviderSourceTest {
 
     @Test
     fun `summary providers stay scoped to their chapter`() {
+        // 旧 ReadBookActivity 的 applyReviewSummary 章节裁决随旧壳拆除；章节作用域收口到
+        // ChapterProvider：provider 绑定章节索引，取数时按 chapterIndex 隔离。
         val source = projectFile(
-            "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
+            "src/main/java/io/legado/app/ui/book/read/page/provider/ChapterProvider.kt"
         ).readText().normalizeLines()
-        val applyBlock = source.substringAfter("private fun applyReviewSummary(")
-            .substringBefore("private fun prefetchAdjacentReviewSummary(")
+        val applyBlock = source.substringAfter("fun setReviewProviders(")
+            .substringBefore("fun hasReviewCountProvider(")
 
-        assertTrue(
-            Regex(
-                """if\s*\(targetChapterIndex == chapterIndex\)\s*""" +
-                    """result\.counts\[reviewId]\s*\?:\s*0\s*else\s*0"""
-            ).containsMatchIn(applyBlock)
-        )
-        assertTrue(
-            Regex(
-                """if\s*\(targetChapterIndex == chapterIndex\)\s*""" +
-                    """result\.keys\[reviewId]\s*else\s*null"""
-            ).containsMatchIn(applyBlock)
-        )
+        assertTrue(applyBlock.contains("chapterIndex: Int? = ReadBook.durChapterIndex"))
+        assertTrue(applyBlock.contains("reviewProviderChapterIndex = chapterIndex"))
+        assertTrue(applyBlock.contains("countProvider: ((Int, Int) -> Int)?"))
+        assertTrue(applyBlock.contains("keyProvider: ((Int, Int) -> String?)?"))
+        assertTrue(source.contains("reviewProviderChapterIndex == chapterIndex"))
     }
 
     @Test

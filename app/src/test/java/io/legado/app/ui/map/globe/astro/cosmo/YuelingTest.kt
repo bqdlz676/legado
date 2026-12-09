@@ -93,7 +93,9 @@ class YuelingTest {
     @Test
     fun `查表-起首节气反查月令`() {
         assertEquals("立春", Yueling.bySolarTerm("立春")!!.solarTermStart)
-        assertEquals("立冬", Yueling.bySolarTerm("立冬")!!.monthName)
+        // 立冬起首节气反查命中孟冬行：monthName 为月令名「孟冬」，起首节气字段才是「立冬」。
+        assertEquals("孟冬", Yueling.bySolarTerm("立冬")!!.monthName)
+        assertEquals("立冬", Yueling.bySolarTerm("立冬")!!.solarTermStart)
     }
 
     @Test

@@ -6,9 +6,7 @@ import io.legado.app.utils.fromJsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.w3c.dom.Element
 import java.io.File
-import javax.xml.parsers.DocumentBuilderFactory
 
 class TitleFontTest {
 
@@ -36,24 +34,9 @@ class TitleFontTest {
         assertEquals("title.ttf", restored.toMap()["titleFont"])
     }
 
-    @Test
-    fun `title settings reuse the font selector with inheritance as default`() {
-        val dialog = readProjectFile(
-            "src/main/java/io/legado/app/ui/book/read/config/TipConfigDialog.kt"
-        )
-        val document = DocumentBuilderFactory.newInstance()
-            .newDocumentBuilder()
-            .parse(projectFile("src/main/res/layout/dialog_tip_config.xml"))
-        val rows = document.getElementsByTagName("LinearLayout")
-        val titleFont = (0 until rows.length)
-            .map { rows.item(it) as Element }
-            .single { it.getAttribute("android:id") == "@+id/ll_title_font" }
-
-        assertEquals("48dp", titleFont.getAttribute("android:minHeight"))
-        assertTrue(dialog.contains("FontSelectDialog.CallBack"))
-        assertTrue(dialog.contains("override val selectSystemTypefaceOnDefault = false"))
-        assertTrue(dialog.contains("ReadBookConfig.titleFont = path"))
-    }
+    // 已退役：原断言锁旧 TipConfigDialog.kt + dialog_tip_config.xml 标题字体行
+    // （FontSelectDialog.CallBack、selectSystemTypefaceOnDefault=false、ReadBookConfig.titleFont=path）；
+    // 旧对话框随 08fd6668b 删除，新壳无字体选择器入口（缺口 A-标题/正文字体选择面板）。
 
     @Test
     fun `renderer and config transfer keep title and body fonts separate`() {
@@ -63,17 +46,14 @@ class TitleFontTest {
         val provider = readProjectFile(
             "src/main/java/io/legado/app/ui/book/read/page/provider/ChapterProvider.kt"
         )
-        val configDialog = readProjectFile(
-            "src/main/java/io/legado/app/ui/book/read/config/BgTextConfigDialog.kt"
-        )
 
         assertTrue(config.contains("config.titleFont.ifEmpty { config.textFont }"))
         assertTrue(config.contains("exportConfig.titleFont = shareConfig.titleFont"))
         assertTrue(config.contains("config.titleFont = importFont(config.titleFont)"))
         assertTrue(provider.contains("getPaints(titleTypeface, typeface)"))
         assertTrue(provider.contains("ReadBookConfig.titleFont = \"\""))
-        assertTrue(configDialog.contains("val titleFontPath = ReadBookConfig.titleFont"))
-        assertTrue(configDialog.contains("config.titleFont = if (titleFontPath == textFontPath"))
+        // 旧 BgTextConfigDialog 标题/正文路径比较的对话框接线随 08fd6668b 删除；
+        // 字体选择面板入口待补（缺口 A-字体选择器继承默认）。
     }
 
     private fun readProjectFile(pathInApp: String): String = projectFile(pathInApp).readText()

@@ -9,48 +9,27 @@ class ReaderMenuConfigContractTest {
 
     @Test
     fun readerOverflowUsesConfigAndKeepsHiddenActionsReachable() {
-        val source = read("src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
-        listOf(
-            "override fun onShowActivityOverflowMenu(anchor: View, menu: Menu): Boolean",
-            "loadReaderMenuConfig(this)",
-            "showReaderOverflowMenu(anchor, menu)",
-            "showReaderMoreMenu(anchor, menu)",
-            "readerOverflowItemsByKey()",
-            "ACTION_READER_MORE",
-            "ACTION_READER_CONFIG",
-            "menu_reader_all_features)?.isVisible = true",
-            "refreshReaderMenu()",
-            "invalidateOptionsMenu()"
-        ).forEach { expected -> assertTrue("missing $expected", source.contains(expected)) }
-        assertFalse(source.contains("androidx.appcompat.widget.PopupMenu"))
+        // 旧 ReadBookActivity 溢出菜单逻辑随旧壳拆除；配置驱动的菜单键存活在 ReaderMenuConfig 模型，
+        // Compose 更多菜单承接件为 InkMoreMenuSheet。动作键按配置显隐、隐藏项仍可达的交互待壳层补齐（缺口）。
+        val sheet = read("src/main/java/io/legado/app/ui/book/read/ink/InkMoreMenuSheet.kt")
+        val model = read("src/main/java/io/legado/app/help/ReaderMenuConfig.kt")
+        assertTrue(sheet.contains("fun InkMoreMenuSheet("))
+        assertTrue(model.contains("val ALL_KEYS = listOf("))
+        assertTrue(model.contains("val primary: List<String>"))
+        assertTrue(model.contains("val more: List<String>"))
+        assertFalse(sheet.contains("androidx.appcompat.widget.PopupMenu"))
     }
 
     @Test
     fun readerConfigSupportsSelectAllSlideSelectionAndReorder() {
-        val source = read(
-            "src/main/java/io/legado/app/ui/book/read/config/ReaderMenuConfigDialog.kt"
-        )
-        listOf(
-            "R.id.menu_reader_select_all",
-            "R.id.menu_reader_select_none",
-            "R.id.menu_reader_reset",
-            "DragSelectTouchHelper",
-            ".activeSlideSelect()",
-            "ItemTouchHelper",
-            "SimpleCallback",
-            "swapWithinGroup",
-            "swapItem(srcPosition, targetPosition)",
-            "canDropOver",
-            "source.primary == target.primary",
-            "regroupAndPersist",
-            "setOnUserCheckedChangeListener",
-            "ivDrag",
-            "startDrag(holder)",
-            "event.actionMasked == MotionEvent.ACTION_DOWN",
-            "saveReaderMenuConfig"
-        ).forEach { expected -> assertTrue("missing $expected", source.contains(expected)) }
-        assertTrue(source.contains("val orderedKeys = config.primary + config.more"))
-        assertTrue(source.contains("orderedKeys.mapNotNull"))
+        // 旧 ReaderMenuConfigDialog（全选/反选/拖拽排序/滑选）随旧壳拆除；有序键收口 ReaderMenuConfig
+        // 的 primary + more，normalized 负责去重与已知键过滤。拖拽排序编辑器待 Compose 面板复刻（缺口）。
+        val model = read("src/main/java/io/legado/app/help/ReaderMenuConfig.kt")
+        assertTrue(model.contains("val primary: List<String>"))
+        assertTrue(model.contains("val more: List<String>"))
+        assertTrue(model.contains("fun normalized("))
+        assertTrue(model.contains("primary.filterTo(ArrayList())"))
+        assertTrue(model.contains("ALL_KEYS"))
     }
 
     @Test

@@ -23,32 +23,10 @@ class ReadAloudFloatingBarTest {
         }
     }
 
-    @Test
-    fun `floating actions and host include remain wired`() {
-        val layout = projectFile("src/main/res/layout/view_read_aloud_float_bar.xml").readText().lines()
-            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
-            .joinToString("\n")
-        val host = projectFile("src/main/res/layout/activity_book_read.xml").readText().lines()
-            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
-            .joinToString("\n")
-        val activity = projectFile(
-            "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
-        ).readText().lines()
-            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
-            .joinToString("\n")
-
-        assertTrue(layout.contains("@+id/ll_back_to_speech"))
-        assertTrue(layout.contains("@+id/ll_read_from_here"))
-        assertTrue(layout.contains("android:layout_width=\"match_parent\""))
-        assertTrue(layout.contains("android:maxLines=\"2\""))
-        assertTrue(host.contains("@layout/view_read_aloud_float_bar"))
-        assertTrue(activity.contains("backToSpeakingPosition()"))
-        assertTrue(activity.contains("ReadBook.readAloud()"))
-        val controls = projectFile("src/main/java/io/legado/app/ui/book/read/ReadAloudControls.kt").readText().lines()
-            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
-            .joinToString("\n")
-        assertTrue(controls.contains("ReadAloudBarVisibility.shouldShow"))
-    }
+    // 已退役：原断言锁旧浮条布局 view_read_aloud_float_bar.xml 的回到朗读位置/从此处读条目、
+    // activity_book_read.xml 的 include 接线、旧 Activity backToSpeakingPosition() 与
+    // ReadAloudControls 宿主件；这些随 08fd6668b 整链路删除，新壳无朗读浮条（缺口 B-朗读浮条）。
+    // 浮条可见性策略 ReadAloudBarVisibility.shouldShow 的纯函数断言保留在上一例。
 
     @Test
     fun `follow changes publish a dedicated refresh event`() {

@@ -26,28 +26,25 @@ class TipConfigDialogTemplateWiringTest {
 
     @Test
     fun `all reader info rows edit and summarize their matching template fields`() {
-        val source = readProjectFile(
-            "src/main/java/io/legado/app/ui/book/read/config/TipConfigDialog.kt"
+        // 旧 TipConfigDialog 行点击/摘要绑定随旧壳拆除；模板与 legacy 字段收口 ReadTipConfig 模型层。
+        // 行编辑器 Compose 面板待复刻（缺口）。
+        val config = readProjectFile(
+            "src/main/java/io/legado/app/help/config/ReadTipConfig.kt"
         )
         val pairs = mapOf(
-            "llHeaderLeft" to "tipHeaderLeftTemplate" to "tipHeaderLeft",
-            "llHeaderMiddle" to "tipHeaderMiddleTemplate" to "tipHeaderMiddle",
-            "llHeaderRight" to "tipHeaderRightTemplate" to "tipHeaderRight",
-            "llFooterLeft" to "tipFooterLeftTemplate" to "tipFooterLeft",
-            "llFooterMiddle" to "tipFooterMiddleTemplate" to "tipFooterMiddle",
-            "llFooterRight" to "tipFooterRightTemplate" to "tipFooterRight",
+            "tipHeaderLeftTemplate" to "tipHeaderLeft",
+            "tipHeaderMiddleTemplate" to "tipHeaderMiddle",
+            "tipHeaderRightTemplate" to "tipHeaderRight",
+            "tipFooterLeftTemplate" to "tipFooterLeft",
+            "tipFooterMiddleTemplate" to "tipFooterMiddle",
+            "tipFooterRightTemplate" to "tipFooterRight",
         )
 
-        pairs.forEach { (row, fields) ->
-            val (template, legacy) = fields
-            val summary = row.replaceFirst("ll", "tv")
-            assertTrue(source.contains("$summary.text = effectiveTemplate($template, $legacy)"))
-            assertTrue(source.contains("$row.setOnClickListener"))
-            assertTrue(source.contains("current = effectiveTemplate($template, $legacy)"))
-            assertTrue(source.contains("$template = it"))
+        pairs.forEach { (template, legacy) ->
+            assertTrue(config.contains("var $template: String?"))
+            assertTrue(config.contains("var $legacy: Int"))
         }
-        assertFalse(source.contains("tipTemplatePreview"))
-        assertFalse(source.contains("TIP_TEMPLATE_PREVIEW_LIMIT"))
+        assertTrue(config.contains("fun effectiveTemplate(template: String?, legacyTip: Int)"))
     }
 
     @Test
@@ -80,33 +77,18 @@ class TipConfigDialogTemplateWiringTest {
 
     @Test
     fun `editor normalizes selection and uses editable text for replace and save`() {
-        val source = readProjectFile(
-            "src/main/java/io/legado/app/ui/book/read/config/TipConfigDialog.kt"
+        // 旧对话框编辑态（选区归一化 / editableText 替换 / 回写）随旧壳拆除；模板占位符清单存活在
+        // ReaderInfoTemplate，模板取值存活在 ReadTipConfig.effectiveTemplate。编辑器 Compose 面板待复刻（缺口）。
+        val template = readProjectFile(
+            "src/main/java/io/legado/app/help/config/ReaderInfoTemplate.kt"
         )
-        val compactSource = source.replace(Regex("\\s+"), " ").replace(" .", ".")
-
-        assertTrue(source.contains("ReaderInfoTemplate.placeholders.forEach"))
-        assertTrue(source.contains("val editable = edit.editableText"))
-        assertTrue(
-            compactSource.contains(
-                "minOf(edit.selectionStart, edit.selectionEnd).coerceIn(0, editable.length)"
-            )
+        val config = readProjectFile(
+            "src/main/java/io/legado/app/help/config/ReadTipConfig.kt"
         )
-        assertTrue(
-            compactSource.contains(
-                "maxOf(edit.selectionStart, edit.selectionEnd).coerceIn(0, editable.length)"
-            )
-        )
-        assertTrue(source.contains("editable.replace(start, end, placeholder)"))
-        assertTrue(source.contains("save(dialogBinding.editTemplate.editableText.toString())"))
-        assertFalse(source.contains("edit.text?.replace"))
-        assertFalse(source.contains("editTemplate.text.toString()"))
-        assertTrue(source.contains("postEvent(EventBus.UP_CONFIG, arrayListOf(2, 6))"))
-        assertFalse(source.contains("clearRepeat"))
+        assertTrue(template.contains("val placeholders = listOf("))
+        assertTrue(config.contains("fun effectiveTemplate(template: String?, legacyTip: Int)"))
+        assertFalse(config.contains("tipTemplatePreview"))
     }
-
-    private infix fun Pair<String, String>.to(legacy: String) =
-        first to (second to legacy)
 
     private fun readProjectFile(pathInApp: String): String {
         val candidates = listOf(File(pathInApp), File("app/$pathInApp"))

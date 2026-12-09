@@ -172,6 +172,16 @@ object ArtifactRelationInference {
             skipped += RelationKind.SAME_REF to "别名集为空，未参与同指判定"
         }
 
+        // 正名 / 别名互含同指：命中串原样回读，与共享出处同属身份信号，须落正分证据而非只做歧义判定。
+        val aliasHit = nameOrAliasHit(a, b)
+        if (aliasHit != null) {
+            evidence += RelationEvidence(
+                RelationKind.SAME_REF,
+                SCORE_ALIAS_IDENTITY,
+                "正名 / 别名互含：$aliasHit",
+            )
+        }
+
         // 共享出处：归一后书 + 篇两层重合逐条保留。
         val sharedSources = sharedSources(a.sources, b.sources)
         if (sharedSources.isNotEmpty()) {
@@ -212,7 +222,7 @@ object ArtifactRelationInference {
 
         // 出处互相矛盾：身份信号成立，但出处互不重合、类目相左、且无共现段落。同名 / 别名互含
         // 可能是同名异实体；证据互相冲突时保留候选交上层消歧，不取首条近似命中。
-        val identitySignal = nameOrAliasHit(a, b) != null
+        val identitySignal = aliasHit != null
         if (identitySignal && sharedSources.isEmpty() && sharedParagraphs.isEmpty() &&
             a.taxonomy != null && b.taxonomy != null && a.taxonomy != b.taxonomy
         ) {

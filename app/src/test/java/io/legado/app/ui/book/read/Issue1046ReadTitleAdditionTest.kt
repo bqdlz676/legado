@@ -33,18 +33,16 @@ class Issue1046ReadTitleAdditionTest {
 
     @Test
     fun `changing the preference refreshes both title menus without losing URL actions`() {
-        val moreConfig = source(
-            "app/src/main/java/io/legado/app/ui/book/read/config/MoreConfigDialog.kt"
-        )
-        val readMenu = source("app/src/main/java/io/legado/app/ui/book/read/ReadMenu.kt")
+        // 旧 MoreConfigDialog 读写开关、ReadMenu 透明度/doOnLayout 位移接线随 08fd6668b 删除；
+        // 新壳顶栏 InkReadTopBar 直接读 AppConfig.showReadTitleChapterNameOnly 派生源地址显隐，
+        // 章节名 / 源地址点击动作（外部浏览器 / 应用内 WebView）保留。旧布局位移动画无 Compose 等价物。
+        val topBar = source("app/src/main/java/io/legado/app/ui/book/read/ink/InkReadTopBar.kt")
 
-        assertTrue(moreConfig.contains("PreferKey.showReadTitleChapterNameOnly"))
-        assertTrue(readMenu.contains("tvChapterUrl.alpha = if (chapterNameOnly && hasChapterUrl) 0f else 1f"))
-        assertTrue(readMenu.contains("titleBarAddition.doOnLayout"))
-        assertTrue(readMenu.contains("tvChapterName.translationY"))
-        assertTrue(readMenu.contains("R.id.tv_source_action, ConstraintSet.BOTTOM"))
-        assertTrue(readMenu.contains("val bottomTarget = if (tvChapterUrl.isGone)"))
-        assertTrue(readMenu.contains("tvChapterName.setOnClickListener(chapterViewClickListener)"))
+        assertTrue(topBar.contains("val showUrl = hasUrl && !AppConfig.showReadTitleChapterNameOnly"))
+        assertTrue(topBar.contains("onTap = { openChapterUrl() }"))
+        assertTrue(topBar.contains("context.openUrl(chapterUrl.substringBefore(\",{\"))"))
+        assertTrue(topBar.contains("putExtra(\"url\", chapterUrl)"))
+        assertTrue(topBar.contains("putExtra(\"title\", chapterName)"))
     }
 
     @Test

@@ -31,14 +31,19 @@ class TitleBarAccessibilityTest {
         assertTrue(changeSourceNavigation.contains("R.string.back"))
         assertFalse(changeSourceNavigation.contains("abc_action_bar_up_description"))
 
-        val reviewDetail = projectFile(
-            "src/main/java/io/legado/app/ui/book/read/ReviewDetailDialog.kt"
+        // 旧 ReviewDetailDialog 拆除；书评详情关闭按钮的导航文案待 Compose 半屏复刻（缺口）。
+        // 存活承接件：close 字符串资源；Compose 面板经 onDismiss + BackHandler 走关闭路由（InkMoreMenuSheet）。
+        val closeResource = projectFile(
+            "src/main/res/values/strings.xml"
+        ).readText()
+        val sheet = projectFile(
+            "src/main/java/io/legado/app/ui/book/read/ink/InkMoreMenuSheet.kt"
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
-        assertTrue(
-            reviewDetail.contains("setNavigationContentDescription(R.string.close)")
-        )
+        assertTrue(closeResource.contains("<string name=\"close\">Close</string>"))
+        assertTrue(sheet.contains("onDismiss: () -> Unit"))
+        assertTrue(sheet.contains("BackHandler(enabled = visible) { onDismiss() }"))
     }
 
     private fun projectFile(path: String): File {

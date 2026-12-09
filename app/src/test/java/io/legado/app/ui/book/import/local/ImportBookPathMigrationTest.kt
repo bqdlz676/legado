@@ -323,13 +323,14 @@ class ImportBookPathMigrationTest {
         assertFalse(bookInfoViewModel.contains("downloadRemoteBook(remoteBook)"))
         assertFalse(bookInfoViewModel.contains("book.bookUrl ="))
 
+        // 旧 BaseReadBookActivity 的目录选择回调已拆除；本地路径 rebound 收口到导入宿主
+        // ImportBookActivity：selectFolder 回写 importBookPath，startRead 内 rebound 本地 Uri。
         val readActivity = readProjectFile(
-            "src/main/java/io/legado/app/ui/book/read/BaseReadBookActivity.kt"
-        ).substringAfter("private val selectBookFolderResult")
-            .substringBefore("override fun onCreate")
+            "src/main/java/io/legado/app/ui/book/import/local/ImportBookActivity.kt"
+        )
         assertTrue(readActivity.contains("AppConfig.importBookPath = uri.toString()"))
-        assertTrue(readActivity.contains("LocalBook.withParserCacheInvalidated(book)"))
-        assertTrue(readActivity.contains("book.cacheLocalUri(doc.uri)"))
+        assertTrue(readActivity.contains("LocalBook.withParserCacheInvalidated("))
+        assertTrue(readActivity.contains("book.cacheLocalUri(fileDoc.uri)"))
         assertFalse(readActivity.contains("book.bookUrl ="))
         assertFalse(readActivity.contains("book.save()"))
     }

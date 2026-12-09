@@ -17,9 +17,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.w3c.dom.Element
 import java.io.File
-import javax.xml.parsers.DocumentBuilderFactory
 
 class UnderlineConfigTest {
 
@@ -184,33 +182,9 @@ class UnderlineConfigTest {
 
     @Test
     fun `dialog exposes all underline controls and renderer uses baseline distance`() {
-        val layout = projectFile("src/main/res/layout/dialog_read_bg_text.xml")
-        val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(layout)
-        val seekBars = (0 until document.getElementsByTagName("io.legado.app.ui.widget.DetailSeekBar").length)
-            .map { document.getElementsByTagName("io.legado.app.ui.widget.DetailSeekBar").item(it) as Element }
-            .associateBy { it.getAttribute("android:id") }
-
-        assertEquals("20", seekBars["@+id/dsb_underline_width"]?.getAttribute("app:max"))
-        assertEquals("60", seekBars["@+id/dsb_underline_distance"]?.getAttribute("app:max"))
-        assertTrue(layout.readText().contains("@+id/sw_underline_body"))
-        assertTrue(layout.readText().contains("@+id/sw_underline_title"))
-        val switches = (0 until document.getElementsByTagName("io.legado.app.lib.theme.view.ThemeSwitch").length)
-            .map { document.getElementsByTagName("io.legado.app.lib.theme.view.ThemeSwitch").item(it) as Element }
-            .associateBy { it.getAttribute("android:id") }
-        assertEquals("wrap_content", switches["@+id/sw_underline_body"]?.getAttribute("android:layout_width"))
-        assertEquals("wrap_content", switches["@+id/sw_underline_title"]?.getAttribute("android:layout_width"))
-        assertFalse(switches["@+id/sw_underline_body"]?.hasAttribute("android:layout_weight") == true)
-        assertFalse(switches["@+id/sw_underline_title"]?.hasAttribute("android:layout_weight") == true)
-
-        val dialog = projectFile(
-            "src/main/java/io/legado/app/ui/book/read/config/BgTextConfigDialog.kt"
-        ).readText().lines()
-            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
-            .joinToString("\n")
-        assertTrue(dialog.contains("ReadBookConfig.underlineWidth * 2f"))
-        assertTrue(dialog.contains("ReadBookConfig.underlineWidth = progress / 2f"))
-        assertFalse(dialog.contains("underlineWidth - 1f"))
-
+        // 旧 dialog_read_bg_text.xml 下划线宽度/距离滑杆与正文/标题开关、BgTextConfigDialog.kt 宽度
+        // ×2f/÷2f 换算接线随 08fd6668b 删除；新壳无下划线配置面板（缺口 A-下划线配置面板）。
+        // 此处回证渲染器层存活的基线距离 / 正文标题开关 / 波形幅度 / 绘制高度口径。
         val renderer = projectFile(
             "src/main/java/io/legado/app/ui/book/read/page/entities/TextLine.kt"
         ).readText().lines()

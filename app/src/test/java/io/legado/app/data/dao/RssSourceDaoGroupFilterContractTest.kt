@@ -68,16 +68,18 @@ class RssSourceDaoGroupFilterContractTest {
         )
         assertFalse(groupFilter.contains(" like ", ignoreCase = true))
 
-        assertTrue(activitySource.contains("val key = searchKey.substringAfter(\"group:\")"))
-        assertTrue(activitySource.contains("rssSourceDao.flowGroupSearch(key)"))
+        // 源管理宿主：group: 前缀剥离后直查分组源流，不拼 like 通配。
+        assertTrue(activitySource.contains("searchKey.startsWith(\"group:\")"))
+        assertTrue(activitySource.contains("flowGroupSearch(searchKey.substringAfter(\"group:\"))"))
         assertFalse(activitySource.contains("flowGroupSearch(\"%"))
-        assertTrue(
-            activitySource.contains("searchView.setQuery(\"group:\${item.title}\", true)")
-        )
 
+        // 订阅宿主：group: 前缀落到局部 key，再查启用分组源流。
         assertTrue(fragmentSource.contains("val key = searchKey.substringAfter(\"group:\")"))
-        assertTrue(fragmentSource.contains("rssSourceDao.flowEnabledByGroup(key)"))
+        assertTrue(fragmentSource.contains("flowEnabledByGroup(key)"))
         assertFalse(fragmentSource.contains("flowEnabledByGroup(\"%"))
+
+        // 缺口（见报告）：新 Compose 壳未提供可点的分组条目，旧「点分组把 group:标题 回写搜索框」
+        // 的交互（searchView.setQuery）暂无承接件。
     }
 
     private fun queryBefore(functionMarker: String): String {

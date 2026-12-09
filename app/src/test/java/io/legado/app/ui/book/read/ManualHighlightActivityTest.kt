@@ -6,20 +6,10 @@ import java.io.File
 
 class ManualHighlightActivityTest {
 
-    @Test
-    fun `editing highlight is restored before fragments`() {
-        val content = readProjectFile(
-            "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
-        )
-        val onCreate = content.indexOf("override fun onCreate(savedInstanceState: Bundle?)")
-        val restore = content.indexOf("editingHighlight = savedInstanceState?.getParcelable", onCreate)
-        val superOnCreate = content.indexOf("super.onCreate(savedInstanceState)", onCreate)
-
-        assertTrue(onCreate >= 0)
-        assertTrue(restore in onCreate until superOnCreate)
-        assertTrue(content.contains("outState.putParcelable(STATE_EDITING_HIGHLIGHT, it)"))
-        assertTrue(content.contains("findFragmentByTag(HighlightStyleDialog::class.simpleName)"))
-    }
+    // 已退役：原断言锁旧 Activity onCreate 从 savedInstanceState 还原 editingHighlight、
+    // outState 写 parcelable、findFragmentByTag(HighlightStyleDialog) 的 Fragment/Parcelable
+    // 进程恢复路径；旧 ReadBookActivity 随 08fd6668b 删除，新竖排壳为 Compose 单页，尚无
+    // 对应状态恢复方案（缺口 D-编辑高亮进程状态恢复，需 rememberSaveable / SavedStateHandle）。
 
     @Test
     fun `book metadata edits keep highlight labels synchronized`() {

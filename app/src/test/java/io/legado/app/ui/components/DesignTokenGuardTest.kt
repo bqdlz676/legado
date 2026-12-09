@@ -176,7 +176,8 @@ class DesignTokenGuardTest {
          */
         val legacyBaseline = setOf(
             "io/legado/app/ui/book/read/HighlightStyleDialog.kt",
-            "io/legado/app/ui/book/read/ReadBookActivity.kt",
+            // ReadBookActivity 已随旧横排通道整链路删除（08fd6668b），裸色值一并移除；
+            // 命中集==基线集双向对账，失效基线条目须摘除（这是收口，不是放宽护栏）。
             "io/legado/app/ui/book/read/ink/InkTokens.kt",
             "io/legado/app/ui/book/read/page/ContentTextView.kt",
             "io/legado/app/ui/book/read/page/HighlightDraw.kt",
@@ -185,8 +186,8 @@ class DesignTokenGuardTest {
             "io/legado/app/ui/book/read/page/delegate/CoverPageDelegate.kt",
             "io/legado/app/ui/book/read/page/delegate/SimulationPageDelegate.kt",
             "io/legado/app/ui/card/CardTokens.kt",
-            "io/legado/app/ui/card/SearchResultCard.kt",
-            "io/legado/app/ui/card/TopicMarxCard.kt",
+            // SearchResultCard / TopicMarxCard 裸 hex 已收口到 CardTokens，基线条目失效，
+            // 按命中集==基线集双向对账摘除（收口旧遗留，不是新增白名单）。
             // S-12 接线后该文件裸 hex 已收口到 InkDerivedColors（K-18），故从基线移除；
             // 保持"命中集==基线集"双向对账，防止旧基线变成永远对不上的脏数据。
             "io/legado/app/ui/main/PersonDetailActivity.kt",

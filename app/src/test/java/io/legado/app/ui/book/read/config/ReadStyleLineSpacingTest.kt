@@ -3,25 +3,20 @@ package io.legado.app.ui.book.read.config
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.w3c.dom.Element
 import java.io.File
-import javax.xml.parsers.DocumentBuilderFactory
 
 class ReadStyleLineSpacingTest {
 
     @Test
     fun `seek bar exposes the requested range`() {
-        val document = DocumentBuilderFactory.newInstance()
-            .newDocumentBuilder()
-            .parse(projectFile("src/main/res/layout/dialog_read_book_style.xml"))
-        val seekBars = document.getElementsByTagName(
-            "io.legado.app.ui.widget.DetailSeekBar"
-        )
-        val lineSpacing = (0 until seekBars.length)
-            .map { seekBars.item(it) as Element }
-            .single { it.getAttribute("android:id") == "@+id/dsb_line_size" }
-
-        assertEquals("50", lineSpacing.getAttribute("app:max"))
+        // 旧横排通道 dialog_read_book_style.xml 已随 08fd6668b 删除；正文样式滑杆迁到新壳
+        // Compose 面板 ReadStyleConfigPanel.kt。原断言意图：正文行距滑杆进度上限为 50。
+        // 新壳首条 InkStyleSlider 即正文行距，进度 [0,50]，此处回证其 max 为 50。
+        val panel = projectFile("src/main/java/io/legado/app/ui/book/read/config/ReadStyleConfigPanel.kt")
+            .readText()
+        val lineSpacingBlock = panel.substringAfter("lineSpacingProgress.toFloat()")
+            .substringBefore("titleLineSpacingProgress.toFloat()")
+        assertTrue(lineSpacingBlock.contains("max = 50f"))
     }
 
     @Test

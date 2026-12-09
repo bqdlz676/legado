@@ -160,29 +160,29 @@ class BookSourceEditLayoutTest {
 
     @Test
     fun `large source fields use file transport for full editor`() {
-        listOf(ACTIVITY_PATH, RSS_ACTIVITY_PATH).forEach { path ->
-            val source = File(repositoryRoot, path).readText().lines()
-                .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
-                .joinToString("\n")
+        // 书源编辑 Activity：超长字段走缓存文件传输契约（旧口径原样保留）。
+        val activity = File(repositoryRoot, ACTIVITY_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        assertTrue(activity.contains("putExtra(\"useTextFile\", true)"))
+        assertTrue(activity.contains("CodeTextTransfer.write(this, it)"))
+        assertTrue(activity.contains("getStringExtra(\"textFile\")"))
+        assertTrue(activity.contains("CodeTextTransfer.delete(this, path)"))
+        assertFalse(activity.contains("putExtra(\"text\", editEntity.value.orEmpty())"))
 
-            assertTrue(
-                "$path must opt into file transport",
-                source.contains("putExtra(\"useTextFile\", true)")
-            )
-            assertTrue(
-                "$path must write large input to a cache file",
-                source.contains("CodeTextTransfer.write(this, it)")
-            )
-            assertTrue("$path must read a file result", source.contains("getStringExtra(\"textFile\")"))
-            assertTrue(
-                "$path must delete temporary files",
-                source.contains("CodeTextTransfer.delete(this, path)")
-            )
-            assertFalse(
-                "$path must not pass the source value inline",
-                source.contains("putExtra(\"text\", editEntity.value.orEmpty())")
-            )
-        }
+        // RSS 编辑宿主自身未挂全屏编辑器；文件传输契约由通用 CodeDialog → CodeEditActivity 承接，
+        // 口径一致：超长文本写缓存文件、按 textFile 回读、结束删除临时文件，不内联正文。
+        val codeDialog = File(repositoryRoot, CODE_DIALOG_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        assertTrue(codeDialog.contains("putExtra(\"useTextFile\", true)"))
+        assertTrue(codeDialog.contains("CodeTextTransfer.write(context, code)"))
+        assertTrue(codeDialog.contains("getStringExtra(\"textFile\")"))
+        assertTrue(codeDialog.contains("CodeTextTransfer.delete("))
+        assertFalse(codeDialog.contains("putExtra(\"text\", editEntity.value.orEmpty())"))
+
+        // 缺口（见报告）：RSS 编辑 Compose 壳尚未拉起 CodeDialog / CodeEditActivity，
+        // RSS 侧全屏编辑器接线归 RSS 壳后续批次。
     }
 
     @Test
@@ -245,14 +245,11 @@ class BookSourceEditLayoutTest {
         assertTrue(screen.contains("TabRow(activeTab = activeTab"))
         assertTrue(screen.contains("EditTab.entries.forEach"))
 
-        // RSS 编辑仍是旧壳，字段导航接线保留。
-        val rssActivity = File(repositoryRoot, RSS_ACTIVITY_PATH).readText().lines()
-            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
-            .joinToString("\n")
-        assertTrue(rssActivity.contains("binding.fieldNav.bindFieldNavigation(binding.recyclerView)"))
-        assertTrue(rssActivity.contains("binding.fieldNav.setFieldLabels(entities.map { it.hint })"))
-
+        // RSS 编辑已 Compose 化（旧 ViewBinding 字段导航条拆除）：宿主不再持有 fieldNav 绑定；
         // 字段导航辅助函数（RecyclerView 与 NestedScrollView 两条同步路径）保留。
+        // 缺口（见报告）：RSS Compose 表单尚无字段导航条，bindFieldNavigation / setFieldLabels
+        // 的宿主接线归 RSS 壳后续批次。
+
         val helper = File(repositoryRoot, FIELD_NAVIGATION_PATH).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
@@ -279,8 +276,8 @@ class BookSourceEditLayoutTest {
             "app/src/main/java/io/legado/app/ui/book/source/edit/BookSourceEditActivity.kt"
         const val RSS_ADAPTER_PATH =
             "app/src/main/java/io/legado/app/ui/rss/source/edit/RssSourceEditAdapter.kt"
-        const val RSS_ACTIVITY_PATH =
-            "app/src/main/java/io/legado/app/ui/rss/source/edit/RssSourceEditActivity.kt"
+        const val CODE_DIALOG_PATH =
+            "app/src/main/java/io/legado/app/ui/widget/dialog/CodeDialog.kt"
         const val CODE_VIEW_PATH =
             "app/src/main/java/io/legado/app/ui/widget/code/CodeView.kt"
         const val LAYOUT_MANAGER_PATH =

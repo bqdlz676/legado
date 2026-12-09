@@ -262,7 +262,8 @@ class JsSourceWebApiContractTest {
         // 书源调试错误文案收口在 VM 状态流（uiState.error），Activity 只 toast 透传。
         assertTrue(bookDebugModel.contains("it.localizedMessage ?: \"调试失败\""))
         assertTrue(bookDebugActivity.contains("error.localizedMessage"))
-        assertTrue(rssDebugActivity.contains("error.localizedMessage ?: \"调试失败\""))
+        // RSS 调试错误回调 lambda 形参在新壳记为 throwable；兜底文案口径不变（调试失败）。
+        assertTrue(rssDebugActivity.contains("throwable.localizedMessage ?: \"调试失败\""))
 
         val debugModel = readProjectFile("app/src/main/java/io/legado/app/model/Debug.kt")
         assertTrue(debugModel.contains("withActiveDebugSession"))

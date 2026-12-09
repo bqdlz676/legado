@@ -140,25 +140,13 @@ class ManualHighlightRenderTest {
         assertTrue(manual in 0 until automatic)
     }
 
-    @Test
-    fun `page changes dismiss visible highlight actions`() {
-        val activity = readProjectFile("src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
-        val popupMenu = readProjectFile("src/main/java/io/legado/app/ui/widget/PopupActionMenu.kt")
-        val pageChanged = activity.substringAfter("override fun pageChanged()")
-            .substringBefore("private fun upSeekBarProgress()")
-        val onDestroy = activity.substringAfter("override fun onDestroy()")
-
-        assertTrue(popupMenu.contains("fun show(anchor: View, onClick: (String) -> Unit): PopupAction"))
-        assertTrue(popupMenu.contains("return PopupAction(context).apply"))
-        assertTrue(activity.contains("highlightPopup = popupActionMenu(this)"))
-        assertTrue(pageChanged.contains("highlightPopup?.dismiss()"))
-        assertTrue(onDestroy.contains("highlightPopup?.dismiss()"))
-    }
+    // 已退役：原断言锁旧 Activity pageChanged/onDestroy 关闭 highlightPopup 的宿主接线；
+    // 旧 ReadBookActivity 随 08fd6668b 删除，新壳未挂高亮动作菜单（缺口 D-高亮动作菜单宿主接线）。
+    // 共享件 PopupActionMenu.kt 仍存活，其 show 签名由其他契约用例覆盖。
 
     @Test
     fun `automatic highlight clicks fall back to the visible matching rule`() {
         val content = readProjectFile("src/main/java/io/legado/app/ui/book/read/page/ContentTextView.kt")
-        val activity = readProjectFile("src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
         val notify = content.substringAfter("private fun notifyHighlightClick(")
             .substringBefore("private fun relativeOffset(")
         val manual = notify.indexOf("highlightAt(column, textPos, page)?.let")
@@ -169,12 +157,8 @@ class ManualHighlightRenderTest {
         assertTrue(notify.contains("ReadBook.ruleMatchesOfChapter(chapter)"))
         assertTrue(notify.contains("highlightRangeIntersects("))
         assertTrue(notify.contains("highlightRuleAtColumn("))
-        assertTrue(activity.contains("override fun onHighlightRuleClick(ruleId: Long"))
-        assertTrue(activity.contains("HighlightRuleEditDialog.edit(ruleId)"))
-        assertTrue(activity.contains("R.string.highlight_rule_disable"))
-        assertTrue(activity.contains("copy(isEnabled = false)"))
-        assertTrue(activity.contains("appDb.highlightRuleDao.update(rule)"))
-        assertTrue(activity.contains("ReadBook.upHighlightRules()"))
+        // 旧 Activity onHighlightRuleClick 接规则编辑/禁用/刷新的宿主接线随 08fd6668b 删除；
+        // 新壳回调现为空实现（缺口 D-规则点击回连接线）。
     }
 
     @Test

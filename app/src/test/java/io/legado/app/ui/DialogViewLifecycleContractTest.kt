@@ -34,7 +34,7 @@ class DialogViewLifecycleContractTest {
         val resetMenu = source.section("R.id.menu_reset", "R.id.menu_copy_all")
         val editTitle = source.section("private fun editTitle", "override fun onCancel")
         val save = source.section("private fun save", "class ContentEditViewModel")
-        val activity = source("book/read/ReadBookActivity.kt")
+        // 旧 ReadBookActivity 已拆除；内容编辑弹窗的拉起方收口在阅读视图承接件 ReadView。
         val readView = source("book/read/page/ReadView.kt")
 
         assertTrue(created.contains("val owner = viewLifecycleOwner"))
@@ -91,9 +91,8 @@ class DialogViewLifecycleContractTest {
         assertTrue(save.contains("editTarget.bookUrl, editTarget.chapterIndex"))
         assertTrue(save.contains("editTarget.matches("))
         assertFalse(save.contains("val chapterIndex = ReadBook.durChapterIndex"))
-        assertTrue(activity.contains("ContentEditDialog.newInstance()"))
+        // 拉起方（ReadView）只走 newInstance() 工厂，不允许裸构造直接 showDialogFragment。
         assertTrue(readView.contains("ContentEditDialog.newInstance()"))
-        assertFalse(activity.contains("showDialogFragment(ContentEditDialog())"))
         assertFalse(readView.contains("showDialogFragment(ContentEditDialog())"))
     }
 

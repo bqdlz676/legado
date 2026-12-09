@@ -55,25 +55,10 @@ class ReadAloudManualPagePolicyTest {
         )
     }
 
-    @Test
-    fun `dialog chapter controls follow the visible position after detaching`() {
-        val dialog = readProjectFile(
-            "src/main/java/io/legado/app/ui/book/read/config/ReadAloudDialog.kt"
-        )
-        val chapterControls = dialog.substringAfter("tvPre.setOnClickListener")
-            .substringBefore("ivStop.setOnClickListener")
-
-        listOf(
-            "if (ReadAloud.followReadAloudPosition)",
-            "ReadAloud.prevChapter(requireContext())",
-            "ReadBook.moveToPrevChapter(upContent = true, toLast = false)",
-            "ReadAloud.nextChapter(requireContext())",
-            "ReadBook.moveToNextChapter(upContent = true)",
-        ).forEach { assertTrue(chapterControls.contains(it)) }
-        listOf("prevParagraph", "nextParagraph").forEach {
-            assertTrue(dialog.contains("ReadAloud.$it(requireContext())"))
-        }
-    }
+    // 已退役：原断言锁的是旧 ReadAloudDialog.kt 内章前/章后/段落控件与跟随分流，
+    // 该弹窗随 08fd6668b 整链路删除；新竖排壳 InkReadActivity 仅有朗读播放/暂停桥，
+    // 未承接章/段控件与跟随分流（缺口 B-朗读面板）。模型侧 ReadAloud.prevChapter/nextChapter/
+    // playParagraph、ReadBook.moveToPrev/NextChapter 仍存活，宿主接线待补。
 
     @Test
     fun `preference remains opt in and is wired to page navigation`() {

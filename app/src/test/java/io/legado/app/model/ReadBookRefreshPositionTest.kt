@@ -29,15 +29,25 @@ class ReadBookRefreshPositionTest {
 
     @Test
     fun `reader refresh preserves position before discarding layout`() {
-        val refresh = source("app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
-            .substringAfter("private fun refreshDurChapter()")
-            .substringBefore("private fun refreshAfterChapters()")
-
+        // 旧 Activity refreshDurChapter 顺序锚点随 08fd6668b 删除；位置保留语义收口在模型层：
+        // ReadBook.clearResourceChapters 命中当前章先记位置，ViewModel.refreshContentDur 清章后
+        // 以 resetPageOffset=false 重排，刷新不丢阅读位置。宿主 upContent 的版本号裁决接线缺口见 F。
+        val viewModel = source("app/src/main/java/io/legado/app/ui/book/read/ReadBookViewModel.kt")
+        val refreshDur = viewModel.substringAfter("fun refreshContentDur(book: Book)")
+            .substringBefore("fun resourceThemeChanged")
         assertOrder(
-            refresh,
-            "ReadBook.preserveCurrentPositionForRefresh()",
-            "ReadBook.curTextChapter = null",
-            "viewModel.refreshContentDur(it)"
+            refreshDur,
+            "ReadBook.clearResourceChapters(index..index)",
+            "ReadBook.loadContent(index, resetPageOffset = false)"
+        )
+
+        val readBook = source("app/src/main/java/io/legado/app/model/ReadBook.kt")
+        val clearChapters = readBook.substringAfter("fun clearResourceChapters(indexes: IntRange)")
+            .substringBefore("fun resourceImageSources")
+        assertOrder(
+            clearChapters,
+            "preserveCurrentPositionForRefresh()",
+            "preDownloadTask?.cancel()"
         )
     }
 
@@ -107,10 +117,9 @@ class ReadBookRefreshPositionTest {
         assertTrue(setProgress.contains("loadContent(resetPageOffset = true)"))
         assertFalse(setProgress.contains("readPositionVersion ="))
 
-        val activity = source("app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
-        val upContent = activity.substringAfter("override fun upContent(")
-            .substringBefore("override fun readPositionVersion")
-        assertTrue(upContent.contains("isReadPositionVersionCurrent(readPositionVersion)"))
+        // 旧 Activity upContent 按 readPositionVersion 裁决是否覆盖位置的宿主接线随 08fd6668b 删除；
+        // 模型侧版本能力（onChapterListUpdated 取版本、openChapter/setProgress 不带版本复位）仍在，
+        // 新壳 upContent 尚未回读版本号做过期裁决（缺口 E-版本护栏宿主接线）。
     }
 
     @Test

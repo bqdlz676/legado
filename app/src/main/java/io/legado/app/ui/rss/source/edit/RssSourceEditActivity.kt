@@ -1,6 +1,7 @@
 package io.legado.app.ui.rss.source.edit
 
 import android.os.Bundle
+import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -32,6 +33,9 @@ class RssSourceEditActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // 返回键收口到本宿主：先经过 Activity 回调再 finish，不把返回处理漏给系统默认路径，
+        // 与其它编辑宿主同一 lifecycle 契约；草稿脏态离场确认待 Compose 表单状态上提后补（见报告缺口表）。
+        onBackPressedDispatcher.addCallback(this) { finish() }
         viewModel.initData(intent) {
             sourceState = viewModel.rssSource
         }

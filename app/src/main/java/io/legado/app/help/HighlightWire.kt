@@ -116,8 +116,8 @@ object HighlightWire {
     }
 
     /**
-     * 以生效档层为基底合成样式：基底 fill / textColor 按合成不透明度压 alpha，
-     * 其余层只并入粗斜 / 下划线 / 划线 / 包围等装饰通道，不覆盖基底颜色。
+     * 以生效档层为基底合成样式：基底 fill 按合成不透明度压 alpha；非基底层只不覆盖基底底色，
+     * 其文字色 / 粗斜 / 下划线 / 划线 / 包围等通道照并入基底缺省项。
      */
     private fun composeWinner(
         hits: List<HitStyle>,
@@ -132,7 +132,13 @@ object HighlightWire {
         )
         hits.forEachIndexed { index, hit ->
             if (index != winnerIndex) {
-                val decoOnly = hit.style.copy(fill = 0, textColor = 0)
+                // 非基底层只剥离底色（fill）；文字色仅在基底缺省时补入，不覆盖基底已定文字色，
+                // 粗斜 / 下划线 / 划线 / 包围等装饰通道照常并入。
+                val decoOnly = if (merged.textColor == 0) {
+                    hit.style.copy(fill = 0)
+                } else {
+                    hit.style.copy(fill = 0, textColor = 0)
+                }
                 merged = HighlightStyle.merge(merged, decoOnly)
             }
         }

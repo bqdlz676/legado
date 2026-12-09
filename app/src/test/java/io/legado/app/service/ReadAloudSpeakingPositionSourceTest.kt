@@ -27,12 +27,17 @@ class ReadAloudSpeakingPositionSourceTest {
 
     @Test
     fun `back to speaking position uses observer cache only for the active speech chapter`() {
-        val activityKt = readProjectFile("src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
+        // 朗读真值仍在服务 / ReadAloud 门面（见前两个用例）；新阅读壳 InkReadActivity 只把朗读
+        // 开停接到 ReadAloud 门面，不持有旧 Activity 的观察缓存态。
+        val activityKt = readProjectFile("src/main/java/io/legado/app/ui/book/read/ink/InkReadActivity.kt")
             .replace(Regex("\\s+"), " ")
 
-        assertTrue(activityKt.contains("lastReadAloudChapterIndex == speakingChapterIndex"))
-        assertTrue(activityKt.contains("?: ReadAloud.readAloudChapterStart"))
-        assertTrue(activityKt.contains("lastReadAloudChapterIndex = ReadAloud.readAloudChapterIndex"))
+        assertTrue(activityKt.contains("controller.onReadAloudToggle = {"))
+        assertTrue(activityKt.contains("ReadAloud.pause(this) else ReadAloud.play(this)"))
+        assertTrue(activityKt.contains("ReadAloud.detachReadAloudFollow()"))
+
+        // 缺口（见报告）：「仅当缓存章节 == 当前朗读章节才用观察缓存位置，否则回退服务存活位置」
+        的条件回跳处理器（旧 lastReadAloudChapterIndex 比较链）在新阅读壳尚未接线。
     }
 
     @Test
