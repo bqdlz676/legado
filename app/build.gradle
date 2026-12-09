@@ -37,13 +37,25 @@ if (versionCodeFile.exists()) {
 // 发版/出包前统一走 data_scripts/bump-versioncode.sh（+1 并回写），不要手改本文件、不要改 .versioncode 以外的地方。
 def armOnly = project.findProperty("armOnly")?.toBoolean() ?: false
 
+// ── 体积外置开关（patch132）─────────────────────────────────────────────
+// true ：books / map / people 三棵大资产树不进 APK，随包外资源包侧载（默认，落地方案 A）。
+// false：一键切回单体包——三棵树照常打包，源文件始终留在 src/main/assets，从不删除。
+// 切回命令：./gradlew :app:assembleRelease -PexternalizeAssets=false
+def externalizeAssets = project.findProperty("externalizeAssets")?.toBoolean() ?: true
+
 android {
     compileSdk = compile_sdk_version
     namespace = 'io.legado.app'
     // 未解台账整目录是开发期产物（164 MiB：域 tsv + 81.6 MB 总视图），
     // 运行时无人读取，打进 APK 只会平白撑爆包体；数据域正式表仍在包内。
+    // externalizeAssets=true 时，再把 books/ map/ people/ 三棵大树从打包清单摘出
+    // （ignoreAssetsPattern 是正则，冒号分隔；仅影响 aapt 打包，不动磁盘源文件）。
     androidResources {
-        ignoreAssetsPattern = "_unresolved"
+        def excludedAssetPatterns = ["_unresolved"]
+        if (externalizeAssets) {
+            excludedAssetPatterns += ["books/.*", "map/.*", "people/.*"]
+        }
+        ignoreAssetsPattern = excludedAssetPatterns.join(":")
     }
     kotlin {
         jvmToolchain {
@@ -200,6 +212,10 @@ android {
     sourceSets {
         // Adds exported schema location as test app assets.
         androidTest.assets.srcDirs += files("$projectDir/schemas".toString())
+        // patch132：外置大树（books/ map/ people/）物理上仍在 src/main/assets 下，
+        // 由上方 androidResources.ignoreAssetsPattern 在打包阶段摘出；这里不另挂 srcDir，
+        // 避免切回单体包时漏挂资产。本地开发如需把外置树挪出工作树，可在 app/assets-external/
+        // 下维护并按需挂入 main.assets.srcDirs，默认不启用。
     }
     lint {
         checkDependencies = true

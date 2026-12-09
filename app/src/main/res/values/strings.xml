@@ -1481,4 +1481,14 @@
     <string name="hero_slot_license_pending">出处待核 · 未接入公开源</string>
     <string name="hero_year_start_pending">起始年待核</string>
     <string name="hero_year_end_pending">终年待核</string>
+
+    <!-- patch132 外置资源包（书库 · 地图 · 人物）侧载入口与状态文案 -->
+    <string name="asset_pack_title">资源包（书库 · 地图 · 人物）</string>
+    <string name="asset_pack_summary_not_installed">未导入：离线书库 / 地图 / 人物功能暂不可用，请选择资源包 zip 导入</string>
+    <string name="asset_pack_summary_ready">资源包已导入（版本 %1$s）</string>
+    <string name="asset_pack_summary_mismatch">资源包版本过旧，请重新导入最新包</string>
+    <string name="asset_pack_summary_corrupted">资源包损坏，请删除后重新导入</string>
+    <string name="asset_pack_import_ok">资源包导入完成</string>
+    <string name="asset_pack_import_fail">资源包导入失败：%1$s</string>
+    <string name="asset_pack_importing">导入中：%1$s</string>
 </resources>
