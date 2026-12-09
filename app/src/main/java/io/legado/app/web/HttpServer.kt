@@ -9,7 +9,6 @@ import io.legado.app.api.controller.BookSourceCheckController
 import io.legado.app.api.controller.HttpLogController
 import io.legado.app.api.controller.ReplaceRuleController
 import io.legado.app.api.controller.ReviewController
-import io.legado.app.api.controller.RssSourceController
 import io.legado.app.help.coroutine.Coroutine
 import io.legado.app.service.WebService
 import io.legado.app.utils.GSON
@@ -101,9 +100,6 @@ class HttpServer(port: Int) : NanoHTTPD(port) {
                                     session.headers["origin"],
                                 )
                                 "/runLegacyReview" -> ReviewController.runLegacyReview(postData)
-                                "/saveRssSource" -> RssSourceController.saveSource(postData)
-                                "/saveRssSources" -> RssSourceController.saveSources(postData)
-                                "/deleteRssSources" -> RssSourceController.deleteSources(postData)
                                 "/saveReplaceRule" -> ReplaceRuleController.saveRule(postData)
                                 "/deleteReplaceRule" -> ReplaceRuleController.delete(postData)
                                 "/testReplaceRule" -> ReplaceRuleController.testRule(postData)
@@ -152,8 +148,6 @@ class HttpServer(port: Int) : NanoHTTPD(port) {
                             "/cover" -> BookController.getCover(parameters)
                             "/image" -> BookController.getImg(parameters)
                             "/getReadConfig" -> BookController.getWebReadConfig()
-                            "/getRssSource" -> RssSourceController.getSource(parameters)
-                            "/getRssSources" -> RssSourceController.sources
                             "/getReplaceRules" -> ReplaceRuleController.allRules
                             else -> null
                         }
@@ -254,9 +248,6 @@ class HttpServer(port: Int) : NanoHTTPD(port) {
             "/saveBookSource",
             "/saveBookSources",
             "/deleteBookSources",
-            "/saveRssSource",
-            "/saveRssSources",
-            "/deleteRssSources",
             "/saveReplaceRule",
             "/deleteReplaceRule",
             "/testReplaceRule",

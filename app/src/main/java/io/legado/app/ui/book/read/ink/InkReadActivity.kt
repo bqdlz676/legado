@@ -300,6 +300,10 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
                 onTts = { runCatching { ReadAloud.play(this@InkReadActivity) } },
                 // 菜单通道：打开内容编辑半屏面板（B31 承接件第 1 件）；其余排版 / 字体菜单后续批次接入。
                 onMenu = { openContentEdit() },
+                // 对照阅读：只读拉起并行对照面板宿主；不回写进度 / 字号 / 主题 / 翻页模式，正文与批注由目标 Activity 自 ReadBook 现读。
+                onParallelReading = {
+                    startActivity(Intent(this@InkReadActivity, ParallelReadingActivity::class.java))
+                },
                 onSeek = { fraction -> controller.seekTo(fraction) },
                 controller = controller,
                 onFallback = fallbackHandler,

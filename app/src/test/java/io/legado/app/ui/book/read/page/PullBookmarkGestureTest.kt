@@ -150,7 +150,7 @@ class PullBookmarkGestureTest {
         assertTrue(showInHeader.contains("pageBookmarkIndicator.isVisible = show"))
         assertTrue(showInHeader.contains("if (showInHeader) 32 else 20"))
         assertTrue(showInHeader.contains("if (showInHeader) 32 else 40"))
-        assertTrue(showInHeader.contains("R.drawable.ic_bookmark_long"))
+        assertTrue(showInHeader.contains("R.drawable.ic_read_bookmark_long"))
         assertTrue(showInHeader.contains("View.IMPORTANT_FOR_ACCESSIBILITY_AUTO"))
         assertTrue(showInHeader.contains("doOnLayout"))
         assertTrue(showInHeader.contains("translationX"))
@@ -188,7 +188,7 @@ class PullBookmarkGestureTest {
         assertFalse(activityLayout.contains("android:id=\"@+id/bookmark_indicator\""))
         assertFalse(activity.contains("override fun setPullBookmarkPageOffset"))
 
-        val longIndicator = source("app/src/main/res/drawable/ic_bookmark_long.xml")
+        val longIndicator = source("app/src/main/res/drawable/ic_read_bookmark_long.xml")
         assertTrue(longIndicator.contains("android:width=\"20dp\""))
         assertTrue(longIndicator.contains("android:height=\"40dp\""))
         assertTrue(longIndicator.contains("android:pathData=\"M4,0h12v40"))

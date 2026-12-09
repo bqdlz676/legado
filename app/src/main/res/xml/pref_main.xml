@@ -34,7 +34,7 @@
         app:iconSpaceReserved="false" />
 
     <io.legado.app.lib.prefs.Preference
-        android:icon="@drawable/ic_cfg_replace"
+        android:icon="@drawable/ic_setting_replace"
         android:key="replaceManage"
         android:summary="@string/replace_purify_desc"
         android:title="@string/replace_purify"

@@ -43,7 +43,7 @@
         android:contentDescription="@string/select_start"
         android:paddingLeft="20dp"
         android:paddingBottom="16dp"
-        android:src="@drawable/ic_cursor_left"
+        android:src="@drawable/ic_read_cursor_left"
         android:visibility="invisible" />
 
     <ImageView
@@ -53,7 +53,7 @@
         android:contentDescription="@string/select_end"
         android:paddingRight="20dp"
         android:paddingBottom="16dp"
-        android:src="@drawable/ic_cursor_right"
+        android:src="@drawable/ic_read_cursor_right"
         android:visibility="invisible" />
 
     <io.legado.app.ui.book.read.ReadMenu

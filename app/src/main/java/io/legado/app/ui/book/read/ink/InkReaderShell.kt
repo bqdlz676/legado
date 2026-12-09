@@ -5,6 +5,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -19,6 +20,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.bubble.BubbleCandidate
 import io.legado.app.help.bubble.BubbleContent
+import io.legado.app.model.ReadBook
 
 /**
  * 阅读页 Compose 壳（U5-A）。
@@ -54,6 +56,8 @@ fun InkReaderShell(
     onCatalog: () -> Unit,
     onTts: () -> Unit,
     onMenu: () -> Unit,
+    // 对照阅读导航回调：由壳顶栏按钮透传给宿主 Activity；本层只做透传，不触达 ReadBook 阅读状态。
+    onParallelReading: () -> Unit,
     onSeek: (Float) -> Unit,
     onBubbleAction: (Action) -> Unit,
     onCandidateSelect: (BubbleCandidate) -> Unit,
@@ -174,14 +178,29 @@ fun InkReaderShell(
             )
         }
 
-        // 4) 底栏（最顶层，Compose 全吃）
-        Box(modifier = Modifier.align(Alignment.BottomCenter)) {
+        // 4) 注释条 + 底栏（最顶层，Compose 全吃）：注释条在底栏上方纵向排布；无批注时注释条
+        // 自身零高度，不占位、不留空白条。条目按翻页 / 滚动计数重算，随当前页范围切换。
+        val noteEntries = remember(pageTick, scrollTick) {
+            noteEntriesForCurrent(
+                highlights = ReadBook.highlights,
+                bookUrl = ReadBook.book?.bookUrl,
+                chapter = ReadBook.curTextChapter?.chapter,
+                page = host.currentTextPage(),
+            )
+        }
+        val noteReduceMotion = rememberReduceMotion()
+        Column(modifier = Modifier.align(Alignment.BottomCenter)) {
+            ReadNoteFooterHost(
+                notes = noteEntries,
+                reduceMotion = noteReduceMotion,
+            )
             InkBottomBar(
                 visible = state.barVisible,
                 progress = progress,
                 onCatalog = onCatalog,
                 onTts = onTts,
                 onMenu = onMenu,
+                onParallelReading = onParallelReading,
                 onSeek = onSeek,
             )
         }

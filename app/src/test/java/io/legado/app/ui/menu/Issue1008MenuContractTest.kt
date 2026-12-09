@@ -18,7 +18,7 @@ class Issue1008MenuContractTest {
         assertItemIcon(
             "src/main/res/menu/source_login.xml",
             "menu_show_login_header",
-            "ic_add_online"
+            "ic_misc_add_online"
         )
 
         // 按域名分组：旧 book_source.xml 菜单项 → 新主选项 Sheet 中的分组切换开关。

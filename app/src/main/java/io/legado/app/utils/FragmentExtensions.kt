@@ -19,10 +19,6 @@ import io.legado.app.help.book.isAudio
 import io.legado.app.help.book.isImage
 import io.legado.app.help.book.isLocal
 import io.legado.app.help.book.isVideo
-import io.legado.app.help.config.AppConfig
-import io.legado.app.ui.book.audio.AudioPlayActivity
-import io.legado.app.ui.video.VideoPlayerActivity
-import io.legado.app.ui.book.manga.ReadMangaActivity
 import io.legado.app.ui.book.read.ink.InkReadActivity
 import io.legado.app.ui.widget.dialog.TextDialog
 
@@ -95,12 +91,15 @@ fun Fragment.startActivityForBook(
     book: Book,
     configIntent: Intent.() -> Unit = {},
 ) {
-    val cls = when {
-        book.isVideo -> VideoPlayerActivity::class.java
-        book.isAudio -> AudioPlayActivity::class.java
-        !book.isLocal && book.isImage && AppConfig.showMangaUi -> ReadMangaActivity::class.java
-        else -> InkReadActivity::class.java
+    // 音频／视频／图集三种原版格式已下线：先如实告知再落文字阅读，避免用户以为点击没反应
+    val legacyFormat = when {
+        book.isVideo -> "视频"
+        book.isAudio -> "音频"
+        !book.isLocal && book.isImage -> "图集"
+        else -> null
     }
+    if (legacyFormat != null) toastOnUi("本书为${legacyFormat}格式，当前版本仅支持文字阅读")
+    val cls = InkReadActivity::class.java
     val intent = Intent(requireActivity(), cls)
     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     intent.putExtra("bookUrl", book.bookUrl)

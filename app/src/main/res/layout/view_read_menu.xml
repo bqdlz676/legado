@@ -107,7 +107,7 @@
             android:layout_height="24dp"
             android:layout_margin="8dp"
             android:contentDescription="@string/brightness_auto"
-            android:src="@drawable/ic_brightness_auto"
+            android:src="@drawable/ic_setting_brightness_auto"
             tools:ignore="ImageContrastCheck" />
 
         <io.legado.app.ui.widget.seekbar.VerticalSeekBarWrapper

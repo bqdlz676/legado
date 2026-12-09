@@ -42,6 +42,8 @@ fun InkReaderBook(
     onCatalog: () -> Unit,
     onTts: () -> Unit,
     onMenu: () -> Unit,
+    // 对照阅读入口回调：透传至底栏；宿主在 Activity 侧装配 Intent，本组合件不拉起目标页。
+    onParallelReading: () -> Unit,
     onSeek: (Float) -> Unit,
     modifier: Modifier = Modifier,
     controller: InkReadController = rememberInkReadController(),
@@ -77,6 +79,7 @@ fun InkReaderBook(
         onCatalog = onCatalog,
         onTts = onTts,
         onMenu = onMenu,
+        onParallelReading = onParallelReading,
         onSeek = onSeek,
         onBubbleAction = actionHandler,
         onCandidateSelect = candidateHandler,

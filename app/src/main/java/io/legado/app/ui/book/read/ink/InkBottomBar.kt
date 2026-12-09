@@ -43,6 +43,9 @@ fun InkBottomBar(
     onCatalog: () -> Unit,
     onTts: () -> Unit,
     onMenu: () -> Unit,
+    // 对照阅读入口：仅做导航回调（拉起 ParallelReadingActivity），不读/写阅读进度、字号、主题、翻页模式；
+    // 适用条件：竖排壳底栏与既有目录/朗读/更多同级，走同一 BarAction 墨触写法，不另造菜单框架。
+    onParallelReading: () -> Unit,
     onSeek: (Float) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -85,6 +88,9 @@ fun InkBottomBar(
             )
 
             BarAction("朗读", onClick = onTts)
+            // 对照阅读：与「朗读」「更多」同级的直出动作，点击只把事件回传宿主 Activity 拉起对照面板；
+            // 本层不持有目标 Activity、不做取数，章节正文/批注由 ParallelReadingActivity 自 ReadBook 只读。
+            BarAction("对照阅读", onClick = onParallelReading)
             BarAction("更多", onClick = onMenu)
 
             // D27 阅读底栏最右端三态扬声器：点一下循环切 🔊/🔈/🔇，toast 浮出当前态文案。

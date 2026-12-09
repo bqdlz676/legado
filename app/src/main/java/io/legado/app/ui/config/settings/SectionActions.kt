@@ -28,8 +28,6 @@ class SectionActions(
     val showDialog: (Class<*>) -> Unit,
     /** 展示 assets 内的 Markdown 文档（隐私协议 / 免责声明 / 开源许可），标题取字符串资源。 */
     val showMdAsset: (titleRes: Int, assetName: String) -> Unit,
-    /** 视频播放设置弹窗（video 域既有 DialogFragment，跨域入口）。 */
-    val showVideoSettings: () -> Unit,
     /** 轻提示。 */
     val toast: (String) -> Unit,
     /** 扫描二维码（局域网备份接收）。 */

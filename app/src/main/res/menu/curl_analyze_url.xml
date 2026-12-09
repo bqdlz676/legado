@@ -12,7 +12,7 @@
 
     <item
         android:id="@+id/menu_copy"
-        android:icon="@drawable/ic_copy"
+        android:icon="@drawable/ic_misc_copy_fill"
         android:title="@string/copy_text"
         app:showAsAction="ifRoom" />
 

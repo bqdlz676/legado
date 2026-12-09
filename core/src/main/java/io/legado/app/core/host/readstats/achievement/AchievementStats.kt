@@ -36,7 +36,7 @@ class AchievementStats {
             }
         }
         val rate = if (results.isEmpty()) 0.0 else unlocked.toDouble() / results.size
-        val tierDistribution = results.mapNotNull { (it as? AchievementVerdict.TierUnlocked)?.tier.label }
+        val tierDistribution = results.mapNotNull { (it as? AchievementVerdict.TierUnlocked)?.tier?.label }
             .groupingBy { it }.eachCount()
         return AchievementSummary(
             total = results.size,

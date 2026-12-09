@@ -294,7 +294,7 @@ class PageView(context: Context) : FrameLayout(context) {
                 setPadding(padding, padding, padding, padding)
                 setImageResource(
                     if (showInHeader) R.drawable.ic_bookmark_filled
-                    else R.drawable.ic_bookmark_long
+                    else R.drawable.ic_read_bookmark_long
                 )
                 importantForAccessibility = if (showInHeader) {
                     View.IMPORTANT_FOR_ACCESSIBILITY_NO

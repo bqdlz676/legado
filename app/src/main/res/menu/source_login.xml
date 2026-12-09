@@ -12,7 +12,7 @@
 
     <item
         android:id="@+id/menu_show_login_header"
-        android:icon="@drawable/ic_add_online"
+        android:icon="@drawable/ic_misc_add_online"
         android:title="@string/show_login_header"
         app:showAsAction="never" />
 

@@ -92,13 +92,13 @@ class ImportBookSourceStateTest {
         val layout = readProjectFile("src/main/res/layout/dialog_recycler_view.xml")
         assertTrue(layout.contains("@+id/ll_empty"))
         val emptyIcon = layout.substringAfter("@+id/iv_empty").substringBefore("/>")
-        assertTrue(emptyIcon.contains("@drawable/ic_description"))
+        assertTrue(emptyIcon.contains("@drawable/ic_state_empty_doc"))
         assertTrue(emptyIcon.contains("android:visibility=\"gone\""))
         val message = layout.substringAfter("@+id/tv_msg").substringBefore("/>")
         assertTrue(message.contains("android:layout_width=\"match_parent\""))
         assertTrue(message.contains("android:visibility=\"gone\""))
 
-        val icon = readProjectFile("src/main/res/drawable/ic_description.xml")
+        val icon = readProjectFile("src/main/res/drawable/ic_state_empty_doc.xml")
         assertTrue(icon.contains("android:pathData="))
     }
 

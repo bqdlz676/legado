@@ -11,7 +11,7 @@
         app:showAsAction="always" />
     <item
         android:id="@+id/menu_sort"
-        android:icon="@drawable/ic_baseline_sort_24"
+        android:icon="@drawable/ic_misc_sort"
         android:title="@string/sort"
         app:showAsAction="always"
         tools:ignore="AlwaysShowAction">

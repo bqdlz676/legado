@@ -143,7 +143,7 @@ class SelectCursorTouchTest {
             assertFalse(view.contains("android:paddingStart"))
             assertFalse(view.contains("android:paddingEnd"))
         }
-        val cursorIcon = source("app/src/main/res/drawable/ic_cursor_left.xml")
+        val cursorIcon = source("app/src/main/res/drawable/ic_read_cursor_left.xml")
         assertTrue(cursorIcon.contains("android:width=\"${icon}dp\""))
         assertTrue(cursorIcon.contains("android:height=\"${icon}dp\""))
 

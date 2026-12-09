@@ -1,6 +1,10 @@
 # path	reason	note
 18PlusList.txt	shell	
 LICENSE.md	doc	
+_archive/dict/allusion_delta.tsv	unclassified	
+_archive/dict/allusion_full.tsv	unclassified	
+_archive/map/events.json	unclassified	
+anomaly/sources.tsv	unclassified	
 artifact/seed/sources.md	doc	
 bg/午后沙滩.jpg	shell	
 bg/宁静夜色.jpg	shell	
@@ -17,8 +21,19 @@ bg/羊皮纸3.jpg	shell
 bg/羊皮纸4.jpg	shell	
 bg/边彩画布.jpg	shell	
 books/SOURCES.md	doc	
+books_bundled/世说新语.txt	unclassified	
+books_bundled/中庸.txt	unclassified	
+books_bundled/古文观止.txt	unclassified	
+books_bundled/大学.txt	unclassified	
+books_bundled/尚书.txt	unclassified	
+books_bundled/山海经.txt	unclassified	
+books_bundled/楚辞.txt	unclassified	
+books_bundled/老子道德经王弼注.txt	unclassified	
+books_bundled/论语.txt	unclassified	
+books_bundled/诗经.txt	unclassified	
 cronet.json	shell	
 data_manifest.json	ledger	
+data_packs/manifest.json	unclassified	
 defaultData/bookSources.json	shell	
 defaultData/coverRule.json	shell	
 defaultData/dictRules.json	shell	

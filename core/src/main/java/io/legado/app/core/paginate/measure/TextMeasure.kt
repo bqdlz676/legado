@@ -1,6 +1,5 @@
 package io.legado.app.core.paginate.measure
 
-import kotlin.math.maxOf
 
 /**
  * 字体度量参数（不可变纯数据；测量函数只读它，不就地改动）。

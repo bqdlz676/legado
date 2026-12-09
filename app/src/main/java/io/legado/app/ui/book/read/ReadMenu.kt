@@ -168,7 +168,7 @@ class ReadMenu @JvmOverloads constructor(
 
     private fun initView(reset: Boolean = false) = binding.run {
         if (AppConfig.isNightTheme) {
-            fabNightTheme.setImageResource(R.drawable.ic_daytime)
+            fabNightTheme.setImageResource(R.drawable.ic_setting_daytime)
         } else {
             fabNightTheme.setImageResource(R.drawable.ic_brightness)
         }
