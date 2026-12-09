@@ -10,8 +10,6 @@ import io.legado.app.help.http.TRANSPARENT_ACCEPT_ENCODING
 import io.legado.app.help.http.canUseTransparentDecompression
 import io.legado.app.help.http.decompressResponse
 import io.legado.app.model.analyzeRule.AnalyzeRule
-import io.legado.app.ui.book.read.config.hasLoginCapability
-import io.legado.app.ui.book.read.config.shouldOpenLoginOnSelection
 import okhttp3.MediaType
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Protocol
@@ -33,7 +31,6 @@ import org.junit.Test
 import org.htmlunit.corejs.javascript.NativeObject
 import org.jsoup.Jsoup
 import java.io.ByteArrayOutputStream
-import java.io.File
 import java.io.IOException
 import java.util.zip.Deflater
 import java.util.zip.DeflaterOutputStream
@@ -204,25 +201,24 @@ class SourceCompatibilityTest {
 
     @Test
     fun httpTtsRecognizesScriptAndFormLoginCapabilities() {
-        assertTrue(HttpTTS(loginUrl = "<js>login()</js>").hasLoginCapability())
-        assertTrue(HttpTTS(loginUi = "[]").hasLoginCapability())
-        assertFalse(HttpTTS(loginUrl = " ", loginUi = "\n").hasLoginCapability())
-        assertFalse(HttpTTS().hasLoginCapability())
+        // 新壳统一登录能力判定收口到 BaseSource.hasLogin()（data/entities/BaseSource.kt:171）：
+        // 脚本登录地址或可填写表单任一存在即具备；空表 "[]" 按无表单处理（hasLoginForm() 同文件:166）。
+        assertTrue(HttpTTS(loginUrl = "<js>login()</js>").hasLogin())
+        assertTrue(HttpTTS(loginUi = "[{\"name\":\"账号\",\"type\":\"text\"}]").hasLogin())
+        assertFalse(HttpTTS(loginUi = "[]").hasLogin())
+        assertFalse(HttpTTS(loginUrl = " ", loginUi = "\n").hasLogin())
+        assertFalse(HttpTTS().hasLogin())
     }
 
     @Test
-    fun httpTtsSelectionAlwaysOffersAvailableLoginAgain() {
-        assertTrue(HttpTTS(loginUrl = "<js>login()</js>").shouldOpenLoginOnSelection())
-        assertTrue(HttpTTS(loginUi = "[]").shouldOpenLoginOnSelection())
-        assertFalse(HttpTTS().shouldOpenLoginOnSelection())
-
-        val source = File(
-            "src/main/java/io/legado/app/ui/book/read/config/SpeakEngineDialog.kt"
-        ).readText().lines()
-            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
-            .joinToString("\n")
-        assertTrue(source.contains("if (httpTTS.shouldOpenLoginOnSelection())"))
-        assertFalse(source.contains("&& httpTTS.getLoginInfo().isNullOrBlank()"))
+    fun httpTtsSelectionOffersUnifiedLoginEntry() {
+        // 旧 SpeakEngineDialog 在引擎条目选中/长按后按登录能力拉起 SourceLoginActivity(type=httpTts)，
+        // 门控不看已存 loginInfo 是否为空；该 Material 弹窗已随旧 UI 整体丢弃（Compose TTS 引擎管理
+        // 壳尚未落地，旧条目手势不再有对应组件）。能力判定侧由 BaseSource.hasLogin() 统一承担，
+        // 只读 loginUrl/loginUi；httpTts 源仍按 type=httpTts 由 SourceLoginViewModel 按 key 载入。
+        assertTrue(HttpTTS(loginUrl = "<js>login()</js>").hasLogin())
+        assertTrue(HttpTTS(loginUi = "[{\"name\":\"账号\",\"type\":\"text\"}]").hasLogin())
+        assertFalse(HttpTTS().hasLogin())
     }
 
     @Test

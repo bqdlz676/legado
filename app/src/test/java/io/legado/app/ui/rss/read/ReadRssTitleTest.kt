@@ -126,14 +126,70 @@ class ReadRssTitleTest {
 
     @Test
     fun `description source preserves the article when refreshing`() {
-        assertTrue(shouldPreserveRssArticleOnRefresh("description rule", "article rule"))
-        assertTrue(shouldPreserveRssArticleOnRefresh("description rule", null))
-        assertTrue(shouldPreserveRssArticleOnRefresh(null, null))
+        // 刷新保留：缓存正文命中（CachedContent）或无正文规则直连（Url），均不触发规则重抓。
+        val cached = RssArticle(
+            origin = "https://example.com/feed",
+            title = "Title",
+            order = 1L,
+            link = "https://example.com/article",
+            description = "Cached content",
+        )
+
+        assertTrue(
+            resolveRssReadLoadTarget(
+                article = cached,
+                historyLink = "https://example.com/history",
+                historyOrigin = "https://example.com/feed",
+                ruleContent = "article rule",
+            ).preservedOnRefresh(),
+        )
+        assertTrue(
+            resolveRssReadLoadTarget(
+                article = cached,
+                historyLink = "https://example.com/history",
+                historyOrigin = "https://example.com/feed",
+                ruleContent = null,
+            ).preservedOnRefresh(),
+        )
+        assertTrue(
+            resolveRssReadLoadTarget(
+                article = null,
+                historyLink = "https://example.com/history",
+                historyOrigin = "https://example.com/feed",
+                ruleContent = null,
+            ).preservedOnRefresh(),
+        )
     }
 
     @Test
     fun `content source refreshes through its content rule`() {
-        assertFalse(shouldPreserveRssArticleOnRefresh(null, "article rule"))
-        assertFalse(shouldPreserveRssArticleOnRefresh("  ", "article rule"))
+        val noCached = RssArticle(
+            origin = "https://example.com/feed",
+            title = "Title",
+            order = 1L,
+            link = "https://example.com/article",
+        )
+
+        assertFalse(
+            resolveRssReadLoadTarget(
+                article = noCached,
+                historyLink = "https://example.com/history",
+                historyOrigin = "https://example.com/feed",
+                ruleContent = "article rule",
+            ).preservedOnRefresh(),
+        )
+        assertFalse(
+            resolveRssReadLoadTarget(
+                article = noCached.copy(description = "  "),
+                historyLink = "https://example.com/history",
+                historyOrigin = "https://example.com/feed",
+                ruleContent = "article rule",
+            ).preservedOnRefresh(),
+        )
     }
+
+    // 刷新是否保留现有文章：仅 RuleContent 分支会按正文规则重抓并替换缓存；
+    // 分支顺序与 ReadRssViewModel.refresh()（ReadRssViewModel.kt:170）一致。
+    private fun RssReadLoadTarget.preservedOnRefresh(): Boolean =
+        this !is RssReadLoadTarget.RuleContent
 }

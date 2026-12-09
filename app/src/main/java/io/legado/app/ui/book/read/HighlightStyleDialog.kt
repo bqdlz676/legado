@@ -105,7 +105,9 @@ class HighlightStyleDialog : BottomSheetDialogFragment(),
     }
 
     private fun currentStyle(): HighlightStyle {
-        return styleHost?.currentHighlightStyle() ?: HighlightStyle()
+        // 空样式 / 无宿主时回退首个可见预设，避免打开样式编辑件时落到不可见空样式；
+        // 非空配置原样保留（规则见 [visibleHighlightStyle]）。
+        return visibleHighlightStyle(styleHost?.currentHighlightStyle())
     }
 
     private fun apply(style: HighlightStyle) {
