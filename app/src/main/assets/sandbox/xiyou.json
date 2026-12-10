@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "bookKey": "xiyou",
+  "bookTitle": "西游记",
+  "identity": {
+    "synthetic": true,
+    "note": "神话地理，局部平面坐标，不对应真实经纬度；取经路线按叙事顺序排布，非实际里程。"
+  },
+  "places": [
+    { "id": "xy_huaguoshan", "name": "花果山", "type": "other", "x": 14.0, "y": 22.0, "elevation": 9.0, "parentId": null, "patchRef": "xiyou_mountain.patch", "sourceChapter": 1, "sourceQuote": null, "tags": ["仙山", "起点"] },
+    { "id": "xy_shuilian", "name": "水帘洞", "type": "other", "x": 16.0, "y": 26.0, "elevation": 7.0, "parentId": "xy_huaguoshan", "patchRef": null, "sourceChapter": 1, "sourceQuote": null, "tags": ["洞府"] },
+    { "id": "xy_wuxingshan", "name": "五行山", "type": "other", "x": 30.0, "y": 34.0, "elevation": 6.0, "parentId": null, "patchRef": null, "sourceChapter": 14, "sourceQuote": null, "tags": ["镇压处"] },
+    { "id": "xy_gaolaozhuang", "name": "高老庄", "type": "other", "x": 40.0, "y": 42.0, "elevation": 1.0, "parentId": null, "patchRef": null, "sourceChapter": 18, "sourceQuote": null, "tags": ["村落"] },
+    { "id": "xy_liushahé", "name": "流沙河", "type": "water", "x": 46.0, "y": 46.0, "elevation": 0.0, "parentId": null, "patchRef": null, "sourceChapter": 22, "sourceQuote": null, "tags": ["水域"] },
+    { "id": "xy_baiguling", "name": "白虎岭", "type": "other", "x": 52.0, "y": 50.0, "elevation": 5.0, "parentId": null, "patchRef": null, "sourceChapter": 27, "sourceQuote": null, "tags": ["山岭"] },
+    { "id": "xy_huoyanshan", "name": "火焰山", "type": "other", "x": 64.0, "y": 56.0, "elevation": 8.0, "parentId": null, "patchRef": null, "sourceChapter": 59, "sourceQuote": null, "tags": ["山岭"] },
+    { "id": "xy_lingshan", "name": "灵山", "type": "temple", "x": 78.0, "y": 64.0, "elevation": 10.0, "parentId": null, "patchRef": null, "sourceChapter": 98, "sourceQuote": null, "tags": ["佛地", "终点"] },
+    { "id": "xy_baoguo", "name": "宝象国", "type": "palace", "x": 58.0, "y": 54.0, "elevation": 0.0, "parentId": null, "patchRef": null, "sourceChapter": 29, "sourceQuote": null, "tags": ["国"] },
+    { "id": "xy_wuji", "name": "乌鸡国", "type": "palace", "x": 55.0, "y": 58.0, "elevation": 0.0, "parentId": null, "patchRef": null, "sourceChapter": 37, "sourceQuote": null, "tags": ["国"] }
+  ],
+  "persons": [
+    { "id": "xy_wukong", "name": "孙悟空", "aliases": ["悟空", "行者", "齐天大圣", "美猴王"], "role": "protagonist", "homePlaceId": "xy_shuilian", "disambiguationKey": null, "sourceChapter": 1, "sourceQuote": null },
+    { "id": "xy_tangseng", "name": "唐僧", "aliases": ["玄奘", "三藏", "江流僧"], "role": "protagonist", "homePlaceId": "xy_lingshan", "disambiguationKey": null, "sourceChapter": 1, "sourceQuote": null },
+    { "id": "xy_bajie", "name": "猪八戒", "aliases": ["悟能", "八戒"], "role": "supporting", "homePlaceId": "xy_gaolaozhuang", "disambiguationKey": null, "sourceChapter": 18, "sourceQuote": null },
+    { "id": "xy_shaseng", "name": "沙僧", "aliases": ["悟净", "沙和尚"], "role": "supporting", "homePlaceId": "xy_liushahé", "disambiguationKey": null, "sourceChapter": 22, "sourceQuote": null },
+    { "id": "xy_baigujing", "name": "白骨精", "aliases": ["白骨夫人"], "role": "supporting", "homePlaceId": "xy_baiguling", "disambiguationKey": null, "sourceChapter": 27, "sourceQuote": null },
+    { "id": "xy_tiebanggongzhu", "name": "铁扇公主", "aliases": ["罗刹女"], "role": "supporting", "homePlaceId": "xy_huoyanshan", "disambiguationKey": null, "sourceChapter": 59, "sourceQuote": null }
+  ],
+  "events": [
+    { "id": "xy_ev_1", "name": "石猴出世", "year": null, "yearNote": "第一回", "placeIds": ["xy_huaguoshan"], "personIds": ["xy_wukong"], "order": 1, "sourceChapter": 1, "sourceQuote": null },
+    { "id": "xy_ev_7", "name": "大闹天宫", "year": null, "yearNote": "第五至七回", "placeIds": [], "personIds": ["xy_wukong"], "order": 7, "sourceChapter": 7, "sourceQuote": null },
+    { "id": "xy_ev_27", "name": "三打白骨精", "year": null, "yearNote": "第二十七回", "placeIds": ["xy_baiguling"], "personIds": ["xy_wukong", "xy_tangseng", "xy_baigujing"], "order": 27, "sourceChapter": 27, "sourceQuote": null },
+    { "id": "xy_ev_59", "name": "三调芭蕉扇", "year": null, "yearNote": "第五十九至六十一回", "placeIds": ["xy_huoyanshan"], "personIds": ["xy_wukong", "xy_tiebanggongzhu"], "order": 59, "sourceChapter": 59, "sourceQuote": null },
+    { "id": "xy_ev_98", "name": "灵山取经", "year": null, "yearNote": "第九十八回", "placeIds": ["xy_lingshan"], "personIds": ["xy_tangseng", "xy_wukong"], "order": 98, "sourceChapter": 98, "sourceQuote": null }
+  ]
+}
