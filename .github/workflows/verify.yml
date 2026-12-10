@@ -837,6 +837,43 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          # 2026-12-10 p12-checkout 单 job 试点（仅此 job，不及其余 32 个 checkout）：
+          # blob:none 部分克隆 + sparse-checkout 只取编译必需路径。
+          # :app:compileAppDebugAndroidTestKotlin 只编 Kotlin/Java 与 R 类，不读运行时
+          # 语料资产（assets/books|map|people|...）、门禁脚本快照（data_scripts/_cache）、
+          # 源分片包（sources_chunks）与 docs；这些大目录不进工作树。
+          # 漏目录的表现与加回方式见 子件/p12-checkout/推送与回滚.md。
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /build.gradle
+            /settings.gradle
+            /gradle.properties
+            /gradlew
+            /gradlew.bat
+            /.versioncode
+            /package.json
+            /gradle/**
+            /app/build.gradle
+            /app/proguard-rules.pro
+            /app/download.gradle
+            /app/cronet-loader.gradle
+            /app/cronet-proguard-rules.pro
+            /app/luowen.jks
+            /app/schemas/**
+            /app/cronetlib/**
+            /app/ui2/**
+            /app/src/main/AndroidManifest.xml
+            /app/src/main/ic_launcher-web.png
+            /app/src/main/java/**
+            /app/src/main/res/**
+            /app/src/androidTest/**
+            /app/src/test/**
+            /core/**
+            /modules/book/**
+            /modules/rhino/**
+            /third_party/**
+            /screenshot/**
 
       # 与分片相同的预装 JDK21 取值路径，避免并发下载 Adoptium 限流。
       # 优先用镜像预装的 Temurin 21（零网络）；镜像没预装时才用 actions/setup-java 单路下载。
