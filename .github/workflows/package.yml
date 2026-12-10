@@ -280,6 +280,8 @@ jobs:
           set +e
           echo "### D24 包体预算实测（预算 25 MiB = 26,214,400 B）" >> "$GITHUB_STEP_SUMMARY"
           for apk in $(find app/build/outputs/apk -name '*.apk' -type f); do
+            # 三档口径（2026-12-10 出包线 patch232）：机器红线 138,000,000 B 只防回退；
+            # 25 MiB 极限档 / 60 MiB 契约档由脚本随行打印，不再当闸门（恒红等于没闸门）。
             python3 data_scripts/check-apk-budget.py "$apk" | tee -a "$GITHUB_STEP_SUMMARY"
           done
 
@@ -302,6 +304,8 @@ jobs:
             RC=2
           else
             # 多 APK 一次调用（CLI：<apk路径> [apk路径...]）；判据阈值本单未改。
+            # 三档口径（2026-12-10 出包线 patch232）：机器红线 138,000,000 B 只防回退；
+            # 25 MiB 极限档 / 60 MiB 契约档由脚本随行打印，不再当闸门（恒红等于没闸门）。
             python3 data_scripts/check-apk-budget.py $APKS 2>&1 | tee -a "$REPORT"
             RC=${PIPESTATUS[0]}
           fi
@@ -468,6 +472,8 @@ jobs:
           set +e
           echo "### D24 包体预算实测（预算 25 MiB = 26,214,400 B）" >> "$GITHUB_STEP_SUMMARY"
           for apk in $(find app/build/outputs/apk -name '*.apk' -type f); do
+            # 三档口径（2026-12-10 出包线 patch232）：机器红线 138,000,000 B 只防回退；
+            # 25 MiB 极限档 / 60 MiB 契约档由脚本随行打印，不再当闸门（恒红等于没闸门）。
             python3 data_scripts/check-apk-budget.py "$apk" | tee -a "$GITHUB_STEP_SUMMARY"
           done
 
@@ -490,6 +496,8 @@ jobs:
             RC=2
           else
             # 多 APK 一次调用（CLI：<apk路径> [apk路径...]）；判据阈值本单未改。
+            # 三档口径（2026-12-10 出包线 patch232）：机器红线 138,000,000 B 只防回退；
+            # 25 MiB 极限档 / 60 MiB 契约档由脚本随行打印，不再当闸门（恒红等于没闸门）。
             python3 data_scripts/check-apk-budget.py $APKS 2>&1 | tee -a "$REPORT"
             RC=${PIPESTATUS[0]}
           fi
@@ -651,6 +659,8 @@ jobs:
           set +e
           echo "### D24 包体预算实测（预算 25 MiB = 26,214,400 B）" >> "$GITHUB_STEP_SUMMARY"
           for apk in $(find app/build/outputs/apk -name '*.apk' -type f); do
+            # 三档口径（2026-12-10 出包线 patch232）：机器红线 138,000,000 B 只防回退；
+            # 25 MiB 极限档 / 60 MiB 契约档由脚本随行打印，不再当闸门（恒红等于没闸门）。
             python3 data_scripts/check-apk-budget.py "$apk" | tee -a "$GITHUB_STEP_SUMMARY"
           done
 
@@ -673,6 +683,8 @@ jobs:
             RC=2
           else
             # 多 APK 一次调用（CLI：<apk路径> [apk路径...]）；判据阈值本单未改。
+            # 三档口径（2026-12-10 出包线 patch232）：机器红线 138,000,000 B 只防回退；
+            # 25 MiB 极限档 / 60 MiB 契约档由脚本随行打印，不再当闸门（恒红等于没闸门）。
             python3 data_scripts/check-apk-budget.py $APKS 2>&1 | tee -a "$REPORT"
             RC=${PIPESTATUS[0]}
           fi
