@@ -716,6 +716,10 @@
         <meta-data
             android:name="channel"
             android:value="${APP_CHANNEL_VALUE}" />
+        <!-- 阅读页 legacy 通道：仅内部显式 Intent 拉起，不导出（Q-241 导出契约） -->
+        <activity
+            android:name=".ui.book.read.ReadBookActivity"
+            android:exported="false" />
     </application>
 
     <queries>
