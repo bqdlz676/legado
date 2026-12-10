@@ -1,0 +1,96 @@
+{
+ "schemaVersion": 1,
+ "topic": "cpc",
+ "layer": "conferences",
+ "note": "关键会议比较卡片数据；地点/年份/决议/意义取自公开出版物公开记载；人数无明载者留 null，卡片回落「待核」，不以估算值凑数。",
+ "conferences": [
+  {
+   "id": "conf-01",
+   "name": "中共一大",
+   "place": "上海（后转嘉兴南湖）",
+   "year": 1921,
+   "attendees": "代表13人",
+   "resolution": "通过党的第一个纲领和第一个决议，确定党的名称为中国共产党。",
+   "significance": "中国共产党成立，中国革命的面貌从此焕然一新。",
+   "source": "《中国共产党历史》第一卷（中共党史出版社，公开出版物）",
+   "confidence": "high"
+  },
+  {
+   "id": "conf-02",
+   "name": "八七会议",
+   "place": "汉口",
+   "year": 1927,
+   "attendees": null,
+   "resolution": "纠正右倾机会主义错误，确定土地革命和武装反抗国民党反动派的总方针。",
+   "significance": "在大革命失败的危急关头，实现了由大革命失败到土地革命战争兴起的历史性转变。",
+   "source": "《中国共产党历史》第一卷（中共党史出版社，公开出版物）",
+   "confidence": "high"
+  },
+  {
+   "id": "conf-03",
+   "name": "古田会议",
+   "place": "福建上杭古田",
+   "year": 1929,
+   "attendees": null,
+   "resolution": "通过《古田会议决议》，确立思想建党、政治建军的原则。",
+   "significance": "确立了人民军队建设的根本原则，是党和军队建设的纲领性文献。",
+   "source": "《中国共产党历史》第一卷（中共党史出版社，公开出版物）",
+   "confidence": "high"
+  },
+  {
+   "id": "conf-04",
+   "name": "遵义会议",
+   "place": "贵州遵义",
+   "year": 1935,
+   "attendees": null,
+   "resolution": "纠正王明“左”倾教条主义在军事指挥上的错误，改组中央领导机构。",
+   "significance": "党的历史上生死攸关的转折点，事实上确立了毛泽东在党中央和红军的领导地位。",
+   "source": "《中国共产党历史》第一卷（中共党史出版社，公开出版物）",
+   "confidence": "high"
+  },
+  {
+   "id": "conf-05",
+   "name": "中共七大",
+   "place": "延安",
+   "year": 1945,
+   "attendees": null,
+   "resolution": "确立毛泽东思想为党的指导思想并写入党章。",
+   "significance": "为夺取抗日战争的最后胜利和新民主主义革命在全国的胜利奠定了基础。",
+   "source": "《中国共产党历史》第一卷（中共党史出版社，公开出版物）",
+   "confidence": "high"
+  },
+  {
+   "id": "conf-06",
+   "name": "中共八大",
+   "place": "北京",
+   "year": 1956,
+   "attendees": null,
+   "resolution": "分析国内主要矛盾的变化，提出集中力量发展社会生产力的任务。",
+   "significance": "探索中国自己的建设社会主义道路的良好开端。",
+   "source": "《中国共产党历史》第二卷（中共党史出版社，公开出版物）",
+   "confidence": "high"
+  },
+  {
+   "id": "conf-07",
+   "name": "中共十一届三中全会",
+   "place": "北京",
+   "year": 1978,
+   "attendees": null,
+   "resolution": "停止使用“以阶级斗争为纲”的口号，作出把党和国家工作中心转移到经济建设上来、实行改革开放的历史性决策。",
+   "significance": "新中国成立以来党的历史上具有深远意义的伟大转折。",
+   "source": "中共党史出版社公开出版物；新华社/人民网公开报道（标注来源）",
+   "confidence": "high"
+  },
+  {
+   "id": "conf-08",
+   "name": "中共十九大",
+   "place": "北京",
+   "year": 2017,
+   "attendees": null,
+   "resolution": "确立习近平新时代中国特色社会主义思想为党的指导思想。",
+   "significance": "宣告中国特色社会主义进入新时代。",
+   "source": "新华社/人民网公开报道；党的十九大公开文件（标注来源）",
+   "confidence": "high"
+  }
+ ]
+}

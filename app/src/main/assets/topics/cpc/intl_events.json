@@ -1,0 +1,92 @@
+{
+ "schemaVersion": 1,
+ "topic": "cpc",
+ "layer": "intl_events",
+ "note": "下行铜色国际共运条目（line=international）；年份窗口 1921—1949，1949 年后条目待内容批次补齐。境外事件坐标留 null，不强行落入境内包围盒；summary 不超过 60 字。",
+ "events": [
+  {
+   "id": "intl-001",
+   "title": "共产国际第三次代表大会召开",
+   "year": 1921,
+   "month": 6,
+   "day": null,
+   "place": "莫斯科",
+   "lat": null,
+   "lng": null,
+   "summary": "共产国际第三次代表大会在莫斯科召开，讨论各国共产党的策略任务。",
+   "source": "公开党史记载（公开出版物口径）；境外地点坐标留空待核",
+   "confidence": "medium",
+   "line": "international"
+  },
+  {
+   "id": "intl-002",
+   "title": "苏维埃社会主义共和国联盟成立",
+   "year": 1922,
+   "month": 12,
+   "day": 30,
+   "place": "莫斯科",
+   "lat": null,
+   "lng": null,
+   "summary": "俄罗斯、乌克兰、白俄罗斯、外高加索联邦等组成苏维埃社会主义共和国联盟。",
+   "source": "公开党史记载（公开出版物口径）；境外地点坐标留空待核",
+   "confidence": "high",
+   "line": "international"
+  },
+  {
+   "id": "intl-003",
+   "title": "列宁逝世",
+   "year": 1924,
+   "month": 1,
+   "day": 21,
+   "place": "莫斯科",
+   "lat": null,
+   "lng": null,
+   "summary": "列宁在莫斯科逝世，国际共产主义运动遭受重大损失。",
+   "source": "公开党史记载（公开出版物口径）；境外地点坐标留空待核",
+   "confidence": "high",
+   "line": "international"
+  },
+  {
+   "id": "intl-004",
+   "title": "共产国际第六次代表大会召开",
+   "year": 1928,
+   "month": 7,
+   "day": null,
+   "place": "莫斯科",
+   "lat": null,
+   "lng": null,
+   "summary": "共产国际第六次代表大会在莫斯科召开，讨论国际形势与纲领问题。",
+   "source": "公开党史记载（公开出版物口径）；境外地点坐标留空待核",
+   "confidence": "medium",
+   "line": "international"
+  },
+  {
+   "id": "intl-005",
+   "title": "共产国际第七次代表大会召开",
+   "year": 1935,
+   "month": 7,
+   "day": null,
+   "place": "莫斯科",
+   "lat": null,
+   "lng": null,
+   "summary": "共产国际七大在莫斯科召开，确立反法西斯统一战线的方针。",
+   "source": "公开党史记载（公开出版物口径）；境外地点坐标留空待核",
+   "confidence": "high",
+   "line": "international"
+  },
+  {
+   "id": "intl-006",
+   "title": "共产国际正式解散",
+   "year": 1943,
+   "month": 6,
+   "day": null,
+   "place": "莫斯科",
+   "lat": null,
+   "lng": null,
+   "summary": "共产国际执行委员会主席团提议解散，共产国际宣告结束。",
+   "source": "公开党史记载（公开出版物口径）；境外地点坐标留空待核",
+   "confidence": "medium",
+   "line": "international"
+  }
+ ]
+}
