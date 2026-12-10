@@ -1,5 +1,6 @@
 package io.legado.app.ui.map.sandbox
 
+import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import java.io.InputStream
@@ -144,7 +145,9 @@ object SandboxSkeleton {
         if (!obj.has("places") || !obj["places"].isJsonArray) return null
 
         val title = optString(obj, "bookTitle") ?: bookKey
-        val synthetic = obj.getAsJsonObject("identity")?.let { optBool(it, "synthetic") } ?: true
+        // identity 缺失不该让整份作废：synthetic 只影响界面是否标「示意」，默认按示意处理
+        val synthetic = runCatching { obj.getAsJsonObject("identity") }
+            .getOrNull()?.let { optBool(it, "synthetic") } ?: true
 
         var dropped = 0
         var dangling = 0
@@ -152,7 +155,7 @@ object SandboxSkeleton {
 
         // ── 地点 ──
         val places = ArrayList<LiteraturePlace>()
-        for (el in obj.getAsJsonArray("places")) {
+        for (el in safeArray(obj, "places")) {
             if (!el.isJsonObject) { dropped++; continue }
             val p = el.asJsonObject
             val id = optString(p, "id")
@@ -186,7 +189,7 @@ object SandboxSkeleton {
 
         // ── 人物 ──
         val persons = ArrayList<LiteraturePerson>()
-        for (el in obj.getAsJsonArray("persons")) {
+        for (el in safeArray(obj, "persons")) {
             if (!el.isJsonObject) { dropped++; continue }
             val p = el.asJsonObject
             val id = optString(p, "id")
@@ -211,7 +214,7 @@ object SandboxSkeleton {
 
         // ── 事件 ──
         val events = ArrayList<LiteratureEvent>()
-        for (el in obj.getAsJsonArray("events")) {
+        for (el in safeArray(obj, "events")) {
             if (!el.isJsonObject) { dropped++; continue }
             val e = el.asJsonObject
             val id = optString(e, "id")
@@ -257,6 +260,16 @@ object SandboxSkeleton {
     }
 
     // ── gson 取值小工具：gson 的 get() 遇到 null 会抛，统一走 opt* 静默兜底 ──
+
+    /**
+     * 安全取数组：整表缺失（NULL / 非数组）时返回空数组而不是抛异常。
+     * 为什么：单表缺失属于「这部书没录这部分」，应加载其余部分并计入 0，不该让整份作废回到 SeedSandbox。
+     */
+    private fun safeArray(o: JsonObject, k: String): JsonArray =
+        runCatching {
+            val e = o.get(k)
+            if (e == null || e.isJsonNull || !e.isJsonArray) JsonArray() else e.asJsonArray
+        }.getOrElse { JsonArray() }
 
     private fun optString(o: JsonObject, k: String): String? =
         runCatching { if (o.get(k).isJsonNull) null else o.get(k).asString }.getOrNull()
