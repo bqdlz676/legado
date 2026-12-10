@@ -43,7 +43,9 @@ class InkReadRecordBridgeTest {
             zone = zone,
         )
         assertEquals(weekOneMonday, updated.weekStart)
-        assertEquals(112_000L, updated.readTime)
+        // 旧落账口径（ReadBook.kt:883、ReadRecord.kt:90）：readTime 按原始毫秒累加，负时长夹 0；
+        // 1_000 + 120_000 = 121_000。周锚点复用 ReadRecordWeek.weekStartMillis（周一 00:00，半开周）。
+        assertEquals(121_000L, updated.readTime)
         assertEquals(mondayMorning, updated.lastRead)
     }
 

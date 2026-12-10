@@ -191,7 +191,9 @@ class PullBookmarkGestureTest {
         val longIndicator = source("app/src/main/res/drawable/ic_bookmark_long.xml")
         assertTrue(longIndicator.contains("android:width=\"20dp\""))
         assertTrue(longIndicator.contains("android:height=\"40dp\""))
-        assertTrue(longIndicator.contains("android:pathData=\"M4,0h12v40"))
+        // 旧图标路径基线（a9cae579d / 下线前原文一致）：竖向丝带底部带折角，
+        // 完整 pathData = M4,0h12v40l-6,-5l-6,5z。
+        assertTrue(longIndicator.contains("android:pathData=\"M4,0h12v40l-6,-5l-6,5z\""))
 
         val horizontal = source(
             "app/src/main/java/io/legado/app/ui/book/read/page/delegate/HorizontalPageDelegate.kt"

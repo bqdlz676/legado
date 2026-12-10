@@ -41,9 +41,13 @@ class InkHighlightRenderCoreTest {
     fun `页过滤排除页外区间并裁剪到页内`() {
         val hits = listOf(hit(0, 5), hit(10, 15))
         val bands = InkHighlightRenderCore.bandsForPage(hits, pageStart = 4, pageEnd = 12)
-        assertEquals(1, bands.size)
-        assertEquals(4, bands.first().startOffset)
-        assertEquals(5, bands.first().endOffset)
+        // 旧过滤口径（ContentTextView.kt:1058）：半开区间相交即保留，越界段裁剪到页内；
+        // (0,5) 裁为 [4,5)，(10,15) 裁为 [10,12)，两条均入页内渲染带。
+        assertEquals(2, bands.size)
+        assertEquals(4, bands[0].startOffset)
+        assertEquals(5, bands[0].endOffset)
+        assertEquals(10, bands[1].startOffset)
+        assertEquals(12, bands[1].endOffset)
     }
 
     @Test

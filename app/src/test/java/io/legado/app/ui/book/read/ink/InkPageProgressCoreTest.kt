@@ -23,7 +23,9 @@ class InkPageProgressCoreTest {
         assertEquals(0, InkPageProgressCore.remainMinutes(-10))
         assertEquals(1, InkPageProgressCore.remainMinutes(1))
         assertEquals(1, InkPageProgressCore.remainMinutes(399))
-        assertEquals(2, InkPageProgressCore.remainMinutes(400))
+        // 向上取整口径同 core ProgressAnnouncer.kt:77 `(n + speed - 1) / speed`：
+        // 整分钟边界不再多加一分钟，400 字 / 400 字每分 = 1 分钟；401 字才进 2 分钟。
+        assertEquals(1, InkPageProgressCore.remainMinutes(400))
         assertEquals(2, InkPageProgressCore.remainMinutes(401))
     }
 
