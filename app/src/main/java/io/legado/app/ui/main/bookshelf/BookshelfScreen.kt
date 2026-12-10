@@ -292,7 +292,11 @@ fun BookshelfScreen(
     var searchState by rememberSaveable(stateSaver = ShelfSearchStateSaver) {
         mutableStateOf(ShelfSearch.closed)
     }
-    val overlayBody = ShelfSearch.bodyOf(searchState, searchUiState)
+    // 分区推导按状态记忆：每敲一字整屏重组一次，不记忆就让 bodyOf 在每次重组重跑一遍，
+    // 面板里几十个派生分支也跟着重算（纯函数但非零成本）；key 用两个真源，语义不变。
+    val overlayBody = remember(searchState, searchUiState) {
+        ShelfSearch.bodyOf(searchState, searchUiState)
+    }
     // 浮层首次打开时挂接既有搜索 ViewModel（首建检索模型 + 历史 / 热门双路流订阅）；
     // 重复打开走 VM 的 attach 幂等分支，不重建模型、不重复订阅。关闭分支在「曾打开过」
     // 之后才释放收集：首帧关闭态不触发 detach，避免冷启空挂接后立刻被取消。
