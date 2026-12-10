@@ -1,6 +1,9 @@
 package io.legado.app.ui.map.globe.host
 
+import android.content.Intent
 import android.graphics.Paint
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -31,13 +34,21 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.card.CardTokens
 import io.legado.app.ui.map.globe.GlobeTokens
-import io.legado.app.ui.map.globe.astro.data.AnomalySourceAssetProvider
+import io.legado.app.ui.map.globe.astro.cosmo.CosmoParams
 import io.legado.app.ui.map.globe.astro.data.StarStore
 import io.legado.app.ui.map.globe.astro.data.StarStoreProvider
+import io.legado.app.ui.map.MapShellActivity
+import io.legado.app.ui.map.astro.SkyActivity
+import io.legado.app.ui.map.replay.ReplayActivity
 import io.legado.app.ui.map.globe.astro.ui.CsvSkyNameProvider
 import io.legado.app.ui.map.globe.astro.ui.SkyAttribution
 import io.legado.app.ui.map.globe.astro.ui.SkySheet
+import io.legado.app.ui.map.globe.astro.ui.YuelingSheet
+import io.legado.app.ui.map.globe.astro.ui.cosmo.CalendarPlate
+import io.legado.app.ui.map.globe.astro.ui.cosmo.GuaStrip
+import io.legado.app.ui.map.globe.astro.ui.cosmo.JieqiDial
 import io.legado.app.ui.map.globe.offline.DegradationLevel
 import io.legado.app.ui.map.globe.render.FrameSnapshot
 import kotlinx.coroutines.Dispatchers
@@ -200,6 +211,75 @@ fun GlobeScreenHost(
                     fontFamily = FontFamily.Serif,
                 ),
             )
+            // W906 闭环入口：顶栏「星图」跳转独立星空天象页（SkyActivity）。
+            BasicText(
+                text = "星图",
+                style = TextStyle(
+                    color = Color(GlobeTokens.brandGold),
+                    fontSize = 14.sp,
+                    fontFamily = FontFamily.Serif,
+                ),
+                modifier = Modifier
+                    .padding(start = 16.dp)
+                    .pointerInput(Unit) {
+                        detectTapGestures { context.startActivity(Intent(context, SkyActivity::class.java)) }
+                    },
+            )
+            // W912 闭环入口：顶栏「回放」跳转独立战役回放页（ReplayActivity）。
+            BasicText(
+                text = "回放",
+                style = TextStyle(
+                    color = Color(GlobeTokens.brandGold),
+                    fontSize = 14.sp,
+                    fontFamily = FontFamily.Serif,
+                ),
+                modifier = Modifier
+                    .padding(start = 16.dp)
+                    .pointerInput(Unit) {
+                        detectTapGestures { context.startActivity(Intent(context, ReplayActivity::class.java)) }
+                    },
+            )
+            // W938 闭环入口：顶栏「地图」跳转三模宿主（球面 / 平面 / 穿越 可切换容器）。
+            BasicText(
+                text = "地图",
+                style = TextStyle(
+                    color = Color(GlobeTokens.brandGold),
+                    fontSize = 14.sp,
+                    fontFamily = FontFamily.Serif,
+                ),
+                modifier = Modifier
+                    .padding(start = 16.dp)
+                    .pointerInput(Unit) {
+                        detectTapGestures { context.startActivity(Intent(context, MapShellActivity::class.java)) }
+                    },
+            )
+            // N-020 道相入口：顶栏新增一枚国学签（与星图 / 回放 / 地图同排；不动既有签的手势与热区）。
+            // 250ms 弹簧复用卡片基座弹簧参数（CosmoParams.SWITCH_DURATION_MS = DURATION_CARD=250，§4.7.4）；
+            // 再点回地相走 exitCosmo，快照 cosmo 归 null，图元零残留。
+            val cosmoActive = snapshot.cosmo != null
+            val cosmoTabAlpha by animateFloatAsState(
+                targetValue = if (cosmoActive) 1f else CosmoParams.ANCHOR_ALPHA_DORMANT,
+                animationSpec = spring(
+                    dampingRatio = CardTokens.cardSpringDamping,
+                    stiffness = CardTokens.cardSpringStiffness,
+                ),
+                label = "cosmoTabAlpha",
+            )
+            BasicText(
+                text = "国学",
+                style = TextStyle(
+                    color = Color(GlobeTokens.brandGold).copy(alpha = cosmoTabAlpha),
+                    fontSize = 14.sp,
+                    fontFamily = FontFamily.Serif,
+                ),
+                modifier = Modifier
+                    .padding(start = 16.dp)
+                    .pointerInput(Unit) {
+                        detectTapGestures {
+                            if (cosmoActive) host.exitCosmo() else host.enterCosmo()
+                        }
+                    },
+            )
             Spacer(Modifier.weight(1f))
             BasicText(
                 text = host.degradationLabel(snapshot.degradation),
@@ -235,6 +315,49 @@ fun GlobeScreenHost(
                 .fillMaxWidth()
                 .padding(16.dp),
         )
+
+        // 道相四挂件（N-020）：snapshot.cosmo 为 null 时四件一律不渲染（零残留，冲突 13）；
+        // 卦条左缘、历法牌底部、节气盘右下拇指区、月令卡由历法牌轻点弹出。
+        val cosmo = snapshot.cosmo
+        var yuelingOpen by remember { mutableStateOf(false) }
+        // 退出道相时月令卡开关一并回收；快照 null 后不留半张卡（跨态约束 1：返回后相位一字不差）。
+        LaunchedEffect(cosmo == null) {
+            if (cosmo == null) yuelingOpen = false
+        }
+        if (cosmo != null) {
+            GuaStrip(
+                state = cosmo,
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .padding(start = 12.dp),
+            )
+            CalendarPlate(
+                state = cosmo,
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(start = 16.dp, bottom = 150.dp)
+                    .pointerInput(cosmo.utcMillis) {
+                        detectTapGestures { yuelingOpen = true }
+                    },
+            )
+            JieqiDial(
+                state = cosmo,
+                onSnapToJieqi = { jieqi -> host.snapCosmoToJieqi(jieqi) },
+                onResetToLive = { host.resetCosmoClock() },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 16.dp, bottom = 120.dp),
+            )
+            if (yuelingOpen) {
+                YuelingSheet(
+                    state = cosmo,
+                    onDismiss = { yuelingOpen = false },
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(16.dp),
+                )
+            }
+        }
 
         // 数据署名（C 件）：右上角可见处展示 HYG v41 · CC BY-SA 4.0 四要素，既有锚色弱化。
         SkyAttribution(

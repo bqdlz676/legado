@@ -5,7 +5,7 @@ package io.legado.app.core.host.flattensettle
  * total：样本数；ready/degraded/empty/failedCount：四态分桶；flippableCount：可翻样本数；
  * averageCooledMs：非失败样本平均已冷却毫秒（整除）；maxRemainMs：非失败样本最大剩余毫秒。
  */
-data class FlattenSettleStats(
+data class FlattenSettleStatsSnapshot(
     val total: Int,
     val readyCount: Int,
     val degradedCount: Int,
@@ -22,29 +22,27 @@ data class FlattenSettleStats(
         private fun countable(model: FlattenSettleModel): Boolean =
             model.state != FlattenSettleState.Failed
 
-        /** 对 [FlattenSettleModel] 列表做四态分桶与冷却汇总。 */
-        fun summarize(models: List<FlattenSettleModel>): FlattenSettleStats {
-            var ready = 0
-            var degraded = 0
-            var empty = 0
-            var failed = 0
-            var flippable = 0
-            var cooledSum = 0L
-            var counted = 0
-            var maxRemain = 0L
-            for (model in models) {
-                when (model.state) {
-                    FlattenSettleState.Ready -> ready++
-                    FlattenSettleState.Degraded -> degraded++
-                    FlattenSettleState.Empty -> empty++
-                    FlattenSettleState.Failed -> failed++
-                }
-                if (model.flippable) flippable++
-                if (countable(model)) {
-                    cooledSum += model.cooledMs
-                    counted++
-                    if (model.remainMs > maxRemain) maxRemain = model.remainMs
-                }
+    fun summarize(models: List<FlattenSettleModel>): FlattenSettleStatsSnapshot {
+        var ready = 0
+        var degraded = 0
+        var empty = 0
+        var failed = 0
+        var flippable = 0
+        var cooledSum = 0L
+        var counted = 0
+        var maxRemain = 0L
+        for (model in models) {
+            when (model.state) {
+                FlattenSettleState.Ready -> ready++
+                FlattenSettleState.Degraded -> degraded++
+                FlattenSettleState.Empty -> empty++
+                FlattenSettleState.Failed -> failed++
+            }
+            if (model.flippable) flippable++
+            if (countable(model)) {
+                cooledSum += model.cooledMs
+                counted++
+                if (model.remainMs > maxRemain) maxRemain = model.remainMs
             }
             val average = if (counted == 0) 0L else cooledSum / counted
             return FlattenSettleStats(
@@ -58,5 +56,16 @@ data class FlattenSettleStats(
                 maxRemainMs = maxRemain,
             )
         }
+        val average = if (counted == 0) 0L else cooledSum / counted
+        return FlattenSettleStatsSnapshot(
+            total = models.size,
+            readyCount = ready,
+            degradedCount = degraded,
+            emptyCount = empty,
+            failedCount = failed,
+            flippableCount = flippable,
+            averageCooledMs = average,
+            maxRemainMs = maxRemain,
+        )
     }
 }

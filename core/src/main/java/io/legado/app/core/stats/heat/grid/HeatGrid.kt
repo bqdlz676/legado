@@ -22,7 +22,7 @@ data class DayAmount(
  * @property shape 网格尺寸（列数 / 行数 / 首周空位）
  * @property monthBoundaries 区间内逢每月首日的日期，升序；供视觉层画月份分界
  */
-data class HeatGrid(
+data class HeatGridResult(
     val cells: List<HeatCell>,
     val shape: GridShape,
     val monthBoundaries: List<DayKey>,
@@ -48,7 +48,7 @@ data class HeatGrid(
         range: DayRange,
         readings: List<DayAmount>,
         level: HeatLevel = HeatLevel.DEFAULT,
-    ): HeatGrid {
+    ): HeatGridResult {
         val byDay = LinkedHashMap<DayKey, Long>()
         for (entry in readings) {
             val clamped = if (entry.seconds < 0L) 0L else entry.seconds
@@ -71,7 +71,6 @@ data class HeatGrid(
             cells.add(HeatCell(day, row, col, tier, seconds, !recorded))
             if (day.day == 1) boundaries.add(day)
         }
-            return HeatGrid(cells, shape, boundaries)
-        }
+        return HeatGridResult(cells, shape, boundaries)
     }
 }

@@ -125,8 +125,8 @@ class ReadingandronHost {
         val disturbed = curtains < halfCouches
         val raw = (COUCHES_MAX.toFloat() - couches.toFloat()) / 11f * COUCH_WEIGHT +
             curtains.toFloat() / CURTAIN_MAX.toFloat() * CURTAIN_WEIGHT
-        val privacy = min(1f, raw).coerceIn(0f, 1f)
-        val degraded = clampedSeen || disturbed
+        val privacy = raw.coerceAtMost(1f).coerceIn(0f, 1f)
+        val degraded = clamped || disturbed
         stats = stats.copy(
             disturbCount = stats.disturbCount + if (disturbed) 1 else 0,
             settleCount = stats.settleCount + 1,

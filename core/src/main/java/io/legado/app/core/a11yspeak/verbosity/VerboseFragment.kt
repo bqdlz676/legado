@@ -1,13 +1,14 @@
 package io.legado.app.core.a11yspeak.verbosity
 
 /**
- * 待编排片段（不可变纯数据，纯 JVM，零平台依赖）。
+ * 详略编排待成文片段（不可变）。
  *
- * 为什么独立成件：详略编排只按 [role] 做过滤、规范序重排与上限截尾，文案原样透传；
- * 角色分类与文案承载分离，编排内核不改写文本，同输入两次编排逐字段一致。
+ * 为什么独立于 announce 层：本件只服务详略档位的角色过滤、规范序重排与上限截尾；
+ * 角色口径用本包的 [VerboseRole]，与 announce 层的 SpeakRole / SpeakFragment 按 FQN 隔离，
+ * 互不 import、不互相转写。
  *
- * @param role 片段角色，决定本档是否保留、重排归位与截尾优先级。
- * @param text 原文切片；编排层不做数字转写 / 标点口头化，也不裁剪文案内容。
+ * @param role 片段角色，决定其在各档位画像中是否保留、以及重排归位次序。
+ * @param text 原文切片，未做数字转写与标点口头化；空文本片段由上层口径决定是否跳过。
  */
 data class VerboseFragment(
     val role: VerboseRole,

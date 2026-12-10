@@ -129,7 +129,7 @@ class GestureswipeHost {
         }
         val dx = (last.x - first.x).toFloat()
         val dy = (last.y - first.y).toFloat()
-        val distance = sqrt(dx * dx + dy * dy)
+        val distance = Math.sqrt((dx * dx + dy * dy).toDouble()).toFloat()
         val velocity = if (distance <= 0.0F) 0.0F else distance / durationMs.toFloat()
         val direction = resolveDirection(dx, dy)
         val reachDistance = distance >= minDistancePx

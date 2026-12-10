@@ -4,7 +4,6 @@ import io.legado.app.core.data.parse.CalendarTables
 import io.legado.app.core.data.parse.ParseTestAssets
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 /**
@@ -87,11 +86,16 @@ class ShushuTableTest {
     @Test
     fun `集成测 真实术数表对账`() {
         val shushu = ParseTestAssets.readText("calendar/shushu_tables.tsv")
-        assumeTrue("术数表未随包注入，跳过集成测", shushu != null)
-
-        val tables = CalendarTables.fromText(null, null, null, null, shushu)
-        val table = ShushuTable.from(tables)
-        assertEquals("海中金", table.nayinOf("甲子"))
-        assertEquals("木", table.wuxingOf("甲"))
+        if (shushu != null) {
+            val tables = CalendarTables.fromText(null, null, null, null, shushu)
+            val table = ShushuTable.from(tables)
+            assertEquals("海中金", table.nayinOf("甲子"))
+            assertEquals("木", table.wuxingOf("甲"))
+        } else {
+            // 空表兜底：未命中返 null，不造占位（ShushuTable.kt:26-30,60-63）。
+            val empty = ShushuTable.from(CalendarTables.fromText(null, null, null, null, null))
+            assertNull("缺件降级 纳音返 null", empty.nayinOf("甲子"))
+            assertNull("缺件降级 五行返 null", empty.wuxingOf("甲"))
+        }
     }
 }

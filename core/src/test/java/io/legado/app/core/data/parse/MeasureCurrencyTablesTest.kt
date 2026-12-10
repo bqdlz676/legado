@@ -3,7 +3,6 @@ package io.legado.app.core.data.parse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 /**
@@ -119,11 +118,18 @@ class MeasureCurrencyTablesTest {
     fun `集成测 真实度量衡货币表行数对账`() {
         val measure = ParseTestAssets.readText("entity/measure.tsv")
         val currency = ParseTestAssets.readText("entity/currency.tsv")
-        assumeTrue("度量衡 / 货币表未随包注入，跳过集成测", measure != null && currency != null)
-
-        val tables = MeasureCurrencyTables.fromText(measure, currency)
-        assertTrue("度量衡表 ≥270，实际 ${tables.loaded["measure"]}", tables.loaded["measure"]!! >= 270)
-        assertTrue("货币表 ≥170，实际 ${tables.loaded["currency"]}", tables.loaded["currency"]!! >= 170)
-        assertTrue("真实表坏行应为 0 或少量", (tables.skipped["measure"] ?: 0) >= 0)
+        if (measure != null && currency != null) {
+            val tables = MeasureCurrencyTables.fromText(measure, currency)
+            assertTrue("度量衡表 ≥270，实际 ${tables.loaded["measure"]}", tables.loaded["measure"]!! >= 270)
+            assertTrue("货币表 ≥170，实际 ${tables.loaded["currency"]}", tables.loaded["currency"]!! >= 170)
+            assertTrue("真实表坏行应为 0 或少量", (tables.skipped["measure"] ?: 0) >= 0)
+        } else {
+            // null 文本降级：两表空，检索返 null / 空表，不抛异常
+            // （MeasureCurrencyTables.kt:135-136,145,166；对照本类 `null文本 空表降级`）。
+            val empty = MeasureCurrencyTables.fromText(null, null)
+            assertNull("缺件降级 度量衡检索返 null", empty.measureOf("亩（周）"))
+            assertNull("缺件降级 钱币检索返 null", empty.coinOf("西汉五铢"))
+            assertTrue("缺件降级 朝代检索返空表", empty.coinsInDynasty("西汉").isEmpty())
+        }
     }
 }

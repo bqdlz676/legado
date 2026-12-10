@@ -64,8 +64,8 @@ enum class ImportstageHostState {
 /** 事件封闭集合：调度侧只负责把外部动作翻译成事件，迁移规则收口在 Host。 */
 sealed interface ImportstageEvent {
 
-    /** 进入选文件；仅 IDLE 可接受。 */
-    data object BeginSelect : ImportstageEvent
+    /** 进入选文件；仅 IDLE 可接受；时刻缺省记 0L，与空态占位口径一致。 */
+    data class BeginSelect(val nowMs: Long = 0L) : ImportstageEvent
 
     /** 文件被接受，从 SELECT 推进到 VALIDATE。 */
     data class SelectAccepted(

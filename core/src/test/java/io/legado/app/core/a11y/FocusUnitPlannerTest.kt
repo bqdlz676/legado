@@ -1,13 +1,20 @@
 package io.legado.app.core.a11y
 
 import io.legado.app.core.a11y.focus.FocusUnitPlanner
-import io.legado.app.core.a11y.focus.FocusUnitPlanner.FocusBlock
-import io.legado.app.core.a11y.focus.FocusUnitPlanner.FocusUnitResult
-import io.legado.app.core.a11y.focus.FocusUnitPlanner.UnitGranularity
-import io.legado.app.core.a11y.focus.FocusUnitPlanner.UnitKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+
+/**
+ * 为什么要用 typealias 而不是直接 import 嵌套类：`FocusUnitPlanner` 是 object，
+ * `import io.legado.app.core.a11y.focus.FocusUnitPlanner.FocusBlock` 在 Kotlin 里解析不到该嵌套类
+ * （CI 实证：run 48015886853 的 core 单测编译报 Unresolved reference 'FocusBlock' 等 4 条）。
+ * 别名写法只在本测试文件内生效，不改生产件（生产件的嵌套结构由 plan() 的返回类型撑住）。
+ */
+private typealias FocusBlock = FocusUnitPlanner.FocusBlock
+private typealias FocusUnitResult = FocusUnitPlanner.FocusUnitResult
+private typealias UnitGranularity = FocusUnitPlanner.UnitGranularity
+private typealias UnitKind = FocusUnitPlanner.UnitKind
 
 /**
  * [FocusUnitPlanner] 页内聚焦单元规划单测（纯 JVM，只用 org.junit）。

@@ -60,6 +60,29 @@ object HighlightWire {
         )
 
     /**
+     * W911 · 同窗多组跨页切片分组核对：每条 [HighlightMatcher.Range] 各自保留合并终态，
+     * 后组结果不再覆盖先组；只核对跨 ≥2 页的组，单片组不入结果。
+     *
+     * 为什么用 Map 而不是单值：可视窗口内可能同时存在两条以上跨页高亮，批注 / 摘录路径
+     * 将来按 Range 取各自的 Merged / HasGap / Rejected 终态；单值后写覆盖会让先处理组
+     * 的终态永久丢失。消费方按 Range 查询，穷尽三分支，禁 null 兜底。
+     *
+     * @param slices 窗口内各页切片，携带所属 Range；顺序任意。
+     * @return Range → 终态映射；无跨页组时返空 Map，不返 null。
+     */
+    fun reconcileGroups(
+        slices: List<Pair<HighlightMatcher.Range, PageSlice>>
+    ): Map<HighlightMatcher.Range, CrossPageHighlightState> {
+        val groups = slices.groupBy({ it.first }, { it.second })
+        val out = LinkedHashMap<HighlightMatcher.Range, CrossPageHighlightState>()
+        for ((range, groupSlices) in groups) {
+            if (groupSlices.size < 2) continue
+            out[range] = reconcile(groupSlices)
+        }
+        return out
+    }
+
+    /**
      * 混色归约入口：把重叠图层交给混色计算器做乘性叠合与生效档归并。
      */
     fun blend(layers: List<BlendLayer>): HighlightBlendState =

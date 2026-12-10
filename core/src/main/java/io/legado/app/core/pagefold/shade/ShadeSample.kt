@@ -9,7 +9,7 @@ package io.legado.app.core.pagefold.shade
  * 〔为什么用纯数据类〕采样只是一帧明暗快照，不挂光源状态；同输入两次构造必相等，
  * 便于梯度回执回查与单测对照。
  *
- * 〔纯度承诺〕无 IO、无 clock、无随机；不 import android.*、androidx.*、java.io.*、java.time.*。
+ * 〔纯度承诺〕无 IO、无 clock、无随机；不 import android、androidx、java.io、java.time 各包。
  */
 data class ShadeSample(val u: Double, val light: Double) {
 

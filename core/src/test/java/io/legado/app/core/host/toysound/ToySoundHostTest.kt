@@ -1,0 +1,134 @@
+package io.legado.app.core.host.toysound
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** 陶哨兜底模块测试：六种落位、确定对象、归一化夹紧、幂等、空态。 */
+class ToySoundHostTest {
+
+    private val host = ToySoundHost()
+    private val stats = ToySoundStats()
+
+    @Test
+    fun `空哨体归入 EMPTY_BODY`() {
+        val result = host.resolve(SoundInput(0.0, 0.0, 0.0, 0, ""))
+        assertEquals(FallbackKind.EMPTY_BODY, result.kind)
+        assertFalse(result.valid)
+    }
+
+    @Test
+    fun `零壁厚归入 ZERO_WALL`() {
+        val result = host.resolve(SoundInput(60.0, 0.0, 12.0, 4, "哨"))
+        assertEquals(FallbackKind.ZERO_WALL, result.kind)
+    }
+
+    @Test
+    fun `负容积归入 NEGATIVE_VOLUME`() {
+        val result = host.resolve(SoundInput(-5.0, 2.0, 12.0, 4, "哨"))
+        assertEquals(FallbackKind.NEGATIVE_VOLUME, result.kind)
+    }
+
+    @Test
+    fun `全 NaN 归入 ALL_NAN`() {
+        val result = host.resolve(SoundInput(Double.NaN, Double.NaN, Double.NaN, 4, "哨"))
+        assertEquals(FallbackKind.ALL_NAN, result.kind)
+    }
+
+    @Test
+    fun `超上限归入 HUGE`() {
+        val result = host.resolve(SoundInput(9000.0, 2.0, 12.0, 4, "哨"))
+        assertEquals(FallbackKind.HUGE, result.kind)
+    }
+
+    @Test
+    fun `低于下限归入 TINY`() {
+        val result = host.resolve(SoundInput(0.2, 2.0, 12.0, 4, "哨"))
+        assertEquals(FallbackKind.TINY, result.kind)
+    }
+
+    @Test
+    fun `区间内参数走正常估计`() {
+        val result = host.resolve(SoundInput(60.0, 2.5, 12.0, 5, "哨"))
+        assertEquals(FallbackKind.NORMAL, result.kind)
+        assertTrue(result.valid)
+        assertTrue(result.baseFreqHz > 0.0)
+    }
+
+    @Test
+    fun `兜底结果消息非空`() {
+        val result = host.resolve(SoundInput(-1.0, 0.0, 0.0, 0, ""))
+        assertTrue(result.message.isNotBlank())
+    }
+
+    @Test
+    fun `异常件数值缺省落零`() {
+        val result = host.huge()
+        assertEquals(0.0, result.baseFreqHz, 1e-9)
+        assertEquals(0, result.holeCount)
+        assertEquals(0.0, result.clayMassGrams, 1e-9)
+    }
+
+    @Test
+    fun `极巨件归一化值夹紧到上限`() {
+        val result = host.huge()
+        assertEquals(SoundBounds.VOLUME_MAX_CM3, result.normalizedVolumeCm3, 1e-9)
+        assertEquals(SoundBounds.WALL_MAX_MM, result.normalizedWallMm, 1e-9)
+        assertEquals(SoundBounds.MOUTH_MAX_MM2, result.normalizedMouthMm2, 1e-9)
+    }
+
+    @Test
+    fun `极微件归一化值夹紧到下限`() {
+        val result = host.tiny()
+        assertEquals(SoundBounds.VOLUME_MIN_CM3, result.normalizedVolumeCm3, 1e-9)
+        assertEquals(SoundBounds.WALL_MIN_MM, result.normalizedWallMm, 1e-9)
+        assertEquals(SoundBounds.MOUTH_MIN_MM2, result.normalizedMouthMm2, 1e-9)
+    }
+
+    @Test
+    fun `同一入参两次解析一致（幂等）`() {
+        val input = SoundInput(60.0, 2.5, 12.0, 5, "哨")
+        val first = host.resolve(input)
+        val second = host.resolve(input)
+        assertEquals(first.kind, second.kind)
+        assertEquals(first.baseFreqHz, second.baseFreqHz, 1e-9)
+    }
+
+    @Test
+    fun `计票表七类槽位齐全`() {
+        val results = host.resolveAll(
+            listOf(
+                SoundInput(0.0, 0.0, 0.0, 0, ""),
+                SoundInput(60.0, 2.5, 12.0, 5, "哨")
+            )
+        )
+        val tally = stats.tally(results)
+        assertEquals(7, tally.counts.size)
+        assertTrue(tally.counts.containsKey(FallbackKind.NORMAL))
+        assertTrue(tally.counts.containsKey(FallbackKind.EMPTY_BODY))
+    }
+
+    @Test
+    fun `正常件占比计算正确`() {
+        val results = host.resolveAll(
+            listOf(
+                SoundInput(60.0, 2.5, 12.0, 5, "哨"),
+                SoundInput(-1.0, 1.0, 1.0, 0, "哨")
+            )
+        )
+        assertEquals(0.5, stats.normalFraction(results), 1e-9)
+    }
+
+    @Test
+    fun `空批次计票不除零`() {
+        val tally = stats.tally(emptyList())
+        assertEquals(0, tally.total)
+        assertEquals(0.0, stats.normalFraction(emptyList()), 1e-9)
+    }
+
+    @Test
+    fun `非有限值夹紧回下限`() {
+        assertEquals(SoundBounds.WALL_MIN_MM, host.clampValue(Double.NaN, SoundBounds.WALL_MIN_MM, SoundBounds.WALL_MAX_MM), 1e-9)
+    }
+}

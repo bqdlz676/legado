@@ -89,12 +89,11 @@ class RelicmergeHost {
     fun state(): RelicmergeState = state
 
     /** 当前宿主显式状态。 */
-    fun stage(): RelicmergeStage = when (state) {
-        is RelicmergeState.Ready -> RelicmergeStage.Ready
-        is RelicmergeState.Degraded -> RelicmergeStage.Degraded
-        is RelicmergeState.Empty -> RelicmergeStage.Empty
-        is RelicmergeState.Failed -> RelicmergeStage.Failed
-    }
+    fun stage(): RelicmergeStage =
+        if (state is RelicmergeState.Ready) RelicmergeStage.Ready
+        else if (state is RelicmergeState.Degraded) RelicmergeStage.Degraded
+        else if (state is RelicmergeState.Empty) RelicmergeStage.Empty
+        else RelicmergeStage.Failed
 
     /** 当前累计统计只读快照。 */
     fun stats(): RelicmergeStats = stats
@@ -117,7 +116,7 @@ class RelicmergeHost {
 
     private fun normalize(raw: String): String {
         val variant = variantOnly(raw)
-        return variant.trim { it in MODIFIER_CHARS }
+        return variant.trim(*MODIFIER_CHARS.toCharArray())
     }
 
     private fun variantOnly(raw: String): String = raw.map { VARIANT_MAP[it] ?: it }.joinToString("")

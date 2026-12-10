@@ -24,6 +24,12 @@ import io.legado.app.core.host.htheme.ThemeResult
  * - 无有效正文段落走 [PlanResult.EmptyChapter]，不生成页表；
  * - 预设 / 主题 / 高亮宿主的 Empty / Failed 仍把原始快照带回，供壳层引导处置，本件不抛异常；
  * - 容量折算为 0 时按最小容量 1 兜底切页，避免除零与空转，缩字号标记由预设快照承载。
+ *
+ * 〔与 [HorizontalPaginationBudget] 的分工边界〕本件是产品入口，只吃 app 侧轻量入参
+ * （标题 + 段落字符串 + 预设 / 主题 / 高亮快照），出 PlanPage 页表，由 ReadView 回绑渲染；
+ * Budget 是预算演算器，吃完整版心规格与图文块序列，出插图绕排 / 挤压 / 不可解的细粒度决策。
+ * 本件不处理插图绕排、不做挤压降级；两者类型互不复用，单向依赖为零，改一处不会牵连另一处。
+ * 若产品需要图文混排分页，改法是让本件委托 Budget，而不是在 Budget 里再长一条 app 入参分支。
  */
 object HorizontalPaginationPlan {
 

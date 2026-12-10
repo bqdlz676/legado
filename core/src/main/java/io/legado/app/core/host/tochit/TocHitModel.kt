@@ -29,14 +29,17 @@ data class HitState(
 
 /** 事件封闭集合：迁移规则收口在 [TocHitHost]。 */
 sealed interface HitEvent {
+    /** 事件时刻戳；各子事件统一携带，便于宿主累计 lastEventMs。 */
+    val nowMs: Long
+
     /** 装载目录条目序列；nowMs 为调用方传入的事件时刻。 */
-    data class SetEntries(val entries: List<TocHitEntry>, val nowMs: Long = 0L) : HitEvent
+    data class SetEntries(val entries: List<TocHitEntry>, override val nowMs: Long = 0L) : HitEvent
 
     /** 按可见行下标点选反查。 */
-    data class Pick(val rowIndex: Int, val nowMs: Long = 0L) : HitEvent
+    data class Pick(val rowIndex: Int, override val nowMs: Long = 0L) : HitEvent
 
     /** 目录数据缺失 / 无法装载，落 Failed。 */
-    data class DataMissing(val reason: String, val nowMs: Long = 0L) : HitEvent
+    data class DataMissing(val reason: String, override val nowMs: Long = 0L) : HitEvent
 }
 
 /** 本包内收口标记。[PLAIN] 常规；[CLAMPED] 下标被钳制；[INVALID] 行下标越界；[DEGRADED] 数据被降级处置。 */

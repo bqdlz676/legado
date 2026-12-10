@@ -35,7 +35,7 @@ object RepairPick {
         return when (kind) {
             AnomalyKind.CHAPTER_BACKWARD -> {
                 val chapterDrop = previous.chapter - (current?.chapter ?: previous.chapter)
-                return when {
+                when {
                     chapterDrop > threshold.regressChapterLag ->
                         PickResult(
                             RepairOption.KEEP_OLD,
@@ -59,7 +59,7 @@ object RepairPick {
 
             AnomalyKind.INDEX_OUT_OF_RANGE -> {
                 val oldValid = RepairGuard.isValid(previous, maxChapter = previous.totalChapters)
-                return if (oldValid) {
+                if (oldValid) {
                     PickResult(RepairOption.KEEP_OLD, true, "新记录下标越界，旧进度仍有效，保留旧进度")
                 } else {
                     PickResult(RepairOption.KEEP_OLD, false, "新旧两侧进度均不可信，挑不出修复档位，保持不动待人工核对")

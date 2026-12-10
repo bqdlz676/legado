@@ -5,7 +5,6 @@ import io.legado.app.core.data.parse.ParseTestAssets
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 import java.time.LocalDate
 
@@ -68,11 +67,21 @@ class LunarPhaseTest {
     @Test
     fun `集成测 真实朔望表就近对账`() {
         val moons = ParseTestAssets.readText("calendar/new_moons.tsv")
-        assumeTrue("朔望表未随包注入，跳过集成测", moons != null)
-
-        val tables = CalendarTables.fromText(null, null, null, moons, null)
-        val phase = LunarPhaseCalendar.from(tables).phaseAt(LocalDate.of(2024, 6, 15))
-        assertTrue("真实表任意日最近朔应非空", phase.nearestNewMoon != null)
-        assertTrue("序号应在在册集内", (phase.ageDays ?: 0.0) >= 0.0)
+        if (moons != null) {
+            val tables = CalendarTables.fromText(null, null, null, moons, null)
+            val phase = LunarPhaseCalendar.from(tables).phaseAt(LocalDate.of(2024, 6, 15))
+            assertTrue("真实表任意日最近朔应非空", phase.nearestNewMoon != null)
+            assertTrue("序号应在在册集内", (phase.ageDays ?: 0.0) >= 0.0)
+        } else {
+            // 空表降级：无有效朔时各字段 null、序号 null，不按平均朔望月硬推
+            // （LunarPhase.kt:51-53,83；对照本类 `空表 月相字段返null`）。
+            val empty = CalendarTables.fromText(null, null, null, null, null)
+            val phase = LunarPhaseCalendar.from(empty).phaseAt(LocalDate.of(2024, 6, 15))
+            assertNull(phase.nearestNewMoon)
+            assertNull(phase.ageDays)
+            assertNull(phase.phaseName)
+            assertNull(phase.brightness)
+            assertNull(LunarPhaseCalendar.from(empty).lunationOf(LocalDate.of(2024, 6, 15)))
+        }
     }
 }

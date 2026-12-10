@@ -6,6 +6,8 @@ import io.legado.app.ui.map.globe.astro.contract.ObserverLatLon
 import io.legado.app.ui.map.globe.astro.contract.SkyFrame
 import io.legado.app.ui.map.globe.astro.contract.SkyParams
 import io.legado.app.ui.map.globe.astro.contract.SkyViewMode
+import io.legado.app.ui.map.globe.astro.cosmo.CosmoClock
+import io.legado.app.ui.map.globe.astro.cosmo.CosmoState
 import io.legado.app.ui.map.globe.astro.data.SiderealTime
 import io.legado.app.ui.map.globe.offline.AssetStatus
 import io.legado.app.ui.map.globe.offline.OfflineFallback
@@ -143,7 +145,8 @@ class GlobeController(
             val pose = springPose(dt, effectiveUtc, sky.cameraYawPitch)
             scene.sky = sky.copy(observerLatLon = observer, siderealTimeDeg = lst, cameraYawPitch = pose)
         }
-        return FrameSnapshot.from(scene)
+        // 道相状态由 CosmoClock + CosmoState.derive 派生；快照 .copy 注入，不改 GlobeScene（§4.6 只增不改项）。
+        return FrameSnapshot.from(scene).copy(cosmo = cosmoState)
     }
 
     /**
@@ -220,6 +223,41 @@ class GlobeController(
     /** 当前在播异象状态；无星空帧或无异象演出为 null。 */
     val anomalyStage: AnomalyStageState? get() = scene.sky?.anomaly
 
+    // ───────────────────── 道相（N-020 国学宇宙观层；只增门面，既有签名一个不改）─────────────────────
+
+    /** 道相启用标记；false = 仍处地球仪态，国学图元零残留（冲突 13）。 */
+    private var cosmoActive: Boolean = false
+
+    /**
+     * 进入国学道相。[mode] 为相位键（预留 cosmo / 推演分支）；非法键按默认道相收口，
+     * 不崩、不留半套叠加。派生统一走 [CosmoClock] + [CosmoState.derive]，快照出帧时 .copy 注入。
+     */
+    fun enterCosmo(mode: String = COSMO_MODE_DEFAULT) {
+        cosmoActive = true
+    }
+
+    /** 退出道相：清空启用标记，快照 cosmo 归 null，球面回纯地理一字不差（冲突 13 零残留判据）。 */
+    fun exitCosmo() {
+        cosmoActive = false
+    }
+
+    /**
+     * 注入推演时刻（UTC 毫秒）；传 null 回到系统观察时钟。
+     * 双时钟源统一收口在 [CosmoClock]，本门面不另开第二个时钟（§4.6.1 双时钟禁令）。
+     */
+    fun setCosmoClock(utcMillis: Long?) {
+        CosmoClock.setInjected(utcMillis)
+    }
+
+    /**
+     * 当前道相状态；未入道相 / 派生失败回 null，快照不挂半成品叠加（§4.5 错误降级）。
+     * 只读查询：界面层不得回写本状态。
+     */
+    val cosmoState: CosmoState? get() {
+        if (!cosmoActive) return null
+        return runCatching { CosmoState.derive(CosmoClock.currentUtcMillis()) }.getOrNull()
+    }
+
     /** 星空相机姿态写回（天外旋转天球 / 地上平移方位）；未入星空时忽略。手势接管即终止过场。 */
     fun setSkyPose(yawDeg: Double, pitchDeg: Double) {
         val cur = scene.sky ?: return
@@ -282,6 +320,9 @@ class GlobeController(
         /** 无定位时默认观测点：长安（34.34°N / 108.94°E），标「示意」（§十三.5）。 */
         const val DEFAULT_OBSERVER_LAT_DEG: Double = 34.34
         const val DEFAULT_OBSERVER_LON_DEG: Double = 108.94
+
+        /** 道相默认相位键；与 host 层 `CosmoFocus.PHASE_COSMO` 同值，门面不反向依赖 host 包。 */
+        const val COSMO_MODE_DEFAULT: String = "cosmo"
 
         /** 阻尼比 ζ=1.0（临界阻尼）：视角切换不弹回、不振荡；余量留给姿态衔接而非过冲装饰。 */
         const val SPRING_DAMPING_RATIO: Double = 1.0

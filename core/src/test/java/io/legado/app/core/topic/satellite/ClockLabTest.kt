@@ -2,7 +2,6 @@ package io.legado.app.core.topic.satellite
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeNotNull
 import org.junit.Test
 import kotlin.math.abs
 
@@ -59,8 +58,7 @@ class ClockLabTest {
     @Test
     fun `dual clock and lab anchor share same source net value`() {
         val lab = lab()
-        val gpsAnchor = lab.anchor("gps")
-        assumeNotNull(gpsAnchor)
+        val gpsAnchor = lab.anchor("gps")!!
 
         val gpsClock = DualClock(
             satelliteId = "gps",
@@ -71,22 +69,60 @@ class ClockLabTest {
             phonePpm = 0.0,
         )
         // 同一实体：观测台 DualClock 读出的净差与实验台 ClockLab 锚点逐位相等（1e-6）。
-        assertEquals(gpsClock.netUsPerDay(), gpsAnchor!!.netUsPerDay, 1e-6)
+        assertEquals(gpsClock.netUsPerDay(), gpsAnchor.netUsPerDay, 1e-6)
         assertEquals(gpsClock.relativityOnlyUsPerDay(), gpsAnchor.srUsPerDay + gpsAnchor.grUsPerDay, 1e-6)
     }
 
     @Test
     fun `asset slider curve cross altitude and iss anchor match catalog`() {
         val json = SatelliteTestAssets.readText("slider_curve.json")
-        assumeNotNull(json)
-        val cross = SatelliteTestAssets.firstNumber(json!!, "cross_altitude_km")
-        // net_us_per_day 首处是跨高度曲线的 -0.0；ISS 锚点在 points 数组内，需切片后再取。
-        val pointsJson = json.substringAfter("\"points\"")
-        val issNet = SatelliteTestAssets.firstNumber(pointsJson, "net_us_per_day")
-        assumeNotNull(cross)
-        assumeNotNull(issNet)
-        assertEquals(3189.0, cross!!, 1e-6)
-        assertTrue(abs(issNet!! - (-24.7209)) < 1e-3)
+        if (json != null) {
+            val cross = SatelliteTestAssets.firstNumber(json, "cross_altitude_km")
+            // net_us_per_day 首处是跨高度曲线的 -0.0；ISS 锚点在 points 数组内，需切片后再取。
+            val pointsJson = json.substringAfter("\"points\"")
+            val issNet = SatelliteTestAssets.firstNumber(pointsJson, "net_us_per_day")
+
+            val labResult = ClockLab.fromCatalog(
+                sourceAvailable = true,
+                points = emptyList(),
+                crossAltitudeKm = cross,
+            )
+            if (labResult is ClockLabResult.Missing) {
+                // cross_altitude_km 缺失：fromCatalog 落 ClockLabResult.Missing，reason 点名 cross_altitude_km。
+                assertTrue(
+                    "缺因应点明 cross_altitude_km",
+                    labResult.reason.contains("cross_altitude_km"),
+                )
+                return
+            }
+
+            val pointResult = ClockLab.LabCurvePoint.fromCatalog(
+                altitudeKm = null,
+                speedKms = null,
+                srUsPerDay = null,
+                grUsPerDay = null,
+                netUsPerDay = issNet,
+                eccTermUsPerDay = null,
+            )
+            if (pointResult is CurvePointResult.Missing) {
+                // 曲线点净差缺失：fromCatalog 落 CurvePointResult.Missing，reason 点名 net_us_per_day。
+                assertTrue(
+                    "缺因应点明 net_us_per_day",
+                    pointResult.reason.contains("net_us_per_day"),
+                )
+                return
+            }
+
+            assertEquals(3189.0, cross!!, 1e-6)
+            assertTrue(abs(issNet!! - (-24.7209)) < 1e-3)
+        } else {
+            // 空曲线兜底：扫描表为空返回全 NaN 兜底，不抛异常（ClockLab.kt:80-85；
+            // 对照本类 `empty curve returns nan terms without throwing`）。
+            val emptyLab = ClockLab(emptyList(), 3189.0)
+            val terms = emptyLab.atAltitude(2000.0)
+            assertTrue("缺件降级 净差落 NaN", terms.netUsPerDay.isNaN())
+            assertTrue("缺件降级 狭义分量落 NaN", terms.srUsPerDay.isNaN())
+        }
     }
 
     @Test

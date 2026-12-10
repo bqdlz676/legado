@@ -2,6 +2,7 @@ package io.legado.app.ui.map.globe.render
 
 import io.legado.app.ui.map.globe.data.SeedAtlas
 import io.legado.app.ui.map.globe.astro.contract.SkyFrame
+import io.legado.app.ui.map.globe.astro.cosmo.CosmoState
 import io.legado.app.ui.map.globe.math.Vec3
 import io.legado.app.ui.map.globe.mesh.LodLevel
 import io.legado.app.ui.map.globe.offline.DegradationLevel
@@ -48,6 +49,8 @@ data class FrameSnapshot(
     val powerLayer: PowerLayer,
     val fallbackResolutions: List<OfflineFallback.Resolution>,
     val sky: SkyFrame? = null,
+    /** 道相国学帧状态（N-020）；null = 未入道相，国学图元零残留（冲突 13）。只增字段，既有字段顺序与默认值不动。 */
+    val cosmo: CosmoState? = null,
 ) {
 
     companion object {

@@ -1,0 +1,97 @@
+package io.legado.app.core.host.shelfmeniscus8
+
+import kotlin.math.round
+
+/**
+ * 跨距闭区间命中率宿主：纯 JVM 纯函数式状态机，无时钟、无随机、无平台类型。
+ *
+ * 判据口径：读数落在 [6, 14]（含两端）记命中，否则记不命中；
+ * 命中段与不命中段各自连续累加，另一侧连续段归零。
+ * ratioMilli = round(10000.0 * inBandCount / 总数)，总数为 0 时取 0；
+ * scoreMilli 直接等于 ratioMilli。越界入参钳到域内并计 spanClampCount，不算命中。
+ */
+class SpanBandRatioHost {
+
+    private var model: SpanBandRatioModel = SpanBandRatioModel()
+    private val stats: SpanBandRatioStats = SpanBandRatioStats()
+
+    /** 对外只读快照；键序固定为命中数、不命中数、千分比、命中连续段、不命中连续段、得分。 */
+    fun snapshot(): Map<String, Int> = mapOf(
+        "inBandCount" to stats.inBandCount,
+        "outCount" to stats.outCount,
+        "ratioMilli" to ratioMilli(),
+        "streakIn" to stats.streakIn,
+        "streakOut" to stats.streakOut,
+        "scoreMilli" to scoreMilli(),
+    )
+
+    /** 累计统计只读快照。 */
+    fun statsSnapshot(): Map<String, Int> = mapOf(
+        "eventTotal" to stats.eventTotal,
+        "spanClampCount" to stats.spanClampCount,
+    )
+
+    /** 当前不可变状态。 */
+    fun state(): SpanBandRatioModel = model
+
+    /** 投递一个事件；eventTotal 先记，再按事件类型迁移。 */
+    fun dispatch(event: SpanBandRatioEvent) {
+        stats.eventTotal++
+        when (event) {
+            is SpanBandRatioEvent.Push -> onPush(event.v)
+            SpanBandRatioEvent.Reset -> onReset()
+        }
+    }
+
+    private fun onPush(raw: Int) {
+        val newSpan = raw.coerceIn(SPAN_MIN, SPAN_MAX)
+        val clamped = newSpan != raw
+        if (clamped) {
+            // 守卫：越界值钳制后不算命中，按不命中入账，连续段记到 streakOut。
+            stats.spanClampCount++
+            stats.outCount++
+            stats.streakOut++
+            stats.streakIn = 0
+            model = model.copy(span = newSpan)
+            return
+        }
+        if (newSpan >= BAND_MIN && newSpan <= BAND_MAX) {
+            stats.inBandCount++
+            stats.streakIn++
+            stats.streakOut = 0
+        } else {
+            stats.outCount++
+            stats.streakOut++
+            stats.streakIn = 0
+        }
+        model = model.copy(span = newSpan)
+    }
+
+    private fun onReset() {
+        stats.inBandCount = 0
+        stats.outCount = 0
+        stats.streakIn = 0
+        stats.streakOut = 0
+        model = SpanBandRatioModel()
+    }
+
+    private fun ratioMilli(): Int {
+        val total = stats.inBandCount + stats.outCount
+        if (total == 0) {
+            return 0
+        }
+        return round(10000.0 * stats.inBandCount / total).toInt()
+    }
+
+    private fun scoreMilli(): Int = ratioMilli()
+
+    companion object {
+        /** 空基线宿主。 */
+        val Empty = SpanBandRatioHost()
+    }
+
+    private val SPAN_MIN: Int = 0
+    private val SPAN_MAX: Int = 20
+    private val BAND_MIN: Int = 6
+    private val BAND_MAX: Int = 14
+}

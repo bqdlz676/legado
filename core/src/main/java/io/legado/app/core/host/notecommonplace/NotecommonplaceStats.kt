@@ -37,7 +37,6 @@ class NotecommonplaceStatsRecorder {
     private var survivors = 0L
 
     fun recordEvent() {
-        events += 1L
     }
 
     fun recordIngested() {

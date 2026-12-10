@@ -64,6 +64,43 @@ data class DualClock(
                 recordedNetUsPerDay = 0.0,
                 phonePpm = phonePpm,
             )
+
+        /**
+         * 目录条目装配工厂（新增兜底入口，构造器签名不变）：
+         *
+         * - [sourceAvailable] = false → [DualClockResult.Missing]：目录文件不可读
+         *   （接线层 readText 返 null）；适用条件：satellites.json 缺件。
+         * - [recordedNetUsPerDay] = null → [Missing]：net_us_per_day 缺失；净差是自洽
+         *   核对的基准量，缺它不能合成可判定的双钟条目。
+         * - sr / gr / ecc 分量缺失按既定默认 0.0：0.0 表示"样例未给该分量"，不代表物理
+         *   分量为零；[phonePpm] 缺失默认 0.0，即不模拟器件漂移。
+         */
+        fun fromCatalog(
+            sourceAvailable: Boolean,
+            satelliteId: String,
+            srUsPerDay: Double?,
+            grUsPerDay: Double?,
+            eccTermUsPerDay: Double?,
+            recordedNetUsPerDay: Double?,
+            phonePpm: Double?,
+        ): DualClockResult {
+            if (!sourceAvailable) {
+                return DualClockResult.Missing("目录文件 satellites.json 不可读（文件缺失或读取失败）")
+            }
+            if (recordedNetUsPerDay == null) {
+                return DualClockResult.Missing("条目字段 net_us_per_day 缺失或非数值")
+            }
+            return DualClockResult.Complete(
+                DualClock(
+                    satelliteId = satelliteId,
+                    srUsPerDay = srUsPerDay ?: 0.0,
+                    grUsPerDay = grUsPerDay ?: 0.0,
+                    eccTermUsPerDay = eccTermUsPerDay ?: 0.0,
+                    recordedNetUsPerDay = recordedNetUsPerDay,
+                    phonePpm = phonePpm ?: 0.0,
+                ),
+            )
+        }
     }
 
     /**
@@ -100,4 +137,17 @@ data class DualClock(
     }
 
     private fun max(a: Double, b: Double): Double = if (a > b) a else b
+}
+
+/**
+ * 双钟目录条目装配结论 sealed：分量齐全给 [Complete]；目录不可读或记录净差缺失
+ * 给 [Missing]。纯函数——不读盘、不取时钟；字段值由接线层解析后以可空参数传入，
+ * 缺件分支供测试显式断言，不再 assumeNotNull 跳过。
+ */
+sealed class DualClockResult {
+    /** 条目齐全：可做相对论自洽核对。 */
+    data class Complete(val clock: DualClock) : DualClockResult()
+
+    /** 缺件：目录不可用或基准净差缺失；[reason] 为可读缺因。 */
+    data class Missing(val reason: String) : DualClockResult()
 }

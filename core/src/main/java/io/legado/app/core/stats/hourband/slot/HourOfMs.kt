@@ -41,9 +41,12 @@ object HourOfMs {
             0
         }
         val localMs = ms + offset.toLong() * 1000L
-        // floorMod 对负毫秒取正余数，早年份同样能落进 0..23 格
-        val hour = Math.floorMod(localMs, DAY_MS) / HOUR_MS
+        // 取正余数：负毫秒同样能落进 0..23 格，早年份不出现负小时。
+        val hour = floorMod(localMs, DAY_MS) / HOUR_MS
         val day = DayFromMs.dayOf(ms, offsetSeconds)
         return Local(hour.toInt(), day)
     }
+
+    /** 对正除数取非负余数；纯算术实现，不依赖平台取模规则。 */
+    private fun floorMod(a: Long, b: Long): Long = ((a % b) + b) % b
 }

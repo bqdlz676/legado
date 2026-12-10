@@ -63,6 +63,9 @@ enum class BlankMark {
     /** 空态记录被清空。 */
     CLEARED,
 
+    /** 条目未通过校验被拒收；计入 rejectedCount，区别于非法入参。 */
+    REJECTED,
+
     /** 时间戳为负，状态机进 Failed。 */
     INVALID,
 }

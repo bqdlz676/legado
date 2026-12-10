@@ -2,7 +2,6 @@ package io.legado.app.core.data.parse
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 /**
@@ -91,9 +90,16 @@ class AncientCoordsTest {
     @Test
     fun `集成测 真实古地名坐标表行数对账`() {
         val text = ParseTestAssets.readText("map/ancient/ancient_coords.tsv")
-        assumeTrue("古地名坐标表未随包注入，跳过集成测", text != null)
-        val coords = AncientCoords.fromText(text)
-        assertTrue("坐标表 ≥10515，实际 ${coords.loaded["ancient_coords"]}", coords.loaded["ancient_coords"]!! >= 10515)
-        assertTrue("真实表至少能就近出点", coords.nearest(110.0, 30.0, 500.0).isNotEmpty())
+        if (text != null) {
+            val coords = AncientCoords.fromText(text)
+            assertTrue("坐标表 ≥10515，实际 ${coords.loaded["ancient_coords"]}", coords.loaded["ancient_coords"]!! >= 10515)
+            assertTrue("真实表至少能就近出点", coords.nearest(110.0, 30.0, 500.0).isNotEmpty())
+        } else {
+            // null 文本降级：空表，检索返空表，不抛异常（AncientCoords.kt:125-126,133；
+            // 对照本类 `null文本 空表降级`）。
+            val empty = AncientCoords.fromText(null)
+            assertTrue("缺件降级 地名检索返空表", empty.coordOf("万年县").isEmpty())
+            assertTrue("缺件降级 就近检索返空表", empty.nearest(117.0, 28.7, 50.0).isEmpty())
+        }
     }
 }

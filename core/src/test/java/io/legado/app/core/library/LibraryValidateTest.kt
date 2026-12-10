@@ -4,6 +4,8 @@ import io.legado.app.core.library.model.BookMeta
 import io.legado.app.core.library.model.BookSourceRef
 import io.legado.app.core.library.model.BookStatus
 import io.legado.app.core.library.model.ChapterMeta
+import io.legado.app.core.library.validate.detectBroken
+import io.legado.app.core.library.validate.findDuplicates
 import io.legado.app.core.library.validate.SourceVerdict
 import io.legado.app.core.library.validate.detectBroken
 import io.legado.app.core.library.validate.findDuplicates

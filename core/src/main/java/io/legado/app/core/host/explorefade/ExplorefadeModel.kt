@@ -33,6 +33,7 @@ enum class FadeReason {
  * @property progress 淡入进度 0..1000。
  * @property stillPlaceholder 是否仍占骨架位（未收满即占位）。
  * @property phaseCode 阶段码：0 未到起点；1 动画中；2 已收满。
+ * @property note 兜底说明：正常帧为空串，非法帧写清哪一项入参不成立，供壳层日志与提示取用。
  */
 data class FadeResolution(
     val reason: FadeReason,
@@ -48,6 +49,7 @@ data class FadeResolution(
     val progress: Int,
     val stillPlaceholder: Boolean,
     val phaseCode: Int,
+    val note: String = "",
 )
 
 /** 事件封闭集合：壳层发动作，淡入规则收口在 [ExplorefadeHost]。 */

@@ -38,8 +38,7 @@ class BmkfileHost {
         private set
 
     /** 最近一次事件处置标记。 */
-    var lastMark: BmkfileMark = BmkfileMark.PLAIN
-        private set
+    private var lastMark: BmkfileMark = BmkfileMark.PLAIN
 
     /** 最近一次可读提示码（无则空串，不做 null 兜底）。 */
     var lastHint: String = ""

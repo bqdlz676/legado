@@ -1,0 +1,1836 @@
+core/a11y	ReadingFocusOrder.kt	阅读页无障碍朗读焦点顺序与语义角色规划内核（纯 JVM、确定性规则；零平台依赖、零时钟、零网络）。
+core/a11y/deepen/focus	FocusChain.kt	链上一项（不可变）：规划后已按阅读序档位 + 视觉坐标排定，`seq` 自 0 递增。
+core/a11y/deepen/speak	SpeakAssembler.kt	朗读文本拼装纯计算内核：标题 + 正文 + 状态三段合成播报文本；缺项跳过不留空字，
+core/a11y/deepen/touch	TouchReport.kt	单项校验结论封闭集合：达标 / 过小需扩大 / 非法输入，三态互斥，禁 `null`。
+core/a11y/describe	FragmentDescriber.kt	阅读片段语义描述合成内核：把标题、正文行、注音、夹批等分散排版片段合成为一句可直接朗读的文本。
+core/a11y/focus	FocusUnitPlanner.kt	页内可聚焦单元规划内核：把一页排版内容切成有序、可定位、带朗读标签的聚焦单元清单。
+core/a11y/guard	ReadabilityGuard.kt	字号 / 行距 / 配色可读性守卫：按 WCAG 相对亮度算前后景对比度，不达标时给替代前景色建议。
+core/a11y/preference	A11yPreferenceSnapshot.kt	无障碍偏好不可变快照：朗读、大字、高对比、减少动效四个开关的纯数据模型，供宿主读取。
+core/a11y/speech	ProgressAnnouncer.kt	朗读进度播报文本生成内核：给定当前单元序、单元总数与剩余字数，产出「第 X 段，共 Y 段，还剩 Z 分钟」播报句。
+core/a11yspeak/announce	AnnounceAssembler.kt	朗读文案拼装纯计算内核：片段归一化 → 数字转写 → 标点口头化 → 带前缀成文。
+core/a11yspeak/focusorder	AnchorReturn.kt	跳转锚点回跳纯计算件：从链接 / 注释跳走前记住原位，返回时落回原锚点。
+core/a11yspeak/verbosity	LevelProfile.kt	可播报片段角色：与详略档位画像表配合，决定某角色在该档是否成文。
+core/annotate	AnchorRelocator.kt	书文本变更后批注锚点的重定位纯规则内核（纯 JVM，零平台依赖，可在纯 JVM 下单测）。
+core/annotate/ranges/clip	ClipReport.kt	全被覆盖留痕条目：旧高亮段被新高亮完整覆盖，原值 + 原因保留备查。
+core/annotate/ranges/merge	MergePolicy.kt	区间合并口径策略（不可变纯数据）。
+core/annotate/ranges/palette	HighlightKind.kt	高亮类型语义常量（色阶选择键，不是颜色值）。
+core/annotfold/foldmark	BadgeAggregator.kt	徽标聚合产出：页级徽标清单 + 统计留痕。
+core/annotfold/rangespan	FoldSpan.kt	折叠区间：半开 [start, end) 字位段（不可变纯数据）。
+core/annotfold/summary	FoldSummary.kt	摘要来源口径：标明折叠处摘要文本是哪条路径产出，供上层回显与对账。
+core/anomaly	AnomalyDirector.kt	天文学异象「演出编排（时间轴关键帧）与结束复位」纯 JVM 内核件（W253）。
+core/articlediff/align	AlignPair.kt	对齐结果单条：两侧段落按 LCS 配成一对，或某侧独有的一条。
+core/articlediff/hunk	Hunk.kt	合并后的差异区间：一段连续同类别的差异块。
+core/articlediff/merge	ArticleMerger.kt	正文合并纯 JVM 内核件：按侧优先归并、冲突段留存两侧、结果守恒校验。
+core/astro/deity	Deity.kt	神祇条目域模型：只承载可回源字段，纯 JVM 纯数据，不渲染、不算星历、不联网、不取时钟。
+core/audio	GainEnvelopePlanner.kt	增益包络与朗读闪避（ducking）裁决内核（纯 JVM，零平台依赖）。
+core/audio/ttsplan/prosody	ProsodyCurve.kt	语速 / 音高曲线模型（纯 JVM 数据件）。
+core/audio/ttsplan/queue	PlaybackQueue.kt	朗读播放队列（纯 JVM，零平台依赖）。
+core/audio/ttsplan/segment	QuoteGuard.kt	引号配对状态机（纯 JVM）：判断当前扫描位置是否落在成对引号内部。
+core/audiobridge/cue	CueEvent.kt	音效候选事件（纯 JVM 数据件）。
+core/audiobridge/progress	BridgeProgress.kt	朗读进度快照（纯 JVM 数据件）。
+core/audiobridge/resume	ResumeArchive.kt	断点归档核验器（纯 JVM，零平台依赖）。
+core/backup	BackupRestoreArbiter.kt	备份「恢复前校验与版本兼容裁决」纯 JVM 内核件（零平台依赖）。
+core/backup/io	BackupEngine.kt	备份 / 恢复编排引擎：把计划逐条交给读写端口，单条失败不中断整轮，失败留痕可查。
+core/backup/model	BackupEntry.kt	备份条目类别（编排层据此决定丢弃优先级与恢复顺序）。
+core/backup/plan	PlanBuilder.kt	备份计划构造器：逐条收集条目，去重、归类、排序后产出 [BackupPlan]。
+core/backup/restore/conflict	ConflictKind.kt	冲突四态：本地更新、远端更新、两侧都更新、一侧缺失。
+core/backup/restore/plan	PlanGuard.kt	计划非法情形原因码。
+core/backup/restore/rollback	Checkpoint.kt	恢复前快照标记（不可变）：回滚时凭此定位被改写实体的旧态来源。
+core/backup/verify/check	VerifyItem.kt	单条校验结论枚举。
+core/backup/verify/hash	DigestCalc.kt	摘要计算器：对字节数组做摘要的纯函数；不碰文件、不读时钟、不取随机。
+core/backup/verify/index	BackupEntry.kt	可检索备份条目（不可变纯数据）。
+core/badge	BookStateBadge.kt	书架「书籍状态角标」裁决与排布纯 JVM 内核件（A 段纯新增，只落本文件与对应单测）。
+core/batch	BatchImpactEstimator.kt	书库批量操作（删除 / 移出书架 / 清空分组）的「影响面预估」纯规则内核。
+core/battle/sim/force	ForceCasualty.kt	单次交手结算结果 sealed 分支：正常结算 [Settled] / 输入非法 [Blocked]。
+core/battle/sim/round	RoundAggregator.kt	一回合战果汇总器（纯函数：不读时钟、不随机、不碰平台类型）。
+core/battle/sim/turn	TurnNote.kt	回合排程留痕枚举：每条留痕对应一次规则命中，供上层审计「本回合序怎么排出来的」。
+core/battleformation/formation	FormationKind.kt	列位形制：方阵 / 雁行 / 锋矢三种古阵法（纯 JVM 纯枚举，不持状态、不读时钟）。
+core/battleformation/order	OrderAction.kt	行动指令动作：推进 / 固守 / 包抄 / 撤退 / 突击（纯 JVM 纯枚举）。
+core/battleformation/stance	Stance.kt	攻守姿态：攻 / 守 / 中性（纯 JVM 纯枚举）。
+core/book/catalog	BookCatalog.kt	书目元数据索引：吃 `_catalog.tsv` 与 `_language.tsv`（装载函数注入，core 不碰文件系统），
+core/bookmark/batch/move	BookmarkMove.kt	批量搬章门面：书签随章节号位移，越界钳到最近有效章，同章同类书签合并保首条，冲突留痕。
+core/bookmark/batch/recolor	BookmarkRecolor.kt	批量改色门面：选中书签统一改色，未知 id 留痕，同色跳过不写，结果计数回执。
+core/bookmark/batch/remove	BookmarkRemove.kt	批量删除门面：选中书签删除，跨书混选按书分组，越界 id 剔除留痕，空选择不崩。
+core/bookthumb/budget	BookthumbBudget.kt	书签缩略·预算截断门面：按字符预算截断，超预算末字省略号，预算为 0 回空态。
+core/bookthumb/slice	AnchorLocator.kt	锚点定位器：把进度百分比换算成全文字符下标，越界百分比钳到 [0, 100]。
+core/bookthumb/trim	BookthumbTrim.kt	书签缩略·裁切门面：裁首尾空白与标点，成对引号保留，全裁空回退原句。
+core/bootstrap	BootReport.kt	单域装配三态。
+core/bubble	BubbleAnchorPlacer.kt	气泡锚点排布与避让裁决纯 JVM 内核（A 段纯新增；core 侧只做几何排布裁决，
+core/cache	ChapterCacheEvictor.kt	章节缓存淘汰决策纯函数内核（零平台依赖，可纯 JVM 单测）。
+core/cache/budget/evict	EvictCandidate.kt	一条待淘汰候选（不可变纯数据）。
+core/cache/budget/hits	HitBucket.kt	一个时间分桶的命中计数（不可变纯数据）。
+core/cache/budget/size	SizeBudgetPlanner.kt	多类缓存字节份额预算分配器（纯函数内核，零平台依赖，可纯 JVM 单测）。
+core/campaign	BattleOutcomeSummary.kt	战役沙盘 · 一局推演战果统计与史实偏差标注内核（纯 JVM，功能侧冻结项）。
+core/campaign/formation2	Flank.kt	翼侧切分结果：左 / 中 / 右三翼，按列下标三段切分。
+core/campaign/siege2	Ladder.kt	云梯梯长结果快照。
+core/campaign/supply2	Load.kt	载重分配结果快照。
+core/caption	FigureCaptionResolver.kt	章节正文「插图说明文字（图注）」识别、归属与位置裁决纯 JVM 内核（零平台依赖）。
+core/card	CardSizeNegotiator.kt	卡片尺寸协商纯 JVM 内核：给定卡片类型、标题 / 描述 / 出处三行文本与可用宽，算出
+core/cardpost/colophon	ColophonBuilder.kt	落款拼接门面 · 书名 · 章节 · 日期三段拼装（纯 JVM，零平台依赖）。
+core/cardpost/layout	CardPostFrame.kt	摘录卡片排版 · 画布与字体规格纯数据（纯 JVM，零 Android / ui 依赖）。
+core/cardpost/quote	QuoteClip.kt	引文裁切 · 结果模型（不可变纯数据）。
+core/chapcache/evict	EvictEntry.kt	一条章节缓存候选快照（不可变纯数据，纯 JVM，零平台依赖）。
+core/chapcache/keyidx	ChapterRange.kt	章序区间（不可变纯数据，纯 JVM，零平台依赖）。
+core/chapcache/window	WindowAnchor.kt	预取窗口锚点（不可变纯数据，纯 JVM，零平台依赖）。
+core/charset	CharsetDetector.kt	导入文件「编码探测与乱码判定」内核（纯 JVM，零平台依赖）。
+core/chronicle	ChronicleEntry.kt	编年域对外入口：把历法五表查询收口到一个门面，供时间轴 / 观测台 / 实验台同一日期
+core/chronicle/anno2	AnnoStats.kt	纪年批次只读统计快照。
+core/chronicle/calendar	CalendarFacade.kt	一日编年画像：干支日 / 年柱 / 节气 / 月相 / 纳音 / 旬空 / 建除 / 五行一次取完。
+core/chronicle/ganzhi	EraAnchor.kt	年号 / 纪年名 → 公元年锚点表。
+core/chronicle/gene2	Disambig.kt	同名人物候选档案：四维皆可空，空维不参与打分。
+core/chronicle/table2	Order.kt	排序键：字段名与升降序；空值恒排末位，不受方向影响。
+core/component	ComponentDescriptor.kt	组件类型结构与能力契约（core 纯 JVM 内核 · 只描述结构与能力，不描述外观）。
+core/compute	AnnotationRubyLayout.kt	注音（每字上方小字）与夹注（行内小字括注）排版决策（纯函数内核，零 Android 依赖）。
+core/compute/card	CardCrop.kt	为什么需要它：导出图必须先定像素尺寸，超长摘录还需要一份可落卡的兜底裁切策略；本件给出
+core/compute/card/watermark/mark	WatermarkBox.kt	为什么需要它：任何水印落卡前先占一个矩形位；锚点决定贴哪一角，安全边距防止贴到卡边被裁切，
+core/compute/card/watermark/sign	SignatureGuard.kt	为什么需要它：署名条与正文最后一行相交就算被正文压住；冲突时按固定策略二选一——
+core/compute/card/watermark/tile	TileCount.kt	为什么需要它：平铺预算要一份不可变的格数快照——总格、保留格、剔除格与剔除占比；
+core/compute/integrate2	IntegrateStats.kt	积分画像只读快照。
+core/compute/mat2	Dot.kt	向量基础运算：点积、范数、归一化。本件只依赖 kotlin.math，不引用其他 compute 包类型。
+core/compute/root2	Bisect.kt	二分求根结果；root 为 null 表示区间未形成异号括号（noBracket），调用方不得拆空。
+core/cover	CoverPlaceholderPlanner.kt	无封面书「以书名作封面」的占位方案裁决内核（纯 JVM，零平台依赖）。
+core/covershelf/focuscrop	FocusCropConstants.kt	封面裁切 · 焦点偏移常量档（纯 JVM，零 Android / ui / 时间依赖）。
+core/covershelf/gridfit	GridFitConstants.kt	封面排布 · 网格拟合常量档（纯 JVM，零 Android / ui / 时间依赖）。
+core/covershelf/placeholder	PlaceholderBook.kt	占位配色输入快照（不可变纯数据；core 侧不持有书籍实体，接线层负责实体换算）。
+core/data	DataAssetRegistry.kt	数据资产总账与 core 装载契约（纯 JVM，零平台依赖，不读盘、不联网、不取时钟随机）。
+core/data/budget	BudgetPlanner.kt	内存档位裁决结果：常驻内存 / 仅留索引 / 点击按需加载。
+core/data/health	DataHealthProbe.kt	数据体检探针：逐域走 resolver 核对清单与在场状态，流式统计并汇总降级原因。
+core/data/health/wire	HealthAction.kt	体检报告 → 可执行建议：按件分级翻成修复动作，每条附一句依据。
+core/data/memory	MemoryGate.kt	D24 架构层 · 内存峰值三档门禁（切片-21-架构层 §1.7「内存 · 三档判定」/ §1.8「峰值采集与 bench 接入」）。
+core/data/migrate	CompatVerdict.kt	一条迁移链步骤：[from] 版本 → [to] 版本；链内相邻步骤首尾相接，次序由注册表装配保证。
+core/data/parse	AncientCoords.kt	古地名坐标查询内核（纯 JVM、确定性、零平台依赖；不读盘、不联网、不取时钟随机）。
+core/data/shared	SharedStoreRegistry.kt	D24 架构层 · Data 层共享容器（切片-21-架构层 §1.1「PlaceStore 共享」/ §1.2「ChronologyStore 共享」）。
+core/data/source	AssetResolver.kt	解析结论分级：正常 / 清单未登记（降级可读）/ 字节漂移（降级记 issue）/ 文件缺失。
+core/data/volume	PackageBudget.kt	D24 架构层 · 内置包体积门禁（切片-21-架构层 §1.5「包体积 · 内置 ≤25MB 硬上限」/ §1.6「按需下载豁免」）。
+core/dedupe	ContentFingerprint.kt	章节正文内容指纹去重（纯规则内核，零平台依赖）。
+core/dict	DictSenseRanker.kt	字典义项排序与裁剪纯 JVM 内核（A 段纯新增，只落本文件与对应单测）。
+core/dict/char	CharDictIndex.kt	字 → 字书条目索引：吃 `dict/char_dict_cn.tsv`（音 + 义）与 `char_pinyin.txt`（补读音与来源），
+core/dict/ci	CiEntry.kt	词条（词 / 成语）只读快照。
+core/dict/entry/lookup	DictionaryLookup.kt	字典条目检索纯 JVM 内核：按字 / 词做精确与前缀命中，同词面跨字典合并来源；
+core/dict/entry/sense	OrderedSense.kt	排序后的单条义项；文本已归一，原始下标保留供回源。
+core/dict/entry/trim	SenseTrimmer.kt	释义裁剪纯 JVM 内核：超长释义按句界截断并挂省略号；首义项默认完整保留；
+core/dict/historyglue/evict	EvictStats.kt	淘汰召回统计画像：跨轮累计的只读快照；与单次汰除回执解耦，不污染 [EvictOutcome]。
+core/dict/historyglue/fuzzy	FuzzyHit.kt	召回的一条近词命中：词面 + 编辑距离 + 词频。
+core/dict/historyglue/merge	HistoryMerger.kt	查词历史命中归并纯 JVM 内核：同一词条多次查询合并为一条，次数累加，最近时刻取晚，
+core/dictgroup/grouping	DictGrouper.kt	词典分组纯 JVM 内核：首字母 / 部首 / 来源三策略分桶，支持混合策略优先级链；
+core/dictgroup/order	BucketOrderer.kt	词典组内排序纯 JVM 内核：桶内条目稳定排序，同名按来源序，重复项保留首现。
+core/dictgroup/query	GroupSearcher.kt	跨组检索纯 JVM 内核：在已分组候选上做精确 / 前缀检索，同词面跨组跨来源合并去重，
+core/emptystate	EmptyState.kt	为什么把八种边界与就绪态收口成同一个封闭枚举：各页面若各自拼原因串，会出现同一成因两种
+core/emptystate/fallback	FallbackAction.kt	六类可执行兜底动作。为什么枚举收口：动作名一旦散在各页面字符串里，重试键会出现同义异名、
+core/emptystate/ornament/arc	ArcBreak.kt	弧的断开留白：把弧跨角等分，挑出若干份作缺口；单道缺口不超过弧长三分之一，
+core/emptystate/ornament/dot	DotFade.kt	墨点不透明度衰减：按距画心距离由内向外渐淡；钳在 [MIN_OPACITY, 1]，
+core/emptystate/ornament/ring	InkRing.kt	墨渍环：外径、内径与偏心率档。环带 = 内径到外径之间的渍痕；内径必须小于外径。
+core/emptystate/skeleton/pulse	PulseSpec.kt	骨架脉冲规格：周期毫秒、最小 / 最大不透明度、缓动档。
+core/emptystate/skeleton/reveal	RevealGuard.kt	骨架兜底护栏：内容迟迟未就绪时，最长骨架时长一到必切，防止骨架一直呆住把页面锁死。
+core/emptystate/skeleton/shape	BoneFit.kt	骨架块数对账：块数不足以填满可用高时补行，超出时裁掉末尾整块；两种口径都只按整块出入，
+core/emptystate/text	CopySanitizer.kt	文案净化：缺参回落、英文占位符剔除、长度上限夹取，全部纯字符串规则，可在 JVM 单测逐例核对。
+core/export	ExportPlanner.kt	导出分段与文件名清洗规划器（纯规则内核，零平台依赖）。
+core/exportlayout/column	ColumnPlanner.kt	分栏规划器：单栏通排或双栏并置；双栏在「整段不跨栏」约束下选高差最小切点，
+core/exportlayout/folio	FolioComposer.kt	页眉页脚合成器：按规格逐页落占位，首页可免页眉，奇偶页分别对齐（纯 JVM 纯函数）。
+core/exportlayout/paging	ExportLine.kt	导出版式·分页行模型。
+core/font	FontFallbackResolver.kt	字体「缺字回退链与不可覆盖兜底裁决」纯 JVM 内核（A 段纯新增，零平台依赖，不加载真实字体文件）。
+core/fontsubset/charset	CharsetDedupe.kt	去重排序：把 token 序列收成去重升序码位表（纯 JVM，确定性；同输入两次结果逐位一致）。
+core/fontsubset/missfall	MissChain.kt	回落字体链顺序：按链序逐级相邻下探，命中即停，记录每个码位的承接者与回落名次（纯 JVM）。
+core/fontsubset/slice	SliceClamp.kt	区间越界钳制：把候选区间收进 Unicode 合法域，并处理写反边界（纯 JVM）。
+core/geo/place/ancient	AncientModels.kt	古地名今地映射（ancient）子包纯数据模型：候选、记录与封闭查询结论。
+core/geo/place/distance	CoordClamp.kt	经纬钳制层：越界纬度 / 经度夹回有效区间；非有限值（NaN / ∞）兜底原点并留痕。
+core/geo/place/gazetteer	GazModels.kt	地名词条（gazetteer）子包纯数据模型：规范词条、消歧键、别名归并关系与封闭查询结论。
+core/geoevolve/era	EraChronology.kt	朝代年号沿革门面：年号名消歧、年份归属、序列展开；查不到保留原样并留痕。
+core/geoevolve/rename	RenameChainLookup.kt	地名沿革映射门面：古名 → 链径排序后的今名候选；查不到保留古名并留痕。
+core/geoevolve/span	EvolveMerger.kt	沿革区间合并器：相邻 / 重叠段并集归并，开口区间按规则闭合；纯函数不读系统钟。
+core/gesture	PageTurnGestureClassifier.kt	翻页手势判定器（core 纯 JVM · 一次触摸序列 → 封闭手势结论）。
+core/globe	CameraFocusContract.kt	沙盘镜头推近与聚焦口径内核（纯 JVM 纯函数，零平台依赖，不联网、不持画布、不碰像素）。
+core/globe/coord2	CoordStats.kt	坐标链路画像只读快照。
+core/globe/horizon2	Alt.kt	地平坐标高度角（仰角，度）：sin h = sin φ·sin δ + cos φ·cos δ·cos H。
+core/globe/scene	GlobeEntry.kt	地球仪场景内核入口（接线自证件）。
+core/globe/sun2	Decl.kt	太阳赤纬近似（度）：Cooper 公式 δ ≈ 23.45°·sin[360°/365·(N−81)]。
+core/goal/progress/judge	JudgeAdvisor.kt	达成判定纯计算内核：完成度 = 已读 / 目标，超额封顶 100%；缺记录按 0 计并标「未记录」。
+core/goal/progress/streak	StreakCalendar.kt	日历日换算纯工具：epoch 毫秒 + 时区偏移秒 → 本地日历日。
+core/goal/progress/target	GoalMeasure.kt	计量口径：分钟 / 页数 / 字数。三计量并列，目标值与实绩必须同口径；内核不做单位换算。
+core/graph/settle/collide	CollisionBody.kt	碰撞分离中的刚体快照（不可变纯数据，纯 JVM）。
+core/graph/settle/force	Attraction.kt	成对弹簧引力结果（作用在节点 a 上的分量，不可变）。
+core/graph/settle/stop	ConvergenceJudge.kt	收敛结论密封态（不可变回执）。
+core/habit	DailyGoalRebalancePlanner.kt	阅读目标单位：分钟 / 页。同一裁决内目标值与各日实绩必须同单位；内核不做单位换算。
+core/health	LibraryHealthScan.kt	书库数据体检：对书 / 章节 / 书签 / 进度快照做只读扫描，输出封闭问题清单。
+core/host	HostLifecycle.kt	宿主壳生命周期契约（core 纯 JVM 内核 · 功能侧冻结项，视觉接缝）。
+core/host/annotatepin	AnnotatepinHost.kt	标注定位状态机迁移器（纯 JVM，可单测）。
+core/host/annotationsearch	AnnotationSearchHost.kt	状态机回执：下一态 + 标记 + 可读原因；被拒时状态保持原样。
+core/host/annotlist	AnnotListHost.kt	批注列表状态机迁移器（纯 JVM，可单测）。
+core/host/astroband	AstrobandHost.kt	节气分段状态机迁移器（纯 JVM，可单测）。
+core/host/astrocalc	AstrocalcHost.kt	干支纪年换算状态机迁移器（纯 JVM，可单测）。
+core/host/astromark	AstromarkHost.kt	星等亮度映射状态机迁移器（纯 JVM，可单测）。
+core/host/astroscan	AstroscanHost.kt	星宿定位状态机迁移器（纯 JVM，可单测）。
+core/host/audiobar	AudioBarHost.kt	配乐五段切换与播放条状态机迁移器（纯 JVM，可单测）。
+core/host/audiobookmark	AudiobookmarkHost.kt	听书书签状态机迁移器（纯 JVM，可单测；不读系统钟）。
+core/host/audiochapter	AudiochapterHost.kt	章节切分状态机迁移器（纯 JVM，可单测；不读系统钟）。
+core/host/audiofade	AudiofadeHost.kt	淡入淡出包络状态机迁移器（纯 JVM，可单测；不读系统钟）。
+core/host/audioresume	AudioresumeHost.kt	续听点计算状态机迁移器（纯 JVM，可单测；不读系统钟）。
+core/host/authorpage	AuthorPageHost.kt	作者主页迁移器（纯 JVM，可单测）。
+core/host/backupdiff	BackupdiffHost.kt	备份与本地差异状态机（纯 JVM，可单测；不读系统钟、不碰文件系统）。
+core/host/backuppanel	BackuppanelHost.kt	备份面板装配状态机（纯 JVM，可单测；不读系统钟、不碰文件系统）。
+core/host/backupprogress	BackupprogressHost.kt	恢复进度映射状态机（纯 JVM，可单测；不读系统钟、不碰文件系统）。
+core/host/backupselect	BackupselectHost.kt	备份选择状态机（纯 JVM，可单测；不读系统钟、不碰文件系统）。
+core/host/backupsync	BackupSyncHost.kt	备份同步迁移器（纯 JVM，可单测）。
+core/host/backupworker	BackupWorkerHost.kt	备份分片工作状态机迁移器（纯 JVM，可单测）。
+core/host/battleloss	BattlelossHost.kt	伤亡估算宿主（纯 JVM，无 IO / 协程 / 日志 / 随机 / 系统时钟）。
+core/host/battlemap	BattlemapHost.kt	行军路径宿主（纯 JVM，无 IO / 协程 / 日志 / 随机 / 系统时钟）。
+core/host/battlerank	BattlerankHost.kt	战功排序宿主（纯 JVM，无 IO / 协程 / 日志 / 随机 / 系统时钟）。
+core/host/battlescan	BattlescanHost.kt	战场态势扫描宿主（纯 JVM，无 IO / 协程 / 日志 / 随机 / 系统时钟）。
+core/host/bindingthread	BindingThreadHost.kt	线装书脊状态机迁移器（纯 JVM，可单测）。
+core/host/bookcardgrid	BookCardGridHost.kt	书架卡片网格状态机迁移器（纯 JVM，可单测）。
+core/host/bookclasp	BookclaspHost.kt	书扣状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，长度 / 张力钳制与
+core/host/bookcorner	BookcornerHost.kt	书角折页状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，折角与标记
+core/host/bookcovermosaic	BookCoverMosaicHost.kt	封面马赛克状态机迁移器（纯 JVM，可单测）。
+core/host/bookdetail/action	ActionEnable.kt	动作不可用原因码。每个被挡回的动作必带其一，便于回放与界面提示收口。
+core/host/bookdetail/compose	DetailAssembler.kt	详情页组装用进度快照（本包自声明，不引用 readprogress 宿主包）。
+core/host/bookdetail/model	BookBadge.kt	详情页角标档位。同一时刻只显示一个，按 [BookBadge.select] 优先级收口。
+core/host/bookdetailpane	BookDetailPaneHost.kt	书籍详情面板迁移器（纯 JVM，可单测）。
+core/host/bookemboss	BookembossHost.kt	封面压印状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，深度钳制 / 角度回绕 /
+core/host/bookendshade	BookendshadeHost.kt	书挡阴影状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，衰减与限额规则
+core/host/bookinlay	BookinlayHost.kt	镶嵌状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，种类白名单 / 宽度钳制与
+core/host/bookloancard	BookLoanCardHost.kt	状态机回执：下一态 + 标记 + 可读原因；被拒时状态保持原样。
+core/host/bookmarkfold	BookmarkfoldHost.kt	书签折叠状态机迁移器（纯 JVM，可单测）。
+core/host/bookmarkmark	BookmarkMarkHost.kt	书签增删状态机迁移器（纯 JVM，可单测）。
+core/host/bookplateframe	BookplateframeHost.kt	书票框状态机迁移器（纯 JVM，可单测）。
+core/host/bookridge	BookridgeHost.kt	书脊棱状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，棱深 / 高光宽度
+core/host/bookseal	BooksealHost.kt	藏书印状态机迁移器（纯 JVM，可单测）。
+core/host/bookshelfedit	BookshelfEditHost.kt	书架批量编辑迁移器（纯 JVM，可单测）。
+core/host/bookstrap	BookstrapHost.kt	书脊起脊带状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，归一与带宽缩放
+core/host/booksummary	BookSummaryHost.kt	书籍摘要状态机迁移器（纯 JVM，可单测）。
+core/host/booktassel	BooktasselHost.kt	书签穗状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，穗长钳制、股数派生与
+core/host/brushtip	BrushtipHost.kt	笔锋状态机迁移器（纯 JVM，可单测）。
+core/host/cacheclean	CacheCleanHost.kt	缓存清理状态机迁移器（纯 JVM，可单测）。
+core/host/cacheevict	CacheevictHost.kt	
+core/host/cacheledger	CacheledgerHost.kt	
+core/host/cachequota	CachequotaHost.kt	
+core/host/cachewarm	CachewarmHost.kt	
+core/host/card	CardAppearanceProvider.kt	D29 卡片外观槽位声明（外部可注入；core 只命名槽位与取值范围语义，不持有任何具体值）。
+core/host/chapterbadge	ChapterbadgeHost.kt	章节徽标状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，档位归一与
+core/host/chapterlistpane	ChapterListPaneHost.kt	章节列表面板状态机迁移器（纯 JVM，可单测）。
+core/host/chapterprefetch	ChapterPrefetchHost.kt	章节预取状态机迁移器（纯 JVM，可单测）。
+core/host/chapterpreview	ChapterPreviewHost.kt	章节预览状态机迁移器（纯 JVM，可单测）。
+core/host/chapterrule	ChapterruleHost.kt	章节分隔线状态机迁移器（纯 JVM，可单测）。
+core/host/chronoband	ChronobandHost.kt	时间轴分段状态机迁移器（纯 JVM，可单测）。
+core/host/chronomap	ChronomapHost.kt	时间线映射状态机迁移器（纯 JVM，可单测）。
+core/host/chronomark	ChronomarkHost.kt	纪元标注状态机迁移器（纯 JVM，可单测）。
+core/host/chronoscan	ChronoscanHost.kt	事件扫描状态机迁移器（纯 JVM，可单测）。
+core/host/covercache	CovercacheHost.kt	封面缓存 LRU 状态机迁移器（纯 JVM，可单测；事件进结论出）。
+core/host/coverfallback	CoverfallbackHost.kt	无封面降级状态机迁移器（纯 JVM，纯整数算法；事件进结论出）。
+core/host/coverfit	CoverfitHost.kt	书封裁切状态机迁移器（纯 JVM，纯整数算法；事件进结论出）。
+core/host/detailanchor	DetailanchorHost.kt	锚点定位迁移器（纯 JVM，可单测）。
+core/host/detailfeed	DetailfeedHost.kt	条目流装配迁移器（纯 JVM，可单测）。
+core/host/detailfold	DetailfoldHost.kt	段落折叠迁移器（纯 JVM，可单测）。
+core/host/detailstage	DetailstageHost.kt	阶段机迁移器（纯 JVM，可单测）。
+core/host/dicfuzzy	DicfuzzyHost.kt	模糊匹配宿主（纯 JVM，无 IO / 协程 / 日志 / 随机 / 系统时钟）。
+core/host/dicnote	DicnoteHost.kt	查词笔记归档宿主（纯 JVM，无 IO / 协程 / 日志 / 随机 / 系统时钟）。
+core/host/dicrank	DicrankHost.kt	候选排序宿主（纯 JVM，无 IO / 协程 / 日志 / 随机 / 系统时钟）。
+core/host/dicscan	DicscanHost.kt	正文扫描取词宿主（纯 JVM，无 IO / 协程 / 日志 / 随机 / 系统时钟）。
+core/host/dictblank	DictblankHost.kt	取词空态宿主（纯 JVM，无 IO、无系统时钟、无协程、无随机）。
+core/host/dictcache	DictCacheHost.kt	词典缓存 LRU 状态机迁移器（纯 JVM，可单测）。
+core/host/dictetymon	DictetymonHost.kt	词源链状态机迁移器（纯 JVM，可单测）：事件进、不可变快照出；归一规则全部收口在本类，不读系统时钟。
+core/host/dictionarypopup	DictionaryPopupHost.kt	词典弹窗状态机迁移器（纯 JVM，可单测）。
+core/host/dictlayer	DictlayerHost.kt	取词浮层定位宿主（纯 JVM，无渲染、无 IO、无系统时钟、无协程）。
+core/host/dictlookup	DictLookupHost.kt	词典查词与历史宿主（纯 JVM，无 IO / 协程 / 日志 / 随机 / 系统时钟）。
+core/host/dictpick	DictpickHost.kt	取词清洗宿主（纯 JVM，无 IO、无系统时钟、无协程、无随机）。
+core/host/dictstack	DictstackHost.kt	多源释义栈宿主（纯 JVM，无 IO、无系统时钟、无协程、无随机）。
+core/host/dictwordcard	DictWordCardHost.kt	词条卡片状态机迁移器（纯 JVM，可单测）。
+core/host/dimauto	DimautoHost.kt	时段自动定档状态机迁移器（纯 JVM，可单测，不取系统钟）。
+core/host/dimcurve	DimcurveHost.kt	亮度曲线状态机迁移器（纯 JVM，可单测，不碰 WindowManager）。
+core/host/dimgamma	DimgammaHost.kt	伽马校正查表状态机迁移器（纯 JVM，可单测）。
+core/host/dimmask	DimmaskHost.kt	遮罩合成状态机迁移器（纯 JVM，可单测，不碰 WindowManager）。
+core/host/discoverfeed	DiscoverFeedHost.kt	发现页卡流宿主四态：Ready / Degraded（有截断或换位）/ Empty（零卡且已加载完）/ Failed。
+core/host/dynastyslider	DynastySliderHost.kt	朝代滑条联动状态机迁移器（纯 JVM，可单测）。
+core/host/errorblanky	ErrorblankyHost.kt	兜底装配器（纯 JVM，可单测）。
+core/host/errorclass	ErrorclassHost.kt	错误分类迁移器（纯 JVM，可单测）。
+core/host/errorcopy	ErrorcopyHost.kt	错误文案装配器（纯 JVM，可单测）。
+core/host/errorretry	ErrorretryHost.kt	重试策略规划器（纯 JVM，可单测）。
+core/host/excerptcard	ExcerptCardHost.kt	摘录卡片生成宿主（W568 · 纯 JVM，可单测）。
+core/host/exportblank	ExportblankHost.kt	空态判定迁移器（纯 JVM，可单测；无 IO / 协程 / 日志 / 随机 / 平台类型）。
+core/host/exportmark	ExportmarkHost.kt	批注划线装配迁移器（纯 JVM，可单测；无 IO / 协程 / 日志 / 随机 / 平台类型）。
+core/host/exportname	ExportnameHost.kt	导出文件名生成迁移器（纯 JVM，可单测；无 IO / 协程 / 日志 / 随机 / 平台类型）。
+core/host/exportrange	ExportrangeHost.kt	导出范围计算迁移器（纯 JVM，可单测；无 IO / 协程 / 日志 / 随机 / 平台类型）。
+core/host/exportshelf	ExportShelfHost.kt	书架导出状态机迁移器（纯 JVM，可单测）。
+core/host/fontblank	FontblankHost.kt	字号空态状态机迁移器（纯 JVM，可单测）。
+core/host/fontfallback	FontFallbackHost.kt	字体缺字回退状态机迁移器（纯 JVM，可单测）。
+core/host/fontlistpane	FontListPaneHost.kt	字体列表面板状态机迁移器（纯 JVM，可单测）。
+core/host/fontpreview	FontpreviewHost.kt	预览行装配状态机迁移器（纯 JVM，可单测）。
+core/host/fontrule	FontruleHost.kt	行距规则状态机迁移器（纯 JVM，可单测）。
+core/host/fontsize	FontsizeHost.kt	字号档位状态机迁移器（纯 JVM，可单测）。
+core/host/fontsizeplate	FontSizePlateHost.kt	字号面板状态机迁移器（纯 JVM，可单测）。
+core/host/footnotepopup	FootnotePopupHost.kt	脚注弹窗状态机迁移器（纯 JVM，可单测）。
+core/host/frostglass	FrostGlassHost.kt	磨砂毛玻璃状态机迁移器（纯 JVM，可单测）。
+core/host/gazettebanner	GazetteBannerHost.kt	邸报横标状态机迁移器（纯 JVM，可单测）。
+core/host/gestureedge	GestureedgeHost.kt	边缘手势区判定迁移器（纯 JVM，可单测）。
+core/host/gesturepinch	GesturepinchHost.kt	双指缩放倍率迁移器（纯 JVM，可单测）。
+core/host/gestureswipe	GestureswipeHost.kt	滑动方向与速度判定迁移器（纯 JVM，可单测）。
+core/host/gesturetap	GesturetapHost.kt	点击与长按判定迁移器（纯 JVM，可单测）。
+core/host/gildedglow	GildedGlowHost.kt	暖金辉光状态机迁移器（纯 JVM，可单测）。
+core/host/glyphfallback	GlyphfallbackHost.kt	字形槽位回退状态机迁移器（纯 JVM，纯整数码位裁决；事件进结论出）。
+core/host/glyphfit	GlyphfitHost.kt	字宽预算与字号适配状态机迁移器（纯 JVM，纯整数算法；事件进结论出）。
+core/host/glyphscale	GlyphscaleHost.kt	字号缩放链状态机迁移器（纯 JVM，纯整数半角单位；事件进结论出）。
+core/host/glyphweight	GlyphweightHost.kt	字重与字距换算状态机迁移器（纯 JVM，纯整数档表；事件进结论出）。
+core/host/goalbadge	GoalbadgeHost.kt	状态机回执：下一态 + 标记 + 可读原因；被拒时状态保持原样。
+core/host/goalchain	GoalchainHost.kt	状态机回执：下一态 + 标记 + 可读原因；被拒时状态保持原样。
+core/host/goalnote	GoalnoteHost.kt	状态机回执：下一态 + 标记 + 可读原因；被拒时状态保持原样。
+core/host/goalpace	GoalpaceHost.kt	
+core/host/goldleaf	GoldleafHost.kt	金箔贴面状态机迁移器（纯 JVM，可单测）。
+core/host/hapticplan	HapticPlanHost.kt	触感计划状态机迁移器（纯 JVM，可单测）。
+core/host/highlightmerge	HighlightmergeHost.kt	高亮合并状态机迁移器（纯 JVM，可单测）。
+core/host/i18nfallback	I18nfallbackHost.kt	缺失回退链判定层（纯 JVM，不读资源文件；事件进结论出）。
+core/host/i18nplurals	I18npluralsHost.kt	量词与复数档判定层（纯 JVM，不读资源文件；事件进结论出）。
+core/host/i18nterm	I18ntermHost.kt	术语一致性检查层（纯 JVM，不读资源文件；事件进结论出）。
+core/host/i18nwrap	I18nwrapHost.kt	中西混排断行包装层（纯 JVM，不读资源文件；事件进结论出）。
+core/host/importcheck	ImportcheckHost.kt	文件校验迁移器（纯 JVM，可单测）。
+core/host/importfail	ImportfailHost.kt	失败归因迁移器（纯 JVM，可单测）。
+core/host/importmap	ImportmapHost.kt	进度映射迁移器（纯 JVM，可单测）。
+core/host/importqueue	ImportQueueHost.kt	导入队列状态机迁移器（纯 JVM，可单测）。
+core/host/importstage	ImportstageHost.kt	导入阶段机迁移器（纯 JVM，可单测）。
+core/host/inkalizarin	InkalizarinHost.kt	状态机回执：下一态 + 标记 + 可读原因；FAILED 时状态保持上一有效快照。
+core/host/inkantimony	InkantimonyHost.kt	锑黄墨状态机迁移器（纯 JVM，可单测）。
+core/host/inkapricot	InkapricotHost.kt	墨杏状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，果数 / 墨密钳制、
+core/host/inkarchil	InkarchilHost.kt	纤维取样迁移器（纯 JVM，可单测）：随机仅来自包内自写线性同余，不读系统时钟。
+core/host/inkashen	InkashenHost.kt	墨灰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，覆盖比 / 冷度钳制、
+core/host/inkasphalt	InkasphaltHost.kt	地沥青状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，纯度 / 目数钳制、
+core/host/inkazurite	InkazuriteHost.kt	石青墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，粉重 / 漂洗次数钳制、
+core/host/inkazurite2	InkazuriteHost.kt	石青墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，细度 / 胶料钳制、
+core/host/inkazurite3	Inkazurite3Host.kt	石青配色状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，研度 / 蓝比钳制与
+core/host/inkbamboo	InkbambooHost.kt	画中墨竹状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，竹节 / 墨色钳制
+core/host/inkbice	InkbiceHost.kt	石青状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，矿粉 / 胶量钳制、
+core/host/inkbice2	Inkbice2Host.kt	石绿（bice2）状态机迁移器（纯 JVM，可单测）。
+core/host/inkbilberry	InkbilberryHost.kt	扩散曲线迁移器（纯 JVM，可单测）：时间只认入参 nowMs，不读系统时钟。
+core/host/inkbistre	InkbistreHost.kt	焦茶墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，茶汤 / 烘焙温钳制、
+core/host/inkbitumen	InkbitumenHost.kt	沥青墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，沥青量 / 稀释比钳制、
+core/host/inkblossom	InkblossomHost.kt	墨花状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，花瓣数与墨晕钳制、
+core/host/inkblot	InkblotHost.kt	墨点状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，点径 / 墨浓钳制、
+core/host/inkblueblack	InkblueblackHost.kt	蓝黑状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，五倍子 / 蓝靛钳制、
+core/host/inkblueblack2	InkBlueblack2Host.kt	蓝黑配色状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，碳黑 / 靛蓝比钳制与
+core/host/inkbole	InkboleHost.kt	红土墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，土量钳制、
+core/host/inkboneash	InkboneashHost.kt	骨白状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，比例钳制、
+core/host/inkboneblack	InkboneblackHost.kt	骨黑墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，骨炭钳制、
+core/host/inkboneblack2	Inkboneblack2Host.kt	骨黑墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，炭料 / 胶料钳制、
+core/host/inkbonebrown	InkbonebrownHost.kt	骨褐状态机迁移器（纯 JVM，可单测；不读系统钟、不取随机）。
+core/host/inkboneglue	InkboneglueHost.kt	骨胶状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，胶份 / 水比钳制与
+core/host/inkbonewhite	InkbonewhiteHost.kt	骨白状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，白度 / 胶薄度钳制、
+core/host/inkbonewhite2	Inkbonewhite2Host.kt	骨白（bone white）状态机迁移器（纯 JVM，可单测）。
+core/host/inkbrazilwood	InkbrazilwoodHost.kt	巴西木红迁移器（纯 JVM，可单测）。
+core/host/inkbrocade	InkbrocadeHost.kt	墨锦状态机迁移器（纯 JVM，可单测）。
+core/host/inkburntsienna	InkburntsiennaHost.kt	焦赭状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，焙烧度 / 油量钳制与
+core/host/inkburntsienna3	InkBurntsienna3Host.kt	熟赭配色状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，烧结 / 铁比钳制、
+core/host/inkburntumber	InkburntumberHost.kt	焦赭墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，煅温钳制、
+core/host/inkcadmiumorange	InkcadmiumorangeHost.kt	镉橙状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，红 / 黄占比钳制、
+core/host/inkcadmiumorange2	InkCadmiumorange2Host.kt	镉橙（cadmium orange2）状态机迁移器（纯 JVM，可单测）。
+core/host/inkcarmine	InkcarmineHost.kt	洋红墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，酸浓度 / 媒染剂比例钳制、
+core/host/inkcedar	InkcedarHost.kt	墨柏状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，扭势 / 墨积钳制、
+core/host/inkceladon	InkceladonHost.kt	青瓷墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，釉量与窑温
+core/host/inkcerulean	InkceruleanHost.kt	天青状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，钴蓝份 / 蜡比钳制与
+core/host/inkchalk	InkchalkHost.kt	白垩墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，比例钳制、
+core/host/inkchar	InkcharHost.kt	墨焦状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，面积 / 墨焦度钳制与
+core/host/inkcharcoal	InkcharcoalHost.kt	墨炭状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，炭块数 / 墨黑度钳制、
+core/host/inkchineseink	InkchineseinkHost.kt	中国墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，松烟 / 胶浓钳制、
+core/host/inkchromegreen3	InkChromegreen3Host.kt	铬绿（chrome green）状态机迁移器（纯 JVM，可单测）。
+core/host/inkchromeoxide	InkchromeoxideHost.kt	铬绿状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，绿份 / 碱比钳制与
+core/host/inkcicada	InkcicadaHost.kt	墨蝉状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，通透度折算与
+core/host/inkcinder	InkcinderHost.kt	墨烬状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，烬粒数 / 墨灰比钳制、
+core/host/inkcinnabar	InkcinnabarHost.kt	辰砂墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，纯度与时长
+core/host/inkcinnabar2	Inkcinnabar2Host.kt	朱砂墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，配比钳制、
+core/host/inkcinnabar4	Inkcinnabar4Host.kt	朱砂配色状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，品级 / 火候钳制与
+core/host/inkcinnabar5	Inkcinnabar5Host.kt	朱砂（cinnabar）状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，
+core/host/inkcite	InkciteHost.kt	坐标反查状态机迁移器（纯 JVM，可单测）。
+core/host/inkcloud	InkcloudHost.kt	翻页墨云状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，归一去重与
+core/host/inkcobalt3	Inkcobalt3Host.kt	钴蓝状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，熔块 / 钴比钳制与
+core/host/inkcochineal	InkcochinealHost.kt	胭脂虫墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，虫胶 / 明矾钳制、
+core/host/inkcochineal2	Inkcochineal2Host.kt	胭脂虫红状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，虫红份 / 锡媒钳制、
+core/host/inkcrane	InkcraneHost.kt	墨鹤状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，颈角 / 墨浓钳制、
+core/host/inkcrest	InkcrestHost.kt	墨纹冠饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，层级钳制与宽幅
+core/host/inkcudbear	InkcudbearHost.kt	紫胶墨状态机迁移器（纯 JVM，可单测）。
+core/host/inkdag	InkdagHost.kt	笔画接续成链状态机迁移器（纯 JVM，可单测）。
+core/host/inkdaub	InkdaubHost.kt	墨皴状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，层数 / 墨积钳制、
+core/host/inkdragonblood	InkdragonbloodHost.kt	龙血竭状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，纯度 / 温度钳制、
+core/host/inkdragonblood2	Inkdragonblood2Host.kt	龙血褐状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，树脂份 / 酒精比钳制、
+core/host/inkdragonsblood	InkdragonsbloodHost.kt	龙血竭状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，纯度 / 细度钳制与
+core/host/inkdropshadow	InkdropshadowHost.kt	墨滴投影状态机迁移器（纯 JVM，可单测）。
+core/host/inkdutchpink	InkdutchpinkHost.kt	状态机回执：下一态 + 标记 + 可读原因；FAILED 时状态保持上一有效快照。
+core/host/inkfern	InkfernHost.kt	墨蕨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，羽片数 / 墨绿浓淡钳制
+core/host/inkfiligree	InkfiligreeHost.kt	墨镂状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，孔数 / 细度钳制、
+core/host/inkfog	InkfogHost.kt	墨雾状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，雾层 / 墨淡钳制与
+core/host/inkfold	InkfoldHost.kt	墨褶状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，去重与积深规则
+core/host/inkfresco	InkfrescoHost.kt	墨壁画状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，画面数 / 颜料厚度钳制、
+core/host/inkfuse	InkfuseHost.kt	同层叠墨合并状态机迁移器（纯 JVM，可单测）。
+core/host/inkgallnut	InkgallnutHost.kt	五倍子墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，倍子量 / 铁盐比钳制、
+core/host/inkgamboge	InkgambogeHost.kt	藤黄墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，脂量钳制、
+core/host/inkgamboge2	Inkgamboge2Host.kt	藤黄墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，比例钳制、亮度折算
+core/host/inkgrain	InkgrainHost.kt	墨纹粒状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，颗粒粗细 /
+core/host/inkgranite	InkgraniteHost.kt	墨岩状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，厚重与壅塞
+core/host/inkgranule	InkgranuleHost.kt	墨粒状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，时长 / 胶重比钳制、
+core/host/inkgraphite	InkgraphiteHost.kt	石墨墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，鳞径与压力
+core/host/inkgraphite2	Inkgraphite2Host.kt	石墨灰墨状态机迁移器（纯 JVM，可单测）。
+core/host/inkgridpaper	InkgridpaperHost.kt	稿纸格状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，钳制与压制规则
+core/host/inkheliotrope2	InkHeliotrope2Host.kt	天芥紫状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，花瓣 / 品红比钳制与
+core/host/inkindianyellow	InkindianyellowHost.kt	印度黄墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，浓缩度 / 时长钳制、
+core/host/inkindigo	InkindigoHost.kt	靛青墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，发酵 / 石灰钳制、
+core/host/inkindigo2	IndigoModel.kt	靛青墨纯数据模型（为什么这样做：把发酵比与石灰比折算成墨缸浓度与是否开缸的
+core/host/inkindigotine	InkindigotineHost.kt	靛蓝状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，色素 / 酸碱度钳制、
+core/host/inkirisblue	InkirisblueHost.kt	鸢尾蓝状态机迁移器（纯 JVM，可单测；不读系统钟、不取随机）。
+core/host/inklace	InklaceHost.kt	紫胶状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，胶比 / 熬煮钳制、
+core/host/inklacquer	InklacquerHost.kt	墨漆面状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，面光 / 再磨
+core/host/inklampblack	InklampblackHost.kt	灯黑状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，烟炱 / 灯芯钳制、
+core/host/inklampblack2	Inklampblack2Host.kt	灯黑状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，烟炱份 / 油比钳制与
+core/host/inklapis	InklapisHost.kt	青金墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，粒径 / 胶量钳制、
+core/host/inkleaf	InkleafHost.kt	墨叶状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，短段跳过 / 同段去重 /
+core/host/inklogwood	InklogwoodHost.kt	状态机回执：下一态 + 标记 + 可读原因；FAILED 时状态保持上一有效快照。
+core/host/inklotus	InklotusHost.kt	墨荷状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，层次感折算与
+core/host/inkmadder	InkmadderHost.kt	茜草墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，根龄 / 遍数钳制、
+core/host/inkmalachite	InkmalachiteHost.kt	石绿墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，孔雀石量与胶质比
+core/host/inkmalachite2	Inkmalachite2Host.kt	石绿墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，碎料比 / 胶结比钳制、
+core/host/inkmalachite5	Inkmalachite5Host.kt	石绿状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，条带 / 绿比钳制与
+core/host/inkmanganese	InkmanganeseHost.kt	锰黑状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，锰矿比例钳制、
+core/host/inkmargin	InkMarginHost.kt	墨边状态机迁移器（纯 JVM，可单测）。
+core/host/inkmassicot	InkmassicotHost.kt	铅黄状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，纯度钳制、
+core/host/inkmaygreen	InkmaygreenHost.kt	五月绿墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，两比例钳制、
+core/host/inkmiltos	InkmiltosHost.kt	红赭状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，含铁量与时长钳制、
+core/host/inkminium	InkminiumHost.kt	铅丹墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，铅丹钳制、
+core/host/inkmist	InkmistHost.kt	墨雾状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，密度钳制、层满挤出与
+core/host/inkmummy	InkmummyHost.kt	木乃伊棕墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，比例 / 遍数钳制、
+core/host/inknaplesyellow	InknaplesyellowHost.kt	拿浦黄墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，纯度 / 含锡钳制、
+core/host/inknutgall	InknutgallHost.kt	五倍子墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，单宁 / 铁盐钳制、
+core/host/inkochre	InkochreHost.kt	赭石墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，含铁钳制、
+core/host/inkorchid	InkorchidHost.kt	墨兰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，飘逸度折算与
+core/host/inkorpiment	InkorpimentHost.kt	雌黄墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，雌黄钳制、
+core/host/inkorpiment2	Inkorpiment2Host.kt	雌黄墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，硫比 / 胶比钳制、
+core/host/inkorpiment3	Inkorpiment3Host.kt	雌黄状态机迁移器（纯 JVM，可单测）。
+core/host/inkosmanthus	InkosmanthusHost.kt	辉光环序迁移器（纯 JVM，可单测）：按冻结衰减规则产出状态与阶段，不读系统时钟。
+core/host/inkpalecadmium	InkpalecadmiumHost.kt	淡镉黄状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，比例 / 调白量钳制、
+core/host/inkpalecadmium3	InkPalecadmium3Host.kt	淡镉黄状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，装料 / 镉比钳制、
+core/host/inkpalegold	InkpalegoldHost.kt	淡金状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，金粉与胶稠度
+core/host/inkpalegreen	InkpalegreenHost.kt	淡绿配色状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，成色 / 白调钳制与
+core/host/inkpaletteflow	InkPaletteFlowHost.kt	墨色盘状态机迁移器（纯 JVM，可单测）。
+core/host/inkpararealgar	InkpararealgarHost.kt	雌黄显色状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，矿粉 / 日照钳制、
+core/host/inkparticle	InkParticleHost.kt	墨爆粒子状态机迁移器（纯 JVM，可单测）。
+core/host/inkpatina	InkpatinaHost.kt	墨锈状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，年数 / 氧化度钳制、
+core/host/inkpine	InkpineHost.kt	墨松状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，苍劲度折算与
+core/host/inkpit	InkpitHost.kt	墨池坑状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，坑深 / 水量钳制与
+core/host/inkplate	InkplateHost.kt	雕版墨版状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，版数钳制、
+core/host/inkplum	InkplumHost.kt	墨梅状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，折数 / 墨焦钳制、
+core/host/inkpounce	InkpounceHost.kt	墨扑粉状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，粉量钳制、
+core/host/inkprussian	InkprussianHost.kt	普鲁士蓝状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，铁份 / 酸比钳制与
+core/host/inkpuddle	InkpuddleHost.kt	墨洼状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，洼深 / 倾角钳制与反光
+core/host/inkpyrrole2	Inkpyrrole2Host.kt	吡咯红状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，红份 / 锌比钳制与
+core/host/inkread	InkreadHost.kt	笔画重采样与 Douglas-Peucker 简化状态机迁移器（纯 JVM，可单测）。
+core/host/inkrealgar	InkrealgarHost.kt	雄黄墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，雄黄量与酒研比
+core/host/inkredlead	InkredleadHost.kt	铅丹状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，细度与油比
+core/host/inkredochre	InkredochreHost.kt	红赭状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，含铁量 / 细度钳制、
+core/host/inkreed	InkreedHost.kt	墨苇状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，苇秆 / 墨润钳制
+core/host/inkripple	InkRippleHost.kt	墨滴涟漪状态机迁移器（纯 JVM，可单测）。
+core/host/inkrock	InkrockHost.kt	墨石状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，骨力度与糊团
+core/host/inkrouge	InkrougeHost.kt	胭脂墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，朱砂 / 胶浓度钳制、
+core/host/inkruddle	InkruddleHost.kt	赭石墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，粉量 / 黏度钳制、
+core/host/inkrush	InkrushHost.kt	墨蒲状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，簇数钳制、
+core/host/inksaffron	InksaffronHost.kt	番红花状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，占比 / 温度钳制、
+core/host/inksaffron2	Inksaffron2Host.kt	藏红花黄状态机迁移器（纯 JVM，可单测）。
+core/host/inksapgreen	InksapgreenHost.kt	树汁绿墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，树汁 / 明矾钳制、
+core/host/inksapgreen2	Inksapgreen2Host.kt	汁绿状态机迁移器（纯 JVM，可单测）。
+core/host/inkscarlet	InkscarletHost.kt	猩红状态机迁移器（纯 JVM，可单测）。
+core/host/inksepia	InksepiaHost.kt	墨褐状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，墨量 / 温度钳制、
+core/host/inksepia2	Inksepia2Host.kt	乌贼墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，提取率 / 盐料钳制、
+core/host/inkshade	InkshadeHost.kt	墨阴状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，背光比 / 灰度钳制、
+core/host/inksinopia	InksinopiaHost.kt	赭红墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，矿量钳制、
+core/host/inkslab	InkslabHost.kt	墨石台状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，墨浓度与续水
+core/host/inkslate2	Inkslate2Host.kt	石板灰状态机迁移器（纯 JVM，可单测）。
+core/host/inksmalt	InksmaltHost.kt	雪青墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，钴料量与烧成温钳制、
+core/host/inksmalt2	Inksmalt2Host.kt	花青墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，钴 / 灰配比钳制、
+core/host/inksmaltblue	InksmaltblueHost.kt	钴玻璃蓝状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，粉度 / 油量钳制、
+core/host/inksmaltblue2	Inksmaltblue2Host.kt	钴玻璃蓝状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，研磨度 / 钴比钳制、
+core/host/inksmoke	InksmokeHost.kt	墨烟状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，缕数 / 散度钳制、
+core/host/inksoldierred	InksoldierredHost.kt	军服红状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，菘蓝份 / 明矾比钳制与
+core/host/inksoot	InksootHost.kt	松烟墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，纯度 / 次数钳制、
+core/host/inkspiritblue	InkspiritblueHost.kt	酒精蓝状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，酒精份 / 胶比钳制与
+core/host/inksplash	InksplashHost.kt	墨溅状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，溅射半径 / 扩散角 /
+core/host/inkstain	InkstainHost.kt	纸上墨渍状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，墨点半径与吸墨性钳制、
+core/host/inkstibnite2	Inkstibnite2Host.kt	辉锑矿状态机迁移器（纯 JVM，可单测）。
+core/host/inkstippling	InkstipplingHost.kt	墨点皴状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，点数 / 疏密钳制、
+core/host/inkstoneblue	InkstoneblueHost.kt	石青配色状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，石青份 / 胶比钳制与
+core/host/inkstoneblue2	InkStoneblue2Host.kt	石青蓝状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，矿份 / 石青比钳制、
+core/host/inkstrontium2	Inkstrontium2Host.kt	锶黄配色状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，锶黄份 / 清漆比钳制与
+core/host/inktable	InktableHost.kt	墨案状态机迁移器（纯 JVM，可单测）。
+core/host/inktannin	InktanninHost.kt	单宁墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，单宁钳制、
+core/host/inkterreverte	InkterreverteHost.kt	绿土墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，绿泥比例与研磨时长
+core/host/inkterreverte2	Inkterreverte2Host.kt	土绿状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，土份 / 铁比钳制与
+core/host/inkthatch	InkthatchHost.kt	屋檐墨瓦排布状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，檐宽钳制、
+core/host/inktrace	InktraceHost.kt	墨痕状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，痕长 / 墨淡钳制、
+core/host/inkturquoise	InkturquoiseHost.kt	绿松石成色状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，粒度 / 铜比钳制、
+core/host/inkultramarine	InkultramarineHost.kt	群青墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，纯度 / 研磨时长钳制、
+core/host/inkumber	InkumberHost.kt	赭土状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，铁比 / 温度钳制、
+core/host/inkvandyke	InkvandykeHost.kt	凡戴克棕墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，浸提时长 / 铁盐比例钳制、
+core/host/inkvandyke2	Inkvandyke2Host.kt	凡戴克褐状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，土份 / 油量钳制、
+core/host/inkvandyke3	InkVandyke3Host.kt	凡戴克棕状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，赭土 / 沥青比钳制与
+core/host/inkvarnish	InkvarnishHost.kt	墨漆层状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，层数 / 磨损钳制与露底
+core/host/inkvein	InkveinHost.kt	墨脉状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，种子归一与脉线生成
+core/host/inkverdaccio	InkverdaccioHost.kt	混算迁移器（纯 JVM，可单测）：接收事件产出下一个状态与显式阶段，不读系统时钟。
+core/host/inkverdigris	InkverdigrisHost.kt	墨铜绿状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，铜尘 / 碱湿钳制、
+core/host/inkverdigris2	InkverdigrisHost.kt	铜绿墨 Host：用途为接收 [InkverdigrisEvent]，收口规格校验、派生量、阈值判定与四态迁移；
+core/host/inkverdigris3	Inkverdigris3Host.kt	铜绿配色状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，锈龄 / 铜占比钳制与
+core/host/inkverditer	InkverditerHost.kt	铜绿墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，碳酸铜 / 胶量钳制、
+core/host/inkvermilion	InkvermilionHost.kt	朱砂墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，粒径 / 胶矾钳制、
+core/host/inkvine	InkvineHost.kt	墨藤状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，生气与枯断
+core/host/inkviridian	InkviridianHost.kt	铬绿墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，氧化铬比例与时长钳制、
+core/host/inkwalnut	InkwalnutHost.kt	胡桃墨皮状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，果壳量 / 压榨力钳制、
+core/host/inkwash	InkwashHost.kt	墨洗状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，层数钳制、
+core/host/inkwashpan	InkwashpanHost.kt	墨洗盆状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，浑浊度与换水
+core/host/inkwashsky	InkwashedSkyHost.kt	水墨天幕状态机迁移器（纯 JVM，可单测）。
+core/host/inkwatchet	InkwatchetHost.kt	淡靛蓝状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，稀释度钳制、
+core/host/inkweld	InkweldHost.kt	木犀草墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，草量与明矾比钳制、
+core/host/inkweld2	Inkweld2Host.kt	焊色状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，赭份 / 油比钳制与
+core/host/inkwell	InkwellHost.kt	墨池状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，消耗与补水规则收口在
+core/host/inkwillow	InkwillowHost.kt	墨柳状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，丝数 / 垂度钳制、
+core/host/inkwoad	InkwoadHost.kt	菘蓝墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，天数 / 石灰钳制、
+core/host/inkzaffre	InkzaffreHost.kt	钴蓝状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，纯度 / 次数钳制、
+core/host/interact	CardInteractionContract.kt	卡片交互相位状态机（core 纯 JVM 内核 · 事件驱动的封闭相位迁移）。
+core/host/jumpblank	JumpblankHost.kt	跳转空态宿主（纯 JVM，无 IO、无系统时钟、无协程、无随机）。
+core/host/jumpcalc	JumpcalcHost.kt	跳转目标计算宿主（纯 JVM，无 IO、无系统时钟、无协程、无随机）。
+core/host/jumplist	JumplistHost.kt	跳转历史栈宿主（纯 JVM，无 IO、无系统时钟、无协程、无随机）。
+core/host/jumpmark	JumpmarkHost.kt	进度书签宿主（纯 JVM，无 IO、无系统时钟、无协程、无随机）。
+core/host/lampglow	LampglowHost.kt	烛光晕状态机迁移器（纯 JVM，可单测）。
+core/host/layertoggle	LayerToggleHost.kt	图层开关状态机迁移器（纯 JVM，可单测）。
+core/host/layout2	Cache.kt	通用 LRU 缓存：访问序队首最久未用，超容量先踢队首；淘汰键按发生顺序留痕可回放。
+core/host/layoutbreak	LayoutbreakHost.kt	断行点计算状态机（纯 JVM，可单测；不读系统钟）。
+core/host/layoutcache	LayoutcacheHost.kt	分页缓存键状态机（纯 JVM，可单测；不读系统钟）。
+core/host/layoutcell	LayoutcellHost.kt	栅格落位状态机（纯 JVM，可单测；不读系统钟）。
+core/host/layoutscan	LayoutscanHost.kt	正文切块状态机（纯 JVM，可单测；不读系统钟）。
+core/host/lifecycle2	Guard.kt	迁移守卫回执：结果阶、是否被拒、被拒原因。
+core/host/linegrid	LinegridHost.kt	行网格对齐状态机（纯 JVM，纯算法；事件进结论出）。
+core/host/linehanging	LinehangingHost.kt	标点避头尾状态机（纯 JVM，纯算法；事件进结论出）。
+core/host/linekern	LinekernHost.kt	字距与标点挤压状态机（纯 JVM，纯算法；事件进结论出）。
+core/host/linemark	LinemarkHost.kt	批注线定位状态机（纯 JVM，纯算法；事件进结论出）。
+core/host/lockmask	LockmaskHost.kt	内存擦除计划状态机（纯 JVM，可单测）。
+core/host/lockpin	LockpinHost.kt	数字口令校验状态机（纯 JVM，可单测）。
+core/host/locktimeout	LocktimeoutHost.kt	锁定时效状态机（纯 JVM，可单测）。
+core/host/lockverify	LockverifyHost.kt	手势密码比对状态机（纯 JVM，可单测）。
+core/host/longpress	LongpressHost.kt	长按判定迁移器（纯 JVM，可单测）。
+core/host/loreatlas	LoreatlasHost.kt	人物志索引宿主（纯 JVM，无 IO / 协程 / 日志 / 随机 / 系统时钟）。
+core/host/loreindex	LoreindexHost.kt	条目索引树宿主（纯 JVM，无 IO / 协程 / 日志 / 随机 / 系统时钟）。
+core/host/loremerge	LoremergeHost.kt	交叉引用合并宿主（纯 JVM，无 IO / 协程 / 日志 / 随机 / 系统时钟）。
+core/host/lorepin	LorepinHost.kt	人物定位回源宿主（纯 JVM，无 IO / 协程 / 日志 / 随机 / 系统时钟）。
+core/host/mapbanner	MapBannerHost.kt	地图旗标状态机迁移器（纯 JVM，可单测）。
+core/host/mapparchment	MapParchmentHost.kt	羊皮纸地图状态机迁移器（纯 JVM，可单测）。
+core/host/maproute	MapRouteHost.kt	状态机回执：下一态 + 标记 + 可读原因；被拒时状态保持原样。
+core/host/mapzoom	MapZoomHost.kt	地图缩放状态机迁移器（纯 JVM，可单测）。
+core/host/markbatch	MarkBatchHost.kt	书签批量操作迁移器（纯 JVM，可单测；无 IO / 协程 / 日志 / 随机 / 平台类型）。
+core/host/menublank	MenublankHost.kt	菜单空态状态机迁移器（纯 JVM，可单测）。
+core/host/menugroup	MenugroupHost.kt	菜单分组状态机迁移器（纯 JVM，可单测）。
+core/host/menupick	MenupickHost.kt	菜单取舍状态机迁移器（纯 JVM，可单测）。
+core/host/menuplace	MenuplaceHost.kt	菜单位置状态机迁移器（纯 JVM 整数几何，可单测）。
+core/host/moonphase	MoonphaseHost.kt	月相状态机迁移器（纯 JVM，可单测）。
+core/host/noteanchor2	NoteAnchor2Host.kt	锚点区间校验迁移器（纯 JVM，可单测）。
+core/host/noteblank	NoteBlankHost.kt	空态装配迁移器（纯 JVM，可单测）。
+core/host/notecommonplace	NotecommonplaceHost.kt	摘注去重合并状态机（纯 JVM，可单测；不读系统钟）。
+core/host/notefilter	NoteFilterHost.kt	筛选器组合迁移器（纯 JVM，可单测）。
+core/host/noteflorilegium	NoteflorilegiumHost.kt	选集生成状态机（纯 JVM，可单测；不读系统钟）。
+core/host/notepanel	NotePanelHost.kt	笔记面板迁移器（纯 JVM，可单测）。
+core/host/notepanel2	NotePanel2Host.kt	面板条目装配迁移器（纯 JVM，可单测）。
+core/host/notezibaldone	NotezibaldoneHost.kt	杂记本归档状态机（纯 JVM，可单测；不读系统钟）。
+core/host/notifybadge	NotifyBadgeHost.kt	通知角标状态机迁移器（纯 JVM，可单测）。
+core/host/omenchain	OmenchainHost.kt	征应链状态机迁移器（纯 JVM，可单测）。
+core/host/omenmark	OmenmarkHost.kt	星图标注状态机迁移器（纯 JVM，可单测）。
+core/host/omennote	OmennoteHost.kt	异象条目状态机迁移器（纯 JVM，可单测）。
+core/host/omenread	OmenreadHost.kt	异象识别状态机迁移器（纯 JVM，可单测）。
+core/host/overlaystack	OverlayStackHost.kt	浮层栈状态机迁移器（纯 JVM，可单测）。
+core/host/pageblankx	PageblankxHost.kt	
+core/host/pagefooter	PagefooterHost.kt	
+core/host/pageheader	PageheaderHost.kt	
+core/host/pagemini	PageminiHost.kt	
+core/host/pageruler	PagerulerHost.kt	
+core/host/pageshow	PageshowHost.kt	
+core/host/pageslider	PageSliderHost.kt	页码滑条状态机迁移器（纯 JVM，可单测）。
+core/host/pagestack	PagestackHost.kt	页堆状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，栈位归并与兜底挤出
+core/host/pagetheme	PagethemeHost.kt	
+core/host/pagethumb	PagethumbHost.kt	页脊缩略状态机迁移器（纯 JVM，可单测）。
+core/host/pageturn	PageturnHost.kt	
+core/host/pageturneffect	PageTurnEffectHost.kt	翻页效果迁移器（纯 JVM，可单测）。
+core/host/papergrain	PaperGrainHost.kt	宣纸纤维纹理状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，归一规则全部
+core/host/permplan/ask	AskPolicy.kt	申请决策封闭分型：本轮该不该弹权限申请，结论落在枚举里，不抛异常、不读系统状态。
+core/host/permplan/deny	DenyBudget.kt	一条待展示的降级说明：种类 + 已收口的文案。文案由 [DenyCopy] 产出，本类只做收纳。
+core/host/permplan/state	PermAudit.kt	审计快照：各类当前态、最近一次申请时刻、设置页引导次数。不可变，外部只读。
+core/host/personpanel	PersonPanelHost.kt	人物面板状态机迁移器（纯 JVM，可单测）。
+core/host/prefetchblank	PrefetchblankHost.kt	预取空态宿主（纯 JVM，无 IO、无系统时钟、无协程、无随机）。
+core/host/prefetchbudget	PrefetchbudgetHost.kt	预取预算分配宿主（纯 JVM，无 IO、无系统时钟、无协程、无随机）。
+core/host/prefetchcalc	PrefetchcalcHost.kt	预取收益估算宿主（纯 JVM，无 IO、无系统时钟、无协程、无随机）。
+core/host/prefetchwin	PrefetchwinHost.kt	预取窗口宿主（纯 JVM，无 IO、无系统时钟、无协程、无随机）。
+core/host/pressblank	PressblankHost.kt	无命中装配迁移器（纯 JVM，可单测）。
+core/host/progressguard	ProgressGuardHost.kt	阅读进度守卫状态机（纯 JVM，可单测；参考时钟由构造器 [nowMs] 注入，不读系统钟）。
+core/host/progressmerge/apply	ApplyGuard.kt	
+core/host/progressmerge/merge	MergeConflict.kt	两条进度记录的冲突判定结果。
+core/host/progressmerge/record	ProgressRecord.kt	跨设备同步用的一条阅读进度记录（纯 JVM 纯数据；本包独立声明字段，
+core/host/progressrepair/detect	AnomalyKind.kt	进度异常四类封闭集合（纯 JVM 纯数据；本层只做异常识别与修复建议，不回写表内记录）。
+core/host/progressrepair/repair	RepairApply.kt	一次修复的产出：原记录不被改写，另产出一条新快照 + 变更说明。
+core/host/progressrepair/report	RepairNote.kt	面向用户的短句解释：说明为什么回退 / 采取了什么处置。
+core/host/quotecopy	QuotecopyHost.kt	摘录复制文案状态机迁移器（纯 JVM，可单测）。
+core/host/quoteshelf	QuoteShelfHost.kt	书摘架状态机迁移器（纯 JVM，可单测）。
+core/host/readerchrome	ReaderChromeHost.kt	阅读页顶底栏显隐状态机迁移器（纯 JVM，可单测）。
+core/host/readerscrollbar	ReaderScrollbarHost.kt	阅读器滚动条状态机迁移器（纯 JVM，可单测）。
+core/host/readingaedicula	ReadingaediculaHost.kt	神龛小室状态机迁移器（纯 JVM，可单测）。
+core/host/readingalcove	ReadingalcoveHost.kt	阅读壁龛状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，龛宽 / 坐具宽钳制与
+core/host/readingalipterion	AlipterionModel.kt	油浴室（alipterion）纯数据模型。
+core/host/readingambulacrum	ReadingambulacrumHost.kt	廊段通行状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，廊段数 / 转角节点
+core/host/readingambulatio	ReadingambulatioHost.kt	园径状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，园径 / 绿篱钳制与
+core/host/readingambulatory	ReadingambulatoryHost.kt	回廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，拱跨 / 路径钳制、
+core/host/readingandron	ReadingandronHost.kt	读厅状态机迁移器（纯 JVM，可单测；不读系统钟、不取随机）。
+core/host/readingapodyterium	ReadingapodyteriumHost.kt	更衣室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，柜数 / 凳长钳制与
+core/host/readingapotheca	ReadingapothecaHost.kt	阅读货栈状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，格层 / 箱笼钳制、
+core/host/readingapron	ReadingapronHost.kt	阅读围裙台状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，台深 / 台沿高钳制与
+core/host/readingapse	ReadingapseHost.kt	阅读半圆后殿状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，弧半径与龛深
+core/host/readingarcade	ReadingarcadeHost.kt	阅读拱廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，明暗比折算与
+core/host/readingarmarium	ReadingarmariumHost.kt	阅读藏书橱状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，格层与卷册
+core/host/readingatrium	ReadingatriumHost.kt	阅读中庭状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，面积 / 天窗比钳制、
+core/host/readingatrium2	Readingatrium2Host.kt	中庭状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，在席人数上下限、
+core/host/readingatrium3	Readingatrium3Host.kt	中庭状态机迁移器（纯 JVM，可单测）。
+core/host/readingauditorium	ReadingauditoriumHost.kt	听读堂状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，座序钳制、
+core/host/readingauditorium3	ReadingAuditorium3Host.kt	听众席状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，层数 / 起坡钳制、
+core/host/readingbalcony	ReadingbalconyHost.kt	阅读阳台状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，采光量折算与
+core/host/readingbarrow	ReadingbarrowHost.kt	阅读书车状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，载书数与轮径钳制、
+core/host/readingbartizan	ReadingbartizanHost.kt	阅读角楼状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，悬挑 / 望孔钳制、
+core/host/readingbasilica	ReadingbasilicaHost.kt	大厅状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，开间 / 侧廊钳制、
+core/host/readingbasilica2	Readingbasilica2Host.kt	巴西利卡状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，殿身数 / 跨度钳制、
+core/host/readingbasis	ReadingbasisHost.kt	台基状态机迁移器（纯 JVM，可单测）。
+core/host/readingbell	ReadingbellHost.kt	阅读铃状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，间隔钳制、敲铃与
+core/host/readingbelvedere	ReadingbelvedereHost.kt	阅读望楼状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，楼高 / 窗比钳制
+core/host/readingbibliotheca	ReadingbibliothecaHost.kt	阅读书库状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，廊架 / 册数钳制、
+core/host/readingbibliotheca2	Readingbibliotheca2Host.kt	藏书阁状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，架位 / 目录深度钳制、
+core/host/readingbouleuterion	ReadingbouleuterionHost.kt	阅读议事厅状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，圈数 / 讲台钳制、
+core/host/readingbower	ReadingbowerHost.kt	阅读凉棚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，荫蔽率与闷热
+core/host/readingcalefactory	ReadingcalefactoryHost.kt	取暖室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，炉口 / 室温钳制、
+core/host/readingcancellus	ReadingcancellusHost.kt	栏格状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，格数 / 透光率钳制、
+core/host/readingcancellus3	ReadingCancellus3Host.kt	格栅隔断状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，开间 / 屏板厚钳制、
+core/host/readingcandle	ReadingcandleHost.kt	读数烛状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，燃烧规则收口在
+core/host/readingcapitulum	ReadingcapitulumHost.kt	议事厅状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，环数 / 时长钳制、
+core/host/readingcarrel	ReadingcarrelHost.kt	阅书龛状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，龛位 / 板率钳制、
+core/host/readingcartularium	ReadingcartulariumHost.kt	档案房状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，柜数 / 区间钳制与
+core/host/readingcartularium3	ReadingCartularium3Host.kt	文书库状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，抽屉 / 案台宽钳制与
+core/host/readingcartulary	ReadingcartularyHost.kt	阅读档案室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，卷宗 / 索引钳制、
+core/host/readingcasement	ReadingcasementHost.kt	窗扇状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，通风与逆光
+core/host/readingcavaedium	ReadingcavaediumHost.kt	中庭式厅状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，院宽 / 顶棚率钳制与
+core/host/readingcella	ReadingcellaHost.kt	阅读内室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，墙厚 / 神龛钳制、
+core/host/readingcellarium	ReadingcellariumHost.kt	阅读酒窖藏书状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，架数钳制、
+core/host/readingchapel	ReadingchapelHost.kt	阅读小堂状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，堂高 / 窗比钳制、
+core/host/readingchapterhouse	ReadingchapterhouseHost.kt	阅读议事厅状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，座位数与议题时限
+core/host/readingcharta	ReadingchartaHost.kt	纸卷状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，纸张数 / 架宽钳制与
+core/host/readingchartarium	ReadingchartariumHost.kt	状态机回执：下一态 + 标记 + 可读原因；FAILED 预留时状态保持上一有效快照。
+core/host/readingchartophylacium	ReadingchartophylaciumHost.kt	文书库状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，卷盒钳制、
+core/host/readingchartophylax	ReadingchartophylaxHost.kt	阅读典籍掌守处状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，函匣钳制、
+core/host/readingcimeliarchium	ReadingcimeliarchiumHost.kt	珍藏库状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，珍本 / 温湿档钳制、
+core/host/readingcist	ReadingcistHost.kt	石箱状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，箱格与层数
+core/host/readingclerestory	ReadingclerestoryHost.kt	阅读高侧窗状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，窗带高 / 长钳制、
+core/host/readingcloister	ReadingcloisterHost.kt	阅读回廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，静谧度折算与
+core/host/readingcloister2	Readingcloister2Host.kt	阅读双廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，廊距 / 连桥数钳制、
+core/host/readingcoenaculum	ReadingcoenaculumHost.kt	晚读厅状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，层数 / 灯位钳制与
+core/host/readingcoenatio	ReadingcoenatioHost.kt	状态机回执：下一态 + 标记 + 可读原因；FAILED 时状态保持上一有效快照。
+core/host/readingcoffer	ReadingcofferHost.kt	阅读藻井状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，井格 / 井深钳制、
+core/host/readingcollegium	ReadingcollegiumHost.kt	阅读学人共读厅状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，座圈钳制、
+core/host/readingcollegium2	ReadingcollegiumHost.kt	共读院状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，入座 / 离座封顶落地、
+core/host/readingcolophon	ReadingcolophonHost.kt	尾记摘要宿主（纯 JVM，可单测）。
+core/host/readingcortile	ReadingcortileHost.kt	阅读内院状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，露天比 / 回廊深钳制、
+core/host/readingcrypt	ReadingcryptHost.kt	地窖书库状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，窖深 / 密度钳制、
+core/host/readingcrypta	ReadingcryptaHost.kt	阅读地窖状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，拱跨与柱距钳制、
+core/host/readingcryptoporticus	ReadingcryptoporticusHost.kt	地下廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，廊长 / 天窗钳制、
+core/host/readingcryptoporticus2	Readingcryptoporticus2Host.kt	阅览室地下廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，亮度钳制、
+core/host/readingcubicularium	ReadingcubiculariumHost.kt	居室读格状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，格数 / 案宽钳制与
+core/host/readingcubiculum	ReadingcubiculumHost.kt	阅读卧房状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，榻位 / 窗洞钳制、
+core/host/readingcubiculum2	CubiculumModel.kt	阅览室卧读间纯数据模型（为什么这样做：把榻位数与灯光暖度折算成在卧人数与暗度的
+core/host/readingcurio	ReadingcurioHost.kt	阅读珍玩柜状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，格架数 / 射灯数钳制、
+core/host/readingdawn	ReadingdawnHost.kt	晨读状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，色温渐变与
+core/host/readingdiaeta	ReadingdiaetaHost.kt	日间小屋状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，窗数 / 遮阳钳制、
+core/host/readingdiaeta3	ReadingDiaeta3Host.kt	起居套间（diaeta）状态机迁移器（纯 JVM，可单测）。
+core/host/readingdiarium	ReadingdiariumHost.kt	日志房状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，册数钳制、
+core/host/readingdiplinthius	ReadingdiplinthiusHost.kt	双砖道状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，排数 / 过道钳制与
+core/host/readingdiplois	ReadingdiploisHost.kt	双层架（diplois）状态机迁移器（纯 JVM，可单测）。
+core/host/readingdormitorium	ReadingdormitoriumHost.kt	寝阁状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，铺位 / 熄灯钳制、
+core/host/readingdusk	ReadingduskHost.kt	黄昏状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，日落钳制 / 分钟回绕与
+core/host/readingephebeum	ReadingephebeumHost.kt	练技厅状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，练习位钳制、
+core/host/readingexedra	ReadingexedraHost.kt	阅读半圆座谈室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，座位数 / 进深钳制、
+core/host/readingexhedra	ReadingexhedraHost.kt	外廊坐席状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，座数 / 廊深钳制、
+core/host/readingfauces	ReadingfaucesHost.kt	门厅过道状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，进深 / 侧龛数钳制、
+core/host/readingfold	ReadingfoldHost.kt	折页阅读状态机迁移器（纯 JVM，可单测）。
+core/host/readingfontwizard	ReadingFontWizardHost.kt	阅读字体向导状态机迁移器（纯 JVM，可单测）。
+core/host/readinggable	ReadinggableHost.kt	阅读山墙状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，山墙高与坐高钳制、
+core/host/readinggallery	ReadinggalleryHost.kt	阅读画廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，间距 / 视距钳制、
+core/host/readinggarderobe	ReadinggarderobeHost.kt	阅读更衣前室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，挂位钳制、
+core/host/readinggarth	ReadinggarthHost.kt	阅读庭院状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，围合比 / 盖度钳制、
+core/host/readinggazebo	ReadinggazeboHost.kt	阅读凉亭状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，亭宽 / 柱距钳制、
+core/host/readinggazophylacium	ReadinggazophylaciumHost.kt	藏宝室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，柜匣数 / 锁检次数钳制、
+core/host/readinggazophylacium2	ReadingGazophylacium2Host.kt	宝库（gazophylacium2）状态机迁移器（纯 JVM，可单测）。
+core/host/readingglebe	ReadingglebeHost.kt	阅读园地状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，地块数 / 日照时数钳制、
+core/host/readinggoal	ReadingGoalHost.kt	状态机回执：下一态 + 标记 + 可读原因；被拒时状态保持原样。
+core/host/readingherbarium	ReadingherbariumHost.kt	标本室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，册数 / 干湿度钳制、
+core/host/readinghorreum	ReadinghorreumHost.kt	阅读谷仓状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，囤间 / 气窗钳制、
+core/host/readinghourglass	ReadinghourglassHost.kt	阅读沙漏状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，拒入 / 钳制 /
+core/host/readinghud	ReadingHudHost.kt	阅读页 HUD 状态机迁移器（纯 JVM，可单测）。
+core/host/readingimpluvium	ReadingimpluviumHost.kt	阅读天井蓄水池状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，池面积 / 挑出钳制、
+core/host/readinginfirmary	ReadinginfirmaryHost.kt	阅览室医务所状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，比例钳制
+core/host/readinglaconicum	ReadinglaconicumHost.kt	阅读干蒸室状态机迁移器（纯 JVM，可单测）。
+core/host/readinglantern	ReadinglanternHost.kt	阅读灯笼状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，亮度 / 透光率钳制
+core/host/readinglavabo	ReadinglavaboHost.kt	洗手所状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，盆位 / 流速钳制、
+core/host/readingleaflet	ReadingleafletHost.kt	单页装填宿主（纯 JVM，可单测）。
+core/host/readinglectern	ReadinglecternHost.kt	阅读诵经架状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，倾角钳制、
+core/host/readingledge	ReadingledgeHost.kt	阅读窗台状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，滑落风险与挡条
+core/host/readinglibrarium	ReadinglibrariumHost.kt	书橱间迁移器（纯 JVM，可单测）。
+core/host/readinglibrarium3	ReadingLibrarium3Host.kt	书斋状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，书柜 / 案面宽钳制与
+core/host/readinglintel	ReadinglintelHost.kt	阅读门楣状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，净空 / 调整
+core/host/readinglocutory	ReadinglocutoryHost.kt	阅读对谈室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，隔间数与吸音率
+core/host/readingloft	ReadingloftHost.kt	阅读阁楼状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，净高 / 斜顶角钳制、
+core/host/readingloggia	ReadingloggiaHost.kt	阅读凉廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，雨天可用度与飘雨
+core/host/readingloggia2	Readingloggia2Host.kt	阅读外廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，柱距 / 檐口高钳制、
+core/host/readingmeridian	ReadingmeridianHost.kt	阅读子午状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，小时归一与
+core/host/readingmews	ReadingmewsHost.kt	阅读鹰舍改书库状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，格位钳制、
+core/host/readingmirror	ReadingmirrorHost.kt	阅读镜双镜视图状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，页距 / 字号
+core/host/readingmisericord	ReadingmisericordHost.kt	怜座状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，座宽 / 倚靠角钳制、
+core/host/readingmodius	ReadingmodiusHost.kt	量斗状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，斗数 / 斗宽钳制与
+core/host/readingmuniment	ReadingmunimentHost.kt	阅读契券库状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，契箱数与等级
+core/host/readingnarthex	ReadingnarthexHost.kt	阅读前廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，廊柱数与门洞宽钳制、
+core/host/readingnook	ReadingnookHost.kt	读书角落状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，角宽钳制、
+core/host/readingodeon	ReadingodeonHost.kt	阅读音乐厅状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，包厢层数 / 开口宽度钳制、
+core/host/readingorangery	ReadingorangeryHost.kt	橙园温室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，格数 / 湿度钳制、
+core/host/readingoratory	ReadingoratoryHost.kt	阅读祈祷室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，龛位宽 / 烛照度钳制、
+core/host/readingoriel	ReadingorielHost.kt	阅读凸窗状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，进深钳制、
+core/host/readingpalaestra	ReadingpalaestraHost.kt	阅读练身院状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，圈长 / 层数钳制、
+core/host/readingpantheon	ReadingpantheonHost.kt	阅读诸贤圆厅状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，壁龛钳制、
+core/host/readingparlor	ReadingparlorHost.kt	起居室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，座距 / 书墙比钳制、
+core/host/readingparlour	ReadingparlourHost.kt	会客室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，座椅 / 茶叙钳制、
+core/host/readingpavement	ReadingpavementHost.kt	阅读铺地状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，缝宽 / 摩擦钳制、
+core/host/readingpavilion	ReadingpavilionHost.kt	阅读亭状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，跨度 / 立柱数钳制、
+core/host/readingpergola	ReadingpergolaHost.kt	庭院阅读藤架状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，架高 / 藤蔓钳制
+core/host/readingpergula	ReadingpergulaHost.kt	阅读前廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，廊柱与跨距
+core/host/readingpergula2	Readingpergula2Host.kt	凉棚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，间数 / 帆布钳制与
+core/host/readingperipteros	ReadingperipterosHost.kt	周柱廊（peripteros）状态机迁移器（纯 JVM，可单测）。
+core/host/readingperistyle	ReadingperistyleHost.kt	阅读列柱廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，柱数 / 柱粗比钳制、
+core/host/readingperistyle2	Readingperistyle2Host.kt	周柱廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，柱数 / 遮荫钳制、
+core/host/readingperistylium	ReadingperistyliumHost.kt	环柱廊院状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，柱列 / 院宽钳制、
+core/host/readingperistylium3	Readingperistylium3Host.kt	列柱回廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，柱数 / 回廊宽钳制与
+core/host/readingphrontisterion	ReadingphrontisterionHost.kt	思辨室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，坐席 / 时段钳制、
+core/host/readingphrontisterion2	ReadingPhrontisterion2Host.kt	思辨堂状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，书案 / 厅宽钳制与
+core/host/readingpinacotheca	ReadingpinacothecaHost.kt	阅读图画陈列廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，画框数 / 顶灯排数钳制、
+core/host/readingpinacotheca2	ReadingpinacothecaHost.kt	画廊 Host：用途为接收 [ReadingpinacothecaEvent]，收口规格校验、挂画数钳制、阈值判定与四态迁移；
+core/host/readingpinax2	Readingpinax2Host.kt	版牍架状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，版数 / 架宽钳制与
+core/host/readingplatea	ReadingPlateaHost.kt	观众席前平场状态机迁移器（纯 JVM，可单测）。
+core/host/readingplinth	ReadingplinthHost.kt	读台座状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，重心偏移 /
+core/host/readingpluteum	ReadingpluteumHost.kt	书架隔板状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，进深 / 板厚钳制与
+core/host/readingporch	ReadingporchHost.kt	阅读外廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，柱距与檐挑深钳制、
+core/host/readingporticus	PorticusModel.kt	柱廊（porticus）纯数据模型。
+core/host/readingpronaos	ReadingpronaosHost.kt	前殿状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，门数 / 进深钳制、
+core/host/readingpropylaeum	ReadingpropylaeumHost.kt	阅读门廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，柱数 / 进深钳制、
+core/host/readingpulpit	ReadingpulpitHost.kt	讲经台状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，倾角 / 扶手钳制、
+core/host/readingpulpitum	ReadingpulpitumHost.kt	读经台状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，坡度 / 托数钳制与
+core/host/readingpulpitum3	Readingpulpitum3Host.kt	台前壁（pulpitum）状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，
+core/host/readingpyx	ReadingpyxHost.kt	阅读圣饼匣柜状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，匣格数与锁舌数
+core/host/readingquires	ReadingquiresHost.kt	折帖切分宿主（纯 JVM，可单测）。
+core/host/readingrefectorium	ReadingrefectoriumHost.kt	阅读修习食堂状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，长桌钳制、
+core/host/readingrefectory	ReadingrefectoryHost.kt	阅读膳堂状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，座数 / 翻台钳制、
+core/host/readingribbon	ReadingribbonHost.kt	丝带书签状态机迁移器（纯 JVM，可单测）：事件进、不可变快照出；几何归一收口在本类，不读系统时钟。
+core/host/readingscalae2	Readingscalae2Host.kt	梯级状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，级数 / 踏面深钳制与
+core/host/readingschola	ReadingscholaHost.kt	学园状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，讲席 / 轮次钳制、
+core/host/readingscrinium	ReadingscriniumHost.kt	阅读卷轴匣状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，格宽 / 卷轴数钳制、
+core/host/readingscrinium2	Readingscrinium2Host.kt	书匣室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，匣容 / 封缄度钳制、
+core/host/readingscriptorium	ReadingscriptoriumHost.kt	缮写室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，抄手数 / 案台长钳制、
+core/host/readingscriptorium2	Readingscriptorium2Host.kt	抄写室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，行数累加、锐度钳制
+core/host/readingsession	ReadingSessionHost.kt	阅读会话状态机迁移器（纯 JVM，可单测）。
+core/host/readingshadow	ReadingshadowHost.kt	阅读阴影状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，投影钳制、
+core/host/readingsignature	ReadingsignatureHost.kt	页序签名宿主（纯 JVM，可单测）。
+core/host/readingsolarium	ReadingsolariumHost.kt	晒台状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，晒台宽 / 遮篷数钳制与
+core/host/readingspeed	ReadingSpeedHost.kt	阅读速度状态机迁移器（纯 JVM，可单测）。
+core/host/readingsprint	ReadingSprintHost.kt	
+core/host/readingstair	ReadingstairHost.kt	阅读阶梯状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，踏步高 / 踏面深钳制、
+core/host/readingstatschart	ReadingStatsChartHost.kt	阅读时长统计图迁移器（纯 JVM，可单测）。
+core/host/readingstele	ReadingsteleHost.kt	阅读碑座状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，稳定性与托架
+core/host/readingstoa	ReadingstoaHost.kt	阅读柱廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，开间 / 檐高钳制、
+core/host/readingstudy	ReadingstudyHost.kt	阅读书斋状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，书案 / 窗光钳制、
+core/host/readingtaberna	ReadingtabernaHost.kt	阅读酒馆状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，柜台位钳制、
+core/host/readingtablinum	ReadingtablinumHost.kt	阅读档案书房状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，层数 / 卷轴数钳制、
+core/host/readingtablinum2	Readingtablinum2Host.kt	书斋状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，架格档数 / 采光档钳制、
+core/host/readingtabularium	ReadingtabulariumHost.kt	阅读档案库状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，柜列钳制、
+core/host/readingtabularium3	ReadingTabularium3Host.kt	档案库（tabularium）状态机迁移器（纯 JVM，可单测）。
+core/host/readingterrace	ReadingterraceHost.kt	阅读露台状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，露台宽 / 围板高钳制与
+core/host/readingtheme	ReadingThemeHost.kt	阅读主题状态机迁移器（纯 JVM，可单测）。
+core/host/readingthermae	ReadingthermaeHost.kt	状态机回执：下一态 + 标记 + 可读原因；FAILED 预留，纯 Int 输入路径不会发出。
+core/host/readingthermopolium	ReadingthermopoliumHost.kt	阅读酒食店状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，酒瓮 / 吧台钳制、
+core/host/readingtholos	ReadingtholosHost.kt	圆堂状态机迁移器（纯 JVM，可单测；不读系统钟、不取随机）。
+core/host/readingtimer	ReadingTimerHost.kt	阅读计时状态机迁移器（纯 JVM，可单测）。
+core/host/readingtransom	ReadingtransomHost.kt	阅读气窗状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，窗高 / 风力钳制、
+core/host/readingtriclinium	ReadingtricliniumHost.kt	三榻厅状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，榻数 / 灯距钳制与
+core/host/readingveranda	ReadingverandaHost.kt	阅读游廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，挡风度折算与
+core/host/readingverge	ReadingvergeHost.kt	边缘标记状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，页高钳制 / 溢出判定
+core/host/readingvestiarium	ReadingvestiariumHost.kt	藏书前室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，挂架 / 周转钳制、
+core/host/readingvestibule	ReadingvestibuleHost.kt	阅读门厅状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，进深与换气次数钳制、
+core/host/readingvestibulum	ReadingvestibulumHost.kt	阅读前厅状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，门洞 / 影壁钳制、
+core/host/readingvestibulum2	Readingvestibulum2Host.kt	前庭状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，进深 / 门宽钳制与
+core/host/readingvestry	ReadingvestryHost.kt	阅读圣器室状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，册函 / 密存钳制、
+core/host/readingxystus	ReadingxystusHost.kt	林荫廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，廊长 / 树数钳制与
+core/host/readingxystus3	ReadingXystus3Host.kt	园径柱廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，花坛 / 步道钳制、
+core/host/readpos	ReadPosHost.kt	阅读位置与翻页步进状态机迁移器（纯 JVM，可单测）。
+core/host/readprogress	ReadProgressHost.kt	进度与剩余计算状态机迁移器（纯 JVM，可单测）。
+core/host/readrestore	ReadRestoreHost.kt	重启恢复与撤销状态机迁移器（纯 JVM，可单测）。
+core/host/readseal	ReadsealHost.kt	读印状态机迁移器（纯 JVM，可单测）。
+core/host/readstats/session	ReadEvent.kt	翻页/阅读事件输入模型：为什么单独成件——会话分段器与速度估计都要消费同一串事件，
+core/host/recycle2	Bucket.kt	分桶回执：落桶序号、是否超出尺寸上限。
+core/host/regexblank	RegexblankHost.kt	调试空态装配宿主（纯 JVM，无 IO、无系统时钟、无协程、无随机）。
+core/host/regexdebug	RegexdebugHost.kt	命中上下文映射宿主（纯 JVM，无 IO、无系统时钟、无协程、无随机）。
+core/host/regexpick	RegexpickHost.kt	候选规则打分宿主（纯 JVM，无 IO、无系统时钟、无协程、无随机）。
+core/host/regextest	RegextestHost.kt	规则试跑宿主（纯 JVM，无 IO、无系统时钟、无协程、无随机）。
+core/host/relativitylab	RelativityLabHost.kt	实验步骤依赖拓扑迁移器（纯 JVM，可单测）。
+core/host/relichunt	RelichuntHost.kt	线索递进查找宿主（纯 JVM，无 IO / 协程 / 日志 / 随机 / 系统时钟）。
+core/host/relicmerge	RelicmergeHost.kt	同名器物归并宿主（纯 JVM，无 IO / 协程 / 日志 / 随机 / 系统时钟）。
+core/host/relicnote	RelicnoteHost.kt	考据条目宿主（纯 JVM，无 IO / 协程 / 日志 / 随机 / 系统时钟）。
+core/host/relicscan	RelicscanHost.kt	正文器物识别宿主（纯 JVM，无 IO / 协程 / 日志 / 随机 / 系统时钟）。
+core/host/remindblank	RemindblankHost.kt	空态判定迁移器（纯 JVM，可单测）。
+core/host/remindfreq	RemindfreqHost.kt	频率评估迁移器（纯 JVM，可单测）。
+core/host/remindpanel	RemindpanelHost.kt	提醒条目装配迁移器（纯 JVM，可单测）。
+core/host/remindsched	RemindschedHost.kt	调度推算迁移器（纯 JVM，可单测）。
+core/host/restoreprogress	RestoreProgressHost.kt	恢复进度状态机迁移器（纯 JVM，可单测）。
+core/host/reviewblank	ReviewblankHost.kt	空态裁决迁移器（纯 JVM，可单测）。
+core/host/reviewcard	ReviewcardHost.kt	短评卡片装配迁移器（纯 JVM，可单测）。
+core/host/reviewpanel	ReviewPanelHost.kt	评论面板迁移器（纯 JVM，可单测）。
+core/host/reviewscore	ReviewscoreHost.kt	评分聚合迁移器（纯 JVM，可单测）。
+core/host/reviewthread	ReviewthreadHost.kt	楼层还原迁移器（纯 JVM，可单测）。
+core/host/ribbonblank	RibbonblankHost.kt	书签空态状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，三种空态的文案键、建议与
+core/host/ribbonmark	RibbonmarkHost.kt	书签丝带状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，丝带矩形与折角三角
+core/host/ribbonplace	RibbonplaceHost.kt	拖放落点状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，百分比折算与章节就近吸附
+core/host/ribbonstack	RibbonstackHost.kt	书签叠放状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，层号、偏移与可见比例
+core/host/ridgefold	RidgefoldHost.kt	山脊折线状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，归一与投影规则
+core/host/sandboxturn	SandboxTurnHost.kt	沙盘回合阵营对峙迁移器（纯 JVM，可单测）。
+core/host/scrollbeat	ScrollBeatHost.kt	滚动节奏状态机迁移器（纯 JVM，可单测）。
+core/host/scrollshadow	ScrollShadowHost.kt	滚动投影状态机迁移器（纯 JVM，可单测）。
+core/host/sealcase	SealcaseHost.kt	印匣抽屉状态机迁移器（纯 JVM，可单测）。
+core/host/sealpulse	SealPulseHost.kt	印章脉冲状态机迁移器（纯 JVM，可单测）。
+core/host/sealribbon	SealribbonHost.kt	印绶状态机迁移器（纯 JVM，可单测）。
+core/host/searchblank	SearchblankHost.kt	空态显式四态：Ready / Degraded / Empty / Failed。
+core/host/searchenginelist	SearchEngineListHost.kt	引擎列表态显式四态：Ready / Degraded / Empty / Failed。
+core/host/searchfacet	SearchfacetHost.kt	
+core/host/searchflip	SearchflipHost.kt	分页态显式四态：Ready / Degraded / Empty / Failed。
+core/host/searchhint	SearchhintHost.kt	提示态显式四态：Ready / Degraded / Empty / Failed。
+core/host/searchhistory	SearchHistoryHost.kt	历史态显式四态：Ready / Degraded / Empty / Failed。
+core/host/searchhitnav	SearchHitNavHost.kt	命中跳转状态机迁移器（纯 JVM，可单测）。
+core/host/searchinput	SearchInputHost.kt	搜索输入与防抖状态机迁移器（纯 JVM，可单测）。
+core/host/searchmerge	SearchmergeHost.kt	
+core/host/searchquotient	SearchquotientHost.kt	
+core/host/searchrecall	SearchrecallHost.kt	
+core/host/searchresult	SearchResultHost.kt	搜索结果分组与分页状态机迁移器（纯 JVM，可单测）。
+core/host/searchshelf	SearchshelfHost.kt	归架态显式四态：Ready / Degraded / Empty / Failed。
+core/host/searchsuggest	SearchSuggestHost.kt	建议态显式四态：Ready / Degraded / Empty / Failed。
+core/host/selectionmenu	SelectionMenuHost.kt	选词菜单状态机迁移器（纯 JVM，可单测）。
+core/host/settingblank	SettingblankHost.kt	空态显式四态：Ready / Degraded / Empty / Failed。
+core/host/settingfind	SettingfindHost.kt	搜索态显式四态：Ready / Degraded / Empty / Failed。
+core/host/settinggroup	SettinggroupHost.kt	分组态显式四态：Ready / Degraded / Empty / Failed。
+core/host/settinghint	SettinghintHost.kt	提示态显式四态：Ready / Degraded / Empty / Failed。
+core/host/settingsrows	SettingsRowsHost.kt	设置行卡宿主四态：Ready / Degraded（有重复合并或空组隐藏）/ Empty（过滤后零可见行）/ Failed。
+core/host/sfxqueue	SfxQueueHost.kt	音效触发队列状态机迁移器（纯 JVM，可单测）。
+core/host/sharecardflow	ShareCardFlowHost.kt	分享卡流程宿主三态：Ready / Empty（无摘录）/ Failed（携带 reason，可重试）。
+core/host/shelfabacus	ShelfabacusHost.kt	书架柱顶板状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，板宽钳制、
+core/host/shelfabacus2	Shelfabacus2Host.kt	算盘板状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，盘面宽 / 格数钳制与
+core/host/shelfabacus3	Shelfabacus3Host.kt	顶板（abacus）状态机迁移器（纯 JVM，可单测）。
+core/host/shelfabacus5	ShelfAbacus5Host.kt	柱顶平板（abacus）状态机迁移器（纯 JVM，可单测）。
+core/host/shelfacanthus	ShelfacanthusHost.kt	茛苕叶状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，叶裂 / 卷曲钳制、
+core/host/shelfacroter	ShelfacroterHost.kt	山花角饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，饰高 / 翼展钳制、
+core/host/shelfacroterion	ShelfacroterionHost.kt	山花顶饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，高度 / 宽度钳制、
+core/host/shelfact	ShelfactHost.kt	书架操作可用性装配器（纯 JVM，可单测）。
+core/host/shelfalure	ShelfalureHost.kt	书架廊道状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，廊宽 / 人流密度钳制、
+core/host/shelfancon	ShelfanconHost.kt	卷轴托状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，托臂与涡卷
+core/host/shelfankon	ShelfankonHost.kt	托角状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，臂长 / 承重钳制、
+core/host/shelfannex	ShelfannexHost.kt	副册侧栏状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，宽度钳制 / 自动折叠 /
+core/host/shelfannulet	ShelfannuletHost.kt	书架小圆环饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，环数钳制、
+core/host/shelfanta	ShelfantaHost.kt	壁柱端头状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，端宽 / 收分率钳制、
+core/host/shelfantefix	ShelfantefixHost.kt	书架瓦檐尖饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，尖饰数 / 仰角钳制、
+core/host/shelfantefix2	Shelfantefix2Host.kt	瓦当状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，瓦宽钳制与
+core/host/shelfantefix5	ShelfAntefix5Host.kt	瓦檐饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，叶片 / 棕叶宽钳制与
+core/host/shelfanthemia	ShelfanthemiaHost.kt	花叶饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，花瓣数 / 节距钳制、
+core/host/shelfanthemion	ShelfanthemionHost.kt	书架花饰带状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，单元数 / 线宽钳制、
+core/host/shelfanthemion2	Shelfanthemion2Host.kt	棕叶饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，叶幅 / 瓣数钳制、
+core/host/shelfanthemion3	Shelfanthemion3Host.kt	花叶饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，瓣数 / 卷度钳制与
+core/host/shelfanthemion5	Shelfanthemion5Host.kt	花叶饰（anthemion）状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，
+core/host/shelfapophyge	ShelfapophygeHost.kt	柱脚起弧状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，半径 / 过渡比钳制、
+core/host/shelfapron	ShelfapronHost.kt	书架裙板状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，裙板高 / 离地隙钳制、
+core/host/shelfarchitrave	ShelfarchitraveHost.kt	檐枋状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，梁高 / 跨度钳制、
+core/host/shelfarchivolt	ShelfarchivoltHost.kt	拱缘线状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，道数 / 拱心角钳制、
+core/host/shelfarmatura	ShelfarmaturaHost.kt	承重骨架状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，构件 / 刚度钳制、
+core/host/shelfarmilla	ShelfarmillaHost.kt	环饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，环径 / 箍数钳制、
+core/host/shelfarmilla2	ShelfArmilla2Host.kt	环饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，环数 / 带宽钳制与
+core/host/shelfastragal	ShelfastragalHost.kt	书架半圆线脚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，半径钳制、
+core/host/shelfbackboard	ShelfbackboardHost.kt	书架背板状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，刚度指数折算与
+core/host/shelfbaculus	ShelfbaculusHost.kt	撑杆状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，杆长 / 插槽钳制与
+core/host/shelfbalteus	ShelfbalteusHost.kt	腰线状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，腰高与接缝数钳制、
+core/host/shelfbead	BeadModel.kt	串珠线脚纯数据模型（为什么这样做：把珠距与珠数规格折算成串珠均匀度与已串珠数的
+core/host/shelfbeading	ShelfbeadingHost.kt	书架串珠线脚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，珠径钳制、
+core/host/shelfbeadreel	ShelfbeadreelHost.kt	书架卷草珠饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，珠列数与卷须长钳制、
+core/host/shelfbevel	ShelfbevelHost.kt	书架斜边状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，斜边宽 / 斜角钳制、
+core/host/shelfbillet	ShelfbilletHost.kt	线脚条状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，条数 / 间距钳制、
+core/host/shelfblank	ShelfblankHost.kt	书架空态装配器（纯 JVM，可单测）。
+core/host/shelfbookend	ShelfbookendHost.kt	书挡状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，钳厚与落挡规则
+core/host/shelfbroach	ShelfbroachHost.kt	书架尖锥顶饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，锥角 / 出挑钳制、
+core/host/shelfcarrel	ShelfcarrelHost.kt	书架阅览格状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，可用度与过窄
+core/host/shelfcartouche	ShelfcartoucheHost.kt	卷花饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，外框宽 / 高 / 圈数钳制、
+core/host/shelfcatena	ShelfcatenaHost.kt	链索状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，链节数 / 节长钳制与
+core/host/shelfcatillus	ShelfcatillusHost.kt	滚轴状态机迁移器（纯 JVM，可单测）。
+core/host/shelfcavetto	ShelfcavettoHost.kt	凹弧线脚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，弧半径 / 出挑深度钳制、
+core/host/shelfcavetto3	Shelfcavetto3Host.kt	凹圆线脚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，凹深 / 厚度钳制与
+core/host/shelfchamfer	ShelfchamferHost.kt	书架倒角状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，倒角尺寸 / 棱边数钳制、
+core/host/shelfcolophon	ShelfcolophonHost.kt	书架题签状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，签宽 / 墨密钳制、
+core/host/shelfcolumn	ShelfcolumnHost.kt	书架立柱状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，截面 / 层高钳制、
+core/host/shelfconsole	ShelfconsoleHost.kt	书架托台状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，托台数与出挑比
+core/host/shelfconsole2	Shelfconsole2Host.kt	涡卷托座状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，深度与卷草数
+core/host/shelfcorbel	ShelfcorbelHost.kt	挑檐石状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，出挑 / 承重钳制、
+core/host/shelfcorner	ShelfcornerHost.kt	书架角托状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，角部应力与加固撑
+core/host/shelfcornice	ShelfcorniceHost.kt	书架檐口线脚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，层数 / 出挑钳制、
+core/host/shelfcorona	ShelfcoronaHost.kt	檐冠线脚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，冠高 / 齿饰钳制、
+core/host/shelfcorridor	ShelfcorridorHost.kt	书架过道状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，便利度与逼仄
+core/host/shelfcoverflow	ShelfCoverFlowHost.kt	书架封面流布局状态机迁移器（纯 JVM，可单测）。
+core/host/shelfcrepidoma	ShelfcrepidomaHost.kt	状态机回执：下一态 + 标记 + 可读原因；FAILED 预留，纯 Int 输入路径不会发出。
+core/host/shelfcrepidoma2	ShelfCrepidoma2Host.kt	台基座（crepidoma2）状态机迁移器（纯 JVM，可单测）。
+core/host/shelfcrossette	ShelfcrossetteHost.kt	卷草托状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，圈数 / 出挑钳制、
+core/host/shelfcupboard	ShelfcupboardHost.kt	书架柜状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，柜宽钳制、
+core/host/shelfcyma	ShelfcymaHost.kt	书架反曲线檐状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，波数钳制、
+core/host/shelfcymatium	ShelfcymatiumHost.kt	反曲线脚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，弧背 / 挑檐钳制、
+core/host/shelfcymatium2	Shelfcymatium2Host.kt	反曲线状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，弧弯深 / 卷挑档钳制、
+core/host/shelfcymatium5	Shelfcymatium5Host.kt	波状檐口状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，波幅 / 波长钳制与
+core/host/shelfdentil	ShelfdentilHost.kt	书架齿饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，齿数钳制、
+core/host/shelfdentil2	Shelfdentil2Host.kt	檐齿状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，齿深 / 齿距钳制、
+core/host/shelfdivider	ShelfdividerHost.kt	书架隔板状态机迁移器（纯 JVM，可单测）。
+core/host/shelfdrop	ShelfDropHost.kt	浮层态显式三态：Ready / Empty / Failed。
+core/host/shelfechinus	ShelfechinusHost.kt	卵形垫托状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，瓣数 / 鼓凸比钳制、
+core/host/shelfechinus2	Shelfechinus2Host.kt	柱头垫状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，瓣数 / 外张量钳制与
+core/host/shelfemptyfill	ShelfEmptyFillHost.kt	状态机回执：下一态 + 标记 + 可读原因；被拒时状态保持原样。
+core/host/shelfepistyle	ShelfepistyleHost.kt	柱顶楣状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，柱数 / 柱径 / 楣高钳制、
+core/host/shelfepistyle3	ShelfEpistyle3Host.kt	额枋状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，梁数 / 跨度钳制、
+core/host/shelffascia	ShelffasciaHost.kt	束带线脚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，带高 / 出挑钳制、
+core/host/shelffillet	ShelffilletHost.kt	书架圆角线状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，半径钳制、
+core/host/shelffleuron	ShelffleuronHost.kt	叶饰状态机迁移器（纯 JVM，可单测；不读系统钟、不取随机）。
+core/host/shelffoot	ShelffootHost.kt	书架地脚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，脚垫厚度与地面坡度钳制、
+core/host/shelffrieze	ShelffriezeHost.kt	檐壁状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，壁高与浮雕块数
+core/host/shelfglow	ShelfglowHost.kt	书架柔光状态机迁移器（纯 JVM，可单测）。
+core/host/shelfgorge	ShelfgorgeHost.kt	槽口状态机迁移器（纯 JVM，可单测）。
+core/host/shelfgorge2	Shelfgorge2Host.kt	凹槽刻痕状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，槽宽 / 槽深钳制、
+core/host/shelfgorge3	Shelfgorge3Host.kt	刻槽饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，槽数 / 扫掠深度钳制、
+core/host/shelfgorgerin	ShelfgorgerinHost.kt	柱颈带状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，带高与收颈比
+core/host/shelfgorgoneion	ShelfgorgoneionHost.kt	兽面饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，目距钳制、
+core/host/shelfgroup	ShelfGroupHost.kt	分组态显式四态：Ready / Degraded / Empty / Failed。
+core/host/shelfgutta	ShelfguttaHost.kt	檐口滴水状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，间距 / 槽深钳制、
+core/host/shelfguttae	ShelfguttaeHost.kt	檐底滴水状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，水滴数 / 垂距钳制、
+core/host/shelfhelix	ShelfhelixHost.kt	涡卷饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，螺距 / 卷数钳制、
+core/host/shelfhinge	ShelfhingeHost.kt	书铰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，负荷比 / 双铰
+core/host/shelfhip	ShelfhipHost.kt	书架脊木状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，厚 / 长钳制、
+core/host/shelfhoop	ShelfhoopHost.kt	书架箍带状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，带宽 / 紧力钳制、
+core/host/shelfhypotrachelium2	Shelfhypotrachelium2Host.kt	柱颈状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，颈高 / 凹槽数钳制与
+core/host/shelfimpost	ShelfimpostHost.kt	拱基状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，宽度 / 矢高钳制、
+core/host/shelfjamb	ShelfjambHost.kt	书架侧柱状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，柱宽 / 嵌入深钳制、
+core/host/shelfkerf	ShelfkerfHost.kt	书架锯缝状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，锯缝宽 / 书厚差钳制与
+core/host/shelfkeystone	ShelfkeystoneHost.kt	拱顶石状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，石数 / 嵌紧度钳制、
+core/host/shelfledge	ShelfledgeHost.kt	书架压条状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，压条厚度 / 书宽钳制、
+core/host/shelfledgebeam	ShelfledgebeamHost.kt	书架搁梁状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，挠度指数与加撑
+core/host/shelfmantel	ShelfmantelHost.kt	书架壁炉架状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，架长 / 器物数钳制
+core/host/shelfmeasure	ShelfmeasureHost.kt	书架侧板刻度量尺状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，层高钳制、
+core/host/shelfmensula	ShelfmensulaHost.kt	小几状态机迁移器（纯 JVM，可单测；不读系统钟、不取随机）。
+core/host/shelfmetoche	ShelfmetocheHost.kt	层间对齐状态机迁移器（纯 JVM，可单测；事件进、快照出；不依赖系统时钟、不碰平台类型）。
+core/host/shelfmetope	ShelfmetopeHost.kt	间板状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，板宽 / 深度钳制、
+core/host/shelfmitre	ShelfmitreHost.kt	书架斜接角状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，斜接角 / 接缝长钳制、
+core/host/shelfmodillion	ShelfmodillionHost.kt	书架托檐石状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，托石钳制、
+core/host/shelfmoulding	ShelfmouldingHost.kt	线脚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，深度 / 道数钳制、
+core/host/shelfmutule	ShelfmutuleHost.kt	书架托块状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，托块钳制、
+core/host/shelfmutule5	Shelfmutule5Host.kt	檐底托块状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，托深 / 钉数钳制与
+core/host/shelfmutulus	ShelfmutulusHost.kt	托块状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，块长 / 栓数钳制与
+core/host/shelfnarthex	ShelfnarthexHost.kt	前廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，门数 / 廊宽钳制与
+core/host/shelfnebris	ShelfnebrisHost.kt	鹿皮状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，厚度 / 鞣制轮次钳制与
+core/host/shelfnebris2	ShelfNebris2Host.kt	兽皮饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，皮片数 / 展幅钳制与
+core/host/shelfnebule	ShelfnebuleHost.kt	波形线状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，波齿 / 波深钳制、
+core/host/shelfnebuly	ShelfnebulyHost.kt	波浪饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，波峰 / 系数钳制、
+core/host/shelfnecking	ShelfneckingHost.kt	书架柱颈箍状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，颈高 / 箍数钳制、
+core/host/shelfniche	ShelfnicheHost.kt	壁龛位状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，龛深 / 龛宽钳制、
+core/host/shelfogee	ShelfogeeHost.kt	葱形拱状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，拱高 / 矢跨比钳制、
+core/host/shelfoven	ShelfovenHost.kt	书架烘托状态机迁移器（纯 JVM，可单测）。
+core/host/shelfovolo	ShelfovoloHost.kt	书架凸圆线状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，凸圆高与间距
+core/host/shelfpalmette	ShelfpalmetteHost.kt	书架棕叶饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，叶瓣数与展开角
+core/host/shelfpedestal	ShelfpedestalHost.kt	书架座状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，稳定性折算与
+core/host/shelfpediment	ShelfpedimentHost.kt	状态机回执：下一态 + 标记 + 可读原因；FAILED 时状态保持上一有效快照。
+core/host/shelfperibolos	ShelfperibolosHost.kt	外沿排布状态机迁移器（纯 JVM，可单测；事件进、快照出；不依赖系统时钟、不碰平台类型）。
+core/host/shelfphiale	ShelfphialeHost.kt	浅盘托状态机迁移器（纯 JVM，可单测）。
+core/host/shelfplaque	ShelfplaqueHost.kt	书架铭牌状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，归一 / 去重 / 截断
+core/host/shelfplatband	ShelfplatbandHost.kt	平板带状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，带宽 / 层级钳制、
+core/host/shelfplinth	ShelfplinthHost.kt	书架踢脚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，防潮裕度折算与
+core/host/shelfplinth2	Shelfplinth2Host.kt	勒脚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，基底高 / 步数钳制、
+core/host/shelfplumb	ShelfplumbHost.kt	书架铅垂状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，偏差 / 柱高钳制、
+core/host/shelfpluteus	ShelfpluteusHost.kt	托板状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，板长 / 托架钳制与
+core/host/shelfpost	ShelfpostHost.kt	书架侧柱状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，柱径 / 进深钳制与
+core/host/shelfprogressring	ShelfprogressringHost.kt	书架进度环状态机迁移器（纯 JVM，可单测）：事件进、不可变快照出；弧长折算收口在本类，不读系统时钟。
+core/host/shelfproscaenium	ShelfproscaeniumHost.kt	台口状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，台口宽 / 进深钳制、
+core/host/shelfproscaenium3	ShelfProscaenium3Host.kt	台口（proscaenium）状态机迁移器（纯 JVM，可单测）。
+core/host/shelfprothyrum	ShelfprothyrumHost.kt	门廊前柱状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，柱距 / 前挑钳制与
+core/host/shelfpteroma	ShelfpteromaHost.kt	翼墙迁移器（纯 JVM，可单测）。
+core/host/shelfpulvinus	ShelfpulvinusHost.kt	垫石状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，垫高 / 承压面钳制、
+core/host/shelfpulvinus2	ShelfPulvinus2Host.kt	垫枕饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，垫数 / 垫床宽钳制、
+core/host/shelfquirk	ShelfquirkHost.kt	书架折角状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，半径 / 角度钳制、
+core/host/shelfquoin	ShelfquoinHost.kt	书架隅石状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，石数 / 咬合度钳制、
+core/host/shelfrail	ShelfrailHost.kt	书架挡条状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，挡条高 / 倾角钳制
+core/host/shelfregion	ShelfregionHost.kt	书架区域命中装配器（纯 JVM，可单测）。
+core/host/shelfregula	ShelfregulaHost.kt	规线状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，线宽 / 分格钳制、
+core/host/shelfrelic	ShelfrelicHost.kt	书架遗珍状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，册数 / 总数钳制与
+core/host/shelfrelief	ShelfreliefHost.kt	书架浮雕板状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，浮凸高与底纹密
+core/host/shelfreturn	ShelfreturnHost.kt	回纹边饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，回环数 / 线宽钳制、
+core/host/shelfrosette	ShelfrosetteHost.kt	圆花饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，花瓣 / 凸起钳制、
+core/host/shelfrowlabel	ShelfRowLabelHost.kt	书架行标状态机迁移器（纯 JVM，可单测）。
+core/host/shelfscamillus	ShelfscamillusHost.kt	柱础凹线状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，凹线宽钳制、
+core/host/shelfsconce	ShelfsconceHost.kt	书架壁灯座状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，照明覆盖 /
+core/host/shelfscotia	ShelfscotiaHost.kt	凹圆线脚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，槽深 / 半径钳制、
+core/host/shelfscotia5	Shelfscotia5Host.kt	凹弧线脚状态机迁移器（纯 JVM，可单测）。
+core/host/shelfsearchfilter	ShelfSearchFilterHost.kt	书架搜索过滤迁移器（纯 JVM，可单测）。
+core/host/shelfseat	ShelfseatHost.kt	书架座凳状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，座高 / 凳宽钳制
+core/host/shelfsele	ShelseleHost.kt	月牙饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，开口角钳制、
+core/host/shelfsigillum	ShelfsigillumHost.kt	印章状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，印面宽 / 压印次数钳制与
+core/host/shelfsigma	ShelfsigmaHost.kt	半月形榻状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，榻长 / 凸度钳制与
+core/host/shelfsill	ShelfsillHost.kt	窗台板状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，深度钳制、
+core/host/shelfsima	ShelfsimaHost.kt	反曲线脚状态机迁移器（纯 JVM，可单测）。
+core/host/shelfsima2	Shelfsima2Host.kt	反曲线状态机迁移器（纯 JVM，可单测）。
+core/host/shelfslat	ShelfslatHost.kt	书架条栅状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，密度折减与裁剪
+core/host/shelfsoccus	ShelfsoccusHost.kt	轻履状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，鞋底 / 贴合钳制、
+core/host/shelfsocle	ShelfsocleHost.kt	书架底座线脚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，线脚高 / 凸出量钳制、
+core/host/shelfsort	ShelfSortHost.kt	排序态显式四态：Ready / Degraded / Empty / Failed。
+core/host/shelfspan	ShelfspanHost.kt	书架层板跨距状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，跨距钳制、
+core/host/shelfspicatum	ShelfspicatumHost.kt	麦穗饰（spicatum）状态机迁移器（纯 JVM，可单测）。
+core/host/shelfspine	ShelfspineHost.kt	书架书脊面状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，间距钳制、
+core/host/shelfspira	ShelfspiraHost.kt	螺旋状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，圈数 / 螺距钳制与
+core/host/shelfspira2	ShelfSpira2Host.kt	绳纹圈状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，圈数 / 束带宽钳制与
+core/host/shelfstile	ShelfstileHost.kt	书架槛阶状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，门槛高 / 踏面深钳制、
+core/host/shelfstring	ShelfstringHost.kt	拉线状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，抗摆动与松弛
+core/host/shelfstucco	ShelfstuccoHost.kt	灰泥饰面状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，厚度 / 砂灰比钳制、
+core/host/shelfstylobate	ShelfstylobateHost.kt	状态机回执：下一态 + 标记 + 可读原因；FAILED 时状态保持上一有效快照。
+core/host/shelfswing	ShelfswingHost.kt	书架翻板状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，翻面角与书重钳制、
+core/host/shelftaenia	ShelftaeniaHost.kt	带饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，带宽钳制、
+core/host/shelftholus	ShelftholusHost.kt	圆顶饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，穹径 / 分肋数钳制、
+core/host/shelftier	ShelftierHost.kt	书架层档状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，适配率折算与
+core/host/shelftorus	ShelftorusHost.kt	圆凸线脚状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，直径钳制、
+core/host/shelftorus2	Shelftorus2Host.kt	圆环线脚第二版状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，系数 /
+core/host/shelftriglyph	ShelftriglyphHost.kt	书架三陇板状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，陇槽数与槽深钳制、
+core/host/shelftriglyph2	ShelftriglyphHost.kt	三联槽 Host：用途为接收 [ShelftriglyphEvent]，收口规格校验、派生量、阈值判定与四态迁移；
+core/host/shelftriglyph4	Shelftriglyph4Host.kt	三竖槽饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，槽数 / 槽宽钳制与
+core/host/shelftrochilus	ShelftrochilusHost.kt	涡卷状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，圈数 / 半径钳制、
+core/host/shelftympanum	ShelftympanumHost.kt	三角区占位状态机迁移器（纯 JVM，可单测；事件进、快照出；不依赖系统时钟、不碰平台类型）。
+core/host/shelfvalance	ShelfvalanceHost.kt	书架挡帘状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，帘长 / 帘重钳制、
+core/host/shelfvellum	ShelfvellumHost.kt	犊皮衬状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，年代泛黄折算与
+core/host/shelfverge	ShelfvergeHost.kt	檐口滴水线状态机迁移器（纯 JVM，可单测）。
+core/host/shelfvitta	ShelfvittaHost.kt	束带状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，带宽 / 系结数钳制与
+core/host/shelfvolute	ShelfvoluteHost.kt	书架涡卷状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，眼距钳制、
+core/host/shelfvolute2	Shelfvolute2Host.kt	涡卷状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，松紧 / 圈数钳制、
+core/host/shelfvolute3	Shelfvolute3Host.kt	涡卷饰状态机迁移器（纯 JVM，可单测）。
+core/host/shelfvoussoir	ShelfvoussoirHost.kt	楔拱石状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，楔数 / 灰缝钳制、
+core/host/shelfweight	ShelfweightHost.kt	书架压书石状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，石重 / 堆高钳制、
+core/host/shelpane	ShelpaneHost.kt	书架分栏布局装配器（纯 JVM，可单测）。
+core/host/shelpatera	ShelpateraHost.kt	书架盘饰状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，盘径钳制、
+core/host/shelpinnacle	ShelpinnacleHost.kt	书架尖塔顶状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，塔级与收分率
+core/host/shelvesconcheon	ShelvesconcheonHost.kt	檐下垫圈状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，深度 / 环数钳制
+core/host/shelvespline	ShelvesplineHost.kt	书架花键状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，键槽数 / 键宽钳制、
+core/host/shortcutblank	ShortcutblankHost.kt	快捷键空态判定迁移器（纯 JVM，可单测）。
+core/host/shortcutconflict	ShortcutconflictHost.kt	快捷键冲突检测迁移器（纯 JVM，可单测）。
+core/host/shortcuthint	ShortcuthintHost.kt	快捷键提示文案迁移器（纯 JVM，可单测）。
+core/host/shortcutmap	ShortcutmapHost.kt	按键映射迁移器（纯 JVM，可单测）。
+core/host/silktexture	SilkTextureHost.kt	绢帛纹理状态机迁移器（纯 JVM，可单测）。
+core/host/skeletonpulse	SkeletonpulseHost.kt	脉冲相位显式四态：Ready / Degraded / Empty / Failed。
+core/host/skeletonspec	SkeletonspecHost.kt	骨架规格显式四态：Ready / Degraded / Empty / Failed。
+core/host/skeltonswap	SkeltonswapHost.kt	过渡显式四态：Ready / Degraded / Empty / Failed。
+core/host/skinblend	SkinblendHost.kt	皮肤混算状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，权重钳制与
+core/host/skincontrast	SkincontrastHost.kt	皮肤可读性状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，相对亮度、
+core/host/skinmigrate	SkinmigrateHost.kt	旧皮肤迁移状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，键位映射、
+core/host/skintoken	SkintokenHost.kt	皮肤令牌状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，默认色表与
+core/host/sourceblank	SourceblankHost.kt	书源空态判定宿主（纯 JVM，无 IO、无系统时钟、无协程、无随机）。
+core/host/sourcehealth	SourcehealthHost.kt	书源健康度打分宿主（纯 JVM，无 IO、无系统时钟、无协程、无随机）。
+core/host/sourcesort	SourcesortHost.kt	书源加权排序宿主（纯 JVM，无 IO、无系统时钟、无协程、无随机）。
+core/host/sourcestate	SourcestateHost.kt	书源启停状态机宿主（纯 JVM，无 IO、无系统时钟、无协程、无随机）。
+core/host/springmotion	SpringMotionHost.kt	弹簧动效状态机迁移器（纯 JVM，可单测）。
+core/host/srcbudget	SrcbudgetHost.kt	书源预算状态机（纯 JVM，不联网不解析 HTML；事件进结论出）。
+core/host/srcdigest	SrcdigestHost.kt	书源规则摘要状态机（纯 JVM，事件进快照出；不读系统钟、不碰平台类型）。
+core/host/srcprobe	SrcprobeHost.kt	静态探针状态机（纯 JVM，不联网不解析 HTML；事件进结论出）。
+core/host/srcrepair	SrcrepairHost.kt	规则修补状态机（纯 JVM，不联网不解析 HTML；事件进建议出）。
+core/host/statblank	StatblankHost.kt	统计空态判定状态机（纯 JVM，可单测；不读系统钟）。
+core/host/statgazette	StatgazetteHost.kt	统计卷册状态机（纯 JVM，可单测；不读系统钟）。
+core/host/statreport	StatreportHost.kt	报告卡片装配状态机（纯 JVM，可单测；不读系统钟）。
+core/host/statsheet/agg	AggregateCheck.kt	快照守恒与单调性校验：给折叠结果上三道独立闸，供存储落库前 / 视图渲染前把关。
+core/host/statsheet/view	StatFormat.kt	展示格式化：字数与时长渲染成视图可直接上屏的中文文案。
+core/host/statsheet/window	StatsWindow.kt	一个半开统计窗口 `[startMs, endMs)`。
+core/host/statspan	StatspanHost.kt	时段聚合状态机（纯 JVM，可单测；不读系统钟）。
+core/host/statstreak	StatstreakHost.kt	连读状态机（纯 JVM，可单测；不读系统钟）。
+core/host/swiperule	SwiperuleHost.kt	滑动判定迁移器（纯 JVM，可单测）。
+core/host/syncclock	SyncclockHost.kt	逻辑时钟对齐状态机（纯 JVM，可单测）。
+core/host/syncconflict	SyncconflictHost.kt	冲突判定状态机（纯 JVM，可单测）。
+core/host/syncmark	SyncMarkHost.kt	书签 / 高亮 / 笔记同步状态机迁移器（纯 JVM，可单测）。
+core/host/syncpull	SyncpullHost.kt	拉后合并状态机（纯 JVM，可单测）。
+core/host/syncpush	SyncpushHost.kt	推前打包状态机（纯 JVM，可单测）。
+core/host/tablecite	TableciteHost.kt	地址互转宿主（纯 JVM，无 IO / 协程 / 日志 / 随机 / 系统时钟）。
+core/host/tablefold	TablefoldHost.kt	合并单元格展开宿主（纯 JVM，无 IO / 协程 / 日志 / 随机 / 系统时钟）。
+core/host/tablegloss	TableglossHost.kt	表注落位状态机（纯 JVM，纯算法；事件进结论出）。
+core/host/tablepin	TablepinHost.kt	表头吸附状态机（纯 JVM，纯算法；事件进结论出）。
+core/host/tablerank	TablerankHost.kt	列语义判别宿主（纯 JVM，无 IO / 协程 / 日志 / 随机 / 系统时钟）。
+core/host/tableread	TablereadHost.kt	表格切分宿主（纯 JVM，无 IO / 协程 / 日志 / 随机 / 系统时钟）。
+core/host/tablespan	TablespanHost.kt	合并单元格展开状态机（纯 JVM，纯算法；事件进结论出）。
+core/host/tablewrap	TablewrapHost.kt	单元格断行状态机（纯 JVM，纯算法；事件进结论出）。
+core/host/tapgrid	TapgridHost.kt	九宫分区迁移器（纯 JVM，可单测）。
+core/host/tapzone	TapZoneHost.kt	触控分区状态机迁移器（纯 JVM，可单测）。
+core/host/terraincontour	TerrainContourHost.kt	地形等高线层级迁移器（纯 JVM，可单测）。
+core/host/terrainrelief	TerrainReliefHost.kt	地形隆起状态机迁移器（纯 JVM，可单测）。
+core/host/texttransform	TextTransformHost.kt	文本变换面板状态机迁移器（纯 JVM，可单测）。
+core/host/themepresets	ThemePresetsHost.kt	主题预设面板状态机迁移器（纯 JVM，可单测）。
+core/host/thumb/cache	ThumbBudget.kt	磁盘预算分配档位：均分到每本书，或按热度加权倾斜。
+core/host/thumb/plan	ThumbPlanner.kt	缩略图执行序编排：一批请求排成解码 / 拉取的先后队列。
+core/host/thumb/size	ThumbAlign.kt	非整倍缩放后的取整策略：比例乘出来是小数像素，必须定一种落整口径。
+core/host/timeblank	TimeblankHost.kt	阅读时长空态宿主（纯 JVM，无 IO、无系统时钟、无协程、无随机）。
+core/host/timeestimate	TimeestimateHost.kt	全书剩余时长估算宿主（纯 JVM，无 IO、无系统时钟、无协程、无随机）。
+core/host/timefmt	TimefmtHost.kt	时长文本格式化宿主（纯 JVM，无 IO、无系统时钟、无协程、无随机）。
+core/host/timelinelegend	TimelineLegendHost.kt	时间轴图例状态机迁移器（纯 JVM，可单测）。
+core/host/timeread	TimereadHost.kt	单章阅读时长估算宿主（纯 JVM，无 IO、无系统时钟、无协程、无随机）。
+core/host/titleplate	TitleplateHost.kt	题牌状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，分列与溢出判定
+core/host/tocbadge	TocBadgeHost.kt	目录徽标状态机迁移器（纯 JVM，可单测）。
+core/host/toccurrent	TocCurrentHost.kt	当前章定位状态机迁移器（纯 JVM，可单测）。
+core/host/tocdepth	TocDepthHost.kt	标题层级推断状态机迁移器（纯 JVM，可单测）。
+core/host/tocfloat	TocfloatHost.kt	目录浮层状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，去重 / 兜底 /
+core/host/tocfold	TocFoldHost.kt	目录层级折叠状态机迁移器（纯 JVM，可单测）。
+core/host/tochit	TocHitHost.kt	目录点击反查状态机迁移器（纯 JVM，可单测）。
+core/host/tocsearch	TocSearchHost.kt	目录搜索状态机迁移器（纯 JVM，可单测）。
+core/host/tocshut	TocShutHost.kt	目录两级折叠状态机迁移器（纯 JVM，可单测）。
+core/host/touranchor	TouranchorHost.kt	状态机回执：下一态 + 标记 + 可读原因；被拒时状态保持原样。
+core/host/tourblank	TourblankHost.kt	状态机回执：下一态 + 标记 + 可读原因；被拒时状态保持原样。
+core/host/tourmask	TourmaskHost.kt	状态机回执：下一态 + 标记 + 可读原因；被拒时状态保持原样。
+core/host/tourstep	TourstepHost.kt	状态机回执：下一态 + 标记 + 可读原因；被拒时状态保持原样。
+core/host/ttsqueue	TtsqueueHost.kt	朗读队列状态机迁移器（纯 JVM，可单测；不读系统钟）。
+core/host/ttsrate	TtsrateHost.kt	语速换算状态机迁移器（纯 JVM，可单测；不读系统钟）。
+core/host/ttssplit	TtssplitHost.kt	朗读分句状态机迁移器（纯 JVM，可单测；不读系统钟）。
+core/host/ttsvoice	TtsvoiceHost.kt	音色匹配状态机迁移器（纯 JVM，可单测；不读系统钟）。
+core/host/voiceread	VoiceReadHost.kt	TTS 朗读状态机迁移器（纯 JVM，可单测）。
+core/host/volumetristate	VolumeTriStateHost.kt	喇叭三态开关状态机迁移器（纯 JVM，可单测）。
+core/host/waveform	WaveformHost.kt	波形整形状态机（纯 JVM，可单测；不读系统钟）。
+core/host/wavemeter	WavemeterHost.kt	帧预算核算状态机（纯 JVM，可单测；不读系统钟）。
+core/host/wavemix	WavemixHost.kt	两段动效叠加状态机（纯 JVM，可单测；不读系统钟）。
+core/host/wavetrace	WavetraceHost.kt	翻页轨迹采样状态机（纯 JVM，可单测；不读系统钟）。
+core/host/windowlattice	WindowLatticeHost.kt	窗棂格状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，收格与校验规则
+core/i18n	LocaleMessageResolver.kt	界面文案「键 → 语言标签 → 候选文案 → 占位符替换」纯 JVM 选择器（纯规则、零平台依赖、确定性）。
+core/i18n/fallback	ChainLookup.kt	回退链逐级取值件：按 [LocaleFallbackChain.FallbackChain] 顺序在候选语言表里探测首个非空文案。
+core/i18n/format	ChineseNumberFormatter.kt	中文数字读数件：阿拉伯整数 0..9999 转中文（三 → 三，12 → 十二，105 → 一百零五）。
+core/i18n/text	TextKeyHierarchy.kt	点分键层级拆分件：段列表、深度、首段 / 末段、父键与父子归属判断。
+core/importer	ChapterSplitRules.kt	导入切章规则内核（纯规则，零平台依赖）。
+core/importer/model	ImportFormat.kt	可识别的书籍格式枚举。
+core/importer/queue	Deduplicator.kt	同名同大小判重器。
+core/importer/runner	ImportEngine.kt	导入编排引擎：排队步进、状态流转、失败重试与超限终态裁决。
+core/imports/dup	BookFingerprint.kt	待判重书籍指纹：三元组（标题/作者/字数）为主，首段指纹为缺字段降级兜底。
+core/imports/path	PathNormalizer.kt	路径归一器（纯字符串，不访问文件系统）。
+core/imports/sniff	FormatKind.kt	导入可识别格式枚举；UNKNOWN 为兜底态。
+core/importsdeepen/encoding	EncodingCandidate.kt	单条编码候选：编码种类 + 置信度 + 人话依据。
+core/importsdeepen/meta	MetaExtractor.kt	元数据抽取器：从文本首尾若干行按标签模式抓书名 / 作者 / 简介，纯 JVM 纯函数。
+core/importsdeepen/progress	ProgressCount.kt	批量导入四计数：总数 / 成功 / 跳过 / 失败。
+core/index	BodyIndexPlanner.kt	正文全文索引分片构建与增量更新裁决纯 JVM 内核（A 段纯新增，只落本文件与对应单测）。
+core/index/toc/collapse	CollapseLimit.kt	同屏可见行数上限与自动折叠策略纯规则内核。
+core/index/toc/nav	TocCursor.kt	阅读游标前后跳 / 跨卷跳纯规则内核。
+core/index/toc/tree	TocNode.kt	目录树节点（不可变纯数据快照；调用方构造后传入，本件不就地改任何字段）。
+core/ink	StrokeSmoother.kt	笔迹抽稀与平滑内核（纯 JVM，零视觉依赖）。
+core/inkburst/emit	EmitParticle.kt	单粒爆发初始快照：出生点、初速向量、发射角与活力值。
+core/inkburst/field	FieldHost.kt	场组合器：风场叠加 → 近邻互斥 → 边界软回弹，一帧内按固定顺序收口。
+core/inkburst/step	BurstParticle.kt	墨爆粒子步进态：位置、速度、剩余寿命与已活时长。
+core/lang	PolyphoneResolver.kt	中文「多音字读音裁决与置信分档」纯 JVM 内核（core 侧只出读音决策，不接 TTS、不查外部词典、不引平台类型）。
+core/layers	CardinalAnchorGeometry.kt	五方锚点（中原 / 东 / 西 / 南 / 北）几何与可见性裁决内核（纯 JVM 纯函数，零平台依赖）。
+core/lexicon/allusion	Allusion.kt	典故条目：典面回查后的出典锚载体。
+core/lexicon/gloss2	GlossStats.kt	义项层统计只读快照。
+core/lexicon/ref	RefCoverage.kt	已入账 / 未解对账：把条目索引的入账条数与 `_unresolved/` 台账的未解条数按域并排，
+core/lexicon/rhyme2	Pingshui.kt	平水韵 106 韵条目快照：韵目代表字 → 韵部编号。
+core/lexicon/skeleton	GapIndex.kt	一条缺口记录：原表 `book expect_volume reason evidence_line`。
+core/lexicon/variant2	Group.kt	异体簇并查集：沿传递关系归并同一簇；路径压缩，不递归深扫，遇环只计数不爆栈。
+core/library/cache	CachePolicy.kt	缓存准入策略：条目数 / 字节数 / 存活时长三条阈值，任一越界即不准入。
+core/library/model	BookMeta.kt	书籍在书库层的静态元数据快照（纯 JVM 值对象，零平台依赖）。
+core/library/validate	BookValidator.kt	校验书籍元数据：身份字段非空、规模字段不越硬上限。
+core/link	InlineRefResolver.kt	书内引用跳转解析纯规则内核（纯 JVM，零平台依赖，可在纯 JVM 下单测）。
+core/lock	LockTimeoutArbiter.kt	隐私锁「超时重锁与手势豁免裁决」纯 JVM 内核件（功能侧冻结项）。
+core/lock/gesture/pattern	PatternPoint.kt	九点图坐标常量与纯几何助手（W625 · 手势点序校验）。
+core/lock/gesture/state	LockEvent.kt	锁态迁移事件（W625）。
+core/lock/gesture/throttle	CooldownClock.kt	冷却时间窗纯判定（W625 · nowMs 由入参注入，禁读系统钟）。
+core/map3d/camera	CamClamp.kt	相机可视范围边界盒（不可变快照，纯 JVM）。
+core/map3d/project	FrameTrace.kt	一帧渲染留痕（不可变快照，纯 JVM 值对象）。
+core/map3d/terrain	ElevationField.kt	高度场内核（纯 JVM 纯函数，零平台依赖，无视觉产出）。
+core/map3ddeepen/cull	CullEngine.kt	视锥裁剪引擎：按视口矩形与投影近似判定每条目内外，跨边界计入可见（纯 JVM 纯函数）。
+core/map3ddeepen/heightfield	HeightFieldGrid.kt	规则高程网格快照（纯 JVM 不可变，只吃 Double 二维表，不持渲染 / IO 类型）。
+core/map3ddeepen/label	LabelAvoider.kt	标注避让引擎：同类按重要性占位 → 重叠下移 → 越底回卷顶部 → 避不开降级隐藏记原因。
+core/meta	BookMetadataMerger.kt	书籍元数据「多源合并与冲突裁决」纯 JVM 内核件（零平台依赖）。
+core/motion	MotionTierPolicy.kt	动效档位与降级策略（core 纯 JVM 内核 · 只算参数，不做动画）。
+core/motion/curve	CurveCache.kt	缓动曲线采样表缓存：按入参采样数预计算 y 表，求值走表内线性插值。
+core/motion/particle	ParticleBudget.kt	帧预算粒子分配：按本帧耗时在 16.6ms / 33ms 两档间收敛可用粒子数，上下限夹取。
+core/motion/spring	SpringPreset.kt	四档弹簧预设：清墨、涟漪、坠石、绢颤，各带物理参数与用途注释。
+core/note	HighlightIntervalResolver.kt	同一章内多条高亮区间的重叠 / 相邻 / 包含裁决内核（纯 JVM，零平台依赖）。
+core/notes/group	GroupByKind.kt	按四类再分的一组笔记；某类一件没有就不出该组，不占位空桶。
+core/notes/model	NoteColor.kt	墨色标识：只存调色板索引 0..[COUNT-1]，不存 ARGB 色值。
+core/notes/ref	NoteRef.kt	笔记到原文位置的稳定引用串：版本 + 章序 + 半开区间，可编码 / 回解析。
+core/notes/tag/filter	FilterEval.kt	单条笔记的求值结果。
+core/notes/tag/index	TagCloud.kt	词云条目：标签 + 使用次数 + 字号档（1..5）。
+core/notes/tag/model	NoteTag.kt	标签：显示名保留首见写法，归并键负责等同判定。
+core/notesidebar/anchorline	AnchorReport.kt	锚点处置留痕条目：被剔除请求或避让受限锚点的身份 + 处置原因。
+core/notesidebar/slot	SideNote.kt	侧栏候选项：一条摘录 / 高亮注记在侧栏槽位分配前的落位快照（不可变纯数据）。
+core/notesidebar/stack	StackEntry.kt	堆叠候选条目：一条注记参与同类堆叠前的快照（不可变纯数据）。
+core/notify	UpdateNotifyThrottle.kt	更新提醒节流聚合（纯决策内核，零平台依赖）。
+core/notifyqueue/deliver	DeliverRetry.kt	失败回队计数：投递失败后 attempts+1，未达上限按倍增退避重排，达上限判废弃。纯函数。
+core/notifyqueue/queueitem	QueueDedupe.kt	队列准备入口：校验 → 同键去重保最新 → 剔出取消标记条目 → 复合排序。纯函数，不改入参。
+core/notifyqueue/throttle	MergeWindow.kt	同类型合并窗：把同 type 且时间戳落在窗内的连续事件归并为一束。纯函数。
+core/novelty/curio/alias	AliasCluster.kt	别称归并数据模型（不可变纯数据；不持线程、不碰 IO）。
+core/novelty/curio/name	NameCanonicalRecord.kt	规范化器物名记录与决策回执（不可变纯数据；不持线程、不碰 IO）。
+core/novelty/curio/taxonomy	TaxonNode.kt	分类树节点（不可变纯数据；不持线程、不碰 IO）。
+core/observer	ObserverProjection.kt	通用观测者内核 · Observer 值类型 + 四套同源投影双向换算 + 闭回一致性校验（纯 JVM，零平台依赖）。
+core/pack	PackDiskPort.kt	数据包落盘接缝：下载临时件 / 暂存目录 / 正式目录 / 已装索引全部经此缝读写。
+core/pack/wire	PackAssetResolver.kt	包内解析结论：四级分级沿用 [ResolvedAsset]，Missing 额外带可补下片与档位。
+core/pageflip/curve	FlipCurveGuard.kt	曲线求值回执。
+core/pageflip/fold	FoldEdgeTopology.kt	上下边拓扑判定回执。
+core/pageflip/settle	SettleArrival.kt	到位判据：位移容差、速度容差、收敛步数上限。
+core/pagefold/crease	CreaseBezier.kt	二次贝塞尔控制点求解回执。
+core/pagefold/shade	ShadeBacklight.kt	背光压暗回执。
+core/pagefold/springsettle	SpringDecay.kt	衰减相位快照：相对平衡点的位移 x 与速度 v。
+core/people/dossier/disambig	DisambigCandidate.kt	同名者候选（待消歧的人物条目；纯数据，打分器只读不改）。
+core/people/dossier/profile	DossierProfile.kt	规范化后的人物档案视图（不可变纯数据；归一件只读入参、不就地改字段）。
+core/people/dossier/relation	RelationEdge.kt	原始有向关系边（接线层从章节抽取的人物关系条目；归约件只读不改）。
+core/peoplegraph/cluster	ClusterCore.kt	聚团簇心回执（不可变视图）。
+core/peoplegraph/kinship	KinCycle.kt	亲属环路记录（不可变回执；只登记，不抛异常）。
+core/peoplegraph/labelrank	LabelEntry.kt	待避让标签（入参快照；处理器只读不改）。
+core/perf	FrameBudgetAllocator.kt	帧预算分配纯函数内核（零平台依赖，可纯 JVM 单测）。
+core/permdeepen/degrade	DegradeChain.kt	一条降级链：主能力标识 + 预置退路顺序。不可变规格，运行时不就地改写顺序。
+core/permdeepen/denyreport	DenyAggregator.kt	拒绝原因聚合入口：同原因合并计数、按影响面排序、出一句话人读汇总。
+core/permdeepen/probe	ProbeCapability.kt	能力封闭分型：权限探测最终落到哪一类功能能力上。纯 JVM 枚举，不引用任何平台权限符号。
+core/person/disambiguate	AmbiguityPolicy.kt	歧义处置三档策略：问用户 / 带提示取头名 / 放弃自动归并。
+core/person/events	EventsIndex.kt	人物出场分片索引：`_index.json` 解析结论。
+core/port	ArtifactQueryPort.kt	名物查询端口：把「检索内核」与「数据来源」解耦（纯 JVM，A 段纯新增）。
+core/port/impl/guard	CallCounter.kt	守卫档调用计数器：总调用次数与失败次数分别计数，数值以 [Long] 承载、按入参推进。
+core/port/impl/memory	MemoryArtifactQueryPort.kt	名物查询端口的内存实现（memory 档）：按关键字登记 canned 命中清单，带容量上限与最旧淘汰。
+core/port/impl/noop	NoopArtifactQueryPort.kt	名物查询端口的空实现（noop 档）。
+core/preset	TypesetPresetResolver.kt	排版预设四层叠合解析器（纯 JVM 内核，零平台依赖）。为什么归 core：绘制之前把「默认预设 →
+core/progressbar/fill	FillComposer.kt	分段填充产出：已读 / 未读段清单 + 阅读落点比例 + 统计留痕。
+core/progressbar/hover	ChapterRef.kt	章节位置参照（不可变纯数据，纯 JVM）。
+core/progressbar/tick	TickDensity.kt	刻度密度口径策略（不可变纯数据）。
+core/provider	EntityProvider.kt	Provider 类接口（输入→输出，可多实现、可留空）。
+core/provider/entity	EntityCategory.kt	名物类别枚举（纯 JVM、确定性、零平台依赖）。
+core/provider/measure	CurrencyProvider.kt	历代钱币查询接缝（纯 JVM、确定性、零平台依赖）。
+core/provider/relation	PersonRelationProvider.kt	人物关系十类枚举（纯 JVM、确定性、零平台依赖）。
+core/quote	QuoteCardLayout.kt	存图卡片（书摘分享图）版式计算纯 JVM 内核（W185 对齐切片-25 §十）。
+core/rate	SpeechRatePolicy.kt	朗读语速档位与片段时长估算纯 JVM 内核（core 侧只出倍率决策与时长数据，不起线程、不读时钟、不引平台 API）。
+core/reading/gauge/mark	ChapterMark.kt	章界标记：章序 [chapter] + 条上位置 [position]（0..1 比值）+ 是否已读 [read]；不可变纯数据。
+core/reading/gauge/scroll	DragCommit.kt	拖动提交档位：提交带最终进度，取消回原位；不可变纯数据。
+core/reading/gauge/tick	TickDensity.kt	刻度密度规划：按内段总长与期望条数算步长，带条数上限保护；极短条退化为首尾两点。
+core/reading/model	ChapterRef.kt	章节只读引用：章序号、标题、全书字符偏移半开区间 `[startOffset, endOffset)`。
+core/reading/notes	NoteAnchor.kt	一条注疏锚点：定位只用 `book + line`（可选 [charOffset]），不卷进卷篇骨架与句读层。
+core/reading/page/jump	JumpGuard.kt	跳转并发守卫：跳转中抑制并发，静默期拒绝，[endJump] 释放。
+core/reading/page/pos	AnchorCodec.kt	锚点串形编解码：`v1:<bookId>:<chapter>:<char>:<page>`。
+core/reading/page/progress	PageProgress.kt	单章分页进度：当前页 / 总页数 / 本页首字符下标；构造即夹取。
+core/reading/pagecache/cache	CacheBudget.kt	设备档内存预算：低 / 中 / 高三档；保底 1 页。
+core/reading/pagecache/key	KeyOrder.kt	页键全序：先章后页，与正文物理先后一致，供排序、二分查找与去重。
+core/reading/pagecache/prefetch	PrefetchGate.kt	连续翻页抑制门：快速连续翻页时抑制批量预取，降级为顺序取下一页。
+core/reading/position	PositionBounds.kt	正文拓扑边界：每章段数 [chapters] + 段长查询注入器 [paragraphLengthOf]；位置钳制与
+core/reading/session	ChapterIndex.kt	章表只读索引：按全书字符偏移定位章节，供会话推进 / 进度换算复用。
+core/reading/state/machine	PhaseGuard.kt	进入某态的前置条件上下文：纯布尔口径，避免状态机反向依赖选区件。
+core/reading/state/menu	MenuAnchor.kt	
+core/reading/state/select	SelectClear.kt	选区收尾：清空与保留两种；保留时记录上次区间。
+core/readingdeepen/balance	BalancePlan.kt	行长均衡回执：行槽 + 留痕 + 方差画像 + 顺序守恒标记；不可变。
+core/readingdeepen/widow	WidowLine.kt	段落内一行：段内行号 + 文字快照；不可变。
+core/readingdeepen/wrap	BreakKind.kt	行内断点类别（纯 JVM 封闭枚举，无逃逸口）。
+core/readingmap/hotblur	BlurCell.kt	扩散后格：槽位 + 扩散强度快照（不可变）。
+core/readingmap/hotcell	CellAccumulator.kt	位置采样落格内核：一批 [CellPoint] 按 [CellShape] 落格累加，越界 / 非法样本剔入留痕。
+core/readingmap/hotramp	RampArgb.kt	ARGB 通道工具：纯 Long 位运算，不依赖 android.graphics.Color。
+core/readingtime/fold	DayBucket.kt	某本书某一本地自然日的时长归集结果。
+core/readingtime/pace	PaceEstimator.kt	阅读效率估算纯函数内核：按有效样本汇总字数与时长，估算字数 / 分钟；缺字数或零分钟
+core/readingtime/session	SessionPage.kt	一次页面曝光事件的纯数据载体（会话切分输入）。
+core/readpace/forecast	ForecastEstimator.kt	完成时刻估算纯函数内核：按剩余字数与今日已读节奏推算完成时刻，判当日 / 跨日，
+core/readpace/pace	PaceThousandEstimator.kt	每千字耗时估计纯函数内核：先排脏样本，再按中位节奏带剔离群，样本不足回落默认值。
+core/readpace/rhythm	RhythmDayBlock.kt	日内合并块：同一本书在同一个本地自然日内的多个连续段合并成一块。
+core/recommend	NextReadSuggester.kt	书库「下一本读什么」候选打分与去重（纯规则内核，零平台依赖）。
+core/recommend/coldstart	ColdStartFiller.kt	冷启动兜底补位器：合格候选不足推荐位阈值时，按规则从候选池补位（高完成度续读 → 标签热门 →
+core/recommend/diversity	DiversityGate.kt	多样性限流闸：同作者 / 同标签 / 同系列在推荐位扎堆会挤掉其他口味，本件按维度给每类一个上限，
+core/recommend/score	RecommendationScorer.kt	可配置权重打分器：基于新鲜度、完成度、相似度等可解释因子对归一候选算分，权重外部可注入，
+core/recommend/source	CandidateAggregator.kt	候选源聚合器：把书架 / 标签 / 阅读历史 / 进度等多个来源的原始条目归一成统一候选模型，并带来源权重。
+core/recommend/suppress	ExposureSuppressor.kt	曝光与抑制器：已读 / 在读 / 已屏蔽 / 近期曝光过的条目要降权或剔除，本件用不可变内存状态 +
+core/recommenddeepen/coldstart	ColdFallback.kt	冷启动兜底结果回执。纯 JVM 只读数据。
+core/recommenddeepen/diversify	DiversifyCap.kt	多样性连续段约束：同一分类在结果中最多连续出现 [maxConsecutive] 个。
+core/recommenddeepen/similar	SimilarItem.kt	推荐候选画像：标签权重表 + 作者 + 分类。纯 JVM 不可变，零平台依赖。
+core/recoreason/explain	ExplainCandidate.kt	待解释候选：标识 + 推荐分 + 自携带理由清单。纯 JVM 不可变。
+core/recoreason/weight	WeightAttribution.kt	因子归因件：把总分拆到各因子贡献，负贡献转抑制理由，差额挂兜底因子守恒落账。
+core/recoreason/why	WhyDedup.kt	理由去重结果回执。纯 JVM 只读数据。
+core/relation	ForceLayoutStepper.kt	关系图力导向迭代步进器：给定节点、连边与初始坐标，跑调用方指定步数的力导向迭代，
+core/relativity	ClockPairDrift.kt	双钟漂移序列纯 JVM 内核件（W24 交互内核 · 段二）。
+core/render	AmbientToneContract.kt	护眼 / 夜间色温与暖金辉光叠加决策契约（功能侧冻结项，规则收口在 core，纯 JVM 无视觉渲染）。
+core/render/flow2	Box.kt	行盒装填：按可用宽与词宽表把词序列折成若干行。
+core/render/glow2	GlowStats.kt	辉光卷积链路画像只读快照：卷积次数、半径截顶计数、退化计数、平均能量保比。
+core/render/glyph2	GlyphStats.kt	字形 / 字距链路画像只读快照：度量次数、缺字段回退数、字距命中 / 未命中。
+core/ruby/layout	RubyArrange.kt	注音夹批 · 逐字叠排计算（纯 JVM，确定性；不读系统钟，时间戳由 nowMs 注入）。
+core/ruby/narrow	NarrowDowngrade.kt	注音夹批 · 窄行降级决策（纯 JVM，确定性；降级留痕，永不留白）。
+core/ruby/pinyin	PinyinFallback.kt	多音字取音 · 兜底 / 非法闸与候选去重（纯 JVM，确定性）。
+core/rule	CleanRuleMatcher.kt	站点净化规则匹配（纯规则内核，零平台依赖）。为什么归 core：书源抓到页面后按一组净化
+core/sandbox	TerrainHeightSampler.kt	规则网格高度采样内核（纯 JVM 纯函数，零平台依赖，无视觉产出）。
+core/schedule	BeatScheduler.kt	可注入时钟的节拍器（纯函数推进，零线程、零 sleep）。
+core/scrollletter/axis	ScrollAxisCurve.kt	卷轴展开速率曲线 · 进度 t → eased 行程占比（纯函数，无状态、无随机）。
+core/scrollletter/seal	SealAvoidance.kt	印章避让纯函数 · 按字数算预留宽度、判同行横向重叠（无状态、无随机）。
+core/scrollletter/threadbind	ThreadBindColumns.kt	装订分栏纯函数 · 栏距均分与栏槽落位（无状态、无随机）。
+core/search	AhoCorasick.kt	一条命中：[patternId] 回查构建时传入的模式表；[start] 含、[end] 不含，半开区间，
+core/search/index	IndexStats.kt	索引计数只读快照：文档数 / 词项数 / postings 条数。
+core/search/orchestra/merge	HitItem.kt	一条跨源编排命中（纯数据载体，零平台依赖）。
+core/search/orchestra/rank	RankBoost.kt	加成档位配置；[maxBoost] 为加成硬上限，叠加出的原始加成超过它时截断，避免单条被
+core/search/orchestra/view	HitEmpty.kt	空结果封闭态（不可变）：原因 + 建议词 + 是否可重试。建议词恒非空——真没有可推荐词时
+core/search/query	QueryEvaluator.kt	查询求值器：语法树 → 命中文档 id 列表（纯内存，无 IO、无协程）。
+core/search/service	SearchAnalytics.kt	检索统计只读快照：查询次数 / 命中总条数 / 零结果次数。
+core/search/suggest	Suggestion.kt	跨域建议条目：字 / 词 / 人物 / 地名 / 典故 / 专题六类候选的统一载体。
+core/search/suggest/history	HistoryEntry.kt	搜索历史条目：用户敲过的关键词、累计命中次数、最后使用时刻。
+core/search/suggest/mix	SuggestBudget.kt	一次给几条建议：按输入长度分档 3 / 5 / 8，上限保护。
+core/search/suggest/prefix	PrefixEmpty.kt	无命中兜底：给最近热词两条而非空表。
+core/searchexpand/queryplan	PlanQuery.kt	一次查询规划请求（查询规划包输入模型，纯 JVM 不可变值）。
+core/searchexpand/ranker	HitRanker.kt	命中排序纯 JVM 内核：词长加权 + 头部位次加分，同分先按词长破并列，
+core/searchexpand/synonym	ExpandedVariant.kt	一条扩展结论：折叠归一后的主词面 + 同义 / 异体别名清单；[aliases] 首见顺序去重，
+core/select	WordBoundaryPicker.kt	〔为什么需要本文件〕阅读页长按选词的词界判定内核：给定一段正文与长按落点下标，
+core/session	ReadingSessionSnapshot.kt	阅读会话快照：把「正在读哪本 / 哪章 / 字符偏移 / 翻页方向 / 排版参数 / 朗读进度」压成
+core/settings	SettingDependencyResolver.kt	设置项依赖联动裁决器（纯 JVM，零平台依赖）。
+core/settings/items/model	SettingGroup.kt	设置分组：组内项有序，重名拒绝（纯 JVM 不可变）。
+core/settings/items/rule	SettingCoerce.kt	脏数据归一：读入字符串坏值时转成合法类型，失败回落默认并留痕（纯 JVM，不抛异常）。
+core/settings/items/store	SettingDiff.kt	两快照差异：新增 / 删除 / 改值三类（纯 JVM，纯函数）。
+core/settings/model	AppSettings.kt	应用偏好的不可变纯数据快照（纯 JVM，零平台依赖：不碰 android / 协程 / IO / 时钟 / 日志 / 随机 / JSON）。
+core/settings/store	InMemorySettingsStore.kt	内存实现的 [SettingsStore]：不承诺线程安全（纯 JVM 单线程接线用）。
+core/settings/sync	ConflictResolver.kt	冲突策略：时间较新者胜 / 本机必胜 / 逐键合并。
+core/settingsdeepen/deps	DepsCascade.kt	级联禁用：关闭一个父开关时，其传递下游子项一并禁用（纯 JVM 纯函数）。
+core/settingsdeepen/migrate	MigrationBackfill.kt	缺失新键回填：旧快照里有旧键值、新快照缺对应新键时，按旧值补到新键（纯 JVM 纯函数）。
+core/settingsdeepen/reset	ResetEngine.kt	批量重置引擎：选键 → 白名单保留 → 未知键跳过 → 回默认 → 计数留痕（纯 JVM 纯函数）。
+core/share	ShareCodec.kt	分享参数编解码（纯 JVM 内核，零平台依赖）。
+core/share/content	ShareAssemble.kt	摘录序列装配：把选中的多条摘录拼成一份 [ShareContent]；多段之间留空行口径，
+core/share/format	FormatGuard.kt	内容格式闸：字数上下限校验、空内容拒绝、超长截断留痕。
+core/share/target	FileNameRule.kt	导出文件名规则：书名_章节_时间戳；非法字符清洗、长度上限内保留时间戳尾段。
+core/sheet	SheetHeightSnapper.kt	半屏卡片三档高度吸附器（core 纯 JVM 功能模块）。
+core/shelf	ShelfGroupPolicy.kt	书架分组维度（用户分组偏好的内核口径，零平台依赖）。
+core/shelf/arrange/group	ArrangeGroupBook.kt	分组归并输入快照（不可变纯数据；core 侧不持有 Room 实体，接入层负责实体换算）。
+core/shelf/arrange/move	ArrangeMoveBook.kt	批量移动输入快照（不可变纯数据；core 侧不持有 Room 实体，接入层负责实体换算）。
+core/shelf/arrange/order	ArrangeOrderBook.kt	排序输入快照（不可变纯数据；core 侧不持有 Room 实体，接入层负责实体换算）。
+core/shelf/model	ShelfBook.kt	书架领域条目：书架领域层唯一对外的数据形态，纯 JVM Kotlin，不引用 android / androidx /
+core/shelf/query	ShelfQueryEngine.kt	查询引擎：在内存索引上完成「过滤 → 排序 → 分页」三段流水线；纯同步、纯函数口径。
+core/shelf/spine/grain	SpineGrainBook.kt	纹理颗粒输入快照（不可变纯数据；core 侧不读系统钟，时间由上层注入）。
+core/shelf/spine/height	SpineHeightBook.kt	书脊高度输入快照（不可变纯数据；core 侧不持有 Room 实体，接入层负责实体换算）。
+core/shelf/spine/mound	SpineMoundAnalyzer.kt	地形隆起门面 · 多书成丘的坡面采样、邻域平滑与峰值指认（纯 JVM，零平台依赖）。
+core/shelf/store	InMemoryShelfStore.kt	内存书架替身：按 id 去重存储，后写覆盖先写；loadAll 返回不可变副本，供单测与上层预览使用。
+core/shelfdensity/density	DensityAnalyzer.kt	书架密度门面 · 书脊清单 + 条宽 → 单位宽度书脊数与档位（纯 JVM，零平台依赖）。
+core/shelfdensity/prefetch	PrefetchConstants.kt	书架预取 · 常量档（纯 JVM，零 Android / ui / 系统钟依赖）。
+core/shelfdensity/viewport	ViewportConstants.kt	可见窗口 · 常量档（纯 JVM，零 Android / ui / 系统钟依赖）。
+core/skin/color	ArgbColor.kt	0xAARRGGBB 的 [Long] 包装：通道拆解 / 拼回 / 透明档判定。
+core/skin/material	GlassParams.kt	磨砂毛玻璃参数：模糊半径 / 不透明度 / 描边宽，全为整数档。
+core/skin/palette	PaletteBuild.kt	由基色种子按槽位规则生成整张七槽色板，缺色回落不空。
+core/skindeepen/audit	AuditReport.kt	明度建议方向：压暗 / 提亮 / 不变；守卫只给方向与偏移，不回写新色值。
+core/skindeepen/ramp	RampDeriver.kt	语义色阶派生内核：基色按三级明度向黑 / 白两侧插值，落地为 ARGB 整数 token 表。
+core/skindeepen/texture	TextureKind.kt	叠加材质三类：纸纹 / 绢纹 / 墨晕；枚举即类别档位，不携带渲染资源引用。
+core/sky	CelestialCoordinateSolver.kt	星空天象层 · J2000 赤道坐标 → 观测点地平坐标换算与可见性判定内核（纯 JVM 纯函数，
+core/sky/anomaly/mansion	MansionBatch.kt	二十八宿批量定位与分组归约（批号 W617 · 纯 JVM 纯函数）。
+core/sky/anomaly/omen	OmenOracle.kt	谶语短句合成件（批号 W617 · 纯 JVM；恒非空、确定性可复现）。
+core/sky/anomaly/season	DateArithmetic.kt	纪元毫秒 → 年月日 纯算术换算（批号 W617 · 纯 JVM；禁 java.time、禁系统钟）。
+core/sky/catalog	AsterismCatalogSky.kt	星空天象层 · 星官目录与成员归属天球视图（纯 JVM、确定性、零平台依赖）。
+core/sort	ShelfSortPlanner.kt	排序方向：升序 / 降序。
+core/source/clean	AdFilter.kt	广告行过滤器：子串命中 + 短行无汉字兜底（纯字符串判定，纯 JVM）。
+core/source/merge	ChapterDedup.kt	按正文内容去重器（纯列表处理，纯 JVM）。
+core/source/rule	RuleExpr.kt	单步取数规则表达式（sealed 封闭四态）。
+core/source/rulecheck/field	FieldIssue.kt	校验不通过的原因码；全部为纯枚举，便于上层按码聚合与文案映射。
+core/source/rulecheck/selector	SelectorCause.kt	
+core/source/rulecheck/varmap	VarLeak.kt	占位解析留痕类别：缺失、超限、非法键、发生转义。
+core/sourceauth/authstate	AuthEdge.kt	登录态合法迁移边表；纯数据 + 纯查询，纯 JVM。
+core/sourceauth/cookiekeep	CookieKeepEvaluator.kt	Cookie 留存评估器（纯计算对象，纯 JVM，可纯 JVM 单测）。
+core/sourceauth/relogin	ReloginBackoffRule.kt	重新登录失败退避规则；构造即校验，非法参数直接拒绝，不在运行期静默放宽。
+core/sourcedeepen/stale	StaleDetector.kt	规则失效检测器（纯计算对象，纯 JVM，可纯 JVM 单测）。
+core/sourcedeepen/toggle	ToggleBatcher.kt	规则批量启停器（纯计算对象，纯 JVM，可纯 JVM 单测）。
+core/sourcedeepen/version	SemVersion.kt	版本解析状态三态；纯标签枚举，不散字符串。
+core/sourcescore/metric	MetricSample.kt	单条书源探测样本（纯数据，纯 JVM）。
+core/sourcescore/rank	RankReason.kt	剔除原因枚举（纯标签，不散字符串）。
+core/sourcescore/weigh	WeightCalculator.kt	权重归一与加权总分计算器（纯 JVM 纯函数）。
+core/sourcetpl/tplcheck	CheckIssue.kt	模板校验问题类别：未闭合、未定义、非法键、嵌套超限。
+core/sourcetpl/tplfill	FillContext.kt	填充上下文：键值表 + 调用方时间戳（纯数据，不可变）。
+core/sourcetpl/tplparse	TplKind.kt	占位符形态分类：单层键 / 点路径嵌套键。
+core/stats	EffectiveReadingAttributor.kt	
+core/stats/aggregate	DailyRollup.kt	日桶归并：把阅读区间按自然日切片汇总成 [DailyBucket] 列表。
+core/stats/exporttext/cell	CellNumber.kt	数字格式化：整数不带小数，小数保留固定位，负零归一为 0。
+core/stats/exporttext/csv	CsvBuild.kt	CSV 拼装：表头 + 行集合拼成一次导出的整段文本。
+core/stats/exporttext/lines	ExportTrace.kt	一次导出留痕：行数、字节估算、是否截断。
+core/stats/heat/day	DayFromMs.kt	毫秒时间戳 → 日序数换算纯函数件。
+core/stats/heat/grid	GridShape.kt	网格几何尺寸纯计算件：由起止日推出列数、行数与首周空位偏移。
+core/stats/heat/streak	HeatStats.kt	日读数汇总回执（不可变纯数据）。
+core/stats/hourband/dist	HourBucket.kt	一个小时格的汇总：小时 + 读数秒数 + 笔数。
+core/stats/hourband/pattern	HourTrace.kt	一次小时分布统计的留痕：参与条数、界外丢弃数、是否全零。
+core/stats/hourband/slot	HourOfMs.kt	毫秒时间戳 → 本地整点小时 + 日期键 的纯函数件。
+core/stats/milestone	ChartSeries.kt	图表指标口径：分钟数或字数。仅标注取哪一列，不决定图表样式。
+core/stats/model	DailyBucket.kt	单日阅读聚合桶（不可变纯数据）。
+core/stats/rank/agg	AggFold.kt	多日读数折叠成书维统计：同日重复取最大不叠加，跨日再累加。
+core/stats/rank/order	RankKey.kt	排行依据三档：读数（累计字数）/ 时长（累计毫秒）/ 进度（百分比）。
+core/stats/rank/view	RankDiff.kt	两期排行差异：新进榜 / 掉榜 / 名次变化三类。
+core/statweek/weekagg	AggTrace.kt	聚合过程中被剔除 / 钳制样本的留痕载体。
+core/statweek/weekbucket	BucketTrace.kt	归周过程中被钳制 / 剔除记录的留痕载体。
+core/statweek/weekletter	LetterDraft.kt	周报一行的待拼装草稿（文本拼装输入）。
+core/sync	ProgressMergePolicy.kt	阅读进度云同步合并策略（纯 JVM 内核，零状态、零平台依赖）。
+core/sync/delta/changeset	ChangeKind.kt	变更种类：新增/修改 与 删除。
+core/sync/delta/clock	ClockResult.kt	冲突时钟裁决结果（sealed 五态；每分支携带胜出侧、落后侧重拉标记与非空理由）。
+core/sync/delta/resume	ResumeEvent.kt	续传状态机事件；与 [ResumeState] 共同构成合法转移表。
+core/syncdeepen/retry	RetryPolicy.kt	重试退避策略参数；构造即校验，非法参数直接拒绝，不在运行期静默放宽。
+core/syncdeepen/summary	DiffCategory.kt	差异类别：新增 / 更新 / 删除。
+core/syncdeepen/window	SyncWindow.kt	一次待同步的时间窗口：闭区间 [startMs, endMs]，毫秒时间戳全部由调用方入参，
+core/syncmigrate/fieldmap	FieldMapEntry.kt	旧字段 → 新字段映射条目；可挂同义旧字段作为取值候补（纯 JVM 不可变）。
+core/syncmigrate/losscheck	FieldKind.kt	迁移校验的字段类型口径：布尔 / 整数 / 长整数 / 字符串 / 列表 / 映射 / 任意。
+core/syncmigrate/rollback	RollbackMachine.kt	分步回退状态机：从栈顶向下逆退，遇失败停在最近一致点，遇不可逆步骤标记只读（纯 JVM 内核）。
+core/syncquota/quota	QuotaBudget.kt	单类型配额台账（不可变）：已用量 + 上限。
+core/syncquota/report	UsagePeak.kt	峰值保留台账（不可变）：逐类型保留历史最大用量；只升不降。
+core/syncquota/reserve	ReserveBook.kt	预占台账：预占-提交-释放三段机；超时预占由 sweepExpired 自动回收；提交幂等。
+core/tag	TagTaxonomyBuilder.kt	书籍标签的同义归并与二级层级构建（纯规则内核，零平台依赖）。
+core/tagboard/column	BoardColumn.kt	栏内一条上栏条目：标签归一后与时刻随结论回传；栏内排序由 [BoardColumner] 完成。
+core/tagboard/heat	HeatDegrader.kt	热度降级纯 JVM 内核：冷 / 温 / 热三档阈值可调；同计数并列按标签字典序兜底；
+core/tagboard/tree	TagInput.kt	一条待归并的原始标签路径（树归并包输入模型，纯 JVM 不可变值）。
+core/tagcloud	TagCloudLayout.kt	书库「标签云」权重分桶与排布顺序纯规则内核（零平台依赖，纯 JVM 可单测）。
+core/terrain	FirstPersonHorizon.kt	第一人称观测者快照（不可变）。
+core/text/glossary	GlossaryCache.kt	按类别签名缓存已装配的 [GlossaryCatalog.GlossaryBundle]，固定容量 LRU。
+core/text/glossary/wire	AssetLineReader.kt	真实资产行流：把注入的 [AssetSource] 字节流适配成装配层 [LineReader]。
+core/text/layout/annotate	AnnotateStats.kt	批注链路运行统计：批注总数、各样式计数、被切块数、叠标次数、顺延次数。
+core/text/layout/arbiter	Arbiter.kt	仲裁结果：终态、保住 / 让步规则、用步、末次冲突快照。
+core/text/layout/assembly	Assembler.kt	阶段函数：吃阶段输入，回阶段产出。
+core/text/layout/atlas	AtlasStats.kt	地图一趟渲染的统计快照：覆盖瓦片、可见标注、被裁标注、被裁路线、钳制次数。
+core/text/layout/atlaspack	AtlasStats.kt	图集装箱统计快照：字形数、页数、六类标志次数、平均占用率、最碎片页号、
+core/text/layout/atlasview	AtlasViewStats.kt	图版视口记账：视口数、四类适配模式次数、各收口 / 记忆标记次数、平均与最大缩放级别。
+core/text/layout/autofit	AutoFitStats.kt	字号自适应统计只读快照（不可变）。
+core/text/layout/axle	AxleSpec.kt	卷轴卷边落槽侧：RIGHT 右侧被卷起、LEFT 左侧被卷起、NONE 无卷边。
+core/text/layout/baseline	BaselineStats.kt	基线层统计：六类留痕计数 + 行高 / 汉字偏移 / 上下标偏移 / 最大元素高累加。
+core/text/layout/baselinegrid	CrossPage.kt	跨页共栅格回执。
+core/text/layout/batch	BatchCursor.kt	断点游标：记录下一批要排的批序号与已排成功章数，供后台被杀（关屏 / 系统清理）后续排。
+core/text/layout/bleed2	Bleed.kt	墨洇散参数：洇出半径、扩散铺展、色相偏移。
+core/text/layout/blend	AlphaComposite.kt	模式混合后的 alpha 合成：先按 [BlendMode] 混出混合色，再按 alpha 在底色与混合色间加权。
+core/text/layout/bookear	EarSpec.kt	书耳规格：版心外侧贴书口的竖窄栏几何、栏内字号与镜像开关。
+core/text/layout/bookmark	BookmarkStats.kt	书签表统计只读快照。
+core/text/layout/breath	BreathStats.kt	呼吸收放统计只读快照（不可变）。
+core/text/layout/budget	BudgetStats.kt	预算运行统计只读快照。
+core/text/layout/cache	BudgetGuard.kt	预算待淘汰条目快照：LRU 序（最旧在前），供预算决策挑选受害者。
+core/text/layout/campaign	CampaignStats.kt	战役行军统计只读快照。
+core/text/layout/chronicle	ChronicleStats.kt	节气求解层只读统计快照。
+core/text/layout/colcap	Balance.kt	多列均衡结果。
+core/text/layout/colophon	ColophonSpec.kt	卷末落款规格（不可变纯数据）：字身、行距、上部留白比例、印章边长。
+core/text/layout/column	ColumnBox.kt	一个栏矩形（不可变纯数据）：逻辑栏序号 + 左右上下沿，版心坐标系，y 轴向下。
+core/text/layout/columnindex	ColSpan.kt	章内列信息（不可变纯数据）：章序号、本章列数、本章首行号、每列行数，以及折算后的
+core/text/layout/columnsweep	Axis.kt	视口平面坐标（阅读系 / 屏幕系通用载体，分量为 px）。
+core/text/layout/compose	ComposeFallback.kt	降级兜底：流水线任一层抛异常时，只出「断行 + 左对齐 + 单页」的可用版面。
+core/text/layout/cooccur	CooccurIndex.kt	一对实体在一章内的共现键；键按字典序规整（A<B），同一对不论谁先出现都归一条。
+core/text/layout/coordinate	CharOrdinal.kt	段长表：`chapters[chapter][paragraph]` 为该段字数，由分页 / 分段包注入；本层不猜段长。
+core/text/layout/dirtyrange	DirtyStats.kt	一趟增量重排影响面计算的计数回放：编辑数、各口径留痕次数、平均受影响页数、
+core/text/layout/dither	BayerMatrix.kt	Bayer 有序抖动矩阵：按阶数生成 2^order × 2^order 的阈值阵，元素归一到 0..(n²−1)。
+core/text/layout/dropcap	DropBox.kt	下沉字占位盒：纯几何格占，不读资产、不做绘制。
+core/text/layout/dualline	DualStats.kt	双行小注统计：注条数、各类留痕计数、平均每行正文容注行数、双列与溢出注条数。
+core/text/layout/duotone	ContrastGuard.kt	底色变更时逐角色复核对比度：自带 WCAG 比值算式，不达标按三档递进修正并打标记。
+core/text/layout/excerpt	ExcerptStats.kt	书摘归并链路运行统计：输入 / 输出条数、非法与钳制次数、去重丢弃数、合并组数、
+core/text/layout/excerptstyle	ExcerptStats.kt	单段引文的对账记录：规格、缩进结果、出处拆分结果与嵌套超限标记。
+core/text/layout/figure	CaptionBlock.kt	图注折行后的一行。
+core/text/layout/fling	Decay.kt	惯性衰减闭式解：由初速度一次性算出总滑行距离，不逐帧累加。
+core/text/layout/floatbox	FloatLayout.kt	候选行：分页 / 断行层给出的可落版行锚点，序号与原文行序一致。
+core/text/layout/fold	FoldLine.kt	翻页折线：抓取点、书脊与页尺寸推导当前折边位置。
+core/text/layout/folded	Align.kt	左右对位校验结果。
+core/text/layout/footnote	FootArea.kt	页脚可用区：尺寸全部由上层注入，本层不读全局字号、行距与版心边距。
+core/text/layout/frame2	Border.kt	版框四面方位；UNKNOWN 为脏方位兜底面，组合层跳过该面。
+core/text/layout/frost	BlurKernel.kt	一维可分离高斯核：offset ∈ [−r, r] 的权重先按高斯曲线取形，再归一化到和 1.0。
+core/text/layout/furniture	FurnitureBox.kt	家具矩形：页面坐标系 x 向右、y 向下，纯数值不可变；宽高只做几何结算，不绑字体。
+core/text/layout/geo	GeoStats.kt	地名对照一趟的统计口径快照。
+core/text/layout/gesture	GestureClassifier.kt	一次触摸序列判出的手势类别；[NONE] 表示未命中任何可解释手势，不抛、不猜默认意图。
+core/text/layout/globe	Cull.kt	背面剔除裁决。
+core/text/layout/gloss	Cascade.kt	级联裁决后的注疏条目：嵌套父子关系、裁决层级、绝对缩进、回退留痕。
+core/text/layout/glow	GlowBlend.kt	多级叠加权重结果：归一后各级权重与 falloff 是否被钳制。
+core/text/layout/glyph	CharScan.kt	一个不可显码点在原文中的留痕条目。
+core/text/layout/glyphrun	GlyphRun.kt	指令字符分类：正文 / 注文 / 标点 / 空白 / 占位。
+core/text/layout/goldbar	BarGeometry.kt	金线滚动条轨道几何：轨道起点、轨道长、内容总长、视口长（px，页面系纵向）。
+core/text/layout/graph	EdgePrune.kt	边剪枝结果快照。
+core/text/layout/grid	ColumnGrid.kt	目标栏数：单栏 / 双栏 / 三栏切换。
+core/text/layout/hairline	Dotted.kt	一段虚线段（沿线条方向的局部坐标）。
+core/text/layout/hairline2	Align.kt	亚像素对齐结果：线中心吸附到像素格或半格后的偏移与标记。
+core/text/layout/heading	HeadingBox.kt	排版规格：版心宽高、基准字号、单字估宽、行高、书写模式。尺寸全部由调用方注入，
+core/text/layout/headmargin	Align.kt	书眉文字与正文列对齐结果：起列、占几列、越版心留痕。本件只算列位，不画坐标。
+core/text/layout/hitarea	Arbitrate.kt	落点仲裁：多个热区叠在同一落点时，按固定全序选出唯一胜出者。
+core/text/layout/hyphen	Fallback.kt	整词下沉兜底：没有任何合法断点时，按可用宽决定原词放下还是整词推到下一行。
+core/text/layout/importer	Charset.kt	编码探测结论：字符集 + 置信度（0..100）。
+core/text/layout/index	CatalogCheck.kt	自检问题类别。
+core/text/layout/indexflow	Balance.kt	反算每栏目标高度后的平衡结果。
+core/text/layout/indexrow	Entry.kt	索引项：id / title / prefix / volumeId / level 与留痕标记。
+core/text/layout/inkbleed	BleedSpec.kt	墨洇规格：扩散半径、纤维各向异性系数、浓墨 / 淡墨权重。
+core/text/layout/inkburst	BurstSeed.kt	墨爆播种：从触点按显式 [Random] 撒出一批初始粒子。
+core/text/layout/inkpath	InkPathStats.kt	笔迹链路运行统计：原始 / 抽稀点数、八类留痕次数、平均笔宽、段长极值、收锋段数。
+core/text/layout/inkripple	AlphaCurve.kt	不透明度曲线：先升后降，峰值位置可注入。
+core/text/layout/inline	InlineItem.kt	行内元素分类：正文串 / 图占位 / 表格占位 / 注锚 / 空白 / 分隔线。
+core/text/layout/inspect	ChapterSummary.kt	整章观感聚合：各指标最严重偏差落在哪一页、有多少页带偏差、最终结论落哪一档。
+core/text/layout/interline	InterlineMetrics.kt	双行夹注度量规格：字号、行高、双行比例全部由上层注入；本层不读全局字号谱系、不测字形。
+core/text/layout/justify	Indent.kt	行缩进口径：首行缩进 = 字宽 × 字数；缩进只占版心位置，不进两端对齐拉伸预算。
+core/text/layout/kerning	Apply.kt	相邻字对间的额外间隙（不可变）。
+core/text/layout/ladder	HeadingLevel.kt	标题装饰阶梯四档：卷 / 篇 / 章 / 节，depth 1..4；depth 越小题级越高、字号越大。
+core/text/layout/ladder2	Jump.kt	一处跳级：上一项直接跨到下一项，中间缺一级或多级。
+core/text/layout/layer	LayerPolicy.kt	共存规则表：回答「两条小字层能不能同时出现」。
+core/text/layout/linebreak	BreakCandidate.kt	断点类型：标记一行在何处收束、以何种方式收束。
+core/text/layout/linemap	Anchor.kt	行号反查结果：块序号 + 块内第几行，命中状态留痕。
+core/text/layout/loupe	Flip.kt	边缘翻转裁决痕。
+core/text/layout/luma	Histogram.kt	一页亮度直方图：把样本亮度分桶计数，越界样本先钳进 [0,255] 再入桶。
+core/text/layout/marginalia	Annotable.kt	批注落位判定结果。
+core/text/layout/marginnote	Anchor.kt	一条边注：批注文本随锚定正文行一起交给本层。
+core/text/layout/mark	MarkAvoid.kt	避让裁决结果：一个字位上标记去留的逐条记录；保留位交给落位层出几何，未保留位留痕对账。
+core/text/layout/measure	CharRange.kt	每行字数舒适区间裁决结果。
+core/text/layout/metal	Fresnel.kt	菲涅尔式反射率：掠射角反射强、正对反射弱，金属边缘那圈亮边由这里出。
+core/text/layout/metric	CharWidth.kt	单字宽判定：内置极小字符档表，测量器可覆盖全宽/半宽档结果。
+core/text/layout/motion	Easing.kt	翻页 / 停驻复用的缓动族：线性、减速（ease-out 二次）、弹性（ease-out 弹簧）。
+core/text/layout/navstack	Back.kt	后退回执：一次 [back] 弹出的目标与两栈归宿。
+core/text/layout/notefall	Budget.kt	进页脚预算的注条目：注文行数由上层按版心宽排好注入，本层只做预算分配。
+core/text/layout/noteref	NoteJump.kt	注区一侧落点：点正文注号后跳到的注文位置。
+core/text/layout/numbering2	Assign.kt	待编号条目：种类名 + 所属章号。
+core/text/layout/orient	FlipKeep.kt	横竖切换保位置结果：新模式落点 + 钳制标记 + 切换前后页序差。
+core/text/layout/orphan	Decide.kt	一页内待裁段落：段落本身 + 本页槽位。
+core/text/layout/outline	Build.kt	卷—篇—章层级树建树：按 parentId 挂接，孤儿提升根、成环断环提升根，同父保持输入顺序。
+core/text/layout/overlay	Box.kt	叠放盒：一个标注 / 正文片段在版面上的矩形占位与所属层。
+core/text/layout/pagecheck	Dup.kt	重复缺失体检命中一条。
+core/text/layout/pagenum	HanNumber.kt	整数转汉字数字的回执：转换文本与非法 / 超位留痕。
+core/text/layout/paginate	FlowMapping.kt	行 ↔ 页映射：全局行序号查页号、页号查首行序号，两向互逆；另出 0..1 阅读进度。
+core/text/layout/palette	Argb.kt	ARGB 拆装与 WCAG 亮度 / 对比度纯计算；本件只出数值，不持有平台 Color 对象。
+core/text/layout/paraspacing	Gap.kt	段距像素回执。
+core/text/layout/piece	Center.kt	居中裁决：居中、随落款块对齐、普通左对齐块、超长不居中。
+core/text/layout/plate	ColumnRule.kt	界行（栏间竖线）排布：在版框内空宽内等距给出每条界行的横坐标。
+core/text/layout/plateref	Bind.kt	一条正文 ↔ 图版绑定。
+core/text/layout/prefetch	BudgetPlan.kt	预算分配只读回执。
+core/text/layout/progress	BookTape.kt	全书纸带：按章录入排版后的行数，累加出全局行序号区间 [startLine, endLine) 与总行数。
+core/text/layout/punctpress	HangOut.kt	行末悬挂判定单字结果（不可变）。
+core/text/layout/qa	CrowdingCheck.kt	行尾挤 / 行内松双向检出。
+core/text/layout/quote	QuoteBlock.kt	成段引文块。纯数据模型，不绑排版结果；折行、落位、分页归后续排版件。
+core/text/layout/range	Anchor.kt	选区锚点：章序号 + 行序号 + 行内字偏移，三段字典序定位一个字间位置。
+core/text/layout/readpos	Diff.kt	两处位置对比回执。
+core/text/layout/readtime	Default.kt	默认速度回执：无实测样本时落到的保守速度口径。
+core/text/layout/rebalance	EvenTail.kt	末页均摊结果。
+core/text/layout/reflow	Locator.kt	某一版式下的阅读位置：页序 + 页内行号 + 回收正文锚。
+core/text/layout/register	Correct.kt	对位修正回执：在原标记上施加钳定后的位移，产出新标记。
+core/text/layout/reposition	Anchor.kt	阅读位置锚：章序 + 章内字符偏移 + 章内比例。
+core/text/layout/rhythm	Density.kt	版面密度量：由全章计数与页数折算成「每页行数 / 每页注数 / 每页图数 / 每行字数」。
+core/text/layout/ribbon	RibbonFit.kt	绶带文字落位结果：缩号 / 截断收口、最终字号与可容纳字数。
+core/text/layout/ruby	RubyFit.kt	单块注音的尺寸裁决：自然宽、正文宽、压缩比、左偏移、可读下限标记。
+core/text/layout/ruling	Contrast.kt	界线与纸色明度差复核：越界钳回、过淡检出、过浓给压暗建议。
+core/text/layout/ruling2	Columns.kt	一列的栏位几何（竖排右起）。
+core/text/layout/running	HanPage.kt	汉字页码结果：转换后文本与非法 / 超上限留痕。
+core/text/layout/scroll	ScrollLine.kt	连续纸带上的一行：全局序号、顶部 y、行高、章节归属。
+core/text/layout/scrolledge	CurlTip.kt	卷起末端几何：圆心与弧终点。
+core/text/layout/seal	SealInvert.kt	刻法反相关系回执：逐格「字口是否填墨」，与字格一一对应。
+core/text/layout/search	Fusion.kt	
+core/text/layout/searchhit	Context.kt	命中上下文窗口：在命中前后各切若干字，供结果列表展示「前情 · 命中 · 后文」。
+core/text/layout/selection	HandleSnap.kt	手柄端：起始端吸字的起始边界，结束端吸字的结束边界（半开）。
+core/text/layout/sentbreak	Anchor.kt	锚点反查附加标记：越界钳制、正好落在句首。
+core/text/layout/shadow	Elevation.kt	层级投影规格（不可变纯数据）：层级 0..5，附基础偏移、每层追加偏移、每层追加模糊。
+core/text/layout/sharecard	Card.kt	摘录分享卡规格（几何版式，不算字体渲染、不生成图片）。
+core/text/layout/sidenote	Margin.kt	页边可用宽裁决结果（不可变纯数据）。
+core/text/layout/silk	SeamCheck.kt	接缝方向：按纹理回绕的那条边选比对位置。
+core/text/layout/splitpoint	Balance.kt	均分质量校对：各份字数、极差与悬殊比例。
+core/text/layout/spread	CurlGeometry.kt	卷曲折线：两个端点——固定铰链在页边起始位，活动端在当前页角落点。
+core/text/layout/spring	Converge.kt	弹簧收敛循环：逐帧推进到收敛，或步数用尽。
+core/text/layout/spring2	Sample.kt	解析解采样器：按阻尼类型取解析解，输出 0..1 归一进度。
+core/text/layout/squeeze	Break.kt	挤压不可行时的断点裁决结果（不可变）。
+core/text/layout/style	ParagraphStyle.kt	段落对齐方向。对齐不是数值，层叠时不能按浮点数比大小，先收束成枚举再进覆盖链。
+core/text/layout/symmetry	BaselineAlign.kt	基线对齐结果。
+core/text/layout/table	ColumnWidths.kt	单列落位：列左缘 x、列宽 width、下限保护与超宽标记。
+core/text/layout/tapzone	Gesture.kt	点击 / 拖动分界：只按位移平方和与阈值比较，不做惯性、不做速度估计。
+core/text/layout/tatter	HoleField.kt	单颗虫蛀孔：圆心 + 半径（不可变）。
+core/text/layout/terrain	HeightField.kt	单点高程采样结果。
+core/text/layout/texture	FractalNoise.kt	分形噪声：把 [ValueNoise] 按八度逐层叠频叠幅（octaves / lacunarity / gain），
+core/text/layout/theme	ColorToken.kt	ARGB 色值对象：只打包一个 32 位整数，不绑平台 Color 类，core 可纯 JVM 复用。
+core/text/layout/thinout	Bucket.kt	单个格网桶：行列下标 + 桶内要素（保持入参先后顺序，便于稳定对账）。
+core/text/layout/thumb	CacheKey.kt	缩略缓存键：同页同档同尺寸同风格只算一次；风格指纹进键才能在换肤后整体失效。
+core/text/layout/timeline	EraYear.kt	纪年锚：公元年并排年号序年与干支，纯值对象，不查表、不换算。
+core/text/layout/titleblock	Center.kt	题块居中偏移结果。
+core/text/layout/toc	LeaderDots.kt	引导点排布结果。
+core/text/layout/topo	CycleFind.kt	环检出结果。
+core/text/layout/transition	Easing.kt	转场缓动族：线性、减速（ease-out 二次）、过冲（ease-out back）。
+core/text/layout/tree	ChapterNode.kt	章节层级节点：卷 1 / 章 2 / 节 3；标题与全书字符偏移随节点携带。
+core/text/layout/upright	Classify.kt	逐字符分类并切成同类别、同全半角的连续片段。
+core/text/layout/verse	VerseClassifier.kt	
+core/text/layout/vertical	RubyPlacement.kt	竖排注音占位：把注音块挂到对应正文列的侧边，横向不得越过本列中线；越界先缩排再落位。
+core/text/layout/warmap	ArrowHead.kt	箭头两翼结果。
+core/text/layout/waterprint	Guard.kt	正文矩形：左上原点 + 宽高，相对页半平面坐标。
+core/text/layout/western	BreakChooser.kt	断点取舍：给定版心剩余宽，从候选断点里挑能让本行最满、且不破两侧 2 字母规则的一个。
+core/text/layout/whitespace	Allocate.kt	扩收分配：按呼吸分权重把目标扩量分到密侧单元、把等量收量分到疏侧单元，
+core/text/layout/wordcount	CharKind.kt	字符类别：汉字 / 拉丁字母 / 数字 / 标点符号 / 空白 / 其他。
+core/text/layout/xref	AnchorIndex.kt	锚索引：按 (chapterIndex, charOffset) 排序去重，供跳转与回源按坐标直取。
+core/text/layout/xrefit	NoteMark.kt	正文注号标记：一处注号锚，带归属章、章内字偏移与原始字形 marker。
+core/text/layout/zone	Frame.kt	四边距（px，版心坐标系，y 轴向下）。
+core/text/match	AhoCorasick.kt	词条多模式匹配 AC 自动机（纯 Kotlin 标准库，零平台依赖，构建后不可变）。
+core/text/normalize	NormalizeCache.kt	归一结果 LRU 缓存：按原文串缓存 [NormalizedText]，命中 / 未命中分别计数。
+core/text/sentence	Sentence.kt	一句切分结果：偏移相对传入片段——调用方把哪一段正文传给切分器，[start] / [end]
+core/text/sortkey	KeyComparator.kt	条目字符串比较器：先算 [SortKeys.key] 再按键字典序比；`null` 条目一律排最后。
+core/theme	ContrastAudit.kt	配色对比度与可读性审计契约（功能侧冻结项，纯 JVM 只出比值 / 等级 / 建议，不做绘制）。
+core/thememaplite/derive	ContrastPull.kt	对比度不足强制拉深（或提亮）内核：底色不动，沿明度轴远离底色扫描。
+core/thememaplite/mode	ModeFallback.kt	模式解析封闭三态：识别成功 / 缺失回落 / 非法拒绝。
+core/thememaplite/token	SemanticToken.kt	语义色令牌枚举：界面角色 → 色槽的唯一键，纯 JVM 不绑定平台 Color。
+core/thumb	CoverThumbPlanner.kt	封面裁剪与压缩决策内核（纯 JVM，零平台依赖）。
+core/timeline	EraAxisTicks.kt	纪年时间轴刻度分段纯规则内核（纯 JVM，零平台依赖，可纯 JVM 单测）。
+core/timeline/compress	ClusterBudget.kt	簇数预算裁剪器（纯计算对象，纯 JVM）。
+core/timeline/label	LabelMetrics.kt	标签尺寸估算（纯计算对象，纯 JVM）。
+core/timeline/lane	LaneAssigner.kt	泳道贪心分道器（纯计算对象，纯 JVM，可纯 JVM 单测）。
+core/timeline/topic	JsonMini.kt	最小 JSON 只读解析器（纯 JDK，零外部库；core main 不引 org.json / kotlinx）。
+core/timelinedeepen/density	DensityBand.kt	密度带归集器（纯计算对象，纯 JVM，可纯 JVM 单测）。
+core/timelinedeepen/split	DynastyRange.kt	朝代年份区间（不可变纯数据；闭区间 [startYear, endYear]）。
+core/timelinedeepen/ticks	AxisMark.kt	刻度在轴上的位置角色：起点 / 终点 / 普通内点（不可变纯数据）。
+core/tocindex/flat	FlatPolicy.kt	线性索引展平口径策略（不可变纯数据）。
+core/tocindex/jump	JumpEntry.kt	跳转定位输入条目（不可变纯数据快照；本包自定义模型，不引用其他 tocindex 子包类型，FQN 隔离）。
+core/tocindex/nest	NestEntry.kt	卷-章两级回溯输入条目（不可变纯数据快照；调用方构造后传入，本件不就地改任何字段）。
+core/topic/satellite	ClockLab.kt	相对论实验台 · 高度—钟差曲线插值内核（纯 JVM，零平台依赖）。
+core/topics	MingwuCatalog.kt	FU-402 名物目录与索引（Compute，纯 JVM，确定性，零平台依赖；不读盘、不联网、不取时钟随机）。
+core/topics/catalog	TopicCatalog.kt	专题数据源抽象：读文本与列举专题目录都由上层注入，内核不碰 AssetManager / 磁盘 / 网络。
+core/typescale/fit	FitBudget.kt	版面预算回执（不可变）：屏宽、两侧内边距、每行字数在反解字号前的合法性核算。
+core/typescale/rem	RemGap.kt	字号 → 段距等比派生（纯计算）。
+core/typescale/step	StepAlign.kt	对齐回执（不可变）：把任意候选字号吸附到序列中的某一档。
+core/typeset/line	LineBox.kt	行内片段：起点 [start]、宽度 [width]、是否行首 [isLineHead]、是否行尾 [isLineTail]。
+core/typeset/punct	PunctBudget.kt	一条待分配的挤压提案：[index] 回指行内位置，[amount] 为期望回收宽度，
+core/typeset/spacing	CharKind.kt	字符五类：汉字 [CJK]、西文 [LATIN]、数字 [DIGIT]、空格 [SPACE]、标点 [PUNCT]。
+core/ui/guard	GpuOwnerGuard.kt	D24 架构层 · GPU 前台占用守卫（切片-21-架构层 §1.3「GPU 不竞争 · 前台抑制」/
+core/voice	SpeechChunkPlanner.kt	朗读断句排队纯 JVM 内核（W193；core 侧只出切块决策，不接 TTS 引擎、不起线程、不引平台 API）。
+core/wire	CorePipelines.kt	
+core/zip	ArchiveImportSelector.kt	压缩包导入选择内核（纯规则，零平台依赖、不解压）。
+core/zoom	PinchZoomResolver.kt	双指缩放档位求解器（core 纯 JVM 内核 · 只算数值，不做动画）。
+app/src/main/java/io/legado/app	App.kt	
+a/event	EventStats.kt	事件画像只读快照。
+a/format	Clock.kt	相对时间格式化：刚刚 / x秒前 / x分钟前 / x小时前 / 昨天 / 日期。
+a/state	Machine.kt	一次迁移的裁决结果。
+api	ReturnData.kt	
+api/controller	BookController.kt	
+audio	InkSoundPool.kt	D27 全 App 响应音效全局单例（InkSoundPool）。
+base	AppContextWrapper.kt	
+base/adapter	DiffRecyclerAdapter.kt	Created by Invincible on 2017/12/15.
+base/adapter/animations	AlphaInAnimation.kt	
+constant	AppConst.kt	
+data	AppDatabase.kt	
+data/dao	AsterismDao.kt	星官 / 星座连线 DAO（表 `asterism`、`asterism_member`、`constellation_line`）。
+data/entities	AsterismEntity.kt	星官实体（表 `asterism`）。
+data/entities/rule	BookInfoRule.kt	书籍详情页规则
+exception	ConcurrentException.kt	并发限制
+help	AllusionDict.kt	典故／成语词表
+help/allusion	AllusionAnchorProvider.kt	模块 D4 · 典故候选 → 全 app 唯一消歧总线 [ContextAnchor.allusionProvider] 的接线适配。
+help/artifact	ArtifactAliasMerge.kt	名物别名归并与正名择定纯 JVM 函数（A 段写码期纯新增，只落本文件与对应单测）。
+help/artifact/closure	DeityClosure.kt	切片-27 §九 双向闭环策略（C-33 正向筛神 / C-34 反向定位 / C-37 闭环兜底）。
+help/artifact/entry	ArtifactEntry.kt	D16 名物条目（注册表路由命中后的最小数据载体）。
+help/artifact/policy	ArtifactLoadStrategy.kt	名物库加载 / 缓存状态（09:72 懒加载：Provider 按命中才 load；CBDB 8.9 万 /
+help/artifact/provider	ArtifactAcIndex.kt	D16 名物库 Aho–Corasick 多模式串索引（契约 `docs/落文-模块契约索引.md:210`：
+help/artifact/registry	ArtifactRegistration.kt	D16 十八类注册表单条登记（F-07 定稿名单，`docs/口径冻结-2026-11-24-15点后.md:20`；末项 deity 为 N-020 扩项）。
+help/artifact/seed	ArtifactSeedTable.kt	D16 种子样本表（本片只落表结构 + 每类 3~5 条真实条目；全量数据表归后续数据片）。
+help/artifact/store	LandscapeStore.kt	山川风物坐标条目（独立 `landscape` 表域；09:23/37）。
+help/audio	AudioCacheManager.kt	
+help/audio/bgm	BgmAssetEntry.kt	D26 推演 BGM 资产登记状态。
+help/book	BookChapterExtensions.kt	
+help/bubble	AppearIndexProvider.kt	首末次出场 Provider（W06 新增；本单不注册进 [BubbleResolver]，接线留待 W06b 接线单）。
+help/bubble/contract	BubbleContractModels.kt	S-02 气泡协议 · 冻结契约骨架（`docs/落文-规格切片/切片-02-气泡协议.md:1-18`；
+help/chrono	ChronoPlaces.kt	地名时空本体在 C1 侧的置信度闸（纯 Kotlin 内核，不依赖 Android Context / Assets）。
+help/config	AppConfig.kt	
+help/coroutine	ActivelyCancelException.kt	
+help/crypto	AsymmetricCrypto.kt	
+help/dict	ChineseDict.kt	模块 D1 · 字典数据 Provider（纯 Kotlin 离线数据层，不依赖 Android Context）。
+help/exoplayer	ExoPlayerHelper.kt	
+help/glide	AsyncRecycleBitmapPool.kt	
+help/glide/progress	OnProgressListener.kt	
+help/gsyVideo	BiliDanmukuParser.kt	
+help/http	BackstageScrapeGate.kt	Q-851：后台 JS 抓取在飞并发闸。
+help/http/api	CookieManagerInterface.kt	保存cookie
+help/person	AppearanceRecord.kt	整本出场记录（设计规格 §2.3 person_chapter_event 逐章出场表）。
+help/person/graph	GraphModels.kt	人物关系图的图谱模型。
+help/place	PlaceDict.kt	模块 D3 · 地名 Provider 对外门面（冻结契约，下游 C1 时空锚定 / C2 气泡解析按此对接）。
+help/rhino	NativeBaseSource.kt	
+help/sensor	GyroBridge.kt	陀螺仪 / 姿态传感器桥（3D 沙盘 · 地球仪）。
+help/sim	CombatResolver.kt	落文 · 遭遇战斗结算（core:sim / §五，兰彻斯特平方律简化）
+help/source	BaseSourceExtensions.kt	
+help/storage	Backup.kt	
+help/update	AppReleaseInfo.kt	
+help/webView	PooledWebView.kt	
+lib/aliyun	ALiYun.kt	
+lib/cronet	AbsCallBack.kt	
+lib/dialogs	AlertBuilder.kt	
+lib/mobi	KF6Book.kt	Kindle Format 6 Book
+lib/mobi/decompress	CDICData.kt	
+lib/mobi/entities	ExthRecordType.kt	
+lib/mobi/utils	BitwiseExtensions.kt	
+lib/permission	OnErrorCallback.kt	
+lib/prefs	ColorPreference.kt	
+lib/prefs/fragment	PreferenceFragment.kt	
+lib/theme	MaterialValueHelper.kt	
+lib/theme/view	ThemeBottomNavigationVIew.kt	
+lib/webdav	Authorization.kt	
+model	AudioCacheKey.kt	
+model/analyzeRule	AnalyzeByJSonPath.kt	
+model/jsSource	JsSourceBook.kt	
+model/localBook	BaseLocalBookParse.kt	
+model/login	LoginUiV2.kt	
+model/remote	RemoteBook.kt	
+model/rss	Rss.kt	
+model/webBook	BookChapterList.kt	
+receiver	MediaButtonReceiver.kt	Created by GKF on 2018/1/6.
+service	AudioCacheService.kt	
+ui/about	AboutInkActivity.kt	
+ui/association	AddToBookshelfDialog.kt	
+ui/autoTask	AutoTaskActivity.kt	落文 · 自动任务管理宿主（Compose 自绘壳）。
+ui/book/audio	AudioPlayActivity.kt	
+ui/book/audio/config	AudioSkipCredits.kt	
+ui/book/bookmark	AllBookmarkActivity.kt	
+ui/book/cache	CacheActivity.kt	
+ui/book/changecover	ChangeCoverDialog.kt	换封面
+ui/book/changesource	ChangeBookSourceAdapter.kt	
+ui/book/explore	ExploreShowActivity.kt	
+ui/book/group	GroupEditDialog.kt	
+ui/book/import	BaseImportBookActivity.kt	
+ui/book/import/local	ImportBook.kt	
+ui/book/import/remote	RemoteBookActivity.kt	
+ui/book/info	BookInfoActivity.kt	
+ui/book/info/edit	BookInfoEditActivity.kt	
+ui/book/manage	BookAdapter.kt	
+ui/book/manga	ReadMangaActivity.kt	
+ui/book/manga/config	MangaColorFilterConfig.kt	
+ui/book/manga/entities	BaseMangaPage.kt	
+ui/book/manga/recyclerview	GestureDetectorWithLongTap.kt	
+ui/book/read	BaseReadBookActivity.kt	
+ui/book/read/config	AutoReadDialog.kt	
+ui/book/read/ink	AppearanceStore.kt	整本出场持久化表的阅读链路接线件（Q-763）。
+ui/book/read/page	AutoPager.kt	自动翻页
+ui/book/read/page/api	DataSource.kt	
+ui/book/read/page/delegate	CoverPageDelegate.kt	
+ui/book/read/page/entities	PageDirection.kt	
+ui/book/read/page/entities/column	BaseColumn.kt	列基类
+ui/book/read/page/provider	ChapterProvider.kt	
+ui/book/read/paragraph	ParagraphAloudHighlight.kt	
+ui/book/read/vertical	AndroidVerticalFactory.kt	Android 字形测量实现：包装 [TextPaint]，供竖排分页器测量字宽。
+ui/book/search	SearchScope.kt	搜索范围
+ui/book/searchContent	ContentSearchScope.kt	
+ui/book/source	SourceSheetExitController.kt	B29 书源域（source）弹层两段式离场控制器（Compose 层接线；阶段机复用 B26 [NoteDialogExitGate]）。
+ui/book/source/debug	BookSourceDebugActivity.kt	落文 · 书源调试页宿主（Compose 重写；类名保留以兼容外部入口 `key` extra）。
+ui/book/source/edit	BookSourceEditActivity.kt	
+ui/book/source/manage	BookSourceActivity.kt	
+ui/book/toc	BookmarkAdapter.kt	
+ui/book/toc/rule	TxtTocRuleActivity.kt	
+ui/browser	WebViewActivity.kt	
+ui/card	BattleCard.kt	
+ui/code	CodeEditActivity.kt	
+ui/code/config	ChangeThemeDialog.kt	
+ui/components	ComponentPalette.kt	落文组件库 · 纯数值调色板（平台无关层）
+ui/components/compat	ComponentStateCompat.kt	S-04 状态收口 · 过渡身份扩展（旧枚举定义已删除，本扩展不再做档位映射）。
+ui/components/contract	ComponentSystemContract.kt	S-04 组件状态契约枚举（默认 / 悬停 / 按下 / 选中 / 禁用 / 加载中 / 空数据 / 离线）。
+ui/components/inkslate	InkSlateBitmap.kt	U7 画板 · PNG 原生位图渲染（切片-12 §8.1 PNG/SVG 导出）。
+ui/components/inkslate/contract	InkDerivedColors.kt	S-12 派生语义色集中声明（docs/落文-模块契约索引.md §1.3 逐字落地）。
+ui/config	BottomBarSkinActivity.kt	
+ui/config/b3	B3PrefBridge.kt	B3 设置页偏好状态桥：把 SharedPreferences 布尔 / 字符串 / 整型包成 Compose 可观察状态。
+ui/config/sections	BackupSection.kt	
+ui/config/settings	PrefState.kt	设置页偏好状态桥：把 SharedPreferences 布尔 / 字符串 / 整型包成 Compose 可观察状态。
+ui/dict	DictDialog.kt	
+ui/dict/rule	DictRuleActivity.kt	落文 · 词典规则管理宿主（Compose 自绘壳）。
+ui/file	FileManageActivity.kt	落文 · 本机文件浏览宿主（Compose 自绘壳）。
+ui/font	AndroidFontSource.kt	〔冻结 2026-11-30 · U9 去视觉重做〕旧实现逻辑冻结：本单只加本注释、不改代码行为。
+ui/font/contract	FontFallbackParams.kt	S-14 字体回退 · 契约层参数单源（平台无关层，纯数值与纯函数，不引用任何 Android / Compose 类型，
+ui/highlight	HighlightGroupManageDialog.kt	
+ui/highlight/edit	HighlightRuleEditDialog.kt	
+ui/login	LoginUiScriptEvaluator.kt	
+ui/main	AppearanceRhythmBar.kt	人物「出场节奏」密度条：把出场记录按章节归一位置分桶，横向画一组暖金柱，一眼看出人物在全书哪一段活跃。
+ui/main/bookshelf	BookshelfScreen.kt	
+ui/main/bookshelf/search	SearchOverlayParams.kt	S-13 书架页下拉搜索浮层 · 容器参数单源（平台无关层，纯数值，不引用任何 Android / Compose 类型，
+ui/main/chrono	ChronoBackdropSource.kt	落文 · 纪年页背面模糊源抽象（ui/main/chrono 独占）。
+ui/main/discover	DiscoverModels.kt	落文 · 发现页模型映射层（B6-02，承接旧 `ui/main/explore/InkExploreModels.kt` 迁移）
+ui/main/explore	ExploreAdapter.kt	
+ui/main/my	MyFragment.kt	
+ui/main/rss	RssAdapter.kt	
+ui/main/search	InkSearchViewModel.kt	落文 · 搜索页数据主控（Compose 状态提升到这里）
+ui/main/shell	MainShell.kt	B2 主壳：三槽导航 + 磨砂底栏 + 槽位转场动画。
+ui/map/crossing/engine	CampaignController.kt	
+ui/map/crossing/model	BranchCompareAssembly.kt	B10 分支对比装配态（纯 JVM，不依赖 Compose / 控制器实例）。
+ui/map/crossing/shell	CrossingRasterBridge.kt	高程桥接（壳层专属，B13）：把战役 JSON 声明的高程来源装配成引擎消费的 [HeightRaster]。
+ui/map/crossing/terrain	GeoProjection.kt	经纬度 ↔ 网格投影（纯 JVM，等距圆柱近似；战役半径 ≤ 百公里级，误差可忽略）。
+ui/map/globe	GlobeConfig.kt	落文 · 3D 地球仪规格常量收口（切片 17 / 18 / 19 / 20）。
+ui/map/globe/astro	StarField.kt	程序化星空（纯 JVM，确定性种子，无外部星图依赖）。
+ui/map/globe/astro/contract	AnomalyStageState.kt	异象演出在播状态（宿主五槽不可变快照，纯 JVM，零平台依赖）。
+ui/map/globe/astro/data	PyramidResult.kt	金字塔层（L1 6.5–9.0 等 / L2 9.0–11.5 等）按需加载结果（D38 / 方案 §4.1）。
+ui/map/globe/astro/layer	AsterismLayer.kt	星官成员（§四.12 `asterism_member`）。
+ui/map/globe/astro/pick	StarPicker.kt	星空拾取：24dp 网格分桶 + 20dp 候选半径 + 重叠取最亮（§九.3）。
+ui/map/globe/astro/proj	StarProjectionSource.kt	投影行星源：L0 内置层 ∪ 已加载金字塔 L1/L2 双层合并（方案 §4.4 扫描顺序 L0 → 已加载 L1 → L2）。
+ui/map/globe/astro/ui	SkyAttribution.kt	星空数据署名展示组件（C 件，宿主可见处挂载）。
+ui/map/globe/contract	GlobeParams.kt	S-19 3D 地球仪 · 契约层参数单源（平台无关层，纯数值，不引用任何 Android / Compose 类型，
+ui/map/globe/data	SeedAtlas.kt	内置最小种子地名 atlas（纯 JVM，离线兜底）。
+ui/map/globe/geo	Geo.kt	球面地理换算（纯 JVM）。
+ui/map/globe/host	CosmoFocus.kt	道相反跳聚焦标量（切片-27 §7.6 / §9.2）。
+ui/map/globe/input	InertiaRotator.kt	球体惯性旋转（纯 JVM 状态机，输入层只喂位移增量与 dt）。
+ui/map/globe/math	Mat4.kt	列主序 4×4 矩阵（纯 JVM），布局与 OpenGL ES `glUniformMatrix4fv` 一致。
+ui/map/globe/mesh	LodLevel.kt	球面 LOD 层级（切片 19 §球体精度 / 切片 20 §LOD 系统）。
+ui/map/globe/offline	AssetStatus.kt	单个素材的就位状态。
+ui/map/globe/render	BackFaceCuller.kt	背面剔除判定原因（纯 JVM）。
+ui/map/globe/replay	FactionPalette.kt	战役阵营 / 势力配色（纯 JVM，切片 18）。
+ui/map/globe/replay/campaign	Campaign.kt	一场国外战役（纯 JVM，切片 18）。
+ui/map/globe/replay/marker	GlobeMarker.kt	城池 / 地点光针标记（纯 JVM，切片 18）。
+ui/map/globe/replay/power	PowerPolygon.kt	势力与当前战役的关系（切片 20：己方暖金 0.12 / 敌方灰青 0.10 / 盟友铜色 0.08）。
+ui/map/globe/replay/route	GlobeRiver.kt	球面河流（纯 JVM，切片 20）。
+ui/map/globe/scene	AtmosphereSpec.kt	大气层 + 云层渲染规格（纯 JVM 描述对象，切片 19 / 20）。
+ui/map/globe/terrain	CoverType.kt	地表覆盖 7 种 + 极地冰盖子型（切片 17 / 19）。
+ui/map/replay	BattleArrow.kt	箭头兵锋样式（切片-07 箭头状态对应军队意图）。
+ui/map/sandbox	CameraRig.kt	沙盘视角状态机（纯 JVM，切片-06 §视角操控）。
+ui/map/terrain/contract	TerrainCoverParams.kt	S-17 地表覆盖层 · 契约层参数单源（平台无关层，纯数值，不引用任何 Android / Compose 类型，
+ui/motion/contract	MotionSpec.kt	落文 · S-15 全局动效铁律 · spring 规格单源（平台无关层）。
+ui/perf/contract	PerfTierParams.kt	S-08 性能红线 · 运行档位阶梯参数单源（平台无关层，纯数值）。
+ui/qrcode	QrCodeActivity.kt	
+ui/replace	ReplaceRuleActivity.kt	
+ui/replace/edit	ReplaceEditActivity.kt	落文 · 替换规则编辑宿主（Compose 自绘壳）。
+ui/rss/article	BaseRssArticlesAdapter.kt	
+ui/rss/favorites	RssFavoritesActivity.kt	
+ui/rss/read	ReadRss.kt	通过RSS历史记录点击阅读
+ui/rss/source/debug	RssSourceDebugActivity.kt	
+ui/rss/source/edit	RssSourceEditActivity.kt	
+ui/rss/source/manage	GroupManageDialog.kt	
+ui/rss/subscription	RuleSubActivity.kt	
+ui/sheet	HalfSheetExitHost.kt	B29 其余三域（autoTask / dict / replace）`InkHalfSheet` 两段式离场收束宿主。
+ui/splash/contract	SplashGoldDotContract.kt	S-01 启动动画 · 金点序列纯契约（纯 JVM，不 import 任何 Android / Compose 类型，
+ui/tool/marx	MarxActivity.kt	
+ui/video	ChapterAdapter.kt	
+ui/video/config	SettingsDialog.kt	
+ui/welcome	LuowenSplashTokens.kt	落文 · 启动动画视觉 token（ui/welcome 独占）。
+ui/widget	BatteryView.kt	
+ui/widget/anima	RefreshProgressBar.kt	
+ui/widget/anima/explosion_field	ExplosionAnimator.kt	Copyright (C) 2015 tyrantgit
+ui/widget/checkbox	SmoothCheckBox.kt	
+ui/widget/code	CodeView.kt	
+ui/widget/dialog	BookMemoDialog.kt	
+ui/widget/dynamiclayout	DynamicFrameLayout.kt	
+ui/widget/image	ArcView.kt	弧形View
+ui/widget/image/photo	Info.kt	
+ui/widget/keyboard	KeyboardAssistsConfig.kt	
+ui/widget/number	NumberPickerDialog.kt	
+ui/widget/recycler	DividerNoLast.kt	不画最后一条分隔线
+ui/widget/recycler/scroller	FastScrollRecyclerView.kt	
+ui/widget/seekbar	SeekBarChangeListener.kt	
+ui/widget/text	AccentBgTextView.kt	
+ui2/backuppage/skeleton	BackupEmpty.kt	备份空态：三类成因各有兜底文案，不留只画插画不给出路的空白块。
+ui2/backuppage/state	BackupProgressModel.kt	备份运行进度模型：阶段名、百分比、预计剩余秒数。
+ui2/backuppage/view	BackupActionCard.kt	
+ui2/detail/skeleton	DetailEmpty.kt	空因串 → [EmptyKind] 纯映射：含「删除」归已删除，含「同步」归未同步，其余归数据缺失。
+ui2/detail/state	BookDetail.kt	阅读状态：未读 / 在读 / 已读完。
+ui2/detail/view	CoverPane.kt	封面区：在「就绪」态随详情数据渲染。
+ui2/emptystate	StateBlock.kt	居中兜底块：图标徽记 + 标题 + 说明 + 动作键，四件按皮肤色板落色。
+ui2/fx/budget	BudgetGuard.kt	帧预算守卫：滑动窗口统计帧耗时，按连续超支触发粒子预算降档，稳住后再回升。
+ui2/fx/particle	Particle.kt	单粒墨爆粒子：纯数值快照，不含渲染、不含随机源，可在纯 JVM 单测中复算。
+ui2/fx/render	FxPreview.kt	墨爆引擎三组静态采样预览：绢帛墨金 / 青瓷夜雨 / 宣纸素白，各爆发一团粒子供排版核验。
+ui2/page/curl	BackfaceShade.kt	纸背随折角增大的渐变透明度。
+ui2/page/gesture	PageDragModifier.kt	翻页拖拽修饰：`pointerInput` + [detectDragGestures] 监听页内拖拽。
+ui2/page/render	FoldHighlight.kt	折角边缘高光：沿页面上缘画 1dp 描金线，取 `palette.gold2`。
+ui2/reader/gesture	GestureIntent.kt	阅读页手势意图：点按 / 滑动经 [GestureIntent.from] 裁决后的纯结果，渲染层不回读指针状态。
+ui2/reader/menu	BrightnessModel.kt	屏幕亮度纯数值模型：档位夹在 [MIN]..[MAX]，增量叠加后再夹取。
+ui2/reader/turn	TurnDirection.kt	翻页方向：相对当前页的前进 / 后退 / 不动。
+ui2/reading/skeleton	ReadingPreview.kt	
+ui2/reading/state	ReadingEvent.kt	阅读页交互事件：中央点按切换工具栏 / 翻页 / 开目录 / 换肤。
+ui2/reading/view	ReadingEmptyError.kt	
+ui2/settingspage/skeleton	SettingsEmpty.kt	设置空态：三类成因各有兜底文案，不留只画插画不给出路的空白块。
+ui2/settingspage/state	SettingGroup.kt	设置分组：标题下挂一组条目，[id] 用于列表 key 与草稿定位，不参与展示。
+ui2/settingspage/view	SettingRow.kt	
+ui2/shelf/parallax	DepthFade.kt	纵深衰减透明度：越深越淡，但不低于 [FLOOR]（0.35），保证远景层不消失、不留空白态。
+ui2/shelf/spine	SpineGeometry.kt	书脊几何：宽 / 高 / 厚度（dp 语义）。
+ui2/shelf/terrain	TerrainGrid.kt	书架立体地形网格：列行划分的等距隆起面。
+ui2/shelfpage/skeleton	ShelfEmptyIllustration.kt	空书架线稿：Canvas 极简绘制，墨色取 ink 阶，不引插画资源。
+ui2/shelfpage/state	ShelfBook.kt	书架单条书籍快照。纯数据、零 Compose 依赖，便于单测与序列化。
+ui2/shelfpage/view	ShelfScreen.kt	书架页骨架根：顶栏 + 四态分派。Content 走横向滚动书脊列表，
+ui2/skin/compose	LocalSkin.kt	当前皮肤的 CompositionLocal。缺省回落到 [SkinRegistry.default]（绢帛墨金），
+ui2/skin/model	SkinId.kt	皮肤 id 是稳定字符串，改名等于换皮肤，禁止复用旧 id。
+ui2/skin/modifier	FrostedGlass.kt	磨砂毛玻璃：模糊层 + [SkinPalette.scrim] 遮罩叠层，圆角取 [cornerRadius]。
+ui2/skin/spec	BuiltinSkins.kt	三套内置皮肤：绢帛墨金（暗）、青瓷夜雨（暗）、宣纸素白（亮）。
+ui2/sourcepage/skeleton	SourceEmpty.kt	空因串 → [SourceEmptyReason] 纯映射：含「停用」归全部停用，含「搜索」归搜索无结果，
+ui2/sourcepage/state	SourceFilterUi.kt	书源启用态筛选三档：仅启用 / 仅停用 / 全部。
+ui2/sourcepage/view	SourceDetailSheet.kt	
+ui2/statspage/skeleton	StatsEmpty.kt	统计页空态：三选一文案 + 重试触点，不允许只画插画不出路。
+ui2/statspage/state	HeatmapCells.kt	热力图网格装配与分箱裁决。纯 JVM 纯 Kotlin，零 Compose 依赖，可单测。
+ui2/statspage/view	HeatmapGrid.kt	阅读热度图：Canvas 自绘 7 行 × [weeks] 列方格，不引图表库。
+ui2/toc/skeleton	TocEmpty.kt	目录空态：三档文案按 [reason] 区分——
+ui2/toc/state	ChapterNode.kt	目录树节点：卷（[isVolume] = true）是容器，其下挂章；章是叶子，[charCount] 为本章字数。
+ui2/toc/view	TocHeader.kt	目录页头部：书名 + 章数，右侧排序切换胶囊（正序 / 倒序 / 按字数）。
+ui2/typo/adjust	JustifyToggle.kt	
+ui2/typo/metric	IndentRule.kt	段落首行缩进规则（em 口径，返回值与 [base] 同量纲）。
+ui2/typo/render	AnnotationText.kt	
+utils	ACache.kt	
+utils/canvasrecorder	BaseCanvasRecorder.kt	
+utils/canvasrecorder/pools	CanvasPool.kt	
+utils/compress	ArchivePathUtils.kt	
+utils/objectpool	BaseObjectPool.kt	
+utils/viewbindingdelegate	ActivityViewBindings.kt	Create new [ViewBinding] associated with the [ComponentActivity]
+web	HttpServer.kt	
+web/mcp	McpAccess.kt	
+web/socket	BookSearchWebSocket.kt	
+web/utils	AssetsWeb.kt	

@@ -155,9 +155,9 @@ abstract class PageDelegate(protected val readView: ReadView) {
     }
 
     /**
-     * 判断是否有上一页
+     * 判断是否有上一页；横排 delegate 可覆写为按编排页表判定，非横排仍走 pageFactory。
      */
-    fun hasPrev(): Boolean {
+    open fun hasPrev(): Boolean {
         if (readView.pageFactory.isRefreshingResources) return false
         val hasPrev = readView.pageFactory.hasPrev()
         if (!hasPrev) {
@@ -170,9 +170,9 @@ abstract class PageDelegate(protected val readView: ReadView) {
     }
 
     /**
-     * 判断是否有下一页
+     * 判断是否有下一页；横排 delegate 可覆写为按编排页表判定，非横排仍走 pageFactory。
      */
-    fun hasNext(): Boolean {
+    open fun hasNext(): Boolean {
         if (readView.pageFactory.isRefreshingResources) return false
         val hasNext = readView.pageFactory.hasNext()
         if (!hasNext) {

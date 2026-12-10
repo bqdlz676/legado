@@ -108,7 +108,7 @@ object DensityBand {
             for (event in events) {
                 if (event.durationMs == 0L) {
                     // 单点事件：按起点落桶；起点恰在末桶右端时钳入末桶，避免落桶越界。
-                    val place = minOf(floorDiv(event.normalizedStart - rangeStart, width).toInt(), bucketCount - 1)
+                    val place = minOf(floorDiv(event.normalizedStart - rangeStart, width), (bucketCount - 1).toLong()).toInt()
                     if (place == index) hitIds.add(event.id)
                     continue
                 }

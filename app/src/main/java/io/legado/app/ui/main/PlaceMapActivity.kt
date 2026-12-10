@@ -8,10 +8,13 @@ import android.webkit.WebView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import io.legado.app.R
+import io.legado.app.core.host.mercscale.MercscaleResult
 import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.help.place.PlaceDict
 import io.legado.app.help.sensor.GyroBridge
 import io.legado.app.help.place.PlaceGeo
+import io.legado.app.ui.map.planar.MercatorTilePipeline
+import io.legado.app.ui.map.planar.PipelineTileResult
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -58,6 +61,10 @@ class PlaceMapActivity : AppCompatActivity() {
                 put("note", "世界历史地名")
                 put("old", JSONArray())
             }
+            // 平面视口换算收口：中心经纬 + 缩放档 5 走统一墨卡托接缝，描述符并入 payload。
+            val worldDescriptors = mercDescriptors(wlat, wlng, WORLD_PRESET_ZOOM)
+            payload.put("tile", worldDescriptors.first)
+            payload.put("scale", worldDescriptors.second)
             val w = findViewById<WebView>(R.id.web)
             configureWeb(w)
             w.loadUrl("file:///android_asset/map/three.html?d=" +
@@ -155,6 +162,10 @@ class PlaceMapActivity : AppCompatActivity() {
             put("kind", hit.kind.code.toString())
             put("tier", hit.tier.level)
         }
+        // 平面视口换算收口：中心经纬 + 点位缩放档走统一墨卡托接缝，瓦片 / 比例尺描述符并入 payload。
+        val placeDescriptors = mercDescriptors(lat, lng, zoom)
+        payload.put("tile", placeDescriptors.first)
+        payload.put("scale", placeDescriptors.second)
 
         configureWeb(web)
 
@@ -175,6 +186,76 @@ class PlaceMapActivity : AppCompatActivity() {
         val dx = (lng - baseLng) * 0.85
         val dy = lat - baseLat
         return dx * dx + dy * dy
+    }
+
+    /**
+     * 平面视口换算收口：中心经纬 + 缩放档 → 瓦片定位描述 / 比例尺描述。
+     *
+     * 为什么走 [MercatorTilePipeline]：WebView 渲染仍由 JS 内部自算 Leaflet / three 投影；
+     * 原生侧此前没有任何 Kotlin 投影入口，瓦片号与地面分辨率统一从这条纯 JVM 接缝出，
+     * 供后续瓦片预取 / 原生比例尺条消费；壳层不抄第二份墨卡托或网格除法。
+     * 四态结果（Ready/Degraded/Empty/Failed）原样并入 payload；非法输入不夹紧、不返 null。
+     */
+    private fun mercDescriptors(lat: Double, lng: Double, zoom: Int): Pair<JSONObject, JSONObject> {
+        val pipeline = MercatorTilePipeline()
+        val nowMs = System.currentTimeMillis()
+        val tile = pipeline.tileAt(lat, lng, zoom, nowMs)
+        val scale = pipeline.scale(
+            zoom = zoom,
+            dpi = resources.displayMetrics.densityDpi,
+            viewWidth = resources.displayMetrics.widthPixels,
+            nowMs = nowMs,
+        )
+        return tileDescriptorJson(tile) to scaleDescriptorJson(scale)
+    }
+
+    /** 瓦片定位四态 → payload 快照；Ready 带瓦片号 / 瓦片内像素 / 世界像素，其余态带文案键。 */
+    private fun tileDescriptorJson(result: PipelineTileResult): JSONObject = when (result) {
+        is PipelineTileResult.Ready -> JSONObject().apply {
+            put("stage", "ready")
+            put("z", result.tile.coord.z)
+            put("x", result.tile.coord.x)
+            put("y", result.tile.coord.y)
+            put("innerPx", result.tile.innerPx)
+            put("innerPy", result.tile.innerPy)
+            put("worldX", result.tile.worldX)
+            put("worldY", result.tile.worldY)
+        }
+        is PipelineTileResult.Degraded -> JSONObject().apply {
+            put("stage", "degraded")
+            put("reason", result.reasonKey)
+        }
+        is PipelineTileResult.Empty -> JSONObject().apply {
+            put("stage", "empty")
+            put("reason", result.reasonKey)
+        }
+        is PipelineTileResult.Failed -> JSONObject().apply {
+            put("stage", "failed")
+            put("reason", result.reasonKey)
+        }
+    }
+
+    /** 比例尺四态 → payload 快照；Ready 带每像素米数 / 刻度米数 / 标尺像素长 / 视口跨度米数。 */
+    private fun scaleDescriptorJson(result: MercscaleResult): JSONObject = when (result) {
+        is MercscaleResult.Ready -> JSONObject().apply {
+            put("stage", "ready")
+            put("metersPerPixel", result.metersPerPixel)
+            put("barMeters", result.barMeters)
+            put("barPx", result.barPx)
+            put("viewSpanMeters", result.viewSpanMeters)
+        }
+        is MercscaleResult.Degraded -> JSONObject().apply {
+            put("stage", "degraded")
+            put("reason", result.reasonKey)
+        }
+        is MercscaleResult.Empty -> JSONObject().apply {
+            put("stage", "empty")
+            put("reason", result.reasonKey)
+        }
+        is MercscaleResult.Failed -> JSONObject().apply {
+            put("stage", "failed")
+            put("reason", result.reasonKey)
+        }
     }
 
     private fun configureWeb(web: WebView): WebView {
@@ -246,5 +327,8 @@ class PlaceMapActivity : AppCompatActivity() {
     companion object {
         /** N5 持牌标识：与书架 / 沙盘宿主区分，release 只摘自己的牌，不连带他人。 */
         private const val HOST_MAP = "place-map"
+
+        /** 世界历史地名分支预设缩放档；与既有 payload `zoom: 5` 同口径。 */
+        private const val WORLD_PRESET_ZOOM = 5
     }
 }

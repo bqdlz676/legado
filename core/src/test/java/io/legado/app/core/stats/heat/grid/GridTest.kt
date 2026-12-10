@@ -15,7 +15,7 @@ class GridTest {
 
     private fun day(y: Int, m: Int, d: Int) = DayKey(y, m, d)
 
-    private fun cellOn(grid: HeatGrid, key: DayKey): HeatCell =
+    private fun cellOn(grid: HeatGridResult, key: DayKey): HeatCell =
         grid.cells.first { it.day == key }
 
     // —— 分档阈值边界（默认 300 / 900 / 1800 / 3600 秒）——

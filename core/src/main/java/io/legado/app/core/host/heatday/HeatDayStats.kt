@@ -3,7 +3,7 @@ package io.legado.app.core.host.heatday
 /**
  * 日序分析结果的二次汇总（纯整数；均值整除，空集归零，不用 null）。
  */
-data class HeatDayStats(
+data class HeatDaySummary(
     val entryCount: Int,
     val readingDayCount: Int,
     val zeroDayCount: Int,
@@ -33,23 +33,21 @@ data class HeatDayStats(
             return runs
         }
 
-        /** 把 [HeatDayModel] 拆成连续阅读段并汇总均值、段数。 */
-        fun summarize(model: HeatDayModel): HeatDayStats {
-            val entryCount = model.entries.size
-            val avgWords = if (entryCount == 0) 0 else model.totalWords / entryCount
-            val avgReading = if (model.readingDayCount == 0) 0 else model.totalWords / model.readingDayCount
-            val runs = runsOf(model.entries)
-            return HeatDayStats(
-                entryCount = entryCount,
-                readingDayCount = model.readingDayCount,
-                zeroDayCount = model.zeroDayCount,
-                totalWords = model.totalWords,
-                avgWords = avgWords,
-                avgReadingWords = avgReading,
-                runCount = runs.size,
-                longestRun = model.longestStreak,
-                currentRun = model.currentStreak,
-            )
-        }
+    fun summarize(model: HeatDayModel): HeatDaySummary {
+        val entryCount = model.entries.size
+        val avgWords = if (entryCount == 0) 0 else model.totalWords / entryCount
+        val avgReading = if (model.readingDayCount == 0) 0 else model.totalWords / model.readingDayCount
+        val runs = runsOf(model.entries)
+        return HeatDaySummary(
+            entryCount = entryCount,
+            readingDayCount = model.readingDayCount,
+            zeroDayCount = model.zeroDayCount,
+            totalWords = model.totalWords,
+            avgWords = avgWords,
+            avgReadingWords = avgReading,
+            runCount = runs.size,
+            longestRun = model.longestStreak,
+            currentRun = model.currentStreak,
+        )
     }
 }

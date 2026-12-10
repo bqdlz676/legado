@@ -36,7 +36,7 @@ sealed interface LinehangingEvent {
     data object Reset : LinehangingEvent
 }
 
-/** 处置标记：PLAIN 无避让；HANG 有悬挂；SQUEEZE 连排挤压；CONFLICT 首尾同时避让；FAILED 脏数据；REJECTED 已 Failed 态被守卫挡回。 */
+/** 处置标记：PLAIN 无避让；HANG 有悬挂；SQUEEZE 连排挤压；CONFLICT 首尾同时避让；FAILED 脏数据。 */
 enum class LinehangingMark { PLAIN, HANG, SQUEEZE, CONFLICT, FAILED, REJECTED }
 
 /** 宿主显式四态：Ready / Degraded（首尾避让冲突）/ Empty（空文本）/ Failed（切点越界）。 */

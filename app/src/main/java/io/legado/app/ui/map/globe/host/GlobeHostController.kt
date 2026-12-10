@@ -2,6 +2,9 @@ package io.legado.app.ui.map.globe.host
 
 import io.legado.app.ui.map.globe.GlobeController
 import io.legado.app.ui.map.globe.astro.contract.AnomalyStageState
+import io.legado.app.ui.map.globe.astro.cosmo.CosmoClock
+import io.legado.app.ui.map.globe.astro.cosmo.CosmoState
+import io.legado.app.ui.map.globe.astro.cosmo.Jieqi
 import io.legado.app.ui.map.globe.offline.DegradationLevel
 import io.legado.app.ui.map.globe.offline.TextureKind
 import io.legado.app.ui.map.globe.render.FrameSnapshot
@@ -25,8 +28,11 @@ class GlobeHostController(
     // ───────────────────── 帧驱动 ─────────────────────
 
     /** 推进一帧并取回不可视快照；dtSec 为帧间隔秒，utcMillis 用于太阳方位。 */
-    fun frame(dtSec: Double, utcMillis: Long, turnsPerSec: Double = 1.0): FrameSnapshot =
-        controller.nextFrame(dtSec, utcMillis, turnsPerSec)
+    fun frame(dtSec: Double, utcMillis: Long, turnsPerSec: Double = 1.0): FrameSnapshot {
+        // 道相降级阶梯逐帧喂入；复用既有帧节拍，不另起计时器 / 线程（冲突 20）。
+        cosmoDegrade.recordFrame(dtSec)
+        return controller.nextFrame(dtSec, utcMillis, turnsPerSec)
+    }
 
     // ───────────────────── 手势（转发门面，切片 20 交互表）─────────────────────
 
@@ -83,6 +89,42 @@ class GlobeHostController(
             cosmoAnchor = cosmoAnchor?.takeIf { it.isNotBlank() },
         )
     }
+
+    // ───────────────────── 道相门面转发（N-020；与既有手势转发同一风格，既有签名一个不改）─────────────────────
+
+    /** 道相降级阶梯状态机；帧节拍逐帧喂入，档位开关供挂件 / 图层消费侧读取（冲突 20）。 */
+    val cosmoDegrade: CosmoDegrade = CosmoDegrade()
+
+    /**
+     * 进入国学道相（转发 [GlobeController.enterCosmo]）；相位键非法由门面按默认道相收口，
+     * 宿主不另判。重复进入幂等：门面内只翻启用标记，不叠加第二份状态。
+     */
+    fun enterCosmo() = controller.enterCosmo()
+
+    /** 带相位键进入道相；预留推演分支，口径同上。 */
+    fun enterCosmo(mode: String) = controller.enterCosmo(mode)
+
+    /** 退出道相：快照 cosmo 归 null，国学图元零残留（冲突 13 零残留判据）。 */
+    fun exitCosmo() = controller.exitCosmo()
+
+    /** 注入推演时刻（UTC 毫秒）；传 null 回到系统观察时钟（双时钟源收口在 CosmoClock，§4.6.1）。 */
+    fun setCosmoClock(utcMillis: Long?) = controller.setCosmoClock(utcMillis)
+
+    /** 当前道相状态；未入道相 / 派生失败为 null，界面据此零残留摘除，不读半成品叠加。 */
+    val cosmoState: CosmoState? get() = controller.cosmoState
+
+    /**
+     * 节气盘吸附落点 → 反算该节气推演时刻并注入双时钟（§4.1 动作序列 3）。
+     * 反算以当前道相帧时刻为参照年；反算异常回退 null（系统实时），不崩、不留错时刻。
+     */
+    fun snapCosmoToJieqi(jieqi: Jieqi.Jieqi) {
+        val anchor = controller.cosmoState?.utcMillis ?: CosmoClock.currentUtcMillis()
+        val resolved = runCatching { CosmoClockResolver.jieqiUtcMillis(jieqi, anchor) }.getOrNull()
+        controller.setCosmoClock(resolved)
+    }
+
+    /** 节气盘中央轻点：回到系统实时时刻（注入 null）；只换时钟源，不改几何（跨态约束 2）。 */
+    fun resetCosmoClock() = controller.setCosmoClock(null)
 
     // ───────────────────── 异象演出五槽（对照 cosmoFocus 粘合位）─────────────────────
 

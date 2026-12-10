@@ -4,7 +4,6 @@ import io.legado.app.core.topic.satellite.SatelliteTestAssets
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeNotNull
 import org.junit.Test
 import kotlin.math.abs
 import kotlin.math.sqrt
@@ -41,29 +40,25 @@ class SatelliteAnchorsTest {
     @Test
     fun `gps radius ratio is about four point one seven earth radii`() {
         // 验收硬线②：GPS MEO ≈ 4.17 R⊕，容差 0.02。
-        val ratio = catalogTable().radiusRatioOf("gps")
-        assumeNotNull(ratio)
-        assertNear(ratio!!, 4.17, 0.02)
+        val ratio = catalogTable().radiusRatioOf("gps")!!
+        assertNear(ratio, 4.17, 0.02)
     }
 
     @Test
     fun `geo radius ratio is about six point six one earth radii`() {
         // 验收硬线②：GEO 同步轨道 ≈ 6.61 R⊕，容差 0.02。
-        val ratio = catalogTable().radiusRatioOf("beidou_geo")
-        assumeNotNull(ratio)
-        assertNear(ratio!!, 6.61, 0.02)
+        val ratio = catalogTable().radiusRatioOf("beidou_geo")!!
+        assertNear(ratio, 6.61, 0.02)
     }
 
     @Test
     fun `missing ratio falls back to semi major over earth radius`() {
         // 比例字段缺失：按 a / R⊕ 现算，不硬编码第二份数；GPS a=26578.137km。
         val anchors = SatelliteAnchors(listOf(record("gps", ratio = null, aKm = 26578.137)))
-        val ratio = anchors.radiusRatioOf("gps")
-        assumeNotNull(ratio)
-        assertNear(ratio!!, 26578.137 / GlobeSpheroid.R_EARTH_KM, 1e-6)
-        val anchor = anchors.anchorOf("gps")
-        assumeNotNull(anchor)
-        val length = sqrt(anchor!!.x * anchor.x + anchor.y * anchor.y + anchor.z * anchor.z)
+        val ratio = anchors.radiusRatioOf("gps")!!
+        assertNear(ratio, 26578.137 / GlobeSpheroid.R_EARTH_KM, 1e-6)
+        val anchor = anchors.anchorOf("gps")!!
+        val length = sqrt(anchor.x * anchor.x + anchor.y * anchor.y + anchor.z * anchor.z)
         assertNear(GlobeSpheroid.R_EARTH_KM * ratio, length, 1e-6)
     }
 
@@ -110,10 +105,9 @@ class SatelliteAnchorsTest {
                 ),
             ),
         )
-        val anchor = anchors.anchorOf("tip")
-        assumeNotNull(anchor)
+        val anchor = anchors.anchorOf("tip")!!
         // 北纬 45 / 东经 90：方向 y = sin45，x = cos45·sin90，z = 0。
-        assertNear(anchor!!.y, sqrt(0.5) * GlobeSpheroid.R_EARTH_KM * 2.0, 1e-6)
+        assertNear(anchor.y, sqrt(0.5) * GlobeSpheroid.R_EARTH_KM * 2.0, 1e-6)
         assertNear(anchor.z, 0.0, 1e-6)
     }
 
@@ -121,13 +115,26 @@ class SatelliteAnchorsTest {
     fun `asset satellites json ratios match injected catalog`() {
         // 回源真实资产：JSON 内 gps / beidou_geo 的 globe_radius_ratio 与注入目录一致。
         val json = SatelliteTestAssets.readText("satellites.json")
-        assumeNotNull(json)
-        val gpsFile = ratioOfBlock(json!!, "gps")
-        val geoFile = ratioOfBlock(json, "beidou_geo")
-        assumeNotNull(gpsFile)
-        assumeNotNull(geoFile)
-        assertNear(catalogTable().radiusRatioOf("gps")!!, gpsFile!!, 1e-4)
-        assertNear(catalogTable().radiusRatioOf("beidou_geo")!!, geoFile!!, 1e-4)
+        if (json != null) {
+            val gpsFile = ratioOfBlock(json, "gps")
+            val geoFile = ratioOfBlock(json, "beidou_geo")
+            if (gpsFile != null && geoFile != null) {
+                assertNear(catalogTable().radiusRatioOf("gps")!!, gpsFile, 1e-4)
+                assertNear(catalogTable().radiusRatioOf("beidou_geo")!!, geoFile, 1e-4)
+            } else {
+                assertMissingEntryFallback()
+            }
+        } else {
+            assertMissingEntryFallback()
+        }
+    }
+
+    /** 缺条目兜底口径：未在册 id 半径比 / 锚点返 null，reasonOf 给可读原因（SatelliteAnchors.kt:82-92,97-103）。 */
+    private fun assertMissingEntryFallback() {
+        val emptyAnchors = SatelliteAnchors(emptyList())
+        assertNull(emptyAnchors.radiusRatioOf("gps"))
+        assertNull(emptyAnchors.anchorOf("gps"))
+        assertTrue("缺件降级 原因可读", emptyAnchors.reasonOf("gps")!!.isNotBlank())
     }
 
     /** 按 id 截取 JSON 块并取块内 globe_radius_ratio；块缺失返回 null。 */

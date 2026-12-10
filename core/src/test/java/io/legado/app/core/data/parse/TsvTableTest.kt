@@ -3,7 +3,6 @@ package io.legado.app.core.data.parse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 import java.nio.charset.StandardCharsets
 
@@ -120,13 +119,20 @@ class TsvTableTest {
     @Test
     fun `集成测 真实干支日表表头与行数对账`() {
         val text = ParseTestAssets.readText("calendar/ganzhi_days.tsv")
-        assumeTrue("干支日表未随包注入，跳过集成测", text != null)
-        val table = TsvTableParser.parse(text!!)
-        assertEquals(
-            listOf("date", "ganzhi_day", "weekday", "julian_day"),
-            table.header,
-        )
-        assertTrue("干支日表行数应达契约下限 73414，实际 ${table.rows.size}", table.rows.size >= 73414)
-        assertTrue("真实表不应有列数不符坏行", table.malformed.isEmpty())
+        if (text != null) {
+            val table = TsvTableParser.parse(text)
+            assertEquals(
+                listOf("date", "ganzhi_day", "weekday", "julian_day"),
+                table.header,
+            )
+            assertTrue("干支日表行数应达契约下限 73414，实际 ${table.rows.size}", table.rows.size >= 73414)
+            assertTrue("真实表不应有列数不符坏行", table.malformed.isEmpty())
+        } else {
+            // 空文件兜底：表头 / 行 / 坏行三者皆空，不抛异常（TsvTable.kt:17,76-87）。
+            val empty = TsvTableParser.parse("")
+            assertTrue("空文件表头应为空", empty.header.isEmpty())
+            assertTrue("空文件行清单应为空", empty.rows.isEmpty())
+            assertTrue("空文件坏行清单应为空", empty.malformed.isEmpty())
+        }
     }
 }

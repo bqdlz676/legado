@@ -1,6 +1,6 @@
 package io.legado.app.core.host.bmkblank2
 
-/** 最近一次事件的处置标记；私有封闭，不对外暴露动作。 */
+/** 最近一次事件的处置标记；与公开只读属性同可见性，避免私有类型外泄。 */
 enum class Bmkblank2Mark {
     PLAIN,
     OK,

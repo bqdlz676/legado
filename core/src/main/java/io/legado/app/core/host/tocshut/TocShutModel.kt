@@ -44,20 +44,23 @@ data class ShutState(
 
 /** 事件封闭集合：视觉侧发动作，迁移规则收口在 [TocShutHost]。 */
 sealed interface ShutEvent {
+    /** 事件时刻：调用方传入，本包不读系统钟；各子类同名成员覆写本声明。 */
+    val nowMs: Long
+
     /** 装载整棵目录树；nowMs 为调用方传入的事件时刻，本包不读系统钟。 */
-    data class SetTree(val volumes: List<VolumeNode>, val nowMs: Long = 0L) : ShutEvent
+    data class SetTree(val volumes: List<VolumeNode>, override val nowMs: Long = 0L) : ShutEvent
 
     /** 展开指定卷。 */
-    data class ExpandVolume(val volumeIndex: Int, val nowMs: Long = 0L) : ShutEvent
+    data class ExpandVolume(val volumeIndex: Int, override val nowMs: Long = 0L) : ShutEvent
 
     /** 收起指定卷。 */
-    data class CollapseVolume(val volumeIndex: Int, val nowMs: Long = 0L) : ShutEvent
+    data class CollapseVolume(val volumeIndex: Int, override val nowMs: Long = 0L) : ShutEvent
 
     /** 按全量章下标定位章节：自动展开所在卷并记当前行。 */
-    data class LocateChapter(val chapterIndex: Int, val nowMs: Long = 0L) : ShutEvent
+    data class LocateChapter(val chapterIndex: Int, override val nowMs: Long = 0L) : ShutEvent
 
     /** 目录数据缺失 / 无法装载，落 Failed。 */
-    data class DataMissing(val reason: String, val nowMs: Long = 0L) : ShutEvent
+    data class DataMissing(val reason: String, override val nowMs: Long = 0L) : ShutEvent
 }
 
 /** 本包内收口标记。[PLAIN] 常规；[CLAMPED] 下标被钳制；[INVALID] 目标不存在；[DEGRADED] 数据被降级处置。 */

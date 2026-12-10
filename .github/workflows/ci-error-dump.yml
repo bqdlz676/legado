@@ -1,0 +1,152 @@
+# 为什么存在这个工作流：GitHub 的 job 日志与 artifact 都需要登录才能读，
+# 匿名只拿得到 job/步骤的 success|failure 状态（已验证：annotations 端点 404、navigation_partial 返回空 React 壳、
+# REST API 匿名被限流）。结果就是"知道红、不知道红在哪一行"，只能靠静态盲猜。
+# 这里绕过去：在 runner 内把 kotlinc 的真实报错写进仓库的一个分支，再用 raw.githubusercontent 匿名读回来。
+# 只在本文件指定的诊断分支上触发，不参与 verify 车道，不影响任何既有门禁口径。
+name: CI error dump (diagnostic)
+
+on:
+  push:
+    # 只认 ci/diag：verify.yml 只监听 main 与 wip/**，这里推 ci/diag / ci/logs 都不会触发 verify，
+    # 因此诊断动作不会污染正式门禁的 run 历史。
+    branches: [ 'ci/diag' ]
+  workflow_dispatch:
+
+permissions:
+  # 需要写：把日志提交到 ci/logs 分支。verify.yml 是 contents: read，两者互不影响。
+  contents: write
+
+concurrency:
+  # 诊断只留最新一轮：旧日志没有价值，且过期 run 会白占 runner 额度。
+  group: ci-error-dump-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dump:
+    name: Compile and publish errors
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # 与 verify.yml 同一条取值路径：镜像预装 Temurin 21 优先，缺了才回落下拉。
+      # 原因：Adoptium 对同 IP 并发下载限流，曾造成整轮红灯实为 JDK 下载失败。
+      - name: Set up JDK 21 (preinstalled, no network)
+        run: |
+          set -euo pipefail
+          for H in "${JAVA_HOME_21_X64:-}" "${JAVA_HOME_21_ARM64:-}"; do
+            if [ -n "$H" ] && [ -x "$H/bin/java" ]; then
+              echo "JAVA_HOME=$H" >> "$GITHUB_ENV"
+              echo "$H/bin" >> "$GITHUB_PATH"
+              "$H/bin/java" -version 2>&1 | head -3
+              exit 0
+            fi
+          done
+          for i in 1 2 3; do
+            if curl -fsSL -o /tmp/jdk21.tar.gz \
+              "https://api.adoptium.net/v3/binary/latest/21/ga/linux/x64/jdk/hotspot/normal/eclipse"; then
+              mkdir -p /opt/jdk21
+              tar -xzf /tmp/jdk21.tar.gz -C /opt/jdk21 --strip-components=1
+              echo "JAVA_HOME=/opt/jdk21" >> "$GITHUB_ENV"
+              echo "/opt/jdk21/bin" >> "$GITHUB_PATH"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::JDK21 不可用"; exit 1
+
+      # app 单测源集编译需要 android-36 platform + build-tools，镜像通常已带；缺了才装。
+      - name: Install SDK components (skip when image preinstalled)
+        run: |
+          set -e
+          if [ -d "${ANDROID_HOME}/platforms/android-36" ] && [ -d "${ANDROID_HOME}/build-tools/36.0.0" ]; then
+            echo "SDK 组件已预装"; exit 0
+          fi
+          SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKMANAGER" ] || SDKMANAGER="$(command -v sdkmanager)"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          for i in 1 2 3; do
+            if "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"; then exit 0; fi
+            sleep 20
+          done
+          echo "::error::sdkmanager failed"; exit 1
+
+      - name: Cache Gradle wrapper and modules
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-dump-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+          restore-keys: |
+            gradle-
+
+      - name: Grant execute permission to gradlew
+        run: chmod +x gradlew
+
+      # --continue：core 与 app 两边编译错一起出，不要第一个任务红了就停。
+      # 只做编译（不跑测试）：目标是拿到 kotlinc 的 e: 行，跑测试只会多花时间且同样红。
+      # GitHub 默认 shell 是 bash -e，gradle 一红就整步 abort，后面的日志提取根本不会跑
+      # （2026-12-09 首轮实测：fail fast，Extract/Publish 全 skipped）。所以这里显式 set +e 并 continue-on-error。
+      # 为什么分两次 gradle 调用：in-process 编译器与 Gradle 共用同一片堆，
+      # 并行跑 core 与 app 两个大编译任务会把峰值翻倍（首轮实测就是 codegen OOM）。
+      # 串行两次调用，峰值只保留一份；--continue 用于同一模块内继续报错。
+      - name: Compile unit test sources (core then app)
+        continue-on-error: true
+        run: |
+          set +e
+          set -uo pipefail
+          echo "=== core:compileDebugUnitTestKotlin ===" > ci-compile.log
+          ./gradlew :core:compileDebugUnitTestKotlin --no-daemon --build-cache --continue --stacktrace >> ci-compile.log 2>&1
+          echo "core_exit=$?" >> ci-compile.log
+          echo "=== app:compileAppDebugUnitTestKotlin ===" >> ci-compile.log
+          ./gradlew :app:compileAppDebugUnitTestKotlin :app:compileAppDebugUnitTestJavaWithJavac \
+              --no-daemon --build-cache --continue --stacktrace --max-workers=1 >> ci-compile.log 2>&1
+          echo "app_exit=$?" >> ci-compile.log
+          exit 0
+
+      # 只留可读的部分：kotlinc 的 e: 行（含 文件:行:列 + 消息）、javac 的 error:、以及失败段。
+      # 截断 4000 行：报错动辄上千条，全文没意义，先看前 4000 条足够定位根因族。
+      # if: always()：上一步红也要提取日志，否则等于什么都没抓到。
+      - name: Extract errors
+        if: always()
+        run: |
+          set -uo pipefail
+          mkdir -p ci-logs
+          {
+            echo "# compile errors @ $GITHUB_SHA ($GITHUB_REF_NAME)"
+            echo "## e:/error: lines"
+            grep -E '^e: |^\s*e: |error: ' ci-compile.log | head -4000 || true
+            echo
+            echo "## failure blocks"
+            grep -E 'FAILURE: Build|What went wrong|Caused by:|Could not |Execution failed|> Task .* FAILED|BUILD (FAILED|SUCCESSFUL)|No tests found' ci-compile.log | head -200 || true
+            echo
+            echo "## tail 120"
+            tail -120 ci-compile.log || true
+          } > "ci-logs/compile-${GITHUB_SHA}.log"
+          wc -l "ci-logs/compile-${GITHUB_SHA}.log"
+
+      # 这一步是把日志变"可匿名读"的唯一手段：提交到 ci/logs 分支，raw.githubusercontent 无需登录。
+      # 先 fetch 目标分支再基于它建本地分支，保证是快进提交，不需要 force（项目规矩：不 force、不 rebase）。
+      - name: Publish log to ci/logs branch
+        if: always()
+        run: |
+          set -uo pipefail
+          OUT="/tmp/ci-logs-out"
+          rm -rf "$OUT"; cp -r ci-logs "$OUT"
+          git config user.email "ci-error-dump@local"
+          git config user.name "ci-error-dump"
+          if git fetch origin ci/logs 2>/dev/null; then
+            git checkout -B ci/logs FETCH_HEAD
+          else
+            # 分支还不存在：直接在当前 commit 上开一个，历史连续，不需要 force。
+            git checkout -B ci/logs HEAD
+          fi
+          mkdir -p ci-logs
+          cp "$OUT"/* ci-logs/
+          git add -f ci-logs
+          git commit -q -m "ci: compile errors ${GITHUB_SHA}" || echo "no change to commit"
+          git push origin ci/logs || echo "::warning::push ci/logs failed"

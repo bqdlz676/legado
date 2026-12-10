@@ -34,8 +34,7 @@ class ErrorcopyHost {
         private set
 
     /** 最近一次事件处置标记。 */
-    var lastMark: ErrorcopyMark = ErrorcopyMark.PLAIN
-        private set
+    private var lastMark: ErrorcopyMark = ErrorcopyMark.PLAIN
 
     /** 最近一次装配的正文键（无则空串，不做 null 兜底）。 */
     var lastHint: String = ""
