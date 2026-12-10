@@ -121,6 +121,14 @@ object SearchTokens {
     /** 加载更多触发去抖窗口（ms）：滚动到底连发只取首次，窗口内重复触发被抑制。 */
     const val LOAD_MORE_DEBOUNCE_MS: Long = 200L
 
+    /**
+     * 输入即查去抖窗口（ms）：300。
+     * 为什么 300：切片-13 要求「输入时下方渐显结果列表」（无搜索按钮），但每个字都打一遍
+     * 全网书源等于把移动网络打满；300ms 是中文输入法一组词的平均停顿，
+     * 连续打字期间不会发请求，停手即出结果，体感仍近「即查」。
+     */
+    const val QUERY_DEBOUNCE_MS: Long = 300L
+
     /** stagger 逐条错开毫秒数（最多错 8 条）。 */
     const val STAGGER_STEP_MS: Int = 45
 
