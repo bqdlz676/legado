@@ -8,6 +8,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+// RoundedCornerShape 属 foundation.shape 包，不是 layout；缺这行就是 230/397/399 三处
+// Unresolved reference 'RoundedCornerShape' 的唯一原因（T15 漏了这条 import）。
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -227,7 +230,7 @@ private fun CodexTitleBar(onBack: () -> Unit) {
         Box(
             modifier = Modifier
                 .size(48.dp)
-                .clip(androidx.compose.ui.graphics.RoundedCornerShape(ComponentTokens.buttonRadius))
+                .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
                 .clickable(onClick = onBack),
             contentAlignment = Alignment.Center,
         ) {
@@ -394,9 +397,9 @@ private fun CodexDetailPanel(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .clip(androidx.compose.ui.graphics.RoundedCornerShape(ComponentTokens.cardRadius))
+                .clip(RoundedCornerShape(ComponentTokens.cardRadius))
                 .background(ComponentTokens.bgSurface)
-                .border(1.dp, ComponentTokens.brandGold.copy(alpha = 0.55f), androidx.compose.ui.graphics.RoundedCornerShape(ComponentTokens.cardRadius))
+                .border(1.dp, ComponentTokens.brandGold.copy(alpha = 0.55f), RoundedCornerShape(ComponentTokens.cardRadius))
                 .clickable { /* 面板内点击不穿透遮罩 */ }
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
