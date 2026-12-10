@@ -331,14 +331,13 @@ class BookSourceEditActivity : FragmentActivity(), SourceEditActions, VariableDi
     }
 }
 
-/** 未保存退出确认（Compose 自绘；不引 Material AlertDialog；颜色取皮肤色板）。 */
+/** 未保存退出确认（Compose 自绘；不引 Material AlertDialog）。 */
 @Composable
 private fun ExitConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    val palette = io.legado.app.ui2.skin.compose.LocalSkin.current.palette
     Box(
         Modifier
             .fillMaxSize()
-            .background(androidx.compose.ui.graphics.Color(palette.surfaceOverlay))
+            .background(io.legado.app.ui.components.ComponentTokens.bgOverlay)
             .clickable(onClick = onDismiss),
         contentAlignment = Alignment.Center,
     ) {
@@ -347,13 +346,13 @@ private fun ExitConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
                 .fillMaxWidth()
                 .padding(32.dp)
                 .clip(RoundedCornerShape(16.dp))
-                .background(androidx.compose.ui.graphics.Color(palette.paperBase))
+                .background(io.legado.app.ui.components.ComponentTokens.bgPage)
                 .padding(20.dp),
         ) {
             androidx.compose.foundation.text.BasicText(
                 text = stringResource(R.string.source_exit_confirm),
                 style = TextStyle(
-                    color = androidx.compose.ui.graphics.Color(palette.textPrimary),
+                    color = io.legado.app.ui.components.ComponentTokens.textPrimary,
                     fontFamily = FontFamily.Serif,
                     fontSize = 16.sp,
                 ),

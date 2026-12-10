@@ -33,11 +33,6 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
     val paragraphReadMode get() = appCtx.getPrefBoolean(PreferKey.paragraphReadMode, false)
     val paragraphReadControls get() = appCtx.getPrefBoolean(PreferKey.paragraphReadControls, true)
     val paragraphReadProgress get() = appCtx.getPrefBoolean(PreferKey.paragraphReadProgress, true)
-
-    /** 界面皮肤 id：空串表示未选过，交由 SkinRegistry 回落默认；只存字符串，避免配置层依赖 ui2。 */
-    var uiSkinId: String
-        get() = appCtx.getPrefString(PreferKey.uiSkinId) ?: ""
-        set(value) = appCtx.putPrefString(PreferKey.uiSkinId, value)
     private const val JS_SOURCE_API_PREFS = "js_source_api_credentials"
     private const val JS_SOURCE_API_TOKEN = "token"
 

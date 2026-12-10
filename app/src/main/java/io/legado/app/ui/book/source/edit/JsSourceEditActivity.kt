@@ -19,9 +19,9 @@ import io.legado.app.data.entities.BookSource
 import io.legado.app.model.jsSource.JsSourceUpsert
 import io.legado.app.ui.book.source.debug.BookSourceDebugActivity
 import io.legado.app.ui.code.CodeEditActivity
+import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkLoadingDots
 import io.legado.app.ui.login.SourceLoginActivity
-import io.legado.app.ui2.skin.compose.LocalSkin
 import io.legado.app.utils.StartActivityContract
 import io.legado.app.utils.toastOnUi
 import kotlinx.coroutines.CancellationException
@@ -92,11 +92,10 @@ class JsSourceEditActivity : FragmentActivity() {
             ?: JsSourceEditStage.READY
 
         setContent {
-            val palette = LocalSkin.current.palette
             Box(
                 Modifier
                     .fillMaxSize()
-                    .background(androidx.compose.ui.graphics.Color(palette.paperBase)),
+                    .background(ComponentTokens.bgPage),
                 contentAlignment = Alignment.Center,
             ) { InkLoadingDots() }
         }

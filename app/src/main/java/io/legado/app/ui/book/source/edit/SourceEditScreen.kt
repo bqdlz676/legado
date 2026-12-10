@@ -27,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -38,13 +37,12 @@ import androidx.compose.ui.unit.sp
 import io.legado.app.R
 import io.legado.app.ui.book.source.SourceSheetExitHost
 import io.legado.app.ui.book.source.rememberSourceSheetExitController
+import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
+import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.InkHalfSheet
 import io.legado.app.ui.components.InkLoadingDots
 import io.legado.app.ui.components.InkToastHost
-import io.legado.app.ui2.emptystate.EmptyStateVariants
-import io.legado.app.ui2.emptystate.EmptyVariant
-import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * 落文 · 书源编辑宿主动作（Activity 实现；纯 UI 不直接碰契约 / 编辑器 / Fragment）。
@@ -72,11 +70,10 @@ interface SourceEditActions {
 }
 
 /**
- * 落文 · 书源编辑页（ink 皮肤体系；替代旧 BookSourceEditActivity + BookSourceEditAdapter + TabLayout）。
+ * 落文 · 书源编辑页（Compose 自绘，替代旧 BookSourceEditActivity + BookSourceEditAdapter + TabLayout）。
  *
  * 覆盖旧页全部字段：基本 13、搜索 11、发现 10、详情 11、目录 10、正文 13、段评 20，
  * 以及选项面板 6 开关 + 类型选择；错误就地提示，长规则字段可进全屏编辑器。
- * 颜色一律取皮肤色板；空分组回落 [EmptyStateVariants]。
  */
 @Composable
 fun SourceEditScreen(
@@ -90,12 +87,11 @@ fun SourceEditScreen(
     var optionsExpanded by remember { mutableStateOf(false) }
     var overflowOpen by remember { mutableStateOf(false) }
     val overflowExit = rememberSourceSheetExitController()
-    val palette = LocalSkin.current.palette
 
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(palette.paperBase)),
+            .background(ComponentTokens.bgPage),
     ) {
         Column(Modifier.fillMaxSize()) {
             EditHeader(
@@ -125,10 +121,7 @@ fun SourceEditScreen(
                 val fields = state.fields[activeTab].orEmpty()
                 if (fields.isEmpty()) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        EmptyStateVariants(
-                            variant = EmptyVariant.FirstRun,
-                            description = stringResource(R.string.source_empty_filter),
-                        )
+                        InkEmptyState(message = stringResource(R.string.source_empty_filter))
                     }
                 } else {
                     LazyColumn(
@@ -176,7 +169,6 @@ fun SourceEditScreen(
 
 @Composable
 private fun EditHeader(onBack: () -> Unit, onSave: () -> Unit, onOverflow: () -> Unit) {
-    val palette = LocalSkin.current.palette
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -187,7 +179,7 @@ private fun EditHeader(onBack: () -> Unit, onSave: () -> Unit, onOverflow: () ->
         androidx.compose.foundation.text.BasicText(
             text = stringResource(R.string.source_edit_title),
             style = TextStyle(
-                color = Color(palette.textPrimary),
+                color = ComponentTokens.textPrimary,
                 fontSize = 19.sp,
                 fontFamily = FontFamily.Serif,
                 fontWeight = FontWeight.SemiBold,
@@ -201,14 +193,13 @@ private fun EditHeader(onBack: () -> Unit, onSave: () -> Unit, onOverflow: () ->
 
 @Composable
 private fun HeaderButton(label: String, onClick: () -> Unit) {
-    val palette = LocalSkin.current.palette
     Box(
         modifier = Modifier.size(48.dp).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         androidx.compose.foundation.text.BasicText(
             text = label,
-            style = TextStyle(color = Color(palette.textPrimary), fontFamily = FontFamily.Serif, fontSize = 20.sp),
+            style = TextStyle(color = ComponentTokens.textPrimary, fontFamily = FontFamily.Serif, fontSize = 20.sp),
         )
     }
 }
@@ -223,7 +214,6 @@ private fun OptionPanel(
     typeLabels: List<String>,
     onOptions: (EditOptions.() -> EditOptions) -> Unit,
 ) {
-    val palette = LocalSkin.current.palette
     val options = state.options
     val summary = buildList {
         add(typeLabels.getOrElse(options.typeIndex) { typeLabels.firstOrNull().orEmpty() })
@@ -239,8 +229,8 @@ private fun OptionPanel(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(Color(palette.paperRaised)),
+            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(ComponentTokens.bgSurface),
     ) {
         Row(
             Modifier
@@ -252,16 +242,16 @@ private fun OptionPanel(
             Column(Modifier.weight(1f)) {
                 androidx.compose.foundation.text.BasicText(
                     text = stringResource(R.string.setting),
-                    style = TextStyle(color = Color(palette.textPrimary), fontFamily = FontFamily.Serif, fontSize = 15.sp),
+                    style = TextStyle(color = ComponentTokens.textPrimary, fontFamily = FontFamily.Serif, fontSize = 15.sp),
                 )
                 androidx.compose.foundation.text.BasicText(
                     text = summary,
-                    style = TextStyle(color = Color(palette.textTertiary), fontFamily = FontFamily.Serif, fontSize = 12.sp),
+                    style = TextStyle(color = ComponentTokens.textTertiary, fontFamily = FontFamily.Serif, fontSize = 12.sp),
                 )
             }
             androidx.compose.foundation.text.BasicText(
                 text = if (expanded) "−" else "+",
-                style = TextStyle(color = Color(palette.gold1), fontFamily = FontFamily.Serif, fontSize = 18.sp),
+                style = TextStyle(color = ComponentTokens.brandGold, fontFamily = FontFamily.Serif, fontSize = 18.sp),
             )
         }
 
@@ -305,18 +295,17 @@ private fun OptionPanel(
 
 @Composable
 private fun TypeChip(label: String, selected: Boolean, onClick: () -> Unit) {
-    val palette = LocalSkin.current.palette
     Box(
         Modifier
             .clip(RoundedCornerShape(50))
-            .background(if (selected) Color(palette.gold1) else Color(palette.paperBase))
+            .background(if (selected) ComponentTokens.brandGold else ComponentTokens.bgPage)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp),
     ) {
         androidx.compose.foundation.text.BasicText(
             text = label,
             style = TextStyle(
-                color = if (selected) Color(palette.paperBase) else Color(palette.textSecondary),
+                color = if (selected) ComponentTokens.bgPage else ComponentTokens.textSecondary,
                 fontFamily = FontFamily.Serif,
                 fontSize = 13.sp,
             ),
@@ -326,7 +315,6 @@ private fun TypeChip(label: String, selected: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun OptionToggle(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    val palette = LocalSkin.current.palette
     Row(
         Modifier
             .fillMaxWidth()
@@ -336,18 +324,18 @@ private fun OptionToggle(label: String, checked: Boolean, onChange: (Boolean) ->
     ) {
         androidx.compose.foundation.text.BasicText(
             text = label,
-            style = TextStyle(color = Color(palette.textPrimary), fontFamily = FontFamily.Serif, fontSize = 14.sp),
+            style = TextStyle(color = ComponentTokens.textPrimary, fontFamily = FontFamily.Serif, fontSize = 14.sp),
             modifier = Modifier.weight(1f),
         )
         Box(
             Modifier
                 .size(44.dp, 24.dp)
                 .clip(RoundedCornerShape(50))
-                .background(if (checked) Color(palette.gold1) else Color(palette.strokeHairline))
+                .background(if (checked) ComponentTokens.brandGold else ComponentTokens.colorDivider)
                 .padding(3.dp),
             contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart,
         ) {
-            Box(Modifier.size(18.dp).clip(RoundedCornerShape(50)).background(Color(palette.paperBase)))
+            Box(Modifier.size(18.dp).clip(RoundedCornerShape(50)).background(ComponentTokens.bgPage))
         }
     }
 }
@@ -383,19 +371,18 @@ private fun FieldRow(
     onFocusChange: () -> Unit,
     onFullEdit: () -> Unit,
 ) {
-    val palette = LocalSkin.current.palette
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(Color(palette.paperRaised))
+            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(ComponentTokens.bgSurface)
             .padding(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             androidx.compose.foundation.text.BasicText(
                 text = stringResource(field.labelRes),
                 style = TextStyle(
-                    color = if (error != null) Color(palette.warn) else Color(palette.info),
+                    color = if (error != null) ComponentTokens.textAccent else ComponentTokens.stoneBlue,
                     fontFamily = FontFamily.Serif,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
@@ -408,7 +395,7 @@ private fun FieldRow(
             ) {
                 androidx.compose.foundation.text.BasicText(
                     text = "⛶",
-                    style = TextStyle(color = Color(palette.textSecondary), fontFamily = FontFamily.Serif, fontSize = 15.sp),
+                    style = TextStyle(color = ComponentTokens.textSecondary, fontFamily = FontFamily.Serif, fontSize = 15.sp),
                 )
             }
         }
@@ -418,9 +405,9 @@ private fun FieldRow(
             onValueChange = onValueChange,
             minLines = 2,
             maxLines = 6,
-            cursorBrush = SolidColor(Color(palette.accent)),
+            cursorBrush = SolidColor(ComponentTokens.textAccent),
             textStyle = TextStyle(
-                color = Color(palette.textPrimary),
+                color = ComponentTokens.textPrimary,
                 fontFamily = FontFamily.Serif,
                 fontSize = 15.sp,
             ),
@@ -432,7 +419,7 @@ private fun FieldRow(
             Spacer(Modifier.height(6.dp))
             androidx.compose.foundation.text.BasicText(
                 text = error,
-                style = TextStyle(color = Color(palette.warn), fontFamily = FontFamily.Serif, fontSize = 12.sp),
+                style = TextStyle(color = ComponentTokens.textAccent, fontFamily = FontFamily.Serif, fontSize = 12.sp),
             )
         }
     }
@@ -488,7 +475,6 @@ private fun SheetAction(
     checked: Boolean = false,
     onClick: () -> Unit,
 ) {
-    val palette = LocalSkin.current.palette
     Box(
         Modifier
             .fillMaxWidth()
@@ -498,13 +484,13 @@ private fun SheetAction(
         Row(verticalAlignment = Alignment.CenterVertically) {
             androidx.compose.foundation.text.BasicText(
                 text = label,
-                style = TextStyle(color = Color(palette.textPrimary), fontFamily = FontFamily.Serif, fontSize = 15.sp),
+                style = TextStyle(color = ComponentTokens.textPrimary, fontFamily = FontFamily.Serif, fontSize = 15.sp),
                 modifier = Modifier.weight(1f),
             )
             if (checked) {
                 androidx.compose.foundation.text.BasicText(
                     text = "✓",
-                    style = TextStyle(color = Color(palette.gold1), fontFamily = FontFamily.Serif),
+                    style = TextStyle(color = ComponentTokens.brandGold, fontFamily = FontFamily.Serif),
                 )
             }
         }

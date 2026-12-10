@@ -311,7 +311,4 @@ object PreferKey {
     const val editAutoComplete = "editAutoComplete"
     const val showBoardLine = "showBoardLine"
     const val bottomBarSkin = "bottomBarSkin"
-
-    /** 全局界面皮肤 id（ui2 SkinId.value）。存字符串而非枚举，未知值由 SkinRegistry 回落默认，不崩。 */
-    const val uiSkinId = "uiSkinId"
 }

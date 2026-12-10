@@ -28,15 +28,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
+import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.InkHalfSheet
 import io.legado.app.ui.components.InkSwitch
 import io.legado.app.ui.components.ToolAction
@@ -45,22 +45,19 @@ import io.legado.app.ui.components.ToolRow
 import io.legado.app.ui.components.ToolSectionLabel
 import io.legado.app.ui.components.ToolTextField
 import io.legado.app.ui.components.toolListArrangement
+import io.legado.app.ui.components.contract.ComponentVisualState
 import io.legado.app.ui.config.settings.rememberSheetExitController
 import io.legado.app.ui.sheet.HalfSheetExitHost
-import io.legado.app.ui2.emptystate.EmptyStateVariants
-import io.legado.app.ui2.emptystate.EmptyVariant
-import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
- * 落文 · 替换规则管理页（Compose 自绘；ink 皮肤体系）。
+ * 落文 · 替换规则管理页（Compose 自绘）。
  *
  * 功能对照旧 `ReplaceRuleActivity` + `ReplaceRuleAdapter` + `GroupManageDialog`：
  * 搜索 / 启用·停用·未分组·分组筛选 / 分组管理（新建·重命名·删除）/ 多选批量
  * 启用·停用·加入分组·移出分组·置顶·置底·分享·导出·删除 / 单条启停·编辑·置顶·置底·上下移 /
  * 本地·在线·二维码导入 / 默认手动替换开关 / 帮助。
  *
- * 兜底：空规则集 → 空态 + 新建；读取失败 → 不可用态 + 重试；非法分组名 → 输入校验文案。
- * 颜色一律取 [LocalSkin] 当前皮肤色板；空 / 无果 / 不可用三档走 [EmptyStateVariants]。
+ * 兜底：空规则集 → 空态 + 新建；读取失败 → 错误文案 + 重试；非法分组名 → 输入校验文案。
  */
 @Composable
 fun ReplaceRuleScreen(
@@ -215,7 +212,6 @@ fun ReplaceRuleScreen(
 
     state.helpText?.let { md ->
         HalfSheetExitHost(helpExit, onFinished = { onDismissHelp() }) {
-            val palette = LocalSkin.current.palette
             InkHalfSheet(
                 visible = helpExit.visible,
                 onDismiss = { helpExit.beginExit() },
@@ -225,7 +221,7 @@ fun ReplaceRuleScreen(
                         androidx.compose.foundation.text.BasicText(
                             md,
                             style = TextStyle(
-                                color = Color(palette.textSecondary),
+                                color = ComponentTokens.textSecondary,
                                 fontSize = 13.sp,
                                 fontFamily = FontFamily.Serif,
                                 lineHeight = 20.sp,
@@ -242,14 +238,13 @@ private enum class BatchGroup { ADD, REMOVE }
 
 @Composable
 private fun SearchBox(query: String, onQueryChange: (String) -> Unit) {
-    val palette = LocalSkin.current.palette
     Box(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 14.dp, vertical = 8.dp)
             .height(48.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(Color(palette.paperRaised))
+            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(ComponentTokens.bgSurface)
             .padding(horizontal = 14.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
@@ -258,17 +253,17 @@ private fun SearchBox(query: String, onQueryChange: (String) -> Unit) {
             onValueChange = onQueryChange,
             singleLine = true,
             textStyle = TextStyle(
-                color = Color(palette.textPrimary),
+                color = ComponentTokens.textPrimary,
                 fontSize = 15.sp,
                 fontFamily = FontFamily.Serif,
             ),
-            cursorBrush = SolidColor(Color(palette.accent)),
+            cursorBrush = androidx.compose.ui.graphics.SolidColor(ComponentTokens.textAccent),
             decorationBox = { inner ->
                 if (query.isEmpty()) {
                     androidx.compose.foundation.text.BasicText(
                         "搜索名称 / 分组",
                         style = TextStyle(
-                            color = Color(palette.textTertiary),
+                            color = ComponentTokens.textTertiary,
                             fontSize = 14.sp,
                         ),
                     )
@@ -304,11 +299,10 @@ private fun FilterChips(
 
 @Composable
 private fun Chip(label: String, active: Boolean, onClick: () -> Unit) {
-    val palette = LocalSkin.current.palette
     Box(
         Modifier
-            .clip(RoundedCornerShape(50))
-            .background(if (active) Color(palette.gold1) else Color(palette.paperRaised))
+            .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
+            .background(if (active) ComponentTokens.brandGold else ComponentTokens.bgSurface)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -319,7 +313,7 @@ private fun Chip(label: String, active: Boolean, onClick: () -> Unit) {
         androidx.compose.foundation.text.BasicText(
             label,
             style = TextStyle(
-                color = if (active) Color(palette.paperBase) else Color(palette.textSecondary),
+                color = if (active) ComponentTokens.bgPage else ComponentTokens.textSecondary,
                 fontSize = 13.sp,
                 fontFamily = FontFamily.SansSerif,
             ),
@@ -329,20 +323,20 @@ private fun Chip(label: String, active: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun LoadingBody() {
-    val palette = LocalSkin.current.palette
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         androidx.compose.foundation.text.BasicText(
             "载入中…",
-            style = TextStyle(color = Color(palette.textTertiary), fontSize = 14.sp),
+            style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 14.sp),
         )
     }
 }
 
 @Composable
 private fun ErrorBody(message: String, onRetry: () -> Unit) {
-    EmptyStateVariants(
-        variant = EmptyVariant.Unavailable,
-        description = message.ifBlank { "替换规则读取失败" },
+    InkEmptyState(
+        message = message.ifBlank { "替换规则读取失败" },
+        offline = true,
+        state = ComponentVisualState.OFFLINE,
         actionLabel = "重试",
         onAction = onRetry,
         modifier = Modifier.fillMaxSize(),
@@ -351,9 +345,9 @@ private fun ErrorBody(message: String, onRetry: () -> Unit) {
 
 @Composable
 private fun EmptyBody(onAdd: () -> Unit) {
-    EmptyStateVariants(
-        variant = EmptyVariant.FirstRun,
-        description = "还没有替换规则，新建一条开始净化正文",
+    InkEmptyState(
+        message = "还没有替换规则，新建一条开始净化正文",
+        state = ComponentVisualState.EMPTY,
         actionLabel = "新建",
         onAction = onAdd,
         modifier = Modifier.fillMaxSize(),
@@ -371,7 +365,6 @@ private fun RuleList(
     onBottom: (ReplaceRuleUi) -> Unit,
     onMove: (ReplaceRuleUi, Boolean) -> Unit,
 ) {
-    val palette = LocalSkin.current.palette
     LazyColumn(
         Modifier.fillMaxSize().padding(horizontal = 14.dp),
         verticalArrangement = toolListArrangement,
@@ -389,7 +382,7 @@ private fun RuleList(
                             androidx.compose.foundation.text.BasicText(
                                 rule.name.ifBlank { rule.pattern },
                                 style = TextStyle(
-                                    color = Color(palette.textPrimary),
+                                    color = ComponentTokens.textPrimary,
                                     fontSize = 15.sp,
                                     fontFamily = FontFamily.Serif,
                                 ),
@@ -398,7 +391,7 @@ private fun RuleList(
                                 listOfNotNull(rule.group, if (rule.isRegex) "正则" else "字面")
                                     .joinToString(" · "),
                                 style = TextStyle(
-                                    color = Color(palette.textTertiary),
+                                    color = ComponentTokens.textTertiary,
                                     fontSize = 12.sp,
                                     fontFamily = FontFamily.SansSerif,
                                 ),
@@ -425,7 +418,6 @@ private fun RuleList(
 
 @Composable
 private fun MiniAction(label: String, onClick: () -> Unit, danger: Boolean = false) {
-    val palette = LocalSkin.current.palette
     Box(
         Modifier
             .padding(horizontal = 4.dp)
@@ -442,7 +434,7 @@ private fun MiniAction(label: String, onClick: () -> Unit, danger: Boolean = fal
         androidx.compose.foundation.text.BasicText(
             label,
             style = TextStyle(
-                color = if (danger) Color(palette.warn) else Color(palette.textSecondary),
+                color = if (danger) ComponentTokens.textAccent else ComponentTokens.textSecondary,
                 fontSize = 13.sp,
                 fontFamily = FontFamily.SansSerif,
             ),
@@ -467,12 +459,11 @@ private fun SelectionBar(
     onExport: () -> Unit,
     onDismiss: () -> Unit = {},
 ) {
-    val palette = LocalSkin.current.palette
     Dialog(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             androidx.compose.foundation.text.BasicText(
                 "已选 $count / $total",
-                style = TextStyle(color = Color(palette.textPrimary), fontSize = 14.sp),
+                style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 14.sp),
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 InkButton("全选", onSelectAll, variant = InkButtonVariant.GHOST)
@@ -502,16 +493,15 @@ private fun ConfirmDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val palette = LocalSkin.current.palette
     Dialog(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             androidx.compose.foundation.text.BasicText(
                 title,
-                style = TextStyle(color = Color(palette.textPrimary), fontSize = 16.sp, fontFamily = FontFamily.Serif),
+                style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 16.sp, fontFamily = FontFamily.Serif),
             )
             androidx.compose.foundation.text.BasicText(
                 message,
-                style = TextStyle(color = Color(palette.textSecondary), fontSize = 14.sp),
+                style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 14.sp),
             )
             Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
                 InkButton("取消", onDismiss, variant = InkButtonVariant.GHOST)
@@ -548,11 +538,7 @@ private fun GroupManageSheet(
                 GroupRow(group, onRename = { onRename(group, it) }, onDelete = { onDelete(group) })
             }
             if (groups.isEmpty()) {
-                EmptyStateVariants(
-                    variant = EmptyVariant.FirstRun,
-                    title = "暂无分组",
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                InkEmptyState("暂无分组", compact = true)
             }
         }
     })
@@ -564,7 +550,6 @@ private fun GroupRow(
     onRename: (String) -> Unit,
     onDelete: () -> Unit,
 ) {
-    val palette = LocalSkin.current.palette
     var editing by remember { mutableStateOf(false) }
     var draft by remember { mutableStateOf(group) }
     ToolRow(onClick = null) {
@@ -583,7 +568,7 @@ private fun GroupRow(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     androidx.compose.foundation.text.BasicText(
                         group,
-                        style = TextStyle(color = Color(palette.textPrimary), fontSize = 15.sp),
+                        style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 15.sp),
                         modifier = Modifier.weight(1f),
                     )
                     MiniAction("重命名", { editing = true })

@@ -27,7 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -39,12 +38,11 @@ import androidx.compose.ui.unit.sp
 import io.legado.app.R
 import io.legado.app.ui.book.source.SourceSheetExitHost
 import io.legado.app.ui.book.source.rememberSourceSheetExitController
+import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.InkHalfSheet
 import io.legado.app.ui.components.InkLoadingDots
 import io.legado.app.ui.components.rememberInkGesture
-import io.legado.app.ui2.emptystate.EmptyStateVariants
-import io.legado.app.ui2.emptystate.EmptyVariant
-import io.legado.app.ui2.skin.compose.LocalSkin
 
 /** 查看分项原始响应的类别（10 搜索 / 20 详情 / 30 目录 / 40 正文）。 */
 enum class DebugSrcKind { SEARCH, BOOK, TOC, CONTENT }
@@ -63,12 +61,12 @@ interface SourceDebugActions {
 }
 
 /**
- * 落文 · 书源调试页（ink 皮肤体系；替代旧 BookSourceDebugActivity + BookSourceDebugAdapter +
+ * 落文 · 书源调试页（Compose 自绘，替代旧 BookSourceDebugActivity + BookSourceDebugAdapter +
  * menu/book_source_debug）。
  *
  * 覆盖旧页全部分项：搜索 / 发现 / 详情 / 目录（++ 前缀）/ 正文（-- 前缀）调试、分项原始响应
  * 查看、发现项长按切换、刷新发现缓存、扫码取源、帮助文档。超时 / 被墙 / 编码错 / 通道占用均以
- * 日志条目或错误横幅透出，并保留重新提交路径。颜色一律取皮肤色板。
+ * 日志条目或错误横幅透出，并保留重新提交路径。
  */
 @Composable
 fun SourceDebugScreen(
@@ -79,12 +77,11 @@ fun SourceDebugScreen(
 ) {
     var overflowOpen by remember { mutableStateOf(false) }
     val overflowExit = rememberSourceSheetExitController()
-    val palette = LocalSkin.current.palette
 
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(palette.paperBase)),
+            .background(ComponentTokens.bgPage),
     ) {
         Column(Modifier.fillMaxSize()) {
             DebugHeader(
@@ -103,9 +100,8 @@ fun SourceDebugScreen(
             Box(Modifier.weight(1f)) {
                 when {
                     state.helpOpen -> HelpPanel(state = state, actions = actions)
-                    state.logs.isEmpty() && !state.loading -> EmptyStateVariants(
-                        variant = EmptyVariant.FirstRun,
-                        description = stringResource(R.string.debug_empty_log),
+                    state.logs.isEmpty() && !state.loading -> InkEmptyState(
+                        message = stringResource(R.string.debug_empty_log),
                         modifier = Modifier.fillMaxSize(),
                     )
 
@@ -141,7 +137,6 @@ private fun DebugHeader(
     onBack: () -> Unit,
     onOverflow: () -> Unit,
 ) {
-    val palette = LocalSkin.current.palette
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             HeaderButton(label = "←", onClick = onBack)
@@ -149,7 +144,7 @@ private fun DebugHeader(
             androidx.compose.foundation.text.BasicText(
                 text = stringResource(R.string.source_debug_title),
                 style = TextStyle(
-                    color = Color(palette.textPrimary),
+                    color = ComponentTokens.textPrimary,
                     fontSize = 19.sp,
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.SemiBold,
@@ -164,7 +159,7 @@ private fun DebugHeader(
                 .fillMaxWidth()
                 .height(44.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .background(Color(palette.paperRaised))
+                .background(ComponentTokens.bgSurface)
                 .padding(horizontal = 14.dp),
             contentAlignment = Alignment.CenterStart,
         ) {
@@ -172,9 +167,9 @@ private fun DebugHeader(
                 value = keyword,
                 onValueChange = onKeywordChange,
                 singleLine = true,
-                cursorBrush = SolidColor(Color(palette.accent)),
+                cursorBrush = SolidColor(ComponentTokens.textAccent),
                 textStyle = TextStyle(
-                    color = Color(palette.textPrimary),
+                    color = ComponentTokens.textPrimary,
                     fontFamily = FontFamily.Serif,
                     fontSize = 15.sp,
                 ),
@@ -185,7 +180,7 @@ private fun DebugHeader(
                         androidx.compose.foundation.text.BasicText(
                             text = stringResource(R.string.search_book_key),
                             style = TextStyle(
-                                color = Color(palette.textTertiary),
+                                color = ComponentTokens.textTertiary,
                                 fontFamily = FontFamily.Serif,
                                 fontSize = 15.sp,
                             ),
@@ -200,7 +195,6 @@ private fun DebugHeader(
 
 @Composable
 private fun HeaderButton(label: String, onClick: () -> Unit) {
-    val palette = LocalSkin.current.palette
     Box(
         modifier = Modifier
             .size(48.dp)
@@ -210,7 +204,7 @@ private fun HeaderButton(label: String, onClick: () -> Unit) {
         androidx.compose.foundation.text.BasicText(
             text = label,
             style = TextStyle(
-                color = Color(palette.textPrimary),
+                color = ComponentTokens.textPrimary,
                 fontSize = 20.sp,
                 fontFamily = FontFamily.Serif,
             ),
@@ -293,12 +287,11 @@ private fun HelpPanel(
 
 @Composable
 private fun HelpSection(title: String, content: @Composable () -> Unit) {
-    val palette = LocalSkin.current.palette
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         androidx.compose.foundation.text.BasicText(
             text = title,
             style = TextStyle(
-                color = Color(palette.textSecondary),
+                color = ComponentTokens.textSecondary,
                 fontFamily = FontFamily.Serif,
                 fontSize = 13.sp,
             ),
@@ -314,7 +307,6 @@ private fun ExampleChip(
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
 ) {
-    val palette = LocalSkin.current.palette
     val clickModifier = if (onLongClick != null) {
         Modifier.combinedClickable(
             interactionSource = remember { MutableInteractionSource() },
@@ -329,14 +321,14 @@ private fun ExampleChip(
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(50))
-            .background(Color(palette.paperRaised))
+            .background(ComponentTokens.bgSurface)
             .then(clickModifier)
             .padding(horizontal = 14.dp, vertical = 8.dp),
     ) {
         androidx.compose.foundation.text.BasicText(
             text = label,
             style = TextStyle(
-                color = if (enabled) Color(palette.textSecondary) else Color(palette.textTertiary),
+                color = if (enabled) ComponentTokens.textSecondary else ComponentTokens.textTertiary,
                 fontFamily = FontFamily.Serif,
                 fontSize = 13.sp,
             ),
@@ -348,7 +340,6 @@ private fun ExampleChip(
 
 @Composable
 private fun LogBody(state: SourceDebugUiState) {
-    val palette = LocalSkin.current.palette
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -360,7 +351,7 @@ private fun LogBody(state: SourceDebugUiState) {
                 androidx.compose.foundation.text.BasicText(
                     text = log.message,
                     style = TextStyle(
-                        color = if (isFailure) Color(palette.warn) else Color(palette.textSecondary),
+                        color = if (isFailure) ComponentTokens.textAccent else ComponentTokens.textSecondary,
                         fontFamily = FontFamily.Monospace,
                         fontSize = 13.sp,
                     ),
@@ -379,20 +370,19 @@ private fun LogBody(state: SourceDebugUiState) {
 
 @Composable
 private fun ErrorBanner(message: String, onRetry: () -> Unit) {
-    val palette = LocalSkin.current.palette
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(Color(palette.paperRaised))
+            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(ComponentTokens.bgSurface)
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         androidx.compose.foundation.text.BasicText(
             text = message,
             style = TextStyle(
-                color = Color(palette.warn),
+                color = ComponentTokens.textAccent,
                 fontFamily = FontFamily.Serif,
                 fontSize = 13.sp,
             ),
@@ -402,7 +392,7 @@ private fun ErrorBanner(message: String, onRetry: () -> Unit) {
         androidx.compose.foundation.text.BasicText(
             text = stringResource(R.string.retry),
             style = TextStyle(
-                color = Color(palette.gold1),
+                color = ComponentTokens.brandGold,
                 fontFamily = FontFamily.Serif,
                 fontSize = 13.sp,
             ),
@@ -450,7 +440,6 @@ private data class SheetAction(val labelRes: Int, val onClick: () -> Unit)
 
 @Composable
 private fun SheetRow(label: String, onClick: () -> Unit) {
-    val palette = LocalSkin.current.palette
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -461,7 +450,7 @@ private fun SheetRow(label: String, onClick: () -> Unit) {
         androidx.compose.foundation.text.BasicText(
             text = label,
             style = TextStyle(
-                color = Color(palette.textPrimary),
+                color = ComponentTokens.textPrimary,
                 fontFamily = FontFamily.Serif,
                 fontSize = 15.sp,
             ),

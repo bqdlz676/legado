@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,23 +25,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.R
 import io.legado.app.data.entities.BookSourcePart
+import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
+import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.InkLoadingDots
 import io.legado.app.ui.components.InkToastHost
-import io.legado.app.ui2.emptystate.EmptyStateVariants
-import io.legado.app.ui2.emptystate.EmptyVariant
-import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * 落文 · 书源管理页宿主动作（Activity 实现；纯 UI 不直接碰契约 / Fragment / 文件选择器）。
@@ -69,12 +67,11 @@ interface SourceManageActions {
 }
 
 /**
- * 落文 · 书源管理页（ink 皮肤体系；替代旧 BookSourceActivity + BookSourceAdapter + 全部旧菜单）。
+ * 落文 · 书源管理页（Compose 自绘，替代旧 BookSourceActivity + BookSourceAdapter + 全部旧菜单）。
  *
  * 覆盖旧页全部功能：搜索 / 预设筛选 / 分组筛选 / 七种排序 + 升降序 / 域名归组 / 多选 /
  * 批量启停 / 批量发现 / 批量分组 / 置顶置底 / 导出 / 分享 / 校验 / 书架引用数 / 校验状态。
  * 边界兜底：空库、无匹配、加载中、失败重试、离线缓存全部有明确文案与可重试路径。
- * 颜色一律取 [LocalSkin] 当前皮肤色板，不内联 hex；空 / 无果 / 不可用三档走 [EmptyStateVariants]。
  */
 @Composable
 fun SourceManageScreen(
@@ -84,12 +81,11 @@ fun SourceManageScreen(
     modifier: Modifier = Modifier,
 ) {
     var searchActive by remember { mutableStateOf(false) }
-    val palette = LocalSkin.current.palette
 
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(palette.paperBase)),
+            .background(ComponentTokens.bgPage),
     ) {
         Column(Modifier.fillMaxSize()) {
             HeaderBar(
@@ -155,7 +151,6 @@ private fun HeaderBar(
     onAdd: () -> Unit,
     onOverflow: () -> Unit,
 ) {
-    val palette = LocalSkin.current.palette
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             HeaderButton(label = "←", onClick = onBack)
@@ -163,7 +158,7 @@ private fun HeaderBar(
             androidx.compose.foundation.text.BasicText(
                 text = stringResource(R.string.book_source_manage_title),
                 style = TextStyle(
-                    color = Color(palette.textPrimary),
+                    color = ComponentTokens.textPrimary,
                     fontSize = 19.sp,
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.SemiBold,
@@ -183,13 +178,12 @@ private fun HeaderBar(
 
 @Composable
 private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
-    val palette = LocalSkin.current.palette
     Box(
         Modifier
             .fillMaxWidth()
             .height(44.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(Color(palette.paperRaised))
+            .background(ComponentTokens.bgSurface)
             .padding(horizontal = 14.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
@@ -197,20 +191,20 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
             value = query,
             onValueChange = onQueryChange,
             singleLine = true,
-            cursorBrush = SolidColor(Color(palette.accent)),
+            cursorBrush = SolidColor(ComponentTokens.textAccent),
             textStyle = TextStyle(
-                color = Color(palette.textPrimary),
+                color = ComponentTokens.textPrimary,
                 fontFamily = FontFamily.Serif,
                 fontSize = 15.sp,
             ),
-            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = ImeAction.Search),
             modifier = Modifier.fillMaxWidth(),
             decorationBox = { inner ->
                 if (query.isEmpty()) {
                     androidx.compose.foundation.text.BasicText(
                         text = stringResource(R.string.search_book_source),
                         style = TextStyle(
-                            color = Color(palette.textTertiary),
+                            color = ComponentTokens.textTertiary,
                             fontFamily = FontFamily.Serif,
                             fontSize = 15.sp,
                         ),
@@ -224,7 +218,6 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
 
 @Composable
 private fun HeaderButton(label: String, onClick: () -> Unit) {
-    val palette = LocalSkin.current.palette
     Box(
         modifier = Modifier
             .size(48.dp)
@@ -234,7 +227,7 @@ private fun HeaderButton(label: String, onClick: () -> Unit) {
         androidx.compose.foundation.text.BasicText(
             text = label,
             style = TextStyle(
-                color = Color(palette.textPrimary),
+                color = ComponentTokens.textPrimary,
                 fontSize = 20.sp,
                 fontFamily = FontFamily.Serif,
             ),
@@ -291,29 +284,32 @@ private fun CheckStatusChips(state: SourceManageUiState, onSelect: (Int) -> Unit
 
 @Composable
 private fun ChipRow(content: @Composable () -> Unit) {
-    FlowRow(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) { content() }
+    ) {
+        androidx.compose.foundation.layout.FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) { content() }
+    }
 }
 
 @Composable
 private fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
-    val palette = LocalSkin.current.palette
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(50))
-            .background(if (selected) Color(palette.gold1) else Color(palette.paperRaised))
+            .background(if (selected) ComponentTokens.brandGold else ComponentTokens.bgSurface)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp),
     ) {
         androidx.compose.foundation.text.BasicText(
             text = label,
             style = TextStyle(
-                color = if (selected) Color(palette.paperBase) else Color(palette.textSecondary),
+                color = if (selected) ComponentTokens.bgPage else ComponentTokens.textSecondary,
                 fontFamily = FontFamily.Serif,
                 fontSize = 13.sp,
             ),
@@ -323,13 +319,12 @@ private fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun CheckBanner(message: String?, onCancel: () -> Unit) {
-    val palette = LocalSkin.current.palette
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 6.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(Color(palette.paperRaised))
+            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(ComponentTokens.bgSurface)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -337,7 +332,7 @@ private fun CheckBanner(message: String?, onCancel: () -> Unit) {
         androidx.compose.foundation.text.BasicText(
             text = message ?: stringResource(R.string.check_select_source),
             style = TextStyle(
-                color = Color(palette.textSecondary),
+                color = ComponentTokens.textSecondary,
                 fontFamily = FontFamily.Serif,
                 fontSize = 13.sp,
             ),
@@ -388,7 +383,6 @@ private fun SourceList(
 
 @Composable
 private fun LoadingBody() {
-    val palette = LocalSkin.current.palette
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             InkLoadingDots()
@@ -396,7 +390,7 @@ private fun LoadingBody() {
             androidx.compose.foundation.text.BasicText(
                 text = stringResource(R.string.loading),
                 style = TextStyle(
-                    color = Color(palette.textTertiary),
+                    color = ComponentTokens.textTertiary,
                     fontFamily = FontFamily.Serif,
                     fontSize = 13.sp,
                 ),
@@ -407,24 +401,17 @@ private fun LoadingBody() {
 
 @Composable
 private fun EmptyBody(state: SourceManageUiState, onAdd: () -> Unit, onRetry: () -> Unit) {
-    when {
-        state.error != null -> EmptyStateVariants(
-            variant = EmptyVariant.Unavailable,
-            description = state.error,
-            actionLabel = stringResource(R.string.retry),
-            onAction = onRetry,
-        )
-
-        state.query.isNotBlank() -> EmptyStateVariants(
-            variant = EmptyVariant.SearchNoResult,
-            description = stringResource(R.string.source_empty_filter),
-        )
-
-        else -> EmptyStateVariants(
-            variant = EmptyVariant.FirstRun,
-            description = stringResource(R.string.source_empty_all),
-            actionLabel = stringResource(R.string.add_book_source),
-            onAction = onAdd,
+    val message = when {
+        state.error != null -> state.error!!
+        state.query.isNotBlank() -> stringResource(R.string.source_empty_filter)
+        else -> stringResource(R.string.source_empty_all)
+    }
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        InkEmptyState(
+            message = message,
+            offline = state.offline,
+            actionLabel = if (state.error != null) stringResource(R.string.retry) else stringResource(R.string.add_book_source),
+            onAction = if (state.error != null) onRetry else onAdd,
         )
     }
 }
@@ -437,11 +424,10 @@ private fun SelectionBar(
     vm: SourceManageViewModel,
     actions: SourceManageActions,
 ) {
-    val palette = LocalSkin.current.palette
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color(palette.paperRaised))
+            .background(ComponentTokens.bgSurface)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -449,7 +435,7 @@ private fun SelectionBar(
         androidx.compose.foundation.text.BasicText(
             text = "${state.selected.size}/${state.items.size}",
             style = TextStyle(
-                color = Color(palette.textPrimary),
+                color = ComponentTokens.textPrimary,
                 fontFamily = FontFamily.Serif,
                 fontSize = 14.sp,
             ),
