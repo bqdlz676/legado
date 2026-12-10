@@ -186,7 +186,7 @@ class D20ReadingTimer(
         prefs.putLong(D20PrefKeys.TIMER_WEEK_MINUTES, weekMinutes)
         prefs.putInt(D20PrefKeys.TIMER_WEEK_DAYS, weekDays)
         prefs.putLong(D20PrefKeys.TIMER_TODAY_MINUTES, todayMinutes)
-        prefs.putString(D20PrefKeys.TIMER_LAST_READ_DAY, lastReadDay)
+        prefs.putString(D20PrefKeys.TIMER_LAST_READ_DAY, lastReadDay.orEmpty())
     }
 
     /** 自然周锚点：本周一 00:00 对应的日期串（yyyy-MM-dd）。 */

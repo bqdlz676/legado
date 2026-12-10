@@ -165,7 +165,7 @@ class InkReadController(
 
     /** 阅读主题档位；非法档位名由 [ReaderTheme.byLabel] 回落纸白。 */
     val themeState: D20ThemeState = D20ThemeState(
-        initial = ReaderTheme.byLabel(prefsContext.getPrefString(D20PrefKeys.MODERN_HORIZONTAL_THEME)),
+        initial = ReaderTheme.byLabel(prefsContext.getPrefString(D20PrefKeys.MODERN_HORIZONTAL_THEME).orEmpty()),
         onPersist = { theme ->
             prefsContext.putPrefString(D20PrefKeys.MODERN_HORIZONTAL_THEME, theme.label)
         },
