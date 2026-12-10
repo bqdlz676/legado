@@ -8,6 +8,9 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
+// onRoot() 是对 SemanticsNodeInteractionsProvider 的顶层扩展，不在 junit4 包里，必须单独 import；
+// 缺这条就是 T9 之后 221 行 Unresolved reference 'onRoot' 的唯一原因。
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4

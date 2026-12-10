@@ -289,16 +289,16 @@ class McpServiceContractTest {
         val server = projectFile("app/src/main/java/io/legado/app/web/mcp/McpToolServer.kt")
 
         assertTrue(server.contains("resources = ServerCapabilities.Resources(),"))
-        assertTrue(server.contains("val assetDir = \"web/help/md\""))
-        assertTrue(server.contains("catch (error: IOException)"))
-        assertTrue(server.contains("error.printOnDebug()"))
+        assertTrue(server.contains("val helpDir = \"web/help/md\""))
+        // 口径更新：帮助文档读取已从「直连 appCtx.assets」迁到 DataAssets 统一门面
+        // （包优先、内置回落，缺件返 null 不抛到 MCP 协议层），旧断言锁的是已被替换的实现路径。
+        assertTrue(server.contains("DataAssets.list(helpDir)"))
         assertTrue(server.contains(".filter { it.endsWith(\".md\") }"))
         assertTrue(server.contains(".sorted()"))
         assertTrue(server.contains("val uri = \"legado://help/\$name\""))
         assertTrue(server.contains("server.addResource("))
-        assertTrue(server.contains("appCtx.assets.open(\"\$assetDir/\$fileName\")"))
-        assertTrue(server.contains("bufferedReader(Charsets.UTF_8)"))
-        assertTrue(server.contains(".use { it.readText() }"))
+        assertTrue(server.contains("DataAssets.readText(\"\$helpDir/\$fileName\")"))
+        assertTrue(server.contains("数据包未安装"))
         assertTrue(server.contains("mimeType = \"text/markdown\""))
     }
 

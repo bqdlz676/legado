@@ -101,10 +101,13 @@ object HighlightBlendCalculator {
      * 输入已通过 [validate]，档键均可在表内查到 rank。
      */
     private fun resolveTier(layers: List<BlendLayer>): String {
+        // 为什么用升序键 + max：maxWith 取的是比较器下「最大」的元素，若主键写 descending，
+        // 最大即变成 rank 最小者（低档胜出，与「高档优先」口径相反，W911 两条用例由此判红）。
+        // 故主键/次序键按「越大越优」的升序书写，末位下标用 descending 让并列时取输入最早者。
         val winner = layers.indices.maxWithOrNull(
-            compareByDescending<Int> { tierRank(layers[it].tierKey) }
-                .thenByDescending { layers[it].opacity }
-                .thenBy { it },
+            compareBy<Int> { tierRank(layers[it].tierKey) }
+                .thenBy { layers[it].opacity }
+                .thenByDescending { it },
         )
         return layers[winner!!].tierKey
     }
