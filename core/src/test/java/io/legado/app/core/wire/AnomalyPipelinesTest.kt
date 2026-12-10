@@ -13,6 +13,7 @@ import io.legado.app.core.anomaly.AnomalyPlanetWireArbiterContract.PlanetSnapsho
 import io.legado.app.core.anomaly.AnomalyPlanetWireArbiterContract.TheaterSnapshot
 import io.legado.app.core.anomaly.AnomalyWitnessJudgeContract.BodySnapshot
 import io.legado.app.core.anomaly.AnomalyWitnessJudgeContract.Direction
+import io.legado.app.core.anomaly.AnomalyWitnessJudgeContract.WitnessResult
 import io.legado.app.core.layers.ArbiterLod
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -123,7 +124,14 @@ class AnomalyPipelinesTest {
     @Test
     fun `判定未成立时编排与接线两步故障收口不产半成品`() {
         val outcome = AnomalyPipelines.runChain(input(AnomalyType.MARS_RETROGRADE_COR))
-        assertTrue("见证未成立，实得 ${outcome.judge}", outcome.judge !is StepOutcome.Ok<*>)
+        // 判定件对「缺观测」返回 Insufficient 结论值而非异常：判定步本身是 Ok，但结论明确未成立。
+        // 故障收口责任在编排与接线两步，不在判定步——故此处断 Ok + 结论非 Established。
+        val judgeOk = outcome.judge as? StepOutcome.Ok<*>
+        assertTrue("判定步应正常返回结论，实得 ${outcome.judge}", judgeOk != null)
+        assertTrue(
+            "见证应未成立，实得 ${judgeOk?.value}",
+            judgeOk?.value is WitnessResult && judgeOk.value !is WitnessResult.Established,
+        )
         assertTrue("编排应收口故障，实得 ${outcome.director}", outcome.director is StepOutcome.Fault)
         assertTrue("接线应收口故障，实得 ${outcome.wire}", outcome.wire is StepOutcome.Fault)
     }
