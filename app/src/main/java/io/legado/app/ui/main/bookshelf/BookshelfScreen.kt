@@ -480,7 +480,7 @@ private fun ShelfHeader(
             Box(
                 modifier = Modifier
                     .size(26.dp)
-                    .clip(ComponentTokens.thumbRadius)
+                    .clip(RoundedCornerShape(ComponentTokens.thumbRadius))
                     .background(ShelfTokens.textAccent),
                 contentAlignment = Alignment.Center,
             ) {
@@ -709,7 +709,7 @@ private fun EmptyShelf(
         Box(
             modifier = Modifier
                 .size(56.dp)
-                .clip(ComponentTokens.pillRadius)
+                .clip(RoundedCornerShape(ComponentTokens.pillRadius))
                 .background(ShelfTokens.textPrimary.copy(alpha = 0.85f)),
         )
         BasicText(
@@ -775,7 +775,7 @@ private fun OfflineShelf(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(ComponentTokens.spaceXl, ComponentTokens.spaceXl, ComponentTokens.spaceXl, 0.dp)
-                .clip(ComponentTokens.tagRadius)
+                .clip(RoundedCornerShape(ComponentTokens.tagRadius))
                 .background(ShelfTokens.bgOverlay)
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -953,7 +953,7 @@ private fun ShelfInkButton(
     Box(
         modifier = modifier
             .then(gesture.gestureModifier)
-            .clip(ComponentTokens.tagRadius)
+            .clip(RoundedCornerShape(ComponentTokens.tagRadius))
             .background(bg)
             .alpha(visual.contentAlpha)
             .padding(horizontal = ComponentTokens.spaceXl, vertical = ComponentTokens.spaceMd),
@@ -971,7 +971,7 @@ private fun ShelfInkButton(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(ComponentTokens.tagRadius)
+                    .clip(RoundedCornerShape(ComponentTokens.tagRadius))
                     .background(ShelfTokens.textPrimary.copy(alpha = ShelfTokens.PRESS_ALPHA)),
             )
         }

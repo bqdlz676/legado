@@ -178,7 +178,7 @@ fun InkSearchField(
             Box(
                 modifier = Modifier
                     .size(24.dp)
-                    .clip(ComponentTokens.pillRadius)
+                    .clip(RoundedCornerShape(ComponentTokens.pillRadius))
                     .pointerInput(Unit) { detectTapGestures { onQueryChange("") } },
                 contentAlignment = Alignment.Center,
             ) {
@@ -323,7 +323,7 @@ fun ColorSwatchBlock(color: Int) {
     Box(
         Modifier
             .size(24.dp)
-            .clip(ComponentTokens.pillRadius)
+            .clip(RoundedCornerShape(ComponentTokens.pillRadius))
             .background(Color(color)),
     )
 }
@@ -389,7 +389,7 @@ fun InkSwitch(
     Box(
         modifier = modifier
             .size(46.dp, 28.dp)
-            .clip(ComponentTokens.pillRadius)
+            .clip(RoundedCornerShape(ComponentTokens.pillRadius))
             .background(trackColor)
             .pointerInput(enabled) {
                 detectTapGestures { if (enabled) onCheckedChange(!checked) }
@@ -401,7 +401,7 @@ fun InkSwitch(
             modifier = Modifier
                 .padding(start = thumbX)
                 .size(20.dp)
-                .clip(ComponentTokens.pillRadius)
+                .clip(RoundedCornerShape(ComponentTokens.pillRadius))
                 .background(if (checked) ComponentTokens.bgPage else ComponentTokens.bgSurface),
         )
     }

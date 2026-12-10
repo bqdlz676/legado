@@ -389,7 +389,6 @@ private fun LibraryEntryCard(
     val interaction = rememberInkCardInteraction(disabled = !ready)
     Column(
         modifier = Modifier
-            .weight(1f)
             .clip(RoundedCornerShape(14.dp))
             .background(InkExploreTokens.BgSurface)
             .border(
