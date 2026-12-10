@@ -14,8 +14,6 @@ data class VerticalEnginePxSpec(
     val bodySizePx: Float,
     /** 标题字号（px，正文 + [VerticalTokens.TITLE_SIZE_OFFSET_SP] sp）。 */
     val titleSizePx: Float,
-    /** 注音/批注小字字号（px）。 */
-    val annotationSizePx: Float,
     /** 标题列与正文列横向间距（px）。 */
     val titleGapPx: Float,
 )
@@ -44,23 +42,19 @@ object VerticalPxResolver {
      * @param density 显示密度，dp → px 乘数（取自 DisplayMetrics.density）。
      * @param fontScale 字号缩放，sp → px 乘数（取自 DisplayMetrics.scaledDensity）。
      * @param titleGapDp 标题列与正文列间距 dp（默认规格锁定 24dp）。
-     * @param annotationSp 注音/批注小字 sp（默认规格锁定 10sp）。
      */
     fun resolve(
         bodySp: Float = VerticalTokens.BODY_SP,
         density: Float,
         fontScale: Float,
         titleGapDp: Float = VerticalTokens.TITLE_GAP_DP,
-        annotationSp: Float = VerticalTokens.ANNOTATION_SP,
     ): VerticalEnginePxSpec {
         val bodyPx = bodySp * fontScale
         val titlePx = (bodySp + VerticalTokens.TITLE_SIZE_OFFSET_SP) * fontScale
-        val annotationPx = annotationSp * fontScale
         val titleGapPx = titleGapDp * density
         return VerticalEnginePxSpec(
             bodySizePx = bodyPx,
             titleSizePx = titlePx,
-            annotationSizePx = annotationPx,
             titleGapPx = titleGapPx,
         )
     }

@@ -192,8 +192,11 @@ fun InkReaderShell(
         // 顶栏：章节名 / 源地址，随底栏同一显隐态（旧 ReadMenu 顶栏与底栏同开合）；
         // 数据自 ReadBook 现读，见 [InkReadTopBar] 头注。
         if (state.barVisible) {
-            Box(modifier = Modifier.align(Alignment.TopCenter)) {
+            // 顶栏 + 头部提示行同开合：章节名 / 源地址走 [InkReadTopBar]，时间 / 电量等模板槽位
+            // 走 [InkHeaderTipBar]，提示字号现读 ReadTipConfig.tipTextSize（旧壳头栏信息栏等价物）。
+            Column(modifier = Modifier.align(Alignment.TopCenter)) {
                 InkReadTopBar()
+                InkHeaderTipBar(progress = progress)
             }
         }
         Column(modifier = Modifier.align(Alignment.BottomCenter)) {
@@ -201,6 +204,8 @@ fun InkReaderShell(
                 notes = noteEntries,
                 reduceMotion = noteReduceMotion,
             )
+            // 尾部提示行：书名 / 章节 / 页码 / 进度等模板槽位，字号同头部提示行口径。
+            InkFooterTipBar(progress = progress)
             InkBottomBar(
                 visible = state.barVisible,
                 progress = progress,

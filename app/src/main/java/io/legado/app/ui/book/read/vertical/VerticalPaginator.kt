@@ -117,7 +117,10 @@ internal class VerticalPaginator(
                 if (ch.isWhitespace()) continue
                 if (numberCount > 0 && emittedTitleChars == numberCount && !numberGapInserted) {
                     // 序号段结束、标题名开始：一次性叠加序号 ↔ 标题名纵向间距（px，可负）。
-                    current?.let { it.cursorY += spec.titleNumberGapPx }
+                    // 负向间距兜底夹回版心顶边 contentTop：不允许把标题名首字推到版心之上叠出界。
+                    current?.let {
+                        it.cursorY = (it.cursorY + spec.titleNumberGapPx).coerceAtLeast(spec.contentTop)
+                    }
                     numberGapInserted = true
                 }
                 emit(ch, CharKind.TITLE, spec.titleSizePx, isTitle = true, rotated = false)

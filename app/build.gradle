@@ -285,6 +285,11 @@ dependencies {
     testImplementation(libs.mockito.core)
     add(mockitoAgent.name, libs.mockito.core)
     androidTestImplementation(libs.bundles.androidTest)
+    // Compose 节点级测试：版本随既有 compose-bom 统一收口（与 implementation 同一 BOM，不另写版本号、不升版本）。
+    // ui-test-junit4 提供 createAndroidComposeRule / onNodeWithText；ui-test-manifest 提供测试占位 ComponentActivity 注册。
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    androidTestImplementation("androidx.compose.ui:ui-test-manifest")
     //kotlin
     //noinspection GradleDependency,DifferentStdlibGradleVersion
     implementation(libs.kotlin.stdlib)

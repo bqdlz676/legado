@@ -80,15 +80,6 @@ data class VerticalLayoutSpec(
             return count.toInt().coerceAtLeast(1)
         }
 
-    /** 每列可容纳的字数（版心高 ÷ 正文字距 pitch，向下取整，至少 1）。 */
-    val rowsPerColumn: Int
-        get() {
-            val pitch = bodyPitchPx
-            if (pitch <= 0f) return 1
-            val count = (contentHeight + FIT_EPSILON) / pitch
-            return count.toInt().coerceAtLeast(1)
-        }
-
     /** 左右边缘翻页手势区宽度（屏宽 1/5）。 */
     val edgeZonePx: Float get() = viewWidthPx * VerticalTokens.EDGE_ZONE_RATIO
 
@@ -104,8 +95,6 @@ data class VerticalLayoutSpec(
     }
 
     companion object {
-        private const val FIT_EPSILON = 0.5f
-
         /**
          * 由 px 数值构造规格。sp/dp → px 由 Android 层完成后传入。
          *

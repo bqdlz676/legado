@@ -76,7 +76,10 @@ class VerticalSpacingEngineTest {
         val loose = spec(bodyLineMul = 2f)
 
         assertTrue(loose.bodyPitchPx > base.bodyPitchPx)
-        assertTrue("松行距每列字数不得多于紧行距", loose.rowsPerColumn <= base.rowsPerColumn)
+        // 容量口径统一到 canFit：用版心高除以 pitch 推算可容行数，松行距不得多于紧行距
+        val baseRows = (base.contentHeight / base.bodyPitchPx).toInt()
+        val looseRows = (loose.contentHeight / loose.bodyPitchPx).toInt()
+        assertTrue("松行距每列字数不得多于紧行距", looseRows <= baseRows)
     }
 
     @Test
@@ -84,7 +87,7 @@ class VerticalSpacingEngineTest {
         val tight = spec(bodyLineMul = -1f)
 
         assertTrue(tight.bodyPitchPx >= BODY_PX)
-        assertTrue(tight.rowsPerColumn >= 1)
+        assertTrue(tight.contentHeight / tight.bodyPitchPx >= 1f)
     }
 
     @Test

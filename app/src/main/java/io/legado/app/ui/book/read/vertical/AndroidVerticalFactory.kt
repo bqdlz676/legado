@@ -78,13 +78,4 @@ object VerticalLayoutEngineFactory {
             splitTitle = splitTitle,
         )
     }
-
-    /** 注音小字字号（px），供左侧 18% 批注栏取用；无衬线由渲染层选字体。 */
-    fun annotationSizePx(): Float {
-        val metrics = Resources.getSystem().displayMetrics
-        return VerticalPxResolver.resolve(
-            density = metrics.density,
-            fontScale = metrics.scaledDensity,
-        ).annotationSizePx
-    }
 }
