@@ -323,6 +323,7 @@ private fun ShelfCardContent(book: ShelfBookUi, modifier: Modifier = Modifier) {
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
+                    // 6dp：竖排书名与右侧书名 / 元信息两栏的行内微距，不是卡片之间的块间距（块距 8dp 以上）。
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     // 竖排书名（书名即封面，无封面图）

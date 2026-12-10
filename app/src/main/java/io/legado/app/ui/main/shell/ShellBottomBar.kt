@@ -23,6 +23,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import android.os.SystemClock
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
@@ -133,7 +138,13 @@ private fun ShellTabItem(
         modifier = modifier
             .then(gesture.gestureModifier)
             .clip(itemShape)
-            .padding(vertical = 6.dp),
+            // 6dp 为图标与文字的行内微距（不是块间距），保持底栏整体 56dp 高度内的紧凑排布。
+            .padding(vertical = 6.dp)
+            // 读屏口径：底栏一项 = Tab 角色 + 选中态；名称由下方文字承担，图标不再重复念一遍。
+            .semantics {
+                role = Role.Tab
+                this.selected = selected
+            },
         contentAlignment = Alignment.Center,
     ) {
         Column(
@@ -143,7 +154,8 @@ private fun ShellTabItem(
             Box(contentAlignment = Alignment.TopEnd) {
                 Image(
                     painter = painterResource(if (selected) tab.iconOnRes else tab.iconOffRes),
-                    contentDescription = stringResource(tab.labelRes),
+                    // 装饰性图标：文字标签紧随其后，若图标也报同一名称，TalkBack 会把「书架」念两遍。
+                    contentDescription = null,
                     colorFilter = ColorFilter.tint(contentColor),
                     modifier = Modifier.size(24.dp),
                 )
@@ -188,6 +200,10 @@ private fun BadgeDot(text: String) {
         androidx.compose.foundation.text.BasicText(
             text = text,
             maxLines = 1,
+            modifier = Modifier.semantics {
+                // 「99+」直读会被念成「九九加」；按量级换成可理解的整句。
+                contentDescription = if (text.endsWith("+")) "超过 99 条未读" else "$text 条未读"
+            },
             style = TextStyle(
                 color = ComponentTokens.bgPage,
                 // 10sp 是单字符档；「99+」三字符用 8sp 才能落在 16dp 圆点内不溢出。

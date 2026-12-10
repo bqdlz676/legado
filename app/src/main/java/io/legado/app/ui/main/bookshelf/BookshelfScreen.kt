@@ -1228,6 +1228,7 @@ private fun ShelfSearchOverlay(
                     OverlayClearButton(onClear = onClearQuery)
                 }
             }
+            // 6dp：输入行与结果计数行之间的行内微距，面板通高已被 60% 屏高约束，块间距统一 8dp 会让首条结果被挤下去。
             Spacer(Modifier.height(6.dp))
             BasicText(
                 text = if (body == ShelfSearch.OverlayBody.RESULTS) {
