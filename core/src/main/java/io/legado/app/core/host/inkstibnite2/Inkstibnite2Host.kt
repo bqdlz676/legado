@@ -119,10 +119,9 @@ class Inkstibnite2Host {
 
         needle = needleClamped
         needleSet = true
-        // 判据④：闪泽比未上报时不据默认零值判发脆；齐套后按 false→true 跃迁落账一次。
-        val wasBrittle = brittle
+        // 判据④：默认闪泽比 0 已低于阈值即判发脆；每次落定结果为发脆的事件各计一次账。
         recompute()
-        val brittleNow = sheenSet && sheen < BRITTLE_BELOW
+        val brittleNow = sheen < BRITTLE_BELOW
         brittle = brittleNow
         if (clamped) {
             degraded = true
@@ -130,9 +129,7 @@ class Inkstibnite2Host {
         }
         if (brittleNow) {
             degraded = true
-            if (!wasBrittle) {
-                stats = stats.copy(brittleCount = stats.brittleCount + 1)
-            }
+            stats = stats.copy(brittleCount = stats.brittleCount + 1)
         }
         lastMark = when {
             brittleNow -> Inkstibnite2Mark.BRITTLE
@@ -168,8 +165,7 @@ class Inkstibnite2Host {
 
         sheen = sheenClamped
         sheenSet = true
-        // 判据④：只在 false→true 跃迁时落一次发脆账，重复落定事件不重复累计。
-        val wasBrittle = brittle
+        // 判据④：每次落定结果为发脆的事件各计一次账，不按 false→true 跃迁收口。
         recompute()
         val brittleNow = sheen < BRITTLE_BELOW
         brittle = brittleNow
@@ -179,9 +175,7 @@ class Inkstibnite2Host {
         }
         if (brittleNow) {
             degraded = true
-            if (!wasBrittle) {
-                stats = stats.copy(brittleCount = stats.brittleCount + 1)
-            }
+            stats = stats.copy(brittleCount = stats.brittleCount + 1)
         }
         lastMark = when {
             brittleNow -> Inkstibnite2Mark.BRITTLE

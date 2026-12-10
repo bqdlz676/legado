@@ -147,8 +147,8 @@ class BrightautoHost {
         var transition = false
 
         val eveStart = sunset - WINDOW_MIN
-        val eveEnd = sunset + WINDOW_MIN
-        if (nowMinute in eveStart until eveEnd) {
+        // 入夜过渡窗止于日落边界（不含）：到点即入夜，满色温、进度归零。
+        if (nowMinute in eveStart until sunset) {
             transition = true
             progress = (nowMinute - eveStart) * PROGRESS_MAX / (2 * WINDOW_MIN)
             warmth = progress * WARMTH_MAX / PROGRESS_MAX

@@ -64,7 +64,8 @@ class BmkimportHost {
             lastMark = BmkimportMark.EMPTY
             lastHint = "import.empty-text"
             refreshHostState()
-            return snapshot()
+            state = snapshot()
+            return state
         }
         val lines = splitLines(text)
         val entries = mutableListOf<BmkimportEntry>()
@@ -142,7 +143,8 @@ class BmkimportHost {
             else -> "import.ok"
         }
         refreshHostState()
-        return snapshot()
+        state = snapshot()
+        return state
     }
 
     /** 按换行拆行；行尾回车单独剥除，不计入行内容。 */
@@ -233,7 +235,8 @@ class BmkimportHost {
         lastMark = BmkimportMark.PLAIN
         lastHint = ""
         refreshHostState()
-        return snapshot()
+        state = snapshot()
+        return state
     }
 
     /** 判据⑥：空文本或全空行为 Empty；全坏行为 Failed；好坏混杂为 Degraded；全好为 Ready。 */

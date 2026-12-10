@@ -126,7 +126,8 @@ class ShelfcymaHost {
         rawAmp = amplitudeMm
 
         recomputeTension()
-        fractured = amplitudeMm > FRACTURE_THRESHOLD && amplitudeMm < AMP_MAX
+        val wasFractured = fractured
+        fractured = amplitudeMm > FRACTURE_THRESHOLD
         when {
             clamped -> {
                 degraded = true
@@ -135,7 +136,9 @@ class ShelfcymaHost {
             }
             fractured -> {
                 degraded = true
-                stats = stats.copy(fracturedCount = stats.fracturedCount + 1)
+                if (!wasFractured) {
+                    stats = stats.copy(fracturedCount = stats.fracturedCount + 1)
+                }
                 lastMark = ShelfcymaMark.FRACTURED
             }
             else -> lastMark = ShelfcymaMark.PLAIN
@@ -171,7 +174,8 @@ class ShelfcymaHost {
         rawAmp = a
 
         recomputeTension()
-        fractured = amplitudeMm > FRACTURE_THRESHOLD && amplitudeMm < AMP_MAX
+        val wasFractured = fractured
+        fractured = amplitudeMm > FRACTURE_THRESHOLD
         when {
             clamped -> {
                 degraded = true
@@ -180,7 +184,9 @@ class ShelfcymaHost {
             }
             fractured -> {
                 degraded = true
-                stats = stats.copy(fracturedCount = stats.fracturedCount + 1)
+                if (!wasFractured) {
+                    stats = stats.copy(fracturedCount = stats.fracturedCount + 1)
+                }
                 lastMark = ShelfcymaMark.FRACTURED
             }
             else -> lastMark = ShelfcymaMark.PLAIN

@@ -100,9 +100,11 @@ class ToneWeightHost {
             return "无主导"
         }
         val diff = entry.brightnessShare - entry.woodShare
+        // 临界差 0.10 归均衡；容差带宽远小于相邻判语间隔，避免 FP 抖动把等权候选推入主导档。
+        val eps = 1e-9
         return when {
-            diff > 0.10 -> "音色主导"
-            diff < -0.10 -> "省木主导"
+            diff > 0.10 + eps -> "音色主导"
+            diff < -0.10 - eps -> "省木主导"
             else -> "均衡"
         }
     }

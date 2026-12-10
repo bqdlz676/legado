@@ -85,7 +85,7 @@ class ConcurrentRateLimiter(
                 ConcurrentRecord(clock.nowMillis(),1,concurrentRate.toIntOrNull() ?: 0, 1)
             }
         }
-        if (isNewRecord) return fetchRecord
+        if (isNewRecord) return fetchRecord.copy()
         val waitTime: Long = synchronized(fetchRecord) {
             //并发控制为 次数/毫秒 , 非并发实际为1/毫秒
             val nextTime = fetchRecord.time + fetchRecord.interval.toLong()
@@ -110,7 +110,8 @@ class ConcurrentRateLimiter(
                 waitTime = waitTime
             )
         }
-        return fetchRecord
+        // 返回 admission 时刻的快照副本：频次在共享记录上继续自增，不回写已交出的快照。
+        return fetchRecord.copy()
     }
 
     /**

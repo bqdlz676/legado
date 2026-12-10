@@ -122,8 +122,8 @@ class ShelfprothyrumHost {
             stats = stats.copy(crampedCount = stats.crampedCount + 1)
         }
         lastMark = when {
-            clamped -> ShelfprothyrumMark.CLAMPED
             cramped -> ShelfprothyrumMark.CRAMPED
+            clamped -> ShelfprothyrumMark.CLAMPED
             else -> ShelfprothyrumMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

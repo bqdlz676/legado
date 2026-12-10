@@ -335,10 +335,14 @@ private fun stringRes(id: Int): String = androidx.compose.ui.res.stringResource(
 private data class TextEditTarget(val titleRes: Int, val initial: String?, val apply: (String) -> Unit)
 
 /** 无障碍面板槽位目标；仅 Check 一个分支，与分派穷尽对应。 */
-private enum class A11yPreviewTarget { Check, }
+private enum class A11yPreviewTarget {
+    Check,
+}
 
 /** 权限计划面板槽位目标；仅 Plan 一个分支，与分派穷尽对应。 */
-private enum class PermPlanPreviewTarget { Plan, }
+private enum class PermPlanPreviewTarget {
+    Plan,
+}
 
 /** 搜索域预览面板槽位目标；Recall / Facet 两分，与分派穷尽对应。 */
 private enum class PreviewTarget {

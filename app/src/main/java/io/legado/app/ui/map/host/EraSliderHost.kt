@@ -107,6 +107,7 @@ class EraSliderStore(
     private var state: EraState = EraState.empty()
     private val markerIds: List<String> = markerIds.toList()
     private var lastDispatchMs: Long = 0L
+    private var hasDispatchedDrag: Boolean = false
     private val observers: MutableList<(EraState) -> Unit> = mutableListOf()
     private val sideEffects: MutableList<String> = mutableListOf()
 
@@ -141,6 +142,8 @@ class EraSliderStore(
             )
             EraSliderAction.Release -> {
                 sideEffects.add("release-era-slider")
+                hasDispatchedDrag = false
+                lastDispatchMs = 0L
                 EraState.empty()
             }
         }
@@ -150,10 +153,11 @@ class EraSliderStore(
     /** 拖动落地：防抖窗口内只置拖动标记，不提交年份、不重建 marker 集合；首条拖动无条件落地。 */
     private fun onDrag(year: Int): EraState {
         val now = clock()
-        val firstDrag = lastDispatchMs == 0L
+        val firstDrag = !hasDispatchedDrag
         if (!firstDrag && !EraSliderDebounce.shouldDispatch(lastDispatchMs, now)) {
             return state.copy(dragging = true)
         }
+        hasDispatchedDrag = true
         lastDispatchMs = now
         return state.copy(dragging = true, year = year)
     }

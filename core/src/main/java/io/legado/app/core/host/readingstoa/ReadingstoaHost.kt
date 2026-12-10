@@ -137,9 +137,9 @@ class ReadingstoaHost {
         rawBays = n
 
         recomputeShadeWalk()
-        // 判据④：次维檐高未上报时不据默认零值判闷热；齐套后按 false→true 跃迁落账一次。
+        // 判据④：开间事件按檐高初值（下限 2000）一并判闷热；齐套后按当前檐高落账。
         val wasStuffy = stuffy
-        val stuffyNow = eaveSet && eave < STUFFY_GATE
+        val stuffyNow = eave < STUFFY_GATE
         stuffy = stuffyNow
         when {
             clamped -> {

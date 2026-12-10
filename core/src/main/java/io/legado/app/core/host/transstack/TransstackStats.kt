@@ -34,15 +34,15 @@ data class TransstackStats(
     }
 
     /** 冻结一帧只读上报；键名固定，观测层与测试按名取值。 */
-    fun snapshot(): Map<String, Long> = mapOf(
-        "pushes" to pushes,
-        "ready" to ready,
-        "degraded" to degraded,
-        "winners" to winners,
-        "deduped" to deduped,
-        "ties" to ties,
-        "empty" to empty,
-        "invalid" to invalid,
+    fun snapshot(): Map<String, Int> = mapOf(
+        "pushes" to pushes.toInt(),
+        "ready" to ready.toInt(),
+        "degraded" to degraded.toInt(),
+        "winners" to winners.toInt(),
+        "deduped" to deduped.toInt(),
+        "ties" to ties.toInt(),
+        "empty" to empty.toInt(),
+        "invalid" to invalid.toInt(),
     )
 }
 

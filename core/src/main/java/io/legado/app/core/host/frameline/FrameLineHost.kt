@@ -78,7 +78,9 @@ class FrameLineHost {
 
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: FrameLineEvent): LineResult {
-        stats = stats.copy(eventTotal = stats.eventTotal + 1)
+        if (event !is FrameLineEvent.Reset) {
+            stats = stats.copy(eventTotal = stats.eventTotal + 1)
+        }
         return when (event) {
             is FrameLineEvent.SetPage -> onSetPage(event.pageW, event.pageH, event.inset, event.nowMs)
             is FrameLineEvent.Reset -> onReset()

@@ -134,7 +134,14 @@ object CrossRefBuilder {
         }
 
         // 环引用检测：解析边有向图三色 DFS；环上边保留，不剔除。
-        val cycles = findCycles(resolvedGraph(sortedResolved))
+        val rawCycles = findCycles(resolvedGraph(sortedResolved))
+        // 图节点走归一键，回执路径需回映到展示名（保留已知条目原文形）。
+        val displayByKey = mutableMapOf<String, String>()
+        sortedResolved.forEach { edge ->
+            displayByKey[normalize(edge.source)] = edge.source
+            displayByKey[normalize(edge.target)] = edge.target
+        }
+        val cycles = rawCycles.map { path -> path.map { displayByKey[it] ?: it } }
         cycles.forEach { events += CrossRefEvent.CycleFound(it) }
 
         val orphanCount = countOrphans(known.keys.toList(), sortedResolved, sortedDangling)

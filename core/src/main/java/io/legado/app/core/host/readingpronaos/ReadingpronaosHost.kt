@@ -192,6 +192,9 @@ class ReadingpronaosHost {
             }
             else -> lastMark = PronaosMark.PLAIN
         }
+        if (!idempotent) {
+            stats = stats.copy(successCount = stats.successCount + 1)
+        }
         refreshStage()
         return publish()
     }

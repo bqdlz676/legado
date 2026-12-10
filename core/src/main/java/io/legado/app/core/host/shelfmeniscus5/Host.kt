@@ -121,8 +121,9 @@ class SpanRiseHost {
         spanSet: Boolean,
         riseSet: Boolean,
     ) {
-        val unchanged = next == model
-        if (unchanged && !clamped) {
+        // 幂等口径：数值字段未改写且未钳制即落幂等；派生 flag 不参与等值判定。
+        val unchanged = next.span == model.span && next.rise == model.rise && !clamped
+        if (unchanged) {
             stats.idempotentCount++
             return
         }

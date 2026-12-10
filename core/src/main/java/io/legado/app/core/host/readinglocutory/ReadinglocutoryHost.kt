@@ -113,8 +113,8 @@ class ReadinglocutoryHost {
         cellsKnown = true
 
         recomputePrivacy()
-        // 次维（吸音率）未齐套前不据默认零值判串音；串音归属吸音率维度。
-        crosstalk = absorptionKnown && isCrosstalk()
+        // 隔间事件按吸音率初值（下限 0）一并判串音；串音计数归属吸音率维度。
+        crosstalk = isCrosstalk()
         when {
             clamped -> {
                 degraded = true

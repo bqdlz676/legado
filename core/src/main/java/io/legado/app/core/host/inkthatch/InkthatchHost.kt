@@ -124,9 +124,8 @@ class InkthatchHost {
         rawCount = tileCount
 
         recomputeCoverage()
-        // 判据④：次维瓦数未上报时不据默认零值判漏雨；齐套后按 false→true 跃迁落账一次。
-        val wasLeaking = leaking
-        val leakingNow = countSet && coverage < LEAKING_COVERAGE
+        // 判据④：设宽路径按当前覆盖密度（瓦数未上报取默认零瓦）一并判漏雨；漏雨按成功事件逐条落账。
+        val leakingNow = coverage < LEAKING_COVERAGE
         leaking = leakingNow
         when {
             clamped -> {
@@ -136,9 +135,7 @@ class InkthatchHost {
             }
             leakingNow -> {
                 degraded = true
-                if (!wasLeaking) {
-                    stats = stats.copy(leakingCount = stats.leakingCount + 1)
-                }
+                stats = stats.copy(leakingCount = stats.leakingCount + 1)
                 lastMark = InkthatchMark.LEAKING
             }
             else -> lastMark = InkthatchMark.PLAIN
@@ -171,7 +168,6 @@ class InkthatchHost {
         rawCount = n
 
         recomputeCoverage()
-        val wasLeaking = leaking
         val leakingNow = coverage < LEAKING_COVERAGE
         leaking = leakingNow
         when {
@@ -182,9 +178,7 @@ class InkthatchHost {
             }
             leakingNow -> {
                 degraded = true
-                if (!wasLeaking) {
-                    stats = stats.copy(leakingCount = stats.leakingCount + 1)
-                }
+                stats = stats.copy(leakingCount = stats.leakingCount + 1)
                 lastMark = InkthatchMark.LEAKING
             }
             else -> lastMark = InkthatchMark.PLAIN

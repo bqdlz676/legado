@@ -113,6 +113,7 @@ class ReadingbelvedereHost {
         }
 
         val clamped = h < HEIGHT_MIN || h > HEIGHT_MAX
+        val wasDizzy = height > DIZZY_HEIGHT && ratio > DIZZY_RATIO
         height = h.coerceIn(HEIGHT_MIN, HEIGHT_MAX)
         heightSet = true
         val idempotent = lastRawHeight != null && lastRawRatio != null &&
@@ -128,7 +129,9 @@ class ReadingbelvedereHost {
             }
             isDizzy() -> {
                 degraded = true
-                stats = stats.copy(dizzyCount = stats.dizzyCount + 1)
+                if (!wasDizzy) {
+                    stats = stats.copy(dizzyCount = stats.dizzyCount + 1)
+                }
                 lastMark = ReadingbelvedereMark.DIZZY
             }
             idempotent -> {
@@ -137,9 +140,7 @@ class ReadingbelvedereHost {
             }
             else -> lastMark = ReadingbelvedereMark.PLAIN
         }
-        if (!idempotent) {
-            stats = stats.copy(successCount = stats.successCount + 1)
-        }
+        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }
@@ -158,6 +159,7 @@ class ReadingbelvedereHost {
         }
 
         val clamped = r < RATIO_MIN || r > RATIO_MAX
+        val wasDizzy = height > DIZZY_HEIGHT && ratio > DIZZY_RATIO
         ratio = r.coerceIn(RATIO_MIN, RATIO_MAX)
         val idempotent = lastRawHeight != null && lastRawRatio != null &&
             lastRawHeight == height && lastRawRatio == r
@@ -172,7 +174,9 @@ class ReadingbelvedereHost {
             }
             isDizzy() -> {
                 degraded = true
-                stats = stats.copy(dizzyCount = stats.dizzyCount + 1)
+                if (!wasDizzy) {
+                    stats = stats.copy(dizzyCount = stats.dizzyCount + 1)
+                }
                 lastMark = ReadingbelvedereMark.DIZZY
             }
             idempotent -> {
@@ -181,9 +185,7 @@ class ReadingbelvedereHost {
             }
             else -> lastMark = ReadingbelvedereMark.PLAIN
         }
-        if (!idempotent) {
-            stats = stats.copy(successCount = stats.successCount + 1)
-        }
+        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }

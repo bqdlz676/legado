@@ -132,8 +132,12 @@ class ReadingdiaetaHost {
         rawWindows = n
 
         recomputeLuminance()
-        // 眩光由照度闸门判定：遮阳未设按默认 0 透光参与照度折算后同闸门判定。
-        glare = luminance > GLARE_GATE
+        // 眩光仅在由非眩光转入眩光时计一次；持续眩光或回落不重复累加。
+        val nowGlare = luminance > GLARE_GATE
+        if (nowGlare && !glare) {
+            stats = stats.copy(glareCount = stats.glareCount + 1)
+        }
+        glare = nowGlare
         when {
             clamped -> {
                 degraded = true
@@ -142,7 +146,6 @@ class ReadingdiaetaHost {
             }
             glare -> {
                 degraded = true
-                stats = stats.copy(glareCount = stats.glareCount + 1)
                 lastMark = ReadingdiaetaMark.GLARE
             }
             else -> lastMark = ReadingdiaetaMark.PLAIN
@@ -174,7 +177,11 @@ class ReadingdiaetaHost {
         rawShade = pct
 
         recomputeLuminance()
-        glare = luminance > GLARE_GATE
+        val nowGlare = luminance > GLARE_GATE
+        if (nowGlare && !glare) {
+            stats = stats.copy(glareCount = stats.glareCount + 1)
+        }
+        glare = nowGlare
         when {
             clamped -> {
                 degraded = true
@@ -183,7 +190,6 @@ class ReadingdiaetaHost {
             }
             glare -> {
                 degraded = true
-                stats = stats.copy(glareCount = stats.glareCount + 1)
                 lastMark = ReadingdiaetaMark.GLARE
             }
             else -> lastMark = ReadingdiaetaMark.PLAIN

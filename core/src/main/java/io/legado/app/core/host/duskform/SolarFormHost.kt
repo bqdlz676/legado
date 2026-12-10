@@ -97,7 +97,8 @@ class SolarFormHost {
     /** 昼长推算：无高于地平线样本记 0；全部高于地平线按极昼取满一日；否则取首末跨度。 */
     private fun dayLengthOf(above: List<SolarSample>, validCount: Int): Int {
         if (above.isEmpty()) return 0
-        if (above.size == validCount) return DAY_MINUTES
+        // 极昼按多条样本全部高于地平线判定；单点采样不构成极昼，昼长记 0。
+        if (above.size == validCount && validCount > 1) return DAY_MINUTES
         return above.maxOf { it.minute } - above.minOf { it.minute }
     }
 

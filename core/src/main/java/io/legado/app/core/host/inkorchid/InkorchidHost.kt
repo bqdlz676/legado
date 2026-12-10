@@ -167,8 +167,8 @@ class InkorchidHost {
 
         val clamped = m < MOIST_MIN || m > MOIST_MAX
         val moist = m.coerceIn(MOIST_MIN, MOIST_MAX)
-        // 判据⑤：归一后规格完全相同才幂等；墨润缺省为零，与初始零值同值即幂等。
-        if (leafSet && moist == inkMoisture && leafWidthMm == this.leafWidthMm) {
+        // 判据⑤：归一后规格完全相同才幂等；本维未上报过不撞默认零值判幂等。
+        if (leafSet && moistureSet && moist == inkMoisture && leafWidthMm == this.leafWidthMm) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InkorchidMark.IDEMPOTENT
             return publish()

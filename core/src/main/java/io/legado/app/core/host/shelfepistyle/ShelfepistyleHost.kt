@@ -158,9 +158,8 @@ class ShelfepistyleHost {
         if (stage == ShelfepistyleStage.Failed) {
             return reject()
         }
-        // 判据⑦：未设柱数时柱径上报被拒，快照保持 Empty。
+        // 判据⑦：未设柱数时柱径上报被拒；reject 不回退已落定的阶段。
         if (!columnsKnown) {
-            stage = ShelfepistyleStage.Empty
             return reject()
         }
 
@@ -196,9 +195,8 @@ class ShelfepistyleHost {
         if (stage == ShelfepistyleStage.Failed) {
             return reject()
         }
-        // 判据⑦：未设柱径前楣高上报被拒，快照保持 Empty。
+        // 判据⑦：未设柱径前楣高上报被拒；reject 不回退已落定的阶段。
         if (!columnsKnown || !diameterKnown) {
-            stage = ShelfepistyleStage.Empty
             return reject()
         }
 

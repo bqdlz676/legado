@@ -78,16 +78,23 @@ object HighlightMergePlanner {
         )
 
         // 先按 (章, 色) 分组：同章同色才进入同一贪心成段；异色 / 跨章穿插不打断同组归并。
-        // 组序按原始输入首次出现序（LinkedHashMap 保序），组内再起下标 → 止下标 → 标识定序。
+        // 组序取确定性口径：色档优先级降序（取 [HighlightMark.priority]），同色再按章节升序；
+        // 不依赖输入原序或 hash 遍历序，任意排列输入产出逐字段一致。组内再起下标 → 止下标 → 标识定序。
         val groups = LinkedHashMap<Pair<Int, String>, MutableList<HighlightSpanInterval>>()
         for (interval in intervals) {
             val key = interval.chapterIndex to interval.colorToken
             groups.getOrPut(key) { mutableListOf() } += interval
         }
+        val orderedGroups = groups.entries.sortedWith(
+            compareBy(
+                { -colorRank(it.key.second) },
+                { it.key.first },
+            ),
+        )
 
         val segments = mutableListOf<HighlightMergedSegment>()
 
-        for (group in groups.values) {
+        for (group in orderedGroups.map { it.value }) {
             val orderedGroup = group.sortedWith(compareBy({ it.start }, { it.end }, { it.id }))
             val buffer = mutableListOf<HighlightSpanInterval>()
 
@@ -127,6 +134,10 @@ object HighlightMergePlanner {
 
     /** 当前缓冲段的止下标 = 段内最大止下标；重叠并入后段终点随之后延。 */
     private fun segmentEnd(buffer: List<HighlightSpanInterval>): Int = buffer.maxOf { it.end }
+
+    /** 色档优先级：冻结五档取 [HighlightMark.priority]；未登记 token 落最低序，不就近兜底。 */
+    private fun colorRank(token: String): Int =
+        HighlightMark.fromColorToken(token)?.priority ?: 0
 
     /** 段内归集：章节与起止取段内极值，色档取段内统一值；原始标识逐条保留，不丢条目。 */
     private fun buildSegment(buffer: List<HighlightSpanInterval>): HighlightMergedSegment =

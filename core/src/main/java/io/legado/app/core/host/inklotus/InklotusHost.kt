@@ -160,8 +160,8 @@ class InklotusHost {
 
         val clamped = v < LIGHTNESS_MIN || v > LIGHTNESS_MAX
         val lightness = v.coerceIn(LIGHTNESS_MIN, LIGHTNESS_MAX)
-        // 判据⑤：归一后规格完全相同才幂等。
-        if (layersSet && lightness == inkLightness && petalLayers == this.petalLayers) {
+        // 判据⑤：归一后规格完全相同才幂等；本维未上报过不撞默认值判幂等。
+        if (layersSet && lightnessSet && lightness == inkLightness && petalLayers == this.petalLayers) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InklotusMark.IDEMPOTENT
             return publish()

@@ -218,10 +218,9 @@ class MapBannerHost {
         if (stage == BannerStage.Failed) {
             return
         }
-        // 判据⑥：Empty 只表示尚无被接受事件；已交互后出现 filtered/clamped/overwrite 即落 Degraded，
-        // 空态判定不得抢占降级判定。
+        // 判据⑥：旗标清单为空时 Empty 优先于 degraded；有旗标后出现 filtered/clamped/overwrite 落 Degraded。
         stage = when {
-            !interacted -> BannerStage.Empty
+            banners.isEmpty() -> BannerStage.Empty
             degraded -> BannerStage.Degraded
             else -> BannerStage.Ready
         }

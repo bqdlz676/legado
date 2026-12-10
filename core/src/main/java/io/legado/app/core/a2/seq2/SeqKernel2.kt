@@ -52,7 +52,17 @@ object SeqKernel2 {
         }
         val valid = entries.filter { it.mark != SeqMark2.INVALID }
 
+        val resets = ArrayList<Int>()
+        for (i in 1 until numbers.size) {
+            val prev = numbers[i - 1]
+            val cur = numbers[i]
+            if (prev >= 0 && cur >= 0 && cur < prev) resets.add(i)
+        }
+        val resetPositions = resets.toSet()
+
+        // 重号分组剔除回落重启位置：重启后的同号不与段首旧号配成重号。
         val duplicates = valid
+            .filterNot { it.ordinal in resetPositions }
             .groupBy { it.index }
             .filterValues { it.size > 1 }
             .mapValues { group -> group.value.map { it.ordinal } }
@@ -63,13 +73,6 @@ object SeqKernel2 {
             val before = distinct[k - 1]
             val after = distinct[k]
             if (after - before > 1) gaps.add(LongRange(before + 1, after - 1))
-        }
-
-        val resets = ArrayList<Int>()
-        for (i in 1 until numbers.size) {
-            val prev = numbers[i - 1]
-            val cur = numbers[i]
-            if (prev >= 0 && cur >= 0 && cur < prev) resets.add(i)
         }
 
         val mark = when {

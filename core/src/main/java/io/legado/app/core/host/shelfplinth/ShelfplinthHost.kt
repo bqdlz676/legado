@@ -160,8 +160,8 @@ class ShelfplinthHost {
 
         val clamped = mm < GAP_MIN || mm > GAP_MAX
         val gap = mm.coerceIn(GAP_MIN, GAP_MAX)
-        // 判据⑤：归一后规格完全相同才幂等。
-        if (heightSet && gapSet && gap == wallGapMm && plinthHeightMm == this.plinthHeightMm) {
+        // 判据⑤：归一后与当前规格相同即幂等；归一撞初始默认值的首条钳制早退不计 clamp。
+        if (heightSet && gap == wallGapMm) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ShelfplinthMark.IDEMPOTENT
             return publish()

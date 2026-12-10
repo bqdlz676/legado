@@ -151,8 +151,9 @@ class Readingpergula2Host {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
+        // 下坠标记归属间数维度：帆布合规事件只回写自身处置，不覆盖上一条间数的 SAGGING 留痕；
+        // 下坠状态仍由 state.sagging 与 degraded 粘性保持。
         lastMark = when {
-            saggingOf() -> Readingpergula2Mark.SAGGING
             clamped -> Readingpergula2Mark.CLAMPED
             else -> Readingpergula2Mark.PLAIN
         }
