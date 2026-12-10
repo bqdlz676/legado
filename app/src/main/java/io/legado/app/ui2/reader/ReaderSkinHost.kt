@@ -95,6 +95,24 @@ fun ReaderSkinHost(
     val pageCountState = remember { mutableStateOf(0) }
     val pagesState = remember { mutableStateOf<List<PagedPage>>(emptyList()) }
 
+    // 落页：本地页序 ±1 夹取后回写页首偏移，再把页角交回宿主老翻页入口。
+    // 边界（首 / 末页）本地不越界；是否跨章由老皮 `keyPage` 裁决。
+    fun commitTurn(dir: TurnDir) {
+        val pageCount = pagesState.value.size
+        if (pageCount == 0) {
+            onTurn(cornerOf(dir))
+            return
+        }
+        val delta = if (dir == TurnDir.NEXT) 1 else -1
+        val current = pageState.value.coerceIn(0, pageCount - 1)
+        val next = (current + delta).coerceIn(0, pageCount - 1)
+        pageState.value = next
+        pagesState.value.getOrNull(next)?.let {
+            ReaderSkinBridge.persistProgress(it.start)
+        }
+        onTurn(cornerOf(dir))
+    }
+
     val activeSpec = ReaderSkinBridge.activeSkin
     SkinProvider(skin = activeSpec) {
         val spec = LocalSkin.current
@@ -295,25 +313,6 @@ fun ReaderSkinHost(
         }
     }
 
-    /**
-     * 落页：本地页序 ±1 夹取后回写页首偏移，再把页角交回宿主老翻页入口。
-     * 边界（首 / 末页）本地不越界；是否跨章由老皮 `keyPage` 裁决。
-     */
-    fun commitTurn(dir: TurnDir) {
-        val pageCount = pagesState.value.size
-        if (pageCount == 0) {
-            onTurn(cornerOf(dir))
-            return
-        }
-        val delta = if (dir == TurnDir.NEXT) 1 else -1
-        val current = pageState.value.coerceIn(0, pageCount - 1)
-        val next = (current + delta).coerceIn(0, pageCount - 1)
-        pageState.value = next
-        pagesState.value.getOrNull(next)?.let {
-            ReaderSkinBridge.persistProgress(it.start)
-        }
-        onTurn(cornerOf(dir))
-    }
 }
 
 /** 方向 → 页角：NEXT 右上，PREV 左上。 */
