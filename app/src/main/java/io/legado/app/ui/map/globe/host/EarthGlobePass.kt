@@ -151,6 +151,11 @@ internal fun EarthGlobePass(
         }
     }
 
+    // 道相图元（N-020）：回归线 / 直射点 / 五方锚点 / 物候线并入本 pass 既有画线通道。
+    // 放在地名标签之前、城池光针之后：线压在球面上，标签仍压在最上层，不打乱既有层级。
+    // cosmo 为 null 时内部直接 return，一行不画（零残留，切回地相一像素不差）。
+    CosmoLayerMount.draw(this, proj, snapshot)
+
     // 地名标签：分级淡出，都城恒显（切片 19）。
     snapshot.visibleLabels.forEach { (place, fade) ->
         val p = proj.project(Geo.direction(place.lat, place.lng))

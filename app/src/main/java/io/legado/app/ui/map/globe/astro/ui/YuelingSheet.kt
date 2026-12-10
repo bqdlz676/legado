@@ -116,7 +116,8 @@ fun YuelingSheet(
             }
         }
 
-        Spacer(Modifier.height(4.dp))
+        // 8dp 是规格间距下限（切片-27 §4.7.7），4dp 会压掉行间呼吸，这里拉回下限。
+        Spacer(Modifier.height(8.dp))
 
         // 关闭入口：只回传意图，不触碰选中态与相机（体例对齐 SkySheet）。
         Row(
@@ -171,7 +172,8 @@ private fun StarRow(yue: Yueling.Yueling?) {
 /** 单列星象：标签 tertiary 14sp，值 primary 14sp；字号不低于 14sp（§4.7.6）。 */
 @Composable
 private fun StarColumn(label: String, value: String, modifier: Modifier = Modifier) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    // 标签与值之间 8dp：既守住规格间距下限，也让两列在 14sp 下不粘成一段。
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         BasicText(
             text = label,
             style = TextStyle(
@@ -204,7 +206,8 @@ private fun BodyRow(label: String, value: String) {
                 fontFamily = FontFamily.Serif,
             ),
         )
-        Spacer(Modifier.width(6.dp))
+        // 标签与值间距取 8dp 下限：6dp 在 14sp 下会让「日在营室」与值挤在一起。
+        Spacer(Modifier.width(8.dp))
         BasicText(
             text = value,
             style = TextStyle(
