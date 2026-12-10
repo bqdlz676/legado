@@ -113,6 +113,27 @@ fun ExploreScreenHost(
                 }
             },
             onTopicClick = { topic -> topicDetail = topic },
+            onTagClick = { tag ->
+                // D21 六标签卡只做跳转入口（索引:223）：五张接既有 Activity，名物卡暂无独立页，
+                // 先给可读提示而不是留死键；D16 详情页落地后在此换真跳转。
+                val target = when (tag) {
+                    ExploreTag.Map -> io.legado.app.ui.main.PlaceMapActivity::class.java
+                    ExploreTag.World -> io.legado.app.ui.map.globe.host.GlobeActivity::class.java
+                    ExploreTag.Marx -> io.legado.app.ui.tool.marx.MarxActivity::class.java
+                    ExploreTag.Cpc -> io.legado.app.ui.tool.cpc.CpcActivity::class.java
+                    ExploreTag.Battle -> ReplayActivity::class.java
+                    ExploreTag.Artifact -> null
+                }
+                if (target == null) {
+                    context.toastOnUi("名物索引整编中，稍后开放")
+                } else {
+                    runCatching { context.startActivity(android.content.Intent(context, target)) }
+                        .onFailure {
+                            AppLog.put("发现页标签打开失败：$tag", it)
+                            context.toastOnUi("这个入口暂时打不开，稍后再试")
+                        }
+                }
+            },
         )
 
         topicDetail?.let { detail ->
