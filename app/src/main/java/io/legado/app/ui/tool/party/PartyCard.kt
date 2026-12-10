@@ -71,9 +71,10 @@ fun PartyTopicCard(
         state = state,
         modifier = modifier
             // 1px 朱砂边框：基座默认 0 stroke，本卡属规格原文指定边框变体，在外壳层补边线；shape 复用基座圆角 token。
+            // 色值取 PartySpecs.cpcBorderColor（转发 CardTokens.cinnabar），宽度取 PartySpecs.borderWidth，D19 单源。
             .border(
                 PartySpecs.borderWidth,
-                CardTokens.cinnabar,
+                PartySpecs.cpcBorderColor,
                 RoundedCornerShape(PartySpecs.cardRadius),
             ),
     ) {

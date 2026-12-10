@@ -1,5 +1,6 @@
 package io.legado.app.ui.tool.party
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -22,6 +23,16 @@ object PartySpecs {
      * 基座 [CardTokens.cardBorderWidth] 为 0（默认卡 0 边框），本变体属原文指定边框例外，由卡片内容层自补。
      */
     val borderWidth: Dp = 1.dp
+
+    /**
+     * 党史卡边框色：朱砂 0xFFC23B2E 本体在 [CardTokens.cinnabar]（卡域单源），本处只转发。
+     * 为什么不把色值搬进本对象：`ui/tool/party` 依赖 `ui/card`，若把卡域色搬下来，
+     * `ui/card` 反过来要依赖工具模块，依赖方向就倒挂了。故色值只能转发、不能新建。
+     */
+    val cpcBorderColor: Color = CardTokens.cinnabar
+
+    /** 马克思卡边框色：暖金 0xFFD4A54A 本体在 [CardTokens.warmGold]，同上只转发不新建。 */
+    val marxBorderColor: Color = CardTokens.warmGold
 
     /** 卡片圆角：与基座卡片圆角 16dp 同值，直接转发 [CardTokens.cardRadius]，不另造 dp。 */
     val cardRadius: Dp = CardTokens.cardRadius
