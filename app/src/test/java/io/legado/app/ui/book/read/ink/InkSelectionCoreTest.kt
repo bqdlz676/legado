@@ -121,7 +121,9 @@ class InkSelectionCoreTest {
         val next = InkSelectionCore.dragStart(slots(text), text, initial, 2)
         requireNotNull(next)
         assertEquals(2, next.start.offset)
-        assertEquals(5, next.end.offset)
+        // 起点跟随、终点不动：snap(hit=5) 得 [5,6)，拖起点到 2 后为 [2,6)（摘录 "cdef"），
+        // 故 end 的开区间右端是 6。原值 5 是旧「末字含端」漂移口径的残留。
+        assertEquals(6, next.end.offset)
         assertFalse(next.flipped)
     }
 
