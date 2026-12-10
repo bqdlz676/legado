@@ -131,14 +131,16 @@ class InkSelectionChainTest {
             selectParagraph = false,
         )
         requireNotNull(raw)
-        // 核心件现状（漂移）：end 落在末字下标（含端），length 因此少 1（此处 0），摘录却按不含端取
-        assertEquals(5, raw.end.offset)
-        assertEquals(0, raw.length)
+        // 口径依据：《行为规格-选中段来源.md》§3 —— 选区 [start, end) 不含端，
+        // InkSelectionModel.length = end - start。核心件本版 end 已是末字后一位（开区间右端），
+        // 单字选区 length=1、摘录 "时"；toExclusive 只夹取，end 保持 6；toInclusive 回到含端末字 5。
+        assertEquals(6, raw.end.offset)
+        assertEquals(1, raw.length)
         assertEquals("时", raw.selectedText)
         val exclusive = InkSelectionSource.toExclusive(raw, stream.bodyText)
         assertEquals(6, exclusive.end.offset)
         assertEquals(exclusive.end.offset - exclusive.start.offset, exclusive.selectedText.length)
-        // 再转回核心件入参，端回到末字下标
+        // 再转回核心件含端入参，端回到末字下标 5
         assertEquals(5, InkSelectionSource.toInclusive(exclusive).end.offset)
     }
 
