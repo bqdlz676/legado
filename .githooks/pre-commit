@@ -1,0 +1,9 @@
+#!/bin/sh
+# 提交前钩子：只对本次暂存区的 .kt 文件跑形态预检。
+# 为什么只跑暂存区：全仓扫一遍要几秒到十几秒，钩子必须快到让人不绕过它；
+# 而且别人的半成品不在我的暂存区里，不该拦我的提交。
+# 启用方式（每人一次）：git config core.hooksPath .githooks
+set -e
+files=$(git diff --cached --name-only --diff-filter=ACM | grep '\.kt$' || true)
+[ -z "$files" ] && exit 0
+python3 data_scripts/check-precommit-rules.py $files
