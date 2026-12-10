@@ -1,5 +1,7 @@
 package io.legado.app.ui.components
 
+import io.legado.app.core.host.SheetHostContract
+
 /**
  * 落文组件库 · 纯数值调色板（平台无关层）
  *
@@ -58,27 +60,11 @@ object ComponentPalette {
      */
     const val STONE_BLUE: Long = 0xFF3A6B66
 
-    // ─────────────────────────── 派生档位增补色（12 色主 token 之外，交互档位半透明覆盖） ───────────────────────────
-
-    /** 暖金悬浮阴影 rgba(212,165,74,.45)：卡片 Hover 态投影加深档；常态默认档见 [COLOR_GLOW]。 */
-    const val SHADOW_GOLD_HOVER: Long = 0x73D4A54A
-
-    /** 朱砂按下阴影 rgba(194,59,46,.30)：卡片 Pressed 态投影，朱砂反馈按下而非悬停。 */
-    const val SHADOW_ACCENT_PRESSED: Long = 0x4DC23B2E
-
-    /** 骨架灰 rgba(155,150,135,.15)：云灰 15% 透纸白，Loading 占位块底色，不铺实灰破坏纸感。 */
-    const val SKELETON_SHADE: Long = 0x269B9687
-
     /** 12 色主 token 清单（供自检遍历，顺序即规格顺序） */
     val mainTokens: List<Long> = listOf(
         BG_PAGE, BG_SURFACE, BG_OVERLAY,
         TEXT_PRIMARY, TEXT_SECONDARY, TEXT_TERTIARY, TEXT_ACCENT,
         BRAND_GOLD, BRAND_COPPER, COLOR_LINK, COLOR_DIVIDER, COLOR_GLOW,
-    )
-
-    /** 派生档位增补色清单（供自检遍历；与主 token 逐值对账，不得与主 token 撞值） */
-    val auxTokens: List<Long> = listOf(
-        SHADOW_GOLD_HOVER, SHADOW_ACCENT_PRESSED, SKELETON_SHADE,
     )
 
     // ─────────────────────────── 墨触覆盖透明度 ───────────────────────────
@@ -145,14 +131,17 @@ object ComponentPalette {
     /** 低段 30% */
     const val SHEET_DETENT_LOW: Float = 0.30f
 
-    /** 中段 60%（人物详情 / 气泡详情默认） */
-    const val SHEET_DETENT_MID: Float = 0.60f
+    /** 中段 60%（人物详情 / 气泡详情默认）；单一源 core [SheetHostContract.Contract.MAX_HEIGHT_FRACTION] */
+    const val SHEET_DETENT_MID: Float = SheetHostContract.Contract.MAX_HEIGHT_FRACTION
 
     /** 高段 90% */
     const val SHEET_DETENT_HIGH: Float = 0.90f
 
-    /** 拖拽超过该比例且速度向下时关闭，否则回弹到最近分段 */
-    const val SHEET_DISMISS_THRESHOLD: Float = 0.12f
+    /**
+     * 低段超调量：`fraction < SHEET_DETENT_LOW - SHEET_LOW_OVERSHOOT` 视为关闭；
+     * 与 core `Contract.DISMISS_THRESHOLD=0.15f`（半屏关闭阈值）语义不同，禁混用。
+     */
+    const val SHEET_LOW_OVERSHOOT: Float = 0.12f
 
     val sheetDetents: List<Float> = listOf(SHEET_DETENT_LOW, SHEET_DETENT_MID, SHEET_DETENT_HIGH)
 
@@ -183,46 +172,6 @@ object ComponentPalette {
     /** 气泡尖角宽 / 高 */
     const val BUBBLE_ARROW_WIDTH_DP: Int = 12
     const val BUBBLE_ARROW_HEIGHT_DP: Int = 8
-
-    // ─────────────────────────── 圆角阶梯（dp，全站统一） ───────────────────────────
-
-    /** 全圆角 pill 50dp：按钮 / 标签 / 圆点 / 胶囊惯例（RoundedCornerShape(50) 全圆角）。 */
-    const val PILL_RADIUS_DP: Int = 50
-
-    /** 缩略图 / 骨架条圆角 6dp：封面缩略、骨架占位条等小尺寸媒介圆角。 */
-    const val THUMB_RADIUS_DP: Int = 6
-
-    /** 标签 / 角标圆角 10dp：书名标签、角标胶囊等中等小圆角。 */
-    const val TAG_RADIUS_DP: Int = 10
-
-    /** Toast / 气泡圆角 14dp：轻提示条与弹层气泡外形圆角。 */
-    const val TOAST_RADIUS_DP: Int = 14
-
-    /** 细标签 / 小卡圆角 4dp：搜索命中小卡、细标签等最小圆角档。 */
-    const val CHIP_RADIUS_DP: Int = 4
-
-    /** 卡片 / 气泡描边宽 1dp：1px 细线边框。 */
-    const val BORDER_WIDTH_DP: Int = 1
-
-    // ─────────────────────────── 间距阶梯（dp，全站统一） ───────────────────────────
-
-    /** 紧凑内距 2dp：分隔线上下距 / 紧凑内距。 */
-    const val SPACE_XS_DP: Int = 2
-
-    /** 小间隙 4dp：标签内距 / 小间隙。 */
-    const val SPACE_SM_DP: Int = 4
-
-    /** 标准行内间隙 8dp：行内标准间距 / 气泡内距。 */
-    const val SPACE_MD_DP: Int = 8
-
-    /** 卡片 / 段落间隙 12dp：卡片间隔 / 段落间隙。 */
-    const val SPACE_LG_DP: Int = 12
-
-    /** 区块内边距 16dp：卡片内边距 / 区块间隙。 */
-    const val SPACE_XL_DP: Int = 16
-
-    /** 大区块间隙 24dp：大块内容上下 / 左右间隔。 */
-    const val SPACE_2XL_DP: Int = 24
 
     /** 性能红线：单帧预算 16ms（60fps 不掉帧） */
     const val FRAME_BUDGET_MS: Long = 16L

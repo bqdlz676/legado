@@ -8,25 +8,25 @@
     android:viewportHeight="24">
   <group android:rotation="-15" android:pivotX="10" android:pivotY="14">
     <path
-        android:strokeColor="@color/ink_brand_copper"
+        android:strokeColor="#8B6914"
         android:strokeWidth="1.5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:pathData="M6,10 H14 V18 H6 Z" />
     <path
-        android:strokeColor="@color/ink_brand_copper"
+        android:strokeColor="#8B6914"
         android:strokeWidth="1.5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:pathData="M9,14 m-0.6,0 a0.6,0.6 0 1,0 1.2,0 a0.6,0.6 0 1,0 -1.2,0" />
     <path
-        android:strokeColor="@color/ink_brand_copper"
+        android:strokeColor="#8B6914"
         android:strokeWidth="1.5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:pathData="M11,14 m-0.6,0 a0.6,0.6 0 1,0 1.2,0 a0.6,0.6 0 1,0 -1.2,0" />
     <path
-        android:strokeColor="@color/ink_brand_copper"
+        android:strokeColor="#8B6914"
         android:strokeWidth="1.5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"

@@ -5,7 +5,6 @@ import io.legado.app.ui.config.backuptool.BackupToolRoute
 import io.legado.app.ui.config.configPreferenceMatches
 import io.legado.app.ui.config.diag.DiagnosticPanelRoute
 import io.legado.app.ui.config.readercore.ReaderCorePanelRoute
-import io.legado.app.ui.config.readaloud.ReadAloudPanelRoute
 
 /**
  * B3 设置页 · 行模型（纯 JVM，零 Android / Compose 依赖，便于单测断言结构）。
@@ -91,20 +90,6 @@ data class B3DiagPanelRow(
     val onClick: () -> Unit,
 ) : B3Row
 
-/**
- * 朗读面板导航行：点击打开 [ReadAloudPanelRoute] 对应的朗读 Host 面板。
- *
- * @param route 面板路由（稳定 id / 标题 / 摘要 / 别名由枚举持有）；注册点断言与面板分发共用。
- * @param onClick 打开面板回调；由设置页宿主挂起 [io.legado.app.ui.config.readaloud.ReadAloudPanelHost]。
- */
-data class B3ReadAloudRow(
-    val route: ReadAloudPanelRoute,
-    val title: String,
-    val summary: String? = null,
-    val keywords: List<String> = emptyList(),
-    val onClick: () -> Unit,
-) : B3Row
-
 /** 只读说明行：不可点，用于同步内容 / 冲突口径 / 预留行位等静态说明。 */
 data class B3InfoRow(
     val title: String,
@@ -128,7 +113,6 @@ fun B3Row.matchesB3Query(query: String): Boolean = when (this) {
     is B3PanelRow -> configPreferenceMatches(query, title, summary, keywords)
     is B3BackupToolRow -> configPreferenceMatches(query, title, summary, keywords)
     is B3DiagPanelRow -> configPreferenceMatches(query, title, summary, keywords)
-    is B3ReadAloudRow -> configPreferenceMatches(query, title, summary, keywords)
     is B3InfoRow -> configPreferenceMatches(query, title, summary, keywords)
 }
 
@@ -188,8 +172,7 @@ fun fallbackB3String(raw: Any?, def: String?): String? =
 const val B3_PRESS_MOTION: String = "PRESS"
 
 // ────────────────────────────────────────────────────────────────────────────
-// R6/R7/R8 音效镜像行：D27 后端落地后，本行升级为可点三态行；页面仍不持有第二份开关布尔，
-// 三态状态源唯一在音效面板 / 阅读底栏同源位。
+// R6/R7/R8 音效镜像行：D27 后端落地前只留只读说明位，页面不持有第二份开关布尔。
 // ────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -205,45 +188,6 @@ val b3SoundMirrorRow: B3SoundMirrorRow = B3SoundMirrorRow(
     readOnly = false,
     keywords = listOf("sound", "音效", "声音", "InkSoundPool"),
 )
-
-// ────────────────────────────────────────────────────────────────────────────
-// 设置内返回栈层级：面板层 → 分组列表层 → 壳层（主壳 BackHandler 收口）。
-// ────────────────────────────────────────────────────────────────────────────
-
-/** 设置内返回层级。 */
-enum class B3PanelBackLevel {
-    /** 面板层：宿主弹层打开中；返回先关面板槽位。 */
-    PANEL,
-
-    /** 分组列表层：面板已全部关闭，回到设置分组列表。 */
-    GROUP_LIST,
-
-    /** 壳层：分组列表再返回交主壳 BackHandler 收口，面板层不直接退壳。 */
-    SHELL,
-}
-
-/**
- * 设置面板返回栈纯决策（无 Compose / Android 依赖，单测可直接断言）。
- *
- * 口径：一次返回只关当前最上层面板槽位；面板全部关闭后回落 [B3PanelBackLevel.GROUP_LIST]；
- * 分组列表层再返回交主壳 [io.legado.app.ui.main.shell.ShellNavigation] 收口，本对象
- * 不把层级直接跳到 [B3PanelBackLevel.SHELL]。
- */
-object B3PanelBackStack {
-
-    /** 当前层级：仍有打开的面板槽位 → [B3PanelBackLevel.PANEL]；无面板 → [B3PanelBackLevel.GROUP_LIST]。 */
-    fun level(openSlots: Collection<String>): B3PanelBackLevel =
-        if (openSlots.isNotEmpty()) B3PanelBackLevel.PANEL else B3PanelBackLevel.GROUP_LIST
-
-    /**
-     * 关闭指定面板槽位后返回剩余层级；槽位本就为空（已在分组列表层）时保持 GROUP_LIST。
-     */
-    fun pop(openSlots: Set<String>, slot: String): B3PanelBackLevel =
-        level(openSlots - slot)
-
-    /** 分组列表层再返回后的下一层级：壳层（退壳判定归主壳，面板层不越权）。 */
-    fun nextAfterGroupList(): B3PanelBackLevel = B3PanelBackLevel.SHELL
-}
 
 // ────────────────────────────────────────────────────────────────────────────
 // R9 WebDAV 测试连接结果文案（纯映射，动作侧只回 Boolean，文案收口在本函数）。

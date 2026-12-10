@@ -9,21 +9,21 @@
   <path
       android:pathData="M12,4 L12,17"
       android:strokeWidth="1.5"
-      android:strokeColor="@color/ink_brand_copper"
+      android:strokeColor="#8B6914"
       android:strokeLineCap="round"
       android:strokeLineJoin="round" />
   <!-- 上端横线（护手）x=8→16 y=4 -->
   <path
       android:pathData="M8,4 L16,4"
       android:strokeWidth="1.5"
-      android:strokeColor="@color/ink_brand_copper"
+      android:strokeColor="#8B6914"
       android:strokeLineCap="round"
       android:strokeLineJoin="round" />
   <!-- 下端尖三角 M8,17 L12,22 L16,17 -->
   <path
       android:pathData="M8,17 L12,22 L16,17"
       android:strokeWidth="1.5"
-      android:strokeColor="@color/ink_brand_copper"
+      android:strokeColor="#8B6914"
       android:strokeLineCap="round"
       android:strokeLineJoin="round" />
 </vector>

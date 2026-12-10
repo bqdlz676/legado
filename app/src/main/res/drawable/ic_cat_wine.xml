@@ -9,28 +9,28 @@
   <path
       android:pathData="M10,12 C7,14 7,17.5 12,20 C17,17.5 17,14 14,12"
       android:strokeWidth="1.5"
-      android:strokeColor="@color/ink_brand_copper"
+      android:strokeColor="#8B6914"
       android:strokeLineCap="round"
       android:strokeLineJoin="round" />
   <!-- 上部窄颈：左竖线 x=10 y=7→12 -->
   <path
       android:pathData="M10,7 L10,12"
       android:strokeWidth="1.5"
-      android:strokeColor="@color/ink_brand_copper"
+      android:strokeColor="#8B6914"
       android:strokeLineCap="round"
       android:strokeLineJoin="round" />
   <!-- 上部窄颈：右竖线 x=14 y=7→12 -->
   <path
       android:pathData="M14,7 L14,12"
       android:strokeWidth="1.5"
-      android:strokeColor="@color/ink_brand_copper"
+      android:strokeColor="#8B6914"
       android:strokeLineCap="round"
       android:strokeLineJoin="round" />
   <!-- 口部小弧：x=9→15 y=5 -->
   <path
       android:pathData="M9,5 Q12,6.2 15,5"
       android:strokeWidth="1.5"
-      android:strokeColor="@color/ink_brand_copper"
+      android:strokeColor="#8B6914"
       android:strokeLineCap="round"
       android:strokeLineJoin="round" />
 </vector>

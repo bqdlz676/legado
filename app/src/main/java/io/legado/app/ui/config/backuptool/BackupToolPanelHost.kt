@@ -1,6 +1,5 @@
 package io.legado.app.ui.config.backuptool
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -45,9 +44,6 @@ import io.legado.app.ui.config.backuptool.bridge.ImportQueueBridge
  */
 @Composable
 fun BackupToolPanelHost(route: BackupToolRoute, onBack: () -> Unit) {
-    // 系统返回键：先关面板槽位（onBack 由设置页宿主清槽位），回到分组列表；
-    // 分组列表层再返回交主壳 BackHandler 收口，面板不直接退壳。
-    BackHandler { onBack() }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -68,13 +64,6 @@ fun BackupToolPanelHost(route: BackupToolRoute, onBack: () -> Unit) {
             BackupToolRoute.EXPORT_RANGE -> ExportRangePanel()
             BackupToolRoute.IMPORT_QUEUE -> ImportQueuePanel()
         }
-        Spacer(Modifier.height(16.dp))
-        InkButton(
-            text = "返回",
-            onClick = onBack,
-            modifier = Modifier.fillMaxWidth(),
-            variant = InkButtonVariant.GHOST,
-        )
     }
 }
 
@@ -251,10 +240,10 @@ private fun selectStageLabel(stage: SelectStage): String = when (stage) {
 @Composable
 private fun LedgerRow(label: String, value: String, accent: Boolean = false) {
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-        BasicText(label, TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp))
+        BasicText(label, style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp))
         BasicText(
             value,
-            TextStyle(
+            style = TextStyle(
                 color = if (accent) ComponentTokens.brandCopper else ComponentTokens.textPrimary,
                 fontSize = 15.sp,
             ),

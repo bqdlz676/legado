@@ -18,16 +18,12 @@ import io.legado.app.ui.card.SettingRowCard
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.config.backuptool.BackupToolPanelHost
 import io.legado.app.ui.config.backuptool.BackupToolRoute
-import io.legado.app.ui.config.candlelight.CandlelightPanelHost
 import io.legado.app.ui.config.diag.DiagnosticPanelHost
 import io.legado.app.ui.config.diag.DiagnosticPanelRoute
 import io.legado.app.ui.config.inspector.ContrastCheckSheet
 import io.legado.app.ui.config.inspector.DimmaskPreviewSheet
 import io.legado.app.ui.config.inspector.FontsizeLadderSheet
-import io.legado.app.ui.config.readaloud.ReadAloudPanelHost
-import io.legado.app.ui.config.readaloud.ReadAloudPanelRoute
 import io.legado.app.ui.config.readercore.ReaderCorePanelHost
-import io.legado.app.ui.config.sound.SoundPanelHost
 import io.legado.app.ui.config.readercore.ReaderCorePanelRoute
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.contract.ComponentVisualState
@@ -74,10 +70,6 @@ fun B3SettingScreen(
     var confirmTarget by remember { mutableStateOf<B3SheetTarget.Confirm?>(null) }
     // 阅读核心面板槽位：注册行点击后挂起对应 core Host 面板，返回清槽位。
     var panelRoute by remember { mutableStateOf<ReaderCorePanelRoute?>(null) }
-    // 朗读面板槽位：注册行点击后挂起对应 core Host 朗读面板，返回清槽位。
-    var readAloudRoute by remember { mutableStateOf<ReadAloudPanelRoute?>(null) }
-    var soundPanelOpen by remember { mutableStateOf(false) }
-    var candlelightOpen by remember { mutableStateOf(false) }
     // 备份与导入工具面板槽位：注册行点击后挂起对应 core Host 面板，返回清槽位。
     var backupToolRoute by remember { mutableStateOf<BackupToolRoute?>(null) }
     // 诊断面板槽位：注册行点击后挂起对应只读 core Host 诊断面板，返回清槽位。
@@ -122,11 +114,8 @@ fun B3SettingScreen(
             }
         },
         openPanel = { route -> panelRoute = route },
-        openReadAloud = { route -> readAloudRoute = route },
         openBackupTool = { route -> backupToolRoute = route },
         openDiagPanel = { route -> diagRoute = route },
-        openSoundPanel = { soundPanelOpen = true },
-        openCandlelightPanel = { candlelightOpen = true },
     )
     val visibleGroups = filterB3Groups(groups, query)
     val searching = query.trim().isNotEmpty()
@@ -233,11 +222,6 @@ fun B3SettingScreen(
         ReaderCorePanelHost(route = route, onBack = { panelRoute = null })
     }
 
-    // 朗读面板：注册行点击后挂起；返回清槽位回到设置列表。
-    readAloudRoute?.let { route ->
-        ReadAloudPanelHost(route = route, onBack = { readAloudRoute = null })
-    }
-
     // 备份与导入工具面板：注册行点击后挂起；返回清槽位回到设置列表。
     backupToolRoute?.let { route ->
         BackupToolPanelHost(route = route, onBack = { backupToolRoute = null })
@@ -246,16 +230,6 @@ fun B3SettingScreen(
     // 诊断面板：注册行点击后挂起；返回清槽位回到设置列表。
     diagRoute?.let { route ->
         DiagnosticPanelHost(route = route, onBack = { diagRoute = null })
-    }
-
-    // 音效反馈面板：点击挂起；返回清槽位回到设置列表。
-    if (soundPanelOpen) {
-        SoundPanelHost(onBack = { soundPanelOpen = false })
-    }
-
-    // 烛光渐变面板：点击挂起；返回清槽位回到设置列表。
-    if (candlelightOpen) {
-        CandlelightPanelHost(onBack = { candlelightOpen = false })
     }
 
     // 自检预览三弹层：目标入槽后挂起对应既有 inspector 面板，dismiss 清槽位。
@@ -327,14 +301,6 @@ private fun B3RowCard(
             showDivider = showDivider,
         )
 
-        is B3ReadAloudRow -> SettingRowCard(
-            title = row.title,
-            value = row.summary,
-            showArrow = true,
-            onClick = row.onClick,
-            showDivider = showDivider,
-        )
-
         is B3InfoRow -> SettingRowCard(
             title = row.title,
             value = row.summary,
@@ -350,6 +316,5 @@ private fun rowKey(row: B3Row, fallback: Int): String = when (row) {
     is B3PanelRow -> "panel-${row.route.id}"
     is B3BackupToolRow -> "tool-${row.route.id}"
     is B3DiagPanelRow -> "diag-${row.route.id}"
-    is B3ReadAloudRow -> "read-aloud-${row.route.id}"
     is B3InfoRow -> "info-${row.title}"
 }.takeIf { it.isNotBlank() } ?: "row-$fallback"

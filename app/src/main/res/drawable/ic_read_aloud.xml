@@ -7,19 +7,19 @@
   <path
       android:pathData="M5,8 L9,6 L9,18 L5,16 Z"
       android:strokeWidth="1.5"
-      android:strokeColor="@color/ink_brand_copper"
+      android:strokeColor="#8B6914"
       android:strokeLineCap="round"
       android:strokeLineJoin="round" />
   <path
       android:pathData="M10,7 Q13.5,9.5 14,12"
       android:strokeWidth="1.5"
-      android:strokeColor="@color/ink_brand_copper"
+      android:strokeColor="#8B6914"
       android:strokeLineCap="round"
       android:strokeLineJoin="round" />
   <path
       android:pathData="M11,5 Q16,8.5 17,12"
       android:strokeWidth="1.5"
-      android:strokeColor="@color/ink_brand_copper"
+      android:strokeColor="#8B6914"
       android:strokeLineCap="round"
       android:strokeLineJoin="round" />
 </vector>

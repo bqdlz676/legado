@@ -8,14 +8,14 @@
   <path
       android:pathData="M8,9 L20,9 L20,20 L8,20 Z"
       android:strokeWidth="1.5"
-      android:strokeColor="@color/ink_brand_copper"
+      android:strokeColor="#8B6914"
       android:strokeLineCap="round"
       android:strokeLineJoin="round" />
   <!-- 上层方块（在前）：(6,5)-(16,16)，后画完整框压在下层之上 -->
   <path
       android:pathData="M6,5 L16,5 L16,16 L6,16 Z"
       android:strokeWidth="1.5"
-      android:strokeColor="@color/ink_brand_copper"
+      android:strokeColor="#8B6914"
       android:strokeLineCap="round"
       android:strokeLineJoin="round" />
 </vector>

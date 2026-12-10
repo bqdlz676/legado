@@ -34,7 +34,7 @@
                 android:fontFamily="serif"
                 android:letterSpacing="0.13"
                 android:text="发现"
-                android:textColor="@color/ink_text_primary"
+                android:textColor="#1A1410"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
@@ -45,7 +45,7 @@
                 android:fontFamily="sans-serif-light"
                 android:letterSpacing="0.05"
                 android:text="搜索 ›"
-                android:textColor="@color/ink_brand_copper"
+                android:textColor="#8B6914"
                 android:textSize="12sp" />
         </LinearLayout>
 
@@ -114,6 +114,14 @@
             android:text="最近更新"
             android:textColor="#5A6B72"
             android:textSize="14sp" />
+
+        <!-- D18 马克思研究工具入口卡片槽（Compose 卡片挂载点）。 -->
+        <LinearLayout
+            android:id="@+id/ll_hero"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="8dp" />
 
         <LinearLayout
             android:id="@+id/ll_updates"

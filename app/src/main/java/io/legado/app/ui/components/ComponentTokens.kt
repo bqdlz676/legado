@@ -32,12 +32,6 @@ object ComponentTokens {
     val colorGlow: Color = Color(ComponentPalette.COLOR_GLOW)
     val stoneBlue: Color = Color(ComponentPalette.STONE_BLUE)
 
-    // ── 派生档位增补色（卡片三态阴影 / 骨架灰） ──
-
-    val shadowGoldHover: Color = Color(ComponentPalette.SHADOW_GOLD_HOVER)
-    val shadowAccentPressed: Color = Color(ComponentPalette.SHADOW_ACCENT_PRESSED)
-    val skeletonShade: Color = Color(ComponentPalette.SKELETON_SHADE)
-
     // ── 缓动 ──
 
     val cardEnterEasing: CubicBezierEasing = CubicBezierEasing(
@@ -96,24 +90,6 @@ object ComponentTokens {
     val bubbleGap: Dp = ComponentPalette.BUBBLE_GAP_DP.dp
     val bubbleArrowWidth: Dp = ComponentPalette.BUBBLE_ARROW_WIDTH_DP.dp
     val bubbleArrowHeight: Dp = ComponentPalette.BUBBLE_ARROW_HEIGHT_DP.dp
-
-    // ── 圆角阶梯 ──
-
-    val pillRadius: Dp = ComponentPalette.PILL_RADIUS_DP.dp
-    val thumbRadius: Dp = ComponentPalette.THUMB_RADIUS_DP.dp
-    val tagRadius: Dp = ComponentPalette.TAG_RADIUS_DP.dp
-    val toastRadius: Dp = ComponentPalette.TOAST_RADIUS_DP.dp
-    val chipRadius: Dp = ComponentPalette.CHIP_RADIUS_DP.dp
-    val borderWidth: Dp = ComponentPalette.BORDER_WIDTH_DP.dp
-
-    // ── 间距阶梯 ──
-
-    val spaceXs: Dp = ComponentPalette.SPACE_XS_DP.dp
-    val spaceSm: Dp = ComponentPalette.SPACE_SM_DP.dp
-    val spaceMd: Dp = ComponentPalette.SPACE_MD_DP.dp
-    val spaceLg: Dp = ComponentPalette.SPACE_LG_DP.dp
-    val spaceXl: Dp = ComponentPalette.SPACE_XL_DP.dp
-    val space2Xl: Dp = ComponentPalette.SPACE_2XL_DP.dp
 
     /** 墨触朱砂覆盖：悬浮 8% / 按下 16% */
     fun accentOverlay(pressed: Boolean, hovered: Boolean): Float = when {

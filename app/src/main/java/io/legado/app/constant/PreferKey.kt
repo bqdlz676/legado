@@ -308,12 +308,4 @@ object PreferKey {
     const val editAutoComplete = "editAutoComplete"
     const val showBoardLine = "showBoardLine"
     const val bottomBarSkin = "bottomBarSkin"
-    // 烛光渐变（独立新增键，不改既有偏好键语义）
-    const val candlelightEnabled = "candlelightEnabled"
-    const val candlelightIntensity = "candlelightIntensity"
-    // ── D27 全 App 响应音效（N-016）偏好键：仅新增，不改既有键语义 ──
-    // 三态开关档位：取值 SoundMode 枚举名（ALL_ON / SOUND_ONLY / MUTED）；缺失回落默认全响。
-    const val soundMode = "soundMode"
-    // 逐条音效开关键前缀：`sound_enabled_<eventKey>`；无记录默认 true（默认全响）。
-    const val soundEnabledPrefix = "sound_enabled_"
 }

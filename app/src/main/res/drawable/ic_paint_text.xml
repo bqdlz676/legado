@@ -7,28 +7,28 @@
     android:viewportHeight="24">
   <!-- 圆角方框：x=6 y=8→18→18→6 闭合，圆角 r=2 -->
   <path
-      android:strokeColor="@color/ink_brand_copper"
+      android:strokeColor="#8B6914"
       android:strokeWidth="1.5"
       android:strokeLineCap="round"
       android:strokeLineJoin="round"
       android:pathData="M8,8 H16 Q18,8 18,10 V16 Q18,18 16,18 H8 Q6,18 6,16 V10 Q6,8 8,8 Z" />
   <!-- 文·点：顶部短竖画，round cap 收为点形（描边，不用填充色） -->
   <path
-      android:strokeColor="@color/ink_brand_copper"
+      android:strokeColor="#8B6914"
       android:strokeWidth="1.5"
       android:strokeLineCap="round"
       android:strokeLineJoin="round"
       android:pathData="M12,9.4 L12,10.5" />
   <!-- 文·撇：中心向左下 -->
   <path
-      android:strokeColor="@color/ink_brand_copper"
+      android:strokeColor="#8B6914"
       android:strokeWidth="1.5"
       android:strokeLineCap="round"
       android:strokeLineJoin="round"
       android:pathData="M12,11.4 L9.8,16" />
   <!-- 文·捺：中心向右下 -->
   <path
-      android:strokeColor="@color/ink_brand_copper"
+      android:strokeColor="#8B6914"
       android:strokeWidth="1.5"
       android:strokeLineCap="round"
       android:strokeLineJoin="round"

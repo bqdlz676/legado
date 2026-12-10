@@ -21,7 +21,6 @@ import io.legado.app.ui.config.preview.ShelfArrangePreviewSheet
 import io.legado.app.ui.config.preview.ShelfGridSpecPreviewSheet
 import io.legado.app.ui.config.preview.SourceHealthScorePreviewSheet
 import io.legado.app.ui.config.preview.PermPlanPreviewSheet
-import io.legado.app.ui.config.preview.SourcesortPreviewSheet
 import io.legado.app.ui.config.preview.TtsqueuePreviewSheet
 import io.legado.app.ui.config.preview.TtsvoicePreviewSheet
 import io.legado.app.ui.config.settings.ListRow
@@ -284,13 +283,6 @@ fun OtherSection(actions: SectionActions) {
                         previewExit.open()
                     }
                 },
-                // core 书源域：书源分组排序对照查看（只读面板，不改既有书源排序链路）。
-                ValueRow(stringRes(R.string.sourcesort_preview_title), stringRes(R.string.sourcesort_preview_summary)) {
-                    if (previewExit.canOpen) {
-                        previewTarget = PreviewTarget.Sourcesort
-                        previewExit.open()
-                    }
-                },
                 // core 音频与朗读域：朗读队列状态查看（只读面板，不改既有朗读链路）。
                 ValueRow("朗读队列查看器", "core 队列排序、出队、打断挂起与跨章出队状态对照") {
                     if (audioPreviewExit.canOpen) {
@@ -402,10 +394,6 @@ fun OtherSection(actions: SectionActions) {
                     visible = previewExit.visible,
                     onDismiss = { previewExit.beginExit() },
                 )
-                PreviewTarget.Sourcesort -> SourcesortPreviewSheet(
-                    visible = previewExit.visible,
-                    onDismiss = { previewExit.beginExit() },
-                )
             }
         }
     }
@@ -472,7 +460,6 @@ private enum class PreviewTarget {
     Arrange,
     SourceHealth,
     GridSpec,
-    Sourcesort,
 }
 
 /**

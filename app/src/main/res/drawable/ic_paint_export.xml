@@ -7,27 +7,27 @@
     android:viewportHeight="24">
   <!-- 托盘方框：左竖边 + 顶边 + 右竖边 + 右底段；槽口 10→14 居中留空，路径不闭合（无 Z） -->
   <path
-      android:strokeColor="@color/ink_brand_copper"
+      android:strokeColor="#8B6914"
       android:strokeWidth="1.5"
       android:strokeLineCap="round"
       android:strokeLineJoin="round"
       android:pathData="M6,18 V6 H18 V18 H14" />
   <path
-      android:strokeColor="@color/ink_brand_copper"
+      android:strokeColor="#8B6914"
       android:strokeWidth="1.5"
       android:strokeLineCap="round"
       android:strokeLineJoin="round"
       android:pathData="M6,18 H10" />
   <!-- 箭杆：框底中间向下 12,14→12,20 -->
   <path
-      android:strokeColor="@color/ink_brand_copper"
+      android:strokeColor="#8B6914"
       android:strokeWidth="1.5"
       android:strokeLineCap="round"
       android:strokeLineJoin="round"
       android:pathData="M12,14 L12,20" />
   <!-- 尖三角：M9,18 L12,23 L15,18 -->
   <path
-      android:strokeColor="@color/ink_brand_copper"
+      android:strokeColor="#8B6914"
       android:strokeWidth="1.5"
       android:strokeLineCap="round"
       android:strokeLineJoin="round"

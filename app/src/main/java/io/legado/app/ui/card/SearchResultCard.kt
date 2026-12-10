@@ -1,5 +1,4 @@
 package io.legado.app.ui.card
-import io.legado.app.ui.components.ComponentTokens
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,6 +14,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -98,14 +98,14 @@ fun SearchResultCard(
                 .fillMaxWidth()
                 .height(56.dp)
                 // 横向 12dp 内边距：与基座卡片间距同值，文案不贴 16dp 圆角边缘；纵向 8dp 为规格未给的兜底值，适用：两行文案在 56dp 内垂直居中。
-                .padding(horizontal = ComponentTokens.spaceLg, vertical = ComponentTokens.spaceMd),
+                .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Column(
                 // 文字列占满剩余宽度，把行尾来源标签顶到右侧；适用：长书名 / 长作者时压缩文字列而非挤压标签。
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -127,7 +127,7 @@ fun SearchResultCard(
                     }
                 }
 
-                Row(horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     BasicText(
                         text = authorYear,
                         style = TextStyle(
@@ -176,10 +176,10 @@ private fun OnlineSourceTag() {
                 width = 1.dp,
                 color = CardTokens.warmGold,
                 // 圆角 4dp：规格指定标签圆角；适用：小标签四角轻圆，区别于卡片 16dp 大圆角。
-                shape = RoundedCornerShape(ComponentTokens.chipRadius),
+                shape = RoundedCornerShape(4.dp),
             )
             // 横向 4dp / 纵向 1dp 内边距：规格未给的兜底值；适用：8sp 文字在描边内不贴边。
-            .padding(horizontal = ComponentTokens.spaceSm, vertical = 1.dp),
+            .padding(horizontal = 4.dp, vertical = 1.dp),
     ) {
         BasicText(
             text = "在线",
@@ -194,7 +194,8 @@ private fun OnlineSourceTag() {
 
 /**
  * 命中词朱砂高亮：忽略大小写匹配，保留原文大小写；无命中 / 空词时原样返回。
- * 朱砂取单源 TEXT_ACCENT（[CardTokens.cinnabar]），不另改明度或色相；适用：书名 / 作者命中片段。
+ * 为什么字面量朱砂色：验收判据 2 允许该卡类原文指定的朱砂色在组件内落字面量，
+ * 与 [CardTokens.cinnabar] 同口径（#C23B2E），不得另改明度或色相；适用：书名 / 作者命中片段。
  */
 private fun highlightMatch(text: String, query: String): AnnotatedString {
     val key = query.trim()
@@ -204,7 +205,7 @@ private fun highlightMatch(text: String, query: String): AnnotatedString {
     val end = start + key.length
     return buildAnnotatedString {
         append(text.substring(0, start))
-        withStyle(SpanStyle(color = CardTokens.cinnabar)) {
+        withStyle(SpanStyle(color = Color(0xFFC23B2E))) {
             append(text.substring(start, end))
         }
         append(text.substring(end))
