@@ -68,7 +68,10 @@ fun SearchHistoryPanel(
     ) {
         if (history.isNotEmpty()) {
             HistorySection(
-                history = history,
+                // 读侧同样按上限截断：写入侧 trimHistory 保证新数据 ≤12 条，但旧版本遗留的超大历史表
+                // （用户从 Legado 迁移过来可能有几百条）不该一次全部网格化铺开——面板只展示最近 N 条，
+                // 清理交给下一次写入时的 trimHistory（不在这里偷偷删用户数据）。N-076
+                history = history.take(SearchHistoryLimit.MAX),
                 onPick = onPick,
                 onRemove = onRemove,
                 onClear = onClearHistory,
