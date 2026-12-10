@@ -12,7 +12,11 @@ import org.objectweb.asm.tree.InsnNode
 import org.objectweb.asm.tree.MethodInsnNode
 
 buildscript {
-    repositories { mavenCentral() }
+    // 镜像前置：兜住 ASM 工具类路径直连 Central 的 429（机制见 429机制.md）；mavenCentral() 保留兜底。
+    repositories {
+        maven { url = uri("https://maven.aliyun.com/repository/public") }
+        mavenCentral()
+    }
     // Build tooling only; this dependency is never packaged in the APK.
     dependencies { classpath 'org.ow2.asm:asm-tree:9.8' }
 }
