@@ -104,8 +104,7 @@ object ComponentTokens {
     /** 弹簧默认刚度常量（暴露给需要 Spring.StiffnessMedium 对照的场景） */
     val springStiffnessMedium: Float = Spring.StiffnessMedium
 
-    // ── 圆角阶梯（等值替换用；数值全来自 [ComponentPalette]） ──
-
+    // ── 圆角阶梯（数值全来自 [ComponentPalette]） ──
     val pillRadius: Dp = ComponentPalette.PILL_RADIUS_DP.dp
     val thumbRadius: Dp = ComponentPalette.THUMB_RADIUS_DP.dp
     val tagRadius: Dp = ComponentPalette.TAG_RADIUS_DP.dp
@@ -114,23 +113,10 @@ object ComponentTokens {
     val borderWidth: Dp = ComponentPalette.BORDER_WIDTH_DP.dp
 
     // ── 间距阶梯 ──
-
     val spaceXs: Dp = ComponentPalette.SPACE_XS_DP.dp
     val spaceSm: Dp = ComponentPalette.SPACE_SM_DP.dp
     val spaceMd: Dp = ComponentPalette.SPACE_MD_DP.dp
     val spaceLg: Dp = ComponentPalette.SPACE_LG_DP.dp
     val spaceXl: Dp = ComponentPalette.SPACE_XL_DP.dp
     val space2Xl: Dp = ComponentPalette.SPACE_2XL_DP.dp
-
-    /** Sheet 弹出弹簧（阻尼 0.72 / 刚度 320）。 */
-    fun <T> sheetSpring() = spring<T>(
-        dampingRatio = ComponentPalette.SHEET_SPRING_DAMPING,
-        stiffness = ComponentPalette.SHEET_SPRING_STIFFNESS,
-    )
-
-    /** 入场揭示弹簧（阻尼 0.80 / 刚度 360）。 */
-    fun <T> revealSpring() = spring<T>(
-        dampingRatio = ComponentPalette.REVEAL_SPRING_DAMPING,
-        stiffness = ComponentPalette.REVEAL_SPRING_STIFFNESS,
-    )
 }

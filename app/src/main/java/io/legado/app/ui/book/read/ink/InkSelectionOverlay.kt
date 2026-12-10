@@ -60,7 +60,7 @@ private fun bandFill(fill: Int): Color =
     if (fill != 0) Color(fill) else Color.Transparent
 
 /** 手柄锚点框：起终点共用字位框；手柄收口由 View 层光标图标通道绘制。 */
-private fun androidx.compose.ui.graphics.DrawScope.drawHandle(anchor: Rect) {
+private fun DrawScope.drawHandle(anchor: Rect) {
     drawRect(
         color = InkTokens.textAccent.copy(alpha = 0.55f),
         topLeft = anchor.topLeft,

@@ -179,27 +179,20 @@ object ComponentPalette {
     /** 组件模型构建 / 状态解析 bench 预算（单帧内留出绘制余量） */
     const val MODEL_BUDGET_MS: Long = 4L
 
-    // ─────────────────────────── 圆角阶梯（dp，全站统一；等值替换用） ───────────────────────────
+    // ─────────────────────────── 圆角 / 间距阶梯（dp，等值替换用；只加不改） ───────────────────────────
 
     /** 胶囊 50dp：药丸按钮、开关槽、圆角槽 */
     const val PILL_RADIUS_DP: Int = 50
-
     /** 滑块拇指 6dp */
     const val THUMB_RADIUS_DP: Int = 6
-
     /** 标签 10dp */
     const val TAG_RADIUS_DP: Int = 10
-
     /** Toast 14dp */
     const val TOAST_RADIUS_DP: Int = 14
-
-    /** Chip 4dp：最小圆角档 */
+    /** Chip 4dp */
     const val CHIP_RADIUS_DP: Int = 4
-
-    /** 描边宽度 1dp（发丝线） */
+    /** 发丝描边 1dp */
     const val BORDER_WIDTH_DP: Int = 1
-
-    // ─────────────────────────── 间距阶梯（dp，4 的倍数） ───────────────────────────
 
     const val SPACE_XS_DP: Int = 2
     const val SPACE_SM_DP: Int = 4
@@ -207,11 +200,4 @@ object ComponentPalette {
     const val SPACE_LG_DP: Int = 12
     const val SPACE_XL_DP: Int = 16
     const val SPACE_2XL_DP: Int = 24
-
-    // ─────────────────────────── 弹簧参数（Sheet 弹出 / 入场揭示） ───────────────────────────
-
-    const val SHEET_SPRING_DAMPING: Float = 0.72f
-    const val SHEET_SPRING_STIFFNESS: Float = 320f
-    const val REVEAL_SPRING_DAMPING: Float = 0.80f
-    const val REVEAL_SPRING_STIFFNESS: Float = 360f
 }
