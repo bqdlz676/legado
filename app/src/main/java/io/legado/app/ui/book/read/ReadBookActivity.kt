@@ -143,6 +143,9 @@ import io.legado.app.ui.book.searchContent.SearchContentActivity
 import io.legado.app.ui.book.searchContent.ContentSearchAnchor
 import io.legado.app.ui.book.searchContent.ContentSearchAnchorException
 import io.legado.app.ui.book.searchContent.SearchResult
+import io.legado.app.ui2.page.curl.Corner
+import io.legado.app.ui2.reader.ReaderSkinInstaller
+import io.legado.app.ui2.skin.spec.BuiltinSkins
 import io.legado.app.model.SourceCallBack
 import io.legado.app.ui.book.source.edit.BookSourceEditActivity
 import io.legado.app.ui.book.toc.TocActivityResult
@@ -580,6 +583,7 @@ class ReadBookActivity : BaseReadBookActivity(),
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
         attachReaderSheetOverlay()
+        attachReaderSkinOverlay()
         // 预先加载典故词表与字义表，避免首次绘制、首次点击卡顿
         Coroutine.async {
             AllusionDict.preload(this@ReadBookActivity)
@@ -1639,6 +1643,35 @@ class ReadBookActivity : BaseReadBookActivity(),
                 ViewGroup.LayoutParams.MATCH_PARENT,
             ),
         )
+    }
+
+    /**
+     * 新皮叠加层挂载：ui2 皮肤栈接管阅读页壳层绘制与翻页裁决。
+     * 开关见 [ReaderSkinInstaller.ENABLED]；关闭后不挂叠加层，回到老渲染链路。
+     * 页码 / 页数当前为占位入参，待阅读模型接入。
+     */
+    private fun attachReaderSkinOverlay() {
+        if (!ReaderSkinInstaller.ENABLED) return
+        ReaderSkinInstaller.install(
+            activity = this,
+            container = binding.readView,
+            skin = BuiltinSkins.silkInkGold,
+            pageIndex = ReadBook.durChapterPos,
+            pageCount = 0,
+            onTurn = ::onReaderSkinTurn,
+        )
+    }
+
+    /**
+     * 新皮翻页回调：页角裁决结果映射到老翻页入口 [keyPage]，不在此自行实现分页。
+     * 右角（TopRight/BottomRight）→ NEXT，左角（TopLeft/BottomLeft）→ PREV。
+     */
+    private fun onReaderSkinTurn(corner: Corner) {
+        val direction = when (corner) {
+            Corner.TopRight, Corner.BottomRight -> PageDirection.NEXT
+            Corner.TopLeft, Corner.BottomLeft -> PageDirection.PREV
+        }
+        keyPage(direction)
     }
 
     /**
@@ -3530,6 +3563,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         popupAction.dismiss()
         readerOverflowPopup?.dismiss()
         highlightPopup?.dismiss()
+        ReaderSkinInstaller.detach(binding.readView)
         binding.readView.onDestroy()
         val wasCurrentReader = ReadBook.unregister(this)
         handler.removeCallbacksAndMessages(null) // 清理Handler消息
