@@ -34,6 +34,9 @@ enum class SfxPlaybackDecision {
 
     /** 音量档位为零档，无声。 */
     SKIPPED_VOLUME_ZERO,
+
+    /** 未接入播放宿主：非设备环境（纯 JVM 单测 / 未绑桩），整体静默不发声。 */
+    SKIPPED_NO_HOST,
     ;
 
     /** 是否放行播放；仅 [PLAY] 为 true。 */

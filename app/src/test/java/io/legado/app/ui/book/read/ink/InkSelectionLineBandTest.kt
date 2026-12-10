@@ -392,7 +392,8 @@ class InkSelectionLineBandTest {
     fun `W8-A-11 跨段摘录：保留段间换行，两字位分属不同段落`() {
         val stream = InkSelectionSource.of(null, "甲乙\n丙丁")
 
-        assertEquals("乙\n丙", stream.excerpt(1, 5))
+        // [start,end) 口径：末选中字「丙」在正文下标 3，开区间末端取 4（原写 5 会把未选中的「丁」圈进来）
+        assertEquals("乙\n丙", stream.excerpt(1, 4))
         assertEquals(InkSelectionSource.BodyParagraph(0, 2), stream.paragraphs[0])
         assertEquals(InkSelectionSource.BodyParagraph(3, 5), stream.paragraphs[1])
         assertEquals(1, stream.bodyIndexOf(1))

@@ -254,9 +254,9 @@ internal fun b3SettingGroups(
                     summary = "${sfxMode.toastLabel}${sfxHint?.let { " · $it" } ?: ""} · 点一下切一态并试听",
                     keywords = listOf("sound", "音效", "声音", "InkSoundPool"),
                     onClick = {
-                        val next = SfxPlaybackEntry.cycleMode()
-                        // core 观测桥同源跟随（不落盘，落盘仍归偏好键 sfxMode）。
-                        volumeBridge.setMode(next)
+                        SfxPlaybackEntry.cycleMode()
+                        // core 观测桥同源跟随（不落盘，落盘仍归偏好键 sfxMode）；点一下切一态走 toggle。
+                        volumeBridge.toggle()
                         sfxHint = SfxPlaybackHint.of(SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_TAP_BUTTON))
                     },
                 ),

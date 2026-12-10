@@ -39,6 +39,24 @@ object SfxPlaybackEntry {
         InkSoundPool.bindModeStore(SfxModePrefStore)
     }
 
+    /**
+     * 设备播放宿主绑定点：把「真正发声」这一步抽到可替换宿主上。未绑定时 [trigger] 直接
+     * 返回 [SfxPlaybackDecision.SKIPPED_NO_HOST]，不触达偏好 / 铃声态 / 音频服务，保证纯规则
+     * 层在普通 JVM 单测可断言；生产侧由 `SfxPlaybackWiring` 绑到 [InkSoundPool]。
+     */
+    fun interface SfxDeviceHost {
+        /** 按资产键发起一次播放；[volumeLevel] 为当前音量档位 0–100。 */
+        fun play(assetKey: String, volumeLevel: Int)
+    }
+
+    @Volatile
+    private var deviceHost: SfxDeviceHost? = null
+
+    /** 绑定 / 解绑设备播放宿主；传 null 解绑（测试复位用）。 */
+    fun bindDeviceHost(host: SfxDeviceHost?) {
+        deviceHost = host
+    }
+
     /** 当前三态；同源读取入口，不另存缓存。 */
     fun currentMode(): SfxMode = InkSoundPool.currentMode
 
@@ -82,9 +100,10 @@ object SfxPlaybackEntry {
      * 占位期资产缺失时播放层静默 no-op，门面不补兜底发声。
      */
     fun trigger(assetKey: String): SfxPlaybackDecision {
+        val host = deviceHost ?: return SfxPlaybackDecision.SKIPPED_NO_HOST
         val decision = evaluate(assetKey)
         if (SfxPlaybackPolicy.shouldPlay(decision)) {
-            InkSoundPool.play(assetKey)
+            host.play(assetKey, currentVolume())
         }
         return decision
     }

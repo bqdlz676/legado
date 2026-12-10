@@ -108,6 +108,17 @@ object InkSelectionSource {
     }
 
     /**
+     * Java 空白口径判定（[Character.isWhitespace]）。
+     *
+     * 注意：Kotlin 内建 [Char.isWhitespace] 在 JVM 上是
+     * `Character.isWhitespace(this) || Character.isSpaceChar(this)` 的并集，
+     * 会把 NBSP（U+00A0）、U+2007、U+202F 一并判成空白；而 W8-A 条目要求按
+     * Java `Character.isWhitespace` 口径产字位——NBSP 不是 Java 空白，照常产字位。
+     * 因此产字位 / 段首段尾裁剪一律走本判定，不直接用 [Char.isWhitespace]。
+     */
+    private fun javaWhitespace(ch: Char): Boolean = Character.isWhitespace(ch)
+
+    /**
      * 折叠（标题 + 正文）为 [BodyStream]。
      *
      * 折叠口径与引擎排版逐字对齐（`VerticalPaginator.kt:84-121`）：
@@ -121,7 +132,7 @@ object InkSelectionSource {
         val paragraphs = ArrayList<BodyParagraph>()
         var titleCells = 0
         for (ch in normalizedTitle) {
-            if (ch.isWhitespace()) continue
+            if (javaWhitespace(ch)) continue
             streamToBody.add(-1)
             titleCells++
         }
@@ -129,13 +140,13 @@ object InkSelectionSource {
         for (raw in bodyText.split('\n')) {
             var start = 0
             var end = raw.length
-            while (start < end && raw[start].isWhitespace()) start++
-            while (end > start && raw[end - 1].isWhitespace()) end--
+            while (start < end && javaWhitespace(raw[start])) start++
+            while (end > start && javaWhitespace(raw[end - 1])) end--
             var paragraphStart = -1
             var paragraphEnd = -1
             for (index in start until end) {
                 val ch = raw[index]
-                if (ch.isWhitespace()) continue
+                if (javaWhitespace(ch)) continue
                 val bodyIndex = lineStart + index
                 streamToBody.add(bodyIndex)
                 if (paragraphStart < 0) paragraphStart = bodyIndex

@@ -22,6 +22,7 @@ object SfxPlaybackHint {
             SfxPlaybackDecision.SKIPPED_RINGER_VIBRATE -> "系统振动，音效降级不发声"
             SfxPlaybackDecision.SKIPPED_RINGER_UNKNOWN -> "铃声态未知，保守不发声"
             SfxPlaybackDecision.SKIPPED_VOLUME_ZERO -> "音量为 0，已静音"
+            SfxPlaybackDecision.SKIPPED_NO_HOST -> "未接入播放宿主，整体静默"
         }
 
     /** 系统铃声态 → 设置页说明文案（三态之外的第二条降级原因）。 */

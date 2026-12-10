@@ -55,10 +55,23 @@ object ComponentPalette {
 
     /**
      * 石青（辅助功能色，Toast 提示态专用）。
-     * 12 色主 token 之外的唯一增补：规格要求 Toast 三色为 成功暖金 / 失败朱砂 / 提示石青，
+     * 12 色主 token 之外的辅助增补：规格要求 Toast 三色为 成功暖金 / 失败朱砂 / 提示石青，
      * 石青取传统矿物青的低饱和墨调，不与朱砂、暖金抢视觉。
      */
     const val STONE_BLUE: Long = 0xFF3A6B66
+
+    /**
+     * 夜读参考页底（暗色档混色目标底色）#12100E。
+     * 12 色主 token 之外的辅助增补：仅用于高亮带 DARK 档向暗底混色与亮度对账，
+     * 不进 [mainTokens]；真机皮肤底色接入后随 D23 颜色单源回填复算。
+     */
+    const val BG_PAGE_DARK: Long = 0xFF12100E
+
+    /**
+     * 夜读参考正文浅墨（暗色档浅字对账色）#E8E2D6。
+     * 12 色主 token 之外的辅助增补；与 [BG_PAGE_DARK] 成对，不进 [mainTokens]。
+     */
+    const val TEXT_PRIMARY_DARK: Long = 0xFFE8E2D6
 
     /** 12 色主 token 清单（供自检遍历，顺序即规格顺序） */
     val mainTokens: List<Long> = listOf(

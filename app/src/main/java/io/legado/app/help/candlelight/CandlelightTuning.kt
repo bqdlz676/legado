@@ -166,7 +166,12 @@ object CandlelightTuning {
         text.split(',', ';', '-', '|').forEach { token ->
             val item = token.trim().lowercase()
             if (item.length < 2) return@forEach
-            val number = item.substring(1).toIntOrNull() ?: return@forEach
+            // 千分整数只认 ASCII 数字：toIntOrNull 底层走 java.lang.Character.digit，
+            // 会接受 Unicode 十进制数字（含全角 ０-９），全角串必须回落 null，
+            // 不能被当成"用户存过的值"。
+            val digits = item.substring(1)
+            if (digits.isEmpty() || digits.any { it !in '0'..'9' }) return@forEach
+            val number = digits.toIntOrNull() ?: return@forEach
             // 只有「认得的轴」才算命中：未知轴（x700 / 乱码键）不能把 hit 置真，
             // 否则一条全是垃圾的串会伪装成"用户选过默认值"，与"认不出返回 null"的口径冲突。
             when (item[0]) {

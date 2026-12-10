@@ -73,6 +73,8 @@ object SfxPlaybackWiring {
             InkSoundPool.bindFactory(AndroidSfxPoolFactory(appContext))
             // 三态持久化：绑 SfxModePrefStore（偏好键 sfxMode），阅读底栏与设置页读同一状态位。
             SfxPlaybackEntry.bindProductionStore()
+            // 设备播放宿主：未绑定时 trigger 整体静默（纯 JVM 单测口径）；生产侧把发声步委托给既有池。
+            SfxPlaybackEntry.bindDeviceHost { key, _ -> InkSoundPool.play(key) }
             // 音量增益：每次播放现读 settings 档位，改档立即生效，不需要重绑。
             // 走感知曲线（dB 线性插值）而非线性幅度：线性映射下相邻 10 档在高段只有 0.9 dB，
             // 滑杆上半段等于无效行程（判定项 D3 实测结论）。
