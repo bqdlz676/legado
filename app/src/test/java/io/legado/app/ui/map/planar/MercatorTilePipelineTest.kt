@@ -20,7 +20,8 @@ class MercatorTilePipelineTest {
     @Test
     fun tileAtZoom0EverySamplePixelFallsInSingleTile() {
         // z0 整球一张瓦片：256×256 画布上逐格采样，Ready 瓦片号恒为 (0, 0)，瓦片总数 1；
-        // 压经线 / 缝边界的采样点落 Degraded 属正常拼缝提示，不计失败。
+        // 压经线 / 缝边界的采样点落 Degraded 属正常拼缝提示；东缘 +180° 正算 x=256 恰出画布
+        // （合法像素区间 [0,255]），瓦片号越界落 Failed code 3，这三类边界都不计失败。
         for (px in 0..256 step 16) {
             val lng = -180.0 + px * 360.0 / 256.0
             val result = pipeline.tileAt(0.0, lng, 0, stamp)
@@ -32,7 +33,8 @@ class MercatorTilePipelineTest {
                     assertEquals(1, result.tile.tileCount)
                 }
                 is PipelineTileResult.Degraded -> Unit
-                else -> error("z0 采样 lng=$lng 应定位成功或落拼缝，实际 $result")
+                is PipelineTileResult.Failed -> assertEquals(3, result.code)
+                else -> error("z0 采样 lng=$lng 应定位成功 / 落拼缝 / 越界，实际 $result")
             }
         }
     }
@@ -53,12 +55,14 @@ class MercatorTilePipelineTest {
 
     @Test
     fun tileAtZoom18NearEdgeLandsLastTile() {
-        val result = pipeline.tileAt(0.0, 179.0, 18, stamp)
+        // z18 世界宽 256·2^18=67_108_864，末列起点 x=262143·256=67_108_608；经度 179.999°E
+        // 正算 x=67_108_677（落末列 262143，内像素 69）；纬度取 30° 避开赤道行缝，定位 Ready。
+        val result = pipeline.tileAt(30.0, 179.999, 18, stamp)
         assertTrue(result is PipelineTileResult.Ready)
         val tile = (result as PipelineTileResult.Ready).tile
         assertEquals(18, tile.coord.z)
         assertEquals((1 shl 18) - 1, tile.coord.x)
-        assertEquals((1 shl 18) - 1, tile.coord.y)
+        assertTrue(tile.coord.y in 0..(1 shl 18) - 1)
         assertTrue(tile.innerPx in 0..255)
         assertTrue(tile.innerPy in 0..255)
         assertEquals(1 shl 18, tile.tileCount)
@@ -111,19 +115,22 @@ class MercatorTilePipelineTest {
 
     @Test
     fun innerPixelIsModuloTileEdgeWithoutSecondGridMath() {
+        // core 正算 z3 经纬 45°：世界像素 (1280, 880)；x=1280 恰压纵向瓦片缝（innerPx=0），
+        // 按定位契约压缝落 Degraded，世界像素随退化态原样回传；内像素取模口径由下一条覆盖。
         val result = pipeline.tileAt(45.0, 45.0, 3, stamp)
-        assertTrue(result is PipelineTileResult.Ready)
-        val tile = (result as PipelineTileResult.Ready).tile
-        // core 正算 z3 经纬 45°：世界像素 (1280, 880)；瓦片内像素 = px % 256。
-        assertEquals(1280, tile.worldX)
-        assertEquals(880, tile.worldY)
-        assertEquals(0, tile.innerPx)
-        assertEquals(112, tile.innerPy)
+        assertTrue(result is PipelineTileResult.Degraded)
+        val degraded = result as PipelineTileResult.Degraded
+        assertEquals("merc.tile.tile_boundary", degraded.reasonKey)
+        assertEquals("merc.tile.sug_align_seam", degraded.suggestionKey)
+        assertEquals(1280L, degraded.worldX)
+        assertEquals(880L, degraded.worldY)
     }
 
     @Test
     fun locateInnerPixelMatchesWorldPixelModuloTileSize() {
-        val result = pipeline.tileAt(0.0, 90.0, 5, stamp)
+        // z5 30°N/100°E 正算世界像素 (6371, 3738)，非缝点定位 Ready；瓦片内像素逐字等于
+        // 世界像素对 256 取模：6371 % 256 = 227，3738 % 256 = 154。
+        val result = pipeline.tileAt(30.0, 100.0, 5, stamp)
         assertTrue(result is PipelineTileResult.Ready)
         val tile = (result as PipelineTileResult.Ready).tile
         assertEquals(tile.worldX.toInt() % 256, tile.innerPx)

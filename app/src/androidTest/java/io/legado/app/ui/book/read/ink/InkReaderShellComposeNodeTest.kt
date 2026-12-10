@@ -1,11 +1,12 @@
 package io.legado.app.ui.book.read.ink
 
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.test.assertDoesNotExist
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -43,8 +44,10 @@ import java.util.concurrent.atomic.AtomicInteger
 @RunWith(AndroidJUnit4::class)
 class InkReaderShellComposeNodeTest {
 
+    // createAndroidComposeRule 的类型形参 A 无其它推断来源，必须显式落到 ComponentActivity，
+    // 否则编译报 "Cannot infer type for type parameter 'A'"（UI-test 1.11.4 签名要求）。
     @get:Rule
-    val composeRule = createAndroidComposeRule()
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
@@ -129,12 +132,12 @@ class InkReaderShellComposeNodeTest {
         }
 
         listOf("目录", "朗读", "对照阅读", "更多").forEach { label ->
-            onNodeWithText(label).assertIsDisplayed()
+            composeRule.onNodeWithText(label).assertIsDisplayed()
         }
 
         // 点击「更多」真实触发菜单回调：performClick 命中祖先墨触按钮的 clickable 节点；
         // 若按钮 onClick 没接到宿主，回调计数不增，断言红（可点性以回调真实触发为准）。
-        onNodeWithText("更多").performClick()
+        composeRule.onNodeWithText("更多").performClick()
         assertEquals(1, menuClicks.get())
     }
 
@@ -161,25 +164,25 @@ class InkReaderShellComposeNodeTest {
         }
 
         // 关闭态：两条目均不在组合树。
-        onNodeWithText("内容编辑").assertDoesNotExist()
-        onNodeWithText("正文样式").assertDoesNotExist()
+        composeRule.onNodeWithText("内容编辑").assertDoesNotExist()
+        composeRule.onNodeWithText("正文样式").assertDoesNotExist()
 
         // 打开菜单（等价宿主 onMenu 回调置位）。
         menuVisible = true
         composeRule.waitForIdle()
-        onNodeWithText("内容编辑").assertIsDisplayed()
-        onNodeWithText("正文样式").assertIsDisplayed()
+        composeRule.onNodeWithText("内容编辑").assertIsDisplayed()
+        composeRule.onNodeWithText("正文样式").assertIsDisplayed()
 
         // 点「正文样式」：跳转回调真实触发；onOpenContentEdit 不应被误触。
-        onNodeWithText("正文样式").performClick()
+        composeRule.onNodeWithText("正文样式").performClick()
         assertEquals(1, openStyleCalls.get())
         assertEquals(0, openEditCalls.get())
 
         // 关闭菜单：条目从组合树摘除。
         menuVisible = false
         composeRule.waitForIdle()
-        onNodeWithText("内容编辑").assertDoesNotExist()
-        onNodeWithText("正文样式").assertDoesNotExist()
+        composeRule.onNodeWithText("内容编辑").assertDoesNotExist()
+        composeRule.onNodeWithText("正文样式").assertDoesNotExist()
     }
 
     // ── 正文样式面板节点 ────────────────────────────────────────────────────────
@@ -199,7 +202,7 @@ class InkReaderShellComposeNodeTest {
             )
         }
 
-        onNodeWithText("正文样式").assertIsDisplayed()
+        composeRule.onNodeWithText("正文样式").assertIsDisplayed()
 
         val labels = listOf(
             context.getString(R.string.line_size),
@@ -208,13 +211,16 @@ class InkReaderShellComposeNodeTest {
             context.getString(R.string.text_size),
         )
         labels.forEach { label ->
-            onNodeWithText(label).assertIsDisplayed()
+            composeRule.onNodeWithText(label).assertIsDisplayed()
         }
 
         // 数值提示文案（倍率 / 整数间距 / 整数字号）：至少一条非空数值节点上屏。
-        onAllNodesWithText(Regex("^-?\\d+(\\.\\d+)?$")).fetchSemanticsNodes().let { nodes ->
-            assertTrue("样式面板应存在数值提示文案", nodes.isNotEmpty())
-        }
+        // 本版 ui-test 的 finder/matcher 只收 String（无 Regex 重载），故遍历语义树收集
+        // 全部文本后在 Kotlin 侧做数值正则匹配，断言口径与原 Regex finder 一致。
+        val renderedTexts = mutableListOf<String>()
+        collectSemanticsTexts(composeRule.onRoot().fetchSemanticsNode(), renderedTexts)
+        val numberHint = Regex("^-?\\d+(\\.\\d+)?$")
+        assertTrue("样式面板应存在数值提示文案", renderedTexts.any { numberHint.matches(it) })
     }
 
     // ── 顶栏四分支 ─────────────────────────────────────────────────────────────
@@ -229,8 +235,8 @@ class InkReaderShellComposeNodeTest {
 
         composeRule.setContent { InkReadTopBar() }
 
-        onNodeWithText(fixtureChapterTitle).assertIsDisplayed()
-        onNodeWithText(fixtureChapterUrl).assertIsDisplayed()
+        composeRule.onNodeWithText(fixtureChapterTitle).assertIsDisplayed()
+        composeRule.onNodeWithText(fixtureChapterUrl).assertIsDisplayed()
     }
 
     /**
@@ -243,8 +249,8 @@ class InkReaderShellComposeNodeTest {
 
         composeRule.setContent { InkReadTopBar() }
 
-        onNodeWithText(fixtureChapterTitle).assertIsDisplayed()
-        onNodeWithText(fixtureChapterUrl).assertDoesNotExist()
+        composeRule.onNodeWithText(fixtureChapterTitle).assertIsDisplayed()
+        composeRule.onNodeWithText(fixtureChapterUrl).assertDoesNotExist()
     }
 
     /**
@@ -258,8 +264,8 @@ class InkReaderShellComposeNodeTest {
 
         composeRule.setContent { InkReadTopBar() }
 
-        onNodeWithText(fixtureChapterTitle).assertIsDisplayed()
-        onNodeWithText(fixtureChapterUrl).assertDoesNotExist()
+        composeRule.onNodeWithText(fixtureChapterTitle).assertIsDisplayed()
+        composeRule.onNodeWithText(fixtureChapterUrl).assertDoesNotExist()
     }
 
     /**
@@ -272,7 +278,14 @@ class InkReaderShellComposeNodeTest {
 
         composeRule.setContent { InkReadTopBar() }
 
-        onNodeWithText(fixtureChapterUrl).assertDoesNotExist()
+        composeRule.onNodeWithText(fixtureChapterUrl).assertDoesNotExist()
+    }
+
+    /** 递归收集语义树节点上的全部文本，供不依赖 Regex finder 的存在性匹配使用。 */
+    private fun collectSemanticsTexts(node: SemanticsNode, out: MutableList<String>) {
+        val texts = node.config.getOrElse(SemanticsProperties.Text) { emptyList() }
+        out += texts.map { it.text }
+        node.children.forEach { collectSemanticsTexts(it, out) }
     }
 
     /** 测试页注入：TextChapter 页列表无公开写入缝，经反射把 fixture 页塞进私有 textPages。 */

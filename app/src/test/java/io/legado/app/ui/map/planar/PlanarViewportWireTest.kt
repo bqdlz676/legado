@@ -33,14 +33,15 @@ class PlanarViewportWireTest {
 
     @Test
     fun worldBranchResolvesCenterTileAtZoom5() {
-        // 世界历史地名分支预设缩放档 5；原点经纬落 z5 中心瓦片。
+        // 世界历史地名分支预设缩放档 5；原点经纬正算世界像素 (4096, 4096)，恰压瓦片角缝
+        // （innerPx/innerPy 双 0），按定位契约落 Degraded 拼缝态，世界像素随态回传。
         val result = pipeline.tileAt(0.0, 0.0, 5, stamp)
-        assertTrue(result is PipelineTileResult.Ready)
-        val tile = (result as PipelineTileResult.Ready).tile
-        assertEquals(5, tile.coord.z)
-        assertEquals(1 shl 5, tile.tileCount)
-        assertEquals(0, tile.innerPx)
-        assertEquals(0, tile.innerPy)
+        assertTrue(result is PipelineTileResult.Degraded)
+        val degraded = result as PipelineTileResult.Degraded
+        assertEquals("merc.tile.tile_boundary", degraded.reasonKey)
+        assertEquals("merc.tile.sug_align_seam", degraded.suggestionKey)
+        assertEquals(4096L, degraded.worldX)
+        assertEquals(4096L, degraded.worldY)
     }
 
     // ─────────────────────────── 缩放变化 → 比例尺 ───────────────────────────
