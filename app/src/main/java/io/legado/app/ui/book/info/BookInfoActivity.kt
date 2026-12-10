@@ -1400,22 +1400,10 @@ class BookInfoActivity :
                 }
                 lbKind.setLabels(
                     kinds,
-                    { kind ->
-                        SourceCallBack.callBackBtn(
-                            this@BookInfoActivity,
-                            SourceCallBack.CLICK_BOOK_LABEL,
-                            source,
-                            book,
-                            null,
-                            result = kind
-                        ) {
-                            ShelfSearchRouter.openShelfSearch(
-                                this@BookInfoActivity,
-                                kind,
-                                SearchScope(source).toString(),
-                            )
-                        }
-                    },
+                    // 单源化：点击动作与 kindClick() 共用同一处 router 调用。
+                    // 为什么：旧 View 与 ink 新皮两套入口曾各写一份 openShelfSearch，语义重复且被 ShelfEntrySweepTest 以调用点数锁契约。
+                    // 适用条件：只要 kindClick() 仍是标签检索的唯一实现；换皮时改 kindClick 即可，两套入口自动跟随。
+                    { kind -> kindClick(kind) },
                     { kind ->
                         SourceCallBack.callBackBtn(
                             this@BookInfoActivity,
@@ -1599,62 +1587,16 @@ class BookInfoActivity :
                 )
             }
         }
-        tvAuthor.setOnClickListener {
-            viewModel.getBook(false)?.let { book ->
-                SourceCallBack.callBackBtn(
-                    this@BookInfoActivity,
-                    SourceCallBack.CLICK_AUTHOR,
-                    viewModel.bookSource,
-                    book,
-                    null,
-                    result = book.author
-                ) {
-                    ShelfSearchRouter.openShelfSearch(this@BookInfoActivity, book.author)
-                }
-            }
-        }
+        // 单源化：旧 View 监听只转发事件，动作实现在 authorClick()/nameClick()，
+        // 为什么：initViewEvent 与 ink 新皮回调曾各写一份 openShelfSearch，重复且违反「一处单源」契约。
+        tvAuthor.setOnClickListener { authorClick() }
         tvAuthor.setOnLongClickListener {
-            viewModel.getBook(false)?.let { book ->
-                SourceCallBack.callBackBtn(
-                    this@BookInfoActivity,
-                    SourceCallBack.LONG_CLICK_AUTHOR,
-                    viewModel.bookSource,
-                    book,
-                    null,
-                    result = book.author
-                ) {
-                    ShelfSearchRouter.openShelfSearch(this@BookInfoActivity, book.author)
-                }
-            }
+            authorLongClick()
             true
         }
-        tvName.setOnClickListener {
-            viewModel.getBook(false)?.let { book ->
-                SourceCallBack.callBackBtn(
-                    this@BookInfoActivity,
-                    SourceCallBack.CLICK_BOOK_NAME,
-                    viewModel.bookSource,
-                    book,
-                    null,
-                    result = book.name
-                ) {
-                    ShelfSearchRouter.openShelfSearch(this@BookInfoActivity, book.name)
-                }
-            }
-        }
+        tvName.setOnClickListener { nameClick() }
         tvName.setOnLongClickListener {
-            viewModel.getBook(false)?.let { book ->
-                SourceCallBack.callBackBtn(
-                    this@BookInfoActivity,
-                    SourceCallBack.LONG_CLICK_BOOK_NAME,
-                    viewModel.bookSource,
-                    book,
-                    null,
-                    result = book.name
-                ) {
-                    ShelfSearchRouter.openShelfSearch(this@BookInfoActivity, book.name)
-                }
-            }
+            nameLongClick()
             true
         }
         refreshLayout?.setOnRefreshListener {
