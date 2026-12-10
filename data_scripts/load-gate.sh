@@ -13,15 +13,29 @@
 #   data_scripts/load-gate.sh --check              # 只看负载判定：0 可跑 / 3 禁止
 #   data_scripts/load-gate.sh --list               # 打印穷举表
 #   data_scripts/load-gate.sh --selftest           # 用样例命令验表与判定是否一致
-#   data_scripts/load-gate.sh --sweep              # 一次性掐掉已经在跑的重活
+#   data_scripts/load-gate.sh --sweep              # 一次性掐掉已经在跑的重活与高进程
+#   data_scripts/load-gate.sh --hogs               # 只列超过单进程红线的进程（不掐）
 #   data_scripts/load-gate.sh <命令> [参数...]      # 过门执行
 #   LOAD_GATE_MAX=1.5 data_scripts/load-gate.sh …  # 临时改阈值
+#   LOAD_GATE_HOG_CPU=40 …                         # 临时改单进程 CPU 红线（默认 60%）
 #   ALLOW_LOCAL_COMPILE=1 …                        # 只给 CI 放行 R1/R2（本地永不许）
 
 set -u
 
 THRESHOLD="${LOAD_GATE_MAX:-2.0}"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+# ── 高进程红线 ───────────────────────────────────────────────────────────────
+# 为什么单加这一层：负载判定只会说“忙”，说不清“谁忙”，于是 2026-12-10 那次 2 核被顶到
+# 沙箱准入连 cat /proc/loadavg 都拒、最后整机重启，事后没有任何人能回答肇事的是哪个进程。
+# load 是结果，杀不掉；进程是原因，能杀掉。所以：① 过门时先扫一眼单进程占用，
+# 有超红线的直接拒（exit 4），并把它记进 hogs.log 以便事后追溯；② --sweep 顺手 SIGTERM；
+# ③ 红线只看单进程瞬时 %CPU，不看平均值——短命重活（一次 read-tree 三十秒）平均值会被摊平。
+HOG_CPU="${LOAD_GATE_HOG_CPU:-60}"
+HOG_LOG="$REPO_ROOT/data_scripts/_load/hogs.log"
+# 环境自带的桌面/代理/浏览器基座，正常波动也会占到十几二十个点，不是我们要找的重活。
+# 只按命令行前缀匹配，宁可漏报也不误杀沙箱自己的服务。
+HOG_SKIP="(^|/)(chrome|chromium|Xvnc|openbox|fcitx5|autocutsel|supervisord|python-server|mcp_vm_server|vm_runtime_hook|caddy|nginx|gost|start-origin-backend|dbus-daemon|pulseaudio)"
 
 read -r load1 load5 _ runinfo _ < /proc/loadavg
 # 即时排队长度（runnable/total 的分子）才是“现在有没有人排队等 CPU”；load1 是 1 分钟指数平均，
@@ -195,6 +209,10 @@ R6 [6] git read-tree 在 runnable≥$cores 或 load1≥$(awk -v t="$THRESHOLD" '
 R4 [5] 在仓库根不给路径的 ${SCAN_BINS//,/ /} —— 扫/拷整仓打满 IO ｜ 改法：给具体子目录
 
 --sweep：一次性掐掉已经在跑的 R4/R5/守护类重活，掐完即退（不做守护，守护自己就是负载）。
+--hogs：只列不掐。高进程红线＝任一进程 %CPU ≥ 60（LOAD_GATE_HOG_CPU 可改）；--
+        过门时一旦有进程越线，一切命令都拒（exit 4），并把 pid/占用/命令行追加进
+        data_scripts/_load/hogs.log；--sweep 会对越线进程发 SIGTERM。
+        为什么单立这一条：load 只说明"忙"，说明不了"谁忙"，事后无法回源到肇事进程。
 EOF
 }
 
@@ -218,6 +236,18 @@ sweep() {
       fi
     fi
   done < <(ps -eo pid=,args= 2>/dev/null)
+
+  # 第二段：单进程红线。与上面按命令判重活不同，这里只认占用，不认命令行——
+  # 一个没人认识的脚本把核吃满，也是重活。SIGTERM 先礼后兵，不 SIGKILL。
+  local hp hcpu hcmd
+  while IFS=$'\t' read -r hp hcpu hcmd; do
+    [ -z "${hp:-}" ] && continue
+    if kill -TERM "$hp" 2>/dev/null; then
+      printf 'HOG: 掐 %s  %s%%  %s\n' "$hp" "$hcpu" "$hcmd"
+      killed=$((killed + 1))
+    fi
+  done < <(scan_hogs)
+
   printf 'SWEEP: 共掐 %s 个；当前 load1=%s\n' "$killed" "$load1"
   clean_stale_lock
 }
@@ -234,6 +264,30 @@ clean_stale_lock() {
   if [ "$live" -eq 0 ] && [ "$age" -gt 120 ]; then
     rm -f "$lock" && printf 'SWEEP: 清僵死锁 .git/index.lock（%s 秒无 git 存活，锁龄 %s 秒）\n' "$live" "$age"
   fi
+}
+
+# 扫单进程红线。ps 按 %CPU 降序，一旦某行低于红线就可以整段停——后面的只会更小。
+# 输出三列：pid \t cpu \t 命令行。不返回状态码，调用方看输出是否为空。
+scan_hogs() {
+  ps -eo pid=,pcpu=,args= --sort=-pcpu 2>/dev/null | awk -v t="$HOG_CPU" -v skip="$HOG_SKIP" -v me="$$" '
+    $1 == me { next }
+    {
+      if ($2 + 0 < t + 0) exit
+      cmd = $0
+      sub(/^[ \t]*[0-9]+[ \t]+[0-9.]+[ \t]+/, "", cmd)
+      if (cmd ~ skip) next
+      if (cmd ~ /load-gate\.sh/) next
+      print $1 "\t" $2 "\t" cmd
+    }'
+}
+
+# 记肇事者。只在真的抓到高进程时写，平时零 IO；日志按追加，一条一行，事后可直接回源。
+log_hogs() {
+  [ -n "${1:-}" ] || return 0
+  mkdir -p "$(dirname "$HOG_LOG")" 2>/dev/null || return 0
+  { printf '# %s load1=%s runnable=%s/%s\n' "$(date '+%F %T')" "$load1" "$runnable" "$cores"
+    printf '%s\n' "$1" | sed 's/^/  /'
+  } >> "$HOG_LOG" 2>/dev/null || true
 }
 
 # 自测：用样例命令验“表 + 路径判定”是否与预期一致，不执行任何命令。
@@ -329,15 +383,38 @@ case "${1:-}" in
   --list) print_list; exit 0 ;;
   --selftest) selftest; exit $? ;;
   --sweep) sweep; exit 0 ;;
+  --hogs)
+    hogs="$(scan_hogs)"
+    if [ -z "$hogs" ]; then printf 'HOGS: 无（红线 %s%%）\n' "$HOG_CPU"; exit 0; fi
+    printf 'HOGS: 超过红线 %s%% 的进程：\n%s\n' "$HOG_CPU" "$hogs"
+    exit 4
+    ;;
   --check)
-    printf 'LOAD_GATE: %s（load1=%s，runnable=%s/%s，阈值=%s）\n' "$verdict" "$load1" "$runnable" "$cores" "$THRESHOLD"
+    hogs="$(scan_hogs)"
+    printf 'LOAD_GATE: %s（load1=%s，runnable=%s/%s，阈值=%s，单进程红线=%s%%）\n' "$verdict" "$load1" "$runnable" "$cores" "$THRESHOLD" "$HOG_CPU"
+    if [ -n "$hogs" ]; then
+      printf 'LOAD_GATE: DENY 抓到高进程，先 --sweep 掐掉再干活：\n%s\n' "$hogs" >&2
+      log_hogs "$hogs"
+      exit 4
+    fi
     [ "$verdict" = "ALLOW" ] && exit 0 || exit 3
     ;;
 esac
 
+# 轻命令白名单：机器忙的时候仍然必须能做控制面的动作（查 CI、看状态、读日志尾部、读单文件）。
+# 为什么需要它：负载判定原来是"忙就拒一切"，2026-12-10 实测在别人压到 runnable 4/2 时，
+# 连一条读 CI 状态的 curl 都被拒，主控彻底停摆——而这条 curl 只花几毫秒 CPU，它根本不是负载来源。
+# 栅门该拦的是"会让 2 核更忙的重活"，不是"所有活"。重活规则（R1–R9）照旧，与负载无关。
+LIGHT_BINS=",curl,wget,git,ps,cat,head,tail,sed,awk,jq,ls,mkdir,cp,mv,rm,date,sleep,chmod,stat,wc,grep,rg,unzip,zip,"
+
 if [ "$verdict" = "DENY" ]; then
-  printf 'LOAD_GATE: DENY（load1=%s，runnable=%s/%s）——停手转纯思考，等负载回落。\n' "$load1" "$runnable" "$cores" >&2
-  exit 3
+  case "$LIGHT_BINS" in
+    *",$(basename -- "${1:-}"),"*) : ;;
+    *)
+      printf 'LOAD_GATE: DENY（load1=%s，runnable=%s/%s）——停手转纯思考，等负载回落；轻命令（curl/ps/cat/git 只读）不受此限。\n' "$load1" "$runnable" "$cores" >&2
+      exit 3
+      ;;
+  esac
 fi
 
 if [ "$#" -eq 0 ]; then
@@ -347,6 +424,15 @@ fi
 
 cmd_bin="$(basename -- "$1")"
 shift
+
+# 高进程是不分命令的禁令：机器上有一个进程在吃红线，就不许再叠新活，
+# 哪怕新命令本身很轻——两个轻活叠在一个满核上，结果还是慢，而慢会诱发更多重试。
+hogs="$(scan_hogs)"
+if [ -n "$hogs" ]; then
+  printf 'LOAD_GATE: DENY 有进程超过单进程红线 %s%%，先跑 data_scripts/load-gate.sh --sweep：\n%s\n' "$HOG_CPU" "$hogs" >&2
+  log_hogs "$hogs"
+  exit 4
+fi
 
 if decide "$cmd_bin" "$@"; then
   printf 'LOAD_GATE: DENY %s\n' "$DENY_TEXT" >&2
