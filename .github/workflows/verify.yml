@@ -256,6 +256,13 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.versioncode
+            /app/src/test/**
+            /data_scripts/discover-source-scan.py
+            /data_scripts/weighted-shard-pack.py
 
       # versionCode 的唯一权威是仓库根 .versioncode；低于硬地板 38000 直接 fail。
       - name: Resolve versionCode (.versioncode single source)
@@ -1148,6 +1155,10 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /core/src/test/**
 
       # 枚举 core/src/test 下含 @Test 的测试类，按全限定名排序后交错轮转（idx % N）落 12 片；
       # FQCN 取自源码 `package` 声明 + 顶层类声明名（不是文件路径/文件名），与编译产物
@@ -1457,6 +1468,10 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /data_scripts/core-test-baseline.json
 
       - name: Download core shard JUnit XML results
         uses: actions/download-artifact@v4
@@ -1572,6 +1587,11 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /data_scripts/app-test-baseline.json
+            /data_scripts/build-time-profile.py
 
       - name: Download shard JUnit XML results
         uses: actions/download-artifact@v4
@@ -1878,6 +1898,40 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/**
+            /data_scripts/*-baseline.json
+            /data_scripts/queue_stats.py
+            /data_scripts/check-queue-running.py
+            /data_scripts/queue_tables.py
+            /data_scripts/spec-check.sh
+            /data_scripts/check-spec-flow.py
+            /data_scripts/check-rule-ledger.py
+            /data_scripts/check-combo-coverage.py
+            /data_scripts/check-incident-register.py
+            /data_scripts/check-anchor-integrity.py
+            /data_scripts/check-accept-claim.py
+            /data_scripts/check-queue-ledger.py
+            /data_scripts/check-ledger-status.py
+            /data_scripts/sync-ironrules.py
+            /data_scripts/check-first-read.py
+            /data_scripts/check-manual-section.py
+            /data_scripts/check-line-anchors.py
+            /data_scripts/check-count-drift.py
+            /data_scripts/check-layer-misreference.py
+            /data_scripts/check-file-domain-conflict.py
+            /data_scripts/check-verdict-evidence.py
+            /data_scripts/check-incident-ledger.py
+            /data_scripts/check-g64-plan-coverage.py
+            /data_scripts/check-visual-spec.py
+            /data_scripts/check-report-receipt.py
+            /data_scripts/check-apk-budget.py
+            /app/src/main/java/**
+            /screenshot/src/**
+            /modules/**
+            /.github/workflows/**
 
       - name: Run A/B gate report (collect-only, non-blocking)
         run: |
