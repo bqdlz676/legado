@@ -1,10 +1,16 @@
 pluginManagement {
     buildscript {
         repositories {
-            mavenCentral()
+            // 2026-12-10 出包线 patch233：r8 必须**先**从 Google 的 r8-releases 取。
+            // 实测：r8-releases 上的 r8-9.1.29.pom = 200；同一坐标在 Maven Central 上先是
+            // 429 Too Many Requests、后为 404。Gradle 遇到 429 是**直接中断**而不是"换下一个仓库再试"，
+            // 于是任何没命中 Gradle 缓存的新提交都会在 Could not resolve com.android.tools:r8:9.1.29
+            // 上整包失败（本轮 run 48582540404 / 48582800071 即此，与改动内容无关）。
+            // 顺序调换：r8-releases 在前，mavenCentral 留在后面兜其它 buildscript 依赖。
             maven {
                 url = uri("https://storage.googleapis.com/r8-releases/raw")
             }
+            mavenCentral()
         }
         dependencies {
             // Kotlin 2.4 metadata requires R8 9.1.29 or newer.
