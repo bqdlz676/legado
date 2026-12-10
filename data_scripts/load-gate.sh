@@ -69,9 +69,10 @@ cmd="$1"
 bin="$(basename -- "$1")"
 shift
 
-# 参数里出现过指定模式即命中。
-has_arg() { local needle="$1"; local a; for a in "$@"; do [ "$a" = "$needle" ] && return 0; done; return 1; }
-has_substr() { local needle="$1"; local a; for a in "$@"; do case "$a" in *"$needle"*) return 0 ;; esac; done; return 1; }
+# 参数里出现过指定模式即命中。为什么先 shift：needle 本身也在 "$@" 里，不跳过会让每个判定恒真，
+# 把任意 git 子命令都误判成 R3（2026-12-10 二十路开工时踩到，全仓无人能提交）。
+has_arg() { local needle="$1"; shift; local a; for a in "$@"; do [ "$a" = "$needle" ] && return 0; done; return 1; }
+has_substr() { local needle="$1"; shift; local a; for a in "$@"; do case "$a" in *"$needle"*) return 0 ;; esac; done; return 1; }
 
 # R1 本地编译工具链
 case "$bin" in
