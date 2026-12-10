@@ -55,3 +55,13 @@ scratch/
 
 # dz-sparse 是外部仓的稀疏克隆（.git 2.3G），数据源本体已进 sources_chunks 分片，克隆本身不入仓。
 data_scripts/_cache/dz-sparse/
+
+# 外部字典源是本机 clone，不入库；它们曾被误记成 gitlink（mode 160000）而又没有 .gitmodules url，
+# 导致每个 CI job 收尾的 `git submodule foreach` 直接 fatal 128、把整个 job 判红。
+# 故：从索引里删掉这 6 个 gitlink，源本体的 sha256/来源仍记在 dict-20261202/SOURCES.tsv。
+data_scripts/_cache/dict-20261202/Kangxi-Dictionary/
+data_scripts/_cache/dict-20261202/YontenData/
+data_scripts/_cache/dict-20261202/kangxiDictText/
+data_scripts/_cache/dict-20261202/kangxizidian/
+data_scripts/_cache/dict-20261202/pr-hdic/
+data_scripts/_cache/dict-20261202/shuowen-duanzhu/
