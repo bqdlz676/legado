@@ -38,9 +38,12 @@ class FoldblankHost {
     var stats: FoldblankStats = FoldblankStats.Empty
         private set
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /** 事件入口：合法评估事件先计入事件总数，再按封闭集合分发；Reset 不进事件总数。 */
     fun dispatch(event: FoldblankEvent): BlankResult {
-        stats = stats.copy(eventTotal = stats.eventTotal + 1)
+        when (event) {
+            is FoldblankEvent.Evaluate -> stats = stats.copy(eventTotal = stats.eventTotal + 1)
+            is FoldblankEvent.Reset -> Unit
+        }
         return when (event) {
             is FoldblankEvent.Evaluate -> onEvaluate(
                 pageW = event.pageW,

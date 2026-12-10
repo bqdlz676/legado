@@ -53,9 +53,9 @@ object Shadow {
         val safeDist = if (invalid) MIN_DISTANCE else dist
         val dirX = dx / safeDist
         val dirY = dy / safeDist
-        val length = PROJECTION_SCALE / safeDist
-        val offsetX = dirX * length
-        val offsetY = dirY * length
+        val length = if (invalid) MIN_DISTANCE else PROJECTION_SCALE / safeDist
+        val offsetX = if (invalid) 0.0 else dirX * length
+        val offsetY = if (invalid) 0.0 else dirY * length
         val boundW = canvasW.coerceAtLeast(0.0)
         val boundH = canvasH.coerceAtLeast(0.0)
         val rawTipX = occluderX + offsetX

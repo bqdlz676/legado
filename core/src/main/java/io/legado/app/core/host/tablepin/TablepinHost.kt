@@ -25,15 +25,18 @@ class TablepinHost {
      * 外部不就地改列偏移与滑出标记，保证 Ready/Degraded/Empty/Failed 四态迁移与可见口径一致。
      */
     fun dispatch(event: TablepinEvent): PinState {
-        stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
-            is TablepinEvent.Scroll -> onScroll(
-                event.scrollOffsetY,
-                event.scrollOffsetX,
-                event.columnWidths,
-                event.frozenCount,
-                event.nowMs,
-            )
+            is TablepinEvent.Scroll -> {
+                stats = stats.copy(eventTotal = stats.eventTotal + 1)
+                onScroll(
+                    event.scrollOffsetY,
+                    event.scrollOffsetX,
+                    event.columnWidths,
+                    event.frozenCount,
+                    event.nowMs,
+                )
+            }
+            // Reset 只回空快照，不计入事件总数。
             is TablepinEvent.Reset -> onReset()
         }
     }

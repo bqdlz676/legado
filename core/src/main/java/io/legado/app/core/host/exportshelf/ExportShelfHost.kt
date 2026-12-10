@@ -88,7 +88,6 @@ class ExportShelfHost {
         fallbackSeen = false
         escapedSeen = false
         lastMark = ExportShelfMark.PLAIN
-        stats = stats.copy(successCount = stats.successCount + 1)
         publish()
         return state
     }

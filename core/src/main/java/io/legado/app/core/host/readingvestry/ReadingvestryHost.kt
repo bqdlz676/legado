@@ -224,10 +224,9 @@ class ReadingvestryHost {
         if (stage == ReadingvestryStage.Failed) {
             return
         }
-        // 判据⑥：册函与密存双设之前落 Empty；双设后出现 clamped/mouldy 即落 Degraded，
-        // 空态判定不得抢占降级判定。
+        // 判据⑥：册函未设落 Empty；出现 clamped/mouldy 即落 Degraded，空态判定不得抢占降级判定。
         stage = when {
-            !sealKnown -> ReadingvestryStage.Empty
+            !codexKnown -> ReadingvestryStage.Empty
             degraded -> ReadingvestryStage.Degraded
             else -> ReadingvestryStage.Ready
         }

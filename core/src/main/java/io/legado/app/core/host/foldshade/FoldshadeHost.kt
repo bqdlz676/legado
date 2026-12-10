@@ -92,7 +92,9 @@ class FoldshadeHost {
 
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: FoldshadeEvent): ShadeResult {
-        stats = stats.copy(eventTotal = stats.eventTotal + 1)
+        if (event !is FoldshadeEvent.Reset) {
+            stats = stats.copy(eventTotal = stats.eventTotal + 1)
+        }
         return when (event) {
             is FoldshadeEvent.SetSide -> onSetSide(event.side, event.nowMs)
             is FoldshadeEvent.SetLight -> onSetLight(event.dir, event.nowMs)

@@ -31,15 +31,15 @@ data class InsertblankStats(
     }
 
     /** 冻结一帧只读上报；键名固定，观测层与测试按名取值。 */
-    fun snapshot(): Map<String, Long> = mapOf(
-        "events" to events,
-        "ready" to ready,
-        "degraded" to degraded,
-        "empty" to empty,
-        "failed" to failed,
-        "noneCount" to noneCount,
-        "thicknessZero" to thicknessZero,
-        "indexIllegal" to indexIllegal,
+    fun snapshot(): Map<String, Int> = mapOf(
+        "events" to events.toInt(),
+        "ready" to ready.toInt(),
+        "degraded" to degraded.toInt(),
+        "empty" to empty.toInt(),
+        "failed" to failed.toInt(),
+        "noneCount" to noneCount.toInt(),
+        "thicknessZero" to thicknessZero.toInt(),
+        "indexIllegal" to indexIllegal.toInt(),
     )
 }
 

@@ -43,7 +43,10 @@ object Stemmer2 {
     fun stripSuffix(word: String): StripResult {
         for (suffix in SUFFIXES) {
             if (word.endsWith(suffix)) {
-                return StripResult(word.substring(0, word.length - suffix.length), suffix, true)
+                var stem = word.substring(0, word.length - suffix.length)
+                // y → i 的名词化变形（happy → happiness）去后缀后把词尾 i 还原为 y。
+                if (stem.endsWith("i")) stem = stem.dropLast(1) + "y"
+                return StripResult(stem, suffix, true)
             }
         }
         return StripResult(word, "", false)

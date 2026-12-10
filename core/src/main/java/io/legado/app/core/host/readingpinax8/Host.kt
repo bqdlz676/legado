@@ -90,7 +90,7 @@ class SlipBandEmaHost {
             (model.emaMilli * EMA_PREV_WEIGHT + sample) / EMA_DIVISOR
         }
         val unchanged = slips == model.slips && band == model.band
-        if (unchanged && !clamped && !hasEma) {
+        if (unchanged && !clamped && hasEma) {
             stats.idempotentCount++
             return
         }

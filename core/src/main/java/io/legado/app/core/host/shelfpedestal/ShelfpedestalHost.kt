@@ -157,8 +157,8 @@ class ShelfpedestalHost {
 
         val clamped = kg < WEIGHT_MIN || kg > WEIGHT_MAX
         val weight = kg.coerceIn(WEIGHT_MIN, WEIGHT_MAX)
-        // 判据⑤：归一后规格完全相同才幂等。
-        if (baseSet && weightSet && weight == totalWeightKg && baseHeightMm == this.baseHeightMm) {
+        // 判据⑤：归一后规格完全相同即幂等早退；首条钳到下限 0 撞上初始总重 0 同样早退，不计 clamp。
+        if (baseSet && weight == totalWeightKg && baseHeightMm == this.baseHeightMm) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ShelfpedestalMark.IDEMPOTENT
             return publish()

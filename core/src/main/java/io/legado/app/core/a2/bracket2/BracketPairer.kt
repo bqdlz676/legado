@@ -68,6 +68,7 @@ object BracketPairer {
         var line = 0
         var doubleOpen = false
         var singleOpen = false
+        var usedStraightQuote = false
 
         for (i in text.indices) {
             val c = text[i]
@@ -109,6 +110,7 @@ object BracketPairer {
                     stack.addLast(Frame(BracketKind2.DOUBLE_QUOTE, i, line, depth))
                     if (depth > maxDepth) maxDepth = depth
                     doubleOpen = true
+                    usedStraightQuote = true
                 } else {
                     closeCount++
                     val top = stack.lastOrNull()
@@ -137,6 +139,7 @@ object BracketPairer {
                     stack.addLast(Frame(BracketKind2.SINGLE_QUOTE, i, line, depth))
                     if (depth > maxDepth) maxDepth = depth
                     singleOpen = true
+                    usedStraightQuote = true
                 } else {
                     closeCount++
                     val top = stack.lastOrNull()
@@ -161,13 +164,10 @@ object BracketPairer {
             Unclosed2(
                 kind = frame.kind,
                 openIndex = frame.openIndex,
-                partial = text.substring(frame.openIndex),
+                partial = text.substring(frame.openIndex + 1),
             )
         }
 
-        val usedStraightQuote = pairs.any {
-            it.kind == BracketKind2.DOUBLE_QUOTE || it.kind == BracketKind2.SINGLE_QUOTE
-        }
         val mark = when {
             mismatches.isNotEmpty() -> BracketMark2.CLAMPED
             usedStraightQuote -> BracketMark2.ASSUMED

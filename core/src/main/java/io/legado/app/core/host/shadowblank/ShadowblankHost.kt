@@ -163,9 +163,11 @@ class ShadowblankHost {
         stats = stats.copy(invalidCount = stats.invalidCount + 1)
     }
 
-    private fun publish(): BlankState = BlankState(
-        entries = entries,
-        active = entries.isNotEmpty(),
-        lastMs = lastMs,
-    )
-}
+    private fun publish(): BlankState {
+        state = BlankState(
+            entries = entries,
+            active = entries.isNotEmpty(),
+            lastMs = lastMs,
+        )
+        return state
+    }

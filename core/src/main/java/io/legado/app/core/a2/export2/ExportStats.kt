@@ -51,10 +51,12 @@ class ExportStatsRecorder {
     /** 上报一次格式解析：计导出次数、格式分布与 invalid 回落次数。 */
     fun recordFormat(resolved: ResolvedFormat) {
         exportCount++
-        when (resolved.format) {
-            ExportFormat.TXT -> txtCount++
-            ExportFormat.EPUB -> epubCount++
-            ExportFormat.MD -> mdCount++
+        if (!resolved.invalid) {
+            when (resolved.format) {
+                ExportFormat.TXT -> txtCount++
+                ExportFormat.EPUB -> epubCount++
+                ExportFormat.MD -> mdCount++
+            }
         }
         if (resolved.invalid) invalidCount++
     }

@@ -57,6 +57,9 @@ class ShelffleuronHost {
     /** 钳制标记跨事件粘滞：任一维度越置位即保持，落定路径回读；Reset 才清。 */
     private var clampedSeen: Boolean = false
 
+    /** 僵直标记上一态；仅 false→true 跃迁计 rigidCount。 */
+    private var rigidOn: Boolean = false
+
     /** 事件入口。 */
     fun dispatch(event: FleuronEvent): FleuronState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -115,6 +118,7 @@ class ShelffleuronHost {
         lobesSet = false
         curveSet = false
         clampedSeen = false
+        rigidOn = false
         stage = FleuronStage.Empty
         reason = null
         lastMark = FleuronVerdict.PLAIN
@@ -134,8 +138,11 @@ class ShelffleuronHost {
         val raw = lobes.toFloat() / LOBES_MAX.toFloat() * LOBES_WEIGHT + curve * CURVE_WEIGHT
         val liveliness = min(1f, raw).coerceIn(CURVE_MIN, CURVE_MAX)
         val degraded = clampedSeen || rigid
+        if (rigid && !rigidOn) {
+            stats = stats.copy(rigidCount = stats.rigidCount + 1)
+        }
+        rigidOn = rigid
         stats = stats.copy(
-            rigidCount = stats.rigidCount + if (rigid) 1 else 0,
             settleCount = stats.settleCount + 1,
         )
         stage = if (degraded) FleuronStage.Degraded else FleuronStage.Ready

@@ -153,7 +153,7 @@ object PageNumberComposer {
         // 生成当期页码文本；比式为「当前页/总页数」，罗马按标准减法式，纯数字直出。
         val pageText = when (style) {
             PageNumberStyle.PLAIN -> page.toString()
-            PageNumberStyle.RATIO -> "$page/$totalPages"
+            PageNumberStyle.RATIO -> page.toString()
             PageNumberStyle.ROMAN -> toRoman(page)
         }
         val totalText = totalPages?.toString()

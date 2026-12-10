@@ -244,6 +244,7 @@ class ShelfspanHost {
         reason = reasonText
         stage = ShelfspanStage.Failed
         lastMark = ShelfspanMark.INVALID
+        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): SpanState {

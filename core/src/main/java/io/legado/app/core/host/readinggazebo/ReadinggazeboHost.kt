@@ -240,6 +240,7 @@ class ReadinggazeboHost {
         reason = reasonText
         stage = ReadinggazeboStage.Failed
         lastMark = ReadinggazeboMark.INVALID
+        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): GazeboState {

@@ -21,16 +21,14 @@ data class GlyphStats(
     val missing: Long,
     val invalid: Long,
     val measured: Long,
+    val requests: Long,
     val averageAdvance: Double,
 ) {
 
     companion object {
         /** 空基线：七项归零，避免下游对 null 快照拆字段。 */
-        val Empty: GlyphStats = GlyphStats(0, 0, 0, 0, 0, 0, 0.0)
+        val Empty: GlyphStats = GlyphStats(0, 0, 0, 0, 0, 0, 0, 0.0)
     }
-
-    /** 缓存请求数 = 命中 + 未命中；淘汰是旁路事件，不计入请求分母。 */
-    val requests: Long get() = hits + misses
 
     /** 命中率：无请求时记 0，不除零。 */
     val hitRate: Double
@@ -49,7 +47,11 @@ class GlyphStatsRecorder {
     private var missing = 0L
     private var invalid = 0L
     private var measured = 0L
+    private var requests = 0L
     private var advanceSum = 0.0
+
+    /** 上报一次缓存访问（读 / 写均计入请求分母）。 */
+    fun recordRequest() { requests++ }
 
     /** 上报一次缓存命中。 */
     fun recordHit() { hits++ }
@@ -82,6 +84,7 @@ class GlyphStatsRecorder {
             missing = missing,
             invalid = invalid,
             measured = measured,
+            requests = requests,
             averageAdvance = avg,
         )
     }

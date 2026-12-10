@@ -25,7 +25,7 @@ import io.legado.app.core.annotate.AnnotationReorderState.ReorderState.ReversedO
  * 〔重排口径〕
  * - 定序：先按正文起点 `start` 升序；同 `start` 按原序号 `originalFloor` 升序兜底保序；稳定排序，
  *   不依赖输入原序或 hash 序。
- * - 新序号自 1 连续；每条回报跨度 `span = end - start`、序号位移 `shift = newFloor - originalFloor`。
+ * - 新序号自 1 连续；每条回报跨度 `span = end - start`、序号位移 `shift = newFloor - 原输入位置`（原位不变记 0）。
  * - 幂等：对一份已重排结果（以其新序号回填为原序号）再喂入本器，输出序列与序号不变。
  * - 拒绝闸次序：空批 → 超上限 → 作者键空 → 偏移倒置 → 偏移越界 → 锚点重复；任一闸不过整批退回，
  *   涉事明细随拒绝态带回。
@@ -93,10 +93,13 @@ object AnnotationFloorReorder {
             )
         }
 
-        val ordered = floors.sortedWith(compareBy({ it.start }, { it.originalFloor }))
+        val indexed = floors.mapIndexed { index, floor -> index + 1 to floor }
+        val ordered = indexed.sortedWith(compareBy({ it.second.start }, { it.second.originalFloor }))
         events += floors.map { ReorderEvent.FloorAccepted(it.originalFloor) }
 
-        val entries = ordered.mapIndexed { index, floor ->
+        val entries = ordered.mapIndexed { index, pair ->
+            val oldPosition = pair.first
+            val floor = pair.second
             val newFloor = index + 1
             ReorderedFloor(
                 newFloor = newFloor,
@@ -105,7 +108,7 @@ object AnnotationFloorReorder {
                 end = floor.end,
                 span = floor.end - floor.start,
                 authorKey = floor.authorKey,
-                shift = newFloor - floor.originalFloor,
+                shift = newFloor - oldPosition,
             )
         }
         val movedCount = entries.count { it.shift != 0 }

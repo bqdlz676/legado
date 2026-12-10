@@ -55,7 +55,7 @@ class QuadStatsRecorder {
 
     /** 上报一次查询：累计空集与非法矩形事件。 */
     fun recordQuery(result: QueryResult) {
-        if (result.emptyQuery) emptyQueryCount++
+        if (result.emptyQuery && !result.invalid) emptyQueryCount++
         if (result.invalid) invalidCount++
     }
 

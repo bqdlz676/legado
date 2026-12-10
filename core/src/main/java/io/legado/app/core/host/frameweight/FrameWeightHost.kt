@@ -74,9 +74,12 @@ class FrameWeightHost {
     /** 上一条原始边距；幂等比对用，哨兵 −1 表示未携入。 */
     private var lastRawMargin: Int = RAW_NONE
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /** 事件入口：合法规格事件先计入事件总数，再按封闭集合分发；Reset 不进事件总数。 */
     fun dispatch(event: FrameWeightEvent): WeightResult {
-        stats = stats.copy(eventTotal = stats.eventTotal + 1)
+        when (event) {
+            is FrameWeightEvent.SetWeight -> stats = stats.copy(eventTotal = stats.eventTotal + 1)
+            is FrameWeightEvent.Reset -> Unit
+        }
         return when (event) {
             is FrameWeightEvent.SetWeight -> onSetWeight(event.stroke, event.depth, event.margin, event.nowMs)
             is FrameWeightEvent.Reset -> onReset()

@@ -1,5 +1,7 @@
 package io.legado.app.ui.map.sandbox
 
+import kotlin.math.atan2
+import kotlin.math.cos
 import kotlin.math.floor
 
 /**
@@ -106,7 +108,7 @@ object RiverGrounding {
             anchors.add(
                 FlowAnchor(
                     sample = GroundSample(lat, lng, height),
-                    bearingDeg = LatLng(a.lat, a.lng).bearingDeg(LatLng(b.lat, b.lng)),
+                    bearingDeg = planarBearingDeg(a, b),
                     lengthKm = minOf(shareKm, MAX_ARROW_LENGTH_KM),
                     index = k,
                 ),
@@ -128,5 +130,16 @@ object RiverGrounding {
         !h.isFinite() -> 0.0
         h < 0.0 -> 0.0
         else -> h
+    }
+
+    /**
+     * 沙盘局部平面方位角（度，正北 0，顺时针）：与 [LatLng.toLocalKm] 同一套等距圆柱近似，
+     * 不放大圆公式。纬向段（Δlat=0）恒为正东 90.0，与投影链屏幕侧换算一致。
+     */
+    private fun planarBearingDeg(a: GroundSample, b: GroundSample): Double {
+        val east = (b.lng - a.lng) * cos(Math.toRadians(a.lat))
+        val north = b.lat - a.lat
+        if (east == 0.0 && north == 0.0) return 0.0
+        return (Math.toDegrees(atan2(east, north)) + 360.0) % 360.0
     }
 }

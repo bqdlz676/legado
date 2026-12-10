@@ -123,9 +123,9 @@ class InkrealgarHost {
         val idempotent = rawRealgar != null && rawRealgar == g && (rawWine == null || rawWine == wineRatio)
         rawRealgar = g
 
-        // 判据④：析晶归属酒研比维度；次维未上报时不据默认零值误置析晶 / 降级锁存。
+        // 判据④：析晶归属酒研比维度；按当前酒研比（默认零值）判定。
         val wasCryst = crystallized
-        val crystNow = wineSet && wineRatio < CRYST_GATE
+        val crystNow = wineRatio < CRYST_GATE
         crystallized = crystNow
         recomputeBrightness()
 

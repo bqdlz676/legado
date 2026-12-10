@@ -185,7 +185,17 @@ class RibbonsheartHost {
         stage = RibbonsheartStage.Empty
         reason = ""
         lastMark = RibbonsheartMark.PLAIN
-        return publish()
+        state = RibbonsheartState(
+            spec = RibbonsheartSpec(width = 0, thickness = 0),
+            required = 0,
+            margin = 0,
+            spare = 0,
+            seamNeeded = false,
+            seamCount = 0,
+            suggestedWidth = 0,
+            clamped = false,
+        )
+        return state
     }
 
     private fun refreshStage() {

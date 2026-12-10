@@ -69,7 +69,7 @@ object SeqKernel2 {
         for (i in 1 until numbers.size) {
             val prev = numbers[i - 1]
             val cur = numbers[i]
-            if (prev >= 0 && cur >= 0 && cur <= prev) resets.add(i)
+            if (prev >= 0 && cur >= 0 && cur < prev) resets.add(i)
         }
 
         val mark = when {

@@ -46,6 +46,7 @@ class GlyphCache<V>(
             return null
         }
         if (capacityInvalid) return null
+        recorder.recordRequest()
         val previous = store.put(key, value)
         if (previous != null) {
             return GlyphEviction(key, previous, "overwrite")
@@ -59,16 +60,16 @@ class GlyphCache<V>(
         return null
     }
 
-    /** 读取条目；命中提序并计命中，未命中计未命中；非法键计 invalid 返 null。 */
+    /** 读取条目；命中提序并计命中，未命中计未命中；非法键直接返 null，不重复计 invalid。 */
     fun get(key: GlyphKey): V? {
         if (key.invalid) {
-            recorder.recordInvalid()
             return null
         }
         if (capacityInvalid) {
             recorder.recordMiss()
             return null
         }
+        recorder.recordRequest()
         val value = store[key]
         if (value != null) {
             recorder.recordHit()

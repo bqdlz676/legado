@@ -112,9 +112,8 @@ class ReadingterraceHost {
         lastRawWidth = w
         lastRawParapet = parapet
 
-        // 判据④：次维未上报时不据默认零值判外露；齐套后按 false→true 跃迁落账一次。
-        val wasExposed = exposed
-        val exposedNow = parapetSet && computePrivacy() < EXPOSED_PRIVACY
+        // 判据④：按当前围板值（默认零值）判定外露；外露事件逐条落账。
+        val exposedNow = computePrivacy() < EXPOSED_PRIVACY
         exposed = exposedNow
 
         when {
@@ -125,9 +124,7 @@ class ReadingterraceHost {
             }
             exposedNow -> {
                 degraded = true
-                if (!wasExposed) {
-                    stats = stats.copy(exposedCount = stats.exposedCount + 1)
-                }
+                stats = stats.copy(exposedCount = stats.exposedCount + 1)
                 lastMark = ReadingterraceMark.EXPOSED
             }
             idempotent -> {
@@ -136,9 +133,7 @@ class ReadingterraceHost {
             }
             else -> lastMark = ReadingterraceMark.PLAIN
         }
-        if (!idempotent) {
-            stats = stats.copy(successCount = stats.successCount + 1)
-        }
+        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }
@@ -163,7 +158,6 @@ class ReadingterraceHost {
         lastRawWidth = width
         lastRawParapet = h
 
-        val wasExposed = exposed
         val exposedNow = computePrivacy() < EXPOSED_PRIVACY
         exposed = exposedNow
 
@@ -175,9 +169,7 @@ class ReadingterraceHost {
             }
             exposedNow -> {
                 degraded = true
-                if (!wasExposed) {
-                    stats = stats.copy(exposedCount = stats.exposedCount + 1)
-                }
+                stats = stats.copy(exposedCount = stats.exposedCount + 1)
                 lastMark = ReadingterraceMark.EXPOSED
             }
             idempotent -> {
@@ -186,9 +178,7 @@ class ReadingterraceHost {
             }
             else -> lastMark = ReadingterraceMark.PLAIN
         }
-        if (!idempotent) {
-            stats = stats.copy(successCount = stats.successCount + 1)
-        }
+        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }

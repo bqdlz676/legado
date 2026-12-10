@@ -156,12 +156,16 @@ object BubbleFootnoteParser {
         val leading = tryMarker(line, lead.length)
 
         if (leading != null) {
-            val body = line.substring(leading.end).trim()
-            if (body.isNotEmpty()) {
+            val rest = line.substring(leading.end)
+            val restTrimmed = rest.trimStart()
+            val nextIdx = leading.end + (rest.length - restTrimmed.length)
+            // 首部标记后紧跟的仍是另一个引用标记时，整行按正文引用扫描，不作文末定义。
+            val secondMarker = tryMarker(line, nextIdx)
+            if (restTrimmed.isNotEmpty() && secondMarker == null) {
                 definitions.add(
                     FootnoteDefinition(
                         noteNumber = leading.noteNumber,
-                        body = body,
+                        body = restTrimmed,
                         raw = line,
                         start = offset,
                         end = offset + line.length,
@@ -169,7 +173,7 @@ object BubbleFootnoteParser {
                 )
                 return
             }
-            // 首部标记后正文为空：不算定义，回落整行正文扫描。
+            // 首部标记后正文为空或仍是标记：不算定义，回落整行正文扫描。
         }
 
         var i = lead.length

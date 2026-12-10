@@ -45,7 +45,9 @@ class FontListPaneHost {
 
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: FontListPaneEvent): FontListState {
-        stats = stats.copy(eventTotal = stats.eventTotal + 1)
+        if (event !is FontListPaneEvent.Reset) {
+            stats = stats.copy(eventTotal = stats.eventTotal + 1)
+        }
         lastMark = FontListPaneMark.PLAIN
         return when (event) {
             is FontListPaneEvent.DataReady -> onDataReady(event.list)

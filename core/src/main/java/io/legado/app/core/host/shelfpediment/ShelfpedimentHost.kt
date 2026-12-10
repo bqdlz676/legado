@@ -36,6 +36,7 @@ class ShelfpedimentHost {
     private var pitch: Int? = null
     private var everClamped = false
     private var everCrushed = false
+    private var wasCrushed = false
     private var failedReason: String? = null
     private val recorder = ShelfpedimentStatsRecorder()
 
@@ -75,10 +76,11 @@ class ShelfpedimentHost {
         height = clampedValue
         // 判据④归属坡度维度：坡度未齐套前不据默认下限判压塌（次维守卫）。
         val crushed = pitch != null && (pitch ?: PITCH_MIN) < CRUSH_THRESHOLD
-        if (crushed) {
+        if (crushed && !wasCrushed) {
             recorder.recordCrushed()
             everCrushed = true
         }
+        wasCrushed = crushed
         return publish(mark(repeat, crushed, wasClamped), null)
     }
 
@@ -95,10 +97,11 @@ class ShelfpedimentHost {
         }
         pitch = clampedValue
         val crushed = clampedValue < CRUSH_THRESHOLD
-        if (crushed) {
+        if (crushed && !wasCrushed) {
             recorder.recordCrushed()
             everCrushed = true
         }
+        wasCrushed = crushed
         return publish(mark(repeat, crushed, wasClamped), null)
     }
 
@@ -107,6 +110,7 @@ class ShelfpedimentHost {
         pitch = null
         everClamped = false
         everCrushed = false
+        wasCrushed = false
         failedReason = null
         return publish(PedimentMark.OK, null)
     }

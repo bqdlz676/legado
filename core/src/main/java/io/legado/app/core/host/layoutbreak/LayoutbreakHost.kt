@@ -147,7 +147,7 @@ class LayoutbreakHost {
                 oversize -> BreakMark.OVERSIZE
                 else -> BreakMark.PLAIN
             }
-            if (lastMark == BreakMark.PLAIN) lastMark = segmentMark
+            lastMark = segmentMark
         }
         stats = stats.copy(
             planCount = stats.planCount + 1,
@@ -220,6 +220,7 @@ class LayoutbreakHost {
         if (stage == BreakStage.Failed) return
         stage = when {
             maxWidth == null -> BreakStage.Empty
+            segments.isEmpty() -> BreakStage.Empty
             oversize -> BreakStage.Degraded
             else -> BreakStage.Ready
         }

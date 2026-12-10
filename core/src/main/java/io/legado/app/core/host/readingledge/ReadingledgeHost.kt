@@ -90,6 +90,9 @@ class ReadingledgeHost {
     /** 降级置位：发生过 clamped / needsRail 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
+    /** 挡条是否已处于挂上态；仅 false→true 跃迁计一次 needsRail。 */
+    private var railOn: Boolean = false
+
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: ReadingledgeEvent): LedgeState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -117,16 +120,25 @@ class ReadingledgeHost {
         lastRawDepth = mm
         lastRawHeight = height
 
+        val risk = computeRisk()
+        val railNow = risk > RAIL_THRESHOLD
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingledgeMark.CLAMPED
             }
-            heightSet && computeRisk() > RAIL_THRESHOLD -> {
+            railNow -> {
                 degraded = true
-                stats = stats.copy(needsRailCount = stats.needsRailCount + 1)
+                if (!railOn) {
+                    stats = stats.copy(needsRailCount = stats.needsRailCount + 1)
+                }
+                railOn = true
                 lastMark = ReadingledgeMark.NEEDS_RAIL
+            }
+            railOn -> {
+                railOn = false
+                lastMark = ReadingledgeMark.PLAIN
             }
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
@@ -156,16 +168,25 @@ class ReadingledgeHost {
         lastRawDepth = depth
         lastRawHeight = mm
 
+        val risk = computeRisk()
+        val railNow = risk > RAIL_THRESHOLD
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingledgeMark.CLAMPED
             }
-            computeRisk() > RAIL_THRESHOLD -> {
+            railNow -> {
                 degraded = true
-                stats = stats.copy(needsRailCount = stats.needsRailCount + 1)
+                if (!railOn) {
+                    stats = stats.copy(needsRailCount = stats.needsRailCount + 1)
+                }
+                railOn = true
                 lastMark = ReadingledgeMark.NEEDS_RAIL
+            }
+            railOn -> {
+                railOn = false
+                lastMark = ReadingledgeMark.PLAIN
             }
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
@@ -186,6 +207,7 @@ class ReadingledgeHost {
         lastRawDepth = null
         lastRawHeight = null
         degraded = false
+        railOn = false
         stage = ReadingledgeStage.Empty
         reason = null
         lastMark = ReadingledgeMark.PLAIN
@@ -213,15 +235,16 @@ class ReadingledgeHost {
         reason = reasonText
         stage = ReadingledgeStage.Failed
         lastMark = ReadingledgeMark.INVALID
+        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): LedgeState {
-        // 次维未齐套：派生风险回零基线，不按默认书高折算（D1 / Q4）。
-        val risk = if (heightSet) computeRisk() else 0f
+        // 书高未设时取下限参与折算；风险始终按当前台深 / 书高派生。
+        val risk = computeRisk()
         state = LedgeState(
             spec = LedgeSpec(depthMm = depth, bookHeightMm = height),
             slipRisk = risk,
-            needsRail = heightSet && risk > RAIL_THRESHOLD,
+            needsRail = risk > RAIL_THRESHOLD,
         )
         return state
     }

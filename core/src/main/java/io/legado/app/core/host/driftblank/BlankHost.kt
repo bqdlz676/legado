@@ -42,9 +42,11 @@ class BlankHost {
     var stats: BlankStats = BlankStats.Empty
         private set
 
-    /** 事件入口：每收到一条事件先计入总量，再分派到对应处置分支。 */
+    /** 事件入口：常规事件先计入总量；Reset 只清面孔，不计入事件总数。 */
     fun dispatch(event: BlankEvent): BlankState {
-        stats = stats.copy(eventTotal = stats.eventTotal + 1)
+        if (event !is BlankEvent.Reset) {
+            stats = stats.copy(eventTotal = stats.eventTotal + 1)
+        }
         when (event) {
             is BlankEvent.AngleMissing -> onAngleMissing(event.nowMs)
             is BlankEvent.MaxZero -> onMaxZero(event.nowMs)

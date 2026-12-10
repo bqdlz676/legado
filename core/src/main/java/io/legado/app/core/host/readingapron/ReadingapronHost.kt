@@ -137,9 +137,7 @@ class ReadingapronHost {
             }
             else -> lastMark = ReadingapronMark.PLAIN
         }
-        if (!idempotent) {
-            stats = stats.copy(successCount = stats.successCount + 1)
-        }
+        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }
@@ -181,9 +179,7 @@ class ReadingapronHost {
             }
             else -> lastMark = ReadingapronMark.PLAIN
         }
-        if (!idempotent) {
-            stats = stats.copy(successCount = stats.successCount + 1)
-        }
+        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }

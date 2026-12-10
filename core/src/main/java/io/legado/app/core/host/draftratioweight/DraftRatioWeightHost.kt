@@ -30,7 +30,8 @@ class DraftRatioWeightHost {
             val normOutput = if (maxOutput > 0.0) batch.outputKg / maxOutput else 0.0
             val normBreak = if (maxBreak > 0.0) batch.breakRate / maxBreak else 0.0
             // 避断分 = 1 - 归一化断纱率：断纱越低，避断分越接近 1。
-            val keepBreak = 1.0 - normBreak
+            // 全批断纱率均为 0 时不单独拉满避断分，与零出纱一并记 0，避免零输入得分非零。
+            val keepBreak = if (maxBreak > 0.0) 1.0 - normBreak else 0.0
 
             val rawOut = scheme.weightOutput * normOutput
             val rawBreak = scheme.weightBreak * keepBreak

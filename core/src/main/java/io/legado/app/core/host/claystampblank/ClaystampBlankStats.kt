@@ -111,10 +111,11 @@ class ClaystampBlankStats {
         return BlankCase.values().filter { present.contains(it.code) }.map { it.label }
     }
 
-    /** 出现过的错误码清单：按枚举顺序排列，供场景归集核对。 */
+    /** 出现过的错误码清单：按枚举顺序排列，供场景归集核对；直通码一并保留。 */
     fun presentCodes(snapshots: List<BlankSnapshot>): List<Int> {
         val present = snapshots.map { it.result.errorCode }.toSet()
-        return BlankCase.values().filter { present.contains(it.code) }.map { it.code }
+        return (BlankCase.values().map { it.code } + BlankCode.OK_SAFE)
+            .filter { present.contains(it) }
     }
 
     /** 直通件标签清单：未补值未钳制的合法记录，按输入顺序保留。 */

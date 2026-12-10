@@ -45,6 +45,9 @@ class SealStampHost {
     private var configured: Boolean = false
     private var degraded: Boolean = false
 
+    /** 降级锁存标记：clamped / saturated 一旦置位，后续合规事件不回清标记。 */
+    private var latchedMark: StampMark? = null
+
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: StampEvent): StampResult {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -91,6 +94,7 @@ class SealStampHost {
         }
         if (clamped) {
             degraded = true
+            latchedMark = StampMark.CLAMPED
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
             lastHint = "spec-clamped"
         } else {
@@ -119,14 +123,15 @@ class SealStampHost {
         val saturated = rawDensity > INK_MAX
         if (saturated) {
             degraded = true
+            latchedMark = StampMark.SATURATED
             stats = stats.copy(saturatedCount = stats.saturatedCount + 1)
         }
         val completed = progress >= PROGRESS_MAX
         state = StampResult(areaRatio = ratio, inkDensity = density, pressedArea = area, completed = completed)
         lastMark = when {
             saturated -> StampMark.SATURATED
-            completed -> StampMark.COMPLETED
-            else -> StampMark.PLAIN
+            completed -> latchedMark ?: StampMark.COMPLETED
+            else -> latchedMark ?: StampMark.PLAIN
         }
         if (completed && countCompleted) {
             stats = stats.copy(completedCount = stats.completedCount + 1)
@@ -141,6 +146,7 @@ class SealStampHost {
         progress = 0
         configured = false
         degraded = false
+        latchedMark = null
         stage = StampStage.Empty
         reasonCode = 0
         lastMark = StampMark.PLAIN

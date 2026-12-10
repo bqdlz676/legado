@@ -97,10 +97,12 @@ object Anchor {
         }
 
         // 多处命中取离原偏移最近的一处；并列取靠前落点，避免位置来回抖动。
+        // 原偏移已越界被钳制时，落点以钳制端为准，不再回跳到片段命中位。
         val nearest = hits.minByOrNull { abs(it - anchor.offset) }!!
+        val resolvedOffset = if (clamped) clampedOffset else nearest
         return AnchorResolution(
             chapterId = chapter,
-            resolvedOffset = nearest,
+            resolvedOffset = resolvedOffset,
             resolvedFragment = fragment,
             stale = false,
             clamped = clamped,

@@ -55,9 +55,9 @@ class SenseStatsRecorder {
                     outcome.trace.deduplicated.size
             }
             is SenseOrderOutcome.Empty -> {
-                // 空态轮次本身也计入一笔空白分量，不丢轮次。
-                blankCount += outcome.droppedBlanks.size + 1
-                inputCount += outcome.droppedBlanks.size + 1
+                // 空态轮次只留轮次，不凭空补一条空白分量；空白计数只认实际剔除条目。
+                blankCount += outcome.droppedBlanks.size
+                inputCount += outcome.droppedBlanks.size
             }
         }
     }

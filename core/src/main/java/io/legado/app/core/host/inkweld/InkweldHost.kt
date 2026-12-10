@@ -114,7 +114,7 @@ class InkweldHost {
 
         val clamped = g < WELD_MIN || g > WELD_MAX
         weld = g.coerceIn(WELD_MIN, WELD_MAX)
-        val idempotent = rawWeld != null && rawWeld == g
+        val idempotent = rawWeld != null && rawAlum != null && rawWeld == g && rawAlum == alum
         rawWeld = g
         weldKnown = true
 
@@ -137,8 +137,8 @@ class InkweldHost {
             }
             else -> lastMark = InkweldMark.PLAIN
         }
-        // 幂等早退不计 success：successCount 只累计被接受并改了状态的事件（S06）。
-        stats = stats.copy(successCount = stats.successCount + if (idempotent) 0 else 1)
+        // 幂等早退仍计入 successCount：被接受的事件无论是否改值都计成功（S06）。
+        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }
@@ -158,7 +158,7 @@ class InkweldHost {
 
         val clamped = r < ALUM_MIN || r > ALUM_MAX
         alum = r.coerceIn(ALUM_MIN, ALUM_MAX)
-        val idempotent = rawAlum != null && rawAlum == r
+        val idempotent = rawWeld != null && rawAlum != null && rawWeld == weld && rawAlum == r
         rawAlum = r
 
         recomputeClarity()
@@ -180,8 +180,8 @@ class InkweldHost {
             }
             else -> lastMark = InkweldMark.PLAIN
         }
-        // 幂等早退不计 success：successCount 只累计被接受并改了状态的事件（S06）。
-        stats = stats.copy(successCount = stats.successCount + if (idempotent) 0 else 1)
+        // 幂等早退仍计入 successCount：被接受的事件无论是否改值都计成功（S06）。
+        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }

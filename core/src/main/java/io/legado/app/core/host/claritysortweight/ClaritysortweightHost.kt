@@ -63,7 +63,7 @@ class ClaritysortweightHost {
         }
 
         if (valid.isEmpty()) {
-            stats.recordRejected(true)
+            stats.recordRejected(empty = false, rejectedItems = rejected.size)
             return SortResult(
                 WeightCode.ERR_EMPTY.code,
                 "无有效条目",

@@ -106,6 +106,12 @@ class ShelfmitreHost {
     /** 降级置位：发生过 clamped / cracked 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
+    /** 当前严密度（快照回读）；Reset 后按下限口径重算，不归零。 */
+    private var tightness: Float = 0f
+
+    /** 当前开裂标记（快照回读）。 */
+    private var cracked: Boolean = false
+
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: ShelfmitreEvent): MitreState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -172,6 +178,8 @@ class ShelfmitreHost {
     /** 成功路径收口：钳制计数、开裂跳变计数、标记与态刷新统一在此落账。 */
     private fun applyChange(clamped: Boolean) {
         val crackedNow = crackedNow()
+        tightness = computeTightness()
+        cracked = crackedNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
@@ -209,6 +217,8 @@ class ShelfmitreHost {
         rawAngle = null
         rawLength = null
         crackedLatched = false
+        tightness = computeTightness()
+        cracked = false
         degraded = false
         stage = ShelfmitreStage.Empty
         reason = null
@@ -241,11 +251,10 @@ class ShelfmitreHost {
     }
 
     private fun publish(): MitreState {
-        val tightness = if (angleKnown) computeTightness() else 0f
         state = MitreState(
             spec = MitreSpec(mitreAngleDeg = angle, jointLengthMm = jointLength),
             tightness = tightness,
-            cracked = angleKnown && crackedNow(),
+            cracked = cracked,
         )
         return state
     }

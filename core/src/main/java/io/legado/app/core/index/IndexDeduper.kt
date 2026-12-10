@@ -106,9 +106,10 @@ object IndexDeduper {
             normHead in entry.aliases || normAliases.any { it == entry.key || it in entry.aliases }
         }
         if (family != null) {
+            // 闸四并入：候选正条本身作为既有同族的别名挂入别名表，便于互指检索回落到同族。
             return IndexDedupState.DedupVerdict.MergedInto(
                 existingKey = family.key,
-                merged = mergeEntry(family, term.head.trim(), normAliases, normSource, term.weight),
+                merged = mergeEntry(family, term.head.trim(), normAliases + normHead, normSource, term.weight),
             )
         }
 

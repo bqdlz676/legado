@@ -55,6 +55,16 @@ object IndexAliasMerger {
     fun merge(input: List<AliasEntry>): AliasMergeResult {
         val events = mutableListOf<AliasMergeEvent>()
 
+        // 空输入：无条目可判，落空表 Merged，不套用自并 / 空主名拒绝闸。
+        if (input.isEmpty()) {
+            return AliasMergeResult.Merged(
+                entries = emptyList(),
+                mainCount = 0,
+                mergedAliasCount = 0,
+                events = events.toList(),
+            )
+        }
+
         // 闸一：归一分组；空主名条目留事件并剔出归并表。
         val grouped = LinkedHashMap<String, MutableList<AliasEntry>>()
         val emptyMainNames = mutableListOf<String>()

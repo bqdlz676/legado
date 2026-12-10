@@ -38,11 +38,10 @@ object Cycle {
         if (start == Element.UNKNOWN) {
             return CycleStep(Element.UNKNOWN, wrapped = false, invalid = true)
         }
-        val wrapped = steps >= CYCLE || steps <= -CYCLE
-        val normalized = ((steps % CYCLE) + CYCLE) % CYCLE
+        val wrapped = Math.abs(steps) >= CYCLE
         val index = when {
-            steps >= 0 -> (GENERATING.indexOf(start) + normalized) % CYCLE
-            else -> (OVERCOMING.indexOf(start) - normalized + CYCLE) % CYCLE
+            steps >= 0 -> (GENERATING.indexOf(start) + steps).mod(CYCLE)
+            else -> (OVERCOMING.indexOf(start) + steps).mod(CYCLE)
         }
         val order = if (steps >= 0) GENERATING else OVERCOMING
         return CycleStep(element = order[index], wrapped = wrapped, invalid = false)

@@ -59,7 +59,7 @@ class StaveLeakBlankHost {
             return BlankKind.OVER_SIZE
         }
         if (isUnderSize(input.topDiameter) || isUnderSize(input.bottomDiameter) ||
-            isUnderSize(input.height) || isUnderSize(input.staveThickness)
+            isUnderSize(input.height) || isUnderThickness(input.staveThickness)
         ) {
             return BlankKind.UNDER_SIZE
         }
@@ -80,6 +80,11 @@ class StaveLeakBlankHost {
     /** 极微判定：有限的正值但低于下限；零值与负值由前置类别认领。 */
     private fun isUnderSize(value: Double): Boolean {
         return !value.isNaN() && !value.isInfinite() && value > 0.0 && value < BlankLimits.MIN_SIZE
+    }
+
+    /** 板厚极薄判定：有限的正值但低于最小板厚；零值与负值由前置类别认领。 */
+    private fun isUnderThickness(value: Double): Boolean {
+        return !value.isNaN() && !value.isInfinite() && value > 0.0 && value < BlankLimits.MIN_THICKNESS
     }
 
     /**

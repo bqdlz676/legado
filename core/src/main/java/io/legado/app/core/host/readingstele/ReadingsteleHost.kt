@@ -90,6 +90,9 @@ class ReadingsteleHost {
     /** 降级置位：发生过 clamped / needCradle 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
+    /** 上一帧需托座状态：false→true 边沿才累计，延续态不重复计数。 */
+    private var wasCradle: Boolean = false
+
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: ReadingsteleEvent): SteleState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -117,23 +120,26 @@ class ReadingsteleHost {
         lastRawHeight = mm
         lastRawTilt = tilt
 
+        val below = computeStability() < CRADLE_THRESHOLD - 1e-6f
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingsteleMark.CLAMPED
             }
-            computeStability() < CRADLE_THRESHOLD - 1e-6f -> {
+            below && !wasCradle -> {
                 degraded = true
                 stats = stats.copy(needCradleCount = stats.needCradleCount + 1)
                 lastMark = ReadingsteleMark.NEED_CRADLE
             }
+            below -> degraded = true
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
                 lastMark = ReadingsteleMark.IDEMPOTENT
             }
             else -> lastMark = ReadingsteleMark.PLAIN
         }
+        wasCradle = below
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
@@ -155,23 +161,26 @@ class ReadingsteleHost {
         lastRawHeight = height
         lastRawTilt = deg
 
+        val below = computeStability() < CRADLE_THRESHOLD - 1e-6f
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingsteleMark.CLAMPED
             }
-            computeStability() < CRADLE_THRESHOLD - 1e-6f -> {
+            below && !wasCradle -> {
                 degraded = true
                 stats = stats.copy(needCradleCount = stats.needCradleCount + 1)
                 lastMark = ReadingsteleMark.NEED_CRADLE
             }
+            below -> degraded = true
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
                 lastMark = ReadingsteleMark.IDEMPOTENT
             }
             else -> lastMark = ReadingsteleMark.PLAIN
         }
+        wasCradle = below
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
@@ -183,6 +192,7 @@ class ReadingsteleHost {
         heightKnown = false
         lastRawHeight = null
         lastRawTilt = null
+        wasCradle = false
         degraded = false
         stage = ReadingsteleStage.Empty
         reason = null

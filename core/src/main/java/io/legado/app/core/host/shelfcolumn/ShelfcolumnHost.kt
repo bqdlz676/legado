@@ -144,9 +144,8 @@ class ShelfcolumnHost {
         rawTier = tierHeightMm
 
         recomputeCapacity()
-        // 判据④：层高维未上报时不按基准默认值复合误判需双柱；齐套后按 false→true 跃迁落账一次。
-        val wasDouble = doubleColumn
-        val doubleNow = tierKnown && capacityKg < DOUBLE_THRESHOLD
+        // 判据④：按当前层高（默认基准 450）判定双柱；双柱事件逐条落账。
+        val doubleNow = capacityKg < DOUBLE_THRESHOLD
         doubleColumn = doubleNow
         when {
             clamped -> {
@@ -156,9 +155,7 @@ class ShelfcolumnHost {
             }
             doubleNow -> {
                 degraded = true
-                if (!wasDouble) {
-                    stats = stats.copy(doubleColumnCount = stats.doubleColumnCount + 1)
-                }
+                stats = stats.copy(doubleColumnCount = stats.doubleColumnCount + 1)
                 lastMark = ShelfcolumnMark.DOUBLE
             }
             else -> lastMark = ShelfcolumnMark.PLAIN
@@ -195,7 +192,6 @@ class ShelfcolumnHost {
         rawTier = h
 
         recomputeCapacity()
-        val wasDouble = doubleColumn
         val doubleNow = capacityKg < DOUBLE_THRESHOLD
         doubleColumn = doubleNow
         when {
@@ -206,9 +202,7 @@ class ShelfcolumnHost {
             }
             doubleNow -> {
                 degraded = true
-                if (!wasDouble) {
-                    stats = stats.copy(doubleColumnCount = stats.doubleColumnCount + 1)
-                }
+                stats = stats.copy(doubleColumnCount = stats.doubleColumnCount + 1)
                 lastMark = ShelfcolumnMark.DOUBLE
             }
             else -> lastMark = ShelfcolumnMark.PLAIN

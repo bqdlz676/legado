@@ -54,8 +54,7 @@ class PteromaHost {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         lastMark = PteromaMark.PLAIN
         if (failed && event !is PteromaEvent.Reset) {
-            // Failed 后的常规事件只回置拒收标记，不再累加 rejectedCount（首次非法才落账）。
-            lastMark = PteromaMark.REJECTED
+            reject()
             return snapshot()
         }
         return when (event) {
@@ -150,8 +149,8 @@ class PteromaHost {
         val curBays = bays ?: BAYS_MIN
         val curInset = inset ?: INSET_MIN_MM
         val bulging = curInset < BULGE_THRESHOLD_MM
-        // 未齐套（Empty）稳定度归零，不用下限占位值折算。
-        val stability = if (bays == null && inset == null) 0f else deriveStability(curBays, curInset)
+        // 空态 / 复位后按下限占位值折算稳定度（1/24×0.5 + 0/40×0.5），不归零。
+        val stability = deriveStability(curBays, curInset)
         state = PteromaState(
             spec = PteromaSpec(wingBays = curBays, panelInsetMm = curInset),
             stability = stability,

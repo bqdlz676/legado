@@ -227,7 +227,7 @@ class SwiperuleHost {
         minDistancePx = 30
         diagPermille = 300
         analyzedOnce = false
-        stats = stats.copy(finishedCount = 0)
+        // 累计 finishedCount 不清零：Reset 只复位快照/阈值/标记，有效翻页留存。
         stage = RuleStage.Empty
         reason = ""
         lastMark = RuleMark.PLAIN

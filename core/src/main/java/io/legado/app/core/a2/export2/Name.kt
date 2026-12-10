@@ -53,7 +53,8 @@ object FileNameFactory {
      * @param existing 本批次已占用的文件名集合；避让只对该集合生效
      */
     fun generate(raw: String, existing: Set<String>): FileNameResult {
-        val cleaned = sanitize(raw).ifBlank { "未命名" }
+        val sanitizedRaw = sanitize(raw)
+        val cleaned = if (sanitizedRaw.isBlank() || sanitizedRaw.all { it == '_' }) "未命名" else sanitizedRaw
         val truncated = cleaned.length > MAX_LENGTH
         val base = cleaned.take(MAX_LENGTH)
 

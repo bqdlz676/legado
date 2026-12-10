@@ -58,11 +58,13 @@ class NoteStatsRecorder {
      */
     fun record(note: Note) {
         noteCount++
-        when (note.kind) {
-            NoteKind.EXCERPT -> excerptCount++
-            NoteKind.IDEA -> ideaCount++
-            NoteKind.ANNOTATION -> annotationCount++
-            NoteKind.REFERENCE -> referenceCount++
+        if (!note.invalid) {
+            when (note.kind) {
+                NoteKind.EXCERPT -> excerptCount++
+                NoteKind.IDEA -> ideaCount++
+                NoteKind.ANNOTATION -> annotationCount++
+                NoteKind.REFERENCE -> referenceCount++
+            }
         }
         if (note.emptyContent) emptyContentCount++
         if (note.invalid) invalidCount++

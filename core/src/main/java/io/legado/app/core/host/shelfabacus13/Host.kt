@@ -58,7 +58,8 @@ class BeadAccumulateHost {
 
     private fun onReset() {
         lastValueMilli = 0
-        commit(BeadAccumulateModel(), reset = true)
+        // 空态 Reset 只回零模型，不产生 success 计数。
+        model = BeadAccumulateModel()
     }
 
     private fun commit(next: BeadAccumulateModel, reset: Boolean = false) {

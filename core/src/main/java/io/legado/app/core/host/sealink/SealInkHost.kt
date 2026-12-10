@@ -96,6 +96,7 @@ class SealInkHost {
         )
         configured = true
         reasonCode = 0
+        lastEventMs = e.nowMs
         if (dark) {
             stats = stats.copy(darkCount = stats.darkCount + 1)
         }
@@ -103,9 +104,9 @@ class SealInkHost {
             stats = stats.copy(brightenCount = stats.brightenCount + 1)
         }
         lastMark = when {
+            clamped -> InkMark.CLAMPED
             brighten -> InkMark.BRIGHTEN
             dark -> InkMark.DARK
-            clamped -> InkMark.CLAMPED
             else -> InkMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -178,7 +179,7 @@ class SealInkHost {
         const val COVER_MAX = 1000
         const val DIV = 1000
         const val DARK_MIN = 96
-        const val BRIGHTEN_MIN = 128
+        const val BRIGHTEN_MIN = 96
         const val LUMA_R = 299
         const val LUMA_G = 587
         const val LUMA_B = 114

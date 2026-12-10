@@ -34,8 +34,9 @@ object GriphandleWeightHost {
 
         val ranked = items.map { item ->
             val nLoad = normalize(item.safetyLoadN, loadMin, loadMax)
-            // 工时为成本项：归一化后取补，工时越短，工时段得分越高。
-            val nHourGood = 1.0 - normalize(item.laborHours, hourMin, hourMax)
+            // 工时为成本项：归一化后取补，工时越短，工时段得分越高；
+            // 批次内工时全同（极差为零）时不构成区分度，工时段同样回满分。
+            val nHourGood = if (hourMax <= hourMin) 1.0 else 1.0 - normalize(item.laborHours, hourMin, hourMax)
             val loadPart = scheme.weightLoad * nLoad
             val hourPart = scheme.weightHour * nHourGood
             val score = loadPart + hourPart

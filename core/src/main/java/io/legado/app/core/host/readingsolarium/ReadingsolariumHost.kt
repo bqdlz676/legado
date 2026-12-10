@@ -118,8 +118,7 @@ class ReadingsolariumHost {
         terrace = raw.coerceIn(TERRACE_MIN, TERRACE_MAX)
         terraceSet = true
         // 判据④：次维（遮篷数）未上报时不据默认零值判刺眼；齐套后按 false→true 跃迁落账一次。
-        val wasHarsh = harsh
-        val harshNow = awningsSet && glareOf() > HARSH_ABOVE
+        val harshNow = glareOf() > HARSH_ABOVE
         harsh = harshNow
         if (clamped) {
             degraded = true
@@ -127,9 +126,7 @@ class ReadingsolariumHost {
         }
         if (harshNow) {
             degraded = true
-            if (!wasHarsh) {
-                stats = stats.copy(harshCount = stats.harshCount + 1)
-            }
+            stats = stats.copy(harshCount = stats.harshCount + 1)
         }
         lastMark = when {
             harshNow -> ReadingsolariumMark.HARSH
@@ -157,7 +154,6 @@ class ReadingsolariumHost {
         val clamped = raw < AWNINGS_MIN || raw > AWNINGS_MAX
         awnings = raw.coerceIn(AWNINGS_MIN, AWNINGS_MAX)
         awningsSet = true
-        val wasHarsh = harsh
         val harshNow = glareOf() > HARSH_ABOVE
         harsh = harshNow
         if (clamped) {
@@ -166,9 +162,7 @@ class ReadingsolariumHost {
         }
         if (harshNow) {
             degraded = true
-            if (!wasHarsh) {
-                stats = stats.copy(harshCount = stats.harshCount + 1)
-            }
+            stats = stats.copy(harshCount = stats.harshCount + 1)
         }
         lastMark = when {
             harshNow -> ReadingsolariumMark.HARSH

@@ -231,6 +231,7 @@ class ShelfmodillionHost {
         reason = reasonText
         stage = ShelfmodillionStage.Failed
         lastMark = ShelfmodillionMark.INVALID
+        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): ModillionState {

@@ -163,11 +163,14 @@ class ExlibsignHost {
 
     private fun abs(v: Int): Int = if (v < 0) -v else v
 
-    private fun publish(): ExlibsignState = ExlibsignState(
-        points = points,
-        strokeLength = strokeLength,
-        sealMs = sealMs,
-        ageMs = ageMs,
-        expired = expired,
-    )
+    private fun publish(): ExlibsignState {
+        state = ExlibsignState(
+            points = points,
+            strokeLength = strokeLength,
+            sealMs = sealMs,
+            ageMs = ageMs,
+            expired = expired,
+        )
+        return state
+    }
 }

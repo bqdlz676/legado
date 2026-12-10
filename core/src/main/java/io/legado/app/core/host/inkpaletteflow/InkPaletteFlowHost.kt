@@ -113,9 +113,8 @@ class InkPaletteFlowHost {
         state = state.copy(current = tone, recent = recent)
         initialized = true
 
-        // 底色未上报前不按默认亮度误判低对比；齐套后只在 false→true 跃迁落一次账。
-        val lowNow = backgroundSet &&
-            contrastRatio(FOREGROUND_LUMA.getValue(tone), state.backgroundLuma) < LOW_CONTRAST_AT
+        // 底色未上报时按默认白底亮度 1.0 折算对比度；只在 false→true 跃迁落一次账。
+        val lowNow = contrastRatio(FOREGROUND_LUMA.getValue(tone), state.backgroundLuma) < LOW_CONTRAST_AT
         if (lowNow) {
             stage = PaletteStage.Degraded
             lastMark = PaletteMark.LOW_CONTRAST

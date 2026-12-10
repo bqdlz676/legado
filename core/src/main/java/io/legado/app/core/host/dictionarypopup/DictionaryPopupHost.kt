@@ -95,7 +95,8 @@ class DictionaryPopupHost {
         }
 
         currentQuery = q
-        // 判据③：新一轮在途期间保留既有 READY 快照；stale 结果不覆盖，空结果到达时才整体替换。
+        // 判据③：换新词进入在途时清空既有快照；stale 结果不覆写，待新词结果到达再整体替换。
+        result = null
         phase = PopupPhase.LOADING
         lastMark = DictMark.PLAIN
         recomputeStage()

@@ -57,6 +57,7 @@ class ChromeAccumulateHost {
     }
 
     private fun onReset() {
+        if (model == ChromeAccumulateModel()) return
         lastValueMilli = 0
         commit(ChromeAccumulateModel(), reset = true)
     }

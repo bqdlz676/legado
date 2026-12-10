@@ -63,7 +63,8 @@ object MoatStepStats {
     fun topStage(items: List<StageAssigned>): DefenseStage {
         val counts = countByStage(items)
         if (counts.values.all { it == 0 }) return DefenseStage.HANGTU
-        return counts.toList().maxWith(compareBy({ -it.second }, { it.first.ordinal })).first
+        // 计数高者居首；平票取阶序低者（ordinal 小者）。
+        return counts.toList().maxWith(compareBy({ it.second }, { -it.first.ordinal })).first
     }
 
     /** 阶差：最高阶名次减最低阶名次；空批次返回 0。 */

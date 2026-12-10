@@ -95,7 +95,7 @@ object MountLocator {
     private fun nearestBoundary(angle: Double): Int {
         for (k in 0 until MountTable.MOUNT_COUNT) {
             val boundary = MountTable.MOUNT_SPAN / 2.0 + k * MountTable.MOUNT_SPAN
-            if (circularDistance(angle, boundary) <= MountTable.BOUNDARY_TOLERANCE) {
+            if (circularDistance(angle, boundary) <= MountTable.BOUNDARY_TOLERANCE + 1e-9) {
                 return k
             }
         }

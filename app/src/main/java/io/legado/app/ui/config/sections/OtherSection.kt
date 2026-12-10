@@ -10,6 +10,8 @@ import io.legado.app.R
 import io.legado.app.constant.PreferKey
 import io.legado.app.help.config.AppConfig
 import io.legado.app.ui.about.CrashLogsDialog
+import io.legado.app.ui.config.preview.A11yCheckPreviewSheet
+import io.legado.app.ui.config.preview.PermPlanPreviewSheet
 import io.legado.app.ui.config.settings.ListRow
 import io.legado.app.ui.config.settings.NumberPickerSheet
 import io.legado.app.ui.config.settings.NumberTarget
@@ -43,6 +45,12 @@ fun OtherSection(actions: SectionActions) {
 
     // 文本编辑弹层目标（回调回写型；与 BackupSection 按偏好键回写的 PrefTextTarget 包内唯一名，避免同名 Redeclaration）
     var textTarget by remember { mutableStateOf<TextEditTarget?>(null) }
+
+    // 无障碍适配检查 / 权限申请计划两个查看型面板槽位；各持一份两段式离场控制器。
+    var a11yPreviewTarget by remember { mutableStateOf<A11yPreviewTarget?>(null) }
+    val a11yPreviewExit = rememberSheetExitController()
+    var permPlanPreviewTarget by remember { mutableStateOf<PermPlanPreviewTarget?>(null) }
+    val permPlanPreviewExit = rememberSheetExitController()
 
     val languageEntries = context.resources.getStringArray(R.array.language).toList()
     val languageValues = context.resources.getStringArray(R.array.language_value).toList()
@@ -93,6 +101,18 @@ fun OtherSection(actions: SectionActions) {
         SettingGroup(
             stringRes(R.string.other_setting),
             listOf(
+                ValueRow("无障碍适配检查") {
+                    if (a11yPreviewExit.canOpen) {
+                        a11yPreviewTarget = A11yPreviewTarget.Check
+                        a11yPreviewExit.open()
+                    }
+                },
+                ValueRow("权限申请计划") {
+                    if (permPlanPreviewExit.canOpen) {
+                        permPlanPreviewTarget = PermPlanPreviewTarget.Plan
+                        permPlanPreviewExit.open()
+                    }
+                },
                 ValueRow(stringRes(R.string.user_agent), summary = AppConfig.userAgent) {
                     if (textExit.canOpen) {
                         textTarget = TextEditTarget(R.string.user_agent, AppConfig.userAgent) { v ->
@@ -244,6 +264,30 @@ fun OtherSection(actions: SectionActions) {
             )
         }
     }
+
+    a11yPreviewTarget?.let {
+        SheetExitHost(a11yPreviewExit, onFinished = { a11yPreviewTarget = null }) {
+            when (a11yPreviewTarget) {
+                A11yPreviewTarget.Check -> A11yCheckPreviewSheet(
+                    visible = a11yPreviewExit.visible,
+                    onDismiss = { a11yPreviewExit.beginExit() },
+                )
+                else -> Unit
+            }
+        }
+    }
+
+    permPlanPreviewTarget?.let {
+        SheetExitHost(permPlanPreviewExit, onFinished = { permPlanPreviewTarget = null }) {
+            when (permPlanPreviewTarget) {
+                PermPlanPreviewTarget.Plan -> PermPlanPreviewSheet(
+                    visible = permPlanPreviewExit.visible,
+                    onDismiss = { permPlanPreviewExit.beginExit() },
+                )
+                else -> Unit
+            }
+        }
+    }
 }
 
 @Composable
@@ -256,3 +300,9 @@ private fun stringRes(id: Int): String = androidx.compose.ui.res.stringResource(
  * Kotlin 同包两个顶层声明即便都标 private，同名仍按 Redeclaration 冲突（可见性管访问、不管身份）。
  */
 private data class TextEditTarget(val titleRes: Int, val initial: String?, val apply: (String) -> Unit)
+
+/** 无障碍面板槽位目标；仅 Check 一个分支，与分派穷尽对应。 */
+private enum class A11yPreviewTarget { Check, }
+
+/** 权限计划面板槽位目标；仅 Plan 一个分支，与分派穷尽对应。 */
+private enum class PermPlanPreviewTarget { Plan, }

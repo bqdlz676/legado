@@ -27,7 +27,7 @@ class NumbrandHost {
     /** 按位数与字号计算文字总宽、起始 x 与缩印建议。 */
     fun layout(digitCount: Int, fontSize: Int, nowMs: Long): BrandState {
         recorder.recordLayout(nowMs)
-        if (digitCount <= MIN_DIGITS) {
+        if (digitCount < MIN_DIGITS) {
             recorder.recordEmpty()
             initialized = true
             lastMark = BrandMark.EMPTY

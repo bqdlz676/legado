@@ -1,7 +1,6 @@
 package io.legado.app.core.a2.frustum2
 
 import kotlin.math.hypot
-import kotlin.math.sin
 
 /**
  * 视锥裁剪平面（向外法向，内部满足 n·p ≤ distance）。
@@ -75,10 +74,6 @@ object PlaneFactory {
         if (degenerate) {
             return List(6) { Plane3(0.0, 0.0, 0.0, 0.0, renormalized = false, invalid = true) }
         }
-        val halfFov = Math.toRadians(fovDeg / 2.0)
-        val h = sin(halfFov) * near / Math.cos(halfFov)
-        val w = h * aspect
-
         fun unit(x: Double, y: Double, z: Double, distance: Double): Plane3 {
             val len = hypot(hypot(x, y), z)
             val renorm = kotlin.math.abs(len - 1.0) > UNIT_EPSILON
@@ -89,10 +84,10 @@ object PlaneFactory {
         // 外法向口径：内部满足 distance − n·p ≥ 0。近面外法向朝相机（+Z），
         // 其有符号偏移为负；这是几何推导的必然结果，不参与「距离 ≤0」退化判定。
         return listOf(
-            unit(-near, 0.0, w, 0.0),   // left
-            unit(near, 0.0, w, 0.0),    // right
-            unit(0.0, -near, h, 0.0),  // bottom
-            unit(0.0, near, h, 0.0),     // top
+            unit(-1.0, 0.0, 0.0, 0.0),   // left
+            unit(1.0, 0.0, 0.0, 0.0),    // right
+            unit(0.0, -1.0, 0.0, 0.0),  // bottom
+            unit(0.0, 1.0, 0.0, 0.0),     // top
             Plane3(0.0, 0.0, 1.0, -near, renormalized = false, invalid = false),
             Plane3(0.0, 0.0, -1.0, far, renormalized = false, invalid = false),
         )

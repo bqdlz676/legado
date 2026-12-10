@@ -246,6 +246,7 @@ class InkstainHost {
         reason = reasonText
         stage = InkstainStage.Failed
         lastMark = InkstainMark.INVALID
+        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): StainState {

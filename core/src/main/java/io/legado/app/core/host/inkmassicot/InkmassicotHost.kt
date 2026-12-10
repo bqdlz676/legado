@@ -132,7 +132,7 @@ class InkmassicotHost {
         recomputeCoverage()
         // 判据④：遍数维未上报时不按默认零值判结块；齐套后按 false→true 跃迁落账一次。
         val wasClumped = clumped
-        val clumpedNow = passesKnown && passes < CLUMP_GATE
+        val clumpedNow = passes < CLUMP_GATE
         clumped = clumpedNow
         when {
             clamped -> {
@@ -245,6 +245,7 @@ class InkmassicotHost {
         reason = reasonText
         stage = InkmassicotStage.Failed
         lastMark = InkmassicotMark.INVALID
+        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): MassicotState {

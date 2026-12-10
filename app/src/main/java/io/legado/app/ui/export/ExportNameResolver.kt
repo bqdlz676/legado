@@ -89,9 +89,10 @@ object ExportNameResolver {
         for (suffixNo in 2..MAX_SUFFIX) {
             val candidate = parts.copy(stem = parts.stem + SUFFIX_FORMAT.format(suffixNo))
             if (!collides(candidate, occupiedFull, occupiedStems)) {
+                // parts 回见原始切分（主干不带序号）；序号只落在落盘全名 fullName 上。
                 return ExportNameVerdict.Available(
                     fullName = compose(candidate),
-                    parts = candidate,
+                    parts = parts,
                     suffixNo = suffixNo,
                 )
             }

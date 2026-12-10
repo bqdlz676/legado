@@ -69,9 +69,12 @@ class FrameCornerHost {
 
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: FrameCornerEvent): CornerResult {
-        stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
-            is FrameCornerEvent.SetCorner -> onSetCorner(event.cornerLen, event.frameW, event.nowMs)
+            is FrameCornerEvent.SetCorner -> {
+                stats = stats.copy(eventTotal = stats.eventTotal + 1)
+                onSetCorner(event.cornerLen, event.frameW, event.nowMs)
+            }
+            // Reset 只回空快照，不计入事件总数。
             is FrameCornerEvent.Reset -> onReset()
         }
     }
@@ -104,8 +107,8 @@ class FrameCornerHost {
             lastMark = FrameCornerMark.CROWDED
         } else {
             lastMark = FrameCornerMark.PLAIN
+            stats = stats.copy(successCount = stats.successCount + 1)
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage(crowded)
         return publish()
     }

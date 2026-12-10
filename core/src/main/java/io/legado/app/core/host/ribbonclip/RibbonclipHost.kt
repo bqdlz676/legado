@@ -208,7 +208,16 @@ class RibbonclipHost {
         stage = RibbonclipStage.Empty
         reason = ""
         lastMark = RibbonclipMark.PLAIN
-        return publish()
+        state = RibbonclipState(
+            spec = RibbonclipSpec(opening = 0, thickness = 0),
+            force = 0,
+            injured = false,
+            loose = false,
+            safe = false,
+            suggestedOpening = 0,
+            clamped = false,
+        )
+        return state
     }
 
     private fun refreshStage() {

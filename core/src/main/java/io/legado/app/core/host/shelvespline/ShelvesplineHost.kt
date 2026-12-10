@@ -257,7 +257,8 @@ class ShelvesplineHost {
     private fun fail(reasonText: String) {
         reason = reasonText
         stage = ShelvesplineStage.Failed
-        lastMark = ShelvesplineMark.INVALID
+        lastMark = ShelvesplineMark.REJECTED
+        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): SplineState {

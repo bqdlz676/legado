@@ -90,7 +90,7 @@ class BeadLiftEmaHost {
             (model.emaMilli * EMA_PREV_WEIGHT + sample) / EMA_DIVISOR
         }
         val unchanged = bead == model.bead && lift == model.lift
-        if (unchanged && !clamped && !hasEma) {
+        if (unchanged && !clamped && hasEma) {
             stats.idempotentCount++
             return
         }

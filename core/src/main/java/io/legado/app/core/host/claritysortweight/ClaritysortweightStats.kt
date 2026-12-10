@@ -62,9 +62,10 @@ class ClaritysortweightStats {
         if (clamped) kClampCount += 1
     }
 
-    fun recordRejected(empty: Boolean) {
+    fun recordRejected(empty: Boolean, rejectedItems: Int = 0) {
         rejectedCount += 1
         if (empty) emptyInputCount += 1
+        rejectedItemTotal += rejectedItems
     }
 
     /** 登记一次同票兜底；排序器在并列处调用。 */

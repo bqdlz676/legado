@@ -104,7 +104,7 @@ object Split2Kernel {
                 paras = next
             }
             if (paras.isEmpty()) return@forEach
-            val title = d.title.ifEmpty { paras.firstOrNull().orEmpty() }
+            val title = d.title
             volumes.add(
                 Volume2(
                     index = volumeIndex,

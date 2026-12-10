@@ -73,8 +73,11 @@ class PotfigureFormHost {
         return inputs.map { measure(it) }
     }
 
-    /** 用料档位：按耗泥量落入轻 / 中 / 重三档，阈值在 Model 枚举写死。 */
+    /** 用料档位：泥料不足（存在缺口）直接归重料档；充足时按耗泥量落入轻 / 中 / 重三档。 */
     fun demandBand(result: PotfigureFormResult): DemandBand {
+        if (result.clayGapKg > 0.0) {
+            return DemandBand.HEAVY
+        }
         for (band in DemandBand.values()) {
             if (result.clayConsumptionKg <= band.upperKg) {
                 return band

@@ -28,9 +28,8 @@ class FlingspeedHost {
 
     private var snapshot: SpeedSnapshot = SpeedSnapshot.Empty
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /** 事件入口：Measure 计入事件总数；Reset 只复位结论、不追加事件计数。 */
     fun dispatch(event: SpeedEvent): SpeedHostState {
-        stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
             is SpeedEvent.Measure -> onMeasure(event)
             SpeedEvent.Reset -> onReset()
@@ -38,6 +37,7 @@ class FlingspeedHost {
     }
 
     private fun onMeasure(event: SpeedEvent.Measure): SpeedHostState {
+        stats = stats.copy(eventTotal = stats.eventTotal + 1)
         if (event.durationMs <= 0L) {
             return enterFailed("耗时非法：${event.durationMs} ms", SpeedMark.REJECTED)
         }

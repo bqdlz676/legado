@@ -31,8 +31,8 @@ object Interp2 {
             Mark2.ASSUMED -> return InterpSample2(ys[0], Mark2.ASSUMED)
             else -> Unit
         }
-        if (x <= xs[0]) return InterpSample2(ys[0], Mark2.CLAMPED)
-        if (x >= xs[xs.lastIndex]) return InterpSample2(ys[xs.lastIndex], Mark2.CLAMPED)
+        if (x < xs[0]) return InterpSample2(ys[0], Mark2.CLAMPED)
+        if (x > xs[xs.lastIndex]) return InterpSample2(ys[xs.lastIndex], Mark2.CLAMPED)
         for (i in 0 until xs.lastIndex) {
             if (x <= xs[i + 1]) {
                 val h = xs[i + 1] - xs[i]

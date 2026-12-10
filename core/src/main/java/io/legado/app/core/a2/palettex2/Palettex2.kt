@@ -38,6 +38,7 @@ object Palettex2 {
             var bestAxis = AXIS_R
             var bestRange = -1
             boxes.forEachIndexed { i, box ->
+                if (box.size < 2) return@forEachIndexed
                 val (axis, range) = widestAxis(box)
                 if (range > bestRange) {
                     bestRange = range

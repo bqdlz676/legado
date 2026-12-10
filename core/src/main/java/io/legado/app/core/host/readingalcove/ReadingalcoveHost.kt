@@ -83,6 +83,9 @@ class ReadingalcoveHost {
     /** 降级置位：发生过 clamped / cramped 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
+    /** 上一帧局促状态：false→true 边沿累计，同一条记录不双计。 */
+    private var wasCramped: Boolean = false
+
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: ReadingalcoveEvent): AlcoveState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -112,22 +115,26 @@ class ReadingalcoveHost {
 
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+            stats = stats.copy(successCount = stats.successCount + 1)
             lastMark = ReadingalcoveMark.IDEMPOTENT
             return publish()
         }
+        val cramped = slack < CRAMP_SLACK
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingalcoveMark.CLAMPED
             }
-            slack < CRAMP_SLACK -> {
+            cramped && !wasCramped -> {
                 degraded = true
                 stats = stats.copy(crampedCount = stats.crampedCount + 1)
                 lastMark = ReadingalcoveMark.CRAMPED
             }
+            cramped -> lastMark = ReadingalcoveMark.CRAMPED
             else -> lastMark = ReadingalcoveMark.PLAIN
         }
+        wasCramped = cramped
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
@@ -155,22 +162,26 @@ class ReadingalcoveHost {
 
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+            stats = stats.copy(successCount = stats.successCount + 1)
             lastMark = ReadingalcoveMark.IDEMPOTENT
             return publish()
         }
+        val cramped = slack < CRAMP_SLACK
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingalcoveMark.CLAMPED
             }
-            slack < CRAMP_SLACK -> {
+            cramped && !wasCramped -> {
                 degraded = true
                 stats = stats.copy(crampedCount = stats.crampedCount + 1)
                 lastMark = ReadingalcoveMark.CRAMPED
             }
+            cramped -> lastMark = ReadingalcoveMark.CRAMPED
             else -> lastMark = ReadingalcoveMark.PLAIN
         }
+        wasCramped = cramped
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
@@ -183,6 +194,7 @@ class ReadingalcoveHost {
         lastRawNiche = null
         lastRawSeat = null
         slack = 0f
+        wasCramped = false
         degraded = false
         stage = ReadingalcoveStage.Empty
         reason = null

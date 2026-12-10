@@ -113,11 +113,6 @@ class InkvineHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = VineMark.CLAMPED
             }
-            computeVitality() < BRITTLE_THRESHOLD - 1e-6f -> {
-                degraded = true
-                stats = stats.copy(brittleCount = stats.brittleCount + 1)
-                lastMark = VineMark.BRITTLE
-            }
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
                 lastMark = VineMark.IDEMPOTENT
@@ -204,7 +199,8 @@ class InkvineHost {
     private fun fail(reasonText: String) {
         reason = reasonText
         stage = VineStage.Failed
-        lastMark = VineMark.INVALID
+        lastMark = VineMark.REJECTED
+        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): VineState {

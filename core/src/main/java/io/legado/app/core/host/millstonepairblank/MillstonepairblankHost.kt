@@ -42,7 +42,7 @@ class MillstonepairblankHost(private val nowMs: Long) {
     fun resolve(diameterM: Double, headM: Double, flowM3s: Double): BlankResult {
         val kind = classify(diameterM, headM, flowM3s)
         val outcome = makeOutcome(kind, diameterM, headM, flowM3s)
-        lastStats = BlankStats.fromOutcome(outcome)
+        lastStats = BlankStats.merge(lastStats, BlankStats.fromOutcome(outcome))
         state = BlankState.Ready(outcome)
         return BlankResult.Handled(outcome)
     }

@@ -30,7 +30,9 @@ class FlingedgeHost {
 
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: EdgeEvent): EdgeHostState {
-        stats = stats.copy(eventTotal = stats.eventTotal + 1)
+        if (event !is EdgeEvent.Reset) {
+            stats = stats.copy(eventTotal = stats.eventTotal + 1)
+        }
         return when (event) {
             is EdgeEvent.Assess -> onAssess(event)
             EdgeEvent.Reset -> onReset()

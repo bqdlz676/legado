@@ -13,10 +13,10 @@ package io.legado.app.core.host.numbatch
  * @property lastStamp 最近一次分批注入的时间戳；从未分批时为 0。
  */
 data class NumbatchStats(
-    val split: Long,
-    val short: Long,
-    val empty: Long,
-    val invalid: Long,
+    val split: Int,
+    val short: Int,
+    val empty: Int,
+    val invalid: Int,
     val lastStamp: Long,
 ) {
 
@@ -27,7 +27,7 @@ data class NumbatchStats(
     }
 
     /** 冻结一帧只读上报；键名固定，观测层与测试按名取值。 */
-    fun snapshot(): Map<String, Long> = mapOf(
+    fun snapshot(): Map<String, Any> = mapOf(
         "split" to split,
         "short" to short,
         "empty" to empty,
@@ -39,10 +39,10 @@ data class NumbatchStats(
 /** 可变累加器：判定点就地递增，[snapshot] 复制一份对外，外部改不动内部累计。 */
 class NumbatchStatsRecorder {
 
-    private var split = 0L
-    private var short = 0L
-    private var empty = 0L
-    private var invalid = 0L
+    private var split = 0
+    private var short = 0
+    private var empty = 0
+    private var invalid = 0
     private var lastStamp = 0L
 
     /** 登记一次分批。 */

@@ -212,7 +212,7 @@ class TapgridHost {
         )
         config = TapgridConfig.Default
         hitOnce = false
-        stats = stats.copy(finishedCount = 0)
+        // 累计 finishedCount 不清零：Reset 只复位快照与状态，完成数留存。
         stage = TapgridStage.Empty
         reason = ""
         lastMark = TapgridMark.PLAIN

@@ -1,5 +1,7 @@
 package io.legado.app.core.a2.toc2
 
+import kotlin.math.maxOf
+
 /**
  * 目录树层级内核：卷 / 章 / 节层级推断、缩进与标题正则判定、平铺 ↔ 树互转、层级跳变修补。
  *
@@ -165,7 +167,7 @@ object TocHierarchy {
             }
         }
 
-        val depth = roots.maxOfOrNull { maxDepth(it) } ?: 0
+        val depth = roots.maxOfOrNull { treeDepth(it) } ?: 0
         return TocTree2(
             roots = roots,
             depth = depth,
@@ -205,8 +207,10 @@ object TocHierarchy {
         }
     }
 
-    private fun maxDepth(node: TocNode2): Int {
-        if (node.children.isEmpty()) return 1
-        return 1 + (node.children.maxOfOrNull { maxDepth(it) } ?: 0)
+    /** 深度取最深节点层级 +1（卷=0 起算），与平铺层级口径一致。 */
+    private fun treeDepth(node: TocNode2): Int {
+        var best = node.level + 1
+        for (child in node.children) best = maxOf(best, treeDepth(child))
+        return best
     }
 }

@@ -132,8 +132,8 @@ class AnnotationSearchHost {
         raw.trim().replace(Regex("\\s+"), " ").lowercase()
 
     private fun matches(row: AnnoRow, field: SearchField, kw: String): Boolean {
-        val hay = fieldText(row, field).lowercase().replace(" ", "")
-        val needle = kw.lowercase().replace(" ", "")
+        val hay = fieldText(row, field).lowercase()
+        val needle = kw.lowercase()
         return hay.contains(needle)
     }
 

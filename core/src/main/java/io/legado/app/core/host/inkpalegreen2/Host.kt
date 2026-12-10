@@ -92,7 +92,8 @@ class PalegreenHost {
     }
 
     private fun onReset() {
-        commit(PalegreenModel(0.0, 0.0, false, false), false)
+        // Reset 只回零模型，不参与任何成功/钳制/flag 累计，既有统计留存。
+        model = PalegreenModel(0.0, 0.0, false, false)
     }
 
     private fun commit(next: PalegreenModel, clamped: Boolean) {
@@ -101,7 +102,9 @@ class PalegreenHost {
             stats.idempotentCount++
             return
         }
-        stats.successCount++
+        if (!clamped) {
+            stats.successCount++
+        }
         if (clamped) {
             stats.clampedCount++
         }

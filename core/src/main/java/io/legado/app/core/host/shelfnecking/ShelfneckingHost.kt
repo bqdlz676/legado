@@ -150,9 +150,7 @@ class ShelfneckingHost {
             }
             slipNow -> {
                 degraded = true
-                if (!wasSlip) {
-                    stats = stats.copy(slippedCount = stats.slippedCount + 1)
-                }
+                stats = stats.copy(slippedCount = stats.slippedCount + 1)
                 lastMark = ShelfneckingMark.SLIPPED
             }
             else -> lastMark = ShelfneckingMark.PLAIN
@@ -195,9 +193,7 @@ class ShelfneckingHost {
             }
             slipNow -> {
                 degraded = true
-                if (!wasSlip) {
-                    stats = stats.copy(slippedCount = stats.slippedCount + 1)
-                }
+                stats = stats.copy(slippedCount = stats.slippedCount + 1)
                 lastMark = ShelfneckingMark.SLIPPED
             }
             else -> lastMark = ShelfneckingMark.PLAIN

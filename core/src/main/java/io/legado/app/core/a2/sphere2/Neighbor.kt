@@ -61,7 +61,8 @@ object NeighborGrid {
         val baseY = y.coerceIn(0, n - 1)
         return DIRECTIONS.map { (dir, dx, dy) ->
             val rawX = baseX + dx
-            val wrapX = rawX < 0 || rawX >= n
+            // 仅正东西向跨反子午线记 wrapX；对角方位的横向回绕随 pole 占位口径处理，不重复记绕回。
+            val wrapX = dy == 0 && (rawX < 0 || rawX >= n)
             val nx = ((rawX % n) + n) % n
             val rawY = baseY + dy
             val pole = rawY < 0 || rawY >= n

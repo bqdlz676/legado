@@ -103,7 +103,8 @@ class SrcdigestHost {
         reason = cause
         stage = SrcdigestStage.Failed
         lastMark = SrcdigestMark.FAILED
-        // INVALID / Failed 收口不计入 rejectedCount；拒数只记空态 / Failed 下被挡回的动作。
+        // fail 分支本身也是一次非法入参拒收，计入 rejectedCount；其后 Failed 态事件再由 reject() 累加。
+        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(nowMs: Long): DigestState {

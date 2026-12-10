@@ -208,7 +208,7 @@ class NeedlestitchstepHost {
     /** 空结论工厂：非法入参也回显原值便于排查，阶位记 -1，不抛异常。 */
     private fun blankResolution(
         spacingMm: Double = 0.0,
-        reason: StepReason = StepReason.INVALID,
+        reason: StepReason = StepReason.READY,
         messageKey: String = "",
         adviceKey: String = "",
     ): StepResolution = StepResolution(

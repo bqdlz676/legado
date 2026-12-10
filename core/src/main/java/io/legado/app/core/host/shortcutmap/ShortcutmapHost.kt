@@ -177,7 +177,7 @@ class ShortcutmapHost {
         )
         bindings.clear()
         matchedOnce = false
-        stats = stats.copy(hitCount = 0)
+        // 累计 hitCount 不清零：Reset 只复位 state/绑定表/阶段，命中留存。
         stage = MapStage.Empty
         reason = ""
         lastMark = MapMark.PLAIN

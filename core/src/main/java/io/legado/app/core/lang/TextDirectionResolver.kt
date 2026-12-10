@@ -145,11 +145,25 @@ object TextDirectionResolver {
     /** RTL 块：希伯来字母、阿拉伯字母及补充、阿拉伯展示字形 A / B。 */
     private fun isRtlCode(code: Int): Boolean = when {
         code in 0x0590..0x05FF -> true   // Hebrew
-        code in 0x0600..0x06FF -> true   // Arabic
+        code in 0x0600..0x06FF -> code !in NEUTRAL_ARABIC_CHARS   // Arabic（标点 / 数字 / 元音标记中性）
         code in 0x0750..0x077F -> true   // Arabic Supplement
         code in 0xFB50..0xFDFF -> true   // Arabic Presentation Forms-A
         code in 0xFE70..0xFEFF -> true   // Arabic Presentation Forms-B
         else -> false
+    }
+
+    /** 阿拉伯块内的中性码元：标点、数字、元音标记 / 叠音符，不参与强方向判定。 */
+    private val NEUTRAL_ARABIC_CHARS: Set<Int> = buildSet {
+        add(0x060C) // ، 阿拉伯逗号
+        add(0x061B) // ؛ 阿拉伯分号
+        add(0x061F) // ؟ 阿拉伯问号
+        add(0x0640) // ـ 伸缩符
+        addAll(0x064B..0x065F) // 阿拉伯元音标记 / 静音符
+        addAll(0x0660..0x0669) // 阿拉伯-印度数字
+        add(0x066A) // ٪ 百分号
+        add(0x066B) // ٫ 小数分隔符
+        add(0x066C) // ٬ 千分分隔符
+        add(0x066D) // ٭ 星号
     }
 
     /** LTR 块：拉丁（基本 / 拉丁-1 补充 / 扩展 A / 扩展 B）与中日韩（汉字 / 假名 / 谚文音节）。 */

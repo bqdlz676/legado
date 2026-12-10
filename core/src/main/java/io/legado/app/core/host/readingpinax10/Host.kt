@@ -57,6 +57,7 @@ class SlipAccumulateHost {
     }
 
     private fun onReset() {
+        if (model == SlipAccumulateModel()) return
         lastValueMilli = 0
         commit(SlipAccumulateModel(), reset = true)
     }

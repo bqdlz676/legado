@@ -23,7 +23,7 @@ class AngleHost {
 
         const val SUGGEST_DEPTH_ILLEGAL = "格板深度需为正值，请把托架进深调到有效量程"
         const val SUGGEST_HEIGHT_ZERO = "书高为零，请重新量取书脊高度后再测倾角"
-        const val SUGGEST_STABLE = "倾角在安全范围，无需加装前挡"
+        const val SUGGEST_STABLE = "倾角在安全范围，摆放稳固无需额外阻挡"
         const val SUGGEST_TIPPING = "倾角偏大倾倒风险高，请在前缘加装前挡"
         const val SUGGEST_UNKNOWN = "倾角原因未识别，请检查托架配置后重试"
     }

@@ -35,13 +35,13 @@ class HitjumpHost {
      * 事件先计入累计统计再分流，游标回绕与越界判定收口在本层，阅读层只按态取定位快照。
      */
     fun dispatch(event: JumpEvent): JumpHostState {
-        recorder.recordEvent()
         return when (event) {
-            is JumpEvent.SetHits -> onSetHits(event.hits)
-            JumpEvent.Next -> onNext()
-            JumpEvent.Prev -> onPrev()
-            is JumpEvent.JumpTo -> onJumpTo(event.index)
-            JumpEvent.Arrived -> onArrived()
+            is JumpEvent.SetHits -> { recorder.recordEvent(); onSetHits(event.hits) }
+            JumpEvent.Next -> { recorder.recordEvent(); onNext() }
+            JumpEvent.Prev -> { recorder.recordEvent(); onPrev() }
+            is JumpEvent.JumpTo -> { recorder.recordEvent(); onJumpTo(event.index) }
+            JumpEvent.Arrived -> { recorder.recordEvent(); onArrived() }
+            // Reset 只回空基线，不计入事件总数。
             JumpEvent.Reset -> onReset()
         }
     }

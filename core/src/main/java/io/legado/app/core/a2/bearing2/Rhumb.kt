@@ -77,11 +77,10 @@ object RhumbConverter {
      * 归一到 [-180,180) 后正负号即顺逆方向。
      */
     fun shortestArc(from: Double, to: Double): ArcResult {
-        val raw = wrap360(to) - wrap360(from)
-        val wrapped = raw < -HALF_TURN || raw >= HALF_TURN
-        var arc = raw
-        while (arc < -HALF_TURN) arc += 360.0
-        while (arc >= HALF_TURN) arc -= 360.0
+        // 先把目标差归到 [0,360)；≥180° 时走反方向，弧长取负并标 wrapped。
+        val diff = wrap360(to - from)
+        val wrapped = diff >= HALF_TURN
+        val arc = if (wrapped) diff - 360.0 else diff
         return ArcResult(arc = arc, wrapped = wrapped)
     }
 }

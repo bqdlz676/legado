@@ -35,7 +35,7 @@ object RhymeMerge2 {
         // 十一真
         '真' to "zhen", '人' to "zhen", '春' to "zhen", '邻' to "zhen", '鳞' to "zhen", '巾' to "zhen",
         // 十二文
-        '文' to "wen", '云' to "wen", '君' to "wen", '门' to "wen", '芬' to "wen",
+        '文' to "wen", '君' to "wen", '门' to "wen", '芬' to "wen",
         // 十三元
         '元' to "yuan", '言' to "yuan", '园' to "yuan", '垣' to "yuan", '烦' to "yuan",
         // 十四寒

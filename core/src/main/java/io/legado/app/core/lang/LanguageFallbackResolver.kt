@@ -106,14 +106,16 @@ object LanguageFallbackResolver {
             )
         }
 
-        for (ancestor in chain.drop(1)) {
+        for ((dropIdx, ancestor) in chain.drop(1).withIndex()) {
             val ancestorTag = knownByCanonical[ancestor] ?: continue
             events.add(FallbackEvent.MatchedParent(ancestor))
+            // 回退链截到命中祖先为止：二级命中不带出更下一级主语言，三级命中才含去地区那一级。
+            val matchedChain = chain.subList(0, dropIdx + 2)
             return LanguageFallbackState.FallbackToParent(
                 requested = tag,
                 parentTag = ancestorTag,
                 parentCanonical = ancestor,
-                fallbackChain = chain,
+                fallbackChain = matchedChain,
                 events = events.toList(),
             )
         }

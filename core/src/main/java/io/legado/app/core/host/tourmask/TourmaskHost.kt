@@ -77,7 +77,7 @@ class TourmaskHost {
 
     private fun onFrame(raw: TourmaskRect, rawScreenW: Int, rawScreenH: Int): TourmaskResult {
         if (rawScreenW < MIN_SCREEN || rawScreenH < MIN_SCREEN ||
-            raw.width < 0 || raw.height < 0
+            raw.width < 0 || raw.height < 0 || raw.x < 0 || raw.y < 0
         ) {
             recorder.recordInvalid()
             hasInvalid = true

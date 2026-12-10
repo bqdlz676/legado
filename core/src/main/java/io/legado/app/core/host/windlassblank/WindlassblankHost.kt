@@ -137,8 +137,16 @@ class WindlassblankHost {
      * 情形六：极微。硐径或硐深低于下限，抬到下限后估算，避免极小值把体量压成零噪声。
      */
     fun underLimit(rawDiameter: Double, rawDepth: Double, rawDensity: Double): BlankOutcome {
-        val diameter = if (rawDiameter.isFinite() && rawDiameter > 0.0) rawDiameter else lowerBound
-        val depth = if (rawDepth.isFinite() && rawDepth > 0.0) rawDepth else lowerBound
+        val diameter = if (rawDiameter.isFinite() && rawDiameter > 0.0) {
+            rawDiameter.coerceAtLeast(lowerBound)
+        } else {
+            lowerBound
+        }
+        val depth = if (rawDepth.isFinite() && rawDepth > 0.0) {
+            rawDepth.coerceAtLeast(lowerBound)
+        } else {
+            lowerBound
+        }
         val density = if (rawDensity.isFinite() && rawDensity > 0.0) rawDensity else defaultDensity
         val area = circleArea(diameter)
         val occupancy = min(occupancyCap, density * 0.02)

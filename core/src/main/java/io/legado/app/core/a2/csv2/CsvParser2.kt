@@ -41,16 +41,18 @@ object CsvParser2 {
             return CsvDoc2(emptyList(), null, false, delimiter, 0, Mark2.INVALID)
         }
 
-        val rawRecords = mutableListOf<MutableList<String>>()
-        var fields = mutableListOf<String>()
+        val rawRecords = mutableListOf<MutableList<Pair<String, Boolean>>>()
+        var fields = mutableListOf<Pair<String, Boolean>>()
         val field = StringBuilder()
         var inQuote = false
+        var fieldQuoted = false
         var unterminated = false
         var i = 0
 
         fun endField() {
-            fields.add(field.toString())
+            fields.add(field.toString() to fieldQuoted)
             field.clear()
+            fieldQuoted = false
         }
 
         fun endRecord() {
@@ -77,6 +79,7 @@ object CsvParser2 {
             } else {
                 when {
                     ch == '"' -> {
+                        fieldQuoted = true
                         inQuote = true
                         i++
                     }
@@ -114,10 +117,10 @@ object CsvParser2 {
         var anyPadded = false
 
         val records = rawRecords.mapIndexed { index, rawFields ->
-            val decoded = rawFields.map { raw ->
-                val (text, quoted) = Quote2.decodeToken(raw)
+            val decoded = rawFields.map { (raw, quoted) ->
+                val (text, decodedQuoted) = Quote2.decodeToken(raw)
                 if (text.contains('\n')) multiline++
-                CsvField2(text, quoted, Mark2.PLAIN)
+                CsvField2(text, quoted || decodedQuoted, Mark2.PLAIN)
             }
             val padded = decoded.size < maxWidth
             val finalFields = if (padded) {
@@ -170,7 +173,7 @@ object CsvParser2 {
         return if (detected) {
             Triple(first, true, Mark2.PLAIN)
         } else {
-            Triple(null, false, Mark2.ASSUMED)
+            Triple(null, false, Mark2.PLAIN)
         }
     }
 }

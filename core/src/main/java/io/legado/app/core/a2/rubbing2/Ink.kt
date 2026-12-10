@@ -49,7 +49,7 @@ object Ink {
         val safeImpressions = if (invalid) 0 else impressions
         val step = if (type == InkType.WET) WET_STEP else DRY_STEP
         val raw = 1.0 - step * safeImpressions
-        val overInked = !invalid && raw < MIN_LIGHTNESS
+        val overInked = !invalid && raw < MIN_LIGHTNESS - 1e-9
         val lightness = raw.coerceIn(MIN_LIGHTNESS, 1.0)
         return InkResult(
             type = type,

@@ -120,8 +120,8 @@ class InkshadeHost {
         }
         areaKnown = true
 
-        // 判据⑤：连续同比同灰度幂等，早退不改状态，避免重复累加死黑 / 钳制计数。
-        val idempotent = rawArea != null && rawArea == a
+        // 判据⑤：两维均已上报且同比同灰度才幂等；缺维重复事件不早退，再次计钳制。
+        val idempotent = rawArea != null && rawGray != null && rawArea == a
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InkshadeMark.IDEMPOTENT
@@ -170,8 +170,8 @@ class InkshadeHost {
             return state
         }
 
-        // 判据⑤：连续同灰度同比幂等，早退不改状态。
-        val idempotent = rawGray != null && rawGray == g
+        // 判据⑤：两维均已上报且同比同灰度才幂等；缺维重复事件不早退。
+        val idempotent = rawArea != null && rawGray != null && rawGray == g
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InkshadeMark.IDEMPOTENT

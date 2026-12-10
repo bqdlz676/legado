@@ -28,11 +28,13 @@ class FlingstopHost {
 
     private var snapshot: StopSnapshot = StopSnapshot.Empty
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /** 事件入口：规划事件计入事件总数；Reset 只回空基线，不进事件总数。 */
     fun dispatch(event: StopEvent): StopHostState {
-        stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
-            is StopEvent.Plan -> onPlan(event)
+            is StopEvent.Plan -> {
+                stats = stats.copy(eventTotal = stats.eventTotal + 1)
+                onPlan(event)
+            }
             StopEvent.Reset -> onReset()
         }
     }

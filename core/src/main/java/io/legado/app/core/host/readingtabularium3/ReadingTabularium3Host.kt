@@ -138,7 +138,9 @@ class ReadingTabularium3Host {
             clamped -> Readingtabularium3Mark.CLAMPED
             else -> Readingtabularium3Mark.PLAIN
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
+        if (!clamped) {
+            stats = stats.copy(successCount = stats.successCount + 1)
+        }
         refreshStage()
         return publish()
     }
@@ -176,7 +178,9 @@ class ReadingTabularium3Host {
             clamped -> Readingtabularium3Mark.CLAMPED
             else -> Readingtabularium3Mark.PLAIN
         }
-        stats = stats.copy(successCount = stats.successCount + 1)
+        if (!clamped && !blocked) {
+            stats = stats.copy(successCount = stats.successCount + 1)
+        }
         refreshStage()
         return publish()
     }

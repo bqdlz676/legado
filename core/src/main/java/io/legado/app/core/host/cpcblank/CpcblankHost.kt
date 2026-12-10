@@ -54,7 +54,7 @@ class CpcblankHost {
             enterFailed(REASON_YEAR_INVERTED, q)
             return
         }
-        if (q.segIndex < 0 || q.segIndex >= q.segmentCount) {
+        if (q.segmentCount > 0 && (q.segIndex < 0 || q.segIndex >= q.segmentCount)) {
             enterFailed(REASON_SEG_ILLEGAL, q)
             return
         }

@@ -57,6 +57,15 @@ class GardeniablankHost {
             lastMark = BlankMark.INVALID
             lastHint = "gardeniablank-invalid-input"
             reasonCode = CODE_INVALID_INPUT
+            state = BlankResolution(
+                reason = BlankReason.INVALID,
+                messageKey = "gardeniablank-invalid-input",
+                adviceKey = "",
+                resolved = false,
+                petalCount = e.petalCount,
+                flowerDiameter = e.flowerDiameter,
+                ringCount = e.ringCount,
+            )
             stage = BlankStage.Failed
             return state
         }

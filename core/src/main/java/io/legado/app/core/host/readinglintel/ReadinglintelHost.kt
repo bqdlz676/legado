@@ -187,6 +187,9 @@ class ReadinglintelHost {
             }
             else -> lastMark = ReadinglintelMark.PLAIN
         }
+        if (!idempotent) {
+            stats = stats.copy(successCount = stats.successCount + 1)
+        }
         refreshStage()
         return publish()
     }

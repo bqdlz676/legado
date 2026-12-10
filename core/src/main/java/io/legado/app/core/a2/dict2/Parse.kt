@@ -91,9 +91,9 @@ object DictParser {
         val entries = mutableListOf<DictEntry>()
         val badReasons = mutableListOf<String>()
         for (raw in lines) {
-            val line = raw.trim()
-            if (line.isEmpty()) continue
-            val columns = splitColumns(line)
+            if (raw.isBlank()) continue
+            // 先拆列再逐列归一：整行 trim 会吃掉尾部空列，造成空尾字段行被误判列数不足。
+            val columns = splitColumns(raw).map { it.trim() }
             if (columns.size != COLUMN_COUNT) {
                 badReasons += "列数${if (columns.size < COLUMN_COUNT) "不足" else "过多"}（${columns.size}/$COLUMN_COUNT）"
                 continue

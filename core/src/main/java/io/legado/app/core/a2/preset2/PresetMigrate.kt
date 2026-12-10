@@ -50,7 +50,7 @@ object PresetMigrator {
         var cursor = config.version
         while (cursor < targetVersion) {
             val step = steps.firstOrNull { it.fromVersion == cursor } ?: break
-            current = step.transform(current)
+            current = step.transform(current).copy(version = step.toVersion)
             cursor = step.toVersion
             applied += cursor
         }

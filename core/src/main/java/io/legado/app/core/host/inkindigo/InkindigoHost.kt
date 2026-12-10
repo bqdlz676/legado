@@ -237,6 +237,8 @@ class InkindigoHost {
         reason = reasonText
         stage = InkindigoStage.Failed
         lastMark = InkindigoMark.INVALID
+        // fail() 自身也是一次非法入参拒收，计入 rejectedCount；其后 Failed 态事件再由 reject() 累加。
+        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): IndigoState {

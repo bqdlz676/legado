@@ -77,7 +77,8 @@ object StrokeSorter {
         if (rb == null) return@Comparator -1
         val byRadical = radicalRank(ra).compareTo(radicalRank(rb))
         if (byRadical != 0) return@Comparator byRadical
-        a.char.compareTo(b.char)
+        // 两级键都相等时不再按码点兜底，返回 0 交由稳定排序保留原始相对次序。
+        0
     }
 
     /** 未登记的部首名次压到末位，不挤掉已登记部首。 */

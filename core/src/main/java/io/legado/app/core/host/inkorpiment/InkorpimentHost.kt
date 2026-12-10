@@ -234,6 +234,7 @@ class InkorpimentHost {
         reason = reasonText
         stage = InkorpimentStage.Failed
         lastMark = InkorpimentMark.INVALID
+        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): OrpimentState {

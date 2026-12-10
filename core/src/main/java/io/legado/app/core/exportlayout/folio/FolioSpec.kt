@@ -24,9 +24,4 @@ data class FolioSpec(
     val firstPageNoHeader: Boolean,
     val oddAlign: FolioAlign,
     val evenAlign: FolioAlign,
-) {
-    init {
-        // 判据：总页数不能为负；0 是合法空文档，由合成器落 EmptyDocument 留痕。
-        require(totalPages >= 0) { "总页数不能为负" }
-    }
-}
+)

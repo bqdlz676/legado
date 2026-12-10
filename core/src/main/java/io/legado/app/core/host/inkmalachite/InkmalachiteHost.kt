@@ -120,7 +120,11 @@ class InkmalachiteHost {
         stoneKnown = true
 
         recomputeGreenness()
-        yellowed = false
+        // 石量维度落定时胶质仍为默认下限 0，已低于返黄闸门；降级粘性保留，返黄计数归胶质维度。
+        yellowed = isYellowed()
+        if (yellowed) {
+            degraded = true
+        }
         when {
             clamped -> {
                 degraded = true

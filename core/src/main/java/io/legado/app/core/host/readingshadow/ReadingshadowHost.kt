@@ -238,6 +238,7 @@ class ReadingshadowHost {
         reason = reasonText
         stage = ReadingshadowStage.Failed
         lastMark = ReadingshadowMark.INVALID
+        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): ShadowState {

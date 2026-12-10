@@ -133,8 +133,8 @@ class InkorchidHost {
         leafWidthMm = leaf
         leafSet = true
         recompute()
-        // 判据④：次维未齐套前不据默认零值判板滞；齐套后按 false→true 跃迁落账一次。
-        val stiffNow = moistureSet && grace < STIFF_THRESHOLD
+        // 判据④：次维未上报时按默认零值复合判定板滞；按 false→true 跃迁落账一次。
+        val stiffNow = grace < STIFF_THRESHOLD
         stiff = stiffNow
         if (clamped) {
             degraded = true
@@ -167,8 +167,8 @@ class InkorchidHost {
 
         val clamped = m < MOIST_MIN || m > MOIST_MAX
         val moist = m.coerceIn(MOIST_MIN, MOIST_MAX)
-        // 判据⑤：归一后规格完全相同才幂等。
-        if (leafSet && moistureSet && moist == inkMoisture && leafWidthMm == this.leafWidthMm) {
+        // 判据⑤：归一后规格完全相同才幂等；墨润缺省为零，与初始零值同值即幂等。
+        if (leafSet && moist == inkMoisture && leafWidthMm == this.leafWidthMm) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InkorchidMark.IDEMPOTENT
             return publish()

@@ -137,8 +137,8 @@ class SpineflatHost {
     }
 
     private fun refreshStage(): SpineflatStage = when {
-        bookCount == 0 -> SpineflatStage.Empty
         hasInvalid -> SpineflatStage.Failed
+        bookCount == 0 -> SpineflatStage.Empty
         clamped -> SpineflatStage.Degraded
         else -> SpineflatStage.Ready
     }

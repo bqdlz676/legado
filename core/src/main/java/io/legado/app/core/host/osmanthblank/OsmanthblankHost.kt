@@ -142,6 +142,7 @@ class OsmanthblankHost {
         reasonCode = 0
         lastMark = BlankMark.READY
         lastHint = ""
+        stats = stats.copy(readyCount = stats.readyCount + 1)
         stage = BlankStage.Ready
         return state
     }

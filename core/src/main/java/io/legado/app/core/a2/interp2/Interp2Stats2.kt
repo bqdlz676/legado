@@ -43,11 +43,10 @@ class Interp2Stats2Recorder {
         bucket(sample.mark)
     }
 
-    /** 上报一条最小二乘拟合回执。 */
+    /** 上报一条最小二乘拟合回执；拟合线只计轮次与样本数，不进三态分桶。 */
     fun recordFit(fit: FitLine2) {
         rounds++
         sampleCount += fit.sampleCount
-        bucket(fit.mark)
     }
 
     private fun bucket(mark: Mark2) {

@@ -84,8 +84,8 @@ class ShortcuthintHost {
         val joined = segments.joinToString(separator)
         var text = joined
         var truncated = false
-        // 省略号占一个槽位：可保留的键名段长为 maxLen - 1，超出即截断补省略号。
-        if (joined.length > maxLen - 1) {
+        // 省略号占一个槽位：可保留的键名段长为 maxLen - 1，joined 长度严格超过上限即截断补省略号。
+        if (joined.length > maxLen) {
             text = joined.substring(0, maxLen - 1) + "…"
             truncated = true
         }
@@ -124,7 +124,7 @@ class ShortcuthintHost {
             reason = "separator is blank"
             return state
         }
-        this.separator = separator
+        this.separator = separator.trim()
         stats = stats.copy(finishedCount = stats.finishedCount + 1)
         lastMark = HintMark.PLAIN
         lastHint = ""

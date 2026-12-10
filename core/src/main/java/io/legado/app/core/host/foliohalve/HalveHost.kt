@@ -65,9 +65,12 @@ class HalveHost {
     /** 降级置位：发生过夹紧即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /** 事件入口：合法规格事件先计入事件总数，再按封闭集合分发；Reset 不进事件总数。 */
     fun dispatch(event: HalveEvent): HalveResult {
-        stats = stats.copy(eventTotal = stats.eventTotal + 1)
+        when (event) {
+            is HalveEvent.SetSheet -> stats = stats.copy(eventTotal = stats.eventTotal + 1)
+            is HalveEvent.Reset -> Unit
+        }
         return when (event) {
             is HalveEvent.SetSheet -> onSetSheet(event.fullW, event.folds, event.nowMs)
             is HalveEvent.Reset -> onReset()

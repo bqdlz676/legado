@@ -228,6 +228,7 @@ class InkochreHost {
         reason = reasonText
         stage = InkochreStage.Failed
         lastMark = InkochreMark.INVALID
+        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): OchreState {

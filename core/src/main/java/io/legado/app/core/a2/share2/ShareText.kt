@@ -61,8 +61,13 @@ object ShareText {
             if (candidate.length <= maxWidth) {
                 current = candidate
             } else {
-                if (current.isNotEmpty()) lines += current
-                current = breakWord(word, maxWidth)
+                if (current.isNotEmpty()) {
+                    lines += current
+                    current = ""
+                }
+                val chunks = chunkWord(word, maxWidth)
+                current = chunks.first()
+                lines += chunks.drop(1)
             }
         }
         if (current.isNotEmpty()) lines += current
@@ -73,10 +78,17 @@ object ShareText {
     fun joinParagraphs(paragraphs: List<String>): String =
         paragraphs.map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n\n")
 
-    /** 单词超宽时按字符硬断，逐段不超过宽度。 */
-    private fun breakWord(word: String, maxWidth: Int): String {
-        if (word.length <= maxWidth) return word
-        return word.substring(0, maxWidth)
+    /** 单词超宽时按字符硬断成等宽块；首块进当前行，其余块各占一行。 */
+    private fun chunkWord(word: String, maxWidth: Int): List<String> {
+        if (word.length <= maxWidth) return listOf(word)
+        val chunks = mutableListOf<String>()
+        var from = 0
+        while (from < word.length) {
+            val to = (from + maxWidth).coerceAtMost(word.length)
+            chunks += word.substring(from, to)
+            from = to
+        }
+        return chunks
     }
 
     private val WHITESPACE_RUN = Regex("\\s+")

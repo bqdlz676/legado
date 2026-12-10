@@ -43,11 +43,11 @@ class FleckblankHost {
     /** 事件入口：每条事件先累计 eventTotal，再按三类空态或 Reset 分发；
      *  计数与收口在同一处，避免漏计事件或把复位误当成一次空态结论。 */
     fun dispatch(event: FleckblankEvent): FleckblankFace {
-        stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
             is FleckblankEvent.TotalZero -> totalZero(event.total, event.nowMs)
             is FleckblankEvent.AreaIllegal -> areaIllegal(event.area, event.nowMs)
             is FleckblankEvent.DiameterZero -> diameterZero(event.diameter, event.nowMs)
+            // Reset 只回空面孔，不计入事件总数。
             FleckblankEvent.Reset -> onReset()
         }
     }
@@ -108,7 +108,10 @@ class FleckblankHost {
 
     private fun acceptBlank(kind: String, sample: Int, suggestion: String, prompt: String): FleckblankFace {
         blankCount++
-        stats = stats.copy(placeholderCount = stats.placeholderCount + 1)
+        stats = stats.copy(
+            eventTotal = stats.eventTotal + 1,
+            placeholderCount = stats.placeholderCount + 1,
+        )
         val face = FleckblankFace(
             kind = kind,
             sample = sample,
@@ -128,7 +131,10 @@ class FleckblankHost {
     }
 
     private fun markInvalid(hint: String, cause: String): FleckblankFace {
-        stats = stats.copy(invalidCount = stats.invalidCount + 1)
+        stats = stats.copy(
+            eventTotal = stats.eventTotal + 1,
+            invalidCount = stats.invalidCount + 1,
+        )
         lastMark = FleckblankMark.INVALID
         lastHint = hint
         stage = FleckblankStage.Failed

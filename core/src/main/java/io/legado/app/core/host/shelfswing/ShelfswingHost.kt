@@ -119,8 +119,8 @@ class ShelfswingHost {
         }
         flipKnown = true
 
-        // 判据⑤：本维 raw 重复提交幂等，早退不改状态，不重复累加钳制 / 锁止计数。
-        val idempotent = rawDeg != null && rawDeg == deg
+        // 判据⑤：两维齐套且连续同翻角同书重才幂等；单边事件或越界钳制重复不命中幂等。
+        val idempotent = rawDeg != null && rawKg != null && rawDeg == deg && rawKg == bookKg
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ShelfswingMark.IDEMPOTENT
@@ -169,8 +169,8 @@ class ShelfswingHost {
             return state
         }
 
-        // 判据⑤：本维 raw 重复提交幂等，早退不改状态，不重复累加钳制 / 锁止计数。
-        val idempotent = rawKg != null && rawKg == kg
+        // 判据⑤：两维齐套且连续同书重同翻角才幂等，早退不改状态。
+        val idempotent = rawKg != null && rawDeg != null && rawKg == kg && rawDeg == flipDeg
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ShelfswingMark.IDEMPOTENT

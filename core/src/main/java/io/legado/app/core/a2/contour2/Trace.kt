@@ -33,6 +33,8 @@ object Trace {
         for (r in 0 until rows) {
             for (c in grid[r].indices) {
                 if (visited[r][c]) continue
+                // 0 为背景空位：不参与同层拼接，避免背景格自成开放折线污染段表。
+                if (grid[r][c] == 0) continue
                 val component = collect(grid, visited, r, c)
                 if (component.isEmpty()) continue
                 segments += classify(grid, component)

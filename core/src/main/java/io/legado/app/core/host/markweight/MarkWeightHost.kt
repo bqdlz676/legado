@@ -80,7 +80,7 @@ class MarkWeightHost {
         // 排序键：先按有效与否（有效在前），再按总分降序，最后按 id 升序。
         val ordered = scored.sortedWith(
             compareByDescending<MarkWeightModel> { it.errorCode == MarkWeightCode.OK }
-                .thenByDescending { it.score }
+                .thenByDescending { kotlin.math.round(it.score * 1e9) / 1e9 }
                 .thenBy { it.id }
         )
         // 名次逐条落 1 起；非法项也占名次，保持台账完整。

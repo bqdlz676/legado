@@ -1,6 +1,6 @@
 package io.legado.app.ui.video
 
-import kotlin.math.round
+import kotlin.math.floor
 
 /**
  * 进度条悬停缩略图定位归约器（纯函数，普通 JVM 单测可直接驱动）。
@@ -44,7 +44,8 @@ object SeekThumbResolver {
         }
 
         val rawIndex = rawTime / sampleIntervalMs
-        val sampleIndex = round(rawIndex).toInt()
+        // 平局取上半格（half-up）：显式 floor(n + 0.5)，避免底层就近偶舍把恰在中点的吸附落半格。
+        val sampleIndex = floor(rawIndex + 0.5).toInt()
 
         if (sampleIndex < 0 || sampleIndex > SeekThumbPolicy.MAX_SAMPLE_INDEX) {
             return SeekThumbState.Rejected(

@@ -80,6 +80,12 @@ class ShelfrailHost {
     /** 降级置位：发生过 clamped / blocks 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
+    /** 当前防倒率快照；Reset 后按下限口径重算，不归零。 */
+    private var antiFall: Float = 0f
+
+    /** 当前妨碍取书标记快照。 */
+    private var blocks: Boolean = false
+
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: ShelfrailEvent): RailState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -174,6 +180,8 @@ class ShelfrailHost {
         hasHeight = false
         lastRawHeight = null
         lastRawTilt = null
+        antiFall = computeAntiFall()
+        blocks = false
         degraded = false
         stage = ShelfrailStage.Empty
         reason = null
@@ -209,17 +217,18 @@ class ShelfrailHost {
     private fun publish(): RailState {
         if (!hasHeight) {
             state = RailState(
-                spec = RailSpec(railHeightMm = HEIGHT_MIN, tiltDeg = TILT_MIN),
-                antiFall = 0f,
-                blocksRetrieval = false,
+                spec = RailSpec(railHeightMm = height, tiltDeg = tilt),
+                antiFall = antiFall,
+                blocksRetrieval = blocks,
             )
             return state
         }
-        val antiFall = computeAntiFall()
+        antiFall = computeAntiFall()
+        blocks = blocksNow()
         state = RailState(
             spec = RailSpec(railHeightMm = height, tiltDeg = tilt),
             antiFall = antiFall,
-            blocksRetrieval = blocksNow(),
+            blocksRetrieval = blocks,
         )
         return state
     }

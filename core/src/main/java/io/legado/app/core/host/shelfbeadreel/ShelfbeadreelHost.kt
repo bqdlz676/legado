@@ -116,7 +116,7 @@ class ShelfbeadreelHost {
 
         val clamped = n < ROW_MIN || n > ROW_MAX
         rows = n.coerceIn(ROW_MIN, ROW_MAX)
-        val idempotent = rawRows != null && rawRows == n
+        val idempotent = rawRows != null && rawTendril != null && rawRows == n && rawTendril == tendril
         rawRows = n
         rowsKnown = true
 
@@ -139,9 +139,7 @@ class ShelfbeadreelHost {
             }
             else -> lastMark = ShelfbeadreelMark.PLAIN
         }
-        if (!idempotent) {
-            stats = stats.copy(successCount = stats.successCount + 1)
-        }
+        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }
@@ -161,7 +159,7 @@ class ShelfbeadreelHost {
 
         val clamped = l < TENDRIL_MIN || l > TENDRIL_MAX
         tendril = l.coerceIn(TENDRIL_MIN, TENDRIL_MAX)
-        val idempotent = rawTendril != null && rawTendril == l
+        val idempotent = rawRows != null && rawTendril != null && rawRows == rows && rawTendril == l
         rawTendril = l
         tendrilKnown = true
 
@@ -184,9 +182,7 @@ class ShelfbeadreelHost {
             }
             else -> lastMark = ShelfbeadreelMark.PLAIN
         }
-        if (!idempotent) {
-            stats = stats.copy(successCount = stats.successCount + 1)
-        }
+        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }

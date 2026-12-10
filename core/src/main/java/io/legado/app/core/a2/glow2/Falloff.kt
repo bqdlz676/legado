@@ -79,9 +79,13 @@ object Falloff {
                 FalloffResult(p * blend, radius, invalid = false, band = BAND_INNER)
             }
             d <= outerR -> {
-                // 外晕段：纯指数长尾，相对半径超出量衰减
+                // 外晕段：纯指数长尾，从内晕边界因子接续回落，避免边界处因子反跳抬升。
+                val boundaryInverse = 1.0 / (1.0 + 1.0)
+                val boundaryExp = exp(-TAIL_DECAY)
+                val boundary = INNER_INVERSE_WEIGHT * boundaryInverse +
+                    (1.0 - INNER_INVERSE_WEIGHT) * boundaryExp
                 val tail = exp(-TAIL_DECAY * (d - radius) / radius)
-                FalloffResult(p * tail, radius, invalid = false, band = BAND_OUTER)
+                FalloffResult(p * boundary * tail, radius, invalid = false, band = BAND_OUTER)
             }
             else -> FalloffResult(0.0, radius, invalid = false, band = BAND_OUTER)
         }

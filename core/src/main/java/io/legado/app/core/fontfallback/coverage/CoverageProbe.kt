@@ -18,6 +18,8 @@ object CoverageProbe {
             }
             i += Character.charCount(cp)
         }
-        return uncovered.sorted()
+        // 保首次出现次序去重：代理对在补充平面，升序重排会把补充码点挤到 BMP 之后，
+        // 破坏「缺失序列按原文顺序回传」的回执口径。
+        return uncovered.toList()
     }
 }

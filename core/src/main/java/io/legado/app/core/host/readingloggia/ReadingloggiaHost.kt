@@ -84,6 +84,9 @@ class ReadingloggiaHost {
     /** 降级置位：发生过 clamped / splashed 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
+    /** 飘雨置位：false→true 跃迁才落账一次，延续态不二次累计。 */
+    private var splashed: Boolean = false
+
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: ReadingloggiaEvent): LoggiaState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -119,14 +122,18 @@ class ReadingloggiaHost {
             }
             computeRainReady() < SPLASHED_THRESHOLD -> {
                 degraded = true
-                stats = stats.copy(splashedCount = stats.splashedCount + 1)
+                splashTo(true)
                 lastMark = LoggiaMark.SPLASHED
             }
             idempotent -> {
+                splashTo(false)
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
                 lastMark = LoggiaMark.IDEMPOTENT
             }
-            else -> lastMark = LoggiaMark.PLAIN
+            else -> {
+                splashTo(false)
+                lastMark = LoggiaMark.PLAIN
+            }
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
@@ -161,14 +168,18 @@ class ReadingloggiaHost {
             }
             computeRainReady() < SPLASHED_THRESHOLD -> {
                 degraded = true
-                stats = stats.copy(splashedCount = stats.splashedCount + 1)
+                splashTo(true)
                 lastMark = LoggiaMark.SPLASHED
             }
             idempotent -> {
+                splashTo(false)
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
                 lastMark = LoggiaMark.IDEMPOTENT
             }
-            else -> lastMark = LoggiaMark.PLAIN
+            else -> {
+                splashTo(false)
+                lastMark = LoggiaMark.PLAIN
+            }
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
@@ -182,6 +193,7 @@ class ReadingloggiaHost {
         lastRawBay = null
         lastRawEave = null
         degraded = false
+        splashed = false
         stage = LoggiaStage.Empty
         reason = null
         lastMark = LoggiaMark.PLAIN
@@ -205,10 +217,18 @@ class ReadingloggiaHost {
         return publish()
     }
 
+    private fun splashTo(next: Boolean) {
+        if (next && !splashed) {
+            stats = stats.copy(splashedCount = stats.splashedCount + 1)
+        }
+        splashed = next
+    }
+
     private fun fail(reasonText: String) {
         reason = reasonText
         stage = LoggiaStage.Failed
         lastMark = LoggiaMark.INVALID
+        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): LoggiaState {

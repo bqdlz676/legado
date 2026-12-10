@@ -44,7 +44,9 @@ class ShelfpaneHost {
      * 外部不就地改列数行号，保证 Ready/Degraded/Empty/Failed 迁移与容量口径一致。
      */
     fun dispatch(event: ShelfpaneEvent): PaneLayoutState {
-        stats = stats.copy(eventTotal = stats.eventTotal + 1)
+        if (event !is ShelfpaneEvent.Reset) {
+            stats = stats.copy(eventTotal = stats.eventTotal + 1)
+        }
         return when (event) {
             is ShelfpaneEvent.DataReady -> onDataReady(event.width, event.count, event.gap, event.padding, event.hintColumns)
             is ShelfpaneEvent.SetColumns -> onSetColumns(event.columns)

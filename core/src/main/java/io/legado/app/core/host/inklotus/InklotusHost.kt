@@ -126,8 +126,8 @@ class InklotusHost {
         petalLayers = layers
         layersSet = true
         recompute()
-        // 判据④：次维未齐套前不据默认零值判糊；齐套后按 false→true 跃迁落账一次。
-        val mushyNow = lightnessSet && layering < MUSHY_THRESHOLD
+        // 判据④：按当前层次感判定，false→true 跃迁落账一次。
+        val mushyNow = layering < MUSHY_THRESHOLD
         mushy = mushyNow
         if (clamped) {
             degraded = true
@@ -161,7 +161,7 @@ class InklotusHost {
         val clamped = v < LIGHTNESS_MIN || v > LIGHTNESS_MAX
         val lightness = v.coerceIn(LIGHTNESS_MIN, LIGHTNESS_MAX)
         // 判据⑤：归一后规格完全相同才幂等。
-        if (layersSet && lightnessSet && lightness == inkLightness && petalLayers == this.petalLayers) {
+        if (layersSet && lightness == inkLightness && petalLayers == this.petalLayers) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InklotusMark.IDEMPOTENT
             return publish()

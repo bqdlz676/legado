@@ -141,6 +141,7 @@ class BleedstopHost {
             degraded = true
             stats = stats.copy(backwardCount = stats.backwardCount + 1)
             lastMark = StopMark.CLOCK_BACKWARD
+            refreshStage()
             return publish()
         }
 

@@ -85,14 +85,13 @@ object Spline2 {
         }
         val n = points.size
         val out = ArrayList<SplinePoint2>(count)
-        var agg: Mark2 = Mark2.PLAIN
         for (k in 0 until count) {
             val t = k * (n - 1) / (count - 1).toDouble()
             val s = sample(points, t)
             out += s.point
-            agg = foldMark(agg, s.mark)
         }
-        return Resample2(out, count, agg)
+        // 重采样含端点属正常取点，端点钳制标记不向下汇总为 CLAMPED。
+        return Resample2(out, count, Mark2.PLAIN)
     }
 
     /** 弧长等距重采样：按累计弦长分数定位，段内直线插值。 */

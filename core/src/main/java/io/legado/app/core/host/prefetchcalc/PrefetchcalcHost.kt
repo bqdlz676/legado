@@ -95,10 +95,9 @@ class PrefetchcalcHost {
             .sortedWith(compareByDescending<EstimateEntry> { it.savedMs }.thenBy { it.chapterIndex })
         val priorityOf = mutableMapOf<Int, Int>()
         order.forEachIndexed { slot, entry -> priorityOf[entry.chapterIndex] = slot + 1 }
-        return entries.map { entry ->
-            if (entry.cached) entry.copy(priority = 0)
-            else entry.copy(priority = priorityOf[entry.chapterIndex] ?: 0)
-        }
+        val ranked = order.map { entry -> entry.copy(priority = priorityOf[entry.chapterIndex] ?: 0) }
+        val cached = entries.filter { it.cached }.map { it.copy(priority = 0) }
+        return ranked + cached
     }
 
     private fun onReset(): EstimateState {

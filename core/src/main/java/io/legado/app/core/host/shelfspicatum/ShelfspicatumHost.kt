@@ -122,18 +122,19 @@ class ShelfspicatumHost {
 
         ears = earsClamped
         earsSet = true
+        val wasSparse = sparse
         recompute()
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (sparse) {
+        if (sparse && !wasSparse) {
             degraded = true
             stats = stats.copy(sparseCount = stats.sparseCount + 1)
         }
         lastMark = when {
-            clamped -> ShelfspicatumMark.CLAMPED
             sparse -> ShelfspicatumMark.SPARSE
+            clamped -> ShelfspicatumMark.CLAMPED
             else -> ShelfspicatumMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -152,8 +153,8 @@ class ShelfspicatumHost {
 
         val clamped = mm < STALK_MIN || mm > STALK_MAX
         val stalkClamped = mm.coerceIn(STALK_MIN, STALK_MAX)
-        // 判据⑤：归一后规格完全相同才幂等；秆长未设前首条事件不记幂等。
-        if (stalkSet && stalkClamped == stalk && ears == this.ears) {
+        // 判据⑤：归一后规格完全相同即幂等早退；首条钳到下限 100 撞上初始秆长 100 同样早退，不计 clamp。
+        if (stalkClamped == stalk && ears == this.ears) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ShelfspicatumMark.IDEMPOTENT
             return publish()
@@ -161,18 +162,19 @@ class ShelfspicatumHost {
 
         stalk = stalkClamped
         stalkSet = true
+        val wasSparse = sparse
         recompute()
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (sparse) {
+        if (sparse && !wasSparse) {
             degraded = true
             stats = stats.copy(sparseCount = stats.sparseCount + 1)
         }
         lastMark = when {
-            clamped -> ShelfspicatumMark.CLAMPED
             sparse -> ShelfspicatumMark.SPARSE
+            clamped -> ShelfspicatumMark.CLAMPED
             else -> ShelfspicatumMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

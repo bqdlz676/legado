@@ -80,6 +80,9 @@ class InkbambooHost {
     /** 降级置位：发生过 clamped / tooFull 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
+    /** 上一帧过满标记；tooFullCount 只在 false→true 跃迁时落账一次。 */
+    private var tooFull: Boolean = false
+
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: InkbambooEvent): BambooState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -103,11 +106,21 @@ class InkbambooHost {
         lastRawNode = n
         lastRawTone = tone
 
+        val nowFull = computeBalance() > FULL_BALANCE
+        if (nowFull && !tooFull) {
+            stats = stats.copy(tooFullCount = stats.tooFullCount + 1)
+        }
+        tooFull = nowFull
+
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkbambooMark.CLAMPED
+            }
+            nowFull -> {
+                degraded = true
+                lastMark = InkbambooMark.TOOFULL
             }
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
@@ -141,15 +154,18 @@ class InkbambooHost {
         lastRawNode = node
         lastRawTone = v
 
+        val nowFull = computeBalance() > FULL_BALANCE
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkbambooMark.CLAMPED
             }
-            computeBalance() > FULL_BALANCE -> {
+            nowFull -> {
                 degraded = true
-                stats = stats.copy(tooFullCount = stats.tooFullCount + 1)
+                if (!tooFull) {
+                    stats = stats.copy(tooFullCount = stats.tooFullCount + 1)
+                }
                 lastMark = InkbambooMark.TOOFULL
             }
             idempotent -> {
@@ -158,6 +174,7 @@ class InkbambooHost {
             }
             else -> lastMark = InkbambooMark.PLAIN
         }
+        tooFull = nowFull
         if (!idempotent) {
             stats = stats.copy(successCount = stats.successCount + 1)
         }
@@ -172,6 +189,7 @@ class InkbambooHost {
         lastRawNode = null
         lastRawTone = null
         degraded = false
+        tooFull = false
         stage = InkbambooStage.Empty
         reason = null
         lastMark = InkbambooMark.PLAIN

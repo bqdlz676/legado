@@ -88,6 +88,9 @@ class ShelfkerfHost {
     /** 降级置位：发生过 clamped / pinching 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
+    /** 上一帧夹书状态：用于 false→true 边沿触发，延续态不重复计数。 */
+    private var wasPinching: Boolean = false
+
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: ShelfkerfEvent): KerfState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -114,13 +117,14 @@ class ShelfkerfHost {
         lastRawGap = g
         lastRawDelta = delta
 
+        val nextPinching = isPinching()
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfkerfMark.CLAMPED
             }
-            isPinching() -> {
+            nextPinching && !wasPinching -> {
                 degraded = true
                 stats = stats.copy(pinchingCount = stats.pinchingCount + 1)
                 lastMark = ShelfkerfMark.PINCHING
@@ -131,6 +135,7 @@ class ShelfkerfHost {
             }
             else -> lastMark = ShelfkerfMark.PLAIN
         }
+        wasPinching = nextPinching
         if (!idempotent) {
             stats = stats.copy(successCount = stats.successCount + 1)
         }
@@ -157,13 +162,14 @@ class ShelfkerfHost {
         lastRawGap = gap
         lastRawDelta = d
 
+        val nextPinching = isPinching()
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfkerfMark.CLAMPED
             }
-            isPinching() -> {
+            nextPinching && !wasPinching -> {
                 degraded = true
                 stats = stats.copy(pinchingCount = stats.pinchingCount + 1)
                 lastMark = ShelfkerfMark.PINCHING
@@ -174,6 +180,7 @@ class ShelfkerfHost {
             }
             else -> lastMark = ShelfkerfMark.PLAIN
         }
+        wasPinching = nextPinching
         if (!idempotent) {
             stats = stats.copy(successCount = stats.successCount + 1)
         }
@@ -187,6 +194,7 @@ class ShelfkerfHost {
         hasGap = false
         lastRawGap = null
         lastRawDelta = null
+        wasPinching = false
         degraded = false
         stage = ShelfkerfStage.Empty
         reason = null

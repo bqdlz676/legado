@@ -114,14 +114,14 @@ class ReviewthreadHost {
         }
         val parent = byId[post.parentId] ?: return Triple(0, true, false)
         if (chain.contains(post.id)) {
-            return Triple(0, true, true)
+            // 环链打断：环上成员深度按入链长度计，不再沿父链继续累加。
+            return Triple(chain.size, true, true)
         }
         chain.add(post.id)
         val parentResolved = resolve(parent, byId, chain)
         chain.remove(post.id)
-        // 环链打断落根：环上成员深度归 0，不再沿父链累加。
         if (parentResolved.third) {
-            return Triple(0, true, true)
+            return Triple(parentResolved.first, true, true)
         }
         return Triple(parentResolved.first + 1, parentResolved.second, parentResolved.third)
     }

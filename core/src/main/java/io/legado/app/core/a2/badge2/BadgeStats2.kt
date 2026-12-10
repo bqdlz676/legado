@@ -11,12 +11,12 @@ package io.legado.app.core.a2.badge2
  * @param emptyCount 无任何角标的空栈次数
  */
 data class BadgeStats2(
-    val byState: Map<BookState2, Long>,
+    val byState: Map<BookState2, Int>,
     val stackedCount: Long,
     val emptyCount: Long,
 ) {
     /** 各状态角标累计总数。 */
-    fun totalBadges(): Long = byState.values.sum()
+    fun totalBadges(): Int = byState.values.sum()
 
     /** 占比最高的状态；分布为空时返 null。 */
     fun dominantState(): BookState2? =
@@ -34,13 +34,13 @@ data class BadgeStats2(
  */
 class BadgeStatsRecorder {
 
-    private val stateCounts = HashMap<BookState2, Long>()
+    private val stateCounts = HashMap<BookState2, Int>()
     private var stacked = 0L
     private var empty = 0L
 
     /** 上报一枚定型角标的状态。 */
     fun recordBadge(state: BookState2) {
-        stateCounts[state] = (stateCounts[state] ?: 0L) + 1L
+        stateCounts[state] = (stateCounts[state] ?: 0) + 1
     }
 
     /** 上报一个叠加栈：是否含次级、是否为空栈。 */

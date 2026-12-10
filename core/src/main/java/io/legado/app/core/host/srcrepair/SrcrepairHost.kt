@@ -131,7 +131,9 @@ class SrcrepairHost {
         url.startsWith(HTTP_PREFIX) || url.startsWith(HTTPS_PREFIX)
 
     private fun hasControlChar(text: String): Boolean =
-        text.any { it.code <= CONTROL_CODE_MAX && !it.isWhitespace() }
+        text.any {
+            it.code in 0..CONTROL_CODE_MAX && it != '\t' && it != '\n' && it != '\r'
+        }
 
     private fun refreshStage() {
         if (stage == SrcrepairStage.Failed) return

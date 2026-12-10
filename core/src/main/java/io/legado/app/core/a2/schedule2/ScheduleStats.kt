@@ -47,7 +47,7 @@ class ScheduleProfiler {
     fun recordRepeat(result: RepeatResult) {
         when (result.status) {
             RepeatStatus.EMPTY_MASK -> emptyMask++
-            RepeatStatus.INVALID -> invalid++
+            RepeatStatus.INVALID -> Unit
             RepeatStatus.OK -> Unit
         }
     }

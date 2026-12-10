@@ -83,12 +83,16 @@ class ExcerpttrimHost {
         if (ellipsis > 0) {
             recorder.recordEllipsisFixed()
         }
-        if (changes >= DEGRADE_AT) {
-            recorder.recordDegraded()
-            current = TrimStage.Degraded
-        } else {
-            recorder.recordReady()
-            current = TrimStage.Ready
+        when {
+            changes >= DEGRADE_AT -> {
+                recorder.recordDegraded()
+                current = TrimStage.Degraded
+            }
+            changes == 0 -> {
+                recorder.recordReady()
+                current = TrimStage.Ready
+            }
+            else -> current = TrimStage.Ready
         }
         initialized = true
         last = TrimmedState(cleaned, changes, lineCount, nowMs)

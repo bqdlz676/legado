@@ -189,6 +189,9 @@ class ReadingperistyliumHost {
             }
             else -> lastMark = ReadingperistyliumMark.PLAIN
         }
+        if (!idempotent) {
+            stats = stats.copy(successCount = stats.successCount + 1)
+        }
         refreshStage()
         return publish()
     }

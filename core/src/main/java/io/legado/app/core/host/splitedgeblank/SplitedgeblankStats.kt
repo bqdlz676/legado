@@ -44,8 +44,7 @@ class SplitedgeblankStatsCollector {
                 TAG_ALL_NAN -> nan += 1
                 TAG_HUGE -> huge += 1
                 TAG_TINY -> tiny += 1
-                TAG_NORMAL -> normal += 1
-                else -> tiny += 1
+                else -> Unit
             }
         }
 

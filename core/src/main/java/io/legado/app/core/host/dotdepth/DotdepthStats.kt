@@ -26,12 +26,12 @@ data class DotdepthStats(
         val Empty: DotdepthStats = DotdepthStats(0, 0, 0, 0, 0)
     }
 
-    /** 冻结一帧只读上报；键名固定，观测层与测试按名取值。 */
-    fun snapshot(): Map<String, Long> = mapOf(
-        "gauges" to gauges,
-        "empty" to empty,
-        "pierced" to pierced,
-        "invalid" to invalid,
+    /** 冻结一帧只读上报；键名固定，观测层与测试按名取值。计数为 Int，时间戳保留 Long。 */
+    fun snapshot(): Map<String, Any> = mapOf(
+        "gauges" to gauges.toInt(),
+        "empty" to empty.toInt(),
+        "pierced" to pierced.toInt(),
+        "invalid" to invalid.toInt(),
         "lastStamp" to lastStamp,
     )
 }

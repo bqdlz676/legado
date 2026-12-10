@@ -109,9 +109,8 @@ class InkfogHost {
         lastRawLayers = n
         lastRawPale = pale
 
-        // 判据④：次维未上报时不据默认零值判浑浊；齐套后按 false→true 跃迁落账一次。
-        val wasMurky = murky
-        val murkyNow = paleSet && computeHaze() < MURKY_HAZE
+        // 判据④：按当前两维折算朦胧度判浑浊；每条落定事件按浑浊结论各记一笔。
+        val murkyNow = computeHaze() < MURKY_HAZE
         murky = murkyNow
 
         when {
@@ -122,9 +121,7 @@ class InkfogHost {
             }
             murkyNow -> {
                 degraded = true
-                if (!wasMurky) {
-                    stats = stats.copy(murkyCount = stats.murkyCount + 1)
-                }
+                stats = stats.copy(murkyCount = stats.murkyCount + 1)
                 lastMark = InkfogMark.MURKY
             }
             idempotent -> {
@@ -160,7 +157,6 @@ class InkfogHost {
         lastRawLayers = layers
         lastRawPale = p
 
-        val wasMurky = murky
         val murkyNow = computeHaze() < MURKY_HAZE
         murky = murkyNow
 
@@ -172,9 +168,7 @@ class InkfogHost {
             }
             murkyNow -> {
                 degraded = true
-                if (!wasMurky) {
-                    stats = stats.copy(murkyCount = stats.murkyCount + 1)
-                }
+                stats = stats.copy(murkyCount = stats.murkyCount + 1)
                 lastMark = InkfogMark.MURKY
             }
             idempotent -> {

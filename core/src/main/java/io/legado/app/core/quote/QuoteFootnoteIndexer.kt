@@ -157,8 +157,8 @@ class QuoteFootnoteIndexer private constructor(
         /** 首个分配编号；编号从 1 起，不使用 0。 */
         private const val FIRST_NUMBER: Int = 1
 
-        /** 全角数字 / 字母到半角的固定偏移（0xF10）；与 TextNormalizer 全角规则同表。 */
-        private const val FULLWIDTH_OFFSET: Int = 0xF10
+        /** 全角数字 / 字母到半角的固定偏移（0xFEE0）；与 TextNormalizer 全角规则同表。 */
+        private const val FULLWIDTH_OFFSET: Int = 0xFEE0
 
         /** 归一剔除的空白集合：半角空格 / 制表 / 换行 / 回车 / 全角空格 / 不换行空格。 */
         private val WHITESPACE_CHARS: Set<Char> = setOf(

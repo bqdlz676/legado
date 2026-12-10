@@ -71,6 +71,8 @@ object TabColumnMapper {
         var visualLine = 0
         var logicalLine = 0
         var maxColumn = 0
+        var lastBaseColumn = 0
+        var postTabLanding: Int? = null
 
         var index = 0
         while (index < source.length) {
@@ -84,6 +86,7 @@ object TabColumnMapper {
                 logicalLine += 1
                 visualLine += 1
                 column = 0
+                postTabLanding = null
                 index += charCount
                 continue
             }
@@ -95,22 +98,49 @@ object TabColumnMapper {
                 val rejected = outcome.rejected
                 if (rejected != null) return rejected
                 column = outcome.landing
+                postTabLanding = outcome.landing
                 visualLine = outcome.visualLine
                 maxColumn = maxOf(maxColumn, column)
                 index += charCount
                 continue
             }
 
-            if (config.softWrap && width > 0 && column > 0 && column + width > config.maxColumns) {
+            if (width == 0) {
+                // 非间距 / 包围附加字符贴在前一基字列，不另占列，列游标不推进。
+                cells.add(TabColumnCell(codePoint = codePoint, displayColumn = lastBaseColumn, visualLine = visualLine))
+                maxColumn = maxOf(maxColumn, lastBaseColumn)
+                index += charCount
+                continue
+            }
+
+            val postTab = postTabLanding
+            val placedColumn = if (postTab != null) {
+                postTabLanding = null
+                // 制表落点后的窄字从落点下一列起；宽字仍从落点起（既有钉住口径）。
+                if (width == 2) postTab else postTab + 1
+            } else {
+                column
+            }
+
+            if (config.softWrap && postTab == null && width > 0 && placedColumn > 0 &&
+                placedColumn + width > config.maxColumns
+            ) {
                 val lineBreak = ensureLineRoom(config, visualLine)
                 if (lineBreak is TabColumnState.Rejected) return lineBreak
                 visualLine += 1
                 column = 0
+                cells.add(TabColumnCell(codePoint = codePoint, displayColumn = 0, visualLine = visualLine))
+                maxColumn = maxOf(maxColumn, 0)
+                column += width
+                lastBaseColumn = 0
+                index += charCount
+                continue
             }
 
-            cells.add(TabColumnCell(codePoint = codePoint, displayColumn = column, visualLine = visualLine))
-            maxColumn = maxOf(maxColumn, column)
-            column += width
+            cells.add(TabColumnCell(codePoint = codePoint, displayColumn = placedColumn, visualLine = visualLine))
+            maxColumn = maxOf(maxColumn, placedColumn)
+            column = placedColumn + width
+            lastBaseColumn = placedColumn
             index += charCount
         }
 

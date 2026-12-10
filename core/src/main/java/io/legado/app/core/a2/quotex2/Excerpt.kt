@@ -67,7 +67,13 @@ object Excerpt {
             buf.append(c)
             when {
                 c in QUOTE_OPEN -> quoteDepth++
-                c in QUOTE_CLOSE -> quoteDepth = (quoteDepth - 1).coerceAtLeast(0)
+                c in QUOTE_CLOSE -> {
+                    quoteDepth = (quoteDepth - 1).coerceAtLeast(0)
+                    if (quoteDepth == 0 && buf.toString().trim().isNotEmpty()) {
+                        out.add(buf.toString().trim())
+                        buf.clear()
+                    }
+                }
                 c in SENTENCE_ENDS && quoteDepth == 0 -> {
                     out.add(buf.toString().trim())
                     buf.clear()

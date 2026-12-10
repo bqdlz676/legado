@@ -1,5 +1,7 @@
 package io.legado.app.core.a2.astro2
 
+import java.time.LocalDate
+
 /** 公历日期口径：日界以本地午夜为准，日内小数用 0.0–24.0 小时表达。 */
 data class GregorianDate(
     val year: Int,
@@ -69,19 +71,13 @@ object JulianDayConverter {
         }
 
         val jdn = Math.floor(jd + 0.5).toLong()
-        val f = jdn + 1401.0
-        val e = Math.floor(4 * f / 146097.0)
-        val g = f - Math.floor(146097 * e / 4.0)
-        val h = Math.floor((4 * g + 3) / 1461.0)
-        val l = g - Math.floor(1461 * h / 4.0)
-        val n = Math.floor((153 * l + 2) / 5.0)
-        val d = l - Math.floor((5 * n + 2) / 153.0)
-        val m = n + 3 - 12 * Math.floor(n / 12.0)
-        val y = 100 * e + h - 4800 + Math.floor(n / 12.0)
+        // JDN 2440588 即 1970-01-01（POSIX 纪元日 0）；反推公历交 proleptic LocalDate，
+        // 避免手写 Fliegel 逆变换在世纪项上取整偏差导致年月日漂移。
+        val localDate = LocalDate.ofEpochDay(jdn - 2440588L)
 
         // JDN 以正午为界：日内时刻 = (jd - jdn + 0.5) 折日分，再归到 [0,24)。
         val hour = (((jd - jdn + 0.5) % 1.0) + 1.0) % 1.0 * 24.0
-        val date = GregorianDate(y.toInt(), m.toInt(), d.toInt(), hour)
+        val date = GregorianDate(localDate.year, localDate.monthValue, localDate.dayOfMonth, hour)
 
         return JulianResult(
             julianDay = jd,

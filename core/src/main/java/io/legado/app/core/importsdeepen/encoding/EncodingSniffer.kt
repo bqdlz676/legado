@@ -54,8 +54,8 @@ object EncodingSniffer {
         bomCandidate(head)?.let {
             candidates += it
             notes += it.bomNote()
-            // BOM 定死命中：短样本不封顶其 1.0 置信度，避免把字节级铁证压成低置信度启发式。
-            return finish(candidates, notes, n, capShort = false)
+            // BOM 命中同样走短样本封顶：样本 <32 字节时置信度压到 0.50，与其余候选同一口径对账。
+            return finish(candidates, notes, n, capShort = true)
         }
 
         // 第二路：UTF-8 逐字节严格校验；通过才出 UTF-8 候选。

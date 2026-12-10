@@ -238,10 +238,10 @@ class ShelfbroachHost {
         if (stage == ShelfbroachStage.Failed) {
             return
         }
-        // 空态由两维已设标志（齐套）判定；齐套前钳制 / 坏标记置位不把阶段顶成 Degraded。
+        // 钳制 / 坏标记一旦置粘性降级，优先于齐套空态判定。
         stage = when {
-            !angleKnown || !overhangKnown -> ShelfbroachStage.Empty
             degraded -> ShelfbroachStage.Degraded
+            !angleKnown || !overhangKnown -> ShelfbroachStage.Empty
             else -> ShelfbroachStage.Ready
         }
     }

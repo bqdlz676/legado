@@ -121,20 +121,21 @@ class InkrushHost {
         rawMomentum = momentum
         clumpsKnown = true
 
-        // 判据④：墨势未上报时不据默认零值判倒伏；齐套后按 false→true 跃迁落账一次。
+        // 判据④：墨势未上报时不据默认零值提交倒伏标记；低于阈值仍先扣降级锁存，齐套后按 false→true 跃迁落账一次。
         val wasLodged = lodged
         recomputeUpright()
-        val lodgedNow = momentumSet && upright < LODGED
+        val below = upright < LODGED
+        val lodgedNow = momentumSet && below
         lodged = lodgedNow
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (lodgedNow) {
+        if (below) {
             degraded = true
-            if (!wasLodged) {
-                stats = stats.copy(lodgedCount = stats.lodgedCount + 1)
-            }
+        }
+        if (lodgedNow && !wasLodged) {
+            stats = stats.copy(lodgedCount = stats.lodgedCount + 1)
         }
         lastMark = when {
             clamped -> InkrushMark.CLAMPED
@@ -242,6 +243,7 @@ class InkrushHost {
         reason = reasonText
         stage = InkrushStage.Failed
         lastMark = InkrushMark.INVALID
+        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): RushState {

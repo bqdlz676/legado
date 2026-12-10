@@ -154,15 +154,15 @@ object LineHeightResolver {
 
         // 行高上限闸：单行高 = 生效字号 × 生效倍数；超上限时反推倍数 = 上限 / 生效字号，
         // 压到行高压线，不抬字号、不静默放行超高行高。
-        var lineHeight = effectiveFont * effectiveRatio
+        var lineHeight: Double = effectiveFont.toDouble() * effectiveRatio.toDouble()
         if (lineHeight > config.maxLineHeight + config.epsilon) {
             val originalHeight = lineHeight
             effectiveRatio = config.maxLineHeight / effectiveFont
-            lineHeight = config.maxLineHeight
+            lineHeight = config.maxLineHeight.toDouble()
             flags += ClampFlag.LINE_HEIGHT_CAP
             events += LineHeightEvent.LineHeightCapped(
-                originalHeight = originalHeight,
-                cappedHeight = lineHeight,
+                originalHeight = originalHeight.toFloat(),
+                cappedHeight = lineHeight.toFloat(),
             )
         }
 

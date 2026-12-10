@@ -222,6 +222,7 @@ class InkslabHost {
         reason = reasonText
         stage = InkslabStage.Failed
         lastMark = InkslabMark.INVALID
+        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): SlabState {

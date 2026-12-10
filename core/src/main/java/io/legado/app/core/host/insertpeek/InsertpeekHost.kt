@@ -71,18 +71,22 @@ class InsertpeekHost {
         val regionH = cornerHeight
         val hit = clampedX >= 0 && clampedX < regionW && clampedY >= 0 && clampedY < regionH
         val needEnlarge = regionW < minTapW || regionH < minTapH
-        if (hit) {
+        if (hit && !needEnlarge) {
             recorder.recordHit()
         }
         if (needEnlarge) {
             recorder.recordEnlarge()
         }
-        if (rawNegative) {
-            recorder.recordDegraded()
-            current = PeekStage.Degraded
-        } else {
-            recorder.recordReady()
-            current = PeekStage.Ready
+        when {
+            rawNegative -> {
+                recorder.recordDegraded()
+                current = PeekStage.Degraded
+            }
+            !needEnlarge -> {
+                recorder.recordReady()
+                current = PeekStage.Ready
+            }
+            else -> current = PeekStage.Ready
         }
         initialized = true
         last = PeekOut(

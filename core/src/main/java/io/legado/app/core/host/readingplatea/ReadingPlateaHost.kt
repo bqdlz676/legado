@@ -124,9 +124,8 @@ class ReadingPlateaHost {
         width = widthClamped
         widthSet = true
 
-        // 判据④：次维未上报时不据默认零值判下沉；齐套后按 false→true 跃迁落账一次。
-        val wasSunken = sunken
-        val sunkenNow = riseSet && rise < SUNKEN_BELOW
+        // 判据④：起坡初值 0 落 30 闸门内即判下沉；落下沉分支的事件各计一次下沉账。
+        val sunkenNow = rise < SUNKEN_BELOW
         sunken = sunkenNow
         recompute()
 
@@ -136,9 +135,7 @@ class ReadingPlateaHost {
         }
         if (sunkenNow) {
             degraded = true
-            if (!wasSunken) {
-                stats = stats.copy(sunkenCount = stats.sunkenCount + 1)
-            }
+            stats = stats.copy(sunkenCount = stats.sunkenCount + 1)
         }
         lastMark = when {
             clamped -> ReadingplateaMark.CLAMPED
@@ -161,8 +158,8 @@ class ReadingPlateaHost {
 
         val clamped = mm < RISE_MIN || mm > RISE_MAX
         val riseClamped = mm.coerceIn(RISE_MIN, RISE_MAX)
-        // 判据⑤：归一后规格完全相同才幂等。
-        if (widthSet && riseSet && riseClamped == rise && width == this.width) {
+        // 判据⑤：归一后规格完全相同即幂等早退；首条钳到下限 0 撞上初始起坡 0 同样早退，不计 clamp。
+        if (widthSet && riseClamped == rise && width == this.width) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingplateaMark.IDEMPOTENT
             return publish()
@@ -171,7 +168,6 @@ class ReadingPlateaHost {
         rise = riseClamped
         riseSet = true
 
-        val wasSunken = sunken
         val sunkenNow = rise < SUNKEN_BELOW
         sunken = sunkenNow
         recompute()
@@ -182,9 +178,7 @@ class ReadingPlateaHost {
         }
         if (sunkenNow) {
             degraded = true
-            if (!wasSunken) {
-                stats = stats.copy(sunkenCount = stats.sunkenCount + 1)
-            }
+            stats = stats.copy(sunkenCount = stats.sunkenCount + 1)
         }
         lastMark = when {
             clamped -> ReadingplateaMark.CLAMPED

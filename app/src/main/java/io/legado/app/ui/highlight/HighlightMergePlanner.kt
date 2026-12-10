@@ -77,35 +77,39 @@ object HighlightMergePlanner {
             compareBy({ it.chapterIndex }, { it.start }, { it.end }, { it.id }),
         )
 
-        val segments = mutableListOf<HighlightMergedSegment>()
-        val buffer = mutableListOf<HighlightSpanInterval>()
-
-        fun flushBuffer() {
-            if (buffer.isEmpty()) return
-            segments += buildSegment(buffer)
-            buffer.clear()
+        // 先按 (章, 色) 分组：同章同色才进入同一贪心成段；异色 / 跨章穿插不打断同组归并。
+        // 组序按原始输入首次出现序（LinkedHashMap 保序），组内再起下标 → 止下标 → 标识定序。
+        val groups = LinkedHashMap<Pair<Int, String>, MutableList<HighlightSpanInterval>>()
+        for (interval in intervals) {
+            val key = interval.chapterIndex to interval.colorToken
+            groups.getOrPut(key) { mutableListOf() } += interval
         }
 
-        for (interval in ordered) {
-            val last = buffer.lastOrNull()
-            when {
-                last == null -> buffer += interval
-                last.chapterIndex != interval.chapterIndex -> {
-                    flushBuffer()
-                    buffer += interval
-                }
-                last.colorToken != interval.colorToken -> {
-                    flushBuffer()
-                    buffer += interval
-                }
-                interval.start <= segmentEnd(buffer) + tolerance -> buffer += interval
-                else -> {
-                    flushBuffer()
-                    buffer += interval
+        val segments = mutableListOf<HighlightMergedSegment>()
+
+        for (group in groups.values) {
+            val orderedGroup = group.sortedWith(compareBy({ it.start }, { it.end }, { it.id }))
+            val buffer = mutableListOf<HighlightSpanInterval>()
+
+            fun flushBuffer() {
+                if (buffer.isEmpty()) return
+                segments += buildSegment(buffer)
+                buffer.clear()
+            }
+
+            for (interval in orderedGroup) {
+                val last = buffer.lastOrNull()
+                when {
+                    last == null -> buffer += interval
+                    interval.start <= segmentEnd(buffer) + tolerance -> buffer += interval
+                    else -> {
+                        flushBuffer()
+                        buffer += interval
+                    }
                 }
             }
+            flushBuffer()
         }
-        flushBuffer()
 
         return if (segments.size == intervals.size) {
             Separate(

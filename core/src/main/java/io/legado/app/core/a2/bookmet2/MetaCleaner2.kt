@@ -142,7 +142,7 @@ object MetaCleaner2 {
         val c = cleaned.trim()
         return when {
             r.isEmpty() && c.isEmpty() -> MetaField2(raw, "", Confidence2.NONE, Mark2.INVALID)
-            r == c -> MetaField2(raw, cleaned, Confidence2.HIGH, Mark2.PLAIN)
+            raw == cleaned -> MetaField2(raw, cleaned, Confidence2.HIGH, Mark2.PLAIN)
             c.isNotEmpty() -> MetaField2(raw, cleaned, Confidence2.MEDIUM, Mark2.PLAIN)
             else -> MetaField2(raw, "", Confidence2.LOW, Mark2.ASSUMED)
         }

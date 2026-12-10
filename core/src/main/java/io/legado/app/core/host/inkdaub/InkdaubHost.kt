@@ -135,7 +135,6 @@ class InkdaubHost {
 
         recomputeTexture()
         val nowRigid = texture < RIGID_GATE
-        val rigidTurnedOn = nowRigid && !rigidLatched
         rigidLatched = nowRigid
         rigid = nowRigid
         when {
@@ -144,12 +143,11 @@ class InkdaubHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkdaubMark.CLAMPED
             }
-            rigidTurnedOn -> {
+            nowRigid -> {
                 degraded = true
                 stats = stats.copy(rigidCount = stats.rigidCount + 1)
                 lastMark = InkdaubMark.RIGID
             }
-            rigid -> lastMark = InkdaubMark.RIGID
             else -> lastMark = InkdaubMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -184,7 +182,6 @@ class InkdaubHost {
 
         recomputeTexture()
         val nowRigid = texture < RIGID_GATE
-        val rigidTurnedOn = nowRigid && !rigidLatched
         rigidLatched = nowRigid
         rigid = nowRigid
         when {
@@ -193,12 +190,11 @@ class InkdaubHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkdaubMark.CLAMPED
             }
-            rigidTurnedOn -> {
+            nowRigid -> {
                 degraded = true
                 stats = stats.copy(rigidCount = stats.rigidCount + 1)
                 lastMark = InkdaubMark.RIGID
             }
-            rigid -> lastMark = InkdaubMark.RIGID
             else -> lastMark = InkdaubMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

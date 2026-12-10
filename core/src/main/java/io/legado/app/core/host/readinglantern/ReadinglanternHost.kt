@@ -135,9 +135,8 @@ class ReadinglanternHost {
             }
             else -> lastMark = ReadinglanternMark.PLAIN
         }
-        if (!idempotent) {
-            stats = stats.copy(successCount = stats.successCount + 1)
-        }
+        // 幂等早退仍计入 successCount：合规处置每发生一次落一次成功账。
+        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }
@@ -184,9 +183,8 @@ class ReadinglanternHost {
             }
             else -> lastMark = ReadinglanternMark.PLAIN
         }
-        if (!idempotent) {
-            stats = stats.copy(successCount = stats.successCount + 1)
-        }
+        // 幂等早退仍计入 successCount：合规处置每发生一次落一次成功账。
+        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }

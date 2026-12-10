@@ -228,11 +228,12 @@ class InkgranuleHost {
 
     /** 判据③：细腻度 = min(1, 时长/45 × 0.7 + 胶重比 × 0.6)，钳到 [0, 1]。 */
     private fun recomputeFineness() {
-        if (!glueKnown) {
+        if (!grindKnown) {
             fineness = 0f
             return
         }
-        val raw = grindMin / GRIND_BASE * GRIND_WEIGHT + glueRatio * GLUE_WEIGHT
+        val gluePart = if (glueKnown) glueRatio else 0f
+        val raw = grindMin / GRIND_BASE * GRIND_WEIGHT + gluePart * GLUE_WEIGHT
         fineness = min(FINENESS_MAX, raw.coerceIn(0f, FINENESS_MAX))
     }
 

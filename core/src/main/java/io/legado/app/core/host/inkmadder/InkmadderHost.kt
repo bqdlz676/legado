@@ -138,8 +138,7 @@ class InkmadderHost {
         rawAge = n
 
         recomputePurity()
-        // 发暗由根龄闸门判定；只在 false→true 跃迁时落一次账，遍数事件只回读快照标记。
-        val wasDarkened = darkened
+        // 发暗由根龄闸门判定；落发暗分支的事件各计一次发暗账。
         val darkenedNow = age > DARKEN_GATE
         darkened = darkenedNow
         when {
@@ -150,9 +149,7 @@ class InkmadderHost {
             }
             darkenedNow -> {
                 degraded = true
-                if (!wasDarkened) {
-                    stats = stats.copy(darkenedCount = stats.darkenedCount + 1)
-                }
+                stats = stats.copy(darkenedCount = stats.darkenedCount + 1)
                 lastMark = InkmadderMark.DARKENED
             }
             else -> lastMark = InkmadderMark.PLAIN
@@ -184,7 +181,6 @@ class InkmadderHost {
         rawPasses = n
 
         recomputePurity()
-        val wasDarkened = darkened
         val darkenedNow = age > DARKEN_GATE
         darkened = darkenedNow
         when {
@@ -195,9 +191,7 @@ class InkmadderHost {
             }
             darkenedNow -> {
                 degraded = true
-                if (!wasDarkened) {
-                    stats = stats.copy(darkenedCount = stats.darkenedCount + 1)
-                }
+                stats = stats.copy(darkenedCount = stats.darkenedCount + 1)
                 lastMark = InkmadderMark.DARKENED
             }
             else -> lastMark = InkmadderMark.PLAIN

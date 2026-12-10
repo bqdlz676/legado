@@ -49,10 +49,10 @@ object AnchorDriftCorrector {
                 "旧区间倒挂：起点 ${anchor.oldStart} > 止点 ${anchor.oldEnd}，记录不可用",
             )
         }
-        if (anchor.oldStart > newBody.length || anchor.oldEnd > newBody.length) {
+        if (anchor.oldStart > newBody.length) {
             return Rejected(
                 OffsetOutOfBounds,
-                "旧区间 [${anchor.oldStart}, ${anchor.oldEnd}) 越出新正文长度 ${newBody.length}",
+                "旧区间起点 ${anchor.oldStart} 越出新正文长度 ${newBody.length}",
             )
         }
         if (anchor.oldStart >= newBody.length) {
@@ -70,6 +70,13 @@ object AnchorDriftCorrector {
             return Rejected(
                 NoOverlap,
                 "片段「${anchor.excerpt}」在新正文中无对应位置，旧区间与新文本无交集",
+            )
+        }
+        // 旧区间宽度应与被覆盖片段长度一致；片段仍能命中正文但宽度对不上，属越界脏记录。
+        if (anchor.oldEnd - anchor.oldStart != anchor.excerpt.length) {
+            return Rejected(
+                OffsetOutOfBounds,
+                "旧区间 [${anchor.oldStart}, ${anchor.oldEnd}) 宽度 ${anchor.oldEnd - anchor.oldStart} 与片段长度 ${anchor.excerpt.length} 不符，记录不可用",
             )
         }
         val newEnd = newStart + anchor.excerpt.length

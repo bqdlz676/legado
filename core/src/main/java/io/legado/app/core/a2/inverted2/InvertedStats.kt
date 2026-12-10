@@ -83,7 +83,6 @@ class InvertedStatsRecorder {
 
     /** 复制当前计数为只读快照；无词条时平均倒排长度交归零口径。 */
     fun snapshot(): InvertedStats {
-        if (termCount == 0 && docCount == 0 && postingTotal == 0) return InvertedStats.Empty
         return InvertedStats.snapshot(
             termCount = termCount,
             docCount = docCount,

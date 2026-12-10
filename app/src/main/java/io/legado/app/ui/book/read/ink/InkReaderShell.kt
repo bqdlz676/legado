@@ -137,25 +137,11 @@ fun InkReaderShell(
                         detectTapGestures(
                             onTap = { offset ->
                                 (engineView as? VerticalPageView)?.notifyInteraction()
-                                val zone = ZoneClassifier.classify(
-                                    x = offset.x,
-                                    y = offset.y,
-                                    width = viewW,
-                                    height = viewH,
-                                    bottomBarPx = bottomBarPx,
-                                )
-                                GestureRouter.onTap(shellHost, zone, offset.x, offset.y)
+                                bridge.tap(offset.x, offset.y, viewW, viewH)
                             },
                             onLongPress = { offset ->
                                 (engineView as? VerticalPageView)?.notifyInteraction()
-                                val zone = ZoneClassifier.classify(
-                                    x = offset.x,
-                                    y = offset.y,
-                                    width = viewW,
-                                    height = viewH,
-                                    bottomBarPx = bottomBarPx,
-                                )
-                                GestureRouter.onLongPress(shellHost, zone, offset.x, offset.y)
+                                bridge.longPress(offset.x, offset.y, viewW, viewH)
                             },
                         )
                     },

@@ -13,7 +13,7 @@ package io.legado.app.core.host.silkskeinweight
 class SilkskeinweightHost {
 
     /** 当前榜单结论（不可变，外部只读）。 */
-    var state: WeightResolution = blankResolution(WeightScheme.BALANCED)
+    var state: WeightResolution = blankResolution(WeightScheme.BALANCED, WeightReason.READY)
         private set
 
     /** 宿主显式三态：Ready / Empty / Failed。 */

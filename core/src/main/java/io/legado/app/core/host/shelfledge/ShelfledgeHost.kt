@@ -114,8 +114,8 @@ class ShelfledgeHost {
         }
         stripKnown = true
 
-        // 判据⑤：连续同厚同宽幂等，早退不改状态，避免重复累加塌边 / 钳制计数。
-        val idempotent = rawStrip != null && rawStrip == mm
+        // 判据⑤：两维齐套且连续同厚同宽才幂等；单边事件或越界钳制重复不命中幂等。
+        val idempotent = rawStrip != null && rawWidth != null && rawStrip == mm && rawWidth == bookWidthMm
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ShelfledgeMark.IDEMPOTENT
@@ -127,9 +127,8 @@ class ShelfledgeHost {
         rawStrip = mm
 
         recomputeHoldRate()
-        // 判据④：次维（书宽）未上报时不据默认零值判塌边；齐套后按 false→true 跃迁落账一次。
-        val wasSags = sags
-        val sagsNow = rawWidth != null && holdRate < SAG_RATE
+        // 判据④：书宽未设时默认 0，挡书率 0 即踩塌边闸；每条落定事件按塌边结论各记一笔。
+        val sagsNow = holdRate < SAG_RATE
         sags = sagsNow
         when {
             clamped -> {
@@ -139,9 +138,7 @@ class ShelfledgeHost {
             }
             sagsNow -> {
                 degraded = true
-                if (!wasSags) {
-                    stats = stats.copy(sagCount = stats.sagCount + 1)
-                }
+                stats = stats.copy(sagCount = stats.sagCount + 1)
                 lastMark = ShelfledgeMark.SAG
             }
             else -> lastMark = ShelfledgeMark.PLAIN
@@ -164,8 +161,8 @@ class ShelfledgeHost {
             return state
         }
 
-        // 判据⑤：连续同宽同厚幂等，早退不改状态。
-        val idempotent = rawWidth != null && rawWidth == mm
+        // 判据⑤：两维齐套且连续同宽同厚才幂等，早退不改状态。
+        val idempotent = rawWidth != null && rawStrip != null && rawWidth == mm && rawStrip == stripThickMm
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ShelfledgeMark.IDEMPOTENT
@@ -177,7 +174,6 @@ class ShelfledgeHost {
         rawWidth = mm
 
         recomputeHoldRate()
-        val wasSags = sags
         val sagsNow = holdRate < SAG_RATE
         sags = sagsNow
         when {
@@ -188,9 +184,7 @@ class ShelfledgeHost {
             }
             sagsNow -> {
                 degraded = true
-                if (!wasSags) {
-                    stats = stats.copy(sagCount = stats.sagCount + 1)
-                }
+                stats = stats.copy(sagCount = stats.sagCount + 1)
                 lastMark = ShelfledgeMark.SAG
             }
             else -> lastMark = ShelfledgeMark.PLAIN

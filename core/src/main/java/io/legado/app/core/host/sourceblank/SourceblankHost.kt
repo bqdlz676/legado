@@ -78,7 +78,8 @@ class SourceblankHost(maxSuggestions: Int = DEFAULT_MAX_SUGGESTIONS) {
         val cur = state
         if (cur !is BlankHostState.Failed) return null
         recorder.recordInvalid()
-        return BlankResult(cur, BlankMark.INVALID, cur.snapshot.reason)
+        // Failed 终端态：后续事件驳回回执固定拦截文案，不回带首次 DataMissing 的首因。
+        return BlankResult(cur, BlankMark.INVALID, GUARD_REASON)
     }
 
     private fun resolveSuggestions(kind: BlankKind, custom: List<String>): List<String> {
@@ -118,6 +119,9 @@ class SourceblankHost(maxSuggestions: Int = DEFAULT_MAX_SUGGESTIONS) {
         const val MIN_SUGGESTIONS = 1
         const val MAX_SUGGESTIONS = 8
         const val DEFAULT_MAX_SUGGESTIONS = 4
+
+        /** Failed 态后续事件的固定拦截文案。 */
+        const val GUARD_REASON = "数据缺失态，事件被驳回"
     }
 }
 

@@ -186,7 +186,9 @@ class ShelfanthemiaHost {
             }
             else -> lastMark = AnthemiaMark.PLAIN
         }
-        // successCount 只归口首维（花瓣）事件；节距为次维回读，不计成功数。
+        if (!idempotent) {
+            stats = stats.copy(successCount = stats.successCount + 1)
+        }
         refreshStage()
         return publish()
     }

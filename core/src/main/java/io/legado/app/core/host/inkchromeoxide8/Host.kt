@@ -90,7 +90,7 @@ class ChromeWashEmaHost {
             (model.emaMilli * EMA_PREV_WEIGHT + sample) / EMA_DIVISOR
         }
         val unchanged = chrome == model.chrome && wash == model.wash
-        if (unchanged && !clamped && !hasEma) {
+        if (unchanged && !clamped && hasEma) {
             stats.idempotentCount++
             return
         }

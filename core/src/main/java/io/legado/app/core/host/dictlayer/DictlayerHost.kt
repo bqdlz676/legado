@@ -63,6 +63,9 @@ class DictlayerHost {
             return last
         }
         val anchor = computeAnchor(rect, screenWidth, screenHeight, panelWidth, panelHeight)
+        if (anchorXClamped || anchorYClamped) {
+            recorder.recordClamped()
+        }
         val mark = when {
             anchor.flipped -> LayerMark.FLIPPED
             anchorXClamped || anchorYClamped -> LayerMark.CLAMPED

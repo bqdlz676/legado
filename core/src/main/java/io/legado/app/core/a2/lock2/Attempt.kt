@@ -29,10 +29,11 @@ class AttemptBookkeeper(
     var totalFailures: Long = 0L
         private set
 
-    /** 记一次成功：连续失败段立即清空，成功不累加进失败账。 */
+    /** 记一次成功：连续失败段立即清空，成功不累加进失败账；失败账随成功段一并归零。 */
     fun recordSuccess(nowMs: Long) {
         successes++
         failures.clear()
+        totalFailures = 0L
     }
 
     /** 记一次失败：先按当前时刻淘汰窗口外旧失败，再把本次失败入列。 */

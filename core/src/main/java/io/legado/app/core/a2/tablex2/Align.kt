@@ -42,17 +42,19 @@ object Align {
         }
 
         var truncated = false
-        val colWidths = rawWidths.map { w ->
-            if (maxWidth > 0 && w > maxWidth) {
-                truncated = true
-                maxWidth
-            } else w
-        }
+        val fixedWidth = maxWidth > 0 && maxWidth < Int.MAX_VALUE
+        val colWidths = rawWidths.map { w -> if (fixedWidth) maxWidth else w }
 
         val rows = grid.rows.map { row ->
             row.mapIndexed { col, cell ->
                 val mode = modes.getOrNull(col) ?: AlignMode.LEFT
-                pad(cell, colWidths[col], mode)
+                val width = colWidths[col]
+                var out = cell
+                if (displayWidth(cell) > width) {
+                    truncated = true
+                    out = cell.substring(0, width)
+                }
+                pad(out, width, mode)
             }
         }
         return AlignedTable(rows, colWidths, truncated = truncated)

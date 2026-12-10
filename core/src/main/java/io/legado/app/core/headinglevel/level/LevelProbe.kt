@@ -15,12 +15,25 @@ object LevelProbe {
     // 三级：节隶属于章，是四类关键词中最细的粒度
     private val levelThree = listOf("节")
 
+    // 「第X 卷/部/章/回/节」序数式标题：X 为中文数字 / 阿拉伯数字，单位在第字之后
+    private val ordinalTitle = Regex("""第[一二三四五六七八九十百零〇0-9]+(?<unit>卷|部|章|回|节)""")
+
     // probe：返回 0/1/2/3；前缀无法识别时回 -1，交由归一阶段继承前值，不臆造层级
     fun probe(rawTitle: String): Int {
         val title = rawTitle.trimStart() // 去掉前导空白，保证前缀对齐正文起点
         if (title.isEmpty()) return -1   // 空串无关键词可匹配，按未知处理
 
         for (kw in frontBack) if (title.startsWith(kw)) return 0
+
+        ordinalTitle.find(title)?.let { match ->
+            return when (match.group("unit")) {
+                "卷", "部" -> 1
+                "章", "回" -> 2
+                "节" -> 3
+                else -> -1
+            }
+        }
+
         for (kw in levelOne) if (title.startsWith(kw)) return 1
         for (kw in levelTwo) if (title.startsWith(kw)) return 2
         for (kw in levelThree) if (title.startsWith(kw)) return 3

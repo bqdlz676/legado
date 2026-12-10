@@ -185,7 +185,11 @@ object NumberUnitNormalizer {
     /** 中文数量词片段：连续个位 / 进位字吃到首个非数字字符，进位求和后挂尾随单位。 */
     private fun recognizeChinese(raw: String, start: Int): ScanOutcome {
         var end = start
-        while (end < raw.length && (raw[end] in CN_DIGIT || raw[end] in CN_MULTIPLIER)) end++
+        while (end < raw.length) {
+            // 进位字若起头一个已登记单位别名（如「千米」之「千」），归入单位而非倍率。
+            if (raw[end] in CN_MULTIPLIER && aliasSuffixAt(raw, end) != null) break
+            if (raw[end] in CN_DIGIT || raw[end] in CN_MULTIPLIER) end++ else break
+        }
         val parsed = parseChinese(raw, start, end)
         return when (parsed) {
             is ChineseParse.Illegal -> ScanReject(
@@ -214,6 +218,7 @@ object NumberUnitNormalizer {
         var section = 0L
         var digit = 0L
         var prevMultiplier = false
+        var prevPlace: ChinesePlace? = null
 
         for (i in start until end) {
             val ch = raw[i]
@@ -225,7 +230,10 @@ object NumberUnitNormalizer {
             }
             val mult = CN_MULTIPLIER[ch]
                 ?: return ChineseParse.Illegal("非数字字符误入片段")
-            if (prevMultiplier) {
+            // 「万 → 亿」是合法的万亿进位衔接；其余倍率字相邻仍判结构非法。
+            if (prevMultiplier &&
+                !(prevPlace == ChinesePlace.TEN_THOUSAND && mult.first == ChinesePlace.HUNDRED_MILLION)
+            ) {
                 return ChineseParse.Illegal("倍率字相邻「${raw.substring(start, end)}」")
             }
             val cur = if (digit > 0) digit else 1L
@@ -244,6 +252,7 @@ object NumberUnitNormalizer {
             }
             digit = 0
             prevMultiplier = true
+            prevPlace = mult.first
         }
 
         val value = total + section + digit
@@ -350,6 +359,11 @@ object NumberUnitNormalizer {
     /** ASCII 拉丁字母：罗马片段两侧边界判定用，避免把英文词内字母误判成罗马序号。 */
     private fun isAsciiLetter(ch: Char): Boolean = ch.code in 0x41..0x5A || ch.code in 0x61..0x7A
 
+    /** 在 [at] 处最长命中单位别名后缀；未命中返回 null。 */
+    private fun aliasSuffixAt(raw: String, at: Int): UnitAlias? = UNIT_ALIASES
+        .sortedByDescending { it.suffix.length }
+        .firstOrNull { raw.startsWith(it.suffix, at) }
+
     /** 挂尾随单位：别名表最长命中落 [UnitResolution.Resolved]；否则收集尾随候选落未识别。 */
     private fun attachUnit(
         raw: String,
@@ -359,9 +373,7 @@ object NumberUnitNormalizer {
         value: Long,
         kind: NumberUnitKind,
     ): ScanHit {
-        val alias = UNIT_ALIASES
-            .sortedByDescending { it.suffix.length }
-            .firstOrNull { raw.startsWith(it.suffix, endExclusive) }
+        val alias = aliasSuffixAt(raw, endExclusive)
         val resolution: UnitResolution
         var unitEnd = endExclusive
         if (alias != null) {

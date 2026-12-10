@@ -1,5 +1,7 @@
 package io.legado.app.core.host.pillweight
 
+import io.legado.app.core.text.order.LabelOrder
+
 // 宿主：双权重归一化、按方案合成、排序截 TopK；非法入口回退空态附码，不抛异常
 class PillweightHost {
 
@@ -89,7 +91,8 @@ class PillweightHost {
         val averageTasteScore = scored.map { it.tasteScore }.average()
         val averageDoseScore = scored.map { it.doseScore }.average()
         val sorted = scored.sortedWith(
-            compareByDescending<PillRanked> { it.totalScore }.thenBy { it.name },
+            compareByDescending<PillRanked> { it.totalScore }
+                .thenComparator { a, b -> LabelOrder.compare(a.name, b.name) },
         )
         val ranked = sorted.mapIndexed { index, entry -> entry.copy(rank = index + 1) }
         val kept = ranked.take(topK)

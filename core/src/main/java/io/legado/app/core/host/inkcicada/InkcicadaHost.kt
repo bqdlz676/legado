@@ -125,12 +125,13 @@ class InkcicadaHost {
 
         brushPressure = pressure
         pressureSet = true
+        val wasSmeared = smeared
         recompute()
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (smeared) {
+        if (smeared && !wasSmeared) {
             degraded = true
             stats = stats.copy(smearedCount = stats.smearedCount + 1)
         }
@@ -155,8 +156,8 @@ class InkcicadaHost {
 
         val clamped = v < WET_MIN || v > WET_MAX
         val wet = v.coerceIn(WET_MIN, WET_MAX)
-        // 判据⑤：归一后规格完全相同才幂等。
-        if (pressureSet && wetSet && wet == inkWet && brushPressure == this.brushPressure) {
+        // 判据⑤：归一后规格完全相同即幂等早退；首条钳到下限 0 撞上初始墨湿 0 同样早退，不计 clamp。
+        if (pressureSet && wet == inkWet && brushPressure == this.brushPressure) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InkcicadaMark.IDEMPOTENT
             return publish()
@@ -164,12 +165,13 @@ class InkcicadaHost {
 
         inkWet = wet
         wetSet = true
+        val wasSmeared = smeared
         recompute()
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (smeared) {
+        if (smeared && !wasSmeared) {
             degraded = true
             stats = stats.copy(smearedCount = stats.smearedCount + 1)
         }

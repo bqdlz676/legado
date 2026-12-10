@@ -29,12 +29,12 @@ data class ReliefblankStats(
     }
 
     /** 冻结一帧只读上报；键名固定，观测层与测试按名取值。 */
-    fun snapshot(): Map<String, Long> = mapOf(
-        "inspected" to inspected,
-        "lineZero" to lineZero,
-        "depthInvalid" to depthInvalid,
-        "dotZero" to dotZero,
-        "invalid" to invalid,
+    fun snapshot(): Map<String, Any?> = mapOf(
+        "inspected" to inspected.toInt(),
+        "lineZero" to lineZero.toInt(),
+        "depthInvalid" to depthInvalid.toInt(),
+        "dotZero" to dotZero.toInt(),
+        "invalid" to invalid.toInt(),
         "lastStamp" to lastStamp,
     )
 }

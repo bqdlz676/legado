@@ -52,7 +52,8 @@ class PlumblankHost {
     }
 
     private fun onInspect(e: BlankEvent.Inspect): BlankResolution {
-        if (e.flowerCount < 0 || e.branchLength < 0 || e.segmentCount < 0) {
+        // 枝长负/零走 BRANCH_ILLEGAL 专属分支；仅花数、段数负值归 INVALID。
+        if (e.flowerCount < 0 || e.segmentCount < 0) {
             stats = stats.copy(invalidCount = stats.invalidCount + 1)
             lastMark = BlankMark.INVALID
             lastHint = "plumblank-invalid-input"

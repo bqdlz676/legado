@@ -205,7 +205,7 @@ class ReadingpyxHost {
     /** 判据③：庄重 = min(1, 匣格/12×0.5 + 锁舌/6×0.5)，再钳到 [0, 1]。 */
     private fun recomputeSolemnity() {
         val compRatio = compartments.toFloat() / COMP_BASE
-        val latchRatio = if (latchKnown) latches.toFloat() / LATCH_BASE else 0f
+        val latchRatio = (if (latchKnown) latches else LATCH_MIN).toFloat() / LATCH_BASE
         val raw = compRatio * COMP_WEIGHT + latchRatio * LATCH_WEIGHT
         solemnity = min(SOLEMNITY_MAX, raw.coerceIn(0f, SOLEMNITY_MAX))
     }

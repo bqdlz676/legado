@@ -28,13 +28,13 @@ data class NumblankStats(
         val Empty: NumblankStats = NumblankStats(0, 0, 0, 0, 0, 0)
     }
 
-    /** 冻结一帧只读上报；键名固定，观测层与测试按名取值。 */
-    fun snapshot(): Map<String, Long> = mapOf(
-        "inspected" to inspected,
-        "blankNumber" to blankNumber,
-        "blankDigits" to blankDigits,
-        "blankSize" to blankSize,
-        "invalid" to invalid,
+    /** 冻结一帧只读上报；键名固定，观测层与测试按名取值。计数为 Int，时间戳保留 Long。 */
+    fun snapshot(): Map<String, Any> = mapOf(
+        "inspected" to inspected.toInt(),
+        "blankNumber" to blankNumber.toInt(),
+        "blankDigits" to blankDigits.toInt(),
+        "blankSize" to blankSize.toInt(),
+        "invalid" to invalid.toInt(),
         "lastStamp" to lastStamp,
     )
 }

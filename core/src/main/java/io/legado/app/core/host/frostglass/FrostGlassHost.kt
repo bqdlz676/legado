@@ -96,7 +96,9 @@ class FrostGlassHost {
 
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: FrostGlassEvent): GlassState {
-        stats = stats.copy(eventTotal = stats.eventTotal + 1)
+        if (event !is FrostGlassEvent.Reset) {
+            stats = stats.copy(eventTotal = stats.eventTotal + 1)
+        }
         return when (event) {
             is FrostGlassEvent.SetMode -> onSetMode(event.mode)
             is FrostGlassEvent.SetSpec -> onSetSpec(event.spec)

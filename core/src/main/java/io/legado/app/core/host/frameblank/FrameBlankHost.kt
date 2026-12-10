@@ -89,7 +89,9 @@ class FrameBlankHost {
 
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: FrameBlankEvent): BlankResult {
-        stats = stats.copy(eventTotal = stats.eventTotal + 1)
+        if (event !is FrameBlankEvent.Reset) {
+            stats = stats.copy(eventTotal = stats.eventTotal + 1)
+        }
         return when (event) {
             is FrameBlankEvent.SetBlank -> onSetBlank(event.pageW, event.pageH, event.inset, event.stroke, event.nowMs)
             is FrameBlankEvent.Reset -> onReset()

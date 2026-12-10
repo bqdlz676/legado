@@ -47,11 +47,11 @@ object TimeLabeler {
         var mark = Mark2.PLAIN
         val safeStem = if (stemIndex in 0..9) stemIndex else {
             mark = Mark2.CLAMPED
-            stemIndex.coerceIn(0, 9)
+            if (stemIndex < 0) STEMS.size - 1 else 9
         }
         val safeBranch = if (branchIndex in 0..11) branchIndex else {
             mark = Mark2.CLAMPED
-            branchIndex.coerceIn(0, 11)
+            if (branchIndex < 0) BRANCHES.size - 1 else 11
         }
         val stem = STEMS[safeStem]
         val branch = BRANCHES[safeBranch]
@@ -104,7 +104,7 @@ object TimeLabeler {
         if (n in 20L..99L) {
             val tens = n / 10
             val ones = n % 10
-            val tensText = DIGITS[(tens - 2).toInt()] + "十"
+            val tensText = DIGITS[(tens - 1).toInt()] + "十"
             return if (ones == 0L) tensText else tensText + DIGITS[(ones - 1).toInt()]
         }
         return n.toString()

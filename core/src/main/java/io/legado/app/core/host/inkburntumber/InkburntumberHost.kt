@@ -135,7 +135,6 @@ class InkburntumberHost {
         rawIron = iron
 
         recomputeWarmth()
-        val wasBlackened = blackened
         val blackenedNow = tempC > BLACKEN_GATE
         blackened = blackenedNow
         when {
@@ -146,9 +145,7 @@ class InkburntumberHost {
             }
             blackenedNow -> {
                 degraded = true
-                if (!wasBlackened) {
-                    stats = stats.copy(blackenedCount = stats.blackenedCount + 1)
-                }
+                stats = stats.copy(blackenedCount = stats.blackenedCount + 1)
                 lastMark = InkburntumberMark.BLACKENED
             }
             else -> lastMark = InkburntumberMark.PLAIN
@@ -184,7 +181,6 @@ class InkburntumberHost {
         rawIron = r
 
         recomputeWarmth()
-        val wasBlackened = blackened
         val blackenedNow = tempC > BLACKEN_GATE
         blackened = blackenedNow
         when {
@@ -195,9 +191,7 @@ class InkburntumberHost {
             }
             blackenedNow -> {
                 degraded = true
-                if (!wasBlackened) {
-                    stats = stats.copy(blackenedCount = stats.blackenedCount + 1)
-                }
+                stats = stats.copy(blackenedCount = stats.blackenedCount + 1)
                 lastMark = InkburntumberMark.BLACKENED
             }
             else -> lastMark = InkburntumberMark.PLAIN

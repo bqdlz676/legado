@@ -181,6 +181,14 @@ class Ribbonmark2Host {
         stage = Ribbonmark2Stage.Empty
         reason = ""
         lastMark = Ribbonmark2Mark.PLAIN
+        state = Ribbonmark2State(
+            spec = Ribbonmark2Spec(depth = 0, ribbonLen = 0, thickness = 0),
+            exposed = 0,
+            gripOk = false,
+            suggestedDepth = 0,
+            gripMargin = 0,
+            clamped = false,
+        )
         return publish()
     }
 

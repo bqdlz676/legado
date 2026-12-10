@@ -116,7 +116,7 @@ class ReadingnarthexHost {
 
         val clamped = n < COL_MIN || n > COL_MAX
         columns = n.coerceIn(COL_MIN, COL_MAX)
-        val idempotent = rawColumns != null && rawColumns == n
+        val idempotent = rawColumns != null && rawPortal != null && rawColumns == n
         rawColumns = n
         columnsKnown = true
 
@@ -183,9 +183,7 @@ class ReadingnarthexHost {
             }
             else -> lastMark = ReadingnarthexMark.PLAIN
         }
-        if (!idempotent) {
-            stats = stats.copy(successCount = stats.successCount + 1)
-        }
+        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }

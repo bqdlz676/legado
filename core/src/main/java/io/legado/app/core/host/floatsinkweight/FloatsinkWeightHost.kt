@@ -81,9 +81,9 @@ class FloatsinkWeightHost {
         return max(0.0, min(1.0, scaled))
     }
 
-    /** 贡献占比：综合分为零时两段都记兜底零值，避免 0/0。 */
+    /** 贡献占比：综合分为零时两段平分兜底份额，避免 0/0 且两段之和仍归一为 1。 */
     private fun shareOf(contribution: Double, score: Double): Double {
-        if (score <= 0.0) return WeightLimits.ZERO_SCORE_SHARE
+        if (score <= 0.0) return 0.5
         return contribution / score
     }
 

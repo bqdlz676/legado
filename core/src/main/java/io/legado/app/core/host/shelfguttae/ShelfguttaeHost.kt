@@ -108,6 +108,9 @@ class ShelfguttaeHost {
     /** 降级置位：发生过 clamped / splashing 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
+    /** 上一帧溅散状态：false→true 边沿才累计，延续态不重复计数。 */
+    private var wasSplashing: Boolean = false
+
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: ShelfguttaeEvent): GuttaeState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -137,21 +140,23 @@ class ShelfguttaeHost {
         rawCount = n
 
         recomputeOrder()
-        // 溅散由垂距闸门判定；水滴数事件只回读已设垂距的快照标记；垂距未设不得按默认最小值判溅散。
-        splashing = rawDepth != null && depth < SPLASH_GATE
+        val nextSplashing = depth < SPLASH_GATE
+        splashing = nextSplashing
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfguttaeMark.CLAMPED
             }
-            splashing -> {
+            nextSplashing && !wasSplashing -> {
                 degraded = true
                 stats = stats.copy(splashingCount = stats.splashingCount + 1)
                 lastMark = ShelfguttaeMark.SPLASHING
             }
+            nextSplashing -> degraded = true
             else -> lastMark = ShelfguttaeMark.PLAIN
         }
+        wasSplashing = nextSplashing
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
@@ -184,20 +189,23 @@ class ShelfguttaeHost {
         rawDepth = v
 
         recomputeOrder()
-        splashing = depth < SPLASH_GATE
+        val nextSplashing = depth < SPLASH_GATE
+        splashing = nextSplashing
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfguttaeMark.CLAMPED
             }
-            splashing -> {
+            nextSplashing && !wasSplashing -> {
                 degraded = true
                 stats = stats.copy(splashingCount = stats.splashingCount + 1)
                 lastMark = ShelfguttaeMark.SPLASHING
             }
+            nextSplashing -> degraded = true
             else -> lastMark = ShelfguttaeMark.PLAIN
         }
+        wasSplashing = nextSplashing
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
@@ -220,6 +228,7 @@ class ShelfguttaeHost {
         order = 0f
         rawCount = null
         rawDepth = null
+        wasSplashing = false
         degraded = false
         stage = ShelfguttaeStage.Empty
         reason = null

@@ -68,7 +68,8 @@ class RubyblankHost {
         reason = ""
         stage = RubyblankStage.Ready
         lastMark = RubyBlankMark.OK
-        return publish(0L)
+        state = RubyBlankState(BlankKind.None, "", "", 0L)
+        return state
     }
 
     private fun reject(): RubyBlankState {

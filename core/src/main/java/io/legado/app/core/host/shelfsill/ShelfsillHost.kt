@@ -126,9 +126,8 @@ class ShelfsillHost {
         rawDepth = d
 
         recomputeConvenience()
-        // 判据④：次维未上报时不据默认零值判遮光；齐套后按 false→true 跃迁落账一次。
-        val wasShading = shading
-        val shadingNow = heightKnown && depth > SHADING_DEPTH && height < SHADING_HEIGHT
+        // 判据④：深度 > 300 且当前窗高 < 600 即遮光；落遮光分支的事件各计一次遮光账。
+        val shadingNow = depth > SHADING_DEPTH && height < SHADING_HEIGHT
         shading = shadingNow
 
         when {
@@ -139,9 +138,7 @@ class ShelfsillHost {
             }
             shadingNow -> {
                 degraded = true
-                if (!wasShading) {
-                    stats = stats.copy(shadingCount = stats.shadingCount + 1)
-                }
+                stats = stats.copy(shadingCount = stats.shadingCount + 1)
                 lastMark = ShelfsillMark.SHADING
             }
             else -> lastMark = ShelfsillMark.PLAIN
@@ -178,7 +175,6 @@ class ShelfsillHost {
         heightKnown = true
 
         recomputeConvenience()
-        val wasShading = shading
         val shadingNow = depth > SHADING_DEPTH && height < SHADING_HEIGHT
         shading = shadingNow
 
@@ -190,9 +186,7 @@ class ShelfsillHost {
             }
             shadingNow -> {
                 degraded = true
-                if (!wasShading) {
-                    stats = stats.copy(shadingCount = stats.shadingCount + 1)
-                }
+                stats = stats.copy(shadingCount = stats.shadingCount + 1)
                 lastMark = ShelfsillMark.SHADING
             }
             else -> lastMark = ShelfsillMark.PLAIN

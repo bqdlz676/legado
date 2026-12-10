@@ -132,9 +132,7 @@ class ReadingpergolaHost {
             }
             else -> lastMark = ReadingpergolaMark.PLAIN
         }
-        if (!idempotent) {
-            stats = stats.copy(successCount = stats.successCount + 1)
-        }
+        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }
@@ -181,9 +179,7 @@ class ReadingpergolaHost {
             }
             else -> lastMark = ReadingpergolaMark.PLAIN
         }
-        if (!idempotent) {
-            stats = stats.copy(successCount = stats.successCount + 1)
-        }
+        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }
