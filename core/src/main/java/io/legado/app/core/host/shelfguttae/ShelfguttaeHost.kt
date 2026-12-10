@@ -140,7 +140,8 @@ class ShelfguttaeHost {
         rawCount = n
 
         recomputeOrder()
-        val nextSplashing = depth < SPLASH_GATE
+        // 溅散归属垂距维度：垂距未上报前不按默认下限值判溅散。
+        val nextSplashing = depthKnown && depth < SPLASH_GATE
         splashing = nextSplashing
         when {
             clamped -> {

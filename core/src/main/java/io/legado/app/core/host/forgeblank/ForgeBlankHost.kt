@@ -99,6 +99,7 @@ class ForgeBlankHost {
                 trend = "FLAT",
                 firstTemp = only.temp,
                 lastTemp = only.temp,
+                finiteRatio = 1.0,
                 hasFinite = true,
                 errorCode = 0
             )

@@ -173,6 +173,7 @@ class ReadingvestibulumHost {
         val clamped = n < SCREEN_MIN || n > SCREEN_MAX
         screens = n.coerceIn(SCREEN_MIN, SCREEN_MAX)
         rawScreens = n
+        screensKnown = true
 
         recomputeBuffer()
         draft = screens == DRAFT_GATE

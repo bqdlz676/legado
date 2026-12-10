@@ -61,7 +61,7 @@ class HeelWearHost {
     /** 板长钳位：非有限走默认值，负值与越界分别收口到下限/上限。 */
     private fun clampLength(length: Double): Double = when {
         !length.isFinite() -> HeelWearSpec.DEFAULT_LENGTH
-        length < 0.0 -> HeelWearSpec.MIN_DIM
+        length < HeelWearSpec.MIN_DIM -> HeelWearSpec.MIN_DIM
         length > HeelWearSpec.MAX_LENGTH -> HeelWearSpec.MAX_LENGTH
         else -> length
     }
@@ -69,7 +69,7 @@ class HeelWearHost {
     /** 板宽钳位：口径同板长，上限取板宽上限。 */
     private fun clampWidth(width: Double): Double = when {
         !width.isFinite() -> HeelWearSpec.DEFAULT_WIDTH
-        width < 0.0 -> HeelWearSpec.MIN_DIM
+        width < HeelWearSpec.MIN_DIM -> HeelWearSpec.MIN_DIM
         width > HeelWearSpec.MAX_WIDTH -> HeelWearSpec.MAX_WIDTH
         else -> width
     }
@@ -77,7 +77,7 @@ class HeelWearHost {
     /** 齿高钳位：口径同上，上限取齿高上限。 */
     private fun clampHeight(height: Double): Double = when {
         !height.isFinite() -> HeelWearSpec.DEFAULT_HEIGHT
-        height < 0.0 -> HeelWearSpec.MIN_DIM
+        height < HeelWearSpec.MIN_DIM -> HeelWearSpec.MIN_DIM
         height > HeelWearSpec.MAX_HEIGHT -> HeelWearSpec.MAX_HEIGHT
         else -> height
     }

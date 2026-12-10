@@ -28,7 +28,7 @@ class ThreshfloorFormHost {
         if (input.areaM2.isNaN() || input.areaM2.isInfinite()) {
             code = code or FormError.ERR_AREA or FormError.ERR_NAN
             reasons.add("面积为非数值")
-        } else if (input.areaM2 < 0.0 || input.areaM2 > YardLimits.AREA_MAX_M2) {
+        } else if (input.areaM2 <= 0.0 || input.areaM2 > YardLimits.AREA_MAX_M2) {
             code = code or FormError.ERR_AREA
             reasons.add("面积越界")
         }

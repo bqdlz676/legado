@@ -5,10 +5,16 @@ import io.legado.app.core.volumeplan.measure.ChapterMetric
 
 object GreedyPlanner {
 
-    // targetChars<=0 兜底为 1：非法目标字数不参与装卷，整书一卷，避免零容量把每章拆成空卷。
+    // targetChars<=0 兜底单卷：非法目标字数不参与装卷，整书一卷，避免零容量把每章拆成空卷。
     fun plan(metrics: List<ChapterMetric>, targetChars: Int): List<VolumeRange> {
         if (metrics.isEmpty()) return emptyList()
-        val target = if (targetChars <= 0) 1 else targetChars
+        // 非法目标字数不参与装卷：整书兜底一卷，避免零容量把每章拆成空卷。
+        if (targetChars <= 0) {
+            var total = 0
+            for (m in metrics) total += m.chars
+            return listOf(VolumeRange(0, metrics.size - 1, total))
+        }
+        val target = targetChars
         val n = metrics.size
         // 前缀和：区间字数 O(1) 汇总，封卷时直接取差值。
         val prefix = IntArray(n + 1)

@@ -79,7 +79,7 @@ class RibbonknotHost {
 
         val ratioOutOfRange = knotRatio < 0 || knotRatio > 1000
         val ratio = knotRatio.coerceIn(0, 1000)
-        val narrow = width < narrowWidth
+        val narrow = width <= narrowWidth
         val degraded = ratioOutOfRange || narrow
         val snap = compute(totalLength, ratio, width)
 

@@ -126,11 +126,10 @@ object LabelAvoider {
             return MapLabelOutcome.Placed(candidate, slotAt(candidate, downward.y), downward.attempts)
         }
 
-        // 越底回卷：从顶部重新逐行探测；探测行数累计到一条结果上，便于调参看拥挤度。
+        // 越底回卷：从顶部重新逐行探测；向下段未入列出界即作废，attempts 只计回卷段命中的行数。
         val wrapped = probe(candidate, sameKindSlots, viewportH, gap, startY = 0.0)
         if (wrapped.y != null) {
-            val attempts = downward.attempts + wrapped.attempts
-            return MapLabelOutcome.Placed(candidate, slotAt(candidate, wrapped.y), attempts)
+            return MapLabelOutcome.Placed(candidate, slotAt(candidate, wrapped.y), wrapped.attempts)
         }
 
         return MapLabelOutcome.Hidden(candidate, LabelHideReason.NO_ROOM_AFTER_WRAP)

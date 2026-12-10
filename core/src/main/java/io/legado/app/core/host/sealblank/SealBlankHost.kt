@@ -62,6 +62,7 @@ class SealBlankHost {
             return reject()
         }
         lastEventMs = e.nowMs
+        configured = true
         when {
             !e.hasSeal -> {
                 state = BlankResult(BlankCase.NONE, BlankCase.NONE.key, BlankCase.NONE.advice, recovered = false)
@@ -96,7 +97,6 @@ class SealBlankHost {
                 refreshStage()
             }
         }
-        configured = true
         reasonCode = 0
         return state
     }

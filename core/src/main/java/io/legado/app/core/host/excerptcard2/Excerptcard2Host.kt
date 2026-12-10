@@ -48,12 +48,12 @@ class Excerptcard2Host {
         val truncated = trimmedBody.length > maxChars
         val bodyText = if (truncated) trimmedBody.substring(0, maxChars) else trimmedBody
         val blocks = assembleBlocks(bodyText, book.trim(), chapter.trim(), page.trim())
-        recorder.recordBlocks(blocks.size)
         if (truncated) {
             recorder.recordDegraded()
             current = CardStage.Degraded
         } else {
             recorder.recordReady()
+            recorder.recordBlocks(blocks.size)
             current = CardStage.Ready
         }
         initialized = true

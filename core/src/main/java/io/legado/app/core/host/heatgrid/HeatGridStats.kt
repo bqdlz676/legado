@@ -48,16 +48,18 @@ data class HeatGridSummary(
                     HeatGridState.Failed -> failed++
                 }
                 if (cell.inCurrentMonth) inMonth++ else outside++
-                if (first) {
-                    minRow = cell.row
-                    maxRow = cell.row
-                    first = false
-                } else {
-                    if (cell.row < minRow) minRow = cell.row
-                    if (cell.row > maxRow) maxRow = cell.row
+                if (cell.state == HeatGridState.Ready || cell.state == HeatGridState.Degraded) {
+                    if (first) {
+                        minRow = cell.row
+                        maxRow = cell.row
+                        first = false
+                    } else {
+                        if (cell.row < minRow) minRow = cell.row
+                        if (cell.row > maxRow) maxRow = cell.row
+                    }
                 }
             }
-            val rowCount = if (cells.isEmpty()) 0 else maxRow - minRow + 1
+            val rowCount = if (first) 0 else maxRow - minRow + 1
             return HeatGridSummary(
                 total = cells.size,
                 readyCount = ready,

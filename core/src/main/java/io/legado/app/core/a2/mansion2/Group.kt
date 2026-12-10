@@ -79,7 +79,7 @@ object Group {
         }
 
         val bySymbol = Symbol.values().associateWith { sym ->
-            entries.filter { it.symbol == sym }.map { it.name }
+            entries.filter { it.symbol == sym && !it.dup }.map { it.name }
         }
         return GroupResult(entries, unknownCount, dupCount, bySymbol)
     }

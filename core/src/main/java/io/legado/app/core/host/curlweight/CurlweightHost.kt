@@ -104,7 +104,7 @@ class CurlweightHost {
                 pressDepth = e.pressDepth,
                 paperThickness = e.paperThickness,
                 raisedHeight = raisedHeight,
-                remainingThickness = remainingThickness,
+                remainingThickness = 0,
                 pierced = true,
                 advisedDepth = advisedDepth,
             )

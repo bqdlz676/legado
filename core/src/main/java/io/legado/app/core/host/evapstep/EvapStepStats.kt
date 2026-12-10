@@ -55,7 +55,7 @@ class EvapStepStats {
      */
     fun dominantStage(samples: List<StepSample>): CrystallStage {
         val rows = distribution(samples)
-        return rows.maxWithOrNull(compareByDescending<StepDistributionRow> { it.count }
+        return rows.maxWithOrNull(compareBy<StepDistributionRow> { it.count }
             .thenBy { it.stage.code })?.stage ?: CrystallStage.INITIAL
     }
 

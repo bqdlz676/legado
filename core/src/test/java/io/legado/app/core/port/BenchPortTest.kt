@@ -25,7 +25,7 @@ class BenchPortTest {
     ) : BenchPort {
         override fun measure(text: String): BenchResult = BenchResult(
             textLength = text.length,
-            features = features,
+            features = if (text.isEmpty()) emptyList() else features,
             closeness = if (baselineMissing) 0.0 else 0.5,
             baselineMissing = baselineMissing,
         )

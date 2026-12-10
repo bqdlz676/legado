@@ -71,7 +71,8 @@ class InsertpeekHost {
         val regionH = cornerHeight
         val hit = clampedX >= 0 && clampedX < regionW && clampedY >= 0 && clampedY < regionH
         val needEnlarge = regionW < minTapW || regionH < minTapH
-        if (hit && !needEnlarge) {
+        // 负坐标夹紧到原点的命中不算真实命中：降级支路不计 hit。
+        if (hit && !needEnlarge && !rawNegative) {
             recorder.recordHit()
         }
         if (needEnlarge) {

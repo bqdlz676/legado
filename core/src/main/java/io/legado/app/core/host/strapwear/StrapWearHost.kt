@@ -37,7 +37,7 @@ class StrapWearHost {
 
         val scored = items.map { item ->
             val normDurability = normalize(item.durability, minD, maxD)
-            val woodScore = 1.0 - normalize(item.woodCost, minW, maxW)
+            val woodScore = normalizeWoodScore(item.woodCost, minW, maxW)
             val dPart = wD * normDurability
             val wPart = wW * woodScore
             val score = dPart + wPart
@@ -64,6 +64,12 @@ class StrapWearHost {
         return (value - min) / (max - min)
     }
 
+    /** 耗木反向归一化：耗木越低得分越高；极值相等取中性满分 1.0。 */
+    private fun normalizeWoodScore(value: Double, min: Double, max: Double): Double {
+        if (max == min) return 1.0
+        return 1.0 - (value - min) / (max - min)
+    }
+
     /** 方案中文名直出，供注记落档。 */
     fun labelOf(scheme: WeightScheme): String = scheme.label
 
@@ -80,7 +86,7 @@ class StrapWearHost {
         scheme: WeightScheme
     ): ScoreBreakdown {
         val normDurability = normalize(item.durability, minDurability, maxDurability)
-        val woodScore = 1.0 - normalize(item.woodCost, minWood, maxWood)
+        val woodScore = normalizeWoodScore(item.woodCost, minWood, maxWood)
         val wD = StrapWearSpec.durabilityWeight(scheme)
         val wW = StrapWearSpec.woodWeight(scheme)
         val durabilityPart = wD * normDurability

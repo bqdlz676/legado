@@ -68,8 +68,8 @@ object AnomalySourceIndex {
         val anchor: AnomalyLexiconContract.SourceAnchor,
         val missingFields: List<String>,
     ) {
-        /** 仓内是否有原文出处；锚点字段不齐即降级为兜底条目，可被 [sourcedOnly] 筛除。 */
-        val isSourced: Boolean get() = anchor.sourceResolved && missingFields.isEmpty()
+        /** 仓内是否有原文出处；口径只跟随 sourceResolved，锚点字段不齐另由 missingFields 标注。 */
+        val isSourced: Boolean get() = anchor.sourceResolved
 
         /** 书名（透传锚点）；缺书名时为空串，缺失见 [missingFields]。 */
         val bookName: String get() = anchor.bookName

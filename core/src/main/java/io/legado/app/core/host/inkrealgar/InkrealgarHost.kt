@@ -135,16 +135,16 @@ class InkrealgarHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkrealgarMark.CLAMPED
             }
+            idempotent -> {
+                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+                lastMark = InkrealgarMark.IDEMPOTENT
+            }
             crystNow -> {
                 degraded = true
                 if (!wasCryst) {
                     stats = stats.copy(crystallizedCount = stats.crystallizedCount + 1)
                 }
                 lastMark = InkrealgarMark.CRYSTALLIZED
-            }
-            idempotent -> {
-                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-                lastMark = InkrealgarMark.IDEMPOTENT
             }
             else -> lastMark = InkrealgarMark.PLAIN
         }
@@ -183,16 +183,16 @@ class InkrealgarHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkrealgarMark.CLAMPED
             }
+            idempotent -> {
+                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+                lastMark = InkrealgarMark.IDEMPOTENT
+            }
             crystNow -> {
                 degraded = true
                 if (!wasCryst) {
                     stats = stats.copy(crystallizedCount = stats.crystallizedCount + 1)
                 }
                 lastMark = InkrealgarMark.CRYSTALLIZED
-            }
-            idempotent -> {
-                stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
-                lastMark = InkrealgarMark.IDEMPOTENT
             }
             else -> lastMark = InkrealgarMark.PLAIN
         }

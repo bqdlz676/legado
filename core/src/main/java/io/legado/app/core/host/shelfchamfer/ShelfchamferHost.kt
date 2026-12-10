@@ -189,10 +189,8 @@ class ShelfchamferHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
             lastMark = ShelfchamferMark.CLAMPED
-        } else if (burred) {
-            // 割手归属倒角维度：棱边事件只回读快照标记，不重复累计割手计数。
-            lastMark = ShelfchamferMark.BURRED
         } else {
+            // 割手归属倒角维度：棱边合规事件覆盖旧 BURRED 标记，置 PLAIN。
             lastMark = ShelfchamferMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

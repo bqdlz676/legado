@@ -163,10 +163,17 @@ class BracketArmBlankHost {
         columnDiameter: Double
     ): BoundaryCheck {
         val baysOut = bays < BlankDefaults.MIN_BAYS || bays > BlankDefaults.MAX_BAYS
-        val heightOut = !eaveHeight.isFinite() &&
-            (eaveHeight < BlankDefaults.MIN_HEIGHT || eaveHeight > BlankDefaults.MAX_HEIGHT)
-        val diameterOut = !columnDiameter.isFinite() &&
-            (columnDiameter < BlankDefaults.MIN_DIAMETER || columnDiameter > BlankDefaults.MAX_DIAMETER)
+        // NaN 不计越界；±Inf 计越界；有限值按上下限判定。
+        val heightOut = when {
+            eaveHeight.isNaN() -> false
+            eaveHeight.isInfinite() -> true
+            else -> eaveHeight < BlankDefaults.MIN_HEIGHT || eaveHeight > BlankDefaults.MAX_HEIGHT
+        }
+        val diameterOut = when {
+            columnDiameter.isNaN() -> false
+            columnDiameter.isInfinite() -> true
+            else -> columnDiameter < BlankDefaults.MIN_DIAMETER || columnDiameter > BlankDefaults.MAX_DIAMETER
+        }
         return BoundaryCheck(
             baysOutOfRange = baysOut,
             heightOutOfRange = heightOut,

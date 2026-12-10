@@ -151,9 +151,8 @@ class ShelfbaculusHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        // 松脱归属杆长维度：插槽事件只回读快照标记，不重复累计 loose。
+        // 松脱归属杆长维度：插槽合规事件覆盖旧 LOOSE 标记，置 PLAIN。
         lastMark = when {
-            looseOf() -> BaculusMark.LOOSE
             clamped -> BaculusMark.CLAMPED
             else -> BaculusMark.PLAIN
         }

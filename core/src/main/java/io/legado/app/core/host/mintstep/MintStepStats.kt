@@ -81,8 +81,9 @@ class MintStepStatsAccumulator {
         )
     }
 
-    /** 主导阶：与 Host 同口径，并列时阶序从高到低取先者，保证两处结论一致。 */
+    /** 主导阶：与 Host 同口径，并列时阶序从高到低取先者，保证两处结论一致；全零空批次回落 MIXED。 */
     private fun dominantOf(p: Int, n: Int, e: Int, s: Int, m: Int): MintStepGrade {
+        if (p + n + e + s + m == 0) return MintStepGrade.MIXED
         var best = MintStepGrade.MIXED
         var bestCount = m
         if (s >= bestCount) {

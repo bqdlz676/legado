@@ -120,8 +120,8 @@ class InkpalecadmiumHost {
         }
         ratioKnown = true
 
-        // 判据⑤：连续同比例同调白幂等，早退不改状态，避免重复累加发粉 / 钳制计数。
-        val idempotent = rawRatio != null && rawRatio == v
+        // 判据⑤：连续同比例同调白幂等；另一维未设前不命中幂等，避免钳制被早退跳过。
+        val idempotent = rawRatio != null && rawRatio == v && rawWhite != null && rawWhite == whitening
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InkpalecadmiumMark.IDEMPOTENT
@@ -170,8 +170,8 @@ class InkpalecadmiumHost {
             return state
         }
 
-        // 判据⑤：连续同调白同比例幂等，早退不改状态。
-        val idempotent = rawWhite != null && rawWhite == v
+        // 判据⑤：连续同调白同比例幂等；另一维未设前不命中幂等。
+        val idempotent = rawWhite != null && rawWhite == v && rawRatio != null && rawRatio == cadmiumRatio
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = InkpalecadmiumMark.IDEMPOTENT

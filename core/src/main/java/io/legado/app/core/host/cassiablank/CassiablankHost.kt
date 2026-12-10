@@ -58,6 +58,15 @@ class CassiablankHost {
             lastMark = BlankMark.INVALID
             lastHint = "cassiablank-invalid-input"
             reasonCode = CODE_INVALID_INPUT
+            state = BlankResolution(
+                reason = BlankReason.INVALID,
+                messageKey = "cassiablank-invalid-input",
+                adviceKey = "cassiablank-advice-check-seed",
+                resolved = false,
+                seedCount = e.seedCount,
+                flowerDiameter = e.flowerDiameter,
+                clusterCount = e.clusterCount,
+            )
             stage = BlankStage.Failed
             return state
         }

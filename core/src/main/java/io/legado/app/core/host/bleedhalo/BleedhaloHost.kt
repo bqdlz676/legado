@@ -263,6 +263,21 @@ class BleedhaloHost {
         reason = reasonText
         stage = HaloStage.Failed
         lastMark = HaloMark.INVALID
+        // 置坏后无有效光晕可报：派生快照归零，避免空态基线值被误读为有效几何。
+        radius = RADIUS_MIN
+        stroke = STROKE_MIN
+        lineSpacing = LINE_MIN
+        radiusKnown = false
+        strokeKnown = false
+        lineKnown = false
+        coversLine = false
+        outerDiameter = 0
+        halfExtent = 0
+        suggestedInk = 0
+        rawRadius = null
+        rawStroke = null
+        rawLine = null
+        degraded = false
         return publish()
     }
 

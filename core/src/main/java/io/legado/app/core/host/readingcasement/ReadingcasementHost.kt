@@ -117,7 +117,7 @@ class ReadingcasementHost {
         lastRawAngle = angle
 
         val wasBacklit = backlit
-        val backlitNow = angle < BACKLIT_GATE
+        val backlitNow = angleSet && angle < BACKLIT_GATE
         backlit = backlitNow
         when {
             clamped -> {

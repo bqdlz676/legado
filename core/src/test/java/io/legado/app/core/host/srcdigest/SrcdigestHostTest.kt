@@ -60,7 +60,8 @@ class SrcdigestHostTest {
         assertEquals(SrcdigestStage.Failed, h.stage)
         assertTrue(h.reason.isNotEmpty())
         assertEquals(SrcdigestMark.FAILED, h.lastMark)
-        assertEquals(0, h.stats.rejectedCount)
+        // 成对提交 a1892e1f1：fail 分支本身计入 rejectedCount（与 `rejected while failed` 的 1+1 口径一致）。
+        assertEquals(1, h.stats.rejectedCount)
     }
 
     @Test

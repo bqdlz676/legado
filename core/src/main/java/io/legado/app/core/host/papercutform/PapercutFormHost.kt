@@ -29,20 +29,20 @@ class PapercutFormHost {
         if (!isFiniteNumber(input.widthMm) || !isFiniteNumber(input.lengthMm) || !isFiniteNumber(input.layerThicknessMm)) {
             return FormCode.INFINITE
         }
-        // 宽度必须落在正区间：非正视为反向录入，超上限视为单位错位。
-        if (input.widthMm <= FormSpec.MIN_DIM_MM || input.widthMm > FormSpec.MAX_DIM_MM) {
+        // 宽度必须落在闭区间 [MIN, MAX]：非正视为反向录入，超上限视为单位错位。
+        if (input.widthMm < FormSpec.MIN_DIM_MM || input.widthMm > FormSpec.MAX_DIM_MM) {
             return FormCode.BAD_WIDTH
         }
         // 长度与宽度同口径，单列编号便于在工艺台账里定位是哪一边出错。
-        if (input.lengthMm <= FormSpec.MIN_DIM_MM || input.lengthMm > FormSpec.MAX_DIM_MM) {
+        if (input.lengthMm < FormSpec.MIN_DIM_MM || input.lengthMm > FormSpec.MAX_DIM_MM) {
             return FormCode.BAD_LENGTH
         }
         // 折叠次数为整数：负数没有物理意义，超 MAX_FOLD 层数既超手工能力也有移位溢出风险。
         if (input.foldCount < 0 || input.foldCount > FormSpec.MAX_FOLD) {
             return FormCode.BAD_FOLD
         }
-        // 单层厚度必须为正且落在常见纸厚区间；负厚度属于方向录反。
-        if (input.layerThicknessMm <= FormSpec.MIN_THICK_MM || input.layerThicknessMm > FormSpec.MAX_THICK_MM) {
+        // 单层厚度必须落在闭区间 [MIN, MAX]；负厚度属于方向录反。
+        if (input.layerThicknessMm < FormSpec.MIN_THICK_MM || input.layerThicknessMm > FormSpec.MAX_THICK_MM) {
             return FormCode.BAD_THICK
         }
         // 全部通过：后续形制推算可以安全进行。

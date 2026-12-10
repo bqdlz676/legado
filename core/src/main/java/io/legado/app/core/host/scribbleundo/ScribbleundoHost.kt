@@ -34,13 +34,13 @@ class ScribbleundoHost {
 
     /** 新写一笔：校验后入当前栈并清空重做栈。 */
     fun push(id: Int, pointCount: Int): UndoOutcome {
-        recorder.recordPush()
         if (id < 0 || pointCount < 0) {
             recorder.recordInvalid()
             initialized = true
             last = UndoOutcome(emptyReport(), UndoMark.INVALID, "stroke id or point count negative")
             return last
         }
+        recorder.recordPush()
         redoStack.clear()
         active.addLast(StrokeRecord(id, pointCount))
         totalPushed++

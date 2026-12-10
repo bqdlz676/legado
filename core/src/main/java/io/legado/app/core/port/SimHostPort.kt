@@ -77,12 +77,17 @@ class FakeSimHostPort : SimHostPort {
         log: String,
         deltas: List<FactionMetricChange>,
     ): SimHostState {
+        val roundOnly = SimHostState(
+            round = round,
+            log = listOf(log),
+            deltas = deltas,
+        )
         val next = SimHostState(
             round = round,
             log = current.log + log,
             deltas = deltas,
         )
-        history[round] = next
+        history[round] = roundOnly
         current = next
         return next
     }

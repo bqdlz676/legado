@@ -92,8 +92,9 @@ class PalegreenHost {
     }
 
     private fun onReset() {
-        // Reset 只回零模型，不参与任何成功/钳制/flag 累计，既有统计留存。
+        // Reset 归空模型；事件归入幂等桶，不参与成功/钳制/flag 累计，既有统计留存。
         model = PalegreenModel(0.0, 0.0, false, false)
+        stats.idempotentCount++
     }
 
     private fun commit(next: PalegreenModel, clamped: Boolean) {

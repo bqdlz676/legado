@@ -53,7 +53,7 @@ object Replacer {
                 is RuleStatus.Invalid -> invalidCount++
                 is RuleStatus.Valid -> {
                     val regex = Regex(status.rule.pattern)
-                    val matches = regex.findAll(current).count()
+                    val matches = regex.findAll(current).count { it.value.isNotEmpty() }
                     if (matches > 0) {
                         appliedRuleCount++
                         hitCount += matches

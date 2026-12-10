@@ -223,9 +223,9 @@ class ReadingporchHost {
         shade = min(SHADE_MAX, (spanTerm + overhangTerm).coerceIn(0f, SHADE_MAX))
     }
 
-    /** 判据④：钳制后檐挑深严格小于 400mm 判眩雨。 */
+    /** 判据④：檐挑未设不判眩雨；钳制后檐挑深严格小于 400mm 判眩雨。 */
     private fun isRainDrift(): Boolean {
-        return overhang < DRIFT_OVERHANG_GATE
+        return overhangSet && overhang < DRIFT_OVERHANG_GATE
     }
 
     private fun refreshStage() {

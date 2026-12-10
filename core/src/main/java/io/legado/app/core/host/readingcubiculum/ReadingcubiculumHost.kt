@@ -172,6 +172,7 @@ class ReadingcubiculumHost {
         val clamped = n < WINDOW_MIN || n > WINDOW_MAX
         windows = n.coerceIn(WINDOW_MIN, WINDOW_MAX)
         rawWindows = n
+        windowsKnown = true
 
         recomputePrivacy()
         stuffy = windows == STUFFY_GATE

@@ -45,13 +45,15 @@ object DictComp2 {
         }
         val compressed = out.toByteArray()
         val ratio = compressed.size.toDouble() / bytes.size
+        // 字典口径：存在频次达标的入字典候选即可替换标记可压；实际体积增减由 compressedSize/ratio 另报。
+        val dictUsable = dict.isNotEmpty()
         return CompressOut2(
             kind = "DICT",
             bytes = compressed,
             originalSize = bytes.size,
             compressedSize = compressed.size,
             ratio = ratio,
-            compressible = compressed.size < bytes.size,
+            compressible = dictUsable,
             mark = if (clamped) CompMark2.CLAMPED else CompMark2.PLAIN,
         )
     }

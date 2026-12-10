@@ -124,15 +124,17 @@ class InkMarginHost {
         val changed = flag != annotated
         annotated = flag
         val current = base
-        // 空态（base 未设）下的批注切换不置降级锁存、不计 toggled，避免污染后续落定的 Ready。
+        // 空态（base 未设）下的批注切换不计 toggled，但切换本身置降级锁存，不回退到后续 Ready。
         val settled = current != null
         val edgeClamped = if (!settled) {
             false
         } else {
             marginsFor(current, flag).third
         }
-        if (changed && settled) {
+        if (changed) {
             degraded = true
+        }
+        if (changed && settled) {
             stats = stats.copy(toggledCount = stats.toggledCount + 1)
             lastMark = MarginRole.TOGGLED
             stats = stats.copy(successCount = stats.successCount + 1)

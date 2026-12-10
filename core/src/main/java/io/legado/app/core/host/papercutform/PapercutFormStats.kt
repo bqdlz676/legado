@@ -129,8 +129,14 @@ class PapercutFormStats {
 
     /** 面积分档分布：统计一批结果落在小件、中件、大件、待定的条数；失败样本进待定。 */
     fun areaBandDistribution(results: List<PapercutFormResult>): Map<String, Int> {
-        // 以成功样本面积分档；失败样本面积为哨兵零，统一落待定。
-        return results.groupingBy { areaBand(it.unfoldedAreaMm2) }.eachCount()
+        // 分档按叠剪后手中持有的折后 footprint（展开面积 / 层数）；失败样本层数为零，统一落待定。
+        return results.groupingBy { r ->
+            if (!r.ok || r.layerCount <= 0) {
+                "待定"
+            } else {
+                areaBand(r.unfoldedAreaMm2 / r.layerCount)
+            }
+        }.eachCount()
     }
 
     /** 厚度分档分布：口径与面积分布一致，失败样本的零厚度落待定。 */

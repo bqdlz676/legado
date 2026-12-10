@@ -64,7 +64,7 @@ object Similarity2 {
      */
     fun jaro(a: String, b: String): Double {
         if (a.isEmpty() || b.isEmpty()) return 0.0
-        val matchDistance = maxOf(a.length, b.length) / 2 - 1
+        val matchDistance = (maxOf(a.length, b.length) / 2 - 1).coerceAtLeast(0)
         val matchA = BooleanArray(a.length)
         val matchB = BooleanArray(b.length)
         var matches = 0

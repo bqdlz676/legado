@@ -55,12 +55,6 @@ object AnchorDriftCorrector {
                 "旧区间起点 ${anchor.oldStart} 越出新正文长度 ${newBody.length}",
             )
         }
-        if (anchor.oldStart >= newBody.length) {
-            return Rejected(
-                NoOverlap,
-                "旧区间起点 ${anchor.oldStart} 已在新正文长度 ${newBody.length} 处或之后，与新文本无交集",
-            )
-        }
         if (anchor.excerpt.isEmpty()) {
             return Rejected(NoOverlap, "锚点片段为空，新正文中无可对齐的身份线索")
         }

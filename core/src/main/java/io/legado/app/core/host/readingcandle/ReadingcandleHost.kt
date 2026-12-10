@@ -73,13 +73,14 @@ class ReadingcandleHost {
             return reject()
         }
         total = n
+        val wasNearly = currentNearly()
         val clamped = burned > n
         if (clamped) {
             burned = n
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (currentNearly()) {
+        if (currentNearly() && !wasNearly) {
             degraded = true
             stats = stats.copy(nearlyCount = stats.nearlyCount + 1)
         }
@@ -104,6 +105,7 @@ class ReadingcandleHost {
         if (minutes <= 0) {
             return reject()
         }
+        val wasNearly = currentNearly()
         val rawBurned = burned + minutes
         val clamped = rawBurned > t
         burned = rawBurned.coerceIn(0, t)
@@ -111,14 +113,14 @@ class ReadingcandleHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (currentNearly()) {
+        if (currentNearly() && !wasNearly) {
             degraded = true
             stats = stats.copy(nearlyCount = stats.nearlyCount + 1)
         }
-        // 钳制是本事件的显式处置，优先级高于临近燃尽的回读标记。
+        // 临近燃尽的回读标记优先级高于钳制处置标记。
         lastMark = when {
-            clamped -> ReadingcandleMark.CLAMPED
             currentNearly() -> ReadingcandleMark.NEARLY
+            clamped -> ReadingcandleMark.CLAMPED
             else -> ReadingcandleMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

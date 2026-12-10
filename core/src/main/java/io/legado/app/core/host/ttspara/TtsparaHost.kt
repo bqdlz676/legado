@@ -174,7 +174,6 @@ class TtsparaHost {
         if (stage == TtsparaStage.Failed) return
         stage = when {
             !state.loaded -> TtsparaStage.Empty
-            state.blocks.isEmpty() -> TtsparaStage.Empty
             degraded -> TtsparaStage.Degraded
             else -> TtsparaStage.Ready
         }

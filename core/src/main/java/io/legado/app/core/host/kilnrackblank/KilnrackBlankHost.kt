@@ -59,6 +59,13 @@ class KilnrackBlankHost {
             message = "极巨入参，已钳到安全上限"
         }
 
+        // 分支五：零壁厚。内腔等于外廓，记告警码；壁厚为负一并钳到零。
+        if (code == RackCode.OK && cw <= 0.0) {
+            cw = 0.0
+            code = RackCode.ZERO_WALL
+            message = "零壁厚，按内腔等于外廓计算"
+        }
+
         // 分支四：正数但小于 epsilon，钳到 epsilon；零与负值不在本分支处理。
         if (code == RackCode.OK && isTinyPositive(d, h, w)) {
             cd = clampTiny(cd)
@@ -66,13 +73,6 @@ class KilnrackBlankHost {
             cw = clampTiny(cw)
             code = RackCode.CLAMP_TINY
             message = "极微入参，已钳到正数下限"
-        }
-
-        // 分支五：零壁厚。内腔等于外廓，记告警码；壁厚为负一并钳到零。
-        if (code == RackCode.OK && cw <= 0.0) {
-            cw = 0.0
-            code = RackCode.ZERO_WALL
-            message = "零壁厚，按内腔等于外廓计算"
         }
 
         // 分支六：负层数钳到零；成品率越界一并钳到 [0,1]，保证负荷可算。

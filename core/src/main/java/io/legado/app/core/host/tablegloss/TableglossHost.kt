@@ -27,9 +27,12 @@ class TableglossHost {
      * 外部不就地改注号落位，保证 Ready/Degraded/Empty/Failed 四态迁移与落位口径一致。
      */
     fun dispatch(event: TableglossEvent): GlossState {
-        stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
-            is TableglossEvent.Compile -> onCompile(event.belowLines, event.charsPerLine, event.notes, event.nowMs)
+            // Reset 是状态复位，不计入事件总数。
+            is TableglossEvent.Compile -> {
+                stats = stats.copy(eventTotal = stats.eventTotal + 1)
+                onCompile(event.belowLines, event.charsPerLine, event.notes, event.nowMs)
+            }
             is TableglossEvent.Reset -> onReset()
         }
     }
