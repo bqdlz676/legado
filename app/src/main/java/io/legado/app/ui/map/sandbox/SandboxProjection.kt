@@ -16,12 +16,15 @@ data class ProjectedGround(val x: Float, val y: Float, val height: Double)
  *
  * 不走 GLES：经纬度先按等距圆柱近似收成以 [focus] 为原点的局部平面（公里，口径同
  * [LatLng.toLocalKm]），再等比缩进画布矩形内居中摆放，北在上。地形高度在屏幕上换算成
- * 垂直抬升（像素 / 世界单位见 [SandboxConfig.GROUND_LIFT_PX_PER_UNIT]），与回放棋子
+ * 垂直抬升（像素 / 世界单位见 [GROUND_LIFT_PX_PER_UNIT]），与回放棋子
  * 基座贴地抬升同一口径。
  *
  * 兜底铁律：锚点为空 / 包围盒退化（单点或 NaN 输入）时投影回落画布中心，
  * 不抛异常、不产出 NaN、不留空白态。
  */
+
+/** 地形高度 → 屏幕垂直抬升换算系数（px / 世界单位）。 */
+private const val GROUND_LIFT_PX_PER_UNIT: Double = 1.0
 class SandboxProjection private constructor(
     private val viewportW: Float,
     private val viewportH: Float,
@@ -41,7 +44,7 @@ class SandboxProjection private constructor(
         val (east, north) = LatLng(safeLat, safeLng).toLocalKm(focus)
         val x = originX + ((east - centerEast) * scale.toDouble()).toFloat()
         val y = originY + ((centerNorth - north) * scale.toDouble()).toFloat()
-        val liftPx = (height * SandboxConfig.GROUND_LIFT_PX_PER_UNIT).toFloat()
+        val liftPx = (height * GROUND_LIFT_PX_PER_UNIT).toFloat()
         return ProjectedGround(x, y - liftPx, height)
     }
 

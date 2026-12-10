@@ -64,17 +64,20 @@ fun ReaderSkinHost(
                     onTurn = onTurn,
                 ),
         ) {
-            PageCurlCanvas(curl = null) {
-                when {
-                    currentPage != null -> Image(
-                        bitmap = currentPage,
-                        contentDescription = null,
-                        contentScale = ContentScale.FillBounds,
-                    )
+            PageCurlCanvas(
+                curl = null,
+                content = {
+                    when {
+                        currentPage != null -> Image(
+                            bitmap = currentPage,
+                            contentDescription = null,
+                            contentScale = ContentScale.FillBounds,
+                        )
 
-                    pageContent != null -> pageContent()
-                }
-            }
+                        pageContent != null -> pageContent()
+                    }
+                },
+            )
         }
     }
 }

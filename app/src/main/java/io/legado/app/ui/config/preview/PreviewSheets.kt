@@ -16,19 +16,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.legado.app.R
 import io.legado.app.core.host.dictpick.PickCandidate
 import io.legado.app.core.host.dictpick.PickSpan
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkBottomSheet
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
-import io.legado.app.ui.config.settings.BasicText
 
 /**
  * core 词典 / 朗读域三个只读预览面板（查看型入口，不接既有查词与朗读链路）。
@@ -45,7 +42,7 @@ fun DictpickPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
     var raw by remember { mutableStateOf("") }
     var view by remember { mutableStateOf(bridge.snapshot()) }
 
-    InkBottomSheet(visible = visible, onDismiss = onDismiss, title = stringResource(R.string.dictpick_preview_title)) {
+    InkBottomSheet(visible = visible, onDismiss = onDismiss, title = "取词清洗预览") {
         Column(
             Modifier
                 .padding(horizontal = 20.dp, vertical = 8.dp)
@@ -58,18 +55,18 @@ fun DictpickPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                 decorationBox = { inner ->
                     if (raw.isBlank()) {
-                        BasicText(stringResource(R.string.dictpick_hint_empty), TextStyle(color = ComponentTokens.textTertiary, fontSize = 14.sp))
+                        io.legado.app.ui.config.settings.BasicText("输入待解析文本", TextStyle(color = ComponentTokens.textTertiary, fontSize = 14.sp))
                     }
                     inner()
                 },
             )
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                InkButton(stringResource(R.string.dictpick_action_parse), modifier = Modifier.weight(1f)) {
+                InkButton("解析", modifier = Modifier.weight(1f)) {
                     view = bridge.parse(raw, 0, raw.length)
                 }
                 InkButton(
-                    stringResource(R.string.dictpick_action_longest),
+                    "最长词",
                     variant = InkButtonVariant.SECONDARY,
                     modifier = Modifier.weight(1f),
                 ) {
@@ -79,14 +76,14 @@ fun DictpickPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
                 }
             }
             Spacer(Modifier.height(16.dp))
-            PreviewRow(stringResource(R.string.dictpick_label_passthrough), view.passthrough.ifEmpty { "—" })
-            PreviewRow(stringResource(R.string.dictpick_label_cleaned), view.word.ifEmpty { "—" })
-            PreviewRow(stringResource(R.string.dictpick_label_normalized), view.normalized.ifEmpty { "—" })
-            PreviewRow(stringResource(R.string.dictpick_label_mark), view.mark.toString())
-            PreviewRow(stringResource(R.string.dictpick_label_stage), view.stage.toString())
-            view.reason?.let { PreviewRow(stringResource(R.string.preview_label_reason), it, accent = true) }
+            PreviewRow("原文透传", view.passthrough.ifEmpty { "—" })
+            PreviewRow("清洗后", view.word.ifEmpty { "—" })
+            PreviewRow("归一后", view.normalized.ifEmpty { "—" })
+            PreviewRow("标记", view.mark.toString())
+            PreviewRow("阶段", view.stage.toString())
+            view.reason?.let { PreviewRow("原因", it, accent = true) }
             PreviewRow(
-                stringResource(R.string.preview_label_stats),
+                "统计",
                 "解析 ${view.stats.parses} · 剥标点 ${view.stats.stripped} · 归并 ${view.stats.variants} · 空 ${view.stats.empty} · 非法 ${view.stats.invalid} · 最长 ${view.stats.longest}",
             )
         }
@@ -101,7 +98,7 @@ fun DictionaryPopupPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
     var definitions by remember { mutableStateOf("") }
     var view by remember { mutableStateOf(bridge.snapshot()) }
 
-    InkBottomSheet(visible = visible, onDismiss = onDismiss, title = stringResource(R.string.dict_popup_preview_title)) {
+    InkBottomSheet(visible = visible, onDismiss = onDismiss, title = "查词弹窗状态对照") {
         Column(
             Modifier
                 .padding(horizontal = 20.dp, vertical = 8.dp)
@@ -115,7 +112,7 @@ fun DictionaryPopupPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                 decorationBox = { inner ->
                     if (query.isBlank()) {
-                        BasicText(stringResource(R.string.dict_popup_label_query), TextStyle(color = ComponentTokens.textTertiary, fontSize = 14.sp))
+                        io.legado.app.ui.config.settings.BasicText("查询词", TextStyle(color = ComponentTokens.textTertiary, fontSize = 14.sp))
                     }
                     inner()
                 },
@@ -128,18 +125,18 @@ fun DictionaryPopupPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                 decorationBox = { inner ->
                     if (definitions.isBlank()) {
-                        BasicText(stringResource(R.string.dict_popup_label_defs), TextStyle(color = ComponentTokens.textTertiary, fontSize = 14.sp))
+                        io.legado.app.ui.config.settings.BasicText("释义", TextStyle(color = ComponentTokens.textTertiary, fontSize = 14.sp))
                     }
                     inner()
                 },
             )
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                InkButton(stringResource(R.string.dict_popup_action_query), modifier = Modifier.weight(1f)) {
+                InkButton("查词", modifier = Modifier.weight(1f)) {
                     bridge.query(query)
                     view = bridge.snapshot()
                 }
-                InkButton(stringResource(R.string.dict_popup_action_result), variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
+                InkButton("出结果", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
                     val defs = definitions.split(Regex("[,，\\n]")).filter { it.isNotBlank() }
                     bridge.deliverResult(query.trim(), null, defs, "预览")
                     view = bridge.snapshot()
@@ -147,36 +144,36 @@ fun DictionaryPopupPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
             }
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                InkButton(stringResource(R.string.dict_popup_action_timeout), variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
+                InkButton("超时", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
                     bridge.timeout()
                     view = bridge.snapshot()
                 }
-                InkButton(stringResource(R.string.dict_popup_action_retry), variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
+                InkButton("重试", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
                     bridge.retry()
                     view = bridge.snapshot()
                 }
-                InkButton(stringResource(R.string.dict_popup_action_dismiss), variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
+                InkButton("收起", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
                     bridge.dismiss()
                     view = bridge.snapshot()
                 }
             }
             Spacer(Modifier.height(16.dp))
-            PreviewRow(stringResource(R.string.dict_popup_label_phase), view.phase.toString())
-            PreviewRow(stringResource(R.string.dictpick_label_stage), view.stage.toString())
-            PreviewRow(stringResource(R.string.dict_popup_label_mark), view.lastMark.toString())
-            PreviewRow(stringResource(R.string.dict_popup_label_query), view.currentQuery ?: "—")
+            PreviewRow("阶段", view.phase.toString())
+            PreviewRow("阶段", view.stage.toString())
+            PreviewRow("标记", view.lastMark.toString())
+            PreviewRow("查询词", view.currentQuery ?: "—")
             PreviewRow(
-                stringResource(R.string.dict_popup_label_result),
+                "结果",
                 view.result?.let { "${it.word}：${it.definitions.joinToString(" / ")}" } ?: "—",
             )
-            view.reason?.let { PreviewRow(stringResource(R.string.preview_label_reason), it, accent = true) }
+            view.reason?.let { PreviewRow("原因", it, accent = true) }
             PreviewRow(
-                stringResource(R.string.preview_label_stats),
+                "统计",
                 "事件 ${view.stats.eventTotal} · 拒 ${view.stats.rejectedCount} · 去重 ${view.stats.dedupCount} · 丢弃 ${view.stats.staleCount} · 缓存 ${view.stats.cachedCount}",
             )
             Spacer(Modifier.height(12.dp))
-            BasicText(
-                stringResource(R.string.dict_popup_rule_legend),
+            io.legado.app.ui.config.settings.BasicText(
+                "规则说明",
                 TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = FontFamily.Serif),
             )
         }
@@ -191,7 +188,7 @@ fun TtsvoicePreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
     var gender by remember { mutableStateOf("") }
     var view by remember { mutableStateOf(bridge.snapshot()) }
 
-    InkBottomSheet(visible = visible, onDismiss = onDismiss, title = stringResource(R.string.ttsvoice_preview_title)) {
+    InkBottomSheet(visible = visible, onDismiss = onDismiss, title = "音色候选匹配") {
         Column(
             Modifier
                 .padding(horizontal = 20.dp, vertical = 8.dp)
@@ -206,7 +203,7 @@ fun TtsvoicePreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
                     modifier = Modifier.weight(1f).padding(vertical = 8.dp),
                     decorationBox = { inner ->
                         if (language.isBlank()) {
-                            BasicText(stringResource(R.string.ttsvoice_label_language), TextStyle(color = ComponentTokens.textTertiary, fontSize = 14.sp))
+                            io.legado.app.ui.config.settings.BasicText("语种", TextStyle(color = ComponentTokens.textTertiary, fontSize = 14.sp))
                         }
                         inner()
                     },
@@ -219,7 +216,7 @@ fun TtsvoicePreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
                     modifier = Modifier.weight(1f).padding(vertical = 8.dp),
                     decorationBox = { inner ->
                         if (gender.isBlank()) {
-                            BasicText(stringResource(R.string.ttsvoice_label_gender), TextStyle(color = ComponentTokens.textTertiary, fontSize = 14.sp))
+                            io.legado.app.ui.config.settings.BasicText("性别", TextStyle(color = ComponentTokens.textTertiary, fontSize = 14.sp))
                         }
                         inner()
                     },
@@ -227,38 +224,38 @@ fun TtsvoicePreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
             }
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                InkButton(stringResource(R.string.ttsvoice_action_load), variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
+                InkButton("载入候选", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
                     bridge.loadCandidates(TtsvoicePreviewBridge.SampleCandidates)
                     view = bridge.snapshot()
                 }
-                InkButton(stringResource(R.string.ttsvoice_action_match), modifier = Modifier.weight(1f)) {
+                InkButton("匹配", modifier = Modifier.weight(1f)) {
                     bridge.match(language.trim(), gender.trim())
                     view = bridge.snapshot()
                 }
-                InkButton(stringResource(R.string.dictpick_action_reset), variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
+                InkButton("复位", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
                     bridge.reset()
                     view = bridge.snapshot()
                 }
             }
             Spacer(Modifier.height(16.dp))
-            PreviewRow(stringResource(R.string.dictpick_label_stage), view.stage.toString())
+            PreviewRow("阶段", view.stage.toString())
             PreviewRow(
-                stringResource(R.string.ttsvoice_label_chosen),
-                view.chosen?.let { "${it.voiceId}${if (it.fallback) stringResource(R.string.ttsvoice_fallback_mark) else ""}" } ?: "—",
+                "已选音色",
+                view.chosen?.let { "${it.voiceId}${if (it.fallback) "（回退）" else ""}" } ?: "—",
             )
-            PreviewRow(stringResource(R.string.dict_popup_label_mark), view.lastMark.toString())
-            view.reason?.let { PreviewRow(stringResource(R.string.preview_label_reason), it, accent = true) }
+            PreviewRow("标记", view.lastMark.toString())
+            view.reason?.let { PreviewRow("原因", it, accent = true) }
             PreviewRow(
-                stringResource(R.string.ttsvoice_label_candidates),
+                "候选列表",
                 view.candidates.joinToString("、") { "${it.label}/${it.language}/${it.gender}" }.ifEmpty { "—" },
             )
             PreviewRow(
-                stringResource(R.string.preview_label_stats),
+                "统计",
                 "事件 ${view.stats.eventTotal} · 非法 ${view.stats.invalidCount} · 完成 ${view.stats.finishedCount} · 回退 ${view.stats.fallbackCount}",
             )
             Spacer(Modifier.height(12.dp))
-            BasicText(
-                stringResource(R.string.ttsvoice_diff_note),
+            io.legado.app.ui.config.settings.BasicText(
+                "仅预览：按语种与性别偏好查看候选排序，不改既有朗读音色配置。",
                 TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = FontFamily.Serif),
             )
         }
@@ -269,8 +266,8 @@ fun TtsvoicePreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
 @Composable
 private fun PreviewRow(label: String, value: String, accent: Boolean = false) {
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-        BasicText(label, TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = FontFamily.Serif))
-        BasicText(
+        io.legado.app.ui.config.settings.BasicText(label, TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = FontFamily.Serif))
+        io.legado.app.ui.config.settings.BasicText(
             value,
             TextStyle(
                 color = if (accent) ComponentTokens.brandCopper else ComponentTokens.textPrimary,

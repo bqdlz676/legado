@@ -81,7 +81,7 @@ private fun DrawScope.drawArrow(arrow: BattleArrow, proj: ReplayProjection, nowM
         val o = proj.project(p)
         // 箭身节点贴地高度取模型层注入高程采样（与棋子同一口径，不二次解码 DEM）。
         val lift = (arrow.ground.getOrNull(i)?.height ?: 0.0) *
-            ReplayConfig.GROUND_LIFT_PX_PER_UNIT
+            GROUND_LIFT_PX_PER_UNIT
         Offset(o.x, o.y - lift.toFloat())
     }
     val color = Color(roleColor(arrow.role))
@@ -133,7 +133,7 @@ private fun DrawScope.drawArrow(arrow: BattleArrow, proj: ReplayProjection, nowM
 
     // 箭身内部 2-3 粒流动金粒子，沿起终点方向循环；撤退散开线不挂行军粒子。
     if (arrow.style != ArrowStyle.SCATTER) repeat(arrow.flowParticles) { i ->
-        val t = ((nowMs.toDouble() / ReplayConfig.ARROW_PARTICLE_PERIOD_MS) +
+        val t = ((nowMs.toDouble() / ARROW_PARTICLE_PERIOD_MS) +
             i.toDouble() / arrow.flowParticles) % 1.0
         val p = lerpOffset(pts.first(), pts.last(), t.toFloat())
         drawCircle(Color(ReplayTokens.brandGold).copy(alpha = 0.75f), radius = 2f, center = p)
@@ -170,7 +170,7 @@ private fun DrawScope.drawPiece(
 ) {
     val piece = visual.piece
     val anchor = proj.project(LatLng(piece.lat, piece.lng))
-    val lift = (visual.groundHeight * ReplayConfig.GROUND_LIFT_PX_PER_UNIT).toFloat()
+    val lift = (visual.groundHeight * GROUND_LIFT_PX_PER_UNIT).toFloat()
     val base = Offset(anchor.x, anchor.y - lift)
 
     // 动摇态微颤：0.5° 折成水平小抖幅，按呼吸相位左右晃。
@@ -181,7 +181,7 @@ private fun DrawScope.drawPiece(
     }
     val center = Offset(base.x + jitterX, base.y)
 
-    val radius = ReplayConfig.PIECE_BASE_RADIUS_DP.dp.toPx() * visual.scale.toFloat()
+    val radius = PIECE_BASE_RADIUS_DP.dp.toPx() * visual.scale.toFloat()
     val color = Color(visual.color)
     val opacity = visual.opacity.coerceIn(0f, 1f)
 
@@ -220,7 +220,7 @@ private fun DrawScope.drawPiece(
 
     // 顶部竖直细光线：长度随 topLightUnits，按呼吸周期明暗起伏。
     val lightLen = if (visual.topLightUnits > 0) {
-        (visual.topLightUnits / ReplayConfig.TOP_LIGHT_UNITS * ReplayConfig.PIECE_TOP_LIGHT_PX).toFloat()
+        (visual.topLightUnits / ReplayConfig.TOP_LIGHT_UNITS * PIECE_TOP_LIGHT_PX).toFloat()
     } else {
         0f
     }
@@ -237,7 +237,7 @@ private fun DrawScope.drawPiece(
 
     // 选中态：两圈慢转金色虚线环。
     if (visual.selected) {
-        val phase = (nowMs.toFloat() / ReplayConfig.SELECTED_RING_PERIOD_MS * 360f) % 360f
+        val phase = (nowMs.toFloat() / SELECTED_RING_PERIOD_MS * 360f) % 360f
         val dash = PathEffect.dashPathEffect(floatArrayOf(5f, 4f), phase = phase)
         val ringStroke = Stroke(width = 1f, join = StrokeJoin.Round, pathEffect = dash)
         drawCircle(
@@ -292,8 +292,8 @@ private fun DrawScope.drawRout(
         )
     }
     val shards = visual.routShards ?: return
-    val elapsed = (visual.routElapsedMs ?: 0L).toFloat()
-    val factor = (elapsed / ReplayConfig.ROUT_DURATION_MS).coerceIn(0f, 1f)
+    // 溃散进度由模型层 residualRing 收口：未超时按稳态展布 / 淡隐；超时碎片隐去，只留残影圈。
+    val factor = if (visual.residualRing) 1f else 0.5f
     val spread = 0.4f + 0.6f * factor
     val alpha = 0.7f * (1f - factor)
     shards.forEach { shard ->
@@ -314,10 +314,10 @@ private fun DrawScope.drawEncounter(
 ) {
     if (!encounter.active(nowMs)) return
     val o = proj.project(encounter.point)
-    val lift = (encounter.groundHeight * ReplayConfig.GROUND_LIFT_PX_PER_UNIT).toFloat()
+    val lift = (encounter.groundHeight * GROUND_LIFT_PX_PER_UNIT).toFloat()
     val center = Offset(o.x, o.y - lift)
     val t = encounter.progress(nowMs)
-    val radius = ReplayConfig.ENCOUNTER_RING_RADIUS_DP.dp.toPx() * (0.3f + 0.7f * t)
+    val radius = ENCOUNTER_RING_RADIUS_DP.dp.toPx() * (0.3f + 0.7f * t)
     drawCircle(
         Color(ReplayTokens.textAccent).copy(alpha = 0.6f * (1f - t)),
         radius = radius,
@@ -328,7 +328,7 @@ private fun DrawScope.drawEncounter(
 
 private fun DrawScope.drawClash(clash: ClashEffect, proj: ReplayProjection, nowMs: Long) {
     val o = proj.project(clash.point)
-    val lift = (clash.groundHeight * ReplayConfig.GROUND_LIFT_PX_PER_UNIT).toFloat()
+    val lift = (clash.groundHeight * GROUND_LIFT_PX_PER_UNIT).toFloat()
     val center = Offset(o.x, o.y - lift)
     when (clash.stage(nowMs)) {
         // 第一阶段 0-200ms：朱砂冲击环扩散到 120dp。
@@ -343,10 +343,10 @@ private fun DrawScope.drawClash(clash: ClashEffect, proj: ReplayProjection, nowM
         }
         // 第二阶段 200-600ms：金 / 蓝两三角互冲两趟 + 3-4 粒火花。
         ClashStage.CHARGE -> {
-            val cycle = (nowMs % ReplayConfig.CHARGE_CYCLE_MS).toFloat() /
-                ReplayConfig.CHARGE_CYCLE_MS * (2f * PI).toFloat()
-            val sway = sin(cycle).toFloat() * ReplayConfig.CHARGE_SWAY_DP.dp.toPx()
-            val halfGap = ReplayConfig.CHARGE_SWAY_DP.dp.toPx()
+            val cycle = (nowMs % CHARGE_CYCLE_MS).toFloat() /
+                CHARGE_CYCLE_MS * (2f * PI).toFloat()
+            val sway = sin(cycle).toFloat() * CHARGE_SWAY_DP.dp.toPx()
+            val halfGap = CHARGE_SWAY_DP.dp.toPx()
             val goldPos = Offset(center.x - halfGap + sway, center.y)
             val bluePos = Offset(center.x + halfGap - sway, center.y)
             drawTriangle(goldPos, Color(ReplayTokens.brandGold), facing = 1)
@@ -394,3 +394,27 @@ private const val SPARK_RADIUS_PX: Float = 6f
 
 /** 名字标注与顶光末端的竖向间距（px）。 */
 private const val LABEL_GAP_PX: Float = 6f
+
+/** 贴地高度 → 屏幕抬升换算系数（px / 世界单位）。 */
+private const val GROUND_LIFT_PX_PER_UNIT: Double = 1.0
+
+/** 箭身流粒子循环周期（ms）。 */
+private const val ARROW_PARTICLE_PERIOD_MS: Long = 900L
+
+/** 棋子基线半径（dp）。 */
+private const val PIECE_BASE_RADIUS_DP: Float = 10f
+
+/** 棋子顶光长度（px）。 */
+private const val PIECE_TOP_LIGHT_PX: Float = 18f
+
+/** 选中态金环慢转周期（ms）。 */
+private const val SELECTED_RING_PERIOD_MS: Long = 2000L
+
+/** 遭遇光环半径（dp）。 */
+private const val ENCOUNTER_RING_RADIUS_DP: Float = 24f
+
+/** 交战互冲循环周期（ms）。 */
+private const val CHARGE_CYCLE_MS: Long = 300L
+
+/** 交战互冲摆幅（dp）。 */
+private const val CHARGE_SWAY_DP: Float = 8f

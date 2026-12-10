@@ -23,13 +23,13 @@ import kotlin.math.sin
  *
  * 〔性能口径〕
  *  - 粒子对象在 [remember] 池里只建一次，帧循环只改位置 / 透明度，不每帧 new 粒子；
- *  - 数量按设备档位分上限：低端 ≤ [ShelfTokens.DUST_LOW_MAX]、中端 ≤ [ShelfTokens.DUST_MID_MAX]、
- *    高端 ≤ [ShelfTokens.DUST_HIGH_MAX]（验收口径 40 / 120 / 240）；
+ *  - 数量按设备档位分上限：低端 ≤ [DUST_LOW_MAX]、中端 ≤ [DUST_MID_MAX]、
+ *    高端 ≤ [DUST_HIGH_MAX]（验收口径 40 / 120 / 240）；
  *  - 单条无限动画驱动整层，不逐粒开协程；减少动效 / 无障碍档整层不组合、不开动画。
  */
 
 /** 设备静态档位：无帧耗时采样条件下以核数 / 堆容量兜底分档；真机帧率掉线收敛接 PerfTier 契约后续接入。 */
-internal enum class ShelfDustTier { LOW, MID, HIGH }
+enum class ShelfDustTier { LOW, MID, HIGH }
 
 /**
  * 纯函数档位判定（平台无关，JVM 单测可断言）：
@@ -49,9 +49,9 @@ internal fun shelfDustTierOf(cores: Int, memoryMb: Int): ShelfDustTier {
 
 /** 各档位墨粉粒数上限；越档输入回 LOW 档上限，不外传超预算数量。 */
 internal fun dustCountFor(tier: ShelfDustTier): Int = when (tier) {
-    ShelfDustTier.LOW -> ShelfTokens.DUST_LOW_MAX
-    ShelfDustTier.MID -> ShelfTokens.DUST_MID_MAX
-    ShelfDustTier.HIGH -> ShelfTokens.DUST_HIGH_MAX
+    ShelfDustTier.LOW -> DUST_LOW_MAX
+    ShelfDustTier.MID -> DUST_MID_MAX
+    ShelfDustTier.HIGH -> DUST_HIGH_MAX
 }
 
 /** 墨粉粒：轨迹由种子决定，重组 / 旋转屏幕后不漂移；字段全不可变，复用安全。 */
@@ -70,7 +70,7 @@ internal data class DustParticle(
  * 种子固定，单测可复现；数组元素即池内对象，帧间复用不重建。
  */
 internal fun seedDustPool(count: Int, seed: Long = 20261209L): Array<DustParticle> {
-    val safeCount = count.coerceIn(0, ShelfTokens.DUST_HIGH_MAX)
+    val safeCount = count.coerceIn(0, DUST_HIGH_MAX)
     val rng = SeededRng(seed)
     return Array(safeCount) {
         DustParticle(
@@ -79,8 +79,8 @@ internal fun seedDustPool(count: Int, seed: Long = 20261209L): Array<DustParticl
             rise = 0.06f + rng.next() * 0.14f,
             phase = rng.next(),
             sway = 0.015f + rng.next() * 0.025f,
-            radiusDp = ShelfTokens.DUST_RADIUS_MIN_DP +
-                rng.next() * (ShelfTokens.DUST_RADIUS_MAX_DP - ShelfTokens.DUST_RADIUS_MIN_DP),
+            radiusDp = DUST_RADIUS_MIN_DP +
+                rng.next() * (DUST_RADIUS_MAX_DP - DUST_RADIUS_MIN_DP),
             alpha = 0.5f + rng.next() * 0.5f,
         )
     }
@@ -131,7 +131,7 @@ fun ShelfDustField(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = ShelfTokens.DUST_LOOP_MS.toInt(), easing = ShelfTokens.cardReveal),
+            animation = tween(durationMillis = DUST_LOOP_MS.toInt(), easing = ShelfTokens.cardReveal),
             repeatMode = RepeatMode.Restart,
         ),
         label = "shelf-dust-loop",
@@ -145,7 +145,7 @@ fun ShelfDustField(
                 (loop * 2f * PI.toFloat() + particle.phase * 9f).toDouble(),
             ).toFloat()
             val fadeTop = (1f - pos.y / size.height).coerceIn(0f, 1f)
-            val alpha = ShelfTokens.DUST_ALPHA * particle.alpha *
+            val alpha = DUST_ALPHA * particle.alpha *
                 twinkle.coerceIn(0.2f, 1f) * (1f - fadeTop * 0.5f)
             drawCircle(
                 color = ShelfTokens.textPrimary,
@@ -156,3 +156,26 @@ fun ShelfDustField(
         }
     }
 }
+
+// ── 墨粉层本地规格常数（S-10 验收口径；粒数上限低端 ≤40 / 中端 ≤120 / 高端 ≤240）──
+
+/** 低端档墨粉粒数上限。 */
+private const val DUST_LOW_MAX: Int = 40
+
+/** 中端档墨粉粒数上限。 */
+private const val DUST_MID_MAX: Int = 120
+
+/** 高端档墨粉粒数上限。 */
+private const val DUST_HIGH_MAX: Int = 240
+
+/** 墨粉粒半径下限（dp）。 */
+private const val DUST_RADIUS_MIN_DP: Float = 1.0f
+
+/** 墨粉粒半径上限（dp）。 */
+private const val DUST_RADIUS_MAX_DP: Float = 3.0f
+
+/** 墨粉上浮循环周期（ms）。 */
+private const val DUST_LOOP_MS: Long = 12_000L
+
+/** 墨粉基础透明度乘数。 */
+private const val DUST_ALPHA: Float = 0.5f

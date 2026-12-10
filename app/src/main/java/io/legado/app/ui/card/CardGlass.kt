@@ -8,7 +8,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 
 /**
  * 卡片磨砂玻璃材质（W-372 统一收口）。
@@ -43,6 +45,14 @@ private fun detectLowSpec(): Boolean {
     return cores.coerceAtLeast(0) < 4 || heapGb.coerceAtLeast(0.0) < 4.0
 }
 
+/** 常规模糊半径 dp（主视觉类大卡可在调用处传更大半径）。 */
+private val GLASS_BLUR_RADIUS_DP: Dp = 8.dp
+
+/** 三档纸白底透明度：低端档近纯色 0.94；现代档挂模糊 0.80；旧版无 RenderEffect 抬高清透 0.88。 */
+private const val GLASS_ALPHA_LOW_SPEC: Float = 0.94f
+private const val GLASS_ALPHA_MODERN: Float = 0.80f
+private const val GLASS_ALPHA_LEGACY: Float = 0.88f
+
 /**
  * 统一磨砂玻璃修饰符：裁剪圆角 → 条件 RenderEffect 模糊 → 分级半透明纸白底 → 可选暖金 1dp 描边。
  *
@@ -56,14 +66,14 @@ private fun detectLowSpec(): Boolean {
 fun Modifier.cardGlass(
     shape: Shape,
     border: Boolean = false,
-    blurRadiusDp: Dp = CardTokens.glassBlurRadiusDp,
+    blurRadiusDp: Dp = GLASS_BLUR_RADIUS_DP,
     surfaceTint: Color? = null,
 ): Modifier {
     val modern = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val surfaceAlpha = when {
-        lowSpec -> CardTokens.glassSurfaceAlphaLowSpec
-        modern -> CardTokens.glassSurfaceAlphaModern
-        else -> CardTokens.glassSurfaceAlphaLegacy
+        lowSpec -> GLASS_ALPHA_LOW_SPEC
+        modern -> GLASS_ALPHA_MODERN
+        else -> GLASS_ALPHA_LEGACY
     }
 
     return this
@@ -93,7 +103,7 @@ fun Modifier.cardGlass(
         )
         .then(
             if (border) {
-                Modifier.border(CardTokens.glassBorderWidth, CardTokens.warmGold, shape)
+                Modifier.border(CardTokens.cardBorderWidth, CardTokens.warmGold, shape)
             } else {
                 Modifier
             },

@@ -1,6 +1,5 @@
 package io.legado.app.help.data
 
-import io.legado.app.constant.EventBus
 import io.legado.app.data.entities.Book
 import io.legado.app.help.book.isLocal
 import io.legado.app.utils.postEvent
@@ -55,6 +54,6 @@ object PackMissingHints {
      * 发布失败只吞掉异常，不抛到阅读链路——提示条自身已可见，跳转失败不影响阅读。
      */
     fun requestOpenDataStore(packId: String?, reason: String?) {
-        runCatching { postEvent(EventBus.OPEN_DATA_STORE, DataStoreRequest(packId, reason)) }
+        runCatching { postEvent("openDataStore", DataStoreRequest(packId, reason)) }
     }
 }

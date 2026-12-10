@@ -3,7 +3,6 @@ package io.legado.app.ui.config.readercore.bridge
 import io.legado.app.core.host.typescale.TypescaleEvent
 import io.legado.app.core.host.typescale.TypescaleHost
 import io.legado.app.core.host.typescale.TypescaleHostState
-import io.legado.app.core.host.typescale.TypescaleMark
 import io.legado.app.core.host.typescale.TypescaleResult
 import io.legado.app.core.host.typescale.TypescaleStats
 import io.legado.app.core.host.typescale.TypescaleState
@@ -80,9 +79,6 @@ class TypeScaleBridge(
 
     /** 宿主显式状态枚举。 */
     fun hostState(): TypescaleHostState = host.hostState
-
-    /** 最近一次处置标记。 */
-    fun lastMark(): TypescaleMark = host.lastMark
 
     /** 累计统计只读快照。 */
     fun stats(): TypescaleStats = host.stats

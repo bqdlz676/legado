@@ -79,8 +79,10 @@ object RingRelationLayoutPort : RelationLayoutPort {
         val result = LinkedHashMap<String, Float2>()
         distinct.forEachIndexed { index, id ->
             val angle = (TWO_PI * index) / distinct.size
-            val x = centerX + radiusX * cos(angle)
-            val y = centerY + radiusY * sin(angle)
+            val cosV = cos(angle).toFloat()
+            val sinV = sin(angle).toFloat()
+            val x = centerX + radiusX * cosV
+            val y = centerY + radiusY * sinV
             result[id] = Float2(
                 x = x.coerceIn(0f, canvasW.toFloat()),
                 y = y.coerceIn(0f, canvasH.toFloat()),

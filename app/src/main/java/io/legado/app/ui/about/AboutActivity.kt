@@ -142,15 +142,15 @@ class AboutActivity : AppCompatActivity() {
 
     internal fun onRowClick(key: String) {
         when (key) {
-            "contributors" -> openUrl(getString(R.string.contributors_url))
-            "update_log" -> showMdFile(getString(R.string.update_log), "updateLog.md")
+            "contributors" -> openUrl("https://github.com/gedoor/legado/graphs/contributors")
+            "update_log" -> showMdFile("Update log", "updateLog.md")
             "check_update" -> checkAppUpdate()
             "check_beta_update" -> checkAppUpdate(beta = true)
-            "mail" -> sendMail(getString(R.string.email))
+            "mail" -> sendMail("gedoor@legado.io")
             "license" -> showMdFile(getString(R.string.license), "LICENSE.md")
             "disclaimer" -> showMdFile(getString(R.string.disclaimer), "disclaimer.md")
             "privacyPolicy" -> showMdFile(getString(R.string.privacy_policy), "privacyPolicy.md")
-            "gzGzh" -> sendToClip(getString(R.string.legado_gzh))
+            "gzGzh" -> sendToClip("微信公众号：legado001")
             "crashLog" -> showDialogFragment<CrashLogsDialog>()
             "saveLog" -> saveLog()
             "createHeapDump" -> createHeapDump()
@@ -160,8 +160,8 @@ class AboutActivity : AppCompatActivity() {
 
 private data class AboutRow(
     val key: String,
-    val titleRes: Int,
-    val summaryRes: Int? = null,
+    val title: String,
+    val summary: String? = null,
 )
 
 @Composable
@@ -170,20 +170,20 @@ private fun AboutScreen(activity: AboutActivity) {
 
     val mainRows = remember {
         listOf(
-            AboutRow("contributors", R.string.contributors, R.string.contributors_summary),
-            AboutRow("update_log", R.string.update_log),
-            AboutRow("check_update", R.string.check_update),
-            AboutRow("check_beta_update", R.string.check_beta_update),
+            AboutRow("contributors", "Contributors", "Thanks to all contributors"),
+            AboutRow("update_log", "Update log"),
+            AboutRow("check_update", context.getString(R.string.check_update)),
+            AboutRow("check_beta_update", context.getString(R.string.check_beta_update)),
         )
     }
     val otherRows = remember {
         listOf(
-            AboutRow("crashLog", R.string.crash_log),
-            AboutRow("saveLog", R.string.save_log),
-            AboutRow("createHeapDump", R.string.create_heap_dump),
-            AboutRow("privacyPolicy", R.string.privacy_policy),
-            AboutRow("license", R.string.license),
-            AboutRow("disclaimer", R.string.disclaimer),
+            AboutRow("crashLog", context.getString(R.string.crash_log)),
+            AboutRow("saveLog", "Save log"),
+            AboutRow("createHeapDump", "Create heap dump"),
+            AboutRow("privacyPolicy", context.getString(R.string.privacy_policy)),
+            AboutRow("license", context.getString(R.string.license)),
+            AboutRow("disclaimer", context.getString(R.string.disclaimer)),
         )
     }
 
@@ -204,7 +204,7 @@ private fun AboutScreen(activity: AboutActivity) {
                         style = androidx.compose.ui.text.TextStyle(color = ComponentTokens.textSecondary, fontSize = 13.sp13()),
                     )
                     androidx.compose.foundation.text.BasicText(
-                        text = context.getString(R.string.legado_gzh),
+                        text = "微信公众号：legado001",
                         style = androidx.compose.ui.text.TextStyle(color = ComponentTokens.textAccent, fontSize = 13.sp13()),
                     )
                 }
@@ -227,7 +227,7 @@ private fun AboutScreen(activity: AboutActivity) {
                     variant = InkButtonVariant.SECONDARY,
                     modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                 ) {
-                    context.sendToClip(context.getString(R.string.app_share_description))
+                    context.sendToClip("推荐一款好用的阅读 App：Legado")
                 }
             }
         }
@@ -238,8 +238,8 @@ private fun AboutScreen(activity: AboutActivity) {
 private fun AboutRowItem(row: AboutRow, onClick: () -> Unit) {
     SettingRowShell(onClick = onClick, enabled = true) {
         RowTitleBlock(
-            title = androidx.compose.ui.res.stringResource(row.titleRes),
-            summary = row.summaryRes?.let { androidx.compose.ui.res.stringResource(it) },
+            title = row.title,
+            summary = row.summary,
         )
     }
 }

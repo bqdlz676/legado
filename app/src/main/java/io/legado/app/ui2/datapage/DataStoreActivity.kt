@@ -6,7 +6,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import io.legado.app.constant.EventBus
 import io.legado.app.help.data.DataStoreRequest
 import io.legado.app.utils.observeEventSticky
 
@@ -28,7 +27,7 @@ class DataStoreActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        observeEventSticky<DataStoreRequest>(EventBus.OPEN_DATA_STORE) { request ->
+        observeEventSticky<DataStoreRequest>("openDataStore") { request ->
             // 载荷为空说明发布侧没判出具体片，仍然打开本页（用户至少能看到全部可装项），不静默吞。
             focusPackId = request?.packId
         }

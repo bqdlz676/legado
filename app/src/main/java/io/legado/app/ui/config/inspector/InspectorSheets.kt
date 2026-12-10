@@ -26,13 +26,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.legado.app.R
 import io.legado.app.core.host.dimmask.DimmaskStage
 import io.legado.app.core.host.fontsize.FontsizeStage
 import io.legado.app.core.host.skincontrast.ContrastStage
@@ -40,7 +38,6 @@ import io.legado.app.core.host.skincontrast.Suggestion
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
-import io.legado.app.ui.config.settings.BasicText
 import io.legado.app.ui.config.settings.InkBottomSheetHost
 import kotlin.math.roundToInt
 
@@ -67,13 +64,13 @@ fun ContrastCheckSheet(visible: Boolean, onDismiss: () -> Unit) {
         bridge.evaluate(grayPacked(fgGray), grayPacked(bgGray), threshold)
     }
 
-    InkBottomSheetHost(visible = visible, title = stringResource(R.string.inspector_contrast_title), onDismiss = onDismiss) {
+    InkBottomSheetHost(visible = visible, title = "对比度自检", onDismiss = onDismiss) {
         Column(
             Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             InspectorSlider(
-                label = stringResource(R.string.inspector_contrast_fg),
+                label = "前景灰度",
                 value = fgGray.toFloat(),
                 min = 0f,
                 max = 255f,
@@ -85,7 +82,7 @@ fun ContrastCheckSheet(visible: Boolean, onDismiss: () -> Unit) {
                 },
             )
             InspectorSlider(
-                label = stringResource(R.string.inspector_contrast_bg),
+                label = "背景灰度",
                 value = bgGray.toFloat(),
                 min = 0f,
                 max = 255f,
@@ -97,7 +94,7 @@ fun ContrastCheckSheet(visible: Boolean, onDismiss: () -> Unit) {
                 },
             )
             InspectorSlider(
-                label = stringResource(R.string.inspector_contrast_threshold),
+                label = "WCAG 门槛对比比",
                 value = threshold,
                 min = 1f,
                 max = 21f,
@@ -112,39 +109,39 @@ fun ContrastCheckSheet(visible: Boolean, onDismiss: () -> Unit) {
             val entry = bridge.entries().lastOrNull()
             when (bridge.stage()) {
                 ContrastStage.Failed -> InspectorStateRow(
-                    label = stringResource(R.string.inspector_stage_failed),
-                    value = bridge.reason().ifBlank { stringResource(R.string.inspector_contrast_failed_blank) },
+                    label = "不可用",
+                    value = bridge.reason().ifBlank { "评估被拒绝" },
                 )
 
                 ContrastStage.Empty -> InspectorStateRow(
-                    label = stringResource(R.string.inspector_stage_empty),
-                    value = stringResource(R.string.inspector_contrast_empty),
+                    label = "待评估",
+                    value = "尚未评估：拖动滑块生成前景 / 背景对比",
                 )
 
                 else -> if (entry == null) {
                     InspectorStateRow(
-                        label = stringResource(R.string.inspector_stage_empty),
-                        value = stringResource(R.string.inspector_contrast_empty),
+                        label = "待评估",
+                        value = "尚未评估：拖动滑块生成前景 / 背景对比",
                     )
                 } else {
                     InspectorStateRow(
-                        label = stringResource(R.string.inspector_contrast_ratio),
+                        label = "对比比",
                         value = String.format("%.2f", entry.ratio),
                     )
                     InspectorStateRow(
-                        label = stringResource(R.string.inspector_contrast_pass_label),
+                        label = "WCAG 判定",
                         value = if (entry.passes) {
-                            stringResource(R.string.inspector_contrast_pass)
+                            "达标"
                         } else {
-                            stringResource(R.string.inspector_contrast_fail)
+                            "未达标"
                         },
                     )
                     InspectorStateRow(
-                        label = stringResource(R.string.inspector_contrast_suggestion),
+                        label = "降档建议",
                         value = suggestionText(entry.suggestion),
                     )
                     InspectorStateRow(
-                        label = stringResource(R.string.inspector_stage),
+                        label = "状态",
                         value = contrastStageLabel(bridge.stage()),
                     )
                 }
@@ -152,7 +149,7 @@ fun ContrastCheckSheet(visible: Boolean, onDismiss: () -> Unit) {
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 InkButton(
-                    stringResource(R.string.inspector_reset),
+                    "复位",
                     variant = InkButtonVariant.SECONDARY,
                     modifier = Modifier.weight(1f),
                 ) {
@@ -161,7 +158,7 @@ fun ContrastCheckSheet(visible: Boolean, onDismiss: () -> Unit) {
                     bgGray = 255
                     threshold = 4.5f
                 }
-                InkButton(stringResource(R.string.inspector_close), modifier = Modifier.weight(1f), onClick = onDismiss)
+                InkButton("关闭", modifier = Modifier.weight(1f), onClick = onDismiss)
             }
         }
     }
@@ -169,17 +166,17 @@ fun ContrastCheckSheet(visible: Boolean, onDismiss: () -> Unit) {
 
 @Composable
 private fun suggestionText(suggestion: Suggestion): String = when (suggestion) {
-    Suggestion.NONE -> stringResource(R.string.inspector_contrast_suggestion_none)
-    Suggestion.DEEPEN -> stringResource(R.string.inspector_contrast_suggestion_deepen)
-    Suggestion.LIGHTEN -> stringResource(R.string.inspector_contrast_suggestion_lighten)
+    Suggestion.NONE -> "无需调整"
+    Suggestion.DEEPEN -> "建议前景加深"
+    Suggestion.LIGHTEN -> "建议前景提亮"
 }
 
 @Composable
 private fun contrastStageLabel(stage: ContrastStage): String = when (stage) {
-    ContrastStage.Ready -> stringResource(R.string.inspector_stage_ready)
-    ContrastStage.Degraded -> stringResource(R.string.inspector_stage_degraded)
-    ContrastStage.Empty -> stringResource(R.string.inspector_stage_empty)
-    ContrastStage.Failed -> stringResource(R.string.inspector_stage_failed)
+    ContrastStage.Ready -> "常规"
+    ContrastStage.Degraded -> "降级（已发生钳制 / 保底 / 上限）"
+    ContrastStage.Empty -> "待评估"
+    ContrastStage.Failed -> "不可用"
 }
 
 /** 灰度打包色：r = g = b = [gray]。 */
@@ -201,13 +198,13 @@ fun DimmaskPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
         bridge.setMaskAlpha(mask)
     }
 
-    InkBottomSheetHost(visible = visible, title = stringResource(R.string.inspector_dimmask_title), onDismiss = onDismiss) {
+    InkBottomSheetHost(visible = visible, title = "夜间遮罩预览", onDismiss = onDismiss) {
         Column(
             Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             InspectorSlider(
-                label = stringResource(R.string.inspector_dimmask_sys),
+                label = "系统亮度",
                 value = sys,
                 min = 0f,
                 max = 1f,
@@ -219,7 +216,7 @@ fun DimmaskPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
                 },
             )
             InspectorSlider(
-                label = stringResource(R.string.inspector_dimmask_mask),
+                label = "遮罩不透明度",
                 value = mask,
                 min = 0f,
                 max = 1f,
@@ -234,30 +231,30 @@ fun DimmaskPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
             val state = bridge.state()
             when (bridge.stage()) {
                 DimmaskStage.Failed -> InspectorStateRow(
-                    label = stringResource(R.string.inspector_stage_failed),
-                    value = bridge.reason() ?: stringResource(R.string.inspector_dimmask_failed_blank),
+                    label = "不可用",
+                    value = bridge.reason() ?: "合成被拒绝",
                 )
 
                 DimmaskStage.Empty -> InspectorStateRow(
-                    label = stringResource(R.string.inspector_stage_empty),
-                    value = stringResource(R.string.inspector_dimmask_empty),
+                    label = "待评估",
+                    value = "尚未合成：调整系统亮度与遮罩",
                 )
 
                 else -> {
                     InspectorStateRow(
-                        label = stringResource(R.string.inspector_dimmask_combined),
+                        label = "合成暗度",
                         value = String.format("%.2f", state.combinedAlpha),
                     )
                     InspectorStateRow(
-                        label = stringResource(R.string.inspector_dimmask_floor),
-                        value = if (state.floorKept) stringResource(R.string.inspector_hit) else stringResource(R.string.inspector_miss),
+                        label = "可见度保护",
+                        value = if (state.floorKept) "命中" else "未命中",
                     )
                     InspectorStateRow(
-                        label = stringResource(R.string.inspector_dimmask_capped),
-                        value = if (state.capped) stringResource(R.string.inspector_hit) else stringResource(R.string.inspector_miss),
+                        label = "叠加上限",
+                        value = if (state.capped) "命中" else "未命中",
                     )
                     InspectorStateRow(
-                        label = stringResource(R.string.inspector_stage),
+                        label = "状态",
                         value = dimmaskStageLabel(bridge.stage()),
                     )
                 }
@@ -265,7 +262,7 @@ fun DimmaskPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 InkButton(
-                    stringResource(R.string.inspector_reset),
+                    "复位",
                     variant = InkButtonVariant.SECONDARY,
                     modifier = Modifier.weight(1f),
                 ) {
@@ -273,7 +270,7 @@ fun DimmaskPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
                     sys = 1f
                     mask = 0f
                 }
-                InkButton(stringResource(R.string.inspector_close), modifier = Modifier.weight(1f), onClick = onDismiss)
+                InkButton("关闭", modifier = Modifier.weight(1f), onClick = onDismiss)
             }
         }
     }
@@ -281,10 +278,10 @@ fun DimmaskPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
 
 @Composable
 private fun dimmaskStageLabel(stage: DimmaskStage): String = when (stage) {
-    DimmaskStage.Ready -> stringResource(R.string.inspector_stage_ready)
-    DimmaskStage.Degraded -> stringResource(R.string.inspector_stage_degraded)
-    DimmaskStage.Empty -> stringResource(R.string.inspector_stage_empty)
-    DimmaskStage.Failed -> stringResource(R.string.inspector_stage_failed)
+    DimmaskStage.Ready -> "常规"
+    DimmaskStage.Degraded -> "降级（已发生钳制 / 保底 / 上限）"
+    DimmaskStage.Empty -> "待评估"
+    DimmaskStage.Failed -> "不可用"
 }
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -303,13 +300,13 @@ fun FontsizeLadderSheet(visible: Boolean, onDismiss: () -> Unit) {
         bridge.setSize(sizeX10)
     }
 
-    InkBottomSheetHost(visible = visible, title = stringResource(R.string.inspector_fontsize_title), onDismiss = onDismiss) {
+    InkBottomSheetHost(visible = visible, title = "字号分级与每行字数", onDismiss = onDismiss) {
         Column(
             Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             InspectorSlider(
-                label = stringResource(R.string.inspector_fontsize_width),
+                label = "屏宽（px）",
                 value = widthPx.toFloat(),
                 min = 240f,
                 max = 1080f,
@@ -322,7 +319,7 @@ fun FontsizeLadderSheet(visible: Boolean, onDismiss: () -> Unit) {
                 },
             )
             InspectorSlider(
-                label = stringResource(R.string.inspector_fontsize_size),
+                label = "字号（x10）",
                 value = sizeX10.toFloat(),
                 min = 100f,
                 max = 320f,
@@ -336,7 +333,7 @@ fun FontsizeLadderSheet(visible: Boolean, onDismiss: () -> Unit) {
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 InkButton(
-                    stringResource(R.string.inspector_fontsize_step_down),
+                    "减小一档",
                     variant = InkButtonVariant.SECONDARY,
                     modifier = Modifier.weight(1f),
                 ) {
@@ -344,7 +341,7 @@ fun FontsizeLadderSheet(visible: Boolean, onDismiss: () -> Unit) {
                     sizeX10 = bridge.state().sizeX10
                 }
                 InkButton(
-                    stringResource(R.string.inspector_fontsize_step_up),
+                    "加大一档",
                     modifier = Modifier.weight(1f),
                 ) {
                     bridge.stepUp()
@@ -355,31 +352,31 @@ fun FontsizeLadderSheet(visible: Boolean, onDismiss: () -> Unit) {
             val state = bridge.state()
             when (bridge.stage()) {
                 FontsizeStage.Failed -> InspectorStateRow(
-                    label = stringResource(R.string.inspector_stage_failed),
-                    value = bridge.reason() ?: stringResource(R.string.inspector_fontsize_failed_blank),
+                    label = "不可用",
+                    value = bridge.reason() ?: "字号被拒绝",
                 )
 
                 FontsizeStage.Empty -> InspectorStateRow(
-                    label = stringResource(R.string.inspector_stage_empty),
-                    value = stringResource(R.string.inspector_fontsize_empty),
+                    label = "待评估",
+                    value = "尚未下发屏宽：拖动滑块开始折算",
                 )
 
                 else -> {
                     InspectorStateRow(
-                        label = stringResource(R.string.inspector_fontsize_chars),
+                        label = "每行字数",
                         value = state.charsPerLine.toString(),
                     )
                     InspectorStateRow(
-                        label = stringResource(R.string.inspector_fontsize_ladder),
+                        label = "档位",
                         value = ladderText(state.ladderIndex),
                     )
                     InspectorStateRow(
-                        label = stringResource(R.string.inspector_fontsize_size),
+                        label = "字号（x10）",
                         value = state.sizeX10.toString(),
                     )
                     bridge.lastHint()?.let { hint ->
                         InspectorStateRow(
-                            label = stringResource(R.string.inspector_stage),
+                            label = "状态",
                             value = hint,
                         )
                     }
@@ -388,7 +385,7 @@ fun FontsizeLadderSheet(visible: Boolean, onDismiss: () -> Unit) {
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 InkButton(
-                    stringResource(R.string.inspector_reset),
+                    "复位",
                     variant = InkButtonVariant.SECONDARY,
                     modifier = Modifier.weight(1f),
                 ) {
@@ -396,7 +393,7 @@ fun FontsizeLadderSheet(visible: Boolean, onDismiss: () -> Unit) {
                     widthPx = 1080
                     sizeX10 = 180
                 }
-                InkButton(stringResource(R.string.inspector_close), modifier = Modifier.weight(1f), onClick = onDismiss)
+                InkButton("关闭", modifier = Modifier.weight(1f), onClick = onDismiss)
             }
         }
     }
@@ -406,9 +403,9 @@ fun FontsizeLadderSheet(visible: Boolean, onDismiss: () -> Unit) {
 @Composable
 private fun ladderText(ladderIndex: Int): String =
     if (ladderIndex < 0) {
-        stringResource(R.string.inspector_fontsize_ladder_off)
+        "不在八档内"
     } else {
-        stringResource(R.string.inspector_fontsize_ladder_index, ladderIndex + 1)
+        "第 ${ladderIndex + 1} 档"
     }
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -419,12 +416,12 @@ private fun ladderText(ladderIndex: Int): String =
 @Composable
 private fun InspectorStateRow(label: String, value: String) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        BasicText(
+        io.legado.app.ui.config.settings.BasicText(
             text = label,
             style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 14.sp, fontFamily = FontFamily.Serif),
             modifier = Modifier.weight(1f),
         )
-        BasicText(
+        io.legado.app.ui.config.settings.BasicText(
             text = value,
             style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 14.sp, fontFamily = FontFamily.SansSerif),
         )
@@ -451,12 +448,12 @@ private fun InspectorSlider(
 
     Column(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            BasicText(
+            io.legado.app.ui.config.settings.BasicText(
                 text = label,
                 style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 14.sp, fontFamily = FontFamily.Serif),
                 modifier = Modifier.weight(1f),
             )
-            BasicText(
+            io.legado.app.ui.config.settings.BasicText(
                 text = valueText,
                 style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 14.sp, fontFamily = FontFamily.SansSerif),
             )

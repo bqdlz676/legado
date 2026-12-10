@@ -5,7 +5,6 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Build
 import io.legado.app.constant.AppLog
-import io.legado.app.constant.PreferKey
 import io.legado.app.core.pack.PackTier
 import io.legado.app.utils.getPrefBoolean
 import io.legado.app.utils.getPrefLong
@@ -53,7 +52,7 @@ object PackAutoPilot {
 
     private suspend fun runInternal() {
         // 闸口 1：用户关掉自动补装后不再自动跑；缺省按开（与设置页默认一致），关掉即停。
-        if (!appCtx.getPrefBoolean(PreferKey.autoDataPackInstall, true)) return
+        if (!appCtx.getPrefBoolean("autoDataPackInstall", true)) return
         // 闸口 2：进程内去重，避免启动链多次回调触发并发批次。
         if (running) return
         // 闸口 3：必须在线且连 WiFi；读不到网络能力时按离线保守口径，本轮不跑。

@@ -36,19 +36,12 @@ class AndroidSfxSoundPool : InkSoundPool.SfxSoundPool, InkSoundPool.SfxPoolFacto
     /** soundId → 资产键；playSound 仅凭 soundId 回查合成参数。 */
     private val keyById = HashMap<Int, String>()
 
-    /** 一帧播完回调；底层池排空释放后触发，供上层归还焦点。 */
-    private var playbackFinishedListener: (() -> Unit)? = null
-
     /** 单条后台渲染线程；守护线程，不拖住进程退出。 */
     private val renderExecutor = Executors.newSingleThreadExecutor { runnable ->
         Thread(runnable, "sfx-synth-render").apply { isDaemon = true }
     }
 
     override fun create(maxStreams: Int): InkSoundPool.SfxSoundPool = this
-
-    override fun setPlaybackFinishedListener(listener: (() -> Unit)?) {
-        playbackFinishedListener = listener
-    }
 
     override fun load(assetKey: String): Int {
         // 占位期无文件可解码；先登记稳定正整数 soundId，供播放面回查键位。
@@ -71,7 +64,7 @@ class AndroidSfxSoundPool : InkSoundPool.SfxSoundPool, InkSoundPool.SfxPoolFacto
         val minBuffer = AudioTrack.getMinBufferSize(
             SAMPLE_RATE,
             AudioFormat.CHANNEL_OUT_MONO,
-            AudioTrack.ENCODING_PCM_16BIT,
+            AudioFormat.ENCODING_PCM_16BIT,
         )
         val track = AudioTrack.Builder()
             .setAudioAttributes(
@@ -96,7 +89,6 @@ class AndroidSfxSoundPool : InkSoundPool.SfxSoundPool, InkSoundPool.SfxPoolFacto
         Thread.sleep(profile.durationMs + PLAYBACK_TAIL_MS)
         runCatching { track.stop() }
         runCatching { track.release() }
-        playbackFinishedListener?.invoke()
     }
 
     /** 按参数表渲染 16-bit 单声道 PCM：正弦衰减音或白噪声包络。 */
@@ -113,7 +105,7 @@ class AndroidSfxSoundPool : InkSoundPool.SfxSoundPool, InkSoundPool.SfxPoolFacto
                 SfxSynthProfile.Wave.NOISE -> Random.nextDouble(-1.0, 1.0)
             }
             val scaled = (sample * envelope * profile.volume * Short.MAX_VALUE).toInt()
-            pcm[i] = scaled.coerceIn(-Short.MAX_VALUE, Short.MAX_VALUE).toShort()
+            pcm[i] = scaled.coerceIn(-32767, 32767).toShort()
         }
         return pcm
     }

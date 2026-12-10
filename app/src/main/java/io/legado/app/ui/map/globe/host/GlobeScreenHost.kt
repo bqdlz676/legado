@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.card.CardTokens
 import io.legado.app.ui.map.globe.GlobeTokens
+import io.legado.app.ui.map.globe.astro.data.AnomalySourceAssetProvider
 import io.legado.app.ui.map.globe.astro.cosmo.CosmoParams
 import io.legado.app.ui.map.globe.astro.data.StarStore
 import io.legado.app.ui.map.globe.astro.data.StarStoreProvider

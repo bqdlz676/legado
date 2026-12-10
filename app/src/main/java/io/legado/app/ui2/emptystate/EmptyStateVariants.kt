@@ -181,7 +181,7 @@ fun EmptyStateVariants(
         modifier
             .fillMaxWidth()
             .background(Color(palette.paperBase))
-            .graphicsLayer(alpha = alphaAnimated, translationY = riseAnimated.dp)
+            .graphicsLayer(alpha = alphaAnimated, translationY = riseAnimated)
             .padding(horizontal = 32.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),

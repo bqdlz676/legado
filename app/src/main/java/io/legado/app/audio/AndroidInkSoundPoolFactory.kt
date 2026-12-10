@@ -13,7 +13,7 @@ import java.io.FileOutputStream
  * 通道隔离（切片-23:44）：本池只承担瞬时 UI 短音效，maxStreams 沿用 [InkSoundPool.MAX_STREAMS]；
  * 不申请长持有音频焦点，不与 BGM / 朗读抢通道，不复用 ExoPlayer / MediaSession 队列。
  *
- * 素材口径：逐条按 [SfxAssetRegistry.assetPath] 从 assets 解码；先物化到缓存文件再走
+ * 素材口径：逐条按注册表条目文件名从 assets 解码；先物化到缓存文件再走
  * [SoundPool.load] 文件路径重载——避开 APK 内压缩资产 `openFd` 取不到描述符的问题，
  * 也绕开 InputStream 异步读取时流被提前关闭的生命周期疑点。打开失败 / 解码失败
  * 由 [InkSoundPool.preload] 记降级告警，本适配器不外抛异常。
@@ -40,7 +40,9 @@ private class AndroidSoundPool(
 ) : InkSoundPool.SfxSoundPool {
 
     override fun load(assetKey: String): Int {
-        val path = SfxAssetRegistry.assetPath(assetKey) ?: return -1
+        val entry = SfxAssetRegistry.entryFor(assetKey) ?: return -1
+        val fileName = entry.fileName ?: return -1
+        val path = "audio/sfx/$fileName"
         return runCatching {
             val cache = materialize(path)
                 ?: throw IllegalStateException("音效素材物化失败: $path")

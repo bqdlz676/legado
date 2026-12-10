@@ -119,9 +119,9 @@ fun JieqiDial(
 
             // 四正刻度：上夏至、下冬至、左秋分、右春分（冲突 14 第 3 条锚点口径）。
             tickAngles.forEach { deg ->
-                val rad = deg * PI / 180.0
-                val inner = Offset(cx + radius * 0.70 * sin(rad), cy - radius * 0.70 * cos(rad))
-                val outer = Offset(cx + radius * 0.92 * sin(rad), cy - radius * 0.92 * cos(rad))
+                val rad = (deg * PI / 180.0).toFloat()
+                val inner = Offset(cx + radius * 0.70f * sin(rad), cy - radius * 0.70f * cos(rad))
+                val outer = Offset(cx + radius * 0.92f * sin(rad), cy - radius * 0.92f * cos(rad))
                 drawLine(
                     color = Color(GlobeTokens.textTertiary),
                     start = inner,
@@ -131,10 +131,10 @@ fun JieqiDial(
             }
 
             // 指针：brandGold 暖金；拖拽连续跟手，松手吸附走弹簧回弹。
-            val pointerRad = animatedDeg * PI / 180.0
+            val pointerRad = animatedDeg * PI.toFloat() / 180f
             val pointerEnd = Offset(
-                cx + radius * 0.70 * sin(pointerRad),
-                cy - radius * 0.70 * cos(pointerRad),
+                cx + radius * 0.70f * sin(pointerRad),
+                cy - radius * 0.70f * cos(pointerRad),
             )
             drawLine(
                 color = Color(GlobeTokens.brandGold),

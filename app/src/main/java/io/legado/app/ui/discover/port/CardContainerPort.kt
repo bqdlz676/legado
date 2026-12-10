@@ -106,4 +106,4 @@ class StaticCardContainerPort(
 /**
  * 六类卡默认端口：出厂即带六类空态卡容器表；装配层可换 [StaticCardContainerPort] 注入自定义表。
  */
-object SixCardContainerPort : StaticCardContainerPort(StaticCardContainerPort.defaultContainers)
+object SixCardContainerPort : CardContainerPort by StaticCardContainerPort(StaticCardContainerPort.defaultContainers)

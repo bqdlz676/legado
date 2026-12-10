@@ -36,11 +36,17 @@ class RealBgmPool(
 
     override fun play(assetKey: String, phase: BgmPhase) {
         runCatching {
-            val path = BgmAssetRegistry.assetPath(assetKey)
-            if (path == null) {
+            val entry = BgmAssetRegistry.entryFor(assetKey)
+            if (entry == null) {
                 warningSink.onBgmWarning("BGM 未知资产键，静默 no-op: $assetKey ($phase)", null)
                 return
             }
+            if (entry.isPlaceholder) {
+                warningSink.onBgmWarning("BGM 资产占位缺失，静默 no-op: ${entry.assetKey} ($phase)", null)
+                return
+            }
+            val fileName = entry.fileName ?: return
+            val path = "audio/bgm/$fileName"
             // 用户音乐优先：落文音乐播放器在播时不接管通道。
             if (AudioPlayService.isPlaying) return
             // D27 三态叠加：仅音效 / 全静档不启 BGM。

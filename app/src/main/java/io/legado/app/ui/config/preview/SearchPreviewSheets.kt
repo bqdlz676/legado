@@ -16,19 +16,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.legado.app.R
 import io.legado.app.core.host.searchfacet.FacetBucket
 import io.legado.app.core.host.searchrecall.RecallHit
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkBottomSheet
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
-import io.legado.app.ui.config.settings.BasicText
 
 /**
  * 搜索与推荐域两个只读预览面板（查看型入口，不接既有搜索结果流）。
@@ -44,7 +41,7 @@ fun RecallPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
     var draft by remember { mutableStateOf("") }
     var view by remember { mutableStateOf(bridge.snapshot()) }
 
-    InkBottomSheet(visible = visible, onDismiss = onDismiss, title = stringResource(R.string.recall_preview_title)) {
+    InkBottomSheet(visible = visible, onDismiss = onDismiss, title = "召回排序对照") {
         Column(
             Modifier
                 .padding(horizontal = 20.dp, vertical = 8.dp)
@@ -57,27 +54,27 @@ fun RecallPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                 decorationBox = { inner ->
                     if (draft.isBlank()) {
-                        BasicText(stringResource(R.string.recall_hint_draft), TextStyle(color = ComponentTokens.textTertiary, fontSize = 14.sp))
+                        io.legado.app.ui.config.settings.BasicText("每行一条：书id,档位(title/author/body),来源", TextStyle(color = ComponentTokens.textTertiary, fontSize = 14.sp))
                     }
                     inner()
                 },
             )
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                InkButton(stringResource(R.string.recall_action_sample), variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
+                InkButton("载入示例", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
                     draft = recallSampleDraft()
                 }
-                InkButton(stringResource(R.string.recall_action_rank), modifier = Modifier.weight(1f)) {
+                InkButton("排序", modifier = Modifier.weight(1f)) {
                     view = bridge.submit(RecallPreviewBridge.parseHits(draft))
                 }
-                InkButton(stringResource(R.string.recall_action_reset), variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
+                InkButton("复位", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
                     view = bridge.reset()
                 }
             }
             Spacer(Modifier.height(16.dp))
             if (view.ids.isEmpty()) {
-                BasicText(
-                    stringResource(R.string.recall_empty_draft),
+                io.legado.app.ui.config.settings.BasicText(
+                    "尚未载入召回命中；填入或载入示例后排序。",
                     TextStyle(color = ComponentTokens.textTertiary, fontSize = 14.sp, fontFamily = FontFamily.Serif),
                 )
             } else {
@@ -86,21 +83,21 @@ fun RecallPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
                     val sourceCount = view.sources[id] ?: 0
                     PreviewRow(
                         "${index + 1}. $id",
-                        "${stringResource(R.string.recall_label_score)} $score · ${stringResource(R.string.recall_label_sources)} $sourceCount",
+                        "得分 $score · 来源数 $sourceCount",
                     )
                 }
             }
             Spacer(Modifier.height(8.dp))
-            PreviewRow(stringResource(R.string.search_preview_label_stage), view.stage.toString())
-            PreviewRow(stringResource(R.string.search_preview_label_mark), view.mark.toString())
-            view.reason?.let { PreviewRow(stringResource(R.string.search_preview_label_reason), it, accent = true) }
+            PreviewRow("状态", view.stage.toString())
+            PreviewRow("标记", view.mark.toString())
+            view.reason?.let { PreviewRow("原因", it, accent = true) }
             PreviewRow(
-                stringResource(R.string.search_preview_label_stats),
+                "统计",
                 "命中 ${view.stats.hits} · 上榜 ${view.stats.ranked} · 非法 ${view.stats.invalid} · 来源 ${view.stats.sources}",
             )
             Spacer(Modifier.height(12.dp))
-            BasicText(
-                stringResource(R.string.recall_rule_legend),
+            io.legado.app.ui.config.settings.BasicText(
+                "档位权重 标题 3 / 作者 2 / 正文 1；同分先比来源数，再按书 id 升序。",
                 TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = FontFamily.Serif),
             )
         }
@@ -114,7 +111,7 @@ fun FacetPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
     var draft by remember { mutableStateOf("") }
     var view by remember { mutableStateOf(bridge.snapshot()) }
 
-    InkBottomSheet(visible = visible, onDismiss = onDismiss, title = stringResource(R.string.facet_preview_title)) {
+    InkBottomSheet(visible = visible, onDismiss = onDismiss, title = "搜索分面统计") {
         Column(
             Modifier
                 .padding(horizontal = 20.dp, vertical = 8.dp)
@@ -127,45 +124,45 @@ fun FacetPreviewSheet(visible: Boolean, onDismiss: () -> Unit) {
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                 decorationBox = { inner ->
                     if (draft.isBlank()) {
-                        BasicText(stringResource(R.string.facet_hint_draft), TextStyle(color = ComponentTokens.textTertiary, fontSize = 14.sp))
+                        io.legado.app.ui.config.settings.BasicText("每行一条：书id,来源,分类,年份(可空)", TextStyle(color = ComponentTokens.textTertiary, fontSize = 14.sp))
                     }
                     inner()
                 },
             )
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                InkButton(stringResource(R.string.facet_action_sample), variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
+                InkButton("载入示例", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
                     draft = facetSampleDraft()
                 }
-                InkButton(stringResource(R.string.facet_action_compile), modifier = Modifier.weight(1f)) {
+                InkButton("统计", modifier = Modifier.weight(1f)) {
                     view = bridge.submit(FacetPreviewBridge.parseItems(draft))
                 }
-                InkButton(stringResource(R.string.facet_action_reset), variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
+                InkButton("复位", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
                     view = bridge.reset()
                 }
             }
             Spacer(Modifier.height(16.dp))
             if (view.total == 0) {
-                BasicText(
-                    stringResource(R.string.facet_empty_draft),
+                io.legado.app.ui.config.settings.BasicText(
+                    "尚未载入结果条目；填入或载入示例后统计。",
                     TextStyle(color = ComponentTokens.textTertiary, fontSize = 14.sp, fontFamily = FontFamily.Serif),
                 )
             } else {
-                BucketGroup(stringResource(R.string.facet_label_sources), view.sources)
-                BucketGroup(stringResource(R.string.facet_label_categories), view.categories)
-                BucketGroup(stringResource(R.string.facet_label_years), view.years)
+                BucketGroup("书源", view.sources)
+                BucketGroup("分类", view.categories)
+                BucketGroup("年份", view.years)
             }
             Spacer(Modifier.height(8.dp))
-            PreviewRow(stringResource(R.string.search_preview_label_stage), view.stage.toString())
-            PreviewRow(stringResource(R.string.search_preview_label_mark), view.mark.toString())
-            view.reason?.let { PreviewRow(stringResource(R.string.search_preview_label_reason), it, accent = true) }
+            PreviewRow("状态", view.stage.toString())
+            PreviewRow("标记", view.mark.toString())
+            view.reason?.let { PreviewRow("原因", it, accent = true) }
             PreviewRow(
-                stringResource(R.string.search_preview_label_stats),
+                "统计",
                 "条目 ${view.stats.items} · 来源桶 ${view.stats.sources} · 分类桶 ${view.stats.categories} · 年份桶 ${view.stats.years} · 非法 ${view.stats.invalid}",
             )
             Spacer(Modifier.height(12.dp))
-            BasicText(
-                stringResource(R.string.facet_rule_legend),
+            io.legado.app.ui.config.settings.BasicText(
+                "空白来源 / 分类与缺失年份归入「未知」桶；占比四舍五入到整。",
                 TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = FontFamily.Serif),
             )
         }
@@ -181,8 +178,8 @@ private fun BucketGroup(label: String, buckets: List<FacetBucket>) {
 @Composable
 private fun PreviewRow(label: String, value: String, accent: Boolean = false) {
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-        BasicText(label, TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = FontFamily.Serif))
-        BasicText(
+        io.legado.app.ui.config.settings.BasicText(label, TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp, fontFamily = FontFamily.Serif))
+        io.legado.app.ui.config.settings.BasicText(
             value,
             TextStyle(
                 color = if (accent) ComponentTokens.brandCopper else ComponentTokens.textPrimary,

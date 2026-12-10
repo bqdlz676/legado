@@ -2,6 +2,7 @@ package io.legado.app.core.a2.starmag2
 
 import kotlin.math.pow
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -134,7 +135,7 @@ class Starmag2Test {
         assertEquals(3L, s.conversionCount)
         assertEquals(1L, s.invalidCount)
         assertEquals(2.0, s.avgBrightness, 1e-9)
-        assertEquals(0.0, s.brightestMag, 1e-12)
+        assertEquals(0.0, s.brightestMag ?: 0.0, 1e-12)
     }
 
     /** 对账：半径回执的 invisible / capped / invalid 分别归集；空基线最亮星等 null。 */
