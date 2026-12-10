@@ -108,6 +108,19 @@ class InkSearchViewModel(application: Application) : BaseViewModel(application) 
         if (key.isNotEmpty()) runSearch(key)
     }
 
+    /**
+     * 输入停顿后的自动检索（切片-13「输入时下方渐显结果列表」）。
+     *
+     * 为什么与 [submit] 分开：自动检索每停顿一次就可能跑一遍，若照 [submit] 一并写历史，
+     * 历史面板会被「史」「史记」「史记·」这类打字中间态塞满，把真正的查询冲掉。
+     * 自动检索不落历史，历史仍只记用户显式提交（回车 / 点词条 / 跨页改道带词）。
+     */
+    fun submitTyping() {
+        dispatch(SearchIntent.Submit)
+        val key = capQuery(SearchMatcher.normalize(_uiState.value.query))
+        if (key.isNotEmpty()) runSearch(key, recordHistory = false)
+    }
+
     /** 点选历史词条：回填关键词并直接检索。 */
     fun pickHistory(key: String) {
         dispatch(SearchIntent.PickHistory(key))
@@ -203,7 +216,7 @@ class InkSearchViewModel(application: Application) : BaseViewModel(application) 
 
     // ─────────────────────────── 检索编排 ───────────────────────────
 
-    private fun runSearch(key: String) {
+    private fun runSearch(key: String, recordHistory: Boolean = true) {
         val command = commandGate.next()
         execute {
             // 闸门比对在协程体内完成：编排体含挂起的本地书架检索 [queryLocal]，
@@ -219,7 +232,7 @@ class InkSearchViewModel(application: Application) : BaseViewModel(application) 
             // 历史词落盘与联网状态解耦：离线检索同样写库，否则离线搜过的词重开浮层 / 重启后丢失
             // （验收口径：历史落盘重启不丢）。这里只写关键词表，不碰书源 / 本地书架；
             // 无可用书源、本地空库或入库异常时 saveSearchKey 内部按“已存在则累加用法、否则新插”兜底，不抛崩。
-            saveSearchKey(key)
+            if (recordHistory) saveSearchKey(key)
 
             if (!NetworkUtils.isAvailable()) {
                 // 离线兜底：本地书架照搜，结果作离线缓存展示，不阻断入口。

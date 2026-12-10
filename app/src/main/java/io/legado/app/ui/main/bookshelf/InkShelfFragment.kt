@@ -25,10 +25,10 @@ import io.legado.app.ui.main.MainFragmentInterface
 import io.legado.app.ui.main.search.InkSearchViewModel
 import io.legado.app.ui.main.search.SearchIntent
 import io.legado.app.ui.main.search.SearchResultItem
-import io.legado.app.utils.NetworkUtils
 import io.legado.app.utils.flowWithLifecycleAndDatabaseChangeFirst
 import io.legado.app.utils.startActivity
 import io.legado.app.utils.startActivityForBook
+import io.legado.app.utils.toastOnUi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.catch
@@ -63,6 +63,16 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
     private var uiBooks by mutableStateOf(emptyList<ShelfBookUi>())
 
     /**
+     * 书架态三真源（U4）：读取阶段 / 有无书 / 有无网。三者任一变化都走
+     * [ShelfStateDeriver] 重算同一份 [state]，宿内不再散写 `state = ShelfState.X`。
+     */
+    private var loadPhase: ShelfLoadPhase = ShelfLoadPhase.LOADING
+    private var networkAvailable: Boolean = true
+
+    /** 网络真源观察者：停留书架页断 / 恢复时立即重算，不必等数据库流下一次发射。 */
+    private var networkObserver: ShelfNetworkObserver? = null
+
+    /**
      * 浮层检索主控：复用既有搜索栈 ViewModel（联网书源检索 / 历史词 / 热门词双路流 /
      * 分页翻页全部归它编排），书架浮层只透传状态与回调，不另建第二套检索栈。
      * 作用域绑本 Fragment；与旧独立搜索 Activity 各自持有实例，互不干扰。
@@ -94,6 +104,7 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
                 // Q441：视差开关偏好归宿主（Fragment 侧 appCtx 已初始化；Compose 屏自身不碰 AppConfig）。
                 parallaxEnabled = AppConfig.shelfParallaxEnabled,
                 onPersistParallax = ::onPersistParallaxPreference,
+                networkAvailable = networkAvailable,
                 onOpenBook = ::openBook,
                 onImport = ::openImport,
                 onDeleteBook = ::deleteBook,
@@ -112,14 +123,39 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
                 onRetrySearch = { searchViewModel.retry() },
                 onLoadMore = { searchViewModel.loadMore() },
                 onRetryLoadMore = { searchViewModel.retryLoadMore() },
+                // 输入停顿后自动检索（不写历史）；显式回车仍走 submit（写历史）。
+                onAutoSearch = { searchViewModel.submitTyping() },
             )
         }
     }
 
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
         observeBooks()
+        // 网络真源：书架页停留期间的断网 / 恢复必须即时改态（旧实现只在流发射时读一次）。
+        startNetworkObserver()
         // 冷启 / 首次切槽时 Fragment 晚于 MainActivity 建栈：消费主壳排队的跨页检索请求。
         ShelfSearchHandoff.consume()?.let { openSearchRequest(it) }
+    }
+
+    /** 上网络观察：首次读一次在线态，之后由回调重算；重复调用幂等。 */
+    private fun startNetworkObserver() {
+        if (networkObserver == null) {
+            networkObserver = ShelfNetworkObserver(requireContext()) { online ->
+                networkAvailable = online
+                recomputeState()
+            }
+        }
+        networkObserver?.start()
+        recomputeState()
+    }
+
+    /** 三真源 → 六态的唯一落点：所有改态路径都调它，不在此之外写 `state = ...`。 */
+    private fun recomputeState() {
+        state = ShelfStateDeriver.derive(
+            bookCount = books.size,
+            networkAvailable = networkAvailable,
+            phase = loadPhase,
+        )
     }
 
     /** 主壳把跨页检索请求投递给本 Fragment（已在栈中时由 MainActivity 直调）。 */
@@ -144,6 +180,9 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
     override fun onDestroyView() {
         flowJob?.cancel()
         flowJob = null
+        // 网络观察随视图销毁注销：不注销会在 Fragment 重建后叠积回调，且持旧 lambda 漏宿主。
+        networkObserver?.stop()
+        networkObserver = null
         books = emptyList()
         // N1 补摘牌：视图销毁后不再保留持牌；release 只传身份串、不碰 Context/Activity，
         // 解挂后仍可安全调用（兜底写法见 releaseShelfBridge / acquireShelfBridge 注释）。
@@ -170,24 +209,24 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
                 )
                 .catch {
                     AppLog.put("落文书架读取失败", it)
-                    state = ShelfState.ERROR
+                    loadPhase = ShelfLoadPhase.ERROR
+                    recomputeState()
                 }
                 .conflate()
                 .flowOn(Dispatchers.Default)
                 .collect { list ->
                     books = list
                     uiBooks = list.map { it.toShelfBookUi() }
-                    state = when {
-                        list.isEmpty() -> ShelfState.EMPTY
-                        !NetworkUtils.isAvailable() -> ShelfState.OFFLINE
-                        else -> ShelfState.CONTENT
-                    }
+                    loadPhase = ShelfLoadPhase.LOADED
+                    // 网络态由观察者维护；这里只把「书变了」灌进同一推导，不自己判网。
+                    recomputeState()
                 }
         }
     }
 
     private fun reload() {
-        state = ShelfState.INIT_LOADING
+        loadPhase = ShelfLoadPhase.LOADING
+        recomputeState()
         observeBooks()
     }
 
@@ -310,8 +349,13 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
 
     private fun deleteBook(ui: ShelfBookUi) {
         val book = books.firstOrNull { it.bookUrl == ui.id } ?: return
+        // 删除失败兜底：Room 抛错（磁盘满 / 库损坏）不能静默——否则卡片点掉又弹回、用户不知为何。
         viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
-            appDb.bookDao.delete(book)
+            runCatching { appDb.bookDao.delete(book) }
+                .onFailure {
+                    AppLog.put("落文删书失败\n${it.localizedMessage}", it)
+                    launch(Dispatchers.Main) { toastOnUi("删除失败：${it.localizedMessage ?: "未知原因"}") }
+                }
         }
     }
 }

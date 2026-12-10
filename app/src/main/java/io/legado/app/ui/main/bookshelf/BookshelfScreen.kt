@@ -1,5 +1,6 @@
 package io.legado.app.ui.main.bookshelf
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -35,6 +36,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -57,20 +59,31 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.audio.InkSoundPool
 import io.legado.app.audio.SfxAssetKeys
+import io.legado.app.ui.card.EmptyKind
+import io.legado.app.ui.card.EmptyStateCard
 import io.legado.app.ui.components.rememberInkGesture
 import io.legado.app.ui.components.resolveEventsAllowed
 import io.legado.app.ui.components.compat.toVisualState
 import io.legado.app.ui.main.bookshelf.search.SearchOverlayParams
+import io.legado.app.ui.main.search.SearchDebounce
 import io.legado.app.ui.main.search.SearchFallbackBody
 import io.legado.app.ui.main.search.SearchHistoryPanel
 import io.legado.app.ui.main.search.SearchLoadState
+import io.legado.app.ui.main.search.SearchMatcher
 import io.legado.app.ui.main.search.SearchLoadingDots
 import io.legado.app.ui.main.search.SearchPagingState
 import io.legado.app.ui.main.search.SearchResultItem
 import io.legado.app.ui.main.search.SearchResultList
 import io.legado.app.ui.main.search.SearchTokens
 import io.legado.app.ui.main.search.SearchUiState
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -202,14 +215,24 @@ fun BookshelfScreen(
     onRetrySearch: () -> Unit,
     onLoadMore: () -> Unit,
     onRetryLoadMore: () -> Unit,
+    // 输入停顿后的自动检索（切片-13「输入时下方渐显结果列表」）：与回车提交分开，
+    // 自动检索不写搜索历史，避免打字中间态把历史冲掉。
+    onAutoSearch: () -> Unit = {},
     scrollTopSignal: Int = 0,
     // Q441 陀螺仪视差开关由宿主供给（偏好读写在 InkShelfFragment，本屏零 AppConfig 依赖：
     // 快照测试无 Application 初始化，本屏直接读偏好会连带整类静态初始化失败）。
     parallaxEnabled: Boolean = true,
     onPersistParallax: (Boolean) -> Unit = {},
+    // U4 网络真源：由宿主观察者下发（断 / 恢复即时生效）。空架在断网时走 Offline 变体文案，
+    // 但状态仍报 EMPTY（见 ShelfStateDeriver 优先级），本参数只影响空态卡用哪个变体与文案。
+    networkAvailable: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyGridState()
+    // 装配层信号：书目集合每变一次，用真实书目与数量触发一次 shelf 域状态机；只打点不改序。
+    LaunchedEffect(books.size, books.firstOrNull()?.id) {
+        io.legado.app.assembly.HostSignals.shelfBooks(books.map { it.title })
+    }
     // 外部回顶指令（双击底部书柜 tab）：信号自增后滚回首项；首帧 0 不触发。
     LaunchedEffect(scrollTopSignal) {
         if (scrollTopSignal > 0) listState.animateScrollToItem(0)
@@ -275,11 +298,44 @@ fun BookshelfScreen(
     // 初始词非空由 VM.attach 内部自动提交检索，这里不重复 submit。
     LaunchedEffect(searchRequest?.seq) {
         val request = searchRequest ?: return@LaunchedEffect
+        // 装配层信号：跨页带词进来也算一次真实搜索事件，用真实词与当前命中数触发搜索域 host。
+        io.legado.app.assembly.HostSignals.searchQuery(
+            request.key.orEmpty(),
+            searchUiState.visibleResults.size,
+        )
         searchState = ShelfSearch.updateQuery(
             ShelfSearch.open(searchState),
             request.key.orEmpty(),
         )
         onAttachSearch(request.key, request.scope)
+    }
+
+    // 输入即查：每次输入都重启计时器（LaunchedEffect key = 查询词），停手 [SearchTokens.QUERY_DEBOUNCE_MS]
+    // 后发一次检索；与上次自动检索同词不重发（删字再打回同一词不白跑）。
+    var lastAutoQuery by remember { mutableStateOf("") }
+    var lastAutoAt by remember { mutableStateOf(0L) }
+    LaunchedEffect(searchState.isOpen, searchState.query) {
+        if (!searchState.isOpen) return@LaunchedEffect
+        val typed = searchState.query
+        if (SearchMatcher.normalize(typed).isEmpty()) {
+            // 清空输入：下一次输入同一个词仍应触发检索，账目归零。
+            lastAutoQuery = ""
+            return@LaunchedEffect
+        }
+        delay(SearchTokens.QUERY_DEBOUNCE_MS)
+        val now = System.currentTimeMillis()
+        if (SearchDebounce.shouldFire(typed, lastAutoQuery, now - lastAutoAt)) {
+            lastAutoQuery = SearchMatcher.normalize(typed)
+            lastAutoAt = now
+            onAutoSearch()
+        }
+    }
+
+    // 系统返回键：浮层打开时先收浮层（并清词 / 收键盘），再交给主壳的槽位返回决策。
+    // 后注册者先消费，因此本拦截只在浮层可见时 enabled；关闭态一律不接管返回键。
+    BackHandler(enabled = searchState.isOpen) {
+        searchState = ShelfSearch.close(searchState)
+        onClearQuery()
     }
 
     Box(
@@ -356,6 +412,7 @@ fun BookshelfScreen(
                     InkSoundPool.play(SfxAssetKeys.SFX_MAGNIFIER)
                     searchState = ShelfSearch.open(searchState)
                 },
+                networkAvailable = networkAvailable,
             )
         }
 
@@ -418,6 +475,7 @@ private fun ShelfGrid(
     onDeleteBook: (ShelfBookUi) -> Unit,
     onSearch: () -> Unit,
     modifier: Modifier = Modifier,
+    networkAvailable: Boolean = true,
 ) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
@@ -469,7 +527,13 @@ private fun ShelfGrid(
         if (books.isEmpty()) {
             if (!refreshing) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    EmptyShelf(onImport = onImport)
+                    // 空架变体跟网络态走：断网时给 Offline 断环 + 本地册数（0 本也如实说），
+                    // 但状态机仍为 EMPTY，导入出口可用。
+                    EmptyShelf(
+                        onImport = onImport,
+                        offline = !networkAvailable,
+                        bookCount = books.size,
+                    )
                 }
             } else {
                 // 刷新中且暂无缓存：先铺骨架，不留白
@@ -727,52 +791,34 @@ private fun RefreshingIndicator(modifier: Modifier = Modifier) {
     }
 }
 
-/** 空书架：墨滴 + 案上无书 + 导入入口，不允许空白态。 */
+/**
+ * 空书架：D29 空态三变体卡（`ui/card/EmptyStateCard`）在本宿主的第一处真实接线。
+ *
+ * 为什么从自绘墨滴改成卡片：B28 判定给 `EmptyStateCard` 的退出信号就是「S-10 书架空 / 离线空架
+ * 在 main 侧真实接线 → 转现役撤预留」；书架自己再画一套，等于把空态视觉留成第二源。
+ * 册数 / 文案由宿主注入，卡里不写死。
+ *
+ * @param offline 断网下的空架：走 Offline 变体（朱砂断环 + 本地册数），仍有导入出口
+ */
 @Composable
 private fun EmptyShelf(
     onImport: () -> Unit,
     offline: Boolean = false,
+    bookCount: Int = 0,
     modifier: Modifier = Modifier,
 ) {
-    Column(
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 56.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+            .padding(vertical = 24.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        // 一滴落墨
-        Box(
-            modifier = Modifier
-                .size(56.dp)
-                .clip(RoundedCornerShape(50))
-                .background(ShelfTokens.textPrimary.copy(alpha = 0.85f)),
-        )
-        BasicText(
-            text = "案上无书",
-            style = TextStyle(
-                color = ShelfTokens.textPrimary,
-                fontSize = 22.sp,
-                fontWeight = ShelfTokens.titleWeight,
-                fontFamily = ShelfTokens.serifTitle,
-                textAlign = TextAlign.Center,
-            ),
-        )
-        BasicText(
-            text = "导入 txt / epub，或从书源发现新书",
-            style = TextStyle(
-                color = ShelfTokens.textSecondary,
-                fontSize = 13.sp,
-                fontFamily = ShelfTokens.serifBody,
-                textAlign = TextAlign.Center,
-            ),
-        )
-        ShelfInkButton(
-            text = "导入书卷",
-            accent = true,
-            onClick = onImport,
-            empty = true,
-            offline = offline,
+        EmptyStateCard(
+            kind = if (offline) EmptyKind.Offline else EmptyKind.EmptyShelf,
+            onAction = onImport,
+            actionLabel = "导入书卷",
+            detailText = if (offline) "本地已有 $bookCount 本书可离线阅读" else null,
+            modifier = Modifier.padding(horizontal = 4.dp),
         )
     }
 }
@@ -820,7 +866,13 @@ private fun OfflineShelf(
             )
         }
         if (books.isEmpty()) {
-            EmptyShelf(onImport = onImport, offline = true, modifier = Modifier.padding(top = 24.dp))
+            // 离线且本地零缓存：Offline 变体如实报册数，同时保留导入出口（不允许空白态）。
+            EmptyShelf(
+                onImport = onImport,
+                offline = true,
+                bookCount = books.size,
+                modifier = Modifier.padding(top = 24.dp),
+            )
         } else {
             ShelfGrid(
                 listState = listState,
@@ -1031,8 +1083,29 @@ private fun ShelfSearchOverlay(
     // 下滑收起阈值：垂直拖拽位移超过 80dp 即关闭，未达阈值回弹（dragY 仅作阈值累计）。
     var dragY by remember { mutableStateOf(0f) }
     // 面板最大高度取外观参数单源的屏高比例；列表区在该高度内滚动，不再用固定 dp 限高裁切条目。
-    val maxPanelHeight = (LocalConfiguration.current.screenHeightDp *
-        SearchOverlayParams.MAX_HEIGHT_RATIO).dp
+    //
+    // 键盘避让：面板高度必须扣掉 IME 高度，否则键盘弹起时结果首条被压在键盘下、只能盲滑；
+    // 同时留一个最小高度下限，避免小屏 + 大键盘把面板压成一条缝（下限内仍可滚动，不裁条目）。
+    val density = LocalDensity.current
+    val imeBottom = with(density) { WindowInsets.ime.getBottom(density).toDp() }
+    val screenHeightDp = LocalConfiguration.current.screenHeightDp.dp
+    val maxPanelHeight = minOf(
+        screenHeightDp * SearchOverlayParams.MAX_HEIGHT_RATIO,
+        (screenHeightDp - imeBottom)
+            .coerceAtLeast(SearchOverlayParams.MIN_HEIGHT_DP.dp),
+    )
+    // 输入框自动聚焦：浮层一开即可打字，连贯「下拉 → 输入」两步（旧独立页的输入框默认聚焦口径）。
+    val focusRequester = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    // 浮层离组合（点遮罩 / 下滑 / 返回键 / 选书）时清焦点并收键盘：不收会留一个不可见输入框继续吃 IME。
+    DisposableEffect(Unit) {
+        onDispose {
+            focusManager.clearFocus()
+            keyboardController?.hide()
+        }
+    }
     Box(modifier = modifier.fillMaxSize()) {
         // 半透明墨色遮罩：点按收起浮层。
         Box(
@@ -1071,6 +1144,8 @@ private fun ShelfSearchOverlay(
                     value = query,
                     onValueChange = onQueryChange,
                     singleLine = true,
+                    // 自动聚焦 + IME Search 键提交；输入停顿后另走 [SearchDebounce] 自动检索。
+                    modifier = Modifier.weight(1f).focusRequester(focusRequester),
                     textStyle = TextStyle(
                         color = ShelfTokens.textPrimary,
                         fontSize = 16.sp,
@@ -1083,7 +1158,6 @@ private fun ShelfSearchOverlay(
                     keyboardActions = androidx.compose.foundation.text.KeyboardActions(
                         onSearch = { onSubmit() },
                     ),
-                    modifier = Modifier.weight(1f),
                 )
                 if (query.isNotBlank()) {
                     // 清空走既有搜索栈 ClearQuery 归约：复位关键词与分页态，回到空闲面板。
@@ -1132,8 +1206,18 @@ private fun ShelfSearchOverlay(
                         onRetryLoadMore = onRetryLoadMore,
                     )
 
-                    ShelfSearch.OverlayBody.EMPTY ->
-                        SearchFallbackBody(SearchTokens.EMPTY_MESSAGE)
+                    // 检索无结果：D29 空态卡 NotFound 变体的真实宿主（推荐书单取热门词真实数据，
+                    // 空表由卡内静态兜底），副文案带命中词，用户知道「搜的是什么」没命中。
+                    ShelfSearch.OverlayBody.EMPTY -> Box(
+                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                        contentAlignment = Alignment.TopCenter,
+                    ) {
+                        EmptyStateCard(
+                            kind = EmptyKind.NotFound,
+                            detailText = SearchTokens.EMPTY_MESSAGE,
+                            recommendations = search.hot,
+                        )
+                    }
 
                     ShelfSearch.OverlayBody.ERROR -> OverlayFallbackWithCache(
                         message = (search.loadState as? SearchLoadState.Error)

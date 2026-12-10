@@ -76,6 +76,10 @@ internal fun emptyCardVisualState(
  * @param onAction 行动按钮回调；仅 [EmptyKind.EmptyShelf] 渲染按钮，其余变体传 null 即可。
  * @param state 基座五态；Loading 态由 [CardBase] 自绘骨架灰块 + 暖金斜光带。
  * @param modifier 外部对齐 / 边距；卡片宽度由宿主约束，本组件内只铺内容槽。
+ * @param detailText 宿主注入的副文案（如离线册数、无结果关键词）；null 时用组件默认文案。
+ *   为什么留注入位：册数与命中词只有宿主拿得到，写死在卡里就只能显示「xx 本」占位。
+ * @param recommendations 宿主注入的推荐书单（未找到变体三行）；空表回落组件静态兜底。
+ * @param actionLabel 行动按钮文案覆盖（如书架空态要「导入书卷」而不是「去发现页看看」）。
  */
 @Composable
 fun EmptyStateCard(
@@ -83,6 +87,9 @@ fun EmptyStateCard(
     onAction: (() -> Unit)? = null,
     state: CardState = CardState.Default,
     modifier: Modifier = Modifier,
+    detailText: String? = null,
+    recommendations: List<String> = emptyList(),
+    actionLabel: String? = null,
 ) {
     // B18：唯一事件许可来源——legacy 基座态 + 变体映射到契约六态，卡片内不再另立「能不能点」布尔。
     val visual = emptyCardVisualState(kind, state)
@@ -122,7 +129,7 @@ fun EmptyStateCard(
                     )
                     // 暖金按钮「去发现页看看」圆角 20；适用：唯一可点的空态出口，回调由 [onAction] 注入。
                     EmptyActionButton(
-                        label = "去发现页看看",
+                        label = actionLabel ?: "去发现页看看",
                         visual = visual,
                         onClick = { onAction?.invoke() },
                     )
@@ -134,9 +141,11 @@ fun EmptyStateCard(
                     // F-73 待规格化：淡金 alpha 档位 0.55 无规格出处，为写码自拟降淡档（审计 表三#3，待重做后回填规格出处）
                     GoldDot(fillColor = CardTokens.warmGold.copy(alpha = 0.55f))
                     // 三行随机推荐书名：规格未给字号，对齐搜索结果卡书名档取 14sp 墨色；
-                    // 候选池为组件兜底静态列表，宿主可在后续把真实推荐书单注入本槽位。
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        fallbackRecommendations.forEach { title ->
+                    // 候选池优先取宿主注入的真实推荐（热门词 / 相近书单），空表才回落静态兜底。
+                    // 推荐书三行 8dp 槽距：间距下限 8dp（原 6dp 低于下限）；适用：三行书名之间最小气口。
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val titles = recommendations.ifEmpty { fallbackRecommendations }.take(3)
+                        titles.forEach { title ->
                             BasicText(
                                 text = title,
                                 style = TextStyle(
@@ -155,7 +164,8 @@ fun EmptyStateCard(
                     // 极淡观感由 1.5dp 细描边 + 小环几何承担；断口 6° 对齐 ic_state_offline 口径。
                     BrokenRingIcon()
                     BasicText(
-                        text = "本地已有 xx 本书可离线阅读",
+                        // 册数只有宿主拿得到：宿主注入「本地已有 N 本书可离线阅读」；未注入才用占位文案。
+                        text = detailText ?: "本地已有 xx 本书可离线阅读",
                         style = TextStyle(
                             // B18：离线文字不再局部压淡；整组件透明度统一读契约 OFFLINE.contentAlpha=1f。
                             color = CardTokens.cinnabar,

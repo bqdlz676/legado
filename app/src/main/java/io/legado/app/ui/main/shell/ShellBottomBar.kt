@@ -18,6 +18,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import android.os.SystemClock
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,8 +47,9 @@ import io.legado.app.ui.components.rememberInkGesture
  * @param tabs 可见槽位（顺序固定 书架 → 发现 → 设置）
  * @param selected 当前选中槽位
  * @param onSelect 选中槽位回调（幂等判定在状态层，重复点当前槽不触发切换）
- * @param badgeCount 未读数角标落点（仅书架槽；0 不显示）
+ * @param badgeCount 未读数角标落点（仅书架槽；0 不显示，99 以上归并为「99+」）
  * @param reduceMotion 系统 reduce-motion：按压泛色回落时长同步归零
+ * @param onReselect 重复点当前书架槽（双击回顶）回调；判定走 [ShellTabReselect]，本层只记账与派发
  */
 @Composable
 fun ShellBottomBar(
@@ -54,6 +59,7 @@ fun ShellBottomBar(
     modifier: Modifier = Modifier,
     badgeCount: Int = 0,
     reduceMotion: Boolean = false,
+    onReselect: (ShellTab) -> Unit = {},
 ) {
     Column(
         modifier = modifier
@@ -63,6 +69,8 @@ fun ShellBottomBar(
     ) {
         // 暖金顶线：槽位区与内容区的视觉分界，线色取 token 金线档。
         InkDivider(variant = InkDividerVariant.GOLD_LINE, thickness = 1.dp)
+        // 双击回顶记账位：只记「已选中的书架槽」上一次点击时刻，切到别的槽即清零。
+        var lastShelfTapAt by remember { mutableStateOf(0L) }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -77,7 +85,21 @@ fun ShellBottomBar(
                     badgeCount = if (tab == ShellTab.BOOKSHELF) badgeCount else 0,
                     reduceMotion = reduceMotion,
                     // B8 音效位：Tab 切换 15ms 金石相叩（切片-23:23）；后端未落地前不接空回调。
-                    onClick = { onSelect(tab) },
+                    onClick = {
+                        val now = SystemClock.uptimeMillis()
+                        if (ShellTabReselect.isReselect(selected, tab, lastShelfTapAt, now)) {
+                            lastShelfTapAt = 0L
+                            onReselect(tab)
+                        } else {
+                            // 只有「点的是当前书架槽」才续账；点其他槽 / 从别的槽切来一律重新起算。
+                            lastShelfTapAt = if (tab == ShellTab.BOOKSHELF && selected == ShellTab.BOOKSHELF) {
+                                now
+                            } else {
+                                0L
+                            }
+                        }
+                        onSelect(tab)
+                    },
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -125,8 +147,9 @@ private fun ShellTabItem(
                     colorFilter = ColorFilter.tint(contentColor),
                     modifier = Modifier.size(24.dp),
                 )
-                if (badgeCount > 0) {
-                    BadgeDot(count = badgeCount)
+                val badgeText = ShellBadgeText.of(badgeCount)
+                if (badgeText.isNotEmpty()) {
+                    BadgeDot(text = badgeText)
                 }
             }
             Spacer(Modifier.height(4.dp))
@@ -151,9 +174,9 @@ private fun ShellTabItem(
     }
 }
 
-/** 未读角标：朱砂小圆点 + 计数；计数归数据层推送，壳内只承担落点显示。 */
+/** 未读角标：朱砂小圆点 + 计数；计数归数据层推送，壳内只承担落点显示（99+ 归并在 [ShellBadgeText]）。 */
 @Composable
-private fun BadgeDot(count: Int) {
+private fun BadgeDot(text: String) {
     Box(
         modifier = Modifier
             .width(16.dp)
@@ -163,10 +186,12 @@ private fun BadgeDot(count: Int) {
         contentAlignment = Alignment.Center,
     ) {
         androidx.compose.foundation.text.BasicText(
-            text = count.toString(),
+            text = text,
+            maxLines = 1,
             style = TextStyle(
                 color = ComponentTokens.bgPage,
-                fontSize = 10.sp,
+                // 10sp 是单字符档；「99+」三字符用 8sp 才能落在 16dp 圆点内不溢出。
+                fontSize = if (text.length > 1) 8.sp else 10.sp,
                 fontFamily = FontFamily.SansSerif,
             ),
         )
