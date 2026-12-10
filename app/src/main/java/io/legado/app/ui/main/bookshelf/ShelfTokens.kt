@@ -38,7 +38,7 @@ object ShelfTokens {
      * 正文级小字（提示、计数、元信息）时低视力与阳光下都读不清；但那档是装饰线 / 禁用态的
      * 正确颜色，不能一律改深（改了共享层还会波及别域），所以本域分两档：装饰照旧，承字用本档。
      */
-    val textTertiaryReadable: Color = Color(0xFF6E6555)
+    val textTertiaryReadable: Color = Color(0xFF6E6555)  // 本域 WCAG 裁定指定值（palette 无同值成员，非副本漂移；见上 KDoc 实测对比度）
     /** --text-accent 朱砂 */
     val textAccent: Color = Color(ComponentPalette.TEXT_ACCENT)
     /** --brand-gold 暖金 */
@@ -107,6 +107,16 @@ object ShelfTokens {
     const val BOTTOM_LINE_HEIGHT_DP: Float = 2f
     /** 云灰 1px 分隔线 */
     const val DIVIDER_HEIGHT_DP: Float = 1f
+
+    /**
+     * 竖排书名的可用高度预算（dp）。
+     *
+     * 为什么取 72：卡片内竖排书名与右缘朱砂进度竖线等高（`ShelfBookCard` 竖线 `height(72.dp)`），
+     * 两者并排成一栏；预算取同高可保证「字列不会比进度线更长」这一视觉契约。
+     * 用途：字体放大（无障碍 200%）时由 [ShelfTitleFit.maxVerticalLines] 按此预算算能放几行，
+     * 放不下就在末位换省略号，而不是被卡片边缘硬裁（N-070）。
+     */
+    const val TITLE_COLUMN_MAX_DP: Float = 72f
 
     // —— 金色微粒（切片-10：卡片下方悬浮 15-20 粒极淡金色微粒）——
     const val PARTICLE_MIN: Int = 15

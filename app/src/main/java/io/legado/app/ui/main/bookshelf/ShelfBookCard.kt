@@ -327,8 +327,16 @@ private fun ShelfCardContent(book: ShelfBookUi, modifier: Modifier = Modifier) {
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     // 竖排书名（书名即封面，无封面图）
+                    // 字体放大时按可用高度折行：200% 字号下 5 字放不进 72dp 列，硬排会被卡片边缘裁掉末字，
+                    // 这里按「预算 ÷ (行高 × fontScale)」收行数并在末位换省略号（N-070，兜底不空白不硬裁）。
+                    val titleLineHeightSp = ShelfParams.TITLE_FONT_SIZE_SP.toFloat() + 2f
+                    val titleLines = ShelfTitleFit.maxVerticalLines(
+                        availableHeightDp = ShelfTokens.TITLE_COLUMN_MAX_DP,
+                        lineHeightSp = titleLineHeightSp,
+                        fontScale = LocalDensity.current.fontScale,
+                    )
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        verticalTitle(book.title).forEach { ch ->
+                        ShelfTitleFit.fitVertical(verticalTitle(book.title), titleLines).forEach { ch ->
                             BasicText(
                                 text = ch,
                                 style = TextStyle(
@@ -337,7 +345,7 @@ private fun ShelfCardContent(book: ShelfBookUi, modifier: Modifier = Modifier) {
                                     fontWeight = ShelfTokens.titleWeight,
                                     fontFamily = ShelfTokens.serifTitle,
                                     textAlign = TextAlign.Center,
-                                    lineHeight = (ShelfParams.TITLE_FONT_SIZE_SP.toFloat() + 2f).sp,
+                                    lineHeight = titleLineHeightSp.sp,
                                 ),
                             )
                         }
@@ -375,7 +383,7 @@ private fun ShelfCardContent(book: ShelfBookUi, modifier: Modifier = Modifier) {
             BasicText(
                 text = "${book.author} · ${book.chapterText}",
                 style = TextStyle(
-                    color = ShelfTokens.textTertiary,
+                    color = ShelfTokens.textTertiaryReadable,
                     fontSize = ShelfParams.AUTHOR_FONT_SIZE_SP.toFloat().sp,
                     fontFamily = ShelfTokens.serifBody,
                 ),
@@ -413,7 +421,7 @@ private fun ShelfCardContent(book: ShelfBookUi, modifier: Modifier = Modifier) {
                 BasicText(
                     text = book.percentText,
                     style = TextStyle(
-                        color = ShelfTokens.textTertiary,
+                        color = ShelfTokens.textTertiaryReadable,
                         fontSize = ShelfTokens.CHAPTER_SP.sp,
                         fontFamily = ShelfTokens.serifBody,
                     ),

@@ -74,8 +74,10 @@ fun ShellBottomBar(
     ) {
         // 暖金顶线：槽位区与内容区的视觉分界，线色取 token 金线档。
         InkDivider(variant = InkDividerVariant.GOLD_LINE, thickness = 1.dp)
-        // 双击回顶记账位：只记「已选中的书架槽」上一次点击时刻，切到别的槽即清零。
+        // 双击回顶记账位：记「上一次点击的是哪个槽 + 上一次点书架的时刻」，点别的槽即清零。
+        // 为什么记点击历史而不只看 selected：selected 是上一帧组合入参，切槽后马上再点会被读到旧值（N-072）。
         var lastShelfTapAt by remember { mutableStateOf(0L) }
+        var lastClickedTab by remember { mutableStateOf<ShellTab?>(null) }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -92,17 +94,14 @@ fun ShellBottomBar(
                     // B8 音效位：Tab 切换 15ms 金石相叩（切片-23:23）；后端未落地前不接空回调。
                     onClick = {
                         val now = SystemClock.uptimeMillis()
-                        if (ShellTabReselect.isReselect(selected, tab, lastShelfTapAt, now)) {
+                        if (ShellTabReselect.isReselectByClickHistory(lastClickedTab, tab, lastShelfTapAt, now)) {
                             lastShelfTapAt = 0L
                             onReselect(tab)
                         } else {
-                            // 只有「点的是当前书架槽」才续账；点其他槽 / 从别的槽切来一律重新起算。
-                            lastShelfTapAt = if (tab == ShellTab.BOOKSHELF && selected == ShellTab.BOOKSHELF) {
-                                now
-                            } else {
-                                0L
-                            }
+                            // 只有「连续两次点书架槽」才续账；中间点过别的槽一律重新起算。
+                            lastShelfTapAt = if (tab == ShellTab.BOOKSHELF) now else 0L
                         }
+                        lastClickedTab = tab
                         onSelect(tab)
                     },
                     modifier = Modifier.weight(1f),

@@ -36,4 +36,27 @@ object ShellTabReselect {
         lastAt > 0L &&
         now >= lastAt &&
         now - lastAt <= WINDOW_MS
+
+    /**
+     * 按「点击历史」判重选（N-072）。
+     *
+     * 改判据：新判据 + 原因——旧判据要求 `selected == BOOKSHELF`，而 `selected` 是上一帧组合的入参：
+     * 用户从发现槽点回书架、300ms 内再点一次（真人双击手速）时，第二次点击读到的 `selected` 可能仍是发现槽，
+     * 于是「双击回顶」被静默吞掉；反之点击历史是同步记账的，不受重组时机影响。
+     *
+     * @param lastClicked 上一次点击的槽（null 表示本次是首次点击）
+     * @param clicked 本次点击的槽
+     * @param lastAt 上一次点击书架槽的时刻（uptime 毫秒）；0 表示还没记过
+     * @param now 本次点击时刻（uptime 毫秒）
+     */
+    fun isReselectByClickHistory(
+        lastClicked: ShellTab?,
+        clicked: ShellTab,
+        lastAt: Long,
+        now: Long,
+    ): Boolean = clicked == ShellTab.BOOKSHELF &&
+        lastClicked == ShellTab.BOOKSHELF &&
+        lastAt > 0L &&
+        now >= lastAt &&
+        now - lastAt <= WINDOW_MS
 }

@@ -96,4 +96,66 @@ class ShellTabReselectTest {
             ),
         )
     }
+
+    // —— N-072 按点击历史判定：修「切槽后 400ms 内再点被 selected 旧值吞掉」——
+
+    @Test
+    fun `切回书架后紧接着再点算重选`() {
+        assertTrue(
+            ShellTabReselect.isReselectByClickHistory(
+                lastClicked = ShellTab.BOOKSHELF,
+                clicked = ShellTab.BOOKSHELF,
+                lastAt = 1_000L,
+                now = 1_300L,
+            ),
+        )
+    }
+
+    @Test
+    fun `上次点的是别的槽时不算重选`() {
+        assertFalse(
+            ShellTabReselect.isReselectByClickHistory(
+                lastClicked = ShellTab.EXPLORE,
+                clicked = ShellTab.BOOKSHELF,
+                lastAt = 1_000L,
+                now = 1_100L,
+            ),
+        )
+        assertFalse(
+            ShellTabReselect.isReselectByClickHistory(
+                lastClicked = null,
+                clicked = ShellTab.BOOKSHELF,
+                lastAt = 1_000L,
+                now = 1_100L,
+            ),
+        )
+    }
+
+    @Test
+    fun `历史判定同样只认书架槽且守 400ms 窗口`() {
+        assertFalse(
+            ShellTabReselect.isReselectByClickHistory(
+                lastClicked = ShellTab.SETTINGS,
+                clicked = ShellTab.SETTINGS,
+                lastAt = 1_000L,
+                now = 1_100L,
+            ),
+        )
+        assertFalse(
+            ShellTabReselect.isReselectByClickHistory(
+                lastClicked = ShellTab.BOOKSHELF,
+                clicked = ShellTab.BOOKSHELF,
+                lastAt = 1_000L,
+                now = 1_401L,
+            ),
+        )
+        assertTrue(
+            ShellTabReselect.isReselectByClickHistory(
+                lastClicked = ShellTab.BOOKSHELF,
+                clicked = ShellTab.BOOKSHELF,
+                lastAt = 1_000L,
+                now = 1_400L,
+            ),
+        )
+    }
 }
