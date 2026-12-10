@@ -174,11 +174,16 @@ android {
                 manifestPlaceholders.put("app_name", "@string/app_name")
             }
 
+            // 2026-12-10 出包线 patch231（R8 体积实验 C 组，见桶内 46/51 号）：
+            // 本轮把 R8 打开**只为一件事**——量出"打开混淆后体积能到多少"，作为体积阶梯的 C' 点。
+            // 它不是可交付包的候选：R8 打坏的是运行时反射面（Gson 字段、Rhino 的 @JavascriptInterface、
+            // Room 生成类），编译期一律不报错，只有装上真机才炸，而这条线没有真机。
+            // 原注释（保留原样，不改历史口径）：
             // 本阶段关闭 R8 混淆与资源压缩：7GB runner 上 100MB 级应用 minify 会 GC 抖动卡死；
             // release 退化为 compile+dex+签名，内存需求与 debug 对齐，保证稳定产出可覆盖安装包。
             // 后续若要恢复混淆，需换更大内存 runner 单独评估 Kotlin/Gradle 堆配比。
-            minifyEnabled false
-            shrinkResources = false
+            minifyEnabled true
+            shrinkResources = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro', 'cronet-proguard-rules.pro'
         }
         debug {
