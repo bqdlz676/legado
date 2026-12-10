@@ -1,6 +1,8 @@
 package io.legado.app.help.audio.bgm
 
+import android.animation.ValueAnimator
 import android.media.MediaPlayer
+import android.os.Looper
 import io.legado.app.audio.InkSoundPool
 import io.legado.app.audio.SfxMode
 import io.legado.app.constant.AppLog
@@ -39,6 +41,7 @@ class RealBgmPool(
             val path = BgmAssetRegistry.assetPath(assetKey)
             if (path == null) {
                 warningSink.onBgmWarning("BGM 未知资产键，静默 no-op: $assetKey ($phase)", null)
+                BgmController.markDegraded()
                 return
             }
             // 用户音乐优先：落文音乐播放器在播时不接管通道。
@@ -52,6 +55,7 @@ class RealBgmPool(
             val trackFile = materialize(path)
             if (trackFile == null) {
                 warningSink.onBgmWarning("BGM 素材物化失败，静默 no-op: $assetKey ($path)", null)
+                BgmController.markDegraded()
                 return
             }
             val mp = MediaPlayer()
@@ -59,26 +63,58 @@ class RealBgmPool(
             mp.isLooping = true
             baseVolume = volumeForSwitch(BgmController.currentSwitch)
             mp.setVolume(baseVolume, baseVolume)
+            currentVolume = baseVolume
             mp.prepare()
             mp.start()
             player = mp
             currentKey = assetKey
+            // 起播成功即解除降级态：素材修好后弱提示自动消失，不必重启进程。
+            BgmController.clearDegraded()
         }.onFailure { throwable ->
             warningSink.onBgmWarning("BGM 真实池播放降级: $assetKey ($phase)", throwable)
+            BgmController.markDegraded()
             AppLog.put("BGM 真实池播放降级: $assetKey", throwable)
         }
     }
 
     /** ducking：交战音效帧把 BGM 压到 [scale]（规格 ≤0.3），音效过后 [restore]。 */
     override fun duck(scale: Float) {
-        runCatching {
-            player?.setVolume(baseVolume * scale, baseVolume * scale)
-        }
+        rampTo(baseVolume * scale, BgmController.DUCK_DOWN_MS)
     }
 
     override fun restore() {
+        rampTo(baseVolume, BgmController.RESTORE_UP_MS)
+    }
+
+    /** 当前实际音量（渐变起点）；起播 / 重刷 / 渐变过程中同步，避免每次从 0 起跳。 */
+    private var currentVolume: Float = 0f
+
+    private var volumeAnimator: ValueAnimator? = null
+
+    /**
+     * 音量渐变：主线程走 [ValueAnimator] 补间，替代瞬时 setVolume 造成的爆音跳变
+     * （切片-22:77：下压 ≤500ms、恢复 ≤800ms）。无 Looper（合成线程 / 测试线程）时
+     * 退化为瞬时设置——宁可少一层平滑，也不把调用方卡在非主线程动画异常上。
+     */
+    private fun rampTo(target: Float, durationMs: Int) {
         runCatching {
-            player?.setVolume(baseVolume, baseVolume)
+            val mp = player ?: return
+            volumeAnimator?.cancel()
+            if (Looper.myLooper() == null) {
+                currentVolume = target
+                mp.setVolume(target, target)
+                return
+            }
+            val anim = ValueAnimator.ofFloat(currentVolume, target).apply {
+                duration = durationMs.toLong()
+                addUpdateListener { animator ->
+                    val v = animator.animatedValue as Float
+                    currentVolume = v
+                    runCatching { mp.setVolume(v, v) }
+                }
+                start()
+            }
+            volumeAnimator = anim
         }
     }
 
@@ -86,6 +122,7 @@ class RealBgmPool(
     override fun refreshVolume() {
         runCatching {
             baseVolume = volumeForSwitch(BgmController.currentSwitch)
+            currentVolume = baseVolume
             player?.setVolume(baseVolume, baseVolume)
         }
     }
@@ -112,6 +149,8 @@ class RealBgmPool(
     }.getOrNull()
 
     private fun stopCurrent() {
+        volumeAnimator?.cancel()
+        volumeAnimator = null
         runCatching {
             player?.let {
                 if (it.isPlaying) it.stop()

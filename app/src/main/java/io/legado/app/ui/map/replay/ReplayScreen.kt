@@ -2,6 +2,9 @@ package io.legado.app.ui.map.replay
 
 // F-73 冻结：本模块无具体规格，暂停扩写与新派单；须先出 ≥2 份候选规格→独立选型→再重做（审计 表四#6，U11 回放，待 D17 壳吸收后定去留）
 
+import android.content.ComponentCallbacks2
+import android.content.res.Configuration
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
@@ -109,6 +112,30 @@ fun ReplayScreenHost(
     var lastClashCount by remember { mutableStateOf(0) }
     var lastEncounterCount by remember { mutableStateOf(0) }
     var lastComplete by remember { mutableStateOf(false) }
+    // 恢复令牌：连续交战间隔短于「音效尾巴 + 回升」窗时只有最后一次恢复生效，
+    // 否则旧协程会把后一次 duck 提前解除（判据「恢复 ≤800ms」看最后一次交战）。
+    var restoreToken by remember { mutableStateOf(0) }
+    // 切后台信号：TRIM_MEMORY_UI_HIDDEN 是官方「UI 已不可见」时机，此刻停 BGM；
+    // 回前台在首帧按控制器阶段记忆补一次，不叠播（D26 判据 6 的回前台半边）。
+    var bgStopped by remember { mutableStateOf(false) }
+    // 用户音乐上下沿：起播即让位（停轨），停播即原位接管；只记布尔沿，不另存播放状态。
+    var wasUserMusic by remember { mutableStateOf(false) }
+    DisposableEffect(context) {
+        val callbacks = object : ComponentCallbacks2 {
+            override fun onTrimMemory(level: Int) {
+                if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+                    BgmController.pauseForBackground()
+                    bgStopped = true
+                }
+            }
+
+            override fun onConfigurationChanged(newConfig: Configuration) = Unit
+
+            override fun onLowMemory() = Unit
+        }
+        context.applicationContext.registerComponentCallbacks(callbacks)
+        onDispose { context.applicationContext.unregisterComponentCallbacks(callbacks) }
+    }
     // 阶段判定只看列表空非空；占位记录不参与数值结算，仅满足 TurnResult 构造。
     val dummyMove = remember {
         MoveRecord("shell", "shell", "shell", "move",
@@ -127,13 +154,26 @@ fun ReplayScreenHost(
 
     SideEffect {
         val d = activeDirector
+        // 回前台首帧：只有后台停过才补一次，靠阶段记忆原位恢复，不重复起播。
+        if (bgStopped) {
+            bgStopped = false
+            BgmController.resumeFromBackground()
+        }
+        // 用户音乐上下沿：起播让位、停播接管（优先级 用户音乐 > 推演 BGM > 无音乐）。
+        val userMusic = AudioPlayService.isPlaying
+        if (!wasUserMusic && userMusic) BgmController.yieldToUserMusic()
+        if (wasUserMusic && !userMusic) BgmController.resumeFromBackground()
+        wasUserMusic = userMusic
         // 新增交战效果：战鼓 + 铜镲短击；同步把 BGM 压到 duck 档，音效过后恢复。
         if (d.clashes.size > lastClashCount) {
             InkSoundPool.play(SfxAssetKeys.SFX_BATTLE_CLASH)
             BgmController.duckBgm()
+            val token = restoreToken + 1
+            restoreToken = token
             scope.launch {
-                delay(800)
-                BgmController.restoreBgm()
+                // 等交战音效放完（大鼓 120ms + 余量）再回升，时间窗取控制器常量不写死。
+                delay(BgmController.CLASH_SFX_TAIL_MS.toLong())
+                if (restoreToken == token) BgmController.restoreBgm()
             }
         }
         lastClashCount = d.clashes.size
@@ -445,6 +485,8 @@ private fun BgmSpeakerButton(modifier: Modifier = Modifier) {
     }
     val stateLabel = when {
         userMusicPlaying -> "已让位给你的音乐"
+        // 素材缺失 / 解码失败的弱提示（切片-22:82）：不假装有声，图标文字同时给出降级原因。
+        BgmController.bgmDegraded -> "BGM 素材缺失，仅音效"
         switch == BgmSwitch.ON -> "BGM 开"
         switch == BgmSwitch.LOW -> "BGM 低音量"
         else -> "BGM 关"

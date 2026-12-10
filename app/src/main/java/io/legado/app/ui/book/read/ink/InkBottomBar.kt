@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import io.legado.app.audio.InkSoundPool
 import io.legado.app.audio.SfxMode
 import io.legado.app.audio.SfxModePrefStore
+import io.legado.app.utils.defaultSharedPreferences
 import io.legado.app.utils.toastOnUi
 
 /**
@@ -55,6 +57,18 @@ fun InkBottomBar(
     // D27 三态同源：绑定持久化桩口；本地态初值取自同一状态位，不另存第二份开关值。
     LaunchedEffect(Unit) { InkSoundPool.bindModeStore(SfxModePrefStore) }
     var mode by remember { mutableStateOf(InkSoundPool.currentMode) }
+
+    // 设置页镜像 → 底栏：监听同一偏好键，回调只重读状态位（不写、不缓存第二份）；
+    // 为什么用偏好监听而不是事件总线：两处本就是同一键的两个视图，监听键变更不会漏改。
+    DisposableEffect(context) {
+        val prefs = context.defaultSharedPreferences
+        val listener =
+            android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, changed ->
+                if (changed == SfxModePrefStore.PREF_KEY) mode = InkSoundPool.currentMode
+            }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
 
     if (!visible) {
         Box(
