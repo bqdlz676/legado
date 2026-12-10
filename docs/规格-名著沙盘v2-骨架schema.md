@@ -55,7 +55,8 @@
 | `patchRef` | String | 否 | 用全书默认 patch | 局部地形偏离底座（C:261 思路），指向 `assets/sandbox/patches/` 下文件 |
 | `sourceChapter` | Int | 否 | 写 `null`，**不省略字段** | 0/24、0/44 待回源现状：空值本身就是数据，省略会让「未回源」和「忘了填」无法区分 |
 | `sourceQuote` | String | 否 | 写 `null` | 正文层展示依据；许可三态下 UNREGISTERED 时不显示 |
-| `tags` | String[] | 否 | `[]` | 分组与图例，不参与逻辑 |
+| `tags` | String[] | 否 | `[]` | 分组与图例，不参与逻辑；17 条 type 缺口的语义（关隘/战场/市井/水府）全由 tag 承载，见 `docs/规格-名著沙盘v2-type缺口.md` §二 |
+| `geometry` | Object | 否 | `null`，按 type 画默认形（`water` 画圆点+波纹） | 水体/林地的**形状**：`{"kind":"polygon"\|"polyline","pts":[[x,y],...]}`。为什么不用 tag 存坐标：tag 是字符串数组，塞数字会变成不可校验的字符串数学（N-021 §四 定） |
 
 ## 三、人物 `persons[]`
 

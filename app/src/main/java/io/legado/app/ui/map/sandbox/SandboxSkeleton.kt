@@ -5,6 +5,23 @@ import com.google.gson.JsonParser
 import java.io.InputStream
 
 /**
+ * 地点几何（可选）：只服务水体 / 林地这类「有形状但不是体块」的实体。
+ *
+ * 为什么单独成类型而不是塞 tags：tags 是字符串数组，把坐标拼成 "12.3,45.6" 会变成不可校验的
+ * 字符串数学，读取器也无法保证数值合法。kind 只允许 polygon / polyline，其余按 null 处理。
+ */
+data class LiteratureGeometry(
+    val kind: String,
+    val points: List<Pair<Double, Double>>,
+) {
+    companion object {
+        const val KIND_POLYGON: String = "polygon"
+        const val KIND_POLYLINE: String = "polyline"
+        val ALLOWED: Set<String> = setOf(KIND_POLYGON, KIND_POLYLINE)
+    }
+}
+
+/**
  * 单处地点（纯 JVM）。
  *
  * 坐标为**局部平面**（x/y，非经纬度）：名著场景是虚构空间，若硬塞真实经纬度会把
@@ -23,6 +40,7 @@ data class LiteraturePlace(
     val sourceChapter: Int?,
     val sourceQuote: String?,
     val tags: List<String>,
+    val geometry: LiteratureGeometry? = null,
 )
 
 /** 单个人物。role 取 protagonist / supporting / other，决定标签密度降级时的隐藏次序。 */
@@ -154,6 +172,7 @@ object SandboxSkeleton {
                 sourceChapter = optInt(p, "sourceChapter"),
                 sourceQuote = optString(p, "sourceQuote"),
                 tags = optStringList(p, "tags"),
+                geometry = optGeometry(p, "geometry"),
             )
         }
         val placeIds = places.mapTo(HashSet()) { it.id }
@@ -250,6 +269,36 @@ object SandboxSkeleton {
 
     private fun optBool(o: JsonObject, k: String): Boolean? =
         runCatching { if (o.get(k).isJsonNull) null else o.get(k).asBoolean }.getOrNull()
+
+    /** 几何取值：kind 不在白名单或点数不足 2 时整体按 null（不画半个水体）。 */
+    private fun optGeometry(o: JsonObject, k: String): LiteratureGeometry? =
+        runCatching {
+            val el = o.get(k)
+            if (el == null || el.isJsonNull || !el.isJsonObject) {
+                null
+            } else {
+                val g = el.asJsonObject
+                val kind = optString(g, "kind")
+                val arr = g.get("pts")
+                if (kind == null || kind !in LiteratureGeometry.ALLOWED ||
+                    arr == null || !arr.isJsonArray
+                ) {
+                    null
+                } else {
+                    val pts = arr.asJsonArray.mapNotNull { pair ->
+                        if (!pair.isJsonArray || pair.asJsonArray.size() < 2) {
+                            null
+                        } else {
+                            runCatching {
+                                val a = pair.asJsonArray
+                                a[0].asDouble to a[1].asDouble
+                            }.getOrNull()
+                        }
+                    }
+                    if (pts.size < 2) null else LiteratureGeometry(kind, pts)
+                }
+            }
+        }.getOrNull()
 
     private fun optStringList(o: JsonObject, k: String): List<String> =
         runCatching {

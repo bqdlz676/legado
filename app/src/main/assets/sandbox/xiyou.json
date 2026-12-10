@@ -11,7 +11,7 @@
     { "id": "xy_shuilian", "name": "水帘洞", "type": "other", "x": 16.0, "y": 26.0, "elevation": 7.0, "parentId": "xy_huaguoshan", "patchRef": null, "sourceChapter": 1, "sourceQuote": null, "tags": ["洞府"] },
     { "id": "xy_wuxingshan", "name": "五行山", "type": "other", "x": 30.0, "y": 34.0, "elevation": 6.0, "parentId": null, "patchRef": null, "sourceChapter": 14, "sourceQuote": null, "tags": ["镇压处"] },
     { "id": "xy_gaolaozhuang", "name": "高老庄", "type": "other", "x": 40.0, "y": 42.0, "elevation": 1.0, "parentId": null, "patchRef": null, "sourceChapter": 18, "sourceQuote": null, "tags": ["村落"] },
-    { "id": "xy_liushahé", "name": "流沙河", "type": "water", "x": 46.0, "y": 46.0, "elevation": 0.0, "parentId": null, "patchRef": null, "sourceChapter": 22, "sourceQuote": null, "tags": ["水域"] },
+    { "id": "xy_liushahé", "name": "流沙河", "type": "water", "x": 46.0, "y": 46.0, "elevation": 0.0, "parentId": null, "patchRef": null, "sourceChapter": 22, "sourceQuote": null, "tags": ["水域"], "geometry": { "kind": "polyline", "pts": [[44, 44], [46, 46], [49, 47], [51, 49]] } },
     { "id": "xy_baiguling", "name": "白虎岭", "type": "other", "x": 52.0, "y": 50.0, "elevation": 5.0, "parentId": null, "patchRef": null, "sourceChapter": 27, "sourceQuote": null, "tags": ["山岭"] },
     { "id": "xy_huoyanshan", "name": "火焰山", "type": "other", "x": 64.0, "y": 56.0, "elevation": 8.0, "parentId": null, "patchRef": null, "sourceChapter": 59, "sourceQuote": null, "tags": ["山岭"] },
     { "id": "xy_lingshan", "name": "灵山", "type": "temple", "x": 78.0, "y": 64.0, "elevation": 10.0, "parentId": null, "patchRef": null, "sourceChapter": 98, "sourceQuote": null, "tags": ["佛地", "终点"] },

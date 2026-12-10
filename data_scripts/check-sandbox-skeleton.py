@@ -71,6 +71,14 @@ for book in BOOKS:
         par = p.get("parentId")
         if par is not None and par not in pid:
             errors.append("%s/places/%s: parentId 悬空 %s" % (book, p.get("id"), par))
+        # geometry 可选；给了就必须是 polygon/polyline 且至少 2 个二维点（否则读取器会按 null 丢形状）
+        geo = p.get("geometry")
+        if geo is not None:
+            if geo.get("kind") not in ("polygon", "polyline"):
+                errors.append("%s/places/%s: geometry.kind 非法 %s" % (book, p.get("id"), geo.get("kind")))
+            pts = geo.get("pts") or []
+            if len(pts) < 2 or any(len(q) != 2 for q in pts):
+                errors.append("%s/places/%s: geometry.pts 形状非法（%d 点）" % (book, p.get("id"), len(pts)))
 
     for p in data.get("persons", []):
         home = p.get("homePlaceId")
