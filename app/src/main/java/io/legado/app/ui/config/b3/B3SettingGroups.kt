@@ -1,5 +1,6 @@
 package io.legado.app.ui.config.b3
 
+import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -12,6 +13,8 @@ import io.legado.app.ui.config.backuptool.BackupToolRoute
 import io.legado.app.ui.config.diag.DiagnosticPanelRoute
 import io.legado.app.ui.config.readercore.ReaderCorePanelRoute
 import io.legado.app.ui.main.search.SettingHintBridge
+import io.legado.app.ui.map.astro.SkyActivity
+import io.legado.app.ui.map.replay.ReplayActivity
 import io.legado.app.utils.putPrefInt
 import io.legado.app.utils.putPrefString
 
@@ -243,6 +246,24 @@ internal fun b3SettingGroups(
                     keywords = listOf("gray", "灰度", "黑白"),
                 ),
             ) + b3ReaderCorePanelRows(openPanel),
+        ),
+        // ── 星图与战役：把已在树里、但一直没进 Manifest 的两个产品面接出来 ──
+        B3SettingGroup(
+            title = "星图与战役",
+            rows = listOf(
+                B3ValueRow(
+                    title = "星图",
+                    summary = "天文投影 · 星表 / 节气 / 月建",
+                    keywords = listOf("sky", "星图", "星空", "天文", "节气"),
+                    onClick = { context.startActivity(Intent(context, SkyActivity::class.java)) },
+                ),
+                B3ValueRow(
+                    title = "战役回放",
+                    summary = "长平之战 · 回合 / 士气 / 告警",
+                    keywords = listOf("replay", "战役", "回放", "推演"),
+                    onClick = { context.startActivity(Intent(context, ReplayActivity::class.java)) },
+                ),
+            ),
         ),
         B3SettingGroup(
             title = "备份与云同步",
