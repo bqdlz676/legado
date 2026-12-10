@@ -215,12 +215,6 @@
             android:label="墨板画板"
             android:theme="@style/AppTheme.Light"
             android:windowSoftInputMode="adjustResize" />
-        <!-- 阅读界面（Legacy 横排通道，降级备选保留） -->
-        <activity
-            android:name=".ui.book.read.ReadBookActivity"
-            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout"
-            android:exported="false"
-            android:launchMode="singleTask" />
 
         <!-- 落文竖排阅读壳（灵魂闭环入口）；S-Pen 远程动作关联目标，翻页键处理待新壳接入 -->
         <activity

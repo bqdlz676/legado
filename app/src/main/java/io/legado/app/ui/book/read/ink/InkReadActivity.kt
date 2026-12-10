@@ -33,6 +33,9 @@ import io.legado.app.ui.book.read.page.ReaderDetailRequest
 import io.legado.app.ui.book.read.page.delegate.PageDelegate
 import io.legado.app.ui.book.read.page.provider.TextPageFactory
 import io.legado.app.ui.book.toc.TocActivityResult
+import io.legado.app.ui.widget.DialogHosts
+import io.legado.app.ui.widget.NoopReaderPanelHost
+import io.legado.app.ui.widget.ReaderPanelHost
 import io.legado.app.utils.eventObservable
 import io.legado.app.utils.getPrefBoolean
 import io.legado.app.utils.putPrefBoolean
@@ -90,6 +93,22 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
      * 开合闸 / 只读快照收口在该件内；状态持有者纯层不持 Activity，摘层收口见 [ReaderSheetHost.release]。
      */
     private val readerSheetHost = ReaderSheetHost(this)
+
+    /**
+     * 底部面板计数注入点（承接旧阅读面面板栈计数语义）：备忘录等底部面板挂载 / 卸载
+     * 时经 [DialogHosts.reader] 回调到本计数器；仅维护计数，不改变既有面板可见性行为。
+     * Activity 销毁时回落到 [NoopReaderPanelHost]，避免全局单例持有已销毁宿主。
+     */
+    private var panelDialog = 0
+    private val readerPanelHost = object : ReaderPanelHost {
+        override fun onPanelAttached(activity: Context?) {
+            panelDialog++
+        }
+
+        override fun onPanelDetached(activity: Context?) {
+            if (panelDialog > 0) panelDialog--
+        }
+    }
 
     /**
      * MEDIA_BUTTON 广播接收器（交接清单 #11 遗留：新壳此前未订阅媒体键）。
@@ -243,6 +262,9 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
         // 宿主阅读页不被重排 / 重算 layout（切片-11 §5.4）；幂等只挂一次。
         readerSheetHost.attachReaderSheetOverlay()
 
+        // 底部面板计数注入：本宿主承接备忘录等底部面板的挂载 / 卸载计数回调。
+        DialogHosts.reader = readerPanelHost
+
         // 旋转 / 配置变更重建恢复（Q-838，方案 A）：从 savedInstanceState 回灌在场请求；
         // 换书 / 字段损坏 / 离场段残留三类静默不恢复，不叠层、不播入场动画。
         readerSheetHost.restoreStateFromBundle(savedInstanceState)
@@ -352,6 +374,8 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
         // 摘详情半屏覆盖层：移除 Window 内 ComposeView 并收口状态持有者，避免 Window / View 泄漏；
         // 摘层细节与幂等口径见 [ReaderSheetHost.release]。
         readerSheetHost.release()
+        // 回落面板计数默认实现，避免全局注册表持有已销毁宿主。
+        DialogHosts.reader = NoopReaderPanelHost
         syncDialog?.dismiss()
         syncDialog = null
         ReadBook.unregister(readCallback)

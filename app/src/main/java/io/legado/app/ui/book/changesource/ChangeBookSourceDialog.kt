@@ -33,7 +33,6 @@ import io.legado.app.lib.dialogs.alert
 import io.legado.app.lib.theme.elevation
 import io.legado.app.lib.theme.getPrimaryTextColor
 import io.legado.app.lib.theme.primaryColor
-import io.legado.app.ui.book.read.ReadBookActivity
 import io.legado.app.ui.book.source.edit.BookSourceEditActivity
 import io.legado.app.ui.book.source.manage.BookSourceActivity
 import io.legado.app.ui.widget.dialog.WaitDialog
@@ -68,6 +67,14 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
         }
     }
 
+    companion object {
+        /**
+         * 是否由阅读页宿主拉起（旧宿主类型判断已改为 Bundle 参数透传）。
+         * 旧横排阅读面下线后所有现存调用方均非阅读页宿主，默认 false；需要时由调用方写入。
+         */
+        internal const val ARG_FROM_READER = "fromReader"
+    }
+
     private val binding by viewBinding(DialogBookChangeSourceBinding::bind)
     private val groups = linkedSetOf<String>()
     private val callBack: CallBack? get() = activity as? CallBack
@@ -91,7 +98,11 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
         autoScrollCurrentSource = true
         binding.toolBar.setBackgroundColor(primaryColor)
-        viewModel.initData(arguments, callBack?.oldBook, activity is ReadBookActivity)
+        viewModel.initData(
+            arguments,
+            callBack?.oldBook,
+            arguments?.getBoolean(ARG_FROM_READER, false) == true,
+        )
         showTitle()
         initMenu()
         initRecyclerView()

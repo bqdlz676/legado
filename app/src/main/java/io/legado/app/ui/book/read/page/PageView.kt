@@ -27,14 +27,12 @@ import io.legado.app.help.config.ReadTipConfig
 import io.legado.app.help.config.ReaderInfoValues
 import io.legado.app.lib.theme.accentColor
 import io.legado.app.model.ReadBook
-import io.legado.app.ui.book.read.ReadBookActivity
 import io.legado.app.ui.book.read.page.entities.TextLine
 import io.legado.app.ui.book.read.page.entities.TextPage
 import io.legado.app.ui.book.read.page.entities.TextPos
 import io.legado.app.ui.book.read.page.provider.ChapterProvider
 import io.legado.app.ui.widget.BatteryView
 import io.legado.app.ui.widget.InkPaperDrawable
-import io.legado.app.utils.activity
 import io.legado.app.utils.applyNavigationBarPadding
 import io.legado.app.utils.applyStatusBarPadding
 import io.legado.app.utils.dpToPx
@@ -58,7 +56,6 @@ internal object BookmarkIndicatorGeometry {
 class PageView(context: Context) : FrameLayout(context) {
 
     private val binding = ViewBookPageBinding.inflate(LayoutInflater.from(context), this, true)
-    private val readBookActivity get() = activity as? ReadBookActivity
     private var battery = 100
     private var readerInfoValues = ReaderInfoValues(battery = 100)
     private var readerInfoViews = emptyArray<ReaderInfoView>()
@@ -165,7 +162,7 @@ class PageView(context: Context) : FrameLayout(context) {
      */
     fun upStatusBar() = with(binding.vwStatusBar) {
 //        setPadding(paddingLeft, context.statusBarHeight, paddingRight, paddingBottom)
-        isGone = ReadBookConfig.hideStatusBar || readBookActivity?.isInMultiWindow == true
+        isGone = ReadBookConfig.hideStatusBar
     }
 
     fun upNavigationBar() {
@@ -186,9 +183,6 @@ class PageView(context: Context) : FrameLayout(context) {
                     insets.right,
                     insets.bottom
                 )
-                if (isMainView) {
-                    readBookActivity?.upBookmarkIndicator()
-                }
                 windowInsets
             }
         } else {

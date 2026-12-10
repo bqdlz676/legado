@@ -83,8 +83,7 @@ import io.legado.app.ui.book.changesource.ChangeBookSourceDialog
 import io.legado.app.ui.book.group.GroupSelectDialog
 import io.legado.app.ui.book.info.edit.BookInfoEditActivity
 import io.legado.app.ui.book.manga.ReadMangaActivity
-import io.legado.app.ui.book.read.ReadBookActivity
-import io.legado.app.ui.book.read.ReadBookActivity.Companion.RESULT_DELETED
+import io.legado.app.constant.ReadResultCodes
 import io.legado.app.ui.book.read.ink.InkReadActivity
 import io.legado.app.ui.book.search.SearchScope
 import io.legado.app.ui.main.bookshelf.ShelfSearchRouter
@@ -178,7 +177,7 @@ class BookInfoActivity :
                 upTvBookshelf()
             }
 
-            RESULT_DELETED -> {
+            ReadResultCodes.RESULT_DELETED -> {
                 setResult(RESULT_OK)
                 finish()
             }

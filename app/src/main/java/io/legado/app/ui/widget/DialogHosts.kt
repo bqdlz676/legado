@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import io.legado.app.ui.association.OnLineImportActivity
-import io.legado.app.ui.book.read.ReadBookActivity
 import io.legado.app.ui.code.CodeEditActivity
 import io.legado.app.ui.code.CodeTextTransfer
 
@@ -20,10 +19,10 @@ import io.legado.app.ui.code.CodeTextTransfer
 /** 读书页宿主：备忘录面板挂载 / 卸载时通知宿主刷新阅读菜单与系统栏可见性计数。 */
 interface ReaderPanelHost {
 
-    /** 面板挂载：对应旧路径 `bottomDialog++`。 */
+    /** 面板挂载计数：阅读面打开底部面板时回调。 */
     fun onPanelAttached(activity: Context?)
 
-    /** 面板卸载：与挂载配对，对应旧路径 `bottomDialog--`。 */
+    /** 面板卸载计数：与挂载配对，阅读面关闭底部面板时回调。 */
     fun onPanelDetached(activity: Context?)
 }
 
@@ -76,16 +75,16 @@ interface TextBufferTransfer {
     fun deleteDraft(context: Context, path: String?)
 }
 
-/** 默认实现：第一步保持现有调用路径不变；B 线注入后随旧 import 一并删除。 */
-private object DefaultReaderPanelHost : ReaderPanelHost {
+/**
+ * 默认空实现：不持有任何上层 Activity 类型。
+ * 面板挂载 / 卸载计数语义已迁到阅读新面宿主侧注入点；
+ * 宿主未注入时此处为安全 no-op，不再做强转。
+ */
+internal object NoopReaderPanelHost : ReaderPanelHost {
 
-    override fun onPanelAttached(activity: Context?) {
-        (activity as? ReadBookActivity)?.let { it.bottomDialog++ }
-    }
+    override fun onPanelAttached(activity: Context?) = Unit
 
-    override fun onPanelDetached(activity: Context?) {
-        (activity as? ReadBookActivity)?.let { it.bottomDialog-- }
-    }
+    override fun onPanelDetached(activity: Context?) = Unit
 }
 
 private object DefaultImportPageHost : ImportPageHost {
@@ -150,7 +149,7 @@ private object DefaultTextBufferTransfer : TextBufferTransfer {
 object DialogHosts {
 
     @JvmField
-    var reader: ReaderPanelHost = DefaultReaderPanelHost
+    var reader: ReaderPanelHost = NoopReaderPanelHost
 
     @JvmField
     var importer: ImportPageHost = DefaultImportPageHost
