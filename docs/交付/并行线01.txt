@@ -21,3 +21,5 @@ app/src/test/java/io/legado/app/ui/main/search/SearchDebounceTest.kt
 app/src/test/java/io/legado/app/ui/main/shell/ShellTabReselectTest.kt
 app/src/test/java/io/legado/app/ui/main/shell/ShellTabTest.kt
 docs/wins/01-搜索与书架边界.md
+# 需主控：res/drawable/ic_tab_settings_e.xml res/drawable/ic_tab_settings_s.xml ｜ D25 要求「设置齿轮」，现为双滑杆字形（2 竖线 + 2 圆点）；建议按 24dp viewport、1.5dp 描边、8 齿 + 内圆 r=3 + 轴 r=1.2 重绘，双态色沿用 #8B6914 / 暖金
+# 需主控：app/src/main/java/io/legado/app/ui/main/bookshelf/UrlAddBookGroup.kt ｜ mergeBookGroupForUrlAdd/migrateBookForUrlAdd 仅自身与单测引用，URL 加书未接线；建议在导入完成回调处按当前选中分组调用（接线点在导入流程，非本线域）
