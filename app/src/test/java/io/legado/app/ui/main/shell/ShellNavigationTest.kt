@@ -63,4 +63,19 @@ class ShellNavigationTest {
             assertTrue(tab.iconOnRes != tab.iconOffRes)
         }
     }
+
+    @Test
+    fun `三槽返回决策穷举：只有书架槽退出，其余一律回书架`() {
+        // 穷举而非抽点：将来加槽位时这条会直接红，逼着补决策，不会静默多出一个「按返回没反应」的槽。
+        val exits = ShellTab.values().filter {
+            ShellNavigation.backDecision(it) == ShellBackDecision.EXIT
+        }
+        assertEquals(listOf(ShellTab.BOOKSHELF), exits)
+    }
+
+    @Test
+    fun `reduce-motion 下壳转场时长归零（同一口径见 ShellMotionGateTest）`() {
+        assertEquals(0, io.legado.app.ui.motion.contract.motionDurationMs("PANEL", reduceMotion = true))
+        assertTrue(io.legado.app.ui.motion.contract.motionDurationMs("PANEL", reduceMotion = false) > 0)
+    }
 }
