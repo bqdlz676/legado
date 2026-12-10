@@ -419,6 +419,17 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
         }
     }
 
+    /**
+     * singleTask 二次唤起换书：既有实例被新 Intent 拉起时补喂 bookUrl / index / chapterPos，
+     * 口径对齐旧 ReadBookActivity.onNewIntent（ReadBookActivity.kt:709-719）。
+     * 未覆写本回调时，新 intent 不会进 initData，阅读面停在上一本书。
+     */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        viewModel.initData(intent)
+    }
+
     override fun onStart() {
         super.onStart()
         // 动态注册媒体键接收器；NOT_EXPORTED：只消费系统 MEDIA_BUTTON 广播，不对外暴露入口。
