@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -443,7 +444,7 @@ private fun ImportRow(
 
 /** 底部选择栏：计数 + 全选 / 反选 / 删除 + 暖金主按钮加入书架。 */
 @Composable
-private fun SelectionBar(
+private fun BoxScope.SelectionBar(
     selectedCount: Int,
     labels: ImportBookInkLabels,
     onSelectAll: () -> Unit,
