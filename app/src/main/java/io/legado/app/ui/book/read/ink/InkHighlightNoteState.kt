@@ -50,7 +50,7 @@ class InkHighlightNoteState(initial: List<HighlightNoteEntry> = emptyList()) {
     }
 
     /** 批注草稿更新（输入过程态，未落库）。 */
-    fun setDraftNote(note: String) {
+    fun updateDraftNote(note: String) {
         draftNote = note
     }
 

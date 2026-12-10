@@ -59,7 +59,7 @@ fun InkHighlightNotePanel(
                     editing = state.editingTime == entry.time,
                     draftNote = state.draftNote,
                     onStartEdit = { state.startEdit(entry) },
-                    onDraftChange = { state.setDraftNote(it) },
+                    onDraftChange = { state.updateDraftNote(it) },
                     onSave = { onSaveNote(entry.time, state.draftNote) },
                     onEndEdit = { state.endEdit() },
                     onDelete = { onDelete(entry) },

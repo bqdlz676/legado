@@ -46,7 +46,7 @@ class InkImageGalleryTest {
     @Test
     fun `前后翻页 在边界内推进并复位倍率`() {
         val state = InkImageGalleryState(refs(3), initialIndex = 0)
-        state.setScale(2.5f)
+        state.zoomTo(2.5f)
         assertTrue(state.next())
         assertEquals(1, state.index)
         assertEquals(1f, state.scale, 0f)
@@ -68,9 +68,9 @@ class InkImageGalleryTest {
     @Test
     fun `缩放倍率越界夹取到上下限`() {
         val state = InkImageGalleryState(refs(2))
-        state.setScale(0.2f)
+        state.zoomTo(0.2f)
         assertEquals(InkImageGalleryState.MIN_SCALE, state.scale, 0f)
-        state.setScale(9f)
+        state.zoomTo(9f)
         assertEquals(InkImageGalleryState.MAX_SCALE, state.scale, 0f)
     }
 }

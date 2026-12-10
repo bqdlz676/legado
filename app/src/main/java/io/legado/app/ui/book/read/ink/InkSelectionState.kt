@@ -30,7 +30,7 @@ class InkSelectionState {
         private set
 
     /** 写入选区草稿；null 表示清空选区。 */
-    fun setDraft(draft: InkSelectionDraft?) {
+    fun openDraft(draft: InkSelectionDraft?) {
         this.draft = draft
         menuVisible = draft != null
     }

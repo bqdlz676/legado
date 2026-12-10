@@ -50,21 +50,21 @@ class InkSelectionController(
             level = InkSelectionLevel.WORD,
             selectParagraph = selectParagraph,
         ) ?: return
-        state.setDraft(draft)
+        state.openDraft(draft)
     }
 
     /** 拖起点手柄到新偏移；落空保持原选区。 */
     fun onDragStart(newOffset: Int) {
         val current = state.draft ?: return
         val next = InkSelectionCore.dragStart(glyphs(), bodyText(), current, newOffset) ?: return
-        state.setDraft(next)
+        state.openDraft(next)
     }
 
     /** 拖终点手柄到新偏移；落空保持原选区。 */
     fun onDragEnd(newOffset: Int) {
         val current = state.draft ?: return
         val next = InkSelectionCore.dragEnd(glyphs(), bodyText(), current, newOffset) ?: return
-        state.setDraft(next)
+        state.openDraft(next)
     }
 
     /** 取消选区（点空白 / 菜单命令完成 / 返回键）。 */

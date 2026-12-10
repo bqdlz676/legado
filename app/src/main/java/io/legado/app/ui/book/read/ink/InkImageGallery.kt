@@ -102,7 +102,7 @@ class InkImageGalleryState(
     }
 
     /** 设置缩放倍率；越界夹取，不接受负倍率。 */
-    fun setScale(scale: Float) {
+    fun zoomTo(scale: Float) {
         this.scale = scale.coerceIn(MIN_SCALE, MAX_SCALE)
     }
 
