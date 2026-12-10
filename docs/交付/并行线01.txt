@@ -1,0 +1,38 @@
+app/src/main/java/io/legado/app/ui/main/bookshelf/ShelfStateDeriver.kt
+app/src/main/java/io/legado/app/ui/main/bookshelf/ShelfNetworkObserver.kt
+app/src/main/java/io/legado/app/ui/main/bookshelf/ShelfTokens.kt
+app/src/main/java/io/legado/app/ui/main/bookshelf/ShelfBookUi.kt
+app/src/main/java/io/legado/app/ui/main/bookshelf/BookshelfScreen.kt
+app/src/main/java/io/legado/app/ui/main/bookshelf/InkShelfFragment.kt
+app/src/main/java/io/legado/app/ui/main/bookshelf/search/SearchOverlayParams.kt
+app/src/main/java/io/legado/app/ui/main/search/SearchTokens.kt
+app/src/main/java/io/legado/app/ui/main/search/SearchDebounce.kt
+app/src/main/java/io/legado/app/ui/main/search/InkSearchViewModel.kt
+app/src/main/java/io/legado/app/ui/main/shell/ShellTabReselect.kt
+app/src/main/java/io/legado/app/ui/main/shell/ShellBadgeText.kt
+app/src/main/java/io/legado/app/ui/main/shell/ShellBottomBar.kt
+app/src/main/java/io/legado/app/ui/main/shell/MainShell.kt
+app/src/main/java/io/legado/app/ui/main/shell/ShellPageSlot.kt
+app/src/main/java/io/legado/app/ui/main/MainActivity.kt
+app/src/main/java/io/legado/app/ui/card/EmptyStateCard.kt
+app/src/test/java/io/legado/app/ui/main/bookshelf/ShelfStateDeriverTest.kt
+app/src/test/java/io/legado/app/ui/main/bookshelf/ShelfBookUiTest.kt
+app/src/test/java/io/legado/app/ui/main/search/SearchDebounceTest.kt
+app/src/test/java/io/legado/app/ui/main/shell/ShellTabReselectTest.kt
+app/src/test/java/io/legado/app/ui/main/shell/ShellTabTest.kt
+docs/wins/01-搜索与书架边界.md
+docs/复核-并行线01-静态自证.md
+docs/设计退回-F73-搜索排除词.md
+app/src/main/java/io/legado/app/ui/main/search/SearchQueryCap.kt
+app/src/main/java/io/legado/app/ui/main/search/SearchHistoryLimit.kt
+app/src/test/java/io/legado/app/ui/main/search/SearchBoundaryTest.kt
+app/src/test/java/io/legado/app/ui/main/search/SearchHistoryLimitTest.kt
+app/src/test/java/io/legado/app/ui/main/shell/ShellMotionGateTest.kt
+# 需主控：.git/index ｜ 共用工作区索引被并发写坏（`fatal: .git/index: index file smaller than expected`），本线 22:05 起连续 25 次提交失败；建议主控 `git read-tree HEAD` 重建索引或 sweep 后统一提交，本线已按 v5.2 §11 只写文件并把路径列在本清单
+# 需主控：res/drawable/ic_tab_settings_e.xml res/drawable/ic_tab_settings_s.xml ｜ D25 要求「设置齿轮」，现为双滑杆字形（2 竖线 + 2 圆点）；建议按 24dp viewport、1.5dp 描边、8 齿 + 内圆 r=3 + 轴 r=1.2 重绘，双态色沿用 #8B6914 / 暖金
+# 需主控：app/src/main/java/io/legado/app/ui/main/bookshelf/UrlAddBookGroup.kt ｜ mergeBookGroupForUrlAdd/migrateBookForUrlAdd 仅自身与单测引用，URL 加书未接线；建议在导入完成回调处按当前选中分组调用（接线点在导入流程，非本线域）
+# 需主控：.github/workflows 触发分支未含 fix/** ｜ 本线 9 次推送无 run，静态自证无法升级为编译自证；建议把 fix/** 加入 pull_request/push 触发，或先合入 fix/01-搜索与书架 再跑一次全量
+# 需主控：以下工作区改动未提交（共用 .git 索引持续被并发写锁占满，本线 22:05–22:40 连续 40+ 次提交失败，含一次 14 分钟挂起）：app/src/main/java/io/legado/app/ui/main/search/SearchReducer.kt（改词清分页态）、app/src/test/java/io/legado/app/ui/main/search/SearchPagingTest.kt（两用例）、app/src/test/java/io/legado/app/ui/main/shell/ShellNavigationTest.kt（返回穷举+转场归零）、docs/计划/01-搜索与书架边界.md、docs/wins/01-搜索与书架边界.md、docs/复核-并行线01-静态自证.md（五~十八节）
+# 需主控：app/src/main/java/io/legado/app/help/storage/Restore.kt:370-372 ｜ 恢复 `searchHistory.json` 用 `insert` 而非合并，重复恢复同一备份时同词记录的 usage/lastUseTime 取决于 DAO 冲突策略（IGNORE 则不刷新、REPLACE 则以包内旧值覆盖当前值）；建议按 word 取「usage 较大 + lastUseTime 较新」合并，避免用户恢复后历史权重倒流
+# 需主控：docs/复核-并行线01-提交队列表.md ｜ 本线提交队列与纪律登记（共用 index 被并发占满的本线 40+ 次失败事实 + 五条显式路径），供主控批量提交时按表取件
+# 需主控：app/src/main/java/io/legado/app/ui/main/search/SearchModels.kt 的 SearchResultItem 只有 id/title/author/snippet/field，切片-25:36 要求的「字数·进度·来源标签（在线）」三项无数据来源；建议检索数据契约扩三字段（字数 Int? / 进度 Float? / 是否在线源 Boolean），本线已把结果条 56dp 与书名 14sp 两项按规格落定，其余如实标缺
