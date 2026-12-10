@@ -4,6 +4,7 @@ import android.app.Activity
 import android.view.ViewGroup
 import androidx.compose.ui.platform.ComposeView
 import io.legado.app.ui2.page.curl.Corner
+import io.legado.app.ui2.reader.unresolved.UnresolvedBridge
 import io.legado.app.ui2.skin.spec.SkinSpec
 
 /**
@@ -35,6 +36,7 @@ object ReaderSkinInstaller {
      * @param pageIndex 兼容老调用：章节内字符偏移（老链路曾误作页序号传入），作为初始阅读位置；<0 时回落 [initialOffset]。
      * @param pageCount 兼容老调用占位：新皮页数由分页器实算，本入参不再供给 Host。
      * @param onTurn 翻页裁决回调，页角交回外部老翻页入口落页。
+     * @param onMenuTap 中点分区回调，唤起老皮菜单。
      * @param chapterText 章节纯文本；缺省取窄桥当前章节正文。
      * @param initialOffset 缺省阅读偏移（章节内字符偏移）；缺省取窄桥当前进度。
      */
@@ -45,6 +47,7 @@ object ReaderSkinInstaller {
         pageIndex: Int,
         pageCount: Int,
         onTurn: (Corner) -> Unit,
+        onMenuTap: () -> Unit,
         chapterText: String = ReaderChapterSource.chapterText(),
         initialOffset: Int = ReaderChapterSource.chapterOffset(),
     ) {
@@ -59,6 +62,7 @@ object ReaderSkinInstaller {
                 chapterText = chapterText,
                 initialOffset = startOffset,
                 onTurn = onTurn,
+                onMenuTap = onMenuTap,
             )
         }
 
@@ -75,10 +79,11 @@ object ReaderSkinInstaller {
         ReaderSkinBridge.notifyChapterChanged()
     }
 
-    /** 摘掉叠加层；容器上没有挂过时为空操作。同时清空章节快照，不留上一章文本。 */
+    /** 摘掉叠加层；容器上没有挂过时为空操作。同时清空章节快照、未解标注缓存与 Sheet 状态。 */
     fun detach(container: ViewGroup) {
         overlay?.let { container.removeView(it) }
         overlay = null
         ReaderSkinBridge.clear()
+        UnresolvedBridge.clear()
     }
 }

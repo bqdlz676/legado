@@ -96,4 +96,13 @@ internal object ReaderSkinPrefs {
         ReadBookConfig.save()
         ReaderSkinBridge.bumpConfigVersion()
     }
+
+    /**
+     * 读翻页方式：老皮 PageAnim 常量里新皮只承接 0 覆盖（卷曲）/ 1 滑动两档；
+     * 其余取值（仿真 / 滚动 / 无动效）回落覆盖档，不在新皮内新增动画路径。
+     */
+    fun readPageAnim(): Int = when (ReadBookConfig.pageAnim) {
+        1 -> 1
+        else -> 0
+    }
 }

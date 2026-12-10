@@ -29,7 +29,14 @@ data class TypeMetrics(
         val lineHeightPx = fontSizePx * lineHeightMultiplier
         val indentPx = fontSizePx * paragraphIndentEm
         val marginPx = marginHorizontalDp * safeDensity
-        return PxMetrics(fontSizePx, lineHeightPx, indentPx, marginPx)
+        return PxMetrics(
+            fontSizePx = fontSizePx,
+            lineHeightPx = lineHeightPx,
+            indentPx = indentPx,
+            marginPx = marginPx,
+            letterSpacingEm = letterSpacingEm,
+            paragraphIndentEm = paragraphIndentEm,
+        )
     }
 }
 
@@ -39,4 +46,8 @@ data class PxMetrics(
     val lineHeightPx: Float,
     val indentPx: Float,
     val marginPx: Float,
+    /** 字距（em 语义，原样透传，供分页器逐字加宽）。 */
+    val letterSpacingEm: Float = 0f,
+    /** 首行缩进（em 语义，原样透传，供分页器判定是否缩进）。 */
+    val paragraphIndentEm: Float = 0f,
 )

@@ -1660,6 +1660,7 @@ class ReadBookActivity : BaseReadBookActivity(),
             pageIndex = ReadBook.durChapterPos,
             pageCount = 0,
             onTurn = ::onReaderSkinTurn,
+            onMenuTap = { showActionMenu() },
         )
     }
 

@@ -246,7 +246,16 @@ object ChapterPaginator {
                     val text = codePoints.subList(start, i).let { cps ->
                         StringBuilder().apply { cps.forEach { appendCodePoint(it) } }.toString()
                     }
-                    tokens.add(Token.Word(text, paraStart + start, paraStart + i, cps = codePoints.subList(start, i), metrics.letterSpacingEm, width))
+                    tokens.add(
+                        Token.Word(
+                            text = text,
+                            start = paraStart + start,
+                            end = paraStart + i,
+                            cps = codePoints.subList(start, i),
+                            letterSpacingEm = metrics.letterSpacingEm,
+                            width = width,
+                        ),
+                    )
                 }
 
                 else -> {
@@ -363,7 +372,7 @@ object ChapterPaginator {
             override val width: Float = 0f
         }
 
-        private fun charWidthOf(codePoint: Int, letterSpacingEm: Float): Float {
+        protected fun charWidthOf(codePoint: Int, letterSpacingEm: Float): Float {
             val em = when {
                 codePoint.isWhitespaceCp() -> 0.5f
                 codePoint in 0x20..0x7E -> 0.56f
@@ -376,20 +385,18 @@ object ChapterPaginator {
             this == ' '.code || this == '\t'.code || this == '\n'.code || this == '\r'.code || this == 0x3000
     }
 
-    companion object {
-        /** 避头标点：不得出现在行首。 */
-        private val CLOSE_PUNCT = setOf(
+    /** 避头标点：不得出现在行首。 */
+    private val CLOSE_PUNCT = setOf(
             '。', '，', '、', '；', '：', '？', '！', '”', '’', '）',
             '】', '》', '…', '·', '』', '」', '〉', '〕', '％',
             '.', ',', ';', ':', '?', '!', '"', '\'', ')', ']', '}', '%',
-        ).map { it.code }.toSet()
+    ).map { it.code }.toSet()
 
-        /** 避尾标点：不得留在行尾。 */
-        private val OPEN_PUNCT = setOf(
-            '“', '‘', '（', '【', '《', '『', '「', '〈', '〔',
-            '"', '(', '[', '{',
-        ).map { it.code }.toSet()
-    }
+    /** 避尾标点：不得留在行尾。 */
+    private val OPEN_PUNCT = setOf(
+        '“', '‘', '（', '【', '《', '『', '「', '〈', '〔',
+        '"', '(', '[', '{',
+    ).map { it.code }.toSet()
 }
 
 /** 分页结果中的一行：源文本偏移 + 是否为段落首行（首行走缩进）。 */
