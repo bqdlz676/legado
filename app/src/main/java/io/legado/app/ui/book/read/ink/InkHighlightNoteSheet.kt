@@ -55,7 +55,7 @@ fun InkHighlightNoteSheet(
             .padding(16.dp),
     ) {
         if (target.chapterName.isNotBlank()) {
-            androidx.compose.ui.text.BasicText(
+            BasicText(
                 text = target.chapterName,
                 modifier = Modifier.padding(bottom = 8.dp),
             )
@@ -106,6 +106,6 @@ internal fun SheetActionButton(
             .padding(horizontal = 4.dp)
             .clickable(onClick = onClick),
     ) {
-        androidx.compose.ui.text.BasicText(label)
+        BasicText(label)
     }
 }

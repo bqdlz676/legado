@@ -6,7 +6,7 @@ import io.legado.app.ui.book.read.vertical.VerticalTokens
  * 落文 · 正文排版参数快照（纯 JVM，可离线单测）。
  *
  * 职责边界：
- *  - 只收纳旧 `read/config/*.kt` 对话框最终写回、并被保留件分页 / 绘制消费的排版参数；
+ *  - 只收纳旧 read/config 目录下的对话框最终写回、并被保留件分页 / 绘制消费的排版参数；
  *  - 数值口径全部对齐保留件 [io.legado.app.help.config.ReadBookConfig.Config] 的既有默认值与
  *    旧对话框滑杆换算，ink 面不另立一套默认字号 / 行距 / 边距；
  *  - 本类不持有 Context / View / SharedPreferences，不读 appCtx；宿主装配时把保留件现值
