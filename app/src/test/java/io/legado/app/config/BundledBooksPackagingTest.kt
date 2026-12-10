@@ -12,17 +12,18 @@ import java.io.File
  * 守的是什么（对应《完美APK-定义》§4.1「书架首屏非空（内置书随包）」）：
  * - 旧口径 externalizeAssets=true 把 `books` 整个路径分量写进 ignoreAssetsPattern，
  *   release 包 `assets/books/` 0 条目 → 首启书架空白；
- * - 新口径由 `preparePackagedAssets`（Sync）铺打包视图，视图里 `books/` 只留十部精选典籍。
+ * - 新口径由 `preparePackagedAssets`（Sync）铺打包视图，视图里 `books/` 只留十五部精选典籍。
  *
  * 本测试不跑 Gradle（L3 由云端 CI 判），只守「能静默坏掉的那一层」：
- * 1. build.gradle 里的随包清单与这里期望的十部一致，且每条都能在源盘上找到、非空；
- * 2. 十部书在 `_catalog.tsv` 里都有行且状态为「已核」（许可/出处已在册，不夹带未核文本）；
- * 3. 随包总量不超 8 MiB（体积外置方案 A 的余量口径：整树 4.2 GiB，随包只留 4 MiB 级）；
+ * 1. build.gradle 里的随包清单与这里期望的十五部一致，且每条都能在源盘上找到、非空；
+ * 2. 十五部书在 `_catalog.tsv` 里都有行且状态为「已核」（许可/出处已在册，不夹带未核文本）；
+ * 3. 随包总量不超 8 MiB（体积外置方案 A 的余量口径：整树 4.2 GiB，随包只留 5.12 MiB）；
  * 4. build.gradle 不再把 `books` 写成整树忽略，且确实注册了打包视图并挂了 main.assets。
  *    —— 第 4 条守的是「改回去」：谁把 `"books"` 塞回 excludedAssetPatterns，这里直接红。
  *
- * 名单口径来源：SearchHotResolver.SEED_KEYS 十个离线种子词逐词对应这十部书，
- * 即「离线搜到词 → 有书可翻」。改名单必须同时改 build.gradle 与本测试。
+ * 名单口径来源：前 10 部 = SearchHotResolver.SEED_KEYS 十个离线种子词逐词对应（离线搜到词 → 有书可翻）；
+ * 后 5 部 = 吸收并行分支 books_bundled 里本仓没有的五部（详见 build.gradle 同名注释与 36 号裁决）。
+ * 改名单必须同时改 build.gradle 与本测试。
  */
 class BundledBooksPackagingTest {
 
@@ -123,7 +124,7 @@ class BundledBooksPackagingTest {
     }
 
     private companion object {
-        /** 8 MiB：十部典籍实测 4,291,419 B，留一倍余量给版本换底本。 */
+        /** 8 MiB：十五部典籍实测 5,370,944 B，留 3 MiB 余量给版本换底本 / 吸收并集时再加书。 */
         const val PACK_BUDGET_BYTES = 8L * 1024 * 1024
 
         val EXPECTED_BOOKS = listOf(
@@ -137,6 +138,11 @@ class BundledBooksPackagingTest {
             "尔雅",
             "尚书",
             "礼记",
+            "世说新语",
+            "中庸",
+            "古文观止",
+            "大学",
+            "山海经",
         )
     }
 }
