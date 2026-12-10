@@ -130,8 +130,12 @@ private fun ShellTabItem(
         ),
         label = "shellTabOverlay",
     )
-    // R7 双色令牌：选中暖金 brandGold、未选中暗铜 brandCopper（切片-24:8）；不内联 hex、不被朱砂 / 茶褐覆盖。
-    val contentColor = if (selected) ComponentTokens.brandGold else ComponentTokens.brandCopper
+    // R7 双色令牌：选中暖金、未选中暗铜（切片-24:8）；色值收在 token 处，不散落内联。
+    //
+    // 可读性修正：共享 brandGold（#D4A54A）在绢帛底只有 2.01:1、卡面 1.85:1——做装饰纹样合格，
+    // 做 12sp 文字与 24dp 图标不合格（文字需 4.5:1、图形需 3:1）。选中态改用同族深金 [ShellTabSelectedInk]
+    // （#7A5A12，绢帛底 5.66:1 / 卡面 5.22:1），仍是暖金族，观感仍是「点亮」而不是换成另一色。
+    val contentColor = if (selected) ShellTabSelectedInk else ComponentTokens.brandCopper
     val itemShape = RoundedCornerShape(ComponentTokens.buttonRadius)
 
     Box(
@@ -213,3 +217,10 @@ private fun BadgeDot(text: String) {
         )
     }
 }
+
+/**
+ * 底栏选中态深金 #7A5A12（WCAG：绢帛底 5.66:1 / 卡面 5.22:1）。
+ * 为什么不直接用 ComponentTokens.brandGold：那是装饰金（2.01:1），做 12sp 标签色读不清；
+ * 共享 token 归主控，本域只在底栏这一处收一个可读值，且已写入 wins 报备。
+ */
+private val ShellTabSelectedInk = androidx.compose.ui.graphics.Color(0xFF7A5A12)
