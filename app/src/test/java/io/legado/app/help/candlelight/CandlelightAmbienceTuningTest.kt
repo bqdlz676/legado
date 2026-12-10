@@ -33,7 +33,7 @@ class CandlelightAmbienceTuningTest {
     }
 
     @Test
-    fun `ADAPTIVE 系数：暗环境全量 中点 0.75 亮光 0.5`() {
+    fun `ADAPTIVE 系数：暗环境全量 中点七五成 亮光五成`() {
         val base = params(0.8f, 0.5f, 0.5f)
         assertEquals(0.8f, CandlelightTuning.effectiveBrightness(base, CandlelightAmbience.ADAPTIVE, 0f), eps)
         assertEquals(0.6f, CandlelightTuning.effectiveBrightness(base, CandlelightAmbience.ADAPTIVE, 0.5f), eps)

@@ -80,7 +80,7 @@ class SfxAssetRegistryTest {
     }
 
     @Test
-    fun `可播条目数与随包 ink_*.ogg 资产一一对应共十二段`() {
+    fun `可播条目数与随包 ink 资产一一对应共十二段`() {
         val playable = SfxAssetRegistry.ALL.filterNot { it.silent }
         assertEquals("res/raw/ 实计 12 个 ink_*.ogg", expectedRawFiles.size, playable.size)
 

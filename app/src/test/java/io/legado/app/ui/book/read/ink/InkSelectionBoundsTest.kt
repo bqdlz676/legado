@@ -127,8 +127,7 @@ class InkSelectionBoundsTest {
             cells = (0 until 4).map { offset -> cell('x', offset, offset * 10f, 0f) },
         )
 
-        val box = InkSelectionSource.boxOfBody(page, stream, -1)
-        assertNotNull(box)
+        val box = checkNotNull(InkSelectionSource.boxOfBody(page, stream, -1))
         assertEquals(0f, box.left, 0.001f)
         assertEquals(10f, box.right, 0.001f)
     }
@@ -141,8 +140,7 @@ class InkSelectionBoundsTest {
             cells = (0 until 4).map { offset -> cell('x', offset, offset * 10f, 0f) },
         )
 
-        val box = InkSelectionSource.boxOfBody(page, stream, bodyText.length + 5)
-        assertNotNull(box)
+        val box = checkNotNull(InkSelectionSource.boxOfBody(page, stream, bodyText.length + 5))
         assertEquals(30f, box.left, 0.001f)
         assertEquals(40f, box.right, 0.001f)
     }

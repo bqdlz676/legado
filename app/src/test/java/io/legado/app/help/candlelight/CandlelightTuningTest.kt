@@ -173,7 +173,7 @@ class CandlelightTuningTest {
     }
 
     @Test
-    fun `参数自带关闭时门禁不复活（旧 e0 串 / 显式 disabled 都算关）`() {
+    fun `参数自带关闭时门禁不复活（旧 e0 串、显式 disabled 都算关）`() {
         val offParams = CandlelightParams.disabled()
         // 主题带烛光，但参数是关的：必须保持关（曾经这里被强行 enabled=true 复活）
         assertFalse(CandlelightTuning.gate(offParams, candlelightOn = true, vignetteOn = true).enabled)
