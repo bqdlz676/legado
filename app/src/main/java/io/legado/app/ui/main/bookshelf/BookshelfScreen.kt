@@ -639,7 +639,7 @@ private fun NewBookBanner(
                 Box(
                     modifier = Modifier
                         .size(8.dp)
-                        .background(ShelfTokens.brandGold, ComponentTokens.pillRadius),
+                        .background(ShelfTokens.brandGold, RoundedCornerShape(ComponentTokens.pillRadius)),
                 )
                 BasicText(
                     text = "发现 ${newBookCount} 本新书",
@@ -683,7 +683,7 @@ private fun RefreshingIndicator(modifier: Modifier = Modifier) {
                     .padding(vertical = 3.dp)
                     .background(
                         ShelfTokens.brandGold.copy(alpha = alpha),
-                        ComponentTokens.pillRadius,
+                        RoundedCornerShape(ComponentTokens.pillRadius),
                     ),
             )
         }
@@ -784,7 +784,7 @@ private fun OfflineShelf(
             Box(
                 modifier = Modifier
                     .size(7.dp)
-                    .background(ShelfTokens.brandGold, ComponentTokens.pillRadius),
+                    .background(ShelfTokens.brandGold, RoundedCornerShape(ComponentTokens.pillRadius)),
             )
             BasicText(
                 text = "离线中 · 仅显示本地缓存，暂不可联网更新",
