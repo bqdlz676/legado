@@ -110,7 +110,7 @@ fun SearchInputBar(
         androidx.compose.foundation.text.BasicText(
             text = SearchTokens.HINT_GUIDE,
             style = TextStyle(
-                color = SearchTokens.TEXT_TERTIARY,
+                color = SearchTokens.TEXT_TERTIARY_READABLE,
                 fontFamily = FontFamily.Serif,
                 fontSize = 12.sp,
                 letterSpacing = 0.04.sp,
@@ -183,13 +183,13 @@ private fun ClearAffordance(onClear: () -> Unit) {
             val stroke = 1.3.dp.toPx()
             val pad = 4.dp.toPx()
             drawLine(
-                color = SearchTokens.TEXT_TERTIARY,
+                color = SearchTokens.TEXT_TERTIARY_READABLE,
                 start = Offset(pad, pad),
                 end = Offset(size.width - pad, size.height - pad),
                 strokeWidth = stroke,
             )
             drawLine(
-                color = SearchTokens.TEXT_TERTIARY,
+                color = SearchTokens.TEXT_TERTIARY_READABLE,
                 start = Offset(size.width - pad, pad),
                 end = Offset(pad, size.height - pad),
                 strokeWidth = stroke,

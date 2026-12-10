@@ -175,7 +175,7 @@ private fun PagingFooter(
         SearchPagingState.Ended -> PagingHintColumn(
             dots = false,
             text = SearchTokens.LOAD_MORE_END,
-            color = SearchTokens.TEXT_TERTIARY,
+            color = SearchTokens.TEXT_TERTIARY_READABLE,
         )
 
         SearchPagingState.Idle -> Unit
@@ -254,7 +254,7 @@ private fun SearchListFallback(modifier: Modifier = Modifier) {
         androidx.compose.foundation.text.BasicText(
             text = SearchTokens.HINT_GUIDE,
             style = androidx.compose.ui.text.TextStyle(
-                color = SearchTokens.TEXT_TERTIARY,
+                color = SearchTokens.TEXT_TERTIARY_READABLE,
                 fontFamily = FontFamily.Serif,
                 fontSize = 13.sp,
             ),

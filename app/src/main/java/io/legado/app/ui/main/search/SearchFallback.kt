@@ -69,7 +69,7 @@ private fun Dot(index: Int) {
     }
     Canvas(Modifier.size(8.dp)) {
         drawCircle(
-            color = SearchTokens.TEXT_TERTIARY.copy(alpha = alpha.value),
+            color = SearchTokens.TEXT_TERTIARY_READABLE.copy(alpha = alpha.value),
             radius = size.minDimension / 2f,
         )
     }
@@ -105,7 +105,7 @@ fun SearchFallbackBody(
         androidx.compose.foundation.text.BasicText(
             text = guide,
             style = TextStyle(
-                color = SearchTokens.TEXT_TERTIARY,
+                color = SearchTokens.TEXT_TERTIARY_READABLE,
                 fontFamily = FontFamily.Serif,
                 fontSize = 14.sp,
             ),

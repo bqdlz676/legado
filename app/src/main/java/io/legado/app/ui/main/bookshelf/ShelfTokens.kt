@@ -2,6 +2,7 @@ package io.legado.app.ui.main.bookshelf
 
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.ui.graphics.Color
+import io.legado.app.ui.components.ComponentPalette
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 
@@ -19,29 +20,37 @@ object ShelfTokens {
 
     // —— 12 色语义 Token（契约 §1.3，值不可变）——
     /** --bg-page 绢帛底 */
-    val bgPage: Color = Color(0xFFF7F1E6)
+    val bgPage: Color = Color(ComponentPalette.BG_PAGE)
     /** --bg-surface 卡片面 */
-    val bgSurface: Color = Color(0xFFEFE8D8)
+    val bgSurface: Color = Color(ComponentPalette.BG_SURFACE)
     /** --bg-overlay 茶玻遮罩 rgba(26,20,16,.45)，0x73 ≈ .451 */
-    val bgOverlay: Color = Color(0x731A1410)
+    val bgOverlay: Color = Color(ComponentPalette.BG_OVERLAY)
     /** --text-primary 墨色 */
-    val textPrimary: Color = Color(0xFF1A1410)
+    val textPrimary: Color = Color(ComponentPalette.TEXT_PRIMARY)
     /** --text-secondary 副文 */
-    val textSecondary: Color = Color(0xFF5C4F3A)
+    val textSecondary: Color = Color(ComponentPalette.TEXT_SECONDARY)
     /** --text-tertiary 辅助 / 占位 */
-    val textTertiary: Color = Color(0xFF9B9687)
+    val textTertiary: Color = Color(ComponentPalette.TEXT_TERTIARY)
+
+    /**
+     * 可读三级文字色 #6E6555（WCAG 实测：绢帛底 #F7F1E6 上 5.11:1、卡面 #EFE8D8 上 4.71:1）。
+     * 为什么另立一档：共享 token 的三级灰在绢帛底只有 2.63:1、卡面 2.42:1，用作 10–13sp
+     * 正文级小字（提示、计数、元信息）时低视力与阳光下都读不清；但那档是装饰线 / 禁用态的
+     * 正确颜色，不能一律改深（改了共享层还会波及别域），所以本域分两档：装饰照旧，承字用本档。
+     */
+    val textTertiaryReadable: Color = Color(0xFF6E6555)
     /** --text-accent 朱砂 */
-    val textAccent: Color = Color(0xFFC23B2E)
+    val textAccent: Color = Color(ComponentPalette.TEXT_ACCENT)
     /** --brand-gold 暖金 */
-    val brandGold: Color = Color(0xFFD4A54A)
+    val brandGold: Color = Color(ComponentPalette.BRAND_GOLD)
     /** --brand-copper 古铜 */
-    val brandCopper: Color = Color(0xFF8B6914)
+    val brandCopper: Color = Color(ComponentPalette.BRAND_COPPER)
     /** --color-link 链接（同朱砂） */
-    val colorLink: Color = Color(0xFFC23B2E)
+    val colorLink: Color = Color(ComponentPalette.COLOR_LINK)
     /** --color-divider 墨色细线 rgba(26,20,16,.08)，0x14 ≈ .078 */
-    val colorDivider: Color = Color(0x141A1410)
+    val colorDivider: Color = Color(ComponentPalette.COLOR_DIVIDER)
     /** --color-glow 暖金微光 rgba(212,165,74,.3)，0x4D ≈ .302 */
-    val colorGlow: Color = Color(0x4DD4A54A)
+    val colorGlow: Color = Color(ComponentPalette.COLOR_GLOW)
 
     /** 朱砂按下泛色：0 → 8%（切片-04 InkButton 基类），120ms 回落 */
     const val PRESS_ALPHA: Float = 0.08f

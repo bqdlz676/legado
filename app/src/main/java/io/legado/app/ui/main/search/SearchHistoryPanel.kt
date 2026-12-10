@@ -51,7 +51,7 @@ fun SearchHistoryPanel(
             androidx.compose.foundation.text.BasicText(
                 text = SearchTokens.HINT_GUIDE,
                 style = TextStyle(
-                    color = SearchTokens.TEXT_TERTIARY,
+                    color = SearchTokens.TEXT_TERTIARY_READABLE,
                     fontFamily = FontFamily.Serif,
                     fontSize = 13.sp,
                 ),
@@ -102,7 +102,7 @@ private fun HistorySection(
                 androidx.compose.foundation.text.BasicText(
                     text = SearchTokens.CLEAR_HISTORY_LABEL,
                     style = TextStyle(
-                        color = SearchTokens.TEXT_TERTIARY,
+                        color = SearchTokens.TEXT_TERTIARY_READABLE,
                         fontFamily = FontFamily.Serif,
                         fontSize = 12.sp,
                     ),
@@ -146,7 +146,7 @@ private fun hotTitle(source: SearchHotSource): String = when (source) {
 private fun hotDot(source: SearchHotSource): Color = when (source) {
     SearchHotSource.USAGE -> SearchTokens.BRAND_GOLD
     SearchHotSource.HISTORY -> SearchTokens.BRAND_COPPER
-    SearchHotSource.SEED -> SearchTokens.TEXT_TERTIARY
+    SearchHotSource.SEED -> SearchTokens.TEXT_TERTIARY_READABLE
     SearchHotSource.EMPTY -> SearchTokens.BRAND_GOLD
 }
 
@@ -225,13 +225,13 @@ private fun ChipCross() {
         val stroke = 1.2.dp.toPx()
         val pad = 3.dp.toPx()
         drawLine(
-            color = SearchTokens.TEXT_TERTIARY,
+            color = SearchTokens.TEXT_TERTIARY_READABLE,
             start = Offset(pad, pad),
             end = Offset(size.width - pad, size.height - pad),
             strokeWidth = stroke,
         )
         drawLine(
-            color = SearchTokens.TEXT_TERTIARY,
+            color = SearchTokens.TEXT_TERTIARY_READABLE,
             start = Offset(size.width - pad, pad),
             end = Offset(pad, size.height - pad),
             strokeWidth = stroke,
