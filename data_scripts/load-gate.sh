@@ -219,6 +219,21 @@ sweep() {
     fi
   done < <(ps -eo pid=,args= 2>/dev/null)
   printf 'SWEEP: 共掐 %s 个；当前 load1=%s\n' "$killed" "$load1"
+  clean_stale_lock
+}
+
+# 掐完重活必须顺手清僵死锁。2026-12-10 实测：--sweep 掐掉一个 `git reset --hard`，
+# 它在 .git/index.lock 上留了锁，两小时后主控提交被拒（Another git process seems to be running），
+# 而机器上一个 git 进程都没有。锁是 SIGTERM 的副作用，不清就等于自己给自己上闸。
+# 只在「没有任何 git 进程存活」且「锁文件超过 120 秒」时才删，避免删掉正在写锁的 git。
+clean_stale_lock() {
+  local lock="$REPO_ROOT/.git/index.lock" age live
+  [ -f "$lock" ] || return 0
+  age=$(( $(date +%s) - $(stat -c %Y "$lock" 2>/dev/null || echo 0) ))
+  live=$(ps -eo args= 2>/dev/null | awk '$1 ~ /(^|\/)git$/ { n++ } END { print n + 0 }')
+  if [ "$live" -eq 0 ] && [ "$age" -gt 120 ]; then
+    rm -f "$lock" && printf 'SWEEP: 清僵死锁 .git/index.lock（%s 秒无 git 存活，锁龄 %s 秒）\n' "$live" "$age"
+  fi
 }
 
 # 自测：用样例命令验“表 + 路径判定”是否与预期一致，不执行任何命令。
