@@ -37,7 +37,7 @@ class ReadAloudSpeakingPositionSourceTest {
         assertTrue(activityKt.contains("ReadAloud.detachReadAloudFollow()"))
 
         // 缺口（见报告）：「仅当缓存章节 == 当前朗读章节才用观察缓存位置，否则回退服务存活位置」
-        的条件回跳处理器（旧 lastReadAloudChapterIndex 比较链）在新阅读壳尚未接线。
+        // 的条件回跳处理器（旧 lastReadAloudChapterIndex 比较链）在新阅读壳尚未接线。
     }
 
     @Test

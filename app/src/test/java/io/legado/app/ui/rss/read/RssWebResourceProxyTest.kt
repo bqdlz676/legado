@@ -235,6 +235,6 @@ class RssWebResourceProxyTest {
         assertFalse(proxy.contains("@Volatile"))
 
         // 缺口（见报告）：旧 Activity 的 @Volatile currentPageUrl 与「拦截器线程不读 WebView.url」
-        的宿主线程约束，随旧 WebView 阅读壳拆除；新 RSS 纯文本壳无拦截器线程，暂无承接件。
+        // 的宿主线程约束，随旧 WebView 阅读壳拆除；新 RSS 纯文本壳无拦截器线程，暂无承接件。
     }
 }
