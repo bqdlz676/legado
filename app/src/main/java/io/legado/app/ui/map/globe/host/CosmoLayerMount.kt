@@ -30,14 +30,25 @@ internal object CosmoLayerMount {
     private val layer = CosmoLayer()
 
     /**
+     * 直射点光晕层数：L0–L3 为点 + 外圈光晕两层，L4 降为单层（只留本体亮点）。
+     * 为什么单列函数：光晕层数只在 DrawScope 内可数，抽成纯函数才能单测断言 L4 真被消费。
+     */
+    fun glowLayers(level: CosmoDegrade.Level): Int = if (level.singleGlow) 1 else 2
+
+    /**
      * 当前应画图元数：null→0，非 null→2 回归线 + 1 物候线 + 1 直射点 + 5 锚点 = 9。
+     * L1 起锚点归零、L2 起物候线归零——降级档位必须真的减图元，否则阶梯只是空转。
      * 单独暴露给单测，避免为了断言去搭 DrawScope。
      */
-    fun primitiveCount(state: CosmoState?): Int {
+    fun primitiveCount(
+        state: CosmoState?,
+        level: CosmoDegrade.Level = CosmoDegrade.Level.L0,
+    ): Int {
         if (state == null) return 0
         layer.bind(state)
-        var n = layer.tropicLines().size + layer.anchorDots().size
-        if (layer.houFrontierLine() != null) n += 1
+        var n = layer.tropicLines().size
+        if (!level.anchorsHidden) n += layer.anchorDots().size
+        if (!level.houLineHidden && layer.houFrontierLine() != null) n += 1
         if (layer.subsolarDot() != null) n += 1
         return n
     }
@@ -53,8 +64,17 @@ internal object CosmoLayerMount {
         return out
     }
 
-    /** 进入 pass 的唯一入口；cosmo 为 null 时立即返回，不产生任何绘制与状态。 */
-    fun draw(scope: DrawScope, proj: GlobeProjection, snapshot: FrameSnapshot) {
+    /**
+     * 进入 pass 的唯一入口；cosmo 为 null 时立即返回，不产生任何绘制与状态。
+     * [level] 由宿主 [CosmoDegrade] 传入：L1 隐五方锚点、L2 隐物候线、L4 光晕单层，
+     * 四档都在本函数内真的少画图元（降级要有像素级后果，不能只改档位数字）。
+     */
+    fun draw(
+        scope: DrawScope,
+        proj: GlobeProjection,
+        snapshot: FrameSnapshot,
+        level: CosmoDegrade.Level = CosmoDegrade.Level.L0,
+    ) {
         val state = snapshot.cosmo ?: return
         layer.bind(state)
         val gold = Color(GlobeTokens.brandGold)
@@ -63,23 +83,29 @@ internal object CosmoLayerMount {
         layer.tropicLines().forEach { line ->
             drawGeoLine(scope, proj, line, gold.copy(alpha = 0.45f))
         }
-        layer.houFrontierLine()?.let { line ->
-            drawGeoLine(scope, proj, line, glow.copy(alpha = 0.55f))
+        if (!level.houLineHidden) {
+            layer.houFrontierLine()?.let { line ->
+                drawGeoLine(scope, proj, line, glow.copy(alpha = 0.55f))
+            }
         }
 
         layer.subsolarDot()?.let { dot ->
             val p = proj.project(dot.direction)
             if (p.visible) {
                 scope.drawCircle(gold, radius = SUBSOLAR_DOT_PX, center = Offset(p.x, p.y))
-                scope.drawCircle(
-                    glow,
-                    radius = SUBSOLAR_DOT_PX * 2f,
-                    center = Offset(p.x, p.y),
-                    alpha = 0.25f,
-                )
+                // 第二层只在外圈光晕未被降级时画：L4 留单层，直射点本体照旧可见。
+                if (glowLayers(level) > 1) {
+                    scope.drawCircle(
+                        glow,
+                        radius = SUBSOLAR_DOT_PX * 2f,
+                        center = Offset(p.x, p.y),
+                        alpha = 0.25f,
+                    )
+                }
             }
         }
 
+        if (level.anchorsHidden) return
         layer.anchorDots().forEach { dot ->
             val p = proj.project(dot.direction)
             if (!p.visible) return@forEach

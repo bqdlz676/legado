@@ -159,4 +159,53 @@ class CosmoLayerMountTest {
         assertEquals(0, layer.anchorDots().size)
         assertEquals(0, layer.tropicLines().size)
     }
+
+    /**
+     * 降级 L1–L4 必须在图元数上真的少画：只改档位数字不改绘制等于没降。
+     * 档位从 L0 起逐档喂，断言严格递减到 L2 后持平（L3 只影响卦条、L4 只影响光晕层）。
+     */
+    @Test
+    fun `降级阶梯逐档减少图元数`() {
+        val state = CosmoState.derive(summerSolstice)
+        assertEquals(9, CosmoLayerMount.primitiveCount(state, CosmoDegrade.Level.L0))
+        assertEquals(4, CosmoLayerMount.primitiveCount(state, CosmoDegrade.Level.L1))
+        assertEquals(3, CosmoLayerMount.primitiveCount(state, CosmoDegrade.Level.L2))
+        assertEquals(3, CosmoLayerMount.primitiveCount(state, CosmoDegrade.Level.L3))
+        assertEquals(3, CosmoLayerMount.primitiveCount(state, CosmoDegrade.Level.L4))
+    }
+
+    /** L1 只隐五方锚点：物候线与直射点仍在，锚点恰好少五个。 */
+    @Test
+    fun `L1 仅隐五方锚点`() {
+        val state = CosmoState.derive(summerSolstice)
+        val l0 = CosmoLayerMount.primitiveCount(state, CosmoDegrade.Level.L0)
+        val l1 = CosmoLayerMount.primitiveCount(state, CosmoDegrade.Level.L1)
+        assertEquals(5, l0 - l1)
+    }
+
+    /** L2 再隐物候锋线：与 L1 差恰为一条线。 */
+    @Test
+    fun `L2 在 L1 之上再少一条物候线`() {
+        val state = CosmoState.derive(summerSolstice)
+        val l1 = CosmoLayerMount.primitiveCount(state, CosmoDegrade.Level.L1)
+        val l2 = CosmoLayerMount.primitiveCount(state, CosmoDegrade.Level.L2)
+        assertEquals(1, l1 - l2)
+    }
+
+    /** L4 光晕单层：层数由二降一，直射点本体不消失。 */
+    @Test
+    fun `L4 直射点光晕降为单层`() {
+        assertEquals(2, CosmoLayerMount.glowLayers(CosmoDegrade.Level.L0))
+        assertEquals(2, CosmoLayerMount.glowLayers(CosmoDegrade.Level.L3))
+        assertEquals(1, CosmoLayerMount.glowLayers(CosmoDegrade.Level.L4))
+        assertTrue(CosmoLayerMount.primitiveCount(CosmoState.derive(summerSolstice), CosmoDegrade.Level.L4) >= 1)
+    }
+
+    /** 降级档位不改变零残留语义：cosmo 为 null 时任何档位都画零个。 */
+    @Test
+    fun `降级档位下 null 状态仍为零图元`() {
+        CosmoDegrade.Level.entries.forEach { level ->
+            assertEquals(0, CosmoLayerMount.primitiveCount(null, level))
+        }
+    }
 }

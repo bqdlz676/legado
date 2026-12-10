@@ -367,23 +367,27 @@ fun GlobeScreenHost(
             if (cosmo == null) yuelingOpen = false
         }
         if (cosmo != null) {
+            // 降级 L3 只在挂件侧可观测：档位由宿主逐帧传下去，子件不自己读控制器。
+            val degradeLevel = host.cosmoDegrade.level
             GuaStrip(
                 state = cosmo,
+                enabled = true,
+                stripStatic = degradeLevel.stripStatic,
                 modifier = Modifier
                     .align(Alignment.CenterStart)
                     .padding(start = 12.dp),
             )
             CalendarPlate(
                 state = cosmo,
+                enabled = true,
+                onOpen = { yuelingOpen = true },
                 modifier = Modifier
                     .align(Alignment.BottomStart)
-                    .padding(start = 16.dp, bottom = 150.dp)
-                    .pointerInput(cosmo.utcMillis) {
-                        detectTapGestures { yuelingOpen = true }
-                    },
+                    .padding(start = 16.dp, bottom = 150.dp),
             )
             JieqiDial(
                 state = cosmo,
+                enabled = true,
                 onSnapToJieqi = { jieqi -> host.snapCosmoToJieqi(jieqi) },
                 onResetToLive = { host.resetCosmoClock() },
                 modifier = Modifier

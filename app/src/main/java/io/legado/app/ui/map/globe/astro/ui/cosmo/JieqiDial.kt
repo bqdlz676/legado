@@ -15,10 +15,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.IntSize
@@ -28,6 +32,8 @@ import io.legado.app.ui.card.CardTokens
 import io.legado.app.ui.map.globe.GlobeTokens
 import io.legado.app.ui.map.globe.astro.cosmo.CosmoParams
 import io.legado.app.ui.map.globe.astro.cosmo.CosmoState
+import io.legado.app.ui.map.globe.astro.cosmo.CosmoWidgetPhase
+import io.legado.app.ui.map.globe.astro.cosmo.HOVER_GLOW_SCALE
 import io.legado.app.ui.map.globe.astro.cosmo.Jieqi
 import io.legado.app.ui.map.globe.astro.layer.CosmoGeometry
 import kotlin.math.PI
@@ -45,17 +51,22 @@ import kotlin.math.sin
  * 吸附弹簧复用卡片基座弹簧参数（250ms 量级，§4.7.4）；颜色只引 [GlobeTokens] token（§4.3）。
  *
  * @param state 当前道相状态；null = 未入道相，盘体不渲染（零残留，冲突 13）。
+ * @param enabled 是否可交互；禁用态不挂拖拽/轻点，手势穿透给底图。
  * @param onSnapToJieqi 松手吸附到最近节气刻度后的回调（宿主据此推演时刻）。
  * @param onResetToLive 中央轻点：回到系统实时时刻。
  */
 @Composable
 fun JieqiDial(
     state: CosmoState?,
+    enabled: Boolean = true,
     onSnapToJieqi: (Jieqi.Jieqi) -> Unit,
     onResetToLive: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (state == null) return
+    val interaction = rememberCosmoInteraction()
+    val phase = rememberCosmoPhase(enabled = enabled, source = interaction)
+    val hovered = phase == CosmoWidgetPhase.HOVER
 
     // 拖拽中的连续黄经；null = 未拖拽，指针跟随实时 state（连续读数不吸附）。
     var draggedLon by remember { mutableStateOf<Double?>(null) }
@@ -77,24 +88,38 @@ fun JieqiDial(
     Box(
         modifier = modifier
             .size(CosmoParams.PANEL_MIN_DIAMETER_DP.dp)
-            .pointerInput(Unit) {
-                detectTapGestures(onTap = { onResetToLive() })
+            .cosmoInteractive(interaction, enabled)
+            .alpha(phase.alpha())
+            .semantics {
+                contentDescription = "节气盘·${snapped.name}·${phase.label()}"
+                if (!enabled) disabled()
             }
-            .pointerInput(Unit) {
-                detectDragGestures(
-                    onDragStart = { offset ->
-                        draggedLon = CosmoGeometry.dialDegToLongitude(dialDegOf(offset, size))
-                    },
-                    onDrag = { change, _ ->
-                        draggedLon = CosmoGeometry.dialDegToLongitude(dialDegOf(change.position, size))
-                    },
-                    onDragEnd = {
-                        // 松手吸附：离散落点回调宿主；拖拽连续态清空，指针回到实时 / 吸附落点。
-                        onSnapToJieqi(CosmoGeometry.snapToJieqi(draggedLon ?: state.solarLongitudeDeg))
-                        draggedLon = null
-                    },
-                )
-            },
+            .then(
+                // 禁用手势只在结构层摘掉：回调里判 enabled 仍会吃掉点击，下层就收不到了。
+                if (enabled) {
+                    Modifier
+                        .pointerInput(Unit) {
+                            detectTapGestures(onTap = { onResetToLive() })
+                        }
+                        .pointerInput(Unit) {
+                            detectDragGestures(
+                                onDragStart = { offset ->
+                                    draggedLon = CosmoGeometry.dialDegToLongitude(dialDegOf(offset, size))
+                                },
+                                onDrag = { change, _ ->
+                                    draggedLon = CosmoGeometry.dialDegToLongitude(dialDegOf(change.position, size))
+                                },
+                                onDragEnd = {
+                                    // 松手吸附：离散落点回调宿主；拖拽连续态清空，指针回到实时 / 吸附落点。
+                                    onSnapToJieqi(CosmoGeometry.snapToJieqi(draggedLon ?: state.solarLongitudeDeg))
+                                    draggedLon = null
+                                },
+                            )
+                        }
+                } else {
+                    Modifier
+                },
+            ),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.size(CosmoParams.PANEL_MIN_DIAMETER_DP.dp)) {
@@ -102,11 +127,11 @@ fun JieqiDial(
             val cy = size.height / 2f
             val radius = minOf(cx, cy) * 0.82f
 
-            // 辉光底盘：colorGlow 暖金辉光（§4.3 第 2 条直射点同色族）。
+            // 辉光底盘：colorGlow 暖金辉光（§4.3 第 2 条直射点同色族）；悬停时半径放大 HOVER_GLOW_SCALE。
             drawCircle(
                 color = Color(GlobeTokens.colorGlow),
                 center = Offset(cx, cy),
-                radius = radius,
+                radius = if (hovered) radius * HOVER_GLOW_SCALE else radius,
             )
 
             // 外圈环：非当令灰褐描边 2dp（回归线线宽同档 ≤2dp，§4.2.3）。
