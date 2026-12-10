@@ -11,7 +11,7 @@ import org.junit.Test
 /**
  * [SfxAssetMapping] 资源槽位映射单测（纯 JVM）。
  *
- * 把守口径：十二可播键逐个有槽位登记；占位期 bound 恒 false、不伪造资源引用；
+ * 把守口径：十二可播键逐个有槽位登记；资产落档后 bound 恒 true（fileName 已回填）；
  * 两项静音键不入槽位表；未知键返回 null。
  */
 class SfxAssetMappingTest {
@@ -31,10 +31,11 @@ class SfxAssetMappingTest {
     }
 
     @Test
-    fun `可播键槽位名非空且占位期未绑定资产`() {
+    fun `可播键槽位名非空且资产已落档`() {
         SfxAssetMapping.playableDescriptors().forEach { descriptor ->
             assertTrue(descriptor.rawSlotName != null)
-            assertFalse(descriptor.bound)
+            // 12 段随包资产（res/raw/ink_*.ogg）已落档，fileName 非空 → bound 必须为 true。
+            assertTrue("可播键必须已绑定资产: ${descriptor.assetKey}", descriptor.bound)
         }
     }
 
