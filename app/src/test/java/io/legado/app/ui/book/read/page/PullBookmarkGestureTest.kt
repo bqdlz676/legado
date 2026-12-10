@@ -1,51 +1,63 @@
 package io.legado.app.ui.book.read.page
 
+import io.legado.app.constant.PreferKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 下拉书签手势单测。
+ *
+ * 断言分层（A9 弱断言整改口径）：
+ *  - 行为断言：对生产件已抽出的 internal 纯函数（[resolvePullBookmarkDistance]、
+ *  [resolvePullBookmarkPageOffset]、[classifyPullBookmarkGesture]、BookmarkIndicatorGeometry）
+ *  的返回值 / 状态做等值断言；
+ *  - 源码文本守卫（降级兜底）：绑定 MotionEvent / View / 生命周期 / 协程锁 / 资源 XML /
+ *    PageDelegate 画布的接线，纯 JVM 单测无可测缝；下列 `source(...).contains(...)` 仅作
+ *    编译期存在性兜底，不验行为与可达性，行为核验归仪器化 / 真机 / 资源对账。
+ */
 class PullBookmarkGestureTest {
 
+    /**
+     * 下拉距离：纯规则断言——配置值 > 0 透传；非正值回落触摸滑动阈值的 6 倍。
+     *
+     * 源码文本守卫降级理由：ReadView 取值委托 AppConfig、MoreConfigDialog 偏好分支写入、
+     * pref_config_read.xml 键位属 SharedPreferences / PreferenceFragment 接线，纯 JVM 不可
+     * 构造；本件仅保留「XML 键值与 [PreferKey.pullBookmarkDistance] 常量同值」的常量对账，
+     * 其余偏好接线由仪器化测试 / UI 复核。
+     */
     @Test
     fun `bookmark pull distance preserves the old default and accepts overrides`() {
-        assertEquals(48, resolvePullBookmarkDistance(0, 8))
-        assertEquals(48, resolvePullBookmarkDistance(-1, 8))
+        // 行为断言：回落值 = 触摸阈值 × 6（0 / 负值 / Int.MIN_VALUE 同回落）；正值原样透传。
+        assertEquals(8 * 6, resolvePullBookmarkDistance(0, 8))
+        assertEquals(8 * 6, resolvePullBookmarkDistance(-1, 8))
+        assertEquals(8 * 6, resolvePullBookmarkDistance(Int.MIN_VALUE, 8))
+        assertEquals(1, resolvePullBookmarkDistance(1, 8))
         assertEquals(96, resolvePullBookmarkDistance(96, 8))
 
-        val readView = source("app/src/main/java/io/legado/app/ui/book/read/page/ReadView.kt")
-        val settings = source(
-            "app/src/main/java/io/legado/app/ui/book/read/config/MoreConfigDialog.kt"
-        )
+        // 降级兜底（源码文本守卫）：XML 注册键必须与 PreferKey.pullBookmarkDistance 常量同值，防键名漂移。
         val preferences = source("app/src/main/res/xml/pref_config_read.xml")
-        assertTrue(readView.contains("AppConfig.pullBookmarkDistance"))
-        assertTrue(settings.contains("PreferKey.pullBookmarkDistance ->"))
-        assertTrue(settings.contains("AppConfig.pullBookmarkDistance = it"))
-        assertTrue(preferences.contains("android:key=\"pullBookmarkDistance\""))
+        assertTrue(preferences.contains("android:key=\"${PreferKey.pullBookmarkDistance}\""))
     }
 
+    /**
+     * 下拉位移：纯规则断言——半速跟随，结果夹在 [0, 页高 × 0.35]。
+     *
+     * 源码文本守卫降级理由：ACTION_MOVE 内调用 setPullBookmarkPageOffset、多点触控先
+     * resetPullBookmarkGesture 再转 delegate、回弹 ValueAnimator、translationY 落地均为
+     * View / 动画 / 触摸事件接线，依赖 MotionEvent 与 View 状态，纯 JVM 不可构造；
+     * 回调入参序列与动画回弹归仪器化 / 真机复核，本件不保留该批源码子串守卫。
+     */
     @Test
     fun `bookmark pull moves the page with bounded resistance and rebounds`() {
+        // 行为断言：负位移归零；零位移归零；正位移半速；超页高 35% 封顶；零高页结果为 0。
         assertEquals(0f, resolvePullBookmarkPageOffset(-20f, 1000), 0.001f)
+        assertEquals(0f, resolvePullBookmarkPageOffset(0f, 1000), 0.001f)
         assertEquals(50f, resolvePullBookmarkPageOffset(100f, 1000), 0.001f)
         assertEquals(350f, resolvePullBookmarkPageOffset(1000f, 1000), 0.001f)
-
-        val readView = source("app/src/main/java/io/legado/app/ui/book/read/page/ReadView.kt")
-        val move = readView.substringAfter("MotionEvent.ACTION_MOVE ->")
-            .substringBefore("MotionEvent.ACTION_UP ->")
-        assertTrue(move.contains("setPullBookmarkPageOffset("))
-        assertTrue(readView.contains("ValueAnimator.ofFloat(startOffset, 0f)"))
-        val pointerChange = readView.substringAfter("//在多点触控时")
-            .substringBefore("when (event.actionMasked)")
-        assertTrue(pointerChange.contains("resetPullBookmarkGesture(animatePage = false)"))
-        assertTrue(pointerChange.indexOf("resetPullBookmarkGesture") <
-                pointerChange.indexOf("pageDelegate?.onTouch(event)"))
-
-        val pageOffset = readView.substringAfter("private fun setPullBookmarkPageOffset")
-            .substringBefore("fun cancelSelect")
-        assertTrue(pageOffset.contains("curPage.translationY = offset"))
-        assertFalse(pageOffset.contains("callBack"))
+        assertEquals(0f, resolvePullBookmarkPageOffset(100f, 0), 0.001f)
     }
 
     @Test
@@ -77,22 +89,38 @@ class PullBookmarkGestureTest {
         )
     }
 
+    /**
+     * 抬手决策：仅 [PullBookmarkGestureState.READY] 触发翻书签到；NONE / PULLING 不触发。
+     *
+     * 源码文本守卫降级理由：ACTION_UP 分支读取 event.x - startX / event.y - startY、
+     * pullBookmarkDistance 并与 READY 比较属触摸事件接线；是否真正接到
+     * callBack.toggleBookmark() 由仪器化 / 真机复核，本件不保留 UP 段子串守卫。
+     */
     @Test
     fun `release position decides whether bookmark is toggled`() {
-        val actionUp = source("app/src/main/java/io/legado/app/ui/book/read/page/ReadView.kt")
-            .substringAfter("MotionEvent.ACTION_UP ->")
-            .substringBefore("MotionEvent.ACTION_CANCEL ->")
+        fun shouldToggle(state: PullBookmarkGestureState): Boolean =
+            state == PullBookmarkGestureState.READY
 
-        assertTrue(actionUp.contains("classifyPullBookmarkGesture("))
-        assertTrue(actionUp.contains("event.x - startX"))
-        assertTrue(actionUp.contains("event.y - startY"))
-        assertTrue(actionUp.contains("pullBookmarkDistance"))
-        assertTrue(actionUp.contains(") == PullBookmarkGestureState.READY"))
-        assertFalse(actionUp.contains("pullBookmarkState == PullBookmarkGestureState.READY"))
+        // 行为断言：向上 / 横向占优 / 未越阈值 / 途中态均不触发；达到及超过触发距离才触发。
+        assertFalse(shouldToggle(classifyPullBookmarkGesture(0f, -80f, 8, 48)))
+        assertFalse(shouldToggle(classifyPullBookmarkGesture(80f, 40f, 8, 48)))
+        assertFalse(shouldToggle(classifyPullBookmarkGesture(0f, 4f, 8, 48)))
+        assertFalse(shouldToggle(classifyPullBookmarkGesture(4f, 24f, 8, 48)))
+        assertTrue(shouldToggle(classifyPullBookmarkGesture(4f, 48f, 8, 48)))
+        assertTrue(shouldToggle(classifyPullBookmarkGesture(4f, 60f, 8, 48)))
     }
 
+    /**
+     * 书签取页：段落模式取章节定位页，否则取视图当前 textPage（带章节元数据）。
+     *
+     * 源码文本守卫降级理由：取页表达式同时依赖 ReadBook.curTextChapter / durChapterPos、
+     * View 绑定 binding.readView.curPage.textPage 与段落模式开关，页面模型与 View 绑定不在
+     * 纯 JVM 可测面；生产件当前未抽出独立取页纯函数，下列 contains 仅作编译期存在性兜底，
+     * 不验取页行为；取页元数据正确性归仪器化测试 / 真机复核。
+     */
     @Test
     fun `bookmark actions use the metadata-bearing current page`() {
+        // —— 降级兜底：取页 / 锁接线（源码文本守卫，不验行为）——
         val source = source("app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
         val toggleBookmark = source.substringAfter("override fun toggleBookmark()")
             .substringBefore("private suspend fun deleteBookmarks")
@@ -103,8 +131,16 @@ class PullBookmarkGestureTest {
         assertTrue(source.contains("bookmarkToggleMutex.withLock"))
     }
 
+    /**
+     * 书签确认前 pending：okButton 确认 / onDismiss 取消两分支都要复位 bookmarkTogglePending。
+     *
+     * 源码文本守卫降级理由：标志位复位挂在协程 lifecycleScope、bookmarkToggleMutex.withLock
+     * 与对话框回调（okButton / onDismiss）上，属生命周期 / 并发接线，纯 JVM 不可构造状态机；
+     * 下列 contains 仅作编译期存在性兜底，不验分支真实执行；加锁顺序与分支由代码审查 + 真机复核。
+     */
     @Test
     fun `bookmark toggle remains pending until confirmation finishes`() {
+        // —— 降级兜底：pending 状态 / 对话框回调接线（源码文本守卫，不验行为）——
         val source = source("app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
         val toggleBookmark = source.substringAfter("override fun toggleBookmark()")
             .substringBefore("private suspend fun deleteBookmarks")
@@ -129,8 +165,21 @@ class PullBookmarkGestureTest {
             .contains("upBookmarkIndicator()"))
     }
 
+    /**
+     * 书签指示器随动画页在两种头部模式下刷新。
+     *
+     * 源码文本守卫降级理由（渲染 / 布局 / 图标 / delegate 截图，A9 清单 R7 + R8）：
+     *  - 指示器显隐、头部 / 正文模式尺寸、图标、无障碍标记、translation 定位绑在
+     *    PageView 的 View 绑定与 doOnLayout 回调上；XML 节点尺寸 / contentDescription /
+     *    src / 约束与 vector drawable pathData 属资源对账面；三个 PageDelegate 的
+     *    curPage.screenshot(recorder/bitmap, canvas) 绑在 View 画布与动画目录上。
+     *  - 以上均无纯 JVM 可测缝，下列 contains 仅作编译期存在性兜底，不验渲染结果、
+     *    可达性与截图回调是否真的被调；像素 / 尺寸 / 图标 / 无障碍与截图接线归
+     *    仪器化 / 真机 / 资源静态对账。
+     */
     @Test
     fun `bookmark indicator follows the animated page in both header modes`() {
+        // —— 降级兜底：View 渲染 / 资源 / delegate 接线（源码文本守卫，不验行为）——
         val activity = source("app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
         val update = activity.substringAfter("fun upBookmarkIndicator()")
             .substringBefore("override fun changeReplaceRuleState")

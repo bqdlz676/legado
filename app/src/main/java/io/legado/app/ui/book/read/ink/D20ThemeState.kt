@@ -7,6 +7,7 @@ import io.legado.app.help.candlelight.CandlelightAmbience
 import io.legado.app.help.candlelight.CandlelightAxis
 import io.legado.app.help.candlelight.CandlelightParams
 import io.legado.app.help.candlelight.CandlelightTuning
+import kotlin.jvm.JvmName
 
 /**
  * D20 阅读主题 · 壳层状态（交付 2 接线）。
@@ -123,6 +124,7 @@ class D20ThemeState(
     }
 
     /** 整档替换 + 落偏好；与原值相同不重复写盘。 */
+    @JvmName("applyCandleJvm")
     fun setCandle(next: CandlelightParams) {
         if (next == candle) return
         candle = next
@@ -156,6 +158,7 @@ class D20ThemeState(
     }
 
     /** 切换环境光模式；相同值不重复落盘。 */
+    @JvmName("applyAmbienceJvm")
     fun setAmbience(next: CandlelightAmbience) {
         if (next == ambience) return
         ambience = next
@@ -166,6 +169,7 @@ class D20ThemeState(
      * 喂入环境亮度（宿主接系统自动亮度 / 传感器归一后调用）。
      * 夹到 0..1；非有限值落 0f。**不落盘** —— 环境量不是用户偏好。
      */
+    @JvmName("applyAmbientLevelJvm")
     fun setAmbientLevel(level: Float) {
         ambientLevel = if (level.isFinite()) level.coerceIn(0f, 1f) else 0f
     }

@@ -14,6 +14,7 @@ import io.legado.app.help.book.isNotShelf
 import io.legado.app.ui.dict.rule.DictRuleActivity
 import io.legado.app.ui.main.PlaceMapActivity
 import io.legado.app.ui.main.RelationActivity
+import io.legado.app.utils.NetworkUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
@@ -61,8 +62,12 @@ fun rememberExploreLoadState(retryKey: Int = 0): ExploreLoadState {
             }
         }
             .flowOn(Dispatchers.Default)
-            .catch {
-                state = ExploreLoadState.Error(it.message ?: "数据暂时取不到，可重试一次")
+            .catch { e ->
+                state = if (!NetworkUtils.isAvailable()) {
+                    ExploreLoadState.Offline
+                } else {
+                    ExploreLoadState.Error(e.message ?: "数据暂时取不到，可重试一次")
+                }
             }
             .collect { state = it }
     }
