@@ -73,8 +73,14 @@ object SearchReducer {
             if (normalized.isEmpty()) {
                 // 查询为空：回落空闲面板（历史 + 热门 + 引导小字），不留白；清掉残留分页态。
                 resetPaging(state.copy(query = intent.text, loadState = SearchLoadState.Idle))
-            } else {
+            } else if (normalized == SearchMatcher.normalize(state.query)) {
+                // 同词（只改了首尾空白 / 输入法组词回写）：不动分页态，免得把在途的下一页判死。
                 state.copy(query = intent.text)
+            } else {
+                // 改词：保留旧结果继续显示（渐显不闪），但清掉上一轮分页态。
+                // 为什么必须清：留 LoadingMore 时，旧词那一页晚到的 LoadMoreAppend 会通过
+                // 「在途」校验追加进列表，用户在新词下看到旧词的第二页（混词）。
+                resetPaging(state.copy(query = intent.text))
             }
         }
 

@@ -255,4 +255,40 @@ class SearchPagingTest {
         // 单条内容 + 脚注：末条内容下标 0 即内容末尾 → 触发（1 条也要能翻，否则短页永远不续）。
         assertTrue(SearchPagingPolicy.bottomReached(totalItemsCount = 2, lastVisibleIndex = 0, footerCount = 1))
     }
+
+    // ────────────────────────── D1-R3 改词后旧页不得追加（N-043） ──────────────────────────
+
+    @Test
+    fun `改词后旧词那一页晚到被丢弃，列表保持揭示中的旧结果`() {
+        val page1 = listOf(item("a1", "史记"), item("a2", "史记集解"))
+        val typing = SearchReducer.reduce(
+            SearchUiState(),
+            SearchIntent.QueryChange("史记"),
+        ).let { SearchReducer.reduce(it, SearchIntent.Submit) }
+            .let { SearchReducer.reduce(it, SearchIntent.ResultsReady(page1)) }
+            .let { SearchReducer.reduce(it, SearchIntent.LoadMoreStart) }
+        // 在途时用户继续打字改成「项羽」
+        val changed = SearchReducer.reduce(typing, SearchIntent.QueryChange("项羽"))
+        assertTrue(changed.paging is SearchPagingState.Idle)
+        // 旧词第二页此时到达：paging 已回 Idle，追加被拒
+        val stale = SearchReducer.reduce(
+            changed,
+            SearchIntent.LoadMoreAppend(listOf(item("a3", "史记索隐")), hasMore = true),
+        )
+        assertEquals(page1.map { it.id }, (stale.loadState as SearchLoadState.Content).results.map { it.id })
+    }
+
+    @Test
+    fun `同词只改空白不打断在途分页`() {
+        val page1 = listOf(item("b1", "通鉴"))
+        val inFlight = SearchUiState()
+            .let { SearchReducer.reduce(it, SearchIntent.QueryChange("通鉴")) }
+            .let { SearchReducer.reduce(it, SearchIntent.Submit) }
+            .let { SearchReducer.reduce(it, SearchIntent.ResultsReady(page1)) }
+            .let { SearchReducer.reduce(it, SearchIntent.LoadMoreStart) }
+        val sameWord = SearchReducer.reduce(inFlight, SearchIntent.QueryChange("  通鉴 "))
+        assertTrue(sameWord.paging is SearchPagingState.LoadingMore)
+    }
+
+    private fun item(id: String, title: String) = SearchResultItem(id = id, title = title, author = "司马迁")
 }
