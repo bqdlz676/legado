@@ -144,14 +144,20 @@ jobs:
               lane = 'docs-only'
 
           out_path = os.environ['GITHUB_OUTPUT']
+          # 2026-12-10：并线后本轮 diff 路径数千条（并在 assets 与新代码同时入场），全量写
+          # GITHUB_OUTPUT 会撞 job outputs 上限（Maximum object size exceeded，run 48459736236），
+          # 14 个下游 job 全 skipped。判车道只依赖 code_changed/lane，changed_files 无消费方，
+          # 按 200 条样本截断（口径对齐 main d6aba54a8 / aa10e6fb7 修复）。
+          SAMPLE = 200
           with open(out_path, 'a') as fh:
               fh.write('code_changed=%s\n' % ('true' if code_changed else 'false'))
               fh.write('lane=%s\n' % lane)
+              fh.write('changed_files_count=%d\n' % len(files))
               fh.write('changed_files<<EOF\n')
-              fh.write('\n'.join(files))
+              fh.write('\n'.join(files[:SAMPLE]))
               fh.write('\nEOF\n')
-          print('lane=%s code_changed=%s' % (lane, code_changed))
-          print('changed_files=%s' % files)
+          print('lane=%s code_changed=%s changed_files_count=%d' % (lane, code_changed, len(files)))
+          print('changed_files(sample<=%d)=%s' % (SAMPLE, files[:SAMPLE]))
           PY
 
   # ---------- 静态门禁：任何车道都跑（含 docs-only / scripts-only），只读检查，不装 JDK/Gradle ----------
