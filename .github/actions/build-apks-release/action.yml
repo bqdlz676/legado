@@ -43,7 +43,12 @@ runs:
       #   落线程栈取证（已有先例），不用 continue-on-error / if:always() 掩盖停滞。
       run: |
         set -euo pipefail
+        # 2026-12-10 patch229（出包线体积对照实验 B）：把 app/build.gradle 已支持但从未被
+        # CI 传入的 -ParmOnly 接上，abiFilters 只留 arm64-v8a + armeabi-v7a（丢弃 x86/x86_64）。
+        # 目的：拿"同一 head、只改 ABI 口径"的真实字节差。armOnly 默认 false，
+        # 不传该参数时行为与合并前逐字一致（回滚=删掉下面这一行）。
         ./gradlew assembleRelease --no-daemon --build-cache --console=plain --stacktrace \
+          -ParmOnly=true \
           -Dorg.gradle.jvmargs="-XX:+UseParallelGC -Xmx6g -XX:MaxMetaspaceSize=1g" \
           --max-workers=2 -Dorg.gradle.parallel=false \
           2>&1 | tee gradle-assemble-release.log
