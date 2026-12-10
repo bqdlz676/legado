@@ -34,13 +34,14 @@ object D20ShareAdapter {
      * 主题档位 → 既有分享卡四背景 [ShareBg]。
      *
      * 映射：纸白→Paper，护眼→EyeCare，暗色→Dark；纯黑在既有卡片族中无独立背景，
-     * 复用 Dark 深墨底（不新增第五套背景，边界登记待卡片族补纯黑档）。
+     * 复用 Dark 深墨底（不新增第五套背景，边界登记待卡片族补纯黑档）；烛光暖纸基调复用 Paper。
      */
     fun shareBg(theme: ReaderTheme): ShareBg = when (theme) {
         ReaderTheme.PAPER_WHITE -> ShareBg.Paper
         ReaderTheme.EYE_CARE -> ShareBg.EyeCare
         ReaderTheme.DARK -> ShareBg.Dark
         ReaderTheme.PURE_BLACK -> ShareBg.Dark
+        ReaderTheme.CANDLELIGHT -> ShareBg.Paper
     }
 
     /**

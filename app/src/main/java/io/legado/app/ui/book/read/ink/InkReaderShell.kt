@@ -19,6 +19,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.bubble.BubbleCandidate
 import io.legado.app.help.bubble.BubbleContent
+import io.legado.app.help.candlelight.CandlelightParams
 
 /**
  * 阅读页 Compose 壳（U5-A）。
@@ -39,6 +40,7 @@ import io.legado.app.help.bubble.BubbleContent
  * @param bubbleContent 解析出的气泡内容；null 表示无气泡（含兜底 Missing 态）。
  * @param pageTick 翻页计数：变化即关闭气泡。
  * @param scrollTick 滚动计数：变化即关闭气泡。
+ * @param candlelight 烛光叠层参数；恒等（关闭）时叠层不绘制，见 [CandlelightOverlay]。
  * @param dispatchMode 触摸派发模式；默认 ComposeOverlay，真机异常时切 ViewBridge。
  * @param onFallback 兜底入口回调（"web" 联网 / "notebook" 生字本）；保留位，
  *                   具体气泡内入口由 U5-B 的 InkBubble 按 allowWebSearch / allowNotebook 唤起。
@@ -59,6 +61,7 @@ fun InkReaderShell(
     onCandidateSelect: (BubbleCandidate) -> Unit,
     modifier: Modifier = Modifier,
     chromeSegments: InkChromeSegments = InkChromeSegments(),
+    candlelight: CandlelightParams = CandlelightParams.disabled(),
     onFallback: (String) -> Unit = {},
     dispatchMode: DispatchMode = DispatchMode.ComposeOverlay,
     state: ReaderShellState = rememberReaderShellState(dispatchMode),
@@ -132,6 +135,12 @@ fun InkReaderShell(
         // 1c) 页眉页脚四角对位浮层（patch210 H01/H02/H05）；空白段不落字，不遮翻页手势区。
         InkChromeOverlay(
             segments = chromeSegments,
+            modifier = Modifier.fillMaxSize(),
+        )
+
+        // 1d) 烛光叠层：左上暖光 + 右下暗角 + 可选颗粒；不消费手势，恒等参数下零绘制。
+        CandlelightOverlay(
+            params = candlelight,
             modifier = Modifier.fillMaxSize(),
         )
 

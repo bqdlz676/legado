@@ -83,5 +83,6 @@ fun InkReaderBook(
         onFallback = onFallback ?: {},
         modifier = modifier,
         chromeSegments = controller.chromeSegments,
+        candlelight = controller.themeState.theme.toCandlelightParams(),
     )
 }

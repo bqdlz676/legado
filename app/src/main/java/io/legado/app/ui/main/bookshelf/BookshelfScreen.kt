@@ -413,7 +413,7 @@ private fun ShelfGrid(
                 parallaxOn = parallaxOn,
                 parallaxAvailable = parallaxState.available,
                 onToggleParallax = onToggleParallax,
-                modifier = Modifier.padding(bottom = 4.dp),
+                modifier = Modifier.padding(bottom = ComponentTokens.spaceSm),
             )
         }
 
@@ -471,7 +471,7 @@ private fun ShelfHeader(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier.fillMaxWidth().padding(vertical = 8.dp),
+        modifier = modifier.fillMaxWidth().padding(vertical = ComponentTokens.spaceMd),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -480,7 +480,7 @@ private fun ShelfHeader(
             Box(
                 modifier = Modifier
                     .size(26.dp)
-                    .clip(RoundedCornerShape(6.dp))
+                    .clip(ComponentTokens.thumbRadius)
                     .background(ShelfTokens.textAccent),
                 contentAlignment = Alignment.Center,
             ) {
@@ -506,7 +506,7 @@ private fun ShelfHeader(
         }
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceLg),
         ) {
             // Q441：陀螺仪视差两态开关——暖金=开启随倾斜浮动，灰=关闭卡片静止；
             // 无传感器设备时置灰不可点（parallaxAvailable=false）。
@@ -613,7 +613,7 @@ private fun NewBookBanner(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp)
+            .padding(vertical = ComponentTokens.spaceSm)
             .offset { IntOffset(offsetX.roundToInt(), 0) }
             .clip(RoundedCornerShape(ComponentTokens.bubbleRadius))
             .background(ShelfTokens.bgSurface)
@@ -628,18 +628,18 @@ private fun NewBookBanner(
                     },
                 )
             }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = ComponentTokens.spaceXl, vertical = ComponentTokens.spaceLg),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd)) {
                 Box(
                     modifier = Modifier
                         .size(8.dp)
-                        .background(ShelfTokens.brandGold, RoundedCornerShape(50)),
+                        .background(ShelfTokens.brandGold, ComponentTokens.pillRadius),
                 )
                 BasicText(
                     text = "发现 ${newBookCount} 本新书",
@@ -683,7 +683,7 @@ private fun RefreshingIndicator(modifier: Modifier = Modifier) {
                     .padding(vertical = 3.dp)
                     .background(
                         ShelfTokens.brandGold.copy(alpha = alpha),
-                        RoundedCornerShape(50),
+                        ComponentTokens.pillRadius,
                     ),
             )
         }
@@ -709,7 +709,7 @@ private fun EmptyShelf(
         Box(
             modifier = Modifier
                 .size(56.dp)
-                .clip(RoundedCornerShape(50))
+                .clip(ComponentTokens.pillRadius)
                 .background(ShelfTokens.textPrimary.copy(alpha = 0.85f)),
         )
         BasicText(
@@ -732,7 +732,7 @@ private fun EmptyShelf(
             ),
         )
         Row(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceLg),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ShelfInkButton(
@@ -774,17 +774,17 @@ private fun OfflineShelf(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp, 16.dp, 16.dp, 0.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .padding(ComponentTokens.spaceXl, ComponentTokens.spaceXl, ComponentTokens.spaceXl, 0.dp)
+                .clip(ComponentTokens.tagRadius)
                 .background(ShelfTokens.bgOverlay)
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd),
         ) {
             Box(
                 modifier = Modifier
                     .size(7.dp)
-                    .background(ShelfTokens.brandGold, RoundedCornerShape(50)),
+                    .background(ShelfTokens.brandGold, ComponentTokens.pillRadius),
             )
             BasicText(
                 text = "离线中 · 仅显示本地缓存，暂不可联网更新",
@@ -796,7 +796,7 @@ private fun OfflineShelf(
             )
         }
         if (books.isEmpty()) {
-            EmptyShelf(onImport = onImport, onImportSource = onImportSource, offline = true, modifier = Modifier.padding(top = 24.dp))
+            EmptyShelf(onImport = onImport, onImportSource = onImportSource, offline = true, modifier = Modifier.padding(top = ComponentTokens.space2Xl))
         } else {
             ShelfGrid(
                 listState = listState,
@@ -846,7 +846,7 @@ private fun StateFallback(
                 fontFamily = ShelfTokens.serifTitle,
             ),
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(ComponentTokens.spaceMd))
         BasicText(
             text = sub,
             style = TextStyle(
@@ -953,10 +953,10 @@ private fun ShelfInkButton(
     Box(
         modifier = modifier
             .then(gesture.gestureModifier)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(ComponentTokens.tagRadius)
             .background(bg)
             .alpha(visual.contentAlpha)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = ComponentTokens.spaceXl, vertical = ComponentTokens.spaceMd),
         contentAlignment = Alignment.Center,
     ) {
         BasicText(
@@ -971,7 +971,7 @@ private fun ShelfInkButton(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(ComponentTokens.tagRadius)
                     .background(ShelfTokens.textPrimary.copy(alpha = ShelfTokens.PRESS_ALPHA)),
             )
         }
@@ -1023,7 +1023,7 @@ private fun ShelfSearchOverlay(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(max = maxPanelHeight)
-                .clip(RoundedCornerShape(bottomStart = 14.dp, bottomEnd = 14.dp))
+                .clip(RoundedCornerShape(bottomStart = ComponentTokens.toastRadius, bottomEnd = ComponentTokens.toastRadius))
                 .background(ShelfTokens.bgSurface)
                 .pointerInput(Unit) {
                     detectVerticalDragGestures(
@@ -1037,7 +1037,7 @@ private fun ShelfSearchOverlay(
                         },
                     )
                 }
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = ComponentTokens.spaceXl, vertical = ComponentTokens.spaceLg),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,

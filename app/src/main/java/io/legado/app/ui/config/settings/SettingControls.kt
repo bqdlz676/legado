@@ -81,11 +81,11 @@ fun SettingScaffold(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)
-                .padding(horizontal = 8.dp),
+                .padding(horizontal = ComponentTokens.spaceMd),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BackButton(onBack = onBack)
-            Spacer(Modifier.width(4.dp))
+            Spacer(Modifier.width(ComponentTokens.spaceSm))
             BasicText(
                 text = title,
                 style = TextStyle(
@@ -101,7 +101,7 @@ fun SettingScaffold(
             InkSearchField(
                 query = searchQuery,
                 onQueryChange = onSearchQueryChange,
-                modifier = Modifier.padding(top = 4.dp),
+                modifier = Modifier.padding(top = ComponentTokens.spaceSm),
             )
         }
         CompositionLocalProvider(LocalSettingSearchQuery provides searchQuery) {
@@ -125,11 +125,11 @@ fun InkSearchField(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 4.dp)
+            .padding(horizontal = 20.dp, vertical = ComponentTokens.spaceSm)
             .height(44.dp)
             .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
             .background(ComponentTokens.bgSurface)
-            .padding(horizontal = 12.dp),
+            .padding(horizontal = ComponentTokens.spaceLg),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Canvas(Modifier.size(18.dp, 18.dp)) {
@@ -174,11 +174,11 @@ fun InkSearchField(
             },
         )
         if (query.isNotEmpty()) {
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(ComponentTokens.spaceMd))
             Box(
                 modifier = Modifier
                     .size(24.dp)
-                    .clip(RoundedCornerShape(50))
+                    .clip(ComponentTokens.pillRadius)
                     .pointerInput(Unit) { detectTapGestures { onQueryChange("") } },
                 contentAlignment = Alignment.Center,
             ) {
@@ -245,7 +245,7 @@ fun GroupHeader(text: String, modifier: Modifier = Modifier) {
         text = text,
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 8.dp),
+            .padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = ComponentTokens.spaceMd),
         style = TextStyle(
             color = ComponentTokens.stoneBlue,
             fontSize = 14.sp,
@@ -270,7 +270,7 @@ fun SettingRowShell(
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .then(gesture.modifier)
-            .padding(horizontal = 20.dp, vertical = 12.dp)
+            .padding(horizontal = 20.dp, vertical = ComponentTokens.spaceLg)
             .alpha(if (enabled) 1f else ComponentTokens.disabledAlpha),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -294,7 +294,7 @@ fun RowTitleBlock(
     danger: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.padding(end = 12.dp)) {
+    Column(modifier = modifier.padding(end = ComponentTokens.spaceLg)) {
         BasicText(
             text = title,
             style = TextStyle(
@@ -323,7 +323,7 @@ fun ColorSwatchBlock(color: Int) {
     Box(
         Modifier
             .size(24.dp)
-            .clip(RoundedCornerShape(50))
+            .clip(ComponentTokens.pillRadius)
             .background(Color(color)),
     )
 }
@@ -341,7 +341,7 @@ fun RowValueText(text: String?, arrow: Boolean = true) {
                     fontFamily = FontFamily.SansSerif,
                 ),
             )
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(ComponentTokens.spaceMd))
         }
         if (arrow) {
             Canvas(Modifier.size(16.dp, 16.dp)) {
@@ -389,7 +389,7 @@ fun InkSwitch(
     Box(
         modifier = modifier
             .size(46.dp, 28.dp)
-            .clip(RoundedCornerShape(50))
+            .clip(ComponentTokens.pillRadius)
             .background(trackColor)
             .pointerInput(enabled) {
                 detectTapGestures { if (enabled) onCheckedChange(!checked) }
@@ -401,7 +401,7 @@ fun InkSwitch(
             modifier = Modifier
                 .padding(start = thumbX)
                 .size(20.dp)
-                .clip(RoundedCornerShape(50))
+                .clip(ComponentTokens.pillRadius)
                 .background(if (checked) ComponentTokens.bgPage else ComponentTokens.bgSurface),
         )
     }
