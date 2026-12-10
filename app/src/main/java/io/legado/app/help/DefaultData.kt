@@ -25,9 +25,6 @@ import java.io.File
 
 object DefaultData {
 
-    /** 随包书目录顺序：外置资源包（books）优先，随包最小可读集（seedbooks）兜底。 */
-    private val BUNDLED_BOOK_DIRS = listOf("books", "seedbooks")
-
     fun upVersion() {
         if (LocalConfig.versionCode < AppConst.appInfo.versionCode) {
             Coroutine.async {
@@ -100,22 +97,17 @@ object DefaultData {
     fun importBundledBooks() {
         Coroutine.async {
             try {
+                val names = ExternalAssetResolver.list(appCtx, "books") ?: return@async
                 val dir = File(appCtx.filesDir, "books")
                 if (!dir.exists()) dir.mkdirs()
-                // patch240：books 树按方案 A 从 APK 摘出后，随包只剩 seedbooks 里的
-                // 最小可读集（论语集注/诗经/楚辞补注/孟子/老子王弼注，约 1.2MB）。
-                // 两个来源都要铺：books 由外置资源包提供，seedbooks 随包常驻。
-                for (assetDir in BUNDLED_BOOK_DIRS) {
-                    val names = ExternalAssetResolver.list(appCtx, assetDir) ?: continue
-                    for (n in names) {
-                        if (!n.endsWith(".txt")) continue
-                        val out = File(dir, n)
-                        if (out.exists() && out.length() > 0L) continue
-                        // 外置包：原文已落私有目录，无需再拷一份。
-                        if (ExternalAssetResolver.externalFile(appCtx, "$assetDir/$n") != null) continue
-                        ExternalAssetResolver.open(appCtx, "$assetDir/$n")?.use { ins ->
-                            out.outputStream().use { o -> ins.copyTo(o) }
-                        }
+                for (n in names) {
+                    if (!n.endsWith(".txt")) continue
+                    val out = File(dir, n)
+                    if (out.exists() && out.length() > 0L) continue
+                    // 外置包：原文已落私有目录，无需再拷一份。
+                    if (ExternalAssetResolver.externalFile(appCtx, "books/$n") != null) continue
+                    ExternalAssetResolver.open(appCtx, "books/$n")?.use { ins ->
+                        out.outputStream().use { o -> ins.copyTo(o) }
                     }
                 }
                 // 书架登记：filesDir/books（旧拷贝 / 单体包）与外置包解包目录一并扫描。

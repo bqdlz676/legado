@@ -38,10 +38,41 @@ if (versionCodeFile.exists()) {
 def armOnly = project.findProperty("armOnly")?.toBoolean() ?: false
 
 // ── 体积外置开关（patch132）─────────────────────────────────────────────
-// true ：books / map / people 三棵大资产树不进 APK，随包外资源包侧载（默认，落地方案 A）。
+// true ：books / map / people 三棵大资产树整树不进 APK，随外资源包侧载（默认，落地方案 A）。
+//        patch228 起「外置」不再等于「一本书都不带」：books 里挑 [BUNDLED_BOOKS] 十部典籍
+//        照常随包（十五部 5.12 MiB），保证首启书架首屏非空、离线可读；整树 4.2 GiB 仍在源盘上，
+//        只是不进 APK。见 §4.1「书架首屏非空（内置书随包）」。
 // false：一键切回单体包——三棵树照常打包，源文件始终留在 src/main/assets，从不删除。
 // 切回命令：./gradlew :app:assembleRelease -PexternalizeAssets=false
 def externalizeAssets = project.findProperty("externalizeAssets")?.toBoolean() ?: true
+
+// ── 内置精选典籍随包清单（patch228）─────────────────────────────────────
+// 口径来源（不新造）：
+//   A. 前十部 = SearchHotResolver.SEED_KEYS 的十个检索词逐词对应，即「离线种子词 → 有书可翻」；
+//   B. 后五部 = 并行分支 wip/host-batch-20261208 的 assets/books_bundled 里本仓原本没有的五部，
+//      吸收进来是为了「单一随包目录就能覆盖两套精选」（裁决与覆盖表见 36-裁决-随包十五部与单一机制.md）。
+// 该分支另外五部（尚书/诗经/老子道德经王弼注 = 与本表重复；楚辞/论语 = 同题已有更全的
+// 楚辞补注/论语集注随包）不再入库，避免书架首屏出现两个同名书。
+// 实测合计 5,370,944 B（5.12 MiB），_catalog.tsv 十五行 status 全「已核」。
+// 改这张表必须同步改 app/src/test/java/io/legado/app/config/BundledBooksPackagingTest.kt 的期望值，
+// 该测试会逐条核对文件在盘、非空、在 _catalog.tsv 有行、总体积不超 8 MiB。
+def BUNDLED_BOOKS = [
+        "论语集注",
+        "诗经",
+        "楚辞补注",
+        "庄子集释",
+        "春秋左传",
+        "孟子",
+        "老子道德经王弼注",
+        "尔雅",
+        "尚书",
+        "礼记",
+        "世说新语",
+        "中庸",
+        "古文观止",
+        "大学",
+        "山海经",
+]
 
 android {
     compileSdk = compile_sdk_version
@@ -53,9 +84,12 @@ android {
     androidResources {
         // aapt2 的 --ignore-assets 按"路径分量"匹配（不是完整路径、也不是正则整体），
         // 因此这里写裸目录名；写成 "books/.*" 不生效（首轮出包实测 release 仍有 2.45GiB）。
+        // patch228：books 不能再整树写进这里——路径分量匹配会把随包的十部典籍一起摘掉，
+        // release 包 assets/books/ 又是 0 条目、书架首屏空。books 的体积控制改由下方
+        // preparePackagedAssets（Sync 打包视图）承担；这里只留 map/people 兜底。
         def excludedAssetPatterns = ["_unresolved"]
         if (externalizeAssets) {
-            excludedAssetPatterns += ["books", "map", "people"]
+            excludedAssetPatterns += ["map", "people"]
         }
         ignoreAssetsPattern = excludedAssetPatterns.join(":")
     }
@@ -214,10 +248,10 @@ android {
     sourceSets {
         // Adds exported schema location as test app assets.
         androidTest.assets.srcDirs += files("$projectDir/schemas".toString())
-        // patch132：外置大树（books/ map/ people/）物理上仍在 src/main/assets 下，
-        // 由上方 androidResources.ignoreAssetsPattern 在打包阶段摘出；这里不另挂 srcDir，
-        // 避免切回单体包时漏挂资产。本地开发如需把外置树挪出工作树，可在 app/assets-external/
-        // 下维护并按需挂入 main.assets.srcDirs，默认不启用。
+        // patch132：外置大树（books/ map/ people/）物理上仍在 src/main/assets 下，不删不移。
+        // patch228：externalizeAssets=true 时，main.assets 改挂 preparePackagedAssets 生成的
+        // 「打包视图」目录（脚本见本文件 android{ } 之后），视图里 books/ 只剩随包十部典籍；
+        // =false 时不挂视图、照旧直接用 src/main/assets，行为与 patch132 完全一致。
     }
     lint {
         checkDependencies = true
@@ -266,6 +300,97 @@ android {
             }
         }
     }
+}
+
+// ── 打包视图：精选典籍随包，整树外置（patch228）──────────────────────────
+// 为什么不是改 ignoreAssetsPattern 一行了事：aapt2 的 --ignore-assets 按路径分量匹配，
+// "books" 一写就连随包的十五部典籍一起摘掉（release assets/books/ 0 条目 → 书架首屏空）。
+// 因此这里把「哪些能进包」搬到源侧：用 Sync 铺一份打包视图，视图里 books/ 只放
+// BUNDLED_BOOKS 十五部 + 派生书目表，map/people/_unresolved 不铺；main.assets 挂视图。
+// 源树 1 处不动（4.2 GiB books 仍在 src/main/assets/books），只是不进 APK。
+// 只影响 externalizeAssets=true；=false 时不注册视图、不挂 srcDir，仍是单体包口径。
+def packagedAssetsDir = layout.buildDirectory.dir("generated/packagedAssets")
+
+// 派生表：随包只剩十五部时，书目主表 / 来源登记必须同步裁剪，否则包里是假索引
+// （表里列 8787 部、包里只有 15 部）和假许可台账。
+// 这里在配置期用普通 Groovy 循环生成，**不用 CopySpec.filter**：
+// 首次出包 run 48497210034 就是死在 filter 闭包里两次 `def name`，
+// Groovy 3 报 "The current scope already contains a variable of the name name"（326/340 行），
+// 整个 build.gradle 编译失败、compileSdk 被连带判缺失。
+def packagedMetaDir = new File(buildDir, "generated/packagedAssetsMeta/books")
+def booksSourceDir = new File(projectDir, "src/main/assets/books")
+if (externalizeAssets && booksSourceDir.isDirectory()) {
+    packagedMetaDir.mkdirs()
+    File langSource = new File(booksSourceDir, "_language.tsv")
+    if (langSource.isFile()) {
+        new File(packagedMetaDir, "_language.tsv").setBytes(langSource.getBytes())
+    }
+    File catalogSource = new File(booksSourceDir, "_catalog.tsv")
+    if (catalogSource.isFile()) {
+        StringBuilder keptCatalog = new StringBuilder()
+        String[] catalogRows = catalogSource.getText("UTF-8").split("\n", -1)
+        for (int rowIndex = 0; rowIndex < catalogRows.length; rowIndex++) {
+            String catalogRow = catalogRows[rowIndex]
+            String firstCell = catalogRow.contains("\t") ? catalogRow.substring(0, catalogRow.indexOf("\t")) : catalogRow
+            String catalogBook = firstCell.endsWith(".txt") ? firstCell.substring(0, firstCell.length() - 4) : firstCell
+            if (rowIndex == 0 || BUNDLED_BOOKS.contains(catalogBook)) {
+                keptCatalog.append(catalogRow).append("\n")
+            }
+        }
+        new File(packagedMetaDir, "_catalog.tsv").setText(keptCatalog.toString(), "UTF-8")
+    }
+    File sourcesSource = new File(booksSourceDir, "SOURCES.md")
+    if (sourcesSource.isFile()) {
+        StringBuilder keptSources = new StringBuilder()
+        String[] sourceRows = sourcesSource.getText("UTF-8").split("\n", -1)
+        for (int sourceIndex = 0; sourceIndex < sourceRows.length; sourceIndex++) {
+            String sourceRow = sourceRows[sourceIndex]
+            if (sourceRow.startsWith("## 一、古籍")) {
+                // 章标题里写的是整库部数，随包只剩十五部时改写成实况，不留假数。
+                keptSources.append("## 一、古籍 · 随包精选十五部（整库 8661 部随外置资源包）").append("\n")
+            } else if (!sourceRow.startsWith("- ")) {
+                keptSources.append(sourceRow).append("\n")
+            } else {
+                // 逐部行形如 "- 书名 — 作者 — 底本 — 许可 — 状态"，只留随包的十五部。
+                String sourceBook = sourceRow.substring(2).split(" — ", 2)[0].trim()
+                if (BUNDLED_BOOKS.contains(sourceBook)) {
+                    keptSources.append(sourceRow).append("\n")
+                }
+            }
+        }
+        new File(packagedMetaDir, "SOURCES.md").setText(keptSources.toString(), "UTF-8")
+    }
+}
+
+def preparePackagedAssets = tasks.register("preparePackagedAssets", Sync) {
+    group = "build"
+    description = "铺打包视图：assets 去掉 books/map/people/_unresolved，books 只留随包十五部 + 派生表"
+    into packagedAssetsDir
+    // 1) 其余资产原样铺（web / reading / entity / topics / defaultData / fonts …）
+    from("$projectDir/src/main/assets") {
+        exclude "books/**", "map/**", "people/**", "_unresolved/**"
+    }
+    // 2) 随包典籍十五部
+    from("$projectDir/src/main/assets/books") {
+        include BUNDLED_BOOKS.collect { "${it}.txt" }
+        into "books"
+    }
+    // 3) 派生表（配置期已按十五部裁剪好，见上方 packagedMetaDir）
+    if (externalizeAssets) {
+        from(packagedMetaDir) {
+            into "books"
+        }
+    }
+}
+
+if (externalizeAssets) {
+    def packagedAssetsFile = packagedAssetsDir.get().asFile
+    android.sourceSets.main.assets.srcDirs = [packagedAssetsFile]
+    // AGP 的资产合并任务只吃 srcDirs 快照，不会自己推出对 Sync 的依赖；显式挂上，
+    // 避免 Gradle 8 的 implicit-dependency 校验把构建判红，也避免合并到空目录。
+    tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }
+            .configureEach { dependsOn(preparePackagedAssets) }
+    tasks.named("preBuild").configure { dependsOn(preparePackagedAssets) }
 }
 
 def mockitoAgent = configurations.create('mockitoAgent') {
