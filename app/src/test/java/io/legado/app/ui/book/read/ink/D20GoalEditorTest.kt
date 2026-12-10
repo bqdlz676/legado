@@ -25,6 +25,11 @@ class D20GoalEditorTest {
     }
 
     @Test
+    fun `每周天数负数同样记非法返回空`() {
+        assertNull(GoalDraft("30", "-3").validate())
+    }
+
+    @Test
     fun `越界目标夹到上限`() {
         val goals = GoalDraft("9999", "12").validate()
         assertEquals(24 * 60, goals?.dailyMinutes)

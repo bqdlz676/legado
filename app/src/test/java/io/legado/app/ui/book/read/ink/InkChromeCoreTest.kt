@@ -62,4 +62,29 @@ class InkChromeCoreTest {
         assertTrue(segments.headerVisible)
         assertTrue(segments.footerVisible)
     }
+
+    @Test
+    fun `总页为零与当前页为零分别落空态页脚且章未就绪`() {
+        val noTotal = InkChromeCore.assemble(
+            bookName = "书",
+            chapterName = "章",
+            currentPage1 = 2,
+            totalPages = 0,
+            percent = 50,
+            remainMinutes = 10,
+        )
+        assertFalse(noTotal.chapterReady)
+        assertFalse(noTotal.footerVisible)
+
+        val noCursor = InkChromeCore.assemble(
+            bookName = "书",
+            chapterName = "章",
+            currentPage1 = 0,
+            totalPages = 6,
+            percent = 50,
+            remainMinutes = 10,
+        )
+        assertFalse(noCursor.chapterReady)
+        assertFalse(noCursor.footerVisible)
+    }
 }

@@ -93,6 +93,18 @@ class ShelfSearchD25Test {
             }
     }
 
+    // 3b. 壳槽跳转收口结构断言：书籍 / 分组回调必须委托 ExploreNavigation 两件，壳槽不内联 Intent。
+    @Test
+    fun `壳槽跳转委托 ExploreNavigation 不内联拉起`() {
+        val slot = File(javaRoot, "io/legado/app/ui/main/shell/ShellPageSlot.kt").readText()
+        assertTrue("壳槽书籍跳转必须委托 ExploreNavigation.openBook",
+            slot.contains("ExploreNavigation.openBook(context, bookUrl)"))
+        assertTrue("壳槽分组跳转必须委托 ExploreNavigation.openGroup",
+            slot.contains("ExploreNavigation.openGroup(context)"))
+        assertFalse("壳槽不得内联构造 Intent", slot.contains("Intent("))
+        assertFalse("壳槽不得直接 startActivity", slot.contains("startActivity"))
+    }
+
     // 4. 导航图标资源恰好 3 枚（书架 / 发现 / 设置，规格切片 ic_tab_*），旧人像 / 画板 / RSS / 填充齿轮清零。
     @Test
     fun `nav icon resources are exactly three`() {

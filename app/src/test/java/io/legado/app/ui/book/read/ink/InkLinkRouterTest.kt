@@ -39,6 +39,11 @@ class InkLinkRouterTest {
     }
 
     @Test
+    fun `note 大写前缀同样忽略大小写剥离方案`() {
+        assertEquals(FootnoteRef("3"), InkLinkRouter.classify("NOTE:3"))
+    }
+
+    @Test
     fun `井号片段判章内锚点`() {
         assertEquals(Anchor("note-1"), InkLinkRouter.classify("#note-1"))
         assertEquals(Anchor("section-2"), InkLinkRouter.classify("#section-2"))
