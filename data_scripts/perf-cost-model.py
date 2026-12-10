@@ -81,5 +81,40 @@ def main() -> int:
     return 0
 
 
+def crossing() -> None:
+    """战役回放：地形 32×32 是大头。部队/渡口数从场景 JSON 实读，不猜 Campaign.sectors（该字段不存在）。"""
+    import json
+
+    ctrl = ROOT / "app/src/main/java/io/legado/app/ui/map/crossing/engine/CampaignController.kt"
+    grid_n = int(grab(ctrl, "GRID_N"))
+    data_path = ROOT / "app/src/main/assets/topics/cpc/chishui_phases.json"
+    if not data_path.exists():
+        sys.exit(f"缺文件：{data_path}")
+    d = json.loads(data_path.read_text(encoding="utf-8"))
+    phases = d.get("phases") or []
+    corps = max((len(p.get("armies") or []) for p in phases), default=0)
+    fords = max((len(p.get("crossings") or []) for p in phases), default=0)
+    null_strength = sum(
+        1 for p in phases for a in (p.get("armies") or []) if a.get("strength") is None
+    )
+
+    terrain = grid_n * grid_n
+    lower = 1 + terrain + fords + fords + corps * 3
+    envelope = 16000.0 / lower
+
+    print()
+    print("== 战役回放（四渡赤水场景，实读 JSON） ==")
+    print(f"相数 / 部队上限 / 渡口上限 = {len(phases)} / {corps} / {fords}")
+    print(f"兵力 null 的部队数         = {null_strength}（文献未载，UI 不许用 0 顶替）")
+    print(f"地形格数                   = {grid_n}x{grid_n} = {terrain}")
+    print(f"下限图元（河道/路线记 0）  = 1 + {terrain} + {fords} + {fords} + {corps}x3 = {lower}")
+    print(f"均摊可容许（16ms/{lower}）  = {envelope:.1f} us/op")
+    print(f"地形占整屏比例             = {terrain / lower:.1%}")
+    print("注：河道格数与路线段数属数据侧未取，账本给的是下限；取到后按 +N 线性加。")
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    rc = main()
+    if rc == 0:
+        crossing()
+    raise SystemExit(rc)

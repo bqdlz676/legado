@@ -59,6 +59,7 @@ class PerfBudgetContractTest {
     fun `未数清的屏返回 null 而不是空账`() {
         assertNotNull(FrameBudgetLedger.of(FrameBudgetLedger.PerfScreen.READER_VERTICAL))
         assertNotNull(FrameBudgetLedger.of(FrameBudgetLedger.PerfScreen.GLOBE_COSMO))
+        assertNotNull(FrameBudgetLedger.of(FrameBudgetLedger.PerfScreen.REPLAY_CROSSING))
         assertNull(FrameBudgetLedger.of(FrameBudgetLedger.PerfScreen.SPLASH))
         assertNull(FrameBudgetLedger.of(FrameBudgetLedger.PerfScreen.INK_SLATE))
     }
@@ -95,6 +96,40 @@ class PerfBudgetContractTest {
         val high = FrameBudgetLedger.readerVertical(particles = 28)
         val low = FrameBudgetLedger.readerVertical(particles = 14)
         assertEquals(high.drawCalls - 14, low.drawCalls)
+    }
+
+    // ── 战役回放：地形是大头，1024 个方块 ──────────────────────────────────
+
+    @Test
+    fun `回放一帧下限账为 1055 次 draw 调用`() {
+        // 1 绢帛 + 1024 地形 + 3 渡口圈 + 3 渡口柱 + 8 底色块 + 8 角色圆 + 8 辉光环 = 1055
+        // 河道与路线数属数据侧未取，传 0 → 拿到的是下限，不是完整账
+        val frame = FrameBudgetLedger.crossingReplay()
+        assertEquals(1055, frame.drawCalls)
+        assertEquals(1024, frame.countOf(FrameBudgetLedger.OpClass.FILL) - 9)
+    }
+
+    @Test
+    fun `回放加上河道与路线后图元线性增长`() {
+        val lower = FrameBudgetLedger.crossingReplay()
+        val full = FrameBudgetLedger.crossingReplay(riverCells = 40, routeSegments = 80)
+        assertEquals(120, full.drawCalls - lower.drawCalls)
+        // 地形占整屏 97%：这就是「一进推演页就热」的结构性原因
+        assertTrue(full.countOf(FrameBudgetLedger.OpClass.FILL) * 1.0 / full.drawCalls > 0.85)
+    }
+
+    @Test
+    fun `回放地形按网格边长平方走`() {
+        val g32 = FrameBudgetLedger.crossingReplay(gridN = 32)
+        val g16 = FrameBudgetLedger.crossingReplay(gridN = 16)
+        assertEquals(32 * 32 - 16 * 16, g32.drawCalls - g16.drawCalls)
+    }
+
+    @Test
+    fun `回放盲区部队只增加圈与文案`() {
+        val plain = FrameBudgetLedger.crossingReplay()
+        val blind = FrameBudgetLedger.crossingReplay(blindCorps = 2)
+        assertEquals(4, blind.drawCalls - plain.drawCalls)
     }
 
     // ── 采样器：关闭零开销 / 非法样本丢弃 / 样本不足不出数 ────────────────

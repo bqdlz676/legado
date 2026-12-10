@@ -230,11 +230,69 @@ object FrameBudgetLedger {
         )
     }
 
+    /**
+     * 战役回放一帧（`ui/map/crossing/shell/CrossingShell.kt` 逐段数出来的）。
+     *
+     * 这一屏的结构账有个反直觉结论：**大头不是部队，是地形**。
+     * `:645-655` 双层 for 把 32×32 高度栅格每帧画 1024 次 `drawRect`，
+     * 而地形在一局推演里不随帧变化（只有部队/路线/盲区随回合变）——
+     * 于是每帧 1000+ 次纯重复劳动，占整屏 90% 以上图元。
+     *
+     * 部队数不取 `Campaign.sectors`（该字段不存在，属早期假设），取数据实读：
+     * `app/src/main/assets/topics/cpc/chishui_phases.json` 四相各 8 支（红 5 + 敌 3），
+     * 渡口每相 3 个（三渡 2 个），即 [corps]=8、[fords]=3。
+     * `armies[].strength` 全为 null（文献未载兵力）——UI 侧不许拿 0 顶替，这是渲染分支不是性能问题。
+     *
+     * @param riverCells 河道格数：数据侧 `map.riverCells()` 决定，未取数时传 0，
+     *   **默认 0 会让 return 的是"下限账"，不是"完整账"**——调用方必须知道自己拿的是哪一个。
+     * @param routeSegments 行军路线总段数（各部队 route.size-1 之和），同上未取时传 0。
+     */
+    fun crossingReplay(
+        gridN: Int = 32,
+        corps: Int = 8,
+        fords: Int = 3,
+        riverCells: Int = 0,
+        routeSegments: Int = 0,
+        blindCorps: Int = 0,
+    ): ScreenFrame {
+        val terrainCells = gridN * gridN
+        val ops = ArrayList<Op>(8)
+        ops += Op(OpClass.FILL, 1, "绢帛底 drawRect", "CrossingShell.kt:642")
+        ops += Op(
+            OpClass.FILL, terrainCells,
+            "高度栅格 $gridN×$gridN 每格一次 drawRect（局内不变，属纯重复劳动）",
+            "CrossingShell.kt:645-655（GRID_N engine/CampaignController.kt:1038）",
+        )
+        // 未取到河道/路线数时（=0）不建条目：0 图元的条目会让账本看起来"数清了"，其实没有。
+        if (riverCells > 0) {
+            ops += Op(OpClass.FILL, riverCells, "河道细带每格一次 drawRect", "CrossingShell.kt:659-665")
+        }
+        ops += Op(OpClass.CIRCLE, fords, "$fords 个渡口各 1 圈", "CrossingShell.kt:668-678")
+        ops += Op(OpClass.LINE, fords, "$fords 个渡口各 1 根金柱", "CrossingShell.kt:668-678")
+        ops += Op(OpClass.LINE, routeSegments, "行军路线 $routeSegments 段 drawLine", "CrossingShell.kt:682-698")
+        ops += Op(OpClass.FILL, corps, "$corps 支部队各 1 个底色块", "CrossingShell.kt:701-733")
+        ops += Op(OpClass.CIRCLE, corps, "$corps 支部队各 1 个角色圆", "CrossingShell.kt:701-733")
+        ops += Op(OpClass.CIRCLE, corps, "$corps 支部队各 1 道辉光环", "CrossingShell.kt:701-733")
+        ops += Op(OpClass.CIRCLE, blindCorps, "$blindCorps 支盲区部队各 1 圈", "CrossingShell.kt drawBlindZone")
+        ops += Op(OpClass.TEXT, blindCorps, "$blindCorps 支盲区部队各 1 行文案", "CrossingShell.kt drawBlindZone")
+
+        return ScreenFrame(
+            screen = "战役回放（参考视口，地形 $gridN×$gridN）",
+            ops = ops,
+            // 只计可确证的分配：每部队 3 个 Color copy + 1 个 Path（路线）、每渡口 1 个 Path。
+            // 地形格是否每格新建 Color 未逐行核 → 用「估算」标，不写成实测。
+            allocationsPerFrame = corps * 4 + fords * 2 + 24,
+            allocationNote = "估算（未逐行核地形格）：部队 ${corps}×4 + 渡口 ${fords}×2 + 固定约 24；" +
+                "真机以 AllocationTracker 为准，本文不冒充实测",
+        )
+    }
+
     /** 全部已知屏的结构账（未接的屏返回 null，不许用空账冒充"已测"）。 */
     fun of(screen: PerfScreen, widthPx: Int = REF_WIDTH_PX, heightPx: Int = REF_HEIGHT_PX): ScreenFrame? =
         when (screen) {
             PerfScreen.READER_VERTICAL -> readerVertical(widthPx, heightPx)
             PerfScreen.GLOBE_COSMO -> globeCosmo()
+            PerfScreen.REPLAY_CROSSING -> crossingReplay()
             else -> null
         }
 
