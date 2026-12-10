@@ -30,9 +30,15 @@ class InkChromeSlotsTest {
     }
 
     @Test
-    fun `空白自定义模板视为缺省回落 legacy`() {
-        val binding = ChromeBinding(ChromeRegion.Header, ChromeSlot.Left, legacyType = 1, customTemplate = "   ")
-        assertEquals("{章节}", InkChrome.templateFor(binding))
+    fun `非 null 模板原样采用 空串与空白不回落 legacy`() {
+        val blank = ChromeBinding(
+            ChromeRegion.Header, ChromeSlot.Left, legacyType = 1, customTemplate = "   ",
+        )
+        assertEquals("   ", InkChrome.templateFor(blank))
+        val empty = ChromeBinding(
+            ChromeRegion.Header, ChromeSlot.Left, legacyType = 1, customTemplate = "",
+        )
+        assertEquals("", InkChrome.templateFor(empty))
     }
 
     @Test

@@ -11,7 +11,8 @@ package io.legado.app.ui.book.read.ink
  *  - 书名 / 章节名为纯空白 → 落空串，壳层槽位不占位；
  *  - 总页数 ≤ 0 或当前页 ≤ 0 → 页码落空串；
  *  - 剩余分钟 ≤ 0 → 剩余时长落空串；
- *  - 进度百分比永远有值（0..100 夹取），章未就绪时调用方按空态收口整行。
+ *  - 进度百分比永远有值（0..100 夹取）；章 / 页未就绪（总页 ≤ 0 或当前页 ≤ 0）时
+ *    页脚整行按空态收口，不出孤立的 `0%` 进度段（口径对齐 core pagefooter 的 Empty 态）。
  *
  * 本件不持有 View / Context / 时钟，普通 JVM 单测可构造。
  */
@@ -49,13 +50,17 @@ object InkChromeCore {
         totalPages: Int,
         percent: Int,
         remainMinutes: Int,
-    ): InkChromeSegments = InkChromeSegments(
-        bookName = cleanSlot(bookName),
-        chapterName = cleanSlot(chapterName),
-        pageLabel = pageLabel(currentPage1, totalPages),
-        progressLabel = progressLabel(percent),
-        remainLabel = remainLabel(remainMinutes),
-    )
+    ): InkChromeSegments {
+        val chapterReady = totalPages > 0 && currentPage1 > 0
+        return InkChromeSegments(
+            bookName = cleanSlot(bookName),
+            chapterName = cleanSlot(chapterName),
+            pageLabel = pageLabel(currentPage1, totalPages),
+            progressLabel = progressLabel(percent),
+            remainLabel = remainLabel(remainMinutes),
+            chapterReady = chapterReady,
+        )
+    }
 }
 
 /**
@@ -66,6 +71,7 @@ object InkChromeCore {
  * @property pageLabel 页码段（页脚左，`x / y`）；空串表示页未就绪。
  * @property progressLabel 进度段（页脚中，`nn%`）。
  * @property remainLabel 剩余时长段（页脚右）；空串表示无剩余估算。
+ * @property chapterReady 章 / 页是否已就绪（总页 > 0 且当前页 > 0）；未就绪时页脚整行落空态。
  */
 data class InkChromeSegments(
     val bookName: String = "",
@@ -73,11 +79,12 @@ data class InkChromeSegments(
     val pageLabel: String = "",
     val progressLabel: String = "",
     val remainLabel: String = "",
+    val chapterReady: Boolean = false,
 ) {
     /** 页眉是否有任一可见段。 */
     val headerVisible: Boolean get() = bookName.isNotEmpty() || chapterName.isNotEmpty()
 
-    /** 页脚是否有任一可见段。 */
-    val footerVisible: Boolean get() =
-        pageLabel.isNotEmpty() || progressLabel.isNotEmpty() || remainLabel.isNotEmpty()
+    /** 页脚是否有任一可见段；章未就绪时整行隐藏，不按孤立进度段判可见。 */
+    val footerVisible: Boolean get() = chapterReady &&
+        (pageLabel.isNotEmpty() || progressLabel.isNotEmpty() || remainLabel.isNotEmpty())
 }

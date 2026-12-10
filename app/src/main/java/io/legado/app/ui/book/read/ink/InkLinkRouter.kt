@@ -47,9 +47,9 @@ object InkLinkRouter {
 
         when {
             raw.startsWith(SCHEME_FOOTNOTE, ignoreCase = true) ->
-                return InkLinkTarget.FootnoteRef(raw.removePrefix(SCHEME_FOOTNOTE))
+                return InkLinkTarget.FootnoteRef(raw.substring(SCHEME_FOOTNOTE.length))
             raw.startsWith(SCHEME_NOTE, ignoreCase = true) ->
-                return InkLinkTarget.FootnoteRef(raw.removePrefix(SCHEME_NOTE))
+                return InkLinkTarget.FootnoteRef(raw.substring(SCHEME_NOTE.length))
             raw.startsWith("#") ->
                 return InkLinkTarget.Anchor(raw.removePrefix("#"))
             isExternalScheme(raw) ->
