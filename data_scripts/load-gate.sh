@@ -31,7 +31,7 @@ runnable="${runinfo%%/*}"
 cores="$(nproc 2>/dev/null || echo 2)"
 case "$runnable" in ''|*[!0-9]*) runnable=0 ;; esac
 busy=0
-[ "$runnable" -ge "$cores" ] && busy=1
+[ "$runnable" -gt "$cores" ] && busy=1
 awk -v l="$load1" -v t="$THRESHOLD" 'BEGIN { exit !(l >= t * 2) }' && busy=1
 [ "$busy" = "1" ] && verdict=DENY || verdict=ALLOW
 
