@@ -82,7 +82,14 @@ fun shelfBookUi(
     latestChapterTime: Long,
     now: Long = System.currentTimeMillis(),
 ): ShelfBookUi {
-    val titleText = title.takeIf { it.isNotBlank() } ?: "无名卷"
+    // 书名兜底：空白 → 「无名卷」；超 [ShelfTokens.TITLE_MAX_CHARS] → 截断加省略号（防简介误填撑爆语义与卡片）。
+    val titleText = title.trim().takeIf { it.isNotBlank() }?.let { raw ->
+        if (raw.length > ShelfTokens.TITLE_MAX_CHARS) {
+            raw.take(ShelfTokens.TITLE_MAX_CHARS) + "…"
+        } else {
+            raw
+        }
+    } ?: "无名卷"
     val authorText = author.takeIf { it.isNotBlank() } ?: "佚名"
     val chapterText = chapterTitle?.takeIf { it.isNotBlank() } ?: "未起读"
     val progress = ShelfBookMath.progressOf(durChapterIndex, totalChapterNum)

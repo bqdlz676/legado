@@ -96,4 +96,64 @@ class ShelfBookUiTest {
             "ERROR", "DISABLED", "OFFLINE",
         )))
     }
+
+    @Test
+    fun `超长书名按 40 字截断并补省略号`() {
+        val longRaw = "資治通鑑綱目卷之一".repeat(10) // 90 字，模拟书源把简介误填进书名
+        val ui = shelfBookUi(
+            id = "url-long",
+            title = longRaw,
+            author = "朱熹",
+            durChapterIndex = 0,
+            totalChapterNum = 1,
+            chapterTitle = null,
+            latestChapterTime = 0L,
+            now = NOW,
+        )
+        assertEquals(ShelfTokens.TITLE_MAX_CHARS + 1, ui.title.length)
+        assertTrue(ui.title.endsWith("…"))
+        assertTrue(ui.title.startsWith(longRaw.take(ShelfTokens.TITLE_MAX_CHARS)))
+    }
+
+    @Test
+    fun `书名两侧空白被裁剪，空白书名仍回落无名卷`() {
+        val trimmed = shelfBookUi(
+            id = "url-trim",
+            title = "  史记  ",
+            author = "司马迁",
+            durChapterIndex = 0,
+            totalChapterNum = 1,
+            chapterTitle = null,
+            latestChapterTime = 0L,
+            now = NOW,
+        )
+        assertEquals("史记", trimmed.title)
+
+        val blank = shelfBookUi(
+            id = "url-blank",
+            title = "   ",
+            author = "司马迁",
+            durChapterIndex = 0,
+            totalChapterNum = 1,
+            chapterTitle = null,
+            latestChapterTime = 0L,
+            now = NOW,
+        )
+        assertEquals("无名卷", blank.title)
+    }
+
+    @Test
+    fun `bookUrl 为空时 id 回落书名与作者拼接`() {
+        val ui = shelfBookUi(
+            id = "",
+            title = "诗经",
+            author = "毛亨",
+            durChapterIndex = 0,
+            totalChapterNum = 0,
+            chapterTitle = null,
+            latestChapterTime = 0L,
+            now = NOW,
+        )
+        assertEquals("诗经|毛亨", ui.id)
+    }
 }
