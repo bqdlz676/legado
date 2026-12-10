@@ -41,6 +41,7 @@ private const val GOOGLE_TTS_URL = "https://play.google.com/store/apps/details?i
  * @param webDavTestSummary 测试连接结果文案；null = 尚未测试
  * @param onTestWebDav 点击「测试连接」回调，结果状态由页面持有
  * @param openTarget 打开弹层目标
+ * @param onOpenCodex 点击「器谱」行回调：进入 host 状态机目录二级页（页面持有覆盖层状态）
  */
 @Composable
 internal fun b3SettingGroups(
@@ -48,6 +49,7 @@ internal fun b3SettingGroups(
     webDavTestSummary: String?,
     onTestWebDav: () -> Unit,
     openTarget: (B3SheetTarget) -> Unit,
+    onOpenCodex: () -> Unit,
 ): List<B3SettingGroup> {
     val context = LocalContext.current
 
@@ -288,6 +290,12 @@ internal fun b3SettingGroups(
         B3SettingGroup(
             title = "其它",
             rows = listOf(
+                B3ValueRow(
+                    title = "器谱",
+                    summary = "host 装配状态机目录",
+                    keywords = listOf("codex", "器谱", "host", "状态机", "装配"),
+                    onClick = onOpenCodex,
+                ),
                 B3ValueRow(
                     title = "推荐安装 Google TTS 引擎以获得更好的朗读体验",
                     summary = "Google Play",

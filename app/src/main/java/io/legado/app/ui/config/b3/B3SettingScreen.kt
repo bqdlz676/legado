@@ -1,7 +1,9 @@
 package io.legado.app.ui.config.b3
 
 import android.content.Context
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
@@ -17,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import io.legado.app.audio.InkSoundPool
 import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.ui.card.SettingRowCard
+import io.legado.app.ui.codex.InkCodexScreen
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.contract.ComponentVisualState
@@ -53,6 +56,8 @@ fun B3SettingScreen(
     // 仍 remember 持有，待壳态批次提升到宿主状态机（见返工报告 §O-14）。
     var query by rememberSaveable { mutableStateOf("") }
     var webDavTestSummary by rememberSaveable { mutableStateOf<String?>(null) }
+    // 器谱二级页覆盖层：行点击置 true，返回回调置 false；不新增底部标签、不新增路由。
+    var showCodex by remember { mutableStateOf(false) }
 
     // B29 收口（Q466 / F-1）：文本 / 数字 / 单选 / 确认四类弹层各持独立槽位与一份两段式离场控制器。
     // 阶段机链路委托 config 域 SheetExitController → NoteDialogExitGate → B30 SheetExitPhaseGate，
@@ -103,12 +108,14 @@ fun B3SettingScreen(
                 }
             }
         },
+        onOpenCodex = { showCodex = true },
     )
     val visibleGroups = filterB3Groups(groups, query)
     val searching = query.trim().isNotEmpty()
 
+    Box(modifier = modifier.fillMaxSize()) {
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
             .background(ComponentTokens.bgPage),
     ) {
@@ -143,6 +150,13 @@ fun B3SettingScreen(
                 }
             }
         }
+    }
+
+    // 器谱二级页覆盖层：在场时返回键先收覆盖层，再回设置槽；不增底部标签、不自建路由。
+    BackHandler(enabled = showCodex) { showCodex = false }
+    if (showCodex) {
+        InkCodexScreen(onBack = { showCodex = false }, modifier = Modifier.fillMaxSize())
+    }
     }
 
     // 两段式离场收束宿主：dismiss 先走 beginExit() 进离场段（派生 visible=false、子树保留播离场动画），
