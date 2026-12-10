@@ -22,9 +22,6 @@ data class PlaceRect(
     /** 右边界 = x + width。 */
     val right: Int get() = x + width
 
-    /** 上边界 = y。 */
-    val top: Int get() = y
-
     /** 下边界 = y + height。 */
     val bottom: Int get() = y + height
 }
@@ -36,10 +33,16 @@ data class PlaceScreen(val width: Int, val height: Int)
 data class PlaceMenu(val width: Int, val height: Int)
 
 /** 朝向：菜单悬于选区下方 / 上方。 */
-enum class PlaceOrientation { Above, Below }
+enum class PlaceOrientation {
+    Above,
+    Below,
+}
 
 /** 锚点：菜单顶边贴选区下沿 / 菜单底边贴选区上沿。 */
-enum class PlaceAnchor { TopCenter, BottomCenter }
+enum class PlaceAnchor {
+    TopCenter,
+    BottomCenter,
+}
 
 /** 最终落地矩形（整数）。 */
 data class PlacedRect(val x: Int, val y: Int, val width: Int, val height: Int)
@@ -83,4 +86,9 @@ sealed interface PlaceEvent {
 enum class PlaceMark { PLAIN, INVALID, DEGRADED }
 
 /** 宿主四态：[Ready] 常规落位；[Degraded] 空间不足被夹；[Empty] 无布局；[Failed] 上下文缺失。 */
-enum class PlaceStage { Ready, Degraded, Empty, Failed }
+enum class PlaceStage {
+    Ready,
+    Degraded,
+    Empty,
+    Failed,
+}

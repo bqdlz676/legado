@@ -50,4 +50,5 @@ data class HeatDaySummary(
             currentRun = model.currentStreak,
         )
     }
+    }
 }

@@ -51,6 +51,7 @@ class GoalnoteHost {
     private var leading: NoteMetric = NoteMetric.NONE
     private var hasData: Boolean = false
     private var hasInvalid: Boolean = false
+    private var hasClamped: Boolean = false
     private val recorder = GoalnoteStatsRecorder()
 
     /** 投递一个复盘事件，返回迁移回执；入口收口封闭提交，环比差值与主指标折算只此一处改内部快照，壳层不就地改周数据。 */
@@ -104,6 +105,7 @@ class GoalnoteHost {
         if (lastMinutes != rawLast.minutes) {
             clamped = true
         }
+        hasClamped = clamped
         if (clamped) {
             recorder.recordClamped()
         }
@@ -144,6 +146,7 @@ class GoalnoteHost {
         leading = NoteMetric.NONE
         hasData = false
         hasInvalid = false
+        hasClamped = false
         return NoteResult(state(), GoalnoteMark.OK, null)
     }
 

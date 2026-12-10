@@ -43,7 +43,7 @@ object DictNormalizer {
 
     /** 读音归一：去首尾空白与附着标点，内部标点保留供人工核对。 */
     fun pronunciation(raw: String): String =
-        raw.trim().trim(EDGE_CHARS).replace(WHITESPACE_RUN, " ")
+        raw.trim().trim(*EDGE_CHARS).replace(WHITESPACE_RUN, " ")
 
     /** 释义归一：压缩内部连续空白；空释义回填为空串而不是 null。 */
     fun definition(raw: String): String =

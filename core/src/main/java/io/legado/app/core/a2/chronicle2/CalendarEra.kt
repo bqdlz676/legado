@@ -35,8 +35,8 @@ object EraConverter {
     /** 公元 4 年为甲子年，据此回推循环下标；入参 null 返 null（未知态）。 */
     fun ganZhi(year: Long?): GanZhi? {
         if (year == null) return null
-        val stemIndex = ((year - 4) % 10 + 10) % 10
-        val branchIndex = ((year - 4) % 12 + 12) % 12
+        val stemIndex = (((year - 4) % 10 + 10) % 10).toInt()
+        val branchIndex = (((year - 4) % 12 + 12) % 12).toInt()
         val stem = STEMS[stemIndex]
         val branch = BRANCHES[branchIndex]
         return GanZhi(stem, branch, stem + branch)

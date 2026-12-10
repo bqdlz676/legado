@@ -20,21 +20,22 @@ data class FlattenBlankStatsSnapshot(
         /** None 不计空态；其余三类均计入。 */
         fun isBlank(kind: FlattenBlankKind): Boolean = kind != FlattenBlankKind.None
 
-    fun summarize(models: List<FlattenBlankModel>): FlattenBlankStatsSnapshot {
-        var tempZero = 0
-        var pagesZero = 0
-        var illegal = 0
-        var none = 0
-        for (model in models) {
-            when (model.kind) {
-                FlattenBlankKind.TempZero -> tempZero++
-                FlattenBlankKind.PagesZero -> pagesZero++
-                FlattenBlankKind.PressureIllegal -> illegal++
-                FlattenBlankKind.None -> none++
+        fun summarize(models: List<FlattenBlankModel>): FlattenBlankStatsSnapshot {
+            var tempZero = 0
+            var pagesZero = 0
+            var illegal = 0
+            var none = 0
+            for (model in models) {
+                when (model.kind) {
+                    FlattenBlankKind.TempZero -> tempZero++
+                    FlattenBlankKind.PagesZero -> pagesZero++
+                    FlattenBlankKind.PressureIllegal -> illegal++
+                    FlattenBlankKind.None -> none++
+                }
             }
             val blank = tempZero + pagesZero + illegal
             val rate = if (models.isEmpty()) 0 else blank * 100 / models.size
-            return FlattenBlankStats(
+            return FlattenBlankStatsSnapshot(
                 total = models.size,
                 tempZeroCount = tempZero,
                 pagesZeroCount = pagesZero,
@@ -44,16 +45,5 @@ data class FlattenBlankStatsSnapshot(
                 blankRate = rate,
             )
         }
-        val blank = tempZero + pagesZero + illegal
-        val rate = if (models.isEmpty()) 0 else blank * 100 / models.size
-        return FlattenBlankStatsSnapshot(
-            total = models.size,
-            tempZeroCount = tempZero,
-            pagesZeroCount = pagesZero,
-            pressureIllegalCount = illegal,
-            noneCount = none,
-            blankCount = blank,
-            blankRate = rate,
-        )
     }
 }

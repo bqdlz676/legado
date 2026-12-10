@@ -19,6 +19,9 @@ object NgramModel2 {
     /** 阶数上限：高于此值钳到本值，避免调用方误传超大阶数撑爆滑动窗口。 */
     const val MAX_ORDER: Int = 5
 
+    /** 切词分隔符：连续非字母 / 非数字 / 非汉字片段。 */
+    private val SPLIT_DELIMITER = Regex("[^\\p{L}\\p{N}\\u4e00-\\u9fff]+")
+
     /**
      * 文本切词：小写化后按非字母 / 非数字 / 非汉字的连续片段切开，丢弃空段。
      *
@@ -28,7 +31,7 @@ object NgramModel2 {
     fun tokenize(text: String): List<String> {
         if (text.isBlank()) return emptyList()
         return text.lowercase()
-            .split { !it.isLetterOrDigit() && it !in '\u4e00'..'\u9fff' }
+            .split(SPLIT_DELIMITER)
             .filter { it.isNotEmpty() }
     }
 

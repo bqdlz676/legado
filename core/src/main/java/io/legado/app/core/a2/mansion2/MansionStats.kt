@@ -62,7 +62,7 @@ class MansionStatsRecorder {
     }
 
     /** 上报一次归类回执：未知、重复条数与各象宿数入账。 */
-    fun recordGroup(result: Group.GroupResult) {
+    fun recordGroup(result: GroupResult) {
         unknownCount += result.unknownCount
         dupCount += result.dupCount
         dragonCount += result.bySymbol[Symbol.AZURE_DRAGON]?.size ?: 0

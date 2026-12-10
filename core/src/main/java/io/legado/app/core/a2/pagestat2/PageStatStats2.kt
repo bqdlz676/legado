@@ -35,7 +35,7 @@ data class PageStatStats2(
 class PageStatStats2Recorder {
 
     private var rounds = 0
-    private var capacity = 0
+    private var capacityCount = 0
     private var fit = 0
     private var one = 0
     private var many = 0
@@ -46,7 +46,7 @@ class PageStatStats2Recorder {
     /** 上报一次容量计算回执。 */
     fun recordCapacity(capacity: PageCapacity2) {
         rounds += 1
-        capacity += 1
+        capacityCount += 1
         bucket(capacity.mark)
     }
 
@@ -73,7 +73,7 @@ class PageStatStats2Recorder {
     /** 取当前计数只读快照。 */
     fun snapshot(): PageStatStats2 = PageStatStats2(
         rounds = rounds,
-        capacityCount = capacity,
+        capacityCount = capacityCount,
         fitCount = fit,
         overflowOneCount = one,
         overflowManyCount = many,

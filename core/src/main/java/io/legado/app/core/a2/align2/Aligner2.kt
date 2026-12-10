@@ -69,7 +69,7 @@ object Aligner2 {
      * 裁剪全空列：某列在所有行都为空白即剔除，返回新矩阵与剔除列数。
      */
     fun trimEmptyColumns(rows: List<List<String>>): Pair<List<List<String>>, Int> {
-        if (rows.isEmpty()) return emptyList<String>() to 0
+        if (rows.isEmpty()) return emptyList<List<String>>() to 0
         val width = rows.maxOf { it.size }
         val keep = (0 until width).filter { col ->
             rows.any { row -> col < row.size && row[col].isNotBlank() }

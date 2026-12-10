@@ -80,4 +80,5 @@ data class HeatCellStatsSnapshot(
             avgWords = avg,
         )
     }
+    }
 }

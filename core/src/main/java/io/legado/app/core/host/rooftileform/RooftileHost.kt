@@ -53,7 +53,7 @@ class RooftileHost {
         val ridges = RooftileGuard.ridgeCount(input.widthM, input.pitchM)
         val perRidge = RooftileGuard.tilesPerRidge(slope)
         // 垄数 × 单垄片数：两计数均可能到十万级，相乘用 Long 中间量，避免 Int 回绕成负数/小数后绕过下料闸。
-        val total = ridges.toLong() * perRidge
+        val total = (ridges.toLong() * perRidge).toInt()
         val waste = RooftileGuard.tilesWithWaste(total)
         val perRidgeArea = RooftileGuard.areaPerRidge(area, ridges)
         val flat = RooftileGuard.isFlatRoof(input.angleDeg)
@@ -107,8 +107,8 @@ class RooftileHost {
         RooftileFormResult(
             ridgeCount = 0,
             tilesPerRidge = 0,
-            totalTiles = 0L,
-            tilesWithWaste = 0L,
+            totalTiles = 0,
+            tilesWithWaste = 0,
             slopeLengthM = 0.0,
             coverAreaM2 = 0.0,
             areaPerRidgeM2 = 0.0,

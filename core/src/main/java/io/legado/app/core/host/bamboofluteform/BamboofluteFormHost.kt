@@ -17,6 +17,8 @@ import io.legado.app.core.host.bamboofluteform.BamboofluteFormResult.Companion.F
 import io.legado.app.core.host.bamboofluteform.BamboofluteFormResult.Companion.THIN_WALL_RATIO
 import io.legado.app.core.host.bamboofluteform.BamboofluteFormResult.Companion.LENGTH_MAX
 import io.legado.app.core.host.bamboofluteform.BamboofluteFormResult.Companion.LENGTH_MIN
+import io.legado.app.core.host.bamboofluteform.BamboofluteFormResult.Companion.LOW_BAND_HZ
+import io.legado.app.core.host.bamboofluteform.BamboofluteFormResult.Companion.MID_BAND_HZ
 import io.legado.app.core.host.bamboofluteform.BamboofluteFormResult.Companion.REF_TEMP_C
 import io.legado.app.core.host.bamboofluteform.BamboofluteFormResult.Companion.SOUND_SPEED_M_S
 import io.legado.app.core.host.bamboofluteform.BamboofluteFormResult.Companion.WALL_MAX

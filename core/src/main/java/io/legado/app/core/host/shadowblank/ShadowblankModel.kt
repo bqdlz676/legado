@@ -68,9 +68,6 @@ enum class BlankMark {
 
     /** 时间戳为负，状态机进 Failed。 */
     INVALID,
-
-    /** 本次上报被拒，未计入有效记录。 */
-    REJECTED,
 }
 
 /** 宿主四态：Ready / Degraded / Empty / Failed，禁止 null 兜底。 */

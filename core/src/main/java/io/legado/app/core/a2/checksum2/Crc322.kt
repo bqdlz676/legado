@@ -28,7 +28,7 @@ object Crc322 {
             val idx = (crc xor b.toInt()) and 0xFF
             crc = table[idx] xor (crc ushr 8)
         }
-        val value = (crc xor 0xFFFFFFFF).toLong() and 0xFFFFFFFFL
+        val value = (crc xor 0xFFFFFFFF.toInt()).toLong() and 0xFFFFFFFFL
         return Crc32Read2(value, ChecksumMark2.PLAIN)
     }
 }

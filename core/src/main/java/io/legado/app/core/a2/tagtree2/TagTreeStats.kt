@@ -25,43 +25,37 @@ data class TagTreeStats(
     companion object {
         /** 空基线：六项归零，避免下游对 null 快照拆字段。 */
         val Empty: TagTreeStats = TagTreeStats(0, 0, 0, 0, 0, 0.0)
-    }
-}
 
-/**
- * 标签树画像装配器：从挂接结果与汇总结果各取一口径，拼成一张对账快照。
- *
- * 计数来源刻意分开：cyclic/invalid 来自挂接层，negSum 来自汇总层；本层不重判
- * 规则，只做归拢，避免同一标记在两层各算一遍出现口径漂移。
- */
-object TagTreeStats {
+        /**
+         * 由挂接结果 [link] 与汇总结果 [rollup] 生成画像。
+         *
+         * 树深与直接子节点总数在挂接树上现场遍历；汇总结果只提供 negSum 计数。
+         *
+         * 计数来源刻意分开：cyclic/invalid 来自挂接层，negSum 来自汇总层；本层不重判
+         * 规则，只做归拢，避免同一标记在两层各算一遍出现口径漂移。
+         */
+        fun build(link: LinkResult, rollup: RollupResult): TagTreeStats {
+            if (link.nodeCount == 0) return Empty
 
-    /**
-     * 由挂接结果 [link] 与汇总结果 [rollup] 生成画像。
-     *
-     * 树深与直接子节点总数在挂接树上现场遍历；汇总结果只提供 negSum 计数。
-     */
-    fun build(link: LinkResult, rollup: RollupResult): TagTreeStats {
-        if (link.nodeCount == 0) return TagTreeStats.Empty
+            var maxLevel = 0
+            var directChildren = 0
 
-        var maxLevel = 0
-        var directChildren = 0
+            fun walk(node: TagNode, level: Int) {
+                if (level > maxLevel) maxLevel = level
+                directChildren += node.children.size
+                node.children.forEach { walk(it, level + 1) }
+            }
+            link.roots.forEach { walk(it, 1) }
 
-        fun walk(node: TagNode, level: Int) {
-            if (level > maxLevel) maxLevel = level
-            directChildren += node.children.size
-            node.children.forEach { walk(it, level + 1) }
+            val avg = if (link.nodeCount == 0) 0.0 else directChildren.toDouble() / link.nodeCount
+            return TagTreeStats(
+                nodeCount = link.nodeCount,
+                levelCount = maxLevel,
+                cyclicCount = link.cyclicCount,
+                negSumCount = rollup.negSumCount,
+                invalidCount = link.invalidCount,
+                avgChildren = avg,
+            )
         }
-        link.roots.forEach { walk(it, 1) }
-
-        val avg = if (link.nodeCount == 0) 0.0 else directChildren.toDouble() / link.nodeCount
-        return TagTreeStats(
-            nodeCount = link.nodeCount,
-            levelCount = maxLevel,
-            cyclicCount = link.cyclicCount,
-            negSumCount = rollup.negSumCount,
-            invalidCount = link.invalidCount,
-            avgChildren = avg,
-        )
     }
 }

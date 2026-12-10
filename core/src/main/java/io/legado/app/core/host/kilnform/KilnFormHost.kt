@@ -158,8 +158,6 @@ class KilnFormHost {
         }
 
         // 峰值是否落在末端：末点即峰说明曲线一路冲到顶，保温与冷却段无从衔接。
-        val firstTime = samples.first().timeMs
-        val lastTime = samples.last().timeMs
         val peakIsTerminal = peakTimeMs == lastTime
 
         // 峰值偏移：峰值时刻减时间轴中点，折成秒；右偏为正，左偏为负。

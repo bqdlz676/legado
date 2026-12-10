@@ -74,7 +74,7 @@ class ChartariumHost {
             return
         }
         if (delta == 0) {
-            commit(model, false)
+            commit(model, false, false)
             return
         }
         val newCape = model.cape
@@ -96,7 +96,7 @@ class ChartariumHost {
             return
         }
         if (delta == 0) {
-            commit(model, false)
+            commit(model, false, false)
             return
         }
         val newSpine = model.spine

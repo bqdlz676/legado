@@ -73,4 +73,5 @@ data class HeatGridResult(
         }
         return HeatGridResult(cells, shape, boundaries)
     }
+    }
 }

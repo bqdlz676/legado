@@ -74,7 +74,7 @@ object IntervalCalc {
         }
         val crosses = safe2 < safe1
         val minutes = if (crosses) safe2 + 1440 - safe1 else safe2 - safe1
-        return WallClockGap(minutes = minutes, crossesMidnight = crosses, mark = mark)
+        return WallClockGap(minutes = minutes.toLong(), crossesMidnight = crosses, mark = mark)
     }
 
     /** 两段标记合并：非法 > 推定 > 钳制 > 正常。 */

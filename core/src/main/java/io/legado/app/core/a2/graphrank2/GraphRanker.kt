@@ -56,8 +56,8 @@ object GraphRanker {
         var converged = false
         var iteration = 0
 
-        repeat(safeMaxIter) {
-            iteration += 1
+        for (iter in 1..safeMaxIter) {
+            iteration = iter
             val danglingSum = dangling.sumOf { pr.getValue(it) }
             val next = LinkedHashMap<String, Double>()
             for (id in ids) {

@@ -22,30 +22,31 @@ data class FlattenPressSummary(
         private fun countable(model: FlattenPressModel): Boolean =
             model.state != FlattenPressState.Failed
 
-    fun summarize(models: List<FlattenPressModel>): FlattenPressSummary {
-        var ready = 0
-        var degraded = 0
-        var empty = 0
-        var failed = 0
-        var needMore = 0
-        var pages = 0
-        var perPageSum = 0
-        var counted = 0
-        for (model in models) {
-            when (model.state) {
-                FlattenPressState.Ready -> ready++
-                FlattenPressState.Degraded -> degraded++
-                FlattenPressState.Empty -> empty++
-                FlattenPressState.Failed -> failed++
-            }
-            if (model.needMore) needMore++
-            if (countable(model)) {
-                pages += model.pages
-                perPageSum += model.perPage
-                counted++
+        fun summarize(models: List<FlattenPressModel>): FlattenPressSummary {
+            var ready = 0
+            var degraded = 0
+            var empty = 0
+            var failed = 0
+            var needMore = 0
+            var pages = 0
+            var perPageSum = 0
+            var counted = 0
+            for (model in models) {
+                when (model.state) {
+                    FlattenPressState.Ready -> ready++
+                    FlattenPressState.Degraded -> degraded++
+                    FlattenPressState.Empty -> empty++
+                    FlattenPressState.Failed -> failed++
+                }
+                if (model.needMore) needMore++
+                if (countable(model)) {
+                    pages += model.pages
+                    perPageSum += model.perPage
+                    counted++
+                }
             }
             val average = if (counted == 0) 0 else perPageSum / counted
-            return FlattenPressStats(
+            return FlattenPressSummary(
                 total = models.size,
                 readyCount = ready,
                 degradedCount = degraded,
@@ -56,16 +57,5 @@ data class FlattenPressSummary(
                 averagePerPage = average,
             )
         }
-        val average = if (counted == 0) 0 else perPageSum / counted
-        return FlattenPressSummary(
-            total = models.size,
-            readyCount = ready,
-            degradedCount = degraded,
-            emptyCount = empty,
-            failedCount = failed,
-            needMoreCount = needMore,
-            totalPages = pages,
-            averagePerPage = average,
-        )
     }
 }

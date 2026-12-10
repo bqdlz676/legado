@@ -58,11 +58,3 @@ enum class SignatureMark {
     INVALID,
     DEGRADED,
 }
-
-/** 宿主四态：[Ready] 已有访问页；[Degraded] 本包无降级支路；[Empty] 尚无访问页；[Failed] 数据缺失。 */
-sealed interface ReadingsignatureStage {
-    data object Ready : ReadingsignatureStage
-    data object Degraded : ReadingsignatureStage
-    data object Empty : ReadingsignatureStage
-    data object Failed : ReadingsignatureStage
-}

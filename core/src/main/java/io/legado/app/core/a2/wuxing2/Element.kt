@@ -13,6 +13,64 @@ enum class Element(val label: String, val r: Int, val g: Int, val b: Int) {
     JIN("金", 232, 232, 228),
     SHUI("水", 40, 44, 56),
     UNKNOWN("未知", 128, 128, 128),
+    ;
+
+    /**
+     * 五行查表与生克关系。
+     *
+     * 为什么生克边用两张邻接表而不是一串索引：相生、相克是两套不同方向的环，混在
+     * 一个序表里靠偏移推算，换一种排法就得重推偏移；邻接表把「谁生谁、谁克谁」写成
+     * 显式事实，校验与回调都只动表，判定函数不动。
+     */
+    companion object {
+
+        /** 相生邻接：木生火、火生土、土生金、金生水、水生木。 */
+        private val GENERATES: Map<Element, Element> = mapOf(
+            Element.MU to Element.HUO,
+            Element.HUO to Element.TU,
+            Element.TU to Element.JIN,
+            Element.JIN to Element.SHUI,
+            Element.SHUI to Element.MU,
+        )
+
+        /** 相克邻接：木克土、土克水、水克火、火克金、金克木。 */
+        private val OVERCOMES: Map<Element, Element> = mapOf(
+            Element.MU to Element.TU,
+            Element.TU to Element.SHUI,
+            Element.SHUI to Element.HUO,
+            Element.HUO to Element.JIN,
+            Element.JIN to Element.MU,
+        )
+
+        /** 按传统名查表；空白或未收录返 [Element.UNKNOWN]。 */
+        fun byLabel(label: String): Element {
+            val key = label.trim()
+            return values().firstOrNull { it.label == key } ?: Element.UNKNOWN
+        }
+
+        /** 取五行基准色；UNKNOWN 走中性灰支路。 */
+        fun colorOf(element: Element): ElementColor {
+            val argb = (0xFF shl 24) or (element.r shl 16) or (element.g shl 8) or element.b
+            return ElementColor(element = element, argb = argb, unknown = element == Element.UNKNOWN)
+        }
+
+        /**
+         * 判定 a 对 b 的生克方向。
+         * 任一方未知时判 invalid；方向只在两已知五行之间给 SAME/GENERATES/OVERCOMES/NONE。
+         */
+        fun relation(a: Element, b: Element): RelationResult {
+            if (a == Element.UNKNOWN || b == Element.UNKNOWN) {
+                return RelationResult(RelationKind.NONE, invalid = true)
+            }
+            val kind = when {
+                a == b -> RelationKind.SAME
+                GENERATES[a] == b -> RelationKind.GENERATES
+                OVERCOMES[a] == b -> RelationKind.OVERCOMES
+                else -> RelationKind.NONE
+            }
+            return RelationResult(kind, invalid = false)
+        }
+    }
 }
 
 /** 生克方向判定结果。 */
@@ -53,60 +111,3 @@ data class RelationResult(
     val kind: RelationKind,
     val invalid: Boolean,
 )
-
-/**
- * 五行查表与生克关系。
- *
- * 为什么生克边用两张邻接表而不是一串索引：相生、相克是两套不同方向的环，混在
- * 一个序表里靠偏移推算，换一种排法就得重推偏移；邻接表把「谁生谁、谁克谁」写成
- * 显式事实，校验与回调都只动表，判定函数不动。
- */
-object Element {
-
-    /** 相生邻接：木生火、火生土、土生金、金生水、水生木。 */
-    private val GENERATES: Map<Element, Element> = mapOf(
-        Element.MU to Element.HUO,
-        Element.HUO to Element.TU,
-        Element.TU to Element.JIN,
-        Element.JIN to Element.SHUI,
-        Element.SHUI to Element.MU,
-    )
-
-    /** 相克邻接：木克土、土克水、水克火、火克金、金克木。 */
-    private val OVERCOMES: Map<Element, Element> = mapOf(
-        Element.MU to Element.TU,
-        Element.TU to Element.SHUI,
-        Element.SHUI to Element.HUO,
-        Element.HUO to Element.JIN,
-        Element.JIN to Element.MU,
-    )
-
-    /** 按传统名查表；空白或未收录返 [Element.UNKNOWN]。 */
-    fun byLabel(label: String): Element {
-        val key = label.trim()
-        return entries.firstOrNull { it.label == key } ?: Element.UNKNOWN
-    }
-
-    /** 取五行基准色；UNKNOWN 走中性灰支路。 */
-    fun colorOf(element: Element): ElementColor {
-        val argb = (0xFF shl 24) or (element.r shl 16) or (element.g shl 8) or element.b
-        return ElementColor(element = element, argb = argb, unknown = element == Element.UNKNOWN)
-    }
-
-    /**
-     * 判定 a 对 b 的生克方向。
-     * 任一方未知时判 invalid；方向只在两已知五行之间给 SAME/GENERATES/OVERCOMES/NONE。
-     */
-    fun relation(a: Element, b: Element): RelationResult {
-        if (a == Element.UNKNOWN || b == Element.UNKNOWN) {
-            return RelationResult(RelationKind.NONE, invalid = true)
-        }
-        val kind = when {
-            a == b -> RelationKind.SAME
-            GENERATES[a] == b -> RelationKind.GENERATES
-            OVERCOMES[a] == b -> RelationKind.OVERCOMES
-            else -> RelationKind.NONE
-        }
-        return RelationResult(kind, invalid = false)
-    }
-}

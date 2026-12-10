@@ -66,7 +66,7 @@ object MorphNormalizer2 {
             key = key,
             mark = mark,
             redupCollapsed = redup.collapsed,
-            suffixStripped = suffix.stripped,
+            suffixStripped = suffix.collapsed,
             converted = converted.hit,
             unmapped = converted.unmapped,
         )

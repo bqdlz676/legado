@@ -25,30 +25,31 @@ data class FlattenHeatSummary(
         private fun countable(model: FlattenHeatModel): Boolean =
             model.state != FlattenHeatState.Failed
 
-    fun summarize(models: List<FlattenHeatModel>): FlattenHeatSummary {
-        var ready = 0
-        var degraded = 0
-        var empty = 0
-        var failed = 0
-        var scorched = 0
-        var sum = 0
-        var counted = 0
-        var max = 0
-        for (model in models) {
-            when (model.state) {
-                FlattenHeatState.Ready -> ready++
-                FlattenHeatState.Degraded -> degraded++
-                FlattenHeatState.Empty -> empty++
-                FlattenHeatState.Failed -> failed++
-            }
-            if (model.scorched) scorched++
-            if (countable(model)) {
-                sum += model.temperature
-                counted++
-                if (model.temperature > max) max = model.temperature
+        fun summarize(models: List<FlattenHeatModel>): FlattenHeatSummary {
+            var ready = 0
+            var degraded = 0
+            var empty = 0
+            var failed = 0
+            var scorched = 0
+            var sum = 0
+            var counted = 0
+            var max = 0
+            for (model in models) {
+                when (model.state) {
+                    FlattenHeatState.Ready -> ready++
+                    FlattenHeatState.Degraded -> degraded++
+                    FlattenHeatState.Empty -> empty++
+                    FlattenHeatState.Failed -> failed++
+                }
+                if (model.scorched) scorched++
+                if (countable(model)) {
+                    sum += model.temperature
+                    counted++
+                    if (model.temperature > max) max = model.temperature
+                }
             }
             val average = if (counted == 0) 0 else sum / counted
-            return FlattenHeatStats(
+            return FlattenHeatSummary(
                 total = models.size,
                 readyCount = ready,
                 degradedCount = degraded,
@@ -59,16 +60,5 @@ data class FlattenHeatSummary(
                 maxTemp = max,
             )
         }
-        val average = if (counted == 0) 0 else sum / counted
-        return FlattenHeatSummary(
-            total = models.size,
-            readyCount = ready,
-            degradedCount = degraded,
-            emptyCount = empty,
-            failedCount = failed,
-            scorchedCount = scorched,
-            averageTemp = average,
-            maxTemp = max,
-        )
     }
 }

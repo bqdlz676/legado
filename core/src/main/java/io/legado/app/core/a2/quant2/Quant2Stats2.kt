@@ -1,5 +1,7 @@
 package io.legado.app.core.a2.quant2
 
+import kotlin.math.abs
+
 /**
  * quant2 统计画像只读快照。
  *

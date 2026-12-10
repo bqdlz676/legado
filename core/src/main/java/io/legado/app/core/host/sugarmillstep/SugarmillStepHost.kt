@@ -11,6 +11,9 @@ package io.legado.app.core.host.sugarmillstep
  */
 object SugarmillStepHost {
 
+    /** 锤度纯糖上限：Brix 以纯水为零、纯糖为一百，超出即口径崩坏。 */
+    private const val SUGAR_MAX = 100.0
+
     /** 各阶经验熬煮时长（分钟）：清汁升温慢，起锅收火快，按时段注记取值。 */
     private val STAGE_DURATION = mapOf(
         SugarmillStepModel.STAGE_CLEAR to 18,
@@ -49,10 +52,10 @@ object SugarmillStepHost {
                 brix
             )
         }
-        if (brix > SugarmillStepModel.SUGAR_MAX) {
+        if (brix > SUGAR_MAX) {
             return SugarmillStepModel.invalid(
                 SugarmillStepModel.CODE_OVER_LIMIT,
-                "锤度超出纯糖上限 ${SugarmillStepModel.SUGAR_MAX.toInt()}，当前 $brix",
+                "锤度超出纯糖上限 ${SUGAR_MAX.toInt()}，当前 $brix",
                 brix
             )
         }
