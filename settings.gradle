@@ -40,6 +40,11 @@ dependencyResolutionManagement {
                 includeModule("org.htmlunit", "htmlunit-core-js")
             }
         }
+        // 国内镜像优先（仅模块依赖解析；pluginManagement 不动，插件仍走基线 google/portal/central）。
+        // public 代理 Maven Central，承接 Central-only 构件绕开 429；官方源保留兜底，缺包自动回退。
+        maven {
+            url = uri("https://maven.aliyun.com/repository/public")
+        }
         //原仓库
         google {
             content {
