@@ -42,6 +42,8 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -81,6 +83,12 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.WindowInsets
@@ -279,7 +287,11 @@ fun BookshelfScreen(
     var bannerDismissed by remember { mutableStateOf(false) }
     // D25：书架页下拉搜索浮层开合状态（F-13，纯 JVM 状态机）；检索整页态（历史 / 热门 /
     // 联网结果 / 分页）由既有搜索栈 [SearchUiState] 单源供给，浮层不另立第二套检索状态。
-    var searchState by remember { mutableStateOf(ShelfSearch.closed) }
+    // 浮层状态走 rememberSaveable：旋转 / 深色切换 / 分屏重排是配置变更，remember 会把它清回关闭态，
+    // 用户刚输入的检索词连同结果一起消失。保存 stage + query 两项即可，其余派生值随重组重算。
+    var searchState by rememberSaveable(stateSaver = ShelfSearchStateSaver) {
+        mutableStateOf(ShelfSearch.closed)
+    }
     val overlayBody = ShelfSearch.bodyOf(searchState, searchUiState)
     // 浮层首次打开时挂接既有搜索 ViewModel（首建检索模型 + 历史 / 热门双路流订阅）；
     // 重复打开走 VM 的 attach 幂等分支，不重建模型、不重复订阅。关闭分支在「曾打开过」
@@ -345,12 +357,17 @@ fun BookshelfScreen(
             .background(ShelfTokens.bgPage),
     ) {
         // 底部金色微粒场（衬在卡片下层，不遮挡文字）；reduce-motion 下随动效闸整层关闭。
-        GoldParticleField(modifier = Modifier.fillMaxSize(), enabled = !reduceMotion)
+        // 浮层打开时停粒子：视觉焦点在面板上，底层金粒继续跑既抢注意力又白烧帧；
+        // 关闭浮层自动恢复，不改观感设计（粒数 / 亮度 / 轨迹一律不变，只是暂停）。
+        GoldParticleField(
+            modifier = Modifier.fillMaxSize(),
+            enabled = !reduceMotion && !searchState.isOpen,
+        )
 
         // S-10 墨粉底尘层：池化墨色微粒，档位分数量；reduce-motion 下整层不组合（见 ShelfDustField）。
         ShelfDustField(
             modifier = Modifier.fillMaxSize(),
-            enabled = !reduceMotion,
+            enabled = !reduceMotion && !searchState.isOpen,
             tier = dustTier,
         )
 
@@ -639,9 +656,20 @@ private fun ShelfHeader(
 private fun SearchGlyphButton(onSearch: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
-            .size(30.dp)
+            // 48dp 触控目标：可视字形 20dp 不变，热区按无障碍下限放大，指腹与读屏都能点中。
+            .size(48.dp)
             .pointerInput(Unit) {
                 detectTapGestures(onTap = { onSearch() })
+            }
+            // 读屏语义：纯 Canvas 字形没有文本可读，必须显式给名称、角色与点击动作，
+            // 否则 TalkBack 只会念「按钮」或干脆跳过，搜索入口对看不见的人等于不存在。
+            .semantics {
+                contentDescription = "搜索书架与书源"
+                role = Role.Button
+                onClick(label = "打开搜索") {
+                    onSearch()
+                    true
+                }
             },
         contentAlignment = Alignment.Center,
     ) {
@@ -691,18 +719,50 @@ private fun ParallaxToggleButton(
     }
     Box(
         modifier = modifier
-            .size(30.dp)
+            .size(48.dp)
             .pointerInput(enabled) {
                 if (enabled) {
                     detectTapGestures(onTap = { onToggle() })
                 }
+            }
+            .semantics {
+                // 开关类控件的读屏口径：名称 + 角色 + 当前态 + 可点；状态用 stateDescription 表达，
+                // 不用「📱」这类 emoji 代替语义（emoji 在不同 OEM 字形不一，且读屏会念成名不符实的物体）。
+                contentDescription = "书架视差"
+                role = Role.Switch
+                stateDescription = if (active) "已开启" else "已关闭"
+                if (enabled) {
+                    onClick(label = if (active) "关闭" else "开启") {
+                        onToggle()
+                        true
+                    }
+                }
             },
         contentAlignment = Alignment.Center,
     ) {
-        BasicText(
-            text = "📱",
-            style = TextStyle(color = tint, fontSize = 15.sp),
-        )
+        // 自绘倾角字形：一根竖轴 + 左右两条斜线（倾斜的卡片），与全站细线描边语言一致，不引位图与 emoji。
+        androidx.compose.foundation.Canvas(Modifier.size(20.dp)) {
+            val stroke = 1.4.dp.toPx()
+            val cx = size.width / 2f
+            val top = size.height * 0.22f
+            val bottom = size.height * 0.78f
+            val halfW = size.width * 0.26f
+            val lean = size.width * 0.10f
+            // 左右两条斜线（未倾斜 / 倾斜两态用倾角差表达，开启时更斜）
+            val dx = if (active) lean else lean * 0.35f
+            drawLine(
+                color = tint,
+                start = androidx.compose.ui.geometry.Offset(cx - halfW, top + dx),
+                end = androidx.compose.ui.geometry.Offset(cx - halfW, bottom - dx),
+                strokeWidth = stroke,
+            )
+            drawLine(
+                color = tint,
+                start = androidx.compose.ui.geometry.Offset(cx + halfW, top - dx),
+                end = androidx.compose.ui.geometry.Offset(cx + halfW, bottom + dx),
+                strokeWidth = stroke,
+            )
+        }
     }
 }
 
@@ -1312,3 +1372,18 @@ private fun OverlayClearButton(onClear: () -> Unit, modifier: Modifier = Modifie
         }
     }
 }
+
+/**
+ * 浮层状态 Saver：只存「开合档 + 原始查询词」两项。
+ *
+ * 为什么不用 autoSaver：`ShelfSearch.State` 是纯 JVM 数据类（ShelfSearch 不许 import Compose），
+ * 不能在数据类上加 `@Parcelize`；而它只有两个可序列化字段，listSaver 比让它依赖 Android 更干净。
+ */
+private val ShelfSearchStateSaver = listSaver<ShelfSearch.State, String>(
+    save = { listOf(it.stage.name, it.query) },
+    restore = { saved ->
+        val stage = runCatching { ShelfSearch.Stage.valueOf(saved[0]) }
+            .getOrDefault(ShelfSearch.Stage.CLOSED)
+        ShelfSearch.State(stage = stage, query = saved.getOrElse(1) { "" })
+    },
+)

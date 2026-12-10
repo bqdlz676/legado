@@ -332,8 +332,25 @@ class InkSearchViewModel(application: Application) : BaseViewModel(application) 
                     it.lastUseTime = System.currentTimeMillis()
                     appDb.searchKeywordDao.update(it)
                 } ?: appDb.searchKeywordDao.insert(SearchKeyword(key, 1))
+                // 写过之后立刻按上限修剪：放在同一次 IO 里，避免「表已超限但要等下次启动才清」。
+                trimHistory()
             }.onFailure { AppLog.put("保存搜索关键词失败\n${it.localizedMessage}", it) }
         }
+    }
+
+    /**
+     * 搜索历史修剪到 [SearchHistoryLimit.MAX] 条（淘汰最久未用的词）。
+     *
+     * 为什么在 UI 层做而不是改 DAO：`data/dao/` 不归本线，加删读方法要等主控；
+     * 这里用 DAO 已有的 `all` + `delete(vararg)` 足够，且淘汰算法是纯函数可单测。
+     * 失败只记日志：历史清理失败不影响搜索本身，不能因此让一次检索失败。
+     */
+    private fun trimHistory() {
+        val all = appDb.searchKeywordDao.all
+        val overflow = SearchHistoryLimit.overflow(all.map { SearchHistoryEntry(it.word, it.lastUseTime) })
+        if (overflow.isEmpty()) return
+        val doomed = all.filter { it.word in overflow }
+        if (doomed.isNotEmpty()) appDb.searchKeywordDao.delete(*doomed.toTypedArray())
     }
 
     /** 查询截断：归一到 [SearchQueryCap] 单源（超长取前缀，空串原样回落），不在本类另写一份阈值。 */
