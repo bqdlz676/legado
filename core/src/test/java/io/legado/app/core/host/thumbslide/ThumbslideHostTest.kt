@@ -112,7 +112,8 @@ class ThumbslideHostTest {
         val h = host()
         h.dispatch(SlideThumbEvent.Configure(totalPages = 1, trackLength = 1))
         assertEquals(SlideThumbStage.Ready, h.stage)
-        assertEquals(SlideThumbMark.PLAIN, h.lastMark)
+        // 依同件多数用例口径：Configure 落地首页 progress=0 压线，按 EDGE 覆盖标记（first page pastes left edge / snapshot edgeCount=1 同向）。
+        assertEquals(SlideThumbMark.EDGE, h.lastMark)
     }
 
     // 手算：页号夹紧判定 `page < 1`（Host:81），等于 1 不命中；

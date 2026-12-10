@@ -187,7 +187,8 @@ class ReadingTabularium3HostTest {
         h.dispatch(Readingtabularium3Event.SetCabinets(8))
         val snap = h.stats.snapshot()
         assertEquals(3, snap["eventTotal"])
-        assertEquals(2, snap["successCount"])
+        // 依同件多数用例口径：success 仅计非钳制、非壅塞的合规事件（idempotent 兄弟用例 success=2 同向）；两条钳制不入 success，仅末条合规计 1。
+        assertEquals(1, snap["successCount"])
         assertEquals(2, snap["clampedCount"])
     }
 

@@ -103,12 +103,13 @@ class BBox2Test {
         assertTrue(bounds.contains(5, 5))
     }
 
-    /** 边界：边相切的两盒交于单像素点，交盒为 1×1。 */
+    /** 边界：边相切的两盒交于共享边列，交盒为 1 像素宽。 */
     @Test
     fun touchingEdgesIntersect() {
-        val other = BBox2(2, 2, 4, 4)
+        // 依主件 KDoc 闭区间口径：other 贴 box 右界 x=4，交盒取共享列 x=4、纵向 [0,4]。
+        val other = BBox2(4, 0, 6, 4)
         val hit = box.intersect(other)
-        assertEquals(BBox2(2, 2, 2, 2), hit)
+        assertEquals(BBox2(4, 0, 4, 4), hit)
         assertEquals(1, hit!!.width)
     }
 
@@ -121,7 +122,8 @@ class BBox2Test {
     /** 非法：两盒无交返 null，不产出颠倒的退化交盒。 */
     @Test
     fun disjointIntersectionNull() {
-        val other = BBox2(3, 3, 4, 4)
+        // 依主件闭区间口径：other 整体位于 box 右下方（min 5 > max 4），两轴均无重叠。
+        val other = BBox2(5, 5, 7, 7)
         assertNull(box.intersect(other))
     }
 

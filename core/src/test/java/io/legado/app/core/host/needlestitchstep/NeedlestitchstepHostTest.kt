@@ -211,7 +211,8 @@ class NeedlestitchstepHostTest {
     @Test
     fun `range label finishing stage renders above and counts match`() {
         val h = host()
-        assertEquals("3.5 以上", h.rangeLabel(4))
+        // 依主件 STAGE_META：收针阶下界为第四道边界 5.0，文案「5.0 以上」。
+        assertEquals("5.0 以上", h.rangeLabel(4))
         assertEquals(5, h.stageCount())
         assertEquals(4, h.boundaryCount())
         assertEquals(2.0, h.boundaryValue(1), 1e-9)

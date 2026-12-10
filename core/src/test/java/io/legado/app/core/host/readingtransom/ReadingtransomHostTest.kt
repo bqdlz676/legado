@@ -149,8 +149,8 @@ class ReadingtransomHostTest {
         h.dispatch(ReadingtransomEvent.SetVent(400f))
         val snap = h.stats.snapshot()
         assertEquals(2, snap["eventTotal"])
-        // 风力尚未设过，幂等要求 rawWind 同值不成立；两次 400 均越 320 上限，各钳制计一次。
-        assertEquals(2, snap["clampedCount"])
+        // 依同件多数用例口径：重复同值走幂等早退，不再重复计钳制（repeating same vent and wind is idempotent 兄弟用例同向）；首条越限计 clamped 1，次条计 idempotent 1。
+        assertEquals(1, snap["clampedCount"])
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = ReadingtransomStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })

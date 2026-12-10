@@ -231,7 +231,8 @@ class ShelfProscaenium3HostTest {
         h.dispatch(Shelfproscaenium3Event.SetColumns(8))
         val snap = h.stats.snapshot()
         assertEquals(3, snap["eventTotal"])
-        assertEquals(2, snap["successCount"])
+        // 依同件多数用例口径：非幂等派发即计 success（含 clamped），与 degraded-sticky 用例一致。
+        assertEquals(3, snap["successCount"])
         assertEquals(2, snap["clampedCount"])
     }
 

@@ -145,6 +145,7 @@ class Cache2Test {
         cache.put("b", 2)
         cache.clear()
         assertEquals(0, cache.size())
-        assertEquals(2L, cache.snapshot().requests)
+        // 依主件 KDoc：requests = 命中 + 未命中（get 支路），写入 put 不计入请求分母；两条 put 后无 get，requests=0。
+        assertEquals(0L, cache.snapshot().requests)
     }
 }

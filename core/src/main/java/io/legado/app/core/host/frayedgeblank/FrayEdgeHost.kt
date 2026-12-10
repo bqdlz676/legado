@@ -36,11 +36,11 @@ class FrayEdgeHost {
             )
         }
 
-        // 工况三：负直径。负号说明方位反向，取绝对值后再按区间清洗。
-        if (d < 0.0) {
+        // 工况三：任一尺寸为负。负号说明方位反向，直径取绝对值；绳径/厚度负值按越下限夹紧。
+        if (d < 0.0 || h < 0.0 || r < 0.0) {
             return recovered(
                 FrayEdgeBlankResult.CASE_NEGATIVE_DIAMETER,
-                "直径为负，取绝对值后夹紧到区间",
+                "尺寸为负，已纠正到安全区间",
                 d, h, r
             )
         }
@@ -187,7 +187,7 @@ class FrayEdgeHost {
         }
         val safeR = when {
             !isFinite(r) -> FrayEdgeBlankResult.DEFAULT_ROPE
-            r < 0.0 -> abs(r).coerceIn(FrayEdgeBlankResult.ROPE_MIN, FrayEdgeBlankResult.ROPE_MAX)
+            r < 0.0 -> r.coerceIn(FrayEdgeBlankResult.ROPE_MIN, FrayEdgeBlankResult.ROPE_MAX)
             else -> r.coerceIn(FrayEdgeBlankResult.ROPE_MIN, FrayEdgeBlankResult.ROPE_MAX)
         }
         return Triple(safeD, safeH, safeR)

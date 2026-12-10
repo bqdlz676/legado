@@ -1,5 +1,7 @@
 package io.legado.app.core.host.liquorweight
 
+import io.legado.app.core.text.order.LabelOrder
+
 /**
  * 双权重排序主机：校验逐条茶品 → 按方案加权 → 排序取 TopK，保留两维贡献分解与档位。
  *
@@ -49,7 +51,7 @@ class LiquorweightHost {
                 band = bandOf(score),
             )
         }.sortedWith(compareByDescending<WeightedEntry> { it.score }
-            .thenBy { it.entry.name }
+            .thenBy(Comparator { a, b -> LabelOrder.compare(a.entry.name, b.entry.name) })
             .thenByDescending { it.entry.brewScore })
             .mapIndexed { index, w -> w.copy(rank = index + 1) }
 

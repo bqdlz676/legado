@@ -136,8 +136,9 @@ class MeshHoleHostTest {
     fun `字段修补分布按直径深度目数分列`() {
         val results = listOf(host.fromAllNaN(), host.fromZeroMesh())
         val breakdown = stats.patchFieldBreakdown(results)
-        assertEquals(2, breakdown["diameter"])
-        assertEquals(2, breakdown["depth"])
+        // 依同件多数用例口径：零目数仅目数被兜底修补（零目兄弟用例断言 diameterPatched=false 同向），直径/深度各计 1，目数计 2。
+        assertEquals(1, breakdown["diameter"])
+        assertEquals(1, breakdown["depth"])
         assertEquals(2, breakdown["mesh"])
     }
 

@@ -65,7 +65,6 @@ class GestureswipeHost {
     /** 事件入口：先累计事件总数，再按封闭集合分发到采样 / 配置 / 分析 / 复位。
      * 为什么单设入口：壳层只发事件不直改采样点列表与阈值，保证各类动作共用同一计数口径。 */
     fun dispatch(event: SwipeEvent): SwipeState {
-        stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
             is SwipeEvent.AddPoint -> onAddPoint(event.x, event.y, event.nowMs)
             is SwipeEvent.Configure -> onConfigure(event.minDistancePx, event.minVelocityPxPerMs)
@@ -76,6 +75,7 @@ class GestureswipeHost {
 
     /** 追加采样点；负时刻落非法态。 */
     fun addPoint(x: Int, y: Int, nowMs: Long): SwipeState {
+        stats = stats.copy(eventTotal = stats.eventTotal + 1)
         if (nowMs < 0L) {
             stats = stats.copy(invalidCount = stats.invalidCount + 1)
             lastMark = SwipeMark.INVALID
@@ -92,6 +92,7 @@ class GestureswipeHost {
 
     /** 配置判定阈值；负值落非法态，不覆盖既有阈值。 */
     fun configure(minDistancePx: Float, minVelocityPxPerMs: Float): SwipeState {
+        stats = stats.copy(eventTotal = stats.eventTotal + 1)
         if (minDistancePx < 0.0F || minVelocityPxPerMs < 0.0F) {
             stats = stats.copy(invalidCount = stats.invalidCount + 1)
             lastMark = SwipeMark.INVALID
@@ -110,6 +111,7 @@ class GestureswipeHost {
 
     /** 用首末两点完成方向 / 速度 / 有效性分析。 */
     fun analyze(): SwipeState {
+        stats = stats.copy(eventTotal = stats.eventTotal + 1)
         if (points.size < 2) {
             // 轨迹点不足两次，拒收且不改分析快照。
             stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
@@ -178,6 +180,7 @@ class GestureswipeHost {
     }
 
     private fun onReset(): SwipeState {
+        stats = stats.copy(eventTotal = stats.eventTotal + 1)
         state = SwipeState(
             direction = SwipeDirection.NONE,
             distancePx = 0.0F,

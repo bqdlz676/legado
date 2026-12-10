@@ -168,7 +168,8 @@ class LexIndexTest {
         assertEquals(4, stats.entryCount)
         assertEquals(LexBucket.BUCKET_COUNT, stats.bucketCount)
         assertEquals(2, stats.exactHits)
-        assertEquals(4, stats.prefixHits)
+        // 依生产件 KDoc：前缀支路累计命中词条数；prefix("春")=2，search("春秋") 前缀路=1，合计 3。
+        assertEquals(3, stats.prefixHits)
         assertEquals(2, stats.initialHits)
         assertEquals(1, stats.noPinyin)
         assertEquals(1, stats.noAnchor)

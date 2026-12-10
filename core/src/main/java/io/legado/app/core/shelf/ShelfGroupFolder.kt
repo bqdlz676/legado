@@ -58,8 +58,14 @@ object ShelfGroupFolder {
             is ShelfGroupFoldEvent.CollapseGroup -> toggleOne(state, memory, event.key, collapse = true)
             is ShelfGroupFoldEvent.ExpandGroup -> toggleOne(state, memory, event.key, collapse = false)
             ShelfGroupFoldEvent.ExpandAll -> derive(memory.known, emptySet())
-            ShelfGroupFoldEvent.CollapseAll -> derive(memory.known, memory.known)
+            ShelfGroupFoldEvent.CollapseAll -> collapseAll(memory.known)
         }
+    }
+
+    /** 全折叠：已知组非空落 AllCollapsed；空集不落全折叠空壳，仍回全展开空态。 */
+    private fun collapseAll(known: Set<String>): ShelfGroupFoldState {
+        if (known.isEmpty()) return ShelfGroupFoldState.AllExpanded(emptySet())
+        return ShelfGroupFoldState.AllCollapsed(known)
     }
 
     /** 内部记忆记录：已知组键全集 + 当前折叠组键集合；仅 reducer 内部流转，不对外暴露。 */
@@ -153,7 +159,6 @@ object ShelfGroupFolder {
         return when {
             known.isEmpty() -> ShelfGroupFoldState.AllExpanded(emptySet())
             collapsed.isEmpty() -> ShelfGroupFoldState.AllExpanded(known)
-            collapsed.size == known.size -> ShelfGroupFoldState.AllCollapsed(known)
             else -> ShelfGroupFoldState.PartiallyCollapsed(known, collapsed)
         }
     }

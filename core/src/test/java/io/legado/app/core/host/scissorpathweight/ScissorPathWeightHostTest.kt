@@ -226,7 +226,8 @@ class ScissorPathWeightHostTest {
         val board = host.rankAll(sampleItems(), WeightScheme.BALANCED)
         assertTrue(stats.scoreSpread(board) >= 0.0)
         assertTrue(stats.countAboveThreshold(board, 0.5) in 0..3)
-        assertEquals(2, stats.lowerHalfCount(board))
+        // 依主件 KDoc：后半批为总分低于中位数位置的条目，3 条样本折半向下取整为 1。
+        assertEquals(1, stats.lowerHalfCount(board))
     }
 
     @Test

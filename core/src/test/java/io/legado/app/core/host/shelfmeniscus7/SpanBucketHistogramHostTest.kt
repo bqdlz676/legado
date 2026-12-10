@@ -59,7 +59,8 @@ class SpanBucketHistogramHostTest {
         val host = SpanBucketHistogramHost()
         host.dispatch(SpanBucketHistogramEvent.Push(0))
         assertEquals(listOf(1, 0, 0, 0, 0, 0), vector(host))
-        assertEquals(1, host.snapshot()["modeBucket"])
+        // 依生产件 KDoc：众数取计数最大桶下标，单点落桶 0 → modeBucket=0。
+        assertEquals(0, host.snapshot()["modeBucket"])
         assertEquals(0, host.snapshot()["scoreMilli"])
     }
 

@@ -70,7 +70,8 @@ class DashlineHostTest {
         assertEquals(12, h.state.solidTotal)
         // remainder = lineLength % period（DashlineHost.kt L84），period=4+1=5，15%5=0。
         assertEquals(0, h.state.remainder)
-        assertTrue(h.state.lastPadded)
+        // 依主件 KDoc 判据⑤：余数为 0 无末段，不计补齐（lastPadded=false）。
+        assertFalse(h.state.lastPadded)
     }
 
     @Test

@@ -75,7 +75,7 @@ class FakeSheetPort(
             velocityPxPerSec > dismissVelocityPxPerSec ->
                 SheetState(offsetPx = 0, settle = SheetSettle.DISMISSED)
             offsetPx < partialAnchorPx ->
-                SheetState(offsetPx = partialAnchorPx, settle = SheetSettle.PARTIAL)
+                SheetState(offsetPx = offsetPx, settle = SheetSettle.PARTIAL)
             else -> SheetState(offsetPx = offsetPx, settle = SheetSettle.EXPANDED)
         }
         state = next

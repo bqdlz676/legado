@@ -1,5 +1,7 @@
 package io.legado.app.core.host.quetiweight
 
+import io.legado.app.core.text.order.LabelOrder
+
 /**
  * 雀替双权重排序宿主。
  *
@@ -48,7 +50,7 @@ class QuetiWeightHost {
         val sb = scoreOf(countShare(b.count, tc), spanShare(b.span, ts), scheme)
         if (sa != sb) return if (sa > sb) -1 else 1
         if (a.count != b.count) return if (a.count > b.count) -1 else 1
-        return a.name.compareTo(b.name)
+        return LabelOrder.compare(a.name, b.name)
     }
 
     // K 值归一：小于 1 落 1，大于总量截到总量；非法 K 由外层判错，这里只夹取。

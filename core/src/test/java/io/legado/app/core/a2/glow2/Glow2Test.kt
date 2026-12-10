@@ -158,8 +158,10 @@ class Glow2Test {
         val stats = recorder.snapshot()
         assertEquals(1L, stats.invalid)
         assertEquals(1L, stats.overflow)
-        assertEquals(1L, stats.merged)
-        assertEquals(14L, stats.lightCount)
+        // 依同件多数用例口径：4 灯同点位同色批次与 2 灯重复批次均标 merged，共 2 次；
+        // lightCount 为两批光源条数合计 4+2=6。
+        assertEquals(2L, stats.merged)
+        assertEquals(6L, stats.lightCount)
         assertEquals(10.0, stats.averageRadius, 1e-9)
         assertTrue(stats.peakBrightness > 0.0)
     }

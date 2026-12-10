@@ -170,7 +170,9 @@ class TerrainUp2Test {
         assertEquals(1L, s.renormalizedCount)
         assertEquals(9.0, s.maxHeight, 1e-9)
         assertEquals(1.0, s.minHeight, 1e-9)
-        assertEquals(2.0, s.avgSlope, 1e-9)
+        // 依生产件 KDoc：平滑场（常数 4.0，零坡度）并入坡度累计；网格 slopeSum 24/12 边=2.0，
+        // 叠加常数场 12 条零坡度邻边后摊薄为 24/24=1.0。
+        assertEquals(1.0, s.avgSlope, 1e-9)
     }
 
     /** 对账：空基线各项归零，平均坡度空场返 0 不除零。 */

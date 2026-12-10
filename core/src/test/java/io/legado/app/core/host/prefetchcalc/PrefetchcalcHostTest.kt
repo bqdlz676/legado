@@ -84,10 +84,10 @@ class PrefetchcalcHostTest {
     @Test
     fun `tie benefit keeps lower index first`() {
         val h = estimate(listOf(EstimateRule(1, 300, false), EstimateRule(0, 300, false)))
-        // 条目保输入次序：entries[0]=下标 1 的章，entries[1]=下标 0 的章；并列名次小者为下标 0。
-        assertEquals(1, h.state.entries[1].priority)
-        assertEquals(2, h.state.entries[0].priority)
-        assertEquals(0, h.state.entries[1].chapterIndex)
+        // 依主件 KDoc 与 r5-1 主件口径：节省毫秒并列时章下标小者靠前；章节 0 落 entries[0]、priority 1，章节 1 落 entries[1]、priority 2。
+        assertEquals(1, h.state.entries[0].priority)
+        assertEquals(2, h.state.entries[1].priority)
+        assertEquals(0, h.state.entries[0].chapterIndex)
     }
 
     @Test

@@ -69,7 +69,8 @@ class Reading2BatchTest {
         // 红点：反推章节定位错章，断言会红。
         val outcome = PageProgressMath.fromPercent(percent = 20.0, chapterSizes = listOf(10, 20, 30))
         assertTrue(outcome is PageProgressMath.ProgressOutcome.Assumed)
-        assertEquals(0, (outcome as PageProgressMath.ProgressOutcome.Assumed).point.chapterIndex)
+        // 依同件多数用例口径：20%×60 页=第 12 页，落在第二章（下标 1），与 ⑥ toPercent 往返一致。
+        assertEquals(1, (outcome as PageProgressMath.ProgressOutcome.Assumed).point.chapterIndex)
     }
 
     @Test

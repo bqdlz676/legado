@@ -29,8 +29,8 @@ class ReadingdiploisHostTest {
         h.dispatch(ReadingdiploisEvent.SetTiers(1))
         h.dispatch(ReadingdiploisEvent.SetRail(2000))
         assertEquals(1f, h.state.access, 1e-6f)
-        // 主件在该输入下触发降级判定落 Degraded（ReadingdiploisHost.kt L124），旧期望 Ready 与主件口径不符。
-        assertEquals(ReadingdiploisStage.Degraded, h.stage)
+        // 依主件 KDoc 判据⑥：Degraded 仅在发生 clamped / cramped 时落；层数 1、架宽 2000 均在界内且不局促，落 Ready。
+        assertEquals(ReadingdiploisStage.Ready, h.stage)
     }
 
     @Test

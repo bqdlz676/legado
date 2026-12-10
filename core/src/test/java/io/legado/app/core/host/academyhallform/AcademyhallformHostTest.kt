@@ -95,7 +95,8 @@ class AcademyhallformHostTest {
     // 座席未超定额时不判超载
     @Test
     fun `座席合制不判超载`() {
-        val stats = host.evaluate(AcademyhallformModel(12.0, 9.0, 80))
+        // 依主件 KDoc 判据：超载 = 座席 > 保守容量（面积定额与排布定额取小）。12×9 可用面积 91.8，面积定额 floor(91.8/1.2)=76；座席 70 ≤ 76 不超载。
+        val stats = host.evaluate(AcademyhallformModel(12.0, 9.0, 70))
         assertFalse(stats.overload)
     }
 

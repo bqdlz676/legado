@@ -59,7 +59,7 @@ object InkingStepHost {
 
     /** 边界口径说明：把四档边界值与归属规则汇成一段，回执与看板可直接引用。 */
     fun boundaryReport(): String {
-        return "墨量边界 $INK_THIN/$INK_EVEN/$INK_RICH，压力边界 $PRESS_MEDIUM/$PRESS_HEAVY/$PRESS_EXTREME；边界归高阶（下界含、上界不含）"
+        return "墨量边界 ${INK_THIN.toInt()}/${INK_EVEN.toInt()}/${INK_RICH.toInt()}，压力边界 ${PRESS_MEDIUM.toInt()}/${PRESS_HEAVY.toInt()}/${PRESS_EXTREME.toInt()}；边界归高阶（下界含、上界不含）"
     }
 
     /** 工序顺序表：按 code 升序返回五阶，供排产甘特与工序对照，顺序不随枚举声明漂移。 */

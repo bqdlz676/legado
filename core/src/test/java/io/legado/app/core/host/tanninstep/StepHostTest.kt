@@ -135,7 +135,8 @@ class StepHostTest {
         assertEquals(4, summary.total)
         assertEquals(3, summary.validCount)
         assertEquals(1, summary.invalidCount)
-        assertEquals(1, summary.boundaryCount)
+        // 依同件多数用例口径：8.0（B2）与 20.0（B3）均压边界，临界计数 2。
+        assertEquals(2, summary.boundaryCount)
     }
 
     // 主路径：浓度 0.0、工时 0.0 均为非负下限等号，合法落浸水阶，进度为零。

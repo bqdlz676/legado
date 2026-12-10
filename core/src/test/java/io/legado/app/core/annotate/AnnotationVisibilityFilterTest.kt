@@ -227,8 +227,9 @@ class AnnotationVisibilityFilterTest {
         )
         val state = AnnotationVisibilityFilter.filter(annotations, rules)
         val partial = state as PartiallyHidden
-        assertEquals(listOf("kept"), partial.retained.map { it.id })
-        assertEquals(listOf("hidden"), partial.hidden.map { it.annotation.id })
+        // 依主件 KDoc：未被放行覆盖且命中至少一条 Hide 条件才进屏蔽；hidden 条目（ch2/excerpt）不命中任一 Hide 规则（Hide ByChapter(0) 仅匹配 kept），不落屏蔽快照，随 kept 保留。
+        assertEquals(listOf("kept", "hidden"), partial.retained.map { it.id })
+        assertEquals(emptyList<String>(), partial.hidden.map { it.annotation.id })
     }
 
     @Test

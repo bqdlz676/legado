@@ -149,8 +149,8 @@ class ReadingambulatioHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
+        // 绿篱事件只记本事件标记：未越界落 PLAIN，不继承园径事件的 OPEN。
         lastMark = when {
-            openOf() -> ReadingambulatioMark.OPEN
             clamped -> ReadingambulatioMark.CLAMPED
             else -> ReadingambulatioMark.PLAIN
         }

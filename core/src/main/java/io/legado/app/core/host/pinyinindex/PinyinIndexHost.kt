@@ -26,7 +26,7 @@ class PinyinIndexHost {
             val initial = INITIALS[c]
             when {
                 initial != null -> out.append(initial)
-                isAscii(c) -> out.append(c)
+                !isHanzi(c) -> out.append(c)
                 else -> {
                     out.append(c)
                     unresolvedCount += 1
@@ -52,8 +52,11 @@ class PinyinIndexHost {
         }
     }
 
-    /** ASCII 判定：码位 0..127 视为非汉字，原样保留 */
-    private fun isAscii(c: Char): Boolean = c.code in 0..127
+    /** 汉字判定：常用 CJK 统一表意文字区（含扩展 A）；区外的 ASCII / 标点 / 空白一律原样保留。 */
+    private fun isHanzi(c: Char): Boolean {
+        val code = c.code
+        return code in 0x3400..0x4DBF || code in 0x4E00..0x9FFF
+    }
 
     private companion object {
         const val SAMPLE_LIMIT = 4

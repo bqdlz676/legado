@@ -1,5 +1,6 @@
 package io.legado.app.core.quote
 
+import io.legado.app.core.text.order.LabelOrder
 import io.legado.app.core.quote.DedupRejectReason.BLANK_BOOK_ID
 import io.legado.app.core.quote.DedupRejectReason.BLANK_TEXT
 import io.legado.app.core.quote.DedupRejectReason.NEGATIVE_CHAPTER_INDEX
@@ -178,11 +179,12 @@ object QuoteDeduplicator {
         return builder.toString()
     }
 
-    /** 稳定排序比较器：章下标 → 归一文本 → 书 id → id 升序；并列全部落确定兜底键。 */
-    private val STABLE_COMPARATOR = compareBy<DedupedExcerpt>(
-        { it.record.chapterIndex },
-        { normalizeText(it.record.text) },
-        { it.record.bookId },
-        { it.record.id },
-    )
+    /** 稳定排序比较器：章下标 → 归一文本（天干序）→ 书 id → id 升序；并列全部落确定兜底键。 */
+    private val STABLE_COMPARATOR: Comparator<DedupedExcerpt> =
+        compareBy<DedupedExcerpt> { it.record.chapterIndex }
+            .thenBy(Comparator { a, b ->
+                LabelOrder.compare(normalizeText(a.record.text), normalizeText(b.record.text))
+            })
+            .thenBy { it.record.bookId }
+            .thenBy { it.record.id }
 }

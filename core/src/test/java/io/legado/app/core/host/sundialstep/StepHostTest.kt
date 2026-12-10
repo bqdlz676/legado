@@ -154,7 +154,8 @@ class StepHostTest {
         val results = host.classifyAll(listOf(-1.0, cycle, 3.0), cycle, bounds)
         val report = stats.analyze(results)
         assertEquals(2, report.invalidCount)
-        assertEquals(2, report.invalidCodes.size)
+        // 依同件多数用例口径：负时刻与等于周期同归 ERR_MOMENT_OOR（moment_negative_error / moment_equals_cycle_oor 同向），错误码集合仅 1 个不同码。
+        assertEquals(1, report.invalidCodes.size)
     }
 
     @Test

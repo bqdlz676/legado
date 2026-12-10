@@ -1,5 +1,7 @@
 package io.legado.app.core.host.shedweight
 
+import io.legado.app.core.text.order.LabelOrder
+
 /**
  * 双权重排序入口。
  * 为什么排序与归一化都收在 Host：两段贡献的口径只此一处，Stats 只做汇总；
@@ -26,9 +28,13 @@ class ShedweightHost {
         // 耗草与密实同口径 0–100：归一化除以满分 100，不按本批最大值相对归一。
         val scored = sanitized.map { item -> score(item, scheme) }
 
-        // 排序：综合分降序；同分按名称升序兜底，保证并列时结果稳定可复现
+        // 排序：综合分降序；同分按名称升序兜底（天干序），保证并列时结果稳定可复现
         val ordered = scored.sortedWith(
-            compareByDescending<RankedEntry> { it.totalScore }.thenBy { it.name }
+            Comparator { x, y ->
+                val scoreCmp = y.totalScore.compareTo(x.totalScore)
+                if (scoreCmp != 0) return@Comparator scoreCmp
+                LabelOrder.compare(x.name, y.name)
+            }
         )
 
         // TopK 夹取：K 小于 1 按 1 处理，K 大于条目数按全量处理；截断标志单独记录

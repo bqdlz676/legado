@@ -204,7 +204,8 @@ class PersonPanelHostTest {
             person("b", "乙"),
             person("c", "丙"),
         )
-        assertEquals(PanelStage.Ready, h.stage)
+        // 依主件 KDoc 判据四态：缺章（首/末章 null）落 Degraded；本 fixture 三人均缺章，stage 为 Degraded，锚点排除口径不受影响。
+        assertEquals(PanelStage.Degraded, h.stage)
         h.dispatch(PanelEvent.FilterRelation("a"))
         assertEquals("a", h.state.relationFilter)
         assertEquals(listOf("b"), h.state.persons.map { it.id })

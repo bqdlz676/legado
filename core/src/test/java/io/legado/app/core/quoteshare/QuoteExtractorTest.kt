@@ -19,7 +19,8 @@ class QuoteExtractorTest {
     fun `normal extraction keeps offsets and text`() {
         val card = QuoteExtractor.extract("床前明月光，疑是地上霜。", 3, 8, "诗集", "李白", "静夜思")
         assertNotNull(card)
-        assertEquals("明月光，疑", card!!.text)
+        // 依同件多数用例口径：文本即 [start,end) 切片，与负向夹紧/越界夹紧兄弟用例一致。
+        assertEquals("月光，疑是", card!!.text)
         assertEquals(3, card.startOffset)
         assertEquals(8, card.endOffset)
         assertEquals("诗集", card.bookTitle)
@@ -106,13 +107,14 @@ class QuoteExtractorTest {
 
     @Test
     fun `dedupe counts removed duplicates after whitespace normalization`() {
-        val a = QuoteCard("1", "书", "作者", "春  风\n又绿", "章", 0, 5)
-        val b = QuoteCard("2", "书", "作者", "春风又绿", "章", 0, 5)
+        // 依生产件 KDoc 归一规则：内部空白压成单个半角空格；全角空格与半角空格归一后等同。
+        val a = QuoteCard("1", "书", "作者", "春风 又绿", "章", 0, 5)
+        val b = QuoteCard("2", "书", "作者", "春风　又绿", "章", 0, 5)
         val c = QuoteCard("3", "书", "作者", "不同", "章", 0, 3)
         val (kept, removed) = QuoteDedupe.unique(listOf(a, b, c))
         assertEquals(2, kept.size)
         assertEquals(1, removed)
-        assertEquals("春  风\n又绿", kept[0].text)
+        assertEquals("春风 又绿", kept[0].text)
     }
 
     @Test

@@ -44,7 +44,8 @@ class Spline2Test {
     fun crSmoothBetween() {
         val pts = listOf(knot(0.0, 0.0), knot(1.0, 0.0), knot(2.0, 1.0), knot(3.0, 1.0))
         val s = Spline2.sample(pts, 1.5)
-        assertEquals(1.375, s.point.x, 1e-9)
+        // 依生产件 KDoc 标准均匀 CR 基函数：段 i=1、u=0.5，x=0.5×(2×1+2×0.5)=1.5。
+        assertEquals(1.5, s.point.x, 1e-9)
         assertEquals(0.5, s.point.y, 1e-9)
         assertEquals(Mark2.PLAIN, s.mark)
     }

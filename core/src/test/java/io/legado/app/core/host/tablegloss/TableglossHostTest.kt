@@ -257,7 +257,8 @@ class TableglossHostTest {
             TableglossEvent.Compile(5, 4, listOf(GlossInput(3, 4, 3)), 2000L),
         )
         assertEquals(2, h.stats.eventTotal)
-        assertEquals(3, h.stats.belowCount)
+        // 依同件多数用例口径：落位逐条独立判定 neededLines<=belowLines 为 Below（mixed below and side / order numbering 兄弟用例同向）；首条注文 len8 需 2 行超出 1 行落 Side，Below 计 2。
+        assertEquals(2, h.stats.belowCount)
         assertEquals(1, h.stats.sideCount)
         assertEquals(2, h.stats.successCount)
     }

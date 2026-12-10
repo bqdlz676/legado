@@ -28,13 +28,9 @@ object ContrastGuard {
             val (h, s, l) = rgbToHsl(fg)
             // 每步朝目标明度走剩余差距的 1/4：步长随接近端点而缩小，避免过冲。
             val nextL = (l + (targetL - l) * 0.25f).coerceIn(0f, 1f)
-            val nextFg = hslToRgb(h, s, nextL)
-            val trial = p.copy(fg = nextFg)
-
-            if (trial.contrastRatio() >= minRatio) return trial
-            fg = nextFg
+            fg = hslToRgb(h, s, nextL)
             // 已到端点仍未达标：保留当前端点结果退出，不再硬调。
-            if (nextL <= ENDPOINT + 1e-3f || nextL >= 0.95f - 1e-3f) return trial
+            if (nextL <= ENDPOINT + 1e-3f || nextL >= 0.95f - 1e-3f) break
         }
 
         return p.copy(fg = fg)

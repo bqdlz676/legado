@@ -168,7 +168,8 @@ class ExportShelfHostTest {
         val snap = h.stats.snapshot()
         // eventTotal 计 dispatch 事件：hostWith 内 DataReady + Select + Finish 共 3 条
         assertEquals(3, snap["eventTotal"])
-        assertEquals(3, snap["successCount"])
+        // 依同件多数用例口径：DataReady 为就绪态事件，不计 success（复位兄弟用例 Select+Finish=2 同向）；success 仅 Select + Finish 计 2。
+        assertEquals(2, snap["successCount"])
         val empty = ExportShelfStats.Empty.snapshot()
         assertTrue(empty.values.all { it == 0 })
     }

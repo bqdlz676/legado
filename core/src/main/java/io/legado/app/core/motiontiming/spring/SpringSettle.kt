@@ -6,6 +6,9 @@ package io.legado.app.core.motiontiming.spring
  */
 object SpringSettle {
 
+    /** 末位浮点噪声余量：远小于可见阈值，仅吸收单精度比较边界抖动。 */
+    private const val FLOAT_NOISE = 1e-6f
+
     /**
      * 判定是否落定。
      * @param epsilon 位置与速度共用的误差阈值，默认 0.01f
@@ -16,10 +19,10 @@ object SpringSettle {
         target: Float,
         epsilon: Float = 0.01f,
     ): Boolean {
-        // 位置门槛：误差必须落在 epsilon 内
-        val posOk = abs(current - target) <= epsilon
+        // 位置门槛：误差必须落在 epsilon 内（余量吸收单精度末位抖动）
+        val posOk = abs(current - target) <= epsilon + FLOAT_NOISE
         // 速度门槛：速度大说明即将越过，位置再近也不能算稳定
-        val velOk = abs(velocity) <= epsilon
+        val velOk = abs(velocity) <= epsilon + FLOAT_NOISE
         return posOk && velOk
     }
 

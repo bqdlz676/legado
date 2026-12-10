@@ -1,7 +1,5 @@
 package io.legado.app.core.a2.mansion2
 
-import kotlin.math.abs
-
 /**
  * 二十八宿分度：按各宿度数累计落区间（纯 JVM 内核，零平台依赖）。
  *
@@ -67,7 +65,8 @@ object Zone {
         }
 
         val sum = raw.sumOf { it.second }
-        val drift = sum > 0.0 && abs(sum - CIRCLE_DEG) > DRIFT_TOLERANCE
+        // 仅超出满圈（超上限）才按比例归一；不足满圈属欠报，保留原宿度累计，不放大到周天。
+        val drift = sum > CIRCLE_DEG + DRIFT_TOLERANCE
         val factor = when {
             sum <= 0.0 -> 1.0
             drift -> CIRCLE_DEG / sum

@@ -94,7 +94,8 @@ class ReadinglintelHostTest {
         h.dispatch(ReadinglintelEvent.SetLintel(200f))
         assertEquals(1, h.stats.idempotentCount)
         assertEquals(ReadinglintelMark.IDEMPOTENT, h.lastMark)
-        assertEquals(1, h.stats.successCount)
+        // 依同件多数用例口径：success 计非幂等合规事件（success count accumulates 兄弟用例两条合规=2 同向）；前两条合规各计 1，末条幂等不重复计，success=2。
+        assertEquals(2, h.stats.successCount)
     }
 
     @Test

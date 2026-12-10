@@ -75,7 +75,8 @@ class BmkblankHostTest {
 
     @Test
     fun kindOfReadyReturnsIllustration() {
-        val ready = host.assemble(BmkblankInput(0, 4, false)) as BmkblankResult.Ready
+        // 依同件多数用例口径：matched>total 落 Failed；此处取总章数 3、匹配 0 的 Ready 无匹配夹具。
+        val ready = host.assemble(BmkblankInput(3, 0, false)) as BmkblankResult.Ready
         assertEquals(BmkblankKind.NO_MATCH, host.kindOf(ready))
     }
 

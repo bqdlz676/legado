@@ -1,5 +1,7 @@
 package io.legado.app.core.bubble
 
+import io.legado.app.core.text.order.LabelOrder
+
 /**
  * 气泡内多区间点击命中优先级裁决纯 JVM 内核（A 段纯新增，只落判定内核；不接 UI、不触网、
  * 不读时钟、不引平台类型）。
@@ -120,5 +122,5 @@ object LinkHitResolver {
         compareBy<HitRegion> { it.type.priority }
             .thenBy { it.length }
             .thenBy { it.start }
-            .thenBy { it.target }
+            .thenBy(Comparator { a, b -> LabelOrder.compare(a.target, b.target) })
 }

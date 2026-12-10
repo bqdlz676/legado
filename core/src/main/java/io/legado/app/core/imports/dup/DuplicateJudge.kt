@@ -54,11 +54,17 @@ object DuplicateJudge {
                     basis = "标题+作者+字数三元组全部命中，判重复",
                     notes = listOf("triple-title", "triple-author", "triple-wc"),
                 )
-                // 标题、作者相符但字数悬殊：灰区，疑似待复核；作者不符则三元组不成立，落新增。
+                // 标题、作者相符但字数悬殊：灰区，疑似待复核；作者不符但标题+字数相符，同落疑似。
                 hitTitle && hitAuthor && !hitWc -> Verdict(
                     state = DupState.SUSPECT,
                     score = score,
                     basis = "标题+作者相符，字数不符，疑似同书",
+                    notes = listOf("suspect-partial"),
+                )
+                hitTitle && hitWc && !hitAuthor -> Verdict(
+                    state = DupState.SUSPECT,
+                    score = score,
+                    basis = "标题+字数相符，作者不符，疑似同书",
                     notes = listOf("suspect-partial"),
                 )
                 // 三元组未能同时命中：新增。

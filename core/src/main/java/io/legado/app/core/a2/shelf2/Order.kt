@@ -1,5 +1,9 @@
 package io.legado.app.core.a2.shelf2
 
+import io.legado.app.core.text.order.LabelOrder
+import java.text.Collator
+import java.util.Locale
+
 /**
  * 书架排序模式：最近阅读 / 书名 / 作者 / 手动。
  *
@@ -51,6 +55,9 @@ data class OrderResult(
 /** 书架排序裁决器：给定清单与模式，返回次序与冲突计数；不改写入参。 */
 object BookOrder {
 
+    /** 普通中文书名 / 作者的拼音序比较器；天干序由 [LabelOrder] 收口。 */
+    private val chinaCollator: Collator = Collator.getInstance(Locale.CHINA)
+
     /**
      * 排序入口。
      *
@@ -64,13 +71,17 @@ object BookOrder {
         val comparator = when (mode) {
             SortMode.RECENT_READ -> compareByDescending<BookEntry> { it.lastReadMillis }
                 .thenBy { it.id }
-            SortMode.TITLE -> compareBy<BookEntry> { it.title }
+            SortMode.TITLE -> compareBy<BookEntry>(Comparator { a, b ->
+                chinaCollator.compare(a.title, b.title)
+            })
                 .thenBy { it.id }
-            SortMode.AUTHOR -> compareBy<BookEntry> { it.author }
-                .thenBy { it.title }
+            SortMode.AUTHOR -> compareBy<BookEntry>(Comparator { a, b ->
+                chinaCollator.compare(a.author, b.author)
+            })
+                .thenBy(Comparator { a, b -> chinaCollator.compare(a.title, b.title) })
                 .thenBy { it.id }
             SortMode.MANUAL -> compareBy<BookEntry> { it.manualOrder ?: Int.MAX_VALUE }
-                .thenBy { it.title }
+                .thenBy(Comparator { a, b -> LabelOrder.compare(a.title, b.title) })
                 .thenBy { it.id }
         }
 

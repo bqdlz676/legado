@@ -123,6 +123,7 @@ object QuiverBlankHost {
 
     /** 首条清洗对象：批次首条的清洗结果；空表返回 null，由上层走默认值分支。 */
     fun firstSanitized(cases: List<BlankCase>): BlankCase? {
+        if (cases.isEmpty()) return null
         return classifyAll(cases).firstOrNull()?.sanitized
     }
 

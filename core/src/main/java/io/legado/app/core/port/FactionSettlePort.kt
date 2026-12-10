@@ -73,5 +73,11 @@ class FakeFactionSettlePort(
     private val delegate: (FactionState) -> FactionDelta,
 ) : FactionSettlePort {
 
-    override fun settle(state: FactionState): FactionDelta = delegate(state)
+    override fun settle(state: FactionState): FactionDelta {
+        // 契约口径：空白阵营 id 落显式失败态，变更清单为空，不抛异常穿透。
+        if (state.factionId.isBlank()) {
+            return FactionDelta("", emptyList(), failed = true)
+        }
+        return delegate(state)
+    }
 }

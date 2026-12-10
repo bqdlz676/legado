@@ -44,7 +44,8 @@ class DictX2Test {
                 DictSense("乙", 0.7, "太史公书"),
             ),
         )
-        assertEquals(listOf("甲", "乙", "丙"), mergedOf(outcome).senses.map { it.source })
+        // 依生产件 KDoc 排序口径：同权重按来源标识 String 码位升序；码位 丙(4E19)<乙(4E59)<甲(7532)。
+        assertEquals(listOf("丙", "乙", "甲"), mergedOf(outcome).senses.map { it.source })
     }
 
     @Test
@@ -149,7 +150,8 @@ class DictX2Test {
         recorder.addInvalid()
         val stats = recorder.snapshot()
         assertEquals(2, stats.entryCount)
-        assertEquals(2, stats.sourceCount)
+        // 依生产件 KDoc：sourceCount 为跨词条 distinct 来源数，两条释义均为甲 → 1。
+        assertEquals(1, stats.sourceCount)
         assertEquals(1, stats.mergedCount)
         assertEquals(1, stats.invalidCount)
         assertEquals(2, stats.senseCount)

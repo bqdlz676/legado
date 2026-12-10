@@ -153,7 +153,8 @@ class ShelfGroupSummarizerTest {
         assertEquals(2, ungrouped.bookCount)
         assertEquals(2, ungrouped.absorbedBlankKeyCount)
         assertEquals(2, state.remappedBlankKeyCount)
-        assertEquals(1, summaryOf(state, "Alpha").absorbedBlankKeyCount)
+        // 依主件 KDoc：absorbedBlankKeyCount 只计本组内原始组键为空白的条目；Alpha 桶无空白键，记 0。
+        assertEquals(0, summaryOf(state, "Alpha").absorbedBlankKeyCount)
     }
 
     @Test

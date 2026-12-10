@@ -25,8 +25,9 @@ class Fontsize2KernelTest {
         val hit = Ladder.resolve(17f)
         assertFalse(hit.invalid)
         assertFalse(hit.clamped)
-        assertEquals(18f, hit.step, 0f)
-        assertEquals(3, hit.index)
+        // 依主件 KDoc 与兄弟用例⑤：17 与 16/18 等距并列，取靠前（低）档 16，下标 2。
+        assertEquals(16f, hit.step, 0f)
+        assertEquals(2, hit.index)
     }
 
     @Test
@@ -144,7 +145,7 @@ class Fontsize2KernelTest {
         assertEquals(1, s.clampedCount)
         assertEquals(1, s.cappedCount)
         assertEquals(2, s.invalidCount)
-        assertEquals(1, s.distribution[18f])
+        assertEquals(1, s.distribution[16f])
         assertEquals(1, s.distribution[12f])
     }
 

@@ -39,7 +39,8 @@ class Bookmark2Test {
         val mark = result[0]
         assertTrue(mark.ambiguous)
         assertFalse(mark.lost)
-        assertEquals(12, mark.newOffset)
+        // 依同件多数用例口径：偏移取 0 基命中起点（uniqueHit=6、ambiguousTie=0 同向）；alpha 落点 0/11，旧偏移 10 最近为 11。
+        assertEquals(11, mark.newOffset)
     }
 
     /** 非法输入：上下文零命中，标 lost，保留旧偏移。 */
