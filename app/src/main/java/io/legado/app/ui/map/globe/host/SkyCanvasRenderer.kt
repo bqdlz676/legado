@@ -27,7 +27,6 @@ import io.legado.app.ui.map.globe.offline.FallbackDomain
 import io.legado.app.ui.map.globe.render.FrameSnapshot
 import kotlin.math.PI
 import kotlin.math.cos
-import kotlin.math.maxOf
 import kotlin.math.min
 import kotlin.math.sin
 /** 星空三 pass（§八）：pass1 [SkyBackdropRenderer] 离屏位图；pass2 [SkyLineRenderer] 线框；pass3 [SkyStarSpritePainter] sprite 批绘（4 档 atlas 1/3/5/9px）。跟随相机的 2D 投影背景，不做球壳网格；`SKY_PROJECTION_FAR=900` 只是深度常量。 */
@@ -322,7 +321,7 @@ object SkyCanvasRenderer {
         // 子层 1 脉冲集：呼吸环周期对齐 [SkyParams.FIELD_PULSE_MS]，起算基准 pulseStartMs。
         val pulsePaint = Paint(Paint.ANTI_ALIAS_FLAG)
         val breath = 1f + ANOMALY_PULSE_AMPLITUDE *
-            sin((nowMs - anomaly.pulseStartMs) * 2.0 * PI / SkyParams.FIELD_PULSE_MS)
+            sin((nowMs - anomaly.pulseStartMs) * 2.0 * PI / SkyParams.FIELD_PULSE_MS).toFloat()
         anomaly.pulseIds.forEach { bodyId ->
             byBody[bodyId]?.forEach { p ->
                 pulsePaint.style = Paint.Style.STROKE
@@ -354,8 +353,8 @@ object SkyCanvasRenderer {
             trailPaint.style = Paint.Style.FILL
             trailPaint.color = skyArgb(GlobeTokens.textTertiary, ANOMALY_DUST_ALPHA)
             points.forEachIndexed { i, p ->
-                val dx = ANOMALY_DUST_OFFSET_DP * density * sin(i * 1.7)
-                val dy = ANOMALY_DUST_OFFSET_DP * density * cos(i * 1.3)
+                val dx = ANOMALY_DUST_OFFSET_DP * density * sin(i * 1.7).toFloat()
+                val dy = ANOMALY_DUST_OFFSET_DP * density * cos(i * 1.3).toFloat()
                 canvas.drawCircle(p.x + dx, p.y + dy, ANOMALY_DUST_DOT_DP * density, trailPaint)
             }
         }
