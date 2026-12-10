@@ -1,0 +1,10 @@
+app/src/main/java/io/legado/app/assembly/HostBus.kt
+app/src/main/java/io/legado/app/assembly/HostMetricsStore.kt
+app/src/main/java/io/legado/app/assembly/HostPreheat.kt
+app/src/main/java/io/legado/app/assembly/HostSignals.kt
+app/src/main/java/io/legado/app/App.kt
+app/src/main/java/io/legado/app/ui/codex/InkCodexScreen.kt
+app/src/test/java/io/legado/app/assembly/HostBusTest.kt
+app/src/test/java/io/legado/app/assembly/HostMetricsStoreTest.kt
+docs/红点/装配层.md
+docs/交付/装配层.txt

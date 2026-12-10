@@ -36,12 +36,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.assembly.HostEntry
+import io.legado.app.assembly.HostMetricsStore
+import io.legado.app.assembly.HostPreheat
 import io.legado.app.assembly.HostRuntime
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkEmptyState
@@ -71,6 +74,14 @@ fun InkCodexScreen(
     modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
+    // 预热实测口径：这三个数来自落盘的指标文件，不是本次页面内存里的自检结果，
+    // 所以离开再进来仍能看到「这台机器真的跑过多少条」。
+    val context = LocalContext.current
+    var warmExecuted by remember { mutableStateOf(-1) }
+    var warmFailed by remember { mutableStateOf(0) }
+    var warmTotal by remember { mutableStateOf(0) }
+    // 失败明细：取自落加快照，最多展示 20 条；空表时整段不渲染，不占版面。
+    var warmFailures by remember { mutableStateOf<List<HostMetricsStore.FailureRecord>>(emptyList()) }
 
     // 目录条目：HostRuntime.entries() 只返回静态列表引用，不触发类加载；可在主线程读引用。
     var entries by remember { mutableStateOf<List<HostEntry>>(emptyList()) }
@@ -108,6 +119,24 @@ fun InkCodexScreen(
                 reflectVisible = report.reflectVisible
                 instantiable = report.instantiated
                 stoppedEarly = report.stoppedEarly
+                // 预热指标：本进程刚跑过就直接用内存结果；否则读落盘快照。
+                // 两者都没有时保持 -1，界面上按「尚未预热」显示，不留空白。
+                val warmed = HostPreheat.lastReport
+                if (warmed != null) {
+                    warmTotal = warmed.total
+                    warmExecuted = warmed.executed
+                    warmFailed = warmed.failed
+                    // 预热报告只带前 200 条失败，直接复用。
+                    warmFailures = warmed.failures.take(20).map {
+                        HostMetricsStore.FailureRecord(it.pkg, it.stage ?: "", it.reason ?: "")
+                    }
+                } else {
+                    val snap = HostMetricsStore(HostMetricsStore.fileFor(context.filesDir)).load()
+                    warmTotal = snap.total
+                    warmExecuted = snap.executed
+                    warmFailed = snap.failed
+                    warmFailures = snap.failures.take(20)
+                }
             }.onFailure { t ->
                 scanError = t.message?.ifBlank { null } ?: "自检中断，未取得汇总结果"
             }
@@ -162,6 +191,10 @@ fun InkCodexScreen(
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             CodexTitleBar(onBack = onBack)
+            // 失败明细：只列前 20 条，逐条给包名 / 阶段 / 原因原文；零失败时不渲染。
+            if (!scanning && warmFailures.isNotEmpty()) {
+                CodexFailureList(failures = warmFailures)
+            }
             CodexSummaryRow(
                 scanning = scanning,
                 scanned = scanned,
@@ -170,6 +203,9 @@ fun InkCodexScreen(
                 reflectVisible = reflectVisible,
                 instantiable = instantiable,
                 stoppedEarly = stoppedEarly,
+                warmTotal = warmTotal,
+                warmExecuted = warmExecuted,
+                warmFailed = warmFailed,
             )
 
             when {
@@ -264,6 +300,37 @@ private fun CodexTitleBar(onBack: () -> Unit) {
     }
 }
 
+/** 失败明细：包名 / 阶段 / 原因原文三列压成两行文本，最多 20 条，超出提示截断。 */
+@Composable
+private fun CodexFailureList(failures: List<HostMetricsStore.FailureRecord>) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 4.dp),
+    ) {
+        BasicText(
+            text = "失败明细（前 ${failures.size} 条）",
+            style = TextStyle(
+                color = ComponentTokens.textSecondary,
+                fontSize = 12.sp,
+                fontFamily = FontFamily.Serif,
+            ),
+        )
+        failures.forEach { record ->
+            Spacer(Modifier.height(2.dp))
+            // 三个阶段与原因必须原样显示：概括过的错误下次还得重查一遍。
+            BasicText(
+                text = "${record.pkg} ｜ ${record.stage} ｜ ${record.reason}",
+                style = TextStyle(
+                    color = ComponentTokens.textTertiary,
+                    fontSize = 11.sp,
+                    fontFamily = FontFamily.Serif,
+                ),
+            )
+        }
+    }
+}
+
 /** 汇总行：扫描期显进度，完成后显三数；中断附部分汇总提示。 */
 @Composable
 private fun CodexSummaryRow(
@@ -274,6 +341,9 @@ private fun CodexSummaryRow(
     reflectVisible: Int,
     instantiable: Int,
     stoppedEarly: Boolean,
+    warmTotal: Int,
+    warmExecuted: Int,
+    warmFailed: Int,
 ) {
     Column(
         modifier = Modifier
@@ -303,6 +373,24 @@ private fun CodexSummaryRow(
                 text = "自检被提前中断，以上为部分汇总",
                 style = TextStyle(
                     color = ComponentTokens.textTertiary,
+                    fontSize = 12.sp,
+                    fontFamily = FontFamily.Serif,
+                ),
+            )
+        }
+        // 预热实测行：这是「状态机真被执行过」的唯一证据，没有记录时明说尚未预热，
+        // 不显示 0/0 让人误以为跑过但全失败了。
+        if (!scanning) {
+            Spacer(Modifier.height(4.dp))
+            val warmText = if (warmExecuted < 0) {
+                "尚未预热：本次进程还没执行过状态机，可回上一级重启应用触发"
+            } else {
+                "预热实测 已执行 $warmExecuted / $warmTotal · 失败 $warmFailed"
+            }
+            BasicText(
+                text = warmText,
+                style = TextStyle(
+                    color = if (warmFailed > 0) ComponentTokens.textSecondary else ComponentTokens.textTertiary,
                     fontSize = 12.sp,
                     fontFamily = FontFamily.Serif,
                 ),

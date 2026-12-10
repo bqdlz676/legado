@@ -142,6 +142,12 @@ class App : Application() {
             // dup 同名分组 / bulk 全量候选池体积大，留待首查或后台按需加载，不堆进启动路径
             // （对齐数据分层口径：APK 只内置核心小数据，大词典 / 全量库按需下载预缓存）。
             launch { runCatching { io.legado.app.help.person.PersonAssets.loadCore(appCtx) } }
+            // 装配层预热：把目录里 2236 个 host 真跑一遍并落盘（6 小时节流，由 HostPreheat 内部判定）。
+            // 放独立子任务：类反射装配耗时可观，绝不占首屏；整批失败只落 AppLog，不阻启动。
+            launch {
+                runCatching { io.legado.app.assembly.HostPreheat.run(appCtx) }
+                    .onFailure { AppLog.put("装配层预热失败", it) }
+            }
             //初始化封面
             BookCover.toString()
             //清除过期数据
