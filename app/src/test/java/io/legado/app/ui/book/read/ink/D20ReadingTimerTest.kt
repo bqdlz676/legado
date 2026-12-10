@@ -119,7 +119,7 @@ class D20ReadingTimerTest {
         now += MINUTE_MS * 45
         timer.pause()
 
-        assertEquals(45, port.values[D20PrefKeys.TIMER_TODAY_MINUTES] as? Long)
-        assertEquals(45, port.values[D20PrefKeys.TIMER_WEEK_MINUTES] as? Long)
+        assertEquals(45L, port.values[D20PrefKeys.TIMER_TODAY_MINUTES] as? Long)
+        assertEquals(45L, port.values[D20PrefKeys.TIMER_WEEK_MINUTES] as? Long)
     }
 }

@@ -81,7 +81,8 @@ object InkBookSearchCore {
 
     /**
      * 摘要段内查询词命中区间（大小写不敏感、不重叠）；空查询 / 无命中返回空表。
-     * 区间为 `snippet` 字符下标闭区间半开 `IntRange`，供面板文字着色。
+     * 半开区间：`IntRange.first` 为含端起点，`IntRange.last` 为开区间右端（不含该字符），
+     * 与面板 `addStyle(start, end)` 的开右端口径一致，供面板文字着色。
      */
     fun highlightRanges(snippet: String, query: String): List<IntRange> {
         val needle = query.trim()
@@ -91,7 +92,7 @@ object InkBookSearchCore {
         while (from <= snippet.length) {
             val found = snippet.indexOf(needle, from, ignoreCase = true)
             if (found < 0) break
-            result.add(found until found + needle.length)
+            result.add(IntRange(found, found + needle.length))
             from = found + needle.length
         }
         return result

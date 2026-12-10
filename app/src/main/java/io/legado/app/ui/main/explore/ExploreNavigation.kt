@@ -3,6 +3,7 @@ package io.legado.app.ui.main.explore
 import android.content.Context
 import android.content.Intent
 import io.legado.app.ui.book.manage.BookshelfManageActivity
+import io.legado.app.ui.book.read.ink.InkReadActivity
 import io.legado.app.utils.startActivity
 
 /**
@@ -10,6 +11,9 @@ import io.legado.app.utils.startActivity
  *
  * 目录级入口（无具体实体）不带实体 extra；extra 键口径与阅读气泡路由
  * （OpenPerson / OpenPlace / OpenRelation）保持一致，条目级跳转由气泡侧透传。
+ *
+ * 壳层（shell 包）只挂槽位、不持有 Context 拉起；发现页所有行级跳转统一经本对象收口，
+ * 壳槽不向返回栈压入 Activity（D25 返回栈一致口径）。
  */
 internal object ExploreNavigation {
 
@@ -17,8 +21,20 @@ internal object ExploreNavigation {
         when (val target = entry.target ?: return) {
             is ExploreTarget.ActivityTarget -> openActivity(context, target)
             is ExploreTarget.Book -> Unit
-            is ExploreTarget.ShelfManage -> context.startActivity<BookshelfManageActivity>()
+            is ExploreTarget.ShelfManage -> openGroup(context)
         }
+    }
+
+    /** 继续阅读 / 分组内单本 → 阅读页，extra `bookUrl`（与书架 openBook 同口径）。 */
+    fun openBook(context: Context, bookUrl: String) {
+        val intent = Intent(context, InkReadActivity::class.java)
+        intent.putExtra("bookUrl", bookUrl)
+        context.startActivity(intent)
+    }
+
+    /** 分组落点 → 书架管理既有宿主（无 extra）。 */
+    fun openGroup(context: Context) {
+        context.startActivity<BookshelfManageActivity>()
     }
 
     private fun openActivity(context: Context, target: ExploreTarget.ActivityTarget) {

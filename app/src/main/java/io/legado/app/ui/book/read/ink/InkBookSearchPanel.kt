@@ -112,7 +112,7 @@ private fun SearchHitRow(hit: BookSearchHit, onClick: () -> Unit) {
             addStyle(
                 SpanStyle(color = ComponentTokens.textAccent),
                 range.first,
-                range.last + 1,
+                range.last,
             )
         }
     }
