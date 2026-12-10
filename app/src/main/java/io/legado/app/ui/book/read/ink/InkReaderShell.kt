@@ -11,6 +11,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -62,6 +63,11 @@ fun InkReaderShell(
     modifier: Modifier = Modifier,
     chromeSegments: InkChromeSegments = InkChromeSegments(),
     candlelight: CandlelightParams = CandlelightParams.disabled(),
+    /**
+     * 纸面底色（由主题决定）。null = 沿用既有宣纸底 token，行为与改前完全一致；
+     * 只影响壳层背景与引擎 View 的纸面填充，由 [InkReaderBook] 从 `ReaderTheme` 传入。
+     */
+    pageBackground: Long? = null,
     onFallback: (String) -> Unit = {},
     dispatchMode: DispatchMode = DispatchMode.ComposeOverlay,
     state: ReaderShellState = rememberReaderShellState(dispatchMode),
@@ -114,7 +120,9 @@ fun InkReaderShell(
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
-            .background(InkTokens.BG_PAGE),
+            .background(
+                if (pageBackground == null) InkTokens.BG_PAGE else Color(pageBackground),
+            ),
     ) {
         val viewW = maxWidth.value
         val viewH = maxHeight.value

@@ -2,6 +2,7 @@ package io.legado.app.ui.config.sound
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.IntOffset
@@ -140,7 +146,7 @@ private fun SoundEffectModeSheet(
  * 音量滑杆弹层：档位 0–100，拖动即时更新本地可见态，确定后落盘；取消不写偏好。
  */
 @Composable
-private fun SoundEffectVolumeSheet(
+internal fun SoundEffectVolumeSheet(
     visible: Boolean,
     current: Int,
     onConfirm: (Int) -> Unit,
@@ -181,16 +187,57 @@ private fun SoundEffectVolumeSheet(
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(24.dp)
+                    // D4 触达：可视高度仍按规格是 4dp 轨道 + 16dp 拇指，但**手势与语义挂在 48dp 外框上**。
+                    // 原先是 24dp，低于 Material 最小触达 48dp；这里把外框撑到 48dp、子元素靠
+                    // contentAlignment 垂直居中，视觉尺寸一点没变，手指和读屏却拿到了 48dp 的落点。
+                    .height(48.dp)
+                    // D4 无障碍：滑杆是手绘 Box + 只挂了 detectHorizontalDragGestures，
+                    // 读屏下既不可聚焦也念不出当前值，等于「音效音量」这行对无障碍用户不可操作。
+                    // 这里补三件事（纯语义，不改布局、不改绘制）：念出标题与当前百分值、
+                    // 报 0–100 区间、提供 setProgress 让读屏的加减手势能真正改值。
+                    .semantics {
+                        contentDescription = "音效音量"
+                        progressBarRangeInfo = ProgressBarRangeInfo(
+                            current = level.toFloat(),
+                            range = 0f..100f,
+                            steps = 99,
+                        )
+                        setProgress { target ->
+                            val next = target.coerceIn(0f, 100f).toInt()
+                            if (next == level) {
+                                false
+                            } else {
+                                level = next
+                                true
+                            }
+                        }
+                    }
                     .onSizeChanged { trackWidthPx = it.width.toFloat() }
-                    .pointerInput(level) {
-                        detectHorizontalDragGestures { change, dragAmount ->
+                    // 点轨道即跳档：原先只挂了拖动手势，用户点在 80% 处毫无反应（只能拖，不能点），
+                    // 这是音量滑杆最常见的误用点。读屏走上面的 setProgress，触摸走这条。
+                    .pointerInput(Unit) {
+                        detectTapGestures { offset ->
+                            val width = size.width.toFloat()
+                            if (width > 0f) {
+                                level = ((offset.x / width).coerceIn(0f, 1f) * 100).roundToInt()
+                            }
+                        }
+                    }
+                    // 拖动改**绝对定位**：原先用 dragAmount 累加，且 pointerInput(level) 把 level 当 key
+                    // —— 每改变一档就重启手势识别器，拖动过程一顿一顿，长距离拖还会因累加误差偏离手指。
+                    // 改成按手指的绝对 x 折算档位：拇指始终贴住手指，无需重启，也不怕快速甩动。
+                    .pointerInput(Unit) {
+                        detectHorizontalDragGestures { change, _ ->
                             change.consume()
-                            val width = size.width.toFloat().takeIf { it > 0f } ?: return@detectHorizontalDragGestures
-                            val fraction = level / 100f + dragAmount / width
-                            level = (fraction.coerceIn(0f, 1f) * 100).roundToInt()
+                            val width = size.width.toFloat()
+                            if (width > 0f) {
+                                level = ((change.position.x / width).coerceIn(0f, 1f) * 100).roundToInt()
+                            }
                         }
                     },
+                // 垂直居中：原先是默认 TopStart，4dp 轨道与 16dp 拇指顶边对齐 → 拇指中心比轨道中心低 6dp，
+                // 本来就错位；居中后两者中心重合，同一次改动把这个视觉问题一并修掉。
+                contentAlignment = Alignment.CenterStart,
             ) {
                 Box(
                     Modifier
@@ -208,7 +255,13 @@ private fun SoundEffectVolumeSheet(
                 )
                 Box(
                     Modifier
-                        .offset { IntOffset(((level / 100f * trackWidthPx) - thumbHalfPx).roundToInt(), 0) }
+                        // 拇指横向夹在 [半宽, 全宽-半宽] 内：原先 0% 时中心贴 x=0，16dp 拇指有 8dp 溢出轨道左端
+                        // 被裁掉，100% 时右侧同样被裁；夹住后两端都完整可见（与底栏 ProgressTrack 同一口径）。
+                        .offset {
+                            val maxCenter = (trackWidthPx - thumbHalfPx).coerceAtLeast(thumbHalfPx)
+                            val center = (level / 100f * trackWidthPx).coerceIn(thumbHalfPx, maxCenter)
+                            IntOffset((center - thumbHalfPx).roundToInt(), 0)
+                        }
                         .size(16.dp)
                         .clip(RoundedCornerShape(50))
                         .background(ComponentTokens.brandGold),
@@ -219,17 +272,14 @@ private fun SoundEffectVolumeSheet(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,
             ) {
-                InkButton(
-                    text = "取消",
-                    variant = InkButtonVariant.SECONDARY,
-                    onClick = onDismiss,
-                )
+                // 注意：InkButton 有两个重载（主重载 onClick 在第 2 位、尾随 lambda 重载 onClick 在末位），
+                // 参数类型完全相同。若全用命名参数（text=/variant=/onClick=）两个重载同时成立，
+                // 依赖编译器"少用默认值者优先"的细则去裁决——首次进 CI 不该赌这个。
+                // 这里把 onClick 放成**第二个位置实参**：尾随 lambda 重载的第 2 位是 variant(InkButtonVariant)，
+                // 类型不匹配直接出局，只剩主重载，零歧义。
+                InkButton("取消", onDismiss, variant = InkButtonVariant.SECONDARY)
                 Spacer(Modifier.size(8.dp))
-                InkButton(
-                    text = "确定",
-                    variant = InkButtonVariant.PRIMARY,
-                    onClick = { onConfirm(level) },
-                )
+                InkButton("确定", { onConfirm(level) }, variant = InkButtonVariant.PRIMARY)
             }
         }
     }
