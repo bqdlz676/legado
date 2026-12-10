@@ -82,5 +82,6 @@ fun InkReaderBook(
         onCandidateSelect = candidateHandler,
         onFallback = onFallback ?: {},
         modifier = modifier,
+        chromeSegments = controller.chromeSegments,
     )
 }

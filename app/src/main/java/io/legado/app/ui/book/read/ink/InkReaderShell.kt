@@ -58,6 +58,7 @@ fun InkReaderShell(
     onBubbleAction: (Action) -> Unit,
     onCandidateSelect: (BubbleCandidate) -> Unit,
     modifier: Modifier = Modifier,
+    chromeSegments: InkChromeSegments = InkChromeSegments(),
     onFallback: (String) -> Unit = {},
     dispatchMode: DispatchMode = DispatchMode.ComposeOverlay,
     state: ReaderShellState = rememberReaderShellState(dispatchMode),
@@ -126,6 +127,12 @@ fun InkReaderShell(
         InkTextPageSurface(
             host = shellHost,
             pageTick = pageTick,
+        )
+
+        // 1c) 页眉页脚四角对位浮层（patch210 H01/H02/H05）；空白段不落字，不遮翻页手势区。
+        InkChromeOverlay(
+            segments = chromeSegments,
+            modifier = Modifier.fillMaxSize(),
         )
 
         // 2) 手势遮罩层（仅 ComposeOverlay 模式吃点 / 长按；滑动不消费）
