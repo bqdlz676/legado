@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.ShelfParams
 import kotlinx.coroutines.delay
 
@@ -279,7 +280,7 @@ fun ShelfBookCard(
 
 @Composable
 private fun ShelfCardContent(book: ShelfBookUi, modifier: Modifier = Modifier) {
-    Box(modifier = modifier.padding(horizontal = 10.dp, vertical = 12.dp)) {
+    Box(modifier = modifier.padding(horizontal = 10.dp, vertical = ComponentTokens.spaceLg)) {
         Column(
             modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -317,13 +318,13 @@ private fun ShelfCardContent(book: ShelfBookUi, modifier: Modifier = Modifier) {
                         modifier = Modifier
                             .width(ShelfTokens.VLINE_WIDTH_DP.dp)
                             .height(72.dp)
-                            .background(ShelfTokens.colorDivider, RoundedCornerShape(50)),
+                            .background(ShelfTokens.colorDivider, RoundedCornerShape(ComponentTokens.pillRadius)),
                     ) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .fillMaxHeight(book.progress.coerceIn(0f, 1f))
-                                .background(ShelfTokens.textAccent, RoundedCornerShape(50)),
+                                .background(ShelfTokens.textAccent, RoundedCornerShape(ComponentTokens.pillRadius)),
                         )
                     }
                 }
@@ -366,18 +367,18 @@ private fun ShelfCardContent(book: ShelfBookUi, modifier: Modifier = Modifier) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd),
             ) {
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .height(ShelfTokens.BOTTOM_LINE_HEIGHT_DP.dp)
-                        .background(ShelfTokens.colorDivider, RoundedCornerShape(50)),
+                        .background(ShelfTokens.colorDivider, RoundedCornerShape(ComponentTokens.pillRadius)),
                 ) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth(book.progress.coerceIn(0f, 1f))
-                            .background(ShelfTokens.textAccent, RoundedCornerShape(50)),
+                            .background(ShelfTokens.textAccent, RoundedCornerShape(ComponentTokens.pillRadius)),
                     )
                 }
                 BasicText(

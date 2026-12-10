@@ -44,6 +44,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.card.SETTING_TOUCH_TARGET_MIN_DP
 import io.legado.app.ui.components.ComponentPalette
 import io.legado.app.ui.components.ComponentTokens
 
@@ -81,11 +82,11 @@ fun SettingScaffold(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)
-                .padding(horizontal = 8.dp),
+                .padding(horizontal = ComponentTokens.spaceMd),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BackButton(onBack = onBack)
-            Spacer(Modifier.width(4.dp))
+            Spacer(Modifier.width(ComponentTokens.spaceSm))
             BasicText(
                 text = title,
                 style = TextStyle(
@@ -101,7 +102,7 @@ fun SettingScaffold(
             InkSearchField(
                 query = searchQuery,
                 onQueryChange = onSearchQueryChange,
-                modifier = Modifier.padding(top = 4.dp),
+                modifier = Modifier.padding(top = ComponentTokens.spaceSm),
             )
         }
         CompositionLocalProvider(LocalSettingSearchQuery provides searchQuery) {
@@ -113,7 +114,7 @@ fun SettingScaffold(
 /**
  * 设置页搜索入口：foundation 原语自绘，不用 Material TextField / SearchBar。
  * 颜色只取 [ComponentTokens]；放大镜与清除叉为 Canvas 矢量绘制，无硬编码色值、无渐变。
- * 容器高 44dp（≥48dp 点击目标的条目行另算），暖灰面圆角槽，左右 20dp 页边距。
+ * 容器高 48dp（触控热区 ≥48dp），暖灰面圆角槽，左右 20dp 页边距。
  */
 @Composable
 fun InkSearchField(
@@ -125,11 +126,11 @@ fun InkSearchField(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 4.dp)
-            .height(44.dp)
+            .padding(horizontal = 20.dp, vertical = ComponentTokens.spaceSm)
+            .height(SETTING_TOUCH_TARGET_MIN_DP.dp)
             .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
             .background(ComponentTokens.bgSurface)
-            .padding(horizontal = 12.dp),
+            .padding(horizontal = ComponentTokens.spaceLg),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Canvas(Modifier.size(18.dp, 18.dp)) {
@@ -174,11 +175,12 @@ fun InkSearchField(
             },
         )
         if (query.isNotEmpty()) {
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(ComponentTokens.spaceMd))
+            // 清除叉触控热区 48dp：叉形视觉仍为 14dp，热区由外层 48dp 居中容器补足，不放大视觉图标。
             Box(
                 modifier = Modifier
-                    .size(24.dp)
-                    .clip(RoundedCornerShape(50))
+                    .size(SETTING_TOUCH_TARGET_MIN_DP.dp)
+                    .clip(RoundedCornerShape(ComponentTokens.pillRadius))
                     .pointerInput(Unit) { detectTapGestures { onQueryChange("") } },
                 contentAlignment = Alignment.Center,
             ) {
@@ -245,7 +247,7 @@ fun GroupHeader(text: String, modifier: Modifier = Modifier) {
         text = text,
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 8.dp),
+            .padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = ComponentTokens.spaceMd),
         style = TextStyle(
             color = ComponentTokens.stoneBlue,
             fontSize = 14.sp,
@@ -270,7 +272,7 @@ fun SettingRowShell(
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .then(gesture.modifier)
-            .padding(horizontal = 20.dp, vertical = 12.dp)
+            .padding(horizontal = 20.dp, vertical = ComponentTokens.spaceLg)
             .alpha(if (enabled) 1f else ComponentTokens.disabledAlpha),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -294,7 +296,7 @@ fun RowTitleBlock(
     danger: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.padding(end = 12.dp)) {
+    Column(modifier = modifier.padding(end = ComponentTokens.spaceLg)) {
         BasicText(
             text = title,
             style = TextStyle(
@@ -323,7 +325,7 @@ fun ColorSwatchBlock(color: Int) {
     Box(
         Modifier
             .size(24.dp)
-            .clip(RoundedCornerShape(50))
+            .clip(RoundedCornerShape(ComponentTokens.pillRadius))
             .background(Color(color)),
     )
 }
@@ -341,7 +343,7 @@ fun RowValueText(text: String?, arrow: Boolean = true) {
                     fontFamily = FontFamily.SansSerif,
                 ),
             )
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(ComponentTokens.spaceMd))
         }
         if (arrow) {
             Canvas(Modifier.size(16.dp, 16.dp)) {
@@ -389,7 +391,7 @@ fun InkSwitch(
     Box(
         modifier = modifier
             .size(46.dp, 28.dp)
-            .clip(RoundedCornerShape(50))
+            .clip(RoundedCornerShape(ComponentTokens.pillRadius))
             .background(trackColor)
             .pointerInput(enabled) {
                 detectTapGestures { if (enabled) onCheckedChange(!checked) }
@@ -401,7 +403,7 @@ fun InkSwitch(
             modifier = Modifier
                 .padding(start = thumbX)
                 .size(20.dp)
-                .clip(RoundedCornerShape(50))
+                .clip(RoundedCornerShape(ComponentTokens.pillRadius))
                 .background(if (checked) ComponentTokens.bgPage else ComponentTokens.bgSurface),
         )
     }
