@@ -28,7 +28,7 @@ class InkImageGalleryTest {
     fun `打开图集 越界序号夹取到末张`() {
         val state = InkImageGalleryState(refs(3), initialIndex = 99)
         assertTrue(state.visible)
-        assertEquals(2, state.index)
+        assertEquals(2, state.position)
         assertEquals("img-2.png", state.current?.src)
     }
 
@@ -36,11 +36,11 @@ class InkImageGalleryTest {
     fun `末张翻下一张返回 false 序号不变 首张翻上一张返回 false`() {
         val state = InkImageGalleryState(refs(3), initialIndex = 2)
         assertFalse(state.next())
-        assertEquals(2, state.index)
+        assertEquals(2, state.position)
 
-        state.index = 0
+        state.open(refs(3), 0)
         assertFalse(state.prev())
-        assertEquals(0, state.index)
+        assertEquals(0, state.position)
     }
 
     @Test
@@ -48,11 +48,11 @@ class InkImageGalleryTest {
         val state = InkImageGalleryState(refs(3), initialIndex = 0)
         state.zoomTo(2.5f)
         assertTrue(state.next())
-        assertEquals(1, state.index)
+        assertEquals(1, state.position)
         assertEquals(1f, state.scale, 0f)
 
         assertTrue(state.prev())
-        assertEquals(0, state.index)
+        assertEquals(0, state.position)
     }
 
     @Test
@@ -61,7 +61,7 @@ class InkImageGalleryTest {
         state.close()
         assertFalse(state.visible)
         assertEquals(0, state.refs.size)
-        assertEquals(0, state.index)
+        assertEquals(0, state.position)
         assertNull(state.current)
     }
 

@@ -60,6 +60,9 @@ class InkImageGalleryState(
     var scale by mutableStateOf(1f)
         private set
 
+    /** 当前展示序号（只读视图；改写仍走 [open] / [next] / [prev]）。 */
+    val position: Int get() = index
+
     /** 当前条目；空图集 / 越界返回 `null`。 */
     val current: InkImageRef? get() = refs.getOrNull(index)
 
