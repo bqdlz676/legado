@@ -1,5 +1,0 @@
-汇编仓库: modood/Administrative-divisions-of-China (GitHub)
-汇编许可: WTFPL (Do What The Fuck You Want To Public License)，零 copyleft。
-底层数据: 中华人民共和国民政部 / 国家统计局 行政区划与城乡划分代码（政府公开信息）。
-快照文件: provinces.json / cities.json / areas.json / streets.json。
-缺口: 未含港澳台省级单元；无村级（社区/村）名录；不含坐标。

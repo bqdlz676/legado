@@ -1,7 +1,0 @@
-adminCode	name	lat	lng	level	source	parentName	provinceName	geonameId	featureCode	secondSource	distanceKm
-130104	桥西区	38.016670	114.450000	county	geonames-cn;nga-gns		河北省	6586365	ROUND1-2SRC	gns#1305	0.860
-222401	延吉市	42.888250	129.502410	county	geonames-cn;nga-gns	延边朝鲜族自治州	吉林省	2033467	ROUND1-2SRC	gns#932	0.001
-230803007	西林街道	47.476060	129.303690	street	geonames-cn;nga-gns		黑龙江省	2033829	ROUND1-2SRC	gns#2021	0.001
-370614001	登州街道	37.808220	120.759080	street	geonames-cn;nga-gns		山东省	1812988	ROUND1-2SRC	gns#1704	0.000
-450202001	城中街道	24.314660	109.410600	street	geonames-cn;nga-gns		广西壮族自治区	12276244	ROUND1-2SRC	gns#607	0.222
-513401	西昌市	27.896420	102.263410	county	geonames-cn;nga-gns	凉山彝族自治州	四川省	1789647	ROUND1-2SRC	gns#2019	0.001

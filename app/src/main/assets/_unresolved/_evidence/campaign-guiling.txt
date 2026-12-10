@@ -1,9 +1,0 @@
-# 重试回执：campaign-guiling
-# 域：campaign　对象：桂陵
-# lastTryUtc：2026-12-03T12:52:07+00:00
-# 判定结果：SOURCE-DEAD
-# 策略：weekly: 周更 CI 自动重试；连续三轮仍缺转人工核源
-# 候选：wikisource-zh　https://zh.wikisource.org/
-#   HTTP 0　类别：dead　异常：dead: 超时/TLS 握手失败 URLError: <urlopen error _ssl.c:993: The handshake operation timed out>
-
-(无可取回正文片段；请按源名/URL 人工复核)

@@ -1,3 +1,0 @@
-# 世界势力层未解源表：内战派系/个人集团等非建制武装；三样口径齐全，待内战/军阀层补录。
-# id	subject	missingFields	triedSources	nextSources	retryPolicy	note
-world-faction-battle-actium-antony-faction	安东尼（后三头）罗马内战派系	归类：CIVIL-FACTION —— 罗马内战派系：side「安东尼/埃及」中托勒密埃及已归 egypt_ptolemaic；安东尼所率罗马后三头集团属内战派系，非建制政权，待内战/军阀层登记。	world-faction-table|-|未命中建制政权底表;campaign-sides|-|战役 sides 原档未改	civil-war-faction-layer|-|pending;warlord-layer|-|pending	weekly: 周更 CI 自动重试；连续三轮仍缺转人工核源	亚克兴海战：派系武装与埃及联军混编，本表只落建制政权一侧，派系残余在此挂账。

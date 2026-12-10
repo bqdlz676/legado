@@ -1,8 +1,0 @@
-b95bbc9eed1e299a4eb67b87482b5f26010f04e537d81b6d6d626a0927b87724  app/src/main/assets/map/world/world_name_zh.tsv
-d77aa13ebbd89743d26512431b9e1f52a8c7a40625b169db85c00702ec6ff2f5  app/src/main/assets/map/world/world_city.tsv
-f9d620f1a503384a57ddffde0cdc43930cf5aa98125e596931e903e028c4ef7d  app/src/main/assets/map/world/world_admin1.tsv
-c714df395aab0d892f5032abd45a5825a46b8df2e1c887ed8c625175d86f5687  app/src/main/assets/map/world/world_country.tsv
-6ebd20df1d4ec9a934425adb8b7ab19ddddf615e052da3d3280d71723dcfd0b0  app/src/main/assets/map/world/world_unresolved.tsv
-0f24224e84fb5d3597a30b6cef4f54169685c859d4e062c74990554f134ed94b  app/src/main/assets/map/world/_index.json
-311ded72985b4fadff9f39a09d59d4df95b4336947a5c25a7b83573c034bfd6f  app/src/main/assets/_unresolved/world.tsv
-46a0193546119b9d79b7091ac47b6e2851a425a2ad7c5a79f05c2d3cb8d5fef5  app/src/main/assets/_unresolved/_retired.tsv

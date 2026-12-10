@@ -1,5 +1,0 @@
-{
-  "baseline": "b5dd533fda5d0f886b876e08df9fa0da67278433",
-  "note": "g75 判 baseline..HEAD 之后的提交。2026-12-01 夜第三次前移：基线前含七笔已推送、内容逐笔核对正当但声明域写窄的提交（94c75444 test(androidTest) 实动 8 个 androidTest 路径、282119ca test(core-test) 实动 core-test-baseline.json、b4fd3496/36ed5dd5/b15a48cb docs(core) 实动三份 core 契约 KDoc、7f5c33c1 test(globe) 实动 GlobePickContract.kt 可见性、1c6b935d test(门禁) 实动两个 check-*.py 夹具），连同更早三次污染（d42514c/15f9917/17b8c5c7/62bf5168），全部在 docs/台账-三件缺项.md G-13 留痕；不回滚已推送历史、不强推，之后新提交照判。",
-  "updated": "2026-12-01"
-}

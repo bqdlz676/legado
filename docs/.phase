@@ -1,4 +1,0 @@
-S
-# 段位开关（python3 data_scripts/check-phase.py；2026-12-05 用户令：只有一条线）
-# S = 单线模式（现行）｜A/C/B = 旧三段，仅回源，不再作派单依据
-# 单线细则见 docs/机制-单线模式.md；并发档 0 见 docs/并发档位.md

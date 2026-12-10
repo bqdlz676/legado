@@ -1,9 +1,0 @@
-# 重试回执：astro-mem-yi-翼宿十四
-# 域：astro　对象：Hya（无锚点）
-# lastTryUtc：2026-12-03T12:57:12+00:00
-# 判定结果：SOURCE-DEAD
-# 策略：weekly: 周更 CI 自动重试；连续三轮仍缺转人工核源
-# 候选：schlyter-catalog　https://www.ian.org/
-#   HTTP 0　类别：dead　异常：dead: 连接被拒/代理隧道失败 URLError: <urlopen error Tunnel connection failed: 502 Bad Gateway>
-
-(无可取回正文片段；请按源名/URL 人工复核)

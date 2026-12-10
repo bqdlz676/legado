@@ -1,3 +1,0 @@
-75a45b121ea92a7d96280e239fbde1f7e5c2bd8ccd039d71d926236da72cbf3a  app/src/main/assets/people/person_alias.tsv
-c1e3fa446e24967fd3d150dd1846de2beea89470b49efdcbcee2f7b518e054eb  app/src/main/assets/people/_alias_index.json
-358b248388e1cc7a2d40987449a33bd1a51bce794d911b434e639708e937287f  app/src/main/assets/_unresolved/_people_alias.tsv

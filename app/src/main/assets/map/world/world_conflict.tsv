@@ -1,9 +1,0 @@
-#id	country	name	lon	lat	bbox_min_lon	bbox_min_lat	bbox_max_lon	bbox_max_lat	reason	source
-12196125	GB	Dhekelia	33.73379	34.98431	-13.69131	49.90961	1.77117	60.84789	坐标落框外>1°	geonames:zip:GB
-257080	GR	Megísti	29.59361	36.14889	19.62647	34.81501	28.23976	41.75048	坐标落框外>1°	geonames:zip:GR
-7303499	MH	Enewetak Atoll	162.25000	11.50000	165.28224	4.57380	172.02980	14.61050	坐标落框外>1°	geonames:admin1CodesASCII
-7303515	MH	Ujelang	160.91667	9.81667	165.28224	4.57380	172.02980	14.61050	坐标落框外>1°	geonames:admin1CodesASCII
-7306511	MH	Enewetak	162.33733	11.34735	165.28224	4.57380	172.02980	14.61050	坐标落框外>1°	geonames:zip:MH
-6690917	TF	Terre-Adélie	138.99130	-59.99856	39.72828	-49.72161	77.58522	-11.55063	坐标落框外>1°	geonames:admin1CodesASCII
-11496092	VN	Hoàng Sa	112.72541	16.66657	102.11866	8.56558	109.47242	23.36628	坐标落框外>1°	geonames:zip:VN
-12166277	VN	Hoàng Sa	112.33873	16.83517	102.11866	8.56558	109.47242	23.36628	坐标落框外>1°	geonames:zip:VN

@@ -1,4 +1,0 @@
-# civ_unresolved.tsv —— 世界文明年表未解条目清单
-# 口径：起始年不可考或分期有争议的条目不硬编年，登记本表待核；# 开头为注释行，不计入清单条数。
-# 数据列：kind	anchor	reason	source	confidence
-dynasty	east_asia-xia	王朝分期学界有两说，本表取通行口径并降 confidence	传统纪年公版	medium

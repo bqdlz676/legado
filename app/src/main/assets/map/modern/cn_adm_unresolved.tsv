@@ -1,8 +1,0 @@
-# code	name	level	reason	source	confidence
-71	台湾省	province	shard缺层级	shard	low
-81	香港特别行政区	province	shard缺层级	shard	low
-82	澳门特别行政区	province	shard缺层级	shard	low
-15	内蒙古自治区	province	坐标越界	shard	low
-1506	鄂尔多斯市	city	坐标越界	shard	low
-150724	鄂温克族自治旗	county	坐标越界	shard	low
-150824	乌拉特中旗	county	坐标越界	shard	low

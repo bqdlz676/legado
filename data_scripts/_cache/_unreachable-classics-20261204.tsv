@@ -1,3 +1,0 @@
-title	category	status	probeUrls	nextCondition
-琴操	琴	源不可达	Kanripo 目录 https://github.com/kanripo/KR-Catalog （无著录条目）; ctext https://ctext.org/ （Cloudflare 验证页，站点条款禁止抓取，未绕过）; zh.wikisource.org （本轮连接不可达 000）	机构订阅 ctext JSON API 后取录；或入本地四库/汉魏丛书电子版；或 Kanripo 转录发布对应仓库后按本器 REACHABLE_BOOKS 同口径拉取。
-樂府雜錄	琴	源不可达	Kanripo 目录 https://github.com/kanripo/KR-Catalog （著录 KR3h0080，对应 GitHub 仓库尚未发布，ls-remote 返回 Repository not found）; ctext https://ctext.org/ （Cloudflare 验证页，站点条款禁止抓取，未绕过）; zh.wikisource.org （本轮连接不可达 000）	Kanripo KR3h0080 仓库发布后按本器同口径拉取；或机构订阅 ctext JSON API；或入本地四部丛刊/四库辑本后逐字核对。

@@ -1,6 +1,0 @@
-4e08eeb096785bab926c05fe8f319b4ed7d50ffce9607c87aecdc4f3b38d832a  app/src/main/assets/map/world/world_city.tsv
-d350f51e4205bcf00958da524c65247ab30d7fb3480e3237f34b7650afd2254c  app/src/main/assets/map/world/world_admin1.tsv
-bab909e45ab2d3c3aedb09b051e2170a341eeaca773c9c207202f15edb1e6e98  app/src/main/assets/map/world/world_country.tsv
-73d14ec9e364006e34aaa9da3a60466c42702fdfe8c9e5d6f5a0a2676b32ca81  app/src/main/assets/map/world/world_unresolved.tsv
-974799df00d72403178b4a481ccfdc944e88ec56c026535c57b3f27cb9d036d3  app/src/main/assets/_unresolved/world.tsv
-d56491ab20a9209e8817c84ffc1ece33b1869a46512c24b3e2e336b6e0039a17  app/src/main/assets/_unresolved/_retired.tsv

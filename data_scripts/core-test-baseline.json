@@ -1,6 +1,0 @@
-{
-  "module": "core",
-  "test_total_baseline": 10426,
-  "measured_at": "2026-12-05",
-  "note": "core 模块单测条数基线，本文件是唯一权威来源：脚本读取本文件，不在脚本常量、台账或 CI 注释里另抄一份数字。起点 157 条为 2026-11-30 对 core/src/test 全部 *.kt 的 @Test 注解 grep 实测（17 个测试文件）；同日 D20 排班引擎入库 39 条（core/schedule/ 三个测试文件：Contract 10 / Reducer 12 / Engine 17），并经 CI run 46445401879 真跑全绿（日志「core 测试总条数=196 基线=157 failures=0 errors=0 skipped=0 XML=20」）后调至 196，本次调整与「196 已跑绿」是同一事实链，非提前抬高。更新规则：新增测试跑绿后，在同一提交内把本数改为新实测条数；有意合并/删除测试并经评审后才可下调，禁止把基线设成 1 之类低阈值绕过下限闸。脚本口径：total < 基线 → FAIL 并打印差值；total > 基线 → 仅打 notice 提示登记，不强红（与 Aggregate 4571 口径一致）。2026-11-30 D20 测试返工（Q-756 验收 D-1/O-1）：core/schedule/ 引擎层新增 3 条边界用例（闰年跨平年 2 条 + 同年跨月 Interval(7) 1 条），Contract 层 1 条恒真空转用例改写为真触达边界用例（条数不变），本切片口径 196→199，本数随本切片提交落 199。本次增量来自 ClockPort / EntityProvider 端口补测：core/port/ClockPortTest 3 条 + core/provider/EntityProviderTest 5 条，core 总数 199→208，本数随本单提交落 208；编译与单测真值待云端 CI，非提前抬高。2026-12-05 合流点 wip/a2fix-join 修完编译红后 core 单测全量跑绿（run 47574162097 / 47577585671 / 47580281227 / 47582764272 连续四轮 core 均「总条数=10426 failures=0 errors=0 skipped=0 XML=847」），据更新规则同提交把基线 208→10426，堵住「测试大量被删仍 >208 不红」的漏测缺口。"
-}

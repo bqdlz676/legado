@@ -1,4 +1,0 @@
-GeoNames data — CC BY 4.0 (https://www.geonames.org/).
-本快照仅 admin1CodesASCII.txt 完整落地；CN.zip / cities5000.zip / admin2Codes.txt
-受代理 2MB 下载上限截断，未纳入本段坐标索引，待网络放宽后重落。
-署名要求：二次分发须保留 "© GeoNames" 出处标注。

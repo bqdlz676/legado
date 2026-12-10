@@ -1,3 +1,0 @@
-# cpc 域未解台账（collect-unresolved.py --sync-ledger 对账生成；统一 schema 见 README.md）
-# 2026-12-05 补录批次：1950—2021 共 72 个缺口年事件已三锚齐入主表 events.json，原 yeargap 行退役留痕至 _retired/part-003.tsv；本表现无数据行。
-id	domain	subject	missingFields	triedSources	nextSources	retryPolicy	attempts	lastAttemptUtc	status	note

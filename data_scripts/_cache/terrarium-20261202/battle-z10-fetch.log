@@ -1,8 +1,0 @@
-battle-z10: 战役 154 / 落盘 1386 / pending 0 / 缺陷片 59 / 坏点像素 0 / 明文 79085266 B
-IDEMPOTENT 离线重建第一次 sha256: 7e1deeafae0f9be185eeb4dd5a95ed86132767195fd14c9615f40f0ed0e847d5
-IDEMPOTENT 离线重建第二次 sha256: 7e1deeafae0f9be185eeb4dd5a95ed86132767195fd14c9615f40f0ed0e847d5
-IDEMPOTENT 抽样 z10 actium/570_391 联网重取 sha 一致
-IDEMPOTENT 抽样 z10 longwan/849_415 联网重取 sha 一致
-IDEMPOTENT 抽样 z9 zhuxianzhen/418_203 联网重取 sha 一致
-IDEMPOTENT 资产/快照 sha 不一致片数: 0
-TERRAIN-BATTLE-Z10: IDEMPOTENCE OK

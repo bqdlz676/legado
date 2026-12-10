@@ -1,7 +1,0 @@
-── check-only：仅核对清单与只读闸门，不执行生成脚本
-SRC  双侧取值：清单 app/src/main/assets/data_manifest.json 的 entries 表（path 列，1611 条）；磁盘实况 app/src/main/assets/ 递归遍历（1611 件）
-DATA-MANIFEST: OK（文件 1611 / 行 10047118 / 不一致 0）
-── [闸门 1] 未解条目完整性（check-unresolved-completeness）
-UNRESOLVED-COMPLETENESS: PASS（条目 73580 / 三样缺 0 / 孤儿域 0）
-  ✓ 未解条目完整性（check-unresolved-completeness） 通过
-REFRESH: DONE（步骤 1 / 失败 0）

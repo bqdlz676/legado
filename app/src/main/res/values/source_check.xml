@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="show_source_check_status">显示检验状态</string>
-    <string name="source_check_needed">需要检验</string>
-    <string name="source_check_passed">检验成功</string>
-    <string name="source_check_failed">检验失败</string>
-    <string name="source_check_uncheckable">无法校验</string>
-</resources>

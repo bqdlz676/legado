@@ -1,4 +1,0 @@
-code	name	level	parent_code	issue	triedSources	nextSources	retryPolicy	note
-71	台湾省	province		MISSING-UNIT	geonames-cn:0;nga-gns-derived:0	nga-gns-direct-mirror;domestic-pca-latlng-table;amap-tianditu-api(verify-only,not-packaged);gazetteer-gazette	快照刷新后重跑 prep+build；GNS 直连镜像恢复后补接；无权威命中前保持 null，禁止上级质心/邻近点冒充	快照未含港澳台省级单元（无官方代码），待 R4 补权威名录
-81	香港特别行政区	province		MISSING-UNIT	geonames-cn:0;nga-gns-derived:0	nga-gns-direct-mirror;domestic-pca-latlng-table;amap-tianditu-api(verify-only,not-packaged);gazetteer-gazette	快照刷新后重跑 prep+build；GNS 直连镜像恢复后补接；无权威命中前保持 null，禁止上级质心/邻近点冒充	快照未含港澳台省级单元（无官方代码），待 R4 补权威名录
-82	澳门特别行政区	province		MISSING-UNIT	geonames-cn:0;nga-gns-derived:0	nga-gns-direct-mirror;domestic-pca-latlng-table;amap-tianditu-api(verify-only,not-packaged);gazetteer-gazette	快照刷新后重跑 prep+build；GNS 直连镜像恢复后补接；无权威命中前保持 null，禁止上级质心/邻近点冒充	快照未含港澳台省级单元（无官方代码），待 R4 补权威名录

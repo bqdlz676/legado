@@ -1,3 +1,0 @@
-# civ 域未解台账（collect-unresolved.py --sync-ledger 对账生成；统一 schema 见 README.md）
-id	domain	subject	missingFields	triedSources	nextSources	retryPolicy	attempts	lastAttemptUtc	status	note
-civ-dynasty-east_asia-xia	civ	east_asia-xia	王朝分期学界有两说，本表取通行口径并降 confidence	local-derived|-传统纪年公版	chronology-public-source|-|pending;scholar-dispute-crosscheck|-|pending	weekly: 周更 CI 自动重试；连续三轮仍缺转人工核源	0		NEW	dynasty；medium

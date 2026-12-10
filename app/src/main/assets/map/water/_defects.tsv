@@ -1,6 +1,0 @@
-source_file	feature_index	phenomenon
-data_scripts/_cache/ne_10m_coastline.geojson	171	拼接退化长段：框外顶点占比 91.6%
-data_scripts/_cache/ne_10m_coastline.geojson	277	顶点越出大陆外围框 [73,3.5,135.5,54.9]，边界误配段
-data_scripts/_cache/ne_10m_coastline.geojson	278	顶点越出大陆外围框 [73,3.5,135.5,54.9]，边界误配段
-data_scripts/_cache/ne_10m_coastline.geojson	1688	贴边存疑：距掩码边界 0.0379°，超邻近阈值未入选
-data_scripts/_cache/ne_10m_coastline.geojson	3402	拼接退化长段：框外顶点占比 90.5%
