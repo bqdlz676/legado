@@ -40,7 +40,6 @@ class WaveblankHost {
 
     /** 事件入口。 */
     fun dispatch(event: WaveblankEvent): WaveblankFace {
-        stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
             is WaveblankEvent.Audit -> onAudit(event.wavelength, event.amplitude, event.pageWidth, event.nowMs)
             WaveblankEvent.Reset -> onReset()
@@ -49,6 +48,7 @@ class WaveblankHost {
 
     /** 一次空态审查，装配对应面孔。 */
     fun audit(wavelength: Int, amplitude: Int, pageWidth: Int, nowMs: Long): WaveblankFace {
+        stats = stats.copy(eventTotal = stats.eventTotal + 1)
         if (nowMs < 0L) {
             return markInvalid("negative-time", "audit time is negative")
         }
@@ -160,6 +160,7 @@ class WaveblankHost {
         reason = ""
         lastMark = WaveblankMark.PLAIN
         lastHint = ""
+        stats = WaveblankStats.Empty
         return state
     }
 

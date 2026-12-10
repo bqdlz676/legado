@@ -107,8 +107,7 @@ class StepHost {
     fun describe(result: StepResult): String {
         if (result.tier == StepTier.INVALID) return result.reason
         val tier = result.tier
-        val upper = if (tier.upperBoundM.isInfinite()) "∞" else tier.upperBoundM.toString()
-        return StepSpec.RANGE_DESC_TEMPLATE.format(tier.label, tier.lowerBoundM, upper)
+        return StepSpec.RANGE_DESC_TEMPLATE.format(tier.label, tier.lowerBoundM, tier.upperBoundM)
     }
 
     /**

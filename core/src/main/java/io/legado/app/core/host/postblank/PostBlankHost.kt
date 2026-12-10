@@ -54,7 +54,7 @@ object PostBlankHost {
         val finiteCoordCount = stops.count { it.x.isFinite() && it.y.isFinite() }
         val finiteMiles = stops.filter { it.miles.isFinite() }
         val finiteMilesCount = finiteMiles.size
-        val total = finiteMiles.sumOf { it.miles }
+        val total = if (stops.size <= 1) 0.0 else finiteMiles.sumOf { it.miles }
         val avg = if (finiteMilesCount > 0) total / finiteMilesCount else 0.0
         val maxMiles = finiteMiles.map { it.miles }.maxOrNull() ?: 0.0
         return BlankOutcome(

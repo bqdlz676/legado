@@ -32,14 +32,14 @@ data class ScribbleundoStats(
     }
 
     /** 冻结一帧只读上报；键名固定，观测层与测试按名取值。 */
-    fun snapshot(): Map<String, Long> = mapOf(
-        "pushes" to pushes,
-        "undos" to undos,
-        "redos" to redos,
-        "noUndo" to noUndo,
-        "noRedo" to noRedo,
-        "invalid" to invalid,
-        "degraded" to degraded,
+    fun snapshot(): Map<String, Int> = mapOf(
+        "pushes" to pushes.toInt(),
+        "undos" to undos.toInt(),
+        "redos" to redos.toInt(),
+        "noUndo" to noUndo.toInt(),
+        "noRedo" to noRedo.toInt(),
+        "invalid" to invalid.toInt(),
+        "degraded" to degraded.toInt(),
     )
 }
 

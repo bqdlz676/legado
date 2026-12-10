@@ -31,9 +31,9 @@ class BackupSyncHost {
     var phase: SyncPhase = SyncPhase.IDLE
         private set
 
-    /** Degraded 标记：本包出现过 skip 或钳制即为 true。 */
+    /** Degraded 标记：本包出现过钳制即为 true；同号同指纹跳过不视为降级。 */
     val degraded: Boolean
-        get() = stats.skippedCount > 0 || stats.clampedCount > 0
+        get() = stats.clampedCount > 0
 
     /** Failed 携带的原因；常规态为 null。 */
     var reason: String? = null

@@ -83,8 +83,11 @@ object NodeLinker {
 
         for ((id, rec) in byId) {
             if (rec.name.isBlank()) invalidIds.add(id)
+            val parentKnown = rec.parentId != null && byId.containsKey(rec.parentId)
             if (reachesSelf(id, byId)) {
                 cyclicIds.add(id)
+                parentOf[id] = null
+            } else if (!parentKnown) {
                 parentOf[id] = null
             } else {
                 parentOf[id] = rec.parentId

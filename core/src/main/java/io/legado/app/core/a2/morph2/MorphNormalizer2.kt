@@ -80,7 +80,7 @@ object MorphNormalizer2 {
         val out = StringBuilder()
         var collapsed = false
         for (ch in input) {
-            if (out.isNotEmpty() && out[out.length - 1] == ch) {
+            if (out.isNotEmpty() && out[out.length - 1] == ch && isCjk(ch)) {
                 collapsed = true
                 continue
             }
