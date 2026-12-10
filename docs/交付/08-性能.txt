@@ -13,3 +13,10 @@ app/src/main/java/io/legado/app/ui/perf/FrameBudgetLedger.kt
 app/src/main/java/io/legado/app/ui/perf/AppStartupTrace.kt
 app/src/main/java/io/legado/app/ui/perf/MemoryProbe.kt
 app/src/test/java/io/legado/app/ui/perf/PerfBudgetContractTest.kt
+docs/性能/帧预算-回放.md
+docs/性能/帧预算-发现页.md
+docs/性能/优化台账.md
+docs/性能/观感零变证明.md
+docs/性能/边界三例.md
+docs/性能/复测记录.md
+docs/红点/perf.md
