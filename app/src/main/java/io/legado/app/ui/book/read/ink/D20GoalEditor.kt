@@ -16,9 +16,13 @@ data class GoalDraft(
      * 上限：每日 24×60 分钟、每周 7 天，越界夹到上限而非报错。
      */
     fun validate(): ReadingGoals? {
-        val daily = dailyMinutesText.trim().toIntOrNull()?.coerceIn(0, MAX_DAILY_MINUTES) ?: return null
-        val weekly = weeklyDaysText.trim().toIntOrNull()?.coerceIn(0, MAX_WEEKLY_DAYS) ?: return null
-        return ReadingGoals(dailyMinutes = daily, weeklyDays = weekly)
+        val daily = dailyMinutesText.trim().toIntOrNull() ?: return null
+        val weekly = weeklyDaysText.trim().toIntOrNull() ?: return null
+        if (daily < 0 || weekly < 0) return null
+        return ReadingGoals(
+            dailyMinutes = daily.coerceIn(0, MAX_DAILY_MINUTES),
+            weeklyDays = weekly.coerceIn(0, MAX_WEEKLY_DAYS),
+        )
     }
 
     companion object {

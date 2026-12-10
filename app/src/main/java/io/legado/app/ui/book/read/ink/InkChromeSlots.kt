@@ -61,12 +61,12 @@ object FooterMode {
 object InkChrome {
 
     /**
-     * 取槽位最终模板串：自定义模板优先，缺省回落到旧类型编号对应的保留件模板。
-     * 对齐 ReadTipConfig.effectiveTemplate（ReadTipConfig.kt:107-108）。
+     * 取槽位最终模板串：自定义模板非 null 即原样采用；仅 `null`（缺省）才回落到
+     * 旧类型编号对应的保留件模板。对齐 ReadTipConfig.effectiveTemplate（ReadTipConfig.kt:107-108）：
+     * 空串 / 纯空白模板不视为缺省，按原文保留。
      */
     fun templateFor(binding: ChromeBinding): String =
-        binding.customTemplate?.takeIf { it.isNotEmpty() }
-            ?: ReaderInfoTemplate.fromLegacy(binding.legacyType)
+        binding.customTemplate ?: ReaderInfoTemplate.fromLegacy(binding.legacyType)
 
     /**
      * 页眉可见性。
