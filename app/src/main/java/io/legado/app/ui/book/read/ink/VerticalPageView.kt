@@ -12,6 +12,7 @@ import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.Choreographer
 import android.view.View
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import io.legado.app.ui.book.read.vertical.CharCell
 import io.legado.app.ui.book.read.vertical.VerticalPage
@@ -79,6 +80,50 @@ class VerticalPageView @JvmOverloads constructor(
         typeface = effectiveTypeface
         color = InkTokens.TEXT_PRIMARY.toArgb()
     }
+
+    /**
+     * 纸面底色（ARGB）。由主题决定：`ReaderTheme.backgroundArgb` 经 `InkReaderBook` 写入，
+     * 缺省仍是既有宣纸底 —— 不写就与改前完全一致。
+     */
+    var paperArgb: Int = InkTokens.BG_PAGE.toArgb()
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
+
+    /** 正文墨色（ARGB）。暗色 / 纯黑主题要换亮墨，否则黑底黑字。 */
+    var inkArgb: Int = InkTokens.TEXT_PRIMARY.toArgb()
+        set(value) {
+            if (field == value) return
+            field = value
+            textPaint.color = value
+            invalidate()
+        }
+
+    /**
+     * 本 View 自绘烛光是否开启。**缺省 false**：烛光已由 Compose 层 [CandlelightOverlay] 接管
+     * （可调、可存、按主题门禁），此处若仍画一遍就是双份暖光 + 双份暗角。
+     * 保留自绘实现是为了「Compose 叠层未挂载」的兜底路径。
+     *
+     * **为什么 setter 收回 `internal`**（第 8 波 D60）：`drawCandlelight` 是基线遗留实现，
+     * 它**不读三参数、不接主题门禁**，画的是写死强度。只要外部有人把这个标志置真，
+     * 整条门禁链（主题 → 参数 → 计划 → 叠层早退）就被旁路，暗色档也会被盖上一层金。
+     * 当前仓内除本文件外**没有第二处赋值**，故把写入口收回内部：外部只能读、不能开。
+     * 将来若真要用兜底路径，必须同时让自绘吃与叠层同源的参数与门禁，再放开这个 setter。
+     *
+     * **第 12 波 D86 复核（`兜底自绘去留.md`）**：全桶 `src/` 检索确认**零赋值点**，
+     * 即这条兜底在本仓内**永不可达**。之所以没有就地删掉：删它要动 24 行 + 4 个 import +
+     * 专属 `paperPaint`，而本线不编译、看不到基线全貌（是否存在跳过 `InkReaderShell` 直挂
+     * 本 View 的宿主未核实）。处置登记在 `未闭合并原因.md` #20：要么总控拍板删，要么按
+     * 「参数 / 门禁 / 几何」三项补齐后启用 —— **不允许**在补齐前悄悄置真。
+     */
+    var viewCandlelight: Boolean = false
+        internal set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
 
     private val paperPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val noisePaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -201,10 +246,11 @@ class VerticalPageView @JvmOverloads constructor(
         val h = height
         if (w <= 0 || h <= 0) return
 
-        // §3.2 宣纸底
-        canvas.drawColor(InkTokens.BG_PAGE.toArgb())
+        // §3.2 纸面底：按主题走（缺省仍为宣纸底，与改前一致）
+        canvas.drawColor(paperArgb)
 
-        drawCandlelight(canvas, w, h)
+        // 烛光已由 Compose 层接管，默认不在这里再画一遍（详见 viewCandlelight 注释）
+        if (viewCandlelight) drawCandlelight(canvas, w, h)
         if (!degraded) drawNoise(canvas, w, h)
         drawParticles(canvas, w, h)
 
@@ -277,7 +323,7 @@ class VerticalPageView @JvmOverloads constructor(
     private fun drawNoise(canvas: Canvas, w: Int, h: Int) {
         val tile = noiseTile ?: return
         val size = noiseTileSizePx
-        noisePaint.color = InkTokens.TEXT_PRIMARY.toArgb()
+        noisePaint.color = inkArgb
         noisePaint.colorFilter = null
         var y = 0
         while (y < h) {
@@ -317,7 +363,7 @@ class VerticalPageView @JvmOverloads constructor(
         if (particles.isEmpty()) return
         val minRadius = InkTokens.PARTICLE_RADIUS_MIN_DP.value.dpToPx()
         val maxRadius = InkTokens.PARTICLE_RADIUS_MAX_DP.value.dpToPx()
-        particlePaint.color = InkTokens.TEXT_PRIMARY.toArgb()
+        particlePaint.color = inkArgb
         val now = nowMillis()
         val motionActive = ambientMotionActive(now)
         for (p in particles) {
@@ -347,7 +393,7 @@ class VerticalPageView @JvmOverloads constructor(
         }
         val ease = 1f - (1f - t) * (1f - t)
         val ringRadius = InkTokens.BURST_RING_RADIUS_DP.value.dpToPx() * ease
-        burstPaint.color = InkTokens.TEXT_PRIMARY.toArgb()
+        burstPaint.color = inkArgb
         burstPaint.alpha = ((1f - t) * 0.18f * 255).roundToInt().coerceIn(0, 255)
         canvas.drawCircle(burstCenterX, burstCenterY, ringRadius, burstPaint)
 
@@ -395,13 +441,14 @@ class VerticalPageView @JvmOverloads constructor(
             lineTo(w.toFloat(), h - peel)
             close()
         }
-        peelPaint.color = InkTokens.TEXT_PRIMARY
+        // 透印墨色跟随主题墨色：暗色主题下若仍用深墨，翻角会在深底上看不见。
+        peelPaint.color = Color(inkArgb)
             .copy(alpha = InkTokens.BACK_TRANSMISSION_ALPHA)
             .toArgb()
         canvas.drawPath(backPath, peelPaint)
 
         // 翻角物理阴影：折痕线另一侧的柔影，随掀角幅度增强。
-        shadowPaint.color = InkTokens.TEXT_PRIMARY
+        shadowPaint.color = Color(inkArgb)
             .copy(alpha = InkTokens.PEEL_SHADOW_ALPHA * progress)
             .toArgb()
         shadowPaint.strokeWidth = 2f.dpToPx()

@@ -54,11 +54,30 @@ class ReaderThemeTest {
     }
 
     @Test
-    fun `护眼暗色色板待回填不臆造底色`() {
-        assertNull(ReaderTheme.EYE_CARE.backgroundArgb)
-        assertNull(ReaderTheme.EYE_CARE.foregroundArgb)
-        assertNull(ReaderTheme.DARK.backgroundArgb)
-        assertNull(ReaderTheme.DARK.foregroundArgb)
+    fun `护眼暗色色板已按 D23 回填且不再是 null`() {
+        // 原断言是 assertNull 四条（"待回填不臆造底色"）。烛光观感线要在这两档上出光/判对比度，
+        // 底色为 null 就没法算；本线按可复算的提案回填，故把契约从"必须为 null"改为"必须是这组值"。
+        // 判定依据（WCAG 2.1，文字与底同被叠层压暗的真实口径）：
+        //   护眼 #EBE6D0 × 墨 #1A1410 → 14.56:1（叠最浓暖光后 11.77:1）
+        //   暗色 #1A1814 × 亮墨 #D9D3C6 → 11.89:1（低于纯黑 21:1，符合"低对比"口径）
+        assertEquals(0xFFEBE6D0L, ReaderTheme.EYE_CARE.backgroundArgb)
+        assertEquals(ComponentPalette.TEXT_PRIMARY, ReaderTheme.EYE_CARE.foregroundArgb)
+        assertEquals(0xFF1A1814L, ReaderTheme.DARK.backgroundArgb)
+        assertEquals(0xFFD9D3C6L, ReaderTheme.DARK.foregroundArgb)
+    }
+
+    @Test
+    fun `五档主题纸面两两不同且暗底配亮墨`() {
+        // 基线怪象：五档 backgroundArgb 只有三个不同值、且纸面绘制根本不读它 → 护眼与纸白同色。
+        // 回填 + 接线后要求：五档底色两两不同（纸白 / 护眼 / 烛光 三档亮底也互相可辨）。
+        val bgs = ReaderTheme.entries.map { it.backgroundArgb }
+        assertEquals("五档底色不应有重复值", bgs.size, bgs.toSet().size)
+        // 暗底两档必须配亮墨：否则就是白底黑字的反面 —— 黑底黑字。
+        listOf(ReaderTheme.DARK, ReaderTheme.PURE_BLACK).forEach { theme ->
+            val ink = theme.foregroundArgb ?: 0L
+            val avg = ((ink shr 16) and 0xFF) + ((ink shr 8) and 0xFF) + (ink and 0xFF)
+            assertTrue("${theme.label} 的墨色应为亮色", avg > 3 * 0x80)
+        }
     }
 
     @Test
