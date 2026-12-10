@@ -384,6 +384,7 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
                 onSeek = { fraction -> controller.seekTo(fraction) },
                 controller = controller,
                 onFallback = fallbackHandler,
+                onSelectionHostReady = { controller.selectionHost = it },
             )
 
             // D20 阅读设置汇总面板：六簇设置 + patch210 三簇面板统一挂载于此半屏。
@@ -686,13 +687,21 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
 
     override fun onReadScroll(offset: Int) = Unit
 
-    override fun upSelectedStart(x: Float, y: Float, top: Float) = Unit
+    override fun upSelectedStart(x: Float, y: Float, top: Float) {
+        // TODO(未接线): 差哪一跳 —— 回调只给 px 坐标；壳侧拖柄入口 InkSelectionHost.dragStartTo
+        // 收正文偏移，宿主未暴露「流偏移 → 拖起点」换算入口；新壳拖柄由 InkSelectionDragHandles
+        // 内部驱动，不经此 CallBack。
+    }
 
-    override fun upSelectedEnd(x: Float, y: Float) = Unit
+    override fun upSelectedEnd(x: Float, y: Float) {
+        // TODO(未接线): 差哪一跳 —— 同上；dragEndTo 缺流偏移入口，壳侧拖柄不经此回调。
+    }
 
     override fun onImageLongPress(x: Float, y: Float, src: String) = Unit
 
-    override fun onCancelSelect() = Unit
+    override fun onCancelSelect() {
+        controller.selectionHost?.cancel()
+    }
 
     override fun onLongScreenshotTouchEvent(event: MotionEvent): Boolean = false
 
@@ -702,9 +711,14 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
 
     override fun onReviewClick(paragraphNum: Int, count: Int, chapterIndex: Int) = Unit
 
-    override fun onHighlightClick(highlight: BookHighlight, x: Float, y: Float) = Unit
+    override fun onHighlightClick(highlight: BookHighlight, x: Float, y: Float) {
+        controller.selectionHost?.editExisting(highlight)
+    }
 
-    override fun onHighlightRuleClick(ruleId: Long, x: Float, y: Float) = Unit
+    override fun onHighlightRuleClick(ruleId: Long, x: Float, y: Float) {
+        // TODO(未接线): 差哪一跳 —— 选区宿主 / 控制器无规则高亮（ruleId）入口；旧壳规则菜单
+        // （编辑 / 管理 / 停用规则）在新壳无对应物，未接。
+    }
 
     override fun openReaderSheet(request: ReaderDetailRequest) {
         // 入口闸 / 快照采集 / 覆盖层挂载全部收口在 [ReaderSheetHost]；本回调只做转发，

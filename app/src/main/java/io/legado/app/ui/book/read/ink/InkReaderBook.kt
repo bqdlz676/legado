@@ -48,6 +48,8 @@ fun InkReaderBook(
     onBubbleAction: ((Action) -> Unit)? = null,
     onCandidateSelect: ((BubbleCandidate) -> Unit)? = null,
     onFallback: ((String) -> Unit)? = null,
+    /** 选区宿主回写槽：透传给 [InkReaderShell]，缺省为空操作。 */
+    onSelectionHostReady: ((InkSelectionHost) -> Unit)? = null,
 ) {
     val context = LocalContext.current
 
@@ -84,5 +86,6 @@ fun InkReaderBook(
         modifier = modifier,
         chromeSegments = controller.chromeSegments,
         candlelight = controller.themeState.theme.toCandlelightParams(),
+        onSelectionHostReady = onSelectionHostReady,
     )
 }

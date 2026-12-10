@@ -31,6 +31,12 @@ class InkSelectionController(
     private val glyphs: () -> List<InkGlyphSlot>,
     private val bodyText: () -> String,
     private val titleLength: () -> Int,
+    /**
+     * 本章高亮提供者（N05 接线追加）：由宿主按 `chapterUrl` 过滤后灌入，避免别章摘录
+     * 在同文异章上被 `HighlightAnchor.reanchor` 误锚。缺省回落全书 `ReadBook.highlights`，
+     * 保持既有调用面不变。
+     */
+    private val chapterHighlights: () -> List<BookHighlight> = { ReadBook.highlights },
 ) {
 
     /** 壳层可观察状态。 */
@@ -72,9 +78,9 @@ class InkSelectionController(
         state.clear()
     }
 
-    /** 本章已解析锚点高亮（命中测试 / 渲染带共用）。 */
+    /** 本章已解析锚点高亮（命中测试 / 渲染带共用）；取宿主过滤后的本章清单。 */
     private fun hits(): List<InkHighlightCore.InkHighlightHit> =
-        InkHighlightCore.anchorHighlights(ReadBook.highlights, bodyText(), titleLength())
+        InkHighlightCore.anchorHighlights(chapterHighlights(), bodyText(), titleLength())
 
     /** 点按命中已有高亮；未命中返回 null（旧 `highlightAt`，`ContentTextView.kt:1763-1782`）。 */
     fun hitHighlight(offset: Int): BookHighlight? = InkHighlightCore.hitAt(hits(), offset)
@@ -121,9 +127,10 @@ class InkSelectionController(
      * 批注回写：摘录 / 备注按上限截断后更新高亮（旧 `HighlightNoteDialog.kt:175-179`）。
      */
     fun saveNote(highlight: BookHighlight, bookText: String, note: String) {
-        val (clampedText, clampedNote) = InkHighlightCore.clampNote(bookText, note)
-        highlight.bookText = clampedText
-        highlight.note = clampedNote
+        // 只裁备注、不回写摘录（W11-B P1-2）：摘录被截到 5000 而 chapterPos/chapterPosEnd 不收缩，
+        // 会让回锚等式 `end - start == bookText.length` 脱钩，章文本一变就留下错位高亮。
+        // 摘录在**新建**时就已按同一上限裁过（`InkHighlightCore.buildDraftHighlight`），这里重裁没有收益。
+        highlight.note = InkHighlightCore.clampNote(bookText, note).second
         ReadBook.updateHighlight(highlight)
     }
 
@@ -144,8 +151,8 @@ class InkSelectionController(
             InkHighlightRenderCore.bandsForPage(hits(), pageStart, pageEnd),
         )
 
-    /** 本章高亮快照（列表面板 / 汇总入口用；只读回源 ReadBook）。 */
-    fun chapterHighlights(): List<BookHighlight> = ReadBook.highlights
+    /** 本章高亮快照（列表面板 / 汇总入口用；只读回源本章清单，不另存镜像）。 */
+    fun highlightsSnapshot(): List<BookHighlight> = chapterHighlights()
 
     private fun rejectsTitleLine(draft: InkSelectionDraft): Boolean {
         val slots = glyphs()

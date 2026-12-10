@@ -195,6 +195,12 @@ class InkReadController(
     /** 朗读切换回调：由宿主 Activity 灌入（起 / 停朗读服务），控制器不直接碰 Service 生命周期。 */
     var onReadAloudToggle: (() -> Unit)? = null
 
+    /**
+     * 壳内选区宿主（N05 最后一跳）：由 [InkReaderShell] 组合后回写；Activity 侧的选区 /
+     * 高亮回调经此触达选区入口。null = 壳尚未挂载，回调侧做空操作，不持有第二份选区真值。
+     */
+    var selectionHost: InkSelectionHost? = null
+
     init {
         pageView.onSizeChanged = { w, h -> layoutIfNeeded(w, h) }
         // 掀角动画结束后由 View 复位动画中屏蔽位；此处预留对外回调扩展位。
