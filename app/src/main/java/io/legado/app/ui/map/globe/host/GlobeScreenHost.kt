@@ -369,18 +369,18 @@ fun GlobeScreenHost(
         if (cosmo != null) {
             GuaStrip(
                 state = cosmo,
+                // 降级 L3 的挂件侧唯一可观测行为：卦条停推进动画只留静态高亮（冲突 20 第三档）。
+                stripStatic = host.cosmoDegrade.level.stripStatic,
                 modifier = Modifier
                     .align(Alignment.CenterStart)
                     .padding(start = 12.dp),
             )
             CalendarPlate(
                 state = cosmo,
+                onTap = { yuelingOpen = true },
                 modifier = Modifier
                     .align(Alignment.BottomStart)
-                    .padding(start = 16.dp, bottom = 150.dp)
-                    .pointerInput(cosmo.utcMillis) {
-                        detectTapGestures { yuelingOpen = true }
-                    },
+                    .padding(start = 16.dp, bottom = 150.dp),
             )
             JieqiDial(
                 state = cosmo,

@@ -32,7 +32,11 @@ class GlobeHostController(
     /** 推进一帧并取回不可视快照；dtSec 为帧间隔秒，utcMillis 用于太阳方位。 */
     fun frame(dtSec: Double, utcMillis: Long, turnsPerSec: Double = 1.0): FrameSnapshot {
         // 道相降级阶梯逐帧喂入；复用既有帧节拍，不另起计时器 / 线程（冲突 20）。
-        cosmoDegrade.recordFrame(dtSec)
+        // 闸门：只有真在道相里才计降级。cosmoState 为 null 时的慢帧属于星空 / 地球仪本身，
+        // 记进道相阶梯会把档位提前推到 L4，等用户真进道相开局就是残档（验收判红项）。
+        if (controller.cosmoState != null) {
+            cosmoDegrade.recordFrame(dtSec)
+        }
         return controller.nextFrame(dtSec, utcMillis, turnsPerSec)
     }
 

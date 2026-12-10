@@ -60,7 +60,7 @@ data class CosmoState(
          * 纯函数派生入口（§4.6.4 签名逐字：`fun derive(utcMillis: Long, zoneOffsetHours: Int = 8): CosmoState`）。
          * 幂等：同一 utcMillis 重复派生逐字段相等；数值全部钳制，不抛受控异常之外的错误。
          */
-        fun derive(utcMillis: Long, zoneOffsetHours: Int = CosmoParams.DEFAULT_ZONE_OFFSET_HOURS): CosmoState {
+        fun derive(utcMillis: Long, zoneOffsetHours: Int = 8): CosmoState {
             val longitude = Jieqi.solarLongitudeDeg(utcMillis)
             val declination = Jieqi.declinationDeg(longitude)
             val jieqi = Jieqi.jieqiAt(longitude)
@@ -105,7 +105,7 @@ data class CosmoState(
          * 派生并按四态收口（§4.5 边界迂回）。
          * 公元前年干支取不到记 Degraded；常量表缺行记 Failed；非法极端时刻记 Empty。
          */
-        fun deriveResult(utcMillis: Long, zoneOffsetHours: Int = CosmoParams.DEFAULT_ZONE_OFFSET_HOURS): CosmoResult {
+        fun deriveResult(utcMillis: Long, zoneOffsetHours: Int = 8): CosmoResult {
             if (utcMillis == Long.MIN_VALUE || utcMillis == Long.MAX_VALUE) return CosmoResult.Empty
             val state = try {
                 derive(utcMillis, zoneOffsetHours)
