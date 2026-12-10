@@ -23,3 +23,4 @@ docs/红点/perf.md
 docs/性能/帧预算-发现页.md
 docs/性能/内存-GPU不竞争.md
 docs/性能/帧预算账本.md
+docs/性能/契约索引对账.md
