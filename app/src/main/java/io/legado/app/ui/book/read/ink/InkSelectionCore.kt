@@ -18,6 +18,12 @@ import kotlin.math.abs
  *
  * 本件只裁决偏移 / 粒度 / 可见性；字位表由 View 层灌入，落库由 [InkHighlightCore]
  * 与控制器经 `ReadBook` 既有方法完成，core 不碰持久化。
+ *
+ * 选区口径（不含端，见《行为规格-选中段来源.md》§3）：
+ *  - [InkSelectionDraft.start] 为含端左界，[InkSelectionDraft.end] 为**开区间右端**
+ *    （末字后一位，不含）；[InkSelectionModel.length] = `end.offset - start.offset`。
+ *  - 终点锚点的偏移直接保留开区间右端数值；其页序号取末字所在页：先查
+ *    `offset == end - 1` 的字位，取不到再取 `offset < end` 的最近字位，兜底 `glyphs.last()`。
  */
 object InkSelectionCore {
 
@@ -63,14 +69,14 @@ object InkSelectionCore {
             InkSelectionLevel.PARAGRAPH -> paragraphBounds(slot)
         }
         val startSlot = glyphs.firstOrNull { it.offset == start } ?: glyphs.first()
-        val endSlot = glyphs.lastOrNull { it.offset == end - 1 } ?: glyphs.last()
+        val endSlot = endPageSlot(glyphs, end)
         val text = bodyText.substring(
             start.coerceIn(0, bodyText.length),
             end.coerceIn(0, bodyText.length),
         )
         return InkSelectionDraft(
             start = InkSelectionAnchor(startSlot.offset, startSlot.pageIndex),
-            end = InkSelectionAnchor(endSlot.offset, endSlot.pageIndex),
+            end = InkSelectionAnchor(end, endSlot.pageIndex),
             level = effectiveLevel,
             selectedText = text,
         )
@@ -123,18 +129,27 @@ object InkSelectionCore {
             }
         }
         val startSlot = glyphs.firstOrNull { it.offset == start } ?: glyphs.first()
-        val endSlot = glyphs.lastOrNull { it.offset == end - 1 } ?: glyphs.last()
+        val endSlot = endPageSlot(glyphs, end)
         val text = bodyText.substring(
             start.coerceIn(0, bodyText.length),
             end.coerceIn(0, bodyText.length),
         )
         return draft.copy(
             start = InkSelectionAnchor(startSlot.offset, startSlot.pageIndex),
-            end = InkSelectionAnchor(endSlot.offset, endSlot.pageIndex),
+            end = InkSelectionAnchor(end, endSlot.pageIndex),
             selectedText = text,
             flipped = flipped,
         )
     }
+
+    /**
+     * 终点锚点页序号字位查询：开区间右端 `end` 不对应字位，末字即 `end - 1` 位；
+     * 查不到 `end - 1` 字位时退到 `offset < end` 的最近字位，再兜底末槽。
+     */
+    private fun endPageSlot(glyphs: List<InkGlyphSlot>, end: Int): InkGlyphSlot =
+        glyphs.lastOrNull { it.offset == end - 1 }
+            ?: glyphs.lastOrNull { it.offset < end }
+            ?: glyphs.last()
 
     /** 选区菜单是否可弹出：草稿存在且选区非空（旧 UP / CANCEL 有选区即出菜单，`ReadView.kt:465-466`）。 */
     fun selectMenuVisible(draft: InkSelectionDraft?): Boolean =
