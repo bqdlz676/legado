@@ -335,9 +335,20 @@ case "${1:-}" in
     ;;
 esac
 
+# 轻命令白名单：机器忙的时候仍然必须能做控制面的动作（查 CI、看状态、读日志尾部、读单文件）。
+# 为什么需要它：负载判定原来是"忙就拒一切"，2026-12-10 实测在别人压到 runnable 4/2 时，
+# 连一条读 CI 状态的 curl 都被拒，主控彻底停摆——而这条 curl 只花几毫秒 CPU，它根本不是负载来源。
+# 栅门该拦的是"会让 2 核更忙的重活"，不是"所有活"。重活规则（R1–R9）照旧，与负载无关。
+LIGHT_BINS=",curl,wget,git,ps,cat,head,tail,sed,awk,jq,ls,mkdir,cp,mv,rm,date,sleep,chmod,stat,wc,grep,rg,unzip,zip,"
+
 if [ "$verdict" = "DENY" ]; then
-  printf 'LOAD_GATE: DENY（load1=%s，runnable=%s/%s）——停手转纯思考，等负载回落。\n' "$load1" "$runnable" "$cores" >&2
-  exit 3
+  case "$LIGHT_BINS" in
+    *",$(basename -- "${1:-}"),"*) : ;;
+    *)
+      printf 'LOAD_GATE: DENY（load1=%s，runnable=%s/%s）——停手转纯思考，等负载回落；轻命令（curl/ps/cat/git 只读）不受此限。\n' "$load1" "$runnable" "$cores" >&2
+      exit 3
+      ;;
+  esac
 fi
 
 if [ "$#" -eq 0 ]; then
