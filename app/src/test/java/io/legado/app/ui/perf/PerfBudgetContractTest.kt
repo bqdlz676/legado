@@ -56,12 +56,43 @@ class PerfBudgetContractTest {
     }
 
     @Test
-    fun `未数清的屏返回 null 而不是空账`() {
-        assertNotNull(FrameBudgetLedger.of(FrameBudgetLedger.PerfScreen.READER_VERTICAL))
-        assertNotNull(FrameBudgetLedger.of(FrameBudgetLedger.PerfScreen.GLOBE_COSMO))
-        assertNotNull(FrameBudgetLedger.of(FrameBudgetLedger.PerfScreen.REPLAY_CROSSING))
-        assertNull(FrameBudgetLedger.of(FrameBudgetLedger.PerfScreen.SPLASH))
-        assertNull(FrameBudgetLedger.of(FrameBudgetLedger.PerfScreen.INK_SLATE))
+    fun `七屏全部有账且都为正数`() {
+        FrameBudgetLedger.PerfScreen.values().forEach { screen ->
+            val frame = FrameBudgetLedger.of(screen)
+            assertNotNull("${screen.label} 缺账", frame)
+            assertTrue("${screen.label} 图元数应 >0", frame!!.drawCalls > 0)
+        }
+    }
+
+    @Test
+    fun `发现页一屏只有 2 到 3 张卡`() {
+        // 反直觉但可算：360dp 屏 − 2×16 padding = 328dp，只装得下 76 + 10 + 188 = 274dp 两列
+        val frame = FrameBudgetLedger.exploreFeed()
+        assertEquals(1 + 3 + 6, frame.drawCalls)
+        // 骨架态是唯一分配源：90 帧 × 6 卡 × 4 对象
+        assertTrue(frame.allocationNote.contains("2160"))
+    }
+
+    @Test
+    fun `画板按像素记账不按图元记账`() {
+        val frame = FrameBudgetLedger.inkSlate()
+        assertEquals(2, frame.drawCalls)
+        // 整页 1080×2400×4B = 9MB（整数除法，容 1MB 误差）
+        assertTrue(frame.allocationNote.contains("9MB") || frame.allocationNote.contains("10MB"))
+    }
+
+    @Test
+    fun `启动动画峰值帧 93 个图元`() {
+        val frame = FrameBudgetLedger.splash()
+        assertEquals(93, frame.drawCalls)
+        assertEquals(76 + 12 + 1, frame.countOf(FrameBudgetLedger.OpClass.CIRCLE))
+    }
+
+    @Test
+    fun `半屏 Sheet 开销在帧数不在图元`() {
+        val frame = FrameBudgetLedger.halfSheet()
+        assertEquals(1, frame.drawCalls)
+        assertTrue(frame.allocationNote.contains("32"))
     }
 
     // ── 地球仪：按图元计数，与"按 pass 计数"的预算口径对照 ──────────────────

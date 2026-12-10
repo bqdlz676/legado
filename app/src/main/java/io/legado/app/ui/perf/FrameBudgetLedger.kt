@@ -287,13 +287,132 @@ object FrameBudgetLedger {
         )
     }
 
+    /**
+     * 发现页手卷一帧（`ui/main/explore/InkExploreScreen.kt:193-256`）。
+     *
+     * 反直觉结论：这一屏**一屏看不到几张卡**。
+     * 9 列宽度（`:207-252`）：76 / 188 / 286 / 292 / 300 / [300 条件] / 220 / 180 / 260 dp；
+     * `PagePadding = 16.dp`（`InkExploreTokens.kt:88`）、`CardGap = 10.dp`（`:91`）。
+     * 360dp 屏可见内容宽 = 360 − 32 = 328dp；76 + 10 + 188 = 274 → 第 3 列只露 54dp（19%）。
+     *
+     * 所以颗粒平铺只有 2–3 次 `drawRect`（对比阅读页 136 次，同一件事差 50 倍）。
+     * 本屏真正的分配源是**骨架光带**：1.5s 扫过 = 90 帧 × 每卡 4 个对象（`ui/card/CardBase.kt:255-268`
+     * 每帧新建 `linearGradient` + 色 list + 2 个 `Offset`）。
+     *
+     * @param visibleCards 一屏完整成型的卡数（几何推算 2–3，含下滑后进入视野者）
+     * @param skeletonCards 骨架占位卡数（实现决定，常见 6，标估算）
+     * @param prefetchColumns 预取列数（`LazyRow` 未设 `beyondBoundsItemCount` → 默认相邻 1 页 = 3 列）
+     */
+    fun exploreFeed(
+        visibleCards: Int = 3,
+        skeletonCards: Int = 6,
+        prefetchColumns: Int = 3,
+    ): ScreenFrame {
+        val skeletonFrames = 90 // 1500ms / 60fps
+        val ops = ArrayList<Op>(5)
+        ops += Op(OpClass.FILL, 1, "手卷纸色底 drawRect", "InkExploreScreen.kt:198")
+        ops += Op(
+            OpClass.FILL, visibleCards,
+            "$visibleCards 张可见卡各 1 次 drawRect(noiseBrush)（REPEAT 平铺，零分配）",
+            "ui/card/CardBase.kt:238-247",
+        )
+        ops += Op(
+            OpClass.SHADER_RECT, skeletonCards,
+            "骨架态 $skeletonCards 张占位卡各 1 次 drawRect(linearGradient)（每帧新建 brush）",
+            "ui/card/CardBase.kt:255-268",
+        )
+        return ScreenFrame(
+            screen = "发现页手卷（9 列，预取 $prefetchColumns 列）",
+            ops = ops,
+            allocationsPerFrame = 0,
+            allocationNote = "静止态 0 分配；骨架态 $skeletonFrames 帧 × $skeletonCards 卡 × 4 对象 ≈ " +
+                "${skeletonFrames * skeletonCards * 4} 个/次进屏（色 list + 2 Offset + Brush），" +
+                "这是本屏唯一值得压的分配源；预取进内存卡数 ≈ $prefetchColumns 列 × 2–3 卡",
+        )
+    }
+
+    /**
+     * 半屏 Sheet 一帧（`ComponentPalette.kt:122-123` ζ=0.72、k=320）。
+     *
+     * 这一屏的成本不是图元数，而是「弹簧积分帧数 × 内容重绘面积」：
+     * ω₀ = √320 = 17.89 rad/s，ω_d = 17.89×√(1−0.72²) = 12.41 → 周期 0.506s；
+     * 包络 e^(−12.88t) 衰减到 1% 需 0.358s、到 0.1% 需 0.536s → **22~32 帧 @60Hz**。
+     * 弹簧本身零图元，但每帧都触发内容重组，所以内容图元数要乘进这 22–32 帧里看。
+     *
+     * @param contentOps 调用方 Sheet 的内容图元数（由该 Sheet 自己数，这里不替它编）
+     */
+    fun halfSheet(contentOps: Int = 0, springFrames: Int = 32): ScreenFrame {
+        val ops = ArrayList<Op>(3)
+        ops += Op(OpClass.SHADER_RECT, 1, "磨砂毛玻璃底 1 次 drawRect(blur brush)", "ComponentPalette.kt:122-123 弹簧档同源")
+        if (contentOps > 0) {
+            ops += Op(OpClass.FILL, contentOps, "Sheet 内容图元 $contentOps 项（调用方数）", "调用方")
+        }
+        return ScreenFrame(
+            screen = "半屏 Sheet（弹簧 ζ=0.72 / k=320，$springFrames 帧入场）",
+            ops = ops,
+            allocationsPerFrame = 0,
+            allocationNote = "弹簧零分配；入场 $springFrames 帧内每帧整内容重组，" +
+                "真实代价 = $springFrames × 内容绘制量，不是 $springFrames × 上面这几个图元",
+        )
+    }
+
+    /**
+     * 画板 InkSlate 一帧。
+     *
+     * 记账口径与前六屏不同：画板是**整页位图合成**，一帧 = 1 次 `drawImage`（整页）+ 光标，
+     * 图元数永远是 2 —— 所以这一屏不能按图元判，必须按**像素数**判：
+     * 参照片 1080×2400 整页 = 2.59M px；导出长边 4096（`contract/InkExportPayload.kt:35`）→ 7.55M px = 30.2MB。
+     * 撤销若为整页重绘，一次 = 2.59M px（参照片）。
+     */
+    fun inkSlate(pageWidthPx: Int = 1080, pageHeightPx: Int = 2400): ScreenFrame {
+        val pagePx = pageWidthPx.toLong() * pageHeightPx
+        val ops = ArrayList<Op>(3)
+        ops += Op(OpClass.BITMAP_TILE, 1, "整页笔迹位图 1 次 drawImage", "ui/components/inkslate/InkSlateCanvas.kt")
+        ops += Op(OpClass.CIRCLE, 1, "笔尖光标 1 圈", "ui/components/inkslate/InkSlateCanvas.kt")
+        return ScreenFrame(
+            screen = "画板 InkSlate（整页 ${pageWidthPx}×$pageHeightPx = ${pagePx / 1_000_000.0}M px）",
+            ops = ops,
+            allocationsPerFrame = 0,
+            allocationNote = "帧内 0 分配；真正的账在像素与字节：整页 ARGB = ${pagePx * 4 / 1024 / 1024}MB，" +
+                "导出长边 4096 → 7.55M px ≈ 30.2MB（方形页 67.1MB）；" +
+                "点预算 240k（`InkSlatePalette.kt:60`）、撤销 64 步（`:51`）",
+        )
+    }
+
+    /**
+     * 启动动画峰值帧（1000–1200ms 金粉爆，`ui/welcome/LuowenSplashTokens.kt`）。
+     *
+     * 峰值帧 = 金 76（`:76`）+ 墨残余 ≈12（48 已吸入成字，`INK_ROUND/FILAMENT/SPLAT = 22/14/12`）
+     * + 字形/山脊/扫线/辉光 4 + 黑底 1 = **93**。均摊 16000/93 = 172µs/op，
+     * 比阅读页宽松 3 倍、比地球仪宽松 12 倍 → 启动动画本身不是性能问题，除非粒子每帧新建对象。
+     */
+    fun splash(gold: Int = 76, inkResidual: Int = 12, inkTotal: Int = 48): ScreenFrame {
+        val ops = ArrayList<Op>(5)
+        ops += Op(OpClass.FILL, 1, "启动页黑底 #0A0C14 drawRect", "LuowenSplashTokens.kt:36")
+        ops += Op(OpClass.CIRCLE, inkResidual, "墨残余 $inkResidual 颗（总 $inkTotal = 22 圆 + 14 丝 + 12 溅）", "LuowenSplashTokens.kt:72-75")
+        ops += Op(OpClass.CIRCLE, gold, "金粉 $gold 颗（寿命 1200+500ms，峰值帧全在）", "LuowenSplashTokens.kt:76")
+        ops += Op(OpClass.PATH, 2, "「落文」凝墨字形 + 远山脊线各 1 条 Path", "LuowenSplashTokens.kt:57-58")
+        ops += Op(OpClass.CIRCLE, 1, "暖金辉光 1 圈", "LuowenSplashTokens.kt:33")
+        ops += Op(OpClass.LINE, 1, "暖金扫线 1 段（1400–1800ms）", "LuowenSplashTokens.kt:60-61")
+        return ScreenFrame(
+            screen = "启动动画峰值帧（1150ms 金粉爆，2800ms 编排）",
+            ops = ops,
+            allocationsPerFrame = 0,
+            allocationNote = "token 文件自述「引擎帧循环只做确定性推进，不做分配」（:84），" +
+                "但未被断言证明 → 已列为给 24 棒的判据②（AllocationTracker 验 ≤20/帧）",
+        )
+    }
+
     /** 全部已知屏的结构账（未接的屏返回 null，不许用空账冒充"已测"）。 */
     fun of(screen: PerfScreen, widthPx: Int = REF_WIDTH_PX, heightPx: Int = REF_HEIGHT_PX): ScreenFrame? =
         when (screen) {
             PerfScreen.READER_VERTICAL -> readerVertical(widthPx, heightPx)
             PerfScreen.GLOBE_COSMO -> globeCosmo()
             PerfScreen.REPLAY_CROSSING -> crossingReplay()
-            else -> null
+            PerfScreen.EXPLORE_FEED -> exploreFeed()
+            PerfScreen.HALF_SHEET -> halfSheet()
+            PerfScreen.INK_SLATE -> inkSlate(widthPx, heightPx)
+            PerfScreen.SPLASH -> splash()
         }
 
     /** 七条渲染路径。null 账 = 尚未数清，计划里对应 N-007~N-010。 */

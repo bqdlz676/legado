@@ -20,3 +20,6 @@ docs/性能/观感零变证明.md
 docs/性能/边界三例.md
 docs/性能/复测记录.md
 docs/红点/perf.md
+docs/性能/帧预算-发现页.md
+docs/性能/内存-GPU不竞争.md
+docs/性能/帧预算账本.md
