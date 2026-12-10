@@ -1,22 +1,12 @@
 package io.legado.app.ui.book.read.ink
 
-import android.database.ContentObserver
-import android.os.Handler
-import android.os.Looper
-import android.provider.Settings
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.bubble.BubbleCandidate
-import io.legado.app.help.candlelight.CandlelightTuning
 import io.legado.app.help.chrono.ContextAnchor
 
 /**
@@ -77,61 +67,6 @@ fun InkReaderBook(
         controller.syncChapterFromReadBook()
     }
 
-    // 首帧参数：偏好必须在 Composition 期**同步**读一次。
-    // 否则第一帧会先按 DEFAULT 画暖光 / 暗角，第二帧回灌后才跳成用户存过的值 —— 观感上就是
-    // "进书先闪一下标准烛光再变暗"。这里读到的值与随后 `restoreCandle` 回灌进去的值相同，
-    // 所以第 2 帧不会有第二次跳变（等价于"首帧就是对的"）。
-    val firstFrameCandle = remember(context) { CandlelightStore.readParams(context) }
-    val firstFrameAmbience = remember(context) { CandlelightStore.readAmbience(context) }
-
-    // 烛光观感三参数 + 环境光档：进阅读页回灌偏好、读一次系统亮度；之后按值写出。
-    // 本块**不碰 InkReadController**（共享热点），键与编解码只在 D20PrefKeys / CandlelightTuning /
-    // CandlelightStore 三处；首帧先回灌再开写出，避免把 DEFAULT 覆盖掉用户存过的档。
-    val candleState = controller.themeState
-    var candleRestored by remember { mutableStateOf(false) }
-    LaunchedEffect(candleState) {
-        // 走类型安全读（D74）：同键被写成非 String 时按"没存过"回落，不抛 ClassCastException。
-        candleState.restoreCandle(CandlelightStore.readPrefString(context, D20PrefKeys.CANDLELIGHT_PARAMS))
-        candleState.restoreAmbience(CandlelightStore.readPrefString(context, D20PrefKeys.CANDLELIGHT_AMBIENCE))
-        candleState.setAmbientLevel(CandlelightStore.screenBrightness(context))
-        candleRestored = true
-    }
-    LaunchedEffect(candleState.candle, candleRestored) {
-        if (candleRestored) CandlelightStore.writeParams(context, candleState.candle)
-    }
-    LaunchedEffect(candleState.ambience, candleRestored) {
-        if (candleRestored) CandlelightStore.writeAmbience(context, candleState.ambience)
-    }
-    // 系统亮度实时回灌（D8-②）：用户下拉调亮度时自适应档要跟着变，否则"自适应"只自适应进页面那一刻。
-    // 只监听 SCREEN_BRIGHTNESS 一个键，离开阅读页即注销，不常驻。
-    DisposableEffect(context) {
-        val resolver = context.contentResolver
-        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
-            override fun onChange(selfChange: Boolean) {
-                candleState.setAmbientLevel(CandlelightStore.screenBrightness(context))
-            }
-        }
-        resolver.registerContentObserver(
-            Settings.System.getUriFor(Settings.System.SCREEN_BRIGHTNESS),
-            false,
-            observer,
-        )
-        onDispose { resolver.unregisterContentObserver(observer) }
-    }
-
-    // 主题纸面 / 墨色下发：五档主题的 backgroundArgb / foregroundArgb 原本没有任何消费者
-    // （纸面恒画 InkTokens.BG_PAGE），导致"护眼 = 纸白"、暗色/纯黑实际是白底。
-    // 这里统一写进引擎 View；null 的两档已在 ReaderTheme 里回填，故不会落到 null 分支。
-    //
-    // 用 SideEffect 而不是 LaunchedEffect：LaunchedEffect 在组合提交后才启动协程，第一帧画出来
-    // 仍是 View 的缺省纸面（`BG_PAGE` 白），暗色 / 纯黑主题进书会**先白闪一帧再变黑**；
-    // SideEffect 在本帧绘制前执行，纸面/墨色从第一帧起就是主题色。
-    SideEffect {
-        val page = controller.pageView
-        page.paperArgb = (candleState.theme.backgroundArgb ?: InkTokens.BG_PAGE).toInt()
-        page.inkArgb = (candleState.theme.foregroundArgb ?: InkTokens.TEXT_PRIMARY).toInt()
-    }
-
     InkReaderShell(
         engineView = controller.pageView,
         host = controller,
@@ -148,23 +83,6 @@ fun InkReaderBook(
         onFallback = onFallback ?: {},
         modifier = modifier,
         chromeSegments = controller.chromeSegments,
-        // 三参数（亮度 / 暖度 / 暗角）由 D20ThemeState 持有并按主题门禁折算；旧实现喂 DEFAULT_* 常量、
-        // 且只认 CANDLELIGHT 一档，纸白 / 护眼实际无光（见 CandlelightOverlay.toCandlelightParams 注释）。
-        // 回灌完成前用「Composition 期同步读到的偏好」过同一套门禁，保证首帧就是用户的观感，
-        // 不出现"先默认再跳"的闪变；回灌后走状态层唯一出口 candleFor()。
-        candlelight = if (candleRestored) {
-            controller.themeState.candleFor()
-        } else {
-            CandlelightTuning.gateWithAmbience(
-                params = firstFrameCandle,
-                candlelightOn = candleState.theme.showCandlelight,
-                vignetteOn = candleState.theme.showVignette,
-                ambience = firstFrameAmbience,
-                // 首帧环境亮度还不知道（要查系统设置）：按 0（暗环境）取值，
-                // 只影响自适应档下"首帧亮一点"，随后 ContentObserver / 回灌立刻纠正。
-                ambientLevel = 0f,
-            )
-        },
-        pageBackground = candleState.theme.backgroundArgb,
+        candlelight = controller.themeState.theme.toCandlelightParams(),
     )
 }

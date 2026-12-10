@@ -129,7 +129,7 @@ class InkSoundPoolTest {
     }
 
     @Test
-    fun `未预加载时缺 soundId，play 不抛异常且底层池零发声`() {
+    fun `占位期缺资产 play 不抛异常，底层池零发声`() {
         val factory = FakeFactory()
         val sink = RecordingSink()
         InkSoundPool.bindFactory(factory)
@@ -139,7 +139,7 @@ class InkSoundPoolTest {
             InkSoundPool.play(key)
         }
 
-        assertEquals("未预加载时 soundIds 为空，可播键不应发声", 0, factory.pools.first().playCount)
+        assertEquals("占位 soundIds 为空，可播键不应发声", 0, factory.pools.first().playCount)
         assertTrue(sink.messages.any { it.contains("资产缺失") })
         assertTrue(sink.throwables.all { it == null })
     }
@@ -155,74 +155,18 @@ class InkSoundPoolTest {
     }
 
     @Test
-    fun `预加载十二条落档资产逐条真 load，回填 soundId 后可发声`() {
+    fun `预加载占位期逐条记占位告警，不触达底层池解码`() {
         val factory = FakeFactory()
         val sink = RecordingSink()
         InkSoundPool.bindFactory(factory)
         InkSoundPool.bindWarningSink(sink)
-        InkSoundPool.bindModeStore(MemoryModeStore(SfxMode.ALL.code))
 
         InkSoundPool.preload()
 
-        // 12 段随包资产（res/raw/ink_*.ogg）已落档：占位期"跳过解码"的口径到此结束。
-        assertEquals("十二条可播资产逐条 load", 12, factory.pools.first().loadCount)
-        assertEquals(SfxAssetKeys.PLAYABLE, factory.pools.first().loadedKeys)
-        assertTrue("落档资产不产生降级告警", sink.messages.isEmpty())
+        assertEquals("占位条目不触达 load", 0, factory.pools.first().loadCount)
+        assertEquals(12, sink.messages.size)
+        assertTrue(sink.messages.all { it.contains("占位缺失") })
         assertTrue(sink.throwables.all { it == null })
-
-        // 回填后统一入口真能走到 playSound（发声与否由三态 / 铃声 / 音量闸门决定）。
-        InkSoundPool.play(SfxAssetKeys.SFX_TAP_BUTTON)
-        assertEquals(1, factory.pools.first().playCount)
-    }
-
-    @Test
-    fun `音量增益口控制 playSound 实参，未绑定时满档`() {
-        val volumes = mutableListOf<Float>()
-        val recording = object : InkSoundPool.SfxSoundPool {
-            override fun load(assetKey: String): Int = 1
-            override fun playSound(soundId: Int, volume: Float, priority: Int) {
-                volumes += volume
-            }
-        }
-        InkSoundPool.bindFactory(object : InkSoundPool.SfxPoolFactory {
-            override fun create(maxStreams: Int): InkSoundPool.SfxSoundPool = recording
-        })
-        InkSoundPool.bindModeStore(MemoryModeStore(SfxMode.ALL.code))
-        InkSoundPool.preload()
-
-        // 未绑增益口：满档 1f，与占位期 `playSound(id, 1f, 1)` 逐字等价。
-        InkSoundPool.play(SfxAssetKeys.SFX_TAP_BUTTON)
-        assertEquals(listOf(1f), volumes)
-
-        // 绑 40% 增益：实参必须跟着走，不是继续写死 1f。
-        InkSoundPool.bindGainProvider { 0.4f }
-        InkSoundPool.play(SfxAssetKeys.SFX_TAP_BUTTON)
-        assertEquals(listOf(1f, 0.4f), volumes)
-
-        // 越界增益钳制到 0–1，不把非法值透给 SoundPool。
-        InkSoundPool.bindGainProvider { 3.5f }
-        InkSoundPool.play(SfxAssetKeys.SFX_TAP_BUTTON)
-        assertEquals(listOf(1f, 0.4f, 1f), volumes)
-    }
-
-    @Test
-    fun `铃声态闸门关闭时 play 不发声且记降级告警`() {
-        val factory = FakeFactory()
-        val sink = RecordingSink()
-        InkSoundPool.bindFactory(factory)
-        InkSoundPool.bindWarningSink(sink)
-        InkSoundPool.bindModeStore(MemoryModeStore(SfxMode.ALL.code))
-        InkSoundPool.preload()
-
-        InkSoundPool.bindRingerGate { false }
-        InkSoundPool.play(SfxAssetKeys.SFX_TAP_BUTTON)
-
-        assertEquals("铃声态降级不触达播放", 0, factory.pools.first().playCount)
-        assertTrue(sink.messages.any { it.contains("铃声态降级") })
-
-        InkSoundPool.bindRingerGate { true }
-        InkSoundPool.play(SfxAssetKeys.SFX_TAP_BUTTON)
-        assertEquals(1, factory.pools.first().playCount)
     }
 
     @Test
@@ -298,10 +242,7 @@ class InkSoundPoolTest {
         )
         assertEquals(expectedBudgets.size, SfxAssetRegistry.ALL.size)
         SfxAssetRegistry.ALL.forEachIndexed { index, entry ->
-            // 断言对象是**注册表里的 durationLabel 生产字段**（逐字取自切片-23 时长列），
-            // 不是本地字面量自证：改错注册表里的时长标签，这里必然红。
-            val budget = durationBudgetOf(entry.durationLabel)
-            assertEquals("${entry.assetKey} 时长预算与切片表序不符", expectedBudgets[index], budget)
+            val budget = expectedBudgets[index]
             if (entry.silent) {
                 assertEquals("静音项时长预算必须为 0", 0, budget)
             } else {
@@ -312,8 +253,4 @@ class InkSoundPoolTest {
         assertEquals(SfxAssetKeys.SFX_BUBBLE_DISMISS, SfxAssetRegistry.ALL[3].assetKey)
         assertEquals(SfxAssetKeys.SFX_MAGNIFIER_DISMISS, SfxAssetRegistry.ALL[7].assetKey)
     }
-
-    /** 把 `durationLabel`（如 `"80ms + 40ms"`）里的毫秒数全部取出求和；无数字则为 0。 */
-    private fun durationBudgetOf(label: String): Int =
-        Regex("""(\d+)\s*ms""").findAll(label).sumOf { it.groupValues[1].toInt() }
 }

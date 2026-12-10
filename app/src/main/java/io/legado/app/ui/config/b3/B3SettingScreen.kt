@@ -35,7 +35,6 @@ import io.legado.app.ui.config.settings.NumberPickerSheet
 import io.legado.app.ui.config.settings.SheetExitHost
 import io.legado.app.ui.config.settings.TextEditSheet
 import io.legado.app.ui.config.settings.rememberSheetExitController
-import io.legado.app.ui.config.sound.SoundEffectVolumeSheet
 import io.legado.app.utils.putPrefBoolean
 
 /**
@@ -77,8 +76,6 @@ fun B3SettingScreen(
     var diagRoute by remember { mutableStateOf<DiagnosticPanelRoute?>(null) }
     // 自检预览槽位：对比度 / 夜间遮罩 / 字号分级三目标共用，弹层返回清槽位。
     var inspectorTarget by remember { mutableStateOf<B3SheetTarget?>(null) }
-    // 音效音量滑杆槽位：独立于 inspector 三弹层，避免与对比度 / 遮罩 / 字号预览互串。
-    var sfxVolumeTarget by remember { mutableStateOf<B3SheetTarget.SfxVolume?>(null) }
     val textExit = rememberSheetExitController()
     val numberExit = rememberSheetExitController()
     val listExit = rememberSheetExitController()
@@ -114,7 +111,6 @@ fun B3SettingScreen(
                 is B3SheetTarget.ContrastCheck -> inspectorTarget = B3SheetTarget.ContrastCheck
                 is B3SheetTarget.DimmaskPreview -> inspectorTarget = B3SheetTarget.DimmaskPreview
                 is B3SheetTarget.FontsizeLadder -> inspectorTarget = B3SheetTarget.FontsizeLadder
-                is B3SheetTarget.SfxVolume -> sfxVolumeTarget = target
             }
         },
         openPanel = { route -> panelRoute = route },
@@ -249,19 +245,6 @@ fun B3SettingScreen(
         visible = inspectorTarget == B3SheetTarget.FontsizeLadder,
         onDismiss = { inspectorTarget = null },
     )
-
-    // 音效音量滑杆：档位 0–100，确定后落盘并即时试听；取消不写偏好。
-    sfxVolumeTarget?.let { target ->
-        SoundEffectVolumeSheet(
-            visible = true,
-            current = target.current,
-            onConfirm = { level ->
-                target.onConfirm(level)
-                sfxVolumeTarget = null
-            },
-            onDismiss = { sfxVolumeTarget = null },
-        )
-    }
 }
 
 /** 行实例卡渲染：开关行读偏好并落盘；取值 / 导航行挂点击；说明行只读。 */

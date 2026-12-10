@@ -55,8 +55,6 @@ fun D20ReaderOptionsSheet(
                 )
                 // 交付 2：阅读主题（底色 / 烛光 / 暗角开关承接）。
                 D20ThemePanel(state = controller.themeState)
-                // 交付 2b：烛光观感三参数（亮度 / 暖度 / 暗角）+ 三档预设；与主题共用同一状态件。
-                D20CandlePanel(state = controller.themeState)
                 // 交付 3：目录形态（方向随预设；选中项与滚动锚定保留）。
                 D20TocPanel(state = controller.tocState, onPick = onPickChapter)
                 // 交付 5：高亮类型选择（映射既有 HighlightStyle 族）。

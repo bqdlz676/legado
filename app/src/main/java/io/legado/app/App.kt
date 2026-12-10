@@ -129,9 +129,6 @@ class App : Application() {
             // dup 同名分组 / bulk 全量候选池体积大，留待首查或后台按需加载，不堆进启动路径
             // （对齐数据分层口径：APK 只内置核心小数据，大词典 / 全量库按需下载预缓存）。
             launch { runCatching { io.legado.app.help.person.PersonAssets.loadCore(appCtx) } }
-            // D27 音效生产接线（patch2xx-音效可听）：真 SoundPool + 三态偏好 + 音量档 + 铃声态闸门
-            // 一次绑定并预加载 12 条随包资产。放启动异步段，不进 onCreate 主体，不碰 1.8s 冷启红线。
-            launch { io.legado.app.audio.SfxPlaybackWiring.ensure(appCtx) }
             //初始化封面
             BookCover.toString()
             //清除过期数据
