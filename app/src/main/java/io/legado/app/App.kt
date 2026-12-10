@@ -36,6 +36,7 @@ import io.legado.app.help.AppFreezeMonitor
 import io.legado.app.help.AppWebDav
 import io.legado.app.help.CrashHandler
 import io.legado.app.help.DefaultData
+import io.legado.app.help.InkRuntimeBridge
 import io.legado.app.help.DispatchersMonitor
 import io.legado.app.help.LifecycleHelp
 import io.legado.app.help.RuleBigDataHelp
@@ -87,6 +88,9 @@ class App : Application() {
         WallpaperTheme.syncWithPreferences(this)
         applyDayNightInit(this)
         registerActivityLifecycleCallbacks(LifecycleHelp)
+        // 进程级运行时接线：前后台同步音效三态 / 烛光开关；高水位与退出释放音效池。
+        // 只登记回调，不在 onCreate 装配音效池（懒装配，首次取用 attach）。
+        InkRuntimeBridge.attach(this)
         // 动态快捷方式原由已移除的跨 App ContentProvider.onCreate 承载；封死后迁此重建。
         // 快捷方式失败属可降级项，runCatching 兜底，绝不把启动拖成崩溃。
         runCatching { ShortCuts.buildShortCuts(this) }
@@ -177,6 +181,21 @@ class App : Application() {
             applyDayNight(this)
         }
         oldConfig = Configuration(newConfig)
+    }
+
+    /**
+     * 内存修剪：达高水位阈值（TRIM_MEMORY_MODERATE 及以上）释放音效池；低水位不动。
+     * 既有初始化顺序语义不变，此处仅追加运行时释放接线。
+     */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        InkRuntimeBridge.onTrimMemory(level)
+    }
+
+    /** 进程退出：释放音效池并复位烛光运行时标记。 */
+    override fun onTerminate() {
+        InkRuntimeBridge.onTerminate()
+        super.onTerminate()
     }
 
     /**

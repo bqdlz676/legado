@@ -6,19 +6,19 @@
     android:viewportWidth="24"
     android:viewportHeight="24">
   <path
-      android:strokeColor="#8B6914"
+      android:strokeColor="@color/ink_brand_copper"
       android:strokeWidth="1.5"
       android:strokeLineCap="round"
       android:strokeLineJoin="round"
       android:pathData="M6,18 L18,6" />
   <path
-      android:strokeColor="#8B6914"
+      android:strokeColor="@color/ink_brand_copper"
       android:strokeWidth="1.5"
       android:strokeLineCap="round"
       android:strokeLineJoin="round"
       android:pathData="M6,18 m-1.5,0 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0" />
   <path
-      android:strokeColor="#8B6914"
+      android:strokeColor="@color/ink_brand_copper"
       android:strokeWidth="1.5"
       android:strokeLineCap="round"
       android:strokeLineJoin="round"

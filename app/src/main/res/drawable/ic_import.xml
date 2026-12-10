@@ -8,28 +8,28 @@
   <path
       android:pathData="M5,8 L5,19 L19,19 L19,14"
       android:strokeWidth="1.5"
-      android:strokeColor="#8B6914"
+      android:strokeColor="@color/ink_brand_copper"
       android:strokeLineCap="round"
       android:strokeLineJoin="round" />
   <!-- 框顶一条横线 (5,8)→(19,8) -->
   <path
       android:pathData="M5,8 L19,8"
       android:strokeWidth="1.5"
-      android:strokeColor="#8B6914"
+      android:strokeColor="@color/ink_brand_copper"
       android:strokeLineCap="round"
       android:strokeLineJoin="round" />
   <!-- 向下箭头竖杆 x=12：(12,14)→(12,20) -->
   <path
       android:pathData="M12,14 L12,20"
       android:strokeWidth="1.5"
-      android:strokeColor="#8B6914"
+      android:strokeColor="@color/ink_brand_copper"
       android:strokeLineCap="round"
       android:strokeLineJoin="round" />
   <!-- 箭头三角：翼(9,16.5)→尖(12,20)→翼(15,16.5) -->
   <path
       android:pathData="M9,16.5 L12,20 L15,16.5"
       android:strokeWidth="1.5"
-      android:strokeColor="#8B6914"
+      android:strokeColor="@color/ink_brand_copper"
       android:strokeLineCap="round"
       android:strokeLineJoin="round" />
 </vector>

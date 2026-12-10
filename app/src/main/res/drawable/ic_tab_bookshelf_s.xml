@@ -3,9 +3,9 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-  <!-- 选中：暖金 #D4A54A（D22 选中态口径） -->
+  <!-- 选中：暖金 @color/ink_brand_gold（D22 选中态口径） -->
   <path
-      android:strokeColor="#D4A54A"
+      android:strokeColor="@color/ink_brand_gold"
       android:strokeWidth="1.5"
       android:strokeLineCap="round"
       android:strokeLineJoin="round"

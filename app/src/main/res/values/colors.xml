@@ -61,11 +61,11 @@
 
     <!--base-color-->
     <color name="translucent">#99343434</color>
-    <color name="black">@color/ink_text_primary</color>
-    <color name="white">@color/ink_bg_page</color>
+    <color name="black">#000000</color>
+    <color name="white">#ffffff</color>
 
     <!-- btn -->
-    <color name="btn_write">@color/ink_bg_page</color>
+    <color name="btn_write">#ffffffff</color>
     <color name="btn_write_press">#efe0e0e0</color>
 
     <!--"control" means checkbox / radio button-->
@@ -108,7 +108,7 @@
     <color name="ate_icon_dark">#B3FFFFFF</color>
     <color name="ate_control_normal_dark">#B3FFFFFF</color>
     <!-- 100% -->
-    <color name="ate_primary_text_dark">@color/ink_bg_page</color>
+    <color name="ate_primary_text_dark">#FFFFFFFF</color>
     <!--Grey 400, #BDBDBD, Opacity  100%-->
     <color name="ate_switch_thumb_normal_dark">#FFBDBDBD</color>
     <!--Grey 800, #424242, Opacity 100%-->
@@ -121,10 +121,10 @@
     <color name="reviewCardStroke">#16000000</color>
     <color name="reviewBadgeBg">#12000000</color>
     <!-- LAUNCHER-A:BEGIN 绢帛墨山启动图标色块（规格 §4，脚本生成，勿手改） -->
-    <color name="ic_launcher_background">#F7F1E6</color>  <!-- B1 绢帛底 = cardPaper -->
-    <color name="ic_launcher_ink">#1A1410</color>          <!-- B2/F3 墨 = ink -->
-    <color name="ic_launcher_cloud">#9B9687</color>        <!-- F5 薄雾 = cloudGray -->
-    <color name="ic_launcher_gold">#D4A54A</color>          <!-- F4 暖金 = warmGold -->
+    <color name="ic_launcher_background">@color/ink_bg_page</color>  <!-- B1 绢帛底 = cardPaper -->
+    <color name="ic_launcher_ink">@color/ink_text_primary</color>          <!-- B2/F3 墨 = ink -->
+    <color name="ic_launcher_cloud">@color/ink_text_tertiary</color>        <!-- F5 薄雾 = cloudGray -->
+    <color name="ic_launcher_gold">@color/ink_brand_gold</color>          <!-- F4 暖金 = warmGold -->
     <color name="ic_launcher_mountain_far">#4D746D</color>  <!-- F1 远山 = stoneBlue→cloudGray lerp 20%（§4 标称35%不达§9对比度地板，收口见脚本注释） -->
     <color name="ic_launcher_mountain_near">#202521</color> <!-- F2 近山 = ink→stoneBlue lerp 20% -->
     <!-- LAUNCHER-A:END -->

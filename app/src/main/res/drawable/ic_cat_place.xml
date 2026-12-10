@@ -9,14 +9,14 @@
   <path
       android:pathData="M12,4 L18,14 L12,22 L6,14 Z"
       android:strokeWidth="1.5"
-      android:strokeColor="#8B6914"
+      android:strokeColor="@color/ink_brand_copper"
       android:strokeLineCap="round"
       android:strokeLineJoin="round" />
   <!-- 水滴中间空心小圆 cx=12 cy=13 r=2 -->
   <path
       android:pathData="M10,13 A2,2 0 1 1 14,13 A2,2 0 1 1 10,13"
       android:strokeWidth="1.5"
-      android:strokeColor="#8B6914"
+      android:strokeColor="@color/ink_brand_copper"
       android:strokeLineCap="round"
       android:strokeLineJoin="round" />
 </vector>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- D25 批B 画板颜色圆点 · 花青：内圈实心 r=8 #3C5C6E；外圈 r=10 暗铜描边 #8B6914 -->
+<!-- D25 批B 画板颜色圆点 · 花青：内圈实心 r=8 #3C5C6E；外圈 r=10 暗铜描边 @color/ink_brand_copper -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -9,7 +9,7 @@
       android:fillColor="#3C5C6E"
       android:pathData="M12,4 m-8,0 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0" />
   <path
-      android:strokeColor="#8B6914"
+      android:strokeColor="@color/ink_brand_copper"
       android:strokeWidth="1.5"
       android:strokeLineCap="round"
       android:strokeLineJoin="round"

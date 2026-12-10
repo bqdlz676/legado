@@ -44,6 +44,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.card.SETTING_TOUCH_TARGET_MIN_DP
 import io.legado.app.ui.components.ComponentPalette
 import io.legado.app.ui.components.ComponentTokens
 
@@ -113,7 +114,7 @@ fun SettingScaffold(
 /**
  * 设置页搜索入口：foundation 原语自绘，不用 Material TextField / SearchBar。
  * 颜色只取 [ComponentTokens]；放大镜与清除叉为 Canvas 矢量绘制，无硬编码色值、无渐变。
- * 容器高 44dp（≥48dp 点击目标的条目行另算），暖灰面圆角槽，左右 20dp 页边距。
+ * 容器高 48dp（触控热区 ≥48dp），暖灰面圆角槽，左右 20dp 页边距。
  */
 @Composable
 fun InkSearchField(
@@ -126,7 +127,7 @@ fun InkSearchField(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp, vertical = 4.dp)
-            .height(44.dp)
+            .height(SETTING_TOUCH_TARGET_MIN_DP.dp)
             .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
             .background(ComponentTokens.bgSurface)
             .padding(horizontal = 12.dp),
@@ -175,9 +176,10 @@ fun InkSearchField(
         )
         if (query.isNotEmpty()) {
             Spacer(Modifier.width(8.dp))
+            // 清除叉触控热区 48dp：叉形视觉仍为 14dp，热区由外层 48dp 居中容器补足，不放大视觉图标。
             Box(
                 modifier = Modifier
-                    .size(24.dp)
+                    .size(SETTING_TOUCH_TARGET_MIN_DP.dp)
                     .clip(RoundedCornerShape(50))
                     .pointerInput(Unit) { detectTapGestures { onQueryChange("") } },
                 contentAlignment = Alignment.Center,

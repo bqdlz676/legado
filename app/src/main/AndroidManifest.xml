@@ -165,20 +165,6 @@
         <activity
             android:name=".ui.main.PlaceMapActivity"
             android:exported="false" />
-        <!-- 星图天象（自绘投影；星表缺失回落种子散点，不空白不崩） -->
-        <activity
-            android:name="io.legado.app.ui.map.astro.SkyActivity"
-            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
-            android:exported="false"
-            android:label="星图"
-            android:theme="@style/AppTheme.Light" />
-        <!-- 战役回放（长平之战导演驱动，Compose 自绘） -->
-        <activity
-            android:name="io.legado.app.ui.map.replay.ReplayActivity"
-            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
-            android:exported="false"
-            android:label="战役回放"
-            android:theme="@style/AppTheme.Light" />
         <!-- 3D 地球仪（Compose 自绘宿主，接 GlobeController 门面） -->
         <activity
             android:name="io.legado.app.ui.map.globe.host.GlobeActivity"
@@ -214,6 +200,13 @@
             android:exported="false"
             android:label="装帧规格"
             android:theme="@style/AppTheme.Light" />
+        <!-- 战役回放（孤儿入口登记） -->
+        <activity
+            android:name="io.legado.app.ui.map.replay.ReplayActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="战役回放"
+            android:theme="@style/AppTheme.Light" />
         <activity
             android:name=".ui.main.BattleActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
@@ -229,6 +222,12 @@
             android:label="墨板画板"
             android:theme="@style/AppTheme.Light"
             android:windowSoftInputMode="adjustResize" />
+        <!-- 阅读界面（Legacy 横排通道，降级备选保留） -->
+        <activity
+            android:name=".ui.book.read.ReadBookActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout"
+            android:exported="false"
+            android:launchMode="singleTask" />
 
         <!-- 落文竖排阅读壳（灵魂闭环入口）；S-Pen 远程动作关联目标，翻页键处理待新壳接入 -->
         <activity

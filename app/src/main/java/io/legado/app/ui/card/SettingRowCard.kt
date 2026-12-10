@@ -30,6 +30,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -46,6 +47,12 @@ import androidx.compose.ui.unit.dp
 
 /** 分组间隔 16dp：规格「分组间隔 16dp」；适用：组内末行与下一组之间的纵向留白，组内行靠细线分隔。 */
 private val groupGap: Dp = 16.dp
+
+/** 触控热区最小边长（dp）；视觉尺寸可小于此值，热区用居中容器 / padding 补足到本值。 */
+const val SETTING_TOUCH_TARGET_MIN_DP: Int = 48
+
+/** 竖排标题字数上限；超出以省略号收口，防止长标题在 48dp 行内纵向溢出。 */
+const val SETTING_TITLE_MAX_CHARS: Int = 12
 
 /**
  * 单条设置行：左侧竖排标题，右侧当前值 + 开关 / 箭头二选一，底部可挂云灰细线。
@@ -163,12 +170,10 @@ private fun SettingToggle(
         label = "settingToggleProgress",
     )
 
+    // 触控热区 48dp：轨道视觉仍为 40×22dp，点击热区由外层 48dp 居中容器补足，不放大视觉轨道。
     Box(
         modifier = Modifier
-            .size(width = trackWidth, height = trackHeight)
-            .clip(CircleShape)
-            // 轨道色：开启暖金、关闭云灰；规格「暖金 on / 云灰 off」，色值取 CardTokens。
-            .background(if (checked) CardTokens.warmGold else CardTokens.cloudGray)
+            .size(SETTING_TOUCH_TARGET_MIN_DP.dp, SETTING_TOUCH_TARGET_MIN_DP.dp)
             // 开关可点：仅回调非空时挂点击；适用：只读展示态开关不响应触控。
             .then(
                 if (onCheckedChange != null) {
@@ -177,18 +182,27 @@ private fun SettingToggle(
                     Modifier
                 },
             ),
+        contentAlignment = Alignment.Center,
     ) {
         Box(
             modifier = Modifier
-                // 左端内边距 3dp：与上下留白同值；适用：未选态拇指贴左但不压轨道边缘。
-                .padding(start = 3.dp)
-                // 滑块横向位移：按进度在行程内平移；适用：checked 贴右、未选贴左，过渡连续不跳变。
-                .offset(x = travel * progress)
-                .size(knobSize)
+                .size(width = trackWidth, height = trackHeight)
                 .clip(CircleShape)
-                // 拇指纸白色：与暖金 / 云灰轨道均形成对比；适用：滑块轮廓清晰可辨。
-                .background(CardTokens.cardPaper),
-        )
+                // 轨道色：开启暖金、关闭云灰；规格「暖金 on / 云灰 off」，色值取 CardTokens。
+                .background(if (checked) CardTokens.warmGold else CardTokens.cloudGray),
+        ) {
+            Box(
+                modifier = Modifier
+                    // 左端内边距 3dp：与上下留白同值；适用：未选态拇指贴左但不压轨道边缘。
+                    .padding(start = 3.dp)
+                    // 滑块横向位移：按进度在行程内平移；适用：checked 贴右、未选贴左，过渡连续不跳变。
+                    .offset(x = travel * progress)
+                    .size(knobSize)
+                    .clip(CircleShape)
+                    // 拇指纸白色：与暖金 / 云灰轨道均形成对比；适用：滑块轮廓清晰可辨。
+                    .background(CardTokens.cardPaper),
+            )
+        }
     }
 }
 
@@ -236,11 +250,17 @@ private fun VerticalText(
     fontWeight: FontWeight?,
     modifier: Modifier = Modifier,
 ) {
+    // 超长标题按字数上限截断并补省略号，防止 17+ 字在 48dp 行内纵向溢出；单字行 maxLines=1 收口。
+    val capped = if (text.length > SETTING_TITLE_MAX_CHARS) {
+        text.take(SETTING_TITLE_MAX_CHARS) + "…"
+    } else {
+        text
+    }
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        text.forEach { ch ->
+        capped.forEach { ch ->
             BasicText(
                 text = ch.toString(),
                 style = TextStyle(
@@ -253,6 +273,8 @@ private fun VerticalText(
                     // 行高 = 字号 × 1.25 兜底；适用：竖排字距不过挤也不过松，规格未给具体行距。
                     // F-73 待规格化：竖排行距 ×1.25 与当前值/控件间距无规格，为写码自拟兜底值（审计 表三#2，待重做后回填规格出处）
                     lineHeight = fontSize * 1.25f,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 ),
             )
         }

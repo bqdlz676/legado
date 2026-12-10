@@ -3,14 +3,17 @@
     <!-- 顶部 1px 古铜金线 -->
     <item android:gravity="top">
         <shape>
-            <solid android:color="#4DD4A54A" />
+            <solid android:color="@color/ink_color_glow" />
             <size android:height="1dp" />
         </shape>
     </item>
-    <!-- 墨底：原深墨渐变按规格 I2 禁用线形渐变，改为纯色墨底（ink_text_primary）。 -->
+    <!-- 墨底：上浅下深 -->
     <item>
         <shape>
-            <solid android:color="@color/ink_text_primary" />
+            <gradient
+                android:angle="270"
+                android:endColor="#12100C"
+                android:startColor="#1E1A14" />
         </shape>
     </item>
 </layer-list>

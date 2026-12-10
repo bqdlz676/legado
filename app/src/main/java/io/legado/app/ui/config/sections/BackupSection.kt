@@ -26,6 +26,7 @@ import io.legado.app.help.ExternalAssetsPack
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.LocalConfig
 import io.legado.app.help.storage.BackupConfig
+import io.legado.app.ui.config.maskWebDavPassword
 import io.legado.app.ui.config.settings.InkBottomSheetHost
 import io.legado.app.ui.config.settings.ListPickSheet
 import io.legado.app.ui.config.settings.MultiChoiceSheet
@@ -99,7 +100,7 @@ fun BackupSection(actions: SectionActions) {
                         textExit.open()
                     }
                 },
-                ValueRow(stringRes(R.string.web_dav_pw), context.getPrefString(PreferKey.webDavPassword)?.let { "*".repeat(it.length) } ?: stringRes(R.string.web_dav_pw_s)) {
+                ValueRow(stringRes(R.string.web_dav_pw), maskWebDavPassword(context.getPrefString(PreferKey.webDavPassword)) ?: stringRes(R.string.web_dav_pw_s)) {
                     if (textExit.canOpen) {
                         textTarget = PrefTextTarget(PreferKey.webDavPassword, R.string.web_dav_pw, context.getPrefString(PreferKey.webDavPassword), true)
                         textExit.open()

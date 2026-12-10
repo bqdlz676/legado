@@ -8,14 +8,14 @@
   <path
       android:pathData="M6,10 Q10,9 14,8 Q15,11 16,14"
       android:strokeWidth="1.5"
-      android:strokeColor="#8B6914"
+      android:strokeColor="@color/ink_brand_copper"
       android:strokeLineCap="round"
       android:strokeLineJoin="round" />
   <!-- 耳朵短弧：起(8,12) 收(10,8) -->
   <path
       android:pathData="M8,12 Q9,10 10,8"
       android:strokeWidth="1.5"
-      android:strokeColor="#8B6914"
+      android:strokeColor="@color/ink_brand_copper"
       android:strokeLineCap="round"
       android:strokeLineJoin="round" />
 </vector>

@@ -1,9 +1,11 @@
 package io.legado.app.ui.config.diag
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -19,6 +21,8 @@ import io.legado.app.core.host.prefetchblank.PfbKind
 import io.legado.app.core.host.prefetchwin.WinDirection
 import io.legado.app.core.host.reviewthread.ThreadPost
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.InkButton
+import io.legado.app.ui.components.InkButtonVariant
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.contract.ComponentVisualState
 import io.legado.app.ui.config.diag.bridge.BindingThreadBridge
@@ -44,6 +48,9 @@ import io.legado.app.ui.config.diag.bridge.VolumeTriStateBridge
  */
 @Composable
 fun DiagnosticPanelHost(route: DiagnosticPanelRoute, onBack: () -> Unit) {
+    // 系统返回键：先关面板槽位（onBack 由设置页宿主清槽位），回到分组列表；
+    // 分组列表层再返回交主壳 BackHandler 收口，面板不直接退壳。
+    BackHandler { onBack() }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -63,6 +70,13 @@ fun DiagnosticPanelHost(route: DiagnosticPanelRoute, onBack: () -> Unit) {
             DiagnosticPanelRoute.NETWORK_FETCH_DIAG -> NetworkFetchPanel()
             DiagnosticPanelRoute.TOOLS_DIAG -> ToolsPanel()
         }
+        Spacer(Modifier.height(16.dp))
+        InkButton(
+            text = "返回",
+            onClick = onBack,
+            modifier = Modifier.fillMaxWidth(),
+            variant = InkButtonVariant.GHOST,
+        )
     }
 }
 

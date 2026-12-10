@@ -8,14 +8,14 @@
   <path
       android:pathData="M12,6 L12,16"
       android:strokeWidth="1.5"
-      android:strokeColor="#8B6914"
+      android:strokeColor="@color/ink_brand_copper"
       android:strokeLineCap="round"
       android:strokeLineJoin="round" />
   <!-- 横线（书写墨迹）：x 7→17，y=18 -->
   <path
       android:pathData="M7,18 L17,18"
       android:strokeWidth="1.5"
-      android:strokeColor="#8B6914"
+      android:strokeColor="@color/ink_brand_copper"
       android:strokeLineCap="round"
       android:strokeLineJoin="round" />
 </vector>

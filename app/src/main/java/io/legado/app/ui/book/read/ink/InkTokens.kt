@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.legado.app.ui.book.read.vertical.VerticalTokens
+import io.legado.app.ui.components.ComponentPalette
 import io.legado.app.ui.components.VerticalReaderParams
 
 /**
@@ -19,48 +20,48 @@ import io.legado.app.ui.components.VerticalReaderParams
  *  TEXT_ACCENT / BRAND_GOLD / BRAND_COPPER / COLOR_LINK / COLOR_DIVIDER / COLOR_GLOW。
  *  下面同时保留 camelCase 别名，供同仓旧引用平滑过渡；二者指向同一 [Color]。
  *
- * TODO(D23 收口)：12 色 / 曲线 / 时长的唯一真值源是 io.legado.app.ui.components.ComponentPalette；
- * 本对象是阅读页 Compose 侧副本，本轮只留值不改引用，后续改为转发到单源后删除本副本。
+ * 12 色 / 曲线 / 时长的唯一真值源是 io.legado.app.ui.components.ComponentPalette；
+ * 本对象是阅读页 Compose 侧转发层，色值转发单源、不再保留独立 hex 副本。
  */
 object InkTokens {
 
     // ─────────────────────────── 12 色语义 Token（冻结名） ───────────────────────────
 
     /** --bg-page 宣纸底 #F7F1E6 */
-    val BG_PAGE: Color = Color(0xFFF7F1E6)
+    val BG_PAGE: Color = Color(ComponentPalette.BG_PAGE)
 
     /** --bg-surface 绢帛面（气泡 / 底栏 / Sheet）#EFE8D8 */
-    val BG_SURFACE: Color = Color(0xFFEFE8D8)
+    val BG_SURFACE: Color = Color(ComponentPalette.BG_SURFACE)
 
     /** --bg-overlay 磨砂遮罩 rgba(26,20,16,.45) */
-    val BG_OVERLAY: Color = Color(0x731A1410)
+    val BG_OVERLAY: Color = Color(ComponentPalette.BG_OVERLAY)
 
     /** --text-primary 墨色 #1A1410 */
-    val TEXT_PRIMARY: Color = Color(0xFF1A1410)
+    val TEXT_PRIMARY: Color = Color(ComponentPalette.TEXT_PRIMARY)
 
     /** --text-secondary 茶褐 #5C4F3A */
-    val TEXT_SECONDARY: Color = Color(0xFF5C4F3A)
+    val TEXT_SECONDARY: Color = Color(ComponentPalette.TEXT_SECONDARY)
 
     /** --text-tertiary 灰褐（进度线未读段「云灰」）#9B9687 */
-    val TEXT_TERTIARY: Color = Color(0xFF9B9687)
+    val TEXT_TERTIARY: Color = Color(ComponentPalette.TEXT_TERTIARY)
 
     /** --text-accent 朱砂（进度线已读段）#C23B2E */
-    val TEXT_ACCENT: Color = Color(0xFFC23B2E)
+    val TEXT_ACCENT: Color = Color(ComponentPalette.TEXT_ACCENT)
 
     /** --brand-gold 暖金 #D4A54A */
-    val BRAND_GOLD: Color = Color(0xFFD4A54A)
+    val BRAND_GOLD: Color = Color(ComponentPalette.BRAND_GOLD)
 
     /** --brand-copper 古铜 #8B6914 */
-    val BRAND_COPPER: Color = Color(0xFF8B6914)
+    val BRAND_COPPER: Color = Color(ComponentPalette.BRAND_COPPER)
 
     /** --color-link 链接 / 朱砂 #C23B2E */
-    val COLOR_LINK: Color = Color(0xFFC23B2E)
+    val COLOR_LINK: Color = Color(ComponentPalette.COLOR_LINK)
 
     /** --color-divider 细分隔线 rgba(26,20,16,.08) */
-    val COLOR_DIVIDER: Color = Color(0x141A1410)
+    val COLOR_DIVIDER: Color = Color(ComponentPalette.COLOR_DIVIDER)
 
     /** --color-glow 金辉 rgba(212,165,74,.3) */
-    val COLOR_GLOW: Color = Color(0x4DD4A54A)
+    val COLOR_GLOW: Color = Color(ComponentPalette.COLOR_GLOW)
 
     // ─────────────────────── camelCase 过渡别名（与冻结名同色，勿新增独立色值） ───────────────────────
 

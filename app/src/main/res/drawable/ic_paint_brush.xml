@@ -7,14 +7,14 @@
     android:viewportHeight="24">
   <!-- 笔杆竖线：x=12 y=6→19（描边） -->
   <path
-      android:strokeColor="#8B6914"
+      android:strokeColor="@color/ink_brand_copper"
       android:strokeWidth="1.5"
       android:strokeLineCap="round"
       android:strokeLineJoin="round"
       android:pathData="M12,6 L12,19" />
   <!-- 顶部墨点：cx=12 cy=5 r=3；上/右/下贝塞尔圆弧，左侧内收微平；描边轮廓，无 fillColor -->
   <path
-      android:strokeColor="#8B6914"
+      android:strokeColor="@color/ink_brand_copper"
       android:strokeWidth="1.5"
       android:strokeLineCap="round"
       android:strokeLineJoin="round"

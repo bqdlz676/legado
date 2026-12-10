@@ -15,13 +15,13 @@ import io.legado.app.ui.components.InkButtonVariant
 import io.legado.app.ui.components.InkEmptyState
 
 /**
- * D20 目录面板（交付 3 壳层接线）。
+ * D20 横排目录面板（交付 3 壳层接线）。
  *
- * 与外部全量目录（`ui/book/toc/TocActivity`）共存：本面板为阅读壳内的章节行入口；
- * 方向与阅读预设同源，切换不丢选中项与滚动锚定（状态层 [D20TocState]）。
+ * 与竖排目录（既有 [io.legado.app.ui.book.toc.TocActivity]）共存：本面板为阅读壳内的
+ * 横排形态入口；方向切换由 [D20TocState.switchOrientation] 保留选中项与滚动锚定。
  *
  * 兜底：章节列表为空时走既有 [InkEmptyState]，不出空白列表；页码缺项记 `-1`，不显示页码位。
- * 全量章节数据源由宿主从 BookChapterDao 灌入（见报告边界）。
+ * 全量章节数据源待宿主从 BookChapterDao 灌入（见报告边界）。
  */
 @Composable
 fun D20TocPanel(
@@ -30,12 +30,12 @@ fun D20TocPanel(
     modifier: Modifier = Modifier,
 ) {
     D20PanelColumn(modifier) {
-        D20SectionTitle(if (state.orientation == ReaderScript.ModernHorizontal) "目录 · 横排" else "目录 · 竖排")
+        D20SectionTitle(if (state.orientation == ReadOrientation.Horizontal) "目录 · 横排" else "目录 · 竖排")
         if (state.isEmpty()) {
             InkEmptyState(message = "目录暂无章节", compact = true)
             return@D20PanelColumn
         }
-        Column(verticalArrangement = Arrangement.spacedBy(ComponentTokens.bubbleGap)) {
+        Column(verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd)) {
             state.chapters.forEach { chapter ->
                 val selected = state.selectedIndex == chapter.index
                 InkButton(

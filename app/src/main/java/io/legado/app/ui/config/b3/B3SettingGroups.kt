@@ -1,5 +1,6 @@
 package io.legado.app.ui.config.b3
 
+import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -9,12 +10,23 @@ import io.legado.app.R
 import io.legado.app.audio.VolumeTriStateBridge
 import io.legado.app.constant.PreferKey
 import io.legado.app.help.SystemClockPort
+import io.legado.app.help.candlelight.CandlelightGradient
+import io.legado.app.ui.config.ConfigActivity
+import io.legado.app.ui.config.ConfigTag
 import io.legado.app.ui.config.backuptool.BackupToolRoute
 import io.legado.app.ui.config.diag.DiagnosticPanelRoute
+import io.legado.app.ui.config.maskWebDavPassword
+import io.legado.app.ui.config.readaloud.ReadAloudPanelRoute
 import io.legado.app.ui.config.readercore.ReaderCorePanelRoute
 import io.legado.app.ui.main.search.SettingHintBridge
-import io.legado.app.ui.map.astro.SkyActivity
+import io.legado.app.ui.map.chronicle.ChronicleHostActivity
+import io.legado.app.ui.map.chronicle.ChronicleTarget
+import io.legado.app.ui.map.inspect.AstroInspectHostActivity
+import io.legado.app.ui.map.inspect.AstroInspectTarget
+import io.legado.app.ui.map.projroute.ProjRouteHostActivity
+import io.legado.app.ui.map.projroute.ProjRouteTarget
 import io.legado.app.ui.map.replay.ReplayActivity
+import io.legado.app.ui.skin.spec.SpecBookHostActivity
 import io.legado.app.utils.putPrefInt
 import io.legado.app.utils.putPrefString
 
@@ -58,6 +70,24 @@ fun b3ReaderCorePanelRows(
 }
 
 /**
+ * 朗读面板注册行清单（纯函数，无 Compose 副作用，供设置页装配与注册点单测共用）。
+ *
+ * 每个路由一行：标题 / 摘要 / 别名取 [ReadAloudPanelRoute] 枚举；点击经 [openReadAloud]
+ * 上交设置页宿主挂起 [io.legado.app.ui.config.readaloud.ReadAloudPanelHost] 面板。
+ */
+fun b3ReadAloudPanelRows(
+    openReadAloud: (ReadAloudPanelRoute) -> Unit,
+): List<B3Row> = ReadAloudPanelRoute.entries.map { route ->
+    B3ReadAloudRow(
+        route = route,
+        title = route.title,
+        summary = route.summary,
+        keywords = route.keywords,
+        onClick = { openReadAloud(route) },
+    )
+}
+
+/**
  * 备份与导入工具面板注册行清单（纯函数，无 Compose 副作用，供设置页装配与注册点单测共用）。
  *
  * 每个路由一行：标题 / 摘要 / 别名取 [BackupToolRoute] 枚举；点击经 [openBackupTool]
@@ -96,6 +126,108 @@ fun b3DiagPanelRows(
 }
 
 /**
+ * Google TTS 导航行（纯函数，行文案 / 别名收口在本工厂，供设置页装配与单测共用）。
+ * 标题压到竖排字数上限内，长说明落摘要；点击经 [openUrl] 拉起既有 Play 详情页。
+ */
+fun b3TtsRow(openUrl: (String) -> Unit): B3ValueRow = B3ValueRow(
+    title = "Google TTS",
+    summary = "朗读引擎；推荐安装以获得更好朗读体验 · Google Play",
+    keywords = listOf("tts", "朗读", "引擎"),
+    onClick = { openUrl(GOOGLE_TTS_URL) },
+)
+
+/** 旧设置壳分区路由标签：备份 / 恢复分区（ConfigActivity `configTag=backupConfig`）。 */
+const val B3_RESTORE_CONFIG_TAG: String = ConfigTag.BACKUP_CONFIG
+
+/**
+ * 从备份文件恢复导航行（纯函数，行文案 / 别名收口在本工厂，供设置页装配与单测共用）。
+ * 点击经 [launchConfig] 拉起旧设置壳备份分区；文件选择与冲突合并（晚覆盖早、同戳保持本地、
+ * 不做 diff 合并）复用既有备份批次链路，本页不另造文件选择契约。
+ */
+fun b3RestoreRow(launchConfig: (String) -> Unit): B3ValueRow = B3ValueRow(
+    title = "从备份文件恢复",
+    summary = "晚覆盖早、同戳保持本地，不做 diff 合并；进入备份分区选择备份文件",
+    keywords = listOf("restore", "恢复", "备份"),
+    onClick = { launchConfig(B3_RESTORE_CONFIG_TAG) },
+)
+
+/**
+ * 基线孤儿入口注册行清单（纯函数，行文案走 [B3OrphanEntry] 登记的字符串资源，供设置页
+ * 装配与注册点单测共用）。
+ *
+ * 每条登记一行：标题 / 摘要 / 别名取 [B3OrphanEntry]；Activity 入口点击经
+ * [launchOrphanEntry] 拉起已注册宿主，inspector 入口上交 [openTarget] 挂既有弹层槽位。
+ * 新增孤儿入口时先在 [B3OrphanEntry] 追加条目，不在页面内联散点注册。
+ */
+@Composable
+internal fun b3OrphanRows(
+    context: Context,
+    openTarget: (B3SheetTarget) -> Unit,
+): List<B3Row> = B3OrphanEntry.entries.map { entry ->
+    B3ValueRow(
+        title = stringResource(entry.titleRes),
+        summary = stringResource(entry.summaryRes),
+        keywords = entry.keywords,
+        onClick = { launchOrphanEntry(context, entry, openTarget) },
+    )
+}
+
+/**
+ * 孤儿入口启动分发：枚举穷尽分支，无兜底 else。Activity 直达已注册宿主（Intent extra 由
+ * 宿主伴生 `launchIntent` 或固定 `configTag` 约定构造，不自拼第二种启动方式）；SHEET 目标
+ * 上交设置页宿主挂既有 inspector 弹层，返回清槽位。
+ */
+private fun launchOrphanEntry(
+    context: Context,
+    entry: B3OrphanEntry,
+    openTarget: (B3SheetTarget) -> Unit,
+) {
+    when (entry) {
+        B3OrphanEntry.ASTRO_MARK -> context.startActivity(
+            AstroInspectHostActivity.launchIntent(context, AstroInspectTarget.MARK),
+        )
+
+        B3OrphanEntry.ASTRO_LOSS -> context.startActivity(
+            AstroInspectHostActivity.launchIntent(context, AstroInspectTarget.LOSS),
+        )
+
+        B3OrphanEntry.ASTRO_RANK -> context.startActivity(
+            AstroInspectHostActivity.launchIntent(context, AstroInspectTarget.RANK),
+        )
+
+        B3OrphanEntry.CHRONICLE_EVENT -> context.startActivity(
+            ChronicleHostActivity.launchIntent(context, ChronicleTarget.CHRONICLE),
+        )
+
+        B3OrphanEntry.CHRONICLE_OMEN -> context.startActivity(
+            ChronicleHostActivity.launchIntent(context, ChronicleTarget.OMEN),
+        )
+
+        B3OrphanEntry.PROJ_PROJECT -> context.startActivity(
+            ProjRouteHostActivity.launchIntent(context, ProjRouteTarget.PROJ),
+        )
+
+        B3OrphanEntry.PROJ_ROUTE -> context.startActivity(
+            ProjRouteHostActivity.launchIntent(context, ProjRouteTarget.ROUTE),
+        )
+
+        B3OrphanEntry.SPEC_BOOK -> context.startActivity(SpecBookHostActivity.launchIntent(context))
+
+        B3OrphanEntry.REPLAY -> context.startActivity(Intent(context, ReplayActivity::class.java))
+
+        B3OrphanEntry.CONFIG -> context.startActivity(
+            Intent(context, ConfigActivity::class.java).putExtra("configTag", ConfigTag.OTHER_CONFIG),
+        )
+
+        B3OrphanEntry.INSPECT_CONTRAST -> openTarget(B3SheetTarget.ContrastCheck)
+
+        B3OrphanEntry.INSPECT_DIMMASK -> openTarget(B3SheetTarget.DimmaskPreview)
+
+        B3OrphanEntry.INSPECT_FONTSIZE -> openTarget(B3SheetTarget.FontsizeLadder)
+    }
+}
+
+/**
  * 装配当前可见分组列表。
  *
  * @param actions 侧效动作契约
@@ -112,6 +244,9 @@ internal fun b3SettingGroups(
     openPanel: (ReaderCorePanelRoute) -> Unit,
     openBackupTool: (BackupToolRoute) -> Unit,
     openDiagPanel: (DiagnosticPanelRoute) -> Unit,
+    openReadAloud: (ReadAloudPanelRoute) -> Unit,
+    openSoundPanel: () -> Unit,
+    openCandlelightPanel: () -> Unit,
 ): List<B3SettingGroup> {
     val context = LocalContext.current
 
@@ -133,6 +268,14 @@ internal fun b3SettingGroups(
     // R11：字体档位落盘既有正文字体域字符串键（取值依据见返工报告 §R11）；初始值 / 外部改键均由桥重读。
     val fontStored = rememberB3String(PreferKey.fontFolder, fontEntries.first())
     val fontChoice = b3FontEntryFor(fontStored, fontEntries, fontEntries.first())
+
+    // 烛光渐变：开关 / 强度落 SP；摘要显档位，点击挂起烛光设置小面板。
+    val candlelightEnabled = rememberB3Boolean(PreferKey.candlelightEnabled, false)
+    val candlelightIntensity = rememberB3Int(
+        PreferKey.candlelightIntensity,
+        CandlelightGradient.DEFAULT_INTENSITY_PERCENT,
+    )
+    val candlelightSummary = if (candlelightEnabled) "开 · $candlelightIntensity%" else "关"
 
     // ── 备份与云同步分组 ──
     val webDavUrl = rememberB3String(PreferKey.webDavUrl, null)
@@ -221,8 +364,17 @@ internal fun b3SettingGroups(
                 B3ValueRow(
                     title = "音效反馈",
                     summary = "与阅读底栏三态双向同步，默认全响；同源状态位随 D27 后端落地接入。",
-                    keywords = listOf("sound", "音效", "声音", "InkSoundPool"),
-                    onClick = { volumeBridge.toggle() },
+                    keywords = b3SoundMirrorRow.keywords,
+                    onClick = {
+                        volumeBridge.toggle()
+                        openSoundPanel()
+                    },
+                ),
+                B3ValueRow(
+                    title = "烛光渐变",
+                    summary = candlelightSummary,
+                    keywords = listOf("candle", "烛光", "渐变", "光源", "暖光"),
+                    onClick = openCandlelightPanel,
                 ),
                 B3SwitchRow(
                     key = PreferKey.enableMangaEInk,
@@ -245,25 +397,7 @@ internal fun b3SettingGroups(
                     def = false,
                     keywords = listOf("gray", "灰度", "黑白"),
                 ),
-            ) + b3ReaderCorePanelRows(openPanel),
-        ),
-        // ── 星图与战役：把已在树里、但一直没进 Manifest 的两个产品面接出来 ──
-        B3SettingGroup(
-            title = "星图与战役",
-            rows = listOf(
-                B3ValueRow(
-                    title = "星图",
-                    summary = "天文投影 · 星表 / 节气 / 月建",
-                    keywords = listOf("sky", "星图", "星空", "天文", "节气"),
-                    onClick = { context.startActivity(Intent(context, SkyActivity::class.java)) },
-                ),
-                B3ValueRow(
-                    title = "战役回放",
-                    summary = "长平之战 · 回合 / 士气 / 告警",
-                    keywords = listOf("replay", "战役", "回放", "推演"),
-                    onClick = { context.startActivity(Intent(context, ReplayActivity::class.java)) },
-                ),
-            ),
+            ) + b3ReaderCorePanelRows(openPanel) + b3ReadAloudPanelRows(openReadAloud),
         ),
         B3SettingGroup(
             title = "备份与云同步",
@@ -310,7 +444,7 @@ internal fun b3SettingGroups(
                 ),
                 B3ValueRow(
                     title = stringResource(R.string.web_dav_pw),
-                    summary = webDavPassword?.takeIf { it.isNotBlank() }?.let { "•".repeat(it.length) }
+                    summary = maskWebDavPassword(webDavPassword)
                         ?: stringResource(R.string.web_dav_pw_s),
                     keywords = listOf("webdav", "password", "密码"),
                     onClick = {
@@ -347,24 +481,15 @@ internal fun b3SettingGroups(
                     keywords = listOf("backup", "备份"),
                     onClick = actions.backupNow,
                 ),
-                B3InfoRow(
-                    title = "从备份文件恢复",
-                    // 冲突口径与纯函数 b3PickLaterTimestamp 同参：晚覆盖早、同戳保持本地、不做 diff 合并；
-                    // 底层 Restore 合并接入该判定归备份批次（见返工报告 §O-10）。
-                    summary = "文件选择契约随宿主批次接入；冲突按最后修改时间戳晚覆盖早，不做 diff 合并。",
-                    keywords = listOf("restore", "恢复"),
-                ),
+                b3RestoreRow { tag ->
+                    context.startActivity(Intent(context, ConfigActivity::class.java).putExtra("configTag", tag))
+                },
             ) + b3BackupToolRows(openBackupTool),
         ),
         B3SettingGroup(
             title = "其它",
             rows = listOf(
-                B3ValueRow(
-                    title = "推荐安装 Google TTS 引擎以获得更好的朗读体验",
-                    summary = "Google Play",
-                    keywords = listOf("tts", "朗读", "引擎"),
-                    onClick = { actions.openUrl(GOOGLE_TTS_URL) },
-                ),
+                b3TtsRow(actions.openUrl),
                 B3ValueRow(
                     title = stringResource(R.string.clear_cache),
                     summary = stringResource(R.string.clear_cache_summary),
@@ -414,6 +539,10 @@ internal fun b3SettingGroups(
                     },
                 ),
             ) + b3DiagPanelRows(openDiagPanel),
+        ),
+        B3SettingGroup(
+            title = "星图 · 编年 · 装帧",
+            rows = b3OrphanRows(context, openTarget),
         ),
     )
 }
