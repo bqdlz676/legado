@@ -1,6 +1,8 @@
 package io.legado.app.ui.book.read.ink
 
 import android.content.BroadcastReceiver
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -395,9 +397,28 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
                     controller.openChapter(index)
                 },
                 onShare = {
-                    // 卡片截图 / 导出宿主待接（见阻塞清单2）；此处清选中并回执，不产空卡。
-                    controller.shareEntry.clear()
-                    Toast.makeText(this@InkReadActivity, "分享卡片已生成", Toast.LENGTH_SHORT).show()
+                    // patch243：卡片截图导出宿主仍未接（本仓无 GraphicsLayer.toBitmap，见阻塞清单2），
+                    // 原先弹"分享卡片已生成"是假回执（无任何产物）。改为真能力：书摘文本复制到剪贴板，
+                    // 空选中给出可执行提示，不再谎报已生成。
+                    val text = controller.shareEntry.selectedText
+                    val title = controller.shareEntry.chapterTitle
+                    if (text.isBlank()) {
+                        Toast.makeText(
+                            this@InkReadActivity,
+                            "先选中一段正文，再复制书摘",
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    } else {
+                        val payload = if (title.isBlank()) text else "$title\n\n$text"
+                        getSystemService(ClipboardManager::class.java)
+                            ?.setPrimaryClip(ClipData.newPlainText("落文书摘", payload))
+                        controller.shareEntry.clear()
+                        Toast.makeText(
+                            this@InkReadActivity,
+                            "书摘已复制（卡片导出待接）",
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    }
                 },
                 onEditContent = {
                     optionsVisible = false

@@ -150,7 +150,11 @@ jobs:
               fh.write('code_changed=%s\n' % ('true' if code_changed else 'false'))
               fh.write('lane=%s\n' % lane)
               fh.write('changed_files<<EOF\n')
-              fh.write('\n'.join(files))
+              # 上限 200 条：全量写 GITHUB_OUTPUT 会撑爆单 output 上限（run 48297866411 实证），
+              # 下游无消费方，此处只需"有样本 + 有总数"，截断不丢信息。
+              fh.write('\n'.join(files[:200]))
+              if len(files) > 200:
+                  fh.write('\n# truncated: %d of %d files' % (200, len(files)))
               fh.write('\nEOF\n')
           print('lane=%s code_changed=%s' % (lane, code_changed))
           print('changed_files=%s' % files)
