@@ -28,9 +28,8 @@ fun D20ReaderOptionsSheet(
     visible: Boolean,
     onDismiss: () -> Unit,
     controller: InkReadController,
-    shareParams: ShareCardParams?,
     onPickChapter: (Int) -> Unit,
-    onShare: (ShareCardParams) -> Unit,
+    onShare: (ShareExportRequest) -> Unit,
     onEditContent: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -53,6 +52,8 @@ fun D20ReaderOptionsSheet(
                     state = controller.modeState,
                     onToggle = { controller.toggleMode() },
                 )
+                // 对照阅读入口（双列 overlay 未建期间置灰；available 判据待数据通道接入）。
+                D20CompareEntryPanel()
                 // 交付 2：阅读主题（底色 / 烛光 / 暗角开关承接）。
                 D20ThemePanel(state = controller.themeState)
                 // 交付 2b：烛光观感三参数（亮度 / 暖度 / 暗角）+ 三档预设；与主题共用同一状态件。
@@ -61,10 +62,10 @@ fun D20ReaderOptionsSheet(
                 D20TocPanel(state = controller.tocState, onPick = onPickChapter)
                 // 交付 5：高亮类型选择（映射既有 HighlightStyle 族）。
                 D20HighlightPanel(state = controller.highlightMenu)
-                // 交付 4：书摘分享（装配既有 ShareCard 入参快照）。
+                // 交付 4：书摘分享；卡面快照取控制器持有的预览状态机，面板不另算一份。
                 D20SharePanel(
                     state = controller.shareEntry,
-                    params = shareParams,
+                    preview = controller.sharePreview,
                     onConfirm = onShare,
                 )
                 // 交付 6：计时进度展示 + 目标录入。

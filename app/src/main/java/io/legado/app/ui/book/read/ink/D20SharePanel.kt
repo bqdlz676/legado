@@ -18,21 +18,22 @@ import io.legado.app.ui.components.InkEmptyState
 /**
  * D20 书摘分享面板（交付 4 壳层接线）。
  *
- * 只装配既有 [io.legado.app.ui.card.ShareCard] 所需入参快照 [ShareCardParams]，
+ * 卡面入参快照只取既有预览状态机 [D20SharePreviewState.params]，面板不另算一份；
  * 截图 / 导出仍走既有卡片链路，本面板不持 Bitmap、不造第二套卡片几何。
  *
- * 兜底：无选中文段时 [prepare] 返回 `null`，展示空态且不产出空卡。
+ * 兜底：无选中文段时状态机保持 CLOSED、[D20SharePreviewState.params] 为 `null`，
+ * 展示空态且不产出空卡。
  */
 @Composable
 fun D20SharePanel(
     state: D20ShareEntryState,
-    params: ShareCardParams?,
-    onConfirm: (ShareCardParams) -> Unit,
+    preview: D20SharePreviewState,
+    onConfirm: (ShareExportRequest) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     D20PanelColumn(modifier) {
         D20SectionTitle("书摘分享")
-        val snapshot = params
+        val snapshot = preview.params
         if (snapshot == null) {
             InkEmptyState(message = "暂无选中文段，选中正文后可分享", compact = true)
             return@D20PanelColumn
@@ -54,11 +55,33 @@ fun D20SharePanel(
                     fontFamily = FontFamily.Serif,
                 ),
             )
+            // 已导出回执：既有导出函数回灌的可访问 Uri 串；未导出 / 失败保持为空不显示。
+            preview.exportedUri?.let { uri ->
+                BasicText(
+                    text = uri,
+                    style = TextStyle(
+                        color = ComponentTokens.textSecondary,
+                        fontSize = 12.sp,
+                        fontFamily = FontFamily.Serif,
+                    ),
+                )
+            }
             InkButton(
-                text = "生成分享卡片",
-                onClick = { onConfirm(snapshot) },
+                text = when (preview.status) {
+                    D20SharePreviewStatus.EXPORTING -> "导出中…"
+                    D20SharePreviewStatus.EXPORTED -> "已导出"
+                    D20SharePreviewStatus.FAILED -> "重试导出"
+                    D20SharePreviewStatus.READY -> "生成分享卡片"
+                    D20SharePreviewStatus.CLOSED -> "生成分享卡片"
+                },
+                onClick = {
+                    val request = preview.beginExport()
+                    if (request != null) onConfirm(request)
+                },
                 modifier = Modifier.fillMaxWidth(),
                 variant = InkButtonVariant.PRIMARY,
+                enabled = preview.canExport,
+                loading = preview.status == D20SharePreviewStatus.EXPORTING,
             )
         }
     }

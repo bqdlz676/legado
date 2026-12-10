@@ -182,6 +182,13 @@ class InkReadController(
     /** 书摘分享入口状态：只持有选中段，截图 / 导出走既有卡片链路。 */
     val shareEntry: D20ShareEntryState = D20ShareEntryState()
 
+    /**
+     * 分享卡预览状态机：承接 [shareEntry] 装配的卡面入参快照，驱动预览开合 / 导出请求 /
+     * 结果回执状态迁移。本件不持 Bitmap / Context / Uri 句柄；位图截图与落盘走既有卡片
+     * 导出函数（GraphicsLayer 截图通道待接，见阻塞清单2），本控制器只转发状态迁移。
+     */
+    val sharePreview: D20SharePreviewState = D20SharePreviewState()
+
     /** 高亮类型菜单状态：选档映射既有 HighlightStyle 族。 */
     val highlightMenu: D20HighlightMenuState = D20HighlightMenuState()
 
@@ -501,6 +508,24 @@ class InkReadController(
     /** 选中段喂入书摘入口；选区通道（N05）接通后由宿主回灌选中文段与章节标题。 */
     fun applySelection(text: String, chapterTitle: String) {
         shareEntry.select(text, chapterTitle)
+    }
+
+    /** 分享入参快照喂入预览状态机；无选中段（null）时状态机保持关闭，不产空卡。 */
+    fun openSharePreview(params: ShareCardParams?) {
+        sharePreview.open(params)
+    }
+
+    /** 关闭分享预览：清入参快照与导出回执，回到关闭态。 */
+    fun dismissSharePreview() {
+        sharePreview.dismiss()
+    }
+
+    /**
+     * 卡片导出回执回灌：既有导出函数返回可访问 Uri 串时调本方法；空白 / null 按失败落
+     * FAILED。位图截图通道接通后由宿主回调，本方法只转发状态迁移，不持句柄。
+     */
+    fun notifyShareExportResult(uri: String?) {
+        sharePreview.onExportResult(uri)
     }
 
     /** 计时前台恢复；Activity onStart 挂接。 */

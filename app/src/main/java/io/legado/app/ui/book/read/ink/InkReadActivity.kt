@@ -376,6 +376,12 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
                 theme = controller.themeState.theme,
             )
 
+            // 快照喂入预览状态机：预览行只消费状态机持有件，不在面板另算一份；
+            // 无选中（null）时状态机保持 CLOSED，不产空卡。
+            LaunchedEffect(shareParams) {
+                controller.openSharePreview(shareParams)
+            }
+
             InkReaderBook(
                 onCatalog = { tocLauncher.launch(ReadBook.book?.bookUrl.orEmpty()) },
                 onTts = { runCatching { ReadAloud.play(this@InkReadActivity) } },
@@ -390,17 +396,22 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
             // D20 阅读设置汇总面板：六簇设置 + patch210 三簇面板统一挂载于此半屏。
             D20ReaderOptionsSheet(
                 visible = optionsVisible,
-                onDismiss = { optionsVisible = false },
+                onDismiss = {
+                    optionsVisible = false
+                    controller.dismissSharePreview()
+                },
                 controller = controller,
-                shareParams = shareParams,
                 onPickChapter = { index ->
                     optionsVisible = false
                     controller.openChapter(index)
                 },
-                onShare = {
+                onShare = { _request ->
                     // patch243：卡片截图导出宿主仍未接（本仓无 GraphicsLayer.toBitmap，见阻塞清单2），
                     // 原先弹"分享卡片已生成"是假回执（无任何产物）。改为真能力：书摘文本复制到剪贴板，
                     // 空选中给出可执行提示，不再谎报已生成。
+                    // _request 为状态机 beginExport 取出的导出请求快照（书名 / 日期 / 文件名）；
+                    // 位图落盘通道接通后，导出回执经 controller.notifyShareExportResult(uri) 回灌，
+                    // 本剪贴板兜底通道不产出卡片 Uri，不伪造 EXPORTED 回执。
                     val text = controller.shareEntry.selectedText
                     val title = controller.shareEntry.chapterTitle
                     if (text.isBlank()) {
