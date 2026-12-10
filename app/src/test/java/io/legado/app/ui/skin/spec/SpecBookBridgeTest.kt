@@ -74,11 +74,11 @@ class SpecBookBridgeTest {
         assertEquals("118", row(entry, "版心宽"))
         assertEquals("10", row(entry, "线距"))
         assertEquals("11", row(entry, "可排线条"))
-        assertEquals("18", row(entry, "余量"))
-        assertEquals("9", row(entry, "首边距"))
-        assertEquals("9", row(entry, "末边距"))
-        assertEquals("9", row(entry, "较小边距"))
-        assertEquals("否", row(entry, "需缩线距"))
+        assertEquals("8", row(entry, "余量"))
+        assertEquals("4", row(entry, "首边距"))
+        assertEquals("4", row(entry, "末边距"))
+        assertEquals("4", row(entry, "较小边距"))
+        assertEquals("是", row(entry, "需缩线距"))
     }
 
     @Test

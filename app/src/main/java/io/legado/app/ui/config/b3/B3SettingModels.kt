@@ -176,14 +176,16 @@ const val B3_PRESS_MOTION: String = "PRESS"
 // ────────────────────────────────────────────────────────────────────────────
 
 /**
- * 音效反馈行口径描述。[readOnly] = 本行只能装配为只读说明行；后续接入 D27 同源读取位时，
- * 不得在本页预埋第二份本地布尔（R7：设置→阅读→底栏三态双向同步，状态源唯一）。
+ * 音效反馈行口径描述。[readOnly] = 本行是否只能装配为只读说明行；D27 `InkSoundPool`
+ * 三态同源状态位（modeStore / currentMode / cycleMode）落地后，本行升级为可点三态行，
+ * 点击经音量三态桥循环切态，状态源仍唯一落在 `InkSoundPool`，页面不自存第二份布尔
+ * （R7：设置→阅读→底栏三态双向同步）。
  */
 data class B3SoundMirrorRow(val readOnly: Boolean, val keywords: List<String>)
 
 /** 音效镜像行静态描述；keywords 与装配行别名一致，供搜索兜底命中与单测谓词复用。 */
 val b3SoundMirrorRow: B3SoundMirrorRow = B3SoundMirrorRow(
-    readOnly = true,
+    readOnly = false,
     keywords = listOf("sound", "音效", "声音", "InkSoundPool"),
 )
 

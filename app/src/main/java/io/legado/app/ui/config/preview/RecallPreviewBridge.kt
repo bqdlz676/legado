@@ -32,10 +32,10 @@ class RecallPreviewBridge(
         return view
     }
 
-    /** 复位：清空命中与榜单；累计统计不清零（core 口径）。 */
+    /** 复位：清空命中与榜单；累计统计不清零（core 口径，Reset 只清命中/榜单，不动 recorder）。 */
     fun reset(): RecallPreviewView {
         host.accept(RecallEvent.Reset)
-        view = emptyView()
+        view = emptyView().copy(stats = host.stats())
         return view
     }
 

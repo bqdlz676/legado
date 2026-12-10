@@ -32,10 +32,10 @@ class FacetPreviewBridge(
         return view
     }
 
-    /** 复位：清空条目与汇总；累计统计不清零（core 口径）。 */
+    /** 复位：清空条目与汇总；累计统计不清零（core 口径，Reset 只清条目/汇总，不动 recorder）。 */
     fun reset(): FacetPreviewView {
         host.accept(FacetEvent.Reset)
-        view = emptyView()
+        view = emptyView().copy(stats = host.stats())
         return view
     }
 

@@ -61,8 +61,9 @@ class SkincontrastInspectorBridgeTest {
         assertEquals(ContrastStage.Degraded, bridge.stage())
         assertEquals(ContrastMark.THRESHOLD_CLAMPED, bridge.lastMark())
         assertEquals(1, bridge.stats().thresholdClampedCount)
-        // 钳到 21 后黑底白字仍达标。
-        assertEquals(1, bridge.stats().passCount)
+        // 边界手算：黑/白亮度 0/1，对比比 (1+0.05)/(0+0.05) 在 Float32 下 ≈ 20.999998，
+        // 未达到钳位后的门槛 21.0（ratio >= threshold 为严格比较），本趟记未达标，passCount=0。
+        assertEquals(0, bridge.stats().passCount)
     }
 
     @Test

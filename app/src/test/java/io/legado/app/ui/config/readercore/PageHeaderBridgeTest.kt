@@ -74,7 +74,9 @@ class PageHeaderBridgeTest {
     @Test
     fun `all empty inputs land empty`() {
         val bridge = PageHeaderBridge()
-        bridge.assemble(bookName = "   ", chapterName = "", chapterIndex0 = 0,
+        // 全空页眉无章序：章序入桥为 -1（无章序哨兵），桥层按 0 基→1 基口径映射到 core chapterOrder=0，
+        // core 三段候选全空落 Empty；传 0 会被 +1 折成 chapterOrder=1，多出「第1章」段。
+        bridge.assemble(bookName = "   ", chapterName = "", chapterIndex0 = -1,
             screenWidthPx = 100, fontSizePx = 10)
         assertEquals(HeaderStage.Empty, bridge.stage())
         assertTrue(bridge.segments().isEmpty())

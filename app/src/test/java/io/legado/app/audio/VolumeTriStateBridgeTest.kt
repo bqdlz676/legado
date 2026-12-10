@@ -21,10 +21,10 @@ class VolumeTriStateBridgeTest {
     @Test
     fun `三态循环序对齐 app 既有枚举`() {
         val b = bridge()
-        assertEquals(SfxMode.ALL, b.toggle())
         assertEquals(SfxMode.SFX_ONLY, b.toggle())
         assertEquals(SfxMode.MUTED, b.toggle())
         assertEquals(SfxMode.ALL, b.toggle())
+        assertEquals(SfxMode.SFX_ONLY, b.toggle())
         assertEquals(VolumeStage.Ready, b.stage())
         assertTrue(b.stats().successCount >= 4)
     }

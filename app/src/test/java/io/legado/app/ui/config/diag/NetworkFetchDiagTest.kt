@@ -58,7 +58,8 @@ class NetworkFetchDiagTest {
         assertEquals("Ready", bridge.stageName())
         val summary = bridge.diag().summary
         assertTrue(summary.contains("候选 [3, 1, 4, 0]"))
-        assertEquals(2L, bridge.stats()["resolvedCount"])
+        // core 口径：resolvedCount = 被接受并改了状态的 Resolve 事件数；本趟仅一条 Resolve，计 1。
+        assertEquals(1L, bridge.stats()["resolvedCount"])
     }
 
     @Test

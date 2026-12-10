@@ -57,6 +57,8 @@ class SearchResultBridgeTest {
         val b = bridge()
         val items = listOf(item("b1", "论语"), item("b2", "孟子"))
         assertTrue(b.appRank(items, "").isEmpty())
-        assertEquals(2, b.appRank(items, "论").size)
+        // 既有匹配口径为标题 / 作者 / 片段子串包含：「论语」命中前缀「论」，「孟子」不含「论」，
+        // 非命中条目被 rank 过滤，上屏仅 1 条（口径见 SearchMatcherTest 子串命中判据）。
+        assertEquals(1, b.appRank(items, "论").size)
     }
 }

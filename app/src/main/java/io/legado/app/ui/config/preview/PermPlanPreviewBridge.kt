@@ -24,7 +24,7 @@ import io.legado.app.core.host.permplan.state.PermState
  * 初始为空态：无场景、无计划行、审计空基线。
  */
 class PermPlanPreviewBridge(
-    private val recorder: PermAuditRecorder = PermAuditRecorder(),
+    private var recorder: PermAuditRecorder = PermAuditRecorder(),
 ) {
 
     /** 计划场景：决定各类权限的历史结论画像。 */
@@ -130,10 +130,11 @@ class PermPlanPreviewBridge(
         return snapshot(rows = rows, triggeredByUser = triggeredByUser)
     }
 
-    /** 复位：场景与播种清空，审计回空基线。 */
+    /** 复位：场景与播种清空，审计回空基线（换新记录器，三张表回到 [PermAudit.Empty]）。 */
     fun reset(): View {
         scenario = null
         seeded = emptyMap()
+        recorder = PermAuditRecorder()
         return snapshot()
     }
 

@@ -51,6 +51,9 @@ internal object SpecBridgeFormat {
     /** 布尔归一为「是 / 否」。 */
     fun yesNo(flag: Boolean): String = if (flag) "是" else "否"
 
+    /** 校验有效态归一为「有效 / 无效」（校验行专用，不与是/否判定混用）。 */
+    fun validText(valid: Boolean): String = if (valid) "有效" else "无效"
+
     /** 比率保留两位小数；NaN / 无穷不出现（core 已钳到 [0,1]）。 */
     fun ratio(value: Float): String = String.format("%.2f", value)
 
@@ -84,7 +87,7 @@ class MeanderBlankSpecBridge(
                     SpecRow("边宽", "24"),
                     SpecRow("单元边长", "12"),
                     SpecRow("线宽", "2"),
-                    SpecRow("校验", SpecBridgeFormat.yesNo(state.stats.valid)),
+                    SpecRow("校验", SpecBridgeFormat.validText(state.stats.valid)),
                 ),
                 "就绪",
                 null,
@@ -181,7 +184,7 @@ class SilverBlankSpecBridge(
                     SpecRow("版心宽", result.snapshot.pageWidth.toString()),
                     SpecRow("线距", result.snapshot.lineGap.toString()),
                     SpecRow("转折点", result.snapshot.turns.toString()),
-                    SpecRow("校验", SpecBridgeFormat.yesNo(result.snapshot.valid)),
+                    SpecRow("校验", SpecBridgeFormat.validText(result.snapshot.valid)),
                 ),
                 "就绪",
                 null,
@@ -240,9 +243,14 @@ class SilverRuleSpecBridge(
             )
             is RuleResult.Degraded -> Triple(
                 listOf(
+                    SpecRow("版心宽", result.snapshot.pageWidth.toString()),
+                    SpecRow("线距", result.snapshot.lineGap.toString()),
                     SpecRow("可排线条", result.snapshot.lines.toString()),
                     SpecRow("余量", result.snapshot.remainder.toString()),
+                    SpecRow("首边距", result.snapshot.headMargin.toString()),
+                    SpecRow("末边距", result.snapshot.tailMargin.toString()),
                     SpecRow("较小边距", result.snapshot.sideMargin.toString()),
+                    SpecRow("需缩线距", SpecBridgeFormat.yesNo(result.snapshot.needShrinkGap)),
                 ),
                 "降级",
                 result.reasonKey,

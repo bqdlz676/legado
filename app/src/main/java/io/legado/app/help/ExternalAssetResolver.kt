@@ -56,13 +56,19 @@ object ExternalAssetResolver {
 
     // ── 纯 JVM 内核（无 Android 依赖，宿主单测可直接喂临时目录 / lambda） ──────────────────
 
-    /** 规范化资产相对路径：去前导 `/`；非法形态（`..` 分量、绝对前缀）返回 null。 */
+    /**
+     * 规范化资产相对路径；非法形态返回 null：空串、绝对路径前缀（前导 `/` / `\`、
+     * Windows 盘符 `X:`）、含 `..` 逃逸分量。合法路径原样返回——不剥前导分隔符，
+     * 避免 `/etc/passwd` 这类绝对前缀被降级成相对路径命中外置根。
+     */
     internal fun normalizePath(assetPath: String): String? {
-        val safe = assetPath.trim().removePrefix("/")
-        if (safe.isEmpty()) return null
-        val parts = safe.split('/')
+        val trimmed = assetPath.trim()
+        if (trimmed.isEmpty()) return null
+        if (trimmed.startsWith("/") || trimmed.startsWith("\\")) return null
+        if (trimmed.length >= 2 && trimmed[1] == ':') return null
+        val parts = trimmed.split('/', '\\')
         if (parts.any { it == ".." }) return null
-        return safe
+        return trimmed
     }
 
     /** 根目录下的资产文件；不存在 / 非法路径 / 读盘异常均返回 null。 */

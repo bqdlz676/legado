@@ -21,7 +21,9 @@ class SelectionMenuBridgeTest {
     @Test
     fun `plain selection shows all available actions`() {
         val bridge = SelectionMenuBridge()
-        bridge.select(text = "读书", start = 1, end = 5, rectBottomPx = 20)
+        // 普通选区：底边距顶 200px ≥ 翻转阈值 120px，core 不翻转（flipped=false）落 Ready；
+        // 20px 会命中 <120 的翻转分支，落 Degraded FLIPPED。
+        bridge.select(text = "读书", start = 1, end = 5, rectBottomPx = 200)
         assertEquals(SelectionStage.Ready, bridge.stage())
         assertTrue(bridge.state().visible)
         assertEquals(5, bridge.state().actions.size)

@@ -1,13 +1,17 @@
 package io.legado.app.ui.config.b3
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import io.legado.app.R
+import io.legado.app.audio.VolumeTriStateBridge
 import io.legado.app.constant.PreferKey
+import io.legado.app.help.SystemClockPort
 import io.legado.app.ui.config.backuptool.BackupToolRoute
 import io.legado.app.ui.config.diag.DiagnosticPanelRoute
 import io.legado.app.ui.config.readercore.ReaderCorePanelRoute
+import io.legado.app.ui.main.search.SettingHintBridge
 import io.legado.app.utils.putPrefInt
 import io.legado.app.utils.putPrefString
 
@@ -108,6 +112,13 @@ internal fun b3SettingGroups(
 ): List<B3SettingGroup> {
     val context = LocalContext.current
 
+    // patch142 接线：音量三态桥 / 设置提示桥由设置分组并行持有；事件单向进桥做规则观测，
+    // 不改写归约态，状态源唯一落在 InkSoundPool 同源状态位。
+    val volumeBridge = remember { VolumeTriStateBridge() }
+    val settingHintBridge = remember { SettingHintBridge(SystemClockPort) }
+    // 设置提示桥收录音效镜像行别名，供设置页混排提示候选复用。
+    settingHintBridge.input("音效反馈")
+
     // ── 外观分组 ──
     val themeCurrent = rememberB3String(PreferKey.themeMode, "0") ?: "0"
     val themeLabel = themeEntries.getOrElse(themeValues.indexOf(themeCurrent)) { themeEntries.first() }
@@ -204,10 +215,11 @@ internal fun b3SettingGroups(
                     summary = "当前：$fontChoice —— 隐公元年，郑伯克段于鄢。注音小字维持无衬线不变。",
                     keywords = listOf("preview", "预览"),
                 ),
-                B3InfoRow(
+                B3ValueRow(
                     title = "音效反馈",
                     summary = "与阅读底栏三态双向同步，默认全响；同源状态位随 D27 后端落地接入。",
                     keywords = listOf("sound", "音效", "声音", "InkSoundPool"),
+                    onClick = { volumeBridge.toggle() },
                 ),
                 B3SwitchRow(
                     key = PreferKey.enableMangaEInk,

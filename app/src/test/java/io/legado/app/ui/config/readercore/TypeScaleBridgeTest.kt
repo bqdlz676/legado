@@ -58,7 +58,9 @@ class TypeScaleBridgeTest {
     @Test
     fun `out of range base font lands failed`() {
         val bridge = TypeScaleBridge()
-        bridge.evaluate(baseSp = 5f, scale = 1.0f, density = 1f)
+        // core 判废口径：基准字号 ≤0、超出硬上限 64px，或档位越界（-2…+4）。
+        // 70sp×密度1 = 70px > 64 硬上限 → Failed，failedCount=1；5px 落在舒适/边缘之间的空档，core 不判废。
+        bridge.evaluate(baseSp = 70f, scale = 1.0f, density = 1f)
         assertEquals(TypescaleHostState.Failed, bridge.hostState())
         assertEquals(1, bridge.stats().snapshot()["failedCount"])
     }

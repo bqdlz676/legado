@@ -25,8 +25,11 @@ class GestureEdgeBridgeTest {
         b.configure(100, 200)
         b.probe(5f, 100f)
         assertTrue(b.state().inLeftEdge)
-        assertEquals(EdgeStage.Ready, b.stage())
-        assertEquals(EdgeMark.EDGE, b.lastMark())
+        // core 冲突口径：命中缘条带且落点落在阅读矩形内即记 readingConflict。
+        // edgePx=round(100×1/5)=20，x=5<20 命中左缘；5∈[0,100]、100∈[0,200] 在阅读矩形内 →
+        // readingConflict=true，标记 CONFLICT，finishedCount=1 → 落 Degraded（与 core 左缘单测一致）。
+        assertEquals(EdgeStage.Degraded, b.stage())
+        assertEquals(EdgeMark.CONFLICT, b.lastMark())
     }
 
     @Test

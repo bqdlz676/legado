@@ -51,14 +51,16 @@ class PageFooterBridgeTest {
     @Test
     fun `anchor segment truncated to avail slots`() {
         val bridge = PageFooterBridge()
+        // avail = 30 / 10 = 3 槽；锚点标签 "p2/5" 长 4，长于可用槽位才入 TRUNCATED 档
+        // （core 截断判据为 label.length > avail，等槽位属整段保留、其余段丢弃的 DROPPED 档）。
         bridge.assemble(currentPage = 2, totalPages = 5, chapterProgressFloat = 0.4f,
-            remainMinutes = 6, screenWidthPx = 40, fontSizePx = 10, nowMs = 1000L)
+            remainMinutes = 6, screenWidthPx = 30, fontSizePx = 10, nowMs = 1000L)
         assertEquals(FooterMark.TRUNCATED, bridge.lastMark())
         val seg = bridge.segments().first()
         assertTrue(seg.truncated)
-        assertEquals(4, seg.kept)
-        assertEquals(4, seg.cutAt)
-        assertEquals("p2/5", bridge.composed())
+        assertEquals(3, seg.kept)
+        assertEquals(3, seg.cutAt)
+        assertEquals("p2/", bridge.composed())
     }
 
     @Test

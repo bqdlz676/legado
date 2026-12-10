@@ -53,7 +53,8 @@ class TurnGuardBridgeTest {
         val bridge = TurnGuardBridge()
         bridge.progress(current = 0, total = 0, chapterOffset = 0, chapterTotal = 0)
         assertEquals(TurnStage.Empty, bridge.stage())
-        assertEquals(0, bridge.stats().snapshot()["eventTotal"])
+        // core dispatch 每条事件先计 eventTotal+1，total=0 落 Empty 不回滚计数；一趟 Progress 后 eventTotal=1。
+        assertEquals(1, bridge.stats().snapshot()["eventTotal"])
     }
 
     @Test

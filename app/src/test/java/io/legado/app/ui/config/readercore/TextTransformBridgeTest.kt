@@ -33,7 +33,8 @@ class TextTransformBridgeTest {
         bridge.load("你好")
         bridge.apply(TransformKind.TRADITIONAL)
         assertEquals("你好", bridge.state().current)
-        assertEquals(1, bridge.stats().snapshot()["missedCount"])
+        // core countUnmapped：「你」(U+4F60)、「好」(U+597D) 均在 CJK 基本区且不在 20 字繁简对照表内，逐字未命中 → missedCount=2。
+        assertEquals(2, bridge.stats().snapshot()["missedCount"])
     }
 
     @Test
@@ -76,6 +77,7 @@ class TextTransformBridgeTest {
         val bridge = TextTransformBridge()
         bridge.load("")
         assertEquals(TextTransformStage.Empty, bridge.stage())
-        assertEquals(1, bridge.stats().snapshot()["rejectedCount"])
+        // core 仅在 Undo 空栈时计 rejectedCount；Load 空原文不入驳回账，rejectedCount 保持 0。
+        assertEquals(0, bridge.stats().snapshot()["rejectedCount"])
     }
 }

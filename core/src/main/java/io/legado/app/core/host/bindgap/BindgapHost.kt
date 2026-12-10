@@ -58,7 +58,9 @@ class BindgapHost {
     fun needLiner(sigThickness: Int, tension: Int): Boolean {
         if (sigThickness <= 0) return false
         val gap = gapBetween(sigThickness, tension)
-        return gap * LINER_NUM >= sigThickness * LINER_DEN
+        // 交叉相乘：gap / thickness ≥ LINER_NUM / LINER_DEN（缝隙达到帖厚四分之一），
+        // 分子常数乘缝隙侧、分母常数乘帖厚侧；两侧不可互换。
+        return gap * LINER_DEN >= sigThickness * LINER_NUM
     }
 
     /** 衬条数：按衬条单位厚向上取整；不需加衬给 0，除前判零。 */
