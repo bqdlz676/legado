@@ -38,10 +38,32 @@ if (versionCodeFile.exists()) {
 def armOnly = project.findProperty("armOnly")?.toBoolean() ?: false
 
 // ── 体积外置开关（patch132）─────────────────────────────────────────────
-// true ：books / map / people 三棵大资产树不进 APK，随包外资源包侧载（默认，落地方案 A）。
+// true ：books / map / people 三棵大资产树整树不进 APK，随外资源包侧载（默认，落地方案 A）。
+//        patch228 起「外置」不再等于「一本书都不带」：books 里挑 [BUNDLED_BOOKS] 十部典籍
+//        照常随包（≈4.1 MiB），保证首启书架首屏非空、离线可读；整树 4.2 GiB 仍在源盘上，
+//        只是不进 APK。见 §4.1「书架首屏非空（内置书随包）」。
 // false：一键切回单体包——三棵树照常打包，源文件始终留在 src/main/assets，从不删除。
 // 切回命令：./gradlew :app:assembleRelease -PexternalizeAssets=false
 def externalizeAssets = project.findProperty("externalizeAssets")?.toBoolean() ?: true
+
+// ── 内置精选典籍随包清单（patch228）─────────────────────────────────────
+// 口径来源（不新造）：SearchHotResolver.SEED_KEYS 的十个检索词逐词对应这十部书
+// （论语集注 / 诗经 / 楚辞补注 / 庄子集释 / 春秋左传 / 孟子 / 老子道德经王弼注 / 尔雅 / 尚书 / 礼记），
+// 即「离线种子词 → 有书可翻」。改这张表必须同步改
+// app/src/test/java/io/legado/app/config/BundledBooksPackagingTest.kt 的期望值，
+// 该测试会逐条核对文件在盘、非空、在 _catalog.tsv 有行、总体积不超 8 MiB。
+def BUNDLED_BOOKS = [
+        "论语集注",
+        "诗经",
+        "楚辞补注",
+        "庄子集释",
+        "春秋左传",
+        "孟子",
+        "老子道德经王弼注",
+        "尔雅",
+        "尚书",
+        "礼记",
+]
 
 android {
     compileSdk = compile_sdk_version
@@ -53,9 +75,12 @@ android {
     androidResources {
         // aapt2 的 --ignore-assets 按"路径分量"匹配（不是完整路径、也不是正则整体），
         // 因此这里写裸目录名；写成 "books/.*" 不生效（首轮出包实测 release 仍有 2.45GiB）。
+        // patch228：books 不能再整树写进这里——路径分量匹配会把随包的十部典籍一起摘掉，
+        // release 包 assets/books/ 又是 0 条目、书架首屏空。books 的体积控制改由下方
+        // preparePackagedAssets（Sync 打包视图）承担；这里只留 map/people 兜底。
         def excludedAssetPatterns = ["_unresolved"]
         if (externalizeAssets) {
-            excludedAssetPatterns += ["books", "map", "people"]
+            excludedAssetPatterns += ["map", "people"]
         }
         ignoreAssetsPattern = excludedAssetPatterns.join(":")
     }
@@ -214,10 +239,10 @@ android {
     sourceSets {
         // Adds exported schema location as test app assets.
         androidTest.assets.srcDirs += files("$projectDir/schemas".toString())
-        // patch132：外置大树（books/ map/ people/）物理上仍在 src/main/assets 下，
-        // 由上方 androidResources.ignoreAssetsPattern 在打包阶段摘出；这里不另挂 srcDir，
-        // 避免切回单体包时漏挂资产。本地开发如需把外置树挪出工作树，可在 app/assets-external/
-        // 下维护并按需挂入 main.assets.srcDirs，默认不启用。
+        // patch132：外置大树（books/ map/ people/）物理上仍在 src/main/assets 下，不删不移。
+        // patch228：externalizeAssets=true 时，main.assets 改挂 preparePackagedAssets 生成的
+        // 「打包视图」目录（脚本见本文件 android{ } 之后），视图里 books/ 只剩随包十部典籍；
+        // =false 时不挂视图、照旧直接用 src/main/assets，行为与 patch132 完全一致。
     }
     lint {
         checkDependencies = true
@@ -266,6 +291,66 @@ android {
             }
         }
     }
+}
+
+// ── 打包视图：精选典籍随包，整树外置（patch228）──────────────────────────
+// 为什么不是改 ignoreAssetsPattern 一行了事：aapt2 的 --ignore-assets 按路径分量匹配，
+// "books" 一写就连随包的十部典籍一起摘掉（release assets/books/ 0 条目 → 书架首屏空）。
+// 因此这里把「哪些能进包」搬到源侧：用 Sync 铺一份打包视图，视图里 books/ 只放
+// BUNDLED_BOOKS 十部 + 派生书目表，map/people/_unresolved 不铺；main.assets 挂视图。
+// 源树 1 处不动（4.2 GiB books 仍在 src/main/assets/books），只是不进 APK。
+// 只影响 externalizeAssets=true；=false 时不注册视图、不挂 srcDir，仍是单体包口径。
+def packagedAssetsDir = layout.buildDirectory.dir("generated/packagedAssets")
+def preparePackagedAssets = tasks.register("preparePackagedAssets", Sync) {
+    group = "build"
+    description = "铺打包视图：assets 去掉 books/map/people/_unresolved，books 只留随包典籍"
+    into packagedAssetsDir
+    // 1) 其余资产原样铺（web / reading / entity / topics / defaultData / fonts …）
+    from("$projectDir/src/main/assets") {
+        exclude "books/**", "map/**", "people/**", "_unresolved/**"
+    }
+    // 2) 随包典籍十部
+    from("$projectDir/src/main/assets/books") {
+        include BUNDLED_BOOKS.collect { "${it}.txt" }
+        into "books"
+    }
+    // 3) 派生表：语种表整表（161 行，14 KB）；书目主表 / 来源登记按随包书过滤行，
+    //    避免「目录列 8787 部、包里只有 10 部」的假索引和假许可台账。
+    from("$projectDir/src/main/assets/books/_language.tsv") { into "books" }
+    from("$projectDir/src/main/assets/books/_catalog.tsv") {
+        into "books"
+        filteringCharset = "UTF-8"
+        filter { line ->
+            // 注意：filter 闭包返回 String（null=丢行）；返回布尔会被当 "true" 写进文件。
+            if (line.startsWith("file\t")) return line
+            def name = line.contains("\t") ? line.substring(0, line.indexOf("\t")) : line
+            BUNDLED_BOOKS.contains(name.replace(".txt", "")) ? line : null
+        }
+    }
+    from("$projectDir/src/main/assets/books/SOURCES.md") {
+        into "books"
+        filteringCharset = "UTF-8"
+        filter { line ->
+            // 章标题里写的是整库部数，随包只剩十部时改写成实况，不留假数。
+            if (line.startsWith("## 一、古籍")) {
+                return "## 一、古籍 · 随包精选十部（整库 8661 部随外置资源包）"
+            }
+            // 逐部行形如 "- 书名 — 作者 — 底本 — 许可 — 状态"，只留随包的十部。
+            if (!line.startsWith("- ")) return line
+            def name = line.substring(2).split(" — ", 2)[0].trim()
+            BUNDLED_BOOKS.contains(name) ? line : null
+        }
+    }
+}
+
+if (externalizeAssets) {
+    def packagedAssetsFile = packagedAssetsDir.get().asFile
+    android.sourceSets.main.assets.srcDirs = [packagedAssetsFile]
+    // AGP 的资产合并任务只吃 srcDirs 快照，不会自己推出对 Sync 的依赖；显式挂上，
+    // 避免 Gradle 8 的 implicit-dependency 校验把构建判红，也避免合并到空目录。
+    tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }
+            .configureEach { dependsOn(preparePackagedAssets) }
+    tasks.named("preBuild").configure { dependsOn(preparePackagedAssets) }
 }
 
 def mockitoAgent = configurations.create('mockitoAgent') {
