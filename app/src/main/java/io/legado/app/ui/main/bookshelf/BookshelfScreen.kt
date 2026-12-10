@@ -73,6 +73,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import io.legado.app.ui.components.ComponentTokens
 
 /**
  * B18：书架业务态 [ShelfState] → 墨触闸快照（纯函数，无副作用，普通 JVM 单测可断言）。
@@ -610,7 +611,7 @@ private fun NewBookBanner(
             .fillMaxWidth()
             .padding(vertical = 4.dp)
             .offset { IntOffset(offsetX.roundToInt(), 0) }
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(ComponentTokens.bubbleRadius))
             .background(ShelfTokens.bgSurface)
             .pointerInput(Unit) {
                 detectHorizontalDragGestures(

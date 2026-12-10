@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.components.ComponentTokens
 
 /**
  * 落文 · 搜索输入框（切片-13）
@@ -63,7 +64,7 @@ fun SearchInputBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(SearchTokens.INPUT_HEIGHT)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(ComponentTokens.bubbleRadius))
                 .graphicsLayer { translationY = -lift.toPx() },
         ) {
             InputCanvas(focused = focused, modifier = Modifier.fillMaxSize())
@@ -125,7 +126,7 @@ private fun InputCanvas(focused: Boolean, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
-        val radius = 12.dp.toPx()
+        val radius = ComponentTokens.bubbleRadius.toPx()
 
         // 绢帛底面
         drawRoundRect(

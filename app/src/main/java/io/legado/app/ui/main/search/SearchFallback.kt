@@ -28,6 +28,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.components.ComponentTokens
 
 /**
  * 落文 · 搜索页兜底态（加载 / 空 / 失败 / 离线）
@@ -156,8 +157,8 @@ private fun FallbackIcon(offline: Boolean, error: Boolean) {
 private fun RetryButton(label: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(SearchTokens.BG_SURFACE, RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(SearchTokens.BG_SURFACE, RoundedCornerShape(ComponentTokens.cardRadius))
             .searchInkClickable(enabled = true, onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,

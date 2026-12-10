@@ -54,6 +54,7 @@ import io.legado.app.ui.components.InkHalfSheet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
+import io.legado.app.ui.components.ComponentTokens
 
 /**
  * 字 / 词 / 典故 / 人名 / 地名 / 年号 / 干支 / 朔望 统一气泡（切片-02 §3 各类型字段 +
@@ -212,8 +213,8 @@ private fun BubbleCard(
         Box {
             Column(
                 modifier = Modifier
-                    .frostedSurface(RoundedCornerShape(12.dp))
-                    .border(1.dp, InkTokens.BRAND_GOLD, RoundedCornerShape(12.dp))
+                    .frostedSurface(RoundedCornerShape(ComponentTokens.bubbleRadius))
+                    .border(1.dp, InkTokens.BRAND_GOLD, RoundedCornerShape(ComponentTokens.bubbleRadius))
                     .padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
