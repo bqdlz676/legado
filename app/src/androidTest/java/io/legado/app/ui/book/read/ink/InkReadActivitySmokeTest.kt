@@ -26,9 +26,9 @@ import org.junit.runner.RunWith
  *     （顶栏 [InkReadTopBar] 章节名的真值源即 `ReadBook.curTextChapter.title`）；
  *  3. 控制器正文页出页缝非空，进度落在 0f..1f。
  *
- * 〔接缝说明〕当前 androidTest 依赖未引入 `androidx.compose.ui.test`，Compose 语义树内的
- * 节点点击 / 条目文案断言不在本批次覆盖；本类经 Activity 生命周期 + 模型 / 控制器接缝断言。
- * 菜单 / 面板的节点级断言列入后续补测（见交付报告缺口清单）。
+ * 〔接缝说明〕androidTest 已引入同一 Compose BOM 对齐的 `ui-test-junit4` / `ui-test-manifest`；
+ * Compose 语义树内的节点点击 / 条目文案断言由同包 [InkReaderShellComposeNodeTest] 覆盖。
+ * 本类只经 Activity 生命周期 + 模型 / 控制器接缝断言，不直接读语义树节点。
  */
 @RunWith(AndroidJUnit4::class)
 class InkReadActivitySmokeTest {

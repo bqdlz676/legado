@@ -255,16 +255,21 @@ class InkReaderShellStateAndStylePanelTest {
      *
      * 为什么删掉“写进配置再读回比对”的恒等断言：自写自读无论接线对错都为真，抓不到断链。
      * 这里走状态持有者真实生命周期：open() 后 [InkContentEditState.visible] 必须为真、目标 / 标题回填；
-     * close() 后必须回落 false 且目标清空。互斥不变式：同一时刻编辑面板在场时样式面板不得并存，
-     * 反之亦然（宿主 onOpenStyle 路径先关菜单再开样式，不回跳编辑面板）。
+     * close() 后必须回落 false 且目标清空。互斥不变式：编辑面板在场时样式面板真实开合位
+     * （[InkPanelMutexState.styleVisible]，生产宿主 InkReadActivity 持同一字段）必须为 false，
+     * 反之亦然；两侧真实位同时为真的错误实现会让本断言变红。
      */
     @Test
     fun editPanelOpenCloseTransitionsAndStylePanelIsMutuallyExclusive() {
         val editState = InkContentEditState()
+        // 样式面板真实开合位取与宿主同型的协调持有者；不再用测试局部变量自比——局部布尔恒
+        // false 的断言恒真，两侧同开的错误实现照样通过。
+        val panelMutex = InkPanelMutexState()
         val target = InkEditTarget(bookUrl = fixtureBookUrl, chapterIndex = 0, chapterPos = 0)
 
-        // 初始：编辑面板关闭（读真实状态位，不是写进去再读出来）。
+        // 初始：两侧均关闭（读真实状态位，不是写进去再读出来）。
         assertFalse("初始编辑面板应关闭", editState.visible)
+        assertFalse("初始样式面板应关闭", panelMutex.styleVisible)
 
         // 打开 → 在场态真实迁移，目标与标题回填。
         editState.open(target, fixtureChapterTitle, plainText = false)
@@ -272,18 +277,25 @@ class InkReaderShellStateAndStylePanelTest {
         assertEquals(target, editState.target)
         assertEquals(fixtureChapterTitle, editState.title)
 
-        // 互斥不变式：编辑面板在场期间，样式面板可见位必须为 false。
-        var stylePanelVisible = false
-        assertTrue("编辑在场时样式面板不得并存", !editState.visible || !stylePanelVisible)
+        // 互斥不变式：编辑面板在场期间，样式面板真实开合位必须为 false；
+        // 错误实现若把两面板同时打开，两侧真实位同时为真，本断言变红。
+        assertFalse("编辑在场时样式面板不得并存", panelMutex.styleVisible)
+        assertFalse("编辑 / 样式两侧不得同时在场", editState.visible && panelMutex.styleVisible)
 
         // 关闭编辑面板 → 在场态回落 false，目标清空。
         editState.close()
         assertFalse("close 后编辑面板应关闭", editState.visible)
         assertNull("关闭后目标应清空", editState.target)
 
-        // 样式面板打开路径：编辑面板已关闭，两侧不并存。
-        stylePanelVisible = true
-        assertTrue("样式在场时编辑面板不得并存", !editState.visible && stylePanelVisible)
+        // 样式面板打开路径：编辑面板已关闭，经生产状态位打开样式，两侧不并存。
+        panelMutex.openStyle()
+        assertTrue("openStyle 后样式面板应在场", panelMutex.styleVisible)
+        assertFalse("样式在场时编辑面板不得并存", editState.visible)
+        assertFalse("编辑 / 样式两侧不得同时在场", editState.visible && panelMutex.styleVisible)
+
+        // 收口样式面板位；只清样式侧，不连带编辑侧。
+        panelMutex.closeStyle()
+        assertFalse("closeStyle 后样式面板应关闭", panelMutex.styleVisible)
     }
 
     /** 测试页注入：TextChapter 页列表无公开写入缝，经反射把 fixture 页塞进私有 textPages。 */

@@ -180,6 +180,7 @@ fun InkReaderShell(
 
         // 4) 注释条 + 底栏（最顶层，Compose 全吃）：注释条在底栏上方纵向排布；无批注时注释条
         // 自身零高度，不占位、不留空白条。条目按翻页 / 滚动计数重算，随当前页范围切换。
+        // 注释条 / 尾提示行与头部信息栏同受 barVisible 闸控（见下方尾栏注释），不搞头尾两套开合口径。
         val noteEntries = remember(pageTick, scrollTick) {
             noteEntriesForCurrent(
                 highlights = ReadBook.highlights,
@@ -200,12 +201,17 @@ fun InkReaderShell(
             }
         }
         Column(modifier = Modifier.align(Alignment.BottomCenter)) {
-            ReadNoteFooterHost(
-                notes = noteEntries,
-                reduceMotion = noteReduceMotion,
-            )
-            // 尾部提示行：书名 / 章节 / 页码 / 进度等模板槽位，字号同头部提示行口径。
-            InkFooterTipBar(progress = progress)
+            // 尾注释条 + 尾提示行与头部顶栏 / 头提示行同受 [state.barVisible] 闸控：沉浸收起时
+            // 头尾两侧信息栏一并摘除，收口此前「头部受闸、尾部常驻」的混合态；注释条空条目
+            // 时自身零高度，不预留空条。底栏自身在收起态塌成 4dp 金线，故留在闸外单独组合。
+            if (state.barVisible) {
+                ReadNoteFooterHost(
+                    notes = noteEntries,
+                    reduceMotion = noteReduceMotion,
+                )
+                // 尾部提示行：书名 / 章节 / 页码 / 进度等模板槽位，字号同头部提示行口径。
+                InkFooterTipBar(progress = progress)
+            }
             InkBottomBar(
                 visible = state.barVisible,
                 progress = progress,

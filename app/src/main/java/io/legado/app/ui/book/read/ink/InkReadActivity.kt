@@ -88,6 +88,13 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
     private val contentEditState = InkContentEditState()
     private val contentEditStore = InkContentEditStore()
 
+    /**
+     * 正文样式面板开合协调位（与内容编辑面板互斥，两侧不同时在场）。
+     * 样式面板无草稿，进程重建回落到关闭态即可；真实开合位在 [InkPanelMutexState]，
+     * 不再用 Composition-local 布尔自写自读，便于接缝层直接读位断言互斥。
+     */
+    private val panelMutex = InkPanelMutexState()
+
     /** 进程重建后是否已带草稿恢复；带草稿则跳过二次磁盘加载，避免覆盖未保存改动。 */
     private var editRestoredWithDraft = false
 
@@ -301,9 +308,8 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
                 }
             }
 
-            // 「更多」菜单与正文样式面板在场态；样式面板无草稿，进程重建回落到关闭态即可。
+            // 「更多」菜单在场态；样式面板开合位在宿主字段 [panelMutex]（与编辑面板互斥）。
             var moreMenuVisible by remember { mutableStateOf(false) }
-            var stylePanelVisible by remember { mutableStateOf(false) }
 
             InkReaderBook(
                 onCatalog = { tocLauncher.launch(ReadBook.book?.bookUrl.orEmpty()) },
@@ -340,16 +346,17 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
                     openContentEdit()
                 },
                 onOpenStyle = {
+                    // 互斥收口：菜单先收，样式面板位置真；编辑面板未在场（菜单为唯一场外入口）。
                     moreMenuVisible = false
-                    stylePanelVisible = true
+                    panelMutex.openStyle()
                 },
             )
 
             // 正文样式面板覆盖层：拖动经 onStyleChanged 走既有样式变更 / 重组路径；关闭收口并落盘。
             InkStylePanelSheet(
-                visible = stylePanelVisible,
+                visible = panelMutex.styleVisible,
                 onDismiss = {
-                    stylePanelVisible = false
+                    panelMutex.closeStyle()
                     persistStyle()
                 },
                 onStyleChanged = { applyStyleChange() },
