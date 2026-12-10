@@ -76,11 +76,11 @@ object BookOrder {
             }.thenBy { it.id }
             SortMode.AUTHOR -> Comparator<BookEntry> { a, b ->
                 chinaCollator.compare(a.author, b.author)
-            }.thenBy(Comparator<BookEntry> { a, b -> chinaCollator.compare(a.title, b.title) })
+            }.thenComparator { a, b -> chinaCollator.compare(a.title, b.title) }
                 .thenBy { it.id }
             SortMode.MANUAL -> Comparator<BookEntry> { a, b ->
                 compareValues(a.manualOrder ?: Int.MAX_VALUE, b.manualOrder ?: Int.MAX_VALUE)
-            }.thenBy(Comparator<BookEntry> { a, b -> LabelOrder.compare(a.title, b.title) })
+            }.thenComparator { a, b -> LabelOrder.compare(a.title, b.title) }
                 .thenBy { it.id }
         }
 

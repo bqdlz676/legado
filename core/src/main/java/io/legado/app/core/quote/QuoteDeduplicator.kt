@@ -182,9 +182,9 @@ object QuoteDeduplicator {
     /** 稳定排序比较器：章下标 → 归一文本（天干序）→ 书 id → id 升序；并列全部落确定兜底键。 */
     private val STABLE_COMPARATOR: Comparator<DedupedExcerpt> =
         compareBy<DedupedExcerpt> { it.record.chapterIndex }
-            .thenBy(Comparator<DedupedExcerpt> { a, b ->
+            .thenComparator { a, b ->
                 LabelOrder.compare(normalizeText(a.record.text), normalizeText(b.record.text))
-            })
+            }
             .thenBy { it.record.bookId }
             .thenBy { it.record.id }
 }

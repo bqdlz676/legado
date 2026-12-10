@@ -2,10 +2,14 @@ package io.legado.app.ui2.reader
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,6 +22,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
+import io.legado.app.model.ReadBook
 import io.legado.app.ui2.page.curl.Corner
 import io.legado.app.ui2.page.curl.TurnThreshold
 import io.legado.app.ui2.page.gesture.PageDragState
@@ -26,12 +33,13 @@ import io.legado.app.ui2.page.render.PageCurlCanvas
 import io.legado.app.ui2.page.render.foldHighlight
 import io.legado.app.ui2.page.render.pageShadow
 import io.legado.app.ui2.page.render.pageTexture
+import io.legado.app.ui2.reader.overlay.ReaderSettingsOverlay
+import io.legado.app.ui2.reader.overlay.ReaderTocOverlay
 import io.legado.app.ui2.reader.paging.ChapterPaginator
+import io.legado.app.ui2.reader.paging.PagedPage
 import io.legado.app.ui2.skin.compose.LocalSkin
 import io.legado.app.ui2.skin.compose.SkinProvider
 import io.legado.app.ui2.skin.spec.SkinSpec
-import io.legado.app.ui2.typo.metric.TypeKind
-import io.legado.app.ui2.typo.metric.typeFor
 
 /**
  * 阅读页新皮宿主（ui2 皮肤栈对老阅读页的接管壳）。
@@ -47,11 +55,14 @@ import io.legado.app.ui2.typo.metric.typeFor
  *   点按分区手势。老 View 排版与待考标注链路不在本壳内改动。
  *
  * @param skin 当前皮肤契约；色值一律经 `LocalSkin.current` 取，组件内不硬编码。
- * @param chapterText 当前章节纯文本（段落以 '\n' 分隔）；空串走空页兜底。
- * @param initialOffset 阅读起始位置（章节内字符偏移，0 基）；用于定位初始页。
+ * @param chapterText 初始章节纯文本（段落以 '\n' 分隔）；快照未回灌前的兜底，空串走空页兜底。
+ * @param initialOffset 初始阅读位置（章节内字符偏移，0 基）；快照未回灌前的兜底定位偏移。
  * @param onTurn 翻页裁决成立回调，参数为被翻向的页角；方向映射与落页由外部完成。
  * @param currentPage 当前页位图；为 null 时不画位图槽（内容由正文页或 [pageContent] 供给）。
  * @param pageContent 页内容 Composable 槽；位图为空且本槽非空时绘制，优先于默认正文页。
+ *
+ * 章节切换 / 进度：Host 订阅 [ReaderSkinBridge.snapshot]，换章文本与偏移回灌后重喂分页；
+ * 翻页落定后经 [ReaderSkinBridge.persistProgress] 把页首偏移回写老皮进度。
  */
 @Composable
 fun ReaderSkinHost(
@@ -66,12 +77,20 @@ fun ReaderSkinHost(
     val dragState = remember { PageDragState() }
     val pageState = remember { mutableStateOf(0) }
     val pageCountState = remember { mutableStateOf(0) }
+    val pagesState = remember { mutableStateOf<List<PagedPage>>(emptyList()) }
 
-    SkinProvider(skin = skin) {
+    val activeSpec = ReaderSkinBridge.activeSkin
+    SkinProvider(skin = activeSpec) {
         val spec = LocalSkin.current
         val density = LocalDensity.current
-        val metrics = typeFor(TypeKind.Body, spec)
+        // 排版配置版本号：字号 / 行距 / 边距改动后自增，读取以触发宿主壳重组与分页重算。
+        val configVersion = ReaderSkinBridge.configVersion
+        val metrics = ReaderSkinPrefs.readerMetrics(spec)
         val pxMetrics = metrics.toPx(density.density)
+
+        val snapshot = ReaderSkinBridge.snapshot
+        val effectiveText = snapshot.text.ifEmpty { chapterText }
+        val effectiveOffset = if (snapshot.text.isEmpty()) initialOffset else snapshot.offset
 
         BoxWithConstraints(
             modifier
@@ -91,6 +110,9 @@ fun ReaderSkinHost(
                             }
                             val current = pageState.value.coerceIn(0, pageCount - 1)
                             pageState.value = (current + delta).coerceIn(0, pageCount - 1)
+                            pagesState.value.getOrNull(pageState.value)?.let {
+                                ReaderSkinBridge.persistProgress(it.start)
+                            }
                         }
                         onTurn(corner)
                     },
@@ -101,12 +123,13 @@ fun ReaderSkinHost(
             val contentWidthPx = with(density) { (maxWidth - marginDp * 2).toPx() }
             val contentHeightPx = with(density) { (maxHeight - marginDp * 2).toPx() }
 
-            val pages = remember(chapterText, pxMetrics, contentWidthPx, contentHeightPx) {
-                ChapterPaginator.paginate(chapterText, pxMetrics, contentWidthPx, contentHeightPx)
+            val pages = remember(effectiveText, pxMetrics, contentWidthPx, contentHeightPx, configVersion) {
+                ChapterPaginator.paginate(effectiveText, pxMetrics, contentWidthPx, contentHeightPx)
             }
-            LaunchedEffect(chapterText, pages) {
+            LaunchedEffect(snapshot, pages) {
+                pagesState.value = pages
                 pageCountState.value = pages.size
-                pageState.value = ChapterPaginator.pageIndexForOffset(pages, initialOffset)
+                pageState.value = ChapterPaginator.pageIndexForOffset(pages, effectiveOffset)
             }
 
             val safeIndex = pageState.value.coerceIn(0, (pages.size - 1).coerceAtLeast(0))
@@ -149,7 +172,62 @@ fun ReaderSkinHost(
                     .align(Alignment.BottomEnd)
                     .padding(contentPadding),
             )
+
+            ReaderHostTopBar(
+                onOpenToc = { ReaderSkinBridge.openToc() },
+                onOpenSettings = { ReaderSkinBridge.openSettings() },
+                modifier = Modifier.align(Alignment.TopStart),
+            )
+
+            when (ReaderSkinBridge.overlay) {
+                ReaderOverlayKind.Toc -> ReaderTocOverlay(
+                    currentChapterIndex = ReadBook.durChapterIndex,
+                    onPick = { index ->
+                        ReaderSkinBridge.openChapter(index)
+                        ReaderSkinBridge.closeOverlay()
+                    },
+                    onClose = { ReaderSkinBridge.closeOverlay() },
+                    modifier = Modifier.fillMaxSize(),
+                )
+
+                ReaderOverlayKind.Settings -> ReaderSettingsOverlay(
+                    onClose = { ReaderSkinBridge.closeOverlay() },
+                    modifier = Modifier.fillMaxSize(),
+                )
+
+                ReaderOverlayKind.None -> Unit
+            }
         }
+    }
+}
+
+/**
+ * 宿主壳顶栏：目录 / 设置两键唤起对应浮层。
+ * 按钮取皮肤色板文字色；不承接返回、搜索等老皮菜单动作。
+ */
+@Composable
+private fun ReaderHostTopBar(
+    onOpenToc: () -> Unit,
+    onOpenSettings: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val spec = LocalSkin.current
+    Row(
+        modifier = modifier
+            .background(Color(spec.palette.paperSunken))
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        BasicText(
+            text = "目录",
+            style = TextStyle(color = Color(spec.palette.textPrimary)),
+            modifier = Modifier.clickable(onClick = onOpenToc),
+        )
+        BasicText(
+            text = "设置",
+            style = TextStyle(color = Color(spec.palette.textPrimary)),
+            modifier = Modifier.clickable(onClick = onOpenSettings),
+        )
     }
 }
 

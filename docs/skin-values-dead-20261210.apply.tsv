@@ -1,0 +1,476 @@
+kind	name	判定	命中引用位置	理由	台账位置	原行号
+color	lightBlue_color	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors.xml	11
+color	success	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors.xml	14
+color	night_mask	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors.xml	16
+color	background_prefs	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors.xml	21
+color	transparent20	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors.xml	26
+color	highlight	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors.xml	31
+color	btn_bg_press_tp	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors.xml	35
+color	tv_btn_normal_black	keep	app/src/main/res/drawable/selector_tv_black.xml:3 [@color/R.color/tv_btn_normal_black]	res 选择器/启动图标或活代码仍引用，保留	app/src/main/res/values/colors.xml	40
+color	tv_btn_press_black	keep	app/src/main/res/drawable/selector_tv_black.xml:4 [@color/R.color/tv_btn_press_black]; app/src/main/res/drawable/selector_tv_black.xml:5 [@color/R.color/tv_btn_press_black]	res 选择器/启动图标或活代码仍引用，保留	app/src/main/res/values/colors.xml	41
+color	tv_text_book_detail	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors.xml	46
+color	tv_text_button_nor	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors.xml	50
+color	light_translucent	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors.xml	52
+color	common_gray	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors.xml	53
+color	navigation_bar_bag	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors.xml	60
+color	btn_write	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors.xml	68
+color	btn_write_press	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors.xml	69
+color	ate_secondary_text_light	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors.xml	84
+color	ate_icon_light	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors.xml	85
+color	ate_navigation_drawer_selected_light	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors.xml	94
+color	ate_secondary_text_dark	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors.xml	107
+color	ate_icon_dark	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors.xml	108
+color	ate_navigation_drawer_selected_dark	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors.xml	117
+color	ic_launcher_background	keep	app/src/main/res/drawable/ic_launcher_background.xml:7 [@color/R.color/ic_launcher_background]	res 选择器/启动图标或活代码仍引用，保留	app/src/main/res/values/colors.xml	124
+color	ic_launcher_ink	keep	app/src/main/res/drawable/ic_launcher_background.xml:9 [@color/R.color/ic_launcher_ink]; app/src/main/res/drawable/ic_launcher_foreground.xml:14 [@color/R.color/ic_launcher_ink]; app/src/main/res/drawable/ic_launcher_foreground.xml:15 [@color/R.color/ic_launcher_ink]; app/src/main/res/drawable/ic_launcher_foreground.xml:16 [@color/R.color/ic_launcher_ink]; app/src/main/res/drawable/ic_launcher_foreground.xml:17 [@color/R.color/ic_launcher_ink]; app/src/main/res/drawable/ic_launcher_foreground.xml:18 [@color/R.color/ic_launcher_ink]; app/src/main/res/drawable/ic_launcher_foreground.xml:19 [@color/R.color/ic_launcher_ink]; app/src/main/res/drawable/ic_launcher_foreground.xml:20 [@color/R.color/ic_launcher_ink]; app/src/main/res/drawable/ic_launcher_foreground.xml:21 [@color/R.color/ic_launcher_ink]; app/src/main/res/drawable/ic_launcher_foreground.xml:22 [@color/R.color/ic_launcher_ink]; app/src/main/res/drawable/ic_launcher_foreground.xml:23 [@color/R.color/ic_launcher_ink]; app/src/main/res/drawable/ic_launcher_foreground.xml:24 [@color/R.color/ic_launcher_ink]; app/src/main/res/drawable/ic_launcher_foreground.xml:25 [@color/R.color/ic_launcher_ink]	res 选择器/启动图标或活代码仍引用，保留	app/src/main/res/values/colors.xml	125
+color	ic_launcher_cloud	keep	app/src/main/res/drawable/ic_launcher_foreground.xml:10 [@color/R.color/ic_launcher_cloud]	res 选择器/启动图标或活代码仍引用，保留	app/src/main/res/values/colors.xml	126
+color	ic_launcher_gold	keep	app/src/main/res/drawable/ic_launcher_foreground.xml:27 [@color/R.color/ic_launcher_gold]; app/src/main/res/drawable/ic_launcher_foreground.xml:28 [@color/R.color/ic_launcher_gold]	res 选择器/启动图标或活代码仍引用，保留	app/src/main/res/values/colors.xml	127
+color	ic_launcher_mountain_far	keep	app/src/main/res/drawable/ic_launcher_foreground.xml:8 [@color/R.color/ic_launcher_mountain_far]	res 选择器/启动图标或活代码仍引用，保留	app/src/main/res/values/colors.xml	128
+color	ic_launcher_mountain_near	keep	app/src/main/res/drawable/ic_launcher_foreground.xml:12 [@color/R.color/ic_launcher_mountain_near]	res 选择器/启动图标或活代码仍引用，保留	app/src/main/res/values/colors.xml	129
+color	md_light_background	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	8
+color	md_light_dividers	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	10
+color	md_light_primary_icon	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	15
+color	md_light_statusbar	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	19
+color	md_light_appbar	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	20
+color	md_light_cards	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	21
+color	md_light_dialogs	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	22
+color	md_dark_background	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	25
+color	md_dark_dividers	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	27
+color	md_dark_primary_icon	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	32
+color	md_dark_statusbar	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	36
+color	md_dark_appbar	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	37
+color	md_dark_cards	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	38
+color	md_dark_dialogs	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	39
+color	md_red_50	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	42
+color	md_red_200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	44
+color	md_red_300	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	45
+color	md_red_400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	46
+color	md_red_500	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	47
+color	md_red_700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	49
+color	md_red_800	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	50
+color	md_red_900	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	51
+color	md_red_A100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	52
+color	md_red_A400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	54
+color	md_red_A700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	55
+color	md_pink_50	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	58
+color	md_pink_100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	59
+color	md_pink_200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	60
+color	md_pink_300	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	61
+color	md_pink_400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	62
+color	md_pink_500	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	63
+color	md_pink_600	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	64
+color	md_pink_700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	65
+color	md_pink_900	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	67
+color	md_pink_A100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	68
+color	md_pink_A200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	69
+color	md_pink_A400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	70
+color	md_pink_A700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	71
+color	md_purple_50	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	74
+color	md_purple_100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	75
+color	md_purple_200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	76
+color	md_purple_300	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	77
+color	md_purple_400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	78
+color	md_purple_500	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	79
+color	md_purple_600	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	80
+color	md_purple_700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	81
+color	md_purple_800	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	82
+color	md_purple_900	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	83
+color	md_purple_A100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	84
+color	md_purple_A200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	85
+color	md_purple_A400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	86
+color	md_purple_A700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	87
+color	md_deep_purple_50	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	90
+color	md_deep_purple_100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	91
+color	md_deep_purple_200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	92
+color	md_deep_purple_300	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	93
+color	md_deep_purple_400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	94
+color	md_deep_purple_500	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	95
+color	md_deep_purple_600	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	96
+color	md_deep_purple_700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	97
+color	md_deep_purple_800	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	98
+color	md_deep_purple_900	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	99
+color	md_deep_purple_A100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	100
+color	md_deep_purple_A200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	101
+color	md_deep_purple_A400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	102
+color	md_deep_purple_A700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	103
+color	md_indigo_50	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	106
+color	md_indigo_100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	107
+color	md_indigo_200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	108
+color	md_indigo_300	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	109
+color	md_indigo_400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	110
+color	md_indigo_500	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	111
+color	md_indigo_600	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	112
+color	md_indigo_700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	113
+color	md_indigo_800	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	114
+color	md_indigo_900	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	115
+color	md_indigo_A100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	116
+color	md_indigo_A200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	117
+color	md_indigo_A400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	118
+color	md_indigo_A700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	119
+color	md_blue_50	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	122
+color	md_blue_200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	124
+color	md_blue_300	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	125
+color	md_blue_400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	126
+color	md_blue_500	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	127
+color	md_blue_600	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	128
+color	md_blue_700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	129
+color	md_blue_900	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	131
+color	md_blue_A100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	132
+color	md_blue_A400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	134
+color	md_blue_A700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	135
+color	md_light_blue_50	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	138
+color	md_light_blue_100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	139
+color	md_light_blue_200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	140
+color	md_light_blue_300	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	141
+color	md_light_blue_400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	142
+color	md_light_blue_500	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	143
+color	md_light_blue_800	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	146
+color	md_light_blue_900	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	147
+color	md_light_blue_A100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	148
+color	md_light_blue_A200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	149
+color	md_light_blue_A400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	150
+color	md_light_blue_A700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	151
+color	md_cyan_50	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	154
+color	md_cyan_100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	155
+color	md_cyan_200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	156
+color	md_cyan_300	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	157
+color	md_cyan_400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	158
+color	md_cyan_500	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	159
+color	md_cyan_600	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	160
+color	md_cyan_700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	161
+color	md_cyan_800	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	162
+color	md_cyan_900	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	163
+color	md_cyan_A100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	164
+color	md_cyan_A200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	165
+color	md_cyan_A400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	166
+color	md_cyan_A700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	167
+color	md_teal_50	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	170
+color	md_teal_100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	171
+color	md_teal_200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	172
+color	md_teal_300	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	173
+color	md_teal_400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	174
+color	md_teal_500	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	175
+color	md_teal_600	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	176
+color	md_teal_700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	177
+color	md_teal_800	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	178
+color	md_teal_900	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	179
+color	md_teal_A100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	180
+color	md_teal_A200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	181
+color	md_teal_A400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	182
+color	md_teal_A700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	183
+color	md_green_50	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	186
+color	md_green_100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	187
+color	md_green_200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	188
+color	md_green_300	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	189
+color	md_green_400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	190
+color	md_green_500	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	191
+color	md_green_700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	193
+color	md_green_800	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	194
+color	md_green_900	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	195
+color	md_green_A100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	196
+color	md_green_A200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	197
+color	md_green_A400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	198
+color	md_green_A700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	199
+color	md_light_green_50	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	202
+color	md_light_green_100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	203
+color	md_light_green_200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	204
+color	md_light_green_300	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	205
+color	md_light_green_400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	206
+color	md_light_green_500	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	207
+color	md_light_green_600	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	208
+color	md_light_green_700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	209
+color	md_light_green_800	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	210
+color	md_light_green_900	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	211
+color	md_light_green_A100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	212
+color	md_light_green_A200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	213
+color	md_light_green_A400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	214
+color	md_light_green_A700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	215
+color	md_lime_50	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	218
+color	md_lime_100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	219
+color	md_lime_200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	220
+color	md_lime_300	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	221
+color	md_lime_400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	222
+color	md_lime_500	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	223
+color	md_lime_600	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	224
+color	md_lime_700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	225
+color	md_lime_800	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	226
+color	md_lime_900	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	227
+color	md_lime_A100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	228
+color	md_lime_A200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	229
+color	md_lime_A400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	230
+color	md_lime_A700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	231
+color	md_yellow_50	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	234
+color	md_yellow_100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	235
+color	md_yellow_200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	236
+color	md_yellow_300	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	237
+color	md_yellow_400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	238
+color	md_yellow_500	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	239
+color	md_yellow_700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	241
+color	md_yellow_800	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	242
+color	md_yellow_900	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	243
+color	md_yellow_A100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	244
+color	md_yellow_A200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	245
+color	md_yellow_A400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	246
+color	md_yellow_A700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	247
+color	md_amber_50	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	250
+color	md_amber_100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	251
+color	md_amber_200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	252
+color	md_amber_300	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	253
+color	md_amber_400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	254
+color	md_amber_500	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	255
+color	md_amber_600	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	256
+color	md_amber_700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	257
+color	md_amber_800	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	258
+color	md_amber_900	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	259
+color	md_amber_A100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	260
+color	md_amber_A200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	261
+color	md_amber_A400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	262
+color	md_amber_A700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	263
+color	md_orange_50	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	266
+color	md_orange_100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	267
+color	md_orange_200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	268
+color	md_orange_300	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	269
+color	md_orange_400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	270
+color	md_orange_500	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	271
+color	md_orange_700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	273
+color	md_orange_800	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	274
+color	md_orange_A100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	276
+color	md_orange_A200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	277
+color	md_orange_A400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	278
+color	md_orange_A700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	279
+color	md_deep_orange_50	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	282
+color	md_deep_orange_100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	283
+color	md_deep_orange_200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	284
+color	md_deep_orange_300	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	285
+color	md_deep_orange_400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	286
+color	md_deep_orange_500	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	287
+color	md_deep_orange_600	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	288
+color	md_deep_orange_700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	289
+color	md_deep_orange_900	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	291
+color	md_deep_orange_A100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	292
+color	md_deep_orange_A200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	293
+color	md_deep_orange_A400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	294
+color	md_deep_orange_A700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	295
+color	md_brown_50	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	298
+color	md_brown_100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	299
+color	md_brown_200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	300
+color	md_brown_300	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	301
+color	md_brown_400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	302
+color	md_brown_600	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	304
+color	md_brown_700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	305
+color	md_brown_800	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	306
+color	md_brown_900	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	307
+color	md_grey_400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	314
+color	md_grey_600	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	316
+color	md_grey_700	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	317
+color	md_blue_grey_50	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	323
+color	md_blue_grey_100	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	324
+color	md_blue_grey_200	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	325
+color	md_blue_grey_300	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	326
+color	md_blue_grey_400	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	327
+color	md_blue_grey_800	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	331
+color	md_blue_grey_900	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/colors_material_design.xml	332
+dimen	nav_header_vertical_spacing	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/dimens.xml	5
+dimen	nav_header_height	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/dimens.xml	6
+dimen	fab_margin	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/dimens.xml	7
+dimen	font_size_middle	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/dimens.xml	10
+dimen	font_size_large	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/dimens.xml	11
+dimen	fast_scroll_min_thumb_height	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/dimens.xml	13
+dimen	line_height	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/dimens.xml	15
+dimen	desc_icon_size	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/dimens.xml	18
+dimen	toolbar_elevation	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/dimens.xml	20
+dimen	fixed_height_bottom_padding	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/dimens.xml	38
+style	AppTheme.Dark	keep	app/src/main/java/io/legado/app/base/BaseActivity.kt:199 [R.style.AppTheme_Dark]; app/src/main/java/io/legado/app/base/BaseActivity.kt:212 [R.style.AppTheme_Dark]	台账漏检下划线形 R.style，活代码仍引用，保留	app/src/main/res/values/styles.xml	11
+style	ThemeOverlay.Legado.BottomWebViewDialog	keep	app/src/main/java/io/legado/app/ui/widget/dialog/BottomWebViewDialog.kt:361 [R.style.ThemeOverlay_Legado_BottomWebViewDialog]	台账漏检下划线形 R.style，活代码仍引用，保留	app/src/main/res/values/styles.xml	40
+style	Style.NavigationView	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/styles.xml	67
+style	Style.Toolbar.NoPadding	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/styles.xml	71
+style	Style.Shadow.Top	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/styles.xml	99
+style	Style.Shadow.Bottom	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/styles.xml	105
+style	Style.Line	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/styles.xml	112
+style	Style.Text.Primary.Normal	keep	app/src/main/res/layout/view_error.xml:15 [@style/Style.Text.Primary.Normal]	活布局/子级链仍引用，保留	app/src/main/res/values/styles.xml	118
+style	Style.Text.Primary.Normal.Wrap	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/styles.xml	126
+style	Style.Text.Second.Normal	keep	app/src/main/res/layout/view_loading.xml:16 [@style/Style.Text.Second.Normal.Wrap（子级形）]	活布局/子级链仍引用，保留	app/src/main/res/values/styles.xml	130
+style	Style.Text.Second.Normal.Wrap	keep	app/src/main/res/layout/view_loading.xml:16 [@style/Style.Text.Second.Normal.Wrap]	活布局/子级链仍引用，保留	app/src/main/res/values/styles.xml	138
+style	InkBottomText	keep	app/src/main/res/layout/activity_main.xml:26 [@style/InkBottomText]; app/src/main/res/layout/activity_main.xml:27 [@style/InkBottomText]	活布局/子级链仍引用，保留	app/src/main/res/values/styles.xml	176
+style	InkTabText	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values/styles.xml	184
+color	background_prefs	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values-night/colors.xml	12
+color	night_mask	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values-night/colors.xml	14
+color	transparent20	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values-night/colors.xml	17
+color	btn_bg_press_tp	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values-night/colors.xml	25
+color	tv_btn_normal_black	keep	app/src/main/res/drawable/selector_tv_black.xml:3 [@color/R.color/tv_btn_normal_black]	res 选择器/启动图标或活代码仍引用，保留	app/src/main/res/values-night/colors.xml	32
+color	tv_btn_press_black	keep	app/src/main/res/drawable/selector_tv_black.xml:4 [@color/R.color/tv_btn_press_black]; app/src/main/res/drawable/selector_tv_black.xml:5 [@color/R.color/tv_btn_press_black]	res 选择器/启动图标或活代码仍引用，保留	app/src/main/res/values-night/colors.xml	33
+color	tv_text_button_nor	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values-night/colors.xml	41
+color	navigation_bar_bag	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values-night/colors.xml	44
+color	ink_shelf_surface	keep	app/src/main/java/io/legado/app/ui/book/read/host/ThemeHost2.kt:51 [@color/R.color/ink_shelf_surface]	res 选择器/启动图标或活代码仍引用，保留	app/src/main/res/values-night/colors.xml	48
+style	Style.Shadow.Top	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values-night/styles.xml	10
+style	Style.Shadow.Bottom	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/values-night/styles.xml	16
+drawable	ic_annotate	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_annotate.xml	
+drawable	ic_audio_effects	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_audio_effects.xml	
+drawable	ic_audio_off	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_audio_off.xml	
+drawable	ic_audio_on	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_audio_on.xml	
+drawable	ic_cat_allusion	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_cat_allusion.xml	
+drawable	ic_cat_animal	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_cat_animal.xml	
+drawable	ic_cat_daoist	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_cat_daoist.xml	
+drawable	ic_cat_food	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_cat_food.xml	
+drawable	ic_cat_horse	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_cat_horse.xml	
+drawable	ic_cat_instrument	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_cat_instrument.xml	
+drawable	ic_cat_landscape	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_cat_landscape.xml	
+drawable	ic_cat_medicine	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_cat_medicine.xml	
+drawable	ic_cat_person	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_cat_person.xml	
+drawable	ic_cat_place	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_cat_place.xml	
+drawable	ic_cat_plant	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_cat_plant.xml	
+drawable	ic_cat_star	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_cat_star.xml	
+drawable	ic_cat_sword	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_cat_sword.xml	
+drawable	ic_cat_temple	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_cat_temple.xml	
+drawable	ic_cat_tower	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_cat_tower.xml	
+drawable	ic_cat_vessel	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_cat_vessel.xml	
+drawable	ic_cat_wine	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_cat_wine.xml	
+drawable	ic_color_flower_blue	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_color_flower_blue.xml	
+drawable	ic_color_ink_gray	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_color_ink_gray.xml	
+drawable	ic_color_stone_blue	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_color_stone_blue.xml	
+drawable	ic_color_vermillion	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_color_vermillion.xml	
+drawable	ic_color_vine_yellow	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_color_vine_yellow.xml	
+drawable	ic_color_warm_gold	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_color_warm_gold.xml	
+drawable	ic_globe_atmos	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_globe_atmos.xml	
+drawable	ic_globe_cloud	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_globe_cloud.xml	
+drawable	ic_map_2d	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_map_2d.xml	
+drawable	ic_map_3d	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_map_3d.xml	
+drawable	ic_map_globe	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_map_globe.xml	
+drawable	ic_paint	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_paint.xml	
+drawable	ic_paint_arrow	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_paint_arrow.xml	
+drawable	ic_paint_brush	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_paint_brush.xml	
+drawable	ic_paint_circle	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_paint_circle.xml	
+drawable	ic_paint_eraser	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_paint_eraser.xml	
+drawable	ic_paint_export	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_paint_export.xml	
+drawable	ic_paint_line	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_paint_line.xml	
+drawable	ic_paint_rect	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_paint_rect.xml	
+drawable	ic_paint_redo	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_paint_redo.xml	
+drawable	ic_paint_text	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_paint_text.xml	
+drawable	ic_paint_undo	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_paint_undo.xml	
+drawable	ic_popup_copy	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_popup_copy.xml	
+drawable	ic_popup_highlight	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_popup_highlight.xml	
+drawable	ic_popup_search	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_popup_search.xml	
+drawable	ic_popup_share	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_popup_share.xml	
+drawable	ic_sim_autorot	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_sim_autorot.xml	
+drawable	ic_sim_next	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_sim_next.xml	
+drawable	ic_sim_pause	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_sim_pause.xml	
+drawable	ic_sim_play	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_sim_play.xml	
+drawable	ic_sim_route	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_sim_route.xml	
+drawable	ic_state_empty	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_state_empty.xml	
+drawable	ic_state_notfound	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_state_notfound.xml	
+drawable	ic_state_offline	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_state_offline.xml	
+drawable	ic_sync	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_sync.xml	
+drawable	ic_theme_swatch	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_theme_swatch.xml	
+drawable	ic_toggle_layout	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_toggle_layout.xml	
+drawable	ic_topic_battle	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_topic_battle.xml	
+drawable	ic_topic_cpc	keep	app/src/main/java/io/legado/app/ui/tool/party/PartyCard.kt:95 [@drawable/ic_topic_cpc / R.drawable.ic_topic_cpc]	活代码仍引用，保留	app/src/main/res/drawable/ic_topic_cpc.xml	
+drawable	ic_topic_marx	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_topic_marx.xml	
+drawable	ic_type_epub	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_type_epub.xml	
+drawable	ic_type_pdf	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_type_pdf.xml	
+drawable	ic_type_txt	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/drawable/ic_type_txt.xml	
+layout	activity_all_bookmark	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/activity_all_bookmark.xml	
+layout	activity_arrange_book	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/activity_arrange_book.xml	
+layout	activity_audio_play	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/activity_audio_play.xml	
+layout	activity_audio_play	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout-land/activity_audio_play.xml	
+layout	activity_book_info	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/activity_book_info.xml	
+layout	activity_book_info	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout-land/activity_book_info.xml	
+layout	activity_book_info_edit	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/activity_book_info_edit.xml	
+layout	activity_book_read	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/activity_book_read.xml	
+layout	activity_cache_book	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/activity_cache_book.xml	
+layout	activity_chapter_list	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/activity_chapter_list.xml	
+layout	activity_code_edit	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/activity_code_edit.xml	
+layout	activity_explore_show	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/activity_explore_show.xml	
+layout	activity_highlight_rule	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/activity_highlight_rule.xml	
+layout	activity_import_book	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/activity_import_book.xml	
+layout	activity_main	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/activity_main.xml	
+layout	activity_manga	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/activity_manga.xml	
+layout	activity_qrcode_capture	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/activity_qrcode_capture.xml	
+layout	activity_rss_artivles	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/activity_rss_artivles.xml	
+layout	activity_rss_favorites	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/activity_rss_favorites.xml	
+layout	activity_rss_read	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/activity_rss_read.xml	
+layout	activity_rss_source	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/activity_rss_source.xml	
+layout	activity_rss_source_debug	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/activity_rss_source_debug.xml	
+layout	activity_rss_source_edit	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/activity_rss_source_edit.xml	
+layout	activity_rule_sub	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/activity_rule_sub.xml	
+layout	activity_search_content	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/activity_search_content.xml	
+layout	activity_source_login	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/activity_source_login.xml	
+layout	activity_translucence	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/activity_translucence.xml	
+layout	activity_txt_toc_rule	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/activity_txt_toc_rule.xml	
+layout	activity_video_player	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/activity_video_player.xml	
+layout	activity_web_view	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/activity_web_view.xml	
+layout	dialog_add_to_bookshelf	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/dialog_add_to_bookshelf.xml	
+layout	dialog_custom_group	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/dialog_custom_group.xml	
+layout	dialog_download_choice	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/dialog_download_choice.xml	
+layout	dialog_edit_text	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/dialog_edit_text.xml	
+layout	dialog_highlight_style	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/dialog_highlight_style.xml	
+layout	dialog_highlight_underline	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/dialog_highlight_underline.xml	
+layout	dialog_multiple_edit_text	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/dialog_multiple_edit_text.xml	
+layout	dialog_open_url_confirm	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/dialog_open_url_confirm.xml	
+layout	dialog_page_key	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/dialog_page_key.xml	
+layout	dialog_reader_info_template	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/dialog_reader_info_template.xml	
+layout	dialog_rule_sub_edit	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/dialog_rule_sub_edit.xml	
+layout	dialog_select_section_export	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/dialog_select_section_export.xml	
+layout	dialog_simulated_reading	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/dialog_simulated_reading.xml	
+layout	dialog_url_option_edit	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/dialog_url_option_edit.xml	
+layout	dialog_verification_code_view	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/dialog_verification_code_view.xml	
+layout	dialog_wait	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/dialog_wait.xml	
+layout	item_1line_text	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_1line_text.xml	
+layout	item_1line_text_and_close	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_1line_text_and_close.xml	
+layout	item_arrange_book	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_arrange_book.xml	
+layout	item_book_group_manage	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_book_group_manage.xml	
+layout	item_book_manga_edge	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_book_manga_edge.xml	
+layout	item_book_manga_page	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_book_manga_page.xml	
+layout	item_bookmark	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_bookmark.xml	
+layout	item_change_source	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_change_source.xml	
+layout	item_chapter_list	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_chapter_list.xml	
+layout	item_check_box	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_check_box.xml	
+layout	item_cover	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_cover.xml	
+layout	item_download	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_download.xml	
+layout	item_fillet_complete_text	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_fillet_complete_text.xml	
+layout	item_fillet_selector_single	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_fillet_selector_single.xml	
+layout	item_font	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_font.xml	
+layout	item_group_manage	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_group_manage.xml	
+layout	item_group_select	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_group_select.xml	
+layout	item_highlight	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_highlight.xml	
+layout	item_highlight_channel	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_highlight_channel.xml	
+layout	item_http_tts	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_http_tts.xml	
+layout	item_icon_preference	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_icon_preference.xml	
+layout	item_import_book	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_import_book.xml	
+layout	item_log	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_log.xml	
+layout	item_login_label	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_login_label.xml	
+layout	item_login_toggle	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_login_toggle.xml	
+layout	item_popup_action	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_popup_action.xml	
+layout	item_reader_menu_config	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_reader_menu_config.xml	
+layout	item_review_comment	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_review_comment.xml	
+layout	item_rss_article	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_rss_article.xml	
+layout	item_rss_article_1	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_rss_article_1.xml	
+layout	item_rss_article_2	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_rss_article_2.xml	
+layout	item_rss_article_3	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_rss_article_3.xml	
+layout	item_rss_article_3	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout-land/item_rss_article_3.xml	
+layout	item_rss_article_4	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_rss_article_4.xml	
+layout	item_rss_read_record	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_rss_read_record.xml	
+layout	item_rss_source	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_rss_source.xml	
+layout	item_search_list	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_search_list.xml	
+layout	item_selector_single	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_selector_single.xml	
+layout	item_server_select	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_server_select.xml	
+layout	item_source_edit_check_box	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_source_edit_check_box.xml	
+layout	item_source_import	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_source_import.xml	
+layout	item_text	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_text.xml	
+layout	item_text_select_menu_config	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_text_select_menu_config.xml	
+layout	item_toc_regex	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_toc_regex.xml	
+layout	item_txt_toc_rule	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/item_txt_toc_rule.xml	
+layout	popup_action	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/popup_action.xml	
+layout	popup_action_menu	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/popup_action_menu.xml	
+layout	popup_keyboard_tool	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/popup_keyboard_tool.xml	
+layout	popup_seek_bar	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/popup_seek_bar.xml	
+layout	view_book_page	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/view_book_page.xml	
+layout	view_detail_seek_bar	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/view_detail_seek_bar.xml	
+layout	view_load_more	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/view_load_more.xml	
+layout	view_manga_menu	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/view_manga_menu.xml	
+layout	view_navigation_badge	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/view_navigation_badge.xml	
+layout	view_read_menu	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/view_read_menu.xml	
+layout	view_search_menu	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/view_search_menu.xml	
+layout	view_select_action_bar	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/view_select_action_bar.xml	
+layout	view_toast	keep	未复查（批次①范围外）	布局整删属后续批次（方案 §2.1/R9），本批不整删布局	app/src/main/res/layout/view_toast.xml	
+menu	open_url_confirm	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/menu/open_url_confirm.xml	
+menu	verification_code	delete	无	四形复查 0 命中：@type/R.type/?attr/parent/R.style 各形在 res/ 与 app、core java 均无引用	app/src/main/res/menu/verification_code.xml	

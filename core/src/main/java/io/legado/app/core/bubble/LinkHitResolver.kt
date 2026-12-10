@@ -122,5 +122,5 @@ object LinkHitResolver {
         compareBy<HitRegion> { it.type.priority }
             .thenBy { it.length }
             .thenBy { it.start }
-            .thenBy(Comparator<HitRegion> { a, b -> LabelOrder.compare(a.target, b.target) })
+            .thenComparator { a, b -> LabelOrder.compare(a.target, b.target) }
 }

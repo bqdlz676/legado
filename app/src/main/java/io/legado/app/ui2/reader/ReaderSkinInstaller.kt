@@ -70,11 +70,15 @@ object ReaderSkinInstaller {
             ),
         )
         overlay = composeView
+
+        // 首帧回灌一次章节快照；后续换章由 Activity 回调经 [ReaderSkinBridge] 推送。
+        ReaderSkinBridge.notifyChapterChanged()
     }
 
-    /** 摘掉叠加层；容器上没有挂过时为空操作。 */
+    /** 摘掉叠加层；容器上没有挂过时为空操作。同时清空章节快照，不留上一章文本。 */
     fun detach(container: ViewGroup) {
         overlay?.let { container.removeView(it) }
         overlay = null
+        ReaderSkinBridge.clear()
     }
 }

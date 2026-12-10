@@ -144,6 +144,7 @@ import io.legado.app.ui.book.searchContent.ContentSearchAnchor
 import io.legado.app.ui.book.searchContent.ContentSearchAnchorException
 import io.legado.app.ui.book.searchContent.SearchResult
 import io.legado.app.ui2.page.curl.Corner
+import io.legado.app.ui2.reader.ReaderSkinBridge
 import io.legado.app.ui2.reader.ReaderSkinInstaller
 import io.legado.app.ui2.skin.spec.BuiltinSkins
 import io.legado.app.model.SourceCallBack
@@ -1959,6 +1960,7 @@ class ReadBookActivity : BaseReadBookActivity(),
      */
     override fun contentLoadFinish() {
         lifecycleScope.launch(Main.immediate) {
+            ReaderSkinBridge.notifyChapterChanged()
             observeBookmarks()
             if (intent.getBooleanExtra("readAloud", false)) {
                 intent.removeExtra("readAloud")
@@ -1984,6 +1986,7 @@ class ReadBookActivity : BaseReadBookActivity(),
             binding.readView.cancelTouchGesturesOnContentUpdate()
             if (paragraphModeActive) renderParagraphContent()
             else binding.readView.upContent(relativePosition, shouldResetPageOffset)
+            ReaderSkinBridge.notifyChapterChanged()
             scheduleAloudFollowCheck()
             observeBookmarks()
             upBookmarkIndicator()
