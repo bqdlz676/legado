@@ -97,7 +97,7 @@ class TerrainUp2Test {
     /** 正常：常数高度场经归一核卷积后仍为常数，不被核口径抬高压低。 */
     @Test
     fun constantFieldStaysConstant() {
-        const val v = 2.0
+        val v = 2.0
         constField(listOf(3, 3), v).let { field ->
             val r = Smooth.convolve(field, listOf(0.25, 0.5, 0.25))
             assertFalse(r.invalid)

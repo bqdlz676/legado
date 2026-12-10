@@ -89,7 +89,7 @@ class SpeakerSnapshotPortTest {
 
     @Test
     fun `端口桩可记录保存入参并回读预置值`() {
-        val stub: SpeakerSnapshotPort = RecordingStub()
+        val stub = RecordingStub()
         stub.save(SpeakerSnapshotPort.MODE_ON)
         assertEquals(SpeakerSnapshotPort.MODE_ON, stub.saved)
         assertEquals(SpeakerSnapshotPort.MODE_FOLLOW_SYSTEM, stub.restore())

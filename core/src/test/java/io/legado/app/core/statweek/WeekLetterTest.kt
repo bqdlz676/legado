@@ -10,7 +10,7 @@ import org.junit.Test
  * 覆盖：空草稿空表、单行成句、同值合并计数与标签、合并位置保序、超长截断留痕、行宽钳制、
  * 空标签兜底、异值分行、截断长度受控、标题进正文、三标签合并、短行不留截断痕、重复标签去重。
  */
-class WeekLetterTest {
+class WeekLetterTestLegacy {
 
     private fun draft(label: String, valueText: String) = LetterDraft(label = label, valueText = valueText)
 

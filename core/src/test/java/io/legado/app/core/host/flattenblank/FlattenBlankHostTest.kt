@@ -12,7 +12,6 @@ import org.junit.Test
 class FlattenBlankHostTest {
 
     private val host = FlattenBlankHost()
-    private val stats = FlattenBlankStats()
 
     @Test
     fun `温度为零判 TempZero 记 Empty`() {
@@ -137,7 +136,7 @@ class FlattenBlankHostTest {
             host.classify(200, 10, -1),
             host.classify(200, 10, 500),
         )
-        val s = stats.summarize(models)
+        val s = FlattenBlankStatsSnapshot.summarize(models)
         assertEquals(4, s.total)
         assertEquals(1, s.tempZeroCount)
         assertEquals(1, s.pagesZeroCount)
@@ -149,7 +148,7 @@ class FlattenBlankHostTest {
 
     @Test
     fun `汇总空集归零`() {
-        val s = stats.summarize(emptyList())
+        val s = FlattenBlankStatsSnapshot.summarize(emptyList<FlattenBlankModel>())
         assertEquals(0, s.total)
         assertEquals(0, s.blankCount)
         assertEquals(0, s.blankRate)
@@ -157,10 +156,10 @@ class FlattenBlankHostTest {
 
     @Test
     fun `isBlank 三类空态为真 None 为假`() {
-        assertTrue(stats.isBlank(FlattenBlankKind.TempZero))
-        assertTrue(stats.isBlank(FlattenBlankKind.PagesZero))
-        assertTrue(stats.isBlank(FlattenBlankKind.PressureIllegal))
-        assertFalse(stats.isBlank(FlattenBlankKind.None))
+        assertTrue(FlattenBlankStatsSnapshot.isBlank(FlattenBlankKind.TempZero))
+        assertTrue(FlattenBlankStatsSnapshot.isBlank(FlattenBlankKind.PagesZero))
+        assertTrue(FlattenBlankStatsSnapshot.isBlank(FlattenBlankKind.PressureIllegal))
+        assertFalse(FlattenBlankStatsSnapshot.isBlank(FlattenBlankKind.None))
     }
 
     @Test
@@ -195,7 +194,7 @@ class FlattenBlankHostTest {
             host.classify(200, 10, 500),
             host.classify(200, 10, 1000),
         )
-        val readySummary = stats.summarize(allReady)
+        val readySummary = FlattenBlankStatsSnapshot.summarize(allReady)
         assertEquals(2, readySummary.total)
         assertEquals(0, readySummary.blankCount)
         assertEquals(0, readySummary.blankRate)
@@ -205,7 +204,7 @@ class FlattenBlankHostTest {
             host.classify(200, 0, 500),
             host.classify(200, 10, -1),
         )
-        val blankSummary = stats.summarize(allBlank)
+        val blankSummary = FlattenBlankStatsSnapshot.summarize(allBlank)
         assertEquals(3, blankSummary.total)
         assertEquals(3, blankSummary.blankCount)
         assertEquals(100, blankSummary.blankRate)

@@ -169,7 +169,7 @@ class Sorter2Test {
 
         val recorder = SorterStats2Recorder()
         recorder.record(outcome)
-        recorder.record(StableSorter2.sort(emptyList(), emptyList()))
+        recorder.record(StableSorter2.sort<Item>(emptyList(), emptyList()))
         val snap = recorder.snapshot()
         assertEquals(2, snap.rounds)
         assertEquals(1, snap.clampedCount)

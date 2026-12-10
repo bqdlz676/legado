@@ -13,7 +13,6 @@ import org.junit.Test
 class HeatCellHostTest {
 
     private val host = HeatCellHost()
-    private val stats = HeatCellStats()
 
     @Test
     fun `档位 0 边界 0 字落档 0`() {
@@ -163,7 +162,7 @@ class HeatCellHostTest {
             host.resolve(2, 600, 2000, 1L),
             host.resolve(3, 0, 2000, 1L),
         )
-        val s = stats.summarize(cells)
+        val s = HeatCellStatsSnapshot.summarize(cells)
         assertEquals(3, s.total)
         assertEquals(1, s.readyCount)
         assertEquals(1, s.degradedCount)
@@ -182,12 +181,12 @@ class HeatCellHostTest {
             host.resolve(2, 600, 2000, 1L),
             host.resolve(3, 0, 2000, 1L),
         )
-        assertEquals(866, stats.summarize(cells).avgWords)
+        assertEquals(866, HeatCellStatsSnapshot.summarize(cells).avgWords)
     }
 
     @Test
     fun `空集汇总各项归零不产生 null`() {
-        val s = stats.summarize(emptyList())
+        val s = HeatCellStatsSnapshot.summarize(emptyList<HeatCellModel>())
         assertEquals(0, s.total)
         assertEquals(0, s.maxWords)
         assertEquals(0, s.avgWords)
@@ -217,7 +216,7 @@ class HeatCellHostTest {
             host.resolve(-1, 800, 2000, 1L),
             host.resolve(1, 2000, 2000, 1L),
         )
-        val s = stats.summarize(cells)
+        val s = HeatCellStatsSnapshot.summarize(cells)
         assertEquals(1, s.failedCount)
         assertEquals(1, s.readyCount)
         assertEquals(2, s.total)

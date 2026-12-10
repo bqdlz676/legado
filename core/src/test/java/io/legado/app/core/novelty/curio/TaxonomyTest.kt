@@ -12,7 +12,7 @@ import org.junit.Test
  * rank → 标签 → id；祖先链 / 后代数只读派生；空查询返空不抛异常。每条用例标注
  * 「改坏哪条生产规则会让它红」。
  */
-class TaxonomyTest {
+class TaxonomyTestLegacy {
 
     @Test
     fun `根节点插入深度为零`() {

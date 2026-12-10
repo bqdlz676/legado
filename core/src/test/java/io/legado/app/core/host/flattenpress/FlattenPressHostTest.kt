@@ -12,7 +12,6 @@ import org.junit.Test
 class FlattenPressHostTest {
 
     private val host = FlattenPressHost()
-    private val stats = FlattenPressStats()
 
     @Test
     fun `每页受压整除一`() {
@@ -122,7 +121,7 @@ class FlattenPressHostTest {
             host.judge(0, 300),
             host.judge(-1, 100),
         )
-        val s = stats.summarize(models)
+        val s = FlattenPressSummary.summarize(models)
         assertEquals(4, s.total)
         assertEquals(1, s.readyCount)
         assertEquals(1, s.degradedCount)
@@ -139,14 +138,14 @@ class FlattenPressHostTest {
             host.judge(500, 100),
             host.judge(-1, 100),
         )
-        val s = stats.summarize(models)
+        val s = FlattenPressSummary.summarize(models)
         assertEquals(400, s.totalPages)
         assertEquals(3, s.averagePerPage)
     }
 
     @Test
     fun `汇总空集归零`() {
-        val s = stats.summarize(emptyList())
+        val s = FlattenPressSummary.summarize(emptyList<FlattenPressModel>())
         assertEquals(0, s.total)
         assertEquals(0, s.needMoreCount)
         assertEquals(0, s.totalPages)
@@ -156,7 +155,7 @@ class FlattenPressHostTest {
     @Test
     fun `Failed 不计入均每页受压`() {
         val models = listOf(host.judge(-1, 300))
-        val s = stats.summarize(models)
+        val s = FlattenPressSummary.summarize(models)
         assertEquals(0, s.averagePerPage)
         assertEquals(0, s.totalPages)
     }
@@ -196,7 +195,7 @@ class FlattenPressHostTest {
             host.judge(0, 300),
             host.judge(-1, 100),
         )
-        val s = stats.summarize(models)
+        val s = FlattenPressSummary.summarize(models)
         assertEquals(700, s.totalPages)
         assertEquals(2, s.averagePerPage)
         assertEquals(1, s.emptyCount)

@@ -11,7 +11,7 @@ import org.junit.Test
  * 跨日不合并、字数汇总、日键公历换算、段序号、activeMs 不含间隙、负字数钳 0。
  * 时刻由入参固定，不读系统钟、不引时钟库。
  */
-class RhythmTest {
+class RhythmTestLegacy {
 
     private val dayMs = RhythmKernel.DAY_MS
     private val plusEight = 8L * 3_600L

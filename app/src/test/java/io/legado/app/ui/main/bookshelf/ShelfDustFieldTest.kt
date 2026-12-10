@@ -18,12 +18,12 @@ class ShelfDustFieldTest {
 
     @Test
     fun `墨粉分档粒数对齐验收上限 40 120 240`() {
-        assertEquals(ShelfTokens.DUST_LOW_MAX, dustCountFor(ShelfDustTier.LOW))
-        assertEquals(ShelfTokens.DUST_MID_MAX, dustCountFor(ShelfDustTier.MID))
-        assertEquals(ShelfTokens.DUST_HIGH_MAX, dustCountFor(ShelfDustTier.HIGH))
-        assertTrue(ShelfTokens.DUST_LOW_MAX <= 40)
-        assertTrue(ShelfTokens.DUST_MID_MAX <= 120)
-        assertTrue(ShelfTokens.DUST_HIGH_MAX <= 240)
+        assertEquals(40, dustCountFor(ShelfDustTier.LOW))
+        assertEquals(120, dustCountFor(ShelfDustTier.MID))
+        assertEquals(240, dustCountFor(ShelfDustTier.HIGH))
+        assertTrue(dustCountFor(ShelfDustTier.LOW) <= 40)
+        assertTrue(dustCountFor(ShelfDustTier.MID) <= 120)
+        assertTrue(dustCountFor(ShelfDustTier.HIGH) <= 240)
     }
 
     @Test
@@ -40,7 +40,7 @@ class ShelfDustFieldTest {
         val second = seedDustPool(240)
         assertEquals(first.size, second.size)
         assertEquals(first.toList(), second.toList())
-        assertTrue(seedDustPool(9999).size == ShelfTokens.DUST_HIGH_MAX)
+        assertTrue(seedDustPool(9999).size == dustCountFor(ShelfDustTier.HIGH))
         assertEquals(0, seedDustPool(0).size)
     }
 

@@ -11,7 +11,6 @@ import org.junit.Test
 class HeatDayHostTest {
 
     private val host = HeatDayHost()
-    private val stats = HeatDayStats()
 
     @Test
     fun `全正序列最长连续等于长度`() {
@@ -176,7 +175,7 @@ class HeatDayHostTest {
             HeatDayEntry(3, 0),
             HeatDayEntry(4, 50),
         )
-        assertEquals(listOf(2, 1), stats.runsOf(entries))
+        assertEquals(listOf(2, 1), HeatDaySummary.runsOf(entries))
     }
 
     @Test
@@ -187,7 +186,7 @@ class HeatDayHostTest {
             HeatDayEntry(3, 100),
         )
         val m = host.analyze(entries, 1000L)
-        val s = stats.summarize(m)
+        val s = HeatDaySummary.summarize(m)
         assertEquals(3, s.entryCount)
         assertEquals(133, s.avgWords)
         assertEquals(200, s.avgReadingWords)
@@ -200,14 +199,14 @@ class HeatDayHostTest {
     @Test
     fun `无阅读日时阅读均值归零`() {
         val m = host.analyze(listOf(HeatDayEntry(1, 0), HeatDayEntry(2, 0)), 1000L)
-        val s = stats.summarize(m)
+        val s = HeatDaySummary.summarize(m)
         assertEquals(0, s.avgReadingWords)
         assertTrue(s.readingDayCount == 0)
     }
 
     @Test
     fun `空模型汇总各项归零`() {
-        val s = stats.summarize(host.analyze(emptyList(), 1L))
+        val s = HeatDaySummary.summarize(host.analyze(emptyList(), 1L))
         assertEquals(0, s.entryCount)
         assertEquals(0, s.totalWords)
         assertEquals(0, s.runCount)
@@ -230,7 +229,7 @@ class HeatDayHostTest {
     @Test
     fun `gap entries split into two runs`() {
         val entries = listOf(HeatDayEntry(1, 100), HeatDayEntry(3, 200))
-        val s = stats.summarize(host.analyze(entries, 1000L))
+        val s = HeatDaySummary.summarize(host.analyze(entries, 1000L))
         // 两段 words 均 >0，runsOf 归为一段（Stats.kt:22-34）→ runCount=1；最长/当前连续=2
         assertEquals(1, s.runCount)
         assertEquals(2, s.longestRun)

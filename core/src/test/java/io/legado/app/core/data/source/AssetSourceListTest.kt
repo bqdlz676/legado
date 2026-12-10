@@ -1,6 +1,9 @@
 package io.legado.app.core.data.source
 
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayInputStream
@@ -8,14 +11,14 @@ import java.io.File
 import java.nio.file.Files
 
 /**
- * [AssetSource.list] 列举能力单测（纯 JVM，只用 org.junit，不引 Android / ui 类型）。
+ * [AssetSource] 接缝能力单测（纯 JVM，只用 org.junit，不引 Android / ui 类型）。
  *
- * 覆盖四类：前缀命中、无前缀落空、嵌套前缀逐层命中、空源 / 非法前缀返空不抛。
+ * 覆盖：精确路径在场判定 / 字节数 / 读流；缺件返 null / -1 不抛；目录穿越前缀不落根目录。
  * 每条用例标注「改坏哪条口径会让它红」；假源与 [FileAssetSource] 两条口径分别钉住。
  */
 class AssetSourceListTest {
 
-    /** 内存假源：按路径回字节，list 按前缀过滤键集合；不触平台类型。 */
+    /** 内存假源：按路径回字节，不触平台类型。 */
     private class FakeAssetSource(
         private val assets: Map<String, ByteArray>,
     ) : AssetSource {
@@ -26,76 +29,63 @@ class AssetSourceListTest {
         override fun exists(path: String) = assets.containsKey(path)
 
         override fun bytes(path: String) = assets[path]?.size?.toLong() ?: -1L
-
-        override fun list(prefix: String): List<String> {
-            val safe = prefix.trim().replace('\\', '/').removePrefix("/")
-            if (safe.split("/").any { it == ".." }) return emptyList()
-            return assets.keys.filter { safe.isEmpty() || it.startsWith(safe) }.sorted()
-        }
     }
 
     @Test
-    fun `list 命中指定前缀下两张注疏表`() {
+    fun `在场文件 在场判定 字节数与读流一致`() {
         val source = FakeAssetSource(
-            mapOf(
-                "reading/notes/nt-a.tsv" to byteArrayOf(1),
-                "reading/notes/nt-b.tsv" to byteArrayOf(2),
-            )
+            mapOf("reading/notes/nt-a.tsv" to byteArrayOf(1, 2, 3))
         )
-        // 改坏：前缀匹配写成相等比较 → 两条都漏掉会红。
-        assertEquals(
-            listOf("reading/notes/nt-a.tsv", "reading/notes/nt-b.tsv"),
-            source.list("reading/notes"),
-        )
+        // 改坏：在场判定读成空表键集合 → 在场文件漏掉会红。
+        assertTrue(source.exists("reading/notes/nt-a.tsv"))
+        assertEquals(3L, source.bytes("reading/notes/nt-a.tsv"))
+        val stream = source.open("reading/notes/nt-a.tsv")
+        assertArrayEquals(byteArrayOf(1, 2, 3), stream?.readBytes())
+        stream?.close()
     }
 
     @Test
-    fun `list 无前缀命中返回空表`() {
-        val source = FakeAssetSource(
-            mapOf("reading/notes/nt-a.tsv" to byteArrayOf(1))
-        )
-        // 改坏：落空时误返全量 → 这里应空，会红。
-        assertTrue(source.list("reading/other").isEmpty())
+    fun `缺件 返回不在场 负一字节数 空流`() {
+        val source = FakeAssetSource(mapOf("reading/notes/nt-a.tsv" to byteArrayOf(1)))
+        assertFalse(source.exists("reading/notes/nt-b.tsv"))
+        assertEquals(-1L, source.bytes("reading/notes/nt-b.tsv"))
+        assertNull(source.open("reading/notes/nt-b.tsv"))
     }
 
     @Test
-    fun `list 嵌套前缀逐层命中`() {
-        val source = FakeAssetSource(
-            mapOf("reading/notes/sub/nt-c.tsv" to byteArrayOf(3))
-        )
-        // 三层前缀都应能落到同一条；改坏：只匹配单层目录 → 深层前缀落空会红。
-        assertEquals(listOf("reading/notes/sub/nt-c.tsv"), source.list("reading"))
-        assertEquals(listOf("reading/notes/sub/nt-c.tsv"), source.list("reading/notes"))
-        assertEquals(listOf("reading/notes/sub/nt-c.tsv"), source.list("reading/notes/sub"))
-    }
-
-    @Test
-    fun `list 空源与非法前缀返回空表且不抛`() {
+    fun `空源 任何路径均不在场且不抛`() {
         val source = FakeAssetSource(emptyMap())
-        // 空源列全部仍为空；非法目录穿越前缀不落根目录。
-        assertTrue(source.list("").isEmpty())
-        assertTrue(source.list("../etc").isEmpty())
-        assertTrue(source.list("../").isEmpty())
+        assertFalse(source.exists("reading/notes/nt-a.tsv"))
+        assertEquals(-1L, source.bytes("reading/notes/nt-a.tsv"))
+        assertNull(source.open("reading/notes/nt-a.tsv"))
     }
 
     @Test
-    fun `FileAssetSource 列举递归收集子目录文件`() {
+    fun `FileAssetSource 在场文件 字节数与读流一致`() {
         val dir = Files.createTempDirectory("asset-list").toFile()
         try {
             val nested = File(dir, "reading/notes/nt-a.tsv")
             nested.parentFile?.mkdirs()
             Files.write(nested.toPath(), "样本".toByteArray(Charsets.UTF_8))
-            val sibling = File(dir, "entity/place.tsv")
-            sibling.parentFile?.mkdirs()
-            Files.write(sibling.toPath(), "样例".toByteArray(Charsets.UTF_8))
-
             val source = FileAssetSource(dir)
-            // 根前缀列全部；前缀只收其下分支。
-            assertEquals(
-                listOf("entity/place.tsv", "reading/notes/nt-a.tsv"),
-                source.list(""),
-            )
-            assertEquals(listOf("reading/notes/nt-a.tsv"), source.list("reading"))
+            assertTrue(source.exists("reading/notes/nt-a.tsv"))
+            assertEquals(nested.length(), source.bytes("reading/notes/nt-a.tsv"))
+            val stream = source.open("reading/notes/nt-a.tsv")
+            assertEquals(nested.length(), stream?.readBytes()?.size?.toLong())
+            stream?.close()
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `FileAssetSource 目录穿越 拦截返回缺件`() {
+        val dir = Files.createTempDirectory("asset-list").toFile()
+        try {
+            val source = FileAssetSource(dir)
+            assertFalse(source.exists("../escape.txt"))
+            assertEquals(-1L, source.bytes("../escape.txt"))
+            assertNull(source.open("../escape.txt"))
         } finally {
             dir.deleteRecursively()
         }

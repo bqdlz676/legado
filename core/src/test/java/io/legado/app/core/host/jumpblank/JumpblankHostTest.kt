@@ -131,7 +131,8 @@ class JumpblankHostTest {
         val h = host()
         val s = h.show(BlankKind.NoProgress, "甲".repeat(64), emptyList())
         assertEquals(BlankStage.Ready, h.stage())
-        assertEquals(BlankStage.Failed, h.show(BlankKind.NoProgress, "甲".repeat(65), emptyList()).stage)
+        h.show(BlankKind.NoProgress, "甲".repeat(65), emptyList())
+        assertEquals(BlankStage.Failed, h.stage())
     }
 
     @Test

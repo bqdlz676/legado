@@ -13,7 +13,7 @@ import org.junit.Test
  * 重复别称不重复追加；容量超限拒收；时刻由 nowMs 入参；空输入不造簇。每条用例标注
  * 「改坏哪条生产规则会让它红」。
  */
-class AliasTest {
+class AliasTestLegacy {
 
     @Test
     fun `同键两种表面形态并入同一簇`() {

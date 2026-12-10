@@ -173,7 +173,7 @@ class ShelfGorge2HostTest {
 
     @Test
     fun `second groove dispatch does not double count shallow`() {
-        val h = Shelfgorge2Host()
+        val h = ShelfGorge2Host()
         h.dispatch(Shelfgorge2Event.SetGroove(20))
         h.dispatch(Shelfgorge2Event.SetDepth(7))
         assertEquals(1, h.stats.shallowCount)

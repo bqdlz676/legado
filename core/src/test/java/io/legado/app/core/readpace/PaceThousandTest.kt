@@ -10,7 +10,7 @@ import org.junit.Test
  * 覆盖：空 / 单样本回落默认、双样本成速、负字数 / 零时长 / 零字数排除、离群剔除留痕、
  * 剔离群后样本不足回落默认、汇总口径与离群条数。不读系统钟、不做除零运算。
  */
-class PaceThousandTest {
+class PaceThousandTestLegacy {
 
     private fun sample(id: String, words: Long, durationMs: Long) =
         PaceThousandSample(sampleId = id, words = words, durationMs = durationMs)

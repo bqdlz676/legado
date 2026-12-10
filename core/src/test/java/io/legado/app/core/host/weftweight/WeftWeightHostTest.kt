@@ -55,7 +55,7 @@ class WeftWeightHostTest {
     fun `逐条贡献两段占比之和为一`() {
         val result = (host.rank(sample(), WeightScheme.BALANCED, 3, nowMs) as WeftWeightState.Ready).result
         for (item in result.ranking) {
-            assertEquals(1.0, item.capacityShare + item.smoothnessShare, 1e-9)
+            assertEquals(1.0, item.capacityShare + item.smoothShare, 1e-9)
         }
     }
 

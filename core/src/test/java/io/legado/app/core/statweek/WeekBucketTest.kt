@@ -12,7 +12,7 @@ import org.junit.Test
  * 留痕不进桶、偏移越界钳制、周起始越界钳制、周标签与 7 日键、来源 id 去重、零时长成桶。
  * 偏移秒数入参化，不读系统钟。
  */
-class WeekBucketTest {
+class WeekBucketTestLegacy {
 
     private companion object {
         const val DAY_MS: Long = 86_400_000L

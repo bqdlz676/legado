@@ -45,8 +45,8 @@ class SimHostPortTest {
     @Test
     fun `advance appends log entries in order`() {
         val subject = FakeSimHostPort()
-        subject.advance(1, "一")
-        subject.advance(2, "二")
+        subject.advance(1, "一", emptyList())
+        subject.advance(2, "二", emptyList())
         assertEquals(listOf("一", "二"), subject.snapshot().log)
     }
 
@@ -72,7 +72,7 @@ class SimHostPortTest {
     @Test
     fun `seek unrecorded round lands in unresolved state`() {
         val subject = FakeSimHostPort()
-        subject.advance(1, "一")
+        subject.advance(1, "一", emptyList())
         val hit = subject.seek(99)
         assertTrue(hit.unresolved)
         assertTrue(hit.log.isEmpty())
@@ -124,8 +124,8 @@ class SimHostPortTest {
     fun `history is addressable per round key`() {
         // 逐回合可寻址：不同回合号各自命中对应快照，键身份不串。
         val subject = FakeSimHostPort()
-        subject.advance(1, "甲")
-        subject.advance(2, "乙")
+        subject.advance(1, "甲", emptyList())
+        subject.advance(2, "乙", emptyList())
         assertEquals("甲", subject.seek(1).log.single())
         assertEquals("乙", subject.seek(2).log.single())
     }
@@ -158,7 +158,7 @@ class SimHostPortTest {
     @Test
     fun `port is swappable through the interface type`() {
         val subject: SimHostPort = FakeSimHostPort()
-        subject.advance(1, "可换")
+        subject.advance(1, "可换", emptyList())
         assertEquals(1, subject.snapshot().round)
     }
 }

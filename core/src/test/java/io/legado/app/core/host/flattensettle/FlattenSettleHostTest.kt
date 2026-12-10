@@ -12,7 +12,6 @@ import org.junit.Test
 class FlattenSettleHostTest {
 
     private val host = FlattenSettleHost()
-    private val stats = FlattenSettleStats()
 
     @Test
     fun `已冷却毫秒三千`() {
@@ -116,7 +115,7 @@ class FlattenSettleHostTest {
             host.judge(500L, 0L),
             host.judge(-1L, 0L),
         )
-        val s = stats.summarize(models)
+        val s = FlattenSettleStatsSnapshot.summarize(models)
         assertEquals(4, s.total)
         assertEquals(1, s.readyCount)
         assertEquals(1, s.degradedCount)
@@ -132,7 +131,7 @@ class FlattenSettleHostTest {
             host.judge(2000L, 1000L),
             host.judge(500L, 0L),
         )
-        val s = stats.summarize(models)
+        val s = FlattenSettleStatsSnapshot.summarize(models)
         assertEquals(1500L, s.averageCooledMs)
         // maxRemain 取非失败样本最大剩余：#2 剩 2000、#3(500,0) 剩 2500，取 2500
         assertEquals(2500L, s.maxRemainMs)
@@ -140,7 +139,7 @@ class FlattenSettleHostTest {
 
     @Test
     fun `汇总空集归零`() {
-        val s = stats.summarize(emptyList())
+        val s = FlattenSettleStatsSnapshot.summarize(emptyList<FlattenSettleModel>())
         assertEquals(0, s.total)
         assertEquals(0, s.flippableCount)
         assertEquals(0L, s.averageCooledMs)
@@ -150,7 +149,7 @@ class FlattenSettleHostTest {
     @Test
     fun `Failed 不计入平均冷却`() {
         val models = listOf(host.judge(1000L, 2000L))
-        val s = stats.summarize(models)
+        val s = FlattenSettleStatsSnapshot.summarize(models)
         assertEquals(0L, s.averageCooledMs)
         assertEquals(0L, s.maxRemainMs)
     }
@@ -187,7 +186,7 @@ class FlattenSettleHostTest {
             host.judge(4000L, 1000L),
             host.judge(2000L, 1000L),
         )
-        val s = stats.summarize(models)
+        val s = FlattenSettleStatsSnapshot.summarize(models)
         assertEquals(2, s.total)
         assertEquals(2000L, s.averageCooledMs)
         assertEquals(2000L, s.maxRemainMs)

@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Test
+import java.io.File
 
 /**
  * 沙盘败方轨解析器单测：键名兼容、取值形态、单侧反推、自相矛盾降级、非法输入兜底。
@@ -232,10 +233,17 @@ class VictorSideParserTest {
         assertNull(VictorSideParser.resolveVictorSideId("   "))
     }
 
-    // ── 种子接线烟雾：构造 Campaign 时经解析器灌入预设胜方 ──
+    // ── 种子战役烟雾：源战役 JSON 经解析器得出预设胜方 qin ──
 
     @Test
-    fun `种子战役预设胜方经解析器灌入为 qin`() {
-        assertEquals("qin", SeedReplay.changping.victorSideId)
+    fun `种子战役源数据经解析器解析出胜方 qin`() {
+        val raw = File(repositoryRoot(), "app/src/main/assets/map/campaigns/changping.json").readText()
+        assertEquals("qin", VictorSideParser.resolveVictorSideId(raw))
+    }
+
+    private fun repositoryRoot(): File {
+        val userDirectory = File(requireNotNull(System.getProperty("user.dir"))).absoluteFile
+        return generateSequence(userDirectory) { it.parentFile }
+            .first { File(it, "app/src/main/assets").isDirectory }
     }
 }

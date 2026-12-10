@@ -39,7 +39,7 @@ class SkyHostTest {
     }
 
     @Test
-    fun `发起装载进入加载态 文案标注稀疏取 1/8 星`() {
+    fun `发起装载进入加载态 文案标注稀疏取八分之一星`() {
         val store = SkyStore()
         store.dispatch(SkyHostAction.LoadCatalog)
         val state = store.currentState()

@@ -94,7 +94,7 @@ class SkinGrayFilterTest {
 
     @Test
     fun `spec grayed keeps identity material motion type and only swaps palette`() {
-        val gray = light.grayed()
+        val gray = light.copy(palette = SkinGrayFilter.gray(light.palette))
         assertEquals(light.id, gray.id)
         assertEquals(light.name, gray.name)
         assertEquals(light.isDark, gray.isDark)

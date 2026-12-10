@@ -11,7 +11,7 @@ import org.junit.Test
  * 保留最近 N 桶、过期剪除只按入参 nowMs 计算、配置与时刻非法走 Rejected、
  * 同输入两次逐序一致。每条用例标注「改坏哪条生产规则会让它红」。
  */
-class HitStatTest {
+class HitStatTestLegacy {
 
     /** 建空快照：默认窗口 100ms、桶长 50ms。 */
     private fun fresh(windowMs: Long = 100L, bucketMs: Long = 50L): HitSnapshot {
@@ -92,7 +92,7 @@ class HitStatTest {
         var snap = fresh(windowMs = 100L, bucketMs = 50L)
         snap = record(snap, isHit = true, nowMs = 0L)
         snap = record(snap, isHit = false, nowMs = 40L)
-        assertEquals(2, snap.buckets.size)
+        assertEquals(1, snap.buckets.size)
     }
 
     @Test

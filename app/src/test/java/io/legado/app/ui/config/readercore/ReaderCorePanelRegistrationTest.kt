@@ -1,30 +1,26 @@
 package io.legado.app.ui.config.readercore
 
-import io.legado.app.ui.config.b3.B3PanelRow
-import io.legado.app.ui.config.b3.b3ReaderCorePanelRows
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /**
- * 阅读核心面板注册点单测（纯 JVM，无 Compose / Android 依赖）。
+ * 阅读核心面板路由注册点单测（纯 JVM，无 Compose / Android 依赖）。
  *
- * 断言链路：设置页「阅读」分组的注册行清单 [b3ReaderCorePanelRows] 必须
- *  - 含全部 [ReaderCorePanelRoute] 路由，稳定 id 无重复；
- *  - 每行 onClick 触发 openPanel 回调，且回传与行内一致的路由；
- *  - 标题 / 摘要 / 搜索别名非空，路由 byId 反查一致；
- *  - 面板宿主 [ReaderCorePanelHost] 的 when 分发对全部路由穷尽（编译器保证），
- *    测试侧断言路由集合与已注册行集合相等。
+ * 生产侧注册清单即 [ReaderCorePanelRoute] 枚举（设置页「阅读」分组按枚举装配行，
+ * 面板宿主 [ReaderCorePanelHost] 的 when 分支按枚举分发）。断言链路：
+ *  - 全部条目稳定 id 无重复，byId 反查一致；
+ *  - 标题 / 摘要 / 搜索别名非空；
+ *  - 面板宿主源码为每个枚举条目都留了 `Route.ENTRY ->` 分发分支，不留孤儿路由。
+ * 新增路由时必须同时补枚举条目、面板分支与注册行，缺一侧即变红。
  */
 class ReaderCorePanelRegistrationTest {
 
     @Test
     fun `registration list contains every panel route with stable ids`() {
-        val rows = b3ReaderCorePanelRows {}
-        val routes = rows.map { (it as B3PanelRow).route }
-        assertEquals(ReaderCorePanelRoute.entries.size, rows.size)
-        assertEquals(ReaderCorePanelRoute.entries.toSet(), routes.toSet())
+        val routes = ReaderCorePanelRoute.entries.toList()
         val ids = routes.map { it.id }
         assertEquals(ids.distinct(), ids)
         routes.forEach { route ->
@@ -34,36 +30,33 @@ class ReaderCorePanelRegistrationTest {
     }
 
     @Test
-    fun `row click forwards matching route to openPanel`() {
-        val opened = mutableListOf<ReaderCorePanelRoute>()
-        val rows = b3ReaderCorePanelRows { route -> opened.add(route) }
-        rows.forEach { row ->
-            (row as B3PanelRow).onClick()
-        }
-        assertEquals(ReaderCorePanelRoute.entries.toSet(), opened.toSet())
-        rows.forEach { row ->
-            val panelRow = row as B3PanelRow
-            assertEquals(panelRow.route, opened.first { it == panelRow.route })
+    fun `route title summary and keywords are non blank`() {
+        ReaderCorePanelRoute.entries.forEach { route ->
+            assertTrue(route.title.isNotBlank())
+            assertTrue(route.summary.isNotBlank())
+            assertTrue(route.keywords.isNotEmpty())
         }
     }
 
     @Test
-    fun `row title summary and keywords are non blank`() {
-        val rows = b3ReaderCorePanelRows {}
-        rows.forEach { row ->
-            val panelRow = row as B3PanelRow
-            assertTrue(panelRow.title.isNotBlank())
-            assertTrue(panelRow.summary?.isNotBlank() == true)
-            assertTrue(panelRow.keywords.isNotEmpty())
+    fun `panel host dispatches every registered route`() {
+        val host = hostSource()
+        val branches = ReaderCorePanelRoute.entries.map { route ->
+            "ReaderCorePanelRoute.${route.name} ->"
         }
+        branches.forEach { branch ->
+            assertTrue("面板宿主缺少分发分支：$branch", host.contains(branch))
+        }
+        // 分发分支数与枚举条目数一致：没有枚举外的孤儿分支。
+        val branchCount = branches.count { host.contains(it) }
+        assertEquals(ReaderCorePanelRoute.entries.size, branchCount)
     }
 
-    @Test
-    fun `route ids match panel host dispatch coverage`() {
-        // 面板宿主 when 分支与枚举一一对应；这里断言没有未登记的孤儿路由，
-        // 新增路由时必须同时补面板分支与注册行。
-        val expected = ReaderCorePanelRoute.entries.map { it.id }.sorted()
-        val registered = b3ReaderCorePanelRows {}.map { (it as B3PanelRow).route.id }.sorted()
-        assertEquals(expected, registered)
+    private fun hostSource(): String {
+        val relative = "io/legado/app/ui/config/readercore/ReaderCorePanelHost.kt"
+        val file = listOf(File("src/main/java"), File("app/src/main/java"))
+            .first { it.isDirectory }
+            .resolve(relative)
+        return file.readText()
     }
 }

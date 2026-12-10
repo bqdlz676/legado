@@ -52,7 +52,7 @@ class Toast2PortTest {
 
     @Test
     fun `first show is delivered and marked not deduped`() {
-        val port: Toast2Port = FakeToastPort(ScriptedClock(listOf(1_000_000L)))
+        val port = FakeToastPort(ScriptedClock(listOf(1_000_000L)))
         val record = port.show("已加入生字本", 2_000)
         assertFalse(record.deduped)
     }
@@ -60,7 +60,7 @@ class Toast2PortTest {
     @Test
     fun `repeat within 500ms window is deduped`() {
         // 边界契约：距上次 499ms（< 500ms）判重，第二次起不再投递。
-        val port: Toast2Port = FakeToastPort(ScriptedClock(listOf(1_000_000L, 1_000_499L)))
+        val port = FakeToastPort(ScriptedClock(listOf(1_000_000L, 1_000_499L)))
         port.show("保存成功", 2_000)
         val repeat = port.show("保存成功", 2_000)
         assertTrue(repeat.deduped)
@@ -70,7 +70,7 @@ class Toast2PortTest {
     @Test
     fun `show exactly 500ms later is not deduped`() {
         // 边界契约：窗口按 `< 500ms` 判重；恰好 500ms 不算重，再次投递。
-        val port: Toast2Port = FakeToastPort(ScriptedClock(listOf(1_000_000L, 1_000_500L)))
+        val port = FakeToastPort(ScriptedClock(listOf(1_000_000L, 1_000_500L)))
         port.show("保存成功", 2_000)
         val repeat = port.show("保存成功", 2_000)
         assertFalse(repeat.deduped)
@@ -79,7 +79,7 @@ class Toast2PortTest {
 
     @Test
     fun `show 501ms later is not deduped`() {
-        val port: Toast2Port = FakeToastPort(ScriptedClock(listOf(1_000_000L, 1_000_501L)))
+        val port = FakeToastPort(ScriptedClock(listOf(1_000_000L, 1_000_501L)))
         port.show("保存成功", 2_000)
         val repeat = port.show("保存成功", 2_000)
         assertFalse(repeat.deduped)
@@ -87,7 +87,7 @@ class Toast2PortTest {
 
     @Test
     fun `different messages are not deduped against each other`() {
-        val port: Toast2Port = FakeToastPort(ScriptedClock(listOf(1_000_000L, 1_000_001L)))
+        val port = FakeToastPort(ScriptedClock(listOf(1_000_000L, 1_000_001L)))
         val first = port.show("A 提示", 2_000)
         val second = port.show("B 提示", 2_000)
         assertFalse(first.deduped)
@@ -97,7 +97,7 @@ class Toast2PortTest {
 
     @Test
     fun `blank message is recorded but not delivered`() {
-        val port: Toast2Port = FakeToastPort(ScriptedClock(listOf(1_000_000L)))
+        val port = FakeToastPort(ScriptedClock(listOf(1_000_000L)))
         val record = port.show("   ", 2_000)
         assertFalse(record.deduped)
         assertTrue(port.deliveredMs.isEmpty())
@@ -107,14 +107,14 @@ class Toast2PortTest {
     @Test
     fun `shownAtMs comes from the injected clock epoch millis`() {
         // 单位契约：记录时刻是 epoch 毫秒，直接回读注入时钟给定值。
-        val port: Toast2Port = FakeToastPort(ScriptedClock(listOf(1_700_000_000_123L)))
+        val port = FakeToastPort(ScriptedClock(listOf(1_700_000_000_123L)))
         assertEquals(1_700_000_000_123L, port.show("提示", 2_000).shownAtMs)
     }
 
     @Test
     fun `records are kept in call order`() {
         // 顺序契约：留痕清单按调用先后排列，不按消息或时刻重排。
-        val port: Toast2Port = FakeToastPort(
+        val port = FakeToastPort(
             ScriptedClock(listOf(1_000_000L, 1_000_100L, 1_000_200L)),
         )
         port.show("第一条", 2_000)
@@ -125,7 +125,7 @@ class Toast2PortTest {
 
     @Test
     fun `each message keeps its own dedup window`() {
-        val port: Toast2Port = FakeToastPort(
+        val port = FakeToastPort(
             ScriptedClock(listOf(1_000_000L, 1_000_050L, 1_000_060L)),
         )
         port.show("甲", 2_000)
@@ -136,7 +136,7 @@ class Toast2PortTest {
 
     @Test
     fun `deduped record is still appended to the snapshot`() {
-        val port: Toast2Port = FakeToastPort(ScriptedClock(listOf(1_000_000L, 1_000_100L)))
+        val port = FakeToastPort(ScriptedClock(listOf(1_000_000L, 1_000_100L)))
         port.show("保存成功", 2_000)
         port.show("保存成功", 2_000)
         assertEquals(2, port.records.size)
@@ -145,7 +145,7 @@ class Toast2PortTest {
 
     @Test
     fun `after window expiry the same message is delivered again`() {
-        val port: Toast2Port = FakeToastPort(
+        val port = FakeToastPort(
             ScriptedClock(listOf(1_000_000L, 1_000_600L)),
         )
         port.show("保存成功", 2_000)
@@ -157,14 +157,14 @@ class Toast2PortTest {
     @Test
     fun `show duration ms is passed through to delivery`() {
         // 单位契约：`ms` 形参为展示时长（毫秒），实际投递时原样透传。
-        val port: Toast2Port = FakeToastPort(ScriptedClock(listOf(1_000_000L)))
+        val port = FakeToastPort(ScriptedClock(listOf(1_000_000L)))
         port.show("长提示", 3_500)
         assertEquals(3_500, port.deliveredMs.first())
     }
 
     @Test
     fun `platform delivery happens only for non deduped calls`() {
-        val port: Toast2Port = FakeToastPort(
+        val port = FakeToastPort(
             ScriptedClock(listOf(1_000_000L, 1_000_050L, 1_000_900L)),
         )
         port.show("保存成功", 2_000)

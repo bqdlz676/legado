@@ -12,7 +12,6 @@ import org.junit.Test
 class HeatBlankHostTest {
 
     private val host = HeatBlankHost()
-    private val stats = HeatBlankStats()
 
     @Test
     fun `无数据判 NoData 记 Empty`() {
@@ -140,10 +139,10 @@ class HeatBlankHostTest {
 
     @Test
     fun `isBlank 三种空态为真 None 为假`() {
-        assertTrue(stats.isBlank(HeatBlankKind.NoData))
-        assertTrue(stats.isBlank(HeatBlankKind.AllZero))
-        assertTrue(stats.isBlank(HeatBlankKind.TargetZero))
-        assertFalse(stats.isBlank(HeatBlankKind.None))
+        assertTrue(HeatBlankSummary.isBlank(HeatBlankKind.NoData))
+        assertTrue(HeatBlankSummary.isBlank(HeatBlankKind.AllZero))
+        assertTrue(HeatBlankSummary.isBlank(HeatBlankKind.TargetZero))
+        assertFalse(HeatBlankSummary.isBlank(HeatBlankKind.None))
     }
 
     @Test
@@ -154,7 +153,7 @@ class HeatBlankHostTest {
             host.classify(2, 0, 0, 1L),
             host.classify(3, 0, 1000, 1L),
         )
-        val s = stats.summarize(models)
+        val s = HeatBlankSummary.summarize(models)
         assertEquals(4, s.total)
         assertEquals(1, s.noneCount)
         assertEquals(1, s.noDataCount)
@@ -166,7 +165,7 @@ class HeatBlankHostTest {
 
     @Test
     fun `汇总空集占比归零`() {
-        val s = stats.summarize(emptyList())
+        val s = HeatBlankSummary.summarize(emptyList<HeatBlankModel>())
         assertEquals(0, s.total)
         assertEquals(0, s.blankCount)
         assertEquals(0, s.blankRate)
@@ -175,7 +174,7 @@ class HeatBlankHostTest {
     @Test
     fun `Failed 结果不计入空态分桶`() {
         val models = listOf(host.classify(-1, 0, 1000, 1L))
-        val s = stats.summarize(models)
+        val s = HeatBlankSummary.summarize(models)
         assertEquals(1, s.noneCount)
         assertEquals(0, s.blankCount)
     }
@@ -194,7 +193,7 @@ class HeatBlankHostTest {
             host.classify(3, 0, 1000, 1L),
             host.classify(0, 0, 1000, 1L),
         )
-        val s = stats.summarize(models)
+        val s = HeatBlankSummary.summarize(models)
         assertEquals(1, s.blankCount)
         assertEquals(50, s.blankRate)
     }

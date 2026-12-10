@@ -11,7 +11,7 @@ import org.junit.Test
  * 总和恒等、上限 ≤0 全零不除零、下限保底、下限总和超上限拒绝、各非法输入走 Rejected、
  * 同输入两次逐序一致。每条用例标注「改坏哪条生产规则会让它红」。
  */
-class SizeBudgetTest {
+class SizeBudgetTestLegacy {
 
     /** 造类别规格：键 / 权重 / 下限。 */
     private fun cat(key: String, weight: Int, floor: Long = 0L): SizeCategory =

@@ -10,7 +10,7 @@ import org.junit.Test
  * 覆盖：空记录空表、同日多段累加、跨零点切分、跨整日三段切分、负时长钳 0 留痕不进桶、
  * 异书同日分桶、偏移越界钳制、日键换算、来源 id 去重、零时长落桶。偏移秒数入参化，不读系统钟。
  */
-class FoldTest {
+class FoldTestLegacy {
 
     private companion object {
         const val DAY_MS: Long = 86_400_000L

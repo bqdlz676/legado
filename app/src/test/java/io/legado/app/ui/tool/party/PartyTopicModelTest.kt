@@ -184,7 +184,7 @@ class PartyTopicModelTest {
         PartyChishuiRoster.nodes().forEach { n ->
             assertNull(n.counterfactualBranch)
             assertFalse(n.nonFactual)
-            assertTrue(n.source.isNotBlank())
+            assertTrue(!n.source.isNullOrBlank())
         }
     }
 }

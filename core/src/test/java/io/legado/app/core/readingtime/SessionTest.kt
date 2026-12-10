@@ -10,7 +10,7 @@ import org.junit.Test
  * 覆盖：空输入空会话表、同书短间隔合并、超阈值断会话、换书断会话、单页噪声剔除留痕、
  * 两类阈值越界钳制留痕、负时刻剔除、乱序归并、多页会话保留。时间全部入参化，不读系统钟。
  */
-class SessionTest {
+class SessionTestLegacy {
 
     private fun page(id: String, book: String, at: Long) = SessionPage(id, book, at)
 

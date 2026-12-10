@@ -11,7 +11,7 @@ import org.junit.Test
  * 覆盖：空样本空表、双样本日均、单样本中位、偶数样本中位、峰值与峰值日键、缺日不计分母、
  * 零样本不除零、零值日计入有效样本、负值剔除留痕、峰值并列取先出现、预期天数钳制、汇总总量。
  */
-class WeekAggTest {
+class WeekAggTestLegacy {
 
     private fun sample(dayKey: String, valueMs: Long) = DayStat(dayKey = dayKey, valueMs = valueMs)
 

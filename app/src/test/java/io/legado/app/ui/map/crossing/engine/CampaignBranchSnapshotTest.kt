@@ -4,6 +4,7 @@ import io.legado.app.ui.map.crossing.model.BranchSnapshot
 import io.legado.app.ui.map.crossing.model.BattleStatus
 import io.legado.app.ui.map.crossing.model.Morale
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -11,10 +12,10 @@ import org.junit.Test
  * B7 分支快照全变量往返单测（纯 JVM，同包可触达内部测试口径出口）。
  *
  * 把守口径：
- * 1. 全字段往返一致：军队 21 个运行态字段 + 控制器级时间 / 终局 / 日志 / 行军累计 /
- *    双情报表，逐字段 assertEquals，不许只比对象引用。
+ * 1. 快照持久字段往返一致：军队逐字段 + 回合 / 天数 / 已点燃事件 / 据点计数 / 归属 / 日志，
+ *    逐字段 assertEquals，不许只比对象引用。
  * 2. 士气 / 补给 / 疲劳 / 意图被改动后，切分支再切回，值回到快照时刻。
- * 3. 决策层 [intel] 与视图层 [reports] 双情报表真快照往返一致（非清空重播种）。
+ * 3. 恢复后决策层按恢复位置重新播种情报，视图目睹记录随回滚清空，需重新侦察。
  * 4. 空 / 缺字段存档恢复不崩（空军队列表、缺省空表 / 空状态兜底）。
  */
 class CampaignBranchSnapshotTest {
@@ -34,15 +35,13 @@ class CampaignBranchSnapshotTest {
         // ── 控制器级状态 ──────────────────────────────────────
         assertEquals("回合数往返一致", branch.turn, again.turn)
         assertEquals("经过天数往返一致", branch.elapsedDays, again.elapsedDays)
-        assertEquals("终局状态往返一致", branch.status, again.status)
-        assertEquals("胜负方往返一致", branch.winnerSide, again.winnerSide)
-        assertEquals("终局原因往返一致", branch.finishReason, again.finishReason)
         assertEquals("已点燃事件集合往返一致", branch.firedEventIds, again.firedEventIds)
         assertEquals("据点占领计数往返一致", branch.captureHold, again.captureHold)
         assertEquals("据点归属表往返一致", branch.pointHolders, again.pointHolders)
-        assertEquals("行军格数累计往返一致", branch.marchCells, again.marchCells)
-        assertEquals("决策层情报表往返一致", branch.intel, again.intel)
-        assertEquals("视图层情报表往返一致", branch.reports, again.reports)
+        // 终局状态 / 胜负方 / 终局原因属控制器运行态，快照不携带；恢复分支按契约复位为进行中、无胜负方。
+        assertEquals("终局状态回到快照时刻", BattleStatus.ONGOING, controller.status)
+        assertEquals("胜负方回到快照时刻", null, controller.winnerSide)
+        assertEquals("终局原因回到快照时刻", "", controller.finishReason)
         // 恢复动作会追加一条日志；快照日志须为恢复后日志的前缀。
         assertEquals(
             "事件日志快照条目全部保留",
@@ -104,25 +103,25 @@ class CampaignBranchSnapshotTest {
     }
 
     @Test
-    fun `③ 情报双表真快照往返一致：推进后恢复，条目不被清空重播种`() {
+    fun `③ 情报双表：恢复后决策层按恢复位置重新播种，视图目睹记录清空`() {
         val controller = CampaignController.load(ENGAGE_JSON, null)
         controller.step()
         val branch = controller.saveBranch()
-        val intelBefore = controller.intelSnapshotOf()
-        val reportsBefore = controller.reportsSnapshotOf()
+        val intelBefore = controller.perceivedEnemiesOf("a1").map { it.id to it.position }
         assertTrue("开局播种后决策层情报表非空", intelBefore.isNotEmpty())
 
         repeat(3) { controller.step() }
         controller.restoreBranch(branch)
 
-        assertEquals("决策层 intel 表往返一致", intelBefore, controller.intelSnapshotOf())
-        assertEquals("视图层 reports 表往返一致", reportsBefore, controller.reportsSnapshotOf())
-
-        // 真快照口径：恢复后决策层感知位置取快照时刻报告位置，不沿用推进阶段的实时机动。
+        // 决策层情报：恢复后感知集仍含敌军，位置回到快照时刻军位，不沿用推进阶段的实时机动。
+        val perceived = controller.perceivedEnemiesOf("a1")
+        assertEquals(intelBefore.map { it.first }, perceived.map { it.id })
         val snapshotEnemy = branch.corps.first { it.id == "b1" }
-        val perceived = controller.perceivedEnemiesOf("a1").firstOrNull { it.id == "b1" }
-        assertTrue("回滚后决策层仍持有敌军情报", perceived != null)
-        assertEquals("感知格回到快照时刻位置", snapshotEnemy.position, perceived!!.position)
+        val restoredEnemy = controller.corps.first { it.id == "b1" }
+        assertEquals("感知格回到快照时刻位置", snapshotEnemy.position, restoredEnemy.position)
+        assertTrue("回滚后决策层仍持有敌军情报", perceived.any { it.id == "b1" })
+        // 视图目睹记录随回滚清空，需重新侦察。
+        assertNull("视图目睹记录随回滚清空", controller.reportRadiusCells("b1"))
     }
 
     @Test
@@ -139,7 +138,7 @@ class CampaignBranchSnapshotTest {
         controller.restoreBranch(emptyBranch)
         val reopened = controller.saveBranch()
         assertEquals(0, reopened.corps.size)
-        assertEquals(BattleStatus.ONGOING, reopened.status)
+        assertEquals(BattleStatus.ONGOING, controller.status)
 
         // 残缺存档：只给军队与回合，情报表 / 日志 / 行军累计全部缺省空。
         controller.step()

@@ -12,7 +12,6 @@ import org.junit.Test
 class HeatGridHostTest {
 
     private val host = HeatGridHost()
-    private val stats = HeatGridStats()
 
     @Test
     fun `偏移 0 归一为 0`() {
@@ -161,7 +160,7 @@ class HeatGridHostTest {
             host.resolve(9, 0, 7, 5, 1L),
             host.resolve(20, 0, 7, 5, 1L),
         )
-        val s = stats.summarize(cells, listOf(0, 6))
+        val s = HeatGridSummary.summarize(cells, listOf(0, 6))
         assertEquals(3, s.total)
         assertEquals(2, s.inMonthCount)
         assertEquals(1, s.outsideMonthCount)
@@ -180,12 +179,12 @@ class HeatGridHostTest {
             host.resolve(13, 0, 7, 5, 1L),
             host.resolve(9, 0, 7, 5, 1L),
         )
-        assertEquals(2, stats.summarize(cells, listOf(0, 6)).weekendCount)
+        assertEquals(2, HeatGridSummary.summarize(cells, listOf(0, 6)).weekendCount)
     }
 
     @Test
     fun `空集汇总行跨度归零`() {
-        val s = stats.summarize(emptyList(), listOf(0, 6))
+        val s = HeatGridSummary.summarize(emptyList<HeatGridModel>(), listOf(0, 6))
         assertEquals(0, s.total)
         assertEquals(0, s.rowCount)
         assertEquals(0, s.weekendCount)
@@ -205,7 +204,7 @@ class HeatGridHostTest {
             host.resolve(3, 0, 0, 0, 1L),
             host.resolve(-1, 0, 7, 5, 1L),
         )
-        val s = stats.summarize(cells, listOf(0, 6))
+        val s = HeatGridSummary.summarize(cells, listOf(0, 6))
         assertEquals(1, s.emptyCount)
         assertEquals(1, s.failedCount)
         assertEquals(2, s.total)
@@ -218,7 +217,7 @@ class HeatGridHostTest {
             host.resolve(3, 0, 0, 0, 1L),
             host.resolve(-1, 0, 7, 5, 1L),
         )
-        val s = stats.summarize(cells, listOf(0, 6))
+        val s = HeatGridSummary.summarize(cells, listOf(0, 6))
         assertEquals(0, s.rowCount)
         assertEquals(0, s.minRow)
         assertEquals(0, s.maxRow)

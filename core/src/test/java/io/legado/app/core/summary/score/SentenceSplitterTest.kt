@@ -132,7 +132,7 @@ class SentenceSplitterTest {
     }
 
     @Test
-    fun `全相等分数统一归为占位 0.5f`() {
+    fun `全相等分数统一归为占位 0点5f`() {
         // 红点：全相等时走了除零分支或给了别的占位值，本用例红。
         val normalized = ScoreNormalizer.normalize(listOf(3, 3, 3))
         assertEquals(0.5f, normalized[0], 1e-6f)

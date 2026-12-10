@@ -177,7 +177,7 @@ class FloatsinkWeightHostTest {
         val acc = WeightStatsAccumulator()
         acc.record(ready)
         assertEquals(1.0, acc.snapshot().maxScore, 1e-9)
-        assertEquals(163.0 / 420.0, acc.avgScore, 1e-6)
+        assertEquals(163.0 / 420.0, acc.snapshot().avgScore, 1e-6)
         assertEquals(1, acc.tiedCount(ready))
         assertEquals(300L, host.topKMeshTotal(ready))
         assertEquals(1400.0, host.topKLineTotal(ready), 1e-9)

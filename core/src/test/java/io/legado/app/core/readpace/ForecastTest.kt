@@ -10,7 +10,7 @@ import org.junit.Test
  * 覆盖：已读完、零字数 / 零时长 / 负时刻回落不确定、当日读完、跨日提示与天数、
  * 剩余耗时向上取整、完成时刻口径、节奏折算、不确定态字段归零。时刻由入参固定，不读系统钟。
  */
-class ForecastTest {
+class ForecastTestLegacy {
 
     private val dayMs = ForecastEstimator.DAY_MS
     private val plusEight = 8L * 3_600L

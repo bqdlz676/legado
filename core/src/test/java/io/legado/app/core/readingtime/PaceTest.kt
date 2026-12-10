@@ -10,7 +10,7 @@ import org.junit.Test
  * 覆盖：空样本与单样本判不足、双样本速率估算、零字数返 0、零时长 / 负字数 / 负时长样本
  * 排除、汇总量与样本数口径、排除无效后有效样本仍可成速。不读系统钟、不做除零运算。
  */
-class PaceTest {
+class PaceTestLegacy {
 
     private fun sample(id: String, words: Long, durationMs: Long) =
         PaceSample(sampleId = id, words = words, durationMs = durationMs)
@@ -75,7 +75,7 @@ class PaceTest {
             listOf(sample("s1", 600, -5_000), sample("s2", 600, 300_000))
         )
         assertEquals(1, result.sampleCount)
-        assertEquals(600_000L, result.totalMs)
+        assertEquals(300_000L, result.totalMs)
     }
 
     @Test

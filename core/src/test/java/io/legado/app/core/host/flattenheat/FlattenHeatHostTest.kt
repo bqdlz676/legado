@@ -12,7 +12,6 @@ import org.junit.Test
 class FlattenHeatHostTest {
 
     private val host = FlattenHeatHost()
-    private val stats = FlattenHeatStats()
 
     @Test
     fun `宣纸安全上限为五百`() {
@@ -127,7 +126,7 @@ class FlattenHeatHostTest {
             host.judge(1001, FlattenHeatPaper.Plain),
             host.judge(900, FlattenHeatPaper.Coated),
         )
-        val s = stats.summarize(models)
+        val s = FlattenHeatSummary.summarize(models)
         assertEquals(5, s.total)
         assertEquals(2, s.readyCount)
         assertEquals(1, s.degradedCount)
@@ -143,14 +142,14 @@ class FlattenHeatHostTest {
             host.judge(400, FlattenHeatPaper.Plain),
             host.judge(1001, FlattenHeatPaper.Plain),
         )
-        val s = stats.summarize(models)
+        val s = FlattenHeatSummary.summarize(models)
         assertEquals(300, s.averageTemp)
         assertEquals(400, s.maxTemp)
     }
 
     @Test
     fun `汇总空集归零`() {
-        val s = stats.summarize(emptyList())
+        val s = FlattenHeatSummary.summarize(emptyList<FlattenHeatModel>())
         assertEquals(0, s.total)
         assertEquals(0, s.scorchedCount)
         assertEquals(0, s.averageTemp)
@@ -160,7 +159,7 @@ class FlattenHeatHostTest {
     @Test
     fun `isScorched 焦黄样本为真`() {
         val m = host.judge(900, FlattenHeatPaper.Coated)
-        assertTrue(stats.isScorched(m))
+        assertTrue(FlattenHeatSummary.isScorched(m))
     }
 
     @Test
@@ -186,7 +185,7 @@ class FlattenHeatHostTest {
             host.judge(1001, FlattenHeatPaper.Plain),
             host.judge(900, FlattenHeatPaper.Coated),
         )
-        val s = stats.summarize(models)
+        val s = FlattenHeatSummary.summarize(models)
         assertEquals(450, s.averageTemp)
         assertEquals(900, s.maxTemp)
         val xuan = host.judge(600, FlattenHeatPaper.Xuan)

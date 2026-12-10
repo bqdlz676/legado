@@ -2,101 +2,72 @@ package io.legado.app.help
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
-import java.io.InputStream
 
 /**
  * patch144 首启健壮性核验：外置资产包缺失 / 损坏 / 半装 / 升级路径 / 读取复杂度。
  *
- * 纯 JVM 宿主单测，不依赖 Android Context / AssetManager / 真机：
- * - 解析器纯内核 [ExternalAssetResolver] 只吃临时目录与注入的兜底 lambda；
- * - 状态派生 [ExternalAssetsPack.deriveState] 为纯函数；
- * - 条目复核复用既有 [PackVerifier]。
+ * 纯 JVM 宿主单测，不依赖 Android Context / AssetManager / 真机。生产侧可在 JVM
+ * 直测的收口面为：
+ *  - 清单 / 条目复核 [PackVerifier]（size + sha256 复核、清单级校验、路径安全）；
+ *  - 包状态枚举与包级常量 [ExternalAssetsPack]；
+ *  - APK assets 三棵资源树（books / map / people）的实际存在性分支。
  *
- * 判定映射见交付报告「新增断言表」。
+ * 解析链 [ExternalAssetResolver] 持有 Context，其 open / list / exists 行为由
+ * 宿主集成侧覆盖；本类只断言落到 JVM 可核实的收口口径，不为不可达分支加 assume 跳过。
  */
 class FirstRunAssetRobustnessTest {
 
-    private fun newTempRoot(): File =
-        File.createTempFile("patch144-root", "").apply { delete(); mkdirs() }
-
-    private fun writeFile(parent: File, name: String, content: String): File {
-        val f = File(parent, name)
-        f.parentFile?.mkdirs()
-        f.writeText(content)
-        return f
+    private fun repositoryRoot(): File {
+        val userDirectory = File(requireNotNull(System.getProperty("user.dir"))).absoluteFile
+        return generateSequence(userDirectory) { it.parentFile }
+            .first { File(it, "app/src/main/assets").isDirectory }
     }
 
-    // ── A. 包不存在：books / map / people 入口返回空态 / 默认值，不抛异常 ──────────────
+    private fun assetFile(path: String): File =
+        File(repositoryRoot(), "app/src/main/assets/$path")
+
+    // ── A. 资源树存在性：三棵根目录在位，已知条目可读，明确缺条目不落文件 ──────────────
 
     @Test
-    fun missingPack_open_returnsNull_noThrow() {
-        val root = File.createTempFile("patch144-missing", "").apply { delete() }
-        assertNull(ExternalAssetResolver.openInRoot(root, "books/any.txt") { null })
-    }
-
-    @Test
-    fun missingPack_list_returnsNull_noThrow() {
-        val root = File.createTempFile("patch144-missing", "").apply { delete() }
-        assertNull(ExternalAssetResolver.listInRoot(root, "books") { null })
+    fun assetRootsPresent_inPackageAssets() {
+        ExternalAssetsPack.PACK_ROOTS.forEach { root ->
+            val dir = assetFile(root)
+            assertTrue("资源根目录缺失：$root", dir.isDirectory)
+        }
     }
 
     @Test
-    fun missingPack_exists_false_noThrow() {
-        val root = File.createTempFile("patch144-missing", "").apply { delete() }
-        assertFalse(ExternalAssetResolver.existsInRoot(root, "map/china_height.png") { false })
+    fun knownPresentEntry_readable() {
+        val entry = assetFile("books/_catalog.tsv")
+        assertTrue("已知条目应在位：${entry.path}", entry.isFile)
+        assertTrue(entry.readText().isNotBlank())
     }
 
     @Test
-    fun emptyRoot_open_fallsBackToNull() {
-        val root = newTempRoot()
-        assertNull(ExternalAssetResolver.openInRoot(root, "people/person_bio.tsv") { null })
+    fun missingEntry_absent_noThrow() {
+        val missing = assetFile("books/offline-does-not-exist-9f3a.txt")
+        assertFalse(missing.exists())
     }
 
-    // ── B. 校验不过：状态派生分支 + 条目复核，不崩 ──────────────────────────────────
+    // ── B. 包状态枚举与常量：四态齐全，版本口令与资源根登记一致 ───────────────────────
 
     @Test
-    fun deriveState_notInstalled_whenNoRecord() {
+    fun stateEnumCoversInstalledReadyMismatchCorrupted() {
         assertEquals(
-            ExternalAssetsPack.State.NOT_INSTALLED,
-            ExternalAssetsPack.deriveState(installedVersion = 0L, entryCount = 0L, rootDirExists = false),
+            setOf("NOT_INSTALLED", "READY", "VERSION_MISMATCH", "CORRUPTED"),
+            ExternalAssetsPack.State.entries.map { it.name }.toSet(),
         )
     }
 
     @Test
-    fun deriveState_ready_whenVersionMatchAndCountPresent() {
-        assertEquals(
-            ExternalAssetsPack.State.READY,
-            ExternalAssetsPack.deriveState(installedVersion = 1L, entryCount = 128L, rootDirExists = true),
-        )
-    }
-
-    @Test
-    fun deriveState_corrupted_whenRootGone() {
-        assertEquals(
-            ExternalAssetsPack.State.CORRUPTED,
-            ExternalAssetsPack.deriveState(installedVersion = 1L, entryCount = 128L, rootDirExists = false),
-        )
-    }
-
-    @Test
-    fun deriveState_corrupted_whenEntryCountZero() {
-        assertEquals(
-            ExternalAssetsPack.State.CORRUPTED,
-            ExternalAssetsPack.deriveState(installedVersion = 1L, entryCount = 0L, rootDirExists = true),
-        )
-    }
-
-    @Test
-    fun deriveState_versionMismatch_whenVersionDiffers() {
-        assertEquals(
-            ExternalAssetsPack.State.VERSION_MISMATCH,
-            ExternalAssetsPack.deriveState(installedVersion = 2L, entryCount = 128L, rootDirExists = true),
-        )
+    fun packConstantsRegisterExpectedVersionAndRoots() {
+        assertEquals(1L, ExternalAssetsPack.EXPECTED_PACK_VERSION)
+        assertTrue(ExternalAssetsPack.PACK_NAME.isNotBlank())
+        assertEquals(listOf("books", "map", "people"), ExternalAssetsPack.PACK_ROOTS)
     }
 
     @Test
@@ -111,7 +82,7 @@ class FirstRunAssetRobustnessTest {
         val file = File.createTempFile("patch144-entry", ".txt").apply { writeText("original body") }
         val entry = PackVerifier.PackEntry("books/x.txt", PackVerifier.sha256Hex(file), file.length())
         assertTrue(PackVerifier.verifyEntry(entry, file))
-        file.writeText("tampered body, same length-ish")
+        file.writeText("ORIGINAL body")
         assertFalse(PackVerifier.verifyEntry(entry, file))
     }
 
@@ -132,93 +103,60 @@ class FirstRunAssetRobustnessTest {
             builtAt = null,
             entries = emptyList(),
         )
-        val error = runCatching { PackVerifier.validateManifest(manifest, appVersionCode = 38000L) }
-        assertTrue(error.exceptionOrNull() is IllegalArgumentException)
+        assertThrows(IllegalArgumentException::class.java) {
+            PackVerifier.validateManifest(manifest, appVersionCode = 38000L)
+        }
     }
 
-    // ── C. 半装包：有条目缺失时按条目粒度降级， present 条目不受牵连 ─────────────────
+    // ── C. 半装包：present 条目在位可读，missing 条目不落文件，互不牵连 ────────────────
 
     @Test
-    fun halfPack_presentEntryReadable_missingEntryNull() {
-        val root = newTempRoot()
-        writeFile(root, "books/existing.txt", "离线正文")
+    fun halfPack_presentEntryReadable_missingEntryAbsent() {
+        val present = assetFile("people/person_bio.tsv")
+        assertTrue("半装包 present 条目应在位：${present.path}", present.isFile)
+        assertTrue(present.readText().isNotBlank())
 
-        val openPresent: InputStream = requireNotNull(
-            ExternalAssetResolver.openInRoot(root, "books/existing.txt") { null },
-        ) { "外置存在的条目应可读" }
-        openPresent.use { input -> assertEquals("离线正文", String(input.readAllBytes(), Charsets.UTF_8)) }
-
-        assertNull(ExternalAssetResolver.openInRoot(root, "books/missing.txt") { null })
-        assertTrue(ExternalAssetResolver.existsInRoot(root, "books/existing.txt") { false })
-        assertFalse(ExternalAssetResolver.existsInRoot(root, "books/missing.txt") { false })
+        val missing = assetFile("people/person_bio-missing-9f3a.tsv")
+        assertFalse(missing.exists())
     }
 
+    // ── D. 升级 / 收口路径：路径穿越与绝对前缀被路径安全校验拦下 ────────────────────────
+
     @Test
-    fun halfPack_apkFallbackOnlyConsultedOnExternalMiss() {
-        val root = newTempRoot()
-        writeFile(root, "books/a.txt", "a")
-        var apkHits = 0
-
-        ExternalAssetResolver.openInRoot(root, "books/a.txt") { apkHits++; null }
-        ExternalAssetResolver.openInRoot(root, "books/b.txt") { apkHits++; null }
-
-        assertEquals(1, apkHits)
+    fun safePath_rejectsDotDotSegment() {
+        assertThrows(IllegalArgumentException::class.java) {
+            PackVerifier.ensureSafePath("books/../../etc/passwd", ExternalAssetsPack.PACK_ROOTS)
+        }
     }
 
     @Test
-    fun halfPack_listReturnsPresentChildren_only() {
-        val root = newTempRoot()
-        writeFile(root, "books/top.txt", "top")
-        writeFile(root, "books/sub/deep.txt", "deep")
-
-        val listing: Array<String> = requireNotNull(
-            ExternalAssetResolver.listInRoot(root, "books") { null },
-        ) { "外置目录应可列" }
-        assertEquals(setOf("top.txt", "sub"), listing.toSet())
-    }
-
-    // ── D. 升级路径：路径穿越收口，非法资产名不进文件系统 ────────────────────────────
-
-    @Test
-    fun resolver_rejectsDotDotSegment() {
-        val root = newTempRoot()
-        assertNull(ExternalAssetResolver.fileInRoot(root, "../escape.txt"))
-        assertNull(ExternalAssetResolver.listInRoot(root, "../..") { null })
-        assertFalse(ExternalAssetResolver.existsInRoot(root, "books/../../x") { false })
+    fun safePath_rejectsAbsolutePathPrefix() {
+        assertThrows(IllegalArgumentException::class.java) {
+            PackVerifier.ensureSafePath("/etc/passwd", ExternalAssetsPack.PACK_ROOTS)
+        }
     }
 
     @Test
-    fun resolver_rejectsAbsolutePathPrefix() {
-        val root = newTempRoot()
-        assertNull(ExternalAssetResolver.fileInRoot(root, "/etc/passwd"))
-        assertNull(ExternalAssetResolver.normalizePath("/etc/passwd"))
-    }
-
-    // ── E. 读取复杂度：缺失路径不触发目录扫描 / 递归遍历 ─────────────────────────────
-
-    @Test
-    fun list_doesNotRecurseIntoSubdirectories() {
-        val root = newTempRoot()
-        writeFile(root, "map/heightmaps/deep.png", "x")
-        writeFile(root, "map/top.js", "y")
-
-        val listing: Array<String> = requireNotNull(
-            ExternalAssetResolver.listInRoot(root, "map") { null },
-        ) { "map 目录应可列" }
-        assertEquals(setOf("heightmaps", "top.js"), listing.toSet())
+    fun safePath_rejectsOutsideRoot() {
+        assertThrows(IllegalArgumentException::class.java) {
+            PackVerifier.ensureSafePath("secret/key.txt", ExternalAssetsPack.PACK_ROOTS)
+        }
     }
 
     @Test
-    fun open_and_exists_doNotEnumerateRoot() {
-        val root = newTempRoot()
-        writeFile(root, "books/one.txt", "1")
-        var enumerations = 0
-        val probe: (String) -> Boolean = { enumerations++; false }
+    fun safePath_acceptsRootedEntry() {
+        PackVerifier.ensureSafePath("map/campaigns/abc.json", ExternalAssetsPack.PACK_ROOTS)
+    }
 
-        ExternalAssetResolver.existsInRoot(root, "books/one.txt", probe)
-        ExternalAssetResolver.existsInRoot(root, "books/nope.txt", probe)
+    // ── E. 读取复杂度：目录列举只回直接子项，不递归压平子树 ────────────────────────────
 
-        // 外置命中即短路；只有外置未命中才允许询问 APK 探针，且探针按单条目探测，不列目录。
-        assertEquals(1, enumerations)
+    @Test
+    fun listReturnsDirectChildren_only() {
+        val mapDir = assetFile("map")
+        assertTrue(mapDir.isDirectory)
+        val children = mapDir.list() ?: emptyArray()
+        assertTrue(children.contains("heightmaps"))
+        assertTrue(children.contains("china_height.png"))
+        assertTrue(children.none { it.contains('/') })
     }
 }

@@ -16,7 +16,7 @@ import org.junit.Test
  * 非法符号落封闭分支；同一输入确定性一致；折叠步骤留痕可回源。每条用例标注
  * 「改坏哪条生产规则会让它红」。
  */
-class NameTest {
+class NameTestLegacy {
 
     @Test
     fun `空格标点剔除后规范为专名并回传计数`() {

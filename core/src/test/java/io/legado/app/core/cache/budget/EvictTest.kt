@@ -11,7 +11,7 @@ import org.junit.Test
  * 按 key 字典序确定性、留痕计数（条数 / 腾位 / 淘汰后占用）、各非法输入走 Rejected、
  * 0/0 命中率按 0.0 参与排序。每条用例标注「改坏哪条生产规则会让它红」。
  */
-class EvictTest {
+class EvictTestLegacy {
 
     /** 造候选：键 / 字节 / 访问序号 / 命中 / 未命中。 */
     private fun cand(key: String, bytes: Long, seq: Long, hits: Long = 0L, misses: Long = 0L) =

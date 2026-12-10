@@ -47,7 +47,7 @@ class GridTest {
     fun `缺日补零强度且标记 backfilled`() {
         val range = requireNotNull(DayRange.of(day(2026, 12, 1), day(2026, 12, 7))) { "合法区间应开出" }
         val readings = listOf(DayAmount(day(2026, 12, 3), 400L))
-        val grid = HeatGrid.build(range, readings)
+        val grid = HeatGridResult.build(range, readings)
 
         assertEquals(7, grid.cells.size)
         assertEquals(6, grid.cells.count { it.backfilled })
@@ -64,7 +64,7 @@ class GridTest {
     @Test
     fun `几何首周空位与列数`() {
         val range = requireNotNull(DayRange.of(day(2026, 12, 1), day(2026, 12, 7))) { "合法区间应开出" }
-        val grid = HeatGrid.build(range, emptyList())
+        val grid = HeatGridResult.build(range, emptyList<DayAmount>())
         assertEquals(2, grid.shape.lead)   // 12-01 周二
         assertEquals(2, grid.shape.cols)
         assertEquals(7, grid.shape.rows)
@@ -76,7 +76,7 @@ class GridTest {
     @Test
     fun `跨月区间标出每月首日`() {
         val range = requireNotNull(DayRange.of(day(2026, 11, 30), day(2026, 12, 7))) { "合法区间应开出" }
-        val grid = HeatGrid.build(range, emptyList())
+        val grid = HeatGridResult.build(range, emptyList<DayAmount>())
         assertEquals(listOf(day(2026, 12, 1)), grid.monthBoundaries)
     }
 
@@ -90,7 +90,7 @@ class GridTest {
             DayAmount(day(2026, 12, 1), 400L),
             DayAmount(day(2026, 12, 1), 60L),
         )
-        val grid = HeatGrid.build(range, readings)
+        val grid = HeatGridResult.build(range, readings)
         assertEquals(400L, cellOn(grid, day(2026, 12, 1)).seconds)
     }
 
@@ -99,7 +99,7 @@ class GridTest {
     @Test
     fun `跨年区间格子数等于区间天数且不越界`() {
         val range = requireNotNull(DayRange.of(day(2026, 12, 28), day(2027, 1, 3))) { "合法区间应开出" }
-        val grid = HeatGrid.build(range, listOf(DayAmount(day(2026, 12, 31), 90L)))
+        val grid = HeatGridResult.build(range, listOf(DayAmount(day(2026, 12, 31), 90L)))
         assertEquals(7, grid.cells.size)
         assertTrue(grid.cells.all { range.contains(it.day) })
         assertEquals(2, grid.shape.cols)
@@ -111,7 +111,7 @@ class GridTest {
     fun `区间外读数不进格`() {
         val range = requireNotNull(DayRange.of(day(2026, 12, 1), day(2026, 12, 7))) { "合法区间应开出" }
         val readings = listOf(DayAmount(day(2026, 11, 30), 500L))
-        val grid = HeatGrid.build(range, readings)
+        val grid = HeatGridResult.build(range, readings)
         assertTrue(grid.cells.all { it.backfilled })
     }
 }
