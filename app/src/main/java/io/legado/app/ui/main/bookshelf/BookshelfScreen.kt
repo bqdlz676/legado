@@ -70,6 +70,7 @@ import io.legado.app.ui.main.search.SearchFallbackBody
 import io.legado.app.ui.main.search.SearchHistoryPanel
 import io.legado.app.ui.main.search.SearchLoadState
 import io.legado.app.ui.main.search.SearchMatcher
+import io.legado.app.ui.main.search.SearchQueryCap
 import io.legado.app.ui.main.search.SearchLoadingDots
 import io.legado.app.ui.main.search.SearchPagingState
 import io.legado.app.ui.main.search.SearchResultItem
@@ -422,9 +423,12 @@ fun BookshelfScreen(
                 body = overlayBody,
                 query = searchState.query,
                 search = searchUiState,
-                onQueryChange = {
-                    searchState = ShelfSearch.updateQuery(searchState, it)
-                    onQueryChange(it)
+                onQueryChange = { raw ->
+                    // 输入层同口径截断：框里显示的词 = 真正被检索的词，不让「打了 200 字只搜前 50 字」
+                    // 这种画面与行为错位出现（截断口径单源 SearchQueryCap）。
+                    val typed = if (SearchQueryCap.accepts(raw)) raw else raw.take(SearchTokens.QUERY_MAX_LEN)
+                    searchState = ShelfSearch.updateQuery(searchState, typed)
+                    onQueryChange(typed)
                 },
                 onSubmit = onSubmitSearch,
                 onClose = {

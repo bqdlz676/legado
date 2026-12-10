@@ -40,17 +40,25 @@ object SearchMerger {
         local: List<SearchResultItem>,
         remote: List<SearchResultItem>,
     ): List<SearchResultItem> {
+        // 双键去重：id 与「书名::作者」两把键都记。
+        // 为什么不用单键：本地书架条目常无 bookUrl（键退化成书名::作者），书源条目一定有 bookUrl，
+        // 单键时同一本书在两侧算两条，用户会在结果里看到重复卡片、删一本另一本还在。
         val seen = HashSet<String>()
         val out = ArrayList<SearchResultItem>()
         (local + remote).forEach { item ->
-            val key = dedupKey(item)
-            if (seen.add(key) && item.title.isNotBlank()) {
+            if (item.title.isBlank()) return@forEach
+            val keys = dedupKeys(item)
+            if (keys.none { it in seen }) {
+                seen.addAll(keys)
                 out.add(item)
             }
         }
         return out
     }
 
-    private fun dedupKey(item: SearchResultItem): String =
-        item.id.ifBlank { "${item.title}::${item.author}" }.trim().lowercase()
+    private fun dedupKeys(item: SearchResultItem): List<String> = buildList {
+        val id = item.id.trim().lowercase()
+        if (id.isNotEmpty()) add("id:$id")
+        add("name:${item.title.trim().lowercase()}::${item.author.trim().lowercase()}")
+    }
 }

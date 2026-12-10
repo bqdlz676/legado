@@ -250,5 +250,9 @@ class SearchPagingTest {
         )
         // 空列表不触发。
         assertFalse(SearchPagingPolicy.bottomReached(0, -1, footerCount = 1))
+        // 仅脚注可见（内容 0 条 + 1 脚注，下标 0 就是脚注本身）→ 不触发，避免空结果页刷页面。
+        assertFalse(SearchPagingPolicy.bottomReached(totalItemsCount = 1, lastVisibleIndex = 0, footerCount = 1))
+        // 单条内容 + 脚注：末条内容下标 0 即内容末尾 → 触发（1 条也要能翻，否则短页永远不续）。
+        assertTrue(SearchPagingPolicy.bottomReached(totalItemsCount = 2, lastVisibleIndex = 0, footerCount = 1))
     }
 }

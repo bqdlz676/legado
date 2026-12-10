@@ -336,13 +336,8 @@ class InkSearchViewModel(application: Application) : BaseViewModel(application) 
         }
     }
 
-    /** 查询截断：归一化后超长只取前 [SearchTokens.QUERY_MAX_LEN] 个字符，空串原样回落。 */
-    private fun capQuery(normalized: String): String =
-        if (normalized.length > SearchTokens.QUERY_MAX_LEN) {
-            normalized.substring(0, SearchTokens.QUERY_MAX_LEN)
-        } else {
-            normalized
-        }
+    /** 查询截断：归一到 [SearchQueryCap] 单源（超长取前缀，空串原样回落），不在本类另写一份阈值。 */
+    private fun capQuery(normalized: String): String = SearchQueryCap.cap(normalized)
 }
 
 /**
