@@ -82,6 +82,8 @@ fun InkCodexScreen(
     var warmTotal by remember { mutableStateOf(0) }
     // 失败明细：取自落加快照，最多展示 20 条；空表时整段不渲染，不占版面。
     var warmFailures by remember { mutableStateOf<List<HostMetricsStore.FailureRecord>>(emptyList()) }
+    // 每域真实执行条数：来自落盘快照的 domains 表，用来一眼看出哪个域一次都没跑。
+    var domainExecuted by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
 
     // 目录条目：HostRuntime.entries() 只返回静态列表引用，不触发类加载；可在主线程读引用。
     var entries by remember { mutableStateOf<List<HostEntry>>(emptyList()) }
@@ -130,12 +132,15 @@ fun InkCodexScreen(
                     warmFailures = warmed.failures.take(20).map {
                         HostMetricsStore.FailureRecord(it.pkg, it.stage ?: "", it.reason ?: "")
                     }
+                    // 内存报告不带按域聚合，域执行数只能读落盘快照。
+                    domainExecuted = HostMetricsStore(HostMetricsStore.fileFor(context.filesDir)).load().domains
                 } else {
                     val snap = HostMetricsStore(HostMetricsStore.fileFor(context.filesDir)).load()
                     warmTotal = snap.total
                     warmExecuted = snap.executed
                     warmFailed = snap.failed
                     warmFailures = snap.failures.take(20)
+                    domainExecuted = snap.domains
                 }
             }.onFailure { t ->
                 scanError = t.message?.ifBlank { null } ?: "自检中断，未取得汇总结果"
@@ -228,7 +233,11 @@ fun InkCodexScreen(
                 else -> LazyColumn(modifier = Modifier.fillMaxSize()) {
                     groups.forEach { (domain, list) ->
                         item(key = "domain-$domain") {
-                            GroupHeader(text = "$domain · ${list.size}")
+                            GroupHeader(
+                                // 列表条数是目录登记数，执行数是本机真跑过的条数；两者不等就说明还没跑满。
+                                text = "$domain · ${list.size} 条 · 已执行 ${domainExecuted[domain] ?: 0}" +
+                                    if ((domainExecuted[domain] ?: 0) == 0) "（本机未执行）" else "",
+                            )
                         }
                         itemsIndexed(list, key = { _, entry -> entry.pkg }) { _, entry ->
                             CodexRow(
