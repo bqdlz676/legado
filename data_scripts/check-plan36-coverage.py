@@ -111,7 +111,122 @@ def real_file_exists(rel):
     return read(p)
 
 
+NODE = re.compile(r'^N-(\d{3})\s*｜', re.M)
+BANNED = ('完善一下', '若干', '相关模块')
+
+
+def plan_quality(text, name):
+    """N-005～N-010：单份计划的质量判据。返回问题列表（空=合格）。"""
+    probs = []
+    lines = text.splitlines()
+    nodes = {}
+    for ln in lines:
+        m = NODE.match(ln)
+        if not m:
+            continue
+        no = int(m.group(1))
+        parts = [p.strip() for p in ln.split('｜')]
+        # 四字段：动作 / 文件： / 判据： / 依赖：
+        if len(parts) < 5:
+            probs.append('N-006 %s 第 %d 件字段不足（%d 段，应 5 段含件号）' % (name, no, len(parts)))
+            continue
+        action, ffield, crit, dep = parts[1], parts[2], parts[3], parts[4]
+        miss = []
+        if not action:
+            miss.append('动作')
+        if not ffield.startswith('文件：'):
+            miss.append('文件')
+        if not crit.startswith('判据：'):
+            miss.append('判据')
+        if not dep.startswith('依赖：'):
+            miss.append('依赖')
+        if miss:
+            probs.append('N-006 %s N-%03d 缺字段：%s' % (name, no, '/'.join(miss)))
+        nodes[no] = dep.replace('依赖：', '').strip()
+
+    # N-005 节点数下限
+    if len(nodes) < 20:
+        probs.append('N-005 %s 节点仅 %d 件（下限 20）' % (name, len(nodes)))
+    # 件号连续
+    if nodes:
+        nums = sorted(nodes)
+        expect = list(range(min(nums), max(nums) + 1))
+        if nums != expect:
+            probs.append('N-005 %s 件号不连续：%d..%d 缺 %s' % (
+                name, min(nums), max(nums),
+                ','.join(str(x) for x in set(expect) - set(nums))[:60]))
+
+    # N-007 依赖拓扑 + N-008 同批计数
+    batch = {}
+    for no, dep in sorted(nodes.items()):
+        if dep in ('无', ''):
+            batch.setdefault('根', []).append(no)
+            continue
+        for d in re.findall(r'N-(\d{3})', dep):
+            di = int(d)
+            if di not in nodes:
+                probs.append('N-007 %s N-%03d 依赖不存在的 N-%03d' % (name, no, di))
+            elif di >= no:
+                probs.append('N-007 %s N-%03d 依赖序号不更小的 N-%03d' % (name, no, di))
+        batch.setdefault(dep, []).append(no)
+    for key, members in batch.items():
+        if len(members) > 5:
+            probs.append('N-008 %s 同批（依赖 %s）共 %d 件，超上限 5：%s' % (
+                name, key, len(members), ','.join('N-%03d' % m for m in members)))
+
+    # N-009 禁词（豁免：行内含「禁词」二字的是在引用规则本身，不算违规，否则规则自指必红）
+    for i, ln in enumerate(lines, 1):
+        if '禁词' in ln:
+            continue
+        for w in BANNED:
+            if w in ln:
+                probs.append('N-009 %s 第 %d 行含禁词「%s」' % (name, i, w))
+
+    # N-010 末节覆盖对账
+    if '## 覆盖对账' not in text:
+        probs.append('N-010 %s 缺「## 覆盖对账」节' % name)
+    else:
+        tail = text.split('## 覆盖对账', 1)[1]
+        if not re.search(r'N-\d{3}', tail):
+            probs.append('N-010 %s 覆盖对账节没指到任何件号' % name)
+    return probs
+
+
+def check_all_plans():
+    """扫 docs/计划/*.md（限定目录），逐份出质量问题。"""
+    d = os.path.join(ROOT, 'docs', '计划')
+    total = []
+    if not os.path.isdir(d):
+        return total
+    for fn in sorted(os.listdir(d)):
+        if not fn.endswith('.md'):
+            continue
+        if fn in ('00-长计划模板.md', '派单表.md', '覆盖对账.md') or fn.startswith('广播'):
+            continue
+        p = os.path.join(d, fn)
+        if not os.path.isfile(p):
+            continue
+        text = read(p)
+        if not NODE.search(text):
+            continue  # 不是长计划（无 N-xxx 节点）
+        probs = plan_quality(text, fn)
+        total.append({'plan': fn, 'nodes': len(NODE.findall(text)), 'problems': probs})
+    return total
+
+
 def main(argv):
+    if '--plans' in argv:
+        res = check_all_plans()
+        bad = [x for x in res if x['problems']]
+        for x in res:
+            mark = 'PASS' if not x['problems'] else 'FAIL(%d)' % len(x['problems'])
+            print('%-34s 件 %2d  %s' % (x['plan'][:34], x['nodes'], mark))
+            for p in x['problems']:
+                print('        → ' + p)
+        print('PLANS: %s（%d 份，%d 份有问题）' % (
+            'PASS' if not bad else 'FAIL', len(res), len(bad)))
+        return 0 if not bad else 1
+
     if '--selftest' in argv:
         return selftest()
     if not os.path.isfile(RECON):
