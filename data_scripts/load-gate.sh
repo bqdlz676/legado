@@ -1,17 +1,22 @@
 #!/usr/bin/env bash
-# 负载栅门 v2：负载≥阈值直接拒跑；并把已知会压死这台机器的高负载命令写死拦下。
+# 负载栅门 v4：两级判定 —— 先看机器现在忙不忙（负载），再看这条命令本身重不重（规则表）。
 #
 # 为什么是无状态的一次性检查而不是守护进程：常驻轮询本身就是负载。
 # 2026-12-07 写过一个 45 秒一轮的全仓扫描守护，2 核被顶死，沙箱准入连 uptime 都拒绝，
 # 三条在飞单 40 分钟零产出，机器最终重启。栅门必须跑完就退出。
 #
-# 用法：
-#   data_scripts/load-gate.sh --check            # 只看负载判定：0 可跑 / 3 禁止
-#   data_scripts/load-gate.sh --list             # 打印全部拦截项与理由
-#   data_scripts/load-gate.sh <命令> [参数...]    # 过门执行
-#   LOAD_GATE_MAX=1.5 data_scripts/load-gate.sh … # 临时改阈值
+# v4 相对 v3 的结构改动：拦截项从散落 if 变成一张表（RULES），并加 --selftest。
+# 为什么：① 穷举只有一份，--list 与拦截不会漂；② 加一条重活＝加一行，不动判定逻辑；
+# ③ 每条自带理由与替代写法，接手的人不必翻历史提交猜；④ 表能用样例命令自证没写错。
 #
-# 拦截分四类（R1–R4），理由都写在下面对应行，别删理由，删了下一个接手的人不知道为什么。
+# 用法：
+#   data_scripts/load-gate.sh --check              # 只看负载判定：0 可跑 / 3 禁止
+#   data_scripts/load-gate.sh --list               # 打印穷举表
+#   data_scripts/load-gate.sh --selftest           # 用样例命令验表与判定是否一致
+#   data_scripts/load-gate.sh --sweep              # 一次性掐掉已经在跑的重活
+#   data_scripts/load-gate.sh <命令> [参数...]      # 过门执行
+#   LOAD_GATE_MAX=1.5 data_scripts/load-gate.sh …  # 临时改阈值
+#   ALLOW_LOCAL_COMPILE=1 …                        # 只给 CI 放行 R1/R2（本地永不许）
 
 set -u
 
@@ -25,88 +30,188 @@ read -r load1 load5 _ runinfo _ < /proc/loadavg
 runnable="${runinfo%%/*}"
 cores="$(nproc 2>/dev/null || echo 2)"
 case "$runnable" in ''|*[!0-9]*) runnable=0 ;; esac
-if [ "$runnable" -ge "$cores" ]; then
-  verdict="DENY"
-elif awk -v l="$load1" -v t="$THRESHOLD" 'BEGIN { exit !(l >= t * 2) }'; then
-  # load1 高到阈值两倍：说明不是一波突发，是真有持续重活，仍然拦。
-  verdict="DENY"
-else
-  verdict="ALLOW"
-fi
+busy=0
+[ "$runnable" -ge "$cores" ] && busy=1
+awk -v l="$load1" -v t="$THRESHOLD" 'BEGIN { exit !(l >= t * 2) }' && busy=1
+[ "$busy" = "1" ] && verdict=DENY || verdict=ALLOW
 
-deny() { printf 'LOAD_GATE: DENY（%s）\n' "$1" >&2; exit "$2"; }
+# ─────────────────────────────────────────────────────────────────────────────
+# 规则表：唯一真源。字段用 | 分开，七个字段，字段内不许出现 |：
+#   编号 | 退出码 | 程序名（多个用 , 隔开）| 命中方式 | 命中值（多个用 , 隔开）| 为什么 | 替代写法
+# 命中方式：always＝这个程序一律拦；sub＝第一个参数等于命中值（子命令）；arg＝任一参数等于命中值。
+# 退出码：4＝编译/打包，交 CI；5＝重活，改精确路径或换做法；6＝错峰，等一会儿再跑。
+# 加规则只加行；删规则必须同时写明为什么删，否则下一个人会把它加回来。
+RULES=$(cat <<'RULES_EOF'
+R1|4|gradle,gradlew,javac,kotlinc,kotlin,kotlin-daemon|always||本地编译吃满 2 核，与云端 CI 完全重复，本地产物与 CI 不一致等于白跑|push 后看 CI 结论
+R1|4|mvn,mvnw,ant,bazel,ninja,ndk-build|always||这些构建系统都会起 JVM 多进程，一台 2 核机器上只可能有一个赢|交 CI
+R1|4|make,gmake,cmake,cc,gcc,g++,clang,clang++,ld|always||本仓 native 依赖全靠 CI 预编，本地编一次要几分钟且必与 CI 产物不一致|交 CI
+R1|4|rustc,cargo,tsc,dotnet,msbuild,webpack,vite,rollup,esbuild|always||跨语言构建都不在本地做，术语不同但重活性质一样|交 CI
+R1|4|npm,yarn,pnpm,npx,bun|arg|install,ci,run,exec,build,add||装包会写 node_modules 并连起网络与编译链，还会改 lock 文件污染提交|交 CI 或别做
+R1|4|java|arg|GradleWrapperMain,gradle-launcher,K2JVMCompiler,kotlin-compiler||java 起编译器的唯一用途就是本地构建；只放行 java -version|查版本用 java -version
+R2|4|aapt,aapt2,d8,dx,apksigner,zipalign,bundletool,apktool|always||打包链会起 java 并写数十 MB，一次几十秒起|出包只在 CI
+R2|4|jadx,dex2jar,dexdump,apkanalyzer|always||反编译大 dex 极慢，且与本仓任务无关|要看产物用 CI artifact
+R2|4|adb|arg|install,push,pull,sideload,backup||adb 传大目录会同时卡住设备与主机两端|单文件 adb push 也要先报
+R2|4|emulator,avdmanager,sdkmanager,qemu-system-x86_64|always||模拟器独占一个核并吃 2GB 内存，这机器一共 4GB|真机验，或 CI 里跑
+R3|5|git|sub|gc,repack,fsck,prune,filter-branch,filter-repo,archive,bundle,reflog,commit-graph,update-server-info,count-objects|5.8 万条目仓一次全量维护要几分钟，期间准入会把所有人拒掉|维护交 CI 或维护窗口
+R3|5|git|arg|-A,--all,-u||整树 add 要把 5.8 万条目全部重新 hash，是提交卡顿的头号来源|git add <精确路径>
+R3|5|git|arg|update,--init,--recursive||submodule update 会递归 checkout 整树，等于把整个仓库重写一遍|git submodule status 只读
+R3|5|git|sub|clone||克隆这仓要几分钟，吃满网络与磁盘，还和工作树抢 IO|已有工作树，别 clone
+R3|5|git|sub|worktree||worktree add 会 checkout 5.8 万条目；要隔离工作区必须错峰且一次只开一个|git worktree list 只读
+R3|5|git|sub|rev-list,cat-file,verify-pack,diff-tree,ls-tree|遍历全历史或全对象库，几十秒到几分钟|git show <sha> 只读单个提交
+R3|5|git|arg|--mirror||push/fetch 全 refs 会重打包并覆盖别人分支|推单分支 HEAD:refs/heads/<你的分支>
+R4|5|updatedb,locate|always||重建全盘索引，几十秒 IO 打满，与仓库无关|find <精确目录> -name
+R4|5|tree|always||不给深度就会遍历整树并输出几十万行|tree -L 2 <子目录>
+R4|5|ncdu,iotop,powertop|always||交互式全盘/全机遍历，挂上就不退|du -sh <子目录>
+R4|5|ls|arg|-R,--recursive||整树递归列目录，输出能把终端打死|ls <子目录>
+R4|5|watch|always||watch 默认 2 秒一轮，本身就是持续负载，且很容易被忘了关|跑一次，或 sleep 10 后再跑
+R4|5|tail|arg|-f,--follow||长挂 tail 持续占进程与 IO，日志大时还会拖慢写入方|tail -n 200 <文件>
+R4|5|inotifywait,entr,fswatch,fsnotify|always||文件监听器与常驻守护同理，是 12-07 顶死机器的同一类东西|一次性检查
+R4|5|journalctl|arg|-f,--follow||同上|journalctl -n 200
+R5|5|git|arg|--hard||reset --hard 重写整树并吞掉别人未提交的改动；2026-12-10 实测占 32% CPU 跑了近一分钟|git checkout -- <精确路径>
+R5|5|git|arg|-fdx,-fd,--force||clean 会删掉别人未跟踪的源码，删了没法回源|git checkout -- <精确路径>
+R5|5|git|arg|-a,--all||commit -a 会把整树已跟踪文件重新 hash；stash -a 会连未跟踪文件一起装箱|git add <精确路径>
+R7|5|fio,badblocks,smartctl,hdparm|always||直接压盘或改盘状态，一次能把整机 IO 锁死|不要碰
+R7|5|swapoff,mkswap,swapon,sysctl,mount,umount|always||改内存/交换/挂载会立刻改变整机行为，出事不可回退|不要碰
+R7|5|pip,pip3,conda,poetry|sub|install,add,update||装包会下载并可能本地编译大 wheel，几分钟起|用系统已有 python3 与标准库
+R7|5|apt,apt-get,yum,dnf,brew|arg|install,upgrade,update,dist-upgrade||系统包升级不可回退且吃满 IO + 网络|不要碰
+R7|5|docker,podman|arg|pull,build,run,compose||镜像构建/拉取数十秒起，且与工作树抢磁盘|不要碰
+R7|5|go|sub|get,install,build,mod||Go 构建起多进程编译，2 核上会把闸顶穿|不要碰
+R8|5|wget|arg|-r,-m,--recursive,--mirror||递归下载连续拉满网络，还会写满磁盘|wget <单个 URL>
+R8|5|curl|arg|-O,-T,--upload-file||整文件下载/上传同上；只想看内容用不带 -O 的 curl|curl -s <URL> | head
+RULES_EOF
+)
 
-print_list() {
-  cat <<'EOF'
-LOAD_GATE 拦截表（v3）
-R1 本地编译工具链（exit 4，CI 内 ALLOW_LOCAL_COMPILE=1 才放行）
-   gradle / gradlew / javac / kotlinc / kotlin / kotlin-daemon / java -jar *gradle*
-   理由：本地编译吃满 2 核且与云端 CI 重复，铁律是编译只走 CI。
-R2 Android 构建与打包工具（exit 4，同上）
-   aapt2 compile / d8 / dx / apksigner / zipalign / adb install
-   理由：一次打包数十秒到数分钟，会连带起 java 进程，必须留给 CI。
-R3 全仓级 git 操作（exit 5，改带显式路径即可）
-   git status（不带 -- 路径）/ git diff（不带路径）/ git log --stat|--patch
-   git gc / repack / fsck / prune / filter-branch / clean -fdx
-   理由：本仓 5.8 万条目，一次全量 status/gc 要几分钟，期间准入会拒掉所有人。
-R4 全仓级文件系统扫描与拷贝（exit 5，改精确路径）
-   find . | find /（无路径同罪）/ du -sh . / tar|zip -r 整仓 / cp -r . / rsync 整仓
-   grep -r 或 rg 在仓库根且不给路径 / 对整仓的 xargs stat
-   理由：这些会同时打满 IO 与 CPU，是最典型的「一个人跑死一个沙箱」。
-R5 整树重写类 git（exit 5；这类不只是慢，还会吞掉别人未提交的改动）
-   git reset --hard / git checkout . / git restore . / git clean -fdx
-   理由：2026-12-10 实测一次 reset --hard 占 32% CPU 跑了近一分钟，工作树被重写期间全机卡在闸上；
-   要回退就 git checkout -- <精确路径>，单文件回退不会碰到别人的活。
---sweep 一次性清扫：把已经在跑的 R5 与 R4（仓库根 rg/grep/find/du）进程掐掉。
-   为什么是一次性而不是守护：常驻轮询自己就是负载（2026-12-07 已因此把 2 核顶死）。
-   什么时候跑：发现 load1 掉不下来时手动跑一次，跑完即退。
-R6 read-tree 错峰（exit 6，非禁用）
-   load1 ≥ 1.5 时不许再起 git read-tree：它要读 5.8 万条目整树，实测两条并发即占满 2 核。
-   被拒就等前一批提交完，或把本批合并成一个 commit（写码令 L8.1 本来就允许多单一提交）。
-EOF
+# ── 路径敏感规则：为什么单独写在代码里而不是表里 ──
+# 因为“重不重”取决于有没有给具体路径，要看非选项参数的个数与位置，正则表表达不了。
+# R4 全仓扫描/拷贝（exit 5）：这些程序自带“不给路径就从当前目录开始”的语义，
+# 在仓库根不给路径＝扫 5.8 万条目，是“一个人跑死一个沙箱”的典型。
+SCAN_BINS="find,du,tar,zip,unzip,7z,cp,rsync,scp,grep,rg,ag,ack,fd,xargs,wc,stat,md5sum,sha256sum,split,dd"
+
+DENY_CODE=0
+DENY_TEXT=""
+
+deny() { DENY_CODE="$1"; DENY_TEXT="$2"; }
+
+# 表判定。命中返回 0（拒绝），未命中返回 1。
+judge_table() {
+  local bin="$1"; shift
+  local id code bins mode value why alt bre a b hit
+  while IFS='|' read -r id code bins mode value why alt; do
+    [ -z "${id:-}" ] && continue
+    # CI 里允许本地编译（runner 就是干这个的）；本地永不许。
+    [ "${ALLOW_LOCAL_COMPILE:-0}" = "1" ] && [ "$code" = "4" ] && continue
+    bre="${bins//,/|}"
+    [[ "$bin" =~ ^($bre)$ ]] || continue
+    hit=0
+    case "$mode" in
+      always) hit=1 ;;
+      sub)    if [ $# -gt 0 ]; then for b in ${value//,/ }; do [ "$1" = "$b" ] && { hit=1; break; }; done; fi ;;
+      arg)    for a in "$@"; do for b in ${value//,/ }; do [ "$a" = "$b" ] && { hit=1; break 2; }; done; done ;;
+    esac
+    [ "$hit" = "1" ] || continue
+    deny "$code" "$id $bin：$why ｜ 改法：$alt"
+    return 0
+  done <<< "$RULES"
+  return 1
 }
 
-# 一次性清扫：掐掉已经在跑的重活。只认命令行，不认进程名，避免误杀编辑器 / 语言服务器。
-# 判定口径与 R4/R5 一致：仓库根整树扫描、整树重写。命中即 SIGTERM（给它自己收尾的机会），不 SIGKILL。
-heavy_cmd() {
-  local c="$1"
-  case "$c" in
-    *"git reset --hard"*|*"git checkout ."*|*"git restore ."*|*"git clean -fdx"*) return 0 ;;
-  esac
+# 路径敏感判定：R4 扫描拷贝、R3 status/diff、R5 整树回滚、R6 错峰。
+judge_paths() {
+  local bin="$1"; shift
+  local a nonopt=0 whole=0 at_root=0
+  [ "$PWD" = "$REPO_ROOT" ] && at_root=1
 
-  # 非选项参数个数：用来看“有没有给路径”。第一个参数是程序名本身，先减掉。
-  local n=0 a first=1
-  for a in $c; do
-    [ "$first" = "1" ] && { first=0; continue; }
-    case "$a" in -*) ;; *) n=$((n + 1)) ;; esac
+  for a in "$@"; do
+    case "$a" in
+      # 整树标记：. / ./ / 单独一个 / 以及任何以 /. 结尾的写法
+      .|./|/|*/.|*/./) whole=1; continue ;;
+      -*) continue ;;
+      *) nonopt=$((nonopt + 1)) ;;
+    esac
   done
 
-  case "$c" in
-    *"rg "*|*"rg"|*"/rg "*)
-      # rg：模式之外还给了一个实参才算有路径（rg 没有“模式 + 路径”以外的必填位）。
-      case "$c" in *" ."|*" ./"|*" /") return 0 ;; esac
-      [ "$n" -le 1 ] && return 0
+  case ",$SCAN_BINS," in
+    *",$bin,"*)
+      # grep/rg 的第一个非选项是模式、第二个才是路径；其余程序第一个非选项就是路径。
+      case "$bin" in
+        grep|rg|ag|ack)
+          if [ "$whole" = "1" ] || { [ "$at_root" = "1" ] && [ "$nonopt" -le 1 ]; }; then
+            deny 5 "R4 全仓级 $bin 扫描会打满 IO 与 CPU：改 $bin -n <模式> <子目录>"
+            return 0
+          fi
+          ;;
+        *)
+          if [ "$whole" = "1" ] || { [ "$at_root" = "1" ] && [ "$nonopt" -eq 0 ]; }; then
+            deny 5 "R4 全仓级 $bin 扫描/拷贝会打满 IO 与 CPU：改 $bin … <子目录>"
+            return 0
+          fi
+          ;;
+      esac
       ;;
-    *"grep -r"*|*"grep -rn"*)
-      # grep：第一个非选项是模式、第二个才是路径；只有一个非选项＝仓库根全扫。
-      case "$c" in *" ."|*" ./"|*" /") return 0 ;; esac
-      [ "$n" -le 1 ] && return 0
+  esac
+
+  [ "$bin" = "git" ] || return 1
+  [ $# -gt 0 ] || return 1
+  local sub="$1"; shift
+  case "$sub" in
+    status|diff)
+      [ $# -gt 0 ] || { deny 5 "R3 git $sub 全仓扫描在 5.8 万条目仓里要几分钟：改 git $sub -- <精确路径>"; return 0; }
       ;;
-    *"find ."*|*"/find ."*|*"du -sh ."*|*"/du -sh ."*)
-      # find/du 以 . 或 / 为目标，等于整仓。
-      return 0
+    checkout|restore)
+      # 整树形态只有三种：不给路径、给 . 、给 /。带具体路径的单文件回滚是安全的，必须放行。
+      if [ $# -eq 0 ] || [ "$whole" = "1" ]; then
+        deny 5 "R5 git $sub 整树回滚会吞掉别人未提交的改动：改 git $sub -- <精确路径>"
+        return 0
+      fi
+      ;;
+    read-tree)
+      if [ "$busy" = "1" ]; then
+        deny 6 "R6 git read-tree 整树读取正忙（runnable=$runnable/$cores，load1=$load1）：等前一批提交完，或把本批合成一个 commit"
+        return 0
+      fi
       ;;
   esac
   return 1
 }
 
+decide() { judge_table "$@" || judge_paths "$@"; }
+
+print_list() {
+  printf 'LOAD_GATE 穷举表（v4）＝拦截清单；--list 与拦截读同一份\n'
+  printf '格式：编号 [退出码] 程序 命中方式(命中值) —— 理由 ｜ 改法\n\n'
+  printf '%s\n' "$RULES" | while IFS='|' read -r id code bins mode value why alt; do
+    [ -z "${id:-}" ] && continue
+    case "$mode" in
+      always) printf '%s [%s] %s —— %s ｜ 改法：%s\n' "$id" "$code" "$bins" "$why" "$alt" ;;
+      *)      printf '%s [%s] %s %s(%s) —— %s ｜ 改法：%s\n' "$id" "$code" "$bins" "$mode" "$value" "$why" "$alt" ;;
+    esac
+  done
+  cat <<EOF
+
+路径敏感规则（写在代码里，因为要看参数个数，正则表表达不了）：
+R3 [5] git status / git diff 不带 -- <路径> —— 全仓扫描几分钟，期间准入拒所有人 ｜ 改法：git status -- <路径>
+R5 [5] git checkout / git restore 不带 -- <路径> 或带 . —— 整树回滚吞掉别人未提交改动 ｜ 改法：git checkout -- <路径>
+R6 [6] git read-tree 在 runnable≥$cores 或 load1≥$(awk -v t="$THRESHOLD" 'BEGIN{print t*2}') 时拒绝 —— 整树 5.8 万条目，两条并发即占满 2 核 ｜ 改法：等前一批，或合并成一个 commit
+R4 [5] 在仓库根不给路径的 ${SCAN_BINS//,/ /} —— 扫/拷整仓打满 IO ｜ 改法：给具体子目录
+
+--sweep：一次性掐掉已经在跑的 R4/R5/守护类重活，掐完即退（不做守护，守护自己就是负载）。
+EOF
+}
+
+# 一次性清扫：只认命令行、不认进程名，避免误杀编辑器与语言服务器。命中即 SIGTERM（让它收尾），不 SIGKILL。
 sweep() {
-  local pid cmd killed=0
+  local pid cmd killed=0 first rest
   while read -r pid cmd; do
     [ -z "${pid:-}" ] && continue
     [ "$pid" = "$$" ] && continue
-    case "$cmd" in *load-gate.sh*|*" ps -eo"*|*ps\ -eo*) continue ;; esac
-    if heavy_cmd "$cmd"; then
+    case "$cmd" in *load-gate.sh*|*"ps -eo"*|*"/ps "*) continue ;; esac
+    first="${cmd%% *}"
+    first="$(basename -- "$first" 2>/dev/null)"
+    rest="${cmd#* }"
+    [ "$rest" = "$cmd" ] && rest=""
+    DENY_CODE=0
+    # shellcheck disable=SC2086
+    if decide "$first" $rest; then
       if kill -TERM "$pid" 2>/dev/null; then
         printf 'SWEEP: 掐 %s  %s\n' "$pid" "$cmd"
         killed=$((killed + 1))
@@ -116,136 +221,121 @@ sweep() {
   printf 'SWEEP: 共掐 %s 个；当前 load1=%s\n' "$killed" "$load1"
 }
 
+# 自测：用样例命令验“表 + 路径判定”是否与预期一致，不执行任何命令。
+selftest() {
+  local pass=0 fail=0 want cmdtxt bin got
+  while IFS='|' read -r want cmdtxt; do
+    [ -z "${want:-}" ] && continue
+    # shellcheck disable=SC2086
+    set -- $cmdtxt
+    bin="$(basename -- "$1")"
+    shift
+    DENY_CODE=0; DENY_TEXT=""
+    decide "$bin" "$@"
+    got="$DENY_CODE"; if [ "$got" = "0" ]; then got=ALLOW; else got=DENY; fi
+    if [ "$got" = "$want" ]; then
+      pass=$((pass + 1)); printf '  ok   %-6s %s\n' "$got" "$cmdtxt"
+    else
+      fail=$((fail + 1)); printf '  FAIL want=%s got=%s  %s\n' "$want" "$got" "$cmdtxt"
+    fi
+  done <<'CASES_EOF'
+ALLOW|git status -- app/src/main
+ALLOW|git diff -- data_scripts
+ALLOW|git log --oneline -5
+ALLOW|git show 20bb3128f --stat
+ALLOW|git add app/src/main/java/x.kt
+ALLOW|git commit -F /tmp/msg.txt
+ALLOW|git push origin HEAD:refs/heads/wip/mech-20261207
+ALLOW|git ls-remote --heads origin
+ALLOW|git read-tree HEAD
+ALLOW|git rev-parse HEAD
+ALLOW|git checkout -- app/src/main/java/x.kt
+ALLOW|rg -n CosmoLayer app/src/main
+ALLOW|grep -rn Cosmo app/src/main/java
+ALLOW|find app/src -name '*.kt'
+ALLOW|du -sh app/src
+ALLOW|ls app/src
+ALLOW|cat /proc/loadavg
+ALLOW|ps -eo pid,args
+ALLOW|java -version
+ALLOW|python3 data_scripts/collect-wins.py
+ALLOW|bash data_scripts/load-gate.sh --check
+DENY|gradle assembleDebug
+DENY|./gradlew build
+DENY|javac Foo.java
+DENY|java -cp gradle/wrapper/gradle-wrapper.jar GradleWrapperMain
+DENY|aapt2 compile res
+DENY|adb install app.apk
+DENY|adb push app/src /sdcard/x
+DENY|emulator -avd test
+DENY|git status
+DENY|git diff
+DENY|git gc
+DENY|git repack -ad
+DENY|git add -A
+DENY|git add -u
+DENY|git submodule update --init
+DENY|git worktree add ../other
+DENY|git rev-list --objects --all
+DENY|git push --mirror
+DENY|git reset --hard
+DENY|git clean -fdx
+DENY|git checkout .
+DENY|git restore .
+DENY|rg Cosmo
+DENY|grep -rn Cosmo
+DENY|find . -name '*.kt'
+DENY|du -sh .
+DENY|tar -czf x.tar .
+DENY|cp -r . /tmp/x
+DENY|zip -r x.zip .
+DENY|tree
+DENY|ls -R
+DENY|wc -l
+ALLOW|md5sum app/src/main/java/x.kt
+DENY|updatedb
+DENY|watch -n1 uptime
+DENY|tail -f build.log
+DENY|npm install
+DENY|npm run build
+DENY|wget -r http://example.com
+DENY|pip3 install foo
+DENY|apt-get install foo
+DENY|docker build .
+DENY|fio --name=x
+DENY|swapoff -a
+DENY|sysctl -w vm.swappiness=10
+CASES_EOF
+  printf 'SELFTEST: %s 通过 / %s 失败（共 %s 条）\n' "$pass" "$fail" "$((pass + fail))"
+  [ "$fail" = "0" ] || return 1
+}
+
 case "${1:-}" in
   --list) print_list; exit 0 ;;
+  --selftest) selftest; exit $? ;;
   --sweep) sweep; exit 0 ;;
   --check)
-    printf 'LOAD_GATE: %s（load1=%s，阈值=%s）\n' "$verdict" "$load1" "$THRESHOLD"
+    printf 'LOAD_GATE: %s（load1=%s，runnable=%s/%s，阈值=%s）\n' "$verdict" "$load1" "$runnable" "$cores" "$THRESHOLD"
     [ "$verdict" = "ALLOW" ] && exit 0 || exit 3
     ;;
 esac
 
 if [ "$verdict" = "DENY" ]; then
-  printf 'LOAD_GATE: DENY（load1=%s ≥ 阈值 %s）——停手转纯思考，等负载回落。\n' "$load1" "$THRESHOLD" >&2
+  printf 'LOAD_GATE: DENY（load1=%s，runnable=%s/%s）——停手转纯思考，等负载回落。\n' "$load1" "$runnable" "$cores" >&2
   exit 3
 fi
 
 if [ "$#" -eq 0 ]; then
-  printf 'LOAD_GATE: %s（load1=%s，阈值=%s）；未给命令，只做判定。\n' "$verdict" "$load1" "$THRESHOLD"
+  printf 'LOAD_GATE: %s（load1=%s，runnable=%s/%s，阈值=%s）；未给命令，只做判定。\n' "$verdict" "$load1" "$runnable" "$cores" "$THRESHOLD"
   exit 0
 fi
 
-cmd="$1"
-bin="$(basename -- "$1")"
+cmd_bin="$(basename -- "$1")"
 shift
 
-# 参数里出现过指定模式即命中。为什么先 shift：needle 本身也在 "$@" 里，不跳过会让每个判定恒真，
-# 把任意 git 子命令都误判成 R3（2026-12-10 二十路开工时踩到，全仓无人能提交）。
-has_arg() { local needle="$1"; shift; local a; for a in "$@"; do [ "$a" = "$needle" ] && return 0; done; return 1; }
-has_substr() { local needle="$1"; shift; local a; for a in "$@"; do case "$a" in *"$needle"*) return 0 ;; esac; done; return 1; }
-
-# R1 本地编译工具链
-case "$bin" in
-  gradle|gradlew|javac|kotlinc|kotlin|kotlin-daemon)
-    [ "${ALLOW_LOCAL_COMPILE:-0}" = "1" ] || deny "R1 本地编译禁用：$bin，编译只走云端 CI" 4 ;;
-  java)
-    if has_substr "GradleWrapperMain" "$@" || has_substr "gradle-launcher" "$@"; then
-      [ "${ALLOW_LOCAL_COMPILE:-0}" = "1" ] || deny "R1 本地编译禁用：java 起 Gradle 包装器，编译只走云端 CI" 4
-    fi
-    ;;
-esac
-
-# R2 Android 构建与打包
-case "$bin" in
-  aapt2|d8|dx|apksigner|zipalign)
-    [ "${ALLOW_LOCAL_COMPILE:-0}" = "1" ] || deny "R2 Android 构建/打包工具禁用：$bin，出包只走 CI" 4 ;;
-  adb)
-    if has_arg "install" "$@"; then
-      deny "R2 adb install 需要构建产物，出包只走 CI" 4
-    fi
-    ;;
-esac
-
-# R3 全仓级 git
-if [ "$bin" = "git" ]; then
-  if [ $# -gt 0 ]; then
-    case "$1" in
-      status)
-        # 只有给了 `--` 或路径才算「带路径」，否则全仓扫描。
-        [ $# -gt 1 ] || deny "R3 git status 全仓扫描太慢：改 git status -- <精确路径>" 5
-        ;;
-      diff)
-        [ $# -gt 1 ] || deny "R3 git diff 全仓太慢：改 git diff -- <精确路径>" 5
-        ;;
-      log)
-        if has_arg "--stat" "$@" || has_arg "--patch" "$@"; then
-          deny "R3 git log --stat/--patch 会拉全历史差异：改 git show <sha> --stat" 5
-        fi
-        ;;
-      gc|repack|fsck|prune|filter-branch)
-        deny "R3 git $1 属全仓重活：交给维护窗口或 CI，不在开发时跑" 5 ;;
-      clean)
-        if has_arg "-fdx" "$@"; then
-          deny "R3 git clean -fdx 会清掉未跟踪源码：禁在共享仓跑" 5
-        fi
-        ;;
-      reset)
-        if has_arg "--hard" "$@"; then
-          deny "R5 git reset --hard 会重写整树并吞掉别人未提交的改动：改 git checkout -- <精确路径>" 5
-        fi
-        ;;
-      read-tree)
-        # R6 错峰：read-tree 要读 5.8 万条目的整棵树，实测几条并发就能把 2 核占满。
-        # 判据与主判定同口径（即时排队 runnable ≥ 核数 或 load1 ≥ 阈值两倍），
-        # 不用固定的 1.5：load1 是 1 分钟均值，一波两秒的 read-tree 会把闸挂一分钟，逼所有人白等。
-        if [ "$runnable" -ge "$cores" ] || awk -v l="$load1" -v t="$THRESHOLD" 'BEGIN { exit !(l >= t * 2) }'; then
-          deny "R6 git read-tree 整树读取正忙（runnable=$runnable/$cores，load1=$load1）：等前一批提交完再来，或把本批合并成一个 commit" 6
-        fi
-        ;;
-      checkout|restore)
-        # 只有“整树”形态危险：路径是 . 或压根没给路径。
-        if [ $# -eq 1 ] || has_arg "." "$@"; then
-          deny "R5 git $1 整树回滚会吞掉别人未提交的改动：改 git $1 -- <精确路径>" 5
-        fi
-        ;;
-      *)
-        has_arg "-uall" "$@" && deny "R3 git -uall 在 5.8 万条目仓里要跑几分钟：改带显式路径" 5
-        ;;
-    esac
-  fi
+if decide "$cmd_bin" "$@"; then
+  printf 'LOAD_GATE: DENY %s\n' "$DENY_TEXT" >&2
+  exit "$DENY_CODE"
 fi
 
-# R4 全仓级扫描与拷贝；只在仓库根、且没给具体路径时判命中，避免误伤目录内正常用法。
-at_root=0
-[ "$PWD" = "$REPO_ROOT" ] && at_root=1
-no_path_target=1
-nonopt=0
-if [ $# -gt 0 ]; then
-  for a in "$@"; do
-    case "$a" in
-      -*|.|/|./*) continue ;;   # 选项与整仓标记不算「具体路径」
-      *) nonopt=$((nonopt + 1)) ;;
-    esac
-  done
-  case "$bin" in
-    grep|rg)
-      # grep 的第一个非选项是模式，第二个才是路径。
-      [ "$nonopt" -ge 2 ] && no_path_target=0
-      ;;
-    find|du|tar|zip|cp|rsync|scp)
-      [ "$nonopt" -ge 1 ] && no_path_target=0
-      ;;
-    *)
-      no_path_target=0
-      ;;
-  esac
-fi
-
-if [ "$at_root" = "1" ] && [ "$no_path_target" = "1" ]; then
-  case "$bin" in
-    find|du|tar|zip|cp|rsync|scp|grep|rg)
-      deny "R4 全仓级 $bin 扫描/拷贝会打满 IO：改精确路径，例如 $bin <子目录>" 5 ;;
-  esac
-fi
-
-exec "$cmd" "$@"
+exec "$cmd_bin" "$@"
