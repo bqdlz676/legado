@@ -52,8 +52,9 @@ object DictPackSwitcher {
     fun enable(state: DictPackState, roster: List<DictPackEntry>, id: String): DictPackState {
         validate(roster)?.let { return it }
         val target = roster.firstOrNull { it.id == id } ?: return state
-        if (target.enabled) return state
         val priorEnabled = enabledOf(state)
+        // 幂等参照当前状态启用集，不抄花名册静态启停位（停用后花名册位可能滞后）。
+        if (priorEnabled.any { it.id == id }) return state
         if (priorEnabled.size >= DictPackLimits.MAX_ENABLED_PACKS) {
             return rejected(
                 reason = DictPackRejectReason.OVER_CAP,

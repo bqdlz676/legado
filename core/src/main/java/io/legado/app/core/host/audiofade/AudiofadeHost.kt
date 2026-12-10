@@ -50,6 +50,10 @@ class AudiofadeHost {
     }
 
     private fun onDefine(e: FadeEvent.Define): FadeState {
+        // Failed 一旦落定不被后续常规事件覆盖：保留原失败原因与失败态。
+        if (stage == FadeStage.Failed) {
+            return state
+        }
         if (e.fadeInStartMs < 0L || e.fadeInEndMs < e.fadeInStartMs ||
             e.fadeOutStartMs < e.fadeInEndMs || e.fadeOutEndMs < e.fadeOutStartMs
         ) {

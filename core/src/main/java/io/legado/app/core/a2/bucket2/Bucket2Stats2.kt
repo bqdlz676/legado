@@ -82,6 +82,7 @@ class Bucket2Stats2Recorder {
 
     /** 上报一次离群标记回执，累计离群样本条数。 */
     fun recordOutliers(result: OutlierResult2) {
+        rounds++
         outlierCount += result.indices.size
         when (result.mark) {
             Mark2.INVALID -> {

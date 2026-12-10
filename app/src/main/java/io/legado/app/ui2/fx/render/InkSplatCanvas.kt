@@ -11,6 +11,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import io.legado.app.help.config.AppConfig
 import io.legado.app.ui2.fx.budget.BudgetGuard
 import io.legado.app.ui2.fx.particle.ParticleEmitter
 import io.legado.app.ui2.skin.compose.LocalSkin
@@ -33,9 +34,14 @@ fun InkSplatCanvas(
     modifier: Modifier = Modifier,
 ) {
     val spec: SkinSpec = LocalSkin.current
+    val particlesDisabled = AppConfig.noParticle
     val ink = Color(spec.palette.particleInk)
     val gold = Color(spec.palette.particleGold)
     var lastNanos by remember { mutableStateOf<Long?>(null) }
+
+    LaunchedEffect(particlesDisabled) {
+        emitter.enabled = !particlesDisabled
+    }
 
     LaunchedEffect(Unit) {
         while (true) {
@@ -53,6 +59,7 @@ fun InkSplatCanvas(
     }
 
     Canvas(modifier) {
+        if (particlesDisabled) return@Canvas
         val allowance = guard.allowance()
         emitter.snapshot().take(allowance).forEach { p ->
             val t = p.progress()

@@ -22,14 +22,14 @@ enum class HighlightMark(
     /** 重点：最需回看的核心句，朱砂强调色。 */
     KEY_POINT("重点", "核心句 / 必回看内容", "text-accent", 5),
 
-    /** 金标：暖金收藏档，次于重点、高于标签。 */
+    /** 金标：暖金收藏档，次于重点、高于次要。 */
     GOLD_MARK("金标", "值得收藏的片段", "brand-gold", 4),
 
-    /** 古铜标签：归类性标签档。 */
-    COPPER_TAG("古铜标签", "归类性标签", "brand-copper", 3),
+    /** 次要：茶褐随手轻记档，高于归类标签。 */
+    SECONDARY("次要", "随手轻记", "text-secondary", 3),
 
-    /** 次要：茶褐随手轻记档。 */
-    SECONDARY("次要", "随手轻记", "text-secondary", 2),
+    /** 古铜标签：归类性标签档。 */
+    COPPER_TAG("古铜标签", "归类性标签", "brand-copper", 2),
 
     /** 淡记：灰褐弱提醒 / 占位档，优先级最低。 */
     LIGHT_NOTE("淡记", "弱提醒 / 占位", "text-tertiary", 1);

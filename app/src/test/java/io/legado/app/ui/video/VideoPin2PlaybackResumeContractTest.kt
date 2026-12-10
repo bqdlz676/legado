@@ -117,7 +117,9 @@ class VideoPin2PlaybackResumeContractTest {
 
         val next = result.next as PlaybackResumeState.Playing
         assertEquals(10_000L, next.savedPositionMs)
-        assertEquals(10_000L, next.lastSavedAtMs)
+        // lastSavedAtMs 记本次落盘时刻 event.atTimeMs=2000，非落盘位置；
+        // 依据同仓订正提交 993294edb（落盘时刻断言订正为 tick atTimeMs）。
+        assertEquals(2_000L, next.lastSavedAtMs)
         assertEquals(ResumeAction.SavePosition(10_000L), result.action)
     }
 

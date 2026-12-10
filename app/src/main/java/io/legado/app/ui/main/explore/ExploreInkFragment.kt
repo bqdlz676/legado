@@ -24,6 +24,7 @@ import androidx.recyclerview.widget.RecyclerView
 import io.legado.app.R
 import io.legado.app.base.BaseFragment
 import io.legado.app.databinding.FragmentExploreInkBinding
+import io.legado.app.help.config.AppConfig
 import io.legado.app.ui.card.HeroKind
 import io.legado.app.ui.card.TopicHeroCard
 import io.legado.app.ui.main.bookshelf.ShelfSearchRouter
@@ -163,6 +164,7 @@ class ExploreInkFragment() : BaseFragment(R.layout.fragment_explore_ink), MainFr
     }
 
     private fun buildClassics() {
+        val threeDDisabled = AppConfig.no3D
         val list = listOf(
             Triple("左传", "春秋", "编年"),
             Triple("史记", "纪传", "通史"),
@@ -181,8 +183,12 @@ class ExploreInkFragment() : BaseFragment(R.layout.fragment_explore_ink), MainFr
                 background = resources.getDrawable(R.drawable.bg_ink_classic_card)
                 setPadding(dp(8), dp(16), dp(8), dp(12))
                 setOnClickListener { ShelfSearchRouter.openShelfSearch(ctx, name) }
-                cameraDistance = 9600f * resources.displayMetrics.density
-                rotationY = 3f
+                if (threeDDisabled) {
+                    rotationY = 0f
+                } else {
+                    cameraDistance = 9600f * resources.displayMetrics.density
+                    rotationY = 3f
+                }
             }
             card.addView(TextView(ctx).apply {
                 text = name.toCharArray().joinToString("\n")

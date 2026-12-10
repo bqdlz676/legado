@@ -52,10 +52,10 @@ class BlankGuardHost {
             )
         }
 
-        // 负厚度：坯厚为负无物理意义，取正默认厚度兜底。
+        // 负厚度：坯厚为负无物理意义，取正默认厚度兜底；其余两件仍钳回工艺区间。
         if (t < 0.0) {
-            val safeD = finiteOrDefault(d, BlankGuardBounds.DEFAULT_DIAMETER)
-            val safeR = finiteOrDefault(r, BlankGuardBounds.DEFAULT_RADIUS)
+            val safeD = clampToBounds(d, BlankGuardBounds.MIN_DIAMETER, BlankGuardBounds.MAX_DIAMETER, BlankGuardBounds.DEFAULT_DIAMETER)
+            val safeR = clampToBounds(r, BlankGuardBounds.MIN_RADIUS, BlankGuardBounds.MAX_RADIUS, BlankGuardBounds.DEFAULT_RADIUS)
             return BlankGuardFactory.recovered(
                 d, r, t,
                 safeD, safeR, BlankGuardBounds.DEFAULT_THICKNESS,

@@ -60,17 +60,17 @@ class LimekilnFormHost {
         return LimekilnFormCode.Ok
     }
 
-    /** 口径校验：NaN 单独判，再查上下限；NaN 参与大小比较恒为假，不能合并写法。 */
+    /** 口径校验：NaN 单独判，再查上下限；下限取值合法，NaN 参与大小比较恒为假，不能合并写法。 */
     private fun isDiameterInvalid(value: Double): Boolean {
         if (value.isNaN()) return true
-        return value <= LimekilnFormConst.MIN_DIAMETER_M ||
+        return value < LimekilnFormConst.MIN_DIAMETER_M ||
             value > LimekilnFormConst.MAX_DIAMETER_M
     }
 
-    /** 高度校验：同口径思路，NaN 先拦，再查量程。 */
+    /** 高度校验：同口径思路，NaN 先拦，再查量程；下限取值合法。 */
     private fun isHeightInvalid(value: Double): Boolean {
         if (value.isNaN()) return true
-        return value <= LimekilnFormConst.MIN_HEIGHT_M ||
+        return value < LimekilnFormConst.MIN_HEIGHT_M ||
             value > LimekilnFormConst.MAX_HEIGHT_M
     }
 

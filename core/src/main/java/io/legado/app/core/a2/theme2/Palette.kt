@@ -46,10 +46,15 @@ class Palette(input: Map<PaletteSlot, Int> = emptyMap()) {
             }
         }
 
-        // 第二遍：缺槽在候选池里找同色系兄弟派生；候选池空时回落默认，仍标 assumed。
+        // 第二遍：合法输入原样落盘；缺槽在候选池里找同色系兄弟派生，候选池空时回落默认，仍标 assumed。
         var assumed = 0
         for (slot in PaletteSlot.entries) {
             if (builder.containsKey(slot)) continue
+            val raw = validInputs[slot]
+            if (raw != null) {
+                builder[slot] = SlotColor(raw, assumed = false, invalid = false)
+                continue
+            }
             val donor = donorFor(slot, validInputs.keys)
             val derived = if (donor == null) {
                 defaultColor(slot)

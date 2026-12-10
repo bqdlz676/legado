@@ -71,20 +71,20 @@ object DownloadRetryPlanner {
     /**
      * 纯退避算术：算第 [attemptsUsed] 次失败后的下一次退避延迟（毫秒）。
      *
-     * 口径：`raw = base × multiplier^attempts`（整数迭代乘法，不用浮点幂），封顶夹取到
-     * [DownloadRetryConfig.maxDelayMs]；乘法前先做溢出判守，溢出即落封顶值，不产生包装回绕。
-     * 本函数不记失败历史、不判定该不该重试。
+     * 口径：`raw = base × multiplier^(attempts-1)`（整数迭代乘法，不用浮点幂），首次失败
+     * 即基数；封顶夹取到 [DownloadRetryConfig.maxDelayMs]；乘法前先做溢出判守，溢出即落
+     * 封顶值，不产生包装回绕。本函数不记失败历史、不判定该不该重试。
      *
-     * @param attemptsUsed 已失败次数；< 0 按 0 处理（内部调用只做 +1 递增）
+     * @param attemptsUsed 已失败次数；< 1 按 1 处理（内部调用只做 +1 递增）
      * @param config 退避配置（须先过守卫闸）
      * @return 延迟毫秒（落在 [0, maxDelayMs] 闭区间）
      */
     fun backoffDelayMs(attemptsUsed: Int, config: DownloadRetryConfig): Long {
         val ceiling = config.maxDelayMs.coerceAtLeast(config.baseDelayMs)
         val factor = config.multiplier.coerceAtLeast(1)
-        val attempts = attemptsUsed.coerceAtLeast(0)
+        val multiplies = (attemptsUsed - 1).coerceAtLeast(0)
         var raw = config.baseDelayMs
-        repeat(attempts) {
+        repeat(multiplies) {
             if (raw >= ceiling) return@repeat
             raw = if (raw > Long.MAX_VALUE / factor) ceiling else raw * factor
             if (raw > ceiling) raw = ceiling

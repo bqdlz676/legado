@@ -131,8 +131,8 @@ class Shelfvolute3Host {
             stats = stats.copy(looseCount = stats.looseCount + 1)
         }
         lastMark = when {
-            clamped -> Shelfvolute3Mark.CLAMPED
             loose -> Shelfvolute3Mark.LOOSE
+            clamped -> Shelfvolute3Mark.CLAMPED
             else -> Shelfvolute3Mark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

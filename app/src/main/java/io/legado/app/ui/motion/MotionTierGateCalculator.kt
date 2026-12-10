@@ -129,7 +129,7 @@ object MotionTierGateCalculator {
     private fun buildNotes(tier: MotionGateTier, coefficient: Float): List<String> = when (tier) {
         MotionGateTier.LOW -> listOf("低档退化为零时长，即时切换，无中间帧")
         else -> listOf(
-            "按${tier.label}档因子 ${tier.tierFactor} 与降级系数 $coefficient 换算基准时长",
+            "按${tier.label}档位因子 ${tier.tierFactor} 与降级系数 $coefficient 换算基准时长",
         )
     }
 }

@@ -44,9 +44,9 @@ data class FormResult(
     val errorCode: Int, // 0 成功；1001 硐径非法；1002 硐深非法；1003 支护密度越界；1004 含 NaN 或无穷
     val message: String // 人读说明，供史志注记与后续排查使用
 ) {
-    /** 是否为有效估算：错误码为 0 才算通过，调用方先看本标志再取数值 */
+    /** 是否为有效估算：0 有效；1003 支护密度缺失按无支护兜底，属软提示仍可用于注记；其余错误码不可用。 */
     val isOk: Boolean
-        get() = errorCode == 0
+        get() = errorCode == FormIssues.OK || errorCode == FormIssues.BAD_DENSITY
 }
 
 /**

@@ -14,6 +14,12 @@ package io.legado.app.ui.video
 object SubtitleTrackSelector {
 
     /**
+     * 最近一次通过校验的生效选择快照；拒绝态回退此快照作为 `previous`，首屏无既有选择时为 null。
+     * 仅记录主 / 副轨引用，不复制轨表；每次成功选择后覆盖，拒绝不改动。
+     */
+    private var lastSelection: SubtitleTrackSelection? = null
+
+    /**
      * 纯函数归并：当前态 + 事件 → 下一态。
      *
      * 事件分发到 [select] / [switchSecondary] / 清除副轨分支；拒绝态从其保留的拒绝前快照继续裁决。
@@ -56,26 +62,29 @@ object SubtitleTrackSelector {
         secondaryId: String? = null,
         previous: SubtitleTrackSelection? = null,
     ): SubtitleTrackState {
+        val baseline = previous ?: lastSelection
         validateRoster(roster)?.let { reason ->
-            return SubtitleTrackState.Rejected(reason, previous)
+            return SubtitleTrackState.Rejected(reason, baseline)
         }
         val primary = roster.firstOrNull { it.id == primaryId }
-            ?: return SubtitleTrackState.Rejected(TrackRejectReason.PrimaryNotFound(primaryId), previous)
+            ?: return SubtitleTrackState.Rejected(TrackRejectReason.PrimaryNotFound(primaryId), baseline)
         val secondary = secondaryId?.let { sid ->
             roster.firstOrNull { it.id == sid }
-                ?: return SubtitleTrackState.Rejected(TrackRejectReason.SecondaryNotFound(sid), previous)
+                ?: return SubtitleTrackState.Rejected(TrackRejectReason.SecondaryNotFound(sid), baseline)
         }
         if (secondary != null) {
-            val sameTrack = rejectIfSameTrack(primary, secondary, previous)
+            val sameTrack = rejectIfSameTrack(primary, secondary, baseline)
             if (sameTrack != null) return sameTrack
-            val sameLang = rejectIfSameLanguage(primary, secondary, previous)
+            val sameLang = rejectIfSameLanguage(primary, secondary, baseline)
             if (sameLang != null) return sameLang
         }
-        return if (secondary == null) {
+        val result = if (secondary == null) {
             SubtitleTrackState.PrimaryOnly(primary)
         } else {
             SubtitleTrackState.Selected(primary, secondary)
         }
+        lastSelection = SubtitleTrackSelection(primary, secondary)
+        return result
     }
 
     /**

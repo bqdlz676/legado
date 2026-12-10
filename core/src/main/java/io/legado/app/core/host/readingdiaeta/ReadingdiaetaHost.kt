@@ -132,8 +132,8 @@ class ReadingdiaetaHost {
         rawWindows = n
 
         recomputeLuminance()
-        // 眩光由照度闸门判定：窗数事件只回读已设遮阳的快照标记；遮阳未设不得按默认值判眩光。
-        glare = rawShade != null && luminance > GLARE_GATE
+        // 眩光由照度闸门判定：遮阳未设按默认 0 透光参与照度折算后同闸门判定。
+        glare = luminance > GLARE_GATE
         when {
             clamped -> {
                 degraded = true

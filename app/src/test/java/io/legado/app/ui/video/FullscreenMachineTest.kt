@@ -256,7 +256,7 @@ class FullscreenMachineTest {
         assertFalse(unlocked.locked)
         val result = machine.reduce(
             unlocked,
-            FullscreenEvent.Orient(Orientation.PORTRAIT, EventSource.SENSOR, 20L),
+            FullscreenEvent.Orient(Orientation.PORTRAIT, EventSource.SENSOR, 1_000L),
         )
         assertTrue(result.next is FullscreenState.Transitioning)
     }

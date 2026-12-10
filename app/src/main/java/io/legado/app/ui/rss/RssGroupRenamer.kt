@@ -53,11 +53,13 @@ object RssGroupRenamer {
         val oldKey = matchKey(old.name)
         val newKey = matchKey(normalizedNew)
         if (newKey == oldKey) {
-            // 幂等：归一后新旧标签相同，原样保留当前表，不产生副本。
+            // 幂等：归一后新旧标签相同；台账名一并归一到归一标签，不保留首尾空白副本。
+            val normalized = old.copy(name = normalizedNew)
+            val next = groups.map { if (matchKey(it.name) == oldKey) normalized else it }
             return RssGroupRenameState.Renamed(
                 originalName = old.name,
-                newName = old.name,
-                groups = groups,
+                newName = normalizedNew,
+                groups = next,
             )
         }
 

@@ -148,7 +148,7 @@ class MainPinScrollAnchorContractTest {
 
     // ---- 拒绝态保留拒绝前快照 ----
 
-    /** 保存越界被拒后，Rejected 态 stateBefore 原样保留拒绝前锚点，便于改输入后重试。 */
+    /** 保存越界被拒后，拒绝结果原样保留拒绝前快照（prior），便于改输入后重试。 */
     @Test
     fun pin_rejectedSaveKeepsStateBeforeAnchor() {
         val prior = save(ScrollAnchorState.Initial, index = 2, offset = 9, count = 8)
@@ -157,11 +157,9 @@ class MainPinScrollAnchorContractTest {
             ScrollAnchorEvent.Save(firstVisibleIndex = 20, offsetPixels = 0, itemCount = 8, savedAtMillis = 4000L),
         )
         val state = rejected(result, AnchorRejectReason.INDEX_AFTER_END_ON_SAVE)
-        // ScrollAnchorState.kt:126-129 Rejected(reason, stateBefore)；ScrollAnchorKeeper.kt:80 原样回 state
-        assertTrue(state is ScrollAnchorState.Rejected)
-        val rejectedState = state as ScrollAnchorState.Rejected
-        assertEquals(prior, rejectedState.stateBefore)
-        assertEquals(2, (rejectedState.stateBefore as ScrollAnchorState.Saved).anchor.firstVisibleIndex)
+        // 拒绝结果把拒绝前快照原样回读：state 即 prior 快照（Saved），不再二次强转为状态级 Rejected。
+        assertEquals(prior, state)
+        assertEquals(2, (state as ScrollAnchorState.Saved).anchor.firstVisibleIndex)
     }
 
     // ---- 空序列边界 ----

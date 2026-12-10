@@ -118,10 +118,13 @@ class TypescaleHost {
         }
     }
 
-    private fun snapshot(): TypescaleState = TypescaleState(
-        latest = history.lastOrNull() ?: placeholderResult(),
-        history = history.toList(),
-    )
+    private fun snapshot(): TypescaleState {
+        state = TypescaleState(
+            latest = history.lastOrNull() ?: placeholderResult(),
+            history = history.toList(),
+        )
+        return state
+    }
 
     private fun placeholderResult(): TypescaleResult = TypescaleResult(
         baseFontPx = 0,

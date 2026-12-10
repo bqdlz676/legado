@@ -94,13 +94,13 @@ class ReadingbellHost {
         ringPending = false
 
         // 判据④：已有铃次时，下一铃时刻按新间隔比例重算。
+        // 回绕计数只归属敲铃越界边界跃迁；间隔重算只回写时刻，不重复计 wrapped。
         if (rings > 0) {
             stats = stats.copy(remappedCount = stats.remappedCount + 1)
             val raw = rings * intervalMin
             if (raw > DAY_MINUTES) {
                 nextAtMin = raw % DAY_MINUTES
                 degraded = true
-                stats = stats.copy(wrappedCount = stats.wrappedCount + 1)
             } else {
                 nextAtMin = raw
             }

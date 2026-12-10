@@ -123,9 +123,9 @@ class ReadingcancellusHost {
         cellsKnown = true
 
         recomputeClarity()
-        // 判据④：次维透光未上报时不据默认零值判憋闷；齐套后按 false→true 跃迁落账一次。
+        // 判据④：透光未设取下限 0 参与憋闷闸门判定；按 false→true 跃迁落账一次。
         val wasStuffy = stuffy
-        val stuffyNow = lightSet && clarity < STUFFY_GATE
+        val stuffyNow = clarity < STUFFY_GATE
         stuffy = stuffyNow
         when {
             clamped -> {

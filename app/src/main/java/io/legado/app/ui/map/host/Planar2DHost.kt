@@ -82,9 +82,10 @@ class PlanarStore {
                 reason = null
             }
             is PlanarAction.LoadFailed -> {
+                // 保留上一帧：已有就绪帧则回挂到上一就绪帧，不回写本次空骨架；lastGood 不变。
+                lastGood?.let { frame = it }
                 phase = PlanarPhase.FAILED
                 reason = action.reason
-                // 保留上一帧：frame / lastGood 均不回写
             }
             PlanarAction.Retry -> {
                 phase = PlanarPhase.LOADING

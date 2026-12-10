@@ -35,7 +35,10 @@ object CodeWrapper {
             return CodeWrapState.NotWrapped(source, "空文本：无字符可折行，原样保留")
         }
 
-        val rawLines = source.split('\n')
+        // 末尾换行不补一条空可视行；中间空行与纯空白行照常保留。
+        val rawLines = source.split('\n').let { lines ->
+            if (source.endsWith('\n')) lines.dropLast(1) else lines
+        }
         val lines = mutableListOf<WrappedLine>()
 
         for ((index, raw) in rawLines.withIndex()) {
@@ -101,14 +104,15 @@ object CodeWrapper {
         val expanded = expandTabs(raw, config.tabStops)
         val leadingIndent = countLeadingSpaces(expanded)
         val trimmed = expanded.trimEnd()
-        val body = trimmed.substring(leadingIndent)
 
         // 空行 / 纯空白行保留：保留展开后的前导空白，不计续行。
-        if (body.isEmpty()) {
+        if (trimmed.isEmpty()) {
             val preserved = expanded.substring(0, leadingIndent)
             sink.add(WrappedLine(sink.size + 1, preserved, leadingIndent, isContinuation = false))
             return LineOutcome.Wrapped(emptyList())
         }
+
+        val body = trimmed.substring(minOf(leadingIndent, trimmed.length))
 
         if (leadingIndent > config.maxColumns) {
             return LineOutcome.Rejected(

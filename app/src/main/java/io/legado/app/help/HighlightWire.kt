@@ -132,7 +132,9 @@ object HighlightWire {
         )
         hits.forEachIndexed { index, hit ->
             if (index != winnerIndex) {
-                val decoOnly = hit.style.copy(fill = 0, textColor = 0)
+                // 基底 fill 由生效档层独占；其余层只补 textColor 与装饰通道，
+                // 基底该通道为空（0）时才落入他层色值，不覆盖基底已有颜色。
+                val decoOnly = hit.style.copy(fill = 0)
                 merged = HighlightStyle.merge(merged, decoOnly)
             }
         }

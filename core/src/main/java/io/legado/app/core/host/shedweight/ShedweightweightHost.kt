@@ -23,9 +23,8 @@ class ShedweightHost {
             return RankResult(scheme = scheme, entries = emptyList(), totalItems = 0, requestedTopK = topK, truncated = false)
         }
 
-        // 本批耗草最大值：作耗草归一化的基准；最大值 ≤ 0 时归一化基准记 0，costNorm 兜底为 0
-        val costMax = sanitized.maxOf { it.grassCost }
-        val scored = sanitized.map { item -> score(item, scheme, costMax) }
+        // 耗草与密实同口径 0–100：归一化除以满分 100，不按本批最大值相对归一。
+        val scored = sanitized.map { item -> score(item, scheme) }
 
         // 排序：综合分降序；同分按名称升序兜底，保证并列时结果稳定可复现
         val ordered = scored.sortedWith(
@@ -51,15 +50,11 @@ class ShedweightHost {
     }
 
     // 单条打分：两段贡献分开算，再合成综合分；占比在综合分为正的前提下才相除
-    private fun score(item: WeightItem, scheme: WeightScheme, costMax: Double): RankedEntry {
+    private fun score(item: WeightItem, scheme: WeightScheme): RankedEntry {
         // 密实归一化：0–100 夹到 0–1，负分与超满分都不进排序
         val densityNorm = (item.densityScore.coerceIn(0.0, densityFullMark) / densityFullMark)
-        // 耗草归一化：基准为 0 说明本批无耗草记录，costNorm 记 0，避免除零
-        val costNorm = if (costMax > 0.0) {
-            (item.grassCost.coerceAtLeast(0.0) / costMax).coerceIn(0.0, 1.0)
-        } else {
-            0.0
-        }
+        // 耗草归一化：与密实同 0–100 口径，除以满分 100，夹到 0–1
+        val costNorm = (item.grassCost.coerceAtLeast(0.0) / densityFullMark).coerceIn(0.0, 1.0)
         // 密实段贡献：权重乘密实归一；耗草段贡献：权重乘（1 − 耗草归一），耗草越少得分越高
         val densityContrib = scheme.densityWeight * densityNorm
         val costContrib = scheme.costWeight * (1.0 - costNorm)
@@ -114,7 +109,7 @@ class ShedweightHost {
      */
     fun inspect(item: WeightItem, scheme: WeightScheme): RankedEntry {
         val sanitized = sanitize(item)
-        return score(sanitized, scheme, sanitized.grassCost)
+        return score(sanitized, scheme)
     }
 
     // 权重自洽校验：两段权重之和必须为 1，方案切换时防止权重漂移成二选一之外的混搭

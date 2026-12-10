@@ -186,6 +186,12 @@
             android:exported="false"
             android:label="舆图三模"
             android:theme="@style/AppTheme.Light" />
+        <!-- 装帧规格展览宿主：仅内部「我的」菜单拉起，不对外导出。 -->
+        <activity
+            android:name="io.legado.app.ui.skin.spec.SpecBookHostActivity"
+            android:exported="false"
+            android:label="装帧规格"
+            android:theme="@style/AppTheme.Light" />
         <activity
             android:name=".ui.main.BattleActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"

@@ -111,7 +111,7 @@ class InkgraphiteHost {
             return reject()
         }
         if (f.isNaN() || f.isInfinite()) {
-            fail("鳞片径非有限值：$f")
+            fail("鳞径非有限值：$f")
             return state
         }
 
@@ -154,7 +154,7 @@ class InkgraphiteHost {
             return reject()
         }
         if (c.isNaN() || c.isInfinite()) {
-            fail("碾压力非有限值：$c")
+            fail("压力非有限值：$c")
             return state
         }
 

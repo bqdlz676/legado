@@ -214,8 +214,8 @@ class ShadowdepthHost {
             return
         }
         stage = when {
-            shadows.isEmpty() -> DepthStage.Empty
             degraded -> DepthStage.Degraded
+            shadows.isEmpty() -> DepthStage.Empty
             else -> DepthStage.Ready
         }
     }

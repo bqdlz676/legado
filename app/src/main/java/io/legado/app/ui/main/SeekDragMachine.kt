@@ -20,6 +20,9 @@ import kotlin.math.abs
  */
 object SeekDragMachine {
 
+    /** 防抖比较数值余量：吸收步长临界值上的浮点末位抖动。 */
+    private const val DEBOUNCE_EPSILON: Double = 1e-9
+
     /**
      * 纯函数归约：[state] + [event] → 新快照；不碰平台 / 网络 / Compose，不抛业务异常。
      */
@@ -68,9 +71,10 @@ object SeekDragMachine {
         if (!event.totalRatio.isFinite()) return reject(SeekRejectReason.RATIO_NOT_FINITE, state)
 
         val previous = currentRatio(state)
-        if (previous != null &&
-            abs(event.totalRatio - previous) < SeekDragState.MIN_DRAG_STEP
-        ) {
+        val step = SeekDragState.MIN_DRAG_STEP
+        // 防抖阈值留 1e-9 数值余量：与步长临界相等（含浮点末位抖动）按放行处理，
+        // 只有明显小于步长的微抖才保留上一态。
+        if (previous != null && abs(event.totalRatio - previous) < step - DEBOUNCE_EPSILON) {
             // 防抖：微抖不刷新定位，上一态原样保留。
             return state
         }

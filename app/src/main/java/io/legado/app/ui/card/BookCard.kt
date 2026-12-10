@@ -41,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.help.config.AppConfig
 
 /**
  * 书架页 · 书籍卡片（切片-25「一、书架页 · 书籍卡片」逐字落地）。
@@ -91,7 +92,8 @@ fun BookCard(
     var dragDx by remember { mutableStateOf(0f) }
 
     // 前倾角度：悬浮 5°、点击加深到 8°；适用：graphicsLayer.rotationX 俯仰，模拟书脊前倾立体感。
-    val tiltTarget = when {
+    val threeDDisabled = AppConfig.no3D
+    val tiltTarget = if (threeDDisabled) 0f else when {
         pressed -> 8f
         hovered -> 5f
         else -> 0f
@@ -128,14 +130,14 @@ fun BookCard(
         modifier = modifier
             .width(cardWidthDp.dp)
             .height(cardHeightDp.dp)
-            .graphicsLayer(
+            .graphicsLayer {
                 // cameraDistance 取 density×12px 基准：距离过近俯仰会畸变，故沿用基座投影口径；角度由 tilt 驱动。
-                cameraDistance = density.density * 12f,
-                rotationX = tilt,
-                scaleX = dismiss.value,
-                scaleY = dismiss.value,
-                alpha = dismiss.value,
-            )
+                if (!threeDDisabled) cameraDistance = density.density * 12f
+                rotationX = tilt
+                scaleX = dismiss.value
+                scaleY = dismiss.value
+                alpha = dismiss.value
+            }
             // 指针进入 / 离开：鼠标悬停置 hovered；触屏按下由 onPress 覆盖。
             .pointerInput(Unit) {
                 awaitPointerEventScope {

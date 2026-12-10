@@ -450,6 +450,14 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
     val noAnimScrollPage: Boolean
         get() = appCtx.getPrefBoolean(PreferKey.noAnimScrollPage, false)
 
+    // R14 墨水屏静态开关：关粒子（漂浮墨粒 / 粒子物理），缺省 false（标准模式保留粒子）。
+    val noParticle: Boolean
+        get() = appCtx.getPrefBoolean(PreferKey.noParticle, false)
+
+    // R14 墨水屏静态开关：关 3D（翻页卷曲 / 透视倾斜降级为平面切换），缺省 false。
+    val no3D: Boolean
+        get() = appCtx.getPrefBoolean(PreferKey.no3D, false)
+
     const val defaultSpeechRate = 5
 
     var ttsSpeechRate: Int

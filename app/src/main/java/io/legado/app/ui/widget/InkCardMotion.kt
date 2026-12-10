@@ -2,6 +2,7 @@ package io.legado.app.ui.widget
 
 import android.view.MotionEvent
 import android.view.View
+import io.legado.app.help.config.AppConfig
 
 /**
  * 落文 · 墨卡手感
@@ -13,14 +14,17 @@ object InkCardMotion {
 
 
     fun down(view: View) {
-        view.cameraDistance = 9600f * view.resources.displayMetrics.density
-        view.animate()
-            .rotationY(4.5f)
-            .scaleX(0.985f)
-            .scaleY(0.985f)
-            .setDuration(InkDur.MICRO)
-            .setInterpolator(InkEase.pageTurn)
-            .start()
+        val threeDDisabled = AppConfig.no3D
+        val disabled = threeDDisabled
+        if (!disabled) view.cameraDistance = 9600f * view.resources.displayMetrics.density
+        view.animate().apply {
+            if (!disabled) rotationY(4.5f)
+            scaleX(0.985f)
+            scaleY(0.985f)
+            setDuration(InkDur.MICRO)
+            setInterpolator(InkEase.pageTurn)
+            start()
+        }
     }
 
     fun up(view: View) {

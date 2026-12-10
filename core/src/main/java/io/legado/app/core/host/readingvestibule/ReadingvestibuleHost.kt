@@ -120,15 +120,20 @@ class ReadingvestibuleHost {
         }
         depthKnown = true
 
-        // 判据⑤：连续同进深同换气幂等，早退不改状态，避免重复累加闷滞 / 钳制计数。
+        // 判据⑤：连续同进深同换气幂等，早退不改状态，避免重复累加闷滞计数；
+        // 越界重复仍按钳制口径各记一次钳制账（统计口径：越界被钳回即计 clamped）。
         val idempotent = rawDepth != null && rawDepth == d
+        val clamped = d < DEPTH_MIN || d > DEPTH_MAX
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+            if (clamped) {
+                degraded = true
+                stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            }
             lastMark = ReadingvestibuleMark.IDEMPOTENT
             return publish()
         }
 
-        val clamped = d < DEPTH_MIN || d > DEPTH_MAX
         depthDp = d.coerceIn(DEPTH_MIN, DEPTH_MAX)
         rawDepth = d
 
@@ -170,15 +175,19 @@ class ReadingvestibuleHost {
             return state
         }
 
-        // 判据⑤：连续同换气同进深幂等，早退不改状态。
+        // 判据⑤：连续同换气同进深幂等，早退不改状态；越界重复仍各记一次钳制账。
         val idempotent = rawAir != null && rawAir == a
+        val clamped = a < AIR_MIN || a > AIR_MAX
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
+            if (clamped) {
+                degraded = true
+                stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            }
             lastMark = ReadingvestibuleMark.IDEMPOTENT
             return publish()
         }
 
-        val clamped = a < AIR_MIN || a > AIR_MAX
         airChangePerHour = a.coerceIn(AIR_MIN, AIR_MAX)
         rawAir = a
         airKnown = true

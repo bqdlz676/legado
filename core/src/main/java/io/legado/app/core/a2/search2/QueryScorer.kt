@@ -125,8 +125,9 @@ object QueryScorer {
                 val weight = fieldWeights[field] ?: DEFAULT_WEIGHT
                 var count = 0
                 for (term in terms) {
-                    if (text.contains(term)) {
-                        count++
+                    val occurrences = text.split(Regex("\\s+")).count { it == term }
+                    if (occurrences > 0) {
+                        count += occurrences
                         if (term !in matched) {
                             matched += term
                         }

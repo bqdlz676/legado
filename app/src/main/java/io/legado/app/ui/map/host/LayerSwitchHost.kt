@@ -100,6 +100,7 @@ class LayerSwitchStore(
             settings?.setEnabled(layer, false)
         }
         pending.clear()
+        unavailable.clear()
         message = null
     }
 

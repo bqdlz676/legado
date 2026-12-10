@@ -2,13 +2,17 @@ package io.legado.app.ui.config.b3
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import io.legado.app.R
 import io.legado.app.audio.InkSoundPool
 import io.legado.app.audio.SfxMode
 import io.legado.app.audio.SfxModePrefStore
+import io.legado.app.audio.VolumeTriStateBridge
 import io.legado.app.constant.PreferKey
+import io.legado.app.help.SystemClockPort
+import io.legado.app.ui.main.search.SettingHintBridge
 import io.legado.app.utils.putPrefInt
 import io.legado.app.utils.putPrefString
 
@@ -71,6 +75,10 @@ internal fun b3SettingGroups(
     LaunchedEffect(Unit) { InkSoundPool.bindModeStore(SfxModePrefStore) }
     val sfxModeCode = rememberB3Int(SfxModePrefStore.PREF_KEY, SfxMode.DEFAULT.code)
     val sfxModeSummary = b3SfxModeSummary(sfxModeCode)
+
+    // 音量三态桥 / 设置提示桥：分组持有并在行动作回灌 core 观测，落盘仍走既有偏好键。
+    val volumeBridge = remember { VolumeTriStateBridge() }
+    val settingHintBridge = remember { SettingHintBridge(SystemClockPort) }
 
     // 弹层标题 / 提示必须在 composable 作用域先取，不能落在 onClick 这类非 Composable lambda 内（编译期硬约束）。
     val themeModeTitle = stringResource(R.string.theme_mode)
@@ -158,6 +166,8 @@ internal fun b3SettingGroups(
                     onClick = {
                         // 同源循环切态：落盘后桥监听重读偏好，底栏与本页跟随同一值（双向同步）。
                         val next = InkSoundPool.cycleMode()
+                        volumeBridge.toggle()
+                        settingHintBridge.input("音效反馈")
                         actions.toast(next.toastLabel)
                     },
                 ),

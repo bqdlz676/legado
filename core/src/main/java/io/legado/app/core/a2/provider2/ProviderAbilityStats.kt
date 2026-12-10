@@ -55,7 +55,8 @@ object ProviderAbilityStats {
             when (outcome) {
                 is SourceQueue.QueueOutcome.Assumed -> Unit
                 is SourceQueue.QueueOutcome.Clamped -> degraded += outcome.degradedCount
-                is SourceQueue.QueueOutcome.Invalid -> invalid += 1
+                // 排队回执的 Invalid 不进能力三态桶，避免与能力非法混计。
+                is SourceQueue.QueueOutcome.Invalid -> Unit
             }
         }
 

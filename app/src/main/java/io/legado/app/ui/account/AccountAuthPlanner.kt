@@ -76,6 +76,16 @@ object AccountAuthPlanner {
             return AccountAuthDecision.MigrationRunning
         }
 
+        // 超上限先裁决：即使已带迁移标记，条目数越上限也先落拒绝，不被已迁移闸短路。
+        if (localEntryCount > AccountAuthLimits.MAX_ENTRIES) {
+            return reject(
+                AuthRejectReason.ENTRY_COUNT_OVER_CAP,
+                "本地条目数 $localEntryCount 超过上限 ${AccountAuthLimits.MAX_ENTRIES}，不截断不静默降级",
+                localEntryCount,
+                migratedAlready,
+            )
+        }
+
         if (migratedAlready || phase == MigrationPhase.DONE) {
             return AccountAuthDecision.AlreadyMigrated
         }
@@ -91,15 +101,6 @@ object AccountAuthPlanner {
 
         if (localEntryCount == 0) {
             return AccountAuthDecision.NoLocalData
-        }
-
-        if (localEntryCount > AccountAuthLimits.MAX_ENTRIES) {
-            return reject(
-                AuthRejectReason.ENTRY_COUNT_OVER_CAP,
-                "本地条目数 $localEntryCount 超过上限 ${AccountAuthLimits.MAX_ENTRIES}，不截断不静默降级",
-                localEntryCount,
-                migratedAlready,
-            )
         }
 
         val tier = tierFor(localEntryCount)

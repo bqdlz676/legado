@@ -1491,4 +1491,32 @@
     <string name="asset_pack_import_ok">资源包导入完成</string>
     <string name="asset_pack_import_fail">资源包导入失败：%1$s</string>
     <string name="asset_pack_importing">导入中：%1$s</string>
+
+    <!-- 搜索与推荐域预览面板（召回排序 / 分面统计）槽位、动作、标签与空态文案 -->
+    <string name="recall_preview_title">召回排序对照</string>
+    <string name="recall_preview_summary">多源命中按档位加权排序的只读预览</string>
+    <string name="recall_action_rank">排序</string>
+    <string name="recall_action_sample">载入示例</string>
+    <string name="recall_action_reset">复位</string>
+    <string name="recall_label_ranking">榜单</string>
+    <string name="recall_label_score">得分</string>
+    <string name="recall_label_sources">来源数</string>
+    <string name="recall_hint_draft">每行一条：书id,档位(title/author/body),来源</string>
+    <string name="recall_empty_draft">尚未载入召回命中；填入或载入示例后排序。</string>
+    <string name="recall_rule_legend">档位权重 标题 3 / 作者 2 / 正文 1；同分先比来源数，再按书 id 升序。</string>
+    <string name="facet_preview_title">搜索分面统计</string>
+    <string name="facet_preview_summary">条目按来源 / 分类 / 年份三档分桶统计的只读预览</string>
+    <string name="facet_action_compile">统计</string>
+    <string name="facet_action_sample">载入示例</string>
+    <string name="facet_action_reset">复位</string>
+    <string name="facet_label_sources">书源</string>
+    <string name="facet_label_categories">分类</string>
+    <string name="facet_label_years">年份</string>
+    <string name="facet_hint_draft">每行一条：书id,来源,分类,年份(可空)</string>
+    <string name="facet_empty_draft">尚未载入结果条目；填入或载入示例后统计。</string>
+    <string name="facet_rule_legend">空白来源 / 分类与缺失年份归入「未知」桶；占比四舍五入到整。</string>
+    <string name="search_preview_label_stage">状态</string>
+    <string name="search_preview_label_mark">标记</string>
+    <string name="search_preview_label_reason">原因</string>
+    <string name="search_preview_label_stats">统计</string>
 </resources>

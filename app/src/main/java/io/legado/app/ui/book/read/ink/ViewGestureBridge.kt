@@ -1,6 +1,7 @@
 package io.legado.app.ui.book.read.ink
 
 import android.view.View
+import io.legado.app.help.SystemClockPort
 
 /**
  * 降级 fallback 通道（契约手势铁律第 4 条）：
@@ -32,6 +33,14 @@ class ViewGestureBridge(
     private var viewWidth: Float = 1f
     private var viewHeight: Float = 1f
 
+    /** 手势域六桥：边缘 / 边缘二样本 / 滑动 / 滑动二样本 / 点按 / 点按二样本，core 并行观测。 */
+    private val edgeBridge = GestureEdgeBridge()
+    private val edge2Bridge = GestureEdge2Bridge()
+    private val swipeBridge = GestureswipeBridge()
+    private val swipe2Bridge = Gestureswipe2Bridge()
+    private val tapBridge = GesturetapBridge()
+    private val tap2Bridge = Gesturetap2Bridge()
+
     /**
      * 触摸移动快照（纯逻辑入口）。
      *
@@ -47,16 +56,26 @@ class ViewGestureBridge(
         }
         viewWidth = width.coerceAtLeast(1f)
         viewHeight = height.coerceAtLeast(1f)
+        edgeBridge.probe(x, y)
+        swipeBridge.addPoint(x.toInt(), y.toInt(), SystemClockPort.nowMillis())
         return false
     }
 
     /** 单击路由入口（纯逻辑）：按给定坐标分区后交 [GestureRouter.onTap]。 */
     fun tap(x: Float = lastX, y: Float = lastY, width: Float = viewWidth, height: Float = viewHeight) {
+        val nowMs = SystemClockPort.nowMillis()
+        tapBridge.down(x.toInt(), y.toInt(), nowMs)
         GestureRouter.onTap(host, zoneOf(x, y, width, height), x, y)
     }
 
     /** 长按路由入口（纯逻辑）：交 [GestureRouter.onLongPress]；返回 true 表示长按已消费。 */
     fun longPress(x: Float = lastX, y: Float = lastY, width: Float = viewWidth, height: Float = viewHeight): Boolean {
+        val nowMs = SystemClockPort.nowMillis()
+        tap2Bridge.press(
+            x.toInt(), y.toInt(), nowMs,
+            x.toInt(), y.toInt(), nowMs,
+            0, 0, width.toInt(), height.toInt(),
+        )
         GestureRouter.onLongPress(host, zoneOf(x, y, width, height), x, y)
         return true
     }

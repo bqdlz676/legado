@@ -83,7 +83,13 @@ object SpeakQueueSplitter {
         val rawSentences = splitAtEnders(text)
         val chunks: MutableList<String> = mutableListOf<String>()
         for (sentence in rawSentences) {
-            splitAtCommas(sentence).forEach { clause ->
+            // 逗号类停顿只在句长超上限时作二级收口；未超上限的短句整体保留，不在逗号处断开。
+            val clauses = if (sentence.length > maxSentenceChars) {
+                splitAtCommas(sentence)
+            } else {
+                listOf(sentence)
+            }
+            clauses.forEach { clause ->
                 chunks += capacityCut(clause, maxSentenceChars)
             }
         }

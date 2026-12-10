@@ -185,7 +185,8 @@ class ChapterPrefetchHost {
             if (inflight.size < MAX_INFLIGHT) inflight.add(candidate) else queued.add(candidate)
         }
         for (candidate in twoHop) {
-            if (acceptCandidate(candidate)) queued.add(candidate)
+            if (!acceptCandidate(candidate)) continue
+            if (inflight.size < MAX_INFLIGHT) inflight.add(candidate) else queued.add(candidate)
         }
         // 初始排布不补派二跳；在飞槽空缺只在 Loaded / Failed 后由 pump 从队首补。
     }

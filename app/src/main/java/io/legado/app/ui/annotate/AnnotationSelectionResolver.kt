@@ -221,7 +221,7 @@ object AnnotationSelectionResolver {
             }
             return active.copy(selected = active.items.toSet())
         }
-        return active.copy(selected = setOf(active.items.first()))
+        return active.copy(selected = setOf(active.items.sorted().first()))
     }
 
     /** 反选：空全集拒绝；多选取全集差集；单选在差集非空时保留字典序首条，否则清空。 */
@@ -233,7 +233,7 @@ object AnnotationSelectionResolver {
                 "条目全集为空，反选无对象可翻转，不按空默认选集兜底",
             )
         }
-        val complement = active.items.filter { it !in active.selected }
+        val complement = active.items.sorted().filter { it !in active.selected }
         if (active.mode == AnnotationSelectionMode.MULTI) {
             if (complement.size > AnnotationSelectionLimits.MAX_SELECTION_SIZE) {
                 return reject(

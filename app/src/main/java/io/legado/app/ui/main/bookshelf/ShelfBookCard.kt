@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.help.config.AppConfig
 import io.legado.app.ui.components.ShelfParams
 import kotlinx.coroutines.delay
 
@@ -87,8 +88,9 @@ fun ShelfBookCard(
     )
 
     // —— 前倾：spring 带回弹；按下前倾 5°，松开回正 ——
+    val threeDDisabled = AppConfig.no3D
     val tiltY by animateFloatAsState(
-        targetValue = if (pressed) ShelfParams.CARD_TILT_DEGREES.toFloat() else 0f,
+        targetValue = if (threeDDisabled) 0f else if (pressed) ShelfParams.CARD_TILT_DEGREES.toFloat() else 0f,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioMediumBouncy,
             stiffness = Spring.StiffnessMedium,
@@ -96,7 +98,7 @@ fun ShelfBookCard(
         label = "shelf-card-tilt-y",
     )
     val tiltX by animateFloatAsState(
-        targetValue = if (pressed) -2f else parallax * 2f,
+        targetValue = if (threeDDisabled) 0f else if (pressed) -2f else parallax * 2f,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioMediumBouncy,
             stiffness = Spring.StiffnessMedium,
@@ -194,17 +196,17 @@ fun ShelfBookCard(
                     .clip(cardShape)
                     .background(ShelfTokens.bgSurface)
                     .drawPaperGrain(book.id.hashCode())
-                    .graphicsLayer(
-                        rotationY = tiltY,
-                        rotationX = tiltX,
-                        scaleX = scale * (1f + openProgress.value * 0.15f),
-                        scaleY = scale * (1f + openProgress.value * 0.15f),
-                        alpha = reveal.value * (1f - shatter.value),
+                    .graphicsLayer {
+                        rotationY = tiltY
+                        rotationX = tiltX
+                        scaleX = scale * (1f + openProgress.value * 0.15f)
+                        scaleY = scale * (1f + openProgress.value * 0.15f)
+                        alpha = reveal.value * (1f - shatter.value)
                         // Q441 视差 2D 位移：roll→dx、pitch→dy；与入场浮入位移叠加，不做 3D 旋转。
-                        translationX = parallaxState.translationX,
-                        translationY = (1f - reveal.value) * revealDy + parallaxState.translationY,
-                        cameraDistance = density.density * 12f,
-                    )
+                        translationX = parallaxState.translationX
+                        translationY = (1f - reveal.value) * revealDy + parallaxState.translationY
+                        if (!threeDDisabled) cameraDistance = density.density * 12f
+                    }
                     .pointerInput(book.id) {
                         detectTapGestures(
                             onPress = {

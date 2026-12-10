@@ -18,13 +18,17 @@ class PowderfineweightHost {
         if (batches.isEmpty()) {
             return RankResult(scheme = scheme, topK = emptyList(), allRanked = emptyList())
         }
-        val safeBatches = batches.map { normalize(it) }
-        val minutes = safeBatches.map { it.workMinutes }
+        val safeBatches = batches.map { batch ->
+            val validMinutes = batch.workMinutes.isFinite() && batch.workMinutes >= 0.0
+            val safe = normalize(batch)
+            safe to validMinutes
+        }
+        val minutes = safeBatches.map { it.first.workMinutes }
         val minMinutes = minutes.minOrNull() ?: 0.0
         val maxMinutes = minutes.maxOrNull() ?: 0.0
 
-        val scored = safeBatches.map { batch ->
-            val timeScore = timeScoreOf(batch.workMinutes, minMinutes, maxMinutes)
+        val scored = safeBatches.map { (batch, validMinutes) ->
+            val timeScore = if (validMinutes) timeScoreOf(batch.workMinutes, minMinutes, maxMinutes) else 0.0
             val qualContrib = scheme.qualWeight * batch.qualifiedRate
             val timeContrib = scheme.timeWeight * timeScore
             val score = qualContrib + timeContrib

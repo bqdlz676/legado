@@ -182,9 +182,10 @@ class WelcomeStepResolverTest {
 
     @Test
     fun `事件指向非当前步拒绝隔步操作`() {
+        // 隔步目标须取未完成步（步 0 已完成，重提按幂等吸收，不属隔步）；步 2 非当前步 1 且未完成。
         val state = WelcomeStepResolver.resolve(
             active(1, 3, completed = listOf(0)),
-            WelcomeStepEvent.Complete(0),
+            WelcomeStepEvent.Complete(2),
         )
 
         val rejected = rejectedOf(state)

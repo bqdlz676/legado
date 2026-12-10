@@ -49,7 +49,7 @@ class TranslayerHost {
             return last
         }
         if (source.isEmpty()) {
-            initialized = true
+            // 原文段清单为空：保持 Empty 态，不把空布局标记为已初始化。
             last = LayerReport(emptyLayout(), LayerMark.OK, "")
             return last
         }

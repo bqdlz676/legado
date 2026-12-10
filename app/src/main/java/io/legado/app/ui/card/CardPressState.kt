@@ -77,8 +77,14 @@ sealed class CardPressState {
 
     /**
      * 按压中：手指已落下、尚未抬起或超时长按；轨迹随 Move 事件更新当前坐标。
+     *
+     * @property lastTapAtMillis 进入本次按压前上一次被接受点击的时刻；供抬起时双击窗口比对，
+     * 0 表示没有可比对的上一次点击。
      */
-    data class Pressing(val track: PressTrack) : CardPressState()
+    data class Pressing(
+        val track: PressTrack,
+        val lastTapAtMillis: Long = 0L,
+    ) : CardPressState()
 
     /**
      * 长按触发：按住时长达到长按阈值；触发后不再判点击，抬起只收口回空闲。

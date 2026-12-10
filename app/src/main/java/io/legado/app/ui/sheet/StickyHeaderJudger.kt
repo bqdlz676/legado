@@ -49,11 +49,11 @@ class StickyHeaderJudger(
         if (frame.scrollOffsetPx < 0f) {
             return StickyHeaderDecision.Rejected(StickyHeaderRejectReason.SCROLL_OFFSET_NEGATIVE, phase)
         }
-        if (frame.scrollOffsetPx > geometry.contentHeightPx + StickyHeaderTokens.GEOMETRY_EPSILON) {
-            return StickyHeaderDecision.Rejected(StickyHeaderRejectReason.SCROLL_OFFSET_EXCEEDS_CONTENT, phase)
-        }
         if (geometry.contentHeightPx <= 0f) {
             return StickyHeaderDecision.Rejected(StickyHeaderRejectReason.EMPTY_CONTENT_WHEN_STUCK, phase)
+        }
+        if (frame.scrollOffsetPx > geometry.contentHeightPx + StickyHeaderTokens.GEOMETRY_EPSILON) {
+            return StickyHeaderDecision.Rejected(StickyHeaderRejectReason.SCROLL_OFFSET_EXCEEDS_CONTENT, phase)
         }
 
         val nextPhase = nextPhase(phase, frame)

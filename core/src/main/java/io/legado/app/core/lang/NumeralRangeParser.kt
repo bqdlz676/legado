@@ -70,7 +70,14 @@ object NumeralRangeParser {
         }
 
         val connectorIndexes = raw.mapIndexedNotNull { index, ch ->
-            CONNECTORS[ch]?.let { index to it }
+            when (ch) {
+                // 段首负号（紧跟另一连接符）不算连接符，交给端点负号判定。
+                '-' -> {
+                    val prev = raw.getOrNull(index - 1)
+                    if (prev != null && prev in CONNECTORS.keys) null else index to NumeralRangeConnector.HYPHEN
+                }
+                else -> CONNECTORS[ch]?.let { index to it }
+            }
         }
 
         if (connectorIndexes.isEmpty()) {

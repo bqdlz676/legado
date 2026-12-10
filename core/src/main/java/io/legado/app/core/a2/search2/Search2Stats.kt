@@ -63,11 +63,10 @@ class Search2StatsRecorder {
     fun record(result: SearchResult) {
         queryCount++
         hitDocCount += result.hitCount
-        if (result.hitCount == 0) {
-            emptyResultCount++
-        }
         if (result.verdict == Search2Verdict.Invalid) {
             invalidCount++
+        } else if (result.hitCount == 0) {
+            emptyResultCount++
         }
         totalScore += result.hits.sumOf { it.score }
     }

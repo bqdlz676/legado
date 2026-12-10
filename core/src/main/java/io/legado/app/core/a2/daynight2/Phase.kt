@@ -41,7 +41,8 @@ enum class Phase(val label: String, val kelvin: Int) {
             val boundary = normalized == 5.0 || normalized == 7.0 ||
                 normalized == 17.0 || normalized == 19.0
             val phase = when {
-                normalized < 7.0 && normalized >= 5.0 -> Phase.DAWN
+                normalized < 5.0 -> Phase.NIGHT
+                normalized < 7.0 -> Phase.DAWN
                 normalized < 17.0 -> Phase.DAY
                 normalized < 19.0 -> Phase.DUSK
                 else -> Phase.NIGHT

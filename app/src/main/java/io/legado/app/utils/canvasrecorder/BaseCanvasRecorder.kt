@@ -44,10 +44,10 @@ internal class CanvasRecorderState {
     private val invalidationVersion = AtomicLong()
 
     @Volatile
-    private var recordingVersion = Long.MIN_VALUE
+    private var recordingVersion = 0L
 
     @Volatile
-    private var renderedVersion = Long.MIN_VALUE
+    private var renderedVersion = 0L
 
     fun invalidate() {
         invalidationVersion.incrementAndGet()

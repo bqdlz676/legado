@@ -11,7 +11,9 @@ import io.legado.app.constant.PreferKey
 import io.legado.app.help.config.AppConfig
 import io.legado.app.ui.about.CrashLogsDialog
 import io.legado.app.ui.config.preview.A11yCheckPreviewSheet
+import io.legado.app.ui.config.preview.FacetPreviewSheet
 import io.legado.app.ui.config.preview.PermPlanPreviewSheet
+import io.legado.app.ui.config.preview.RecallPreviewSheet
 import io.legado.app.ui.config.settings.ListRow
 import io.legado.app.ui.config.settings.NumberPickerSheet
 import io.legado.app.ui.config.settings.NumberTarget
@@ -51,6 +53,9 @@ fun OtherSection(actions: SectionActions) {
     val a11yPreviewExit = rememberSheetExitController()
     var permPlanPreviewTarget by remember { mutableStateOf<PermPlanPreviewTarget?>(null) }
     val permPlanPreviewExit = rememberSheetExitController()
+    // 召回排序 / 分面统计两个搜索域预览面板槽位；各走同一份两段式离场控制器。
+    var previewTarget by remember { mutableStateOf<PreviewTarget?>(null) }
+    val previewExit = rememberSheetExitController()
 
     val languageEntries = context.resources.getStringArray(R.array.language).toList()
     val languageValues = context.resources.getStringArray(R.array.language_value).toList()
@@ -111,6 +116,18 @@ fun OtherSection(actions: SectionActions) {
                     if (permPlanPreviewExit.canOpen) {
                         permPlanPreviewTarget = PermPlanPreviewTarget.Plan
                         permPlanPreviewExit.open()
+                    }
+                },
+                ValueRow("召回排序对照") {
+                    if (previewExit.canOpen) {
+                        previewTarget = PreviewTarget.Recall
+                        previewExit.open()
+                    }
+                },
+                ValueRow("搜索分面统计") {
+                    if (previewExit.canOpen) {
+                        previewTarget = PreviewTarget.Facet
+                        previewExit.open()
                     }
                 },
                 ValueRow(stringRes(R.string.user_agent), summary = AppConfig.userAgent) {
@@ -288,6 +305,22 @@ fun OtherSection(actions: SectionActions) {
             }
         }
     }
+
+    previewTarget?.let {
+        SheetExitHost(previewExit, onFinished = { previewTarget = null }) {
+            when (previewTarget) {
+                PreviewTarget.Recall -> RecallPreviewSheet(
+                    visible = previewExit.visible,
+                    onDismiss = { previewExit.beginExit() },
+                )
+                PreviewTarget.Facet -> FacetPreviewSheet(
+                    visible = previewExit.visible,
+                    onDismiss = { previewExit.beginExit() },
+                )
+                else -> Unit
+            }
+        }
+    }
 }
 
 @Composable
@@ -306,3 +339,9 @@ private enum class A11yPreviewTarget { Check, }
 
 /** 权限计划面板槽位目标；仅 Plan 一个分支，与分派穷尽对应。 */
 private enum class PermPlanPreviewTarget { Plan, }
+
+/** 搜索域预览面板槽位目标；Recall / Facet 两分，与分派穷尽对应。 */
+private enum class PreviewTarget {
+    Recall,
+    Facet,
+}

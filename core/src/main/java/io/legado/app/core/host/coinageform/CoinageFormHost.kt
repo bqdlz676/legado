@@ -97,9 +97,11 @@ class CoinageFormHost(private val spec: CoinageFormSpec? = null) {
      * 阈值取传世圆钱常见区间；等值归属写死：0.12 归厚型，0.07 归常规。
      */
     private fun classifyProfile(thicknessRatio: Double): CoinageFormProfile {
+        // 等值归属边界加 1e-9 容差，避免 t/d 浮点误差把恰好落在阈值上的比值压到下一档。
+        val eps = 1.0e-9
         return when {
-            thicknessRatio >= CoinageFormProfile.THICK.upperRatio -> CoinageFormProfile.THICK
-            thicknessRatio >= CoinageFormProfile.REGULAR.upperRatio -> CoinageFormProfile.REGULAR
+            thicknessRatio + eps >= CoinageFormProfile.THICK.upperRatio -> CoinageFormProfile.THICK
+            thicknessRatio + eps >= CoinageFormProfile.REGULAR.upperRatio -> CoinageFormProfile.REGULAR
             else -> CoinageFormProfile.THIN
         }
     }

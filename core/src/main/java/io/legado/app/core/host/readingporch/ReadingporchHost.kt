@@ -125,9 +125,9 @@ class ReadingporchHost {
         spanKnown = true
 
         recomputeShade()
-        // 判据④：次维檐挑未上报时不据默认零值判眩雨；齐套后按 false→true 跃迁落账一次。
+        // 判据④：檐挑未设取下限 200 参与眩雨闸门判定；按 false→true 跃迁落账一次。
         val wasRainDrift = rainDrift
-        val rainDriftNow = overhangSet && isRainDrift()
+        val rainDriftNow = isRainDrift()
         rainDrift = rainDriftNow
         when {
             clamped -> {
@@ -146,9 +146,8 @@ class ReadingporchHost {
             }
             else -> lastMark = ReadingporchMark.PLAIN
         }
-        if (!idempotent) {
-            stats = stats.copy(successCount = stats.successCount + 1)
-        }
+        // 幂等早退不改状态，但合规事件仍计一次成功。
+        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }
@@ -195,9 +194,8 @@ class ReadingporchHost {
             }
             else -> lastMark = ReadingporchMark.PLAIN
         }
-        if (!idempotent) {
-            stats = stats.copy(successCount = stats.successCount + 1)
-        }
+        // 幂等早退不改状态，但合规事件仍计一次成功。
+        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }

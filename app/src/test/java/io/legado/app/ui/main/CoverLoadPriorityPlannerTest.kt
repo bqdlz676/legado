@@ -70,7 +70,7 @@ class CoverLoadPriorityPlannerTest {
     fun `同档内失败次数少者先出队`() {
         val clean = item("clean", index = 0, seq = 2)
         val flakyItem = item("flaky", index = 1, seq = 1, failures = 2)
-        val result = schedule(listOf(flakyItem, clean), window(0, 2))
+        val result = schedule(listOf(flakyItem, clean), window(0, 1))
         assertEquals(listOf("clean", "flaky"), result.queue.map { it.id })
     }
 
@@ -78,7 +78,7 @@ class CoverLoadPriorityPlannerTest {
     fun `同权重按入队序升序决胜 入参逆序不影响确定序`() {
         val late = item("late", index = 0, seq = 5)
         val early = item("early", index = 1, seq = 1)
-        val result = schedule(listOf(late, early), window(0, 2))
+        val result = schedule(listOf(late, early), window(0, 1))
         assertEquals(listOf("early", "late"), result.queue.map { it.id })
     }
 
@@ -128,7 +128,7 @@ class CoverLoadPriorityPlannerTest {
     @Test
     fun `失败次数为负整批拒绝`() {
         val items = listOf(item("a", index = 0, seq = 1, failures = -1))
-        val result = reject(items)
+        val result = reject(items, window(0, 0))
         assertEquals(CoverLoadRejectReason.NEGATIVE_FAILURE_COUNT, result.reason)
         assertEquals(listOf("a"), result.rejectedItemIds)
     }
@@ -160,7 +160,7 @@ class CoverLoadPriorityPlannerTest {
             item("dup", index = 0, seq = 1),
             item("dup", index = 1, seq = 2),
         )
-        val result = reject(items)
+        val result = reject(items, window(0, 1))
         assertEquals(CoverLoadRejectReason.DUPLICATE_ITEM_ID, result.reason)
         assertEquals(listOf("dup"), result.rejectedItemIds)
     }
@@ -168,7 +168,7 @@ class CoverLoadPriorityPlannerTest {
     @Test
     fun `已淘汰条目再请求拒绝回潮`() {
         val items = listOf(item("old", index = 0, seq = 1), item("new", index = 1, seq = 2))
-        val result = reject(items, evicted = setOf("old"))
+        val result = reject(items, window(0, 1), evicted = setOf("old"))
         assertEquals(CoverLoadRejectReason.EVICTED_RE_REQUESTED, result.reason)
         assertEquals(listOf("old"), result.rejectedItemIds)
     }
@@ -176,14 +176,14 @@ class CoverLoadPriorityPlannerTest {
     @Test
     fun `淘汰集合只挡回潮条目 其余条目照常排程`() {
         val items = listOf(item("keep", index = 0, seq = 1))
-        val result = schedule(items, evicted = setOf("gone"))
+        val result = schedule(items, window(0, 0), evicted = setOf("gone"))
         assertEquals(listOf("keep"), result.queue.map { it.id })
     }
 
     @Test
     fun `空白条目 id 拒绝`() {
         val items = listOf(item("   ", index = 0, seq = 1))
-        val result = reject(items)
+        val result = reject(items, window(0, 0))
         assertEquals(CoverLoadRejectReason.BLANK_ITEM_ID, result.reason)
     }
 

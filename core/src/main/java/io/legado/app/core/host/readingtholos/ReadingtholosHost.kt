@@ -57,6 +57,9 @@ class ReadingtholosHost {
     /** 钳制标记跨事件粘滞：任一维度越置位即保持，落定路径回读；Reset 才清。 */
     private var clampedSeen: Boolean = false
 
+    /** 上一次落定的幽闭标志；只在 false→true 跃迁累计幽闭计数。 */
+    private var confining: Boolean = false
+
     /** 事件入口。 */
     fun dispatch(event: TholosEvent): TholosState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -115,6 +118,7 @@ class ReadingtholosHost {
         columnsSet = false
         diameterSet = false
         clampedSeen = false
+        confining = false
         stage = TholosStage.Empty
         reason = null
         lastMark = TholosVerdict.PLAIN
@@ -131,11 +135,13 @@ class ReadingtholosHost {
             return
         }
         val confining = diameter < CONFINE_THRESHOLD
+        val wasConfining = this.confining
+        this.confining = confining
         val raw = columns.toFloat() / COL_MAX.toFloat() * COL_WEIGHT + diameter / DIA_MAX * DIA_WEIGHT
         val openness = min(1f, raw).coerceIn(0f, 1f)
         val degraded = clampedSeen || confining
         stats = stats.copy(
-            confiningCount = stats.confiningCount + if (confining) 1 else 0,
+            confiningCount = stats.confiningCount + if (confining && !wasConfining) 1 else 0,
             settleCount = stats.settleCount + 1,
         )
         stage = if (degraded) TholosStage.Degraded else TholosStage.Ready

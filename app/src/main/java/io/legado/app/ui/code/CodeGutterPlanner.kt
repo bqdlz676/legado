@@ -142,6 +142,20 @@ object CodeGutterPlanner {
                 )
             }
 
+            // 升序校验先于分组归并：用上一行（未被本行重置）的行号 / 折行序号比较，
+            // 避免新逻辑行分支把 prevLine 重置后再判，导致倒序行漏检。
+            if (prevLine != Int.MIN_VALUE &&
+                (row.logicalLine < prevLine ||
+                    (row.logicalLine == prevLine && row.wrapIndex < prevWrap))
+            ) {
+                return CodeGutterState.Rejected(
+                    reason = GutterRejectReason.ILLEGAL_WRAP_INDEX,
+                    detail = "视觉行未按（逻辑行号, 折行序号）稳定升序：" +
+                        "上一行 ($prevLine, $prevWrap)，本行 (${row.logicalLine}, ${row.wrapIndex})",
+                    offendingLine = row.logicalLine,
+                )
+            }
+
             if (row.logicalLine != prevLine) {
                 // 新逻辑行的第一条视觉行必须是首行；续行打头缺少首行归属。
                 if (row.isContinuation) {
@@ -167,16 +181,6 @@ object CodeGutterPlanner {
                 if (!row.isContinuation) headSeen = true
             }
 
-            if (row.logicalLine < prevLine ||
-                (row.logicalLine == prevLine && row.wrapIndex < prevWrap)
-            ) {
-                return CodeGutterState.Rejected(
-                    reason = GutterRejectReason.ILLEGAL_WRAP_INDEX,
-                    detail = "视觉行未按（逻辑行号, 折行序号）稳定升序：" +
-                        "上一行 ($prevLine, $prevWrap)，本行 (${row.logicalLine}, ${row.wrapIndex})",
-                    offendingLine = row.logicalLine,
-                )
-            }
             prevWrap = row.wrapIndex
         }
         return CodeGutterState.NoMarkers(

@@ -147,10 +147,11 @@ class EraSliderStore(
         observers.forEach { it(state) }
     }
 
-    /** 拖动落地：防抖窗口内只置拖动标记，不提交年份、不重建 marker 集合。 */
+    /** 拖动落地：防抖窗口内只置拖动标记，不提交年份、不重建 marker 集合；首条拖动无条件落地。 */
     private fun onDrag(year: Int): EraState {
         val now = clock()
-        if (!EraSliderDebounce.shouldDispatch(lastDispatchMs, now)) {
+        val firstDrag = lastDispatchMs == 0L
+        if (!firstDrag && !EraSliderDebounce.shouldDispatch(lastDispatchMs, now)) {
             return state.copy(dragging = true)
         }
         lastDispatchMs = now

@@ -109,8 +109,8 @@ object FontGlyphCoverageJudger {
         val bestCandidate = candidates[reports.indexOf(best)]
         val missingCodepoints = charset.filterNot { it in bestCandidate.coveredCodepoints }
 
-        // 达标口径：覆盖率 ≥ 门槛（双精度有理比较）；覆盖率恰等于门槛落达标，不落回退。
-        val satisfied = best.coveredCount.toDouble() / charset.size >= threshold.toDouble()
+        // 达标口径：覆盖率 ≥ 门槛（双精度有理比较，留 1e-9 容差吃浮点舍入）；覆盖率恰等于门槛落达标，不落回退。
+        val satisfied = best.coveredCount.toDouble() / charset.size + 1e-9 >= threshold.toDouble()
 
         return if (satisfied) {
             FontGlyphCoverageState.Satisfied(

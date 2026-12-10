@@ -171,3 +171,4 @@ class ShadowblankHost {
         )
         return state
     }
+}

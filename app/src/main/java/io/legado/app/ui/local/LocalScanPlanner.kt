@@ -46,6 +46,11 @@ object LocalScanPlanner {
             )
         }
 
+        // 入参清单本身为空 → 合法空态；条目被各闸全部剔除后仍落空计划，不回退空态。
+        if (entries.isEmpty()) {
+            return LocalScanResult.Empty(events.toList())
+        }
+
         val kept = mutableListOf<ScannedEntry>()
         val identityKeys = mutableSetOf<String>()
         val firstPathByKey = mutableMapOf<String, String>()
@@ -126,9 +131,13 @@ object LocalScanPlanner {
             events += LocalScanEvent.EntryKept(rawPath, entry.name, entry.isDir)
         }
 
-        // 候选为空 → 合法空态（不按拒绝处理）。
+        // 候选为空（条目全被剔除闸剪除）→ 空计划而非空态；剔除事件仍随计划回传。
         if (kept.isEmpty()) {
-            return LocalScanResult.Empty(events.toList())
+            return LocalScanResult.Planned(
+                entries = emptyList(),
+                prunedDirs = emptyList(),
+                events = events.toList(),
+            )
         }
 
         // 闸八：空目录剪枝；目录下无任何保留书籍文件即剪枝，前缀判定带分隔符防串扰。

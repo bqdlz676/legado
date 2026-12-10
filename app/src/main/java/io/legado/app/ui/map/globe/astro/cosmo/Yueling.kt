@@ -122,7 +122,7 @@ object Yueling {
         Yueling(
             monthName = "孟夏",
             solarTermStart = "立夏",
-            documentaryXiu = "日在毕，昏翼中，日婺女中",
+            documentaryXiu = "日在毕，昏翼中，旦婺女中",
             todayXiu = null,
             emperor = "炎帝",
             spirit = "祝融",

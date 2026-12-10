@@ -26,7 +26,7 @@ object LevelProbe {
         for (kw in frontBack) if (title.startsWith(kw)) return 0
 
         ordinalTitle.find(title)?.let { match ->
-            return when (match.group("unit")) {
+            return when (match.groups["unit"]?.value) {
                 "卷", "部" -> 1
                 "章", "回" -> 2
                 "节" -> 3

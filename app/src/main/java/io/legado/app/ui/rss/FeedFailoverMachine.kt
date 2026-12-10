@@ -158,6 +158,8 @@ object FeedFailoverMachine {
         maxFailureAttempts: Int,
     ): FeedFailoverState {
         val newTotal = totalFailuresOf(state) + 1
+        // 新事件未带说明时沿用前态说明，避免后续空说明把已记录的失败原因静默覆盖。
+        val carriedReason = reason ?: priorReasonOf(state)
         val currentIndex = currentIndexOf(state)
         val current = addresses.getOrNull(currentIndex)
             ?: return FeedFailoverState.AllFailed(
@@ -165,7 +167,7 @@ object FeedFailoverMachine {
                 reasonText = "状态携带的地址序号 $currentIndex 不在当前地址集内，进全部失败终态",
                 exhaustedAddressCount = addresses.size,
                 totalFailures = newTotal,
-                failureReason = reason,
+                failureReason = carriedReason,
             )
 
         if (newTotal >= maxFailureAttempts) {
@@ -174,7 +176,7 @@ object FeedFailoverMachine {
                 reasonText = "跨地址累计失败 $newTotal 次，达全局尝试上限 $maxFailureAttempts，进全部失败终态",
                 exhaustedAddressCount = currentIndex + 1,
                 totalFailures = newTotal,
-                failureReason = reason,
+                failureReason = carriedReason,
             )
         }
 
@@ -189,7 +191,7 @@ object FeedFailoverMachine {
                 failedAttempts = nextAttempts,
                 nextIntervalMs = backoffTiers[tierIndex],
                 totalFailures = newTotal,
-                failureReason = reason,
+                failureReason = carriedReason,
             )
         }
 
@@ -200,14 +202,14 @@ object FeedFailoverMachine {
                 reasonText = "地址集 ${addresses.size} 个候选地址全部失败，无备用地址可切",
                 exhaustedAddressCount = addresses.size,
                 totalFailures = newTotal,
-                failureReason = reason,
+                failureReason = carriedReason,
             )
         return FeedFailoverState.SwitchedBackup(
             backupIndex = backup.index,
             isPrimary = backup.isPrimary,
             reference = backup.reference,
             totalFailures = newTotal,
-            failureReason = reason,
+            failureReason = carriedReason,
         )
     }
 
@@ -223,5 +225,12 @@ object FeedFailoverMachine {
         is FeedFailoverState.WaitingRetry -> state.totalFailures
         is FeedFailoverState.SwitchedBackup -> state.totalFailures
         else -> 0
+    }
+
+    /** 前态已记录的失败说明：待重试 / 已切备用回带；终态 / 拒绝无前序说明。 */
+    private fun priorReasonOf(state: FeedFailoverState): String? = when (state) {
+        is FeedFailoverState.WaitingRetry -> state.failureReason
+        is FeedFailoverState.SwitchedBackup -> state.failureReason
+        else -> null
     }
 }

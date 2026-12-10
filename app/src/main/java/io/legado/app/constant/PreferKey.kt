@@ -158,6 +158,7 @@ object PreferKey {
     const val syncBookProgressPlus = "syncBookProgressPlus"
     const val cronet = "Cronet"
     const val antiAlias = "antiAlias"
+    const val no3D = "no3D"
     const val bitmapCacheSize = "bitmapCacheSize"
     const val imageRetainNum = "imageRetainNum"
     const val preDownloadNum = "preDownloadNum"
@@ -217,6 +218,8 @@ object PreferKey {
     const val lastSleepTimer = "lastSleepTimer"
     const val lastSleepChapter = "lastSleepChapter"
     const val noAnimScrollPage = "noAnimScrollPage"
+    // R14 墨水屏静态开关：关粒子（漂浮金粒 / 粒子物理）。
+    const val noParticle = "noParticle"
     const val webDavDeviceName = "webDavDeviceName"
     const val webDavBookAutoRestore = "webDavBookAutoRestore"
     const val webDavBackupKeepCount = "webDavBackupKeepCount"

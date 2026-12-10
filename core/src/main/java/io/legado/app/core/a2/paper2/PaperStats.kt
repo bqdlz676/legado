@@ -53,11 +53,11 @@ class PaperStatsRecorder {
         clipped += result.clipped.toLong()
     }
 
-    /** 上报一次老化判定：unknown/invalid 分别计数，有效老化度进均值。 */
+    /** 上报一次老化判定：unknown/invalid 分别计数，有效老化度进均值；unknown 与 invalid 都不进分母。 */
     fun recordAge(result: AgeResult) {
         if (result.unknown) unknown++
         if (result.invalid) invalid++
-        if (!result.invalid) {
+        if (!result.unknown && !result.invalid) {
             agingSum += result.aging
             agingCalls++
         }

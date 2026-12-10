@@ -50,8 +50,10 @@ object FontRegistry {
             .getOrDefault(emptyList())
             .toSet()
 
-        val assetName = role.candidateAssets.firstOrNull { candidate ->
-            available.any { it.equals(candidate, ignoreCase = true) }
+        // 候选与目录条目按忽略大小写匹配；命中后回采目录里的真实文件名，
+        // 避免扩展名大小写不一致时按候选名拼路径读不到字节。
+        val assetName = role.candidateAssets.firstNotNullOfOrNull { candidate ->
+            available.firstOrNull { it.equals(candidate, ignoreCase = true) }
         } ?: return FontLoadResult.MissingAsset(role)
 
         val assetPath = "${FontRole.ASSET_DIR}/$assetName"

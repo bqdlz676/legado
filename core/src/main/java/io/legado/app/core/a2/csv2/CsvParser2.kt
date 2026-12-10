@@ -107,7 +107,7 @@ object CsvParser2 {
         if (inQuote) unterminated = true
 
         // 末尾换行产生的空记录剔除；其余空字段保留。
-        if (rawRecords.size > 1 && rawRecords.last().size == 1 && rawRecords.last().first().isEmpty()) {
+        if (rawRecords.size > 1 && rawRecords.last().size == 1 && rawRecords.last()[0].first.isEmpty()) {
             rawRecords.removeAt(rawRecords.size - 1)
         }
 

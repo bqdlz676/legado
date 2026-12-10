@@ -69,15 +69,21 @@ object PoleBreakBlankHost {
      */
     fun resolve(input: PoleBreakBlankInput): PoleBreakBlankResult {
         val kind = classify(input)
-        val fallbackLength = clamp(
-            input.lengthM, PoleBreakBlankResult.LENGTH_MIN, PoleBreakBlankResult.LENGTH_MAX, PoleBreakBlankResult.DEFAULT_LENGTH,
-        )
-        val fallbackWidth = clamp(
-            input.widthM, PoleBreakBlankResult.WIDTH_MIN, PoleBreakBlankResult.WIDTH_MAX, PoleBreakBlankResult.DEFAULT_WIDTH,
-        )
-        val fallbackDiameter = clamp(
-            input.diameterCm, PoleBreakBlankResult.DIAMETER_MIN, PoleBreakBlankResult.DIAMETER_MAX, PoleBreakBlankResult.DEFAULT_DIAMETER,
-        )
+        val fallbackLength = when {
+            kind == BlankKind.NEGATIVE_LENGTH || kind == BlankKind.ALL_NAN -> PoleBreakBlankResult.DEFAULT_LENGTH
+            kind == BlankKind.EMPTY_HULL && input.lengthM == 0.0 -> PoleBreakBlankResult.DEFAULT_LENGTH
+            else -> clamp(input.lengthM, PoleBreakBlankResult.LENGTH_MIN, PoleBreakBlankResult.LENGTH_MAX, PoleBreakBlankResult.DEFAULT_LENGTH)
+        }
+        val fallbackWidth = when {
+            kind == BlankKind.ALL_NAN -> PoleBreakBlankResult.DEFAULT_WIDTH
+            kind == BlankKind.EMPTY_HULL && input.widthM == 0.0 -> PoleBreakBlankResult.DEFAULT_WIDTH
+            else -> clamp(input.widthM, PoleBreakBlankResult.WIDTH_MIN, PoleBreakBlankResult.WIDTH_MAX, PoleBreakBlankResult.DEFAULT_WIDTH)
+        }
+        val fallbackDiameter = when {
+            kind == BlankKind.ALL_NAN -> PoleBreakBlankResult.DEFAULT_DIAMETER
+            kind == BlankKind.ZERO_DIAMETER -> PoleBreakBlankResult.DEFAULT_DIAMETER
+            else -> clamp(input.diameterCm, PoleBreakBlankResult.DIAMETER_MIN, PoleBreakBlankResult.DIAMETER_MAX, PoleBreakBlankResult.DEFAULT_DIAMETER)
+        }
         return PoleBreakBlankResult(
             kind = kind,
             recovered = kind != BlankKind.NORMAL,

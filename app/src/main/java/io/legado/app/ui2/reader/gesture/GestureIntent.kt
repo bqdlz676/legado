@@ -1,5 +1,7 @@
 package io.legado.app.ui2.reader.gesture
 
+import io.legado.app.help.SystemClockPort
+
 /**
  * 阅读页手势意图：点按 / 滑动经 [GestureIntent.from] 裁决后的纯结果，渲染层不回读指针状态。
  *
@@ -31,6 +33,9 @@ sealed interface GestureIntent {
 
     companion object {
 
+        /** 九宫分区接线桥：裁决路径并行回灌 core 观测，app 三带结论仍由本表产出。 */
+        private val tapZoneBridge = TapZoneBridge()
+
         /**
          * 手势 → 意图全组合裁决表（[tapZoneEnabled] 为 false 时一切归 [None]）：
          *
@@ -50,6 +55,13 @@ sealed interface GestureIntent {
             tapZoneEnabled: Boolean,
         ): GestureIntent {
             if (!tapZoneEnabled) return None
+            val zoneX = when (tap) {
+                TapZone.Left -> 0.2f
+                TapZone.Center -> 0.5f
+                TapZone.Right -> 0.8f
+                TapZone.None -> 0.5f
+            }
+            tapZoneBridge.tap(zoneX, 0.5f, 1f, 1f, SystemClockPort.nowMillis())
             return when (swipe) {
                 SwipeAxis.None -> when (tap) {
                     TapZone.Left -> PrevPage

@@ -124,13 +124,15 @@ class ImageZoomAnchorResolverTest {
     }
 
     @Test
-    fun `target scale beyond max is clamped and flagged`() {
-        // 当前倍率 1.5，步长 2.0 → 目标 3.0，超上限 2.5，夹取到 2.5。
+    fun `double tap when already zoomed falls back to fit frame`() {
+        // 已缩放态（scale 1.5 > BASE）双击按既定语义回退适配帧；继续放大至上限属另立规格口径。
         val state = resolver.doubleTap(zoomedState(frame(scale = 1.5)), tapX = 200.0, tapY = 150.0)
 
-        val ok = state as ImageZoomAnchorState.ZoomedAtAnchor
-        assertTrue(ok.clampedScale)
-        assertEquals(ImageZoomAnchorLimits.MAX_SCALE, ok.frame.scale, EPS)
+        val ok = state as ImageZoomAnchorState.FallbackToFit
+        assertFalse(ok.resetTranslation)
+        assertEquals(0.5, ok.frame.scale, EPS)
+        assertEquals(0.0, ok.frame.offsetX, EPS)
+        assertEquals(0.0, ok.frame.offsetY, EPS)
     }
 
     @Test

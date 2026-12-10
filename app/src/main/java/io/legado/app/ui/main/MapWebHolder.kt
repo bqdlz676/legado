@@ -3,6 +3,7 @@ package io.legado.app.ui.main
 import android.annotation.SuppressLint
 import android.view.ViewGroup
 import android.webkit.WebView
+import io.legado.app.ui.components.ComponentPalette
 
 /**
  * 半屏 Sheet 里的地图 WebView 单例。
@@ -25,7 +26,7 @@ object MapWebHolder {
                 it.settings.allowFileAccess = true
                 it.settings.useWideViewPort = true
                 it.settings.loadWithOverviewMode = true
-                it.setBackgroundColor(0xFFF7F1E6.toInt())
+                it.setBackgroundColor(ComponentPalette.BG_PAGE.toInt())
                 web = it
             }
             (w.parent as? ViewGroup)?.removeView(w)

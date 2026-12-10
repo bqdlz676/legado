@@ -143,8 +143,8 @@ class SpinecurveHost {
     }
 
     private fun refreshStage(): SpinecurveStage = when {
-        bookCount == 0 -> SpinecurveStage.Empty
         hasInvalid -> SpinecurveStage.Failed
+        bookCount == 0 -> SpinecurveStage.Empty
         clamped -> SpinecurveStage.Degraded
         else -> SpinecurveStage.Ready
     }

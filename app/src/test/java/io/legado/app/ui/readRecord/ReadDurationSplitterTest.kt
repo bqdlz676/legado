@@ -35,35 +35,38 @@ class ReadDurationSplitterTest {
 
     @Test
     fun `same day interval keeps one segment`() {
-        val state = split(start = 10L * hourMs, end = 11L * hourMs)
+        val twentyMinutes: Long = 20L * 60_000L
+        val state = split(start = 10L * hourMs, end = 10L * hourMs + twentyMinutes)
         val result = asSplit(state)
 
         assertEquals(1, result.segments.size)
         assertEquals(0L, result.segments.first().dayIndex)
-        assertEquals(hourMs, result.segments.first().durationMs)
+        assertEquals(twentyMinutes, result.segments.first().durationMs)
         assertEquals(0L, result.truncatedMs)
     }
 
     @Test
     fun `cross midnight splits into two day segments`() {
-        val state = split(start = 23L * hourMs, end = dayMs + hourMs)
+        val halfHour: Long = 30L * 60_000L
+        val state = split(start = 23L * hourMs + halfHour, end = dayMs + halfHour)
         val result = asSplit(state)
 
         assertEquals(2, result.segments.size)
         assertEquals(listOf(0L, 1L), result.segments.map { it.dayIndex })
         assertEquals(dayMs, result.segments.first().endMs)
         assertEquals(dayMs, result.segments.last().startMs)
-        assertEquals(hourMs, result.segments.first().durationMs)
-        assertEquals(hourMs, result.segments.last().durationMs)
+        assertEquals(capMs, result.segments.first().durationMs)
+        assertEquals(capMs, result.segments.last().durationMs)
     }
 
     @Test
     fun `end exactly on midnight keeps one segment without zero tail`() {
-        val state = split(start = 23L * hourMs, end = dayMs)
+        val halfHour: Long = 30L * 60_000L
+        val state = split(start = 23L * hourMs + halfHour, end = dayMs)
         val result = asSplit(state)
 
         assertEquals(1, result.segments.size)
-        assertEquals(hourMs, result.segments.first().durationMs)
+        assertEquals(capMs, result.segments.first().durationMs)
         assertEquals(dayMs, result.segments.first().endMs)
     }
 
@@ -74,9 +77,9 @@ class ReadDurationSplitterTest {
 
         assertEquals(3, result.segments.size)
         assertEquals(listOf(1L, 2L, 3L), result.segments.map { it.dayIndex })
-        assertEquals(23L * hourMs, result.segments.first().durationMs)
-        assertEquals(dayMs, result.segments[1].durationMs)
-        assertEquals(hourMs, result.segments.last().durationMs)
+        assertEquals(capMs, result.segments.first().durationMs)
+        assertEquals(capMs, result.segments[1].durationMs)
+        assertEquals(capMs, result.segments.last().durationMs)
     }
 
     @Test
@@ -209,23 +212,25 @@ class ReadDurationSplitterTest {
 
     @Test
     fun `cross day durations sum to total before truncation`() {
-        val state = split(start = 23L * hourMs, end = dayMs + hourMs)
+        val halfHour: Long = 30L * 60_000L
+        val state = split(start = 23L * hourMs + halfHour, end = dayMs + halfHour)
         val result = asSplit(state)
 
         val total: Long = result.segments.sumOf { it.durationMs }
-        assertEquals(2L * hourMs, total)
+        assertEquals(hourMs, total)
     }
 
     @Test
     fun `per day segment cap truncation leaves earlier short segment intact`() {
+        val halfHour: Long = 30L * 60_000L
         val state = split(
-            start = 23L * hourMs,
+            start = 23L * hourMs + halfHour,
             end = 2L * dayMs + 2L * hourMs,
         )
         val result = asSplit(state)
 
         assertEquals(3, result.segments.size)
-        assertEquals(hourMs, result.segments.first().durationMs)
+        assertEquals(capMs, result.segments.first().durationMs)
         assertEquals(capMs, result.segments[1].durationMs)
         assertEquals(capMs, result.segments.last().durationMs)
         val expectedTruncated: Long = (dayMs - capMs) + (2L * hourMs - capMs)

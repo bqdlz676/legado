@@ -71,7 +71,6 @@ class FoldgeoHost {
 
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: FoldgeoEvent): GeoResult {
-        stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
             is FoldgeoEvent.SetPage -> onSetPage(event.w, event.h, event.nowMs)
             is FoldgeoEvent.SetSide -> onSetSide(event.side, event.nowMs)
@@ -80,6 +79,7 @@ class FoldgeoHost {
     }
 
     private fun onSetPage(w: Int, h: Int, nowMs: Long): GeoResult {
+        stats = stats.copy(eventTotal = stats.eventTotal + 1)
         if (stage == FoldgeoStage.Failed) {
             return reject()
         }
@@ -111,6 +111,7 @@ class FoldgeoHost {
     }
 
     private fun onSetSide(rawSide: Int, nowMs: Long): GeoResult {
+        stats = stats.copy(eventTotal = stats.eventTotal + 1)
         if (stage == FoldgeoStage.Failed) {
             return reject()
         }

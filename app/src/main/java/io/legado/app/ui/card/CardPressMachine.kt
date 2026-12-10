@@ -36,7 +36,7 @@ object CardPressMachine {
         return current
     }
 
-    /** 按下主流程：校验 → 在途按压乱序不改写 → 落按压中。 */
+    /** 按下主流程：校验 → 在途按压乱序不改写 → 落按压中，并继承上次点击时刻作双击基准。 */
     private fun onDown(state: CardPressState, event: CardPressEvent.PressDown): CardPressState {
         validate(event.point, event.now, state)?.let { return it }
         val base = unwrap(state)
@@ -46,6 +46,7 @@ object CardPressMachine {
             is CardPressState.SlipCancelled -> state
             else -> CardPressState.Pressing(
                 track = PressTrack(pressedAtMillis = event.now, origin = event.point, current = event.point),
+                lastTapAtMillis = lastTapAtMillis(state),
             )
         }
     }
@@ -81,7 +82,7 @@ object CardPressMachine {
                 if (track.movedDistance > CardPressState.SLIP_TOLERANCE_PX) {
                     return CardPressState.SlipCancelled(track = track, movedDistance = track.movedDistance)
                 }
-                val lastTapAt = lastTapAtMillis(state)
+                val lastTapAt = base.lastTapAtMillis
                 val isDoubleTap = lastTapAt > 0 &&
                     event.now - lastTapAt < CardPressState.DOUBLE_TAP_WINDOW_MILLIS
                 CardPressState.TapCompleted(
@@ -138,6 +139,7 @@ object CardPressMachine {
      */
     private fun lastTapAtMillis(state: CardPressState): Long = when (state) {
         is CardPressState.Idle -> state.lastTapAtMillis
+        is CardPressState.Pressing -> state.lastTapAtMillis
         is CardPressState.TapCompleted -> if (state.isDoubleTap) 0L else state.completedAtMillis
         is CardPressState.Rejected -> lastTapAtMillis(state.stateBefore)
         else -> 0L

@@ -39,12 +39,11 @@ class LangAliasResolverTest {
     // ---------- 短别名归一 ----------
 
     @Test
-    fun `js alias resolves to js canonical`() {
-        val hit = asAlias(LangAliasResolver.resolve("js"))
+    fun `js canonical identifier lands in normalized state`() {
+        val norm = asNormalized(LangAliasResolver.resolve("js"))
 
-        assertEquals("js", hit.canonical)
-        assertEquals("js", hit.raw)
-        assertTrue(hit.highlightable)
+        assertEquals("js", norm.canonical)
+        assertTrue(norm.highlightable)
     }
 
     @Test
@@ -99,9 +98,10 @@ class LangAliasResolverTest {
 
     @Test
     fun `mixed case identifier folds to canonical case insensitively`() {
+        // JavaScript 经别名表换算到 js → AliasHit；KOTLIN / PyThOn 折叠后即规范名 → Normalized。
         assertEquals("js", asAlias(LangAliasResolver.resolve("JavaScript")).canonical)
-        assertEquals("kotlin", asAlias(LangAliasResolver.resolve("KOTLIN")).canonical)
-        assertEquals("python", asAlias(LangAliasResolver.resolve("PyThOn")).canonical)
+        assertEquals("kotlin", asNormalized(LangAliasResolver.resolve("KOTLIN")).canonical)
+        assertEquals("python", asNormalized(LangAliasResolver.resolve("PyThOn")).canonical)
     }
 
     @Test
@@ -228,7 +228,7 @@ class LangAliasResolverTest {
         val states = LangAliasResolver.resolveAll(listOf("js", "js", "JS"))
 
         assertEquals(3, states.size)
-        assertTrue(states.all { it is LangAliasState.AliasHit && it.canonical == "js" })
+        assertTrue(states.all { it is LangAliasState.Normalized && it.canonical == "js" })
     }
 
     // ---------- 状态机事件 ----------

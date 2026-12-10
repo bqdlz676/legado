@@ -51,6 +51,10 @@ class AudiochapterHost {
     }
 
     private fun onSplit(totalMs: Long, count: Int): ChapterState {
+        // Failed 一旦落定不被常规事件覆盖：保留既有切片、原因与提示。
+        if (stage == ChapterStage.Failed) {
+            return state
+        }
         if (totalMs < 0L || count <= 0) {
             stats = stats.copy(invalidCount = stats.invalidCount + 1)
             lastMark = ChapterMark.INVALID

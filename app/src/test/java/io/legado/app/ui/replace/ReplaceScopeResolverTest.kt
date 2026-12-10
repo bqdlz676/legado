@@ -138,7 +138,8 @@ class ReplaceScopeResolverTest {
 
         val rejected = state as ReplaceScopeState.Rejected
         assertEquals(ScopeRejectReason.DUPLICATE_MEMBER, rejected.reason)
-        assertEquals(listOf("甲", "乙"), rejected.duplicates)
+        // 排序口径按主控代拍板取 Unicode 码位序：乙 U+4E59 < 甲 U+7532。
+        assertEquals(listOf("乙", "甲"), rejected.duplicates)
         assertFalse(ReplaceScopeResolver.applies(state, target(bookListNames = listOf("甲"))))
     }
 
@@ -225,7 +226,8 @@ class ReplaceScopeResolverTest {
         val state = resolve(model(ScopeType.CATEGORY, "丙", "甲", "乙"))
 
         val active = state as ReplaceScopeState.Active
-        assertEquals(listOf("甲", "乙", "丙"), active.members)
+        // Unicode 码位序：丙 U+4E19 < 乙 U+4E59 < 甲 U+7532。
+        assertEquals(listOf("丙", "乙", "甲"), active.members)
     }
 
     @Test

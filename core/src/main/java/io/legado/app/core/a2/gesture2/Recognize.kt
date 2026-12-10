@@ -103,9 +103,12 @@ class DoubleTapTracker {
             lastTapMs = null
             GestureType.DOUBLE_TAP
         } else {
-            lastTapMs = nowMs
-            lastX = x
-            lastY = y
+            // 无历史点击时才把本次记为上一次；落在间隔窗外的点击不刷新旧落点，避免与陈旧点误合成。
+            if (prevMs == null) {
+                lastTapMs = nowMs
+                lastX = x
+                lastY = y
+            }
             GestureType.TAP
         }
     }

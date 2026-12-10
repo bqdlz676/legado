@@ -227,10 +227,9 @@ class AssociationFilterPlannerTest {
         assertEquals(0, hit.hiddenCount)
         assertFalse(hit.hiddenAll)
 
-        val miss = computed(compute(listOf(node("s2", "配角")), selection("主角")))
-        assertTrue(miss.visibleNodeIds.isEmpty())
-        assertEquals(1, miss.hiddenCount)
-        assertTrue(miss.hiddenAll)
+        // 勾选到节点清单里不存在的类型键，按未知类型键拒绝（不静默退成全隐命中态）。
+        val miss = rejected(compute(listOf(node("s2", "配角")), selection("主角")))
+        assertEquals(AssociationFilterRejectReason.UNKNOWN_TYPE_KEY, miss.reason)
     }
 
     @Test

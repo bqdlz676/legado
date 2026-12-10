@@ -141,9 +141,8 @@ class ReadingapseHost {
             }
             else -> lastMark = ReadingapseMark.PLAIN
         }
-        if (!idempotent) {
-            stats = stats.copy(successCount = stats.successCount + 1)
-        }
+        // 幂等早退不改状态，但合规事件仍计一次成功。
+        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }
@@ -186,9 +185,8 @@ class ReadingapseHost {
             }
             else -> lastMark = ReadingapseMark.PLAIN
         }
-        if (!idempotent) {
-            stats = stats.copy(successCount = stats.successCount + 1)
-        }
+        // 幂等早退不改状态，但合规事件仍计一次成功。
+        stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
     }

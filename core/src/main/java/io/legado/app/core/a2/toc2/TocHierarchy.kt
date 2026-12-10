@@ -1,6 +1,5 @@
 package io.legado.app.core.a2.toc2
 
-import kotlin.math.maxOf
 
 /**
  * 目录树层级内核：卷 / 章 / 节层级推断、缩进与标题正则判定、平铺 ↔ 树互转、层级跳变修补。

@@ -112,11 +112,12 @@ object RssGroupFolder {
         if (reject != null) return reject
         val memory = memoryOf(state)
         if (key in memory.collapsed) {
+            // 重复拒收幂等：拒态的 previous 继续回退到上一帧可信快照，不把上一层拒态壳再包一层。
             return RssGroupFoldState.Rejected(
                 reason = RssFoldRejectReason.REPEATED_COLLAPSE,
                 groupKey = key,
                 detail = "组键「$key」已处于折叠态，拒绝重复折叠请求",
-                previous = state,
+                previous = (state as? RssGroupFoldState.Rejected)?.previous ?: state,
             )
         }
         return derive(memory.known, memory.collapsed + key)

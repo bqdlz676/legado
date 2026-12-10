@@ -44,7 +44,9 @@ data class MarxTimelineVisualPlan(
         /** 纯函数：宿主状态 → 渲染决策；不做 IO、不改写入参。 */
         fun plan(state: MarxState): MarxTimelineVisualPlan {
             val warningBadge = state.phase == TimelinePhase.FAILURE || state.warnings.isNotEmpty()
-            val warningText = state.error ?: state.warnings.firstOrNull()
+            val rawWarningText = state.error ?: state.warnings.firstOrNull()
+            // 角标可见但既无错误也无告警条目时，回落固定文案「解析告警」，不抛 null。
+            val warningText = if (warningBadge && rawWarningText == null) "解析告警" else rawWarningText
             return MarxTimelineVisualPlan(
                 phase = state.phase,
                 emptyHint = EMPTY_HINT,

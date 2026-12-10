@@ -36,21 +36,17 @@ class MoldpressHost {
             return MoldpressModel.fallback(itemId, CODE_NONFINITE, "品相得分非有限值，无法折算")
         }
 
-        // 只数与品相分别校验；错误码取首个出错维度，派生量在非法时不留半算结果。
-        val pieceCode = if (pieceCount < 0) CODE_PIECE_NEG else CODE_OK
+        // 只数为负：兜底留零，不留半算结果。
+        if (pieceCount < 0) {
+            return MoldpressModel.fallback(itemId, CODE_PIECE_NEG, explain(CODE_PIECE_NEG))
+        }
+
+        // 品相越界：裁剪到 0..100 后仍按百分制折算，错误码标注 CODE_QUALITY_OUT，裁剪值照常回读。
         val clippedQuality = clipQuality(qualityScore)
         val qualityCode = if (qualityScore < 0.0 || qualityScore > QUALITY_MAX) {
             CODE_QUALITY_OUT
         } else {
             CODE_OK
-        }
-        val firstBad = when {
-            pieceCode != CODE_OK -> pieceCode
-            qualityCode != CODE_OK -> qualityCode
-            else -> CODE_OK
-        }
-        if (firstBad != CODE_OK) {
-            return MoldpressModel.fallback(itemId, firstBad, explain(firstBad))
         }
 
         // 归一：只数封顶到 PIECE_CAP，品相按百分制；两段都压到 0..1 才可加权。
@@ -78,8 +74,8 @@ class MoldpressHost {
             composite = composite,
             pieceShare = pieceShare,
             qualityShare = qualityShare,
-            code = CODE_OK,
-            note = "ok"
+            code = qualityCode,
+            note = if (qualityCode == CODE_QUALITY_OUT) explain(qualityCode) else "ok"
         )
     }
 

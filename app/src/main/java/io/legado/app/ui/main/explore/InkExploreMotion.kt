@@ -16,6 +16,7 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import io.legado.app.core.host.explorefade.ExplorefadeHost
+import io.legado.app.help.config.AppConfig
 
 /**
  * 落文 · 发现页动效件
@@ -108,8 +109,9 @@ fun Modifier.tiltLayer(
     interaction: InkCardInteraction,
     baseTilt: Float = 2.5f
 ): Modifier = composed {
+    val threeDDisabled = AppConfig.no3D
     val rotationY by animateFloatAsState(
-        targetValue = if (interaction.pressed) baseTilt + 4.5f else baseTilt,
+        targetValue = if (threeDDisabled) 0f else if (interaction.pressed) baseTilt + 4.5f else baseTilt,
         animationSpec = tween(
             durationMillis = if (interaction.pressed) InkExploreTokens.MicroMs.toInt()
             else InkExploreTokens.CardMs.toInt(),
@@ -130,7 +132,7 @@ fun Modifier.tiltLayer(
         this.rotationY = rotationY
         scaleX = scale
         scaleY = scale
-        cameraDistance = 12 * density
+        if (!threeDDisabled) cameraDistance = 12 * density
     }
 }
 

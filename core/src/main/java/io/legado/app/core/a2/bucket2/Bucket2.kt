@@ -97,7 +97,8 @@ object Bucket2 {
         }
         var effBins = if (invalid) FALLBACK_BINS else bins
         var clamped = false
-        if (effBins > n) {
+        // 非法兜底档位不向样本量夹回；仅常规超箱数才夹到样本量并标 CLAMPED。
+        if (!invalid && effBins > n) {
             effBins = n
             clamped = true
         }

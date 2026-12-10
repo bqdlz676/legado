@@ -145,7 +145,10 @@ class ReadingcryptoporticusHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingcryptoporticusMark.CLAMPED
             }
-            damp -> lastMark = ReadingcryptoporticusMark.DAMP
+            damp -> {
+                degraded = true
+                lastMark = ReadingcryptoporticusMark.DAMP
+            }
             else -> lastMark = ReadingcryptoporticusMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -173,6 +176,7 @@ class ReadingcryptoporticusHost {
         val clamped = n < SKY_MIN || n > SKY_MAX
         skylights = n.coerceIn(SKY_MIN, SKY_MAX)
         rawSkylights = n
+        skylightsKnown = true
 
         recomputeCoolness()
         damp = skylights < DAMP_GATE

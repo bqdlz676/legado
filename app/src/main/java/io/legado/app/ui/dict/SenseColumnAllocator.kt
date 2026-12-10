@@ -88,22 +88,23 @@ object SenseColumnAllocator {
             )
         }
 
-        // 闸五：最小栏高为负或大于可用高度。单栏最低高度放不进可用空间。
-        if (minColumnHeight < 0 || minColumnHeight > availableHeight) {
-            return reject(
-                kind = SenseColumnRejectKind.MIN_HEIGHT_EXCEEDS_AVAILABLE,
-                reason = "最小栏高 $minColumnHeight 超出可用高度 $availableHeight",
-                supplied = minColumnHeight,
-            )
-        }
-
         // 单栏容量：一栏至多容纳的条数（向下取整）；容量 < 1 即单条就超高。
+        // 先于最小栏高闸：单条估高本身超可用高度时，主缺陷是单条超高，落 COLUMN_HEIGHT_NEGATIVE。
         val capacityPerColumn = availableHeight / perItemHeight
         if (capacityPerColumn < 1) {
             return reject(
                 kind = SenseColumnRejectKind.COLUMN_HEIGHT_NEGATIVE,
                 reason = "单条估高 $perItemHeight 超可用高度 $availableHeight：单条即超高，收缩无栏可落",
                 supplied = perItemHeight,
+            )
+        }
+
+        // 闸五：最小栏高为负或大于可用高度。单栏最低高度放不进可用空间。
+        if (minColumnHeight < 0 || minColumnHeight > availableHeight) {
+            return reject(
+                kind = SenseColumnRejectKind.MIN_HEIGHT_EXCEEDS_AVAILABLE,
+                reason = "最小栏高 $minColumnHeight 超出可用高度 $availableHeight",
+                supplied = minColumnHeight,
             )
         }
 

@@ -150,6 +150,8 @@ enum class EventAction(val jsonLabel: String) {
             "strengthchange" to STRENGTH_CHANGE,
             "break" to ROUT,
             "flee" to ROUT,
+            // 旧素材把攻城器械动作记作 "siege"，与主标签 siegeEngine 同义，兼容已落库旧战役数据。
+            "siege" to SIEGE_ENGINE,
         )
 
         /** 数据资产字符串 → 动作；未知值返回 null，由解析层记 warning 跳过。 */

@@ -5,8 +5,10 @@ import androidx.lifecycle.viewModelScope
 import io.legado.app.base.BaseViewModel
 import io.legado.app.constant.AppLog
 import io.legado.app.data.appDb
+import io.legado.app.core.host.searchblank.BlankScenario
 import io.legado.app.data.entities.SearchBook
 import io.legado.app.data.entities.SearchKeyword
+import io.legado.app.help.SystemClockPort
 import io.legado.app.help.config.AppConfig
 import io.legado.app.model.webBook.SearchModel
 import io.legado.app.ui.book.search.SearchScope
@@ -55,6 +57,13 @@ class InkSearchViewModel(application: Application) : BaseViewModel(application) 
     /** 翻页编排：闸门 / 去抖账 / 调用决策的纯 JVM 协作者，与单测共用同一实现。 */
     private val pagingOrchestrator = SearchPagingOrchestrator(commandGate)
 
+    /** 搜索域五桥：输入 / 结果 / 建议 / 提示 / 空态，事件单向回灌 core 观测，不替换归约器口径。 */
+    private val inputBridge = SearchInputBridge(SystemClockPort)
+    private val resultBridge = SearchResultBridge()
+    private val suggestBridge = SearchSuggestBridge()
+    private val hintBridge = SearchHintBridge()
+    private val blankBridge = SearchBlankBridge(SystemClockPort)
+
     /**
      * 入口接线：Intent 透传的初始关键词 / 搜索范围在此落位；重复进入（onNewIntent 语义）
      * 只更新范围与初始词，不重建模型。
@@ -98,6 +107,19 @@ class InkSearchViewModel(application: Application) : BaseViewModel(application) 
     // ─────────────────────────── 事件入口 ───────────────────────────
 
     fun dispatch(intent: SearchIntent) {
+        when (intent) {
+            is SearchIntent.QueryChange -> {
+                inputBridge.type(intent.text, composing = false)
+                suggestBridge.input(intent.text)
+                hintBridge.input(intent.text)
+            }
+            is SearchIntent.ResultsReady -> {
+                resultBridge.dataReady(intent.results, emptyMap())
+                if (intent.results.isEmpty()) blankBridge.report(BlankScenario.NoResult)
+            }
+            SearchIntent.Offline -> blankBridge.report(BlankScenario.Offline)
+            else -> Unit
+        }
         _uiState.update { SearchReducer.reduce(it, intent) }
     }
 

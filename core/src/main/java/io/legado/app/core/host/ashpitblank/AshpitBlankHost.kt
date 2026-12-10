@@ -97,8 +97,9 @@ class AshpitBlankHost {
             spec.chargeTons,
             AshpitBlankConst.DEFAULT_CHARGE_TONS
         ) { isChargeUsable(it) }
-        val repairs = listOf(diameterRepair, heightRepair, chargeRepair)
-        val repairedCount = repairs.count { it.repaired }
+        // 留痕清单只收录实际被替换的字段；未替换字段不进 repairs。
+        val repairs = listOf(diameterRepair, heightRepair, chargeRepair).filter { it.repaired }
+        val repairedCount = repairs.size
         val severity = severityOf(kind)
         return AshpitBlankFallback(
             diameterM = diameterRepair.after,

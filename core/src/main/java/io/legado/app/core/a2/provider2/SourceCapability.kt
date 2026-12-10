@@ -107,8 +107,12 @@ object SourceCapability {
      */
     fun complements(left: AbilityScore, right: AbilityScore): Boolean {
         val leftGaps = listOf(!left.canSearch, !left.canDetail, !left.canToc, !left.canContent)
+        val leftFill = listOf(left.canSearch, left.canDetail, left.canToc, left.canContent)
+        val rightGaps = listOf(!right.canSearch, !right.canDetail, !right.canToc, !right.canContent)
         val rightFill = listOf(right.canSearch, right.canDetail, right.canToc, right.canContent)
-        return leftGaps.zip(rightFill).any { (gap, fill) -> gap && fill }
+        // 双向缺口都被对方补齐才算互补：任一方仍有未填缺口即不成立。
+        return leftGaps.zip(rightFill).all { (gap, fill) -> !gap || fill } &&
+            rightGaps.zip(leftFill).all { (gap, fill) -> !gap || fill }
     }
 
     /** 能力位齐备度：可用能力数 / 四类能力总数；空画像返回 0。 */

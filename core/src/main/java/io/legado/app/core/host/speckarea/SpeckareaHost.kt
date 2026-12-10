@@ -53,15 +53,15 @@ class SpeckareaHost {
 
     /** 事件入口。 */
     fun dispatch(event: SpeckareaEvent): SpeckareaFace {
-        stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
             is SpeckareaEvent.Measure -> onMeasure(event.radius, event.count, event.width, event.height, event.nowMs)
             SpeckareaEvent.Reset -> onReset()
         }
     }
 
-    /** 一次度量，装配对应面孔。 */
+    /** 一次度量，装配对应面孔；度量动作本身计入事件总数（直调与 dispatch 同口径）。 */
     fun measure(radius: Int, count: Int, width: Int, height: Int, nowMs: Long): SpeckareaFace {
+        stats = stats.copy(eventTotal = stats.eventTotal + 1)
         if (nowMs < 0L) {
             return markInvalid("negative-time", "measure time is negative")
         }

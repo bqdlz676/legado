@@ -41,7 +41,6 @@ class FontblankHost {
      * 统计计数与状态判定在同一入口收口，避免旁路绕过计数直接改态。
      */
     fun dispatch(event: FontblankEvent): FontblankState {
-        stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
             is FontblankEvent.Evaluate -> onEvaluate(event.sizeX10, event.widthPx, event.corruptFlag)
             FontblankEvent.Reset -> onReset()
@@ -50,6 +49,7 @@ class FontblankHost {
 
     /** 判据①②③④⑤：按优先级裁决一次评估。 */
     private fun onEvaluate(sizeX10: Int, widthPx: Int, corruptFlag: Int): FontblankState {
+        stats = stats.copy(eventTotal = stats.eventTotal + 1)
         if (sizeX10 < 0 || widthPx < 0 || corruptFlag < 0) {
             stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
             stage = FontblankStage.Failed

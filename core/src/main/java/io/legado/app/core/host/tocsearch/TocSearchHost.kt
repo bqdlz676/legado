@@ -70,7 +70,8 @@ class TocSearchHost {
     private fun onSearch(kw: String): TocSearchState {
         state = state.copy(keyword = kw.trim())
         refilter()
-        stats = stats.copy(hitCount = stats.hitCount + 1)
+        // 命中累计 = 各次 Search 命中条目数之和，而非搜索事件次数。
+        stats = stats.copy(hitCount = stats.hitCount + state.matched.size)
         lastMark = TocSearchMark.PLAIN
         lastHint = null
         stats = stats.copy(successCount = stats.successCount + 1)

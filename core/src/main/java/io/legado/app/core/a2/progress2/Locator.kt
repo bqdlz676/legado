@@ -43,6 +43,7 @@ data class Locator(
     fun resolve(totalChapters: Int): Resolution {
         var clamped = false
         var invalid = this.invalid
+        val negativeChapter = chapterIndex != null && chapterIndex < 0
 
         val effectiveChapter = when {
             chapterIndex == null -> 0
@@ -58,6 +59,7 @@ data class Locator(
         }
 
         val effectiveChapterOffset = when {
+            negativeChapter -> 0
             chapterOffset == null -> 0
             chapterOffset < 0 -> {
                 invalid = true
@@ -67,6 +69,7 @@ data class Locator(
         }
 
         val effectiveSegmentOffset = when {
+            negativeChapter -> 0
             segmentOffset == null -> 0
             segmentOffset < 0 -> {
                 invalid = true

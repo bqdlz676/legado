@@ -15,9 +15,12 @@ object LineBuild {
     private const val LINE_END = "\n"
     private const val INDENT_STEP = "  "
 
-    /** 补空格至标签字符数宽度 [width]；左对齐补右，右对齐补左。 */
+    /** 可见宽度：全角 / 非 ASCII 字符占两格，ASCII 占一格。 */
+    private fun displayWidth(text: String): Int = text.sumOf { if (it.code > 0x7F) 2 else 1 }
+
+    /** 补空格至标签可见宽度 [width]；左对齐补右，右对齐补左。 */
     private fun pad(text: String, width: Int, align: Align): String {
-        val gap = width - text.length
+        val gap = width - displayWidth(text)
         if (gap <= 0) return text
         return if (align == Align.LEFT) text + " ".repeat(gap) else " ".repeat(gap) + text
     }
@@ -29,7 +32,7 @@ object LineBuild {
      */
     fun build(rows: List<LineRow>, align: Align = Align.LEFT): String {
         if (rows.isEmpty()) return ""
-        val width = rows.map { it.label.length }.maxOrNull() ?: 0
+        val width = rows.map { displayWidth(it.label) }.maxOrNull() ?: 0
         val sb = StringBuilder()
         rows.forEach { row ->
             sb.append(INDENT_STEP.repeat(row.level))

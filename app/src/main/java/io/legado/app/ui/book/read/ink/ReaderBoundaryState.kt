@@ -48,7 +48,8 @@ object ReaderBoundaryResolver {
         longLineLimit: Int = ReaderBoundaryState.DEFAULT_LONG_LINE_CHARS,
     ): ReaderBoundaryState {
         val images = imageCount.coerceAtLeast(0)
-        val limit = longLineLimit.coerceAtLeast(1)
+        // 阈值非法（≤0）回落兜底默认阈值；阈值为正整数时原样采用。
+        val limit = if (longLineLimit <= 0) ReaderBoundaryState.DEFAULT_LONG_LINE_CHARS else longLineLimit
         if (!chapterPresent) {
             return ReaderBoundaryState(
                 ready = false,

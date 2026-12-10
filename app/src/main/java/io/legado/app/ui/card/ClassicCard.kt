@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.help.config.AppConfig
 
 /**
  * 典籍竖卡数据模型。
@@ -71,8 +72,9 @@ fun ClassicCard(
     val density = LocalDensity.current
 
     // 悬浮前倾 3°：仅 Hover 态起倾角，其余四态回正；弹簧阻尼 / 刚度沿用基座 token，与阴影抬升同曲线。
+    val threeDDisabled = AppConfig.no3D
     val tilt by animateFloatAsState(
-        targetValue = if (state == CardState.Hover) 3f else 0f,
+        targetValue = if (threeDDisabled || state != CardState.Hover) 0f else 3f,
         animationSpec = spring(
             dampingRatio = CardTokens.cardSpringDamping,
             stiffness = CardTokens.cardSpringStiffness,
@@ -90,7 +92,7 @@ fun ClassicCard(
                 // 前倾绕 X 轴 3°；适用：悬浮时卡片朝读者方向轻倾，强化纸卡浮起感。
                 rotationX = tilt
                 // 相机距离按密度放大，避免小角度 3D 变换出现近大远小畸变；适用：rotationX 透视校正。
-                cameraDistance = density.density * 12f
+                if (!threeDDisabled) cameraDistance = density.density * 12f
             },
     ) {
         CardBase(state = state, modifier = Modifier.fillMaxSize()) {

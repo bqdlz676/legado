@@ -204,7 +204,8 @@ object ShelfRefreshMachine {
     ): ShelfRefreshState {
         val clamped = distancePx.coerceIn(0.0, config.maxPullDistancePx)
         val progress = (clamped / config.triggerDistancePx).coerceIn(0.0, 1.0)
-        return if (clamped >= config.triggerDistancePx) {
+        // 超上限手势留在下拉中（夹取值回读、进度封顶 1），不武装触发；未超上限且达阈值才进刷新中。
+        return if (distancePx <= config.maxPullDistancePx && clamped >= config.triggerDistancePx) {
             ShelfRefreshState.Refreshing(nowMs)
         } else {
             ShelfRefreshState.Pulling(

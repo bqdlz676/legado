@@ -272,7 +272,8 @@ class CodeIndentMachineTest {
             configured,
             CodeIndentEvent.AnalyzeLine("        x"),
         )
-        assertEquals(2, asLineIndent(analyzed).indentLevel)
+        // level = 前导空格 / softIndent = 8 / 8 = 1。
+        assertEquals(1, asLineIndent(analyzed).indentLevel)
 
         val reset = CodeIndentMachine.reduce(analyzed, CodeIndentEvent.Reset)
         assertEquals(CodeIndentConfig.default, asApplied(reset).config)

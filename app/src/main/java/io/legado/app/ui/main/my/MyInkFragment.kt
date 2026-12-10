@@ -29,6 +29,7 @@ import io.legado.app.ui.file.FileManageActivity
 import io.legado.app.ui.main.MainFragmentInterface
 import io.legado.app.ui.map.globe.host.GlobeActivity
 import io.legado.app.ui.replace.ReplaceRuleActivity
+import io.legado.app.ui.skin.spec.SpecBookHostActivity
 import io.legado.app.utils.getPrefBoolean
 import io.legado.app.utils.putPrefBoolean
 import io.legado.app.utils.showHelp
@@ -105,6 +106,9 @@ class MyInkFragment() : BaseFragment(R.layout.fragment_my_ink), MainFragmentInte
         }
 
         rows += Row(Row.HEAD, "关 于")
+        rows += Row(Row.NAV, "装帧规格", "装帧规格展览入口", R.drawable.ic_cfg_about) {
+            open(SpecBookHostActivity::class.java)
+        }
         rows += Row(Row.NAV, "关于落文", "版本、开源许可", R.drawable.ic_cfg_about) {
             open(io.legado.app.ui.about.AboutInkActivity::class.java)
         }
