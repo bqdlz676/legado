@@ -14,7 +14,8 @@ package io.legado.app.core.host.gutterauto
  */
 class GutterAutoHost {
 
-    /** 依据模型输入推荐四边留白，返回四态之一。 */
+    /** 依据模型输入推荐四边留白，返回四态之一。
+     * 先验画布与档位再算字号基准，脏画布直接收口失败，避免后续整数乘法溢出到负边距。 */
     fun resolve(model: GutterAutoModel): GutterAutoState {
         val width = model.canvasWidth
         val height = model.canvasHeight

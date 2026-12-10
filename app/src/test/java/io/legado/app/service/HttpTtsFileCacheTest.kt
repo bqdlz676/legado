@@ -12,6 +12,12 @@ import java.io.IOException
 import java.io.InputStream
 import java.util.concurrent.CancellationException
 
+/**
+ * TTS 文件缓存的原子发布与残留清理契约守卫。
+ *
+ * 守的边界：零字节旧文件被完整音频替换；空响应 / 中断 / 取消（含流末取消）都不留最终或临时文件；
+ * 半成品在发布前不暴露；已有音频复用不读不覆写，发布期间另一完整下载被保留。
+ */
 class HttpTtsFileCacheTest {
     @get:Rule
     val temporaryFolder = TemporaryFolder()

@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkstoneblue
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkstoneblue.InkstoneblueEvent
 import io.legado.app.core.host.inkstoneblue.InkstoneblueMark
 import io.legado.app.core.host.inkstoneblue.InkstoneblueStage
@@ -185,7 +187,7 @@ class InkstoneblueHost {
     private fun coolnessOf(): Float {
         val azuritePart = (azurite ?: 0).toFloat() / AZURITE_FULL * WEIGHT_AZURITE
         val binderPart = (1f - binder) * WEIGHT_BINDER
-        val raw = minOf(1f, azuritePart + binderPart)
+        val raw = min(1f, azuritePart + binderPart)
         return raw.coerceIn(0f, 1f)
     }
 

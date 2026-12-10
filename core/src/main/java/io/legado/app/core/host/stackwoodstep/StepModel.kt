@@ -15,6 +15,9 @@ object StepCode {
 
     /** 温度低于绝对零度，物理上不成立。 */
     const val ERR_ABS_ZERO = 2
+
+    /** 温度为无穷大：非有限读数，无法比较温区落阶。 */
+    const val ERR_INFINITE = 3
 }
 
 /** 四档窑温边界（摄氏度）：相邻两阶之间的分界值。 */

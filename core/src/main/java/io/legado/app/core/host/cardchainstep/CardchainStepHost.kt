@@ -7,7 +7,7 @@ package io.legado.app.core.host.cardchainstep
 class CardchainStepHost {
 
     /**
-     * 主入口：分量非法时返回错误码结果，阶段回退平纹。
+     * 主入口：分量非法时返回错误码结果，阶段回退平纹；校验与加权口径只此一处，表单预检与批量筛脏共用同一边界，避免两处判断漂移。
      * 适用条件：密度为有限非负数，色数与回环数为非负整数，且均不超工艺上限。
      */
     fun classify(input: CardchainStepInput): CardchainStepResult {
@@ -126,10 +126,10 @@ class CardchainStepHost {
 
     /** 判断复杂度是否恰在四档边界之一；边界命中单独计数，供统计层复核归属。 */
     private fun isBoundary(complexity: Double): Boolean {
-        return complexity == BOUNDARY_PLAIN
-            || complexity == BOUNDARY_TWILL
-            || complexity == BOUNDARY_SATIN
-            || complexity == BOUNDARY_JACQUARD
+        return complexity == CardchainStage.PLAIN.upperBound
+            || complexity == CardchainStage.TWILL.upperBound
+            || complexity == CardchainStage.SATIN.upperBound
+            || complexity == CardchainStage.JACQUARD.upperBound
     }
 
     /** 构造失败结果：阶段回退平纹，复杂度与分量回退 0.0，保证结构确定。 */
@@ -157,13 +157,5 @@ class CardchainStepHost {
         private const val WEIGHT_COLORS = 3.0
         /** 回环数权重：每回环加成。 */
         private const val WEIGHT_REPEATS = 2.0
-        /** 平纹上界边界值。 */
-        private const val BOUNDARY_PLAIN = 2.0
-        /** 斜纹上界边界值。 */
-        private const val BOUNDARY_TWILL = 5.0
-        /** 缎纹上界边界值。 */
-        private const val BOUNDARY_SATIN = 8.0
-        /** 提花上界边界值。 */
-        private const val BOUNDARY_JACQUARD = 12.0
     }
 }

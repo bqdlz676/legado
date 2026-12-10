@@ -151,4 +151,24 @@ class ShelfcatenaHostTest {
         val emptySnap = ShelfcatenaStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：链节数等于下限 2 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `links equal lower bound clamps neither`() {
+        val h = ShelfcatenaHost()
+        h.dispatch(CatenaEvent.SetLinks(2))
+        assertEquals(2, h.state.spec.links)
+        assertEquals(CatenaMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：节长等于上限 90mm 不钳制，不计 clamped。
+    @Test
+    fun `link equal upper bound clamps neither`() {
+        val h = ShelfcatenaHost()
+        h.dispatch(CatenaEvent.SetLinks(10))
+        h.dispatch(CatenaEvent.SetLink(90))
+        assertEquals(90, h.state.spec.linkMm)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

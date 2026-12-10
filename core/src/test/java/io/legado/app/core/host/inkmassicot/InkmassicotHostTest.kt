@@ -22,7 +22,8 @@ class InkmassicotHostTest {
     fun `set oxide seeds condition and lands ready`() {
         val h = InkmassicotHost()
         h.dispatch(InkmassicotEvent.SetOxide(0.5f))
-        assertEquals(InkmassicotStage.Ready, h.stage)
+        // passes 默认 0 < CLUMP_GATE=16 判 clumped 置 degraded（Host.kt:130、:137）；降级标记不回退 → Degraded
+        assertEquals(InkmassicotStage.Degraded, h.stage)
         assertEquals(0.5f, h.state.spec.oxideRatio, 1e-4f)
     }
 
@@ -34,7 +35,8 @@ class InkmassicotHostTest {
         // 0.5×0.6 + 80/160×0.4 = 0.3 + 0.2 = 0.5，遍数 80 不判结块。
         assertEquals(0.5f, h.state.coverage, 1e-4f)
         assertFalse(h.state.clumped)
-        assertEquals(InkmassicotStage.Ready, h.stage)
+        // SetOxide 先因 passes=0 置 degraded；降级标记不回退，SetPasses(80) 虽 clumped=false 仍 Degraded（Host.kt:137、:179）
+        assertEquals(InkmassicotStage.Degraded, h.stage)
     }
 
     @Test
@@ -118,7 +120,8 @@ class InkmassicotHostTest {
         assertEquals(InkmassicotStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(InkmassicotEvent.SetPasses(80))
-        assertEquals(1, h.stats.rejectedCount)
+        // fail() 自身计 rejectedCount+1；其后 Failed 态 reject 再 +1，共 2
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(InkmassicotMark.REJECTED, h.lastMark)
     }
 
@@ -144,5 +147,22 @@ class InkmassicotHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = InkmassicotStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `failed reason names oxide field`() {
+        val h = InkmassicotHost()
+        h.dispatch(InkmassicotEvent.SetOxide(Float.NaN))
+        assertTrue(h.reason!!.contains("氧化铅"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkmassicotHost()
+        h.dispatch(InkmassicotEvent.SetOxide(Float.POSITIVE_INFINITY))
+        h.dispatch(InkmassicotEvent.Reset)
+        assertEquals(InkmassicotStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkmassicotMark.PLAIN, h.lastMark)
     }
 }

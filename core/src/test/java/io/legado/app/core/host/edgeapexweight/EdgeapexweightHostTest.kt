@@ -155,4 +155,48 @@ class EdgeapexweightHostTest {
         val top = EdgeapexweightHost.rank(sampleRecords(), WeightScheme.BALANCED, 3)
         assertTrue(EdgeapexweightStats.wearHeavyCount(top.entries) >= 0)
     }
+
+    @Test
+    fun `推荐方案按平均损耗切档且标签回落均衡`() {
+        assertEquals(WeightScheme.BALANCED, EdgeapexweightHost.recommendedScheme(sampleRecords()))
+        assertTrue(EdgeapexweightHost.recommendedScheme(listOf(GrindRecord("重磨", 60.0, 0.8))) == WeightScheme.SAVING_STONE)
+        assertEquals(WeightScheme.SAVING_STONE, EdgeapexweightHost.schemeByLabel("省石优先"))
+        assertEquals(WeightScheme.BALANCED, EdgeapexweightHost.schemeByLabel("未知"))
+        assertEquals(0.25, EdgeapexweightHost.wearWeightDelta(), 1e-9)
+    }
+
+    @Test
+    fun `名次标签净余量与归一化副本`() {
+        val top = EdgeapexweightHost.rank(sampleRecords(), WeightScheme.BALANCED, 3)
+        assertEquals("甲", EdgeapexweightHost.labelAtRank(top.entries, 2))
+        assertEquals("", EdgeapexweightHost.labelAtRank(top.entries, 99))
+        val third = top.entries.first { it.label == "丙" }
+        assertEquals(0.50, EdgeapexweightHost.netMargin(third), 1e-9)
+        val clamped = EdgeapexweightHost.clampRecord(GrindRecord("越界", 150.0, -0.3))
+        assertEquals(100.0, clamped.sharpnessGain, 1e-9)
+        assertEquals(0.0, clamped.stoneWear, 1e-9)
+    }
+
+    @Test
+    fun `中位分离散度标签清单与均衡比`() {
+        val top = EdgeapexweightHost.rank(sampleRecords(), WeightScheme.BALANCED, 3)
+        assertEquals(0.40, EdgeapexweightStats.medianScore(top.entries), 1e-9)
+        assertEquals(0.34, EdgeapexweightStats.scoreSpread(top.entries), 1e-9)
+        assertEquals(listOf("丙", "甲"), EdgeapexweightStats.topLabels(top.entries, 2))
+        assertEquals(4.3125, EdgeapexweightStats.balanceRatio(top.entries), 1e-9)
+        assertEquals(1, EdgeapexweightStats.rankOfLabel(top.entries, "丙"))
+        assertEquals(-1, EdgeapexweightStats.rankOfLabel(top.entries, "缺失"))
+    }
+
+    @Test
+    fun `方案报告正分条数与对照一致率`() {
+        val balanced = EdgeapexweightHost.rank(sampleRecords(), WeightScheme.BALANCED, 3)
+        val saving = EdgeapexweightHost.rank(sampleRecords(), WeightScheme.SAVING_STONE, 3)
+        val report = EdgeapexweightStats.report(balanced.entries, WeightScheme.BALANCED)
+        assertEquals(3, report.positiveCount)
+        assertEquals(1.06 / 3.0, report.averageScore, 1e-9)
+        val pairs = EdgeapexweightHost.rankPairs(balanced.entries, saving.entries)
+        assertEquals(1.0, EdgeapexweightStats.agreementRate(pairs), 1e-9)
+        assertTrue(EdgeapexweightStats.labelExists(balanced.entries, "甲"))
+    }
 }

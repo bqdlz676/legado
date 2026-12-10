@@ -80,8 +80,8 @@ class ColophonLayoutTest {
         // 红点：落款行字数超正文档位，或行宽按超档字号排出，宽度断言会红。
         val bodyMaxChars = 12
         val (colophon, _) = composed(ColophonLayout.plan(standardInput(bodyMaxChars = bodyMaxChars)))
-        val date = colophon.dateLine!!
-        val name = colophon.nameLine!!
+        val date = requireNotNull(colophon.dateLine) { "时间行应在场" }
+        val name = requireNotNull(colophon.nameLine) { "署名行应在场" }
         assertTrue("时间行字数不长于正文", date.text.length <= bodyMaxChars)
         assertTrue("署名行字数不长于正文", name.text.length <= bodyMaxChars)
         assertTrue("时间行宽不超正文档位", date.rect.widthCells <= bodyMaxChars * colophon.fontRatio + eps)
@@ -93,8 +93,8 @@ class ColophonLayoutTest {
     fun `时间行在上署名行在下行距达标`() {
         // 红点：两行次序颠倒、气口为负或与常量口径不符，行序 / 行距断言会红。
         val (colophon, _) = composed(ColophonLayout.plan(standardInput()))
-        val date = colophon.dateLine!!
-        val name = colophon.nameLine!!
+        val date = requireNotNull(colophon.dateLine) { "时间行应在场" }
+        val name = requireNotNull(colophon.nameLine) { "署名行应在场" }
         assertEquals(0, date.order)
         assertEquals(1, name.order)
         assertTrue("时间行在上", date.rect.yCells < name.rect.yCells)
@@ -110,7 +110,7 @@ class ColophonLayoutTest {
         val (colophon, seals) = composed(ColophonLayout.plan(standardInput()))
         val nameSeal = seals.first { it.role == SealRole.NAME }
         val leisureSeals = seals.filter { it.role == SealRole.LEISURE }
-        val nameLine = colophon.nameLine!!
+        val nameLine = requireNotNull(colophon.nameLine) { "署名行应在场" }
         assertTrue("名章与署名行同带或更下", nameSeal.rect.yCells >= nameLine.rect.yCells - eps)
         leisureSeals.forEach { leisure ->
             assertTrue("名章在闲章之下", nameSeal.rect.yCells >= leisure.rect.yCells - eps)
@@ -122,9 +122,10 @@ class ColophonLayoutTest {
         // 红点：闲章被排到署名行下方，或压到时间行内，纵向位序 / 相交断言会红。
         val (colophon, seals) = composed(ColophonLayout.plan(standardInput()))
         val leisure = seals.first { it.role == SealRole.LEISURE }
-        val date = colophon.dateLine!!
+        val date = requireNotNull(colophon.dateLine) { "时间行应在场" }
+        val name = requireNotNull(colophon.nameLine) { "署名行应在场" }
         assertTrue("闲章在时间行上侧或同带上沿", leisure.rect.yCells <= date.rect.yCells + date.rect.heightCells + eps)
-        assertTrue("闲章在署名行之上", leisure.rect.yCells < colophon.nameLine!!.rect.yCells)
+        assertTrue("闲章在署名行之上", leisure.rect.yCells < name.rect.yCells)
     }
 
     @Test
@@ -242,7 +243,7 @@ class ColophonLayoutTest {
             standardInput(date = "丙午孟冬", name = "", seals = leisureOnly),
         ))
         assertNull(colophon.nameLine)
-        assertTrue(colophon.dateLine != null)
+        requireNotNull(colophon.dateLine) { "单行落款应保留时间行" }
         assertEquals(0f, colophon.dateNameGapCells, eps)
         assertTrue("单行落款只排闲章", seals.all { it.role == SealRole.LEISURE })
     }

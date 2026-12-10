@@ -20,7 +20,8 @@ class GluebedHost {
     private var current: BedStage = BedStage.Empty
     private var last: BedOut = idleState()
 
-    /** 投递一个上胶探测事件，返回上胶量结果。 */
+    /** 投递一个上胶探测事件，返回上胶量结果。
+     * 为什么单设事件入口：壳层只发封闭事件不直改内部状态，保证探测与复位共用同一套统计口径。 */
     fun accept(event: BedEvent): BedOut = when (event) {
         is BedEvent.Probe -> probe(
             spineHeight = event.spineHeight,

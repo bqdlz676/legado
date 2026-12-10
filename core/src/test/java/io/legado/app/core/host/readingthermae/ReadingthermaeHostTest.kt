@@ -189,4 +189,34 @@ class ReadingthermaeHostTest {
         host.accept(ThermaeEvent.SetTemp(30))
         assertEquals(0, host.stats().idempotent.toInt())
     }
+
+    // 主路径：成对合规输入各计一次事件，events=2。
+    @Test
+    fun `event count accumulates on accepted pair`() {
+        val host = ReadingthermaeHost()
+        host.accept(ThermaeEvent.SetTemp(30))
+        host.accept(ThermaeEvent.SetPools(3))
+        assertEquals(2, host.stats().events.toInt())
+    }
+
+    // 边界：只设中位水温 30、池数未设取 1，舒适度 = 30/50×0.55 + 1/5×0.45 = 0.42，不闷浊。
+    @Test
+    fun `temp only blends minimum pool part`() {
+        val host = ReadingthermaeHost()
+        val result = host.accept(ThermaeEvent.SetTemp(30))
+        assertEquals(0.42f, result.state.comfort, 0.0001f)
+        assertFalse(result.state.stuffy)
+    }
+
+    @Test
+    fun `repeated pools event does not re-count stuffy`() {
+        val host = ReadingthermaeHost()
+        host.accept(ThermaeEvent.SetPools(3))
+        host.accept(ThermaeEvent.SetTemp(50))
+        assertTrue(host.state().stuffy)
+        assertEquals(1, host.stats().stuffy.toInt())
+        host.accept(ThermaeEvent.SetPools(4))
+        assertTrue(host.state().stuffy)
+        assertEquals(1, host.stats().stuffy.toInt())
+    }
 }

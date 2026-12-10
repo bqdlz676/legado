@@ -39,7 +39,8 @@ class ShelfcolumnHostTest {
         // 200²/1000 × 450/200 = 40 × 2.25 = 90.0，不判双柱。
         assertEquals(90f, h.state.capacityKg, 1e-1f)
         assertFalse(h.state.doubleColumn)
-        assertEquals(ShelfcolumnStage.Ready, h.stage)
+        // 截面事件以层高默认 450 先算 40<60 判双柱置粘性降级（主件 ShelfcolumnHost.kt:144-153）；层高落定 200 后承重 90，但 degraded 不回清（L236），stage 保持 Degraded。
+        assertEquals(ShelfcolumnStage.Degraded, h.stage)
     }
 
     @Test
@@ -50,7 +51,8 @@ class ShelfcolumnHostTest {
         // 60²/1000 × 450/300 = 3.6 × 1.5 = 5.4，低于 60kg 判双柱。
         assertEquals(5.4f, h.state.capacityKg, 1e-1f)
         assertTrue(h.state.doubleColumn)
-        assertEquals(1, h.stats.doubleColumnCount)
+        // 截面事件以层高默认 450 先算 3.6<60 计一次双柱（主件 ShelfcolumnHost.kt:144-153），层高落定 300 再判仍双柱计一次（L192-195），共 2。
+        assertEquals(2, h.stats.doubleColumnCount)
         assertEquals(ShelfcolumnMark.DOUBLE, h.lastMark)
         assertEquals(ShelfcolumnStage.Degraded, h.stage)
     }
@@ -138,6 +140,17 @@ class ShelfcolumnHostTest {
     }
 
     @Test
+    fun `non finite tier enters failed and later events are rejected`() {
+        val h = ShelfcolumnHost()
+        h.dispatch(ShelfcolumnEvent.SetTier(Float.POSITIVE_INFINITY))
+        assertEquals(ShelfcolumnStage.Failed, h.stage)
+        assertTrue(h.reason != null)
+        h.dispatch(ShelfcolumnEvent.SetSection(200f))
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(ShelfcolumnMark.REJECTED, h.lastMark)
+    }
+
+    @Test
     fun `reset returns to empty but keeps accumulated stats`() {
         val h = ShelfcolumnHost()
         h.dispatch(ShelfcolumnEvent.SetSection(200f))
@@ -159,5 +172,26 @@ class ShelfcolumnHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = ShelfcolumnStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：层高等于下限 200mm 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `tier equal lower bound clamps neither`() {
+        val h = ShelfcolumnHost()
+        h.dispatch(ShelfcolumnEvent.SetSection(200f))
+        h.dispatch(ShelfcolumnEvent.SetTier(200f))
+        assertEquals(200f, h.state.spec.tierHeightMm, 1e-4f)
+        assertEquals(ShelfcolumnMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：截面等于上限 200mm 不钳制，不计 clamped。
+    @Test
+    fun `section equal upper bound clamps neither`() {
+        val h = ShelfcolumnHost()
+        h.dispatch(ShelfcolumnEvent.SetSection(200f))
+        h.dispatch(ShelfcolumnEvent.SetTier(200f))
+        assertEquals(200f, h.state.spec.sectionMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
     }
 }

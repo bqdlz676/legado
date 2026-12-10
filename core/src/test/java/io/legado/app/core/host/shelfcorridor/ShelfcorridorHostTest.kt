@@ -69,6 +69,30 @@ class ShelfcorridorHostTest {
     }
 
     @Test
+    fun `later aisle event keeps cramped without double count`() {
+        val h = ShelfcorridorHost()
+        h.dispatch(ShelfcorridorEvent.SetAisle(500f))
+        h.dispatch(ShelfcorridorEvent.SetHeight(2400f))
+        assertTrue(h.state.cramped)
+        h.dispatch(ShelfcorridorEvent.SetAisle(520f))
+        assertTrue(h.state.cramped)
+        assertEquals(1, h.stats.crampedCount)
+    }
+
+    @Test
+    fun `cramped clears then re-enters counts second time`() {
+        val h = ShelfcorridorHost()
+        h.dispatch(ShelfcorridorEvent.SetAisle(500f))
+        h.dispatch(ShelfcorridorEvent.SetHeight(2400f))
+        assertEquals(1, h.stats.crampedCount)
+        h.dispatch(ShelfcorridorEvent.SetAisle(1125f))
+        assertFalse(h.state.cramped)
+        h.dispatch(ShelfcorridorEvent.SetAisle(500f))
+        assertTrue(h.state.cramped)
+        assertEquals(2, h.stats.crampedCount)
+    }
+
+    @Test
     fun `set height before aisle set is rejected and stays empty`() {
         val h = ShelfcorridorHost()
         h.dispatch(ShelfcorridorEvent.SetHeight(1650f))

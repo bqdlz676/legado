@@ -1,7 +1,6 @@
 package io.legado.app.ui.book.read.vertical
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.lang.reflect.Constructor
@@ -50,7 +49,7 @@ class VerticalFrozenApiContractTest {
             Integer.TYPE,
             java.lang.Float.TYPE,
         )
-        assertNotNull(ctor)
+        requireNotNull(ctor)
         assertFields(VerticalPage::class.java, "columns", "pageIndex", "progress")
     }
 
@@ -62,7 +61,7 @@ class VerticalFrozenApiContractTest {
             java.lang.Float.TYPE,
             java.lang.Float.TYPE,
         )
-        assertNotNull(ctor)
+        requireNotNull(ctor)
         assertFields(Column::class.java, "cells", "left", "top")
     }
 
@@ -77,7 +76,7 @@ class VerticalFrozenApiContractTest {
             java.lang.Float.TYPE,
             java.lang.Float.TYPE,
         )
-        assertNotNull(ctor)
+        requireNotNull(ctor)
         assertFields(CharCell::class.java, "char", "offset", "x", "y", "width", "height")
     }
 
@@ -90,7 +89,7 @@ class VerticalFrozenApiContractTest {
             String::class.java,
             Integer.TYPE,
         )
-        assertNotNull(ctor)
+        requireNotNull(ctor)
         assertFields(CharHit::class.java, "char", "offset", "paragraphText", "pos")
     }
 

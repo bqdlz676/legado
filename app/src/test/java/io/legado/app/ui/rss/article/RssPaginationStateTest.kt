@@ -23,7 +23,7 @@ class RssPaginationStateTest {
         val state = RssPaginationState()
         val failedRequest = startRefresh(state)
 
-        assertTrue(state.failRefresh(failedRequest))
+        assertEquals(true, state.failRefresh(failedRequest))
 
         assertFalse(state.isLoading)
         assertEquals(RssRetryTarget.Refresh, state.retryTarget)
@@ -31,7 +31,7 @@ class RssPaginationStateTest {
 
         val retryRequest = startRefresh(state)
         assertEquals(1, retryRequest.page)
-        assertTrue(state.completeRefresh(retryRequest, null))
+        assertEquals(true, state.completeRefresh(retryRequest, null))
         assertNull(state.retryTarget)
         assertFalse(state.hasNextPage)
     }
@@ -42,8 +42,8 @@ class RssPaginationStateTest {
         val request = startRefresh(state)
 
         assertEquals(RssRefreshAction.InProgress, state.startRefresh())
-        assertTrue(state.isActive(request))
-        assertTrue(state.completeRefresh(request, "page-2"))
+        assertEquals(true, state.isActive(request))
+        assertEquals(true, state.completeRefresh(request, "page-2"))
 
         assertFalse(state.isLoading)
         assertEquals("page-2", state.nextPageUrl)
@@ -55,8 +55,8 @@ class RssPaginationStateTest {
         val nextPageRequest = state.startNextPage() as RssNextPageAction.Request
 
         assertEquals(RssRefreshAction.InProgress, state.startRefresh())
-        assertTrue(state.isActive(nextPageRequest))
-        assertTrue(state.completeNextPage(nextPageRequest, "page-3"))
+        assertEquals(true, state.isActive(nextPageRequest))
+        assertEquals(true, state.completeNextPage(nextPageRequest, "page-3"))
 
         assertFalse(state.isLoading)
         assertEquals(2, state.page)
@@ -69,34 +69,34 @@ class RssPaginationStateTest {
         val request = startRefresh(state)
 
         assertEquals(RssNextPageAction.InProgress, state.startNextPage())
-        assertTrue(state.completeRefresh(request, "page-2"))
+        assertEquals(true, state.completeRefresh(request, "page-2"))
     }
 
     @Test
     fun `completed result becomes stale when a new request starts`() {
         val state = RssPaginationState()
         val completedRequest = startRefresh(state)
-        assertTrue(state.completeRefresh(completedRequest, "page-2"))
-        assertTrue(state.isLatestResult(completedRequest.requestId))
+        assertEquals(true, state.completeRefresh(completedRequest, "page-2"))
+        assertEquals(true, state.isLatestResult(completedRequest.requestId))
 
         val newRequest = startRefresh(state)
 
         assertFalse(state.isLatestResult(completedRequest.requestId))
-        assertTrue(state.isLatestResult(newRequest.requestId))
-        assertTrue(state.failRefresh(newRequest))
+        assertEquals(true, state.isLatestResult(newRequest.requestId))
+        assertEquals(true, state.failRefresh(newRequest))
     }
 
     @Test
     fun `no more result generation becomes stale after a new request`() {
         val state = RssPaginationState()
         val noMore = state.startNextPage() as RssNextPageAction.NoMore
-        assertTrue(state.isLatestResult(noMore.resultId))
+        assertEquals(true, state.isLatestResult(noMore.resultId))
 
         val request = startRefresh(state)
 
         assertFalse(state.isLatestResult(noMore.resultId))
-        assertTrue(state.isLatestResult(request.requestId))
-        assertTrue(state.failRefresh(request))
+        assertEquals(true, state.isLatestResult(request.requestId))
+        assertEquals(true, state.failRefresh(request))
     }
 
     @Test
@@ -104,7 +104,7 @@ class RssPaginationStateTest {
         val state = RssPaginationState()
         val request = startRefresh(state)
 
-        assertTrue(state.completeRefresh(request, "  "))
+        assertEquals(true, state.completeRefresh(request, "  "))
 
         assertFalse(state.isLoading)
         assertFalse(state.hasNextPage)
@@ -118,7 +118,7 @@ class RssPaginationStateTest {
         val state = readyState("page-2")
         val failedRequest = state.startNextPage() as RssNextPageAction.Request
 
-        assertTrue(state.failNextPage(failedRequest))
+        assertEquals(true, state.failNextPage(failedRequest))
 
         assertFalse(state.isLoading)
         assertEquals(1, state.page)
@@ -132,14 +132,14 @@ class RssPaginationStateTest {
     fun `successful next page retry clears failure and keeps following page`() {
         val state = readyState("page-2")
         val failedRequest = state.startNextPage() as RssNextPageAction.Request
-        assertTrue(state.failNextPage(failedRequest))
+        assertEquals(true, state.failNextPage(failedRequest))
         val retryRequest = state.startNextPage() as RssNextPageAction.Request
 
-        assertTrue(state.completeNextPage(retryRequest, "page-3"))
+        assertEquals(true, state.completeNextPage(retryRequest, "page-3"))
 
         assertEquals(2, state.page)
         assertEquals("page-3", state.nextPageUrl)
-        assertTrue(state.hasNextPage)
+        assertEquals(true, state.hasNextPage)
         assertFalse(state.isLoading)
         assertNull(state.retryTarget)
     }
@@ -149,7 +149,7 @@ class RssPaginationStateTest {
         val state = readyState("page-2")
         val request = state.startNextPage() as RssNextPageAction.Request
 
-        assertTrue(state.completeNextPage(request, null))
+        assertEquals(true, state.completeNextPage(request, null))
 
         assertEquals(2, state.page)
         assertFalse(state.hasNextPage)

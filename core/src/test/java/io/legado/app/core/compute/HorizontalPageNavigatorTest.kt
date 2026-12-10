@@ -48,12 +48,12 @@ class HorizontalPageNavigatorTest {
         assertEquals(2, navigator.pageCount)
         assertEquals(0, navigator.currentIndex)
 
-        val first = navigator.current()!!
+        val first = requireNotNull(navigator.current()) { "当前页不应为空" }
         assertEquals(0, first.index)
         val body = paragraphs(90).joinToString("")
         assertEquals(body.substring(0, first.endOffset), navigator.sliceText(body, first))
 
-        val second = navigator.next()!!
+        val second = requireNotNull(navigator.next()) { "下一页不应为空" }
         assertEquals(1, second.index)
         assertEquals(first.endOffset, second.startOffset)
         assertEquals(body.substring(second.startOffset, second.endOffset),
@@ -108,9 +108,9 @@ class HorizontalPageNavigatorTest {
         navigator.bind(plan)
 
         assertEquals(5, navigator.pageCount)
-        var page = navigator.current()!!
+        var page = requireNotNull(navigator.current()) { "当前页不应为空" }
         while (navigator.canNext()) {
-            page = navigator.next()!!
+            page = requireNotNull(navigator.next()) { "下一页不应为空" }
         }
         assertEquals(4, page.index)
         assertEquals(300, page.endOffset)
@@ -141,7 +141,7 @@ class HorizontalPageNavigatorTest {
         navigator.bind(secondPlan)
         assertTrue(navigator.isHorizontal)
         assertEquals(0, navigator.currentIndex)
-        assertEquals(0, navigator.current()!!.index)
+        assertEquals(0, requireNotNull(navigator.current()) { "当前页不应为空" }.index)
         assertEquals(5, navigator.pageCount)
     }
 }

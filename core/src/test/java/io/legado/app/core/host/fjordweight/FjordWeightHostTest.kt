@@ -131,4 +131,53 @@ class FjordWeightHostTest {
         assertEquals(0, stats.regionCount)
         assertEquals(0.0, statsHost.capacityContributionRatio(stats), 1e-9)
     }
+
+    @Test
+    fun `方案标签清单 TopIds 离散度预检配比归一`() {
+        val res = host.rank(regions, FjordWeightScheme.BLENDED, 3) as FjordWeightResultSealed.Success
+        assertEquals("area·面积权重", host.schemeLabel(FjordWeightScheme.AREA_ONLY))
+        assertEquals(3, statsHost.availableSchemes().size)
+        assertEquals(listOf("r3", "r2", "r1"), host.topIds(res.value))
+        assertEquals(1.0 / 6.0, host.scoreSpread(res.value), 1e-9)
+        assertTrue(host.isRegionValid(FjordRegion("ok", 5.0, 5.0)))
+        assertTrue(!host.isRegionValid(FjordRegion("", 5.0, 5.0)))
+        assertTrue(!host.isRegionValid(FjordRegion("bad", -1.0, 5.0)))
+        assertTrue(host.mixIsNormalized(FjordMixWeights.HALF_HALF))
+        assertTrue(!host.mixIsNormalized(FjordMixWeights(0.3, 0.3)))
+    }
+
+    @Test
+    fun `汇总均分贡献合计集中度均值排行行概览覆盖均衡`() {
+        val res = host.rank(regions, FjordWeightScheme.BLENDED, 2)
+        val stats = statsHost.summarize(res)
+        assertEquals(3, stats.regionCount)
+        assertEquals(1.0 / 3.0, stats.averageScore, 1e-9)
+        assertEquals(0.5, stats.areaContributionSum, 1e-9)
+        assertEquals(0.5, stats.capacityContributionSum, 1e-9)
+        assertEquals(0.75, statsHost.topKConcentration(stats), 1e-9)
+        assertEquals(0.5, statsHost.capacityContributionRatio(stats), 1e-9)
+        assertEquals(0.5 / 3.0, statsHost.averageAreaContribution(stats), 1e-9)
+        assertEquals(0.5 / 3.0, statsHost.averageCapacityContribution(stats), 1e-9)
+        assertTrue(statsHost.contributionBalanced(stats))
+
+        val full = host.rank(regions, FjordWeightScheme.BLENDED, 3) as FjordWeightResultSealed.Success
+        assertEquals(listOf("r3", "r2", "r1"), statsHost.orderedIds(full.value))
+        assertEquals("r3", statsHost.atRank(full.value, 1)!!.id)
+        val rows = statsHost.rankRows(full.value)
+        assertEquals(3, rows.size)
+        assertEquals(1, rows[0].rank)
+        val overviews = statsHost.schemeOverviews()
+        assertEquals(3, overviews.size)
+        assertTrue(overviews[0].usesArea)
+        assertTrue(!overviews[0].usesCapacity)
+        assertTrue(overviews[2].usesArea)
+        assertTrue(overviews[2].usesCapacity)
+        assertTrue(statsHost.topKCovers(full.value, 0.2))
+        assertTrue(!statsHost.topKCovers(full.value, 0.9))
+
+        val emptyStats = statsHost.summarize(FjordWeightResultSealed.Failure(FjordWeightError.E_EMPTY, "x"))
+        assertEquals(0.0, statsHost.averageAreaContribution(emptyStats), 1e-9)
+        assertEquals(0.0, statsHost.averageCapacityContribution(emptyStats), 1e-9)
+        assertEquals(0.0, statsHost.topKConcentration(emptyStats), 1e-9)
+    }
 }

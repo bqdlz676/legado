@@ -174,4 +174,23 @@ class ShelfjambHostTest {
         assertTrue(h.state.brittle)
         assertEquals(1, h.stats.brittleCount)
     }
+
+    // 主路径：柱宽等于下限 40mm 不钳制，回读柱宽与 clamped 计数，不臆断偏薄标记方向。
+    @Test
+    fun `width equal lower bound clamps neither`() {
+        val h = ShelfjambHost()
+        h.dispatch(ShelfjambEvent.SetWidth(40f))
+        assertEquals(40f, h.state.spec.jambWidthMm, 1e-6f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：嵌入深等于上限 120mm 不钳制，不计 clamped。
+    @Test
+    fun `depth equal upper bound clamps neither`() {
+        val h = ShelfjambHost()
+        h.dispatch(ShelfjambEvent.SetWidth(80f))
+        h.dispatch(ShelfjambEvent.SetDepth(120f))
+        assertEquals(120f, h.state.spec.embedDepthMm, 1e-6f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

@@ -46,6 +46,7 @@ class BlankStats {
 
     /**
      * 取指定类别的全部兜底条目，供单类复盘抽档。
+     * 为什么按类别过滤：复盘要单类回溯，混在整批里无法把同类脏输入单独拉出来比对。
      */
     fun byKind(outcomes: List<BlankOutcome>, kind: BlankKind): List<BlankOutcome> {
         return outcomes.filter { it.kind == kind }
@@ -62,6 +63,7 @@ class BlankStats {
 
     /**
      * 各类别占比表。分母为全部条目；空台账各项记 0.0。
+     * 为什么六类齐备补零：报表按固定类别列对齐，缺档补 0 才不会漏列某类脏输入。
      */
     fun kindShare(outcomes: List<BlankOutcome>): Map<BlankKind, Double> {
         if (outcomes.isEmpty()) {

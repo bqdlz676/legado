@@ -25,13 +25,19 @@ class DictblankHost(maxSuggestions: Int = DEFAULT_MAX_SUGGESTIONS) {
     )
     private var lastMark: BlankMark = BlankMark.OK
 
-    /** 投递一个空态事件，返回空态只读快照。 */
+    /**
+     * 投递一个空态事件，返回空态只读快照。
+     * 为什么事件分流：Show 走展示规则、Reset 回到初始态；复位只清状态不清累计统计，历史上报不丢。
+     */
     fun accept(event: BlankEvent): BlankState = when (event) {
         is BlankEvent.Show -> show(event.kind, event.context, event.customSuggestions)
         is BlankEvent.Reset -> onReset()
     }
 
-    /** 按空态类型与上下文展示空态；可附带自定义建议列表。 */
+    /**
+     * 按空态类型与上下文展示空态；可附带自定义建议列表。
+     * 为什么自定义优先：清理后非空才用自定义，整体为空回退内置；上下文超长判非法，不兜底成普通空态。
+     */
     fun show(kind: BlankKind, context: String, customSuggestions: List<String>): BlankState {
         recorder.recordShown()
         if (context.length > MAX_CONTEXT_LENGTH) {
@@ -65,10 +71,10 @@ class DictblankHost(maxSuggestions: Int = DEFAULT_MAX_SUGGESTIONS) {
         return last
     }
 
-    /** 当前空态只读快照。 */
+    /** 当前空态只读快照；引用透出后内部状态不被外部改乱。 */
     fun state(): BlankState = last
 
-    /** 当前宿主显式状态。 */
+    /** 当前宿主显式状态；视觉层按枚举分流，不必逐条判定标记做 when。 */
     fun stage(): BlankStage = when {
         !initialized -> BlankStage.Empty
         lastMark == BlankMark.INVALID -> BlankStage.Failed

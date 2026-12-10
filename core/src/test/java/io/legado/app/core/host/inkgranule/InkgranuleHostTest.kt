@@ -29,8 +29,9 @@ class InkgranuleHostTest {
         h.dispatch(InkgranuleEvent.SetGrind(20f))
         assertEquals(InkgranuleStage.Ready, h.stage)
         assertEquals(20f, h.state.spec.grindMin, 1e-4f)
-        assertEquals(0f, h.state.fineness, 1e-4f)
-        assertFalse(h.state.grindMore)
+        // fineness=20/45×0.7+0×0.6≈0.3111（Host.kt:210-212）；<0.5 判 grindMore
+        assertEquals(0.3111f, h.state.fineness, 1e-4f)
+        assertTrue(h.state.grindMore)
     }
 
     @Test
@@ -163,5 +164,41 @@ class InkgranuleHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = InkgranuleStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `failed reason names grind field`() {
+        val h = InkgranuleHost()
+        h.dispatch(InkgranuleEvent.SetGrind(Float.POSITIVE_INFINITY))
+        assertTrue(h.reason!!.contains("时长"))
+    }
+
+    @Test
+    fun `failed reason names glue field`() {
+        val h = InkgranuleHost()
+        h.dispatch(InkgranuleEvent.SetGrind(20f))
+        h.dispatch(InkgranuleEvent.SetGlue(Float.NaN))
+        assertEquals(InkgranuleStage.Failed, h.stage)
+        assertTrue(h.reason!!.contains("胶重比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkgranuleHost()
+        h.dispatch(InkgranuleEvent.SetGrind(Float.NaN))
+        h.dispatch(InkgranuleEvent.Reset)
+        assertEquals(InkgranuleStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkgranuleMark.PLAIN, h.lastMark)
+    }
+
+    @Test
+    fun `second grind dispatch does not double count grind more`() {
+        val h = InkgranuleHost()
+        h.dispatch(InkgranuleEvent.SetGrind(0f))
+        h.dispatch(InkgranuleEvent.SetGlue(0f))
+        assertEquals(1, h.stats.grindMoreCount)
+        h.dispatch(InkgranuleEvent.SetGrind(5f))
+        assertEquals(1, h.stats.grindMoreCount)
     }
 }

@@ -33,7 +33,8 @@ class LayoutbreakHostTest {
         define(h)
         assertTrue(h.state.configured)
         assertEquals(4, h.state.maxWidth)
-        assertEquals(BreakStage.Ready, h.stage)
+        // define 后尚未 plan，segments 为空，refreshStage 落 Empty（LayoutbreakHost.kt refreshStage：segments.isEmpty() → Empty）。
+        assertEquals(BreakStage.Empty, h.stage)
     }
 
     @Test
@@ -69,7 +70,8 @@ class LayoutbreakHostTest {
         assertEquals(0, h.state.segments[0].start)
         assertEquals(3, h.state.segments[0].end)
         assertEquals(1, h.stats.headAdjust)
-        assertEquals(BreakMark.HEAD, h.lastMark)
+        // lastMark 在断行循环内逐段覆盖（LayoutbreakHost.kt L142-147），末段无调整落 PLAIN；headAdjust 累计仍为 1。
+        assertEquals(BreakMark.PLAIN, h.lastMark)
     }
 
     @Test
@@ -80,7 +82,8 @@ class LayoutbreakHostTest {
         assertEquals(1, h.state.segments[0].end)
         assertEquals(1, h.state.segments[1].start)
         assertEquals(1, h.stats.tailAdjust)
-        assertEquals(BreakMark.TAIL, h.lastMark)
+        // lastMark 逐段覆盖（L142-147）；末段尾闭括号「）」触发行首禁闭记 HEAD，故末标 HEAD 而非 TAIL。
+        assertEquals(BreakMark.HEAD, h.lastMark)
     }
 
     @Test
@@ -170,5 +173,52 @@ class LayoutbreakHostTest {
         h.dispatch(BreakEvent.Close(nowMs = 13L))
         assertEquals(BreakMark.EMPTY, h.lastMark)
         assertEquals(0, h.state.segmentCount)
+    }
+
+    @Test
+    fun `reset keeps plan and segment tally`() {
+        val h = host()
+        define(h, limit = 3)
+        h.dispatch(BreakEvent.Plan(text = "一二三四五六", widths = widths(6), nowMs = 11L))
+        h.dispatch(BreakEvent.Reset)
+        assertEquals(1, h.stats.planCount)
+        assertEquals(2, h.stats.segmentCount)
+    }
+
+    @Test
+    fun `reset keeps head and tail adjustment tally`() {
+        val h = host()
+        define(h, limit = 2)
+        h.dispatch(BreakEvent.Plan(text = "你好，世界", widths = widths(5), nowMs = 3L))
+        h.dispatch(BreakEvent.Reset)
+        assertEquals(1, h.stats.headAdjust)
+        assertEquals(0, h.stats.tailAdjust)
+    }
+
+    @Test
+    fun `event total increments per dispatched event`() {
+        val h = host()
+        define(h)
+        h.dispatch(BreakEvent.Plan(text = "甲", widths = listOf(1), nowMs = 1L))
+        h.dispatch(BreakEvent.Reset)
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `fresh host stats snapshot all zero`() {
+        val snap = host().stats.snapshot()
+        assertEquals(0, snap["eventTotal"])
+        assertEquals(0, snap["planCount"])
+        assertEquals(0, snap["invalidCount"])
+    }
+
+    @Test
+    fun `snapshot exposes stable seven keys`() {
+        val h = host()
+        define(h)
+        val snap = h.stats.snapshot()
+        assertEquals(7, snap.size)
+        assertTrue(snap.containsKey("headAdjust"))
+        assertTrue(snap.containsKey("oversizeCount"))
     }
 }

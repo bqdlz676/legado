@@ -1,13 +1,5 @@
 package io.legado.app.core.host.typescale
 
-/** 最近一次事件的处置标记；私有封闭，不对外暴露动作。 */
-enum class TypescaleMark {
-    PLAIN,
-    OK,
-    DEGRADED,
-    FAIL,
-}
-
 /**
  * 竖排字号分级器（纯 JVM，可单测，整数运算）。
  *
@@ -26,7 +18,7 @@ enum class TypescaleMark {
  */
 class TypescaleHost {
 
-    /** 宿主显式状态：Ready / Degraded / Empty / Failed。 */
+    /** 对外暴露的显式判定态，由最近一条事件收口；与内部历史解耦，宿主层不必翻 history 即可直接判态。 */
     var hostState: TypescaleHostState = TypescaleHostState.Empty
         private set
 
@@ -36,10 +28,6 @@ class TypescaleHost {
 
     /** 只读累计统计，不参与判定。 */
     var stats: TypescaleStats = TypescaleStats.Empty
-        private set
-
-    /** 最近一次事件处置标记。 */
-    var lastMark: TypescaleMark = TypescaleMark.PLAIN
         private set
 
     private val history: MutableList<TypescaleResult> = mutableListOf()
@@ -61,7 +49,6 @@ class TypescaleHost {
         if (baseFontPx <= 0 || baseFontPx > MAX_BASE_FONT || level < MIN_LEVEL || level > MAX_LEVEL) {
             stats = stats.copy(failedCount = stats.failedCount + 1)
             history.add(invalidResult(baseFontPx, level, nowMs))
-            lastMark = TypescaleMark.FAIL
             refreshHostState()
             return snapshot()
         }
@@ -84,7 +71,6 @@ class TypescaleHost {
         } else {
             stats.copy(readyCount = stats.readyCount + 1)
         }
-        lastMark = if (edge) TypescaleMark.DEGRADED else TypescaleMark.OK
         refreshHostState()
         return snapshot()
     }
@@ -112,7 +98,6 @@ class TypescaleHost {
     private fun onReset(): TypescaleState {
         history.clear()
         stats = stats.copy(resetCount = stats.resetCount + 1)
-        lastMark = TypescaleMark.PLAIN
         refreshHostState()
         return snapshot()
     }
@@ -133,13 +118,10 @@ class TypescaleHost {
         }
     }
 
-    private fun snapshot(): TypescaleState {
-        state = TypescaleState(
-            latest = history.lastOrNull() ?: placeholderResult(),
-            history = history.toList(),
-        )
-        return state
-    }
+    private fun snapshot(): TypescaleState = TypescaleState(
+        latest = history.lastOrNull() ?: placeholderResult(),
+        history = history.toList(),
+    )
 
     private fun placeholderResult(): TypescaleResult = TypescaleResult(
         baseFontPx = 0,

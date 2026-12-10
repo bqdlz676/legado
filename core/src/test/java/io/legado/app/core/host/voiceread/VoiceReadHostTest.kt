@@ -201,4 +201,52 @@ class VoiceReadHostTest {
         assertFalse(h.stats.snapshot().containsKey("hitCount"))
         assertTrue(h.stats.snapshot().containsKey("bufferedCount"))
     }
+
+    @Test
+    fun `reset retains rejected buffered counters`() {
+        val h = host()
+        h.loadChapter(3)
+        h.dispatch(VoiceEvent.Play(0))
+        h.dispatch(VoiceEvent.Buffer(80L))
+        h.dispatch(VoiceEvent.Pause)
+        h.dispatch(VoiceEvent.SentenceDone)
+        h.dispatch(VoiceEvent.Reset)
+        assertEquals(VoiceStage.Empty, h.stage)
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(6, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `failed stage sticky after later play`() {
+        val h = host()
+        h.loadChapter(3)
+        h.dispatch(VoiceEvent.Fail("tts-engine-missing"))
+        h.dispatch(VoiceEvent.Play(0))
+        assertEquals(VoiceStage.Failed, h.stage)
+        assertEquals("tts-engine-missing", h.reason)
+    }
+
+    @Test
+    fun `mixed batch tally matches events`() {
+        val h = host()
+        h.loadChapter(4)
+        h.dispatch(VoiceEvent.Play(2))
+        h.dispatch(VoiceEvent.Play(-1))
+        h.dispatch(VoiceEvent.SetProfile(VoiceProfile(3.0f, 0.1f, "vox")))
+        h.dispatch(VoiceEvent.Buffer(120L))
+        h.dispatch(VoiceEvent.Resume)
+        assertEquals(6, h.stats.eventTotal)
+        assertEquals(1, h.stats.invalidCount)
+        assertEquals(1, h.stats.clampedCount)
+        assertEquals(1, h.stats.bufferedCount)
+    }
+
+    @Test
+    fun `negative chapter count then play still invalid`() {
+        val h = host()
+        h.loadChapter(-3)
+        h.dispatch(VoiceEvent.Play(0))
+        assertEquals(2, h.stats.invalidCount)
+        assertEquals(0, h.state.sentenceIndex)
+    }
 }

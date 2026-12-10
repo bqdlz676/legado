@@ -120,4 +120,35 @@ class I18nfallbackHostTest {
         assertEquals(1, snap["fallbackCount"])
         assertTrue(FallbackStats.Empty.snapshot().values.all { it == 0 })
     }
+
+    @Test
+    fun `failed stage rejects later resolve`() {
+        val h = I18nfallbackHost()
+        h.dispatch(I18nfallbackEvent.Resolve(LocaleRequest("  ", "en", emptyMap()), 1000L))
+        val before = h.stats.rejectedCount
+        h.dispatch(
+            I18nfallbackEvent.Resolve(
+                LocaleRequest("k", "en", mapOf("en" to mapOf("k" to "K"))),
+                2000L,
+            ),
+        )
+        assertEquals(FallbackStage.Failed, h.stage)
+        assertEquals(before + 1, h.stats.rejectedCount)
+        assertEquals(1000L, h.state.nowMs)
+    }
+
+    @Test
+    fun `empty bundle then resolve recovers ready`() {
+        val h = I18nfallbackHost()
+        h.dispatch(I18nfallbackEvent.Resolve(LocaleRequest("k", "en", emptyMap()), 1000L))
+        h.dispatch(
+            I18nfallbackEvent.Resolve(
+                LocaleRequest("k", "en", mapOf("en" to mapOf("k" to "K"))),
+                2000L,
+            ),
+        )
+        assertEquals(FallbackStage.Ready, h.stage)
+        assertEquals("K", h.state.entry.resolved)
+        assertEquals(2000L, h.state.nowMs)
+    }
 }

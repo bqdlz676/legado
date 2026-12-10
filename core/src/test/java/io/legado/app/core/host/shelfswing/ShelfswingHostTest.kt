@@ -70,6 +70,18 @@ class ShelfswingHostTest {
     }
 
     @Test
+    fun `re-issuing weight after latch does not double count`() {
+        val h = ShelfswingHost()
+        h.dispatch(ShelfswingEvent.SetFlip(90f))
+        h.dispatch(ShelfswingEvent.SetWeight(15f))
+        assertEquals(1, h.stats.latchCount)
+        // 同态再发书重：锁止仍成立，边沿不翻转，计数不再增加。
+        h.dispatch(ShelfswingEvent.SetWeight(12f))
+        assertTrue(h.state.latch)
+        assertEquals(1, h.stats.latchCount)
+    }
+
+    @Test
     fun `heavy load on steep flip latches and counts latch`() {
         val h = ShelfswingHost()
         h.dispatch(ShelfswingEvent.SetFlip(90f))
@@ -149,8 +161,10 @@ class ShelfswingHostTest {
         h.dispatch(ShelfswingEvent.SetFlip(120f))
         val snap = h.stats.snapshot()
         assertEquals(2, snap["eventTotal"])
-        assertEquals(1, snap["clampedCount"])
-        assertEquals(1, snap["idempotentCount"])
+        // 两次 Flip120 均 >90 越界，各计 clamped 一次，共 2。
+        assertEquals(2, snap["clampedCount"])
+        // 幂等需 rawKg 已设（判据⑤）；未喂 weight，第二次不成立幂等，idempotent=0。
+        assertEquals(0, snap["idempotentCount"])
         val emptySnap = ShelfswingStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }

@@ -18,6 +18,8 @@ import io.legado.app.core.host.remindsched.SchedState
  * - 四态 Ready / Degraded(有 invalid) / Empty(未调度) / Failed（判据⑥）。
  *
  * 边界兜底：负 nowMs 按 0 收；免打扰起点终点相等视为区间关闭。
+ *
+ * 收口取舍：时刻分量闭区间 [0,23] / [0,59]，端点等号合法、越界才回落默认 09:00；固定时刻与当前 tod 等号也滚到次日，保证 nextMs 严格晚于 nowMs；免打扰起点终点相等视为区间关闭，不做顺延；跨夜区间按隔夜包裹判定；推算只用整数除法取余，不读系统钟。
  */
 class RemindschedHost {
 

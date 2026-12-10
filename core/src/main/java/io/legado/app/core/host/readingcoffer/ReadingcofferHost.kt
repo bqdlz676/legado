@@ -135,16 +135,12 @@ class ReadingcofferHost {
 
         recomputeReverb()
         noisy = reverberation > NOISY_GATE
+        // 嘈杂由混响双维判定收口在井深事件；井格事件只回读快照标记，不重复累计嘈杂计数，避免同态双计。
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingcofferMark.CLAMPED
-            }
-            noisy -> {
-                degraded = true
-                stats = stats.copy(noisyCount = stats.noisyCount + 1)
-                lastMark = ReadingcofferMark.NOISY
             }
             else -> lastMark = ReadingcofferMark.PLAIN
         }

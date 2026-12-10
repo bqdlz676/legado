@@ -180,4 +180,21 @@ class InkmummyHostTest {
         assertEquals(1f, h.state.opacity, 1e-4f)
         assertFalse(h.state.clumped)
     }
+
+    @Test
+    fun `failed reason names resin field`() {
+        val h = InkmummyHost()
+        h.dispatch(InkmummyEvent.SetRatio(Float.NaN))
+        assertTrue(h.reason!!.contains("树脂"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkmummyHost()
+        h.dispatch(InkmummyEvent.SetRatio(Float.POSITIVE_INFINITY))
+        h.dispatch(InkmummyEvent.Reset)
+        assertEquals(InkmummyStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkmummyMark.PLAIN, h.lastMark)
+    }
 }

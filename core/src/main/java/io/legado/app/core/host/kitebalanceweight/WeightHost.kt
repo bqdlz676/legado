@@ -14,6 +14,8 @@ class WeightHost {
 
     /**
      * 全量排序并截取 TopK。
+     * 为什么归一化、加权与并列兜底收口在本方法：批内对照值只在此处算一遍，外部不就地改指标，
+     * 保证同一批记录重复排序名次与分组一致，空批回确定空结果而不留半成品条目。
      * @param records 纸鸢记录批；空批返回空结果。
      * @param scheme 权重方案。
      * @param topK 前列条数；小于等于 0 时 TopK 为空，全量仍正常给出。
@@ -96,13 +98,13 @@ class WeightHost {
 
     /** 归一化：值 / 上限；上限非正或值为 NaN 时回 0。 */
     private fun normalize(value: Double, max: Double): Double {
-        if (max <= 0.0 || value.isNaN()) return 0.0
+        if (max <= 0.0 || !value.isFinite()) return 0.0
         return value / max
     }
 
     /** 入参清洗：NaN 记 0，负数记 0；指标口径只接受非负。 */
     private fun safe(value: Double): Double {
-        if (value.isNaN() || value < 0.0) return 0.0
+        if (!value.isFinite() || value < 0.0) return 0.0
         return value
     }
 

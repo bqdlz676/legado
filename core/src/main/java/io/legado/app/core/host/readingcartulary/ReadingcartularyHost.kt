@@ -87,6 +87,9 @@ class ReadingcartularyHost {
     /** 当前失序标记（快照回读）。 */
     private var disordered: Boolean = false
 
+    /** 上一帧失序标志：合取派生标记只在 false→true 跃迁时计一次，用于边沿触发。 */
+    private var wasDisordered: Boolean = false
+
     /** 当前调阅效率（快照回读）。 */
     private var retrieval: Float = 0f
 
@@ -130,6 +133,7 @@ class ReadingcartularyHost {
         recomputeRetrieval()
         // 卷宗事件只读回读失序标记；失序计数由索引深事件落账，避免同态双计。
         disordered = indexDepth <= DISORDER_DEPTH && charterCount > DISORDER_CHARTERS
+        commitDisorderedTransition()
         when {
             clamped -> {
                 degraded = true
@@ -167,17 +171,14 @@ class ReadingcartularyHost {
 
         recomputeRetrieval()
         disordered = indexDepth <= DISORDER_DEPTH && charterCount > DISORDER_CHARTERS
+        commitDisorderedTransition()
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingcartularyMark.CLAMPED
             }
-            disordered -> {
-                degraded = true
-                stats = stats.copy(disorderedCount = stats.disorderedCount + 1)
-                lastMark = ReadingcartularyMark.DISORDERED
-            }
+            disordered -> lastMark = ReadingcartularyMark.DISORDERED
             else -> lastMark = ReadingcartularyMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -190,6 +191,7 @@ class ReadingcartularyHost {
         indexDepth = 0
         charterKnown = false
         disordered = false
+        wasDisordered = false
         retrieval = 0f
         rawCharters = null
         rawDepth = null
@@ -198,6 +200,19 @@ class ReadingcartularyHost {
         reason = null
         lastMark = ReadingcartularyMark.PLAIN
         return publish()
+    }
+
+    /**
+     * 失序由索引深与卷宗数合取派生，不归任一 setter：只在 false→true 跃迁时计一次，
+     * 两入口共用本段，避免同一失序态被第二个字段事件重复累计。
+     */
+    private fun commitDisorderedTransition() {
+        val became = disordered && !wasDisordered
+        if (became) {
+            degraded = true
+            stats = stats.copy(disorderedCount = stats.disorderedCount + 1)
+        }
+        wasDisordered = disordered
     }
 
     /** 判据③：效率 = min(1, 卷宗/5000×0.4 + 索引深/6.0×0.6)，再钳到 [0, 1]。 */

@@ -80,7 +80,7 @@ class DiziWeightHost {
         return if (position < 0) null else position + 1
     }
 
-    /** 三套方案的标签列表，供界面切换控件直接取用。 */
+    /** 三套方案的标签列表；枚举标签集中在此导出，界面切换控件不另写文案，避免标签与枚举漂移。 */
     fun schemeLabels(): List<String> = WeightScheme.values().map { it.label }
 
     /**
@@ -108,7 +108,7 @@ class DiziWeightHost {
         return groups.filterValues { it.size > 1 }.values.flatten()
     }
 
-    /** 分数中位数：偶数个取中间两项均值；空结果返回 null。 */
+    /** 分数中位数：偶数个取中间两项均值；空结果返回 null，空序列不伪造中位值，上层按 null 判空态。 */
     fun medianScore(result: WeightResult): Double? {
         val scores = result.voices.map { it.score }.sorted()
         if (scores.isEmpty()) return null
@@ -128,13 +128,13 @@ class DiziWeightHost {
         return loudness.coerceAtLeast(0.0)
     }
 
-    /** 排序末位候选；空结果返回 null。 */
+    /** 排序末位候选；空结果返回 null，不补零分记录，避免空态被误当成真实末位。 */
     fun weakest(result: WeightResult): WeightedVoice? = result.voices.lastOrNull()
 
     /** 是否存在同分并列；并列在上层需要二次排列，这里只给布尔标记。 */
     fun hasTies(result: WeightResult): Boolean = tiedVoices(result).isNotEmpty()
 
-    /** 取前 n 名贡献分解；n<=0 取全部，超长按长度截，口径与 TopK 一致。 */
+    /** 取前 n 名贡献分解；只在全量排序上截前缀、不重算权重，K 口径与 TopK 一致。 */
     fun topContributors(result: WeightResult, n: Int): List<WeightedVoice> {
         val k = when {
             n <= 0 -> result.voices.size
@@ -152,10 +152,10 @@ class DiziWeightHost {
         return result.voices.groupingBy { it.score.toInt() }.eachCount()
     }
 
-    /** 校验结果所用方案与给定方案是否一致：方案标签比对，供缓存结果复用判断。 */
+    /** 校验结果所用方案与给定方案是否一致；按标签比对缓存键，跨方案的旧结果不会被误复用。 */
     fun schemeMatches(result: WeightResult, scheme: WeightScheme): Boolean = result.scheme == scheme.label
 
-    /** 结果中全部候选编号，按排序后的次序返回；供上层按名次回查原候选。 */
+    /** 结果中全部候选编号，按排序后的次序返回；只回传编号不回传候选对象，避免上层误改副本。 */
     fun candidateIndexes(result: WeightResult): List<Int> = result.voices.map { it.index }
 
     /** 按名次取候选（1 起）；名次越界返回 null，不给末位冒充。 */
@@ -164,10 +164,10 @@ class DiziWeightHost {
         return result.voices[rank - 1]
     }
 
-    /** 结果所用方案标签：供上报与缓存键对齐。 */
+    /** 结果所用方案标签；结果自带标签，上报与缓存键对齐时不必再反查枚举。 */
     fun resultScheme(result: WeightResult): String = result.scheme
 
-    /** 结果是否为有效排序：ok 且列表非空；错误分支返回 false。 */
+    /** 结果是否为有效排序：ok 且列表非空；错误分支的空表不算有效排序，防止空结果被当成排名使用。 */
     fun isRanked(result: WeightResult): Boolean = result.ok && result.voices.isNotEmpty()
 
     /**

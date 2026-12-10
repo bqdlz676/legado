@@ -6,13 +6,17 @@ import org.junit.Test
 import java.util.concurrent.CancellationException
 import java.util.regex.PatternSyntaxException
 
+/**
+ * 正文检索匹配单测（纯 JVM）：字面量 / 正则与大小写选项独立、空白与 Unicode 偏移、
+ * 导航环形回绕、长文计数与取消回调。
+ */
 class ContentSearchTest {
     @Test
     fun literalSearchPreservesWhitespaceAndDoesNotInterpretRegex() {
         assertEquals(listOf(0..2), findContentMatches("a.b aXb", "a.b", false, false))
         assertEquals(listOf(1..1, 3..3), findContentMatches("a b c", " ", false, false))
-        assertTrue(findContentMatches("abc", "", false, false).isEmpty())
-        assertTrue(findContentMatches("abc", "absent", false, false).isEmpty())
+        assertEquals(emptyList<IntRange>(), findContentMatches("abc", "", false, false))
+        assertEquals(emptyList<IntRange>(), findContentMatches("abc", "absent", false, false))
     }
 
     @Test

@@ -141,4 +141,35 @@ class ReadingcartularyHostTest {
         val emptySnap = ReadingcartularyStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingcartularyHost()
+        h.dispatch(ReadingcartularyEvent.SetCharters(1000))
+        h.dispatch(ReadingcartularyEvent.SetIndexDepth(3))
+        h.dispatch(ReadingcartularyEvent.SetIndexDepth(3))
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `disordered not re-counted when charters re-dispatched while still disordered`() {
+        val h = ReadingcartularyHost()
+        h.dispatch(ReadingcartularyEvent.SetCharters(1500))
+        h.dispatch(ReadingcartularyEvent.SetIndexDepth(1))
+        h.dispatch(ReadingcartularyEvent.SetCharters(1800))
+        assertTrue(h.state.disordered)
+        assertEquals(1, h.stats.disorderedCount)
+    }
+
+    @Test
+    fun `disordered clears when depth deepens`() {
+        val h = ReadingcartularyHost()
+        h.dispatch(ReadingcartularyEvent.SetCharters(1500))
+        h.dispatch(ReadingcartularyEvent.SetIndexDepth(1))
+        assertTrue(h.state.disordered)
+        h.dispatch(ReadingcartularyEvent.SetIndexDepth(2))
+        assertFalse(h.state.disordered)
+        assertEquals(1, h.stats.disorderedCount)
+        assertEquals(ReadingcartularyStage.Degraded, h.stage)
+    }
 }

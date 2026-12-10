@@ -102,8 +102,8 @@ class FerryBlankStatsHost {
     fun qualityGrade(stats: FerryBlankStats): String {
         val ratio = validRatio(stats)
         return when {
-            ratio >= 0.9 -> "优"
-            ratio >= 0.6 -> "中"
+            ratio >= GRADE_EXCELLENT -> "优"
+            ratio >= GRADE_GOOD -> "中"
             else -> "差"
         }
     }
@@ -123,6 +123,12 @@ class FerryBlankStatsHost {
     // 是否出现过某类退化；注记层据此决定是否显示对应修复图例。
     fun hasKind(stats: FerryBlankStats, kind: BlankKind): Boolean {
         return (stats.byKind[kind] ?: 0) > 0
+    }
+
+    private companion object {
+        /** 可用率评级阈值：≥优限为优，≥中限为中，其余为差。 */
+        const val GRADE_EXCELLENT = 0.9
+        const val GRADE_GOOD = 0.6
     }
 
     // 空批次确定对象：计数全零、类型空表，下游遍历不会踩空。

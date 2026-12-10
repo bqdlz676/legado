@@ -203,4 +203,22 @@ class InkredochreHostTest {
         val emptySnap = InkredochreStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names iron field`() {
+        val h = InkredochreHost()
+        h.dispatch(InkredochreEvent.SetIron(Float.NaN))
+        val reason = requireNotNull(h.reason) { "failed reason names iron field 用例应产出 reason" }
+        assertTrue(reason.contains("含铁量"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkredochreHost()
+        h.dispatch(InkredochreEvent.SetIron(Float.POSITIVE_INFINITY))
+        h.dispatch(InkredochreEvent.Reset)
+        assertEquals(InkredochreStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkredochreMark.PLAIN, h.lastMark)
+    }
 }

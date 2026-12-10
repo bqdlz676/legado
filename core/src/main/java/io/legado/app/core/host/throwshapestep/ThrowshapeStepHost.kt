@@ -128,12 +128,10 @@ object ThrowshapeStepHost {
     fun bandCount(): Int = bandTable().size
 
     /** 单条落阶结果的文字描述：有效给工序名，非法给原因。 */
-    fun describe(outcome: ThrowshapeStepOutcome): String =
-        if (outcome.isValid) {
-            "${outcome.stage?.label}（${bandRangeText(outcome.stage!!)}）"
-        } else {
-            reasonLabel(outcome.err)
-        }
+    fun describe(outcome: ThrowshapeStepOutcome): String {
+        val stage = outcome.stage ?: return reasonLabel(outcome.err)
+        return "${stage.label}（${bandRangeText(stage)}）"
+    }
 
     /** 工艺壁厚区间中段厚度，用作放样参照值。 */
     fun bandMidpoint(stage: StepStage): Double {

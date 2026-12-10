@@ -6,7 +6,6 @@ import io.legado.app.ui.map.globe.astro.proj.StarProjector
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -245,7 +244,7 @@ class SkyContractTest {
             latDeg = 0.0, lonDeg = 0.0, lstDeg = 0.0,
             out,
         )
-        assertTrue(ok)
+        assertEquals(true, ok)
         assertEquals(540f, out[0], 1e-3f)
         assertEquals(960f, out[1], 1e-3f)
         assertTrue(out[2] > 0f)
@@ -341,7 +340,7 @@ class SkyContractTest {
             latDeg = 0.0, lonDeg = 0.0, lstDeg = 0.0,
             out,
         )
-        assertTrue(ok)
+        assertEquals(true, ok)
         assertTrue(out[2] > 0f)
         assertEquals(540f, out[0], 1e-2f)
         assertEquals(860f, out[1], 1e-2f)
@@ -389,9 +388,8 @@ class SkyContractTest {
                 yawDeg = 0.0, expectedAltDeg = 30.0, expectedAzDeg = 0.0),
         )
         for (c in cases) {
-            val recovered = recoverHorizonAltAz(c)
-            assertNotNull("${c.tag} 投影被深度剔除，地平坐标不可恢复", recovered)
-            val (alt, az) = recovered!!
+            val recovered = requireNotNull(recoverHorizonAltAz(c)) { "${c.tag} 投影被深度剔除，地平坐标不可恢复" }
+            val (alt, az) = recovered
             assertEquals("${c.tag} 高度角偏差", c.expectedAltDeg, alt, HORIZON_TOLERANCE_DEG)
             assertEquals("${c.tag} 方位角偏差", c.expectedAzDeg, az, HORIZON_TOLERANCE_DEG)
         }
@@ -455,10 +453,8 @@ class SkyContractTest {
         controller.setObservationTime(injectedUtc)
 
         val snapshot = controller.nextFrame(0.016, 0L)
-        assertNotNull(snapshot.sky)
-        val frame = snapshot.sky!!
-        assertNotNull(frame.observerLatLon)
-        val obs = frame.observerLatLon!!
+        val frame = requireNotNull(snapshot.sky)
+        val obs = requireNotNull(frame.observerLatLon)
         assertEquals(0.0, obs.latDeg, 1e-9)
         assertEquals(0.0, obs.lonDeg, 1e-9)
 
@@ -477,7 +473,7 @@ class SkyContractTest {
             latDeg = obs.latDeg, lonDeg = obs.lonDeg, lstDeg = frame.siderealTimeDeg,
             out = outFrame,
         )
-        assertTrue(okFrame)
+        assertEquals(true, okFrame)
         val outDirect = FloatArray(3)
         val okDirect = StarProjector.project(
             SkyViewMode.SKY_EARTH,
@@ -487,7 +483,7 @@ class SkyContractTest {
             latDeg = 0.0, lonDeg = 0.0, lstDeg = expectedLst,
             out = outDirect,
         )
-        assertTrue(okDirect)
+        assertEquals(true, okDirect)
         assertArrayEquals(outDirect, outFrame, 1e-4f)
     }
 }

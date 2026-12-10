@@ -145,4 +145,21 @@ class ScentweightHostTest {
         assertEquals(1, s.durationFirstRuns)
         assertEquals(1, s.topKCalls)
     }
+
+    // 主路径：A 留香 18 小时、工时 20 分钟，性价比为 18/20 = 0.9。
+    @Test
+    fun `efficiency is duration over labor`() {
+        val h = host()
+        assertEquals(0.9, h.efficiency(ScentItem("A", 18.0, 20.0)), 1e-9)
+    }
+
+    // 边界：空批分数极差回 0–0，不取极值不抛异常。
+    @Test
+    fun `empty batch score range falls back to zero`() {
+        val h = host()
+        h.rank(emptyList(), k = 3)
+        val (low, high) = h.scoreRange()
+        assertEquals(0.0, low, 1e-9)
+        assertEquals(0.0, high, 1e-9)
+    }
 }

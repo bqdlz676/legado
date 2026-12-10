@@ -139,4 +139,35 @@ class FrameCornerHostTest {
         val emptySnap = FrameCornerStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `阈值上方千分比挤线建议边长回查`() {
+        val h = FrameCornerHost()
+        h.dispatch(FrameCornerEvent.SetCorner(51, 200, 1000L))
+        assertEquals(255, h.state.ratioPermille)
+        assertTrue(h.state.crowded)
+        assertEquals(50, h.state.suggestedLen)
+    }
+
+    @Test
+    fun `综合批次成功挤线失败拒收计数时刻回查`() {
+        val h = FrameCornerHost()
+        h.dispatch(FrameCornerEvent.SetCorner(20, 200, 1000L))
+        h.dispatch(FrameCornerEvent.SetCorner(60, 200, 1001L))
+        h.dispatch(FrameCornerEvent.SetCorner(50, 200, 1002L))
+        h.dispatch(FrameCornerEvent.SetCorner(20, 0, 1003L))
+        h.dispatch(FrameCornerEvent.SetCorner(20, 200, 1004L))
+        val s = h.stats
+        assertEquals(5, s.eventTotal)
+        assertEquals(2, s.successCount)
+        assertEquals(1, s.crowdedCount)
+        assertEquals(1, s.failedCount)
+        assertEquals(1, s.rejectedCount)
+        assertEquals(0, s.idempotentCount)
+        assertEquals(1002L, s.lastSeenMs)
+
+        h.dispatch(FrameCornerEvent.Reset)
+        assertEquals(5, h.stats.eventTotal)
+        assertEquals(FrameCornerStage.Empty, h.stage)
+    }
 }

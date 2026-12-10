@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkindigo2
 
+import kotlin.math.min
+
 /**
  * 靛青墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，发酵比 / 石灰比钳制、
  * 浓度折算与开缸判定收口在本类，接线侧只能发事件不能就地改状态；
@@ -199,5 +201,5 @@ class Inkindigo2Host(initial: IndigoSpec) {
     }
 
     private fun derive(ferment: Float, lime: Float): Float =
-        minOf(DEPTH_MAX, ferment * FERMENT_WEIGHT + lime * LIME_WEIGHT)
+        min(DEPTH_MAX, ferment * FERMENT_WEIGHT + lime * LIME_WEIGHT)
 }

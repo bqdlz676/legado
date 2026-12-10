@@ -19,13 +19,13 @@ class MergeTest {
 
     /** 取 Merged 分支；非该态直接红，避免空断言。 */
     private fun merged(result: MergeOutcome): MergeOutcome.Merged {
-        assertTrue(result is MergeOutcome.Merged)
+        assertEquals(true, result is MergeOutcome.Merged)
         return result as MergeOutcome.Merged
     }
 
     /** 取 Empty 分支；非该态直接红。 */
     private fun empty(result: MergeOutcome): MergeOutcome.Empty {
-        assertTrue(result is MergeOutcome.Empty)
+        assertEquals(true, result is MergeOutcome.Empty)
         return result as MergeOutcome.Empty
     }
 

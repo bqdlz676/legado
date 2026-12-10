@@ -138,4 +138,121 @@ class IncisecraftStepHostTest {
         assertEquals(0, counts[2])
         assertEquals(1, counts[5])
     }
+
+    @Test
+    fun `classifyRaw 与 classify 同阶同值`() {
+        assertEquals(host.classify(0.10).stageIndex, host.classifyRaw(0.10).stageIndex)
+        assertEquals(1, host.classifyRaw(0.10).stageIndex)
+    }
+
+    @Test
+    fun `stageOf 有效件回档位非法件回空`() {
+        assertEquals(IncisecraftStage.COARSE_CARVE, host.stageOf(0.40))
+        assertEquals(null, host.stageOf(-0.5))
+    }
+
+    @Test
+    fun `batchLabels 输出各档档名`() {
+        assertEquals(listOf("开坯", "阴刻填色"), host.batchLabels(listOf(0.10, 1.60)))
+    }
+
+    @Test
+    fun `compareDepth 按刻深前后比较`() {
+        val shallow = host.classify(0.10)
+        val deep = host.classify(1.60)
+        assertEquals(1, host.compareDepth(deep, shallow))
+        assertEquals(-1, host.compareDepth(shallow, deep))
+        assertEquals(0, host.compareDepth(shallow, host.classify(0.10)))
+    }
+
+    @Test
+    fun `isAdjacent 只认相邻阶号`() {
+        assertTrue(host.isAdjacent(1, 2))
+        assertFalse(host.isAdjacent(1, 3))
+    }
+
+    @Test
+    fun `stageDepthRange 闭档与开档文本`() {
+        // 区间左开右闭（Host.kt:108）：(lower, upper]，与 Model.kt:57 contains 口径一致
+        assertEquals("(0.0, 0.2]", host.stageDepthRange(IncisecraftStage.ROUGH_BLANK))
+        assertEquals("> 2.0", host.stageDepthRange(IncisecraftStage.POLISH))
+    }
+
+    @Test
+    fun `describe 正常边界与非法件文案`() {
+        assertEquals("开坯｜刻深 0.1", host.describe(host.classify(0.10)))
+        assertEquals("粗刻｜刻深 0.6（边界件）", host.describe(host.classify(0.60)))
+        assertEquals("刻深不能为负", host.describe(host.classify(-0.5)))
+    }
+
+    @Test
+    fun `isDepthPlottable 合法区间外判不可落图`() {
+        assertTrue(host.isDepthPlottable(0.10))
+        assertFalse(host.isDepthPlottable(-0.5))
+        assertFalse(host.isDepthPlottable(80.0))
+        assertFalse(host.isDepthPlottable(Double.NaN))
+    }
+
+    @Test
+    fun `边界命中清单只挑边界件`() {
+        val results = host.classifyBatch(listOf(0.20, 0.40))
+        assertEquals(1, stats.boundaryHitResults(results).size)
+    }
+
+    @Test
+    fun `分阶平均刻深与区间`() {
+        val results = host.classifyBatch(listOf(0.10, 0.18))
+        assertEquals(0.14, stats.avgDepthOfStage(results, 1), 1e-9)
+        assertEquals(0.10 to 0.18, stats.depthRangeOfStage(results, 1))
+        assertEquals(0.0, stats.avgDepthOfStage(results, 2), 1e-9)
+    }
+
+    @Test
+    fun `阶占比有效率与最深最浅下标`() {
+        val results = host.classifyBatch(listOf(0.10, 3.00, -0.5))
+        val ratio = stats.stageRatio(results)
+        assertEquals(0.5, ratio[1]!!, 1e-9)
+        assertEquals(0.5, ratio[5]!!, 1e-9)
+        assertEquals(2.0 / 3.0, stats.validRatio(results), 1e-9)
+        assertEquals(1, stats.deepestIndex(results))
+        assertEquals(0, stats.shallowestIndex(results))
+    }
+
+    @Test
+    fun `有序分布按阶号一到五排列`() {
+        val results = host.classifyBatch(listOf(0.10, 3.00))
+        assertEquals(listOf(1 to 1, 2 to 0, 3 to 0, 4 to 0, 5 to 1), stats.orderedDistribution(results))
+    }
+
+    @Test
+    fun `infinite depth judged not finite`() {
+        val r = host.classify(Double.POSITIVE_INFINITY)
+        assertEquals(IncisecraftStepCode.NOT_FINITE, r.status)
+    }
+
+    @Test
+    fun `upper limit depth passes as valid`() {
+        val r = host.classify(IncisecraftLimits.MAX_DEPTH)
+        assertTrue(r.isValid)
+    }
+
+    @Test
+    fun `boundary hits counted by stage`() {
+        val results = host.classifyBatch(listOf(0.20, 0.60, 0.40))
+        val byStage = stats.boundaryCountByStage(results)
+        assertEquals(1, byStage[1])
+        assertEquals(1, byStage[2])
+    }
+
+    @Test
+    fun `stage by index lookup and out of range null`() {
+        assertEquals(IncisecraftStage.FINE_CARVE, IncisecraftStage.byIndex(3))
+        assertEquals(null, IncisecraftStage.byIndex(99))
+    }
+
+    @Test
+    fun `polish band ratio saturates to one`() {
+        val r = host.classify(3.00)
+        assertEquals(1.0, r.bandRatio, 1e-9)
+    }
 }

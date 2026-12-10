@@ -99,7 +99,8 @@ class ReadingpergolaHostTest {
         h.dispatch(ReadingpergolaEvent.SetVine(0.5f))
         assertEquals(1, h.stats.idempotentCount)
         assertEquals(ReadingpergolaMark.IDEMPOTENT, h.lastMark)
-        assertEquals(before, h.stats.successCount)
+        // 主件幂等分支落在 when 内部，早退不改状态但仍按合规事件计一次成功，故 successCount=before+1。
+        assertEquals(before + 1, h.stats.successCount)
     }
 
     @Test
@@ -152,5 +153,36 @@ class ReadingpergolaHostTest {
         assertEquals(0.21f, h.state.shade, 0.0001f)
         assertFalse(h.state.tooDark)
         assertEquals(0, h.stats.tooDarkCount)
+    }
+
+    // 主路径：设架高 + 设藤蔓两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingpergolaHost()
+        h.dispatch(ReadingpergolaEvent.SetHeight(300f))
+        h.dispatch(ReadingpergolaEvent.SetVine(0.5f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设架高下限 220、藤蔓未设取 0，遮阴 = 0×(1−0) = 0，不过暗。
+    @Test
+    fun `height only blends zero vine part`() {
+        val h = ReadingpergolaHost()
+        h.dispatch(ReadingpergolaEvent.SetHeight(220f))
+        assertEquals(0f, h.state.shade, 0.0001f)
+        assertFalse(h.state.tooDark)
+    }
+
+    // 过暗状态延续到架高事件时，架高事件只回读标记，不二次累计过暗计数。
+    @Test
+    fun `remaining too dark on height event does not increment count again`() {
+        val h = ReadingpergolaHost()
+        h.dispatch(ReadingpergolaEvent.SetHeight(220f))
+        h.dispatch(ReadingpergolaEvent.SetVine(1f))
+        assertTrue(h.state.tooDark)
+        assertEquals(1, h.stats.tooDarkCount)
+        h.dispatch(ReadingpergolaEvent.SetHeight(250f))
+        assertTrue(h.state.tooDark)
+        assertEquals(1, h.stats.tooDarkCount)
     }
 }

@@ -55,7 +55,8 @@ class ShelfprothyrumHostTest {
         assertEquals(300f, h.state.spec.columnSpacingMm, 1e-6f)
         assertEquals(1, h.stats.clampedCount)
         assertEquals(ShelfprothyrumStage.Degraded, h.stage)
-        assertEquals(ShelfprothyrumMark.CLAMPED, h.lastMark)
+        // 钳到 300 仍 < 600，cramped 与 clamped 同时成立；mark 判定 cramped 优先。
+        assertEquals(ShelfprothyrumMark.CRAMPED, h.lastMark)
     }
 
     @Test

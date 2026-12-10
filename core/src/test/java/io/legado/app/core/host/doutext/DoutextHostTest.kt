@@ -18,8 +18,9 @@ class DoutextHostTest {
         assertEquals(0, r.sentences[0].start)
         assertEquals(6, r.sentences[0].end)
         assertEquals(6, r.sentences[1].start)
-        assertEquals(12, r.sentences[1].end)
-        assertEquals(12, r.charCount)
+        // 原句「学而时习之。不亦说乎？」共 11 字，末句 end=11、charCount=11（DoutextHost:62）
+        assertEquals(11, r.sentences[1].end)
+        assertEquals(11, r.charCount)
     }
 
     @Test
@@ -110,5 +111,20 @@ class DoutextHostTest {
     fun stateNamesAreFixed() {
         assertEquals("Ready", DoutextStats.stateOf(host.split("甲。")))
         assertEquals("Empty", DoutextStats.stateOf(host.split("")))
+    }
+
+    // 对账 · 空句与超长分别进 empty/failed 计数。
+    @Test
+    fun `stats empty and failed counts`() {
+        val empty = DoutextStats.of(host.split(""))
+        val failed = DoutextStats.of(host.split("甲".repeat(DoutextHost.MAX_CHARS + 1)))
+        assertEquals(1, empty.emptyCount)
+        assertEquals(1, failed.failedCount)
+    }
+
+    // 对账 · 无可断内容时最长句文本回空串，不伪造句面。
+    @Test
+    fun `longestText empty result returns blank`() {
+        assertEquals("", host.longestText(host.split("")))
     }
 }

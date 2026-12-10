@@ -12,7 +12,6 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayOutputStream
@@ -87,7 +86,7 @@ class HttpLogInterceptorTest {
         }
 
         val captured = record
-        assertNotNull(captured)
+        requireNotNull(captured)
         assertEquals(200, captured?.statusCode)
         assertFalse(captured?.url.orEmpty().contains("query-secret"))
         assertFalse(captured?.requestHeaders.orEmpty().contains("request-secret"))
@@ -138,7 +137,7 @@ class HttpLogInterceptorTest {
             assertEquals(listOf(59L, 58L), HttpLogStore.latest(2).map { it.id })
             assertEquals(1, HttpLogStore.latest(0).size)
             assertEquals(50, HttpLogStore.latest(100).size)
-            assertNotNull(HttpLogStore.get(59L))
+            requireNotNull(HttpLogStore.get(59L))
         } finally {
             HttpLogStore.clear()
             AppLog.clear()

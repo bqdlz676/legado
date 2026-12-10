@@ -152,6 +152,10 @@ class ShelpateraHost {
         if (!dishKnown) {
             return reject()
         }
+        if (t.isNaN() || t.isInfinite()) {
+            fail("刻深非有限值：$t")
+            return state
+        }
 
         // 判据⑤：连续同刻深同盘径幂等，早退不改状态。
         val idempotent = rawDish != null && rawDepth != null && rawDepth == t

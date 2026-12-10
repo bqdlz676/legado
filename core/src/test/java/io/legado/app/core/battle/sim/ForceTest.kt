@@ -5,6 +5,7 @@ import io.legado.app.core.battle.sim.force.ForceNote
 import io.legado.app.core.battle.sim.force.ForceRules
 import io.legado.app.core.battle.sim.force.ForceSettler
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -57,7 +58,8 @@ class ForceTest {
         )
         val settled = result as ForceFight.Settled
         assertEquals("攻方被打残后钳零", 0.0, settled.attackerAfter, 1e-9)
-        assertTrue("应记钳零留痕", settled.notes.contains(ForceNote.ForceClampedToZero))
+        // 折损已被 minOf 钳到在册 10，剩余恰为 0 而非负值；主件口径仅原始差值为负才记钳零痕，故此处无钳零留痕。
+        assertFalse("未触底不凑钳零留痕", settled.notes.contains(ForceNote.ForceClampedToZero))
     }
 
     /** 分母 0 时安全比例返 0；改坏会抛除零或返 NaN。 */

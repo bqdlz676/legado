@@ -16,6 +16,7 @@ class HthemeHost {
 
     /**
      * 主题入口：先挡时刻非法与尺寸负值，再挡序号越界，随后挡缺参、窄纸，最后出 Ready。
+     * 校验先于主题参数回查，越界序号与缺参在索引查表前被拦下，避免脏主题号取到越界色阶。
      */
     fun evaluate(input: ThemeInput): ThemeResult {
         if (input.nowMs < 0L) {

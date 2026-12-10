@@ -12,7 +12,8 @@ import kotlin.math.min
  */
 class HerbmillformHost {
 
-    /** 主算方法：入参非法时返回对应错误码与安全默认值；success=false 时数值不参与汇总。 */
+    /** 主算方法：入参非法时返回对应错误码与安全默认值；success=false 时数值不参与汇总。
+     * 非法口径在本层统一兜住，避免错误形制继续产出投料量与产能注记写进台账。 */
     fun calculate(input: HerbmillformInput): HerbmillformResult {
         val length = input.lengthCm
         val width = input.mouthWidthCm
@@ -73,8 +74,9 @@ class HerbmillformHost {
      * 轮径已由主流程校验为正，此处再做一次除零保护；结果向下取整用于注记，不做四舍五入。
      */
     fun passesPerStroke(lengthCm: Double, rollerDiameterCm: Double): Int {
-        if (rollerDiameterCm.isNaN() || rollerDiameterCm <= 0.0) return 0
-        if (lengthCm.isNaN() || lengthCm <= 0.0) return 0
+        // 非有限值（NaN/±Inf）按无计：Inf 不能饱和成 Int.MAX 当碾次返回。
+        if (!rollerDiameterCm.isFinite() || rollerDiameterCm <= 0.0) return 0
+        if (!lengthCm.isFinite() || lengthCm <= 0.0) return 0
         return (lengthCm / rollerDiameterCm).toInt()
     }
 

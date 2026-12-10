@@ -159,4 +159,29 @@ class ReadingambulacrumHostTest {
         assertEquals(0, empty.congestedCount)
         assertTrue(empty.snapshot().values.all { it == 0 })
     }
+
+    @Test
+    fun `congested clears when turns reduced`() {
+        val h = ReadingambulacrumHost()
+        h.dispatch(ReadingambulacrumEvent.SetBays(40))
+        h.dispatch(ReadingambulacrumEvent.SetTurns(13))
+        assertTrue(h.state.congested)
+        h.dispatch(ReadingambulacrumEvent.SetTurns(6))
+        assertFalse(h.state.congested)
+        assertEquals(1, h.stats.congestedCount)
+        assertEquals(0.55625f, h.state.flow, 1e-4f)
+        assertEquals(ReadingambulacrumStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `bays event keeps congested mark without double count`() {
+        val h = ReadingambulacrumHost()
+        h.dispatch(ReadingambulacrumEvent.SetBays(40))
+        h.dispatch(ReadingambulacrumEvent.SetTurns(13))
+        h.dispatch(ReadingambulacrumEvent.SetBays(50))
+        assertTrue(h.state.congested)
+        assertEquals(1, h.stats.congestedCount)
+        assertEquals(0.428125f, h.state.flow, 1e-4f)
+        assertEquals(3, h.stats.eventTotal)
+    }
 }

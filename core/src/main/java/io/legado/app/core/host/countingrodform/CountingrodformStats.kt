@@ -66,8 +66,8 @@ class CountingrodformStats {
     /** 束径分档：按毫米口径把束径归入细 / 中 / 粗三档，供工艺注记归类。 */
     fun bundleBand(diameterMm: Double): String = when {
         diameterMm <= 0.0 -> "无束"
-        diameterMm < 3.0 -> "细束"
-        diameterMm < 6.0 -> "中束"
+        diameterMm < FormLimits.BAND_THIN_MM -> "细束"
+        diameterMm < FormLimits.BAND_MID_MM -> "中束"
         else -> "粗束"
     }
 

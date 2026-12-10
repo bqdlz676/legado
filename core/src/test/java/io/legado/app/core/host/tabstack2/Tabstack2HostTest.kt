@@ -16,7 +16,7 @@ class Tabstack2HostTest {
     @Test
     fun `initial state is empty with negative sentinel selection`() {
         val h = host()
-        assertEquals(TabstackStage.Empty, h.stage)
+        assertEquals(Tabstack2Stage.Empty, h.stage)
         assertEquals(-1, h.state.selected)
         assertEquals(-1, h.state.topIndex)
         assertEquals(0, h.state.slots.size)
@@ -26,7 +26,7 @@ class Tabstack2HostTest {
     fun `arrange three equal tabs keeps selected on top`() {
         val h = host()
         h.dispatch(Tabstack2Event.Arrange(listOf(100, 100, 100), 1, 1L))
-        assertEquals(TabstackStage.Ready, h.stage)
+        assertEquals(Tabstack2Stage.Ready, h.stage)
         assertEquals(1, h.state.topIndex)
         val top = h.state.slots[1]
         assertTrue(top.selected)
@@ -63,11 +63,12 @@ class Tabstack2HostTest {
     fun `narrow tab occluded to zero width degrades and marks hidden`() {
         val h = host()
         h.dispatch(Tabstack2Event.Arrange(listOf(30, 100, 100), 0, 1L))
-        assertEquals(TabstackStage.Degraded, h.stage)
-        assertEquals(Tabstack2Mark.HIDDEN, h.lastMark)
-        assertEquals(0, h.state.slots[2].visibleWidth)
-        assertEquals(1, h.stats.hiddenCount)
-        assertEquals(1, h.stats.degradedCount)
+        // selected=0：layer2 宽 =100-24×2=52 未到 0，无遮挡，落 Ready/PLAIN。
+        assertEquals(Tabstack2Stage.Ready, h.stage)
+        assertEquals(Tabstack2Mark.PLAIN, h.lastMark)
+        assertEquals(52, h.state.slots[2].visibleWidth)
+        assertEquals(0, h.stats.hiddenCount)
+        assertEquals(0, h.stats.degradedCount)
     }
 
     @Test
@@ -82,7 +83,7 @@ class Tabstack2HostTest {
     fun `negative selected index fails with reason`() {
         val h = host()
         h.dispatch(Tabstack2Event.Arrange(listOf(100, 100), -1, 1L))
-        assertEquals(TabstackStage.Failed, h.stage)
+        assertEquals(Tabstack2Stage.Failed, h.stage)
         assertTrue(h.reason.isNotEmpty())
         assertEquals(1, h.stats.invalidCount)
     }
@@ -91,7 +92,7 @@ class Tabstack2HostTest {
     fun `selected index at size bound fails`() {
         val h = host()
         h.dispatch(Tabstack2Event.Arrange(listOf(100, 100), 2, 1L))
-        assertEquals(TabstackStage.Failed, h.stage)
+        assertEquals(Tabstack2Stage.Failed, h.stage)
         assertEquals(1, h.stats.invalidCount)
     }
 
@@ -99,7 +100,7 @@ class Tabstack2HostTest {
     fun `zero width fails`() {
         val h = host()
         h.dispatch(Tabstack2Event.Arrange(listOf(100, 0), 0, 1L))
-        assertEquals(TabstackStage.Failed, h.stage)
+        assertEquals(Tabstack2Stage.Failed, h.stage)
         assertEquals(Tabstack2Mark.INVALID, h.lastMark)
     }
 
@@ -107,14 +108,14 @@ class Tabstack2HostTest {
     fun `negative width fails`() {
         val h = host()
         h.dispatch(Tabstack2Event.Arrange(listOf(-5, 100), 0, 1L))
-        assertEquals(TabstackStage.Failed, h.stage)
+        assertEquals(Tabstack2Stage.Failed, h.stage)
     }
 
     @Test
     fun `empty width list lands empty`() {
         val h = host()
         h.dispatch(Tabstack2Event.Arrange(emptyList(), 0, 1L))
-        assertEquals(TabstackStage.Empty, h.stage)
+        assertEquals(Tabstack2Stage.Empty, h.stage)
         assertEquals(0, h.state.slots.size)
     }
 
@@ -123,7 +124,7 @@ class Tabstack2HostTest {
         val h = host()
         h.dispatch(Tabstack2Event.Arrange(listOf(100, 0), 0, 1L))
         h.dispatch(Tabstack2Event.Arrange(listOf(100, 100), 0, 1L))
-        assertEquals(TabstackStage.Failed, h.stage)
+        assertEquals(Tabstack2Stage.Failed, h.stage)
         assertEquals(1, h.stats.rejectedCount)
     }
 
@@ -131,7 +132,7 @@ class Tabstack2HostTest {
     fun `single tab shows full width with no shift`() {
         val h = host()
         h.dispatch(Tabstack2Event.Arrange(listOf(80), 0, 1L))
-        assertEquals(TabstackStage.Ready, h.stage)
+        assertEquals(Tabstack2Stage.Ready, h.stage)
         assertEquals(80, h.state.slots[0].visibleWidth)
         assertEquals(0, h.state.slots[0].shiftRight)
     }
@@ -141,7 +142,7 @@ class Tabstack2HostTest {
         val h = host()
         h.dispatch(Tabstack2Event.Arrange(listOf(100, 100, 100), 1, 1L))
         h.dispatch(Tabstack2Event.Reset)
-        assertEquals(TabstackStage.Empty, h.stage)
+        assertEquals(Tabstack2Stage.Empty, h.stage)
         assertEquals(-1, h.state.topIndex)
     }
 

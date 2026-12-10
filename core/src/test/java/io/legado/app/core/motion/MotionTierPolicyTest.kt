@@ -196,6 +196,21 @@ class MotionTierPolicyTest {
     }
 
     @Test
+    fun `fps at upper bound 240 is legal and stays full`() {
+        // 帧率上界闭区间：240.0 不越界，无低帧信号，保持完整档 300ms。
+        val r = resolved(decide(fps = listOf(240.0, 60.0, 60.0)))
+        assertEquals(MotionTierPolicy.MotionTier.FULL, r.tier)
+        assertEquals(300L, r.durationMillis)
+    }
+
+    @Test
+    fun `frame at threshold 45 does not count as low`() {
+        // 低帧阈值边界：末帧恰为 45.0（不低于 45），窗口非全低，不触发降档。
+        val r = resolved(decide(fps = listOf(40.0, 41.0, 45.0)))
+        assertEquals(MotionTierPolicy.MotionTier.FULL, r.tier)
+    }
+
+    @Test
     fun `resolved duration matches centralized tier constant`() {
         // 时长口径：结论时长必须等于档位集中定义的基准时长，不另立副本。
         val r = resolved(decide(saver = true))

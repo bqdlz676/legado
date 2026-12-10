@@ -4,6 +4,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 音频离线缓存播放的取用与一致性契约守卫（源码静态闸门）。
+ *
+ * 守的边界：播放先查持久缓存再用预载 url；媒体缓存支持 content uri 上游；持久缓存须有完成标记；
+ * 旧目录缓存事件不更新当前目录；损坏持久缓存先重试、清理对应章节后才报终态错。
+ */
 class AudioOfflineCachePlaybackTest {
 
     @Test

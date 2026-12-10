@@ -151,6 +151,10 @@ class InkbiceHost {
         if (!mineralKnown) {
             return reject()
         }
+        if (v.isNaN() || v.isInfinite()) {
+            fail("胶量比例非有限值：$v")
+            return state
+        }
         binderKnown = true
 
         // 判据⑤：连续同胶量同矿粉幂等，早退不改状态。

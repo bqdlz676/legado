@@ -147,4 +147,24 @@ class BackupselectHostTest {
         assertEquals(SelectMark.EmptySource, result.mark)
         assertEquals(SelectStage.Empty, host.stage())
     }
+
+    @Test
+    fun `stats snapshot exposes total selected selectable by key`() {
+        val host = seededHost(listOf(item("a", "书库"), item("b", "进度"), item("c", "书签")))
+        host.accept(SelectEvent.Toggle("a"))
+        val snap = host.stats().snapshot()
+        assertEquals(3, snap["totalCount"])
+        assertEquals(1, snap["selectedCount"])
+        assertEquals(3, snap["selectableCount"])
+        assertEquals("Toggle", host.stats().lastAction)
+    }
+
+    @Test
+    fun `not found and non selectable reasons carry target id`() {
+        val host = seededHost(listOf(item("a", "书库", selectable = false)))
+        val missing = host.accept(SelectEvent.Toggle("ghost"))
+        assertEquals("条目未命中：ghost", missing.reason)
+        val locked = host.accept(SelectEvent.Toggle("a"))
+        assertEquals("该条目不可勾选：a", locked.reason)
+    }
 }

@@ -87,9 +87,6 @@ class ShelfcavettoHost {
     /** 是否已设弧半径（判据⑥ Empty 口径）。 */
     private var radiusKnown: Boolean = false
 
-    /** 是否已设出挑深度；未设前默认下限不触发啃边标记，避免空数据误报。 */
-    private var projectionKnown: Boolean = false
-
     /** 当前啃边标记（快照回读）。 */
     private var nicked: Boolean = false
 
@@ -138,19 +135,14 @@ class ShelfcavettoHost {
         rawRadius = v
 
         recomputeShading()
+        // 啃边归属出挑维度：半径事件只回读快照标记，不重复累计 nickedCount，避免同态双计。
         nicked = projection > radius
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = ShelfcavettoMark.CLAMPED
-            }
-            nicked -> {
-                degraded = true
-                stats = stats.copy(nickedCount = stats.nickedCount + 1)
-                lastMark = ShelfcavettoMark.NICKED
-            }
-            else -> lastMark = ShelfcavettoMark.PLAIN
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = ShelfcavettoMark.CLAMPED
+        } else {
+            lastMark = ShelfcavettoMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
@@ -169,7 +161,6 @@ class ShelfcavettoHost {
             fail("出挑深度非有限值：$v")
             return state
         }
-        projectionKnown = true
 
         // 判据⑤：连续同出挑同半径幂等，早退不改状态。
         val idempotent = rawRadius != null && rawProjection != null && rawProjection == v
@@ -215,7 +206,6 @@ class ShelfcavettoHost {
         radius = RADIUS_MIN
         projection = PROJ_MIN
         radiusKnown = false
-        projectionKnown = false
         nicked = false
         shading = 0f
         rawRadius = null

@@ -59,6 +59,16 @@ class InkwillowHostTest {
     }
 
     @Test
+    fun `re-issuing threads after tangled does not double count`() {
+        val h = hostWithWillow(15, 0.9f)
+        assertEquals(1, h.stats.tangledCount)
+        // 同态再发柳丝：缠结仍成立，柳丝事件只回读，计数不再增加。
+        h.dispatch(InkwillowEvent.SetThreads(18))
+        assertTrue(h.state.tangled)
+        assertEquals(1, h.stats.tangledCount)
+    }
+
+    @Test
     fun `droop exactly point eighty five does not tangle`() {
         val h = hostWithWillow(15, 0.85f)
         // 垂度严格大于 0.85 才垂乱，闸门等号不成立。
@@ -150,5 +160,24 @@ class InkwillowHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = InkwillowStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `failed reason names droop field`() {
+        val h = InkwillowHost()
+        h.dispatch(InkwillowEvent.SetThreads(15))
+        h.dispatch(InkwillowEvent.SetDroop(Float.NaN))
+        assertTrue(h.reason!!.contains("墨垂度"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkwillowHost()
+        h.dispatch(InkwillowEvent.SetThreads(15))
+        h.dispatch(InkwillowEvent.SetDroop(Float.POSITIVE_INFINITY))
+        h.dispatch(InkwillowEvent.Reset)
+        assertEquals(InkwillowStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkwillowMark.PLAIN, h.lastMark)
     }
 }

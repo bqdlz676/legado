@@ -207,4 +207,23 @@ class StockpilestepHostTest {
         val stats = StockpilestepStats().summarize(results)
         assertEquals(2, stats.highWaterCount)
     }
+
+    // 主路径：容量 1.0 压在下限等号为正，库存 0.5 水位比 0.5 落常阶。
+    @Test
+    fun `capacity one lower bound valid normal`() {
+        val r = host.classify(0.5, 1.0)
+        assertTrue(r.isValid)
+        assertEquals(StepLevel.NORMAL, r.level)
+        assertEquals(0.5, r.ratio, 1e-9)
+    }
+
+    // 边界：走势差额恰为持平阈值 1e-9 等号，不判上涨，归持平。
+    @Test
+    fun `steady epsilon equal treated steady`() {
+        val trend = host.trend(0.20, 0.20 + STEADY_EPSILON)
+        assertTrue(trend.steady)
+        assertFalse(trend.rising)
+        assertFalse(trend.falling)
+        assertEquals(STEADY_EPSILON, trend.delta, 1e-12)
+    }
 }

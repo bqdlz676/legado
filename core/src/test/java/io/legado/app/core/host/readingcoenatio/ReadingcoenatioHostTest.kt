@@ -166,4 +166,34 @@ class ReadingcoenatioHostTest {
         host.accept(CoenatioEvent.SetReaders(13))
         assertEquals(0, host.stats().clamped.toInt())
     }
+
+    // 事件总数随每条事件累加。
+    @Test
+    fun `event total accumulates across events`() {
+        val host = ReadingcoenatioHost()
+        host.accept(CoenatioEvent.SetReaders(13))
+        host.accept(CoenatioEvent.SetBeat(15))
+        assertEquals(2, host.stats().events.toInt())
+    }
+
+    // 边界：只设席数、节拍未设取下限 1，顺畅度 = 24/24×0.35 + 1/30×0.65 ≈ 0.3717，节拍 1 判抢读。
+    @Test
+    fun `readers only blends beat lower bound part`() {
+        val host = ReadingcoenatioHost()
+        host.accept(CoenatioEvent.SetReaders(24))
+        assertEquals(0.3717f, host.state().smoothness, 1e-3f)
+        assertTrue(host.state().jostling)
+    }
+
+    // 抢读状态延续到席数事件时，席数事件只回读标记，不二次累计抢读计数。
+    @Test
+    fun `remaining jostling on readers event does not increment count again`() {
+        val host = ReadingcoenatioHost()
+        host.accept(CoenatioEvent.SetReaders(13))
+        host.accept(CoenatioEvent.SetBeat(2))
+        assertEquals(1, host.stats().jostling.toInt())
+        host.accept(CoenatioEvent.SetReaders(14))
+        assertTrue(host.state().jostling)
+        assertEquals(1, host.stats().jostling.toInt())
+    }
 }

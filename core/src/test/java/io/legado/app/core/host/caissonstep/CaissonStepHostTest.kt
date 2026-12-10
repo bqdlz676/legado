@@ -73,12 +73,13 @@ class CaissonStepHostTest {
         assertEquals(4, host.classify(7).stepIndex)
     }
 
-    // 等值归属：9 归阶五上界。
+    // 等值归属：9 归阶五。
     @Test
     fun `上界九归阶五`() {
         val r = host.classify(9)
         assertEquals(5, r.stepIndex)
-        assertEquals("上界", r.boundaryKind)
+        // 阶五区间 [9,9] 上下界重合，装配时先判下界（CaissonStepStats.ok: kind when 顺序）→ 下界
+        assertEquals("下界", r.boundaryKind)
     }
 
     // 零层：低于下限错误码。
@@ -163,5 +164,71 @@ class CaissonStepHostTest {
         assertNotNull(host.describe(host.classify(5)))
         assertNotNull(host.boundText(3))
         assertNotNull(host.describe(host.classify(-1)))
+    }
+
+    // 无穷大同样按非数值拦下，不渗进区间比较。
+    @Test
+    fun `无穷大回非数值错误码`() {
+        assertEquals(CaissonStepStats.ERR_NAN, host.classify(Double.POSITIVE_INFINITY).errorCode)
+    }
+
+    // 二层是阶一上界，闭区间归阶一并记上界。
+    @Test
+    fun `二层记阶一上界`() {
+        val r = host.classify(2)
+        assertTrue(r.onBoundary)
+        assertEquals("上界", r.boundaryKind)
+    }
+
+    // 到代表层数的差值：二层对单层代表差 1。
+    @Test
+    fun `差值取代表层距离`() {
+        assertEquals(1, host.classify(2).distanceToRepresentative)
+    }
+
+    // 代表层数直取：阶三代表 5；阶号越界回 0。
+    @Test
+    fun `代表层数与越界兜底`() {
+        assertEquals(5, host.representativeOf(3))
+        assertEquals(0, host.representativeOf(9))
+    }
+
+    // 阶号前后步：初阶不前退、顶级不后越，非法回 0。
+    @Test
+    fun `阶号前后步钳制`() {
+        assertEquals(1, host.previousStep(1))
+        assertEquals(5, host.nextStep(5))
+        assertEquals(0, host.previousStep(0))
+    }
+
+    // 录入原因四态固定文案。
+    @Test
+    fun `录入原因四态`() {
+        assertEquals("低于单层", host.reasonOf(0))
+        assertEquals("超过九重", host.reasonOf(10))
+        assertEquals("偶数层非奇数制", host.reasonOf(2))
+        assertEquals("合制", host.reasonOf(5))
+    }
+
+    // 区间回显：合法给闭区间，非法回未定阶。
+    @Test
+    fun `区间回显与未定阶兜底`() {
+        assertEquals("3–4 层", host.boundText(2))
+        assertEquals("未定阶", host.boundText(0))
+    }
+
+    // 常量与覆盖区间回读。
+    @Test
+    fun `阶数与覆盖区间`() {
+        assertEquals(5, host.stepCount())
+        assertEquals("1–9 层", host.coveredRange())
+    }
+
+    // 混合批量：非法条目不影响其余，错误码原样保留。
+    @Test
+    fun `混合批量保留非法条`() {
+        val list = host.classifyAll(listOf(1, 10))
+        assertEquals(2, list.size)
+        assertEquals(CaissonStepStats.ERR_TOO_HIGH, list[1].errorCode)
     }
 }

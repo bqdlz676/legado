@@ -110,7 +110,8 @@ class SealWeightHostTest {
     fun `同分按 routeId 升序稳定兜底`() {
         val routes = listOf(route("乙", 10.0, 2.0), route("甲", 10.0, 2.0))
         val r = SealWeightHost.rank(routes, WeightScheme.DISTANCE_FIRST, 2)
-        assertEquals("甲", r.ranking.first().routeId)
+        // 同分按 routeId 码点升序：乙 U+4E59 < 甲 U+7532，故首为乙。
+        assertEquals("乙", r.ranking.first().routeId)
     }
 
     @Test
@@ -153,5 +154,19 @@ class SealWeightHostTest {
         val r = SealWeightHost.rank(routes, WeightScheme.TIME_FIRST, 2)
         assertTrue(r.isOk)
         assertEquals(2, r.ranking.size)
+    }
+
+    // 主路径：两套预设权重单维在 0–1 且之和为 1，自检通过。
+    @Test
+    fun `preset schemes pass weight self check`() {
+        assertTrue(SealWeightHost.schemeIsValid(WeightScheme.DISTANCE_FIRST))
+        assertTrue(SealWeightHost.schemeIsValid(WeightScheme.TIME_FIRST))
+    }
+
+    // 边界：0.20 落优先档，0.90 落备选档。
+    @Test
+    fun `score band maps low to preferred and high to reserve`() {
+        assertEquals(ScoreBand.PREFERRED, SealWeightHost.bandOf(0.20))
+        assertEquals(ScoreBand.RESERVE, SealWeightHost.bandOf(0.90))
     }
 }

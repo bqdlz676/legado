@@ -74,7 +74,7 @@ class ExplosionView @JvmOverloads constructor(context: Context, attrs: Attribute
     @JvmOverloads
     fun explode(bitmap: Bitmap?, bound: Rect, startDelay: Long, view: View? = null) {
         val currentDuration = customDuration
-        val explosion = ExplosionAnimator(this, bitmap!!, bound)
+        val explosion = ExplosionAnimator(this, bitmap ?: return, bound)
         explosion.addListener(object : AnimatorListenerAdapter() {
             override fun onAnimationEnd(animation: Animator) {
                 mExplosions.remove(animation)
@@ -116,7 +116,7 @@ class ExplosionView @JvmOverloads constructor(context: Context, attrs: Attribute
         animator.addListener(object : Animator.AnimatorListener {
             override fun onAnimationStart(animator: Animator) {
                 if (idPlayAnimationEffect != 0)
-                    MediaPlayer.create(context, idPlayAnimationEffect).start()
+                    MediaPlayer.create(context, idPlayAnimationEffect)?.start()
             }
 
             override fun onAnimationEnd(animator: Animator) {
@@ -137,7 +137,7 @@ class ExplosionView @JvmOverloads constructor(context: Context, attrs: Attribute
         animator.start()
         view.animate().setDuration(150).setStartDelay(startDelay.toLong()).scaleX(0f).scaleY(0f)
             .alpha(0f).start()
-        if (restartState!!)
+        if (restartState ?: false)
             explode(Utils.createBitmapFromView(view), r, startDelay.toLong(), view)
         else
             explode(Utils.createBitmapFromView(view), r, startDelay.toLong())

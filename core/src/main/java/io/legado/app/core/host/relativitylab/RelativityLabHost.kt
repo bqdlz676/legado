@@ -18,6 +18,8 @@ import io.legado.app.core.host.relativitylab.RelativityLabStats
  * - current = 最近一个可执行且未完成的步骤；
  * - 全部完成或跳过时单列终态 [LabTerminal.Done]，不占三态；
  * - Ready / Degraded（成环或阻塞）/ Empty（未加载）/ Failed 显式落态。
+ *
+ * 收口取舍：成环用 DFS 三色标记在栈上识别，回边遇 GRAY 即成环，不改步骤表、不死循环；被跳过步骤与已完成步骤同列落定集合，后继按前置未满足拒绝，不把跳过误当完成；终态与三态并行单列，全部落定才置 Done，空表或阻塞不退化成 Done；current 只取首个可执行未完成步，不做顺序以外的推断。
  */
 class RelativityLabHost {
 

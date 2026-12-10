@@ -129,4 +129,18 @@ class ThreshfloorFormHostTest {
         )
         assertEquals(2.0 / 3.0, stats.validRatio(results), 1e-9)
     }
+
+    // 主路径：风速 0.0 等号为非负下限，合法不置风速错误位，损失率为零。
+    @Test
+    fun zeroWindAcceptedLowerBound() {
+        val r = host.compute(YardInput(100.0, 30.0, 0.0))
+        assertEquals(0, r.errorCode)
+        assertEquals(0.0, r.lossRatePct, 1e-9)
+    }
+
+    // 边界：风速恰在起风线 8.0、厚度恰在闷籽线 60.0 等号，两段均不计损失。
+    @Test
+    fun lossThresholdsEqualBoundaryAddNoLoss() {
+        assertEquals(0.0, host.lossRate(YardLimits.WIND_DUST_MS, YardLimits.THICK_MUSTY_MM), 1e-9)
+    }
 }

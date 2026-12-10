@@ -16,6 +16,7 @@ class HblankHost {
 
     /**
      * 诊断入口：先挡时刻非法与负值，再按字号、页宽、主题顺序落空态，字数偏挤落 Degraded。
+     * 时刻与负值最先拦且不做默认兜底；各态只回键不就地判分支，壳层可直接渲染。
      */
     fun diagnose(input: BlankInput): BlankResult {
         if (input.nowMs < 0L) {

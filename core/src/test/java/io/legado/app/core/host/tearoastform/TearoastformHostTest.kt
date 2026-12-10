@@ -127,6 +127,30 @@ class TearoastformHostTest {
         assertEquals(TearoastformConst.CLASS_SMALL, r.batchClass)
     }
 
+    // 手算：鲜叶重 `>0`、含水率 `>=0.0`、厚度 `>=0.5`，下限端点含边界；
+    // 0.01kg / 含水率 0.0 / 厚度 0.5cm 三参均不越界，落 OK。
+    @Test
+    fun `下限端点含水率零厚度零点五合法`() {
+        val r = host.compute(0.01, 0.0, 0.5)
+        assertEquals(TearoastformConst.OK, r.errorCode)
+    }
+
+    // 手算：紧邻上限第一值 500.1>500 归 WEIGHT_OUT、0.951>0.95 归 MOISTURE_OUT、15.01>15.0 归 THICKNESS_OUT。
+    @Test
+    fun `紧邻上限第一值三参分别越界`() {
+        assertEquals(TearoastformConst.ERR_WEIGHT_OUT, host.compute(500.1, 0.75, 2.0).errorCode)
+        assertEquals(TearoastformConst.ERR_MOISTURE_OUT, host.compute(10.0, 0.951, 2.0).errorCode)
+        assertEquals(TearoastformConst.ERR_THICKNESS_OUT, host.compute(10.0, 0.75, 15.01).errorCode)
+    }
+
+    // 手算：档级 `<=5.0` 小焙、`<=20.0` 中焙、其余大焙；5.0 与 20.0 含边界，20.1 紧邻上界之外归大焙。
+    @Test
+    fun `档级界五与二十归属`() {
+        assertEquals(TearoastformConst.CLASS_SMALL, host.compute(5.0, 0.75, 2.0).batchClass)
+        assertEquals(TearoastformConst.CLASS_MID, host.compute(20.0, 0.75, 2.0).batchClass)
+        assertEquals(TearoastformConst.CLASS_LARGE, host.compute(20.1, 0.75, 2.0).batchClass)
+    }
+
     @Test
     fun `批次汇总区分正常与错误并给出合格率`() {
         val results = listOf(

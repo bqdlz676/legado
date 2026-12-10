@@ -152,4 +152,25 @@ class ReadingcavaediumHostTest {
         val emptySnap = ReadingcavaediumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingcavaediumHost()
+        h.dispatch(ReadingcavaediumEvent.SetCourt(4000))
+        h.dispatch(ReadingcavaediumEvent.SetRoof(50))
+        h.dispatch(ReadingcavaediumEvent.SetRoof(50))
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `damp clears when roof lowers`() {
+        val h = ReadingcavaediumHost()
+        h.dispatch(ReadingcavaediumEvent.SetCourt(4000))
+        h.dispatch(ReadingcavaediumEvent.SetRoof(80))
+        assertTrue(h.state.damp)
+        h.dispatch(ReadingcavaediumEvent.SetRoof(50))
+        assertFalse(h.state.damp)
+        assertEquals(1, h.stats.dampCount)
+        assertEquals(ReadingcavaediumStage.Degraded, h.stage)
+    }
 }

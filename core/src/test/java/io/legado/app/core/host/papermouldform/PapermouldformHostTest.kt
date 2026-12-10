@@ -223,4 +223,31 @@ class PapermouldformHostTest {
         assertEquals(0, snap["emptyCount"])
         assertEquals(0, snap["degradedCount"])
     }
+
+    @Test
+    fun `ready clears hint and reason code`() {
+        val h = host()
+        inspect(h, 120, 24, 24)
+        assertEquals("", h.lastHint)
+        assertEquals(0, h.reasonCode)
+        assertEquals("papermouldform-advice-none", h.state.adviceKey)
+    }
+
+    @Test
+    fun `over size strip and mesh and reset clears`() {
+        val stripOver = host()
+        inspect(stripOver, 120, 20_001, 24)
+        assertEquals(FormMark.OVER_SIZE, stripOver.lastMark)
+        assertEquals(2, stripOver.reasonCode)
+
+        val meshOver = host()
+        inspect(meshOver, 120, 24, 20_001)
+        assertEquals(FormMark.OVER_SIZE, meshOver.lastMark)
+        assertEquals(2, meshOver.reasonCode)
+
+        meshOver.dispatch(MoldEvent.Reset)
+        assertEquals(FormMark.READY, meshOver.lastMark)
+        assertEquals("", meshOver.lastHint)
+        assertEquals(0, meshOver.reasonCode)
+    }
 }

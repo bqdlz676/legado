@@ -179,4 +179,27 @@ class ReadingchartariumHostTest {
         host.accept(ChartariumEvent.Reset)
         assertTrue(host.stage() != ChartariumStage.Failed)
     }
+
+    // §C 统计：事件总数随每条事件累加。
+    @Test
+    fun `event total accumulates across events`() {
+        val host = ReadingchartariumHost()
+        host.accept(ChartariumEvent.SetRows(40))
+        host.accept(ChartariumEvent.SetSlots(15))
+        host.accept(ChartariumEvent.SetSlots(15))
+        assertEquals(3, host.stats().events.toInt())
+    }
+
+    // §C 判据④：阅案位补足到四分之一后堆压标记翻回，降级锁保持。
+    @Test
+    fun `piled clears when slots added`() {
+        val host = ReadingchartariumHost()
+        host.accept(ChartariumEvent.SetRows(8))
+        host.accept(ChartariumEvent.SetSlots(1))
+        assertTrue(host.state().piled)
+        host.accept(ChartariumEvent.SetSlots(2))
+        assertFalse(host.state().piled)
+        assertEquals(1, host.stats().piled.toInt())
+        assertEquals(ChartariumStage.Degraded, host.stage())
+    }
 }

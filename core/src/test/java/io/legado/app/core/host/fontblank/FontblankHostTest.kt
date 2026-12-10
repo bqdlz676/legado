@@ -129,4 +129,52 @@ class FontblankHostTest {
         assertEquals(2, h.stats.readyCount)
         assertEquals(FontblankStage.Ready, h.stage)
     }
+
+    @Test
+    fun `负屏宽失败边界外侧归类损坏回退档位回查`() {
+        val negWidth = host()
+        negWidth.dispatch(FontblankEvent.Evaluate(180, -1, 0))
+        assertEquals(FontblankStage.Failed, negWidth.stage)
+        assertEquals(1, negWidth.stats.rejectedCount)
+
+        val belowSize = host()
+        belowSize.dispatch(FontblankEvent.Evaluate(99, 1080, 0))
+        assertEquals(BlankReason.SIZE_OUT_OF_RANGE, belowSize.state.reason)
+        val aboveSize = host()
+        aboveSize.dispatch(FontblankEvent.Evaluate(321, 1080, 0))
+        assertEquals(BlankReason.SIZE_OUT_OF_RANGE, aboveSize.state.reason)
+        val narrow = host()
+        narrow.dispatch(FontblankEvent.Evaluate(180, 239, 0))
+        assertEquals(BlankReason.WIDTH_TOO_NARROW, narrow.state.reason)
+
+        val corrupt = host()
+        corrupt.dispatch(FontblankEvent.Evaluate(180, 1080, 1))
+        assertEquals(180, corrupt.state.fallbackSizeX10)
+        assertEquals(170, corrupt.state.fallbackRatioX100)
+    }
+
+    @Test
+    fun `综合批次各类计数与兜底非法口径回查`() {
+        val h = host()
+        h.dispatch(FontblankEvent.Evaluate(180, 1080, 0))
+        h.dispatch(FontblankEvent.Evaluate(160, 1080, 0))
+        h.dispatch(FontblankEvent.Evaluate(400, 1080, 0))
+        h.dispatch(FontblankEvent.Evaluate(180, 200, 0))
+        h.dispatch(FontblankEvent.Evaluate(180, 1080, 1))
+        h.dispatch(FontblankEvent.Evaluate(-1, 1080, 0))
+        val s = h.stats
+        assertEquals(6, s.eventTotal)
+        assertEquals(2, s.readyCount)
+        assertEquals(1, s.sizeOORCount)
+        assertEquals(1, s.narrowCount)
+        assertEquals(1, s.corruptCount)
+        assertEquals(3, s.fallbackCount)
+        assertEquals(3, s.invalidCount)
+        assertEquals(1, s.rejectedCount)
+
+        h.dispatch(FontblankEvent.Reset)
+        assertEquals(6, h.stats.eventTotal)
+        assertEquals(2, h.stats.readyCount)
+        assertEquals(FontblankStage.Empty, h.stage)
+    }
 }

@@ -86,7 +86,7 @@ class PeachweightHost {
             stage = WeightStage.Empty
             return state
         }
-        val safeDepth = e.paperThickness * SAFE_FRACTION_NUMERATOR / SAFE_FRACTION_DENOMINATOR
+        val safeDepth = (e.paperThickness.toLong() * SAFE_FRACTION_NUMERATOR / SAFE_FRACTION_DENOMINATOR).toInt()
         val reliefHeight = e.paperThickness - e.pressDepth
         val through = e.pressDepth > safeDepth
         if (through) {

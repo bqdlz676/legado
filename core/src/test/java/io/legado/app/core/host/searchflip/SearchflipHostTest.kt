@@ -3,6 +3,7 @@ package io.legado.app.core.host.searchflip
 import io.legado.app.core.host.searchflip.FlipEvent
 import io.legado.app.core.host.searchflip.FlipHostState
 import io.legado.app.core.host.searchflip.FlipMark
+import io.legado.app.core.host.searchflip.FlipStage
 import io.legado.app.core.host.searchflip.FlipState
 import io.legado.app.core.host.searchflip.SearchflipHost
 import io.legado.app.core.host.searchflip.SearchflipStats
@@ -216,5 +217,26 @@ class SearchflipHostTest {
         )
         assertFalse(SearchflipStats.Empty === stats)
         assertEquals(0, SearchflipStats.Empty.snapshot()["prevCount"])
+    }
+
+    // 主路径：空装载 stage 为 Empty，满额首页 stage 转 Ready。
+    @Test
+    fun `stage starts empty and turns ready on full seed`() {
+        val h = host()
+        h.accept(FlipEvent.Seed(emptyList(), 3, 1000L))
+        assertEquals(FlipStage.Empty, h.stage())
+        h.accept(FlipEvent.Seed(titles(5), 3, 1000L))
+        assertEquals(FlipStage.Ready, h.stage())
+    }
+
+    // 边界：Goto 游标 0 回到首页切片。
+    @Test
+    fun `goto zero returns to first page`() {
+        val h = host()
+        h.accept(FlipEvent.Seed(titles(6), 3, 1000L))
+        h.accept(FlipEvent.Goto(3))
+        val result = h.accept(FlipEvent.Goto(0))
+        assertEquals(listOf("t0", "t1", "t2"), snap(result).page)
+        assertEquals(0, snap(result).cursor)
     }
 }

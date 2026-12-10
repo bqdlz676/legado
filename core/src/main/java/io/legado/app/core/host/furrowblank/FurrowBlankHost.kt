@@ -92,7 +92,8 @@ class FurrowBlankHost {
     /** 取值兜底：非 null、有限且为正才采用原值，否则回落默认值。 */
     private fun safePositive(value: Double?, fallback: Double): Double {
         if (!isUsable(value)) return fallback
-        return value as Double
+        val x = value ?: return fallback
+        return x
     }
 
     /** 指定字段的默认值透出，供测试核对回落口径。 */

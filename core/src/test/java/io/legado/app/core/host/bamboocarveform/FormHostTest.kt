@@ -1,6 +1,7 @@
 package io.legado.app.core.host.bamboocarveform
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -137,5 +138,74 @@ class FormHostTest {
         assertEquals(0.0, result.stats.perimeter, 1e-12)
         assertEquals(0.0, result.stats.usableArea, 1e-12)
         assertEquals(0, result.stats.nodeCount)
+    }
+
+    @Test
+    fun `isAcceptable 区分通过与退回`() {
+        assertTrue(host.isAcceptable(FormInput(30.0, 3.0, 300.0)))
+        assertFalse(host.isAcceptable(FormInput(0.0, 3.0, 300.0)))
+    }
+
+    @Test
+    fun `summarize 汇总通过退回与直径区间`() {
+        val inputs = listOf(
+            FormInput(30.0, 3.0, 300.0),
+            FormInput(50.0, 5.0, 300.0),
+            FormInput(0.0, 3.0, 300.0)
+        )
+        val summary = host.summarize(inputs)
+        assertEquals(3, summary.total)
+        assertEquals(2, summary.accepted)
+        assertEquals(1, summary.rejected)
+        assertEquals(30.0, summary.minDiameter, 1e-9)
+        assertEquals(50.0, summary.maxDiameter, 1e-9)
+        assertTrue(summary.averageArea > 0.0)
+    }
+
+    @Test
+    fun `bandOf 三档归类非有限回落中段`() {
+        assertEquals(FormBand.SLIM, host.bandOf(FormInput(15.0, 2.0, 300.0)))
+        assertEquals(FormBand.MIDDLE, host.bandOf(FormInput(30.0, 3.0, 300.0)))
+        assertEquals(FormBand.FAT, host.bandOf(FormInput(100.0, 10.0, 300.0)))
+        assertEquals(FormBand.MIDDLE, host.bandOf(FormInput(Double.NaN, 3.0, 300.0)))
+    }
+
+    @Test
+    fun `soundWall 按壁厚比合理区间打标`() {
+        assertTrue(host.soundWall(FormInput(30.0, 3.0, 300.0)))
+        assertFalse(host.soundWall(FormInput(30.0, 12.0, 300.0)))
+    }
+
+    @Test
+    fun `describe 通过出指标串退回出原因`() {
+        val ok = host.describe(FormInput(30.0, 3.0, 300.0))
+        assertTrue(ok.contains("节数"))
+        val bad = host.describe(FormInput(0.0, 3.0, 300.0))
+        assertEquals("外径必须为正数", bad)
+    }
+
+    @Test
+    fun `countByBand 退回件不计档 countSoundWall 数稳妥件`() {
+        val inputs = listOf(
+            FormInput(15.0, 1.5, 300.0),
+            FormInput(30.0, 3.0, 300.0),
+            FormInput(100.0, 10.0, 300.0),
+            FormInput(0.0, 3.0, 300.0)
+        )
+        val counts = host.countByBand(inputs)
+        assertEquals(1, counts[FormBand.SLIM])
+        assertEquals(1, counts[FormBand.MIDDLE])
+        assertEquals(1, counts[FormBand.FAT])
+        assertEquals(3, host.countSoundWall(inputs))
+    }
+
+    @Test
+    fun `计算器纯函数分级余量内孔面积`() {
+        assertEquals("优", FormStatsCalculator.yieldGrade(1.0))
+        assertEquals(0.0, FormStatsCalculator.leftoverPitch(300.0), 1e-9)
+        assertEquals(150.0, FormStatsCalculator.leftoverPitch(150.0), 1e-9)
+        assertEquals(PI * 12.0 * 12.0, FormStatsCalculator.innerArea(30.0, 3.0), 1e-9)
+        assertTrue(FormStatsCalculator.wallSound(0.15))
+        assertFalse(FormStatsCalculator.wallSound(0.4))
     }
 }

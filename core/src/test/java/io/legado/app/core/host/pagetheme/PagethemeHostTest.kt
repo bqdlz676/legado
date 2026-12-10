@@ -134,4 +134,31 @@ class PagethemeHostTest {
         assertEquals(1, snap["switchedCount"])
         assertEquals(200, snap["transitionSnap"])
     }
+
+    @Test
+    fun `ready clears hint and reason`() {
+        val h = host()
+        h.dispatch(ThemeEvent.Switch("paper", -1, 1000L))
+        assertEquals(ThemeMark.PLAIN, h.lastMark)
+        assertEquals("", h.lastHint)
+        assertEquals("", h.reason)
+    }
+
+    @Test
+    fun `fail reset clear hint and unknown reason`() {
+        val failed = host()
+        failed.dispatch(ThemeEvent.Fail("theme-crash"))
+        assertEquals(ThemeMark.FAILED, failed.lastMark)
+        assertEquals("theme-failed", failed.lastHint)
+
+        failed.dispatch(ThemeEvent.Reset)
+        assertEquals(ThemeMark.PLAIN, failed.lastMark)
+        assertEquals("", failed.lastHint)
+        assertEquals("", failed.reason)
+
+        val unknown = host()
+        unknown.dispatch(ThemeEvent.Switch("sepia", -1, 1000L))
+        assertEquals("theme-kind-unknown", unknown.reason)
+        assertEquals(1, unknown.stats.rejectedCount)
+    }
 }

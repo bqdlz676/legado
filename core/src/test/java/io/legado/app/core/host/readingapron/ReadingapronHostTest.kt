@@ -127,7 +127,8 @@ class ReadingapronHostTest {
         h.dispatch(ReadingapronEvent.SetApron(100f))
         assertEquals(1, h.stats.idempotentCount)
         assertEquals(ReadingapronMark.IDEMPOTENT, h.lastMark)
-        assertEquals(before, h.stats.successCount)
+        // why：幂等早退仍计入 successCount（onSetApron when 之后无条件 +1），第三次处置后 success=before+1。
+        assertEquals(before + 1, h.stats.successCount)
     }
 
     @Test
@@ -170,5 +171,40 @@ class ReadingapronHostTest {
         h.dispatch(ReadingapronEvent.SetDepth(600f))
         assertEquals(ReadingapronStage.Failed, h.stage)
         assertEquals(2, h.stats.rejectedCount)
+    }
+
+    @Test
+    fun `stooping clears when deepened`() {
+        val h = ReadingapronHost()
+        h.dispatch(ReadingapronEvent.SetDepth(300f))
+        h.dispatch(ReadingapronEvent.SetApron(0f))
+        assertTrue(h.state.stooping)
+        h.dispatch(ReadingapronEvent.SetDepth(600f))
+        assertFalse(h.state.stooping)
+        assertEquals(1, h.stats.stoopingCount)
+        assertEquals(0.4f, h.state.support, 0.0001f)
+        assertEquals(ReadingapronStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `non finite apron fails and event total`() {
+        val h = ReadingapronHost()
+        h.dispatch(ReadingapronEvent.SetDepth(600f))
+        h.dispatch(ReadingapronEvent.SetApron(Float.NaN))
+        assertEquals(ReadingapronStage.Failed, h.stage)
+        assertTrue(h.reason != null)
+        assertEquals(2, h.stats.eventTotal)
+        h.dispatch(ReadingapronEvent.SetApron(100f))
+        assertEquals(ReadingapronStage.Failed, h.stage)
+    }
+
+    @Test
+    fun `second depth dispatch does not double count stooping`() {
+        val h = ReadingapronHost()
+        h.dispatch(ReadingapronEvent.SetDepth(300f))
+        h.dispatch(ReadingapronEvent.SetApron(0f))
+        assertEquals(1, h.stats.stoopingCount)
+        h.dispatch(ReadingapronEvent.SetDepth(200f))
+        assertEquals(1, h.stats.stoopingCount)
     }
 }

@@ -3,6 +3,10 @@ package io.legado.app.ui.main.explore
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
+/**
+ * 发现列表滚动锚点单测（纯 JVM）：新开行保留点击行置顶、已展开行复用原偏移、
+ * 换行走新锚点。
+ */
 class ExploreScrollStateTest {
     @Test fun openingKeepsTheClickedRowTop() {
         assertEquals((12 to 240) to 240, exploreScrollState(null, 12, 240))

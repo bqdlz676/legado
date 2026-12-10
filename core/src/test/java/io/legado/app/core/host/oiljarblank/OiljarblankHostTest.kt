@@ -180,4 +180,38 @@ class OiljarblankHostTest {
         assertEquals(0, stats.recoveredByCase())
         assertEquals(0.0, stats.recoveredRatio(), 0.0)
     }
+
+    @Test
+    fun `reset clears counts and restores empty state`() {
+        host.resolve(BlankInput(0.0, 200.0, 40.0, 80.0), nowMs)
+        host.resolve(BlankInput(300.0, 200.0, 0.0, 80.0), nowMs)
+        val empty = host.reset(nowMs)
+        val stats = host.stats()
+        assertEquals(0, stats.handledCount)
+        assertEquals(0, stats.recoveredCount)
+        assertNull(stats.lastCase)
+        assertEquals("未处理入参", empty.note)
+        assertEquals("未处理入参", host.current().note)
+    }
+
+    @Test
+    fun `stats recovered count ratio and last case`() {
+        host.resolve(BlankInput(300.0, 200.0, 40.0, 80.0), nowMs)
+        host.resolve(BlankInput(0.0, 200.0, 40.0, 80.0), nowMs)
+        host.resolve(BlankInput(300.0, 200.0, 0.0, 80.0), nowMs)
+        val stats = host.stats()
+        assertEquals(3, stats.handledCount)
+        assertEquals(2, stats.recoveredCount)
+        assertEquals(2, stats.recoveredByCase())
+        assertEquals(2.0 / 3.0, stats.recoveredRatio(), 1e-9)
+        assertEquals(BlankCase.ZERO_WEDGE, stats.lastCase)
+    }
+
+    @Test
+    fun `note text and current state mirror latest`() {
+        val missing = host.resolve(BlankInput(Double.NaN, Double.NaN, Double.NaN, Double.NaN), nowMs)
+        assertEquals("参数全缺，四项均回默认尺度", missing.note)
+        assertEquals(missing.case, host.current().case)
+        assertEquals(missing.safeLengthMm, host.current().safeLengthMm, 1e-9)
+    }
 }

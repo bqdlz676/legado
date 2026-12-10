@@ -177,4 +177,25 @@ class ErrorcopyHostTest {
         assertEquals(CopyKind.SOURCE_RULE, h.state.latest.kind)
         assertEquals(777L, h.state.latest.atMs)
     }
+
+    @Test
+    fun `同类别不同次数不计重复`() {
+        val h = host()
+        h.dispatch(ErrorcopyEvent.Compose(CopyKind.NETWORK, 1, 1L))
+        h.dispatch(ErrorcopyEvent.Compose(CopyKind.NETWORK, 2, 2L))
+        assertEquals(0, h.stats.repeatCount)
+        assertEquals(2, h.stats.composedTotal)
+    }
+
+    @Test
+    fun `复位后忽略被拒且快照键集合完整`() {
+        val h = host()
+        h.dispatch(ErrorcopyEvent.Compose(CopyKind.PARSE, 1, 1L))
+        h.dispatch(ErrorcopyEvent.Reset)
+        h.dispatch(ErrorcopyEvent.Dismiss)
+        assertEquals(0, h.stats.dismissedCount)
+        assertEquals(ErrorcopyHostState.Empty, h.hostState)
+        assertEquals("nothing-to-dismiss", h.lastHint)
+        assertEquals(8, h.stats.snapshot().size)
+    }
 }

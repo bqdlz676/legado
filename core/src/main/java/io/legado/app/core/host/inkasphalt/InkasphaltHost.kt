@@ -87,9 +87,6 @@ class InkasphaltHost {
     /** 是否已设纯度（判据⑥ Empty 口径）。 */
     private var purityKnown: Boolean = false
 
-    /** 是否已设目数；未设前不触发起霜标记，避免空数据误报。 */
-    private var meshKnown: Boolean = false
-
     /** 当前起霜标记（快照回读）。 */
     private var bloom: Boolean = false
 
@@ -166,7 +163,6 @@ class InkasphaltHost {
         if (!purityKnown) {
             return reject()
         }
-        meshKnown = true
 
         // 判据⑤：连续同目同比幂等，早退不改状态。
         val idempotent = rawPurity != null && rawMesh != null && rawMesh == n
@@ -207,7 +203,6 @@ class InkasphaltHost {
         purity = PURITY_MIN
         mesh = MESH_MIN
         purityKnown = false
-        meshKnown = false
         bloom = false
         depth = 0f
         rawPurity = null

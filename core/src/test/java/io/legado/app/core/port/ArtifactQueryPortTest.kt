@@ -58,7 +58,7 @@ class ArtifactQueryPortTest {
 
         val result = subject.query(ArtifactQueryRequest(keyword = "林"))
 
-        assertTrue(result is ArtifactQueryResult.Found)
+        assertEquals(true, result is ArtifactQueryResult.Found)
         val hits = (result as ArtifactQueryResult.Found).hits
         assertEquals(1, hits.size)
         val hit = hits.first()
@@ -175,7 +175,7 @@ class ArtifactQueryPortTest {
         val request = ArtifactQueryRequest(keyword = "不存在的名物词")
         val result = subject.query(request)
 
-        assertTrue(result is ArtifactQueryResult.NoHit)
+        assertEquals(true, result is ArtifactQueryResult.NoHit)
         val noHit = result as ArtifactQueryResult.NoHit
         assertEquals(request, noHit.query)
         assertTrue(noHit.reason.isNotEmpty())
@@ -191,7 +191,7 @@ class ArtifactQueryPortTest {
 
         val result = subject.query(ArtifactQueryRequest(keyword = "林"))
 
-        assertTrue(result is ArtifactQueryResult.Unavailable)
+        assertEquals(true, result is ArtifactQueryResult.Unavailable)
         assertTrue((result as ArtifactQueryResult.Unavailable).reason.isNotEmpty())
     }
 
@@ -204,7 +204,7 @@ class ArtifactQueryPortTest {
 
         val result = subject.query(ArtifactQueryRequest(keyword = "   "))
 
-        assertTrue(result is ArtifactQueryResult.InsufficientData)
+        assertEquals(true, result is ArtifactQueryResult.InsufficientData)
         assertTrue((result as ArtifactQueryResult.InsufficientData).reason.isNotEmpty())
     }
 
@@ -217,7 +217,7 @@ class ArtifactQueryPortTest {
 
         val result = subject.query(ArtifactQueryRequest(keyword = "林", limit = 0))
 
-        assertTrue(result is ArtifactQueryResult.InsufficientData)
+        assertEquals(true, result is ArtifactQueryResult.InsufficientData)
         val reason = (result as ArtifactQueryResult.InsufficientData).reason
         assertTrue(reason.contains("≥1"))
     }
@@ -233,7 +233,7 @@ class ArtifactQueryPortTest {
             ArtifactQueryRequest(keyword = "林", categories = setOf("虚构类目")),
         )
 
-        assertTrue(result is ArtifactQueryResult.InsufficientData)
+        assertEquals(true, result is ArtifactQueryResult.InsufficientData)
         val reason = (result as ArtifactQueryResult.InsufficientData).reason
         assertTrue(reason.contains("虚构类目"))
     }
@@ -252,7 +252,7 @@ class ArtifactQueryPortTest {
             ),
         )
 
-        assertTrue(result is ArtifactQueryResult.InsufficientData)
+        assertEquals(true, result is ArtifactQueryResult.InsufficientData)
         assertTrue((result as ArtifactQueryResult.InsufficientData).reason.contains("倒序"))
     }
 
@@ -288,7 +288,7 @@ class ArtifactQueryPortTest {
             ArtifactQueryRequest(keyword = "颦", includeAliases = false),
         )
 
-        assertTrue(result is ArtifactQueryResult.NoHit)
+        assertEquals(true, result is ArtifactQueryResult.NoHit)
     }
 
     @Test
@@ -302,7 +302,7 @@ class ArtifactQueryPortTest {
             ArtifactQueryRequest(keyword = "林", limit = MAX_QUERY_LIMIT + 1),
         )
 
-        assertTrue(result is ArtifactQueryResult.InsufficientData)
+        assertEquals(true, result is ArtifactQueryResult.InsufficientData)
         assertTrue((result as ArtifactQueryResult.InsufficientData).reason.contains("上界"))
     }
 
@@ -313,7 +313,7 @@ class ArtifactQueryPortTest {
 
         val result = subject.query(ArtifactQueryRequest(keyword = "林"))
 
-        assertTrue(result is ArtifactQueryResult.InsufficientData)
+        assertEquals(true, result is ArtifactQueryResult.InsufficientData)
         assertTrue((result as ArtifactQueryResult.InsufficientData).reason.isNotEmpty())
     }
 
@@ -331,7 +331,7 @@ class ArtifactQueryPortTest {
             ),
         )
 
-        assertTrue(result is ArtifactQueryResult.InsufficientData)
+        assertEquals(true, result is ArtifactQueryResult.InsufficientData)
         assertTrue((result as ArtifactQueryResult.InsufficientData).reason.contains("≥1"))
     }
 
@@ -342,6 +342,6 @@ class ArtifactQueryPortTest {
         val up = port(records = listOf(record(id = "p1", primaryName = "林黛玉")))
 
         assertFalse(down.isDataSourceReady())
-        assertTrue(up.isDataSourceReady())
+        assertEquals(true, up.isDataSourceReady())
     }
 }

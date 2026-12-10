@@ -4,6 +4,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 漫画阅读器离线缓存与长按存图契约单测（源码回证）：下载入口 / 长按存图开关、
+ * 离线缓存图片落盘顺序、封面与视图路径解析接线。
+ */
 class ReadMangaOfflineActionsTest {
 
     @Test

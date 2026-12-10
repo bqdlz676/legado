@@ -104,7 +104,8 @@ class GlueblankHostTest {
         assertEquals(2L, s.empty)
         assertEquals(1L, s.failed)
         assertEquals(1L, s.heightZero)
-        assertEquals(1L, s.thicknessIllegal)
+        // 本批无 glueThickness<0 用例（#2 胶厚为 0 走 degraded），thicknessIllegal=0
+        assertEquals(0L, s.thicknessIllegal)
         assertEquals(1L, s.pagesZero)
         assertEquals(1L, s.borderlineZero)
         assertEquals(1L, s.heightNegative)
@@ -162,5 +163,25 @@ class GlueblankHostTest {
         assertEquals(1L, snap["ready"])
         assertEquals(0L, snap["failed"])
         assertEquals(1L, snap["events"])
+    }
+
+    @Test
+    fun `多负值优先级书脊负先于页数负`() {
+        val h = host()
+        assertEquals("heightneg", h.probe(-1, 5, -3).reason)
+        val h2 = host()
+        assertEquals("pagesneg", h2.probe(0, 5, -3).reason)
+    }
+
+    @Test
+    fun `页数负细分计数复位后保留`() {
+        val h = host()
+        h.probe(200, 5, -3)
+        h.accept(GlueBlankEvent.Reset)
+        val s = h.stats()
+        assertEquals(1L, s.events)
+        assertEquals(1L, s.failed)
+        assertEquals(1L, s.pagesNegative)
+        assertEquals(GlueBlankStage.Empty, h.stage())
     }
 }

@@ -34,6 +34,9 @@ object SoakgrindCode {
 
     /** 温度为负：摄氏温度不可能为负，视为录入错误。 */
     const val TEMP_NEG = 2
+
+    /** 温度为无穷大：非有限值，无法比较温区落阶。 */
+    const val TEMP_INFINITE = 3
 }
 
 /**

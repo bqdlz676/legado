@@ -123,4 +123,24 @@ class SyncclockHostTest {
         assertEquals(0L, h.state.correctedMs)
         assertEquals(ClockStage.Empty, h.stage)
     }
+
+    // 主路径：设备时刻与 nowMs 均为 0 等号非负下限，合法不判非法，修正时刻落 0。
+    @Test
+    fun `zero device time and now accepted lower bound`() {
+        val h = host()
+        align(h, deviceNowMs = 0L, offsetMs = 0L, toleranceMs = 100L, nowMs = 0L)
+        assertTrue(h.state.aligned)
+        assertEquals(0L, h.state.correctedMs)
+        assertEquals(ClockStage.Ready, h.stage)
+    }
+
+    // 边界：容忍上限 0 等号配零偏移，band 不超阈值，仍落 Ready。
+    @Test
+    fun `zero tolerance equal with zero offset ready`() {
+        val h = host()
+        align(h, deviceNowMs = 1000L, offsetMs = 0L, toleranceMs = 0L, nowMs = 1000L)
+        assertTrue(h.state.aligned)
+        assertEquals(0L, h.state.bandMs)
+        assertEquals(ClockStage.Ready, h.stage)
+    }
 }

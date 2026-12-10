@@ -11,6 +11,7 @@ class AshBlankHost {
     /**
      * 解析一条输入并产出兜底快照。
      * 优先级：全 NaN → 极巨/无穷 → 极微 → 空容积/负孔径 → 零孔 → 负孔数 → 正常。
+     * 为什么 NaN/无穷先判：它们参与比较会失真；要件缺失与量级后判，避免零值被极微分支抢先认领。
      */
     fun resolve(input: AshBlankInput): AshBlankSnapshot {
         val snapshot = when {
@@ -26,7 +27,7 @@ class AshBlankHost {
         return snapshot
     }
 
-    /** 便捷重载：以三个度量直接入参。 */
+    /** 便捷重载：以三个度量直接入参，免去组装 Input；分类与收敛口径与 Input 入口完全一致，避免两条链路分叉。 */
     fun resolve(volume: Double, holeDiameter: Double, holeCount: Double): AshBlankSnapshot {
         return resolve(AshBlankInput(volume, holeDiameter, holeCount))
     }
@@ -145,10 +146,13 @@ class AshBlankHost {
         note = AshBlankMath.describe(AshBlankKind.NORMAL)
     )
 
-    /** 读取当前统计快照；快照不随后续 resolve 变动。 */
+    /**
+     * 读取当前统计快照；快照不随后续 resolve 变动。
+     * 为什么只返回累计件：内部统计随 resolve 累加，外露可变引用会让接线侧误改累计口径。
+     */
     fun snapshot(): AshBlankStats = stats
 
-    /** 清空累计计数，兜底阈值与缺省口径保持不变。 */
+    /** 清空累计计数：回放到初始空台账便于新一轮批次对账；兜底阈值与安全缺省口径保持不变，只清计数不动规则。 */
     fun reset() {
         stats = AshBlankStats()
     }

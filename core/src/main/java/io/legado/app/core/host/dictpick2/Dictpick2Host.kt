@@ -24,7 +24,10 @@ class Dictpick2Host {
         mark = Pick2Mark.OK,
     )
 
-    /** 投递一个取词事件，返回定位结果。 */
+    /**
+     * 投递一个取词事件，返回定位结果。
+     * 事件先归入定位或复位两条支路，定位前先累计 locates 计数，统计与扩词规则解耦，复位只清轨迹不清累计。
+     */
     fun accept(event: Pick2Event): Pick2Result = when (event) {
         is Pick2Event.Locate -> locate(event.text, event.offset)
         is Pick2Event.Reset -> onReset()

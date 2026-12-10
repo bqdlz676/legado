@@ -59,7 +59,11 @@ class MapRouteHost {
 
     private val recorder = MapRouteStatsRecorder()
 
-    /** 投递一个路线事件，返回迁移回执。 */
+    /**
+     * 投递一个路线事件，返回迁移回执。
+     * 为什么坐标归一化、id 去重、游标推进与缩放钳制收口在本入口：越界过滤、先到者优先与末尾不动只随本入口推进，
+     * 外部不就地改航点列表与游标，保证同一批航点重复迁移四态结论一致，复位只清路线而累计台账不清零。
+     */
     fun accept(event: MapRouteEvent): MapRouteResult {
         recorder.recordEvent()
         return when (event) {
@@ -84,8 +88,9 @@ class MapRouteHost {
         var dropped = 0L
         var deduped = 0L
         for (raw in list) {
-            // 判据①：分量越界即丢弃。
-            if (raw.x < 0f || raw.x > 1f || raw.y < 0f || raw.y > 1f) {
+            // 判据①：分量非有限或越界即丢弃；NaN/无穷比较恒为 false，须先于区间比较拦截。
+            if (!raw.x.isFinite() || !raw.y.isFinite() ||
+                raw.x < 0f || raw.x > 1f || raw.y < 0f || raw.y > 1f) {
                 dropped++
                 continue
             }

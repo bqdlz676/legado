@@ -82,7 +82,8 @@ class ReadingcandleHostTest {
         assertEquals(10, h.state.spec.burnedMinutes)
         assertEquals(0f, h.state.remainingRatio, 1e-4f)
         assertEquals(1, h.stats.clampedCount)
-        assertEquals(ReadingcandleMark.CLAMPED, h.lastMark)
+        // 主件 `onBurn`（ReadingcandleHost.kt L39-44）：剩余比 0<0.1 先落 NEARLY，标记优先级高于 CLAMPED。
+        assertEquals(ReadingcandleMark.NEARLY, h.lastMark)
     }
 
     @Test
@@ -93,6 +94,15 @@ class ReadingcandleHostTest {
         assertEquals(1, h.stats.nearlyCount)
         assertEquals(ReadingcandleMark.NEARLY, h.lastMark)
         assertEquals(ReadingcandleStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `nearly not re-counted when total re-dispatched while still nearly out`() {
+        val h = hostWithTotal(60)
+        h.dispatch(ReadingcandleEvent.Burn(55))
+        h.dispatch(ReadingcandleEvent.SetTotal(40))
+        assertTrue(h.state.nearlyOut)
+        assertEquals(1, h.stats.nearlyCount)
     }
 
     @Test
@@ -146,5 +156,22 @@ class ReadingcandleHostTest {
         assertTrue((snap["nearlyCount"] ?: 0) >= 1)
         val emptySnap = ReadingcandleStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = hostWithTotal(60)
+        h.dispatch(ReadingcandleEvent.Burn(12))
+        h.dispatch(ReadingcandleEvent.Burn(12))
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `ratio exactly ten percent stays not nearly`() {
+        val h = hostWithTotal(60)
+        h.dispatch(ReadingcandleEvent.Burn(54))
+        assertEquals(0.1f, h.state.remainingRatio, 1e-4f)
+        assertFalse(h.state.nearlyOut)
+        assertEquals(0, h.stats.nearlyCount)
     }
 }

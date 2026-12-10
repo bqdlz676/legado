@@ -121,7 +121,8 @@ class SpeakFocusPlannerTest {
         val result = ready(
             SpeakFocusPlanner.plan(listOf(item("甲"), item("乙"), item("丙")), nowMs = 8L),
         )
-        assertEquals("甲", result.trace.firstId)
+        // 同栏同行、无显式阅读序时按 id 字典序（compareTo 码点）：丙(4E19) < 乙(4E59) < 甲(7532)，链首为丙。
+        assertEquals("丙", result.trace.firstId)
         assertEquals("丙", result.trace.lastId)
     }
 

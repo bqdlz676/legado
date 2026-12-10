@@ -195,4 +195,31 @@ class NebulaWeightHostTest {
         assertEquals(range.topGap, snapshot.topGap, 1.0e-9)
         assertEquals(2, snapshot.flipCount)
     }
+
+    @Test
+    fun `infinite peak returns non finite code`() {
+        val batch = listOf(event("A", 5.0, Double.POSITIVE_INFINITY), event("B", 2.0, 0.6))
+        val ranked = host.rank(batch, NebulaScheme.DURATION_FIRST, 2) as NebulaWeightState.Ranked
+        assertEquals(NebulaWeightErrors.NON_FINITE, ranked.errorCode)
+    }
+
+    @Test
+    fun `single event range has zero top gap`() {
+        val range = host.scoreRange(listOf(event("A", 5.0, 0.5)), NebulaScheme.DURATION_FIRST)
+        assertEquals(1, range.eventCount)
+        assertEquals(0.0, range.topGap, 1.0e-9)
+    }
+
+    @Test
+    fun `empty batch summaries and empty state snapshot`() {
+        assertTrue(host.summarizeEvents(emptyList(), NebulaScheme.DURATION_FIRST).isEmpty())
+        assertTrue(stats.summarize(NebulaWeightState.Empty).eventCount == 0)
+    }
+
+    @Test
+    fun `zero duration and peak are valid`() {
+        assertTrue(host.isValidEvent(event("A", 0.0, 0.0)))
+        val ranked = host.rank(listOf(event("A", 0.0, 0.0)), NebulaScheme.DURATION_FIRST, 1) as NebulaWeightState.Ranked
+        assertEquals(NebulaWeightErrors.OK, ranked.errorCode)
+    }
 }

@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkalizarin
 
+import kotlin.math.min
+
 /**
  * 状态机回执：下一态 + 标记 + 可读原因；FAILED 时状态保持上一有效快照。
  *
@@ -28,6 +30,10 @@ class InkalizarinHost {
         const val RANGE_MIN = 0f
         const val RANGE_MAX = 1f
         const val PURPLE_THRESHOLD = 0.75f
+        /** 牢度茜根权重。 */
+        const val ROOT_WEIGHT = 0.65f
+        /** 牢度明矾权重。 */
+        const val ALUM_WEIGHT = 0.35f
     }
 
     private var root: Float? = null
@@ -37,7 +43,10 @@ class InkalizarinHost {
     private var failedReason: String? = null
     private val recorder = InkalizarinStatsRecorder()
 
-    /** 投递一个染坊事件，返回迁移回执。 */
+    /**
+     * 投递一个染坊事件，返回迁移回执。
+     * 事件收口在 accept，迁移规则不外露，外部只能经事件改快照而不能旁路改内部状态。
+     */
     fun accept(event: AlizarinEvent): AlizarinResult {
         recorder.recordEvent()
         return when (event) {
@@ -47,13 +56,13 @@ class InkalizarinHost {
         }
     }
 
-    /** 当前累计统计只读快照。 */
+    /** 当前累计统计只读快照；快照对外不可变，防止接线侧旁路改写内部累计。 */
     fun stats(): InkalizarinStats = recorder.snapshot()
 
-    /** 当前染坊只读快照。 */
+    /** 当前染坊只读快照；每次现取不可变对象，避免外部引用随内部迁移漂移。 */
     fun state(): AlizarinState = buildState()
 
-    /** 当前宿主显式状态。 */
+    /** 当前宿主显式状态；四态外露供接线分流，Host 内部不隐式跳态。 */
     fun stage(): AlizarinStage = refreshStage()
 
     private fun onSetRoot(raw: Float): AlizarinResult {
@@ -125,8 +134,8 @@ class InkalizarinHost {
     }
 
     private fun fastness(r: Float, a: Float): Float {
-        val raw = r * 0.65f + a * 0.35f
-        return minOf(1f, raw).coerceIn(0f, 1f)
+        val raw = r * ROOT_WEIGHT + a * ALUM_WEIGHT
+        return min(1f, raw).coerceIn(0f, 1f)
     }
 
     private fun refreshStage(): AlizarinStage = when {

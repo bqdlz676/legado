@@ -5,6 +5,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 书源分组过滤的成员契约守卫（DAO 源码静态闸门）。
+ *
+ * 守的边界：分组检索统一复用「非空分组条件 + 分组成员过滤」两段规范化片段（t2 别名），不直接拼 bookSourceGroup 等值或 like；
+ * 发现页分组额外要求 enabledExplore=1、hasExploreUrl=1。
+ */
 class BookSourceDaoGroupFilterContractTest {
 
     private val source by lazy {

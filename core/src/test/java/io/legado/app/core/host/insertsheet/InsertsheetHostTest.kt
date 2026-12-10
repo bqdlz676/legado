@@ -156,12 +156,12 @@ class InsertsheetHostTest {
         h.place(0, 0, 80, 400, 12, 8, 3L)
         h.place(0, 4, -1, 400, 12, 8, 4L)
         val snap = h.stats().snapshot()
-        assertEquals(4, snap["events"])
-        assertEquals(1, snap["ready"])
-        assertEquals(1, snap["degraded"])
-        assertEquals(1, snap["empty"])
-        assertEquals(1, snap["failed"])
-        assertEquals(1, snap["clamped"])
+        assertEquals(4L, snap["events"])
+        assertEquals(1L, snap["ready"])
+        assertEquals(1L, snap["degraded"])
+        assertEquals(1L, snap["empty"])
+        assertEquals(1L, snap["failed"])
+        assertEquals(1L, snap["clamped"])
     }
 
     @Test
@@ -170,7 +170,7 @@ class InsertsheetHostTest {
         h.place(0, 4, 80, 400, 12, 8, 1L)
         h.place(1, 4, 80, 400, 5, 8, 2L)
         val snap = h.stats().snapshot()
-        assertEquals(1, snap["beyondCover"])
+        assertEquals(1L, snap["beyondCover"])
     }
 
     @Test

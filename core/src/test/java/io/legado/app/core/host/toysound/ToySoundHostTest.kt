@@ -57,6 +57,51 @@ class ToySoundHostTest {
     }
 
     @Test
+    fun `三量恰在工艺上限判正常`() {
+        // 极巨判定 `> MAX` 严格高于，等值边界放行。手算：volume=5000.0 不 >5000.0、
+        // wall=20.0 不 >20.0、mouth=500.0 不 >500.0；极微 `< MIN` 亦不触发，落 NORMAL。
+        val result = host.resolve(
+            SoundInput(SoundBounds.VOLUME_MAX_CM3, SoundBounds.WALL_MAX_MM, SoundBounds.MOUTH_MAX_MM2, 4, "哨")
+        )
+        assertEquals(FallbackKind.NORMAL, result.kind)
+        assertTrue(result.valid)
+    }
+
+    @Test
+    fun `三量恰在工艺下限判正常`() {
+        // 极微判定 `< MIN` 严格低于，等值边界放行。手算：volume=1.0 不 <1.0、
+        // wall=0.5 不 <0.5、mouth=1.0 不 <1.0；极巨不触发，落 NORMAL。
+        val result = host.resolve(
+            SoundInput(SoundBounds.VOLUME_MIN_CM3, SoundBounds.WALL_MIN_MM, SoundBounds.MOUTH_MIN_MM2, 4, "哨")
+        )
+        assertEquals(FallbackKind.NORMAL, result.kind)
+        assertTrue(result.valid)
+    }
+
+    // 手算：孔数 `coerceIn(0,8)` 闭端，0 与 8 压线保留；9 邻外上界夹回 8，-1 邻外下界夹回 0。
+    @Test
+    fun `孔数钳制上下界压线与邻外`() {
+        assertEquals(0, host.clampHoles(0))
+        assertEquals(8, host.clampHoles(8))
+        assertEquals(8, host.clampHoles(9))
+        assertEquals(0, host.clampHoles(-1))
+    }
+
+    // 手算：极微 `<MIN` 严格低于，wall=0.499<0.5、mouth=0.999<1.0 落 TINY；
+    // 极巨 `>MAX` 严格高于，wall=20.01>20.0、mouth=500.1>500.0 落 HUGE。
+    @Test
+    fun `壁厚哨口邻外第一值各落极微极巨`() {
+        val tinyWall = host.resolve(SoundInput(60.0, 0.499, 12.0, 4, "哨"))
+        assertEquals(FallbackKind.TINY, tinyWall.kind)
+        val tinyMouth = host.resolve(SoundInput(60.0, 2.5, 0.999, 4, "哨"))
+        assertEquals(FallbackKind.TINY, tinyMouth.kind)
+        val hugeWall = host.resolve(SoundInput(60.0, 20.01, 12.0, 4, "哨"))
+        assertEquals(FallbackKind.HUGE, hugeWall.kind)
+        val hugeMouth = host.resolve(SoundInput(60.0, 2.5, 500.1, 4, "哨"))
+        assertEquals(FallbackKind.HUGE, hugeMouth.kind)
+    }
+
+    @Test
     fun `兜底结果消息非空`() {
         val result = host.resolve(SoundInput(-1.0, 0.0, 0.0, 0, ""))
         assertTrue(result.message.isNotBlank())

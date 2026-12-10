@@ -136,4 +136,23 @@ class StaveLeakBlankHostTest {
         assertEquals(0.0, summary.recoveryRate, 1e-9)
         assertTrue(stats.allDeterministic(emptyList()))
     }
+
+    // 主路径：尺寸压在下限 1.0、板厚压在 0.5 等号合法，归类正常不救回。
+    @Test
+    fun `lower bound equal values classify normal`() {
+        val result = host.resolve(BlankInput(1.0, 1.0, 1.0, 0.5))
+        assertEquals(BlankKind.NONE, result.kind)
+        assertFalse(result.recovered)
+        assertEquals(1.0, result.recoveredTop, 1e-9)
+        assertEquals(0.5, result.recoveredThickness, 1e-9)
+    }
+
+    // 边界：尺寸压在上限 300.0 等号合法，归类正常不救回。
+    @Test
+    fun `upper bound equal values classify normal`() {
+        val result = host.resolve(BlankInput(300.0, 300.0, 300.0, 300.0))
+        assertEquals(BlankKind.NONE, result.kind)
+        assertFalse(result.recovered)
+        assertEquals(300.0, result.recoveredTop, 1e-9)
+    }
 }

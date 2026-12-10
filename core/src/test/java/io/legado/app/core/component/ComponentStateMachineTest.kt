@@ -141,4 +141,12 @@ class ComponentStateMachineTest {
         assertNotNull("卡片族描述已注册", card)
         assertEquals("卡片族七态全量", ComponentStateMachine.allStates().toSet(), card!!.states)
     }
+
+    @Test
+    fun `allowed events read back by state`() {
+        val disabled = ComponentStateMachine.allowedEvents(ComponentState.DISABLED)
+        assertEquals(setOf(ComponentEvent.Enable), disabled)
+        assertTrue(ComponentEvent.EnterHover in ComponentStateMachine.allowedEvents(ComponentState.DEFAULT))
+        assertTrue(ComponentEvent.ExitHover in ComponentStateMachine.allowedEvents(ComponentState.HOVERED))
+    }
 }

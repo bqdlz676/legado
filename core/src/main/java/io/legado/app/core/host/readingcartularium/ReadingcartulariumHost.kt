@@ -170,8 +170,10 @@ class ReadingcartulariumHost {
     }
 
     /** 缺卷：柜数×5 严格小于区间（判据④）。 */
-    private fun missingOf(): Boolean =
-        cabinets != null && cabinets!! * VOLUMES_PER_CABINET < yearRange
+    private fun missingOf(): Boolean {
+        val stored = cabinets ?: return false
+        return stored * VOLUMES_PER_CABINET < yearRange
+    }
 
     private fun refreshStage() {
         if (stage == ReadingcartulariumStage.Failed) {

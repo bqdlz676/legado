@@ -72,6 +72,18 @@ class LinekernHostTest {
     }
 
     @Test
+    fun `infinite glyph width fails`() {
+        val h = LinekernHost()
+        h.dispatch(LinekernEvent.Kern(listOf(KernGlyph('x', Float.POSITIVE_INFINITY)), 1000L))
+        assertEquals(LinekernStage.Failed, h.stage)
+        assertEquals(1, h.stats.rejectedCount)
+        // -∞ 同为非有限，同样拒收
+        val neg = LinekernHost()
+        neg.dispatch(LinekernEvent.Kern(listOf(KernGlyph('x', Float.NEGATIVE_INFINITY)), 1000L))
+        assertEquals(LinekernStage.Failed, neg.stage)
+    }
+
+    @Test
     fun `empty glyph list lands empty`() {
         val h = LinekernHost()
         h.dispatch(LinekernEvent.Kern(emptyList(), 1000L))
@@ -124,5 +136,54 @@ class LinekernHostTest {
         assertEquals(1, snap["eventTotal"])
         assertEquals(1, snap["squeezedGlyphs"])
         assertTrue(LinekernStats.Empty.snapshot().values.all { it == 0 })
+    }
+
+    @Test
+    fun `reset keeps squeezed glyph and success tally`() {
+        val h = LinekernHost()
+        h.dispatch(LinekernEvent.Kern(listOf(KernGlyph('。', 10f)), 1000L))
+        h.dispatch(LinekernEvent.Reset)
+        assertEquals(1, h.stats.squeezedGlyphs)
+        assertEquals(1, h.stats.successCount)
+    }
+
+    @Test
+    fun `event total increments per dispatched event`() {
+        val h = LinekernHost()
+        h.dispatch(LinekernEvent.Kern(listOf(KernGlyph('汉', 10f)), 1000L))
+        h.dispatch(LinekernEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `empty host snapshot all zero`() {
+        val snap = LinekernHost().stats.snapshot()
+        assertEquals(0, snap["eventTotal"])
+        assertEquals(0, snap["squeezedGlyphs"])
+        assertEquals(0, snap["rejectedCount"])
+    }
+
+    @Test
+    fun `failed stage rejects later kern without recompute`() {
+        val h = LinekernHost()
+        h.dispatch(LinekernEvent.Kern(listOf(KernGlyph('x', -1f)), 1000L))
+        h.dispatch(LinekernEvent.Kern(listOf(KernGlyph('汉', 10f)), 1000L))
+        assertEquals(KernMark.REJECTED, h.lastMark)
+        assertEquals(2, h.stats.rejectedCount)
+    }
+
+    @Test
+    fun `snapshot exposes stable five keys`() {
+        val snap = LinekernHost().stats.snapshot()
+        assertEquals(5, snap.size)
+        assertTrue(snap.containsKey("clusterBatches"))
+        assertTrue(snap.containsKey("successCount"))
+    }
+
+    @Test
+    fun `mixed batch squeezed glyph tally counts punctuation only`() {
+        val h = LinekernHost()
+        h.dispatch(LinekernEvent.Kern(listOf(KernGlyph('你', 12f), KernGlyph('，', 8f), KernGlyph('世', 12f)), 1000L))
+        assertEquals(1, h.stats.squeezedGlyphs)
     }
 }

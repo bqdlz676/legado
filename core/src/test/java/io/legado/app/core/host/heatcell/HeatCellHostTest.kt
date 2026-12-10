@@ -134,6 +134,15 @@ class HeatCellHostTest {
     }
 
     @Test
+    fun `完成率九十九差一未达标记 Degraded`() {
+        // 达标判定 `ratio >= 100`；手算：words=1999、target=2000，
+        // ratio=1999*100/2000=199900/2000=99（整除截断），99 < 100，落 Degraded，不触 Ready。
+        val cell = host.resolve(3, 1999, 2000, 1000L)
+        assertEquals(HeatCellState.Degraded, cell.state)
+        assertEquals(99, cell.ratio)
+    }
+
+    @Test
     fun `超额完成仍记 Ready`() {
         val cell = host.resolve(3, 2600, 2000, 1000L)
         assertEquals(HeatCellState.Ready, cell.state)
@@ -183,5 +192,34 @@ class HeatCellHostTest {
         assertEquals(0, s.maxWords)
         assertEquals(0, s.avgWords)
         assertEquals(0, s.totalWords)
+    }
+
+    // 边界 · 日序号为负解析为 Failed。
+    @Test
+    fun `negative day index enters failed`() {
+        val cell = host.resolve(-1, 800, 2000, 1000L)
+        assertEquals(HeatCellState.Failed, cell.state)
+    }
+
+    // 手算：非法判定 `dayIndex < 0`、`nowMs < 0`，0 不小于零，含边界；
+    // 日序号 0、时刻 0 均合法，字数=目标 2000，ratio=100 落 Ready。
+    @Test
+    fun `日序号与时刻恰为零仍判合法达标`() {
+        val cell = host.resolve(0, 2000, 2000, 0L)
+        assertEquals(HeatCellState.Ready, cell.state)
+        assertEquals(100, cell.ratio)
+    }
+
+    // 对账 · Failed 独立入失败桶，与 Ready 合计总数守恒。
+    @Test
+    fun `failed bucket counted separately in summary`() {
+        val cells = listOf(
+            host.resolve(-1, 800, 2000, 1L),
+            host.resolve(1, 2000, 2000, 1L),
+        )
+        val s = stats.summarize(cells)
+        assertEquals(1, s.failedCount)
+        assertEquals(1, s.readyCount)
+        assertEquals(2, s.total)
     }
 }

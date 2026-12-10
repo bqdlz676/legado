@@ -145,4 +145,18 @@ class SeamSealWeightHostTest {
         assertEquals(1, entries.size)
         assertEquals(1, summary.invalidCount)
     }
+
+    // 主路径：0.80 落优选档，0.20 落待汰换档。
+    @Test
+    fun `score band maps high to preferred and low to discard`() {
+        assertEquals("优选", SeamSealWeightHost.scoreBand(0.80))
+        assertEquals("待汰换", SeamSealWeightHost.scoreBand(0.20))
+    }
+
+    // 边界：两套方案容积权重加省板权重之和恒为 1。
+    @Test
+    fun `scheme weight sum is one`() {
+        assertEquals(1.0, SeamSealWeightHost.weightSum(SeamSealWeightScheme.BALANCED), 1e-9)
+        assertEquals(1.0, SeamSealWeightHost.weightSum(SeamSealWeightScheme.BOARD_SAVING), 1e-9)
+    }
 }

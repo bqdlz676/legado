@@ -164,4 +164,24 @@ class SwordRankHostTest {
         val summary = stats.summarize(empty)
         assertEquals("空梯队", stats.biasLabel(summary))
     }
+
+    // 边界 · K 为负夹到零，榜单为空。
+    @Test
+    fun `negative K clamped to zero`() {
+        val report = host.rank(sampleEntries, WeightScheme.BALANCED, -2)
+        assertEquals(0, report.k)
+        assertTrue(report.rows.isEmpty())
+    }
+
+    // 边界 · 得分档阈值含等号：0.75 高档、0.45 中档、以下低档。
+    @Test
+    fun `score tier boundary inclusive thresholds`() {
+        val entry = entry("t", 50.0, 50.0)
+        val high = RankedRow(entry, 0.75, 0.5, 0.5, 1)
+        val mid = RankedRow(entry, 0.45, 0.5, 0.5, 2)
+        val low = RankedRow(entry, 0.30, 0.5, 0.5, 3)
+        assertEquals("高档", stats.scoreTier(high))
+        assertEquals("中档", stats.scoreTier(mid))
+        assertEquals("低档", stats.scoreTier(low))
+    }
 }

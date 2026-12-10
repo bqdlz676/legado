@@ -164,4 +164,36 @@ class Readingatrium3HostTest {
         val emptySnap = Readingatrium3Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `court only keeps zero airiness and judges draughty alone`() {
+        val h = Readingatrium3Host()
+        h.dispatch(Readingatrium3Event.SetCourt(7000))
+        assertEquals(0f, h.state.airiness, 1e-6f)
+        assertTrue(h.state.draughty)
+        h.dispatch(Readingatrium3Event.SetCourt(5000))
+        assertFalse(h.state.draughty)
+        assertEquals(0f, h.state.airiness, 1e-6f)
+    }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = Readingatrium3Host()
+        h.dispatch(Readingatrium3Event.SetCourt(4000))
+        h.dispatch(Readingatrium3Event.SetPorticoes(4))
+        h.dispatch(Readingatrium3Event.SetPorticoes(4))
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `repeated porticoes event does not re-count draughty`() {
+        val h = Readingatrium3Host()
+        h.dispatch(Readingatrium3Event.SetCourt(7000))
+        h.dispatch(Readingatrium3Event.SetPorticoes(4))
+        assertTrue(h.state.draughty)
+        assertEquals(1, h.stats.draughtyCount)
+        h.dispatch(Readingatrium3Event.SetPorticoes(5))
+        assertTrue(h.state.draughty)
+        assertEquals(1, h.stats.draughtyCount)
+    }
 }

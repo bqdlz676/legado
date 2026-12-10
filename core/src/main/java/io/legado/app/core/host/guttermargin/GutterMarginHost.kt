@@ -15,6 +15,7 @@ class GutterMarginHost {
 
     /**
      * 依据模型输入测算版心。返回四态之一，调用方不得假设必为 Ready。
+     * 先判画布与字数合法性，再按单字宽折算行宽，避免字数字号相乘溢出到负边距。
      */
     fun resolve(model: GutterMarginModel): GutterMarginState {
         val width = model.canvasWidth

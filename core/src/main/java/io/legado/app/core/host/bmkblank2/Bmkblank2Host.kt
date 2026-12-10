@@ -187,13 +187,10 @@ class Bmkblank2Host {
         }
     }
 
-    private fun snapshot(): Bmkblank2State {
-        state = Bmkblank2State(
-            latest = history.lastOrNull() ?: placeholderResult(0L),
-            history = history.toList(),
-        )
-        return state
-    }
+    private fun snapshot(): Bmkblank2State = Bmkblank2State(
+        latest = history.lastOrNull() ?: placeholderResult(0L),
+        history = history.toList(),
+    )
 
     private fun placeholderResult(nowMs: Long): Bmkblank2Result = Bmkblank2Result(
         scene = Bmkblank2Scene.NONE,

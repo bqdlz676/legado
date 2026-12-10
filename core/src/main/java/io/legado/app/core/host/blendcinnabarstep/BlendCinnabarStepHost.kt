@@ -22,7 +22,7 @@ class BlendCinnabarStepHost {
      */
     fun classify(consistency: Double): BlendCinnabarStepModel {
         // 非有限值最先拦：NaN 比较恒为 false，不拦会误落到末阶。
-        if (!consistency.isFinite()) {
+        if (!isFinite(consistency)) {
             return BlendCinnabarStepModel(
                 consistency = consistency,
                 stageIndex = 0,
@@ -109,7 +109,7 @@ class BlendCinnabarStepHost {
      * 调用方凭负数识别异常，不必另抛异常。
      */
     fun distanceToNext(consistency: Double): Double {
-        if (!consistency.isFinite() || consistency < MIN_CONSISTENCY || consistency > MAX_CONSISTENCY) {
+        if (!isFinite(consistency) || consistency < MIN_CONSISTENCY || consistency > MAX_CONSISTENCY) {
             return -1.0
         }
         return when {
@@ -121,9 +121,9 @@ class BlendCinnabarStepHost {
         }
     }
 
-    /** 判断稠度是否恰落在任一档边界上；边界值归属规则见 classify 注释。 */
+    /** 判断稠度是否恰落在任一档边界上；边界值归属规则见 classify 注释，单列判定便于台账圈出临界料复核。 */
     fun isBoundary(consistency: Double): Boolean {
-        if (!consistency.isFinite()) return false
+        if (!isFinite(consistency)) return false
         return STEP_BOUNDARIES.any { it == consistency }
     }
 
@@ -167,7 +167,10 @@ class BlendCinnabarStepHost {
 
     /** 判语数字格式化：两位小数，非有限值给确定串。 */
     private fun fmt(v: Double): String {
-        if (!v.isFinite()) return "非有限"
+        if (!isFinite(v)) return "非有限"
         return String.format("%.2f", v)
     }
+
+    /** 有限性判断：NaN 与正负无穷都视为不可用。 */
+    private fun isFinite(value: Double): Boolean = !value.isNaN() && !value.isInfinite()
 }

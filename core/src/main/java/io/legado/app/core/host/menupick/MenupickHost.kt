@@ -33,7 +33,11 @@ class MenupickHost {
 
     private var currentInput: PickInput = PickInput(false, false, false, 0)
 
-    /** 事件入口。 */
+    /**
+     * 事件入口。
+     * 为什么选区归一、条件取舍与固定序收口在本入口：有效选区判定、字典/笔记条件与更多项尾随只随本入口推进，
+     * 外部不就地改项集合，保证同一组条件重复迁移四态结论一致，复位只清取舍结果而累计台账不清零。
+     */
     fun dispatch(event: PickEvent): PickState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

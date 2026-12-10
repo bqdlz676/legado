@@ -61,7 +61,7 @@ class FanleafblankHost {
      * 7. 其余成立。
      */
     private fun detect(s: SanitizedInput): Int {
-        if (s.allNonFinite) return BLANK_ALL_NAN
+        if (s.anyNonFinite) return BLANK_ALL_NAN
         if (isEmptyBones(s.boneCount)) return BLANK_EMPTY_BONES
         if (isZeroLength(s.length)) return BLANK_ZERO_LENGTH
         if (isNegAngle(s.angle)) return BLANK_NEG_ANGLE

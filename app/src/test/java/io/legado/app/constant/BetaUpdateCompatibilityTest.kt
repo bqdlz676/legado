@@ -5,6 +5,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
+/**
+ * 内测包变体匹配纯计算单测（纯 JVM，只用 org.junit；签名与包名由入参带入）。
+ *
+ * 覆盖：签名与包名同时命中才落 BETA_RELEASE / BETA_RELEASEA；签名不符、调试包、多余后缀、
+ * 空签名表或重复签名均驳回为 null。
+ */
 class BetaUpdateCompatibilityTest {
 
     private val betaSignature =

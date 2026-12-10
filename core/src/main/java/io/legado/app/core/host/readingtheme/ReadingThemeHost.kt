@@ -10,7 +10,9 @@ import io.legado.app.core.host.readingtheme.ThemeStage
 import io.legado.app.core.host.readingtheme.ThemeState
 
 /**
- * 阅读主题状态机迁移器（纯 JVM，可单测）。
+ * 阅读主题状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，主题查表 / 滞回切换 /
+ * 覆盖规则收口在本类，接线侧只能发事件不能就地改状态；适用条件：纯 JVM 调度层，不碰平台类型，
+ * 光感读数由事件入参携带）。
  *
  * 迁移要点（对应派单判据）：
  * - 判据①：五种主题各有写死内置调色板；查表落空防御性回落 DAY 并计 invalid；
@@ -158,13 +160,13 @@ class ReadingThemeHost {
         return state
     }
 
-    /** 判据③：覆盖只改颜色不改 kind；对比度不足计 lowContrast；非数值对比度落 Failed。 */
+    /** 判据③：覆盖只改颜色不改 kind；对比度不足计 lowContrast；非有限（NaN/±Inf）对比度落 Failed。 */
     private fun onOverride(palette: ThemePalette): ThemeState {
-        if (palette.contrast.isNaN()) {
+        if (!palette.contrast.isFinite()) {
             stats = stats.copy(invalidCount = stats.invalidCount + 1)
             hasInvalid = true
             stage = ThemeStage.Failed
-            reason = "override contrast is NaN"
+            reason = "override contrast is non-finite"
             lastMark = ThemeMark.INVALID
             lastHint = "invalid-contrast"
             return state

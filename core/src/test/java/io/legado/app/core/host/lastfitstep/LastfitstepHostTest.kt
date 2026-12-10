@@ -150,4 +150,80 @@ class LastfitstepHostTest {
         assertEquals(0, summary.total)
         assertEquals(0.0, stats.thickRatio(summary), 1e-9)
     }
+
+    /** 厚底及以上档占比按 G3/G4 折算。 */
+    @Test
+    fun `厚底占比为厚底特厚比合法件`() {
+        val results = listOf(host.judge(3.0), host.judge(5.0), host.judge(8.0), host.judge(0.0))
+        val summary = stats.summarize(results)
+        assertEquals(1.0 / 3.0, stats.thickRatio(summary), 1e-9)
+    }
+
+    /** 批次总工时按合法件档位工时求和。 */
+    @Test
+    fun `批次总工时为各档工时之和`() {
+        val results = listOf(host.judge(3.0), host.judge(5.0), host.judge(8.0))
+        assertEquals(8.0, stats.totalWorkload(results), 1e-9)
+    }
+
+    /** 最忙阶段取积压条数最多的阶段码。 */
+    @Test
+    fun `最忙阶段为排队最多工序`() {
+        val results = listOf(host.judge(3.0), host.judge(5.0), host.judge(8.0))
+        assertEquals(LastfitstepStage.STITCH_SOLE.code, stats.busiestStage(results))
+    }
+
+    /** 预估工时合法件取档位工时，非法件回零。 */
+    @Test
+    fun `预估工时随档位工时非法回零`() {
+        assertEquals(4.5, host.estimateLeadTime(8.0), 1e-9)
+        assertEquals(0.0, host.estimateLeadTime(0.0), 1e-9)
+    }
+
+    /** 空批次平均工时回零。 */
+    @Test
+    fun `空批平均工时回零`() {
+        assertEquals(0.0, stats.averageWorkload(emptyList()), 1e-9)
+    }
+
+    /** 档码反查未知码返回 null。 */
+    @Test
+    fun `档码反查未知码为空`() {
+        assertEquals(LastfitstepGrade.THIN, host.gradeByCode("G1"))
+        assertNull(host.gradeByCode("G99"))
+    }
+
+    /** 工序段截取到落阶档：薄底三阶、特厚五阶。 */
+    @Test
+    fun `chain length up to anchor stage`() {
+        assertEquals(3, host.stagesUpTo(LastfitstepGrade.THIN).size)
+        assertEquals(5, host.stagesUpTo(LastfitstepGrade.EXTRA_THICK).size)
+    }
+
+    /** 相邻档：薄底厚一档为中薄，特厚薄一档为厚底。 */
+    @Test
+    fun `thinner and thicker neighbors`() {
+        assertEquals(LastfitstepGrade.MEDIUM_THIN, host.thickerNeighbor(LastfitstepGrade.THIN))
+        assertEquals(LastfitstepGrade.THICK, host.thinnerNeighbor(LastfitstepGrade.EXTRA_THICK))
+    }
+
+    /** 档位区间文案。 */
+    @Test
+    fun `grade range text`() {
+        assertEquals("1–3 层", host.gradeRangeText(LastfitstepGrade.THIN))
+    }
+
+    /** 平均工序段长：单条薄底走三阶。 */
+    @Test
+    fun `average chain length for thin grade`() {
+        val results = listOf(host.judge(3.0))
+        assertEquals(3.0, stats.averageChainLength(results), 1e-9)
+    }
+
+    /** 阶段工时占比：纳鞋底档工时合计除总工时。 */
+    @Test
+    fun `stage workload share`() {
+        val share = host.stageWorkloadShare(LastfitstepStage.STITCH_SOLE, 11.0)
+        assertEquals(3.5 / 11.0, share, 1e-9)
+    }
 }

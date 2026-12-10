@@ -21,7 +21,11 @@ class TableglossHost {
 
     private var entries: List<GlossNote> = emptyList()
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /**
+     * 事件入口：每条事件先计入事件总数，再按封闭集合分发。
+     * 为什么事件收口在这一个分派：行数折算、落位分配与连续编号只此一处改内部注目，
+     * 外部不就地改注号落位，保证 Ready/Degraded/Empty/Failed 四态迁移与落位口径一致。
+     */
     fun dispatch(event: TableglossEvent): GlossState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

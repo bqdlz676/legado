@@ -41,7 +41,7 @@ object BeaconFormCode {
     /** 天气系数越界：不在 0~1 闭区间 */
     const val BAD_WEATHER = 3
 
-    /** 任一参数为 NaN，无法参与比较与开方 */
+    /** 任一参数为 NaN 或无穷，无法参与比较与开方 */
     const val HAS_NAN = 4
 }
 
@@ -66,9 +66,9 @@ data class BeaconFormSummary(
  */
 enum class ViewGrade(val label: String, val minKm: Double) {
     NEAR("近烽", 0.0),
-    MID("中烽", 3.0),
-    FAR("远烽", 8.0),
-    EXTREME("极远烽", 15.0);
+    MID("中烽", FormThreshold.NEAR_KM),
+    FAR("远烽", FormThreshold.MID_KM),
+    EXTREME("极远烽", FormThreshold.FAR_KM);
 
     companion object {
         /** 按视距落档；负值与空值场景按近烽兜底，保证返回确定枚举。 */
@@ -104,9 +104,6 @@ object FormThreshold {
 
     /** 远烽上界（不含）：8~15 km 记远烽，以上记极远烽。 */
     const val FAR_KM = 15.0
-
-    /** 极小值阈值：低于该量级按机器零处理。 */
-    const val TINY_EPS = 1.0e-9
 }
 
 /** 输入校验结果：issues 逐条列出口径问题，issues 为空即校验通过。 */

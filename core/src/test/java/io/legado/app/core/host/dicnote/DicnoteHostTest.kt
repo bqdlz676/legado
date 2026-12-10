@@ -142,4 +142,32 @@ class DicnoteHostTest {
         val merged = a.merge(b)
         assertEquals(DicnoteSnapshot(archives = 2, entries = 3, merges = 1), merged.snapshot())
     }
+
+    @Test
+    fun `third merge keeps first seen and bumps count`() {
+        val h = host()
+        h.archive("学而", "bookA", "ch1", 1000L)
+        h.archive("学而", "bookA", "ch1", 2000L)
+        val state = h.archive("学而", "bookA", "ch1", 5000L)
+        val degraded = state as DicnoteState.Degraded
+        val entry = degraded.entries.single()
+        assertEquals(3, entry.count)
+        assertEquals(1000L, entry.firstSeenMs)
+        assertEquals(5000L, entry.lastSeenMs)
+        assertEquals(2, degraded.merges)
+    }
+
+    @Test
+    fun `stage mirrors degraded state`() {
+        val h = host()
+        h.archive("学而", "bookA", "ch1", 1000L)
+        h.archive("学而", "bookA", "ch1", 2000L)
+        assertEquals(DicnoteStage.Degraded, h.stage())
+    }
+
+    @Test
+    fun `stats bumps produce immutable counters`() {
+        val s = DicnoteStats.Empty.bumpArchive().bumpEntries(4).bumpMerge()
+        assertEquals(DicnoteSnapshot(archives = 1, entries = 4, merges = 1), s.snapshot())
+    }
 }

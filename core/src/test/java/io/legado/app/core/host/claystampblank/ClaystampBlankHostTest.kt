@@ -172,4 +172,89 @@ class ClaystampBlankHostTest {
         val summary = stats.summarize(snapshots)
         assertEquals(2, summary.safeCount)
     }
+
+    @Test
+    fun `reason lookup default note safe flag processed and triple`() {
+        assertTrue(host.reasonOf(BlankCode.BLANK_EMPTY).isNotEmpty())
+        assertEquals("", host.reasonOf(999))
+        assertTrue(host.defaultSpecNote().contains("20"))
+        assertTrue(host.isSafe(host.safeOf(20.0, 6.0, 2.0)))
+        assertFalse(host.isSafe(host.emptyBody()))
+        assertTrue(host.processed(host.emptyBody()))
+        val triple = host.safeTriple(host.emptyBody())
+        assertEquals(BlankBounds.DEFAULT_HEIGHT, triple.first, 1e-9)
+        assertEquals(BlankBounds.DEFAULT_SHOULDER, triple.second, 1e-9)
+        assertEquals(BlankBounds.DEFAULT_CLAY, triple.third, 1e-9)
+    }
+
+    @Test
+    fun `case labels and codes fixed six`() {
+        assertEquals(6, host.caseLabels().size)
+        assertEquals(6, host.caseCodes().size)
+    }
+
+    @Test
+    fun `stats ratios count labels codes safe list dominant fallback`() {
+        val stats = ClaystampBlankStats()
+        val snapshots = listOf(
+            BlankSnapshot(host.safeOf(20.0, 6.0, 2.0)),
+            BlankSnapshot(host.emptyBody()),
+            BlankSnapshot(host.negativeClay())
+        )
+        val summary = stats.summarize(snapshots)
+        assertEquals(3, summary.total)
+        assertEquals(1, summary.safeCount)
+        assertEquals(1, summary.clampedCount)
+        assertEquals(1, summary.filledCount)
+        assertEquals(1.0 / 3.0, stats.safeRate(snapshots), 1e-9)
+        assertEquals(1.0 / 3.0, stats.clampedRate(snapshots), 1e-9)
+        assertEquals(1.0 / 3.0, stats.filledRate(snapshots), 1e-9)
+        assertEquals(1.0 / 3.0, stats.caseRatio(snapshots)[BlankCode.OK_SAFE]!!, 1e-9)
+        assertEquals(1, stats.countOfCase(snapshots, BlankCode.BLANK_EMPTY))
+        assertEquals(2, stats.fallbackCount(snapshots))
+        // 三码各 1 条并列，maxByOrNull 取插入顺序首条 400（ClaystampBlankStats:128-135）
+        assertEquals(BlankCode.OK_SAFE, stats.dominantCode(snapshots))
+        assertTrue(stats.presentLabels(snapshots).contains("空俑体"))
+        assertEquals(3, stats.presentCodes(snapshots).size)
+        assertEquals(1, stats.safeList(snapshots).size)
+    }
+
+    @Test
+    fun `range boundaries equality pass through`() {
+        val lower = host.safeOf(BlankBounds.HEIGHT_MIN, BlankBounds.SHOULDER_MIN, BlankBounds.CLAY_MIN)
+        assertEquals(BlankCode.OK_SAFE, lower.errorCode)
+        val upper = host.safeOf(BlankBounds.HEIGHT_MAX, BlankBounds.SHOULDER_MAX, BlankBounds.CLAY_MAX)
+        assertEquals(BlankCode.OK_SAFE, upper.errorCode)
+    }
+
+    @Test
+    fun `oversize clamps to exact upper bounds`() {
+        val result = host.oversized()
+        assertEquals(BlankBounds.HEIGHT_MAX, result.heightCm, 1e-9)
+        assertEquals(BlankBounds.SHOULDER_MAX, result.shoulderCm, 1e-9)
+        assertEquals(BlankBounds.CLAY_MAX, result.clayKg, 1e-9)
+    }
+
+    @Test
+    fun `undersize clamps to exact lower bounds`() {
+        val result = host.undersized()
+        assertEquals(BlankBounds.HEIGHT_MIN, result.heightCm, 1e-9)
+        assertEquals(BlankBounds.SHOULDER_MIN, result.shoulderCm, 1e-9)
+        assertEquals(BlankBounds.CLAY_MIN, result.clayKg, 1e-9)
+    }
+
+    @Test
+    fun `negative shoulder closes as zero shoulder`() {
+        val result = host.safeOf(20.0, -1.0, 2.0)
+        assertEquals(BlankCode.BLANK_ZERO_SHOULDER, result.errorCode)
+        assertEquals(BlankBounds.DEFAULT_SHOULDER, result.shoulderCm, 1e-9)
+    }
+
+    @Test
+    fun `stats empty batch ratios fall back to zero`() {
+        val stats = ClaystampBlankStats()
+        assertEquals(0.0, stats.safeRate(emptyList()), 1e-9)
+        assertEquals(0.0, stats.clampedRate(emptyList()), 1e-9)
+        assertEquals(0.0, stats.filledRate(emptyList()), 1e-9)
+    }
 }

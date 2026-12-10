@@ -1,5 +1,6 @@
 package io.legado.app.core.host.courierform
 
+import kotlin.math.min
 import kotlin.math.sqrt
 
 /**
@@ -95,7 +96,7 @@ object CourierFormStats {
         if (sorted.isEmpty()) return 0.0
         val pos = q.coerceIn(0.0, 1.0) * (sorted.size - 1)
         val lo = pos.toInt()
-        val hi = minOf(lo + 1, sorted.size - 1)
+        val hi = min(lo + 1, sorted.size - 1)
         val frac = pos - lo
         return sorted[lo] * (1.0 - frac) + sorted[hi] * frac
     }

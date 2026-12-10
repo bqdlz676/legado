@@ -33,7 +33,7 @@ class VerdigrisHost {
     )
 
     /** 综合釉面分：铜绿与酸度各占 0.5。 */
-    fun score(): Double = 0.5 * (model.patina / 6.0) + 0.5 * (model.acid / 3.0)
+    fun score(): Double = 0.5 * (model.patina / PATINA_MAX) + 0.5 * (model.acid / ACID_MAX)
 
     /** 当前不可变状态。 */
     fun state(): VerdigrisModel = model

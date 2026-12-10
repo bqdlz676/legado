@@ -156,4 +156,32 @@ class SkeinBreakHostTest {
         val dossier = SkeinBreakHost.settle(SkeinBreakCase.TINY, model(target = -20.0))
         assertTrue(dossier.recoveredTarget >= 0.0)
     }
+
+    // 主路径：周长 0.1、比例 0.0、目标 0.0 为下界等号合法，常规收口回读原值不夹。
+    @Test
+    fun `lower bound equal values stay unclamped`() {
+        val dossier = SkeinBreakHost.settle(
+            SkeinBreakCase.EMPTY_REEL,
+            model(rate = 0.0, circumference = 0.1, target = 0.0)
+        )
+        assertEquals(0.0, dossier.recoveredRate, 1e-9)
+        assertEquals(0.1, dossier.recoveredCircumference, 1e-9)
+        assertEquals(0.0, dossier.recoveredTarget, 1e-9)
+    }
+
+    // 边界：周长 100.0、比例 1.0、目标上限为上界等号合法，常规收口回读原值不夹。
+    @Test
+    fun `upper bound equal values stay unclamped`() {
+        val dossier = SkeinBreakHost.settle(
+            SkeinBreakCase.EMPTY_REEL,
+            model(
+                rate = 1.0,
+                circumference = 100.0,
+                target = SkeinBreakModel.TARGET_MAX
+            )
+        )
+        assertEquals(1.0, dossier.recoveredRate, 1e-9)
+        assertEquals(100.0, dossier.recoveredCircumference, 1e-9)
+        assertEquals(SkeinBreakModel.TARGET_MAX, dossier.recoveredTarget, 1e-9)
+    }
 }

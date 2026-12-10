@@ -39,8 +39,6 @@ class TenonfitstepHost {
     var stats: TenonfitstepStats = TenonfitstepStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: StepEvent): StepResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -130,7 +128,6 @@ class TenonfitstepHost {
                 expectedMaxUm = expectedMax(step),
                 boundaryNote = BOUNDARY_NOTE,
             )
-            configured = true
             stage = StepStage.Failed
             return state
         }
@@ -155,7 +152,6 @@ class TenonfitstepHost {
                 expectedMaxUm = expectedMax(step),
                 boundaryNote = BOUNDARY_NOTE,
             )
-            configured = true
             stage = StepStage.Degraded
             return state
         }
@@ -182,7 +178,6 @@ class TenonfitstepHost {
                 expectedMaxUm = expected,
                 boundaryNote = BOUNDARY_NOTE,
             )
-            configured = true
             stage = StepStage.Degraded
             return state
         }
@@ -205,7 +200,6 @@ class TenonfitstepHost {
             expectedMaxUm = expected,
             boundaryNote = BOUNDARY_NOTE,
         )
-        configured = true
         stage = StepStage.Ready
         return state
     }
@@ -264,14 +258,12 @@ class TenonfitstepHost {
             expectedMaxUm = 0.0,
             boundaryNote = BOUNDARY_NOTE,
         )
-        configured = true
         stage = StepStage.Failed
         return state
     }
 
     private fun onReset(): StepResolution {
         state = emptyResolution()
-        configured = false
         stage = StepStage.Empty
         reasonCode = 0
         lastMark = StepMark.READY

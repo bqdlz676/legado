@@ -1,7 +1,6 @@
 package io.legado.app.help.chrono
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -50,7 +49,7 @@ class ChronologyDynastyTest {
         // 逐年扫描：[-1046, 1911] 每年都能命中朝代，且只命中一带
         for (year in -1046..1911) {
             val label = Chronology.dynastyOf(year)
-            assertNotNull("年份 $year 不应返回空白朝代", label)
+            requireNotNull(label) { "年份 $year 不应返回空白朝代" }
             val hits = bands.count { year in it.from..it.to }
             assertEquals("年份 $year 应只命中一个朝代带", 1, hits)
         }
@@ -82,7 +81,7 @@ class ChronologyDynastyTest {
     @Test
     fun `dynasty outside known range returns null without crashing`() {
         assertNull(Chronology.dynastyOf(-1047))
-        assertNotNull(Chronology.dynastyOf(1912))
+        requireNotNull(Chronology.dynastyOf(1912))
     }
 
     @Test

@@ -135,8 +135,7 @@ class ShelffasciaHost {
         rawHeight = v
 
         recomputeStretch()
-        // 断裂由出挑闸门判定：带高事件只回读快照标记，不重复累计断裂计数，避免同态双计。
-        cutShort = projection > height
+        settleCutShort()
         when {
             clamped -> {
                 degraded = true
@@ -144,8 +143,6 @@ class ShelffasciaHost {
                 lastMark = ShelffasciaMark.CLAMPED
             }
             cutShort -> {
-                degraded = true
-                stats = stats.copy(cutShortCount = stats.cutShortCount + 1)
                 lastMark = ShelffasciaMark.CUTSHORT
             }
             else -> lastMark = ShelffasciaMark.PLAIN
@@ -181,7 +178,7 @@ class ShelffasciaHost {
         rawProjection = v
 
         recomputeStretch()
-        cutShort = projection > height
+        settleCutShort()
         when {
             clamped -> {
                 degraded = true
@@ -189,8 +186,6 @@ class ShelffasciaHost {
                 lastMark = ShelffasciaMark.CLAMPED
             }
             cutShort -> {
-                degraded = true
-                stats = stats.copy(cutShortCount = stats.cutShortCount + 1)
                 lastMark = ShelffasciaMark.CUTSHORT
             }
             else -> lastMark = ShelffasciaMark.PLAIN
@@ -198,6 +193,17 @@ class ShelffasciaHost {
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
+    }
+
+    /** 收头断裂 = 出挑 > 带高；两字段合取关系，边沿触发，仅 false→true 跃迁累计，两侧入口共用。 */
+    private fun settleCutShort(): Boolean {
+        val next = projection > height
+        if (next && !cutShort) {
+            degraded = true
+            stats = stats.copy(cutShortCount = stats.cutShortCount + 1)
+        }
+        cutShort = next
+        return next
     }
 
     /** 判据③：拉伸感 = min(1, 带高/120×0.7 + 出挑/50×0.3)，再钳到 [0, 1]。 */

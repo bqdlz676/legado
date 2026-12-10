@@ -62,7 +62,7 @@ class TimelineWindowTest {
     /** 区间倒置：from > to 返空表，不抛异常。 */
     @Test
     fun `区间倒置 返空表不崩`() {
-        assertTrue(window().between(1900, 1800).isEmpty())
+        assertEquals(0, window().between(1900, 1800).size)
     }
 
     /** 单年命中：1848 一条；未登记年份返空表。 */
@@ -71,7 +71,7 @@ class TimelineWindowTest {
         val hit = window().at(1848)
         assertEquals(1, hit.size)
         assertEquals("e-1848", hit.first().id)
-        assertTrue(window().at(1900).isEmpty())
+        assertEquals(0, window().at(1900).size)
     }
 
     /** 就近检索：1850 距 1848 与 1852 同为两年，并列取较早年份 1848。 */
@@ -87,14 +87,14 @@ class TimelineWindowTest {
     fun `就近检索 类别过滤 无命中空表`() {
         val world = window().nearest(1818, TimelineKind.WORLD)
         assertEquals(1821, world.first().year)
-        assertTrue(window().nearest(1818, TimelineKind.WORK).isEmpty())
+        assertEquals(0, window().nearest(1818, TimelineKind.WORK).size)
     }
 
     /** null 年份条目：不进按年索引，单年 / 区间查询都取不到。 */
     @Test
     fun `null年份条目 不进按年索引`() {
         val win = window()
-        assertTrue(win.at(null ?: 0).isEmpty())
+        assertEquals(0, win.at(null ?: 0).size)
         assertTrue(win.between(1800, 1921).none { it.year == null })
         assertEquals("全量快照仍保留 null 年份条目", 6, win.entryCount())
     }

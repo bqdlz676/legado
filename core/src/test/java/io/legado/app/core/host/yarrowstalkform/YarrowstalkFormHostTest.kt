@@ -205,4 +205,50 @@ class YarrowstalkFormHostTest {
         assertEquals(FormErrorCode.OK, outcome.errorCode)
         assertNotNull(outcome.yaoDistribution)
     }
+
+    @Test
+    fun `定格错误保留此前首变归奇进度`() {
+        val input = FormInput(
+            totalStalks = 49,
+            records = listOf(
+                ChangeRecord(24, 25, 1, 5),
+                ChangeRecord(10, 10, 1, 4)
+            )
+        )
+        val outcome = host.evaluate(input)
+        assertEquals(FormErrorCode.DIVIDE_MISMATCH, outcome.errorCode)
+        assertEquals(listOf(5), outcome.perChangeRemainders)
+    }
+
+    @Test
+    fun `错误态汇总计数与空分布自洽`() {
+        val empty = host.evaluate(FormInput(0, emptyList()))
+        assertTrue(stats.isCountConsistent(stats.summarize(empty)))
+    }
+
+    @Test
+    fun `归奇余数跨度等于最大减最小`() {
+        val input = FormInput(
+            totalStalks = 49,
+            records = listOf(
+                ChangeRecord(24, 25, 1, 5),
+                ChangeRecord(20, 20, 1, 4),
+                ChangeRecord(16, 16, 1, 4)
+            )
+        )
+        val s = stats.summarize(host.evaluate(input))
+        assertEquals(1, stats.remainderSpread(s))
+    }
+
+    @Test
+    fun `余数分组不足三变尾组丢弃`() {
+        val groups = host.remainderGroups(49, listOf(5, 4, 4, 4))
+        assertEquals(1, groups.size)
+        assertEquals(1, groups.first().position)
+    }
+
+    @Test
+    fun `OK 错误码说明非空`() {
+        assertTrue(host.describeError(FormErrorCode.OK).isNotBlank())
+    }
 }

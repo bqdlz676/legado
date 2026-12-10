@@ -146,4 +146,35 @@ class FrameWeightHostTest {
         val emptySnap = FrameWeightStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `线粗刚超半距判压断建议粗回查`() {
+        val h = FrameWeightHost()
+        h.dispatch(FrameWeightEvent.SetWeight(11, 20, 20, 1000L))
+        assertTrue(h.state.broken)
+        assertEquals(FrameWeightStage.Degraded, h.stage)
+        assertEquals(10, h.state.suggestedStroke)
+    }
+
+    @Test
+    fun `综合批次压断幂等失败拒收计数时刻回查`() {
+        val h = FrameWeightHost()
+        h.dispatch(FrameWeightEvent.SetWeight(4, 20, 20, 1000L))
+        h.dispatch(FrameWeightEvent.SetWeight(12, 20, 20, 1001L))
+        h.dispatch(FrameWeightEvent.SetWeight(12, 20, 20, 1002L))
+        h.dispatch(FrameWeightEvent.SetWeight(-1, 20, 20, 1003L))
+        h.dispatch(FrameWeightEvent.SetWeight(4, 20, 20, 1004L))
+        val s = h.stats
+        assertEquals(5, s.eventTotal)
+        assertEquals(2, s.successCount)
+        assertEquals(1, s.brokenCount)
+        assertEquals(1, s.idempotentCount)
+        assertEquals(1, s.failedCount)
+        assertEquals(1, s.rejectedCount)
+        assertEquals(1002L, s.lastSeenMs)
+
+        h.dispatch(FrameWeightEvent.Reset)
+        assertEquals(5, h.stats.eventTotal)
+        assertEquals(FrameWeightStage.Empty, h.stage)
+    }
 }

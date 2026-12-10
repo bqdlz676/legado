@@ -21,10 +21,10 @@ class AshpitBlankHost {
     private var warningCount: Int = 0
     private var severeCount: Int = 0
 
-    /** 当前状态只读暴露。 */
+    /** 当前状态只读暴露；只回不可变状态机引用，外部拿不到对象去改写内部状态。 */
     fun state(): AshpitBlankState = state
 
-    /** 事件入口：分发到兜底归一或复位。 */
+    /** 事件入口：Resolve 走兜底归一、Reset 走复位；统一在此分派，避免外部直调私有归一口径。 */
     fun dispatch(event: AshpitBlankEvent): AshpitBlankState = when (event) {
         is AshpitBlankEvent.Resolve -> resolve(event.spec)
         AshpitBlankEvent.Reset -> reset()
@@ -196,7 +196,7 @@ class AshpitBlankHost {
         return state
     }
 
-    /** 产出当前统计快照。 */
+    /** 产出当前统计快照；计数拷成不可变对象，之后再记录或复位都不改这份旧快照。 */
     fun snapshot(): AshpitBlankStats = AshpitBlankStats(
         resolvedCount = resolvedCount,
         validCount = validCount,

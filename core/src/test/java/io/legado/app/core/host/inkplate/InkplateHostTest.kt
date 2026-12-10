@@ -147,4 +147,15 @@ class InkplateHostTest {
         val emptySnap = InkplateStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `reset after recut clears recut flag and mark`() {
+        val h = InkplateHost()
+        h.dispatch(InkplateEvent.SetPlate(1))
+        h.dispatch(InkplateEvent.SetRuns(4000))
+        h.dispatch(InkplateEvent.Reset)
+        assertEquals(InkplateStage.Empty, h.stage)
+        assertFalse(h.state.needsRecut)
+        assertEquals(InkplateMark.PLAIN, h.lastMark)
+    }
 }

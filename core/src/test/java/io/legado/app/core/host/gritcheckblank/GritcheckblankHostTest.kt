@@ -187,4 +187,27 @@ class GritcheckblankHostTest {
         assertTrue(outcome.safeWidth in BlankLimits.MIN_WIDTH_CM..BlankLimits.MAX_WIDTH_CM)
         assertTrue(outcome.safeDiameter in BlankLimits.MIN_DIAMETER_CM..BlankLimits.MAX_DIAMETER_CM)
     }
+
+    // 对账 · 逐字段体检按状态分桶，缺参/零值/欠量各计一。
+    @Test
+    fun `diagnose counts per field status`() {
+        val diagnoses = host.diagnose(BlankInput(Double.NaN, 0.0, 1.0))
+        val counts = stats.diagnoseCounts(diagnoses)
+        assertEquals(1, counts[FieldStatus.MISSING])
+        assertEquals(1, counts[FieldStatus.ZERO])
+        assertEquals(1, counts[FieldStatus.UNDER])
+        assertEquals(0, counts[FieldStatus.OK])
+    }
+
+    // 边界 · 整槽换默认值计一条，正常条不计。
+    @Test
+    fun `default fallback count separates whole-slot replacement`() {
+        val outcomes = host.resolveAll(
+            listOf(
+                BlankInput(0.0, 12.0, 10.0),
+                BlankInput(60.0, 12.0, 10.0)
+            )
+        )
+        assertEquals(1, stats.defaultFallbackCount(outcomes))
+    }
 }

@@ -157,4 +157,29 @@ class InkdragonsbloodHostTest {
         h.dispatch(InkdragonsbloodEvent.SetGrind(1f))
         assertEquals(0, h.stats.clampedCount)
     }
+
+    @Test
+    fun `failed reason names resin field`() {
+        val h = InkdragonsbloodHost()
+        h.dispatch(InkdragonsbloodEvent.SetResin(Float.NaN))
+        assertTrue(h.reason!!.contains("纯度"))
+    }
+
+    @Test
+    fun `failed reason names grind field`() {
+        val h = InkdragonsbloodHost()
+        h.dispatch(InkdragonsbloodEvent.SetGrind(Float.NaN))
+        assertEquals(InkdragonsbloodStage.Failed, h.stage)
+        assertTrue(h.reason!!.contains("细度"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkdragonsbloodHost()
+        h.dispatch(InkdragonsbloodEvent.SetResin(Float.POSITIVE_INFINITY))
+        h.dispatch(InkdragonsbloodEvent.Reset)
+        assertEquals(InkdragonsbloodStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkdragonsbloodMark.PLAIN, h.lastMark)
+    }
 }

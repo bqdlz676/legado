@@ -142,11 +142,7 @@ class ReadingambulacrumHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingambulacrumMark.CLAMPED
             }
-            congested -> {
-                degraded = true
-                stats = stats.copy(congestedCount = stats.congestedCount + 1)
-                lastMark = ReadingambulacrumMark.CONGESTED
-            }
+            congested -> lastMark = ReadingambulacrumMark.CONGESTED
             else -> lastMark = ReadingambulacrumMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

@@ -213,4 +213,29 @@ class BambooformHostTest {
         assertEquals(0, snap["readyCount"])
         assertEquals(0, snap["invalidCount"])
     }
+
+    @Test
+    fun `snapshot keys tally ready single empty invalid fork and nodes`() {
+        val h = host()
+        inspect(
+            h, listOf(
+                BranchNode(0.0, 0.0, 10.0, -1),
+                BranchNode(1.0, 0.0, 6.0, 0),
+                BranchNode(0.0, 1.0, 6.0, 0),
+            )
+        )
+        inspect(h, listOf(BranchNode(3.0, 4.0, 5.0, -1)))
+        inspect(h, emptyList())
+        inspect(h, listOf(BranchNode(0.0, 0.0, -1.0, -1)))
+        val snap = h.stats.snapshot()
+        assertEquals(4, snap["eventTotal"])
+        assertEquals(1, snap["readyCount"])
+        assertEquals(1, snap["singleCount"])
+        assertEquals(1, snap["emptyCount"])
+        assertEquals(1, snap["invalidCount"])
+        assertEquals(1, snap["forkSeenTotal"])
+        assertEquals(3, snap["nodeSeenTotal"])
+        // 末节点直径 -1.0 落 invalid，reasonCode=CODE_INVALID_INPUT=1（BambooformHost:88-93/:253）。
+        assertEquals(1, h.reasonCode)
+    }
 }

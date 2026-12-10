@@ -153,4 +153,31 @@ class GoldleafHostTest {
         assertEquals(1, h.stats.rejectedCount)
         assertEquals(GoldleafMark.REJECTED, h.lastMark)
     }
+
+    // 边界 · 角度恰 360 回绕到 0；359 不回绕。
+    @Test
+    fun `angle boundary cycle wraps at three sixty not before`() {
+        val h = GoldleafHost()
+        h.dispatch(GoldleafEvent.SetLight(360f))
+        assertEquals(0f, h.state.lightAngle, 1e-4f)
+        assertEquals(1, h.stats.wrappedCount)
+        val h2 = GoldleafHost()
+        h2.dispatch(GoldleafEvent.SetLight(359f))
+        assertEquals(359f, h2.state.lightAngle, 1e-4f)
+        assertEquals(0, h2.stats.wrappedCount)
+        assertEquals(GoldleafMark.PLAIN, h2.lastMark)
+    }
+
+    // 边界 · 损耗 0 与 1 处于边界内不触发钳制。
+    @Test
+    fun `loss at zero and one not clamped`() {
+        val h = GoldleafHost()
+        h.dispatch(GoldleafEvent.DataReady(listOf(
+            LeafPatch("标题", 0f),
+            LeafPatch("纹章", 1f),
+        )))
+        assertEquals(0, h.stats.clampedCount)
+        assertEquals(0f, h.state.patches[0].loss, 1e-4f)
+        assertEquals(1f, h.state.patches[1].loss, 1e-4f)
+    }
 }

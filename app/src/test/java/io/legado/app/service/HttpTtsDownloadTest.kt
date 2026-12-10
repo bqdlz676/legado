@@ -17,6 +17,12 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
+/**
+ * HTTP TTS 下载探针的字节完整性与取消契约守卫。
+ *
+ * 守的边界：探针保留全部字节、成功流保持开启；空响应拒收并关流；取消阻塞探针关流并等读取者退出；
+ * 完成下载关闭取消看守，失败透传原始错误；取消能停住只认 cancel、不理线程中断的下载器。
+ */
 class HttpTtsDownloadTest {
     @Test
     fun audioProbeRetainsAllBytesAndLeavesSuccessfulStreamOpen() = runBlocking {

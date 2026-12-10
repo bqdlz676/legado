@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkorpiment3
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkorpiment3.Inkorpiment3Event
 import io.legado.app.core.host.inkorpiment3.Inkorpiment3Mark
 import io.legado.app.core.host.inkorpiment3.Inkorpiment3Stage
@@ -124,18 +126,13 @@ class Inkorpiment3Host {
         rawGrain = n
         grainSet = true
         recompute()
+        // 发秽由硫比闸门判定：粒份事件只回读 grimy 快照标记，不重复累计发秽计数，避免同态双计；发秽计数只在硫比 setter 收口。
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
-        }
-        if (grimy) {
-            degraded = true
-            stats = stats.copy(grimyCount = stats.grimyCount + 1)
-        }
-        lastMark = when {
-            grimy -> Inkorpiment3Mark.GRIMY
-            clamped -> Inkorpiment3Mark.CLAMPED
-            else -> Inkorpiment3Mark.PLAIN
+            lastMark = Inkorpiment3Mark.CLAMPED
+        } else {
+            lastMark = Inkorpiment3Mark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
@@ -190,7 +187,7 @@ class Inkorpiment3Host {
     private fun recompute() {
         val grainPart = grain.toFloat() / GRAIN_FULL * WEIGHT_GRAIN
         val sulfurPart = sulfur * WEIGHT_SULFUR
-        gold = minOf(1f, grainPart + sulfurPart).coerceIn(0f, 1f)
+        gold = min(1f, grainPart + sulfurPart).coerceIn(0f, 1f)
         grimy = sulfur > GRIMY_ABOVE
     }
 

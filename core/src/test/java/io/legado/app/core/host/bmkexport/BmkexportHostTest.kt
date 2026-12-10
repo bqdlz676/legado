@@ -168,5 +168,26 @@ class BmkexportHostTest {
         assertEquals(0, snap["resetCount"])
     }
 
+    // 手算：字段非法判定为 `chapterIndex < 0 || offset < 0`，0 不小于零，含边界；
+    // 标题非空白，落 Ready，单行拼装为 "0|0|零位书签"。
+    @Test
+    fun `章节下标与偏移恰为零仍判有效`() {
+        val h = host()
+        h.dispatch(BmkexportEvent.Export(listOf(bm(0, 0, "零位书签")), 100L))
+        assertEquals(BmkexportHostState.Ready, h.hostState)
+        assertEquals(1, h.state.latest.lineCount)
+        assertEquals("0|0|零位书签", h.state.latest.text)
+    }
+
+    // 手算：截断判定为 `out.length > MAX_TITLE_CHARS(120)`，等于 120 不截断；
+    // 标题恰一百二十字，落盘标题长度仍为 120。
+    @Test
+    fun `标题恰为一百二十字不截断`() {
+        val h = host()
+        val title = "测".repeat(BmkexportHost.MAX_TITLE_CHARS)
+        h.dispatch(BmkexportEvent.Export(listOf(bm(0, 1, title)), 200L))
+        assertEquals(BmkexportHost.MAX_TITLE_CHARS, h.state.latest.lines[0].title.length)
+    }
+
     private fun BmkexportState.lines() = latest.lines
 }

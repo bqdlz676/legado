@@ -48,9 +48,6 @@ class RibbonswayHost {
     /** 是否已评估过一次摆动。 */
     private var assessed: Boolean = false
 
-    /** 上一次快照是否来自回落分支，供幂等比对使用。 */
-    private var lastDegraded: Boolean = false
-
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: RibbonswayEvent): SwaySnapshot {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -143,7 +140,6 @@ class RibbonswayHost {
 
     private fun onReset(): SwaySnapshot {
         assessed = false
-        lastDegraded = false
         state = SwaySnapshot(0, 0L, 0L, 0, 0, static = true)
         stage = RibbonswayStage.Empty
         reason = ""
@@ -154,7 +150,6 @@ class RibbonswayHost {
     private fun publishState(snap: SwaySnapshot, next: RibbonswayStage, degraded: Boolean, nowMs: Long) {
         state = snap
         assessed = true
-        lastDegraded = degraded
         stage = next
         stats = stats.copy(
             assessedCount = stats.assessedCount + 1,

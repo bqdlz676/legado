@@ -152,4 +152,23 @@ class ShelfspiraHostTest {
         val emptySnap = ShelfspiraStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：圈数等于下限 1 不钳制，回读圈数，不计 clamped。
+    @Test
+    fun `turns equal lower bound clamps neither`() {
+        val h = ShelfspiraHost()
+        h.dispatch(SpiraEvent.SetTurns(1))
+        assertEquals(1, h.state.spec.turns)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：螺距等于上限 40mm 不钳制，回读螺距，不计 clamped（松弛标记按在册闸门方向，不与 PLAIN 绑定）。
+    @Test
+    fun `pitch equal upper bound clamps neither`() {
+        val h = ShelfspiraHost()
+        h.dispatch(SpiraEvent.SetTurns(12))
+        h.dispatch(SpiraEvent.SetPitch(40))
+        assertEquals(40, h.state.spec.pitchMm)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

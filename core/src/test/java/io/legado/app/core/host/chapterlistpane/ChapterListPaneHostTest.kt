@@ -163,4 +163,55 @@ class ChapterListPaneHostTest {
         assertEquals(0, h.displayRows()[0].index)
         assertEquals(2, h.displayRows()[2].index)
     }
+
+    @Test
+    fun `snapshot exposes event rejected repeated priority counters`() {
+        val h = host()
+        h.dispatch(PaneEvent.DataReady(sampleRows()))
+        h.dispatch(PaneEvent.Jump(index = 1))
+        h.dispatch(PaneEvent.Jump(index = -1))
+        h.dispatch(PaneEvent.MarkRead(index = 0))
+        h.dispatch(PaneEvent.MarkRead(index = 0))
+        val snap = h.stats.snapshot()
+        assertEquals(5, snap["eventTotal"])
+        assertEquals(1, snap["rejectedCount"])
+        assertEquals(1, snap["repeatedCount"])
+        assertEquals(0, snap["priorityCount"])
+    }
+
+    @Test
+    fun `reset retains rejected and repeated counters`() {
+        val h = host()
+        h.dispatch(PaneEvent.DataReady(sampleRows()))
+        h.dispatch(PaneEvent.Jump(index = -1))
+        h.dispatch(PaneEvent.Reset)
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(PaneStage.Empty, h.stage)
+        assertEquals(-1, h.state.current)
+    }
+
+    @Test
+    fun `failed stage retains current selection`() {
+        val h = host()
+        h.dispatch(PaneEvent.DataReady(sampleRows()))
+        h.dispatch(PaneEvent.Jump(index = 2))
+        h.dispatch(PaneEvent.DataMissing(reason = "network"))
+        assertEquals(2, h.state.current)
+        assertEquals(3, h.state.rows.size)
+    }
+
+    @Test
+    fun `degraded latch survives later valid jump`() {
+        val h = host()
+        h.dispatch(PaneEvent.DataReady(sampleRows()))
+        h.dispatch(PaneEvent.Jump(index = -1))
+        h.dispatch(PaneEvent.Jump(index = 1))
+        assertEquals(PaneStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `empty stats baseline all zero`() {
+        val snap = ChapterListPaneStats.Empty.snapshot()
+        assertTrue(snap.values.all { it == 0 })
+    }
 }

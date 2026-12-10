@@ -27,7 +27,7 @@ class OilpaperumbrellaformHost {
      * NaN 必须最先判，否则后续区间比较会把 NaN 当成越界，错误码失真。
      */
     private fun validate(input: FormInput): Int {
-        if (input.radius.isNaN() || input.rodLength.isNaN()) {
+        if (!input.radius.isFinite() || !input.rodLength.isFinite()) {
             return FormErrorCode.NAN_INPUT
         }
         if (!FormSpec.ribsInRange(input.ribs)) {
@@ -69,7 +69,7 @@ class OilpaperumbrellaformHost {
 
     /** 伞面遮覆面积：正圆投影 PI*r^2。半径由校验保证为正，无除零风险。 */
     fun canopyArea(radius: Double): Double {
-        if (radius.isNaN() || radius <= 0.0) {
+        if (!radius.isFinite() || radius <= 0.0) {
             return 0.0
         }
         return PI * radius * radius
@@ -92,7 +92,7 @@ class OilpaperumbrellaformHost {
      * 骨数由校验保证 ≥4，PI/ribs 有定义；半径为正时周长为正。
      */
     fun foldedPerimeter(ribs: Int, radius: Double): Double {
-        if (ribs <= 0 || radius <= 0.0) {
+        if (ribs <= 0 || !radius.isFinite() || radius <= 0.0) {
             return 0.0
         }
         return ribs * 2.0 * radius * sin(PI / ribs)
@@ -100,7 +100,7 @@ class OilpaperumbrellaformHost {
 
     /** 伞缘骨间距：2*PI*radius/ribs；骨数或半径非法时记 0，不抛异常。 */
     fun ribSpacing(radius: Double, ribs: Int): Double {
-        if (ribs <= 0 || radius <= 0.0) {
+        if (ribs <= 0 || !radius.isFinite() || radius <= 0.0) {
             return 0.0
         }
         return 2.0 * PI * radius / ribs

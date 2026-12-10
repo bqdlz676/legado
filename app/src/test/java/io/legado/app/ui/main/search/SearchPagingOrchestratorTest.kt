@@ -5,7 +5,6 @@ import kotlinx.coroutines.flow.update
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -113,7 +112,7 @@ class SearchPagingOrchestratorTest {
             onSearch = harness.onSearch,
         )
         assertEquals("失败态滚动到底不自动重发", SearchPagingOrchestrator.Outcome.BlockedGuard, auto)
-        assertTrue("自动触发未调用检索出口", harness.searchCalls.isEmpty())
+        assertEquals("自动触发未调用检索出口", emptyList<Long>(), harness.searchCalls)
 
         val retry = harness.orchestrator.startRetry(
             snapshot = { harness.state.value },
@@ -146,7 +145,7 @@ class SearchPagingOrchestratorTest {
             onSearch = { calls.add(it) },
         )
         assertEquals(SearchPagingOrchestrator.Outcome.RejectedByReducer, rejected)
-        assertTrue("拒收不调用检索出口", calls.isEmpty())
+        assertEquals("拒收不调用检索出口", emptyList<Long>(), calls)
 
         // 拒收未落去抖账：同一时刻再走真实归约器触发，不应被去抖压住。
         val retry = orchestrator.startAuto(
@@ -168,7 +167,7 @@ class SearchPagingOrchestratorTest {
         val command = gate.next()
         val flightState = inFlight()
 
-        assertTrue("在途命令初始复核通过", orchestrator.bodyStillEligible(command, flightState))
+        assertEquals("在途命令初始复核通过", true, orchestrator.bodyStillEligible(command, flightState))
 
         // 新检索取下一个命令序号，旧翻页命令作废。
         gate.next()
@@ -225,6 +224,6 @@ class SearchPagingOrchestratorTest {
 
         assertNotEquals(loadMoreCommand, newSearchCommand)
         assertFalse("旧翻页命令被新检索作废", gate.isCurrent(loadMoreCommand))
-        assertTrue("新检索命令为当前有效命令", gate.isCurrent(newSearchCommand))
+        assertEquals("新检索命令为当前有效命令", true, gate.isCurrent(newSearchCommand))
     }
 }

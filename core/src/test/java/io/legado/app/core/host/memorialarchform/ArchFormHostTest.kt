@@ -124,4 +124,60 @@ class ArchFormHostTest {
         assertEquals(0, summary.total)
         assertEquals(0.0, summary.meanHeightWidth, 1e-9)
     }
+
+    @Test
+    fun report_carries_both_verdicts_and_bayWidth() {
+        val report = (host.report(3, 4.0, 0.30) as ReportResult.Ok).report
+        assertEquals(ArchFormConstants.BASE_BAY_WIDTH, report.bayWidth, 1e-9)
+        assertEquals(HeightVerdict.BROAD, report.heightVerdict)
+        assertEquals(SlendernessVerdict.STOUT, report.slendernessVerdict)
+    }
+
+    @Test
+    fun computeAll_preserves_order_and_length() {
+        val inputs = listOf(
+            FormInput(3, 4.0, 0.30),
+            FormInput(0, 4.0, 0.30)
+        )
+        val results = host.computeAll(inputs)
+        assertEquals(2, results.size)
+        assertTrue(results[0] is ArchFormResult.Ok)
+        assertTrue(results[1] is ArchFormResult.Err)
+    }
+
+    @Test
+    fun summarize_counts_success_failed_and_errorCode() {
+        val results = host.computeAll(
+            listOf(FormInput(3, 4.0, 0.30), FormInput(0, 4.0, 0.30))
+        )
+        val summary = ArchFormStats().summarize(results)
+        assertEquals(2, summary.total)
+        assertEquals(1, summary.success)
+        assertEquals(1, summary.failed)
+        assertEquals(1, summary.errorCodes[ArchFormErrorCode.INVALID_BAYS])
+    }
+
+    @Test
+    fun summarizeReports_buckets_both_verdicts() {
+        val reports = listOf(
+            host.report(3, 4.0, 0.30),
+            host.report(5, 5.0, 0.35)
+        )
+        val reportSummary = ArchFormStats().summarizeReports(reports)
+        assertEquals(2, reportSummary.success)
+        assertEquals(2, reportSummary.heightCounts[HeightVerdict.BROAD])
+        assertEquals(2, reportSummary.slendernessCounts.values.sum())
+    }
+
+    @Test
+    fun diameterOverMax_returnsInvalidDiameter() {
+        val result = host.compute(3, 4.0, 2.5)
+        assertEquals(ArchFormErrorCode.INVALID_DIAMETER, (result as ArchFormResult.Err).code)
+    }
+
+    @Test
+    fun heightOverMax_returnsInvalidHeight() {
+        val result = host.compute(3, 35.0, 0.30)
+        assertEquals(ArchFormErrorCode.INVALID_HEIGHT, (result as ArchFormResult.Err).code)
+    }
 }

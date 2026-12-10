@@ -151,4 +151,105 @@ class CandleStepHostTest {
         assertEquals(6.0, host.nearestBoundary(9.0), 1.0e-9)
         assertEquals(2.5, host.nearestBoundary(2.4), 1.0e-9)
     }
+
+    @Test
+    fun `compareLevel higher above invalid lowest`() {
+        val spur = host.classify(0.3)
+        val torch = host.classify(8.0)
+        val bad = host.classify(-1.0)
+        assertTrue(host.compareLevel(torch, spur) > 0)
+        assertTrue(host.compareLevel(spur, bad) > 0)
+    }
+
+    @Test
+    fun `boundary hit only on rails`() {
+        assertTrue(host.isBoundary(1.0))
+        assertFalse(host.isBoundary(1.7))
+    }
+
+    @Test
+    fun `level name at index fallback empty`() {
+        assertEquals("炬", host.levelNameAt(4))
+        assertEquals("", host.levelNameAt(9))
+    }
+
+    @Test
+    fun `group by level keeps five buckets excludes invalid`() {
+        val batch = host.classifyAll(listOf(0.3, 1.7, 2.5, -1.0))
+        val groups = host.groupByLevel(batch)
+        assertEquals(5, groups.size)
+        assertEquals(1, groups[2]!!.size)
+        assertTrue(batch.filter { !it.isValid }.all { groups[it.levelIndex]?.isEmpty() ?: true })
+    }
+
+    @Test
+    fun `advanced detects upward and invalid false`() {
+        val spur = host.classify(0.3)
+        val torch = host.classify(8.0)
+        val bad = host.classify(-1.0)
+        assertTrue(host.advanced(spur, torch))
+        assertFalse(host.advanced(torch, bad))
+    }
+
+    @Test
+    fun `height error code mirrors main entry`() {
+        assertEquals(0, host.heightErrorCode(3.2))
+        assertEquals(CandleStepModel.ERR_NEGATIVE, host.heightErrorCode(-0.5))
+        assertEquals(CandleStepModel.ERR_NAN, host.heightErrorCode(Double.NaN))
+        assertEquals(CandleStepModel.ERR_OUT_OF_RANGE, host.heightErrorCode(3.0e6))
+    }
+
+    @Test
+    fun `dominant level ties take lower index empty minus one`() {
+        val models = host.classifyAll(listOf(0.3, 1.7, 2.5))
+        // 三阶各 1 条并列，并列取序号较小者 → 0（CandleStepHost:125/:133-137）
+        assertEquals(0, host.dominantLevel(models))
+        assertEquals(-1, host.dominantLevel(emptyList()))
+    }
+
+    @Test
+    fun `level gap invalid pair zero`() {
+        val spur = host.classify(0.3)
+        val torch = host.classify(8.0)
+        val bad = host.classify(-1.0)
+        assertEquals(4, host.levelGap(spur, torch))
+        assertEquals(0, host.levelGap(spur, bad))
+    }
+
+    @Test
+    fun `boundary count and valid invalid complement`() {
+        val batch = host.classifyAll(listOf(0.3, 2.5, -1.0, 6.0))
+        assertEquals(4, host.boundaryCount())
+        assertEquals(1, host.invalidHeights(listOf(0.3, 2.5, -1.0, 6.0)))
+        assertEquals(3, host.validHeights(listOf(0.3, 2.5, -1.0, 6.0)))
+    }
+
+    @Test
+    fun `level index validity range`() {
+        assertTrue(host.isValidLevelIndex(0))
+        assertFalse(host.isValidLevelIndex(5))
+    }
+
+    @Test
+    fun `average valid height all invalid nan`() {
+        assertEquals(1.0, host.averageValidHeight(listOf(0.3, 1.7)), 1.0e-9)
+        assertTrue(host.averageValidHeight(listOf(-1.0)).isNaN())
+    }
+
+    @Test
+    fun `stats tally dominant and shares`() {
+        val stats = CandleStepStats()
+        val batch = host.classifyAll(listOf(0.3, 1.7, 2.5, -1.0))
+        batch.forEach { stats.record(it) }
+        assertEquals(1, stats.levelCount(0))
+        assertEquals(1, stats.invalidCount())
+        // 三阶各 1 条并列，并列取序号较小者 → 0（CandleStepStats:31-37）
+        assertEquals(0, stats.dominantLevelIndex())
+        assertEquals(1, stats.levelsAbove(1))
+        assertEquals(0.0, stats.highLevelShare(), 1.0e-9)
+        assertEquals(0.25, stats.invalidRate(), 1.0e-9)
+        val snap = stats.snapshot()
+        assertEquals(3, snap.valid)
+        assertEquals(1, snap.invalid)
+    }
 }

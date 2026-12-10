@@ -141,4 +141,71 @@ class FishnetknotFormHostTest {
         assertNotNull(FormStats.Empty)
         assertTrue(stats.lineSanity())
     }
+
+    @Test
+    fun `主例结节余料占比密度线径线束排行列数排程`() {
+        val result = (host.evaluate(FormSpec(100.0, 50.0, 10.0)) as FormState.Ready).result
+        assertEquals(65L, host.knotCount(result))
+        assertEquals(0.0, host.lengthRemainderMm(result), 1e-9)
+        assertEquals(0.0, host.heightRemainderMm(result), 1e-9)
+        assertTrue(host.fitsExactly(result))
+        assertEquals(2075.0 / 2375.0, host.meshLineRatio(result), 1e-9)
+        assertEquals(300.0 / 2375.0, host.borderLineRatio(result), 1e-9)
+        assertEquals(0.01, host.meshDensity(result), 1e-9)
+        assertEquals(5000.0, host.occupiedAreaMm2(result), 1e-9)
+        assertEquals(0.0, host.wasteRatio(result), 1e-9)
+        assertEquals(0.0, host.wasteAreaMm2(result), 1e-9)
+        assertEquals(0.2, host.estimateLineThicknessMm(10.0), 1e-9)
+        assertEquals(1L, host.bundleCount(result.lineTotalMm))
+        assertEquals(10L, host.columns(result))
+        assertEquals(5L, host.rows(result))
+        assertEquals(4.15, host.linePerMeshFactor(), 1e-9)
+
+        val schedule = host.buildSchedule(result)
+        assertEquals(65L, schedule.knotCount)
+        assertEquals(1L, schedule.bundleCount)
+        assertEquals(0.0, schedule.wasteRatio, 1e-9)
+        assertTrue(schedule.fitsExactly)
+
+        val other = (host.evaluate(FormSpec(80.0, 40.0, 8.0)) as FormState.Ready).result
+        assertTrue(host.compareByCapacity(result, other) > 0)
+    }
+
+    @Test
+    fun `非满排余料损耗面积与聚合器累计档位`() {
+        val loose = (host.evaluate(FormSpec(105.0, 59.0, 10.0)) as FormState.Ready).result
+        assertEquals(5.0, host.lengthRemainderMm(loose), 1e-9)
+        assertEquals(9.0, host.heightRemainderMm(loose), 1e-9)
+        assertTrue(!host.fitsExactly(loose))
+        assertEquals(5000.0, host.occupiedAreaMm2(loose), 1e-9)
+        assertEquals(1195.0, host.wasteAreaMm2(loose), 1e-9)
+        assertEquals(1.0 - 5000.0 / 6195.0, host.wasteRatio(loose), 1e-9)
+
+        val accumulator = FormStatsAccumulator()
+        val first = (host.evaluate(FormSpec(100.0, 50.0, 10.0)) as FormState.Ready).result
+        val second = (host.evaluate(FormSpec(80.0, 40.0, 8.0)) as FormState.Ready).result
+        accumulator.record(first)
+        accumulator.record(second)
+        val stats = accumulator.snapshot()
+        assertEquals(100L, stats.meshTotal)
+        assertEquals(4275.0, stats.lineTotalMm, 1e-9)
+        assertEquals(8200.0, stats.areaMm2, 1e-9)
+        assertEquals(1.0, stats.fillRatio, 1e-9)
+        assertEquals(2137.5, accumulator.averageLinePerNet(), 1e-9)
+        assertEquals(50L, accumulator.averageMeshPerNet())
+        assertEquals(100.0 / 8200.0, accumulator.overallDensity(), 1e-9)
+        assertEquals(4100.0, accumulator.averageAreaMm2(), 1e-9)
+        assertEquals(540.0, accumulator.borderLineTotalMm(), 1e-9)
+        assertEquals("中网", accumulator.sizeBand())
+        assertEquals("高利用", accumulator.utilizationBand())
+        assertEquals("中料", accumulator.materialBand())
+        assertEquals(0.0, accumulator.lineBalanceGap(0.6, 0.6), 1e-9)
+
+        val emptyAcc = FormStatsAccumulator()
+        assertTrue(emptyAcc.isEmpty())
+        assertEquals(0.0, emptyAcc.averageLinePerNet(), 1e-9)
+        assertEquals(0L, emptyAcc.averageMeshPerNet())
+        assertEquals(0.0, emptyAcc.overallDensity(), 1e-9)
+        assertEquals("空身", emptyAcc.sizeBand())
+    }
 }

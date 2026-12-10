@@ -2,7 +2,6 @@ package io.legado.app.help.bubble.contract
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -31,12 +30,12 @@ class BubbleContractResolverTest {
 
     /** 兜底条结构断言：十条字段全部就位，置信 / 来源 / 默认位按未命中口径取值。 */
     private fun assertMissStructure(c: Candidate, expectedName: String) {
-        assertNotNull("兜底候选不得为 null", c)
-        assertNotNull("id 字段必须就位（可为空串）", c.id)
+        requireNotNull(c) { "兜底候选不得为 null" }
+        requireNotNull(c.id) { "id 字段必须就位（可为空串）" }
         assertEquals("兜底候选名回传可查 token", expectedName, c.name)
-        assertNotNull("type 字段必须就位", c.type)
-        assertNotNull("tier 字段必须就位", c.tier)
-        assertNotNull("aliases 字段必须就位（可为空列表）", c.aliases)
+        requireNotNull(c.type) { "type 字段必须就位" }
+        requireNotNull(c.tier) { "tier 字段必须就位" }
+        requireNotNull(c.aliases) { "aliases 字段必须就位（可为空列表）" }
         assertEquals("未命中置信度必须为 low", Confidence.LOW, c.confidence)
         assertEquals("未命中 source 必须为「未命中」", MISSING_SOURCE, c.source)
         assertFalse("low 置信兜底条不得进默认命中", c.isDefault)
@@ -49,10 +48,10 @@ class BubbleContractResolverTest {
         val byBlank = resolver.resolve("   ", null)
         val byEmpty = resolver.resolve("", -700)
 
-        assertNotNull("空输入返回列表不得为 null", byBlank)
+        requireNotNull(byBlank) { "空输入返回列表不得为 null" }
         assertEquals("空输入只回一条兜底候选", 1, byBlank.size)
         assertMissStructure(byBlank.first(), "未识")
-        assertNotNull("空串入参同样兜底", byEmpty)
+        requireNotNull(byEmpty) { "空串入参同样兜底" }
         assertEquals(1, byEmpty.size)
         assertMissStructure(byEmpty.first(), "未识")
     }
@@ -63,7 +62,7 @@ class BubbleContractResolverTest {
 
         val result = resolver.resolve("魑魅魍魉", -700)
 
-        assertNotNull("未命中返回列表不得为 null", result)
+        requireNotNull(result) { "未命中返回列表不得为 null" }
         assertEquals("未命中只回一条兜底候选", 1, result.size)
         assertMissStructure(result.first(), "魑魅魍魉")
     }
@@ -75,7 +74,7 @@ class BubbleContractResolverTest {
 
         val result = emptyResolver.resolve("甲子", null)
 
-        assertNotNull("年份缺失返回列表不得为 null", result)
+        requireNotNull(result) { "年份缺失返回列表不得为 null" }
         assertEquals(1, result.size)
         assertMissStructure(result.first(), "甲子")
 
@@ -83,7 +82,7 @@ class BubbleContractResolverTest {
         val seeded = BubbleContractResolver(listOf(seedJin()))
         val passthrough = seeded.resolve("晋", null)
 
-        assertNotNull("年份缺失命中候选不得为 null", passthrough)
+        requireNotNull(passthrough) { "年份缺失命中候选不得为 null" }
         assertEquals(1, passthrough.size)
         assertEquals("晋", passthrough.first().name)
     }
@@ -95,7 +94,7 @@ class BubbleContractResolverTest {
         val byName = resolver.resolve("晋", -700)
         val byAlias = resolver.resolve("晋国", -700)
 
-        assertNotNull("命中返回列表不得为 null", byName)
+        requireNotNull(byName) { "命中返回列表不得为 null" }
         assertEquals(1, byName.size)
         val hit = byName.first()
         assertEquals("place-jin", hit.id)
@@ -109,7 +108,7 @@ class BubbleContractResolverTest {
         assertEquals("公版《史记》", hit.source)
         assertTrue("high 置信候选可进默认命中", hit.isDefault)
 
-        assertNotNull("别名同样可命中", byAlias)
+        requireNotNull(byAlias) { "别名同样可命中" }
         assertEquals(1, byAlias.size)
         assertEquals("晋", byAlias.first().name)
     }
@@ -136,8 +135,8 @@ class BubbleContractResolverTest {
 
         val result = resolver.resolve("晋", 2000)
 
-        assertNotNull("全不相交回退结果不得为 null", result)
-        assertTrue("全不相交回退结果不得为空", result.isNotEmpty())
+        requireNotNull(result) { "全不相交回退结果不得为 null" }
+        assertEquals(2, result.size)
         assertEquals("回退候选数与原 hits 相同", 2, result.size)
     }
 
@@ -148,7 +147,7 @@ class BubbleContractResolverTest {
 
         val result = resolver.resolve("晋", -700)
 
-        assertNotNull("部分命中结果不得为 null", result)
+        requireNotNull(result) { "部分命中结果不得为 null" }
         assertEquals("只返回纪年命中的一条", 1, result.size)
         assertEquals("命中条 id 等于春秋晋", "place-jin", result.first().id)
     }

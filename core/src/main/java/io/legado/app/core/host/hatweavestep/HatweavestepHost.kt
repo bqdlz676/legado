@@ -8,11 +8,12 @@ package io.legado.app.core.host.hatweavestep
  */
 class HatweavestepHost {
 
-    /** 主入口：先挡非有限与越界，再由宽到窄逐级下沉，命中即返回。 */
+    /** 主入口：先挡非有限与越界，再由宽到窄逐级下沉，命中即返回。
+     * 非有限值最前拦，避免 NaN 参与大小比较失真；落阶结果不可变，重复调用等值。 */
     fun classify(input: StepInput): StepResult {
         val width = input.widthMm
 
-        if (!width.isFinite()) {
+        if (!isFinite(width)) {
             // NaN/Inf 不可比较大小，先挡下，避免边界判定失真。
             return fail(StepLimits.CODE_NOT_FINITE, "篾宽非有限值", width)
         }
@@ -115,4 +116,7 @@ class HatweavestepHost {
             boundaryHit = false
         )
     }
+
+    /** 有限性判断：NaN 与正负无穷都视为不可用。 */
+    private fun isFinite(value: Double): Boolean = !value.isNaN() && !value.isInfinite()
 }

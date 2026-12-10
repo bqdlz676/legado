@@ -133,4 +133,21 @@ class ShelfvellumHostTest {
         val emptySnap = ShelfvellumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：年代等于基准年 2026，泛黄度下限 0 等号不钳制，回读 0。
+    @Test
+    fun `year at base year keeps zero yellowing`() {
+        val h = ShelfvellumHost()
+        h.dispatch(ShelfvellumEvent.SetYear(2026))
+        assertEquals(0f, h.state.yellowing, 1e-6f)
+        assertEquals(2026, h.state.spec.year)
+    }
+
+    // 边界：年代 1826 泛黄度正好满格 1，上限等号不钳制，回读 1。
+    @Test
+    fun `year at full yellowing boundary keeps one`() {
+        val h = ShelfvellumHost()
+        h.dispatch(ShelfvellumEvent.SetYear(1826))
+        assertEquals(1f, h.state.yellowing, 1e-6f)
+    }
 }

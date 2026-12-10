@@ -43,7 +43,6 @@ class GoalbadgeHost {
     private var lastNewly: List<BadgeId> = emptyList()
     private var evaluations: Int = 0
     private var hasInvalid: Boolean = false
-    private var hasClamped: Boolean = false
     private val recorder = GoalbadgeStatsRecorder()
 
     private val defs: List<BadgeDef> = listOf(
@@ -55,7 +54,7 @@ class GoalbadgeHost {
         BadgeDef(BadgeId.STREAK_MONTH, "月轮长明", 30, 0),
     )
 
-    /** 投递一个徽章事件，返回迁移回执。 */
+    /** 投递一个徽章事件，返回迁移回执；入口收口封闭事件，壳层不直改授予集合，保证去重与统计口径一致。 */
     fun accept(event: GoalbadgeEvent): BadgeResult {
         recorder.recordEvent()
         return when (event) {
@@ -90,7 +89,6 @@ class GoalbadgeHost {
         }
         if (clamped) {
             recorder.recordClamped()
-            hasClamped = true
         }
         val newly = mutableListOf<BadgeId>()
         for (def in defs) {
@@ -117,7 +115,6 @@ class GoalbadgeHost {
         lastNewly = emptyList()
         evaluations = 0
         hasInvalid = false
-        hasClamped = false
         return BadgeResult(state(), GoalbadgeMark.OK, null)
     }
 

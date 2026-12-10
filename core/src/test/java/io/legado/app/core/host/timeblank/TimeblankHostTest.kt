@@ -110,4 +110,24 @@ class TimeblankHostTest {
         assertEquals(1, h.stats.shownCount)
         assertEquals(0, h.stats.fallbackCount)
     }
+
+    // 主路径：时刻 0L 等号为非负下限，合法直出 Ready，快照时刻落零。
+    @Test
+    fun `zero now ms accepted lower bound`() {
+        val h = TimeblankHost()
+        h.dispatch(BlankEvent.Render(BlankKind.SPEED_UNKNOWN, "", 0L))
+        assertEquals(BlankStage.Ready, h.stage)
+        assertEquals(0L, h.state.nowMs)
+    }
+
+    // 边界：附注恰为最大长度 32 等号，不判超长，落降级而非失败。
+    @Test
+    fun `detail equal max length not failed`() {
+        val detail = "注".repeat(MAX_DETAIL_LENGTH)
+        val h = TimeblankHost()
+        h.dispatch(BlankEvent.Render(BlankKind.WORDS_UNKNOWN, detail, 1000L))
+        assertEquals(BlankStage.Degraded, h.stage)
+        assertTrue(h.stage != BlankStage.Failed)
+        assertEquals(0, h.stats.rejectedCount)
+    }
 }

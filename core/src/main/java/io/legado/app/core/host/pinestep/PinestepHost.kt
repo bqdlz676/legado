@@ -49,7 +49,6 @@ class PinestepHost {
     var stats: PinestepStats = PinestepStats.Empty
         private set
 
-    private var configured: Boolean = false
 
     /** 事件入口。 */
     fun dispatch(event: StepEvent): StepResolution {
@@ -83,7 +82,6 @@ class PinestepHost {
                 queryRingIndex = -1,
                 queryCumWidth = 0.0,
             )
-            configured = true
             stage = StepStage.Empty
             return state
         }
@@ -96,7 +94,7 @@ class PinestepHost {
             stage = StepStage.Failed
             return state
         }
-        if (widths.any { it.isNaN() || it < 0.0 }) {
+        if (widths.any { !it.isFinite() || it < 0.0 }) {
             stats = stats.copy(invalidCount = stats.invalidCount + 1)
             lastMark = StepMark.INVALID
             lastHint = "pinestep-invalid-width"
@@ -138,7 +136,6 @@ class PinestepHost {
                 queryRingIndex = e.queryRingIndex,
                 queryCumWidth = 0.0,
             )
-            configured = true
             stage = StepStage.Degraded
             return state
         }
@@ -166,7 +163,6 @@ class PinestepHost {
             queryRingIndex = e.queryRingIndex,
             queryCumWidth = queryCum,
         )
-        configured = true
         stage = StepStage.Ready
         return state
     }
@@ -249,7 +245,6 @@ class PinestepHost {
             queryRingIndex = -1,
             queryCumWidth = 0.0,
         )
-        configured = false
         stage = StepStage.Empty
         reasonCode = 0
         lastMark = StepMark.READY

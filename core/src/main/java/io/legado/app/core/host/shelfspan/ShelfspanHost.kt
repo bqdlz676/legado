@@ -96,6 +96,9 @@ class ShelfspanHost {
     /** 降级置位：发生过 clamped / needProp 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
+    /** 上一帧中撑状态：用于 false→true 边沿触发，避免同一条记录被两个 setter 重复计次。 */
+    private var wasNeedProp: Boolean = false
+
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: ShelfspanEvent): SpanState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -137,11 +140,7 @@ class ShelfspanHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfspanMark.CLAMPED
             }
-            needProp -> {
-                degraded = true
-                stats = stats.copy(propCount = stats.propCount + 1)
-                lastMark = ShelfspanMark.NEED_PROP
-            }
+            evaluateProp() -> lastMark = ShelfspanMark.NEED_PROP
             else -> lastMark = ShelfspanMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -156,6 +155,10 @@ class ShelfspanHost {
         // 判据⑥：未设跨距时载重上报被拒，快照保持 Empty。
         if (!spanKnown) {
             return reject()
+        }
+        if (kg.isNaN() || kg.isInfinite()) {
+            fail("载重非有限值：$kg")
+            return state
         }
 
         // 判据⑤：连续同载重同跨距幂等，早退不改状态。
@@ -178,11 +181,7 @@ class ShelfspanHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfspanMark.CLAMPED
             }
-            needProp -> {
-                degraded = true
-                stats = stats.copy(propCount = stats.propCount + 1)
-                lastMark = ShelfspanMark.NEED_PROP
-            }
+            evaluateProp() -> lastMark = ShelfspanMark.NEED_PROP
             else -> lastMark = ShelfspanMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -198,6 +197,7 @@ class ShelfspanHost {
         deflection = 0f
         rawSpan = null
         rawLoad = null
+        wasNeedProp = false
         degraded = false
         stage = ShelfspanStage.Empty
         reason = null
@@ -210,6 +210,17 @@ class ShelfspanHost {
         val spanRatio = spanMm / SPAN_BASE
         val rawDeflection = loadKg / LOAD_DIV * spanRatio * spanRatio
         deflection = min(DEF_MAX, rawDeflection.coerceIn(0f, DEF_MAX))
+    }
+
+    /** 合取从属标记：false→true 边沿才累计中撑计数，两个 setter 共用本段判定，同记录不双计。 */
+    private fun evaluateProp(): Boolean {
+        val nextProp = deflection > PROP_THRESHOLD
+        if (nextProp && !wasNeedProp) {
+            degraded = true
+            stats = stats.copy(propCount = stats.propCount + 1)
+        }
+        wasNeedProp = nextProp
+        return nextProp
     }
 
     private fun refreshStage() {

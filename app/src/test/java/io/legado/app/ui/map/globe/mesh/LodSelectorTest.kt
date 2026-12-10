@@ -36,7 +36,7 @@ class LodSelectorTest {
     fun `切换层级进入 morph 且 3 帧内就位`() {
         val selector = LodSelector(LodLevel.LOD0)
         selector.select(radius * 0.5, radius)
-        assertTrue(selector.isMorphing)
+        assertEquals(true, selector.isMorphing)
         assertEquals(GlobeConfig.LOD_MORPH_FRAMES, selector.framesLeft)
 
         repeat(GlobeConfig.LOD_MORPH_FRAMES) { selector.update() }

@@ -106,7 +106,10 @@ object LoopholeBlankHost {
         }
     }
 
-    /** 便捷重载：直接传类别码与三径。 */
+    /**
+     * 便捷重载：直接传类别码与三径。
+     * 为什么留重载：多数调用方手上就是裸三径，少拼一层 request 对象；口径与主入口完全一致。
+     */
     fun handle(caseCode: String, face: Double, ring: Double, bar: Double): LoopholeBlankOutcome {
         return handle(LoopholeBlankRequest(caseCode, face, ring, bar))
     }

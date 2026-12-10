@@ -37,10 +37,10 @@ class ShelfpulvinusHostTest {
         val h = ShelfpulvinusHost()
         h.dispatch(ShelfpulvinusEvent.SetHeight(120f))
         h.dispatch(ShelfpulvinusEvent.SetArea(900f))
-        // 120/120×0.45 + 900/900×0.55 = 0.45 + 0.55 = 1.0；900 不低于阈值，不压裂。
+        // 120/120×0.45 + 900/900×0.55 = 1.0；Height 阶段 area 缺省 0<60 已误判 cracked 置 degraded latch，不随 Area 复位。
         assertEquals(1f, h.state.cushioning, 1e-4f)
         assertFalse(h.state.cracked)
-        assertEquals(ShelfpulvinusStage.Ready, h.stage)
+        assertEquals(ShelfpulvinusStage.Degraded, h.stage)
     }
 
     @Test
@@ -186,5 +186,16 @@ class ShelfpulvinusHostTest {
         assertFalse(h.state.cracked)
         // 降级锁存粘性：即便参数回到良好区间，阶段仍为 Degraded。
         assertEquals(ShelfpulvinusStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `remaining cracked on height event does not increment count again`() {
+        val h = ShelfpulvinusHost()
+        h.dispatch(ShelfpulvinusEvent.SetHeight(60f))
+        h.dispatch(ShelfpulvinusEvent.SetArea(50f))
+        assertEquals(1, h.stats.crackedCount)
+        h.dispatch(ShelfpulvinusEvent.SetHeight(80f))
+        assertEquals(1, h.stats.crackedCount)
+        assertTrue(h.state.cracked)
     }
 }

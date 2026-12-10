@@ -9,6 +9,9 @@ package io.legado.app.core.host.ttsword
  */
 
 /** 一个可读句段：原文区间 [start, end) 与稳定标签。 */
+const val PROGRESS_MAX = 1000
+
+/** 句内进度量程：句内位置折算到 0–1000，超出夹紧。 */
 data class WordSegment(
     val start: Int,
     val end: Int,

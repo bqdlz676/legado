@@ -173,4 +173,30 @@ class RingbreakblankHostTest {
         val results = host.resolveAll(inputs)
         assertEquals(3, results.size)
     }
+
+    // 下限等号：直径/高度/圈数贴下限原样接受，落 Ready 不夹取。
+    @Test
+    fun `lower bound endpoints stay ready without clamp`() {
+        val r = host.resolve(
+            BlankInput(BlankBounds.MIN_DIAMETER_CM, BlankBounds.MIN_HEIGHT_CM, BlankBounds.MIN_LAYERS)
+        )
+        assertTrue(r is BlankResult.Ready)
+        val rec = (r as BlankResult.Ready).record
+        assertEquals(BlankBounds.MIN_DIAMETER_CM, rec.diameterCm, 0.0)
+        assertEquals(BlankBounds.MIN_HEIGHT_CM, rec.heightCm, 0.0)
+        assertEquals(BlankBounds.MIN_LAYERS, rec.layers)
+    }
+
+    // 上限等号：直径/高度/圈数贴上限原样接受，落 Ready 不夹取。
+    @Test
+    fun `upper bound endpoints stay ready without clamp`() {
+        val r = host.resolve(
+            BlankInput(BlankBounds.MAX_DIAMETER_CM, BlankBounds.MAX_HEIGHT_CM, BlankBounds.MAX_LAYERS)
+        )
+        assertTrue(r is BlankResult.Ready)
+        val rec = (r as BlankResult.Ready).record
+        assertEquals(BlankBounds.MAX_DIAMETER_CM, rec.diameterCm, 0.0)
+        assertEquals(BlankBounds.MAX_HEIGHT_CM, rec.heightCm, 0.0)
+        assertEquals(BlankBounds.MAX_LAYERS, rec.layers)
+    }
 }

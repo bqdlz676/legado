@@ -149,4 +149,64 @@ class MolasscaskBlankHostTest {
         assertTrue(MolasscaskBlankHost.isBroken(model))
         assertFalse(MolasscaskBlankHost.isRecoverable(model.caseCode))
     }
+
+    @Test
+    fun `sugar ratio out of range clamps to bounds`() {
+        val high = MolasscaskBlankHost.safeguard(800.0, 1.5)
+        assertEquals(1.0, high.sugarRatio, DELTA)
+        val low = MolasscaskBlankHost.safeguard(800.0, -0.2)
+        assertEquals(0.0, low.sugarRatio, DELTA)
+    }
+
+    @Test
+    fun `registry lists six cases and name lookup`() {
+        assertEquals(6, MolasscaskBlankHost.caseRegistry().size)
+        assertEquals("空蔗料", MolasscaskBlankHost.caseNameOf(MolasscaskBlankModel.CASE_EMPTY))
+        assertEquals("未定类", MolasscaskBlankHost.caseNameOf(999))
+    }
+
+    @Test
+    fun `unrecovered grouped by case code`() {
+        val models = listOf(
+            MolasscaskBlankHost.safeguard(0.0, 0.1),
+            MolasscaskBlankHost.safeguard(500.0, 0.0),
+            MolasscaskBlankHost.safeguard(-2.0, 0.1)
+        )
+        val grouped = MolasscaskBlankStats.unrecoveredByCase(models)
+        assertEquals(1, grouped[MolasscaskBlankModel.CASE_EMPTY])
+        assertEquals(1, grouped[MolasscaskBlankModel.CASE_ZERO_SUGAR])
+        assertFalse(grouped.containsKey(MolasscaskBlankModel.CASE_NEGATIVE))
+    }
+
+    @Test
+    fun `recoverable weight sums only recovered models`() {
+        val models = listOf(
+            MolasscaskBlankHost.safeguard(-20.0, 0.1),
+            MolasscaskBlankHost.safeguard(0.0, 0.1),
+            MolasscaskBlankHost.safeguard(200000.0, 0.1)
+        )
+        assertEquals(MolasscaskBlankModel.UPPER_WEIGHT, MolasscaskBlankHost.recoverableWeight(models), DELTA)
+    }
+
+    @Test
+    fun `weight lower and upper bounds stay normal`() {
+        val low = MolasscaskBlankHost.safeguard(MolasscaskBlankModel.LOWER_WEIGHT, 0.12)
+        assertEquals(MolasscaskBlankModel.CASE_NORMAL, low.caseCode)
+        val high = MolasscaskBlankHost.safeguard(MolasscaskBlankModel.UPPER_WEIGHT, 0.12)
+        assertEquals(MolasscaskBlankModel.CASE_NORMAL, high.caseCode)
+    }
+
+    @Test
+    fun `usable and safeguarded ratio on mixed batch`() {
+        val models = listOf(
+            MolasscaskBlankHost.safeguard(800.0, 0.12),
+            MolasscaskBlankHost.safeguard(0.0, 0.1),
+            MolasscaskBlankHost.safeguard(200000.0, 0.1)
+        )
+        val stats = MolasscaskBlankStats.summarize(models)
+        assertEquals(1, stats.usableCount)
+        assertEquals(1.0 / 3.0, MolasscaskBlankStats.usableRatio(stats), DELTA)
+        assertEquals(2.0 / 3.0, MolasscaskBlankStats.safeguardedRatio(stats), DELTA)
+        assertTrue(MolasscaskBlankStats.hasCase(stats, MolasscaskBlankModel.CASE_EMPTY))
+    }
 }

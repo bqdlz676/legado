@@ -196,4 +196,30 @@ class ShelfDropHostTest {
         is DropHostState.Empty -> false
         is DropHostState.Failed -> false
     }
+
+    // 主路径：首条可选项勾选通过，标记 OK，不计 invalid。
+    @Test
+    fun `first enabled toggle passes ok`() {
+        val host = ShelfDropHost()
+        host.accept(DropEvent.Open(0, listOf(item("a"), item("b"))))
+        val result = host.accept(DropEvent.ToggleItem("a"))
+        assertEquals(DropMark.OK, result.mark)
+        assertEquals(setOf("a"), stateOf(result).selected)
+        assertEquals(0L, host.stats().invalid)
+    }
+
+    // 阈值等号边界：选满上限 8 条时第 8 次勾选仍通过，不拒、不回滚。
+    @Test
+    fun `selection reaches eight without rejection`() {
+        val items = (1..8).map { item("i$it") }
+        val host = ShelfDropHost()
+        host.accept(DropEvent.Open(0, items))
+        var last = host.accept(DropEvent.ToggleItem("i1"))
+        for (n in 2..8) {
+            last = host.accept(DropEvent.ToggleItem("i$n"))
+        }
+        assertEquals(DropMark.OK, last.mark)
+        assertEquals(8, stateOf(last).selected.size)
+        assertEquals(0L, host.stats().rejected)
+    }
 }

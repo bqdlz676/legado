@@ -141,4 +141,31 @@ class WaveformHostTest {
         assertFalse(h.state.configured)
         assertEquals(WaveStage.Empty, h.stage)
     }
+
+    @Test
+    fun `reset keeps accumulated clamped and event totals`() {
+        val h = host()
+        h.dispatch(WaveEvent.Select(WaveMode.CUBIC))
+        h.dispatch(WaveEvent.Transform(raw = -0.4, nowMs = 12L))
+        h.dispatch(WaveEvent.Reset)
+        assertEquals(1, h.stats.clampedCount)
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `failed stage not overwritten by later legal transform`() {
+        val h = host()
+        h.dispatch(WaveEvent.Select(WaveMode.CUBIC))
+        h.dispatch(WaveEvent.Transform(raw = Double.NaN, nowMs = 13L))
+        h.dispatch(WaveEvent.Transform(raw = 0.5, nowMs = 14L))
+        assertEquals(WaveStage.Failed, h.stage)
+    }
+
+    @Test
+    fun `event total increments per dispatched event`() {
+        val h = host()
+        h.dispatch(WaveEvent.Select(WaveMode.CUBIC))
+        h.dispatch(WaveEvent.Transform(raw = 0.5, nowMs = 15L))
+        assertEquals(2, h.stats.eventTotal)
+    }
 }

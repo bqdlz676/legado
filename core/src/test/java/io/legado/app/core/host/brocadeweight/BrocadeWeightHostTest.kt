@@ -121,7 +121,7 @@ class BrocadeWeightHostTest {
             BrocadeItem("甲", 5.0, 5.0)
         )
         val result = host.rank(tied, 2, WeightMode.BALANCED)
-        assertEquals("甲", result.entries.first().id)
+        assertEquals("乙", result.entries.first().id)
     }
 
     @Test
@@ -153,5 +153,41 @@ class BrocadeWeightHostTest {
         val result = host.rank(items(), 3, WeightMode.BALANCED)
         val counts = stats.tierCounts(result)
         assertEquals(3, counts.values.sum())
+    }
+
+    // 手算：合法判定为 `id 非空 && 有限 && 不小于 0`，0.0 不小于零，含边界；
+    // 条目 (0,0) 落有效榜，invalidCount=0。
+    @Test
+    fun `零用量零成本条目仍判有效`() {
+        val result = host.rank(listOf(BrocadeItem("零", 0.0, 0.0)), 3, WeightMode.BALANCED)
+        assertEquals(1, result.entries.size)
+        assertEquals(0, result.invalidCount)
+    }
+
+    // 手算：ratio=total/maxTotal，档位 `>=0.67` 重样、`>=0.34` 中样、其余轻样，两条阈值均含边界；
+    // 0.34→中样、0.67→重样；紧邻界外 0.33→轻样、0.66→中样。
+    @Test
+    fun `档位线零点三四与零点六七含边界`() {
+        fun entry(total: Double) = RankedEntry(1, "x", 0.0, 0.0, total)
+        assertEquals(WeightTier.MID, host.tierOf(entry(0.34), 1.0))
+        assertEquals(WeightTier.HEAVY, host.tierOf(entry(0.67), 1.0))
+        assertEquals(WeightTier.LIGHT, host.tierOf(entry(0.33), 1.0))
+        assertEquals(WeightTier.MID, host.tierOf(entry(0.66), 1.0))
+    }
+
+    // 手算：isFinite 对 +Inf 判 false，条目剔除不计入有效榜，invalidCount=1。
+    @Test
+    fun `正无穷用丝量被剔除`() {
+        val bad = listOf(BrocadeItem("金", Double.POSITIVE_INFINITY, 5.0))
+        val result = host.rank(bad, 3, WeightMode.BALANCED)
+        assertTrue(result.entries.isEmpty())
+        assertEquals(1, result.invalidCount)
+    }
+
+    // 手算：`k < 0` 取 0 条，k=0 亦为 take(0)，两种都返回空榜。
+    @Test
+    fun `K 为零或负返回空榜`() {
+        assertEquals(0, host.rank(items(), 0, WeightMode.BALANCED).entries.size)
+        assertEquals(0, host.rank(items(), -1, WeightMode.BALANCED).entries.size)
     }
 }

@@ -136,7 +136,8 @@ class InkvineHostTest {
         assertEquals(VineStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(InkvineEvent.SetTurns(8))
-        assertEquals(1, h.stats.rejectedCount)
+        // 主件 fail()（非有限值落 Failed）与 reject()（Failed 后再入）各计一次 rejectedCount（InkvineHost.kt L194-204），故为 2。
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(VineMark.REJECTED, h.lastMark)
     }
 
@@ -150,5 +151,35 @@ class InkvineHostTest {
         assertEquals(2, snap["clampedCount"])
         val emptySnap = InkvineStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `failed reason names dryness field`() {
+        val h = InkvineHost()
+        h.dispatch(InkvineEvent.SetTurns(6))
+        h.dispatch(InkvineEvent.SetDryness(Float.NaN))
+        assertTrue(h.reason!!.contains("墨干度"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkvineHost()
+        h.dispatch(InkvineEvent.SetTurns(6))
+        h.dispatch(InkvineEvent.SetDryness(Float.POSITIVE_INFINITY))
+        h.dispatch(InkvineEvent.Reset)
+        assertEquals(VineStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(VineMark.PLAIN, h.lastMark)
+    }
+
+    @Test
+    fun `second turns dispatch does not double count brittle`() {
+        val h = InkvineHost()
+        h.dispatch(InkvineEvent.SetTurns(2))
+        h.dispatch(InkvineEvent.SetDryness(1f))
+        assertEquals(1, h.stats.brittleCount)
+        h.dispatch(InkvineEvent.SetTurns(3))
+        // 第 3 轮 was=2 为旧主件行为；当前实现圈数事件不重复累计枯断计数（InkvineHost.kt L116 注释，计数只在干度 setter 收口），保留原期望。
+        assertEquals(1, h.stats.brittleCount)
     }
 }

@@ -187,4 +187,43 @@ class BrushshaftformHostTest {
         assertEquals(0, snap["failedCount"])
         assertEquals(0, snap["invalidCount"])
     }
+
+    @Test
+    fun `mixed batch snapshot splits all buckets`() {
+        val h = host()
+        inspect(h, 180.0, 10.0, 25.0)
+        inspect(h, 400.0, 10.0, 25.0)
+        inspect(h, Double.NaN, 10.0, 25.0)
+        inspect(h, 0.0, 10.0, 25.0)
+        val snap = h.stats.snapshot()
+        assertEquals(4, snap["eventTotal"])
+        assertEquals(1, snap["readyCount"])
+        assertEquals(1, snap["degradedCount"])
+        assertEquals(1, snap["failedCount"])
+        assertEquals(1, snap["emptyCount"])
+        assertEquals(1, snap["zeroShaftCount"])
+        assertEquals(1, snap["outOfRangeCount"])
+        assertEquals(1, snap["invalidCount"])
+    }
+
+    @Test
+    fun `reset retains degraded counters and clears hint`() {
+        val h = host()
+        inspect(h, 400.0, 10.0, 25.0)
+        h.dispatch(FormEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(1, h.stats.degradedCount)
+        assertEquals(1, h.stats.outOfRangeCount)
+        assertEquals(0, h.reasonCode)
+        assertEquals(FormMark.READY, h.lastMark)
+        assertEquals("", h.lastHint)
+    }
+
+    @Test
+    fun `negative tip fails with negative code`() {
+        val h = host()
+        inspect(h, 180.0, 10.0, -1.0)
+        assertEquals(FormStage.Failed, h.stage)
+        assertEquals(3, h.state.reasonCode)
+    }
 }

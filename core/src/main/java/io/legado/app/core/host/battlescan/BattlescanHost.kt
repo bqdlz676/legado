@@ -1,6 +1,7 @@
 package io.legado.app.core.host.battlescan
 
 import kotlin.math.hypot
+import kotlin.math.max
 
 /**
  * 战场态势扫描宿主（纯 JVM，无 IO / 协程 / 日志 / 随机 / 系统时钟）。
@@ -81,7 +82,7 @@ class BattlescanHost {
             for (r in right) {
                 val distance = hypot(l.x - r.x, l.y - r.y)
                 if (distance <= l.range || distance <= r.range) {
-                    pairs.add(Engagement(l.id, r.id, distance, maxOf(l.range, r.range)))
+                    pairs.add(Engagement(l.id, r.id, distance, max(l.range, r.range)))
                 }
             }
         }
@@ -91,7 +92,7 @@ class BattlescanHost {
             return state
         }
         pairs.sortWith(compareBy({ it.distance }, { it.leftId }, { it.rightId }))
-        val clipped = maxOf(0, pairs.size - MAX_PAIRS)
+        val clipped = max(0, pairs.size - MAX_PAIRS)
         val kept = if (pairs.size > MAX_PAIRS) pairs.subList(0, MAX_PAIRS) else pairs
         state = if (clipped > 0) {
             BattlescanState.Degraded(kept.toList(), clipped, pairs.size)
@@ -102,10 +103,10 @@ class BattlescanHost {
         return state
     }
 
-    /** 当前状态只读副本。 */
+    /** 当前状态只读副本：外部拿不到可变引用，状态迁移只经 scan 收口一处。 */
     fun state(): BattlescanState = state
 
-    /** 当前宿主显式状态。 */
+    /** 当前宿主显式状态：由内部状态映射出枚举供壳层分流，外部不直接改写状态机。 */
     fun stage(): BattlescanStage = when (state) {
         is BattlescanState.Ready -> BattlescanStage.Ready
         is BattlescanState.Degraded -> BattlescanStage.Degraded
@@ -113,7 +114,7 @@ class BattlescanHost {
         is BattlescanState.Failed -> BattlescanStage.Failed
     }
 
-    /** 当前累计统计只读快照。 */
+    /** 当前累计统计只读快照：计数字段不可变，调用方拿到副本不会反向改动宿主累计。 */
     fun stats(): BattlescanStats = stats
 
     private fun validate(units: List<ScanUnit>): String? {

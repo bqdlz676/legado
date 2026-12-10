@@ -88,6 +88,7 @@ class ReadingthermopoliumHostTest {
         h.dispatch(ReadingthermopoliumEvent.SetJars(50))
         h.dispatch(ReadingthermopoliumEvent.SetCounter(3000))
         assertTrue(h.state.jammed)
+        // 拥挤由瓮数单字段决定，柜台事件只回读标记不重复累计，jammedCount 计一次。
         assertEquals(1, h.stats.jammedCount)
         assertEquals(ReadingthermopoliumMark.JAMMED, h.lastMark)
         assertEquals(ReadingthermopoliumStage.Degraded, h.stage)
@@ -181,5 +182,34 @@ class ReadingthermopoliumHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = ReadingthermopoliumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：成对合规输入各计一次事件，eventTotal=2。
+    @Test
+    fun `event total accumulates on accepted pair`() {
+        val h = host()
+        h.dispatch(ReadingthermopoliumEvent.SetJars(20))
+        h.dispatch(ReadingthermopoliumEvent.SetCounter(3000))
+        assertEquals(2, h.stats.eventTotal)
+    }
+
+    // 边界：只设中位酒瓮 30、吧台未设取默认 6000，热度 = 30/60×0.5 + 6000/6000×0.5 = 0.75；瓮数未超 40 不拥挤。
+    @Test
+    fun `jars only blends default max counter part`() {
+        val h = host()
+        h.dispatch(ReadingthermopoliumEvent.SetJars(30))
+        assertEquals(0.75f, h.state.warmth, 1e-4f)
+        assertFalse(h.state.jammed)
+    }
+
+    @Test
+    fun `later counter event keeps jammed count without double count`() {
+        val h = host()
+        h.dispatch(ReadingthermopoliumEvent.SetJars(50))
+        h.dispatch(ReadingthermopoliumEvent.SetCounter(3000))
+        assertTrue(h.state.jammed)
+        h.dispatch(ReadingthermopoliumEvent.SetCounter(2000))
+        assertTrue(h.state.jammed)
+        assertEquals(1, h.stats.jammedCount)
     }
 }

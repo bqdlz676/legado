@@ -206,7 +206,7 @@ private fun PhaseBlock(label: String, body: String) {
 
 /** Sheet 单行：标签 + 值。 */
 @Composable
-private fun SheetRow(label: String, value: String) {
+internal fun SheetRow(label: String, value: String) {
     Row(Modifier.padding(vertical = 3.dp)) {
         BasicText(
             text = "$label：",

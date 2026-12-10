@@ -13,7 +13,11 @@ class ColorfastweightHost {
     fun rank(candidates: List<BloomCandidate>, topK: Int): WeightReport =
         rank(candidates, WeightScheme.BALANCED, topK)
 
-    /** 全参排序入口：指定方案与 TopK 条数。 */
+    /**
+     * 全参排序入口：指定方案与 TopK 条数。
+     * 为什么校验、归一化、折算与排序收口在这一个入口：非法候选剔除、省绸归一分母与打平次序
+     * 只此一处确定，外部不另复刻权重折算，避免同批多次排序名次或占比漂移。
+     */
     fun rank(
         candidates: List<BloomCandidate>,
         scheme: WeightScheme,
@@ -59,7 +63,7 @@ class ColorfastweightHost {
 
         // TopK 收口：K ≤ 0 返空；K 超过候选数取全部；负数已并入 ≤ 0 口径。
         val limit = when {
-            topK <= 0 -> 0
+            topK < WeightDefaults.MIN_TOP_K -> 0
             topK > ordered.size -> ordered.size
             else -> topK
         }
@@ -132,9 +136,9 @@ class ColorfastweightHost {
         }
     }
 
-    /** 高仿真候选：仿真度不低于 80，供主推清单另列。 */
+    /** 高仿真候选：仿真度不低于主推门槛，供主推清单另列。 */
     fun highFidelity(candidates: List<BloomCandidate>): List<BloomCandidate> =
-        candidates.filter { it.fidelity >= 80.0 }
+        candidates.filter { it.fidelity >= WeightSpec.FIDELITY_HIGH }
 
     /** 最省绸候选编号：耗绸最低者；空表返空串。 */
     fun mostEconomical(candidates: List<BloomCandidate>): String {

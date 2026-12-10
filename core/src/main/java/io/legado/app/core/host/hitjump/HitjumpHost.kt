@@ -30,7 +30,10 @@ class HitjumpHost {
     private var lastReason: String = ""
     private val recorder = HitjumpStatsRecorder()
 
-    /** 投递一个跳转事件，返回迁移后的状态。 */
+    /**
+     * 投递一个跳转事件，返回迁移后的状态。
+     * 事件先计入累计统计再分流，游标回绕与越界判定收口在本层，阅读层只按态取定位快照。
+     */
     fun dispatch(event: JumpEvent): JumpHostState {
         recorder.recordEvent()
         return when (event) {

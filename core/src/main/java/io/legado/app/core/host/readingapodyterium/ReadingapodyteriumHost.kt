@@ -117,7 +117,15 @@ class ReadingapodyteriumHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        lastMark = if (clamped) ApodyteriumMark.CLAMPED else ApodyteriumMark.PLAIN
+        if (clutteredOf()) {
+            degraded = true
+            stats = stats.copy(clutteredCount = stats.clutteredCount + 1)
+        }
+        lastMark = when {
+            clamped -> ApodyteriumMark.CLAMPED
+            clutteredOf() -> ApodyteriumMark.CLUTTERED
+            else -> ApodyteriumMark.PLAIN
+        }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
@@ -143,10 +151,7 @@ class ReadingapodyteriumHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (clutteredOf()) {
-            degraded = true
-            stats = stats.copy(clutteredCount = stats.clutteredCount + 1)
-        }
+        // 杂乱由柜数闸门判定；凳长事件只回读标记，不重复累计杂乱计数。
         lastMark = when {
             clutteredOf() -> ApodyteriumMark.CLUTTERED
             clamped -> ApodyteriumMark.CLAMPED

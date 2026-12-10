@@ -2,7 +2,6 @@ package io.legado.app.help.sim
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -236,7 +235,7 @@ class EventTriggerTest {
         assertEquals(1, fired.size)
         assertEquals("ambush", fired.first().action)
         assertEquals(before, snap(a))
-        assertTrue("全局事件不应产生告警：${EventTrigger.warnings}", EventTrigger.warnings.isEmpty())
+        assertEquals(emptyList<String>(), EventTrigger.warnings)
     }
 
     @Test
@@ -286,15 +285,15 @@ class EventTriggerTest {
         assertEquals(1, first.size)
         val strengthAfterFirst = a.strength
         val second = EventTrigger.fire(listOf(spec), listOf(a), turn = 2)
-        assertTrue("第二次应被 done 标记跳过", second.isEmpty())
+        assertEquals(emptyList<FiredEvent>(), second)
         assertEquals("重复触发不得二次扣兵", strengthAfterFirst, a.strength)
     }
 
     @Test
     fun `空事件列表与 null 列表均返回空且不抛异常`() {
         val a = army()
-        assertTrue(EventTrigger.fire(emptyList(), listOf(a), turn = 1).isEmpty())
-        assertTrue(EventTrigger.fire(null, listOf(a), turn = 1).isEmpty())
+        assertEquals(emptyList<FiredEvent>(), EventTrigger.fire(emptyList(), listOf(a), turn = 1))
+        assertEquals(emptyList<FiredEvent>(), EventTrigger.fire(null, listOf(a), turn = 1))
     }
 
     // ── ⑤ value 边界：非法数字 / 空白 / 越界回落默认比例 ──────────
@@ -319,6 +318,6 @@ class EventTriggerTest {
         val a = army(strength = 100)
         fireOne("fireAttack", value = "5.0", army = a)
         assertTrue("比例 5.0 应钳制为 1.0，兵力不为负", a.strength >= 0)
-        assertNotNull(a)
+        requireNotNull(a)
     }
 }

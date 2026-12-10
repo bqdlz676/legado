@@ -35,10 +35,7 @@ class GrainblankHost {
     var stats: GrainblankStats = GrainblankStats.Empty
         private set
 
-    /** 是否完成过至少一次排查。 */
-    private var inspectedOnce: Boolean = false
-
-    /** 事件入口。 */
+    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发；空态口径只在本宿主管，壳层不直改面孔。 */
     fun dispatch(event: GrainblankEvent): GrainblankFace {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -47,7 +44,7 @@ class GrainblankHost {
         }
     }
 
-    /** 一次空态排查，装配对应面孔。 */
+    /** 一次空态排查，装配对应面孔；参数校验与空态分区只此一处落笔，保证文案键与处置建议口径一致。 */
     fun inspect(wavelength: Int, pressure: Int, thickness: Int, nowMs: Long): GrainblankFace {
         if (nowMs < 0L) {
             return markInvalid("negative-time", "inspect time is negative")
@@ -58,8 +55,6 @@ class GrainblankHost {
         if (wavelength < 0) {
             return markInvalid("negative-wavelength", "wavelength is negative")
         }
-        inspectedOnce = true
-
         when {
             thickness <= 0 -> {
                 state = face(
@@ -131,7 +126,6 @@ class GrainblankHost {
 
     private fun onReset(): GrainblankFace {
         state = emptyFace()
-        inspectedOnce = false
         stage = GrainblankStage.Empty
         reason = ""
         lastMark = GrainblankMark.PLAIN

@@ -2,8 +2,8 @@ package io.legado.app.ui.config.settings
 
 import androidx.compose.runtime.mutableStateOf
 import io.legado.app.ui.book.read.NoteDialogExitGate
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -28,7 +28,7 @@ class SheetExitControllerTest {
 
         assertFalse(controller.visible)
         assertFalse(controller.isComposed)
-        assertTrue(controller.canOpen)
+        assertEquals(true, controller.canOpen)
         assertFalse(controller.isExiting)
     }
 
@@ -38,9 +38,9 @@ class SheetExitControllerTest {
 
         controller.open()
 
-        assertTrue(controller.visible)
-        assertTrue(controller.isComposed)
-        assertTrue(controller.canOpen)
+        assertEquals(true, controller.visible)
+        assertEquals(true, controller.isComposed)
+        assertEquals(true, controller.canOpen)
         assertFalse(controller.isExiting)
     }
 
@@ -52,9 +52,9 @@ class SheetExitControllerTest {
         controller.beginExit()
 
         // 子树保留：离场段仍按原内容组合；可见性已翻 false，播组件内离场动画。
-        assertTrue(controller.isComposed)
+        assertEquals(true, controller.isComposed)
         assertFalse(controller.visible)
-        assertTrue(controller.isExiting)
+        assertEquals(true, controller.isExiting)
     }
 
     @Test
@@ -66,7 +66,7 @@ class SheetExitControllerTest {
         assertFalse(controller.canOpen)
         // 离场段重复 beginExit 不改阶段，子树仍在。
         controller.beginExit()
-        assertTrue(controller.isComposed)
+        assertEquals(true, controller.isComposed)
         assertFalse(controller.visible)
     }
 
@@ -81,7 +81,7 @@ class SheetExitControllerTest {
         assertFalse(controller.isComposed)
         assertFalse(controller.visible)
         assertFalse(controller.isExiting)
-        assertTrue(controller.canOpen)
+        assertEquals(true, controller.canOpen)
     }
 
     @Test
@@ -94,8 +94,8 @@ class SheetExitControllerTest {
 
         controller.open()
         controller.finishExit() // 在场段直接收尾：非离场段，空操作
-        assertTrue(controller.isComposed)
-        assertTrue(controller.visible)
+        assertEquals(true, controller.isComposed)
+        assertEquals(true, controller.visible)
     }
 
     @Test
@@ -107,8 +107,8 @@ class SheetExitControllerTest {
 
         controller.open()
 
-        assertTrue(controller.visible)
-        assertTrue(controller.canOpen)
-        assertTrue(controller.isComposed)
+        assertEquals(true, controller.visible)
+        assertEquals(true, controller.canOpen)
+        assertEquals(true, controller.isComposed)
     }
 }

@@ -102,7 +102,7 @@ class PeonystepHost {
         val layers = ArrayList<Int>()
         var total = 0
         for (i in 0 until e.layerCount) {
-            val rawDiameter = e.baseDiameter - i * DESCENT
+            val rawDiameter = (e.baseDiameter.toLong() - i.toLong() * DESCENT).toInt()
             val layerDiameter = if (rawDiameter < MIN_DIAMETER) MIN_DIAMETER else rawDiameter
             val petals = layerDiameter / PETAL_UNIT
             layers.add(petals)

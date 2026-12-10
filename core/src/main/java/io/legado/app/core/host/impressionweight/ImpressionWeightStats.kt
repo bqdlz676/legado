@@ -26,7 +26,7 @@ data class ImpressionWeightStats(
     val schemeCount: Int
 ) {
 
-    /** 快照自报：统计对象不可变，返回自身即当前口径快照。 */
+    /** 快照自报：统计对象不可变，返回自身即当前口径快照。预留，尚未接线：当前主源与测试未调用本方法。 */
     fun snapshot(): ImpressionWeightStats = this
 
     companion object {

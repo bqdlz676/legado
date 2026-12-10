@@ -173,4 +173,24 @@ class SkeltonswapHostTest {
         h.accept(SwapEvent.Progress(400, 2L))
         assertEquals(0L, h.stats().swaps)
     }
+
+    // 主路径：占比 0 为下限等号合法，不落 Degraded，回读 loadedRatio=0。
+    @Test
+    fun `ratio zero lower bound stays ready`() {
+        val h = host()
+        val result = h.accept(SwapEvent.Progress(0, 2000L))
+        assertTrue(result.state is SwapHostState.Ready)
+        assertEquals(0, snap(result).loadedRatio)
+        assertEquals(0L, h.stats().degraded)
+    }
+
+    // 边界：占比 1000 为上限等号合法，不落 Degraded，回读 loadedRatio=1000。
+    @Test
+    fun `ratio thousand upper bound stays ready`() {
+        val h = host()
+        val result = h.accept(SwapEvent.Progress(1000, 2000L))
+        assertTrue(result.state is SwapHostState.Ready)
+        assertEquals(1000, snap(result).loadedRatio)
+        assertTrue(snap(result).shouldSwap)
+    }
 }

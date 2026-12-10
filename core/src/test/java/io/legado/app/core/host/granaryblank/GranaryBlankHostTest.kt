@@ -41,6 +41,22 @@ class GranaryBlankHostTest {
     }
 
     @Test
+    fun `单侧非有限仍归入全脱失类别并回填默认器形`() {
+        val loneNaNLength = host.resolve(GranaryBlankInput(Double.NaN, 60.0, 25.0))
+        assertEquals(GranaryBlankKind.ALL_NAN, loneNaNLength.kind)
+        assertTrue(loneNaNLength.repaired)
+        assertTrue(loneNaNLength.safeDepthMm.isFinite())
+
+        val loneNaNAngle = host.resolve(GranaryBlankInput(800.0, 60.0, Double.NaN))
+        assertEquals(GranaryBlankKind.ALL_NAN, loneNaNAngle.kind)
+        assertTrue(loneNaNAngle.repaired)
+
+        val loneNegInfWidth = host.resolve(GranaryBlankInput(800.0, Double.NEGATIVE_INFINITY, 25.0))
+        assertEquals(GranaryBlankKind.ALL_NAN, loneNegInfWidth.kind)
+        assertTrue(loneNegInfWidth.repaired)
+    }
+
+    @Test
     fun `极巨输入归入极巨类别`() {
         val result = host.resolve(GranaryBlankInput(1.0e15, 60.0, 25.0))
         assertEquals(GranaryBlankKind.HUGE, result.kind)
@@ -128,5 +144,27 @@ class GranaryBlankHostTest {
             GranaryBlankInput(-1.0, 60.0, 25.0)
         )
         assertEquals(3, host.resolveAll(inputs).size)
+    }
+
+    // 优先级 · 负尺寸先于空尺寸分流。
+    @Test
+    fun `negative size outranks empty size`() {
+        val kind = host.classify(GranaryBlankInput(-1.0, 0.0, 25.0))
+        assertEquals(GranaryBlankKind.NEGATIVE_SIZE, kind)
+    }
+
+    // 对账 · 正常、可修复、未修复占位三类计数回查。
+    @Test
+    fun `summary counts normal repaired unrepaired`() {
+        val results = host.resolveAll(listOf(
+            GranaryBlankInput(800.0, 60.0, 30.0),
+            GranaryBlankInput(0.0, 0.0, 25.0),
+            GranaryBlankInput(-1.0, 60.0, 25.0)
+        ))
+        val s = stats.summarize(results)
+        assertEquals(3, s.total)
+        assertEquals(1, s.normal)
+        assertEquals(1, s.repaired)
+        assertEquals(1, s.unrepaired)
     }
 }

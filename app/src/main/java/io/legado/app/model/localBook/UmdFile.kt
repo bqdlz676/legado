@@ -1,5 +1,6 @@
 package io.legado.app.model.localBook
 
+import io.legado.app.constant.AppLog
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookChapter
 import io.legado.app.utils.DebugLog
@@ -90,6 +91,7 @@ class UmdFile(var book: Book) {
             }
         } catch (e: Exception) {
             e.printOnDebug()
+            AppLog.put("加载书籍封面失败\n${e.localizedMessage}", e)
         }
     }
 

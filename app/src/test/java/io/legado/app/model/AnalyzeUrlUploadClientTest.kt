@@ -4,6 +4,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 上传请求复用配置客户端的契约守卫（源码静态闸门）。
+ *
+ * 守的边界：上传走 getClient() 配置好的客户端发请求（带重试），不另起裸 OkHttp 调用，保证头 / Cookie / 拦截器一致。
+ */
 class AnalyzeUrlUploadClientTest {
 
     @Test

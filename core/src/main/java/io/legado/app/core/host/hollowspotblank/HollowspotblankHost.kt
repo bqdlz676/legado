@@ -15,7 +15,7 @@ object HollowspotblankHost {
     // 单值安全截断：脏值回落默认值；合法区间内取值，越界截到边界。
     private fun clamp(value: Double?, min: Double, max: Double, default: Double): Double {
         if (isDirty(value)) return default
-        return value!!.coerceIn(min, max)
+        return (value ?: default).coerceIn(min, max)
     }
 
     // 组装结果的公共出口：所有字段先过截断，再带档位与备注返回。
@@ -128,6 +128,7 @@ object HollowspotblankHost {
     /**
      * 通用兜底分发：按优先级识别档位后落到对应工厂。
      * 适用条件：外部输入可能为 null、NaN、越界或合法；返回值永远确定。
+     * 档位按固定优先级逐级收口，一条输入只记一个主档，避免同一脏结果在多个兜底情形里重复计数。
      */
     fun sanitize(
         length: Double?,

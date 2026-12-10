@@ -133,4 +133,21 @@ class StatblankHostTest {
         assertEquals(BlankMark.Ok, host.accept(BlankEvent.Evaluate(listOf(day(5, 12)))).mark)
         assertEquals(BlankStage.Ready, host.stage())
     }
+
+    // 主路径：仅一条记录压在条数下限等号，零分钟合法，归不足一天，落 Ready。
+    @Test
+    fun `single record at count lower bound less than one day`() {
+        val host = evaluate(listOf(day(7, 0)))
+        assertEquals(BlankKind.LessThanOneDay, host.view().kind)
+        assertEquals(BlankStage.Ready, host.stage())
+    }
+
+    // 边界：两日正数记录越过「仅一天」阈值，归无记录口径，落 Ready。
+    @Test
+    fun `two positive days cross single day threshold`() {
+        val host = evaluate(listOf(day(0, 10), day(1, 20)))
+        assertEquals(BlankKind.NoRecord, host.view().kind)
+        assertEquals(BlankMark.Ok, host.accept(BlankEvent.Evaluate(listOf(day(0, 10), day(1, 20)))).mark)
+        assertEquals(BlankStage.Ready, host.stage())
+    }
 }

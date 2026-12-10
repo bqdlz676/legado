@@ -38,9 +38,9 @@ data class RooftileStats(
     val sampleCount: Int,
     val validCount: Int,
     val totalAreaM2: Double,
-    val totalTiles: Int,
+    val totalTiles: Long,
     val totalRidges: Int,
-    val wasteTiles: Int,
+    val wasteTiles: Long,
     val avgTilesPerRidge: Double,
     val avgAreaPerRoof: Double,
     val flatRoofCount: Int,
@@ -59,7 +59,7 @@ data class RooftileStats(
 
     /** 损耗片数占净用量比例；无净用量时为 0，供下料复核备损是否偏高。 */
     fun wasteRatio(): Double =
-        if (totalTiles == 0) 0.0 else wasteTiles.toDouble() / totalTiles
+        if (totalTiles == 0L) 0.0 else wasteTiles.toDouble() / totalTiles
 
     /** 平坡条占有效条比例；无有效条时为 0。 */
     fun flatRatio(): Double =
@@ -89,9 +89,9 @@ class RooftileStatsHost {
 
         var valid = 0
         var areaSum = 0.0
-        var tileSum = 0
+        var tileSum = 0L
         var ridgeSum = 0
-        var wasteSum = 0
+        var wasteSum = 0L
         var perRidgeSum = 0
         var flatCount = 0
         val tierMap = HashMap<String, Int>()
@@ -135,9 +135,9 @@ class RooftileStatsHost {
         sampleCount = 0,
         validCount = 0,
         totalAreaM2 = 0.0,
-        totalTiles = 0,
+        totalTiles = 0L,
         totalRidges = 0,
-        wasteTiles = 0,
+        wasteTiles = 0L,
         avgTilesPerRidge = 0.0,
         avgAreaPerRoof = 0.0,
         flatRoofCount = 0,

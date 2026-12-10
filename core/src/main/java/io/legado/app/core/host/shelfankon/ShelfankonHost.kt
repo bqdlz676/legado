@@ -121,6 +121,7 @@ class ShelfankonHost {
 
         recomputeSupport()
         overloaded = load > OVERLOAD_GATE
+        // overloaded 由承重单字段决定，过载计数收口 onSetLoad；臂长事件只回读标记与置降级，不重复累计。
         when {
             clamped -> {
                 degraded = true
@@ -129,7 +130,6 @@ class ShelfankonHost {
             }
             overloaded -> {
                 degraded = true
-                stats = stats.copy(overloadedCount = stats.overloadedCount + 1)
                 lastMark = AnkonMark.OVERLOADED
             }
             else -> lastMark = AnkonMark.PLAIN

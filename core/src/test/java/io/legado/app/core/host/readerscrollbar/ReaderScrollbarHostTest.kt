@@ -160,4 +160,36 @@ class ReaderScrollbarHostTest {
         assertFalse(h.state.thumbVisible)
         assertTrue(h.stats.eventTotal > 0)
     }
+
+    @Test
+    fun `scroll and drag rejected before measure`() {
+        val h = host()
+        h.dispatch(ScrollbarEvent.Scroll(offset = 120))
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(0, h.state.offset)
+        assertEquals(ScrollbarStage.Empty, h.stage)
+        assertEquals(ScrollbarMark.REJECTED, h.lastMark)
+
+        val b = host()
+        b.dispatch(ScrollbarEvent.BeginDrag)
+        assertEquals(1, b.stats.rejectedCount)
+
+        val short = host()
+        short.dispatch(ScrollbarEvent.Measure(content = 100, viewport = 100))
+        short.dispatch(ScrollbarEvent.BeginDrag)
+        assertEquals(1, short.stats.rejectedCount)
+        assertFalse(short.state.dragging)
+    }
+
+    @Test
+    fun `drag to out of range clamps and event total`() {
+        val h = host()
+        h.dispatch(ScrollbarEvent.Measure(content = 900, viewport = 300))
+        h.dispatch(ScrollbarEvent.BeginDrag)
+        h.dispatch(ScrollbarEvent.DragTo(offset = 700))
+        assertEquals(600, h.state.offset)
+        assertEquals(ScrollbarMark.CLAMPED, h.lastMark)
+        assertEquals(1.0, h.progress, 0.0001)
+        assertEquals(3, h.stats.eventTotal)
+    }
 }

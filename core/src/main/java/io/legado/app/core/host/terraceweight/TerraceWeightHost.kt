@@ -59,9 +59,9 @@ class TerraceWeightHost {
         )
     }
 
-    /** 通长清洗：NaN 兜底零，负值兜底零，保留正值原值 */
+    /** 通长清洗：非有限值兜底零，负值兜底零，保留正值原值 */
     internal fun safeLength(length: Double): Double = when {
-        length.isNaN() -> 0.0
+        !length.isFinite() -> 0.0
         length < 0.0 -> 0.0
         else -> length
     }

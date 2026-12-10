@@ -118,6 +118,16 @@ class SilkBlankHostTest {
     }
 
     @Test
+    fun `negative clear timestamp is rejected and does not reset`() {
+        val h = inspect(width = 12, density = 80, length = 6)
+        val before = h.state
+        h.dispatch(SilkBlankEvent.Clear(-1L))
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(before.kind, h.state.kind)
+        assertEquals(1, h.stats.successCount)
+    }
+
+    @Test
     fun `zero width count accumulates`() {
         val h = SilkBlankHost()
         h.dispatch(SilkBlankEvent.Inspect(BlankQuery(0, 80, 6), 1000L))

@@ -141,4 +141,23 @@ class ShelfvittaHostTest {
         val emptySnap = ShelfvittaStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：带宽等于下限 20mm 不钳制，回读 20，clampedCount=0。
+    @Test
+    fun `band at lower bound stays twenty without clamp`() {
+        val h = ShelfvittaHost()
+        h.dispatch(VittaEvent.SetBand(20))
+        assertEquals(20, h.state.spec.bandMm)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：系结数等于上限 8 不钳制，回读 8，clampedCount=0。
+    @Test
+    fun `ties at upper bound stays eight without clamp`() {
+        val h = ShelfvittaHost()
+        h.dispatch(VittaEvent.SetBand(100))
+        h.dispatch(VittaEvent.SetTies(8))
+        assertEquals(8, h.state.spec.ties)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

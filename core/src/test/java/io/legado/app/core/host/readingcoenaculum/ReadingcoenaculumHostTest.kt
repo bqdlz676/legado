@@ -148,4 +148,22 @@ class ReadingcoenaculumHostTest {
         h.dispatch(ReadingcoenaculumEvent.SetLamps(48))
         assertEquals(0, h.stats.clampedCount)
     }
+
+    // 主路径：两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingcoenaculumHost()
+        h.dispatch(ReadingcoenaculumEvent.SetTiers(3))
+        h.dispatch(ReadingcoenaculumEvent.SetLamps(24))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设层数、灯位未设取 0，舒适度 = 6/6×0.45 + 0 = 0.45，不眩目。
+    @Test
+    fun `tiers only blends zero lamp part`() {
+        val h = ReadingcoenaculumHost()
+        h.dispatch(ReadingcoenaculumEvent.SetTiers(6))
+        assertEquals(0.45f, h.state.comfort, 1e-6f)
+        assertFalse(h.state.glaring)
+    }
 }

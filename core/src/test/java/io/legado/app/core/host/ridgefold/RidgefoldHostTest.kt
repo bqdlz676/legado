@@ -155,4 +155,21 @@ class RidgefoldHostTest {
         val emptySnap = RidgefoldStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `x endpoints zero and one stay unclamped`() {
+        val h = hostWithPoints(RidgePoint(0f, 0.4f), RidgePoint(1f, 0.9f))
+        assertEquals(0, h.stats.clampedCount)
+        assertEquals(RidgeMark.PLAIN, h.lastMark)
+        assertEquals(RidgeStage.Ready, h.stage)
+        assertEquals(2, h.state.points.size)
+    }
+
+    @Test
+    fun `projected height one sits on upper bound without clamp`() {
+        val h = hostWithPoints(RidgePoint(0.2f, 1f), RidgePoint(0.8f, 0.5f))
+        h.dispatch(RidgefoldEvent.Project)
+        assertEquals(1f, h.state.projected[0], 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

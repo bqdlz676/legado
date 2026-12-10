@@ -1,7 +1,6 @@
 package io.legado.app.help.person
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -94,7 +93,7 @@ class CoAppearedExitsParityTest {
         assertEquals("首条为章数最高且主键最前的 b", "q836:b" to 2, limited1.first())
 
         val limited0 = PersonDirectory.coAppearedPersonIds("q836:a", limit = 0)
-        assertTrue("limit=0 退空表", limited0.isEmpty())
+        assertEquals(emptyList<Pair<String, Int>>(), limited0)
 
         assertEquals("计数出口不做 limit 截断，仍为真值 3", 3, PersonDirectory.coAppearedCount("q836:a"))
     }
@@ -102,19 +101,19 @@ class CoAppearedExitsParityTest {
     @Test
     fun `空主键边界两出口同返 0 与空表`() {
         assertEquals("空串主键计数为 0", 0, PersonDirectory.coAppearedCount(""))
-        assertTrue("空串主键名单为空", PersonDirectory.coAppearedPersonIds("").isEmpty())
+        assertEquals(emptyList<Pair<String, Int>>(), PersonDirectory.coAppearedPersonIds(""))
 
         assertEquals("纯空白主键计数为 0", 0, PersonDirectory.coAppearedCount("   "))
-        assertTrue("纯空白主键名单为空", PersonDirectory.coAppearedPersonIds("   ").isEmpty())
+        assertEquals(emptyList<Pair<String, Int>>(), PersonDirectory.coAppearedPersonIds("   "))
     }
 
     @Test
     fun `无共现边界 未在册与单人独处两出口同返 0 与空表`() {
         assertEquals("未在册且无章记录的主键计数为 0", 0, PersonDirectory.coAppearedCount("q836:no-body"))
-        assertTrue("未在册主键名单为空", PersonDirectory.coAppearedPersonIds("q836:no-body").isEmpty())
+        assertEquals(emptyList<Pair<String, Int>>(), PersonDirectory.coAppearedPersonIds("q836:no-body"))
 
         record("q836:alone", "book:q836-alone", "ch1")
         assertEquals("单人在章内无其他人物，计数为 0", 0, PersonDirectory.coAppearedCount("q836:alone"))
-        assertTrue("单人独处名单为空", PersonDirectory.coAppearedPersonIds("q836:alone").isEmpty())
+        assertEquals(emptyList<Pair<String, Int>>(), PersonDirectory.coAppearedPersonIds("q836:alone"))
     }
 }

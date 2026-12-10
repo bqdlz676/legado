@@ -24,7 +24,7 @@ class FontResolvePolicyTest {
             listOf("NotoSerifSC-Regular.otf", "SourceHanSerifSC-Regular.otf", "system-serif"),
             chain.ordered,
         )
-        assertTrue(chain.conflicts.isEmpty())
+        assertEquals(0, chain.conflicts.size)
         assertEquals("NotoSerifSC-Regular.otf", chain.chosen)
     }
 
@@ -88,14 +88,14 @@ class FontResolvePolicyTest {
             available = emptySet(),
         )
         assertEquals(listOf("Body.otf", "A.otf", "B.otf", "system-serif"), chain.ordered)
-        assertTrue(chain.conflicts.isEmpty())
+        assertEquals(0, chain.conflicts.size)
     }
 
     @Test
     fun `shouldFallback follows old glyph-missing rule`() {
         // 缺字判定：无缺字不回退；有名有缺字回退；空名有缺字回退。
         assertFalse(FontResolvePolicy.shouldFallback("Body.otf", missingGlyphCount = 0))
-        assertTrue(FontResolvePolicy.shouldFallback("Body.otf", missingGlyphCount = 3))
-        assertTrue(FontResolvePolicy.shouldFallback("", missingGlyphCount = 1))
+        assertEquals(true, FontResolvePolicy.shouldFallback("Body.otf", missingGlyphCount = 3))
+        assertEquals(true, FontResolvePolicy.shouldFallback("", missingGlyphCount = 1))
     }
 }

@@ -10,6 +10,7 @@ class GritWeightHost {
 
     /**
      * 对一批磨次记录按指定方案排序。
+     * 先在校验层拦住空表、非有限值与负值，避免坏数值进入归一化与加权。
      *
      * @param records 磨次记录列表。
      * @param scheme 权重方案。

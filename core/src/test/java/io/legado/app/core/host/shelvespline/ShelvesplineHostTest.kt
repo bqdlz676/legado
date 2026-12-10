@@ -43,6 +43,18 @@ class ShelvesplineHostTest {
     }
 
     @Test
+    fun `re-issuing count after slip does not double count`() {
+        val h = ShelvesplineHost()
+        h.dispatch(ShelvesplineEvent.SetCount(2))
+        h.dispatch(ShelvesplineEvent.SetWidth(2f))
+        assertEquals(1, h.stats.slippingCount)
+        // 同态再发槽数：打滑仍成立，槽数事件只回读，计数不再增加。
+        h.dispatch(ShelvesplineEvent.SetCount(3))
+        assertTrue(h.state.slipping)
+        assertEquals(1, h.stats.slippingCount)
+    }
+
+    @Test
     fun `thin few splines yield low smoothness and slip`() {
         val h = ShelvesplineHost()
         h.dispatch(ShelvesplineEvent.SetCount(2))
@@ -141,7 +153,8 @@ class ShelvesplineHostTest {
         assertEquals(ShelvesplineStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(ShelvesplineEvent.SetCount(10))
-        assertEquals(1, h.stats.rejectedCount)
+        // fail 分支本身 rejected+1，后续 reject 再 +1，共 2。
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(ShelvesplineMark.REJECTED, h.lastMark)
     }
 
@@ -177,5 +190,25 @@ class ShelvesplineHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = ShelvesplineStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：键槽数等于下限 2 不钳制，回读 2，clampedCount=0。
+    @Test
+    fun `count at lower bound stays two without clamp`() {
+        val h = ShelvesplineHost()
+        h.dispatch(ShelvesplineEvent.SetCount(2))
+        h.dispatch(ShelvesplineEvent.SetWidth(10f))
+        assertEquals(2, h.state.spec.splineCount)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：键宽等于上限 20mm 不钳制，回读 20，clampedCount=0。
+    @Test
+    fun `width at upper bound stays twenty without clamp`() {
+        val h = ShelvesplineHost()
+        h.dispatch(ShelvesplineEvent.SetCount(8))
+        h.dispatch(ShelvesplineEvent.SetWidth(20f))
+        assertEquals(20f, h.state.spec.keyWidthMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
     }
 }

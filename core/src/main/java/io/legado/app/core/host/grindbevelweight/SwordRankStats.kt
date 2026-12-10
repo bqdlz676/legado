@@ -60,10 +60,10 @@ class SwordRankStats {
         else -> "均衡"
     }
 
-    /** 得分档：按得分把行分成高/中/低三档，阈值写死避免每次重算。 */
+    /** 得分档：按得分把行分成高/中/低三档，阈值引用 ScoreTiers 单源常量。 */
     fun scoreTier(row: RankedRow): String = when {
-        row.score >= 0.75 -> "高档"
-        row.score >= 0.45 -> "中档"
+        row.score >= ScoreTiers.HIGH -> "高档"
+        row.score >= ScoreTiers.MID -> "中档"
         else -> "低档"
     }
 

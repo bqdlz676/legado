@@ -192,4 +192,29 @@ class InkwalnutHostTest {
         val emptySnap = InkwalnutStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names hull field`() {
+        val h = InkwalnutHost()
+        h.dispatch(InkwalnutEvent.SetHull(Float.NaN))
+        assertTrue(h.reason!!.contains("果壳量"))
+    }
+
+    @Test
+    fun `failed reason names force field`() {
+        val h = InkwalnutHost()
+        h.dispatch(InkwalnutEvent.SetHull(100f))
+        h.dispatch(InkwalnutEvent.SetForce(Float.NaN))
+        assertTrue(h.reason!!.contains("压榨力"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkwalnutHost()
+        h.dispatch(InkwalnutEvent.SetHull(Float.POSITIVE_INFINITY))
+        h.dispatch(InkwalnutEvent.Reset)
+        assertEquals(InkwalnutStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkwalnutMark.PLAIN, h.lastMark)
+    }
 }

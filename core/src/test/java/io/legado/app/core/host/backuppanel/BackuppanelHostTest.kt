@@ -190,4 +190,30 @@ class BackuppanelHostTest {
         assertEquals(5, snapshot.estimatedBytes)
         assertEquals(1, snapshot.invalidEntries)
     }
+
+    @Test
+    fun `stats snapshot exposes totals by key`() {
+        val host = seededHost(
+            listOf(
+                entry("b1", BackupCategory.Library, "书库", 120, false),
+                entry("p1", BackupCategory.Progress, "阅读进度", 30, true),
+                entry("k1", BackupCategory.Bookmark, "书签", 10, true),
+                entry("s1", BackupCategory.Settings, "设置", 5, false),
+            ),
+        )
+        host.accept(PanelEvent.Assemble(nowMs = 1000L))
+        val snap = host.stats().snapshot()
+        assertEquals(4, snap["totalEntries"])
+        assertEquals(2, snap["skippableEntries"])
+        assertEquals(165, snap["estimatedBytes"])
+        assertEquals(0, snap["invalidEntries"])
+    }
+
+    @Test
+    fun `assemble empty source yields zero totals`() {
+        val pure = BackuppanelHost().assemble(emptyList())
+        assertEquals(0, pure.totalEntries)
+        assertEquals(0, pure.skippableEntries)
+        assertEquals(0, pure.estimatedBytes)
+    }
 }

@@ -194,4 +194,20 @@ class ToeboxblankHostTest {
         assertEquals(0.0, summary.repairRate, 1e-9)
         assertTrue(stats.repairedValuesValid(emptyList()))
     }
+
+    /** 主路径：长 120、宽 50、围 150 压下限等号，不属极微，合法透传。 */
+    @Test
+    fun `下限等号值合法透传`() {
+        val result = host.resolve(120.0, 50.0, 150.0)
+        assertEquals(BlankCase.OK, result.case)
+        assertFalse(result.repaired)
+    }
+
+    /** 边界：长 320、宽 140、围 380 压上限等号，不属极巨，合法透传。 */
+    @Test
+    fun `上限等号值合法透传`() {
+        val result = host.resolve(320.0, 140.0, 380.0)
+        assertEquals(BlankCase.OK, result.case)
+        assertFalse(result.repaired)
+    }
 }

@@ -163,4 +163,55 @@ class WeaveBlankHostTest {
         val score = stats.severityScore(outcomes)
         assertTrue(score > 0)
     }
+
+    @Test
+    fun `空批 tally 全零且兜底占比归零`() {
+        val tally = stats.tally(emptyList())
+        assertEquals(0, tally.total)
+        assertEquals(0.0, stats.fallbackRatio(tally), 1.0e-9)
+    }
+
+    @Test
+    fun `正常占比与兜底占比互补`() {
+        val outcomes = listOf(
+            host.inspect(0, 100.0, 50.0),
+            host.inspect(4, 100.0, 50.0)
+        )
+        val tally = stats.tally(outcomes)
+        assertEquals(0.5, stats.normalRatio(tally), 1.0e-9)
+        assertEquals(0.5, stats.fallbackRatio(tally), 1.0e-9)
+    }
+
+    @Test
+    fun `空采样不可自愈单点可自愈`() {
+        assertEquals(0, stats.recoverableCount(listOf(host.inspect(0, 100.0, 50.0))))
+        assertEquals(1, stats.recoverableCount(listOf(host.inspect(1, 100.0, 50.0))))
+    }
+
+    @Test
+    fun `密度归类覆盖适中极疏缺失`() {
+        assertEquals("适中", host.densityBand(100.0))
+        assertEquals("极疏", host.densityBand(1.0e-6))
+        assertEquals("缺失", host.densityBand(Double.NaN))
+    }
+
+    @Test
+    fun `样本量标签分空单点多条`() {
+        assertEquals("空样本", host.sampleLabel(0))
+        assertEquals("单点", host.sampleLabel(1))
+        assertEquals("多条", host.sampleLabel(4))
+    }
+
+    // 负向保护：safeTension 只挡 NaN 与负值，+Inf 原样透传；主链路 NORMAL 快照带 Inf 张力，包内无除法不产 NaN。
+    @Test
+    fun `张力安全夹取对 Inf 原样透传现状留痕`() {
+        assertEquals(WeaveBlankHost.FALLBACK_TENSION, host.safeTension(Double.NaN), 1.0e-12)
+        assertEquals(0.0, host.safeTension(-1.0), 1.0e-12)
+        assertTrue(host.safeTension(Double.POSITIVE_INFINITY).isInfinite())
+
+        val out = host.inspect(4, 100.0, Double.POSITIVE_INFINITY)
+        assertEquals(BlankKind.NORMAL, out.kind)
+        assertFalse(out.recovered)
+        assertTrue(out.safeTension.isInfinite())
+    }
 }

@@ -51,7 +51,8 @@ class ShelfneckingHostTest {
         // 15/120×0.6 + 3/6×0.4 = 0.075 + 0.2 = 0.275；15 < 20 判脱箍。
         assertEquals(0.275f, h.state.taper, 1e-3f)
         assertTrue(h.state.slipped)
-        assertEquals(1, h.stats.slippedCount)
+        // SetHeight 与 SetBands 两条事件都落 slipped 分支，各计一次脱箍，累计 2。
+        assertEquals(2, h.stats.slippedCount)
         assertEquals(ShelfneckingMark.SLIPPED, h.lastMark)
         assertEquals(ShelfneckingStage.Degraded, h.stage)
     }
@@ -176,5 +177,24 @@ class ShelfneckingHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = ShelfneckingStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：颈高等于下限 8mm 不钳制，回读规格值，不计 clamped（脱箍标记按在册闸门方向，不与 PLAIN 绑定）。
+    @Test
+    fun `height equal lower bound clamps neither`() {
+        val h = ShelfneckingHost()
+        h.dispatch(ShelfneckingEvent.SetHeight(8f))
+        assertEquals(8f, h.state.spec.neckHeightMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：箍数等于上限 6 不钳制，回读箍数，不计 clamped。
+    @Test
+    fun `bands equal upper bound clamps neither`() {
+        val h = ShelfneckingHost()
+        h.dispatch(ShelfneckingEvent.SetHeight(40f))
+        h.dispatch(ShelfneckingEvent.SetBands(6))
+        assertEquals(6, h.state.spec.bandCount)
+        assertEquals(0, h.stats.clampedCount)
     }
 }

@@ -205,4 +205,59 @@ class BearingPlateWeightHostTest {
         assertEquals(0.5, snap.successRate, 1e-9)
         assertEquals(1, stats.countOfScheme(BearingPlateWeightScheme.BALANCED))
     }
+
+    /** 权重和恒为 1；榜首总分与空榜回落。 */
+    @Test
+    fun schemeWeightSumAndTopScoreFallback() {
+        assertEquals(1.0, host.schemeWeightSum(BearingPlateWeightScheme.BALANCED), 1e-9)
+        assertEquals(1.0, host.schemeWeightSum(BearingPlateWeightScheme.PRECISION_FIRST), 1e-9)
+        val ok = host.rank(
+            listOf(BearingPlateWeightItem("a", 0.6, 0.4)),
+            BearingPlateWeightConfig(BearingPlateWeightScheme.BALANCED, 1)
+        )
+        assertEquals(0.5, ok.topScore(), 1e-9)
+        val empty = BearingPlateWeightResult.error(BearingPlateWeightCode.ERR_EMPTY, BearingPlateWeightScheme.BALANCED, 1)
+        assertEquals(0.0, empty.topScore(), 1e-9)
+        assertEquals("无", host.leadingContributor(empty))
+    }
+
+    /** 统计：上榜总数、单条均值、密度占比、榜首均值与方案分布。 */
+    @Test
+    fun statsAveragesShareAndSchemeDistribution() {
+        val stats = BearingPlateWeightStats()
+        val ok = host.rank(
+            listOf(BearingPlateWeightItem("a", 0.6, 0.4)),
+            BearingPlateWeightConfig(BearingPlateWeightScheme.BALANCED, 1)
+        )
+        val bad = host.rank(
+            emptyList(), BearingPlateWeightConfig(BearingPlateWeightScheme.BALANCED, 1)
+        )
+        stats.recordAll(listOf(ok, bad))
+        assertEquals(1, stats.rankedTotalCount())
+        assertEquals(0.5, stats.averageTotalScore(), 1e-9)
+        assertEquals(0.6, stats.densityContribShare(), 1e-9)
+        assertEquals(0.5, stats.averageTopScore(), 1e-9)
+        assertEquals(1, stats.schemeDistribution()["BALANCED"])
+        assertEquals(0.5, stats.snapshot().averageTopScore, 1e-9)
+        assertFalse(stats.snapshot().isEmpty())
+        assertEquals("BALANCED", stats.snapshot().dominantScheme())
+    }
+
+    /** 统计复位与合并：计数相加、方案分布累加。 */
+    @Test
+    fun statsResetAndMerge() {
+        val a = BearingPlateWeightStats()
+        val ok = host.rank(
+            listOf(BearingPlateWeightItem("a", 0.6, 0.4)),
+            BearingPlateWeightConfig(BearingPlateWeightScheme.BALANCED, 1)
+        )
+        a.record(ok)
+        val b = BearingPlateWeightStats()
+        b.record(ok)
+        a.merge(b)
+        assertEquals(2, a.rankedTotalCount())
+        a.reset()
+        assertEquals(0, a.rankedTotalCount())
+        assertTrue(a.snapshot().isEmpty())
+    }
 }

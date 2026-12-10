@@ -93,7 +93,7 @@ class CraneStepHost {
             stage = CraneStepStage.Empty
             return state
         }
-        val ratio = e.neckLength * PER_MILLE / e.stanceHeight
+        val ratio = (e.neckLength.toLong() * PER_MILLE / e.stanceHeight).toInt()
         val tooShort = ratio < SHORT_BOUND
         val advisedNeck = if (tooShort) (e.stanceHeight + 4) / 5 else e.neckLength
         state = CraneStepResult(

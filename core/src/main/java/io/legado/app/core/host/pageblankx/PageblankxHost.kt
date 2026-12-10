@@ -16,6 +16,7 @@ class PageblankxHost {
     var stats: BlankStats = BlankStats.Empty
         private set
 
+    /** 事件入口：先累计事件总数再分发；失败态保留已有快照不回滚，便于上层留住最后可读结论。 */
     fun dispatch(event: BlankEvent): BlankState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

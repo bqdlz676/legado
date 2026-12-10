@@ -161,4 +161,19 @@ class TipCrackBlankHostTest {
         assertTrue(host.lastState is TipCrackBlankState.Empty)
         assertEquals(0, host.snapshot().callCount)
     }
+
+    // 主路径：长 60、宽 12、膛 3 压下限等号，不属极微，合法收口 Ready。
+    @Test
+    fun `lower bound equal dimensions valid ready`() {
+        val state = host.resolveRaw(60.0, 12.0, 3.0, nowMs)
+        assertTrue(state is TipCrackBlankState.Ready)
+    }
+
+    // 边界：时刻 0L 等号为非负下限，合法落账，快照时刻落零。
+    @Test
+    fun `zero now ms accepted lower bound`() {
+        val h = TipCrackBlankHost()
+        h.resolveRaw(120.0, 22.0, 10.0, 0L)
+        assertEquals(0L, h.snapshot().lastUpdateMs)
+    }
 }

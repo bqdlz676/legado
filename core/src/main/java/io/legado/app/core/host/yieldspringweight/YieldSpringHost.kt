@@ -8,6 +8,8 @@ class YieldSpringHost {
 
     /**
      * 排序主入口。
+     * 为什么打分与截断收口在本方法：归一化、两段加权与降序兜底只在这里算一遍，
+     * 外部不就地改候选权重，保证同一批样本重复排序结果稳定可复现。
      * @param topK 取前 K 条；K≤0 视为不取上限，返回全部；K 大于样本数时返回全部。
      */
     fun rank(
@@ -24,9 +26,9 @@ class YieldSpringHost {
         val usageNormalization = if (maxUsage <= 0.0) null else maxUsage
 
         val scored = items.map { item ->
-            // 回弹截断到 [0,1]：越界回弹不参与放大，避免异常值垄断排序。
-            val resilience = item.resilience.coerceIn(0.0, 1.0)
-            val usage = item.ropeUsage.coerceAtLeast(0.0)
+            // 回弹截断到 [0,1]：非有限先落 0，越界回弹不参与放大，避免异常值垄断排序。
+            val resilience = if (item.resilience.isFinite()) item.resilience.coerceIn(0.0, 1.0) else 0.0
+            val usage = if (item.ropeUsage.isFinite()) item.ropeUsage.coerceAtLeast(0.0) else 0.0
 
             // 耗绳转正向得分：省绳得高分；零耗绳样本 ropeScore=1.0。
             val ropeScore = if (usageNormalization == null) {
@@ -86,8 +88,8 @@ class YieldSpringHost {
     fun normalizedItem(item: YieldSpringWeightItem): YieldSpringWeightItem {
         return YieldSpringWeightItem(
             id = item.id,
-            resilience = item.resilience.coerceIn(0.0, 1.0),
-            ropeUsage = item.ropeUsage.coerceAtLeast(0.0)
+            resilience = if (item.resilience.isFinite()) item.resilience.coerceIn(0.0, 1.0) else 0.0,
+            ropeUsage = if (item.ropeUsage.isFinite()) item.ropeUsage.coerceAtLeast(0.0) else 0.0
         )
     }
 

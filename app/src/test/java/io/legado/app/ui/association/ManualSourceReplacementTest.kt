@@ -6,6 +6,12 @@ import io.legado.app.data.entities.RssSource
 import org.junit.Assert.*
 import org.junit.Test
 
+/**
+ * 手动选择导入候选 · 替换规则命中与跟踪单测（纯 JVM）。
+ *
+ * 覆盖：书源手动选择用原始源并只跟踪生效规则；RSS 手动选择保留未选候选并编辑原始源；
+ * 无效替换仍能标识出改动它的规则；取消选择后回退原始源且生效规则集为空。
+ */
 class ManualSourceReplacementTest {
     private val change = ReplaceRule(id = 1, pattern = "Seed", replacement = "Seed+",
         scopeSource = true, scopeTitle = true, scopeContent = true, isRegex = false)
@@ -19,13 +25,15 @@ class ManualSourceReplacementTest {
         val original = prepareBookSourceImportCandidate(source, emptyList())
         val selected = mapOf(0 to rules.map { it.id })
         val applied = refreshBookSourceImportCandidates(listOf(original), -1, null, rules, selected)
-        assertEquals("Seed+", applied.single().replaced!!.bookSourceName)
+        val appliedReplaced = requireNotNull(applied.single().replaced)
+        assertEquals("Seed+", appliedReplaced.bookSourceName)
         assertEquals(listOf(1L), applied.single().effectiveRuleIds)
         val repeated = refreshBookSourceImportCandidates(applied, -1, null, rules, selected)
-        assertEquals("Seed+", repeated.single().replaced!!.bookSourceName)
+        val repeatedReplaced = requireNotNull(repeated.single().replaced)
+        assertEquals("Seed+", repeatedReplaced.bookSourceName)
         val cleared = refreshBookSourceImportCandidates(repeated, -1, null, rules, emptyMap())
         assertEquals("Seed", cleared.single().source(true).bookSourceName)
-        assertTrue(cleared.single().effectiveRuleIds.isEmpty())
+        assertEquals(emptyList<Long>(), cleared.single().effectiveRuleIds)
     }
 
     @Test fun rssManualSelectionKeepsUnselectedCandidateAndEditsItsRawSource() {

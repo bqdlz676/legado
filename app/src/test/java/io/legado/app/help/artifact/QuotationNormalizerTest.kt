@@ -129,7 +129,8 @@ class QuotationNormalizerTest {
         val result = QuotationNormalizer.normalize("「学而」时习之......")
 
         val ok = normalized(result)
-        assertTrue(ok.edits.isNotEmpty())
+        // 夹具串「学而」时习之......：两条引号统一 + 一条省略号统一，共 3 处改动。
+        assertEquals(3, ok.edits.size)
         ok.edits.forEach { edit ->
             // 夹具原文 `「学而」时习之......` 共 13 字，位置须落在长度内。
             assertTrue("位置 ${edit.position} 应在原文长度内", edit.position in 0..13)

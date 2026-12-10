@@ -38,7 +38,11 @@ class ShelfpaneHost {
     /** 是否出现过非法几何参数；一旦出现落 Failed。 */
     private var invalidSeen: Boolean = false
 
-    /** 事件入口；事件总数无条件累计。 */
+    /**
+     * 事件入口；事件总数无条件累计。
+     * 为什么事件收口在这一个分派：列数折算钳制、行列下标映射与四态判定只此一处改内部布局，
+     * 外部不就地改列数行号，保证 Ready/Degraded/Empty/Failed 迁移与容量口径一致。
+     */
     fun dispatch(event: ShelfpaneEvent): PaneLayoutState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

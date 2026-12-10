@@ -154,4 +154,26 @@ class SteamerbasketformHostTest {
         assertTrue(r.reason.isNotEmpty())
         assertEquals(0.0, r.raw.diameterCm, 0.0)
     }
+
+    // 主路径：笼径 1.0、笼高 0.1、层数 1 压在下限等号，通过校验落 Ready。
+    @Test
+    fun `lower bound equal inputs pass validation`() {
+        val r = host.compute(FormInput(1.0, 0.1, 1))
+        assertTrue(r is FormResult.Ready)
+        val ready = r as FormResult.Ready
+        assertEquals(1.0, ready.diameterCm, 1e-9)
+        assertEquals(0.1, ready.heightCm, 1e-9)
+        assertEquals(1, ready.layers)
+    }
+
+    // 边界：笼径 120.0、笼高 60.0、层数 20 压在上限等号，通过校验落 Ready。
+    @Test
+    fun `upper bound equal inputs pass validation`() {
+        val r = host.compute(FormInput(120.0, 60.0, 20))
+        assertTrue(r is FormResult.Ready)
+        val ready = r as FormResult.Ready
+        assertEquals(120.0, ready.diameterCm, 1e-9)
+        assertEquals(60.0, ready.heightCm, 1e-9)
+        assertEquals(20, ready.layers)
+    }
 }

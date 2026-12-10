@@ -10,6 +10,7 @@ package io.legado.app.core.host.detailfold
 data class DetailfoldStats(
     val eventTotal: Int = 0,
     val rejectedCount: Int = 0,
+    /** 非法不变量失守计数（预留，尚未接线：当前 reject 只累加 rejectedCount）。 */
     val invalidCount: Int = 0,
     val successCount: Int = 0,
     val clampedCount: Int = 0,

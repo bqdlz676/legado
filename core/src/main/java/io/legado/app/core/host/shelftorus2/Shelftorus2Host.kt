@@ -74,6 +74,9 @@ class Shelftorus2Host(initial: Torus2Spec) {
     /** 上一条事件处置落定后的阶段；用于判据⑤「同 stage 再入」比对。 */
     private var lastStage: Torus2Stage? = null
 
+    /** 上一帧成珠状态：用于 false→true 边沿触发，避免同一条记录被两个 setter 重复计次。 */
+    private var wasBeaded: Boolean = false
+
     /** 当前环线快照（不可变，外部只读）。 */
     var state: Torus2State = Torus2State(
         spec = Torus2Spec(bulgeFactor = factor, beadCount = beads),
@@ -128,10 +131,7 @@ class Shelftorus2Host(initial: Torus2Spec) {
                 lastMark = Torus2Mark.CLAMPED
                 stats = stats.bump(Shelftorus2Stats.Kind.CLAMPED)
             }
-            isBeaded() -> {
-                lastMark = Torus2Mark.BEADED
-                stats = stats.bump(Shelftorus2Stats.Kind.BEADED)
-            }
+            evaluateBeaded() -> lastMark = Torus2Mark.BEADED
             idempotent -> {
                 lastMark = Torus2Mark.IDEMPOTENT
                 stats = stats.bump(Shelftorus2Stats.Kind.IDEMPOTENT)
@@ -156,10 +156,7 @@ class Shelftorus2Host(initial: Torus2Spec) {
                 lastMark = Torus2Mark.CLAMPED
                 stats = stats.bump(Shelftorus2Stats.Kind.CLAMPED)
             }
-            isBeaded() -> {
-                lastMark = Torus2Mark.BEADED
-                stats = stats.bump(Shelftorus2Stats.Kind.BEADED)
-            }
+            evaluateBeaded() -> lastMark = Torus2Mark.BEADED
             idempotent -> {
                 lastMark = Torus2Mark.IDEMPOTENT
                 stats = stats.bump(Shelftorus2Stats.Kind.IDEMPOTENT)
@@ -178,6 +175,7 @@ class Shelftorus2Host(initial: Torus2Spec) {
         lastRawFactor = null
         lastRawBeads = null
         lastStage = null
+        wasBeaded = false
         reason = null
         stage = Torus2Stage.Reset
         lastMark = Torus2Mark.PLAIN
@@ -192,6 +190,16 @@ class Shelftorus2Host(initial: Torus2Spec) {
 
     /** 成珠判定：珠串奇数且鼓度严格大于 0.6（判据④）。 */
     private fun isBeaded(): Boolean = beads % 2 == 1 && computeBulge() > BEADED_GATE
+
+    /** 合取从属标记：false→true 边沿才累计成珠计数，两个 setter 共用本段判定，同记录不双计。 */
+    private fun evaluateBeaded(): Boolean {
+        val next = isBeaded()
+        if (next && !wasBeaded) {
+            stats = stats.bump(Shelftorus2Stats.Kind.BEADED)
+        }
+        wasBeaded = next
+        return next
+    }
 
     /** 判据⑤幂等：原始 factor / beads / 处置落定 stage 三者全等再入。 */
     private fun isIdempotent(rawFactor: Float, rawBeads: Int): Boolean =

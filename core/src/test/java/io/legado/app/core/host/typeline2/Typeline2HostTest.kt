@@ -133,6 +133,17 @@ class Typeline2HostTest {
         assertEquals(1, h.stats.resetCount)
     }
 
+    // 手算：松段贴边区 `1801..2000`，1800 不落入贴边区走 Ready，1801 压线入 Degraded。
+    @Test
+    fun `ratio eighteen hundred readies while eighteen oh one degrades`() {
+        val comfy = host()
+        evaluate(comfy, 16, 1800, 480, 255L)
+        assertEquals(Typeline2HostState.Ready, comfy.hostState)
+        val edge = host()
+        evaluate(edge, 16, 1801, 480, 256L)
+        assertEquals(Typeline2HostState.Degraded, edge.hostState)
+    }
+
     @Test
     fun `stats snapshot exposes stable keys`() {
         val h = host()

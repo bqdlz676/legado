@@ -8,6 +8,10 @@ package io.legado.app.core.host.hingeblank
  */
 class HingeblankHost {
 
+    /**
+     * 诊断主入口：按槽深、封厚、轴长依次判定四态，各态挂自己的文案键与建议键。
+     * 空态分支集中在本层，壳层只翻译 key，避免各页面各写一套空态判定与建议。
+     */
     fun diagnose(input: HingeblankInput): HingeblankResult {
         if (input.grooveDepth < 0 || input.coverThickness < 0 || input.spineLength < 0) {
             return HingeblankResult.Failed(

@@ -108,7 +108,9 @@ object SmokepotStepStats {
     fun spread(results: List<StepResult>): IntRange {
         val seq = orderSequence(results)
         if (seq.isEmpty()) return 0..0
-        return seq.minOrNull()!!..seq.maxOrNull()!!
+        val lo = seq.minOrNull() ?: 0
+        val hi = seq.maxOrNull() ?: 0
+        return lo..hi
     }
 
     /** 各阶带宽度表：键为阶号，值为带宽，与 Host 边界口径一致。 */

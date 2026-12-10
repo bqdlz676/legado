@@ -145,6 +145,50 @@ class FlingstopHostTest {
         assertEquals(0, snap["rejectedCount"])
     }
 
+    @Test
+    fun `负速越界判失败速度恰上限合法容差一帧不停静止系数钳制降级`() {
+        val overNeg = FlingstopHost()
+        overNeg.dispatch(StopEvent.Plan(velocityPxS = -1_000_001, friction = 800, nowMs = 1L))
+        assertTrue(overNeg.state is StopHostState.Failed)
+
+        val atLimit = FlingstopHost()
+        atLimit.dispatch(StopEvent.Plan(velocityPxS = StopSpec.MAX_VELOCITY, friction = 1000, nowMs = 1L))
+        assertTrue(atLimit.state !is StopHostState.Failed)
+
+        val epsilon = FlingstopHost()
+        epsilon.dispatch(StopEvent.Plan(velocityPxS = 1000, friction = 1, nowMs = 1L))
+        val es = epsilon.state.snapshot()
+        assertEquals(1, es.frames[1].velocityPxS)
+        assertEquals(2, es.stopFrame)
+        assertTrue(es.stopped)
+
+        val stillClamped = FlingstopHost()
+        stillClamped.dispatch(StopEvent.Plan(velocityPxS = 0, friction = -10, nowMs = 1L))
+        assertTrue(stillClamped.state is StopHostState.Degraded)
+        assertEquals(1, stillClamped.stats.clampedCount)
+    }
+
+    @Test
+    fun `综合批次各计数与复位保留统计`() {
+        val h = FlingstopHost()
+        h.dispatch(StopEvent.Plan(velocityPxS = 1000, friction = 100, nowMs = 1L))
+        h.dispatch(StopEvent.Plan(velocityPxS = 1000, friction = -10, nowMs = 2L))
+        h.dispatch(StopEvent.Plan(velocityPxS = 1000, friction = 1000, nowMs = 3L))
+        h.dispatch(StopEvent.Plan(velocityPxS = 0, friction = 800, nowMs = 4L))
+        h.dispatch(StopEvent.Plan(velocityPxS = 1_000_001, friction = 800, nowMs = 5L))
+        val s = h.stats
+        assertEquals(5, s.eventTotal)
+        assertEquals(1, s.rejectedCount)
+        assertEquals(1, s.clampedCount)
+        assertEquals(2, s.degradedCount)
+        assertEquals(4, s.planCount)
+
+        h.dispatch(StopEvent.Reset)
+        assertEquals(5, h.stats.eventTotal)
+        assertEquals(2, h.stats.degradedCount)
+        assertTrue(h.state is StopHostState.Empty)
+    }
+
     private fun StopHostState.snapshot(): StopSnapshot = when (this) {
         is StopHostState.Ready -> snapshot
         is StopHostState.Degraded -> snapshot

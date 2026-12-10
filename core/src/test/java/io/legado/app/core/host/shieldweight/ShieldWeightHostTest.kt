@@ -99,6 +99,20 @@ class ShieldWeightHostTest {
         assertEquals(RejectReason.NON_FINITE, board.rejected.first().reason)
     }
 
+    /** 零值边界收下：判定式为 `< 0.0` 才判负，片数/重量恰为 0 属合法非负有限，不进被拒表。 */
+    @Test
+    fun `零值边界条目收下不剔除`() {
+        // 手算：z 片数 0、重量 0，两条均非 NaN/无穷且不小于 0 → reason=null；
+        // 总量片数 10、重量 5，z 两段占比均为 0，仍留在合格表。
+        val items = listOf(
+            WeightItem("z", 0.0, 0.0),
+            WeightItem("p", 10.0, 5.0)
+        )
+        val board = ShieldWeightHost.rank(items, WeightScheme.BLEND)
+        assertEquals(2, board.ranked.size)
+        assertTrue(board.rejected.isEmpty())
+    }
+
     /** 幂等：同一批样本连排两次，编号次序逐项一致。 */
     @Test
     fun `重复排序次序一致`() {
@@ -177,6 +191,23 @@ class ShieldWeightHostTest {
         val board = ShieldWeightHost.rankWithBlend(sample(), WeightScheme.BLEND, 0.7, 0.3)
         assertEquals(0.7, board.blendCountWeight, 1e-9)
         assertEquals(0.3, board.blendMassWeight, 1e-9)
+    }
+
+    // 手算：负值判定 `count < 0.0 || mass < 0.0`，重量 -2 紧邻下界之外，归 NEGATIVE 剔除。
+    @Test
+    fun `负重量剔除记原因`() {
+        val items = listOf(WeightItem("X", 4.0, -2.0))
+        val board = ShieldWeightHost.rank(items, WeightScheme.MASS)
+        assertEquals(0, board.ranked.size)
+        assertEquals(RejectReason.NEGATIVE, board.rejected.first().reason)
+    }
+
+    // 手算：权重归一 `sum <= 0.0` 回退等权；传 0.0/0.0 权重和为零，两段权重各回 0.5，合计为一。
+    @Test
+    fun `混合权重和非正回退等权`() {
+        val board = ShieldWeightHost.rankWithBlend(sample(), WeightScheme.BLEND, 0.0, 0.0)
+        assertEquals(0.5, board.blendCountWeight, 1e-9)
+        assertEquals(0.5, board.blendMassWeight, 1e-9)
     }
 
     /** 分量占比分解：总分大于零时片数分量与重量分量占比互补。 */

@@ -198,4 +198,25 @@ class SyncMarkHostTest {
         assertTrue(snap.containsKey("tieRemoteCount"))
         assertTrue(snap.containsKey("keyedByBookCount"))
     }
+
+    // 主路径：创建时刻 0L 等号下限合法载入，不计待推送。
+    @Test
+    fun `zero createdAt accepted lower bound`() {
+        val h = host()
+        h.dispatch(SyncMarkEvent.DataReady(listOf(mark("a", createdAt = 0L, dirty = false))))
+        assertEquals(1, h.state.items.size)
+        assertEquals(0, h.state.pendingPush)
+        assertEquals(SyncMarkStage.Ready, h.stage)
+    }
+
+    // 边界：两端创建时刻同为 0L 等号平局，取远端并计平局远端。
+    @Test
+    fun `merge zero createdAt tie remote`() {
+        val h = host()
+        h.dispatch(SyncMarkEvent.DataReady(listOf(mark("a", createdAt = 0L, dirty = false))))
+        h.dispatch(SyncMarkEvent.Merge(listOf(mark("a", createdAt = 0L, dirty = true))))
+        assertEquals(0L, h.state.items.first().createdAtMs)
+        assertEquals(1, h.stats.tieRemoteCount)
+        assertEquals(SyncMarkStage.Degraded, h.stage)
+    }
 }

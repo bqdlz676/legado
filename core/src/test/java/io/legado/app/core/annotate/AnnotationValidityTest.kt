@@ -135,7 +135,7 @@ class AnnotationValidityTest {
         // 红点：边界外样本被抬进重锚，类型断言会红。
         val revised = "山行见远路溪水绕村流松风目夜来暮色满山头"
         val outcome = assess(ref(), chapters(revised), threshold = 1)
-        assertTrue(outcome is Orphaned)
+        assertEquals(true, outcome is Orphaned)
     }
 
     @Test

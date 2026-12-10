@@ -134,4 +134,23 @@ class WindflowweightHostTest {
             assertTrue(entry.score >= 0.0 && entry.score <= 1.0)
         }
     }
+
+    // 主路径：面积 0.0、工时 0.0 压非负下限等号，合法入榜，不判负值。
+    @Test
+    fun `zero area labor accepted lower bound`() {
+        val entry = FanEntry("Z", 0.0, 0.0)
+        assertTrue(entry.isUsable())
+        val model = host.rank(listOf(entry), WeightScheme.BALANCED, 1)
+        assertEquals(1, model.entries.size)
+    }
+
+    // 边界：批量面积合计为零，面积份额回落零，不除零出 NaN。
+    @Test
+    fun `zero total area share falls zero`() {
+        val items = listOf(FanEntry("X", 0.0, 2.0), FanEntry("Y", 0.0, 2.0))
+        val model = host.rank(items, WeightScheme.BALANCED, 2)
+        for (entry in model.entries) {
+            assertEquals(0.0, entry.areaShare, 1e-9)
+        }
+    }
 }

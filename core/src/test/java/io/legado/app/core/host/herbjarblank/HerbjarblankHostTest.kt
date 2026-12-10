@@ -158,4 +158,21 @@ class HerbjarblankHostTest {
         val fallback = host.resolve(listOf(Double.NaN, 2.0, 1.0))
         assertEquals(BlankKind.ALL_NAN, fallback.kind)
     }
+
+    // 对账 · 问题记录：空表挂空圃畦码，合法参数回落 null 不挂问题。
+    @Test
+    fun `issue code for empty and null for valid`() {
+        val emptyIssue = host.issueOf(emptyList())
+        assertEquals(BlankErr.ERR_EMPTY, emptyIssue!!.code)
+        assertTrue(host.issueOf(listOf(3.0, 2.0, 1.0)) == null)
+    }
+
+    // 对账 · 待补种类数与空快照条数；情形计数回查。
+    @Test
+    fun `pending kinds empty snapshot and kind count`() {
+        val fallbacks = host.resolveAll(listOf(emptyList(), listOf(3.0, 2.0, 0.0)))
+        assertEquals(1, stats.pendingKinds(fallbacks))
+        assertEquals(1, stats.emptySnapshotCount(fallbacks))
+        assertEquals(1, stats.countOfKind(fallbacks, BlankKind.ZERO_SPACING))
+    }
 }

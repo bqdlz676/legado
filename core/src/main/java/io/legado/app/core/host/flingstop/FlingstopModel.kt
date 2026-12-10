@@ -13,7 +13,11 @@ package io.legado.app.core.host.flingstop
  * - 停止帧号取首个 |v_{i+1}| < 容差的帧；8 帧内未停则记 -1 出表。
  */
 
-/** 停止帧表参数契约；钳制由 Host 完成。 */
+/**
+ * 停止帧表参数契约；钳制由 Host 完成。
+ *
+ * 预留，尚未接线：当前 Host 直接取事件入参 friction，未构造本实例，[friction] 字段暂未读取。
+ */
 data class StopSpec(
     val friction: Int,
 ) {

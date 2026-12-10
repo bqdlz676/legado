@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkweld2
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkweld2.Inkweld2Event
 import io.legado.app.core.host.inkweld2.Inkweld2Mark
 import io.legado.app.core.host.inkweld2.Inkweld2Stage
@@ -178,7 +180,7 @@ class Inkweld2Host {
         }
         val ochrePart = (ochre ?: 0).toFloat() / OCHRE_DENOM * WEIGHT_OCHRE
         val oilPart = oil * WEIGHT_OIL
-        val raw = minOf(1f, ochrePart + oilPart)
+        val raw = min(1f, ochrePart + oilPart)
         return raw.coerceIn(0f, 1f)
     }
 

@@ -183,4 +183,59 @@ class ChaffgateweightHostTest {
         )
         assertEquals(listOf("P", "Q"), report.allScores.map { it.itemId })
     }
+
+    @Test
+    fun schemeMetaMirrorsReportScheme() {
+        val host = ChaffgateweightHost()
+        host.rank(WeightSpec(listOf(item("A", 0.8, 2.0)), WeightScheme.BALANCED, 1))
+        val meta = host.schemeMeta()
+        assertEquals("均衡", meta.schemeLabel)
+        assertEquals(0.5, meta.grainWeight, 1e-9)
+        assertEquals(0.5, meta.effortWeight, 1e-9)
+    }
+
+    @Test
+    fun topKSummaryCarriesRankAndScores() {
+        val host = ChaffgateweightHost()
+        host.rank(WeightSpec(listOf(item("A", 0.8, 2.0)), WeightScheme.BALANCED, 1))
+        val summary = host.topKSummary().first()
+        assertEquals("A", summary.itemId)
+        assertEquals(1, summary.rank)
+        assertTrue(summary.totalScore > 0.0)
+    }
+
+    @Test
+    fun statsTallySchemeUsageAndBestScore() {
+        val host = ChaffgateweightHost()
+        host.rank(WeightSpec(listOf(item("A", 0.8, 2.0)), WeightScheme.BALANCED, 1))
+        host.rank(WeightSpec(listOf(item("C", 0.9, 4.0)), WeightScheme.PRIORITY_GRAIN, 1))
+        val stats = host.stats()
+        assertEquals(2, stats.rankCount)
+        assertEquals(1, stats.balancedCount)
+        assertEquals(1, stats.priorityCount)
+        assertTrue(stats.bestScore > 0.0)
+        assertTrue(stats.averageScore > 0.0)
+        assertEquals(1, stats.topKSize)
+    }
+
+    @Test
+    fun dispatchRankReturnsReportAndResetZeroesSchemeCounters() {
+        val host = ChaffgateweightHost()
+        val report = host.dispatch(ChaffgateweightAction.Rank(
+            WeightSpec(listOf(item("A", 0.8, 2.0)), WeightScheme.BALANCED, 1),
+        ))
+        assertEquals(1, report.validCount)
+        host.dispatch(ChaffgateweightAction.Reset)
+        val stats = host.stats()
+        assertEquals(0, stats.balancedCount)
+        assertEquals(0, stats.priorityCount)
+    }
+
+    @Test
+    fun emptyStatsFallbackZeroScore() {
+        val stats = ChaffgateweightStats.Empty
+        assertEquals(0.0, stats.bestScore, 1e-9)
+        assertEquals(0.0, stats.averageScore, 1e-9)
+        assertEquals(0, stats.topKSize)
+    }
 }

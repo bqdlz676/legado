@@ -5,6 +5,7 @@ import io.legado.app.core.host.gesturetap2.Tap2Event
 import io.legado.app.core.host.gesturetap2.Tap2Mark
 import io.legado.app.core.host.gesturetap2.Tap2Stage
 import io.legado.app.core.host.gesturetap2.Tap2State
+import kotlin.math.max
 
 /**
  * 点按手势判定宿主（纯 JVM，可单测）。
@@ -79,7 +80,7 @@ class Gesturetap2Host(
             reject("threshold negative")
             return
         }
-        val offset = maxOf(absOf(e.upX - e.downX), absOf(e.upY - e.downY))
+        val offset = max(absOf(e.upX - e.downX), absOf(e.upY - e.downY))
         val inside = insideRegion(
             x = e.upX,
             y = e.upY,

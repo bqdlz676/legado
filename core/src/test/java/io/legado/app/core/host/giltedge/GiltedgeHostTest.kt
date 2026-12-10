@@ -69,8 +69,8 @@ class GiltedgeHostTest {
         assertTrue(s.needTouchUp)
         assertEquals(90, s.totalGold)
         assertEquals(1, h.stats().touchUpCount)
-        assertEquals(GiltedgeHost.KEY_TOUCHUP, r.reasonKey)
-        assertEquals(GiltedgeHost.SUG_REPASS, r.suggestionKey)
+        assertEquals(GiltedgeHost.KEY_TOUCHUP, h.reasonOf(r))
+        assertEquals(GiltedgeHost.SUG_REPASS, h.suggestionOf(r))
     }
 
     @Test
@@ -78,8 +78,8 @@ class GiltedgeHostTest {
         val h = GiltedgeHost()
         val r = h.diagnose(EdgeInput(thickness = 0, passes = 2, nowMs = 1000L))
         assertTrue(r is EdgeResult.Empty)
-        assertEquals(GiltedgeHost.KEY_THICK_ZERO, r.reasonKey)
-        assertEquals(GiltedgeHost.SUG_ADD_BOARD, r.suggestionKey)
+        assertEquals(GiltedgeHost.KEY_THICK_ZERO, h.reasonOf(r))
+        assertEquals(GiltedgeHost.SUG_ADD_BOARD, h.suggestionOf(r))
         assertEquals(1, h.stats().emptyCount)
     }
 
@@ -88,8 +88,8 @@ class GiltedgeHostTest {
         val h = GiltedgeHost()
         val r = h.diagnose(EdgeInput(thickness = 24, passes = 0, nowMs = 1000L))
         assertTrue(r is EdgeResult.Empty)
-        assertEquals(GiltedgeHost.KEY_PASS_ZERO, r.reasonKey)
-        assertEquals(GiltedgeHost.SUG_ADD_PASS, r.suggestionKey)
+        assertEquals(GiltedgeHost.KEY_PASS_ZERO, h.reasonOf(r))
+        assertEquals(GiltedgeHost.SUG_ADD_PASS, h.suggestionOf(r))
         assertEquals(1, h.stats().emptyCount)
     }
 
@@ -99,7 +99,7 @@ class GiltedgeHostTest {
         val r = h.diagnose(EdgeInput(thickness = -1, passes = 2, nowMs = 1000L))
         assertTrue(r is EdgeResult.Failed)
         assertEquals(GiltedgeHost.CODE_NEGATIVE, (r as EdgeResult.Failed).code)
-        assertEquals(GiltedgeHost.KEY_NEGATIVE, r.reasonKey)
+        assertEquals(GiltedgeHost.KEY_NEGATIVE, h.reasonOf(r))
         assertEquals(1, h.stats().failedCount)
     }
 
@@ -122,7 +122,7 @@ class GiltedgeHostTest {
         assertEquals(600, s.perPassGold)
         assertEquals(1200, s.totalGold)
         assertEquals(1, h.stats().clampedCount)
-        assertEquals(GiltedgeHost.KEY_CLAMPED, r.reasonKey)
+        assertEquals(GiltedgeHost.KEY_CLAMPED, h.reasonOf(r))
     }
 
     @Test
@@ -183,5 +183,33 @@ class GiltedgeHostTest {
         val r = h.diagnose(EdgeInput(thickness = -5, passes = 0, nowMs = 1000L))
         assertTrue(r is EdgeResult.Failed)
         assertEquals(0, h.stats().emptyCount)
+    }
+
+    @Test
+    fun `书厚遍数恰在上限边界不被钳制`() {
+        val h = GiltedgeHost()
+        val r = h.diagnose(EdgeInput(thickness = 200, passes = 12, nowMs = 1000L))
+        val s = (r as EdgeResult.Degraded).snapshot
+        assertEquals(200, s.thickness)
+        assertEquals(12, s.passes)
+        assertEquals(0, h.stats().clampedCount)
+    }
+
+    @Test
+    fun `综合批次就绪补刷钳制空态失败分项计数回查`() {
+        val h = GiltedgeHost()
+        h.diagnose(EdgeInput(thickness = 24, passes = 2, nowMs = 1L))
+        h.diagnose(EdgeInput(thickness = 30, passes = 1, nowMs = 2L))
+        h.diagnose(EdgeInput(thickness = 240, passes = 2, nowMs = 3L))
+        h.diagnose(EdgeInput(thickness = 0, passes = 2, nowMs = 4L))
+        h.diagnose(EdgeInput(thickness = -1, passes = 2, nowMs = 5L))
+        val s = h.stats()
+        assertEquals(5, s.eventTotal)
+        assertEquals(1, s.readyCount)
+        assertEquals(2, s.degradedCount)
+        assertEquals(1, s.emptyCount)
+        assertEquals(1, s.failedCount)
+        assertEquals(1, s.clampedCount)
+        assertEquals(1, s.touchUpCount)
     }
 }

@@ -20,13 +20,13 @@ class SenseTest {
 
     /** 取 Ordered 分支；非该态直接红，避免空断言。 */
     private fun ordered(result: SenseOrderOutcome): SenseOrderOutcome.Ordered {
-        assertTrue(result is SenseOrderOutcome.Ordered)
+        assertEquals(true, result is SenseOrderOutcome.Ordered)
         return result as SenseOrderOutcome.Ordered
     }
 
     /** 取 Empty 分支；非该态直接红。 */
     private fun empty(result: SenseOrderOutcome): SenseOrderOutcome.Empty {
-        assertTrue(result is SenseOrderOutcome.Empty)
+        assertEquals(true, result is SenseOrderOutcome.Empty)
         return result as SenseOrderOutcome.Empty
     }
 
@@ -191,7 +191,8 @@ class SenseTest {
         val snap = recorder.snapshot()
         assertEquals(2, snap.rounds)
         assertEquals(1, snap.orderedCount)
-        assertEquals(1, snap.blankCount)
+        // 两轮均无空白条目：第二轮空表 droppedBlanks 为空，blankCount=0（SenseStats:51/58）。
+        assertEquals(0, snap.blankCount)
     }
 
     /** 混合链路：空白 + 重复 + 正常排序一次走完；改坏链路集成会红。 */

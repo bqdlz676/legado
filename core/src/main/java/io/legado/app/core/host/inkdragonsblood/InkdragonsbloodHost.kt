@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkdragonsblood
 
+import kotlin.math.min
+
 /**
  * 龙血竭状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，纯度 / 细度钳制与
  * 结粒判定收口在本类，接线侧只能发事件不能就地改状态；适用条件：不依赖系统时钟、不碰平台类型）。
@@ -175,7 +177,7 @@ class InkdragonsbloodHost {
     /** 殷红稠度：纯度高、细度足则色沉，钳到 [0, 1]（判据③）。 */
     private fun crimsonOf(): Float {
         val raw = (resin ?: 0f) * WEIGHT_PURITY + grind * WEIGHT_GRIND
-        return minOf(CRIMSON_MAX, raw).coerceIn(CRIMSON_MIN, CRIMSON_MAX)
+        return min(CRIMSON_MAX, raw).coerceIn(CRIMSON_MIN, CRIMSON_MAX)
     }
 
     /** 结粒：研乳细度严格小于 0.2f（判据④）。 */

@@ -198,4 +198,39 @@ class WavemixHostTest {
         assertEquals(1, h.stats.eventTotal)
         assertEquals(1, h.stats.blendCount)
     }
+
+    @Test
+    fun `reset keeps accumulated blend and event totals`() {
+        val h = host()
+        h.dispatch(
+            MixEvent.Blend(
+                mainX = 10.0, mainY = 20.0, mainAlpha = 0.6,
+                altX = 30.0, altY = 40.0, altAlpha = 0.8,
+                mainWeight = 0.5, altWeight = 0.5, nowMs = 12L,
+            ),
+        )
+        h.dispatch(MixEvent.Reset)
+        assertEquals(1, h.stats.blendCount)
+        assertEquals(2, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `failed stage not overwritten by later legal blend`() {
+        val h = host()
+        h.dispatch(
+            MixEvent.Blend(
+                mainX = 10.0, mainY = 20.0, mainAlpha = Double.NaN,
+                altX = 30.0, altY = 40.0, altAlpha = 0.8,
+                mainWeight = 0.5, altWeight = 0.5, nowMs = 13L,
+            ),
+        )
+        h.dispatch(
+            MixEvent.Blend(
+                mainX = 10.0, mainY = 20.0, mainAlpha = 0.6,
+                altX = 30.0, altY = 40.0, altAlpha = 0.8,
+                mainWeight = 0.5, altWeight = 0.5, nowMs = 14L,
+            ),
+        )
+        assertEquals(MixStage.Failed, h.stage)
+    }
 }

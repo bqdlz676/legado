@@ -65,6 +65,7 @@ class ShelffleuronHostTest {
         val h = host()
         h.dispatch(FleuronEvent.SetLobes(1))
         h.dispatch(FleuronEvent.SetCurve(0.6f))
+        // 旧 was 为旧主件行为，当前实现已修正：钳制置 degraded（主件 ShelffleuronHost.kt:124、130），stage 为 Degraded。
         assertEquals(FleuronStage.Degraded, h.stage)
         assertEquals(FleuronVerdict.CLAMPED, h.lastMark)
         assertEquals(3, h.state.spec.lobes)
@@ -77,6 +78,7 @@ class ShelffleuronHostTest {
         h.dispatch(FleuronEvent.SetLobes(40))
         h.dispatch(FleuronEvent.SetCurve(0.6f))
         assertEquals(24, h.state.spec.lobes)
+        // 旧 was 为旧主件行为，当前实现已修正：越界叶瓣钳到 24 计一次 clamped（主件 ShelffleuronHost.kt:126）。
         assertEquals(1, h.stats.clampedCount)
     }
 
@@ -106,6 +108,16 @@ class ShelffleuronHostTest {
         assertEquals(FleuronStage.Degraded, h.stage)
         assertEquals(FleuronVerdict.RIGID, h.lastMark)
         assertTrue(h.state.rigid)
+        assertEquals(1, h.stats.rigidCount)
+    }
+
+    @Test
+    fun `lobes dispatch after rigid curve does not double count rigid`() {
+        val h = host()
+        h.dispatch(FleuronEvent.SetCurve(0.1f))
+        h.dispatch(FleuronEvent.SetLobes(12))
+        assertEquals(1, h.stats.rigidCount)
+        h.dispatch(FleuronEvent.SetLobes(15))
         assertEquals(1, h.stats.rigidCount)
     }
 

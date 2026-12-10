@@ -50,9 +50,11 @@ class NibblankHost {
     var stats: NibblankStats = NibblankStats.Empty
         private set
 
-    private var configured: Boolean = false
-
-    /** 事件入口。 */
+    /**
+     * 事件入口。
+     * 为什么 NaN 闸门、负值拦截与六类兜底收口在本入口：归因码、四态与回填值只随本入口推进，
+     * 外部不就地改兜底结论，同一项输入重复归因一致，复位只清结论而累计台账不清零。
+     */
     fun dispatch(event: BlankEvent): BlankResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -181,7 +183,6 @@ class NibblankHost {
             fallbackCapacity = capacity,
             reasonCode = 0,
         )
-        configured = true
         stage = BlankStage.Ready
         return state
     }
@@ -225,7 +226,6 @@ class NibblankHost {
             fallbackCapacity = 0.0,
             reasonCode = code,
         )
-        configured = true
         this.stage = stage
         return state
     }
@@ -245,7 +245,6 @@ class NibblankHost {
             fallbackCapacity = 0.0,
             reasonCode = 0,
         )
-        configured = false
         stage = BlankStage.Empty
         reasonCode = 0
         lastMark = BlankMark.NORMAL

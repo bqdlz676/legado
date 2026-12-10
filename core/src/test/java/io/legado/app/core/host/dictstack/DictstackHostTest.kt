@@ -118,4 +118,28 @@ class DictstackHostTest {
         h.accept(StackEvent.Reset)
         assertEquals(StackStage.Empty, h.stage())
     }
+
+    @Test
+    fun `accept append event mirrors direct append`() {
+        val h = host()
+        h.push(listOf(entry("d1", 1, "甲")))
+        val seq = h.accept(StackEvent.Append(entry("d2", 2, "乙")))
+        assertEquals(listOf("甲", "乙"), seq.items.map { it.definition })
+    }
+
+    @Test
+    fun `reset keeps accumulated stats`() {
+        val h = host()
+        h.push(listOf(entry("d1", 1, "甲")))
+        h.accept(StackEvent.Reset)
+        assertEquals(1, h.stats().snapshot()["pushes"])
+    }
+
+    @Test
+    fun `snapshot carries all five stat keys`() {
+        val h = host()
+        h.push(listOf(entry("d1", 1, "甲")))
+        val snap = h.stats().snapshot()
+        assertEquals(setOf("pushes", "deduped", "sources", "rejected", "merged"), snap.keys)
+    }
 }

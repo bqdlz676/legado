@@ -3,6 +3,12 @@ package io.legado.app.model
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
+/**
+ * 高亮跳转位置随标题长度换算的契约守卫。
+ *
+ * 守的边界：已存高亮按当前标题长度换算正文位置；隐藏标题保持正文位置；旧高亮保留原始位置，
+ * 落在更长标题前的从标题后起算。
+ */
 class HighlightJumpPositionTest {
 
     @Test

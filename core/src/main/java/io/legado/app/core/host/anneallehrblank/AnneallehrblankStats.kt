@@ -59,6 +59,10 @@ class AnneallehrblankStats {
     var guideServedCount: Int = 0
         private set
 
+    /**
+     * 登记一次调用；总次数含成功与缺陷条目，作为成功率分母。
+     * 为什么总次数与成功数分列：分母必须含全部调用，单列成功数会把残误排除在调度质量之外。
+     */
     fun recordEvent() {
         eventTotal += 1
     }
@@ -99,7 +103,10 @@ class AnneallehrblankStats {
         guideServedCount += 1
     }
 
-    /** 快照成只读 Map；键名固定，接线侧按键取数。 */
+    /**
+     * 快照成只读 Map；键名固定，接线侧按键取数。
+     * 为什么转成 Map 快照：内部可变计数不外露，接线侧读数期间不会被后续登记改动。
+     */
     fun snapshot(): Map<String, Int> = mapOf(
         "eventTotal" to eventTotal,
         "okCount" to okCount,

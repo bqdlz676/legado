@@ -82,7 +82,9 @@ class TortoiseBlankHostTest {
         )
         val outcome = host.batch(inputs)
         assertEquals(6, outcome.records.size)
-        assertEquals(5, outcome.recoveredCount)
+        // recoveredCount=fallback!=OK（主件 96）；ZERO_DEFAULT 也是兜底接住码（枚举 ZERO_DEFAULT(2)），
+        // 六类 fallback 均非 OK，recovered=6。
+        assertEquals(6, outcome.recoveredCount)
         assertTrue(outcome.crashFree)
     }
 
@@ -162,5 +164,19 @@ class TortoiseBlankHostTest {
         host.batch(inputs).records.forEach { record ->
             assertTrue(record.normalized.isFinite())
         }
+    }
+
+    /** 边界：极微阈值 1e-9 等号不小于阈值，不滤零，原样保留。 */
+    @Test
+    fun `极微阈值等号不滤零`() {
+        val record = host.classify(host.tinyLimit(), BlankKind.EXTREME_TINY)
+        assertEquals(host.tinyLimit(), record.normalized, 1e-12)
+    }
+
+    /** 边界：极巨阈值 1e15 等号不超过阈值，不钳限，原样保留。 */
+    @Test
+    fun `极巨阈值等号不钳限`() {
+        val record = host.classify(host.hugeLimit(), BlankKind.EXTREME_HUGE)
+        assertEquals(host.hugeLimit(), record.normalized, 1e-9)
     }
 }

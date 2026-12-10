@@ -97,7 +97,7 @@ data class BlankSummary(
     val note: String
 )
 
-/** 类别阈值口径：逐类写明判定边界，供验收回源核对，不参与运行时判定。 */
+/** 类别阈值口径：逐类写明判定边界，供验收回源核对，不参与运行时判定。预留，尚未接线：当前主源与测试均未调用 describes。 */
 object KindThreshold {
 
     /** 六类异常加正常对照，各类配一句边界说明。 */

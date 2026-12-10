@@ -189,4 +189,35 @@ class ShelfapronHostTest {
         val emptySnap = ShelfapronStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：裙板高等于下限 0 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `height equal lower bound clamps neither`() {
+        val h = ShelfapronHost()
+        h.dispatch(ShelfapronEvent.SetHeight(0f))
+        assertEquals(0f, h.state.spec.apronHeightMm, 1e-4f)
+        assertEquals(ShelfapronMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：离地隙等于上限 100mm 不钳制，不计 clamped。
+    @Test
+    fun `clearance equal upper bound clamps neither`() {
+        val h = ShelfapronHost()
+        h.dispatch(ShelfapronEvent.SetHeight(120f))
+        h.dispatch(ShelfapronEvent.SetClearance(100f))
+        assertEquals(100f, h.state.spec.floorClearanceMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    @Test
+    fun `remaining stub on height event does not increment count again`() {
+        val h = ShelfapronHost()
+        h.dispatch(ShelfapronEvent.SetHeight(120f))
+        h.dispatch(ShelfapronEvent.SetClearance(10f))
+        assertEquals(1, h.stats.toeStubCount)
+        h.dispatch(ShelfapronEvent.SetHeight(150f))
+        assertEquals(1, h.stats.toeStubCount)
+        assertTrue(h.state.toeStub)
+    }
 }

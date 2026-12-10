@@ -100,6 +100,16 @@ class ShelfechinusHostTest {
     }
 
     @Test
+    fun `bulge event keeps cracked mark without double count`() {
+        val h = ShelfechinusHost()
+        h.dispatch(ShelfechinusEvent.SetPetals(25))
+        assertTrue(h.state.cracked)
+        h.dispatch(ShelfechinusEvent.SetBulge(0.775f))
+        assertTrue(h.state.cracked)
+        assertEquals(1, h.stats.crackedCount)
+    }
+
+    @Test
     fun `twenty four petals do not crack`() {
         val h = ShelfechinusHost()
         h.dispatch(ShelfechinusEvent.SetPetals(24))
@@ -177,9 +187,30 @@ class ShelfechinusHostTest {
         h.dispatch(ShelfechinusEvent.SetBulge(0.775f))
         val snap = h.stats.snapshot()
         assertEquals(3, snap["eventTotal"])
+        // 旧 was 为旧主件行为，当前实现已修正：鼓凸分支只回读 cracked 标记、不重复累计开裂计数（主件 ShelfechinusHost.kt:185-190），crackedCount=1。
         assertEquals(1, snap["crackedCount"])
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = ShelfechinusStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：瓣数等于下限 4 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `petals equal lower bound clamps neither`() {
+        val h = ShelfechinusHost()
+        h.dispatch(ShelfechinusEvent.SetPetals(4))
+        assertEquals(4, h.state.spec.petalCount)
+        assertEquals(ShelfechinusMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：鼓凸比等于上限 1.5 不钳制，不计 clamped。
+    @Test
+    fun `bulge equal upper bound clamps neither`() {
+        val h = ShelfechinusHost()
+        h.dispatch(ShelfechinusEvent.SetPetals(24))
+        h.dispatch(ShelfechinusEvent.SetBulge(1.5f))
+        assertEquals(1.5f, h.state.spec.bulgeRatio, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
     }
 }

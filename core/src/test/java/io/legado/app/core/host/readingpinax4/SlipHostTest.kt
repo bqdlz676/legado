@@ -217,4 +217,47 @@ class SlipHostTest {
         assertEquals(0.18, host.score(), 1e-6)
         assertEquals(1800, host.snapshot()["scorePermille"])
     }
+
+    // 主路径：Cut 设定 + Insert 增量两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `readingpinax4 success count accumulates on accepted events`() {
+        val host = SlipHost()
+        host.dispatch(SlipEvent.Cut(18, 5))
+        host.dispatch(SlipEvent.Insert(6))
+        assertEquals(2, host.statsSnapshot()["successCount"])
+    }
+
+    // 边界：Cut 下限 0/0 落基线，score 0、permille 0，tight / spaced 均不置真。
+    @Test
+    fun `readingpinax4 cut zero zero stays at baseline`() {
+        val host = SlipHost()
+        host.dispatch(SlipEvent.Cut(0, 0))
+        assertEquals(0, host.state().slips)
+        assertEquals(0, host.state().gap)
+        assertFalse(host.state().tight)
+        assertFalse(host.state().spaced)
+        assertEquals(0.0, host.score(), 1e-6)
+        assertEquals(0, host.snapshot()["scorePermille"])
+    }
+
+    @Test
+    fun `readingpinax4 spaced persists across second gap submit and counts once`() {
+        val host = SlipHost()
+        host.dispatch(SlipEvent.Cut(18, 9))
+        assertTrue(host.state().spaced)
+        host.dispatch(SlipEvent.Cut(18, 8))
+        assertTrue(host.state().spaced)
+        assertEquals(1, host.statsSnapshot()["spacedCount"])
+    }
+
+    @Test
+    fun `readingpinax4 spaced re-entry after fallback counts a second transition`() {
+        val host = SlipHost()
+        host.dispatch(SlipEvent.Cut(18, 9))
+        host.dispatch(SlipEvent.Cut(18, 3))
+        assertFalse(host.state().spaced)
+        host.dispatch(SlipEvent.Cut(18, 9))
+        assertTrue(host.state().spaced)
+        assertEquals(2, host.statsSnapshot()["spacedCount"])
+    }
 }

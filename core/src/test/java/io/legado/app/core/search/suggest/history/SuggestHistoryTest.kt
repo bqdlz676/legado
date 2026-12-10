@@ -66,7 +66,7 @@ class SuggestHistoryTest {
     @Test
     fun consolidate_skipsBlankEntries() {
         val merged = HistoryMerge.consolidate(listOf(entry("   ", 2, 100L), entry("", 1, 50L)))
-        assertTrue(merged.isEmpty())
+        assertEquals(0, merged.size)
     }
 
     @Test
@@ -136,7 +136,7 @@ class SuggestHistoryTest {
     @Test
     fun trim_capacityZeroKeepsNone() {
         val result = HistoryTrim.trim(listOf(entry("a", 1, 100L), entry("b", 1, 200L)), capacity = 0)
-        assertTrue(result.kept.isEmpty())
+        assertEquals(0, result.kept.size)
         assertEquals(2, result.evicted.size)
     }
 
@@ -144,6 +144,6 @@ class SuggestHistoryTest {
     fun trim_withinCapacityPassesThrough() {
         val result = HistoryTrim.trim(listOf(entry("a", 1, 100L)), capacity = 5)
         assertEquals(1, result.kept.size)
-        assertTrue(result.evicted.isEmpty())
+        assertEquals(0, result.evicted.size)
     }
 }

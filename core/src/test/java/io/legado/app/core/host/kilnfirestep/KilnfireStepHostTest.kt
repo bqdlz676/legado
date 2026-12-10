@@ -82,20 +82,20 @@ class KilnfireStepHostTest {
 
     @Test
     fun `样本序列为空归入 Empty`() {
-        val state = host.evaluate(defaultB, emptyList())
+        val state = host.evaluate(emptyList())
         assertTrue(state is KilnfireStepState.Empty)
     }
 
     @Test
     fun `样本含 NaN 回传 BAD_SAMPLE`() {
-        val state = host.evaluate(defaultB, listOf(100.0, Double.NaN))
+        val state = host.evaluate(listOf(100.0, Double.NaN))
         assertTrue(state is KilnfireStepState.Failed)
         assertEquals(KilnfireStepCode.BAD_SAMPLE, (state as KilnfireStepState.Failed).code)
     }
 
     @Test
     fun `批量落阶计数逐段对齐`() {
-        val state = host.evaluate(defaultB, listOf(100.0, 300.0, 1400.0))
+        val state = host.evaluate(listOf(100.0, 300.0, 1400.0))
         val stats = (state as KilnfireStepState.Ready).stats
         assertEquals(1, stats.countLow)
         assertEquals(1, stats.countMid)
@@ -106,14 +106,14 @@ class KilnfireStepHostTest {
 
     @Test
     fun `相邻阶段切换次数按序列计算`() {
-        val state = host.evaluate(defaultB, listOf(100.0, 300.0, 1400.0))
+        val state = host.evaluate(listOf(100.0, 300.0, 1400.0))
         val stats = (state as KilnfireStepState.Ready).stats
         assertEquals(2, stats.transitionCount)
     }
 
     @Test
     fun `样本极值取最低最高温`() {
-        val state = host.evaluate(defaultB, listOf(100.0, 900.0, 1400.0))
+        val state = host.evaluate(listOf(100.0, 900.0, 1400.0))
         val stats = (state as KilnfireStepState.Ready).stats
         assertEquals(100.0, stats.minTemp, 1e-9)
         assertEquals(1400.0, stats.maxTemp, 1e-9)
@@ -122,8 +122,8 @@ class KilnfireStepHostTest {
     @Test
     fun `同一序列两次归并快照同值幂等`() {
         val samples = listOf(100.0, 500.0, 1100.0)
-        val first = host.evaluate(defaultB, samples)
-        val second = host.evaluate(defaultB, samples)
+        val first = host.evaluate(samples)
+        val second = host.evaluate(samples)
         assertEquals((first as KilnfireStepState.Ready).stats, (second as KilnfireStepState.Ready).stats)
     }
 
@@ -140,5 +140,34 @@ class KilnfireStepHostTest {
         val spec = host.defaultSpec()
         assertEquals(4, spec.boundaries.size)
         assertEquals(KilnfireStage.COOLING.label, KilnfireStage.at(4).label)
+    }
+
+    @Test
+    fun `empty boundary list falls into Empty`() {
+        val state = host.evaluate(KilnfireStepSpec(emptyList()), listOf(500.0))
+        assertTrue(state is KilnfireStepState.Empty)
+    }
+
+    @Test
+    fun `infinite sample rejected as bad sample`() {
+        val state = host.evaluate(listOf(100.0, Double.POSITIVE_INFINITY))
+        assertTrue(state is KilnfireStepState.Failed)
+        assertEquals(KilnfireStepCode.BAD_SAMPLE, (state as KilnfireStepState.Failed).code)
+    }
+
+    @Test
+    fun `stage at lookup and out of range fallback`() {
+        assertEquals(KilnfireStage.HIGH, KilnfireStage.at(2))
+        assertEquals(KilnfireStage.COOLING, KilnfireStage.at(99))
+    }
+
+    @Test
+    fun `stats direction out of range and share`() {
+        val state = host.evaluate(listOf(100.0, 1400.0))
+        val stats = (state as KilnfireStepState.Ready).stats
+        assertEquals("升温", stats.directionLabel)
+        assertEquals(2, stats.outOfRangeCount)
+        assertEquals(50.0, stats.shareLow, 1e-9)
+        assertEquals(1, stats.runCount - stats.transitionCount)
     }
 }

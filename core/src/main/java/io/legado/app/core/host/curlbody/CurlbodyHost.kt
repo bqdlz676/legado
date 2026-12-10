@@ -6,7 +6,7 @@ package io.legado.app.core.host.curlbody
  * 判定口径：身长、卷数 ≥0 合法，负值落 Failed；身长为零落 Empty，卷数为零落 Empty（除零先判）；
  * 每卷周长 = 身长 / 卷数（整数商）；周长为零说明卷数多于身长，落 Degraded；
  * 末段余量 = 身长 - 周长 * 卷数；半卷长 = 周长 / 2；余量 >0 且 < 半卷长判需加卷，落 Degraded；
- * 其余落 Ready。除法前先判卷数为零；乘法走 Long 中间量防整型溢出；nowMs 仅入参透传。
+ * 其余落 Ready。除法前先判卷数为零；周长×卷数受整数商约束不超身长，不另加宽；nowMs 仅入参透传。
  */
 class CurlbodyHost {
 
@@ -46,8 +46,6 @@ class CurlbodyHost {
     var stats: CurlbodyStats = CurlbodyStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: BodyEvent): BodyResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -84,7 +82,6 @@ class CurlbodyHost {
                 totalWound = 0,
                 needExtra = false,
             )
-            configured = true
             stage = BodyStage.Empty
             return state
         }
@@ -106,7 +103,6 @@ class CurlbodyHost {
                 totalWound = 0,
                 needExtra = false,
             )
-            configured = true
             stage = BodyStage.Empty
             return state
         }
@@ -129,7 +125,6 @@ class CurlbodyHost {
                 totalWound = 0,
                 needExtra = false,
             )
-            configured = true
             stage = BodyStage.Degraded
             return state
         }
@@ -158,7 +153,6 @@ class CurlbodyHost {
                 totalWound = totalWound,
                 needExtra = true,
             )
-            configured = true
             stage = BodyStage.Degraded
             return state
         }
@@ -179,7 +173,6 @@ class CurlbodyHost {
             totalWound = totalWound,
             needExtra = false,
         )
-        configured = true
         stage = BodyStage.Ready
         return state
     }
@@ -198,7 +191,6 @@ class CurlbodyHost {
             totalWound = 0,
             needExtra = false,
         )
-        configured = false
         stage = BodyStage.Empty
         reasonCode = 0
         lastMark = BodyMark.READY

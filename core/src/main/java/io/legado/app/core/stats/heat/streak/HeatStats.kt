@@ -24,6 +24,8 @@ data class HeatStats(
 
         /** 空集兜底回执：总量 / 天数 / 均值 / 峰值全部归零，峰值日为 null。 */
         val EMPTY: HeatStats = HeatStats(0L, 0, 0.0, null, 0L)
+    }
+}
 
 /**
  * 汇总纯函数件：总读数、有读日数、日均、峰值日。
@@ -62,30 +64,14 @@ object HeatStatsAggregator {
                     peakDay = day
                 }
             }
-            if (byDay.isEmpty()) return EMPTY
-
-            var total = 0L
-            var active = 0
-            var peakDay: DayKey? = null
-            var peak = 0L
-            for ((day, seconds) in byDay) {
-                total += seconds
-                if (seconds > 0L) {
-                    active += 1
-                    if (peakDay == null || seconds > peak) {
-                        peak = seconds
-                        peakDay = day
-                    }
-                }
-            }
-            val average = if (active == 0) 0.0 else total.toDouble() / active
-            return HeatStats(
-                totalSeconds = total,
-                activeDays = active,
-                dailyAverage = average,
-                peakDay = peakDay,
-                peakSeconds = peak,
-            )
         }
+        val average = if (active == 0) 0.0 else total.toDouble() / active
+        return HeatStats(
+            totalSeconds = total,
+            activeDays = active,
+            dailyAverage = average,
+            peakDay = peakDay,
+            peakSeconds = peak,
+        )
     }
 }

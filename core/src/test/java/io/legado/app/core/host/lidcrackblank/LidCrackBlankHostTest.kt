@@ -1,6 +1,7 @@
 package io.legado.app.core.host.lidcrackblank
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -139,5 +140,61 @@ class LidCrackBlankHostTest {
     fun `越界类别码查询返回零`() {
         val stats = LidCrackBlankStats()
         assertEquals(0, stats.countOf(99))
+    }
+
+    @Test
+    fun `未知类别码分派回空盒身`() {
+        assertEquals(BLANK_EMPTY_BODY, host.resolve(99).kind)
+    }
+
+    @Test
+    fun `工艺档内尺寸归类为清洁哨兵`() {
+        assertEquals(BLANK_CLEAN, host.kindOf(100.0, 50.0, 100.0))
+    }
+
+    @Test
+    fun `越界类别说明文案为空串`() {
+        assertEquals("", host.describe(99))
+    }
+
+    @Test
+    fun `清洁哨兵不属于六类兜底`() {
+        assertFalse(host.isFallback(BLANK_CLEAN))
+        assertTrue(host.isFallback(BLANK_TOO_HUGE))
+    }
+
+    @Test
+    fun `空账类别占比回零`() {
+        val stats = LidCrackBlankStats()
+        assertEquals(0.0, stats.ratioOf(BLANK_ZERO_DIAMETER), 1e-12)
+    }
+
+    @Test
+    fun `未命中类别列入零档列表`() {
+        val stats = LidCrackBlankStats()
+        stats.record(host.zeroDiameter())
+        assertTrue(stats.zeroKinds().contains(BLANK_ALL_NAN))
+        assertFalse(stats.zeroKinds().contains(BLANK_ZERO_DIAMETER))
+    }
+
+    @Test
+    fun `sanitize all zero body and negative depth branches`() {
+        assertEquals(BLANK_EMPTY_BODY, host.kindOf(0.0, 0.0, 0.0))
+        assertEquals(BLANK_NEG_DEPTH, host.kindOf(100.0, -1.0, 100.0))
+    }
+
+    @Test
+    fun `stats ratio and ratios sum`() {
+        val stats = LidCrackBlankStats()
+        host.allFallbacks().forEach { stats.record(it) }
+        assertEquals(1.0 / 6.0, stats.ratioOf(BLANK_ZERO_DIAMETER), 1e-12)
+        assertEquals(1.0, stats.ratiosSum(), 1e-12)
+    }
+
+    @Test
+    fun `default dimensions triple for kind`() {
+        val triple = host.defaultDimensions(BLANK_ZERO_DIAMETER)
+        assertEquals(0.0, triple.first, 1e-12)
+        assertEquals(REFERENCE_MIN_MM, triple.second, 1e-12)
     }
 }

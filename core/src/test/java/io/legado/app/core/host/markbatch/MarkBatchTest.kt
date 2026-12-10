@@ -33,7 +33,8 @@ class MarkBatchTest {
         val dup = item(chapter = 0, start = 10, end = 20, note = "覆盖注")
         h.load(listOf(seed()[0], dup, seed()[1], seed()[2]))
         assertEquals(3, h.size())
-        assertEquals("注一", h.all()[0].note)
+        // 去重保留先到者（MarkBatchHost.kt L37-39）：dup 在装载序首位，同键先到，批注保留「覆盖注」。
+        assertEquals("覆盖注", h.all()[0].note)
         assertEquals(10, h.all()[0].start)
         assertEquals(30, h.all()[1].start)
         assertEquals(5, h.all()[2].start)
@@ -195,5 +196,36 @@ class MarkBatchTest {
         assertEquals(6, snap.selected)
         assertEquals(3, snap.deleted)
         assertEquals(3, snap.retagged)
+    }
+
+    @Test
+    fun `second load clears previous selection`() {
+        val h = host()
+        h.load(seed())
+        h.toggle(keyOf(h.all()[0]))
+        h.load(seed())
+        assertTrue(h.selected().isEmpty())
+    }
+
+    @Test
+    fun `empty load yields empty export`() {
+        val h = host()
+        h.load(emptyList())
+        assertEquals(0, h.size())
+        assertTrue(h.exportLines().isEmpty())
+    }
+
+    @Test
+    fun `repeated select all adds nothing`() {
+        val h = host()
+        h.load(seed())
+        assertEquals(3, h.selectAll())
+        assertEquals(0, h.selectAll())
+    }
+
+    @Test
+    fun `empty stats is merge identity`() {
+        val b = MarkBatchStats(1, 2, 3, 4)
+        assertEquals(b, MarkBatchStats.Empty.merge(b))
     }
 }

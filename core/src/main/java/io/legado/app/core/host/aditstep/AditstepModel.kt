@@ -20,11 +20,13 @@ enum class MineStep(
 
     /**
      * 是否为边界深度：深度恰等于本阶上界时为真，供注记标注"抵界"。
+     * 为什么单独判定：抵界条目需在注记里提示"已抵上限"，与阶内中段区别留痕。
      */
     fun isAtUpperBound(depth: Double): Boolean = depth == upperBound
 
     /**
      * 本阶是否浅于另一阶：按阶序比较，阶序小者更浅。
+     * 为什么用阶序而非深度：阶别先于具体深度确定，跨阶深浅以阶序为准，避免同阶内深度差干扰。
      */
     fun shallowerThan(other: MineStep): Boolean = order < other.order
 }
@@ -40,13 +42,17 @@ data class StepResult(
     val errorCode: Int, // 0 成功；2001 深度非有限；2002 深度为负
     val message: String // 人读说明，供注记与排查
 ) {
-    /** 是否为有效落阶：错误码为 0 才算通过 */
+    /**
+     * 是否为有效落阶：错误码为 0 才算通过。
+     * 为什么以错误码为准：兜底阶别可能与正常阶同名，单凭 step 字段无法区分合法与残误条目。
+     */
     val isOk: Boolean
         get() = errorCode == 0
 }
 
 /**
  * 分阶聚合统计口径：五阶各自计数，另记抵界条数、深度极值、抵界率与残缺率。
+ * 为什么成只读快照：统计只作注记展示，判定不反查统计字段，避免计数结果回写落阶口径。
  */
 data class StepStats(
     val total: Int, // 传入落阶条目总数
@@ -67,6 +73,7 @@ data class StepStats(
 
 /**
  * 两阶对照口径：深浅次序、深度差与对照结论。
+ * 为什么把结论与原始阶别一并带出：注记层直接渲染即可，不必回头重算对照。
  */
 data class StepComparison(
     val leftStep: MineStep, // 左条所属阶

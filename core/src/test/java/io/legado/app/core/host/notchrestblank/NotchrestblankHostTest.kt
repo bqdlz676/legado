@@ -1,6 +1,8 @@
 package io.legado.app.core.host.notchrestblank
 
+import io.legado.app.core.host.notchrestblank.NotchrestblankCalc
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -177,5 +179,40 @@ class NotchrestblankHostTest {
         stats.record(host.resolve(-1.0, 60.0, 5))
         stats.record(host.resolve(300.0, 60.0, 5))
         assertEquals(0.5, stats.fallbackRate(), 1e-9)
+    }
+
+    @Test
+    fun `count over max and height bounds classify`() {
+        assertEquals(NotchrestblankCode.HUGE, host.resolve(300.0, 60.0, 40).code)
+        assertEquals(NotchrestblankCode.HUGE, host.resolve(300.0, 400.0, 5).code)
+        assertEquals(NotchrestblankCode.TINY, host.resolve(300.0, 5.0, 5).code)
+    }
+
+    @Test
+    fun `distinct fallback codes and empty report`() {
+        val results = listOf(host.resolve(-1.0, 60.0, 5), host.resolve(300.0, 60.0, 5), host.resolve(300.0, 60.0, 5))
+        assertEquals(1, host.distinctFallbackCodes(results).size)
+        val empty = NotchrestblankStats().summarize()
+        assertEquals(0, empty.total)
+        assertEquals(0.0, empty.normalRate, 1e-9)
+        assertEquals(0.0, NotchrestblankStats().fallbackRate(), 1e-9)
+    }
+
+    @Test
+    fun `count of code and has code`() {
+        val stats = NotchrestblankStats()
+        stats.record(host.resolve(-1.0, 60.0, 5))
+        assertEquals(1, stats.countOfCode(NotchrestblankCode.NEG_LENGTH))
+        assertTrue(stats.hasCode(NotchrestblankCode.NEG_LENGTH))
+        assertFalse(stats.hasCode(NotchrestblankCode.TINY))
+    }
+
+    @Test
+    fun `resolve all preserves length and code table`() {
+        val items = listOf(Triple(300.0, 60.0, 5), Triple(5.0, 60.0, 5))
+        assertEquals(2, host.resolveAll(items).size)
+        assertEquals(6, NotchrestblankCalc.fallbackCodeCount())
+        assertEquals("未分类兜底", NotchrestblankCalc.labelOf(999))
+        assertTrue(host.isSafeResult(host.resolve(300.0, 60.0, 5)))
     }
 }

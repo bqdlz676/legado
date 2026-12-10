@@ -82,6 +82,16 @@ class BambooWeaveStepHostTest {
     }
 
     @Test
+    fun `恰在上限三十厘米判合法归上提手`() {
+        // 量程口径为 (0, 30]：checkHeight `v <= 0 || v > 30` 才越界，上限 30.0 闭合放行。
+        // 手算：30.0 不大于 30.0，checkHeight=STEP_OK；stageOf 中 30.0 不小于任一 B1–B4，
+        // 末段 else 落 ADD_HANDLE。
+        val r = host.classify(StepBoundary.HEIGHT_MAX)
+        assertEquals(STEP_OK, r.code)
+        assertEquals(WeaveStage.ADD_HANDLE, r.stage)
+    }
+
+    @Test
     fun `重复落阶幂等一致`() {
         assertEquals(host.classify(12.0), host.classify(12.0))
     }

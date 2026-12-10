@@ -158,4 +158,63 @@ class BeamDropStepHostTest {
         assertEquals(2, stats.boundaryHits)
         assertEquals(1, stats.stageTally[BeamDropStage.DIVIDE])
     }
+
+    // 工序清单：每工序三条、两条必做；越界工序空清单。
+    @Test
+    fun checklistItemsPerStage() {
+        val zero = host.checklist(BeamDropStage.ZERO)
+        assertEquals(3, zero.size)
+        assertEquals(2, zero.count { it.required })
+        assertTrue(host.checklist(9).isEmpty())
+    }
+
+    // 工序推进：下一序号顺次落位，复校收束归 0，越界归 -1。
+    @Test
+    fun nextOfStageSequence() {
+        assertEquals(BeamDropStage.PIVOT, host.nextOf(BeamDropStage.ZERO))
+        assertEquals(0, host.nextOf(BeamDropStage.RECAL))
+        assertEquals(-1, host.nextOf(9))
+    }
+
+    // 边界表四档导出，区间归属与 tierOf 一致。
+    @Test
+    fun boundaryTableFourTiers() {
+        val table = host.boundaryTable()
+        assertEquals(4, table.size)
+        assertEquals(BeamDropTier.TINY, table[0].tierCode)
+        assertEquals(BeamDropTier.LARGE, table[3].tierCode)
+    }
+
+    // 复校偏差：双项在内通过；NaN 与超半星判不通过。
+    @Test
+    fun deviationCheckPassAndFail() {
+        assertTrue(host.deviationCheck(0.3, 0.8).passed)
+        assertFalse(host.deviationCheck(Double.NaN, 0.8).passed)
+        assertFalse(host.deviationCheck(0.6, 0.8).passed)
+    }
+
+    // 统计：必做项展开、临界占比、通过数、工序名与完成度折算。
+    @Test
+    fun statsRequiredItemsRateAndCompletion() {
+        val models = host.resolveAll(
+            listOf(
+                BeamDropStage.ZERO to 0.01,
+                BeamDropStage.DIVIDE to 0.2,
+                BeamDropStage.PAN to 0.5
+            )
+        )
+        val stats = BeamDropStepStats().summarize(models)
+        assertEquals(6, stats.requiredItems)
+        assertEquals(2.0 / 3.0, BeamDropStepStats().boundaryHitRate(stats), 1e-9)
+        val devs = listOf(
+            host.deviationCheck(0.3, 0.8),
+            host.deviationCheck(0.2, 0.6),
+            host.deviationCheck(0.6, 0.8)
+        )
+        assertEquals(2, BeamDropStepStats().tallyDeviations(devs))
+        assertEquals("校零", BeamDropStepStats().stageNameOf(BeamDropStage.ZERO))
+        assertEquals("未知工序", BeamDropStepStats().stageNameOf(9))
+        assertEquals(2.0 / 3.0, BeamDropStepStats().completion(6, 4), 1e-9)
+        assertEquals(0.0, BeamDropStepStats().completion(0, 0), 1e-9)
+    }
 }

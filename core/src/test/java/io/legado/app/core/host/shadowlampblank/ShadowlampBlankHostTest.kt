@@ -142,4 +142,21 @@ class ShadowlampBlankHostTest {
         assertTrue(outs.all { it.fallbackApplied })
         assertEquals(6, outs.size)
     }
+
+    // 主路径：正常入参四维审计全亮灯；眼距脏值时 eyePresent 回落 false。
+    @Test
+    fun `audit lights all present on clean input`() {
+        val clean = host.audit(BlankInput(24.0, 16.0, 6.0, 3, 30.0))
+        assertTrue(clean.allPresent)
+        val dirty = host.audit(BlankInput(24.0, 16.0, Double.NaN, 3, 30.0))
+        assertFalse(dirty.eyePresent)
+    }
+
+    // 边界：高度等于极微下限 1e-6 不算极微，按正常入参通过。
+    @Test
+    fun `tiny floor equal threshold passes as normal`() {
+        val out = host.resolve(BlankInput(1.0e-6, 16.0, 6.0, 3, 30.0))
+        assertEquals(BlankKind.NORMAL, out.kind)
+        assertTrue(out.isNormal)
+    }
 }

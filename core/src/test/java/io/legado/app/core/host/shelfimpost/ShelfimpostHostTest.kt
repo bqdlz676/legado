@@ -29,6 +29,15 @@ class ShelfimpostHostTest {
     }
 
     @Test
+    fun `width only without height does not mark undercut`() {
+        val h = ShelfimpostHost()
+        h.dispatch(ShelfimpostEvent.SetWidth(260f))
+        // 矢高未设：height=0 虽小于 8，但 heightKnown 未置真，宽度事件不置亏卷快照位。
+        assertFalse(h.state.undercut)
+        assertEquals(0, h.stats.undercutCount)
+    }
+
+    @Test
     fun `standard width and height compute support without undercut`() {
         val h = ShelfimpostHost()
         h.dispatch(ShelfimpostEvent.SetWidth(260f))
@@ -210,5 +219,24 @@ class ShelfimpostHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = ShelfimpostStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：拱脚宽度等于下限 20mm 不钳制，回读宽度与 clamped 计数，不臆断亏卷标记方向。
+    @Test
+    fun `width equal lower bound clamps neither`() {
+        val h = ShelfimpostHost()
+        h.dispatch(ShelfimpostEvent.SetWidth(20f))
+        assertEquals(20f, h.state.spec.bearingWidthMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：拱矢高等于上限 240mm 不钳制，不计 clamped。
+    @Test
+    fun `height equal upper bound clamps neither`() {
+        val h = ShelfimpostHost()
+        h.dispatch(ShelfimpostEvent.SetWidth(260f))
+        h.dispatch(ShelfimpostEvent.SetHeight(240f))
+        assertEquals(240f, h.state.spec.riseHeightMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
     }
 }

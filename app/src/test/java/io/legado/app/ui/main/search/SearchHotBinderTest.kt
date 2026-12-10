@@ -115,7 +115,7 @@ class SearchHotBinderTest {
         binder.start()
         try {
             val before = withTimeout(5_000) { state.first { it.hotSource == SearchHotSource.USAGE } }
-            assertTrue("清空前热门行应来自真实日志档", before.hot.isNotEmpty())
+            assertTrue("清空前热门行应来自真实日志档", before.hot.size == 2)
 
             // 等价于 DAO deleteAll() 后两路 Room 流重发空快照。
             timeFlow.value = emptyList()
@@ -219,7 +219,7 @@ class SearchHotBinderTest {
         var restarted: SearchHotBinder? = null
         try {
             val before = withTimeout(5_000) { state.first { it.hotSource == SearchHotSource.USAGE } }
-            assertTrue("关闭前两路收集正常回填", before.history.isNotEmpty())
+            assertTrue("关闭前两路收集正常回填", before.history.size == 1)
 
             // 关闭浮层：定向取消两路收集（不取消注入的测试作用域本身）。
             binder.close()

@@ -90,8 +90,6 @@ class ReadingscholaHost {
     /** 是否已设讲席（判据⑥ Empty 口径）。 */
     private var lecternsKnown: Boolean = false
 
-    /** 是否已设轮次；未设前不触发嘈杂标记，避免空数据误报。 */
-    private var sweepsKnown: Boolean = false
 
     /** 当前嘈杂标记（快照回读）。 */
     private var noisy: Boolean = false
@@ -166,7 +164,6 @@ class ReadingscholaHost {
         if (!lecternsKnown) {
             return reject()
         }
-        sweepsKnown = true
 
         // 判据⑤：连续同轮同席幂等，早退不改状态。
         val idempotent = rawLecterns != null && rawSweeps != null && rawSweeps == r
@@ -206,7 +203,6 @@ class ReadingscholaHost {
         lecterns = LECTERN_MIN
         sweeps = SWEEP_MIN
         lecternsKnown = false
-        sweepsKnown = false
         noisy = false
         order = 0f
         rawLecterns = null

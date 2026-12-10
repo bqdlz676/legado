@@ -60,6 +60,36 @@ class RimBreakBlankHostTest {
     }
 
     @Test
+    fun `三尺寸上限闭端归正常`() {
+        // 口宽 120、深 60、帮高 30 为各上限闭端，不越上限，落正常。
+        val r = host.resolve(120.0, 60.0, 30.0)
+        assertEquals(FallbackKind.NORMAL, r.kind)
+        assertEquals(BLANK_OK, r.code)
+    }
+
+    @Test
+    fun `三尺寸下限闭端归正常`() {
+        // 口宽 10、深 5、帮高 2 为各下限闭端，不低于下限，落正常。
+        val r = host.resolve(10.0, 5.0, 2.0)
+        assertEquals(FallbackKind.NORMAL, r.kind)
+        assertEquals(BLANK_OK, r.code)
+    }
+
+    @Test
+    fun `紧邻口宽上界外判极巨`() {
+        // 120.01 > MOUTH_MAX=120.0，越出闭区间上限，归极巨。
+        val r = host.resolve(120.01, 20.0, 10.0)
+        assertEquals(FallbackKind.OVERSIZE, r.kind)
+    }
+
+    @Test
+    fun `紧邻口宽下界外判极微`() {
+        // 9.99 < MOUTH_MIN=10.0，越出闭区间下限，归极微。
+        val r = host.resolve(9.99, 20.0, 10.0)
+        assertEquals(FallbackKind.UNDERSIZE, r.kind)
+    }
+
+    @Test
     fun `六个具名兜底入口结果均非空`() {
         assertNotNull(host.resolveEmpty())
         assertNotNull(host.resolveZeroMouth())

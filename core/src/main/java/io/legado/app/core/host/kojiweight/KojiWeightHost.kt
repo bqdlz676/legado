@@ -170,14 +170,14 @@ class KojiWeightHost {
         }
     }
 
-    /** 无效记录判定：出品率 NaN 或陈酿天数为负；负值归一在测算侧兜底，计数在此单列。 */
+    /** 无效记录判定：出品率非有限（NaN / ±Inf）或陈酿天数为负；负值归一在测算侧兜底，计数在此单列。 */
     private fun isInvalid(record: BatchRecord): Boolean {
-        return record.yieldRate.isNaN() || record.agingDays < 0L
+        return !record.yieldRate.isFinite() || record.agingDays < 0L
     }
 
-    /** 出品率归一：NaN 置零，负值与超 1 值双向钳制到 [0,1]。 */
+    /** 出品率归一：NaN 或 ±Inf 置零，负值与超 1 值双向钳制到 [0,1]。 */
     private fun normalizeYield(yieldRate: Double): Double {
-        if (yieldRate.isNaN()) {
+        if (!yieldRate.isFinite()) {
             return 0.0
         }
         return yieldRate.coerceIn(0.0, 1.0)

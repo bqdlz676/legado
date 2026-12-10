@@ -111,9 +111,9 @@ class MillWeightHost {
     fun validate(plot: MillWeightPlot): Int {
         when {
             plot.id.isBlank() -> return MillWeightError.ERR_ID_EMPTY
-            !plot.areaMu.isFinite() -> return MillWeightError.ERR_AREA_NAN
+            !isFinite(plot.areaMu) -> return MillWeightError.ERR_AREA_NAN
             plot.areaMu < 0.0 -> return MillWeightError.ERR_AREA_NEG
-            !plot.yieldPerMu.isFinite() -> return MillWeightError.ERR_YIELD_NAN
+            !isFinite(plot.yieldPerMu) -> return MillWeightError.ERR_YIELD_NAN
             plot.yieldPerMu < 0.0 -> return MillWeightError.ERR_YIELD_NEG
             else -> return MillWeightError.OK
         }
@@ -180,4 +180,7 @@ class MillWeightHost {
         if (sum <= 0.0) return 0.5 to 0.5
         return areaWeight / sum to yieldWeight / sum
     }
+
+    /** 有限性判断：NaN 与正负无穷都视为不可用。 */
+    private fun isFinite(value: Double): Boolean = !value.isNaN() && !value.isInfinite()
 }

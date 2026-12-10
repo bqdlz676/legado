@@ -4,6 +4,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 目录展开偏好持久化生命周期契约单测（源码回证）：偏好越过目录 ViewModel 存活并同步更新在读阅读器。
+ */
 class TocExpansionPersistenceLifecycleTest {
 
     @Test

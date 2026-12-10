@@ -92,7 +92,7 @@ class ReplayTerrainTest {
     @Test
     fun `Flat 兜底全部高度 0_0 且降级标志可见`() {
         val director = ReplayDirector(campaign(listOf(piece("p1", "a", 35.0, 112.0))))
-        assertTrue(director.terrainDegraded)
+        assertEquals(true, director.terrainDegraded)
         director.visuals().forEach {
             assertEquals(0.0, it.groundHeight, 1e-9)
             assertTrue(it.groundHeight.isFinite())
@@ -105,12 +105,12 @@ class ReplayTerrainTest {
     @Test
     fun `注入 Flat 实例与默认构造均判为降级`() {
         val flat = ReplayDirector(campaign(listOf(piece("p1", "a", 35.0, 112.0))))
-        assertTrue(flat.terrainDegraded)
+        assertEquals(true, flat.terrainDegraded)
         val explicit = ReplayDirector(
             campaign(listOf(piece("p2", "a", 35.0, 112.0))),
             elevation = TerrainElevation.Flat,
         )
-        assertTrue(explicit.terrainDegraded)
+        assertEquals(true, explicit.terrainDegraded)
     }
 
     // ── 越界钳制 / 非法坐标 ──
@@ -127,8 +127,10 @@ class ReplayTerrainTest {
             elevation = dem,
         )
         val visuals = director.visuals().associate { it.piece.id to it.groundHeight }
-        assertEquals(0.0, visuals["nw"]!!, 1e-9)
-        assertEquals(63.0, visuals["se"]!!, 1e-9)
+        val nw = requireNotNull(visuals["nw"])
+        val se = requireNotNull(visuals["se"])
+        assertEquals(0.0, nw, 1e-9)
+        assertEquals(63.0, se, 1e-9)
         assertTrue(visuals.values.all { it.isFinite() })
     }
 
@@ -173,7 +175,7 @@ class ReplayTerrainTest {
     fun `多边形顶点不足 3 个采样返回空序列`() {
         val sector = ReplayFrontSector("f2", "残部", SideRole.OWN,
             listOf(LatLng(35.0, 112.0), LatLng(35.1, 112.1)))
-        assertTrue(sector.sampleSurface(twoByTwo()).isEmpty())
+        assertEquals(emptyList<GroundPoint>(), sector.sampleSurface(twoByTwo()))
     }
 
     @Test
@@ -219,7 +221,7 @@ class ReplayTerrainTest {
             campaign(listOf(piece("p1", "a", 35.0, 112.0))),
             elevation = degraded,
         )
-        assertTrue(director.terrainDegraded)
+        assertEquals(true, director.terrainDegraded)
         assertEquals(0.0, director.visuals().first().groundHeight, 1e-9)
     }
 }

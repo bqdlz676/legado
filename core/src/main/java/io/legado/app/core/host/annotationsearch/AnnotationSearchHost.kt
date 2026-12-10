@@ -42,7 +42,10 @@ class AnnotationSearchHost {
     private var hasNormalized: Boolean = false
     private val recorder = AnnotationSearchStatsRecorder()
 
-    /** 投递一个检索事件，返回迁移回执。 */
+    /**
+     * 投递一个检索事件，返回迁移回执。
+     * 迁移只经事件入口收口，回执统一带回新态与拦截原因，便于接线侧判读。
+     */
     fun accept(event: AnnotationSearchEvent): AnnotationSearchResult {
         recorder.recordEvent()
         return when (event) {
@@ -53,13 +56,22 @@ class AnnotationSearchHost {
         }
     }
 
-    /** 当前累计统计只读快照。 */
+    /**
+     * 当前累计统计只读快照。
+     * 统计只读外露，避免观测口径被接线侧改写。
+     */
     fun stats(): AnnotationSearchStats = recorder.snapshot()
 
-    /** 当前检索只读快照。 */
+    /**
+     * 当前检索只读快照。
+     * 快照每次现取不可变，防止内部列表被外部引用后旁路修改。
+     */
     fun state(): AnnoSearchState = AnnoSearchState(field, keyword, results, results.size)
 
-    /** 当前宿主显式状态。 */
+    /**
+     * 当前宿主显式状态。
+     * 四态显式外露供接线侧判定，不在 Host 内部隐式流转。
+     */
     fun stage(): AnnotationSearchStage = refreshStage()
 
     private fun onDataReady(rows: List<AnnoRow>): AnnotationSearchResult {

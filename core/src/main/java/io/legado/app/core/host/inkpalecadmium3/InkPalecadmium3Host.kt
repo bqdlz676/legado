@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkpalecadmium3
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkpalecadmium3.Inkpalecadmium3Event
 import io.legado.app.core.host.inkpalecadmium3.Inkpalecadmium3Mark
 import io.legado.app.core.host.inkpalecadmium3.Inkpalecadmium3Stage
@@ -133,18 +135,13 @@ class InkPalecadmium3Host {
         chargeKnown = true
 
         recomputeLemon()
-        // 浮粉由镉比决定：镉比未设前不回读，避免首字段刚设置、第二字段仍是默认值时误判。
+        // 浮粉由镉比决定：装料事件只回读快照标记，不重复累计浮粉计数，避免同态双计。
         powdery = cadmiumKnown && cadmium < POWDERY_BELOW
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = Inkpalecadmium3Mark.CLAMPED
-            }
-            powdery -> {
-                degraded = true
-                stats = stats.copy(powderyCount = stats.powderyCount + 1)
-                lastMark = Inkpalecadmium3Mark.POWDERY
             }
             else -> lastMark = Inkpalecadmium3Mark.PLAIN
         }
@@ -203,7 +200,7 @@ class InkPalecadmium3Host {
         val chargePart = charge.toFloat() / CHARGE_BASE * CHARGE_WEIGHT
         val cadPart = cadmium * CAD_WEIGHT
         val rawLemon = chargePart + cadPart
-        lemon = minOf(LEMON_MAX, rawLemon.coerceIn(LEMON_MIN, LEMON_MAX))
+        lemon = min(LEMON_MAX, rawLemon.coerceIn(LEMON_MIN, LEMON_MAX))
     }
 
     private fun onReset(): Palecadmium3State {

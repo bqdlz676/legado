@@ -5,6 +5,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 规则订阅追加排序的契约守卫（DAO + Activity 源码静态闸门）。
+ *
+ * 守的边界：新订阅排在当前最高 customOrder 之后——库内取 MAX(customOrder)、空表回 0，应用层 +1；
+ * 不靠 limit 截断取序，避免并列或删除后序号冲突。
+ */
 class RuleSubOrderContractTest {
 
     @Test

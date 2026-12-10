@@ -8,6 +8,13 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * 朗读段落队列切块与预下载单测（纯 JVM）。
+ *
+ * 覆盖：混排保留条目顺序与规范偏移、句尾优先切块并留一展示项、不拆代理对、
+ * 图片/纯标点不留未读尾、预下载计数与标题混排播放顺序、第十项全块不下第十一项、
+ * 短章预下载与播放一致、相邻导航跳块并起完整展示项、零上限与不可读章结果为空。
+ */
 class ParagraphSpeechQueueTest {
     private fun text(id: String, text: String, position: Int) = ParagraphItem(
         id = id, text = text, chapterPosition = position,
@@ -124,13 +131,13 @@ class ParagraphSpeechQueueTest {
         )
         val queue = ParagraphSpeechQueue.build(items, 4)
         val middleOfSecond = queue.indexOfFirst { it.item.id == "second" } + 2
-        val previous = ParagraphSpeechQueue.adjacentItemStart(queue, middleOfSecond, next = false)
-        val next = ParagraphSpeechQueue.adjacentItemStart(queue, middleOfSecond, next = true)
+        val previous = requireNotNull(ParagraphSpeechQueue.adjacentItemStart(queue, middleOfSecond, next = false))
+        val next = requireNotNull(ParagraphSpeechQueue.adjacentItemStart(queue, middleOfSecond, next = true))
 
         assertEquals(0, previous)
-        assertEquals("first", queue[previous!!].item.id)
+        assertEquals("first", queue[previous].item.id)
         assertEquals(0, queue[previous].textStart)
-        assertEquals("third", queue[next!!].item.id)
+        assertEquals("third", queue[next].item.id)
         assertEquals(0, queue[next].textStart)
         assertNull(ParagraphSpeechQueue.adjacentItemStart(queue, 0, next = false))
         assertNull(ParagraphSpeechQueue.adjacentItemStart(queue, queue.lastIndex, next = true))
@@ -138,11 +145,11 @@ class ParagraphSpeechQueueTest {
 
     @Test
     fun prefetchZeroLimitAndNonReadableChaptersAreEmpty() {
-        assertTrue(ParagraphSpeechQueue.buildPrefetch(listOf(text("body", "正文", 0)), 4, 0).isEmpty())
-        assertTrue(ParagraphSpeechQueue.buildPrefetch(listOf(
+        assertEquals(emptyList<ParagraphSpeechItem>(), ParagraphSpeechQueue.buildPrefetch(listOf(text("body", "正文", 0)), 4, 0))
+        assertEquals(emptyList<ParagraphSpeechItem>(), ParagraphSpeechQueue.buildPrefetch(listOf(
             text("symbols", "。。。", 0),
             ParagraphItem("image", "", "image.png", chapterPosition = 4)
-        ), 4).isEmpty())
+        ), 4))
         assertNull(ParagraphSpeechQueue.adjacentItemStart(emptyList(), 0, next = true))
     }
 }

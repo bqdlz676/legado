@@ -178,4 +178,20 @@ class ResistfoldweightHostTest {
         val result = host.rank(batches, WeightScheme.BALANCED, 2)
         assertTrue(result.ranked.first().score > 0.0)
     }
+
+    @Test
+    fun `zero depth and indigo stay valid at lower bound`() {
+        val batches = listOf(DyeBatch("A", 0.0, 0.0))
+        val result = host.rank(batches, WeightScheme.BALANCED, 1)
+        assertEquals(1, result.ranked.size)
+        assertEquals(0, result.dropped)
+    }
+
+    @Test
+    fun `full depth and indigo stay valid at upper bound`() {
+        val batches = listOf(DyeBatch("A", 1.0, 1.0))
+        val result = host.rank(batches, WeightScheme.BALANCED, 1)
+        assertEquals(1, result.ranked.size)
+        assertEquals(0, result.dropped)
+    }
 }

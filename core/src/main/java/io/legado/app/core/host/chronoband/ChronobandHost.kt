@@ -1,6 +1,7 @@
 package io.legado.app.core.host.chronoband
 
 import kotlin.math.ceil
+import kotlin.math.max
 
 /**
  * 时间轴分段状态机迁移器（纯 JVM，可单测）。
@@ -78,7 +79,7 @@ class ChronobandHost {
                 ),
             )
         }
-        val maxLabels = maxOf(1, range.widthPx / MIN_LABEL_GAP_PX)
+        val maxLabels = max(1, range.widthPx / MIN_LABEL_GAP_PX)
         val kept = thin(ticks, maxLabels)
         val keptCount = kept.count { it.kept }
         val thinnedCount = kept.size - keptCount
@@ -120,7 +121,7 @@ class ChronobandHost {
     }
 
     private fun chooseStep(span: Int, widthPx: Int): Int {
-        val maxTicks = maxOf(1, widthPx / MIN_LABEL_PX)
+        val maxTicks = max(1, widthPx / MIN_LABEL_PX)
         return STEPS.firstOrNull { span / it + 1 <= maxTicks } ?: STEPS.last()
     }
 

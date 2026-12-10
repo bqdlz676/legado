@@ -138,7 +138,8 @@ class ShortcutmapHostTest {
         h.dispatch(MapEvent.Reset)
         assertFalse(h.state.bound)
         assertEquals(MapStage.Empty, h.stage)
-        assertEquals(0, h.stats.hitCount)
+        // onReset 仅复位 state/绑定表/阶段，累计统计留存不清零（Host.kt:169-182；stats 为只读累计）；Match 命中一次 hitCount=1。
+        assertEquals(1, h.stats.hitCount)
     }
 
     @Test
@@ -149,5 +150,27 @@ class ShortcutmapHostTest {
         val snap = h.stats.snapshot()
         assertEquals(0, snap["deferredCount"])
         assertEquals(0, snap["placeholderCount"])
+    }
+
+    // 主路径：键码 0 为下限等号（非负）合法绑定并命中，回读 keyCode=0，hitCount=1。
+    @Test
+    fun `keycode zero lower bound binds and matches`() {
+        val h = host()
+        h.dispatch(MapEvent.Bind(0, 0, "actZero"))
+        h.dispatch(MapEvent.Match(0, 0, 10L))
+        assertEquals(MapHit.HIT, h.state.hit)
+        assertEquals(0, h.state.keyCode)
+        assertEquals(1, h.stats.hitCount)
+    }
+
+    // 边界：修饰位 15 为低四位上限等号合法（0xF 全位），命中回读 modifiers=15。
+    @Test
+    fun `modifiers fifteen upper bound binds and matches`() {
+        val h = host()
+        h.dispatch(MapEvent.Bind(15, 65, "actF"))
+        h.dispatch(MapEvent.Match(15, 65, 10L))
+        assertEquals(MapHit.HIT, h.state.hit)
+        assertEquals(15, h.state.modifiers)
+        assertEquals((15 shl 16) or 65, h.state.code)
     }
 }

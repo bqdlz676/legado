@@ -161,4 +161,35 @@ class InkwellHostTest {
         val emptySnap = InkwellStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names spec field`() {
+        val h = InkwellHost()
+        h.dispatch(InkwellEvent.DataReady(WellSpec(Float.NaN, 10f)))
+        assertTrue(h.reason!!.contains("墨量规格"))
+    }
+
+    @Test
+    fun `failed reason names consume field`() {
+        val h = hostWithWell(5f, 10f)
+        h.dispatch(InkwellEvent.Consume(Float.POSITIVE_INFINITY))
+        assertTrue(h.reason!!.contains("消耗墨量"))
+    }
+
+    @Test
+    fun `failed reason names refill field`() {
+        val h = hostWithWell(2f, 10f)
+        h.dispatch(InkwellEvent.Refill(Float.POSITIVE_INFINITY))
+        assertTrue(h.reason!!.contains("补水量"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkwellHost()
+        h.dispatch(InkwellEvent.DataReady(WellSpec(Float.NaN, 10f)))
+        h.dispatch(InkwellEvent.Reset)
+        assertEquals(InkwellStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkwellMark.PLAIN, h.lastMark)
+    }
 }

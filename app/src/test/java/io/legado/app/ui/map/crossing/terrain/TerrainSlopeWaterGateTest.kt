@@ -5,6 +5,7 @@ import io.legado.app.ui.map.crossing.model.ArmyType
 import io.legado.app.ui.map.crossing.model.Cell
 import io.legado.app.ui.map.crossing.model.Geo
 import io.legado.app.ui.map.crossing.model.TerrainFocus
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -64,7 +65,7 @@ class TerrainSlopeWaterGateTest {
 
         assertTrue("岸线干格全邻域坡度仍计入水面邻格", map.slopeDeg(edge) > 0.0)
         // 水带边缘格即便湿/干邻格都 ≥2，岸线坡度 48.35° 仍超渡口坡度上限 12°；改动不得凭空造出渡口。
-        assertTrue("宽水带两侧不构成渡口", map.fordCells.isEmpty())
+        assertEquals("宽水带两侧不构成渡口", emptyList<Cell>(), map.fordCells)
     }
 
     @Test

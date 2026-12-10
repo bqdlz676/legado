@@ -1,7 +1,6 @@
 package io.legado.app.core.search
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -24,7 +23,7 @@ class SearchRecallRankerTest {
     ) = BookEntry(id = id, title = title, author = author, tags = tags, aliases = aliases)
 
     private fun matched(result: RecallResult): RecallResult.Matched {
-        assertTrue(result is RecallResult.Matched)
+        assertEquals(true, result is RecallResult.Matched)
         return result as RecallResult.Matched
     }
 
@@ -45,9 +44,10 @@ class SearchRecallRankerTest {
         val entry = entriesOf(result).single()
         assertEquals("a", entry.candidate.id)
         assertEquals(1.0f, entry.totalScore, 1e-6f)
-        assertEquals(1.0f, entry.dimensionScores[MatchField.TITLE]!!, 1e-6f)
+        val titleScore = requireNotNull(entry.dimensionScores[MatchField.TITLE]) { "标题维度得分" }
+        assertEquals(1.0f, titleScore, 1e-6f)
         assertEquals(setOf(MatchReason.EXACT_CONTAIN), entry.reasons)
-        assertFalse(entry.corrected)
+        assertEquals(false, entry.corrected)
     }
 
     @Test
@@ -66,7 +66,7 @@ class SearchRecallRankerTest {
         assertEquals("a", entry.candidate.id)
         assertEquals(0.7f, entry.totalScore, 1e-6f)
         assertEquals(MatchReason.PINYIN_INITIAL, entry.reasons.single())
-        assertFalse(entry.corrected)
+        assertEquals(false, entry.corrected)
     }
 
     @Test
@@ -76,7 +76,7 @@ class SearchRecallRankerTest {
         assertEquals("a", entry.candidate.id)
         assertEquals(0.6f, entry.totalScore, 1e-6f)
         assertEquals(MatchReason.GLYPH_CORRECTION, entry.reasons.single())
-        assertTrue(entry.corrected)
+        assertEquals(true, entry.corrected)
     }
 
     @Test
@@ -164,7 +164,7 @@ class SearchRecallRankerTest {
     @Test
     fun maxResultsZero_allMatchedDropped() {
         val result = matched(SearchRecallRanker.recall("红楼梦", fixture(), maxResults = 0))
-        assertTrue(result.entries.isEmpty())
+        assertEquals(0, result.entries.size)
         assertEquals(1, result.dropped.count { it.reason == DropReason.EXCEEDS_LIMIT })
         assertEquals(4, result.dropped.count { it.reason == DropReason.NO_MATCH })
     }
@@ -172,38 +172,38 @@ class SearchRecallRankerTest {
     @Test
     fun negativeMaxResults_unacceptable() {
         val result = SearchRecallRanker.recall("红楼梦", fixture(), maxResults = -1)
-        assertTrue(result is RecallResult.Unacceptable)
+        assertEquals(true, result is RecallResult.Unacceptable)
     }
 
     @Test
     fun emptyQuery_emptyQueryState() {
         val result = SearchRecallRanker.recall("", fixture())
-        assertTrue(result is RecallResult.EmptyQuery)
+        assertEquals(true, result is RecallResult.EmptyQuery)
     }
 
     @Test
     fun blankQuery_emptyQueryState() {
         val result = SearchRecallRanker.recall("   　 ", fixture())
-        assertTrue(result is RecallResult.EmptyQuery)
+        assertEquals(true, result is RecallResult.EmptyQuery)
     }
 
     @Test
     fun nullQuery_emptyQueryState() {
         val result = SearchRecallRanker.recall(null, fixture())
-        assertTrue(result is RecallResult.EmptyQuery)
+        assertEquals(true, result is RecallResult.EmptyQuery)
     }
 
     @Test
     fun emptyCandidates_emptyCandidatesState() {
         val result = SearchRecallRanker.recall("红楼梦", emptyList())
-        assertTrue(result is RecallResult.EmptyCandidates)
+        assertEquals(true, result is RecallResult.EmptyCandidates)
     }
 
     @Test
     fun overlongQuery_unacceptable() {
         val longQuery = "红".repeat(SearchRecallRanker.MAX_QUERY_LENGTH + 1)
         val result = SearchRecallRanker.recall(longQuery, fixture())
-        assertTrue(result is RecallResult.Unacceptable)
+        assertEquals(true, result is RecallResult.Unacceptable)
     }
 
     @Test
@@ -225,28 +225,28 @@ class SearchRecallRankerTest {
     @Test
     fun regexMetacharacters_treatedLiterally_noCrash() {
         val result = SearchRecallRanker.recall("红楼梦(.+)*", fixture())
-        assertTrue(result is RecallResult.Matched)
-        assertTrue(entriesOf(result).isEmpty())
+        assertEquals(true, result is RecallResult.Matched)
+        assertEquals(0, entriesOf(result).size)
     }
 
     @Test
     fun emoji_queryAndCandidate_noCrash() {
         val books = listOf(book("emo", "西游📖记", "吴承恩"))
         val result = SearchRecallRanker.recall("西游记📖", books)
-        assertTrue(result is RecallResult.Matched)
+        assertEquals(true, result is RecallResult.Matched)
     }
 
     @Test
     fun fullWidthDigits_normalize_noCrash() {
         val result = SearchRecallRanker.recall("１２３４５", fixture())
-        assertTrue(result is RecallResult.Matched)
-        assertTrue(entriesOf(result).isEmpty())
+        assertEquals(true, result is RecallResult.Matched)
+        assertEquals(0, entriesOf(result).size)
     }
 
     @Test
     fun noMatch_droppedNoMatch() {
         val result = matched(SearchRecallRanker.recall("不存在的孤本", fixture()))
-        assertTrue(result.entries.isEmpty())
+        assertEquals(0, result.entries.size)
         assertEquals(5, result.dropped.size)
         assertTrue(result.dropped.all { it.reason == DropReason.NO_MATCH })
     }
@@ -293,13 +293,13 @@ class SearchRecallRankerTest {
     @Test
     fun mixedPinyinHanzi_noCrash() {
         val result = SearchRecallRanker.recall("红hlm", fixture())
-        assertTrue(result is RecallResult.Matched)
+        assertEquals(true, result is RecallResult.Matched)
     }
 
     @Test
     fun correctedFlagFalseOnLiteralHit() {
         val result = SearchRecallRanker.recall("石头记", fixture())
-        assertFalse(entriesOf(result).single().corrected)
+        assertEquals(false, entriesOf(result).single().corrected)
     }
 
     @Test

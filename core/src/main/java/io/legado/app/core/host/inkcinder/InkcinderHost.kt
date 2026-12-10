@@ -87,9 +87,6 @@ class InkcinderHost {
     /** 是否已设烬粒（判据⑥ Empty 口径）。 */
     private var embersKnown: Boolean = false
 
-    /** 是否已设墨灰比；未设前默认 0 不触发散尽标记，避免空数据误报。 */
-    private var ashKnown: Boolean = false
-
     /** 当前散尽标记（快照回读）。 */
     private var exhausted: Boolean = false
 
@@ -168,8 +165,6 @@ class InkcinderHost {
             fail("墨灰比非有限值：$a")
             return state
         }
-        ashKnown = true
-
         // 判据⑤：连续同灰比同粒数幂等，早退不改状态。
         val idempotent = rawEmbers != null && rawAsh != null && rawAsh == a
         if (idempotent) {
@@ -214,7 +209,6 @@ class InkcinderHost {
         emberCount = 0
         inkAshRatio = 0f
         embersKnown = false
-        ashKnown = false
         exhausted = false
         wasExhausted = false
         warmth = 0f

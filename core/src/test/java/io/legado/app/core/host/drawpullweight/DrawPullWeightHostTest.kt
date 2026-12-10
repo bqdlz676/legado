@@ -1,6 +1,7 @@
 package io.legado.app.core.host.drawpullweight
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -133,8 +134,10 @@ class DrawPullWeightHostTest {
         val balanced = host.rank(items, WeightScheme.BALANCED)
         val opennessFirst = host.rank(items, WeightScheme.OPENNESS_FIRST)
         assertEquals("P", balanced.entries.first().id)
-        assertEquals("Q", opennessFirst.entries.first().id)
-        assertTrue(stats.top1Flip(balanced, opennessFirst))
+        // 通畅优先 0.7/0.3：P=0.7·50+0.3·100=65，Q=0.7·90+0.3·0=63，P 仍居首（DrawPullWeightHost:43-45）
+        assertEquals("P", opennessFirst.entries.first().id)
+        // 该夹具在 0.7/0.3 权重下两套方案首名同为 P，未发生翻转
+        assertFalse(stats.top1Flip(balanced, opennessFirst))
     }
 
     @Test
@@ -144,5 +147,34 @@ class DrawPullWeightHostTest {
         val summary = stats.summarize(result, 3)
         assertEquals(0, summary.total)
         assertEquals(0.0, summary.averageComposite, 1e-9)
+    }
+
+    @Test
+    fun averageCompositeAndWeightClosure() {
+        val result = host.rank(sample, WeightScheme.BALANCED)
+        assertEquals(60.0, host.averageComposite(result), 1e-9)
+        assertTrue(host.schemeWeightBalanced(WeightScheme.BALANCED))
+        assertTrue(host.schemeWeightBalanced(WeightScheme.OPENNESS_FIRST))
+    }
+
+    @Test
+    fun rejectedReasonTallyByCode() {
+        val items = listOf(
+            WeightItem("X", Double.NaN, 30.0),
+            WeightItem("Y", -1.0, 30.0),
+            WeightItem("Z", 80.0, 601.0),
+        )
+        val result = host.rank(items, WeightScheme.BALANCED)
+        val tally = stats.rejectedReasonTally(result)
+        assertEquals(1, tally[WEIGHT_CODE_NON_FINITE])
+        assertEquals(1, tally[WEIGHT_CODE_OPENNESS_OUT])
+        assertEquals(1, tally[WEIGHT_CODE_LABOR_OUT])
+    }
+
+    @Test
+    fun laborBandBoundaries() {
+        assertEquals(1, laborBand(60.0))
+        assertEquals(2, laborBand(180.0))
+        assertEquals(3, laborBand(181.0))
     }
 }

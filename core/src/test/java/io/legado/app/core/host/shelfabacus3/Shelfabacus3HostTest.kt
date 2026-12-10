@@ -67,6 +67,16 @@ class Shelfabacus3HostTest {
     }
 
     @Test
+    fun `mouldings event keeps chipped mark without double count`() {
+        val h = Shelfabacus3Host()
+        h.dispatch(Shelfabacus3Event.SetPillar(10))
+        assertTrue(h.state.chipped)
+        h.dispatch(Shelfabacus3Event.SetMouldings(2))
+        assertTrue(h.state.chipped)
+        assertEquals(1, h.stats.chippedCount)
+    }
+
+    @Test
     fun `pillar below eight clamps to eight`() {
         val h = Shelfabacus3Host()
         h.dispatch(Shelfabacus3Event.SetPillar(3))
@@ -152,5 +162,25 @@ class Shelfabacus3HostTest {
         assertEquals(1, snap["clampedCount"])
         val emptySnap = Shelfabacus3Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：柱宽等于下限 8 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `pillar equal lower bound clamps neither`() {
+        val h = Shelfabacus3Host()
+        h.dispatch(Shelfabacus3Event.SetPillar(8))
+        assertEquals(8, h.state.spec.pillarMm)
+        assertEquals(Shelfabacus3Mark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：线脚等于上限 4 不钳制，不计 clamped。
+    @Test
+    fun `mouldings equal upper bound clamps neither`() {
+        val h = Shelfabacus3Host()
+        h.dispatch(Shelfabacus3Event.SetPillar(30))
+        h.dispatch(Shelfabacus3Event.SetMouldings(4))
+        assertEquals(4, h.state.spec.mouldings)
+        assertEquals(0, h.stats.clampedCount)
     }
 }

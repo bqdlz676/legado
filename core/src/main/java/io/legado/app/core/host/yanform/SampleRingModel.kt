@@ -82,7 +82,7 @@ data class RingInput(
      * 适用条件：所有进入 Host 的输入都先过本方法，错误码原样带到快照。
      */
     fun validate(): RingErrorCode {
-        if (radius.isNaN()) return RingErrorCode.RADIUS_NAN
+        if (!radius.isFinite()) return RingErrorCode.RADIUS_NAN
         if (radius < RingThreshold.MIN_RADIUS) return RingErrorCode.RADIUS_NEGATIVE
         if (opacity.isNaN()) return RingErrorCode.OPACITY_NAN
         if (opacity < RingThreshold.OPACITY_LOW || opacity > RingThreshold.OPACITY_HIGH) {

@@ -182,4 +182,22 @@ class ReadingbibliothecaHostTest {
         assertFalse(h.state.disordered)
         assertEquals(0, h.stats.disorderedCount)
     }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingbibliothecaHost()
+        h.dispatch(ReadingbibliothecaEvent.SetRun(150))
+        h.dispatch(ReadingbibliothecaEvent.SetVolumes(10000))
+        h.dispatch(ReadingbibliothecaEvent.SetVolumes(10000))
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `minimal run and volumes compute low efficiency`() {
+        val h = ReadingbibliothecaHost()
+        h.dispatch(ReadingbibliothecaEvent.SetRun(10))
+        h.dispatch(ReadingbibliothecaEvent.SetVolumes(100))
+        assertEquals(0.0192f, h.state.efficiency, 1e-3f)
+        assertFalse(h.state.disordered)
+    }
 }

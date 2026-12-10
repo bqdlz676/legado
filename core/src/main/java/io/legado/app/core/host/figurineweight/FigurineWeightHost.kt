@@ -7,7 +7,8 @@ package io.legado.app.core.host.figurineweight
 class FigurineWeightHost {
 
     /**
-     * 排序入口。
+     * 排序入口：先把非法条目剔出名次表并单独计数，合法条目归一后加权排序，再截 TopK；
+     * 脏数据不污染名次但不被静默丢弃，空合法集也返回确定空榜而不抛异常。
      * @param items 待排俑品列表
      * @param scheme 权重方案，均衡或成品优先可切
      * @param topK 需要截取的前列条数；小于等于 0 表示不取前列
@@ -33,11 +34,7 @@ class FigurineWeightHost {
         // 此时工时效率统一回落 0，避免除以零。
         val maxHours = valid.maxOf { it.laborHours }
         val records = valid.map { item ->
-            val hoursEfficiency = if (maxHours > WeightBounds.HOURS_MIN) {
-                1.0 - item.laborHours / maxHours
-            } else {
-                0.0
-            }
+            val hoursEfficiency = efficiencyOf(item.laborHours, maxHours)
             // 两段贡献按方案权重展开：成品段为权重乘成品率，工时段为权重乘工时效率。
             val yieldContrib = scheme.yieldWeight * item.yieldRate
             val hourContrib = scheme.hourWeight * hoursEfficiency

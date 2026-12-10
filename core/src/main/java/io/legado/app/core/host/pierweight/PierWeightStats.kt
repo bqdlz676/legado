@@ -44,13 +44,13 @@ object PierWeightStats {
     /** 最低总分；空表回退 0.0。 */
     fun minScore(scores: List<PierWeightScore>): Double {
         if (scores.isEmpty()) return 0.0
-        return scores.map { it.score }.minOrNull()!!
+        return scores.map { it.score }.minOrNull() ?: 0.0
     }
 
     /** 最高总分；空表回退 0.0。 */
     fun maxScore(scores: List<PierWeightScore>): Double {
         if (scores.isEmpty()) return 0.0
-        return scores.map { it.score }.maxOrNull()!!
+        return scores.map { it.score }.maxOrNull() ?: 0.0
     }
 
     /** 总分区间；空表回退 (0.0, 0.0)。 */
@@ -110,13 +110,13 @@ object PierWeightStats {
     /** 跨径分量最高的条目编号；空表回退空串。 */
     fun spanLeaderId(scores: List<PierWeightScore>): String {
         if (scores.isEmpty()) return ""
-        return scores.maxByOrNull { it.spanPart }!!.id
+        return scores.maxByOrNull { it.spanPart }?.id ?: ""
     }
 
     /** 荷载分量最高的条目编号；空表回退空串。 */
     fun loadLeaderId(scores: List<PierWeightScore>): String {
         if (scores.isEmpty()) return ""
-        return scores.maxByOrNull { it.loadPart }!!.id
+        return scores.maxByOrNull { it.loadPart }?.id ?: ""
     }
 
     /** 均分以上的条目条数；用于判断名次是否集中在头部。 */
@@ -132,7 +132,7 @@ object PierWeightStats {
     /** 与最高分并列的条目数；用于识别榜首是否同分。 */
     fun topTieCount(scores: List<PierWeightScore>): Int {
         if (scores.isEmpty()) return 0
-        val top = scores.maxByOrNull { it.score }!!.score
+        val top = scores.maxByOrNull { it.score }?.score ?: 0.0
         return scores.count { kotlin.math.abs(it.score - top) <= 1e-9 }
     }
 

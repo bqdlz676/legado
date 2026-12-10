@@ -15,7 +15,11 @@ class CoinageFormHost(private val spec: CoinageFormSpec? = null) {
     /** 当前状态只读出口：上层拿 State 分流，不直接摸内部可变字段。 */
     fun state(): CoinageFormState = state
 
-    /** 动作分派：Measure 走校验加估算，Reset 归零；两分支各自单语句，无需加花括号。 */
+    /**
+     * 动作分派：Measure 走校验加估算，Reset 归零；两分支各自单语句，无需加花括号。
+     * 为什么收口在这一个分派：状态流转与失败回执只此一处改内部可变字段，
+     * 外部不直接置 state/lastResult，保证 Idle/Ready/Failed 三态迁移口径一致。
+     */
     fun dispatch(action: CoinageFormAction): CoinageFormState {
         return when (action) {
             is CoinageFormAction.Measure -> measure(action.diameterMm, action.holeMm, action.thicknessMm)

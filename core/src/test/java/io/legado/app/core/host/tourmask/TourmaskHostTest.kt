@@ -77,14 +77,15 @@ class TourmaskHostTest {
         assertEquals(0, host.state().right.width)
     }
 
-    // 钳位 · x 为负：钳到 0，计 clamped，状态降为 Degraded。
+    // 非法字段 · x 为负：主件 KDoc 口径为整帧驳回、不进快照，计 invalid；target 保持 null，stage 回 Empty。
     @Test
     fun `negative x clamped to zero`() {
         val host = hostWith(x = -50, y = 100, w = 200, h = 150, screenW = 800, screenH = 600)
-        assertEquals(0, host.state().target!!.x)
-        assertTrue(host.state().clamped)
-        assertEquals(1, host.stats().clamped)
-        assertEquals(TourmaskStage.Degraded, host.stage())
+        // 主件 29「目标坐标或尺寸为负整帧驳回」、80-84 守卫早退不置 target；refreshStage target==null 优先落 Empty（136-137）。
+        assertEquals(1, host.stats().invalid)
+        assertEquals(0, host.stats().clamped)
+        assertEquals(null, host.state().target)
+        assertEquals(TourmaskStage.Empty, host.stage())
     }
 
     // 钳位 · 右缘溢出：宽按剩余屏宽收窄到 100。
@@ -160,5 +161,23 @@ class TourmaskHostTest {
         assertFalse(stats.snapshot().containsKey("top"))
         assertTrue(stats.snapshot().containsKey("bands"))
         assertEquals(0, TourmaskStats.Empty.snapshot()["rounded"])
+    }
+
+    // 主路径：屏尺寸恰为下限 1 等号，合法采纳，不判非法。
+    @Test
+    fun `screen min size equal lower bound valid`() {
+        val host = TourmaskHost()
+        val result = host.accept(TourmaskEvent.Frame(TourmaskRect(0, 0, 1, 1), 1, 1))
+        assertEquals(TourmaskMark.OK, result.mark)
+        assertTrue(host.state().target != null)
+    }
+
+    // 边界：屏宽恰为上限 4096 等号，不触发上限钳位，原样落账。
+    @Test
+    fun `screen max size equal upper bound not clamped`() {
+        val host = TourmaskHost()
+        host.accept(TourmaskEvent.Frame(TourmaskRect(10, 10, 100, 100), 4096, 4096))
+        assertEquals(4096, host.state().screenW)
+        assertEquals(4096, host.state().screenH)
     }
 }

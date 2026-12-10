@@ -145,6 +145,40 @@ class TabblankHostTest {
         assertEquals("tab.blank.too_short", h.state.presentation.copyKey)
     }
 
+    // 手算：数量非法判定为 `count > MAX_COUNT(1000)`，等于 1000 不越界；
+    // 页高 300≥36、无隐藏，落 Ready。
+    @Test
+    fun `count 恰等于上限一千仍判 Ready`() {
+        val h = host()
+        h.dispatch(TabblankEvent.Inspect(1000, 300, 0, 1L))
+        assertEquals(TabblankStage.Ready, h.stage)
+    }
+
+    // 手算：页高非法判定为 `pageHeight > MAX_HEIGHT(100000)`，等于 100000 不越界；
+    // 数量 2、无隐藏，落 Ready。
+    @Test
+    fun `page height 恰等于上限十万仍判 Ready`() {
+        val h = host()
+        h.dispatch(TabblankEvent.Inspect(2, 100000, 0, 1L))
+        assertEquals(TabblankStage.Ready, h.stage)
+    }
+
+    // 手算：count=1001 > 1000，命中数量越界，落 Failed。
+    @Test
+    fun `count 超上限一千一判 Failed`() {
+        val h = host()
+        h.dispatch(TabblankEvent.Inspect(1001, 300, 0, 1L))
+        assertEquals(TabblankStage.Failed, h.stage)
+    }
+
+    // 手算：pageHeight=100001 > 100000，命中页高越界，落 Failed。
+    @Test
+    fun `page height 超上限十万零一判 Failed`() {
+        val h = host()
+        h.dispatch(TabblankEvent.Inspect(2, 100001, 0, 1L))
+        assertEquals(TabblankStage.Failed, h.stage)
+    }
+
     @Test
     fun `stats snapshot carries counters and empty baseline all zero`() {
         val h = host()

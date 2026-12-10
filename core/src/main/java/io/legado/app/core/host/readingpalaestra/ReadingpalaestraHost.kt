@@ -135,11 +135,7 @@ class ReadingpalaestraHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingpalaestraMark.CLAMPED
             }
-            sunbaked -> {
-                degraded = true
-                stats = stats.copy(sunbakedCount = stats.sunbakedCount + 1)
-                lastMark = ReadingpalaestraMark.SUNBAKED
-            }
+            sunbaked -> lastMark = ReadingpalaestraMark.SUNBAKED
             else -> lastMark = ReadingpalaestraMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

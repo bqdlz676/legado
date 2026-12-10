@@ -20,6 +20,7 @@ class SoakgrindHost {
      */
     fun classify(tempC: Double): SoakgrindResult {
         if (tempC.isNaN()) return fail(SoakgrindCode.TEMP_NAN, tempC)
+        if (tempC.isInfinite()) return fail(SoakgrindCode.TEMP_INFINITE, tempC)
         if (tempC < 0.0) return fail(SoakgrindCode.TEMP_NEG, tempC)
 
         val stage = stageOf(tempC)
@@ -113,6 +114,7 @@ class SoakgrindHost {
     private fun fail(code: Int, tempC: Double): SoakgrindResult {
         val msg = when (code) {
             SoakgrindCode.TEMP_NAN -> "浆温为 NaN"
+            SoakgrindCode.TEMP_INFINITE -> "浆温为无穷大"
             SoakgrindCode.TEMP_NEG -> "浆温为负"
             else -> "未知错误码"
         }

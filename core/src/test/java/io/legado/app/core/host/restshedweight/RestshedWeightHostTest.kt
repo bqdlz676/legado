@@ -154,4 +154,27 @@ class RestshedWeightHostTest {
         assertEquals("A", stats.topIdGuestFirst)
         assertTrue(stats.schemeAgree)
     }
+
+    @Test
+    fun zeroDistanceYieldsFullCloseness() {
+        assertEquals(1.0, host.closeness(0.0), 1e-9)
+    }
+
+    @Test
+    fun bandThresholdsMatchInclusiveBoundaries() {
+        assertEquals("高分", host.scoreBand(0.6))
+        assertEquals("中分", host.scoreBand(0.3))
+    }
+
+    @Test
+    fun `正无穷分数回退无效档不落高分`() {
+        assertEquals("无效", host.scoreBand(Double.POSITIVE_INFINITY))
+        assertTrue(host.scoreBand(Double.POSITIVE_INFINITY) != "高分")
+    }
+
+    @Test
+    fun `非数值分数回退无效档不落高分`() {
+        assertEquals("无效", host.scoreBand(Double.NaN))
+        assertTrue(host.scoreBand(Double.NaN) != "高分")
+    }
 }

@@ -96,8 +96,8 @@ class InscribeBlankHost {
         if (widthMm < 0.0 || heightMm < 0.0) {
             return InscribeBlankResult(
                 kind = InscribeBlankKind.NEGATIVE_WIDTH,
-                safeHeightMm = absDim(heightMm),
-                safeWidthMm = absDim(widthMm),
+                safeHeightMm = clampDim(absDim(heightMm)),
+                safeWidthMm = clampDim(absDim(widthMm)),
                 safeRows = sanitizeGrid(rows),
                 safeCols = sanitizeGrid(cols),
                 normalizedRate = safeRate,

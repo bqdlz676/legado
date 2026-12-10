@@ -151,4 +151,31 @@ class HatweavestepHostTest {
         val rs = host.classifyAll(listOf(StepInput(8.0), StepInput(4.0)))
         assertEquals(1, stats.boundaryHitCount(rs))
     }
+
+    // 对账 · 合法篾宽极差与非法下标回查；批次总数合法非法守恒。
+    @Test
+    fun `width summary min max avg and invalid indices`() {
+        val rs = host.classifyAll(listOf(StepInput(10.0), StepInput(6.0), StepInput(4.0), StepInput(0.0)))
+        val summary = host.widthSummary(rs)
+        assertEquals(4.0, summary.first, 1e-9)
+        assertEquals(10.0, summary.second, 1e-9)
+        assertEquals(20.0 / 3.0, summary.third, 1e-9)
+        assertEquals(listOf(3), host.invalidIndices(rs))
+        val report = host.batchReport(rs)
+        assertEquals(4, report.total)
+        assertEquals(3, report.valid)
+        assertEquals(1, report.invalid)
+    }
+
+    // 对账 · 粗细工序占比与平均阶号；最粗样本回查。
+    @Test
+    fun `coarse fine ratio and average stage`() {
+        val rs = host.classifyAll(
+            listOf(StepInput(10.0), StepInput(6.0), StepInput(4.0), StepInput(2.0), StepInput(1.0))
+        )
+        assertEquals(0.4, stats.coarseRatio(rs), 1e-9)
+        assertEquals(0.4, stats.fineRatio(rs), 1e-9)
+        assertEquals(3.0, stats.averageStageIndex(rs), 1e-9)
+        assertEquals(1, stats.coarsestStage(rs))
+    }
 }

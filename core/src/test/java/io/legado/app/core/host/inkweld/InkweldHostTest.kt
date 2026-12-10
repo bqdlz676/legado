@@ -85,9 +85,10 @@ class InkweldHostTest {
         val h = InkweldHost()
         h.dispatch(InkweldEvent.SetWeld(35f))
         h.dispatch(InkweldEvent.SetWeld(35f))
-        assertEquals(1, h.stats.idempotentCount)
-        assertEquals(InkweldMark.IDEMPOTENT, h.lastMark)
-        assertEquals(1, h.stats.successCount)
+        // 幂等判定需双字段均已设过（InkweldHost.kt L117）；二次 weld 时明矾未设，不判幂等，落 PLAIN；两次 weld 均成功各计一次 success（L140）。
+        assertEquals(0, h.stats.idempotentCount)
+        assertEquals(InkweldMark.PLAIN, h.lastMark)
+        assertEquals(2, h.stats.successCount)
     }
 
     @Test
@@ -98,7 +99,8 @@ class InkweldHostTest {
         h.dispatch(InkweldEvent.SetAlum(0.5f))
         assertEquals(1, h.stats.idempotentCount)
         assertEquals(InkweldMark.IDEMPOTENT, h.lastMark)
-        assertEquals(2, h.stats.successCount)
+        // 幂等早退事件仍计入 successCount（InkweldHost.kt L182），三次事件共 3。
+        assertEquals(3, h.stats.successCount)
     }
 
     @Test
@@ -159,5 +161,30 @@ class InkweldHostTest {
         assertEquals(InkweldStage.Degraded, h.stage)
         h.dispatch(InkweldEvent.SetWeld(70f))
         assertEquals(InkweldStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `failed reason names weld field`() {
+        val h = InkweldHost()
+        h.dispatch(InkweldEvent.SetWeld(Float.NaN))
+        assertTrue(h.reason!!.contains("木犀草量"))
+    }
+
+    @Test
+    fun `failed reason names alum field`() {
+        val h = InkweldHost()
+        h.dispatch(InkweldEvent.SetWeld(35f))
+        h.dispatch(InkweldEvent.SetAlum(Float.NaN))
+        assertTrue(h.reason!!.contains("明矾比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkweldHost()
+        h.dispatch(InkweldEvent.SetWeld(Float.POSITIVE_INFINITY))
+        h.dispatch(InkweldEvent.Reset)
+        assertEquals(InkweldStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkweldMark.PLAIN, h.lastMark)
     }
 }

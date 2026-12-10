@@ -142,4 +142,20 @@ class SugarcaneFormHostTest {
         assertEquals(0.0, stats.totalSugar, DELTA)
         assertEquals(0.0, SugarcaneFormStats.juiceRate(stats), DELTA)
     }
+
+    // 主路径：含糖率 1.0 压比率上限等号、纤维率 0.0，仍在闭区间内合法。
+    @Test
+    fun ratioUpperOneAccepted() {
+        val model = SugarcaneFormHost.calculate(1000.0, 1.0, 0.0)
+        assertTrue(model.isValid)
+        assertEquals(SugarcaneFormModel.CODE_OK, model.errorCode)
+    }
+
+    // 边界：含糖与纤维之和恰为 1.0 等号，不判物料矛盾，合法落阶。
+    @Test
+    fun ratioSumOneEqualAccepted() {
+        val model = SugarcaneFormHost.calculate(1000.0, 0.6, 0.4)
+        assertTrue(model.isValid)
+        assertEquals(SugarcaneFormModel.CODE_OK, model.errorCode)
+    }
 }

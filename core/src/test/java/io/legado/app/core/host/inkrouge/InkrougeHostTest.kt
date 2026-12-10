@@ -177,4 +177,29 @@ class InkrougeHostTest {
         assertTrue(h.state.sluggish)
         assertEquals(1, h.stats.sluggishCount)
     }
+
+    @Test
+    fun `failed reason names cinnabar field`() {
+        val h = InkrougeHost()
+        h.dispatch(InkrougeEvent.SetCinnabar(Float.NaN))
+        assertTrue(h.reason!!.contains("朱砂"))
+    }
+
+    @Test
+    fun `failed reason names glue field`() {
+        val h = InkrougeHost()
+        h.dispatch(InkrougeEvent.SetCinnabar(0.5f))
+        h.dispatch(InkrougeEvent.SetGlue(Float.NaN))
+        assertTrue(h.reason!!.contains("胶浓度"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkrougeHost()
+        h.dispatch(InkrougeEvent.SetCinnabar(Float.POSITIVE_INFINITY))
+        h.dispatch(InkrougeEvent.Reset)
+        assertEquals(InkrougeStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkrougeMark.PLAIN, h.lastMark)
+    }
 }

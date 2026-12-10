@@ -113,6 +113,7 @@ class SpanRiseHostTest {
     fun `sm5 idempotent zero delta widen`() {
         val host = SpanRiseHost()
         host.dispatch(SpanRiseEvent.Widen(0))
+        // 旧 was 为旧主件行为，当前实现已修正：空态零增量状态不变落幂等（主件 Host.kt:114-118），idempotentCount=1。
         assertEquals(1, host.statsSnapshot()["idempotentCount"])
         assertEquals(0, host.statsSnapshot()["successCount"])
     }
@@ -168,7 +169,8 @@ class SpanRiseHostTest {
         assertTrue(host.state().steep)
         host.dispatch(SpanRiseEvent.Fit(0, 0))
         assertFalse(host.state().broad)
-        assertFalse(host.state().steep)
+        // 交叉相乘闸门为 `>=`（主件 Host.kt:65）：0*5>=0*3 等号成立，steep 保持 true，不归 false。
+        assertTrue(host.state().steep)
     }
 
     // 不变式：eventTotal == success + idempotent + rejected。

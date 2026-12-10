@@ -7,6 +7,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 章节停止计时与睡眠定时器增量契约守卫。
+ *
+ * 守的边界：停止计数有界、到 0 才停，非正计数禁用定时器；通知增量按偏好选章节 / 时间，按钮与对话框共用偏好；
+ * 仅自然朗读翻页消耗章节计数，自动跳转不计入。
+ */
 class ChapterStopTimerTest {
 
     @Test

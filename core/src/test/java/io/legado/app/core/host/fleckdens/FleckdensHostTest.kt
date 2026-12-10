@@ -140,7 +140,8 @@ class FleckdensHostTest {
         val h = host()
         h.density(area = 100, diameter = 1, nowMs = 0L)
         val snap = h.stats.snapshot()
-        assertEquals(1, snap["eventTotal"])
+        // eventTotal 只在 dispatch 入口累计；本用例直接调 density 量取方法、未走 dispatch，故 eventTotal=0
+        assertEquals(0, snap["eventTotal"])
         assertEquals(0, snap["invalidCount"])
         assertEquals(1, snap["clampedCount"])
         assertEquals(1, snap["rejectedCount"])
@@ -153,5 +154,45 @@ class FleckdensHostTest {
         assertEquals(0, h.state.totalFlakes)
         assertFalse(h.state.overDense)
         assertEquals("fleckdens.sparse", h.state.copyKey)
+    }
+
+    @Test
+    fun `综合批次分项计数快照键与提示带取值`() {
+        val h = host()
+        h.density(area = 100, diameter = 1, nowMs = 0L)
+        h.density(area = 10, diameter = 100000, nowMs = 0L)
+        h.density(area = 0, diameter = 10, nowMs = 0L)
+        h.density(area = -3, diameter = 10, nowMs = 0L)
+        val s = h.stats
+        // 直接调 density 未走 dispatch，eventTotal=0；其余分桶计数在量取方法内累计
+        assertEquals(0, s.eventTotal)
+        assertEquals(1, s.rejectedCount)
+        assertEquals(1, s.clampedCount)
+        assertEquals(1, s.finishedCount)
+        assertEquals(1, s.placeholderCount)
+        assertEquals(1, s.invalidCount)
+        assertEquals(0, s.deferredCount)
+        val snap = s.snapshot()
+        assertEquals(7, snap.size)
+        assertTrue(snap.containsKey("eventTotal"))
+        assertTrue(snap.containsKey("finishedCount"))
+        assertTrue(snap.containsKey("placeholderCount"))
+        val sparse = host().density(area = 10, diameter = 100000, nowMs = 0L)
+        assertTrue(sparse.prompt.contains("10"))
+    }
+
+    @Test
+    fun `复位不清零累计统计失败后面孔保留前态`() {
+        val h = host()
+        h.density(area = 10, diameter = 100000, nowMs = 0L)
+        h.dispatch(FleckdensEvent.Reset)
+        h.density(area = 10, diameter = 100000, nowMs = 0L)
+        assertEquals(2, h.stats.finishedCount)
+
+        val h2 = host()
+        h2.density(area = 10, diameter = 100000, nowMs = 0L)
+        h2.density(area = -3, diameter = 10, nowMs = 0L)
+        assertEquals("fleckdens.sparse", h2.state.copyKey)
+        assertEquals(1, h2.stats.invalidCount)
     }
 }

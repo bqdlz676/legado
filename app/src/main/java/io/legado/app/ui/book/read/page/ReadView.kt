@@ -622,6 +622,9 @@ class ReadView(context: Context, attrs: AttributeSet) :
         }
         curPage.cancelHighlightTap()
         removeCallbacks(longPressRunnable)
+        // 替换预览进入 PENDING 后延时才激活；销毁/取消手势时一并摘排队回调，
+        // 避免视图已退出后 replacePreviewRunnable 仍在主线程队列里触发 setReplacePreview。
+        removeCallbacks(replacePreviewRunnable)
         longPressed = false
         pressDown = false
         pressOnTextSelected = false

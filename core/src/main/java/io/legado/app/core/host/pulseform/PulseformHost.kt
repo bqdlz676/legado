@@ -1,6 +1,7 @@
 package io.legado.app.core.host.pulseform
 
 // 宿主：只做校验、聚合与状态搬运，不引入平台依赖；所有非法入口都回退到空态并附错误码
+// 收口取舍：空序列先判，任一报告不合法整案回退空态并记首个错误码；势能闭区间 [0,1]，端点等号合法、越界不截断；至数非负；至数分档左闭右开，4.0 / 6.0 边界归居中档；缺部缺候不补造剖面；并列主导候位按固定次序取先到者，同输入两次可复现；非法案字段恒有值、不给 null。
 class PulseformHost {
 
     private var state: PulseformState = emptyState()

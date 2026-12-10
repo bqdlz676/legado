@@ -193,4 +193,23 @@ class ShelfrosetteHostTest {
         val emptySnap = ShelfrosetteStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：花瓣数等于下限 4 不钳制，回读瓣数，不计 clamped。
+    @Test
+    fun `petals equal lower bound clamps neither`() {
+        val h = ShelfrosetteHost()
+        h.dispatch(ShelfrosetteEvent.SetPetals(4))
+        assertEquals(4, h.state.spec.petalCount)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：凸起高度等于上限 30mm 不钳制，回读凸起，不计 clamped。
+    @Test
+    fun `boss equal upper bound clamps neither`() {
+        val h = ShelfrosetteHost()
+        h.dispatch(ShelfrosetteEvent.SetPetals(12))
+        h.dispatch(ShelfrosetteEvent.SetBoss(30f))
+        assertEquals(30f, h.state.spec.bossHeightMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

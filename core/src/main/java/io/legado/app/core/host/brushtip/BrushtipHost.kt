@@ -45,7 +45,7 @@ class BrushtipHost {
     /** 是否出现过 rejected / clamped / trimmed；一旦出现持续保持 Degraded。 */
     private var degradedSeen: Boolean = false
 
-    /** 事件入口；事件总数无条件累计。 */
+    /** 事件入口：每条事件先计入总数，再按封闭集合分发；统一收口分派，视觉侧不就地改状态，采样与钳制口径只此一处。 */
     fun dispatch(event: BrushtipEvent): BrushtipState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

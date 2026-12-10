@@ -133,4 +133,79 @@ class StepHostTest {
         val results = host.classifyBatch(listOf(10.0, 45.0, 75.0, 105.0, 150.0))
         assertEquals(1.0, stats.coverage(results), 1e-9)
     }
+
+    @Test
+    fun crossesBoundaryDetectsTierChangeAndInvalidPair() {
+        assertTrue(host.crossesBoundary(10.0, 45.0))
+        assertFalse(host.crossesBoundary(10.0, 10.0))
+        assertFalse(host.crossesBoundary(10.0, Double.NaN))
+    }
+
+    @Test
+    fun transitionCountCountsAdjacentTierSwaps() {
+        val results = host.classifyBatch(listOf(10.0, 45.0, 10.0))
+        assertEquals(2, host.transitionCount(results))
+    }
+
+    @Test
+    fun tierIndexOrdersFiveTiersAndInvalid() {
+        assertEquals(0, host.tierIndex(StepTier.NEAR))
+        assertEquals(4, host.tierIndex(StepTier.SUPER))
+        assertEquals(-1, host.tierIndex(StepTier.INVALID))
+    }
+
+    @Test
+    fun inTierMatchesTierMembership() {
+        assertTrue(host.inTier(45.0, StepTier.MID))
+        assertFalse(host.inTier(45.0, StepTier.NEAR))
+    }
+
+    @Test
+    fun validAverageRangeSkipsInvalid() {
+        val results = host.classifyBatch(listOf(10.0, 45.0, -5.0))
+        assertEquals(27.5, host.validAverageRange(results), 1e-9)
+    }
+
+    @Test
+    fun overallAverageDoesNotPoisonByNonFinite() {
+        val results = host.classifyBatch(listOf(10.0, 20.0, Double.NaN))
+        val average = stats.overallAverage(results)
+        assertFalse(average.isNaN())
+        assertFalse(average.isInfinite())
+        assertEquals(10.0, average, 1e-9)
+    }
+
+    @Test
+    fun longestShotPicksMaxValidRange() {
+        val results = host.classifyBatch(listOf(10.0, 45.0, 150.0))
+        assertEquals(150.0, host.longestShot(results)!!.rangeM, 1e-9)
+    }
+
+    @Test
+    fun countAboveThresholdKeepsValidFarShots() {
+        val results = host.classifyBatch(listOf(10.0, 45.0, 75.0, 150.0))
+        assertEquals(2, stats.countAbove(results, 70.0))
+    }
+
+    @Test
+    fun boundaryRatioOverValidEntries() {
+        val results = host.classifyBatch(listOf(30.0, 45.0))
+        assertEquals(0.5, stats.boundaryRatio(results), 1e-9)
+    }
+
+    @Test
+    fun `boundary and interval exports settle counts`() {
+        assertEquals(4, host.boundaryCount())
+        assertEquals(4, host.boundaries().size)
+        assertEquals(5, host.intervals().size)
+        assertEquals(5, host.validTiers().size)
+    }
+
+    @Test
+    fun `nearest boundary distance and describe text`() {
+        val nearest = host.nearestBoundary(45.0)
+        assertEquals(30.0, nearest!!.upperBoundM, 1e-9)
+        assertEquals(15.0, host.distanceToNearestBoundary(45.0), 1e-9)
+        assertTrue(host.describe(host.classify(45.0)).contains("中"))
+    }
 }

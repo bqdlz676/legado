@@ -10,6 +10,10 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
+/**
+ * 规则大数据目录清理验收：存量键按有界批次去重查询；空键列表不触库；扫描期复活 / 变更的
+ * 条目保留，无效根目录与未标记目录删除；最终删除与规则数据写入在访问锁下串行，避免误删在写文件。
+ */
 class RuleBigDataCleanupTest {
 
     @Test
@@ -38,7 +42,7 @@ class RuleBigDataCleanupTest {
             it
         }
 
-        assertTrue(existing.isEmpty())
+        assertEquals(emptySet<String>(), existing)
         assertEquals(0, queryCount)
     }
 

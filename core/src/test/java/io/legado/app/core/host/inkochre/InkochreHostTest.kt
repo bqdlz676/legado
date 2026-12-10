@@ -79,6 +79,18 @@ class InkochreHostTest {
     }
 
     @Test
+    fun `re-issuing iron after dulled does not double count`() {
+        val h = InkochreHost()
+        h.dispatch(InkochreEvent.SetIron(0.5f))
+        h.dispatch(InkochreEvent.SetTemp(701))
+        assertEquals(1, h.stats.dulledCount)
+        // 同态再发含铁：发暗仍成立，含铁事件只回读，计数不再增加。
+        h.dispatch(InkochreEvent.SetIron(0.6f))
+        assertTrue(h.state.dulled)
+        assertEquals(1, h.stats.dulledCount)
+    }
+
+    @Test
     fun `temp exactly seven hundred does not dull`() {
         val h = InkochreHost()
         h.dispatch(InkochreEvent.SetIron(0.5f))
@@ -124,7 +136,8 @@ class InkochreHostTest {
         assertEquals(InkochreStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(InkochreEvent.SetTemp(450))
-        assertEquals(1, h.stats.rejectedCount)
+        // fail() 自身计 rejectedCount+1；其后 Failed 态 reject 再 +1，共 2
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(InkochreMark.REJECTED, h.lastMark)
     }
 
@@ -161,5 +174,22 @@ class InkochreHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = InkochreStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `failed reason names iron field`() {
+        val h = InkochreHost()
+        h.dispatch(InkochreEvent.SetIron(Float.NaN))
+        assertTrue(h.reason!!.contains("含铁"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkochreHost()
+        h.dispatch(InkochreEvent.SetIron(Float.POSITIVE_INFINITY))
+        h.dispatch(InkochreEvent.Reset)
+        assertEquals(InkochreStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkochreMark.PLAIN, h.lastMark)
     }
 }

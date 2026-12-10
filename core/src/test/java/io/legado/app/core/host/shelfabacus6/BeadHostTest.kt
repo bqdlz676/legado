@@ -210,4 +210,24 @@ class BeadHostTest {
         assertFalse(host.state().dense)
         assertFalse(host.state().tall)
     }
+
+    // 主路径：Push 只改珠列，高行标记沿用上一次 row 判定保留。
+    @Test
+    fun `push keeps previous tall flag`() {
+        val host = BeadHost()
+        host.dispatch(BeadEvent.Arrange(9, 12))
+        host.dispatch(BeadEvent.Push(3))
+        assertTrue(host.state().tall)
+        assertEquals(9, host.state().row)
+    }
+
+    // 边界：row 9 与 cols 24 等于上界均不钳制，clamped 计数为零。
+    @Test
+    fun `upper bounds equal clamp neither`() {
+        val host = BeadHost()
+        host.dispatch(BeadEvent.Arrange(9, 24))
+        assertEquals(0, host.statsSnapshot()["clampedCount"])
+        assertEquals(9, host.state().row)
+        assertEquals(24, host.state().cols)
+    }
 }

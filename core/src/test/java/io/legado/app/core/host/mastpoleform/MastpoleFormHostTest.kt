@@ -80,6 +80,34 @@ class MastpoleFormHostTest {
     }
 
     @Test
+    fun `桅高恰在上下限等值判合法`() {
+        // 桅高校验 `< MIN` / `> MAX` 排他，闭区间含边界。手算：0.5 不小于 0.5、
+        // 60.0 不大于 60.0，帆面积 20.0、角度 90.0 均合法，落 CODE_OK。
+        val low = host.evaluate(MastpoleFormModel.MAST_HEIGHT_MIN, 20.0, 90.0)
+        assertTrue(low.isValid)
+        val high = host.evaluate(MastpoleFormModel.MAST_HEIGHT_MAX, 20.0, 90.0)
+        assertTrue(high.isValid)
+    }
+
+    @Test
+    fun `帆面积恰在上限四百判合法`() {
+        // 面积校验 `< 0` / `> 400` 排他；400.0 不大于 400.0，落 CODE_OK。
+        val model = host.evaluate(10.0, MastpoleFormModel.SAIL_AREA_MAX, 90.0)
+        assertTrue(model.isValid)
+        assertEquals(MastpoleFormModel.CODE_OK, model.errorCode)
+    }
+
+    @Test
+    fun `受风角恰在上限一百八十度判合法投影为零`() {
+        // 角度校验 `< 0` / `> 180` 排他；180.0 不大于 180.0，合法。
+        // 手算：sin(180°)=0，投影帆面为零，推力随之为零。
+        val model = host.evaluate(10.0, 20.0, MastpoleFormModel.ANGLE_MAX)
+        assertTrue(model.isValid)
+        assertEquals(0.0, model.projectedArea, 1e-9)
+        assertEquals(0.0, model.thrust, 1e-9)
+    }
+
+    @Test
     fun `桅高为NaN返回错误码`() {
         val model = host.evaluate(Double.NaN, 20.0, 90.0)
         assertFalse(model.isValid)
@@ -98,6 +126,41 @@ class MastpoleFormHostTest {
         val model = host.evaluate(10.0, 20.0, Double.NaN)
         assertFalse(model.isValid)
         assertEquals(MastpoleFormModel.CODE_WIND_ANGLE, model.errorCode)
+    }
+
+    // 紧邻界外第一值成对：判定式 `< MIN` / `> MAX` 排他（Host:93-94,101-102,109-110），
+    // 恰等于界值合法（已有用例）；贴边界外第一值 0.499999999 / 60.000000001、
+    // -1e-9 / 400.000000001、-1e-9 / 180.000000001 分别落对应错误码。
+    @Test
+    fun `贴边界外第一值分别落对应错误码`() {
+        val hLow = host.evaluate(MastpoleFormModel.MAST_HEIGHT_MIN - 1e-9, 20.0, 90.0)
+        assertEquals(MastpoleFormModel.CODE_MAST_HEIGHT, hLow.errorCode)
+        val hHigh = host.evaluate(MastpoleFormModel.MAST_HEIGHT_MAX + 1e-9, 20.0, 90.0)
+        assertEquals(MastpoleFormModel.CODE_MAST_HEIGHT, hHigh.errorCode)
+
+        val aLow = host.evaluate(10.0, MastpoleFormModel.SAIL_AREA_MIN - 1e-9, 90.0)
+        assertEquals(MastpoleFormModel.CODE_SAIL_AREA, aLow.errorCode)
+        val aHigh = host.evaluate(10.0, MastpoleFormModel.SAIL_AREA_MAX + 1e-9, 90.0)
+        assertEquals(MastpoleFormModel.CODE_SAIL_AREA, aHigh.errorCode)
+
+        val angLow = host.evaluate(10.0, 20.0, MastpoleFormModel.ANGLE_MIN - 1e-9)
+        assertEquals(MastpoleFormModel.CODE_WIND_ANGLE, angLow.errorCode)
+        val angHigh = host.evaluate(10.0, 20.0, MastpoleFormModel.ANGLE_MAX + 1e-9)
+        assertEquals(MastpoleFormModel.CODE_WIND_ANGLE, angHigh.errorCode)
+    }
+
+    // 特殊值 ±Inf：校验只先判 isNaN，但无穷与区间比较可被 `< MIN` / `> MAX` 兜住，
+    // 不被后续夹紧静默收编；正超上限、负低于下限分别落对应错误码。
+    @Test
+    fun `正负无穷按越界落码不静默夹紧`() {
+        val hInf = host.evaluate(Double.POSITIVE_INFINITY, 20.0, 90.0)
+        assertEquals(MastpoleFormModel.CODE_MAST_HEIGHT, hInf.errorCode)
+        val hNegInf = host.evaluate(Double.NEGATIVE_INFINITY, 20.0, 90.0)
+        assertEquals(MastpoleFormModel.CODE_MAST_HEIGHT, hNegInf.errorCode)
+        val aInf = host.evaluate(10.0, Double.POSITIVE_INFINITY, 90.0)
+        assertEquals(MastpoleFormModel.CODE_SAIL_AREA, aInf.errorCode)
+        val angInf = host.evaluate(10.0, 20.0, Double.POSITIVE_INFINITY)
+        assertEquals(MastpoleFormModel.CODE_WIND_ANGLE, angInf.errorCode)
     }
 
     @Test

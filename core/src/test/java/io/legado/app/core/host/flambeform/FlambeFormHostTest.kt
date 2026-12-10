@@ -2,7 +2,6 @@ package io.legado.app.core.host.flambeform
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assert.assertDoesNotThrow
 import org.junit.Test
 
 // 形制包测试：正常样、三类越界、NaN、边界量纲、单调性、幂等、空批聚合。
@@ -97,20 +96,18 @@ fun `同一输入两次求值结果相等（幂等）`() {
 
 @Test
 fun `零温差不触发除零`() {
-    assertDoesNotThrow { host.evaluate(FlambeFormInput(2.0, 10.0, 0.0)) }
+    host.evaluate(FlambeFormInput(2.0, 10.0, 0.0))
 }
 
 @Test
 fun `非法入参批量求值不抛异常`() {
-    assertDoesNotThrow {
-        host.evaluateAll(
-            listOf(
-                FlambeFormInput(99.0, 99.0, 99.0),
-                FlambeFormInput(Double.NaN, -1.0, -2.0),
-                FlambeFormInput(0.0, 0.0, 0.0)
-            )
+    host.evaluateAll(
+        listOf(
+            FlambeFormInput(99.0, 99.0, 99.0),
+            FlambeFormInput(Double.NaN, -1.0, -2.0),
+            FlambeFormInput(0.0, 0.0, 0.0)
         )
-    }
+    )
 }
 
 @Test
@@ -131,4 +128,65 @@ fun `合法样计入均值非法样单独计数`() {
     val summary = stats.summarize(outputs)
     assertEquals(1, summary.validCount)
     assertEquals(1, summary.invalidCount)
+}
+
+@Test
+fun `结论档位画像对比最深最高风险样`() {
+    val mild = host.evaluate(FlambeFormInput(2.0, 10.0, 30.0))
+    val rich = host.evaluate(FlambeFormInput(4.8, 20.0, 100.0))
+    val verdictRich = host.verdict(FlambeFormInput(4.8, 20.0, 100.0))
+    assertEquals(FlambeDepthBand.RICH, verdictRich.depthBand)
+    assertEquals(FlambeDripBand.SEVERE, verdictRich.dripBand)
+    assertTrue(verdictRich.profileText.contains("重色"))
+    assertTrue(verdictRich.profileText.contains("极高"))
+
+    val cmp = host.compare(rich, mild)
+    assertTrue(cmp.bothValid)
+    assertTrue(cmp.firstDeeper)
+    assertTrue(cmp.firstRiskier)
+    assertTrue(cmp.firstDiffWider)
+
+    val bad = host.evaluate(FlambeFormInput(99.0, 10.0, 30.0))
+    val badCmp = host.compare(bad, mild)
+    assertTrue(!badCmp.bothValid)
+    assertTrue(!badCmp.firstDeeper)
+
+    val outputs = listOf(mild, rich, bad)
+    assertTrue(host.deepest(outputs) === rich)
+    assertTrue(host.riskiest(outputs) === rich)
+}
+
+@Test
+fun `批次分档计数高风险离散中位最宽样合格率`() {
+    val outputs = host.evaluateAll(
+        listOf(
+            FlambeFormInput(2.0, 10.0, 30.0),
+            FlambeFormInput(4.8, 20.0, 100.0),
+            FlambeFormInput(99.0, 10.0, 30.0)
+        )
+    )
+    val summary = stats.summarize(outputs)
+    assertEquals(2, summary.validCount)
+    assertEquals(1, summary.invalidCount)
+    assertEquals(0, summary.shallowCount)
+    assertEquals(1, summary.mediumCount)
+    assertEquals(1, summary.deepCount)
+    assertTrue(summary.maxDripRisk >= 80.0)
+    assertEquals(1, stats.highRiskCount(outputs))
+    assertTrue(stats.colorDiffSpread(outputs) >= 0.0)
+    assertEquals(0.67, stats.validRatio(outputs), 0.001)
+
+    val depthBands = stats.depthBandCounts(outputs)
+    assertEquals(4, depthBands.size)
+    val riskBands = stats.riskBandCounts(outputs)
+    assertEquals(4, riskBands.size)
+    assertTrue(stats.medianDepth(outputs) > 0.0)
+    val widest = stats.widestDiffSamples(outputs, 1)
+    assertEquals(1, widest.size)
+    assertTrue(widest[0].errorCode == FlambeFormError.OK)
+
+    val empty = stats.summarize(emptyList())
+    assertEquals(0, empty.validCount)
+    assertEquals(0.0, stats.medianDepth(emptyList()), 0.001)
+    assertEquals(0.0, stats.validRatio(emptyList()), 0.001)
 }

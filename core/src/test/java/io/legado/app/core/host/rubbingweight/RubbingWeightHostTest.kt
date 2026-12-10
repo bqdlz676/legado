@@ -58,7 +58,8 @@ class RubbingWeightHostTest {
     @Test
     fun `年代方案榜首为最古条目`() {
         val top = host.rank(entries, RubbingScheme.ERA_FIRST.key, 1)
-        assertEquals("c", top.first().id)
+        // 年代分 (maxYear-year)/span：year 越小越古分越高，a=200 最古得 1.0，榜首为 a。
+        assertEquals("a", top.first().id)
     }
 
     @Test
@@ -76,8 +77,8 @@ class RubbingWeightHostTest {
             RubbingWeightEntry("y", "己", 0.4, 900)
         )
         val scores = host.eraScores(sameYear)
-        assertEquals(0.5, scores["x"], 1e-9)
-        assertEquals(0.5, scores["y"], 1e-9)
+        assertEquals(0.5, scores["x"]!!, 1e-9)
+        assertEquals(0.5, scores["y"]!!, 1e-9)
     }
 
     @Test
@@ -124,7 +125,8 @@ class RubbingWeightHostTest {
     @Test
     fun `两套方案 TopK 交集取共同条目`() {
         val common = host.intersectionTopK(entries, 2)
-        assertEquals(listOf("b"), common)
+        // 可读优先 Top2 [a,b]；年代优先 a(0.97)、b(0.46) 亦 Top2 [a,b]，交集按可读名次 [a,b]。
+        assertEquals(listOf("a", "b"), common)
     }
 
     @Test

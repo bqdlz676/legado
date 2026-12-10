@@ -13,7 +13,8 @@ import io.legado.app.core.host.shelfpteroma.PteromaState
 import io.legado.app.core.host.shelfpteroma.PteromaStats
 
 /**
- * 翼墙迁移器（纯 JVM，可单测）。
+ * 翼墙迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，段数 / 内缩钳制、稳定度折算
+ * 与鼓凸判定收口在本类，接线侧只能发事件不能就地改状态；适用条件：不依赖系统时钟、不碰平台类型）。
  *
  * 迁移要点（对应派单判据）：
  * - 段数钳到 [BAYS_MIN, BAYS_MAX]，越界计 clamped（判据①）；
@@ -23,7 +24,7 @@ import io.legado.app.core.host.shelfpteroma.PteromaStats
  * - 同段数+内缩量重复设定计 idempotent（判据⑤）；
  * - 四态迁移；有历史 clamped 或当前鼓凸即 Degraded（判据⑥）。
  *
- * 边界兜底：内缩量为 NaN 落 Failed 并拒收；Failed 后除 Reset 外常规事件一律拒收；
+ * 边界兜底：内缩量为非有限（NaN 或 ±∞）落 Failed 并拒收；Failed 后除 Reset 外常规事件一律拒收；
  * 本迁移器不读文件系统、网络与系统时钟。
  */
 class PteromaHost {
@@ -83,7 +84,7 @@ class PteromaHost {
     }
 
     private fun onSetInset(raw: Float): PteromaState {
-        if (raw.isNaN()) {
+        if (!raw.isFinite()) {
             failed = true
             lastMark = PteromaMark.FAILED
             stats = stats.copy(rejectedCount = stats.rejectedCount + 1)

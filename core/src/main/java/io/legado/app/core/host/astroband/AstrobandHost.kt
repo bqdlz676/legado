@@ -30,7 +30,11 @@ class AstrobandHost {
     var stats: AstrobandStats = AstrobandStats.Empty
         private set
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /**
+     * 事件入口：每条事件先计入事件总数，再按封闭集合分发。
+     * 为什么收口在这一个分派：日序夹紧、落段与进度折算只此一处改内部字段，
+     * 外部不直接置 stage/state，保证 Ready/Degraded/Empty/Failed 四态迁移口径一致。
+     */
     fun dispatch(event: AstrobandEvent): BandState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         when (event) {

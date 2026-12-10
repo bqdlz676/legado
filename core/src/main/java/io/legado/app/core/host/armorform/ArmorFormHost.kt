@@ -12,6 +12,15 @@ private const val EXTREME_MIN = 1.0e-9
  */
 object ArmorFormHost {
 
+    /** 覆盖率高档下界：≥ 此值归 HIGH。 */
+    private const val COVERAGE_HIGH = 0.8
+    /** 覆盖率中档下界：≥ 此值归 MID，否则 LOW。 */
+    private const val COVERAGE_MID = 0.5
+    /** 刚柔指数 STIFF 下界：≥ 此值归 STIFF。 */
+    private const val RIGIDITY_STIFF = 0.08
+    /** 刚柔指数 MID 下界：≥ 此值归 MID，否则 SOFT。 */
+    private const val RIGIDITY_MID = 0.02
+
     /** 主入口：按 NaN → 负值 → 零尺寸 → 叠量越界 → 极值的顺序排查，任一失败即返回失败对象。 */
     fun evaluate(raw: RawScales): ArmorFormResult {
         // 第一段先查 NaN：NaN 与任何数比较都为假，必须先于大小判断拦住，否则会漏判。
@@ -125,17 +134,17 @@ object ArmorFormHost {
         return v
     }
 
-    /** 覆盖率分档：按露出占比归高/中/低三档；边界 0.8 归高档，0.5 归中档。 */
+    /** 覆盖率分档：按露出占比归高/中/低三档；高档下界 COVERAGE_HIGH，中档下界 COVERAGE_MID。 */
     fun bandOf(coverage: Double): CoverageBand {
-        if (coverage >= 0.8) return CoverageBand.HIGH
-        if (coverage >= 0.5) return CoverageBand.MID
+        if (coverage >= COVERAGE_HIGH) return CoverageBand.HIGH
+        if (coverage >= COVERAGE_MID) return CoverageBand.MID
         return CoverageBand.LOW
     }
 
-    /** 刚柔分档：按刚柔指数归软/中/刚三档；阈值 0.02 与 0.08 写死，仅作记记展示，不代表现实性能。 */
+    /** 刚柔分档：按刚柔指数归软/中/刚三档；STIFF 下界 RIGIDITY_STIFF，MID 下界 RIGIDITY_MID，仅作记记展示，不代表现实性能。 */
     fun rigidityOf(stiffness: Double): Rigidity {
-        if (stiffness >= 0.08) return Rigidity.STIFF
-        if (stiffness >= 0.02) return Rigidity.MID
+        if (stiffness >= RIGIDITY_STIFF) return Rigidity.STIFF
+        if (stiffness >= RIGIDITY_MID) return Rigidity.MID
         return Rigidity.SOFT
     }
 }

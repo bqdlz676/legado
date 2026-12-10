@@ -57,7 +57,7 @@ class LedgerweightHost {
         val ranked = sorted.mapIndexed { index, e ->
             e.copy(rank = index + 1, tier = tierOf(index + 1, sorted.size))
         }
-        val k = if (topK < 1) 0 else topK
+        val k = if (topK < WeightCatalog.MIN_TOP_K) 0 else topK
         val top = ranked.take(k)
         return WeightResult(scheme, ranked, top, ranked.size, WeightErrorCode.OK)
     }

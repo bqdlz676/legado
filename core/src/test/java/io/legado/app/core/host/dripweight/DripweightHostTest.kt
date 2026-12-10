@@ -87,6 +87,20 @@ class DripweightHostTest {
         assertEquals("b", r.ranked.first().id)
     }
 
+    // 边界值成对：耗锡恰 0 为合法下沿（判定式 `tin >= 0`，Host:204），紧邻界外第一值 -0.001 判无效；
+    // 特殊值：正无穷耗锡同样被有限性拦截，不被饱和函数夹紧。
+    @Test
+    fun `耗锡零为合法负耗锡与无穷耗锡判无效`() {
+        val items = listOf(
+            DripItem("ok", 2.0, 0.0),
+            DripItem("neg", 2.0, -0.001),
+            DripItem("inf", 2.0, Double.POSITIVE_INFINITY)
+        )
+        val r = host.rank(items, WeightScheme.BALANCED, 3)
+        assertEquals(2, r.invalidCount)
+        assertEquals("ok", r.ranked.first().id)
+    }
+
     @Test
     fun `全零指标视为有效且得分零`() {
         val r = host.rank(listOf(DripItem("a", 0.0, 0.0)), WeightScheme.BALANCED, 1)
@@ -170,5 +184,33 @@ class DripweightHostTest {
         assertEquals(1, s.rankedCount)
         assertTrue(s.avgDripShare in 0.0..1.0)
         assertTrue(s.avgTinShare in 0.0..1.0)
+    }
+
+    @Test
+    fun `名次回查前列标识与方案套数`() {
+        val items = listOf(DripItem("a", 2.0, 2.0), DripItem("b", 8.0, 1.0))
+        val r = host.rank(items, WeightScheme.BALANCED, 2)
+        assertEquals(1, host.rankOf("b", r))
+        assertEquals(0, host.rankOf("missing", r))
+        assertEquals(listOf("b", "a"), host.topIds(r))
+        assertEquals(2, host.schemeCount())
+    }
+
+    @Test
+    fun `方案权重与理论得分区间`() {
+        val (drip, tin) = host.schemeWeights(WeightScheme.BALANCED)
+        assertEquals(0.5, drip, 1e-9)
+        assertEquals(0.5, tin, 1e-9)
+        val (lo, hi) = host.theoreticalRange(WeightScheme.BALANCED)
+        assertEquals(0.0, lo, 1e-9)
+        assertEquals(1.0, hi, 1e-9)
+    }
+
+    @Test
+    fun `有效清单过滤负值且标识按名次序`() {
+        val items = listOf(DripItem("a", -1.0, 1.0), DripItem("b", 2.0, 1.0))
+        assertEquals(listOf("b"), host.validItems(items).map { it.id })
+        val r = host.rank(items, WeightScheme.BALANCED, 2)
+        assertEquals(listOf("b"), host.idsOf(r))
     }
 }

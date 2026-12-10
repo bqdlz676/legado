@@ -264,7 +264,7 @@ class ReadMangaViewModel(application: Application) : BaseViewModel(application) 
 
     private fun checkLocalBookFileExist(book: Book): Boolean {
         try {
-            LocalBook.getBookInputStream(book)
+            LocalBook.getBookInputStream(book).use {}
             return true
         } catch (_: Throwable) {
             return false

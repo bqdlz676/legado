@@ -60,7 +60,9 @@ class GriphandleWeightHostTest {
     fun `每条贡献分解两段占比之和约为一`() {
         val r = GriphandleWeightHost.rank(batch(), GriphandleWeightScheme.BALANCED, 3)
         r.topK.forEach {
-            assertEquals(1.0, it.loadShare + it.hourShare, 1e-9)
+            // score=0 条目两段占比兜底 0（Host.kt:43-44 除零保护）；score>0 条目两段占比之和为 1
+            if (it.score > 0.0) assertEquals(1.0, it.loadShare + it.hourShare, 1e-9)
+            else assertEquals(0.0, it.loadShare + it.hourShare, 1e-9)
         }
     }
 
@@ -74,6 +76,22 @@ class GriphandleWeightHostTest {
     fun `空批次返回错误码`() {
         val r = GriphandleWeightHost.rank(emptyList(), GriphandleWeightScheme.BALANCED, 3)
         assertEquals(GriphandleWeightCodes.ERR_EMPTY, r.code)
+    }
+
+    @Test
+    fun `positiveInf load rejected as nan code and empty top`() {
+        val items = listOf(GriphandleWeightItem("X", Double.POSITIVE_INFINITY, 4.0))
+        val r = GriphandleWeightHost.rank(items, GriphandleWeightScheme.BALANCED, 3)
+        assertEquals(GriphandleWeightCodes.ERR_NAN, r.code)
+        assertTrue(r.topK.isEmpty())
+    }
+
+    @Test
+    fun `negativeInf hours rejected without NaN share`() {
+        val items = listOf(GriphandleWeightItem("X", 200.0, Double.NEGATIVE_INFINITY))
+        val r = GriphandleWeightHost.rank(items, GriphandleWeightScheme.BALANCED, 3)
+        assertEquals(GriphandleWeightCodes.ERR_NAN, r.code)
+        assertTrue(r.topK.isEmpty())
     }
 
     @Test
@@ -164,5 +182,23 @@ class GriphandleWeightHostTest {
         assertEquals(0, s.listedCount)
         assertEquals(0.0, s.topScore, 1e-12)
         assertEquals(0, GriphandleWeightStats.schemeAgreement(emptyList(), emptyList()))
+    }
+
+    // 边界 · 承重低于弱线标记弱件，高于弱线不标。
+    @Test
+    fun `weak load below threshold flagged`() {
+        val r = GriphandleWeightHost.rank(batch(), GriphandleWeightScheme.BALANCED, 3)
+        val c = r.topK.first { it.id == "C" }
+        val a = r.topK.first { it.id == "A" }
+        assertTrue(c.weakFlag)
+        assertTrue(!a.weakFlag)
+    }
+
+    // 边界 · 榜长为负夹到一名。
+    @Test
+    fun `negative K clamped to one`() {
+        val r = GriphandleWeightHost.rank(batch(), GriphandleWeightScheme.BALANCED, -1)
+        assertEquals(1, r.topK.size)
+        assertEquals(1, r.topK.first().rank)
     }
 }

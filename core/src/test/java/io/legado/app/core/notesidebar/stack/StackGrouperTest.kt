@@ -31,7 +31,7 @@ class StackGrouperTest {
     fun `空表出空堆叠且计数归零`() {
         // 红点：空表走进分组分支产出幽灵堆叠，或 inputCount 残留脏值。
         val outcome = group(emptyList())
-        assertTrue(outcome.groups.isEmpty())
+        assertEquals(0, outcome.groups.size)
         assertEquals(0, outcome.report.inputCount)
         assertEquals(0, outcome.report.groupCount)
     }
@@ -70,7 +70,7 @@ class StackGrouperTest {
             maxPerStack = 2,
         )
         assertEquals(2, outcome.groups.first().entries.size)
-        assertTrue(outcome.groups.first().truncated)
+        assertEquals(true, outcome.groups.first().truncated)
         assertEquals(1, outcome.report.truncatedDropped)
     }
 
@@ -89,7 +89,7 @@ class StackGrouperTest {
     fun `脏章序条目剔除留痕`() {
         // 红点：chapterIndex<0 被当合法条目分组，invalidDropped 未计数。
         val outcome = group(listOf(entry(id = "bad", chapter = -1)))
-        assertTrue(outcome.groups.isEmpty())
+        assertEquals(0, outcome.groups.size)
         assertEquals(1, outcome.report.invalidDropped)
     }
 
@@ -97,7 +97,7 @@ class StackGrouperTest {
     fun `空条目 id 剔除留痕`() {
         // 红点：blank entryId 落进堆叠，身份空缺不可回显。
         val outcome = group(listOf(entry(id = "  ")))
-        assertTrue(outcome.groups.isEmpty())
+        assertEquals(0, outcome.groups.size)
         assertEquals(1, outcome.report.invalidDropped)
     }
 

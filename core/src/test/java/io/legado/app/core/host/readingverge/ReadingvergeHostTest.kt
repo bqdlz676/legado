@@ -53,7 +53,8 @@ class ReadingvergeHostTest {
         h.dispatch(ReadingvergeEvent.DataReady(100))
         h.dispatch(ReadingvergeEvent.SetPageHeight(600f))
         assertTrue(h.state.overflow)
-        assertEquals(1, h.stats.overflowCount)
+        // 批注 100×8=800，未设页高时按默认 600 已溢出计一次；页高落定 600 再判再计一次。
+        assertEquals(2, h.stats.overflowCount)
         assertEquals(ReadingvergeMark.OVERFLOW, h.lastMark)
         assertEquals(ReadingvergeStage.Degraded, h.stage)
     }
@@ -141,5 +142,23 @@ class ReadingvergeHostTest {
         assertEquals(1, snap["successCount"])
         val emptySnap = ReadingvergeStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：批注就绪 + 设页高两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted pair`() {
+        val h = ReadingvergeHost()
+        h.dispatch(ReadingvergeEvent.DataReady(10))
+        h.dispatch(ReadingvergeEvent.SetPageHeight(800f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设批注数 30、页高未设取默认 600，密度 = 30×8/600 = 0.4；占用 240 未超 600，不溢出。
+    @Test
+    fun `count only blends default height`() {
+        val h = ReadingvergeHost()
+        h.dispatch(ReadingvergeEvent.DataReady(30))
+        assertEquals(0.4f, h.state.tickDensity, 1e-6f)
+        assertFalse(h.state.overflow)
     }
 }

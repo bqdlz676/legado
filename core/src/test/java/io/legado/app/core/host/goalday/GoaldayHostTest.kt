@@ -158,4 +158,23 @@ class GoaldayHostTest {
         assertTrue(state.met)
         assertEquals(0, state.remainingWords)
     }
+
+    @Test
+    fun `翻倍完成率恰两千不触发钳制`() {
+        val host = hostWith(10000, 30, 5000, 30)
+        val result = host.accept(DayEvent.Compile(nowMs = 0L))
+        assertEquals(DayMark.Ok, result.mark)
+        assertEquals(DayStage.Ready, host.stage())
+        assertEquals(2000, result.state.ratePerMille)
+        assertTrue(result.state.met)
+    }
+
+    @Test
+    fun `分钟口径越界同样钳到两千`() {
+        val host = hostWith(0, 90, 0, 30)
+        val result = host.accept(DayEvent.Compile(nowMs = 0L))
+        assertEquals(DayMark.Degraded, result.mark)
+        assertEquals(2000, result.state.ratePerMille)
+        assertTrue(result.state.met)
+    }
 }

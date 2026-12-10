@@ -15,7 +15,10 @@ class HuskpeelStepHost {
     private var stageCounts: Array<Int> = Array(5) { 0 }
     private var tierCounts: Array<Int> = Array(4) { 0 }
 
-    /** 入口：判定一批粮的工序与档位；非法入参收敛到 Failed，不抛异常。 */
+    /**
+     * 入口：判定一批粮的工序与档位；非法入参收敛到 Failed，不抛异常。
+     * 校验先于闸门落阶，非法指标在进入工序比较前被拦下，避免越界水分/比率误判成可放行的工序阶段。
+     */
     fun resolve(spec: HuskpeelStepSpec): HuskpeelStepState {
         val err = validate(spec)
         if (err != HuskpeelStepErr.OK) {

@@ -83,6 +83,16 @@ class WeightHostTest {
     }
 
     @Test
+    fun `无穷大批数被剔除`() {
+        val batches = samples() +
+            KilnBatch("P", Double.POSITIVE_INFINITY, 100.0) +
+            KilnBatch("Q", Double.NEGATIVE_INFINITY, 100.0)
+        val result = host.rank(batches, WeightScheme.BALANCED, 5)
+        assertEquals(WeightCode.ERR_BATCH, result.status)
+        assertEquals(3, result.total)
+    }
+
+    @Test
     fun `零耗柴不崩溃`() {
         val batches = listOf(KilnBatch("F", 20.0, 0.0))
         val result = host.rank(batches, WeightScheme.BALANCED, 1)
@@ -165,5 +175,12 @@ class WeightHostTest {
     fun `非法批次数可统计`() {
         val batches = samples() + KilnBatch("H", -1.0, -2.0)
         assertEquals(1, host.invalidCount(batches))
+    }
+
+    @Test
+    fun `直算出炭率遇 Inf 返回零`() {
+        assertEquals(0.0, host.rateOf(KilnBatch("X", Double.POSITIVE_INFINITY, 100.0)), 1e-9)
+        assertEquals(0.0, host.rateOf(KilnBatch("Y", 20.0, Double.NEGATIVE_INFINITY)), 1e-9)
+        assertEquals(0.0, host.rateOf(KilnBatch("Z", Double.NaN, 100.0)), 1e-9)
     }
 }

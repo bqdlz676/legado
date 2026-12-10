@@ -22,9 +22,9 @@ enum class Stage2 {
         )
 
         /** from → to 是否构成合法迁移。 */
-        fun legal(from: Stage2, to: Stage2): Boolean = LEGAL[from]!!.contains(to)
+        fun legal(from: Stage2, to: Stage2): Boolean = LEGAL[from]?.contains(to) == true
 
-        /** from 可到达的阶集合（表内只读视图，调用方改不动原表）。 */
-        fun allowed(from: Stage2): Set<Stage2> = LEGAL[from]!!
+        /** from 可到达的阶集合（表内只读视图，调用方改不动原表）；缺表回落空集。 */
+        fun allowed(from: Stage2): Set<Stage2> = LEGAL[from] ?: emptySet()
     }
 }

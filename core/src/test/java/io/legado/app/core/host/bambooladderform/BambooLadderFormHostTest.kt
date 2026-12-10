@@ -138,4 +138,33 @@ class BambooLadderFormHostTest {
         assertEquals(1L, stats.failCount)
         assertTrue(stats.totalCrossbars > 0L)
     }
+
+    @Test
+    fun successRate_okOverEvaluationsEmptyZero() {
+        var stats = FormStats.Empty
+        assertEquals(0.0, FormStats.successRate(stats), 1e-12)
+        val ok = host.evaluate(2500.0, 30.0, 250.0, 1L)
+        val bad = host.evaluate(0.0, 30.0, 250.0, 1L)
+        stats = FormStats.accumulate(stats, ok)
+        stats = FormStats.accumulate(stats, bad)
+        assertEquals(0.5, FormStats.successRate(stats), 1e-12)
+    }
+
+    @Test
+    fun averageLashingPerLadder_oneLadderTwentyTwoPointsEmptyZero() {
+        var stats = FormStats.Empty
+        assertEquals(0.0, FormStats.averageLashingPerLadder(stats), 1e-12)
+        val ok = host.evaluate(2500.0, 30.0, 250.0, 1L)
+        stats = FormStats.accumulate(stats, ok)
+        assertEquals(22.0, FormStats.averageLashingPerLadder(stats), 1e-12)
+        assertEquals(22L, stats.totalLashingPoints)
+    }
+
+    @Test
+    fun idleStateDoesNotAccumulateSnapshotIsSelfView() {
+        var stats = FormStats.Empty
+        stats = FormStats.accumulate(stats, FormState.Idle)
+        assertEquals(0L, stats.evaluations)
+        assertEquals(stats, stats.snapshot())
+    }
 }

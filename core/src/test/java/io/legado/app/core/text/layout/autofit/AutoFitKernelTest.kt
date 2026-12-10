@@ -153,7 +153,8 @@ class AutoFitKernelTest {
         assertEquals(1.0, snap.averageStepDown, 1e-9)
         assertEquals(2, snap.maxStepDown)
         assertEquals(0.1168, snap.averageDrop, 1e-9)
-        assertEquals(13.5424, snap.minHitSize!!, 1e-9)
+        val minHitSize = requireNotNull(snap.minHitSize) { "最小命中字号应非空" }
+        assertEquals(13.5424, minHitSize, 1e-9)
     }
 
     /** ⑪ 统计 Empty 快照全部归零，最小命中字号为 null。 */

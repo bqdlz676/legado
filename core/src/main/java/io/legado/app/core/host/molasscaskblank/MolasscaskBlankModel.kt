@@ -19,7 +19,7 @@ data class MolasscaskBlankModel(
 
     /** 是否为可继续工序的合法料：兜底类一律不算合格。 */
     val isUsable: Boolean
-        get() = caseCode == CASE_NORMAL && errorCode == 0
+        get() = caseCode == CASE_NORMAL && errorCode == CODE_OK
 
     companion object {
         /** 合法料：不在六类兜底之内。 */

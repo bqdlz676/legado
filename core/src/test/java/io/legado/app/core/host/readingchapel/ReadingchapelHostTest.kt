@@ -184,4 +184,36 @@ class ReadingchapelHostTest {
         val emptySnap = ReadingchapelStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingchapelHost()
+        h.dispatch(ReadingchapelEvent.SetHeight(2400f))
+        h.dispatch(ReadingchapelEvent.SetGlass(0f))
+        h.dispatch(ReadingchapelEvent.SetGlass(0f))
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `dazzled clears when glass drops`() {
+        val h = ReadingchapelHost()
+        h.dispatch(ReadingchapelEvent.SetHeight(600f))
+        h.dispatch(ReadingchapelEvent.SetGlass(1f))
+        assertTrue(h.state.dazzled)
+        h.dispatch(ReadingchapelEvent.SetGlass(0f))
+        assertFalse(h.state.dazzled)
+        assertEquals(1, h.stats.dazzledCount)
+        assertEquals(0.175f, h.state.solemnity, 1e-3f)
+        assertEquals(ReadingchapelStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `later height event keeps dazzled count without double count`() {
+        val h = ReadingchapelHost()
+        h.dispatch(ReadingchapelEvent.SetHeight(600f))
+        h.dispatch(ReadingchapelEvent.SetGlass(1f))
+        h.dispatch(ReadingchapelEvent.SetHeight(700f))
+        assertTrue(h.state.dazzled)
+        assertEquals(1, h.stats.dazzledCount)
+    }
 }

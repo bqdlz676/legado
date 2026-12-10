@@ -40,8 +40,6 @@ class CurlblankHost {
     var stats: CurlblankStats = CurlblankStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: BlankEvent): BlankResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -77,7 +75,6 @@ class CurlblankHost {
                 coilCount = e.coilCount,
                 lineWidth = e.lineWidth,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -98,7 +95,6 @@ class CurlblankHost {
                 coilCount = 0,
                 lineWidth = e.lineWidth,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -119,7 +115,6 @@ class CurlblankHost {
                 coilCount = e.coilCount,
                 lineWidth = 0,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -132,8 +127,8 @@ class CurlblankHost {
             coilCount = e.coilCount,
             lineWidth = e.lineWidth,
         )
-        configured = true
         reasonCode = 0
+        stats = stats.copy(readyCount = stats.readyCount + 1)
         lastMark = BlankMark.READY
         lastHint = ""
         stage = BlankStage.Ready
@@ -150,7 +145,6 @@ class CurlblankHost {
             coilCount = 0,
             lineWidth = 0,
         )
-        configured = false
         stage = BlankStage.Empty
         reasonCode = 0
         lastMark = BlankMark.READY

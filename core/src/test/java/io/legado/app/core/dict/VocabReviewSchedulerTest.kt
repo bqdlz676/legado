@@ -34,13 +34,13 @@ class VocabReviewSchedulerTest {
 
     /** 取 Scheduled 分支；非该态直接红，避免空断言。 */
     private fun scheduled(plan: ReviewPlan): ReviewPlan.Scheduled {
-        assertTrue(plan is ReviewPlan.Scheduled)
+        assertEquals(true, plan is ReviewPlan.Scheduled)
         return plan as ReviewPlan.Scheduled
     }
 
     /** 取 Ready 分支；非该态直接红。 */
     private fun ready(queue: ReviewQueue): ReviewQueue.Ready {
-        assertTrue(queue is ReviewQueue.Ready)
+        assertEquals(true, queue is ReviewQueue.Ready)
         return queue as ReviewQueue.Ready
     }
 
@@ -60,8 +60,8 @@ class VocabReviewSchedulerTest {
         assertEquals(2.5, plan.newEaseFactor, 1e-9)
         assertEquals(NOW + DAY, plan.dueAt)
         assertEquals(1, plan.newReviewCount)
-        assertFalse(plan.graduated)
-        assertFalse(plan.relapsed)
+        assertEquals(false, plan.graduated)
+        assertEquals(false, plan.relapsed)
         assertEquals(ReviewStatus.LEARNING, plan.status)
     }
 
@@ -84,7 +84,7 @@ class VocabReviewSchedulerTest {
         )
         assertEquals(2.6, plan.newEaseFactor, 1e-9)
         assertEquals(16, plan.newIntervalDays)
-        assertFalse(plan.relapsed)
+        assertEquals(false, plan.relapsed)
     }
 
     /** 勉强通过（q3）：间隔不成长（保底当前值），EF 下调 0.14 至 2.36；改坏勉强口径会红。 */
@@ -109,8 +109,8 @@ class VocabReviewSchedulerTest {
         )
         assertEquals(1, plan.newIntervalDays)
         assertEquals(0, plan.newReviewCount)
-        assertTrue(plan.relapsed)
-        assertFalse(plan.graduated)
+        assertEquals(true, plan.relapsed)
+        assertEquals(false, plan.graduated)
         assertEquals(ReviewStatus.RELAPSED, plan.status)
     }
 
@@ -122,7 +122,7 @@ class VocabReviewSchedulerTest {
         )
         assertEquals(1, plan.newIntervalDays)
         assertEquals(0, plan.newReviewCount)
-        assertTrue(plan.relapsed)
+        assertEquals(true, plan.relapsed)
         assertEquals(1.7, plan.newEaseFactor, 1e-9)
     }
 
@@ -132,10 +132,10 @@ class VocabReviewSchedulerTest {
     @Test
     fun qualityOutOfRangeRejected() {
         val high = VocabReviewScheduler.planReview(entry(), quality = 6, now = NOW)
-        assertTrue(high is ReviewPlan.InvalidQuality)
+        assertEquals(true, high is ReviewPlan.InvalidQuality)
         assertEquals(6, (high as ReviewPlan.InvalidQuality).quality)
         val low = VocabReviewScheduler.planReview(entry(), quality = -1, now = NOW)
-        assertTrue(low is ReviewPlan.InvalidQuality)
+        assertEquals(true, low is ReviewPlan.InvalidQuality)
         assertEquals(-1, (low as ReviewPlan.InvalidQuality).quality)
     }
 
@@ -147,7 +147,7 @@ class VocabReviewSchedulerTest {
             quality = 4,
             now = NOW,
         )
-        assertTrue(plan is ReviewPlan.ClockBackward)
+        assertEquals(true, plan is ReviewPlan.ClockBackward)
         assertEquals(NOW + 1_000L, (plan as ReviewPlan.ClockBackward).lastReviewedAt)
         assertEquals(NOW, plan.now)
     }
@@ -156,7 +156,7 @@ class VocabReviewSchedulerTest {
     @Test
     fun negativeIntervalRejected() {
         val plan = VocabReviewScheduler.planReview(entry(intervalDays = -1), quality = 4, now = NOW)
-        assertTrue(plan is ReviewPlan.InvalidEntry)
+        assertEquals(true, plan is ReviewPlan.InvalidEntry)
         assertTrue((plan as ReviewPlan.InvalidEntry).reason.contains("间隔"))
     }
 
@@ -164,7 +164,7 @@ class VocabReviewSchedulerTest {
     @Test
     fun blankIdRejected() {
         val plan = VocabReviewScheduler.planReview(entry(id = "   "), quality = 4, now = NOW)
-        assertTrue(plan is ReviewPlan.InvalidEntry)
+        assertEquals(true, plan is ReviewPlan.InvalidEntry)
         assertEquals(null, (plan as ReviewPlan.InvalidEntry).entryId)
     }
 
@@ -199,7 +199,7 @@ class VocabReviewSchedulerTest {
             VocabReviewScheduler.planReview(entry(reviewCount = 4), quality = 4, now = NOW),
         )
         assertEquals(5, plan.newReviewCount)
-        assertTrue(plan.graduated)
+        assertEquals(true, plan.graduated)
         assertEquals(ReviewStatus.GRADUATED, plan.status)
     }
 
@@ -229,7 +229,7 @@ class VocabReviewSchedulerTest {
     @Test
     fun emptyQueueIsEmptyState() {
         val queue = VocabReviewScheduler.dueQueue(emptyList(), now = NOW)
-        assertTrue(queue is ReviewQueue.Empty)
+        assertEquals(true, queue is ReviewQueue.Empty)
         assertTrue((queue as ReviewQueue.Empty).reason.isNotEmpty())
     }
 
@@ -240,7 +240,7 @@ class VocabReviewSchedulerTest {
             listOf(entry(id = "dup"), entry(id = "dup", createdAt = NOW - 5 * DAY)),
             now = NOW,
         )
-        assertTrue(queue is ReviewQueue.DuplicateIds)
+        assertEquals(true, queue is ReviewQueue.DuplicateIds)
         assertEquals(listOf("dup"), (queue as ReviewQueue.DuplicateIds).ids)
     }
 
@@ -281,11 +281,11 @@ class VocabReviewSchedulerTest {
         val late = ready(
             VocabReviewScheduler.dueQueue(listOf(entry(lastReviewedAt = NOW - 8 * DAY)), now = NOW),
         )
-        assertTrue(late.items.first().overdue)
+        assertEquals(true, late.items.first().overdue)
         val recent = ready(
             VocabReviewScheduler.dueQueue(listOf(entry(lastReviewedAt = NOW - 3 * DAY)), now = NOW),
         )
-        assertFalse(recent.items.first().overdue)
+        assertEquals(false, recent.items.first().overdue)
     }
 
     // ---- 队列：上限留痕 / 通知阈值 ----

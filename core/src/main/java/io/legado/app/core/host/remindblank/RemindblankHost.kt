@@ -20,6 +20,8 @@ import io.legado.app.core.host.remindblank.RemindblankStats
  * - 四态 Ready / Degraded(invalid 或权限缺失) / Empty(无空态) / Failed（判据⑥）。
  *
  * 边界兜底：布尔入参按 false 收；矛盾输入不抛错，降级为常规判定。
+ *
+ * 收口取舍：裁决优先级固定为权限 > 已读 > 无提醒 > 无空态，多重命中归属唯一可对账；未读数闭区间 [0, MAX_UNREAD]，等号原样接受、越界才钳，负值归零并记 invalid 留痕；已读标记与未读数矛盾时作废已读标记而不是丢弃整事件，矛盾以 invalid 留痕；布尔入参按 false 收，矛盾输入不抛错、降级为常规判定。
  */
 class RemindblankHost {
 

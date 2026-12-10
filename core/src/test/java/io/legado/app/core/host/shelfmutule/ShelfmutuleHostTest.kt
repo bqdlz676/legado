@@ -163,4 +163,36 @@ class ShelfmutuleHostTest {
         h.dispatch(ShelfmutuleEvent.SetInset(29.9f))
         assertTrue(h.state.hollow)
     }
+
+    // 主路径：托块数等于下限 1 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `blocks equal lower bound clamps neither`() {
+        val h = ShelfmutuleHost()
+        h.dispatch(ShelfmutuleEvent.SetBlocks(1))
+        assertEquals(1, h.state.spec.blockCount)
+        assertEquals(ShelfmutuleMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：嵌墙深等于上限 120mm 不钳制，不计 clamped。
+    @Test
+    fun `inset equal upper bound clamps neither`() {
+        val h = ShelfmutuleHost()
+        h.dispatch(ShelfmutuleEvent.SetBlocks(10))
+        h.dispatch(ShelfmutuleEvent.SetInset(120f))
+        assertEquals(120f, h.state.spec.insetMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    @Test
+    fun `repeated blocks event does not re-count hollow`() {
+        val h = ShelfmutuleHost()
+        h.dispatch(ShelfmutuleEvent.SetBlocks(10))
+        h.dispatch(ShelfmutuleEvent.SetInset(29f))
+        assertTrue(h.state.hollow)
+        assertEquals(1, h.stats.hollowCount)
+        h.dispatch(ShelfmutuleEvent.SetBlocks(11))
+        assertTrue(h.state.hollow)
+        assertEquals(1, h.stats.hollowCount)
+    }
 }

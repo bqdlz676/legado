@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkheliotrope2
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkheliotrope2.Heliotrope2Spec
 import io.legado.app.core.host.inkheliotrope2.Heliotrope2State
 import io.legado.app.core.host.inkheliotrope2.InkHeliotrope2Stats
@@ -182,7 +184,7 @@ class InkHeliotrope2Host {
     private fun lilacOf(): Float {
         val petalsPart = (petals ?: 0) / PETALS_MAX.toFloat() * WEIGHT_PETALS
         val magentaPart = magenta * WEIGHT_MAGENTA
-        val raw = minOf(1f, petalsPart + magentaPart)
+        val raw = min(1f, petalsPart + magentaPart)
         return raw.coerceIn(0f, 1f)
     }
 

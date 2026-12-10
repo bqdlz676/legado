@@ -139,4 +139,22 @@ class Readingbibliotheca2HostTest {
         assertEquals(a, Readingbibliotheca2Stats.Empty.merge(a))
         assertTrue(Readingbibliotheca2Stats.Empty.snapshot().values.all { it == 0 })
     }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = fresh()
+        h.dispatch(Readingbibliotheca2Event.Shelve(4))
+        h.dispatch(Readingbibliotheca2Event.Withdraw(1))
+        h.dispatch(Readingbibliotheca2Event.Catalog(0.7f))
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `non finite catalog lands invalid and counts invalid`() {
+        val h = fresh()
+        h.dispatch(Readingbibliotheca2Event.Catalog(Float.NaN))
+        assertEquals(BibliothecaMark.INVALID, h.lastMark)
+        assertEquals(1, h.stats.invalidCount)
+        assertEquals(0, h.state.shelved)
+    }
 }

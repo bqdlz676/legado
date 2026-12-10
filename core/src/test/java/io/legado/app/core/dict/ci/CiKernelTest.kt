@@ -2,8 +2,6 @@ package io.legado.app.core.dict.ci
 
 import io.legado.app.core.data.source.DegradationLog
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -83,7 +81,7 @@ class CiKernelTest {
     fun validHeaderAccepted() {
         val blob = ldic(zhRecords())
         val check = CiFormat.check(blob)
-        assertTrue(check is CiFormat.HeaderCheck.Ok)
+        assertEquals(true, check is CiFormat.HeaderCheck.Ok)
         assertEquals(zhRecords().size, (check as CiFormat.HeaderCheck.Ok).header.count)
     }
 
@@ -95,13 +93,13 @@ class CiKernelTest {
         val badMagic = ByteArray(CiFormat.HEADER_BYTES).also {
             "XXXX".toByteArray(StandardCharsets.US_ASCII).copyInto(it, 0)
         }
-        assertTrue(CiFormat.check(badMagic) is CiFormat.HeaderCheck.UnsupportedFormat)
+        assertEquals(true, CiFormat.check(badMagic) is CiFormat.HeaderCheck.UnsupportedFormat)
 
         val zeroCount = ByteArray(CiFormat.HEADER_BYTES).also {
             CiFormat.MAGIC.toByteArray(StandardCharsets.US_ASCII).copyInto(it, 0)
             // count / idxOff / dataOff 全 0 → 头字段非法
         }
-        assertTrue(CiFormat.check(zeroCount) is CiFormat.HeaderCheck.UnsupportedFormat)
+        assertEquals(true, CiFormat.check(zeroCount) is CiFormat.HeaderCheck.UnsupportedFormat)
 
         val store = CiStore.build(loader(mapOf(zhPath to badMagic)))
         assertEquals(0, store.size())
@@ -123,7 +121,7 @@ class CiKernelTest {
 
         val lookup = CiLookup.from(store)
         assertNull(lookup.exact("天下"))
-        assertTrue(lookup.prefix("天").words.isEmpty())
+        assertEquals(0, lookup.prefix("天").words.size)
         assertEquals(CiStats(0, 0, 0, 0), CiStatsOps.from(store))
         assertEquals(3, log.size())
     }
@@ -134,9 +132,8 @@ class CiKernelTest {
     @Test
     fun exactHitAndMiss() {
         val lookup = CiLookup.from(buildStore())
-        val hit = lookup.exact("天下")
-        assertNotNull(hit)
-        assertEquals("指中国；世间", hit!!.gloss)
+        val hit = requireNotNull(lookup.exact("天下")) { "命中条目应查到" }
+        assertEquals("指中国；世间", hit.gloss)
         assertEquals("天", hit.headChar)
         assertNull(lookup.exact("不存在的词"))
     }
@@ -149,7 +146,7 @@ class CiKernelTest {
         val lookup = CiLookup.from(buildStore())
         val hits = lookup.prefix("天", 10)
         assertEquals(listOf("天下", "天子"), hits.words)
-        assertFalse(hits.degraded)
+        assertEquals(false, hits.degraded)
     }
 
     // ---- ⑥ 前缀表缺失时退化扫描且 degraded ----
@@ -160,7 +157,7 @@ class CiKernelTest {
         val lookup = CiLookup.from(buildStore(withPrefix = false))
         val hits = lookup.prefix("天", 10)
         assertEquals(listOf("天下", "天子"), hits.words)
-        assertTrue(hits.degraded)
+        assertEquals(true, hits.degraded)
     }
 
     // ---- ⑦ byPinyin 主音优先 ----

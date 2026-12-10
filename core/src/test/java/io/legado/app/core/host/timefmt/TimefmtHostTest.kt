@@ -123,4 +123,21 @@ class TimefmtHostTest {
         assertEquals(1, snap["formattedCount"])
         assertEquals(0, snap["cappedCount"])
     }
+
+    // 主路径：时刻 0L 等号为非负下限，合法直出 Ready，快照时刻落零。
+    @Test
+    fun `zero now ms accepted lower bound`() {
+        val h = TimefmtHost()
+        h.dispatch(FmtEvent.Format(FmtRule(95), 0L))
+        assertEquals(TimefmtStage.Ready, h.stage)
+        assertEquals(0L, h.state.nowMs)
+    }
+
+    // 边界：恰 60 秒等号越过不足 1 分档，归分秒档，记 1 分 0 秒。
+    @Test
+    fun `sixty seconds equal boundary lands minutes`() {
+        val h = format(SECONDS_PER_MINUTE)
+        assertEquals(FmtBand.MINUTES, h.state.outcome.band)
+        assertEquals("1 分 0 秒", h.state.outcome.label)
+    }
 }

@@ -119,4 +119,19 @@ class SearchquotientHostTest {
         val summary = seededHost(10, 10, 1).accept(QuotientEvent.Compile).summary
         assertEquals(1f, summary.recall, 1e-6f)
     }
+
+    // 主路径：evaluate 直调，召回 3/10 为 0.3，首条位次倒数为 1.0。
+    @Test
+    fun `evaluate direct computes recall and reciprocal`() {
+        val summary = SearchquotientHost().evaluate(QuotientInput(hits = 3, total = 10, rank = 1))
+        assertEquals(0.3f, summary.recall, 1e-6f)
+        assertEquals(1f, summary.reciprocalRank, 1e-6f)
+    }
+
+    // 边界：位次为负不成立，倒数排名记 0。
+    @Test
+    fun `negative rank guards reciprocal to zero`() {
+        val summary = SearchquotientHost().evaluate(QuotientInput(hits = 2, total = 8, rank = -1))
+        assertEquals(0f, summary.reciprocalRank, 1e-6f)
+    }
 }

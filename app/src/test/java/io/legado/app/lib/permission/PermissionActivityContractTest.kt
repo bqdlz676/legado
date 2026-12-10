@@ -4,6 +4,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 权限 Activity 驳回链路接线契约静态扫描（纯 JVM，只用 org.junit；只读源码）。
+ *
+ * 覆盖：理由被抑制（拒绝计数超阈值）时，先回传空权限结果与提示，再 finish；
+ * 回调、提示、收尾三者顺序在位。断言以源码包含与下标顺序为准。
+ */
 class PermissionActivityContractTest {
 
     @Test

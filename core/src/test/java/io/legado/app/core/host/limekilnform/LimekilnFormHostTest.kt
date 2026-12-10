@@ -211,4 +211,53 @@ class LimekilnFormHostTest {
         )
         assertTrue(state is LimekilnFormState.Ready)
     }
+
+    @Test
+    fun `复位后成功失败计数一并清零`() {
+        val host = newHost()
+        host.dispatch(LimekilnFormEvent.Evaluate(LimekilnFormSpec(2.0, 4.0, 10.0)))
+        host.dispatch(LimekilnFormEvent.Evaluate(LimekilnFormSpec(0.0, 4.0, 10.0)))
+        host.dispatch(LimekilnFormEvent.Reset)
+        val snap = host.snapshot()
+        assertEquals(0, snap.readyCount)
+        assertEquals(0, snap.failedCount)
+    }
+
+    @Test
+    fun `空宿主快照计数全零`() {
+        val snap = newHost().snapshot()
+        assertEquals(0, snap.readyCount)
+        assertEquals(0, snap.invalidDiameterCount)
+        assertEquals(0, snap.idealDensityCount)
+    }
+
+    @Test
+    fun `适中密度计入适中档账目`() {
+        val host = newHost()
+        host.dispatch(LimekilnFormEvent.Evaluate(LimekilnFormSpec(2.0, 4.0, 10.0)))
+        assertEquals(1, host.snapshot().idealDensityCount)
+    }
+
+    @Test
+    fun `年循环窑次为年工时除单窑周期`() {
+        val host = newHost()
+        val result = (host.dispatch(LimekilnFormEvent.Evaluate(LimekilnFormSpec(2.0, 4.0, 10.0))) as LimekilnFormState.Ready).result
+        val expected = LimekilnFormConst.ANNUAL_AVAILABLE_HOURS / result.cycleHours
+        assertEquals(expected, result.annualCycles, 1e-9)
+    }
+
+    @Test
+    fun `灰渣折量等于装料乘渣率`() {
+        val host = newHost()
+        val result = (host.dispatch(LimekilnFormEvent.Evaluate(LimekilnFormSpec(2.0, 4.0, 10.0))) as LimekilnFormState.Ready).result
+        assertEquals(10.0 * LimekilnFormConst.SLAG_RATIO, result.slagTons, 1e-9)
+    }
+
+    @Test
+    fun `通风截面为底截面乘孔隙率`() {
+        val host = newHost()
+        val result = (host.dispatch(LimekilnFormEvent.Evaluate(LimekilnFormSpec(2.0, 4.0, 10.0))) as LimekilnFormState.Ready).result
+        val expected = result.baseAreaSqm * LimekilnFormConst.AIR_POROSITY
+        assertEquals(expected, result.airSectionSqm, 1e-9)
+    }
 }

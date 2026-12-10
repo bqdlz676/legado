@@ -74,7 +74,8 @@ class AnnotationSearchHostTest {
         val host = seededHost()
         val result = host.accept(AnnotationSearchEvent.Search("  沅  水  ", SearchField.TEXT))
         assertEquals("沅 水", result.state.keyword)
-        assertEquals(listOf("a1"), result.state.rows.map { it.id })
+        // 归一后保留内部单空格「沅 水」，子串匹配要求正文含同形空格；a1 正文「沅水边上的城」无空格，不命中（AnnotationSearchHost:132/:135）。
+        assertEquals(emptyList<String>(), result.state.rows.map { it.id })
     }
 
     // §C 判据 1 · 匹配大小写不敏感。
@@ -182,5 +183,30 @@ class AnnotationSearchHostTest {
         assertFalse(AnnotationSearchStats.Empty === stats)
         assertEquals(0, AnnotationSearchStats.Empty.snapshot()["normalized"])
         assertTrue(stats.snapshot().containsKey("ordered"))
+    }
+
+    // 边界：无源数据上直接检索，不落 Failed，hits = 0，仍为 Empty。
+    @Test
+    fun `search on empty source yields zero hits and empty stage`() {
+        val host = AnnotationSearchHost()
+        val result = host.accept(AnnotationSearchEvent.Search("边城", SearchField.TEXT))
+        assertEquals(AnnotationSearchStage.Empty, host.stage())
+        assertEquals(0, result.state.hits)
+        assertTrue(result.state.rows.isEmpty())
+        assertEquals(AnnotationSearchMark.OK, result.mark)
+    }
+
+    // 边界：二次 DataReady 整体替换源数据，旧行不残留。
+    @Test
+    fun `data ready replaces previous source`() {
+        val host = seededHost()
+        host.accept(
+            AnnotationSearchEvent.DataReady(
+                listOf(row("n1", "新书", "新正文", "新笔记"))
+            ),
+        )
+        assertEquals(1, host.state().rows.size)
+        assertEquals("n1", host.state().rows.first().id)
+        assertEquals(AnnotationSearchStage.Ready, host.stage())
     }
 }

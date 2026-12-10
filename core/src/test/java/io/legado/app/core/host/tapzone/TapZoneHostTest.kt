@@ -196,4 +196,24 @@ class TapZoneHostTest {
         assertEquals(TapStage.Failed, h.stage)
         assertEquals("coordinate is NaN", h.reason)
     }
+
+    // 主路径：坐标原点 0,0 等号合法入排，落左上区并挂起。
+    @Test
+    fun `origin zero coordinates accepted lower bound`() {
+        val h = host()
+        tap(h, 0f, 0f, 0L)
+        assertEquals(Zone.LEFT_TOP, h.state.lastZone)
+        assertTrue(h.pending)
+    }
+
+    // 边界：二次点击恰在 300ms 窗口等号内，判双击并消费挂起。
+    @Test
+    fun `double tap at window equal boundary doubles`() {
+        val h = host()
+        tap(h, 40f, 80f, 0L)
+        tap(h, 50f, 90f, 300L)
+        assertEquals(1, h.stats.doubledCount)
+        assertEquals(TapMark.DOUBLED, h.lastMark)
+        assertFalse(h.pending)
+    }
 }

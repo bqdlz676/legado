@@ -46,13 +46,13 @@ class NoopPortsTest {
         val port = NoopArtifactQueryPort()
         val result = port.query(sampleRequest)
         assertNotNull(result)
-        assertTrue(result is ArtifactQueryResult.Unavailable)
+        assertEquals(true, result is ArtifactQueryResult.Unavailable)
         assertTrue((result as ArtifactQueryResult.Unavailable).reason.isNotBlank())
     }
 
     @Test
     fun `noop artifact exposes an empty hit list constant`() {
-        assertTrue(NoopArtifactQueryPort.EMPTY_HITS.isEmpty())
+        assertEquals(0, NoopArtifactQueryPort.EMPTY_HITS.size)
     }
 
     // ---- FetchPort ----
@@ -62,7 +62,7 @@ class NoopPortsTest {
         val port = NoopFetchPort()
         val outcome = port.fetch(sampleFetch)
         assertNotNull(outcome)
-        assertTrue(outcome is FetchOutcome.Failure)
+        assertEquals(true, outcome is FetchOutcome.Failure)
         val failure = outcome as FetchOutcome.Failure
         assertEquals(FetchFailure.NETWORK_UNREACHABLE, failure.reason)
         assertNotNull(failure.detail)
@@ -76,7 +76,7 @@ class NoopPortsTest {
         val port = NoopVisionPort()
         val outcome = port.lineOfSight(sampleVision)
         assertNotNull(outcome)
-        assertTrue(outcome is VisionOutcome.Unknown)
+        assertEquals(true, outcome is VisionOutcome.Unknown)
         assertTrue((outcome as VisionOutcome.Unknown).reason.isNotBlank())
     }
 
@@ -88,9 +88,9 @@ class NoopPortsTest {
         val fetch: FetchPort = NoopFactory.fetch()
         val vision: VisionPort = NoopFactory.vision()
 
-        assertTrue(artifact is NoopArtifactQueryPort)
-        assertTrue(fetch is NoopFetchPort)
-        assertTrue(vision is NoopVisionPort)
+        assertEquals(true, artifact is NoopArtifactQueryPort)
+        assertEquals(true, fetch is NoopFetchPort)
+        assertEquals(true, vision is NoopVisionPort)
     }
 
     @Test

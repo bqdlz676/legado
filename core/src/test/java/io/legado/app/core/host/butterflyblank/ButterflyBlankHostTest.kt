@@ -1,6 +1,7 @@
 package io.legado.app.core.host.butterflyblank
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -162,5 +163,86 @@ class ButterflyBlankHostTest {
         )
         val tally = ButterflyBlankStats().tally(frames)
         assertTrue(ButterflyBlankStats().isHealthy(tally))
+    }
+
+    @Test
+    fun finiteAndNonFiniteCounts() {
+        val points = listOf(pt(0.0, 0.0), pt(Double.NaN, Double.NaN))
+        assertEquals(1, host.finiteCount(points))
+        assertEquals(1, host.nonFiniteCount(points))
+        assertTrue(host.hasAnyNonFinite(points))
+    }
+
+    @Test
+    fun withinBoundsChecksRectangle() {
+        val inside = listOf(pt(0.0, 0.0), pt(5.0, 0.0))
+        assertTrue(host.withinBounds(inside, 0.0, 5.0, 0.0, 1.0))
+        assertFalse(host.withinBounds(listOf(pt(6.0, 0.0)), 0.0, 5.0, 0.0, 1.0))
+    }
+
+    @Test
+    fun centroidAndBoundingBox() {
+        val points = listOf(pt(0.0, 0.0), pt(5.0, 0.0))
+        val (cx, cy) = host.centroid(points)
+        assertEquals(2.5, cx, 1e-9)
+        assertEquals(0.0, cy, 1e-9)
+        val box = host.boundingBox(points)
+        assertEquals(0.0, box.xMin, 1e-9)
+        assertEquals(5.0, box.xMax, 1e-9)
+        assertEquals(0.0, box.yMin, 1e-9)
+        assertEquals(0.0, box.yMax, 1e-9)
+    }
+
+    @Test
+    fun spreadRadiusHalfPairDistance() {
+        val points = listOf(pt(0.0, 0.0), pt(5.0, 0.0))
+        assertEquals(2.5, host.spreadRadius(points), 1e-9)
+    }
+
+    @Test
+    fun densestIndexFallbackForSinglePoint() {
+        assertEquals(0, host.densestIndex(listOf(pt(0.0, 0.0), pt(5.0, 0.0))))
+        assertEquals(-1, host.densestIndex(listOf(pt(1.0, 1.0))))
+    }
+
+    @Test
+    fun anomalyAndDegenerateFlags() {
+        val single = host.handle(listOf(pt(1.0, 1.0)), "s")
+        val normal = host.handle(listOf(pt(0.0, 0.0), pt(5.0, 0.0)), "n")
+        assertTrue(host.isAnomaly(single))
+        assertFalse(host.isAnomaly(normal))
+        assertTrue(host.isDegenerate(single))
+        assertFalse(host.isDegenerate(normal))
+    }
+
+    @Test
+    fun tallyDerivedCountersAndWorst() {
+        val frames = listOf(
+            host.handle(listOf(pt(0.0, 0.0)), "a"),
+            host.handle(listOf(pt(0.0, 0.0), pt(5.0, 0.0)), "b"),
+            host.handle(listOf(pt(0.0, 0.0), pt(5.0, 0.0)), "c")
+        )
+        val stats = ButterflyBlankStats()
+        val tally = stats.tally(frames)
+        assertEquals(1, stats.countOf(tally, BlankStatus.SINGLE))
+        assertEquals(3, stats.totalFrames(tally))
+        assertEquals(1, stats.anomalyCount(tally))
+        assertEquals(2.0 / 3.0, stats.normalRatio(tally), 1e-9)
+        assertEquals(1, stats.degenerateCount(tally))
+        assertEquals(0, stats.crowdedCount(tally))
+        assertEquals(BlankStatus.SINGLE, stats.worstStatus(tally))
+        assertTrue(stats.anomalyStatuses(tally).contains(BlankStatus.SINGLE))
+        assertTrue(stats.presentStatuses(tally).contains(BlankStatus.NORMAL))
+    }
+
+    @Test
+    fun needsInspectionThreshold() {
+        val frames = listOf(
+            host.handle(emptyList(), "a"),
+            host.handle(listOf(pt(0.0, 0.0), pt(5.0, 0.0)), "b"),
+            host.handle(listOf(pt(0.0, 0.0), pt(5.0, 0.0)), "c")
+        )
+        val tally = ButterflyBlankStats().tally(frames)
+        assertFalse(ButterflyBlankStats().needsInspection(tally, 0.5))
     }
 }

@@ -186,4 +186,22 @@ class ReadingcistHostTest {
         assertEquals(0, h.stats.clampedCount)
         assertEquals(ReadingcistStage.Ready, h.stage)
     }
+
+    // 主路径：两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingcistHost()
+        h.dispatch(ReadingcistEvent.SetSlots(60))
+        h.dispatch(ReadingcistEvent.SetSeals(4))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设箱格、层数取下限 0，可达度 = 120/120×0.7 + 8/8×0.3 = 1.0，不深埋。
+    @Test
+    fun `slots only blends zero seal layer part`() {
+        val h = ReadingcistHost()
+        h.dispatch(ReadingcistEvent.SetSlots(120))
+        assertEquals(1f, h.state.access, 1e-4f)
+        assertFalse(h.state.buried)
+    }
 }

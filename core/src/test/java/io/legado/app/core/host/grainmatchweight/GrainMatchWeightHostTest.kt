@@ -127,4 +127,24 @@ class GrainMatchWeightHostTest {
         val s = GrainMatchWeightModel.score(item("a", Double.NaN, Double.NaN), GrainMatchScheme.BALANCED)
         assertEquals(0.0, s.totalScore, 1e-9)
     }
+
+    // 边界 · 总分与纹路占比均平局时按编号升序。
+    @Test
+    fun `full tie resolves by item id ascending`() {
+        val ranked = GrainMatchWeightHost.rank(
+            listOf(item("b", 0.5, 0.5), item("a", 0.5, 0.5)),
+            GrainMatchScheme.BALANCED, 10)
+        assertEquals("a", ranked[0].itemId)
+        assertEquals("b", ranked[1].itemId)
+    }
+
+    // 对账 · 高纹路件在匹配优先方案下摆动为正、方案记匹配优先。
+    @Test
+    fun `contrast swing positive favors match first`() {
+        val c = GrainMatchWeightHost.contrast(listOf(item("a", 0.9, 0.2)))[0]
+        assertEquals(0.55, c.balancedTotal, 1e-9)
+        assertEquals(0.69, c.matchFirstTotal, 1e-9)
+        assertEquals(0.14, c.swing, 1e-9)
+        assertEquals(GrainMatchScheme.MATCH_FIRST, c.favored)
+    }
 }

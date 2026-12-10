@@ -1,6 +1,7 @@
 package io.legado.app.core.host.courtwallform
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -138,6 +139,63 @@ class CourtwallFormHostTest {
         val out = host.evaluateSquare(FormInput(40.0, thickness = 1.0, towers = 4))
         assertTrue(out.ok)
         val derived = stats.deriveSquare(out, FormInput(40.0, 1.0, 4))
+        // 外廓面积 40²=1600 ≥1500 落巨型档（Stats:109-114）
+        assertEquals(SizeBand.HUGE, derived.sizeBand)
+    }
+
+    @Test
+    fun `rect net area wall volume coverage aspect`() {
+        val out = host.evaluateRect(RectFormInput(30.0, 20.0, 1.0, 4))
+        assertEquals(504.0, out.netArea, 1e-9)
+        assertEquals(600.0, out.wallVolume, 1e-9)
+        assertEquals(360.0, out.towerCoverageAngle, 1e-9)
+        val derived = stats.deriveRect(out, RectFormInput(30.0, 20.0, 1.0, 4))
+        assertEquals(1.5, derived.aspectRatio, 1e-9)
         assertEquals(SizeBand.LARGE, derived.sizeBand)
+    }
+
+    @Test
+    fun `rect width finite sign and interior and tower guards`() {
+        assertEquals(FormCode.WIDTH_NON_POSITIVE,
+            host.evaluateRect(RectFormInput(30.0, 0.0, 1.0, 4)).code)
+        assertEquals(FormCode.WIDTH_NON_FINITE,
+            host.evaluateRect(RectFormInput(30.0, Double.NaN, 1.0, 4)).code)
+        assertEquals(FormCode.THICKNESS_EATS_INTERIOR,
+            host.evaluateRect(RectFormInput(3.0, 3.0, 2.0, 4)).code)
+        assertEquals(FormCode.TOWERS_NEGATIVE,
+            host.evaluateRect(RectFormInput(30.0, 20.0, 1.0, -1)).code)
+        assertEquals(FormCode.TOWERS_OVER_CAP,
+            host.evaluateRect(RectFormInput(30.0, 20.0, 1.0, 9)).code)
+    }
+
+    @Test
+    fun `square derived footprint ratios perimeter band`() {
+        val input = FormInput(20.0, 1.0, 4)
+        val out = host.evaluateSquare(input)
+        val derived = stats.deriveSquare(out, input)
+        assertEquals(76.0, derived.wallFootprint, 1e-9)
+        assertEquals(0.05, derived.thicknessRatio, 1e-9)
+        assertEquals(1.0, derived.coverageRatio, 1e-9)
+        assertEquals(90.0, derived.meanAnglePerTower, 1e-9)
+        assertEquals(80.0, derived.perimeter, 1e-9)
+        assertEquals(SizeBand.MEDIUM, derived.sizeBand)
+    }
+
+    @Test
+    fun `compare area wall density closed coverage`() {
+        val square = host.evaluateSquare(FormInput(20.0, 1.0, 4))
+        val rect = host.evaluateRect(RectFormInput(30.0, 20.0, 1.0, 4))
+        assertEquals(-200.0, stats.compareArea(square, rect), 1e-9)
+        assertEquals(480.0 / 76.0, stats.wallDensity(square), 1e-9)
+        assertTrue(stats.isCoverageClosed(square))
+        assertFalse(stats.isCoverageClosed(host.evaluateSquare(FormInput(20.0, 1.0, 2))))
+    }
+
+    @Test
+    fun `size bands small medium huge boundaries`() {
+        assertEquals(SizeBand.SMALL,
+            stats.deriveSquare(host.evaluateSquare(FormInput(8.0, 0.5, 1)), FormInput(8.0, 0.5, 1)).sizeBand)
+        assertEquals(SizeBand.HUGE,
+            stats.deriveSquare(host.evaluateSquare(FormInput(40.0, 1.0, 4)), FormInput(40.0, 1.0, 4)).sizeBand)
     }
 }

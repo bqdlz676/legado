@@ -1,5 +1,8 @@
 package io.legado.app.core.host.hammerheadblank
 
+import kotlin.math.max
+import kotlin.math.min
+
 /**
  * 病态输入兜底器（纯 JVM：不读时钟、不做 IO、不持线程）。
  *
@@ -43,7 +46,7 @@ class HammerheadblankHost(
         val mass = copperMass(vol.value)
         val temp = peakTemp(air.value)
         val deform = deformation(anvil.value, temp)
-        val level = maxOf(vol.level, air.level, anvil.level)
+        val level = max(max(vol.level, air.level), anvil.level)
         val code = heaviest(vol.code, air.code, anvil.code)
         val outcome = BlankOutcome(
             scenario = case.scenario,
@@ -107,7 +110,7 @@ class HammerheadblankHost(
     /** 炉温峰值 = 熔点 + 净化风量 × 温升系数，封顶截断；风量托零后温度停在熔点。 */
     private fun peakTemp(airflow: Double): Double {
         val raised = constants.meltingPointC + airflow * constants.airflowPerDegree
-        return minOf(raised, constants.tempCapC)
+        return min(raised, constants.tempCapC)
     }
 
     /** 单位锤击变形量：砧面托零后变形回退零，不做除零；否则按升温系数与砧面反比折算。 */

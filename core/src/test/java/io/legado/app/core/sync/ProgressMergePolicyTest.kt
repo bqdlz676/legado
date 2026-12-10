@@ -26,37 +26,37 @@ class ProgressMergePolicyTest {
 
     /** 取 Merged 分支；非该态直接红，避免空断言。 */
     private fun merged(result: ProgressMergeResult): ProgressMergeResult.Merged {
-        assertTrue(result is ProgressMergeResult.Merged)
+        assertEquals(true, result is ProgressMergeResult.Merged)
         return result as ProgressMergeResult.Merged
     }
 
     /** 取 SingleSide 分支；非该态直接红。 */
     private fun single(result: ProgressMergeResult): ProgressMergeResult.SingleSide {
-        assertTrue(result is ProgressMergeResult.SingleSide)
+        assertEquals(true, result is ProgressMergeResult.SingleSide)
         return result as ProgressMergeResult.SingleSide
     }
 
     /** 取 BookIdMismatch 分支；非该态直接红。 */
     private fun mismatch(result: ProgressMergeResult): ProgressMergeResult.BookIdMismatch {
-        assertTrue(result is ProgressMergeResult.BookIdMismatch)
+        assertEquals(true, result is ProgressMergeResult.BookIdMismatch)
         return result as ProgressMergeResult.BookIdMismatch
     }
 
     /** 取 SuspiciousTimeline 分支；非该态直接红。 */
     private fun suspicious(result: ProgressMergeResult): ProgressMergeResult.SuspiciousTimeline {
-        assertTrue(result is ProgressMergeResult.SuspiciousTimeline)
+        assertEquals(true, result is ProgressMergeResult.SuspiciousTimeline)
         return result as ProgressMergeResult.SuspiciousTimeline
     }
 
     /** 取 NoChange 分支；非该态直接红。 */
     private fun noChange(result: ProgressMergeResult): ProgressMergeResult.NoChange {
-        assertTrue(result is ProgressMergeResult.NoChange)
+        assertEquals(true, result is ProgressMergeResult.NoChange)
         return result as ProgressMergeResult.NoChange
     }
 
     /** 取 NoData 分支；非该态直接红。 */
     private fun noData(result: ProgressMergeResult): ProgressMergeResult.NoData {
-        assertTrue(result is ProgressMergeResult.NoData)
+        assertEquals(true, result is ProgressMergeResult.NoData)
         return result as ProgressMergeResult.NoData
     }
 

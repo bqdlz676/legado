@@ -1,6 +1,8 @@
 package io.legado.app.core.host.rinseweight
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -46,6 +48,42 @@ class RinseWeightHostTest {
         result.entries.forEach {
             assertEquals(1.0, it.waterShare + it.glazeShare, 1e-9)
         }
+    }
+
+    // 边界值：容水比判定式 `waterRatio in 0.0..1.0`、耗釉 `glazeUse >= 0.0`（Host:18-19），包容性。
+    // 手算：lo 容水 0.0/耗釉 0.0、hi 容水 1.0/耗釉 0.0，两条均合法入榜；
+    // 耗釉全相等归一回退中性 0.5，hi 容水归一为 1、lo 为 0，故 hi 居首。
+    @Test
+    fun `容水比 0 与 1、耗釉 0 均为合法记录`() {
+        val records = listOf(
+            RinseRecord("lo", 0.0, 0.0),
+            RinseRecord("hi", 1.0, 0.0)
+        )
+        val result = RinseWeightHost.rank(records, WeightScheme.BALANCED, 2)
+        assertEquals(2, result.entries.size)
+        assertEquals("hi", result.entries.first().id)
+    }
+
+    // 手算：容水比判定 `in 0.0..1.0`，紧邻界外第一值 1.001>1.0、-0.001<0.0 均非法。
+    @Test
+    fun `紧邻容水比界外第一值判非法记录`() {
+        val over = RinseWeightHost.rank(
+            listOf(RinseRecord("over", 1.001, 0.2)), WeightScheme.BALANCED, 2
+        )
+        assertEquals(WeightErrorCode.INVALID_RECORD, over.errorCode)
+        val under = RinseWeightHost.rank(
+            listOf(RinseRecord("under", -0.001, 0.2)), WeightScheme.BALANCED, 2
+        )
+        assertEquals(WeightErrorCode.INVALID_RECORD, under.errorCode)
+    }
+
+    // 手算：耗釉判定 `glazeUse >= 0.0`，紧邻零下界外第一值 -0.001<0.0 非法。
+    @Test
+    fun `紧邻耗釉零下界外第一值判非法记录`() {
+        val bad = RinseWeightHost.rank(
+            listOf(RinseRecord("neg", 0.5, -0.001)), WeightScheme.BALANCED, 2
+        )
+        assertEquals(WeightErrorCode.INVALID_RECORD, bad.errorCode)
     }
 
     @Test
@@ -143,5 +181,70 @@ class RinseWeightHostTest {
         val empty = RinseRankResult(emptyList(), WeightScheme.BALANCED, 0,
             WeightErrorCode.EMPTY_INPUT, "空")
         assertEquals(0.0, RinseWeightStats.scoreSpread(empty), 1e-9)
+    }
+
+    // 干净双记录：x 容水满 / 耗釉零，y 反之；均衡方案下 x 得分 1.0、y 得分 0.0
+    private fun cleanPair() = listOf(
+        RinseRecord("x", 1.0, 0.0),
+        RinseRecord("y", 0.0, 1.0)
+    )
+
+    @Test
+    fun `按标识回查条目与榜首标识顺序`() {
+        val result = RinseWeightHost.rank(cleanPair(), WeightScheme.BALANCED, 2)
+        val hit = RinseWeightHost.findById(result, "x")
+        assertEquals("x", hit?.id)
+        assertEquals(1, hit?.rank)
+        assertNull(RinseWeightHost.findById(result, "z"))
+        assertEquals(listOf("x", "y"), RinseWeightHost.topIds(result))
+        val empty = RinseRankResult(emptyList(), WeightScheme.BALANCED, 0,
+            WeightErrorCode.EMPTY_INPUT, "空")
+        assertEquals(emptyList<String>(), RinseWeightHost.topIds(empty))
+    }
+
+    @Test
+    fun `均值中位极差并列条数取具体值`() {
+        val result = RinseWeightHost.rank(cleanPair(), WeightScheme.BALANCED, 2)
+        assertEquals(0.5, RinseWeightHost.averageScore(result), 1e-9)
+        assertEquals(0.5, RinseWeightHost.averageWaterShare(result), 1e-9)
+        assertEquals(0.5, RinseWeightStats.medianScore(result), 1e-9)
+        assertEquals(1.0, RinseWeightStats.scoreSpread(result), 1e-9)
+        assertEquals(0, RinseWeightHost.tiedCount(result))
+        assertEquals(0.5, RinseWeightStats.topKBalance(result), 1e-9)
+        val empty = RinseRankResult(emptyList(), WeightScheme.BALANCED, 0,
+            WeightErrorCode.EMPTY_INPUT, "空")
+        assertEquals(0.0, RinseWeightStats.medianScore(empty), 1e-9)
+        assertEquals(0, RinseWeightHost.tiedCount(empty))
+    }
+
+    @Test
+    fun `主导段方案注记与权重留痕`() {
+        val result = RinseWeightHost.rank(cleanPair(), WeightScheme.BALANCED, 2)
+        assertFalse(RinseWeightStats.glazeDominated(result))
+        assertEquals("均衡方案", RinseWeightStats.schemeName(result))
+        val snapshot = RinseWeightStats.coefficientSnapshot(WeightScheme.BALANCED)
+        assertEquals(0.5, snapshot["waterWeight"] ?: 0.0, 1e-9)
+        assertEquals(0.5, snapshot["glazeWeight"] ?: 0.0, 1e-9)
+    }
+
+    @Test
+    fun `合法记录过滤与占比`() {
+        val mixed = listOf(
+            RinseRecord("x", 1.0, 0.0),
+            RinseRecord("bad", Double.NaN, 0.2)
+        )
+        assertEquals(1, RinseWeightHost.validRecords(mixed).size)
+        assertEquals(0.5, RinseWeightHost.validRatio(mixed), 1e-9)
+        assertEquals(0.0, RinseWeightHost.validRatio(emptyList()), 1e-9)
+    }
+
+    @Test
+    fun `两方案榜首差取具体值`() {
+        val balanced = RinseWeightHost.rank(cleanPair(), WeightScheme.BALANCED, 2)
+        val saving = RinseWeightHost.rank(cleanPair(), WeightScheme.GLAZE_SAVING, 2)
+        assertEquals(0.0, RinseWeightStats.top1SchemeGap(balanced, saving), 1e-9)
+        val empty = RinseRankResult(emptyList(), WeightScheme.BALANCED, 0,
+            WeightErrorCode.EMPTY_INPUT, "空")
+        assertEquals(0.0, RinseWeightStats.top1SchemeGap(empty, saving), 1e-9)
     }
 }

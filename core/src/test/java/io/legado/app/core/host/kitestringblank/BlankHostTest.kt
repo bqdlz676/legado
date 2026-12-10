@@ -159,4 +159,40 @@ class BlankHostTest {
         assertTrue(stats.totalFallbackArea(results) >= 0.0)
         assertTrue(stats.totalFallbackLine(results) >= 0.0)
     }
+
+    @Test
+    fun `兜底与正常占比按混合批折算`() {
+        val list = listOf(
+            BlankParams(2.0, 4, 45.0, present = true),
+            BlankParams(0.0, 0, 0.0, present = false),
+            BlankParams(Double.NaN, 2, Double.NaN, present = true)
+        )
+        val results = list.map { host.evaluate(it) }
+        assertEquals(2.0 / 3.0, stats.fallbackRate(results), 1e-12)
+        assertEquals(1.0 / 3.0, stats.normalRate(results), 1e-12)
+    }
+
+    @Test
+    fun `按类别计数取某类条数`() {
+        val results = host.evaluateSix().values.toList()
+        assertEquals(1, stats.countOfKind(results, BlankKind.EMPTY_SKELETON))
+    }
+
+    @Test
+    fun `安全面积估算非正回零`() {
+        assertEquals(0.0, host.safeAreaOf(0.0), 1e-12)
+        assertEquals(0.0, host.safeAreaOf(-1.0), 1e-12)
+    }
+
+    @Test
+    fun `安全提线长度非正回零`() {
+        assertEquals(0.0, host.safeLineOf(0.0), 1e-12)
+        assertEquals(0.0, host.safeLineOf(Double.NaN), 1e-12)
+    }
+
+    @Test
+    fun `兜底平均面积由兜底条目折算`() {
+        val results = host.evaluateSix().values.toList()
+        assertEquals(stats.totalFallbackArea(results) / stats.fallbackCount(results), stats.avgFallbackArea(results), 1e-12)
+    }
 }

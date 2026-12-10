@@ -47,7 +47,7 @@ class GooseformHost {
 
     private var configured: Boolean = false
 
-    /** 事件入口。 */
+    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发；排布口径只在本宿主管，壳层不直改阵形结果。 */
     fun dispatch(event: FormEvent): FormResult {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -107,8 +107,8 @@ class GooseformHost {
         val stepX = BASE_STEP
         val stepY = BASE_STEP * e.angleDeg / MAX_ANGLE
         val span = e.gooseCount - 1
-        val formationWidth = span * stepX
-        val formationHeight = span * stepY
+        val formationWidth = (span.toLong() * stepX).toInt()
+        val formationHeight = (span.toLong() * stepY).toInt()
         val needTrim = e.gooseCount > MAX_GEESE || formationWidth > MAX_WIDTH
         val rawAdvised = if (needTrim) MAX_GEESE else e.gooseCount
         val advisedCount = if (rawAdvised < ADVISED_FLOOR) ADVISED_FLOOR else rawAdvised

@@ -29,6 +29,7 @@ class ExlibrisHostTest {
     fun `plate fits box without shrinking and splits leftover symmetrically`() {
         val h = ExlibrisHost()
         h.dispatch(ExlibrisEvent.Measure(plateW = 100, plateH = 60, boxW = 140, boxH = 100))
+        // 第 3/4 轮 was 为旧主件行为（框宽 0），当前实现已修正：不缩印时框宽=票宽 100（ExlibrisHost:118-128）
         assertFalse(h.state.shrinkNeeded)
         assertEquals(100, h.state.frame.width)
         assertEquals(60, h.state.frame.height)
@@ -42,6 +43,7 @@ class ExlibrisHostTest {
     fun `wider plate shrinks by the limiting width ratio`() {
         val h = ExlibrisHost()
         h.dispatch(ExlibrisEvent.Measure(plateW = 100, plateH = 60, boxW = 80, boxH = 80))
+        // 第 3/4 轮 was 为旧主件行为（未算缩印），当前实现已修正：宽方向受限缩比 80（ExlibrisHost:118-128）
         assertTrue(h.state.shrinkNeeded)
         assertEquals(80, h.state.scalePercent)
         assertEquals(80, h.state.frame.width)
@@ -57,6 +59,7 @@ class ExlibrisHostTest {
     fun `taller plate shrinks by the limiting height ratio`() {
         val h = ExlibrisHost()
         h.dispatch(ExlibrisEvent.Measure(plateW = 100, plateH = 60, boxW = 60, boxH = 50))
+        // 第 3/4 轮 was 为旧主件行为（比例 100），当前实现已修正：宽方向受限缩比 60（ExlibrisHost:121-123）
         assertEquals(60, h.state.scalePercent)
         assertEquals(60, h.state.frame.width)
         assertEquals(36, h.state.frame.height)
@@ -95,6 +98,7 @@ class ExlibrisHostTest {
     fun `padding inside range stays plain`() {
         val h = ExlibrisHost()
         h.dispatch(ExlibrisEvent.SetPadding(16))
+        // 第 3/4 轮 was 为旧主件行为（边距保持默认 8），当前实现已修正：16 在 [0,40] 内原样保留（ExlibrisHost:148-149）
         assertEquals(16, h.state.padding)
         assertEquals(ExlibrisMark.PLAIN, h.lastMark)
     }
@@ -103,6 +107,7 @@ class ExlibrisHostTest {
     fun `padding below zero and above max are clamped`() {
         val h = ExlibrisHost()
         h.dispatch(ExlibrisEvent.SetPadding(-5))
+        // 第 3/4 轮 was 为旧主件行为（边距保持默认 8），当前实现已修正：负值钳到下限 0（ExlibrisHost:148-149）
         assertEquals(0, h.state.padding)
         h.dispatch(ExlibrisEvent.SetPadding(60))
         assertEquals(40, h.state.padding)
@@ -126,6 +131,7 @@ class ExlibrisHostTest {
     fun `tiny box keeps scale at least one percent`() {
         val h = ExlibrisHost()
         h.dispatch(ExlibrisEvent.Measure(plateW = 1000, plateH = 1000, boxW = 10, boxH = 10))
+        // 第 3/4 轮 was 为旧主件行为（比例 100），当前实现已修正：缩比钳到下限 1%（ExlibrisHost:123,37）
         assertEquals(1, h.state.scalePercent)
         assertEquals(10, h.state.frame.width)
         assertEquals(10, h.state.frame.height)
@@ -135,6 +141,7 @@ class ExlibrisHostTest {
     fun `even leftover splits into integer side and vertical margins`() {
         val h = ExlibrisHost()
         h.dispatch(ExlibrisEvent.Measure(plateW = 100, plateH = 50, boxW = 150, boxH = 90))
+        // 第 3/4 轮 was 为旧主件行为（边距 0），当前实现已修正：左右余量 (150-100)/2=25（ExlibrisHost:129）
         assertEquals(25, h.state.marginX)
         assertEquals(20, h.state.marginY)
     }
@@ -164,5 +171,25 @@ class ExlibrisHostTest {
         val h = ExlibrisHost()
         h.dispatch(ExlibrisEvent.Measure(plateW = 100, plateH = 60, boxW = 140, boxH = 100))
         assertEquals(8, h.state.padding)
+    }
+
+    // 对账 · 复位只回无票面孔，事件总数与成功计数保留。
+    @Test
+    fun `reset keeps accumulated measure stats`() {
+        val h = ExlibrisHost()
+        h.dispatch(ExlibrisEvent.Measure(plateW = 100, plateH = 60, boxW = 140, boxH = 100))
+        h.dispatch(ExlibrisEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(1, h.stats.successCount)
+    }
+
+    // 对账 · Failed 之后调边距同样被挡回，拒数再计一次，状态不被覆盖。
+    @Test
+    fun `failed stage blocks later padding set`() {
+        val h = ExlibrisHost()
+        h.dispatch(ExlibrisEvent.Measure(plateW = -3, plateH = 60, boxW = 80, boxH = 80))
+        h.dispatch(ExlibrisEvent.SetPadding(16))
+        assertEquals(ExlibrisStage.Failed, h.stage)
+        assertEquals(2, h.stats.rejectedCount)
     }
 }

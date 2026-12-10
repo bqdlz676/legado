@@ -1,5 +1,7 @@
 package io.legado.app.core.host.charcoalwweight
 
+import kotlin.math.min
+
 /**
  * 双权重排序宿主：出炭率与耗柴归一后按方案权重合成综合分，输出名次与贡献分解。
  * 除零全部钳制；非法批次剔除留痕，不抛异常。
@@ -90,10 +92,10 @@ class WeightHost {
         )
     }
 
-    /** 批次合法性：编号非空、两项非负且非 NaN；负数与缺测不参与排序。 */
+    /** 批次合法性：编号非空、两项非负且为有限值；负数、NaN、±∞ 与缺测不参与排序。 */
     private fun isValid(batch: KilnBatch): Boolean {
         if (batch.id.isBlank()) return false
-        if (isNan(batch.charcoalKg) || isNan(batch.woodKg)) return false
+        if (!batch.charcoalKg.isFinite() || !batch.woodKg.isFinite()) return false
         return batch.charcoalKg >= 0.0 && batch.woodKg >= 0.0
     }
 
@@ -136,12 +138,7 @@ class WeightHost {
     /** TopK 钳制：负数与零取 0，超出总数取总数。 */
     private fun clampTopK(topK: Int, total: Int): Int {
         if (topK <= 0) return 0
-        return minOf(topK, total)
-    }
-
-    /** NaN 识别：NaN 不等于自身。 */
-    private fun isNan(value: Double): Boolean {
-        return value != value
+        return min(topK, total)
     }
 
     /** 直取前列：只返回前 K 条条目，便于上层卡片直读；空批次返回空表。 */
@@ -160,8 +157,9 @@ class WeightHost {
         return batches.count { !isValid(it) }
     }
 
-    /** 单条出炭率直算：分母非正返回 0，供注记快速查值。 */
+    /** 单条出炭率直算：非有限（NaN / ±Inf）或分母非正返回 0，供注记快速查值。 */
     fun rateOf(batch: KilnBatch): Double {
+        if (!batch.charcoalKg.isFinite() || !batch.woodKg.isFinite()) return 0.0
         if (batch.woodKg > 0.0) return batch.charcoalKg / batch.woodKg
         return 0.0
     }

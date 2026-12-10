@@ -8,6 +8,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 外部分享导入关联收口单测（纯 JVM，只读项目源码文本，不实例化 Activity / ViewModel）。
+ *
+ * 覆盖两路：
+ *  ① 纯函数口径——分享文本 URL 抽取结果等值比对、受支持 MIME 类型谓词裁决；
+ *  ② 源码静态反证——Manifest intent-filter、Activity 转发链、ViewModel 派发与清理、
+ *     JS 源文件正则接线均回读源码文本核对，contains / indexOf 顺序 / 正则匹配属接线契约，保留原形态。
+ */
 class SharedImportAssociationTest {
 
     @Test
@@ -49,16 +57,16 @@ class SharedImportAssociationTest {
 
     @Test
     fun `share import accepts supported json book and archive mime types`() {
-        assertTrue(isSupportedSharedImportMimeType("text/plain"))
-        assertTrue(isSupportedSharedImportMimeType("text/*"))
-        assertTrue(isSupportedSharedImportMimeType("application/json"))
-        assertTrue(isSupportedSharedImportMimeType("APPLICATION/JSON"))
+        assertEquals(true, isSupportedSharedImportMimeType("text/plain"))
+        assertEquals(true, isSupportedSharedImportMimeType("text/*"))
+        assertEquals(true, isSupportedSharedImportMimeType("application/json"))
+        assertEquals(true, isSupportedSharedImportMimeType("APPLICATION/JSON"))
         assertFalse(isSupportedSharedImportMimeType("application/javascript"))
-        assertTrue(isSupportedSharedImportMimeType("application/octet-stream"))
-        assertTrue(isSupportedSharedImportMimeType("application/epub+zip"))
-        assertTrue(isSupportedSharedImportMimeType("application/pdf"))
-        assertTrue(isSupportedSharedImportMimeType("application/zip"))
-        assertTrue(isSupportedSharedImportMimeType("application/x-zip-compressed"))
+        assertEquals(true, isSupportedSharedImportMimeType("application/octet-stream"))
+        assertEquals(true, isSupportedSharedImportMimeType("application/epub+zip"))
+        assertEquals(true, isSupportedSharedImportMimeType("application/pdf"))
+        assertEquals(true, isSupportedSharedImportMimeType("application/zip"))
+        assertEquals(true, isSupportedSharedImportMimeType("application/x-zip-compressed"))
         assertFalse(isSupportedSharedImportMimeType("image/png"))
         assertFalse(isSupportedSharedImportMimeType(null))
     }

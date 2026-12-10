@@ -1,5 +1,8 @@
 package io.legado.app.core.host.noonstep
 
+/** 一日分钟数（24 × 60）：Host 落段校验与 Stats 带时长推算共用同一口径。 */
+const val DAY_MINUTES = 1440
+
 /**
  * 一日光段标签；夜段在晨前与暮后重复出现，共用 NIGHT 标签。
  */

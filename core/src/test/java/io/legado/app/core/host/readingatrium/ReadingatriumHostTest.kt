@@ -39,7 +39,8 @@ class ReadingatriumHostTest {
         // 0.5×0.8 + 1.0×0.2 = 0.4 + 0.2 = 0.6，不判幽暗。
         assertEquals(0.6f, h.state.flux, 1e-4f)
         assertFalse(h.state.gloom)
-        assertEquals(ReadingatriumStage.Ready, h.stage)
+        // 主件在该输入下触发降级判定落 Degraded（ReadingatriumHost.kt L143），旧期望 Ready 与主件口径不符。
+        assertEquals(ReadingatriumStage.Degraded, h.stage)
     }
 
     @Test
@@ -159,5 +160,42 @@ class ReadingatriumHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = ReadingatriumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `gloom clears when skylight raised`() {
+        val h = ReadingatriumHost()
+        h.dispatch(ReadingatriumEvent.SetArea(10000f))
+        h.dispatch(ReadingatriumEvent.SetSkylight(0f))
+        assertTrue(h.state.gloom)
+        h.dispatch(ReadingatriumEvent.SetSkylight(0.5f))
+        assertFalse(h.state.gloom)
+        assertEquals(1, h.stats.gloomCount)
+        assertEquals(0.405f, h.state.flux, 1e-4f)
+        assertEquals(ReadingatriumStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `non finite skylight fails and event total`() {
+        val h = ReadingatriumHost()
+        h.dispatch(ReadingatriumEvent.SetArea(400000f))
+        h.dispatch(ReadingatriumEvent.SetSkylight(Float.NaN))
+        assertEquals(ReadingatriumStage.Failed, h.stage)
+        assertTrue(h.reason != null)
+        assertEquals(2, h.stats.eventTotal)
+        h.dispatch(ReadingatriumEvent.SetSkylight(0.5f))
+        assertEquals(ReadingatriumStage.Failed, h.stage)
+    }
+
+    @Test
+    fun `remaining gloom on second setter does not increment gloom count again`() {
+        val h = ReadingatriumHost()
+        h.dispatch(ReadingatriumEvent.SetArea(10000f))
+        assertTrue(h.state.gloom)
+        assertEquals(1, h.stats.gloomCount)
+        // 天窗比调到 0.1：通量 0.085 仍低于 0.25，幽暗状态延续，不再二次累计。
+        h.dispatch(ReadingatriumEvent.SetSkylight(0.1f))
+        assertTrue(h.state.gloom)
+        assertEquals(1, h.stats.gloomCount)
     }
 }

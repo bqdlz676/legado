@@ -125,6 +125,14 @@ class SealRotHostTest {
     }
 
     @Test
+    fun `valid rect event increments success count once`() {
+        val h = host()
+        h.dispatch(RotEvent.Rect(width = 48, height = 48, nowMs = 1700000000000L))
+        assertEquals(1, h.stats.successCount)
+        assertEquals(1, h.stats.rotatedCount)
+    }
+
+    @Test
     fun `successful rotation counts rotated once`() {
         val h = host()
         rotate(h, 5)

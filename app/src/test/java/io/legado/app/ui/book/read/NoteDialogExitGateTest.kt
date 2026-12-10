@@ -3,7 +3,6 @@ package io.legado.app.ui.book.read
 import io.legado.app.ui.book.read.ink.ReaderSheetExitPhase
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -24,7 +23,7 @@ class NoteDialogExitGateTest {
         assertEquals(ReaderSheetExitPhase.REMOVED, gate.phase)
         assertFalse(gate.isComposed)
         assertFalse(gate.visible)
-        assertTrue(gate.canOpen)
+        assertEquals(true, gate.canOpen)
     }
 
     @Test
@@ -34,9 +33,9 @@ class NoteDialogExitGateTest {
         gate.open()
 
         assertEquals(ReaderSheetExitPhase.OPEN, gate.phase)
-        assertTrue(gate.isComposed)
-        assertTrue(gate.visible)
-        assertTrue(gate.canOpen)
+        assertEquals(true, gate.isComposed)
+        assertEquals(true, gate.visible)
+        assertEquals(true, gate.canOpen)
     }
 
     @Test
@@ -48,7 +47,7 @@ class NoteDialogExitGateTest {
 
         assertEquals(ReaderSheetExitPhase.EXITING, gate.phase)
         // 子树保留：离场段仍按原内容组合；可见性已翻 false，播组件内离场动画。
-        assertTrue(gate.isComposed)
+        assertEquals(true, gate.isComposed)
         assertFalse(gate.visible)
     }
 
@@ -62,7 +61,7 @@ class NoteDialogExitGateTest {
         // 离场段重复 beginExit 不改阶段，子树仍在。
         gate.beginExit()
         assertEquals(ReaderSheetExitPhase.EXITING, gate.phase)
-        assertTrue(gate.isComposed)
+        assertEquals(true, gate.isComposed)
     }
 
     @Test
@@ -76,7 +75,7 @@ class NoteDialogExitGateTest {
         assertEquals(ReaderSheetExitPhase.REMOVED, gate.phase)
         assertFalse(gate.isComposed)
         assertFalse(gate.visible)
-        assertTrue(gate.canOpen)
+        assertEquals(true, gate.canOpen)
     }
 
     @Test
@@ -90,7 +89,7 @@ class NoteDialogExitGateTest {
         gate.open()
         gate.finishExit() // 在场段直接收尾：非离场段，空操作
         assertEquals(ReaderSheetExitPhase.OPEN, gate.phase)
-        assertTrue(gate.isComposed)
+        assertEquals(true, gate.isComposed)
     }
 
     @Test
@@ -103,8 +102,8 @@ class NoteDialogExitGateTest {
         gate.open()
 
         assertEquals(ReaderSheetExitPhase.OPEN, gate.phase)
-        assertTrue(gate.visible)
-        assertTrue(gate.canOpen)
-        assertTrue(gate.isComposed)
+        assertEquals(true, gate.visible)
+        assertEquals(true, gate.canOpen)
+        assertEquals(true, gate.isComposed)
     }
 }

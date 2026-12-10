@@ -115,6 +115,21 @@ class TtsrateHostTest {
     }
 
     @Test
+    fun `infinite rate bounds fails and counts invalid`() {
+        val h = host()
+        h.dispatch(RateEvent.LoadContext(0, 100, Double.POSITIVE_INFINITY, 3.0))
+        assertEquals(1, h.stats.invalidCount)
+        assertEquals(RateMark.INVALID, h.lastMark)
+        assertEquals(RateStage.Failed, h.stage)
+
+        val h2 = host()
+        h2.dispatch(RateEvent.LoadContext(0, 100, 0.5, Double.NEGATIVE_INFINITY))
+        assertEquals(1, h2.stats.invalidCount)
+        assertEquals(RateMark.INVALID, h2.lastMark)
+        assertEquals(RateStage.Failed, h2.stage)
+    }
+
+    @Test
     fun `finished count increments on each convert`() {
         val h = host()
         loadDefault(h)
@@ -141,5 +156,25 @@ class TtsrateHostTest {
         assertFalse(h.state.loaded)
         assertEquals(0.0, h.state.rate, 0.0)
         assertEquals(RateStage.Empty, h.stage)
+    }
+
+    // 主路径：事件时刻 0L 等号为非负下限，合法落账，快照时刻落零。
+    @Test
+    fun `zero event ms accepted lower bound`() {
+        val h = host()
+        loadDefault(h)
+        h.dispatch(RateEvent.Convert(50, 0L))
+        assertEquals(0L, h.state.lastEventMs)
+    }
+
+    // 边界：自定义上下文档位恰为上限 200 等号，不触发夹紧，落最高倍率。
+    @Test
+    fun `custom upper dial equal bound plain`() {
+        val h = host()
+        h.dispatch(RateEvent.LoadContext(0, 200, 1.0, 2.0))
+        h.dispatch(RateEvent.Convert(200, 4010L))
+        assertEquals(2.0, h.state.rate, 0.0)
+        assertFalse(h.state.clamped)
+        assertEquals(RateMark.PLAIN, h.lastMark)
     }
 }

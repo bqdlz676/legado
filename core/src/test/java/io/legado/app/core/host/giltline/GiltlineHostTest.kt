@@ -93,8 +93,8 @@ class GiltlineHostTest {
         val h = GiltlineHost()
         val r = h.diagnose(LineInput(width = 0, spacing = 12, nowMs = 1000L))
         assertTrue(r is LineResult.Empty)
-        assertEquals(GiltlineHost.KEY_WIDTH_ZERO, r.reasonKey)
-        assertEquals(GiltlineHost.SUG_ADD_WIDTH, r.suggestionKey)
+        assertEquals(GiltlineHost.KEY_WIDTH_ZERO, h.reasonOf(r))
+        assertEquals(GiltlineHost.SUG_ADD_WIDTH, h.suggestionOf(r))
         assertEquals(1, h.stats().emptyCount)
     }
 

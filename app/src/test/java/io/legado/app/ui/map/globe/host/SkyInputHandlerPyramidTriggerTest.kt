@@ -4,7 +4,6 @@ import io.legado.app.ui.map.globe.GlobeController
 import io.legado.app.ui.map.globe.astro.contract.SkyViewMode
 import io.legado.app.ui.map.globe.astro.data.PyramidResult
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -72,8 +71,8 @@ class SkyInputHandlerPyramidTriggerTest {
         handler.evaluatePyramidDemand()
         // 改坏：若无冷却，第二次评估会再追加 level 记录，下一行条数等值断言变红。
         assertEquals(firstPass, requested.size)
-        assertNotNull("坏片必须回填错误态提示", errorMsg)
-        assertTrue(errorMsg!!.contains("回落内置亮星层"))
+        val msg = requireNotNull(errorMsg) { "坏片必须回填错误态提示" }
+        assertTrue(msg.contains("回落内置亮星层"))
     }
 
     @Test
@@ -119,7 +118,7 @@ class SkyInputHandlerPyramidTriggerTest {
         assertNull(errorMsg)
         background.forEach { it() }
         foreground.forEach { it() }
-        assertNotNull("坏片错误态必须经前台执行器回填", errorMsg)
-        assertTrue(errorMsg!!.contains("回落内置亮星层"))
+        val msg = requireNotNull(errorMsg) { "坏片错误态必须经前台执行器回填" }
+        assertTrue(msg.contains("回落内置亮星层"))
     }
 }

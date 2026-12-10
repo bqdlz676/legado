@@ -6,6 +6,7 @@ import io.legado.app.core.host.shelfabacus2.Shelfabacus2Event
 import io.legado.app.core.host.shelfabacus2.Shelfabacus2Mark
 import io.legado.app.core.host.shelfabacus2.Shelfabacus2Stage
 import io.legado.app.core.host.shelfabacus2.Shelfabacus2Stats
+import kotlin.math.min
 
 /**
  * 算盘板状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，盘面宽 / 格数钳制与
@@ -176,7 +177,7 @@ class Shelfabacus2Host {
         }
         val panelPart = (panel ?: 0).toFloat() / PANEL_DENOM * WEIGHT_PANEL
         val cofferPart = coffers.toFloat() / COFFER_DENOM * WEIGHT_COFFER
-        val raw = minOf(1f, panelPart + cofferPart)
+        val raw = min(1f, panelPart + cofferPart)
         return raw.coerceIn(0f, 1f)
     }
 

@@ -171,4 +171,66 @@ class ClaritysortweightHostTest {
         assertTrue(snap.containsKey("rejectedItemTotal"))
         assertTrue(snap.containsKey("tieBreakCount"))
     }
+
+    @Test
+    fun allInvalidLandEmptyErrorWithRejectedKept() {
+        val items = listOf(
+            WeightItem("x", Double.NaN, 1.0),
+            WeightItem("y", 120.0, 1.0)
+        )
+        val result = host.rank(items, WeightScheme.BALANCED, 3)
+        assertEquals(WeightCode.ERR_EMPTY.code, result.code)
+        assertEquals(2, result.rejected.size)
+        assertTrue(!result.valid)
+    }
+
+    @Test
+    fun clarityLowAndHoursNaNRejectedWithReasons() {
+        val low = host.rank(listOf(WeightItem("a", -1.0, 5.0)), WeightScheme.BALANCED, 3)
+        assertEquals(RejectReason.CLARITY_LOW.code, low.rejected[0].reasonCode)
+        val nanHours = host.rank(listOf(WeightItem("b", 80.0, Double.NaN)), WeightScheme.BALANCED, 3)
+        assertEquals(RejectReason.HOURS_NAN.code, nanHours.rejected[0].reasonCode)
+    }
+
+    @Test
+    fun sharesBalancedAndHourLeadingSegment() {
+        val result = host.rank(listOf(WeightItem("a", 0.0, 5.0)), WeightScheme.BALANCED, 1)
+        val top = result.topK[0]
+        assertTrue(host.sharesBalanced(top))
+        assertEquals("工时段", host.leadingSegment(top))
+    }
+
+    @Test
+    fun statsTallySchemeClampEmptyAndRejectedItems() {
+        val h = ClaritysortweightHost()
+        h.rank(listOf(WeightItem("a", 80.0, 5.0)), WeightScheme.BALANCED, 1)
+        h.rank(listOf(WeightItem("b", 80.0, 5.0)), WeightScheme.CLARITY_FIRST, 2)
+        h.rank(listOf(WeightItem("c", 80.0, 5.0)), WeightScheme.BALANCED, 10)
+        h.rank(emptyList(), WeightScheme.BALANCED, 3)
+        h.rank(listOf(WeightItem("d", 120.0, 1.0)), WeightScheme.BALANCED, 3)
+        val snap = h.snapshot.snapshot()
+        assertEquals(5, snap["eventTotal"])
+        assertEquals(3, snap["validCount"])
+        assertEquals(2, snap["rejectedCount"])
+        assertEquals(1, snap["balancedCount"])
+        assertEquals(1, snap["clarityFirstCount"])
+        assertEquals(1, snap["kClampCount"])
+        assertEquals(1, snap["emptyInputCount"])
+        assertEquals(1, snap["rejectedItemTotal"])
+        assertEquals(0, snap["segmentCallCount"])
+    }
+
+    @Test
+    fun emptyStatsSnapshotAllZero() {
+        val snap = ClaritysortweightStats.Empty.snapshot()
+        assertTrue(snap.values.all { it == 0 })
+    }
+
+    @Test
+    fun describeValidAndRejectedMessages() {
+        val ok = host.rank(listOf(WeightItem("a", 80.0, 5.0)), WeightScheme.BALANCED, 1)
+        assertTrue(host.describe(ok).contains("Top1"))
+        val bad = host.rank(emptyList(), WeightScheme.BALANCED, 3)
+        assertTrue(host.describe(bad).startsWith("拒入"))
+    }
 }

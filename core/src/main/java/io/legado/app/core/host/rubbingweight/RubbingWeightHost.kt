@@ -30,8 +30,8 @@ class RubbingWeightHost {
         if (entries.isEmpty()) {
             return emptyMap()
         }
-        val minYear = entries.minByOrNull { it.year }!!.year
-        val maxYear = entries.maxByOrNull { it.year }!!.year
+        val minYear = entries.minByOrNull { it.year }?.year ?: 0
+        val maxYear = entries.maxByOrNull { it.year }?.year ?: 0
         if (minYear == maxYear) {
             return entries.associate { it.id to 0.5 }
         }

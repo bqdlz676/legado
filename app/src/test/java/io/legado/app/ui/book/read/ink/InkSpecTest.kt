@@ -2,7 +2,6 @@ package io.legado.app.ui.book.read.ink
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -35,7 +34,7 @@ class InkSpecTest {
 
     @Test
     fun `连续三帧超预算触发降级`() {
-        assertTrue(InkSpec.shouldDegrade(streak = 3, threshold = 3))
+        assertEquals(true, InkSpec.shouldDegrade(streak = 3, threshold = 3))
     }
 
     @Test
@@ -45,15 +44,15 @@ class InkSpecTest {
 
     @Test
     fun `启发式按核数与堆上限判低端`() {
-        assertTrue(InkSpec.heuristicLowSpec(cores = 2, heapGb = 1.0))
-        assertTrue(InkSpec.heuristicLowSpec(cores = 8, heapGb = 2.0))
+        assertEquals(true, InkSpec.heuristicLowSpec(cores = 2, heapGb = 1.0))
+        assertEquals(true, InkSpec.heuristicLowSpec(cores = 8, heapGb = 2.0))
         assertFalse(InkSpec.heuristicLowSpec(cores = 8, heapGb = 8.0))
     }
 
     @Test
     fun `显式覆盖档位优先于启发式`() {
         InkSpec.overrideLowSpec = true
-        assertTrue(InkSpec.isLowSpec())
+        assertEquals(true, InkSpec.isLowSpec())
         InkSpec.overrideLowSpec = false
         assertFalse(InkSpec.isLowSpec())
         InkSpec.overrideLowSpec = null
@@ -64,7 +63,7 @@ class InkSpecTest {
         // 正文 18px、标题 20px，阈值 19px；严格大于才判标题。
         assertFalse(InkSpec.isTitleCellSize(cellHeightPx = 18f, bodySizePx = 18f, titleSizePx = 20f))
         assertFalse(InkSpec.isTitleCellSize(cellHeightPx = 19f, bodySizePx = 18f, titleSizePx = 20f))
-        assertTrue(InkSpec.isTitleCellSize(cellHeightPx = 20f, bodySizePx = 18f, titleSizePx = 20f))
+        assertEquals(true, InkSpec.isTitleCellSize(cellHeightPx = 20f, bodySizePx = 18f, titleSizePx = 20f))
     }
 
     @Test
@@ -77,8 +76,8 @@ class InkSpecTest {
 
     @Test
     fun `启发式读取失败非正核数堆内存按低端兜底`() {
-        assertTrue(InkSpec.heuristicLowSpec(cores = 0, heapGb = 0.0))
-        assertTrue(InkSpec.heuristicLowSpec(cores = -1, heapGb = -2.0))
+        assertEquals(true, InkSpec.heuristicLowSpec(cores = 0, heapGb = 0.0))
+        assertEquals(true, InkSpec.heuristicLowSpec(cores = -1, heapGb = -2.0))
     }
 
     @Test

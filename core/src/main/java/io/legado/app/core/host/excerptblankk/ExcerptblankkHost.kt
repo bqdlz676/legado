@@ -19,7 +19,10 @@ class ExcerptblankkHost {
     private var current: BlankStage = BlankStage.Empty
     private var last: BlankState = BlankState("", "", "", false, 0L)
 
-    /** 投递一个空态事件，返回装配结果。 */
+    /**
+     * 事件入口：壳层只把摘录文本与上限翻译成封闭事件，判定与文案收口在本宿主。
+     * 先分派到上报或复位分支，便于把非法与复位事件一并纳入观测打点。
+     */
     fun accept(event: BlankEvent): BlankState = when (event) {
         is BlankEvent.Report -> report(event.excerpt, event.maxLen, event.nowMs)
         BlankEvent.Reset -> onReset()

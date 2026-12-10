@@ -204,4 +204,26 @@ class ReadingcarrelHostTest {
         val emptySnap = ReadingcarrelStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingcarrelHost()
+        h.dispatch(ReadingcarrelEvent.SetNiches(30))
+        h.dispatch(ReadingcarrelEvent.SetScreens(0.5f))
+        h.dispatch(ReadingcarrelEvent.SetScreens(0.5f))
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `disturbed clears when screen raised`() {
+        val h = ReadingcarrelHost()
+        h.dispatch(ReadingcarrelEvent.SetNiches(30))
+        h.dispatch(ReadingcarrelEvent.SetScreens(0.2f))
+        assertTrue(h.state.disturbed)
+        h.dispatch(ReadingcarrelEvent.SetScreens(0.5f))
+        assertFalse(h.state.disturbed)
+        assertEquals(1, h.stats.disturbedCount)
+        assertEquals(0.5034f, h.state.privacy, 1e-3f)
+        assertEquals(ReadingcarrelStage.Degraded, h.stage)
+    }
 }

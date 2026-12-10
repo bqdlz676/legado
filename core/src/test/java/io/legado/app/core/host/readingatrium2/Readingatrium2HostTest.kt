@@ -185,4 +185,23 @@ class Readingatrium2HostTest {
         val merged = Readingatrium2Stats.Empty.merge(h.stats)
         assertEquals(h.stats.eventTotal, merged.eventTotal)
     }
+
+    @Test
+    fun `top descend returns to ascending`() {
+        val h = fresh()
+        repeat(3) { h.dispatch(AtriumEvent.Ascend) }
+        assertEquals(AtriumStage.Top, h.stage)
+        h.dispatch(AtriumEvent.Descend)
+        assertEquals(2, h.state.occupied)
+        assertEquals(AtriumStage.Ascending, h.stage)
+    }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = fresh()
+        h.dispatch(AtriumEvent.Ascend)
+        h.dispatch(AtriumEvent.Descend)
+        h.dispatch(AtriumEvent.SetSkylight(0.7f))
+        assertEquals(3, h.stats.eventTotal)
+    }
 }

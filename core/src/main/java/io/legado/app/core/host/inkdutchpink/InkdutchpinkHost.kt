@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkdutchpink
 
+import kotlin.math.min
+
 /**
  * 状态机回执：下一态 + 标记 + 可读原因；FAILED 时状态保持上一有效快照。
  *
@@ -126,7 +128,7 @@ class InkdutchpinkHost {
 
     private fun warmth(b: Float, c: Float): Float {
         val raw = b * 0.7f + (1f - c) * 0.3f
-        return minOf(UPPER, raw).coerceIn(LOWER, UPPER)
+        return min(UPPER, raw).coerceIn(LOWER, UPPER)
     }
 
     private fun refreshStage(): DutchpinkStage = when {

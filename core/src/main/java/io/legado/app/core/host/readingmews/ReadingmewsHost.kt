@@ -81,9 +81,6 @@ class ReadingmewsHost {
     /** 是否已设格位数（判据⑥ Empty 口径）。 */
     private var stallsKnown: Boolean = false
 
-    /** 是否已设廊道宽；逼仄判定必须等廊道宽设过，避免拿默认 0 误判。 */
-    private var aisleKnown: Boolean = false
-
     /** 当前逼仄标记（快照回读）。 */
     private var cramped: Boolean = false
 
@@ -166,7 +163,6 @@ class ReadingmewsHost {
         val clamped = w < AISLE_MIN || w > AISLE_MAX
         aisleMm = w.coerceIn(AISLE_MIN, AISLE_MAX)
         rawAisle = w
-        aisleKnown = true
 
         recomputeCapacity()
         cramped = aisleMm < CRAMP_GATE
@@ -192,7 +188,6 @@ class ReadingmewsHost {
         stallCount = 0
         aisleMm = 0f
         stallsKnown = false
-        aisleKnown = false
         cramped = false
         capacity = 0f
         rawStalls = null

@@ -1,5 +1,8 @@
 package io.legado.app.core.host.castmoldstep
 
+import kotlin.math.max
+import kotlin.math.min
+
 /**
  * 范铸分阶批量统计：汇总各工序在制坯件数量与壁厚水平。
  *
@@ -50,8 +53,8 @@ object CastMoldStepStatsBuilder {
                 classified += 1
                 sumThickness += item.wallThickness
                 sumWorkload += item.workload
-                minThickness = minOf(minThickness, item.wallThickness)
-                maxThickness = maxOf(maxThickness, item.wallThickness)
+                minThickness = min(minThickness, item.wallThickness)
+                maxThickness = max(maxThickness, item.wallThickness)
                 distribution[item.stepId] = (distribution[item.stepId] ?: 0) + 1
             } else {
                 unclassified += 1

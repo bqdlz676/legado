@@ -314,8 +314,8 @@ object HeightMapDecoder {
         if (colorType == 3 && palette.isEmpty()) return null
 
         val expectedRaw = height * (1 + width * channels)
-        val inflated = try {
-            val inflater = Inflater(false)
+        val inflater = Inflater(false)
+        val inflated: ByteArray? = try {
             inflater.setInput(idat.toByteArray())
             // 为什么不能单次 inflate：zlib 流可由多个 deflate 块拼接而成，一次 inflate 只解出当前块，
             // 剩余字节仍留在 inflater 内部缓冲；大 IDAT / 多块压缩场景下单次调用会短读，
@@ -329,12 +329,15 @@ object HeightMapDecoder {
                 if (n <= 0) return null
                 out.write(buf, 0, n)
             }
-            inflater.end()
             if (out.size() != expectedRaw) return null
             out.toByteArray()
         } catch (_: Throwable) {
-            return null
+            null
+        } finally {
+            // end() 必须在提前返 null 与异常两条路径上也执行，避免逐块泄漏 native 解压器。
+            inflater.end()
         }
+        if (inflated == null) return null
 
         val gray = IntArray(width * height)
         val stride = width * channels

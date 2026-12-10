@@ -1,6 +1,7 @@
 package io.legado.app.core.host.stickpairstep
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -126,5 +127,33 @@ class StickPairStepHostTest {
         assertEquals(1, StickPairStepStats.countOf(s, 1))
         assertEquals(1, StickPairStepStats.countOf(s, 5))
         assertEquals(0.5, s.distribution[1], 1e-9)
+    }
+
+    // 主路径：头尾径均为 0.0 压在下限等号，非负且次序成立，落断料、差值 0。
+    @Test
+    fun `zero diameters equal accepted lower bound`() {
+        val r = StickPairStepHost.classify(0.0, 0.0)
+        assertEquals(StepCode.OK, r.code)
+        assertEquals(1, r.stageIndex)
+        assertEquals(0.0, r.deltaMm, 1e-9)
+    }
+
+    // 边界：尾径 0.0、头径为正，次序等号合法不报错，差值 5.0 落配双阶。
+    @Test
+    fun `tail zero valid order falls paired stage`() {
+        val r = StickPairStepHost.classify(5.0, 0.0)
+        assertEquals(StepCode.OK, r.code)
+        assertEquals(5, r.stageIndex)
+        assertEquals(5.0, r.deltaMm, 1e-9)
+    }
+
+    // 负向保护：双 +Inf 过 NaN/负值/次序校验，相减得 NaN；NaN 只进相等比较与落阶，不进乘法链。
+    @Test
+    fun `双 Inf 头尾径差值为 NaN 落开口阶不传染不抛异常`() {
+        val r = StickPairStepHost.classify(Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY)
+        assertEquals(StepCode.OK, r.code)
+        assertTrue(r.deltaMm.isNaN())
+        assertFalse(r.boundaryHit)
+        assertEquals(5, r.stageIndex)
     }
 }

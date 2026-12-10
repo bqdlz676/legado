@@ -93,6 +93,28 @@ class ThumbCacheTest {
     }
 
     @Test
+    fun `positiveInf heat weight falls back to one without overflow`() {
+        val budget = ThumbBudget(totalBytes = 100, minPerBook = 0, mode = BudgetMode.WEIGHTED)
+        val alloc = budget.allocate(2, listOf(Double.POSITIVE_INFINITY, 1.0))
+        assertEquals(2, alloc.size)
+        assertTrue(alloc.all { it >= 0L })
+        assertEquals(100L, alloc.sum())
+        // Inf 热度回落等权 1.0，两本均分；权重若未被挡，Inf/Inf=NaN 份额会压出不等分配。
+        assertEquals(alloc[0], alloc[1])
+    }
+
+    @Test
+    fun `negativeInf heat weight falls back to one conserving total`() {
+        val budget = ThumbBudget(totalBytes = 100, minPerBook = 0, mode = BudgetMode.WEIGHTED)
+        val alloc = budget.allocate(2, listOf(Double.NEGATIVE_INFINITY, 2.0))
+        assertEquals(2, alloc.size)
+        assertTrue(alloc.all { it >= 0L })
+        assertEquals(100L, alloc.sum())
+        // -Inf 热度同样回落等权，两本均分；未挡时负 Inf 份额压出不等分配。
+        assertEquals(alloc[0], alloc[1])
+    }
+
+    @Test
     fun `budget enforces per-book floor even under tight total`() {
         val budget = ThumbBudget(totalBytes = 10, minPerBook = 4)
         val alloc = budget.allocate(4)

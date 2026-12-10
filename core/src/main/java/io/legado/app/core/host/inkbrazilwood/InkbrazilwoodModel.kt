@@ -30,6 +30,12 @@ const val MORDANT_MAX: Int = 8
 /** 发褐阈值：媒染次数大于该值即判发褐。 */
 const val BROWN_ROUND: Int = 6
 
+/** 艳丽度浸出浓度权重。 */
+const val EXTRACT_WEIGHT: Float = 0.7f
+
+/** 艳丽度媒染次数权重。 */
+const val MORDANT_WEIGHT: Float = 0.3f
+
 /** 染色阶段：未设浸出 / 就绪 / 降级 / 失败。 */
 enum class BrazilwoodStage {
     Empty,

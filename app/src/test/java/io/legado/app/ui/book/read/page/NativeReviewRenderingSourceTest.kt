@@ -5,6 +5,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 落文 · 原生批注列渲染接线契约单测（纯 JVM，按走查缝读源码）。
+ *
+ * 覆盖：选中文本在尾部批注列前保留段落换行；图片批注列基线与有界命中区，
+ * 以及正文列与批注列的触摸分派口径；正则命中次数落具体计数等值。
+ */
 class NativeReviewRenderingSourceTest {
 
     @Test

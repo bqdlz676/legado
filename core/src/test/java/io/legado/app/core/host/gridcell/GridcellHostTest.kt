@@ -136,7 +136,8 @@ class GridcellHostTest {
         assertEquals(GridcellStage.Empty, h.stage)
         assertEquals(0, h.state.cols)
         assertTrue(h.stats.eventTotal > 0)
-        assertEquals(1, h.stats.successCount)
+        // SetPage、SetSide 各计一次 successCount（Host.kt:103、:118）→ 2
+        assertEquals(2, h.stats.successCount)
     }
 
     @Test
@@ -186,5 +187,26 @@ class GridcellHostTest {
         assertEquals(12, spec.width)
         assertEquals(15, spec.height)
         assertEquals(4, spec.side)
+    }
+
+    // 边界 · 最大偏斜恰为 1 仍判均衡。
+    @Test
+    fun `imbalance exactly one stays balanced`() {
+        val h = GridcellHost()
+        h.dispatch(GridcellEvent.SetPage(7, 7))
+        h.dispatch(GridcellEvent.SetSide(3))
+        assertEquals(1, h.state.imbalance)
+        assertTrue(h.state.balanced)
+        assertEquals(GridcellStage.Ready, h.stage)
+    }
+
+    // 边界 · 纵向余边为三时上下均分一与二。
+    @Test
+    fun `vertical leftover three splits one and two`() {
+        val h = GridcellHost()
+        h.dispatch(GridcellEvent.SetPage(8, 11))
+        h.dispatch(GridcellEvent.SetSide(4))
+        assertEquals(1, h.state.top)
+        assertEquals(2, h.state.bottom)
     }
 }

@@ -81,6 +81,9 @@ class ShelfcorridorHost {
     /** 上一条原始书架高；用于判据⑤幂等比对。 */
     private var lastRawHeight: Float? = null
 
+    /** 当前逼仄标记（快照回读）。 */
+    private var cramped: Boolean = false
+
     /** 降级置位：发生过 clamped / cramped 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -111,15 +114,14 @@ class ShelfcorridorHost {
         lastRawAisle = w
         lastRawHeight = height
 
+        settleCramped()
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = CorridorMark.CLAMPED
             }
-            computeComfort() < CRAMPED_THRESHOLD -> {
-                degraded = true
-                stats = stats.copy(crampedCount = stats.crampedCount + 1)
+            cramped -> {
                 lastMark = CorridorMark.CRAMPED
             }
             idempotent -> {
@@ -153,15 +155,14 @@ class ShelfcorridorHost {
         lastRawAisle = aisle
         lastRawHeight = h
 
+        settleCramped()
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = CorridorMark.CLAMPED
             }
-            computeComfort() < CRAMPED_THRESHOLD -> {
-                degraded = true
-                stats = stats.copy(crampedCount = stats.crampedCount + 1)
+            cramped -> {
                 lastMark = CorridorMark.CRAMPED
             }
             idempotent -> {
@@ -175,12 +176,24 @@ class ShelfcorridorHost {
         return publish()
     }
 
+    /** 逼仄 = 便利度 < 0.25；合取状态边沿触发，仅 false→true 跃迁累计，两侧入口共用。 */
+    private fun settleCramped(): Boolean {
+        val next = computeComfort() < CRAMPED_THRESHOLD
+        if (next && !cramped) {
+            degraded = true
+            stats = stats.copy(crampedCount = stats.crampedCount + 1)
+        }
+        cramped = next
+        return next
+    }
+
     private fun onReset(): CorridorState {
         aisle = AISLE_MIN
         height = HEIGHT_MIN
         aisleSet = false
         lastRawAisle = null
         lastRawHeight = null
+        cramped = false
         degraded = false
         stage = CorridorStage.Empty
         reason = null
@@ -216,7 +229,7 @@ class ShelfcorridorHost {
         state = CorridorState(
             spec = CorridorSpec(aisleWidthMm = aisle, shelfHeightMm = height),
             reachComfort = comfort,
-            cramped = comfort < CRAMPED_THRESHOLD,
+            cramped = cramped,
         )
         return state
     }

@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkindigo3
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkindigo3.Indigo3Spec
 import io.legado.app.core.host.inkindigo3.Indigo3State
 import io.legado.app.core.host.inkindigo3.InkIndigo3Mark
@@ -170,7 +172,7 @@ class InkIndigo3Host {
     private fun denimOf(): Float {
         val vatPart = (vat ?: 0).toFloat() / VAT_FULL * WEIGHT_VAT
         val indigoPart = indigo * WEIGHT_INDIGO
-        val raw = minOf(1f, vatPart + indigoPart)
+        val raw = min(1f, vatPart + indigoPart)
         return raw.coerceIn(0f, 1f)
     }
 

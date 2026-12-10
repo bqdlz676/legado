@@ -82,6 +82,7 @@ class ShelfcupboardHostTest {
         h.dispatch(ShelfcupboardEvent.SetWidth(400f))
         h.dispatch(ShelfcupboardEvent.DataReady(0))
         assertEquals(1, h.state.spec.shelfCount)
+        // 旧 was 为旧主件行为，当前实现已修正：层数 0<1 钳到 1 计一次 clamped（主件 ShelfcupboardHost.kt:161-171）。
         assertEquals(1, h.stats.clampedCount)
     }
 
@@ -159,5 +160,35 @@ class ShelfcupboardHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = ShelfcupboardStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：柜宽等于下限 300mm 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `width equal lower bound clamps neither`() {
+        val h = ShelfcupboardHost()
+        h.dispatch(ShelfcupboardEvent.SetWidth(300f))
+        assertEquals(300f, h.state.spec.widthMm, 1e-4f)
+        assertEquals(ShelfcupboardMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：层数等于上限 10 不钳制，不计 clamped。
+    @Test
+    fun `shelf equal upper bound clamps neither`() {
+        val h = ShelfcupboardHost()
+        h.dispatch(ShelfcupboardEvent.SetWidth(400f))
+        h.dispatch(ShelfcupboardEvent.DataReady(10))
+        assertEquals(10, h.state.spec.shelfCount)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    @Test
+    fun `remaining double door on shelf event does not increment count again`() {
+        val h = ShelfcupboardHost()
+        h.dispatch(ShelfcupboardEvent.SetWidth(1500f))
+        assertEquals(1, h.stats.doubleDoorCount)
+        h.dispatch(ShelfcupboardEvent.DataReady(5))
+        assertEquals(1, h.stats.doubleDoorCount)
+        assertTrue(h.state.doubleDoor)
     }
 }

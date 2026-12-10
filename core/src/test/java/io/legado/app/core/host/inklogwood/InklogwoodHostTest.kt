@@ -202,4 +202,23 @@ class InklogwoodHostTest {
         host.accept(LogwoodEvent.Reset)
         assertEquals(LogwoodStage.Empty, host.stage())
     }
+
+    // §B 边界兜底：失败原因回源铁媒字段。
+    @Test
+    fun `failed reason names iron field`() {
+        val host = InklogwoodHost()
+        val result = host.accept(LogwoodEvent.SetIron(Float.NaN))
+        assertTrue(result.reason!!.contains("铁媒"))
+    }
+
+    // §B 边界兜底：Failed 后 Reset 清原因并回 OK 标记。
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val host = InklogwoodHost()
+        host.accept(LogwoodEvent.SetIron(Float.POSITIVE_INFINITY))
+        val resetResult = host.accept(LogwoodEvent.Reset)
+        assertEquals(LogwoodStage.Empty, host.stage())
+        assertEquals(null, resetResult.reason)
+        assertEquals(LogwoodMark.OK, resetResult.mark)
+    }
 }

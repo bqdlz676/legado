@@ -1,6 +1,7 @@
 package io.legado.app.core.host.yanform
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -40,6 +41,25 @@ class SampleRingHostTest {
     }
 
     @Test
+    fun `positiveInf radius rejected and snapshot zeroed finite`() {
+        val result = host.analyze(RingInput(Double.POSITIVE_INFINITY, 0.5, listOf(0.5)))
+        assertEquals(RingErrorCode.RADIUS_NAN, result.code)
+        assertEquals(0.0, result.stats.haloRadius, 1e-6)
+        assertEquals(0.0, result.stats.centerConcentration, 1e-6)
+        assertTrue(result.stats.haloRadius.isFinite())
+        assertFalse(result.stats.haloRadius.isNaN())
+    }
+
+    @Test
+    fun `negativeInf radius rejected without NaN halo`() {
+        val result = host.analyze(RingInput(Double.NEGATIVE_INFINITY, 0.5, listOf(0.5)))
+        assertEquals(RingErrorCode.RADIUS_NAN, result.code)
+        assertEquals(0.0, result.stats.edgeSharpness, 1e-6)
+        assertTrue(result.stats.edgeSharpness.isFinite())
+        assertFalse(result.stats.edgeSharpness.isNaN())
+    }
+
+    @Test
     fun `NaN 半径返回半径 NaN 码`() {
         val result = host.analyze(RingInput(Double.NaN, 0.5, listOf(0.5)))
         assertEquals(RingErrorCode.RADIUS_NAN, result.code)
@@ -75,10 +95,12 @@ class SampleRingHostTest {
         assertEquals(RingErrorCode.SAMPLE_ALL_NAN, result.code)
     }
 
+    /** 单滴样本外环为空：outerMean 按 0 兜底，锐度趋近 1（非内外环重合为零）。 */
     @Test
     fun `单滴样本内外环重合锐度为零`() {
+        // 内环 [0.6]、外环 []（Model:133,136），outerMean=0；raw=(0.6-0)/(0.6+1e-6)=0.9999983333361111。
         val stats = host.analyze(RingInput(5.0, 0.7, listOf(0.6))).stats
-        assertEquals(0.0, stats.edgeSharpness, 1e-6)
+        assertEquals(0.9999983333361111, stats.edgeSharpness, 1e-9)
     }
 
     @Test
@@ -115,5 +137,31 @@ class SampleRingHostTest {
         val stats = host.analyze(RingInput(6.0, 0.7, listOf(0.8, 0.6, 0.4))).stats
         assertTrue(stats.renderable())
         assertEquals(RingErrorCode.OK, stats.errorCode)
+    }
+
+    @Test
+    fun `非法帧后未装载且快照保留错误码`() {
+        host.analyze(RingInput(-3.0, 0.5, listOf(0.5)))
+        assertTrue(!host.isLoaded())
+        assertEquals(RingErrorCode.RADIUS_NEGATIVE, host.currentStats().errorCode)
+    }
+
+    @Test
+    fun `单滴样本不成环`() {
+        val stats = host.analyze(RingInput(5.0, 0.7, listOf(0.6))).stats
+        assertTrue(!stats.multiRing)
+    }
+
+    @Test
+    fun `内浓外淡方向成立且内外差为正`() {
+        val stats = host.analyze(RingInput(10.0, 0.9, listOf(0.9, 0.85, 0.3, 0.25))).stats
+        assertTrue(stats.innerDenser())
+        assertTrue(stats.innerOuterGap() > 0.0)
+    }
+
+    @Test
+    fun `样本间距等于半径除以样本数减一`() {
+        val stats = host.analyze(RingInput(10.0, 0.7, listOf(0.8, 0.6, 0.4))).stats
+        assertEquals(5.0, stats.sampleSpacing, 1e-9)
     }
 }

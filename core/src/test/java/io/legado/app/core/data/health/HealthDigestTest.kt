@@ -4,7 +4,6 @@ import io.legado.app.core.data.DataDomain
 import io.legado.app.core.data.source.MapAssetSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -85,9 +84,9 @@ class HealthDigestTest {
         assertNull("未体检不应有报告", entry.lastReport())
 
         val refreshed = entry.refresh()
-        assertNotNull("刷新后应落存报告", entry.lastReport())
-        assertNotNull("刷新后应出摘要", entry.oneLineSummary())
-        assertFalse("摘要文案不得含百分号", entry.oneLineSummary()!!.contains("%"))
-        assertEquals("刷新返回报告应与最近报告同源", refreshed, entry.lastReport())
+        val report = requireNotNull(entry.lastReport()) { "刷新后应落存报告" }
+        val summary = requireNotNull(entry.oneLineSummary()) { "刷新后应出摘要" }
+        assertFalse("摘要文案不得含百分号", summary.contains("%"))
+        assertEquals("刷新返回报告应与最近报告同源", refreshed, report)
     }
 }

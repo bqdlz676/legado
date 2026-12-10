@@ -271,6 +271,21 @@ class LayerTogglePolicyTest {
     }
 
     @Test
+    fun `layer name reverse lookup hits known and null unknown`() {
+        assertEquals(MapLayer.RIVER, MapLayer.fromName("河流"))
+        assertEquals(null, MapLayer.fromName("地形"))
+    }
+
+    @Test
+    fun `default hidden set holds the three closed layers`() {
+        val hidden = LayerState.DEFAULT.hidden
+        assertTrue(hidden.contains(MapLayer.ROUTE))
+        assertTrue(hidden.contains(MapLayer.CONTOUR))
+        assertTrue(hidden.contains(MapLayer.SATELLITE))
+        assertEquals(3, hidden.size)
+    }
+
+    @Test
     fun `toggle at cap declines hidden layer without dropping`() {
         // 红点：达上限时切换开启被静默吞掉，或顶破上限到 5 项。
         val start = state(MapLayer.REALM, MapLayer.CITY, MapLayer.RIVER, MapLayer.ROUTE)

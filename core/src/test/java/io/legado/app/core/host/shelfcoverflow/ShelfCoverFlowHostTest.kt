@@ -65,6 +65,7 @@ class ShelfCoverFlowHostTest {
         )
         h.dispatch(CoverFlowEvent.DataReady(list))
         assertEquals(3, h.state.items.size)
+        // 旧 was 为旧主件行为，当前实现已修正：占位项按 coverPath==null 计数（主件 ShelfCoverFlowHost.kt:96），两条 null 共 2。
         assertEquals(2, h.stats.placeholderCount)
         assertEquals(CoverStage.Degraded, h.stage)
         assertEquals(CoverMark.PLACEHOLDER, h.lastMark)
@@ -163,5 +164,26 @@ class ShelfCoverFlowHostTest {
         val snap = h.stats.snapshot()
         assertEquals(0, snap["deferredCount"])
         assertEquals(1, snap["eventTotal"])
+    }
+
+    // 主路径：列数取合法下限 2 不回落，标记 PLAIN，不计 invalid。
+    @Test
+    fun `column two is valid and not invalid`() {
+        val h = host()
+        h.dispatch(CoverFlowEvent.DataReady(items(20)))
+        h.dispatch(CoverFlowEvent.SetColumns(2))
+        assertEquals(ColumnCount.TWO, h.state.columns)
+        assertEquals(CoverMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.invalidCount)
+    }
+
+    // 边界：滚动到末项下标等号不越界，不计 clamped。
+    @Test
+    fun `scroll to last index does not clamp`() {
+        val h = host()
+        h.dispatch(CoverFlowEvent.DataReady(items(20)))
+        h.dispatch(CoverFlowEvent.ScrollTo(19))
+        assertEquals(19, h.state.visibleRange.first)
+        assertEquals(0, h.stats.clampedCount)
     }
 }

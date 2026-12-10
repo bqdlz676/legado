@@ -2,7 +2,6 @@ package io.legado.app.core.text.layout.rhythm
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -24,10 +23,9 @@ class RhythmKernelTest {
     /** ① 计数与页数折算：每页行数 / 注数 / 图数、每行字数逐项一致。 */
     @Test
     fun `density derives per page and per line ratios`() {
-        val d = Density.of(lines = 100, notes = 20, figures = 5, chars = 2000, pages = 10)
+        val d = requireNotNull(Density.of(lines = 100, notes = 20, figures = 5, chars = 2000, pages = 10)) { "密度口径应非空" }
 
-        assertNotNull(d)
-        assertEquals(10.0, d!!.linesPerPage, 1e-9)
+        assertEquals(10.0, d.linesPerPage, 1e-9)
         assertEquals(2.0, d.notesPerPage, 1e-9)
         assertEquals(0.5, d.figuresPerPage, 1e-9)
         assertEquals(20.0, d.charsPerLine, 1e-9)
@@ -39,9 +37,8 @@ class RhythmKernelTest {
         assertNull(Density.of(lines = 10, notes = 1, figures = 1, chars = 100, pages = 0))
         assertNull(Density.of(lines = 10, notes = 1, figures = 1, chars = 100, pages = -3))
 
-        val noLines = Density.of(lines = 0, notes = 0, figures = 0, chars = 0, pages = 4)
-        assertNotNull(noLines)
-        assertEquals(0.0, noLines!!.charsPerLine, 1e-9)
+        val noLines = requireNotNull(Density.of(lines = 0, notes = 0, figures = 0, chars = 0, pages = 4)) { "无行密度口径应非空" }
+        assertEquals(0.0, noLines.charsPerLine, 1e-9)
     }
 
     /** ③ 卷首强制至少常：行数密度顶到密档，卷首也不落密档。 */

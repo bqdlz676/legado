@@ -192,4 +192,36 @@ class ShelfplatbandHostTest {
         val emptySnap = ShelfplatbandStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：带宽等于下限 10mm 不钳制，回读规格值，标记 PLAIN，不计 clamped。
+    @Test
+    fun `width equal lower bound clamps neither`() {
+        val h = ShelfplatbandHost()
+        h.dispatch(ShelfplatbandEvent.SetWidth(10f))
+        assertEquals(10f, h.state.spec.bandWidthMm, 1e-4f)
+        assertEquals(ShelfplatbandMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：层级等于上限 5 不钳制，回读层级，不计 clamped。
+    @Test
+    fun `layers equal upper bound clamps neither`() {
+        val h = ShelfplatbandHost()
+        h.dispatch(ShelfplatbandEvent.SetWidth(100f))
+        h.dispatch(ShelfplatbandEvent.SetLayers(5))
+        assertEquals(5, h.state.spec.mouldingLayers)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    @Test
+    fun `repeated width event does not re-count skewed`() {
+        val h = ShelfplatbandHost()
+        h.dispatch(ShelfplatbandEvent.SetWidth(100f))
+        h.dispatch(ShelfplatbandEvent.SetLayers(4))
+        assertTrue(h.state.skewed)
+        assertEquals(1, h.stats.skewedCount)
+        h.dispatch(ShelfplatbandEvent.SetWidth(110f))
+        assertTrue(h.state.skewed)
+        assertEquals(1, h.stats.skewedCount)
+    }
 }

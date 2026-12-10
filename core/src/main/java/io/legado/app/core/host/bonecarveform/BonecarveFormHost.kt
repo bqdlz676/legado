@@ -15,7 +15,7 @@ class BonecarveFormHost {
         const val MIN_DIM: Double = BonecarveFormLimits.MIN_DIM
     }
 
-    /** 入口重载：直接吃三件原始尺寸，省去调用方先拼 Input 的步骤。 */
+    /** 入口重载：直接吃三件原始尺寸，省去调用方先拼 Input 的步骤；复用同一校验路径，避免两套口径漂移。 */
     fun evaluateRaw(length: Double, width: Double, wallThickness: Double): BonecarveFormResult {
         return evaluate(BonecarveFormInput(length, width, wallThickness))
     }
@@ -113,7 +113,7 @@ class BonecarveFormHost {
         return coreVolume / outerVolume
     }
 
-    /** 壁厚与坯宽配比：超过阈值说明料壁过厚，Stats 可单列告警；坯宽非正回零。 */
+    /** 壁厚与坯宽配比；坯宽非正回零。 */
     fun wallRatio(input: BonecarveFormInput): Double {
         if (input.width <= 0.0) {
             return 0.0

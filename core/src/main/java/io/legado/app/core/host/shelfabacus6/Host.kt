@@ -60,8 +60,8 @@ class BeadHost {
         // 守卫口径：row / cols 本次都被改写，才各自回读对应 flag；未改写字段保留旧值。
         val rowSet = true
         val colsSet = true
-        val tall = if (rowSet) newRow >= 7 else model.tall
-        val dense = if (colsSet) newCols >= 18 else model.dense
+        val tall = if (rowSet) newRow >= ROW_TALL_MIN else model.tall
+        val dense = if (colsSet) newCols >= COL_DENSE_MIN else model.dense
         commit(BeadModel(newRow, newCols, dense, tall), clamped, tallSet = rowSet, denseSet = colsSet)
     }
 
@@ -81,7 +81,7 @@ class BeadHost {
         val rowSet = false
         val colsSet = true
         val tall = model.tall
-        val dense = if (colsSet) newCols >= 18 else model.dense
+        val dense = if (colsSet) newCols >= COL_DENSE_MIN else model.dense
         commit(BeadModel(model.row, newCols, dense, tall), clamped, tallSet = rowSet, denseSet = colsSet)
     }
 
@@ -101,7 +101,7 @@ class BeadHost {
         val rowSet = false
         val colsSet = true
         val tall = model.tall
-        val dense = if (colsSet) newCols >= 18 else model.dense
+        val dense = if (colsSet) newCols >= COL_DENSE_MIN else model.dense
         commit(BeadModel(model.row, newCols, dense, tall), clamped, tallSet = rowSet, denseSet = colsSet)
     }
 
@@ -131,6 +131,12 @@ class BeadHost {
     private fun scorePermille(): Int = floor(score() * 10000.0 + 0.5).toInt()
 
     companion object {
+        /** 高行门槛：行号达到此值记 tall。 */
+        const val ROW_TALL_MIN = 7
+
+        /** 密列门槛：列数达到此值记 dense。 */
+        const val COL_DENSE_MIN = 18
+
         /** 空基线宿主。 */
         val Empty = BeadHost()
     }

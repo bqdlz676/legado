@@ -39,6 +39,7 @@ class ShelfguttaHostTest {
         // (80-42)/76×0.6 + 15/30×0.4 = 0.3 + 0.2 = 0.5，槽深 15mm 不溢出。
         assertEquals(0.5f, h.state.drainage, 1e-4f)
         assertFalse(h.state.overflowing)
+        // 旧 was 为旧主件行为，当前实现已修正：间距事件只回读溢出标记、不在间距分支置降级；槽深 15mm≥5 不溢出，degraded 保持 false（主件 ShelfguttaHost.kt:136-149、182-187）。
         assertEquals(ShelfguttaStage.Ready, h.stage)
     }
 
@@ -93,9 +94,20 @@ class ShelfguttaHostTest {
         h.dispatch(ShelfguttaEvent.SetSpacing(42f))
         h.dispatch(ShelfguttaEvent.SetDepth(4f))
         assertTrue(h.state.overflowing)
+        // 旧 was 为旧主件行为，当前实现已修正：槽深 4<5 判溢出，只在槽深分支计一次（主件 ShelfguttaHost.kt:182、188-191）。
         assertEquals(1, h.stats.overflowingCount)
         assertEquals(ShelfguttaMark.OVERFLOWING, h.lastMark)
         assertEquals(ShelfguttaStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `second spacing dispatch does not double count overflowing`() {
+        val h = ShelfguttaHost()
+        h.dispatch(ShelfguttaEvent.SetSpacing(42f))
+        h.dispatch(ShelfguttaEvent.SetDepth(4f))
+        assertEquals(1, h.stats.overflowingCount)
+        h.dispatch(ShelfguttaEvent.SetSpacing(61f))
+        assertEquals(1, h.stats.overflowingCount)
     }
 
     @Test
@@ -104,6 +116,7 @@ class ShelfguttaHostTest {
         h.dispatch(ShelfguttaEvent.SetSpacing(42f))
         h.dispatch(ShelfguttaEvent.SetDepth(5f))
         assertFalse(h.state.overflowing)
+        // 旧 was 为旧主件行为，当前实现已修正：闸门为 depth < 5f，等值 5 不判溢出（主件 ShelfguttaHost.kt:57、182）。
         assertEquals(0, h.stats.overflowingCount)
     }
 
@@ -179,5 +192,24 @@ class ShelfguttaHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = ShelfguttaStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：间距等于下限 4mm 不钳制，回读间距值与 clamped 计数，不臆断溢出标记方向。
+    @Test
+    fun `spacing equal lower bound clamps neither`() {
+        val h = ShelfguttaHost()
+        h.dispatch(ShelfguttaEvent.SetSpacing(4f))
+        assertEquals(4f, h.state.spec.dropSpacingMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：槽深等于上限 30mm 不钳制，不计 clamped。
+    @Test
+    fun `depth equal upper bound clamps neither`() {
+        val h = ShelfguttaHost()
+        h.dispatch(ShelfguttaEvent.SetSpacing(42f))
+        h.dispatch(ShelfguttaEvent.SetDepth(30f))
+        assertEquals(30f, h.state.spec.channelDepthMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
     }
 }

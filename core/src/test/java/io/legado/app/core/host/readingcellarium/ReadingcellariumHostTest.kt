@@ -174,4 +174,26 @@ class ReadingcellariumHostTest {
         val emptySnap = ReadingcellariumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingcellariumHost()
+        h.dispatch(ReadingcellariumEvent.SetRacks(30))
+        h.dispatch(ReadingcellariumEvent.SetTemp(12f))
+        h.dispatch(ReadingcellariumEvent.SetTemp(12f))
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `musty clears when temp cools`() {
+        val h = ReadingcellariumHost()
+        h.dispatch(ReadingcellariumEvent.SetRacks(30))
+        h.dispatch(ReadingcellariumEvent.SetTemp(21f))
+        assertTrue(h.state.musty)
+        h.dispatch(ReadingcellariumEvent.SetTemp(12f))
+        assertFalse(h.state.musty)
+        assertEquals(1, h.stats.mustyCount)
+        assertEquals(0.8f, h.state.calm, 1e-4f)
+        assertEquals(ReadingcellariumStage.Degraded, h.stage)
+    }
 }

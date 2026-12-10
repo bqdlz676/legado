@@ -58,7 +58,7 @@ class ImportSourceGroupTest {
     fun groupNameMatchesOnlyReservedPrefixWithOwnTag() {
         val tag = importGroupTag("example.com/lists/1.json")
         val reserved = "$IMPORT_GROUP_NAME_PREFIX$tag my-list.json"
-        assertTrue(matchesImportGroupTag(reserved, tag))
+        assertEquals(true, matchesImportGroupTag(reserved, tag))
         assertFalse(matchesImportGroupTag("我的书单", tag))
         assertFalse(matchesImportGroupTag("${IMPORT_GROUP_NAME_PREFIX}othertag name", tag))
     }

@@ -13,7 +13,7 @@ class DrumheadWeightHost {
         scheme: DrumheadWeightScheme
     ): DrumheadWeightResult = rank(members, scheme, members.size)
 
-    /** 排序入口：k 为 TopK 人数，自动夹取到 [0, 有效人数]。 */
+    /** 排序入口：k 为 TopK 人数，自动夹取到 [0, 有效人数]；夹取边界在入口收口，调用方不必再判越界。 */
     fun rank(
         members: List<DrumheadWeightMember>,
         scheme: DrumheadWeightScheme,
@@ -117,7 +117,7 @@ class DrumheadWeightHost {
     fun byId(result: DrumheadWeightResult, id: String): DrumheadWeightRank? =
         result.all.firstOrNull { it.id == id }
 
-    /** 落选原因：有效成员返回 null，非法成员返回对应原因码。 */
+    /** 落选原因：有效成员返回 null，非法成员返回对应原因码；按码归因便于界面区分空编号、负拍数与整齐度越界。 */
     fun rejectReason(m: DrumheadWeightMember): Int? = when {
         m.id.isBlank() -> DrumheadWeightInvalidReason.BLANK_ID
         m.beats < DrumheadWeightRules.BEATS_MIN -> DrumheadWeightInvalidReason.NEGATIVE_BEATS
@@ -127,7 +127,7 @@ class DrumheadWeightHost {
         else -> null
     }
 
-    /** 名次名单：按排名顺序取编号，供界面直接渲染榜单。 */
+    /** 名次名单：按排名顺序取编号；界面渲染榜单只取编号列，不必再遍历名次行分解字段。 */
     fun topNames(result: DrumheadWeightResult): List<String> =
         result.all.map { it.id }
 

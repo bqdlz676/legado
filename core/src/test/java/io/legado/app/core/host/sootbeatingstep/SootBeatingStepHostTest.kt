@@ -165,6 +165,19 @@ class SootBeatingStepHostTest {
         assertFalse(host.isBoundary(21))
     }
 
+    // 手算：和胶档下限 GLUE_MIN_HITS=1 也在边界清单内；0 锤属烧烟起点非交接边界。
+    @Test
+    fun `和胶边界一识别为交接点零锤不是`() {
+        assertTrue(host.isBoundary(1))
+        assertFalse(host.isBoundary(0))
+    }
+
+    // 手算：20 锤已入捶打阶，下一阶入模阈值 80，差额 80-20=60；末阶差额回 0 已另测。
+    @Test
+    fun `捶打边界二十距入模还差六十锤`() {
+        assertEquals(60, host.hitsToNextStage(BeatingRecord(20, "x")))
+    }
+
     @Test
     fun `边界批次单独计数`() {
         val records = listOf(BeatingRecord(20, "a"), BeatingRecord(21, "b"), BeatingRecord(80, "c"))

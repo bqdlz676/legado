@@ -43,8 +43,6 @@ class ApricotweightHost {
     var stats: ApricotweightStats = ApricotweightStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: WeightEvent): WeightResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -82,7 +80,6 @@ class ApricotweightHost {
                 through = false,
                 suggestedDepth = 0,
             )
-            configured = true
             stage = WeightStage.Empty
             return state
         }
@@ -108,7 +105,6 @@ class ApricotweightHost {
                 through = true,
                 suggestedDepth = safeDepth,
             )
-            configured = true
             stage = WeightStage.Degraded
             return state
         }
@@ -127,7 +123,6 @@ class ApricotweightHost {
             through = false,
             suggestedDepth = safeDepth,
         )
-        configured = true
         stage = WeightStage.Ready
         return state
     }
@@ -144,7 +139,6 @@ class ApricotweightHost {
             through = false,
             suggestedDepth = 0,
         )
-        configured = false
         stage = WeightStage.Empty
         reasonCode = 0
         lastMark = WeightMark.READY

@@ -31,8 +31,8 @@ class CordBundleWeightStats {
         val lost = items.count { it.preservation == Preservation.LOST }
         val totals = ranking.scores.map { it.total }
         val average = if (totals.isEmpty()) 0.0 else totals.average()
-        val maxTotal = if (totals.isEmpty()) 0.0 else totals.max()
-        val minTotal = if (totals.isEmpty()) 0.0 else totals.min()
+        val maxTotal = totals.maxOrNull() ?: 0.0
+        val minTotal = totals.minOrNull() ?: 0.0
         return WeightBatchStats(
             itemCount = items.size,
             intactCount = intact,
@@ -107,8 +107,8 @@ class CordBundleWeightStats {
     /** 入榜总分跨度：榜首减榜末；入榜不足两件记 0。 */
     fun scoreSpread(ranking: WeightRanking): Double {
         if (ranking.scores.size < 2) return 0.0
-        return ranking.scores.maxByOrNull { it.total }!!.total -
-            ranking.scores.minByOrNull { it.total }!!.total
+        return (ranking.scores.maxByOrNull { it.total }?.total ?: 0.0) -
+            (ranking.scores.minByOrNull { it.total }?.total ?: 0.0)
     }
 
     /** 完璧藏品清单：供优先刊印或修复排期。 */

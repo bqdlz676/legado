@@ -40,9 +40,9 @@ class PlinthWeightHost {
 
         // 逐条校验：跨度拦 NaN 与负数，荷载拦 NaN 与负数，定位首个违规构件。
         for ((i, s) in samples.withIndex()) {
-            if (s.span.isNaN()) return WeightState.Failed("span_nan", i, nowMs)
+            if (!s.span.isFinite()) return WeightState.Failed("span_nan", i, nowMs)
             if (s.span < 0) return WeightState.Failed("span_negative", i, nowMs)
-            if (s.load.isNaN()) return WeightState.Failed("load_nan", i, nowMs)
+            if (!s.load.isFinite()) return WeightState.Failed("load_nan", i, nowMs)
             if (s.load < 0) return WeightState.Failed("load_negative", i, nowMs)
         }
 

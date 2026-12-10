@@ -1,6 +1,7 @@
 package io.legado.app.core.host.oasisstep
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -121,5 +122,50 @@ class OasisStepHostTest {
     fun `空批次占比为零不崩`() {
         val dist = statsHost.summarize(emptyList())
         assertEquals(0.0, statsHost.ratioOf(dist, OasisStepLevel.BELT), 1e-9)
+    }
+
+    @Test
+    fun `validity range and range pair`() {
+        assertTrue(host.isValid(0.5))
+        assertTrue(host.isValid(1.0))
+        assertFalse(host.isValid(-0.1))
+        assertFalse(host.isValid(1.1))
+        assertFalse(host.isValid(Double.NaN))
+        assertFalse(host.isValid(Double.POSITIVE_INFINITY))
+        assertEquals(0.40 to 1.00, host.coverageRange(OasisStepLevel.DOMAIN))
+        assertEquals("片[0.05–0.15开)", host.bandLabel(OasisStepLevel.PATCH))
+    }
+
+    @Test
+    fun `transition up down same and undecided`() {
+        assertEquals("升阶至带", host.transition(0.005, 0.30))
+        assertEquals("降阶至点", host.transition(0.30, 0.005))
+        assertEquals("维持斑", host.transition(0.03, 0.04))
+        assertEquals("未定级", host.transition(Double.NaN, 0.30))
+    }
+
+    @Test
+    fun `batch counts levels in order and labels`() {
+        val results = host.classifyBatch(listOf(0.0, 0.03, 0.10, 0.30, 0.5))
+        assertEquals(5, host.validCount(results))
+        assertEquals(0, host.invalidCount(results))
+        assertEquals(
+            listOf(OasisStepLevel.DOTS, OasisStepLevel.SPOT, OasisStepLevel.PATCH, OasisStepLevel.BELT, OasisStepLevel.DOMAIN),
+            host.levelsIn(results)
+        )
+        assertEquals(listOf("点", "斑", "片", "带", "域"), host.levelLabels())
+    }
+
+    @Test
+    fun `failure flags majority label and balanced`() {
+        val results = host.classifyBatch(listOf(0.5, 0.6, 0.02, -1.0))
+        val dist = statsHost.summarize(results)
+        assertTrue(statsHost.hasFailure(results))
+        assertEquals(3, statsHost.validCount(results))
+        assertEquals(1, statsHost.invalidCount(results))
+        assertEquals("域", statsHost.majorityLabel(dist))
+        assertEquals(listOf(OasisStepError.E_BELOW_ZERO), statsHost.failureReasons(results))
+        assertFalse(statsHost.isBalanced(dist))
+        assertEquals(0.5, statsHost.ratioOf(dist, OasisStepLevel.DOMAIN), 1e-9)
     }
 }

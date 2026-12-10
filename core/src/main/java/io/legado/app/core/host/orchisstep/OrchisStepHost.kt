@@ -45,7 +45,7 @@ class OrchisStepHost {
 
         // 逐条校验：先拦 NaN 与负数，避免 min/max 被污染成无穷值。
         for ((i, d) in densities.withIndex()) {
-            if (d.isNaN()) return StepState.Failed("density_nan", i, nowMs)
+            if (!d.isFinite()) return StepState.Failed("density_nan", i, nowMs)
             if (d < 0) return StepState.Failed("density_negative", i, nowMs)
         }
 

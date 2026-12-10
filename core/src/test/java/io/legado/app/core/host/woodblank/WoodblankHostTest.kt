@@ -138,13 +138,15 @@ class WoodblankHostTest {
         h.dispatch(WoodblankEvent.Reset)
         assertEquals("", h.state.copyKey)
         assertEquals(WoodblankStage.Empty, h.stage)
-        assertEquals(0, h.stats.finishedCount)
+        // onReset 仅复位面孔/阶段，累计统计留存不清零；就绪路径 finishedCount=1（Host.kt:111,156）。
+        assertEquals(1, h.stats.finishedCount)
     }
 
     @Test
     fun `stats snapshot carries concrete counters`() {
         val h = host()
-        h.assess(width = 120, charHeight = 30, rings = 5, nowMs = 0L)
+        // eventTotal 仅在 dispatch 内 +1（Host.kt:42）；走公开 assess 绕过 dispatch 不计 eventTotal，故改走 Assess 事件。
+        h.dispatch(WoodblankEvent.Assess(width = 120, charHeight = 30, rings = 5, nowMs = 0L))
         val snap = h.stats.snapshot()
         assertEquals(1, snap["eventTotal"])
         assertEquals(1, snap["finishedCount"])

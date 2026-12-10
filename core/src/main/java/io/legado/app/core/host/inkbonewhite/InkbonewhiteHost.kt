@@ -177,19 +177,14 @@ class InkbonewhiteHost {
         rawThin = v
 
         recomputeIvory()
+        // 发青由白度闸门判定：胶薄度事件只回读快照标记，不重复累计发青计数，避免同态双计。
         bluish = whiteness < BLUISH_GATE
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = InkbonewhiteMark.CLAMPED
-            }
-            bluish -> {
-                degraded = true
-                stats = stats.copy(bluishCount = stats.bluishCount + 1)
-                lastMark = InkbonewhiteMark.BLUISH
-            }
-            else -> lastMark = InkbonewhiteMark.PLAIN
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = InkbonewhiteMark.CLAMPED
+        } else {
+            lastMark = InkbonewhiteMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
@@ -237,6 +232,7 @@ class InkbonewhiteHost {
     }
 
     private fun fail(reasonText: String) {
+        // 非有限输入进 Failed 属 INVALID 收口，不计 rejectedCount；拒数只记空态 / Failed 下被挡回的动作。
         reason = reasonText
         stage = InkbonewhiteStage.Failed
         lastMark = InkbonewhiteMark.INVALID

@@ -21,6 +21,7 @@ class FlattenSettleHost {
     /**
      * 主判定：nowMs 或 startMs 为负，或 nowMs 早于 startMs → Failed；
      * startMs 为 0 → Empty；已达阈 → Ready；其余 → Degraded。
+     * 先判时刻合法性再算冷却差，避免负毫秒或倒序时刻倒灌进阈值比较。
      */
     fun judge(nowMs: Long, startMs: Long): FlattenSettleModel {
         if (nowMs < 0L || startMs < 0L || nowMs < startMs) {

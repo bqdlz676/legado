@@ -110,7 +110,7 @@ private fun AreaCard(area: CpcAreaView, selected: Boolean, onClick: () -> Unit) 
                     text = area.name,
                     style = TextStyle(color = InkTokens.TEXT_PRIMARY, fontSize = 13.sp),
                 )
-                val meta = buildList {
+                val meta = buildList<String> {
                     area.year?.let { add("${it} 年建立") }
                     area.tier?.let { add("层级 $it") }
                 }.joinToString(" · ")
@@ -157,20 +157,5 @@ internal fun AreaSheetContent(area: CpcAreaView) {
         area.confidence?.takeIf { it.isNotBlank() }?.let { confidence ->
             SheetRow(label = "置信度", value = confidence)
         }
-    }
-}
-
-/** Sheet 单行：标签 + 值。 */
-@Composable
-private fun SheetRow(label: String, value: String) {
-    Row(Modifier.padding(vertical = 3.dp)) {
-        BasicText(
-            text = "$label：",
-            style = TextStyle(color = InkTokens.TEXT_SECONDARY, fontSize = 11.sp),
-        )
-        BasicText(
-            text = value,
-            style = TextStyle(color = InkTokens.TEXT_PRIMARY, fontSize = 11.sp),
-        )
     }
 }

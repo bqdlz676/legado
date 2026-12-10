@@ -194,4 +194,22 @@ class ReadingperistyleHostTest {
         val emptySnap = ReadingperistyleStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设柱数 + 设柱粗比两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingperistyleHost()
+        h.dispatch(ReadingperistyleEvent.SetColumns(20))
+        h.dispatch(ReadingperistyleEvent.SetSlenderness(0.5f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设满幅柱数 40、柱粗比未设取 1，节奏 = 40/40×0.4 + 1×0.6 = 1.0，柱粗比不低于 0.2 不遮景。
+    @Test
+    fun `columns only blends full slenderness part`() {
+        val h = ReadingperistyleHost()
+        h.dispatch(ReadingperistyleEvent.SetColumns(40))
+        assertEquals(1f, h.state.rhythm, 1e-3f)
+        assertFalse(h.state.blocksView)
+    }
 }

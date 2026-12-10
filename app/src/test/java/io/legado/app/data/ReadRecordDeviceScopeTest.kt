@@ -4,6 +4,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 阅读记录设备作用域与后台计时契约守卫（源码静态闸门）。
+ *
+ * 守的边界：在读书籍按自身设备 + 作者账号重载记录，三端都带 androidId 与 author；恢复时空白旧设备 id 映射到当前设备；
+ * 漫画续读排除后台耗时——onPause 停表、onResume 记起点，elapsed 不小于 0，先算时长再异步落库。
+ */
 class ReadRecordDeviceScopeTest {
 
     @Test

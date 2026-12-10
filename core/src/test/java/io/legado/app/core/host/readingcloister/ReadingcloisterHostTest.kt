@@ -156,4 +156,34 @@ class ReadingcloisterHostTest {
         val emptySnap = ReadingcloisterStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 事件总数随每条事件累加。
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingcloisterHost()
+        h.dispatch(ReadingcloisterEvent.SetWidth(1500f))
+        h.dispatch(ReadingcloisterEvent.SetGap(600f))
+        assertEquals(2, h.stats.eventTotal)
+    }
+
+    // 边界：只设廊宽、柱距未设取 0，静谧度 = (1-0)×0.6 + 2400/2400×0.4 = 1.0，不嘈杂。
+    @Test
+    fun `width only blends gap zero part`() {
+        val h = ReadingcloisterHost()
+        h.dispatch(ReadingcloisterEvent.SetWidth(2400f))
+        assertEquals(1f, h.state.quietness, 1e-4f)
+        assertFalse(h.state.noisy)
+    }
+
+    @Test
+    fun `repeated width event does not re-count noisy`() {
+        val h = ReadingcloisterHost()
+        h.dispatch(ReadingcloisterEvent.SetWidth(600f))
+        h.dispatch(ReadingcloisterEvent.SetGap(1200f))
+        assertTrue(h.state.noisy)
+        assertEquals(1, h.stats.noisyCount)
+        h.dispatch(ReadingcloisterEvent.SetWidth(700f))
+        assertTrue(h.state.noisy)
+        assertEquals(1, h.stats.noisyCount)
+    }
 }

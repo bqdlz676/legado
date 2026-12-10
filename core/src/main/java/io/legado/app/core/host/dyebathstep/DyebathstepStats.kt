@@ -17,7 +17,7 @@ data class StepStats(
 
 class DyebathstepStats {
 
-    /** 主入口：对分阶结果列表做分布汇总；入参为空时返回零值统计 */
+    /** 主入口：对分阶结果列表做分布汇总；空列表回全零统计，非法条目只进无效计数、不进阶位分布。 */
     fun summarize(results: List<StepResult>): StepStats {
         if (results.isEmpty()) {
             return zeroStats()
@@ -76,7 +76,7 @@ class DyebathstepStats {
         return countOf(stats, stage).toDouble() / stats.validCount
     }
 
-    /** 各阶平均次数：返回阶位到均值的映射；该阶无条目回 0 */
+    /** 各阶平均次数：阶位到均值的映射；该阶无条目回 0，逐阶对账时不必再判空映射。 */
     fun averageByStage(results: List<StepResult>): Map<DyeStage, Double> {
         val sum = mutableMapOf<DyeStage, Double>()
         val cnt = mutableMapOf<DyeStage, Int>()
@@ -96,7 +96,7 @@ class DyebathstepStats {
     /** 边界清单反查：四条边界值，供排程表标注临界批次 */
     fun boundaryList(): List<Double> = StepBoundaries.all()
 
-    /** 总浸染次数：有效条目次数合计，无效条目不计入 */
+    /** 总浸染次数：只累加有效条目；非法脏值不进合计，避免负次数或 NaN 拉偏批次总览。 */
     fun totalDips(results: List<StepResult>): Double {
         return results.filter { it.errorCode == StepCode.OK }.sumOf { it.dips }
     }
@@ -106,7 +106,7 @@ class DyebathstepStats {
         return if (stats.total > 0) stats.validCount.toDouble() / stats.total else 0.0
     }
 
-    /** 末阶条数反查：固色阶段批次数量 */
+    /** 末阶条数反查：固色阶段批次数量；台账直接问末阶收口进度，不必遍历五阶计数。 */
     fun fixingCount(stats: StepStats): Int {
         return countOf(stats, DyeStage.FIXING)
     }

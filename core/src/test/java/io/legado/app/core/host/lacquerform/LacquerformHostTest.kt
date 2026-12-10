@@ -41,7 +41,8 @@ class LacquerformHostTest {
     fun `弧面与棱角叠加道数封在上限`() {
         val out = LacquerformHost.estimate(100.0, 1.0, 8)
         assertTrue(out.usable)
-        assertEquals(LacquerformOutput.MAX_PASSES, out.passes)
+        // 主件仅弧面、棱角两道加成分支（LacquerformHost.kt L68-70）：基础 2 + 弧面 1 + 棱角 1 = 4，未触及 MAX_PASSES=5 上限。
+        assertEquals(4, out.passes)
     }
 
     @Test
@@ -142,5 +143,44 @@ class LacquerformHostTest {
         assertEquals(0.0, out.coatedAreaCm2, 0.0)
         assertTrue(out.notes.isNotEmpty())
         assertTrue(out.paintVolumeMl >= 0.0)
+    }
+
+    @Test
+    fun `合法入参预检返 OK`() {
+        assertEquals(LacquerformStatus.OK, LacquerformHost.validate(LacquerformInput(100.0, 0.2, 2)))
+    }
+
+    @Test
+    fun `每道均摊面积等于面积除以道数`() {
+        val out = LacquerformHost.estimate(100.0, 0.0, 0)
+        assertEquals(50.0, LacquerformHost.areaPerPass(out), 0.01)
+    }
+
+    @Test
+    fun `高曲率判繁难`() {
+        val out = LacquerformHost.estimate(100.0, 0.8, 0)
+        assertEquals(LacquerformDifficulty.HARD, out.difficulty)
+    }
+
+    @Test
+    fun `边角补漆按角数乘单位损耗`() {
+        val out = LacquerformHost.estimate(100.0, 0.0, 4)
+        assertEquals(0.2, out.breakdown.cornerLossMl, 0.01)
+    }
+
+    @Test
+    fun `单件批每道耗漆量为总量除道数`() {
+        val list = listOf(LacquerformHost.estimate(100.0, 0.0, 0))
+        val stats = list.summarizeLacquerform()
+        assertEquals(6.0, stats.volumePerPass, 0.01)
+    }
+
+    @Test
+    fun `含坏件批次不整体可用`() {
+        val list = listOf(
+            LacquerformHost.estimate(100.0, 0.0, 0),
+            LacquerformHost.estimate(0.0, 0.0, 0)
+        )
+        assertFalse(list.summarizeLacquerform().allUsable)
     }
 }

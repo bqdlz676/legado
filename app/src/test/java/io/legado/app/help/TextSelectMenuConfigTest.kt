@@ -2,9 +2,12 @@ package io.legado.app.help
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * 长按选词菜单分区配置验收：默认 bar/more 次序固定；JSON 往返保序；未知 / 重复键归一；
+ * 新增高亮项进 more 不搬动已保存动作；全文朗读起读项迁移不改变既有排布。
+ */
 class TextSelectMenuConfigTest {
 
     @Test
@@ -75,7 +78,7 @@ class TextSelectMenuConfigTest {
         val config = TextSelectMenuConfig.migrateFrom(true)
 
         assertEquals(TextSelectMenuConfig.ALL_KEYS, config.bar)
-        assertTrue(config.more.isEmpty())
+        assertEquals(emptyList<String>(), config.more)
     }
 
     @Test

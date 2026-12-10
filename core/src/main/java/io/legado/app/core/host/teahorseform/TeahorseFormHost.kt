@@ -51,6 +51,10 @@ object TeahorseFormHost {
         if (input.horseCount < 0) {
             return FormCode.NEGATIVE_HORSE
         }
+        // 驮马数为零：缺参推定，总量仍可算、驮载比回零，单列码值与负马数区分。
+        if (input.horseCount == 0) {
+            return FormCode.ZERO_HORSE
+        }
         // 空砖与零砖数属于空态而非非法，单列码值，便于和真错录区分开。
         if (w == 0.0) {
             return FormCode.EMPTY_BRICK
@@ -94,16 +98,22 @@ object TeahorseFormHost {
     // 主核算：按校验码分流；空态与非法态数值回 0，合法态才进入三项纯算。
     fun assess(input: FormInput): FormResult {
         val code = validateCode(input)
-        if (code != FormCode.OK) {
-            return invalid(code, noteFor(code))
+        // 状态位分派：空砖/零砖属空量兜底走 EMPTY；马数为零属缺参推定走 ASSUMED；其余非法入参走 INVALID。
+        val mark = when (code) {
+            FormCode.EMPTY_BRICK, FormCode.ZERO_COUNT -> FormMark.EMPTY
+            FormCode.ZERO_HORSE -> FormMark.ASSUMED
+            FormCode.OK -> FormMark.PLAIN
+            else -> FormMark.INVALID
+        }
+        // 空砖、零砖与其余非法码三项归零；ZERO_HORSE 总量仍成立、仅驮载比回零，走核算路径。
+        if (code != FormCode.OK && code != FormCode.ZERO_HORSE) {
+            return invalid(code, noteFor(code), mark)
         }
         val totalTea = totalTeaOf(input.brickWeight, input.brickCount)
         val loadPerHorse = loadRatioOf(totalTea, input.horseCount)
         val horseEquivalent = equivalentOf(totalTea)
-        // 马数为 0 时总量成立但驮载比不可得，标推定态留痕，不混入 PLAIN 统计。
-        val mark = if (input.horseCount == 0) FormMark.ASSUMED else FormMark.PLAIN
         val band = loadBand(loadPerHorse)
-        val note = if (input.horseCount == 0) "驮马数为零，驮载比回零推定" else "形制核算成立"
+        val note = if (code == FormCode.ZERO_HORSE) "驮马数为零，驮载比回零推定" else "形制核算成立"
         return FormResult(totalTea, loadPerHorse, horseEquivalent, input.horseCount, band, mark, code, note)
     }
 
@@ -193,14 +203,14 @@ object TeahorseFormHost {
         else -> "未判明"
     }
 
-    // 非法回执工厂：三项数值一律回 0，状态位 INVALID；上层不得把 0 值当作真实核算结果。
-    private fun invalid(code: Int, note: String): FormResult = FormResult(
+    // 非法/空态回执工厂：三项数值一律回 0，状态位由调用方按口径传入；上层不得把 0 值当作真实核算结果。
+    private fun invalid(code: Int, note: String, mark: FormMark): FormResult = FormResult(
         totalTea = 0.0,
         loadPerHorse = 0.0,
         horseEquivalent = 0.0,
         horseCount = 0,
         band = LoadBand.BALANCED,
-        mark = FormMark.INVALID,
+        mark = mark,
         code = code,
         note = note,
     )

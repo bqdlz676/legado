@@ -35,9 +35,12 @@ class NeedlestitchstepHost {
     var stats: NeedlestitchstepStats = NeedlestitchstepStats.Empty
         private set
 
-    private var configured: Boolean = false
 
-    /** 事件入口。 */
+    /**
+     * 事件入口。
+     * 为什么非数闸门、负值拦截与阶梯落阶收口在本入口：边界归属与阶位计数只随本入口推进，
+     * 外部不就地改阶位结论，同一针距重复判定阶位一致，复位只清结论而累计台账不清零。
+     */
     fun dispatch(event: StepEvent): StepResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -55,7 +58,6 @@ class NeedlestitchstepHost {
             reasonCode = CODE_NAN_INPUT
             stage = StepStage.Failed
             state = blankResolution(spacingMm = e.spacingMm, reason = StepReason.NAN_INPUT)
-            configured = true
             return state
         }
         // 第二道闸门：负针距在物理上不存在，归失败态；零针距归入最密阶，不在此拦截。
@@ -71,7 +73,6 @@ class NeedlestitchstepHost {
                 messageKey = "needlestitchstep-invalid",
                 adviceKey = "needlestitchstep-advice-set-spacing",
             )
-            configured = true
             return state
         }
         val index = classifyIndex(e.spacingMm)
@@ -105,14 +106,12 @@ class NeedlestitchstepHost {
             boundaryHit = hit,
             boundaryLabel = boundaryLabel,
         )
-        configured = true
         stage = StepStage.Ready
         return state
     }
 
     private fun onReset(): StepResolution {
         state = blankResolution()
-        configured = false
         stage = StepStage.Failed
         reasonCode = 0
         lastMark = StepMark.READY

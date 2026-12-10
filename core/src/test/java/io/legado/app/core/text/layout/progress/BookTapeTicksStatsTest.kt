@@ -20,15 +20,14 @@ class BookTapeTicksStatsTest {
         assertEquals(10, tape.totalLines)
         assertEquals(3, tape.chapterCount)
 
-        val ch0 = tape.interval(0)
-        val ch1 = tape.interval(1)
-        val ch2 = tape.interval(2)
-        assertTrue(ch0 != null && ch1 != null && ch2 != null)
-        assertEquals(0, ch0!!.start)
+        val ch0 = requireNotNull(tape.interval(0)) { "第 0 章区间应在场" }
+        val ch1 = requireNotNull(tape.interval(1)) { "第 1 章区间应在场" }
+        val ch2 = requireNotNull(tape.interval(2)) { "第 2 章区间应在场" }
+        assertEquals(0, ch0.start)
         assertEquals(3, ch0.end)
-        assertEquals(3, ch1!!.start)
+        assertEquals(3, ch1.start)
         assertEquals(8, ch1.end)
-        assertEquals(8, ch2!!.start)
+        assertEquals(8, ch2.start)
         assertEquals(10, ch2.end)
 
         // 半开口径：行 3 不在第 0 章，落在第 1 章首行。

@@ -18,21 +18,21 @@ class JadeweightHostTest {
     )
 
     @Test
-    fun 高分器物排在榜首() {
+    fun topEntryRanksFirst() {
         val result = host.rank(sampleItems(), WeightScheme.BALANCED, 2)
         assertEquals(WeightError.OK, result.error)
         assertEquals("ding-a", result.ranked.first().item.id)
     }
 
     @Test
-    fun TopK 截取指定数量() {
+    fun `TopK 截取指定数量`() {
         val result = host.rank(sampleItems(), WeightScheme.BALANCED, 1)
         assertEquals(1, result.topK.size)
         assertEquals(2, result.ranked.size)
     }
 
     @Test
-    fun 贡献分解分项合计等于总分() {
+    fun contributionPartsSumToTotal() {
         val result = host.rank(sampleItems(), WeightScheme.BALANCED, 2)
         val entry = result.ranked.first()
         val contribution = entry.contribution
@@ -44,14 +44,14 @@ class JadeweightHostTest {
     }
 
     @Test
-    fun 均衡权重两项份额合计为一() {
+    fun balancedSharesSumToUnit() {
         val result = host.rank(sampleItems(), WeightScheme.BALANCED, 2)
         val contribution = result.ranked.first().contribution
         assertEquals(1.0, contribution.charShare + contribution.densityShare, 1e-9)
     }
 
     @Test
-    fun 铭文偏重方案下铭文份额上升() {
+    fun inscriptionFirstCharShareRises() {
         val balanced = host.rank(sampleItems(), WeightScheme.BALANCED, 2)
         val inscribed = host.rank(sampleItems(), WeightScheme.INSCRIPTION_FIRST, 2)
         val balancedShare = balanced.ranked.first().contribution.charShare
@@ -60,14 +60,14 @@ class JadeweightHostTest {
     }
 
     @Test
-    fun 同一方案两次评级结果可复现() {
+    fun repeatedRatingReproducible() {
         val first = host.rank(sampleItems(), WeightScheme.BALANCED, 2)
         val second = host.rank(sampleItems(), WeightScheme.BALANCED, 2)
         assertEquals(first.ranked.map { it.item.id }, second.ranked.map { it.item.id })
     }
 
     @Test
-    fun 空列表归入空榜错误码() {
+    fun emptyListReturnsEmptyError() {
         val result = host.rank(emptyList(), WeightScheme.BALANCED, 2)
         assertEquals(WeightError.EMPTY_LIST, result.error)
         assertTrue(result.ranked.isEmpty())
@@ -75,7 +75,7 @@ class JadeweightHostTest {
     }
 
     @Test
-    fun 零铭文零密度得到零分确定对象() {
+    fun zeroInputsYieldZeroScore() {
         val result = host.rank(
             listOf(WeightItem("bare", 0, 0.0)),
             WeightScheme.BALANCED,
@@ -85,7 +85,7 @@ class JadeweightHostTest {
     }
 
     @Test
-    fun 单元素列表排名为一() {
+    fun singleItemRanksFirst() {
         val result = host.rank(
             listOf(WeightItem("one", 30, 0.4)),
             WeightScheme.BALANCED,
@@ -95,7 +95,7 @@ class JadeweightHostTest {
     }
 
     @Test
-    fun 负铭文数归入非法铭文错误码() {
+    fun negativeCharsFlaggedInvalid() {
         val result = host.rank(
             listOf(WeightItem("bad", -5, 0.4)),
             WeightScheme.BALANCED,
@@ -105,7 +105,7 @@ class JadeweightHostTest {
     }
 
     @Test
-    fun 密度超上限归入非法密度错误码() {
+    fun densityAboveMaxFlaggedInvalid() {
         val result = host.rank(
             listOf(WeightItem("bad", 30, 1.5)),
             WeightScheme.BALANCED,
@@ -115,7 +115,7 @@ class JadeweightHostTest {
     }
 
     @Test
-    fun 密度为 NaN 归入非法密度错误码() {
+    fun `密度为 NaN 归入非法密度错误码`() {
         val result = host.rank(
             listOf(WeightItem("bad", 30, Double.NaN)),
             WeightScheme.BALANCED,
@@ -124,8 +124,34 @@ class JadeweightHostTest {
         assertEquals(WeightError.ILLEGAL_DENSITY, result.error)
     }
 
+    /** 密度恰为上限 1.0 合法收下：判定式 `> WEIGHT_DENSITY_MAX` 才判越界，上界闭区间。 */
     @Test
-    fun 极大铭文数被基准字数钳制不爆分() {
+    fun densityAtMaxAccepted() {
+        // 手算：密度 1.0 不大于上限；BALANCED 密度段 = 0.5 × 1.0 = 0.5，铭文 30 归一 0.3、铭文段 0.15。
+        val result = host.rank(
+            listOf(WeightItem("cap", 30, WEIGHT_DENSITY_MAX)),
+            WeightScheme.BALANCED,
+            1
+        )
+        assertEquals(WeightError.OK, result.error)
+        assertEquals(0.5, result.ranked.first().contribution.densityPart, 1e-9)
+    }
+
+    /** 铭文数恰为基准字数：归一到满额 1.0，铭文段取方案铭文权重，不被钳到更低。 */
+    @Test
+    fun baselineCharsNormalizeToFull() {
+        // 手算：chars=100=BASELINE，charNorm=100/100=1.0；BALANCED 铭文段 = 0.5 × 1.0 = 0.5。
+        val result = host.rank(
+            listOf(WeightItem("base", WEIGHT_CHARS_BASELINE, 0.5)),
+            WeightScheme.BALANCED,
+            1
+        )
+        assertEquals(WeightError.OK, result.error)
+        assertEquals(0.5, result.ranked.first().contribution.charPart, 1e-9)
+    }
+
+    @Test
+    fun hugeCharsCappedByBaseline() {
         val result = host.rank(
             listOf(WeightItem("huge", 500, 0.0)),
             WeightScheme.INSCRIPTION_FIRST,
@@ -135,7 +161,7 @@ class JadeweightHostTest {
     }
 
     @Test
-    fun 零密度极小值不产生负分() {
+    fun zeroDensityNoNegativeScore() {
         val result = host.rank(
             listOf(WeightItem("thin", 10, 0.0)),
             WeightScheme.BALANCED,
@@ -145,7 +171,7 @@ class JadeweightHostTest {
     }
 
     @Test
-    fun 并列时按 id 升序稳定兜底() {
+    fun `并列时按 id 升序稳定兜底`() {
         val items = listOf(
             WeightItem("d", 50, 0.5),
             WeightItem("c", 50, 0.5)
@@ -156,20 +182,42 @@ class JadeweightHostTest {
     }
 
     @Test
-    fun TopK 大于条目数时返回全部() {
+    fun `TopK 大于条目数时返回全部`() {
         val result = host.rank(sampleItems(), WeightScheme.BALANCED, 10)
         assertEquals(2, result.topK.size)
     }
 
     @Test
-    fun TopK 取零返回空榜并记错误码() {
+    fun `TopK 取零返回空榜并记错误码`() {
         val result = host.rank(sampleItems(), WeightScheme.BALANCED, 0)
         assertEquals(WeightError.BAD_TOPK, result.error)
         assertTrue(result.topK.isEmpty())
     }
 
+    // 手算：密度判定 `< WEIGHT_DENSITY_MIN(0.0)` 越界，-0.1 紧邻下界之外，归 ILLEGAL_DENSITY。
     @Test
-    fun 汇总均分随榜单口径计算() {
+    fun densityBelowMinFlaggedInvalid() {
+        val result = host.rank(
+            listOf(WeightItem("bad", 30, -0.1)),
+            WeightScheme.BALANCED,
+            1
+        )
+        assertEquals(WeightError.ILLEGAL_DENSITY, result.error)
+    }
+
+    // 手算：密度判定 `> WEIGHT_DENSITY_MAX(1.0)` 越界，1.0001 紧邻上界之外，归 ILLEGAL_DENSITY。
+    @Test
+    fun densityJustAboveMaxFlaggedInvalid() {
+        val result = host.rank(
+            listOf(WeightItem("bad", 30, 1.0001)),
+            WeightScheme.BALANCED,
+            1
+        )
+        assertEquals(WeightError.ILLEGAL_DENSITY, result.error)
+    }
+
+    @Test
+    fun summaryAverageMatchesRanking() {
         val result = host.rank(sampleItems(), WeightScheme.BALANCED, 2)
         val stats = JadeweightStats().summarize(result)
         assertEquals(2, stats.itemCount)

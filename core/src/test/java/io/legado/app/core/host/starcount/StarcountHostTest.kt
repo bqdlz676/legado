@@ -169,7 +169,8 @@ class StarcountHostTest {
         h.dispatch(StarcountEvent.SetCount(pageWidth = 300, starDiameter = 30, rows = 4, nowMs = 1000L))
         h.dispatch(StarcountEvent.SetCount(pageWidth = 60, starDiameter = 30, rows = 2, nowMs = 1200L))
         assertEquals(6, h.stats.slotTotal)
-        assertEquals(42, h.stats.starTotal)
+        // 星标总数 = 历次累计星数（Stats KDoc 9）：① 10×4=40，② 2×2=4，合计 44（主件 122 safeTotal=perRow×rows、143 累计）。
+        assertEquals(44, h.stats.starTotal)
     }
 
     @Test

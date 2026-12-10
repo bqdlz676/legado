@@ -164,4 +164,58 @@ class ShelfAbacus5HostTest {
         val emptySnap = Shelfabacus5Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `reset retains rejected chipped idempotent counters`() {
+        val h = ShelfAbacus5Host()
+        h.dispatch(Shelfabacus5Event.SetBevel(20))
+        h.dispatch(Shelfabacus5Event.SetTiles(5))
+        h.dispatch(Shelfabacus5Event.SetBevel(8))
+        h.dispatch(Shelfabacus5Event.SetBevel(8))
+        h.dispatch(Shelfabacus5Event.Reset)
+        assertEquals(Shelfabacus5Stage.Empty, h.stage)
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(1, h.stats.chippedCount)
+        assertEquals(1, h.stats.idempotentCount)
+    }
+
+    @Test
+    fun `mixed batch tallies event success clamped`() {
+        val h = ShelfAbacus5Host()
+        h.dispatch(Shelfabacus5Event.SetTiles(-2))
+        h.dispatch(Shelfabacus5Event.SetBevel(-3))
+        h.dispatch(Shelfabacus5Event.SetTiles(5))
+        val snap = h.stats.snapshot()
+        assertEquals(3, snap["eventTotal"])
+        assertEquals(2, snap["successCount"])
+        assertEquals(2, snap["clampedCount"])
+    }
+
+    @Test
+    fun `bevel before tiles does not count as success`() {
+        val h = ShelfAbacus5Host()
+        h.dispatch(Shelfabacus5Event.SetBevel(20))
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(0, h.stats.successCount)
+    }
+
+    @Test
+    fun `repeat rejected bevel before tiles keeps empty stage`() {
+        val h = ShelfAbacus5Host()
+        h.dispatch(Shelfabacus5Event.SetBevel(20))
+        h.dispatch(Shelfabacus5Event.SetBevel(30))
+        assertEquals(Shelfabacus5Stage.Empty, h.stage)
+        assertEquals(2, h.stats.rejectedCount)
+    }
+
+    @Test
+    fun `remaining chipped on tiles event does not increment count again`() {
+        val h = ShelfAbacus5Host()
+        h.dispatch(Shelfabacus5Event.SetTiles(5))
+        h.dispatch(Shelfabacus5Event.SetBevel(8))
+        assertEquals(1, h.stats.chippedCount)
+        h.dispatch(Shelfabacus5Event.SetTiles(7))
+        assertEquals(1, h.stats.chippedCount)
+        assertTrue(h.state.chipped)
+    }
 }

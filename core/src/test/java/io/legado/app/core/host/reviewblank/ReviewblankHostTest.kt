@@ -160,4 +160,12 @@ class ReviewblankHostTest {
         assertEquals(0, snap["offlineCount"])
         assertFalse(h.stats.snapshot().isEmpty())
     }
+
+    @Test
+    fun `zero rating count stays valid at lower bound`() {
+        val h = ReviewblankHost()
+        h.dispatch(ReviewblankEvent.Evaluate(2, 0, true, nowMs))
+        assertEquals(BlankCase.LOW_RATING, h.state.case)
+        assertEquals(0, h.stats.invalidCount)
+    }
 }

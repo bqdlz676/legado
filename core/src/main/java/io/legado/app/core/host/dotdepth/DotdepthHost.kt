@@ -18,7 +18,10 @@ class DotdepthHost {
     private var last: DepthState = DepthState(0, 0, 0, 0, false, 0, DepthKind.None, "", "", "")
     private var lastMark: DepthMark = DepthMark.OK
 
-    /** 投递一个判定事件，返回压深只读快照。 */
+    /**
+     * 投递一个判定事件，返回压深只读快照。
+     * 事件先归入判定或复位两条支路，判定前先累计 gauges 计数并登记时间戳，统计与凹陷口径解耦，复位只清轨迹不清累计。
+     */
     fun accept(event: DepthEvent): DepthState = when (event) {
         is DepthEvent.Gauge -> gauge(event.depth, event.diameter, event.paperThickness, event.nowMs)
         is DepthEvent.Reset -> onReset()

@@ -148,4 +148,30 @@ class OmennoteHostTest {
         assertEquals(2, h.state.entries[0].occurrence)
         assertEquals(1, h.state.entries[1].occurrence)
     }
+
+    @Test
+    fun `last mark and reason track stage`() {
+        val ready = hostWith(item("彗星", "春秋", 1, "大水"))
+        assertEquals(NoteMark.PLAIN, ready.lastMark)
+        assertEquals("", ready.reason)
+
+        val degraded = hostWith(item("妖星", "杂记", OmennoteHost.YEAR_MISSING, "不详"))
+        assertEquals(NoteMark.DEGRADED, degraded.lastMark)
+
+        val failed = hostWith(item("彗星", "春秋", 1, "大水"))
+        failed.dispatch(OmennoteEvent.NoteMissing("记录源断了"))
+        assertEquals(NoteMark.INVALID, failed.lastMark)
+        assertEquals("记录源断了", failed.reason)
+    }
+
+    @Test
+    fun `event total accumulates and zero branches stay zero`() {
+        val h = hostWith(item("彗星", "春秋", 1, "大水"))
+        h.dispatch(OmennoteEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+        val snap = h.stats.snapshot()
+        assertEquals(0, snap["unknownCount"])
+        assertEquals(0, snap["rejectedCount"])
+        assertEquals(0, snap["dedupedCount"])
+    }
 }

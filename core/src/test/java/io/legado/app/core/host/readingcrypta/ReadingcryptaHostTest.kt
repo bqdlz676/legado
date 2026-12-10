@@ -166,4 +166,22 @@ class ReadingcryptaHostTest {
         assertEquals(0, h.stats.failedCount)
         assertEquals(ReadingcryptaStage.Ready, h.stage)
     }
+
+    // 事件总数随每条事件累加。
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingcryptaHost()
+        h.dispatch(ReadingcryptaEvent.SetSpan(4000))
+        h.dispatch(ReadingcryptaEvent.SetPitch(3400))
+        assertEquals(2, h.stats.eventTotal)
+    }
+
+    // 边界：只设拱跨、柱距未设取下限 800，幽深度 = 8000/8000×0.5 + (6000−800)/5200×0.5 = 1.0，不渗水。
+    @Test
+    fun `span only blends pitch lower bound part`() {
+        val h = ReadingcryptaHost()
+        h.dispatch(ReadingcryptaEvent.SetSpan(8000))
+        assertEquals(1f, h.state.seclusion, 1e-6f)
+        assertFalse(h.state.seepage)
+    }
 }

@@ -162,4 +162,20 @@ class HingeblankHostTest {
         assertEquals(1, m.emptyCount)
         assertEquals(1, m.failedCount)
     }
+
+    // 对账 · 状态名回查：四态各自映射到固定状态串。
+    @Test
+    fun stateOfMapsEachState() {
+        assertEquals("Ready", HingeblankStats.stateOf(host.diagnose(HingeblankInput(10, 8, 8, stamp))))
+        assertEquals("Degraded", HingeblankStats.stateOf(host.diagnose(HingeblankInput(4, 8, 8, stamp))))
+        assertEquals("Empty", HingeblankStats.stateOf(host.diagnose(HingeblankInput(0, 4, 8, stamp))))
+        assertEquals("Failed", HingeblankStats.stateOf(host.diagnose(HingeblankInput(5, 0, 8, stamp))))
+    }
+
+    // 对账 · 单态统计总数为一。
+    @Test
+    fun singleStateStatsTotalOne() {
+        val s = HingeblankStats.of(host.diagnose(HingeblankInput(10, 8, 8, stamp)))
+        assertEquals(1, s.total)
+    }
 }

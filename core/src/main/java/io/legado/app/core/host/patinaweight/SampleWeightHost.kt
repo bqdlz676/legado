@@ -43,7 +43,7 @@ class SampleWeightHost {
         if (input.reflectance < WeightBounds.MIN_REFLECTANCE || input.reflectance > WeightBounds.MAX_REFLECTANCE) {
             return WeightCode.REFLECTANCE_OUT_OF_RANGE
         }
-        if (input.ageYears.isNaN()) return WeightCode.NAN_AGE
+        if (!input.ageYears.isFinite()) return WeightCode.NAN_AGE
         if (input.ageYears < WeightBounds.MIN_AGE_YEARS) return WeightCode.NEGATIVE_AGE
         return WeightCode.OK
     }

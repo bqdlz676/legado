@@ -145,4 +145,25 @@ class InkcrestHostTest {
         val emptySnap = InkcrestStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `rejected title length does not rewrite existing title`() {
+        val h = InkcrestHost()
+        h.dispatch(InkcrestEvent.SetTitleLength(10))
+        h.dispatch(InkcrestEvent.SetTitleLength(-3))
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(10, h.state.spec.titleLength)
+        assertEquals(1, h.stats.successCount)
+    }
+
+    @Test
+    fun `reset clears mark and title length`() {
+        val h = InkcrestHost()
+        h.dispatch(InkcrestEvent.SetTitleLength(21))
+        h.dispatch(InkcrestEvent.Reset)
+        assertEquals(InkcrestStage.Empty, h.stage)
+        assertEquals(InkcrestMark.PLAIN, h.lastMark)
+        assertEquals(0, h.state.spec.titleLength)
+        assertFalse(h.state.wide)
+    }
 }

@@ -187,8 +187,28 @@ class GrainseedHostTest {
         val h = host()
         h.seed(seed = 5L, cols = 4, rows = 4, nowMs = 0L)
         val snap = h.stats.snapshot()
-        assertEquals(1, snap["eventTotal"])
+        // eventTotal 只在 dispatch 入口累计；直接调 seed 量取方法、未走 dispatch，故 eventTotal=0
+        assertEquals(0, snap["eventTotal"])
         assertEquals(0, snap["invalidCount"])
         assertEquals(h.state.reorderNeeded, snap["clampedCount"]!! > 0)
+    }
+
+    // 边界 · 列行恰为上界 64 仍合法布点。
+    @Test
+    fun `dimensions at upper bound sixty four accepted`() {
+        val h = host()
+        h.seed(seed = 5L, cols = 64, rows = 64, nowMs = 0L)
+        assertEquals(4096, h.state.cellCount)
+        assertTrue(h.stage != GrainseedStage.Failed)
+    }
+
+    // 边界 · 列行越界取值返回 0，不抛异常。
+    @Test
+    fun `out of range cell reads zero`() {
+        val h = host()
+        h.seed(seed = 5L, cols = 3, rows = 3, nowMs = 0L)
+        assertEquals(0, h.valueAt(-1, 0))
+        assertEquals(0, h.valueAt(3, 0))
+        assertEquals(0, h.valueAt(0, 3))
     }
 }

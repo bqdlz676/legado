@@ -92,14 +92,14 @@ class CrazingblankHostTest {
 
     @Test
     fun `工厂极巨返回确定对象`() {
-        val r = host.oversize(120.0, 80.0, 40.0)
+        val r = host.oversize(120.0, 80.0, 40.0, 0)
         assertEquals(BlankKind.OVERSIZE, r.kind)
         assertEquals(120.0, r.length, 1e-9)
     }
 
     @Test
     fun `工厂极微返回确定对象`() {
-        val r = host.undersize(0.01, 10.0, 10.0)
+        val r = host.undersize(0.01, 10.0, 10.0, 0)
         assertEquals(BlankKind.UNDERSIZE, r.kind)
         assertEquals(0.01, r.length, 1e-9)
     }
@@ -147,5 +147,52 @@ class CrazingblankHostTest {
         val r = host.resolve(Double.NaN, -1.0, 0.0001)
         assertTrue(r != null)
         assertTrue(r.errorCode >= BLANK_OK)
+    }
+
+    @Test
+    fun `upper bound equality stays valid`() {
+        val r = host.resolve(BLANK_LENGTH_MAX, BLANK_WIDTH_MAX, BLANK_HEIGHT_MAX)
+        assertEquals(BlankKind.OK, r.kind)
+    }
+
+    @Test
+    fun `lower bound equality stays valid`() {
+        val r = host.resolve(BLANK_MIN_DIM, 10.0, 10.0)
+        assertEquals(BlankKind.OK, r.kind)
+    }
+
+    @Test
+    fun `severity mapping four levels`() {
+        assertEquals(SEVERITY_SEVERE, host.allNaN().severity)
+        assertEquals(SEVERITY_MODERATE, host.emptyBody().severity)
+        assertEquals(SEVERITY_MILD, host.zeroWidth().severity)
+        assertEquals(SEVERITY_OK, host.resolve(25.0, 12.0, 10.0).severity)
+    }
+
+    @Test
+    fun `diagnose statuses over zero negative`() {
+        val issues = host.diagnose(200.0, 0.0, -5.0)
+        assertEquals("超上限", issues[0].status)
+        assertEquals("零值", issues[1].status)
+        assertEquals("负值", issues[2].status)
+    }
+
+    @Test
+    fun `default dimensions read back`() {
+        assertEquals(BLANK_DEFAULT_LENGTH, host.defaultLength(), 1e-9)
+        assertEquals(BLANK_DEFAULT_WIDTH, host.defaultWidth(), 1e-9)
+        assertEquals(BLANK_DEFAULT_HEIGHT, host.defaultHeight(), 1e-9)
+    }
+
+    @Test
+    fun `stats trigger total and recovery rate`() {
+        val results = listOf(
+            host.resolve(0.0, 0.0, 0.0),
+            host.resolve(20.0, 0.0, 10.0),
+            host.resolve(25.0, 12.0, 10.0)
+        )
+        val stats = BlankStats.compute(results)
+        assertEquals(4, stats.triggerTotal)
+        assertEquals(2.0 / 3.0, stats.recoveryRate, 1e-9)
     }
 }

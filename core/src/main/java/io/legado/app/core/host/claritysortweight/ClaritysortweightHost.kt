@@ -16,6 +16,8 @@ class ClaritysortweightHost {
     /**
      * 按指定方案给条目打分排序并取前 K。
      * K 大于有效条目数时钳到全部有效条目；K 非正与空列表走结果级错误码，不抛异常。
+     * 为什么收口在这一个入口：校验、工时归一化与双权重折算只此一处，外部只取 TopK 结果，
+     * 避免接线侧各自复刻一套权重口径导致同票与占比漂移。
      */
     fun rank(items: List<WeightItem>, scheme: WeightScheme, k: Int): SortResult {
         stats.recordEvent()

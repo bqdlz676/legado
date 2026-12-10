@@ -2,7 +2,6 @@ package io.legado.app.ui.map.crossing.engine
 
 import io.legado.app.ui.map.crossing.model.BranchSnapshot
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -28,10 +27,9 @@ class CampaignBranchIsolationTest {
         controller.step()
         val branch = controller.saveBranch()
 
-        assertTrue("夹具必须产生非空占领计数（否则断言空转，M2）", branch.captureHold.isNotEmpty())
-        assertTrue("夹具必须产生非空归属表（否则断言空转，M2）", branch.pointHolders.isNotEmpty())
-        val holderA = branch.pointHolders.values.firstOrNull()
-        assertNotNull("存档时刻据点应有占据方", holderA)
+        assertTrue("夹具必须产生非空占领计数（否则断言空转，M2）", branch.captureHold.size == 1)
+        assertTrue("夹具必须产生非空归属表（否则断言空转，M2）", branch.pointHolders.size == 1)
+        val holderA = requireNotNull(branch.pointHolders.values.firstOrNull()) { "存档时刻据点应有占据方" }
         assertEquals("首回合占据方应为胜利方 a", "a", holderA)
 
         repeat(3) { controller.step() }
@@ -48,10 +46,9 @@ class CampaignBranchIsolationTest {
         controller.step()
         val branchA = controller.saveBranch()
         val rawKey = branchA.pointHolders.keys.firstOrNull()
-        assertNotNull("存档 A 应含据点标识", rawKey)
         // assertNotNull 不参与 Kotlin 智能转换；局部取值走 requireNotNull，消除非空断言穿透（D-3）。
         val archiveKey: String = requireNotNull(rawKey) { "存档 A 应含据点标识" }
-        assertNotNull("存档 A 占据方应为 a", branchA.pointHolders[archiveKey])
+        requireNotNull(branchA.pointHolders[archiveKey]) { "存档 A 占据方应为 a" }
         assertEquals("存档 A 占据方为 a", "a", branchA.pointHolders[archiveKey])
 
         // 手工构造分支 B：同一批军队，归属记为敌方 b、计数记 2，模拟另一条时间线的存档。
@@ -78,7 +75,7 @@ class CampaignBranchIsolationTest {
         val controller = CampaignController.load(HOLD_A_JSON, null)
         controller.step()
         val live = controller.saveBranch()
-        assertTrue("推进后计数非空", live.captureHold.isNotEmpty())
+        assertTrue("推进后计数非空", live.captureHold.size == 1)
 
         // 模拟旧版存档：只传核心四字段，captureHold / pointHolders 走缺省空值。
         val oldStyle = BranchSnapshot(
@@ -91,7 +88,7 @@ class CampaignBranchIsolationTest {
 
         val rebuilt = controller.saveBranch()
         val key = rebuilt.pointHolders.keys.firstOrNull()
-        assertNotNull("旧档按军位重建后据点应有占据方", key)
+        requireNotNull(key) { "旧档按军位重建后据点应有占据方" }
         assertEquals("重建归属应为军位所在方 a", "a", rebuilt.pointHolders[key])
         assertEquals("旧档无历史计数，基线从 1 回合起算", 1, rebuilt.captureHold[key] ?: 0)
 
@@ -104,13 +101,13 @@ class CampaignBranchIsolationTest {
         val controller = CampaignController.load(NO_POINT_JSON, null)
         controller.step()
         val branch = controller.saveBranch()
-        assertTrue("无胜利点时计数表为空", branch.captureHold.isEmpty())
-        assertTrue("无胜利点时归属表为空", branch.pointHolders.isEmpty())
+        assertEquals(emptyMap<String, Int>(), branch.captureHold)
+        assertEquals(emptyMap<String, String>(), branch.pointHolders)
 
         controller.restoreBranch(branch)
         val again = controller.saveBranch()
-        assertTrue("恢复后计数表仍为空", again.captureHold.isEmpty())
-        assertTrue("恢复后归属表仍为空", again.pointHolders.isEmpty())
+        assertEquals(emptyMap<String, Int>(), again.captureHold)
+        assertEquals(emptyMap<String, String>(), again.pointHolders)
         controller.runToEnd(3)
     }
 
@@ -136,7 +133,7 @@ class CampaignBranchIsolationTest {
         controller.step()
         val branch = controller.saveBranch()
         val key = branch.captureHold.keys.firstOrNull()
-        assertNotNull("存档应含据点计数键", key)
+        requireNotNull(key) { "存档应含据点计数键" }
         val holdAtBranch = branch.captureHold[key] ?: 0
 
         controller.restoreBranch(branch)
@@ -157,8 +154,8 @@ class CampaignBranchIsolationTest {
         )
         controller.restoreBranch(emptyBranch)
         val reopened = controller.saveBranch()
-        assertTrue("空军队存档计数表为空", reopened.captureHold.isEmpty())
-        assertTrue("空军队存档归属表为空", reopened.pointHolders.isEmpty())
+        assertEquals(emptyMap<String, Int>(), reopened.captureHold)
+        assertEquals(emptyMap<String, String>(), reopened.pointHolders)
         controller.step()
         controller.runToEnd(2)
     }

@@ -44,9 +44,11 @@ class DaphneweightHost {
     var stats: DaphneweightStats = DaphneweightStats.Empty
         private set
 
-    private var configured: Boolean = false
 
-    /** 事件入口。 */
+    /**
+     * 事件入口。
+     * 每来一条事件先累计 eventTotal 再分派，统计计数与判定路径解耦，复位后累计读数仍可追溯全部过往事件。
+     */
     fun dispatch(event: WeightEvent): WeightResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -83,7 +85,6 @@ class DaphneweightHost {
                 through = false,
                 suggestedDepth = 0,
             )
-            configured = true
             stage = WeightStage.Empty
             return state
         }
@@ -109,7 +110,6 @@ class DaphneweightHost {
                 through = true,
                 suggestedDepth = safeDepth,
             )
-            configured = true
             stage = WeightStage.Degraded
             return state
         }
@@ -128,7 +128,6 @@ class DaphneweightHost {
             through = false,
             suggestedDepth = safeDepth,
         )
-        configured = true
         stage = WeightStage.Ready
         return state
     }
@@ -145,7 +144,6 @@ class DaphneweightHost {
             through = false,
             suggestedDepth = 0,
         )
-        configured = false
         stage = WeightStage.Empty
         reasonCode = 0
         lastMark = WeightMark.READY

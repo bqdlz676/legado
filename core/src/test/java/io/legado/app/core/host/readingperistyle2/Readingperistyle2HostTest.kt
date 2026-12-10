@@ -147,4 +147,24 @@ class Readingperistyle2HostTest {
         assertEquals(a, Readingperistyle2Stats.Empty.merge(a))
         assertTrue(Readingperistyle2Stats.Empty.snapshot().values.all { it == 0 })
     }
+
+    // 主路径：入廊 + 设遮荫两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = fresh()
+        h.dispatch(Readingperistyle2Event.Enter)
+        h.dispatch(Readingperistyle2Event.SetShade(0.8f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：入廊 1 人后出廊，人数落地 0，状态由 Walking 回落 Open。
+    @Test
+    fun `leaving last walker returns colonnade to open`() {
+        val h = fresh()
+        h.dispatch(Readingperistyle2Event.Enter)
+        assertEquals(PeristyleStage.Walking, h.stage)
+        h.dispatch(Readingperistyle2Event.Leave)
+        assertEquals(0, h.state.walkers)
+        assertEquals(PeristyleStage.Open, h.stage)
+    }
 }

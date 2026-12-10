@@ -140,4 +140,34 @@ class JoineryStepHostTest {
         assertEquals(0.0, s.avgMargin, 1e-9)
         assertTrue(s.stageCounts.isEmpty())
     }
+
+    @Test
+    fun `末阶下一阶返自身且判为完工`() {
+        val last = place(0.1)
+        assertEquals(JoineryStepCatalog.STAGE_LACQUER, JoineryStepHost.nextStage(last))
+        assertTrue(JoineryStepHost.isLastStage(last))
+    }
+
+    @Test
+    fun `开料阶距下一阶阈值余量减阈值`() {
+        assertEquals(1.5, JoineryStepHost.marginToNextBound(place(5.0)), 1e-9)
+    }
+
+    @Test
+    fun `完工率为上漆条数占比`() {
+        val results = listOf(place(0.1), place(5.0))
+        assertEquals(0.5, JoineryStepStats.finishedRatio(results), 1e-9)
+    }
+
+    @Test
+    fun `同批同阶判定同步跨阶判定跨度`() {
+        assertTrue(JoineryStepStats.allSameStage(listOf(place(5.0), place(4.0))))
+        assertEquals(1, JoineryStepStats.stageSpan(listOf(place(5.0), place(3.0))))
+    }
+
+    @Test
+    fun `非法率为越界样本占比`() {
+        val results = listOf(place(Double.NaN), place(3.0))
+        assertEquals(0.5, JoineryStepStats.invalidRatio(results), 1e-9)
+    }
 }

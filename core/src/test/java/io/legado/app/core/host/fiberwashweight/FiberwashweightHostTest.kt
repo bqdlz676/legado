@@ -239,4 +239,23 @@ class FiberwashweightHostTest {
         assertEquals(0, snap["emptyCount"])
         assertEquals(0, snap["tieCount"])
     }
+
+    @Test
+    fun `TopK 超出样数夹取且快照键集合完整`() {
+        val h = host()
+        rank(h, listOf(FiberSample("C", 70, 25), FiberSample("D", 50, 15)), 99)
+        assertEquals(2, h.state.topK)
+        assertEquals(2, h.state.entries.size)
+        assertEquals(10, h.stats.snapshot().size)
+    }
+
+    @Test
+    fun `叩解度负值归入负量桶方案表标签齐`() {
+        val h = host()
+        rank(h, listOf(FiberSample("A", 80, -2)), 5)
+        assertEquals(1, h.stats.negativeCount)
+        val table = h.schemeTable()
+        assertEquals("均衡", table[0].label)
+        assertEquals("定量优先", table[1].label)
+    }
 }

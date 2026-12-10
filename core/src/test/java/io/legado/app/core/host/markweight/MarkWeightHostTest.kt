@@ -18,6 +18,7 @@ class MarkWeightHostTest {
             MarkWeightInput("b", 0.4, 0.8)
         )
         val ranked = host.rank(items, MarkWeightScheme.BALANCED)
+        // 第 3 轮 was=b 为旧主件排序残留；当前实现总分并列按 id 升序破并列（MarkWeightHost.kt L84 thenBy id），保留原期望。
         assertEquals("a", ranked.first().id)
     }
 
@@ -147,5 +148,103 @@ class MarkWeightHostTest {
         val m = host.scoreOf(MarkWeightInput("z", 0.0, 0.0), MarkWeightScheme.BALANCED)
         assertEquals(0.0, m.sensShare, 1e-9)
         assertEquals(0.0, m.marginShare, 1e-9)
+    }
+
+    // 15b. 区间上界等值合法：灵敏度/余量恰为 1.0 仍落 0–1 闭区间，满分合成。
+    @Test
+    fun `上下限一区间等值合法满分`() {
+        // 校验为 `in 0.0..1.0` 闭区间，1.0 不排他。手算（BALANCED 权重 0.5/0.5）：
+        // sensPart=0.5*1.0=0.5，marginPart=0.5*1.0=0.5，score=0.5+0.5=1.0。
+        val m = host.scoreOf(MarkWeightInput("top", 1.0, 1.0), MarkWeightScheme.BALANCED)
+        assertEquals(MarkWeightCode.OK, m.errorCode)
+        assertEquals(1.0, m.score, 1e-9)
+    }
+
+    // 15c. 分段边界 0.33 归中段、0.66 归强段（等值归上段含）。
+    @Test
+    fun `分段边界等值归上段`() {
+        // MarkBand.of：`>=0.66` 强、`>=0.33` 中、余弱。手算：0.33 不 >=0.66、>=0.33 命中中；
+        // 0.66 >=0.66 命中强。
+        assertEquals(MarkBand.MID, MarkBand.of(0.33))
+        assertEquals(MarkBand.STRONG, MarkBand.of(0.66))
+    }
+
+    // 16. 两方案对照：均衡 0.55、灵敏优先 0.69，分差 0.14。
+    @Test
+    fun `两方案对照分差取具体值`() {
+        val diff = host.compareSchemes(MarkWeightInput("x", 0.9, 0.2))
+        assertEquals(0.55, diff.balancedScore, 1e-9)
+        assertEquals(0.69, diff.sensFirstScore, 1e-9)
+        assertEquals(0.14, diff.diff, 1e-9)
+        assertTrue(diff.note.contains("灵敏优先"))
+    }
+
+    // 17. 钳位：越界裁到 0/1，NaN 回落 0，区间内原样保留。
+    @Test
+    fun `钳位到零一区间`() {
+        assertEquals(1.0, host.clampBand(1.5), 1e-9)
+        assertEquals(0.0, host.clampBand(-0.2), 1e-9)
+        assertEquals(0.4, host.clampBand(0.4), 1e-9)
+        assertEquals(0.0, host.clampBand(Double.NaN), 1e-9)
+    }
+
+    // 18. 并列条数：同分两条成一对， distinct 项不计。
+    @Test
+    fun `并列条数按同分组成对`() {
+        val items = listOf(
+            MarkWeightInput("a", 0.5, 0.5),
+            MarkWeightInput("b", 0.5, 0.5),
+            MarkWeightInput("c", 0.9, 0.9)
+        )
+        val ranked = host.rank(items, MarkWeightScheme.BALANCED)
+        assertEquals(1, host.countTies(ranked))
+    }
+
+    // 19. 总分落段：0.9 强、0.5 中、0.1 弱，NaN 回落弱段。
+    @Test
+    fun `总分落段强弱中`() {
+        assertEquals(MarkBand.STRONG, host.scoreBand(0.9))
+        assertEquals(MarkBand.MID, host.scoreBand(0.5))
+        assertEquals(MarkBand.WEAK, host.scoreBand(0.1))
+        assertEquals(MarkBand.WEAK, host.scoreBand(Double.NaN))
+    }
+
+    // 20. 贡献偏向：两条 (0.8,0.2) 灵敏度占优，余量段为短板。
+    @Test
+    fun `贡献偏向与短板段`() {
+        val items = listOf(
+            MarkWeightInput("p", 0.8, 0.2),
+            MarkWeightInput("q", 0.8, 0.2)
+        )
+        val ranked = host.rank(items, MarkWeightScheme.BALANCED)
+        val stats = MarkWeightStats().summarize(ranked, MarkWeightScheme.BALANCED)
+        assertEquals(1.2, MarkWeightStats().lean(stats), 1e-9)
+        assertEquals("余量段", MarkWeightStats().weakestSegment(stats))
+    }
+
+    // 21. 整批方案均分差：单条分差 0.14；空批回零。
+    @Test
+    fun `整批方案均分差与空批零值`() {
+        val inputs = listOf(MarkWeightInput("x", 0.9, 0.2))
+        assertEquals(0.14, MarkWeightStats().averageSchemeDiff(inputs), 1e-9)
+        assertEquals(0.0, MarkWeightStats().averageSchemeDiff(emptyList()), 1e-9)
+    }
+
+    // 22. 方案注记文案按方案分派。
+    @Test
+    fun `方案注记文案`() {
+        assertTrue(MarkWeightStats().schemeNote(MarkWeightScheme.BALANCED).contains("均衡"))
+        assertTrue(MarkWeightStats().schemeNote(MarkWeightScheme.SENS_FIRST).contains("灵敏"))
+    }
+
+    // 23. 方案码回落：未知码回均衡；单参分段落段。
+    @Test
+    fun `方案码回落与分段落段`() {
+        assertEquals(MarkWeightScheme.SENS_FIRST, MarkWeightScheme.fromCode("sens_first"))
+        assertEquals(MarkWeightScheme.BALANCED, MarkWeightScheme.fromCode("balanced"))
+        assertEquals(MarkWeightScheme.BALANCED, MarkWeightScheme.fromCode("unknown"))
+        assertEquals(MarkBand.STRONG, MarkBand.of(0.9))
+        assertEquals(MarkBand.MID, MarkBand.of(0.5))
+        assertEquals(MarkBand.WEAK, MarkBand.of(0.1))
     }
 }

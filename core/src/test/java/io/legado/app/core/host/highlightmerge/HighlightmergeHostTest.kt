@@ -170,4 +170,26 @@ class HighlightmergeHostTest {
         val order = h.state.spans.map { it.paragraphIndex to it.start }
         assertEquals(listOf(0 to 10, 0 to 30, 2 to 40), order)
     }
+
+    // 对账 · 累计计数：一轮重叠归并后吸收数、合并区间数与剩余区间数回查。
+    @Test
+    fun `tally merged span absorbed and span counts`() {
+        val h = host()
+        h.dispatch(MergeEvent.DataReady(listOf(mark("h1", 0, 10, 30), mark("h2", 0, 20, 40))))
+        assertEquals(1, h.stats.eventTotal)
+        assertEquals(1, h.stats.mergedSpanCount)
+        assertEquals(1, h.stats.absorbedCount)
+        assertEquals(1, h.stats.spanCount)
+    }
+
+    // 对账 · 复位不清累计：事件数只增；快照五键齐备。
+    @Test
+    fun `reset keeps cumulative stats and snapshot keys`() {
+        val h = host()
+        h.dispatch(MergeEvent.DataReady(listOf(mark("h1", 0, 10, 30), mark("h2", 0, 20, 40))))
+        h.dispatch(MergeEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(1, h.stats.absorbedCount)
+        assertEquals(setOf("eventTotal", "invalidCount", "mergedSpanCount", "absorbedCount", "spanCount"), h.stats.snapshot().keys)
+    }
 }

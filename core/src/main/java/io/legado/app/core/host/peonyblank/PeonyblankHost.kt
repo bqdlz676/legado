@@ -40,7 +40,6 @@ class PeonyblankHost {
     var stats: PeonyblankStats = PeonyblankStats.Empty
         private set
 
-    private var configured: Boolean = false
 
     /** 事件入口。 */
     fun dispatch(event: BlankEvent): BlankResult {
@@ -95,7 +94,6 @@ class PeonyblankHost {
                 flowerDiameter = e.flowerDiameter,
                 layerCount = e.layerCount,
             )
-            configured = true
             reasonCode = 0
             stats = stats.copy(
                 singleCount = stats.singleCount + 1,
@@ -116,7 +114,6 @@ class PeonyblankHost {
             flowerDiameter = e.flowerDiameter,
             layerCount = e.layerCount,
         )
-        configured = true
         reasonCode = 0
         stats = stats.copy(
             petalTotal = stats.petalTotal + e.petalCount,
@@ -143,7 +140,6 @@ class PeonyblankHost {
             flowerDiameter = e.flowerDiameter,
             layerCount = e.layerCount,
         )
-        configured = true
         reasonCode = 0
         stats = stats.copy(emptyCount = stats.emptyCount + 1)
         lastMark = mark
@@ -160,7 +156,6 @@ class PeonyblankHost {
             flowerDiameter = 0,
             layerCount = 0,
         )
-        configured = false
         stage = BlankStage.Empty
         reasonCode = 0
         lastMark = BlankMark.READY

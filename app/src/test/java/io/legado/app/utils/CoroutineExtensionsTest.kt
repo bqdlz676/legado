@@ -6,6 +6,12 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
+/**
+ * 可取消版 `runCatching` 的异常分流契约守卫。
+ *
+ * 守三条：正常块回传结果；普通业务异常包成失败结果；`CancellationException` 必须原样重抛、
+ * 不能被收进失败结果——否则协程取消会被吞掉，上级作用域收不到取消信号。
+ */
 class CoroutineExtensionsTest {
 
     @Test

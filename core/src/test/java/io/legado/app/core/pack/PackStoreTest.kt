@@ -48,8 +48,8 @@ class PackStoreTest {
 
         val reloaded = PackStore(disk, FixedClock(1_700_000_000_999L), manifest)
         assertTrue(reloaded.isInstalled("p1"))
-        val entry = reloaded.entryOf("p1")
-        assertEquals("sha-p1", entry!!.sha256)
+        val entry = requireNotNull(reloaded.entryOf("p1")) { "已装条目应可查" }
+        assertEquals("sha-p1", entry.sha256)
         assertEquals(2048L, entry.bytes)
         assertEquals(listOf("dict/p1.bin"), entry.memberPaths)
     }
@@ -59,7 +59,7 @@ class PackStoreTest {
         val disk = MemPackDisk()
         val s = store(disk, spec("p1", listOf("dict/p1.bin", "dict/p2.bin")))
         s.markInstalled(spec("p1", listOf("dict/p1.bin", "dict/p2.bin")))
-        disk.openWrite("pack/p1/dict/p1.bin")!!.use { it.write(ByteArray(4)) }
+        requireNotNull(disk.openWrite("pack/p1/dict/p1.bin")) { "写通道应可打开" }.use { it.write(ByteArray(4)) }
 
         assertTrue(s.memberStatus("dict/p1.bin") is MemberStatus.Installed)
 
@@ -104,7 +104,7 @@ class PackStoreTest {
         val disk = MemPackDisk()
         val s = store(disk, spec("p1", listOf("dict/p1.bin")))
         s.markInstalled(spec("p1", listOf("dict/p1.bin")))
-        disk.openWrite("pack/p1/dict/p1.bin")!!.use { it.write(ByteArray(4)) }
+        requireNotNull(disk.openWrite("pack/p1/dict/p1.bin")) { "写通道应可打开" }.use { it.write(ByteArray(4)) }
 
         assertTrue(s.uninstall("p1"))
         assertFalse("正式目录应删除", disk.exists("pack/p1/dict/p1.bin"))
@@ -120,10 +120,10 @@ class PackStoreTest {
     @Test
     fun `畸形索引 回落空索引不抛`() {
         val disk = MemPackDisk()
-        disk.openWrite(PackLayout.INDEX_FILE)!!.use { it.write("{ broken".toByteArray()) }
+        requireNotNull(disk.openWrite(PackLayout.INDEX_FILE)) { "索引写通道应可打开" }.use { it.write("{ broken".toByteArray()) }
         val s = store(disk)
 
         assertTrue(s.installedIds().isEmpty())
-        assertTrue(s.parseError != null)
+        requireNotNull(s.parseError) { "索引解析错误应留痕" }
     }
 }

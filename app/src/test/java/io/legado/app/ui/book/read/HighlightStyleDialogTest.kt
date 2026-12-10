@@ -11,6 +11,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 高亮样式对话框单测（纯 JVM + 源码 / XML 回证）：宿主解析优先级、缺省样式回落预设、
+ * 阴影编辑器仅首次启用过渡打开、下划线控件复用、默认字体不改全局系统字形。
+ */
 class HighlightStyleDialogTest {
 
     private class Host : HighlightStyleDialog.StyleHost {
@@ -67,7 +71,7 @@ class HighlightStyleDialogTest {
         val disabled = HighlightStyle()
         val enabled = HighlightStyle(shadow = HighlightStyle.Shadow())
 
-        assertTrue(HighlightStyleDialog.shouldOpenShadowEditor(disabled, enabled))
+        assertEquals(true, HighlightStyleDialog.shouldOpenShadowEditor(disabled, enabled))
         assertFalse(HighlightStyleDialog.shouldOpenShadowEditor(enabled, enabled))
         assertFalse(HighlightStyleDialog.shouldOpenShadowEditor(disabled, disabled))
     }
@@ -102,7 +106,7 @@ class HighlightStyleDialogTest {
             override fun selectFont(path: String) = Unit
         }
 
-        assertTrue(FontSelectDialog.shouldSelectSystemTypeface(callback(true)))
+        assertEquals(true, FontSelectDialog.shouldSelectSystemTypeface(callback(true)))
         assertFalse(FontSelectDialog.shouldSelectSystemTypeface(callback(false)))
     }
 

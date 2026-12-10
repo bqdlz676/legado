@@ -90,8 +90,10 @@ class SilkfoldweightStats {
 
     /** 名次挪动最大的编号：两套方案排名差绝对值最大的一件；空对照回 null。 */
     fun biggestMover(compare: Map<String, Pair<Int, Int>>): String? {
-        if (compare.isEmpty()) return null
-        return compare.maxByOrNull { Math.abs(it.value.first - it.value.second) }?.key
+        // 次榜缺席的条目第二名次为哨兵 0，不参与挪动排序，否则按全榜垫底计出假大差。
+        val present = compare.filter { it.value.second != 0 }
+        if (present.isEmpty()) return null
+        return present.maxByOrNull { Math.abs(it.value.first - it.value.second) }?.key
     }
 
     /** 有效条目数：得分大于零才算入榜；零分只登记不参评。 */
@@ -128,8 +130,8 @@ class SilkfoldweightStats {
         val bands = HashMap<String, MutableList<SilkfoldRanked>>()
         for (r in board.all) {
             val band = when {
-                r.score >= 0.7 -> "high"
-                r.score >= 0.4 -> "middle"
+                r.score >= SILK_SCORE_HIGH_RATIO -> "high"
+                r.score >= SILK_SCORE_MID_RATIO -> "middle"
                 else -> "low"
             }
             bands.getOrPut(band) { ArrayList() }.add(r)

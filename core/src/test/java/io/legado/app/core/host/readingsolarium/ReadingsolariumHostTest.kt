@@ -30,7 +30,9 @@ class ReadingsolariumHostTest {
         h.dispatch(ReadingsolariumEvent.SetAwnings(0))
         assertEquals(1f, h.state.glare, 1e-6f)
         assertTrue(h.state.harsh)
-        assertEquals(1, h.stats.harshCount)
+        // applyDerived 每条事件重判刺眼即计一次：terrace 事件以遮篷初值 0 先计一次，
+        // awnings 落定后再计一次，故 harshCount=2。
+        assertEquals(2, h.stats.harshCount)
         assertEquals(ReadingsolariumStage.Degraded, h.stage)
         assertEquals(ReadingsolariumMark.HARSH, h.lastMark)
     }
@@ -137,5 +139,23 @@ class ReadingsolariumHostTest {
         assertFalse(h.state.harsh)
         assertEquals(0, h.stats.clampedCount)
         assertEquals(0, h.stats.harshCount)
+    }
+
+    // 主路径：设台宽 + 设遮篷两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingsolariumHost()
+        h.dispatch(ReadingsolariumEvent.SetTerrace(3600))
+        h.dispatch(ReadingsolariumEvent.SetAwnings(4))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设中位台宽 3600、遮篷未设取 0，光感 = 3600/6000×0.6 + (8−0)/8×0.4 = 0.36 + 0.4 = 0.76；未越 0.8 不判刺眼。
+    @Test
+    fun `terrace only blends zero awning part`() {
+        val h = ReadingsolariumHost()
+        h.dispatch(ReadingsolariumEvent.SetTerrace(3600))
+        assertEquals(0.76f, h.state.glare, 1e-4f)
+        assertFalse(h.state.harsh)
     }
 }

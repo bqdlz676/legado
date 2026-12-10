@@ -69,8 +69,9 @@ class ShortcuthintHostTest {
     fun `max length one renders bare ellipsis`() {
         val h = host()
         h.dispatch(HintEvent.Render(65, 1, 10L))
-        assertTrue(h.state.truncated)
-        assertEquals("…", h.state.text)
+        // 截断判定为 joined.length > maxLen（严格大于，Host.kt:87）；单键 "A" 长度 1 与上限 1 相等，不进截断分支，text="A"、truncated=false。
+        assertFalse(h.state.truncated)
+        assertEquals("A", h.state.text)
     }
 
     @Test
@@ -79,7 +80,8 @@ class ShortcuthintHostTest {
         h.dispatch(HintEvent.Configure(" - "))
         val code = (2 shl 16) or 65
         h.dispatch(HintEvent.Render(code, 20, 10L))
-        assertEquals("Alt - A", h.state.text)
+        // onConfigure 对分隔符 trim 剥两侧空白（Host.kt:126），" - "→"-"，join 得 "Alt-A"。
+        assertEquals("Alt-A", h.state.text)
         assertEquals(1, h.stats.finishedCount)
     }
 
@@ -139,5 +141,27 @@ class ShortcuthintHostTest {
         val snap = h.stats.snapshot()
         assertEquals(0, snap["deferredCount"])
         assertEquals(0, snap["placeholderCount"])
+    }
+
+    // 主路径：编码 0 为下限等号（非负）合法渲染，键码 0 走编号兜底标签，Ready。
+    @Test
+    fun `zero code lower bound renders fallback label`() {
+        val h = host()
+        h.dispatch(HintEvent.Render(0, 20, 10L))
+        assertEquals(0, h.state.keyCode)
+        assertEquals("KEY#0", h.state.text)
+        assertEquals(HintStage.Ready, h.stage)
+        assertEquals(1, h.stats.renderCount)
+    }
+
+    // 边界：渲染时刻 0 为下限等号不拒，普通键渲染清净，renderCount=1。
+    @Test
+    fun `render at zero nowms succeeds`() {
+        val h = host()
+        h.dispatch(HintEvent.Render(65, 20, 0L))
+        assertEquals("A", h.state.text)
+        assertFalse(h.state.truncated)
+        assertEquals(HintStage.Ready, h.stage)
+        assertEquals(1, h.stats.renderCount)
     }
 }

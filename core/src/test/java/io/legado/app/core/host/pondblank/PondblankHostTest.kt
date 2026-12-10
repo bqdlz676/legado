@@ -165,4 +165,32 @@ class PondblankHostTest {
         assertEquals(1, h.stats.emptyCount)
         assertEquals(1, h.stats.negWidthCount)
     }
+
+    @Test
+    fun `plausibility and finite flags`() {
+        val h = host()
+        inspect(h)
+        assertTrue(h.allFinite())
+        assertTrue(h.leakageValid())
+        assertFalse(h.hasIssue())
+        assertFalse(h.recovered())
+        assertTrue(h.allPlausible())
+
+        val neg = host()
+        inspect(neg, width = -2.0)
+        assertTrue(neg.hasIssue())
+        assertTrue(neg.recovered())
+        assertEquals(neg.state.kind.ordinal, neg.reasonCode)
+    }
+
+    @Test
+    fun `describe summary sanitize`() {
+        val h = host()
+        inspect(h)
+        assertTrue(h.describe().contains("宽 2.0"))
+        val summary = h.safeSummary()
+        assertEquals(setOf("width", "depth", "slope", "area", "leakage"), summary.keys)
+        assertEquals(0.0, h.sanitizeLinear(null), 1e-12)
+        assertEquals(3.0, h.sanitizeLinear(-3.0), 1e-12)
+    }
 }

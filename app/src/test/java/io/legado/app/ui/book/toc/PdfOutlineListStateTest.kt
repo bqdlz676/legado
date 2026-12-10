@@ -5,6 +5,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
 
+/**
+ * PDF 大纲折叠状态单测（纯 JVM）：搜索补全祖先且不丢折叠态、倒序父先子后且目的地页码不变。
+ */
 class PdfOutlineListStateTest {
     private val nodes = listOf(
         PdfOutlineNode(0, null, 0, "第一部分", null),

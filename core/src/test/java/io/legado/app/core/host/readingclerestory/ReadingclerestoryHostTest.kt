@@ -181,4 +181,22 @@ class ReadingclerestoryHostTest {
         val emptySnap = ReadingclerestoryStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingclerestoryHost()
+        h.dispatch(ReadingclerestoryEvent.SetHeight(400f))
+        h.dispatch(ReadingclerestoryEvent.SetLength(1200f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设高度、长度取下限 400，采光 = 800/800×0.5 + 400/2400×0.5 ≈ 0.5833，不眩目。
+    @Test
+    fun `height only blends length lower bound part`() {
+        val h = ReadingclerestoryHost()
+        h.dispatch(ReadingclerestoryEvent.SetHeight(800f))
+        assertEquals(0.5833f, h.state.topLight, 1e-3f)
+        assertFalse(h.state.glaring)
+    }
 }

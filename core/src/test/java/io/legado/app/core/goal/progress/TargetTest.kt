@@ -105,6 +105,23 @@ class TargetTest {
         assertEquals(300L, result.next.value)
     }
 
+    /** 正例 8b：归档是不可变快照，调用侧后续改原实绩表不影响归档。 */
+    @Test
+    fun `archive snapshot does not drift after caller mutates history`() {
+        val current = GoalTargetKeeper.sanitize(45L, GoalMeasure.MINUTES, GoalPeriod.DAILY)
+        val history = mutableMapOf(dayKeyA to 120L)
+        val result = GoalTargetKeeper.switchPeriod(
+            current = current,
+            newPeriod = GoalPeriod.WEEKLY,
+            history = history,
+            newRawValue = 300L,
+        )
+        history[dayKeyA] = 999L
+        history[dayKeyB] = 1L
+        assertEquals(120L, result.archived.entries[dayKeyA])
+        assertEquals(false, result.archived.entries.containsKey(dayKeyB))
+    }
+
     /** 正例 9：新周期填入非正值，新目标同样走兜底。 */
     @Test
     fun `新周期非正值兜底`() {

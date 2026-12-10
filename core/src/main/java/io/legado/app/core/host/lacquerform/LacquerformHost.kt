@@ -29,6 +29,8 @@ object LacquerformHost {
      *
      * 校验顺序先于计算：先判 NaN / 无穷，再判面积符号与区间，再判曲率与角数；
      * 任一不合法即返回对应状态码，数值回落兜底，不继续做折算。
+     * 为什么校验与折算收口在本入口：面积折增、道数上调与耗漆分解只随本入口推进，外部不就地改测量口径，
+     * 保证同一入参重复估算结果一致，坏数据落成确定兜底对象而不中断整批。
      */
     fun estimate(input: LacquerformInput): LacquerformOutput {
         val area = input.areaCm2

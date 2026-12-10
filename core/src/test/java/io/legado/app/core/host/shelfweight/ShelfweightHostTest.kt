@@ -78,6 +78,18 @@ class ShelfweightHostTest {
     }
 
     @Test
+    fun `re-issuing mass after overload does not double count`() {
+        val h = ShelfweightHost()
+        h.dispatch(ShelfweightEvent.SetMass(3f))
+        h.dispatch(ShelfweightEvent.SetStack(330f))
+        assertEquals(1, h.stats.overloadedCount)
+        // 同态再发石重：过载仍成立，石重事件只回读，计数不再增加。
+        h.dispatch(ShelfweightEvent.SetMass(2f))
+        assertTrue(h.state.overloaded)
+        assertEquals(1, h.stats.overloadedCount)
+    }
+
+    @Test
     fun `height above three twenty flags overloaded`() {
         val h = ShelfweightHost()
         h.dispatch(ShelfweightEvent.SetMass(3f))
@@ -166,5 +178,25 @@ class ShelfweightHostTest {
         assertEquals(1, snap["successCount"])
         val emptySnap = ShelfweightStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：石重等于下限 0.5kg 不钳制，回读 0.5，clampedCount=0。
+    @Test
+    fun `mass at lower bound stays half without clamp`() {
+        val h = ShelfweightHost()
+        h.dispatch(ShelfweightEvent.SetMass(0.5f))
+        h.dispatch(ShelfweightEvent.SetStack(200f))
+        assertEquals(0.5f, h.state.spec.stoneMassKg, 1e-6f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：堆高等于上限 400mm 不钳制，回读 400，clampedCount=0。
+    @Test
+    fun `stack at upper bound stays four hundred without clamp`() {
+        val h = ShelfweightHost()
+        h.dispatch(ShelfweightEvent.SetMass(3f))
+        h.dispatch(ShelfweightEvent.SetStack(400f))
+        assertEquals(400f, h.state.spec.stackHeightMm, 1e-6f)
+        assertEquals(0, h.stats.clampedCount)
     }
 }

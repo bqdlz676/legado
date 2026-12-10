@@ -176,4 +176,27 @@ class PageSliderHostTest {
         assertEquals(0, empty["clampedCount"])
         assertEquals(0, empty["snappedCount"])
     }
+
+    @Test
+    fun `nudge with zero direction is rejected`() {
+        val h = hostWithRange()
+        h.dispatch(PageSliderEvent.Seek(20))
+        val before = h.slider.value
+        h.dispatch(PageSliderEvent.Nudge(0))
+        assertEquals(before, h.slider.value)
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(PageSliderMark.REJECTED, h.lastMark)
+    }
+
+    @Test
+    fun `ready leaves reason and hint null`() {
+        val h = hostWithRange()
+        assertEquals(PageSliderMark.PLAIN, h.lastMark)
+        assertEquals(null, h.reason)
+        assertEquals(null, h.lastHint)
+
+        h.dispatch(PageSliderEvent.Reset)
+        assertEquals(null, h.reason)
+        assertEquals(null, h.lastHint)
+    }
 }

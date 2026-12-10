@@ -1,5 +1,6 @@
 package io.legado.app.core.host.bamboofluteform
 
+import io.legado.app.core.host.bamboofluteform.BamboofluteFormResult.Companion.ABSOLUTE_ZERO_C
 import io.legado.app.core.host.bamboofluteform.BamboofluteFormResult.Companion.BAMBOO_DENSITY_G_CM3
 import io.legado.app.core.host.bamboofluteform.BamboofluteFormResult.Companion.BORE_MAX
 import io.legado.app.core.host.bamboofluteform.BamboofluteFormResult.Companion.BORE_MIN
@@ -10,8 +11,10 @@ import io.legado.app.core.host.bamboofluteform.BamboofluteFormResult.Companion.E
 import io.legado.app.core.host.bamboofluteform.BamboofluteFormResult.Companion.ERR_NOT_FINITE
 import io.legado.app.core.host.bamboofluteform.BamboofluteFormResult.Companion.ERR_OK
 import io.legado.app.core.host.bamboofluteform.BamboofluteFormResult.Companion.ERR_WALL
+import io.legado.app.core.host.bamboofluteform.BamboofluteFormResult.Companion.ERR_TEMP
 import io.legado.app.core.host.bamboofluteform.BamboofluteFormResult.Companion.FINGER_HOLE_RATIO
 import io.legado.app.core.host.bamboofluteform.BamboofluteFormResult.Companion.FIRST_HOLE_RATIO
+import io.legado.app.core.host.bamboofluteform.BamboofluteFormResult.Companion.THIN_WALL_RATIO
 import io.legado.app.core.host.bamboofluteform.BamboofluteFormResult.Companion.LENGTH_MAX
 import io.legado.app.core.host.bamboofluteform.BamboofluteFormResult.Companion.LENGTH_MIN
 import io.legado.app.core.host.bamboofluteform.BamboofluteFormResult.Companion.REF_TEMP_C
@@ -52,6 +55,11 @@ class BamboofluteFormHost {
         // 壁厚越界：负壁厚在物理上不存在；过厚会压垮指孔与内径比例。
         if (input.wallThicknessMm < WALL_MIN || input.wallThicknessMm > WALL_MAX) {
             return BamboofluteFormResult.invalid(ERR_WALL, "壁厚 ${input.wallThicknessMm} mm 越界（$WALL_MIN–$WALL_MAX）")
+        }
+        // 温度硬边界：低于绝对零度在物理上不存在，且会让开尔文比值落入平方根负域产 NaN；
+        // 此处只卡物理下界，工艺常温区间待产品给正式温区后再收窄，上界暂不设自拟阈值。
+        if (input.temperatureC <= ABSOLUTE_ZERO_C) {
+            return BamboofluteFormResult.invalid(ERR_TEMP, "温度 ${input.temperatureC} ℃ 低于绝对零度（$ABSOLUTE_ZERO_C ℃）")
         }
 
         // 管内空气柱容积：只取内径所围圆柱空腔；壁厚影响外壁配重，不进容积。
@@ -125,8 +133,8 @@ class BamboofluteFormHost {
             input.wallThicknessMm in WALL_MIN..WALL_MAX
     }
 
-    /** 薄壁件判定：壁厚径比低于 0.18 记为薄壁，钻大孔时更易裂，供选料注记。 */
-    fun isThinWall(result: BamboofluteFormResult): Boolean = result.ok && result.wallRatio < 0.18
+    /** 薄壁件判定：壁厚径比低于 THIN_WALL_RATIO 记为薄壁，钻大孔时更易裂，供选料注记。 */
+    fun isThinWall(result: BamboofluteFormResult): Boolean = result.ok && result.wallRatio < THIN_WALL_RATIO
 
     /**
      * 五枚按孔位置表：以第一孔基准点所在的有效空气柱长度为基准，
@@ -142,8 +150,8 @@ class BamboofluteFormHost {
     fun frequencyBand(fundamentalHz: Double): String {
         if (!fundamentalHz.isFinite() || fundamentalHz <= 0.0) return "未知"
         return when {
-            fundamentalHz < 260.0 -> "低音区"
-            fundamentalHz < 520.0 -> "中音区"
+            fundamentalHz < LOW_BAND_HZ -> "低音区"
+            fundamentalHz < MID_BAND_HZ -> "中音区"
             else -> "高音区"
         }
     }

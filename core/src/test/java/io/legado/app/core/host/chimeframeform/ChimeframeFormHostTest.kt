@@ -133,4 +133,103 @@ class ChimeframeFormHostTest {
         assertTrue(host.isConsistent(valid))
         assertTrue(host.isConsistent(invalid))
     }
+
+    @Test
+    fun `assess valid grade and invalid empty grade`() {
+        val valid = host.evaluate(2000.0, 400.0, 10)
+        val assess = host.assess(valid)
+        assertTrue(assess.stiffnessGrade in 1..3)
+        assertTrue(assess.heightSpanRatio in 0.0..1.0)
+        assertTrue(assess.clearanceMm >= 0.0)
+        assertTrue(assess.comment.isNotEmpty())
+        val badAssess = host.assess(host.evaluate(0.0, 400.0, 10))
+        assertEquals(0, badAssess.stiffnessGrade)
+    }
+
+    @Test
+    fun `audit messages collects all problems`() {
+        val messages = host.auditMessages(0.0, 0.0, -1)
+        assertEquals(3, messages.size)
+    }
+
+    @Test
+    fun `error ratio mixed and empty fallback`() {
+        val mixed = summarizer.summarize(listOf(
+            host.evaluate(2000.0, 400.0, 10),
+            host.evaluate(0.0, 400.0, 10),
+            host.evaluate(2000.0, 0.0, 10),
+        ))
+        assertEquals(2.0 / 3.0, summarizer.errorRatio(mixed), 1e-9)
+        assertEquals(0.0, summarizer.errorRatio(ChimeframeFormStats.EMPTY), 1e-9)
+    }
+
+    @Test
+    fun `stiffness range balanced and utilization comment`() {
+        val list = listOf(
+            host.evaluate(2000.0, 400.0, 10),
+            host.evaluate(2000.0, 800.0, 10),
+        )
+        val stats = summarizer.summarize(list)
+        assertTrue(summarizer.stiffnessRange(stats) >= 0.0)
+        assertTrue(summarizer.isBalanced(stats))
+        assertTrue(summarizer.utilizationComment(stats).isNotEmpty())
+    }
+
+    @Test
+    fun `error code set and dominant code`() {
+        val list = listOf(
+            host.evaluate(0.0, 400.0, 10),
+            host.evaluate(0.0, 0.0, 10),
+        )
+        val stats = summarizer.summarize(list)
+        assertTrue(summarizer.errorCodeSet(stats).contains(ChimeframeFormModel.CODE_LENGTH_INVALID))
+        assertEquals(ChimeframeFormModel.CODE_LENGTH_INVALID, summarizer.dominantErrorCode(stats))
+    }
+
+    @Test
+    fun `math ratio zero length and crowded gap clamp zero`() {
+        assertEquals(0.0, ChimeframeFormMath.heightSpanRatio(0.0, 400.0), 1e-12)
+        assertEquals(0.0, ChimeframeFormMath.clearanceRatio(100.0, 2), 1e-12)
+    }
+
+    @Test
+    fun `count and dimension upper bound equality stay valid`() {
+        val byCount = host.evaluate(2000.0, 400.0, ChimeframeFormModel.MAX_BELL_COUNT)
+        assertTrue(byCount.isValid)
+        val byLength = host.evaluate(ChimeframeFormModel.MAX_DIMENSION_MM, 400.0, 10)
+        assertTrue(byLength.isValid)
+    }
+
+    @Test
+    fun `stiffness grade three bands`() {
+        assertEquals(1, ChimeframeAssessMath.gradeOf(0.1))
+        assertEquals(2, ChimeframeAssessMath.gradeOf(0.4))
+        assertEquals(3, ChimeframeAssessMath.gradeOf(0.8))
+    }
+
+    @Test
+    fun `clearance comment three bands`() {
+        assertEquals("留隙偏密，需防枚枚相摩", ChimeframeAssessMath.commentOf(0.1))
+        assertEquals("留隙适中", ChimeframeAssessMath.commentOf(0.5))
+        assertEquals("留隙偏疏，尚有排枚余地", ChimeframeAssessMath.commentOf(0.8))
+    }
+
+    @Test
+    fun `clearance mm and ratio from spacing`() {
+        assertEquals(80.0, ChimeframeFormMath.clearanceMm(2000.0, 10), 1e-9)
+        assertEquals(0.4, ChimeframeFormMath.clearanceRatio(2000.0, 10), 1e-9)
+    }
+
+    @Test
+    fun `assess ratio and clearance read back`() {
+        val assess = host.assess(host.evaluate(2000.0, 400.0, 10))
+        assertEquals(0.2, assess.heightSpanRatio, 1e-9)
+        assertEquals(80.0, assess.clearanceMm, 1e-9)
+    }
+
+    @Test
+    fun `stats average spacing matches per-bell spacing`() {
+        val stats = summarizer.summarize(listOf(host.evaluate(2000.0, 400.0, 10)))
+        assertEquals(200.0, stats.avgSpacingMm, 1e-9)
+    }
 }

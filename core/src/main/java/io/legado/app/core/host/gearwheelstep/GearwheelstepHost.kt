@@ -100,7 +100,8 @@ class GearwheelstepHost(private val nowMs: Long) {
         return results
     }
 
-    /** 阶序对照：返回 1 左阶靠后 / -1 右阶靠后 / 0 同阶。 */
+    /** 阶序对照：返回 1 左阶靠后 / -1 右阶靠后 / 0 同阶。
+     * 为什么按序号比：五阶在链条上单调排列，序号即上下游次序，便于排序与对照注记。 */
     fun compareStage(left: Stage, right: Stage): Int {
         return when {
             left.index > right.index -> 1

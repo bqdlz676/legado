@@ -204,4 +204,59 @@ class BookshelfEditHostTest {
         assertEquals(BookshelfEditStats.Empty.eventTotal, 0)
         assertNull(h.reason)
     }
+
+    @Test
+    fun `clean select run counters`() {
+        val h = host("a", "b")
+        h.dispatch(ShelfEditEvent.EnterSelect)
+        h.dispatch(ShelfEditEvent.ToggleSelect("a"))
+        val snap = h.stats.snapshot()
+        assertEquals(2, snap["eventTotal"])
+        assertEquals(0, snap["rejectedCount"])
+        assertEquals(0, snap["clampedCount"])
+        assertEquals(EditStage.Ready, h.stage)
+        assertEquals(setOf("a"), h.state.selected)
+    }
+
+    @Test
+    fun `rejected count accumulates across rejected events`() {
+        val h = host("a")
+        h.dispatch(ShelfEditEvent.ToggleSelect("a"))
+        h.dispatch(ShelfEditEvent.EnterSelect)
+        h.dispatch(ShelfEditEvent.ToggleSelect("ghost"))
+        assertEquals(2, h.stats.rejectedCount)
+        assertEquals("UNKNOWN_ROW", h.lastHint)
+    }
+
+    @Test
+    fun `enter select on empty shelf rejected and stays empty`() {
+        val h = BookshelfEditHost()
+        h.dispatch(ShelfEditEvent.EnterSelect)
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals("EMPTY_SHELF", h.lastHint)
+        assertEquals(EditStage.Empty, h.stage)
+        assertEquals(EditMode.NONE, h.state.mode)
+    }
+
+    @Test
+    fun `select all exactly at limit clamps nothing`() {
+        val ids = (1..500).map { "r$it" }
+        val h = BookshelfEditHost(ids.map { row(it) })
+        h.dispatch(ShelfEditEvent.EnterSelect)
+        h.dispatch(ShelfEditEvent.SelectAll)
+        assertEquals(500, h.state.selected.size)
+        assertEquals(0, h.stats.clampedCount)
+        assertEquals(EditStage.Ready, h.stage)
+    }
+
+    @Test
+    fun `exit edit retains accumulated counters`() {
+        val h = host("a")
+        h.dispatch(ShelfEditEvent.EnterSelect)
+        h.dispatch(ShelfEditEvent.ToggleSelect("a"))
+        h.dispatch(ShelfEditEvent.ExitEdit)
+        assertEquals(3, h.stats.eventTotal)
+        assertTrue(h.state.selected.isEmpty())
+        assertEquals(EditMode.NONE, h.state.mode)
+    }
 }

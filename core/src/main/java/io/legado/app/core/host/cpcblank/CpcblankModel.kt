@@ -81,8 +81,8 @@ sealed interface BlankStage {
     /** 过疏降级，携带归因结论。 */
     data class Degraded(val resolution: BlankResolution) : BlankStage
 
-    /** 空态，携带归因结论。 */
-    data class Empty(val resolution: BlankResolution) : BlankStage
+    /** 空态，无负载；归因结论由宿主 resolution 属性单独持有。 */
+    data object Empty : BlankStage
 
     /** 非法入参；reason 为原因码，nowMs 为下发时刻戳。 */
     data class Failed(val reason: String, val nowMs: Long) : BlankStage

@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkgraphite2
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkgraphite2.Graphite2Spec
 import io.legado.app.core.host.inkgraphite2.Graphite2State
 import io.legado.app.core.host.inkgraphite2.Inkgraphite2Event
@@ -183,7 +185,7 @@ class Inkgraphite2Host {
     private fun recompute() {
         val powderPart = powder.toFloat() / POWDER_FULL * WEIGHT_POWDER
         val clayPart = (1f - clay) * WEIGHT_CLAY
-        sheen = minOf(1f, powderPart + clayPart).coerceIn(0f, 1f)
+        sheen = min(1f, powderPart + clayPart).coerceIn(0f, 1f)
         gritty = powder < GRITTY_BELOW
     }
 

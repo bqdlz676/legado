@@ -27,7 +27,11 @@ class LinemarkHost {
     private var collision: Boolean = false
     private var pageHeight: Float = 0f
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /**
+     * 事件入口：每条事件先计入事件总数，再按封闭集合分发。
+     * 为什么版面参数校验、纵标折算与碰撞避让收口在本入口：版心上下边距、半行避让带与相邻间距只随本入口推进，
+     * 外部不就地改锚点位置，保证同一组偏移重复定位结论一致，复位只清结论而累计台账不清零。
+     */
     fun dispatch(event: LinemarkEvent): MarkState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -45,6 +49,10 @@ class LinemarkHost {
         nowMs: Long,
     ): MarkState {
         if (stage == LinemarkStage.Failed) return reject()
+        if (!pageHeight.isFinite() || !marginTop.isFinite() || !marginBottom.isFinite() || !lineHeight.isFinite()) {
+            fail("版面参数含非有限浮点值：pageHeight=$pageHeight, marginTop=$marginTop, marginBottom=$marginBottom, lineHeight=$lineHeight")
+            return publish(nowMs)
+        }
         if (pageHeight <= 0f) {
             fail("页面高非正：pageHeight=$pageHeight")
             return publish(nowMs)
@@ -59,6 +67,10 @@ class LinemarkHost {
         }
         val textHeight = pageHeight - marginTop - marginBottom
         for (offset in offsets) {
+            if (!offset.isFinite()) {
+                fail("偏移为非有限：offset=$offset")
+                return publish(nowMs)
+            }
             if (offset < 0f || offset > textHeight) {
                 fail("偏移越界：offset=$offset, textHeight=$textHeight")
                 return publish(nowMs)

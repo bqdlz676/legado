@@ -4,6 +4,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 高亮规则 DAO 的作用域、替换与排序契约守卫（源码静态闸门）。
+ *
+ * 守的边界：书名 / 来源为空时不能匹配所有作用域规则（字段非空且 instr 命中）；恢复规则在事务内整体替换一套；
+ * 位置相同时按 sortOrder、id 双键稳定排序，避免同序规则随插入顺序漂移。
+ */
 class HighlightRuleDaoContractTest {
 
     @Test

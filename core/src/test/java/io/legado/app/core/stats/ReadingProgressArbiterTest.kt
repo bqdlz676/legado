@@ -47,7 +47,7 @@ class ReadingProgressArbiterTest {
         val outcome = ReadingProgressArbiter.arbitrate(
             emptyList<ChapterCount?>(), pos(0, 0), ProgressCaliber.WITH_PUNCT,
         )
-        assertTrue(outcome is ArbiterOutcome.Unacceptable)
+        assertEquals(true, outcome is ArbiterOutcome.Unacceptable)
     }
 
     @Test
@@ -55,7 +55,7 @@ class ReadingProgressArbiterTest {
         val r = ready(arbiter(standardCounts(), 0, 0, ProgressCaliber.WITH_PUNCT))
         assertEquals(0.0, r.bookPercent, DELTA)
         assertEquals(0.0, r.chapterPercent, DELTA)
-        assertFalse(r.terminal)
+        assertEquals(false, r.terminal)
         assertEquals(0L, r.readUnits)
         assertEquals(400L, r.totalUnits)
         assertEquals(400L, r.remainingUnits)
@@ -64,7 +64,7 @@ class ReadingProgressArbiterTest {
     @Test
     fun `末章末尾收尾给 100 已读等于总量剩余为 0`() {
         val r = ready(arbiter(standardCounts(), 2, 100, ProgressCaliber.WITH_PUNCT))
-        assertTrue(r.terminal)
+        assertEquals(true, r.terminal)
         assertEquals(100.0, r.bookPercent, DELTA)
         assertEquals(100.0, r.chapterPercent, DELTA)
         assertEquals(400L, r.readUnits)
@@ -142,7 +142,7 @@ class ReadingProgressArbiterTest {
     fun `某章字数缺失落数据不足并回传缺失下标`() {
         val counts = listOf<ChapterCount?>(ChapterCount(100, 80, 4), null, ChapterCount(100, 80, 2))
         val outcome = arbiter(counts, 1, 50, ProgressCaliber.WITH_PUNCT)
-        assertTrue(outcome is ArbiterOutcome.InsufficientData)
+        assertEquals(true, outcome is ArbiterOutcome.InsufficientData)
         val miss = outcome as ArbiterOutcome.InsufficientData
         assertEquals(listOf(1), miss.missingChapterIndices)
     }
@@ -150,7 +150,7 @@ class ReadingProgressArbiterTest {
     @Test
     fun `章下标越界落不可受理`() {
         val outcome = arbiter(standardCounts(), 3, 0, ProgressCaliber.WITH_PUNCT)
-        assertTrue(outcome is ArbiterOutcome.Unacceptable)
+        assertEquals(true, outcome is ArbiterOutcome.Unacceptable)
     }
 
     @Test
@@ -182,15 +182,19 @@ class ReadingProgressArbiterTest {
     @Test
     fun `口径切换换算含标点侧给剔除后与按页等价比`() {
         val r = ready(arbiter(standardCounts(), 1, 100, ProgressCaliber.WITH_PUNCT))
-        assertEquals(50.0, r.otherCaliberPercents[ProgressCaliber.STRIPPED]!!, DELTA)
-        assertEquals(58.33, r.otherCaliberPercents[ProgressCaliber.BY_PAGE]!!, DELTA)
+        val stripped = requireNotNull(r.otherCaliberPercents[ProgressCaliber.STRIPPED]) { "剔除后口径换算" }
+        assertEquals(50.0, stripped, DELTA)
+        val byPage = requireNotNull(r.otherCaliberPercents[ProgressCaliber.BY_PAGE]) { "按页口径换算" }
+        assertEquals(58.33, byPage, DELTA)
     }
 
     @Test
     fun `口径切到不含标点侧换算回含标点与按页`() {
         val r = ready(arbiter(standardCounts(), 1, 80, ProgressCaliber.STRIPPED))
-        assertEquals(50.0, r.otherCaliberPercents[ProgressCaliber.WITH_PUNCT]!!, DELTA)
-        assertEquals(58.33, r.otherCaliberPercents[ProgressCaliber.BY_PAGE]!!, DELTA)
+        val withPunct = requireNotNull(r.otherCaliberPercents[ProgressCaliber.WITH_PUNCT]) { "含标点口径换算" }
+        assertEquals(50.0, withPunct, DELTA)
+        val byPage = requireNotNull(r.otherCaliberPercents[ProgressCaliber.BY_PAGE]) { "按页口径换算" }
+        assertEquals(58.33, byPage, DELTA)
     }
 
     @Test
@@ -201,14 +205,14 @@ class ReadingProgressArbiterTest {
             ChapterCount(100, 80, 2),
         )
         val outcome = arbiter(counts, 1, 2, ProgressCaliber.BY_PAGE)
-        assertTrue(outcome is ArbiterOutcome.InsufficientData)
+        assertEquals(true, outcome is ArbiterOutcome.InsufficientData)
         assertEquals(listOf(1), (outcome as ArbiterOutcome.InsufficientData).missingChapterIndices)
     }
 
     @Test
     fun `非末章读到章末全书不给 100 章内给 100`() {
         val r = ready(arbiter(standardCounts(), 1, 200, ProgressCaliber.WITH_PUNCT))
-        assertFalse(r.terminal)
+        assertEquals(false, r.terminal)
         assertEquals(75.0, r.bookPercent, DELTA)
         assertEquals(100.0, r.chapterPercent, DELTA)
     }
@@ -217,14 +221,14 @@ class ReadingProgressArbiterTest {
     fun `卷结构空卷落不可受理`() {
         val structure = listOf(Volume("空卷", emptyList()))
         val outcome = arbiter(standardCounts(), 0, 0, ProgressCaliber.WITH_PUNCT, structure)
-        assertTrue(outcome is ArbiterOutcome.Unacceptable)
+        assertEquals(true, outcome is ArbiterOutcome.Unacceptable)
     }
 
     @Test
     fun `超长一万章不崩且末章末尾收尾满格`() {
         val big = List(10_000) { ChapterCount(1, 1, 1) }
         val r = ready(arbiter(big, 9_999, 1, ProgressCaliber.WITH_PUNCT))
-        assertTrue(r.terminal)
+        assertEquals(true, r.terminal)
         assertEquals(100.0, r.bookPercent, DELTA)
         assertEquals(10_000L, r.totalUnits)
     }
@@ -232,21 +236,21 @@ class ReadingProgressArbiterTest {
     @Test
     fun `负偏移落不可受理`() {
         val outcome = arbiter(standardCounts(), 0, -1, ProgressCaliber.WITH_PUNCT)
-        assertTrue(outcome is ArbiterOutcome.Unacceptable)
+        assertEquals(true, outcome is ArbiterOutcome.Unacceptable)
     }
 
     @Test
     fun `负字数落不可受理`() {
         val counts = listOf<ChapterCount?>(ChapterCount(-5, 80, 4))
         val outcome = arbiter(counts, 0, 0, ProgressCaliber.WITH_PUNCT)
-        assertTrue(outcome is ArbiterOutcome.Unacceptable)
+        assertEquals(true, outcome is ArbiterOutcome.Unacceptable)
     }
 
     @Test
     fun `卷结构引用越界章下标落不可受理`() {
         val structure = listOf(Volume("上卷", listOf(0, 99)))
         val outcome = arbiter(standardCounts(), 0, 0, ProgressCaliber.WITH_PUNCT, structure)
-        assertTrue(outcome is ArbiterOutcome.Unacceptable)
+        assertEquals(true, outcome is ArbiterOutcome.Unacceptable)
     }
 
     @Test
@@ -277,7 +281,7 @@ class ReadingProgressArbiterTest {
     @Test
     fun `显式章末标记在末章触发收尾满格`() {
         val r = ready(arbiter(standardCounts(), 2, 0, ProgressCaliber.WITH_PUNCT, end = true))
-        assertTrue(r.terminal)
+        assertEquals(true, r.terminal)
         assertEquals(100.0, r.bookPercent, DELTA)
     }
 
@@ -287,6 +291,6 @@ class ReadingProgressArbiterTest {
         val outcome = ReadingProgressArbiter.arbitrate(
             standardCounts(), pos(0, 0, vi = 5), ProgressCaliber.WITH_PUNCT, structure,
         )
-        assertTrue(outcome is ArbiterOutcome.Unacceptable)
+        assertEquals(true, outcome is ArbiterOutcome.Unacceptable)
     }
 }

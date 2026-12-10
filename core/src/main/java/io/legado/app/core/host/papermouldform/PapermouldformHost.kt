@@ -41,7 +41,6 @@ class PapermouldformHost {
     var stats: PapermouldformStats = PapermouldformStats.Empty
         private set
 
-    private var configured: Boolean = false
 
     /** 事件入口。 */
     fun dispatch(event: MoldEvent): MoldResolution {
@@ -83,7 +82,6 @@ class PapermouldformHost {
                 strip = e.stripCount,
                 mesh = e.meshCount,
             )
-            configured = true
             stage = MoldStage.Empty
             return state
         }
@@ -100,7 +98,6 @@ class PapermouldformHost {
                 strip = e.stripCount,
                 mesh = e.meshCount,
             )
-            configured = true
             stage = MoldStage.Empty
             return state
         }
@@ -116,7 +113,6 @@ class PapermouldformHost {
                 strip = e.stripCount,
                 mesh = e.meshCount,
             )
-            configured = true
             stage = MoldStage.Empty
             return state
         }
@@ -152,7 +148,6 @@ class PapermouldformHost {
                 advisedMesh = DEFAULT_MESH,
                 lowRetention = true,
             )
-            configured = true
             stage = MoldStage.Degraded
             return state
         }
@@ -176,7 +171,6 @@ class PapermouldformHost {
             advisedMesh = e.meshCount,
             lowRetention = false,
         )
-        configured = true
         stage = MoldStage.Ready
         return state
     }
@@ -189,7 +183,6 @@ class PapermouldformHost {
             strip = 0,
             mesh = 0,
         )
-        configured = false
         stage = MoldStage.Empty
         reasonCode = 0
         lastMark = FormMark.READY

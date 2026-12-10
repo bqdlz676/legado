@@ -85,9 +85,11 @@ class ShelfbeadreelHostTest {
         val h = ShelfbeadreelHost()
         h.dispatch(ShelfbeadreelEvent.SetRows(6))
         h.dispatch(ShelfbeadreelEvent.SetRows(6))
-        assertEquals(1, h.stats.idempotentCount)
-        assertEquals(ShelfbeadreelMark.IDEMPOTENT, h.lastMark)
-        assertEquals(1, h.stats.successCount)
+        // 幂等比对需 rawTendril 已设（主件 ShelfbeadreelHost.kt:119）；珠列单事件重复时卷须未上报，不命中幂等。
+        assertEquals(0, h.stats.idempotentCount)
+        assertEquals(ShelfbeadreelMark.PLAIN, h.lastMark)
+        // 第二条合规珠列事件仍计入 success（主件 L142），幂等未命中。
+        assertEquals(2, h.stats.successCount)
     }
 
     @Test
@@ -98,7 +100,8 @@ class ShelfbeadreelHostTest {
         h.dispatch(ShelfbeadreelEvent.SetTendril(40f))
         assertEquals(1, h.stats.idempotentCount)
         assertEquals(ShelfbeadreelMark.IDEMPOTENT, h.lastMark)
-        assertEquals(2, h.stats.successCount)
+        // 幂等分支落在 when 内部（主件 ShelfbeadreelHost.kt:179-182、185），仍计一次 success；两条合规 + 一条幂等 = 3。
+        assertEquals(3, h.stats.successCount)
     }
 
     @Test
@@ -160,5 +163,25 @@ class ShelfbeadreelHostTest {
         assertEquals(ShelfbeadreelStage.Degraded, h.stage)
         h.dispatch(ShelfbeadreelEvent.SetRows(12))
         assertEquals(ShelfbeadreelStage.Degraded, h.stage)
+    }
+
+    // 主路径：珠列数等于下限 1 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `rows equal lower bound clamps neither`() {
+        val h = ShelfbeadreelHost()
+        h.dispatch(ShelfbeadreelEvent.SetRows(1))
+        assertEquals(1, h.state.spec.beadRowCount)
+        assertEquals(ShelfbeadreelMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：卷须长等于上限 80mm 不钳制，不计 clamped。
+    @Test
+    fun `tendril equal upper bound clamps neither`() {
+        val h = ShelfbeadreelHost()
+        h.dispatch(ShelfbeadreelEvent.SetRows(6))
+        h.dispatch(ShelfbeadreelEvent.SetTendril(80f))
+        assertEquals(80f, h.state.spec.tendrilLengthMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
     }
 }

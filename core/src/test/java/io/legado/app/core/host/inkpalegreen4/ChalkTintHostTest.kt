@@ -228,4 +228,33 @@ class ChalkTintHostTest {
         assertEquals(0.72, host.score(), 1e-6)
         assertEquals(7200, host.snapshot()["scorePermille"])
     }
+
+    // 闸门下界：三字段均低于判定线，三个 flag 全部保持 false。
+    @Test
+    fun `chalk4 flags below thresholds stay false`() {
+        val host = ChalkTintHost()
+        host.dispatch(ChalkTintEvent.Blend(7.499, 1.499, 0.599))
+        assertFalse(host.state().matte)
+        assertFalse(host.state().fluid)
+        assertFalse(host.state().tinted)
+    }
+
+    // 拒绝：Tone 增量 NaN，状态不动，rejected +1。
+    @Test
+    fun `chalk4 reject nan tone`() {
+        val host = ChalkTintHost()
+        host.dispatch(ChalkTintEvent.Tone(Double.NaN))
+        assertEquals(1, host.statsSnapshot()["rejectedCount"])
+        assertEquals(0.0, host.state().tint, 1e-6)
+    }
+
+    // 拒绝：Blend 罩色入参 NaN，整组不回写，状态保持空态。
+    @Test
+    fun `chalk4 reject nan blend tint`() {
+        val host = ChalkTintHost()
+        host.dispatch(ChalkTintEvent.Blend(3.0, 0.5, Double.NaN))
+        assertEquals(1, host.statsSnapshot()["rejectedCount"])
+        assertEquals(0.0, host.state().chalk, 1e-6)
+        assertEquals(0, host.statsSnapshot()["successCount"])
+    }
 }

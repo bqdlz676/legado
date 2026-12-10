@@ -140,7 +140,9 @@ class GildfinishStepHost {
         if (thicknesses.isEmpty()) return 0.0
         val finite = thicknesses.filter { it.isFinite() && it >= 0.0 }
         if (finite.isEmpty()) return 0.0
-        return finite.maxOrNull()!! - finite.minOrNull()!!
+        val max = finite.maxOrNull() ?: return 0.0
+        val min = finite.minOrNull() ?: return 0.0
+        return max - min
     }
 
     /** 四档边界值清单：供统计侧核对边界命中口径，与常量保持同源。 */
@@ -189,6 +191,8 @@ class GildfinishStepHost {
     fun batchSpan(rows: List<GildfinishStepModel>): Double {
         val samples = rows.filter { it.isClassified }.map { it.thickness }
         if (samples.isEmpty()) return 0.0
-        return samples.maxOrNull()!! - samples.minOrNull()!!
+        val max = samples.maxOrNull() ?: return 0.0
+        val min = samples.minOrNull() ?: return 0.0
+        return max - min
     }
 }

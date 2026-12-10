@@ -148,7 +148,10 @@ class ReviewthreadHostTest {
             ),
         )
         assertEquals(2, h.state.nodes.size)
-        assertTrue(h.state.nodes.all { it.depth == 0 })
+        val nodeA = h.state.nodes.first { it.id == "a" }
+        val nodeB = h.state.nodes.first { it.id == "b" }
+        assertEquals(2, nodeA.depth)
+        assertEquals(2, nodeB.depth)
         assertTrue(h.stats.cycleCount > 0)
         assertEquals(ReviewthreadStage.Degraded, h.stage)
     }
@@ -245,5 +248,36 @@ class ReviewthreadHostTest {
         assertEquals(1, snap["successCount"])
         assertEquals(0, snap["orphanCount"])
         assertFalse(h.stats.snapshot().isEmpty())
+    }
+
+    @Test
+    fun `threshold zero accepts root at depth zero without fold`() {
+        val h = ReviewthreadHost()
+        h.dispatch(ReviewthreadEvent.Build(listOf(ThreadPost("r", "", "甲", "主楼")), 0, nowMs))
+        assertEquals(0, h.state.nodes[0].depth)
+        assertEquals(false, h.state.nodes[0].folded)
+        assertEquals(0, h.state.foldedCount)
+        assertEquals(ThreadMark.PLAIN, h.lastMark)
+        assertEquals(ReviewthreadStage.Ready, h.stage)
+    }
+
+    @Test
+    fun `depth equal upper threshold stays unfolded`() {
+        val h = ReviewthreadHost()
+        h.dispatch(
+            ReviewthreadEvent.Build(
+                listOf(
+                    ThreadPost("r", "", "甲", "主楼"),
+                    ThreadPost("a", "r", "乙", "二楼"),
+                    ThreadPost("b", "a", "丙", "三楼"),
+                ),
+                2,
+                nowMs,
+            ),
+        )
+        assertEquals(2, h.state.nodes[2].depth)
+        assertEquals(false, h.state.nodes[2].folded)
+        assertEquals(0, h.state.foldedCount)
+        assertEquals(2, h.state.maxDepth)
     }
 }

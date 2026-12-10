@@ -1,5 +1,8 @@
 package io.legado.app.core.host.highlightmerge
 
+import kotlin.math.max
+import kotlin.math.min
+
 /**
  * 高亮合并状态机迁移器（纯 JVM，可单测）。
  *
@@ -32,10 +35,10 @@ class HighlightmergeHost {
     var stats: HighlightmergeStats = HighlightmergeStats.Empty
         private set
 
-    /** 当前有效高亮（未合并前的归一化列表）。 */
-    private var marks: List<HighlightMark> = emptyList()
-
-    /** 事件入口。 */
+    /**
+     * 事件入口。
+     * 每条事件先计入累计统计再分发，事件总数只增不清，便于回放整批高亮的处置轨迹。
+     */
     fun dispatch(event: MergeEvent): MergeState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         when (event) {
@@ -57,7 +60,6 @@ class HighlightmergeHost {
             valid.add(mark)
         }
         val spans = merge(valid)
-        marks = valid
         stats = stats.copy(
             invalidCount = stats.invalidCount + invalid,
             mergedSpanCount = stats.mergedSpanCount + spans.count { it.markCount >= 2 },
@@ -83,7 +85,6 @@ class HighlightmergeHost {
     }
 
     private fun onReset() {
-        marks = emptyList()
         stage = MergeStage.Empty
         lastMark = MergeVerdict.PLAIN
         reason = null
@@ -91,7 +92,6 @@ class HighlightmergeHost {
     }
 
     private fun onDataMissing(reason: String) {
-        marks = emptyList()
         stage = MergeStage.Failed
         this.reason = reason
         lastMark = MergeVerdict.INVALID
@@ -117,8 +117,8 @@ class HighlightmergeHost {
             var ids = mutableListOf(ordered.first().id)
             for (next in ordered.drop(1)) {
                 if (next.start <= curEnd) {
-                    curStart = minOf(curStart, next.start)
-                    curEnd = maxOf(curEnd, next.end)
+                    curStart = min(curStart, next.start)
+                    curEnd = max(curEnd, next.end)
                     count += 1
                     ids.add(next.id)
                 } else {

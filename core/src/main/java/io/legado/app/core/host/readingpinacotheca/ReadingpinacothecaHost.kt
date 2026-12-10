@@ -144,7 +144,6 @@ class ReadingpinacothecaHost {
             }
             glaring -> {
                 degraded = true
-                stats = stats.copy(glaringCount = stats.glaringCount + 1)
                 lastMark = ReadingpinacothecaMark.GLARING
             }
             else -> lastMark = ReadingpinacothecaMark.PLAIN

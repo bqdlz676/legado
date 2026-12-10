@@ -163,6 +163,10 @@ class Readingloggia2Host {
         if (!spacingKnown) {
             return reject()
         }
+        if (h.isNaN() || h.isInfinite()) {
+            fail("檐口高非有限值：$h")
+            return state
+        }
         heightKnown = true
 
         // 判据⑤：连续同高同距幂等，早退不改状态。

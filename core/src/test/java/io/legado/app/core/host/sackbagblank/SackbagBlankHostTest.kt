@@ -143,4 +143,22 @@ class SackbagBlankHostTest {
         )
         assertEquals(0.5, stats.normalRatio(host.resolveAll(inputs)), 1e-9)
     }
+
+    // 主路径：正常规范输入落 NORMAL，回退码 0，五项截断值原样保留。
+    @Test
+    fun normalInputKeepsValuesAndZeroCode() {
+        val o = host.resolve(BlankInput(100.0, 30.0, 3.0, 90.0, 5.0))
+        assertEquals(BlankScenario.NORMAL, o.scenario)
+        assertEquals(0, o.fallbackCode)
+        assertEquals(100.0, o.areaM2, 1e-9)
+        assertEquals(30.0, o.thicknessMm, 1e-9)
+        assertEquals(5.0, o.lossRatePct, 1e-9)
+    }
+
+    // 边界：按字段名截断，超上限压到业务上限；字段名查不到按 0 兜底。
+    @Test
+    fun clampNamedCapsKnownFieldAndZeroesUnknown() {
+        assertEquals(10000.0, host.clampNamed("areaM2", 15000.0), 1e-9)
+        assertEquals(0.0, host.clampNamed("unknownField", 1234.0), 1e-9)
+    }
 }

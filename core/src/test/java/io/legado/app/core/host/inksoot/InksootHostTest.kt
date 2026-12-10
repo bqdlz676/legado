@@ -181,4 +181,21 @@ class InksootHostTest {
         val emptySnap = InksootStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names ratio field`() {
+        val h = InksootHost()
+        h.dispatch(InksootEvent.SetLampblack(Float.NaN))
+        assertTrue(h.reason!!.contains("烟料纯度"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InksootHost()
+        h.dispatch(InksootEvent.SetLampblack(Float.POSITIVE_INFINITY))
+        h.dispatch(InksootEvent.Reset)
+        assertEquals(InksootStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InksootMark.PLAIN, h.lastMark)
+    }
 }

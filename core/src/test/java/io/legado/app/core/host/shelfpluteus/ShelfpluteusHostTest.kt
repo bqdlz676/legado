@@ -36,6 +36,7 @@ class ShelfpluteusHostTest {
         val h = ShelfpluteusHost()
         h.dispatch(PluteusEvent.SetShelf(1600))
         h.dispatch(PluteusEvent.SetBrackets(8))
+        // rigidity=(1600-1600)/1400×0.6+8/8×0.4=0.4；板长 1600>1200 判 sagging，落 Degraded。
         assertEquals(0.4f, h.state.rigidity, 1e-6f)
         assertEquals(PluteusStage.Degraded, h.stage)
     }

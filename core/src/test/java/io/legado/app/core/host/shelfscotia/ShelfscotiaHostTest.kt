@@ -96,6 +96,30 @@ class ShelfscotiaHostTest {
     }
 
     @Test
+    fun `depth event keeps pooled without double count`() {
+        val h = host()
+        h.dispatch(ShelfscotiaEvent.SetDepth(40f))
+        h.dispatch(ShelfscotiaEvent.SetRadius(5f))
+        assertTrue(h.state.pooled)
+        h.dispatch(ShelfscotiaEvent.SetDepth(35f))
+        assertTrue(h.state.pooled)
+        assertEquals(1, h.stats.pooledCount)
+    }
+
+    @Test
+    fun `pooled clears then re-enters counts second time`() {
+        val h = host()
+        h.dispatch(ShelfscotiaEvent.SetDepth(40f))
+        h.dispatch(ShelfscotiaEvent.SetRadius(5f))
+        assertEquals(1, h.stats.pooledCount)
+        h.dispatch(ShelfscotiaEvent.SetRadius(40f))
+        assertFalse(h.state.pooled)
+        h.dispatch(ShelfscotiaEvent.SetRadius(5f))
+        assertTrue(h.state.pooled)
+        assertEquals(2, h.stats.pooledCount)
+    }
+
+    @Test
     fun `depth equal radius does not pool`() {
         val h = host()
         h.dispatch(ShelfscotiaEvent.SetDepth(10f))
@@ -188,5 +212,24 @@ class ShelfscotiaHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = ShelfscotiaStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：槽深等于下限 2mm 不钳制，回读槽深，不计 clamped。
+    @Test
+    fun `depth equal lower bound clamps neither`() {
+        val h = host()
+        h.dispatch(ShelfscotiaEvent.SetDepth(2f))
+        assertEquals(2f, h.state.spec.grooveDepthMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：曲率半径等于上限 90mm 不钳制，回读半径，不计 clamped。
+    @Test
+    fun `radius equal upper bound clamps neither`() {
+        val h = host()
+        h.dispatch(ShelfscotiaEvent.SetDepth(20f))
+        h.dispatch(ShelfscotiaEvent.SetRadius(90f))
+        assertEquals(90f, h.state.spec.curvatureRadiusMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
     }
 }

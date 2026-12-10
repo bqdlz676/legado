@@ -8,6 +8,8 @@ package io.legado.app.core.host.pressboardblank
  * 三值全零归 EMPTY_MOLD；帘条为零归 ZERO_STRIP；正值但低于 MIN 归 UNDER_MIN；
  * 其余直通 Ready。任何分支不抛异常、不返回 null，安全值回落常量并留存原始快照。
  * nowMs 仅入参透传，不取系统时钟。
+ *
+ * 收口取舍：分支顺序 NaN 最先拦，避免脏值漏到比较分支；负值、超上限、全零、帘条零、低于下限各落确定归因；MIN / MAX 按闭区间等号归属，贴线直通、越界才兜底；兜底安全值回落常量并留存原始快照，直通取入参整数部分；不抛异常、不返回 null；nowMs 入参透传，不读系统钟。
  */
 class PressboardblankHost {
 

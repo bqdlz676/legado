@@ -49,7 +49,7 @@ class MidnightblankHostTest {
         assertEquals(BlankCase.ALL_NAN, result.case)
         assertEquals(0, result.finiteCount)
         assertEquals(-1, result.peakMinute)
-        assertTrue(Double.isNaN(result.meanAltitude))
+        assertTrue(result.meanAltitude.isNaN())
     }
 
     /** 全在地上归 POLAR_DAY，昼长记满 1440。 */
@@ -78,12 +78,29 @@ class MidnightblankHostTest {
         assertEquals(BlankCase.NORMAL, result.case)
     }
 
+    /** 地平零角配负角：判定式极夜为 <=0，0.0 满足，整批归极夜（==0 计入地下侧）。 */
+    @Test
+    fun `零角配负角归极夜`() {
+        val samples = listOf(sample(300, 0.0), sample(900, -3.0))
+        val result = host().resolve(samples)
+        assertEquals(BlankCase.POLAR_NIGHT, result.case)
+        assertEquals(0, result.dayLengthMinutes)
+    }
+
+    /** 地平零角配正角：极昼严格 >0 被零角挡住，极夜 <=0 被正角挡住，归普通。 */
+    @Test
+    fun `零角配正角归普通`() {
+        val samples = listOf(sample(300, 0.0), sample(900, 3.0))
+        val result = host().resolve(samples)
+        assertEquals(BlankCase.NORMAL, result.case)
+    }
+
     /** 空结果字段齐备：均值 NaN、峰值 -1，备注为非空字符串。 */
     @Test
     fun `空结果字段齐备不缺省`() {
         val result = host().resolve(emptyList())
-        assertTrue(Double.isNaN(result.meanAltitude))
-        assertTrue(Double.isNaN(result.peakAltitude))
+        assertTrue(result.meanAltitude.isNaN())
+        assertTrue(result.peakAltitude.isNaN())
         assertTrue(result.note.isNotEmpty())
     }
 

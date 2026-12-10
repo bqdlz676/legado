@@ -93,7 +93,7 @@ class InlayglueHost {
     /** 按目标密度折算建议胶量，钳位到 [0, MAX_GLUE]。 */
     private fun suggested(areaMm2: Int): Int {
         if (areaMm2 <= 0) return 0
-        val raw = TARGET_DENSITY * areaMm2 / AREA_SCALE
+        val raw = (TARGET_DENSITY.toLong() * areaMm2 / AREA_SCALE).toInt()
         return raw.coerceIn(0, MAX_GLUE)
     }
 
@@ -102,7 +102,7 @@ class InlayglueHost {
         /** 供测试核对：目标密度折算的建议胶量口径。 */
         fun suggestedFor(areaMm2: Int): Int {
             if (areaMm2 <= 0) return 0
-            return (TARGET_DENSITY * areaMm2 / AREA_SCALE).coerceIn(0, MAX_GLUE)
+            return (TARGET_DENSITY.toLong() * areaMm2 / AREA_SCALE).toInt().coerceIn(0, MAX_GLUE)
         }
     }
 }

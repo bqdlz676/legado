@@ -169,4 +169,27 @@ class MoldBreakBlankHostTest {
         assertTrue(r.powderGrams >= 0.0)
         assertTrue(r.pressTimes >= 0)
     }
+
+    @Test
+    fun `severity breakdown groups six cases into three buckets`() {
+        val six = host.allSix()
+        val breakdown = stats.severityBreakdown(six)
+        assertEquals(2, breakdown[DefectSeverity.EMPTY_STATE])
+        assertEquals(3, breakdown[DefectSeverity.RECOVERABLE])
+        assertEquals(1, breakdown[DefectSeverity.SAFE_FALLBACK])
+    }
+
+    @Test
+    fun `recoverable and sanity pass rates on six samples`() {
+        val six = host.allSix()
+        assertEquals(0.5, stats.recoverableRate(six), 1e-9)
+        assertEquals(1.0, stats.sanityPassRate(six), 1e-9)
+    }
+
+    @Test
+    fun `math depth clamps and presses segment count`() {
+        assertEquals(0.9, BlankMath.depth(1.5), 1e-12)
+        assertEquals(5, BlankMath.presses(120.0))
+        assertEquals(0, BlankMath.presses(0.0))
+    }
 }

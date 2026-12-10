@@ -49,10 +49,10 @@ object SugarmillStepHost {
                 brix
             )
         }
-        if (brix > 100.0) {
+        if (brix > SugarmillStepModel.SUGAR_MAX) {
             return SugarmillStepModel.invalid(
                 SugarmillStepModel.CODE_OVER_LIMIT,
-                "锤度超出纯糖上限 100，当前 $brix",
+                "锤度超出纯糖上限 ${SugarmillStepModel.SUGAR_MAX.toInt()}，当前 $brix",
                 brix
             )
         }

@@ -115,8 +115,8 @@ class RelationGraphProjectionTest {
 
         val result = projected(RelationGraphProjection.project(nodes, emptyList(), 400.0, 300.0))
 
-        val aLabel = result.nodes[0].label!!
-        val bLabel = result.nodes[1].label!!
+        val aLabel = requireNotNull(result.nodes[0].label) { "A 节点标签应非空" }
+        val bLabel = requireNotNull(result.nodes[1].label) { "B 节点标签应非空" }
         assertEquals(LabelSlot.TOP_RIGHT, aLabel.slot)
         assertFalse(bLabel.hidden)
         assertTrue(bLabel.slot != LabelSlot.TOP_RIGHT)
@@ -133,7 +133,7 @@ class RelationGraphProjectionTest {
         val degraded = result as RelationGraphProjected.Degraded
         assertEquals(ProjectionDegradationReason.TOO_DENSE_LABELS, degraded.reason)
         assertEquals(5, degraded.partial.nodes.size)
-        assertTrue(degraded.partial.nodes.all { it.label!!.hidden })
+        assertTrue(degraded.partial.nodes.all { requireNotNull(it.label) { "节点标签应非空" }.hidden })
     }
 
     @Test

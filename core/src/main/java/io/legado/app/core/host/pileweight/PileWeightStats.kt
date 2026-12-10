@@ -22,7 +22,7 @@ class PileWeightStats {
         val host = PileWeightHost()
         val main = host.rank(samples, PileWeightConfig(scheme, samples.size))
         if (!main.ok) {
-            // 主方案校验未过（如含 NaN），汇总按空态兜底，错误口径由 Host 结果承载。
+            // 主方案校验未过（如含 NaN 或 ±无穷），汇总按空态兜底，错误口径由 Host 结果承载。
             return PileWeightSummary(
                 sampleCount = samples.size,
                 meanScore = 0.0,

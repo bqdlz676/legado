@@ -38,7 +38,10 @@ class HitblankHost {
     private var lastReason: String = ""
     private val recorder = HitblankStatsRecorder()
 
-    /** 投递一个空态事件，返回迁移后的状态。 */
+    /**
+     * 投递一个空态事件，返回迁移后的状态。
+     * 事件先计入累计统计再分流，场景识别与状态收口在本层，视觉层只按态取文案键。
+     */
     fun dispatch(event: BlankEvent): BlankHostState {
         recorder.recordEvent()
         return when (event) {

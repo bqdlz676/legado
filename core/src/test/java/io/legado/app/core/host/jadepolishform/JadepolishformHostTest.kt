@@ -1,6 +1,7 @@
 package io.legado.app.core.host.jadepolishform
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -46,6 +47,27 @@ class JadepolishformHostTest {
         val soft = host.evaluate(JadepolishformInput(50.0, 30.0, 8.0, 1.0, "bead"))
         val hard = host.evaluate(JadepolishformInput(50.0, 30.0, 8.0, 10.0, "bead"))
         assertTrue(hard.workHours > soft.workHours)
+    }
+
+    @Test
+    fun `positiveInf length rejected as input nan with zero volume`() {
+        val r = host.evaluate(JadepolishformInput(Double.POSITIVE_INFINITY, 30.0, 8.0, 6.0, "disc"))
+        assertFalse(r.ok)
+        assertEquals(JadepolishformError.INPUT_NAN, r.errorCode)
+        assertEquals(0.0, r.initialVolumeMm3, delta)
+        assertEquals(0.0, r.workHours, delta)
+        assertTrue(r.initialVolumeMm3.isFinite())
+        assertFalse(r.initialVolumeMm3.isNaN())
+    }
+
+    @Test
+    fun `negativeInf thickness rejected does not leak NaN yield`() {
+        val r = host.evaluate(JadepolishformInput(40.0, 30.0, Double.NEGATIVE_INFINITY, 6.0, "disc"))
+        assertFalse(r.ok)
+        assertEquals(JadepolishformError.INPUT_NAN, r.errorCode)
+        assertEquals(0.0, r.yieldRate, delta)
+        assertTrue(r.yieldRate.isFinite())
+        assertFalse(r.yieldRate.isNaN())
     }
 
     @Test
@@ -145,5 +167,84 @@ class JadepolishformHostTest {
         val ok = host.evaluate(JadepolishformInput(50.0, 30.0, 8.0, 5.0, "plaque"))
         val bad = host.evaluate(JadepolishformInput(-1.0, 30.0, 8.0, 5.0, "plaque"))
         assertEquals(0.5, stats.successRatio(listOf(ok, bad)), delta)
+    }
+
+    @Test
+    fun `单件成器率中位数等于自身`() {
+        val ok = host.evaluate(JadepolishformInput(50.0, 30.0, 8.0, 5.0, "plaque"))
+        assertEquals(ok.yieldRate, stats.medianYield(listOf(ok)), delta)
+    }
+
+    @Test
+    fun `成器率极差等于最高减最低`() {
+        val a = host.evaluate(JadepolishformInput(50.0, 30.0, 8.0, 5.0, "plaque"))
+        val b = host.evaluate(JadepolishformInput(50.0, 30.0, 8.0, 5.0, "bead"))
+        assertEquals(a.yieldRate - b.yieldRate, stats.yieldSpread(listOf(a, b)), delta)
+    }
+
+    @Test
+    fun `平均去料量为成功件去料均值`() {
+        val ok = host.evaluate(JadepolishformInput(50.0, 30.0, 8.0, 5.0, "disc"))
+        assertEquals(ok.removableVolumeMm3, stats.averageRemovable(listOf(ok)), delta)
+    }
+
+    @Test
+    fun `NaN 硬度去除速率记零`() {
+        assertEquals(0.0, host.removalRate(Double.NaN), delta)
+    }
+
+    @Test
+    fun `成器等级边界归高档`() {
+        assertEquals("优", host.describeYield(0.65))
+        assertEquals("良", host.describeYield(0.50))
+    }
+
+    @Test
+    fun `宽厚比最短边非正回退一`() {
+        assertEquals(1.0, host.aspectRatio(30.0, 0.0, 0.0), delta)
+    }
+
+    @Test
+    fun `错误码分组计数定位兜底原因`() {
+        val bad1 = host.evaluate(JadepolishformInput(0.0, 30.0, 8.0, 5.0, "disc"))
+        val bad2 = host.evaluate(JadepolishformInput(40.0, 30.0, 8.0, 5.0, "vase"))
+        val counts = stats.countByError(listOf(bad1, bad2))
+        assertEquals(1, counts[JadepolishformError.DIM_NON_POSITIVE])
+        assertEquals(1, counts[JadepolishformError.SHAPE_UNKNOWN])
+    }
+
+    @Test
+    fun `hardness band boundaries`() {
+        assertEquals("中等", host.describeHardness(3.5))
+        assertEquals("偏硬", host.describeHardness(6.5))
+    }
+
+    @Test
+    fun `volume grade boundaries`() {
+        assertEquals("小料", host.describeVolume(5000.0))
+        assertEquals("中料", host.describeVolume(50000.0))
+    }
+
+    @Test
+    fun `low yield grade flat`() {
+        assertEquals("平", host.describeYield(0.3))
+    }
+
+    @Test
+    fun `unknown shape retention zero`() {
+        assertEquals(0.0, host.retentionOf("vase"), delta)
+    }
+
+    @Test
+    fun `removal rate decays below base`() {
+        val rate = host.removalRate(6.0)
+        assertTrue(rate > 0.0)
+        assertTrue(rate < 120.0)
+    }
+
+    @Test
+    fun `validate collects multiple issues`() {
+        val issues = host.validate(JadepolishformInput(-1.0, 30.0, 8.0, 5.0, "vase"))
+        assertEquals(2, issues.size)
     }
 }

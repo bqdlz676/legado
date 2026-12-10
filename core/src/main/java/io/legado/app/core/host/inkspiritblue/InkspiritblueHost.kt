@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkspiritblue
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkspiritblue.InkspiritblueEvent
 import io.legado.app.core.host.inkspiritblue.InkspiritblueMark
 import io.legado.app.core.host.inkspiritblue.InkspiritblueStage
@@ -172,7 +174,7 @@ class InkspiritblueHost {
     private fun clarityOf(): Float {
         val spiritPart = (spirit ?: 0) / 16f * WEIGHT_SPIRIT
         val gumPart = (1f - gum) * WEIGHT_GUM
-        val raw = minOf(1f, spiritPart + gumPart)
+        val raw = min(1f, spiritPart + gumPart)
         return raw.coerceIn(0f, 1f)
     }
 

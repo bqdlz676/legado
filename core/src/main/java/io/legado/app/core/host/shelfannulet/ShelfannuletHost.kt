@@ -126,17 +126,13 @@ class ShelfannuletHost {
         rawSpacing = spacingMm
 
         recomputeEvenness()
+        // 缺环由匀净复合判定收口在间距事件；环数事件只回读快照标记，不重复累计缺环计数，避免同态双计。
         missing = evenness < MISSING_GATE
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfannuletMark.CLAMPED
-            }
-            missing -> {
-                degraded = true
-                stats = stats.copy(missingCount = stats.missingCount + 1)
-                lastMark = ShelfannuletMark.MISSING
             }
             else -> lastMark = ShelfannuletMark.PLAIN
         }

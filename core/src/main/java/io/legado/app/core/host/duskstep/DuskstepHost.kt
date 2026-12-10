@@ -100,7 +100,7 @@ class DuskstepHost {
     private fun buildSegment(label: SegmentLabel, start: Int, end: Int): Segment =
         Segment(label, start, end)
 
-    /** 取指定标签的段时长；计划非法时返回 0，避免外部再判空。 */
+    /** 取指定标签的段时长；计划非法时返回 0，避免外部再判空计划后取段。 */
     fun durationOf(plan: StepPlanResult, label: SegmentLabel): Int {
         if (!plan.isOk) return 0
         return plan.segmentOf(label).duration
@@ -110,7 +110,7 @@ class DuskstepHost {
     fun isDaytime(minute: Int, boundaries: StepBoundaries): Boolean =
         labelOf(minute, boundaries) == SegmentLabel.DAY
 
-    /** 边界口述描述：把四段分钟拼成一行，供日志与空态展示。 */
+    /** 边界口述描述：四段分钟拼成一行；文案收口在此，日志与空态展示共用同一串格式。 */
     fun describe(boundaries: StepBoundaries): String =
         "晨昏 ${boundaries.morningTwilightStart} / 日出 ${boundaries.sunrise} / " +
             "日落 ${boundaries.sunset} / 夜止 ${boundaries.eveningTwilightEnd}"
@@ -122,10 +122,10 @@ class DuskstepHost {
         return plan.segments.firstOrNull { it.contains(minute) }
     }
 
-    /** 四段边界按时间顺序打包：上游展示刻度时直接取用，不重复排字段。 */
+    /** 四段边界按时间顺序打包：上游展示刻度直接取用，不必再按字段名重复排一遍顺序。 */
     fun boundaryMinutes(boundaries: StepBoundaries): List<Int> = boundaries.asList()
 
-    /** 昼段时长：plan 结果中 DAY 段的分钟数，非法计划回 0。 */
+    /** 昼段时长：plan 结果中 DAY 段的分钟数；非法计划回 0，与 durationOf 同口径。 */
     fun dayDuration(plan: StepPlanResult): Int =
         durationOf(plan, SegmentLabel.DAY)
 }

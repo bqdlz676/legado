@@ -46,7 +46,7 @@ class EffectiveReadingAttributorTest {
     fun `空序列落数据不足`() {
         val r = EffectiveReadingAttributor.attribute(emptyList(), params())
         assertEquals(EffectiveReadingAttributor.REASON_EMPTY_EVENTS, asInsufficient(r).reason)
-        assertTrue(r.intervals.isEmpty())
+        assertEquals(0, r.intervals.size)
         assertEquals(0L, r.effectiveMs)
     }
 
@@ -54,7 +54,7 @@ class EffectiveReadingAttributorTest {
     fun `单事件落数据不足`() {
         val r = EffectiveReadingAttributor.attribute(listOf(ev(ReadingEventKind.FOREGROUND, 0L)), params())
         asInsufficient(r)
-        assertTrue(r.intervals.isEmpty())
+        assertEquals(0, r.intervals.size)
     }
 
     @Test
@@ -63,7 +63,7 @@ class EffectiveReadingAttributorTest {
             listOf(ev(ReadingEventKind.FOREGROUND, -1L), ev(ReadingEventKind.PAGE_TURN, 1_000L)), params(),
         )
         assertEquals(EffectiveReadingAttributor.REASON_NEGATIVE_TIMESTAMP, asRejected(r).reason)
-        assertTrue(r.intervals.isEmpty())
+        assertEquals(0, r.intervals.size)
         assertEquals(0L, r.trimmedMs)
     }
 
@@ -102,7 +102,7 @@ class EffectiveReadingAttributorTest {
         assertEquals(3_000L, r.intervals.first().endMs)
         assertEquals(2_000L, r.effectiveMs)
         assertEquals(2L, r.effectiveSeconds)
-        assertFalse(r.hasUnclosedTail)
+        assertEquals(false, r.hasUnclosedTail)
     }
 
     @Test
@@ -235,7 +235,7 @@ class EffectiveReadingAttributorTest {
             listOf(ev(ReadingEventKind.FOREGROUND, 0L), ev(ReadingEventKind.PAGE_TURN, 1_000L),
                 ev(ReadingEventKind.SCROLL, 2_000L)), params(),
         ))
-        assertTrue(r.hasUnclosedTail)
+        assertEquals(true, r.hasUnclosedTail)
         assertEquals(2_000L, r.intervals.last().endMs)
     }
 
@@ -245,7 +245,7 @@ class EffectiveReadingAttributorTest {
             listOf(ev(ReadingEventKind.FOREGROUND, 0L), ev(ReadingEventKind.PAGE_TURN, 1_000L),
                 ev(ReadingEventKind.EXIT_READING, 2_000L)), params(),
         ))
-        assertFalse(r.hasUnclosedTail)
+        assertEquals(false, r.hasUnclosedTail)
     }
 
     @Test
@@ -334,7 +334,7 @@ class EffectiveReadingAttributorTest {
     fun `不可受理分支五桶全零且区间为空`() {
         val r = EffectiveReadingAttributor.attribute(listOf(ev(ReadingEventKind.FOREGROUND, -5L)), params())
         asRejected(r)
-        assertTrue(r.intervals.isEmpty())
+        assertEquals(0, r.intervals.size)
         assertEquals(0L, r.trimmedByReason.totalMs)
         assertEquals(0L, r.effectiveSeconds)
     }

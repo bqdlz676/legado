@@ -208,4 +208,72 @@ class LayerToggleHostTest {
         assertEquals(LayerStage.Ready, h.stage)
         assertNull(h.reason)
     }
+
+    @Test
+    fun `event total increments per dispatched event`() {
+        val h = host()
+        h.dispatch(LayerEvent.Toggle(LayerKind.RIVER))
+        h.dispatch(LayerEvent.Toggle(LayerKind.TERRITORY))
+        assertEquals(2, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `success count accumulates on accepted toggle`() {
+        val h = host()
+        h.dispatch(LayerEvent.Toggle(LayerKind.RIVER))
+        assertEquals(1, h.stats.successCount)
+    }
+
+    @Test
+    fun `reset keeps accumulated implicit off tally`() {
+        val h = host()
+        h.dispatch(LayerEvent.Toggle(LayerKind.STAR))
+        h.dispatch(LayerEvent.Reset)
+        assertEquals(1, h.stats.implicitOffCount)
+    }
+
+    @Test
+    fun `fresh host stats snapshot all zero`() {
+        val snap = host().stats.snapshot()
+        assertEquals(0, snap["eventTotal"])
+        assertEquals(0, snap["successCount"])
+        assertEquals(0, snap["rejectedCount"])
+    }
+
+    @Test
+    fun `snapshot exposes stable six keys`() {
+        val h = host()
+        h.dispatch(LayerEvent.Toggle(LayerKind.RIVER))
+        val snap = h.stats.snapshot()
+        assertEquals(6, snap.size)
+        assertTrue(snap.containsKey("clampedCount"))
+        assertTrue(snap.containsKey("invalidCount"))
+    }
+
+    @Test
+    fun `reset clears reason mark and focus`() {
+        val h = host()
+        h.dispatch(LayerEvent.Toggle(LayerKind.RIVER))
+        h.dispatch(LayerEvent.Reset)
+        assertNull(h.reason)
+        assertEquals(Mark.PLAIN, h.lastMark)
+        assertNull(h.snapshot.focus)
+    }
+
+    @Test
+    fun `snapshot carries implicit off tally key`() {
+        val h = host()
+        h.dispatch(LayerEvent.Toggle(LayerKind.STAR))
+        assertEquals(1, h.stats.snapshot()["implicitOffCount"])
+    }
+
+    @Test
+    fun `data ready keeps visible focus`() {
+        val h = host()
+        h.dispatch(LayerEvent.Focus(LayerKind.ROUTE))
+        val subset = LayerKind.values().filter { it == LayerKind.ROUTE }
+            .map { LayerState(it, true, 2, it.ordinal) }
+        h.dispatch(LayerEvent.DataReady(subset))
+        assertEquals(LayerKind.ROUTE, h.snapshot.focus)
+    }
 }

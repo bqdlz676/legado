@@ -25,7 +25,7 @@ class LabelTest {
     @Test
     fun `空输入出空布局不崩溃`() {
         val result = LabelPlacer.place(emptyList(), 10.0, 300.0, 200.0, 2.0)
-        assertTrue(result is Empty)
+        assertEquals(true, result is Empty)
         assertTrue((result as Empty).reason.isNotBlank())
     }
 
@@ -120,21 +120,21 @@ class LabelTest {
             listOf(lab("a", 1.0, 1.0, "甲"), lab("a", 2.0, 2.0, "乙")),
             10.0, 300.0, 200.0, 2.0,
         )
-        assertTrue(result is Invalid)
+        assertEquals(true, result is Invalid)
         assertTrue((result as Invalid).badIds.contains("a"))
     }
 
     @Test
     fun `空id判非法`() {
         val result = LabelPlacer.place(listOf(lab("", 1.0, 1.0, "甲")), 10.0, 300.0, 200.0, 2.0)
-        assertTrue(result is Invalid)
+        assertEquals(true, result is Invalid)
     }
 
     @Test
     fun `字号画布间距非法分别判非法`() {
-        assertTrue(LabelPlacer.place(listOf(lab("a", 1.0, 1.0, "甲")), 0.0, 300.0, 200.0, 2.0) is Invalid)
-        assertTrue(LabelPlacer.place(listOf(lab("a", 1.0, 1.0, "甲")), 10.0, 0.0, 200.0, 2.0) is Invalid)
-        assertTrue(LabelPlacer.place(listOf(lab("a", 1.0, 1.0, "甲")), 10.0, 300.0, 200.0, -1.0) is Invalid)
+        assertEquals(true, LabelPlacer.place(listOf(lab("a", 1.0, 1.0, "甲")), 0.0, 300.0, 200.0, 2.0) is Invalid)
+        assertEquals(true, LabelPlacer.place(listOf(lab("a", 1.0, 1.0, "甲")), 10.0, 0.0, 200.0, 2.0) is Invalid)
+        assertEquals(true, LabelPlacer.place(listOf(lab("a", 1.0, 1.0, "甲")), 10.0, 300.0, 200.0, -1.0) is Invalid)
     }
 
     @Test

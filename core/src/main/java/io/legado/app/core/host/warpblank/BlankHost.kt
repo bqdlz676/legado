@@ -59,7 +59,7 @@ class BlankHost {
         var angFilled = rawA == null
 
         // 全 NaN 判定：非 null 但三个值都是 NaN，整体回默认值并直接返回。
-        if (!hasNull && rawL!!.isNaN() && rawW!!.isNaN() && rawA!!.isNaN()) {
+        if (!hasNull && rawL?.isNaN() == true && rawW?.isNaN() == true && rawA?.isNaN() == true) {
             return BlankStats.build(
                 lengthMm = BlankModel.DEFAULT_LENGTH,
                 widthMm = BlankModel.DEFAULT_WIDTH,

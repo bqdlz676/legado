@@ -41,8 +41,6 @@ class ScaleblankHost {
     var stats: ScaleblankStats = ScaleblankStats.Empty
         private set
 
-    private var inspectedOnce: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: BlankEvent): BlankFace {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -61,7 +59,6 @@ class ScaleblankHost {
             stage = BlankStage.Failed
             return state
         }
-        inspectedOnce = true
         when {
             e.scaleDiameter == 0 -> {
                 state = face(BlankKind.DIAM_ZERO)
@@ -158,7 +155,6 @@ class ScaleblankHost {
             actionable = false,
             retryHint = "",
         )
-        inspectedOnce = false
         stage = BlankStage.Empty
         reasonCode = 0
         lastMark = BlankMark.PLAIN

@@ -122,6 +122,16 @@ class PeakFormHostTest {
         assertEquals(2, s.validCellCount)
     }
 
+    // +Inf 高程按缺测剔除：不计入有效点，也不进山脊识别与极值/隆起量统计。
+    @Test
+    fun infiniteCellSkippedInValidCount() {
+        val g = grid(1, 3, listOf(listOf(1.0, Double.POSITIVE_INFINITY, 3.0)))
+        val s = host.compute(g)
+        assertEquals(2, s.validCellCount)
+        assertTrue(s.minM.isFinite())
+        assertTrue(s.maxM.isFinite())
+    }
+
     @Test
     fun aspectFoldedIntoHalfCircle() {
         val g = grid(3, 3, listOf(

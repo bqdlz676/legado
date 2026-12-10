@@ -153,4 +153,40 @@ class ReadingaediculaHostTest {
         val emptySnap = ReadingaediculaStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `focus partial value for three lamps`() {
+        val h = ReadingaediculaHost()
+        h.dispatch(ReadingaediculaEvent.SetWidth(700))
+        h.dispatch(ReadingaediculaEvent.SetLamps(3))
+        assertEquals(233, h.state.spec.nicheWidthMm / h.state.spec.lamps)
+        assertEquals(233f / 700f, h.state.focus, 1e-6f)
+        assertTrue(h.state.focus > 0f)
+        assertTrue(h.state.focus < 1f)
+        assertFalse(h.state.spill)
+    }
+
+    @Test
+    fun `event total accumulates and reset zeroes snapshot`() {
+        val h = ReadingaediculaHost()
+        h.dispatch(ReadingaediculaEvent.SetWidth(700))
+        h.dispatch(ReadingaediculaEvent.SetLamps(1))
+        h.dispatch(ReadingaediculaEvent.SetLamps(2))
+        assertEquals(3, h.stats.eventTotal)
+        h.dispatch(ReadingaediculaEvent.Reset)
+        assertEquals(0f, h.state.focus, 1e-6f)
+        assertFalse(h.state.spill)
+        assertEquals(0, h.state.spec.nicheWidthMm)
+        assertEquals(0, h.state.spec.lamps)
+    }
+
+    @Test
+    fun `second width dispatch does not double count spill`() {
+        val h = ReadingaediculaHost()
+        h.dispatch(ReadingaediculaEvent.SetWidth(1000))
+        h.dispatch(ReadingaediculaEvent.SetLamps(5))
+        assertEquals(1, h.stats.spillCount)
+        h.dispatch(ReadingaediculaEvent.SetWidth(1200))
+        assertEquals(1, h.stats.spillCount)
+    }
 }

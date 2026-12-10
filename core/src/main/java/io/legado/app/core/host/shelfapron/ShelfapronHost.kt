@@ -142,6 +142,7 @@ class ShelfapronHost {
 
         recomputeGuard()
         toeStub = clearanceKnown && clearanceMm < TOE_GATE
+        // toeStub 由离地隙单字段决定，碍脚计数收口 onSetClearance；裙板高事件只回读标记与置降级，不重复累计。
         when {
             clamped -> {
                 degraded = true
@@ -150,7 +151,6 @@ class ShelfapronHost {
             }
             toeStub -> {
                 degraded = true
-                stats = stats.copy(toeStubCount = stats.toeStubCount + 1)
                 lastMark = ShelfapronMark.TOE_STUB
             }
             else -> lastMark = ShelfapronMark.PLAIN

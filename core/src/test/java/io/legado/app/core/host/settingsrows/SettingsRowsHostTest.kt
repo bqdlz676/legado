@@ -275,4 +275,25 @@ class SettingsRowsHostTest {
         assertEquals(0, SettingsRowsStats.Empty.snapshot()["deduped"])
         assertEquals(0, SettingsRowsStats.Empty.snapshot()["hiddenGroups"])
     }
+
+    // 主路径：Failed 态下非数据事件一律驳回，状态保持原样。
+    @Test
+    fun `failed state rejects click events`() {
+        val host = SettingsRowsHost()
+        host.accept(RowsEvent.DataMissing("离线"))
+        val result = host.accept(RowsEvent.Click("s1"))
+        assertEquals(RowsMark.INVALID, result.mark)
+        assertFalse(result.consumed)
+        assertTrue(result.state is RowsHostState.Failed)
+    }
+
+    // 边界：折叠不存在的分组被记为非法引用，不进折叠集合。
+    @Test
+    fun `collapse unknown group is invalid`() {
+        val host = readyHost(listOf("g1"), listOf(row("s1", "g1", "开关")))
+        val result = host.accept(RowsEvent.Collapse("ghost"))
+        assertEquals(RowsMark.INVALID, result.mark)
+        assertFalse(result.consumed)
+        assertEquals(1, host.stats().invalid)
+    }
 }

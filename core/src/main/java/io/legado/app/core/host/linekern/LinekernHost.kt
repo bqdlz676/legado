@@ -33,7 +33,11 @@ class LinekernHost {
     private var entries: List<KernEntry> = emptyList()
     private var degraded: Boolean = false
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /**
+     * 事件入口：每条事件先计入事件总数，再按封闭集合分发。
+     * 为什么标点识别、宽度压缩与长簇判定收口在本入口：压缩倍率、可读下限与连排串长只随本入口推进，
+     * 外部不就地改字符宽，保证同一组字符重复挤压结论一致，复位只清结论而累计台账不清零。
+     */
     fun dispatch(event: LinekernEvent): KernState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -45,6 +49,10 @@ class LinekernHost {
     private fun onKern(glyphs: List<KernGlyph>, nowMs: Long): KernState {
         if (stage == LinekernStage.Failed) return reject()
         for (glyph in glyphs) {
+            if (!glyph.width.isFinite()) {
+                fail("字符宽度为非有限：char=${glyph.char}, width=${glyph.width}")
+                return publish(nowMs)
+            }
             if (glyph.width < 0f) {
                 fail("字符宽度为负：char=${glyph.char}, width=${glyph.width}")
                 return publish(nowMs)

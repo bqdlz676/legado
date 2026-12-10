@@ -150,4 +150,44 @@ class LanternFormHostTest {
         val summary = stats.summarize(results)
         assertTrue(stats.breakdownMatches(summary))
     }
+
+    @Test
+    fun `单瓣面宽为周长除以面数`() {
+        val r = host.compute(LanternFormInput(20.0, 30.0, 6))
+        val geo = host.geometryOf(r)
+        assertEquals(Math.PI * 20.0 / 6.0, geo.faceWidth, 1e-9)
+    }
+
+    @Test
+    fun `下料清单肋按面数箍按三道`() {
+        val r = host.compute(LanternFormInput(20.0, 30.0, 6))
+        val recipe = host.recipeOf(r)
+        assertEquals(6, recipe.ribCount)
+        assertEquals(3, recipe.hoopCount)
+    }
+
+    @Test
+    fun `leanest 取竹篾最短的合法件`() {
+        val small = host.compute(LanternFormInput(10.0, 12.0, 4))
+        val tall = host.compute(LanternFormInput(20.0, 30.0, 6))
+        assertEquals(small, stats.leanest(listOf(tall, small)))
+    }
+
+    @Test
+    fun `用料强度为竹篾长除以糊纸面积`() {
+        val r = host.compute(LanternFormInput(20.0, 30.0, 6))
+        assertEquals(r.bambooLength / r.paperArea, stats.materialIntensity(r), 1e-9)
+    }
+
+    @Test
+    fun `错误码说明文案非空`() {
+        assertTrue(host.messageOf(FORM_CODE_DIAMETER).isNotBlank())
+    }
+
+    @Test
+    fun `空批汇总合法条数为零`() {
+        val summary = stats.summarize(emptyList())
+        assertEquals(0, summary.okCount)
+        assertEquals(0, summary.invalidCount)
+    }
 }

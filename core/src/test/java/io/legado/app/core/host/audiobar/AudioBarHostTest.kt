@@ -180,4 +180,62 @@ class AudioBarHostTest {
         assertEquals(0, snap["deferredCount"])
         assertEquals(0, snap["placeholderCount"])
     }
+
+    @Test
+    fun `negative duration falls back failed with reason`() {
+        val h = host()
+        h.setDuration(-1L)
+        assertEquals(AudioStage.Failed, h.stage)
+        assertEquals("duration is negative", h.reason)
+        assertEquals(AudioMark.INVALID, h.lastMark)
+        assertEquals("negative-duration", h.lastHint)
+        assertEquals(1, h.stats.invalidCount)
+    }
+
+    @Test
+    fun `failed stage is not overwritten by regular events`() {
+        val h = host()
+        h.setDuration(-1L)
+        h.dispatch(AudioEvent.Play)
+        h.dispatch(AudioEvent.Seek(100L))
+        assertEquals(AudioStage.Failed, h.stage)
+        assertEquals("duration is negative", h.reason)
+    }
+
+    @Test
+    fun `snapshot accumulates event clamped invalid counts`() {
+        val h = host()
+        h.setDuration(1000L)
+        h.dispatch(AudioEvent.Seek(1200L))
+        assertEquals("seek-clamped", h.lastHint)
+        h.setStageName("NINTH")
+        val snap = h.stats.snapshot()
+        assertEquals(3, snap["eventTotal"])
+        assertEquals(1, snap["clampedCount"])
+        assertEquals(1, snap["invalidCount"])
+        assertEquals(0, snap["finishedCount"])
+        assertEquals("invalid-stage-name", h.lastHint)
+    }
+
+    /** 进度上报越界同样钳到时长上限，并记一条 clamped */
+    @Test
+    fun `progress above duration clamps and counts clamped`() {
+        val h = host()
+        h.setDuration(1000L)
+        h.dispatch(AudioEvent.Progress(1200L))
+        assertEquals(1000L, h.state.progressMs)
+        assertEquals(1, h.stats.clampedCount)
+        assertEquals(AudioMark.CLAMPED, h.lastMark)
+        assertEquals("progress-clamped", h.lastHint)
+    }
+
+    /** 空统计快照：各口径全零，缺档不抛空键 */
+    @Test
+    fun `empty stats snapshot all zero`() {
+        val snap = AudioBarStats.Empty.snapshot()
+        assertEquals(0, snap["eventTotal"])
+        assertEquals(0, snap["clampedCount"])
+        assertEquals(0, snap["invalidCount"])
+        assertEquals(0, snap["finishedCount"])
+    }
 }

@@ -133,8 +133,7 @@ class ShelfvoluteHost {
         rawHeight = heightMm
 
         recomputeTension()
-        // 塌陷由张力闸门判定：眼距事件只回读快照标记，不重复累计塌陷计数，避免同态双计。
-        collapsed = heightKnown && tension < COLLAPSE_GATE
+        settleCollapsed()
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
@@ -174,7 +173,7 @@ class ShelfvoluteHost {
         rawHeight = h
 
         recomputeTension()
-        collapsed = tension < COLLAPSE_GATE
+        settleCollapsed()
         when {
             clamped -> {
                 degraded = true
@@ -182,8 +181,6 @@ class ShelfvoluteHost {
                 lastMark = ShelfvoluteMark.CLAMPED
             }
             collapsed -> {
-                degraded = true
-                stats = stats.copy(collapsedCount = stats.collapsedCount + 1)
                 lastMark = ShelfvoluteMark.COLLAPSED
             }
             else -> lastMark = ShelfvoluteMark.PLAIN
@@ -191,6 +188,17 @@ class ShelfvoluteHost {
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
+    }
+
+    /** 塌陷 = 张力 < 0.2；两字段合取张力，边沿触发，仅 false→true 跃迁累计，两侧入口共用。 */
+    private fun settleCollapsed(): Boolean {
+        val next = heightKnown && tension < COLLAPSE_GATE
+        if (next && !collapsed) {
+            degraded = true
+            stats = stats.copy(collapsedCount = stats.collapsedCount + 1)
+        }
+        collapsed = next
+        return next
     }
 
     /** 判据③：卷势张力 = min(1, 眼距/40×0.4 + 高度/160×0.6)，再钳到 [0, 1]。 */

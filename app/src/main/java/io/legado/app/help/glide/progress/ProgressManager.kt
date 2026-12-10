@@ -13,7 +13,11 @@ object ProgressManager {
     val LISTENER = object : ProgressResponseBody.InternalProgressListener {
         override fun onProgress(url: String, bytesRead: Long, totalBytes: Long) {
             getProgressListener(url)?.let {
-                var percentage = (bytesRead * 1f / totalBytes * 100f).toInt()
+                var percentage = if (totalBytes > 0) {
+                    (bytesRead * 1f / totalBytes * 100f).toInt()
+                } else {
+                    0
+                }
                 var isComplete = percentage >= 100
                 if (percentage <= -100) {
                     percentage = 0

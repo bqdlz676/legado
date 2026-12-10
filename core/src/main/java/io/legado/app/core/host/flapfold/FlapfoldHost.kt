@@ -8,7 +8,7 @@ package io.legado.app.core.host.flapfold
  * 口径要点：
  * - ① 展开总宽 = 封面宽 + 2 × 折口宽；左折线 x = 折口宽，右折线 x = 折口宽 + 封面宽。
  * - ② 折口宽超过封面宽时夹紧到封面宽，记 oversize，转 Degraded。
- * - ③ 封面宽为 0 落 Empty；宽为负进 Failed；空态 / Failed 下动作被拒。
+ * - ③ 封面宽为 0 落 Empty；宽为负进 Failed；Failed 下后续动作被拒，Empty 可再携入覆盖。
  * - ④ 折口宽达到压线阈值才判 scoreNeeded。
  * - ⑤ 连续相同封面宽与折口宽幂等，不改状态。
  * - ⑥ 四态 Ready / Degraded / Empty / Failed 封闭，无 null 兜底。

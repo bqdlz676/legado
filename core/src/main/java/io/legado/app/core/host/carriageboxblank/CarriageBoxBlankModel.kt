@@ -95,5 +95,4 @@ object BlankField {
     const val TRACK: String = "track"
     const val AXLE: String = "axle"
     const val LOAD: String = "load"
-    const val WHEELS: String = "wheelCount"
 }

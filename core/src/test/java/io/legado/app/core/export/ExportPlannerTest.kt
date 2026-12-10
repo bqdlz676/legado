@@ -249,4 +249,16 @@ class ExportPlannerTest {
         assertEquals(0, planned.segments.single().estimatedChars)
         assertEquals(true, planned.notes.any { it.contains("负字数兜底") })
     }
+
+    @Test
+    fun `single chapter over threshold keeps its own volume`() {
+        val chapters = listOf(chapter("超长章", 1000))
+        val result = ExportPlanner.plan(
+            mode = ExportMode.ByCharCount, bookTitle = "左传",
+            chapters = chapters, charThreshold = 400,
+        )
+        val planned = result as Planned
+        assertEquals(1, planned.segments.size)
+        assertEquals(1000, planned.segments.single().estimatedChars)
+    }
 }

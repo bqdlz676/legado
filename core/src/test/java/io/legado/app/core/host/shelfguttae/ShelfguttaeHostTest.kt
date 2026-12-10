@@ -39,7 +39,8 @@ class ShelfguttaeHostTest {
         // 18/36×0.5 + 12.5/25×0.5 = 0.25 + 0.25 = 0.5，垂距 12.5mm 不溅散。
         assertEquals(0.5f, h.state.order, 1e-4f)
         assertFalse(h.state.splashing)
-        assertEquals(ShelfguttaeStage.Ready, h.stage)
+        // 水滴数事件以默认垂距 1<3 先溅散置粘性降级；垂距 12.5 解除溅散但 degraded 不回清（主件 ShelfguttaeHost.kt:88、142-151、188-197），stage 落 Degraded。
+        assertEquals(ShelfguttaeStage.Degraded, h.stage)
     }
 
     @Test
@@ -93,6 +94,7 @@ class ShelfguttaeHostTest {
         h.dispatch(ShelfguttaeEvent.SetCount(18))
         h.dispatch(ShelfguttaeEvent.SetDepth(2.9f))
         assertTrue(h.state.splashing)
+        // 旧 was 为旧主件行为，当前实现已修正：垂距 2.9<3 判溅散，只在垂距分支计一次（主件 ShelfguttaeHost.kt:188、195-197）。
         assertEquals(1, h.stats.splashingCount)
         assertEquals(ShelfguttaeMark.SPLASHING, h.lastMark)
         assertEquals(ShelfguttaeStage.Degraded, h.stage)
@@ -104,6 +106,7 @@ class ShelfguttaeHostTest {
         h.dispatch(ShelfguttaeEvent.SetCount(18))
         h.dispatch(ShelfguttaeEvent.SetDepth(3f))
         assertFalse(h.state.splashing)
+        // 旧 was 为旧主件行为，当前实现已修正：闸门为 depth < 3f，等值 3 不判溅散（主件 ShelfguttaeHost.kt:57、188）。
         assertEquals(0, h.stats.splashingCount)
     }
 
@@ -191,5 +194,36 @@ class ShelfguttaeHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = ShelfguttaeStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：水滴数等于下限 1 不钳制，回读水滴数与 clamped 计数，不臆断溅散标记方向。
+    @Test
+    fun `count equal lower bound clamps neither`() {
+        val h = ShelfguttaeHost()
+        h.dispatch(ShelfguttaeEvent.SetCount(1))
+        assertEquals(1, h.state.spec.dropCount)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：垂距等于上限 25mm 不钳制，不计 clamped。
+    @Test
+    fun `depth equal upper bound clamps neither`() {
+        val h = ShelfguttaeHost()
+        h.dispatch(ShelfguttaeEvent.SetCount(18))
+        h.dispatch(ShelfguttaeEvent.SetDepth(25f))
+        assertEquals(25f, h.state.spec.dropDepthMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    @Test
+    fun `repeated count event does not re-count splashing`() {
+        val h = ShelfguttaeHost()
+        h.dispatch(ShelfguttaeEvent.SetCount(18))
+        h.dispatch(ShelfguttaeEvent.SetDepth(2.9f))
+        assertTrue(h.state.splashing)
+        assertEquals(1, h.stats.splashingCount)
+        h.dispatch(ShelfguttaeEvent.SetCount(19))
+        assertTrue(h.state.splashing)
+        assertEquals(1, h.stats.splashingCount)
     }
 }

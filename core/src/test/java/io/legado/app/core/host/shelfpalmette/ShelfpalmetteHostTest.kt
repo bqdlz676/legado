@@ -155,4 +155,23 @@ class ShelfpalmetteHostTest {
         val emptySnap = ShelfpalmetteStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：叶瓣数等于下限 3 不钳制，回读规格值，不计 clamped（折瓣标记按在册闸门方向，不与 PLAIN 绑定）。
+    @Test
+    fun `leaves equal lower bound clamps neither`() {
+        val h = ShelfpalmetteHost()
+        h.dispatch(ShelfpalmetteEvent.SetLeaves(3))
+        assertEquals(3, h.state.spec.leafCount)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：展开角等于上限 180° 不钳制，回读展开角，不计 clamped。
+    @Test
+    fun `spread equal upper bound clamps neither`() {
+        val h = ShelfpalmetteHost()
+        h.dispatch(ShelfpalmetteEvent.SetLeaves(9))
+        h.dispatch(ShelfpalmetteEvent.SetSpread(180f))
+        assertEquals(180f, h.state.spec.spreadDeg, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

@@ -164,4 +164,41 @@ class MoldCrackBlankHostTest {
         val tally = stats.tally(inputs)
         assertEquals(0.5, stats.illegalRatio(tally), 1e-9)
     }
+
+    @Test
+    fun `dim bounds lower and upper stay valid`() {
+        assertEquals(BlankStatus.VALID, host.resolve(0.1, 5.0, 2.0).status)
+        assertEquals(BlankStatus.VALID, host.resolve(30.0, 5.0, 2.0).status)
+    }
+
+    @Test
+    fun `side counts locate oversize and undersize edges`() {
+        val over = BlankStickInput(35.0, 5.0, 2.0)
+        assertEquals(1, host.oversizeSideCount(over))
+        val under = BlankStickInput(0.05, 5.0, 2.0)
+        assertEquals(1, host.undersizeSideCount(under))
+    }
+
+    @Test
+    fun `legal and illegal filters split batch`() {
+        val inputs = listOf(
+            BlankStickInput(10.0, 5.0, 2.0),
+            BlankStickInput(35.0, 5.0, 2.0)
+        )
+        assertEquals(1, host.legalInputs(inputs).size)
+        assertEquals(1, host.illegalInputs(inputs).size)
+    }
+
+    @Test
+    fun `dominant illegal and ratio complement`() {
+        val inputs = listOf(
+            BlankStickInput(10.0, 5.0, 2.0),
+            BlankStickInput(35.0, 5.0, 2.0),
+            BlankStickInput(35.0, 5.0, 2.0)
+        )
+        val tally = stats.tally(inputs)
+        assertEquals(BlankStatus.OVERSIZE, stats.dominantIllegal(tally))
+        assertEquals(1.0, stats.ratioComplement(tally), 1e-9)
+        assertEquals(1.0 / 3.0, stats.legalRatio(tally), 1e-9)
+    }
 }

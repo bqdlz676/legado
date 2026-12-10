@@ -180,18 +180,18 @@ class ReadPosLedgerTest {
 
         assertNull(Diff.diff(anchor, otherBook, stats))
 
-        val spot = Diff.diff(anchor, sameSpot, stats)
-        assertEquals(DiffRelation.SAME_SPOT, spot!!.relation)
+        val spot = requireNotNull(Diff.diff(anchor, sameSpot, stats)) { "同点差值应在场" }
+        assertEquals(DiffRelation.SAME_SPOT, spot.relation)
         assertEquals(0, spot.pageDiff)
         assertEquals(0, spot.chapterDiff)
 
-        val chapter = Diff.diff(anchor, sameChapter, stats)
-        assertEquals(DiffRelation.SAME_CHAPTER, chapter!!.relation)
+        val chapter = requireNotNull(Diff.diff(anchor, sameChapter, stats)) { "同章差值应在场" }
+        assertEquals(DiffRelation.SAME_CHAPTER, chapter.relation)
         assertEquals(3, chapter.pageDiff)
         assertEquals(0, chapter.chapterDiff)
 
-        val distant = Diff.diff(anchor, otherChapter, stats)
-        assertEquals(DiffRelation.OTHER_CHAPTER, distant!!.relation)
+        val distant = requireNotNull(Diff.diff(anchor, otherChapter, stats)) { "跨章差值应在场" }
+        assertEquals(DiffRelation.OTHER_CHAPTER, distant.relation)
         assertEquals(0, distant.pageDiff)
         assertEquals(3, distant.chapterDiff)
 

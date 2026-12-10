@@ -4,6 +4,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 对话框自动填充禁用接线契约静态扫描（纯 JVM，只用 org.junit；只读源码）。
+ *
+ * 覆盖：DialogFragment 窗口与 Activity 窗口一致，在 decorView 上关闭自动填充；断言以源码包含为准。
+ */
 class BaseDialogAutofillTest {
 
     @Test

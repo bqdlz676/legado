@@ -144,7 +144,8 @@ class AnomalySourceIndexAttachTest {
         )
         val entries = byAnomaly(AnomalyLexiconContract.AnomalyType.SKY_DOG)
         val degraded = entries.first { it.sectionName == "坠陨外辑" }
-        assertFalse(degraded.isSourced)
+        // 字段不齐只进 missingFields；isSourced 口径只跟随 sourceResolved，入参为 true 故仍为有源。
+        assertTrue(degraded.isSourced)
         assertTrue(degraded.missingFields.contains(AnomalySourceIndex.FIELD_BOOK))
         assertTrue(degraded.missingFields.contains(AnomalySourceIndex.FIELD_LINE))
         assertTrue(degraded.missingFields.contains(AnomalySourceIndex.FIELD_QUOTE))

@@ -163,4 +163,36 @@ class ShelfcatillusHostTest {
         val emptySnap = ShelfcatillusStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：轮径等于下限 10mm 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `dia equal lower bound clamps neither`() {
+        val h = ShelfcatillusHost()
+        h.dispatch(CatillusEvent.SetDia(10))
+        assertEquals(10, h.state.spec.rollerDiaMm)
+        assertEquals(ShelfcatillusMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：轴径等于上限 20mm 不钳制，不计 clamped。
+    @Test
+    fun `axle equal upper bound clamps neither`() {
+        val h = ShelfcatillusHost()
+        h.dispatch(CatillusEvent.SetDia(40))
+        h.dispatch(CatillusEvent.SetAxle(20))
+        assertEquals(20, h.state.spec.axleMm)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    @Test
+    fun `repeated dia event does not re-count jamming`() {
+        val h = ShelfcatillusHost()
+        h.dispatch(CatillusEvent.SetDia(20))
+        h.dispatch(CatillusEvent.SetAxle(1))
+        assertTrue(h.state.jamming)
+        assertEquals(1, h.stats.jammingCount)
+        h.dispatch(CatillusEvent.SetDia(15))
+        assertTrue(h.state.jamming)
+        assertEquals(1, h.stats.jammingCount)
+    }
 }

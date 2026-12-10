@@ -148,4 +148,26 @@ class ShelfglowHostTest {
         assertEquals(0, h.state.selectedIndex)
         assertEquals(1, h.state.spots.size)
     }
+
+    // 主路径：书数等于下限 1（count > 0 即放行），铺出单光斑，不计 rejected。
+    @Test
+    fun `one count at lower bound builds one spot and accepts`() {
+        val h = host()
+        h.dispatch(ShelfglowEvent.DataReady(1))
+        assertEquals(1, h.state.spots.size)
+        assertEquals(0, h.state.selectedIndex)
+        assertEquals(ShelfglowMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.rejectedCount)
+    }
+
+    // 边界：选中下标等于 size-1（2 对 3 条）不越界，不计 rejected。
+    @Test
+    fun `select index equal last bound is not rejected`() {
+        val h = host()
+        h.dispatch(ShelfglowEvent.DataReady(3))
+        h.dispatch(ShelfglowEvent.Select(2))
+        assertEquals(2, h.state.selectedIndex)
+        assertEquals(0, h.stats.rejectedCount)
+        assertEquals(ShelfglowMark.REFLOWED, h.lastMark)
+    }
 }

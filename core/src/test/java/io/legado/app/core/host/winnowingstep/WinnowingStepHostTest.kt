@@ -123,4 +123,18 @@ class WinnowingStepHostTest {
         assertEquals(StepGrade.ROUGH, host.gradeOfCode("unknown"))
         assertEquals(StepGrade.PREMIUM, host.gradeOfCode("premium"))
     }
+
+    // 主路径：净度 0.0 压标准区间下限等号，不判负值，归入毛谷。
+    @Test
+    fun zeroPurityStandardLowerBound() {
+        assertTrue(host.isStandard(0.0))
+        assertEquals(StepGrade.ROUGH, host.assign(0.0).grade)
+    }
+
+    // 边界：净度 100.0 压标准区间上限等号，不判超界，归入精选。
+    @Test
+    fun hundredPurityStandardUpperBound() {
+        assertTrue(host.isStandard(100.0))
+        assertEquals(StepGrade.PREMIUM, host.assign(100.0).grade)
+    }
 }

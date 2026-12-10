@@ -120,10 +120,7 @@ class InkantimonyHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (exuded) {
-            degraded = true
-            stats = stats.copy(exudedCount = stats.exudedCount + 1)
-        }
+        // 析出由温度单字段决定：粉重事件只回读快照标记，不重复累计析出计数。
         lastMark = when {
             clamped -> InkantimonyMark.CLAMPED
             exuded -> InkantimonyMark.EXUDED

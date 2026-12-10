@@ -153,4 +153,64 @@ class BamboolatticestepHostTest {
         assertEquals("围圈", snap.lastStageLabel)
         assertEquals("S-D-NEG", snap.lastErrorCode)
     }
+
+    // assignAll 保持入参顺序，单项非法不影响其余条目。
+    @Test
+    fun `批量落阶保持顺序`() {
+        val results = host.assignAll(listOf(LatticeInput(3.0), LatticeInput(-1.0)))
+        assertEquals(2, results.size)
+        assertTrue(results[0] is LatticeResult.Assigned)
+        assertTrue(results[1] is LatticeResult.Invalid)
+    }
+
+    // 分组只收已落阶件，非法项不进入任何工序清单。
+    @Test
+    fun `分组按阶归集非法项排除`() {
+        val groups = host.assignGrouped(
+            listOf(LatticeInput(3.0), LatticeInput(9.0), LatticeInput(16.0), LatticeInput(-1.0))
+        )
+        assertEquals(1, groups[LatticeStage.STRIP]!!.size)
+        assertEquals(1, groups[LatticeStage.BOTTOM]!!.size)
+        assertEquals(1, groups[LatticeStage.RING]!!.size)
+        assertEquals(3, groups.size)
+    }
+
+    // 边界目录按数值命中边界，非档位值回落 null。
+    @Test
+    fun `边界目录命中与未命中`() {
+        val hit = StageCatalog.boundaryAt(StepBounds.BOUNDARY_1)
+        assertEquals(LatticeStage.STRIP, hit!!.lowStage)
+        assertEquals(LatticeStage.BOTTOM, hit.highStage)
+        assertTrue(StageCatalog.boundaryAt(7.0) == null)
+    }
+
+    // 已落阶总数五阶相加不含非法件。
+    @Test
+    fun `批次已落阶总数不含非法`() {
+        val inputs = listOf(
+            LatticeInput(3.0), LatticeInput(9.0), LatticeInput(16.0),
+            LatticeInput(26.0), LatticeInput(40.0), LatticeInput(-1.0),
+        )
+        assertEquals(5, host.summarizeAll(inputs).assignedTotal())
+        assertEquals(StepStageCount.Empty, StepStageCount.Empty)
+    }
+
+    // 累计器批量记录、落阶率、按阶计数、峰值工序与复位归零。
+    @Test
+    fun `累计器批量落位落阶率峰值复位`() {
+        val inputs = listOf(
+            LatticeInput(3.0), LatticeInput(9.0), LatticeInput(16.0),
+            LatticeInput(26.0), LatticeInput(40.0), LatticeInput(-1.0),
+        )
+        val acc = StepStatsAccumulator()
+        acc.recordAll(inputs.map { host.assign(it) })
+        assertEquals(5, acc.assignedTotal())
+        assertEquals(1, acc.countOf(LatticeStage.RING))
+        assertEquals(5.0 / 6.0, acc.assignedRatio(), 1e-12)
+        assertEquals(LatticeStage.STRIP, acc.peakStage())
+        acc.reset()
+        assertEquals(0, acc.assignedTotal())
+        assertEquals(0.0, acc.assignedRatio(), 1e-12)
+        assertTrue(acc.peakStage() == null)
+    }
 }

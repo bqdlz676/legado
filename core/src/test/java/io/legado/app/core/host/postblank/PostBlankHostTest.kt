@@ -164,4 +164,37 @@ class PostBlankHostTest {
         val out = PostBlankHost.resolve(stops)
         assertEquals(BlankScenario.ZERO_DISTANCE, out.scenario)
     }
+
+    @Test
+    fun `inspect per stop statuses`() {
+        val stops = listOf(
+            stop("甲", x = Double.NaN, y = 0.0, miles = 1.0),
+            stop("乙", x = 0.0, y = 0.0, miles = Double.NaN),
+            // 笔误回正：stop 的首参 label 已按位置传入，重复再写 label = 会触发同一实参重复；按主源签名改为位置传参，未新增主源成员。
+            stop("同名", miles = 1.0),
+            stop("同名", miles = 2.0),
+            stop("戊", miles = 3.0)
+        )
+        val inspection = PostBlankHost.inspect(stops)
+        assertEquals(listOf("甲"), inspection.missingCoordLabels)
+        assertEquals(listOf("乙"), inspection.missingMilesLabels)
+        assertEquals(listOf("同名"), inspection.duplicateLabels)
+        assertEquals(StopStatus.MISSING_COORD, inspection.statuses[0])
+        assertEquals(StopStatus.MISSING_MILES, inspection.statuses[1])
+        assertEquals(StopStatus.DUPLICATE_LABEL, inspection.statuses[2])
+        assertEquals(StopStatus.VALID, inspection.statuses[4])
+    }
+
+    @Test
+    fun `severity median finite helpers`() {
+        assertEquals(Severity.NORMAL, PostBlankHost.severityOf(BlankScenario.NORMAL))
+        assertEquals(3, PostBlankHost.severityOf(BlankScenario.EMPTY).level)
+
+        val stops = listOf(stop("甲", miles = 1.0), stop("乙", miles = 2.0), stop("丙", miles = 3.0))
+        assertEquals(2.0, PostBlankHost.medianMiles(stops), 1e-9)
+        val even = listOf(stop("甲", miles = 1.0), stop("乙", miles = 4.0))
+        assertEquals(2.5, PostBlankHost.medianMiles(even), 1e-9)
+        assertEquals(listOf(1.0, 2.0, 3.0), PostBlankHost.finiteMiles(stops))
+        assertEquals(3, PostBlankHost.finiteCoordCount(stops))
+    }
 }

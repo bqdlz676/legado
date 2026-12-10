@@ -143,4 +143,26 @@ class ShortcutconflictHostTest {
         assertEquals(0, snap["deferredCount"])
         assertEquals(0, snap["placeholderCount"])
     }
+
+    // 主路径：编码 0 为下限等号（非负）合法登记，单绑定 Ready，无冲突对。
+    @Test
+    fun `zero code lower bound registers single binding ready`() {
+        val h = host()
+        h.dispatch(ConflictEvent.AddBinding("actA", 0))
+        assertEquals(1, h.state.bindingCount)
+        assertEquals(0, h.state.pairCount)
+        assertEquals(ConflictStage.Ready, h.stage)
+        assertEquals(1, h.stats.finishedCount)
+    }
+
+    // 边界：评估时刻 0 为下限等号不拒，单绑定扫描清净，clearCount=1。
+    @Test
+    fun `evaluate at zero nowms clears without fail`() {
+        val h = host()
+        h.dispatch(ConflictEvent.AddBinding("actA", 1200))
+        h.dispatch(ConflictEvent.Evaluate(0L))
+        assertEquals(ConflictMark.CLEAR, h.lastMark)
+        assertEquals(1, h.stats.clearCount)
+        assertEquals(ConflictStage.Ready, h.stage)
+    }
 }

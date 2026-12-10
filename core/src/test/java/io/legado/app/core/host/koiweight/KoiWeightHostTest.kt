@@ -175,4 +175,42 @@ class KoiWeightHostTest {
         assertEquals(1.0, rank.topK.first().contributionCount, 1e-9)
         assertEquals(1.0, rank.topK.first().contributionLength, 1e-9)
     }
+
+    @Test
+    fun `人均轨迹为总长度除以总成员`() {
+        val rank = host.rank(listOf(group("a", 2, 4.0), group("b", 3, 6.0)), WeightMode.BALANCED, 10)
+        val stats = KoiWeightStats().summarize(rank)
+        assertEquals(2.0, KoiWeightStats().lengthPerMember(stats), 1e-9)
+    }
+
+    @Test
+    fun `集中度为首条得分占全量得分比`() {
+        val rank = host.rank(listOf(group("a", 2, 4.0), group("b", 3, 6.0)), WeightMode.BALANCED, 10)
+        val conc = KoiWeightStats().concentration(rank)
+        assertTrue(conc in 0.0..1.0)
+    }
+
+    @Test
+    fun `单条榜单规模标稀疏`() {
+        val rank = host.rank(listOf(group("alone", 4, 7.0)), WeightMode.BALANCED, 10)
+        assertEquals("稀疏", KoiWeightStats().scaleLabel(rank))
+    }
+
+    @Test
+    fun `得分极差为首尾分差`() {
+        val rank = host.rank(listOf(group("a", 1, 1.0), group("b", 3, 3.0)), WeightMode.BALANCED, 10)
+        assertTrue(host.scoreSpread(rank) >= 0.0)
+    }
+
+    @Test
+    fun `全合法群组通过校验`() {
+        val groups = listOf(group("a", 2, 4.0), group("b", 3, 6.0))
+        assertTrue(host.allValid(groups))
+    }
+
+    @Test
+    fun `榜首成员占比为首成员数除以总量`() {
+        val groups = listOf(group("a", 2, 4.0), group("b", 3, 6.0))
+        assertEquals(3.0 / 5.0, host.topMemberShare(groups), 1e-9)
+    }
 }

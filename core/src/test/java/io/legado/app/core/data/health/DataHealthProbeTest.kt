@@ -8,7 +8,6 @@ import io.legado.app.core.data.source.ManifestCatalog
 import io.legado.app.core.data.source.ResolveStatus
 import io.legado.app.core.data.source.ResolvedAsset
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -53,8 +52,8 @@ class DataHealthProbeTest {
 
         assertEquals("空域表不应出域结论", 0, report.domains.size)
         assertEquals("总件数应为 0", 0, report.summary.totalFiles)
-        assertTrue("空域汇总应平衡", report.summary.balanced)
-        assertTrue("空域问题清单应为空", report.issues.isEmpty())
+        assertEquals("空域汇总应平衡", true, report.summary.balanced)
+        assertEquals("空域问题清单应为空", 0, report.issues.size)
     }
 
     @Test
@@ -69,8 +68,8 @@ class DataHealthProbeTest {
         assertEquals("drifted 应为 0", 0, domain.drifted)
         assertEquals("missing 应为 0", 0, domain.missing)
         assertEquals("清单行数应回源", 3L, domain.rows)
-        assertTrue("全健康不应出问题清单", report.issues.isEmpty())
-        assertTrue("汇总应平衡", report.summary.balanced)
+        assertEquals("全健康不应出问题清单", 0, report.issues.size)
+        assertEquals("汇总应平衡", true, report.summary.balanced)
     }
 
     @Test
@@ -82,12 +81,12 @@ class DataHealthProbeTest {
         val domain = report.domains.single()
         assertEquals("drifted 应为 1", 1, domain.drifted)
         assertEquals("healthy 应为 0", 0, domain.healthy)
-        assertFalse("漂移件不应标 healthy", report.summary.healthyFiles == 1)
+        assertEquals("漂移件不应标 healthy", false, report.summary.healthyFiles == 1)
         val issue = report.issues.single()
         assertEquals("问题级别应为 drifted", Issue.LEVEL_DRIFTED, issue.level)
         assertEquals("问题路径应回源清单条目", "entity/measure.tsv", issue.path)
         assertEquals("同因计数应为 1", 1, issue.count)
-        assertTrue("汇总应平衡", report.summary.balanced)
+        assertEquals("汇总应平衡", true, report.summary.balanced)
     }
 
     @Test
@@ -117,7 +116,7 @@ class DataHealthProbeTest {
 
         assertTrue("应出 timeout 问题", report.issues.any { it.level == Issue.LEVEL_TIMEOUT })
         assertEquals("超时域不应核对到条目", 0, report.domains.single().files)
-        assertTrue("超时不中断整轮：报告仍成文", report.summary.balanced)
+        assertEquals("超时不中断整轮：报告仍成文", true, report.summary.balanced)
     }
 
     @Test
@@ -154,7 +153,7 @@ class DataHealthProbeTest {
         assertEquals(1, s.healthyFiles)
         assertEquals(0, s.degradedFiles)
         assertEquals(1, s.missingFiles)
-        assertTrue("三类合计必须等于总数", s.balanced)
+        assertEquals("三类合计必须等于总数", true, s.balanced)
     }
 
     @Test

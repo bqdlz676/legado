@@ -25,7 +25,7 @@ class TickPlannerTest {
     fun `空表出空结果且计数归零`() {
         // 红点：空表走进规划分支产出幽灵刻度，或 inputCount 残留脏值。
         val outcome = plan(emptyList())
-        assertTrue(outcome.ticks.isEmpty())
+        assertEquals(0, outcome.ticks.size)
         assertEquals(0, outcome.report.inputCount)
         assertEquals(0, outcome.report.outputCount)
     }
@@ -73,7 +73,7 @@ class TickPlannerTest {
     fun `脏章序刻度剔除并留痕`() {
         // 红点：chapterIndex<0 被当成合法刻度规划，invalidDropped 未计数。
         val outcome = plan(listOf(tick(0.3f, chapter = -1)))
-        assertTrue(outcome.ticks.isEmpty())
+        assertEquals(0, outcome.ticks.size)
         assertEquals(1, outcome.report.invalidDropped)
     }
 
@@ -114,7 +114,7 @@ class TickPlannerTest {
         val raw = listOf(tick(0.2f), tick(0.4f), tick(0.6f, forced = true))
         val outcome = plan(raw, density)
         assertEquals(1, outcome.ticks.size)
-        assertTrue(outcome.ticks.first().forced)
+        assertEquals(true, outcome.ticks.first().forced)
     }
 
     @Test

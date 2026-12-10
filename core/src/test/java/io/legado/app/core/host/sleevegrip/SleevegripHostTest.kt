@@ -169,7 +169,8 @@ class SleevegripHostTest {
 
     @Test
     fun forceWithSinglePageKeepsIntegerScale() {
-        val r = host.diagnose(SleevegripInput(1000, 1, stamp)) as SleevegripResult.Ready
+        // tension=1000>DEFORM_THRESHOLD=850 主件落 Degraded（压变形）；force=tension×pages/FORCE_DIVISOR=1000×1/100=10（Host.kt:35,37-44,107-108）。
+        val r = host.diagnose(SleevegripInput(1000, 1, stamp)) as SleevegripResult.Degraded
         assertEquals(10, r.force)
     }
 }

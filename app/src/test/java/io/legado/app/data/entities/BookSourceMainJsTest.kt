@@ -5,6 +5,12 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * 书源登录脚本与登录能力判定契约守卫。
+ *
+ * 守的边界：JS 源登录优先取 mainJs，声明式源抽内联 `<js>` 片段；内联脚本容忍周边空白与标签大小写混写；
+ * 有 loginUi 表单即认作登录表单，loginUrl 也算具备登录能力，空 / 空白 loginUi 不算。
+ */
 class BookSourceMainJsTest {
 
     @Test

@@ -20,7 +20,8 @@ class GlueblankHost {
     private var current: GlueBlankStage = GlueBlankStage.Empty
     private var last: GlueblankOut = idleState()
 
-    /** 投递一个空态探测事件，返回空态文案结果。 */
+    /** 投递一个空态探测事件，返回空态文案结果。
+     * 为什么单设事件入口：壳层只发封闭事件不直改内部状态，保证探测与复位共用同一套统计口径。 */
     fun accept(event: GlueBlankEvent): GlueblankOut = when (event) {
         is GlueBlankEvent.Probe -> probe(
             spineHeight = event.spineHeight,

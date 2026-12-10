@@ -7,10 +7,7 @@ package io.legado.app.core.host.sealengravestep
  */
 class SealengraveStepHost {
 
-    /** 最近一次送入的规格；无记录时为 null。 */
-    private var lastSpec: StepSpec? = null
-
-    /** 最近一次密封结果；与 lastSpec 成对出现或同时缺省。 */
+    /** 最近一次密封结果；无记录时为 null。 */
     private var lastResult: StepResult? = null
 
     /** 事件留痕序列：按发生顺序追加。 */
@@ -21,7 +18,6 @@ class SealengraveStepHost {
      * 任何越界都返回 Rejected，不抛异常；分阶分支覆盖全部合规刻深，无遗漏出口。
      */
     fun assign(spec: StepSpec): StepResult {
-        lastSpec = spec
         events.add(StepEvent.SpecSet(spec))
         events.add(StepEvent.AssignRequested)
 

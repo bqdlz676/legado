@@ -33,9 +33,12 @@ class MenugroupHost {
 
     private var items: List<GroupItem> = emptyList()
     private var capacity: Int = 3
-    private var collapseOverride: Map<GroupDomain, Boolean> = emptyMap()
 
-    /** 事件入口。 */
+    /**
+     * 事件入口。
+     * 为什么分组归一、容量折叠与禁用剔除收口在本入口：固定分组序、空 id 丢弃与折叠翻转只随本入口推进，
+     * 外部不就地改分组条目，保证同一批条目重复迁移四态结论一致，复位只清分组而累计台账不清零。
+     */
     fun dispatch(event: GroupEvent): GroupState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -52,7 +55,6 @@ class MenugroupHost {
         val valid = raw.filter { it.id.isNotBlank() }
         this.items = valid
         this.capacity = capacity
-        collapseOverride = emptyMap()
 
         val groups = GroupDomain.values().map { domain ->
             val ids = valid.filter { it.enabled && it.domain == domain }.map { it.id }
@@ -96,7 +98,6 @@ class MenugroupHost {
             return state
         }
         val current = state.groups.first { it.domain == domain }.collapsed
-        collapseOverride = collapseOverride + (domain to !current)
         val groups = state.groups.map { entry ->
             if (entry.domain == domain) entry.copy(collapsed = !current) else entry
         }
@@ -108,7 +109,6 @@ class MenugroupHost {
 
     private fun onItemsMissing(reason: String): GroupState {
         items = emptyList()
-        collapseOverride = emptyMap()
         stage = GroupStage.Failed
         this.reason = reason
         lastMark = GroupMark.INVALID
@@ -123,7 +123,6 @@ class MenugroupHost {
             return state
         }
         items = emptyList()
-        collapseOverride = emptyMap()
         stage = GroupStage.Empty
         reason = ""
         lastMark = GroupMark.PLAIN

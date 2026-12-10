@@ -4,7 +4,6 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -26,7 +25,7 @@ class PortFakesTest {
         assertEquals(1_500L, clock.nowMillis())
         assertEquals(3, clock.readCount)
         assertEquals(listOf(1_000L, 2_000L, 1_500L), clock.history())
-        assertTrue(clock.lastOutcome is ScriptedClock.ClockReadOutcome.Served)
+        assertEquals(true, clock.lastOutcome is ScriptedClock.ClockReadOutcome.Served)
     }
 
     @Test
@@ -36,7 +35,7 @@ class PortFakesTest {
         assertNull(clock.history().firstOrNull())
         clock.nowMillis()
         val outcome = clock.lastOutcome
-        assertTrue(outcome is ScriptedClock.ClockReadOutcome.Exhausted)
+        assertEquals(true, outcome is ScriptedClock.ClockReadOutcome.Exhausted)
         assertEquals(0, (outcome as ScriptedClock.ClockReadOutcome.Exhausted).scriptSize)
         assertEquals(1, clock.readCount)
     }
@@ -60,7 +59,7 @@ class PortFakesTest {
         val again = clock.nowMillis()
         assertEquals(ScriptedClock.SENTINEL_EXHAUSTED, again)
         val outcome = clock.lastOutcome
-        assertTrue(outcome is ScriptedClock.ClockReadOutcome.Exhausted)
+        assertEquals(true, outcome is ScriptedClock.ClockReadOutcome.Exhausted)
         assertEquals(1, (outcome as ScriptedClock.ClockReadOutcome.Exhausted).scriptSize)
     }
 
@@ -76,7 +75,7 @@ class PortFakesTest {
         assertEquals(3, random.callCount)
         assertEquals(3, random.calls().size)
         assertEquals("nextLong", random.calls()[0].method)
-        assertTrue(random.lastOutcome is ScriptedRandom.RandomOutcome.Scripted)
+        assertEquals(true, random.lastOutcome is ScriptedRandom.RandomOutcome.Scripted)
     }
 
     @Test
@@ -87,7 +86,7 @@ class PortFakesTest {
         repeat(5) {
             assertEquals(first.nextLong(), second.nextLong())
         }
-        assertTrue(first.lastOutcome is ScriptedRandom.RandomOutcome.Fallback)
+        assertEquals(true, first.lastOutcome is ScriptedRandom.RandomOutcome.Fallback)
         assertEquals(5, first.callCount)
     }
 
@@ -114,7 +113,7 @@ class PortFakesTest {
         assertEquals(setOf("chapter-1"), store.keys())
         store.remove("chapter-1")
         assertNull(store.getString("chapter-1"))
-        assertTrue(store.keys().isEmpty())
+        assertEquals(0, store.keys().size)
     }
 
     @Test
@@ -126,9 +125,9 @@ class PortFakesTest {
         store.putString("note", "新文")
         assertEquals("旧文", store.getString("note"))
         val result = store.lastResult
-        assertTrue(result is InMemoryKeyValueStore.WriteResult.FailedAt)
+        assertEquals(true, result is InMemoryKeyValueStore.WriteResult.FailedAt)
         val failed = result as InMemoryKeyValueStore.WriteResult.FailedAt
-        assertTrue(failed.rolledBack)
+        assertEquals(true, failed.rolledBack)
         assertEquals(2, failed.ordinal)
         val record = store.trail().last()
         assertFalse(record.succeeded)
@@ -159,7 +158,7 @@ class PortFakesTest {
         store.putString("note-b", "二")
         store.putString("other", "三")
         assertEquals(setOf("note-a", "note-b"), store.keysWithPrefix("note"))
-        assertTrue(store.keysWithPrefix("zzz").isEmpty())
+        assertEquals(0, store.keysWithPrefix("zzz").size)
     }
 
     // ---- InMemoryFilePort ----
@@ -173,11 +172,11 @@ class PortFakesTest {
             assertFalse(files.writeText(path, "x"))
             assertNull(files.readText(path))
             assertFalse(files.exists(path))
-            assertTrue(files.lastVerdict is InMemoryFilePort.PathVerdict.Rejected)
+            assertEquals(true, files.lastVerdict is InMemoryFilePort.PathVerdict.Rejected)
         }
         val longPath = "a".repeat(InMemoryFilePort.MAX_PATH_LENGTH + 1) + ".txt"
         assertFalse(files.writeText(longPath, "x"))
-        assertTrue(files.lastVerdict is InMemoryFilePort.PathVerdict.Rejected)
+        assertEquals(true, files.lastVerdict is InMemoryFilePort.PathVerdict.Rejected)
     }
 
     @Test
@@ -195,10 +194,10 @@ class PortFakesTest {
     fun `file injected read failure returns null with outcome`() {
         // 边界：按路径注入读失败 —— 返回 null，结果落 InjectedFailure，不抛异常
         val files = InMemoryFilePort()
-        assertTrue(files.writeText("lost.bin", "payload"))
+        assertEquals(true, files.writeText("lost.bin", "payload"))
         files.failReadOn("lost.bin")
         assertNull(files.readText("lost.bin"))
-        assertTrue(files.lastRead is InMemoryFilePort.ReadOutcome.InjectedFailure)
+        assertEquals(true, files.lastRead is InMemoryFilePort.ReadOutcome.InjectedFailure)
     }
 
     @Test
@@ -207,7 +206,7 @@ class PortFakesTest {
         val lines = List(100_000) { "第 $it 行" }
         val document = lines.joinToString("\n")
         val files = InMemoryFilePort()
-        assertTrue(files.writeText("big.txt", document))
+        assertEquals(true, files.writeText("big.txt", document))
         val readBack = files.readText("big.txt")
         assertEquals(100_000, readBack?.split("\n")?.size)
         assertEquals(document.length, readBack?.length)

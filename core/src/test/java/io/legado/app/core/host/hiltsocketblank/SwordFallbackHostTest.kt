@@ -171,4 +171,24 @@ class SwordFallbackHostTest {
         )
         assertEquals(FallbackKind.ZERO_WIDTH, stats.dominantKind(responses))
     }
+
+    // 对账 · 单类计数与占比：两条零刃宽、一条空剑身，占比三分之二。
+    @Test
+    fun `count and ratio per kind`() {
+        val responses = listOf(
+            host.resolve(request(FallbackKind.ZERO_WIDTH, 700.0, 0.0, 3.0)),
+            host.resolve(request(FallbackKind.ZERO_WIDTH, 600.0, 0.0, 2.0)),
+            host.resolve(request(FallbackKind.EMPTY_BLADE))
+        )
+        assertEquals(2, stats.countOf(FallbackKind.ZERO_WIDTH, responses))
+        assertEquals(2.0 / 3.0, stats.ratioOf(FallbackKind.ZERO_WIDTH, responses), 1e-9)
+        assertEquals(setOf(1, 2), stats.presentCodes(responses))
+    }
+
+    // 对账 · 场景码反查：码二回零刃宽，无匹配回 null。
+    @Test
+    fun `kind from code and null for unknown`() {
+        assertEquals(FallbackKind.ZERO_WIDTH, host.kindFromCode(2))
+        assertTrue(host.kindFromCode(99) == null)
+    }
 }

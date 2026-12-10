@@ -133,4 +133,32 @@ class HucksterblankHostTest {
         assertEquals(1, HucksterblankStats.countOf(summary, BlankKind.EMPTY_SURFACE))
         assertTrue(HucksterblankStats.hasFallback(summary))
     }
+
+    // 对账 · 单字段异常七档回查：缺值/无穷/超界/极微/负值/零值/正常各归一类。
+    @Test
+    fun `field issue seven branches`() {
+        assertEquals(FieldIssue.NAN, host.fieldIssue(Double.NaN))
+        assertEquals(FieldIssue.INFINITE, host.fieldIssue(Double.POSITIVE_INFINITY))
+        assertEquals(FieldIssue.OVERSIZE, host.fieldIssue(2.0e6))
+        assertEquals(FieldIssue.TINY, host.fieldIssue(1.0e-10))
+        assertEquals(FieldIssue.NEGATIVE, host.fieldIssue(-1.0))
+        assertEquals(FieldIssue.ZERO, host.fieldIssue(0.0))
+        assertEquals(FieldIssue.OK, host.fieldIssue(8.0))
+    }
+
+    // 对账 · 合法诊断无异常；并列兜底取枚举序靠前的空摊面。
+    @Test
+    fun `clean diagnosis no anomaly and frequent kind`() {
+        val clean = host.diagnose(BlankInput(8.0, 3.0, 6.0))
+        assertFalse(host.hasAnyAnomaly(clean))
+        val reports = host.classifyAll(
+            listOf(
+                BlankInput(0.0, 4.0, 5.0),
+                BlankInput(4.0, 0.0, 5.0),
+                BlankInput(4.0, 4.0, -2.0)
+            )
+        )
+        val summary = HucksterblankStats.summarize(reports)
+        assertEquals(BlankKind.EMPTY_SURFACE, HucksterblankStats.mostFrequentKind(summary))
+    }
 }

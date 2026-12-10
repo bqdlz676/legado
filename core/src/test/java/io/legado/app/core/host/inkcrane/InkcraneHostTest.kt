@@ -160,4 +160,34 @@ class InkcraneHostTest {
         val emptySnap = InkcraneStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `non finite density enters failed and later events are rejected`() {
+        val h = InkcraneHost()
+        h.dispatch(InkcraneEvent.SetNeck(50f))
+        h.dispatch(InkcraneEvent.SetDensity(Float.POSITIVE_INFINITY))
+        assertEquals(InkcraneStage.Failed, h.stage)
+        val reason = requireNotNull(h.reason) { "non finite density 用例应产出 reason" }
+        assertTrue(reason.contains("墨浓"))
+        h.dispatch(InkcraneEvent.SetNeck(50f))
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(InkcraneMark.REJECTED, h.lastMark)
+    }
+
+    @Test
+    fun `failed reason names neck field`() {
+        val h = InkcraneHost()
+        h.dispatch(InkcraneEvent.SetNeck(Float.NaN))
+        assertTrue(h.reason!!.contains("颈角"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkcraneHost()
+        h.dispatch(InkcraneEvent.SetNeck(Float.POSITIVE_INFINITY))
+        h.dispatch(InkcraneEvent.Reset)
+        assertEquals(InkcraneStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkcraneMark.PLAIN, h.lastMark)
+    }
 }

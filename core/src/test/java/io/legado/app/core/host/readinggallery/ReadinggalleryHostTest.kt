@@ -151,4 +151,33 @@ class ReadinggalleryHostTest {
         val emptySnap = ReadinggalleryStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设间距 + 设视距两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadinggalleryHost()
+        h.dispatch(ReadinggalleryEvent.SetGap(400f))
+        h.dispatch(ReadinggalleryEvent.SetDistance(800f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设间距 800、视距未设取 0，匹配项归 0，舒适度 = 0 + 800/800×0.3 = 0.3，不局促。
+    @Test
+    fun `gap only blends zero distance part`() {
+        val h = ReadinggalleryHost()
+        h.dispatch(ReadinggalleryEvent.SetGap(800f))
+        assertEquals(0.3f, h.state.comfort, 1e-4f)
+        assertFalse(h.state.cramped)
+    }
+
+    // 局促状态延续到间距事件时，间距事件只回读标记，不二次累计局促计数。
+    @Test
+    fun `remaining cramped on gap event does not increment count again`() {
+        val h = hostWithGallery(100f, 1600f)
+        assertTrue(h.state.cramped)
+        assertEquals(1, h.stats.crampedCount)
+        h.dispatch(ReadinggalleryEvent.SetGap(120f))
+        assertTrue(h.state.cramped)
+        assertEquals(1, h.stats.crampedCount)
+    }
 }

@@ -177,4 +177,21 @@ class InkmanganeseHostTest {
         h.dispatch(InkmanganeseEvent.SetBake(4))
         assertEquals(1, h.stats.rejectedCount)
     }
+
+    @Test
+    fun `failed reason names ore field`() {
+        val h = InkmanganeseHost()
+        h.dispatch(InkmanganeseEvent.SetOre(Float.NaN))
+        assertTrue(h.reason!!.contains("锰矿"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkmanganeseHost()
+        h.dispatch(InkmanganeseEvent.SetOre(Float.POSITIVE_INFINITY))
+        h.dispatch(InkmanganeseEvent.Reset)
+        assertEquals(InkmanganeseStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkmanganeseMark.PLAIN, h.lastMark)
+    }
 }

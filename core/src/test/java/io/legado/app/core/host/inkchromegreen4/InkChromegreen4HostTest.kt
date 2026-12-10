@@ -68,6 +68,18 @@ class InkChromegreen4HostTest {
     }
 
     @Test
+    fun `re-issuing oxide after speckled does not double count`() {
+        val h = InkChromegreen4Host()
+        h.dispatch(Inkchromegreen4Event.SetOxide(9))
+        h.dispatch(Inkchromegreen4Event.SetChrome(0.9f))
+        assertEquals(1, h.stats.speckledCount)
+        // 同态再发氧化份：花斑仍成立，氧化份事件只回读，计数不再增加。
+        h.dispatch(Inkchromegreen4Event.SetOxide(12))
+        assertTrue(h.state.speckled)
+        assertEquals(1, h.stats.speckledCount)
+    }
+
+    @Test
     fun `chrome eighty six stays not speckled`() {
         val h = InkChromegreen4Host()
         h.dispatch(Inkchromegreen4Event.SetOxide(9))
@@ -185,5 +197,22 @@ class InkChromegreen4HostTest {
         assertEquals(InkChromegreen4Stage.Ready, h.stage)
         assertEquals(0f, h.state.bottle, 1e-6f)
         assertFalse(h.state.speckled)
+    }
+
+    @Test
+    fun `failed reason names chrome field`() {
+        val h = InkChromegreen4Host()
+        h.dispatch(Inkchromegreen4Event.SetChrome(Float.NaN))
+        assertTrue(h.reason!!.contains("铬比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkChromegreen4Host()
+        h.dispatch(Inkchromegreen4Event.SetChrome(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkchromegreen4Event.Reset)
+        assertEquals(InkChromegreen4Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkChromegreen4Mark.PLAIN, h.lastMark)
     }
 }

@@ -149,4 +149,36 @@ class AnnotatepinHostTest {
         assertEquals(4, h.stats.paragraphCount)
         assertTrue(h.stats.snapshot().containsKey("locateCount"))
     }
+
+    @Test
+    fun `reset after failed clears reason and point`() {
+        val h = host()
+        h.dispatch(PinEvent.DataMissing("offline"))
+        h.dispatch(PinEvent.Reset)
+        assertEquals(PinStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(PinVerdict.PLAIN, h.lastMark)
+        assertEquals(0, h.state.point.paragraphIndex)
+        assertEquals(0, h.state.point.lineOffset)
+    }
+
+    @Test
+    fun `recover to ready after a clamped locate`() {
+        val h = host()
+        h.dispatch(PinEvent.Locate(paragraphs, 100))
+        h.dispatch(PinEvent.Locate(paragraphs, 3))
+        assertEquals(PinStage.Ready, h.stage)
+        assertEquals(PinVerdict.PLAIN, h.lastMark)
+        assertEquals(0, h.state.point.paragraphIndex)
+        assertEquals(3, h.state.point.lineOffset)
+    }
+
+    @Test
+    fun `empty locate keeps plain verdict and no reason`() {
+        val h = host()
+        h.dispatch(PinEvent.Locate(emptyList(), 0))
+        assertEquals(PinStage.Empty, h.stage)
+        assertEquals(PinVerdict.PLAIN, h.lastMark)
+        assertEquals(null, h.reason)
+    }
 }

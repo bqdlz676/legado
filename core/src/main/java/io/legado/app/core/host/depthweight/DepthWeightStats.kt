@@ -81,7 +81,7 @@ class DepthWeightStats {
         }
     }
 
-    /** 取当前快照。 */
+    /** 取当前快照；出只读副本，累计器内部字段不被外部改乱，台账拿到的是当前时点的一份拷贝。 */
     fun snapshot(): DepthWeightStatsModel {
         return DepthWeightStatsModel(
             batches = batches,

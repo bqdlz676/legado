@@ -121,13 +121,14 @@ class ScribbleblankHostTest {
         h.inspect(1, 5, 0, 100, 1000L)
         h.inspect(-1, 0, 100, 100, 1000L)
         val snap = h.stats().snapshot()
-        assertEquals(6, snap["inspects"])
-        assertEquals(1, snap["ready"])
-        assertEquals(1, snap["degraded"])
-        assertEquals(1, snap["noStroke"])
-        assertEquals(1, snap["emptyPoints"])
-        assertEquals(1, snap["zeroCanvas"])
-        assertEquals(1, snap["invalid"])
+        // snapshot 计数字段为 Long，期望值用 Long 字面量比较，值不变。
+        assertEquals(6L, snap["inspects"])
+        assertEquals(1L, snap["ready"])
+        assertEquals(1L, snap["degraded"])
+        assertEquals(1L, snap["noStroke"])
+        assertEquals(1L, snap["emptyPoints"])
+        assertEquals(1L, snap["zeroCanvas"])
+        assertEquals(1L, snap["invalid"])
     }
 
     @Test

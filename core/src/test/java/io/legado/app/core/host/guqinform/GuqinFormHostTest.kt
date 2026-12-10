@@ -162,4 +162,21 @@ class GuqinFormHostTest {
         assertEquals(GuqinFormHost.ERROR_OK, host().validateSample(StringSample(1.0, 4.0)))
         assertEquals(GuqinFormHost.ERROR_TENSION_NONPOSITIVE, host().validateSample(StringSample(1.0, 0.0)))
     }
+
+    // 对账 · 泛音能量份额按 1/n²；阶次小于 1 夹紧到一阶。
+    @Test
+    fun `overtone energy share squared reciprocal and clamped`() {
+        assertEquals(1.0, host().overtoneEnergyShare(1), 1e-9)
+        assertEquals(0.25, host().overtoneEnergyShare(2), 1e-9)
+        assertEquals(1.0, host().overtoneEnergyShare(-3), 1e-9)
+    }
+
+    // 边界 · 可闻频段含上下限；越界判不可闻；徽位总数为十三。
+    @Test
+    fun `audible band inclusive bounds and hui count`() {
+        assertTrue(host().inAudibleBand(20.0))
+        assertTrue(host().inAudibleBand(20000.0))
+        assertTrue(!host().inAudibleBand(10.0))
+        assertEquals(13, host().huiCount())
+    }
 }

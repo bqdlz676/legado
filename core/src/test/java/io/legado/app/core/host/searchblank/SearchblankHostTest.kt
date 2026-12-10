@@ -4,6 +4,7 @@ import io.legado.app.core.host.searchblank.BlankEvent
 import io.legado.app.core.host.searchblank.BlankHostState
 import io.legado.app.core.host.searchblank.BlankMark
 import io.legado.app.core.host.searchblank.BlankScenario
+import io.legado.app.core.host.searchblank.BlankStage
 import io.legado.app.core.host.searchblank.BlankState
 import io.legado.app.core.host.searchblank.SearchblankHost
 import io.legado.app.core.host.searchblank.SearchblankStats
@@ -193,5 +194,23 @@ class SearchblankHostTest {
         )
         assertFalse(SearchblankStats.Empty === stats)
         assertEquals(0, SearchblankStats.Empty.snapshot()["retries"])
+    }
+
+    // 主路径：原始码 no_result 映射到无结果场景，落 Ready。
+    @Test
+    fun `raw no result code maps scenario`() {
+        val h = host()
+        val result = h.accept(BlankEvent.ReportRaw("no_result", 2000L))
+        assertEquals("no_result", snap(result).scenarioCode)
+        assertTrue(result.state is BlankHostState.Ready)
+    }
+
+    // 边界：空闲宿主 stage 为 Empty，上报场景后 stage 转 Ready。
+    @Test
+    fun `stage starts empty and turns ready after report`() {
+        val h = host()
+        assertEquals(BlankStage.Empty, h.stage())
+        h.accept(BlankEvent.Report(BlankScenario.Timeout, 2000L))
+        assertEquals(BlankStage.Ready, h.stage())
     }
 }

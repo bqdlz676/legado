@@ -5,6 +5,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 预测返回（Predictive Back）接线契约静态扫描（纯 JVM，只用 org.junit；只读源码与 manifest）。
+ *
+ * 覆盖：BaseActivity 把返回导航交还系统、不挂整包 finish 回调；旧壳在返回回调守卫 finish；
+ * Compose 壳经 VM 脏草稿守卫退出；编辑器回传草稿字段与光标定位。契约断言以源码包含 / 正则匹配为准。
+ */
 class PredictiveBackTest {
 
     @Test

@@ -131,6 +131,7 @@ class InkindigoHost {
         rawLime = limeRatio
 
         recomputePurity()
+        // 发灰由石灰比闸门判定：发酵度事件只回读快照标记，不重复累计发灰计数，避免同态双计。
         greyish = limeRatio > GREY_THRESHOLD
         when {
             clamped -> {
@@ -138,11 +139,7 @@ class InkindigoHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkindigoMark.CLAMPED
             }
-            greyish -> {
-                degraded = true
-                stats = stats.copy(greyishCount = stats.greyishCount + 1)
-                lastMark = InkindigoMark.GREYISH
-            }
+            greyish -> lastMark = InkindigoMark.GREYISH
             else -> lastMark = InkindigoMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -157,6 +154,10 @@ class InkindigoHost {
         // 判据⑥：未设发酵度时石灰上报被拒，快照保持 Empty。
         if (!fermentKnown) {
             return reject()
+        }
+        if (l.isNaN() || l.isInfinite()) {
+            fail("石灰比非有限值：$l")
+            return state
         }
 
         // 判据⑤：连续同石灰同发酵幂等，早退不改状态。

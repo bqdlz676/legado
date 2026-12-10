@@ -5,7 +5,7 @@ package io.legado.app.core.host.readingbelvedere
  * 适用条件：后续壳层接线观测打点只消费 [snapshot]，不参与 Ready/Degraded 判定）。
  *
  * 口径：事件总数 = Host 收到的每一条事件；拒数 = 未设楼高 / Failed 下被挡回的动作；
- * 钳制数 = 楼高或窗比越界被钳回；眩晕数 = 高楼大窗判了眩晕；
+ * 钳制数 = 楼高或窗比越界被钳回；眩晕数 = 由不眩晕进入眩晕的边沿次数（延续眩晕的后续事件不重复累计）；
  * 幂等数 = 连续同高同窗未改状态；成功数 = 被接受并改了状态的事件。
  */
 data class ReadingbelvedereStats(

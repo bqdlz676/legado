@@ -138,7 +138,8 @@ class TtsblankHostTest {
         val h = host()
         h.dispatch(TtsblankEvent.Assess("甲", 600, true, 4011L))
         h.dispatch(TtsblankEvent.Assess("", 600, true, 4012L))
-        assertEquals(3, h.stats.eventTotal)
+        // eventTotal 每条 dispatch +1（主件 35），两条事件合计 2。
+        assertEquals(2, h.stats.eventTotal)
     }
 
     @Test

@@ -139,4 +139,39 @@ class InscribeBlankHostTest {
         val results = host.guardBatch(inputs)
         assertEquals(2, results.size)
     }
+
+    @Test
+    fun `negative height taken back to absolute`() {
+        val result = host.guard(-300.0, 200.0, 3, 4, 0.5)
+        assertEquals(InscribeBlankKind.NEGATIVE_WIDTH, result.kind)
+        assertEquals(300.0, result.safeHeightMm, 1e-9)
+    }
+
+    @Test
+    fun `grid at upper limit passes through`() {
+        val result = host.guard(300.0, 200.0, InscribeBlankResult.MAX_GRID, 4, 0.5)
+        assertEquals(InscribeBlankResult.MAX_GRID, result.safeRows)
+    }
+
+    @Test
+    fun `dimension at lower limit passes through`() {
+        val result = host.guard(300.0, InscribeBlankResult.MIN_DIMENSION_MM, 3, 4, 0.5)
+        assertEquals(InscribeBlankResult.MIN_DIMENSION_MM, result.safeWidthMm, 1e-9)
+    }
+
+    @Test
+    fun `stats fallback ratio and worst kind`() {
+        val results = host.guardBatch(listOf(
+            InscribeBlankInput(300.0, 200.0, 0, 0, 0.5),
+            InscribeBlankInput(300.0, 200.0, 5, 4, 0.7),
+        ))
+        val stats = aggregator.summarize(results)
+        assertEquals(0.5, stats.fallbackRatio, 1e-9)
+        assertEquals(InscribeBlankKind.BLANK_GRID, stats.worstKind)
+    }
+
+    @Test
+    fun `describe normal label`() {
+        assertEquals("正常", host.describe(InscribeBlankKind.NORMAL))
+    }
 }

@@ -2,7 +2,6 @@ package io.legado.app.ui.main.bookshelf
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -147,7 +146,7 @@ class ShelfEntrySweepTest {
             text.contains("InkSearchActivity.start") ||
                 text.contains("import io.legado.app.ui.main.search.InkSearchActivity")
         }
-        assertTrue("旧独立搜索入口残留: $violations", violations.none())
+        assertEquals("旧独立搜索入口残留: $violations", emptyList<Pair<String, String>>(), violations)
 
         val shell = File(javaRoot, "io/legado/app/ui/main/search/InkSearchActivity.kt")
         assertFalse("独立搜索壳文件应已删除", shell.isFile)
@@ -195,7 +194,7 @@ class ShelfEntrySweepTest {
     fun `onNewIntent override exists and delegates search intent to handleSearchIntent`() {
         val main = readMain("ui/main/MainActivity.kt")
         val onNewIntent = methodBody(main, "override fun onNewIntent(intent: Intent)")
-        assertNotNull("MainActivity 必须覆写 onNewIntent（singleTask 热启投递路径）", onNewIntent)
+        requireNotNull(onNewIntent) { "MainActivity 必须覆写 onNewIntent（singleTask 热启投递路径）" }
         val body = onNewIntent!!
 
         val superIdx = body.indexOf("super.onNewIntent(intent)")
@@ -221,7 +220,7 @@ class ShelfEntrySweepTest {
         val main = readMain("ui/main/MainActivity.kt")
         val handoff = readMain("ui/main/bookshelf/ShelfSearchHandoff.kt")
         val routerBody = methodBody(handoff, "fun openShelfSearch(")
-        assertNotNull("router 入口 openShelfSearch 必须存在", routerBody)
+        requireNotNull(routerBody) { "router 入口 openShelfSearch 必须存在" }
         val body = routerBody!!
 
         assertTrue(

@@ -140,4 +140,40 @@ class IncenseStepHostTest {
         assertEquals(1L, stats.countOf(IncenseStepError.ERR_DURATION_NAN))
         assertTrue(stats.averageOrder() > 0.0)
     }
+
+    @Test
+    fun `batch classify keeps order and codes`() {
+        val host = IncenseStepHost()
+        val outs = host.classifyBatch(listOf(100.0, 600.0, 0.0))
+        assertEquals(3, outs.size)
+        assertEquals(IncenseStep.BANKE, outs[0].step)
+        assertEquals(IncenseStep.YIKE, outs[1].step)
+        assertEquals(IncenseStepError.ERR_DURATION_ILLEGAL, outs[2].errorCode)
+    }
+
+    @Test
+    fun `boundary table lists five steps in order`() {
+        val host = IncenseStepHost()
+        val table = host.boundaryTable()
+        assertEquals(5, table.size)
+        assertEquals("半刻", table.first().label)
+        assertEquals("一辰", table.last().label)
+    }
+
+    @Test
+    fun `inspect lists fault codes for bad durations`() {
+        val host = IncenseStepHost()
+        assertTrue(host.inspect(Double.NaN).contains(IncenseStepError.ERR_DURATION_NAN))
+        assertTrue(host.inspect(-1.0).contains(IncenseStepError.ERR_DURATION_ILLEGAL))
+        assertTrue(host.inspect(100.0).isEmpty())
+    }
+
+    @Test
+    fun `format margin and range description concrete`() {
+        val host = IncenseStepHost()
+        val out = host.classify(600.0)
+        assertEquals("5:00", host.formatMargin(out))
+        assertEquals("一刻：[450, 900) 秒", host.rangeDescription(2))
+        assertEquals("", host.rangeDescription(99))
+    }
 }

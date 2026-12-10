@@ -121,7 +121,7 @@ class FontAssetPackagingTest {
             val job = element.asJsonObject
             val role = job.get("role").asString
             val missing = job.get("missingChars").asString
-            assertTrue("$role 存在缺字：$missing", missing.isEmpty())
+            assertEquals("$role 存在缺字：$missing", "", missing)
             val covered = job.get("coveredChars").asInt
             assertTrue("$role 覆盖字符数为 0", covered > 0)
             if (role == "BODY_SERIF" || role == "TITLE_SERIF" || role == "LABEL_SANS") {

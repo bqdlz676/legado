@@ -97,7 +97,7 @@ class DotstepHostTest {
         val s = h.gauge(-1, 10, 1L)
         assertEquals("step parameter invalid", s.reason)
         assertEquals(StepStage.Failed, h.stage())
-        assertEquals(1, h.stats().snapshot()["invalid"])
+        assertEquals(1L, h.stats().snapshot()["invalid"])
     }
 
     @Test
@@ -158,11 +158,32 @@ class DotstepHostTest {
         h.gauge(30, 30, 1700000000004L)
         h.gauge(-1, 10, 1700000000005L)
         val snap = h.stats().snapshot()
-        assertEquals(5, snap["gauges"])
-        assertEquals(1, snap["empty"])
-        assertEquals(1, snap["noDot"])
-        assertEquals(1, snap["touched"])
-        assertEquals(1, snap["invalid"])
+        // snapshot 返回 Map<String, Long>（DotstepStats:32）
+        assertEquals(5L, snap["gauges"])
+        assertEquals(1L, snap["empty"])
+        assertEquals(1L, snap["noDot"])
+        assertEquals(1L, snap["touched"])
+        assertEquals(1L, snap["invalid"])
         assertEquals(1700000000005L, snap["lastStamp"])
+    }
+
+    // 对账 · 复位只清轨迹，累计检查次数与最近时间戳保留。
+    @Test
+    fun `reset keeps cumulative stats`() {
+        val h = host()
+        h.gauge(30, 10, 7L)
+        h.accept(StepEvent.Reset)
+        val snap = h.stats().snapshot()
+        assertEquals(1L, snap["gauges"])
+        assertEquals(7L, snap["lastStamp"])
+    }
+
+    // 对账 · 粘连件仍给出保两净距的建议点径，粘连计数进统计。
+    @Test
+    fun `touched suggested diameter and touched count`() {
+        val h = host()
+        val s = h.gauge(30, 30, 1L)
+        assertEquals(28, s.suggestedDiameter)
+        assertEquals(1L, h.stats().snapshot()["touched"])
     }
 }

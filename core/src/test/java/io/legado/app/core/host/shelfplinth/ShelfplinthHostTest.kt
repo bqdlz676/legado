@@ -61,7 +61,8 @@ class ShelfplinthHostTest {
         assertEquals(0f, h.state.spec.wallGapMm, 1e-4f)
         h.dispatch(ShelfplinthEvent.SetGap(61f))
         assertEquals(60f, h.state.spec.wallGapMm, 1e-4f)
-        assertEquals(2, h.stats.clampedCount)
+        // 首条 -1 归一到 0 撞初始 wallGapMm=0，规格相同走幂等早退不计 clamp；仅 61→60 计 1。
+        assertEquals(1, h.stats.clampedCount)
         assertEquals(ShelfplinthStage.Degraded, h.stage)
     }
 
@@ -74,6 +75,18 @@ class ShelfplinthHostTest {
         assertEquals(1, h.stats.snugAgainstWallCount)
         assertEquals(ShelfplinthMark.SNUG_AGAINST_WALL, h.lastMark)
         assertEquals(ShelfplinthStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `re-issuing gap after snug does not double count`() {
+        val h = ShelfplinthHost()
+        h.dispatch(ShelfplinthEvent.SetHeight(0f))
+        h.dispatch(ShelfplinthEvent.SetGap(60f))
+        assertEquals(1, h.stats.snugAgainstWallCount)
+        // 同态再发离墙距：贴墙仍成立，边沿不翻转，计数不再增加。
+        h.dispatch(ShelfplinthEvent.SetGap(50f))
+        assertTrue(h.state.snugAgainstWall)
+        assertEquals(1, h.stats.snugAgainstWallCount)
     }
 
     @Test
@@ -153,5 +166,25 @@ class ShelfplinthHostTest {
         assertEquals(1, snap["clampedCount"])
         val emptySnap = ShelfplinthStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：踢脚高等于下限 0mm 不钳制，回读规格值，标记 PLAIN，不计 clamped。
+    @Test
+    fun `height equal lower bound clamps neither`() {
+        val h = ShelfplinthHost()
+        h.dispatch(ShelfplinthEvent.SetHeight(0f))
+        assertEquals(0f, h.state.spec.plinthHeightMm, 1e-4f)
+        assertEquals(ShelfplinthMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：离墙距等于上限 60mm 不钳制，回读离墙距，不计 clamped。
+    @Test
+    fun `gap equal upper bound clamps neither`() {
+        val h = ShelfplinthHost()
+        h.dispatch(ShelfplinthEvent.SetHeight(150f))
+        h.dispatch(ShelfplinthEvent.SetGap(60f))
+        assertEquals(60f, h.state.spec.wallGapMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
     }
 }

@@ -179,4 +179,28 @@ class GrainbreakBlankHostTest {
         assertEquals(0, host.stats().emptyDisk)
         assertEquals(0, host.stats().underMin)
     }
+
+    // 边界 · 三项同取下限仍属合法正常态。
+    @Test
+    fun `三项同取下限落入正常态`() {
+        val host = GrainbreakBlankHost()
+        val state = host.handle(GrainbreakBlankSpec(120.0, 0.5, 30.0))
+        assertTrue(state is GrainbreakBlankState.Ready)
+        assertEquals(GrainbreakBlankCase.OK.code,
+            (state as GrainbreakBlankState.Ready).outcome.caseCode)
+    }
+
+    // 对账 · 三类承接分别落情形计数。
+    @Test
+    fun `空盘极巨正常三类分项计数回查`() {
+        val host = GrainbreakBlankHost()
+        host.handle(GrainbreakBlankSpec(0.0, 5.0, 600.0))
+        host.handle(GrainbreakBlankSpec(99999.0, 5.0, 600.0))
+        host.handle(GrainbreakBlankSpec(600.0, 5.0, 600.0))
+        val s = host.stats()
+        assertEquals(3, s.samples)
+        assertEquals(2, s.recoveredSamples)
+        assertEquals(1, s.emptyDisk)
+        assertEquals(1, s.overMax)
+    }
 }

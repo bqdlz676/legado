@@ -309,4 +309,26 @@ class ExplorefadeHostTest {
         val bad = host.probe(0L, -2, 0L)
         assertTrue(host.describe(bad).contains("未通过"))
     }
+
+    @Test
+    fun `序号夹紧负到达时刻归零且收满帧等待为零`() {
+        assertEquals(0, host.safeIndex(-3))
+        assertEquals(5, host.safeIndex(99))
+        assertEquals(2, host.safeIndex(2))
+        assertEquals(120L, host.startMsOf(-5L, 2))
+        val done = host.probe(300L, 0, 0L)
+        assertEquals(0L, host.waitMsOf(done))
+    }
+
+    @Test
+    fun `节奏档位三档与对照持平`() {
+        val fast = stats.summarize(listOf(host.probe(300L, 0, 0L)))
+        val standard = stats.summarize(listOf(host.probe(300L, 2, 0L)))
+        val slow = stats.summarize(listOf(host.probe(300L, 5, 0L)))
+        assertEquals("偏快", stats.paceBand(fast))
+        assertEquals("标准", stats.paceBand(standard))
+        assertEquals("偏慢", stats.paceBand(slow))
+        assertTrue(stats.describe(fast).contains("共 1 卡"))
+        assertEquals(0, stats.compare(fast, fast))
+    }
 }

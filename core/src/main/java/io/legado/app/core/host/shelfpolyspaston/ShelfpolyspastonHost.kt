@@ -105,9 +105,10 @@ class ShelfpolyspastonHost {
             return publish()
         }
         val clamped = raw < ROPES_MIN || raw > ROPES_MAX
-        ropes = raw.coerceIn(ROPES_MIN, ROPES_MAX)
+        val ropesNow = raw.coerceIn(ROPES_MIN, ROPES_MAX)
+        ropes = ropesNow
         ropesSet = true
-        val jammed = ropes!! < JAMMED_BELOW
+        val jammed = ropesNow < JAMMED_BELOW
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
@@ -166,14 +167,17 @@ class ShelfpolyspastonHost {
 
     /** 提升力：绳数/6×0.7 + 轮径/300×0.3，取 min(1) 后钳到 [0,1]（判据③）。 */
     private fun liftOf(): Float {
-        val ropesPart = (ropes ?: 0).toFloat() / 6f * WEIGHT_ROPES
-        val sheavePart = sheave.toFloat() / 300f * WEIGHT_SHEAVE
+        val ropesPart = (ropes ?: 0).toFloat() / ROPES_MAX * WEIGHT_ROPES
+        val sheavePart = sheave.toFloat() / SHEAVE_MAX * WEIGHT_SHEAVE
         val raw = minOf(1f, ropesPart + sheavePart)
         return raw.coerceIn(0f, 1f)
     }
 
     /** 卡死：绳数严格小于 2（判据④）。 */
-    private fun jammedOf(): Boolean = ropes != null && ropes!! < JAMMED_BELOW
+    private fun jammedOf(): Boolean {
+        val r = ropes
+        return r != null && r < JAMMED_BELOW
+    }
 
     private fun refreshStage() {
         if (stage == ShelfpolyspastonStage.Failed) {

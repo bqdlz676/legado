@@ -43,7 +43,7 @@ class ArtifactTaxonomyTest {
         assertEquals(1, split.size)
         assertEquals(1, outOfScope.size)
         assertEquals(1, extension.size)
-        assertTrue("未映射兜底分支不得命中既有类目", unmapped.isEmpty())
+        assertEquals("未映射兜底分支不得命中既有类目", 0, unmapped.size)
     }
 
     @Test
@@ -78,7 +78,7 @@ class ArtifactTaxonomyTest {
         assertEquals(1, conflicts.size)
         assertEquals("古刹", conflicts.first().alias)
         assertEquals(listOf(ArtifactTaxonomy.TEMPLE, ArtifactTaxonomy.DAOIST), conflicts.first().categories)
-        assertTrue(ArtifactTaxonomy.detectConflicts(emptyMap()).isEmpty())
+        assertEquals(emptyList<AliasConflict>(), ArtifactTaxonomy.detectConflicts(emptyMap()))
     }
 
     @Test

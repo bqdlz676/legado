@@ -133,4 +133,46 @@ class TablereadHostTest {
             merged.snapshot(),
         )
     }
+
+    @Test
+    fun `failed host recovers on next valid text`() {
+        val h = host()
+        h.parse("整段没有分隔符的文字", 1000L)
+        h.parse("a|b\nc|d", 2000L)
+        assertEquals(TablereadStage.Ready, h.stage())
+        assertEquals(1, h.stats().misses)
+        assertEquals(2, h.stats().probes)
+    }
+
+    @Test
+    fun `consecutive blank text tally misses`() {
+        val h = host()
+        h.parse("   \n\t\n", 1000L)
+        h.parse("  ", 2000L)
+        assertEquals(TablereadStage.Empty, h.stage())
+        assertEquals(2, h.stats().probes)
+        assertEquals(2, h.stats().misses)
+    }
+
+    @Test
+    fun `degraded ragged widths counts as hit not miss`() {
+        val h = host()
+        h.parse("a|b|c\nd|e\nf|g|h", 1000L)
+        val snap = h.stats().snapshot()
+        assertEquals(1, snap.probes)
+        assertEquals(0, snap.misses)
+        assertTrue((h.state() as TablereadState.Degraded).shortestLine == 2)
+    }
+
+    @Test
+    fun `mixed batch tally matches probes hits misses`() {
+        val h = host()
+        h.parse("a|b\nc|d\ne|f", 1000L)
+        h.parse("整段没有分隔符的文字", 2000L)
+        h.parse("   \n\t\n", 3000L)
+        val snap = h.stats().snapshot()
+        assertEquals(3, snap.probes)
+        assertEquals(2, snap.misses)
+        assertEquals(3, snap.parsedRows)
+    }
 }

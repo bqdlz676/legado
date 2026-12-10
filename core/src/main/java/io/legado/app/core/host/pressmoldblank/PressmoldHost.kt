@@ -3,6 +3,8 @@ package io.legado.app.core.host.pressmoldblank
 /**
  * PressmoldHost —— 兜底分发宿主。
  * 六条坏输入路径各自落到确定情形，归一重量取截断/托底/归零值；不抛异常、不留 null。
+ *
+ * 收口取舍：分发优先级全 NaN 最先、空豆料其次，再零倍数 / 负含水率 / 极巨 / 极微；干豆重闭区间 [DRY_MIN, DRY_MAX]，端点等号原样直通，超上限截到上限、低下限托到下限；null 与 NaN 归零不留脏值；归一重量在各路径定死，永不留 NaN；不抛异常、不留 null。
  */
 class PressmoldHost {
 

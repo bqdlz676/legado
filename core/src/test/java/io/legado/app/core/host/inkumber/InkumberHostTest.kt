@@ -202,4 +202,21 @@ class InkumberHostTest {
         val emptySnap = InkumberStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names iron field`() {
+        val h = InkumberHost()
+        h.dispatch(InkumberEvent.SetIron(Float.NaN))
+        assertTrue(h.reason!!.contains("铁比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkumberHost()
+        h.dispatch(InkumberEvent.SetIron(Float.POSITIVE_INFINITY))
+        h.dispatch(InkumberEvent.Reset)
+        assertEquals(InkumberStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkumberMark.PLAIN, h.lastMark)
+    }
 }

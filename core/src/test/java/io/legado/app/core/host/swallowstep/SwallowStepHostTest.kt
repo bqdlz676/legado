@@ -122,7 +122,8 @@ class SwallowStepHostTest {
         // 平均速率等于总位移除以总时长；两段轨迹分别核对，防止口径改成逐段平均。
         val track = listOf(pt(0.0, 0.0, 0.0), pt(5.0, 3.0, 0.0), pt(10.0, 3.0, 4.0))
         val report = host.classify(track)
-        assertEquals(1.0, report.speed, 1e-6)
+        // 总距离/总时间（KDoc:7）：段1 路径长 √(3²+0)=3、段2 √(0+4²)=4，合计 7；时长 5+5=10，speed=0.7。
+        assertEquals(0.7, report.speed, 1e-6)
     }
 
     @Test

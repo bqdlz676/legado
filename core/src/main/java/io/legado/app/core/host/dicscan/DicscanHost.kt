@@ -1,5 +1,8 @@
 package io.legado.app.core.host.dicscan
 
+import kotlin.math.max
+import kotlin.math.min
+
 /**
  * 正文扫描取词宿主（纯 JVM，无 IO / 协程 / 日志 / 随机 / 系统时钟）。
  *
@@ -54,6 +57,7 @@ class DicscanHost(maxWindow: Int) {
 
     /**
      * 扫描 [text]，光标下标 [caret]。返回迁移后的状态；非法入参不抛异常，落 Failed。
+     * 为什么标点处切断：成字词只取连续字母/数字/汉字，标点空白不进候选；窗口夹界，越界光标判非法不静默截断。
      */
     fun scan(text: String, caret: Int): DicscanState {
         stats = stats.bumpScan()
@@ -65,7 +69,7 @@ class DicscanHost(maxWindow: Int) {
         val before = collectBefore(text, caret)
         val after = collectAfter(text, caret)
         val candidates = mutableListOf<ScanCandidate>()
-        for (k in 1..minOf(window, before.length)) {
+        for (k in 1..min(window, before.length)) {
             val word = before.substring(before.length - k)
             candidates.add(
                 ScanCandidate(
@@ -76,7 +80,7 @@ class DicscanHost(maxWindow: Int) {
                 ),
             )
         }
-        for (k in 1..minOf(window, after.length)) {
+        for (k in 1..min(window, after.length)) {
             val word = after.substring(0, k)
             candidates.add(
                 ScanCandidate(
@@ -92,7 +96,7 @@ class DicscanHost(maxWindow: Int) {
             stats = stats.bumpMiss()
             return state
         }
-        val clipped = maxOf(0, before.length - window) + maxOf(0, after.length - window)
+        val clipped = max(0, before.length - window) + max(0, after.length - window)
         state = if (clipped > 0) {
             DicscanState.Degraded(candidates.toList(), clipped)
         } else {
@@ -102,10 +106,10 @@ class DicscanHost(maxWindow: Int) {
         return state
     }
 
-    /** 当前状态只读副本。 */
+    /** 当前状态只读副本；引用透出后内部状态字段不被外部改乱。 */
     fun state(): DicscanState = state
 
-    /** 当前宿主显式状态。 */
+    /** 当前宿主显式状态；视觉层按枚举分流，不必逐条密封状态做 when。 */
     fun stage(): DicscanStage = when (state) {
         is DicscanState.Ready -> DicscanStage.Ready
         is DicscanState.Degraded -> DicscanStage.Degraded

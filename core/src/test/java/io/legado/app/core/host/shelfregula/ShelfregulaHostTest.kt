@@ -102,6 +102,16 @@ class ShelfregulaHostTest {
     }
 
     @Test
+    fun `second line dispatch does not double count drifted`() {
+        val h = ShelfregulaHost()
+        h.dispatch(ShelfregulaEvent.SetLine(24f))
+        h.dispatch(ShelfregulaEvent.SetPanels(17))
+        assertEquals(1, h.stats.driftedCount)
+        h.dispatch(ShelfregulaEvent.SetLine(12f))
+        assertEquals(1, h.stats.driftedCount)
+    }
+
+    @Test
     fun `sixteen panels are not drifted`() {
         val h = ShelfregulaHost()
         h.dispatch(ShelfregulaEvent.SetLine(24f))
@@ -174,5 +184,25 @@ class ShelfregulaHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = ShelfregulaStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：线宽等于下限 1mm 不钳制，回读线宽，标记 PLAIN，不计 clamped。
+    @Test
+    fun `line equal lower bound clamps neither`() {
+        val h = ShelfregulaHost()
+        h.dispatch(ShelfregulaEvent.SetLine(1f))
+        assertEquals(1f, h.state.spec.lineWidthMm, 1e-4f)
+        assertEquals(ShelfregulaMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：分格数等于上限 24 不钳制，回读分格数，不计 clamped。
+    @Test
+    fun `panels equal upper bound clamps neither`() {
+        val h = ShelfregulaHost()
+        h.dispatch(ShelfregulaEvent.SetLine(24f))
+        h.dispatch(ShelfregulaEvent.SetPanels(24))
+        assertEquals(24, h.state.spec.panelCount)
+        assertEquals(0, h.stats.clampedCount)
     }
 }

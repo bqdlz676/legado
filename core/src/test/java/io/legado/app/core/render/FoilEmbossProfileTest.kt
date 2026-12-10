@@ -218,8 +218,8 @@ class FoilEmbossProfileTest {
         assertTrue("高粗糙度应落 Flattened",
             outcome is FoilEmbossProfileContract.FoilEmbossOutcome.Flattened)
         val flattened = outcome as FoilEmbossProfileContract.FoilEmbossOutcome.Flattened
-        assertTrue("压平态仍回传基础材质", flattened.foil != null)
-        val relief = flattened.foil!!.relief
+        val foil = requireNotNull(flattened.foil) { "压平态箔层应非空" }
+        val relief = foil.relief
         assertEquals("压平态亮暗两侧增益相等", relief.litRatio, relief.shadowRatio, 1e-9)
     }
 

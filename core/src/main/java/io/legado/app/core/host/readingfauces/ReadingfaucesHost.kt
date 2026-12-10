@@ -140,6 +140,7 @@ class ReadingfaucesHost {
         rawDepth = n
 
         recomputeTransition()
+        // 拥堵由侧龛数闸门决定：进深事件不累计拥堵计数，避免同态双计；计数只在侧龛 setter 收口。
         congested = nicheKnown && niches > CONGEST_GATE
         if (clamped) {
             degraded = true
@@ -147,13 +148,6 @@ class ReadingfaucesHost {
             lastMark = ReadingfaucesMark.CLAMPED
         } else {
             lastMark = ReadingfaucesMark.PLAIN
-        }
-        if (congested) {
-            degraded = true
-            stats = stats.copy(congestedCount = stats.congestedCount + 1)
-            if (!clamped) {
-                lastMark = ReadingfaucesMark.CONGESTED
-            }
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

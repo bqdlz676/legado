@@ -1,5 +1,7 @@
 package io.legado.app.core.host.giltline
 
+import kotlin.math.min
+
 /**
  * 书口描线排布宿主（纯 JVM，可单测；不取系统时钟、不碰平台类型）。
  *
@@ -50,7 +52,7 @@ class GiltlineHost {
             )
         }
 
-        val spacing = minOf(input.spacing, SPACING_MAX)
+        val spacing = min(input.spacing, SPACING_MAX)
         val clamped = spacing != input.spacing
 
         val lines = input.width / spacing

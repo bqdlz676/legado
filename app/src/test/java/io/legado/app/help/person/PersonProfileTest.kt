@@ -58,8 +58,8 @@ class PersonProfileTest {
     @Test
     fun `profileOf 经别名命中同一档案`() {
         val p = PersonProfile.profileOf("张子")
-        assertTrue(p != null && p.personId == "seed:zhangyi")
-        assertEquals("张仪", p!!.name)
+        assertEquals("seed:zhangyi", p!!.personId)
+        assertEquals("张仪", p.name)
     }
 
     @Test
@@ -78,7 +78,7 @@ class PersonProfileTest {
         assertEquals("欧阳锋", PersonProfile.canonical("欧阳锋"))
         assertNull(PersonProfile.profileOf(""))
         assertEquals("", PersonProfile.canonical(""))
-        assertTrue(PersonProfile.candidatesOf("不存在的人").isEmpty())
+        assertEquals(emptyList<PersonProfile>(), PersonProfile.candidatesOf("不存在的人"))
     }
 
     // ---------- 档案字段完整性 ----------
@@ -212,7 +212,7 @@ class PersonProfileTest {
         } catch (e: IllegalArgumentException) {
             thrown = true
         }
-        assertTrue("无出处记录必须拒绝注册", thrown)
+        assertEquals(true, thrown)
         assertNull(PersonProfile.profileOf("无出处客"))
     }
 }

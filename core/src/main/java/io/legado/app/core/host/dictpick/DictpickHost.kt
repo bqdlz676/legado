@@ -22,14 +22,20 @@ class DictpickHost {
         mark = PickMark.OK,
     )
 
-    /** 投递一个取词事件，返回清洗结果。 */
+    /**
+     * 投递一个取词事件，返回清洗结果。
+     * 为什么事件分流：Parse 走区间清洗、Candidates 走最长挑选、Reset 回初始态；视觉侧只发事件不改成品词。
+     */
     fun accept(event: PickEvent): PickResult = when (event) {
         is PickEvent.Parse -> parse(event.raw, event.start, event.end)
         is PickEvent.Candidates -> pickLongest(event.candidates)
         is PickEvent.Reset -> onReset()
     }
 
-    /** 从源文本 [raw] 的 [start, end) 区间取词并清洗。 */
+    /**
+     * 从源文本 [raw] 的 [start, end) 区间取词并清洗。
+     * 为什么区间非法直落 Failed：负下标、起讫颠倒、越界都不静默截断，结果词为空、区间归零。
+     */
     fun parse(raw: String, start: Int, end: Int): PickResult {
         recorder.recordParse()
         if (start < 0 || end < 0 || start > end || end > raw.length) {
@@ -61,7 +67,10 @@ class DictpickHost {
         return last
     }
 
-    /** 在候选列表中保留最长有效词；全部无效返回 EMPTY 结果。 */
+    /**
+     * 在候选列表中保留最长有效词；全部无效返回 EMPTY 结果。
+     * 为什么同长取先出现者：长度相同不做二次打分，稳定取源表顺序，重跑结果一致。
+     */
     fun pickLongest(candidates: List<PickCandidate>): PickResult {
         recorder.recordLongest()
         var bestIndex = -1
@@ -89,10 +98,10 @@ class DictpickHost {
         return last
     }
 
-    /** 当前清洗只读结果。 */
+    /** 当前清洗只读结果；结果字段全为 val，引用透出后内部帧不被外部改乱。 */
     fun state(): PickResult = last
 
-    /** 当前宿主显式状态。 */
+    /** 当前宿主显式状态；视觉层按枚举分流，不必逐条清洗标记做 when。 */
     fun stage(): PickStage = when {
         !initialized -> PickStage.Empty
         last.mark == PickMark.INVALID -> PickStage.Failed
@@ -101,7 +110,7 @@ class DictpickHost {
         else -> PickStage.Ready
     }
 
-    /** 当前累计统计只读快照。 */
+    /** 当前累计统计只读快照；键名固定，观测层与测试按名取值。 */
     fun stats(): DictpickStats = recorder.snapshot()
 
     private fun onReset(): PickResult {

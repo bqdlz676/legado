@@ -140,20 +140,14 @@ class ShelfepistyleHost {
         rawColumns = n
 
         recomputeRatio()
-        // 超载由承重比闸门判定：柱数事件只回读快照标记，不重复累计超载计数，避免同态双计。
+        // 超载由楣高/柱径承重比闸门判定：柱数事件只回读快照标记，不重复累计超载计数，避免同态双计。
         overloaded = loadRatio > OVERLOAD_GATE
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = ShelfepistyleMark.CLAMPED
-            }
-            overloaded -> {
-                degraded = true
-                stats = stats.copy(overloadedCount = stats.overloadedCount + 1)
-                lastMark = ShelfepistyleMark.OVERLOADED
-            }
-            else -> lastMark = ShelfepistyleMark.PLAIN
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = ShelfepistyleMark.CLAMPED
+        } else {
+            lastMark = ShelfepistyleMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
@@ -184,19 +178,14 @@ class ShelfepistyleHost {
         rawDiameter = mm
 
         recomputeRatio()
+        // 超载由楣高闸门收口；柱径事件只回读快照标记，不重复累计超载计数，避免同态双计。
         overloaded = loadRatio > OVERLOAD_GATE
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = ShelfepistyleMark.CLAMPED
-            }
-            overloaded -> {
-                degraded = true
-                stats = stats.copy(overloadedCount = stats.overloadedCount + 1)
-                lastMark = ShelfepistyleMark.OVERLOADED
-            }
-            else -> lastMark = ShelfepistyleMark.PLAIN
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = ShelfepistyleMark.CLAMPED
+        } else {
+            lastMark = ShelfepistyleMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

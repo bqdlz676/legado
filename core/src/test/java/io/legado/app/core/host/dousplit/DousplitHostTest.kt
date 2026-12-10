@@ -110,4 +110,22 @@ class DousplitHostTest {
         assertEquals("Ready", DousplitStats.stateOf(host.split(DousplitInput("甲乙。", 10))))
         assertEquals("Empty", DousplitStats.stateOf(host.split(DousplitInput("", 5))))
     }
+
+    // 对账 · 负上限同样判非法，非法结果段数回 0。
+    @Test
+    fun `negative limit fails and count zero`() {
+        val r = host.split(DousplitInput("甲乙", -3))
+        assertTrue(r is DousplitResult.Failed)
+        assertEquals(1, (r as DousplitResult.Failed).code)
+        assertEquals(0, host.count(r))
+    }
+
+    // 对账 · 标点切出的就绪件登记片段总数与停顿命中数。
+    @Test
+    fun `stats ready segment and comma totals`() {
+        val s = DousplitStats.of(host.split(DousplitInput("甲乙丙丁，戊己庚辛", 6)))
+        assertEquals(1, s.readyCount)
+        assertEquals(2, s.segmentTotal)
+        assertEquals(1, s.commaTotal)
+    }
 }

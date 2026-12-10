@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkscarlet
 
+import kotlin.math.min
+
 /**
  * 猩红状态机迁移器（纯 JVM，可单测）。
  * 为什么这样做：事件进、快照出，银朱 / 胶水钳制、饱和度折算与偏暗判定收口在本类，
@@ -119,15 +121,8 @@ class InkscarletHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (darkened) {
-            degraded = true
-            stats = stats.copy(darkenedCount = stats.darkenedCount + 1)
-        }
-        lastMark = when {
-            darkened -> InkscarletMark.DARKENED
-            clamped -> InkscarletMark.CLAMPED
-            else -> InkscarletMark.PLAIN
-        }
+        // 发暗由粘合剂比闸门判定；银朱事件只回读快照标记，不重复累计发暗计数，避免同态双计。
+        lastMark = if (clamped) InkscarletMark.CLAMPED else InkscarletMark.PLAIN
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
@@ -184,7 +179,7 @@ class InkscarletHost {
         val vermilionPart = vermilion / VERMILION_DIVISOR * VERMILION_WEIGHT
         val binderPart = (1f - binder) * BINDER_WEIGHT
         val raw = vermilionPart + binderPart
-        chroma = minOf(1f, raw).coerceIn(0f, CHROMA_MAX)
+        chroma = min(1f, raw).coerceIn(0f, CHROMA_MAX)
         darkened = binder > DARKEN_ABOVE
     }
 

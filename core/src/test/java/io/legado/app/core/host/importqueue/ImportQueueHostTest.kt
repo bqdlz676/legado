@@ -205,4 +205,27 @@ class ImportQueueHostTest {
         assertEquals(0, h.state.failCount)
         assertEquals("a", h.state.runningId)
     }
+
+    @Test
+    fun `mark duplicate non running is rejected`() {
+        val h = host()
+        h.dispatch(ImportQueueEvent.Enqueue(listOf(task("a", "/p/a"), task("b", "/p/b"))))
+        h.dispatch(ImportQueueEvent.Start("a"))
+        h.dispatch(ImportQueueEvent.MarkDuplicate("b"))
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(ImportMark.REJECTED, h.lastMark)
+        assertEquals("dup-not-running", h.lastHint)
+        assertEquals(0, h.state.dupCount)
+    }
+
+    @Test
+    fun `start already running stays plain with hint`() {
+        val h = host()
+        h.dispatch(ImportQueueEvent.Enqueue(listOf(task("a", "/p/a"))))
+        h.dispatch(ImportQueueEvent.Start("a"))
+        h.dispatch(ImportQueueEvent.Start("a"))
+        assertEquals(ImportMark.PLAIN, h.lastMark)
+        assertEquals("already-running", h.lastHint)
+        assertEquals("a", h.state.runningId)
+    }
 }

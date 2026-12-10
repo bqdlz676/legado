@@ -124,13 +124,10 @@ class ReadingVestiarium2Host {
         pegs = pegsClamped
         pegsSet = true
         recompute()
+        // 拥挤由长凳宽闸门决定：挂钩事件只回读快照标记，不重复累计拥挤计数，避免同态双计。
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
-        }
-        if (cluttered) {
-            degraded = true
-            stats = stats.copy(clutteredCount = stats.clutteredCount + 1)
         }
         lastMark = when {
             cluttered -> ReadingVestiarium2Mark.CLUTTERED

@@ -76,15 +76,15 @@ class ChapslideHost {
                 lastMark = SlideMark.CLAMPED
                 lastHint = "progress-below-zero"
             }
-            p > 1000 -> {
-                p = 1000
+            p > PROGRESS_MAX -> {
+                p = PROGRESS_MAX
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = SlideMark.CLAMPED
                 lastHint = "progress-above-1000"
             }
             else -> lastMark = SlideMark.PLAIN
         }
-        val moved = (canvasWidth.toLong() * p / 1000L).toInt()
+        val moved = (canvasWidth.toLong() * p / PROGRESS_MAX).toInt()
         val rawOld: Int
         val rawNew: Int
         when (direction) {
@@ -101,7 +101,7 @@ class ChapslideHost {
         }
         val oldOffset = rawOld.coerceIn(-canvasWidth, canvasWidth)
         val newOffset = rawNew.coerceIn(-canvasWidth, canvasWidth)
-        if (p == 0 || p == 1000) {
+        if (p == 0 || p == PROGRESS_MAX) {
             stats = stats.copy(edgeCount = stats.edgeCount + 1)
         }
         frame = SlideFrame(oldOffset = oldOffset, newOffset = newOffset, progress = p, configured = true)

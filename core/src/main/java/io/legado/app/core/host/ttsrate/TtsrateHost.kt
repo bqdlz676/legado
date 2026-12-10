@@ -62,7 +62,7 @@ class TtsrateHost {
         minRate: Double,
         maxRate: Double,
     ): RateState {
-        if (minDial >= maxDial || minRate >= maxRate) {
+        if (!minRate.isFinite() || !maxRate.isFinite() || minDial >= maxDial || minRate >= maxRate) {
             stats = stats.copy(invalidCount = stats.invalidCount + 1)
             lastMark = RateMark.INVALID
             lastHint = "invalid-context"

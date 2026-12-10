@@ -140,4 +140,27 @@ class GlyphfitHostTest {
         assertEquals(GlyphfitStage.Failed, h.stage)
         assertEquals(2, h.stats.eventTotal)
     }
+
+    @Test
+    fun `半角宽度向下取整与分档边界回查`() {
+        assertEquals(5, GlyphfitHost.advance(0x0061, 11))
+        assertEquals(GlyphfitClass.Full, GlyphfitHost.classify(0x9fff))
+        assertEquals(GlyphfitClass.Half, GlyphfitHost.classify(0x007a))
+        assertEquals(GlyphfitClass.Rare, GlyphfitHost.classify(0x0001))
+    }
+
+    @Test
+    fun `综合批次就绪降级空批失败分项计数回查`() {
+        val h = GlyphfitHost()
+        fit(h, 10, 10, 0x0061)
+        fit(h, 30, 20, 0x4e2d, 0x6587, 0x5b57)
+        fit(h, 20, 10)
+        fit(h, -4, 10, 0x4e2d)
+        val s = h.stats
+        assertEquals(4, s.eventTotal)
+        assertEquals(3, s.packedBatches)
+        assertEquals(1, s.degradedCount)
+        assertEquals(1, s.emptyCount)
+        assertEquals(1, s.failedCount)
+    }
 }

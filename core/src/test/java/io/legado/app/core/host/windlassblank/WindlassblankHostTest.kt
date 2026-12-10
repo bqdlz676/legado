@@ -195,4 +195,19 @@ class WindlassblankHostTest {
         assertEquals("极微", BlankCases.labelOf(BlankCases.UNDER_LIMIT))
         assertEquals("未知情形", BlankCases.labelOf(9999))
     }
+
+    // 主路径：径与深恰为下限 0.01 等号，按左闭口径归入极微兜底。
+    @Test
+    fun lowerBoundEqualFallsUnderLimit() {
+        val outcome = host.classify(0.01, 0.01, 1.0)
+        assertEquals(BlankCases.UNDER_LIMIT, outcome.caseCode)
+    }
+
+    // 边界：径 100、深 10000 恰为上限等号，不判极巨，留在正常区间。
+    @Test
+    fun upperBoundEqualStaysNormal() {
+        val outcome = host.classify(100.0, 10000.0, 1.0)
+        assertEquals(0, outcome.caseCode)
+        assertTrue(outcome.recovered)
+    }
 }

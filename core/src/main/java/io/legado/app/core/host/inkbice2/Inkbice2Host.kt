@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkbice2
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkbice2.Bice2Spec
 import io.legado.app.core.host.inkbice2.Bice2State
 import io.legado.app.core.host.inkbice2.Inkbice2Event
@@ -122,10 +124,7 @@ class Inkbice2Host {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (powdery) {
-            degraded = true
-            stats = stats.copy(powderyCount = stats.powderyCount + 1)
-        }
+        // 发粉由白比单字段决定：石绿份事件只回读快照标记，不重复累计发粉计数。
         lastMark = when {
             powdery -> Inkbice2Mark.POWDERY
             clamped -> Inkbice2Mark.CLAMPED
@@ -183,7 +182,7 @@ class Inkbice2Host {
     private fun recompute() {
         val bluePart = blue.toFloat() / BLUE_FULL * WEIGHT_BLUE
         val whitePart = (1f - white) * WEIGHT_WHITE
-        freshness = minOf(1f, bluePart + whitePart).coerceIn(0f, 1f)
+        freshness = min(1f, bluePart + whitePart).coerceIn(0f, 1f)
         powdery = white > POWDERY_ABOVE
     }
 

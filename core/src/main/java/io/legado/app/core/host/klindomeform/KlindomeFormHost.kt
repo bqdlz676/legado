@@ -58,6 +58,12 @@ private const val STRESS_SAFE: Double = 1.0
 /** 应力观察档上限：低于此值记观察，否则偏险。 */
 private const val STRESS_WATCH: Double = 3.0
 
+/** 高瘦门槛：高跨比 ≥ 此值判高瘦。 */
+private const val TALL_HEIGHT_SPAN_RATIO: Double = 1.2
+
+/** 方整下限：高跨比 ≥ 此值且低于高瘦门槛判方整。 */
+private const val SQUARE_HEIGHT_SPAN_RATIO: Double = 0.7
+
 /** 窑体几何宿主：入口收 Spec，出口回 sealed 状态。 */
 class KlindomeFormHost {
 
@@ -267,8 +273,8 @@ class KlindomeFormHost {
 
     /** 窑型分级：高跨比 1.2 以上高瘦，0.7 以下扁宽，其间方整。 */
     private fun shapeTier(heightSpan: Double): KlindomeShapeTier = when {
-        heightSpan >= 1.2 -> KlindomeShapeTier.TALL
-        heightSpan >= 0.7 -> KlindomeShapeTier.SQUARE
+        heightSpan >= TALL_HEIGHT_SPAN_RATIO -> KlindomeShapeTier.TALL
+        heightSpan >= SQUARE_HEIGHT_SPAN_RATIO -> KlindomeShapeTier.SQUARE
         else -> KlindomeShapeTier.FLAT
     }
 

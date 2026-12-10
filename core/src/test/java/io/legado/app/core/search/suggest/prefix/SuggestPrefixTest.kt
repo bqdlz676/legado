@@ -1,8 +1,6 @@
 package io.legado.app.core.search.suggest.prefix
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -35,15 +33,15 @@ class SuggestPrefixTest {
     @Test
     fun insert_duplicateIsIdempotent() {
         val tree = PrefixTree()
-        assertTrue(tree.insert("周南"))
-        assertTrue(tree.insert("周南"))
+        assertEquals(true, tree.insert("周南"))
+        assertEquals(true, tree.insert("周南"))
         assertEquals(1, tree.size)
     }
 
     @Test
     fun insert_blankRejectedAndTraced() {
         val tree = PrefixTree()
-        assertFalse(tree.insert("   "))
+        assertEquals(false, tree.insert("   "))
         assertEquals(1, tree.rejectedCount)
         assertEquals(0, tree.size)
     }
@@ -51,8 +49,8 @@ class SuggestPrefixTest {
     @Test
     fun insert_overCapacityRejectedAndTraced() {
         val tree = PrefixTree(maxNodes = 2)
-        assertTrue(tree.insert("a"))
-        assertFalse(tree.insert("b"))
+        assertEquals(true, tree.insert("a"))
+        assertEquals(false, tree.insert("b"))
         assertEquals(1, tree.rejectedCount)
         assertEquals(2, tree.nodeCount)
         assertEquals(1, tree.size)
@@ -65,7 +63,7 @@ class SuggestPrefixTest {
         tree.insert("周南")
         tree.insert("关雎")
         assertEquals(listOf("周南", "周颂"), tree.startsWith("周"))
-        assertTrue(tree.startsWith("庄").isEmpty())
+        assertEquals(0, tree.startsWith("庄").size)
     }
 
     @Test
@@ -82,8 +80,8 @@ class SuggestPrefixTest {
     @Test
     fun rank_limitZeroReturnsEmpty() {
         val hits = listOf(PrefixRank.WordHit("a", 3))
-        assertTrue(PrefixRank.rank(hits, limit = 0).isEmpty())
-        assertTrue(PrefixRank.rank(hits, limit = -2).isEmpty())
+        assertEquals(0, PrefixRank.rank(hits, limit = 0).size)
+        assertEquals(0, PrefixRank.rank(hits, limit = -2).size)
     }
 
     @Test
@@ -102,7 +100,7 @@ class SuggestPrefixTest {
     @Test
     fun fallback_fewerThanTwoReturnsAvailable() {
         assertEquals(listOf("a"), PrefixEmpty.fallback(listOf("a")))
-        assertTrue(PrefixEmpty.fallback(listOf("   ", "")).isEmpty())
+        assertEquals(0, PrefixEmpty.fallback(listOf("   ", "")).size)
     }
 
     @Test

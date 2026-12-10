@@ -12,6 +12,10 @@ package io.legado.app.core.host.reviewcard
  * - 四态 Ready / Degraded(有 invalid/capped/truncated) / Empty(未装配) / Failed（判据⑥）。
  *
  * 边界兜底：数值双向钳制；空作者回退匿名；序列永不为 null。
+ *
+ * 收口取舍：星级 / 时长双向钳到合法闭区间而不是丢弃条目，是为了保住卡片序列的完整性，
+ * 越界与截断另以标记和统计留痕，面板可据此识别「被改过」的卡片；空键 / 空正文直接拒绝装配，
+ * 避免占位空卡混进有序序列。
  */
 class ReviewcardHost {
 

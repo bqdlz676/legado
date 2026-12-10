@@ -32,7 +32,7 @@ class WinnowingStepHost {
                 note = "净度缺失（NaN），按最粗阶毛谷兜底，需返工复检；来源 $source"
             )
 
-            purityPct > 100.0 -> StepResult(
+            purityPct > StepThreshold.PURITY_MAX -> StepResult(
                 grade = StepGrade.PREMIUM,
                 purityPct = purityPct,
                 lowBound = StepGrade.PREMIUM.low,
@@ -94,14 +94,14 @@ class WinnowingStepHost {
     /** 标准区间判定：有限且落在 [0,100] 才算标准测量；区间外走兜底归属。 */
     fun isStandard(purityPct: Double): Boolean {
         return !purityPct.isNaN() && !purityPct.isInfinite() &&
-            purityPct >= 0.0 && purityPct <= 100.0
+            purityPct >= 0.0 && purityPct <= StepThreshold.PURITY_MAX
     }
 
     /** 非标准原因：按缺失、超上界、负下界三类给出键值，供筛表与日志分组。 */
     fun invalidReason(purityPct: Double): String {
         return when {
             purityPct.isNaN() -> "missing"
-            purityPct > 100.0 -> "over_100"
+            purityPct > StepThreshold.PURITY_MAX -> "over_100"
             purityPct < 0.0 -> "negative"
             else -> "standard"
         }
@@ -146,7 +146,7 @@ class WinnowingStepHost {
     fun boundaryMidpoints(): List<Pair<StepGrade, Double>> {
         return StepGrade.values().map { grade ->
             val mid = if (grade.low.isInfinite() || grade.high.isInfinite()) {
-                grade.high.coerceAtMost(100.0)
+                grade.high.coerceAtMost(StepThreshold.PURITY_MAX)
             } else {
                 (grade.low + grade.high) / 2.0
             }

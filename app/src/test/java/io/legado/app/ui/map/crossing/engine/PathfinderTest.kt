@@ -72,7 +72,7 @@ class PathfinderTest {
         val radius = ArmyType.REGULAR.visionRadiusCells
         val route = finder.flankRoute(Cell(2, 5), Cell(28, 26), ArmyType.REGULAR, listOf(enemy), radius)
         assertTrue(route.path.isNotEmpty())
-        assertTrue("视野可绕开时不应退化：${route.reason}", !route.degraded)
+        assertFalse("视野可绕开时不应退化：${route.reason}", route.degraded)
         assertFalse("严格避视野通路不含视线穿越事实", route.crossedSight)
         assertTrue(enemy !in route.path)
         route.path.forEach { cell ->
@@ -87,7 +87,7 @@ class PathfinderTest {
     fun `watchedBy 半径内通视为真、半径外为假`() {
         val finder = Pathfinder(plainMap(), "clear")
         val enemy = Cell(15, 15)
-        assertTrue(finder.watchedBy(enemy, Cell(16, 16), 4))
+        assertEquals(true, finder.watchedBy(enemy, Cell(16, 16), 4))
         assertFalse(finder.watchedBy(enemy, Cell(0, 0), 4))
     }
 

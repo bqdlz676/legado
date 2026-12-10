@@ -155,4 +155,43 @@ class FleckblankHostTest {
         assertEquals("diameter-negative", h.lastHint)
         assertEquals(FleckblankStage.Failed, h.stage)
     }
+
+    @Test
+    fun `综合批次分项计数快照键与提示带取值`() {
+        val h = host()
+        h.dispatch(FleckblankEvent.TotalZero(0, 0L))
+        h.dispatch(FleckblankEvent.AreaIllegal(-5, 0L))
+        h.dispatch(FleckblankEvent.DiameterZero(0, 0L))
+        h.dispatch(FleckblankEvent.TotalZero(-2, 0L))
+        val s = h.stats
+        assertEquals(4, s.eventTotal)
+        assertEquals(3, s.placeholderCount)
+        assertEquals(1, s.invalidCount)
+        assertEquals(1, s.clampedCount)
+        assertEquals(0, s.rejectedCount)
+        assertEquals(0, s.finishedCount)
+        val snap = s.snapshot()
+        assertEquals(7, snap.size)
+        assertTrue(snap.containsKey("eventTotal"))
+        assertTrue(snap.containsKey("placeholderCount"))
+        val area = host().areaIllegal(area = -5, nowMs = 0L)
+        assertTrue(area.prompt.contains("-5"))
+    }
+
+    @Test
+    fun `复位不清零累计统计失败后面孔保留前态`() {
+        val h = host()
+        h.totalZero(total = 0, nowMs = 0L)
+        h.totalZero(total = 0, nowMs = 0L)
+        h.dispatch(FleckblankEvent.Reset)
+        h.totalZero(total = 0, nowMs = 0L)
+        assertEquals(FleckblankStage.Empty, h.stage)
+        assertEquals(3, h.stats.placeholderCount)
+
+        val h2 = host()
+        h2.totalZero(total = 0, nowMs = 0L)
+        h2.totalZero(total = -2, nowMs = 0L)
+        assertEquals("total_zero", h2.state.kind)
+        assertEquals(1, h2.stats.invalidCount)
+    }
 }

@@ -7,7 +7,7 @@ package io.legado.app.core.host.griphandleweight
 object GriphandleWeightHost {
 
     /**
-     * 排序主入口。
+     * 排序主入口：先校验批次再归一化加权，校验收口在入口避免坏数据进入打分。
      * @param items 批次条目；@param scheme 权重方案；@param k 榜长，自动夹到 1..条目数。
      */
     fun rank(
@@ -121,11 +121,11 @@ object GriphandleWeightHost {
         return items.filter { it.safetyLoadN < GriphandleWeightLimits.WEAK_LOAD_N }.map { it.id }
     }
 
-    /** 校验：空批次先拦；再逐件查 NaN 与负值。NaN 必须先于大小比较判断，避免比较失真。 */
+    /** 校验：空批次先拦；再逐件查非有限值与负值。非有限必须先于大小比较判断，避免比较失真。 */
     private fun validate(items: List<GriphandleWeightItem>): String? {
         if (items.isEmpty()) return GriphandleWeightCodes.ERR_EMPTY
         for (item in items) {
-            if (item.safetyLoadN.isNaN() || item.laborHours.isNaN()) {
+            if (!item.safetyLoadN.isFinite() || !item.laborHours.isFinite()) {
                 return GriphandleWeightCodes.ERR_NAN
             }
             if (item.safetyLoadN < 0.0 || item.laborHours < 0.0) {

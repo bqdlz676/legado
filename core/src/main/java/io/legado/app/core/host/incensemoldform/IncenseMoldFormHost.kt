@@ -6,7 +6,10 @@ package io.legado.app.core.host.incensemoldform
  */
 class IncenseMoldFormHost {
 
-    /** 逐字段校验，返回错误码；MoldFormError.OK 表示全部通过。 */
+    /**
+     * 逐字段校验，返回错误码；MoldFormError.OK 表示全部通过。
+     * 先拦非有限值，避免 NaN 参与量程比较恒为 false 而漏放非法条目。
+     */
     fun validate(input: MoldFormInput): Int {
         // 先拦非有限值：NaN 与 ±Inf 不参与量程比较，否则比较结果恒为 false 会漏放。
         if (!input.diameterMm.isFinite() || !input.lineLengthMm.isFinite() || !input.grooveWidthMm.isFinite()) {

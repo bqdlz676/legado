@@ -75,7 +75,11 @@ class MapParchmentHost {
     private var specSet: Boolean = false
     private var degraded: Boolean = false
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /**
+     * 事件入口：每条事件先计入事件总数，再按封闭集合分发。
+     * 为什么墨龄回落、暗角/缩放钳制与低缩放藏字收口在本入口：规格校验、域值钳制与标注显隐只随本入口推进，
+     * 外部不就地改快照字段，保证同一组事件重复迁移四态结论一致，复位只清视图而累计台账不清零。
+     */
     fun dispatch(event: ParchmentEvent): ParchmentState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

@@ -15,6 +15,8 @@ data class CrepidomaResult(
 
 /**
  * 台基石阶状态机（纯 JVM，无渲染、无系统时钟、无平台类型）。
+ * 为什么这样做：台阶层数与总高的钳制、单阶过陡判定收口在本类，视觉层只发事件
+ * 不就地改快照，避免稳固度与过陡标记在壳层各算一套。
  *
  * 迁移口径：
  * - steps 钳到 [1, 9]，totalHeightMm 钳到 [80, 1600]，越界计 clamped；
@@ -72,11 +74,8 @@ class ShelfcrepidomaHost {
             recorder.recordIdempotent()
         }
         steps = clampedValue
+        // 过陡由单阶高度折算收口：阶数事件只回读快照标记，不重复累计过陡计数，避免同态双计。
         val steep = effectiveStepper() > STEEP_LIMIT
-        if (steep) {
-            recorder.recordSteep()
-            everSteep = true
-        }
         return publish(mark(repeat, steep, wasClamped), null)
     }
 

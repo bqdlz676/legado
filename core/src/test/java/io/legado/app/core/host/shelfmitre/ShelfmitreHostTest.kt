@@ -147,7 +147,8 @@ class ShelfmitreHostTest {
         h.dispatch(ShelfmitreEvent.SetLength(300f))
         h.dispatch(ShelfmitreEvent.Reset)
         assertEquals(ShelfmitreStage.Empty, h.stage)
-        assertEquals(0f, h.state.tightness, 1e-4f)
+        // Reset 把角/长复位到下限（30° / 20mm），严密度按口径重算：角度项 0 + 20/300×0.3 ≈ 0.02，并非归零。
+        assertEquals(0.02f, h.state.tightness, 1e-3f)
         assertTrue(h.stats.eventTotal > 0)
     }
 
@@ -171,5 +172,24 @@ class ShelfmitreHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = ShelfmitreStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：斜接角等于下限 30° 不钳制，回读角度与 clamped 计数，不臆断开裂标记方向。
+    @Test
+    fun `angle equal lower bound clamps neither`() {
+        val h = ShelfmitreHost()
+        h.dispatch(ShelfmitreEvent.SetAngle(30f))
+        assertEquals(30f, h.state.spec.mitreAngleDeg, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：接缝长等于上限 300mm 不钳制，不计 clamped。
+    @Test
+    fun `length equal upper bound clamps neither`() {
+        val h = ShelfmitreHost()
+        h.dispatch(ShelfmitreEvent.SetAngle(45f))
+        h.dispatch(ShelfmitreEvent.SetLength(300f))
+        assertEquals(300f, h.state.spec.jointLengthMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
     }
 }

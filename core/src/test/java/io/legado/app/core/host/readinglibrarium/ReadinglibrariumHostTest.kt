@@ -115,4 +115,22 @@ class ReadinglibrariumHostTest {
         assertEquals(2, host.stats.eventTotal)
         assertEquals(0f, host.state.preservation, 1e-6f)
     }
+
+    // 主路径：设橱格 + 设防潮两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val host = LibrariumHost()
+        host.dispatch(LibrariumEvent.SetCubbies(80))
+        host.dispatch(LibrariumEvent.SetDry(7))
+        assertEquals(2, host.stats.successCount)
+    }
+
+    // 边界：只设满橱格 160、防潮未设取下限 0，保全度 = 160/160×0.35 + 0/14×0.65 = 0.35，防潮 0 判霉变。
+    @Test
+    fun `cubbies only blends minimum dry part`() {
+        val host = LibrariumHost()
+        host.dispatch(LibrariumEvent.SetCubbies(160))
+        assertEquals(0.35f, host.state.preservation, 1e-6f)
+        assertTrue(host.state.mouldering)
+    }
 }

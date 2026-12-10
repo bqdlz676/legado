@@ -9,7 +9,6 @@ import org.htmlunit.corejs.javascript.Scriptable
 import org.htmlunit.corejs.javascript.ScriptableObject
 import org.htmlunit.corejs.javascript.TopLevel
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -31,7 +30,7 @@ class RhinoJsonInitializationTest {
             cx.initStandardObjects(TopLevel(global), false)
 
             // Observe publication directly: looking up JSON here would initialize a cold scope.
-            assertNotNull("JSON was still lazy when its parent scope was returned", global.json)
+            requireNotNull(global.json) { "JSON was still lazy when its parent scope was returned" }
             val json = requireNotNull(global.json)
             assertTrue(ScriptableObject.getProperty(json, "parse") is Function)
             assertTrue(ScriptableObject.getProperty(json, "stringify") is Function)

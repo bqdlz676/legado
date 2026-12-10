@@ -58,6 +58,10 @@ data class EngraveStepStats(
  */
 class EngraveStepStatsAggregator {
 
+    /**
+     * 批量聚合：按五阶固定顺序归并分布，已知条目参与均值与阶差计算；
+     * 非法/未定样本只进 unknown 计数，不拉低可读率与均值，保证复盘口径不被脏样本带偏。
+     */
     fun summarize(results: List<EngraveStepResult>): EngraveStepStats {
         if (results.isEmpty()) {
             return EngraveStepStats.EMPTY

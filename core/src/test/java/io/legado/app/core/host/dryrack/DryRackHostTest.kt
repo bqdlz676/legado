@@ -200,7 +200,9 @@ class DryRackHostTest {
             ),
         )
         for (entry in h.state.entries) {
-            assertEquals(1.0, entry.yieldShare + entry.sugarShare, 1e-9)
+            // 总分非零两段占比互补为一；全零总分（最差双劣）占比按主件口径归零（DryRackHost:134-135）
+            val expectedShareSum = if (entry.score > 0.0) 1.0 else 0.0
+            assertEquals(expectedShareSum, entry.yieldShare + entry.sugarShare, 1e-9)
         }
     }
 
@@ -270,5 +272,18 @@ class DryRackHostTest {
         assertEquals(0, snap["invalidBatchCount"])
         assertEquals(0, snap["emptyCount"])
         assertEquals(0, snap["schemeSwitchCount"])
+        assertEquals(
+            setOf("eventTotal", "rankedEventCount", "rankedBatchCount", "invalidBatchCount", "emptyCount", "schemeSwitchCount"),
+            snap.keys,
+        )
+    }
+
+    @Test
+    fun `平均每次排序批次与归一化零跨度`() {
+        val h = host()
+        rank(h, listOf(BatchRecord("A", 0.80, 150.0)))
+        assertEquals(1.0, h.stats.avgBatchesPerEvent(), 1e-9)
+        assertEquals(0.5, DryRackHost.normalize(0.6, 0.6, 0.6), 1e-9)
+        assertEquals(0.5, DryRackHost.normalize(0.5, 0.0, 1.0), 1e-9)
     }
 }

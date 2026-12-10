@@ -8,6 +8,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 壁纸取色主题纯计算与接线契约单测（纯 JVM，只用 org.junit；种子色由入参带入）。
+ *
+ * 覆盖：日/夜共 8 个颜色偏好键映射、种子色生成的明暗色调区间；主题切换重建 Activity、
+ * 偏好同步监听接线；断言以色值数组、色调区间与源码包含为准。
+ */
 @Suppress("RestrictedApi")
 class WallpaperThemeTest {
 

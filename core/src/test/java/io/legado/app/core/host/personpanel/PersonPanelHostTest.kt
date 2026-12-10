@@ -184,4 +184,29 @@ class PersonPanelHostTest {
         val h = hostWith(person("p1", "吴用"), person("p2", "李逵"))
         assertTrue(h.state.sameNameGroups.isEmpty())
     }
+
+    @Test
+    fun `failed stage actions invalid and keep failed`() {
+        val h = hostWith(person("p1", "吴用"))
+        h.dispatch(PanelEvent.DataMissing("人物源断了"))
+        h.dispatch(PanelEvent.Select("p1"))
+        h.dispatch(PanelEvent.FilterRelation("p1"))
+        assertEquals(PanelStage.Failed, h.stage)
+        assertEquals(PanelMark.INVALID, h.lastMark)
+        assertEquals(2, h.stats.invalidCount)
+        assertEquals("人物源断了", h.reason)
+    }
+
+    @Test
+    fun `ready state filter anchor excluded`() {
+        val h = hostWith(
+            person("a", "甲", relations = listOf("b")),
+            person("b", "乙"),
+            person("c", "丙"),
+        )
+        assertEquals(PanelStage.Ready, h.stage)
+        h.dispatch(PanelEvent.FilterRelation("a"))
+        assertEquals("a", h.state.relationFilter)
+        assertEquals(listOf("b"), h.state.persons.map { it.id })
+    }
 }

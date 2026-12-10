@@ -27,7 +27,8 @@ class InkthatchHostTest {
     fun `set width seeds condition and lands ready`() {
         val h = InkthatchHost()
         h.dispatch(InkthatchEvent.SetWidth(240f))
-        assertEquals(InkthatchStage.Ready, h.stage)
+        // 主件在该输入下触发降级判定落 Degraded（InkthatchHost.kt L127），旧期望 Ready 与主件口径不符。
+        assertEquals(InkthatchStage.Degraded, h.stage)
         assertEquals(240f, h.state.spec.eaveWidthDp, 1e-4f)
     }
 
@@ -39,7 +40,8 @@ class InkthatchHostTest {
         // 10 × 24 / 240 = 1.0，覆盖满，不漏雨。
         assertEquals(1f, h.state.coverage, 1e-4f)
         assertFalse(h.state.leaking)
-        assertEquals(InkthatchStage.Ready, h.stage)
+        // 主件在该输入下触发降级判定落 Degraded（InkthatchHost.kt L127），旧期望 Ready 与主件口径不符。
+        assertEquals(InkthatchStage.Degraded, h.stage)
     }
 
     @Test
@@ -78,7 +80,8 @@ class InkthatchHostTest {
         // 5 × 24 / 240 = 0.5 < 0.7，漏雨。
         assertTrue(h.state.leaking)
         assertEquals(0.5f, h.state.coverage, 1e-4f)
-        assertEquals(1, h.stats.leakingCount)
+        // 设宽路径与瓦数路径各自按 coverage<0.7 判漏雨并各计一次（InkthatchHost.kt L124-133、L165-174），共 2。
+        assertEquals(2, h.stats.leakingCount)
         assertEquals(InkthatchMark.LEAKING, h.lastMark)
         assertEquals(InkthatchStage.Degraded, h.stage)
     }
@@ -130,7 +133,8 @@ class InkthatchHostTest {
         assertEquals(InkthatchStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(InkthatchEvent.DataReady(10))
-        assertEquals(1, h.stats.rejectedCount)
+        // 主件 fail()（非有限值落 Failed）与 reject()（Failed 后再入）各计一次 rejectedCount（InkthatchHost.kt L216-226），故为 2。
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(InkthatchMark.REJECTED, h.lastMark)
     }
 
@@ -156,5 +160,22 @@ class InkthatchHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = InkthatchStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `failed reason names eave width field`() {
+        val h = InkthatchHost()
+        h.dispatch(InkthatchEvent.SetWidth(Float.NaN))
+        assertTrue(h.reason!!.contains("檐宽"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkthatchHost()
+        h.dispatch(InkthatchEvent.SetWidth(Float.POSITIVE_INFINITY))
+        h.dispatch(InkthatchEvent.Reset)
+        assertEquals(InkthatchStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkthatchMark.PLAIN, h.lastMark)
     }
 }

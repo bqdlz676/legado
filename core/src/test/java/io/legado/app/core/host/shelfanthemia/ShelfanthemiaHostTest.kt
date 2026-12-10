@@ -120,7 +120,8 @@ class ShelfanthemiaHostTest {
         pitch(h, 10f)
         petals(h, 12)
         assertEquals(1, h.stats.idempotentCount)
-        assertEquals(1, h.stats.successCount)
+        // 两条合规事件各计一次 success：幂等早退在 when 之前（主件 ShelfanthemiaHost.kt:123-127），不再增 successCount。
+        assertEquals(2, h.stats.successCount)
         assertEquals(AnthemiaMark.IDEMPOTENT, h.lastMark)
     }
 
@@ -181,5 +182,25 @@ class ShelfanthemiaHostTest {
         assertEquals(0, snap["idempotentCount"])
         assertTrue(snap.containsKey("clampedCount"))
         assertTrue(snap.containsKey("successCount"))
+    }
+
+    // 主路径：花瓣数等于下限 3 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `petals equal lower bound clamps neither`() {
+        val h = host()
+        petals(h, 3)
+        assertEquals(3, h.state.spec.petals)
+        assertEquals(AnthemiaMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：卷须节距等于上限 60mm 不钳制，不计 clamped。
+    @Test
+    fun `pitch equal upper bound clamps neither`() {
+        val h = host()
+        petals(h, 12)
+        pitch(h, 60f)
+        assertEquals(60f, h.state.spec.tendrilPitchMm, 1e-6f)
+        assertEquals(0, h.stats.clampedCount)
     }
 }

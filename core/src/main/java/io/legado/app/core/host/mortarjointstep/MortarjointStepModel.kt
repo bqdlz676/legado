@@ -34,19 +34,19 @@ enum class MortarjointStepStage(
     val maxDepthMm: Double
 ) {
     /** 粗凿：起底开坯，0.0（含）到 2.0（不含）。 */
-    ROUGH_CHISEL("粗凿", 0.0, 2.0),
+    ROUGH_CHISEL("粗凿", 0.0, STEP_BOUNDARY_ONE_MM),
 
     /** 细凿：走形修面，2.0（含）到 4.0（不含）。 */
-    FINE_CHISEL("细凿", 2.0, 4.0),
+    FINE_CHISEL("细凿", STEP_BOUNDARY_ONE_MM, STEP_BOUNDARY_TWO_MM),
 
     /** 镂空：剔地穿空，4.0（含）到 6.0（不含）。 */
-    HOLLOW("镂空", 4.0, 6.0),
+    HOLLOW("镂空", STEP_BOUNDARY_TWO_MM, STEP_BOUNDARY_THREE_MM),
 
     /** 磨光：找平收光，6.0（含）到 8.0（不含）。 */
-    POLISH("磨光", 6.0, 8.0),
+    POLISH("磨光", STEP_BOUNDARY_THREE_MM, STEP_BOUNDARY_FOUR_MM),
 
     /** 上色：敷彩罩染，8.0（含）及以上。 */
-    COLOR("上色", 8.0, Double.POSITIVE_INFINITY);
+    COLOR("上色", STEP_BOUNDARY_FOUR_MM, Double.POSITIVE_INFINITY);
 
     /** 本阶是否为最末阶；最末阶没有下一阶。 */
     fun isLast(): Boolean = this == COLOR

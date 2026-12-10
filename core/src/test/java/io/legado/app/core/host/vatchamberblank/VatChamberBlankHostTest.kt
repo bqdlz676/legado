@@ -201,4 +201,38 @@ class VatChamberBlankHostTest {
         assertEquals(2, summaries[0].count)
         assertEquals(1.0, summaries[0].degradedShare, 1e-9)
     }
+
+    @Test
+    fun normalizeAllIsolatesEachEntryFromBatch() {
+        val results = host.normalizeAll(
+            listOf(
+                BlankInput(BlankKind.OVER_MAX, 1.0e9, 1.0e9, 9.0, 99999L),
+                BlankInput(BlankKind.UNDER_MIN, -5.0, -3.0, -0.2, -8L)
+            )
+        )
+        assertEquals(2, results.size)
+        assertTrue(results.all { it.report.fieldCount == 4 })
+    }
+
+    @Test
+    fun statsApplyAccumulatesFullBoundsCount() {
+        val first = host.triage(BlankInput(BlankKind.ZERO_FEED, 10.0, 5.0, 0.1, 1L))
+        val second = host.triage(BlankInput(BlankKind.NEGATIVE_RATIO, 10.0, 5.0, -0.2, 1L))
+        val stats = VatChamberBlankStats.Empty.apply(first).apply(second)
+        assertEquals(2, stats.fullBoundsCount)
+        assertEquals(2, stats.processedCount)
+    }
+
+    @Test
+    fun kindSummariesEmptyReturnsEmpty() {
+        assertTrue(host.kindSummaries(emptyList()).isEmpty())
+    }
+
+    @Test
+    fun defaultInputForEveryKindTriageInBounds() {
+        for (kind in BlankKind.values()) {
+            val result = host.triage(host.defaultInput(kind))
+            assertTrue(host.isWithinBounds(result))
+        }
+    }
 }

@@ -1,6 +1,7 @@
 package io.legado.app.core.host.craneform
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.abs
@@ -162,5 +163,59 @@ class CraneFormHostTest {
         val report = host.analyze(listOf(sample(0.0, 0.0, 5000.0, 0.0)))
         assertEquals(FormCode.OK, report.errorCode)
         assertTrue(report.span <= FormBound.MAX_SPAN)
+    }
+
+    @Test
+    fun filterValidMeansSeriesExtentSpread() {
+        val ok = sample(-5.0, 0.0, 5.0, 0.0)
+        val bad = sample(Double.NaN, 0.0, 1.0, 0.0)
+        assertEquals(1, host.filterValid(listOf(ok, bad)).size)
+        assertEquals(10.0, host.meanSpan(listOf(ok)), 1e-6)
+        assertEquals(1.0, host.meanSymmetry(listOf(ok)), 1e-6)
+        assertEquals(1, host.spanSeries(listOf(ok)).size)
+        assertEquals(1, host.tiltSeries(listOf(ok)).size)
+        assertEquals(1, host.symmetrySeries(listOf(ok)).size)
+        val extent = host.spanExtent(listOf(ok))
+        assertEquals(10.0, extent.first, 1e-6)
+        assertEquals(10.0, extent.second, 1e-6)
+        assertEquals(0.0, host.tiltSpread(listOf(ok)), 1e-6)
+    }
+
+    @Test
+    fun diagnoseIssuesDescribeMessageWithinBounds() {
+        assertTrue(host.diagnose(emptyList()).contains(FormMessage.EMPTY))
+        assertTrue(host.diagnose(listOf(sample(Double.NaN, 0.0, 1.0, 0.0))).isNotEmpty())
+        val ok = host.analyze(listOf(sample(-5.0, 0.0, 5.0, 0.0)))
+        assertTrue(host.describe(ok).contains("展幅"))
+        assertTrue(host.describe(host.analyze(emptyList())).contains("采样为空"))
+        assertTrue(host.isWithinBounds(ok))
+        assertFalse(host.isWithinBounds(host.analyze(listOf(sample(0.0, 0.0, 15000.0, 0.0)))))
+    }
+
+    @Test
+    fun statsMeansSpreadStableReviewCodeSpreadQueueConverged() {
+        val high = host.analyze(listOf(sample(-5.0, 0.0, 5.0, 0.0)))
+        val low = host.analyze(listOf(sample(-1.0, 0.0, 9.0, 0.0)))
+        val stats = CraneFormStats().summarize(listOf(high, low))
+        assertEquals(10.0, stats.meanSpan, 1e-6)
+        assertEquals(0.6, stats.meanSymmetry, 1e-6)
+        assertEquals(0.8, stats.symmetrySpread, 1e-6)
+        assertFalse(CraneFormStats().isStable(stats))
+        assertTrue(CraneFormStats().needsReview(stats))
+        assertEquals(2, CraneFormStats().countByCode(listOf(high, low))[FormCode.OK])
+        assertEquals(0.0, CraneFormStats().spanSpread(listOf(high, low)), 1e-6)
+        assertEquals(1, CraneFormStats().reviewQueue(listOf(high, low)).size)
+        assertFalse(CraneFormStats().isConverged(stats, listOf(high, low)))
+    }
+
+    @Test
+    fun mergeStatsWeightedByValidCount() {
+        val high = host.analyze(listOf(sample(-5.0, 0.0, 5.0, 0.0)))
+        val low = host.analyze(listOf(sample(-1.0, 0.0, 9.0, 0.0)))
+        val a = CraneFormStats().summarize(listOf(high))
+        val b = CraneFormStats().summarize(listOf(low))
+        val merged = CraneFormStats().merge(a, b)
+        assertEquals(2, merged.validCount)
+        assertEquals(0.6, merged.meanSymmetry, 1e-6)
     }
 }

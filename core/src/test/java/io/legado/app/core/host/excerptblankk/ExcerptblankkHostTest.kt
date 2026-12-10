@@ -103,11 +103,12 @@ class ExcerptblankkHostTest {
         h.report("", 100, 3L)
         h.report("  ", 100, 4L)
         val snap = h.stats().snapshot()
-        assertEquals(4, snap["events"])
-        assertEquals(1, snap["ready"])
-        assertEquals(1, snap["degraded"])
-        assertEquals(2, snap["empty"])
-        assertEquals(1, snap["oversized"])
+        // snapshot 返回 Map<String, Long>（ExcerptblankkStats:27），字面量用 Long
+        assertEquals(4L, snap["events"])
+        assertEquals(1L, snap["ready"])
+        assertEquals(1L, snap["degraded"])
+        assertEquals(2L, snap["empty"])
+        assertEquals(1L, snap["oversized"])
     }
 
     @Test
@@ -124,5 +125,25 @@ class ExcerptblankkHostTest {
         val h = host()
         val r = h.report("", 100, 100L)
         assertEquals("excerpt.blank.fix.write", r.fixKey)
+    }
+
+    // 对账 · 复位只回空闲面孔，事件总数与放行计数保留。
+    @Test
+    fun `reset keeps accumulated stats`() {
+        val h = host()
+        h.report("青山横北郭", 100, 1L)
+        h.accept(BlankEvent.Reset)
+        val snap = h.stats().snapshot()
+        // snapshot 返回 Map<String, Long>（ExcerptblankkStats:27），字面量用 Long
+        assertEquals(1L, snap["events"])
+        assertEquals(1L, snap["ready"])
+    }
+
+    // 对账 · 回执时刻原样留痕，不取系统钟。
+    @Test
+    fun `now ms carried in snapshot state`() {
+        val h = host()
+        h.report("青山横北郭", 100, 100L)
+        assertEquals(100L, h.state().nowMs)
     }
 }

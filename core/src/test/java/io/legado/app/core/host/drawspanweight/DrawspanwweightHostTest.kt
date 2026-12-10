@@ -134,4 +134,27 @@ class DrawspanweightHostTest {
         assertEquals(BALANCED_TENSION, wt, 1e-9)
         assertEquals(BALANCED_WEAR, ww, 1e-9)
     }
+
+    @Test
+    fun `综合分直算与方案定名具体值`() {
+        assertEquals(0.85, host.scoreOf(0.9, 0.2, SCHEME_BALANCED), 1e-9)
+        assertEquals("均衡", host.schemeName("unknown"))
+    }
+
+    @Test
+    fun `校验码与量程边界`() {
+        assertEquals(WEIGHT_ERR_NUMERIC, host.validate(Double.NaN, 0.2))
+        assertEquals(WEIGHT_ERR_RANGE, host.validate(0.9, -0.1))
+        assertTrue(host.inRange(0.5, 0.5))
+        assertTrue(!host.inRange(1.5, 0.2))
+    }
+
+    @Test
+    fun `废品率与榜首条目具体值`() {
+        val items = sampleItems() + WeightItem("Z", 2.0, 0.2, 60.0, 80.0)
+        val entries = items.map { host.entry(it, SCHEME_BALANCED, 0) }
+        val collector = DrawspanweightStatsCollector()
+        assertEquals(0.25, collector.rejectRate(entries), 1e-9)
+        assertEquals("A", collector.topEntry(entries)!!.id)
+    }
 }

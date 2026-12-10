@@ -151,4 +151,39 @@ class BamboodigitweightHostTest {
         assertTrue(top.spanContrib >= 0.0)
         assertEquals(top.score, top.rodContrib + top.spanContrib, 1e-9)
     }
+
+    // 手算：候选非法判定为有限性失败或 `<0.0`；等于 0.0 不越界。
+    // 单条 rodUse=0.0、span=0.0 极差为零，归一化取中性 0.5，方案合法应返回 OK。
+    @Test
+    fun `用筹摆幅恰好等于零下界仍判成功`() {
+        val r = host.rank(
+            listOf(PlanCandidate("zero", 0.0, 0.0)),
+            WeightSchemes.KEY_BALANCED,
+            topK = 1
+        )
+        assertTrue(r.ok)
+        assertEquals(WeightCode.OK, r.code)
+        assertEquals(0.5, r.plans.first().score, 1e-9)
+    }
+
+    // 手算：紧邻下界外第一值 -0.1 < 0.0 落 BAD_CANDIDATE；+∞ 非有限，先被
+    // isFinite 拦下，不被静默夹紧，同落 BAD_CANDIDATE。
+    @Test
+    fun `紧邻零下界外第一值与正无穷均判候选非法`() {
+        val neg = host.rank(
+            listOf(PlanCandidate("neg", -0.1, 3.0)),
+            WeightSchemes.KEY_BALANCED,
+            topK = 1
+        )
+        assertFalse(neg.ok)
+        assertEquals(WeightCode.BAD_CANDIDATE, neg.code)
+
+        val inf = host.rank(
+            listOf(PlanCandidate("inf", Double.POSITIVE_INFINITY, 3.0)),
+            WeightSchemes.KEY_BALANCED,
+            topK = 1
+        )
+        assertFalse(inf.ok)
+        assertEquals(WeightCode.BAD_CANDIDATE, inf.code)
+    }
 }

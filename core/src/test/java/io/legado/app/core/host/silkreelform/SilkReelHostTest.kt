@@ -138,4 +138,20 @@ class SilkReelHostTest {
         val invalid = SilkReelHost.calculate(model(circumference = 0.0))
         assertEquals(0, SilkReelHost.fullTurnPreview(invalid))
     }
+
+    // 主路径：周长 0.1 为工程下界等号合法，百茧三成丝长回读四万五千米。
+    @Test
+    fun `周长零点一下限等号合法出单`() {
+        val stats = SilkReelHost.calculate(model(circumference = 0.1))
+        assertEquals(SilkReelStats.OK, stats.errorCode)
+        assertEquals(45000.0, stats.usableLength, 1e-6)
+    }
+
+    // 边界：茧层率 1.0 为上限等号合法，单茧丝长回读一千五百米。
+    @Test
+    fun `层率一上限等号合法出单`() {
+        val stats = SilkReelHost.calculate(model(count = 1, rate = 1.0))
+        assertEquals(SilkReelStats.OK, stats.errorCode)
+        assertEquals(1500.0, stats.usableLength, 1e-6)
+    }
 }

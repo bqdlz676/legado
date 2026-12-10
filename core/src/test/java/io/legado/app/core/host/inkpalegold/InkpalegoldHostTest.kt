@@ -197,4 +197,29 @@ class InkpalegoldHostTest {
         assertEquals(1, h.stats.clampedCount)
         assertEquals(1, h.stats.greyedCount)
     }
+
+    @Test
+    fun `failed reason names gold field`() {
+        val h = InkpalegoldHost()
+        h.dispatch(InkpalegoldEvent.SetGold(Float.NaN))
+        assertTrue(h.reason!!.contains("gold"))
+    }
+
+    @Test
+    fun `failed reason names glue field`() {
+        val h = InkpalegoldHost()
+        h.dispatch(InkpalegoldEvent.SetGold(0.5f))
+        h.dispatch(InkpalegoldEvent.SetGlue(Float.NaN))
+        assertTrue(h.reason!!.contains("glue"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkpalegoldHost()
+        h.dispatch(InkpalegoldEvent.SetGold(Float.POSITIVE_INFINITY))
+        h.dispatch(InkpalegoldEvent.Reset)
+        assertEquals(InkpalegoldStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkpalegoldMark.PLAIN, h.lastMark)
+    }
 }

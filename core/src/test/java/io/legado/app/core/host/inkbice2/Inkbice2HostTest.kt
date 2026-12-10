@@ -60,6 +60,15 @@ class Inkbice2HostTest {
     }
 
     @Test
+    fun `blue event after powdery does not double count`() {
+        val h = Inkbice2Host()
+        h.dispatch(Inkbice2Event.SetBlue(5))
+        h.dispatch(Inkbice2Event.SetWhite(0.8f))
+        h.dispatch(Inkbice2Event.SetBlue(3))
+        assertEquals(1, h.stats.powderyCount)
+    }
+
+    @Test
     fun `white seventy five stays not powdery`() {
         val h = Inkbice2Host()
         h.dispatch(Inkbice2Event.SetBlue(5))
@@ -186,5 +195,24 @@ class Inkbice2HostTest {
         assertEquals(1, snap["clampedCount"])
         val emptySnap = Inkbice2Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `failed reason names white field`() {
+        val h = Inkbice2Host()
+        h.dispatch(Inkbice2Event.SetBlue(5))
+        h.dispatch(Inkbice2Event.SetWhite(Float.NaN))
+        assertTrue(h.reason!!.contains("白比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = Inkbice2Host()
+        h.dispatch(Inkbice2Event.SetBlue(5))
+        h.dispatch(Inkbice2Event.SetWhite(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkbice2Event.Reset)
+        assertEquals(Inkbice2Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(Inkbice2Mark.PLAIN, h.lastMark)
     }
 }

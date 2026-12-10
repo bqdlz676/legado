@@ -1,6 +1,7 @@
 package io.legado.app.core.host.beacontowerform
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -139,5 +140,106 @@ class BeacontowerFormHostTest {
         assertEquals(0, summary.total)
         assertEquals(0.0, summary.meanViewKm, 1e-9)
         assertEquals(0.0, BeaconFormStats.successRate(emptyList()), 1e-9)
+    }
+
+    @Test
+    fun `detail 分解因子与视距等级落值`() {
+        val detail = BeaconFormHost.detail(input(10.0, 20.0, 0.8))
+        assertEquals(BeaconFormCode.OK, detail.result.status)
+        assertTrue(detail.breakdown.geometricKm > 0.0)
+        assertTrue(detail.breakdown.weatherFactor > 0.0)
+        assertEquals("远烽", detail.grade)
+    }
+
+    @Test
+    fun `validate 合法通过越界列问题`() {
+        assertTrue(BeaconFormHost.validate(input(10.0, 10.0, 0.8)).valid)
+        val bad = BeaconFormHost.validate(input(-1.0, 10.0, 0.8))
+        assertFalse(bad.valid)
+        assertEquals(1, bad.issues.size)
+    }
+
+    @Test
+    fun `fuelSalvageTimes 向下取整非正归零`() {
+        assertEquals(4, BeaconFormHost.fuelSalvageTimes(20.0))
+        assertEquals(0, BeaconFormHost.fuelSalvageTimes(0.0))
+        assertEquals(0, BeaconFormHost.fuelSalvageTimes(-2.0))
+    }
+
+    @Test
+    fun `台高规格判定与夜色加成`() {
+        assertTrue(BeaconFormHost.isQualifiedHeight(10.0))
+        assertFalse(BeaconFormHost.isQualifiedHeight(0.5))
+        assertFalse(BeaconFormHost.isQualifiedHeight(Double.NaN))
+        val view = BeaconFormHost.viewDistance(10.0, 1.0)
+        assertEquals(view * 1.15, BeaconFormHost.nightBonus(view), 1e-9)
+    }
+
+    @Test
+    fun `gradeOf 三档落档边界`() {
+        assertEquals(ViewGrade.FAR, BeaconFormHost.gradeOf(10.0))
+        assertEquals(ViewGrade.MID, BeaconFormHost.gradeOf(5.0))
+        assertEquals(ViewGrade.NEAR, BeaconFormHost.gradeOf(2.0))
+    }
+
+    @Test
+    fun `plumeVolume 锥积零燃料归零`() {
+        val result = BeaconFormHost.evaluate(input(10.0, 20.0, 0.8))
+        val volume = BeaconFormHost.plumeVolume(20.0, result.plumeHeightM)
+        assertEquals(20.0 * result.plumeHeightM / 3.0, volume, 1e-9)
+        assertEquals(0.0, BeaconFormHost.plumeVolume(0.0, 10.0), 1e-9)
+    }
+
+    @Test
+    fun `汇总均值中位数跨度档位与失败率`() {
+        val results = listOf(
+            BeaconFormHost.evaluate(input(10.0, 10.0, 0.8)),
+            BeaconFormHost.evaluate(input(10.0, 10.0, 0.8)),
+            BeaconFormHost.evaluate(input(-1.0, 10.0, 0.8)),
+        )
+        val summary = BeaconFormStats.summarize(results)
+        assertEquals(2, summary.success)
+        assertEquals(BeaconFormStats.averageView(results), summary.meanViewKm, 1e-9)
+        assertEquals(BeaconFormStats.longestView(results), summary.longestViewKm, 1e-9)
+        assertEquals(BeaconFormStats.totalBurn(results), summary.totalBurnMinutes, 1e-9)
+        assertEquals(BeaconFormStats.averagePlume(results), summary.meanPlumeM, 1e-9)
+        assertEquals(BeaconFormStats.medianView(results), summary.meanViewKm, 1e-9)
+        // 契约补码线虚构成员：longestView 是 BeaconFormStats 计算器方法（接 results 参数），并非 Summary 成员；已把接收方从 summary 改回 Stats，未新增主源成员。
+        assertEquals(BeaconFormStats.shortestView(results), BeaconFormStats.longestView(results), 1e-9)
+        assertEquals(0.0, BeaconFormStats.viewSpread(results), 1e-9)
+        assertEquals(1.0 / 3.0, BeaconFormStats.errorRate(results), 1e-9)
+        assertEquals(1, BeaconFormStats.countByCode(results, BeaconFormCode.BAD_HEIGHT))
+        val grades = BeaconFormStats.viewGradeCounts(results)
+        assertEquals(1, grades.size)
+        assertEquals(BeaconFormStats.meanBurn(results), summary.totalBurnMinutes / 2, 1e-9)
+    }
+
+    @Test
+    fun `weather boundary zero and one pass`() {
+        assertEquals(BeaconFormCode.OK, BeaconFormHost.evaluate(input(10.0, 10.0, 0.0)).status)
+        assertEquals(BeaconFormCode.OK, BeaconFormHost.evaluate(input(10.0, 10.0, 1.0)).status)
+    }
+
+    @Test
+    fun `grade boundaries three thresholds`() {
+        assertEquals(ViewGrade.MID, BeaconFormHost.gradeOf(3.0))
+        assertEquals(ViewGrade.FAR, BeaconFormHost.gradeOf(8.0))
+        assertEquals(ViewGrade.EXTREME, BeaconFormHost.gradeOf(15.0))
+    }
+
+    @Test
+    fun `plume drift capped at thirty meters`() {
+        assertTrue(BeaconFormHost.plumeDrift(1_000_000.0, 0.0) <= 30.0)
+    }
+
+    @Test
+    fun `stats failure reasons max plume and dominant grade`() {
+        val results = listOf(
+            BeaconFormHost.evaluate(input(10.0, 10.0, 0.8)),
+            BeaconFormHost.evaluate(input(-1.0, 10.0, 0.8)),
+        )
+        assertTrue(BeaconFormStats.failureReasons(results).isNotEmpty())
+        assertTrue(BeaconFormStats.maxPlume(results) > 0.0)
+        assertTrue(BeaconFormStats.dominantGrade(results).isNotBlank())
     }
 }

@@ -162,7 +162,8 @@ class FloatsinkWeightHost {
     fun fullIds(state: WeightState.Ready): List<String> =
         state.ranked.map { it.id }
 
-    /** 两条目名次差：按综合分比较，返回正负一比较结果。 */
+    /** 两条目名次差：按综合分比较，返回正负一比较结果。
+     *  供破平与名次对照直接复用 compareTo 口径，避免外部再手算分数差。 */
     fun rankGap(left: WeightEntry, right: WeightEntry): Int =
         left.score.compareTo(right.score)
 

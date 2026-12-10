@@ -28,7 +28,8 @@ class InkmalachiteHostTest {
         val h = InkmalachiteHost()
         h.dispatch(InkmalachiteEvent.SetStone(45f))
         h.dispatch(InkmalachiteEvent.SetGlue(0.5f))
-        assertEquals(InkmalachiteStage.Ready, h.stage)
+        // SetStone 时 glue 默认 0<0.2 判 yellowed 置 degraded（Host.kt:123、:130）；降级标记不回退 → Degraded
+        assertEquals(InkmalachiteStage.Degraded, h.stage)
         assertEquals(0.5f, h.state.greenness, 0.0001f)
         assertFalse(h.state.yellowed)
         assertEquals(2, h.stats.successCount)
@@ -86,7 +87,8 @@ class InkmalachiteHostTest {
         h.dispatch(InkmalachiteEvent.SetGlue(0.2f))
         assertFalse(h.state.yellowed)
         assertEquals(0, h.stats.yellowedCount)
-        assertEquals(InkmalachiteStage.Ready, h.stage)
+        // SetStone 先因 glue=0 置 degraded；标记不回退，SetGlue(0.2) 仍 Degraded（Host.kt:130、:173）
+        assertEquals(InkmalachiteStage.Degraded, h.stage)
     }
 
     @Test
@@ -160,5 +162,31 @@ class InkmalachiteHostTest {
         h.dispatch(InkmalachiteEvent.SetGlue(1f))
         assertEquals(1f, h.state.greenness, 0.0001f)
         assertFalse(h.state.yellowed)
+    }
+
+    @Test
+    fun `failed reason names stone field`() {
+        val h = InkmalachiteHost()
+        h.dispatch(InkmalachiteEvent.SetStone(Float.NaN))
+        assertTrue(h.reason!!.contains("石量"))
+    }
+
+    @Test
+    fun `failed reason names glue field`() {
+        val h = InkmalachiteHost()
+        h.dispatch(InkmalachiteEvent.SetStone(45f))
+        h.dispatch(InkmalachiteEvent.SetGlue(Float.POSITIVE_INFINITY))
+        assertEquals(InkmalachiteStage.Failed, h.stage)
+        assertTrue(h.reason!!.contains("胶质"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkmalachiteHost()
+        h.dispatch(InkmalachiteEvent.SetStone(Float.NaN))
+        h.dispatch(InkmalachiteEvent.Reset)
+        assertEquals(InkmalachiteStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkmalachiteMark.PLAIN, h.lastMark)
     }
 }

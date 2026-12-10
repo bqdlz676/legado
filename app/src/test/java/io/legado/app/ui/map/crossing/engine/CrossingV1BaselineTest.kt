@@ -190,7 +190,7 @@ class CrossingV1BaselineTest {
         )
         assertEquals(2.0, outcome.attackerLoss, 1e-9)
         assertEquals(2.0, outcome.defenderLoss, 1e-9)
-        assertTrue(outcome.attackerWon)
+        assertEquals(true, outcome.attackerWon)
         assertFalse(outcome.defenderRetreated)
     }
 
@@ -206,7 +206,7 @@ class CrossingV1BaselineTest {
         )
         assertEquals(4.0 * 100.0 / 300.0, outcome.attackerLoss, 1e-9)
         assertEquals(4.0 * 200.0 / 300.0, outcome.defenderLoss, 1e-9)
-        assertTrue(outcome.attackerWon)
+        assertEquals(true, outcome.attackerWon)
     }
 
     @Test
@@ -223,7 +223,7 @@ class CrossingV1BaselineTest {
         assertEquals(4.0 * 150.0 / 250.0, outcome.attackerLoss, 1e-9)
         assertEquals(4.0 * 100.0 / 250.0, outcome.defenderLoss, 1e-9)
         assertFalse(outcome.attackerWon)
-        assertTrue(outcome.defenderRetreated)
+        assertEquals(true, outcome.defenderRetreated)
     }
 
     // ── 维度 3：确定性推演场景（HOLD 平场三回合）────────────────
@@ -315,7 +315,7 @@ class CrossingV1BaselineTest {
 
         val fired = matches.map { it.index }.toSet()
         val again = TriggerEngine.evaluate(events, army, turn = 1, fired = fired, focus, gridN)
-        assertTrue("维度=一次性语义：已点燃事件不得重复命中", again.isEmpty())
+        assertEquals("维度=一次性语义：已点燃事件不得重复命中", emptyList<TriggerEngine.Match>(), again)
     }
 
     @Test

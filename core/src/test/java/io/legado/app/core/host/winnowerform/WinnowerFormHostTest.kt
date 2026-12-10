@@ -105,6 +105,27 @@ class WinnowerFormHostTest {
         assertEquals(0.0, r.tossAmplitude, 1e-9)
     }
 
+    // 手算：区间判定 `<MIN || >MAX`，端点含边界；紧邻界外 9.9/4.9/1.9 归三项下限码，
+    // 120.1/60.1/30.1 归三项上限码，错误码按参数位分开。
+    @Test
+    fun `紧邻边界第一值三参分别越界`() {
+        assertEquals(FORM_ERR_MOUTH, host.analyze(9.9, 20.0, 10.0).code)
+        assertEquals(FORM_ERR_DEPTH, host.analyze(30.0, 4.9, 10.0).code)
+        assertEquals(FORM_ERR_HEIGHT, host.analyze(30.0, 20.0, 1.9).code)
+        assertEquals(FORM_ERR_MOUTH, host.analyze(120.1, 20.0, 10.0).code)
+        assertEquals(FORM_ERR_DEPTH, host.analyze(30.0, 60.1, 10.0).code)
+        assertEquals(FORM_ERR_HEIGHT, host.analyze(30.0, 20.0, 30.1).code)
+    }
+
+    // 手算：档位 `<2.0` 小箕、`<8.0` 中箕、其余大箕；2.0 与 8.0 含边界归上一档。
+    @Test
+    fun `档位界二与八归属`() {
+        assertEquals(SizeBand.SMALL, host.bandOf(1.99))
+        assertEquals(SizeBand.MID, host.bandOf(2.0))
+        assertEquals(SizeBand.MID, host.bandOf(7.99))
+        assertEquals(SizeBand.LARGE, host.bandOf(8.0))
+    }
+
     @Test
     fun `批次汇总区分合格与非法`() {
         val results = listOf(

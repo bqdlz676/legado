@@ -72,6 +72,18 @@ class InkindigoHostTest {
     }
 
     @Test
+    fun `re-issuing ferment after greyish does not double count`() {
+        val h = InkindigoHost()
+        h.dispatch(InkindigoEvent.SetFerment(0.5f))
+        h.dispatch(InkindigoEvent.SetLime(0.9f))
+        assertEquals(1, h.stats.greyishCount)
+        // 同态再发发酵度：发灰仍成立，发酵度事件只回读，计数不再增加。
+        h.dispatch(InkindigoEvent.SetFerment(0.6f))
+        assertTrue(h.state.greyish)
+        assertEquals(1, h.stats.greyishCount)
+    }
+
+    @Test
     fun `lime exactly point eight does not grey`() {
         val h = InkindigoHost()
         h.dispatch(InkindigoEvent.SetFerment(0.5f))
@@ -126,7 +138,8 @@ class InkindigoHostTest {
         assertEquals(InkindigoStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(InkindigoEvent.SetLime(0.4f))
-        assertEquals(1, h.stats.rejectedCount)
+        // fail() 自身计 rejectedCount+1；其后 Failed 态 reject 再 +1，共 2
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(InkindigoMark.REJECTED, h.lastMark)
     }
 
@@ -152,5 +165,22 @@ class InkindigoHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = InkindigoStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `failed reason names ferment field`() {
+        val h = InkindigoHost()
+        h.dispatch(InkindigoEvent.SetFerment(Float.NaN))
+        assertTrue(h.reason!!.contains("发酵度"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkindigoHost()
+        h.dispatch(InkindigoEvent.SetFerment(Float.POSITIVE_INFINITY))
+        h.dispatch(InkindigoEvent.Reset)
+        assertEquals(InkindigoStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkindigoMark.PLAIN, h.lastMark)
     }
 }

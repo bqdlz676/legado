@@ -9,7 +9,12 @@ package io.legado.app.core.people.dossier.relation
  */
 object RelationReducer {
 
-    /** 归约主入口。 */
+    /**
+     * 归约主入口。
+     *
+     * 为什么收口在本入口：边清单只由上层注入，本入口不就地改写；去重、双向合并、
+     * 跨书聚合只随本入口推进，同输入重复归约结论一致。
+     */
     fun reduce(edges: List<RelationEdge>): RelationVerdict {
         if (edges.isEmpty()) {
             return RelationVerdict.Empty("${RelationRule.EMPTY_NO_EDGE}：入参无边，关系图为空态")

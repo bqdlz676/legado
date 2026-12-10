@@ -72,7 +72,8 @@ class Inkgraphite2HostTest {
         h.dispatch(Inkgraphite2Event.SetPowder(-3))
         assertEquals(0, h.state.spec.powderParts)
         assertEquals(1, h.stats.clampedCount)
-        assertEquals(Inkgraphite2Mark.CLAMPED, h.lastMark)
+        // 钳到 0 后 powder<2 判 gritty，标记 gritty 优先于 clamped（Host.kt:131-133）→ GRITTY
+        assertEquals(Inkgraphite2Mark.GRITTY, h.lastMark)
         assertEquals(Inkgraphite2Stage.Degraded, h.stage)
     }
 
@@ -184,5 +185,24 @@ class Inkgraphite2HostTest {
         assertEquals(1, snap["clampedCount"])
         val emptySnap = Inkgraphite2Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `failed reason names clay field`() {
+        val h = Inkgraphite2Host()
+        h.dispatch(Inkgraphite2Event.SetPowder(9))
+        h.dispatch(Inkgraphite2Event.SetClay(Float.NaN))
+        assertTrue(h.reason!!.contains("黏土"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = Inkgraphite2Host()
+        h.dispatch(Inkgraphite2Event.SetPowder(9))
+        h.dispatch(Inkgraphite2Event.SetClay(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkgraphite2Event.Reset)
+        assertEquals(Inkgraphite2Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(Inkgraphite2Mark.PLAIN, h.lastMark)
     }
 }

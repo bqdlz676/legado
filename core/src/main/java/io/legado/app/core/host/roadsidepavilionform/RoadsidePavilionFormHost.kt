@@ -124,7 +124,7 @@ class RoadsidePavilionFormHost {
 
     /** 通风档位：比值低于闭塞线记闭塞，两线之间记适中，高于通透线记通透。 */
     fun ratioBand(ratio: Double): String = when {
-        ratio.isNaN() || ratio <= 0.0 -> "未知"
+        !ratio.isFinite() || ratio <= 0.0 -> "未知"
         ratio < RATIO_BAND_LOW -> "闭塞"
         ratio <= RATIO_BAND_HIGH -> "适中"
         else -> "通透"

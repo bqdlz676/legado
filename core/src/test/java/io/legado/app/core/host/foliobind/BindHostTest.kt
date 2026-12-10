@@ -156,4 +156,56 @@ class BindHostTest {
         val emptySnap = BindStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `负帖数负方式码失败钉装合法折数八不夹紧夹紧后回算`() {
+        val negQuire = BindHost()
+        negQuire.dispatch(BindEvent.SetSpec(3, -1, METHOD_GLUE, 1L))
+        assertEquals(BindStage.Failed, negQuire.stage)
+
+        val negMethod = BindHost()
+        negMethod.dispatch(BindEvent.SetSpec(3, 2, -1, 1L))
+        assertEquals(BindStage.Failed, negMethod.stage)
+
+        val staple = BindHost()
+        staple.dispatch(BindEvent.SetSpec(2, 3, METHOD_STAPLE, 1L))
+        assertEquals(BindStage.Ready, staple.stage)
+        assertEquals("钉装", staple.state.methodLabel)
+
+        val atLimit = BindHost()
+        atLimit.dispatch(BindEvent.SetSpec(8, 2, METHOD_GLUE, 1L))
+        assertEquals(BindStage.Ready, atLimit.stage)
+        assertEquals(0, atLimit.stats.clampedCount)
+
+        val clamped = BindHost()
+        clamped.dispatch(BindEvent.SetSpec(12, 2, METHOD_GLUE, 1L))
+        assertEquals(16, clamped.state.quireSheets)
+        assertEquals(32, clamped.state.totalPages)
+    }
+
+    @Test
+    fun `综合批次分桶计数复位保留统计与时刻回带`() {
+        val h = BindHost()
+        h.dispatch(BindEvent.SetSpec(2, 3, METHOD_GLUE, 1000L))
+        h.dispatch(BindEvent.SetSpec(3, 2, METHOD_GLUE, 1001L))
+        h.dispatch(BindEvent.SetSpec(2, 3, METHOD_GLUE, 1002L))
+        h.dispatch(BindEvent.SetSpec(12, 2, METHOD_GLUE, 1003L))
+        h.dispatch(BindEvent.SetSpec(0, 3, METHOD_GLUE, 1004L))
+        h.dispatch(BindEvent.SetSpec(-1, 3, METHOD_GLUE, 1005L))
+        h.dispatch(BindEvent.SetSpec(3, 4, METHOD_GLUE, 1006L))
+        val s = h.stats
+        assertEquals(7, s.eventTotal)
+        assertEquals(1, s.rejectedCount)
+        assertEquals(1, s.clampedCount)
+        assertEquals(1, s.emptyCount)
+        assertEquals(1, s.idempotentCount)
+        assertEquals(3, s.successCount)
+        assertEquals(1, s.failedCount)
+        assertEquals(1006L, s.lastSeenMs)
+
+        h.dispatch(BindEvent.Reset)
+        assertEquals(7, h.stats.eventTotal)
+        assertEquals(1, h.stats.clampedCount)
+        assertEquals(BindStage.Empty, h.stage)
+    }
 }

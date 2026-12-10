@@ -20,13 +20,13 @@ class FuzzyTest {
 
     /** 取 Hits 分支；非该态直接红，避免空断言。 */
     private fun hits(result: FuzzyOutcome): FuzzyOutcome.Hits {
-        assertTrue(result is FuzzyOutcome.Hits)
+        assertEquals(true, result is FuzzyOutcome.Hits)
         return result as FuzzyOutcome.Hits
     }
 
     /** 取 NoMatch 分支；非该态直接红。 */
     private fun noMatch(result: FuzzyOutcome): FuzzyOutcome.NoMatch {
-        assertTrue(result is FuzzyOutcome.NoMatch)
+        assertEquals(true, result is FuzzyOutcome.NoMatch)
         return result as FuzzyOutcome.NoMatch
     }
 
@@ -91,7 +91,7 @@ class FuzzyTest {
             ),
         )
         assertEquals(1, result.hits.size)
-        assertTrue(result.clamped)
+        assertEquals(true, result.clamped)
     }
 
     /** 超大门槛钳到 [FuzzyMatcher.MAX_THRESHOLD]；改坏上限钳制会红。 */
@@ -101,7 +101,7 @@ class FuzzyTest {
             FuzzyMatcher.recall("春秋", listOf(FuzzyTerm("春秋", 5)), threshold = 99),
         )
         assertEquals(FuzzyMatcher.MAX_THRESHOLD, result.threshold)
-        assertTrue(result.clamped)
+        assertEquals(true, result.clamped)
     }
 
     // ---- 空输入兜底 ----

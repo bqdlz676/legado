@@ -89,7 +89,7 @@ class BambooSlipFormHost {
         return lengthCm - top * 2.0
     }
 
-    /** 行 pitch：字径乘行距系数，纵向上每行占的篇幅。 */
+    /** 行 pitch：字径乘行距系数，行距系数留三成透气空隙，纵向篇幅按此估算，避免上下行墨色相浸。 */
     fun rowPitch(diameterCm: Double): Double {
         return diameterCm * SlipFormMetric.LINE_SPACING_RATIO
     }

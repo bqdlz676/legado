@@ -172,7 +172,9 @@ class EmbosscharHostTest {
         val h = host()
         h.dispatch(CharEvent.Evaluate(3, 24, 80, 1000L))
         assertFalse(h.state.needWrap)
-        assertEquals(EmbosscharStage.Ready, h.stage)
+        // 版心 80 < MIN_MEASURE_W_PX=120，先触窄版心守卫落 Degraded/WIDTH_NARROW（EmbosscharHost:101,138-151）；等宽本身不换行（needWrap 仍 false）
+        assertEquals(EmbosscharStage.Degraded, h.stage)
+        assertEquals(CharReason.WIDTH_NARROW, h.state.reason)
     }
 
     @Test
@@ -182,5 +184,24 @@ class EmbosscharHostTest {
         assertEquals(24, h.state.sizePx)
         assertEquals(1676, h.state.totalWidthPx)
         assertTrue(h.state.needWrap)
+    }
+
+    // 对账 · 复位只清排版面孔，事件总数与换行计数保留具体值。
+    @Test
+    fun `reset keeps exact accumulated counts`() {
+        val h = host()
+        h.dispatch(CharEvent.Evaluate(60, 24, 1080, 1000L))
+        h.dispatch(CharEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(1, h.stats.wrapCount)
+    }
+
+    // 对账 · 版心过窄计入窄版心数与兜底数。
+    @Test
+    fun `narrow measure counts narrow and fallback`() {
+        val h = host()
+        h.dispatch(CharEvent.Evaluate(3, 24, 100, 1000L))
+        assertEquals(1, h.stats.narrowCount)
+        assertEquals(1, h.stats.fallbackCount)
     }
 }

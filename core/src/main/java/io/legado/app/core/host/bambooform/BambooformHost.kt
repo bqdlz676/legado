@@ -49,9 +49,7 @@ class BambooformHost {
     var stats: BambooformStats = BambooformStats.Empty
         private set
 
-    private var configured: Boolean = false
-
-    /** 事件入口。 */
+    /** 事件入口：骨架检视与复位统一在此分派，外部不直接改内部结论，保证父链成环校验与冠幅分叉口径收口一处。 */
     fun dispatch(event: FormEvent): FormReport {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -84,7 +82,6 @@ class BambooformHost {
                 crownHeight = 0.0,
                 validNodeCount = 0,
             )
-            configured = true
             stage = FormStage.Empty
             return state
         }
@@ -124,7 +121,6 @@ class BambooformHost {
                 crownHeight = box.fourth - box.third,
                 validNodeCount = nodes.size,
             )
-            configured = true
             stage = FormStage.Degraded
             return state
         }
@@ -152,7 +148,6 @@ class BambooformHost {
             crownHeight = box.fourth - box.third,
             validNodeCount = nodes.size,
         )
-        configured = true
         stage = FormStage.Ready
         return state
     }
@@ -160,8 +155,8 @@ class BambooformHost {
     /** 合法性校验：有限数、非负直径、父下标区间、父链不成环；任一不过即非法。 */
     private fun isValidShape(nodes: List<BranchNode>): Boolean {
         nodes.forEachIndexed { i, n ->
-            if (n.diameter.isNaN() || n.diameter < 0.0) return false
-            if (n.x.isNaN() || n.y.isNaN()) return false
+            if (!n.diameter.isFinite() || n.diameter < 0.0) return false
+            if (!n.x.isFinite() || !n.y.isFinite()) return false
             if (n.parentIndex < -1 || n.parentIndex >= nodes.size) return false
             if (n.parentIndex == i) return false
         }
@@ -240,7 +235,6 @@ class BambooformHost {
             crownHeight = 0.0,
             validNodeCount = 0,
         )
-        configured = false
         stage = FormStage.Empty
         reasonCode = 0
         lastMark = FormMark.READY

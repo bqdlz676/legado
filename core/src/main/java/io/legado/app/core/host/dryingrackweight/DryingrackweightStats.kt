@@ -61,7 +61,7 @@ class DryingrackweightStats {
     /** 取得分最高批次的 id；无合法批次时回落空串。 */
     fun topId(state: WeightRankState): String = state.ranked.firstOrNull()?.id ?: ""
 
-    /** 取得分最低批次的 id；无合法批次时回落空串。 */
+    /** 取得分最低批次的 id；无合法批次回落空串，不补零分批次冒充末位。 */
     fun lastId(state: WeightRankState): String = state.ranked.lastOrNull()?.id ?: ""
 
     /** 合法批次占比；无批次回落 0.0，避免除零。 */
@@ -73,7 +73,7 @@ class DryingrackweightStats {
     /** 非法批次占比：与合法占比互补，和为 1。 */
     fun invalidRatio(state: WeightRankState): Double = 1.0 - validRatio(state)
 
-    /** 方案中文名直取：与排序状态记录的方案标签一致。 */
+    /** 方案中文名直取：与排序状态记录的方案标签一致，统计视图不另写方案名。 */
     fun schemeName(state: WeightRankState): String = state.schemeLabel
 
     /** 精选条数占合法批次比例；无合法批次回落 0.0，避免除零。 */
@@ -82,7 +82,7 @@ class DryingrackweightStats {
         return state.topItems.size.toDouble() / state.validCount
     }
 
-    /** 两段贡献均衡度：株数段与含水段占比差绝对值的均值，越大越偏科。 */
+    /** 两段贡献均衡度：株数段与含水段占比差绝对值的均值；差值越大越偏科，供判断方案是否失衡。 */
     fun segmentGap(state: WeightRankState): Double {
         if (state.ranked.isEmpty()) return 0.0
         return state.ranked.map { kotlin.math.abs(it.countSegmentRatio - it.moistSegmentRatio) }.average()

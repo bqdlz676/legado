@@ -160,4 +160,48 @@ class MoldpressHostTest {
         val stats = aggregator.rank(host, inputs, WeightScheme.BALANCED, 10)
         assertEquals(1.0, stats.batchPieceShare + stats.batchQualityShare, 1e-9)
     }
+
+    @Test
+    fun compareOrdersByCompositeAndTieById() {
+        val high = host.evaluate("A", 300, 80.0, WeightScheme.BALANCED)
+        val low = host.evaluate("B", 100, 60.0, WeightScheme.BALANCED)
+        assertTrue(host.compare(high, low) > 0)
+        // why：compare(high, high) 为同一对象，composite 与 itemId 均相等，比较恒等为 0（主件 compare 复合分相等再按 itemId 破并列）
+        assertEquals(0, host.compare(high, high))
+    }
+
+    @Test
+    fun pickAtReturnsRankOrNullOutOfRange() {
+        val inputs = listOf(MoldpressInput("A", 300, 80.0), MoldpressInput("B", 100, 60.0))
+        val stats = aggregator.rank(host, inputs, WeightScheme.BALANCED, 10)
+        assertEquals("A", aggregator.pickAt(stats, 1)?.itemId)
+        assertTrue(aggregator.pickAt(stats, 99) == null)
+    }
+
+    @Test
+    fun compositeSpreadAndThresholdFilter() {
+        val inputs = listOf(MoldpressInput("A", 300, 80.0), MoldpressInput("B", 100, 60.0))
+        val stats = aggregator.rank(host, inputs, WeightScheme.BALANCED, 10)
+        assertTrue(aggregator.compositeSpread(stats) > 0.0)
+        assertEquals(1, aggregator.filterByCompositeThreshold(stats, 0.5).size)
+        assertEquals(0, aggregator.filterByCompositeThreshold(stats, 0.99).size)
+    }
+
+    @Test
+    fun fromNameFallsBackToBalanced() {
+        assertEquals(WeightScheme.BALANCED, WeightScheme.fromName("均衡"))
+        assertEquals(WeightScheme.BALANCED, WeightScheme.fromName("未知方案"))
+    }
+
+    @Test
+    fun allInvalidBatchHasZeroValid() {
+        val inputs = listOf(
+            MoldpressInput("A", -5, 80.0),
+            MoldpressInput("B", -2, 60.0)
+        )
+        val stats = aggregator.rank(host, inputs, WeightScheme.BALANCED, 10)
+        assertEquals(2, stats.count)
+        assertEquals(0, stats.validCount)
+        assertEquals(0.0, stats.bestComposite, 1e-9)
+    }
 }

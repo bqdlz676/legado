@@ -63,9 +63,6 @@ class TagpeelHost {
     /** 当前翻动次数。 */
     private var flips: Int = 0
 
-    /** 是否已携入粘力规格（判据③ Empty 口径）。 */
-    private var peelKnown: Boolean = false
-
     /** 上一条原始粘力；幂等比对用，哨兵 −1 表示未携入。 */
     private var lastRawAdhesion: Int = RAW_NONE
 
@@ -98,7 +95,6 @@ class TagpeelHost {
         }
         lastRawAdhesion = rawAdhesion
         lastRawFlips = rawFlips
-        peelKnown = true
         adhesion = rawAdhesion
         flips = rawFlips
 
@@ -125,7 +121,6 @@ class TagpeelHost {
     private fun onReset(): PeelResult {
         adhesion = 0
         flips = 0
-        peelKnown = false
         lastRawAdhesion = RAW_NONE
         lastRawFlips = RAW_NONE
         stage = PeelStage.Empty

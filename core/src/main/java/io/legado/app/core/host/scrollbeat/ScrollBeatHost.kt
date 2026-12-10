@@ -119,6 +119,13 @@ class ScrollBeatHost {
     }
 
     private fun onFling(v: Float): BeatState {
+        // 非有限速度会进衰减/位移算术，Inf 位移 coerceIn 夹不回来，先拒入。
+        if (!v.isFinite()) {
+            lastMark = BeatMark.REJECTED
+            stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
+            recomputeStage()
+            return state
+        }
         mode = Mode.FLING
         state = state.copy(velocityPx = v)
         lastMark = BeatMark.PLAIN

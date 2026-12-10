@@ -81,6 +81,18 @@ class ShelfpostHostTest {
     }
 
     @Test
+    fun `re-issuing depth after brace does not double count`() {
+        val h = ShelfpostHost()
+        h.dispatch(ShelfpostEvent.SetDiameter(20f))
+        h.dispatch(ShelfpostEvent.SetDepth(600f))
+        assertEquals(1, h.stats.needsBraceCount)
+        // 同态再发进深：加撑仍成立，边沿不翻转，计数不再增加。
+        h.dispatch(ShelfpostEvent.SetDepth(520f))
+        assertTrue(h.state.needsBrace)
+        assertEquals(1, h.stats.needsBraceCount)
+    }
+
+    @Test
     fun `repeated diameter event is idempotent`() {
         val h = ShelfpostHost()
         h.dispatch(ShelfpostEvent.SetDiameter(80f))
@@ -170,5 +182,25 @@ class ShelfpostHostTest {
         h.dispatch(ShelfpostEvent.SetDepth(Float.POSITIVE_INFINITY))
         assertEquals(ShelfpostStage.Failed, h.stage)
         assertEquals(1, h.stats.rejectedCount)
+    }
+
+    // 主路径：柱径等于下限 20mm 不钳制，回读规格值，标记 PLAIN，不计 clamped。
+    @Test
+    fun `diameter equal lower bound clamps neither`() {
+        val h = ShelfpostHost()
+        h.dispatch(ShelfpostEvent.SetDiameter(20f))
+        assertEquals(20f, h.state.spec.postDiameterMm, 0.0001f)
+        assertEquals(ShelfpostMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：进深等于上限 600mm 不钳制，回读进深，不计 clamped。
+    @Test
+    fun `depth equal upper bound clamps neither`() {
+        val h = ShelfpostHost()
+        h.dispatch(ShelfpostEvent.SetDiameter(120f))
+        h.dispatch(ShelfpostEvent.SetDepth(600f))
+        assertEquals(600f, h.state.spec.sideDepthMm, 0.0001f)
+        assertEquals(0, h.stats.clampedCount)
     }
 }

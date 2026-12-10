@@ -92,8 +92,9 @@ class LatticeangleHostTest {
         h.dispatch(AngleEvent.Measure(100, 180, 2006L))
         assertEquals(AngleStage.Degraded, h.stage)
         assertEquals(AngleVerdict.DEGRADED, h.lastMark)
-        assertEquals(0, h.state.diagLong)
-        assertEquals(200, h.state.diagShort)
+        // angle=180 时 cos=-1：qLong=0、qShort=40000，diagLong=max=200、diagShort=min=0（LatticeangleHost.kt L78-81）。
+        assertEquals(200, h.state.diagLong)
+        assertEquals(0, h.state.diagShort)
     }
 
     @Test

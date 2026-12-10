@@ -154,4 +154,47 @@ class CachequotaHostTest {
         assertEquals(1, snap["allocatedCount"])
         assertTrue((snap["leftoverUnits"] ?: 0) >= 0)
     }
+
+    @Test
+    fun `non positive total is invalid and leaves table empty`() {
+        val h = host()
+        h.dispatch(QuotaEvent.Register(listOf(book("a", 10, 1)), 0, 1, 1000L))
+        assertEquals(1, h.stats.invalidCount)
+        assertTrue(h.state.allocations.isEmpty())
+        assertEquals(QuotaStage.Empty, h.stage)
+    }
+
+    @Test
+    fun `all books invalid leaves empty table`() {
+        val h = host()
+        h.dispatch(QuotaEvent.Register(
+            listOf(book("  ", 10, 1), book("b", 0, 1), book("c", 10, -1)),
+            10, 1, 1000L,
+        ))
+        assertEquals(3, h.stats.invalidCount)
+        assertTrue(h.state.allocations.isEmpty())
+        assertEquals(QuotaStage.Empty, h.stage)
+    }
+
+    @Test
+    fun `reset retains cumulative counts and clears reason`() {
+        val h = host()
+        h.dispatch(QuotaEvent.Register(listOf(book("a", 10, 1)), 10, 1, 1000L))
+        h.dispatch(QuotaEvent.Register(listOf(book("  ", 10, 1)), 10, 1, 1000L))
+        h.dispatch(QuotaEvent.Reset)
+        assertEquals(3, h.stats.eventTotal)
+        assertEquals(1, h.stats.allocatedCount)
+        assertEquals(1, h.stats.invalidCount)
+        assertTrue(h.state.allocations.isEmpty())
+        assertEquals("", h.reason)
+    }
+
+    @Test
+    fun `snapshot records zero leftover for equal split`() {
+        val h = host()
+        h.dispatch(QuotaEvent.Register(listOf(book("a", 10, 1), book("b", 10, 1)), 10, 1, 1000L))
+        val snap = h.stats.snapshot()
+        assertEquals(2, snap["allocatedCount"])
+        assertEquals(0, snap["leftoverUnits"])
+    }
 }

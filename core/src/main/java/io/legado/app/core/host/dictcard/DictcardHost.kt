@@ -26,7 +26,10 @@ class DictcardHost {
         mark = CardMark.OK,
     )
 
-    /** 投递一个卡片事件，返回布局估算结果。 */
+    /**
+     * 投递一个卡片事件，返回布局估算结果。
+     * 事件先归入估算或复位两条支路，估算前先累计 measures 计数，统计与行高规则解耦，复位只清轨迹不清累计。
+     */
     fun accept(event: CardEvent): CardLayout = when (event) {
         is CardEvent.Measure -> measure(event.term, event.senseCount, event.nowMs)
         is CardEvent.Reset -> onReset()

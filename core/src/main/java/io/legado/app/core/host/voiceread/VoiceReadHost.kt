@@ -71,7 +71,11 @@ class VoiceReadHost {
     /** 降级标记：一旦出现钳制或非法入参，持续保持 Degraded。 */
     private var degradedSeen: Boolean = false
 
-    /** 事件入口。 */
+    /**
+     * 事件入口。
+     * 为什么事件收口在这一个分派：轮廓钳制、句序推进、缓冲等待与暂停丢弃只此一处改内部朗读态，
+     * 外部不就地改句序相位，保证 Ready/Degraded/Empty/Failed 五相位迁移与朗读口径一致。
+     */
     fun dispatch(event: VoiceEvent): VoiceState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

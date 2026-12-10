@@ -193,7 +193,8 @@ class PageCurlGeometryTest {
             pageHeight = 400.0))
         assertTrue("夹取后轴锚点 x 在页宽内", curled.axis.anchor.x in 0.0..300.0)
         assertTrue("夹取后轴锚点 y 在页高内", curled.axis.anchor.y in 0.0..400.0)
-        assertTrue("note 须点明夹取", curled.note != null && curled.note!!.contains("夹取"))
+        val note = requireNotNull(curled.note) { "note 须点明夹取" }
+        assertTrue(note.contains("夹取"))
     }
 
     @Test
@@ -264,8 +265,10 @@ class PageCurlGeometryTest {
             is PageCurlGeometryContract.CurlOutcome.Flattened -> under.reason
             else -> null
         }
-        assertTrue("上越界须落夹取说明", overNote != null && overNote!!.contains("夹取"))
-        assertTrue("下越界须落夹取说明", underNote != null && underNote!!.contains("夹取"))
+        val overNoteGuard = requireNotNull(overNote) { "上越界须落夹取说明" }
+        assertTrue(overNoteGuard.contains("夹取"))
+        val underNoteGuard = requireNotNull(underNote) { "下越界须落夹取说明" }
+        assertTrue(underNoteGuard.contains("夹取"))
     }
 
     @Test

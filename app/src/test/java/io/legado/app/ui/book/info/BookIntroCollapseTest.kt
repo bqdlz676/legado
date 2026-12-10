@@ -1,10 +1,15 @@
 package io.legado.app.ui.book.info
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 落文 · 书籍简介折叠判定单测（纯 JVM）：按行数 / 末行截断 / 省略号 / 展开态与
+ * 内联内容渲染高度判定简介是否溢出可折叠；布局与触摸目标口径由源码契约断言覆盖。
+ */
 class BookIntroCollapseTest {
 
     @Test
@@ -28,35 +33,31 @@ class BookIntroCollapseTest {
 
     @Test
     fun `ellipsis and hidden text expose the toggle`() {
-        assertTrue(
-            hasOverflow(
-                lineCount = 4,
-                lastLineEllipsisCount = 2,
-                lastLineEnd = 38,
-                textLength = 40,
-            )
-        )
-        assertTrue(hasOverflow(lineCount = 4, lastLineEnd = 36, textLength = 40))
+        assertEquals(true, hasOverflow(
+            lineCount = 4,
+            lastLineEllipsisCount = 2,
+            lastLineEnd = 38,
+            textLength = 40,
+        ))
+        assertEquals(true, hasOverflow(lineCount = 4, lastLineEnd = 36, textLength = 40))
     }
 
     @Test
     fun `expanded content remains collapsible only when it exceeds the limit`() {
-        assertTrue(hasOverflow(expanded = true, lineCount = 5, lastLineEnd = 50, textLength = 50))
+        assertEquals(true, hasOverflow(expanded = true, lineCount = 5, lastLineEnd = 50, textLength = 50))
         assertFalse(hasOverflow(expanded = true, lineCount = 4, lastLineEnd = 40, textLength = 40))
     }
 
     @Test
     fun `large inline content is detected by rendered height`() {
-        assertTrue(
-            hasOverflow(
-                expanded = true,
-                lineCount = 1,
-                lastLineEnd = 1,
-                textLength = 1,
-                contentHeight = 240,
-                collapsedContentHeight = 80,
-            )
-        )
+        assertEquals(true, hasOverflow(
+            expanded = true,
+            lineCount = 1,
+            lastLineEnd = 1,
+            textLength = 1,
+            contentHeight = 240,
+            collapsedContentHeight = 80,
+        ))
     }
 
     @Test

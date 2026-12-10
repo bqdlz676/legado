@@ -34,7 +34,7 @@ class SlotPlannerTest {
     fun `空表出空槽位且计数归零`() {
         // 红点：空表走进分组分支产出幽灵槽，或 inputCount 残留脏值。
         val outcome = plan(emptyList())
-        assertTrue(outcome.slots.isEmpty())
+        assertEquals(0, outcome.slots.size)
         assertEquals(0, outcome.report.inputCount)
         assertEquals(0, outcome.report.allocatedSlots)
     }
@@ -45,7 +45,7 @@ class SlotPlannerTest {
         val outcome = plan(listOf(note(offset = 7, noteId = "a")))
         assertEquals(1, outcome.slots.size)
         assertEquals(1, outcome.slots.first().count)
-        assertTrue(!outcome.slots.first().downgraded)
+        assertEquals(false, outcome.slots.first().downgraded)
         assertEquals(7, outcome.slots.first().firstOffset)
     }
 
@@ -79,7 +79,7 @@ class SlotPlannerTest {
     fun `脏章序注记剔除留痕`() {
         // 红点：chapterIndex<0 被当合法注记分配，invalidDropped 未计数。
         val outcome = plan(listOf(note(chapter = -1, noteId = "bad")))
-        assertTrue(outcome.slots.isEmpty())
+        assertEquals(0, outcome.slots.size)
         assertEquals(1, outcome.report.invalidDropped)
     }
 
@@ -87,7 +87,7 @@ class SlotPlannerTest {
     fun `负落点注记剔除留痕`() {
         // 红点：lineOffset<0 原样进分配，脏落点未拦。
         val outcome = plan(listOf(note(offset = -3, noteId = "bad")))
-        assertTrue(outcome.slots.isEmpty())
+        assertEquals(0, outcome.slots.size)
         assertEquals(1, outcome.report.invalidDropped)
     }
 
@@ -95,7 +95,7 @@ class SlotPlannerTest {
     fun `空注记 id 剔除留痕`() {
         // 红点：blank noteId 落进槽位，身份空缺不可回显。
         val outcome = plan(listOf(note(noteId = "   ")))
-        assertTrue(outcome.slots.isEmpty())
+        assertEquals(0, outcome.slots.size)
         assertEquals(1, outcome.report.invalidDropped)
     }
 
@@ -116,9 +116,9 @@ class SlotPlannerTest {
             maxSlots = 1,
         )
         assertEquals(2, outcome.slots.size)
-        assertTrue(outcome.slots.first().downgraded.not())
+        assertEquals(false, outcome.slots.first().downgraded)
         val downgraded = outcome.slots.last()
-        assertTrue(downgraded.downgraded)
+        assertEquals(true, downgraded.downgraded)
         assertEquals(2, downgraded.count)
         assertEquals(2, outcome.report.downgradedCount)
     }

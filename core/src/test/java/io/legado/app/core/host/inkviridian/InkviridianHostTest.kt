@@ -186,4 +186,21 @@ class InkviridianHostTest {
         val emptySnap = InkviridianStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names oxide field`() {
+        val h = InkviridianHost()
+        h.dispatch(InkviridianEvent.SetOxide(Float.NaN))
+        assertTrue(h.reason!!.contains("氧化铬比例"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkviridianHost()
+        h.dispatch(InkviridianEvent.SetOxide(Float.POSITIVE_INFINITY))
+        h.dispatch(InkviridianEvent.Reset)
+        assertEquals(InkviridianStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkviridianMark.PLAIN, h.lastMark)
+    }
 }

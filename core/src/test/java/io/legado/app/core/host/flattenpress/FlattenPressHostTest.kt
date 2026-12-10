@@ -128,7 +128,8 @@ class FlattenPressHostTest {
         assertEquals(1, s.degradedCount)
         assertEquals(1, s.emptyCount)
         assertEquals(1, s.failedCount)
-        assertEquals(1, s.needMoreCount)
+        // needMore 只看页数/每页受压：#1(300,300) 与 #3(0,300) 每页受压均 <2 且页数>200，共 2 条需加压
+        assertEquals(2, s.needMoreCount)
     }
 
     @Test
@@ -163,8 +164,9 @@ class FlattenPressHostTest {
     @Test
     fun `Empty 模型每页受压与建议压力归零`() {
         val m = host.judge(0, 300)
+        // perPage 按 pressure/pages=0；suggested 为建议目标压力：需加压时按页数×起步受压=300×2=600（与当前压力是否 0 无关）
         assertEquals(0, m.perPage)
-        assertEquals(0, m.suggested)
+        assertEquals(600, m.suggested)
     }
 
     @Test
@@ -172,5 +174,32 @@ class FlattenPressHostTest {
         val m = host.judge(1000, 4)
         assertEquals(1000, m.suggested)
         assertFalse(m.needMore)
+    }
+
+    @Test
+    fun `边界二百零一页每面受压一判加压判定回带原值`() {
+        val edge = host.judge(201, 201)
+        assertEquals(FlattenPressState.Degraded, edge.state)
+        assertTrue(edge.needMore)
+        assertEquals(1, edge.perPage)
+        assertEquals(402, edge.suggested)
+        val ready = host.judge(500, 100)
+        assertEquals(500, ready.pressure)
+        assertEquals(100, ready.pages)
+    }
+
+    @Test
+    fun `四态批页数合计含空态均值排除失败`() {
+        val models = listOf(
+            host.judge(300, 300),
+            host.judge(500, 100),
+            host.judge(0, 300),
+            host.judge(-1, 100),
+        )
+        val s = stats.summarize(models)
+        assertEquals(700, s.totalPages)
+        assertEquals(2, s.averagePerPage)
+        assertEquals(1, s.emptyCount)
+        assertEquals(1, s.failedCount)
     }
 }

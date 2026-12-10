@@ -10,6 +10,13 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Test
 
+/**
+ * HTTP 日志控制器的出参契约守卫。
+ *
+ * 守三条：① 列表只回摘要字段，响应体 `responseBody` 不回显，避免抓包正文随接口外泄；
+ * ② 详情按 id 逐级校验——空参拦在前面、不存在给「未找到 #id」、命中才回放记录；
+ * ③ 录制开关必须同时落到持久化回调与运行态，两条路径缺一即视为未生效。
+ */
 class HttpLogControllerTest {
 
     @Before

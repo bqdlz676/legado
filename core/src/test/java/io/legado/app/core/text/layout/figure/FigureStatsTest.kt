@@ -16,8 +16,8 @@ class FigureStatsTest {
     fun `统计计数与输入标记一致`() {
         // 改坏：任一计数漏算或串项，即红。
         val boxes = listOf(
-            FigureBox.of("a", 200f, 100f, metrics = metrics)!!,
-            FigureBox.of("b", 100f, 300f, metrics = metrics)!!,
+            requireNotNull(FigureBox.of("a", 200f, 100f, metrics = metrics)) { "图框应非空" },
+            requireNotNull(FigureBox.of("b", 100f, 300f, metrics = metrics)) { "图框应非空" },
         )
         val placed = listOf(
             PlacedFigure(boxes[0], null, pushed = true, fitPage = false, groupPushed = false, 150f),

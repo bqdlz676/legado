@@ -172,6 +172,10 @@ class ShelfcolumnHost {
         if (stage == ShelfcolumnStage.Failed) {
             return reject()
         }
+        if (h.isNaN() || h.isInfinite()) {
+            fail("层高非有限值：$h")
+            return state
+        }
         // 判据⑥：未设截面时层高上报被拒，快照保持 Empty。
         if (!sectionKnown) {
             return reject()

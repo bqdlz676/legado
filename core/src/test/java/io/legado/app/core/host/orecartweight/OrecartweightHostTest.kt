@@ -183,6 +183,116 @@ class OrecartweightHostTest {
         assertEquals(0.3, rank.items.first().volumeWeight, 1e-9)
     }
 
+    @Test
+    fun compareSchemes_topChangesBetweenBalancedAndGradeFirst() {
+        val segments = listOf(
+            SegmentInput("A", 10.0, 0.2),
+            SegmentInput("B", 2.0, 0.9)
+        )
+        val both = host.rankBoth(segments)
+        assertTrue(both.containsKey(WeightScheme.BALANCED))
+        assertTrue(both.containsKey(WeightScheme.GRADE_FIRST))
+
+        val cmp = host.compareSchemes(segments)
+        assertEquals("A", cmp.balancedTopId)
+        assertEquals("B", cmp.gradeFirstTopId)
+        assertTrue(cmp.topChanged)
+        assertEquals("切换到品位优先方案后榜首换位", cmp.note)
+
+        assertEquals("均衡", host.schemeLabel(WeightScheme.BALANCED))
+        assertEquals(0.6, host.scoreOf(1.0, 0.2, WeightScheme.BALANCED), 1e-9)
+    }
+
+    @Test
+    fun breakdownAndTopIdQueriesUseCleanedSegments() {
+        val segments = listOf(
+            SegmentInput("A", 10.0, 0.2),
+            SegmentInput("B", 2.0, 0.9)
+        )
+        val rank = host.rank(segments, WeightScheme.BALANCED)
+        val top = rank.items.first()
+        val bd = host.breakdown(top)
+        assertEquals("A", bd.segmentId)
+        assertEquals(0.5, bd.volumeContribution, 1e-9)
+        assertEquals(0.1, bd.gradeContribution, 1e-9)
+
+        assertEquals(listOf("A"), host.topIds(rank, 1))
+        assertTrue(host.topIds(rank, 0).isEmpty())
+        // 第 3 轮 was=A 为旧主件残留；当前实现 highestGradeId 按 rawGrade 降序破并列（OrecartweightHost.kt L120-126），B 等级 0.9 最高，保留原期望 B。
+        assertEquals("B", host.highestGradeId(rank.items))
+        assertEquals("A", host.largestVolumeId(rank.items))
+    }
+
+    @Test
+    fun evidenceRanksBandsAndThresholdBoundary() {
+        val segments = listOf(
+            SegmentInput("A", 10.0, 0.2),
+            SegmentInput("B", 2.0, 0.9)
+        )
+        val rank = host.rank(segments, WeightScheme.BALANCED)
+        assertEquals(listOf("A", "B"), host.volumeRankedIds(rank.items))
+        assertEquals(listOf("B", "A"), host.gradeRankedIds(rank.items))
+
+        assertEquals(listOf("B"), host.segmentsAboveGrade(rank.items, 0.5))
+        assertTrue(host.segmentsAboveGrade(rank.items, 1.5).isEmpty())
+        val bands = host.gradeBands(rank.items)
+        assertEquals(listOf("A"), bands["low"])
+        assertEquals(emptyList<String>(), bands["mid"])
+        assertEquals(listOf("B"), bands["high"])
+
+        val solo = host.rank(listOf(SegmentInput("S", 4.0, 0.6)), WeightScheme.BALANCED)
+        assertEquals(0.375, host.averageGradeShare(solo.items), 1e-9)
+        assertTrue(host.averageGradeShare(emptyList()).equals(0.0))
+    }
+
+    @Test
+    fun textsFallbackAndSchemeOpposite() {
+        val segments = listOf(
+            SegmentInput("A", 10.0, 0.2),
+            SegmentInput("B", 2.0, 0.9)
+        )
+        val rank = host.rank(segments, WeightScheme.BALANCED)
+        assertEquals("体积占比 83%，品位占比 16%", host.contributionText(rank.items.first()))
+
+        val emptyRank = host.emptyRank(WeightScheme.BALANCED)
+        assertTrue(!emptyRank.isOk)
+        assertEquals(3001, emptyRank.errorCode)
+        assertEquals("排序无效：矿段清单为空", host.rankDescription(emptyRank))
+        assertEquals("均衡方案，共 2 段，榜首 A", host.rankDescription(rank))
+
+        assertEquals(WeightScheme.GRADE_FIRST, WeightScheme.BALANCED.opposite())
+        assertEquals(WeightScheme.BALANCED, WeightScheme.GRADE_FIRST.opposite())
+        assertEquals(1.0, WeightScheme.BALANCED.weightSum(), 1e-9)
+    }
+
+    @Test
+    fun statsRemainingSummariesAndEmptyBaseline() {
+        val segments = listOf(
+            SegmentInput("A", 10.0, 0.2),
+            SegmentInput("B", 2.0, 0.9)
+        )
+        val rank = host.rank(segments, WeightScheme.BALANCED)
+        val summary = stats.summarize(rank)
+        assertEquals(listOf("A", "B"), summary.topThreeIds)
+        assertTrue(!summary.gradeDominated)
+        assertEquals(1.15, summary.totalScore, 1e-9)
+        assertEquals(0.575, summary.averageScore, 1e-9)
+
+        assertEquals("A、B", stats.topThreeText(summary))
+        assertTrue(!stats.hasMoreThanThree(summary))
+        assertEquals("条均品位 0.55", stats.gradeAverageText(summary))
+        assertEquals("榜首 A（均衡，体积主导）", stats.summaryLine(rank, summary))
+        assertEquals(0.6, stats.volumeConcentration(rank), 1e-9)
+
+        val empty = stats.empty()
+        assertEquals(0, empty.total)
+        assertEquals("", empty.topSegmentId)
+        assertTrue(empty.topThreeIds.isEmpty())
+        assertEquals("无品位数据", stats.gradeAverageText(empty))
+        assertEquals("无可排序矿段", stats.summaryLine(host.emptyRank(WeightScheme.BALANCED), empty))
+        assertTrue(stats.volumeConcentration(host.emptyRank(WeightScheme.BALANCED)).equals(0.0))
+    }
+
     private fun assertFalseNaN(value: Double) {
         // 辅助断言：分数不得为 NaN，避免逐处写重复判断
         assertTrue(!value.isNaN())

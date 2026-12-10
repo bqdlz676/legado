@@ -39,6 +39,12 @@ class SilkTextureHost {
         /** 非法 DPI 兜底档（判据③）。 */
         const val FALLBACK_BUCKET = 2
 
+        /** 低清档上界：dpi < 240 归 1 档。 */
+        const val DPI_LOW_MAX = 240
+
+        /** 高清档上界：240 ≤ dpi ≤ 480 归 2 档。 */
+        const val DPI_HIGH_MAX = 480
+
         /** 未设规格时的兜底颗粒尺度。 */
         const val DEFAULT_GRAIN = 1f
 
@@ -156,8 +162,8 @@ class SilkTextureHost {
             return publish()
         }
         bucket = when {
-            dpi < 240 -> 1
-            dpi <= 480 -> 2
+            dpi < DPI_LOW_MAX -> 1
+            dpi <= DPI_HIGH_MAX -> 2
             else -> 3
         }
         tileCount = tileCountOf(bucket)

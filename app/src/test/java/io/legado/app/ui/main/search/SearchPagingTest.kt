@@ -34,7 +34,7 @@ class SearchPagingTest {
     @Test
     fun `bottom reached on content with more results triggers one load`() {
         val state = contentState()
-        assertTrue("有内容且远端还有更多时应允许翻页", state.canLoadMore)
+        assertEquals("有内容且远端还有更多时应允许翻页", true, state.canLoadMore)
 
         val started = SearchReducer.reduce(state, SearchIntent.LoadMoreStart)
         assertTrue(started.paging is SearchPagingState.LoadingMore)
@@ -86,7 +86,7 @@ class SearchPagingTest {
 
         // 追加批次不提前收口：仍在途，hasMore 按 OR 累积保留旧值；终态只由 Finish 落定（D1-R6）。
         assertTrue(appended.paging is SearchPagingState.LoadingMore)
-        assertTrue(appended.hasMore)
+        assertEquals(true, appended.hasMore)
 
         val finished = SearchReducer.reduce(appended, SearchIntent.LoadMoreFinish(hasMore = false))
         assertFalse(finished.hasMore)
@@ -103,7 +103,7 @@ class SearchPagingTest {
         assertEquals("boom", error.message)
         assertEquals(page1, (failed.loadState as SearchLoadState.Content).results)
         assertFalse("失败态不被滚动到底自动重发（D1-R3）", failed.canLoadMore)
-        assertTrue("仅脚注显式重试入口可用", failed.canRetryLoadMore)
+        assertEquals("仅脚注显式重试入口可用", true, failed.canRetryLoadMore)
     }
 
     @Test
@@ -137,9 +137,9 @@ class SearchPagingTest {
         val inFlight = SearchReducer.reduce(contentState(), SearchIntent.LoadMoreStart)
         val finished = SearchReducer.reduce(inFlight, SearchIntent.LoadMoreFinish(hasMore = true))
 
-        assertTrue(finished.hasMore)
+        assertEquals(true, finished.hasMore)
         assertTrue(finished.paging is SearchPagingState.Idle)
-        assertTrue(finished.canLoadMore)
+        assertEquals(true, finished.canLoadMore)
     }
 
     @Test
@@ -163,8 +163,9 @@ class SearchPagingTest {
                 SearchTokens.LOAD_MORE_DEBOUNCE_MS,
             ),
         )
-        assertTrue(
+        assertEquals(
             "窗口内的连发被抑制",
+            true,
             SearchPagingPolicy.withinDebounce(
                 now - SearchTokens.LOAD_MORE_DEBOUNCE_MS / 2,
                 now,
@@ -183,7 +184,7 @@ class SearchPagingTest {
             .copy(paging = SearchPagingState.Ended)
         val reset = SearchReducer.reduce(dirty, SearchIntent.ResultsReady(page1))
 
-        assertTrue(reset.hasMore)
+        assertEquals(true, reset.hasMore)
         assertTrue(reset.paging is SearchPagingState.Idle)
     }
 
@@ -194,7 +195,7 @@ class SearchPagingTest {
         val submitted = SearchReducer.reduce(dirty, SearchIntent.Submit)
 
         assertTrue(submitted.loadState is SearchLoadState.Loading)
-        assertTrue(submitted.hasMore)
+        assertEquals(true, submitted.hasMore)
         assertTrue(submitted.paging is SearchPagingState.Idle)
     }
 
@@ -241,7 +242,8 @@ class SearchPagingTest {
             SearchPagingPolicy.bottomReached(totalItemsCount = 3, lastVisibleIndex = 2, footerCount = 1),
         )
         // 长列表滚到末条内容（下标 = 内容总数 - 1），脚注尚未可见 → 触发。
-        assertTrue(
+        assertEquals(
+            true,
             SearchPagingPolicy.bottomReached(totalItemsCount = 11, lastVisibleIndex = 9, footerCount = 1),
         )
         // 可见区还在中部，不触发。

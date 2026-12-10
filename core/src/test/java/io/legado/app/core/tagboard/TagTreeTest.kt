@@ -43,9 +43,8 @@ class TagTreeTest {
         val result = TagTreeMerger.merge(listOf(TagInput(0, "玄幻/仙侠")))
         assertTrue(result is TreeOutcome.Built)
         val built = result as TreeOutcome.Built
-        val node = topChild(built, "玄幻")
-        assertTrue(node != null)
-        assertEquals(listOf("仙侠"), node!!.children.map { it.label })
+        val node = requireNotNull(topChild(built, "玄幻")) { "子节点不应为空" }
+        assertEquals(listOf("仙侠"), node.children.map { it.label })
     }
 
     @Test
@@ -54,8 +53,8 @@ class TagTreeTest {
         val result = TagTreeMerger.merge(listOf(TagInput(0, "玄幻/仙侠"), TagInput(1, "玄幻/仙侠")))
         assertTrue(result is TreeOutcome.Built)
         val built = result as TreeOutcome.Built
-        val node = topChild(built, "玄幻")
-        assertEquals(1, node!!.children.size)
+        val node = requireNotNull(topChild(built, "玄幻")) { "子节点不应为空" }
+        assertEquals(1, node.children.size)
     }
 
     @Test
@@ -64,8 +63,8 @@ class TagTreeTest {
         val result = TagTreeMerger.merge(listOf(TagInput(0, "玄幻/玄幻/仙侠")))
         assertTrue(result is TreeOutcome.Built)
         val built = result as TreeOutcome.Built
-        val node = topChild(built, "玄幻")
-        assertEquals(listOf("仙侠"), node!!.children.map { it.label })
+        val node = requireNotNull(topChild(built, "玄幻")) { "子节点不应为空" }
+        assertEquals(listOf("仙侠"), node.children.map { it.label })
     }
 
     @Test
@@ -76,10 +75,10 @@ class TagTreeTest {
         val built = result as TreeOutcome.Built
         assertEquals(1, built.trace.deepPaths.size)
         assertEquals(3, built.trace.deepPaths.first().keptDepth)
-        var cursor = topChild(built, "a")
-        assertEquals("b", cursor!!.children.first().label)
-        cursor = cursor!!.children.first()
-        assertEquals("c", cursor!!.children.first().label)
+        var cursor = requireNotNull(topChild(built, "a")) { "子节点不应为空" }
+        assertEquals("b", cursor.children.first().label)
+        cursor = cursor.children.first()
+        assertEquals("c", cursor.children.first().label)
     }
 
     @Test

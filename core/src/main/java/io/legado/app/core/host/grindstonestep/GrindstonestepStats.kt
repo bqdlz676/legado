@@ -50,20 +50,20 @@ object GrindstonestepStats {
         if (valid.isEmpty()) {
             return StepSummary(0, 0, invalid, emptyMap(), "未定阶", "未定阶", 0.0, "未定阶", 0, 0, 0, emptyMap())
         }
-        val steps = valid.map { it.step!! }
+        val steps = valid.mapNotNull { it.step }
         val counts = steps.groupingBy { it.label }.eachCount()
-        val darkest = steps.minByOrNull { it.order }!!
-        val lightest = steps.maxByOrNull { it.order }!!
+        val darkest = steps.minByOrNull { it.order }?.label ?: "未定阶"
+        val lightest = steps.maxByOrNull { it.order }?.label ?: "未定阶"
         val avgOrder = steps.map { it.order }.average()
-        val mostFrequent = counts.maxByOrNull { it.value }!!.key
+        val mostFrequent = counts.maxByOrNull { it.value }?.key ?: "未定阶"
         val split = splitTransitions(valid)
         return StepSummary(
             total,
             valid.size,
             invalid,
             counts,
-            darkest.label,
-            lightest.label,
+            darkest,
+            lightest,
             avgOrder,
             mostFrequent,
             split.deepToLight + split.lightToDeep,
@@ -80,9 +80,9 @@ object GrindstonestepStats {
 
     // 深浅跨度：最深阶与最浅阶序号之差；空批次或单阶记 0。
     fun orderSpread(outcomes: List<StepOutcome>): Int {
-        val orders = outcomes.filter { it.ok && it.step != null }.map { it.step!!.order }
+        val orders = outcomes.filter { it.ok && it.step != null }.mapNotNull { it.step }.map { it.order }
         if (orders.isEmpty()) return 0
-        return orders.max() - orders.min()
+        return (orders.maxOrNull() ?: 0) - (orders.minOrNull() ?: 0)
     }
 
     // 过渡走向拆分入口：供报表区分由浓转淡与蘸墨回深的次数。
@@ -119,7 +119,7 @@ object GrindstonestepStats {
 
     // 中位阶序：合法条目序号排序后取中位；空批次记 0。
     fun medianOrder(outcomes: List<StepOutcome>): Double {
-        val orders = outcomes.filter { it.ok && it.step != null }.map { it.step!!.order }.sorted()
+        val orders = outcomes.filter { it.ok && it.step != null }.mapNotNull { it.step }.map { it.order }.sorted()
         if (orders.isEmpty()) return 0.0
         val mid = orders.size / 2
         return if (orders.size % 2 == 1) orders[mid].toDouble() else (orders[mid - 1] + orders[mid]) / 2.0

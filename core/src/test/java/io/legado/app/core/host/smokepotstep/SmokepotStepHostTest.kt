@@ -129,7 +129,17 @@ class SmokepotStepHostTest {
             SmokepotStepHost.bandOf(-5.0)
         )
         val summary = SmokepotStepStats.summarize(results)
-        assertEquals(0.5, summary.percentages[1], 1e-9)
+        assertEquals(0.5, summary.percentages[1] ?: 0.0, 1e-9)
         assertEquals(1, summary.invalidCount)
+    }
+
+    // 负向保护：distanceToRange 对 NaN/Inf 原样回调用方；主判档 bandOf 把超量程与 NaN 落未定 invalid，不抛异常。
+    @Test
+    fun `距离到量程对 NaN 与 Inf 原样回传现状留痕`() {
+        assertTrue(SmokepotStepHost.distanceToRange(Double.NaN).isNaN())
+        assertTrue(SmokepotStepHost.distanceToRange(Double.POSITIVE_INFINITY).isInfinite())
+        assertFalse(SmokepotStepHost.inRange(Double.POSITIVE_INFINITY))
+        assertFalse(SmokepotStepHost.inRange(Double.NaN))
+        assertFalse(SmokepotStepHost.bandOf(Double.POSITIVE_INFINITY).valid)
     }
 }

@@ -2,7 +2,6 @@ package io.legado.app.ui2.backuppage
 
 import io.legado.app.ui2.backuppage.state.RestorePreviewUi
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -35,7 +34,7 @@ class RestorePreviewTest {
 
     @Test
     fun `different version returns warning`() {
-        assertNotNull(preview("1.0.0").mismatchWarning("2.0.0"))
+        requireNotNull(preview("1.0.0").mismatchWarning("2.0.0"))
     }
 
     @Test
@@ -67,7 +66,7 @@ class RestorePreviewTest {
 
     @Test
     fun `same patch branch different build warns`() {
-        assertNotNull(preview("1.0.0").mismatchWarning("1.0.1"))
+        requireNotNull(preview("1.0.0").mismatchWarning("1.0.1"))
     }
 
     @Test

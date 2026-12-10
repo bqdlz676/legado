@@ -5,6 +5,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 列表 Diff 生命周期接线契约静态扫描（纯 JVM，只用 org.junit；只读源码）。
+ *
+ * 覆盖：Diff 结果只在主线程、且页面处于 resumed 时应用；不挂 handler.post / @post，
+ * 生命周期退出不残留消息回调。断言以源码包含为准。
+ */
 class RecyclerAdapterDiffLifecycleTest {
 
     @Test

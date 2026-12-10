@@ -27,9 +27,6 @@ object SugarcaneFormHost {
     /** 出糖率分级阈值·中：高于此线记中，低于记薄。 */
     private const val GRADE_MID = 0.05
 
-    /** 成糖估算浮动：经验上下限按估算值上下浮动一成。 */
-    private const val SUGAR_MARGIN = 0.10
-
     /**
      * 核算一捆蔗料。
      *
@@ -200,8 +197,8 @@ object SugarcaneFormHost {
     fun estimateSugarRange(model: SugarcaneFormModel): Pair<Double, Double> {
         if (!model.isValid) return 0.0 to 0.0
         val point = estimateSugar(model)
-        val low = point * (1.0 - SUGAR_MARGIN)
-        val high = point * (1.0 + SUGAR_MARGIN)
+        val low = point * (1.0 - SugarcaneFormModel.SUGAR_MARGIN)
+        val high = point * (1.0 + SugarcaneFormModel.SUGAR_MARGIN)
         return low to high
     }
 

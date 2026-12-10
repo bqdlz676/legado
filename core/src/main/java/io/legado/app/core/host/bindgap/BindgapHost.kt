@@ -33,12 +33,12 @@ class BindgapHost {
         )
     }
 
-    /** 缝隙：厚度按松弛千分比折减；非法入参给 0，除前判零。 */
+    /** 缝隙：厚度按松弛千分比折减；非法入参给 0，除前判零。乘积走 Long，避免厚度×千分比 Int 回绕。 */
     fun gapBetween(sigThickness: Int, tension: Int): Int {
         if (sigThickness <= 0) return 0
         if (tension < TENSION_MIN || tension > TENSION_MAX) return 0
         val relaxed = TENSION_MAX - tension
-        return sigThickness * relaxed / TENSION_MAX
+        return (sigThickness.toLong() * relaxed / TENSION_MAX).toInt()
     }
 
     /** 松弛千分比：张力越低松弛越大；越界给 0。 */
@@ -54,11 +54,11 @@ class BindgapHost {
         return if (quarter < 1) 1 else quarter
     }
 
-    /** 是否加衬：缝隙达到帖厚四分之一（整数比较 gap*4 ≥ thickness）时加。 */
+    /** 是否加衬：缝隙达到帖厚四分之一（整数比较 gap*4 ≥ thickness*1）时加；比较两侧走 Long 防回绕。 */
     fun needLiner(sigThickness: Int, tension: Int): Boolean {
         if (sigThickness <= 0) return false
         val gap = gapBetween(sigThickness, tension)
-        return gap * LINER_NUM >= sigThickness * LINER_DEN
+        return gap.toLong() * LINER_DEN >= sigThickness.toLong() * LINER_NUM
     }
 
     /** 衬条数：按衬条单位厚向上取整；不需加衬给 0，除前判零。 */

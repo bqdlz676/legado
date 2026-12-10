@@ -173,7 +173,8 @@ class CutblankHostTest {
         val h = host()
         inspect(h, 12, 3, 20)
         inspect(h, -3, 3, 20)
-        assertEquals(12, h.state.pages)
+        // 非法分支按入参原值回显（CutblankHost:54-57），不保留上一条报告
+        assertEquals(-3, h.state.pages)
         assertEquals(BlankStage.Failed, h.stage)
     }
 }

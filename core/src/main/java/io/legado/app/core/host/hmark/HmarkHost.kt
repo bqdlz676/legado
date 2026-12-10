@@ -15,6 +15,7 @@ class HmarkHost {
 
     /**
      * 高亮入口：先挡时刻非法与尺寸负值，再挡类型非法，随后挡缺参、过粗，最后出 Ready。
+     * 校验按固定顺序逐级收口，非法输入在几何折算前被拦下，避免脏尺寸算出不可用的画笔参数。
      */
     fun evaluate(input: MarkInput): MarkResult {
         if (input.nowMs < 0L) {
@@ -31,7 +32,7 @@ class HmarkHost {
         }
 
         val geom = compute(input.markType, input.glyphHeightPx, input.strokeWidthPx)
-        val tooThick = input.strokeWidthPx > input.glyphHeightPx * THICK_RATIO_PER_MILLE / 1000
+        val tooThick = input.strokeWidthPx > input.glyphHeightPx.toLong() * THICK_RATIO_PER_MILLE / 1000
 
         if (tooThick) {
             return MarkResult.Degraded(
@@ -58,33 +59,33 @@ class HmarkHost {
     private fun compute(type: Int, glyph: Int, stroke: Int): MarkGeom = when (type) {
         TYPE_UNDERLINE -> MarkGeom(
             height = stroke,
-            upper = glyph * 950 / 1000,
-            lower = glyph * 50 / 1000,
+            upper = (glyph.toLong() * 950 / 1000).toInt(),
+            lower = (glyph.toLong() * 50 / 1000).toInt(),
             gap = 0,
         )
         TYPE_WAVE -> MarkGeom(
-            height = glyph * 180 / 1000,
-            upper = glyph * 820 / 1000,
-            lower = glyph * 120 / 1000,
+            height = (glyph.toLong() * 180 / 1000).toInt(),
+            upper = (glyph.toLong() * 820 / 1000).toInt(),
+            lower = (glyph.toLong() * 120 / 1000).toInt(),
             gap = 0,
         )
         TYPE_SHADE -> MarkGeom(
-            height = glyph * 920 / 1000,
-            upper = glyph * 60 / 1000,
-            lower = glyph * 60 / 1000,
+            height = (glyph.toLong() * 920 / 1000).toInt(),
+            upper = (glyph.toLong() * 60 / 1000).toInt(),
+            lower = (glyph.toLong() * 60 / 1000).toInt(),
             gap = 0,
         )
         TYPE_BOX -> MarkGeom(
             height = glyph,
-            upper = glyph * 100 / 1000,
-            lower = glyph * 100 / 1000,
+            upper = (glyph.toLong() * 100 / 1000).toInt(),
+            lower = (glyph.toLong() * 100 / 1000).toInt(),
             gap = 0,
         )
         else -> MarkGeom(
             height = stroke,
-            upper = glyph * 950 / 1000,
-            lower = glyph * 50 / 1000,
-            gap = if (stroke > 0) stroke * 2 else glyph * 80 / 1000,
+            upper = (glyph.toLong() * 950 / 1000).toInt(),
+            lower = (glyph.toLong() * 50 / 1000).toInt(),
+            gap = if (stroke > 0) (stroke.toLong() * 2).toInt() else (glyph.toLong() * 80 / 1000).toInt(),
         )
     }
 

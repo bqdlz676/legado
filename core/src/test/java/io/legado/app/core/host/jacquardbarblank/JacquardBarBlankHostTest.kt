@@ -155,4 +155,34 @@ class JacquardBarBlankHostTest {
         assertEquals(BlankCase.ZERO_HOLES.code, r.caseCode)
         assertEquals(0, r.safeHoles)
     }
+
+    @Test
+    fun `single thickness infinite falls into oversize`() {
+        val r = host.analyze(RawBoard(20, 100.0, Double.POSITIVE_INFINITY))
+        assertEquals(BlankCase.OVERSIZE.code, r.caseCode)
+    }
+
+    @Test
+    fun `tiny thickness raised to lower bound`() {
+        val r = host.analyze(RawBoard(20, 100.0, 0.05))
+        assertEquals(BlankCase.TINY.code, r.caseCode)
+        assertEquals(BlankLimits.MIN_THICKNESS, r.safeThickness, 0.0)
+    }
+
+    @Test
+    fun `stats clamp length count and fallback ratio`() {
+        val results = listOf(
+            host.analyze(RawBoard(20000, 99999.0, 200.0)),
+            host.analyze(RawBoard(30, 120.0, 6.0)),
+        )
+        val summary = stats.summarize(results)
+        assertEquals(1, summary.clampLengthCount)
+        assertEquals(0.5, summary.fallbackRatio, 0.001)
+    }
+
+    @Test
+    fun `normal board length margin reads back`() {
+        val r = host.analyze(RawBoard(30, 120.0, 6.0))
+        assertEquals(BlankLimits.MAX_LENGTH - 120.0, r.lengthMargin, 0.0)
+    }
 }

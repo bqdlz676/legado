@@ -2,7 +2,6 @@ package io.legado.app.ui.main.search
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -23,23 +22,26 @@ class SearchModelsTest {
     fun `error and offline expose cached results and block clicks`() {
         val error = SearchUiState(loadState = SearchLoadState.Error("x", cached))
         assertEquals(cached, error.visibleResults)
-        assertTrue(error.isBlocking)
+        assertEquals(true, error.isBlocking)
 
         val offline = SearchUiState(loadState = SearchLoadState.Offline(cached))
         assertEquals(cached, offline.visibleResults)
-        assertTrue(offline.isBlocking)
+        assertEquals(true, offline.isBlocking)
     }
 
     @Test
     fun `idle loading empty expose no results`() {
-        assertTrue(
-            SearchUiState(loadState = SearchLoadState.Idle).visibleResults.isEmpty(),
+        assertEquals(
+            emptyList<SearchResultItem>(),
+            SearchUiState(loadState = SearchLoadState.Idle).visibleResults,
         )
-        assertTrue(
-            SearchUiState(loadState = SearchLoadState.Loading).visibleResults.isEmpty(),
+        assertEquals(
+            emptyList<SearchResultItem>(),
+            SearchUiState(loadState = SearchLoadState.Loading).visibleResults,
         )
-        assertTrue(
-            SearchUiState(loadState = SearchLoadState.Empty("q")).visibleResults.isEmpty(),
+        assertEquals(
+            emptyList<SearchResultItem>(),
+            SearchUiState(loadState = SearchLoadState.Empty("q")).visibleResults,
         )
         assertFalse(
             SearchUiState(loadState = SearchLoadState.Empty("q")).isBlocking,

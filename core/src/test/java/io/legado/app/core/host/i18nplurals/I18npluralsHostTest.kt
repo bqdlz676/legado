@@ -160,4 +160,36 @@ class I18npluralsHostTest {
         assertEquals(1, snap["fallbackCount"])
         assertTrue(PluralStats.Empty.snapshot().values.all { it == 0 })
     }
+
+    @Test
+    fun `failed stage rejects later resolve`() {
+        val h = I18npluralsHost()
+        h.dispatch(I18npluralsEvent.Resolve(PluralRequest(-1L, "en", mapOf(PluralCategory.OTHER to "{count}")), 1000L))
+        val before = h.stats.rejectedCount
+        h.dispatch(
+            I18npluralsEvent.Resolve(
+                PluralRequest(1L, "en", mapOf(PluralCategory.ONE to "{count} book")),
+                2000L,
+            ),
+        )
+        assertEquals(PluralStage.Failed, h.stage)
+        assertEquals(PluralMark.FAILED, h.lastMark)
+        assertEquals(before + 1, h.stats.rejectedCount)
+        assertEquals(1000L, h.state.nowMs)
+    }
+
+    @Test
+    fun `empty templates then resolve recovers ready`() {
+        val h = I18npluralsHost()
+        h.dispatch(I18npluralsEvent.Resolve(PluralRequest(3L, "en", emptyMap()), 1000L))
+        h.dispatch(
+            I18npluralsEvent.Resolve(
+                PluralRequest(1L, "en", mapOf(PluralCategory.ONE to "{count} book")),
+                2000L,
+            ),
+        )
+        assertEquals(PluralStage.Ready, h.stage)
+        assertEquals("1 book", h.state.entry.text)
+        assertEquals(2000L, h.state.nowMs)
+    }
 }

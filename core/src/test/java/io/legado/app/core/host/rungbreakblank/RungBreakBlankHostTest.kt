@@ -144,4 +144,20 @@ class RungBreakBlankHostTest {
         assertEquals(1L, stats.oversizeCount)
         assertEquals(1L, stats.allNanCount)
     }
+
+    @Test
+    fun lowerBoundEndpointsResolveAsNormal() {
+        val spec = specOf(BlankCraft.RISE_MIN_MM, BlankCraft.DIAM_MIN_MM, BlankCraft.SPACING_MIN_MM)
+        assertEquals(FallbackKind.Normal, spec.kind)
+        assertEquals(0, spec.errorCode)
+        assertEquals(0, spec.issueCount)
+        assertEquals(false, spec.filledDefault)
+    }
+
+    @Test
+    fun upperBoundEndpointsResolveAsNormal() {
+        val spec = specOf(BlankCraft.RISE_MAX_MM, BlankCraft.DIAM_MAX_MM, BlankCraft.SPACING_MAX_MM)
+        assertEquals(FallbackKind.Normal, spec.kind)
+        assertEquals(0, spec.errorCode)
+    }
 }

@@ -70,7 +70,7 @@ class BookcornerHost {
     /** 降级置位：发生过 clamped / forced / cleared 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /** 事件入口：每条事件先计入总数，再按封闭集合分发；统一收口分派，外部不直接改内部状态，折角与标记口径只此一处。 */
     fun dispatch(event: BookcornerEvent): CornerState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

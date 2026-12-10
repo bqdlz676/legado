@@ -1,5 +1,8 @@
 package io.legado.app.core.host.censerform
 
+import kotlin.math.max
+import kotlin.math.min
+
 /**
  * 炉形口径的运行统计。
  * 为什么做成不可变累加：每次 record 返回一份新快照，调用方拿到的都是当时截面，
@@ -49,12 +52,12 @@ data class CenserFormStats(
             areaSum
         }
         val nextMaxRadius = if (isOk && out.spreadRadius.isFinite()) {
-            maxOf(maxRadius, out.spreadRadius)
+            max(maxRadius, out.spreadRadius)
         } else {
             maxRadius
         }
         val nextMinRadius = if (isOk && out.spreadRadius.isFinite()) {
-            minOf(minRadius, out.spreadRadius)
+            min(minRadius, out.spreadRadius)
         } else {
             minRadius
         }

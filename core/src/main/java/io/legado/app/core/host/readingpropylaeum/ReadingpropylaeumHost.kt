@@ -127,16 +127,12 @@ class ReadingpropylaeumHost {
 
         recomputeCeremony()
         shadowed = depth > SHADOW_GATE
+        // 遮光由进深闸门决定：柱数事件只回读快照标记，不重复累计遮光计数，避免同态双计。
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingpropylaeumMark.CLAMPED
-            }
-            shadowed -> {
-                degraded = true
-                stats = stats.copy(shadowedCount = stats.shadowedCount + 1)
-                lastMark = ReadingpropylaeumMark.SHADOWED
             }
             else -> lastMark = ReadingpropylaeumMark.PLAIN
         }

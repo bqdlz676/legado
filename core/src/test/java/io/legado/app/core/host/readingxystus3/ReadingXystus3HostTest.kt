@@ -69,6 +69,18 @@ class ReadingXystus3HostTest {
     }
 
     @Test
+    fun `beds reseat after narrow does not double count narrow`() {
+        val h = ReadingXystus3Host()
+        h.dispatch(Readingxystus3Event.SetBeds(6))
+        h.dispatch(Readingxystus3Event.SetWalk(1100))
+        assertEquals(1, h.stats.narrowCount)
+        // 花坛重设：狭窄持续，计数不再增加。
+        h.dispatch(Readingxystus3Event.SetBeds(8))
+        assertEquals(1, h.stats.narrowCount)
+        assertTrue(h.state.narrow)
+    }
+
+    @Test
     fun `walk at twelve hundred stays not narrow`() {
         val h = ReadingXystus3Host()
         h.dispatch(Readingxystus3Event.SetBeds(6))
@@ -169,5 +181,24 @@ class ReadingXystus3HostTest {
         assertEquals(Readingxystus3Mark.CLAMPED, h.lastMark)
         assertEquals(1, h.stats.successCount)
         assertEquals(1, h.stats.clampedCount)
+    }
+
+    // 主路径：成对合规输入各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted pair`() {
+        val h = ReadingXystus3Host()
+        h.dispatch(Readingxystus3Event.SetBeds(6))
+        h.dispatch(Readingxystus3Event.SetWalk(2000))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：花坛满档 12、步道下限 800，游廊感 = 12/12×0.4 + 800/3200×0.6 = 0.55；800 < 1200 判狭窄。
+    @Test
+    fun `full beds and low walk compute partial promenade and narrow`() {
+        val h = ReadingXystus3Host()
+        h.dispatch(Readingxystus3Event.SetBeds(12))
+        h.dispatch(Readingxystus3Event.SetWalk(800))
+        assertEquals(0.55f, h.state.promenade, 1e-3f)
+        assertTrue(h.state.narrow)
     }
 }

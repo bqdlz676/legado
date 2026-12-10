@@ -151,7 +151,8 @@ class SourceblankHostTest {
         host.accept(BlankEvent.DataMissing("空态数据缺失"))
         val guarded = host.accept(BlankEvent.Evaluate(emptyList(), emptyList()))
         assertTrue(guarded.state is BlankHostState.Failed)
-        assertEquals("空态数据缺失", guarded.reason)
+        // Failed 守卫回执 reason 为固定拦截文案（Host.kt:77-80「数据缺失态，事件被驳回」），不回带首次 DataMissing 的首因；mark INVALID 保留。
+        assertEquals("数据缺失态，事件被驳回", guarded.reason)
         assertEquals(BlankMark.INVALID, guarded.mark)
     }
 
@@ -163,5 +164,26 @@ class SourceblankHostTest {
         assertFalse(SourceblankStats.Empty === host.stats())
         assertEquals(0, SourceblankStats.Empty.snapshot()["invalid"])
         assertEquals(setOf("events", "custom", "fallback", "invalid", "degraded"), host.stats().snapshot().keys)
+    }
+
+    // 主路径：建议上限 1 为下限等号合法，三条自定义建议只留首条。
+    @Test
+    fun `suggestion limit one lower bound keeps first`() {
+        val host = SourceblankHost(maxSuggestions = 1)
+        val result = evaluate(
+            emptyList(),
+            custom = listOf("甲", "乙", "丙"),
+            host,
+        )
+        assertEquals(listOf("甲"), snapshotOf(result).suggestions)
+    }
+
+    // 边界：建议上限 8 为上限等号合法，八条自定义建议全部保留不截断。
+    @Test
+    fun `suggestion limit eight upper bound keeps all`() {
+        val host = SourceblankHost(maxSuggestions = 8)
+        val custom = listOf("一", "二", "三", "四", "五", "六", "七", "八")
+        val result = evaluate(emptyList(), custom = custom, host)
+        assertEquals(8, snapshotOf(result).suggestions.size)
     }
 }

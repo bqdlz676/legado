@@ -82,7 +82,7 @@ class HeelWearHost {
         else -> height
     }
 
-    /** 分类别名：与 resolve 同链路，供上层按“归类”语义调用，结果一致。 */
+    /** 分类别名：与 resolve 同链路，供上层按“归类”语义调用，结果一致。预留，尚未接线：当前主源与测试均未调用本方法。 */
     fun classify(length: Double, width: Double, height: Double): BlankOutcome {
         return resolve(length, width, height)
     }
@@ -92,7 +92,7 @@ class HeelWearHost {
         return Triple(HeelWearSpec.DEFAULT_LENGTH, HeelWearSpec.DEFAULT_WIDTH, HeelWearSpec.DEFAULT_HEIGHT)
     }
 
-    /** 摘出轻量摘要：类别、回执码与注记，不含安全值，供列表展示。 */
+    /** 摘出轻量摘要：类别、回执码与注记，不含安全值，供列表展示。预留，尚未接线：当前主源与测试均未调用本方法。 */
     fun summaryOf(outcome: BlankOutcome): BlankSummary {
         return BlankSummary(
             kind = outcome.kind,
@@ -101,10 +101,10 @@ class HeelWearHost {
         )
     }
 
-    /** 类别中文名直出，供注记落档。 */
+    /** 类别中文名直出，供注记落档。预留，尚未接线：当前主源与测试均未调用本方法。 */
     fun describeKind(kind: BlankKind): String = BlankNotes.noteOf(kind)
 
-    /** 取兜底安全值三元组：长、宽、齿高顺序与输入一致，便于上层批量落料。 */
+    /** 取兜底安全值三元组：长、宽、齿高顺序与输入一致，便于上层批量落料。预留，尚未接线：当前主源与测试均未调用本方法。 */
     fun safeTriple(outcome: BlankOutcome): Triple<Double, Double, Double> {
         return Triple(outcome.safeLength, outcome.safeWidth, outcome.safeHeight)
     }
@@ -120,7 +120,7 @@ class HeelWearHost {
     /** 异常兜底类别清单：不含正常件，命中率统计只数这六类。 */
     fun fallbackKindList(): List<BlankKind> = BlankCatalog.fallbackKinds()
 
-    /** 默认料注记：把安全默认长宽高拼成一行，随全 NaN 回执备查。 */
+    /** 默认料注记：把安全默认长宽高拼成一行，随全 NaN 回执备查。预留，尚未接线：当前主源与测试均未调用本方法。 */
     fun defaultsNote(): String {
         val d = defaults()
         return "默认料 长 ${d.first}mm / 宽 ${d.second}mm / 齿高 ${d.third}mm"
@@ -139,6 +139,6 @@ class HeelWearHost {
         return BatchReport(outcomes = outcomes, fallbackCount = fallback, normalCount = normal)
     }
 
-    /** 是否正常件：供上层按布尔快速分流，不必再比对枚举。 */
+    /** 是否正常件：供上层按布尔快速分流，不必再比对枚举。预留，尚未接线：当前主源与测试均未调用本方法。 */
     fun isNormal(outcome: BlankOutcome): Boolean = outcome.kind == BlankKind.NORMAL
 }

@@ -163,4 +163,24 @@ class InkverdaccioHostTest {
         assertEquals(0, empty.eventTotal)
         assertFalse(empty.snapshot().values.any { it != 0 })
     }
+
+    @Test
+    fun `infinite opacity rejected and state untouched`() {
+        val h = host()
+        h.dispatch(InkverdaccioEvent.SetBase(r = 10, g = 20, b = 30))
+        h.dispatch(InkverdaccioEvent.SetOverlay(r = 200, g = 100, b = 50, opacity = Float.POSITIVE_INFINITY))
+        assertNull(h.state.overlay)
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(InkverdaccioMark.REJECTED, h.lastMark)
+    }
+
+    @Test
+    fun `channel values at zero and two fifty five stay plain`() {
+        val h = host()
+        h.dispatch(InkverdaccioEvent.SetBase(r = 0, g = 255, b = 128))
+        assertEquals(0, h.state.result.r)
+        assertEquals(255, h.state.result.g)
+        assertEquals(0, h.stats.clampedCount)
+        assertEquals(InkverdaccioMark.PLAIN, h.lastMark)
+    }
 }

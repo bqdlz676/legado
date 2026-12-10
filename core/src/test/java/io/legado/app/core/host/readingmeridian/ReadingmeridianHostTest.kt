@@ -136,4 +136,25 @@ class ReadingmeridianHostTest {
         val emptySnap = ReadingmeridianStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：两次不同小时各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingmeridianHost()
+        h.dispatch(ReadingmeridianEvent.SetHour(8))
+        h.dispatch(ReadingmeridianEvent.SetHour(12))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：晨段上界 10 仍归晨 0.8，夕段上界 20 仍归夕 0.7。
+    @Test
+    fun `segment upper boundaries stay in their band`() {
+        val h = ReadingmeridianHost()
+        h.dispatch(ReadingmeridianEvent.SetHour(10))
+        assertEquals("晨", h.state.band)
+        assertEquals(0.8f, h.state.intensity, 1e-6f)
+        h.dispatch(ReadingmeridianEvent.SetHour(20))
+        assertEquals("夕", h.state.band)
+        assertEquals(0.7f, h.state.intensity, 1e-6f)
+    }
 }

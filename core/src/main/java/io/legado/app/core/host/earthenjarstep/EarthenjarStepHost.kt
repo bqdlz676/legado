@@ -42,7 +42,7 @@ class EarthenjarStepHost {
                 boundaryNote = boundaryNote
             )
         }
-        if (degree < 0.0) {
+        if (degree < EarthenjarStepModel.MIN_DEGREE) {
             return EarthenjarStepResult(
                 tier = EarthenjarStepTier.INVALID,
                 order = 0,
@@ -98,7 +98,7 @@ class EarthenjarStepHost {
 
     /** 离给定度数最近的边界值；非法度数回落第一档边界 4.0，保证返回确定值。 */
     fun nearestBoundary(degree: Double): Double {
-        if (!degree.isFinite() || degree < 0.0) return EarthenjarStepModel.BOUND_LI_JIANG
+        if (!degree.isFinite() || degree < EarthenjarStepModel.MIN_DEGREE) return EarthenjarStepModel.BOUND_LI_JIANG
         var nearest = boundaryDegrees().first()
         for (boundary in boundaryDegrees()) {
             if (kotlin.math.abs(boundary - degree) < kotlin.math.abs(nearest - degree)) nearest = boundary

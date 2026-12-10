@@ -292,7 +292,8 @@ class GlobeSandboxScaleBridgeTest {
         assertTrue(r is ScaleBridgeResult.OutOfRange)
         val oob = r as ScaleBridgeResult.OutOfRange
         assertEquals(OutOfRangeReason.LNG_OUT_OF_RANGE, oob.reason)
-        assertEquals(40.0, oob.wrappedLng!!, 1e-9)
+        val wrappedLng = requireNotNull(oob.wrappedLng) { "越界回卷经度应非空" }
+        assertEquals(40.0, wrappedLng, 1e-9)
     }
 
     @Test
@@ -301,8 +302,9 @@ class GlobeSandboxScaleBridgeTest {
         assertTrue(r is ScaleBridgeResult.OutOfRange)
         val oob = r as ScaleBridgeResult.OutOfRange
         assertEquals(OutOfRangeReason.PLANE_OUT_OF_BOUNDS, oob.reason)
-        assertEquals(300.0, oob.plane!!.x, 1e-9)
-        assertEquals(0.0, oob.plane!!.y, 1e-9)
+        val plane = requireNotNull(oob.plane) { "越界平面点位应非空" }
+        assertEquals(300.0, plane.x, 1e-9)
+        assertEquals(0.0, plane.y, 1e-9)
     }
 
     // ─────────────────────────── 极点 / 极端输入 / 相机建议 ───────────────────────────

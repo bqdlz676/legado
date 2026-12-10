@@ -188,6 +188,20 @@ class TextNormalizerTest {
     }
 
     @Test
+    fun `双空行低于阈值原样保留不收敛`() {
+        // 红点：空行收敛阈值写成 2，双空行被压成单行，成品换行数不符。
+        val result = asNormalized(normalizer.normalize("a\n\nb"))
+        assertEquals("a\n\nb", result.text)
+    }
+
+    @Test
+    fun `相邻不同标点不跨字符合并`() {
+        // 红点：叠字收敛把不同标点也并成一个，「。，」被洗成「。」或「，」。
+        val result = asNormalized(normalizer.normalize("好。，"))
+        assertEquals("好。，", result.text)
+    }
+
+    @Test
     fun `直引号目标口径下异体引号转直引号`() {
         // 红点：STRAIGHT 映射表漏弯引号，成品残留全角引号，本用例红。
         val result = asNormalized(

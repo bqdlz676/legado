@@ -53,13 +53,13 @@ class WeftWeightHost(private var stats: WeftWeightStats = WeftWeightStats.Empty)
     /** 单条贡献分解透传：两段占比加总分，供选型记录引用。 */
     fun explain(item: RankedCandidate): List<String> = WeftWeightMath.explain(item)
 
-    /** 方案权重透传：返回容纬与顺滑两段权重。 */
+    /** 方案权重透传：返回容纬与顺滑两段权重；口径收口在 Math，Host 不另存一份权重表。 */
     fun weights(scheme: WeightScheme): Pair<Double, Double> = WeftWeightMath.weights(scheme)
 
     /** 方案标签清单透传：供方案切换表渲染。 */
     fun schemeLabels(): List<String> = WeftWeightMath.schemeLabels()
 
-    /** 方案描述透传：权重口径写成一句可读文案。 */
+    /** 方案描述透传：权重口径写成一句可读文案；措辞随 Math 收口，避免两处文案分叉。 */
     fun describeScheme(scheme: WeightScheme): String = WeftWeightMath.describeScheme(scheme)
 
     /** 结果概览透传：方案口径加榜首名单。 */
@@ -68,7 +68,7 @@ class WeftWeightHost(private var stats: WeftWeightStats = WeftWeightStats.Empty)
     /** 名次差距透传：两条记录的总分差。 */
     fun scoreGap(a: RankedCandidate, b: RankedCandidate): Double = WeftWeightMath.scoreGap(a, b)
 
-    /** 候选规模透传：待排序梭次数量。 */
+    /** 候选规模透传：待排序梭次数量；空表由宿主走 Empty 态，此处不判空。 */
     fun candidateCount(candidates: List<WeftCandidate>): Int = WeftWeightMath.candidateCount(candidates)
 
     /** 榜首透传：TopK 首条，空表返回 null。 */

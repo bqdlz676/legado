@@ -131,13 +131,10 @@ class ReadingcloisterHost {
         corridorWidthDp = width
         widthSet = true
         recompute()
+        // 嘈杂由静谧度双维判定收口在柱距事件；廊宽事件只回读快照标记，不重复累计嘈杂计数，避免同态双计。
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
-        }
-        if (noisy) {
-            degraded = true
-            stats = stats.copy(noisyCount = stats.noisyCount + 1)
         }
         lastMark = when {
             clamped -> ReadingcloisterMark.CLAMPED

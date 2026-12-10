@@ -171,4 +171,36 @@ class ReadingBasilica2HostTest {
         assertEquals(0f, h.state.grandeur, 1e-6f)
         assertFalse(h.state.squat)
     }
+
+    @Test
+    fun `squat clears when span raised`() {
+        val h = ReadingBasilica2Host()
+        h.dispatch(Readingbasilica2Event.SetNaves(3))
+        h.dispatch(Readingbasilica2Event.SetSpan(8000))
+        assertTrue(h.state.squat)
+        h.dispatch(Readingbasilica2Event.SetSpan(15000))
+        assertFalse(h.state.squat)
+        assertEquals(1, h.stats.squatCount)
+        assertEquals(0.6163f, h.state.grandeur, 1e-3f)
+        assertEquals(Readingbasilica2Stage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingBasilica2Host()
+        h.dispatch(Readingbasilica2Event.SetNaves(3))
+        h.dispatch(Readingbasilica2Event.SetSpan(15000))
+        h.dispatch(Readingbasilica2Event.SetSpan(15000))
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `second naves dispatch does not double count squat`() {
+        val h = ReadingBasilica2Host()
+        h.dispatch(Readingbasilica2Event.SetNaves(3))
+        h.dispatch(Readingbasilica2Event.SetSpan(8000))
+        assertEquals(1, h.stats.squatCount)
+        h.dispatch(Readingbasilica2Event.SetNaves(2))
+        assertEquals(1, h.stats.squatCount)
+    }
 }

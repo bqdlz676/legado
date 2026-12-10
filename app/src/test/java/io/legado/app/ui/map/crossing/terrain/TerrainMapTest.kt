@@ -24,7 +24,7 @@ class TerrainMapTest {
     @Test
     fun `空尺寸空数据栅格走合成兜底且标记降级`() {
         val fallback = HeightRaster.create(0, 0, null, degradedHint = false)
-        assertTrue(fallback.degraded)
+        assertEquals(true, fallback.degraded)
         assertTrue(fallback.width > 0 && fallback.height > 0)
         assertEquals(fallback.size, fallback.width * fallback.height)
     }
@@ -52,7 +52,7 @@ class TerrainMapTest {
         val data = IntArray(32 * 32) { i -> if (i / 32 in 14..17) 0 else 128 }
         val map = buildMap(HeightRaster.create(32, 32, data, degradedHint = false))
         val water = Cell(5, 15)
-        assertTrue(map.isWater(water))
+        assertEquals(true, map.isWater(water))
         assertFalse(map.isFord(water))
         assertFalse(map.passable(water, ArmyType.REGULAR))
         assertFalse(map.passable(water, ArmyType.CAVALRY))
@@ -63,7 +63,7 @@ class TerrainMapTest {
     fun `通视性同格为真且不抛异常`() {
         val map = buildMap()
         val a = Cell(8, 8)
-        assertTrue(map.visible(a, a))
+        assertEquals(true, map.visible(a, a))
         // 任意两点通视查询不得抛异常（边界 / 遮挡兜底）。
         assertTrue(map.visible(Cell(0, 0), Cell(31, 31)).let { true })
     }

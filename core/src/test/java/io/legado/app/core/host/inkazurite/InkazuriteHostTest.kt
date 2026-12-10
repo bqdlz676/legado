@@ -193,4 +193,31 @@ class InkazuriteHostTest {
         val emptySnap = InkazuriteStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names powder field`() {
+        val h = InkazuriteHost()
+        h.dispatch(InkazuriteEvent.SetPowder(Float.NaN))
+        assertTrue(h.reason!!.contains("粉重"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkazuriteHost()
+        h.dispatch(InkazuriteEvent.SetPowder(Float.POSITIVE_INFINITY))
+        h.dispatch(InkazuriteEvent.Reset)
+        assertEquals(InkazuriteStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkazuriteMark.PLAIN, h.lastMark)
+    }
+
+    @Test
+    fun `wash exactly two with heavy powder effloresces`() {
+        val h = InkazuriteHost()
+        h.dispatch(InkazuriteEvent.SetPowder(50f))
+        h.dispatch(InkazuriteEvent.SetWash(2))
+        // 漂洗 2 满足 ≤ 2，粉重 50 > 40，闸门等号成立判返碱。
+        assertTrue(h.state.efflorescent)
+        assertEquals(1, h.stats.efflorescentCount)
+    }
 }

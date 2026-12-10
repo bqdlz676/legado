@@ -90,9 +90,6 @@ class ReadingmisericordHost {
     /** 是否已设座宽（判据⑥ Empty 口径）。 */
     private var widthKnown: Boolean = false
 
-    /** 是否已设倚靠；未设前不触发麻木标记，避免空数据误报。 */
-    private var reclineKnown: Boolean = false
-
     /** 当前麻木标记（快照回读）。 */
     private var numbed: Boolean = false
 
@@ -163,7 +160,6 @@ class ReadingmisericordHost {
         if (!widthKnown) {
             return reject()
         }
-        reclineKnown = true
 
         // 判据⑤：连续同倚靠同座宽幂等，早退不改状态。
         val idempotent = rawWidth != null && rawRecline != null && rawRecline == n
@@ -208,7 +204,6 @@ class ReadingmisericordHost {
         width = WIDTH_MIN
         recline = RECLINE_MIN
         widthKnown = false
-        reclineKnown = false
         numbed = false
         endurance = 0f
         rawWidth = null

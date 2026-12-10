@@ -91,7 +91,11 @@ class SearchshelfHost {
     )
     private val recorder = SearchshelfStatsRecorder()
 
-    /** 投递一个归架事件，返回迁移回执。 */
+    /**
+     * 投递一个归架事件，返回迁移回执。
+     * 为什么事件收口在这一个入口：列数校验、bookId 下标映射与行列对账只此一处改内部归架，
+     * 外部不就地推坐标，保证 Ready/Degraded/Empty/Failed 四态迁移与归架口径一致。
+     */
     fun accept(event: ShelfEvent): ShelfResult {
         recorder.recordEvent()
         return when (event) {

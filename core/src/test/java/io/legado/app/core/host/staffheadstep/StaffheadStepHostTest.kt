@@ -118,4 +118,20 @@ class StaffheadStepHostTest {
         assertEquals(0, s.dominantStage)
         assertEquals(0, s.occupiedStages)
     }
+
+    // 主路径：杖径 1.0 为直径下限等号合法，落选材一阶，错误码 OK。
+    @Test
+    fun `diameter one lower bound valid`() {
+        val result = classify(StaffheadStepLimits.MIN_DIAMETER_MM)
+        assertEquals(StaffheadStepCodes.OK, result.code)
+        assertEquals(1, result.stageIndex)
+    }
+
+    // 边界：杖径 80.0 为直径上限等号合法，落包铜箍五阶，错误码 OK。
+    @Test
+    fun `diameter eighty upper bound valid`() {
+        val result = classify(StaffheadStepLimits.MAX_DIAMETER_MM)
+        assertEquals(StaffheadStepCodes.OK, result.code)
+        assertEquals(5, result.stageIndex)
+    }
 }

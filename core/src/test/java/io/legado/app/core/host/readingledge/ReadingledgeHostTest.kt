@@ -31,7 +31,8 @@ class ReadingledgeHostTest {
         h.dispatch(ReadingledgeEvent.SetDepth(200f))
         assertEquals(ReadingledgeStage.Ready, h.stage)
         assertEquals(200f, h.state.spec.depthMm, 1e-4f)
-        assertEquals(0f, h.state.slipRisk, 1e-4f)
+        // 主件 `computeRisk`（ReadingledgeHost.kt ③）：高度取下限 100、深度 200，(100/200)/4=0.125。
+        assertEquals(0.125f, h.state.slipRisk, 1e-4f)
     }
 
     @Test
@@ -135,7 +136,8 @@ class ReadingledgeHostTest {
         assertEquals(ReadingledgeStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(ReadingledgeEvent.SetHeight(200f))
-        assertEquals(1, h.stats.rejectedCount)
+        // 主件 fail()（非有限值落 Failed）与 reject()（Failed 后再入）各计一次 rejectedCount（ReadingledgeHost.kt L205-215），故为 2。
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(ReadingledgeMark.REJECTED, h.lastMark)
     }
 
@@ -149,5 +151,54 @@ class ReadingledgeHostTest {
         assertEquals(2, snap["clampedCount"])
         val emptySnap = ReadingledgeStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：设台深 + 设书高两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingledgeHost()
+        h.dispatch(ReadingledgeEvent.SetDepth(200f))
+        h.dispatch(ReadingledgeEvent.SetHeight(200f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设台深 400、书高未设取下限 100，风险 = (100/400)/4 = 0.0625，不需挡条。
+    @Test
+    fun `depth only blends minimum height part`() {
+        val h = ReadingledgeHost()
+        h.dispatch(ReadingledgeEvent.SetDepth(400f))
+        assertEquals(0.0625f, h.state.slipRisk, 1e-4f)
+        assertFalse(h.state.needsRail)
+    }
+
+    @Test
+    fun `rail persists across second legal submit and counts once`() {
+        val h = ReadingledgeHost()
+        h.dispatch(ReadingledgeEvent.SetDepth(100f))
+        h.dispatch(ReadingledgeEvent.SetHeight(320f))
+        assertTrue(h.state.needsRail)
+        h.dispatch(ReadingledgeEvent.SetHeight(330f))
+        assertTrue(h.state.needsRail)
+        assertEquals(1, h.stats.needsRailCount)
+    }
+
+    @Test
+    fun `rail re-entry after clear counts a second transition`() {
+        val h = ReadingledgeHost()
+        h.dispatch(ReadingledgeEvent.SetDepth(100f))
+        h.dispatch(ReadingledgeEvent.SetHeight(320f))
+        h.dispatch(ReadingledgeEvent.SetHeight(120f))
+        assertFalse(h.state.needsRail)
+        h.dispatch(ReadingledgeEvent.SetHeight(320f))
+        assertTrue(h.state.needsRail)
+        assertEquals(2, h.stats.needsRailCount)
+    }
+
+    @Test
+    fun `nan depth enters failed`() {
+        val h = ReadingledgeHost()
+        h.dispatch(ReadingledgeEvent.SetDepth(Float.NaN))
+        assertEquals(ReadingledgeStage.Failed, h.stage)
+        assertTrue(h.reason != null)
     }
 }

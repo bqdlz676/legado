@@ -214,4 +214,27 @@ class SlipGapHostTest {
         assertTrue(host.state().even)
         assertEquals(1, host.statsSnapshot()["tightCount"])
     }
+
+    // 主路径：Cut 设定 + Insert 增量两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `readingpinax5 success count accumulates on accepted events`() {
+        val host = SlipGapHost()
+        host.dispatch(SlipGapEvent.Cut(10, 3))
+        host.dispatch(SlipGapEvent.Insert(5))
+        assertEquals(2, host.statsSnapshot()["successCount"])
+    }
+
+    // 边界：Cut 下限 0/0 落基线，score 0、permille 0，tight / spaced / even 均不置真。
+    @Test
+    fun `readingpinax5 cut zero zero stays at baseline`() {
+        val host = SlipGapHost()
+        host.dispatch(SlipGapEvent.Cut(0, 0))
+        assertEquals(0, host.state().slips)
+        assertEquals(0, host.state().gap)
+        assertFalse(host.state().tight)
+        assertFalse(host.state().spaced)
+        assertFalse(host.state().even)
+        assertEquals(0.0, host.score(), 1e-6)
+        assertEquals(0, host.snapshot()["scorePermille"])
+    }
 }

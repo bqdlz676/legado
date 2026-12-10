@@ -196,4 +196,26 @@ class DaphnestepHostTest {
         assertEquals(0, snap["countZeroCount"])
         assertEquals(0, snap["widthZeroCount"])
     }
+
+    // 对账 · 复位后面孔回退：错误码归零、提示清空、标记回到 READY。
+    @Test
+    fun `reset reverts mark hint and reason code`() {
+        val h = host()
+        inspect(h, 4, 360, 40)
+        h.dispatch(StepEvent.Reset)
+        assertEquals(0, h.reasonCode)
+        assertEquals("", h.lastHint)
+        assertEquals(StepMark.READY, h.lastMark)
+    }
+
+    // 对账 · 本宽偏窄反推建议花序不足一时钳到 1，余宽落末序。
+    @Test
+    fun `back off spikes clamped to one`() {
+        val h = host()
+        inspect(h, 10, 60, 40)
+        assertTrue(h.state.needReduce)
+        assertEquals(1, h.state.advisedSpikes)
+        assertEquals(0, h.state.tailRemain)
+        assertEquals(StepStage.Degraded, h.stage)
+    }
 }

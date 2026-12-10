@@ -15,6 +15,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
+/**
+ * JS 书源书籍内容与文件源下载链接契约守卫。
+ *
+ * 守的边界：卷册占位章跳过 JS 内容并忽略 tag；空内容只允许卷册章，普通章抛内容为空；
+ * 文件源解析下载 url 且不走目录兜底；下载链接为空时拒收并提示。
+ */
 class JsSourceBookTest {
 
     @get:Rule

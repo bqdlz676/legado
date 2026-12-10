@@ -67,6 +67,18 @@ class ShelfcavettoHostTest {
     }
 
     @Test
+    fun `re-issuing radius after nick does not double count`() {
+        val h = ShelfcavettoHost()
+        h.dispatch(ShelfcavettoEvent.SetRadius(10f))
+        h.dispatch(ShelfcavettoEvent.SetProjection(30f))
+        assertEquals(1, h.stats.nickedCount)
+        // 同态再发半径：啃边仍成立，半径事件只回读，计数不再增加。
+        h.dispatch(ShelfcavettoEvent.SetRadius(8f))
+        assertTrue(h.state.nicked)
+        assertEquals(1, h.stats.nickedCount)
+    }
+
+    @Test
     fun `projection equal radius does not nick`() {
         val h = ShelfcavettoHost()
         h.dispatch(ShelfcavettoEvent.SetRadius(20f))
@@ -185,5 +197,25 @@ class ShelfcavettoHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = ShelfcavettoStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：弧半径等于下限 3mm 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `radius equal lower bound clamps neither`() {
+        val h = ShelfcavettoHost()
+        h.dispatch(ShelfcavettoEvent.SetRadius(3f))
+        assertEquals(3f, h.state.spec.radiusMm, 1e-4f)
+        assertEquals(ShelfcavettoMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：出挑深度等于上限 40mm 不钳制，不计 clamped。
+    @Test
+    fun `projection equal upper bound clamps neither`() {
+        val h = ShelfcavettoHost()
+        h.dispatch(ShelfcavettoEvent.SetRadius(60f))
+        h.dispatch(ShelfcavettoEvent.SetProjection(40f))
+        assertEquals(40f, h.state.spec.projectionMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
     }
 }

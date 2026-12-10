@@ -187,4 +187,51 @@ class AnnotListHostTest {
         val empty = AnnotListStats.Empty.snapshot()
         assertTrue(empty.values.all { it == 0 })
     }
+
+    @Test
+    fun `reset retains deduped and invalid counters but clears state`() {
+        val h = hostWith(ann("a"), ann("a"))
+        h.dispatch(AnnotEvent.AskDelete("nope"))
+        h.dispatch(AnnotEvent.Reset)
+        assertEquals(1, h.stats.snapshot()["dedupedCount"])
+        assertEquals(1, h.stats.snapshot()["invalidCount"])
+        assertTrue(h.state.items.isEmpty())
+        assertTrue(h.state.kindFilter.isEmpty())
+        assertNull(h.state.pendingDelete)
+    }
+
+    @Test
+    fun `filter with no match lands empty with no match reason`() {
+        val h = hostWith(ann("a", kind = AnnotKind.HIGHLIGHT))
+        h.dispatch(AnnotEvent.FilterKind(setOf(AnnotKind.NOTE)))
+        assertEquals(AnnotStage.Empty, h.stage)
+        assertEquals(AnnotListHost.REASON_NO_MATCH, h.reason)
+    }
+
+    @Test
+    fun `failed stage rejects later ask delete without clearing reason`() {
+        val h = hostWith(ann("a"))
+        h.dispatch(AnnotEvent.DataMissing("批注源断了"))
+        h.dispatch(AnnotEvent.AskDelete("a"))
+        assertEquals(AnnotStage.Failed, h.stage)
+        assertEquals(1, h.stats.invalidCount)
+        assertEquals("批注源断了", h.reason)
+    }
+
+    @Test
+    fun `empty data ready and fresh host start empty`() {
+        val h = AnnotListHost()
+        h.dispatch(AnnotEvent.DataReady(emptyList()))
+        assertEquals(AnnotStage.Empty, h.stage)
+        assertTrue(h.state.items.isEmpty())
+    }
+
+    @Test
+    fun `failed stage confirm delete marks invalid and keeps failed`() {
+        val h = hostWith(ann("a"))
+        h.dispatch(AnnotEvent.DataMissing("断了"))
+        h.dispatch(AnnotEvent.ConfirmDelete)
+        assertEquals(AnnotStage.Failed, h.stage)
+        assertEquals(1, h.stats.invalidCount)
+    }
 }

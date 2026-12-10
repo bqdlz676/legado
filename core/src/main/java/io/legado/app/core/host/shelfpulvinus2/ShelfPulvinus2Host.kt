@@ -131,16 +131,12 @@ class ShelfPulvinus2Host {
         cushionsSet = true
 
         recomputePillow()
+        // 压扁由床宽闸门判定：垫数事件只回读快照标记，不重复累计压扁计数，避免同态双计。
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = Shelfpulvinus2Mark.CLAMPED
-            }
-            flattenedOf() -> {
-                degraded = true
-                stats = stats.copy(flattenedCount = stats.flattenedCount + 1)
-                lastMark = Shelfpulvinus2Mark.FLATTENED
             }
             else -> lastMark = Shelfpulvinus2Mark.PLAIN
         }

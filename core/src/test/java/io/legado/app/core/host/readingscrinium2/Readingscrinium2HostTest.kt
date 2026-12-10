@@ -154,4 +154,24 @@ class Readingscrinium2HostTest {
         assertEquals(a, Readingscrinium2Stats.Empty.merge(a))
         assertTrue(Readingscrinium2Stats.Empty.snapshot().values.all { it == 0 })
     }
+
+    // 主路径：入匣 + 设封缄两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = fresh()
+        h.dispatch(Readingscrinium2Event.Store)
+        h.dispatch(Readingscrinium2Event.SetSeal(0.6f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：匣容 3 连入两匣，在册 2 未满，仍落 Stored，未触发封缄。
+    @Test
+    fun `two stores below capacity stay stored`() {
+        val h = fresh(ScriniumSpec(capsuleCount = 3, sealLevel = 0.3f))
+        h.dispatch(Readingscrinium2Event.Store)
+        h.dispatch(Readingscrinium2Event.Store)
+        assertEquals(2, h.state.capsules)
+        assertEquals(ScriniumStage.Stored, h.stage)
+        assertEquals(0, h.stats.sealedCount)
+    }
 }

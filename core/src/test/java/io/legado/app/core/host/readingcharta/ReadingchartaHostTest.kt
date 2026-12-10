@@ -151,4 +151,26 @@ class ReadingchartaHostTest {
         val emptySnap = ReadingchartaStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingchartaHost()
+        h.dispatch(ReadingchartaEvent.SetSheets(20))
+        h.dispatch(ReadingchartaEvent.SetRack(750))
+        h.dispatch(ReadingchartaEvent.SetRack(750))
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `tangled clears when rack widens`() {
+        val h = ReadingchartaHost()
+        h.dispatch(ReadingchartaEvent.SetSheets(20))
+        h.dispatch(ReadingchartaEvent.SetRack(400))
+        assertTrue(h.state.tangled)
+        h.dispatch(ReadingchartaEvent.SetRack(750))
+        assertFalse(h.state.tangled)
+        assertEquals(1, h.stats.tangledCount)
+        assertEquals(0.5801f, h.state.tidy, 1e-3f)
+        assertEquals(ReadingchartaStage.Degraded, h.stage)
+    }
 }

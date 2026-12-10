@@ -225,4 +225,47 @@ class VatscoopstepHostTest {
         assertEquals(0, snap["outOfRangeCount"])
         assertEquals(0, snap["degradedCount"])
     }
+
+    @Test
+    fun `failed host recovers on later valid inspect`() {
+        val h = host()
+        inspect(h, -1)
+        inspect(h, 30)
+        assertEquals(StepStage.Ready, h.stage)
+        assertEquals(1, h.stats.invalidCount)
+        assertEquals(1, h.stats.readyCount)
+    }
+
+    @Test
+    fun `reset retains invalid outOfRange counters`() {
+        val h = host()
+        inspect(h, -1)
+        inspect(h, 101)
+        h.dispatch(StepEvent.Reset)
+        assertEquals(StepStage.Empty, h.stage)
+        assertEquals(1, h.stats.invalidCount)
+        assertEquals(1, h.stats.outOfRangeCount)
+        // eventTotal 每条 dispatch +1（主件 44），两条 Inspect + 一条 Reset 共 3。
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `mixed batch tally matches inspects`() {
+        val h = host()
+        inspect(h, -1)
+        inspect(h, 101)
+        inspect(h, 0)
+        inspect(h, 60)
+        assertEquals(4, h.stats.eventTotal)
+        assertEquals(1, h.stats.invalidCount)
+        assertEquals(1, h.stats.outOfRangeCount)
+        assertEquals(1, h.stats.readyCount)
+        assertEquals(1, h.stats.degradedCount)
+    }
+
+    @Test
+    fun `fresh host snapshot baseline all zero`() {
+        val h = host()
+        assertTrue(h.stats.snapshot().values.all { it == 0 })
+    }
 }

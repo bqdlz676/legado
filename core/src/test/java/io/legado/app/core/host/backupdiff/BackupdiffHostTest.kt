@@ -163,4 +163,33 @@ class BackupdiffHostTest {
         assertEquals(1, snapshot.kept.size)
         assertTrue(snapshot.conflictIds.isEmpty())
     }
+
+    @Test
+    fun `stats snapshot exposes per list counts by key`() {
+        val host = seededHost(
+            listOf(
+                entry("a", "新增", 100L, 0L),
+                entry("b", "覆盖", 500L, 200L),
+                entry("c", "保留", 300L, 300L),
+                entry("d", "冲突", 100L, 700L),
+            ),
+        )
+        host.accept(DiffEvent.Compare(nowMs = 1000L))
+        val snap = host.stats().snapshot()
+        assertEquals(4, snap["total"])
+        assertEquals(1, snap["addedCount"])
+        assertEquals(1, snap["overwrittenCount"])
+        assertEquals(2, snap["keptCount"])
+        assertEquals(1, snap["conflictCount"])
+    }
+
+    @Test
+    fun `classify empty source yields zero lists`() {
+        val pure = BackupdiffHost().classify(emptyList())
+        assertEquals(0, pure.total)
+        assertTrue(pure.added.isEmpty())
+        assertTrue(pure.overwritten.isEmpty())
+        assertTrue(pure.kept.isEmpty())
+        assertTrue(pure.conflictIds.isEmpty())
+    }
 }

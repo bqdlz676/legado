@@ -136,8 +136,8 @@ data class SanitizedInput(
     val lengthFinite: Boolean,
     val angleFinite: Boolean,
 ) {
-    /** 双项皆非有限：归入全 NaN 类的依据。 */
-    val allNonFinite: Boolean
+    /** 任一非有限值（NaN 或 ±Infinity）：骨长与开度角只要有一项不有限即成立，归入全 NaN 类的依据。 */
+    val anyNonFinite: Boolean
         get() = !lengthFinite || !angleFinite
 }
 

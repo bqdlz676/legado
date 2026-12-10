@@ -161,4 +161,40 @@ class FrameLineHostTest {
         val emptySnap = FrameLineStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `内框恰余一边为合法边界内框为零失败`() {
+        val one = FrameLineHost()
+        one.dispatch(FrameLineEvent.SetPage(21, 201, 10, 1000L))
+        // inset=10 < MIN_MARGIN=12 判需缩版心（Host.kt:117）→ Degraded（:149）；innerW=1 仍合法
+        assertEquals(FrameLineStage.Degraded, one.stage)
+        assertEquals(1, one.state.innerW)
+
+        val zero = FrameLineHost()
+        zero.dispatch(FrameLineEvent.SetPage(20, 200, 10, 1000L))
+        assertEquals(FrameLineStage.Failed, zero.stage)
+        assertEquals(0, zero.state.innerW)
+    }
+
+    @Test
+    fun `综合批次缩版心幂等失败拒收计数时刻回查`() {
+        val h = FrameLineHost()
+        h.dispatch(FrameLineEvent.SetPage(300, 200, 20, 1000L))
+        h.dispatch(FrameLineEvent.SetPage(300, 200, 8, 1001L))
+        h.dispatch(FrameLineEvent.SetPage(300, 200, 8, 1002L))
+        h.dispatch(FrameLineEvent.SetPage(300, -1, 10, 1003L))
+        h.dispatch(FrameLineEvent.SetPage(300, 200, 10, 1004L))
+        val s = h.stats
+        assertEquals(5, s.eventTotal)
+        assertEquals(2, s.successCount)
+        assertEquals(1, s.shrinkCount)
+        assertEquals(1, s.idempotentCount)
+        assertEquals(1, s.failedCount)
+        assertEquals(1, s.rejectedCount)
+        assertEquals(1002L, s.lastSeenMs)
+
+        h.dispatch(FrameLineEvent.Reset)
+        assertEquals(5, h.stats.eventTotal)
+        assertEquals(FrameLineStage.Empty, h.stage)
+    }
 }

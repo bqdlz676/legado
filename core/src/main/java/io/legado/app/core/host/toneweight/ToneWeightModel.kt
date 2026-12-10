@@ -45,7 +45,7 @@ data class ToneCandidate(
     val woodCost: Double
 )
 
-/** 被剔除候选的原因记录，便于回溯为何没进排序。 */
+/** 被剔除候选的原因记录；留存原因便于回溯为何没进排序，而不是只看到榜单少人。 */
 data class RejectedCandidate(
     val id: String,
     val reason: String
@@ -76,7 +76,7 @@ data class RankedEntry(
     var woodRaw: Double = 0.0
 }
 
-/** 排序总结果：入选榜单与剔除名单分开承载。 */
+/** 排序总结果：入选榜单与剔除名单分开承载，避免榜单混入未通过校验的非法候选。 */
 data class ToneWeightResult(
     val entries: List<RankedEntry>,
     val rejected: List<RejectedCandidate>,

@@ -123,6 +123,22 @@ class SolarFormHostTest {
     }
 
     @Test
+    fun `混入 Inf 时只在有效样本上计算`() {
+        val samples = listOf(sample(300, Double.POSITIVE_INFINITY), sample(600, 9.0), sample(900, Double.NEGATIVE_INFINITY))
+        val r = host.analyze(samples)
+        assertEquals(SolarFormCode.OK, r.errorCode)
+        assertEquals(1, r.validSampleCount)
+        assertEquals(9.0, r.maxAltitude, 1e-9)
+    }
+
+    @Test
+    fun `全部 Inf 返回 ALL_NAN 兜底不抛异常`() {
+        val r = host.analyze(listOf(sample(300, Double.POSITIVE_INFINITY), sample(600, Double.NEGATIVE_INFINITY)))
+        assertEquals(SolarFormCode.ALL_NAN, r.errorCode)
+        assertTrue(r.maxMinute < 0)
+    }
+
+    @Test
     fun `极大高度角不崩溃`() {
         val r = host.analyze(listOf(sample(720, 90.0)))
         assertEquals(SolarFormCode.OK, r.errorCode)
@@ -146,5 +162,26 @@ class SolarFormHostTest {
         val s = stats.summarize(emptyList())
         assertEquals(0, s.sampleCount)
         assertTrue(s.meanAltitude.isNaN())
+    }
+
+    // 对账 · 详细入口上升走势回查昼段起止与高于地平线样本数。
+    @Test
+    fun `detail rising trend reports day boundaries`() {
+        val samples = listOf(sample(300, 1.0), sample(720, 8.0))
+        val d = host.analyzeDetail(samples)
+        assertEquals(SolarFormCode.OK, d.code)
+        assertEquals(SolarTrend.RISING, d.trend)
+        assertEquals(300, d.boundary.dayStart)
+        assertEquals(720, d.boundary.dayEnd)
+        assertEquals(2, d.aboveHorizonCount)
+    }
+
+    // 对账 · 统计中位数取中间值，高于地平线占比按有效样本均分。
+    @Test
+    fun `stats median and above ratio`() {
+        val samples = listOf(sample(300, -2.0), sample(600, 10.0), sample(900, 4.0))
+        val s = stats.summarize(samples)
+        assertEquals(4.0, s.medianAltitude, 1e-9)
+        assertEquals(2.0 / 3.0, s.aboveRatio, 1e-9)
     }
 }

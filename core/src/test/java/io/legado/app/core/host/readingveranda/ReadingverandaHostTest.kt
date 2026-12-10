@@ -153,4 +153,45 @@ class ReadingverandaHostTest {
         val emptySnap = ReadingverandaStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：成对合规输入各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted pair`() {
+        val h = ReadingverandaHost()
+        h.dispatch(ReadingverandaEvent.SetDepth(1000f))
+        h.dispatch(ReadingverandaEvent.SetRail(200f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设中位廊深 1000、栏杆未设取 0，挡风度 = 0/1000×1.2 = 0，不避风。
+    @Test
+    fun `depth only blends zero rail part`() {
+        val h = ReadingverandaHost()
+        h.dispatch(ReadingverandaEvent.SetDepth(1000f))
+        assertEquals(0f, h.state.breezeBlock, 1e-4f)
+        assertFalse(h.state.sheltered)
+    }
+
+    @Test
+    fun `shelter persists across second legal submit and counts once`() {
+        val h = ReadingverandaHost()
+        h.dispatch(ReadingverandaEvent.SetDepth(400f))
+        h.dispatch(ReadingverandaEvent.SetRail(400f))
+        assertTrue(h.state.sheltered)
+        h.dispatch(ReadingverandaEvent.SetDepth(600f))
+        assertTrue(h.state.sheltered)
+        assertEquals(1, h.stats.shelteredCount)
+    }
+
+    @Test
+    fun `shelter re-entry after clear counts a second transition`() {
+        val h = ReadingverandaHost()
+        h.dispatch(ReadingverandaEvent.SetDepth(400f))
+        h.dispatch(ReadingverandaEvent.SetRail(400f))
+        h.dispatch(ReadingverandaEvent.SetDepth(800f))
+        assertFalse(h.state.sheltered)
+        h.dispatch(ReadingverandaEvent.SetDepth(400f))
+        assertTrue(h.state.sheltered)
+        assertEquals(2, h.stats.shelteredCount)
+    }
 }

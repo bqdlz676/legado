@@ -62,7 +62,7 @@ class EarthenjarStepStats {
         val counter = HashMap<EarthenjarStepTier, Int>()
         for (tier in EarthenjarStepTier.values()) counter[tier] = 0
         for (model in models) {
-            counter[model.tier] = counter[model.tier]!! + 1
+            counter[model.tier] = (counter[model.tier] ?: 0) + 1
         }
         return counter
     }
@@ -103,7 +103,7 @@ class EarthenjarStepStats {
         val dist = distribution(models)
         val ratio = HashMap<EarthenjarStepTier, Double>()
         for (tier in EarthenjarStepTier.values()) {
-            ratio[tier] = if (valid == 0) 0.0 else (dist[tier]!!.toDouble() / valid)
+            ratio[tier] = if (valid == 0) 0.0 else (dist[tier] ?: 0).toDouble() / valid
         }
         return ratio
     }

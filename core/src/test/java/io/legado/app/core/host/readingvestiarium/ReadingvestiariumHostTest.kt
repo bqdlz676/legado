@@ -176,4 +176,32 @@ class ReadingvestiariumHostTest {
         // 降级锁存粘性：即便参数回到良好区间，阶段仍为 Degraded。
         assertEquals(ReadingvestiariumStage.Degraded, h.stage)
     }
+
+    // 主路径：成对合规输入各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted pair`() {
+        val h = ReadingvestiariumHost()
+        h.dispatch(ReadingvestiariumEvent.SetHooks(60))
+        h.dispatch(ReadingvestiariumEvent.SetTurnover(20))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设中位挂架 60、周转未设取 0，顺畅度 = 60/120×0.4 + 0/40×0.6 = 0.2；周转未超 30 不积压。
+    @Test
+    fun `hooks only blends zero turnover part`() {
+        val h = ReadingvestiariumHost()
+        h.dispatch(ReadingvestiariumEvent.SetHooks(60))
+        assertEquals(0.2f, h.state.flow, 1e-4f)
+        assertFalse(h.state.backlogged)
+    }
+
+    @Test
+    fun `second hooks dispatch does not double count backlogged`() {
+        val h = ReadingvestiariumHost()
+        h.dispatch(ReadingvestiariumEvent.SetHooks(60))
+        h.dispatch(ReadingvestiariumEvent.SetTurnover(35))
+        assertEquals(1, h.stats.backloggedCount)
+        h.dispatch(ReadingvestiariumEvent.SetHooks(40))
+        assertEquals(1, h.stats.backloggedCount)
+    }
 }

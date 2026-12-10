@@ -155,4 +155,85 @@ class CamphorBoxFormHostTest {
         assertEquals(0.5, ratio, 1e-9)
         assertEquals(CamphorBoxFormResult.ERR_LENGTH, CamphorBoxFormStats.singleFailureCause(listOf(b)))
     }
+
+    @Test
+    fun `方位面积直取六面映射`() {
+        val r = CamphorBoxFormHost.evaluate(box(10.0, 8.0, 6.0, 1.0))
+        assertEquals(80.0, CamphorBoxFormHost.areaOfFace(r, CamphorBoxFace.TOP), 1e-9)
+        assertEquals(48.0, CamphorBoxFormHost.areaOfFace(r, CamphorBoxFace.LEFT), 1e-9)
+        assertEquals(60.0, CamphorBoxFormHost.areaOfFace(r, CamphorBoxFace.BACK), 1e-9)
+    }
+
+    @Test
+    fun `外廓体积合法正非法归零`() {
+        val r = CamphorBoxFormHost.evaluate(box(10.0, 8.0, 6.0, 1.0))
+        assertEquals(480.0, CamphorBoxFormHost.outerVolume(box(10.0, 8.0, 6.0, 1.0)), 1e-9)
+        assertEquals(0.0, CamphorBoxFormHost.outerVolume(box(0.0, 8.0, 6.0, 1.0)), 1e-9)
+    }
+
+    @Test
+    fun `填充比内净除外廓非法回落零`() {
+        val r = CamphorBoxFormHost.evaluate(box(10.0, 8.0, 6.0, 1.0))
+        assertEquals(0.4, CamphorBoxFormHost.fillRatio(box(10.0, 8.0, 6.0, 1.0), r), 1e-9)
+        val bad = CamphorBoxFormHost.evaluate(box(0.0, 8.0, 6.0, 1.0))
+        assertEquals(0.0, CamphorBoxFormHost.fillRatio(box(0.0, 8.0, 6.0, 1.0), bad), 1e-9)
+    }
+
+    @Test
+    fun `长宽比宽非正归零`() {
+        assertEquals(1.25, CamphorBoxFormHost.aspectRatio(box(10.0, 8.0, 6.0, 1.0)), 1e-9)
+        assertEquals(0.0, CamphorBoxFormHost.aspectRatio(box(10.0, 0.0, 6.0, 1.0)), 1e-9)
+    }
+
+    @Test
+    fun `下料块数幅面非正兜底零`() {
+        val r = CamphorBoxFormHost.evaluate(box(10.0, 8.0, 6.0, 1.0))
+        assertEquals(1, CamphorBoxFormHost.estimateBoardCount(r, 40.0, 20.0))
+        assertEquals(0, CamphorBoxFormHost.estimateBoardCount(r, 0.0, 20.0))
+    }
+
+    @Test
+    fun `较大面积取两值上限`() {
+        assertEquals(80.0, CamphorBoxFormHost.largerArea(80.0, 48.0), 1e-9)
+    }
+
+    @Test
+    fun `结果描述合法带面材非法带回退`() {
+        val ok = CamphorBoxFormHost.evaluate(box(10.0, 8.0, 6.0, 1.0))
+        val bad = CamphorBoxFormHost.evaluate(box(0.0, 8.0, 6.0, 1.0))
+        assertTrue(CamphorBoxFormHost.describe(ok).contains("376.0"))
+        assertTrue(CamphorBoxFormHost.describe(bad).startsWith("越界"))
+    }
+
+    @Test
+    fun `方位序号越序兜底盖板`() {
+        assertEquals(CamphorBoxFace.TOP, CamphorBoxFace.at(9))
+        assertEquals(CamphorBoxFace.FRONT, CamphorBoxFace.at(2))
+    }
+
+    @Test
+    fun `缺陷率与按码计数互补`() {
+        val a = CamphorBoxFormHost.evaluate(box(10.0, 8.0, 6.0, 1.0))
+        val b = CamphorBoxFormHost.evaluate(box(0.0, 8.0, 6.0, 1.0))
+        assertEquals(0.5, CamphorBoxFormStats.defectRate(listOf(a, b)), 1e-9)
+        assertEquals(1, CamphorBoxFormStats.countByCode(listOf(a, b), CamphorBoxFormResult.ERR_LENGTH))
+    }
+
+    @Test
+    fun `材积峰值均值与面材极差`() {
+        val a = CamphorBoxFormHost.evaluate(box(10.0, 8.0, 6.0, 1.0))
+        val b = CamphorBoxFormHost.evaluate(box(20.0, 10.0, 8.0, 1.5))
+        assertEquals(b.boardVolume, CamphorBoxFormStats.peakBoardVolume(listOf(a, b)), 1e-9)
+        assertEquals((a.boardVolume + b.boardVolume) / 2.0, CamphorBoxFormStats.avgBoardVolume(listOf(a, b)), 1e-9)
+        assertEquals((376.0 + 880.0) / 2.0, CamphorBoxFormStats.avgPanelArea(listOf(a, b)), 1e-9)
+        assertEquals(504.0, CamphorBoxFormStats.panelAreaSpread(listOf(a, b)), 1e-9)
+    }
+
+    @Test
+    fun `容积最大件与全合法无失败因`() {
+        val a = CamphorBoxFormHost.evaluate(box(10.0, 8.0, 6.0, 1.0))
+        val b = CamphorBoxFormHost.evaluate(box(20.0, 10.0, 8.0, 1.5))
+        assertEquals(b.innerVolume, CamphorBoxFormStats.largestVolumeResult(listOf(a, b))!!.innerVolume, 1e-9)
+        assertEquals(null, CamphorBoxFormStats.singleFailureCause(listOf(a, b)))
+    }
 }

@@ -118,7 +118,8 @@ class ReadingshadowHostTest {
         assertEquals(ReadingshadowStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(ReadingshadowEvent.SetElevation(60f))
-        assertEquals(1, h.stats.rejectedCount)
+        // 非有限值入 Failed 时 fail() 已计一次 rejectedCount；后续 Failed 态拒入事件再计一次，故共 2。
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(ReadingshadowMark.REJECTED, h.lastMark)
     }
 
@@ -153,5 +154,36 @@ class ReadingshadowHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = ReadingshadowStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：设投影 + 设高角两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingshadowHost()
+        h.dispatch(ReadingshadowEvent.SetCast(400f))
+        h.dispatch(ReadingshadowEvent.SetElevation(60f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设中位投影 400、高角未设取 90，阴影 = 400/800×0.6 + (1−90/90)×0.4 = 0.3；未越 0.75 不判过暗。
+    @Test
+    fun `cast only blends top elevation part`() {
+        val h = ReadingshadowHost()
+        h.dispatch(ReadingshadowEvent.SetCast(400f))
+        assertEquals(0.3f, h.state.shadeDepth, 1e-4f)
+        assertFalse(h.state.tooDark)
+    }
+
+    // 过暗状态延续到投影事件时，投影事件只回读标记，不二次累计过暗计数。
+    @Test
+    fun `remaining too dark on cast event does not increment count again`() {
+        val h = ReadingshadowHost()
+        h.dispatch(ReadingshadowEvent.SetCast(800f))
+        h.dispatch(ReadingshadowEvent.SetElevation(10f))
+        assertTrue(h.state.tooDark)
+        assertEquals(1, h.stats.tooDarkCount)
+        h.dispatch(ReadingshadowEvent.SetCast(700f))
+        assertTrue(h.state.tooDark)
+        assertEquals(1, h.stats.tooDarkCount)
     }
 }

@@ -46,12 +46,14 @@ class DaylilystemHost {
     var stats: DaylilystemStats = DaylilystemStats.Empty
         private set
 
-    private var configured: Boolean = false
 
     /** 各段累计偏移轨迹：第 0 项为起点 0，供 [offsetAt] 回查。 */
     private var trace: List<Int> = listOf(0)
 
-    /** 事件入口。 */
+    /**
+     * 事件入口。
+     * 每来一条事件先累计 eventTotal 再分派，统计计数与判定路径解耦，复位后累计读数仍可追溯全部过往事件。
+     */
     fun dispatch(event: StemEvent): StemResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -88,7 +90,6 @@ class DaylilystemHost {
                 outOfFrame = false,
                 advisedBend = FRAME_BEND_MAX,
             )
-            configured = true
             stage = StemStage.Empty
             return state
         }
@@ -125,7 +126,6 @@ class DaylilystemHost {
                 outOfFrame = true,
                 advisedBend = FRAME_BEND_MAX,
             )
-            configured = true
             stage = StemStage.Degraded
             return state
         }
@@ -146,7 +146,6 @@ class DaylilystemHost {
             outOfFrame = false,
             advisedBend = FRAME_BEND_MAX,
         )
-        configured = true
         stage = StemStage.Ready
         return state
     }
@@ -166,7 +165,6 @@ class DaylilystemHost {
             advisedBend = FRAME_BEND_MAX,
         )
         trace = listOf(0)
-        configured = false
         stage = StemStage.Empty
         reasonCode = 0
         lastMark = StemMark.READY

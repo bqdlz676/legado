@@ -109,6 +109,11 @@ class PhotoView @JvmOverloads constructor(
 
     private val mTranslate: Transform = Transform()
 
+    override fun onDetachedFromWindow() {
+        mTranslate.stop()
+        super.onDetachedFromWindow()
+    }
+
     private var mClip: RectF? = null
     private var mFromInfo: Info? = null
     private var mInfoTime: Long = 0

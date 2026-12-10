@@ -2,7 +2,6 @@ package io.legado.app.a.event
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -53,7 +52,7 @@ class EventTest {
     @Test
     fun retryLeavesQueue() {
         val q1 = Reducer.reduce(EventQueue(), UiEvent.Retry)
-        assertTrue(q1.pending.isEmpty())
+        assertEquals(emptyList<UiEvent>(), q1.pending)
     }
 
     /** 正常：Load 为即刻消费事件，不改队列。 */
@@ -68,7 +67,7 @@ class EventTest {
     @Test
     fun dismissOnEmptyNoThrow() {
         val q = Reducer.reduce(EventQueue(), UiEvent.Dismiss)
-        assertTrue(q.pending.isEmpty())
+        assertEquals(emptyList<UiEvent>(), q.pending)
         assertEquals(0, q.pendingCount)
     }
 
@@ -91,7 +90,7 @@ class EventTest {
         var q = Reducer.reduce(EventQueue(), UiEvent.Input("甲"))
         q = Reducer.reduce(q, UiEvent.Dismiss)
         q = Reducer.reduce(q, UiEvent.Dismiss)
-        assertTrue(q.pending.isEmpty())
+        assertEquals(emptyList<UiEvent>(), q.pending)
     }
 
     /** 边界：统计空基线三项归零，类型表为空。 */
@@ -100,7 +99,7 @@ class EventTest {
         val s = EventStats.Empty
         assertEquals(0L, s.total)
         assertEquals(0L, s.unconsumed)
-        assertTrue(s.byType.isEmpty())
+        assertEquals(emptyMap<String, Long>(), s.byType)
     }
 
     /** 正常：入队计未消费，出队扣减，未消费不出现负值。 */

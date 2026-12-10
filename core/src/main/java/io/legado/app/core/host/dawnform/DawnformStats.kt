@@ -1,5 +1,8 @@
 package io.legado.app.core.host.dawnform
 
+import kotlin.math.max
+import kotlin.math.min
+
 
 /**
  * 一日形态统计量：把采样按地上 / 地平 / 地下分组计数，并算有限高度角均值与起伏幅度。
@@ -63,8 +66,8 @@ class DawnformStats {
             if (sample.altitudeFinite()) {
                 finiteSum += sample.altitude
                 finiteCount++
-                maxAlt = if (maxAlt.isNaN()) sample.altitude else maxOf(maxAlt, sample.altitude)
-                minAlt = if (minAlt.isNaN()) sample.altitude else minOf(minAlt, sample.altitude)
+                maxAlt = if (maxAlt.isNaN()) sample.altitude else max(maxAlt, sample.altitude)
+                minAlt = if (minAlt.isNaN()) sample.altitude else min(minAlt, sample.altitude)
             }
         }
 

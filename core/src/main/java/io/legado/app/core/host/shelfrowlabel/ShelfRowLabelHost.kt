@@ -12,6 +12,8 @@ import io.legado.app.core.host.shelfrowlabel.ShelfRowLabelStats
  *
  * 职责：接收 [ShelfRowLabelEvent]，依据本包冻结的迁移规则产出下一个 [RowLabelState] 与
  * 显式 [LabelStage]。视觉侧不得就地改状态，只能发事件；本包不读系统时钟。
+ * 为什么这样做：排序去重、文本兜底与首行 / 可见行闸门判定收口在本类，接线侧只发事件
+ * 不就地改状态，避免壳层各算一套；适用条件不碰平台类型。
  *
  * 迁移要点（对应派单判据）：
  * - 判据①：labels 按 row 升序稳定排序，row < 0 丢弃计 dropped；

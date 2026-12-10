@@ -193,4 +193,24 @@ class ShelfacanthusHostTest {
         val emptySnap = ShelfacanthusStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：叶裂数等于下限 3 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `lobes equal lower bound clamps neither`() {
+        val h = ShelfacanthusHost()
+        h.dispatch(ShelfacanthusEvent.SetLobes(3))
+        assertEquals(3, h.state.spec.lobeCount)
+        assertEquals(ShelfacanthusMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：卷曲度等于上限 1 不钳制，不计 clamped。
+    @Test
+    fun `curl equal upper bound clamps neither`() {
+        val h = ShelfacanthusHost()
+        h.dispatch(ShelfacanthusEvent.SetLobes(10))
+        h.dispatch(ShelfacanthusEvent.SetCurl(1f))
+        assertEquals(1f, h.state.spec.curlRatio, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

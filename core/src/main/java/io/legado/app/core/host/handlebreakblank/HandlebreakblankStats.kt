@@ -25,6 +25,10 @@ data class HandlebreakblankStats(
 ) {
     companion object {
 
+        /**
+         * 空批次零值对象：占比 / 计数全部归零。
+         * 为什么单独出空对象：空列表占比分母为零，提前返回避免除零，也不让空表兜底分支散落在各处。
+         */
         fun empty(): HandlebreakblankStats = HandlebreakblankStats(
             totalCount = 0,
             okCount = 0,
@@ -38,6 +42,10 @@ data class HandlebreakblankStats(
             avgRevisedPerFallback = 0.0
         )
 
+        /**
+         * 从一批兜底结果汇总统计。
+         * 为什么总数做分母并提前防空：空批次已在上方返回空对象，此处分母恒正；未命中类别不补零，保留真实分布。
+         */
         fun from(results: List<BlankResult>): HandlebreakblankStats {
             if (results.isEmpty()) return empty()
             val ok = results.count { it.kindCode == BlankKind.OK.code }

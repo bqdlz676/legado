@@ -2,8 +2,8 @@ package io.legado.app.ui.config.settings
 
 import androidx.compose.runtime.mutableStateOf
 import io.legado.app.ui.book.read.NoteDialogExitGate
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -33,7 +33,7 @@ class SheetExitControllerOpenGateTest {
 
         assertFalse(accepted)
         // 拒收不改阶段：子树仍保留、可见性仍 false，离场动画播完前不叠新弹层。
-        assertTrue(controller.isComposed)
+        assertEquals(true, controller.isComposed)
         assertFalse(controller.visible)
     }
 
@@ -43,23 +43,23 @@ class SheetExitControllerOpenGateTest {
 
         val accepted = controller.openIfAllowed()
 
-        assertTrue(accepted)
-        assertTrue(controller.visible)
-        assertTrue(controller.isComposed)
-        assertTrue(controller.canOpen)
+        assertEquals(true, accepted)
+        assertEquals(true, controller.visible)
+        assertEquals(true, controller.isComposed)
+        assertEquals(true, controller.canOpen)
     }
 
     @Test
     fun `连续两次 open 只认一次 第二次在场段被拒收`() {
         val controller = newController()
 
-        assertTrue(controller.openIfAllowed()) // REMOVED → OPEN
+        assertEquals(true, controller.openIfAllowed()) // REMOVED → OPEN
         val second = controller.openIfAllowed() // OPEN 段重复请求拒收
 
         assertFalse(second)
         // 第二次拒收不改阶段：仍在场、仍可见。
-        assertTrue(controller.visible)
-        assertTrue(controller.isComposed)
+        assertEquals(true, controller.visible)
+        assertEquals(true, controller.isComposed)
     }
 
     @Test
@@ -71,8 +71,8 @@ class SheetExitControllerOpenGateTest {
 
         val accepted = controller.openIfAllowed()
 
-        assertTrue(accepted)
-        assertTrue(controller.visible)
-        assertTrue(controller.canOpen)
+        assertEquals(true, accepted)
+        assertEquals(true, controller.visible)
+        assertEquals(true, controller.canOpen)
     }
 }

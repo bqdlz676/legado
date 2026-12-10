@@ -6,11 +6,16 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.experimental.categories.Category
 
 @Category(RhinoEvalTest::class)
+/**
+ * RSS 排序 URL 解析单测（Rhino 脚本 + 回退口径）。
+ *
+ * 覆盖：多分类值解析、脚本包装结果解析、脚本异常/取消/缺闭合标签/空结果回退源站 URL；
+ * `@js:` 前缀剥离；缓存脚本结果免求值。
+ */
 class RssSortUrlsTest {
 
     private val sourceUrl = "https://example.com/feed"
@@ -132,6 +137,6 @@ class RssSortUrlsTest {
 
         assertFalse(evaluated)
         assertEquals(listOf("Cached" to "https://example.com/cached"), result)
-        assertTrue(result.isNotEmpty())
+        assertEquals(1, result.size)
     }
 }

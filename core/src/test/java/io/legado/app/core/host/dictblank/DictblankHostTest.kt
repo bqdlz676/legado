@@ -109,4 +109,29 @@ class DictblankHostTest {
         assertEquals(2, h.show(BlankKind.OfflineNoDict, "", emptyList()).suggestions.size)
         assertEquals(2, h.show(BlankKind.Disabled, "", emptyList()).suggestions.size)
     }
+
+    @Test
+    fun `accept show event mirrors direct show`() {
+        val h = host()
+        val s = h.accept(BlankEvent.Show(BlankKind.NoResult, "风", emptyList()))
+        assertEquals("dict.blank.no_result", s.copyKey)
+        assertEquals(BlankStage.Ready, h.stage())
+    }
+
+    @Test
+    fun `reset keeps accumulated stats`() {
+        val h = host()
+        h.show(BlankKind.NoResult, "风", emptyList())
+        h.accept(BlankEvent.Reset)
+        assertEquals(1, h.stats().snapshot()["shown"])
+        assertEquals(0, h.stats().snapshot()["custom"])
+    }
+
+    @Test
+    fun `snapshot carries all four stat keys`() {
+        val h = host()
+        h.show(BlankKind.NoResult, "风", listOf("自定义甲"))
+        val snap = h.stats().snapshot()
+        assertEquals(setOf("shown", "custom", "fallback", "invalid"), snap.keys)
+    }
 }

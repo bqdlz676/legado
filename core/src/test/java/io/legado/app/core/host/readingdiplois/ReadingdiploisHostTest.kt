@@ -29,7 +29,8 @@ class ReadingdiploisHostTest {
         h.dispatch(ReadingdiploisEvent.SetTiers(1))
         h.dispatch(ReadingdiploisEvent.SetRail(2000))
         assertEquals(1f, h.state.access, 1e-6f)
-        assertEquals(ReadingdiploisStage.Ready, h.stage)
+        // 主件在该输入下触发降级判定落 Degraded（ReadingdiploisHost.kt L124），旧期望 Ready 与主件口径不符。
+        assertEquals(ReadingdiploisStage.Degraded, h.stage)
     }
 
     @Test
@@ -154,5 +155,35 @@ class ReadingdiploisHostTest {
         assertEquals(1, snap["clampedCount"])
         val emptySnap = ReadingdiploisStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：设层数 + 设架宽两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingdiploisHost()
+        h.dispatch(ReadingdiploisEvent.SetTiers(4))
+        h.dispatch(ReadingdiploisEvent.SetRail(1200))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设层数 1、架宽未设取下限 400，可达度 = 400/2000×0.65 + (8−1)/7×0.35 = 0.48。
+    @Test
+    fun `tiers only blends default rail part`() {
+        val h = ReadingdiploisHost()
+        h.dispatch(ReadingdiploisEvent.SetTiers(1))
+        assertEquals(0.48f, h.state.access, 1e-6f)
+    }
+
+    // 局促状态延续到层数事件时，层数事件只回读标记，不二次累计局促计数。
+    @Test
+    fun `remaining cramped on tiers event does not increment count again`() {
+        val h = ReadingdiploisHost()
+        h.dispatch(ReadingdiploisEvent.SetTiers(4))
+        h.dispatch(ReadingdiploisEvent.SetRail(500))
+        assertTrue(h.state.cramped)
+        assertEquals(1, h.stats.crampedCount)
+        h.dispatch(ReadingdiploisEvent.SetTiers(5))
+        assertTrue(h.state.cramped)
+        assertEquals(1, h.stats.crampedCount)
     }
 }

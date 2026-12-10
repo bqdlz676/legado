@@ -2,7 +2,6 @@ package io.legado.app.core.stats.hourband.pattern
 
 import io.legado.app.core.stats.hourband.dist.HourHistogram
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -27,7 +26,7 @@ class PatternTest {
     fun `夜间边界 23 与 4 归夜间`() {
         assertEquals(PatternBand.NIGHT, PatternBand.bandOf(23))
         assertEquals(PatternBand.NIGHT, PatternBand.bandOf(4))
-        assertTrue(PatternBand.NIGHT.wrapsMidnight)
+        assertEquals(true, PatternBand.NIGHT.wrapsMidnight)
     }
 
     @Test
@@ -117,11 +116,11 @@ class PatternTest {
         val trace = HourTrace.from(mainHistogram())
         assertEquals(3, trace.totalEntries)
         assertEquals(0, trace.discarded)
-        assertFalse(trace.allZero)
+        assertEquals(false, trace.allZero)
 
         val emptyTrace = HourTrace.from(HourHistogram.build(emptyList(), 0))
         assertEquals(0, emptyTrace.totalEntries)
         assertEquals(0, emptyTrace.discarded)
-        assertTrue(emptyTrace.allZero)
+        assertEquals(true, emptyTrace.allZero)
     }
 }

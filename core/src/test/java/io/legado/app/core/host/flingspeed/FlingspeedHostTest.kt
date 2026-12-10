@@ -148,6 +148,50 @@ class FlingspeedHostTest {
         assertEquals(0, snap["clampedCount"])
     }
 
+    @Test
+    fun `速度超上限双向钳制位移恰上限合法剩余距离封顶`() {
+        val overPositive = FlingspeedHost()
+        overPositive.dispatch(SpeedEvent.Measure(displacementPx = 2_000_000L, durationMs = 1000L, friction = 200, nowMs = 1L))
+        val sp = overPositive.state.snapshot()
+        assertTrue(overPositive.state !is SpeedHostState.Failed)
+        assertEquals(1_000_000, sp.velocityPxS)
+        assertEquals(1, overPositive.stats.clampedCount)
+
+        val overNegative = FlingspeedHost()
+        overNegative.dispatch(SpeedEvent.Measure(displacementPx = -2_000_000L, durationMs = 1000L, friction = 200, nowMs = 1L))
+        assertEquals(-1_000_000, overNegative.state.snapshot().velocityPxS)
+
+        val atLimit = FlingspeedHost()
+        atLimit.dispatch(SpeedEvent.Measure(displacementPx = SpeedSpec.MAX_DISPLACEMENT, durationMs = 1000L, friction = 200, nowMs = 1L))
+        assertTrue(atLimit.state !is SpeedHostState.Failed)
+
+        val capRemaining = FlingspeedHost()
+        capRemaining.dispatch(SpeedEvent.Measure(displacementPx = 2_000_000L, durationMs = 1000L, friction = 1, nowMs = 1L))
+        assertTrue(capRemaining.state is SpeedHostState.Degraded)
+        assertEquals(SpeedSpec.MAX_REMAINING, capRemaining.state.snapshot().remainingPx)
+    }
+
+    @Test
+    fun `综合批次各计数与复位保留统计`() {
+        val h = FlingspeedHost()
+        h.dispatch(SpeedEvent.Measure(displacementPx = 100L, durationMs = 1000L, friction = 200, nowMs = 1L))
+        h.dispatch(SpeedEvent.Measure(displacementPx = 100L, durationMs = 1000L, friction = -5, nowMs = 2L))
+        h.dispatch(SpeedEvent.Measure(displacementPx = 800L, durationMs = 200L, friction = 0, nowMs = 3L))
+        h.dispatch(SpeedEvent.Measure(displacementPx = 0L, durationMs = 500L, friction = 200, nowMs = 4L))
+        h.dispatch(SpeedEvent.Measure(displacementPx = 100L, durationMs = 0L, friction = 200, nowMs = 5L))
+        val s = h.stats
+        assertEquals(5, s.eventTotal)
+        assertEquals(1, s.rejectedCount)
+        assertEquals(1, s.clampedCount)
+        assertEquals(2, s.degradedCount)
+        assertEquals(4, s.measureCount)
+
+        h.dispatch(SpeedEvent.Reset)
+        assertEquals(5, h.stats.eventTotal)
+        assertEquals(2, h.stats.degradedCount)
+        assertTrue(h.state is SpeedHostState.Empty)
+    }
+
     private fun SpeedHostState.snapshot(): SpeedSnapshot = when (this) {
         is SpeedHostState.Ready -> snapshot
         is SpeedHostState.Degraded -> snapshot

@@ -174,4 +174,35 @@ class ShelfphialeHostTest {
         val emptySnap = ShelfphialeStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：盘径等于下限 60mm 不钳制，回读规格值，标记 PLAIN，不计 clamped。
+    @Test
+    fun `dia equal lower bound clamps neither`() {
+        val h = host()
+        h.dispatch(ShelfphialeEvent.SetDia(60))
+        assertEquals(60, h.state.spec.dishDiaMm)
+        assertEquals(ShelfphialeMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：盘深等于上限 120mm 不钳制，回读盘深，不计 clamped。
+    @Test
+    fun `depth equal upper bound clamps neither`() {
+        val h = host()
+        h.dispatch(ShelfphialeEvent.SetDia(100))
+        h.dispatch(ShelfphialeEvent.SetDepth(120))
+        assertEquals(120, h.state.spec.dishDepthMm)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    @Test
+    fun `remaining slipping on depth event does not increment count again`() {
+        val h = host()
+        h.dispatch(ShelfphialeEvent.SetDia(100))
+        h.dispatch(ShelfphialeEvent.SetDepth(5))
+        assertEquals(1, h.stats.slippingCount)
+        h.dispatch(ShelfphialeEvent.SetDepth(6))
+        assertEquals(1, h.stats.slippingCount)
+        assertTrue(h.state.slipping)
+    }
 }

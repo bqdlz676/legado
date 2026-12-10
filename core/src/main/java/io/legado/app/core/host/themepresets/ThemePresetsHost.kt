@@ -68,6 +68,8 @@ class ThemePresetsHost {
         items.clear()
         items.addAll(list)
         failed = false
+        hasRenamed = false
+        hasLowContrast = false
         reason = null
         stage = deriveStage()
         return snapshot()
@@ -150,6 +152,8 @@ class ThemePresetsHost {
         appliedId = null
         dirty = false
         failed = false
+        hasRenamed = false
+        hasLowContrast = false
         reason = null
         stage = ThemePresetsStage.Empty
         return snapshot()

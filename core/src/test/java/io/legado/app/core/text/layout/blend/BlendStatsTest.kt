@@ -1,9 +1,7 @@
 package io.legado.app.core.text.layout.blend
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -44,8 +42,8 @@ class BlendStatsTest {
         assertEquals(listOf(125, 125, 150), result.rgb)
         assertEquals(125, stats.darkestChannel)
         assertEquals(150, stats.brightestChannel)
-        assertNotNull(stats.averageLuminance)
-        assertEquals(400.0 / 3.0 / 255.0, stats.averageLuminance!!, EPS)
+        val averageLuminance = requireNotNull(stats.averageLuminance) { "平均亮度应非空" }
+        assertEquals(400.0 / 3.0 / 255.0, averageLuminance, EPS)
     }
 
     /** 空链统计全零：亮度 0、极值 0，不抛除零。 */

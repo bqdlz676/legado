@@ -1,5 +1,7 @@
 package io.legado.app.core.host.chopcaseblank
 
+import kotlin.math.min
+
 /**
  * 六种兜底注记模型。
  *
@@ -213,19 +215,19 @@ object ChopCaseBlankModel {
      * 适用条件：看兜底值离边界多近，余量过小提示规格仍偏险。
      */
     fun marginToBound(result: ChopCaseBlankResult): Double {
-        val lengthMargin = minOf(
+        val lengthMargin = min(
             result.lengthMm - ChopCaseBlankSpec.LENGTH_MIN,
             ChopCaseBlankSpec.LENGTH_MAX - result.lengthMm
         )
-        val headMargin = minOf(
+        val headMargin = min(
             result.headMm - ChopCaseBlankSpec.HEAD_MIN,
             ChopCaseBlankSpec.HEAD_MAX - result.headMm
         )
-        val tailMargin = minOf(
+        val tailMargin = min(
             result.tailMm - ChopCaseBlankSpec.TAIL_MIN,
             ChopCaseBlankSpec.TAIL_MAX - result.tailMm
         )
-        return minOf(lengthMargin, headMargin, tailMargin).coerceAtLeast(0.0)
+        return min(min(lengthMargin, headMargin), tailMargin).coerceAtLeast(0.0)
     }
 
     /** 案例文案集中在此，避免各处散落。 */

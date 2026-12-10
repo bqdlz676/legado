@@ -154,4 +154,41 @@ class WeightHostTest {
         val r = host.rankAll(records(), WeightScheme.BALANCED)
         assertEquals(1.0, stats.meanAreaShare(r) + stats.meanHourShare(r), 1e-12)
     }
+
+    @Test
+    fun `得分极差等于最高减最低`() {
+        val r = host.rankAll(records(), WeightScheme.BALANCED)
+        assertEquals(stats.maxScore(r) - stats.minScore(r), stats.scoreSpread(r), 1e-12)
+    }
+
+    @Test
+    fun `单条得分中位数等于自身`() {
+        val single = listOf(KiteRecord("x", 2.0, 4.0))
+        val r = host.rankAll(single, WeightScheme.BALANCED)
+        assertEquals(r.entries.first().breakdown.score, stats.medianScore(r), 1e-12)
+    }
+
+    @Test
+    fun `有得分条目数统计总分大于零者`() {
+        val r = host.rankAll(records(), WeightScheme.BALANCED)
+        assertEquals(3, stats.scoredCount(r))
+    }
+
+    @Test
+    fun `末位编号取榜尾条目`() {
+        val r = host.rankAll(records(), WeightScheme.BALANCED)
+        assertEquals(r.entries.last().record.id, stats.bottomId(r))
+    }
+
+    @Test
+    fun `重复编号判不唯一`() {
+        val dup = listOf(KiteRecord("a", 1.0, 1.0), KiteRecord("a", 2.0, 2.0))
+        assertTrue(!host.hasUniqueIds(dup))
+    }
+
+    @Test
+    fun `单条自检得分等于两权重之和`() {
+        val single = KiteRecord("x", 2.0, 4.0)
+        assertEquals(1.0, host.selfScore(single, WeightScheme.BALANCED), 1e-12)
+    }
 }

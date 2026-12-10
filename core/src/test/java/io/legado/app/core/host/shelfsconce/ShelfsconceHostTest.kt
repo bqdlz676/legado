@@ -46,6 +46,18 @@ class ShelfsconceHostTest {
     }
 
     @Test
+    fun `re-issuing book after need more does not double count`() {
+        val h = ShelfsconceHost()
+        h.dispatch(ShelfsconceEvent.SetLamp(1))
+        h.dispatch(ShelfsconceEvent.SetBook(100))
+        assertEquals(1, h.stats.needMoreCount)
+        // 同态再发书数：补灯仍成立，边沿不翻转，计数不再增加。
+        h.dispatch(ShelfsconceEvent.SetBook(80))
+        assertTrue(h.state.needMore)
+        assertEquals(1, h.stats.needMoreCount)
+    }
+
+    @Test
     fun `coverage caps at one`() {
         val h = ShelfsconceHost()
         h.dispatch(ShelfsconceEvent.SetLamp(12))
@@ -73,7 +85,8 @@ class ShelfsconceHostTest {
         assertEquals(0, h.state.spec.bookCount)
         h.dispatch(ShelfsconceEvent.SetBook(320))
         assertEquals(300, h.state.spec.bookCount)
-        assertEquals(2, h.stats.clampedCount)
+        // 首条 -5 归一到 0 撞初始 book=0，规格相同走幂等早退不计 clamp；仅 320→300 计 1。
+        assertEquals(1, h.stats.clampedCount)
         assertEquals(ShelfsconceStage.Degraded, h.stage)
     }
 
@@ -147,5 +160,24 @@ class ShelfsconceHostTest {
         assertEquals(1, snap["clampedCount"])
         val emptySnap = ShelfsconceStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：灯数等于下限 0 不钳制，回读灯数，不计 clamped。
+    @Test
+    fun `lamp equal lower bound clamps neither`() {
+        val h = ShelfsconceHost()
+        h.dispatch(ShelfsconceEvent.SetLamp(0))
+        assertEquals(0, h.state.spec.lampCount)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：书数等于上限 300 不钳制，回读书数，不计 clamped。
+    @Test
+    fun `book equal upper bound clamps neither`() {
+        val h = ShelfsconceHost()
+        h.dispatch(ShelfsconceEvent.SetLamp(1))
+        h.dispatch(ShelfsconceEvent.SetBook(300))
+        assertEquals(300, h.state.spec.bookCount)
+        assertEquals(0, h.stats.clampedCount)
     }
 }

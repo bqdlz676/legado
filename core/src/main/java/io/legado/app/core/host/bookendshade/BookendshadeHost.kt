@@ -6,6 +6,7 @@ import io.legado.app.core.host.bookendshade.ShadeMark
 import io.legado.app.core.host.bookendshade.ShadeSpec
 import io.legado.app.core.host.bookendshade.ShadeStage
 import io.legado.app.core.host.bookendshade.ShadeState
+import kotlin.math.min
 
 /**
  * 书挡阴影状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，衰减与限额规则
@@ -64,7 +65,7 @@ class BookendshadeHost {
     /** 降级置位：发生过 clamped / limited 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /** 事件入口：每条事件先计入总数，再按封闭集合分发；统一收口分派，外部不直接改内部状态，衰减与限额口径只此一处。 */
     fun dispatch(event: BookendshadeEvent): ShadeState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -103,7 +104,7 @@ class BookendshadeHost {
         val built = mutableListOf<ShadeSpec>()
         var clamped = 0
         for (i in indices) {
-            val distance = minOf(i, count - 1 - i)
+            val distance = min(i, count - 1 - i)
             val raw = if (distance >= REACH) {
                 0f
             } else {

@@ -188,8 +188,27 @@ class InkblueverditerHostTest {
         assertTrue(h.stats.eventTotal > 0)
         assertTrue(h.stats.clampedCount > 0)
         val snap = h.stats.snapshot()
-        assertEquals(0, snap["chalkyCount"])
+        // Reset 只清面孔状态，不清累计统计（Host.kt:161-170）；chalkyCount 累计保留=1
+        assertEquals(1, snap["chalkyCount"])
         val emptySnap = InkblueverditerStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `failed reason names chalk field`() {
+        val h = host()
+        chalk(h, Float.NaN)
+        assertTrue(h.reason!!.contains("粉笔"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = host()
+        copper(h, 6)
+        chalk(h, Float.POSITIVE_INFINITY)
+        h.dispatch(InkblueverditerEvent.Reset)
+        assertEquals(InkblueverditerStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkblueverditerMark.PLAIN, h.lastMark)
     }
 }

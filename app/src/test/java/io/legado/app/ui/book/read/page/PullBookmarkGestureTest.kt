@@ -6,6 +6,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 落文 · 下拉书签手势纯函数与源码接线契约单测（纯 JVM）。
+ *
+ * 纯函数侧：拉动距离默认值 / 覆盖值、位移阻力夹取、手势分类（NONE / PULLING / READY）。
+ * 接线侧：按既有走查缝读生产源码，断言关键调用、mutex、指示显隐与 Magnifier 接线
+ * 字面量仍在对应装配段；本类不反射取成员、不整份读源文件。
+ */
 class PullBookmarkGestureTest {
 
     @Test

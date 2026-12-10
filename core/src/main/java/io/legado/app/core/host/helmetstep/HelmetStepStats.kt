@@ -6,7 +6,10 @@ package io.legado.app.core.host.helmetstep
  */
 object HelmetStepStats {
 
-    /** 汇总入口：逐项 classify，成功项计入分布与有序样本，失败项只记错误码。 */
+    /**
+     * 汇总入口：逐项 classify，成功项计入分布与有序样本，失败项只记错误码。
+     * 成功与失败分桶归集，避免失败样本挤占阶位计数，分布表可直接对照落阶口径复核。
+     */
     fun tally(scores: List<Double>): HelmetStepStatsBoard {
         val distribution = HashMap<HelmetStepTier, Int>()
         // 五阶计数先初始化为零，避免空态下字典缺键导致上层取数判空。

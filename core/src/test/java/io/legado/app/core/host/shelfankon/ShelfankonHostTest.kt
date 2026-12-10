@@ -163,4 +163,35 @@ class ShelfankonHostTest {
         val emptySnap = ShelfankonStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：臂长等于下限 40 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `arm equal lower bound clamps neither`() {
+        val h = host()
+        h.dispatch(AnkonEvent.SetArm(40))
+        assertEquals(40, h.state.spec.armMm)
+        assertEquals(AnkonMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：承重等于上限 3000 不钳制，不计 clamped。
+    @Test
+    fun `load equal upper bound clamps neither`() {
+        val h = host()
+        h.dispatch(AnkonEvent.SetArm(160))
+        h.dispatch(AnkonEvent.SetLoad(3000))
+        assertEquals(3000, h.state.spec.loadG)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    @Test
+    fun `remaining overloaded on arm event does not increment count again`() {
+        val h = host()
+        h.dispatch(AnkonEvent.SetArm(160))
+        h.dispatch(AnkonEvent.SetLoad(2500))
+        assertEquals(1, h.stats.overloadedCount)
+        h.dispatch(AnkonEvent.SetArm(180))
+        assertEquals(1, h.stats.overloadedCount)
+        assertTrue(h.state.overloaded)
+    }
 }

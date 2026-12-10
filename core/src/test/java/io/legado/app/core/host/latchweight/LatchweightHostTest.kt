@@ -214,4 +214,35 @@ class LatchweightHostTest {
         assertEquals(1, snap["balancedCount"])
         assertEquals(0, snap["torqueFirstCount"])
     }
+
+    @Test
+    fun `zero score entries counted when both norms zero`() {
+        val h = host()
+        batch(h, listOf(entry("a", 0, 0), entry("b", 0, 0)), 2)
+        assertEquals(2, h.stats.zeroScoreCount)
+        assertEquals(0.0, h.state.averageScore, 1e-9)
+    }
+
+    @Test
+    fun `reset keeps empty batch tally`() {
+        val h = host()
+        batch(h, emptyList(), 3)
+        h.dispatch(WeightEvent.Reset)
+        assertEquals(1, h.stats.emptyBatchCount)
+    }
+
+    @Test
+    fun `fresh host snapshot all zero`() {
+        val snap = host().stats.snapshot()
+        assertEquals(0, snap["eventTotal"])
+        assertEquals(0, snap["readyCount"])
+        assertEquals(0, snap["invalidCount"])
+    }
+
+    @Test
+    fun `topK beyond batch truncates to all entries`() {
+        val h = host()
+        batch(h, listOf(entry("a", 10, 10), entry("b", 20, 20), entry("c", 30, 30)), 99)
+        assertEquals(3, h.state.ranked.size)
+    }
 }

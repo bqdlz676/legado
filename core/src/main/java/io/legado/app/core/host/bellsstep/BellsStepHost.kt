@@ -10,7 +10,7 @@ import io.legado.app.core.host.bellsstep.BellsStepBounds as B
  */
 class BellsStepHost {
 
-    /** 主入口：单个 BPM 落阶。 */
+    /** 主入口：单个 BPM 落阶；五阶判定唯一收口，外部不绕过校验直接构造阶位，保证边界归属口径只有一处。 */
     fun resolve(bpm: Double): BellsStepResult {
         if (bpm.isNaN()) {
             return invalid(bpm, Code.ERR_NAN, "BPM 缺失（NaN），无法落阶")
@@ -58,7 +58,7 @@ class BellsStepHost {
 
     /**
      * 相邻跃迁序列：扫一遍有效结果，相邻有效且不同阶时记一条跃迁。
-     * 适用条件：统计节奏起伏；被无效条目打断的段落不跨断档连接。
+     * 为什么打断即断档：无效条目代表节奏信息缺失，跨断档连接会把两段不相连的速度误判成一次变速。
      */
     fun transitionsOf(results: List<BellsStepResult>): List<BellsStepTransition> {
         val out = mutableListOf<BellsStepTransition>()

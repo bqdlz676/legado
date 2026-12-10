@@ -144,4 +144,30 @@ class HingeLeafBlankHostTest {
         assertTrue(s.categoryCounts.isEmpty())
         assertTrue(HingeLeafBlankStats.allFinite(emptyList()))
     }
+
+    // 对账 · 回填率与直通率：两条兜底、一条合法直通，占比各三分之二与三分之一。
+    @Test
+    fun `recovery and valid ratios`() {
+        val results = listOf(
+            guard(0.0, 0.0, 0.0, 0.0),
+            guard(10.0, 8.0, 6.0, 1.0),
+            guard(-5.0, 8.0, 6.0, 1.0)
+        )
+        assertEquals(2.0 / 3.0, HingeLeafBlankStats.recoveryRatio(results), 1e-9)
+        assertEquals(1.0 / 3.0, HingeLeafBlankStats.validRatio(results), 1e-9)
+        assertEquals(2, HingeLeafBlankStats.clampedCount(results))
+        assertEquals(1, HingeLeafBlankStats.validCount(results))
+    }
+
+    // 对账 · 最常见类别：两条空箱体归一类；类别存在性回查。
+    @Test
+    fun `most frequent category and presence`() {
+        val results = listOf(
+            guard(0.0, 0.0, 0.0, 0.0),
+            guard(0.0, 0.0, 0.0, 0.0),
+            guard(10.0, 8.0, 6.0, 1.0)
+        )
+        assertEquals(HingeLeafBlankCategory.EMPTY, HingeLeafBlankStats.mostFrequentCategory(results))
+        assertTrue(HingeLeafBlankStats.hasCategory(results, HingeLeafBlankCategory.VALID))
+    }
 }

@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkterreverte2
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkterreverte2.Inkterreverte2Event
 import io.legado.app.core.host.inkterreverte2.Inkterreverte2Mark
 import io.legado.app.core.host.inkterreverte2.Inkterreverte2Stage
@@ -193,7 +195,7 @@ class Inkterreverte2Host {
         val storedEarth = earth ?: 0
         val earthPart = storedEarth / EARTH_MAX.toFloat() * WEIGHT_EARTH
         val ironPart = iron * WEIGHT_IRON
-        val raw = minOf(SCORE_MAX, earthPart + ironPart)
+        val raw = min(SCORE_MAX, earthPart + ironPart)
         return raw.coerceIn(0f, 1f)
     }
 

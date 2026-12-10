@@ -3,6 +3,9 @@ package io.legado.app.ui.book.read
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
+/**
+ * 正文检索命中落页单测（纯 JVM）：页首边界归属后续页、章尾零宽命中留在末页。
+ */
 class ContentSearchPageTest {
     @Test
     fun hitAtPageStartBelongsToFollowingPage() {

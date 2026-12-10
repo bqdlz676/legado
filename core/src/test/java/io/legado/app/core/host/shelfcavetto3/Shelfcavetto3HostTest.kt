@@ -90,6 +90,17 @@ class Shelfcavetto3HostTest {
     }
 
     @Test
+    fun `hollow event keeps knife edge mark without double count`() {
+        val h = Shelfcavetto3Host()
+        h.dispatch(Shelfcavetto3Event.SetHollow(50))
+        h.dispatch(Shelfcavetto3Event.SetThickness(11))
+        assertTrue(h.state.knifeEdge)
+        h.dispatch(Shelfcavetto3Event.SetHollow(60))
+        assertTrue(h.state.knifeEdge)
+        assertEquals(1, h.stats.knifeEdgeCount)
+    }
+
+    @Test
     fun `thickness at twelve stays not knife edge`() {
         val h = Shelfcavetto3Host()
         h.dispatch(Shelfcavetto3Event.SetHollow(50))

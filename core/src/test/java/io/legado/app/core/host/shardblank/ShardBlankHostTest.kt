@@ -146,4 +146,20 @@ class ShardBlankHostTest {
         val stats = host.resolve(10.0, 0.5, 3.0)
         assertTrue(stats.note.contains("下限"))
     }
+
+    // 主路径：正常路径派生量按几何口径折算出具体值。
+    @Test
+    fun `valid path derives concrete geometry values`() {
+        val stats = host.resolve(10.0, 6.0, 3.0)
+        assertEquals(3.0, stats.wallHeight, 1e-9)
+        assertEquals(50.0, stats.uniformity, 1e-9)
+        assertEquals(0.12, stats.stressIndex, 1e-9)
+    }
+
+    // 边界：长度等于砌筑下限 1.0 不算极微，按正常入参通过。
+    @Test
+    fun `tiny floor equal lower bound passes valid`() {
+        val stats = host.resolve(1.0, 6.0, 3.0)
+        assertEquals(BlankKind.VALID, stats.kind)
+    }
 }

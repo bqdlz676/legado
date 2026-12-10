@@ -4,6 +4,8 @@ package io.legado.app.core.host.restshedweight
  * 驿亭双权重排序宿主：待客数与里程间距两段加权合成总分，输出名次与逐条贡献分解。
  * 归一化口径：待客段按本批最大待客数折算；间距段用临近度 1/(1+间距)，
  * 临近度天然落在 (0,1]，不依赖本批最大间距，单条入参也能算。
+ *
+ * 收口取舍：待客段按本批最大待客数归一、基准为零记 0，避免除零；间距段临近度天然落 (0,1]，单条入参也能算；非法条目进表但记错误码、不入 TopK，不抛异常；TopK 非正返回空表；段占比在总分为 0 时记 0 禁除零；同分按 id 升序兜底，结果稳定可复现；档位阈值等号按 ≥ 归较高档。
  */
 class RestshedWeightHost {
 
@@ -87,7 +89,7 @@ class RestshedWeightHost {
 
     /** 得分档位：0.6 以上记高分，0.3 至 0.6 记中分，其余记低分。 */
     fun scoreBand(score: Double): String = when {
-        score.isNaN() || score < 0.0 -> "无效"
+        !score.isFinite() || score < 0.0 -> "无效"
         score >= SCORE_HIGH -> "高分"
         score >= SCORE_MID -> "中分"
         else -> "低分"

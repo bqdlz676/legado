@@ -1,11 +1,16 @@
 package io.legado.app.model.jsSource
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * JS 书源作者指南文档与内置模板契约单测（纯 JVM）。
+ *
+ * 覆盖：内置模板与文档示例可导入；指南描述当前 JS 书源契约、探索 URL 处理、
+ * Java 字符串包装边界。
+ */
 class JsSourceAuthorGuideTest {
 
     private val guide by lazy {
@@ -30,13 +35,14 @@ class JsSourceAuthorGuideTest {
 
     @Test
     fun `documented example remains importable`() {
-        val match = Regex(
-            """<!-- js-source-example:start -->\s*```js\s*(.*?)\s*```\s*<!-- js-source-example:end -->""",
-            RegexOption.DOT_MATCHES_ALL,
-        ).find(guide)
-        assertNotNull("Missing JavaScript source example markers", match)
+        val match = requireNotNull(
+            Regex(
+                """<!-- js-source-example:start -->\s*```js\s*(.*?)\s*```\s*<!-- js-source-example:end -->""",
+                RegexOption.DOT_MATCHES_ALL,
+            ).find(guide),
+        ) { "Missing JavaScript source example markers" }
 
-        val script = match!!.groupValues[1].trim()
+        val script = match.groupValues[1].trim()
         val source = JsSourceConfig.extract(script)
 
         assertTrue(script.contains("var config ="))

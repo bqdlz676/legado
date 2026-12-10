@@ -80,6 +80,18 @@ class InkgambogeHostTest {
     }
 
     @Test
+    fun `re-issuing resin after dulled does not double count`() {
+        val h = InkgambogeHost()
+        h.dispatch(InkgambogeEvent.SetResin(25f))
+        h.dispatch(InkgambogeEvent.SetTemp(90f))
+        assertEquals(1, h.stats.dulledCount)
+        // 同态再发脂量：发暗仍成立，脂量事件只回读，计数不再增加。
+        h.dispatch(InkgambogeEvent.SetResin(30f))
+        assertTrue(h.state.dulled)
+        assertEquals(1, h.stats.dulledCount)
+    }
+
+    @Test
     fun `temp exactly eighty five does not dull`() {
         val h = InkgambogeHost()
         h.dispatch(InkgambogeEvent.SetResin(25f))
@@ -161,5 +173,31 @@ class InkgambogeHostTest {
         assertEquals(0, h.stats.dulledCount)
         h.dispatch(InkgambogeEvent.SetTemp(86f))
         assertTrue(h.state.dulled)
+    }
+
+    @Test
+    fun `failed reason names resin field`() {
+        val h = InkgambogeHost()
+        h.dispatch(InkgambogeEvent.SetResin(Float.NaN))
+        assertTrue(h.reason!!.contains("脂量"))
+    }
+
+    @Test
+    fun `failed reason names temp field`() {
+        val h = InkgambogeHost()
+        h.dispatch(InkgambogeEvent.SetResin(25f))
+        h.dispatch(InkgambogeEvent.SetTemp(Float.NaN))
+        assertEquals(InkgambogeStage.Failed, h.stage)
+        assertTrue(h.reason!!.contains("水温"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkgambogeHost()
+        h.dispatch(InkgambogeEvent.SetResin(Float.POSITIVE_INFINITY))
+        h.dispatch(InkgambogeEvent.Reset)
+        assertEquals(InkgambogeStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkgambogeMark.PLAIN, h.lastMark)
     }
 }

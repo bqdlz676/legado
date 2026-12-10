@@ -191,4 +191,39 @@ class InkstickweightHostTest {
         assertEquals(0.0, c.amountPart, 1e-12)
         assertTrue(c.concPart > 0.0)
     }
+
+    // 边界等号：浓度 0 与 1、墨量 0 与 10000 均判合法放行。
+    @Test
+    fun boundaryValuesAreAccepted() {
+        val samples = listOf(
+            WeightSample("A", 0.0, 0.0),
+            WeightSample("B", 1.0, WeightConstants.MAX_AMOUNT)
+        )
+        val outcome = InkstickweightHost.rank(samples, 2)
+        assertTrue(outcome.ok)
+        assertEquals(2, outcome.rows.size)
+    }
+
+    // K 超样例数：截断为全部样例，不抛异常。
+    @Test
+    fun kLargerThanSampleSizeReturnsAll() {
+        val samples = listOf(
+            WeightSample("A", 0.9, 5.0),
+            WeightSample("B", 0.5, 3.0)
+        )
+        val outcome = InkstickweightHost.rank(samples, 5)
+        assertEquals(2, outcome.rows.size)
+    }
+
+    // 非法样例被过滤；空表最大墨量记 0。
+    @Test
+    fun validSamplesDropIllegalAndMaxAmountEmptyIsZero() {
+        val mixed = listOf(
+            WeightSample("A", 0.8, 4.0),
+            WeightSample("B", 1.2, 4.0)
+        )
+        val kept = InkstickweightHost.validSamples(mixed)
+        assertEquals(1, kept.size)
+        assertEquals(0.0, InkstickweightHost.maxAmountOf(emptyList()), 1e-12)
+    }
 }

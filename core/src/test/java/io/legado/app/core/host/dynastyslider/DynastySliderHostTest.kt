@@ -32,6 +32,27 @@ class DynastySliderHostTest {
     }
 
     @Test
+    fun `non finite drag delta rejected and keeps offset`() {
+        val h = hostWith(band("a", 0, 100), band("b", 100, 200))
+        val before = h.slider.offset
+        h.dispatch(SliderEvent.Drag(Float.NaN))
+        h.dispatch(SliderEvent.Drag(Float.POSITIVE_INFINITY))
+        assertEquals(before, h.slider.offset, 1e-6f)
+        assertEquals(SliderMark.INVALID, h.lastMark)
+        assertEquals(2, h.stats.invalidCount)
+    }
+
+    @Test
+    fun `non finite drag end velocity rejected and velocity untouched`() {
+        val h = hostWith(band("a", 0, 100), band("b", 100, 200))
+        h.dispatch(SliderEvent.DragEnd(Float.NaN))
+        h.dispatch(SliderEvent.DragEnd(Float.POSITIVE_INFINITY))
+        assertEquals(0f, h.slider.velocity, 1e-6f)
+        assertEquals(SliderMark.INVALID, h.lastMark)
+        assertEquals(2, h.stats.invalidCount)
+    }
+
+    @Test
     fun `offset above one clamps to one`() {
         val h = hostWith(band("a", 0, 100), band("b", 100, 200))
         h.dispatch(SliderEvent.Drag(2f))
@@ -173,5 +194,28 @@ class DynastySliderHostTest {
         assertEquals(SliderStage.Failed, h.stage)
         assertEquals("timeline source down", h.reason)
         assertFalse(h.slider.dragging)
+    }
+
+    @Test
+    fun `accepted event increments success count and snapshot keys`() {
+        val h = hostWith(band("a", 0, 100), band("b", 100, 200))
+        h.dispatch(SliderEvent.DragEnd(0.1f))
+        assertEquals(1, h.stats.successCount)
+        val snap = h.stats.snapshot()
+        assertEquals(
+            setOf("eventTotal", "rejectedCount", "implicitOffCount", "clampedCount", "invalidCount", "successCount", "skippedCount"),
+            snap.keys,
+        )
+        assertEquals(0, snap["rejectedCount"])
+        assertEquals(0, snap["implicitOffCount"])
+    }
+
+    @Test
+    fun `data missing on empty host stays empty`() {
+        val h = DynastySliderHost()
+        h.dispatch(SliderEvent.DataMissing("source down"))
+        assertEquals(SliderStage.Empty, h.stage)
+        assertEquals("source down", h.reason)
+        assertEquals(1, h.stats.eventTotal)
     }
 }

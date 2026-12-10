@@ -127,7 +127,8 @@ class InkorpimentHostTest {
         assertEquals(InkorpimentStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(InkorpimentEvent.SetOrpiment(30f))
-        assertEquals(1, h.stats.rejectedCount)
+        // fail() 自身计 rejectedCount+1；其后 Failed 态 reject 再 +1，共 2
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(InkorpimentMark.REJECTED, h.lastMark)
     }
 
@@ -162,5 +163,30 @@ class InkorpimentHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = InkorpimentStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `failed reason names orpiment field`() {
+        val h = InkorpimentHost()
+        h.dispatch(InkorpimentEvent.SetOrpiment(Float.NaN))
+        assertTrue(h.reason!!.contains("雌黄"))
+    }
+
+    @Test
+    fun `failed reason names glue field`() {
+        val h = InkorpimentHost()
+        h.dispatch(InkorpimentEvent.SetOrpiment(30f))
+        h.dispatch(InkorpimentEvent.SetGlue(Float.NaN))
+        assertTrue(h.reason!!.contains("胶比重"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkorpimentHost()
+        h.dispatch(InkorpimentEvent.SetOrpiment(Float.POSITIVE_INFINITY))
+        h.dispatch(InkorpimentEvent.Reset)
+        assertEquals(InkorpimentStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkorpimentMark.PLAIN, h.lastMark)
     }
 }

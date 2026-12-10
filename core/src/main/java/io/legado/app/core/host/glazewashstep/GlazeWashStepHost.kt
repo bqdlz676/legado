@@ -53,7 +53,7 @@ object GlazeWashStepHost {
         else -> GlazeStage.KILN
     }
 
-    /** 单条判定主入口。 */
+    /** 单条判定主入口；先拦非有限与越界脏量再落阶，避免不可信数值进入区间比较污染阶序结论。 */
     fun classify(metric: Double): GlazeStepResult {
         if (nonFinite(metric)) {
             return fallback(metric, StepErrorCode.NON_FINITE,
@@ -122,7 +122,7 @@ object GlazeWashStepHost {
         return ((metric - low) / span).coerceIn(0.0, 1.0)
     }
 
-    /** 两条进度量的阶序比较：a 早于 b 返回负，同龄返回 0，晚于返回正。 */
+    /** 两条进度量的阶序比较：按阶序编号而非进度量数值比较，同阶内不同进度也算同龄，便于批次先后排序。 */
     fun compareStage(a: Double, b: Double): Int =
         stageOf(a).index.compareTo(stageOf(b).index)
 
@@ -133,7 +133,7 @@ object GlazeWashStepHost {
     /** 四档边界数值留痕列表；报告与复核统一从这里取边界，不另抄常数。 */
     fun boundaryValues(): List<Double> = boundaries
 
-    /** 是否落后：a 所处阶段早于 b，用于批次间进度先后对照。 */
+    /** 是否落后：按阶序先后判定，忽略阶内进度差，避免同阶两条被误判出先后。 */
     fun isBehind(a: Double, b: Double): Boolean =
         stageOf(a).index < stageOf(b).index
 

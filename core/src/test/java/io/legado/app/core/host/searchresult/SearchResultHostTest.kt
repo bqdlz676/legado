@@ -169,4 +169,19 @@ class SearchResultHostTest {
         val h = ready(hit("b", 0, 0), titles = mapOf("a" to "甲书"))
         assertEquals("b", h.state.groups.first { it.bookId == "b" }.title)
     }
+
+    // 主路径：一次成功填充计入 successCount，展开动作再累加一次。
+    @Test
+    fun `success count accumulates fill and expand`() {
+        val h = ready(hit("a", 0, 0))
+        h.dispatch(ResultEvent.Expand("a"))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：标题映射命中时取映射标题，不回退 bookId。
+    @Test
+    fun `mapped title wins over bookId`() {
+        val h = ready(hit("a", 0, 0), titles = mapOf("a" to "甲书"))
+        assertEquals("甲书", h.state.groups.first { it.bookId == "a" }.title)
+    }
 }

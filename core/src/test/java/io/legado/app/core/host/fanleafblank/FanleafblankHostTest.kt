@@ -80,6 +80,52 @@ class FanleafblankHostTest {
     }
 
     @Test
+    fun `三项下限闭端输入仍成立`() {
+        // 骨数 2=MIN_BONES、骨长 10.0=MIN_LENGTH、开度角 0.0，均在闭区间内，不归极微也不归负开度。
+        val r = host.classify(2, 10.0, 0.0)
+        assertEquals(BLANK_OK, r.reasonCode)
+        assertFalse(r.matched)
+    }
+
+    @Test
+    fun `三项上限闭端输入仍成立`() {
+        // 骨数 64=MAX_BONES、骨长 1000.0=MAX_LENGTH、开度角 180.0=MAX_ANGLE，等于上限不触发极巨。
+        val r = host.classify(64, 1000.0, 180.0)
+        assertEquals(BLANK_OK, r.reasonCode)
+        assertFalse(r.matched)
+    }
+
+    // 手算：极巨判定 `> MAX` 严格高于，紧邻上界外第一值即归极巨：
+    // 骨数 65>64、骨长 1000.1>1000.0、开度角 180.1>180.0。
+    @Test
+    fun `紧邻三上限外第一值归极巨`() {
+        assertEquals(BLANK_OVERSIZE, host.classify(65, 150.0, 90.0).reasonCode)
+        assertEquals(BLANK_OVERSIZE, host.classify(12, 1000.1, 90.0).reasonCode)
+        assertEquals(BLANK_OVERSIZE, host.classify(12, 150.0, 180.1).reasonCode)
+    }
+
+    // 手算：极微骨长判定 `>0.0 && < MIN_LENGTH(10.0)`，紧邻下限外第一值 9.999<10.0 归极微。
+    @Test
+    fun `紧邻骨长下限外第一值归极微`() {
+        assertEquals(BLANK_UNDERSIZE, host.classify(12, 9.999, 90.0).reasonCode)
+    }
+
+    @Test
+    fun `同优先级同码条目归并为一条队列项`() {
+        // 两条 OVERSIZE 同码 5、同优先级 5，队列按 (priority, code) 排序后聚成一条、条数记 2，不重复排位。
+        val results = host.evaluateAll(
+            listOf(
+                FanleafblankInput(100, 150.0, 90.0),
+                FanleafblankInput(101, 150.0, 90.0),
+            ),
+        )
+        val queue = FanleafblankStats().repairQueue(results)
+        assertEquals(1, queue.size)
+        assertEquals(BLANK_OVERSIZE, queue.first().code)
+        assertEquals(2, queue.first().count)
+    }
+
+    @Test
     fun `兜底对象永不为 null`() {
         val r = host.classify(0, Double.NaN, -1.0)
         assertNotNull(r)
@@ -184,5 +230,44 @@ class FanleafblankHostTest {
             ),
         )
         assertEquals(BLANK_OVERSIZE, FanleafblankStats().dominantCase(results))
+    }
+
+    @Test
+    fun `补录队列按优先级升序首位与待补条数`() {
+        val results = host.evaluateAll(
+            listOf(
+                FanleafblankInput(0, 150.0, 90.0),
+                FanleafblankInput(12, 0.0, 90.0),
+                FanleafblankInput(12, 150.0, 90.0),
+            ),
+        )
+        val stats = FanleafblankStats()
+        val queue = stats.repairQueue(results)
+        assertEquals(2, queue.size)
+        assertEquals(BLANK_EMPTY_BONES, queue.first().code)
+        assertEquals(BLANK_ZERO_LENGTH, queue[1].code)
+        assertEquals(BLANK_EMPTY_BONES, stats.firstInQueue(results)!!.code)
+        assertEquals(2, stats.pendingCount(results))
+        assertEquals(setOf("empty_bones", "zero_length"), stats.matchedKeys(results))
+        assertEquals(listOf("空扇骨", "零骨长"), stats.matchedLabels(results))
+    }
+
+    @Test
+    fun `健康占比优先级阈值与按优先级归组`() {
+        val results = host.evaluateAll(
+            listOf(
+                FanleafblankInput(0, 150.0, 90.0),
+                FanleafblankInput(12, 0.0, 90.0),
+                FanleafblankInput(12, 150.0, 90.0),
+            ),
+        )
+        val stats = FanleafblankStats()
+        val report = stats.summarize(results)
+        assertEquals(1.0 / 3.0, report.healthyRatio, 1e-9)
+        assertEquals(1, stats.queueWithinPriority(results, 1).size)
+        assertEquals(2, stats.queueWithinPriority(results, 2).size)
+        assertEquals(mapOf(1 to 1, 2 to 1), stats.pendingByPriority(results))
+        assertTrue(host.healthySample(results).size == 1)
+        assertEquals(1, host.healthyCount(results))
     }
 }

@@ -133,7 +133,7 @@ class AncestralhallstepHost {
         d <= 1.0 -> StepRank.ZHAO_YI
         d <= 2.0 -> StepRank.MU_YI
         d <= 3.0 -> StepRank.ZHAO_ER
-        d <= 4.0 -> StepRank.MU_ER
+        d <= OUTER_LIMIT -> StepRank.MU_ER
         else -> StepRank.MU_ER
     }
 

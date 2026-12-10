@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkprussian
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkprussian.InkprussianEvent
 import io.legado.app.core.host.inkprussian.InkprussianMark
 import io.legado.app.core.host.inkprussian.InkprussianStage
@@ -175,7 +177,7 @@ class InkprussianHost {
     private fun depthOf(): Float {
         val ironPart = (iron ?: 0).toFloat() / IRON_MAX.toFloat() * WEIGHT_IRON
         val acidPart = acid * WEIGHT_ACID
-        val raw = minOf(1f, ironPart + acidPart)
+        val raw = min(1f, ironPart + acidPart)
         return raw.coerceIn(0f, 1f)
     }
 

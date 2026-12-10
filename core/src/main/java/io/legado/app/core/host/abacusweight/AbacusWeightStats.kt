@@ -42,7 +42,10 @@ class AbacusWeightStats {
         }
     }
 
-    /** 批量记录：逐条委托 [record]。 */
+    /**
+     * 批量记录：逐条委托 [record]。
+     * 为什么不另写批量口径：逐条走同一校验与合计路径，避免批量分支漏计错误提交。
+     */
     fun recordAll(results: List<AbacusWeightResult>) {
         results.forEach { record(it) }
     }
@@ -53,7 +56,10 @@ class AbacusWeightStats {
         return successCount.toDouble() / submissions.toDouble()
     }
 
-    /** 上榜器具总数（跨多次提交累计）。 */
+    /**
+     * 上榜器具总数（跨多次提交累计）。
+     * 为什么只累计成功条目：错误榜单回落空表，计入条数会虚增上榜规模。
+     */
     fun rankedTotalCount(): Int = rankedTotal
 
     /** 单条平均总分：总分合计 / 上榜条数；无条目回落 0.0。 */
@@ -80,10 +86,16 @@ class AbacusWeightStats {
         return schemeCount[scheme.name] ?: 0
     }
 
-    /** 方案分布不可变快照。 */
+    /**
+     * 方案分布不可变快照。
+     * 为什么返回拷贝：内部可变表不外露，防止统计被外部累加或清空后口径漂移。
+     */
     fun schemeDistribution(): Map<String, Int> = schemeCount.toMap()
 
-    /** 导出只读快照。 */
+    /**
+     * 导出只读快照。
+     * 为什么快照与累计状态分离：注记层只读数，不能借引用回写内部计数，口径在统计侧收口。
+     */
     fun snapshot(): AbacusWeightStatsSnapshot {
         return AbacusWeightStatsSnapshot(
             submissions = submissions,
@@ -98,7 +110,10 @@ class AbacusWeightStats {
         )
     }
 
-    /** 清空累计：复位所有计数与合计。 */
+    /**
+     * 清空累计：复位所有计数与合计。
+     * 为什么方案表也要清：换一批样本重计时，旧方案占比残留会污染新批次分布。
+     */
     fun reset() {
         submissions = 0
         successCount = 0
@@ -112,7 +127,10 @@ class AbacusWeightStats {
         topScoreCount = 0
     }
 
-    /** 合并另一统计：合计项相加，方案分布按名累加。 */
+    /**
+     * 合并另一统计：合计项相加，方案分布按名累加。
+     * 为什么方案按名归并：跨批次同方案次数要叠到同一键下，不能各占一条。
+     */
     fun merge(other: AbacusWeightStats) {
         submissions += other.submissions
         successCount += other.successCount
@@ -141,12 +159,15 @@ data class AbacusWeightStatsSnapshot(
     val averageTopScore: Double,
     val schemeDistribution: Map<String, Int>
 ) {
-    /** 是否空账。 */
+    /**
+     * 是否空账。
+     * 为什么以提交次数为准：一次错误提交也算有账，不能因分数合计为零就判空。
+     */
     fun isEmpty(): Boolean = submissions == 0
 
     /** 提交最多的方案名；空账回落空串。 */
     fun dominantScheme(): String {
         if (schemeDistribution.isEmpty()) return ""
-        return schemeDistribution.entries.maxByOrNull { it.value }!!.key
+        return schemeDistribution.entries.maxByOrNull { it.value }?.key ?: ""
     }
 }

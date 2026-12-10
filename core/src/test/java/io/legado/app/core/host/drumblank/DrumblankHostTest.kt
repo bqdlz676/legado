@@ -178,4 +178,38 @@ class DrumblankHostTest {
         assertEquals(1, summary.validCount)
         assertEquals(1, summary.fallbackCount)
     }
+
+    @Test
+    fun singleSummaryAllFallback() {
+        val one = stats.summarizeOne(host.emptyDrum())
+        assertEquals(1, one.fallbackCount)
+        assertEquals(0, stats.validCount(one))
+        assertTrue(stats.allFallback(one))
+    }
+
+    @Test
+    fun dominantKindAndDistributionText() {
+        val results = host.resolveAll(
+            listOf(
+                BlankInput(0.0, 0.25, 10.0),
+                BlankInput(0.0, 0.25, 10.0),
+                BlankInput(0.4, 0.0, 10.0)
+            )
+        )
+        val summary = stats.summarize(results)
+        assertEquals("空卷筒", stats.dominantFallback(summary))
+        assertTrue(stats.distributionText(summary).contains("空卷筒 2"))
+    }
+
+    @Test
+    fun fallbackTextRatioConcrete() {
+        val results = host.resolveAll(
+            listOf(
+                BlankInput(0.4, 0.25, 10.0),
+                BlankInput(0.0, 0.25, 10.0)
+            )
+        )
+        val summary = stats.summarize(results)
+        assertEquals("兜底 1 条，占比 50.0%", stats.fallbackText(summary))
+    }
 }

@@ -82,6 +82,15 @@ class InkantimonyHostTest {
     }
 
     @Test
+    fun `powder event after exuded does not double count`() {
+        val h = InkantimonyHost()
+        h.dispatch(InkantimonyEvent.SetPowder(40f))
+        h.dispatch(InkantimonyEvent.SetTemp(1000))
+        h.dispatch(InkantimonyEvent.SetPowder(30f))
+        assertEquals(1, h.stats.exudedCount)
+    }
+
+    @Test
     fun `oven within range keeps exuded false`() {
         val h = InkantimonyHost()
         h.dispatch(InkantimonyEvent.SetPowder(40f))
@@ -159,5 +168,31 @@ class InkantimonyHostTest {
         assertEquals(1, snap["clampedCount"])
         val emptySnap = InkantimonyStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `failed reason names powder field`() {
+        val h = InkantimonyHost()
+        h.dispatch(InkantimonyEvent.SetPowder(Float.NaN))
+        assertTrue(h.reason!!.contains("矿粉细度"))
+    }
+
+    @Test
+    fun `reset clears failed reason and mark`() {
+        val h = InkantimonyHost()
+        h.dispatch(InkantimonyEvent.SetPowder(Float.NaN))
+        h.dispatch(InkantimonyEvent.Reset)
+        assertEquals(InkantimonyStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkantimonyMark.PLAIN, h.lastMark)
+    }
+
+    @Test
+    fun `oven exactly nine hundred does not exude`() {
+        val h = InkantimonyHost()
+        h.dispatch(InkantimonyEvent.SetPowder(40f))
+        h.dispatch(InkantimonyEvent.SetTemp(900))
+        assertFalse(h.state.exuded)
+        assertEquals(0, h.stats.exudedCount)
     }
 }

@@ -144,6 +144,16 @@ class PressgridWeightHostTest {
         assertEquals(1, h.stats().emptyBatchCount)
     }
 
+    // 手算：判定式 pressurePa/laborHours >=0.0 才合法，工时恰为 0 属非负有限，合法入账；
+    // 单条批 maxHours=0，laborNorm 走 `maxHours>0` 否则 0.0 兜底，不除零。
+    @Test
+    fun `zero labor hours item stays valid`() {
+        val items = listOf(PressgridItem("Z", 40.0, 0.0))
+        val r = host().evaluate(items, WeightScheme.BALANCED, 1)
+        assertEquals(1, r.validItems)
+        assertEquals(0, r.invalidItems)
+    }
+
     @Test
     fun `blank id item is excluded and counted`() {
         val items = listOf(
@@ -161,5 +171,17 @@ class PressgridWeightHostTest {
         val r = host().evaluate(sample(), WeightScheme.BALANCED, 3)
         assertEquals("A", r.bestId)
         assertEquals("C", r.worstId)
+    }
+
+    @Test
+    fun `stats ratios split valid invalid and schemes`() {
+        val h = host()
+        h.evaluate(sample(), WeightScheme.BALANCED, 3)
+        h.evaluate(listOf(PressgridItem("Z", Double.NaN, 1.0)), WeightScheme.PRESS_FIRST, 3)
+        val s = h.stats()
+        assertEquals(0.75, s.validRatio(), 1e-9)
+        assertEquals(0.25, s.invalidRatio(), 1e-9)
+        assertEquals(0.5, s.balancedRatio(), 1e-9)
+        assertEquals(0.5, s.pressFirstRatio(), 1e-9)
     }
 }

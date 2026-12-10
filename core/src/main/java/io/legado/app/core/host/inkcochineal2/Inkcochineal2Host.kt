@@ -134,11 +134,7 @@ class Inkcochineal2Host {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = Inkcochineal2Mark.CLAMPED
             }
-            orangey -> {
-                degraded = true
-                stats = stats.copy(orangeyCount = stats.orangeyCount + 1)
-                lastMark = Inkcochineal2Mark.ORANGEY
-            }
+            orangey -> lastMark = Inkcochineal2Mark.ORANGEY
             else -> lastMark = Inkcochineal2Mark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

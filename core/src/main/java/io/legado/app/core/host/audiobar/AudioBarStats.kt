@@ -18,7 +18,10 @@ data class AudioBarStats(
     val finishedCount: Int = 0,
 ) {
 
-    /** 只读快照：键名稳定，供后续接线观测打点。 */
+    /**
+     * 只读快照：键名稳定，供后续接线观测打点。
+     * 为什么转成 Map：内部计数不外露，接线侧按键取数期间不会被后续事件改动。
+     */
     fun snapshot(): Map<String, Int> = mapOf(
         "eventTotal" to eventTotal,
         "rejectedCount" to rejectedCount,

@@ -180,4 +180,22 @@ class ReadingpronaosHostTest {
         assertTrue(snap.containsKey("clampedCount"))
         assertTrue(snap.containsKey("successCount"))
     }
+
+    // 主路径：设门数 + 设进深两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = host()
+        doors(h, 6)
+        depth(h, 10f)
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设满幅门数 12、进深未设取 1，通行 = 12/12×0.55 + 1/20×0.45 = 0.5725；门数不小于 2 不拥堵。
+    @Test
+    fun `doors only blends minimum depth part`() {
+        val h = host()
+        doors(h, 12)
+        assertEquals(0.5725f, h.state.throughput, 1e-6f)
+        assertFalse(h.state.congested)
+    }
 }

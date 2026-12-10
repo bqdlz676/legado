@@ -78,8 +78,6 @@ class InkmanganeseHost {
     /** 是否已设锰矿比例（判据⑥ Empty 口径）。 */
     private var oreKnown: Boolean = false
 
-    /** 是否已设焙烧温阶；未设前不触发结块回读，避免空数据误报。 */
-    private var bakeKnown: Boolean = false
 
     /** 当前结块标记（快照回读）。 */
     private var caked: Boolean = false
@@ -152,7 +150,6 @@ class InkmanganeseHost {
         if (!oreKnown) {
             return reject()
         }
-        bakeKnown = true
 
         // 判据⑤：连续同阶同矿幂等，早退不改状态。
         val idempotent = rawBake != null && rawBake == n && rawOre != null
@@ -198,7 +195,6 @@ class InkmanganeseHost {
         ore = 0f
         bake = 0
         oreKnown = false
-        bakeKnown = false
         caked = false
         coolBlack = 0f
         rawOre = null

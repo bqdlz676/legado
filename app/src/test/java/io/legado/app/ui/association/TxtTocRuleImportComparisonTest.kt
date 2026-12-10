@@ -6,6 +6,10 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * 目录规则导入内容一致性验收：空本地内容不视为相同；逐字段（含示例删除 / 置空）任一改动
+ * 都算需更新；相同拷贝不因默认覆盖而改写，比对双向对称；选中身份随规则实例保留。
+ */
 class TxtTocRuleImportComparisonTest {
 
     private val original = TxtTocRule(
@@ -25,8 +29,8 @@ class TxtTocRuleImportComparisonTest {
 
     @Test
     fun `identical copies remain existing without a default overwrite`() {
-        assertTrue(original.hasSameImportContent(original.copy()))
-        assertTrue(original.copy(example = null).hasSameImportContent(original.copy(example = null)))
+        assertEquals(true, original.hasSameImportContent(original.copy()))
+        assertEquals(true, original.copy(example = null).hasSameImportContent(original.copy(example = null)))
     }
 
     @Test
@@ -61,7 +65,7 @@ class TxtTocRuleImportComparisonTest {
         assertFalse(changed.hasSameImportContent(original))
         assertEquals(original, changed)
         assertTrue(selected.contains(changed))
-        assertTrue(selected.remove(changed))
-        assertTrue(selected.isEmpty())
+        assertEquals(true, selected.remove(changed))
+        assertEquals(emptySet<TxtTocRule>(), selected)
     }
 }

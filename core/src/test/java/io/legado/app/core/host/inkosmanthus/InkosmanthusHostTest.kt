@@ -127,4 +127,22 @@ class InkosmanthusHostTest {
         assertEquals(0, empty.eventTotal)
         assertFalse(empty.snapshot().values.any { it != 0 })
     }
+
+    @Test
+    fun `ring equal to max rings falls back to floor brightness`() {
+        val h = host()
+        h.dispatch(InkosmanthusEvent.Query(maxRings = 3, ring = 3))
+        assertEquals(0.12f, h.state.brightness, 0.0001f)
+        assertEquals(1, h.stats.degradedCount)
+        assertEquals(InkosmanthusMark.DEGRADED, h.lastMark)
+    }
+
+    @Test
+    fun `valid query after failed keeps host failed`() {
+        val h = host()
+        h.dispatch(InkosmanthusEvent.Query(maxRings = 0, ring = 0))
+        h.dispatch(InkosmanthusEvent.Query(maxRings = 6, ring = 0))
+        assertEquals(InkosmanthusStage.Failed, h.stage)
+        assertEquals(1, h.stats.rejectedCount)
+    }
 }

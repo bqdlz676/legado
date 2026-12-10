@@ -150,4 +150,24 @@ class BlankHostTest {
         assertEquals(0, snapshot.pageIllegal)
         assertEquals(0, snapshot.roughnessZero)
     }
+
+    // 对账 · 深度恰等于页高不降级，仍落常态。
+    @Test
+    fun `depthEqualPageHeight stays ready`() {
+        val state = host.classify(depth = 960, pageHeight = 960, roughness = 300, nowMs = 1L)
+        assertTrue(state is BlankState.Ready)
+        assertEquals(BlankKind.NORMAL, (state as BlankState.Ready).profile.kind)
+    }
+
+    // 对账 · 降级件时间戳回传入参，降级计数进快照。
+    @Test
+    fun `degraded profile time passes and stats degraded count`() {
+        val stats = BlankStats()
+        val state = host.classify(2000, 960, 300, 7L)
+        assertTrue(state is BlankState.Degraded)
+        assertEquals(7L, (state as BlankState.Degraded).profile.atMs)
+        stats.record(state)
+        assertEquals(1, stats.degradedCount())
+        assertEquals(1, stats.snapshot().degraded)
+    }
 }

@@ -208,4 +208,27 @@ class ImportstageHostTest {
         assertEquals(0, snap["invalidCount"])
         assertEquals(0, snap["retryCount"])
     }
+
+    @Test
+    fun `mark and hint after accepted and retry`() {
+        val h = host()
+        h.dispatch(ImportstageEvent.BeginSelect)
+        assertEquals(ImportstageMark.ACCEPTED, h.lastMark)
+        assertEquals("selecting", h.lastHint)
+        h.dispatch(ImportstageEvent.SelectAccepted("a.txt", 10L, 100L))
+        h.dispatch(ImportstageEvent.StageFail(ImportstageStage.VALIDATE, true, "busy", 200L))
+        h.dispatch(ImportstageEvent.Retry(300L))
+        assertEquals(ImportstageMark.RETRIED, h.lastMark)
+        assertEquals("retried", h.lastHint)
+    }
+
+    @Test
+    fun `second begin select is rejected`() {
+        val h = host()
+        h.dispatch(ImportstageEvent.BeginSelect)
+        h.dispatch(ImportstageEvent.BeginSelect)
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(ImportstageMark.REJECTED, h.lastMark)
+        assertEquals("begin-select-not-idle", h.lastHint)
+    }
 }

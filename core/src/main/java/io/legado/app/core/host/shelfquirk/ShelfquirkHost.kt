@@ -171,6 +171,10 @@ class ShelfquirkHost {
         if (!radiusKnown) {
             return reject()
         }
+        if (a.isNaN() || a.isInfinite()) {
+            fail("折角角度非有限值：$a")
+            return state
+        }
         angleKnown = true
 
         // 判据⑤：连续同角度同半径幂等，早退不改状态。

@@ -166,4 +166,41 @@ class BindingThreadHostTest {
         val emptySnap = BindingThreadStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `clean three-event run accepted counters`() {
+        val h = hostWithHoles(0.2f, 0.4f, 0.6f)
+        h.dispatch(BindingThreadEvent.Pull(0.3f))
+        h.dispatch(BindingThreadEvent.Stitch)
+        assertEquals(3, h.stats.eventTotal)
+        assertEquals(3, h.stats.successCount)
+        assertEquals(0, h.stats.rejectedCount)
+        assertEquals(0, h.stats.noopCount)
+        val snap = h.stats.snapshot()
+        assertEquals(3, snap["successCount"])
+        assertEquals(0, snap["noopCount"])
+    }
+
+    @Test
+    fun `failed stage locks out later plain events`() {
+        val h = BindingThreadHost()
+        h.dispatch(BindingThreadEvent.DataReady(listOf(Hole(0, Float.NaN))))
+        assertTrue(h.reason != null)
+        h.dispatch(BindingThreadEvent.Pull(0.3f))
+        h.dispatch(BindingThreadEvent.DataReady(listOf(Hole(0, 0.2f), Hole(1, 0.4f), Hole(2, 0.6f))))
+        assertEquals(BindingThreadStage.Failed, h.stage)
+        assertTrue(h.reason != null)
+        assertEquals(2, h.stats.rejectedCount)
+        assertEquals(0, h.state.stitched)
+    }
+
+    @Test
+    fun `empty host stitch is noop and pull rejected`() {
+        val h = BindingThreadHost()
+        h.dispatch(BindingThreadEvent.Stitch)
+        assertEquals(1, h.stats.noopCount)
+        assertEquals(0, h.state.stitched)
+        h.dispatch(BindingThreadEvent.Pull(0.2f))
+        assertEquals(1, h.stats.rejectedCount)
+    }
 }

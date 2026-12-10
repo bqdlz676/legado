@@ -149,11 +149,6 @@ class ShelfregulaHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfregulaMark.CLAMPED
             }
-            drifted -> {
-                degraded = true
-                stats = stats.copy(driftedCount = stats.driftedCount + 1)
-                lastMark = ShelfregulaMark.DRIFTED
-            }
             else -> lastMark = ShelfregulaMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

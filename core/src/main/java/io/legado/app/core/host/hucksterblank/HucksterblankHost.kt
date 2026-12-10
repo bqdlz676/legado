@@ -17,6 +17,7 @@ object HucksterblankHost {
     /**
      * 主入口：归类 + 规整一步完成。
      * 输入可以是任意双精度值，包括 NaN、正负无穷、负值与极端量级。
+     * 归类与规整同出一帧，展示层拿到的 kind 与数值口径一致，不会出现类别已兜底而数值仍留脏值的错位。
      */
     fun classify(input: BlankInput): BlankReport {
         val kind = classifyKind(input)

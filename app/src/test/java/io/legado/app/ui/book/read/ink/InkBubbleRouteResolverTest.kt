@@ -1,13 +1,13 @@
 package io.legado.app.ui.book.read.ink
 
 import io.legado.app.help.bubble.contract.Action
+import io.legado.app.help.bubble.BubbleCandidate
 import io.legado.app.help.bubble.BubbleKind
 import io.legado.app.help.bubble.BubbleResolver
 import io.legado.app.help.chrono.ChronoPlaces
 import io.legado.app.help.chrono.ContextAnchor
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -52,7 +52,7 @@ class InkBubbleRouteResolverTest {
         ) as InkRoute.Map
         assertEquals("P-JIN", route.placeName)
         assertEquals(-722, route.year)
-        assertTrue(InkActionDispatcher.canDispatch(
+        assertEquals(true, InkActionDispatcher.canDispatch(
             Action.OpenMap("P-JIN"), ContextAnchor,
         ))
     }
@@ -65,8 +65,8 @@ class InkBubbleRouteResolverTest {
         assertEquals("孔子", route.name)
         assertNull(route.personId)
         assertEquals(-722, route.anchorYear)
-        assertNotNull(route.anchorLabel)
-        assertEquals(ContextAnchor.eraLabel(), route.anchorLabel)
+        val anchorLabel = requireNotNull(route.anchorLabel)
+        assertEquals(ContextAnchor.eraLabel(), anchorLabel)
     }
 
     @Test
@@ -76,7 +76,7 @@ class InkBubbleRouteResolverTest {
         ) as InkRoute.Timeline
         assertEquals(-722, route.year)
         assertNull(route.label)
-        assertTrue(InkActionDispatcher.canDispatch(
+        assertEquals(true, InkActionDispatcher.canDispatch(
             Action.OpenTimeline(618), ContextAnchor,
         ))
     }
@@ -88,8 +88,8 @@ class InkBubbleRouteResolverTest {
         ) as InkRoute.Relation
         assertEquals("孔子", route.name)
         assertEquals(-722, route.anchorYear)
-        assertNotNull(route.anchorLabel)
-        assertEquals(ContextAnchor.eraLabel(), route.anchorLabel)
+        val anchorLabel = requireNotNull(route.anchorLabel)
+        assertEquals(ContextAnchor.eraLabel(), anchorLabel)
     }
 
     @Test
@@ -116,8 +116,8 @@ class InkBubbleRouteResolverTest {
             Action.OpenRelation("孔子"),
         )
         legacyActions.forEach { action ->
-            assertTrue(InkActionDispatcher.canDispatch(action, ContextAnchor))
-            assertTrue(InkActionDispatcher.route(action, ContextAnchor) != null)
+            assertEquals(true, InkActionDispatcher.canDispatch(action, ContextAnchor))
+            requireNotNull(InkActionDispatcher.route(action, ContextAnchor))
         }
     }
 
@@ -125,17 +125,16 @@ class InkBubbleRouteResolverTest {
 
     @Test
     fun `未收录生僻字落 Missing 兜底，结构完整不崩不空屏`() {
-        val bubble = BubbleResolver.resolve("龘", 0)
-        assertNotNull(bubble)
-        assertEquals(BubbleKind.MISSING, bubble!!.kind)
+        val bubble = requireNotNull(BubbleResolver.resolve("龘", 0))
+        assertEquals(BubbleKind.MISSING, bubble.kind)
         assertEquals("龘", bubble.token)
         assertTrue(bubble.body.isNotBlank())
         assertTrue(bubble.detail.isNotBlank())
         assertTrue(bubble.source.isNotBlank())
-        assertTrue(bubble.allowWebSearch)
-        assertTrue(bubble.allowNotebook)
-        assertTrue(bubble.actions.isEmpty())
-        assertTrue(bubble.candidates.isEmpty())
+        assertEquals(true, bubble.allowWebSearch)
+        assertEquals(true, bubble.allowNotebook)
+        assertEquals(emptyList<Action>(), bubble.actions)
+        assertEquals(emptyList<BubbleCandidate>(), bubble.candidates)
     }
 
     @Test
@@ -143,24 +142,22 @@ class InkBubbleRouteResolverTest {
         // 非汉字符号「※」：纪年正则、典故整词、人物 / 地名称谓、名物槽、多字词槽与单字槽
         // 的入口都先判汉字（BubbleSupport.isHan）或清洗成空串，机制上不可能命中任何种子；
         // 兜底气泡结构完整：token 回守符号本身，body/detail/source 非空，不进动作与候选。
-        val bubble = BubbleResolver.resolve("※", 0)
-        assertNotNull(bubble)
-        assertEquals(BubbleKind.MISSING, bubble!!.kind)
+        val bubble = requireNotNull(BubbleResolver.resolve("※", 0))
+        assertEquals(BubbleKind.MISSING, bubble.kind)
         assertEquals("※", bubble.token)
         assertTrue(bubble.body.isNotBlank())
         assertTrue(bubble.detail.isNotBlank())
         assertTrue(bubble.source.isNotBlank())
-        assertTrue(bubble.allowWebSearch)
-        assertTrue(bubble.allowNotebook)
-        assertTrue(bubble.actions.isEmpty())
-        assertTrue(bubble.candidates.isEmpty())
+        assertEquals(true, bubble.allowWebSearch)
+        assertEquals(true, bubble.allowNotebook)
+        assertEquals(emptyList<Action>(), bubble.actions)
+        assertEquals(emptyList<BubbleCandidate>(), bubble.candidates)
     }
 
     @Test
     fun `空段落落 Missing 兜底，token 回退此处`() {
-        val bubble = BubbleResolver.resolve("", 0)
-        assertNotNull(bubble)
-        assertEquals(BubbleKind.MISSING, bubble!!.kind)
+        val bubble = requireNotNull(BubbleResolver.resolve("", 0))
+        assertEquals(BubbleKind.MISSING, bubble.kind)
         assertEquals("此处", bubble.token)
         assertTrue(bubble.body.isNotBlank())
     }
@@ -171,11 +168,9 @@ class InkBubbleRouteResolverTest {
         // 完全一致：kind / token 相同，不抛异常、不留空白态。槽位归属不在此锁定——末位所在
         // 整词若被多字词槽命中，token 是整词；未收录才回落单字或 Missing，两种形态都允许。
         val paragraph = "春秋"
-        val clamped = BubbleResolver.resolve(paragraph, 99)
-        val atLast = BubbleResolver.resolve(paragraph, paragraph.lastIndex)
-        assertNotNull(clamped)
-        assertNotNull(atLast)
-        assertEquals(atLast!!.kind, clamped!!.kind)
+        val clamped = requireNotNull(BubbleResolver.resolve(paragraph, 99))
+        val atLast = requireNotNull(BubbleResolver.resolve(paragraph, paragraph.lastIndex))
+        assertEquals(atLast.kind, clamped.kind)
         assertEquals(atLast.token, clamped.token)
         assertTrue(clamped.token.isNotBlank())
         assertTrue(clamped.token.contains(paragraph.last()))
@@ -192,9 +187,8 @@ class InkBubbleRouteResolverTest {
 
     @Test
     fun `纯空白段落解析不抛异常并落兜底`() {
-        val bubble = BubbleResolver.resolve("   ", 0)
-        assertNotNull(bubble)
-        assertEquals(BubbleKind.MISSING, bubble!!.kind)
+        val bubble = requireNotNull(BubbleResolver.resolve("   ", 0))
+        assertEquals(BubbleKind.MISSING, bubble.kind)
         assertTrue(bubble.body.isNotBlank())
     }
 }

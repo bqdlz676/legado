@@ -113,11 +113,11 @@ data class WeightStats(
             return Math.sqrt(variance)
         }
 
-        /** 分数档归类：边界值归入较低一档，避免同一件跨两档。 */
+        /** 分数档归类：边界值归入较低一档，避免同一件跨两档；阈值引 Model 常量，不另写字面量。 */
         private fun bandOf(scorePercent: Double): String = when {
-            scorePercent >= 80.0 -> BAND_HIGH
-            scorePercent >= 60.0 -> BAND_GOOD
-            scorePercent >= 40.0 -> BAND_MID
+            scorePercent >= SCORE_HIGH -> BAND_HIGH
+            scorePercent >= SCORE_GOOD -> BAND_GOOD
+            scorePercent >= SCORE_MID -> BAND_MID
             else -> BAND_LOW
         }
     }

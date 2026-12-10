@@ -187,4 +187,22 @@ class ReadingpulpitHostTest {
         val emptySnap = ReadingpulpitStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设倾角 + 设扶手两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingpulpitHost()
+        h.dispatch(ReadingpulpitEvent.SetTilt(15f))
+        h.dispatch(ReadingpulpitEvent.SetRail(900f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设理想倾角 15、扶手未设取 600，舒适 = (1−0)×0.5 + 600/1200×0.5 = 0.75；扶手未设前不判压腕。
+    @Test
+    fun `tilt only blends minimum rail part`() {
+        val h = ReadingpulpitHost()
+        h.dispatch(ReadingpulpitEvent.SetTilt(15f))
+        assertEquals(0.75f, h.state.recitalComfort, 1e-4f)
+        assertFalse(h.state.wristPressed)
+    }
 }

@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkburntsienna
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkburntsienna.BurntsiennaSpec
 import io.legado.app.core.host.inkburntsienna.BurntsiennaState
 import io.legado.app.core.host.inkburntsienna.InkburntsiennaEvent
@@ -173,12 +175,15 @@ class InkburntsiennaHost {
     private fun warmthOf(): Float {
         val roastPart = (roast ?: 0f) * WEIGHT_ROAST
         val oilPart = (1f - oil) * WEIGHT_OIL
-        val raw = minOf(1f, roastPart + oilPart)
+        val raw = min(1f, roastPart + oilPart)
         return raw.coerceIn(0f, 1f)
     }
 
-    /** 发黑：焙烧度严格大于 0.85f（判据④）。 */
-    private fun blackenedOf(): Boolean = roast != null && roast!! > BLACKENED_ABOVE
+    /** 发黑：焙烧度严格大于 0.85f（判据④）。未下发焙烧度视为不发黑。 */
+    private fun blackenedOf(): Boolean {
+        val current = roast ?: return false
+        return current > BLACKENED_ABOVE
+    }
 
     private fun refreshStage() {
         if (stage == InkburntsiennaStage.Failed) {

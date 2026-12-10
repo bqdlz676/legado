@@ -17,6 +17,9 @@ private const val PRIME_GRADE: Double = 85.0
 /** 合格等级下限：60 分以上记合格，以下记待整。 */
 private const val PASS_GRADE: Double = 60.0
 
+/** 均衡判定容差：成品率占比与等级占比之差 ≤ 此值记双项均衡。 */
+private const val BALANCED_DELTA_MAX: Double = 10.0
+
 /** 排序宿主：入口收条目列表、TopK 与权重方案，出口回 sealed 状态。 */
 class GlazeWeightHost {
 
@@ -127,7 +130,7 @@ class GlazeWeightHost {
         val gradeGrandShare = if (totalScore > 0.0) gradeGrand / totalScore * 100.0 else 0.0
         val weightNote = if (scheme.yieldWeight >= scheme.gradeWeight) "成品率主导" else "等级主导"
         val averageCount = if (entries.size > 0) totalCount.toDouble() / entries.size else 0.0
-        val balancedContrib = abs(yieldGrandShare - gradeGrandShare) <= 10.0
+        val balancedContrib = abs(yieldGrandShare - gradeGrandShare) <= BALANCED_DELTA_MAX
 
         val limit = if (topK > ordered.size) ordered.size else topK
         val rows = ordered.take(limit).mapIndexed { index, item ->

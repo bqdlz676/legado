@@ -164,4 +164,18 @@ class RootcarveformHostTest {
         val r = host.analyze(RootcarveformInput(20.0, 100.0, RootcarveformConst.KNOT_MAX))
         assertTrue(r.carvableAreaMm2 >= 0.0)
     }
+
+    @Test
+    fun `knot count zero sits on lower bound and stays valid`() {
+        val r = host.analyze(RootcarveformInput(20.0, 100.0, 0))
+        assertEquals(RootcarveformCode.OK, r.code)
+        assertEquals(0, r.knotCount)
+    }
+
+    @Test
+    fun `knot count max sits on upper bound and stays valid`() {
+        val r = host.analyze(RootcarveformInput(20.0, 100.0, RootcarveformConst.KNOT_MAX))
+        assertEquals(RootcarveformCode.OK, r.code)
+        assertEquals(RootcarveformConst.KNOT_MAX, r.knotCount)
+    }
 }

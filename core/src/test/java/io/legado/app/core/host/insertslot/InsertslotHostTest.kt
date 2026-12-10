@@ -129,13 +129,13 @@ class InsertslotHostTest {
         h.plan(0, 30, 6, 3L)
         h.plan(-1, 30, 6, 4L)
         val snap = h.stats().snapshot()
-        assertEquals(4, snap["events"])
-        assertEquals(1, snap["ready"])
-        assertEquals(1, snap["degraded"])
-        assertEquals(1, snap["empty"])
-        assertEquals(1, snap["failed"])
-        assertEquals(1, snap["overCapacity"])
-        assertEquals(2, snap["suggestedRemoval"])
+        assertEquals(4L, snap["events"])
+        assertEquals(1L, snap["ready"])
+        assertEquals(1L, snap["degraded"])
+        assertEquals(1L, snap["empty"])
+        assertEquals(1L, snap["failed"])
+        assertEquals(1L, snap["overCapacity"])
+        assertEquals(2L, snap["suggestedRemoval"])
     }
 
     @Test

@@ -4,6 +4,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 手动高亮 Activity 契约单测（源码回证）：编辑态高亮在 Fragment 前恢复、书目元数据改后高亮标签同步、
+ * 旧章节重绑只更新归属 URL。
+ */
 class ManualHighlightActivityTest {
 
     @Test

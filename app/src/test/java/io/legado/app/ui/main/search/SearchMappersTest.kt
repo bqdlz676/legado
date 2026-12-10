@@ -3,7 +3,6 @@ package io.legado.app.ui.main.search
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.SearchBook
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -85,12 +84,13 @@ class SearchMappersTest {
 
     @Test
     fun `merge empty inputs return empty list without throwing`() {
-        assertTrue(SearchMerger.merge(emptyList(), emptyList()).isEmpty())
-        assertTrue(
+        assertEquals(emptyList<SearchResultItem>(), SearchMerger.merge(emptyList(), emptyList()))
+        assertEquals(
+            1,
             SearchMerger.merge(
                 listOf(SearchResultItem(id = "z", title = "册")),
                 emptyList(),
-            ).size == 1,
+            ).size,
         )
     }
 }

@@ -78,6 +78,15 @@ class PileWeightHostTest {
         assertEquals(ERR_NAN, result.errorCode)
     }
 
+    /** 含 +∞ / -∞：有限性判定 `!isFinite()` 一并拦下，落 ERR_NAN，不进归一化被静默夹紧。 */
+    @Test
+    fun infiniteSamplesReturnNanCode() {
+        val posInf = listOf(PileWeightSample("p", Double.POSITIVE_INFINITY, 0.5))
+        assertEquals(ERR_NAN, host.rank(posInf, PileWeightConfig(BALANCED, 3)).errorCode)
+        val negInf = listOf(PileWeightSample("n", 0.5, Double.NEGATIVE_INFINITY))
+        assertEquals(ERR_NAN, host.rank(negInf, PileWeightConfig(BALANCED, 3)).errorCode)
+    }
+
     /** 负 TopK：判 ERR_INVALID_K。 */
     @Test
     fun negativeKReturnsInvalidCode() {
@@ -90,6 +99,31 @@ class PileWeightHostTest {
     fun kLargerThanSampleReturnsAll() {
         val result = host.rank(samples(), PileWeightConfig(BALANCED, 100))
         assertEquals(samples().size, result.topK.size)
+    }
+
+    /** TopK 恰等于样本数：不截断，前列与全榜条数一致。 */
+    @Test
+    fun kEqualToSampleSizeReturnsAll() {
+        // 手算：4 条，k=4 未超样本数，coerceAtMost(4) 仍为 4，take(4) 全量。
+        val result = host.rank(samples(), PileWeightConfig(BALANCED, 4))
+        assertEquals(4, result.allRanked.size)
+        assertEquals(4, result.topK.size)
+    }
+
+    /** 零产量零绒密边界值：不被拒，正常进榜并归一到零分。 */
+    @Test
+    fun zeroYieldAndDensitySampleRanksNormally() {
+        // 手算：z(0,0) 与 p(0.9,0.9)，min-max 归一 z 两段均为 0、p 两段均为 1；
+        // 主源不做区间拒绝，零值合法，ok=true，两条都在 allRanked。
+        val list = listOf(
+            PileWeightSample("z", 0.0, 0.0),
+            PileWeightSample("p", 0.9, 0.9)
+        )
+        val result = host.rank(list, PileWeightConfig(BALANCED, 2))
+        assertTrue(result.ok)
+        assertEquals(2, result.allRanked.size)
+        assertTrue(result.allRanked.any { it.id == "z" })
+        assertTrue(result.allRanked.all { it.score.isFinite() })
     }
 
     /** 幂等：同一批样本两次排序，名次与得分逐项一致。 */

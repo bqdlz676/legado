@@ -102,8 +102,9 @@ class SilverSegHostTest {
         val h = SilverSegHost()
         val r = h.diagnose(SegInput(totalLength = 0, turns = 2, nowMs = 1000L))
         assertTrue(r is SegResult.Empty)
-        assertEquals(SilverSegHost.KEY_LEN_ZERO, r.reasonKey)
-        assertEquals(SilverSegHost.SUG_ADD_LENGTH, r.suggestionKey)
+        val empty = r as SegResult.Empty
+        assertEquals(SilverSegHost.KEY_LEN_ZERO, empty.reasonKey)
+        assertEquals(SilverSegHost.SUG_ADD_LENGTH, empty.suggestionKey)
         assertEquals(1, h.stats().emptyCount)
     }
 

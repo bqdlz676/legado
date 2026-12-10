@@ -6,7 +6,10 @@ package io.legado.app.core.host.indigovatform
  */
 class IndigovatformHost {
 
-    /** 主入口：形制评估；返回对象恒非空，非法入参退化为零值并带错误码 */
+    /**
+     * 主入口：形制评估；返回对象恒非空，非法入参退化为零值并带错误码。
+     * 退化零值加错误码让下游直接判码分流，不必为每条入参再包一层判空与异常捕获。
+     */
     fun evaluate(input: VatFormInput): VatFormResult {
         val diameter = input.diameter
         val depth = input.depth

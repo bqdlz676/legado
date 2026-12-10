@@ -49,11 +49,11 @@ object FormSpec {
 
     /** 半径是否落在合法区间。 */
     fun radiusInRange(radius: Double): Boolean =
-        !radius.isNaN() && radius >= RADIUS_MIN && radius <= RADIUS_MAX
+        radius.isFinite() && radius >= RADIUS_MIN && radius <= RADIUS_MAX
 
     /** 杆长是否落在合法区间。 */
     fun rodInRange(rodLength: Double): Boolean =
-        !rodLength.isNaN() && rodLength >= ROD_MIN && rodLength <= ROD_MAX
+        rodLength.isFinite() && rodLength >= ROD_MIN && rodLength <= ROD_MAX
 }
 
 /** 形制输入：伞骨数、伞面半径、伞杆长。 */

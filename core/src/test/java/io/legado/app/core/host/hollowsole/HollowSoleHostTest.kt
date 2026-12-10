@@ -127,4 +127,22 @@ class HollowSoleHostTest {
         assertEquals(1, snapshot.countOf(ToothStage.STRAP_ON))
         assertTrue(snapshot.validRatio > 0.0)
     }
+
+    // 对账 · 前后邻阶：凿齿邻刨平与装带；首阶无前阶、末阶无后阶，不回绕。
+    @Test
+    fun `neighbors do not wrap at ends`() {
+        assertEquals(ToothStage.PLANE_FLAT, host.previousOf(ToothStage.CHISEL_TOOTH))
+        assertEquals(ToothStage.STRAP_ON, host.nextOf(ToothStage.CHISEL_TOOTH))
+        assertTrue(host.previousOf(host.firstStage()) == null)
+        assertTrue(host.nextOf(host.lastStage()) == null)
+    }
+
+    // 对账 · 末阶进度为一；边界序号回查，越界返 null；边界值识别。
+    @Test
+    fun `progress last stage boundary index and boundary flag`() {
+        assertEquals(1.0, host.progressOf(host.lastStage()).ratio, 1e-9)
+        assertEquals(10.0, requireNotNull(host.boundaryAt(0)) { "边界序号 0 应存在" }, 1e-9)
+        assertTrue(host.boundaryAt(4) == null)
+        assertTrue(host.isBoundary(10.0))
+    }
 }

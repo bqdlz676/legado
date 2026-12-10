@@ -63,6 +63,7 @@ class TextTransformHost {
         current = text
         applied.clear()
         history.clear()
+        hasMiss = false
         stage = deriveStage()
         return snapshot()
     }
@@ -114,6 +115,7 @@ class TextTransformHost {
         current = ""
         applied.clear()
         history.clear()
+        hasMiss = false
         stage = TextTransformStage.Empty
         return snapshot()
     }

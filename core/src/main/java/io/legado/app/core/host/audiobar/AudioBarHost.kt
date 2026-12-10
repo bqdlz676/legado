@@ -45,14 +45,17 @@ class AudioBarHost {
     var lastHint: String? = null
         private set
 
-    /** 只读累计统计，不参与判定。 */
+    /**
+     * 只读累计统计，不参与判定。
+     * 为什么统计与迁移分离：观测口径不反作用于状态机，累计计数改动不会反过来触发迁移。
+     */
     var stats: AudioBarStats = AudioBarStats.Empty
         private set
 
     /** 是否已选轨（载入过时长）。 */
     private var loaded: Boolean = false
 
-    /** 事件入口。 */
+    /** 事件入口：所有动作统一在此分派到私有迁移分支，外部不直接改写状态机，保证迁移规则收口一处。 */
     fun dispatch(event: AudioEvent): AudioState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

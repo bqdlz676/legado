@@ -1,9 +1,17 @@
 package io.legado.app.utils
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
 
+/**
+ * 分组标签精确改名 / 删除的字符串契约守卫。
+ *
+ * 守的边界：只替换完整成员、不按子串截断；兼容 `,` `；` `，` 等分隔符；新组名为空即删除旧组；
+ * `%` `_` 按字面匹配、不当通配符；新组名同样按分隔符拆成多个标签；传入空值或无关成员原样忽略。
+ */
 class GroupRenameTest {
 
     @Test
@@ -72,5 +80,16 @@ class GroupRenameTest {
         assertNull(null.renameGroupExact("科幻", "幻想"))
         assertNull("".renameGroupExact("科幻", "幻想"))
         assertNull("科幻小说；硬科幻".renameGroupExact("科幻", "幻想"))
+    }
+
+    @Test
+    fun `trim boolean escape and replacement quoting helpers`() {
+        assertNull("  ".safeTrim())
+        assertEquals("a", " a ".safeTrim())
+        assertFalse("false".isTrue())
+        assertTrue("yes".isTrue())
+        assertTrue(null.isTrue(nullIsTrue = true))
+        assertEquals("a\\.b", "a.b".escapeRegex())
+        assertEquals("a\\\\b", "a\\b".quoteReplacementJs())
     }
 }

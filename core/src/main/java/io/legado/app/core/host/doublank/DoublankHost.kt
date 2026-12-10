@@ -8,6 +8,10 @@ package io.legado.app.core.host.doublank
  */
 class DoublankHost {
 
+    /**
+     * 装配入口：先拦三量为负，再按超上限 → 无原文 → 未标注的优先级收口，最后判非空。
+     * 前序命中即返回，同一输入只落一类空态；文案键与动作键在此一次给定，界面不再就地拼键。
+     */
     fun assemble(input: DoublankInput): DoublankResult {
         if (input.textLen < 0 || input.markCount < 0 || input.limit < 0) {
             return DoublankResult.Failed(CODE_NEGATIVE, KEY_NEGATIVE)

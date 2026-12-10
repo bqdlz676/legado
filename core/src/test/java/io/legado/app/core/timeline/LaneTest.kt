@@ -26,14 +26,14 @@ class LaneTest {
     fun `空输入出空道不崩溃`() {
         // 红点：空表被当成非法或抛异常，本用例命中非 Empty 即红。
         val result = LaneAssigner.assign(emptyList())
-        assertTrue(result is Empty)
+        assertEquals(true, result is Empty)
         assertTrue((result as Empty).reason.isNotBlank())
     }
 
     @Test
     fun `单事件落一道`() {
         val result = LaneAssigner.assign(listOf(ev("a", 0, 10)))
-        assertTrue(result is Success)
+        assertEquals(true, result is Success)
         val success = result as Success
         assertEquals(1, success.laneCount)
         assertEquals(1, success.lanes[0].size)
@@ -96,14 +96,14 @@ class LaneTest {
     @Test
     fun `重复id判非法并留痕`() {
         val result = LaneAssigner.assign(listOf(ev("a", 0, 10), ev("a", 20, 30)))
-        assertTrue(result is Invalid)
+        assertEquals(true, result is Invalid)
         assertTrue((result as Invalid).badIds.contains("a"))
     }
 
     @Test
     fun `空id判非法`() {
         val result = LaneAssigner.assign(listOf(ev("", 0, 10)))
-        assertTrue(result is Invalid)
+        assertEquals(true, result is Invalid)
     }
 
     @Test

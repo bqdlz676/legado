@@ -100,7 +100,8 @@ class ReliefdotHostTest {
         val s = h.gauge(-1, 4, 6, 1L)
         assertEquals("grid parameter invalid", s.reason)
         assertEquals(DotStage.Failed, h.stage())
-        assertEquals(1, h.stats().snapshot()["invalid"])
+        // snapshot 计数字段为 Long，期望值用 Long 字面量比较，值不变。
+        assertEquals(1L, h.stats().snapshot()["invalid"])
     }
 
     @Test
@@ -161,11 +162,12 @@ class ReliefdotHostTest {
         h.gauge(3, 4, 23, 1700000000004L)
         h.gauge(-1, 4, 6, 1700000000005L)
         val snap = h.stats().snapshot()
-        assertEquals(5, snap["gauges"])
-        assertEquals(1, snap["noGrid"])
-        assertEquals(1, snap["noDot"])
-        assertEquals(1, snap["crowded"])
-        assertEquals(1, snap["invalid"])
+        // snapshot 计数字段为 Long，期望值用 Long 字面量比较，值不变。
+        assertEquals(5L, snap["gauges"])
+        assertEquals(1L, snap["noGrid"])
+        assertEquals(1L, snap["noDot"])
+        assertEquals(1L, snap["crowded"])
+        assertEquals(1L, snap["invalid"])
         assertEquals(1700000000005L, snap["lastStamp"])
     }
 }

@@ -56,7 +56,8 @@ class NotecommonplaceHost {
         }
         ingestInternal(entry)
         refreshStage()
-        val mark = if (groups[keyOf(entry)]!!.occurrences > 1) CommonplaceMark.Merged else CommonplaceMark.Ok
+        val existing = groups[keyOf(entry)]
+        val mark = if ((existing?.occurrences ?: 0) > 1) CommonplaceMark.Merged else CommonplaceMark.Ok
         return CommonplaceResult(notes(), mark, null)
     }
 

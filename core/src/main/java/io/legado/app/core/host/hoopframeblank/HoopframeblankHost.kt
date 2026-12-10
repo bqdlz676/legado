@@ -31,9 +31,10 @@ class HoopframeblankHost {
     var stats: HoopframeblankStats = HoopframeblankStats.Empty
         private set
 
-    private var configured: Boolean = false
-
-    /** 事件入口。 */
+    /**
+     * 事件入口。
+     * 事件先计入累计统计再分流，归因与夹紧收口在本层，视觉层只按二态取安全参数与文案键。
+     */
     fun dispatch(event: BlankEvent): BlankResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -44,7 +45,6 @@ class HoopframeblankHost {
 
     private fun onInspect(e: BlankEvent.Inspect): BlankResolution {
         state = resolve(e.widthMm, e.heightMm, e.spacingMm, e.threadMm)
-        configured = true
         return state
     }
 
@@ -132,8 +132,13 @@ class HoopframeblankHost {
                 if (spacing > 0.0) spacing else DEFAULT_SPACING,
                 if (thread > 0.0) thread else DEFAULT_THREAD,
             )
-            BlankReason.ZERO_SPACING -> Quad(width, height, DEFAULT_SPACING, if (thread > 0.0) thread else DEFAULT_THREAD)
-            BlankReason.NEGATIVE_THREAD -> Quad(width, height, spacing, DEFAULT_THREAD)
+            BlankReason.ZERO_SPACING -> Quad(
+                clampMax(width),
+                clampMax(height),
+                DEFAULT_SPACING,
+                if (thread > 0.0) clampMax(thread) else DEFAULT_THREAD,
+            )
+            BlankReason.NEGATIVE_THREAD -> Quad(clampMax(width), clampMax(height), clampMax(spacing), DEFAULT_THREAD)
             BlankReason.ALL_NAN -> Quad(DEFAULT_GROUND, DEFAULT_GROUND, DEFAULT_SPACING, DEFAULT_THREAD)
             BlankReason.EXTREME_LARGE -> Quad(
                 clampMax(width),
@@ -191,7 +196,6 @@ class HoopframeblankHost {
 
     private fun onReset(): BlankResolution {
         state = blankResolution(BlankReason.NORMAL)
-        configured = false
         stage = BlankStage.Ready
         lastMark = BlankMark.NORMAL
         lastHint = ""

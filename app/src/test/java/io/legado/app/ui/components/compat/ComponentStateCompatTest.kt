@@ -56,7 +56,7 @@ class ComponentStateCompatTest {
         val offline = LegacyVisualState.OFFLINE.toVisualState()
 
         assertEquals(1f, empty.contentAlpha, 1e-6f)
-        assertTrue(empty.eventsAllowed)
+        assertEquals(true, empty.eventsAllowed)
 
         assertEquals(1f, offline.contentAlpha, 1e-6f)
         assertFalse(offline.eventsAllowed)

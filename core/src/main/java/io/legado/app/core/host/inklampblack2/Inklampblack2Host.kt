@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inklampblack2
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inklampblack2.Inklampblack2Event
 import io.legado.app.core.host.inklampblack2.Inklampblack2Mark
 import io.legado.app.core.host.inklampblack2.Inklampblack2Stage
@@ -177,7 +179,7 @@ class Inklampblack2Host {
         }
         val sootPart = (soot ?: 0).toFloat() / SOOT_DENOM * WEIGHT_SOOT
         val oilPart = oil * WEIGHT_OIL
-        val raw = minOf(1f, sootPart + oilPart)
+        val raw = min(1f, sootPart + oilPart)
         return raw.coerceIn(0f, 1f)
     }
 

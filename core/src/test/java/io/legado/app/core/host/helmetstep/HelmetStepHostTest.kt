@@ -130,7 +130,8 @@ class HelmetStepHostTest {
     @Test
     fun `阶距按编号差绝对值计`() {
         assertEquals(0, HelmetStepHost.stepDistance(HelmetStepTier.SCALE, HelmetStepTier.SCALE))
-        assertEquals(2, HelmetStepHost.stepDistance(HelmetStepTier.HIDE, HelmetStepTier.MOUNTAIN))
+        // HIDE index=0、MOUNTAIN index=3，阶距=|0-3|=3（Host.kt:71-73、Model.kt:32/:41）
+        assertEquals(3, HelmetStepHost.stepDistance(HelmetStepTier.HIDE, HelmetStepTier.MOUNTAIN))
     }
 
     /** 幂等：同一评分连判两次，阶位与边界标记一致。 */
@@ -166,7 +167,8 @@ class HelmetStepHostTest {
         assertEquals(1, board.distribution[HelmetStepTier.MOUNTAIN])
         assertEquals(1, board.distribution[HelmetStepTier.CHAIN])
         assertEquals(2, board.boundaryHits)
-        assertEquals(HelmetStepErrorCode.E_RANGE, board.failByCode[HelmetStepErrorCode.E_RANGE])
+        // failByCode 存计数：1.1 越界记 E_RANGE 一条（Stats.kt:19/:41）→ 1
+        assertEquals(1, board.failByCode[HelmetStepErrorCode.E_RANGE])
     }
 
     /** 主导阶与阶位占比：五个样本各一阶时主导阶取首个计数持平者。 */
@@ -213,5 +215,25 @@ class HelmetStepHostTest {
         assertEquals(HelmetStepTier.HIDE, board.weakest)
         assertEquals(HelmetStepTier.HIDE, board.strongest)
         assertEquals(0.0, HelmetStepStats.failRate(board), 1e-9)
+    }
+
+    // 对账 · 阶号查表：首末阶与越界序号回查；首阶尾阶固定。
+    @Test
+    fun `tier at index and fixed ends`() {
+        assertEquals(HelmetStepTier.HIDE, HelmetStepHost.tierAt(0))
+        assertEquals(HelmetStepTier.CHAIN, HelmetStepHost.tierAt(4))
+        assertNull(HelmetStepHost.tierAt(5))
+        assertEquals(HelmetStepTier.HIDE, HelmetStepHost.firstTier())
+        assertEquals(HelmetStepTier.CHAIN, HelmetStepHost.lastTier())
+    }
+
+    // 对账 · 边界切点归属高阶；描述串阶名加评分。
+    @Test
+    fun `cut point target and describe text`() {
+        val cuts = HelmetStepHost.boundaryCutPoints()
+        assertEquals(0.20, cuts.first().at, 1e-9)
+        assertEquals(HelmetStepTier.LAMELLAR, cuts.first().target)
+        val lamellar = (HelmetStepHost.classify(0.3) as HelmetStepResult.Ok).outcome
+        assertEquals("札@0.3", HelmetStepHost.describe(lamellar))
     }
 }

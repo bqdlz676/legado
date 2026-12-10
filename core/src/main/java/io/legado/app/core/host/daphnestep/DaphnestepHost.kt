@@ -46,9 +46,10 @@ class DaphnestepHost {
     var stats: DaphnestepStats = DaphnestepStats.Empty
         private set
 
-    private var configured: Boolean = false
-
-    /** 事件入口。 */
+    /**
+     * 事件入口。
+     * 每来一条事件先累计 eventTotal 再分派，统计计数与判定路径解耦，复位后累计读数仍可追溯全部过往事件。
+     */
     fun dispatch(event: StepEvent): StepResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -87,7 +88,6 @@ class DaphnestepHost {
                 needReduce = true,
                 advisedSpikes = DEFAULT_SPIKE_COUNT,
             )
-            configured = true
             stage = StepStage.Empty
             return state
         }
@@ -112,7 +112,6 @@ class DaphnestepHost {
                 needReduce = false,
                 advisedSpikes = e.spikeCount,
             )
-            configured = true
             stage = StepStage.Empty
             return state
         }
@@ -134,7 +133,6 @@ class DaphnestepHost {
                 needReduce = false,
                 advisedSpikes = e.spikeCount,
             )
-            configured = true
             stage = StepStage.Empty
             return state
         }
@@ -170,7 +168,6 @@ class DaphnestepHost {
                 needReduce = true,
                 advisedSpikes = advisedSpikes,
             )
-            configured = true
             stage = StepStage.Degraded
             return state
         }
@@ -191,7 +188,6 @@ class DaphnestepHost {
             needReduce = false,
             advisedSpikes = advisedSpikes,
         )
-        configured = true
         stage = StepStage.Ready
         return state
     }
@@ -210,7 +206,6 @@ class DaphnestepHost {
             needReduce = false,
             advisedSpikes = 0,
         )
-        configured = false
         stage = StepStage.Empty
         reasonCode = 0
         lastMark = StepMark.READY

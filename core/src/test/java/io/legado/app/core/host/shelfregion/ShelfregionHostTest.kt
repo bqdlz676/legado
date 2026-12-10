@@ -57,6 +57,7 @@ class ShelfregionHostTest {
         readyGrid(h)
         h.dispatch(ShelfregionEvent.Tap(x = 178, y = 86))
         val hit = h.state.hit as RegionHit.Hit
+        // innerX=178-16=162，col=162/(100+12)=1；row=0；index=row×3+col=1。
         assertEquals(1, hit.index)
         assertEquals(1, hit.col)
     }
@@ -173,5 +174,28 @@ class ShelfregionHostTest {
         val empty = ShelfregionStats.Empty
         assertEquals(0, empty.tapTotal)
         assertTrue(empty.snapshot().values.all { it == 0 })
+    }
+
+    // 主路径：卡内右边界内侧（x=115，remX=99）仍命中首格 col 0，不进间隙。
+    @Test
+    fun `inside cell right edge still hits`() {
+        val h = host()
+        readyGrid(h)
+        h.dispatch(ShelfregionEvent.Tap(x = 115, y = 86))
+        val hit = h.state.hit as RegionHit.Hit
+        assertEquals(0, hit.col)
+        assertEquals(0, hit.index)
+        assertEquals(RegionMark.HIT, h.lastMark)
+    }
+
+    // 边界：间隙条带起点（x=116，remX=100）记间隙未命中，等号归属间隙。
+    @Test
+    fun `gap strip start reports gap miss`() {
+        val h = host()
+        readyGrid(h)
+        h.dispatch(ShelfregionEvent.Tap(x = 116, y = 86))
+        val miss = h.state.hit as RegionHit.Miss
+        assertEquals(ShelfregionHost.REASON_GAP, miss.reason)
+        assertEquals(RegionMark.MISS, h.lastMark)
     }
 }

@@ -161,7 +161,8 @@ class TocFold2HostTest {
         val h = host()
         h.dispatch(Fold2Event.DataReady(listOf(TocFold2Row("r", "卷首", 9, "")), 1000L))
         assertEquals(1, h.stats.clampedCount)
-        assertEquals(4, h.state.rows.first().level)
+        // 超界夹值仅计 clamped；最终 level 取树形期望层级 want：无根父级 → 1。
+        assertEquals(1, h.state.rows.first().level)
     }
 
     @Test

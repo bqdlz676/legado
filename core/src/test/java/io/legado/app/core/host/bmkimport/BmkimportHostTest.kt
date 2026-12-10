@@ -143,4 +143,49 @@ class BmkimportHostTest {
         assertEquals(0, snap["resetCount"])
     }
 
+    // 手算：负号判定以 `-` 前缀为准，纯数字 0 不命中负值；章节 0、偏移 0 均合法，
+    // 三段齐备落 Ready，条目回写 chapterIndex=0、offset=0。
+    @Test
+    fun `章节偏移恰为零解析为合法条目`() {
+        val h = host()
+        h.dispatch(BmkimportEvent.Parse("0|0|零位标题", 200L))
+        assertEquals(BmkimportHostState.Ready, h.hostState)
+        assertEquals(1, h.state.latest.goodLineCount)
+        val entry = h.state.latest.entries[0]
+        assertEquals(0, entry.chapterIndex)
+        assertEquals(0, entry.offset)
+    }
+
+    // 手算：紧邻界外第一值 -1 命中负号前缀；章节 -1 判 CHAPTER_NEGATIVE，偏移 -1 判 OFFSET_NEGATIVE。
+    @Test
+    fun `负一章节与偏移分别判负`() {
+        val h = host()
+        h.dispatch(BmkimportEvent.Parse("-1|1|标题\n0|-1|标题", 210L))
+        assertEquals(BmkimportReason.CHAPTER_NEGATIVE, h.state.latest.issues[0].reason)
+        assertEquals(BmkimportReason.OFFSET_NEGATIVE, h.state.latest.issues[1].reason)
+    }
+
+    @Test
+    fun `lastHint 覆盖全好混杂全空全坏空文本五态`() {
+        val ready = host()
+        ready.dispatch(BmkimportEvent.Parse("0|1|甲", 1800L))
+        assertEquals("import.ok", ready.lastHint)
+
+        val partial = host()
+        partial.dispatch(BmkimportEvent.Parse("0|1|甲\n1|x|坏", 1801L))
+        assertEquals("import.partial-bad", partial.lastHint)
+
+        val allEmpty = host()
+        allEmpty.dispatch(BmkimportEvent.Parse("   \n  ", 1802L))
+        assertEquals("import.all-empty", allEmpty.lastHint)
+
+        val allBad = host()
+        allBad.dispatch(BmkimportEvent.Parse("x|1|甲\n0|-2|乙", 1803L))
+        assertEquals("import.all-bad", allBad.lastHint)
+
+        val emptyText = host()
+        emptyText.dispatch(BmkimportEvent.Parse("", 1804L))
+        assertEquals("import.empty-text", emptyText.lastHint)
+    }
+
 }

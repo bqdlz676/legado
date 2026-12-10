@@ -10,7 +10,8 @@ package io.legado.app.core.host.filamentdrawweight
 object FilamentDrawHost {
 
     /**
-     * 主入口。
+     * 主入口：先整批校验空批、非数值与负指标，再做批次内归一、加权合成与截 TopK；
+     * 校验前置是为了让非法入参在取批次极值之前整批退回，避免 NaN 或负值污染归一化分母。
      * @param entries 批次指标列表。
      * @param scheme 权重方案；均衡或断头优先可切。
      * @param k TopK 截取名次；小于等于 0 返回空 TopK，大于批长按整批取。

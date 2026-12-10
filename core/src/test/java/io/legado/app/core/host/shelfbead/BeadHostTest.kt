@@ -183,4 +183,23 @@ class BeadHostTest {
         val merged = ShelfbeadStats.Empty.merge(h.stats)
         assertEquals(h.stats.eventTotal, merged.eventTotal)
     }
+
+    // 主路径：珠距等于下限 0 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `珠距等于下限不钳制`() {
+        val h = fresh()
+        h.dispatch(BeadEvent.SetPitch(0f))
+        assertEquals(0f, h.state.spec.beadPitch, 1e-6f)
+        assertEquals(BeadMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：珠数上限等于 12 不钳制，不计 clamped。
+    @Test
+    fun `珠数等于上限不钳制`() {
+        val h = fresh()
+        h.dispatch(BeadEvent.SetSize(12))
+        assertEquals(12, h.state.spec.beadSize)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

@@ -185,4 +185,26 @@ class DaphneblankHostTest {
         assertEquals(3, h.stats.eventTotal)
         assertEquals(3, h.stats.readyCount)
     }
+
+    // 对账 · 复位后面孔回退：错误码归零、提示清空、标记回到 READY。
+    @Test
+    fun `reset reverts mark hint and reason code`() {
+        val h = host()
+        inspect(h, 6, 30, 4)
+        h.dispatch(BlankEvent.Reset)
+        assertEquals(0, h.reasonCode)
+        assertEquals("", h.lastHint)
+        assertEquals(BlankMark.READY, h.lastMark)
+    }
+
+    // 对账 · 簇数与花序同时为负仍归非法输入；簇径非法计数进快照键。
+    @Test
+    fun `both negative fields invalid and diameter snapshot key`() {
+        val h = host()
+        inspect(h, -2, 30, -1)
+        assertEquals(BlankMark.INVALID, h.lastMark)
+        assertEquals(1, h.reasonCode)
+        inspect(h, 6, -1, 4)
+        assertEquals(1, h.stats.snapshot()["diameterIllegalCount"])
+    }
 }

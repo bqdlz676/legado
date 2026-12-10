@@ -110,6 +110,17 @@ class CoverfitHostTest {
     }
 
     @Test
+    fun `near max sides do not overflow aspect comparison`() {
+        val h = CoverfitHost()
+        fit(h, 100000, 60000, 1000, 600, FitMode.Cover)
+        assertEquals(CoverfitStage.Ready, h.stage)
+        val rect = h.state.result?.rect
+        assertTrue(rect != null && rect.w > 0 && rect.h > 0)
+        assertEquals(100000, rect?.w)
+        assertEquals(60000, rect?.h)
+    }
+
+    @Test
     fun `one pixel boundary is valid`() {
         val h = CoverfitHost()
         fit(h, 1, 1, 1, 1, FitMode.Cover)

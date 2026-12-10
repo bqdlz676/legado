@@ -46,9 +46,8 @@ class GardeniaformHost {
     var stats: GardeniaformStats = GardeniaformStats.Empty
         private set
 
-    private var configured: Boolean = false
 
-    /** 事件入口。 */
+    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发；配比结论在此收口，避免旁路直接改状态。 */
     fun dispatch(event: FormEvent): FormResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -87,7 +86,6 @@ class GardeniaformHost {
                 defaultCount = DEFAULT_PETAL_COUNT,
                 advisedCount = DEFAULT_PETAL_COUNT,
             )
-            configured = true
             stage = FormStage.Empty
             return state
         }
@@ -112,7 +110,6 @@ class GardeniaformHost {
                 defaultCount = DEFAULT_PETAL_COUNT,
                 advisedCount = e.petalCount,
             )
-            configured = true
             stage = FormStage.Empty
             return state
         }
@@ -141,7 +138,6 @@ class GardeniaformHost {
                 defaultCount = DEFAULT_PETAL_COUNT,
                 advisedCount = advisedCount,
             )
-            configured = true
             stage = FormStage.Degraded
             return state
         }
@@ -162,7 +158,6 @@ class GardeniaformHost {
             defaultCount = DEFAULT_PETAL_COUNT,
             advisedCount = advisedCount,
         )
-        configured = true
         stage = FormStage.Ready
         return state
     }
@@ -181,7 +176,6 @@ class GardeniaformHost {
             defaultCount = DEFAULT_PETAL_COUNT,
             advisedCount = 0,
         )
-        configured = false
         stage = FormStage.Empty
         reasonCode = 0
         lastMark = FormMark.READY

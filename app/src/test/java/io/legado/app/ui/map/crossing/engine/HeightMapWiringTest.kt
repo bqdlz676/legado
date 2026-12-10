@@ -2,7 +2,6 @@ package io.legado.app.ui.map.crossing.engine
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayOutputStream
@@ -73,7 +72,7 @@ class HeightMapWiringTest {
         val b64 = Base64.getEncoder().encodeToString(tinyGrayPng(128))
         val controller = CampaignController.load(jsonWithHeightMap(b64), null)
 
-        assertNotNull(controller.heightMapRaster)
+        requireNotNull(controller.heightMapRaster)
         assertFalse("真实 PNG 解码产物不应标 degraded", controller.heightMapRaster!!.degraded)
         assertEquals(1, controller.raster.width)
         assertEquals(1, controller.raster.height)
@@ -88,9 +87,9 @@ class HeightMapWiringTest {
         val badInline = "A".repeat(220)
         val controller = CampaignController.load(jsonWithHeightMap(badInline), null)
 
-        assertNotNull(controller.heightMapRaster)
-        assertTrue(controller.raster.degraded)
-        assertTrue(controller.definition.degraded)
+        requireNotNull(controller.heightMapRaster)
+        assertEquals(true, controller.raster.degraded)
+        assertEquals(true, controller.definition.degraded)
         assertTrue(
             "warning 必须含 heightMap 字样且经既有 warnings 通道可读",
             controller.warnings.any { it.contains("heightMap") },
@@ -100,7 +99,7 @@ class HeightMapWiringTest {
     @Test
     fun `M6 parser 坏内联 base64 记 heightMap 文案 warning`() {
         val def = CampaignJsonParser.parse(jsonWithHeightMap("A".repeat(220)))
-        assertTrue(def.degraded)
+        assertEquals(true, def.degraded)
         assertTrue(
             def.warnings.any { it.contains("heightMap") },
         )
@@ -109,8 +108,8 @@ class HeightMapWiringTest {
     @Test
     fun `M5 字段空白保持既有合成兜底口径不重复记 warning`() {
         val controller = CampaignController.load("""{"id":"x","armies":[],"sides":[]}""", null)
-        assertNotNull(controller)
-        assertTrue(controller.raster.degraded)
+        requireNotNull(controller)
+        assertEquals(true, controller.raster.degraded)
         assertTrue(controller.heightMapRaster == null)
     }
 }

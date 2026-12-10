@@ -30,6 +30,8 @@ class SampleRingHost {
      * 主入口：分析一帧采样环。
      * 流程：validate → 过滤 NaN 装载 → 三项推算 → 写快照。
      * 校验失败时保留空态快照并把错误码带进结果，不抛异常。
+     * 为什么校验与推算收口在本方法：状态只通过当前快照对外可见，外部不就地改装载记录，
+     * 保证任何时刻 currentStats() 都是上一帧的确定结果，失败帧回空态快照而不留脏值。
      */
     fun analyze(input: RingInput): RingResult {
         val code = input.validate()

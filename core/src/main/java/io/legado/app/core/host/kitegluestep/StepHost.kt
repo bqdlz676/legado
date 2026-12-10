@@ -19,11 +19,13 @@ class StepHost {
     /**
      * 直径落阶。
      * 校验顺序：先查 NaN（NaN 比较恒为 false，须显式拦截），再查非正，最后分段。
+     * 为什么落阶收口在本方法：五段归属与四条边界的粗档归属只随本入口判定，外部不就地改直径区间，
+     * 保证同一重复输入落阶一致，非法入参也落成带错误码的确定结果而不抛异常。
      */
     fun classify(params: StepParams): StepResult {
         val d = params.diameterMm
-        if (d.isNaN()) {
-            return StepResult.fail(STEP_CODE_NAN, "直径为 NaN，无法落阶", params)
+        if (!d.isFinite()) {
+            return StepResult.fail(STEP_CODE_NAN, "直径非有限值（NaN / 无穷），无法落阶", params)
         }
         if (d <= 0.0) {
             return StepResult.fail(STEP_CODE_NON_POS, "直径必须为正，当前为 $d", params)
@@ -73,7 +75,7 @@ class StepHost {
 
     /** 校验直径是否合法（正数且非 NaN），供预检复用。 */
     fun isValidDiameter(d: Double): Boolean {
-        return !d.isNaN() && d > 0.0
+        return d.isFinite() && d > 0.0
     }
 
     /**

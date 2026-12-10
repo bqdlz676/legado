@@ -139,7 +139,7 @@ class EarthenjarStepHostTest {
     @Test
     fun `空样本分布计数全零`() {
         val dist = stats.distribution(emptyList())
-        for (count in dist.values()) assertEquals(0, count)
+        for (count in dist.values) assertEquals(0, count)
     }
 
     @Test
@@ -152,5 +152,27 @@ class EarthenjarStepHostTest {
     fun `有效样本数排除非法阶`() {
         val models = listOf(host.classifyModel(1.0), host.classifyModel(-2.0), host.classifyModel(30.0))
         assertEquals(2, stats.validCount(models))
+    }
+
+    // 对账 · 最低阶回查醴阶，酤阶占有效样本五分之一。
+    @Test
+    fun `weakest tier and tier ratio`() {
+        val models = listOf(
+            host.classifyModel(1.0), host.classifyModel(5.0), host.classifyModel(11.0),
+            host.classifyModel(20.0), host.classifyModel(30.0), host.classifyModel(-1.0)
+        )
+        assertEquals(EarthenjarStepTier.LI, stats.weakestTier(models))
+        assertEquals(0.2, requireNotNull(stats.tierRatio(models)[EarthenjarStepTier.GU]) { "GU 阶占比应存在" }, 1e-9)
+    }
+
+    // 对账 · 指定阶平均度数回查，有效样本占比按总数均分。
+    @Test
+    fun `average degree and valid ratio`() {
+        val models = listOf(
+            host.classifyModel(1.0), host.classifyModel(5.0), host.classifyModel(11.0),
+            host.classifyModel(20.0), host.classifyModel(30.0), host.classifyModel(-1.0)
+        )
+        assertEquals(5.0, stats.averageDegreeOf(models, EarthenjarStepTier.JIANG), 1e-9)
+        assertEquals(5.0 / 6.0, stats.validRatio(models), 1e-9)
     }
 }

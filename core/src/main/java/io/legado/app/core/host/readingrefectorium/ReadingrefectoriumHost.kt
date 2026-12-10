@@ -99,6 +99,9 @@ class ReadingrefectoriumHost {
     /** 降级置位：发生过 clamped / jammed 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
+    /** 上一帧拥塞标记：边沿触发计数，false→true 才累计 jammedCount。 */
+    private var wasJammed: Boolean = false
+
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: ReadingrefectoriumEvent): RefectoriumState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -128,7 +131,7 @@ class ReadingrefectoriumHost {
         rawTables = n
 
         recomputeSupply()
-        jammed = hatchesKnown && tables.toFloat() / hatches.toFloat() > JAMMED_GATE
+        commitJammedTransition()
         when {
             clamped -> {
                 degraded = true
@@ -137,7 +140,6 @@ class ReadingrefectoriumHost {
             }
             jammed -> {
                 degraded = true
-                stats = stats.copy(jammedCount = stats.jammedCount + 1)
                 lastMark = ReadingrefectoriumMark.JAMMED
             }
             else -> lastMark = ReadingrefectoriumMark.PLAIN
@@ -170,7 +172,7 @@ class ReadingrefectoriumHost {
         hatchesKnown = true
 
         recomputeSupply()
-        jammed = tables.toFloat() / hatches.toFloat() > JAMMED_GATE
+        commitJammedTransition()
         when {
             clamped -> {
                 degraded = true
@@ -179,7 +181,6 @@ class ReadingrefectoriumHost {
             }
             jammed -> {
                 degraded = true
-                stats = stats.copy(jammedCount = stats.jammedCount + 1)
                 lastMark = ReadingrefectoriumMark.JAMMED
             }
             else -> lastMark = ReadingrefectoriumMark.PLAIN
@@ -195,6 +196,7 @@ class ReadingrefectoriumHost {
         tablesKnown = false
         hatchesKnown = false
         jammed = false
+        wasJammed = false
         supply = 0f
         rawTables = null
         rawHatches = null
@@ -211,6 +213,15 @@ class ReadingrefectoriumHost {
         val hatchRatio = hatches.toFloat() / HATCH_BASE
         val raw = tableRatio * TABLE_WEIGHT + hatchRatio * HATCH_WEIGHT
         supply = min(SUPPLY_MAX, raw.coerceIn(0f, SUPPLY_MAX))
+        jammed = hatchesKnown && tables.toFloat() / hatches.toFloat() > JAMMED_GATE
+    }
+
+    /** 拥塞为桌口合取派生：边沿触发，仅 false→true 累计一次，避免同条记录双计。 */
+    private fun commitJammedTransition() {
+        if (jammed && !wasJammed) {
+            stats = stats.copy(jammedCount = stats.jammedCount + 1)
+        }
+        wasJammed = jammed
     }
 
     private fun refreshStage() {

@@ -122,9 +122,9 @@ class RemindpanelHost {
     }
 
     private fun resolvePriority(unread: Int, idleDays: Int): PanelPriority {
-        if (idleDays >= 14) return PanelPriority.IDLE
-        if (unread >= 5 || idleDays >= 7) return PanelPriority.HIGH
-        if (unread >= 1 || idleDays >= 3) return PanelPriority.NORMAL
+        if (idleDays >= PanelEntry.IDLE_DAYS_IDLE) return PanelPriority.IDLE
+        if (unread >= PanelEntry.HIGH_UNREAD || idleDays >= PanelEntry.IDLE_DAYS_HIGH) return PanelPriority.HIGH
+        if (unread >= 1 || idleDays >= PanelEntry.IDLE_DAYS_NORMAL) return PanelPriority.NORMAL
         return PanelPriority.LOW
     }
 

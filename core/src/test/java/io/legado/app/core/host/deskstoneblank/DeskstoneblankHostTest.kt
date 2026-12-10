@@ -170,4 +170,21 @@ class DeskstoneblankHostTest {
         assertTrue(stats.seats >= 0)
         assertTrue(stats.books >= 0)
     }
+
+    // 模型谓词：常制入区间、零席零藏标记、超限与不足判定；正常结果码位与计数安全。
+    @Test
+    fun `模型谓词与安全结果字段`() {
+        val normal = DeskstoneblankModel(10.0, 8.0, 40, 300)
+        assertTrue(normal.shapeInRange())
+        assertFalse(normal.isZeroSeat)
+        assertFalse(normal.isZeroBook)
+        assertTrue(DeskstoneblankModel(10.0, 8.0, 0, 120).isZeroSeat)
+        assertTrue(DeskstoneblankModel(10.0, 8.0, 20, 0).isZeroBook)
+        assertTrue(DeskstoneblankModel(600.0, 8.0, 20, 120).hasOverflow)
+        assertTrue(DeskstoneblankModel(0.1, 8.0, 20, 120).hasUnderflow)
+        val stats = host.resolve(normal)
+        assertEquals("口径正常", stats.scenarioLabel)
+        assertEquals(0, stats.issueCode)
+        assertTrue(stats.countsSafe)
+    }
 }

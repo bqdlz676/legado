@@ -164,4 +164,23 @@ class WindowLatticeHostTest {
         val emptySnap = WindowLatticeStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：行列恰为下限 2 等号，不触发钳制，铺格就绪。
+    @Test
+    fun `grid lower bound equal dimensions ready`() {
+        val h = hostWithGrid(2, 2)
+        assertEquals(LatticeStage.Ready, h.stage)
+        assertEquals(2, h.state.rows)
+        assertEquals(2, h.state.cols)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：末行末列坐标 (rows-1, cols-1) 等号落在界内，翻转被接受。
+    @Test
+    fun `last in bounds coordinate accepted equal`() {
+        val h = hostWithGrid(4, 4)
+        h.dispatch(WindowLatticeEvent.ToggleCell(3, 3))
+        assertEquals(1, h.state.cells.size)
+        assertEquals(LatticeMark.PLAIN, h.lastMark)
+    }
 }

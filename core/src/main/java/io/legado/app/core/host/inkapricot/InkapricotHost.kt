@@ -138,16 +138,12 @@ class InkapricotHost {
 
         recomputeBalance()
         piled = dot > PILE_DOT_MIN
+        // 堆叠由墨点密度闸门判定；果数事件只回读快照标记，不重复累计堆叠计数，避免同态双计。
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkapricotMark.CLAMPED
-            }
-            piled -> {
-                degraded = true
-                stats = stats.copy(piledCount = stats.piledCount + 1)
-                lastMark = InkapricotMark.PILED
             }
             else -> lastMark = InkapricotMark.PLAIN
         }

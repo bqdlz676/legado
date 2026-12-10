@@ -170,4 +170,17 @@ class ReadingtholosHostTest {
         assertTrue(snap.containsKey("idempotentCount"))
         assertEquals(2, snap["eventTotal"])
     }
+
+    // 幽闭状态延续到柱数事件时，柱数事件只回读标记，不二次累计幽闭计数。
+    @Test
+    fun `remaining confining on columns event does not increment count again`() {
+        val h = host()
+        h.dispatch(TholosEvent.SetColumns(20))
+        h.dispatch(TholosEvent.SetDiameter(2.5f))
+        assertTrue(h.state.confining)
+        assertEquals(1, h.stats.confiningCount)
+        h.dispatch(TholosEvent.SetColumns(18))
+        assertTrue(h.state.confining)
+        assertEquals(1, h.stats.confiningCount)
+    }
 }

@@ -41,7 +41,7 @@ class DominantHueTest {
     fun `权重最大桶回桶内平均色`() {
         val outcome = DominantHue.dominant(listOf(red, red, red, blue), buckets = 12)
         assertFalse(outcome.empty)
-        val dominant = outcome.color!!
+        val dominant = requireNotNull(outcome.color) { "主色应非空" }
         assertTrue(dominant.red > dominant.green)
         assertTrue(dominant.red > dominant.blue)
         assertEquals(3, outcome.members)

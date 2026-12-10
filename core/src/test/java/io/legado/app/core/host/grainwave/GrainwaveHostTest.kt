@@ -147,7 +147,8 @@ class GrainwaveHostTest {
         val h = host()
         h.measure(wavelength = 120, amplitude = 40, span = 1080, nowMs = 0L)
         val snap = h.stats.snapshot()
-        assertEquals(1, snap["eventTotal"])
+        // eventTotal 只在 dispatch 入口累计；直接调 measure 量取方法、未走 dispatch，故 eventTotal=0
+        assertEquals(0, snap["eventTotal"])
         assertEquals(1, snap["finishedCount"])
         assertEquals(0, snap["invalidCount"])
         assertEquals(0, snap["clampedCount"])
@@ -161,7 +162,8 @@ class GrainwaveHostTest {
         assertEquals("", h.state.copyKey)
         assertEquals(0, h.state.unitCount)
         assertEquals(GrainwaveStage.Empty, h.stage)
-        assertEquals(0, h.stats.finishedCount)
+        // Reset 只清面孔状态、不清累计统计，finishedCount 保留 measure 成功的 1
+        assertEquals(1, h.stats.finishedCount)
     }
 
     @Test
@@ -171,5 +173,28 @@ class GrainwaveHostTest {
         assertEquals(9, h.state.unitCount)
         assertEquals(GrainwaveStage.Ready, h.stage)
         assertEquals(1, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `就绪补偿非法分项计数回查`() {
+        val h = host()
+        h.measure(wavelength = 120, amplitude = 40, span = 1080, nowMs = 0L)
+        h.measure(wavelength = 150, amplitude = 40, span = 1080, nowMs = 0L)
+        h.measure(wavelength = 0, amplitude = 40, span = 1080, nowMs = 0L)
+        // 直接调 measure 未走 dispatch，eventTotal=0
+        assertEquals(0, h.stats.eventTotal)
+        assertEquals(1, h.stats.finishedCount)
+        assertEquals(1, h.stats.clampedCount)
+        assertEquals(1, h.stats.invalidCount)
+    }
+
+    // 边界 · 整纹单元恰为两个不算粗纹。
+    @Test
+    fun `unit count exactly two not coarse`() {
+        val h = host()
+        h.measure(wavelength = 540, amplitude = 40, span = 1080, nowMs = 0L)
+        assertEquals(2, h.state.unitCount)
+        assertEquals(0, h.state.remainder)
+        assertEquals(GrainwaveStage.Ready, h.stage)
     }
 }

@@ -188,4 +188,32 @@ class InksaffronHostTest {
         h.dispatch(InksaffronEvent.SetRatio(0.7f))
         assertEquals(true, h.state.browned)
     }
+
+    @Test
+    fun `failed reason names ratio field`() {
+        val h = InksaffronHost()
+        h.dispatch(InksaffronEvent.SetRatio(Float.NaN))
+        val reason = requireNotNull(h.reason) { "failed reason names ratio field 用例应产出 reason" }
+        assertTrue(reason.contains("花丝占比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InksaffronHost()
+        h.dispatch(InksaffronEvent.SetRatio(Float.POSITIVE_INFINITY))
+        h.dispatch(InksaffronEvent.Reset)
+        assertEquals(InksaffronStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InksaffronMark.PLAIN, h.lastMark)
+    }
+
+    @Test
+    fun `second ratio dispatch does not double count browned`() {
+        val h = InksaffronHost()
+        h.dispatch(InksaffronEvent.SetRatio(0.6f))
+        h.dispatch(InksaffronEvent.SetTemp(90))
+        assertEquals(1, h.stats.brownedCount)
+        h.dispatch(InksaffronEvent.SetRatio(0.7f))
+        assertEquals(1, h.stats.brownedCount)
+    }
 }

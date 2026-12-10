@@ -21,7 +21,11 @@ class TablewrapHost {
 
     private var entries: List<WrappedCell> = emptyList()
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /**
+     * 事件入口：每条事件先计入事件总数，再按封闭集合分发。
+     * 为什么事件收口在这一个分派：半全角单位折算、贪心折行与超行截断只此一处改内部断行结果，
+     * 外部不就地改行宽与截断标记，保证 Ready/Degraded/Empty/Failed 四态迁移与折行口径一致。
+     */
     fun dispatch(event: TablewrapEvent): WrapState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

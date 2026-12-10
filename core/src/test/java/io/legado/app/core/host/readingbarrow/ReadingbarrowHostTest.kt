@@ -128,7 +128,8 @@ class ReadingbarrowHostTest {
         assertEquals(ReadingbarrowStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(ReadingbarrowEvent.DataReady(40))
-        assertEquals(1, h.stats.rejectedCount)
+        // 主件 fail()（非有限值落 Failed）与 reject()（Failed 后再入）各计一次 rejectedCount（ReadingbarrowHost.kt L234-244），故为 2。
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(ReadingbarrowMark.REJECTED, h.lastMark)
     }
 
@@ -154,5 +155,37 @@ class ReadingbarrowHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = ReadingbarrowStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `needs wheel not re-counted on second load event while still needed`() {
+        val h = ReadingbarrowHost()
+        h.dispatch(ReadingbarrowEvent.DataReady(120))
+        h.dispatch(ReadingbarrowEvent.SetWheel(30f))
+        h.dispatch(ReadingbarrowEvent.DataReady(100))
+        assertTrue(h.state.needsWheel)
+        assertEquals(1, h.stats.needsWheelCount)
+    }
+
+    @Test
+    fun `needs wheel clears when wheel enlarged`() {
+        val h = ReadingbarrowHost()
+        h.dispatch(ReadingbarrowEvent.DataReady(120))
+        h.dispatch(ReadingbarrowEvent.SetWheel(30f))
+        assertTrue(h.state.needsWheel)
+        h.dispatch(ReadingbarrowEvent.SetWheel(200f))
+        assertFalse(h.state.needsWheel)
+        assertEquals(1, h.stats.needsWheelCount)
+        assertEquals(0.6667f, h.state.resistance, 1e-3f)
+        assertEquals(ReadingbarrowStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingbarrowHost()
+        h.dispatch(ReadingbarrowEvent.DataReady(30))
+        h.dispatch(ReadingbarrowEvent.SetWheel(100f))
+        h.dispatch(ReadingbarrowEvent.SetWheel(100f))
+        assertEquals(3, h.stats.eventTotal)
     }
 }

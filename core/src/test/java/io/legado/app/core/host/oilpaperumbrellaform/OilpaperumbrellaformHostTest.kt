@@ -104,6 +104,29 @@ class OilpaperumbrellaformHostTest {
     }
 
     @Test
+    fun `半径正负无穷拒绝且不抛异常`() {
+        listOf(Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY).forEach { inf ->
+            val result = host.compute(FormInput(8, inf, 0.60))
+            assertFalse(result.ok)
+            assertEquals(FormErrorCode.NAN_INPUT, result.code)
+        }
+    }
+
+    @Test
+    fun `伞杆无穷拒绝且不抛异常`() {
+        val result = host.compute(FormInput(8, 0.30, Double.POSITIVE_INFINITY))
+        assertFalse(result.ok)
+        assertEquals(FormErrorCode.NAN_INPUT, result.code)
+    }
+
+    @Test
+    fun `辅助方法收到非有限半径回落零`() {
+        assertEquals(0.0, host.canopyArea(Double.POSITIVE_INFINITY), 1e-12)
+        assertEquals(0.0, host.foldedPerimeter(8, Double.NEGATIVE_INFINITY), 1e-12)
+        assertEquals(0.0, host.ribSpacing(Double.POSITIVE_INFINITY, 8), 1e-12)
+    }
+
+    @Test
     fun `半径恰好取下限合法（等值归属）`() {
         val result = host.compute(FormInput(8, FormSpec.RADIUS_MIN, FormSpec.ROD_MIN))
         assertTrue(result.ok)

@@ -207,15 +207,11 @@ class ShadowedgeHost {
         stats = stats.copy(invalidCount = stats.invalidCount + 1)
     }
 
-    private fun publish(): EdgeState {
-        val next = EdgeState(
-            pageWidth = pageWidth,
-            cornerRadius = radius,
-            bands = bands,
-            clipRequired = clipRequired,
-            lastMs = lastMs,
-        )
-        state = next
-        return next
-    }
+    private fun publish(): EdgeState = EdgeState(
+        pageWidth = pageWidth,
+        cornerRadius = radius,
+        bands = bands,
+        clipRequired = clipRequired,
+        lastMs = lastMs,
+    )
 }

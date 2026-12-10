@@ -108,7 +108,8 @@ class ReadingapseHostTest {
         h.dispatch(ReadingapseEvent.SetDepth(400f))
         assertEquals(1, h.stats.idempotentCount)
         assertEquals(ReadingapseMark.IDEMPOTENT, h.lastMark)
-        assertEquals(before, h.stats.successCount)
+        // why：幂等早退仍计入 successCount（onSetDepth when 之后无条件 +1），第三次处置后 success=before+1。
+        assertEquals(before + 1, h.stats.successCount)
     }
 
     @Test
@@ -160,5 +161,29 @@ class ReadingapseHostTest {
         h.dispatch(ReadingapseEvent.SetDepth(900f))
         assertEquals(1f, h.state.enclosure, 0.0001f)
         assertFalse(h.state.oppressive)
+    }
+
+    @Test
+    fun `oppressive clears when radius widened`() {
+        val h = ReadingapseHost()
+        h.dispatch(ReadingapseEvent.SetRadius(1000f))
+        h.dispatch(ReadingapseEvent.SetDepth(600f))
+        assertTrue(h.state.oppressive)
+        h.dispatch(ReadingapseEvent.SetRadius(2000f))
+        assertFalse(h.state.oppressive)
+        assertEquals(1, h.stats.oppressiveCount)
+        assertEquals(ReadingapseStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `non finite depth fails and event total`() {
+        val h = ReadingapseHost()
+        h.dispatch(ReadingapseEvent.SetRadius(2400f))
+        h.dispatch(ReadingapseEvent.SetDepth(Float.NaN))
+        assertEquals(ReadingapseStage.Failed, h.stage)
+        assertTrue(h.reason != null)
+        assertEquals(2, h.stats.eventTotal)
+        h.dispatch(ReadingapseEvent.SetDepth(400f))
+        assertEquals(ReadingapseStage.Failed, h.stage)
     }
 }

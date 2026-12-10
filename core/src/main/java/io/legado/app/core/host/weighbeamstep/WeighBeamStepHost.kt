@@ -20,7 +20,7 @@ class WeighBeamStepHost {
      * 非有限值或非正数直接回非法兜底，不抛异常。
      */
     fun classify(resolutionG: Double): WeighBeamStepModel {
-        if (!resolutionG.isFinite()) {
+        if (!isFinite(resolutionG)) {
             return WeighBeamStepModel.INVALID.copy(
                 resolutionG = resolutionG,
                 note = "分度含 NaN/无穷，无法落阶",
@@ -72,7 +72,7 @@ class WeighBeamStepHost {
      * @return 1 表示 a 更精，-1 表示 b 更精，0 为同精或同分；任一非法记 0。
      */
     fun finer(aG: Double, bG: Double): Int {
-        if (!aG.isFinite() || !bG.isFinite() || aG <= 0.0 || bG <= 0.0) {
+        if (!isFinite(aG) || !isFinite(bG) || aG <= 0.0 || bG <= 0.0) {
             return 0
         }
         return when {
@@ -107,13 +107,13 @@ class WeighBeamStepHost {
      * 全部非法时返回 null，由调用方兜底；不抛异常。
      */
     fun finestOf(resolutions: List<Double>): Double? {
-        val valid = resolutions.filter { it.isFinite() && it > 0.0 }
+        val valid = resolutions.filter { isFinite(it) && it > 0.0 }
         return valid.minOrNull()
     }
 
     /** 一批分度中最粗者（分度最大）；全部非法返回 null。 */
     fun coarsestOf(resolutions: List<Double>): Double? {
-        val valid = resolutions.filter { it.isFinite() && it > 0.0 }
+        val valid = resolutions.filter { isFinite(it) && it > 0.0 }
         return valid.maxOrNull()
     }
 
@@ -155,4 +155,7 @@ class WeighBeamStepHost {
 
     /** 是否处在最密阶；与粗阶判断对称，两端封顶逻辑共用。 */
     fun isFinestLevel(level: Int): Boolean = level == STEP_LEVEL_PRECISE
+
+    /** 有限性判断：NaN 与正负无穷都视为不可用。 */
+    private fun isFinite(value: Double): Boolean = !value.isNaN() && !value.isInfinite()
 }

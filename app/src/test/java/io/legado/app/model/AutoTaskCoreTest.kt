@@ -25,6 +25,12 @@ import org.junit.Test
 import io.legado.app.RhinoEvalTest
 import org.junit.experimental.categories.Category
 
+/**
+ * 自动任务核心的脚本归一、协议解析与缓存重试契约守卫（Rhino 求值桩）。
+ *
+ * 守的边界：脚本包装归一；任务保序移动；书籍更新任务按 url 哈希生成 id、注入转义；协议支持数组 / 对象 / 包装，
+ * 取消原样上抛、未知动作拒收；日志与通知文本有界；卷册行不计新章；缓存逐章重试并报首个终态失败，最终取消优先于缓存失败；导出只含可复用配置。
+ */
 @Category(RhinoEvalTest::class)
 class AutoTaskCoreTest {
 

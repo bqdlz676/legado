@@ -17,7 +17,7 @@ class GoalweekHost {
     private var stage: WeekStage = WeekStage.Empty
     private val recorder = GoalweekStatsRecorder()
 
-    /** 投递一个周汇总事件，返回回执。 */
+    /** 投递一个周汇总事件，返回回执；入口收口封闭事件，去重与配额折算只此一处改内部条目，壳层不就地改进度。 */
     fun accept(event: WeekEvent): WeekResult {
         recorder.recordEvent()
         return when (event) {

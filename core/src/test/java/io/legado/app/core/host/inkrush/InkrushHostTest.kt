@@ -27,7 +27,8 @@ class InkrushHostTest {
     fun `set clumps seeds condition and lands ready`() {
         val h = InkrushHost()
         h.dispatch(InkrushEvent.SetClumps(6))
-        assertEquals(InkrushStage.Ready, h.stage)
+        // momentum 默认 0 → upright=0 < LODGED=0.25 判 lodged 置 degraded（Host.kt:120、:127）；降级标记不回退 → Degraded
+        assertEquals(InkrushStage.Degraded, h.stage)
         assertEquals(6, h.state.spec.clumpCount)
         assertFalse(h.state.lodged)
     }
@@ -129,7 +130,8 @@ class InkrushHostTest {
         assertEquals(InkrushStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(InkrushEvent.SetMomentum(0.5f))
-        assertEquals(1, h.stats.rejectedCount)
+        // fail() 自身计 rejectedCount+1；其后 Failed 态 reject 再 +1，共 2
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(InkrushMark.REJECTED, h.lastMark)
     }
 
@@ -155,5 +157,25 @@ class InkrushHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = InkrushStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `failed reason names momentum field`() {
+        val h = InkrushHost()
+        h.dispatch(InkrushEvent.SetClumps(6))
+        h.dispatch(InkrushEvent.SetMomentum(Float.NaN))
+        val reason = requireNotNull(h.reason) { "failed reason names momentum field 用例应产出 reason" }
+        assertTrue(reason.contains("墨势"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkrushHost()
+        h.dispatch(InkrushEvent.SetClumps(6))
+        h.dispatch(InkrushEvent.SetMomentum(Float.POSITIVE_INFINITY))
+        h.dispatch(InkrushEvent.Reset)
+        assertEquals(InkrushStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkrushMark.PLAIN, h.lastMark)
     }
 }

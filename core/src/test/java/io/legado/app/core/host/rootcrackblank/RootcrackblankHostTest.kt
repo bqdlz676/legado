@@ -114,6 +114,29 @@ class RootcrackblankHostTest {
         assertEquals(20.0, r.safeDiameterMm, 1e-12)
     }
 
+    // 量程端点直通：判定式 `< MIN` / `> MAX` 排他（Host:89,96），恰等于下限/上限不触发兜底，
+    // 原值回写；手算：5.0/10.0 不小于下界，500.0/2000.0 不大于上界，degraded 为假。
+    @Test
+    fun `量程端点参数直通未降级`() {
+        val lo = host.resolveRaw(RootcrackblankConst.DIAMETER_MIN, RootcrackblankConst.LENGTH_MIN, 2)
+        assertFalse(lo.degraded)
+        assertEquals(RootcrackblankConst.DIAMETER_MIN, lo.safeDiameterMm, 1e-12)
+        assertEquals(RootcrackblankConst.LENGTH_MIN, lo.safeLengthMm, 1e-12)
+        val hi = host.resolveRaw(RootcrackblankConst.DIAMETER_MAX, RootcrackblankConst.LENGTH_MAX, 2)
+        assertFalse(hi.degraded)
+        assertEquals(RootcrackblankConst.DIAMETER_MAX, hi.safeDiameterMm, 1e-12)
+        assertEquals(RootcrackblankConst.LENGTH_MAX, hi.safeLengthMm, 1e-12)
+    }
+
+    // 紧邻界外第一值：径/长贴边低于下限归 UNDERSIZE，贴边高于上限归 OVERSIZE。
+    @Test
+    fun `贴边界外第一值归极微与极巨`() {
+        val under = host.resolveRaw(RootcrackblankConst.DIAMETER_MIN - 1e-9, RootcrackblankConst.LENGTH_MIN - 1e-9, 1)
+        assertEquals(RootcrackblankScenario.UNDERSIZE, under.scenario)
+        val over = host.resolveRaw(RootcrackblankConst.DIAMETER_MAX + 1e-9, RootcrackblankConst.LENGTH_MAX + 1e-9, 1)
+        assertEquals(RootcrackblankScenario.OVERSIZE, over.scenario)
+    }
+
     @Test
     fun `同一场景两次兜底结果一致幂等`() {
         val first = host.resolve(RootcrackblankScenario.OVERSIZE)

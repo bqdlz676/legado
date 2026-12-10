@@ -186,4 +186,23 @@ class InkcedarHostTest {
         val emptySnap = InkcedarStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names accumulation field`() {
+        val h = InkcedarHost()
+        h.dispatch(InkcedarEvent.SetTwist(10))
+        h.dispatch(InkcedarEvent.SetAccumulation(Float.NaN))
+        assertTrue(h.reason!!.contains("墨积"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkcedarHost()
+        h.dispatch(InkcedarEvent.SetTwist(10))
+        h.dispatch(InkcedarEvent.SetAccumulation(Float.POSITIVE_INFINITY))
+        h.dispatch(InkcedarEvent.Reset)
+        assertEquals(InkcedarStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkcedarMark.PLAIN, h.lastMark)
+    }
 }

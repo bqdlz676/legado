@@ -10,6 +10,12 @@ import java.io.File
 import java.util.Locale
 import javax.xml.parsers.DocumentBuilderFactory
 
+/**
+ * 多语言资源与 epub 比较的一致性契约守卫。
+ *
+ * 守两条：① 各语言 `book_type` 数组五项必须与 `BookSourceType` 枚举索引一一对应，顺序错位会让类型映射串到别的条目；
+ * ② epub 文件名 / 标题的大小写比较忽略设备 locale，避免土耳其语 i/İ 这类本地大小写特例改变判定结果。
+ */
 class LocaleResourceConsistencyTest {
 
     @Test
@@ -36,7 +42,7 @@ class LocaleResourceConsistencyTest {
                     .map { nodes.item(it) as Element }
                     .firstOrNull { it.getAttribute("name") == "book_type" }
                     ?: return@mapNotNull null
-                requireNotNull(file.parentFile).name to
+                requireNotNull(file.parentFile) { "arrays.xml 必须位于语言目录下" }.name to
                     bookTypes.getElementsByTagName("item").let { items ->
                         (0 until items.length).map { items.item(it).textContent.trim() }
                     }

@@ -153,6 +153,18 @@ class SkinblendHostTest {
     }
 
     @Test
+    fun `infinite weight moves host to failed stage`() {
+        val h = SkinblendHost()
+        h.dispatch(BlendEvent.Mix(a = a, b = b, weight = Float.POSITIVE_INFINITY, nowMs = 1L))
+        assertEquals(BlendStage.Failed, h.stage)
+        assertEquals(1, h.stats.rejectedCount)
+        // -∞ 同为非有限，同样拒收
+        val neg = SkinblendHost()
+        neg.dispatch(BlendEvent.Mix(a = a, b = b, weight = Float.NEGATIVE_INFINITY, nowMs = 1L))
+        assertEquals(BlendStage.Failed, neg.stage)
+    }
+
+    @Test
     fun `stats snapshot carries counters and empty baseline all zero`() {
         val h = mix(1.6f)
         val snap = h.stats.snapshot()
@@ -160,5 +172,25 @@ class SkinblendHostTest {
         assertEquals(1, snap["weightClampedCount"])
         val emptySnap = SkinblendStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：色值 0x000000 为打包色下限等号合法，参与混算不拒入。
+    @Test
+    fun `black zero lower bound color accepted`() {
+        val h = SkinblendHost()
+        h.dispatch(BlendEvent.Mix(a = 0x000000, b = b, weight = 0.5f, nowMs = 1L))
+        assertEquals(0, h.stats.rejectedCount)
+        assertEquals(1, h.stats.successCount)
+        assertEquals(1, h.state.entries.size)
+    }
+
+    // 边界：色值 0xFFFFFF 为打包色上限等号合法，参与混算不拒入。
+    @Test
+    fun `white upper bound color accepted`() {
+        val h = SkinblendHost()
+        h.dispatch(BlendEvent.Mix(a = a, b = 0xFFFFFF, weight = 0.5f, nowMs = 1L))
+        assertEquals(0, h.stats.rejectedCount)
+        assertEquals(1, h.stats.successCount)
+        assertEquals(1, h.state.entries.size)
     }
 }

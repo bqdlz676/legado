@@ -13,7 +13,7 @@ import io.legado.app.core.host.bookcovermosaic.MosaicState
  * 迁移要点（对应派单 §2 判据）：
  * - 列数只接受 2..6，其余回落默认 [DEFAULT_COLUMNS] 并记 invalid；
  * - 间距钳到 [MIN_GAP_DP, MAX_GAP_DP]，越界记 clamped；
- * - 格子 weight ≤ 0 归一为 1.0 并记 invalid；缺封面格子保留占位，不塌陷；
+ * - 格子 weight 非有限（NaN/Inf）或 ≤0 归一为 1.0 并记 invalid；缺封面格子保留占位，不塌陷；
  * - 输出稳定排序：weight 降序，同 weight 按 id 字典序；
  * - 三态 Ready / Degraded(有 invalid/clamped/placeholder) / Empty / Failed。
  */
@@ -42,7 +42,7 @@ class BookCoverMosaicHost {
     /** 是否曾出现非法 / 钳制 / 占位：Degraded 靠这个标志判，不能看当前快照长度。 */
     private var degraded: Boolean = false
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /** 事件入口：每条事件先计入总数，再按封闭集合分发；统一收口分派，外部不直接改内部状态，归一与排序口径只此一处。 */
     fun dispatch(event: MosaicEvent): MosaicState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -58,7 +58,8 @@ class BookCoverMosaicHost {
         var invalid = 0
         var placeholder = 0
         val normalized = cells.map { raw ->
-            val fixedWeight = if (raw.weight <= 0f) {
+            // 非有限（NaN/Inf）与非正权重一并归一：NaN 参与大小比较恒为 false，只判 <=0 会穿透进排序。
+            val fixedWeight = if (!raw.weight.isFinite() || raw.weight <= 0f) {
                 invalid += 1
                 1.0f
             } else {

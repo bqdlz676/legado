@@ -190,9 +190,7 @@ class DrumblankHost {
             result.fallbackTimeSeconds.isFinite()
     }
 
-    /**
-     * 人读描述：拼出类别与安全参照值，有效条目注明参数可用。
-     */
+    /** 人读描述：拼出类别与安全参照值；有效条目注明参数可用，兜底条目带出夹取后的参照值供排查。 */
     fun describe(result: BlankResult): String {
         if (result.isOk) return "参数有效，井深 %.2f 米".format(result.safeDepth)
         return "${result.kind.label}：${result.message}；参照直径 %.2f、半径 %.2f、井深 %.2f".format(

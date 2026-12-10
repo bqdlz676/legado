@@ -9,7 +9,10 @@ class AnneallehrblankHost {
 
     private val stats = AnneallehrblankStats()
 
-    /** 只读累计计数快照；接线观测走这里。 */
+    /**
+     * 只读累计计数快照；接线观测走这里。
+     * 为什么只暴露快照类型：内部统计可变，外露引用会让接线侧误改累计口径。
+     */
     val snapshot: AnneallehrblankStats
         get() = stats
 
@@ -101,7 +104,10 @@ class AnneallehrblankHost {
         return FieldNorm(value, FieldState.OK)
     }
 
-    /** 逐字段状态拼接待修报告；供台账回查每个数值的来源口径。 */
+    /**
+     * 逐字段状态拼接待修报告；供台账回查每个数值的来源口径。
+     * 为什么数值与状态成对列出：单看归一化数值分不清是原值还是兜底产物，台账须连同状态留痕。
+     */
     fun repairReport(result: BlankResult): String {
         return "料重=${result.normalizedMassG}(${result.massState.label}) " +
             "壁厚=${result.normalizedWallMm}(${result.wallState.label}) " +
@@ -129,7 +135,10 @@ class AnneallehrblankHost {
         return inputs.map { guard(it) }
     }
 
-    /** 缺陷处置指引；按结果上的缺陷 code 反查枚举，保证指引与归类对齐。 */
+    /**
+     * 缺陷处置指引；按结果上的缺陷 code 反查枚举，保证指引与归类对齐。
+     * 为什么按 code 反查：结果只带 code 落库，指引由 code 回枚举取，避免两处各存一份类别名。
+     */
     fun guide(result: BlankResult): String {
         stats.recordGuide()
         var defect = BlankDefect.OK
@@ -150,7 +159,10 @@ class AnneallehrblankHost {
         return result.normalizedWallMm < result.normalizedDiameterMm
     }
 
-    /** 结果一句话摘要；正常条目附归一化口径，缺陷条目只回说明。 */
+    /**
+     * 结果一句话摘要；正常条目附归一化口径，缺陷条目只回说明。
+     * 为什么缺陷不列数值：兜底值只供下游计算，注记层列原值口径会把残误与正常料混读。
+     */
     fun describe(result: BlankResult): String {
         if (!result.valid) {
             return "${result.defectName}：${result.message}"

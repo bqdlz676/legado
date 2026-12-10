@@ -2,7 +2,6 @@ package io.legado.app.core.text.layout.silk
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -168,8 +167,8 @@ class SilkTilingTest {
         assertEquals(1, snap.seamCount)
         assertEquals(1, snap.clampedCount)
         assertEquals(30, snap.maxSeamDelta)
-        assertNotNull(snap.avgColorDelta)
-        assertEquals(15.0, snap.avgColorDelta!!, 1e-9)
+        val avgColorDelta = requireNotNull(snap.avgColorDelta) { "平均色差应非空" }
+        assertEquals(15.0, avgColorDelta, 1e-9)
     }
 
     /** 补充 空统计全零：无记录时次数归零、最大差为零、平均色差为空。 */

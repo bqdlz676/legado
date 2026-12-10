@@ -161,4 +161,23 @@ class InkblossomHostTest {
         val emptySnap = InkblossomStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names bleed field`() {
+        val h = InkblossomHost()
+        h.dispatch(InkblossomEvent.SetPetals(12))
+        h.dispatch(InkblossomEvent.SetBleed(Float.NaN))
+        assertTrue(h.reason!!.contains("墨晕"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkblossomHost()
+        h.dispatch(InkblossomEvent.SetPetals(12))
+        h.dispatch(InkblossomEvent.SetBleed(Float.POSITIVE_INFINITY))
+        h.dispatch(InkblossomEvent.Reset)
+        assertEquals(InkblossomStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkblossomMark.PLAIN, h.lastMark)
+    }
 }

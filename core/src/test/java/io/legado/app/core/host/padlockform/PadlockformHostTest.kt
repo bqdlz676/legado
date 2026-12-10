@@ -189,4 +189,34 @@ class PadlockformHostTest {
         assertEquals(0, snap["bodyZeroCount"])
         assertEquals(0, snap["cappedCount"])
     }
+
+    @Test
+    fun `advice keys follow attribution and ready hint clears`() {
+        val ready = host()
+        inspect(ready, 80, 30, 4, 5)
+        assertEquals("padlockform-advice-none", ready.state.adviceKey)
+        assertEquals("", ready.lastHint)
+
+        val springZero = host()
+        inspect(springZero, 60, 20, 0, 5)
+        assertEquals("padlockform-advice-set-spring", springZero.state.adviceKey)
+
+        val bodyZero = host()
+        inspect(bodyZero, 0, 20, 4, 5)
+        assertEquals("padlockform-advice-set-body", bodyZero.state.adviceKey)
+    }
+
+    @Test
+    fun `negative length fails and empty count accumulates`() {
+        val h = host()
+        inspect(h, -1, 20, 4, 5)
+        assertEquals(FormMark.INVALID, h.lastMark)
+        assertEquals(FormStage.Failed, h.stage)
+        assertEquals(1, h.reasonCode)
+
+        val zeros = host()
+        inspect(zeros, 60, 20, 0, 5)
+        inspect(zeros, 0, 20, 4, 5)
+        assertEquals(2, zeros.stats.emptyCount)
+    }
 }

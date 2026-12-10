@@ -4,7 +4,6 @@ import io.legado.app.help.HighlightStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -21,7 +20,7 @@ class HighlightKindTest {
 
     @Test
     fun `仅批注气泡走 note 通道`() {
-        assertTrue(HighlightKind.NOTE_BUBBLE.isNoteBubble)
+        assertEquals(true, HighlightKind.NOTE_BUBBLE.isNoteBubble)
         assertFalse(HighlightKind.PLAIN_FILL.isNoteBubble)
         assertFalse(HighlightKind.MARKER.isNoteBubble)
         assertFalse(HighlightKind.WAVY_LINE.isNoteBubble)
@@ -57,7 +56,7 @@ class HighlightKindTest {
     @Test
     fun `批注气泡默认样式为空装饰`() {
         val style = HighlightKind.NOTE_BUBBLE.defaultStyle(0xFF000000.toInt())
-        assertTrue(style.isEmpty)
+        assertEquals(true, style.isEmpty)
         assertNull(style.underline)
         assertEquals(0, style.fill)
     }

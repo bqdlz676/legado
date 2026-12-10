@@ -65,7 +65,7 @@ class BookCardGridHost {
     /** 最近一次上报宽度（dp）。 */
     private var widthDp: Int = refWidthDp
 
-    /** 事件入口。 */
+    /** 事件入口：每条事件先计入总数，再按封闭集合分发；统一收口分派，外部不直接改内部状态，迁移口径只此一处。 */
     fun dispatch(event: GridEvent): GridState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

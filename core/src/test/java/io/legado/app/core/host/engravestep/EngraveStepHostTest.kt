@@ -121,4 +121,59 @@ class EngraveStepHostTest {
         assertFalse(host.isAdjacent(EngraveStep.INTACT, EngraveStep.SEVERE))
         assertEquals(2, host.stepDistance(EngraveStep.INTACT, EngraveStep.HALF))
     }
+
+    @Test
+    fun `阶号反查夹取代表率与率值清洗`() {
+        assertEquals(EngraveStep.INTACT, host.stepByLevel(0))
+        assertEquals(EngraveStep.UNKNOWN, host.stepByLevel(9))
+        assertEquals(4, host.clampLevel(5))
+        assertEquals(0, host.clampLevel(-3))
+        assertEquals(0.98, host.representativeRate(EngraveStep.INTACT), 1e-9)
+        assertEquals(0.15, host.representativeRate(EngraveStep.FADED), 1e-9)
+        assertEquals(0.5, host.representativeRate(EngraveStep.UNKNOWN), 1e-9)
+        assertEquals(0.5, host.coerceRate(Double.NaN), 1e-9)
+        assertEquals(1.0, host.coerceRate(1.2), 1e-9)
+        assertEquals(0.0, host.coerceRate(-0.1), 1e-9)
+    }
+
+    @Test
+    fun `进展说明同级加重转轻与未定`() {
+        assertTrue(host.progressionNote(EngraveStep.INTACT, EngraveStep.INTACT).contains("同级"))
+        assertTrue(host.progressionNote(EngraveStep.INTACT, EngraveStep.SEVERE).contains("加重"))
+        assertTrue(host.progressionNote(EngraveStep.FADED, EngraveStep.INTACT).contains("转轻"))
+        assertTrue(host.progressionNote(EngraveStep.UNKNOWN, EngraveStep.SLIGHT).contains("未定阶"))
+    }
+
+    @Test
+    fun `统计占比阶差边界条数与标签拆分`() {
+        val results = host.classifyAll(
+            listOf(
+                EngraveStepSample(0.9, "碑一"),
+                EngraveStepSample(0.85, "碑二"),
+                EngraveStepSample(0.82, "碑三")
+            )
+        )
+        val stats = aggregator.summarize(results)
+        assertEquals(3, stats.knownCount)
+        assertEquals(0, stats.unknownCount)
+        assertEquals(1.0, stats.readableRatio, 1e-9)
+        assertEquals(0.0, stats.unknownRatio, 1e-9)
+        assertEquals(1.0, requireNotNull(stats.distributionPercent[EngraveStep.SLIGHT]) { "SLIGHT 占比应存在" }, 1e-9)
+        assertEquals(EngraveStep.SLIGHT, stats.best)
+        assertEquals(EngraveStep.SLIGHT, stats.worst)
+        assertEquals(0, stats.levelSpread)
+        assertEquals(0, stats.boundaryTieCount)
+        assertEquals(0.856667, stats.meanRate, 1e-6)
+
+        val mixed = host.classifyAll(
+            listOf(
+                EngraveStepSample(0.98, "甲"),
+                EngraveStepSample(0.45, "乙"),
+                EngraveStepSample(1.2, "丙")
+            )
+        )
+        assertEquals(listOf("甲"), host.readableTags(mixed))
+        assertEquals(listOf("乙"), host.damagedTags(mixed))
+        assertEquals(1, host.countByStep(mixed, EngraveStep.SEVERE))
+    }
 }

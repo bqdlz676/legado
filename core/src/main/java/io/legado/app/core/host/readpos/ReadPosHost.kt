@@ -7,7 +7,9 @@ import io.legado.app.core.host.readpos.PosState
 import io.legado.app.core.host.readpos.ReadPosStats
 
 /**
- * 阅读位置与翻页步进状态机迁移器（纯 JVM，可单测）。
+ * 阅读位置与翻页步进状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，
+ * 章内页钳制、章末 / 章首挡回与非法跳页判定收口在本类，接线侧只能发事件不能就地改位置；
+ * 适用条件：纯 JVM 调度层，不持有 UI / 平台类型，全程不做除零，跨章由上层决定）。
  *
  * 迁移要点（对应派单 §2 判据）：
  * - [PosState.pageInChapter] 恒钳在 [0, pageCount - 1]；越界步进被边界挡回，mark = [PosMark.CLAMPED]；

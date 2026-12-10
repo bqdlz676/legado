@@ -130,17 +130,13 @@ class ShelfarchitraveHost {
         rawSpan = spanMm
 
         recomputeStiffness()
+        // 下垂由跨度闸门决定：梁高事件不累计下垂计数，避免同态双计；计数只在跨度 setter 收口。
         sagging = spanMm > SAG_GATE
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfarchitraveMark.CLAMPED
-            }
-            sagging -> {
-                degraded = true
-                stats = stats.copy(saggingCount = stats.saggingCount + 1)
-                lastMark = ShelfarchitraveMark.SAGGING
             }
             else -> lastMark = ShelfarchitraveMark.PLAIN
         }

@@ -45,9 +45,9 @@ class VerticalPaginatorTest {
         val result = newPaginator().layout("", null, reuseCache = false)
 
         assertEquals(1, result.pages.size)
-        assertTrue(result.pages.first().columns.isEmpty())
+        assertEquals(emptyList<Column>(), result.pages.first().columns)
         assertEquals(0, result.totalCells)
-        assertTrue(result.paragraphs.isEmpty())
+        assertEquals(emptyList<ParagraphRange>(), result.paragraphs)
         assertFalse(result.reusedFromCache)
     }
 
@@ -56,7 +56,7 @@ class VerticalPaginatorTest {
         val result = newPaginator().layout("  \n\t　\r\n ", null, reuseCache = false)
 
         assertEquals(0, result.totalCells)
-        assertTrue(allCells(result).isEmpty())
+        assertEquals(emptyList<CharCell>(), allCells(result))
     }
 
     // ------------------------------------------------------------- 段落与偏移
@@ -132,10 +132,10 @@ class VerticalPaginatorTest {
         val result = newPaginator().layout("AB19，汉", null, reuseCache = false)
         val byChar = allCells(result).associateBy { it.char }
 
-        assertTrue(byChar.getValue('A').rotated)
-        assertTrue(byChar.getValue('B').rotated)
-        assertTrue(byChar.getValue('1').rotated)
-        assertTrue(byChar.getValue('9').rotated)
+        assertEquals(true, byChar.getValue('A').rotated)
+        assertEquals(true, byChar.getValue('B').rotated)
+        assertEquals(true, byChar.getValue('1').rotated)
+        assertEquals(true, byChar.getValue('9').rotated)
         assertFalse(byChar.getValue('，').rotated)
         assertFalse(byChar.getValue('汉').rotated)
     }
@@ -174,10 +174,10 @@ class VerticalPaginatorTest {
         val text = "城濮之战晋师败楚子玉".repeat(6)
 
         val cold = paginator.layout(text, null, reuseCache = false)
-        assertTrue(cache.coversRects(cold.totalCells))
+        assertEquals(true, cache.coversRects(cold.totalCells))
 
         val rebuilt = paginator.layout(text, null, reuseCache = true)
-        assertTrue(rebuilt.reusedFromCache)
+        assertEquals(true, rebuilt.reusedFromCache)
 
         val coldCells = allCells(cold).map { it.offset to (it.x to it.y) }
         val rebuiltCells = allCells(rebuilt).map { it.offset to (it.x to it.y) }

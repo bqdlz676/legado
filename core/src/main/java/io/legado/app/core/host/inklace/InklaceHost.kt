@@ -87,9 +87,6 @@ class InklaceHost {
     /** 是否已设胶比（判据⑥ Empty 口径）。 */
     private var ratioKnown: Boolean = false
 
-    /** 是否已设熬煮；未设前不触发焦化标记，避免空数据误报。 */
-    private var boilKnown: Boolean = false
-
     /** 当前焦化标记（快照回读）。 */
     private var scorched: Boolean = false
 
@@ -161,7 +158,6 @@ class InklaceHost {
         if (!ratioKnown) {
             return reject()
         }
-        boilKnown = true
 
         // 判据⑤：连续同煮同比幂等，早退不改状态。
         val idempotent = rawRatio != null && rawBoil != null && rawBoil == n
@@ -207,7 +203,6 @@ class InklaceHost {
         ratio = RATIO_MIN
         boil = BOIL_MIN
         ratioKnown = false
-        boilKnown = false
         scorched = false
         purple = 0f
         rawRatio = null

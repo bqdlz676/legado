@@ -29,7 +29,7 @@ class PeaktierweightHost {
         }
         // 归一化基准：最大笔数与最大工时；脏值在 calc 内部已兜底。
         val maxCapacity = items.maxOf { if (it.capacity >= 0) it.capacity else 0 }
-        val maxHours = items.maxOf { if (it.hours >= 0.0 && !it.hours.isNaN()) it.hours else 0.0 }
+        val maxHours = items.maxOf { if (it.hours >= 0.0 && it.hours.isFinite()) it.hours else 0.0 }
         // 逐条加权得分。
         val composed = items.map { PeaktierweightCalc.compose(it, scheme, maxCapacity, maxHours) }
         // 排序：总分降序，同分按编号升序。

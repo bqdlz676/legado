@@ -23,7 +23,11 @@ class LinegridHost {
     private var degraded: Boolean = false
     private var contentHeight: Float = 0f
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /**
+     * 事件入口：每条事件先计入事件总数，再按封闭集合分发。
+     * 为什么行高/基线/行数校验与网格坐标折算收口在本入口：顶边、基线、底边与内容高的算式只随本入口推进，
+     * 外部不就地改行序列，保证同一规格重复排版网格一致，复位只清结论而累计台账不清零。
+     */
     fun dispatch(event: LinegridEvent): GridState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -41,6 +45,10 @@ class LinegridHost {
         nowMs: Long,
     ): GridState {
         if (stage == LinegridStage.Failed) return reject()
+        if (!lineHeight.isFinite() || !baseline.isFinite() || !firstDrop.isFinite() || !tailSpace.isFinite()) {
+            fail("排版参数含非有限浮点值：lineHeight=$lineHeight, baseline=$baseline, firstDrop=$firstDrop, tailSpace=$tailSpace")
+            return publish(nowMs)
+        }
         if (lineHeight <= 0f) {
             fail("行高非正：lineHeight=$lineHeight")
             return publish(nowMs)

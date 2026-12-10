@@ -77,6 +77,9 @@ class InkplateHost {
     /** 当前需补版标记（快照回读）。 */
     private var needsRecut: Boolean = false
 
+    /** 上一帧补版状态：用于 false→true 边沿触发，避免同一记录被两个 setter 重复计次。 */
+    private var wasNeedsRecut: Boolean = false
+
     /** 当前磨损度（快照回读）。 */
     private var wear: Float = 0f
 
@@ -119,18 +122,13 @@ class InkplateHost {
         rawRuns = printRuns
 
         recomputeWear()
-        needsRecut = wear > RECUT_THRESHOLD
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkplateMark.CLAMPED
             }
-            needsRecut -> {
-                degraded = true
-                stats = stats.copy(recutCount = stats.recutCount + 1)
-                lastMark = InkplateMark.NEEDS_RECUT
-            }
+            needsRecut -> lastMark = InkplateMark.NEEDS_RECUT
             else -> lastMark = InkplateMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -160,18 +158,13 @@ class InkplateHost {
         rawRuns = n
 
         recomputeWear()
-        needsRecut = wear > RECUT_THRESHOLD
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkplateMark.CLAMPED
             }
-            needsRecut -> {
-                degraded = true
-                stats = stats.copy(recutCount = stats.recutCount + 1)
-                lastMark = InkplateMark.NEEDS_RECUT
-            }
+            needsRecut -> lastMark = InkplateMark.NEEDS_RECUT
             else -> lastMark = InkplateMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -184,6 +177,7 @@ class InkplateHost {
         printRuns = 0
         plateKnown = false
         needsRecut = false
+        wasNeedsRecut = false
         wear = 0f
         rawPlate = null
         rawRuns = null
@@ -198,6 +192,14 @@ class InkplateHost {
         val denom = plateCount.toFloat() * RUNS_PER_PLATE
         val rawWear = printRuns.toFloat() / denom
         wear = min(WEAR_MAX, rawWear.coerceIn(0f, WEAR_MAX))
+        val nextRecut = wear > RECUT_THRESHOLD
+        // 合取从属标记：只在 false→true 边沿累计，两个 setter 共用本段判定，同一条记录不双计。
+        if (nextRecut && !wasNeedsRecut) {
+            degraded = true
+            stats = stats.copy(recutCount = stats.recutCount + 1)
+        }
+        wasNeedsRecut = nextRecut
+        needsRecut = nextRecut
     }
 
     private fun refreshStage() {

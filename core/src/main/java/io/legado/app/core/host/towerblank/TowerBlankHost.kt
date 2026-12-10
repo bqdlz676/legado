@@ -30,8 +30,8 @@ object TowerBlankHost {
     /** 错误码 6：总长极短，低于退化阈值。 */
     const val ERR_TOO_SHORT = 6
 
-    /** 单点是否含 NaN：x 或 y 任一为 NaN 即算。 */
-    private fun isNaNPoint(p: TowerBlankPoint): Boolean = p.x.isNaN() || p.y.isNaN()
+    /** 单点是否为非有限点：x 或 y 任一为 NaN 或 ±∞ 即算；Inf 进坐标差与围合度除法会产 NaN，须一并挡下。 */
+    private fun isNaNPoint(p: TowerBlankPoint): Boolean = !p.x.isFinite() || !p.y.isFinite()
 
     /** 是否存在 NaN 坐标：含部分 NaN 与全 NaN 同档兜底，避免分段距离出 NaN。 */
     fun hasAnyNaN(points: List<TowerBlankPoint>): Boolean = points.any { isNaNPoint(it) }

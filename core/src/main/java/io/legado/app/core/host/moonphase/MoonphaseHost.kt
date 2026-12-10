@@ -78,7 +78,11 @@ class MoonphaseHost {
     /** 降级置位：发生过 newMoon / fullMoon 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /**
+     * 事件入口。
+     * 为什么月龄推算、盈亏与可见度收口在本入口：索引归一、新月满月判定与幂等去重只随本入口推进，
+     * 接线侧只发事件不就地改快照，同一索引重复下发结论一致，复位只清视图而累计台账由统计层另起。
+     */
     fun dispatch(event: MoonphaseEvent): MoonState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

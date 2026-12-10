@@ -156,4 +156,38 @@ class VinegarFormHostTest {
         val result = host.evaluate(FormSpec(100.0, 50.0, 0.1))
         assertTrue(host.isSuitable(result))
     }
+
+    @Test
+    fun evaluateBatchIsolatesEachSpecFromBatch() {
+        val results = host.evaluateBatch(
+            listOf(FormSpec(100.0, 50.0, 0.1), FormSpec(0.0, 50.0, 0.1))
+        )
+        assertEquals(2, results.size)
+        assertNotNull(results[0].errorCode)
+        assertNotNull(results[1].errorCode)
+    }
+
+    @Test
+    fun summarizeBucketsOverCapacitySeparately() {
+        val summary = host.summarize(
+            listOf(FormSpec(10.0, 50.0, 0.1), FormSpec(100.0, 50.0, 0.1))
+        )
+        assertEquals(2, summary.total)
+        assertEquals(1, summary.ok)
+        assertEquals(1, summary.overCapacity)
+    }
+
+    @Test
+    fun fitOfReturnsUnfitForErrorResult() {
+        val bad = host.evaluate(FormSpec(0.0, 50.0, 0.1))
+        assertEquals(FormFit.UNFIT, host.fitOf(bad))
+    }
+
+    @Test
+    fun statsApplyAvgTracksFirstResultYield() {
+        val ok = host.evaluate(FormSpec(100.0, 50.0, 0.1))
+        val stats = VinegarFormStats.Empty.apply(ok)
+        assertEquals(ok.yieldRate, stats.avgYield, 1e-9)
+        assertEquals(1, stats.okCount)
+    }
 }

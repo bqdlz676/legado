@@ -97,6 +97,6 @@ class CompatMappingTest {
         val before = beforeOld.toReaderSnapshot()
         val after = afterOld.toReaderSnapshot()
 
-        assertTrue(isRestoredExactly(before, after))
+        assertEquals(true, isRestoredExactly(before, after))
     }
 }

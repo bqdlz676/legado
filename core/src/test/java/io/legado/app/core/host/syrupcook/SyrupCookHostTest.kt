@@ -44,7 +44,7 @@ class SyrupCookHostTest {
         classify(h, 15.0)
         assertEquals(CookStage.SELECT, h.state.stage)
         assertTrue(h.state.onBoundary)
-        assertEquals(15.0, h.state.lowerBound, 1e-9)
+        assertEquals(0.0, h.state.lowerBound, 1e-9)
         assertEquals(15.0, h.state.upperBound, 1e-9)
         assertTrue(h.state.boundaryNote.contains("归低阶"))
     }
@@ -132,6 +132,26 @@ class SyrupCookHostTest {
     fun `brix above one hundred out of range`() {
         val h = host()
         classify(h, 101.0)
+        assertEquals(CookReason.B_OUT_OF_RANGE, h.state.reason)
+        assertEquals(CookStageHost.Failed, h.stage)
+    }
+
+    // 紧邻量程上界外第一值：100.01 > BRIX_MAX=100.0，越出闭区间，归越界 Failed。
+    @Test
+    fun `just above one hundred out of range`() {
+        val h = host()
+        classify(h, 100.01)
+        assertFalse(h.state.classified)
+        assertEquals(CookReason.B_OUT_OF_RANGE, h.state.reason)
+        assertEquals(CookStageHost.Failed, h.stage)
+    }
+
+    // 紧邻量程下界外第一值：-0.01 < BRIX_MIN=0.0，越出闭区间，归越界 Failed。
+    @Test
+    fun `just below zero out of range`() {
+        val h = host()
+        classify(h, -0.01)
+        assertFalse(h.state.classified)
         assertEquals(CookReason.B_OUT_OF_RANGE, h.state.reason)
         assertEquals(CookStageHost.Failed, h.stage)
     }

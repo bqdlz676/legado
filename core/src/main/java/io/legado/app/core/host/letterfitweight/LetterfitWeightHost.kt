@@ -152,7 +152,7 @@ class LetterfitWeightHost {
     fun scoreRange(items: List<LetterfitWeightItem>, scheme: WeightScheme): Double {
         val scores = scoreList(items, scheme)
         if (scores.isEmpty()) return 0.0
-        return scores.maxOrNull()!! - scores.minOrNull()!!
+        return (scores.maxOrNull() ?: 0.0) - (scores.minOrNull() ?: 0.0)
     }
 
     /** 按方案取双段权重；新增方案只需在此补分支。 */

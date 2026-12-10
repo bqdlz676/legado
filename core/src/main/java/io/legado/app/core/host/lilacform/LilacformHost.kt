@@ -45,8 +45,6 @@ class LilacformHost {
     var stats: LilacformStats = LilacformStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: FormEvent): FormResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -86,7 +84,6 @@ class LilacformHost {
                 flowerDiameter = FLOWER_DIAMETER,
                 advisedLength = 0,
             )
-            configured = true
             stage = FormStage.Empty
             return state
         }
@@ -111,7 +108,6 @@ class LilacformHost {
                 flowerDiameter = FLOWER_DIAMETER,
                 advisedLength = e.flowerCount * FLOWER_DIAMETER,
             )
-            configured = true
             stage = FormStage.Empty
             return state
         }
@@ -141,7 +137,6 @@ class LilacformHost {
                 flowerDiameter = FLOWER_DIAMETER,
                 advisedLength = advisedLength,
             )
-            configured = true
             stage = FormStage.Degraded
             return state
         }
@@ -162,7 +157,6 @@ class LilacformHost {
             flowerDiameter = FLOWER_DIAMETER,
             advisedLength = advisedLength,
         )
-        configured = true
         stage = FormStage.Ready
         return state
     }
@@ -181,7 +175,6 @@ class LilacformHost {
             flowerDiameter = FLOWER_DIAMETER,
             advisedLength = 0,
         )
-        configured = false
         stage = FormStage.Empty
         reasonCode = 0
         lastMark = FormMark.READY

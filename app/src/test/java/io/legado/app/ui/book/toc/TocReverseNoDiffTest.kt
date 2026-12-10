@@ -4,6 +4,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 目录全量替换绕开 Diff 契约单测（源码回证）：整表替换抑制中间回调、仅显式重排走 no-diff 路径。
+ */
 class TocReverseNoDiffTest {
 
     @Test

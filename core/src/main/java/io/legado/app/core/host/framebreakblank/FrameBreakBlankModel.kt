@@ -30,7 +30,7 @@ enum class BlankKind(val code: Int, val label: String) {
     EMPTY_BASKET(1, "空灯筐"),
     ZERO_DIAMETER(2, "零骨架径"),
     NEGATIVE_HEIGHT(3, "负灯高"),
-    ALL_NAN(4, "参数全 NaN"),
+    ALL_NAN(4, "参数非有限"),
     OVERSIZE(5, "极巨"),
     UNDERSIZE(6, "极微");
 

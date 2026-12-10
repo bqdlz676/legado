@@ -116,11 +116,12 @@ class TrimblankHostTest {
         h.probe(0, 1200, 60, 24, 3L)
         h.probe(-1, 1200, 60, 24, 4L)
         val snap = h.stats().snapshot()
-        assertEquals(4, snap["events"])
-        assertEquals(1, snap["ready"])
-        assertEquals(1, snap["degraded"])
-        assertEquals(1, snap["empty"])
-        assertEquals(1, snap["failed"])
+        // snapshot 为 Map<String, Long>，断言对齐 Long 字面量（值不变）。
+        assertEquals(4L, snap["events"])
+        assertEquals(1L, snap["ready"])
+        assertEquals(1L, snap["degraded"])
+        assertEquals(1L, snap["empty"])
+        assertEquals(1L, snap["failed"])
     }
 
     @Test
@@ -131,10 +132,11 @@ class TrimblankHostTest {
         h.probe(400, 400, 40, 201, 3L)
         h.probe(-1, 1200, 60, 24, 4L)
         val snap = h.stats().snapshot()
-        assertEquals(1, snap["zeroPage"])
-        assertEquals(1, snap["trimOversize"])
-        assertEquals(1, snap["cornerOverflow"])
-        assertEquals(1, snap["illegal"])
+        // snapshot 为 Map<String, Long>，断言对齐 Long 字面量（值不变）。
+        assertEquals(1L, snap["zeroPage"])
+        assertEquals(1L, snap["trimOversize"])
+        assertEquals(1L, snap["cornerOverflow"])
+        assertEquals(1L, snap["illegal"])
     }
 
     @Test

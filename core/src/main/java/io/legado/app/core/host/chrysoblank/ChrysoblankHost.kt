@@ -43,7 +43,6 @@ class ChrysoblankHost {
     var stats: ChrysoblankStats = ChrysoblankStats.Empty
         private set
 
-    private var configured: Boolean = false
 
     /** 事件入口。 */
     fun dispatch(event: BlankEvent): BlankResolution {
@@ -82,7 +81,6 @@ class ChrysoblankHost {
                 flowerDiameter = e.flowerDiameter,
                 ringCount = e.ringCount,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -105,7 +103,6 @@ class ChrysoblankHost {
                 flowerDiameter = e.flowerDiameter,
                 ringCount = e.ringCount,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -128,7 +125,6 @@ class ChrysoblankHost {
                 flowerDiameter = e.flowerDiameter,
                 ringCount = e.ringCount,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -147,7 +143,6 @@ class ChrysoblankHost {
             flowerDiameter = e.flowerDiameter,
             ringCount = e.ringCount,
         )
-        configured = true
         stage = BlankStage.Ready
         return state
     }
@@ -164,7 +159,6 @@ class ChrysoblankHost {
             flowerDiameter = 0,
             ringCount = 0,
         )
-        configured = false
         stage = BlankStage.Empty
         reasonCode = 0
         lastMark = BlankMark.READY

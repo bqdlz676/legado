@@ -182,7 +182,8 @@ class ShelfGroupHostTest {
         assertEquals(GroupMark.OK, result.mark)
         val snapshot = snapshotOf(result)
         assertFalse(snapshot.groups.any { it.id == "g1" })
-        assertEquals(listOf("b2", "b1"), snapshot.booksByGroup["g2"])
+        // 成员按原始书籍遍历顺序累加，overrides 只改组键、不把移入围的书追加到尾（主件 ShelfGroupHost.kt buildSnapshot），g2=[b1,b2]。
+        assertEquals(listOf("b1", "b2"), snapshot.booksByGroup["g2"])
     }
 
     // §2 判据 5 · 零书：进入 Empty 态，快照为空集合而非 null。
@@ -250,5 +251,27 @@ class ShelfGroupHostTest {
         assertEquals(0L, stats.clamped)
         assertFalse(ShelfGroupStats.Empty === stats)
         assertEquals(0, ShelfGroupStats.Empty.snapshot()["invalid"])
+    }
+
+    // 主路径：单本分类齐备即落 Ready，回执 OK，不进兜底降级。
+    @Test
+    fun `single complete book lands ready with ok mark`() {
+        val host = readyHost(listOf(book("b1", category = "武侠")))
+        val result = host.accept(GroupEvent.SwitchKind(GroupKind.CATEGORY))
+        assertEquals(GroupMark.OK, result.mark)
+        assertTrue(result.state is GroupHostState.Ready)
+        val snapshot = snapshotOf(result)
+        assertEquals(listOf("b1"), snapshot.booksByGroup["武侠"])
+    }
+
+    // 边界：折叠不存在的组为 INVALID，折叠集合保持原样不动作。
+    @Test
+    fun `collapse unknown group is invalid and collapse set unchanged`() {
+        val host = readyHost(listOf(book("b1", category = "武侠")))
+        val before = snapshotOf(host.accept(GroupEvent.SwitchKind(GroupKind.CATEGORY))).collapsed
+        val result = host.accept(GroupEvent.Collapse("ghost-group"))
+        assertEquals(GroupMark.INVALID, result.mark)
+        assertTrue(result.reason != null)
+        assertEquals(before, snapshotOf(result).collapsed)
     }
 }

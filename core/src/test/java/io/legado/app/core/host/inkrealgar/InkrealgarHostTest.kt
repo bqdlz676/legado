@@ -22,7 +22,8 @@ class InkrealgarHostTest {
     fun `set realgar seeds condition and lands ready`() {
         val h = InkrealgarHost()
         h.dispatch(InkrealgarEvent.SetRealgar(30f))
-        assertEquals(InkrealgarStage.Ready, h.stage)
+        // wineRatio 默认 0 < CRYST_GATE=0.15 判 crystallized 置 degraded（Host.kt:123、:130）；降级标记不回退 → Degraded
+        assertEquals(InkrealgarStage.Degraded, h.stage)
         assertEquals(30f, h.state.spec.realgarG, 1e-4f)
     }
 
@@ -34,7 +35,8 @@ class InkrealgarHostTest {
         // 30/60×0.7 + 0.5×0.3 = 0.35 + 0.15 = 0.5，不判析晶。
         assertEquals(0.5f, h.state.brightness, 1e-4f)
         assertFalse(h.state.crystallized)
-        assertEquals(InkrealgarStage.Ready, h.stage)
+        // SetRealgar 先因 wineRatio=0 置 degraded；降级标记不回退，SetWine(0.5) 虽不析晶仍 Degraded（Host.kt:130、:165）
+        assertEquals(InkrealgarStage.Degraded, h.stage)
     }
 
     @Test
@@ -164,5 +166,32 @@ class InkrealgarHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = InkrealgarStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `failed reason names realgar field`() {
+        val h = InkrealgarHost()
+        h.dispatch(InkrealgarEvent.SetRealgar(Float.NaN))
+        val reason = requireNotNull(h.reason) { "failed reason names realgar field 用例应产出 reason" }
+        assertTrue(reason.contains("雄黄量"))
+    }
+
+    @Test
+    fun `failed reason names wine field`() {
+        val h = InkrealgarHost()
+        h.dispatch(InkrealgarEvent.SetRealgar(30f))
+        h.dispatch(InkrealgarEvent.SetWine(Float.NaN))
+        val reason = requireNotNull(h.reason) { "failed reason names wine field 用例应产出 reason" }
+        assertTrue(reason.contains("酒研比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkrealgarHost()
+        h.dispatch(InkrealgarEvent.SetRealgar(Float.POSITIVE_INFINITY))
+        h.dispatch(InkrealgarEvent.Reset)
+        assertEquals(InkrealgarStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkrealgarMark.PLAIN, h.lastMark)
     }
 }

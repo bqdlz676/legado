@@ -10,6 +10,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 评论（段评 / 章评）Web 接口与旧版评论页的契约守卫。
+ *
+ * 守三条：① 分页游标留在服务端 LruCache（64 条）、按上下文与页码匹配，不向前端透传 nextUrl；
+ * ② 旧版评论 iframe 走父页令牌桥接，nonce 不一致即丢弃，沙箱不开 same-origin，图片经本地代理改写；
+ * ③ 出参模型加 @Keep 防 minification 丢字段，HEIF/HEIC 链接在初始 HTML 与 JSON 两种回包都改写。
+ */
 class ReviewWebApiContractTest {
 
     @Test

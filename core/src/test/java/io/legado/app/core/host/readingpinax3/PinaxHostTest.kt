@@ -210,4 +210,26 @@ class PinaxHostTest {
         assertEquals(0.825, host.score(), 1e-6)
         assertEquals(8250, host.snapshot()["scorePermille"])
     }
+
+    // 主路径：Rule 设定 + Add 增量两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val host = PinaxHost()
+        host.dispatch(PinaxEvent.Rule(10, 4))
+        host.dispatch(PinaxEvent.Add(5))
+        assertEquals(2, host.statsSnapshot()["successCount"])
+    }
+
+    // 边界：Rule 下限 0/0 落基线，score 0、permille 0，crowded / loose 均不置真。
+    @Test
+    fun `rule zero zero stays at baseline`() {
+        val host = PinaxHost()
+        host.dispatch(PinaxEvent.Rule(0, 0))
+        assertEquals(0, host.state().rows)
+        assertEquals(0, host.state().gutter)
+        assertFalse(host.state().crowded)
+        assertFalse(host.state().loose)
+        assertEquals(0.0, host.score(), 1e-6)
+        assertEquals(0, host.snapshot()["scorePermille"])
+    }
 }

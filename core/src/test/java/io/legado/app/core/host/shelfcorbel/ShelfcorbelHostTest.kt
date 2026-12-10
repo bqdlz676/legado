@@ -155,4 +155,24 @@ class ShelfcorbelHostTest {
         val emptySnap = ShelfcorbelStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：出挑深度等于下限 20mm 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `projection equal lower bound clamps neither`() {
+        val h = ShelfcorbelHost()
+        h.dispatch(ShelfcorbelEvent.SetProjection(20f))
+        assertEquals(20f, h.state.spec.projectionMm, 1e-4f)
+        assertEquals(ShelfcorbelMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：承重等于上限 800kg 不钳制，不计 clamped。
+    @Test
+    fun `load equal upper bound clamps neither`() {
+        val h = ShelfcorbelHost()
+        h.dispatch(ShelfcorbelEvent.SetProjection(300f))
+        h.dispatch(ShelfcorbelEvent.SetLoad(800f))
+        assertEquals(800f, h.state.spec.loadKg, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

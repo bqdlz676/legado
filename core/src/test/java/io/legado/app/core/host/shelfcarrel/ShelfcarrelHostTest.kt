@@ -123,6 +123,15 @@ class ShelfcarrelHostTest {
     }
 
     @Test
+    fun `non finite desk enters failed`() {
+        val h = ShelfcarrelHost()
+        h.dispatch(ShelfcarrelEvent.SetCell(900f))
+        h.dispatch(ShelfcarrelEvent.SetDesk(Float.NaN))
+        assertEquals(ShelfcarrelStage.Failed, h.stage)
+        assertTrue(h.reason != null)
+    }
+
+    @Test
     fun `reset returns to empty but keeps accumulated stats`() {
         val h = ShelfcarrelHost()
         h.dispatch(ShelfcarrelEvent.SetCell(120f))
@@ -152,5 +161,25 @@ class ShelfcarrelHostTest {
         h.dispatch(ShelfcarrelEvent.SetDesk(900f))
         assertEquals(1f, h.state.usable, 1e-4f)
         assertFalse(h.state.tooNarrow)
+    }
+
+    // 主路径：格宽等于下限 600dp 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `cell equal lower bound clamps neither`() {
+        val h = ShelfcarrelHost()
+        h.dispatch(ShelfcarrelEvent.SetCell(600f))
+        assertEquals(600f, h.state.spec.cellWidthDp, 1e-4f)
+        assertEquals(ShelfcarrelMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：桌深等于上限 900dp 不钳制，不计 clamped。
+    @Test
+    fun `desk equal upper bound clamps neither`() {
+        val h = ShelfcarrelHost()
+        h.dispatch(ShelfcarrelEvent.SetCell(900f))
+        h.dispatch(ShelfcarrelEvent.SetDesk(900f))
+        assertEquals(900f, h.state.spec.deskDepthDp, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
     }
 }

@@ -14,6 +14,8 @@ import io.legado.app.core.host.readinglibrarium.MOULDER_ROUND
 
 /**
  * 书橱间迁移器（纯 JVM，可单测）。
+ * 为什么这样做：事件进、快照出，橱格 / 防潮轮次钳制与保全度、霉变判定收口在本类，
+ * 接线侧只能发事件不能就地改状态；适用条件：不依赖系统时钟、不碰平台类型。
  *
  * 迁移要点（对应派单判据）：
  * - 橱格数钳到 [CUBBY_MIN, CUBBY_MAX]，越界计 clamped（判据①）；

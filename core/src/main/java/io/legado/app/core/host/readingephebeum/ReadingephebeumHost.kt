@@ -81,9 +81,6 @@ class ReadingephebeumHost {
     /** 是否已设练习位（判据⑥ Empty 口径）。 */
     private var stationsKnown: Boolean = false
 
-    /** 是否已设陪练轮次；未设前不触发过载回读，避免空数据误报。 */
-    private var drillsKnown: Boolean = false
-
     /** 当前过载标记（快照回读）。 */
     private var overloaded: Boolean = false
 
@@ -151,7 +148,6 @@ class ReadingephebeumHost {
         if (!stationsKnown) {
             return reject()
         }
-        drillsKnown = true
 
         // 判据⑤：连续同轮同位幂等，早退不改状态。
         val idempotent = rawDrills != null && rawDrills == r && rawStations != null
@@ -197,7 +193,6 @@ class ReadingephebeumHost {
         stations = 0
         drills = 0
         stationsKnown = false
-        drillsKnown = false
         overloaded = false
         intensity = 0f
         rawStations = null

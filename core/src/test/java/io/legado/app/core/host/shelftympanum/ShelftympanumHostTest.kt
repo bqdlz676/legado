@@ -115,4 +115,23 @@ class ShelftympanumHostTest {
         assertTrue(h.stats.eventTotal > 0)
         assertTrue(ShelftympanumStats.Empty.snapshot().values.all { it == 0 })
     }
+
+    // 主路径：底行条数等于下限 1 不钳制，回读顶端条数，不计 clamped。
+    @Test
+    fun `base equal lower bound clamps neither`() {
+        val h = ShelftympanumHost()
+        h.dispatch(TympanumEvent.SetBase(1))
+        assertEquals(1, h.state.topCount)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：行数等于上限 12 不钳制，回读行数，不计 clamped。
+    @Test
+    fun `rows equal upper bound clamps neither`() {
+        val h = ShelftympanumHost()
+        h.dispatch(TympanumEvent.SetBase(5))
+        h.dispatch(TympanumEvent.SetRows(12))
+        assertEquals(12, h.state.rowCounts.size)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

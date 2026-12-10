@@ -119,6 +119,19 @@ class OrchisFormHostTest {
     }
 
     @Test
+    fun `infinite gap fails with sample index`() {
+        val samples = listOf(
+            FormSample(10.0, 0.0),
+            FormSample(Double.POSITIVE_INFINITY, 30.0),
+        )
+        val state = host.analyze(samples, 1700000001014L)
+        assertTrue(state is FormState.Failed)
+        val failed = state as FormState.Failed
+        assertEquals("gap_infinite", failed.reason)
+        assertEquals(1, failed.index)
+    }
+
+    @Test
     fun `negative gap fails with sample index`() {
         val state = host.analyze(listOf(FormSample(-4.0, 0.0)), 1700000001009L)
         val failed = state as FormState.Failed

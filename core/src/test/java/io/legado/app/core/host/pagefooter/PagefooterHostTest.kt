@@ -131,4 +131,36 @@ class PagefooterHostTest {
         assertEquals(FooterStage.Empty, h.stage)
         assertEquals("", h.state.composed)
     }
+
+    @Test
+    fun `zero width slots lands empty`() {
+        val h = host()
+        h.dispatch(FooterEvent.Assemble(2, 5, 400, 6, 5, 10, 1000L))
+        assertEquals(FooterStage.Empty, h.stage)
+        assertEquals(FooterMark.EMPTY, h.lastMark)
+        assertEquals("footer-zero-width", h.lastHint)
+        assertTrue(h.state.segments.isEmpty())
+        assertEquals(0, h.state.availChars)
+    }
+
+    @Test
+    fun `dropped mark hint and fail reset clear`() {
+        val tight = host()
+        tight.dispatch(FooterEvent.Assemble(2, 5, 400, 6, 50, 10, 1000L))
+        assertEquals(FooterMark.DROPPED, tight.lastMark)
+        assertEquals("footer-segment-dropped", tight.lastHint)
+        assertEquals("", tight.reason)
+        assertEquals(2, tight.stats.droppedCount)
+        assertEquals(1, tight.stats.retainedCount)
+
+        val failed = host()
+        failed.dispatch(FooterEvent.Fail("footer-crash"))
+        assertEquals(FooterMark.FAILED, failed.lastMark)
+        assertEquals("footer-failed", failed.lastHint)
+
+        failed.dispatch(FooterEvent.Reset)
+        assertEquals(FooterMark.PLAIN, failed.lastMark)
+        assertEquals("", failed.lastHint)
+        assertEquals("", failed.reason)
+    }
 }

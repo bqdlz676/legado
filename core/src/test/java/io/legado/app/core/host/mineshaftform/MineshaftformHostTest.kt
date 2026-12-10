@@ -156,4 +156,63 @@ class MineshaftformHostTest {
         assertTrue(result.oreVolume >= 0.0)
         assertTrue(result.oreVolume <= result.area * 20.0)
     }
+
+    @Test
+    fun sectionSizeLabelMapsByDiameterBoundary() {
+        assertEquals("小断面", host.sectionSizeLabel(1.0))
+        assertEquals("中断面", host.sectionSizeLabel(2.0))
+        assertEquals("中断面", host.sectionSizeLabel(4.0))
+        assertEquals("大断面", host.sectionSizeLabel(5.0))
+        assertEquals("断面不明", host.sectionSizeLabel(0.0))
+    }
+
+    @Test
+    fun comparePrefersLargerVolumeAndTie() {
+        val left = host.evaluate(4.0, 20.0, 1.0)
+        val right = host.evaluate(2.0, 10.0, 0.0)
+        val comparison = host.compare(left, right)
+        assertEquals("left", comparison.largerId)
+        val tie = host.compare(left, left)
+        assertEquals("tie", tie.largerId)
+    }
+
+    @Test
+    fun issuesListsMultipleInvalidCodes() {
+        val codes = host.issues(FormInput(0.0, 0.0, 0.0))
+        assertTrue(codes.contains(1001))
+        assertTrue(codes.contains(1002))
+        assertTrue(codes.contains(1003))
+        assertTrue(host.issues(FormInput(4.0, 20.0, 1.0)).isEmpty())
+    }
+
+    @Test
+    fun geometryReportsPerimeterWallAndSupports() {
+        val geometry = host.geometry(FormInput(4.0, 20.0, 1.0))
+        assertEquals(PI * 4.0, geometry.perimeter, 1e-9)
+        assertEquals(20, geometry.supportCount)
+    }
+
+    @Test
+    fun damageLevelByErrorRate() {
+        val full = stats.summarize(listOf(host.evaluate(2.0, 10.0, 0.0)))
+        val mild = stats.summarize(listOf(host.evaluate(2.0, 10.0, 0.0), host.evaluate(0.0, 0.0, 0.0), host.evaluate(2.0, 10.0, 0.0), host.evaluate(2.0, 10.0, 0.0)))
+        val heavy = stats.summarize(listOf(host.evaluate(0.0, 0.0, 0.0), host.evaluate(0.0, 0.0, 0.0), host.evaluate(0.0, 0.0, 0.0), host.evaluate(2.0, 10.0, 0.0)))
+        assertEquals("完整", stats.damageLevel(full))
+        assertEquals("轻度残缺", stats.damageLevel(mild))
+        assertEquals("重度残缺", stats.damageLevel(heavy))
+    }
+
+    @Test
+    fun volumePerAreaReturnsZeroWhenAreaEmpty() {
+        assertEquals(0.0, stats.volumePerArea(stats.empty()), 1e-9)
+    }
+
+    @Test
+    fun evaluateBatchPreservesOrderAndLength() {
+        val inputs = listOf(FormInput(4.0, 20.0, 1.0), FormInput(0.0, 10.0, 1.0))
+        val results = host.evaluateBatch(inputs)
+        assertEquals(2, results.size)
+        assertTrue(results[0].isOk)
+        assertFalse(results[1].isOk)
+    }
 }

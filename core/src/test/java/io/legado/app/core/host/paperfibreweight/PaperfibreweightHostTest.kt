@@ -150,4 +150,44 @@ class PaperfibreweightHostTest {
         assertEquals(listOf("A", "B", "C"), balanced)
         assertEquals(listOf("A", "C", "B"), inkFirst)
     }
+
+    /** 校验分态与归一器直调：错误码、夹界折比、分量与占比互补。 */
+    @Test
+    fun `validate codes and normalizers direct`() {
+        assertEquals(PaperfibreCode.OK, host.validate(PaperfibreSample("A", 80.0, 20.0)))
+        assertEquals(PaperfibreCode.ERR_EMPTY_ID, host.validate(PaperfibreSample("  ", 80.0, 20.0)))
+        assertEquals(PaperfibreCode.ERR_NONFINITE, host.validate(PaperfibreSample("D", Double.NaN, 20.0)))
+        assertEquals(PaperfibreCode.ERR_RANGE, host.validate(PaperfibreSample("E", 80.0, -5.0)))
+
+        assertEquals(1.0, host.normalize(120.0), 1e-9)
+        assertEquals(0.0, host.normalize(-5.0), 1e-9)
+        assertEquals(0.5, host.normalize(50.0), 1e-9)
+
+        val parts = host.normalizedParts(PaperfibreSample("A", 80.0, 20.0))
+        assertEquals(0.8, parts.first, 1e-9)
+        assertEquals(0.2, parts.second, 1e-9)
+
+        val decomp = host.decompose(PaperfibreSample("A", 80.0, 20.0), WeightScheme.BALANCED)
+        assertEquals(0.4, decomp.first, 1e-9)
+        assertEquals(0.1, decomp.second, 1e-9)
+        assertEquals(0.5, host.scoreOf(PaperfibreSample("A", 80.0, 20.0), WeightScheme.BALANCED), 1e-9)
+        assertEquals(0.0, host.inkShareOf(0.0, 0.0), 1e-9)
+        assertEquals(0.8, host.inkShareOf(0.4, 0.1), 1e-9)
+
+        val entry = host.rank(samples, WeightScheme.BALANCED, 3).entries.first { it.sampleId == "A" }
+        assertEquals(0.2, entry.fibreShare, 1e-9)
+    }
+
+    /** 辅助函数：合格过滤、有效计数、方案反查与人读短句口径一致。 */
+    @Test
+    fun `helpers schemes filter and describe`() {
+        val result = host.rank(samples, WeightScheme.BALANCED, 3)
+        assertEquals(3, host.filterPassing(result.entries).size)
+        assertEquals(3, host.validSampleCount(samples))
+        assertEquals(2, host.schemeCount())
+        assertEquals(2, host.schemes().size)
+        assertEquals(WeightScheme.INK_FIRST, host.schemeByLabel("重墨"))
+        assertEquals(WeightScheme.BALANCED, host.schemeByLabel("未知方案"))
+        assertTrue(host.describe(result.entries.first()).contains("#1 A"))
+    }
 }

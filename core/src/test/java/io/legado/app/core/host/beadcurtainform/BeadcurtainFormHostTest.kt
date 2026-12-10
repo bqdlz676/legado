@@ -166,4 +166,54 @@ class BeadcurtainFormHostTest {
         assertTrue(failed.spec.widthCm < 0.0)
         assertTrue(failed.err != BeadcurtainFormErr.OK)
     }
+
+    @Test
+    fun `validate 首项与全量校验口径`() {
+        val h = host()
+        val spec = BeadcurtainFormSpec(120.0, 120.0, 10, 10)
+        assertEquals(BeadcurtainFormErr.OK, h.validate(spec))
+        assertEquals(0, h.validateAll(spec).size)
+        val bad = BeadcurtainFormSpec(0.0, 0.0, 0, 0)
+        assertEquals(BeadcurtainFormErr.WIDTH_NON_POSITIVE, h.validate(bad))
+        assertEquals(4, h.validateAll(bad).size)
+    }
+
+    @Test
+    fun `labelFor 三档密度落档`() {
+        // 笔误回正：本地工厂名为 host()，原误写成 h()；按主源实际 API 改写，未新增主源成员。
+        assertEquals(BeadcurtainFormLabel.SPARSE, host().labelFor(0.01))
+        assertEquals(BeadcurtainFormLabel.EVEN, host().labelFor(0.10))
+        assertEquals(BeadcurtainFormLabel.DENSE, host().labelFor(0.50))
+    }
+
+    @Test
+    fun `area totalCells 与注记文案`() {
+        val h = host()
+        val spec = BeadcurtainFormSpec(120.0, 120.0, 10, 10)
+        assertEquals(14400.0, h.area(spec), 1e-9)
+        assertEquals(100L, h.totalCells(spec))
+        val result = h.geometry(spec)
+        assertTrue(h.describe(result).contains("透光"))
+    }
+
+    @Test
+    fun `统计折叠分码记录极值与均值复位`() {
+        val recorder = BeadcurtainFormStatsRecorder()
+        val h = host()
+        val spec = BeadcurtainFormSpec(120.0, 120.0, 10, 10)
+        val result = h.geometry(spec)
+        recorder.recordComputed(h.totalCells(spec), result, h.isOversized(spec))
+        recorder.recordFailed(BeadcurtainFormErr.WIDTH_NON_POSITIVE)
+        recorder.recordFailed(BeadcurtainFormErr.COLS_NON_POSITIVE)
+        val stats = recorder.snapshot()
+        assertEquals(1, stats.computed)
+        assertEquals(2, stats.failed)
+        assertEquals(1, stats.errWidth)
+        assertEquals(1, stats.errCols)
+        assertEquals(144.0, stats.minCellAreaCm2, 1e-9)
+        assertEquals(144.0, stats.maxCellAreaCm2, 1e-9)
+        assertEquals(result.transparency, stats.averageTransparency(), 1e-9)
+        recorder.reset()
+        assertEquals(BeadcurtainFormStats.Empty, recorder.snapshot())
+    }
 }

@@ -41,8 +41,6 @@ class LongtableformHost {
     var stats: LongtableformStats = LongtableformStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: FormEvent): FormResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -173,7 +171,6 @@ class LongtableformHost {
                 allowableDeflectionMm = allowable,
                 withinLimit = true,
             )
-            configured = true
             stage = FormStage.Ready
         } else {
             stats = stats.copy(degradedCount = stats.degradedCount + 1)
@@ -197,7 +194,6 @@ class LongtableformHost {
                 allowableDeflectionMm = allowable,
                 withinLimit = false,
             )
-            configured = true
             stage = FormStage.Degraded
         }
         return state
@@ -233,7 +229,6 @@ class LongtableformHost {
             allowableDeflectionMm = 0.0,
             withinLimit = false,
         )
-        configured = true
         stage = FormStage.Empty
         return state
     }
@@ -268,14 +263,12 @@ class LongtableformHost {
             allowableDeflectionMm = 0.0,
             withinLimit = false,
         )
-        configured = true
         stage = FormStage.Failed
         return state
     }
 
     private fun onReset(): FormResolution {
         state = emptyResolution(0.0, 0.0, 0.0)
-        configured = false
         stage = FormStage.Empty
         reasonCode = 0
         lastMark = FormMark.READY

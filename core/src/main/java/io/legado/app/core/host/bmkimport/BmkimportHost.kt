@@ -25,7 +25,7 @@ enum class BmkimportMark {
  */
 class BmkimportHost {
 
-    /** 宿主显式状态：Ready / Degraded / Empty / Failed。 */
+    /** 宿主显式状态：Ready / Degraded / Empty / Failed；由最近一条解析结论推导，调用方取态不必回看历史。 */
     var hostState: BmkimportHostState = BmkimportHostState.Empty
         private set
 
@@ -37,7 +37,7 @@ class BmkimportHost {
     var stats: BmkimportStats = BmkimportStats.Empty
         private set
 
-    /** 最近一次事件处置标记。 */
+    /** 最近一次事件处置标记；只用于观测打点，不回流参与四态推导。 */
     var lastMark: BmkimportMark = BmkimportMark.PLAIN
         private set
 
@@ -251,13 +251,10 @@ class BmkimportHost {
         }
     }
 
-    private fun snapshot(): BmkimportState {
-        state = BmkimportState(
-            latest = history.lastOrNull() ?: placeholderResult(0L),
-            history = history.toList(),
-        )
-        return state
-    }
+    private fun snapshot(): BmkimportState = BmkimportState(
+        latest = history.lastOrNull() ?: placeholderResult(0L),
+        history = history.toList(),
+    )
 
     private fun placeholderResult(nowMs: Long): BmkimportResult = BmkimportResult(
         entries = emptyList(),

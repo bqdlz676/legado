@@ -71,6 +71,9 @@ class ReadingpergolaHost {
     /** 当前藤蔓覆盖度（钳制后）。 */
     private var vine: Float = VINE_MIN
 
+    /** 当前过暗标记（快照回读；记忆前值供边沿收口，避免同态二次累计）。 */
+    private var tooDark: Boolean = false
+
     /** 上一条原始架高；用于判据⑤幂等比对。 */
     private var lastRawHeight: Float? = null
 
@@ -106,15 +109,21 @@ class ReadingpergolaHost {
         lastRawHeight = h
         lastRawVine = vine
 
+        val wasTooDark = tooDark
+        tooDark = computeShade() > DARK_SHADE
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingpergolaMark.CLAMPED
             }
-            computeShade() > DARK_SHADE -> {
+            tooDark && !wasTooDark -> {
                 degraded = true
                 stats = stats.copy(tooDarkCount = stats.tooDarkCount + 1)
+                lastMark = ReadingpergolaMark.TOODARK
+            }
+            tooDark -> {
+                degraded = true
                 lastMark = ReadingpergolaMark.TOODARK
             }
             idempotent -> {
@@ -149,15 +158,21 @@ class ReadingpergolaHost {
         lastRawHeight = height
         lastRawVine = v
 
+        val wasTooDark = tooDark
+        tooDark = computeShade() > DARK_SHADE
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingpergolaMark.CLAMPED
             }
-            computeShade() > DARK_SHADE -> {
+            tooDark && !wasTooDark -> {
                 degraded = true
                 stats = stats.copy(tooDarkCount = stats.tooDarkCount + 1)
+                lastMark = ReadingpergolaMark.TOODARK
+            }
+            tooDark -> {
+                degraded = true
                 lastMark = ReadingpergolaMark.TOODARK
             }
             idempotent -> {
@@ -177,6 +192,7 @@ class ReadingpergolaHost {
         height = HEIGHT_MIN
         vine = VINE_MIN
         hasHeight = false
+        tooDark = false
         lastRawHeight = null
         lastRawVine = null
         degraded = false
@@ -216,7 +232,7 @@ class ReadingpergolaHost {
         state = PergolaState(
             spec = PergolaSpec(pergolaHeightDp = height, vineCover = vine),
             shade = shade,
-            tooDark = shade > DARK_SHADE,
+            tooDark = tooDark,
         )
         return state
     }

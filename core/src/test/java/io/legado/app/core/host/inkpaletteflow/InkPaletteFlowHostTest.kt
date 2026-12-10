@@ -26,7 +26,8 @@ class InkPaletteFlowHostTest {
         val h = hostWith("CINNABAR")
         assertEquals(InkTone.CINNABAR, h.state.current)
         assertEquals(listOf(InkTone.CINNABAR), h.state.recent)
-        assertEquals(PaletteStage.Ready, h.stage)
+        // CINNABAR luma 0.22 对白底 1.0 对比度 1.05/0.27≈3.89 <4.5 低对比 → Degraded（Host.kt:111-113）
+        assertEquals(PaletteStage.Degraded, h.stage)
     }
 
     @Test
@@ -107,7 +108,8 @@ class InkPaletteFlowHostTest {
     @Test
     fun `four stages ready degraded empty failed`() {
         val ready = hostWith("GOLD")
-        assertEquals(PaletteStage.Ready, ready.stage)
+        // GOLD luma 0.62 对白底 1.0 对比度 1.05/0.67≈1.57 <4.5 低对比 → Degraded（Host.kt:111-113）
+        assertEquals(PaletteStage.Degraded, ready.stage)
 
         val degraded = InkPaletteFlowHost()
         degraded.dispatch(PaletteEvent.SetBackground(0f))
@@ -152,5 +154,22 @@ class InkPaletteFlowHostTest {
         assertEquals(1, snap["invalidCount"])
         val emptySnap = InkPaletteFlowStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `failed reason names background field`() {
+        val h = InkPaletteFlowHost()
+        h.dispatch(PaletteEvent.SetBackground(Float.NaN))
+        assertTrue(h.reason!!.contains("底色"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkPaletteFlowHost()
+        h.dispatch(PaletteEvent.SetBackground(Float.POSITIVE_INFINITY))
+        h.dispatch(PaletteEvent.Reset)
+        assertEquals(PaletteStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(PaletteMark.PLAIN, h.lastMark)
     }
 }

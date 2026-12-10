@@ -76,7 +76,8 @@ class RelativityLabHostTest {
         assertEquals(1, h.stats.skippedCount)
         h.dispatch(RelativityLabEvent.Run("s2"))
         assertEquals(1, h.stats.blockedCount)
-        assertEquals("SKIPPED_STEP", h.lastHint)
+        // s1 已跳过、不在 done；s2 前置未满足，提示码回传缺失前置 id「s1」（SKIPPED_STEP 仅用于跑被跳过步自身）。
+        assertEquals("s1", h.lastHint)
     }
 
     @Test
@@ -156,5 +157,25 @@ class RelativityLabHostTest {
         assertEquals(LabStage.Empty, h.stage)
         assertTrue(h.state.done.isEmpty())
         assertNull(h.terminal)
+    }
+
+    @Test
+    fun `single root step runs to done terminal`() {
+        val h = host()
+        h.dispatch(RelativityLabEvent.Load(listOf(step("a"))))
+        assertEquals("a", h.state.current)
+        h.dispatch(RelativityLabEvent.Run("a"))
+        assertEquals(LabTerminal.Done, h.terminal)
+    }
+
+    @Test
+    fun `mixed done and skipped reaches done terminal`() {
+        val h = host()
+        h.dispatch(RelativityLabEvent.Load(listOf(step("s1"), step("s2", "s1"))))
+        h.dispatch(RelativityLabEvent.Run("s1"))
+        h.dispatch(RelativityLabEvent.Skip("s2"))
+        assertEquals(LabTerminal.Done, h.terminal)
+        assertEquals(1, h.stats.doneCount)
+        assertEquals(1, h.stats.skippedCount)
     }
 }

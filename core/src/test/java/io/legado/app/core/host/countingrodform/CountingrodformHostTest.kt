@@ -170,4 +170,56 @@ class CountingrodformHostTest {
     fun `单位数用筹估计向上取整`() {
         assertEquals(4, host.estimateRodCount(1))
     }
+
+    @Test
+    fun `sequence rods slot width bundle area perimeter packed`() {
+        assertEquals(11, host.rodsForSequence(listOf(1, 5, 9)))
+        assertEquals(1.8, host.slotWidthMm(1.5), 1e-9)
+        val bundleD = 1.5 * kotlin.math.sqrt(26.0)
+        val expectedArea = Math.PI * (bundleD / 2.0) * (bundleD / 2.0)
+        assertEquals(expectedArea, host.bundleAreaMm2(bundleD), 1e-9)
+        assertEquals(Math.PI * bundleD, host.bundlePerimeterMm(bundleD), 1e-9)
+        val packed = host.packedBundleDiameterMm(1.5, 26)
+        assertTrue(packed > bundleD)
+    }
+
+    @Test
+    fun `estimate bundle coverage zero and warnings`() {
+        val est = host.estimateBundle(1.5, 8)
+        assertEquals(26, est.rods)
+        assertEquals(0.0, host.coverageRatio(8, 0), 1e-9)
+        assertTrue(host.warnings(validInput()).isEmpty())
+        val bad = host.warnings(FormInput(0.0, 0.0, 0))
+        assertTrue(bad.any { it.contains("筹长") })
+    }
+
+    @Test
+    fun `stats summarize totals bands margin area`() {
+        val ok = host.evaluate(validInput())
+        val bad = host.evaluate(FormInput(0.0, 1.5, 8))
+        val stats = CountingrodformStats().summarize(listOf(ok, bad))
+        assertEquals(1, stats.validCount)
+        assertEquals(1, stats.invalidCount)
+        assertEquals(26, stats.totalRods)
+        assertEquals(8, stats.totalMinRods)
+        assertEquals(40, stats.totalMaxRods)
+        assertEquals(36, stats.maxDigitBound)
+        assertEquals(8.0 / 36.0, stats.averageCoverage, 1e-9)
+        assertEquals(1, CountingrodformStats().bandCount(stats, "粗束"))
+        assertEquals(14, CountingrodformStats().maxMargin(listOf(ok)))
+        val bundleD = 1.5 * kotlin.math.sqrt(26.0)
+        assertEquals(bundleD, CountingrodformStats().minBundleDiameter(listOf(ok)), 1e-9)
+        assertEquals(Math.PI * (bundleD / 2.0) * (bundleD / 2.0),
+            CountingrodformStats().totalArea(listOf(ok)), 1e-9)
+    }
+
+    @Test
+    fun `rod margin saving space and bundle bands`() {
+        val ok = host.evaluate(validInput())
+        assertEquals(14, CountingrodformStats().rodMargin(ok))
+        assertEquals(18, CountingrodformStats().savingSpace(ok))
+        assertEquals("细束", CountingrodformStats().bundleBand(1.0))
+        assertEquals("中束", CountingrodformStats().bundleBand(4.0))
+        assertEquals("无束", CountingrodformStats().bundleBand(0.0))
+    }
 }

@@ -105,7 +105,9 @@ class GildfinishStepStats {
     fun thicknessSpan(rows: List<GildfinishStepModel>): Double {
         val samples = rows.filter { it.isClassified }.map { it.thickness }
         if (samples.isEmpty()) return 0.0
-        return samples.maxOrNull()!! - samples.minOrNull()!!
+        val lo = samples.minOrNull() ?: 0.0
+        val hi = samples.maxOrNull() ?: 0.0
+        return hi - lo
     }
 
     /**

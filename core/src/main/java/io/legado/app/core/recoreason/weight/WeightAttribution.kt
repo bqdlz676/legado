@@ -30,6 +30,9 @@ object WeightAttribution {
     /**
      * 跑一轮归因。
      *
+     * 为什么收口在本入口：因子贡献清单只由上层注入，本入口不就地改写；归因拆账与
+     * 守恒落账只随本入口推进，同输入重复归因结论一致。
+     *
      * @param factors 因子贡献清单；空表返 [WeightMark.EMPTY_INPUT] 回执
      * @param total 被归因总分；量纲与各因子贡献一致
      * @return 归因回执，含条目、抑制理由、差额与守恒标记

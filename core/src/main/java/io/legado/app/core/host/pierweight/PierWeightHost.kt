@@ -34,8 +34,8 @@ object PierWeightHost {
         }
 
         val (wSpan, wLoad) = normalizeWeights(scheme)
-        val maxSpan = items.map { it.spanM }.maxOrNull()!!
-        val maxLoad = items.map { it.loadTons }.maxOrNull()!!
+        val maxSpan = items.map { it.spanM }.maxOrNull() ?: 0.0
+        val maxLoad = items.map { it.loadTons }.maxOrNull() ?: 0.0
 
         val scored = items.map { item ->
             scoreOf(item, maxSpan, maxLoad, wSpan, wLoad)

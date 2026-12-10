@@ -165,4 +165,23 @@ class GritWeightHostTest {
         assertEquals(3, stats.total)
         assertEquals("B", stats.bestId)
     }
+
+    // 对账 · 两方案权重互补为 1；方案名未命中回 null。
+    @Test
+    fun `weight sum complements to one and by name misses null`() {
+        assertEquals(1.0, WeightScheme.BALANCED.weightSum(), 1e-9)
+        assertEquals(1.0, WeightScheme.STONE_FIRST.weightSum(), 1e-9)
+        assertEquals(WeightScheme.BALANCED, WeightScheme.byName("均衡"))
+        assertTrue(WeightScheme.byName("不存在") == null)
+    }
+
+    // 对账 · 聚合器记录最差条目且样本数守恒。
+    @Test
+    fun `aggregator records worst entry and sample count`() {
+        val aggregator = WeightStatsAggregator()
+        aggregator.add(host.rank(sampleRecords(), WeightScheme.BALANCED, 3))
+        val stats = aggregator.summarize()
+        assertEquals("C", stats.worstId)
+        assertEquals(3, aggregator.sampleCount())
+    }
 }

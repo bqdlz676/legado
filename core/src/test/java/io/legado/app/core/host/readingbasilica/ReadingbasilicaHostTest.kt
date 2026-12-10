@@ -163,4 +163,26 @@ class ReadingbasilicaHostTest {
         assertTrue(snap.containsKey("clampedCount"))
         assertTrue(snap.containsKey("successCount"))
     }
+
+    @Test
+    fun `cramped clears when aisles raised`() {
+        val h = host()
+        naves(h, 4)
+        aisles(h, 1)
+        assertTrue(h.state.cramped)
+        aisles(h, 4)
+        assertFalse(h.state.cramped)
+        assertEquals(1, h.stats.crampedCount)
+        assertEquals(0.47222222f, h.state.spaciousness, 1e-6f)
+        assertEquals(ReadingbasilicaStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = host()
+        naves(h, 4)
+        aisles(h, 4)
+        aisles(h, 4)
+        assertEquals(3, h.stats.eventTotal)
+    }
 }

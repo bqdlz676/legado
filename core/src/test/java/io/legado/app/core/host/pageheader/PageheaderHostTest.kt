@@ -133,4 +133,36 @@ class PageheaderHostTest {
         assertEquals("book", h.state.segments[0].role)
         assertEquals(2, h.state.segments[0].kept)
     }
+
+    @Test
+    fun `dropped mark hint and counters`() {
+        val h = host()
+        h.dispatch(HeaderEvent.Assemble("沧海录", "第一章风起", 3, 70, 10, 1000L))
+        assertEquals(HeaderMark.DROPPED, h.lastMark)
+        assertEquals("header-segment-dropped", h.lastHint)
+        assertEquals("", h.reason)
+        assertEquals(2, h.stats.droppedCount)
+        assertEquals(1, h.stats.retainedCount)
+    }
+
+    @Test
+    fun `fail reset clear hint and empty state hints`() {
+        val failed = host()
+        failed.dispatch(HeaderEvent.Fail("header-crash"))
+        assertEquals(HeaderMark.FAILED, failed.lastMark)
+        assertEquals("header-failed", failed.lastHint)
+
+        failed.dispatch(HeaderEvent.Reset)
+        assertEquals(HeaderMark.PLAIN, failed.lastMark)
+        assertEquals("", failed.lastHint)
+        assertEquals("", failed.reason)
+
+        val allEmpty = host()
+        allEmpty.dispatch(HeaderEvent.Assemble("   ", "", 0, 100, 10, 1000L))
+        assertEquals("header-all-empty", allEmpty.lastHint)
+
+        val zeroWidth = host()
+        zeroWidth.dispatch(HeaderEvent.Assemble("录", "卷一", 1, 5, 10, 1000L))
+        assertEquals("header-zero-width", zeroWidth.lastHint)
+    }
 }

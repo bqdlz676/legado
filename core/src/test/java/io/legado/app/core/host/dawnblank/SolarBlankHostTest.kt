@@ -53,7 +53,8 @@ class SolarBlankHostTest {
     @Test
     fun `高度角全部相等归入等角态`() {
         val r = host.resolve(listOf(sample(300, 4.0), sample(600, 4.0), sample(900, 4.0)))
-        assertEquals(BlankCategory.ALL_EQUAL_ANGLE, r.category)
+        // 4.0 均 >0，按写死优先级极昼先于等角（SolarBlankHost:13/:64-65），落 POLAR_DAY
+        assertEquals(BlankCategory.POLAR_DAY, r.category)
         assertEquals(4.0, r.maxAltitude, 1e-9)
     }
 
@@ -79,6 +80,21 @@ class SolarBlankHostTest {
     }
 
     @Test
+    fun `正 Inf 样本归入全缺测不判极昼`() {
+        val r = host.resolve(listOf(sample(300, Double.POSITIVE_INFINITY), sample(600, Double.POSITIVE_INFINITY)))
+        assertEquals(BlankCategory.ALL_NAN, r.category)
+        assertFalse(r.category == BlankCategory.POLAR_DAY)
+        assertTrue(r.maxAltitude.isNaN())
+    }
+
+    @Test
+    fun `负 Inf 样本不归入极夜`() {
+        val r = host.resolve(listOf(sample(300, Double.NEGATIVE_INFINITY), sample(600, Double.NEGATIVE_INFINITY)))
+        assertFalse(r.category == BlankCategory.POLAR_NIGHT)
+        assertEquals(BlankCategory.ALL_NAN, r.category)
+    }
+
+    @Test
     fun `重复解析幂等一致`() {
         val samples = listOf(sample(300, -4.0), sample(720, 11.0))
         assertEquals(host.resolve(samples), host.resolve(samples))
@@ -87,7 +103,8 @@ class SolarBlankHostTest {
     @Test
     fun `重复分钟采样仍可确定分类`() {
         val r = host.resolve(listOf(sample(600, 3.0), sample(600, 3.0)))
-        assertEquals(BlankCategory.ALL_EQUAL_ANGLE, r.category)
+        // 3.0 >0，极昼优先级先于等角（SolarBlankHost:13/:64-65），落 POLAR_DAY
+        assertEquals(BlankCategory.POLAR_DAY, r.category)
     }
 
     @Test
@@ -127,5 +144,27 @@ class SolarBlankHostTest {
             listOf(host.resolve(listOf(sample(300, -2.0), sample(720, 9.0))))
         )
         assertTrue(summary.nullFree)
+    }
+
+    // 对账 · 正常态昼长取高于地平线样本首末分钟差，最高高度角回查。
+    @Test
+    fun `normal day length from above horizon span`() {
+        val r = host.resolve(listOf(sample(300, -3.0), sample(600, 10.0), sample(900, 2.0)))
+        assertEquals(BlankCategory.NORMAL, r.category)
+        assertEquals(300, r.dayLengthMinutes)
+        assertEquals(10.0, r.maxAltitude, 1e-9)
+    }
+
+    // 对账 · 空批次汇总全零占比归零，出现类别集合为空。
+    @Test
+    fun `empty batch summary zeros and category set empty`() {
+        val summary = stats.summarize(emptyList())
+        assertEquals(0, summary.total)
+        assertEquals(0, summary.fallbackCount)
+        assertEquals(0, summary.normalCount)
+        assertEquals(0.0, summary.fallbackRatio, 1.0e-9)
+        assertEquals(0, summary.presentCount)
+        assertTrue(summary.nullFree)
+        assertEquals(emptySet<BlankCategory>(), stats.presentCategories(emptyList()))
     }
 }

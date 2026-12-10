@@ -184,4 +184,23 @@ class ImportfailHostTest {
         assertEquals("sd-card", h.state.latest.detail)
         assertEquals(777L, h.state.latest.atMs)
     }
+
+    @Test
+    fun `mark and hint after attribute then dismiss`() {
+        val h = host()
+        h.dispatch(ImportfailEvent.Attribute("NET_TIMEOUT", "a", 1L))
+        assertEquals(ImportfailMark.ATTRIBUTED, h.lastMark)
+        assertEquals("fail.network.timeout", h.lastHint)
+        h.dispatch(ImportfailEvent.Dismiss)
+        assertEquals(ImportfailMark.DISMISSED, h.lastMark)
+        assertEquals("dismissed", h.lastHint)
+    }
+
+    @Test
+    fun `dismiss empty history rejects with hint`() {
+        val h = host()
+        h.dispatch(ImportfailEvent.Dismiss)
+        assertEquals(ImportfailMark.REJECTED, h.lastMark)
+        assertEquals("nothing-to-dismiss", h.lastHint)
+    }
 }

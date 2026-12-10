@@ -129,4 +129,20 @@ class TimeestimateHostTest {
         assertEquals(1, snap["estimateCount"])
         assertEquals(0, snap["rejectedCount"])
     }
+
+    // 主路径：速度恰为下限 1 等号，合法不判失败，落估算结论。
+    @Test
+    fun `speed equal min accepted lower bound`() {
+        val h = estimate(60, 1000, MIN_SPEED)
+        assertTrue(h.stage != EstimateStage.Failed)
+        assertEquals(60, h.state.outcome.remainingWords)
+    }
+
+    // 边界：速度恰为低速阈值 30 等号，仍记粗估降级与 LOW 置信。
+    @Test
+    fun `low speed equal threshold degrades low`() {
+        val h = estimate(600, 1000, LOW_SPEED)
+        assertEquals(EstimateStage.Degraded, h.stage)
+        assertEquals(Confidence.LOW, h.state.outcome.confidence)
+    }
 }

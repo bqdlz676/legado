@@ -175,4 +175,23 @@ class InkceruleanHostTest {
         val emptySnap = InkceruleanStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names wax field`() {
+        val h = InkceruleanHost()
+        h.dispatch(InkceruleanEvent.SetCobalt(6))
+        h.dispatch(InkceruleanEvent.SetWax(Float.NaN))
+        assertTrue(h.reason!!.contains("蜡比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkceruleanHost()
+        h.dispatch(InkceruleanEvent.SetCobalt(6))
+        h.dispatch(InkceruleanEvent.SetWax(Float.POSITIVE_INFINITY))
+        h.dispatch(InkceruleanEvent.Reset)
+        assertEquals(InkceruleanStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkceruleanMark.PLAIN, h.lastMark)
+    }
 }

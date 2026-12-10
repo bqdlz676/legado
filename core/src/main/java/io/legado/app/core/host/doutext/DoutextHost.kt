@@ -7,6 +7,10 @@ package io.legado.app.core.host.doutext
  */
 class DoutextHost {
 
+    /**
+     * 断句入口：先拦空串与超长文本，再沿句末标点逐句切分，连续标点并入同一句尾、纯标点片段丢弃。
+     * 每句保留原文半开区间偏移，末句无标点用空格占位而不伪造终止符，断句结果可回跳原文定位。
+     */
     fun split(text: String): DoutextResult {
         if (text.isEmpty()) {
             return DoutextResult.Empty(KEY_EMPTY)
@@ -83,8 +87,8 @@ class DoutextHost {
         else -> ""
     }
 
-    /** 估算朗读总时长（毫秒）：中文按每字 minMsPerChar 计，标点额外停顿。 */
-    fun estimateMs(result: DoutextResult, minMsPerChar: Int): Long {
+    /** 估算朗读总时长（毫秒）：中文按每字 minMsPerChar 计，标点额外停顿；缺省走 DEFAULT_MS_PER_CHAR。 */
+    fun estimateMs(result: DoutextResult, minMsPerChar: Int = DEFAULT_MS_PER_CHAR): Long {
         if (minMsPerChar <= 0) return 0L
         return when (result) {
             is DoutextResult.Ready -> {

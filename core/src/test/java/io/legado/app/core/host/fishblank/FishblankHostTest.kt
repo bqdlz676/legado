@@ -194,4 +194,47 @@ class FishblankHostTest {
         assertEquals(2, h.state.emptyKind)
         assertEquals(BlankStage.Empty, h.stage)
     }
+
+    @Test
+    fun `身长本宽相等不降级综合批次七计数与快照键`() {
+        val h = host()
+        check(h, 4, 30, 30)
+        assertTrue(h.state.resolved)
+        assertEquals(BlankStage.Ready, h.stage)
+
+        check(h, 0, 20, 40)
+        check(h, 4, 50, 40)
+        check(h, -1, 20, 40)
+        val s = h.stats
+        assertEquals(4, s.eventTotal)
+        assertEquals(1, s.readyCount)
+        assertEquals(1, s.emptyCount)
+        assertEquals(1, s.blankKindCount)
+        assertEquals(1, s.degradedCount)
+        assertEquals(1, s.overflowCount)
+        assertEquals(1, s.invalidCount)
+        val snap = s.snapshot()
+        assertEquals(7, snap.size)
+        assertTrue(snap.containsKey("eventTotal"))
+        assertTrue(snap.containsKey("blankKindCount"))
+        assertTrue(snap.containsKey("overflowCount"))
+    }
+
+    @Test
+    fun `复位保留累计统计失败事件不冲抵前态计数`() {
+        val h = host()
+        check(h, 4, 20, 40)
+        h.dispatch(BlankEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(1, h.stats.readyCount)
+        assertEquals(0, h.stats.emptyCount)
+        assertEquals("", h.lastHint)
+
+        val h2 = host()
+        check(h2, 4, 20, 40)
+        check(h2, -2, 1, 1)
+        assertEquals(1, h2.stats.readyCount)
+        assertEquals(1, h2.stats.invalidCount)
+        assertEquals(2, h2.stats.eventTotal)
+    }
 }

@@ -183,4 +183,24 @@ class ShelfacroterHostTest {
         val emptySnap = ShelfacroterStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：饰高等于下限 20 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `height equal lower bound clamps neither`() {
+        val h = ShelfacroterHost()
+        h.dispatch(ShelfacroterEvent.SetHeight(20f))
+        assertEquals(20f, h.state.spec.ornamentHeightMm, 1e-4f)
+        assertEquals(ShelfacroterMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：翼展等于下限 20 不钳制，不计 clamped。
+    @Test
+    fun `spread equal lower bound clamps neither`() {
+        val h = ShelfacroterHost()
+        h.dispatch(ShelfacroterEvent.SetHeight(160f))
+        h.dispatch(ShelfacroterEvent.SetSpread(20f))
+        assertEquals(20f, h.state.spec.spreadMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

@@ -137,4 +137,22 @@ class StepHostTest {
         assertEquals(1, summary.invalidCount)
         assertEquals(1, summary.boundaryCount)
     }
+
+    // 主路径：浓度 0.0、工时 0.0 均为非负下限等号，合法落浸水阶，进度为零。
+    @Test
+    fun `zero concentration and hours accepted lower bound`() {
+        val model = host.evaluate(StepInput(0.0, 0.0))
+        assertTrue(model.usable)
+        assertEquals(StepStage.SOAKING, model.stage)
+        assertEquals(0.0, model.progress, 1e-9)
+    }
+
+    // 边界：已耗工时恰等于阶目时长等号，进度夹到 1、余量归零，不判超时。
+    @Test
+    fun `elapsed equal duration not overtime`() {
+        val model = host.evaluate(StepInput(1.0, StepStage.SOAKING.durationHours))
+        assertEquals(1.0, model.progress, 1e-9)
+        assertEquals(0.0, model.remainingHours, 1e-9)
+        assertTrue(!host.isOvertime(model))
+    }
 }

@@ -65,7 +65,7 @@ class DayTest {
 
     @Test
     fun `区间边界与中间日包含判定`() {
-        val range = DayRange.of(day(2026, 12, 1), day(2026, 12, 7))!!
+        val range = requireNotNull(DayRange.of(day(2026, 12, 1), day(2026, 12, 7))) { "合法区间应开出" }
         assertTrue(range.contains(day(2026, 12, 1)))
         assertTrue(range.contains(day(2026, 12, 4)))
         assertTrue(range.contains(day(2026, 12, 7)))
@@ -75,7 +75,7 @@ class DayTest {
 
     @Test
     fun `区间天数含两端且迭代序升序`() {
-        val range = DayRange.of(day(2026, 12, 5), day(2026, 12, 7))!!
+        val range = requireNotNull(DayRange.of(day(2026, 12, 5), day(2026, 12, 7))) { "合法区间应开出" }
         assertEquals(3, range.size())
         assertEquals(
             listOf(day(2026, 12, 5), day(2026, 12, 6), day(2026, 12, 7)),

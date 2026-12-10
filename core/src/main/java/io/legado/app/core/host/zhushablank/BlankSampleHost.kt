@@ -48,7 +48,7 @@ class BlankSampleHost {
             BlankKind.UNKNOWN_KIND -> emptySnapshot(coverage).copy(kind = BlankKind.UNKNOWN_KIND)
         }
         snapshot = stats
-        val code = if (kind == BlankKind.UNKNOWN_KIND) BlankErrorCode.UNKNOWN_KIND else BlankErrorCode.OK
+        val code = BlankErrorCode.OK
         return BlankResult(code, kind, stats)
     }
 

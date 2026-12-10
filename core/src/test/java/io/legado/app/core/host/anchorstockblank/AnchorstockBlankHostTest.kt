@@ -141,4 +141,60 @@ class AnchorstockBlankHostTest {
         val kind = host.classify(10.0, 0.0, 90.0)
         assertEquals(AnchorstockBlankKind.ZERO_SAIL, kind)
     }
+
+    @Test
+    fun `single-field sanitizers clamp to bounds`() {
+        assertEquals(60.0, host.safeMastHeight(100.0), 1e-9)
+        assertEquals(0.5, host.safeMastHeight(0.1), 1e-9)
+        assertEquals(0.5, host.safeMastHeight(Double.NaN), 1e-9)
+        assertEquals(400.0, host.safeSailArea(500.0), 1e-9)
+        assertEquals(0.0, host.safeSailArea(-3.0), 1e-9)
+        assertEquals(180.0, host.safeAngle(200.0), 1e-9)
+        assertEquals(0.0, host.safeAngle(-5.0), 1e-9)
+        val all = host.resolveAll(listOf(Triple(10.0, 20.0, 90.0), Triple(0.0, 20.0, 90.0)))
+        assertEquals(2, all.size)
+        assertEquals(AnchorstockBlankKind.NORMAL, all[0].kind)
+        assertEquals(AnchorstockBlankKind.EMPTY_MAST, all[1].kind)
+    }
+
+    @Test
+    fun `stats collect ratios critical and dominant`() {
+        val stats = AnchorstockBlankStats()
+        val records = listOf(
+            host.resolve(10.0, 20.0, 90.0),
+            host.resolve(0.0, 20.0, 90.0),
+            host.resolve(10.0, 0.0, 90.0),
+            host.resolve(Double.NaN, Double.NaN, Double.NaN),
+            host.resolve(100.0, 20.0, 90.0),
+            host.resolve(0.1, 20.0, 90.0)
+        )
+        val snap = stats.collect(records)
+        assertEquals(6, snap.totalCount)
+        assertEquals(5, snap.fallbackCount)
+        assertEquals(1, snap.normalCount)
+        assertEquals(5.0 / 6.0, snap.fallbackRatio, 1e-9)
+        assertEquals(1.0 / 6.0, stats.ratioOf(AnchorstockBlankKind.NORMAL), 1e-9)
+        assertEquals(1, stats.countOf(AnchorstockBlankKind.ZERO_SAIL))
+        assertEquals(3, stats.criticalCount())
+        assertEquals(AnchorstockBlankKind.NORMAL, stats.mostFrequentKind())
+        assertFalse(stats.isAllFallback())
+        assertEquals(1, stats.normalCount())
+        assertEquals(0, snap.dominantKindCode)
+        assertEquals("正常", snap.dominantKindLabel)
+        assertEquals(1, snap.countByKind[2])
+    }
+
+    @Test
+    fun `stats reset all fallback and kind from code`() {
+        val stats = AnchorstockBlankStats()
+        stats.add(host.resolve(0.0, 20.0, 90.0))
+        stats.add(host.resolve(10.0, 0.0, 90.0))
+        stats.reset()
+        assertEquals(0, stats.snapshot().totalCount)
+        stats.collect(listOf(host.resolve(0.0, 20.0, 90.0), host.resolve(10.0, 0.0, 90.0)))
+        assertTrue(stats.isAllFallback())
+        assertEquals(0, stats.normalCount())
+        assertEquals(AnchorstockBlankKind.EMPTY_MAST, AnchorstockBlankKind.fromCode(1))
+        assertEquals(AnchorstockBlankKind.NORMAL, AnchorstockBlankKind.fromCode(99))
+    }
 }

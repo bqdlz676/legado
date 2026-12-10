@@ -3,7 +3,6 @@ package io.legado.app.ui.components.inkslate.contract
 import io.legado.app.ui.components.ComponentPalette
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -119,7 +118,7 @@ class InkDerivedColorsTest {
 
         // 反查闭环：每个收口色都能回查到对应预设
         InkPalette.bar.forEach { preset ->
-            assertNotNull(InkDerivedColors.presetOfArgb(InkDerivedColors.resolvedColor(preset)))
+            requireNotNull(InkDerivedColors.presetOfArgb(InkDerivedColors.resolvedColor(preset)))
         }
 
         // 未知工具名回退墨灰，不抛异常

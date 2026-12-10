@@ -47,9 +47,6 @@ class InkblankHost {
     var stats: InkblankStats = InkblankStats.Empty
         private set
 
-    /** 是否已评估过；未评估落 Empty（判据⑥）。 */
-    private var hasAssessed: Boolean = false
-
     /** 上一条原始输入；用于判据幂等比对。 */
     private var hasLast: Boolean = false
     private var lastParticles: Int = 0
@@ -104,14 +101,12 @@ class InkblankHost {
             else -> lastMark = InkblankMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
-        hasAssessed = true
         stage = if (fallback) InkblankStage.Degraded else InkblankStage.Ready
         publish(reason, copyKey, hintKey, particleCount, strength, area)
         return state
     }
 
     private fun onReset(): InkblankState {
-        hasAssessed = false
         hasLast = false
         stage = InkblankStage.Empty
         reason = ""

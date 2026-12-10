@@ -42,7 +42,6 @@ class CassiablankHost {
     var stats: CassiablankStats = CassiablankStats.Empty
         private set
 
-    private var configured: Boolean = false
 
     /** 事件入口。 */
     fun dispatch(event: BlankEvent): BlankResolution {
@@ -79,7 +78,6 @@ class CassiablankHost {
                 flowerDiameter = e.flowerDiameter,
                 clusterCount = e.clusterCount,
             )
-            configured = true
             stage = BlankStage.Failed
             return state
         }
@@ -100,7 +98,6 @@ class CassiablankHost {
                 flowerDiameter = e.flowerDiameter,
                 clusterCount = e.clusterCount,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -121,7 +118,6 @@ class CassiablankHost {
                 flowerDiameter = e.flowerDiameter,
                 clusterCount = 0,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -138,7 +134,6 @@ class CassiablankHost {
             flowerDiameter = e.flowerDiameter,
             clusterCount = e.clusterCount,
         )
-        configured = true
         stage = BlankStage.Ready
         return state
     }
@@ -153,7 +148,6 @@ class CassiablankHost {
             flowerDiameter = 0,
             clusterCount = 0,
         )
-        configured = false
         stage = BlankStage.Empty
         reasonCode = 0
         lastMark = BlankMark.READY

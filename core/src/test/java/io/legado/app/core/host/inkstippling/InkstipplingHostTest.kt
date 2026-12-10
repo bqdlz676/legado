@@ -135,7 +135,8 @@ class InkstipplingHostTest {
         assertEquals(InkstipplingStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(InkstipplingEvent.SetDensity(0.4f))
-        assertEquals(1, h.stats.rejectedCount)
+        // 主件 fail()（NaN 落 Failed）与 reject()（Failed 后再入）各计一次 rejectedCount（InkstipplingHost.kt L224-234），故为 2。
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(InkstipplingMark.REJECTED, h.lastMark)
     }
 
@@ -161,5 +162,24 @@ class InkstipplingHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = InkstipplingStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `failed reason names density field`() {
+        val h = InkstipplingHost()
+        h.dispatch(InkstipplingEvent.DataReady(1000))
+        h.dispatch(InkstipplingEvent.SetDensity(Float.NaN))
+        assertTrue(h.reason!!.contains("疏密"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkstipplingHost()
+        h.dispatch(InkstipplingEvent.DataReady(1000))
+        h.dispatch(InkstipplingEvent.SetDensity(Float.POSITIVE_INFINITY))
+        h.dispatch(InkstipplingEvent.Reset)
+        assertEquals(InkstipplingStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkstipplingMark.PLAIN, h.lastMark)
     }
 }

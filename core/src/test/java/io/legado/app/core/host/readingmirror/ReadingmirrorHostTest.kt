@@ -167,4 +167,22 @@ class ReadingmirrorHostTest {
         assertTrue(emptySnap.values.all { it == 0 })
         assertEquals(0, ReadingmirrorStats.Empty.eventTotal)
     }
+
+    // 主路径：设页距 + 设字号两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingmirrorHost()
+        h.dispatch(ReadingmirrorEvent.SetGap(2))
+        h.dispatch(ReadingmirrorEvent.SetFontSize(16f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：字号 19.99 仍小于让位阈值 20，左镜保持可见。
+    @Test
+    fun `font just below twenty keeps left mirror visible`() {
+        val h = hostWithGap(2)
+        h.dispatch(ReadingmirrorEvent.SetFontSize(19.99f))
+        assertTrue(h.state.leftVisible)
+        assertTrue(h.state.rightVisible)
+    }
 }

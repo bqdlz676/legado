@@ -132,4 +132,23 @@ class ReadinghourglassHostTest {
         val emptySnap = ReadinghourglassStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设总时长 + 漏下分钟两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadinghourglassHost()
+        h.dispatch(ReadinghourglassEvent.SetTotal(60))
+        h.dispatch(ReadinghourglassEvent.Drain(10))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 事件总数随每条事件累加。
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadinghourglassHost()
+        h.dispatch(ReadinghourglassEvent.SetTotal(60))
+        h.dispatch(ReadinghourglassEvent.Drain(10))
+        h.dispatch(ReadinghourglassEvent.Reset)
+        assertEquals(3, h.stats.eventTotal)
+    }
 }

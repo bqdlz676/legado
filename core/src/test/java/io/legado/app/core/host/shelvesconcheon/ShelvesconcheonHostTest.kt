@@ -175,4 +175,24 @@ class ShelvesconcheonHostTest {
         assertEquals(h.stats.successCount * 2, merged.successCount)
         assertTrue(ShelvesconcheonStats.Empty.snapshot().values.all { it == 0 })
     }
+
+    // 构造基线下限钳制：环数 0、深度 -0.4 在构造时先钳到 1 / 0，回读基线规格。
+    @Test
+    fun `constructor clamps below baseline to lower bounds`() {
+        val h = host(rings = 0, depth = -0.4f)
+        assertEquals(1, h.state.spec.ringCount)
+        assertEquals(0f, h.state.spec.seatDepth, 1e-6f)
+        assertEquals(EscutcheonStage.Idle, h.stage)
+        assertEquals(0, h.state.ringLoad)
+    }
+
+    // 构造基线上限钳制：环数 12、深度 1.7 在构造时先钳到 8 / 1，回读基线规格。
+    @Test
+    fun `constructor clamps above baseline to upper bounds`() {
+        val h = host(rings = 12, depth = 1.7f)
+        assertEquals(8, h.state.spec.ringCount)
+        assertEquals(1f, h.state.spec.seatDepth, 1e-6f)
+        assertEquals(EscutcheonStage.Idle, h.stage)
+        assertEquals(0, h.state.ringLoad)
+    }
 }

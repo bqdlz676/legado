@@ -1,9 +1,9 @@
 package io.legado.app.core.host.axlestep
 
-/** 校验注记：码值加可读说明，判定只认 code。 */
+/** 校验注记：码值加可读说明，判定只认 code；文案仅供展示，改动说明不应影响分支判定。 */
 data class StepCheck(val code: StepErrorCode, val message: String)
 
-/** 计算结果密封族：成功携带落阶注记，失败携带校验结论。 */
+/** 计算结果密封族：成功携带落阶注记，失败携带校验结论；两类结果分开承载，上层按密封分支取数，不必判空混读。 */
 sealed class StepResult {
     data class Success(val stats: AxleStepStats) : StepResult()
     data class Failure(val check: StepCheck) : StepResult()
@@ -69,7 +69,7 @@ object AxleStepHost {
         return classify(input.load)
     }
 
-    /** 阶数统计：合法阶固定五档，非法阶不计入。 */
+    /** 阶数统计：合法阶固定五档，非法阶不计入；供面板核对阶表有没有被增减档位。 */
     fun legalLevelCount(): Int {
         return StepLevel.values().count { it != StepLevel.ILLEGAL }
     }

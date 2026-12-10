@@ -150,4 +150,32 @@ class ReadingmodiusHostTest {
         val emptySnap = ReadingmodiusStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设斗数 + 设斗宽两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingmodiusHost()
+        h.dispatch(ReadingmodiusEvent.SetScoops(6))
+        h.dispatch(ReadingmodiusEvent.SetBin(900))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设满斗数 12、斗宽未设取 200，充盈度 = 12/12×0.6 + 200/1600×0.4 = 0.65，不溢出。
+    @Test
+    fun `scoops only blends minimum bin part`() {
+        val h = ReadingmodiusHost()
+        h.dispatch(ReadingmodiusEvent.SetScoops(12))
+        assertEquals(0.65f, h.state.fullness, 1e-3f)
+        assertFalse(h.state.spilling)
+    }
+
+    @Test
+    fun `second scoops dispatch does not double count spilling`() {
+        val h = ReadingmodiusHost()
+        h.dispatch(ReadingmodiusEvent.SetScoops(12))
+        h.dispatch(ReadingmodiusEvent.SetBin(1600))
+        assertEquals(1, h.stats.spillingCount)
+        h.dispatch(ReadingmodiusEvent.SetScoops(10))
+        assertEquals(1, h.stats.spillingCount)
+    }
 }

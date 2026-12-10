@@ -178,8 +178,31 @@ class TocSearchHostTest {
         h.dispatch(TocSearchEvent.Next)
         val snap = h.stats.snapshot()
         assertEquals(3, snap["eventTotal"])
-        assertEquals(1, snap["hitCount"])
+        // 「落花」命中 row0、row2 共 2 条。
+        assertEquals(2, snap["hitCount"])
         assertEquals(0, snap["rejectedCount"])
         assertEquals(0, snap["wrappedCount"])
+    }
+
+    // 主路径：单条命中时游标落首条（即末条）下标 0。
+    @Test
+    fun `single hit lands cursor at zero`() {
+        val h = host()
+        h.dispatch(TocSearchEvent.DataReady(sampleRows()))
+        h.dispatch(TocSearchEvent.Search("流水"))
+        assertEquals(listOf(1), h.state.matched)
+        assertEquals(0, h.state.cursor)
+    }
+
+    // 边界：单命中 Next 在末位等号回绕到 0，计 wrapped。
+    @Test
+    fun `next on single hit wraps at equal last`() {
+        val h = host()
+        h.dispatch(TocSearchEvent.DataReady(sampleRows()))
+        h.dispatch(TocSearchEvent.Search("流水"))
+        h.dispatch(TocSearchEvent.Next)
+        assertEquals(0, h.state.cursor)
+        assertEquals(1, h.stats.wrappedCount)
+        assertEquals(TocSearchMark.WRAPPED, h.lastMark)
     }
 }

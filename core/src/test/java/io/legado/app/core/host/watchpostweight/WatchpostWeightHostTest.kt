@@ -1,5 +1,6 @@
 package io.legado.app.core.host.watchpostweight
 
+import io.legado.app.core.host.watchpostweight.ScoreBand
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -143,5 +144,37 @@ class WatchpostWeightHostTest {
         val routes = listOf(route("A", 10.0, 10.0), route("", 5.0, 5.0))
         val scored = WatchpostWeightHost.rank(routes, WeightScheme.EQUAL)
         assertEquals(1, WatchpostWeightStats.invalidCount(scored))
+    }
+
+    @Test
+    fun `topK excludes invalid routes`() {
+        val routes = listOf(route("A", 10.0, 10.0), route("", 5.0, 5.0))
+        val top = WatchpostWeightHost.topK(routes, WeightScheme.EQUAL, 2)
+        assertEquals(1, top.size)
+        assertTrue(top.all { it.valid })
+    }
+
+    @Test
+    fun `invalid rate and valid rate complement each other`() {
+        val routes = listOf(route("A", 10.0, 10.0), route("", 5.0, 5.0))
+        val scored = WatchpostWeightHost.rank(routes, WeightScheme.EQUAL)
+        assertEquals(
+            WatchpostWeightStats.validRate(scored) + WatchpostWeightStats.invalidRate(scored),
+            1.0,
+            1e-9
+        )
+    }
+
+    @Test
+    fun `empty batch best route empty and rankOf zero`() {
+        assertEquals("", WatchpostWeightHost.bestRoute(emptyList(), WeightScheme.EQUAL))
+        assertEquals(0, WatchpostWeightHost.rankOf("X", emptyList(), WeightScheme.EQUAL))
+    }
+
+    @Test
+    fun `bandOf splits by score thresholds`() {
+        assertEquals(ScoreBand.TOP, WatchpostWeightHost.bandOf(0.8))
+        assertEquals(ScoreBand.USABLE, WatchpostWeightHost.bandOf(0.5))
+        assertEquals(ScoreBand.WEAK, WatchpostWeightHost.bandOf(0.1))
     }
 }

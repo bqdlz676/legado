@@ -96,6 +96,22 @@ class PatternRepeatWeightHostTest {
     }
 
     @Test
+    fun `工时含正无穷钳到零`() {
+        val items = listOf(WeightItem("Y", repeatRate = 0.6, workHours = Double.POSITIVE_INFINITY))
+        val outcome = host.rank(items)
+        assertEquals(1, outcome.invalidCount)
+        assertEquals(0.0, outcome.entries.first().workContrib, 1e-9)
+    }
+
+    @Test
+    fun `工时含负无穷钳到零`() {
+        val items = listOf(WeightItem("Y", repeatRate = 0.6, workHours = Double.NEGATIVE_INFINITY))
+        val outcome = host.rank(items)
+        assertEquals(1, outcome.invalidCount)
+        assertEquals(0.0, outcome.entries.first().workContrib, 1e-9)
+    }
+
+    @Test
     fun `并列时按 id 升序兜底排序稳定`() {
         val items = listOf(
             WeightItem("b", repeatRate = 0.5, workHours = 10.0),
@@ -126,5 +142,37 @@ class PatternRepeatWeightHostTest {
         val summary = stats.summarize(empty)
         assertEquals(0, summary.count)
         assertEquals("", summary.top1Id)
+    }
+
+    @Test
+    fun `validation helpers and usable count`() {
+        assertTrue(host.repeatRateValid(WeightItem("A", 0.9, 10.0)))
+        assertTrue(host.hoursValid(WeightItem("A", 0.9, 10.0)))
+        assertTrue(host.itemUsable(WeightItem("A", 0.9, 10.0)))
+        assertTrue(!host.hoursValid(WeightItem("Y", 0.6, -1.0)))
+        assertTrue(!host.itemUsable(WeightItem("X", 1.8, 4.0)))
+
+        assertEquals(3, host.usableCount(sampleItems()))
+        val dirty = listOf(
+            WeightItem("X", 1.8, 4.0),
+            WeightItem("Y", 0.6, -1.0)
+        )
+        assertEquals(listOf("X", "Y"), host.invalidItemIds(dirty))
+        assertEquals(20.0, host.batchMaxHours(sampleItems()), 1e-9)
+    }
+
+    @Test
+    fun `threshold scheme ids shares`() {
+        val outcome = host.rank(sampleItems(), scheme = WeightScheme.BALANCED)
+        assertTrue(host.entriesAboveThreshold(outcome, 0.5).isNotEmpty())
+        assertEquals(listOf("B", "A", "C"), host.rankedIds(outcome))
+        assertEquals(2, host.schemeCount())
+        assertEquals(WeightScheme.PATTERN_FIRST, host.schemeByCode("pattern_first"))
+        assertEquals(WeightScheme.BALANCED, host.schemeByCode("unknown"))
+        assertEquals(2, host.compareSchemes(sampleItems(), 2).size)
+
+        val a = outcome.entries.first { it.id == "A" }
+        assertEquals(0.45 / 0.7, a.repeatShare(), 1e-6)
+        assertEquals(0.25 / 0.7, a.workShare(), 1e-6)
     }
 }

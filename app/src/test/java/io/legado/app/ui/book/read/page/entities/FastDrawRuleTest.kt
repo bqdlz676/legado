@@ -1,7 +1,7 @@
 package io.legado.app.ui.book.read.page.entities
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -24,7 +24,7 @@ class FastDrawRuleTest {
 
     @Test
     fun `a plain text line draws in one run`() {
-        assertTrue(canDrawWholeLine())
+        assertEquals(true, canDrawWholeLine())
     }
 
     @Test

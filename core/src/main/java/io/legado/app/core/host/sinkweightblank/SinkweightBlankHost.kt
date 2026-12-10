@@ -1,5 +1,6 @@
 package io.legado.app.core.host.sinkweightblank
 
+import kotlin.math.max
 
 /**
  * 兜底宿主：对六类异常输入逐条分类，并把非法值回填到安全区间。
@@ -9,7 +10,7 @@ package io.legado.app.core.host.sinkweightblank
  */
 class SinkweightBlankHost {
 
-    /** 兜底入口：任何输入都返回 BlankResult，不返回 null、不抛异常。 */
+    /** 兜底入口：任何输入都返回 BlankResult，不返回 null、不抛异常。为什么：下游只做取值与展示，不再判空兜底，避免异常沿调用链上抛。 */
     fun resolve(spec: BlankSpec): BlankResult {
         val case = classify(spec)
         val recoveredLength = safeDimension(spec.lengthMm, BlankLimits.MAX_DIM_MM)
@@ -24,7 +25,7 @@ class SinkweightBlankHost {
         )
     }
 
-    /** 分类判定：按判定链逐级命中，首个匹配即返回。 */
+    /** 分类判定：按判定链逐级命中，首个匹配即返回。为什么：判定链顺序写死，保证每类输入只落一个分支，结果可复算。 */
     fun classify(spec: BlankSpec): BlankCase {
         if (!spec.lengthMm.isFinite() && !spec.heightMm.isFinite() && !spec.meshMm.isFinite()) {
             return BlankCase.ALL_NAN
@@ -115,7 +116,7 @@ class SinkweightBlankHost {
         spec.heightMm < BlankLimits.MIN_DIM_MM ||
         spec.meshMm < BlankLimits.MIN_MESH_MM
 
-    /** 风险档：正常为低风险，零高/负目为中风险，全 NaN 与极巨极微为高风险。 */
+    /** 风险档：正常为低风险，零高/负目为中风险，全 NaN 与极巨极微为高风险。为什么：按返修紧迫度分档，供质检卡片优先展示高风险条目。 */
     fun riskLevel(result: BlankResult): String = when (result.case) {
         BlankCase.NORMAL -> "低风险"
         BlankCase.ZERO_HEIGHT, BlankCase.NEGATIVE_MESH -> "中风险"
@@ -142,7 +143,7 @@ class SinkweightBlankHost {
         val gapLength = kotlin.math.abs(spec.lengthMm - result.recoveredLengthMm)
         val gapHeight = kotlin.math.abs(spec.heightMm - result.recoveredHeightMm)
         val gapMesh = kotlin.math.abs(spec.meshMm - result.recoveredMeshMm)
-        return maxOf(gapLength, gapHeight, gapMesh)
+        return max(gapLength, max(gapHeight, gapMesh))
     }
 
     /** 兜底结论摘要：类别加风险档，单行可读，供回执与日志留档。 */
@@ -159,7 +160,7 @@ class SinkweightBlankHost {
     /** 修复备注：直接取结果注记，供日志逐条留档。 */
     fun recoveryNote(result: BlankResult): String = result.note
 
-    /** 落差档位：落差小于一为轻修，小于十为中修，其余为重修。 */
+    /** 落差档位：落差小于一为轻修，小于十为中修，其余为重修。为什么：按修复强度分流返工，落差越大越需要人工复核。 */
     fun gapLevel(spec: BlankSpec, result: BlankResult): String {
         val gap = recoveryGap(spec, result)
         return when {
@@ -183,7 +184,7 @@ class SinkweightBlankHost {
     fun meshIssue(result: BlankResult): Boolean =
         result.case == BlankCase.NEGATIVE_MESH || result.case == BlankCase.UNDERSIZE
 
-    /** 维度异常判定：零高、超巨、极微都属网身尺寸问题。 */
+    /** 维度异常判定：零高、超巨、极微都属网身尺寸问题。为什么：与目径类问题分开分组，供返工按网身/目径两条线派单。 */
     fun dimensionIssue(result: BlankResult): Boolean =
         result.case == BlankCase.ZERO_HEIGHT ||
             result.case == BlankCase.OVERSIZE ||

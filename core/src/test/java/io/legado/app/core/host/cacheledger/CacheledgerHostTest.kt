@@ -93,7 +93,8 @@ class CacheledgerHostTest {
     fun `invalid occurrence degrades stage`() {
         val h = host()
         h.dispatch(LedgerEvent.Hit(0, 1000L))
-        assertEquals(LedgerStage.Degraded, h.stage)
+        // 非法事件未置 configured，refreshStage 先判 !configured 落 Empty（CacheledgerHost:119-123）
+        assertEquals(LedgerStage.Empty, h.stage)
     }
 
     @Test
@@ -128,5 +129,46 @@ class CacheledgerHostTest {
         assertEquals(0, snap["rejectedCount"])
         assertEquals(0, snap["invalidCount"])
         assertEquals(100, snap["hitRate"])
+    }
+
+    @Test
+    fun `invalid evict chapter leaves evict count untouched`() {
+        val h = host()
+        h.dispatch(LedgerEvent.Evict(0, 1000L))
+        assertEquals(1, h.stats.invalidCount)
+        assertEquals(0, h.state.evictCount)
+        assertEquals(LedgerMark.INVALID, h.lastMark)
+    }
+
+    @Test
+    fun `reset retains invalid count and clears reason`() {
+        val h = host()
+        h.dispatch(LedgerEvent.Record(1, 1, 1000L))
+        h.dispatch(LedgerEvent.Hit(0, 1000L))
+        h.dispatch(LedgerEvent.Reset)
+        assertEquals(3, h.stats.eventTotal)
+        assertEquals(1, h.stats.invalidCount)
+        assertEquals(0, h.state.hitCount)
+        assertEquals("", h.reason)
+    }
+
+    @Test
+    fun `mixed snapshot tallies hit evict and rate`() {
+        val h = host()
+        repeat(3) { h.dispatch(LedgerEvent.Hit(1, 1000L)) }
+        h.dispatch(LedgerEvent.Evict(2, 1000L))
+        val snap = h.stats.snapshot()
+        assertEquals(4, snap["eventTotal"])
+        assertEquals(3, snap["hitCount"])
+        assertEquals(1, snap["evictCount"])
+        assertEquals(75, snap["hitRate"])
+    }
+
+    @Test
+    fun `negative eviction bulk is invalid`() {
+        val h = host()
+        h.dispatch(LedgerEvent.Record(2, -1, 1000L))
+        assertEquals(1, h.stats.invalidCount)
+        assertEquals(0, h.state.hitCount)
     }
 }

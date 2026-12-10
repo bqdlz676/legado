@@ -167,4 +167,49 @@ class BlowpipestepHostTest {
         assertTrue(snap.containsKey("bandReady"))
         assertTrue(snap.containsKey("transitionCount"))
     }
+
+    @Test
+    fun validRunCountersAndAdvisoryServed() {
+        val r = host.evaluate(StepInput(600.0))
+        host.advisory(r)
+        host.bandAdvisory(r)
+        val snap = host.snapshot.snapshot()
+        assertEquals(1, snap["eventTotal"])
+        assertEquals(1, snap["validCount"])
+        assertEquals(0, snap["rejectedCount"])
+        assertEquals(0, snap["nanGuardCount"])
+        assertEquals(0, snap["boundaryHitCount"])
+        assertEquals(1, snap["stageMelt"])
+        assertEquals(1, snap["bandSoak"])
+        assertEquals(1, snap["advisoryServedCount"])
+        assertEquals(1, snap["bandAdvisoryCount"])
+        assertTrue(host.describe(r).contains("主阶"))
+    }
+
+    @Test
+    fun rejectedAndNonfiniteCounters() {
+        val nan = host.evaluate(StepInput(Double.NaN))
+        val high = host.evaluate(StepInput(2001.0))
+        val snap = host.snapshot.snapshot()
+        assertEquals(2, snap["rejectedCount"])
+        assertEquals(1, snap["nanGuardCount"])
+        assertEquals(StepCode.ERR_NAN.code, nan.code)
+        assertEquals(StepCode.ERR_TOO_HIGH.code, high.code)
+        assertTrue(host.describe(nan).contains("拒入"))
+        assertEquals(StepBounds.FALLBACK_NAME, host.advisory(nan))
+        assertEquals(StepBounds.FALLBACK_NAME, host.bandAdvisory(nan))
+    }
+
+    @Test
+    fun dominantBandAndEmptyFallbacks() {
+        val results = host.batchEvaluate(
+            listOf(StepInput(600.0), StepInput(300.0), StepInput(100.0), StepInput(600.0))
+        )
+        assertEquals(AnnealBand.SOAK, host.dominantBand(results))
+        assertEquals(StepStage.MELT, host.dominantStage(results))
+        val empty = host.batchEvaluate(emptyList())
+        assertEquals(StepStage.BATCH, host.dominantStage(empty))
+        assertEquals(AnnealBand.READY, host.dominantBand(empty))
+        assertEquals(4, results.size)
+    }
 }

@@ -1,5 +1,8 @@
 package io.legado.app.core.host.aditstep
 
+import kotlin.math.max
+import kotlin.math.min
+
 /**
  * 分阶聚合宿主：统计各阶条数、抵界数、无效数、深度极值与两类比例。
  * 口径取舍：无效条目只计入 invalidCount，不摊进任何一阶，避免残误把露天阶计数撑大。
@@ -45,8 +48,8 @@ class AditstepStats {
             validCount += 1
             depthSum += result.depth
             // 极值首条直接赋值，之后逐段比较；避免用 0 初始化把负深度误判成极小值
-            minDepth = if (validCount == 1) result.depth else minOf(minDepth, result.depth)
-            maxDepth = if (validCount == 1) result.depth else maxOf(maxDepth, result.depth)
+            minDepth = if (validCount == 1) result.depth else min(minDepth, result.depth)
+            maxDepth = if (validCount == 1) result.depth else max(maxDepth, result.depth)
         }
 
         // 均值以有效条目数为分母；分母为零返回 0.0，禁止除零
@@ -78,6 +81,7 @@ class AditstepStats {
 
     /**
      * 单条便捷汇总：注记页只落一段时直接取统计对象。
+     * 为什么不另写单条口径：逐条委托 summarize，单条计数与批量口径保持一致，避免两套算法漂移。
      */
     fun summarizeOne(result: StepResult): StepStats {
         return summarize(listOf(result))
@@ -85,6 +89,7 @@ class AditstepStats {
 
     /**
      * 空清单兜底：与 summarize(emptyList()) 等价，显式表达"无段可分阶"。
+     * 为什么单列工厂：注记层空态可直接取零值对象，不必先拼一个空列表再走汇总。
      */
     fun empty(): StepStats {
         return summarize(emptyList())
@@ -107,6 +112,7 @@ class AditstepStats {
 
     /**
      * 分布一行摘要：各阶条数按阶序拼成"露天 x、浅井 y"写法，供注记列表展示。
+     * 为什么固定按阶序拼接：列示顺序与阶表一致，阅读时深浅次序不乱。
      */
     fun distributionText(stats: StepStats): String {
         return "露天 ${stats.openPitCount}、浅井 ${stats.shallowCount}、斜巷 ${stats.inclinedCount}、竖井 ${stats.verticalCount}、深井 ${stats.deepCount}"
@@ -132,13 +138,17 @@ class AditstepStats {
 
     /**
      * 深度档位：按平均深度归入浅、中、深三档写法，阈值与五阶边界保持一致。
+     * 为什么复用五阶阈值：档位只作展示分级，另立一套分界会与落阶口径漂移。
      * 无有效条目时返回"深度不明"。
      */
     fun depthBand(stats: StepStats): String {
         if (validCount(stats) <= 0) return "深度不明"
+        // 档位界复用五阶枚举上界：浅部到露天阶上界，中部到斜巷阶上界，避免另立字面量漂移。
+        val shallowBound = MineStep.OPEN_PIT.upperBound
+        val middleBound = MineStep.INCLINED_ADIT.upperBound
         return when {
-            stats.averageDepth <= 10.0 -> "浅部"
-            stats.averageDepth <= 100.0 -> "中部"
+            stats.averageDepth <= shallowBound -> "浅部"
+            stats.averageDepth <= middleBound -> "中部"
             else -> "深部"
         }
     }

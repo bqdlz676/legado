@@ -47,7 +47,7 @@ class BubblePlacerTest {
     @Test
     fun `上方放得下时气泡在原字上方，箭头对准字心`() {
         val placement = place(anchorAt(centerX = 500f, topY = 300f, bottomY = 360f), 300f, 200f)
-        assertTrue(placement.above)
+        assertEquals(true, placement.above)
         assertEquals(90f, placement.y, 0.01f)
         assertEquals(350f, placement.x, 0.01f)
         assertEquals(500f, placement.arrowX, 0.01f)

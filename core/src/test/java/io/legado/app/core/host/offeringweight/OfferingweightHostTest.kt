@@ -121,6 +121,27 @@ class OfferingweightHostTest {
         assertFalse(h.report.all.first().valid)
     }
 
+    // 边界值：龛位 0、祭品 0 恰为合法下沿，判定式 `alcoveCount < 0`/`offer < 0`（Host:187,191）均不命中；
+    // 手算：两段最大值皆 0，归一回 0、总分为 0，条目仍判 VALID。
+    @Test
+    fun `龛位与祭品恰为零仍判合法`() {
+        val h = host()
+        rank(h, listOf(WeightEntry("Z", 0, 0.0)))
+        val row = h.report.all.first()
+        assertTrue(row.valid)
+        assertEquals(InvalidReason.VALID, row.invalidReason)
+    }
+
+    // 边界值：祭品为正无穷，判定式 `offer.isInfinite()`（Host:190）先于大小比较，归 INF_OFFERING 非法。
+    @Test
+    fun `无穷祭品量归 INF 非法`() {
+        val h = host()
+        rank(h, listOf(WeightEntry("I", 3, Double.POSITIVE_INFINITY)))
+        val row = h.report.all.first()
+        assertFalse(row.valid)
+        assertEquals(InvalidReason.INF_OFFERING, row.invalidReason)
+    }
+
     @Test
     fun `invalid entries trail behind valid ones`() {
         val h = host()
@@ -223,8 +244,8 @@ class OfferingweightHostTest {
         rank(h, sample())
         val row = h.report.all.first { it.id == "A" }
         val map = h.breakdown(row)
-        assertEquals(0.6, map["alcoveContribution"], 1e-9)
-        assertEquals(0.16, map["offeringContribution"], 1e-9)
+        assertEquals(0.6, map["alcoveContribution"] ?: 0.0, 1e-9)
+        assertEquals(0.16, map["offeringContribution"] ?: 0.0, 1e-9)
         assertTrue((map["alcoveShare"] ?: 0.0) > 0.0)
     }
 
@@ -239,5 +260,20 @@ class OfferingweightHostTest {
     fun `scheme weights sum to one`() {
         assertEquals(1.0, WeightScheme.TEMPLE_FIRST.weightSum, 1e-9)
         assertEquals(1.0, WeightScheme.OFFERING_FIRST.weightSum, 1e-9)
+    }
+
+    @Test
+    fun `rowOf returns known row and zero sentinel for unknown`() {
+        val h = host()
+        rank(h, sample())
+        val known = h.rowOf("A")
+        assertEquals("A", known.id)
+        assertTrue(known.valid)
+        assertEquals(1, known.rank)
+        val sentinel = h.rowOf("Ghost")
+        assertEquals("Ghost", sentinel.id)
+        assertFalse(sentinel.valid)
+        assertEquals(0, sentinel.rank)
+        assertEquals(0.0, sentinel.total, 1e-9)
     }
 }

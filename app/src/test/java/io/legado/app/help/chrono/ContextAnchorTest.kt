@@ -2,7 +2,6 @@ package io.legado.app.help.chrono
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -37,9 +36,8 @@ class ContextAnchorTest {
         assertTrue(hit.isDefault)
         assertTrue(hit.aliases.contains("晋国"))
 
-        val modern = cands.firstOrNull { it.id == "P057" }
-        assertNotNull("现代晋城应进今址参考层候选", modern)
-        assertFalse(modern!!.isDefault)
+        val modern = requireNotNull(cands.firstOrNull { it.id == "P057" }) { "现代晋城应进今址参考层候选" }
+        assertFalse(modern.isDefault)
         assertEquals(ContextAnchor.Confidence.LOW, modern.confidence)
     }
 
@@ -70,7 +68,7 @@ class ContextAnchorTest {
     fun `resolve without anchor year returns all candidates with no default`() {
         val cands = ContextAnchor.resolve("晋", null)
         assertTrue(cands.size > 1)
-        assertTrue(cands.all { !it.isDefault })
+        assertEquals(0, cands.count { it.isDefault })
     }
 
     @Test
@@ -78,14 +76,14 @@ class ContextAnchorTest {
         // 2000 年：种子里只有现代晋城在区间内，且为 low → 不设默认命中
         val cands = ContextAnchor.resolve("晋", 2000)
         assertTrue(cands.isNotEmpty())
-        assertTrue(cands.all { !it.isDefault })
+        assertEquals(0, cands.count { it.isDefault })
         assertTrue(cands.any { it.confidence == ContextAnchor.Confidence.LOW })
     }
 
     @Test
     fun `blank name resolves to empty`() {
-        assertTrue(ContextAnchor.resolve("", -700).isEmpty())
-        assertTrue(ContextAnchor.resolve("   ", null).isEmpty())
+        assertEquals(emptyList<ContextAnchor.Candidate>(), ContextAnchor.resolve("", -700))
+        assertEquals(emptyList<ContextAnchor.Candidate>(), ContextAnchor.resolve("   ", null))
     }
 
     @Test
@@ -100,9 +98,8 @@ class ContextAnchorTest {
             )
         }
         val cands = ContextAnchor.resolve("孔子", -500)
-        val person = cands.firstOrNull { it.type == ContextAnchor.Type.PERSON }
-        assertNotNull(person)
-        assertTrue(person!!.isDefault)
+        val person = requireNotNull(cands.firstOrNull { it.type == ContextAnchor.Type.PERSON })
+        assertTrue(person.isDefault)
         assertEquals(-551, person.start)
         assertEquals(-479, person.end)
     }
@@ -130,9 +127,8 @@ class ContextAnchorTest {
         assertEquals("P003", hit.id)
         assertFalse(hit.refLayer)
 
-        val modern = result.firstOrNull { it.id == "P057" }
-        assertNotNull(modern)
-        assertTrue(modern!!.refLayer)
+        val modern = requireNotNull(result.firstOrNull { it.id == "P057" })
+        assertTrue(modern.refLayer)
         assertFalse(modern.isDefault)
         assertEquals("low", modern.confidence.wire)
     }
@@ -160,7 +156,7 @@ class ContextAnchorTest {
         ContextAnchor.setYearRange(-722..-453, "鲁")
         assertEquals(-722, ContextAnchor.getRange()?.first)
         assertEquals(-453, ContextAnchor.getRange()?.last)
-        assertNotNull(ContextAnchor.getDynasty())
+        requireNotNull(ContextAnchor.getDynasty())
 
         ContextAnchor.reset()
         assertFalse(ContextAnchor.hasAnchor())
@@ -170,9 +166,8 @@ class ContextAnchorTest {
     @Test
     fun `eraLabel composes dynasty ganzhi and year for fixed anchor`() {
         ContextAnchor.setYear(-722)
-        val label = ContextAnchor.eraLabel()
-        assertNotNull(label)
-        assertTrue(label!!.contains("春秋"))
+        val label = requireNotNull(ContextAnchor.eraLabel())
+        assertTrue(label.contains("春秋"))
         assertTrue(label.contains("己未"))
         assertTrue(label.contains("公元前722"))
     }
@@ -180,9 +175,8 @@ class ContextAnchorTest {
     @Test
     fun `eraLabel gives range text for weak range anchor and null without anchor`() {
         ContextAnchor.setYearRange(-722..-453)
-        val label = ContextAnchor.eraLabel()
-        assertNotNull(label)
-        assertTrue(label!!.contains("春秋"))
+        val label = requireNotNull(ContextAnchor.eraLabel())
+        assertTrue(label.contains("春秋"))
         assertTrue(label.contains("公元前722"))
 
         ContextAnchor.reset()

@@ -221,4 +221,55 @@ class HandlebreakblankHostTest {
         assertEquals(BlankBound.DEFAULT_HEIGHT, r.outHeight, 0.0)
         assertEquals(BlankBound.DEFAULT_STRIP, r.outStripWidth, 0.0)
     }
+
+    // 摘要文案：类别标签 + 回退字段数，给具体值
+    @Test
+    fun `摘要文案带类别与回退字段数`() {
+        val r = host.resolve(BlankInput(0.0, 0.0, 0.0))
+        assertEquals("空篓身：回退 3 处字段", host.describe(r))
+    }
+
+    // 复检判定：正常样本与兜底成功条目都不放复检；以二次校验留痕标记为准
+    @Test
+    fun `复检判定正常与兜底成功都放行`() {
+        val ok = host.resolve(BlankInput(300.0, 400.0, 5.0))
+        val fallback = host.resolve(BlankInput(0.0, 0.0, 0.0))
+        assertFalse(host.needsRecheck(ok))
+        assertFalse(host.needsRecheck(fallback))
+    }
+
+    // 标准样篓：取默认档三件套
+    @Test
+    fun `标准样篓为默认档`() {
+        val s = host.sampleInput()
+        assertEquals(BlankBound.DEFAULT_DIAMETER, s.diameter, 0.0)
+        assertEquals(BlankBound.DEFAULT_HEIGHT, s.height, 0.0)
+        assertEquals(BlankBound.DEFAULT_STRIP, s.stripWidth, 0.0)
+    }
+
+    // 对账 · 回退字段数：分项兜底改一处，整组兜底改三处。
+    @Test
+    fun `revised field count per fallback kind`() {
+        val zeroStrip = host.resolve(BlankInput(280.0, 360.0, 0.0))
+        val emptyBody = host.resolve(BlankInput(0.0, 0.0, 0.0))
+        assertEquals(1, zeroStrip.revisedFields)
+        assertEquals(3, emptyBody.revisedFields)
+    }
+
+    // 对账 · 平均改动字段数与退化标签清单。
+    @Test
+    fun `stats average revised fields and fallback labels`() {
+        val results = host.resolveAll(
+            listOf(
+                BlankInput(300.0, 400.0, 5.0),
+                BlankInput(0.0, 0.0, 0.0),
+                BlankInput(280.0, 360.0, 0.0)
+            )
+        )
+        val stats = host.summarize(results)
+        assertEquals(4, stats.revisedFieldTotal)
+        assertEquals(2, stats.fallbackCount)
+        assertEquals(2.0, stats.avgRevisedPerFallback, 1e-9)
+        assertEquals(2, stats.fallbackLabels.size)
+    }
 }

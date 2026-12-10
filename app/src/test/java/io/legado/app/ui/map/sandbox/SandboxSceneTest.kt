@@ -87,7 +87,7 @@ class SandboxSceneTest {
     fun `占领城池光柱转朱砂且粒子下落`() {
         val city = CityNode("xiyang", "夕阳", 34.0, 110.0, CityTier.CAPITAL, occupied = true)
         assertEquals(SandboxTokens.textAccent, city.pillarColor())
-        assertTrue(city.particlesFall())
+        assertEquals(true, city.particlesFall())
     }
 
     @Test
@@ -192,7 +192,7 @@ class SandboxSceneTest {
     fun `双指平移期间锁定旋转`() {
         val rig = CameraRig(LatLng(35.6, 112.0))
         rig.panBy(10.0, 5.0)
-        assertTrue(rig.rotationLocked)
+        assertEquals(true, rig.rotationLocked)
         val before = rig.yawDeg
         rig.rotateBy(30.0, 10.0)
         assertEquals(before, rig.yawDeg, 1e-9)
@@ -235,7 +235,7 @@ class SandboxSceneTest {
         val interaction = SandboxInteraction()
         interaction.selectPiece("baiqi")
         interaction.enterTheater()
-        assertTrue(interaction.theaterMode)
+        assertEquals(true, interaction.theaterMode)
         interaction.selectPiece("wanghe")
         assertFalse(interaction.selectedPieceId == "wanghe")
         interaction.exitTheater()

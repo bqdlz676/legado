@@ -1,7 +1,6 @@
 package io.legado.app.core.search
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -61,17 +60,17 @@ class BookSearchSchedulerTest {
     @Test
     fun `总章数为 0 返回 InsufficientData`() {
         val v = BookSearchScheduler.plan(req(total = 0))
-        assertTrue(v is SearchScheduleVerdict.InsufficientData)
+        assertEquals(true, v is SearchScheduleVerdict.InsufficientData)
         assertTrue((v as SearchScheduleVerdict.InsufficientData).reason.isNotBlank())
     }
 
     @Test
     fun `单章书首轮排出唯一章并落完成态`() {
         val v = BookSearchScheduler.plan(req(total = 1, current = 0, cursor = 0, batch = 5))
-        assertTrue(v is SearchScheduleVerdict.Completed)
+        assertEquals(true, v is SearchScheduleVerdict.Completed)
         val o = outcome(v)
         assertEquals(listOf(0), o.batches.flatMap { it.chapters })
-        assertTrue(o.completedAll)
+        assertEquals(true, o.completedAll)
         assertEquals(0, o.remainingBatches)
         assertNull(o.breakpoint)
     }
@@ -79,29 +78,29 @@ class BookSearchSchedulerTest {
     @Test
     fun `续搜游标越界 返回 Rejected`() {
         val v = BookSearchScheduler.plan(req(cursor = 10, savedFingerprint = "fp-a"))
-        assertTrue(v is SearchScheduleVerdict.Rejected)
+        assertEquals(true, v is SearchScheduleVerdict.Rejected)
         assertTrue((v as SearchScheduleVerdict.Rejected).reason.isNotBlank())
     }
 
     @Test
     fun `每批章数为 0 返回 InsufficientData`() {
         val v = BookSearchScheduler.plan(req(batch = 0))
-        assertTrue(v is SearchScheduleVerdict.InsufficientData)
+        assertEquals(true, v is SearchScheduleVerdict.InsufficientData)
     }
 
     @Test
     fun `批次大于总章数夹持到总章并留痕`() {
         val v = BookSearchScheduler.plan(req(total = 10, current = 0, cursor = 0, batch = 100))
-        assertTrue(v is SearchScheduleVerdict.Completed)
+        assertEquals(true, v is SearchScheduleVerdict.Completed)
         val o = outcome(v)
-        assertTrue(o.batchClamped)
+        assertEquals(true, o.batchClamped)
         assertEquals(10, o.batches.flatMap { it.chapters }.size)
     }
 
     @Test
     fun `命中上限为 0 返回 InsufficientData`() {
         val v = BookSearchScheduler.plan(req(hitLimit = 0))
-        assertTrue(v is SearchScheduleVerdict.InsufficientData)
+        assertEquals(true, v is SearchScheduleVerdict.InsufficientData)
     }
 
     @Test
@@ -134,38 +133,38 @@ class BookSearchSchedulerTest {
         assertEquals(listOf(8, 9), o.batches[0].chapters)
         assertEquals(BatchPriority.WRAP, o.batches[1].priority)
         assertEquals(listOf(0, 1), o.batches[1].chapters)
-        assertTrue(o.wrapped)
+        assertEquals(true, o.wrapped)
     }
 
     @Test
     fun `全新起搜序列覆盖全部章不漏章`() {
         val v = BookSearchScheduler.plan(req(batch = 10))
         val o = outcome(v)
-        assertTrue(o.completedAll)
+        assertEquals(true, o.completedAll)
         assertEquals(listOf(2, 3, 4, 5, 6, 7, 8, 9, 0, 1), o.batches.flatMap { it.chapters })
     }
 
     @Test
     fun `首屏阈值未达成 不上屏部分结果`() {
         val o = outcome(BookSearchScheduler.plan(req(hits = 0, threshold = 8)))
-        assertFalse(o.thresholdMet)
-        assertFalse(o.showPartialNow)
+        assertEquals(false, o.thresholdMet)
+        assertEquals(false, o.showPartialNow)
     }
 
     @Test
     fun `命中达阈值 阈值达成且先出部分结果`() {
         val o = outcome(BookSearchScheduler.plan(req(hits = 8, threshold = 8)))
-        assertTrue(o.thresholdMet)
-        assertTrue(o.showPartialNow)
+        assertEquals(true, o.thresholdMet)
+        assertEquals(true, o.showPartialNow)
     }
 
     @Test
     fun `命中达上限 标已收敛未全量`() {
         val v = BookSearchScheduler.plan(req(hits = 50, hitLimit = 50))
         val o = outcome(v)
-        assertTrue(o.converged)
-        assertFalse(o.completedAll)
-        assertTrue(o.batches.isEmpty())
+        assertEquals(true, o.converged)
+        assertEquals(false, o.completedAll)
+        assertEquals(0, o.batches.size)
         assertEquals(0, o.batchCount)
     }
 
@@ -174,12 +173,12 @@ class BookSearchSchedulerTest {
         val v = BookSearchScheduler.plan(
             req(signal = InterruptionSignal.USER_LEFT, allowBackground = false, hits = 3),
         )
-        assertTrue(v is SearchScheduleVerdict.InterruptedResumable)
+        assertEquals(true, v is SearchScheduleVerdict.InterruptedResumable)
         val interrupted = v as SearchScheduleVerdict.InterruptedResumable
         assertEquals(2, interrupted.breakpoint.nextChapter)
         assertEquals(3, interrupted.breakpoint.collectedHits)
         assertEquals("fp-a", interrupted.breakpoint.queryFingerprint)
-        assertTrue(interrupted.outcome.showPartialNow)
+        assertEquals(true, interrupted.outcome.showPartialNow)
     }
 
     @Test
@@ -196,7 +195,7 @@ class BookSearchSchedulerTest {
         val v = BookSearchScheduler.plan(
             req(signal = InterruptionSignal.USER_LEFT, allowBackground = false, fingerprint = ""),
         )
-        assertTrue(v is SearchScheduleVerdict.Rejected)
+        assertEquals(true, v is SearchScheduleVerdict.Rejected)
     }
 
     @Test
@@ -205,10 +204,11 @@ class BookSearchSchedulerTest {
             req(cursor = 7, savedFingerprint = "old", fingerprint = "new", hits = 5),
         )
         val o = outcome(v)
-        assertTrue(o.oldCursorInvalidated)
+        assertEquals(true, o.oldCursorInvalidated)
         assertEquals(2, o.nextCursor)
-        assertEquals("new", o.breakpoint!!.queryFingerprint)
-        assertEquals(0, o.breakpoint!!.collectedHits)
+        val bp = requireNotNull(o.breakpoint) { "断点" }
+        assertEquals("new", bp.queryFingerprint)
+        assertEquals(0, bp.collectedHits)
     }
 
     @Test
@@ -217,9 +217,10 @@ class BookSearchSchedulerTest {
             req(signal = InterruptionSignal.QUERY_CHANGED, cursor = 7, hits = 5),
         )
         val o = outcome(v)
-        assertTrue(o.oldCursorInvalidated)
+        assertEquals(true, o.oldCursorInvalidated)
         assertEquals(2, o.nextCursor)
-        assertEquals(0, o.breakpoint!!.collectedHits)
+        val bp = requireNotNull(o.breakpoint) { "断点" }
+        assertEquals(0, bp.collectedHits)
     }
 
     @Test
@@ -228,29 +229,30 @@ class BookSearchSchedulerTest {
             req(total = 30, batch = 20, signal = InterruptionSignal.MEMORY_LOW),
         )
         val o = outcome(v)
-        assertTrue(o.batchSizeHalved)
+        assertEquals(true, o.batchSizeHalved)
         assertEquals(10, o.batches.first().chapters.size)
     }
 
     @Test
     fun `连续中断十次 熔断 Rejected`() {
         val v = BookSearchScheduler.plan(req(streak = 10))
-        assertTrue(v is SearchScheduleVerdict.Rejected)
+        assertEquals(true, v is SearchScheduleVerdict.Rejected)
     }
 
     @Test
     fun `续搜游标推进到下一章`() {
         val o = outcome(BookSearchScheduler.plan(req(batch = 3)))
         assertEquals(5, o.nextCursor)
-        assertEquals(5, o.breakpoint!!.nextChapter)
+        val bp = requireNotNull(o.breakpoint) { "断点" }
+        assertEquals(5, bp.nextChapter)
     }
 
     @Test
     fun `全量完成态 剩余批次为零且断点清空`() {
         val v = BookSearchScheduler.plan(req(origin = 2, resumedWrapped = true, cursor = 2))
-        assertTrue(v is SearchScheduleVerdict.Completed)
+        assertEquals(true, v is SearchScheduleVerdict.Completed)
         val o = outcome(v)
-        assertTrue(o.completedAll)
+        assertEquals(true, o.completedAll)
         assertEquals(0, o.remainingBatches)
         assertNull(o.breakpoint)
     }
@@ -258,7 +260,7 @@ class BookSearchSchedulerTest {
     @Test
     fun `负命中条数 返回 Rejected`() {
         val v = BookSearchScheduler.plan(req(hits = -1))
-        assertTrue(v is SearchScheduleVerdict.Rejected)
+        assertEquals(true, v is SearchScheduleVerdict.Rejected)
     }
 
     @Test

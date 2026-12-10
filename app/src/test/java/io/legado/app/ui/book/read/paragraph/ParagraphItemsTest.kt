@@ -5,6 +5,10 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * 段落条目构建单测（纯 JVM）：跨页段落保持单条稳定身份、图文混排拆分、HTML 源序与
+ * 不连续页坐标映射、尾部图片取章末进度、空段跳过与标题独立、UTF-16 偏移、重排保锚点。
+ */
 class ParagraphItemsTest {
     @Test
     fun paragraphSpanningPagesRemainsOneItemWithStableId() {
@@ -105,7 +109,7 @@ class ParagraphItemsTest {
         }.build(11)
 
         assertEquals(2, items.size)
-        assertTrue(items[0].isTitle)
+        assertEquals(true, items[0].isTitle)
         assertFalse(items[1].isTitle)
         assertEquals("body:1:text:0", items[1].id)
     }

@@ -152,4 +152,22 @@ class ReadingtricliniumHostTest {
         val emptySnap = ReadingtricliniumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：成对合规输入各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted pair`() {
+        val h = ReadingtricliniumHost()
+        h.dispatch(ReadingtricliniumEvent.SetCouches(5))
+        h.dispatch(ReadingtricliniumEvent.SetLamp(900))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设中位榻数 5、灯距未设取 0，氛围 = 5/9×0.45 + 0/1600×0.55 = 0.25；灯距未设前不判昏暗。
+    @Test
+    fun `couches only blends zero lamp part`() {
+        val h = ReadingtricliniumHost()
+        h.dispatch(ReadingtricliniumEvent.SetCouches(5))
+        assertEquals(0.25f, h.state.conviviality, 1e-6f)
+        assertFalse(h.state.dim)
+    }
 }

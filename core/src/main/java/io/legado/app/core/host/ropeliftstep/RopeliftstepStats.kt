@@ -1,5 +1,8 @@
 package io.legado.app.core.host.ropeliftstep
 
+import kotlin.math.max
+import kotlin.math.min
+
 /**
  * 分阶聚合宿主：统计各阶条数、抵界数、无效数、吊重极值与两类比例。
  * 口径取舍：无效条目只计入 invalidCount，不摊进任何一阶，避免残误把下桶阶计数撑大。
@@ -45,8 +48,8 @@ class RopeliftstepStats {
             validCount += 1
             loadSum += result.loadKg
             // 极值首条直接赋值，之后逐段比较；避免用 0 初始化把合法小值误判成极小值
-            minLoad = if (validCount == 1) result.loadKg else minOf(minLoad, result.loadKg)
-            maxLoad = if (validCount == 1) result.loadKg else maxOf(maxLoad, result.loadKg)
+            minLoad = if (validCount == 1) result.loadKg else min(minLoad, result.loadKg)
+            maxLoad = if (validCount == 1) result.loadKg else max(maxLoad, result.loadKg)
         }
 
         // 均值以有效条目数为分母；分母为零返回 0.0，禁止除零

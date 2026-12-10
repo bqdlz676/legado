@@ -57,7 +57,8 @@ class GesturepinchHost {
     /** 是否完成过至少一次成功测量。 */
     private var measuredOnce: Boolean = false
 
-    /** 事件入口。 */
+    /** 事件入口：先累计事件总数，再按封闭集合分发到测量 / 配置 / 复位。
+     * 为什么单设入口：壳层只发事件不直改内部距离与上下限，保证测量与配置共用同一计数口径。 */
     fun dispatch(event: PinchEvent): PinchState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -69,12 +70,14 @@ class GesturepinchHost {
 
     /** 一次前后距离测量：算原始倍率并夹紧上下限。 */
     fun measure(prevDistance: Float, currentDistance: Float): PinchState {
-        if (prevDistance < 0.0F || currentDistance < 0.0F) {
+        if (!prevDistance.isFinite() || !currentDistance.isFinite() ||
+            prevDistance < 0.0F || currentDistance < 0.0F
+        ) {
             stats = stats.copy(invalidCount = stats.invalidCount + 1)
             lastMark = PinchMark.INVALID
-            lastHint = "negative-distance"
+            lastHint = "invalid-distance"
             stage = PinchStage.Failed
-            reason = "distance is negative"
+            reason = "distance is non-finite or negative"
             return state
         }
         if (prevDistance == 0.0F && currentDistance > 0.0F) {
@@ -116,7 +119,9 @@ class GesturepinchHost {
 
     /** 配置倍率上下限；下限非正或下限大于上限落非法态。 */
     fun configure(minScale: Float, maxScale: Float): PinchState {
-        if (minScale <= 0.0F || maxScale < minScale) {
+        if (!minScale.isFinite() || !maxScale.isFinite() ||
+            minScale <= 0.0F || maxScale < minScale
+        ) {
             stats = stats.copy(invalidCount = stats.invalidCount + 1)
             lastMark = PinchMark.INVALID
             lastHint = "invalid-scale-range"

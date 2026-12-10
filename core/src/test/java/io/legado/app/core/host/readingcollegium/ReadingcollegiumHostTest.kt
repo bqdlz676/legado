@@ -165,4 +165,22 @@ class ReadingcollegiumHostTest {
         val emptySnap = ReadingcollegiumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingcollegiumHost()
+        h.dispatch(ReadingcollegiumEvent.SetSeats(6))
+        h.dispatch(ReadingcollegiumEvent.SetVolumes(30))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设座圈、册数未设取 0，热度 = 12/12×0.5 + 0 = 0.5，不判喧闹。
+    @Test
+    fun `seats only blends zero volume part`() {
+        val h = ReadingcollegiumHost()
+        h.dispatch(ReadingcollegiumEvent.SetSeats(12))
+        assertEquals(0.5f, h.state.liveliness, 1e-4f)
+        assertFalse(h.state.noisy)
+    }
 }

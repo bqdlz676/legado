@@ -133,4 +133,46 @@ class PanBlankHostTest {
         assertTrue(stats.minSafeRod >= PAN_MIN_ROD)
         assertTrue(stats.maxSafeRod <= PAN_MAX_ROD)
     }
+
+    // 16. 场景描述、逐字段注与返工建议口径一致。
+    @Test
+    fun describeFieldReportAndAdvice() {
+        val desc = host.describe(PanBlankCase.EMPTY_ROD)
+        assertEquals("空戥杆", desc.title)
+        assertEquals("缺注", desc.dirtyKind)
+        assertEquals("未登记场景", host.describe("ghost").title)
+
+        val m = host.resolve(PanBlankCase.NEG_ROD, -12.0, 0.0, PAN_DEFAULT_LOAD)
+        val notes = host.fieldReport(m)
+        assertEquals(listOf("杆长", "皮重", "称量"), notes.map { it.field })
+        val advice = host.recoverAdvice(m)
+        assertTrue(advice.any { it.contains("复核量具") })
+    }
+
+    // 17. 归一器直调、场景登记与统计辅助函数口径一致。
+    @Test
+    fun normalizersCanonicalAndStatsHelpers() {
+        assertEquals(PAN_DEFAULT_ROD, host.normalizeRod(Double.NaN), 1e-9)
+        assertEquals(PAN_MIN_ROD, host.normalizeRod(-12.0), 1e-9)
+        assertEquals(PAN_MAX_ROD, host.normalizeRod(99999.0), 1e-9)
+        assertEquals(20.0, host.normalizeRod(20.0), 1e-9)
+        assertEquals(0.0, host.normalizeTare(-1.0), 1e-9)
+        assertEquals(PAN_MAX_LOAD, host.normalizeTare(5000.0), 1e-9)
+        assertEquals(PAN_DEFAULT_LOAD, host.normalizeLoad(0.0), 1e-9)
+        assertEquals(PAN_MAX_LOAD, host.normalizeLoad(5000.0), 1e-9)
+
+        assertTrue(host.isCanonical(PanBlankCase.EMPTY_ROD))
+        assertTrue(!host.isCanonical("ghost"))
+        assertEquals(6, host.canonicalCases().size)
+
+        val stats = PanBlankStats()
+        assertEquals("补默认值", stats.kindName(PanFallback.DEFAULT))
+        assertEquals("未归类", stats.kindName("ghost"))
+        val models = host.resolveAll()
+        assertEquals(6, stats.coveredScenarios(models).size)
+        assertTrue(stats.missingScenarios(models).isEmpty())
+        val summary = stats.summarize(models)
+        assertEquals(2, summary.clampLow)
+        assertEquals(2, summary.clampHigh)
+    }
 }

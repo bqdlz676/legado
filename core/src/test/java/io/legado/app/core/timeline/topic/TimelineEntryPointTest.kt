@@ -82,9 +82,9 @@ class TimelineEntryPointTest {
     fun `门面装配 三件句柄可取转发查询`() {
         // 红点：门面未持有三件引用（死链路），或转发丢条目，断言红。
         val point = load()
-        assertTrue("窗口句柄可取", point.window().entryCount() == 4)
-        assertTrue("行迹句柄可取", point.routeLine().segments.size == 2)
-        assertTrue("人物句柄可取", point.presence().bookKeys.size == 1)
+        assertEquals("窗口句柄可取", 4, point.window().entryCount())
+        assertEquals("行迹句柄可取", 2, point.routeLine().segments.size)
+        assertEquals("人物句柄可取", 1, point.presence().bookKeys.size)
         assertEquals("刘备首末回 1", 1, point.presenceOf("刘备", "三国演义")?.firstChapter)
         assertEquals("第 1 回人物清单", listOf("刘备"), point.personsIn("罗贯中·三国演义", 1))
     }

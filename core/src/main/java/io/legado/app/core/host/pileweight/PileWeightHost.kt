@@ -25,7 +25,7 @@ class PileWeightHost {
         if (config.topK < 0) {
             return emptyResult(ERR_INVALID_K)
         }
-        if (samples.any { it.yield.isNaN() || it.density.isNaN() }) {
+        if (samples.any { !it.yield.isFinite() || !it.density.isFinite() }) {
             return emptyResult(ERR_NAN)
         }
 

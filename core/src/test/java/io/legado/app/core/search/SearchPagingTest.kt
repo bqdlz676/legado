@@ -1,8 +1,6 @@
 package io.legado.app.core.search
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** [SearchPaging] 去重 / 分页 / 双路归并单测（纯 JVM，只用 org.junit，不引平台 / ui 类型）。 */
@@ -42,16 +40,16 @@ class SearchPagingTest {
         val hits = (0 until 8).map { hit("d$it", 0, it, 8 - it, "s$it") }
         val p1 = page(hits, 0, 3)
         assertEquals(listOf("d0", "d1", "d2"), p1.items.map { it.docId })
-        assertTrue(p1.hasMore)
+        assertEquals(true, p1.hasMore)
         assertEquals(8, p1.totalAfterDedup)
 
         val p2 = page(hits, p1.cursor + p1.items.size, 3)
         assertEquals(listOf("d3", "d4", "d5"), p2.items.map { it.docId })
-        assertTrue(p2.hasMore)
+        assertEquals(true, p2.hasMore)
 
         val p3 = page(hits, p2.cursor + p2.items.size, 3)
         assertEquals(listOf("d6", "d7"), p3.items.map { it.docId })
-        assertFalse(p3.hasMore)
+        assertEquals(false, p3.hasMore)
 
         val concat = p1.items + p2.items + p3.items
         assertEquals(dedup(hits), concat)
@@ -62,14 +60,14 @@ class SearchPagingTest {
         val hits = listOf(hit("d1", 0, 0, 5), hit("d2", 0, 1, 4))
 
         val over = page(hits, 99, 5)
-        assertTrue(over.items.isEmpty())
-        assertFalse(over.hasMore)
+        assertEquals(0, over.items.size)
+        assertEquals(false, over.hasMore)
         assertEquals(2, over.totalAfterDedup)
         assertEquals(2, over.cursor)
 
         val neg = page(hits, -7, 5)
         assertEquals(listOf("d1", "d2"), neg.items.map { it.docId })
-        assertFalse(neg.hasMore) // 非法游标强制 false，不承诺后续页
+        assertEquals(false, neg.hasMore) // 非法游标强制 false，不承诺后续页
         assertEquals(0, neg.cursor)
     }
 
@@ -80,12 +78,12 @@ class SearchPagingTest {
         val zero = page(hits, 0, 0)
         assertEquals(1, zero.items.size)
         assertEquals("d1", zero.items.single().docId)
-        assertTrue(zero.hasMore)
+        assertEquals(true, zero.hasMore)
 
         val negative = page(hits, 0, -4)
         assertEquals(1, negative.items.size)
         assertEquals("d1", negative.items.single().docId)
-        assertTrue(negative.hasMore)
+        assertEquals(true, negative.hasMore)
     }
 
     @Test
@@ -116,14 +114,14 @@ class SearchPagingTest {
 
     @Test
     fun `空输入各入口均为空态`() {
-        assertTrue(dedup(emptyList()).isEmpty())
+        assertEquals(0, dedup(emptyList()).size)
 
         val emptyPage = page(emptyList(), 0, 5)
-        assertTrue(emptyPage.items.isEmpty())
-        assertFalse(emptyPage.hasMore)
+        assertEquals(0, emptyPage.items.size)
+        assertEquals(false, emptyPage.hasMore)
         assertEquals(0, emptyPage.totalAfterDedup)
 
-        assertTrue(mergeSorted(emptyList(), emptyList()).isEmpty())
+        assertEquals(0, mergeSorted(emptyList(), emptyList()).size)
         assertEquals(
             listOf("x"),
             mergeSorted(listOf(hit("x", 0, 0, 1)), emptyList()).map { it.docId },

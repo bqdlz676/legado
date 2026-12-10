@@ -4,6 +4,7 @@ import io.legado.app.core.host.searchhistory.HistoryEntry
 import io.legado.app.core.host.searchhistory.HistoryEvent
 import io.legado.app.core.host.searchhistory.HistoryState
 import io.legado.app.core.host.searchhistory.SearchHistoryStatsRecorder
+import kotlin.math.max
 
 /**
  * 历史态显式四态：Ready / Degraded / Empty / Failed。
@@ -129,7 +130,7 @@ class SearchHistoryHost {
             } else {
                 merged[norm] = HistoryEntry(
                     norm,
-                    maxOf(old.usedAtMs, raw.usedAtMs),
+                    max(old.usedAtMs, raw.usedAtMs),
                     old.hits + raw.hits,
                 )
             }

@@ -76,8 +76,8 @@ class ItemsStoreTest {
         ))
         val diff = SettingDiff.between(old, new)
         assertEquals(listOf("b"), diff.added)
-        assertTrue(diff.removed.isEmpty())
-        assertTrue(diff.changed.isEmpty())
+        assertEquals(0, diff.removed.size)
+        assertEquals(0, diff.changed.size)
     }
 
     @Test
@@ -89,7 +89,7 @@ class ItemsStoreTest {
         val new = snapshot(1, 200, mapOf("a" to SettingValue.BoolValue(true)))
         val diff = SettingDiff.between(old, new)
         assertEquals(listOf("b"), diff.removed)
-        assertTrue(diff.added.isEmpty())
+        assertEquals(0, diff.added.size)
     }
 
     @Test
@@ -97,8 +97,8 @@ class ItemsStoreTest {
         val old = snapshot(1, 100, mapOf("a" to SettingValue.IntValue(1)))
         val new = snapshot(1, 200, mapOf("a" to SettingValue.IntValue(2)))
         val diff = SettingDiff.between(old, new)
-        assertTrue(diff.added.isEmpty())
-        assertTrue(diff.removed.isEmpty())
+        assertEquals(0, diff.added.size)
+        assertEquals(0, diff.removed.size)
         assertEquals(1, diff.changed.size)
         assertEquals("a", diff.changed.first().key)
     }
@@ -107,9 +107,9 @@ class ItemsStoreTest {
     fun `两快照一致时三类差异全空`() {
         val values = mapOf("a" to SettingValue.BoolValue(true))
         val diff = SettingDiff.between(snapshot(1, 100, values), snapshot(1, 200, values))
-        assertTrue(diff.added.isEmpty())
-        assertTrue(diff.removed.isEmpty())
-        assertTrue(diff.changed.isEmpty())
+        assertEquals(0, diff.added.size)
+        assertEquals(0, diff.removed.size)
+        assertEquals(0, diff.changed.size)
     }
 
     // ---- SettingMigrate ----
@@ -153,7 +153,7 @@ class ItemsStoreTest {
         val applied = SettingMigrate.apply(plan, old, nowMs = 200)
         assertEquals(2, applied.version)
         assertEquals(200, applied.timestampMs)
-        assertTrue(!applied.contains("theme.old"))
+        assertEquals(false, applied.contains("theme.old"))
         assertTrue(applied.contains("reader.lineSpacing"))
     }
 
@@ -166,12 +166,12 @@ class ItemsStoreTest {
 
     @Test
     fun `空关键词返空表`() {
-        assertTrue(SettingSearch.search(entries(), "").isEmpty())
+        assertEquals(0, SettingSearch.search(entries(), "").size)
     }
 
     @Test
     fun `纯空白关键词返空表`() {
-        assertTrue(SettingSearch.search(entries(), "   　 ").isEmpty())
+        assertEquals(0, SettingSearch.search(entries(), "   　 ").size)
     }
 
     @Test
@@ -192,7 +192,7 @@ class ItemsStoreTest {
 
     @Test
     fun `无命中返空表`() {
-        assertTrue(SettingSearch.search(entries(), "zzz").isEmpty())
+        assertEquals(0, SettingSearch.search(entries(), "zzz").size)
     }
 
     @Test

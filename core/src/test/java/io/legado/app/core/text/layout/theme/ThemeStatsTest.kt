@@ -22,8 +22,9 @@ class ThemeStatsTest {
 
         assertEquals(6, stats.steps.size)
         assertEquals(scale.all().map { it.fontSize }, stats.steps.map { it.fontSize })
-        assertEquals("次要", stats.lowest?.label)
-        assertEquals(2.4, stats.lowest!!.ratio, 1e-9)
+        val lowest = requireNotNull(stats.lowest) { "最低项应在场" }
+        assertEquals("次要", lowest.label)
+        assertEquals(2.4, lowest.ratio, 1e-9)
         assertEquals(0, stats.clampedCount)
     }
 

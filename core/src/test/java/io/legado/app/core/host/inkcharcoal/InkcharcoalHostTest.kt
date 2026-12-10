@@ -187,4 +187,23 @@ class InkcharcoalHostTest {
         val emptySnap = InkcharcoalStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names blackness field`() {
+        val h = InkcharcoalHost()
+        h.dispatch(InkcharcoalEvent.SetBlocks(8))
+        h.dispatch(InkcharcoalEvent.SetBlackness(Float.NaN))
+        assertTrue(h.reason!!.contains("墨黑度"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkcharcoalHost()
+        h.dispatch(InkcharcoalEvent.SetBlocks(8))
+        h.dispatch(InkcharcoalEvent.SetBlackness(Float.POSITIVE_INFINITY))
+        h.dispatch(InkcharcoalEvent.Reset)
+        assertEquals(InkcharcoalStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkcharcoalMark.PLAIN, h.lastMark)
+    }
 }

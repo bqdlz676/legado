@@ -11,9 +11,11 @@ import io.legado.app.core.link.InlineRefResolver.RefVerdict
 import io.legado.app.core.link.InlineRefResolver.RefForm.NOTE_MARK
 import io.legado.app.core.link.InlineRefResolver.RefForm.VOLUME_POINTER
 import io.legado.app.core.link.InlineRefResolver.RefVerdict.UnclosedBracket
+import io.legado.app.core.link.InlineRefResolver.UnresolvedReason
 import io.legado.app.core.link.InlineRefResolver.UnrecognizedSpan
 import io.legado.app.core.link.InlineRefResolver.JumpIntent.Unresolved
 import io.legado.app.core.link.InlineRefResolver.UnresolvedReason.CHAPTER_NOT_IN_LIST
+import io.legado.app.core.link.InlineRefResolver.UnresolvedReason.NOTE_NUMBER_UNPARSEABLE
 import io.legado.app.core.link.InlineRefResolver.UnresolvedReason.RARE_NUMERAL_UNPARSEABLE
 import io.legado.app.core.link.InlineRefResolver.JumpIntent.WithinChapter
 import org.junit.Assert.assertEquals
@@ -233,6 +235,23 @@ class InlineRefResolverTest {
         val ref = firstReference(outcome)
         assertEquals(VOLUME_POINTER, ref.form)
         assertEquals(null, ref.volumeNumber)
+        assertEquals(7, ref.targetChapterNumber)
+    }
+
+    @Test
+    fun `注号非罕见写法解析失败落注号解析失败码`() {
+        val outcome = resolve("【注甲】")
+        val ref = firstReference(outcome)
+        assertEquals(null, ref.noteNumber)
+        val unresolved = ref.intent as Unresolved
+        assertEquals(UnresolvedReason.NOTE_NUMBER_UNPARSEABLE, unresolved.reason)
+    }
+
+    @Test
+    fun `见引导词的圆括号指涉同样识别`() {
+        val outcome = resolve("（见第七章）", current = 1)
+        val ref = firstReference(outcome)
+        assertEquals(PARENTHESIS_POINTER, ref.form)
         assertEquals(7, ref.targetChapterNumber)
     }
 

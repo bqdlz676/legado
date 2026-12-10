@@ -177,4 +177,26 @@ class HairtipstepHostTest {
         assertEquals(0, snap["tieCount"])
         assertEquals(0, snap["mountCount"])
     }
+
+    // 边界 · 达到超长上限 120 仍属末阶，不判超长。
+    @Test
+    fun `upper max tip stays mount ready`() {
+        val h = host()
+        inspect(h, 120.0)
+        assertEquals(StepTier.MOUNT, h.state.tier)
+        assertTrue(h.state.resolved)
+        assertEquals(0, h.state.reasonCode)
+        assertEquals(StepStage.Ready, h.stage)
+    }
+
+    // 对账 · 非法事件累计失败计数，事件总数守恒。
+    @Test
+    fun `invalid events accumulate failed count`() {
+        val h = host()
+        inspect(h, -3.0)
+        inspect(h, Double.NaN)
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(2, h.stats.failedCount)
+        assertEquals(0, h.stats.readyCount)
+    }
 }

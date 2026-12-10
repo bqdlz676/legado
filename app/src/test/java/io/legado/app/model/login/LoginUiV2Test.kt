@@ -6,6 +6,12 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * 登录页 v2 配置解析单测（纯 JVM）。
+ *
+ * 覆盖：v2 标记识别、合法行解析（键/选项/开关/倒计时）、畸形与歧义行拒绝、
+ * 命令结果解析（状态/错误/登录态/未知键/畸形标）、字段值渲染→会话→存储优先级。
+ */
 class LoginUiV2Test {
 
     @Test
@@ -19,17 +25,15 @@ class LoginUiV2Test {
 
     @Test
     fun `parses valid rows`() {
-        val rows = LoginUiV2.parseRender(
-            """{"rows":[
+        val rows = requireNotNull(LoginUiV2.parseRender("""{"rows":[
                 {"key":"phone","name":"手机号","type":"text","hint":"11位","value":"138"},
                 {"name":"说明","type":"label"},
                 {"key":"line","name":"线路","type":"select","options":["电信","联通"]},
                 {"key":"remember","name":"记住登录","type":"toggle","value":"true"},
                 {"name":"发码","type":"button","action":"sendCode","countdown":60}
-            ]}"""
-        )
+            ]}"""))
 
-        assertEquals(5, rows!!.size)
+        assertEquals(5, rows.size)
         assertEquals("11位", rows[0].hint)
         assertEquals(listOf("电信", "联通"), rows[2].options)
         assertEquals("true", rows[3].value)
@@ -64,7 +68,8 @@ class LoginUiV2Test {
                 "login":{"token":"t1"},"close":true,"typo":1}"""
         )
         assertEquals("""{"step":"code"}""", result.stateJson)
-        assertEquals("格式不对", result.error!!["phone"])
+        val error = requireNotNull(result.error)
+        assertEquals("格式不对", error["phone"])
         assertEquals("""{"token":"t1"}""", result.loginJson)
         assertTrue(result.close)
         assertEquals(listOf("typo"), result.unknownKeys)

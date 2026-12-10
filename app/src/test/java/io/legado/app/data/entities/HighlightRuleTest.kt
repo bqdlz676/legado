@@ -8,6 +8,12 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * 高亮规则的样式缓存、正则有效性与分组归一契约守卫。
+ *
+ * 守的边界：样式缓存跟随直接 JSON 替换；超大阴影半径 / 偏移仍有限化可序列化；空模式与悬挂正则拒收，合法交替与转义竖线放行；
+ * 恢复规则时分组名去空白，纯空白置 null。
+ */
 class HighlightRuleTest {
 
     @Test

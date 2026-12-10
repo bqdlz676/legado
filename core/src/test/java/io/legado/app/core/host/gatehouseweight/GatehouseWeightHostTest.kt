@@ -1,6 +1,7 @@
 package io.legado.app.core.host.gatehouseweight
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -125,7 +126,8 @@ class GatehouseWeightHostTest {
         val zero = listOf(HouseEntry("Z", area = 0.0, tier = 0))
         val report = host.rankBalanced(zero)
         val entry = report.entries.first()
-        assertEquals(0.0, entry.areaShare, 1e-9)
+        // 单条同质：面积归一化分母为 0 记 1.0（Host.kt:88），面积贡献占比 1.0；防御 tier=0 占比 0
+        assertEquals(1.0, entry.areaShare, 1e-9)
         assertEquals(0.0, entry.defenseShare, 1e-9)
     }
 
@@ -140,5 +142,34 @@ class GatehouseWeightHostTest {
     fun `审计标出空编号条目`() {
         val audited = host.audit(listOf(HouseEntry("  ", area = 100.0, tier = 1)))
         assertTrue(audited.first().idBlank)
+    }
+
+    @Test
+    fun `同分平局按编号升序名次与百分位回查`() {
+        val tied = listOf(
+            HouseEntry("B", area = 200.0, tier = 2),
+            HouseEntry("A", area = 200.0, tier = 2),
+        )
+        val report = host.rankBalanced(tied)
+        assertEquals(listOf("A", "B"), report.entries.map { it.id })
+
+        val ranked = host.rankBalanced(sample())
+        assertEquals(1, stats.rankOf(ranked, "H2"))
+        assertEquals(1.0 / 3.0, stats.percentile(ranked, "H2"), 1e-9)
+        assertEquals(0, stats.rankOf(ranked, "NO_SUCH"))
+    }
+
+    @Test
+    fun `方案对照上升条目最偏移集中度与档位回查`() {
+        val comparison = host.compareSchemes(sample())
+        assertEquals(1, stats.risingCount(comparison))
+        assertEquals("H1", stats.mostShiftedId(comparison))
+
+        val report = host.rankBalanced(sample())
+        val derived = stats.derive(report)
+        assertEquals(0.175, derived.scoreSpread, 1e-9)
+        assertEquals(0.175 / 0.525, stats.concentration(derived), 1e-9)
+        assertFalse(stats.hasTie(report))
+        assertEquals("中等", stats.scoreBand(report.entries.first()))
     }
 }

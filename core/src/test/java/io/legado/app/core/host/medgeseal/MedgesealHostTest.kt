@@ -138,11 +138,11 @@ class MedgesealHostTest {
         h.probe(0, 20, 500, 3L)
         h.probe(-1, 20, 500, 4L)
         val snap = h.stats().snapshot()
-        assertEquals(4, snap["events"])
-        assertEquals(1, snap["ready"])
-        assertEquals(1, snap["degraded"])
-        assertEquals(1, snap["empty"])
-        assertEquals(1, snap["failed"])
+        assertEquals(4L, snap["events"])
+        assertEquals(1L, snap["ready"])
+        assertEquals(1L, snap["degraded"])
+        assertEquals(1L, snap["empty"])
+        assertEquals(1L, snap["failed"])
     }
 
     @Test

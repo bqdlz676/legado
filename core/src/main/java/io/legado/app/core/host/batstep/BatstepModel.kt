@@ -5,7 +5,7 @@ package io.legado.app.core.host.batstep
  */
 
 /**
- * 蝠列排布结果（全部整数，禁 null 兜底）。
+ * 蝠列排布结果（全部整数，禁 null 兜底）。坏态也用确定字段表达，渲染层不必再判空。
  *
  * @property batCount 蝠数（入参原值）。
  * @property pitch 蝠间距（入参原值）。
@@ -38,11 +38,11 @@ sealed interface StepEvent {
         val nowMs: Long,
     ) : StepEvent
 
-    /** 复位：清空排布结果（累计统计不清零）。 */
+    /** 复位：清空排布结果（累计统计不清零）；统计留作观测打点，布局回到空态即可。 */
     data object Reset : StepEvent
 }
 
-/** 收口标记：READY 排布合规；OVERFLOW 超出框宽；BAT_ZERO 蝠数为零；PITCH_ZERO 间距为零；FRAME_ZERO 框宽为零；INVALID 入参非法。 */
+/** 收口标记：READY 排布合规；OVERFLOW 超出框宽；BAT_ZERO 蝠数为零；PITCH_ZERO 间距为零；FRAME_ZERO 框宽为零；INVALID 入参非法。标记与阶段解耦，同一阶段可对应不同事件标记，便于按类型打点。 */
 enum class StepMark {
     READY,
     OVERFLOW,
@@ -52,7 +52,7 @@ enum class StepMark {
     INVALID,
 }
 
-/** 宿主显式四态：Ready 排布合规；Degraded 超宽待收窄；Empty 蝠数/间距/框宽为零；Failed 入参非法。 */
+/** 宿主显式四态：Ready 排布合规；Degraded 超宽待收窄；Empty 蝠数/间距/框宽为零；Failed 入参非法。四态固定枚举，失败态不被后续常规事件覆盖回退。 */
 sealed interface StepStage {
 
     data object Ready : StepStage

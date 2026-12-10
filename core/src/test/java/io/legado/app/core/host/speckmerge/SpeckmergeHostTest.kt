@@ -180,7 +180,8 @@ class SpeckmergeHostTest {
     @Test
     fun `stats snapshot carries concrete counters`() {
         val h = host()
-        h.join(listOf(SpeckSpot(0, 0, 3), SpeckSpot(4, 0, 3)), nowMs = 0L)
+        // eventTotal 仅在事件入口 dispatch 打点（Host.kt:55），走 Join 事件而非直调 join。
+        h.dispatch(SpeckmergeEvent.Join(listOf(SpeckSpot(0, 0, 3), SpeckSpot(4, 0, 3)), nowMs = 0L))
         val snap = h.stats.snapshot()
         assertEquals(1, snap["eventTotal"])
         assertEquals(1, snap["rejectedCount"])

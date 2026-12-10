@@ -1,5 +1,7 @@
 package io.legado.app.core.host.cometform
 
+import kotlin.math.max
+
 /**
  * 轨迹统计快照。
  * 为什么用 data class：Stats 不手写 copy/equals/hashCode，交给编译器生成；
@@ -43,12 +45,17 @@ class CometFormStatsCalculator {
         if (ready.samples.isEmpty()) {
             return CometFormStats.Empty
         }
-        val mean = ready.samples.map { it.brightness }.average()
+        // 兜底态会原样保留含 NaN/无穷的采样（供溯源），求均值与连续段前先剔非有限值，避免脏值污染汇总。
+        val finiteSamples = ready.samples.filter { it.t.isFinite() && it.brightness.isFinite() }
+        if (finiteSamples.isEmpty()) {
+            return CometFormStats.Empty
+        }
+        val mean = finiteSamples.map { it.brightness }.average()
         val ratio = if (mean > 1.0e-12) ready.peakBrightness / mean else 0.0
-        val run = longestVisibleRun(ready.samples, floor)
+        val run = longestVisibleRun(finiteSamples, floor)
         val tag = qualityTag(ready.fit)
         return CometFormStats(
-            sampleCount = ready.samples.size,
+            sampleCount = finiteSamples.size,
             meanBrightness = mean,
             peakToMeanRatio = ratio,
             visibleDuration = ready.visibleDuration,
@@ -71,14 +78,14 @@ class CometFormStatsCalculator {
                 cursor = obs
             } else {
                 if (start != null && cursor != null) {
-                    best = maxOf(best, cursor.t - start.t)
+                    best = max(best, cursor.t - start.t)
                 }
                 start = null
                 cursor = null
             }
         }
         if (start != null && cursor != null) {
-            best = maxOf(best, cursor.t - start.t)
+            best = max(best, cursor.t - start.t)
         }
         return best
     }
@@ -96,5 +103,5 @@ class CometFormStatsCalculator {
     }
 
     /** 峰值超额倍数：比值减一即为超出平均亮度的幅度，负值说明峰值未高于均值，按零截断。 */
-    fun peakExcess(stats: CometFormStats): Double = maxOf(0.0, stats.peakToMeanRatio - 1.0)
+    fun peakExcess(stats: CometFormStats): Double = max(0.0, stats.peakToMeanRatio - 1.0)
 }

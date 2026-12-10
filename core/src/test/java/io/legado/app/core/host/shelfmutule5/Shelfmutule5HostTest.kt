@@ -36,6 +36,7 @@ class Shelfmutule5HostTest {
         val h = Shelfmutule5Host()
         h.dispatch(Shelfmutule5Event.SetBlock(140))
         h.dispatch(Shelfmutule5Event.SetGuttae(18))
+        // relief = 140/140×0.5 + 18/18×0.5 = 1.0；但钉数 18>拥挤闸门 15 判 crowded，整态 Degraded。
         assertEquals(1f, h.state.relief, 1e-6f)
         assertEquals(Shelfmutule5Stage.Degraded, h.stage)
     }
@@ -87,6 +88,18 @@ class Shelfmutule5HostTest {
         assertEquals(1, h.stats.crowdedCount)
         assertEquals(Shelfmutule5Stage.Degraded, h.stage)
         assertEquals(Shelfmutule5Mark.CROWDED, h.lastMark)
+    }
+
+    @Test
+    fun `re-issuing block after crowd does not double count`() {
+        val h = Shelfmutule5Host()
+        h.dispatch(Shelfmutule5Event.SetBlock(70))
+        h.dispatch(Shelfmutule5Event.SetGuttae(16))
+        assertEquals(1, h.stats.crowdedCount)
+        // 同态再发托深：拥挤仍成立，托深事件只回读，计数不再增加。
+        h.dispatch(Shelfmutule5Event.SetBlock(60))
+        assertTrue(h.state.crowded)
+        assertEquals(1, h.stats.crowdedCount)
     }
 
     @Test

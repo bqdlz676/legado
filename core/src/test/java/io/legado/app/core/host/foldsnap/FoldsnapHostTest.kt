@@ -161,4 +161,77 @@ class FoldsnapHostTest {
         val emptySnap = FoldsnapStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `翻折阈边界纵向取大右下夹紧恰边界不夹`() {
+        val below = FoldsnapHost()
+        below.dispatch(FoldsnapEvent.SetPage(300, 400, 1L))
+        below.dispatch(FoldsnapEvent.SetDrag(179, 0, 2L))
+        assertEquals(59, below.state.progressPct)
+        assertFalse(below.state.flip)
+        val at = FoldsnapHost()
+        at.dispatch(FoldsnapEvent.SetPage(300, 400, 1L))
+        at.dispatch(FoldsnapEvent.SetDrag(180, 0, 2L))
+        assertEquals(60, at.state.progressPct)
+        assertTrue(at.state.flip)
+
+        val vertical = FoldsnapHost()
+        vertical.dispatch(FoldsnapEvent.SetPage(300, 400, 1L))
+        vertical.dispatch(FoldsnapEvent.SetDrag(0, 320, 2L))
+        assertEquals(80, vertical.state.progressPct)
+        assertTrue(vertical.state.flip)
+
+        val cornerClamp = FoldsnapHost()
+        cornerClamp.dispatch(FoldsnapEvent.SetPage(300, 400, 1L))
+        cornerClamp.dispatch(FoldsnapEvent.SetDrag(999, 999, 2L))
+        assertEquals(300, cornerClamp.state.dragX)
+        assertEquals(400, cornerClamp.state.dragY)
+        assertEquals(1, cornerClamp.stats.clampedCount)
+
+        val exactEdge = FoldsnapHost()
+        exactEdge.dispatch(FoldsnapEvent.SetPage(300, 400, 1L))
+        exactEdge.dispatch(FoldsnapEvent.SetDrag(300, 400, 2L))
+        assertEquals(0, exactEdge.stats.clampedCount)
+        assertEquals(SnapCorner.BR, exactEdge.state.corner)
+    }
+
+    @Test
+    fun `综合批次分桶计数复位保留统计与时刻回带`() {
+        val h = FoldsnapHost()
+        h.dispatch(FoldsnapEvent.SetPage(300, 400, 1000L))
+        h.dispatch(FoldsnapEvent.SetDrag(20, 30, 1001L))
+        h.dispatch(FoldsnapEvent.SetDrag(20, 30, 1002L))
+        h.dispatch(FoldsnapEvent.SetDrag(-10, 50, 1003L))
+        h.dispatch(FoldsnapEvent.SetDrag(999, 999, 1004L))
+        h.dispatch(FoldsnapEvent.SetPage(-1, 400, 1005L))
+        h.dispatch(FoldsnapEvent.SetDrag(5, 5, 1006L))
+        val s = h.stats
+        assertEquals(7, s.eventTotal)
+        assertEquals(1, s.rejectedCount)
+        assertEquals(2, s.clampedCount)
+        assertEquals(0, s.emptyCount)
+        assertEquals(1, s.idempotentCount)
+        assertEquals(4, s.successCount)
+        assertEquals(1, s.failedCount)
+        // SetPage(-1) fail 进 Failed 态（Host.kt:94-95），其后 SetDrag reject 不回带（:116-118）；末次合法打点=1004
+        assertEquals(1004L, s.lastSeenMs)
+
+        h.dispatch(FoldsnapEvent.Reset)
+        assertEquals(7, h.stats.eventTotal)
+        assertEquals(2, h.stats.clampedCount)
+        assertEquals(FoldsnapStage.Empty, h.stage)
+    }
+
+    /** 同一拖拽重复触发：第二次走幂等支，不重复累计成功记账。 */
+    @Test
+    fun `repeated identical drag does not repeat success bookkeeping`() {
+        val h = FoldsnapHost()
+        h.dispatch(FoldsnapEvent.SetPage(300, 400, 1000L))
+        h.dispatch(FoldsnapEvent.SetDrag(20, 30, 1001L))
+        assertEquals(1, h.stats.successCount)
+        h.dispatch(FoldsnapEvent.SetDrag(20, 30, 1002L))
+        assertEquals(1, h.stats.idempotentCount)
+        assertEquals(FoldsnapMark.IDEMPOTENT, h.lastMark)
+        assertEquals(1, h.stats.successCount)
+    }
 }

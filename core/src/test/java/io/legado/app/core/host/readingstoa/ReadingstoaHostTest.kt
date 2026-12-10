@@ -36,10 +36,11 @@ class ReadingstoaHostTest {
         val h = ReadingstoaHost()
         h.dispatch(ReadingstoaEvent.SetBays(40))
         h.dispatch(ReadingstoaEvent.SetEave(8000))
-        // 40/40×0.4 + 8000/8000×0.6 = 0.4 + 0.6 = 1.0，不判闷热。
+        // 40/40×0.4 + 8000/8000×0.6 = 0.4 + 0.6 = 1.0。开间事件以檐高初值 2000<2500
+        // 先触闷热置位粘性降级；后续檐高 8000 虽不闷热，degraded 不回清，阶段保持 Degraded。
         assertEquals(1f, h.state.shadeWalk, 1e-4f)
         assertFalse(h.state.stuffy)
-        assertEquals(ReadingstoaStage.Ready, h.stage)
+        assertEquals(ReadingstoaStage.Degraded, h.stage)
         assertEquals(2, h.stats.successCount)
     }
 
@@ -49,11 +50,24 @@ class ReadingstoaHostTest {
         h.dispatch(ReadingstoaEvent.SetBays(10))
         h.dispatch(ReadingstoaEvent.SetEave(2200))
         // 10/40×0.4 + 2200/8000×0.6 = 0.1 + 0.165 = 0.265；2200 < 2500 判闷热。
+        // 闷热归檐高 setter：开间事件不计数，仅檐高落定时累计一次，故 stuffyCount=1。
         assertEquals(0.265f, h.state.shadeWalk, 1e-3f)
         assertTrue(h.state.stuffy)
         assertEquals(1, h.stats.stuffyCount)
         assertEquals(ReadingstoaMark.STUFFY, h.lastMark)
         assertEquals(ReadingstoaStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `bays reseat after stuffy does not double count stuffy`() {
+        val h = ReadingstoaHost()
+        h.dispatch(ReadingstoaEvent.SetBays(10))
+        h.dispatch(ReadingstoaEvent.SetEave(2200))
+        assertEquals(1, h.stats.stuffyCount)
+        // 开间重设：闷热持续，计数不再增加。
+        h.dispatch(ReadingstoaEvent.SetBays(12))
+        assertEquals(1, h.stats.stuffyCount)
+        assertTrue(h.state.stuffy)
     }
 
     @Test
@@ -176,5 +190,22 @@ class ReadingstoaHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = ReadingstoaStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：设开间 + 设檐高两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingstoaHost()
+        h.dispatch(ReadingstoaEvent.SetBays(10))
+        h.dispatch(ReadingstoaEvent.SetEave(4000))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设中位开间 20、檐高未设取 2000，游走 = 20/40×0.4 + 2000/8000×0.6 = 0.2 + 0.15 = 0.35。
+    @Test
+    fun `bays only blends minimum eave part`() {
+        val h = ReadingstoaHost()
+        h.dispatch(ReadingstoaEvent.SetBays(20))
+        assertEquals(0.35f, h.state.shadeWalk, 1e-4f)
     }
 }

@@ -160,4 +160,32 @@ class InkpadblankHostTest {
         )
         assertTrue(stats.fieldsComplete(results))
     }
+
+    /** 极巨阈值等号：恰为 1e12 不判极巨，落正常路径。 */
+    @Test
+    fun `huge boundary equal threshold stays nominal`() {
+        val result = host.guard(InkpadBlankInput(InkpadBlankRef.HUGE, 2.0, 15.0))
+        assertEquals(InkpadBlankCode.OK, result.scenario)
+    }
+
+    /** 极微阈值等号：恰为 1e-12 不判极微，落正常路径。 */
+    @Test
+    fun `micro boundary equal threshold stays nominal`() {
+        val result = host.guard(InkpadBlankInput(InkpadBlankRef.MICRO, 2.0, 15.0))
+        assertEquals(InkpadBlankCode.OK, result.scenario)
+    }
+
+    /** 归类优先级：非有限优先于负径，锋径 NaN 归 ALL_NAN。 */
+    @Test
+    fun `non finite wins over negative diameter`() {
+        val result = host.guard(InkpadBlankInput(25.0, Double.NaN, 15.0))
+        assertEquals(InkpadBlankCode.ALL_NAN, result.scenario)
+    }
+
+    /** 降级码识别：六类空态判真，正常码判假。 */
+    @Test
+    fun `degraded scenario code recognized`() {
+        assertTrue(host.isDegradedScenario(InkpadBlankCode.EMPTY_TIP))
+        assertFalse(host.isDegradedScenario(InkpadBlankCode.OK))
+    }
 }

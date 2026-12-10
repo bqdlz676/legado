@@ -24,6 +24,18 @@ class StepHost {
             )
         }
 
+        // 无穷大无法比较温区，按非有限读数拒回，不落末档。
+        if (temperatureC.isInfinite()) {
+            return StepResult(
+                status = StepCode.ERR_INFINITE,
+                stage = StepStage.PREP,
+                tierLabel = "读数越物理上限",
+                temperatureC = temperatureC,
+                nextThresholdC = StepBoundary.B1,
+                message = "窑温为无穷大，无法落阶",
+            )
+        }
+
         // 低于绝对零度属于仪表故障，单独给码，不按低温备柴处理。
         if (temperatureC < StepBoundary.ABS_ZERO) {
             return StepResult(

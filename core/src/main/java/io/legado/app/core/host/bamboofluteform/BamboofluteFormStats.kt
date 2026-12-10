@@ -5,6 +5,8 @@ import io.legado.app.core.host.bamboofluteform.BamboofluteFormResult.Companion.E
 import io.legado.app.core.host.bamboofluteform.BamboofluteFormResult.Companion.ERR_NOT_FINITE
 import io.legado.app.core.host.bamboofluteform.BamboofluteFormResult.Companion.ERR_OK
 import io.legado.app.core.host.bamboofluteform.BamboofluteFormResult.Companion.ERR_WALL
+import io.legado.app.core.host.bamboofluteform.BamboofluteFormResult.Companion.ERR_TEMP
+import io.legado.app.core.host.bamboofluteform.BamboofluteFormResult.Companion.THIN_WALL_RATIO
 
 /**
  * 一批笛管形制的汇总结果：失败件不参与均值，避免零值把容积 / 基频拉偏。
@@ -44,8 +46,8 @@ class BamboofluteFormStats {
         var thinWallCount = 0
         var minFreq = Double.POSITIVE_INFINITY
         var maxFreq = Double.NEGATIVE_INFINITY
-        // 错误码台账：预置四类失败码，缺项也报 0，前端取键不必判空。
-        val byErrorCode = linkedMapOf(ERR_OK to 0, ERR_LENGTH to 0, ERR_BORE to 0, ERR_WALL to 0, ERR_NOT_FINITE to 0)
+        // 错误码台账：预置各类失败码，缺项也报 0，前端取键不必判空。
+        val byErrorCode = linkedMapOf(ERR_OK to 0, ERR_LENGTH to 0, ERR_BORE to 0, ERR_WALL to 0, ERR_NOT_FINITE to 0, ERR_TEMP to 0)
 
         for (item in results) {
             byErrorCode[item.errorCode] = (byErrorCode[item.errorCode] ?: 0) + 1
@@ -56,7 +58,7 @@ class BamboofluteFormStats {
                 outerSum += item.outerDiameterMm
                 ratioSum += item.wallRatio
                 massSum += item.tubeMassG
-                if (item.wallRatio < 0.18) thinWallCount += 1
+                if (item.wallRatio < THIN_WALL_RATIO) thinWallCount += 1
                 // 极值只在成功件里更新；空批保留哨兵值再统一归零。
                 if (item.fundamentalFrequencyHz < minFreq) minFreq = item.fundamentalFrequencyHz
                 if (item.fundamentalFrequencyHz > maxFreq) maxFreq = item.fundamentalFrequencyHz

@@ -4,10 +4,10 @@ import io.legado.app.help.artifact.policy.ArtifactLoadStrategy
 import io.legado.app.help.artifact.policy.CacheStatus
 import io.legado.app.help.artifact.store.LandscapeStore
 import io.legado.app.help.artifact.store.PlaceStore
+import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.bubble.contract.MISSING_SOURCE
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -85,14 +85,15 @@ class ArtifactContractTest {
         val result = ArtifactFallback.notFound("龙泉剑", ArtifactCategory.SWORD, FallbackState.NO_DATA)
         val content = result.content
         assertEquals(FallbackState.NO_DATA, result.state)
-        assertNotNull(content)
+        requireNotNull(content)
         assertEquals("龙泉剑", content.token)
         assertEquals("龙泉剑", content.headline)
         assertNull(content.phonetic)
-        assertNotNull(content.body)
-        assertNotNull(content.detail)
-        assertTrue(content.actions.isEmpty())
-        assertTrue(content.candidates.isEmpty())
+        // 空壳兜底不造正文：body / detail 落具体空串，而非仅判非空。
+        assertEquals("", content.body)
+        assertEquals("", content.detail)
+        assertEquals(emptyList<Action>(), content.actions)
+        assertEquals(emptyList<String>(), content.candidates)
         assertEquals(MISSING_SOURCE, content.source)
     }
 
@@ -101,12 +102,12 @@ class ArtifactContractTest {
         val provider = EmptyEntityProvider()
         ArtifactCategory.entries.forEach { category ->
             val content = provider.queryByCategory("测试名", category, null)
-            assertNotNull(content)
+            requireNotNull(content)
             assertEquals(MISSING_SOURCE, content.source)
-            assertTrue(content.actions.isEmpty())
-            assertTrue(content.candidates.isEmpty())
-            assertNotNull(content.body)
-            assertNotNull(content.detail)
+            assertEquals(emptyList<Action>(), content.actions)
+            assertEquals(emptyList<String>(), content.candidates)
+            assertEquals("", content.body)
+            assertEquals("", content.detail)
         }
     }
 
@@ -119,11 +120,11 @@ class ArtifactContractTest {
         assertEquals(FallbackState.AMBIGUOUS, ambiguousResult.state)
         assertEquals(candidates, content.candidates)
         assertEquals(2, content.candidates.size)
-        assertTrue(content.actions.isEmpty())
+        assertEquals(emptyList<Action>(), content.actions)
         assertEquals(MISSING_SOURCE, content.source)
 
         val degraded = ArtifactFallback.ambiguous("无名", ArtifactCategory.LANDSCAPE, emptyList()).content
-        assertTrue(degraded.candidates.isEmpty())
+        assertEquals(emptyList<String>(), degraded.candidates)
         assertEquals(MISSING_SOURCE, degraded.source)
     }
 
@@ -136,13 +137,13 @@ class ArtifactContractTest {
         val timeoutResult = ArtifactFallback.timeout("龙泉剑", ArtifactCategory.SWORD)
         val content = timeoutResult.content
         assertEquals(FallbackState.TIMEOUT, timeoutResult.state)
-        assertNotNull(content)
+        requireNotNull(content)
         assertEquals("龙泉剑", content.token)
         assertEquals(MISSING_SOURCE, content.source)
-        assertTrue(content.actions.isEmpty())
-        assertTrue(content.candidates.isEmpty())
-        assertNotNull(content.body)
-        assertNotNull(content.detail)
+        assertEquals(emptyList<Action>(), content.actions)
+        assertEquals(emptyList<String>(), content.candidates)
+        assertEquals("", content.body)
+        assertEquals("", content.detail)
 
         // 阈值单点：全包唯一超时阈值常量，值可回读，实现层不得另立第二份。
         assertEquals(5_000L, ArtifactLoadStrategy.LOAD_TIMEOUT_MS)
@@ -165,7 +166,7 @@ class ArtifactContractTest {
         FallbackState.entries.forEach { state ->
             val result = ArtifactFallback.notFound("测试名", null, state)
             assertEquals(state, result.state)
-            assertNotNull(result.content)
+            requireNotNull(result.content)
             assertTrue(result.fallbackMessage.isNotBlank())
         }
     }
@@ -174,10 +175,10 @@ class ArtifactContractTest {
     fun `未知type查询不抛异常且走未命中兜底`() {
         val provider = EmptyEntityProvider()
         val content = provider.query("未知物", "no_such_type", null)
-        assertNotNull(content)
+        requireNotNull(content)
         assertEquals(MISSING_SOURCE, content.source)
-        assertTrue(content.candidates.isEmpty())
-        assertTrue(content.actions.isEmpty())
+        assertEquals(emptyList<String>(), content.candidates)
+        assertEquals(emptyList<Action>(), content.actions)
     }
 
     @Test
@@ -195,7 +196,7 @@ class ArtifactContractTest {
         val offlineResult = ArtifactFallback.notFound("木莲", ArtifactCategory.PLANT, FallbackState.CACHE_MISS_OFFLINE)
         val content = offlineResult.content
         assertEquals(FallbackState.CACHE_MISS_OFFLINE, offlineResult.state)
-        assertNotNull(content)
+        requireNotNull(content)
         assertEquals(MISSING_SOURCE, content.source)
     }
 
@@ -203,11 +204,11 @@ class ArtifactContractTest {
     fun `缺年份锚点不过滤不抛异常`() {
         val provider = EmptyEntityProvider()
         val content = provider.query("白马寺", "temple", mapOf("year" to null))
-        assertNotNull(content)
+        requireNotNull(content)
         assertEquals(MISSING_SOURCE, content.source)
         val yearMissing = ArtifactFallback.notFound("白马寺", ArtifactCategory.TEMPLE, FallbackState.YEAR_MISSING)
         assertEquals(FallbackState.YEAR_MISSING, yearMissing.state)
-        assertNotNull(yearMissing.content)
+        requireNotNull(yearMissing.content)
     }
 
     @Test
@@ -215,7 +216,7 @@ class ArtifactContractTest {
         assertTrue(LandscapeStore::class.java.isInterface)
         assertTrue(PlaceStore::class.java.isInterface)
         assertFalse(LandscapeStore::class.java == PlaceStore::class.java)
-        assertNotNull(LandscapeStore::class.java.methods.firstOrNull { it.name == "queryByName" })
-        assertNotNull(PlaceStore::class.java.methods.firstOrNull { it.name == "queryByName" })
+        assertTrue(LandscapeStore::class.java.methods.any { it.name == "queryByName" })
+        assertTrue(PlaceStore::class.java.methods.any { it.name == "queryByName" })
     }
 }

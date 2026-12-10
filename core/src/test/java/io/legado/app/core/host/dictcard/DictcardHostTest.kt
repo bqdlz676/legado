@@ -157,10 +157,11 @@ class DictcardHostTest {
         h.measure("春风", -1, 1000L)
         h.measure("春风", 5, 1000L)
         val snap = h.stats().snapshot()
-        assertEquals(3, snap["measures"])
-        assertEquals(1, snap["empty"])
-        assertEquals(1, snap["invalid"])
-        assertEquals(1, snap["expanded"])
+        // snapshot 返回 Map<String, Long>（DictcardStats:31）
+        assertEquals(3L, snap["measures"])
+        assertEquals(1L, snap["empty"])
+        assertEquals(1L, snap["invalid"])
+        assertEquals(1L, snap["expanded"])
     }
 
     @Test
@@ -170,5 +171,25 @@ class DictcardHostTest {
         h.accept(CardEvent.Reset)
         assertEquals(CardStage.Empty, h.stage())
         assertEquals(0L, h.lastNowMs())
+    }
+
+    // 对账 · 超长词条登记降级次数，估算次数同时计入 measures。
+    @Test
+    fun `overlong degraded recorded in stats`() {
+        val h = host()
+        h.measure("一二三四五六七八九十一二X", 3, 1000L)
+        val snap = h.stats().snapshot()
+        assertEquals(1L, snap["degraded"])
+        assertEquals(1L, snap["measures"])
+    }
+
+    // 对账 · 复位只清轨迹，累计估算次数保留。
+    @Test
+    fun `reset keeps cumulative stats`() {
+        val h = host()
+        h.measure("春风", 2, 1000L)
+        h.accept(CardEvent.Reset)
+        val snap = h.stats().snapshot()
+        assertEquals(1L, snap["measures"])
     }
 }

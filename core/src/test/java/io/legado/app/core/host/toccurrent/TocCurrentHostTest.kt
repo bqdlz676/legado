@@ -158,4 +158,24 @@ class TocCurrentHostTest {
         assertEquals(0, h.state.scrollTarget)
         assertEquals(CurrentMark.PLAIN, h.lastMark)
     }
+
+    // 主路径：偏移比 0.0 等号为非负下限，不触发钳制，常规 PLAIN 落账。
+    @Test
+    fun `ratio zero equal lower bound not clamped`() {
+        val h = host()
+        h.dispatch(CurrentEvent.SetChapters(sample()))
+        h.dispatch(CurrentEvent.ReadPosition(1, 0.0))
+        assertEquals(CurrentMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：偏移比 1.0 等号为上限，不触发钳制，常规 PLAIN 落账。
+    @Test
+    fun `ratio one equal upper bound not clamped`() {
+        val h = host()
+        h.dispatch(CurrentEvent.SetChapters(sample()))
+        h.dispatch(CurrentEvent.ReadPosition(1, 1.0))
+        assertEquals(CurrentMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

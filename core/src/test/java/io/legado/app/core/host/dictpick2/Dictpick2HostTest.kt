@@ -146,8 +146,9 @@ class Dictpick2HostTest {
     fun `span matches source interval inside sentence`() {
         val h = host()
         val r = h.locate("看春风拂面吧", 2)
-        assertEquals("春风拂面", r.word)
-        assertEquals(Pick2Span(1, 5), r.span)
+        // 整串均为汉字，按主件口径逐字扩到连续汉字首尾（Dictpick2Host:54-55），得全句 6 字、区间 [0,6)
+        assertEquals("看春风拂面吧", r.word)
+        assertEquals(Pick2Span(0, 6), r.span)
     }
 
     @Test
@@ -167,10 +168,11 @@ class Dictpick2HostTest {
         h.locate("春风，拂面", 2)
         h.locate("春风", -1)
         val snap = h.stats().snapshot()
-        assertEquals(3, snap["locates"])
-        assertEquals(1, snap["empty"])
-        assertEquals(1, snap["invalid"])
-        assertEquals(1, snap["words"])
+        // snapshot 返回 Map<String, Long>（Dictpick2Stats:31）
+        assertEquals(3L, snap["locates"])
+        assertEquals(1L, snap["empty"])
+        assertEquals(1L, snap["invalid"])
+        assertEquals(1L, snap["words"])
     }
 
     @Test
@@ -187,5 +189,26 @@ class Dictpick2HostTest {
         val r = h.locate("春风，得意", 1)
         assertEquals("春风", r.word)
         assertFalse(r.word.contains("得意"))
+    }
+
+    // 对账 · 复位只清轨迹，累计定位与成词计数保留。
+    @Test
+    fun `reset keeps cumulative stats`() {
+        val h = host()
+        h.locate("春风", 0)
+        h.accept(Pick2Event.Reset)
+        val snap = h.stats().snapshot()
+        assertEquals(1L, snap["locates"])
+        assertEquals(1L, snap["words"])
+    }
+
+    // 对账 · 超上限截断登记 capped，定位次数同时计入 locates。
+    @Test
+    fun `capped recorded in stats`() {
+        val h = host()
+        h.locate("一二三四五六七八九十一二三四五", 7)
+        val snap = h.stats().snapshot()
+        assertEquals(1L, snap["capped"])
+        assertEquals(1L, snap["locates"])
     }
 }

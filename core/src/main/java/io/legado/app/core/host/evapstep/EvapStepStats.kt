@@ -24,7 +24,7 @@ class EvapStepStats {
         return rows
     }
 
-    /** 各阶平均浓度：只取合法样本；该阶无样本记 0。 */
+    /** 各阶平均浓度：只取合法样本，非法浓度不进入任何一阶的均值；该阶无样本记 0，避免空池除零。 */
     fun avgConcentrationByStage(samples: List<StepSample>): Map<CrystallStage, Double> {
         val host = EvapStepHost()
         val valid = samples.map { host.classifySample(it) }

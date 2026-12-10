@@ -50,7 +50,7 @@ class PackPlannerTest {
             selection = PackSelection.empty(),
         )
         assertTrue(plan.downloads.isEmpty())
-        assertTrue(plan.deferred["p1"]!!.contains("未选中"))
+        assertTrue(requireNotNull(plan.deferred["p1"]) { "应存在未选中原因" }.contains("未选中"))
         assertTrue(plan.addedDependencies.isEmpty())
     }
 
@@ -65,8 +65,8 @@ class PackPlannerTest {
             selection = selection("p1"),
         )
         assertTrue(plan.downloads.isEmpty())
-        val reason = plan.deferred["p1"]
-        assertTrue(reason!!.contains("p0-base"))
+        val reason = requireNotNull(plan.deferred["p1"]) { "应存在未选中原因" }
+        assertTrue(reason.contains("p0-base"))
     }
 
     @Test
@@ -80,7 +80,7 @@ class PackPlannerTest {
             selection = selection("p1"),
         )
         assertTrue(plan.downloads.isEmpty())
-        assertTrue(plan.deferred["p1"]!!.contains("无可用网络"))
+        assertTrue(requireNotNull(plan.deferred["p1"]) { "应存在未选中原因" }.contains("无可用网络"))
     }
 
     @Test
@@ -94,7 +94,7 @@ class PackPlannerTest {
             selection = selection("p2"),
         )
         assertTrue(plan.downloads.isEmpty())
-        assertTrue(plan.deferred["p2"]!!.contains("WiFi"))
+        assertTrue(requireNotNull(plan.deferred["p2"]) { "应存在未选中原因" }.contains("WiFi"))
     }
 
     @Test
@@ -108,7 +108,7 @@ class PackPlannerTest {
             selection = selection("p2"),
         )
         assertTrue(plan.downloads.isEmpty())
-        assertTrue(plan.deferred["p2"]!!.contains("电量不足"))
+        assertTrue(requireNotNull(plan.deferred["p2"]) { "应存在未选中原因" }.contains("电量不足"))
     }
 
     @Test
@@ -122,7 +122,7 @@ class PackPlannerTest {
             selection = selection("p1"),
         )
         assertTrue(plan.downloads.isEmpty())
-        assertTrue(plan.deferred["p1"]!!.contains("存储不足"))
+        assertTrue(requireNotNull(plan.deferred["p1"]) { "应存在未选中原因" }.contains("存储不足"))
     }
 
     @Test
@@ -136,7 +136,7 @@ class PackPlannerTest {
             selection = selection("p1"),
         )
         assertTrue(plan.downloads.isEmpty())
-        assertTrue(plan.deferred["p1"]!!.contains("单片超预算"))
+        assertTrue(requireNotNull(plan.deferred["p1"]) { "应存在未选中原因" }.contains("单片超预算"))
     }
 
     @Test
@@ -151,7 +151,7 @@ class PackPlannerTest {
         )
         assertEquals("首片进本批", 1, plan.downloads.size)
         assertEquals("a", plan.downloads.first().packId)
-        assertTrue(plan.deferred["b"]!!.contains("总预算封顶"))
+        assertTrue(requireNotNull(plan.deferred["b"]) { "应存在未选中原因" }.contains("总预算封顶"))
     }
 
     @Test
@@ -222,7 +222,7 @@ class PackPlannerTest {
             selection = selection("main", autoDeps = false),
         )
         assertTrue(plan.downloads.isEmpty())
-        assertTrue(plan.deferred["main"]!!.contains("依赖未选中"))
+        assertTrue(requireNotNull(plan.deferred["main"]) { "应存在未选中原因" }.contains("依赖未选中"))
         assertTrue(plan.addedDependencies.isEmpty())
     }
 }

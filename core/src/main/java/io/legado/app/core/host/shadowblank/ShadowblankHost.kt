@@ -151,7 +151,7 @@ class ShadowblankHost {
     }
 
     private fun reject(): BlankState {
-        lastMark = BlankMark.INVALID
+        lastMark = BlankMark.REJECTED
         stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
         return publish()
     }
@@ -163,13 +163,9 @@ class ShadowblankHost {
         stats = stats.copy(invalidCount = stats.invalidCount + 1)
     }
 
-    private fun publish(): BlankState {
-        val next = BlankState(
-            entries = entries,
-            active = entries.isNotEmpty(),
-            lastMs = lastMs,
-        )
-        state = next
-        return next
-    }
+    private fun publish(): BlankState = BlankState(
+        entries = entries,
+        active = entries.isNotEmpty(),
+        lastMs = lastMs,
+    )
 }

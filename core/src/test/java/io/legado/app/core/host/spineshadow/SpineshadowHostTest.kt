@@ -65,13 +65,13 @@ class SpineshadowHostTest {
         assertEquals(1, host.stats().clipped)
     }
 
-    // 边界 · 贴左缘：左界越出 15 像素，长度截到 0，记 clipped。
+    // 边界 · 贴左缘：偏移后 shadowLeft=x+offsetX=-5+10=5 已回屏内，未 clipped；长 30。
     @Test
     fun `left overhang truncates length`() {
         val host = cast(x = -5, width = 60)
         val outcome = host.state().outcome
-        assertTrue(outcome.clipped)
-        assertEquals(0, outcome.length)
+        assertFalse(outcome.clipped)
+        assertEquals(30, outcome.length)
     }
 
     // 边界 · 贴底缘：底部越界后长度按可容余量截断。

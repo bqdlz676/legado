@@ -135,6 +135,17 @@ class LibraryValidateTest {
     }
 
     @Test
+    fun `章数等于十万边界通过`() {
+        // 红点：上限写成开区间，恰好在 100000 的合法目录被误驳。
+        assertEquals(SourceVerdict.Ok, validate(book(chapters = 100_000)))
+    }
+
+    @Test
+    fun `字数等于五千万边界通过`() {
+        assertEquals(SourceVerdict.Ok, validate(book(words = 50_000_000)))
+    }
+
+    @Test
     fun `合法书籍落 Ok`() {
         assertEquals(SourceVerdict.Ok, validate(book()))
     }

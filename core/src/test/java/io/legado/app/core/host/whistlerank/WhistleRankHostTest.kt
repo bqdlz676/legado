@@ -136,4 +136,21 @@ class WhistleRankHostTest {
         )
         assertTrue(gap >= 0.0)
     }
+
+    // 主路径：孔数 0、标准差 0.0 压非负下限等号，合法入榜，壁段归一化满分。
+    @Test
+    fun `zero holes and zero std accepted lower bound`() {
+        val entry = RankEntry("zero", 0, 0.0)
+        assertTrue(host.isValid(entry))
+        val bd = host.breakdown(entry, WeightScheme.BALANCED)
+        assertEquals(1.0, bd.wallRaw, 1e-9)
+    }
+
+    // 边界：孔数恰为参考上限 8 等号，孔段归一化截断为满分 1.0。
+    @Test
+    fun `reference holes equal gives full hole raw`() {
+        val entry = RankEntry("eight", RankBounds.REFERENCE_HOLES, 0.0)
+        val bd = host.breakdown(entry, WeightScheme.BALANCED)
+        assertEquals(1.0, bd.holeRaw, 1e-9)
+    }
 }

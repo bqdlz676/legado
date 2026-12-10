@@ -37,7 +37,11 @@ class ExportnameHost {
     var stats: ExportnameStats = ExportnameStats.Empty
         private set
 
-    /** 事件入口。 */
+    /**
+     * 事件入口。
+     * 为什么事件收口在这一个分派：字符清洗、截断兜底与日期序号装配只此一处改内部结果，
+     * 外部不就地拼文件名，保证 Ready/Degraded/Empty/Failed 四态迁移与命名口径一致。
+     */
     fun dispatch(event: NameEvent): NameResult {
         stats = stats.bumpEvent(1)
         when (event) {

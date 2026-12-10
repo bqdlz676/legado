@@ -2,7 +2,6 @@ package io.legado.app.ui.book.read.vertical
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -75,13 +74,11 @@ class VerticalLayoutEngineTest {
 
         // 第一段 7 字；第二段首字 offset = 7。
         val secondParaFirst = flatCells(page).first { it.offset == 7 }
-        val hit = engine.hitTest(
+        val hit = requireNotNull(engine.hitTest(
             secondParaFirst.x + secondParaFirst.width / 2f,
             secondParaFirst.y + secondParaFirst.height / 2f,
-        )
-
-        assertNotNull(hit)
-        assertEquals('第', hit!!.char)
+        )) { "应命中第二段首字字框" }
+        assertEquals('第', hit.char)
         assertEquals(7, hit.offset)
         assertEquals("第二段丁戊己。", hit.paragraphText)
         assertEquals(0, hit.pos)
@@ -104,7 +101,7 @@ class VerticalLayoutEngineTest {
         val text = "城濮之战晋师败楚".repeat(80)
         val first = engine.layout(text, W, H)
 
-        assertTrue("长文应翻页", engine.canNext)
+        assertEquals(true, engine.canNext)
         assertEquals(0, first.pageIndex)
 
         var page = first
@@ -120,9 +117,8 @@ class VerticalLayoutEngineTest {
         assertEquals(1f, page.progress, 1e-6f)
 
         // 上翻可回退。
-        val prev = engine.prev()
-        assertNotNull(prev)
-        assertEquals(steps - 1, prev!!.pageIndex)
+        val prev = requireNotNull(engine.prev()) { "上一页应存在" }
+        assertEquals(steps - 1, prev.pageIndex)
     }
 
     @Test
@@ -130,7 +126,7 @@ class VerticalLayoutEngineTest {
         val engine = newEngine()
         val page = engine.layout("", W, H)
 
-        assertTrue(page.columns.isEmpty())
+        assertEquals(emptyList<Column>(), page.columns)
         assertEquals(0f, page.progress, 1e-6f)
         assertNull(engine.hitTest(540f, 960f))
         // 空白页下翻页分区仍然可用。
@@ -146,10 +142,9 @@ class VerticalLayoutEngineTest {
         val page = engine.layout("城濮之战", W, H)
         val cell = flatCells(page).first()
 
-        val hit = engine.hitTest(cell.x + cell.width / 2f, cell.y + cell.height / 2f)
+        val hit = requireNotNull(engine.hitTest(cell.x + cell.width / 2f, cell.y + cell.height / 2f)) { "应命中首字字框" }
 
-        assertNotNull(hit)
-        assertEquals(cell.char, hit!!.char)
+        assertEquals(cell.char, hit.char)
         assertEquals(cell.offset, hit.offset)
         assertEquals("城濮之战", hit.paragraphText)
         assertEquals(0, hit.pos)
@@ -162,10 +157,8 @@ class VerticalLayoutEngineTest {
         val first = flatCells(page).first()
 
         // 首字方框左上角闭区间边界。
-        val hit = engine.hitTest(first.x, first.y)
-
-        assertNotNull(hit)
-        assertEquals(first.char, hit!!.char)
+        val hit = requireNotNull(engine.hitTest(first.x, first.y)) { "应命中首字左上角字框" }
+        assertEquals(first.char, hit.char)
         assertEquals(first.offset, hit.offset)
     }
 
@@ -176,10 +169,8 @@ class VerticalLayoutEngineTest {
         val last = flatCells(page).last()
 
         // 末字方框右下角闭区间边界。
-        val hit = engine.hitTest(last.x + last.width, last.y + last.height)
-
-        assertNotNull(hit)
-        assertEquals(last.char, hit!!.char)
+        val hit = requireNotNull(engine.hitTest(last.x + last.width, last.y + last.height)) { "应命中末字右下角字框" }
+        assertEquals(last.char, hit.char)
         assertEquals(last.offset, hit.offset)
     }
 
@@ -223,12 +214,11 @@ class VerticalLayoutEngineTest {
         val midY = (first.y + first.height + second.y) / 2f
         val midX = first.x + first.width / 2f
 
-        val hit = engine.hitTest(midX, midY)
-        assertNotNull(hit)
+        val hit = requireNotNull(engine.hitTest(midX, midY)) { "半行距内应回退到最近字" }
         val nearestOffset = if (abs(midY - (first.y + first.height / 2f)) <=
             abs(midY - (second.y + second.height / 2f))
         ) first.offset else second.offset
-        assertEquals(nearestOffset, hit!!.offset)
+        assertEquals(nearestOffset, hit.offset)
     }
 
     // ------------------------------------------------------------- page turn
@@ -257,15 +247,15 @@ class VerticalLayoutEngineTest {
         assertFalse("首次排版应为冷排版", engine.lastLayoutReusedCache)
 
         val second = engine.layout(text, W, H)
-        assertTrue("同尺寸重排应复用字位缓存", engine.lastLayoutReusedCache)
-        assertTrue(second.columns.isNotEmpty())
+        assertEquals(true, engine.lastLayoutReusedCache)
+        assertFalse(second.columns.isEmpty())
 
         engine.invalidateCache()
         assertNull(engine.currentPage)
         assertFalse(engine.lastLayoutReusedCache)
 
         val third = engine.layout(text, W, H)
-        assertTrue(third.columns.isNotEmpty())
+        assertFalse(third.columns.isEmpty())
         assertFalse("清缓存后再次排版应为冷排版", engine.lastLayoutReusedCache)
     }
 
@@ -300,8 +290,8 @@ class VerticalLayoutEngineTest {
         assertEquals(CharKind.PUNCT, VerticalCharClassifier.classify('，'))
         assertEquals(CharKind.SPACE, VerticalCharClassifier.classify(' '))
 
-        assertTrue(VerticalCharClassifier.isInlineScript(CharKind.LATIN))
-        assertTrue(VerticalCharClassifier.isInlineScript(CharKind.DIGIT))
+        assertEquals(true, VerticalCharClassifier.isInlineScript(CharKind.LATIN))
+        assertEquals(true, VerticalCharClassifier.isInlineScript(CharKind.DIGIT))
         assertFalse(VerticalCharClassifier.isInlineScript(CharKind.CJK))
     }
 
@@ -319,10 +309,10 @@ class VerticalLayoutEngineTest {
         assertTrue(byChar.containsKey('年'))
 
         // 拉丁/数字/年份 90° 侧排；CJK 正立。
-        assertTrue(byChar.getValue('A').rotated)
-        assertTrue(byChar.getValue('B').rotated)
-        assertTrue(byChar.getValue('1').rotated)
-        assertTrue(byChar.getValue('9').rotated)
+        assertEquals(true, byChar.getValue('A').rotated)
+        assertEquals(true, byChar.getValue('B').rotated)
+        assertEquals(true, byChar.getValue('1').rotated)
+        assertEquals(true, byChar.getValue('9').rotated)
         assertFalse(byChar.getValue('年').rotated)
     }
 }

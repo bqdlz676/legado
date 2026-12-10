@@ -154,6 +154,10 @@ class InkashenHost {
         if (stage == InkashenStage.Failed) {
             return reject()
         }
+        if (k.isNaN() || k.isInfinite()) {
+            fail("墨冷度非有限值：$k")
+            return state
+        }
         // 判据⑥：未设覆盖比时冷度上报被拒，快照保持 Empty。
         if (!coverKnown) {
             return reject()

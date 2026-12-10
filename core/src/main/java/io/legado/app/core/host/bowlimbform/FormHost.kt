@@ -89,7 +89,7 @@ class FormHost {
         return round3(result.tensionKgf / input.limbLengthCm)
     }
 
-    /** 批量成功率：成功条目占全部条目比例；空台账记 0.0 */
+    /** 批量成功率：成功条目占全部条目比例；空台账记 0.0；分母取全部条目，失败条目也计入分母，避免用成功子集自抬比例。 */
     fun batchSuccessRate(inputs: List<FormInput>): Double {
         if (inputs.isEmpty()) return 0.0
         val results = evaluateBatch(inputs)
@@ -141,8 +141,8 @@ class FormHost {
      * 反曲按 30cm 归一放大反曲储能效应，适用传统弓形注记，不适用现代滑轮弓。
      */
     private fun computeTension(input: FormInput): Double {
-        val ratio = clamp(input.stringLengthCm / input.limbLengthCm, 0.4, 1.2)
-        val reflexBoost = 1.0 + input.reflexCm / 30.0
+        val ratio = clamp(input.stringLengthCm / input.limbLengthCm, FormSpec.RATIO_MIN, FormSpec.RATIO_MAX)
+        val reflexBoost = 1.0 + input.reflexCm / FormSpec.REFLEX_DIVISOR
         return FormSpec.TENSION_K * input.limbLengthCm * reflexBoost * ratio
     }
 

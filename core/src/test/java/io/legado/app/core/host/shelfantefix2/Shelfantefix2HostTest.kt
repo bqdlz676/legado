@@ -151,4 +151,15 @@ class Shelfantefix2HostTest {
         val emptySnap = Shelfantefix2Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `remaining leaking on fixed event does not increment count again`() {
+        val h = Shelfantefix2Host()
+        h.dispatch(Shelfantefix2Event.SetTile(320))
+        h.dispatch(Shelfantefix2Event.SetFixed(false))
+        assertEquals(1, h.stats.leakingCount)
+        h.dispatch(Shelfantefix2Event.SetFixed(false))
+        assertEquals(1, h.stats.leakingCount)
+        assertTrue(h.state.leaking)
+    }
 }

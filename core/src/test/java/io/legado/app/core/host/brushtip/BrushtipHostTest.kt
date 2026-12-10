@@ -184,4 +184,42 @@ class BrushtipHostTest {
         assertEquals(0, empty.eventTotal)
         assertFalse(empty.snapshot().values.any { it != 0 })
     }
+
+    @Test
+    fun `reset retains accumulated counters`() {
+        val h = host()
+        h.dispatch(BrushtipEvent.Begin)
+        h.dispatch(BrushtipEvent.Feed(speed = 1f, pressure = 0.5f))
+        h.dispatch(BrushtipEvent.End)
+        h.dispatch(BrushtipEvent.Reset)
+        assertEquals(4, h.stats.eventTotal)
+        assertEquals(1, h.stats.taperedCount)
+        assertEquals(0, h.state.samples.size)
+        assertEquals(0f, h.state.taper, 0.0001f)
+        assertEquals(BrushtipStage.Empty, h.stage)
+    }
+
+    @Test
+    fun `degraded mark stays after later valid feed`() {
+        val h = host()
+        h.dispatch(BrushtipEvent.Begin)
+        h.dispatch(BrushtipEvent.Feed(speed = Float.NaN, pressure = 0.5f))
+        h.dispatch(BrushtipEvent.Feed(speed = 1f, pressure = 0.5f))
+        assertEquals(BrushtipStage.Degraded, h.stage)
+        assertEquals(1, h.stats.rejectedCount)
+    }
+
+    @Test
+    fun `mixed batch snapshot splits counters`() {
+        val h = host()
+        h.dispatch(BrushtipEvent.Begin)
+        h.dispatch(BrushtipEvent.Feed(speed = 1f, pressure = 0.5f))
+        h.dispatch(BrushtipEvent.Feed(speed = 6f, pressure = 2f))
+        h.dispatch(BrushtipEvent.End)
+        val snap = h.stats.snapshot()
+        assertEquals(4, snap["eventTotal"])
+        assertEquals(1, snap["clampedCount"])
+        assertEquals(1, snap["taperedCount"])
+        assertEquals(0, snap["rejectedCount"])
+    }
 }

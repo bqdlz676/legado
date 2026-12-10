@@ -149,7 +149,8 @@ class InkmaygreenHostTest {
         assertEquals(InkmaygreenStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(InkmaygreenEvent.SetLime(0.4f))
-        assertEquals(1, h.stats.rejectedCount)
+        // fail() 自身计 rejectedCount+1；其后 Failed 态 reject 再 +1，共 2
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(InkmaygreenMark.REJECTED, h.lastMark)
     }
 
@@ -161,7 +162,8 @@ class InkmaygreenHostTest {
         assertEquals(InkmaygreenStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(InkmaygreenEvent.SetBuckthorn(0.5f))
-        assertEquals(1, h.stats.rejectedCount)
+        // fail() 自身计 rejectedCount+1；其后 Failed 态 reject 再 +1，共 2
+        assertEquals(2, h.stats.rejectedCount)
     }
 
     @Test
@@ -186,5 +188,30 @@ class InkmaygreenHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = InkmaygreenStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `failed reason names buckthorn field`() {
+        val h = InkmaygreenHost()
+        h.dispatch(InkmaygreenEvent.SetBuckthorn(Float.NaN))
+        assertTrue(h.reason!!.contains("键树汁"))
+    }
+
+    @Test
+    fun `failed reason names lime field`() {
+        val h = InkmaygreenHost()
+        h.dispatch(InkmaygreenEvent.SetBuckthorn(0.5f))
+        h.dispatch(InkmaygreenEvent.SetLime(Float.NaN))
+        assertTrue(h.reason!!.contains("石灰"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkmaygreenHost()
+        h.dispatch(InkmaygreenEvent.SetBuckthorn(Float.POSITIVE_INFINITY))
+        h.dispatch(InkmaygreenEvent.Reset)
+        assertEquals(InkmaygreenStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkmaygreenMark.PLAIN, h.lastMark)
     }
 }

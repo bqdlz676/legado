@@ -99,6 +99,20 @@ class PaperPasteStepHostTest {
         assertFalse(host.isOverRange(STEP_LAYERS_MAX))
     }
 
+    // 上限界值成对：层数恰等于 STEP_LAYERS_MAX(20) 不判超范围；紧邻界外第一值 21 判超范围；
+    // 手算：≥7 均落 CANDLE 阶、THICK 档，两例阶次档位一致，差别只在 isOverRange 标记。
+    @Test
+    fun `上限 20 与界外 21 的阶次档位一致仅超范围标记不同`() {
+        val atMax = host.classify(STEP_LAYERS_MAX)
+        val beyond = host.classify(STEP_LAYERS_MAX + 1)
+        assertEquals(PasteStep.CANDLE, atMax.stage)
+        assertEquals(PaperTier.THICK, atMax.tier)
+        assertFalse(host.isOverRange(STEP_LAYERS_MAX))
+        assertEquals(PasteStep.CANDLE, beyond.stage)
+        assertEquals(PaperTier.THICK, beyond.tier)
+        assertTrue(host.isOverRange(STEP_LAYERS_MAX + 1))
+    }
+
     @Test
     fun `阶次前进判定为编号变大`() {
         assertTrue(host.advanced(1, 5))
@@ -123,5 +137,41 @@ class PaperPasteStepHostTest {
         assertEquals(a.stage, b.stage)
         assertEquals(a.tier, b.tier)
         assertEquals(a.onBoundary, b.onBoundary)
+    }
+
+    @Test
+    fun `plan flow and next stage`() {
+        val mid = host.plan(3)
+        assertEquals(PasteStep.PASTE, mid.current)
+        assertEquals(PasteStep.PAINT, mid.next)
+        assertEquals(listOf(PasteStep.PAINT, PasteStep.CANDLE), mid.remaining)
+        assertFalse(mid.done)
+
+        val done = host.plan(7)
+        assertTrue(done.done)
+        assertEquals(null, done.next)
+        assertTrue(done.remaining.isEmpty())
+
+        // why：plan(1) 当前阶为 FRAME（层数 1≤边界2，PaperPasteStepHost.kt L42），next 取序号大于 FRAME 的第一阶 PASTE（L111-114）；旧值为旧主件行为。
+        assertEquals(PasteStep.PASTE, host.nextStage(1))
+        assertEquals(listOf(PasteStep.SPLIT, PasteStep.FRAME, PasteStep.PASTE, PasteStep.PAINT, PasteStep.CANDLE), host.flowOrder())
+        assertEquals(4, host.gapBetween(PasteStep.SPLIT, PasteStep.CANDLE))
+    }
+
+    @Test
+    fun `helpers boundaries ranges tiers`() {
+        val table = host.boundaryTable()
+        assertEquals(listOf(2, 4, 6), table.map { it.value })
+        assertTrue(host.isBoundaryLayer(2))
+        assertFalse(host.isBoundaryLayer(3))
+        assertEquals(IntRange(1, 2), host.layerRangeOf(PasteStep.FRAME))
+        assertEquals(4, host.tierRank(PaperTier.THICK))
+        assertTrue(host.reachedStage(5, PasteStep.PAINT))
+        assertFalse(host.reachedStage(3, PasteStep.PAINT))
+
+        val later = host.laterStage(host.classify(1), host.classify(7))
+        assertEquals(PasteStep.CANDLE, later.stage)
+        assertEquals(8, host.suggestLayers(PasteStep.CANDLE))
+        assertEquals(5, host.stageInfos().size)
     }
 }

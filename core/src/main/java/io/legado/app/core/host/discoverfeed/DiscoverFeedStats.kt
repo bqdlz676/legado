@@ -66,7 +66,7 @@ class DiscoverFeedStatsRecorder {
         clipped++
     }
 
-    /** 取当前计数只读快照。 */
+    /** 取当前计数只读快照；冻结一份副本对外，避免观测层顺手改掉内部累计值。 */
     fun snapshot(): DiscoverFeedStats =
         DiscoverFeedStats(events, rejected, deduped, reordered, clipped)
 }

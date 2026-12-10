@@ -182,4 +182,25 @@ class GluebedHostTest {
         assertEquals(0L, snap["failed"])
         assertEquals(1L, snap["events"])
     }
+
+    @Test
+    fun `复位回到空闲但累计计数保留不清零`() {
+        val h = host()
+        h.probe(200, 10, 20)
+        h.accept(BedEvent.Reset)
+        val s = h.stats()
+        assertEquals(1L, s.events)
+        assertEquals(1L, s.ready)
+        assertEquals(BedStage.Empty, h.stage())
+    }
+
+    @Test
+    fun `书脊负且页数零优先判非法而非空页`() {
+        val h = host()
+        val r = h.probe(-1, 5, 0)
+        assertEquals(BedStage.Failed, h.stage())
+        assertEquals(0L, h.stats().empty)
+        assertEquals(1L, h.stats().failed)
+        assertEquals(1L, h.stats().illegalNegative)
+    }
 }

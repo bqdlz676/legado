@@ -1,5 +1,7 @@
 package io.legado.app.core.host.lorepin
 
+import kotlin.math.max
+
 /**
  * 定位回源统计只读快照（供壳层接线观测打点，不参与回源判定）。
  *
@@ -52,7 +54,7 @@ class LorepinStats(
         emitted = emitted + other.emitted,
         ambiguous = ambiguous + other.ambiguous,
         misses = misses + other.misses,
-        lastMs = maxOf(lastMs, other.lastMs),
+        lastMs = max(lastMs, other.lastMs),
     )
 
     /** 只读快照：字段名稳定，供观测层消费。 */

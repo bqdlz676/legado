@@ -121,6 +121,14 @@ class ScissorPathWeightHostTest {
         assertEquals(0.0, board.ranked.first().score, 1e-9)
     }
 
+    // 密度 +Inf 不命中 NaN 分支，也不得被钳成满格密度；密度段按零密度兜底。
+    @Test
+    fun `Inf密度回退零密度不拿满格`() {
+        val items = listOf(WeightItem("z", Double.POSITIVE_INFINITY, 100.0))
+        val board = host.rankAll(items, WeightScheme.BALANCED)
+        assertEquals(0.0, board.ranked.first().contribution.densityContrib, 1e-9)
+    }
+
     @Test
     fun `NaN耗用按最省处理不抛异常`() {
         // 耗用 NaN 视为零耗用，利用分取最高；不产生异常与 null。
@@ -134,7 +142,7 @@ class ScissorPathWeightHostTest {
         // 幂等：无缓存无随机，两次排序 id 序列与总分一致。
         val (first, second) = host.rankTwice(sampleItems(), WeightScheme.BALANCED)
         assertEquals(first.ranked.map { it.id }, second.ranked.map { it.id })
-        assertEquals(first.ranked.map { it.score }, second.ranked.map { it.score }, 1e-9)
+        assertEquals(first.ranked.map { it.score }, second.ranked.map { it.score })
     }
 
     @Test

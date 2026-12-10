@@ -176,4 +176,31 @@ class FlattenHeatHostTest {
         assertEquals(0, m.suggested)
         assertEquals(900, m.safeUpper)
     }
+
+    @Test
+    fun `五态批均温最高温判定回带纸性上限`() {
+        val models = listOf(
+            host.judge(300, FlattenHeatPaper.Plain),
+            host.judge(600, FlattenHeatPaper.Xuan),
+            host.judge(0, FlattenHeatPaper.Plain),
+            host.judge(1001, FlattenHeatPaper.Plain),
+            host.judge(900, FlattenHeatPaper.Coated),
+        )
+        val s = stats.summarize(models)
+        assertEquals(450, s.averageTemp)
+        assertEquals(900, s.maxTemp)
+        val xuan = host.judge(600, FlattenHeatPaper.Xuan)
+        assertTrue(xuan.paper === FlattenHeatPaper.Xuan)
+        assertEquals(500, xuan.safeUpper)
+    }
+
+    @Test
+    fun `建议温度补下限压上限厚纸上限保留`() {
+        assertEquals(100, host.suggestOf(40, FlattenHeatPaper.Xuan))
+        assertEquals(500, host.suggestOf(600, FlattenHeatPaper.Xuan))
+        assertEquals(800, host.suggestOf(800, FlattenHeatPaper.Thick))
+        assertEquals(700, host.suggestOf(900, FlattenHeatPaper.Plain))
+        val plain = host.judge(300, FlattenHeatPaper.Plain)
+        assertTrue(plain.paper === FlattenHeatPaper.Plain)
+    }
 }

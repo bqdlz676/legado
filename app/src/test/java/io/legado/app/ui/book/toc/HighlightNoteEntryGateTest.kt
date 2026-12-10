@@ -51,16 +51,16 @@ class HighlightNoteEntryGateTest {
     fun `在场段重复打开 canOpen 放行 tryOpen 第二道挡下`() {
         val gate = NoteDialogExitGate()
 
-        assertTrue(gate.tryOpen())
+        assertEquals(true, gate.tryOpen())
         assertEquals(ReaderSheetExitPhase.OPEN, gate.phase)
 
         // 第二道：节点已在场，重复打开不叠第二个 Fragment；第一道 canOpen 在场段为 true。
-        assertTrue(gate.canOpen)
+        assertEquals(true, gate.canOpen)
         val second = gate.tryOpen()
 
         assertFalse(second)
         assertEquals(ReaderSheetExitPhase.OPEN, gate.phase)
-        assertTrue(gate.isComposed)
+        assertEquals(true, gate.isComposed)
         // 拒收可观测：计数 +1，留存拒收时阶段。
         assertEquals(1, gate.rejectedTransitionCount)
         assertEquals(ReaderSheetExitPhase.OPEN, gate.lastRejectedPhase)
@@ -71,11 +71,11 @@ class HighlightNoteEntryGateTest {
         val gate = NoteDialogExitGate()
 
         assertEquals(ReaderSheetExitPhase.REMOVED, gate.phase)
-        assertTrue(gate.canOpen)
+        assertEquals(true, gate.canOpen)
 
         val first = gate.tryOpen()
 
-        assertTrue(first)
+        assertEquals(true, first)
         assertEquals(ReaderSheetExitPhase.OPEN, gate.phase)
         // 放行只登记一次：在场段第二次打开不再放行。
         assertFalse(gate.tryOpen())
@@ -87,7 +87,7 @@ class HighlightNoteEntryGateTest {
         val gate = NoteDialogExitGate()
 
         // 首次放行到在场段。
-        assertTrue(gate.tryOpen())
+        assertEquals(true, gate.tryOpen())
         assertEquals(ReaderSheetExitPhase.OPEN, gate.phase)
 
         // 离场段 → 收束复位回 REMOVED：子树摘除、可见性翻回 false、可开恢复。
@@ -97,13 +97,13 @@ class HighlightNoteEntryGateTest {
         assertEquals(ReaderSheetExitPhase.REMOVED, gate.phase)
         assertFalse(gate.isComposed)
         assertFalse(gate.visible)
-        assertTrue(gate.canOpen)
+        assertEquals(true, gate.canOpen)
 
         // 收束后重开：第二道再次放行，回到在场可见态。
-        assertTrue(gate.tryOpen())
+        assertEquals(true, gate.tryOpen())
         assertEquals(ReaderSheetExitPhase.OPEN, gate.phase)
-        assertTrue(gate.isComposed)
-        assertTrue(gate.visible)
+        assertEquals(true, gate.isComposed)
+        assertEquals(true, gate.visible)
     }
 
     @Test

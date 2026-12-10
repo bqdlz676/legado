@@ -76,7 +76,7 @@ class SickleStepStats {
     fun avgEffort(results: List<SickleStepResult>, host: SickleStepHost): Double {
         val valid = results.filter { it.isOk() && it.level != null }
         if (valid.isEmpty()) return 0.0
-        return valid.map { host.effortOf(it.level!!) }.average()
+        return valid.mapNotNull { it.level }.map { host.effortOf(it) }.average()
     }
 
     /** 落阶条数最多的阶别；空清单返回 null。 */
@@ -115,13 +115,14 @@ class SickleStepStats {
     /** 劳力总付出：有效记录 effort 累加，用于整批工序排工估算。 */
     fun totalEffort(results: List<SickleStepResult>, host: SickleStepHost): Double {
         return results.filter { it.isOk() && it.level != null }
-            .sumOf { host.effortOf(it.level!!) }
+            .mapNotNull { it.level }
+            .sumOf { host.effortOf(it) }
     }
 
     /** 已出现阶别中劳力系数最高者；空清单返回 null。 */
     fun maxEffortLevel(results: List<SickleStepResult>, host: SickleStepHost): SickleStepLevel? {
         return results.filter { it.isOk() && it.level != null }
-            .map { it.level!! }
+            .mapNotNull { it.level }
             .distinct()
             .maxByOrNull { host.effortOf(it) }
     }

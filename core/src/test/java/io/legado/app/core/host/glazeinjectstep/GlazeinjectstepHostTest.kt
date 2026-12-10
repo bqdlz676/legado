@@ -150,4 +150,28 @@ class GlazeinjectstepHostTest {
         assertEquals(1, stats.validCount)
         assertEquals(2, stats.invalidCount)
     }
+
+    @Test
+    fun `派生进度余量中值与下一阶名回查`() {
+        val r = host.classify(0.20)
+        assertEquals(0.25, r.progress, 1e-9)
+        assertEquals(0.10, r.distanceToNext, 1e-9)
+        assertEquals(0.20, r.bandMidpoint, 1e-9)
+        assertEquals("施釉", r.nextStageName)
+        assertEquals("出窑", host.finalStageName())
+        assertTrue(host.stageAt(5) == null)
+        assertEquals(5, host.stageCount())
+    }
+
+    @Test
+    fun `跃迁升降方向分别归集统计`() {
+        val thicknesses = listOf(0.05, 0.30, 1.50, 0.05)
+        val results = host.classifyAll(thicknesses)
+        val transitions = host.transitions(thicknesses)
+        val stats = StepStats.compute(results, transitions)
+        assertEquals(3, stats.transitionCount)
+        assertEquals(2, stats.riseCount)
+        assertEquals(1, stats.fallCount)
+        assertTrue(stats.fallCount > 0)
+    }
 }

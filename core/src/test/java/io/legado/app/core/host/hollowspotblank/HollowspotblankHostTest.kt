@@ -181,4 +181,31 @@ class HollowspotblankHostTest {
         )
         assertEquals(2, HollowspotblankStats.baselineMatchCount(results))
     }
+
+    // 对账 · 档位占比与种类数：两件回落一档正常，三种档位各占三分之一。
+    @Test
+    fun `share and distinct cases`() {
+        val results = listOf(
+            HollowspotblankHost.fromNull(),
+            HollowspotblankHost.allNaN(),
+            HollowspotblankHost.sanitize(120.0, 60.0, 12.0, 800.0)
+        )
+        assertEquals(3, HollowspotblankStats.distinctCases(results))
+        assertEquals(1.0 / 3.0, HollowspotblankStats.shareOf(results, BlankCase.EMPTY_STONE), 1e-9)
+    }
+
+    // 对账 · 回落来源标记与审计汇总：基准补位记 baseline，截断类记 clamp；不合格数为零。
+    @Test
+    fun `source marker and audit summary`() {
+        val results = listOf(
+            HollowspotblankHost.fromNull(),
+            HollowspotblankHost.huge(9999.0, 50.0, 10.0, 1000.0)
+        )
+        assertEquals(BLANK_SOURCE_BASELINE, HollowspotblankHost.sourceOf(BlankCase.EMPTY_STONE))
+        assertEquals(BLANK_SOURCE_CLAMP, HollowspotblankHost.sourceOf(BlankCase.HUGE))
+        val summary = HollowspotblankStats.audit(results)
+        assertEquals(2, summary.total)
+        assertEquals(2, summary.fallbackCount)
+        assertEquals(0, summary.indeterminateCount)
+    }
 }

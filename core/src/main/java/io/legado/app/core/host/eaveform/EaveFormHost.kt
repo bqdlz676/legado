@@ -53,10 +53,10 @@ class EaveFormHost {
         grade: Int,
         nowMs: Long,
     ): EaveState {
-        // 先拦开间：NaN 会污染后续比例与曲线计算，故在任何除法之前拒收。
-        if (bayWidth.isNaN()) return EaveState.Failed("bay_width_nan", 0, nowMs)
+        // 先拦开间：NaN 与无穷大会污染后续比例与曲线计算，故在任何除法之前拒收。
+        if (!bayWidth.isFinite()) return EaveState.Failed("bay_width_nan", 0, nowMs)
         if (bayWidth <= 0.0) return EaveState.Failed("bay_width_invalid", 0, nowMs)
-        if (columnHeight.isNaN()) return EaveState.Failed("column_height_nan", 1, nowMs)
+        if (!columnHeight.isFinite()) return EaveState.Failed("column_height_nan", 1, nowMs)
         if (columnHeight <= 0.0) return EaveState.Failed("column_height_invalid", 1, nowMs)
         if (grade < GRADE_MIN || grade > GRADE_MAX) {
             return EaveState.Failed("grade_out_of_range", -1, nowMs)

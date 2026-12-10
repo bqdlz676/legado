@@ -129,4 +129,31 @@ class PageturnHostTest {
         assertEquals(30, snap["progressSnap"])
         assertEquals(7, snap["remainingSnap"])
     }
+
+    @Test
+    fun `ready clears hint and reason`() {
+        val h = host()
+        h.dispatch(TurnEvent.Progress(3, 10, 2, 5, 1000L))
+        assertEquals(TurnMark.PLAIN, h.lastMark)
+        assertEquals("", h.lastHint)
+        assertEquals("", h.reason)
+    }
+
+    @Test
+    fun `fail reset clear hint and invalid reason`() {
+        val failed = host()
+        failed.dispatch(TurnEvent.Fail("turn-crash"))
+        assertEquals(TurnMark.FAILED, failed.lastMark)
+        assertEquals("turn-failed", failed.lastHint)
+
+        failed.dispatch(TurnEvent.Reset)
+        assertEquals(TurnMark.PLAIN, failed.lastMark)
+        assertEquals("", failed.lastHint)
+        assertEquals("", failed.reason)
+
+        val bad = host()
+        bad.dispatch(TurnEvent.Progress(1, -3, 0, 5, 1000L))
+        assertEquals("page-bound-negative", bad.reason)
+        assertEquals(1, bad.stats.invalidCount)
+    }
 }

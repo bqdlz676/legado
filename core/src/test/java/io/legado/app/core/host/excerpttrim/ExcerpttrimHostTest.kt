@@ -110,10 +110,11 @@ class ExcerpttrimHostTest {
         h.report("  带空白  ", 2L)
         h.report("", 3L)
         val snap = h.stats().snapshot()
-        assertEquals(3, snap["events"])
-        assertEquals(1, snap["ready"])
-        assertEquals(1, snap["repaired"])
-        assertEquals(1, snap["empty"])
+        // snapshot 返回 Map<String, Long>（ExcerpttrimStats:30），字面量用 Long
+        assertEquals(3L, snap["events"])
+        assertEquals(1L, snap["ready"])
+        assertEquals(1L, snap["repaired"])
+        assertEquals(1L, snap["empty"])
     }
 
     @Test
@@ -121,7 +122,7 @@ class ExcerpttrimHostTest {
         val h = host()
         h.report("无尽长河…", 1L)
         val snap = h.stats().snapshot()
-        assertEquals(1, snap["ellipsisFixed"])
+        assertEquals(1L, snap["ellipsisFixed"])
     }
 
     @Test
@@ -132,5 +133,27 @@ class ExcerpttrimHostTest {
         assertEquals(TrimStage.Empty, h.stage())
         assertEquals("", h.state().cleaned)
         assertEquals(0, h.state().changes)
+    }
+
+    // 对账 · 改动四处仍在阈值内放行，达到五处才降级。
+    @Test
+    fun `four changes stay ready under degrade threshold`() {
+        val h = host()
+        val r = h.report("  甲…\n\n\n乙  ", 100L)
+        // 改动=外缘空格 1 + 多余空行 1 + 省略号 1 = 3（ExcerpttrimHost:46-78），未达 DEGRADE_AT=5 仍 Ready
+        assertEquals(3, r.changes)
+        assertEquals(TrimStage.Ready, h.stage())
+    }
+
+    // 对账 · 复位只回空闲面孔，事件总数与放行计数保留。
+    @Test
+    fun `reset keeps accumulated stats`() {
+        val h = host()
+        h.report("干净文本", 1L)
+        h.accept(TrimEvent.Reset)
+        val snap = h.stats().snapshot()
+        // snapshot 返回 Map<String, Long>（ExcerpttrimStats:30），字面量用 Long
+        assertEquals(1L, snap["events"])
+        assertEquals(1L, snap["ready"])
     }
 }

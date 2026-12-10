@@ -66,9 +66,9 @@ class LatticedepthHost {
             publish(depth, paper, 0, through = false, suggest = 0, nowMs)
             return
         }
-        val threshold = paper * THROUGH_NUMERATOR / THROUGH_DENOMINATOR
+        val threshold = (paper.toLong() * THROUGH_NUMERATOR / THROUGH_DENOMINATOR).toInt()
         val through = depth > threshold
-        val bump = depth * BUMP_NUMERATOR / BUMP_DENOMINATOR
+        val bump = (depth.toLong() * BUMP_NUMERATOR / BUMP_DENOMINATOR).toInt()
         val suggest = if (through) threshold else depth
         stats = stats.copy(
             pressCount = stats.pressCount + 1,

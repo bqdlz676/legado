@@ -9,6 +9,9 @@ package io.legado.app.core.host.shortcutconflict
  * - 负编码 / 空标识 / 负时刻：落非法态，不抛异常；
  * - 移除查无此项：按乱序拒收；
  * - 四态 Ready / Degraded(存在冲突) / Empty(无绑定样本) / Failed(非法入参)。
+ *
+ * 为什么这样做：同码分组、相邻冲突对与建议解绑项收口在本类，壳层只发登记 / 移除 / 扫描事件，
+ * 不就地拼冲突表，避免各入口对同一绑定集合各扫一套；适用条件：不读系统时钟，nowMs 由外部入参透传，不碰平台类型。
  */
 class ShortcutconflictHost {
 

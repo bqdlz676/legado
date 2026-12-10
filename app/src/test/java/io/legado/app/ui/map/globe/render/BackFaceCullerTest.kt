@@ -3,7 +3,6 @@ package io.legado.app.ui.map.globe.render
 import io.legado.app.ui.map.globe.math.Vec3
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -26,7 +25,7 @@ class BackFaceCullerTest {
     @Test
     fun `翻面风序的背面片按 BACK_FACE 剔除`() {
         val decision = BackFaceCuller.shouldCull(frontA, frontC, frontB)
-        assertTrue(decision.culled)
+        assertEquals(true, decision.culled)
         assertEquals(CullReason.BACK_FACE, decision.reason)
     }
 
@@ -36,7 +35,7 @@ class BackFaceCullerTest {
         val b = Vec3(0.0, 1.0, -1.0)
         val c = Vec3(-1.0, 0.0, -1.0)
         val decision = BackFaceCuller.shouldCull(a, b, c)
-        assertTrue(decision.culled)
+        assertEquals(true, decision.culled)
         assertEquals(CullReason.BACK_HEMISPHERE, decision.reason)
     }
 
@@ -50,20 +49,20 @@ class BackFaceCullerTest {
 
     @Test
     fun `法线朝相机点积为正`() {
-        assertTrue(BackFaceCuller.faceFacing(Vec3.UNIT_Z))
+        assertEquals(true, BackFaceCuller.faceFacing(Vec3.UNIT_Z))
         assertFalse(BackFaceCuller.faceFacing(Vec3(0.0, 0.0, -1.0)))
     }
 
     @Test
     fun `背面半球顶点判定`() {
-        assertTrue(BackFaceCuller.hemisphereVisible(Vec3(0.0, 0.0, 1.0)))
+        assertEquals(true, BackFaceCuller.hemisphereVisible(Vec3(0.0, 0.0, 1.0)))
         assertFalse(BackFaceCuller.hemisphereVisible(Vec3(0.0, 0.0, -1.0)))
     }
 
     @Test
     fun `视线方向改变时朝向判定随之改变`() {
         val normal = Vec3.UNIT_Z
-        assertTrue(BackFaceCuller.faceFacing(normal, Vec3.UNIT_Z))
+        assertEquals(true, BackFaceCuller.faceFacing(normal, Vec3.UNIT_Z))
         assertFalse(BackFaceCuller.faceFacing(normal, Vec3(0.0, 0.0, -1.0)))
     }
 }

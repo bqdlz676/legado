@@ -38,7 +38,7 @@ class FlingedgeHost {
     }
 
     private fun onAssess(event: EdgeEvent.Assess): EdgeHostState {
-        if (event.viewportHeight <= 0L) {
+        if (event.viewportHeight <= 0L || event.viewportHeight > EdgeSpec.MAX_VIEWPORT) {
             return enterFailed("视口高度非法：${event.viewportHeight} px")
         }
         if (event.contentHeight < 0L || event.contentHeight > EdgeSpec.MAX_CONTENT) {

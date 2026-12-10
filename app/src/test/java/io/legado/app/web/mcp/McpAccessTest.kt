@@ -5,6 +5,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.net.InetAddress
 
+/**
+ * MCP 访问白名单与端点地址的契约守卫。
+ *
+ * 守的边界：放行名单同时包含回环（localhost / 127.0.0.1 / ::1）与局域网地址；origin 由 host 按 http 推导；
+ * 有 LAN 地址就用 LAN 地址，列表为空才回落回环；令牌请求头必须非空，不能退成无头访问。
+ */
 class McpAccessTest {
 
     @Test

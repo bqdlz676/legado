@@ -190,4 +190,25 @@ class HuskpeelStepHostTest {
         assertEquals(0, host.stats().samples)
         assertEquals(0, host.stats().gradingCount)
     }
+
+    // 对账 · 判定计数与最近结果回查：一次达标判定样本数一、分级阶计一。
+    @Test
+    fun `sample count and latest outcome after resolve`() {
+        val host = HuskpeelStepHost()
+        host.resolve(compliantSpec())
+        assertEquals(1, host.sampleCount())
+        assertEquals(1, host.stats().samples)
+        assertEquals(1, host.stats().gradingCount)
+        assertEquals(HuskpeelStage.GRADING, host.latest().stage)
+    }
+
+    // 对账 · 卡点闸门：水分未达标只过四道，下一道提示砻谷。
+    @Test
+    fun `blocked gate passes four and next label`() {
+        val host = HuskpeelStepHost()
+        val spec = compliantSpec().copy(moisturePct = 16.0)
+        val outcome = (host.resolve(spec) as HuskpeelStepState.Ready).outcome
+        assertEquals(4, outcome.gatesPassed)
+        assertEquals(HuskpeelStage.HULLING.label, outcome.nextStageLabel)
+    }
 }

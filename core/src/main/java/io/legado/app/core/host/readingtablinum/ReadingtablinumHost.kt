@@ -137,18 +137,13 @@ class ReadingtablinumHost {
         rawTiers = n
 
         recomputeReach()
-        // 拥挤由卷轴闸门判定：层数事件只回读快照标记，不重复累计拥挤计数，避免同态双计。
+        // 拥挤由卷轴闸门判定：层数事件只回读快照标记，不重复累计拥挤计数，避免同态双计；计数只在卷轴 setter 收口。
         crowded = scrolls > CROWD_GATE
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingtablinumMark.CLAMPED
-            }
-            crowded -> {
-                degraded = true
-                stats = stats.copy(crowdedCount = stats.crowdedCount + 1)
-                lastMark = ReadingtablinumMark.CROWDED
             }
             else -> lastMark = ReadingtablinumMark.PLAIN
         }

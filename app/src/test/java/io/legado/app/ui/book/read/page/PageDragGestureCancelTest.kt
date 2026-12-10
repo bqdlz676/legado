@@ -5,6 +5,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 落文 · 翻页拖拽手势取消接线契约单测（纯 JVM，按走查缝读源码）。
+ *
+ * 覆盖：内容刷新保留进行中的翻页拖拽（不调硬取消）、硬取消先释放拖拽再断触点；
+ * 顺序断言锁定各装配调用在源码段内的先后位置。
+ */
 class PageDragGestureCancelTest {
 
     @Test

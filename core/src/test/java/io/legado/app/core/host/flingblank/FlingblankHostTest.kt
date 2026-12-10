@@ -132,6 +132,50 @@ class FlingblankHostTest {
         assertEquals(0, snap["invalidCount"])
     }
 
+    @Test
+    fun `超上限内容速度非法等长落短快照回带时刻`() {
+        val overContent = FlingblankHost()
+        overContent.dispatch(BlankEvent.Evaluate(contentHeight = 100_000_001L, viewportHeight = 300L, velocityPxS = 0, nowMs = 1L))
+        assertTrue(overContent.state is BlankHostState.Failed)
+
+        val overVelocity = FlingblankHost()
+        overVelocity.dispatch(BlankEvent.Evaluate(contentHeight = 1000L, viewportHeight = 300L, velocityPxS = 1_000_001, nowMs = 1L))
+        assertTrue(overVelocity.state is BlankHostState.Failed)
+        val negVelocity = FlingblankHost()
+        negVelocity.dispatch(BlankEvent.Evaluate(contentHeight = 1000L, viewportHeight = 300L, velocityPxS = -1_000_001, nowMs = 1L))
+        assertTrue(negVelocity.state is BlankHostState.Failed)
+
+        val equal = FlingblankHost()
+        equal.dispatch(BlankEvent.Evaluate(contentHeight = 300L, viewportHeight = 300L, velocityPxS = 500, nowMs = 2L))
+        assertTrue(equal.state is BlankHostState.Empty)
+
+        val ready = FlingblankHost()
+        ready.dispatch(BlankEvent.Evaluate(contentHeight = 1000L, viewportHeight = 300L, velocityPxS = 500, nowMs = 61L))
+        assertEquals(61L, ready.state.snapshot().nowMs)
+        assertEquals("", ready.state.snapshot().reason)
+    }
+
+    @Test
+    fun `综合批次各计数与复位保留统计`() {
+        val h = FlingblankHost()
+        h.dispatch(BlankEvent.Evaluate(contentHeight = 1000L, viewportHeight = 300L, velocityPxS = 500, nowMs = 1L))
+        h.dispatch(BlankEvent.Evaluate(contentHeight = 200L, viewportHeight = 300L, velocityPxS = 500, nowMs = 2L))
+        h.dispatch(BlankEvent.Evaluate(contentHeight = 1000L, viewportHeight = 300L, velocityPxS = 0, nowMs = 3L))
+        h.dispatch(BlankEvent.DataMissing("缺数据"))
+        h.dispatch(BlankEvent.Evaluate(contentHeight = -5L, viewportHeight = 300L, velocityPxS = 0, nowMs = 4L))
+        val s = h.stats
+        assertEquals(5, s.eventTotal)
+        assertEquals(1, s.readyCount)
+        assertEquals(2, s.blankCount)
+        assertEquals(2, s.invalidCount)
+        assertEquals(3, s.evaluateCount)
+
+        h.dispatch(BlankEvent.Reset)
+        assertEquals(5, h.stats.eventTotal)
+        assertEquals(1, h.stats.readyCount)
+        assertTrue(h.state is BlankHostState.Empty)
+    }
+
     private fun BlankHostState.snapshot(): BlankSnapshot = when (this) {
         is BlankHostState.Ready -> snapshot
         is BlankHostState.Degraded -> snapshot

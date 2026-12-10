@@ -1,5 +1,7 @@
 package io.legado.app.core.host.fontfallback
 
+import kotlin.math.max
+
 /**
  * 字体缺字回退状态机模型（包 C）。
  *
@@ -63,7 +65,7 @@ data class Coverage(
             var current = sorted[0]
             for (range in sorted.drop(1)) {
                 if (range.first <= current.last + 1) {
-                    current = IntRange(current.first, maxOf(current.last, range.last))
+                    current = IntRange(current.first, max(current.last, range.last))
                 } else {
                     out.add(current)
                     current = range

@@ -165,10 +165,6 @@ class Shelfabacus3Host {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (chipped) {
-            degraded = true
-            stats = stats.copy(chippedCount = stats.chippedCount + 1)
-        }
         lastMark = when {
             clamped -> Shelfabacus3Mark.CLAMPED
             chipped -> Shelfabacus3Mark.CHIPPED

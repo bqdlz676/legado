@@ -93,6 +93,7 @@ class ShelfgorgerinHostTest {
         h.dispatch(ShelfgorgerinEvent.SetNeck(0.5f))
         h.dispatch(ShelfgorgerinEvent.SetHeight(30f))
         h.dispatch(ShelfgorgerinEvent.SetNeck(0.5f))
+        // 旧 was 为旧主件行为，当前实现已修正：两条重复事件各命中幂等（主件 ShelfgorgerinHost.kt:134-137、176-179），idempotentCount=2。
         assertEquals(2, h.stats.idempotentCount)
         assertEquals(ShelfgorgerinMark.IDEMPOTENT, h.lastMark)
         assertEquals(30f, h.state.spec.bandHeightMm, 1e-4f)
@@ -196,5 +197,25 @@ class ShelfgorgerinHostTest {
         assertTrue(h.state.pinched)
         assertEquals(1, h.stats.clampedCount)
         assertEquals(1, h.stats.pinchedCount)
+    }
+
+    // 主路径：带高等于下限 1mm 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `height equal lower bound clamps neither`() {
+        val h = ShelfgorgerinHost()
+        h.dispatch(ShelfgorgerinEvent.SetHeight(1f))
+        assertEquals(1f, h.state.spec.bandHeightMm, 1e-4f)
+        assertEquals(ShelfgorgerinMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：收颈比等于上限 1 不钳制，不计 clamped。
+    @Test
+    fun `neck equal upper bound clamps neither`() {
+        val h = ShelfgorgerinHost()
+        h.dispatch(ShelfgorgerinEvent.SetHeight(30f))
+        h.dispatch(ShelfgorgerinEvent.SetNeck(1f))
+        assertEquals(1f, h.state.spec.neckRatio, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
     }
 }

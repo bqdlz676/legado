@@ -46,10 +46,10 @@ class LadleWeightHost {
     fun degreeSegmentScore(degree: Double): Double {
         if (!degree.isFinite() || degree < 0.0) return LadleWeightSegment.SCORE_ZERO
         return when {
-            degree < 4.0 -> LadleWeightSegment.DEG_LI
-            degree < 10.0 -> LadleWeightSegment.DEG_JIANG
-            degree < 18.0 -> LadleWeightSegment.DEG_GU
-            degree < 28.0 -> LadleWeightSegment.DEG_CHUN
+            degree < LadleWeightSegment.DEG_JIANG_BOUND -> LadleWeightSegment.DEG_LI
+            degree < LadleWeightSegment.DEG_GU_BOUND -> LadleWeightSegment.DEG_JIANG
+            degree < LadleWeightSegment.DEG_CHUN_BOUND -> LadleWeightSegment.DEG_GU
+            degree < LadleWeightSegment.DEG_ZHOU_BOUND -> LadleWeightSegment.DEG_CHUN
             else -> LadleWeightSegment.DEG_ZHOU
         }
     }

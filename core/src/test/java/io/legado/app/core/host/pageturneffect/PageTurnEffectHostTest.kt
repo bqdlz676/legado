@@ -204,4 +204,27 @@ class PageTurnEffectHostTest {
         assertEquals(PageTurnEffectStats.Empty.eventTotal, 0)
         assertNull(h.reason)
     }
+
+    @Test
+    fun `nan anchor lands failed and counts invalid`() {
+        val h = host()
+        h.dispatch(PageTurnEvent.BeginDrag(Float.NaN))
+        assertEquals(TurnStage.Failed, h.stage)
+        assertEquals(1, h.stats.invalidCount)
+        assertEquals(TurnMark.INVALID, h.lastMark)
+        assertEquals("BAD_ANCHOR", h.lastHint)
+    }
+
+    @Test
+    fun `set kind fade stays plain and reject keeps reason`() {
+        val h = host()
+        h.dispatch(PageTurnEvent.SetKind(TurnKind.FADE))
+        assertEquals(TurnKind.FADE, h.state.kind)
+        assertEquals(TurnMark.PLAIN, h.lastMark)
+
+        val rejected = host()
+        rejected.dispatch(PageTurnEvent.Drag(10f))
+        assertEquals("NO_DRAG", rejected.lastHint)
+        assertTrue(rejected.reason != null && rejected.reason!!.isNotBlank())
+    }
 }

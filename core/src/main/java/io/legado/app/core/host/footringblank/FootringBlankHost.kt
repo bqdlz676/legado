@@ -106,10 +106,10 @@ object FootringBlankHost {
     /** 口径安全夹值：非有限归零，超出区间夹到上下限。 */
     fun safeMouth(value: Double): Double = safeClamp(value)
 
-    /** 底径安全夹值。 */
+    /** 底径安全夹值：与口径走同一安全夹值，避免底径单独漏判非有限值。 */
     fun safeBase(value: Double): Double = safeClamp(value)
 
-    /** 盆高安全夹值。 */
+    /** 盆高安全夹值：与口径走同一安全夹值，避免盆高单独漏判非有限值。 */
     fun safeHeight(value: Double): Double = safeClamp(value)
 
     /** 通用夹值：NaN 归零，再按工艺上下限收窄。 */

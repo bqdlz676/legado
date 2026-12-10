@@ -66,9 +66,8 @@ class GlyphSearchKeyTest {
     @Test
     fun `内置档案记录全字笔画数`() {
         // 红点：字表笔画数被改 / 键内笔画段与档案不一致，本断言红。
-        val profile = GlyphSearchKey.CHAR_TABLE['林']
-        assertTrue(profile != null)
-        assertEquals(8, profile!!.strokes)
+        val profile = requireNotNull(GlyphSearchKey.CHAR_TABLE['林']) { "林字档案应在表内" }
+        assertEquals(8, profile.strokes)
         assertTrue(profile.radicalStrokes > 0)
     }
 

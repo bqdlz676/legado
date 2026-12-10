@@ -18,9 +18,13 @@ class WedgeblockweightHost {
     private var topYield: Double = 0.0
     private var fastestTime: Double = 0.0
 
-    /** 对一批条目按指定方案排序。
-     *  流程：先剔非法条目；再对两维做 min-max 归一化；
-     *  工时越低越好，故工时归一化取反向；综合分加权后降序排列并分段分组。 */
+    /**
+     * 对一批条目按指定方案排序。
+     * 流程：先剔非法条目；再对两维做 min-max 归一化；
+     * 工时越低越好，故工时归一化取反向；综合分加权后降序排列并分段分组。
+     * 为什么归一化、加权与分组只在此处算一遍：内部累计统计随最近一次排序更新，外部不就地改条目权重，
+     * 保证同一批条目重复排序的名次与分组可复现，非法条目只进 rejected 不打断整批。
+     */
     fun rank(
         entries: List<WorkshopEntry>,
         scheme: WeightScheme,

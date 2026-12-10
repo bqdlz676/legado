@@ -130,6 +130,22 @@ class ScrimshawWeightHostTest {
         assertEquals("B", fine.ranks.first().id)
     }
 
+    // 手算：负值判定 `area < 0.0 || hours < 0.0`，面积 -1 紧邻下界之外，落 NEGATIVE_VALUE。
+    @Test
+    fun `面积负判负值非法`() {
+        val items = listOf(item("A", -1.0, 5.0))
+        val r = host.rank(items, ScrimshawScheme.BALANCED, 5)
+        assertEquals(ScrimshawWeightCode.NEGATIVE_VALUE, r.status)
+    }
+
+    // 手算：非有限扫描先于大小比较，工时 +Inf 不命中负值但 `!isFinite()` 命中，落 NOT_FINITE。
+    @Test
+    fun `工时正无穷判非有限`() {
+        val items = listOf(item("A", 100.0, Double.POSITIVE_INFINITY))
+        val r = host.rank(items, ScrimshawScheme.BALANCED, 5)
+        assertEquals(ScrimshawWeightCode.NOT_FINITE, r.status)
+    }
+
     @Test
     fun `TopK id 清单可回链`() {
         val items = listOf(item("A", 100.0, 2.0), item("B", 50.0, 5.0))

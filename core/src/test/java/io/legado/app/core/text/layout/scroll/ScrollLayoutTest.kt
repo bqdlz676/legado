@@ -69,8 +69,8 @@ class ScrollLayoutTest {
         val mapping = ScrollMapping.of(fixture())
 
         for (ordinal in 0 until 10) {
-            val offset = mapping.lineToOffset(ordinal)!!
-            val back = mapping.offsetToLine(offset)!!
+            val offset = requireNotNull(mapping.lineToOffset(ordinal)) { "行偏移应非空" }
+            val back = requireNotNull(mapping.offsetToLine(offset)) { "回查行号应非空" }
             assertEquals(ordinal, back)
             assertEquals(20.0 * ordinal, offset.toDouble(), 0.01)
         }

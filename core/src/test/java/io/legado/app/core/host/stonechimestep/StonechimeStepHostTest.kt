@@ -138,4 +138,20 @@ class StonechimeStepHostTest {
         assertEquals(40.0, model.lowBound, 1.0e-9)
         assertEquals(60.0, model.highBound, 1.0e-9)
     }
+
+    // 主路径：段首边界 60.0 归徵阶，不归角阶。
+    @Test
+    fun `segment head sixty falls zhi`() {
+        val model = host.classify(60.0, min, max)
+        assertEquals(3, model.stepOrder)
+        assertEquals("徵", model.stepTitle)
+    }
+
+    // 边界：段首边界 80.0 归羽阶，不归徵阶。
+    @Test
+    fun `segment head eighty falls yu`() {
+        val model = host.classify(80.0, min, max)
+        assertEquals(4, model.stepOrder)
+        assertEquals("羽", model.stepTitle)
+    }
 }

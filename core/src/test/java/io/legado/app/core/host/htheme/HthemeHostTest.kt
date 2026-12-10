@@ -182,4 +182,25 @@ class HthemeHostTest {
         assertEquals(HthemeHost.SUG_NONE, h.suggestionOf(r))
         assertFalse(h.hasAction(r))
     }
+
+    // 对账 · 状态名回查：窄纸降级与缺纸空态各自映射固定状态串。
+    @Test
+    fun `state of degraded and empty`() {
+        val h = HthemeHost()
+        val degraded = h.evaluate(input(theme = 1, width = 200))
+        val empty = h.evaluate(input(width = 0))
+        assertEquals(HthemeStats.STATE_DEGRADED, HthemeStats.stateOf(degraded))
+        assertEquals(HthemeStats.STATE_EMPTY, HthemeStats.stateOf(empty))
+    }
+
+    // 对账 · 非失败态错误码回零；空态时刻仍按入参回传。
+    @Test
+    fun `code zero for non failed and empty ms echoed`() {
+        val h = HthemeHost()
+        val ready = h.evaluate(input())
+        val empty = h.evaluate(input(width = 0, nowMs = 4242L))
+        assertEquals(0, h.codeOf(ready))
+        assertEquals(0, h.codeOf(empty))
+        assertEquals(4242L, h.snapshotMs(empty))
+    }
 }

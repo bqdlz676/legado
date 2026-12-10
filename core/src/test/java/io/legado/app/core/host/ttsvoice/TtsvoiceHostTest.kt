@@ -148,4 +148,24 @@ class TtsvoiceHostTest {
         assertNull(h.state.chosen)
         assertEquals(VoiceStage.Empty, h.stage)
     }
+
+    // 主路径：事件时刻 0L 等号为非负下限，合法落账，快照时刻落零。
+    @Test
+    fun `zero event ms accepted lower bound`() {
+        val h = host()
+        loadSample(h)
+        h.dispatch(VoiceEvent.Match("zh", "male", 0L))
+        assertEquals("zh-male", h.state.chosen?.voiceId)
+        assertEquals(0L, h.state.lastEventMs)
+    }
+
+    // 边界：单候选表语种命中、性别缺档，回退该语种首条并记 fallback。
+    @Test
+    fun `single candidate language only fallback`() {
+        val h = host()
+        h.dispatch(VoiceEvent.LoadCandidates(listOf(candidate("zh-m", "zh", "male", "单候选"))))
+        h.dispatch(VoiceEvent.Match("zh", "female", 3010L))
+        assertEquals("zh-m", h.state.chosen?.voiceId)
+        assertTrue(h.state.chosen?.fallback!!)
+    }
 }

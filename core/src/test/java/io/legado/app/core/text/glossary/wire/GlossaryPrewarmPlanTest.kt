@@ -3,7 +3,6 @@ package io.legado.app.core.text.glossary.wire
 import io.legado.app.core.text.glossary.GlossaryKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -31,11 +30,11 @@ class GlossaryPrewarmPlanTest {
         assertTrue(plan.degraded)
         assertTrue(plan.indexOnly)
         assertTrue(plan.kinds.isEmpty())
-        assertNotNull(plan.degradeReason)
-        assertTrue(plan.degradeReason!!.contains("budget_exceeded"))
+        val degradeReason = requireNotNull(plan.degradeReason) { "降级原因应非空" }
+        assertTrue(degradeReason.contains("budget_exceeded"))
         // 预估总量为三类合计 3000 条，预算 10 条。
-        assertTrue(plan.degradeReason!!.contains("3000"))
-        assertTrue(plan.degradeReason!!.contains("10"))
+        assertTrue(degradeReason.contains("3000"))
+        assertTrue(degradeReason.contains("10"))
     }
 
     /** 地名属大表口径：显式不进预热白名单，首启不装配。 */

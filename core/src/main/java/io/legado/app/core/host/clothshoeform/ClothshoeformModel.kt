@@ -116,4 +116,13 @@ object ClothshoeformBounds {
 
     /** 沿条周长系数：帮口沿条长取投影长加宽之和的两倍。 */
     const val BINDING_FACTOR = 2.0
+
+    /** 厚底层数阈值：层数达到即判厚底，需单独拣出绱帮定型。 */
+    const val THICK_SOLE_LAYER = 6
+
+    /** 排料损耗比例：净面积之外按此比例估裁剪边料损耗。 */
+    const val WASTE_RATIO = 0.08
+
+    /** 一双鞋的帮面裁片片数：左右脚各一片。 */
+    const val PAIR_PIECES = 2
 }

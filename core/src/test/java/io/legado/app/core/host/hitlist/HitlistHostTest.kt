@@ -205,4 +205,34 @@ class HitlistHostTest {
         assertFalse(HitlistStats.Empty === stats)
         assertEquals(0, HitlistStats.Empty.snapshot()["entries"])
     }
+
+    // 对账 · 显式状态枚举回查：初始空闲、归属齐备 Ready、坏段界 Failed。
+    @Test
+    fun `stage reflects empty ready and failed`() {
+        val h = host()
+        assertEquals(ListStage.Empty, h.stage())
+        h.dispatch(build(listOf(ListSpan(1, 2))))
+        assertEquals(ListStage.Ready, h.stage())
+        h.dispatch(
+            ListEvent.Build(
+                spans = listOf(ListSpan(1, 2)),
+                segments = listOf(SegmentBound(0, 8, 5)),
+                readSegments = emptySet(),
+                currentSegment = 0,
+            )
+        )
+        assertEquals(ListStage.Failed, h.stage())
+    }
+
+    // 对账 · 复位不清累计：事件数、重建轮次与条目数保留。
+    @Test
+    fun `reset keeps cumulative stats`() {
+        val h = host()
+        h.dispatch(build(listOf(ListSpan(1, 2))))
+        h.dispatch(ListEvent.Reset)
+        assertEquals(2L, h.stats().events)
+        assertEquals(1L, h.stats().built)
+        assertEquals(1L, h.stats().entries)
+        assertTrue(h.state() is ListHostState.Empty)
+    }
 }

@@ -179,4 +179,19 @@ class SealengraveStepHostTest {
         assertEquals(0.5, stats.assignRate(), 0.0001)
         assertEquals(StepErrorCode.DEPTH_OVERSIZE, stats.lastRejectedCode)
     }
+
+    // 主路径：刻深 2.0 占上限 4.0 的一半，进度比 0.5。
+    @Test
+    fun `progress is depth over max depth`() {
+        assertEquals(0.5, host.progress(2.0), 0.0001)
+    }
+
+    // 边界：钤印阶区间下界 2.20、上界 4.0。
+    @Test
+    fun `impress band spans two twenty to four`() {
+        val result = host.assign(StepSpec(3.0, 3))
+        val band = (result as StepResult.Assigned).assignment.band
+        assertEquals(2.20, band.lowerMm, 0.0001)
+        assertEquals(4.0, band.upperMm, 0.0001)
+    }
 }

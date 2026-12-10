@@ -112,8 +112,9 @@ object RootpolishstepStage {
         return NAMES.size - 1
     }
 
-    /** 该阶的闭开区间描述：[lower, upper)，末阶上界开放。 */
+    /** 该阶的闭开区间描述：[lower, upper)，末阶上界开放；阶号越界返回零区间，守卫口径与 detailOf 对齐。 */
     fun boundsOf(index: Int): Pair<Double, Double> {
+        if (index < 0 || index >= NAMES.size) return 0.0 to 0.0
         val lower = if (index == 0) 0.0 else BOUNDARIES[index - 1]
         val upper = if (index < BOUNDARIES.size) BOUNDARIES[index] else Double.POSITIVE_INFINITY
         return lower to upper

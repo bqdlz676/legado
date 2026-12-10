@@ -20,7 +20,8 @@ class GluegripHost {
     private var current: GripStage = GripStage.Empty
     private var last: GripOut = idleState()
 
-    /** 投递一个拉力探测事件，返回承力判定结果。 */
+    /** 投递一个拉力探测事件，返回承力判定结果。
+     * 为什么单设事件入口：壳层只发封闭事件不直改内部状态，保证探测与复位共用同一套统计口径。 */
     fun accept(event: GripEvent): GripOut = when (event) {
         is GripEvent.Probe -> probe(
             pullForce = event.pullForce,

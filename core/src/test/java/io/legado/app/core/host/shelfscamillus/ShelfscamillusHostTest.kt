@@ -123,6 +123,16 @@ class ShelfscamillusHostTest {
     }
 
     @Test
+    fun `width event before setback is known does not set eccentric flag`() {
+        // 未设回落展距前，宽事件不触发偏心回读（setbackKnown 闸门），空数据不误报偏心位。
+        val h = ShelfscamillusHost()
+        h.dispatch(ShelfscamillusEvent.SetWidth(22.5f))
+        h.dispatch(ShelfscamillusEvent.SetWidth(24f))
+        assertFalse(h.state.eccentric)
+        assertEquals(0, h.stats.eccentricCount)
+    }
+
+    @Test
     fun `raising setback out of gate clears eccentric flag but keeps degraded sticky`() {
         val h = ShelfscamillusHost()
         h.dispatch(ShelfscamillusEvent.SetWidth(22.5f))
@@ -185,5 +195,24 @@ class ShelfscamillusHostTest {
         h.dispatch(ShelfscamillusEvent.Reset)
         assertEquals(ShelfscamillusStage.Empty, h.stage)
         assertFalse(h.state.eccentric)
+    }
+
+    // 主路径：凹线宽等于下限 1mm 不钳制，回读宽度，不计 clamped。
+    @Test
+    fun `width equal lower bound clamps neither`() {
+        val h = ShelfscamillusHost()
+        h.dispatch(ShelfscamillusEvent.SetWidth(1f))
+        assertEquals(1f, h.state.spec.channelWidthMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：回落深度等于上限 30mm 不钳制，回读深度，不计 clamped（偏心标记按在册闸门方向，不与 PLAIN 绑定）。
+    @Test
+    fun `setback equal upper bound clamps neither`() {
+        val h = ShelfscamillusHost()
+        h.dispatch(ShelfscamillusEvent.SetWidth(22.5f))
+        h.dispatch(ShelfscamillusEvent.SetSetback(30f))
+        assertEquals(30f, h.state.spec.setBackMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
     }
 }

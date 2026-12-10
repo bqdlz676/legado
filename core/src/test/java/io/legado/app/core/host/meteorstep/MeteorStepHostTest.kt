@@ -169,4 +169,29 @@ class MeteorStepHostTest {
         assertEquals(4, snapshot.brightestLevelId)
         assertEquals(4, snapshot.levelSpread)
     }
+
+    @Test
+    fun `out of range level id clamps to first or last band`() {
+        assertEquals(0, host.levelBounds(-1).id)
+        assertEquals(4, host.levelBounds(9).id)
+    }
+
+    @Test
+    fun `band width clamps out of range id to first band`() {
+        assertEquals(0.15, host.bandWidth(-1), 1.0e-9)
+    }
+
+    @Test
+    fun `empty batch summarize returns empty stats`() {
+        val snapshot = stats.summarize(emptyList())
+        assertTrue(snapshot.levelCounts.all { it == 0 })
+        assertEquals(-1, snapshot.dominantLevelId)
+    }
+
+    @Test
+    fun `unknown rate counts illegal over mixed batch`() {
+        val states = host.classifyBatch(listOf(0.2, Double.NaN, 0.8))
+        val snapshot = stats.summarize(states)
+        assertEquals(1.0 / 3.0, snapshot.unknownRate, 1.0e-9)
+    }
 }

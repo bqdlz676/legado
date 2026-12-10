@@ -14,7 +14,7 @@ class AnvilblockweightHost {
     /** 最近一次排序回执；初始为空批次快照，字段永不为 null。 */
     private var lastResult: WeightRankResult = emptyResult()
 
-    /** 当前快照只读出口。 */
+    /** 当前快照只读出口；只暴露不可变回执，外部拿不到引用去改写内部 lastResult。 */
     val state: WeightRankResult
         get() = lastResult
 
@@ -92,7 +92,7 @@ class AnvilblockweightHost {
      */
     private fun validate(entry: StationInput, seen: Set<String>): WeightErrorCode {
         if (entry.stationId.trim().isEmpty()) return WeightErrorCode.BLANK_ID
-        if (entry.meltKg.isNaN()) return WeightErrorCode.MELT_NAN
+        if (!entry.meltKg.isFinite()) return WeightErrorCode.MELT_NAN
         if (entry.meltKg < 0.0) return WeightErrorCode.MELT_NEGATIVE
         if (entry.hammerCount < 0) return WeightErrorCode.HAMMER_NEGATIVE
         if (seen.contains(entry.stationId)) return WeightErrorCode.DUPLICATE_ID

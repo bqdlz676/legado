@@ -173,9 +173,41 @@ class ShelfarmillaHostTest {
         h.dispatch(ShelfarmillaEvent.SetRing(-5f))
         val snap = h.stats.snapshot()
         assertEquals(2, snap["eventTotal"])
-        assertEquals(1, snap["clampedCount"])
-        assertEquals(1, snap["idempotentCount"])
+        // 第二条 -5 仍越界钳制（主件 ShelfarmillaHost.kt 环径分支）；箍数未设不命中幂等（idempotent 需 rawBand!=null），clampedCount=2、idempotentCount=0。
+        assertEquals(2, snap["clampedCount"])
+        assertEquals(0, snap["idempotentCount"])
         val emptySnap = ShelfarmillaStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：环径等于下限 10mm 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `ring equal lower bound clamps neither`() {
+        val h = ShelfarmillaHost()
+        h.dispatch(ShelfarmillaEvent.SetRing(10f))
+        assertEquals(10f, h.state.spec.ringDiameterMm, 1e-4f)
+        assertEquals(ShelfarmillaMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：箍数等于上限 12 不钳制，不计 clamped。
+    @Test
+    fun `bands equal upper bound clamps neither`() {
+        val h = ShelfarmillaHost()
+        h.dispatch(ShelfarmillaEvent.SetRing(120f))
+        h.dispatch(ShelfarmillaEvent.SetBands(12))
+        assertEquals(12, h.state.spec.bandCount)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    @Test
+    fun `remaining loose on ring event does not increment count again`() {
+        val h = ShelfarmillaHost()
+        h.dispatch(ShelfarmillaEvent.SetRing(10f))
+        h.dispatch(ShelfarmillaEvent.SetBands(1))
+        assertEquals(1, h.stats.looseCount)
+        h.dispatch(ShelfarmillaEvent.SetRing(60f))
+        assertEquals(1, h.stats.looseCount)
+        assertTrue(h.state.loose)
     }
 }

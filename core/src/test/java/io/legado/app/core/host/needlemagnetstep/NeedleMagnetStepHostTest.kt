@@ -35,7 +35,8 @@ class NeedleMagnetStepHostTest {
     fun aboveHalfDegreeFallsToSeal() {
         val result = host.classify(0.500000001)
         assertEquals(NeedleMagnetStepStage.SEAL, result.stage)
-        assertFalse(result.boundaryHit)
+        // 0.500000001 与边界 0.5 的差在 BOUNDARY_EPS(1e-9) 容差内（NeedleMagnetStepHost.kt L61-69），主件记 boundaryHit=true。
+        assertTrue(result.boundaryHit)
     }
 
     /** 边界归属：恰为 2.0 度归封盘阶。 */

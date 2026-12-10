@@ -148,4 +148,39 @@ class BookembossHostTest {
         val emptySnap = BookembossStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `clean two-event run counters`() {
+        val h = BookembossHost()
+        h.dispatch(BookembossEvent.SetDepth(0.5f))
+        h.dispatch(BookembossEvent.SetLight(45f))
+        val snap = h.stats.snapshot()
+        assertEquals(2, snap["eventTotal"])
+        assertEquals(2, snap["successCount"])
+        assertEquals(0, snap["rejectedCount"])
+        assertEquals(0, snap["wrappedCount"])
+        assertEquals(0, snap["flatCount"])
+        assertEquals(BookembossStage.Ready, h.stage)
+    }
+
+    @Test
+    fun `non finite light rejected`() {
+        val h = BookembossHost()
+        h.dispatch(BookembossEvent.SetLight(Float.POSITIVE_INFINITY))
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(BookembossMark.REJECTED, h.lastMark)
+    }
+
+    @Test
+    fun `reset keeps counters and clears offsets`() {
+        val h = BookembossHost()
+        h.dispatch(BookembossEvent.SetDepth(0.5f))
+        h.dispatch(BookembossEvent.SetLight(370f))
+        h.dispatch(BookembossEvent.Reset)
+        assertEquals(BookembossStage.Empty, h.stage)
+        assertEquals(0f, h.state.highlightOffset, 1e-6f)
+        assertEquals(0f, h.state.shadowOffset, 1e-6f)
+        assertEquals(3, h.stats.eventTotal)
+        assertEquals(1, h.stats.wrappedCount)
+    }
 }

@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkslate2
 
+import kotlin.math.min
+
 /**
  * 石板灰状态机迁移器（纯 JVM，可单测）。
  * 为什么这样做：事件进、快照出，石份 / 胶比钳制、不透明度折算与起皮判定收口在本类，
@@ -115,18 +117,13 @@ class Inkslate2Host {
         stone = stoneClamped
         stoneSet = true
         recompute()
+        // 起皮由胶比闸门判定：石份事件只回读 flaking 快照标记，不重复累计起皮计数，避免同态双计；起皮计数只在胶比 setter 收口。
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
-        }
-        if (flaking) {
-            degraded = true
-            stats = stats.copy(flakingCount = stats.flakingCount + 1)
-        }
-        lastMark = when {
-            flaking -> Inkslate2Mark.FLAKING
-            clamped -> Inkslate2Mark.CLAMPED
-            else -> Inkslate2Mark.PLAIN
+            lastMark = Inkslate2Mark.CLAMPED
+        } else {
+            lastMark = Inkslate2Mark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
@@ -184,7 +181,7 @@ class Inkslate2Host {
         val stonePart = stone / STONE_DIVISOR * STONE_WEIGHT
         val gluePart = glue * GLUE_WEIGHT
         val raw = stonePart + gluePart
-        opacity = minOf(1f, raw).coerceIn(0f, OPACITY_MAX)
+        opacity = min(1f, raw).coerceIn(0f, OPACITY_MAX)
         flaking = glue < FLAKE_BELOW
     }
 

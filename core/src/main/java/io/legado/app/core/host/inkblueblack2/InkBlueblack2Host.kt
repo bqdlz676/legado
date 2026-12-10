@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkblueblack2
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkblueblack2.Inkblueblack2Event
 import io.legado.app.core.host.inkblueblack2.Inkblueblack2Mark
 import io.legado.app.core.host.inkblueblack2.Inkblueblack2Stage
@@ -173,7 +175,7 @@ class InkBlueblack2Host {
     private fun midnightOf(): Float {
         val carbonPart = (carbon ?: 0) / CARBON_MAX.toFloat() * WEIGHT_CARBON
         val indigoPart = indigo * WEIGHT_INDIGO
-        val raw = minOf(1f, carbonPart + indigoPart)
+        val raw = min(1f, carbonPart + indigoPart)
         return raw.coerceIn(0f, 1f)
     }
 

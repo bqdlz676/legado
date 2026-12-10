@@ -47,6 +47,9 @@ data class SugarcaneFormModel(
         /** 非有限入参：NaN 或正负无穷，无法参与四则运算。 */
         const val CODE_NON_FINITE = 105
 
+        /** 成糖估算浮动：点估计上下浮动一成；单捆区间与批次汇总共用同一口径。 */
+        const val SUGAR_MARGIN = 0.10
+
         /**
          * 入参全废时的兜底模型。
          * 为什么推算字段一律归零：越界料本就不该出汁出糖，归零后下游聚合只计合格料，

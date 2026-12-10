@@ -172,4 +172,22 @@ class InkboneblackHostTest {
         val emptySnap = InkboneblackStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names char field`() {
+        val h = InkboneblackHost()
+        h.dispatch(InkboneblackEvent.SetChar(Float.NaN))
+        assertTrue(h.reason!!.contains("骨炭"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkboneblackHost()
+        h.dispatch(InkboneblackEvent.SetChar(50f))
+        h.dispatch(InkboneblackEvent.SetChar(Float.POSITIVE_INFINITY))
+        h.dispatch(InkboneblackEvent.Reset)
+        assertEquals(InkboneblackStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkboneblackMark.PLAIN, h.lastMark)
+    }
 }

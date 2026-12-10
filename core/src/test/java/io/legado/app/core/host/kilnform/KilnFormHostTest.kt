@@ -247,6 +247,27 @@ class KilnFormHostTest {
         assertEquals(10.0, stats.meanRiseRatePerSec, 1e-9)
     }
 
+    // 手算：速率档 `meanRise < GENTLE_LIMIT(30.0)` 缓升，分界值本身归快升；
+    // 1000ms 内升温 30°C，斜率=30/1.0=30.0，不小于阈值，落 FAST。
+    @Test
+    fun `均值速率恰为三十归快升档`() {
+        val state = host().resolve(model(sample(0, 20.0), sample(1000, 50.0)))
+        val stats = (state as KilnFormState.Ready).stats
+        assertEquals(30.0, stats.meanRiseRatePerSec, 1e-9)
+        assertEquals(KilnFormStats.BAND_FAST, stats.rateBand)
+    }
+
+    // 手算：恒温判定 `abs(deltaTemp) <= PLATEAU_TOLERANCE(2.0)`，2.0 含边界并入恒温段；
+    // 120→122 温差 2.0 计一段恒温，122→124.01 温差 2.01 紧邻容差之外不计。
+    @Test
+    fun `恒温容差恰为二摄氏度并入恒温段`() {
+        val state = host().resolve(
+            model(sample(0, 120.0), sample(1000, 122.0), sample(2000, 124.01))
+        )
+        val stats = (state as KilnFormState.Ready).stats
+        assertEquals(1, stats.plateauCount)
+    }
+
     @Test
     fun `mixed trend when rise and fall both appear`() {
         val state = host().resolve(model(sample(0, 20.0), sample(1000, 80.0), sample(2000, 40.0)))

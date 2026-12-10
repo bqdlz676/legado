@@ -7,6 +7,12 @@ import org.junit.Test
 import java.io.IOException
 import java.io.InputStream
 
+/**
+ * 输入流 JSON 嗅探的健壮性契约守卫（桩流模拟短读 / 零 available /  bulk 零读）。
+ *
+ * 守的边界：判定不依赖 `available()`（内容提供器流可能报 0）；容忍前导空白与短读；空白前缀嗅探有界（64KiB），
+ * 超界即判非 JSON；批量读返回 0 时回退单字节；读异常抛出后仍要关流；null / 空 / 纯空白拒绝，未闭合对象仍算导入候选。
+ */
 class InputStreamExtensionsTest {
 
     @Test
@@ -117,6 +123,13 @@ class InputStreamExtensionsTest {
         assertFalse((null as InputStream?).looksLikeJson())
         assertFalse(byteArrayOf().inputStream().looksLikeJson())
         assertFalse(" \t\r\n".byteInputStream().looksLikeJson())
+    }
+
+    @Test
+    fun `contains finds substring and misses absent text`() {
+        assertTrue("hello world".byteInputStream().contains("world"))
+        assertFalse("hello world".byteInputStream().contains("xyz"))
+        assertFalse((null as InputStream?).contains("x"))
     }
 
     private fun jsonObject(length: Int): ByteArray {

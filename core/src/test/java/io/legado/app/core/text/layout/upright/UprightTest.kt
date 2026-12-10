@@ -39,12 +39,12 @@ class UprightTest {
     @Test
     fun `missing length falls back to count times pitch`() {
         // 改坏：缺测宽度保留 0 / 负宽，或不标 assumed → 本用例红。
-        val run = Run.create("abc", RunKind.LATIN, 0f, pitch, halfWidth = true)!!
+        val run = requireNotNull(Run.create("abc", RunKind.LATIN, 0f, pitch, halfWidth = true)) { "片段应在场" }
         assertEquals(120f, run.lengthPx, 1e-6f)
         assertTrue(run.assumed)
         assertFalse(run.invalid)
 
-        val negative = Run.create("漢", RunKind.HAN, -1f, pitch, halfWidth = false)!!
+        val negative = requireNotNull(Run.create("漢", RunKind.HAN, -1f, pitch, halfWidth = false)) { "负宽片段应在场" }
         assertEquals(40f, negative.lengthPx, 1e-6f)
         assertTrue(negative.assumed)
     }
@@ -85,9 +85,9 @@ class UprightTest {
     fun `upright mode keeps everything upright`() {
         // 改坏：UPRIGHT 下任何片段被标 rotated → 本用例红。
         val samples = listOf(
-            Run.create("Ab", RunKind.LATIN, 80f, pitch, halfWidth = true)!!,
-            Run.create("12", RunKind.DIGIT, 80f, pitch, halfWidth = true)!!,
-            Run.create("漢", RunKind.HAN, 40f, pitch, halfWidth = false)!!,
+            requireNotNull(Run.create("Ab", RunKind.LATIN, 80f, pitch, halfWidth = true)) { "直立拉丁片段应在场" },
+            requireNotNull(Run.create("12", RunKind.DIGIT, 80f, pitch, halfWidth = true)) { "直立数字片段应在场" },
+            requireNotNull(Run.create("漢", RunKind.HAN, 40f, pitch, halfWidth = false)) { "直立汉字片段应在场" },
         )
         samples.forEach { run ->
             assertFalse(Rotate.rotate(run, RotateMode.UPRIGHT).rotated)
@@ -98,11 +98,11 @@ class UprightTest {
     @Test
     fun `rotate90 lays down only half latin and digit`() {
         // 改坏：汉字 / 全角 / 标点被转，或半角西文数字没转 → 本用例红。
-        val halfLatin = Run.create("Ab", RunKind.LATIN, 80f, pitch, halfWidth = true)!!
-        val halfDigit = Run.create("12", RunKind.DIGIT, 80f, pitch, halfWidth = true)!!
-        val han = Run.create("漢", RunKind.HAN, 40f, pitch, halfWidth = false)!!
-        val fullDigit = Run.create("１", RunKind.DIGIT, 40f, pitch, halfWidth = false)!!
-        val punct = Run.create("！", RunKind.PUNCT, 40f, pitch, halfWidth = false)!!
+        val halfLatin = requireNotNull(Run.create("Ab", RunKind.LATIN, 80f, pitch, halfWidth = true)) { "半角拉丁片段应在场" }
+        val halfDigit = requireNotNull(Run.create("12", RunKind.DIGIT, 80f, pitch, halfWidth = true)) { "半角数字片段应在场" }
+        val han = requireNotNull(Run.create("漢", RunKind.HAN, 40f, pitch, halfWidth = false)) { "汉字片段应在场" }
+        val fullDigit = requireNotNull(Run.create("１", RunKind.DIGIT, 40f, pitch, halfWidth = false)) { "全角数字片段应在场" }
+        val punct = requireNotNull(Run.create("！", RunKind.PUNCT, 40f, pitch, halfWidth = false)) { "标点片段应在场" }
 
         assertTrue(Rotate.rotate(halfLatin, RotateMode.ROTATE90).rotated)
         assertTrue(Rotate.rotate(halfDigit, RotateMode.ROTATE90).rotated)
@@ -115,9 +115,9 @@ class UprightTest {
     @Test
     fun `auto chooses by threshold and marks autoChosen`() {
         // 改坏：阈值两侧取舍颠倒，或 autoChosen 漏标 → 本用例红。
-        val short = Run.create("1", RunKind.DIGIT, 40f, pitch, halfWidth = true)!!
-        val long = Run.create("12", RunKind.DIGIT, 80f, pitch, halfWidth = true)!!
-        val han = Run.create("漢", RunKind.HAN, 40f, pitch, halfWidth = false)!!
+        val short = requireNotNull(Run.create("1", RunKind.DIGIT, 40f, pitch, halfWidth = true)) { "短数字片段应在场" }
+        val long = requireNotNull(Run.create("12", RunKind.DIGIT, 80f, pitch, halfWidth = true)) { "长数字片段应在场" }
+        val han = requireNotNull(Run.create("漢", RunKind.HAN, 40f, pitch, halfWidth = false)) { "汉字片段应在场" }
 
         val shortDecision = Rotate.rotate(short, RotateMode.AUTO)
         assertFalse(shortDecision.rotated)
@@ -136,7 +136,7 @@ class UprightTest {
     @Test
     fun `han rotation request is refused upright`() {
         // 改坏：汉字被标 rotated，或拒绝漏标 invalid → 本用例红。
-        val han = Run.create("漢", RunKind.HAN, 40f, pitch, halfWidth = false)!!
+        val han = requireNotNull(Run.create("漢", RunKind.HAN, 40f, pitch, halfWidth = false)) { "待拒汉字片段应在场" }
         val refused = Rotate.rotate(han, RotateMode.ROTATE90, forceRotate = true)
         assertTrue(refused.invalid)
         assertFalse(refused.rotated)
@@ -147,7 +147,7 @@ class UprightTest {
     fun `fit reports one column over column cut boundary and invalid availability`() {
         // 改坏：单列漏标、超列漏标、切点劈进代理对、可用列数 ≤0 仍造切点 → 本用例红。
         val shortLatin = Rotate.rotate(
-            Run.create("Ab", RunKind.LATIN, 30f, pitch, halfWidth = true)!!,
+            requireNotNull(Run.create("Ab", RunKind.LATIN, 30f, pitch, halfWidth = true)) { "单列拉丁片段应在场" },
             RotateMode.ROTATE90,
         )
         val oneCol = Fit.fit(shortLatin, availColsPx = 3, colPitchPx = pitch)
@@ -157,25 +157,25 @@ class UprightTest {
         assertNull(oneCol.cutAt)
 
         val upright = Rotate.rotate(
-            Run.create("abcde", RunKind.LATIN, 200f, pitch, halfWidth = true)!!,
+            requireNotNull(Run.create("abcde", RunKind.LATIN, 200f, pitch, halfWidth = true)) { "超列拉丁片段应在场" },
             RotateMode.UPRIGHT,
         )
         val over = Fit.fit(upright, availColsPx = 2, colPitchPx = pitch)
         assertEquals(5, over.cols)
         assertTrue(over.overColumn)
         assertEquals(2, over.cutAt)
-        assertEquals("ab", "abcde".substring(0, Fit.offsetAt("abcde", over.cutAt!!)))
+        assertEquals("ab", "abcde".substring(0, Fit.offsetAt("abcde", requireNotNull(over.cutAt) { "切点应在场" })))
 
         // 含代理对：切点取 1 个码点，UTF-16 偏移不得落到代理对中间。
         val emoji = Rotate.rotate(
-            Run.create("a😀b", RunKind.LATIN, 120f, pitch, halfWidth = true)!!,
+            requireNotNull(Run.create("a😀b", RunKind.LATIN, 120f, pitch, halfWidth = true)) { "代理对片段应在场" },
             RotateMode.UPRIGHT,
         )
         val emojiOver = Fit.fit(emoji, availColsPx = 1, colPitchPx = pitch)
         assertTrue(emojiOver.overColumn)
         assertEquals(1, emojiOver.cutAt)
-        assertEquals(1, Fit.offsetAt("a😀b", emojiOver.cutAt!!))
-        assertEquals("a", "a😀b".substring(0, Fit.offsetAt("a😀b", emojiOver.cutAt!!)))
+        assertEquals(1, Fit.offsetAt("a😀b", requireNotNull(emojiOver.cutAt) { "代理对切点应在场" }))
+        assertEquals("a", "a😀b".substring(0, Fit.offsetAt("a😀b", requireNotNull(emojiOver.cutAt) { "代理对切点应在场" })))
 
         val invalid = Fit.fit(upright, availColsPx = 0, colPitchPx = pitch)
         assertTrue(invalid.invalid)

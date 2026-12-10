@@ -167,4 +167,33 @@ class WeightHostTest {
         assertTrue(stats.top1Share in 0.0..1.0)
         assertEquals(report.scheme.flowWeight, stats.flowWeight, 1e-9)
     }
+
+    @Test
+    fun `统计总分中位值榜首差距与集中档位`() {
+        val report = WeightHost.rank(sampleReaches(), WeightScheme.BLEND)
+        val stats = WeightStatsCalculator.from(report)
+        assertEquals(2.1, stats.totalScore, 1e-9)
+        assertEquals(0.7, stats.meanScore, 1e-9)
+        assertEquals(0.75, stats.medianScore, 1e-9)
+        assertEquals(0.75 / 2.1, stats.top1Share, 1e-9)
+        assertEquals(0.0, stats.scoreGapTop1Top2, 1e-9)
+        assertEquals("中度集中", stats.concentrationLabel)
+        assertEquals(1.0, stats.topKShare, 1e-9)
+    }
+
+    @Test
+    fun `方案描述留痕偏向口径`() {
+        assertEquals("流量与流域面积各占一半", WeightScheme.BLEND.description())
+        assertTrue(WeightScheme.FLOW_FIRST.description().contains("流量为主"))
+    }
+
+    @Test
+    fun `全非法报告统计走零值并保留无效条数`() {
+        val reaches = listOf(reach("N", -1.0, -2.0), reach("Z", Double.NaN, 1.0))
+        val report = WeightHost.rank(reaches)
+        val stats = WeightStatsCalculator.from(report)
+        assertEquals(2, stats.invalidCount)
+        assertEquals(0.0, stats.medianScore, 1e-9)
+        assertEquals("无样本", stats.concentrationLabel)
+    }
 }

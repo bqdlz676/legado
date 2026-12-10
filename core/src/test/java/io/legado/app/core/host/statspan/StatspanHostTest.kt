@@ -156,4 +156,24 @@ class StatspanHostTest {
         assertEquals(2, window.dailyAvg)
         assertTrue(window.dailyAvg == 6 / 3)
     }
+
+    // 主路径：窗口长度 1 为正整数下限等号合法，单日窗口不判非法。
+    @Test
+    fun `window length one lower bound valid`() {
+        val host = seededHost(listOf(day(0, 10)))
+        val result = host.accept(SpanEvent.Compile(nowDay = 0, windowDays = 1))
+        assertEquals(SpanMark.Ok, result.mark)
+        assertEquals(SpanStage.Ready, host.stage())
+        assertEquals(1, result.window.activeDays)
+    }
+
+    // 边界：记录日恰为窗口左端点 start 等号，落在闭区间内纳入聚合。
+    @Test
+    fun `record at window left bound equal included`() {
+        val host = seededHost(listOf(day(4, 20), day(6, 10)))
+        val window = host.accept(SpanEvent.Compile(nowDay = 6, windowDays = 3)).window
+        assertEquals(30, window.totalMinutes)
+        assertEquals(2, window.activeDays)
+        assertEquals(4, window.peakDay)
+    }
 }

@@ -150,4 +150,34 @@ class Readingperistylium3HostTest {
         val emptySnap = Readingperistylium3Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设柱数 + 设回廊宽两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = Readingperistylium3Host()
+        h.dispatch(Readingperistylium3Event.SetColumns(16))
+        h.dispatch(Readingperistylium3Event.SetWalk(1950))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设满幅柱数 28、回廊宽未设取 900，围合 = 28/28×0.45 + 900/3000×0.55 = 0.615；回廊宽未设前不触发局促。
+    @Test
+    fun `columns only blends minimum walk part`() {
+        val h = Readingperistylium3Host()
+        h.dispatch(Readingperistylium3Event.SetColumns(28))
+        assertEquals(0.615f, h.state.bound, 1e-3f)
+        assertFalse(h.state.cramped)
+    }
+
+    @Test
+    fun `repeated columns event does not re-count cramped`() {
+        val h = Readingperistylium3Host()
+        h.dispatch(Readingperistylium3Event.SetColumns(16))
+        h.dispatch(Readingperistylium3Event.SetWalk(1100))
+        assertTrue(h.state.cramped)
+        assertEquals(1, h.stats.crampedCount)
+        h.dispatch(Readingperistylium3Event.SetColumns(20))
+        assertTrue(h.state.cramped)
+        assertEquals(1, h.stats.crampedCount)
+    }
 }

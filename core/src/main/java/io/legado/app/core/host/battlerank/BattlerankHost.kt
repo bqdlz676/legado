@@ -1,5 +1,7 @@
 package io.legado.app.core.host.battlerank
 
+import kotlin.math.max
+
 /**
  * 战功排序宿主（纯 JVM，无 IO / 协程 / 日志 / 随机 / 系统时钟）。
  *
@@ -81,7 +83,7 @@ class BattlerankHost {
                 rank = index + 1,
             )
         }
-        val clipped = maxOf(0, rows.size - MAX_ROWS)
+        val clipped = max(0, rows.size - MAX_ROWS)
         val kept = if (rows.size > MAX_ROWS) rows.subList(0, MAX_ROWS) else rows
         state = if (clipped > 0) {
             BattlerankState.Degraded(kept.toList(), clipped, rows.size)
@@ -92,10 +94,10 @@ class BattlerankHost {
         return state
     }
 
-    /** 当前状态只读副本。 */
+    /** 当前状态只读副本：外部拿不到可变引用，状态迁移只经 rank 收口一处。 */
     fun state(): BattlerankState = state
 
-    /** 当前宿主显式状态。 */
+    /** 当前宿主显式状态：由内部状态映射出枚举供壳层分流，外部不直接改写状态机。 */
     fun stage(): BattlerankStage = when (state) {
         is BattlerankState.Ready -> BattlerankStage.Ready
         is BattlerankState.Degraded -> BattlerankStage.Degraded
@@ -103,7 +105,7 @@ class BattlerankHost {
         is BattlerankState.Failed -> BattlerankStage.Failed
     }
 
-    /** 当前累计统计只读快照。 */
+    /** 当前累计统计只读快照：计数字段不可变，调用方拿到副本不会反向改动宿主累计。 */
     fun stats(): BattlerankStats = stats
 
     private fun score(entry: RankEntry): Double =

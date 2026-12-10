@@ -80,13 +80,13 @@ object LayercountHost {
     fun topIds(items: List<LayerCountItem>, scheme: LayerCountScheme, k: Int): List<String> =
         rank(items, scheme, k).map { it.item.id }
 
-    /** 筛选分数不低于阈值的条目；阈值约定 [0,1]，越界按 0 兜底。 */
+    /** 筛选分数不低于阈值的条目；阈值约定 [0,1]，越界或非有限按 0 兜底。 */
     fun filterByThreshold(
         items: List<LayerCountItem>,
         scheme: LayerCountScheme,
         threshold: Double
     ): List<LayerCountScore> {
-        val floor = threshold.coerceIn(0.0, 1.0)
+        val floor = if (threshold.isFinite()) threshold.coerceIn(0.0, 1.0) else 0.0
         return rank(items, scheme, items.size).filter { it.score >= floor }
     }
 

@@ -2,7 +2,6 @@ package io.legado.app.core.stats.hourband.slot
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -17,8 +16,8 @@ class SlotTest {
 
     @Test
     fun `合法小时入格越界返 null`() {
-        assertNotNull(HourSlot.of(0))
-        assertNotNull(HourSlot.of(23))
+        requireNotNull(HourSlot.of(0)) { "合法小时应入格" }
+        requireNotNull(HourSlot.of(23)) { "合法小时应入格" }
         assertNull(HourSlot.of(-1))
         assertNull(HourSlot.of(24))
         assertNull(HourSlot.of(25))
@@ -72,7 +71,7 @@ class SlotTest {
 
     @Test
     fun `普通区间包含两端与中间小时`() {
-        val range = SlotRange.of(9, 11)!!
+        val range = requireNotNull(SlotRange.of(9, 11)) { "合法区间应开出" }
         assertTrue(range.contains(9))
         assertTrue(range.contains(10))
         assertTrue(range.contains(11))
@@ -82,8 +81,8 @@ class SlotTest {
 
     @Test
     fun `跨零点拆两段并包含首尾夜段`() {
-        val range = SlotRange.of(22, 2)!!
-        assertTrue(range.wrapsMidnight)
+        val range = requireNotNull(SlotRange.of(22, 2)) { "合法区间应开出" }
+        assertEquals(true, range.wrapsMidnight)
         assertTrue(range.contains(22))
         assertTrue(range.contains(23))
         assertTrue(range.contains(0))
@@ -96,9 +95,9 @@ class SlotTest {
 
     @Test
     fun `区间长度普通段与跨零段`() {
-        assertEquals(3, SlotRange.of(9, 11)!!.size())
-        assertEquals(5, SlotRange.of(22, 2)!!.size())
-        assertEquals(1, SlotRange.of(13, 13)!!.size())
+        assertEquals(3, requireNotNull(SlotRange.of(9, 11)) { "合法区间应开出" }.size())
+        assertEquals(5, requireNotNull(SlotRange.of(22, 2)) { "合法区间应开出" }.size())
+        assertEquals(1, requireNotNull(SlotRange.of(13, 13)) { "合法区间应开出" }.size())
     }
 
     @Test

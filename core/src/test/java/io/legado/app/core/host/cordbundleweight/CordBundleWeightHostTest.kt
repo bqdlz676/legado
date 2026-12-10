@@ -144,6 +144,25 @@ class CordBundleWeightHostTest {
         assertEquals(3, ranking.scores.size)
     }
 
+    /** K 恰等于藏品数：边界不截断，榜单与全量条数一致。 */
+    @Test
+    fun kEqualToItemCountReturnsAll() {
+        // 手算：3 条，k=3 不大于条数，take(3) 全量；rankedCount=3。
+        val ranking = host.rank(sample(), 3, WeightScheme.CHAR_FIRST)
+        assertEquals(3, ranking.scores.size)
+        assertEquals(3, ranking.rankedCount)
+    }
+
+    /** 字数恰等于本批最大值：归一到满额 1.0，字数段取满字数权重。 */
+    @Test
+    fun charsEqualMaxNormalizesToFull() {
+        // 手算：chars=100、maxChars=100，归一 100/100=1.0；
+        // CHAR_FIRST 字数权重 0.7，charPart=0.7×1.0=0.7（四位取整无尾差）。
+        val item = WeightItem("a", 100L, Preservation.INTACT)
+        val score = host.scoreOne(item, 100L, WeightScheme.CHAR_FIRST)
+        assertEquals(0.7, score.charPart, 1.0E-4)
+    }
+
     /** K 非正：返回空榜。 */
     @Test
     fun nonPositiveKGivesEmpty() {

@@ -204,4 +204,13 @@ class ProgressGuardTest {
         assertEquals(0, s.regress)
         assertEquals(0, s.future)
     }
+
+    @Test
+    fun `equal timestamp does not reject as stale`() {
+        val h = host()
+        h.submit(prog("b1", 0, 5, atMs = 500))
+        val d = h.submit(prog("b1", 0, 6, atMs = 500))
+        assertTrue(d.accept)
+        assertEquals(GuardReason.Ok, d.reason)
+    }
 }

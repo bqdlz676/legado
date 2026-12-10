@@ -57,7 +57,7 @@ data class SiftScore(
     val costShare: Double,
     val rank: Int
 ) {
-    /** 有效标记：综合分非负且分项在 0–1 内。 */
+    /** 有效标记：综合分非负且分项在 0–1 内；供上层筛掉归一化越界的脏得分。 */
     val isValid: Boolean
         get() = composite >= 0.0 &&
             netScore in 0.0..1.0 &&
@@ -70,7 +70,7 @@ data class SiftRankResult(
     val scores: List<SiftScore>,
     val topK: List<SiftScore>
 ) {
-    /** 有效标记：得分非空且名次连续从 1 起编。 */
+    /** 有效标记：得分非空且名次连续从 1 起编；校验榜单未被截断或错位。 */
     val isValid: Boolean
         get() = scores.isNotEmpty() && scores.firstOrNull()?.rank == 1
 }

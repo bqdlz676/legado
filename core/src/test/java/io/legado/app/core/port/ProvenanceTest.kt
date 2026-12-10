@@ -26,7 +26,8 @@ class ProvenanceTest {
     @Test
     fun `全合规凭证 issues 为空`() {
         // 红点：合规凭证被误判出问题，issues 非空断言红。
-        assertTrue(ProvenanceValidator.validate(valid()).isEmpty())
+        val issues = ProvenanceValidator.validate(valid())
+        assertEquals(0, issues.size)
     }
 
     @Test

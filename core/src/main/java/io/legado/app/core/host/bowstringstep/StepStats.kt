@@ -137,7 +137,9 @@ class StepStats {
      */
     fun overallAverage(results: List<StepResult>): Double {
         if (results.isEmpty()) return 0.0
-        return round3(results.sumOf { it.rangeM } / results.size)
+        // 非有限值（NaN/无穷）在合计内归 0，避免脏记录把整册均值拖成 NaN/无穷；分母仍按全部条目，不剔除条目。
+        val safeSum = results.sumOf { if (it.rangeM.isFinite()) it.rangeM else 0.0 }
+        return round3(safeSum / results.size)
     }
 
     /**

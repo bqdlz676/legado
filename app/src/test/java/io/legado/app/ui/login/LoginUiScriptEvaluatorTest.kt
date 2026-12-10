@@ -26,7 +26,7 @@ class LoginUiScriptEvaluatorTest {
             onFailure = { reported = it },
         )
 
-        assertTrue(result.isFailure)
+        assertEquals(true, result.isFailure)
         assertSame(error, result.exceptionOrNull())
         assertSame(error, reported)
     }
@@ -114,7 +114,7 @@ class LoginUiScriptEvaluatorTest {
 
         assertFalse(failed.shouldApply)
         assertSame(currentRows, failed.value)
-        assertTrue(emptySuccess.shouldApply)
+        assertEquals(true, emptySuccess.shouldApply)
         assertEquals(emptyList<String>(), emptySuccess.value)
     }
 

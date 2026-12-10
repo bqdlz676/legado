@@ -15,6 +15,9 @@ data class FormStats(
     /** 快照自洽：本类已是不可变值，snapshot 返回自身即可，避免上层再包一层。 */
     fun snapshot(): FormStats = this
 
+    /** 快照口径的用料粗估校验：累计耗线非负且计数非负，与累加器同口径，避免上游脏值混入。 */
+    fun lineSanity(): Boolean = lineTotalMm >= 0.0 && evaluatedCount >= 0
+
     companion object {
         /** 空态基线：全零计数，供未推算或兜底场景取用，禁止返回 null。 */
         val Empty: FormStats = FormStats(0L, 0.0, 0.0, 0.0, 0)

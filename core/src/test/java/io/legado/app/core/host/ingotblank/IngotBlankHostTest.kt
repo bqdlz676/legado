@@ -206,4 +206,49 @@ class IngotBlankHostTest {
         assertEquals(0, audit.total)
         assertEquals(0, audit.recoverable)
     }
+
+    @Test
+    fun lastResultMatchesAssessedState() {
+        val h = host()
+        val state = h.dispatch(IngotBlankAction.Assess(25.0, 6.0, 1.5))
+        val ready = state as IngotBlankState.Ready
+        assertEquals(ready.result, h.lastResult())
+        assertEquals(IngotBlankKind.NORMAL, h.lastResult()!!.kind)
+    }
+
+    @Test
+    fun accumulatorRecordsStatusKindAndRecoverable() {
+        val acc = IngotBlankStatsAccumulator()
+        acc.record(assess(25.0, 6.0, 1.5))
+        acc.record(assess(1.0e7, 1.0e3, 10.0))
+        acc.record(assess(Double.NaN, 6.0, 1.5))
+        val snap = acc.snapshot()
+        assertEquals(3, snap.totalCalls)
+        assertEquals(1, snap.okCalls)
+        assertEquals(1, snap.degradedCalls)
+        assertEquals(1, snap.rejectedCalls)
+        assertEquals(1, snap.recoverableCount)
+        assertEquals(1, snap.normalCount)
+        assertEquals(1, snap.extremeHugeCount)
+        assertEquals(1, snap.emptyDiameterCount)
+        assertEquals("空钱径", snap.lastKindTag)
+    }
+
+    @Test
+    fun accumulatorResetReturnsEmptyEquivalent() {
+        val acc = IngotBlankStatsAccumulator()
+        acc.record(assess(25.0, 6.0, 1.5))
+        acc.reset()
+        assertEquals(IngotBlankStats.Empty, acc.snapshot())
+    }
+
+    @Test
+    fun normalFlagsAllValid() {
+        val h = host()
+        h.dispatch(IngotBlankAction.Assess(25.0, 6.0, 1.5))
+        val flags = h.lastFlags()
+        assertTrue(flags.diameterValid)
+        assertTrue(flags.holeValid)
+        assertTrue(flags.thicknessValid)
+    }
 }

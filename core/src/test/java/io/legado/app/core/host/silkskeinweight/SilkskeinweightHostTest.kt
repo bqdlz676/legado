@@ -198,7 +198,8 @@ class SilkskeinweightHostTest {
         assertEquals("均衡", h.schemeLabel(WeightScheme.BALANCED))
         assertEquals("精细优先", h.schemeLabel(WeightScheme.FINE_FIRST))
         assertEquals(0.5, h.schemeWeights(WeightScheme.BALANCED).first, 1e-9)
-        assertEquals(0.3, h.schemeWeights(WeightScheme.BALANCED).second, 1e-9)
+        // BALANCED 两段各半（Model.kt:15 BALANCED(0.5,0.5)），second=0.5；0.3 为 FINE_FIRST 耗线权重。
+        assertEquals(0.5, h.schemeWeights(WeightScheme.BALANCED).second, 1e-9)
         assertEquals(0.7, h.schemeWeights(WeightScheme.FINE_FIRST).first, 1e-9)
         assertEquals(0.3, h.schemeWeights(WeightScheme.FINE_FIRST).second, 1e-9)
     }
@@ -222,5 +223,29 @@ class SilkskeinweightHostTest {
         assertEquals(2, snap["rankedItemTotal"])
         assertEquals(1, snap["balancedCount"])
         assertEquals(0, snap["fineFirstCount"])
+    }
+
+    // 主路径：针数 0、耗线 0 为下限等号（非负）合法保留，密度与耗线原值回读 0。
+    @Test
+    fun `zero stitches and zero thread lower bound stays ranked`() {
+        val h = host()
+        rank(h, listOf(item("Z", 0L, 10.0, 0.0)))
+        assertEquals(1, h.state.entryCount)
+        assertEquals(0.0, h.state.entries[0].densityRaw, 1e-9)
+        assertEquals(0.0, h.state.entries[0].threadRaw, 1e-9)
+    }
+
+    // 边界：topK 0 为等号不拒，全量条目留存、前 K 为空。
+    @Test
+    fun `top k zero equal keeps full list empty top`() {
+        val h = host()
+        rank(
+            h,
+            listOf(item("A", 100, 10.0, 40.0), item("B", 50, 10.0, 100.0)),
+            topK = 0,
+        )
+        assertEquals(2, h.state.entryCount)
+        assertEquals(0, h.state.topKCount)
+        assertTrue(h.state.topEntries.isEmpty())
     }
 }

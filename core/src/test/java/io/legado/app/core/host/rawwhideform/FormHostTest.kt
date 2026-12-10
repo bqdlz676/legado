@@ -138,4 +138,35 @@ class FormHostTest {
         assertEquals("成革量最大应居首", big.areaSquareMeter, ordered[0].input.areaSquareMeter, 0.0)
         assertTrue(!ordered.last().usable)
     }
+
+    @Test
+    fun `band helpers and note`() {
+        val ok = host.compute(normalInput())
+        assertEquals("中", host.thicknessBand(ok))
+        assertEquals("适中", host.moistureBand(ok))
+        assertEquals("平", host.yieldBand(ok))
+        assertEquals("薄", host.thicknessBand(host.compute(FormInput(2.0, 1.0, 0.48))))
+        assertEquals("厚", host.thicknessBand(host.compute(FormInput(2.0, 6.0, 0.48))))
+        assertEquals("偏干", host.moistureBand(host.compute(FormInput(2.0, 2.5, 0.20))))
+        assertEquals("偏湿", host.moistureBand(host.compute(FormInput(2.0, 2.5, 0.80))))
+        assertTrue(host.noteFor(FormCode.OK).isNotBlank())
+        assertEquals(FormCode.OK, host.validate(normalInput()))
+    }
+
+    @Test
+    fun `math helpers concrete values`() {
+        assertEquals(0.005, FormMath.volumeCubicMeter(2.0, 2.5), 1e-12)
+        assertEquals(5.25, FormMath.grossWeight(0.005), 1e-9)
+        assertEquals(2.73, FormMath.netWeight(5.25, 0.48), 1e-9)
+        assertEquals(0.6156, FormMath.penetrationRatio(0.48), 1e-9)
+        assertEquals(1.0, FormMath.thicknessFactor(2.5), 1e-9)
+        assertEquals(1.0, FormMath.moistureFactor(0.48), 1e-9)
+        assertEquals(0.42, FormMath.estimateYield(2.5, 0.48), 1e-9)
+        assertEquals(0.3, FormMath.clamp(0.1, 0.3, 0.9, 0.5), 1e-9)
+        assertEquals(0.5, FormMath.clamp(Double.NaN, 0.3, 0.9, 0.5), 1e-9)
+
+        val model = host.compute(normalInput())
+        assertEquals(1.539, model.penetrationDepthMm, 1e-9)
+        assertEquals(1.1466, model.finishedEstimateKg, 1e-9)
+    }
 }

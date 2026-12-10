@@ -168,4 +168,18 @@ class GritgradestepHostTest {
         assertEquals(0.75, GritgradestepStats.chainCoverage(results), 1e-9)
         assertEquals(0.0, GritgradestepStats.chainCoverage(emptyList()), 1e-9)
     }
+
+    // 对账 · 标准链累计去料量为四阶单次 allowance 之和。
+    @Test
+    fun `standard chain total allowance sums`() {
+        val total = GritgradestepHost.totalAllowance(GritgradestepHost.standardChain())
+        assertEquals(0.122, total, 1e-9)
+    }
+
+    // 边界 · 有效两档阶差取 order 绝对值；任一无效回 -1。
+    @Test
+    fun `order gap absolute or minus one on invalid`() {
+        assertEquals(3, GritgradestepHost.orderGap(StepTier.COARSE, StepTier.STROP))
+        assertEquals(-1, GritgradestepHost.orderGap(StepTier.COARSE, StepTier.INVALID))
+    }
 }

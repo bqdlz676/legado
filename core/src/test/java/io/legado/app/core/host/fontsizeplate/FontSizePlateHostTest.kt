@@ -173,4 +173,57 @@ class FontSizePlateHostTest {
         assertFalse(h.state.dirty)
         assertTrue(h.stats.eventTotal > 0)
     }
+
+    @Test
+    fun `行距边界含等号合法非数值行距失败`() {
+        val lo = host()
+        lo.dispatch(PlateEvent.SetLineSpacing(1.0f))
+        assertEquals(1.0f, lo.state.plate.lineSpacing, 0f)
+        assertEquals(PlateMark.PLAIN, lo.lastMark)
+        val hi = host()
+        hi.dispatch(PlateEvent.SetLineSpacing(2.5f))
+        assertEquals(2.5f, hi.state.plate.lineSpacing, 0f)
+
+        val nan = host()
+        nan.dispatch(PlateEvent.SetLineSpacing(Float.NaN))
+        assertEquals(PlateStage.Failed, nan.stage)
+        assertEquals("lineSpacing is NaN", nan.reason)
+    }
+
+    @Test
+    fun `综合批次预设微调提交钳制非法计数回查`() {
+        val h = host()
+        h.dispatch(PlateEvent.SetPreset(0))
+        h.dispatch(PlateEvent.Nudge(1f))
+        h.dispatch(PlateEvent.SetSize(17f))
+        h.dispatch(PlateEvent.Commit)
+        h.dispatch(PlateEvent.SetLineSpacing(3.0f))
+        h.dispatch(PlateEvent.SetPreset(5))
+        val s = h.stats
+        assertEquals(6, s.eventTotal)
+        assertEquals(1, s.presetCount)
+        assertEquals(1, s.commitCount)
+        assertEquals(1, s.clampedCount)
+        assertEquals(1, s.invalidCount)
+        assertEquals(0, s.rejectedCount)
+
+        h.dispatch(PlateEvent.Reset)
+        assertEquals(6, h.stats.eventTotal)
+        assertFalse(h.state.dirty)
+    }
+
+    @Test
+    fun `nan and infinite nudge fail stage without clamping to upper bound`() {
+        val nan = host()
+        nan.dispatch(PlateEvent.Nudge(Float.NaN))
+        assertEquals(PlateStage.Failed, nan.stage)
+        assertEquals("nudge delta is not finite", nan.reason)
+        assertEquals(16f, nan.state.plate.sizeSp, 0f)
+
+        val inf = host()
+        inf.dispatch(PlateEvent.Nudge(Float.POSITIVE_INFINITY))
+        assertEquals(PlateStage.Failed, inf.stage)
+        assertEquals("nudge delta is not finite", inf.reason)
+        assertEquals(16f, inf.state.plate.sizeSp, 0f)
+    }
 }

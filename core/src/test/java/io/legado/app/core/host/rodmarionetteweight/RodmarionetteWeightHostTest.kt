@@ -149,4 +149,19 @@ class RodmarionetteWeightHostTest {
         assertEquals(0.0, breakdown.total, 1e-9)
         assertEquals(0, result.entries.first().rank)
     }
+
+    @Test
+    fun `topK one sits on lower bound and stays valid`() {
+        val a = ShowCandidate("a", 3, 30.0)
+        val b = ShowCandidate("b", 5, 40.0)
+        val result = host.rank(listOf(a, b), WeightSchemePreset.FLEXIBLE, 1)
+        assertEquals(RodmarionetteWeightCode.OK, result.errorCode)
+        assertEquals(1, result.entries.size)
+    }
+
+    @Test
+    fun `segment label thresholds stay middle at equality`() {
+        assertEquals("中", host.segmentLabel(RodmarionetteWeightAnchor.SEG_LOW))
+        assertEquals("中", host.segmentLabel(RodmarionetteWeightAnchor.SEG_HIGH))
+    }
 }

@@ -1,7 +1,6 @@
 package io.legado.app.core.compute
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -140,8 +139,7 @@ class SealStampLayoutTest {
         // 红点：左半章越进书沟另一侧，或间隙未按比例留，矩形边距断言会红。
         val folio = FolioSealInput(FolioSide.LEFT_PAGE, gutterXCells = 10f, spreadWidthCells = 20f, yCells = 4f)
         val stamp = laidStamp(SealStampLayout.plan(standardInput(folio = folio, text = "骑缝")))
-        assertNotNull(stamp.folio)
-        val placement = stamp.folio!!
+        val placement = requireNotNull(stamp.folio) { "书沟印章不应为空" }
         val gap = 6f * SealStampLayout.FOLIO_GUTTER_GAP_RATIO
         assertEquals(gap, placement.gutterGapCells, 1e-6f)
         assertEquals(10f - gap, placement.rect.xCells + placement.rect.widthCells, 1e-6f)
@@ -155,12 +153,12 @@ class SealStampLayoutTest {
         val rightFolio = FolioSealInput(FolioSide.RIGHT_PAGE, 10f, 20f, 4f)
         val left = laidStamp(SealStampLayout.plan(standardInput(folio = leftFolio, text = "骑缝")))
         val right = laidStamp(SealStampLayout.plan(standardInput(folio = rightFolio, text = "骑缝")))
-        assertNotNull(left.folio)
-        assertNotNull(right.folio)
-        assertEquals(left.folio!!.mirrorRect, right.folio!!.rect)
-        assertEquals(right.folio!!.mirrorRect, left.folio!!.rect)
-        assertEquals(left.folio!!.gutterGapCells, right.folio!!.gutterGapCells, 1e-6f)
-        assertEquals(left.folio!!.rect.yCells, right.folio!!.rect.yCells, 1e-6f)
+        val leftPlacement = requireNotNull(left.folio) { "左页印章不应为空" }
+        val rightPlacement = requireNotNull(right.folio) { "右页印章不应为空" }
+        assertEquals(leftPlacement.mirrorRect, rightPlacement.rect)
+        assertEquals(rightPlacement.mirrorRect, leftPlacement.rect)
+        assertEquals(leftPlacement.gutterGapCells, rightPlacement.gutterGapCells, 1e-6f)
+        assertEquals(leftPlacement.rect.yCells, rightPlacement.rect.yCells, 1e-6f)
     }
 
     @Test
@@ -226,8 +224,8 @@ class SealStampLayoutTest {
         assertTrue(result is SealStampLayoutResult.Clamped)
         val clamped = result as SealStampLayoutResult.Clamped
         assertEquals(SealStampClampReason.WEAR_LEVEL_CLAMPED, clamped.reason)
-        assertNotNull(clamped.stamp)
-        assertEquals(SealStampLayout.MAX_WEAR, clamped.stamp!!.wearLevel, 1e-6f)
+        val clampedStamp = requireNotNull(clamped.stamp) { "印章不应为空" }
+        assertEquals(SealStampLayout.MAX_WEAR, clampedStamp.wearLevel, 1e-6f)
     }
 
     @Test

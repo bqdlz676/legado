@@ -186,4 +186,24 @@ class ShelfanthemionHostTest {
         val emptySnap = ShelfanthemionStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：单元数等于下限 1 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `units equal lower bound clamps neither`() {
+        val h = ShelfanthemionHost()
+        h.dispatch(ShelfanthemionEvent.SetUnits(1))
+        assertEquals(1, h.state.spec.unitCount)
+        assertEquals(ShelfanthemionMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：线宽等于上限 6mm 不钳制，不计 clamped。
+    @Test
+    fun `stroke equal upper bound clamps neither`() {
+        val h = ShelfanthemionHost()
+        h.dispatch(ShelfanthemionEvent.SetUnits(24))
+        h.dispatch(ShelfanthemionEvent.SetStroke(6f))
+        assertEquals(6f, h.state.spec.strokeWidthMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

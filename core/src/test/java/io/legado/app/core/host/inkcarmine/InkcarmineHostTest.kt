@@ -190,4 +190,22 @@ class InkcarmineHostTest {
         val emptySnap = InkcarmineStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names acid field`() {
+        val h = InkcarmineHost()
+        h.dispatch(InkcarmineEvent.SetAcid(Float.NaN))
+        assertTrue(h.reason!!.contains("胭脂酸"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkcarmineHost()
+        h.dispatch(InkcarmineEvent.SetAcid(0.5f))
+        h.dispatch(InkcarmineEvent.SetMordant(Float.POSITIVE_INFINITY))
+        h.dispatch(InkcarmineEvent.Reset)
+        assertEquals(InkcarmineStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkcarmineMark.PLAIN, h.lastMark)
+    }
 }

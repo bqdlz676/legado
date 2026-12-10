@@ -99,7 +99,8 @@ object GroupSearcher {
     private fun mergeByWord(records: List<QueryCandidate>, exact: Boolean): List<HitMatch> {
         val byWord = LinkedHashMap<String, MutableList<QueryCandidate>>()
         for (r in records) {
-            byWord.getOrPut(r.word!!) { mutableListOf() } += r
+            val word = r.word ?: continue
+            byWord.getOrPut(word) { mutableListOf() } += r
         }
         val merged = byWord.map { (word, rs) ->
             val sources = mutableListOf<String>()

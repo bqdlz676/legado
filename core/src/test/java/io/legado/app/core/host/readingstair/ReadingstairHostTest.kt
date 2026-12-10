@@ -206,4 +206,22 @@ class ReadingstairHostTest {
         val emptySnap = ReadingstairStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设踏步高 + 设踏面深两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingstairHost()
+        h.dispatch(ReadingstairEvent.SetRiser(170f))
+        h.dispatch(ReadingstairEvent.SetTread(300f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设理想踏步高 170、踏面深未设取 200，舒适 = (1−0)×0.5 + 200/400×0.5 = 0.75；踏面未设前不判陡危。
+    @Test
+    fun `riser only blends minimum tread part`() {
+        val h = ReadingstairHost()
+        h.dispatch(ReadingstairEvent.SetRiser(170f))
+        assertEquals(0.75f, h.state.comfort, 1e-4f)
+        assertFalse(h.state.steep)
+    }
 }

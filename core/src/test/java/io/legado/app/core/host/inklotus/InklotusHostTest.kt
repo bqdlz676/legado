@@ -40,8 +40,22 @@ class InklotusHostTest {
         h.dispatch(InklotusEvent.SetLightness(0f))
         assertTrue(h.state.mushy)
         assertEquals(1, h.stats.mushyCount)
-        assertEquals(InklotusMark.MUSHY, h.lastMark)
+        // SetLightness(0) 与当前规格完全相同判幂等早退，lastMark=IDEMPOTENT（Host.kt:159），覆盖前置 MUSHY
+        assertEquals(InklotusMark.IDEMPOTENT, h.lastMark)
         assertEquals(InklotusStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `re-issuing either setter while mushy does not double count`() {
+        val h = InklotusHost()
+        h.dispatch(InklotusEvent.SetLayers(1))
+        h.dispatch(InklotusEvent.SetLightness(0.2f))
+        assertEquals(1, h.stats.mushyCount)
+        // 同态再发层数与墨淡：糊片仍成立，边沿不再累计，计数不再增加。
+        h.dispatch(InklotusEvent.SetLayers(2))
+        h.dispatch(InklotusEvent.SetLightness(0.25f))
+        assertTrue(h.state.mushy)
+        assertEquals(1, h.stats.mushyCount)
     }
 
     @Test
@@ -152,5 +166,22 @@ class InklotusHostTest {
         assertEquals(1, snap["clampedCount"])
         val emptySnap = InklotusStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `failed reason names lightness field`() {
+        val h = InklotusHost()
+        h.dispatch(InklotusEvent.SetLightness(Float.NaN))
+        assertTrue(h.reason!!.contains("墨淡"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InklotusHost()
+        h.dispatch(InklotusEvent.SetLightness(Float.POSITIVE_INFINITY))
+        h.dispatch(InklotusEvent.Reset)
+        assertEquals(InklotusStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InklotusMark.PLAIN, h.lastMark)
     }
 }

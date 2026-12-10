@@ -144,7 +144,7 @@ class ClothshoeformHost {
      * 帮面裁片片数：一双鞋左右脚各一片，恒为 2。
      * 为什么单列常量方法：排料按片数发料，不能在 Host 外散落字面量 2。
      */
-    fun pairPieceCount(): Int = 2
+    fun pairPieceCount(): Int = ClothshoeformBounds.PAIR_PIECES
 
     /**
      * 鞋底压实厚度 = 层数 × 单层压实厚度。
@@ -242,7 +242,8 @@ class ClothshoeformHost {
      * 单件排料损耗面积：展开面积按 8% 估边料。
      * 为什么单独给损耗：净面积够用不等于排料够用，损耗量要单独领料。
      */
-    fun pieceWasteMm2(upperAreaMm2: Double): Double = upperAreaMm2 * 0.08
+    fun pieceWasteMm2(upperAreaMm2: Double): Double =
+        upperAreaMm2 * ClothshoeformBounds.WASTE_RATIO
 
     /**
      * 单层纳线长度：总纳线除以层数，供核对每层针脚密度。
@@ -255,10 +256,11 @@ class ClothshoeformHost {
     }
 
     /**
-     * 是否厚底：层数达到厚底档阈值 6 即判厚底。
+     * 是否厚底：层数达到厚底档阈值即判厚底。
      * 为什么单列标记：排产要把厚底单拣出来绱帮定型，薄底可先走纳底线。
      */
-    fun isThickSole(clothLayers: Int): Boolean = clothLayers >= 6
+    fun isThickSole(clothLayers: Int): Boolean =
+        clothLayers >= ClothshoeformBounds.THICK_SOLE_LAYER
 
     /** 鞋码文案：五分制码数保留一位小数，供工艺单标注。 */
     fun sizeLabel(footLengthMm: Double): String = "鞋码 ${shoeSizeCode(footLengthMm)} 码"

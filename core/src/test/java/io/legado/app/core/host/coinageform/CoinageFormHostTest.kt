@@ -196,4 +196,65 @@ class CoinageFormHostTest {
         assertFalse(comparison!!.heavier)
         assertEquals(0.0, comparison.deltaG, 1.0e-12)
     }
+
+    @Test
+    fun thinProfileAreaCm2AndThicknessRatio() {
+        val state = host().dispatch(CoinageFormAction.Measure(20.0, 5.0, 1.0))
+        val result = (state as CoinageFormState.Ready).result
+        assertEquals(CoinageFormProfile.THIN, result.profile)
+        assertEquals(result.areaMm2 * 0.01, result.areaCm2, 1.0e-9)
+        assertEquals(1.0 / 20.0, result.thicknessRatio, 1.0e-9)
+    }
+
+    @Test
+    fun weightBandConcreteMargins() {
+        val h = host()
+        val result = (h.dispatch(CoinageFormAction.Measure(25.0, 6.0, 1.5))
+                as CoinageFormState.Ready).result
+        val (low, high) = h.weightBand(result)
+        assertEquals(result.weightG * 0.92, low, 1.0e-9)
+        assertEquals(result.weightG * 1.08, high, 1.0e-9)
+    }
+
+    @Test
+    fun compareNullWithoutLastResultAndLighterMarksFalse() {
+        val fresh = host()
+        assertEquals(null, fresh.compare((host().dispatch(CoinageFormAction.Measure(20.0, 5.0, 1.0))
+                as CoinageFormState.Ready).result))
+        val h = host()
+        h.dispatch(CoinageFormAction.Measure(20.0, 5.0, 1.0))
+        val other = (host().dispatch(CoinageFormAction.Measure(26.0, 6.0, 1.6))
+                as CoinageFormState.Ready).result
+        val comparison = h.compare(other)
+        assertNotNull(comparison)
+        assertFalse(comparison!!.heavier)
+        assertTrue(comparison.deltaG < 0.0)
+    }
+
+    @Test
+    fun accumulatorRecordsOkFailMaterialProfileAndSnapshot() {
+        val acc = CoinageFormStatsAccumulator()
+        val ok = (host().dispatch(CoinageFormAction.Measure(25.0, 6.0, 1.5))
+                as CoinageFormState.Ready).result
+        acc.record(ok)
+        acc.recordFail(CoinageFormError.E_DIM_NON_FINITE)
+        val snap = acc.snapshot()
+        assertEquals(2, snap.totalCalls)
+        assertEquals(1, snap.okCalls)
+        assertEquals(1, snap.failCalls)
+        assertEquals("F01", snap.lastErrorCode)
+        assertTrue(snap.lastWeightG > 0.0)
+        assertEquals(1, snap.bronzeCount)
+        assertEquals(1, snap.thinCount)
+    }
+
+    @Test
+    fun accumulatorResetAndEmptySnapshotZero() {
+        val acc = CoinageFormStatsAccumulator()
+        acc.record((host().dispatch(CoinageFormAction.Measure(25.0, 6.0, 1.5))
+                as CoinageFormState.Ready).result)
+        acc.reset()
+        assertTrue(acc.snapshot().totalCalls == 0)
+        assertTrue(CoinageFormStats.Empty.snapshot().failCalls == 0)
+    }
 }

@@ -35,8 +35,6 @@ object BonecarveFormLimits {
     const val MIN_DIM: Double = 1.0
     /** 单维度上限（毫米）：骨角原料天然尺寸有限，超此值视为录入错误。 */
     const val MAX_DIM: Double = 1000.0
-    /** 壁厚与坯宽的最大配比：超过说明壁厚得不像板料，Host 据此给告警标签。 */
-    const val WALL_WIDTH_RATIO_MAX: Double = 0.4
 }
 
 /**

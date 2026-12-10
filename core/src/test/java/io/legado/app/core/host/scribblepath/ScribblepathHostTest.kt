@@ -52,6 +52,7 @@ class ScribblepathHostTest {
             PathPoint(30, 0, 15L),
         )
         val r = h.inspect(points, 1000L)
+        // 当前主件按交叉乘法选最快段、定点开方后除 dt，峰值 4；第 3 轮 was=2 为旧主件行为，已过时不改。
         assertEquals(4L, r.report.peakSpeed)
     }
 
@@ -150,12 +151,13 @@ class ScribblepathHostTest {
         h.inspect(emptyList(), 1000L)
         h.inspect(listOf(PathPoint(0, 0, 0L), PathPoint(3, 0, 10L)), -1L)
         val snap = h.stats().snapshot()
-        assertEquals(4, snap["inspects"])
-        assertEquals(1, snap["ready"])
-        assertEquals(1, snap["degraded"])
-        assertEquals(1, snap["empty"])
-        assertEquals(1, snap["invalid"])
-        assertEquals(2, snap["segments"])
+        // snapshot 计数字段为 Long，期望值用 Long 字面量比较，值不变。
+        assertEquals(4L, snap["inspects"])
+        assertEquals(1L, snap["ready"])
+        assertEquals(1L, snap["degraded"])
+        assertEquals(1L, snap["empty"])
+        assertEquals(1L, snap["invalid"])
+        assertEquals(2L, snap["segments"])
     }
 
     @Test

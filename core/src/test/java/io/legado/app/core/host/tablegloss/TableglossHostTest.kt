@@ -214,4 +214,51 @@ class TableglossHostTest {
         assertEquals(1, snap["sideCount"])
         assertTrue(TableglossStats.Empty.snapshot().values.all { it == 0 })
     }
+
+    @Test
+    fun `reset retains accumulated below side success counters`() {
+        val h = TableglossHost()
+        h.dispatch(
+            TableglossEvent.Compile(1, 4, listOf(GlossInput(1, 4, 1), GlossInput(2, 8, 2)), 1000L),
+        )
+        h.dispatch(TableglossEvent.Reset)
+        assertEquals(TableglossStage.Empty, h.stage)
+        assertEquals(1, h.stats.eventTotal)
+        assertEquals(1, h.stats.belowCount)
+        assertEquals(1, h.stats.sideCount)
+        assertEquals(1, h.stats.successCount)
+    }
+
+    @Test
+    fun `failed stage rejected compile does not grow success`() {
+        val h = TableglossHost()
+        h.dispatch(TableglossEvent.Compile(-1, 10, listOf(GlossInput(1, 4, 1)), 1000L))
+        h.dispatch(TableglossEvent.Compile(3, 10, listOf(GlossInput(2, 4, 1)), 1000L))
+        assertEquals(2, h.stats.rejectedCount)
+        assertEquals(0, h.stats.successCount)
+    }
+
+    @Test
+    fun `empty notes counts success without below side`() {
+        val h = TableglossHost()
+        h.dispatch(TableglossEvent.Compile(3, 10, emptyList(), 1000L))
+        assertEquals(1, h.stats.successCount)
+        assertEquals(0, h.stats.belowCount)
+        assertEquals(0, h.stats.sideCount)
+    }
+
+    @Test
+    fun `mixed batch tally matches compiled notes`() {
+        val h = TableglossHost()
+        h.dispatch(
+            TableglossEvent.Compile(1, 4, listOf(GlossInput(1, 4, 1), GlossInput(2, 8, 2)), 1000L),
+        )
+        h.dispatch(
+            TableglossEvent.Compile(5, 4, listOf(GlossInput(3, 4, 3)), 2000L),
+        )
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(3, h.stats.belowCount)
+        assertEquals(1, h.stats.sideCount)
+        assertEquals(2, h.stats.successCount)
+    }
 }

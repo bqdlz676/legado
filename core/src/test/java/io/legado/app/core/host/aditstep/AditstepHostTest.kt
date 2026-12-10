@@ -156,4 +156,135 @@ class AditstepHostTest {
         assertEquals("斜巷", host.labelOf("inclined_adit"))
         assertEquals("", host.labelOf("no_such_step"))
     }
+
+    // 阶序反查与边界点、阶名清单取固定值。
+    @Test
+    fun orderAndBoundaryPoints() {
+        assertEquals(0, host.orderOf("open_pit"))
+        assertEquals(3, host.orderOf("vertical_shaft"))
+        assertEquals(-1, host.orderOf("no_such_step"))
+        assertEquals(listOf(10.0, 40.0, 100.0, 300.0), host.boundaryPoints())
+        assertEquals(listOf("露天", "浅井", "斜巷", "竖井", "深井"), host.allStepLabels())
+    }
+
+    // 区间写法与中值深度：深井无上界取下界代表。
+    @Test
+    fun rangeTextAndMidpoint() {
+        assertEquals("0–10 米", host.rangeText(MineStep.OPEN_PIT))
+        assertEquals("300 米以上", host.rangeText(MineStep.DEEP_SHAFT))
+        assertEquals(5.0, host.midpoint(MineStep.OPEN_PIT), 1e-9)
+        assertEquals(25.0, host.midpoint(MineStep.SHALLOW_SHAFT), 1e-9)
+        assertEquals(300.0, host.midpoint(MineStep.DEEP_SHAFT), 1e-9)
+    }
+
+    // 深浅对照：有效条目比出左右；含无效条目回落 tie。
+    @Test
+    fun compareByDepthOrders() {
+        val left = host.classify(40.0)
+        val right = host.classify(20.0)
+        val cmp = host.compareByDepth(left, right)
+        assertEquals(20.0, cmp.depthGap, 1e-9)
+        assertEquals("left", cmp.deeperId)
+        val bad = host.classify(Double.NaN)
+        assertEquals("tie", host.compareByDepth(bad, right).deeperId)
+    }
+
+    // 深度有效性：有限非负为真，负值与非有限为假。
+    @Test
+    fun isValidDepthGuards() {
+        assertTrue(host.isValidDepth(5.0))
+        assertFalse(host.isValidDepth(-1.0))
+        assertFalse(host.isValidDepth(Double.NaN))
+        assertFalse(host.isValidDepth(Double.POSITIVE_INFINITY))
+    }
+
+    // 区间相交阶别：0–100 覆盖前三阶；端点闭交，竖井下界 100 与查询上界 100 相接，故竖井一并入列；
+    // 200–250 仅竖井；逆序区间空表。
+    @Test
+    fun stepsInRangeIntersects() {
+        assertEquals(
+            listOf(MineStep.OPEN_PIT, MineStep.SHALLOW_SHAFT, MineStep.INCLINED_ADIT, MineStep.VERTICAL_SHAFT),
+            host.stepsInRange(0.0, 100.0)
+        )
+        assertEquals(listOf(MineStep.VERTICAL_SHAFT), host.stepsInRange(200.0, 250.0))
+        assertTrue(host.stepsInRange(5.0, 3.0).isEmpty())
+    }
+
+    // 缩写码与描述文案。
+    @Test
+    fun shortCodeAndDescribe() {
+        assertEquals("inclined", host.shortCode(MineStep.INCLINED_ADIT))
+        assertEquals("浅井阶，深 20.0 米", host.describe(host.classify(20.0)))
+        assertTrue(host.describe(host.classify(Double.NaN)).startsWith("落阶未通过"))
+    }
+
+    // 模型阶序比较与抵界判定。
+    @Test
+    fun modelStepOrderAndBoundary() {
+        assertTrue(MineStep.OPEN_PIT.isAtUpperBound(10.0))
+        assertFalse(MineStep.OPEN_PIT.isAtUpperBound(5.0))
+        assertTrue(MineStep.OPEN_PIT.shallowerThan(MineStep.DEEP_SHAFT))
+        assertFalse(MineStep.DEEP_SHAFT.shallowerThan(MineStep.OPEN_PIT))
+    }
+
+    // 统计批次：极值、均值、主导阶、浅阶占比、深度档位与摘要文案。
+    @Test
+    fun statsBatchDerivedValues() {
+        val results = host.classifyAll(listOf(5.0, 10.0, 40.0, 100.0, 300.0, 301.0))
+        val summary = stats.summarize(results)
+        assertEquals(6, stats.validCount(summary))
+        assertEquals(5.0, summary.minDepth, 1e-9)
+        assertEquals(301.0, summary.maxDepth, 1e-9)
+        assertEquals(126.0, summary.averageDepth, 1e-9)
+        assertEquals(4.0 / 6.0, summary.boundaryRatio, 1e-9)
+        assertEquals(0.0, summary.invalidRatio, 1e-9)
+        assertEquals("露天", stats.dominantStep(summary))
+        assertTrue(stats.distributionText(summary).contains("露天 2"))
+        assertFalse(stats.isShallowDominated(summary))
+        assertEquals("深部", stats.depthBand(summary))
+        assertTrue(stats.validDepthText(summary).contains("126.00"))
+        assertEquals(2, host.countByStep(results)[MineStep.OPEN_PIT])
+        val one = stats.summarizeOne(host.classify(5.0))
+        assertEquals(1, one.total)
+        assertEquals(1, one.openPitCount)
+    }
+
+    @Test
+    fun compareByDepthRightAndTie() {
+        val left = host.classify(20.0)
+        val right = host.classify(40.0)
+        val cmp = host.compareByDepth(left, right)
+        assertEquals(-20.0, cmp.depthGap, 1e-9)
+        assertEquals("right", cmp.deeperId)
+        assertEquals("tie", host.compareByDepth(left, host.classify(20.0)).deeperId)
+    }
+
+    @Test
+    fun invalidMixedSummaryRatios() {
+        val results = host.classifyAll(listOf(5.0, -3.0, Double.NaN))
+        val summary = stats.summarize(results)
+        assertEquals(3, summary.total)
+        assertEquals(2, summary.invalidCount)
+        assertEquals(1, stats.validCount(summary))
+        assertEquals(2.0 / 3.0, summary.invalidRatio, 1e-9)
+        assertEquals(5.0, summary.minDepth, 1e-9)
+        assertEquals(5.0, summary.averageDepth, 1e-9)
+        val allInvalid = stats.summarize(listOf(host.classify(Double.NaN), host.classify(-1.0)))
+        assertEquals("", stats.dominantStep(allInvalid))
+    }
+
+    @Test
+    fun shallowDominatedAndDepthBands() {
+        val shallow = stats.summarize(host.classifyAll(listOf(5.0, 10.0)))
+        assertTrue(stats.isShallowDominated(shallow))
+        assertEquals("浅部", stats.depthBand(shallow))
+        val middle = stats.summarize(host.classifyAll(listOf(20.0, 60.0)))
+        assertEquals("中部", stats.depthBand(middle))
+        assertEquals("无有效深度", stats.validDepthText(stats.empty()))
+    }
+
+    @Test
+    fun infiniteDepthError2001() {
+        assertEquals(2001, host.classify(Double.POSITIVE_INFINITY).errorCode)
+    }
 }

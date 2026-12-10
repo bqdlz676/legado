@@ -24,7 +24,7 @@ class GlobeRiverTest {
 
     @Test
     fun `两点以上河道成立`() {
-        assertTrue(river().isValid())
+        assertEquals(true, river().isValid())
         assertFalse(GlobeRiver("x", "x", listOf(34.0 to 108.0), 0.4).isValid())
     }
 

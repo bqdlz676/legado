@@ -46,9 +46,7 @@ class HairtipstepHost {
     var stats: HairtipstepStats = HairtipstepStats.Empty
         private set
 
-    private var configured: Boolean = false
-
-    /** 事件入口。 */
+    /** 事件入口：Inspect 落阶、Reset 回空态；每条事件先累计 eventTotal 再分流，保证待修队列计数不漏。 */
     fun dispatch(event: StepEvent): StepResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -94,7 +92,6 @@ class HairtipstepHost {
                 boundaryRule = RULE_LEFT_CLOSED,
                 reasonCode = CODE_TIP_ZERO,
             )
-            configured = true
             stage = StepStage.Empty
             return state
         }
@@ -116,7 +113,6 @@ class HairtipstepHost {
                 boundaryRule = RULE_LEFT_CLOSED,
                 reasonCode = CODE_TOO_LONG,
             )
-            configured = true
             stage = StepStage.Degraded
             return state
         }
@@ -139,7 +135,6 @@ class HairtipstepHost {
             boundaryRule = RULE_LEFT_CLOSED,
             reasonCode = 0,
         )
-        configured = true
         stage = StepStage.Ready
         return state
     }
@@ -184,7 +179,6 @@ class HairtipstepHost {
             boundaryRule = RULE_LEFT_CLOSED,
             reasonCode = code,
         )
-        configured = true
         stage = StepStage.Failed
         return state
     }
@@ -203,7 +197,6 @@ class HairtipstepHost {
             boundaryRule = "",
             reasonCode = 0,
         )
-        configured = false
         stage = StepStage.Empty
         reasonCode = 0
         lastMark = StepMark.READY

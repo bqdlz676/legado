@@ -4,6 +4,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
+/**
+ * 校验源端点解析的协议与地址契约守卫。
+ *
+ * 守的边界：http/https 走默认端口，显式端口与 IPv6 字面量保留；path / query / fragment 不影响端点；
+ * 非 http 协议、缺主机、越界端口一律拒收。
+ */
 class CheckSourceEndpointTest {
 
     @Test

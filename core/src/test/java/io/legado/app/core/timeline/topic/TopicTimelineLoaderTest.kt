@@ -46,7 +46,7 @@ class TopicTimelineLoaderTest {
     fun `空topic 两份缺失 空表降级不崩`() {
         // 红点：缺件时抛异常或补默认条目，用例红。
         val loader = TopicTimelineLoader.fromTexts(null, null)
-        assertTrue("空表条目为空", loader.entries.isEmpty())
+        assertEquals("空表条目为空", 0, loader.entries.size)
         assertEquals("马克思坏行 0", 0, loader.skipped["marx"])
         assertEquals("党史坏行 0", 0, loader.skipped["cpc"])
     }
@@ -113,8 +113,10 @@ class TopicTimelineLoaderTest {
         val cpc = loader.entries.first { it.topic == "cpc" }
         assertEquals(TimelineKind.EVENT, cpc.kind)
         assertEquals("detail 缺考回落 summary", "一大召开。", cpc.detail)
-        assertEquals("经度回落 lng", 121.47, cpc.lon!!, 0.0001)
-        assertEquals("纬度保留", 31.23, cpc.lat!!, 0.0001)
+        val cpcLon = requireNotNull(cpc.lon) { "经度回落 lng" }
+        val cpcLat = requireNotNull(cpc.lat) { "纬度保留" }
+        assertEquals("经度回落 lng", 121.47, cpcLon, 0.0001)
+        assertEquals("纬度保留", 31.23, cpcLat, 0.0001)
         assertEquals("日字段保留", 23, cpc.day)
     }
 

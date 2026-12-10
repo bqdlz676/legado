@@ -114,7 +114,7 @@ object CocoonBoilHost {
         return stats.stages[stageIndex].count
     }
 
-    /** 有效样本平均温度；无有效样本记 NaN。 */
+    /** 有效样本冷暖极值中点（最高温与最低温的均值）；无有效样本记 NaN。 */
     fun averageTemp(stats: CocoonBoilStats): Double {
         if (stats.total == 0) return Double.NaN
         return (stats.warmest + stats.coldest) / 2.0

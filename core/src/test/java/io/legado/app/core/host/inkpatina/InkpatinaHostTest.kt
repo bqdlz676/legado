@@ -204,4 +204,23 @@ class InkpatinaHostTest {
         val emptySnap = InkpatinaStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names oxidize field`() {
+        val h = InkpatinaHost()
+        h.dispatch(InkpatinaEvent.SetYears(80))
+        h.dispatch(InkpatinaEvent.SetOxidize(Float.NaN))
+        assertTrue(h.reason!!.contains("氧化度"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkpatinaHost()
+        h.dispatch(InkpatinaEvent.SetYears(80))
+        h.dispatch(InkpatinaEvent.SetOxidize(Float.POSITIVE_INFINITY))
+        h.dispatch(InkpatinaEvent.Reset)
+        assertEquals(InkpatinaStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkpatinaMark.PLAIN, h.lastMark)
+    }
 }

@@ -162,7 +162,8 @@ class RibbendstepHostTest {
         assertEquals(5, report.total)
         assertEquals(4, report.validCount)
         assertEquals(1, report.invalidCount)
-        assertEquals(2, report.stageTally[2])
+        // 阶2 区间 (2.2, 3.2]：两条 2.7 加上边界值 3.2（边界归薄侧高阶）共 3 条。
+        assertEquals(3, report.stageTally[2])
         assertEquals(1, report.boundaryHitCount)
     }
 

@@ -2,7 +2,6 @@ package io.legado.app.ui.book.read.vertical
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -51,7 +50,7 @@ class VerticalPageStateTest {
     fun `next at last page returns null and prev at first returns null`() {
         val engine = newEngine()
         engine.layout(longText(), W, H)
-        assertTrue(engine.canNext)
+        assertEquals(true, engine.canNext)
         assertFalse(engine.canPrev)
 
         var page = engine.currentPage!!
@@ -79,13 +78,11 @@ class VerticalPageStateTest {
         val engine = newEngine()
         engine.layout(longText(), W, H)
 
-        val next = engine.next()
-        assertNotNull(next)
-        assertEquals(1, next!!.pageIndex)
+        val next = requireNotNull(engine.next()) { "下一页应存在" }
+        assertEquals(1, next.pageIndex)
 
-        val prev = engine.prev()
-        assertNotNull(prev)
-        assertEquals(0, prev!!.pageIndex)
+        val prev = requireNotNull(engine.prev()) { "上一页应存在" }
+        assertEquals(0, prev.pageIndex)
     }
 
     // ------------------------------------------------------------- 跳转收敛
@@ -100,17 +97,14 @@ class VerticalPageStateTest {
             i
         }
 
-        val below = engine.jumpTo(-10)
-        assertNotNull(below)
-        assertEquals(0, below!!.pageIndex)
+        val below = requireNotNull(engine.jumpTo(-10)) { "越界回跳应回到首页" }
+        assertEquals(0, below.pageIndex)
 
-        val above = engine.jumpTo(9999)
-        assertNotNull(above)
-        assertEquals(lastIndex, above!!.pageIndex)
+        val above = requireNotNull(engine.jumpTo(9999)) { "越界跳转应落到末页" }
+        assertEquals(lastIndex, above.pageIndex)
 
-        val middle = engine.jumpTo(lastIndex / 2)
-        assertNotNull(middle)
-        assertEquals(lastIndex / 2, middle!!.pageIndex)
+        val middle = requireNotNull(engine.jumpTo(lastIndex / 2)) { "中间页跳转应存在" }
+        assertEquals(lastIndex / 2, middle.pageIndex)
     }
 
     // ------------------------------------------------------------- 重排保页 / 换文归零
@@ -155,7 +149,7 @@ class VerticalPageStateTest {
         assertFalse(engine.lastLayoutReusedCache)
 
         val relaid = engine.layout(longText(), W, H)
-        assertTrue(relaid.columns.isNotEmpty())
+        assertFalse(relaid.columns.isEmpty())
         assertFalse("清缓存后应为冷排版", engine.lastLayoutReusedCache)
         assertEquals(0, relaid.pageIndex)
     }

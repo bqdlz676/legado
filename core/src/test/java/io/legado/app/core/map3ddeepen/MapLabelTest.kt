@@ -97,7 +97,8 @@ class MapLabelTest {
         assertEquals(2, layout.placedCount)
         val wrapped = layout.placed.first { it.candidate.id == "b" }
         assertEquals(0.0, wrapped.slot.y, 1e-9)
-        assertEquals(2, wrapped.attempts)
+        // 向下探测未入列即出界返回 null，attempts 只累加回卷段的 1 行。
+        assertEquals(1, wrapped.attempts)
     }
 
     @Test

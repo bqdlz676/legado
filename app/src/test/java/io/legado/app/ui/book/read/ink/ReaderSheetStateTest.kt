@@ -7,7 +7,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -49,7 +48,7 @@ class ReaderSheetStateTest {
         state.open(dup, snap(scroll = 400))
 
         assertSame(first, state.request)
-        assertTrue(state.isOpen)
+        assertEquals(true, state.isOpen)
         assertEquals(snap(scroll = 320), state.snapshotBefore)
         assertNull(state.restoredExactly)
     }
@@ -73,7 +72,7 @@ class ReaderSheetStateTest {
         assertFalse(state.isOpen)
 
         state.open(req(ReaderDetailKind.CHAR, "道"), snap())
-        assertTrue(state.isOpen)
+        assertEquals(true, state.isOpen)
 
         state.dismiss(snap())
         assertFalse(state.isOpen)
@@ -113,7 +112,7 @@ class ReaderSheetStateTest {
         state.open(req(ReaderDetailKind.YEAR, "桓公二年"), snap(scroll = 400))
 
         assertSame(first, state.request)
-        assertTrue(state.isOpen)
+        assertEquals(true, state.isOpen)
     }
 
     @Test
@@ -141,14 +140,14 @@ class ReaderSheetStateTest {
         assertNull(state.request)
         assertSame(first, state.exitRequest)
         assertFalse(state.exitVisible)
-        assertTrue(state.isExiting)
+        assertEquals(true, state.isExiting)
         // 组合判据委托闸基类口径：离场段 isComposed=true（子树保留）。
-        assertTrue(state.isComposed)
+        assertEquals(true, state.isComposed)
 
         // 离场段新请求被拒收：不替换保留请求、不重采快照。
         state.open(req(ReaderDetailKind.CHAR, "仁"), snap(scroll = 400))
         assertSame(first, state.exitRequest)
-        assertTrue(state.isExiting)
+        assertEquals(true, state.isExiting)
         assertNull(state.request)
     }
 
@@ -170,7 +169,7 @@ class ReaderSheetStateTest {
         state.open(second, snap(scroll = 500))
         assertSame(second, state.request)
         assertSame(second, state.exitRequest)
-        assertTrue(state.exitVisible)
-        assertTrue(state.isComposed)
+        assertEquals(true, state.exitVisible)
+        assertEquals(true, state.isComposed)
     }
 }

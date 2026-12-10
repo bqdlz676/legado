@@ -107,6 +107,14 @@ class RollcrushstepHostTest {
     }
 
     @Test
+    fun `正无穷目数回退粗粉兜底不落极细档`() {
+        val result = host.classify(input(Double.POSITIVE_INFINITY))
+        assertEquals(PowderGrade.COARSE, result.grade)
+        assertTrue(result.boundaryNote.contains("非法"))
+        assertFalse(result.grade == PowderGrade.ULTRA_FINE)
+    }
+
+    @Test
     fun `1 目落粗粉边界内侧`() {
         assertEquals(PowderGrade.COARSE, host.classify(input(1.0)).grade)
     }
@@ -158,7 +166,8 @@ class RollcrushstepHostTest {
         val results = listOf(
             host.classify(input(30.0, cleaned = false)),
             host.classify(input(60.0, loaded = false)),
-            host.classify(input(100.0))
+            // 补到相邻的 COARSE 阶，使 CLEAN/LOAD/COARSE 连续；原全 true 直落 SIFT 跳过中间阶被误判跳阶。
+            host.classify(input(100.0, coarseDone = false))
         )
         assertFalse(stats.hasStageGap(results))
     }
@@ -176,5 +185,13 @@ class RollcrushstepHostTest {
     @Test
     fun `空批次达标率记零`() {
         assertEquals(0.0, stats.fineRate(emptyList()), 1e-9)
+    }
+
+    @Test
+    fun `工时基础值为正无穷时归下限兜底不产生 Inf 工时`() {
+        val safe = host.estimateStageMinutes(MillStage.CLEAN, Double.POSITIVE_INFINITY)
+        assertFalse(safe.isInfinite())
+        assertFalse(safe.isNaN())
+        assertEquals(RollcrushstepBounds.MIN_STAGE_MINUTES * 0.15, safe, 1e-9)
     }
 }

@@ -46,8 +46,6 @@ class ApricotformHost {
     var stats: ApricotformStats = ApricotformStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: FormEvent): FormResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -87,7 +85,6 @@ class ApricotformHost {
                 baseSpan = BASE_SPAN,
                 advisedCount = DEFAULT_PETAL_COUNT,
             )
-            configured = true
             stage = FormStage.Empty
             return state
         }
@@ -112,7 +109,6 @@ class ApricotformHost {
                 baseSpan = BASE_SPAN,
                 advisedCount = e.petalCount,
             )
-            configured = true
             stage = FormStage.Empty
             return state
         }
@@ -146,7 +142,6 @@ class ApricotformHost {
                 baseSpan = BASE_SPAN,
                 advisedCount = advisedCount,
             )
-            configured = true
             stage = FormStage.Degraded
             return state
         }
@@ -167,7 +162,6 @@ class ApricotformHost {
             baseSpan = BASE_SPAN,
             advisedCount = advisedCount,
         )
-        configured = true
         stage = FormStage.Ready
         return state
     }
@@ -186,7 +180,6 @@ class ApricotformHost {
             baseSpan = BASE_SPAN,
             advisedCount = 0,
         )
-        configured = false
         stage = FormStage.Empty
         reasonCode = 0
         lastMark = FormMark.READY

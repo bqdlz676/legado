@@ -23,23 +23,23 @@ import io.legado.app.core.host.dictionarypopup.PopupPhase
  */
 class DictionaryPopupHost {
 
-    /** 当前弹窗相位。 */
+    /** 当前弹窗相位；相位只读透出，视觉侧只消费不就地翻相，迁移只走事件入口。 */
     var phase: PopupPhase = PopupPhase.IDLE
         private set
 
-    /** 宿主显式状态：Ready / Degraded / Empty / Failed。 */
+    /** 宿主显式状态：Ready / Degraded / Empty / Failed；视觉层按枚举分流，不必逐条相位做 when。 */
     var stage: DictStage = DictStage.Empty
         private set
 
-    /** 当前查询词；Timeout / Retry 路径保留不清。 */
+    /** 当前查询词；Timeout / Retry 路径保留不清，失败重试才能回到同一词。 */
     var currentQuery: String? = null
         private set
 
-    /** 当前结果快照；无结果为 null。 */
+    /** 当前结果快照；无结果为 null；结果不可变，透出引用后内部缓存不会被外部改乱。 */
     var result: DictResult? = null
         private set
 
-    /** 最近一次事件的处置标记。 */
+    /** 最近一次事件的处置标记；逐分支可观测，测试按标记判定走了哪条迁移路径。 */
     var lastMark: DictMark = DictMark.PLAIN
         private set
 

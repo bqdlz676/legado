@@ -89,7 +89,7 @@ class CsvExportTest {
         assertEquals(5, result.originalRows)
         assertEquals(2, result.keptRows)
         assertEquals(3, result.rowsCut)
-        assertTrue(result.truncated)
+        assertEquals(true, result.truncated)
         assertTrue(result.table.rows.last().first().startsWith(CsvLimit.NOTICE_PREFIX))
     }
 
@@ -101,7 +101,7 @@ class CsvExportTest {
         )
         val result = CsvLimit.apply(table, maxRows = 0, maxLineChars = 4)
         assertEquals(1, result.linesCut)
-        assertTrue(result.truncated)
+        assertEquals(true, result.truncated)
         assertEquals("一二", result.table.rows[0][0])
     }
 
@@ -109,7 +109,7 @@ class CsvExportTest {
     fun `未超限不留截断痕`() {
         val table = CsvTable.create(listOf("k"), listOf(listOf("v")))
         val result = CsvLimit.apply(table, maxRows = 10, maxLineChars = 20)
-        assertFalse(result.truncated)
+        assertEquals(false, result.truncated)
         assertEquals(0, result.rowsCut)
         assertEquals(0, result.linesCut)
     }

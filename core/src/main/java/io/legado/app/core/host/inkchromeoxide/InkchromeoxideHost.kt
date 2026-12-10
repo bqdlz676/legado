@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkchromeoxide
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkchromeoxide.ChromeoxideSpec
 import io.legado.app.core.host.inkchromeoxide.ChromeoxideState
 import io.legado.app.core.host.inkchromeoxide.InkchromeoxideEvent
@@ -83,9 +85,6 @@ class InkchromeoxideHost {
     /** 是否已设碱比；用于区分首次下发与同值幂等。 */
     private var alkaliSet: Boolean = false
 
-    /** 上一条原始绿份；用于判据⑤幂等比对。 */
-    private var rawGreen: Int? = null
-
     /** 上一条原始碱比；用于判据⑤幂等比对。 */
     private var rawAlkali: Float? = null
 
@@ -115,7 +114,6 @@ class InkchromeoxideHost {
         }
         val clamped = raw < GREEN_MIN || raw > GREEN_MAX
         green = raw.coerceIn(GREEN_MIN, GREEN_MAX)
-        rawGreen = raw
         greenSet = true
         if (clamped) {
             degraded = true
@@ -172,7 +170,7 @@ class InkchromeoxideHost {
     private fun vividnessOf(): Float {
         val greenPart = (green ?: 0).toFloat() / GREEN_BASE * WEIGHT_GREEN
         val alkaliPart = (1f - alkali) * WEIGHT_ALKALI
-        val raw = minOf(1f, greenPart + alkaliPart)
+        val raw = min(1f, greenPart + alkaliPart)
         return raw.coerceIn(0f, 1f)
     }
 
@@ -184,7 +182,6 @@ class InkchromeoxideHost {
         alkali = 0f
         greenSet = false
         alkaliSet = false
-        rawGreen = null
         rawAlkali = null
         degraded = false
         reason = null

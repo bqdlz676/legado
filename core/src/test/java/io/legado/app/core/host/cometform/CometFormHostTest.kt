@@ -2,7 +2,6 @@ package io.legado.app.core.host.cometform
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -47,8 +46,7 @@ class CometFormHostTest {
         )
         val ready = host.analyze(samples, 0.0) as CometFormState.Ready
         assertEquals(CometFormErrors.OK, ready.errorCode)
-        assertNotNull(ready.fit)
-        val fit = ready.fit!!
+        val fit = requireNotNull(ready.fit) { "就绪态应有拟合结果" }
         assertEquals(2.0, fit.slopeAzimuth, 1.0e-9)
         assertEquals(10.0, fit.interceptAzimuth, 1.0e-9)
         assertEquals(2.0, fit.slopeAltitude, 1.0e-9)
@@ -63,7 +61,8 @@ class CometFormHostTest {
             sample(10.0, 20.0, 10.0, 0.7)
         )
         val ready = host.analyze(samples, 0.0) as CometFormState.Ready
-        assertTrue(ready.fit!!.rmsResidual < 1.0e-9)
+        val fit = requireNotNull(ready.fit) { "就绪态应有拟合结果" }
+        assertTrue(fit.rmsResidual < 1.0e-9)
     }
 
     @Test
@@ -179,5 +178,16 @@ class CometFormHostTest {
         assertEquals(0, CometFormStats.Empty.sampleCount)
         assertEquals("无观测", CometFormStats.Empty.qualityTag)
         assertFalse(CometFormStats.Empty.fitAvailable)
+    }
+
+    @Test
+    fun `汇总兜底态不被非有限亮度污染`() {
+        val samples = listOf(sample(0.0, 0.0, 0.0, Double.NaN), sample(2.0, 10.0, 5.0, 0.5))
+        val state = host.analyze(samples, 0.0)
+        val snapshot = stats.summarize(state, 0.0)
+        assertFalse(snapshot.meanBrightness.isNaN())
+        assertFalse(snapshot.meanBrightness.isInfinite())
+        assertEquals(1, snapshot.sampleCount)
+        assertEquals(0.5, snapshot.meanBrightness, 1.0e-9)
     }
 }

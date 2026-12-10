@@ -78,6 +78,8 @@ class EraCandidateFilterTest {
         val result = filterByEra(listOf(bothOpen, endOpen, startOpen), 1000)
         val keptIds = result.map { it.id }
 
+        // 边界：三条种子仅两条在区间内被保留，出局一条不混入。
+        assertEquals(2, keptIds.size)
         assertTrue("双端为空必须视为全时段命中", keptIds.contains(bothOpen.id))
         assertTrue("end 为空必须视为讫侧不设限", keptIds.contains(endOpen.id))
         assertFalse("start 为空但 end 已过期必须出局", keptIds.contains(startOpen.id))
@@ -91,7 +93,7 @@ class EraCandidateFilterTest {
 
         val result = filterByEra(listOf(tangOne, tangTwo), -500)
 
-        assertTrue("全被过滤时返回空列表", result.isEmpty())
+        assertEquals(emptyList<Candidate>(), result)
     }
 
     @Test
@@ -107,7 +109,7 @@ class EraCandidateFilterTest {
         val anchored = filterByEra(emptyList(), -600)
         val missingYear = filterByEra(emptyList(), null)
 
-        assertTrue("锚定年份下空输入返回空列表", anchored.isEmpty())
-        assertTrue("年份缺失下空输入返回空列表", missingYear.isEmpty())
+        assertEquals(emptyList<Candidate>(), anchored)
+        assertEquals(emptyList<Candidate>(), missingYear)
     }
 }

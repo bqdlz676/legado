@@ -164,4 +164,22 @@ class ReadingcortileHostTest {
         val emptySnap = ReadingcortileStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 事件总数随每条事件累加。
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingcortileHost()
+        h.dispatch(ReadingcortileEvent.SetSky(0.6f))
+        h.dispatch(ReadingcortileEvent.SetArcade(600f))
+        assertEquals(2, h.stats.eventTotal)
+    }
+
+    // 边界：只设露天比、回廊深未设取下限 200，适宜度 = 1×0.6 + (1−200/1200)×0.4 ≈ 0.9333，不阴湿。
+    @Test
+    fun `sky only blends arcade lower bound part`() {
+        val h = ReadingcortileHost()
+        h.dispatch(ReadingcortileEvent.SetSky(1f))
+        assertEquals(0.9333f, h.state.suitability, 1e-3f)
+        assertFalse(h.state.damp)
+    }
 }

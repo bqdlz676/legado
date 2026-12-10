@@ -192,4 +192,22 @@ class ReadingoratoryHostTest {
         val emptySnap = ReadingoratoryStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设龛位 + 设烛照度两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingoratoryHost()
+        h.dispatch(ReadingoratoryEvent.SetNiche(800f))
+        h.dispatch(ReadingoratoryEvent.SetLux(200f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设龛位下限 400、烛光未设取 10，专注度 = 400/1600×0.4 + 10/400×0.6 = 0.115，未设烛光不判昏暗。
+    @Test
+    fun `niche only blends minimum lux part`() {
+        val h = ReadingoratoryHost()
+        h.dispatch(ReadingoratoryEvent.SetNiche(400f))
+        assertEquals(0.115f, h.state.solitude, 1e-4f)
+        assertFalse(h.state.dim)
+    }
 }

@@ -6,6 +6,7 @@ import io.legado.app.core.host.readingtriclinium.ReadingtricliniumStage
 import io.legado.app.core.host.readingtriclinium.ReadingtricliniumStats
 import io.legado.app.core.host.readingtriclinium.TricliniumSpec
 import io.legado.app.core.host.readingtriclinium.TricliniumState
+import kotlin.math.min
 
 /**
  * 三榻厅状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，榻数 / 灯距钳制与
@@ -176,7 +177,7 @@ class ReadingtricliniumHost {
         }
         val couchPart = (couches ?: 0).toFloat() / COUCH_DENOM * WEIGHT_COUCH
         val lampPart = lamp.toFloat() / LAMP_DENOM * WEIGHT_LAMP
-        val raw = minOf(1f, couchPart + lampPart)
+        val raw = min(1f, couchPart + lampPart)
         return raw.coerceIn(0f, 1f)
     }
 

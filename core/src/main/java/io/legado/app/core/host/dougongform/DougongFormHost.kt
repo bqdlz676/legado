@@ -102,7 +102,7 @@ class DougongFormHost {
     fun compute(chuTiao: Int, caiDeng: Int): DougongFormStats =
         compute(DougongFormModel(chuTiao, caiDeng))
 
-    /** 斗口换算（分°）：返回材厚折合的分°数，供斗口用材对照。 */
+    /** 斗口换算（分°）：返回材厚折合的分°数；单独导出便于斗口用材对照，不必在现场重复寸到分°系数。 */
     fun douKouFen(caiDeng: Int): Double {
         val caiHou = DougongFormModel.caiHouOf(caiDeng)
         return DougongFormModel.cunToFen(caiHou)

@@ -95,6 +95,12 @@ object DanceSleeveFormBounds {
 
     /** 角度转弧度：常量抽出，避免各处重复写 PI / 180。 */
     const val DEG_TO_RAD = PI / 180.0
+
+    /** 偏差小变势上界（综合幅度）：低于此值归小变势。 */
+    const val DELTA_BAND_SMALL = 40.0
+
+    /** 偏差中变势上界（综合幅度）：介于小变势上界与此值之间归中变势，超出归大变势。 */
+    const val DELTA_BAND_MID = 100.0
 }
 
 /** 古典袖姿预设：垂袖 / 扬袖 / 甩袖，各给典型袖长、倾角与步距，供编舞起手式取用。 */

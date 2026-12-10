@@ -148,4 +148,24 @@ class PagestackHostTest {
         assertTrue(emptySnap.values.all { it == 0 })
         assertFalse(emptySnap.containsKey("ghostKey"))
     }
+
+    @Test
+    fun `ready and rejected leave reason null`() {
+        val ready = hostWith(StackPage(0, "甲"), StackPage(1, "乙"))
+        assertEquals(null, ready.reason)
+
+        val rejected = PagestackHost()
+        rejected.dispatch(PagestackEvent.Pop)
+        assertEquals(PagestackMark.REJECTED, rejected.lastMark)
+        assertEquals(null, rejected.reason)
+    }
+
+    @Test
+    fun `push overflow marks evicted`() {
+        val h = hostWith(StackPage(0, "甲"), StackPage(1, "乙"), StackPage(2, "丙"),
+            StackPage(3, "丁"), StackPage(4, "戊"), StackPage(5, "己"))
+        h.dispatch(PagestackEvent.Push("庚"))
+        assertEquals(PagestackMark.EVICTED, h.lastMark)
+        assertEquals(1, h.stats.evictedCount)
+    }
 }

@@ -127,7 +127,8 @@ class InkstainHostTest {
         assertEquals(InkstainStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(InkstainEvent.SetAbsorb(0.5f))
-        assertEquals(1, h.stats.rejectedCount)
+        // fail() 自身计 rejectedCount+1；其后 Failed 态 reject 再 +1，共 2
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(InkstainMark.REJECTED, h.lastMark)
     }
 
@@ -153,5 +154,30 @@ class InkstainHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = InkstainStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `failed reason names drop field`() {
+        val h = InkstainHost()
+        h.dispatch(InkstainEvent.SetDrop(Float.NaN))
+        assertTrue(h.reason!!.contains("墨点半径"))
+    }
+
+    @Test
+    fun `failed reason names absorb field`() {
+        val h = InkstainHost()
+        h.dispatch(InkstainEvent.SetDrop(1f))
+        h.dispatch(InkstainEvent.SetAbsorb(Float.NaN))
+        assertTrue(h.reason!!.contains("吸墨性"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkstainHost()
+        h.dispatch(InkstainEvent.SetDrop(Float.POSITIVE_INFINITY))
+        h.dispatch(InkstainEvent.Reset)
+        assertEquals(InkstainStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkstainMark.PLAIN, h.lastMark)
     }
 }

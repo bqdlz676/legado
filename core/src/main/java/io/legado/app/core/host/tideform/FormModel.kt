@@ -92,5 +92,5 @@ data class FormValidation(
  * 适用条件：NaN 表示缺测；正负无穷在水文序列里同样没有物理意义，一并视为无效。
  */
 fun levelFinite(level: Double): Boolean {
-    return level.isFinite() && !level.isNaN()
+    return !level.isNaN() && !level.isInfinite()
 }

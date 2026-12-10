@@ -94,7 +94,7 @@ object ScentweightModel {
 
     /** 单条合法性：时长与工时均须有限且非负；NaN 与负值剔出排序。 */
     fun isValid(item: ScentItem): Boolean =
-        !item.durationHours.isNaN() && !item.laborMinutes.isNaN() &&
+        item.durationHours.isFinite() && item.laborMinutes.isFinite() &&
             item.durationHours >= 0.0 && item.laborMinutes >= 0.0
 
     /**

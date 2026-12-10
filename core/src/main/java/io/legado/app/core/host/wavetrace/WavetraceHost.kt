@@ -43,7 +43,11 @@ class WavetraceHost {
         val bend: Double,
     )
 
-    /** 事件入口。 */
+    /**
+     * 事件入口。
+     * 为什么事件分派收口在本方法：轨迹装载与取样只随本入口推进，外部不就地改起止点，
+     * 保证同一序列重放的采样位置与挠度可复算，Failed 落定后不被常规事件覆盖。
+     */
     fun dispatch(event: TraceEvent): TraceState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

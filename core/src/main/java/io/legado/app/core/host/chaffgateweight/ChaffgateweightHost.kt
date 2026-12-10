@@ -42,6 +42,7 @@ class ChaffgateweightHost {
         )
     }
 
+    // 事件入口：Rank 提交一次打分排名，Reset 清空累计计数；统一收口分派，外部不直接改内部榜单，权重方案与占位口径只此一处
     fun dispatch(action: ChaffgateweightAction): WeightReport = when (action) {
         is ChaffgateweightAction.Rank -> rank(action.spec)
         ChaffgateweightAction.Reset -> reset()

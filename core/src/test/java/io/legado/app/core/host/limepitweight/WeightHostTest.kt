@@ -1,6 +1,7 @@
 package io.legado.app.core.host.limepitweight
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -152,5 +153,65 @@ class WeightHostTest {
         assertEquals("A", summary.topId)
         assertTrue(summary.avgScore > 0.0)
         assertEquals(3, summary.acceptedCount)
+    }
+
+    @Test
+    fun `输入总条数按原始批次计入`() {
+        val result = host.rank(sampleItems(), WeightScheme.BALANCED, 10)
+        assertEquals(3, result.totalInput)
+    }
+
+    @Test
+    fun `空汇总榜首为空串且计数归零`() {
+        val summary = stats.empty(WeightScheme.BALANCED)
+        assertEquals("", summary.topId)
+        assertEquals(0, summary.acceptedCount)
+        assertEquals(0.0, summary.avgScore, 1e-9)
+    }
+
+    @Test
+    fun `贡献结构差为成革段均值减工时段均值`() {
+        val result = host.rank(sampleItems(), WeightScheme.BALANCED, 10)
+        val summary = stats.summarize(result)
+        assertEquals(summary.avgYieldShare - summary.avgLaborShare, stats.contributionGap(result), 1e-9)
+    }
+
+    @Test
+    fun `分数合计等于各条目分数之和`() {
+        val result = host.rank(sampleItems(), WeightScheme.BALANCED, 10)
+        val expected = result.accepted.sumOf { it.score }
+        assertEquals(expected, stats.totalScore(result), 1e-9)
+    }
+
+    @Test
+    fun `分数分档按高中低阈值判定`() {
+        assertEquals("高", stats.scoreBand(0.7))
+        assertEquals("中", stats.scoreBand(0.5))
+        assertEquals("低", stats.scoreBand(0.1))
+    }
+
+    @Test
+    fun `空编号条目补默认号`() {
+        val result = host.rank(listOf(WeightItem("", 0.6, 15.0)), WeightScheme.BALANCED, 10)
+        assertEquals("未编号", result.accepted.first().id)
+    }
+
+    @Test
+    fun `score band boundary thresholds`() {
+        assertEquals("高", stats.scoreBand(0.66))
+        assertEquals("中", stats.scoreBand(0.33))
+        assertEquals("低", stats.scoreBand(Double.NaN))
+    }
+
+    @Test
+    fun `decompose legal entry returns detail`() {
+        val rank = host.decompose(WeightItem("A", 0.8, 10.0), WeightScheme.BALANCED, sampleItems())
+        assertNotNull(rank)
+    }
+
+    @Test
+    fun `scheme weight sum equals one`() {
+        assertEquals(1.0, WeightScheme.BALANCED.weightSum, 1e-12)
+        assertEquals(1.0, WeightScheme.YIELD_FIRST.weightSum, 1e-12)
     }
 }

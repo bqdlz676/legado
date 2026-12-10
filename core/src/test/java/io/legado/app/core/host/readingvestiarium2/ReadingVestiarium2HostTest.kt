@@ -193,4 +193,35 @@ class ReadingVestiarium2HostTest {
         assertFalse(h.state.cluttered)
         assertEquals(1, h.stats.clutteredCount)
     }
+
+    // 主路径：成对合规输入各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted pair`() {
+        val h = ReadingVestiarium2Host()
+        h.dispatch(Readingvestiarium2Event.SetPegs(12))
+        h.dispatch(Readingvestiarium2Event.SetBench(1100))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：挂钩满档 24、长凳下限 400，收纳感 = 24/24×0.45 + 400/2200×0.55 = 0.55；400 < 700 判拥挤。
+    @Test
+    fun `full pegs and low bench compute partial wardrobe and clutter`() {
+        val h = ReadingVestiarium2Host()
+        h.dispatch(Readingvestiarium2Event.SetPegs(24))
+        h.dispatch(Readingvestiarium2Event.SetBench(400))
+        assertEquals(0.55f, h.state.wardrobe, 1e-3f)
+        assertTrue(h.state.cluttered)
+    }
+
+    @Test
+    fun `repeated pegs event does not re-count cluttered`() {
+        val h = ReadingVestiarium2Host()
+        h.dispatch(Readingvestiarium2Event.SetPegs(12))
+        h.dispatch(Readingvestiarium2Event.SetBench(600))
+        assertTrue(h.state.cluttered)
+        assertEquals(1, h.stats.clutteredCount)
+        h.dispatch(Readingvestiarium2Event.SetPegs(16))
+        assertTrue(h.state.cluttered)
+        assertEquals(1, h.stats.clutteredCount)
+    }
 }

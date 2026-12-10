@@ -51,6 +51,21 @@ class LayercountHostTest {
     }
 
     @Test
+    fun `K 恰等于条目数返回全量`() {
+        // 手算：条目 3 条，k=3 不大于条数，不截断；名次 1..3 全保留。
+        val ranked = LayercountHost.rank(items(), LayerCountScheme.BALANCED, 3)
+        assertEquals(3, ranked.size)
+        assertEquals(1, ranked[0].rank)
+        assertEquals(3, ranked[2].rank)
+    }
+
+    @Test
+    fun `K 为零回落空清单`() {
+        // 手算：k=0 既非负也未超量，take(0) 得空表；与负 K 同收口为空。
+        assertTrue(LayercountHost.rank(items(), LayerCountScheme.BALANCED, 0).isEmpty())
+    }
+
+    @Test
     fun `两段加权值之和等于综合分数`() {
         val ranked = LayercountHost.rank(items(), LayerCountScheme.BALANCED, 3)
         ranked.forEach { score ->

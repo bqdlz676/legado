@@ -46,8 +46,6 @@ class ApricotstepHost {
     var stats: ApricotstepStats = ApricotstepStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: StepEvent): StepResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -87,7 +85,6 @@ class ApricotstepHost {
                 crowded = true,
                 advisedCount = DEFAULT_FLOWER_COUNT,
             )
-            configured = true
             stage = StepStage.Empty
             return state
         }
@@ -112,7 +109,6 @@ class ApricotstepHost {
                 crowded = false,
                 advisedCount = e.flowerCount,
             )
-            configured = true
             stage = StepStage.Empty
             return state
         }
@@ -137,7 +133,6 @@ class ApricotstepHost {
                 crowded = true,
                 advisedCount = e.flowerCount,
             )
-            configured = true
             stage = StepStage.Empty
             return state
         }
@@ -171,7 +166,6 @@ class ApricotstepHost {
                 crowded = true,
                 advisedCount = advisedCount,
             )
-            configured = true
             stage = StepStage.Degraded
             return state
         }
@@ -192,7 +186,6 @@ class ApricotstepHost {
             crowded = false,
             advisedCount = advisedCount,
         )
-        configured = true
         stage = StepStage.Ready
         return state
     }
@@ -211,7 +204,6 @@ class ApricotstepHost {
             crowded = false,
             advisedCount = 0,
         )
-        configured = false
         stage = StepStage.Empty
         reasonCode = 0
         lastMark = StepMark.READY

@@ -101,7 +101,8 @@ class GoalweekHostTest {
         val result = hostWith(entries, 7000).accept(WeekEvent.Compile(nowMs = 0L))
         assertEquals(WeekMark.Degraded, result.mark)
         assertEquals(2, result.state.dayCount)
-        assertEquals(400, result.state.totalAmount)
+        // 去重保留首条 day0=400，day1=500；total=400+500=900（Host.kt:82）
+        assertEquals(900, result.state.totalAmount)
     }
 
     @Test
@@ -147,5 +148,25 @@ class GoalweekHostTest {
         assertEquals(0, state.bestAmount)
         assertTrue(state.gapDays.contains(0))
         assertTrue(state.gapDays.contains(1))
+    }
+
+    // 边界 · 完成率恰为两千不触发钳制。
+    @Test
+    fun `rate exactly two thousand not clamped`() {
+        val entries = listOf(entry(0, 14000))
+        val host = hostWith(entries, 7000)
+        val result = host.accept(WeekEvent.Compile(nowMs = 0L))
+        assertEquals(WeekMark.Ok, result.mark)
+        assertEquals(WeekStage.Ready, host.stage())
+        assertEquals(2000, result.state.ratePerMille)
+    }
+
+    // 边界 · 当日量恰等于日均配额不算缺口。
+    @Test
+    fun `day at quota not counted gap`() {
+        val entries = (0..6).map { entry(it, 1000) }
+        val state = hostWith(entries, 7000).accept(WeekEvent.Compile(nowMs = 0L)).state
+        assertTrue(state.gapDays.isEmpty())
+        assertEquals(1000, state.ratePerMille)
     }
 }

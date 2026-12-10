@@ -91,6 +91,24 @@ class HoopframeblankHostTest {
     }
 
     @Test
+    fun `oversize width in zero spacing and negative thread branches clamps to max`() {
+        val h = host()
+        inspect(h, 1000000.0, 1000000.0, 0.0, 0.2)
+        assertEquals(BlankReason.ZERO_SPACING, h.state.reason)
+        assertTrue(h.state.recovered)
+        assertEquals(100000.0, h.state.safeWidthMm, 1e-9)
+        assertEquals(100000.0, h.state.safeHeightMm, 1e-9)
+        assertEquals(BlankMark.ZERO_SPACING, h.lastMark)
+
+        val h2 = host()
+        inspect(h2, 1000000.0, 30.0, 2.0, -0.3)
+        assertEquals(BlankReason.NEGATIVE_THREAD, h2.state.reason)
+        assertTrue(h2.state.recovered)
+        assertEquals(100000.0, h2.state.safeWidthMm, 1e-9)
+        assertEquals(BlankMark.NEGATIVE_THREAD, h2.lastMark)
+    }
+
+    @Test
     fun `negative thread falls back to default thread`() {
         val h = host()
         inspect(h, 50.0, 30.0, 2.0, -0.3)
@@ -228,5 +246,33 @@ class HoopframeblankHostTest {
         assertEquals(1, snap["recoveredCount"])
         assertEquals(1, snap["emptyGroundCount"])
         assertEquals(0, snap["allNanCount"])
+    }
+
+    // 对账 · 最近提示码随归因切换：正常参数落正常键。
+    @Test
+    fun `last hint tracks normal reason`() {
+        val h = host()
+        inspect(h, 50.0, 30.0, 2.0, 0.2)
+        assertEquals("hoopframeblank-normal", h.lastHint)
+        assertEquals(1, h.stats.normalCount)
+        assertEquals(0, h.stats.recoveredCount)
+    }
+
+    // 对账 · 兜底与正常分桶并存：一条兜底一条正常，两桶各计一；快照九键齐备。
+    @Test
+    fun `recovered and normal buckets coexist`() {
+        val h = host()
+        inspect(h, 0.0, 30.0, 2.0, 0.2)
+        inspect(h, 50.0, 30.0, 2.0, 0.2)
+        assertEquals(1, h.stats.recoveredCount)
+        assertEquals(1, h.stats.normalCount)
+        assertEquals(
+            setOf(
+                "eventTotal", "normalCount", "recoveredCount", "emptyGroundCount",
+                "zeroSpacingCount", "negativeThreadCount", "allNanCount",
+                "extremeLargeCount", "extremeSmallCount",
+            ),
+            h.stats.snapshot().keys,
+        )
     }
 }

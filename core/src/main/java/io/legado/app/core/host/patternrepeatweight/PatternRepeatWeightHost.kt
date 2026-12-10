@@ -52,7 +52,7 @@ class PatternRepeatWeightHost {
                 else -> item.repeatRate
             }
             val hours = when {
-                item.workHours.isNaN() -> { dirty = true; 0.0 }
+                !item.workHours.isFinite() -> { dirty = true; 0.0 }
                 item.workHours < 0.0 -> { dirty = true; 0.0 }
                 else -> item.workHours
             }
@@ -105,7 +105,7 @@ class PatternRepeatWeightHost {
 
     /** 工时是否非负且非脏值 */
     fun hoursValid(item: WeightItem): Boolean =
-        !item.workHours.isNaN() && item.workHours >= 0.0
+        item.workHours.isFinite() && item.workHours >= 0.0
 
     /** 得分高于阈值的条目；阈值外不参与头部展示，空榜返回空列表 */
     fun entriesAboveThreshold(outcome: RankOutcome, threshold: Double): List<RankEntry> =

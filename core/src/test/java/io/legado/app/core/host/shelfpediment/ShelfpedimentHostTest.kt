@@ -182,4 +182,35 @@ class ShelfpedimentHostTest {
         host.accept(PedimentEvent.Reset)
         assertEquals(PedimentStage.Empty, host.stage())
     }
+
+    // 主路径：楣高等于下限 50mm 不钳制，回读规格值，不计 clamped（压塌标记按在册闸门方向，不与 OK 绑定）。
+    @Test
+    fun `height equal lower bound clamps neither`() {
+        val host = ShelfpedimentHost()
+        val result = host.accept(PedimentEvent.SetHeight(50f))
+        assertEquals(50f, result.state.spec.tympanumHeightMm, 0.0001f)
+        assertEquals(0, host.stats().clamped.toInt())
+    }
+
+    // 边界：坡度等于上限 60° 不钳制，回读坡度，不计 clamped。
+    @Test
+    fun `pitch equal upper bound clamps neither`() {
+        val host = ShelfpedimentHost()
+        host.accept(PedimentEvent.SetHeight(450f))
+        val result = host.accept(PedimentEvent.SetPitch(60))
+        assertEquals(60, result.state.spec.pitchDeg)
+        assertEquals(0, host.stats().clamped.toInt())
+    }
+
+    @Test
+    fun `repeated height event does not re-count crushed`() {
+        val host = ShelfpedimentHost()
+        host.accept(PedimentEvent.SetHeight(450f))
+        host.accept(PedimentEvent.SetPitch(8))
+        assertTrue(host.state().crushed)
+        assertEquals(1, host.stats().crushed.toInt())
+        host.accept(PedimentEvent.SetHeight(460f))
+        assertTrue(host.state().crushed)
+        assertEquals(1, host.stats().crushed.toInt())
+    }
 }

@@ -149,4 +149,22 @@ class SearchmergeHostTest {
         assertEquals(2, s["sources"])
         assertEquals(1, s["invalid"])
     }
+
+    // 主路径：merge 纯函数直调，两本不同书各归并为一条。
+    @Test
+    fun `merge pure function groups two distinct books`() {
+        val host = SearchmergeHost()
+        val report = host.merge(listOf(entry("a"), entry("b")))
+        assertEquals(2, report.books.size)
+        assertEquals(listOf("a", "b"), report.books.map { it.bookId })
+    }
+
+    // 边界：空条目归并回空报告，副本总数为零。
+    @Test
+    fun `merge empty entries returns empty report`() {
+        val host = SearchmergeHost()
+        val report = host.merge(emptyList())
+        assertTrue(report.books.isEmpty())
+        assertEquals(0, report.copies)
+    }
 }

@@ -29,8 +29,9 @@ class FloatLayoutTest {
 
         assertTrue(result.placed)
         assertFalse(result.deferred)
-        assertEquals(0f, result.rect!!.x, 0.001f)
-        val side = FlowPath(metrics.pageWidth).segmentsOf(0f, listOf(result.rect!!))
+        val rect = requireNotNull(result.rect) { "落版矩形应在场" }
+        assertEquals(0f, rect.x, 0.001f)
+        val side = FlowPath(metrics.pageWidth).segmentsOf(0f, listOf(rect))
         assertEquals(1, side.size)
         assertEquals(30f, side[0].xStart, 0.001f)
         assertEquals(100f, side[0].xEnd, 0.001f)
@@ -41,8 +42,9 @@ class FloatLayoutTest {
         val result = FloatLayout.place(box(FloatAlign.RIGHT, 30f, 40f), lines(), metrics)
 
         assertTrue(result.placed)
-        assertEquals(70f, result.rect!!.x, 0.001f)
-        val side = FlowPath(metrics.pageWidth).segmentsOf(0f, listOf(result.rect!!))
+        val rect = requireNotNull(result.rect) { "落版矩形应在场" }
+        assertEquals(70f, rect.x, 0.001f)
+        val side = FlowPath(metrics.pageWidth).segmentsOf(0f, listOf(rect))
         assertEquals(1, side.size)
         assertEquals(0f, side[0].xStart, 0.001f)
         assertEquals(70f, side[0].xEnd, 0.001f)
@@ -53,8 +55,9 @@ class FloatLayoutTest {
         val result = FloatLayout.place(box(FloatAlign.CENTER, 30f, 40f), lines(), metrics)
 
         assertTrue(result.placed)
-        assertEquals(35f, result.rect!!.x, 0.001f)
-        val sides = FlowPath(metrics.pageWidth).segmentsOf(0f, listOf(result.rect!!))
+        val rect = requireNotNull(result.rect) { "落版矩形应在场" }
+        assertEquals(35f, rect.x, 0.001f)
+        val sides = FlowPath(metrics.pageWidth).segmentsOf(0f, listOf(rect))
         assertEquals(2, sides.size)
         assertEquals(0f, sides[0].xStart, 0.001f)
         assertEquals(35f, sides[0].xEnd, 0.001f)
@@ -67,9 +70,10 @@ class FloatLayoutTest {
         val result = FloatLayout.place(box(FloatAlign.FULL_BLEED, 100f, 20f), lines(), metrics)
 
         assertTrue(result.placed)
-        val onRow = FlowPath(metrics.pageWidth).segmentsOf(0f, listOf(result.rect!!))
+        val rect = requireNotNull(result.rect) { "落版矩形应在场" }
+        val onRow = FlowPath(metrics.pageWidth).segmentsOf(0f, listOf(rect))
         assertTrue(onRow.isEmpty())
-        val nextRow = FlowPath(metrics.pageWidth).segmentsOf(20f, listOf(result.rect!!))
+        val nextRow = FlowPath(metrics.pageWidth).segmentsOf(20f, listOf(rect))
         assertEquals(1, nextRow.size)
         assertEquals(100f, nextRow[0].width, 0.001f)
     }
@@ -77,16 +81,18 @@ class FloatLayoutTest {
     @Test
     fun `多图同页各占一段中间留文字段`() {
         val first = FloatLayout.place(box(FloatAlign.LEFT, 30f, 40f), lines(), metrics)
+        val firstRect = requireNotNull(first.rect) { "首图矩形应在场" }
         val second = FloatLayout.place(
             box(FloatAlign.RIGHT, 30f, 40f),
             lines(),
             metrics,
-            existing = listOf(first.rect!!),
+            existing = listOf(firstRect),
         )
 
         assertTrue(second.placed)
+        val secondRect = requireNotNull(second.rect) { "次图矩形应在场" }
         val segments = FlowPath(metrics.pageWidth)
-            .segmentsOf(0f, listOf(first.rect!!, second.rect!!))
+            .segmentsOf(0f, listOf(firstRect, secondRect))
         assertEquals(1, segments.size)
         assertEquals(30f, segments[0].xStart, 0.001f)
         assertEquals(70f, segments[0].xEnd, 0.001f)
@@ -108,11 +114,12 @@ class FloatLayoutTest {
     @Test
     fun `当前行空间不足顺延下一可用行并标 deferred`() {
         val occupant = FloatLayout.place(box(FloatAlign.LEFT, 80f, 40f), lines(), metrics)
+        val occupantRect = requireNotNull(occupant.rect) { "占位矩形应在场" }
         val late = FloatLayout.place(
             box(FloatAlign.LEFT, 30f, 20f),
             lines(),
             metrics,
-            existing = listOf(occupant.rect!!),
+            existing = listOf(occupantRect),
         )
 
         assertTrue(late.placed)
@@ -183,11 +190,12 @@ class FloatLayoutTest {
     @Test
     fun `整页无位落版失败并留 deferred 空矩形`() {
         val occupant = FloatLayout.place(box(FloatAlign.LEFT, 80f, 200f), lines(), metrics)
+        val occupantRect = requireNotNull(occupant.rect) { "占位矩形应在场" }
         val none = FloatLayout.place(
             box(FloatAlign.FULL_BLEED, 100f, 20f),
             lines(),
             metrics,
-            existing = listOf(occupant.rect!!),
+            existing = listOf(occupantRect),
         )
 
         assertFalse(none.placed)

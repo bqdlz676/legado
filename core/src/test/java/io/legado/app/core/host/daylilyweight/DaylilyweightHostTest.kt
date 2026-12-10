@@ -191,4 +191,27 @@ class DaylilyweightHostTest {
         assertEquals(2, h.stats.eventTotal)
         assertEquals(1, h.stats.readyCount)
     }
+
+    // 对账 · 复位后面孔回退：错误码归零、提示清空、标记回到 READY。
+    @Test
+    fun `reset reverts mark hint and reason code`() {
+        val h = host()
+        inspect(h, 6, 10)
+        h.dispatch(WeightEvent.Reset)
+        assertEquals(0, h.reasonCode)
+        assertEquals("", h.lastHint)
+        assertEquals(WeightMark.READY, h.lastMark)
+    }
+
+    // 对账 · 压穿件计数进快照键；压深纸厚同时为负仍归非法输入。
+    @Test
+    fun `pierce snapshot keys and both negative invalid`() {
+        val h = host()
+        inspect(h, 7, 10)
+        assertEquals(1, h.stats.snapshot()["pierceCount"])
+        assertEquals(1, h.stats.snapshot()["degradedCount"])
+        inspect(h, -1, -1)
+        assertEquals(WeightMark.INVALID, h.lastMark)
+        assertEquals(1, h.reasonCode)
+    }
 }

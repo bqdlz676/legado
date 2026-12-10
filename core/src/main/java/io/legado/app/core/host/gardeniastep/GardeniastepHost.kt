@@ -45,9 +45,8 @@ class GardeniastepHost {
     var stats: GardeniastepStats = GardeniastepStats.Empty
         private set
 
-    private var configured: Boolean = false
 
-    /** 事件入口。 */
+    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发；排布结论在此收口，避免旁路直接改状态。 */
     fun dispatch(event: StepEvent): StepResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -85,7 +84,6 @@ class GardeniastepHost {
                 needCap = true,
                 advisedRings = RING_CAP,
             )
-            configured = true
             stage = StepStage.Empty
             return state
         }
@@ -109,7 +107,6 @@ class GardeniastepHost {
                 needCap = false,
                 advisedRings = e.ringCount,
             )
-            configured = true
             stage = StepStage.Empty
             return state
         }
@@ -137,7 +134,6 @@ class GardeniastepHost {
                 needCap = true,
                 advisedRings = advisedRings,
             )
-            configured = true
             stage = StepStage.Degraded
             return state
         }
@@ -157,7 +153,6 @@ class GardeniastepHost {
             needCap = false,
             advisedRings = advisedRings,
         )
-        configured = true
         stage = StepStage.Ready
         return state
     }
@@ -175,7 +170,6 @@ class GardeniastepHost {
             needCap = false,
             advisedRings = 0,
         )
-        configured = false
         stage = StepStage.Empty
         reasonCode = 0
         lastMark = StepMark.READY

@@ -149,7 +149,8 @@ class StemsocketblankHostTest {
         assertEquals(1, stats.byKind[BlankKind.ALL_NAN])
         assertEquals(1, stats.byKind[BlankKind.OVERSIZE])
         assertEquals(1, stats.byKind[BlankKind.UNDERSIZE])
-        assertEquals(2, stats.clampedCount)
+        // CLAMPED=夹回边界：负瓣数抬到瓣数下限（主件 60）、超上限夹回（73）、低下限夹回（86），共 3 条。
+        assertEquals(3, stats.clampedCount)
         assertEquals(2, stats.rejectedCount)
     }
 
@@ -170,5 +171,25 @@ class StemsocketblankHostTest {
         val stats = StemsocketblankStats().summarize(results)
         assertEquals(1.0, StemsocketblankStats().safeRate(stats), 1e-9)
         assertEquals(1, StemsocketblankStats().reviewCount(stats))
+    }
+
+    // 主路径：瓣径 1.0、瓣数 1、层数 1 压在下限等号，原样放行。
+    @Test
+    fun `lower bound equal inputs pass through`() {
+        val r = host().guard(BlankInput(true, 1.0, 1.0, 1.0))
+        assertEquals(BlankKind.PASSTHROUGH, r.kind)
+        assertEquals(1.0, r.safeDiameterMm, 0.0)
+        assertEquals(BlankSpec.MIN_PETAL_COUNT, r.safePetalCount)
+        assertEquals(BlankSpec.MIN_LAYER, r.safeLayerCount)
+    }
+
+    // 边界：瓣径 300.0、瓣数 200、层数 12 压在上限等号，原样放行。
+    @Test
+    fun `upper bound equal inputs pass through`() {
+        val r = host().guard(BlankInput(true, 300.0, 200.0, 12.0))
+        assertEquals(BlankKind.PASSTHROUGH, r.kind)
+        assertEquals(BlankSpec.MAX_DIAMETER_MM, r.safeDiameterMm, 0.0)
+        assertEquals(BlankSpec.MAX_PETAL_COUNT, r.safePetalCount)
+        assertEquals(BlankSpec.MAX_LAYER, r.safeLayerCount)
     }
 }

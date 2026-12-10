@@ -141,4 +141,27 @@ class KlindomeFormHostTest {
         assertTrue(failed.reason.isNotEmpty())
         assertTrue(KlindomeFormStats.Empty.chamberVolume == 0.0)
     }
+
+    @Test
+    fun `arch fit and shape tier for square chamber`() {
+        val stats = (host.evaluate(10.0, 6.0, 3.0) as KlindomeFormState.Ready).stats
+        assertEquals("陡拱", stats.archFit)
+        assertEquals(KlindomeShapeTier.SQUARE, stats.shapeTier)
+        assertEquals(0.5, stats.wallSpanRatio, 1e-9)
+    }
+
+    @Test
+    fun `footprint perimeter and arch area read back`() {
+        val stats = (host.evaluate(10.0, 6.0, 3.0) as KlindomeFormState.Ready).stats
+        assertEquals(60.0, stats.footprint, 1e-9)
+        assertEquals(32.0, stats.perimeter, 1e-9)
+        assertEquals(Math.PI * 6.0 * 3.0 / 4.0, stats.archArea, 1e-9)
+    }
+
+    @Test
+    fun `overlength ratio degrades with note`() {
+        val state = host.evaluate(30.0, 6.0, 3.0)
+        assertTrue(state is KlindomeFormState.Degraded)
+        assertTrue((state as KlindomeFormState.Degraded).note.isNotEmpty())
+    }
 }

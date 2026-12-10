@@ -13,7 +13,7 @@ class BackupselectHost {
     private var stage: SelectStage = SelectStage.Empty
     private val recorder = BackupselectStatsRecorder()
 
-    /** 投递事件，返回选择回执。 */
+    /** 投递事件，返回选择回执；装载、全选、清空、反选、单项切换、复位统一在此分派，外部不直接改内部选择集合，保证可选项口径收口一处。 */
     fun accept(event: SelectEvent): SelectResult {
         recorder.recordEvent()
         recorder.recordAction(actionName(event))
@@ -30,10 +30,10 @@ class BackupselectHost {
     /** 当前选择快照只读视图。 */
     fun snapshot(): SelectSnapshot = snapshot
 
-    /** 当前宿主四态。 */
+    /** 当前宿主四态只读暴露；只回不可变状态引用，外部拿不到对象去改写内部状态机。 */
     fun stage(): SelectStage = stage
 
-    /** 当前累计统计只读快照。 */
+    /** 当前累计统计只读快照；计数拷成不可变对象，之后再操作不影响这份旧快照。 */
     fun stats(): BackupselectStats = recorder.snapshot()
 
     private fun onLoad(items: List<SelectItem>): SelectResult {

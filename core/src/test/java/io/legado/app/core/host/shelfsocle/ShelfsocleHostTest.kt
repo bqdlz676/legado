@@ -178,4 +178,23 @@ class ShelfsocleHostTest {
         val emptySnap = ShelfsocleStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：线脚高等于下限 0mm 不钳制，回读高度，不计 clamped。
+    @Test
+    fun `height equal lower bound clamps neither`() {
+        val h = ShelfsocleHost()
+        h.dispatch(ShelfsocleEvent.SetHeight(0f))
+        assertEquals(0f, h.state.spec.mouldingHeightMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：凸出量等于上限 60mm 不钳制，回读凸出量，不计 clamped（绊脚标记按在册闸门方向，不与 PLAIN 绑定）。
+    @Test
+    fun `projection equal upper bound clamps neither`() {
+        val h = ShelfsocleHost()
+        h.dispatch(ShelfsocleEvent.SetHeight(90f))
+        h.dispatch(ShelfsocleEvent.SetProjection(60f))
+        assertEquals(60f, h.state.spec.projectionMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

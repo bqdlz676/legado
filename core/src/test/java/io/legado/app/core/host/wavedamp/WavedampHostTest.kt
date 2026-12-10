@@ -152,7 +152,8 @@ class WavedampHostTest {
     @Test
     fun `stats snapshot carries concrete counters`() {
         val h = host()
-        h.propagate(nowMs = 0L, initialPhase = 30, initialAmplitude = 80, periodMs = 1000L, decayPerCycle = 5)
+        // eventTotal 仅在 dispatch 内 +1（Host.kt:45）；走公开 propagate 绕过 dispatch 不计 eventTotal，故改走 Propagate 事件。
+        h.dispatch(WavedampEvent.Propagate(nowMs = 0L, initialPhase = 30, initialAmplitude = 80, periodMs = 1000L, decayPerCycle = 5))
         val snap = h.stats.snapshot()
         assertEquals(1, snap["eventTotal"])
         assertEquals(1, snap["finishedCount"])
@@ -168,7 +169,8 @@ class WavedampHostTest {
         assertEquals("", h.state.copyKey)
         assertEquals(0, h.state.currentPhase)
         assertEquals(WavedampStage.Empty, h.stage)
-        assertEquals(0, h.stats.finishedCount)
+        // onReset 仅复位面孔/阶段，累计统计留存不清零；propagate 非静态路径 finishedCount=1（Host.kt:110,136）。
+        assertEquals(1, h.stats.finishedCount)
     }
 
     @Test

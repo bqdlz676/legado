@@ -5,20 +5,25 @@ import io.legado.app.data.dao.withTocExpanded
 import io.legado.app.data.entities.Book
 import io.legado.app.utils.GSON
 import io.legado.app.utils.fromJsonObject
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 目录展开偏好单测（纯 JVM + 源码回证）：默认展开与 JSON 往返、更新不影响其他阅读配置、
+ * 菜单 / Activity / ViewModel / DAO 全链路接线。
+ */
 class TocExpansionPreferenceTest {
 
     @Test
     fun `toc expansion preference defaults and round trips`() {
-        assertTrue(Book.ReadConfig().tocExpanded)
-        assertTrue(GSON.fromJsonObject<Book.ReadConfig>("{}").getOrThrow().tocExpanded)
+        assertEquals(true, Book.ReadConfig().tocExpanded)
+        assertEquals(true, GSON.fromJsonObject<Book.ReadConfig>("{}").getOrThrow().tocExpanded)
 
         val book = Book(readConfig = Book.ReadConfig())
-        assertTrue(book.getTocExpanded())
+        assertEquals(true, book.getTocExpanded())
         book.setTocExpanded(false)
         assertFalse(book.getTocExpanded())
 
@@ -36,8 +41,8 @@ class TocExpansionPreferenceTest {
         val json = GSON.fromJsonObject<JsonObject>(updated).getOrThrow()
 
         assertFalse(json.get("tocExpanded").asBoolean)
-        assertTrue(json.get("reverseToc").asBoolean)
-        assertTrue(json.get("futureOption").asString == "keep")
+        assertEquals(true, json.get("reverseToc").asBoolean)
+        assertEquals("keep", json.get("futureOption").asString)
     }
 
     @Test

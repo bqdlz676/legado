@@ -30,7 +30,11 @@ class OmenmarkHost {
     var stats: OmenmarkStats = OmenmarkStats.Empty
         private set
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /**
+     * 事件入口：每条事件先计入事件总数，再按封闭集合分发。
+     * 为什么事件收口在这一个分派：赤经赤纬夹紧、矩形相交错位与位移记录只此一处改内部标注，
+     * 外部不就地挪框，保证 Ready/Degraded/Empty/Failed 四态迁移与投影口径一致。
+     */
     fun dispatch(event: OmenmarkEvent): MarkState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         when (event) {

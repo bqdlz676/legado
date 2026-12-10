@@ -78,7 +78,7 @@ fun List<LayerCountScore>.summarizeLayercount(scheme: LayerCountScheme): Layerco
         entryCount = size,
         averageScore = round3(averageScore),
         medianScore = round3(median),
-        totalVolumeMl = round3(sumOf { it.item.volumeMl.coerceAtLeast(0.0) }),
+        totalVolumeMl = round3(sumOf { safeVolume(it.item.volumeMl) }),
         totalPasses = sumOf { it.item.passes.coerceAtLeast(0) },
         volumeSegmentSum = round3(sumOf { it.volumeSegment }),
         passSegmentSum = round3(sumOf { it.passSegment }),
@@ -115,3 +115,11 @@ private fun medianOf(scores: List<Double>): Double {
 
 /** 三位小数收口，与 Host 口径一致。 */
 private fun round3(value: Double): Double = Math.round(value * 1000.0) / 1000.0
+
+/** 耗漆量兜底：与 [LayercountHost.safeVolume] 同口径，NaN / 无穷 / 负值按 0 计，保证汇总值有限。 */
+private fun safeVolume(value: Double): Double =
+    when {
+        value.isNaN() || value.isInfinite() -> 0.0
+        value < 0.0 -> 0.0
+        else -> value
+    }

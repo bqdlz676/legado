@@ -185,4 +185,21 @@ class InkpounceHostTest {
         val emptySnap = InkpounceStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names powder field`() {
+        val h = InkpounceHost()
+        h.dispatch(InkpounceEvent.SetPowder(Float.NaN))
+        assertTrue(h.reason!!.contains("粉量"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkpounceHost()
+        h.dispatch(InkpounceEvent.SetPowder(Float.POSITIVE_INFINITY))
+        h.dispatch(InkpounceEvent.Reset)
+        assertEquals(InkpounceStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkpounceMark.PLAIN, h.lastMark)
+    }
 }

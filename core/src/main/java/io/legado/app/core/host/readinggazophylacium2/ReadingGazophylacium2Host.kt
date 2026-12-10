@@ -129,9 +129,9 @@ class ReadingGazophylacium2Host {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
+        // 封塞归属过道宽维度：柜数事件只回读快照标记，不重复累计封塞计数，避免同态双计。
         if (sealed) {
             degraded = true
-            stats = stats.copy(sealedCount = stats.sealedCount + 1)
         }
         lastMark = when {
             sealed -> Readinggazophylacium2Mark.SEALED

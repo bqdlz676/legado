@@ -7,6 +7,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 音频跳读窗口与代际守卫契约守卫。
+ *
+ * 守的边界：时长未知或短音频不跳读，有效时长返回安全的开头 / 结尾边界；开头跳读推迟到就绪后、且仅在可拖动位置生效；
+ * 各处章回调都带播放代际守卫，陈旧章节回调被拒绝。
+ */
 class AudioSkipPolicyTest {
 
     @Test

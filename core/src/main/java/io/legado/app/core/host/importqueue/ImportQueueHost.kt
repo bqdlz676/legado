@@ -27,7 +27,7 @@ class ImportQueueHost {
         var status: ImportStatus,
     )
 
-    /** 当前队列快照（不可变，外部只读）。 */
+    /** 当前队列快照（不可变，外部只读）；快照每次现取不可变，防止内部队列被外部引用旁路修改。 */
     var state: ImportState = ImportState(
         tasks = emptyList(),
         runningId = null,
@@ -37,7 +37,7 @@ class ImportQueueHost {
     )
         private set
 
-    /** 宿主显式状态：Ready / Degraded / Empty / Failed。 */
+    /** 宿主显式状态：Ready / Degraded / Empty / Failed；外露给接线侧判定，不在 Host 内部隐式流转。 */
     var stage: ImportStage = ImportStage.Empty
         private set
 
@@ -45,7 +45,7 @@ class ImportQueueHost {
     var reason: String? = null
         private set
 
-    /** 最近一次事件的处置标记。 */
+    /** 最近一次事件的处置标记；随事件留痕，便于观测入队、抢占、收口与拒收走向。 */
     var lastMark: ImportMark = ImportMark.PLAIN
         private set
 

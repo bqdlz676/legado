@@ -80,6 +80,31 @@ class ShelfvoluteHostTest {
     }
 
     @Test
+    fun `eye event keeps collapsed without double count`() {
+        val h = ShelfvoluteHost()
+        h.dispatch(ShelfvoluteEvent.SetEye(4f))
+        h.dispatch(ShelfvoluteEvent.SetHeight(20f))
+        assertTrue(h.state.collapsed)
+        h.dispatch(ShelfvoluteEvent.SetEye(6f))
+        assertTrue(h.state.collapsed)
+        assertEquals(1, h.stats.collapsedCount)
+    }
+
+    @Test
+    fun `collapsed clears then re-enters counts second time`() {
+        val h = ShelfvoluteHost()
+        h.dispatch(ShelfvoluteEvent.SetEye(4f))
+        h.dispatch(ShelfvoluteEvent.SetHeight(20f))
+        assertEquals(1, h.stats.collapsedCount)
+        h.dispatch(ShelfvoluteEvent.SetHeight(160f))
+        assertFalse(h.state.collapsed)
+        h.dispatch(ShelfvoluteEvent.SetEye(4f))
+        h.dispatch(ShelfvoluteEvent.SetHeight(20f))
+        assertTrue(h.state.collapsed)
+        assertEquals(2, h.stats.collapsedCount)
+    }
+
+    @Test
     fun `high tension does not collapse`() {
         val h = ShelfvoluteHost()
         h.dispatch(ShelfvoluteEvent.SetEye(40f))
@@ -180,5 +205,25 @@ class ShelfvoluteHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = ShelfvoluteStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：眼距等于下限 4mm 不钳制，回读 4，clampedCount=0。
+    @Test
+    fun `eye at lower bound stays four without clamp`() {
+        val h = ShelfvoluteHost()
+        h.dispatch(ShelfvoluteEvent.SetEye(4f))
+        h.dispatch(ShelfvoluteEvent.SetHeight(80f))
+        assertEquals(4f, h.state.spec.eyeGapMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：高度等于上限 160mm 不钳制，回读 160，clampedCount=0。
+    @Test
+    fun `height at upper bound stays one sixty without clamp`() {
+        val h = ShelfvoluteHost()
+        h.dispatch(ShelfvoluteEvent.SetEye(20f))
+        h.dispatch(ShelfvoluteEvent.SetHeight(160f))
+        assertEquals(160f, h.state.spec.scrollHeightMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
     }
 }

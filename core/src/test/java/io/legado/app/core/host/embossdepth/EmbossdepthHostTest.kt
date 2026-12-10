@@ -173,4 +173,27 @@ class EmbossdepthHostTest {
         define(h, 4, 6, nowMs = 1700000000123L)
         assertEquals(1700000000123L, h.lastEventMs)
     }
+
+    // 对账 · 复位只清装配面孔，事件总数与伤纸计数保留。
+    @Test
+    fun `reset keeps accumulated hurt stats`() {
+        val h = host()
+        define(h, 9, 3)
+        h.dispatch(DepthEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(1, h.stats.hurtCount)
+    }
+
+    // 对账 · 深度三与六分别落浅压、中压档。
+    @Test
+    fun `depth three shallow and six medium bands`() {
+        val shallow = host()
+        define(shallow, 3, 2)
+        assertEquals(DepthMark.SHALLOW, shallow.lastMark)
+        assertEquals(1, shallow.stats.shallowCount)
+        val medium = host()
+        define(medium, 6, 2)
+        assertEquals(DepthMark.MEDIUM, medium.lastMark)
+        assertEquals(1, medium.stats.deepCount)
+    }
 }

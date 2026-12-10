@@ -9,6 +9,8 @@ import kotlin.math.min
 class JunkFormHost {
 
     // 主入口：先做脏值与物理合法性校验，再算型线指标；任何一步失败都返回 Failure，不抛异常。
+    // 为什么校验与估算收口在本方法：型线比值与稳性指数只随本入口推算，外部不就地改采样三要素，
+    // 保证同一采样重复落档结论一致，非常规船型返错误码而不硬算型线。
     fun analyze(sample: HullSample): JunkFormResult {
         val l = sample.length
         val b = sample.beam

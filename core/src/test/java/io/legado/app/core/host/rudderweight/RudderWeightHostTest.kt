@@ -75,7 +75,18 @@ class RudderWeightHostTest {
     fun `负值入参按零夹持`() {
         val boats = listOf(RudderWeightBoat("x", -3.0, -4.0))
         val scores = host.rank(boats, RudderWeightScheme.BALANCED, 10)
-        assertEquals(0.0, scores.first().normalizedThrust, 1e-9)
+        // 单船同值 span≤0，按 Host.kt:81-85 中性规则回 0.5（与本文件 :88/:89、:96/:97、:147 口径一致）
+        assertEquals(0.5, scores.first().normalizedThrust, 1e-9)
+    }
+
+    // 手算：清洗判定 `NaN || <0.0` 才归零，恰为 0.0 属非负保留；单船同值 span≤0，归一回 0.5 中性分。
+    @Test
+    fun `零值入参保留不归负夹持`() {
+        val boats = listOf(RudderWeightBoat("z", 0.0, 0.0))
+        val scores = host.rank(boats, RudderWeightScheme.BALANCED, 10)
+        assertEquals(1, scores.size)
+        assertEquals(0.5, scores.first().normalizedThrust, 1e-9)
+        assertEquals(0.5, scores.first().normalizedStability, 1e-9)
     }
 
     @Test

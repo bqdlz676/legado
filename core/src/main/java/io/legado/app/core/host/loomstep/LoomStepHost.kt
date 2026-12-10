@@ -12,7 +12,11 @@ package io.legado.app.core.host.loomstep
  */
 class LoomStepHost {
 
-    /** 依据模型输入落段计数，返回三态之一；非法入参以错误码收口。 */
+    /**
+     * 依据模型输入落段计数，返回三态之一；非法入参以错误码收口。
+     * 为什么校验、落段与统计收口在本入口：空序列/非有限值/越下限只在此处按固定顺序拦下，
+     * 边界归属与平局归左口径不向外放开，外部不就地改温度序列，保证同一序列重复解析结论一致。
+     */
     fun resolve(model: LoomStepModel): LoomStepState {
         val temperatures = model.temperatures
 
@@ -64,7 +68,7 @@ class LoomStepHost {
 
     /** 是否正落在某条段边界上：边界命中单独计数，便于核对等值归属口径。 */
     fun isOnBoundary(temp: Double): Boolean =
-        LoomStepStats.BOUNDARIES.any { kotlin.math.abs(it - temp) <= 1e-9 }
+        LoomStepStats.BOUNDARIES.any { kotlin.math.abs(it - temp) <= BOUNDARY_EPSILON }
 
     /** 段下标是否合法：外部回查段名与温幅前先过这道闸，非法下标不取空。 */
     fun isValidBand(band: Int): Boolean =
@@ -123,7 +127,7 @@ class LoomStepHost {
 
             // 边界命中：逐条边界比对，相等即计入对应边界的命中次数。
             for (boundary in LoomStepStats.BOUNDARIES.indices) {
-                if (kotlin.math.abs(LoomStepStats.BOUNDARIES[boundary] - temp) <= 1e-9) {
+                if (kotlin.math.abs(LoomStepStats.BOUNDARIES[boundary] - temp) <= BOUNDARY_EPSILON) {
                     boundaryHits[boundary] += 1
                 }
             }
@@ -214,5 +218,10 @@ class LoomStepHost {
             coveredLabels = coveredLabels,
             errorCode = 0
         )
+    }
+
+    private companion object {
+        /** 边界命中浮点容差：精确边界判等用，isOnBoundary 与序列落袋共用。 */
+        const val BOUNDARY_EPSILON: Double = 1e-9
     }
 }

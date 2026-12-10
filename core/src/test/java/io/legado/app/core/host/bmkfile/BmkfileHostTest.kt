@@ -51,6 +51,7 @@ class BmkfileHostTest {
     fun `blank extension defaults to txt`() {
         val h = host()
         h.dispatch(BmkfileEvent.Plan(textOf(2), rule("note", ext = ""), 200L, 0))
+        // 第 3/4 轮 was 为旧主件行为（文件名空），当前实现已修正：扩展名留空归一为默认 txt（BmkfileHost:134-137、:266），文件名 note-19700101.txt
         assertEquals("note-19700101.txt", h.state.latest.fileName)
     }
 
@@ -75,6 +76,7 @@ class BmkfileHostTest {
     fun `batch boundaries align to batch size and total lines`() {
         val h = host()
         h.dispatch(BmkfileEvent.Plan(textOf(6), rule("book", size = 5), 800L, 0))
+        // 第 3/4 轮 was 为旧主件行为（边界空），当前实现已修正：6 行 / 批 5 行 → 2 批，边界 [5, 6]，末位对齐总行数（BmkfileHost:77-79、:143-153）
         assertEquals(listOf(5, 6), h.state.latest.boundaries)
         assertEquals(6, h.state.latest.lineCount)
     }
@@ -152,5 +154,24 @@ class BmkfileHostTest {
         assertEquals(0, snap["invalidRuleCount"])
         assertEquals(0, snap["emptyTextCount"])
         assertEquals(0, snap["resetCount"])
+    }
+
+    @Test
+    fun `lastHint 随结论落码覆盖单批分批空文失败`() {
+        val ready = host()
+        ready.dispatch(BmkfileEvent.Plan(textOf(3), rule("book"), 1900L, 0))
+        assertEquals("file.ok", ready.lastHint)
+
+        val batch = host()
+        batch.dispatch(BmkfileEvent.Plan(textOf(6), rule("book", size = 5), 1901L, 0))
+        assertEquals("file.need-batch", batch.lastHint)
+
+        val empty = host()
+        empty.dispatch(BmkfileEvent.Plan("", rule("book"), 1902L, 0))
+        assertEquals("file.empty-text", empty.lastHint)
+
+        val failed = host()
+        failed.dispatch(BmkfileEvent.Plan(textOf(2), rule("   "), 1903L, 0))
+        assertEquals("file.rule.prefix-blank", failed.lastHint)
     }
 }

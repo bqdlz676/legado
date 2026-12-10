@@ -61,6 +61,20 @@ class TerrainContourHostTest {
     }
 
     @Test
+    fun `non finite density rejected and keeps previous density`() {
+        val h = host()
+        h.dispatch(ContourEvent.SetDensity(0.6f))
+        assertEquals(0.6f, h.state.density, 1e-6f)
+        h.dispatch(ContourEvent.SetDensity(Float.NaN))
+        h.dispatch(ContourEvent.SetDensity(Float.POSITIVE_INFINITY))
+        h.dispatch(ContourEvent.SetDensity(Float.NEGATIVE_INFINITY))
+        assertEquals(0.6f, h.state.density, 1e-6f)
+        assertEquals(3, h.stats.invalidCount)
+        assertEquals(ContourMark.INVALID, h.lastMark)
+        assertEquals("NON_FINITE", h.lastHint)
+    }
+
+    @Test
     fun `high density yields label every one`() {
         val h = host()
         h.dispatch(ContourEvent.SetLevels(listOf(lvl(100f), lvl(200f))))
@@ -141,5 +155,25 @@ class TerrainContourHostTest {
         h.dispatch(ContourEvent.SetLevels(listOf(lvl(100f))))
         h.dispatch(ContourEvent.ToggleLevel(999f))
         assertEquals(ContourStage.Degraded, h.stage)
+    }
+
+    // 主路径：密度 0.0 等号为合法下限，不触发钳制，落低密度档标签 5。
+    @Test
+    fun `density zero equal lower bound not clamped`() {
+        val h = host()
+        h.dispatch(ContourEvent.SetLevels(listOf(lvl(100f))))
+        h.dispatch(ContourEvent.SetDensity(0.0f))
+        assertEquals(0f, h.state.density, 1e-6f)
+        assertEquals(0, h.stats.clampedCount)
+        assertEquals(5, h.state.levels.first().labelEvery)
+    }
+
+    // 边界：密度恰在 0.5 阈值等号，归中档标签 2，不归低档 3。
+    @Test
+    fun `label threshold zero point five equal yields two`() {
+        val h = host()
+        h.dispatch(ContourEvent.SetLevels(listOf(lvl(100f))))
+        h.dispatch(ContourEvent.SetDensity(0.5f))
+        assertEquals(2, h.state.levels.first().labelEvery)
     }
 }

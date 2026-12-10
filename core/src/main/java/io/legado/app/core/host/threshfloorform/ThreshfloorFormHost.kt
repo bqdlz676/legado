@@ -58,8 +58,8 @@ class ThreshfloorFormHost {
     fun dryingRate(areaM2: Double, thicknessMm: Double, windMs: Double): Double {
         val thick = clamp(thicknessMm, 0.0, YardLimits.THICK_MAX_MM)
         val wind = clamp(windMs, 0.0, YardLimits.WIND_MAX_MS)
-        val windFactor = 1.0 + (wind / YardLimits.REF_WIND_MS).coerceAtMost(1.0) * 0.8
-        val thickFactor = (YardLimits.REF_THICKNESS_MM / thick.coerceAtLeast(1.0)).coerceIn(0.2, 3.0)
+        val windFactor = 1.0 + (wind / YardLimits.REF_WIND_MS).coerceAtMost(1.0) * YardLimits.WIND_GAIN_FACTOR
+        val thickFactor = (YardLimits.REF_THICKNESS_MM / thick.coerceAtLeast(1.0)).coerceIn(YardLimits.THICK_FACTOR_MIN, YardLimits.THICK_FACTOR_MAX)
         val raw = YardLimits.BASE_RATE_PER_HOUR * windFactor * thickFactor
         return raw.coerceAtLeast(0.0)
     }
@@ -73,9 +73,9 @@ class ThreshfloorFormHost {
     fun spreadableTon(areaM2: Double, thicknessMm: Double): Double {
         val area = clamp(areaM2, 0.0, YardLimits.AREA_MAX_M2)
         val thick = clamp(thicknessMm, 0.0, YardLimits.THICK_MAX_MM)
-        val volumeM3 = area * (thick / 1000.0)
+        val volumeM3 = area * (thick / YardLimits.MM_PER_M)
         val massKg = volumeM3 * YardLimits.BULK_DENSITY_KG_PER_M3
-        return (massKg / 1000.0).coerceAtLeast(0.0)
+        return (massKg / YardLimits.KG_PER_TON).coerceAtLeast(0.0)
     }
 
     /**
@@ -88,16 +88,16 @@ class ThreshfloorFormHost {
         val wind = clamp(windMs, 0.0, YardLimits.WIND_MAX_MS)
         val thick = clamp(thicknessMm, 0.0, YardLimits.THICK_MAX_MM)
         val windDust = if (wind > YardLimits.WIND_DUST_MS) {
-            (wind - YardLimits.WIND_DUST_MS) * 0.35
+            (wind - YardLimits.WIND_DUST_MS) * YardLimits.WIND_DUST_FACTOR
         } else {
             0.0
         }
         val thickMusty = if (thick > YardLimits.THICK_MUSTY_MM) {
-            (thick - YardLimits.THICK_MUSTY_MM) * 0.02
+            (thick - YardLimits.THICK_MUSTY_MM) * YardLimits.THICK_MUSTY_FACTOR
         } else {
             0.0
         }
-        return (windDust + thickMusty).coerceIn(0.0, 100.0)
+        return (windDust + thickMusty).coerceIn(0.0, YardLimits.LOSS_PCT_MAX)
     }
 
     /** 主入口：校验位掩码 + 截断入参 + 三段折算；错误码非 0 时结果仍为确定对象。 */

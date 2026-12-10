@@ -235,9 +235,8 @@ class ArtifactSuggestContractTest {
         assertInstanceOf(ArtifactSuggestResult.Suggested::class.java, result)
         val suggestedResult = suggested(result)
         assertEquals(listOf("e1"), suggestedResult.items.map { it.entryId })
-        val corrected = suggestedResult.corrected
-        assertTrue(corrected != null)
-        assertEquals("e2", corrected!!.entryId)
+        val corrected = requireNotNull(suggestedResult.corrected)
+        assertEquals("e2", corrected.entryId)
         assertEquals(SuggestMatchKind.FUZZY, corrected.kind)
         assertEquals(1, corrected.editDistance)
     }

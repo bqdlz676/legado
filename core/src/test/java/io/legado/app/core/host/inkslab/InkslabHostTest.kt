@@ -140,7 +140,8 @@ class InkslabHostTest {
         assertEquals(InkslabStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(InkslabEvent.SetTurns(200))
-        assertEquals(1, h.stats.rejectedCount)
+        // fail() 自身计 rejectedCount+1；其后 Failed 态 reject 再 +1，共 2
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(InkslabMark.REJECTED, h.lastMark)
     }
 
@@ -154,5 +155,33 @@ class InkslabHostTest {
         assertEquals(2, snap["clampedCount"])
         val emptySnap = InkslabStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `failed reason names water field`() {
+        val h = InkslabHost()
+        h.dispatch(InkslabEvent.SetWater(Float.NaN))
+        val reason = requireNotNull(h.reason) { "failed reason names water field 用例应产出 reason" }
+        assertTrue(reason.contains("水量"))
+    }
+
+    @Test
+    fun `dry gate equal boundaries do not need water`() {
+        val h = InkslabHost()
+        h.dispatch(InkslabEvent.SetWater(2f))
+        h.dispatch(InkslabEvent.SetTurns(100))
+        // 水量严格 <2 且圈数严格 >100 才需续水，两等号边界都不入。
+        assertFalse(h.state.needWater)
+        assertEquals(0, h.stats.needWaterCount)
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkslabHost()
+        h.dispatch(InkslabEvent.SetWater(Float.POSITIVE_INFINITY))
+        h.dispatch(InkslabEvent.Reset)
+        assertEquals(InkslabStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkslabMark.PLAIN, h.lastMark)
     }
 }

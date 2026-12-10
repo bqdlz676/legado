@@ -5,6 +5,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 书详情书架按钮样式契约单测（源码 / 布局回证，纯 JVM）：横竖屏按钮走 tonal 强调底色、
+ * 圆角与高度规格一致，底色透明度档位保证正文可读。
+ */
 class BookInfoShelfActionStyleTest {
 
     @Test

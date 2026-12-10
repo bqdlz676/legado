@@ -126,6 +126,56 @@ class AudioresumeHostTest {
         val h = host()
         h.dispatch(ResumeEvent.Resume(chapterIndex = 0, lastPositionMs = 100L, playedMs = 0L))
         assertEquals(ResumeMark.EMPTY, h.lastMark)
+        assertEquals("no-context", h.lastHint)
+        assertEquals("resume before context loaded", h.reason)
         assertEquals(ResumeStage.Empty, h.stage)
+    }
+
+    @Test
+    fun `invalid load context carries reason and hint`() {
+        val h = host()
+        h.dispatch(ResumeEvent.LoadContext(0, 1000L))
+        assertEquals(ResumeStage.Failed, h.stage)
+        assertEquals("chapter count must be positive and length must be non-negative", h.reason)
+        assertEquals("invalid-context", h.lastHint)
+        assertEquals(1, h.stats.invalidCount)
+    }
+
+    @Test
+    fun `failed stage is not overwritten by later valid resume`() {
+        val h = host()
+        load(h, count = 3)
+        h.dispatch(ResumeEvent.Resume(chapterIndex = 3, lastPositionMs = 100L, playedMs = 0L))
+        h.dispatch(ResumeEvent.Resume(chapterIndex = 1, lastPositionMs = 420L, playedMs = 400L))
+        assertEquals(ResumeStage.Failed, h.stage)
+        assertEquals("resume parameters out of range", h.reason)
+    }
+
+    @Test
+    fun `reset restores empty placeholder point`() {
+        val h = host()
+        load(h)
+        h.dispatch(ResumeEvent.Resume(chapterIndex = 1, lastPositionMs = 420L, playedMs = 400L))
+        h.dispatch(ResumeEvent.Reset)
+        assertFalse(h.state.loaded)
+        assertEquals(0, h.state.point.chapterIndex)
+        assertEquals(0L, h.state.point.offsetMs)
+        assertFalse(h.state.point.advanced)
+        assertEquals(ResumeStage.Empty, h.stage)
+    }
+
+    @Test
+    fun `snapshot records event total and zero side counts`() {
+        val h = host()
+        load(h)
+        h.dispatch(ResumeEvent.Resume(chapterIndex = 1, lastPositionMs = 420L, playedMs = 400L))
+        val snap = h.stats.snapshot()
+        assertEquals(2, snap["eventTotal"])
+        assertEquals(0, snap["invalidCount"])
+        assertEquals(0, snap["clampedCount"])
+        assertEquals(0, snap["finishedCount"])
+        assertEquals(0, snap["rejectedCount"])
+        assertEquals(0, snap["deferredCount"])
+        assertEquals(0, snap["placeholderCount"])
     }
 }

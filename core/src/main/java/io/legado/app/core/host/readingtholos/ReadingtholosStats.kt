@@ -4,7 +4,7 @@ package io.legado.app.core.host.readingtholos
  * 圆堂统计快照（只读累计，不参与状态判定）。
  *
  * 口径：eventTotal = Host 收到的每一条事件；clampedCount = 任一维度越界被钳制的次数；
- * confiningCount = 落定为幽闭的次数；idempotentCount = 同参重复事件的次数；
+ * confiningCount = 直径事件落定为幽闭的次数；柱数事件只回读标记不重复累计；idempotentCount = 同参重复事件的次数；
  * settleCount = 成功落定（非幂等）的次数；invalidCount = 非法输入落 Failed 的次数。
  */
 data class ReadingtholosStats(

@@ -163,4 +163,34 @@ class InkleafHostTest {
         val emptySnap = InkleafStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `reset after degraded clears mark and reason`() {
+        val h = InkleafHost()
+        h.dispatch(InkleafEvent.DataReady(listOf(Leaf(paraIndex = 1, length = 39))))
+        h.dispatch(InkleafEvent.Reset)
+        assertEquals(InkleafStage.Empty, h.stage)
+        assertEquals(InkleafMark.PLAIN, h.lastMark)
+        assertEquals(null, h.reason)
+        assertTrue(h.state.leaves.isEmpty())
+    }
+
+    @Test
+    fun `length beyond two hundred still saturates density at one`() {
+        val h = InkleafHost()
+        h.dispatch(InkleafEvent.DataReady(listOf(Leaf(paraIndex = 0, length = 400))))
+        assertEquals(1f, h.state.veinDensity, 1e-6f)
+    }
+
+    @Test
+    fun `thirteen leaves keep twelve and trim one`() {
+        val paras = ArrayList<Leaf>()
+        for (i in 0 until 13) {
+            paras.add(Leaf(paraIndex = i, length = 40 + i))
+        }
+        val h = InkleafHost()
+        h.dispatch(InkleafEvent.DataReady(paras))
+        assertEquals(12, h.state.leaves.size)
+        assertEquals(1, h.stats.trimmedCount)
+    }
 }

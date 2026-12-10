@@ -61,7 +61,8 @@ class SealBlankHostTest {
         val h = host()
         inspect(h, hasSeal = true, side = -3, paper = paper)
         assertEquals(BlankCase.ZERO_SIZE, h.state.case)
-        assertEquals("seal.blank.zero_size", h.state.advice)
+        // key 为文案键、advice 为中文建议；断言对象取 state.key。
+        assertEquals("seal.blank.zero_size", h.state.key)
         assertEquals(1, h.stats.zeroSizeCount)
     }
 

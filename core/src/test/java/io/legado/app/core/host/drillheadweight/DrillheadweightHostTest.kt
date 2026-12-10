@@ -151,4 +151,33 @@ class DrillheadweightHostTest {
         val gap = stats.scoreGap(yieldFirst, balanced)
         assertTrue(!gap.isNaN())
     }
+
+    @Test
+    fun `归一化区间极值与零极差记满分`() {
+        val b = host.bounds(sample())
+        assertEquals(0.5, b.minYield, delta)
+        assertEquals(0.8, b.maxYield, delta)
+        assertEquals(2.0, b.minHours, delta)
+        assertEquals(6.0, b.maxHours, delta)
+        val flat = host.bounds(listOf(DrillheadweightItem("X", 0.6, 3.0)))
+        assertEquals(1.0, host.normalizeYield(0.6, flat), delta)
+        assertEquals(1.0, host.normalizeHour(3.0, flat), delta)
+    }
+
+    @Test
+    fun `名次回查与单看成器排序`() {
+        val r = host.rank(sample(), WeightScheme.BALANCED, 3)
+        assertEquals(1, stats.rankOf(r, "A"))
+        assertEquals(0, stats.rankOf(r, "missing"))
+        assertEquals("A", host.rankByYield(sample()).first().pieceId)
+    }
+
+    @Test
+    fun `末位得分前两件号与两段合计`() {
+        val r = host.rank(sample(), WeightScheme.BALANCED, 3)
+        assertEquals(0.166667, stats.worstScore(r), 1e-6)
+        assertEquals(listOf("A", "B"), stats.topPieceIds(r, 2))
+        val (yt, ht) = stats.segmentTotals(r)
+        assertTrue(yt + ht > 0.0)
+    }
 }

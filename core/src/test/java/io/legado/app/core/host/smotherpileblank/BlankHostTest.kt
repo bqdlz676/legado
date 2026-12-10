@@ -173,4 +173,28 @@ class BlankHostTest {
         val results = listOf(host.fallbackEmpty(), host.fallbackEmpty())
         assertEquals(2, stats.scenarioSnapshot(results)[BlankScenario.EMPTY_BODY])
     }
+
+    // 主路径：窑径/窑高/柴量压在下限等号（0.1、0.1、0.0）合法，判正常不兜底。
+    @Test
+    fun `lower bound equal values stay normal`() {
+        val result = host.resolve(BlankInput(0.1, 0.1, 0.0))
+        assertEquals(BlankScenario.NORMAL, result.scenario)
+        assertEquals(BlankCode.OK, result.status)
+        assertFalse(result.clamped)
+        assertEquals(0.1, result.diameterM, 1e-9)
+        assertEquals(0.1, result.heightM, 1e-9)
+        assertEquals(0.0, result.woodLoadKg, 1e-9)
+    }
+
+    // 边界：窑径/窑高/柴量压在上限等号（6.0、5.0、50000.0）合法，判正常不兜底。
+    @Test
+    fun `upper bound equal values stay normal`() {
+        val result = host.resolve(BlankInput(6.0, 5.0, 50000.0))
+        assertEquals(BlankScenario.NORMAL, result.scenario)
+        assertEquals(BlankCode.OK, result.status)
+        assertFalse(result.clamped)
+        assertEquals(6.0, result.diameterM, 1e-9)
+        assertEquals(5.0, result.heightM, 1e-9)
+        assertEquals(50000.0, result.woodLoadKg, 1e-9)
+    }
 }

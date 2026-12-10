@@ -32,7 +32,10 @@ class HitlistHost {
     private var lastReason: String = ""
     private val recorder = HitlistStatsRecorder()
 
-    /** 投递一个清单事件，返回迁移后的状态。 */
+    /**
+     * 投递一个清单事件，返回迁移后的状态。
+     * 事件先计入累计统计再分流，段界校验与归属聚合收口在本层，清单层只按态取聚合快照。
+     */
     fun dispatch(event: ListEvent): ListHostState {
         recorder.recordEvent()
         return when (event) {

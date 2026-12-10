@@ -61,7 +61,8 @@ class LadderStatsTest {
         assertEquals(1, snapshot.jumpedCount)
         assertEquals(1, snapshot.movedCount)
         assertEquals(1, snapshot.oversizeCount)
-        assertEquals(2f, snapshot.minTierGapPx!!, 0.001f)
+        val minTierGapPx = requireNotNull(snapshot.minTierGapPx) { "最小层级间距应非空" }
+        assertEquals(2f, minTierGapPx, 0.001f)
         assertEquals(16f, snapshot.totalDecorHeightPx, 0.001f)
     }
 

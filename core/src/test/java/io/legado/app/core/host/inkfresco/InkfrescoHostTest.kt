@@ -150,4 +150,23 @@ class InkfrescoHostTest {
         val emptySnap = InkfrescoStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names pigment field`() {
+        val h = InkfrescoHost()
+        h.dispatch(InkfrescoEvent.SetPanels(6))
+        h.dispatch(InkfrescoEvent.SetPigment(Float.NaN))
+        assertTrue(h.reason!!.contains("颜料"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkfrescoHost()
+        h.dispatch(InkfrescoEvent.SetPanels(6))
+        h.dispatch(InkfrescoEvent.SetPigment(Float.POSITIVE_INFINITY))
+        h.dispatch(InkfrescoEvent.Reset)
+        assertEquals(FrescoStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(FrescoMark.PLAIN, h.lastMark)
+    }
 }

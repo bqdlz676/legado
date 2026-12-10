@@ -129,6 +129,16 @@ class FleckseedHostTest {
     }
 
     @Test
+    fun `尺寸下限闭端一边格合法落屑`() {
+        // 纸面 [1,1024] 闭端：宽高恰为下限 1 不越界，金屑落点恒在唯一格内，装配成功。
+        val h = host()
+        h.seed(seed = 5L, total = 4, width = 1, height = 1, nowMs = 0L)
+        assertEquals(4, h.state.placedCount)
+        assertEquals(0, h.flakeAt(0).x)
+        assertEquals(0, h.flakeAt(0).y)
+    }
+
+    @Test
     fun `width above max dim fails invalid`() {
         val h = host()
         h.seed(seed = 5L, total = 4, width = 1025, height = 16, nowMs = 0L)
@@ -178,9 +188,53 @@ class FleckseedHostTest {
         val h = host()
         h.seed(seed = 5L, total = 6, width = 16, height = 16, nowMs = 0L)
         val snap = h.stats.snapshot()
-        assertEquals(1, snap["eventTotal"])
+        // eventTotal 只在 dispatch 入口累计；直接调 seed 量取方法、未走 dispatch，故 eventTotal=0
+        assertEquals(0, snap["eventTotal"])
         assertEquals(0, snap["invalidCount"])
         assertEquals(0, snap["placeholderCount"])
         assertTrue(snap["finishedCount"]!! + snap["clampedCount"]!! == 1)
+    }
+
+    @Test
+    fun `综合批次分项计数快照键与提示带取值`() {
+        val h = host()
+        h.seed(seed = 5L, total = 6, width = 16, height = 16, nowMs = 0L)
+        h.seed(seed = 5L, total = 0, width = 16, height = 16, nowMs = 0L)
+        h.seed(seed = 5L, total = -1, width = 16, height = 16, nowMs = 0L)
+        val s = h.stats
+        // 直接调 seed 未走 dispatch，eventTotal=0
+        assertEquals(0, s.eventTotal)
+        assertEquals(1, s.placeholderCount)
+        assertEquals(1, s.invalidCount)
+        assertEquals(0, s.deferredCount)
+        assertTrue(s.finishedCount + s.clampedCount == 1)
+        val snap = s.snapshot()
+        assertEquals(7, snap.size)
+        assertTrue(snap.containsKey("eventTotal"))
+        assertTrue(snap.containsKey("placeholderCount"))
+        val seeded = host().seed(seed = 5L, total = 6, width = 16, height = 16, nowMs = 0L)
+        assertTrue(seeded.prompt.contains("6"))
+    }
+
+    @Test
+    fun `满尺边界合法负索引空白复位不清零失败后面孔保留前态`() {
+        val edge = host().seed(seed = 1L, total = 4, width = 1024, height = 1024, nowMs = 0L)
+        assertTrue(edge.placedCount == 4)
+        val blank = host().flakeAt(-1)
+        assertEquals(0, blank.x)
+        assertEquals(false, blank.wrapped)
+
+        val h = host()
+        h.seed(seed = 9L, total = 5, width = 16, height = 16, nowMs = 0L)
+        h.dispatch(FleckseedEvent.Reset)
+        h.seed(seed = 9L, total = 5, width = 16, height = 16, nowMs = 0L)
+        assertTrue(h.stats.finishedCount + h.stats.clampedCount == 2)
+
+        val h2 = host()
+        h2.seed(seed = 5L, total = 6, width = 16, height = 16, nowMs = 0L)
+        val before = h2.state.copyKey
+        h2.seed(seed = 5L, total = -1, width = 16, height = 16, nowMs = 0L)
+        assertEquals(before, h2.state.copyKey)
+        assertEquals(1, h2.stats.invalidCount)
     }
 }

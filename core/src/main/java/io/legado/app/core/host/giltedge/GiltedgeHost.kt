@@ -1,5 +1,7 @@
 package io.legado.app.core.host.giltedge
 
+import kotlin.math.min
+
 /**
  * 书口刷金测算宿主（纯 JVM，可单测；不取系统时钟、不碰平台类型）。
  *
@@ -49,8 +51,8 @@ class GiltedgeHost {
             )
         }
 
-        val clampedThick = minOf(input.thickness, THICK_MAX)
-        val clampedPass = minOf(input.passes, PASS_MAX)
+        val clampedThick = min(input.thickness, THICK_MAX)
+        val clampedPass = min(input.passes, PASS_MAX)
         val clamped = clampedThick != input.thickness || clampedPass != input.passes
 
         val perPassGold = clampedThick * GOLD_PER_UNIT

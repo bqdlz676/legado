@@ -134,4 +134,38 @@ class AstrocalcHostTest {
         assertTrue(empty.values.all { it == 0 })
     }
 
+    @Test
+    fun `last mark tracks stage and reason clears on ready`() {
+        val ready = hostWith(src(2024, 2, 10))
+        assertEquals(CalcMark.PLAIN, ready.lastMark)
+        assertEquals(null, ready.reason)
+
+        val degraded = hostWith(src(2024, 3, 18), src(2024, 9, 40))
+        assertEquals(CalcMark.DEGRADED, degraded.lastMark)
+
+        val failed = hostWith(src(2024, 3, 18))
+        failed.dispatch(AstrocalcEvent.DataMissing("历法表断了"))
+        assertEquals(CalcMark.INVALID, failed.lastMark)
+        assertEquals("历法表断了", failed.reason)
+    }
+
+    @Test
+    fun `event total accumulates across dispatches and zero branches stay zero`() {
+        val h = hostWith(src(2024, 3, 18))
+        h.dispatch(AstrocalcEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+        val snap = h.stats.snapshot()
+        assertEquals(0, snap["dedupedCount"])
+        assertEquals(0, snap["unknownCount"])
+    }
+
+    @Test
+    fun `reset after missing data clears reason and plain mark`() {
+        val h = hostWith(src(2024, 3, 18))
+        h.dispatch(AstrocalcEvent.DataMissing("历法表断了"))
+        h.dispatch(AstrocalcEvent.Reset)
+        assertEquals(CalcStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(CalcMark.PLAIN, h.lastMark)
+    }
 }

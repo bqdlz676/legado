@@ -158,4 +158,23 @@ class DraftRatioWeightHostTest {
         assertTrue(driven != null)
         assertTrue(driven!!.outShare >= 0.0)
     }
+
+    @Test
+    fun `剔除原因码按分支取确定值`() {
+        assertEquals(RankConst.CODE_ID_BAD, host.rejectCode(YarnBatch(" ", 6.0, 0.2)))
+        assertEquals(RankConst.CODE_OUTPUT_BAD, host.rejectCode(YarnBatch("D", -2.0, 0.2)))
+        assertEquals(RankConst.CODE_BREAK_BAD, host.rejectCode(YarnBatch("E", 6.0, 1.5)))
+    }
+
+    @Test
+    fun `归一化基准为零时不除零`() {
+        assertEquals(0.0, host.normalizeOutput(5.0, 0.0), 1e-12)
+        assertEquals(1.0, host.normalizeKeepBreak(0.0, 0.0), 1e-12)
+    }
+
+    @Test
+    fun `TopK 零与超长按口径回退`() {
+        assertTrue(host.topK(fixture(), 0, Scheme.BALANCED).isEmpty())
+        assertEquals(3, host.topK(fixture(), 10, Scheme.BALANCED).size)
+    }
 }

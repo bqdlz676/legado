@@ -40,7 +40,7 @@ class OrchisWeightHost {
 
         // 逐条校验：面积拦 NaN 与负数，重复次数拦负数，定位首个违规样本。
         for ((i, s) in samples.withIndex()) {
-            if (s.area.isNaN()) return WeightState.Failed("area_nan", i, nowMs)
+            if (!s.area.isFinite()) return WeightState.Failed("area_nan", i, nowMs)
             if (s.area < 0) return WeightState.Failed("area_negative", i, nowMs)
             if (s.repeatCount < 0) return WeightState.Failed("repeat_negative", i, nowMs)
         }

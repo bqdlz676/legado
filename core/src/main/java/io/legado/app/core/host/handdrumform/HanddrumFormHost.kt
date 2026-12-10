@@ -24,7 +24,8 @@ class HanddrumFormHost {
         return FormErrorCode.OK
     }
 
-    /** 计算入口：非法规格直接落 Failed；腰径近面径落 Degraded；其余落 Ready。 */
+    /** 计算入口：非法规格直接落 Failed；腰径近面径落 Degraded；其余落 Ready。
+     * 校验先于几何计算，非法件不进面积容积公式，避免负半径与除零污染派生量。 */
     fun compute(spec: HanddrumFormSpec, nowMs: Long): HanddrumFormState {
         val code = validate(spec)
         if (code != FormErrorCode.OK) {

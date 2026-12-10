@@ -178,4 +178,29 @@ class ExportrangeHostTest {
         assertEquals(RangeStage.Ready, h.stage)
         assertEquals(RangeVerdict.PLAIN, h.lastMark)
     }
+
+    @Test
+    fun `空原因回落占位且复位保留累计统计`() {
+        val h = host()
+        resolve(h, listOf(entry(chapter = 1)), 0, 2)
+        h.dispatch(RangeEvent.DataMissing(""))
+        assertEquals("source-missing", h.reason)
+        h.dispatch(RangeEvent.Reset)
+        assertEquals(3, h.stats.snapshot().eventTotal)
+        assertEquals(1, h.stats.snapshot().matched)
+        assertEquals(RangeStage.Empty, h.stage)
+    }
+
+    @Test
+    fun `勾选键与定位串口径及统计合并`() {
+        val e = entry(bookId = "b7", chapter = 3, start = 12, end = 18)
+        assertEquals("b7#3#12#18", rangeKey(e))
+        assertEquals("3@12-18", anchorLocator(e))
+        val a = ExportrangeStats.Empty.bumpMatched(2).bumpEmptyHit(1)
+        val b = ExportrangeStats.Empty.bumpMatched(3).bumpSwapped(1)
+        val merged = a.merge(b)
+        assertEquals(5, merged.matched)
+        assertEquals(1, merged.emptyHit)
+        assertEquals(1, merged.swapped)
+    }
 }

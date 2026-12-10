@@ -193,4 +193,25 @@ class IndigoHostTest {
         val merged = Inkindigo2Stats.Empty.merge(h.stats)
         assertEquals(h.stats.eventTotal, merged.eventTotal)
     }
+
+    @Test
+    fun `非有限石灰比进 INVALID 且状态不变`() {
+        val h = fresh()
+        val before = h.state.depth
+        h.dispatch(IndigoEvent.SetLime(Float.NaN))
+        assertEquals(IndigoMark.INVALID, h.lastMark)
+        assertEquals(1, h.stats.invalidCount)
+        assertEquals(before, h.state.depth, 1e-6f)
+    }
+
+    @Test
+    fun `INVALID 后复位回种子且标记 PLAIN`() {
+        val h = fresh()
+        h.dispatch(IndigoEvent.SetFerment(Float.POSITIVE_INFINITY))
+        h.dispatch(IndigoEvent.Reset)
+        assertEquals(IndigoStage.Reset, h.stage)
+        assertEquals(IndigoMark.PLAIN, h.lastMark)
+        assertEquals(0.5f, h.state.spec.fermentRatio, 1e-6f)
+        assertEquals(0.5f, h.state.spec.limeRatio, 1e-6f)
+    }
 }

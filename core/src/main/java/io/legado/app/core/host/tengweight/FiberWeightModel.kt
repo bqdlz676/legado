@@ -35,12 +35,12 @@ data class FiberEntry(
     val absorbency: Double
 ) {
 
-    /** 字段校验：先拦空 id，再按 NaN → 负数顺序逐字段拦截。 */
+    /** 字段校验：先拦空 id，再按非有限 → 负数顺序逐字段拦截。 */
     fun validate(): WeightErrorCode {
         if (id.isBlank()) return WeightErrorCode.ID_EMPTY
-        if (density.isNaN()) return WeightErrorCode.DENSITY_NAN
+        if (!density.isFinite()) return WeightErrorCode.DENSITY_NAN
         if (density < 0.0) return WeightErrorCode.DENSITY_NEGATIVE
-        if (absorbency.isNaN()) return WeightErrorCode.ABSORBENCY_NAN
+        if (!absorbency.isFinite()) return WeightErrorCode.ABSORBENCY_NAN
         if (absorbency < 0.0) return WeightErrorCode.ABSORBENCY_NEGATIVE
         return WeightErrorCode.OK
     }

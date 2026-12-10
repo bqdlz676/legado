@@ -1442,6 +1442,8 @@ object ReadBook : CoroutineScope by MainScope() {
                     contentToken,
                 )
                 if (BookHelp.isContentSaveCurrent(contentToken)) success?.invoke()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 AppLog.put("加载正文出错\n${e.localizedMessage}")
             } finally {

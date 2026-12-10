@@ -69,6 +69,9 @@ enum class TabblankMark {
 
     /** 入参不可解释，进 Failed。 */
     INVALID,
+
+    /** 本次上报被拒，未计入有效记录。 */
+    REJECTED,
 }
 
 /** 宿主四态：Ready / Degraded（页高过小）/ Empty（无页签或全隐藏）/ Failed（携带 reason）。 */

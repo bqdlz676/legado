@@ -39,7 +39,7 @@ class AudiofadeHost {
 
     private var envelope: FadeEnvelope? = null
 
-    /** 事件入口。 */
+    /** 事件入口：定义包络、取样增益、复位统一在此分派到私有迁移，外部不直接改内部包络，保证包络顺序与增益口径收口一处。 */
     fun dispatch(event: FadeEvent): FadeState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

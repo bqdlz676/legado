@@ -78,7 +78,8 @@ class XrefitKernelTest {
         assertEquals(1, results.size)
         val result = results.first()
         assertEquals(ResolveStatus.HIT, result.status)
-        assertEquals(2, result.target!!.pageIndex)
+        val target = requireNotNull(result.target) { "跳注目标应非空" }
+        assertEquals(2, target.pageIndex)
         assertEquals(1, result.candidates.size)
     }
 
@@ -93,7 +94,8 @@ class XrefitKernelTest {
         assertEquals(ResolveStatus.AMBIGUOUS, result.status)
         assertEquals(2, result.candidates.size)
         // 章序最前：ch0 那条先跳；同章再比页序，候选两条都留痕供复核。
-        assertEquals(0, result.target!!.chapterIndex)
+        val target = requireNotNull(result.target) { "跳注目标应非空" }
+        assertEquals(0, target.chapterIndex)
     }
 
     @Test

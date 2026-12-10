@@ -13,6 +13,8 @@ import kotlin.math.max
  * - ④ visiblePermille = clamp(1000 − layer × [OCCLUSION], 0, 1000)。
  * - ⑤ Remove 越界序号拒入；空列表再次清空计幂等。
  * - ⑥ 四态 Ready / Degraded（有 clamped）/ Empty（无条目）/ Failed。
+ *
+ * 收口取舍：层号 / 偏移 / 可见比例都按当前顺序重算，移除后剩余条目顺位抬层而不是保留旧层号，避免叠放顺序错位；可见比例钳到 [0, 1000] 整数，底层完全遮挡时归零、顶层满显，不出现负比例；越界位置只钳位记标记不丢条目，保证叠放序列完整。
  */
 class RibbonstackHost {
 

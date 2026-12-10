@@ -175,4 +175,42 @@ class ReaderChromeHostTest {
         assertEquals(0, snap["clampedCount"])
         assertEquals(1, snap["eventTotal"])
     }
+
+    @Test
+    fun `failed stage holds and tick plain before expiry`() {
+        val h = host()
+        h.dispatch(ChromeEvent.ScheduleHide(atMs = 1000L, delayMs = -1L))
+        h.dispatch(ChromeEvent.Toggle)
+        h.dispatch(ChromeEvent.Show)
+        assertEquals(ChromeStage.Failed, h.stage)
+
+        val g = host()
+        g.dispatch(ChromeEvent.ScheduleHide(atMs = 1000L, delayMs = 500L))
+        g.dispatch(ChromeEvent.Tick(nowMs = 1200L))
+        assertEquals(ChromeMark.PLAIN, g.lastMark)
+        assertEquals(1500L, g.state.autoHideAtMs)
+    }
+
+    @Test
+    fun `event total and hints`() {
+        val h = host()
+        h.dispatch(ChromeEvent.Toggle)
+        h.dispatch(ChromeEvent.Toggle)
+        assertEquals(2, h.stats.eventTotal)
+
+        val s = host()
+        s.dispatch(ChromeEvent.Suppress(on = true))
+        s.dispatch(ChromeEvent.Hide)
+        assertEquals("suppressed", s.lastHint)
+
+        val id = host()
+        id.dispatch(ChromeEvent.Hide)
+        id.dispatch(ChromeEvent.Hide)
+        assertEquals("already-hidden", id.lastHint)
+
+        val d = host()
+        d.dispatch(ChromeEvent.ScheduleHide(atMs = 1000L, delayMs = 500L))
+        d.dispatch(ChromeEvent.ScheduleHide(atMs = 1200L, delayMs = 900L))
+        assertEquals("deferred-within-window", d.lastHint)
+    }
 }

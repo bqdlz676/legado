@@ -8,7 +8,7 @@ package io.legado.app.core.host.readingcoenatio
  *
  * @param events 进入状态机的事件总数
  * @param clamped 席数或节拍被钳制的次数（一次成功路径至多记一次）
- * @param jostling 判定抢读的次数
+ * @param jostling 节拍事件判定抢读的次数；席数事件只回读标记不重复累计
  * @param idempotent 重复提交同一配置的次数
  */
 data class ReadingcoenatioStats(

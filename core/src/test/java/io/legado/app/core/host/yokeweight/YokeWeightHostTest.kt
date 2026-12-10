@@ -140,4 +140,49 @@ class YokeWeightHostTest {
         assertEquals("sole", stats.top.first().id)
         assertEquals(1, stats.top.first().rank)
     }
+
+    @Test
+    fun `上榜平均分等于总分除以条数`() {
+        val stats = successStats(2, WeightScheme.LOAD_FIRST)
+        assertEquals(stats.top.sumOf { it.total } / 2, stats.averageScore(), 1e-12)
+    }
+
+    @Test
+    fun `单名上榜头名次名分差记零`() {
+        val one = listOf(YokeWeightEntry("sole", load = 1.0, mileage = 1.0))
+        val stats = (YokeWeightHost.rank(one, 5, WeightScheme.LOAD_FIRST)
+            as WeightResult.Success).stats
+        assertEquals(0.0, stats.leaderGap(), 1e-12)
+    }
+
+    @Test
+    fun `负载重归一回退零`() {
+        assertEquals(0.0, YokeWeightHost.normalize(-3.0, 10.0), 1e-12)
+    }
+
+    @Test
+    fun `里程非正载重里程比回退零`() {
+        val entry = YokeWeightEntry("Z", load = 10.0, mileage = 0.0)
+        assertEquals(0.0, YokeWeightHost.loadMileageRatio(entry), 1e-12)
+    }
+
+    @Test
+    fun `满分折算百分制为一百`() {
+        assertEquals(100.0, YokeWeightHost.toPercent(1.0), 1e-12)
+    }
+
+    @Test
+    fun `可用条目剔除坏编号与有限负值`() {
+        val entries = listOf(
+            YokeWeightEntry("A", load = 3.0, mileage = 20.0),
+            YokeWeightEntry("  ", load = 1.0, mileage = 1.0),
+            YokeWeightEntry("B", load = Double.NaN, mileage = 5.0)
+        )
+        assertEquals(1, YokeWeightHost.usableCount(entries))
+    }
+
+    @Test
+    fun `两套方案权重之和均为一`() {
+        assertTrue(YokeWeightHost.weightsBalanced())
+    }
 }

@@ -1,6 +1,7 @@
 package io.legado.app.core.host.depthweight
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -155,5 +156,70 @@ class DepthWeightHostTest {
     fun `统计空态均分记零`() {
         val stats = DepthWeightStats()
         assertEquals(0.0, stats.snapshot().lastAvgScore, 1e-12)
+    }
+
+    @Test
+    fun `方案说明按代号取权重未知回退均衡`() {
+        val saving = host.schemeInfo(SCHEME_SAVING)
+        assertEquals(SAVING_W_SAT, saving.wSat, 1e-12)
+        assertEquals(SAVING_W_COST, saving.wCost, 1e-12)
+        val fallback = host.schemeInfo("other")
+        assertEquals(SCHEME_BALANCED, fallback.code)
+    }
+
+    @Test
+    fun `得分分解文案与非法占位`() {
+        val r = host.rank(sampleItems(), SCHEME_BALANCED, 3)
+        val b = r.entries.first { it.id == "B" }
+        val text = host.explain(b)
+        assertTrue(text.contains("0.60"))
+        assertTrue(text.contains("0.50"))
+        val bad = DepthWeightEntry("Y", 0.0, 0.0, 0.0, 0.0, 0.0, valid = false)
+        assertTrue(host.explain(bad).contains("入参非法"))
+    }
+
+    @Test
+    fun `批次均分与得分区间`() {
+        assertEquals(0.416667, host.batchAverage(sampleItems(), SCHEME_BALANCED), 1e-6)
+        assertEquals(0.0, host.batchAverage(emptyList(), SCHEME_BALANCED), 1e-12)
+        val span = host.scoreSpan(sampleItems(), SCHEME_BALANCED)
+        assertEquals(0.20, span.first, 1e-9)
+        assertEquals(0.60, span.second, 1e-9)
+        assertEquals(0.0 to 0.0, host.scoreSpan(emptyList(), SCHEME_BALANCED))
+    }
+
+    @Test
+    fun `最优盒次与合法样存在判定`() {
+        assertEquals("B", host.topOne(sampleItems(), SCHEME_BALANCED).id)
+        val emptyTop = host.topOne(emptyList(), SCHEME_BALANCED)
+        assertEquals("-", emptyTop.id)
+        assertFalse(emptyTop.valid)
+        assertTrue(host.hasValidItem(sampleItems(), SCHEME_BALANCED))
+        assertFalse(host.hasValidItem(listOf(DepthWeightItem("Z", 2.0, -1.0)), SCHEME_BALANCED))
+        assertFalse(host.hasValidItem(emptyList(), SCHEME_BALANCED))
+    }
+
+    @Test
+    fun `统计批次占比成色分档与复位`() {
+        val stats = DepthWeightStats()
+        stats.record(host.rank(sampleItems(), SCHEME_BALANCED, 2))
+        stats.record(host.rank(listOf(DepthWeightItem("Z", 2.0, -1.0)), SCHEME_SAVING, 1))
+        val s = stats.snapshot()
+        assertEquals(1, s.balancedBatches)
+        assertEquals(1, s.savingBatches)
+        // lastTopK 按最近一批覆盖：第二批仅 1 条（非法样垫底），快照记 1（DepthWeightStats:61）
+        assertEquals(1, s.lastTopK)
+        assertEquals(0.416667, s.lastAvgScore, 1e-6)
+        assertEquals(1, s.highCount)
+        assertEquals(1, s.midCount)
+        assertEquals(1, s.lowCount)
+        assertEquals(0.5, stats.balancedRatio(), 1e-9)
+        assertEquals(0.5, stats.savingRatio(), 1e-9)
+        assertEquals(0.75, stats.validRatio(), 1e-9)
+        stats.reset()
+        val cleared = stats.snapshot()
+        assertEquals(0, cleared.batches)
+        assertEquals(0, cleared.validCount)
+        assertEquals(0.0, stats.validRatio(), 1e-12)
     }
 }

@@ -28,8 +28,6 @@ data class SolarBandSummary(
  */
 class SolarStepStats {
 
-    private val dayMinutes = 1440
-
     /**
      * 由边界推算各段时长；边界为 -1 或逆序时对应段时长记 0，避免出现负数跨度。
      */
@@ -39,7 +37,7 @@ class SolarStepStats {
         val day = spanOrZero(b.dayStart, b.dayEnd)
         val dusk = spanOrZero(b.dayEnd, b.duskTwilightEnd)
         val nightBefore = if (b.dawnTwilightStart < 0) 0 else b.dawnTwilightStart
-        val nightAfter = if (b.duskTwilightEnd < 0) 0 else dayMinutes - b.duskTwilightEnd
+        val nightAfter = if (b.duskTwilightEnd < 0) 0 else DAY_MINUTES - b.duskTwilightEnd
         val known = dawn + day + dusk
         return SolarStepDuration(nightBefore, dawn, day, dusk, nightAfter, known)
     }
@@ -79,7 +77,7 @@ class SolarStepStats {
             band(SolarSegment.DAWN_TWILIGHT, b.dawnTwilightStart, b.dayStart),
             band(SolarSegment.DAY, b.dayStart, b.dayEnd),
             band(SolarSegment.DUSK_TWILIGHT, b.dayEnd, b.duskTwilightEnd),
-            band(SolarSegment.NIGHT, b.duskTwilightEnd, dayMinutes)
+            band(SolarSegment.NIGHT, b.duskTwilightEnd, DAY_MINUTES)
         )
     }
 

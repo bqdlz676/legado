@@ -140,17 +140,13 @@ class ShelfhoopHost {
         rawTension = tension
 
         recomputeBinding()
+        // 压伤由紧力闸门判定：带宽事件只回读快照标记，不重复累计压伤计数，避免同态双计。
         overCompressed = tension > PRESSURE_MAX
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfhoopMark.CLAMPED
-            }
-            overCompressed -> {
-                degraded = true
-                stats = stats.copy(overCompressedCount = stats.overCompressedCount + 1)
-                lastMark = ShelfhoopMark.OVER_COMPRESSED
             }
             else -> lastMark = ShelfhoopMark.PLAIN
         }

@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkmalachite2
 
+import kotlin.math.min
+
 /**
  * 石绿墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，碎料比 / 胶结比钳制、
  * 石绿层次折算与结饼判定收口在本类，接线侧只能发事件不能就地改状态；
@@ -206,5 +208,5 @@ class Inkmalachite2Host(initial: MalachiteSpec) {
     )
 
     private fun computeVerdure(crush: Float, binder: Float): Float =
-        minOf(VERDURE_MAX, crush * CRUSH_WEIGHT + binder * BINDER_WEIGHT)
+        min(VERDURE_MAX, crush * CRUSH_WEIGHT + binder * BINDER_WEIGHT)
 }

@@ -80,6 +80,19 @@ class InkbambooHostTest {
     }
 
     @Test
+    fun `re-issuing either setter while too full does not double count`() {
+        val h = InkbambooHost()
+        h.dispatch(InkbambooEvent.DataReady(120))
+        h.dispatch(InkbambooEvent.SetTone(1f))
+        assertEquals(1, h.stats.tooFullCount)
+        // 同态再发竹节与墨色：过满仍成立，边沿不再累计，计数不再增加。
+        h.dispatch(InkbambooEvent.DataReady(110))
+        h.dispatch(InkbambooEvent.SetTone(0.9f))
+        assertTrue(h.state.tooFull)
+        assertEquals(1, h.stats.tooFullCount)
+    }
+
+    @Test
     fun `repeated node event is idempotent`() {
         val h = InkbambooHost()
         h.dispatch(InkbambooEvent.DataReady(40))
@@ -152,5 +165,24 @@ class InkbambooHostTest {
         assertEquals(0.235f, h.state.balance, 0.0001f)
         assertFalse(h.state.tooFull)
         assertEquals(0, h.stats.tooFullCount)
+    }
+
+    @Test
+    fun `failed reason names ink tone field`() {
+        val h = InkbambooHost()
+        h.dispatch(InkbambooEvent.DataReady(40))
+        h.dispatch(InkbambooEvent.SetTone(Float.NaN))
+        assertTrue(h.reason!!.contains("墨色"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkbambooHost()
+        h.dispatch(InkbambooEvent.DataReady(40))
+        h.dispatch(InkbambooEvent.SetTone(Float.POSITIVE_INFINITY))
+        h.dispatch(InkbambooEvent.Reset)
+        assertEquals(InkbambooStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkbambooMark.PLAIN, h.lastMark)
     }
 }

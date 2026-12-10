@@ -14,7 +14,7 @@ class DanceSleeveFormHost {
     fun evaluate(sleeveLen: Double, tiltDeg: Double, step: Double): DanceSleeveFormOutput =
         evaluate(DanceSleeveFormInput(sleeveLen, tiltDeg, step))
 
-    /** 主入口：先校验三项边界，全部通过后再走几何换算。 */
+    /** 主入口：先校验三项边界，全部通过后再走几何换算。校验前置是为了让非法输入不进三角换算，避免除零与溢出。 */
     fun evaluate(input: DanceSleeveFormInput): DanceSleeveFormOutput {
         val fault = validate(input)
         if (fault != null) {
@@ -82,19 +82,19 @@ class DanceSleeveFormHost {
     fun evaluatePreset(preset: DanceSleevePreset): DanceSleeveFormOutput =
         evaluate(preset.sleeveLen, preset.tiltDeg, preset.step)
 
-    /** 全部预设的批量换算：供编舞菜单一次铺开三种起手式。 */
+    /** 全部预设的批量换算：供编舞菜单一次铺开三种起手式。一次取全预设，菜单不必逐个查枚举再换算。 */
     fun evaluatePresets(): List<DanceSleeveFormOutput> =
         DanceSleevePreset.entries.map { evaluatePreset(it) }
 
-    /** 两条舞姿对比：逐项差值与综合偏差幅度，无效条目按清零几何量参与。 */
+    /** 两条舞姿对比：逐项差值与综合偏差幅度，无效条目按清零几何量参与。偏差只作提示比较，无效条目几何量已清零，不拖垮差值。 */
     fun compare(a: DanceSleeveFormOutput, b: DanceSleeveFormOutput): DanceSleeveFormDelta =
         DanceSleeveFormMath.deltaOf(a, b)
 
-    /** 偏差档位：综合幅度越小，两条舞姿越接近，供界面提示“变势大小”。 */
+    /** 偏差档位：综合幅度越小，两条舞姿越接近，供界面提示“变势大小”。档位只作界面提示，不参与落阶或排序判定。 */
     fun deltaBand(delta: DanceSleeveFormDelta): String = when {
         delta.magnitude <= 0.0 -> "同姿"
-        delta.magnitude < 40.0 -> "小变势"
-        delta.magnitude < 100.0 -> "中变势"
+        delta.magnitude < Bounds.DELTA_BAND_SMALL -> "小变势"
+        delta.magnitude < Bounds.DELTA_BAND_MID -> "中变势"
         else -> "大变势"
     }
 

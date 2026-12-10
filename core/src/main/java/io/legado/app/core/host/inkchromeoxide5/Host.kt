@@ -35,7 +35,7 @@ class ChromeGlazeHost {
     )
 
     /** 综合釉色分：chrome 权重 0.6，body 权重 0.4。 */
-    fun score(): Double = 0.6 * (model.chrome / 9.0) + 0.4 * (model.body / 4.0)
+    fun score(): Double = CHROME_WEIGHT * (model.chrome / CHROME_MAX) + BODY_WEIGHT * (model.body / BODY_MAX)
 
     /** 当前不可变状态。 */
     fun state(): ChromeGlazeModel = model
@@ -57,16 +57,16 @@ class ChromeGlazeHost {
             stats.rejectedCount++
             return
         }
-        val newChrome = rawChrome.coerceIn(0.0, 9.0)
-        val newBody = rawBody.coerceIn(0.0, 4.0)
+        val newChrome = rawChrome.coerceIn(0.0, CHROME_MAX)
+        val newBody = rawBody.coerceIn(0.0, BODY_MAX)
         val clamped = newChrome != rawChrome || newBody != rawBody
         // 守卫口径：chrome / body 本次都被改写，才各自回读对应 flag；未改写字段保留旧值。
         val chromeSet = true
         val bodySet = true
-        val vivid = newChrome >= 6.75
-        val lean = newBody >= 3.0
+        val vivid = newChrome >= VIVID_CHROME_MIN
+        val lean = newBody >= LEAN_BODY_MIN
         // balanced 为组合条件：本次改写过任一相关字段即按新值回读 chrome<=3.0 且 body<=1.5。
-        val balanced = newChrome <= 3.0 && newBody <= 1.5
+        val balanced = newChrome <= BALANCED_CHROME_MAX && newBody <= BALANCED_BODY_MAX
         commit(ChromeGlazeModel(newChrome, newBody, vivid, lean, balanced), clamped, chromeSet, bodySet)
     }
 
@@ -77,15 +77,15 @@ class ChromeGlazeHost {
         }
         // 负 delta 合法：先加到当前 chrome 再按区间钳制，不拒绝、也不一律钳到 0。
         val rawChrome = model.chrome + delta
-        val newChrome = rawChrome.coerceIn(0.0, 9.0)
+        val newChrome = rawChrome.coerceIn(0.0, CHROME_MAX)
         val clamped = newChrome != rawChrome
         // body 本次未改写，lean 必须保留旧值；chrome 改写后才回读 vivid。
         val chromeSet = true
         val bodySet = false
-        val vivid = newChrome >= 6.75
+        val vivid = newChrome >= VIVID_CHROME_MIN
         val lean = model.lean
         // 组合 balanced：chrome 被改写，按新 chrome 与旧 body 共同回读。
-        val balanced = newChrome <= 3.0 && model.body <= 1.5
+        val balanced = newChrome <= BALANCED_CHROME_MAX && model.body <= BALANCED_BODY_MAX
         commit(ChromeGlazeModel(newChrome, model.body, vivid, lean, balanced), clamped, chromeSet, bodySet)
     }
 
@@ -96,15 +96,15 @@ class ChromeGlazeHost {
         }
         // 负 delta 合法：先加到当前 body 再按区间钳制，不拒绝、也不一律钳到 0。
         val rawBody = model.body + delta
-        val newBody = rawBody.coerceIn(0.0, 4.0)
+        val newBody = rawBody.coerceIn(0.0, BODY_MAX)
         val clamped = newBody != rawBody
         // chrome 本次未改写，vivid 必须保留旧值；body 改写后才回读 lean。
         val chromeSet = false
         val bodySet = true
         val vivid = model.vivid
-        val lean = newBody >= 3.0
+        val lean = newBody >= LEAN_BODY_MIN
         // 组合 balanced：body 被改写，按旧 chrome 与新 body 共同回读。
-        val balanced = model.chrome <= 3.0 && newBody <= 1.5
+        val balanced = model.chrome <= BALANCED_CHROME_MAX && newBody <= BALANCED_BODY_MAX
         commit(ChromeGlazeModel(model.chrome, newBody, vivid, lean, balanced), clamped, chromeSet, bodySet)
     }
 

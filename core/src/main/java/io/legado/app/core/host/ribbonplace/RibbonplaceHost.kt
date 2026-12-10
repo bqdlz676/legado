@@ -13,6 +13,8 @@ import kotlin.math.abs
  * - ④ 在吸附半径内取最近章节锚点；未命中锚点时 anchorIndex = -1。
  * - ⑤ SetAnchors 中超出 [0, pageH] 的锚点被过滤，计 invalid。
  * - ⑥ 四态 Ready / Degraded（有 clamped / invalid）/ Empty（未有落点）/ Failed。
+ *
+ * 收口取舍：拖拽点与锚点都先钳 / 滤到页高闭区间，越界只记 clamped / invalid 标记而不是整条丢弃，保证面板能回看到位意图；千分比钳到 [0, 1000] 整数，是为了避开浮点比例在面板与单测间抖动；吸附取固定半径内最近锚点，半径外退回自由落点，避免跨章节误吸。
  */
 class RibbonplaceHost {
 

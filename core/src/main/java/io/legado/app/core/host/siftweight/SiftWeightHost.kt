@@ -3,7 +3,10 @@ package io.legado.app.core.host.siftweight
 /** 双权重排序宿主：校验→归一化→加权→排名，无状态、不抛异常。 */
 class SiftWeightHost {
 
-    /** 校验单批次：标识、净率区间、耗篾非负依次落码。 */
+    /**
+     * 校验单批次：标识、净率区间、耗篾非负依次落码。
+     * 为什么先校验：非法批次挡在归一化与加权之前，避免越界值除零或污染排名。
+     */
     fun validate(batch: SiftBatch): SiftErr {
         if (!batch.isFinite()) return SiftErr.NAN_OR_INFINITE
         if (batch.id.isBlank()) return SiftErr.EMPTY_ID
@@ -54,7 +57,10 @@ class SiftWeightHost {
         return costs.minOrNull()!! to costs.maxOrNull()!!
     }
 
-    /** 单批次打分：给定耗篾极值与方案，输出分项、综合分与贡献分解。 */
+    /**
+     * 单批次打分：给定耗篾极值与方案，输出分项、综合分与贡献分解。
+     * 为什么收口在一处：排名与复核取同一条打分口径，避免两处各算一遍产生分叉。
+     */
     fun score(
         batch: SiftBatch,
         scheme: WeightScheme,

@@ -1,6 +1,7 @@
 package io.legado.app.core.host.posthorseform
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -139,5 +140,40 @@ class PosthorseformHostTest {
         assertEquals(3, stats.samples)
         assertEquals(1, stats.validSamples)
         assertTrue(stats.totalRangeKm > 0.0)
+    }
+
+    @Test
+    fun `report breakdown assess helpers`() {
+        val report = host.evaluateReport(spec(10.0, 100.0, 120.0), 0L)
+        assertTrue(report.breakdown != null)
+        assertEquals(192.0, report.breakdown!!.loadLimitKg, 1e-9)
+        assertEquals(31.2, report.breakdown!!.padWidthCm, 1e-9)
+        assertEquals(FormAssess.SUITABLE, report.assess)
+
+        assertEquals(192.0, host.loadLimitOf(120.0), 1e-9)
+        assertEquals(0.0, host.loadLimitOf(0.0), 1e-9)
+        val state = report.state
+        assertTrue(host.describe(state).contains("面积"))
+        assertTrue(host.isValid(spec(10.0, 100.0, 120.0)))
+        assertFalse(host.isValid(spec(10.0, 900.0, 120.0)))
+        assertEquals(FormAssess.SUITABLE, host.assessOfState(state))
+        assertTrue(host.remainingMargin(state) > 0.0)
+        assertFalse(host.isOverloaded(state))
+    }
+
+    @Test
+    fun `compare fit decision`() {
+        val light = spec(10.0, 100.0, 120.0)
+        val heavy = spec(10.0, 180.0, 120.0)
+        assertEquals(1, host.compareRange(light, heavy, 0L))
+
+        val lightState = host.evaluate(light, 0L)
+        val heavyState = host.evaluate(heavy, 0L)
+        assertTrue(host.decideFit(lightState, FormRole.LONG_HAUL).suitable)
+        assertTrue(host.decideFit(lightState, FormRole.SHORT_HAUL).suitable)
+        assertTrue(host.decideFit(lightState, FormRole.PACK_BEAST).suitable)
+        assertFalse(host.decideFit(heavyState, FormRole.PACK_BEAST).suitable)
+        assertTrue(host.isOverloaded(heavyState))
+        assertTrue(host.boundsDescription().contains("80.0"))
     }
 }

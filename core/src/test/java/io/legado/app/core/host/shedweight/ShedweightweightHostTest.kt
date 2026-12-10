@@ -178,4 +178,18 @@ class ShedweightHostTest {
         val result = host.rank(sampleItems(), WeightScheme.BALANCED, 4)
         assertTrue(stats.denseEntryCount(result) >= 0)
     }
+
+    // 主路径：两套方案两段权重之和均为 1，权重自洽。
+    @Test
+    fun `both schemes weights balanced`() {
+        assertTrue(host.weightsBalanced(WeightScheme.BALANCED))
+        assertTrue(host.weightsBalanced(WeightScheme.GRASS_SAVING))
+    }
+
+    // 边界：空名条目清洗后补占位串，不进空名排序。
+    @Test
+    fun `blank name falls back to placeholder`() {
+        val result = host.rank(listOf(WeightItem("", 60.0, 30.0)), WeightScheme.BALANCED, 1)
+        assertEquals("未命名蓑衣", result.entries.first().name)
+    }
 }

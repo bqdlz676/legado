@@ -180,4 +180,21 @@ class InkterreverteHostTest {
         assertTrue(emptySnap.values.all { it == 0 })
         assertEquals(TerreverteSpec(0f, 0), h.state.spec)
     }
+
+    @Test
+    fun `failed reason names glauconite field`() {
+        val h = InkterreverteHost()
+        h.dispatch(InkterreverteEvent.SetGlauconite(Float.NaN))
+        assertTrue(h.reason!!.contains("绿泥比例"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkterreverteHost()
+        h.dispatch(InkterreverteEvent.SetGlauconite(Float.POSITIVE_INFINITY))
+        h.dispatch(InkterreverteEvent.Reset)
+        assertEquals(InkterreverteStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkterreverteMark.PLAIN, h.lastMark)
+    }
 }

@@ -135,4 +135,26 @@ class HanddrumFormHostTest {
         assertEquals(1, h.snapshot().rejected)
         assertEquals(0, h.snapshot().accepted)
     }
+
+    // 对账 · 常备档共三型，标签与预览规格条数一致。
+    @Test
+    fun `preset catalog count labels and specs agree`() {
+        val h = host()
+        assertEquals(3, h.presetCount())
+        assertEquals(3, h.presetLabels().size)
+        assertTrue(h.presetLabels().contains("大号腰鼓"))
+        assertEquals(3, h.presetSpecs().size)
+    }
+
+    // 对账 · 拆解两段之和平衡；大面积结果比较值为正。
+    @Test
+    fun `breakdown balanced and area comparison signed`() {
+        val h = host()
+        val medium = (h.compute(HanddrumFormSpec(180.0, 240.0, 360.0, 1800.0), nowMs)
+            as HanddrumFormState.Ready).result
+        val large = (h.compute(HanddrumFormSpec(240.0, 300.0, 480.0, 2200.0), nowMs)
+            as HanddrumFormState.Ready).result
+        assertTrue(h.auditBreakdown(medium))
+        assertTrue(h.compareArea(large, medium) > 0.0)
+    }
 }

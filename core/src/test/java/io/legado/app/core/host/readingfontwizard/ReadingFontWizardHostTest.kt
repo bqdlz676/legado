@@ -175,4 +175,39 @@ class ReadingFontWizardHostTest {
         assertEquals(0, empty["invalidCount"])
         assertEquals(0, empty["keptCount"])
     }
+
+    // 主路径：选家族 + 选字号 + 选字重三条事件，eventTotal=3。
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingFontWizardHost()
+        h.dispatch(ReadingFontWizardEvent.PickFamily("Song"))
+        h.dispatch(ReadingFontWizardEvent.PickSize(16f))
+        h.dispatch(ReadingFontWizardEvent.PickWeight(600))
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    // 边界：空白家族被拒，快照保持未开始。
+    @Test
+    fun `blank family is rejected and stays empty`() {
+        val h = ReadingFontWizardHost()
+        h.dispatch(ReadingFontWizardEvent.PickFamily("   "))
+        assertEquals(1, h.stats.rejectedCount)
+        assertNull(h.state.family)
+        assertEquals(ReadingFontWizardStage.Empty, h.stage)
+    }
+
+    // 边界：NaN / +Inf / -Inf 字号一律拒绝，步骤与字号快照保持不变。
+    @Test
+    fun `non finite size is rejected and keeps default snapshot`() {
+        val h = hostWithFamily()
+        val nonFiniteSizes = listOf(Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY)
+        for (size in nonFiniteSizes) {
+            h.dispatch(ReadingFontWizardEvent.PickSize(size))
+        }
+        assertEquals(3, h.stats.rejectedCount)
+        assertEquals(ReadingFontWizardMark.REJECTED, h.lastMark)
+        assertEquals(WizardStep.PICK_SIZE, h.state.step)
+        assertEquals(16f, h.state.sizeSp, 1e-6f)
+        assertEquals("Song", h.state.family)
+    }
 }

@@ -64,7 +64,7 @@ class PlaceDictTest {
         assertTrue(PlaceLayers.at(-600).any { it.era == "春秋" })
         assertTrue(PlaceLayers.at(750).any { it.era == "唐" })
         assertTrue(PlaceLayers.overlaps(-722..-453).any { it.era == "春秋" })
-        assertTrue(PlaceLayers.at(1950).isEmpty())
+        assertEquals(emptyList<PlaceLayer>(), PlaceLayers.at(1950))
     }
 
     // ---------- 点「晋」：《左传》年代锚定春秋晋国 ----------
@@ -223,9 +223,9 @@ class PlaceDictTest {
 
     @Test
     fun `查无地名返回空列表 空串不崩`() {
-        assertTrue(PlaceDict.find("欧阳锋岛").isEmpty())
-        assertTrue(PlaceDict.find("").isEmpty())
-        assertTrue(PlaceDict.find("  ").isEmpty())
+        assertEquals(emptyList<PlaceEntry>(), PlaceDict.find("欧阳锋岛"))
+        assertEquals(emptyList<PlaceEntry>(), PlaceDict.find(""))
+        assertEquals(emptyList<PlaceEntry>(), PlaceDict.find("  "))
         assertTrue(PlaceDict.find("「绛」").isNotEmpty())
     }
 

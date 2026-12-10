@@ -151,4 +151,29 @@ class InkpitHostTest {
         assertEquals(1f, h.state.reserve, 0.0001f)
         assertFalse(h.state.overflow)
     }
+
+    @Test
+    fun `failed reason names depth field`() {
+        val h = InkpitHost()
+        h.dispatch(InkpitEvent.SetDepth(Float.NaN))
+        assertTrue(h.reason!!.contains("坑深"))
+    }
+
+    @Test
+    fun `failed reason names water field`() {
+        val h = InkpitHost()
+        h.dispatch(InkpitEvent.SetDepth(6f))
+        h.dispatch(InkpitEvent.SetWater(Float.NaN))
+        assertTrue(h.reason!!.contains("水量"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkpitHost()
+        h.dispatch(InkpitEvent.SetDepth(Float.POSITIVE_INFINITY))
+        h.dispatch(InkpitEvent.Reset)
+        assertEquals(InkpitStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkpitMark.PLAIN, h.lastMark)
+    }
 }

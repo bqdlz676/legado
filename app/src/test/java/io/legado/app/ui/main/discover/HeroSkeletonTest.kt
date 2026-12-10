@@ -4,7 +4,6 @@ import io.legado.app.ui.card.HeroKind
 import io.legado.app.ui.card.SourceLicense
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -22,7 +21,7 @@ class HeroSkeletonTest {
     @Test
     fun `offline empty hero source returns empty list without entries`() {
         val items = OfflineEmptyHeroSource.load()
-        assertTrue(items.isEmpty())
+        assertEquals(emptyList<HeroSource>(), items)
     }
 
     @Test
@@ -68,10 +67,10 @@ class HeroSkeletonTest {
         )
 
         val draft = source.toHeroDraft()
-        assertTrue(draft.events.isEmpty())
-        assertTrue(draft.works.isEmpty())
-        assertTrue(draft.concepts.isEmpty())
-        assertTrue(draft.tracks.isEmpty())
+        assertEquals(emptyList<String>(), draft.events)
+        assertEquals(emptyList<String>(), draft.works)
+        assertEquals(emptyList<String>(), draft.concepts)
+        assertEquals(emptyList<String>(), draft.tracks)
         assertNull(draft.license)
         assertEquals("", draft.subtitle)
         assertEquals("", draft.yearStart)

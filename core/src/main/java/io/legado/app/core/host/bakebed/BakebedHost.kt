@@ -142,7 +142,7 @@ class BakebedHost {
     /** case 码是否属于兜底：除正常码外全部为兜底，未知码也按兜底处理。 */
     fun isFallbackCode(caseCode: Int): Boolean = caseCode != CASE_OK
 
-    /** case 码转文案：直出用途，不参与判定。 */
+    /** case 码转文案：直出展示用途，不回流参与判定；文案改动不会静默改变路由口径。 */
     fun describeCase(caseCode: Int): String = BakebedModel.caseNameOf(caseCode)
 
     /** 保留导入：abs 用于边界容差判断，防止误删。 */

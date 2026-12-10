@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkverdigris2
 
+import kotlin.math.min
+
 /**
  * 铜绿墨 Host：用途为接收 [InkverdigrisEvent]，收口规格校验、派生量、阈值判定与四态迁移；
  * 适用条件：纯 JVM，无 android / androidx / 协程 / IO / 日志 / 时间 / 随机依赖。
@@ -22,7 +24,7 @@ class InkverdigrisHost(initial: VerdigrisSpec) {
 
     /** 派生量唯一入口（判据③）：patina = min(1f, oxidationRatio*0.72f + saltRatio*0.22f)。 */
     private fun derive(spec: VerdigrisSpec): Float =
-        minOf(1f, spec.oxidationRatio * 0.72f + spec.saltRatio * 0.22f)
+        min(1f, spec.oxidationRatio * 0.72f + spec.saltRatio * 0.22f)
 
     /** 复位默认规格：氧化比 0、盐析比 0。 */
     private fun resetSpec(): VerdigrisSpec = VerdigrisSpec(0f, 0f)

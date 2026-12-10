@@ -177,4 +177,22 @@ class EmbosspatHostTest {
         define(h, 2, 2, 0, 100, 100, nowMs = 1700000000456L)
         assertEquals(1700000000456L, h.lastEventMs)
     }
+
+    // 对账 · 复位只清排布面孔，事件总数与合身计数保留。
+    @Test
+    fun `reset keeps accumulated fit stats`() {
+        val h = host()
+        define(h, 2, 2, 0, 100, 100)
+        h.dispatch(PatternEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(1, h.stats.fitCount)
+    }
+
+    // 对账 · 单件占满版心时密度回到每单位面积一份。
+    @Test
+    fun `single unit density equals one`() {
+        val h = host()
+        define(h, 1, 1, 0, 100, 100)
+        assertEquals(1, h.state.density)
+    }
 }

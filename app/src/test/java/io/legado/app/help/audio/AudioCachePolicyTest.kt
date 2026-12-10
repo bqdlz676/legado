@@ -104,6 +104,13 @@ class AudioCachePolicyTest {
     }
 
     @Test
+    fun `blank play url is rejected as illegal state`() {
+        assertThrows(IllegalStateException::class.java) {
+            AudioCachePolicy.requireCacheablePlayUrl("   ")
+        }
+    }
+
+    @Test
     fun `range normalization rejects invalid start and clamps end`() {
         assertEquals(2..4, AudioCachePolicy.normalizeRange(2, 9, 5))
         assertEquals(0..0, AudioCachePolicy.normalizeRange(0, 0, 1))

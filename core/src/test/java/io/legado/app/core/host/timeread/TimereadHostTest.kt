@@ -17,10 +17,11 @@ class TimereadHostTest {
     fun `plain chapter minutes divide to seconds`() {
         val h = estimate(listOf(ReadRule(0, 300)))
         val entry = h.state.entries.first()
-        assertEquals(300, entry.seconds)
+        // 300 字 / 120 字每分：2 分钟余 60 字 → 2×60 + 60×60/120 = 150 秒。
+        assertEquals(150, entry.seconds)
         assertEquals(120, entry.speedWordsPerMin)
         assertEquals(ReadStage.Ready, h.stage)
-        assertEquals(300, h.state.totalSeconds)
+        assertEquals(150, h.state.totalSeconds)
     }
 
     @Test
@@ -90,7 +91,8 @@ class TimereadHostTest {
     @Test
     fun `total seconds sums every entry`() {
         val h = estimate(listOf(ReadRule(0, 300), ReadRule(1, 300)))
-        assertEquals(600, h.state.totalSeconds)
+        // 两章各 150 秒，合计 300。
+        assertEquals(300, h.state.totalSeconds)
         assertEquals(2, h.state.entries.size)
     }
 
@@ -123,5 +125,20 @@ class TimereadHostTest {
         assertEquals(5, snap.size)
         assertEquals(1, snap["estimatedCount"])
         assertEquals(0, snap["rejectedCount"])
+    }
+
+    // 主路径：速度恰为下限 1 等号，合法不判失败，产出章节结论。
+    @Test
+    fun `speed equal min accepted lower bound`() {
+        val h = estimate(listOf(ReadRule(0, 60)), speed = MIN_SPEED)
+        assertTrue(h.stage != ReadStage.Failed)
+        assertEquals(1, h.state.entries.size)
+    }
+
+    // 边界：速度恰在稳读上界 249 等号，归稳读档，不归快读。
+    @Test
+    fun `band steady at steady band max equal`() {
+        val h = estimate(listOf(ReadRule(0, 90)), speed = STEADY_BAND_MAX)
+        assertEquals(SpeedBand.STEADY, h.state.entries.first().band)
     }
 }

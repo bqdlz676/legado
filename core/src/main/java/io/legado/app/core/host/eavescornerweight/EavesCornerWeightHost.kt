@@ -1,5 +1,7 @@
 package io.legado.app.core.host.eavescornerweight
 
+import kotlin.math.min
+
 /** 排序结果密封类：Ok 携带方案、TopK 与全量分解；Err 携带错误码。两态均为确定对象。 */
 sealed class WeightResult {
     /** 排序成功：topK 为截断后的榜单，all 为含非法条目的全量分解。 */
@@ -21,7 +23,7 @@ sealed class WeightResult {
 class EavesCornerWeightHost {
 
     /**
-     * 排序主入口。
+     * 排序主入口：先逐条折算并标记合法性，合法条目才参与降序排序；非法条目留在 all 供上层回看原因，不进榜单。
      * @param rawList 原始牌坊条目列表
      * @param scheme 权重方案（均衡 / 雕饰优先）
      * @param topK 期望返回条数；小于等于 0 返回空榜单，大于合法条数返回全部合法条目
@@ -44,7 +46,7 @@ class EavesCornerWeightHost {
         )
 
         // TopK 截断：K 非正返回空；K 过大时截到合法条目数为止。
-        val limit = if (topK <= 0) 0 else minOf(topK, sorted.size)
+        val limit = if (topK <= 0) 0 else min(topK, sorted.size)
         val top = if (limit == 0) emptyList() else sorted.subList(0, limit)
 
         return WeightResult.Ok(scheme = scheme, topK = top, all = all)
@@ -57,9 +59,9 @@ class EavesCornerWeightHost {
     fun breakdown(raw: WeightRaw, scheme: WeightScheme): WeightBreakdown {
         val grade = DecorGrade.fromLevel(raw.gradeLevel)
         // 开间段归一：间数除以九间上限，落到 0..1。
-        val bayScore = raw.bays / 9.0
+        val bayScore = raw.bays / BAY_MAX.toDouble()
         // 雕饰段归一：等级除以五级上限，落到 0..1。
-        val decorScore = grade.level / 5.0
+        val decorScore = grade.level / DecorGrade.REGAL.level.toDouble()
         return composeBreakdown(scheme, bayScore, decorScore)
     }
 
@@ -73,7 +75,7 @@ class EavesCornerWeightHost {
         return balanced to decorFirst
     }
 
-    /** 方案描述文案：方案名加两段权重，供注记层展示当前采用的权重口径。 */
+    /** 方案描述文案：方案名加两段权重；文案收口在此，注记层不按枚举字段现场拼权重串。 */
     fun schemeDescription(scheme: WeightScheme): String =
         "${scheme.label}（开间 ${scheme.bayWeight} / 雕饰 ${scheme.decorWeight}）"
 
@@ -104,7 +106,7 @@ class EavesCornerWeightHost {
                 grade = grade,
                 breakdown = zeroBreakdown,
                 isValid = false,
-                reason = reasonCode!!.name
+                reason = reasonCode?.name ?: ""
             )
         }
 
@@ -125,8 +127,8 @@ class EavesCornerWeightHost {
      */
     private fun resolveReason(raw: WeightRaw): WeightErrorCode? {
         if (raw.id.isBlank()) return WeightErrorCode.INVALID_ID
-        if (raw.bays !in 1..9) return WeightErrorCode.INVALID_BAYS
-        if (raw.gradeLevel !in 1..5) return WeightErrorCode.INVALID_GRADE
+        if (raw.bays !in BAY_MIN..BAY_MAX) return WeightErrorCode.INVALID_BAYS
+        if (raw.gradeLevel !in DecorGrade.PLAIN.level..DecorGrade.REGAL.level) return WeightErrorCode.INVALID_GRADE
         return null
     }
 

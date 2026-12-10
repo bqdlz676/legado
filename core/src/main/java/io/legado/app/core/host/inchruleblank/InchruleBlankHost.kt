@@ -13,7 +13,10 @@ import kotlin.math.abs
  */
 class InchruleBlankHost {
 
-    /** 主入口：解析一条输入并给出确定兜底结果。 */
+    /**
+     * 主入口：解析一条输入并给出确定兜底结果。
+     * 按写死优先级先命中先返回，避免同一输入落入多条兜底分支而口径打架。
+     */
     fun resolve(input: InchruleBlankInput): InchruleBlankOutcome {
         val samples = input.samples
         val sampleCount = samples?.size ?: 0
@@ -140,7 +143,7 @@ class InchruleBlankHost {
             first.validSampleCount == second.validSampleCount
     }
 
-    /** 兜底情形清单：供注记层渲染六类空态卡片。 */
+    /** 兜底情形清单：供注记层渲染六类空态卡片；枚举顺序固定，便于卡片按同一序出列。 */
     fun knownCases(): List<InchruleBlankCase> {
         return InchruleBlankCase.values().toList()
     }

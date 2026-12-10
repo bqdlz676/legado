@@ -34,7 +34,8 @@ class AshpitBlankHostTest {
         assertEquals(BlankKind.EMPTY_BODY, fallback.kind)
         assertEquals(AshpitBlankConst.DEFAULT_DIAMETER_M, fallback.diameterM, 1e-12)
         assertEquals(AshpitBlankConst.DEFAULT_HEIGHT_M, fallback.heightM, 1e-12)
-        assertEquals(AshpitBlankConst.DEFAULT_CHARGE_TONS, fallback.chargeTons, 1e-12)
+        // 装料量程下限 0.0，零装料落在量程内判可用不替换（Host:152-155；Model:105），chargeTons 保留 0.0。
+        assertEquals(0.0, fallback.chargeTons, 1e-12)
     }
 
     @Test
@@ -188,8 +189,9 @@ class AshpitBlankHostTest {
         val host = newHost()
         val fallback = resolve(host, AshpitBlankSpec(0.0, 0.0, 0.0))
         assertEquals(Severity.SEVERE, fallback.severity)
-        assertEquals(3, fallback.repairedCount)
-        assertEquals(3, fallback.repairs.size)
+        // 仅窑径、窑高低于 0.1 被替换；装料零值在量程内不替换，故 repairedCount=2（Host:138-156）。
+        assertEquals(2, fallback.repairedCount)
+        assertEquals(2, fallback.repairs.size)
     }
 
     @Test
@@ -216,5 +218,47 @@ class AshpitBlankHostTest {
         resolve(host, AshpitBlankSpec(2.0, 4.0, 10.0))
         host.dispatch(AshpitBlankEvent.Reset)
         assertEquals(AshpitBlankStats.Empty, host.snapshot())
+    }
+
+    @Test
+    fun `state 生命周期初始空闲兜底后已复位后空闲`() {
+        val host = newHost()
+        assertTrue(host.state() is AshpitBlankState.Idle)
+        resolve(host, AshpitBlankSpec(2.0, 4.0, 10.0))
+        assertTrue(host.state() is AshpitBlankState.Resolved)
+        host.dispatch(AshpitBlankEvent.Reset)
+        assertTrue(host.state() is AshpitBlankState.Idle)
+    }
+
+    @Test
+    fun `严重度按提示告警严重分账`() {
+        val host = newHost()
+        resolve(host, AshpitBlankSpec(2.0, 4.0, 10.0))
+        resolve(host, AshpitBlankSpec(0.0, 0.0, 0.0))
+        resolve(host, AshpitBlankSpec(0.0, 4.0, 10.0))
+        val snap = host.snapshot()
+        assertEquals(1, snap.severeCount)
+        assertEquals(1, snap.warningCount)
+        assertEquals(0, snap.noticeCount)
+    }
+
+    /** 极巨与极微同属提示档，两笔各计一条 notice */
+    @Test
+    fun `oversizedAndUndersizedTallyNotice`() {
+        val host = newHost()
+        resolve(host, AshpitBlankSpec(99.0, 4.0, 10.0))
+        resolve(host, AshpitBlankSpec(0.05, 4.0, 10.0))
+        val snap = host.snapshot()
+        assertEquals(2, snap.noticeCount)
+        assertEquals(0, snap.warningCount)
+        assertEquals(0, snap.severeCount)
+    }
+
+    /** 空窑体仅窑径、窑高两字段被替换，修复字段总数落账为 2 */
+    @Test
+    fun `repairedFieldCountTalliesReplacedFields`() {
+        val host = newHost()
+        resolve(host, AshpitBlankSpec(0.0, 0.0, 0.0))
+        assertEquals(2, host.snapshot().repairedFieldCount)
     }
 }

@@ -41,8 +41,8 @@ class GiltblankHostTest {
         val h = GiltblankHost()
         val r = h.diagnose(BlankInput(thickness = 0, passes = 2, pressure = 500, nowMs = 1000L))
         assertTrue(r is BlankResult.Empty)
-        assertEquals(GiltblankHost.KEY_THICK_ZERO, r.reasonKey)
-        assertEquals(GiltblankHost.SUG_ADD_BOARD, r.suggestionKey)
+        assertEquals(GiltblankHost.KEY_THICK_ZERO, h.reasonOf(r))
+        assertEquals(GiltblankHost.SUG_ADD_BOARD, h.suggestionOf(r))
         assertEquals(1, h.stats().emptyCount)
         assertEquals(1, h.stats().thickZeroCount)
         assertTrue(h.hasAction(r))
@@ -53,8 +53,8 @@ class GiltblankHostTest {
         val h = GiltblankHost()
         val r = h.diagnose(BlankInput(thickness = 24, passes = 0, pressure = 500, nowMs = 1000L))
         assertTrue(r is BlankResult.Empty)
-        assertEquals(GiltblankHost.KEY_PASS_ZERO, r.reasonKey)
-        assertEquals(GiltblankHost.SUG_ADD_PASS, r.suggestionKey)
+        assertEquals(GiltblankHost.KEY_PASS_ZERO, h.reasonOf(r))
+        assertEquals(GiltblankHost.SUG_ADD_PASS, h.suggestionOf(r))
         assertEquals(1, h.stats().emptyCount)
         assertEquals(1, h.stats().passZeroCount)
         assertTrue(h.hasAction(r))
@@ -78,7 +78,7 @@ class GiltblankHostTest {
         val h = GiltblankHost()
         val r = h.diagnose(BlankInput(thickness = 24, passes = 2, pressure = 1200, nowMs = 1000L))
         assertTrue(r is BlankResult.Failed)
-        assertEquals(GiltblankHost.KEY_PRESSURE_ILLEGAL, r.reasonKey)
+        assertEquals(GiltblankHost.KEY_PRESSURE_ILLEGAL, h.reasonOf(r))
         assertEquals(1, h.stats().pressureIllegalCount)
     }
 
@@ -101,8 +101,8 @@ class GiltblankHostTest {
         val h = GiltblankHost()
         val r = h.diagnose(BlankInput(thickness = 240, passes = 2, pressure = 500, nowMs = 1000L))
         assertTrue(r is BlankResult.Degraded)
-        assertEquals(GiltblankHost.KEY_OVERSTOCK, r.reasonKey)
-        assertEquals(GiltblankHost.SUG_REDUCE, r.suggestionKey)
+        assertEquals(GiltblankHost.KEY_OVERSTOCK, h.reasonOf(r))
+        assertEquals(GiltblankHost.SUG_REDUCE, h.suggestionOf(r))
         assertEquals(1, h.stats().degradedCount)
         assertTrue(h.hasAction(r))
     }
@@ -112,7 +112,7 @@ class GiltblankHostTest {
         val h = GiltblankHost()
         val r = h.diagnose(BlankInput(thickness = 24, passes = 20, pressure = 500, nowMs = 1000L))
         assertTrue(r is BlankResult.Degraded)
-        assertEquals(GiltblankHost.KEY_OVERSTOCK, r.reasonKey)
+        assertEquals(GiltblankHost.KEY_OVERSTOCK, h.reasonOf(r))
         assertEquals(1, h.stats().degradedCount)
     }
 
@@ -161,5 +161,50 @@ class GiltblankHostTest {
         val h = GiltblankHost()
         val r = h.diagnose(BlankInput(thickness = 240, passes = 2, pressure = 500, nowMs = 1000L))
         assertTrue(h.hasAction(r))
+    }
+
+    @Test
+    fun `书厚遍数恰在上限边界仍判就绪`() {
+        val h = GiltblankHost()
+        val r = h.diagnose(BlankInput(thickness = 200, passes = 12, pressure = 500, nowMs = 1000L))
+        assertTrue(r is BlankResult.Ready)
+        assertEquals(1, h.stats().readyCount)
+    }
+
+    @Test
+    fun `综合批次就绪空态失败降级分项计数回查`() {
+        val h = GiltblankHost()
+        h.diagnose(BlankInput(thickness = 24, passes = 2, pressure = 500, nowMs = 1L))
+        h.diagnose(BlankInput(thickness = 0, passes = 2, pressure = 500, nowMs = 2L))
+        h.diagnose(BlankInput(thickness = 24, passes = 0, pressure = 500, nowMs = 3L))
+        h.diagnose(BlankInput(thickness = 24, passes = 2, pressure = -1, nowMs = 4L))
+        h.diagnose(BlankInput(thickness = 240, passes = 2, pressure = 500, nowMs = 5L))
+        val s = h.stats()
+        assertEquals(5, s.eventTotal)
+        assertEquals(1, s.readyCount)
+        assertEquals(2, s.emptyCount)
+        assertEquals(1, s.failedCount)
+        assertEquals(1, s.degradedCount)
+        assertEquals(1, s.thickZeroCount)
+        assertEquals(1, s.passZeroCount)
+        assertEquals(1, s.pressureIllegalCount)
+    }
+
+    @Test
+    fun `negative thickness or passes enters failed with dimension illegal code`() {
+        val h = GiltblankHost()
+        val negThickness = h.diagnose(BlankInput(thickness = -1, passes = 2, pressure = 500, nowMs = 1000L))
+        assertTrue(negThickness is BlankResult.Failed)
+        assertEquals(GiltblankHost.CODE_DIMENSION_ILLEGAL, (negThickness as BlankResult.Failed).code)
+        assertEquals(GiltblankHost.KEY_DIMENSION_NEG, negThickness.reasonKey)
+        assertEquals(GiltblankHost.SUG_CHECK_DIMENSION, negThickness.suggestionKey)
+        assertEquals(1, h.stats().failedCount)
+
+        val negPasses = h.diagnose(BlankInput(thickness = 24, passes = -1, pressure = 500, nowMs = 1000L))
+        assertTrue(negPasses is BlankResult.Failed)
+        assertEquals(GiltblankHost.CODE_DIMENSION_ILLEGAL, (negPasses as BlankResult.Failed).code)
+        assertEquals(GiltblankHost.KEY_DIMENSION_NEG, negPasses.reasonKey)
+        assertEquals(GiltblankHost.SUG_CHECK_DIMENSION, negPasses.suggestionKey)
+        assertEquals(2, h.stats().failedCount)
     }
 }

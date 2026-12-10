@@ -10,6 +10,10 @@ class WashHost {
     private val warnThreshold: Int = 700
     private val cap: Int = 1000
 
+    /**
+     * 测算入口：先拦水洗次数与色差为负，未洗且无色差落 Empty，再算累计色差并钳到 0–1000。
+     * 停洗判定优先于接近告警：已停洗的件不再进降级分支；建议次数在停洗或零色差时回 0，避免除零。
+     */
     fun evaluate(washCount: Int, colorDiff: Int, nowMs: Long): WashState {
         if (washCount < 0) {
             return WashState.Failed("washCount<0")

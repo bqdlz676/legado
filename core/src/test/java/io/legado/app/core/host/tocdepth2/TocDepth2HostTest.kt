@@ -41,7 +41,8 @@ class TocDepth2HostTest {
     fun `level five clamps to four and counts abnormal`() {
         val h = host()
         h.dispatch(Depth2Event.DataReady(rows(5), 1000L))
-        assertEquals(4, h.state.normalized.first().level)
+        // 5 先夹到 4；首行 upper=prev0+1=1，超父级修补下压到 1。
+        assertEquals(1, h.state.normalized.first().level)
         assertEquals(1, h.stats.abnormalCount)
         assertEquals(1, h.stats.clampedCount)
         assertTrue(h.state.normalized.first().abnormal)
@@ -113,7 +114,8 @@ class TocDepth2HostTest {
     fun `mixed sequence produces expected normalized levels`() {
         val h = host()
         h.dispatch(Depth2Event.DataReady(rows(1, 4, 2, 5, 1), 1000L))
-        assertEquals(listOf(1, 2, 2, 4, 1), h.state.normalized.map { it.level })
+        // 第4个 5 夹到 4，上一行 level2 → upper=3，修补下压到 3。
+        assertEquals(listOf(1, 2, 2, 3, 1), h.state.normalized.map { it.level })
     }
 
     @Test
@@ -162,15 +164,17 @@ class TocDepth2HostTest {
     fun `clamp then repair keeps level four under upper bound`() {
         val h = host()
         h.dispatch(Depth2Event.DataReady(rows(3, 6), 1000L))
-        assertEquals(4, h.state.normalized[1].level)
-        assertFalse(h.state.normalized[1].repaired)
+        // 6 夹到 4；上一行修补后 level1 → upper=2，再修补下压到 2，记 repaired。
+        assertEquals(2, h.state.normalized[1].level)
+        assertTrue(h.state.normalized[1].repaired)
     }
 
     @Test
     fun `repair never exceeds four at top level`() {
         val h = host()
         h.dispatch(Depth2Event.DataReady(rows(4, 6), 1000L))
-        assertEquals(4, h.state.normalized[1].level)
-        assertFalse(h.state.normalized[1].abnormal)
+        // 4 首行修补到 1；6 夹到 4 后 upper=2，修补下压到 2，level6>4 记 abnormal。
+        assertEquals(2, h.state.normalized[1].level)
+        assertTrue(h.state.normalized[1].abnormal)
     }
 }

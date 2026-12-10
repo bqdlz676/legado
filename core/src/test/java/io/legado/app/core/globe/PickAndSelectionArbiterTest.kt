@@ -20,7 +20,6 @@ import io.legado.app.core.globe.SelectionTransition.PROMOTE_NEW
 import io.legado.app.core.globe.SelectionTransition.RETAIN_SAME
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -267,7 +266,7 @@ class PickAndSelectionArbiterTest {
         val d = PickAndSelectionArbiter.adjudicate(
             input(candidates = rebuilt, current = old, lod = PickLod.LOD3),
         )
-        assertNotNull(d.selection)
+        requireNotNull(d.selection) { "旧选中跨档应保留" }
         assertEquals("old-1", d.selection?.primaryId)
         assertTrue(d.persistedAcrossLod)
         assertEquals(RETAIN_SAME, d.transition)
@@ -290,7 +289,7 @@ class PickAndSelectionArbiterTest {
         val d = PickAndSelectionArbiter.adjudicate(
             input(visible = setOf(TERRITORY), candidates = rebuilt, current = old),
         )
-        assertNotNull(d.selection)
+        requireNotNull(d.selection) { "选中应仍留痕" }
         assertFalse(d.selectionLayerProtected)
     }
 
@@ -300,9 +299,8 @@ class PickAndSelectionArbiterTest {
     fun `城池光柱载荷：虚线圆环 + 半屏 Sheet，柱高 12 单位`() {
         val c = cand("city-1", CITY_POINT, CITY_PILLAR, tier = CAPITAL, atlasIndex = 7)
         val d = PickAndSelectionArbiter.adjudicate(input(candidates = listOf(c)))
-        val p = d.payload
-        assertNotNull(p)
-        assertTrue(p!!.ringDashed)
+        val p = requireNotNull(d.payload) { "城池光柱载荷应非空" }
+        assertTrue(p.ringDashed)
         assertTrue(p.sheetDetail)
         assertFalse(p.bambooCard)
         assertEquals(PickAndSelectionArbiter.PILLAR_CAPITAL_UNITS, p.pillarHeightUnits, 1e-9)
@@ -313,9 +311,8 @@ class PickAndSelectionArbiterTest {
     fun `光针载荷：穿出 4 单位 + 竹简卡片`() {
         val c = cand("place-1", PERSON_ANCHOR, PLACE_NEEDLE, tier = NEEDLE)
         val d = PickAndSelectionArbiter.adjudicate(input(candidates = listOf(c)))
-        val p = d.payload
-        assertNotNull(p)
-        assertEquals(PickAndSelectionArbiter.NEEDLE_LENGTH_UNITS, p!!.needleLengthUnits, 1e-9)
+        val p = requireNotNull(d.payload) { "光针载荷应非空" }
+        assertEquals(PickAndSelectionArbiter.NEEDLE_LENGTH_UNITS, p.needleLengthUnits, 1e-9)
         assertEquals(PickAndSelectionArbiter.NEEDLE_LENGTH_UNITS, p.pillarHeightUnits, 1e-9)
         assertTrue(p.bambooCard)
         assertFalse(p.ringDashed)

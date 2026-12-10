@@ -162,4 +162,51 @@ class MillstoneFormHostTest {
     fun `堆密度常量为正保证除零防护`() {
         assertTrue(FormConstants.FLOUR_DENSITY_G_PER_CM3 > 0.0)
     }
+
+    @Test
+    fun `齿深上下限边界值接受`() {
+        val (min, max) = host.depthBounds()
+        assertEquals(FormError.OK, host.evaluate(FormInput(60.0, min, 24.0)).code)
+        assertEquals(FormError.OK, host.evaluate(FormInput(60.0, max, 24.0)).code)
+    }
+
+    @Test
+    fun `转速上下限边界值接受`() {
+        val (min, max) = host.rpmBounds()
+        assertEquals(FormError.OK, host.evaluate(FormInput(60.0, 2.0, min)).code)
+        assertEquals(FormError.OK, host.evaluate(FormInput(60.0, 2.0, max)).code)
+    }
+
+    @Test
+    fun `bandOf maps diameter to size band`() {
+        assertEquals(FormSizeBand.SMALL, host.bandOf(30.0))
+        assertEquals(FormSizeBand.MEDIUM, host.bandOf(60.0))
+        assertEquals(FormSizeBand.LARGE, host.bandOf(80.0))
+    }
+
+    @Test
+    fun `aggregator success rate and band counts`() {
+        val aggregator = FormStatsAggregator()
+        aggregator.add(host.evaluate(FormInput(30.0, 2.0, 24.0)))
+        aggregator.add(host.evaluate(FormInput(60.0, 2.0, 24.0)))
+        val stats = aggregator.summarize()
+        assertEquals(1.0, stats.successRate, 1e-9)
+        assertEquals(1, stats.bandCounts["小盘"])
+        assertEquals(1, stats.bandCounts["中盘"])
+    }
+
+    @Test
+    fun `validate lists issues for invalid input`() {
+        assertTrue(host.validate(FormInput(0.0, 0.0, 0.0)).isNotEmpty())
+        assertTrue(host.validate(normalInput()).isEmpty())
+    }
+
+    @Test
+    fun `evaluateBatch preserves order and length`() {
+        val inputs = listOf(normalInput(), FormInput(0.0, 2.0, 24.0))
+        val results = host.evaluateBatch(inputs)
+        assertEquals(2, results.size)
+        assertEquals(FormError.OK, results[0].code)
+        assertEquals(FormError.ERR_DIAMETER, results[1].code)
+    }
 }

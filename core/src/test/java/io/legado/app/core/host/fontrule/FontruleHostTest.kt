@@ -131,4 +131,40 @@ class FontruleHostTest {
         assertEquals(180, h.state.sizeX10)
         assertTrue(h.stats.eventTotal >= 2)
     }
+
+    @Test
+    fun `字号边界含等号合法推荐倍数上下夹取`() {
+        val low = host()
+        low.dispatch(FontruleEvent.SetRule(100, 160))
+        assertEquals(FontruleStage.Ready, low.stage)
+        assertEquals(100, low.state.sizeX10)
+
+        val high = host()
+        high.dispatch(FontruleEvent.SetRule(320, 200))
+        assertEquals(FontruleStage.Ready, high.stage)
+        assertEquals(320, high.state.sizeX10)
+
+        assertEquals(120, FontruleSpec.recommendRatio(400))
+        assertEquals(220, FontruleSpec.recommendRatio(-100))
+    }
+
+    @Test
+    fun `综合批次推荐字号倍数越界拒收计数回查`() {
+        val h = host()
+        h.dispatch(FontruleEvent.SetRule(180, 160))
+        h.dispatch(FontruleEvent.Recommend(180))
+        h.dispatch(FontruleEvent.SetRule(400, 160))
+        h.dispatch(FontruleEvent.SetRule(180, 300))
+        h.dispatch(FontruleEvent.Recommend(-20))
+        val s = h.stats
+        assertEquals(5, s.eventTotal)
+        assertEquals(1, s.recommendCount)
+        assertEquals(1, s.sizeOutCount)
+        assertEquals(1, s.ratioOutCount)
+        assertEquals(2, s.invalidCount)
+        assertEquals(2, s.degradedCount)
+        assertEquals(2, s.fallbackCount)
+        assertEquals(1, s.rejectedCount)
+        assertEquals(FontruleStage.Failed, h.stage)
+    }
 }

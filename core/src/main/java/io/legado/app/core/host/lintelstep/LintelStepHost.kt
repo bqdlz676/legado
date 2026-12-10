@@ -41,7 +41,7 @@ class LintelStepHost {
 
         // 逐条校验：先拦 NaN 与负数，避免 min/max 被污染成无穷值或负区间。
         for ((i, r) in requirements.withIndex()) {
-            if (r.isNaN()) return StepState.Failed("requirement_nan", i, nowMs)
+            if (!r.isFinite()) return StepState.Failed("requirement_nan", i, nowMs)
             if (r < 0) return StepState.Failed("requirement_negative", i, nowMs)
         }
 

@@ -1,5 +1,7 @@
 package io.legado.app.core.host.loremerge
 
+import kotlin.math.max
+
 /**
  * 交叉引用合并统计只读快照（供壳层接线观测打点，不参与合并判定）。
  *
@@ -52,7 +54,7 @@ class LoremergeStats(
         emitted = emitted + other.emitted,
         conflicts = conflicts + other.conflicts,
         misses = misses + other.misses,
-        lastMs = maxOf(lastMs, other.lastMs),
+        lastMs = max(lastMs, other.lastMs),
     )
 
     /** 只读快照：字段名稳定，供观测层消费。 */

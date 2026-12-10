@@ -209,7 +209,7 @@ class CandlestickformHost {
         if (!result.valid) {
             return FormVerdict.TOP_HEAVY
         }
-        if (result.stabilityAngleDeg < 20.0) {
+        if (result.stabilityAngleDeg < FormLimit.WEAK_BASE_ANGLE_DEG) {
             return FormVerdict.WEAK_BASE
         }
         if (result.shaftH > FormLimit.EPS && result.cgHeight > result.shaftH * 2.0 / 3.0) {

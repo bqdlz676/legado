@@ -2,7 +2,6 @@ package io.legado.app.ui.autoTask
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -26,7 +25,7 @@ class AutoTaskLastRunLabelTest {
         val label = formatLastRunLabel(timestamp, stubFormat)
 
         assertEquals("stub:$timestamp", label)
-        assertTrue(formatterCalled)
+        assertEquals(true, formatterCalled)
     }
 
     @Test

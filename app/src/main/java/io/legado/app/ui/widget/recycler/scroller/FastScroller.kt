@@ -6,6 +6,8 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.Drawable
+import android.os.Handler
+import android.os.Looper
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
@@ -58,7 +60,13 @@ class FastScroller : LinearLayout {
     private var mHandleImage: Drawable? = null
     private var mTrackImage: Drawable? = null
     private var mFastScrollStateChangeListener: FastScrollStateChangeListener? = null
+    private val handler = Handler(Looper.getMainLooper())
     private val mScrollbarHider = Runnable { this.hideScrollbar() }
+
+    override fun onDetachedFromWindow() {
+        handler.removeCallbacks(mScrollbarHider)
+        super.onDetachedFromWindow()
+    }
 
     private val mScrollListener = object : RecyclerView.OnScrollListener() {
         override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {

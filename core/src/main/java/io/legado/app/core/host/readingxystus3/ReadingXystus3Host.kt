@@ -6,6 +6,7 @@ import io.legado.app.core.host.readingxystus3.Readingxystus3Stage
 import io.legado.app.core.host.readingxystus3.Readingxystus3Stats
 import io.legado.app.core.host.readingxystus3.Xystus3Spec
 import io.legado.app.core.host.readingxystus3.Xystus3State
+import kotlin.math.min
 
 /**
  * 园径柱廊状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，花坛 / 步道钳制、
@@ -128,15 +129,8 @@ class ReadingXystus3Host {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (narrow) {
-            degraded = true
-            stats = stats.copy(narrowCount = stats.narrowCount + 1)
-        }
-        lastMark = when {
-            narrow -> Readingxystus3Mark.NARROW
-            clamped -> Readingxystus3Mark.CLAMPED
-            else -> Readingxystus3Mark.PLAIN
-        }
+        // 狭窄归步道 setter：花坛事件只回读快照标记，不累计狭窄计数、不发狭窄标记。
+        lastMark = if (clamped) Readingxystus3Mark.CLAMPED else Readingxystus3Mark.PLAIN
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
@@ -196,7 +190,7 @@ class ReadingXystus3Host {
         val bedsPart = beds.toFloat() / BEDS_NORM * WEIGHT_BEDS
         val walkPart = walk.toFloat() / WALK_NORM * WEIGHT_WALK
         val raw = bedsPart + walkPart
-        promenade = minOf(PROMENADE_MAX, raw).coerceIn(0f, PROMENADE_MAX)
+        promenade = min(PROMENADE_MAX, raw).coerceIn(0f, PROMENADE_MAX)
         narrow = walk < NARROW_BELOW
     }
 

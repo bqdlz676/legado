@@ -72,7 +72,11 @@ class MapZoomHost {
     /** 焦点是否曾被视口边界钳回；一旦发生，后续常规态按 Degraded 出。 */
     private var degraded: Boolean = false
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /**
+     * 事件入口：每条事件先计入事件总数，再按封闭集合分发。
+     * 为什么档位吸附、焦点钳制与标签显隐收口在本入口：手势归一、就近吸附与惯性跨档只随本入口推进，
+     * 外部不就地改缩放级与焦点坐标，保证同一组手势重复迁移四态结论一致，复位只清视图而累计台账不清零。
+     */
     fun dispatch(event: ZoomEvent): ZoomState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -118,6 +122,10 @@ class MapZoomHost {
                 rejectedCount = stats.rejectedCount + 1,
                 invalidCount = stats.invalidCount + 1,
             )
+            return state
+        }
+        if (!dx.isFinite() || !dy.isFinite()) {
+            fail("拖拽增量非有限值：($dx, $dy)")
             return state
         }
         val rawX = state.focalX + dx

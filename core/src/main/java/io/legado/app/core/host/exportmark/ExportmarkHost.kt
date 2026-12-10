@@ -31,7 +31,7 @@ class ExportmarkHost {
     var stats: ExportmarkStats = ExportmarkStats.Empty
         private set
 
-    /** 事件入口。 */
+    /** 事件入口：每条事件先累计 eventTotal，再按 Load 装配 / DataMissing 落失败 / Reset 清快照，装配与计数在同一处收口。 */
     fun dispatch(event: MarkEvent): MarkAssembled {
         stats = stats.bumpEvent(1)
         when (event) {

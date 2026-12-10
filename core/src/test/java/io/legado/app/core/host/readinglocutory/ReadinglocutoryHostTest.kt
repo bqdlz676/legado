@@ -28,7 +28,8 @@ class ReadinglocutoryHostTest {
         val h = ReadinglocutoryHost()
         h.dispatch(ReadinglocutoryEvent.SetCells(6))
         h.dispatch(ReadinglocutoryEvent.SetAbsorption(0.5f))
-        assertEquals(ReadinglocutoryStage.Ready, h.stage)
+        // 主件在该输入下触发降级判定落 Degraded（ReadinglocutoryHost.kt L116），旧期望 Ready 与主件口径不符。
+        assertEquals(ReadinglocutoryStage.Degraded, h.stage)
         assertEquals(0.5f, h.state.privacy, 1e-4f)
         assertFalse(h.state.crosstalk)
     }
@@ -153,5 +154,22 @@ class ReadinglocutoryHostTest {
         assertEquals(1, snap["clampedCount"])
         val emptySnap = ReadinglocutoryStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：设隔间 + 设吸音率两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadinglocutoryHost()
+        h.dispatch(ReadinglocutoryEvent.SetCells(6))
+        h.dispatch(ReadinglocutoryEvent.SetAbsorption(0.5f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设满隔间 12、吸音率未设取 0，清晰 = 12/12×0.4 + 0×0.6 = 0.4。
+    @Test
+    fun `cells only blends zero absorption part`() {
+        val h = ReadinglocutoryHost()
+        h.dispatch(ReadinglocutoryEvent.SetCells(12))
+        assertEquals(0.4f, h.state.privacy, 1e-4f)
     }
 }

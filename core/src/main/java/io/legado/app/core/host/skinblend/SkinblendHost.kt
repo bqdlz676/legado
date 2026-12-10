@@ -72,9 +72,9 @@ class SkinblendHost {
         if (stage == BlendStage.Failed) {
             return reject("已处于 Failed 态，事件拒入")
         }
-        if (weight.isNaN()) {
+        if (!weight.isFinite()) {
             stage = BlendStage.Failed
-            reason = "权重为 NaN，无法参与混算"
+            reason = "权重为非有限（NaN 或 ±∞），无法参与混算"
             lastMark = BlendMark.REJECTED
             stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
             return publish()

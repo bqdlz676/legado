@@ -23,7 +23,7 @@ class ComponentSystemContractTest {
         val state = ComponentVisualState.DEFAULT
 
         assertEquals(1f, state.contentAlpha, 1e-6f)
-        assertTrue(state.eventsAllowed)
+        assertEquals(true, state.eventsAllowed)
     }
 
     @Test
@@ -31,7 +31,7 @@ class ComponentSystemContractTest {
         val state = ComponentVisualState.HOVERED
 
         assertEquals(1f, state.contentAlpha, 1e-6f)
-        assertTrue(state.eventsAllowed)
+        assertEquals(true, state.eventsAllowed)
     }
 
     @Test
@@ -39,7 +39,7 @@ class ComponentSystemContractTest {
         val state = ComponentVisualState.PRESSED
 
         assertEquals(ComponentVisualState.PRESSED, state)
-        assertTrue(state.eventsAllowed)
+        assertEquals(true, state.eventsAllowed)
     }
 
     @Test
@@ -47,7 +47,7 @@ class ComponentSystemContractTest {
         val state = ComponentVisualState.SELECTED
 
         assertEquals(1f, state.contentAlpha, 1e-6f)
-        assertTrue(state.eventsAllowed)
+        assertEquals(true, state.eventsAllowed)
     }
 
     @Test
@@ -71,11 +71,11 @@ class ComponentSystemContractTest {
     fun `正常 空 离线三档各自透明度与事件许可独立登记`() {
         // 正常档：完整不透明，允许事件
         assertEquals(1f, ComponentVisualState.DEFAULT.contentAlpha, 1e-6f)
-        assertTrue(ComponentVisualState.DEFAULT.eventsAllowed)
+        assertEquals(true, ComponentVisualState.DEFAULT.eventsAllowed)
 
         // 空数据档：独立档位，不并入禁用；不压淡，仍可点（旧模型 empty 口径）
         assertEquals(1f, ComponentVisualState.EMPTY.contentAlpha, 1e-6f)
-        assertTrue(ComponentVisualState.EMPTY.eventsAllowed)
+        assertEquals(true, ComponentVisualState.EMPTY.eventsAllowed)
 
         // 离线档：独立档位，不并入禁用；不压淡，但禁点（旧模型 offline 口径）
         assertEquals(1f, ComponentVisualState.OFFLINE.contentAlpha, 1e-6f)
@@ -96,7 +96,7 @@ class ComponentSystemContractTest {
 
     @Test
     fun `pressed state allows events`() {
-        assertTrue(ComponentVisualState.PRESSED.eventsAllowed)
+        assertEquals(true, ComponentVisualState.PRESSED.eventsAllowed)
     }
 
     @Test

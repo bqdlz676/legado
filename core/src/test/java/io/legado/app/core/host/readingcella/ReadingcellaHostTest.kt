@@ -182,4 +182,25 @@ class ReadingcellaHostTest {
         val emptySnap = ReadingcellaStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingcellaHost()
+        h.dispatch(ReadingcellaEvent.SetWall(1000))
+        h.dispatch(ReadingcellaEvent.SetNiches(3))
+        h.dispatch(ReadingcellaEvent.SetNiches(3))
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `echoing clears when niches drop`() {
+        val h = ReadingcellaHost()
+        h.dispatch(ReadingcellaEvent.SetWall(1000))
+        h.dispatch(ReadingcellaEvent.SetNiches(5))
+        assertTrue(h.state.echoing)
+        h.dispatch(ReadingcellaEvent.SetNiches(4))
+        assertFalse(h.state.echoing)
+        assertEquals(1, h.stats.echoingCount)
+        assertEquals(ReadingcellaStage.Degraded, h.stage)
+    }
 }

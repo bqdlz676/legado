@@ -46,7 +46,7 @@ class ReadingHeatmapBinnerTest {
     @Test
     fun emptyEntriesReturnsNoData() {
         val outcome = bin(emptyList(), "2026-03-02", "2026-03-08")
-        assertTrue(outcome is HeatmapOutcome.NoData)
+        assertEquals(true, outcome is HeatmapOutcome.NoData)
     }
 
     @Test
@@ -121,7 +121,7 @@ class ReadingHeatmapBinnerTest {
         val binned = asBinned(bin(listOf(entry("2026-03-03", 900)), "2026-03-02", "2026-03-08"))
         assertEquals(7, binned.cells.size)
         val missing = binned.cellOn("2026-03-08")
-        assertTrue(missing.backfilled)
+        assertEquals(true, missing.backfilled)
         assertEquals(0L, missing.seconds)
         assertEquals(HeatColor.SILK.label, missing.color)
         assertEquals(6, binned.emptyDays.size)
@@ -131,7 +131,7 @@ class ReadingHeatmapBinnerTest {
     fun negativeDurationTracedAndZeroed() {
         val binned = asBinned(bin(listOf(entry("2026-03-02", -5)), "2026-03-02", "2026-03-02"))
         val cell = binned.cells.first()
-        assertFalse(cell.backfilled)
+        assertEquals(false, cell.backfilled)
         assertEquals(0L, cell.seconds)
         assertEquals(HeatColor.PAPER.label, cell.color)
         assertEquals(1, binned.dirtyTraces.size)
@@ -198,7 +198,7 @@ class ReadingHeatmapBinnerTest {
     @Test
     fun malformedEntryDateTracedAndSkipped() {
         val binned = asBinned(bin(listOf(entry("2026/03/02", 600)), "2026-03-02", "2026-03-02"))
-        assertTrue(binned.cells.first().backfilled)
+        assertEquals(true, binned.cells.first().backfilled)
         assertEquals(1, binned.dirtyTraces.size)
         assertEquals(ReadingHeatmapBinner.REASON_BAD_DATE, binned.dirtyTraces.first().reason)
     }

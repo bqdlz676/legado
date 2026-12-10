@@ -145,11 +145,6 @@ class ReadingcubiculumHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingcubiculumMark.CLAMPED
             }
-            stuffy -> {
-                degraded = true
-                stats = stats.copy(stuffyCount = stats.stuffyCount + 1)
-                lastMark = ReadingcubiculumMark.STUFFY
-            }
             else -> lastMark = ReadingcubiculumMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

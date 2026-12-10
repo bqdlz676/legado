@@ -72,7 +72,7 @@ class BranchCompareAssemblyTest {
         )
         val byId = diff.corps.associateBy { it.corpsId }
         assertEquals(setOf(DiffField.EXPOSED), byId.getValue("army-1").fields)
-        assertTrue(diff.hasAnyDiff)
+        assertEquals(true, diff.hasAnyDiff)
     }
 
     @Test
@@ -81,7 +81,7 @@ class BranchCompareAssemblyTest {
             snap(3, listOf(view(exposed = true))),
             snap(3, listOf(view(exposed = true))),
         )
-        assertTrue(diff.corps.first().fields.isEmpty())
+        assertEquals(emptySet<DiffField>(), diff.corps.first().fields)
         assertFalse(diff.hasAnyDiff)
     }
 
@@ -93,9 +93,9 @@ class BranchCompareAssemblyTest {
             snap(3, listOf(view())),
         )
         assertEquals(listOf(onlyLeft), diff.eventOnlyLeft)
-        assertTrue(diff.eventOnlyRight.isEmpty())
+        assertEquals(emptyList<EventEntry>(), diff.eventOnlyRight)
         assertEquals(listOf(onlyLeft), diff.eventsLeft)
-        assertTrue(diff.eventsRight.isEmpty())
+        assertEquals(emptyList<EventEntry>(), diff.eventsRight)
     }
 
     @Test
@@ -104,13 +104,13 @@ class BranchCompareAssemblyTest {
             snap(3, listOf(view()), status = BattleStatus.ONGOING),
             snap(3, listOf(view()), status = BattleStatus.VICTORY),
         )
-        assertTrue(statusDiff.resultDiff)
+        assertEquals(true, statusDiff.resultDiff)
 
         val winnerDiff = SnapshotDiff.diff(
             snap(3, listOf(view()), winner = "A"),
             snap(3, listOf(view()), winner = "B"),
         )
-        assertTrue(winnerDiff.resultDiff)
+        assertEquals(true, winnerDiff.resultDiff)
 
         val same = SnapshotDiff.diff(
             snap(3, listOf(view()), status = BattleStatus.DRAW, winner = null),
@@ -139,7 +139,7 @@ class BranchCompareAssemblyTest {
     fun `turn identical requires no corps diff no one-sided event and same result`() {
         val same = snap(3, listOf(view()), events = listOf(event("同一事件")))
         val identical = SnapshotDiff.diff(same, same.copy())
-        assertTrue(identical.turnIdentical)
+        assertEquals(true, identical.turnIdentical)
 
         val withEvent = SnapshotDiff.diff(
             snap(3, listOf(view()), events = listOf(event("单侧事件"))),
@@ -188,7 +188,7 @@ class BranchCompareAssemblyTest {
         val session = BranchCompareAssembly.prepare(line, line.map { it.copy() }, listOf("告警甲"), null)
         assertTrue(session is CompareSession.Ready)
         val ready = session as CompareSession.Ready
-        assertTrue(ready.identical)
+        assertEquals(true, ready.identical)
         assertEquals(line.size, ready.left.size)
         assertEquals(listOf("告警甲"), ready.warningsLeft)
         assertNull(ready.warningsRight)
@@ -229,7 +229,7 @@ class BranchCompareAssemblyTest {
     @Test
     fun `compare disabled until at least one branch archived`() {
         val entry = CompareEntry.decide(archivedCount = 0, currentAlive = true)
-        assertTrue(entry.canSave)
+        assertEquals(true, entry.canSave)
         assertFalse(entry.canCompare)
         assertEquals("先存档一条分支再对照", entry.compareDisabledReason)
     }
@@ -237,8 +237,8 @@ class BranchCompareAssemblyTest {
     @Test
     fun `both actions enabled with alive battlefield and one archive`() {
         val entry = CompareEntry.decide(archivedCount = 1, currentAlive = true)
-        assertTrue(entry.canSave)
-        assertTrue(entry.canCompare)
+        assertEquals(true, entry.canSave)
+        assertEquals(true, entry.canCompare)
         assertNull(entry.compareDisabledReason)
     }
 }

@@ -45,9 +45,8 @@ class FishstepHost {
     var stats: FishstepStats = FishstepStats.Empty
         private set
 
-    private var configured: Boolean = false
-
-    /** 事件入口。 */
+    /** 事件入口：每条事件先累计 eventTotal，再按 Sway 估算或 Reset 复位；
+     *  计数与分流在同一处收口，避免漏计事件或把复位误当成一次摆尾结论。 */
     fun dispatch(event: StepEvent): StepResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -86,7 +85,6 @@ class FishstepHost {
                 outOfFrame = false,
                 advisedAngle = advisedAngle,
             )
-            configured = true
             stage = StepStage.Empty
             return state
         }
@@ -113,7 +111,6 @@ class FishstepHost {
                 outOfFrame = true,
                 advisedAngle = advisedAngle,
             )
-            configured = true
             stage = StepStage.Degraded
             return state
         }
@@ -134,7 +131,6 @@ class FishstepHost {
             outOfFrame = false,
             advisedAngle = advisedAngle,
         )
-        configured = true
         stage = StepStage.Ready
         return state
     }
@@ -153,7 +149,6 @@ class FishstepHost {
             outOfFrame = false,
             advisedAngle = 0,
         )
-        configured = false
         stage = StepStage.Empty
         reasonCode = 0
         lastMark = StepMark.READY

@@ -171,4 +171,23 @@ class ReadingGoalHostTest {
         assertEquals(0, ReadingGoalStats.Empty.snapshot()["achieved"])
         assertTrue(stats.snapshot().containsKey("monthDone"))
     }
+
+    // 主路径：设目标 + 加分钟 + 读完三条事件，events=3。
+    @Test
+    fun `event total accumulates across events`() {
+        val host = hostWithTarget()
+        host.accept(ReadingGoalEvent.AddMinutes(20))
+        host.accept(ReadingGoalEvent.BookFinished)
+        assertEquals(3, host.stats().events)
+    }
+
+    // 边界：未设目标时 BookFinished 被驳回，本月读完数保持 0。
+    @Test
+    fun `book finished before target rejected`() {
+        val host = ReadingGoalHost()
+        val result = host.accept(ReadingGoalEvent.BookFinished)
+        assertEquals(ReadingGoalMark.REJECTED, result.mark)
+        assertEquals(0, host.state().monthFinished)
+        assertEquals(1, host.stats().rejected)
+    }
 }

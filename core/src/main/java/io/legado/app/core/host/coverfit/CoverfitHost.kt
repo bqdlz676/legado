@@ -1,5 +1,7 @@
 package io.legado.app.core.host.coverfit
 
+import kotlin.math.min
+
 /**
  * 书封裁切状态机迁移器（纯 JVM，纯整数算法；事件进结论出）。
  *
@@ -82,15 +84,15 @@ class CoverfitHost {
 
     /** COVER：裁出与目标框同宽高比的最大居中矩形。 */
     private fun cropCover(query: CropQuery): CropResult {
-        val wide = query.srcW * query.boxH > query.srcH * query.boxW
+        val wide = query.srcW.toLong() * query.boxH > query.srcH.toLong() * query.boxW
         val cropW: Int
         val cropH: Int
         if (wide) {
             cropH = query.srcH
-            cropW = query.srcH * query.boxW / query.boxH
+            cropW = (query.srcH.toLong() * query.boxW / query.boxH).toInt()
         } else {
             cropW = query.srcW
-            cropH = query.srcW * query.boxH / query.boxW
+            cropH = (query.srcW.toLong() * query.boxH / query.boxW).toInt()
         }
         val clampedW = cropW.coerceIn(MIN_SIDE, query.srcW)
         val clampedH = cropH.coerceIn(MIN_SIDE, query.srcH)
@@ -105,7 +107,7 @@ class CoverfitHost {
     private fun fitContain(query: CropQuery): CropResult {
         val scaleW = query.boxW * PER_MILLE / query.srcW
         val scaleH = query.boxH * PER_MILLE / query.srcH
-        val scale = minOf(scaleW, scaleH)
+        val scale = min(scaleW, scaleH)
         val rect = CropRect(x = 0, y = 0, w = query.srcW, h = query.srcH)
         return CropResult(rect = rect, scalePerMille = scale, upscaled = scale > PER_MILLE)
     }

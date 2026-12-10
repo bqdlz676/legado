@@ -1,5 +1,6 @@
 package io.legado.app.ui.main.discover
 
+import io.legado.app.ui.card.BattleCardData
 import io.legado.app.ui.card.ClassicBook
 import io.legado.app.ui.card.HeroKind
 import org.junit.Assert.assertEquals
@@ -106,15 +107,15 @@ class DiscoverModelsTest {
     @Test
     fun `empty list yields empty outcome with zero dropped`() {
         val outcome = emptyList<BattleSource>().toBattleCards()
-        assertTrue(outcome.items.isEmpty())
+        assertEquals(emptyList<BattleCardData>(), outcome.items)
         assertEquals(0, outcome.dropped)
-        assertTrue(outcome.isEmpty)
+        assertEquals(true, outcome.isEmpty)
     }
 
     @Test
     fun `single blank title entry is dropped and counted`() {
         val outcome = listOf(BattleSource(title = "   ")).toBattleCards()
-        assertTrue(outcome.items.isEmpty())
+        assertEquals(emptyList<BattleCardData>(), outcome.items)
         assertEquals(1, outcome.dropped)
     }
 
@@ -140,7 +141,7 @@ class DiscoverModelsTest {
             ClassicSource(title = "   "),
         )
         val outcome = sources.toClassicBooks()
-        assertTrue(outcome.items.isEmpty())
+        assertEquals(emptyList<ClassicBook>(), outcome.items)
         assertEquals(3, outcome.dropped)
     }
 

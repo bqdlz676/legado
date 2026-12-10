@@ -175,4 +175,29 @@ class InknaplesyellowHostTest {
         val emptySnap = InknaplesyellowStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names purity field`() {
+        val h = InknaplesyellowHost()
+        h.dispatch(InknaplesyellowEvent.SetPurity(Float.NaN))
+        assertTrue(h.reason!!.contains("纯度"))
+    }
+
+    @Test
+    fun `failed reason names tin field`() {
+        val h = InknaplesyellowHost()
+        h.dispatch(InknaplesyellowEvent.SetPurity(0.5f))
+        h.dispatch(InknaplesyellowEvent.SetTin(Float.NaN))
+        assertTrue(h.reason!!.contains("含锡"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InknaplesyellowHost()
+        h.dispatch(InknaplesyellowEvent.SetPurity(Float.POSITIVE_INFINITY))
+        h.dispatch(InknaplesyellowEvent.Reset)
+        assertEquals(InknaplesyellowStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InknaplesyellowMark.PLAIN, h.lastMark)
+    }
 }

@@ -129,4 +129,25 @@ class RibbonblankHostTest {
         val emptySnap = RibbonblankStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0L })
     }
+
+    @Test
+    fun `positive lower bound accepts ready at count one page height one`() {
+        val h = RibbonblankHost()
+        h.dispatch(RibbonblankEvent.Assess(bookmarkCount = 1, valid = true, pageH = 1, nowMs = 1000L))
+        assertEquals(RibbonblankStage.Ready, h.stage)
+        assertEquals(BlankKind.None, h.state.kind)
+        assertEquals(0, h.state.reasonCode)
+        assertEquals(0, h.stats.invalidCount)
+        assertEquals(1, h.stats.successCount)
+    }
+
+    @Test
+    fun `reset after failed clears reason and returns to empty`() {
+        val h = RibbonblankHost()
+        h.dispatch(RibbonblankEvent.Assess(bookmarkCount = -1, valid = true, pageH = 800, nowMs = 1000L))
+        assertEquals(RibbonblankStage.Failed, h.stage)
+        h.dispatch(RibbonblankEvent.Reset)
+        assertEquals(RibbonblankStage.Empty, h.stage)
+        assertEquals("", h.reason)
+    }
 }

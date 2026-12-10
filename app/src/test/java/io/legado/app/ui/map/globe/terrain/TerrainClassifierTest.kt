@@ -16,7 +16,7 @@ class TerrainClassifierTest {
     @Test
     fun `海拔小于等于 0 判为水域`() {
         val sample = classifier.classify(-100.0, CoverType.FOREST.hex, 30.0, 120.0)
-        assertTrue(sample.isWater)
+        assertEquals(true, sample.isWater)
         assertEquals(CoverType.WATER, sample.cover)
         assertEquals(0.0, sample.displacementUnits.toDouble(), 1e-6)
     }
@@ -24,7 +24,7 @@ class TerrainClassifierTest {
     @Test
     fun `海拔超过 3500 米强制积雪不读覆盖图`() {
         val sample = classifier.classify(4000.0, CoverType.FOREST.hex, 30.0, 120.0)
-        assertTrue(sample.isSnow)
+        assertEquals(true, sample.isSnow)
         assertEquals(CoverType.SNOW, sample.cover)
         assertFalse(sample.isWater)
     }
@@ -32,7 +32,7 @@ class TerrainClassifierTest {
     @Test
     fun `极圈且覆盖为冰判为极地冰盖`() {
         val sample = classifier.classify(500.0, CoverType.ICE.hex, 70.0, 40.0)
-        assertTrue(sample.isIce)
+        assertEquals(true, sample.isIce)
         assertEquals(GlobeConfig.ICE_SPECULAR.toDouble(), sample.specular.toDouble(), 1e-6)
     }
 

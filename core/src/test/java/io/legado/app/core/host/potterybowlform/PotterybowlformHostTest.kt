@@ -1,6 +1,7 @@
 package io.legado.app.core.host.potterybowlform
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -162,5 +163,37 @@ class PotterybowlformHostTest {
         val stats = host.stats()
         assertEquals(1, stats.readyCount)
         assertEquals(1, stats.invalidCount)
+    }
+
+    @Test
+    fun `spec predicates ratios label`() {
+        val s = validSpec
+        assertTrue(s.allPositive())
+        assertTrue(s.rimInRange())
+        assertTrue(s.footInRange())
+        assertTrue(s.heightInRange())
+        assertEquals(60.0, s.diameterSpreadMm(), 1e-9)
+        assertEquals(70.0 / 120.0, s.heightToRimRatio(), 1e-9)
+        assertEquals("盆", s.sizeLabel())
+        assertEquals("碗", PotterybowlformSpec(90.0, 50.0, 60.0).sizeLabel())
+        assertEquals("盏", PotterybowlformSpec(50.0, 30.0, 40.0).sizeLabel())
+        assertFalse(PotterybowlformSpec(0.0, 0.0, 0.0).allPositive())
+    }
+
+    @Test
+    fun `metrics ratios summary batch`() {
+        val host = PotterybowlformHost()
+        val ready = host.measure(validSpec) as PotterybowlformState.Ready
+        val m = ready.metrics
+        assertEquals(1.8 * 1.18, m.clayPerMl, 1e-9)
+        assertEquals(2.0, m.flareRatio, 1e-9)
+        assertEquals(m.cavityVolumeMl / 70.0, m.volumePerHeightMm, 1e-9)
+        assertTrue(host.summarize(ready).contains("毫升"))
+
+        val batch = host.measureAll(listOf(validSpec, PotterybowlformSpec(0.0, 0.0, 0.0)))
+        assertEquals(2, batch.size)
+        assertEquals(2, host.summarizeAll(batch).size)
+        // why：measureAll 逐条经 measure 刷新 currentState（PotterybowlformHost.kt L29-33、L54-55），第二条零规格落 Invalid，末态随最后一条为 Invalid；旧值为旧主件行为。
+        assertTrue(host.state() is PotterybowlformState.Invalid)
     }
 }

@@ -2,7 +2,6 @@ package io.legado.app.core.globe
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -38,25 +37,20 @@ class CameraFocusContractTest {
     )
 
     private fun focused(result: FocusPlanResult): FocusPlanResult.Focused {
-        val r = result as? FocusPlanResult.Focused
-        assertNotNull("应 Focused，实得 $result", r)
-        return r!!
+        val r = requireNotNull(result as? FocusPlanResult.Focused) { "应 Focused，实得 $result" }
+        return r
     }
 
     /** 取路径：纵深比超远时生产件先跳（Jumped），两种分支都携带同一条推近路径。 */
     private fun pathOf(result: FocusPlanResult): FocusPath = when (result) {
         is FocusPlanResult.Focused -> result.path
         is FocusPlanResult.Jumped -> result.path
-        else -> {
-            assertNotNull("应 Focused/Jumped，实得 $result", null)
-            error("不可能到达")
-        }
+        else -> error("应 Focused/Jumped，实得 $result")
     }
 
     private fun insufficient(result: FocusPlanResult): FocusInsufficientReason {
-        val r = result as? FocusPlanResult.InsufficientData
-        assertNotNull("应 InsufficientData，实得 $result", r)
-        return r!!.reason
+        val r = requireNotNull(result as? FocusPlanResult.InsufficientData) { "应 InsufficientData，实得 $result" }
+        return r.reason
     }
 
     // ─────────────────────────── 主路径 ───────────────────────────
@@ -160,9 +154,8 @@ class CameraFocusContractTest {
             target(lat = 10.0, lng = 8.0, span = 0.5),
             request(minSpan = 2.0),
         )
-        val clamped = result as? FocusPlanResult.Clamped
-        assertNotNull("应 Clamped，实得 $result", clamped)
-        assertEquals(2.0, clamped!!.minSpanDeg, 1e-9)
+        val clamped = requireNotNull(result as? FocusPlanResult.Clamped) { "应 Clamped，实得 $result" }
+        assertEquals(2.0, clamped.minSpanDeg, 1e-9)
         assertEquals(2.0, clamped.path.endSpanDeg, 1e-9)
         assertEquals(ClampReason.TARGET_BELOW_MIN_SPAN, clamped.reason)
     }
@@ -175,9 +168,8 @@ class CameraFocusContractTest {
             target(lat = 0.0, lng = 170.0, span = 5.0),
             request(),
         )
-        val jumped = result as? FocusPlanResult.Jumped
-        assertNotNull("应 Jumped，实得 $result", jumped)
-        assertEquals(JumpReason.FAR_TARGET_JUMP_FIRST, jumped!!.reason)
+        val jumped = requireNotNull(result as? FocusPlanResult.Jumped) { "应 Jumped，实得 $result" }
+        assertEquals(JumpReason.FAR_TARGET_JUMP_FIRST, jumped.reason)
 
         val kinds = jumped.path.stages.map { it.kind }
         assertEquals(FocusStageKind.JUMP, kinds.first())

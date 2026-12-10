@@ -147,4 +147,33 @@ class FanbladestepHostTest {
         assertEquals(1, stats.fallCount)
         assertEquals(1, stats.cleanCount)
     }
+
+    @Test
+    fun `边界表窗口要点与切换次数均值速率`() {
+        val host = FanbladestepHost()
+        assertEquals(listOf(1.5, 3.0, 4.5, 6.0), host.boundaries())
+        assertEquals(4, host.boundaryNotes().size)
+        assertTrue(host.guideOf(StepStage.LOAD).contains("谷斗"))
+        assertEquals(5, host.windows().size)
+        assertEquals("装谷", host.windows().first().label)
+        // stageCount = 五阶段槽位总数（StepStage.values().size=5），非本次落阶数
+        assertEquals(5, host.stats().stageCount)
+
+        host.classify(spec(0.8))
+        host.classify(spec(3.6))
+        host.classify(spec(7.0))
+        val stats = host.stats()
+        assertEquals(2, stats.transitionCount)
+        assertEquals(4.56, stats.throughputTotal, 1e-9)
+        assertEquals(1.52, stats.averageThroughput, 1e-9)
+        assertEquals(4, stats.boundaryCount)
+    }
+
+    @Test
+    fun `上限风速仍合法且速率折算`() {
+        val host = FanbladestepHost()
+        val result = host.classify(spec(100.0))
+        assertTrue(result.valid)
+        assertEquals(40.0, result.throughputKgS, 1e-9)
+    }
 }

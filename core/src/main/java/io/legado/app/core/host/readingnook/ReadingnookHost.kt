@@ -123,18 +123,14 @@ class ReadingnookHost {
         rawFurniture = furnitureDp
 
         recomputeComfort()
-        tight = comfort < TIGHT_THRESHOLD
+        tight = settleTight()
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingnookMark.CLAMPED
             }
-            tight -> {
-                degraded = true
-                stats = stats.copy(tightCount = stats.tightCount + 1)
-                lastMark = ReadingnookMark.TIGHT
-            }
+            tight -> lastMark = ReadingnookMark.TIGHT
             else -> lastMark = ReadingnookMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -168,18 +164,14 @@ class ReadingnookHost {
         rawFurniture = w
 
         recomputeComfort()
-        tight = comfort < TIGHT_THRESHOLD
+        tight = settleTight()
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingnookMark.CLAMPED
             }
-            tight -> {
-                degraded = true
-                stats = stats.copy(tightCount = stats.tightCount + 1)
-                lastMark = ReadingnookMark.TIGHT
-            }
+            tight -> lastMark = ReadingnookMark.TIGHT
             else -> lastMark = ReadingnookMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -206,6 +198,16 @@ class ReadingnookHost {
     private fun recomputeComfort() {
         val rawComfort = (nookWidthDp - furnitureDp) / nookWidthDp
         comfort = rawComfort.coerceIn(0f, COMFORT_MAX)
+    }
+
+    /** 偏挤为角宽/家具宽合取状态，边沿触发：仅 false→true 跃迁计一次，两入口共用；同一条记录多次合法提交最多 +1。 */
+    private fun settleTight(): Boolean {
+        val next = comfort < TIGHT_THRESHOLD
+        if (next && !state.tight) {
+            degraded = true
+            stats = stats.copy(tightCount = stats.tightCount + 1)
+        }
+        return next
     }
 
     private fun refreshStage() {

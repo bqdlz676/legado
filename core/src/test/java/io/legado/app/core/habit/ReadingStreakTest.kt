@@ -111,6 +111,17 @@ class ReadingStreakTest {
         assertEquals(30, result.weeks[0].minutes)
     }
 
+    /** 边界 4：不足 1 分钟的片段按整分钟向下取整记 0，不产生周记录。 */
+    @Test
+    fun `sub minute interval counts as zero minutes`() {
+        // 红点：不足一分钟按零头计时或四舍五入，空周记录被误计入当周。
+        val start = at(2024, 12, 30, 10, 0, shanghai)
+        val intervals = listOf(Interval(start, start + 40_000L))
+        val result = ReadingStreak.compute(intervals, shanghai, at(2024, 12, 30, 12, 0, shanghai))
+        assertEquals(0, result.weeks.size)
+        assertEquals(0, result.droppedIntervals)
+    }
+
     /** 边界 3：零数据——周表空，连续与丢弃全为 0。 */
     @Test
     fun `零数据返回全零结果`() {

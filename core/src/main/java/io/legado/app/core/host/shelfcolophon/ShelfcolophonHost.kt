@@ -137,17 +137,13 @@ class ShelfcolophonHost {
         rawDensity = density
 
         recomputeLegibility()
+        // 拥挤由签宽/墨密双字段折算 legibility 决定：签宽事件不累计拥挤计数，避免同态双计；计数只在墨密 setter 收口。
         crowded = legibility < CROWD_MIN
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfcolophonMark.CLAMPED
-            }
-            crowded -> {
-                degraded = true
-                stats = stats.copy(crowdedCount = stats.crowdedCount + 1)
-                lastMark = ShelfcolophonMark.CROWDED
             }
             else -> lastMark = ShelfcolophonMark.PLAIN
         }

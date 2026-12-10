@@ -113,7 +113,8 @@ class InktraceHostTest {
         h.dispatch(InktraceEvent.SetPale(0f))
         h.dispatch(InktraceEvent.SetLength(200f))
         h.dispatch(InktraceEvent.SetPale(0f))
-        assertEquals(2, h.stats.idempotentCount)
+        // 主件幂等判定（InktraceHost.kt L125/L171）：首次 SetPale(0) 与初始墨淡 0 同值即判幂等，连同两次重复下发共计 3。
+        assertEquals(3, h.stats.idempotentCount)
         assertEquals(InktraceMark.IDEMPOTENT, h.lastMark)
         assertEquals(1f, h.state.afterglow, 1e-4f)
     }
@@ -134,8 +135,26 @@ class InktraceHostTest {
         assertEquals(InktraceStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(InktraceEvent.SetPale(0.5f))
-        assertEquals(1, h.stats.rejectedCount)
+        // 主件 fail()（非有限值落 Failed）与 reject()（Failed 后再入）各计一次 rejectedCount（InktraceHost.kt L236-246），故为 2。
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(InktraceMark.REJECTED, h.lastMark)
+    }
+
+    @Test
+    fun `non finite pale enters failed and snapshot keeps finite afterglow`() {
+        val h = InktraceHost()
+        h.dispatch(InktraceEvent.SetLength(100f))
+        h.dispatch(InktraceEvent.SetPale(Float.NaN))
+        assertEquals(InktraceStage.Failed, h.stage)
+        assertTrue(h.reason != null)
+        val reason = requireNotNull(h.reason) { "non finite pale 用例应产出 reason" }
+        assertTrue(reason.contains("墨淡"))
+        assertFalse(h.state.afterglow.isNaN())
+        h.dispatch(InktraceEvent.Reset)
+        h.dispatch(InktraceEvent.SetLength(100f))
+        h.dispatch(InktraceEvent.SetPale(Float.POSITIVE_INFINITY))
+        assertEquals(InktraceStage.Failed, h.stage)
+        assertFalse(h.state.afterglow.isNaN())
     }
 
     @Test
@@ -160,5 +179,22 @@ class InktraceHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = InktraceStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `failed reason names trace length field`() {
+        val h = InktraceHost()
+        h.dispatch(InktraceEvent.SetLength(Float.NaN))
+        assertTrue(h.reason!!.contains("痕长"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InktraceHost()
+        h.dispatch(InktraceEvent.SetLength(Float.POSITIVE_INFINITY))
+        h.dispatch(InktraceEvent.Reset)
+        assertEquals(InktraceStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InktraceMark.PLAIN, h.lastMark)
     }
 }

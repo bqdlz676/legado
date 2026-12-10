@@ -6,6 +6,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 换源查询分组匹配的成员契约守卫（DAO 源码静态闸门）。
+ *
+ * 守的边界：分组条件用递归 CTE 拆成员、归一空白与全角分隔符后完整相等匹配，禁用 like 模糊串；
+ * 非空分组条件与裁剪字符集显式列出；成员过滤片段在搜索书查询出现两处、启用分片查询一处。
+ */
 class SearchBookDaoGroupContractTest {
 
     private val searchBookDaoSource by lazy {

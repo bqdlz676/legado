@@ -370,7 +370,7 @@ class EpubFile(var book: Book) : AutoCloseable {
                                 title = elements[0].text()
                             }
                         } catch (e: IOException) {
-                            e.printStackTrace()
+                            e.printOnDebug()
                         }
                     }
                     val chapter = BookChapter()

@@ -65,7 +65,7 @@ enum class FrostGlassMark {
     /** 常规接受并改了状态。 */
     PLAIN,
 
-    /** 空态 / Failed 下被挡回的动作。 */
+    /** Failed 下被挡回的动作（空态可再携入覆盖）。 */
     REJECTED,
 
     /** 非法输入（非有限浮点等），状态不变并进 Failed。 */

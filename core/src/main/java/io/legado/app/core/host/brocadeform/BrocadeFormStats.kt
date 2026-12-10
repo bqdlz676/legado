@@ -57,8 +57,8 @@ class BrocadeFormStats {
             if (form.areaCm2 < minArea) minArea = form.areaCm2
             if (form.areaCm2 > maxArea) maxArea = form.areaCm2
             when {
-                form.density < 10.0 -> low += 1
-                form.density <= 30.0 -> mid += 1
+                form.density < DENSITY_LOW_MAX -> low += 1
+                form.density <= DENSITY_MID_MAX -> mid += 1
                 else -> high += 1
             }
         }

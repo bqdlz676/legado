@@ -24,6 +24,9 @@ const val STEP_BOUNDARY_NOBLE: Double = 3.0
 /** 卿与诸侯的阶界：恰好 4.0 落诸侯。 */
 const val STEP_BOUNDARY_LORD: Double = 4.0
 
+/** 近界判定阈值：距阶界小于此值视为近界样本，供复核抽样。 */
+const val NEAR_BOUNDARY_GAP: Double = 0.05
+
 /** 五阶枚举：rank 从庶到诸侯递增，label 用于礼器图谱标注。 */
 enum class StepTier(val rank: Int, val label: String) {
     COMMONER(0, "庶"),
@@ -39,6 +42,7 @@ enum class StepError(val code: String, val message: String) {
     NAN_INPUT("S01", "规格分缺失为 NaN"),
     NEGATIVE("S02", "规格分为负，不成立"),
     OUT_OF_RANGE("S03", "规格分超出登记量程"),
+    /** 预留，尚未接线：规格分空缺路径当前未回此码。 */
     EMPTY_SCORE("S04", "规格分空缺")
 }
 

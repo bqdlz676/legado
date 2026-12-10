@@ -70,6 +70,9 @@ class FoldsnapHost {
     /** 上一条原始拖动 y；幂等比对用，哨兵 −1。 */
     private var lastRawY: Int = RAW_NONE
 
+    /** 是否已携入拖动点；未携入时幂等比对不与 −1 哨兵误撞。 */
+    private var dragKnown: Boolean = false
+
     /** 降级置位：发生过夹紧即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -121,13 +124,14 @@ class FoldsnapHost {
         }
         stats = stats.copy(lastSeenMs = nowMs)
 
-        if (rawX == lastRawX && rawY == lastRawY) {
+        if (dragKnown && rawX == lastRawX && rawY == lastRawY) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = FoldsnapMark.IDEMPOTENT
             return publish()
         }
         lastRawX = rawX
         lastRawY = rawY
+        dragKnown = true
 
         val clampedX = rawX < 0 || rawX > pageW
         val clampedY = rawY < 0 || rawY > pageH
@@ -161,6 +165,7 @@ class FoldsnapHost {
         pageKnown = false
         lastRawX = RAW_NONE
         lastRawY = RAW_NONE
+        dragKnown = false
         degraded = false
         stage = FoldsnapStage.Empty
         reason = ""

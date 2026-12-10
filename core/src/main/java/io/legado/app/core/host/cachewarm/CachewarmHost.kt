@@ -1,5 +1,8 @@
 package io.legado.app.core.host.cachewarm
 
+import kotlin.math.max
+import kotlin.math.min
+
 /** 预取窗口状态机（纯 JVM，可单测）；前后各 N 章，边界截断，负窗口钳到 0。 */
 class CachewarmHost {
 
@@ -72,8 +75,8 @@ class CachewarmHost {
             refreshStage()
             return state
         }
-        val lo = maxOf(1, chapter - beforeN)
-        val hi = minOf(state.totalChapters, chapter + afterN)
+        val lo = max(1, chapter - beforeN)
+        val hi = min(state.totalChapters, chapter + afterN)
         val forward = (chapter + 1..hi).toList()
         val backward = (chapter - 1 downTo lo).toList()
         val planned = when (direction) {

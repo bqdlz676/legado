@@ -182,4 +182,23 @@ class Inkcinnabar5HostTest {
         val emptySnap = Inkcinnabar5Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names ratio field`() {
+        val h = Inkcinnabar5Host()
+        h.dispatch(Inkcinnabar5Event.SetGrind(10))
+        h.dispatch(Inkcinnabar5Event.SetVermilion(Float.NaN))
+        assertTrue(h.reason!!.contains("朱比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = Inkcinnabar5Host()
+        h.dispatch(Inkcinnabar5Event.SetGrind(10))
+        h.dispatch(Inkcinnabar5Event.SetVermilion(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkcinnabar5Event.Reset)
+        assertEquals(Inkcinnabar5Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(Inkcinnabar5Mark.PLAIN, h.lastMark)
+    }
 }

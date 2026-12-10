@@ -1,5 +1,7 @@
 package io.legado.app.core.host.shelfanthemion7
 
+// 〔孤儿待裁 1208〕被测主体 VoluteHost、VoluteModel 已随 mech 批单重构废弃，main 侧无替代实现；
+// 用例与断言保留待组织者裁定（恢复实现 / 连带删测试），本轮不造新类型、不改断言、不删用例。
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

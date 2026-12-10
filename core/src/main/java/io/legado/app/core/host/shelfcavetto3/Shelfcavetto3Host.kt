@@ -136,18 +136,12 @@ class Shelfcavetto3Host {
         hollowKnown = true
 
         recomputeContour()
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = Shelfcavetto3Mark.CLAMPED
-            }
-            knifeEdge -> {
-                degraded = true
-                stats = stats.copy(knifeEdgeCount = stats.knifeEdgeCount + 1)
-                lastMark = Shelfcavetto3Mark.KNIFE_EDGE
-            }
-            else -> lastMark = Shelfcavetto3Mark.PLAIN
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = Shelfcavetto3Mark.CLAMPED
+        } else {
+            lastMark = Shelfcavetto3Mark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

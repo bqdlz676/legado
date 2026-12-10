@@ -56,10 +56,10 @@ object BlankHost {
             val area = safeLateralArea(repaired)
             return BlankResult(
                 fault = fault,
-                repairedTop = repaired.first,
-                repairedBottom = repaired.second,
-                repairedHeight = repaired.third,
-                repairedSpacing = repaired.fourth,
+                repairedTop = repaired.repairedTop,
+                repairedBottom = repaired.repairedBottom,
+                repairedHeight = repaired.repairedHeight,
+                repairedSpacing = repaired.repairedSpacing,
                 safeArea = area,
                 note = "参数在工程区间内，几何量已按圆台估算",
                 severity = BlankSeverity.NONE
@@ -68,10 +68,10 @@ object BlankHost {
 
         return BlankResult(
             fault = fault,
-            repairedTop = repaired.first,
-            repairedBottom = repaired.second,
-            repairedHeight = repaired.third,
-            repairedSpacing = repaired.fourth,
+            repairedTop = repaired.repairedTop,
+            repairedBottom = repaired.repairedBottom,
+            repairedHeight = repaired.repairedHeight,
+            repairedSpacing = repaired.repairedSpacing,
             safeArea = 0.0,
             note = "${fault.label}：${reasonOf(fault)}，几何量记零不算危险值",
             severity = severityOf(fault)
@@ -136,7 +136,8 @@ object BlankHost {
         val bottom = repairDim(input.bottomDiameter)
         val height = repairDim(input.height)
         val spacing = input.stripSpacing?.let {
-            if (it.isNaN()) 0.0 else abs(it)
+            // 与 repairDim 同口径：非有限值（NaN/无穷）补零，避免无穷经 abs 原样留进修复值。
+            if (it.isNaN() || it.isInfinite()) 0.0 else abs(it)
         } ?: DEFAULT_SPACING
         return Quad(top, bottom, height, spacing)
     }

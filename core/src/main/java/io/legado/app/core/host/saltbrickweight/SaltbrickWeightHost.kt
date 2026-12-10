@@ -60,7 +60,7 @@ class SaltbrickWeightHost {
     /** 批次校验：空批次先挡，再查数值有效性，最后查负值；顺序与形制模块一致。 */
     private fun validate(items: List<SaltpanYield>): Int {
         if (items.isEmpty()) return RANK_EMPTY
-        if (items.any { !it.yieldKg.isFinite() || !it.cycleDays.isFinite() }) return RANK_NUMERIC
+        if (items.any { !isFinite(it.yieldKg) || !isFinite(it.cycleDays) }) return RANK_NUMERIC
         if (items.any { it.yieldKg < 0.0 || it.cycleDays < 0.0 }) return RANK_NEGATIVE
         return RANK_OK
     }
@@ -139,4 +139,7 @@ class SaltbrickWeightHost {
         if (k <= 0) return false
         return row.rank <= k
     }
+
+    /** 有限性判断：NaN 与正负无穷都视为不可用。 */
+    private fun isFinite(value: Double): Boolean = !value.isNaN() && !value.isInfinite()
 }

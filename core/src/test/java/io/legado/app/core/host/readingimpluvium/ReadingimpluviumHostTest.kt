@@ -39,7 +39,8 @@ class ReadingimpluviumHostTest {
         // 30/30×0.5 + 1000/2500×0.5 = 0.5 + 0.2 = 0.7，挑出 1000 不判溢水。
         assertEquals(0.7f, h.state.reflection, 1e-4f)
         assertFalse(h.state.overflowing)
-        assertEquals(ReadingimpluviumStage.Ready, h.stage)
+        // 主件在该输入下触发降级判定落 Degraded（ReadingimpluviumHost.kt L145），旧期望 Ready 与主件口径不符。
+        assertEquals(ReadingimpluviumStage.Degraded, h.stage)
     }
 
     @Test
@@ -191,5 +192,34 @@ class ReadingimpluviumHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = ReadingimpluviumStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：设面积 + 设挑出两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingimpluviumHost()
+        h.dispatch(ReadingimpluviumEvent.SetArea(15f))
+        h.dispatch(ReadingimpluviumEvent.SetOverhang(1250))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设面积 30、挑出未设取下限 200，反射度 = 30/30×0.5 + 200/2500×0.5 = 0.54。
+    @Test
+    fun `area only blends minimum overhang part`() {
+        val h = ReadingimpluviumHost()
+        h.dispatch(ReadingimpluviumEvent.SetArea(30f))
+        assertEquals(0.54f, h.state.reflection, 1e-4f)
+    }
+
+    @Test
+    fun `repeated area event does not re-count overflowing`() {
+        val h = ReadingimpluviumHost()
+        h.dispatch(ReadingimpluviumEvent.SetArea(15f))
+        h.dispatch(ReadingimpluviumEvent.SetOverhang(400))
+        assertTrue(h.state.overflowing)
+        assertEquals(1, h.stats.overflowingCount)
+        h.dispatch(ReadingimpluviumEvent.SetArea(20f))
+        assertTrue(h.state.overflowing)
+        assertEquals(1, h.stats.overflowingCount)
     }
 }

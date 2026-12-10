@@ -146,7 +146,7 @@ class StatsMilestoneTest {
     /** 13：空表返回空序列，不伪造零点。 */
     @Test
     fun `空表序列为空`() {
-        assertTrue(ChartSeries.toSeries(emptyList(), Metric.Minutes).isEmpty())
+        assertEquals(0, ChartSeries.toSeries(emptyList(), Metric.Minutes).size)
     }
 
     // ---- StatsExport ----

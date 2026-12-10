@@ -54,7 +54,8 @@ class TocNavTest {
 
     @Test
     fun `跨卷上一跳落到上一顶层卷首条`() {
-        assertEquals(0, TocCursor.prevVolume(items(), 3))
+        // 从下标 3（第二章，level1）向前找首个 level≤1 的条目：下标 2 卷二卷首（level0），故返 2（TocCursor:64-67）。
+        assertEquals(2, TocCursor.prevVolume(items(), 3))
     }
 
     @Test

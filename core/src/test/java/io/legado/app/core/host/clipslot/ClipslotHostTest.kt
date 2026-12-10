@@ -57,6 +57,17 @@ class ClipslotHostTest {
     }
 
     @Test
+    fun `negative end clamps to zero and yields empty`() {
+        val h = host()
+        val r = h.split(0, -3, listOf(10), 100L)
+        assertEquals(SlotStage.Empty, h.stage())
+        assertEquals(0, r.clampedStart)
+        assertEquals(0, r.clampedEnd)
+        assertEquals(0, r.totalChars)
+        assertTrue(r.pieces.isEmpty())
+    }
+
+    @Test
     fun `end beyond total clamps to total`() {
         val h = host()
         val r = h.split(1, 99, listOf(10), 100L)
@@ -116,8 +127,9 @@ class ClipslotHostTest {
         val h = host()
         h.split(2, 7, listOf(4, 6), 1L)
         val snap = h.stats().snapshot()
-        assertEquals(1, snap["multiSegment"])
-        assertEquals(1, snap["ready"])
+        // snapshot 计数为 Long（ClipslotStats:32），断言按 Long 字面量钉值
+        assertEquals(1L, snap["multiSegment"])
+        assertEquals(1L, snap["ready"])
     }
 
     @Test
@@ -125,8 +137,9 @@ class ClipslotHostTest {
         val h = host()
         h.split(-2, 99, listOf(10), 1L)
         val snap = h.stats().snapshot()
-        assertEquals(1, snap["clamped"])
-        assertEquals(1, snap["degraded"])
+        // snapshot 计数为 Long（ClipslotStats:32），断言按 Long 字面量钉值
+        assertEquals(1L, snap["clamped"])
+        assertEquals(1L, snap["degraded"])
     }
 
     @Test

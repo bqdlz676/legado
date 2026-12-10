@@ -63,7 +63,8 @@ class ThumbBudget(
         val list = heats ?: emptyList()
         return List(count) { i ->
             val h = list.getOrElse(i) { 1.0 }
-            if (h > 0) h else 1.0
+            // 非有限（含 +Inf）与非正热度一并回 1.0：否则 Inf 权重进 sum，分子分母同脏出 Inf/Inf=NaN。
+            if (h.isFinite() && h > 0) h else 1.0
         }
     }
 

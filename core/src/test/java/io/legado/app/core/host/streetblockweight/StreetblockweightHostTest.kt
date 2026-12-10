@@ -127,4 +127,21 @@ class StreetblockweightHostTest {
         assertEquals("B", summary.topId)
         assertTrue(summary.avgTotal > 0.0)
     }
+
+    // 主路径：TopK 取 1 为合法下限等号，榜单只留首名，名次从 1 起编。
+    @Test
+    fun topKOneLowerBoundReturnsSingle() {
+        val outcome = host.rank(blocks, WeightScheme.EQUAL, 1) as WeightOutcome.Ok
+        assertEquals(1, outcome.scores.size)
+        assertEquals(1, outcome.scores.first().rank)
+    }
+
+    // 边界：客流 0 为非负下限等号合法，不判负指标，正常入排出榜。
+    @Test
+    fun zeroVisitorsLowerBoundAccepted() {
+        val one = listOf(BlockProfile("D", 10, 0))
+        val outcome = host.rank(one, WeightScheme.EQUAL, 3) as WeightOutcome.Ok
+        assertEquals("D", outcome.scores.first().id)
+        assertEquals(1, outcome.scores.size)
+    }
 }

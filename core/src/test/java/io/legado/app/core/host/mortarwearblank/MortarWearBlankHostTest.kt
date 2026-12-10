@@ -1,6 +1,7 @@
 package io.legado.app.core.host.mortarwearblank
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -113,5 +114,42 @@ class MortarWearBlankHostTest {
     fun `极微杆长被抬到下限`() {
         val result = resolved(host.resolve(1.0, 0.02, 20.0))
         assertEquals(MORTAR_WEAR_LEVER_MIN, result.lever, 1e-12)
+    }
+
+    @Test
+    fun `audit lists corrected segments and empty for normal`() {
+        val huge = resolved(host.resolve(9999.0, 3.0, 20.0))
+        assertEquals(1, host.auditCount(host.audit(9999.0, 3.0, 20.0, huge)))
+        val normal = resolved(host.resolve(1.0, 3.0, 20.0))
+        assertTrue(host.audit(1.0, 3.0, 20.0, normal).isEmpty())
+    }
+
+    @Test
+    fun `fallback kinds count and all kinds count`() {
+        assertEquals(6, host.fallbackKindCount())
+        assertEquals(7, host.allKinds().size)
+        assertTrue(host.withinBounds(resolved(host.resolve(1.0, 3.0, 20.0))))
+    }
+
+    @Test
+    fun `boundary legal values stay normal`() {
+        val low = resolved(host.resolve(0.05, 0.1, 0.5))
+        val high = resolved(host.resolve(5.0, 8.0, 500.0))
+        assertEquals(BlankKind.NORMAL, low.kind)
+        assertEquals(BlankKind.NORMAL, high.kind)
+    }
+
+    @Test
+    fun `sanitize scalar falls back to default on non finite`() {
+        assertEquals(20.0, host.sanitizeWeight(Double.NaN), 1e-12)
+        assertEquals(0.5, host.sanitizeWeight(0.1), 1e-12)
+    }
+
+    @Test
+    fun `empty state stats snapshot and state fallback guard`() {
+        val empty = host.toStats(MortarWearBlankState.Empty)
+        assertEquals("", empty.kindLabel)
+        assertFalse(empty.isFallback)
+        assertFalse(host.stateIsFallback(MortarWearBlankState.Empty))
     }
 }

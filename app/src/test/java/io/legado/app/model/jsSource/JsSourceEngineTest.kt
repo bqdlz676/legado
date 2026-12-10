@@ -16,6 +16,12 @@ import org.junit.Test
 import io.legado.app.RhinoEvalTest
 import org.junit.experimental.categories.Category
 
+/**
+ * JS 源引擎的运行时绑定与结果归一契约守卫（Rhino 求值桩）。
+ *
+ * 守的边界：声明 config 对象时运行时 source / sourceApi 仍可用；const for-in 可执行；对象、懒字符串、自定义 toJSON / getter 归一；
+ * 归一化保留取消；正文直通、undefined 映射 null；可选函数缺失返 null、存在则执行。
+ */
 @Category(RhinoEvalTest::class)
 class JsSourceEngineTest {
 

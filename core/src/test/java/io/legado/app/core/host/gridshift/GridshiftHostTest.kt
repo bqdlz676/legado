@@ -133,7 +133,8 @@ class GridshiftHostTest {
         h.dispatch(GridshiftEvent.Reset)
         assertEquals(GridshiftStage.Empty, h.stage)
         assertTrue(h.stats.eventTotal > 0)
-        assertEquals(1, h.stats.successCount)
+        // SetThickness、SetSide 各计一次 successCount（Host.kt:95、:110）→ 2
+        assertEquals(2, h.stats.successCount)
     }
 
     @Test
@@ -182,5 +183,29 @@ class GridshiftHostTest {
         val spec = h.spec()
         assertEquals(3, spec.thickness)
         assertEquals(15, spec.side)
+    }
+
+    // 边界 · 内径恰为一不被格线相吞。
+    @Test
+    fun `inner exactly one not overlap`() {
+        val h = GridshiftHost()
+        h.dispatch(GridshiftEvent.SetThickness(2))
+        h.dispatch(GridshiftEvent.SetSide(5))
+        assertEquals(1, h.state.inner)
+        assertFalse(h.state.overlap)
+    }
+
+    @Test
+    fun `清爽糊格相吞分项计数回查`() {
+        val h = GridshiftHost()
+        h.dispatch(GridshiftEvent.SetThickness(2))
+        h.dispatch(GridshiftEvent.SetSide(12))
+        h.dispatch(GridshiftEvent.SetThickness(5))
+        h.dispatch(GridshiftEvent.SetSide(12))
+        h.dispatch(GridshiftEvent.SetSide(0))
+        assertEquals(1, h.stats.cleanCount)
+        // thickness=5 两次 recompute（SetThickness 5 / SetSide 12）均 > quarter=3，各 +1（Host.kt:145）→ 2
+        assertEquals(2, h.stats.smudgedCount)
+        assertEquals(1, h.stats.failedCount)
     }
 }

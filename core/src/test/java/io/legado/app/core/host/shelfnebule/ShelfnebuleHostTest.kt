@@ -197,4 +197,24 @@ class ShelfnebuleHostTest {
         val emptySnap = ShelfnebuleStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：波齿数等于下限 6 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `teeth equal lower bound clamps neither`() {
+        val h = ShelfnebuleHost()
+        h.dispatch(ShelfnebuleEvent.SetTeeth(6))
+        assertEquals(6, h.state.spec.toothCount)
+        assertEquals(ShelfnebuleMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：波深等于上限 12mm 不钳制，不计 clamped。
+    @Test
+    fun `depth equal upper bound clamps neither`() {
+        val h = ShelfnebuleHost()
+        h.dispatch(ShelfnebuleEvent.SetTeeth(30))
+        h.dispatch(ShelfnebuleEvent.SetDepth(12f))
+        assertEquals(12f, h.state.spec.waveDepthMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

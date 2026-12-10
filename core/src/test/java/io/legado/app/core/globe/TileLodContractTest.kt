@@ -2,7 +2,6 @@ package io.legado.app.core.globe
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -46,9 +45,8 @@ class TileLodContractTest {
     }
 
     private fun insufficient(result: TileLodResult): TileInsufficientReason {
-        val r = result as? TileLodResult.InsufficientData
-        assertNotNull("应 InsufficientData，实得 $result", r)
-        return r!!.reason
+        val r = requireNotNull(result as? TileLodResult.InsufficientData) { "应 InsufficientData，实得 $result" }
+        return r.reason
     }
 
     // ─────────────────────────── 主路径 ───────────────────────────
@@ -79,12 +77,10 @@ class TileLodContractTest {
     fun `zoom change raises effective lod level`() {
         val low = TileLodContract.plan(viewport(zoom = 1), fullTable(1))
         val high = TileLodContract.plan(viewport(zoom = 3), fullTable(3))
-        val lowTiled = low as? TileLodResult.Tiled
-        val highTiled = high as? TileLodResult.Tiled
-        assertNotNull("低倍应 Tiled", lowTiled)
-        assertNotNull("高倍应 Tiled", highTiled)
-        assertEquals(1, lowTiled!!.effectiveZoom)
-        assertEquals(3, highTiled!!.effectiveZoom)
+        val lowTiled = requireNotNull(low as? TileLodResult.Tiled) { "低倍应 Tiled" }
+        val highTiled = requireNotNull(high as? TileLodResult.Tiled) { "高倍应 Tiled" }
+        assertEquals(1, lowTiled.effectiveZoom)
+        assertEquals(3, highTiled.effectiveZoom)
         assertTrue(highTiled.tiles.all { it.lod == 3 })
         assertTrue(lowTiled.tiles.all { it.lod == 1 })
     }

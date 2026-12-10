@@ -98,9 +98,10 @@ class GlyphfallbackHostTest {
     fun `rare codepoint matches rare slot`() {
         val h = GlyphfallbackHost()
         register(h, GlyphSlot.Rare, "rarefont")
-        resolve(h, 0x2026)
-        assertEquals("rarefont", h.lastOutcome?.matched?.get(0x2026))
-        assertEquals(GlyphSlot.Rare, GlyphfallbackHost.classify(0x2026))
+        // 0x0500 不落在 Han/Latin/Punct 区间，归 Rare（0x2026 实归 Punct，原码点选错）
+        resolve(h, 0x0500)
+        assertEquals("rarefont", h.lastOutcome?.matched?.get(0x0500))
+        assertEquals(GlyphSlot.Rare, GlyphfallbackHost.classify(0x0500))
     }
 
     @Test
@@ -138,5 +139,28 @@ class GlyphfallbackHostTest {
         assertEquals(5, snap.size)
         assertEquals(1, snap["registeredSlots"])
         assertEquals(0, snap["missingCount"])
+    }
+
+    @Test
+    fun `其余分档边界数字小写标点与生僻兜底回查`() {
+        assertEquals(GlyphSlot.Latin, GlyphfallbackHost.classify(0x0039))
+        assertEquals(GlyphSlot.Latin, GlyphfallbackHost.classify(0x007a))
+        assertEquals(GlyphSlot.Punct, GlyphfallbackHost.classify(0x303f))
+        assertEquals(GlyphSlot.Rare, GlyphfallbackHost.classify(0x0001))
+    }
+
+    @Test
+    fun `命中计数累计复位后统计保留`() {
+        val h = GlyphfallbackHost()
+        register(h, GlyphSlot.Han, "song")
+        register(h, GlyphSlot.Latin, "latin")
+        resolve(h, 0x4e2d, 0x0061)
+        assertEquals(2, h.stats.coveredCount)
+        assertEquals(0, h.stats.missingCount)
+        h.dispatch(GlyphfallbackEvent.Reset)
+        // eventTotal：2 Register + 1 Resolve + 1 Reset = 4 条 dispatch（Host.kt:40）
+        assertEquals(4, h.stats.eventTotal)
+        assertEquals(2, h.stats.coveredCount)
+        assertEquals(GlyphfallbackStage.Empty, h.stage)
     }
 }

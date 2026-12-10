@@ -7,6 +7,8 @@ import io.legado.app.core.host.swiperule.RuleSnapshot
 import io.legado.app.core.host.swiperule.RuleStage
 import io.legado.app.core.host.swiperule.RuleVerdict
 import io.legado.app.core.host.swiperule.SwiperuleStats
+import kotlin.math.max
+import kotlin.math.min
 
 /**
  * 滑动判定迁移器（纯 JVM，可单测）。
@@ -90,8 +92,8 @@ class SwiperuleHost {
         val dy = ey - sy
         val adx = abs(dx)
         val ady = abs(dy)
-        val major = maxOf(adx, ady)
-        val minor = minOf(adx, ady)
+        val major = max(adx, ady)
+        val minor = min(adx, ady)
         analyzedOnce = true
 
         if (major == 0) {

@@ -3,7 +3,6 @@ package io.legado.app.core.data
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -34,19 +33,19 @@ class DataAssetRegistryTest {
     fun `域齐全 资产在场字段齐版本相符 准入通过`() {
         val probe = geoEntityProbe(present = true, fields = geoEntityFields, version = "1.0")
         val verdict = DataAssetRegistry.admit(probe)
-        assertTrue("齐全资产应准入", verdict is AdmissionVerdict.Admitted)
+        assertEquals("齐全资产应准入", true, verdict is AdmissionVerdict.Admitted)
 
         val report = DataAssetRegistry.admitDomain(DataDomain.GEO, listOf(probe))
-        assertTrue("地理域整域应准入", report.admitted)
+        assertEquals("地理域整域应准入", true, report.admitted)
     }
 
     /** 域缺失：域下没有一件在场资产 → DomainMissing，整域不准入。 */
     @Test
     fun `域缺失 无在场探测 落 DomainMissing`() {
         val report = DataAssetRegistry.admitDomain(DataDomain.GEO, emptyList())
-        assertFalse("空探测不应准入", report.admitted)
+        assertEquals("空探测不应准入", false, report.admitted)
         val verdict = report.verdicts.single()
-        assertTrue("应落 DomainMissing", verdict is AdmissionVerdict.DomainMissing)
+        assertEquals("应落 DomainMissing", true, verdict is AdmissionVerdict.DomainMissing)
         assertEquals(DataDomain.GEO, (verdict as AdmissionVerdict.DomainMissing).domain)
     }
 
@@ -59,7 +58,7 @@ class DataAssetRegistryTest {
             version = "1.0",
         )
         val verdict = DataAssetRegistry.admit(probe)
-        assertTrue("缺字段应落 FieldMissing", verdict is AdmissionVerdict.FieldMissing)
+        assertEquals("缺字段应落 FieldMissing", true, verdict is AdmissionVerdict.FieldMissing)
         val missing = (verdict as AdmissionVerdict.FieldMissing).missing
         assertTrue("应含缺项 source", "source" in missing)
         assertTrue("应含缺项 经度", "经度" in missing)
@@ -70,7 +69,7 @@ class DataAssetRegistryTest {
     fun `版本不符 实际版本低于契约 落 VersionMismatch`() {
         val probe = geoEntityProbe(present = true, fields = geoEntityFields, version = "0.9")
         val verdict = DataAssetRegistry.admit(probe)
-        assertTrue("旧版本应落 VersionMismatch", verdict is AdmissionVerdict.VersionMismatch)
+        assertEquals("旧版本应落 VersionMismatch", true, verdict is AdmissionVerdict.VersionMismatch)
         val mismatch = verdict as AdmissionVerdict.VersionMismatch
         assertEquals("1.0", mismatch.required)
         assertEquals("0.9", mismatch.actual)
@@ -87,7 +86,7 @@ class DataAssetRegistryTest {
             version = "1.0",
         )
         val verdict = DataAssetRegistry.admit(probe)
-        assertTrue("未登记域应落 UnknownDomain", verdict is AdmissionVerdict.UnknownDomain)
+        assertEquals("未登记域应落 UnknownDomain", true, verdict is AdmissionVerdict.UnknownDomain)
         assertEquals("火星水文", (verdict as AdmissionVerdict.UnknownDomain).domainRaw)
     }
 
@@ -102,7 +101,7 @@ class DataAssetRegistryTest {
             version = "1.0",
         )
         val verdict = DataAssetRegistry.admit(probe)
-        assertTrue("未登记资产应落 UnknownAsset", verdict is AdmissionVerdict.UnknownAsset)
+        assertEquals("未登记资产应落 UnknownAsset", true, verdict is AdmissionVerdict.UnknownAsset)
     }
 
     /** 域表完备性：规格点名八域 + 纪年 / 基础设施均有契约声明。 */
@@ -119,7 +118,7 @@ class DataAssetRegistryTest {
     fun `资产未随包注入 落 AssetMissing`() {
         val probe = geoEntityProbe(present = false, fields = emptyList(), version = "1.0")
         val verdict = DataAssetRegistry.admit(probe)
-        assertTrue("未在场资产应落 AssetMissing", verdict is AdmissionVerdict.AssetMissing)
+        assertEquals("未在场资产应落 AssetMissing", true, verdict is AdmissionVerdict.AssetMissing)
     }
 
     /** 测试后复位供给：避免单测间 fake 文本串扰（注册表为进程内单例）。 */
@@ -137,10 +136,9 @@ class DataAssetRegistryTest {
             override fun load(domain: DataDomain, assetName: String): String? =
                 if (assetName == "calendar/ganzhi_days.tsv") "date\tganzhi_day\n1900-01-01\t甲戌\n" else null
         })
-        val reader = DataAssetRegistry.open(DataDomain.CALENDAR, "calendar/ganzhi_days.tsv")
-        assertNotNull("登记资产应开出句柄", reader)
-        assertEquals("甲戌", reader?.text?.split("\t")?.last()?.trim())
-        assertEquals("干支日契约行下限应回源 73414", 73414, reader!!.contract.minRows)
+        val reader = requireNotNull(DataAssetRegistry.open(DataDomain.CALENDAR, "calendar/ganzhi_days.tsv")) { "登记资产应开出句柄" }
+        assertEquals("甲戌", reader.text?.split("\t")?.last()?.trim())
+        assertEquals("干支日契约行下限应回源 73414", 73414, reader.contract.minRows)
         assertEquals(AssetFormat.TSV, reader.contract.format)
     }
 
@@ -154,9 +152,8 @@ class DataAssetRegistryTest {
     /** 工厂入口：供给未注入时句柄仍可开出，文本落 null 交解析器走降级态。 */
     @Test
     fun `open 供给未注入 句柄在文本null`() {
-        val reader = DataAssetRegistry.open(DataDomain.MEASURE, "entity/measure.tsv")
-        assertNotNull("契约登记即开句柄", reader)
-        assertNull("无供给文本应为 null", reader?.text)
+        val reader = requireNotNull(DataAssetRegistry.open(DataDomain.MEASURE, "entity/measure.tsv")) { "契约登记即开句柄" }
+        assertNull("无供给文本应为 null", reader.text)
     }
 
     /** 新五域契约齐备：历法 / 度量衡 / 货币 / 星官 / 古地名坐标均有登记条目。 */
@@ -172,12 +169,12 @@ class DataAssetRegistryTest {
         for (domain in newDomains) {
             assertTrue("域 ${domain.wire} 应有契约条目", DataAssetRegistry.contracts.any { it.domain == domain })
         }
-        val measure = DataAssetRegistry.contractOf(DataDomain.MEASURE, "entity/measure.tsv")
+        val measure = requireNotNull(DataAssetRegistry.contractOf(DataDomain.MEASURE, "entity/measure.tsv")) { "度量衡契约应已登记" }
         assertTrue("度量衡必填列应含基准值与基准单位",
-            listOf("value_in_base", "base_unit").all { it in measure!!.requiredFields })
-        val ancient = DataAssetRegistry.contractOf(DataDomain.ANCIENT_COORD, "map/ancient/ancient_coords.tsv")
+            listOf("value_in_base", "base_unit").all { it in measure.requiredFields })
+        val ancient = requireNotNull(DataAssetRegistry.contractOf(DataDomain.ANCIENT_COORD, "map/ancient/ancient_coords.tsv")) { "古地名坐标契约应已登记" }
         assertTrue("古地名坐标必填列应含经度纬度",
-            listOf("lon", "lat").all { it in ancient!!.requiredFields })
+            listOf("lon", "lat").all { it in ancient.requiredFields })
     }
 
     /** 准入闸对新域生效：历法探测字段齐 → Admitted。 */
@@ -190,7 +187,7 @@ class DataAssetRegistryTest {
             fieldNames = listOf("kind", "key", "value", "note"),
             version = "1.0",
         )
-        assertTrue("术数表字段齐应准入", DataAssetRegistry.admit(probe) is AdmissionVerdict.Admitted)
+        assertEquals("术数表字段齐应准入", true, DataAssetRegistry.admit(probe) is AdmissionVerdict.Admitted)
     }
 
     /** 准入闸对异象域生效：史源表必填列齐 → Admitted，整域准入。 */
@@ -205,8 +202,8 @@ class DataAssetRegistryTest {
             ),
             version = "1.0",
         )
-        assertTrue("异象史源表列齐应准入", DataAssetRegistry.admit(probe) is AdmissionVerdict.Admitted)
+        assertEquals("异象史源表列齐应准入", true, DataAssetRegistry.admit(probe) is AdmissionVerdict.Admitted)
         val report = DataAssetRegistry.admitDomain(DataDomain.ANOMALY, listOf(probe))
-        assertTrue("异象域整域应准入", report.admitted)
+        assertEquals("异象域整域应准入", true, report.admitted)
     }
 }

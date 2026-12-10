@@ -80,11 +80,11 @@ class BattlemapHost {
         val coord = points.associateBy { it.id }
         val adj = points.associate { it.id to mutableListOf<Pair<String, Double>>() }
         for (r in roads) {
-            val a = coord[r.from]!!
-            val b = coord[r.to]!!
+            val a = coord[r.from] ?: continue
+            val b = coord[r.to] ?: continue
             val weight = r.coefficient * hypot(a.x - b.x, a.y - b.y)
-            adj[r.from]!!.add(r.to to weight)
-            adj[r.to]!!.add(r.from to weight)
+            adj[r.from]?.add(r.to to weight)
+            adj[r.to]?.add(r.from to weight)
         }
         val route = dijkstra(adj, origin, destination)
         if (route == null) {
@@ -97,10 +97,10 @@ class BattlemapHost {
         return state
     }
 
-    /** 当前状态只读副本。 */
+    /** 当前状态只读副本：外部拿不到可变引用，状态迁移只经 plan 收口一处。 */
     fun state(): BattlemapState = state
 
-    /** 当前宿主显式状态。 */
+    /** 当前宿主显式状态：由内部状态映射出枚举供壳层分流，外部不直接改写状态机。 */
     fun stage(): BattlemapStage = when (state) {
         is BattlemapState.Ready -> BattlemapStage.Ready
         is BattlemapState.Degraded -> BattlemapStage.Degraded
@@ -108,7 +108,7 @@ class BattlemapHost {
         is BattlemapState.Failed -> BattlemapStage.Failed
     }
 
-    /** 当前累计统计只读快照。 */
+    /** 当前累计统计只读快照：计数字段不可变，调用方拿到副本不会反向改动宿主累计。 */
     fun stats(): BattlemapStats = stats
 
     private fun dijkstra(

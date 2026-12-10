@@ -155,4 +155,29 @@ class InktanninHostTest {
         val emptySnap = InktanninStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names tannin field`() {
+        val h = InktanninHost()
+        h.dispatch(InktanninEvent.SetTannin(Float.NaN))
+        assertTrue(h.reason!!.contains("单宁量"))
+    }
+
+    @Test
+    fun `failed reason names mordant field`() {
+        val h = InktanninHost()
+        h.dispatch(InktanninEvent.SetTannin(45f))
+        h.dispatch(InktanninEvent.SetMordant(Float.NaN))
+        assertTrue(h.reason!!.contains("铁媒比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InktanninHost()
+        h.dispatch(InktanninEvent.SetTannin(Float.POSITIVE_INFINITY))
+        h.dispatch(InktanninEvent.Reset)
+        assertEquals(InktanninStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InktanninMark.PLAIN, h.lastMark)
+    }
 }

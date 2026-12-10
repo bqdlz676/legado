@@ -22,7 +22,7 @@ class TranslayerHostTest {
     @Test
     fun `equal paragraph counts maps ready and aligned`() {
         val h = host()
-        val r = h.layout(listOf("第一段", "第二段"), listOf("译文一", "译文二"))
+        val r = h.layout(listOf("第一段", "第二段"), listOf("译文一", "译文二"), 20, 10, 4)
         assertEquals(LayerMark.OK, r.mark)
         assertEquals(2, r.layout.rowCount)
         assertEquals(0, r.layout.missingCount)
@@ -61,7 +61,7 @@ class TranslayerHostTest {
     @Test
     fun `missing translation paragraph carries marker`() {
         val h = host()
-        val r = h.layout(listOf("甲段", "乙段", "丙段"), listOf("甲译", "乙译"))
+        val r = h.layout(listOf("甲段", "乙段", "丙段"), listOf("甲译", "乙译"), 20, 10, 4)
         assertEquals(1, r.layout.missingCount)
         assertTrue(r.layout.rows[2].missing)
         assertEquals(-1, r.layout.rows[2].targetIndex)
@@ -137,11 +137,12 @@ class TranslayerHostTest {
         h.layout(listOf("甲段", "乙段"), listOf("甲译"), 20, 10, 4)
         h.layout(listOf("甲段"), listOf("甲译"), 0, 10, 4)
         val snap = h.stats().snapshot()
-        assertEquals(3, snap["layouts"])
-        assertEquals(1, snap["ready"])
-        assertEquals(1, snap["degraded"])
-        assertEquals(1, snap["missing"])
-        assertEquals(1, snap["invalid"])
+        // snapshot 为 Map<String, Long>，断言对齐 Long 字面量（值不变）。
+        assertEquals(3L, snap["layouts"])
+        assertEquals(1L, snap["ready"])
+        assertEquals(1L, snap["degraded"])
+        assertEquals(1L, snap["missing"])
+        assertEquals(1L, snap["invalid"])
     }
 
     @Test

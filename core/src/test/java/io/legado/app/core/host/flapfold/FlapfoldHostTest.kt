@@ -164,4 +164,47 @@ class FlapfoldHostTest {
         assertEquals(1, h.stats.successCount)
         assertEquals(FlapfoldMark.PLAIN, h.lastMark)
     }
+
+    @Test
+    fun `综合批次分项计数快照键与打点时间戳`() {
+        val h = FlapfoldHost()
+        h.dispatch(FlapfoldEvent.SetCover(300, 40, 1000L))
+        h.dispatch(FlapfoldEvent.SetCover(0, 40, 1001L))
+        h.dispatch(FlapfoldEvent.SetCover(300, 500, 1002L))
+        h.dispatch(FlapfoldEvent.SetCover(300, 40, 1003L))
+        h.dispatch(FlapfoldEvent.SetCover(300, 40, 1004L))
+        val s = h.stats
+        assertEquals(5, s.eventTotal)
+        // success 落在非幂等且 cover≠0 的第 1、3、4 条，共 3 次；第 2 条 cover=0 记 empty，第 5 条幂等
+        assertEquals(3, s.successCount)
+        assertEquals(1, s.emptyCount)
+        assertEquals(1, s.clampedCount)
+        assertEquals(1, s.idempotentCount)
+        assertEquals(0, s.failedCount)
+        assertEquals(0, s.rejectedCount)
+        assertEquals(1004L, s.lastSeenMs)
+        val snap = s.snapshot()
+        assertEquals(7, snap.size)
+        assertTrue(snap.containsKey("eventTotal"))
+        assertTrue(snap.containsKey("clampedCount"))
+        assertTrue(snap.containsKey("idempotentCount"))
+    }
+
+    @Test
+    fun `压线阈值恰为十二复位保留计数挡回不改时间戳`() {
+        val h = FlapfoldHost()
+        h.dispatch(FlapfoldEvent.SetCover(300, 12, 2000L))
+        assertTrue(h.state.scoreNeeded)
+        h.dispatch(FlapfoldEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(1, h.stats.successCount)
+        assertEquals(2000L, h.stats.lastSeenMs)
+
+        val h2 = FlapfoldHost()
+        h2.dispatch(FlapfoldEvent.SetCover(-1, 40, 3000L))
+        h2.dispatch(FlapfoldEvent.SetCover(300, 40, 3001L))
+        assertEquals(1, h2.stats.rejectedCount)
+        assertEquals(FlapfoldStage.Failed, h2.stage)
+        assertEquals(0L, h2.stats.lastSeenMs)
+    }
 }

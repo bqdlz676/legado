@@ -1,5 +1,7 @@
 package io.legado.app.core.host.dicfuzzy
 
+import kotlin.math.min
+
 /**
  * 模糊匹配宿主（纯 JVM，无 IO / 协程 / 日志 / 随机 / 系统时钟）。
  *
@@ -53,6 +55,7 @@ class DicfuzzyHost(maxDistance: Int) {
 
     /**
      * 在 [pool] 中模糊匹配 [query]；返回迁移后的状态，不入异常路径。
+     * 为什么排序键逐级兜底：距离、字长、频次、词面逐级比较，同批重跑顺序稳定；空查询空池落 Empty。
      */
     fun match(query: String, pool: List<FuzzyEntry>): DicfuzzyState {
         stats = stats.bumpQuery()
@@ -90,10 +93,10 @@ class DicfuzzyHost(maxDistance: Int) {
         return state
     }
 
-    /** 当前状态只读副本。 */
+    /** 当前状态只读副本；引用透出后内部状态字段不被外部改乱。 */
     fun state(): DicfuzzyState = state
 
-    /** 当前宿主显式状态。 */
+    /** 当前宿主显式状态；视觉层按枚举分流，不必逐条密封状态做 when。 */
     fun stage(): DicfuzzyStage = when (state) {
         is DicfuzzyState.Ready -> DicfuzzyStage.Ready
         is DicfuzzyState.Degraded -> DicfuzzyStage.Degraded
@@ -112,7 +115,7 @@ class DicfuzzyHost(maxDistance: Int) {
             cur[0] = i
             for (j in 1..b.length) {
                 val cost = if (a[i - 1] == b[j - 1]) 0 else 1
-                cur[j] = minOf(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)
+                cur[j] = min(min(prev[j] + 1, cur[j - 1] + 1), prev[j - 1] + cost)
             }
             val swap = prev
             prev = cur

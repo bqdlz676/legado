@@ -3,7 +3,6 @@ package io.legado.app.ui.book.read.ink
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -17,8 +16,8 @@ class PageTurnGateTest {
     @Test
     fun `空闲且前后均可翻 双向放行`() {
         val gate = PageTurnGate(animating = false, canPrev = true, canNext = true)
-        assertTrue(gate.evaluate(EdgeDirection.Prev).allowed)
-        assertTrue(gate.evaluate(EdgeDirection.Next).allowed)
+        assertEquals(true, gate.evaluate(EdgeDirection.Prev).allowed)
+        assertEquals(true, gate.evaluate(EdgeDirection.Next).allowed)
     }
 
     @Test
@@ -39,7 +38,7 @@ class PageTurnGateTest {
         val next = gate.evaluate(EdgeDirection.Next)
         assertFalse(prev.allowed)
         assertEquals(TurnDenied.AtBoundary, prev.denied)
-        assertTrue(next.allowed)
+        assertEquals(true, next.allowed)
         assertNull(next.denied)
     }
 
@@ -48,7 +47,7 @@ class PageTurnGateTest {
         val gate = PageTurnGate(animating = false, canPrev = true, canNext = false)
         val prev = gate.evaluate(EdgeDirection.Prev)
         val next = gate.evaluate(EdgeDirection.Next)
-        assertTrue(prev.allowed)
+        assertEquals(true, prev.allowed)
         assertFalse(next.allowed)
         assertEquals(TurnDenied.AtBoundary, next.denied)
     }

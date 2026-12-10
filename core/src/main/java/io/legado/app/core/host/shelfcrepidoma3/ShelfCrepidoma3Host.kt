@@ -6,6 +6,7 @@ import io.legado.app.core.host.shelfcrepidoma3.ShelfCrepidoma3Mark
 import io.legado.app.core.host.shelfcrepidoma3.ShelfCrepidoma3Stage
 import io.legado.app.core.host.shelfcrepidoma3.Shelfcrepidoma3Event
 import io.legado.app.core.host.shelfcrepidoma3.ShelfCrepidoma3Stats
+import kotlin.math.min
 
 /**
  * 台基层（crepidoma3）状态机迁移器（纯 JVM，可单测）。
@@ -167,7 +168,7 @@ class ShelfCrepidoma3Host {
     private fun footingOf(): Float {
         val coursesPart = (courses ?: 0).toFloat() / COURSES_FULL * WEIGHT_COURSES
         val plinthPart = plinth.toFloat() / PLINTH_FULL * WEIGHT_PLINTH
-        val raw = minOf(1f, coursesPart + plinthPart)
+        val raw = min(1f, coursesPart + plinthPart)
         return raw.coerceIn(0f, 1f)
     }
 

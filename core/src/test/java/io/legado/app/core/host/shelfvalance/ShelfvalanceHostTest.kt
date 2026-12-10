@@ -56,6 +56,30 @@ class ShelfvalanceHostTest {
     }
 
     @Test
+    fun `length event keeps dragging without double count`() {
+        val h = ShelfvalanceHost()
+        h.dispatch(ShelfvalanceEvent.SetLength(380f))
+        h.dispatch(ShelfvalanceEvent.SetWeight(500f))
+        assertTrue(h.state.dragging)
+        h.dispatch(ShelfvalanceEvent.SetLength(370f))
+        assertTrue(h.state.dragging)
+        assertEquals(1, h.stats.draggingCount)
+    }
+
+    @Test
+    fun `dragging clears then re-enters counts second time`() {
+        val h = ShelfvalanceHost()
+        h.dispatch(ShelfvalanceEvent.SetLength(380f))
+        h.dispatch(ShelfvalanceEvent.SetWeight(500f))
+        assertEquals(1, h.stats.draggingCount)
+        h.dispatch(ShelfvalanceEvent.SetWeight(200f))
+        assertFalse(h.state.dragging)
+        h.dispatch(ShelfvalanceEvent.SetWeight(500f))
+        assertTrue(h.state.dragging)
+        assertEquals(2, h.stats.draggingCount)
+    }
+
+    @Test
     fun `length three fifty and weight four hundred do not drag`() {
         val h = ShelfvalanceHost()
         h.dispatch(ShelfvalanceEvent.SetLength(350f))
@@ -156,5 +180,24 @@ class ShelfvalanceHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = ShelfvalanceStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：帘长等于下限 50mm 不钳制，回读帘长，不计 clamped。
+    @Test
+    fun `length equal lower bound clamps neither`() {
+        val h = ShelfvalanceHost()
+        h.dispatch(ShelfvalanceEvent.SetLength(50f))
+        assertEquals(50f, h.state.spec.curtainLengthMm, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：帘重等于上限 600g 不钳制，回读帘重，不计 clamped。
+    @Test
+    fun `weight equal upper bound clamps neither`() {
+        val h = ShelfvalanceHost()
+        h.dispatch(ShelfvalanceEvent.SetLength(200f))
+        h.dispatch(ShelfvalanceEvent.SetWeight(600f))
+        assertEquals(600f, h.state.spec.curtainWeightG, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
     }
 }

@@ -57,7 +57,7 @@ sealed interface VecEvent {
     data object Reset : VecEvent
 }
 
-/** 处置标记：[PLAIN] 原样采纳；[CLAMPED] 倾角越界已钳制；[INVALID] 配置非法；[DEGRADED] 降级处置。 */
+/** 处置标记：[PLAIN] 原样采纳；[CLAMPED] 倾角越界已钳制；[INVALID] 配置非法；[DEGRADED] 降级处置（预留，尚未接线：越界钳制当前标 CLAMPED）。 */
 enum class VecVerdict { PLAIN, CLAMPED, INVALID, DEGRADED }
 
 /**

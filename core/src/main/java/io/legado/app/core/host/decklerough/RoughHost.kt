@@ -6,6 +6,10 @@ package io.legado.app.core.host.decklerough
  */
 class RoughHost {
 
+    /**
+     * 测算入口：先拦纸厚非正与粗糙度越界，粗糙度为零落 Empty，再算起毛条数、露纤维与手感值。
+     * 非法与零值在取除法条数之前先返回，避免零纸厚触发除零；降级只改状态不回改写死的档位阈值。
+     */
     fun evaluate(roughness: Int, thickness: Int, nowMs: Long): RoughState {
         if (thickness <= 0) {
             return RoughState.Failed("thickness<=0")
@@ -18,7 +22,7 @@ class RoughHost {
         }
 
         val fuzzThreads = roughness / 10 + thickness / 2
-        val fiberExposed = roughness > 700
+        val fiberExposed = roughness > exposedThreshold()
         val handfeel = 1000 - roughness
         val profile = RoughProfile(
             roughness = roughness,
@@ -30,7 +34,7 @@ class RoughHost {
         )
 
         return when {
-            roughness > 900 -> RoughState.Degraded(profile, "roughness>900")
+            roughness > degradedThreshold() -> RoughState.Degraded(profile, "roughness>900")
             thickness > 200 -> RoughState.Degraded(profile, "thickness>200")
             else -> RoughState.Ready(profile)
         }

@@ -172,7 +172,8 @@ class TocMark2Host {
         while (cur.isNotEmpty() && cur in byId && cur !in visited) {
             visited.add(cur)
             up.add(cur)
-            cur = byId[cur]!!.parentId
+            val parent = byId[cur] ?: break
+            cur = parent.parentId
         }
         return up.reversed()
     }

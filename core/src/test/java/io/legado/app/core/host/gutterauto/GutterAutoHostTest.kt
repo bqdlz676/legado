@@ -212,4 +212,26 @@ class GutterAutoHostTest {
         assertEquals(6L, stats.outer)
         assertEquals(4L, stats.inner)
     }
+
+    // 边界 · 极小字号取整截到零边距仍走 Ready，不抛异常。
+    @Test
+    fun `tiny font truncates to zero margins ready`() {
+        val state = host().resolve(model(1, 2))
+        assertTrue(state is GutterAutoState.Ready)
+        val stats = (state as GutterAutoState.Ready).stats
+        assertEquals(0L, stats.top)
+        assertEquals(0L, stats.outer)
+        assertEquals(0L, stats.inner)
+    }
+
+    // 边界 · 窄画布降级按高四分之一、宽四分之一、宽八分之一收缩。
+    @Test
+    fun `narrow canvas degrades to quarter ratios`() {
+        val state = host().resolve(model(40, 3, 24L, 24L))
+        assertTrue(state is GutterAutoState.Degraded)
+        val stats = (state as GutterAutoState.Degraded).stats
+        assertEquals(6L, stats.top)
+        assertEquals(6L, stats.outer)
+        assertEquals(3L, stats.inner)
+    }
 }

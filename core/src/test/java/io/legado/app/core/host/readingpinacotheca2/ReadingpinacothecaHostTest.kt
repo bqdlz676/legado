@@ -159,4 +159,24 @@ class ReadingpinacothecaHostTest {
         h.dispatch(ReadingpinacothecaEvent.Hang)
         assertEquals(h.state, h.snapshot())
     }
+
+    // 主路径：挂画 + 设照度两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = host()
+        h.dispatch(ReadingpinacothecaEvent.Hang)
+        h.dispatch(ReadingpinacothecaEvent.SetLight(0.8f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：挂 1 幅后摘画，挂画数落地 0，状态由 Hanging 回落 Bare。
+    @Test
+    fun `unhanging last picture returns gallery to bare`() {
+        val h = host()
+        h.dispatch(ReadingpinacothecaEvent.Hang)
+        assertEquals(ReadingpinacothecaStage.Hanging, h.state.stage)
+        h.dispatch(ReadingpinacothecaEvent.Unhang)
+        assertEquals(0, h.state.hung)
+        assertEquals(ReadingpinacothecaStage.Bare, h.state.stage)
+    }
 }

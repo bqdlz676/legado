@@ -1,5 +1,7 @@
 package io.legado.app.core.host.bellowsstep
 
+import kotlin.math.min
+
 /**
  * 锻打力度五阶判定器（纯 JVM：不读时钟、不做 IO、不持线程）。
  *
@@ -31,11 +33,11 @@ class BellowsstepHost(
     }
 
     /**
-     * 入参校验：先拦 NaN 再拦负值。
-     * 为什么 NaN 先判：NaN 与任何数比较都为 false，先判 `< 0` 会漏网，NaN 落阶会把边界比较全部带偏。
+     * 入参校验：先拦非有限（NaN / ±Inf）再拦负值。
+     * 为什么非有限先判：NaN、±Inf 与任何数比较都为 false 或越界，先判 `< 0` 会漏网，Inf 落阶会顶到最高档，把边界比较全部带偏。
      */
     private fun validate(force: Double): StepErrorCode {
-        if (force.isNaN()) return StepErrorCode.FORCE_NAN
+        if (!force.isFinite()) return StepErrorCode.FORCE_NAN
         if (force < 0.0) return StepErrorCode.FORCE_NEGATIVE
         return StepErrorCode.OK
     }
@@ -141,7 +143,7 @@ class BellowsstepHost(
         if (force <= lower) return lower
         if (upper.isInfinite()) return force
         val innerUpper = upper - 1e-9
-        return minOf(force, innerUpper)
+        return min(force, innerUpper)
     }
 
     /** 两阶是否相邻：相邻阶才可在工序间顺滑过渡，跳阶需要换工装。 */

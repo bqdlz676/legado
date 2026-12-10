@@ -172,9 +172,37 @@ class InkshadeHostTest {
         h.dispatch(InkshadeEvent.SetArea(-0.2f))
         val snap = h.stats.snapshot()
         assertEquals(2, snap["eventTotal"])
-        assertEquals(1, snap["clampedCount"])
-        assertEquals(1, snap["idempotentCount"])
+        // 幂等需 rawGray!=null（Host.kt:123），本用例未设灰度，第二次重复面积非幂等、再次计钳制 → clampedCount=2、idempotentCount=0
+        assertEquals(2, snap["clampedCount"])
+        assertEquals(0, snap["idempotentCount"])
         val emptySnap = InkshadeStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `failed reason names area field`() {
+        val h = InkshadeHost()
+        h.dispatch(InkshadeEvent.SetArea(Float.NaN))
+        val reason = requireNotNull(h.reason) { "failed reason names area field 用例应产出 reason" }
+        assertTrue(reason.contains("背光比"))
+    }
+
+    @Test
+    fun `failed reason names grayness field`() {
+        val h = InkshadeHost()
+        h.dispatch(InkshadeEvent.SetArea(0.5f))
+        h.dispatch(InkshadeEvent.SetGrayness(Float.NaN))
+        val reason = requireNotNull(h.reason) { "failed reason names grayness field 用例应产出 reason" }
+        assertTrue(reason.contains("灰度"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkshadeHost()
+        h.dispatch(InkshadeEvent.SetArea(Float.POSITIVE_INFINITY))
+        h.dispatch(InkshadeEvent.Reset)
+        assertEquals(InkshadeStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkshadeMark.PLAIN, h.lastMark)
     }
 }

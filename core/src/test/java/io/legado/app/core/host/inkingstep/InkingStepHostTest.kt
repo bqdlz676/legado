@@ -143,4 +143,54 @@ class InkingStepHostTest {
         assertEquals(PrintStage.INKING, result.stage)
         assertEquals(InkTier.DRY, result.inkTier)
     }
+
+    @Test
+    fun `相邻工序差一为相邻跨阶不相邻`() {
+        assertTrue(host.adjacent(PrintStage.BRUSHING, PrintStage.PEELING))
+        assertFalse(host.adjacent(PrintStage.INKING, PrintStage.BRUSHING))
+    }
+
+    @Test
+    fun `trace 记录相邻与工序递增`() {
+        val transitions = host.trace(
+            listOf(InkingStepSample(50.0, 30.0), InkingStepSample(80.0, 20.0))
+        )
+        assertEquals(1, transitions.size)
+        assertTrue(transitions[0].adjacent)
+        assertTrue(transitions[0].ordered)
+    }
+
+    @Test
+    fun `boundaryReport 回源两侧边界常量`() {
+        val report = host.boundaryReport()
+        assertTrue(report.contains("20/40/70"))
+        assertTrue(report.contains("25/50/75"))
+    }
+
+    @Test
+    fun `orderedStages 按工序号升序`() {
+        assertEquals(listOf(1, 2, 3, 4, 5), host.orderedStages().map { it.code })
+    }
+
+    @Test
+    fun `needsBrushwork 墨足且施压才成立`() {
+        assertTrue(host.needsBrushwork(50.0, 30.0))
+        assertFalse(host.needsBrushwork(5.0, 5.0))
+    }
+
+    @Test
+    fun `transitionReport 汇总跳阶与倒序条数`() {
+        val transitions = host.trace(
+            listOf(InkingStepSample(50.0, 30.0), InkingStepSample(80.0, 20.0))
+        )
+        assertEquals("衔接 1 段，跳阶 0 段，倒序 0 段", host.transitionReport(transitions))
+    }
+
+    @Test
+    fun `非法 reason 回源墨量与压力字段`() {
+        val badInk = host.classify(Double.NaN, 30.0)
+        assertTrue(badInk.reason.contains("墨量"))
+        val badPressure = host.classify(50.0, Double.POSITIVE_INFINITY)
+        assertTrue(badPressure.reason.contains("压力"))
+    }
 }

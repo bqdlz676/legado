@@ -13,7 +13,6 @@ import io.legado.app.core.pack.PackTier
 import io.legado.app.core.port.ClockPort
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -39,7 +38,7 @@ class PackWireTest {
         PackStore(disk, FixedClock(1_700_000_000_000L), PackManifest(emptyList(), null))
 
     private fun writeMember(disk: MemPackDisk, packId: String, member: String, body: String) {
-        disk.openWrite("pack/$packId/$member")!!.use {
+        requireNotNull(disk.openWrite("pack/$packId/$member")) { "不应为空" }.use {
             it.write(body.toByteArray(StandardCharsets.UTF_8))
         }
     }
@@ -63,7 +62,7 @@ class PackWireTest {
         val source = PackAssetSource(disk, index, builtin)
 
         assertTrue(source.exists("zh_ci.bin"))
-        val opened = source.open("zh_ci.bin")!!.use { it.readBytes().toString(StandardCharsets.UTF_8) }
+        val opened = requireNotNull(source.open("zh_ci.bin")) { "不应为空" }.use { it.readBytes().toString(StandardCharsets.UTF_8) }
         assertEquals("pack-bytes", opened)
         assertEquals("pack-bytes".length.toLong(), source.bytes("zh_ci.bin"))
     }
@@ -79,7 +78,7 @@ class PackWireTest {
         val source = PackAssetSource(disk, index, builtin)
 
         assertTrue(source.exists("char_dict.txt"))
-        val opened = source.open("char_dict.txt")!!.use { it.readBytes().toString(StandardCharsets.UTF_8) }
+        val opened = requireNotNull(source.open("char_dict.txt")) { "不应为空" }.use { it.readBytes().toString(StandardCharsets.UTF_8) }
         assertEquals("builtin-dict", opened)
         assertEquals("builtin-dict".length.toLong(), source.bytes("char_dict.txt"))
         assertNull("内置也没有的路径落空", source.open("ghost.bin"))
@@ -92,9 +91,8 @@ class PackWireTest {
         val manifest = PackManifest(listOf(packSpec), null)
         val wired = PackWiring.buildWired(emptyStore(disk), manifest, MapAssetSource { null }, DegradationLog(), disk)
 
-        val asset = wired.resolver.resolve(DataDomain.PERSON, "person.txt")
-        assertNotNull(asset)
-        assertEquals(ResolveStatus.Missing, asset!!.status)
+        val asset = requireNotNull(wired.resolver.resolve(DataDomain.PERSON, "person.txt")) { "不应为空" }
+        assertEquals(ResolveStatus.Missing, asset.status)
         assertEquals("p1-core", asset.needsPack)
         assertEquals(PackTier.P1, asset.packTier)
         assertNull("Missing 不带可读句柄", asset.handle)
@@ -103,14 +101,14 @@ class PackWireTest {
     @Test
     fun `索引不可读 在场全缺失且记降级日志`() {
         val disk = MemPackDisk()
-        disk.openWrite(PackLayout.INDEX_FILE)!!.use { it.write("{ broken".toByteArray()) }
+        requireNotNull(disk.openWrite(PackLayout.INDEX_FILE)) { "不应为空" }.use { it.write("{ broken".toByteArray()) }
         val store = emptyStore(disk)
         val log = DegradationLog()
         val index = PackPresenceIndex(store, PackManifest(emptyList(), null), log)
 
         assertTrue(index.degraded)
         assertNull("降级态在场表落空", index.presentOwner("char_dict.txt"))
-        assertTrue("降级应记一条日志", log.snapshot().isNotEmpty())
+        assertEquals("降级应记一条日志", 1, log.snapshot().size)
         assertTrue(log.snapshot().any { it.reason.contains("索引不可读") })
     }
 
@@ -124,15 +122,14 @@ class PackWireTest {
         writeMember(disk, "p1-core", "person.txt", "张三\t1900\t1980\t唐")
         val wired = PackWiring.buildWired(store, manifest, MapAssetSource { null }, DegradationLog(), disk)
 
-        val before = wired.resolver.resolve(DataDomain.PERSON, "person.txt")
-        assertNotNull(before)
-        assertNotEquals("卸载前在场可读", ResolveStatus.Missing, before!!.status)
+        val before = requireNotNull(wired.resolver.resolve(DataDomain.PERSON, "person.txt")) { "不应为空" }
+        assertNotEquals("卸载前在场可读", ResolveStatus.Missing, before.status)
 
         assertTrue(wired.hooks.uninstall("p1-core"))
         assertNull("摘片后在场归属立即清掉", wired.index.presentOwner("person.txt"))
 
-        val after = wired.resolver.resolve(DataDomain.PERSON, "person.txt")
-        assertEquals(ResolveStatus.Missing, after!!.status)
+        val after = requireNotNull(wired.resolver.resolve(DataDomain.PERSON, "person.txt")) { "不应为空" }
+        assertEquals(ResolveStatus.Missing, after.status)
         assertEquals("p1-core", after.needsPack)
         assertEquals(PackTier.P1, after.packTier)
     }
@@ -149,9 +146,8 @@ class PackWireTest {
         writeMember(disk, "p2-like", "shared.txt", "high")
 
         val index = PackPresenceIndex(store, PackManifest(listOf(low, high), null), DegradationLog())
-        val owner = index.presentOwner("shared.txt")
-        assertNotNull(owner)
-        assertEquals("低档位片胜", "p0-like", owner!!.packId)
+        val owner = requireNotNull(index.presentOwner("shared.txt")) { "不应为空" }
+        assertEquals("低档位片胜", "p0-like", owner.packId)
         assertEquals(PackTier.P0, owner.tier)
         assertEquals("一条路径只留一条归属", 1, index.presentSize())
     }
@@ -165,11 +161,9 @@ class PackWireTest {
         val first = PackWiring.build(emptyStore(disk), manifest, builtin, DegradationLog(), disk)
         val second = PackWiring.build(emptyStore(disk), manifest, builtin, DegradationLog(), disk)
 
-        val a = first.resolve(DataDomain.PERSON, "person.txt")
-        val b = second.resolve(DataDomain.PERSON, "person.txt")
-        assertNotNull(a)
-        assertNotNull(b)
-        assertEquals(a!!.status, b!!.status)
+        val a = requireNotNull(first.resolve(DataDomain.PERSON, "person.txt")) { "不应为空" }
+        val b = requireNotNull(second.resolve(DataDomain.PERSON, "person.txt")) { "不应为空" }
+        assertEquals(a.status, b.status)
         assertEquals(a.needsPack, b.needsPack)
         assertEquals(a.packTier, b.packTier)
         assertEquals(a.healthy, b.healthy)
@@ -178,9 +172,8 @@ class PackWireTest {
     @Test
     fun `依赖全缺省 装配不落抛 结论落缺失`() {
         val resolver = PackWiring.build(null, null, null, null)
-        val asset = resolver.resolve(DataDomain.DICT, "char_dict.txt")
-        assertNotNull(asset)
-        assertEquals(ResolveStatus.Missing, asset!!.status)
+        val asset = requireNotNull(resolver.resolve(DataDomain.DICT, "char_dict.txt")) { "不应为空" }
+        assertEquals(ResolveStatus.Missing, asset.status)
         assertNull(asset.needsPack)
         assertNull(asset.packTier)
     }

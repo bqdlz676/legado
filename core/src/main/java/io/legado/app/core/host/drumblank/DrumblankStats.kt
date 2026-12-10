@@ -65,9 +65,7 @@ class DrumblankStats {
         return summarize(emptyList())
     }
 
-    /**
-     * 有效条目数：总数减兜底数，供比例计算复用。
-     */
+    /** 有效条目数：总数减兜底数；同一口径复用给比例计算，避免两处各算一次漂移。 */
     fun validCount(stats: BlankStats): Int {
         return stats.total - stats.fallbackCount
     }
@@ -80,9 +78,7 @@ class DrumblankStats {
         return stats.total > 0 && validCount(stats) == 0
     }
 
-    /**
-     * 残误主类：取计数最多的兜底类别名；无兜底条目返回空串。
-     */
+    /** 残误主类：取计数最多的兜底类别名；无兜底条目返回空串，便于定位批次主要残误类型。 */
     fun dominantFallback(stats: BlankStats): String {
         val pairs = listOf(
             BlankKind.EMPTY_DRUM to stats.emptyDrumCount,
@@ -96,17 +92,13 @@ class DrumblankStats {
         return if (best == null || best.second == 0) "" else best.first.label
     }
 
-    /**
-     * 分布一行摘要：六类计数拼成"空卷筒 x、零摇柄 y"写法，供注记列表展示。
-     */
+    /** 分布一行摘要：六类计数拼成一行文案；计数顺序固定，注记列表逐行展示时口径一致。 */
     fun distributionText(stats: BlankStats): String {
         return "空卷筒 ${stats.emptyDrumCount}、零摇柄 ${stats.zeroCrankCount}、负井深 ${stats.negDepthCount}、" +
             "全 NaN ${stats.allNanCount}、极巨 ${stats.hugeCount}、极微 ${stats.tinyCount}"
     }
 
-    /**
-     * 兜底条目一句话：条数加占比，供注记列表直接落一行。
-     */
+    /** 兜底条目一句话：条数加占比；注记列表直接落一行，不必再现场拼百分比。 */
     fun fallbackText(stats: BlankStats): String {
         if (stats.total == 0) return "无条目"
         return "兜底 ${stats.fallbackCount} 条，占比 %.1f%%".format(stats.invalidRatio * 100.0)

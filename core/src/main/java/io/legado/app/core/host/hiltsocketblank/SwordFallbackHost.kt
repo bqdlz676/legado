@@ -8,7 +8,8 @@ package io.legado.app.core.host.hiltsocketblank
  */
 class SwordFallbackHost {
 
-    /** 主入口：按请求场景分发到对应清洗分支。 */
+    /** 主入口：按请求场景分发到对应清洗分支。
+     * 六类脏数据各自独立收口，避免一套泛化清洗互相覆盖，清洗口径可逐类回溯。 */
     fun resolve(request: FallbackRequest): FallbackResponse = when (request.kind) {
         FallbackKind.EMPTY_BLADE -> resolveEmpty(request)
         FallbackKind.ZERO_WIDTH -> resolveZeroWidth(request)

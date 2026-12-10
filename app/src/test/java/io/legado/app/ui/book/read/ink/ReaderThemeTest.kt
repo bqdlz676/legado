@@ -4,7 +4,6 @@ import io.legado.app.ui.components.ComponentPalette
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -24,10 +23,10 @@ class ReaderThemeTest {
 
     @Test
     fun `纸白护眼留烛光暗角暗色纯黑关闭`() {
-        assertTrue(ReaderTheme.PAPER_WHITE.showCandlelight)
-        assertTrue(ReaderTheme.PAPER_WHITE.showVignette)
-        assertTrue(ReaderTheme.EYE_CARE.showCandlelight)
-        assertTrue(ReaderTheme.EYE_CARE.showVignette)
+        assertEquals(true, ReaderTheme.PAPER_WHITE.showCandlelight)
+        assertEquals(true, ReaderTheme.PAPER_WHITE.showVignette)
+        assertEquals(true, ReaderTheme.EYE_CARE.showCandlelight)
+        assertEquals(true, ReaderTheme.EYE_CARE.showVignette)
 
         assertFalse(ReaderTheme.DARK.showCandlelight)
         assertFalse(ReaderTheme.DARK.showVignette)
@@ -53,8 +52,8 @@ class ReaderThemeTest {
 
     @Test
     fun `暗色保留颗粒纯黑颗粒反相入口保留`() {
-        assertTrue(ReaderTheme.DARK.paperGrain)
-        assertTrue(ReaderTheme.PURE_BLACK.paperGrain)
+        assertEquals(true, ReaderTheme.DARK.paperGrain)
+        assertEquals(true, ReaderTheme.PURE_BLACK.paperGrain)
     }
 
     @Test

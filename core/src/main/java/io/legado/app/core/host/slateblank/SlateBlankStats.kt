@@ -29,7 +29,7 @@ class SlateBlankStats {
         var valid = 0
         var placeholderTotal = 0
         reports.forEach { report ->
-            byCategory[report.category] = byCategory[report.category]!! + 1
+            byCategory[report.category] = (byCategory[report.category] ?: 0) + 1
             if (report.isValid) {
                 valid++
             } else {

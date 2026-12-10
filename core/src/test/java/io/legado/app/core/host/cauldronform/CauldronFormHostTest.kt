@@ -135,4 +135,100 @@ class CauldronFormHostTest {
         assertEquals(0.0, stats.averageCavityVolume, 1e-9)
         assertEquals(0.0, stats.validRatio, 1e-9)
     }
+
+    @Test
+    fun `mouth tag narrow and invalid empty`() {
+        val m = CauldronFormHost.form(100.0, 120.0, 80.0)
+        assertEquals("敛口", CauldronFormHost.mouthTag(m))
+        val bad = CauldronFormHost.form(0.0, 120.0, 80.0)
+        assertEquals("", CauldronFormHost.mouthTag(bad))
+    }
+
+    @Test
+    fun `belly tag deep and shallow`() {
+        val deep = CauldronFormHost.form(100.0, 120.0, 80.0)
+        assertEquals("深腹", CauldronFormHost.bellyTag(deep))
+        val shallow = CauldronFormHost.form(100.0, 120.0, 30.0)
+        assertEquals("浅腹", CauldronFormHost.bellyTag(shallow))
+    }
+
+    @Test
+    fun `iron weight and liter conversion fall back zero`() {
+        val m = CauldronFormHost.form(100.0, 120.0, 80.0)
+        assertTrue(CauldronFormHost.ironWeightFor(m.cavityVolume) > 0.0)
+        assertEquals(0.0, CauldronFormHost.ironWeightFor(-1.0), 1e-12)
+        assertEquals(m.cavityVolume / 1_000_000.0, CauldronFormHost.literOf(m.cavityVolume), 1e-12)
+        assertEquals(0.0, CauldronFormHost.literOf(0.0), 1e-12)
+    }
+
+    @Test
+    fun `filter valid and batch totals`() {
+        val items = listOf(
+            CauldronFormHost.form(100.0, 120.0, 80.0),
+            CauldronFormHost.form(0.0, 120.0, 80.0),
+        )
+        assertEquals(1, CauldronFormHost.filterValid(items).size)
+        assertTrue(CauldronFormHost.totalCavity(items) > 0.0)
+        assertTrue(CauldronFormHost.totalIronWater(items) > 0.0)
+    }
+
+    @Test
+    fun `form batch preserves order and keeps invalid`() {
+        val batch = CauldronFormHost.formBatch(listOf(
+            Triple(100.0, 120.0, 80.0),
+            Triple(0.0, 120.0, 80.0),
+        ))
+        assertEquals(2, batch.size)
+        assertEquals(CauldronFormHost.CODE_NON_POSITIVE, batch[1].errorCode)
+    }
+
+    @Test
+    fun `stats tag and error tallies`() {
+        val items = listOf(
+            CauldronFormHost.form(100.0, 120.0, 80.0),
+            CauldronFormHost.form(0.0, 120.0, 80.0),
+        )
+        assertEquals(1, CauldronFormStatsBuilder.countByError(items)[CauldronFormHost.CODE_NON_POSITIVE])
+        assertEquals(1, CauldronFormStatsBuilder.countByMouthTag(items)["敛口"])
+        assertEquals(1, CauldronFormStatsBuilder.countByBellyTag(items)["深腹"])
+        assertEquals(1, CauldronFormStatsBuilder.countDeepBelly(items))
+        assertEquals(1, CauldronFormStatsBuilder.countNarrowMouth(items))
+        assertTrue(CauldronFormStatsBuilder.averageLiter(items) > 0.0)
+        assertTrue(CauldronFormStatsBuilder.averageSideWall(items) > 0.0)
+    }
+
+    @Test
+    fun `upper dimension equality stays valid`() {
+        val m = CauldronFormHost.form(
+            CauldronFormHost.MAX_DIM, CauldronFormHost.MAX_DIM, CauldronFormHost.MAX_DIM
+        )
+        assertEquals(CauldronFormHost.CODE_OK, m.errorCode)
+    }
+
+    @Test
+    fun `mouth tags wide and straight`() {
+        val wide = CauldronFormHost.form(130.0, 120.0, 80.0)
+        assertEquals("侈口", CauldronFormHost.mouthTag(wide))
+        val straight = CauldronFormHost.form(120.0, 120.0, 80.0)
+        assertEquals("直口", CauldronFormHost.mouthTag(straight))
+    }
+
+    @Test
+    fun `model surface area and iron weight read back`() {
+        val m = CauldronFormHost.form(100.0, 120.0, 80.0)
+        assertEquals(m.bottomArea + m.sideWallArea, m.totalSurfaceArea, 1e-3)
+        assertEquals(m.ironWaterVolume * CauldronFormHost.IRON_DENSITY_KG_PER_MM3, m.ironWeightKg, 1e-12)
+    }
+
+    @Test
+    fun `stats extremes and iron water total`() {
+        val items = listOf(
+            CauldronFormHost.form(100.0, 120.0, 80.0),
+            CauldronFormHost.form(90.0, 110.0, 70.0),
+        )
+        val stats = CauldronFormStatsBuilder.build(items)
+        assertNotNull(stats.largest)
+        assertNotNull(stats.smallest)
+        assertTrue(CauldronFormHost.totalIronWater(items) > 0.0)
+    }
 }

@@ -181,4 +181,20 @@ class BambblankHostTest {
         h.dispatch(BlankEvent.Reset)
         assertEquals(3, h.stats.eventTotal)
     }
+
+    @Test
+    fun `snapshot keys tally empty invalid and per zero kind`() {
+        val h = host()
+        inspect(h, 0, 20, 6)
+        inspect(h, 100, 0, 6)
+        inspect(h, 100, 20, 6)
+        val snap = h.stats.snapshot()
+        assertEquals(3, snap["eventTotal"])
+        assertEquals(2, snap["emptyCount"])
+        assertEquals(1, snap["heightZeroCount"])
+        assertEquals(1, snap["pitchInvalidCount"])
+        assertEquals(0, snap["diameterZeroCount"])
+        assertEquals(0, snap["invalidCount"])
+        assertEquals(0, h.reasonCode)
+    }
 }

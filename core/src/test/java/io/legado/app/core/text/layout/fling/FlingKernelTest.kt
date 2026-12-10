@@ -223,7 +223,8 @@ class FlingKernelTest {
         assertEquals(2, stats.noBounceCount)
         assertEquals(1, stats.absorbedCount)
         assertEquals(120.0, stats.totalDistance, 1e-12)
-        assertEquals(50.0 / 3.0, stats.averageV0!!, 1e-12)
+        val averageV0 = requireNotNull(stats.averageV0) { "平均初速应非空" }
+        assertEquals(50.0 / 3.0, averageV0, 1e-12)
         assertEquals(30.0, stats.maxOvershoot, 1e-12)
         assertEquals(2.0, stats.maxResidual, 1e-12)
 

@@ -1,6 +1,7 @@
 package io.legado.app.core.host.crossbowform
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -133,5 +134,82 @@ class CrossbowformHostTest {
         assertEquals(0, stats.total)
         assertEquals(0.0, stats.averageRange, 1e-9)
         assertEquals(0.0, stats.maxForce, 1e-9)
+    }
+
+    @Test
+    fun `validate code order numeric limb string force geom`() {
+        assertEquals(FORM_OK, host.validate(60.0, 80.0, 60.0))
+        assertEquals(FORM_ERR_LIMB, host.validate(0.0, 80.0, 60.0))
+        assertEquals(FORM_ERR_STRING, host.validate(60.0, 0.0, 60.0))
+        assertEquals(FORM_ERR_FORCE, host.validate(60.0, 80.0, -1.0))
+        assertEquals(FORM_ERR_GEOM, host.validate(30.0, 70.0, 10.0))
+    }
+
+    @Test
+    fun `helper fallbacks on invalid input`() {
+        assertEquals(80.0, host.spanOf(80.0), 1e-9)
+        assertEquals(0.0, host.spanOf(0.0), 1e-9)
+        assertEquals(40.0, host.marginOf(60.0, 80.0), 1e-9)
+        assertEquals(0.0, host.marginOf(0.0, 80.0), 1e-9)
+        val ok = host.compute(60.0, 80.0, 60.0)
+        // rangeOf 口径为力×拱高比×系数，与 effectiveRange 同口径（CrossbowformHost:115-119），不再除力
+        assertEquals(ok.effectiveRange, host.rangeOf(60.0, ok.braceHeight, 60.0), 1e-9)
+        assertEquals(0.0, host.rangeOf(-1.0, ok.braceHeight, 60.0), 1e-9)
+    }
+
+    @Test
+    fun `valid only filter and in range`() {
+        val items = host.computeBatch(listOf(Triple(60.0, 80.0, 60.0), Triple(0.0, 80.0, 60.0)))
+        assertEquals(1, host.validOnly(items).size)
+        assertTrue(host.inRange(60.0, 80.0, 60.0))
+        assertFalse(host.inRange(0.0, 80.0, 60.0))
+    }
+
+    @Test
+    fun `model flags fingerprint summary`() {
+        val m = host.compute(60.0, 80.0, 60.0)
+        assertTrue(m.geometryClosed())
+        assertTrue(m.marginAdequate())
+        assertEquals(m.effectiveRange / 60.0, m.rangePerForce(), 1e-9)
+        assertTrue(m.fingerprint().contains("60.0"))
+        assertTrue(m.summary().contains("射程"))
+    }
+
+    @Test
+    fun `stats tally averages force margin brace`() {
+        val items = host.computeBatch(
+            listOf(
+                Triple(60.0, 80.0, 60.0),
+                Triple(60.0, 80.0, 150.0),
+                Triple(0.0, 80.0, 60.0)
+            )
+        )
+        val stats = CrossbowformStatsCollector().tally(items)
+        assertEquals(2, stats.valid)
+        assertEquals(150.0, stats.maxForce, 1e-9)
+        assertEquals(105.0, stats.averageForce, 1e-9)
+        assertEquals(80.0, stats.totalMargin, 1e-9)
+        assertEquals(40.0, stats.averageMargin, 1e-9)
+        val brace = Math.sqrt(60.0 * 60.0 - 40.0 * 40.0)
+        assertEquals(brace, stats.maxBrace, 1e-6)
+    }
+
+    @Test
+    fun `stats reject strong tight closed brace per force`() {
+        val items = host.computeBatch(
+            listOf(
+                Triple(60.0, 80.0, 60.0),
+                Triple(60.0, 80.0, 150.0),
+                Triple(0.0, 80.0, 60.0)
+            )
+        )
+        val collector = CrossbowformStatsCollector()
+        assertEquals(1.0 / 3.0, collector.rejectRate(items), 1e-9)
+        assertEquals(1, collector.strongCount(items))
+        assertEquals(2, collector.tightStringCount(items))
+        assertEquals(2, collector.closedGeometryCount(items))
+        val brace = Math.sqrt(60.0 * 60.0 - 40.0 * 40.0)
+        assertEquals(2.0 * brace, collector.totalBrace(items), 1e-6)
+        assertTrue(collector.averageRangePerForce(items) > 0.0)
     }
 }

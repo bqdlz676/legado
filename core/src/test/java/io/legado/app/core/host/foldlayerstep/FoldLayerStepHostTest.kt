@@ -265,4 +265,38 @@ class FoldLayerStepHostTest {
         assertEquals(1, ordered.first { it.first == "折叠" }.second)
         assertEquals(0, ordered.first { it.first == "细镂" }.second)
     }
+
+    @Test
+    fun `Host 窗口边界集合阶序注记出口回查`() {
+        assertEquals(0..StepSpec.MAX_FOLD, host.foldCountWindow())
+        assertEquals(setOf(1, 3, 5, 7), host.boundarySet())
+        assertEquals(5, host.stageCodeOf(CutStage.RELEASE))
+        assertTrue(host.stageNote(CutStage.RELEASE).contains("揭离"))
+        assertEquals(0 to 1, host.neighbors(0))
+        assertEquals(StepSpec.MAX_FOLD + 1, host.intervals()[4].upper)
+        assertEquals(CutStage.FOLD, host.classifyByFold(1).stage)
+    }
+
+    @Test
+    fun `Stats 批次合格率阶序覆盖失败分组边界对齐回查`() {
+        val results = listOf(
+            host.classifyByFold(0),
+            host.classifyByFold(1),
+            host.classifyByFold(3),
+            host.classify(FoldLayerStepInput(-1, 0.1)),
+            host.classify(FoldLayerStepInput(3, Double.NaN))
+        )
+        assertEquals(3, stats.summarize(results).okCount)
+        assertEquals(2, stats.summarize(results).invalidCount)
+        assertEquals(3.0 / 5.0, stats.passRatio(results), 1e-9)
+        assertEquals(2.0 / 5.0, stats.invalidRatio(results), 1e-9)
+        assertEquals(2.0, stats.averageStageCode(results), 1e-9)
+        assertEquals(3.0 / 5.0, stats.completionRatio(results), 1e-9)
+        assertEquals(listOf(CutStage.DRAFT, CutStage.FOLD, CutStage.ROUGH), stats.orderedStages(results))
+        assertEquals(1, stats.countInvalidByCode(results, StepCode.BAD_FOLD))
+        assertEquals(1, stats.countInvalidByCode(results, StepCode.BAD_NAN))
+        assertEquals(2, stats.boundaryAlignedCount(results))
+        assertEquals(0.0, stats.safeRatio(0, 0), 1e-9)
+        assertEquals(0.5, stats.safeRatio(2, 4), 1e-9)
+    }
 }

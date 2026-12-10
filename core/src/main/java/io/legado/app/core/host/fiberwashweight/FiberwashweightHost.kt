@@ -34,9 +34,7 @@ class FiberwashweightHost {
     var stats: FiberwashweightStats = FiberwashweightStats.Empty
         private set
 
-    private var configured: Boolean = false
-
-    /** 事件入口。 */
+    /** 事件入口：每条事件先累计 eventTotal，再按 Rank 出榜 / Reset 清结论，判定与计数在同一处收口。 */
     fun dispatch(event: WeightEvent): WeightResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -66,7 +64,6 @@ class FiberwashweightHost {
             lastHint = "fiberwashweight-empty-list"
             reasonCode = 0
             state = emptyResolution(e.scheme)
-            configured = true
             stage = WeightStage.Empty
             return state
         }
@@ -119,14 +116,12 @@ class FiberwashweightHost {
             weightQ = wQ,
             weightB = wB,
         )
-        configured = true
         stage = WeightStage.Ready
         return state
     }
 
     private fun onReset(): WeightResolution {
         state = emptyResolution(WeightScheme.BALANCED)
-        configured = false
         stage = WeightStage.Empty
         reasonCode = 0
         lastMark = WeightMark.READY

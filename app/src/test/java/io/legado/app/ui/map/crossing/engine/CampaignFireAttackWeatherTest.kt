@@ -22,7 +22,7 @@ class CampaignFireAttackWeatherTest {
     fun `SPREAD 中等风加干热 火势蔓延 折损放大且士气下降`() {
         val outcome = CampaignController.evaluateFireAttack(windMps = 6.0, temperatureC = 32.0, eventFrac = null)
         assertEquals(FireAttackRule.SPREAD, outcome.rule)
-        assertTrue(outcome.moraleDrops)
+        assertEquals(true, outcome.moraleDrops)
         // 0.35 × 1.35（蔓延） × 1.15（干热） = 0.543375
         assertEquals(0.543375, outcome.damageFrac, 1e-6)
     }
@@ -31,7 +31,7 @@ class CampaignFireAttackWeatherTest {
     fun `CONTAINED 静风常温 火势受控 基础折损士气下降`() {
         val outcome = CampaignController.evaluateFireAttack(windMps = 0.0, temperatureC = 15.0, eventFrac = null)
         assertEquals(FireAttackRule.CONTAINED, outcome.rule)
-        assertTrue(outcome.moraleDrops)
+        assertEquals(true, outcome.moraleDrops)
         assertEquals(0.35, outcome.damageFrac, 1e-6)
     }
 
@@ -39,7 +39,7 @@ class CampaignFireAttackWeatherTest {
     fun `BACKFIRE 极强风 火势反噬 折损收窄且士气不降`() {
         val outcome = CampaignController.evaluateFireAttack(windMps = 14.0, temperatureC = 30.0, eventFrac = null)
         assertEquals(FireAttackRule.BACKFIRE, outcome.rule)
-        assertTrue(!outcome.moraleDrops)
+        assertEquals(false, outcome.moraleDrops)
         // 0.35 × 0.40（反噬） × 1.15（干热） = 0.161
         assertEquals(0.161, outcome.damageFrac, 1e-6)
     }
@@ -116,7 +116,7 @@ class CampaignFireAttackWeatherTest {
     fun `大风叠加严寒 风优先判反噬 不被寒冷改写`() {
         val outcome = CampaignController.evaluateFireAttack(windMps = 11.0, temperatureC = -10.0, eventFrac = null)
         assertEquals(FireAttackRule.BACKFIRE, outcome.rule)
-        assertTrue(!outcome.moraleDrops)
+        assertEquals(false, outcome.moraleDrops)
     }
 
     @Test

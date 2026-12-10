@@ -159,4 +159,50 @@ class FlapwingHostTest {
         val emptySnap = FlapwingStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `综合批次分项计数快照键与打点时间戳`() {
+        val h = FlapwingHost()
+        h.dispatch(FlapwingEvent.SetFlap(64, 4, 1000L))
+        h.dispatch(FlapwingEvent.SetFlap(16, 5, 1001L))
+        h.dispatch(FlapwingEvent.SetFlap(0, 5, 1002L))
+        h.dispatch(FlapwingEvent.SetFlap(64, 4, 1003L))
+        h.dispatch(FlapwingEvent.SetFlap(-4, 5, 1004L))
+        val s = h.stats
+        assertEquals(5, s.eventTotal)
+        // success 落在第 1、2、4 条（第 4 条与第 3 条空条目不同参，非幂等），共 3 次；第 3 条记 empty，第 5 条非法
+        assertEquals(3, s.successCount)
+        assertEquals(1, s.overflowCount)
+        assertEquals(1, s.emptyCount)
+        assertEquals(1, s.idempotentCount)
+        assertEquals(1, s.failedCount)
+        assertEquals(0, s.rejectedCount)
+        assertEquals(1003L, s.lastSeenMs)
+        val snap = s.snapshot()
+        assertEquals(7, snap.size)
+        assertTrue(snap.containsKey("eventTotal"))
+        assertTrue(snap.containsKey("overflowCount"))
+        assertTrue(snap.containsKey("idempotentCount"))
+    }
+
+    @Test
+    fun `书名恰满容不溢出复位保留计数挡回不改时间戳`() {
+        val h = FlapwingHost()
+        h.dispatch(FlapwingEvent.SetFlap(32, 4, 2000L))
+        assertEquals(2, h.state.capacityRows)
+        assertEquals(4, h.state.capacityChars)
+        assertEquals(0, h.state.overflowChars)
+        assertFalse(h.state.shrinkNeeded)
+        h.dispatch(FlapwingEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(1, h.stats.successCount)
+        assertEquals(2000L, h.stats.lastSeenMs)
+
+        val h2 = FlapwingHost()
+        h2.dispatch(FlapwingEvent.SetFlap(-4, 5, 3000L))
+        h2.dispatch(FlapwingEvent.SetFlap(64, 4, 3001L))
+        assertEquals(1, h2.stats.rejectedCount)
+        assertEquals(FlapwingStage.Failed, h2.stage)
+        assertEquals(0L, h2.stats.lastSeenMs)
+    }
 }

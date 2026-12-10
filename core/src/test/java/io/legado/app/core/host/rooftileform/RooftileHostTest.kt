@@ -3,6 +3,7 @@ package io.legado.app.core.host.rooftileform
 import org.junit.Test
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 
 /**
@@ -77,6 +78,20 @@ class RooftileHostTest {
         assertEquals(RooftileErr.ERR_PITCH, r.err)
     }
 
+    /** 边界值：长/宽恰等于上限 1000、垄距恰等于下限 0.01，判定式 `> MAX_DIM`/`< MIN_PITCH`（Host:35,41），包容性。 */
+    @Test
+    fun `尺寸与垄距恰等于上下限 仍判 OK`() {
+        val r = host.compute(RooftileConst.MAX_DIM_M, RooftileConst.MAX_DIM_M, 30.0, RooftileConst.MIN_PITCH_M)
+        assertEquals(RooftileErr.OK, r.err)
+    }
+
+    /** 边界值：坡角恰等于上界 89.5°，判定式 `angle < MAX_ANGLE_DEG`（Host:125），上界排他。 */
+    @Test
+    fun `坡角恰等于上界八九点五返回 ERR_ANGLE`() {
+        val r = host.compute(10.0, 6.0, RooftileConst.MAX_ANGLE_DEG, 0.3)
+        assertEquals(RooftileErr.ERR_ANGLE, r.err)
+    }
+
     /** 零坡角合法：平屋面斜长等于水平宽，面积为长乘宽。 */
     @Test
     fun `零坡角 按平屋面出量`() {
@@ -106,6 +121,31 @@ class RooftileHostTest {
         val a = host.compute(10.0, 6.0, 30.0, 0.3)
         val b = host.compute(10.0, 6.0, 30.0, 0.3)
         assertEquals(a, b)
+    }
+
+    // 手算：平坡分界 `angle < FLAT_LIMIT_DEG(5.0)`，5.0 压线不算平坡，4.99 邻外第一值按平坡口径。
+    @Test
+    fun `平坡分界角五度压线不算平坡`() {
+        val at = host.compute(10.0, 6.0, 5.0, 0.3)
+        assertEquals(RooftileErr.OK, at.err)
+        assertFalse(at.flatRoof)
+        val below = host.compute(10.0, 6.0, 4.99, 0.3)
+        assertTrue(below.flatRoof)
+    }
+
+    // 手算：坡角上界排他 `angle < MAX_ANGLE_DEG(89.5)`，89.51 邻外第一值落 ERR_ANGLE。
+    @Test
+    fun `坡角邻外上界八九点五一判角错`() {
+        val r = host.compute(10.0, 6.0, 89.51, 0.3)
+        assertEquals(RooftileErr.ERR_ANGLE, r.err)
+    }
+
+    // 手算：面积分档 `<20` 小、`<60` 中、其余大；20.0 与 60.0 压线归高档，19.99 邻外归小档。
+    @Test
+    fun `面积分档分界二十与六十归高档`() {
+        assertEquals("中屋面", RooftileTier.tierOf(20.0))
+        assertEquals("大屋面", RooftileTier.tierOf(60.0))
+        assertEquals("小屋面", RooftileTier.tierOf(19.99))
     }
 
     /** 负坡角同样归坡角错误。 */

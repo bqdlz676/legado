@@ -4,7 +4,6 @@ import io.legado.app.ui.book.read.vertical.VerticalTokens
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -40,10 +39,10 @@ class ReaderPresetTest {
         assertEquals(1.5f, preset.lineHeightRatio, 0.0f)
         assertEquals(1.0f, preset.gapRatio, 0.0f)
         assertEquals(2, preset.paragraphIndentChars)
-        assertTrue(preset.hasParagraphIndent)
+        assertEquals(true, preset.hasParagraphIndent)
         assertEquals(PageTurnStyle.Slide, preset.turnStyle)
-        assertTrue(preset.isHorizontal)
-        assertTrue(preset.footerProgressLine)
+        assertEquals(true, preset.isHorizontal)
+        assertEquals(true, preset.footerProgressLine)
     }
 
     @Test

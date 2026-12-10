@@ -207,4 +207,24 @@ class SheetHostTest {
         assertEquals(0.6958333, host.score(), 1e-6)
         assertEquals(6958, host.snapshot()["scorePermille"])
     }
+
+    // 事件总数随每条事件累加。
+    @Test
+    fun `sheet3 event total accumulates across events`() {
+        val host = SheetHost()
+        host.dispatch(SheetEvent.Stock(24, 8))
+        host.dispatch(SheetEvent.Add(8))
+        host.dispatch(SheetEvent.Inset(4))
+        assertEquals(3, host.statsSnapshot()["eventTotal"])
+    }
+
+    // 中值规格折算中值分：24/8 无叠满、无宽边距。
+    @Test
+    fun `sheet3 mid stock computes mid score`() {
+        val host = SheetHost()
+        host.dispatch(SheetEvent.Stock(24, 8))
+        assertEquals(0.5, host.score(), 1e-6)
+        assertFalse(host.state().packed)
+        assertFalse(host.state().wideMargin)
+    }
 }

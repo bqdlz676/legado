@@ -1,6 +1,7 @@
 package io.legado.app.core.host.courtyardblank
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -149,5 +150,55 @@ class CourtyardBlankHostTest {
             )
         )
         assertTrue(stats.allFallbackClamped(results))
+    }
+
+    @Test
+    fun `audit field flags and batch audit totals`() {
+        val normal = host.sanitize(BlankInput(10.0, 0.3, 4.0))
+        val empty = host.sanitize(BlankInput(0.0, 0.3, 4.0))
+        val normalAudit = host.auditField(BlankInput(10.0, 0.3, 4.0), normal)
+        assertFalse(normalAudit[0].outOfRange)
+        val emptyAudit = host.auditField(BlankInput(0.0, 0.3, 4.0), empty)
+        assertTrue(emptyAudit[0].outOfRange)
+        val batch = host.auditBatch(
+            listOf(BlankInput(10.0, 0.3, 4.0), BlankInput(0.0, 0.3, 4.0), BlankInput(10.0, 0.0, 4.0)),
+            host.sanitizeAll(listOf(BlankInput(10.0, 0.3, 4.0), BlankInput(0.0, 0.3, 4.0), BlankInput(10.0, 0.0, 4.0)))
+        )
+        assertEquals(3, batch.total)
+        assertEquals(2, batch.fallbackCount)
+        assertEquals(9, batch.audits.size)
+    }
+
+    @Test
+    fun `derive clamp distribution averages ratio`() {
+        val results = host.sanitizeAll(
+            listOf(
+                BlankInput(10.0, 0.3, 4.0),
+                BlankInput(0.0, 0.3, 4.0),
+                BlankInput(10.0, 0.0, 4.0),
+            )
+        )
+        val derived = stats.derive(results)
+        assertEquals(2, derived.clampCount)
+        assertEquals(3, derived.distribution.size)
+        assertEquals(10.0, derived.avgLength, 1e-9)
+        assertEquals((0.3 + 0.3 + 0.05) / 3.0, derived.avgThickness, 1e-9)
+        assertEquals(4.0, derived.avgTowers, 1e-9)
+        assertEquals(2.0 / 3.0, stats.fallbackRatio(derived), 1e-9)
+    }
+
+    @Test
+    fun `labels signature text describe covers byCase integral`() {
+        val results = host.sanitizeAll(
+            listOf(BlankInput(10.0, 0.3, 4.0), BlankInput(0.0, 0.3, 4.0))
+        )
+        assertEquals(2, stats.caseLabels(results).size)
+        assertTrue(stats.signature(results[0]).contains("正常"))
+        assertTrue(stats.distributionText(stats.derive(results)).contains("空围墙"))
+        assertTrue(stats.describe(results[1]).contains("空围墙"))
+        assertTrue(stats.coversCase(results, BlankCase.EMPTY_WALL))
+        assertEquals(1, stats.byCase(results, BlankCase.EMPTY_WALL).size)
+        assertTrue(stats.towersAreIntegral(results))
+        assertEquals(2, stats.coveredLabels(results).size)
     }
 }

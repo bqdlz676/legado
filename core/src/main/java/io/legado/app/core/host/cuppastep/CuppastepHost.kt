@@ -40,7 +40,7 @@ class CuppastepHost {
      */
     fun classify(diameter: Double): StepRecord {
         // 有限性先行：NaN 与无穷大参与比较会绕过所有档位，单列错误码。
-        if (!diameter.isFinite()) {
+        if (!isFinite(diameter)) {
             return invalid(diameter, StepCode.ERR_NAN, "直径含 NaN 或无穷大，无法落阶")
         }
 
@@ -94,7 +94,7 @@ class CuppastepHost {
      * 用途：边界件在台账里要单独提示归属规则；浮点比对用 EPS 吸收录入抖动。
      */
     fun isBoundary(diameter: Double): Boolean {
-        if (!diameter.isFinite() || diameter <= eps) {
+        if (!isFinite(diameter) || diameter <= eps) {
             return false
         }
         for (boundary in boundaries) {
@@ -110,7 +110,7 @@ class CuppastepHost {
      * 适用条件：落阶存疑时的辅助回源；直径非有限时返回边界首值，不抛异常。
      */
     fun nearestBoundary(diameter: Double): Double {
-        if (!diameter.isFinite()) {
+        if (!isFinite(diameter)) {
             return boundaries.first()
         }
         var nearest = boundaries.first()
@@ -203,4 +203,7 @@ class CuppastepHost {
             message = message
         )
     }
+
+    /** 有限性判断：NaN 与正负无穷都视为不可用。 */
+    private fun isFinite(value: Double): Boolean = !value.isNaN() && !value.isInfinite()
 }

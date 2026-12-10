@@ -86,6 +86,9 @@ class InkstipplingHost {
     /** 当前过密标记（快照回读）。 */
     private var overDense: Boolean = false
 
+    /** 上一帧过密状态：用于 false→true 边沿触发，避免同一记录被两个 setter 重复计次。 */
+    private var wasOverDense: Boolean = false
+
     /** 上一条原始点数；用于判据⑤幂等比对。 */
     private var rawDot: Int? = null
 
@@ -131,11 +134,7 @@ class InkstipplingHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkstipplingMark.CLAMPED
             }
-            overDense -> {
-                degraded = true
-                stats = stats.copy(overDenseCount = stats.overDenseCount + 1)
-                lastMark = InkstipplingMark.OVER_DENSE
-            }
+            overDense -> lastMark = InkstipplingMark.OVER_DENSE
             else -> lastMark = InkstipplingMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -175,11 +174,7 @@ class InkstipplingHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkstipplingMark.CLAMPED
             }
-            overDense -> {
-                degraded = true
-                stats = stats.copy(overDenseCount = stats.overDenseCount + 1)
-                lastMark = InkstipplingMark.OVER_DENSE
-            }
+            overDense -> lastMark = InkstipplingMark.OVER_DENSE
             else -> lastMark = InkstipplingMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -193,6 +188,7 @@ class InkstipplingHost {
         dotsKnown = false
         coverage = 0f
         overDense = false
+        wasOverDense = false
         rawDot = null
         rawDensity = null
         degraded = false
@@ -207,7 +203,14 @@ class InkstipplingHost {
         val factor = DENSITY_BASE + density * DENSITY_GAIN
         val rawCoverage = dotCount.toFloat() / DOT_DIVISOR * factor
         coverage = rawCoverage.coerceIn(0f, 1f)
-        overDense = coverage > OVER_DENSE_THRESHOLD
+        val nextOverDense = coverage > OVER_DENSE_THRESHOLD
+        // 合取从属标记：只在 false→true 边沿累计，两个 setter 共用本段判定，同一条记录不双计。
+        if (nextOverDense && !wasOverDense) {
+            degraded = true
+            stats = stats.copy(overDenseCount = stats.overDenseCount + 1)
+        }
+        wasOverDense = nextOverDense
+        overDense = nextOverDense
     }
 
     private fun refreshStage() {

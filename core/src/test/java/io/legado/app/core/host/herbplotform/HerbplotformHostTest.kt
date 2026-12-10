@@ -155,4 +155,30 @@ class HerbplotformHostTest {
         assertTrue(results[0].ok)
         assertTrue(!results[1].ok)
     }
+
+    // 对账 · 排布分解：栽植跨度按（株数-1）乘株距，边缘余量回零到非负。
+    @Test
+    fun `breakdown planted span and edge margin`() {
+        val state = host.evaluate(PlotFormInput(3.0, 2.0, 1.0))
+        val breakdown = host.breakdown(state)
+        assertEquals(3.0, breakdown.plantedRowLength, 1e-9)
+        assertEquals(2.0, breakdown.plantedColWidth, 1e-9)
+        assertEquals(0.0, breakdown.edgeMarginX, 1e-9)
+        assertEquals(0.0, breakdown.edgeMarginY, 1e-9)
+    }
+
+    // 对账 · 平均单株占地回查；利用率最高的成功批次回查。
+    @Test
+    fun `average area per plant and best utilization`() {
+        val results = host.evaluateAll(
+            listOf(
+                PlotFormInput(5.0, 5.0, 0.8),
+                PlotFormInput(3.0, 2.0, 1.0),
+            )
+        )
+        // areaPerPlant=spacing²：0.8²=0.64、1.0²=1.0，okList 均值=(0.64+1.0)/2=0.82（Stats.kt:80-83、Host.kt:28）
+        assertEquals(0.82, stats.averageAreaPerPlant(results), 1e-9)
+        val best = stats.bestUtilization(results)
+        assertTrue(best!!.ok)
+    }
 }

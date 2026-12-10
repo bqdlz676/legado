@@ -9,7 +9,7 @@ import kotlin.math.hypot
  */
 class ButterflyBlankHost {
 
-    /** 主入口：按固定优先级归类空态，任一情形都有对应类别与数值。 */
+    /** 主入口：按固定优先级归类空态，任一情形都有对应类别与数值；退化分支先于距离公式收口，外部不自行套邻距口径。 */
     fun handle(points: List<BlankPoint>, frameId: String): BlankFrame {
         // 空采样：直接归 EMPTY，距离记 0；适用条件：帧内尚未抓到任何点位。
         if (points.isEmpty()) {

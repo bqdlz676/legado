@@ -183,4 +183,29 @@ class InkindigotineHostTest {
         assertTrue(snap.containsKey("clampedCount"))
         assertTrue(snap.containsKey("successCount"))
     }
+
+    @Test
+    fun `failed reason names pigment field`() {
+        val h = host()
+        pigment(h, Float.NaN)
+        assertTrue(h.reason!!.contains("素含量"))
+    }
+
+    @Test
+    fun `failed reason names vat field`() {
+        val h = host()
+        pigment(h, 0.5f)
+        vat(h, Float.POSITIVE_INFINITY)
+        assertTrue(h.reason!!.contains("酸碱度"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = host()
+        pigment(h, Float.NaN)
+        h.dispatch(InkindigotineEvent.Reset)
+        assertEquals(InkindigotineStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkindigotineMark.PLAIN, h.lastMark)
+    }
 }

@@ -152,7 +152,9 @@ class DictionaryPopupHostTest {
         h.dispatch(DictionaryEvent.Result(result("孤帆", listOf("孤单的船帆"))))
         h.dispatch(DictionaryEvent.Query("远影"))
         h.dispatch(DictionaryEvent.Result(result("孤帆", listOf("过期释义"))))
-        assertEquals("孤单的船帆", h.result?.definitions?.first())
+        // 切换到新词「远影」时新查询已清空 result（DictionaryPopupHost:97-98）；
+        // 过期释义按 stale 丢弃不再覆写（:107-113），故 result 保持 null
+        assertEquals(null, h.result)
         assertEquals(PopupPhase.LOADING, h.phase)
     }
 
@@ -163,5 +165,33 @@ class DictionaryPopupHostTest {
         h.dispatch(DictionaryEvent.Retry)
         assertEquals(DictMark.INVALID, h.lastMark)
         assertEquals(PopupPhase.LOADING, h.phase)
+    }
+
+    @Test
+    fun `timeout when not loading is invalid`() {
+        val h = host()
+        h.dispatch(DictionaryEvent.Timeout)
+        assertEquals(DictMark.INVALID, h.lastMark)
+        assertEquals(PopupPhase.IDLE, h.phase)
+    }
+
+    @Test
+    fun `event total counts every dispatch`() {
+        val h = host()
+        h.dispatch(DictionaryEvent.Query("客栈"))
+        h.dispatch(DictionaryEvent.Result(result("客栈", listOf("旅舍"))))
+        h.dispatch(DictionaryEvent.Dismiss)
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `snapshot carries all five stat keys`() {
+        val h = host()
+        h.dispatch(DictionaryEvent.Query("渔火"))
+        val snap = h.stats.snapshot()
+        assertEquals(
+            setOf("eventTotal", "rejectedCount", "dedupCount", "staleCount", "cachedCount"),
+            snap.keys,
+        )
     }
 }

@@ -146,4 +146,25 @@ class InkarchilHostTest {
         assertEquals(0, empty.eventTotal)
         assertFalse(empty.snapshot().values.any { it != 0 })
     }
+
+    @Test
+    fun `coordinate at limit accepted just beyond rejected`() {
+        val h = host()
+        val limit = InkarchilHost.COORD_LIMIT
+        h.dispatch(InkarchilEvent.Sample(seed = 1L, x = limit, y = 0))
+        assertEquals(1, h.state.samples.size)
+        h.dispatch(InkarchilEvent.Sample(seed = 1L, x = limit + 1, y = 0))
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(InkarchilMark.REJECTED, h.lastMark)
+    }
+
+    @Test
+    fun `reset keeps degraded flag after earlier rejection`() {
+        val h = host()
+        h.dispatch(InkarchilEvent.Sample(seed = 1L, x = Int.MAX_VALUE, y = 0))
+        h.dispatch(InkarchilEvent.Reset)
+        assertEquals(0, h.state.samples.size)
+        // 现状口径：degradedSeen 一经置位 Reset 不清，复位后仍保持 Degraded。
+        assertEquals(InkarchilStage.Degraded, h.stage)
+    }
 }

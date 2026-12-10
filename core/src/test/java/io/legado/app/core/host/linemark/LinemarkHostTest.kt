@@ -75,6 +75,18 @@ class LinemarkHostTest {
     }
 
     @Test
+    fun `infinite page height fails`() {
+        val h = LinemarkHost()
+        h.dispatch(LinemarkEvent.Locate(listOf(10f), 20f, 20f, 20f, Float.POSITIVE_INFINITY, 1000L))
+        assertEquals(LinemarkStage.Failed, h.stage)
+        assertEquals(1, h.stats.rejectedCount)
+        // -∞ 偏移同为非有限，同样拒收
+        val neg = LinemarkHost()
+        neg.dispatch(LinemarkEvent.Locate(listOf(Float.NEGATIVE_INFINITY), 20f, 20f, 20f, 200f, 1000L))
+        assertEquals(LinemarkStage.Failed, neg.stage)
+    }
+
+    @Test
     fun `offset beyond text height fails`() {
         val h = LinemarkHost()
         h.dispatch(LinemarkEvent.Locate(listOf(200f), 20f, 20f, 20f, 200f, 1000L))
@@ -132,5 +144,54 @@ class LinemarkHostTest {
         assertEquals(1, snap["eventTotal"])
         assertEquals(1, snap["avoidCount"])
         assertTrue(LinemarkStats.Empty.snapshot().values.all { it == 0 })
+    }
+
+    @Test
+    fun `reset keeps avoid and success tally`() {
+        val h = LinemarkHost()
+        h.dispatch(LinemarkEvent.Locate(listOf(2f), 20f, 20f, 20f, 200f, 1000L))
+        h.dispatch(LinemarkEvent.Reset)
+        assertEquals(1, h.stats.avoidCount)
+        assertEquals(1, h.stats.successCount)
+    }
+
+    @Test
+    fun `event total increments per dispatched event`() {
+        val h = LinemarkHost()
+        h.dispatch(LinemarkEvent.Locate(listOf(40f), 20f, 20f, 20f, 200f, 1000L))
+        h.dispatch(LinemarkEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `empty host snapshot all zero`() {
+        val snap = LinemarkHost().stats.snapshot()
+        assertEquals(0, snap["eventTotal"])
+        assertEquals(0, snap["avoidCount"])
+        assertEquals(0, snap["rejectedCount"])
+    }
+
+    @Test
+    fun `failed stage rejects later locate without recompute`() {
+        val h = LinemarkHost()
+        h.dispatch(LinemarkEvent.Locate(listOf(-1f), 20f, 20f, 20f, 200f, 1000L))
+        h.dispatch(LinemarkEvent.Locate(listOf(40f), 20f, 20f, 20f, 200f, 1000L))
+        assertEquals(LinemarkMark.REJECTED, h.lastMark)
+        assertEquals(2, h.stats.rejectedCount)
+    }
+
+    @Test
+    fun `snapshot exposes stable five keys`() {
+        val snap = LinemarkHost().stats.snapshot()
+        assertEquals(5, snap.size)
+        assertTrue(snap.containsKey("collisionCount"))
+        assertTrue(snap.containsKey("successCount"))
+    }
+
+    @Test
+    fun `collision batch tallies collision once`() {
+        val h = LinemarkHost()
+        h.dispatch(LinemarkEvent.Locate(listOf(10f, 12f), 20f, 20f, 20f, 200f, 1000L))
+        assertEquals(1, h.stats.collisionCount)
     }
 }

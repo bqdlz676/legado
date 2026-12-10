@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkboneblack2
 
+import kotlin.math.min
+
 /**
  * 骨黑墨状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，炭料 / 胶料钳制、
  * 墨色深度折算与深墨达成判定收口在本类，接线侧只能发事件不能就地改状态；
@@ -205,5 +207,5 @@ class Inkboneblack2Host(initial: BoneblackSpec) {
     )
 
     private fun computeDepth(c: Float, g: Float): Float =
-        minOf(DEPTH_MAX, c * CHAR_WEIGHT + g * GLUE_WEIGHT)
+        min(DEPTH_MAX, c * CHAR_WEIGHT + g * GLUE_WEIGHT)
 }

@@ -40,9 +40,8 @@ class GooseblankHost {
     var stats: GooseblankStats = GooseblankStats.Empty
         private set
 
-    private var configured: Boolean = false
 
-    /** 事件入口。 */
+    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发；判定口径只在本宿主管，壳层不直改巡检结果。 */
     fun dispatch(event: BlankEvent): BlankResult {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -95,7 +94,6 @@ class GooseblankHost {
                 angleDeg = e.angleDeg,
                 gooseWidth = e.gooseWidth,
             )
-            configured = true
             reasonCode = 0
             stats = stats.copy(singleCount = stats.singleCount + 1)
             lastMark = BlankMark.SINGLE
@@ -111,7 +109,6 @@ class GooseblankHost {
             angleDeg = e.angleDeg,
             gooseWidth = e.gooseWidth,
         )
-        configured = true
         reasonCode = 0
         lastMark = BlankMark.READY
         stage = BlankStage.Ready
@@ -133,7 +130,6 @@ class GooseblankHost {
             angleDeg = e.angleDeg,
             gooseWidth = e.gooseWidth,
         )
-        configured = true
         reasonCode = 0
         stats = stats.copy(emptyCount = stats.emptyCount + 1)
         lastMark = mark
@@ -150,7 +146,6 @@ class GooseblankHost {
             angleDeg = 0,
             gooseWidth = 0,
         )
-        configured = false
         stage = BlankStage.Empty
         reasonCode = 0
         lastMark = BlankMark.READY

@@ -176,4 +176,38 @@ class FlattenBlankHostTest {
         assertTrue(host.suggestionOf(FlattenBlankKind.PagesZero, 200, 0, 500).isNotEmpty())
         assertEquals("flatten.blank.hint.none", host.hintKeyOf(FlattenBlankKind.None))
     }
+
+    @Test
+    fun `压力上下限合法判 None PagesZero 提示键非法样回带原值`() {
+        assertEquals(FlattenBlankKind.None, host.classify(200, 10, 0).kind)
+        assertEquals(FlattenBlankState.Ready, host.classify(200, 10, 0).state)
+        assertEquals(FlattenBlankKind.None, host.classify(200, 10, 1000).kind)
+        assertEquals("flatten.blank.hint.pageszero", host.hintKeyOf(FlattenBlankKind.PagesZero))
+        val illegal = host.classify(200, 10, -1)
+        assertEquals(-1, illegal.pressure)
+        assertEquals(200, illegal.temperature)
+        assertEquals(10, illegal.pages)
+    }
+
+    @Test
+    fun `汇总全 None 占比零全空态占比满额`() {
+        val allReady = listOf(
+            host.classify(200, 10, 500),
+            host.classify(200, 10, 1000),
+        )
+        val readySummary = stats.summarize(allReady)
+        assertEquals(2, readySummary.total)
+        assertEquals(0, readySummary.blankCount)
+        assertEquals(0, readySummary.blankRate)
+
+        val allBlank = listOf(
+            host.classify(0, 10, 500),
+            host.classify(200, 0, 500),
+            host.classify(200, 10, -1),
+        )
+        val blankSummary = stats.summarize(allBlank)
+        assertEquals(3, blankSummary.total)
+        assertEquals(3, blankSummary.blankCount)
+        assertEquals(100, blankSummary.blankRate)
+    }
 }

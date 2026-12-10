@@ -181,4 +181,29 @@ class ShareCardFlowHostTest {
         assertEquals(0, ShareCardFlowStats.Empty.snapshot()["retried"])
         assertEquals(0, ShareCardFlowStats.Empty.snapshot()["clamped"])
     }
+
+    // 主路径：Reset 回 IDLE，模板与摘录条数一并保留。
+    @Test
+    fun `reset keeps excerpt count`() {
+        val host = hostWithExcerpts(5)
+        host.accept(ShareEvent.Start)
+        val result = host.accept(ShareEvent.Reset)
+        val snapshot = snapshotOf(result)
+        assertEquals(ExportStage.IDLE, snapshot.stage)
+        assertEquals(5, snapshot.excerptCount)
+    }
+
+    // 边界：DONE 阶段再发 Start 属非法跳步，stage 不变，计 illegal。
+    @Test
+    fun `start after done is illegal`() {
+        val host = hostWithExcerpts()
+        host.accept(ShareEvent.Start)
+        host.accept(ShareEvent.Rendered)
+        host.accept(ShareEvent.Saved)
+        val result = host.accept(ShareEvent.Start)
+        assertEquals(ShareMark.ILLEGAL, result.mark)
+        assertFalse(result.consumed)
+        assertEquals(ExportStage.DONE, snapshotOf(result).stage)
+        assertEquals(1, host.stats().illegal)
+    }
 }

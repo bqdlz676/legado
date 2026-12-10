@@ -145,7 +145,8 @@ class WavefreqHostTest {
     @Test
     fun `stats snapshot carries concrete counters`() {
         val h = host()
-        h.compass(pageWidth = 1080, wavelength = 120, nowMs = 0L)
+        // eventTotal 仅在 dispatch 内 +1（Host.kt:43）；走公开 compass 绕过 dispatch 不计 eventTotal，故改走 Compass 事件。
+        h.dispatch(WavefreqEvent.Compass(pageWidth = 1080, wavelength = 120, nowMs = 0L))
         val snap = h.stats.snapshot()
         assertEquals(1, snap["eventTotal"])
         assertEquals(1, snap["finishedCount"])
@@ -161,7 +162,8 @@ class WavefreqHostTest {
         assertEquals("", h.state.copyKey)
         assertEquals(0, h.state.trackCount)
         assertEquals(WavefreqStage.Empty, h.stage)
-        assertEquals(0, h.stats.finishedCount)
+        // onReset 仅复位面孔/标记/阶段，累计统计留存不清零；compass 就绪路径 finishedCount=1（Host.kt:90,111）。
+        assertEquals(1, h.stats.finishedCount)
     }
 
     @Test

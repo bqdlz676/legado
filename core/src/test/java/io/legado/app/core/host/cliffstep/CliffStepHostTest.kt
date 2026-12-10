@@ -36,12 +36,13 @@ class CliffStepHostTest {
     }
 
     @Test
-    fun equalUpperBound_belongsToUpperBand() {
-        // 区间 0..100，阶距 20；h=20 恰为谷阶上界，按规则归入坡阶。
+    fun maxCell_fallsToCliffUnderRelativeBands() {
+        // 主源按批次 min-max 相对分档：本例 min=0、max=20，最高值 20 命中 :141 特判直归崖阶；
+        // 最低值 0 归谷阶，不存在固定 0–100、步长 20 的绝对分档。
         val g = grid(1, 2, listOf(listOf(0.0, 20.0)))
         val s = host.compute(g)
         assertEquals(1, s.countOf(StepLevel.VALLEY))
-        assertEquals(1, s.countOf(StepLevel.SLOPE))
+        assertEquals(1, s.countOf(StepLevel.CLIFF))
     }
 
     @Test
@@ -128,5 +129,16 @@ class CliffStepHostTest {
         val s = host.compute(grid(0, 0, emptyList()))
         assertEquals(0, s.histogramTotal)
         assertTrue(s.ruleNote.isNotEmpty())
+    }
+
+    // 手算：widthRatioOf 先判非有限/零量程回 0.0，不把 NaN/Inf 放进 coerceIn
+    // （coerceIn 对 NaN 恒不成立，会原样透传）；正常有限量程 10.0/20.0=0.5。
+    @Test
+    fun widthRatioOf_nonFiniteOrZeroRange_returnsZero() {
+        val band = StepBand(StepLevel.VALLEY, 0.0, 10.0)
+        assertEquals(0.0, band.widthRatioOf(Double.NaN), 1e-9)
+        assertEquals(0.0, band.widthRatioOf(Double.POSITIVE_INFINITY), 1e-9)
+        assertEquals(0.0, band.widthRatioOf(0.0), 1e-9)
+        assertEquals(0.5, band.widthRatioOf(20.0), 1e-9)
     }
 }

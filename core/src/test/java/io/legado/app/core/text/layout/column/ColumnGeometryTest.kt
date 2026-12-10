@@ -123,12 +123,12 @@ class ColumnGeometryTest {
         assertFalse(result.collapsed)
         assertEquals(2, result.rectangleCount)
 
-        val front = result.front!!
+        val front = requireNotNull(result.front) { "前段矩形应非空" }
         assertEquals(0, front.topY)
         assertEquals(100, front.bottomY)
         assertEquals(100, front.heightPx)
 
-        val back = result.back!!
+        val back = requireNotNull(result.back) { "后段矩形应非空" }
         assertEquals(180, back.topY)
         assertEquals(500, back.bottomY)
         assertEquals(320, back.heightPx)
@@ -146,8 +146,9 @@ class ColumnGeometryTest {
         assertFalse(result.oversize)
         assertNull(result.back)
         assertEquals(1, result.rectangleCount)
-        assertEquals(300, result.front!!.bottomY)
-        assertEquals(300, result.front.heightPx)
+        val front = requireNotNull(result.front) { "前段矩形应非空" }
+        assertEquals(300, front.bottomY)
+        assertEquals(300, front.heightPx)
     }
 
     @Test

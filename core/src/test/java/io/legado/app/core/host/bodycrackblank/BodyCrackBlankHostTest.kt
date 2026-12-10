@@ -143,4 +143,51 @@ class BodyCrackBlankHostTest {
         val r = host.underMin()
         assertTrue(r.reasonLabel.isNotBlank())
     }
+
+    @Test
+    fun `阻断件不可用并被筛除`() {
+        val items = listOf(
+            host.evaluate(300.0, 120.0, 400.0),
+            host.emptyBlank(),
+            host.zeroMouth(),
+            host.negHeight(),
+            host.allNan(),
+            host.overMax(),
+            host.underMin()
+        )
+        assertFalse(host.isUsable(host.negHeight()))
+        assertFalse(host.isUsable(host.allNan()))
+        assertTrue(host.isUsable(host.zeroMouth()))
+        assertTrue(host.isUsable(host.overMax()))
+        assertEquals(2, host.blockingCount(items))
+        assertEquals(5, host.filterUsable(items).size)
+        val stats = aggregator.summarize(items)
+        assertEquals(2, stats.infoCount)
+        assertEquals(3, stats.warningCount)
+        assertEquals(2, stats.blockCount)
+        assertEquals(6.0 / 7.0 * 100.0, stats.fallbackRatio, 1e-9)
+        assertEquals(5, aggregator.usableCount(items))
+        assertEquals(5.0 / 7.0 * 100.0, aggregator.usableRatio(items), 1e-9)
+    }
+
+    @Test
+    fun `固定顺序位次与摘要行`() {
+        val ordered = BlankSeverityMap.orderedReasons()
+        assertEquals(listOf(1, 2, 3, 4, 5, 6), ordered)
+        assertEquals(0, BlankSeverityMap.orderIndex(BlankReason.EMPTY_BLANK))
+        assertEquals(5, BlankSeverityMap.orderIndex(BlankReason.UNDER_MIN))
+        assertEquals(-1, BlankSeverityMap.orderIndex(99))
+        assertTrue(host.summaryLine(host.negHeight()).contains("负器高"))
+        val normal = host.evaluate(300.0, 120.0, 400.0)
+        assertEquals(300.0, normal.safeBelly, 1e-9)
+        assertEquals(400.0, normal.safeHeight, 1e-9)
+    }
+
+    @Test
+    fun `空批可用率与计数回落零`() {
+        val stats = aggregator.summarize(emptyList())
+        assertEquals(0, stats.blockCount)
+        assertEquals(0, aggregator.usableCount(emptyList()))
+        assertEquals(0.0, aggregator.usableRatio(emptyList()), 1e-9)
+    }
 }

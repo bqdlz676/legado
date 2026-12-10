@@ -128,7 +128,7 @@ class InkpadblankHost {
     /** 正常路径：有限且在量级内，按墨量摊薄出斜率，字数按定标耗墨取整。 */
     private fun nominalResult(input: InkpadBlankInput): InkpadBlankResult {
         val slope = input.inkCapacityMg / input.tipLengthMm
-        val chars = (input.inkCapacityMg / 0.15).toInt().coerceAtLeast(0)
+        val chars = (input.inkCapacityMg / InkpadBlankRef.INK_PER_CHAR_MG).toInt().coerceAtLeast(0)
         return InkpadBlankResult(
             scenario = InkpadBlankCode.OK,
             slope = slope,

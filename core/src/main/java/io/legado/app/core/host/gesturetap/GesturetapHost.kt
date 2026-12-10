@@ -68,7 +68,8 @@ class GesturetapHost {
     /** 是否完成过至少一次配对判定。 */
     private var resolvedOnce: Boolean = false
 
-    /** 事件入口。 */
+    /** 事件入口：先累计事件总数，再按封闭集合分发到按下 / 抬起 / 配置 / 复位。
+     * 为什么单设入口：壳层只发事件不直改配对状态与阈值，保证按下抬起成对计数口径一致。 */
     fun dispatch(event: TapEvent): TapState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

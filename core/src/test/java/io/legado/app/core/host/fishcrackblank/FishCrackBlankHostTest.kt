@@ -145,4 +145,70 @@ class FishCrackBlankHostTest {
         val volume = stats.safeCavityVolume(model)
         assertTrue(stats.volumeBand(volume).isNotBlank())
     }
+
+    @Test
+    fun `越界谓词部分 NaN 注记描述与轻重正常严重度`() {
+        assertTrue(host.isAboveUpper(700.0, 60.0, 30.0))
+        assertFalse(host.isAboveUpper(120.0, 60.0, 30.0))
+        assertTrue(host.isBelowLower(10.0, 60.0, 30.0))
+        assertFalse(host.isBelowLower(120.0, 60.0, 30.0))
+
+        val partial = host.resolve(Double.NaN, 60.0, 30.0)
+        assertEquals(BlankCategory.ALL_NAN, partial.category)
+        assertTrue(partial.note.contains("部分"))
+        assertTrue(partial.isFallback)
+
+        val normal = host.resolve(120.0, 60.0, 30.0)
+        assertEquals("正常", host.severityLabel(normal))
+        assertEquals("轻兜底", host.severityLabel(host.resolve(700.0, 60.0, 30.0)))
+        assertTrue(host.profileText(normal).contains("120.0 × 60.0 × 30.0 毫米"))
+    }
+
+    @Test
+    fun `腔体积公式档位标签注记项汇总轻重计数与空批零值`() {
+        val normal = host.resolve(120.0, 60.0, 30.0)
+        val volume = stats.safeCavityVolume(normal)
+        assertEquals(Math.PI * 18000.0, volume, 1e-6)
+        assertEquals("大腔", stats.volumeBand(volume))
+        assertEquals("中腔", stats.volumeBand(Math.PI * 4500.0))
+        assertEquals("小腔", stats.volumeBand(Math.PI * 1500.0))
+        assertEquals("无腔", stats.volumeBand(0.0))
+        assertEquals("无腔", stats.volumeBand(-1.0))
+        assertEquals("大腔", stats.volumeBand(40000.0))
+        assertEquals("中腔", stats.volumeBand(10000.0))
+
+        val models = listOf(
+            normal,
+            host.resolve(0.0, 0.0, 0.0),
+            host.resolve(700.0, 60.0, 30.0),
+            host.resolve(-1.0, 60.0, 30.0)
+        )
+        assertEquals(listOf("空鱼身", "极巨", "负鱼长"), stats.fallbackLabels(models))
+        val item = stats.toItem(normal)
+        assertEquals("正常", item.categoryLabel)
+        assertEquals(volume, item.safeCavityVolume, 1e-6)
+
+        val summary = stats.summarize(models)
+        assertEquals(4, summary.total)
+        assertEquals(3, summary.fallbackCount)
+        assertEquals(1, summary.normalCount)
+        assertEquals(2, summary.highSeverityCount)
+        assertEquals(1, summary.mildSeverityCount)
+        assertEquals(1, summary.categoryCounts["正常"])
+        assertEquals(1, summary.categoryCounts["空鱼身"])
+        assertEquals(1, summary.categoryCounts["极巨"])
+        assertEquals(1, summary.categoryCounts["负鱼长"])
+        assertEquals(Math.PI * 18000.0, summary.averageSafeVolume, 1e-6)
+        assertEquals("大腔", stats.averageVolumeBand(models))
+
+        val empty = emptyList<FishCrackBlankModel>()
+        assertEquals(0.0, stats.fallbackRate(empty), 1e-9)
+        assertEquals("无", stats.worstLabel(empty))
+        assertEquals("无腔", stats.averageVolumeBand(empty))
+        val emptySummary = stats.summarize(empty)
+        assertEquals(0, emptySummary.total)
+        assertEquals(0, emptySummary.fallbackCount)
+        assertEquals(0, emptySummary.normalCount)
+        assertEquals(0.0, emptySummary.averageSafeVolume, 1e-9)
+    }
 }

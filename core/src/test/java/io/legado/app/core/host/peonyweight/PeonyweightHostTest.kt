@@ -25,7 +25,7 @@ class PeonyweightHostTest {
         assertFalse(h.state.pierced)
         assertEquals(3, h.state.convexHeight)
         assertEquals(5, h.state.suggestedPressDepth)
-        assertEquals(FormStage.Ready, h.stage)
+        assertEquals(WeightStage.Ready, h.stage)
         assertEquals(WeightMark.READY, h.lastMark)
         assertEquals("", h.lastHint)
     }
@@ -38,7 +38,7 @@ class PeonyweightHostTest {
         assertTrue(h.state.pierced)
         assertEquals(5, h.state.convexHeight)
         assertEquals(6, h.state.suggestedPressDepth)
-        assertEquals(FormStage.Degraded, h.stage)
+        assertEquals(WeightStage.Degraded, h.stage)
         assertEquals(WeightMark.PIERCE, h.lastMark)
         assertEquals("peonyweight-pierce", h.lastHint)
         assertEquals(1, h.stats.pierceCount)
@@ -52,7 +52,7 @@ class PeonyweightHostTest {
         assertFalse(h.state.pierced)
         assertEquals(2, h.state.convexHeight)
         assertEquals(3, h.state.suggestedPressDepth)
-        assertEquals(FormStage.Ready, h.stage)
+        assertEquals(WeightStage.Ready, h.stage)
     }
 
     @Test
@@ -63,7 +63,7 @@ class PeonyweightHostTest {
         assertTrue(h.state.pierced)
         assertEquals(0, h.state.convexHeight)
         assertEquals(1, h.state.suggestedPressDepth)
-        assertEquals(FormStage.Degraded, h.stage)
+        assertEquals(WeightStage.Degraded, h.stage)
     }
 
     @Test
@@ -74,7 +74,7 @@ class PeonyweightHostTest {
         assertFalse(h.state.pierced)
         assertEquals(4, h.state.convexHeight)
         assertEquals(6, h.state.suggestedPressDepth)
-        assertEquals(FormStage.Ready, h.stage)
+        assertEquals(WeightStage.Ready, h.stage)
     }
 
     @Test
@@ -85,7 +85,7 @@ class PeonyweightHostTest {
         assertFalse(h.state.pierced)
         assertEquals(7, h.state.convexHeight)
         assertEquals(10, h.state.suggestedPressDepth)
-        assertEquals(FormStage.Ready, h.stage)
+        assertEquals(WeightStage.Ready, h.stage)
     }
 
     @Test
@@ -96,7 +96,7 @@ class PeonyweightHostTest {
         assertTrue(h.state.pierced)
         assertEquals(11, h.state.convexHeight)
         assertEquals(12, h.state.suggestedPressDepth)
-        assertEquals(FormStage.Degraded, h.stage)
+        assertEquals(WeightStage.Degraded, h.stage)
     }
 
     @Test
@@ -105,7 +105,7 @@ class PeonyweightHostTest {
         press(h, 5, 0)
         assertEquals(WeightMark.PAPER_ZERO, h.lastMark)
         assertEquals("peonyweight-paper-zero", h.lastHint)
-        assertEquals(FormStage.Empty, h.stage)
+        assertEquals(WeightStage.Empty, h.stage)
         assertEquals(1, h.stats.emptyCount)
     }
 
@@ -115,7 +115,7 @@ class PeonyweightHostTest {
         press(h, -1, 10)
         assertEquals(WeightMark.INVALID, h.lastMark)
         assertEquals("peonyweight-invalid-input", h.lastHint)
-        assertEquals(FormStage.Failed, h.stage)
+        assertEquals(WeightStage.Failed, h.stage)
         assertEquals(1, h.reasonCode)
         assertEquals(1, h.stats.invalidCount)
     }
@@ -125,7 +125,7 @@ class PeonyweightHostTest {
         val h = host()
         press(h, 5, -2)
         assertEquals(WeightMark.INVALID, h.lastMark)
-        assertEquals(FormStage.Failed, h.stage)
+        assertEquals(WeightStage.Failed, h.stage)
     }
 
     @Test
@@ -135,7 +135,7 @@ class PeonyweightHostTest {
         h.dispatch(WeightEvent.Reset)
         assertEquals(0, h.state.convexHeight)
         assertFalse(h.state.pierced)
-        assertEquals(FormStage.Empty, h.stage)
+        assertEquals(WeightStage.Empty, h.stage)
         assertEquals(2, h.stats.eventTotal)
         assertEquals(7, h.stats.depthTotal)
         assertEquals(10, h.stats.paperTotal)
@@ -149,7 +149,7 @@ class PeonyweightHostTest {
         assertFalse(h.state.pierced)
         assertEquals(3, h.state.convexHeight)
         assertEquals(4, h.state.suggestedPressDepth)
-        assertEquals(FormStage.Ready, h.stage)
+        assertEquals(WeightStage.Ready, h.stage)
     }
 
     @Test
@@ -160,25 +160,26 @@ class PeonyweightHostTest {
         assertTrue(h.state.pierced)
         assertEquals(7, h.state.convexHeight)
         assertEquals(9, h.state.suggestedPressDepth)
-        assertEquals(FormStage.Degraded, h.stage)
+        assertEquals(WeightStage.Degraded, h.stage)
     }
 
     @Test
     fun `zero depth on two paper stays ready`() {
         val h = host()
         press(h, 0, 2)
-        assertEquals(0, h.state.thresholdDepth)
+        // why：临界深度由纸厚决定（PaperThickness × PIERCE_NUM3 / PIERCE_DEN5，整数整除），2×3/5=1，与压深无关；压深 0 未穿、凸高与建议压深仍为 0。
+        assertEquals(1, h.state.thresholdDepth)
         assertFalse(h.state.pierced)
         assertEquals(0, h.state.convexHeight)
         assertEquals(0, h.state.suggestedPressDepth)
-        assertEquals(FormStage.Ready, h.stage)
+        assertEquals(WeightStage.Ready, h.stage)
     }
 
     @Test
     fun `negative depth beats zero paper into failed`() {
         val h = host()
         press(h, -3, 0)
-        assertEquals(FormStage.Failed, h.stage)
+        assertEquals(WeightStage.Failed, h.stage)
         assertEquals(WeightMark.INVALID, h.lastMark)
     }
 
@@ -190,6 +191,6 @@ class PeonyweightHostTest {
         assertTrue(h.state.pierced)
         assertEquals(6, h.state.convexHeight)
         assertEquals(6, h.state.suggestedPressDepth)
-        assertEquals(FormStage.Degraded, h.stage)
+        assertEquals(WeightStage.Degraded, h.stage)
     }
 }

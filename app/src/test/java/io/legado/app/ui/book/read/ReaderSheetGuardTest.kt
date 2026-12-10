@@ -5,7 +5,6 @@ import io.legado.app.ui.components.ReaderSnapshot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -28,7 +27,7 @@ class ReaderSheetGuardTest {
     @Test
     fun snapshotEqualAfterOpenDismissReturnsTrue() {
         val guard = ReaderSheetGuard()
-        assertTrue(guard.open(base, alreadyOpen = false))
+        assertEquals(true, guard.open(base, alreadyOpen = false))
         guard.dismiss(base.copy(), alreadyOpen = true)
         assertEquals(true, guard.restoredExactly)
     }
@@ -95,13 +94,13 @@ class ReaderSheetGuardTest {
         val guard = ReaderSheetGuard()
         guard.open(ReaderSnapshot.Empty, alreadyOpen = false)
         guard.dismiss(ReaderSnapshot.Empty.copy(), alreadyOpen = true)
-        assertTrue(guard.restoredExactly!!)
+        assertEquals(true, guard.restoredExactly!!)
     }
 
     @Test
     fun repeatOpenWhileOpenRejectedKeepsFirstSnapshot() {
         val guard = ReaderSheetGuard()
-        assertTrue(guard.open(base, alreadyOpen = false))
+        assertEquals(true, guard.open(base, alreadyOpen = false))
         // 已开态第二次 open：拒收，首份快照保持 base，after 仍为 null，基线不被冲掉。
         assertFalse(guard.open(base.copy(scrollPosition = 400), alreadyOpen = true))
         assertEquals(base, guard.snapshotBefore)

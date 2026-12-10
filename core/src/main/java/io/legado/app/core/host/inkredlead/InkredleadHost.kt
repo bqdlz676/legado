@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkredlead
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkredlead.InkredleadEvent
 import io.legado.app.core.host.inkredlead.InkredleadMark
 import io.legado.app.core.host.inkredlead.InkredleadStage
@@ -199,7 +201,7 @@ class InkredleadHost {
         effloresced = oilRatio > EFF_THRESHOLD
         val finePart = fineness * FINE_WEIGHT
         val oilPart = oilRatio * OIL_WEIGHT
-        opacity = minOf(OPAC_MAX, finePart + oilPart).coerceIn(OPAC_MIN, OPAC_MAX)
+        opacity = min(OPAC_MAX, finePart + oilPart).coerceIn(OPAC_MIN, OPAC_MAX)
     }
 
     private fun onReset(): RedleadState {

@@ -30,7 +30,7 @@ class InchruleBlankStats {
         }
     }
 
-    /** 批量记录：逐条委托 [record]。 */
+    /** 批量记录：逐条委托 [record]；批量入口避免调用方循环重复调用单条记录。 */
     fun recordAll(outcomes: List<InchruleBlankOutcome>) {
         outcomes.forEach { record(it) }
     }
@@ -61,10 +61,10 @@ class InchruleBlankStats {
     /** 最常见兜底情形码；空账回落 0。 */
     fun dominantCaseCode(): Int {
         if (caseCount.isEmpty()) return 0
-        return caseCount.entries.maxByOrNull { it.value }!!.key
+        return caseCount.entries.maxByOrNull { it.value }?.key ?: 0
     }
 
-    /** 导出只读快照。 */
+    /** 导出只读快照：对外只给 val 快照，避免内部累计被外部引用旁路改写。 */
     fun snapshot(): InchruleBlankStatsSnapshot {
         return InchruleBlankStatsSnapshot(
             total = total,

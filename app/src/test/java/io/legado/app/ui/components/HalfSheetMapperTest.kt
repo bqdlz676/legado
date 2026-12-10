@@ -70,14 +70,14 @@ class HalfSheetMapperTest {
             ),
             model.sections.map { it.kind },
         )
-        assertTrue(model.validate().toString(), model.validate().isEmpty())
+        assertEquals(emptyList<String>(), model.validate())
     }
 
     @Test
     fun `本段行为首行加粗取 body 散行`() {
         val model = requireNotNull(HalfSheetMapper.build(personContent()))
         val action = section(model, HalfSheetSectionKind.PERSON_ACTION)
-        assertTrue(action.boldFirst)
+        assertEquals(true, action.boldFirst)
         assertEquals(listOf("克段于鄢", "郑国君主"), action.lines)
     }
 
@@ -109,7 +109,7 @@ class HalfSheetMapperTest {
         assertEquals("同名的其他 2 人 ›", doublets.title)
         assertEquals(listOf("祭仲（周）", "祭足（郑）"), doublets.lines)
         assertEquals(listOf("祭仲", "祭足"), doublets.links)
-        assertTrue(with.validate().isEmpty())
+        assertEquals(emptyList<String>(), with.validate())
     }
 
     @Test
@@ -158,7 +158,7 @@ class HalfSheetMapperTest {
 
         val shuowen = section(model, HalfSheetSectionKind.WORD_SHUOWEN)
         assertTrue(shuowen.lines.first().contains("反切：居九切"))
-        assertTrue(model.validate().isEmpty())
+        assertEquals(emptyList<String>(), model.validate())
     }
 
     @Test
@@ -177,7 +177,7 @@ class HalfSheetMapperTest {
         val model = requireNotNull(HalfSheetMapper.build(word))
         val pron = section(model, HalfSheetSectionKind.WORD_PRONUNCIATION)
         assertTrue(pron.lines.any { it.contains("历代帝王祭祀社稷") })
-        assertTrue(model.validate().isEmpty())
+        assertEquals(emptyList<String>(), model.validate())
     }
 
     @Test
@@ -193,7 +193,7 @@ class HalfSheetMapperTest {
         val model = requireNotNull(HalfSheetMapper.build(wordContent(detail)))
         val quotes = section(model, HalfSheetSectionKind.WORD_QUOTATIONS)
         assertEquals(3, quotes.lines.size)
-        assertTrue(model.validate().isEmpty())
+        assertEquals(emptyList<String>(), model.validate())
     }
 
     @Test

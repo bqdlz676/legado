@@ -147,4 +147,28 @@ class Inkorpiment2HostTest {
         assertEquals(a, Inkorpiment2Stats.Empty.merge(a))
         assertTrue(Inkorpiment2Stats.Empty.snapshot().values.all { it == 0 })
     }
+
+    @Test
+    fun `reset after invalid restores seed and clears mark`() {
+        val h = fresh()
+        h.dispatch(Inkorpiment2Event.SetSulfur(Float.NaN))
+        h.dispatch(Inkorpiment2Event.Reset)
+        assertEquals(OrpimentStage.Reset, h.stage)
+        assertEquals(0.5f, h.state.spec.sulfurRatio, 1e-6f)
+        assertEquals(0.4f, h.state.spec.glueRatio, 1e-6f)
+        assertEquals(OrpimentMark.PLAIN, h.lastMark)
+        assertEquals(1, h.stats.invalidCount)
+    }
+
+    @Test
+    fun `infinite sulfur in either direction enters invalid`() {
+        val h = fresh()
+        h.dispatch(Inkorpiment2Event.SetSulfur(Float.POSITIVE_INFINITY))
+        assertEquals(OrpimentMark.INVALID, h.lastMark)
+        assertEquals(1, h.stats.invalidCount)
+        assertFalse(h.state.spec.sulfurRatio.isInfinite())
+        h.dispatch(Inkorpiment2Event.SetSulfur(Float.NEGATIVE_INFINITY))
+        assertEquals(OrpimentMark.INVALID, h.lastMark)
+        assertEquals(2, h.stats.invalidCount)
+    }
 }

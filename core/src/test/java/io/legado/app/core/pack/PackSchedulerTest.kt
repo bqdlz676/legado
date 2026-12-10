@@ -146,9 +146,9 @@ class PackSchedulerTest {
             },
             selection = PackSelection(chosen = setOf("a", "b")),
         )
-        val scheduler = schedulerRef!!
+        val scheduler = requireNotNull(schedulerRef) { "调度器不应为空" }
 
-        val first = scheduler!!.runBatch(NetworkState(true, true), PowerState(true, 100))
+        val first = scheduler.runBatch(NetworkState(true, true), PowerState(true, 100))
         assertEquals(listOf("a"), first.completed)
         assertEquals(listOf("b"), first.cancelled)
         assertTrue("取消后 part 断点保留", disk.exists("pack/b.part"))
@@ -157,8 +157,8 @@ class PackSchedulerTest {
         assertFalse(store.isInstalled("b"))
 
         // 重新选中 b：从断点续传，不重下已落字节。
-        scheduler!!.updateSelection(PackSelection(chosen = setOf("a", "b")))
-        val second = scheduler!!.runBatch(NetworkState(true, true), PowerState(true, 100))
+        scheduler.updateSelection(PackSelection(chosen = setOf("a", "b")))
+        val second = scheduler.runBatch(NetworkState(true, true), PowerState(true, 100))
         assertEquals(listOf("b"), second.completed)
         assertTrue(store.isInstalled("b"))
         assertFalse(disk.exists("pack/b.part"))

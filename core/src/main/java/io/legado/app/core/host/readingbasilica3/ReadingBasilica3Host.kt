@@ -124,13 +124,10 @@ class ReadingBasilica3Host {
         apses = apsesClamped
         apsesSet = true
         recompute()
+        // 低矮由中殿宽闸门决定：后殿事件只回读快照标记，不重复累计低矮计数，避免同态双计。
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
-        }
-        if (low) {
-            degraded = true
-            stats = stats.copy(lowCount = stats.lowCount + 1)
         }
         lastMark = when {
             low -> ReadingBasilica3Mark.LOW

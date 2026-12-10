@@ -158,4 +158,34 @@ class ShelfcolophonHostTest {
         val emptySnap = ShelfcolophonStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：签宽等于下限 20mm 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `width equal lower bound clamps neither`() {
+        val h = ShelfcolophonHost()
+        h.dispatch(ShelfcolophonEvent.SetWidth(20f))
+        assertEquals(20f, h.state.spec.labelWidthMm, 1e-4f)
+        assertEquals(ShelfcolophonMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：墨密等于上限 1 不钳制，不计 clamped。
+    @Test
+    fun `density equal upper bound clamps neither`() {
+        val h = ShelfcolophonHost()
+        h.dispatch(ShelfcolophonEvent.SetWidth(120f))
+        h.dispatch(ShelfcolophonEvent.SetDensity(1f))
+        assertEquals(1f, h.state.spec.glyphDensity, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    @Test
+    fun `second width dispatch does not double count crowded`() {
+        val h = ShelfcolophonHost()
+        h.dispatch(ShelfcolophonEvent.SetWidth(20f))
+        h.dispatch(ShelfcolophonEvent.SetDensity(1f))
+        assertEquals(1, h.stats.crowdedCount)
+        h.dispatch(ShelfcolophonEvent.SetWidth(30f))
+        assertEquals(1, h.stats.crowdedCount)
+    }
 }

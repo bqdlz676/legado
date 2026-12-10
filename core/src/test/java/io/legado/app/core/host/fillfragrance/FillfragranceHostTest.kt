@@ -125,4 +125,64 @@ class FillfragranceHostTest {
         assertEquals(2, s.invalidCount)
         assertEquals(1, s.boundaryCount)
     }
+
+    @Test
+    fun `批量判定同序汇总占比快照键与分道工时`() {
+        val h = host()
+        val results = h.classifyAll(
+            listOf(0.05, 0.25, 0.45, 0.65, 0.90, Double.NaN, 1.5)
+        )
+        assertEquals(7, results.size)
+        assertEquals(FillStage.CUT_MATERIAL, results[0].stage)
+        assertEquals(FillStage.TIE_CORD, results[4].stage)
+        assertEquals(FillfragranceReason.NAN_INPUT, results[5].reason)
+        assertEquals(FillfragranceReason.OUT_OF_RANGE, results[6].reason)
+
+        val summary = h.lastSummary()
+        assertEquals(7, summary.total)
+        assertEquals(5, summary.valid)
+        assertEquals(2, summary.invalid)
+        assertEquals(35, summary.minutesTotal)
+        assertEquals(5.0 / 7.0, summary.validRatio(), 1e-9)
+        assertEquals(2.0 / 7.0, summary.invalidRatio(), 1e-9)
+
+        val snap = h.stats().snapshot()
+        assertEquals(15, snap.size)
+        assertEquals(35, snap["minutesTotal"])
+        assertEquals(6, snap["minutesCut"])
+        assertEquals(12, snap["minutesSew"])
+        assertEquals(8, snap["minutesFill"])
+        assertEquals(5, snap["minutesSeal"])
+        assertEquals(4, snap["minutesTie"])
+    }
+
+    @Test
+    fun `工序流转相邻首末导览轻重兜底与文案键`() {
+        val chain = FillfragranceModel.guideChain()
+        assertEquals(
+            listOf(FillStage.CUT_MATERIAL, FillStage.SEW, FillStage.FILL, FillStage.SEAL, FillStage.TIE_CORD),
+            chain
+        )
+        assertEquals(5, FillfragranceModel.stageCount())
+        assertEquals(5, FillfragranceModel.guides().size)
+        assertEquals(FillStage.CUT_MATERIAL, FillfragranceModel.previous(FillStage.SEW))
+        assertEquals(FillStage.FILL, FillfragranceModel.next(FillStage.SEW))
+        assertEquals(FillStage.CUT_MATERIAL, FillfragranceModel.previous(FillStage.CUT_MATERIAL))
+        assertEquals(FillStage.TIE_CORD, FillfragranceModel.next(FillStage.TIE_CORD))
+        assertTrue(FillfragranceModel.isAdjacent(FillStage.CUT_MATERIAL, FillStage.SEW))
+        assertFalse(FillfragranceModel.isAdjacent(FillStage.CUT_MATERIAL, FillStage.FILL))
+        assertTrue(FillfragranceModel.isFirst(FillStage.CUT_MATERIAL))
+        assertTrue(FillfragranceModel.isLast(FillStage.TIE_CORD))
+        assertEquals("fillfragrance.stage.sew", FillfragranceModel.labelOf(FillStage.SEW))
+        assertEquals("fillfragrance.guide.sew", FillfragranceModel.guideOf(FillStage.SEW))
+        assertEquals("fillfragrance.reason.ready", FillfragranceModel.reasonLabel(FillfragranceReason.READY))
+
+        val h = host()
+        assertEquals(FillStage.CUT_MATERIAL, h.busiestStage())
+        assertEquals(FillStage.CUT_MATERIAL, h.lightestStage())
+        val emptySummary = FillfragranceModel.summarize(emptyList())
+        assertEquals(0, emptySummary.total)
+        assertEquals(0.0, emptySummary.validRatio(), 1e-9)
+        assertEquals(FillStage.CUT_MATERIAL, FillfragranceModel.busiestStage(emptySummary.byStage))
+    }
 }

@@ -65,7 +65,7 @@ class GoalpaceHost {
     private var hasInvalid: Boolean = false
     private val recorder = GoalpaceStatsRecorder()
 
-    /** 投递一个配速事件，返回迁移回执。 */
+    /** 投递一个配速事件，返回迁移回执；入口收口封闭事件，缺口与在轨折算只此一处改内部目标，壳层不就地改进度。 */
     fun accept(event: GoalpaceEvent): GoalpaceResult {
         recorder.recordEvent()
         return when (event) {

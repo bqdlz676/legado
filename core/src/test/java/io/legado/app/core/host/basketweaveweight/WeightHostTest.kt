@@ -1,6 +1,7 @@
 package io.legado.app.core.host.basketweaveweight
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -66,7 +67,7 @@ class WeightHostTest {
     }
 
     @Test
-    fun `篾宽全同时细度段记中性分 0.5`() {
+    fun `篾宽全同时细度段记中性分半值`() {
         val sameWidth = listOf(WeightItem("x", 5.0, 2.0), WeightItem("y", 3.0, 2.0))
         val report = WeightHost.rank(sameWidth, WeightScheme.BALANCED, 2)
         report.items.forEach { assertEquals(0.5, it.fineScore, 1e-9) }
@@ -128,5 +129,25 @@ class WeightHostTest {
         val report = WeightHost.rank(items(), WeightScheme.BALANCED, 3)
         val leaders = WeightStats.leaders(report, 2)
         assertEquals(2, leaders.size)
+    }
+
+    @Test
+    fun `reliable baseline needs positive qty and width spread`() {
+        assertTrue(WeightHost.hasReliableBaseline(items()))
+        val sameWidth = listOf(WeightItem("x", 5.0, 2.0), WeightItem("y", 3.0, 2.0))
+        assertFalse(WeightHost.hasReliableBaseline(sameWidth))
+        val zeroQty = listOf(WeightItem("x", 0.0, 2.0), WeightItem("y", 0.0, 3.0))
+        assertFalse(WeightHost.hasReliableBaseline(zeroQty))
+    }
+
+    @Test
+    fun `rank lookup top bottom and score extrema settle`() {
+        val report = WeightHost.rank(items(), WeightScheme.BALANCED, 3)
+        assertEquals(1, WeightHost.rankOf("b", report))
+        assertEquals("b", WeightHost.topItem(report)!!.id)
+        assertEquals("a", WeightHost.bottomItem(report)!!.id)
+        assertEquals(3, WeightHost.itemCount(report))
+        assertEquals(0.8, WeightHost.maxScore(report), 1e-9)
+        assertEquals(0.5, WeightHost.minScore(report), 1e-9)
     }
 }

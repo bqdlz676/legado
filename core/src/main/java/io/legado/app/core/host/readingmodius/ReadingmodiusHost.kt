@@ -107,7 +107,7 @@ class ReadingmodiusHost {
         val clamped = raw < SCOOP_MIN || raw > SCOOP_MAX
         scoops = raw.coerceIn(SCOOP_MIN, SCOOP_MAX)
         scoopsSet = true
-        finishSuccess(clamped)
+        finishSuccess(clamped, false)
         return publish()
     }
 
@@ -127,7 +127,7 @@ class ReadingmodiusHost {
         val clamped = raw < BIN_MIN || raw > BIN_MAX
         binMm = raw.coerceIn(BIN_MIN, BIN_MAX)
         binSet = true
-        finishSuccess(clamped)
+        finishSuccess(clamped, true)
         return publish()
     }
 
@@ -154,19 +154,19 @@ class ReadingmodiusHost {
     /** 溢出：充盈度严格大于 0.9（判据④）。 */
     private fun spillingOf(): Boolean = fullnessOf() > SPILLING_ABOVE
 
-    /** 成功落库后统一收口：钳制 / 溢出计数、标记与成功计数。 */
-    private fun finishSuccess(clamped: Boolean) {
+    /** 成功落库后统一收口：钳制 / 溢出计数、标记与成功计数。溢出由斗数/斗宽双字段折算充盈度决定，只在斗宽 setter 收口计数，斗数事件不累计。 */
+    private fun finishSuccess(clamped: Boolean, countSpilling: Boolean) {
         val spilling = spillingOf()
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (spilling) {
+        if (countSpilling && spilling) {
             degraded = true
             stats = stats.copy(spillingCount = stats.spillingCount + 1)
         }
         lastMark = when {
-            spilling -> ReadingmodiusMark.SPILLING
+            countSpilling && spilling -> ReadingmodiusMark.SPILLING
             clamped -> ReadingmodiusMark.CLAMPED
             else -> ReadingmodiusMark.PLAIN
         }

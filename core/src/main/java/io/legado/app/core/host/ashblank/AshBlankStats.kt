@@ -21,7 +21,10 @@ data class AshBlankStats(
     val fallbackVolumeSum: Double = 0.0
 ) {
 
-    /** 并入一次兜底快照：正常档计入 normalCalls，其余计入 fallbackCalls。 */
+    /**
+     * 并入一次兜底快照：正常档计入 normalCalls，其余计入 fallbackCalls。
+     * 为什么正常与兜底分列：触发率分母需含全部调用，单列兜底会漏看正常占比。
+     */
     fun record(snapshot: AshBlankSnapshot): AshBlankStats {
         val nextTotal = totalCalls + 1
         val isNormal = snapshot.kind == AshBlankKind.NORMAL
@@ -57,13 +60,13 @@ data class AshBlankStats(
         )
     }
 
-    /** 指定分类档次数；未出现过返回 0。 */
+    /** 指定分类档次数；未出现过返回 0。按键回退 0，报表缺档不抛空键。 */
     fun countOf(kind: AshBlankKind): Long = countByKind[kind] ?: 0L
 
-    /** 指定错误码次数；未出现过返回 0。 */
+    /** 指定错误码次数；未出现过返回 0。按键回退 0，错误码分栏缺项不报错。 */
     fun countOf(code: AshBlankError): Long = countByCode[code] ?: 0L
 
-    /** 指定恢复力度次数；未出现过返回 0。 */
+    /** 指定恢复力度次数；未出现过返回 0。按键回退 0，力度分栏缺项不报错。 */
     fun countOf(level: RecoveryLevel): Long = countByLevel[level] ?: 0L
 
     /** 兜底触发率：兜底次数占总调用比例；零调用取 0。 */

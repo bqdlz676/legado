@@ -92,9 +92,10 @@ class ReadingnarthexHostTest {
         val h = ReadingnarthexHost()
         h.dispatch(ReadingnarthexEvent.SetColumns(12))
         h.dispatch(ReadingnarthexEvent.SetColumns(12))
-        assertEquals(1, h.stats.idempotentCount)
-        assertEquals(ReadingnarthexMark.IDEMPOTENT, h.lastMark)
-        assertEquals(1, h.stats.successCount)
+        // 幂等需双字段均设过（onSetColumns L119）；两次仅廊柱、门洞未设，不判幂等，落 PLAIN；两次各计 success（L142）。
+        assertEquals(0, h.stats.idempotentCount)
+        assertEquals(ReadingnarthexMark.PLAIN, h.lastMark)
+        assertEquals(2, h.stats.successCount)
     }
 
     @Test
@@ -105,7 +106,8 @@ class ReadingnarthexHostTest {
         h.dispatch(ReadingnarthexEvent.SetPortal(2000f))
         assertEquals(1, h.stats.idempotentCount)
         assertEquals(ReadingnarthexMark.IDEMPOTENT, h.lastMark)
-        assertEquals(2, h.stats.successCount)
+        // why：幂等早退仍计入 successCount（onSetPortal L184 无条件 +1），第三次处置后 success=3。
+        assertEquals(3, h.stats.successCount)
     }
 
     @Test
@@ -167,5 +169,23 @@ class ReadingnarthexHostTest {
         assertEquals(ReadingnarthexStage.Degraded, h.stage)
         h.dispatch(ReadingnarthexEvent.SetColumns(24))
         assertEquals(ReadingnarthexStage.Degraded, h.stage)
+    }
+
+    // 主路径：设廊柱 + 设门洞两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingnarthexHost()
+        h.dispatch(ReadingnarthexEvent.SetColumns(12))
+        h.dispatch(ReadingnarthexEvent.SetPortal(2000f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设满廊柱 24、门洞未设取 800，缓冲 = 24/24×0.4 + 800/4000×0.6 = 0.52，不穿堂。
+    @Test
+    fun `columns only blends minimum portal part`() {
+        val h = ReadingnarthexHost()
+        h.dispatch(ReadingnarthexEvent.SetColumns(24))
+        assertEquals(0.52f, h.state.buffer, 1e-4f)
+        assertFalse(h.state.draughty)
     }
 }

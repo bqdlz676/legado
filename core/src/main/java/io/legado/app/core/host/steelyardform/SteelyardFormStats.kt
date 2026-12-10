@@ -146,6 +146,6 @@ data class SteelyardFormStatsSnapshot(
     /** 出错最多的错误码；空账回落 0。 */
     fun topErrorCode(): Int {
         if (errorDistribution.isEmpty()) return 0
-        return errorDistribution.entries.maxByOrNull { it.value }!!.key
+        return errorDistribution.entries.maxByOrNull { it.value }?.key ?: 0
     }
 }

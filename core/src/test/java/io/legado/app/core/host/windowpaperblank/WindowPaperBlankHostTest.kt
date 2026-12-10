@@ -167,4 +167,32 @@ class WindowPaperBlankHostTest {
         assertTrue(text.contains("零宽"))
         assertTrue(text.contains("1.0E-3") || text.contains("0.001"))
     }
+
+    // 主路径：尺寸 1e-3、格数 1 压下限等号，不判极微/空格格，合法直通。
+    @Test
+    fun `lower bound equal input clean`() {
+        val verdict = host().probe(
+            WindowPaperBlankInput(
+                WindowPaperBlankConstants.MIN_CM,
+                WindowPaperBlankConstants.MIN_CM,
+                WindowPaperBlankConstants.MIN_COUNT,
+                WindowPaperBlankConstants.MIN_COUNT
+            )
+        )
+        assertEquals(WindowPaperBlankKind.CLEAN, verdict.kind)
+    }
+
+    // 边界：尺寸 1e5、格数 1e6 压上限等号，不判极巨，合法直通。
+    @Test
+    fun `upper bound equal input clean`() {
+        val verdict = host().probe(
+            WindowPaperBlankInput(
+                WindowPaperBlankConstants.MAX_CM,
+                WindowPaperBlankConstants.MAX_CM,
+                WindowPaperBlankConstants.MAX_COUNT,
+                WindowPaperBlankConstants.MAX_COUNT
+            )
+        )
+        assertEquals(WindowPaperBlankKind.CLEAN, verdict.kind)
+    }
 }

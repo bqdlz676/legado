@@ -325,4 +325,18 @@ class DuplicateBookMergeArbiterTest {
             RetainPreference.LATEST_READ)
         assertEquals("cover-ret", planOf(verdict).merged.retainedCoverRef)
     }
+
+    @Test
+    fun `负最近阅读时间戳落不可受理`() {
+        val verdict = DuplicateBookMergeArbiter.arbitrate(
+            listOf(book("b-1", lastReadTime = -1L), book("b-2")), RetainPreference.LATEST_READ)
+        assertTrue(verdict is MergeVerdict.Unacceptable)
+    }
+
+    @Test
+    fun `负摘录数落不可受理`() {
+        val verdict = DuplicateBookMergeArbiter.arbitrate(
+            listOf(book("b-1", excerptCount = -2), book("b-2")), RetainPreference.LATEST_READ)
+        assertTrue(verdict is MergeVerdict.Unacceptable)
+    }
 }

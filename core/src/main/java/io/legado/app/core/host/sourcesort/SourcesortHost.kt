@@ -33,6 +33,7 @@ class SourcesortHost {
     fun stats(): SourcesortStats = recorder.snapshot()
 
     private fun onDataReady(sources: List<SortableSource>): SortResult {
+        failedGuard()?.let { return it }
         this.sources = sources
         rebuild()
         return result()

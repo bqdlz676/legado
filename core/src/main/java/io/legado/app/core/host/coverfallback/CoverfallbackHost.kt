@@ -32,7 +32,11 @@ class CoverfallbackHost {
 
     private var lastResult: PlaceholderResult? = null
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /**
+     * 事件入口：每条事件先计入事件总数，再按封闭集合分发。
+     * 为什么收口在这一个分派：四态迁移、首字散列与折字降级只此一处改内部字段，
+     * 外部不直接置 stage/lastResult，保证 Ready/Degraded/Empty/Failed 口径一致。
+     */
     fun dispatch(event: CoverfallbackEvent): FallbackState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

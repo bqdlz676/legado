@@ -170,4 +170,37 @@ class RaincloakformHostTest {
         val bad = host.compute(Double.NaN, 42.0, 110.0)
         assertEquals(0.0, stats.grassDensity(bad), 1e-9)
     }
+
+    @Test
+    fun `bounds and derived geometry`() {
+        val b = host.bounds()
+        assertEquals(30.0, b.minBodyLength, 1e-9)
+        assertEquals(180.0, b.maxBodyLength, 1e-9)
+        assertEquals(20.0, b.minShoulderWidth, 1e-9)
+        assertEquals(120.0, b.maxShoulderWidth, 1e-9)
+        assertEquals(40.0, b.minHemSpread, 1e-9)
+        assertEquals(240.0, b.maxHemSpread, 1e-9)
+
+        val m = host.compute(90.0, 42.0, 110.0)
+        assertEquals(6.6, m.sideGap, 1e-9)
+        assertEquals(Math.sqrt(90.0 * 90.0 + 34.0 * 34.0), m.seamLength, 1e-9)
+        assertEquals(42.0 / 110.0, m.neckFit, 1e-9)
+        assertTrue(m.coverRatio in 0.0..1.0)
+        assertTrue(m.estimatedWeightJin > 0.0)
+    }
+
+    @Test
+    fun `rain grade grass kind mapping`() {
+        val heavy = host.compute(60.0, 80.0, 90.0)
+        assertEquals(3, heavy.rainGrade)
+        assertEquals("棕丝夹草", heavy.grassKind)
+
+        val light = host.compute(90.0, 30.0, 150.0)
+        assertEquals(1, light.rainGrade)
+        assertEquals("龙须草", light.grassKind)
+
+        val mid = host.compute(90.0, 42.0, 110.0)
+        assertEquals(2, mid.rainGrade)
+        assertEquals("箬叶草混编", mid.grassKind)
+    }
 }

@@ -1,5 +1,8 @@
 package io.legado.app.core.host.hingeleafblank
 
+import kotlin.math.max
+import kotlin.math.min
+
 /**
  * 绕开木作—兜底汇总 Stats。
  * 职责：按类别计数、统计回填条数与合法条数；空列表返回零值口径，不抛异常。
@@ -65,7 +68,7 @@ object HingeLeafBlankStats {
     fun maxNormalizedSide(results: List<HingeLeafBlankResult>): Double {
         if (results.isEmpty()) return 0.0
         return results.maxOf {
-            maxOf(it.normalizedLength, it.normalizedWidth, it.normalizedHeight)
+            max(max(it.normalizedLength, it.normalizedWidth), it.normalizedHeight)
         }
     }
 
@@ -73,7 +76,7 @@ object HingeLeafBlankStats {
     fun minNormalizedSide(results: List<HingeLeafBlankResult>): Double {
         if (results.isEmpty()) return 0.0
         return results.minOf {
-            minOf(it.normalizedLength, it.normalizedWidth, it.normalizedHeight)
+            min(min(it.normalizedLength, it.normalizedWidth), it.normalizedHeight)
         }
     }
 

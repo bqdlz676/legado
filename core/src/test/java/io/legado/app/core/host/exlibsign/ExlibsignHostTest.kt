@@ -173,4 +173,27 @@ class ExlibsignHostTest {
         val emptySnap = ExlibsignStats.Empty.snapshot()
         assertEquals(0, emptySnap["eventTotal"])
     }
+
+    // 对账 · 复位只回无签面孔，事件总数与成功计数保留。
+    @Test
+    fun `reset keeps accumulated sign stats`() {
+        val h = ExlibsignHost()
+        val points = listOf(StrokePoint(0, 0, 0L), StrokePoint(3, 4, 1000L))
+        h.dispatch(ExlibsignEvent.Sign(points, sealMs = 1000L))
+        h.dispatch(ExlibsignEvent.Tick(nowMs = 61_000L))
+        h.dispatch(ExlibsignEvent.Reset)
+        assertEquals(3, h.stats.eventTotal)
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 对账 · Failed 之后落签同样被挡回，拒数再计一次，状态不被覆盖。
+    @Test
+    fun `failed stage blocks later sign again`() {
+        val h = ExlibsignHost()
+        h.dispatch(ExlibsignEvent.Sign(emptyList(), sealMs = -1L))
+        val points = listOf(StrokePoint(0, 0, 0L), StrokePoint(3, 4, 1000L))
+        h.dispatch(ExlibsignEvent.Sign(points, sealMs = 1000L))
+        assertEquals(ExlibsignStage.Failed, h.stage)
+        assertEquals(2, h.stats.rejectedCount)
+    }
 }

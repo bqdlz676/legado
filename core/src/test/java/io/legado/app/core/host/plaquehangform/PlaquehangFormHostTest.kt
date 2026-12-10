@@ -121,4 +121,18 @@ class PlaquehangFormHostTest {
         assertEquals(0, snap.total)
         assertEquals(0.0, snap.avgGoldArea, 1e-9)
     }
+
+    @Test
+    fun `length and height at lower bound stay valid`() {
+        val m = host.analyze(PlaquehangFormSpec.MIN_LENGTH, PlaquehangFormSpec.MIN_HEIGHT, 1)
+        assertTrue(m.isValid)
+        assertEquals(PlaquehangFormSpec.CODE_OK, m.errorCode)
+    }
+
+    @Test
+    fun `length at upper bound stays valid`() {
+        val m = host.analyze(PlaquehangFormSpec.MAX_LENGTH, 40.0, 4)
+        assertTrue(m.isValid)
+        assertEquals(PlaquehangFormSpec.CODE_OK, m.errorCode)
+    }
 }

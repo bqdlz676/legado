@@ -7,21 +7,19 @@ package io.legado.app.core.host.weaveblank
  */
 class WeaveBlankHost {
 
-    /** 极密上限：超过此密度视为采样失真；与 silkform 的密度上限取同一量级。 */
-    private val denseMax = 1.0e6
-
-    /** 极疏下限：低于此密度织纹已不可分辨，按空态兜底。 */
-    private val sparseMin = 1.0e-3
-
-    /** 入口：无论输入多残缺，都返回非空的 [BlankOutcome]，不抛异常。 */
+    /**
+     * 入口：无论输入多残缺，都返回非空的 [BlankOutcome]，不抛异常。
+     * 为什么六类判定收口在本方法：判定优先级与中性兜底值只在此处固定，外部不就地改类别与兜底字段，
+     * 保证同一输入重复归类结果一致，残缺帧也带回确定的中性值而不留脏参数。
+     */
     fun inspect(sampleSize: Int, density: Double, tension: Double): BlankOutcome {
         when {
             sampleSize <= 0 -> return outcome(BlankKind.EMPTY)
             sampleSize == 1 -> return outcome(BlankKind.SINGLE)
             density.isNaN() || density == 0.0 -> return outcome(BlankKind.ZERO_DENSITY)
             tension.isNaN() -> return outcome(BlankKind.TENSION_NAN)
-            density > denseMax -> return outcome(BlankKind.TOO_DENSE)
-            density < sparseMin -> return outcome(BlankKind.TOO_SPARSE)
+            density > WeaveBlankRule.DENSE_MAX -> return outcome(BlankKind.TOO_DENSE)
+            density < WeaveBlankRule.SPARSE_MIN -> return outcome(BlankKind.TOO_SPARSE)
             else -> return normalOutcome(density, tension)
         }
     }
@@ -39,7 +37,7 @@ class WeaveBlankHost {
 
     /** 正常结果：原值夹到合理区间后透传，recovered 为 false；不做兜底替换。 */
     private fun normalOutcome(density: Double, tension: Double): BlankOutcome {
-        val safeDensity = density.coerceIn(sparseMin, denseMax)
+        val safeDensity = density.coerceIn(WeaveBlankRule.SPARSE_MIN, WeaveBlankRule.DENSE_MAX)
         val safeTension = if (tension < 0.0) 0.0 else tension
         return BlankOutcome(
             kind = BlankKind.NORMAL,
@@ -88,8 +86,8 @@ class WeaveBlankHost {
         return when {
             density.isNaN() -> "缺失"
             density <= 0.0 -> "零密度"
-            density < sparseMin -> "极疏"
-            density > denseMax -> "极密"
+            density < WeaveBlankRule.SPARSE_MIN -> "极疏"
+            density > WeaveBlankRule.DENSE_MAX -> "极密"
             else -> "适中"
         }
     }

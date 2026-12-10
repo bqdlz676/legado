@@ -48,7 +48,7 @@ class ReadingpavilionHostTest {
         val h = ReadingpavilionHost()
         h.dispatch(ReadingpavilionEvent.SetSpan(1200f))
         h.dispatch(ReadingpavilionEvent.SetPillars(2))
-        // 2 / 12 ≈ 0.1667，低于 0.25 判漏风。
+        // 2 / 12 ≈ 0.1667，低于 0.25 判漏风；漏风为合取状态，边沿触发只在 false→true 计一次。
         assertEquals(0.1667f, h.state.coverRatio, 1e-4f)
         assertTrue(h.state.leaky)
         assertEquals(1, h.stats.leakyCount)
@@ -170,5 +170,28 @@ class ReadingpavilionHostTest {
         val spec: PavilionSpec = h.state.spec
         assertEquals(600f, spec.spanDp, 1e-4f)
         assertEquals(3, spec.pillarCount)
+    }
+
+    @Test
+    fun `leaky persists across second legal submit and counts once`() {
+        val h = ReadingpavilionHost()
+        h.dispatch(ReadingpavilionEvent.SetSpan(1200f))
+        h.dispatch(ReadingpavilionEvent.SetPillars(2))
+        assertTrue(h.state.leaky)
+        h.dispatch(ReadingpavilionEvent.SetSpan(1000f))
+        assertTrue(h.state.leaky)
+        assertEquals(1, h.stats.leakyCount)
+    }
+
+    @Test
+    fun `leaky re-entry after clear counts a second transition`() {
+        val h = ReadingpavilionHost()
+        h.dispatch(ReadingpavilionEvent.SetSpan(1200f))
+        h.dispatch(ReadingpavilionEvent.SetPillars(2))
+        h.dispatch(ReadingpavilionEvent.SetPillars(12))
+        assertFalse(h.state.leaky)
+        h.dispatch(ReadingpavilionEvent.SetPillars(2))
+        assertTrue(h.state.leaky)
+        assertEquals(2, h.stats.leakyCount)
     }
 }

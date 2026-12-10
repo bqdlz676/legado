@@ -230,4 +230,38 @@ class EclipseBlankHostTest {
         assertEquals(1, snapshot.warnCount)
         assertEquals(2.0 / 3.0, snapshot.retryableRate, 1.0e-9)
     }
+
+    @Test
+    fun `NaN 亮度既不判极亮也不判极暗`() {
+        assertFalse(host.isExtremeBright(Double.NaN))
+        assertFalse(host.isExtremeDark(Double.NaN))
+    }
+
+    @Test
+    fun `静取报告与统计亮度极值兜底占比`() {
+        val bright = host.extremeBright(1, 1.8, 5.0).report
+        val dark = host.extremeDark(1, -0.4, 5.0).report
+        val quiet = host.resolveQuietly(
+            EclipseBlankInput(EclipseBlankCase.STATIONARY, 2, 0.3, 5.0)
+        )
+        assertEquals("静止", quiet.caseTag)
+        val snapshot = stats.summarize(listOf(bright, dark))
+        assertEquals(0.0, snapshot.minSafeBrightness, 1.0e-9)
+        assertEquals(1.0, snapshot.maxSafeBrightness, 1.0e-9)
+        assertEquals(1.0, snapshot.fallbackRate, 1.0e-9)
+    }
+
+    @Test
+    fun `情形标签顺序严重度标签去重`() {
+        assertEquals("空采样", host.canonicalCaseTags().first())
+        assertEquals("提示", host.severityLabel(EclipseBlankCase.STATIONARY))
+        val diagnoses = host.batchDiagnose(
+            listOf(
+                EclipseBlankInput(EclipseBlankCase.EMPTY_SAMPLES, 0, 0.0, 0.0),
+                EclipseBlankInput(EclipseBlankCase.ALL_NAN, 2, Double.NaN, 0.0)
+            )
+        )
+        val snapshot = stats.summarize(listOf(host.empty().report), diagnoses)
+        assertEquals(listOf("缺失", "兜底"), snapshot.severityLabels)
+    }
 }

@@ -42,7 +42,6 @@ data class HanddrumFormSpec(
     val designBraceForceN: Double // 蒙皮设计总绷力
 ) {
     companion object {
-        const val MIN_MM = 1.0             // 几何下限 1 毫米，低于此视为无意义微值
         const val MAX_MM = 10000.0        // 单件腰鼓几何上限 10 米，超此视为越界
         const val MAX_FORCE_N = 100000.0  // 绷力上限 100 kN，防单位张力溢出
         const val RATIO_TOLERANCE = 0.9   // 腰径达到面径九成即近直筒，记 Degraded

@@ -130,4 +130,23 @@ class SrcrepairHostTest {
         assertEquals(1, snap["deduped"])
         assertTrue(SrcrepairStats.Empty.snapshot().values.all { it == 0 })
     }
+
+    // 主路径：https:// 前缀等号已带协议，地址原样保留，不补协议头。
+    @Test
+    fun `https scheme prefix kept unchanged`() {
+        val h = SrcrepairHost()
+        h.dispatch(SrcrepairEvent.Repair(RepairDraft("书名", "https://x.com", listOf(".a")), 1000L))
+        assertTrue(h.state.items.none { it.kind == RepairKind.ADD_PROTOCOL })
+        assertEquals("https://x.com", h.state.cleaned.searchUrl)
+    }
+
+    // 边界：控制字符码位 31（\u001F）为阈值等号，判脏输入进 Failed。
+    @Test
+    fun `control char code thirty one equal fails`() {
+        val h = SrcrepairHost()
+        h.dispatch(SrcrepairEvent.Repair(RepairDraft("书\u001F名", "https://x.com", listOf(".a")), 1000L))
+        assertEquals(SrcrepairStage.Failed, h.stage)
+        assertTrue(h.reason.isNotEmpty())
+        assertEquals(1, h.stats.rejectedCount)
+    }
 }

@@ -1,5 +1,7 @@
 package io.legado.app.core.host.fireroaststep
 
+import kotlin.math.max
+
 /**
  * 火候分阶判定宿主。
  * 边界归属写死为「归低阶」：温度恰等于边界值时，归入上一道（较低温）工序。
@@ -8,7 +10,8 @@ package io.legado.app.core.host.fireroaststep
  */
 class FireroaststepHost {
 
-    /** 主入口：按炉温落阶；非法输入返回带错误码的确定对象，不抛异常。 */
+    /** 主入口：按炉温落阶；非法输入返回带错误码的确定对象，不抛异常。
+     *  先做有限性与下限预校验再取阶，避免 NaN/无穷参与边界比较而误判越界。 */
     fun resolve(temperatureC: Double): FireroaststepResult {
         val pre = precheck(temperatureC)
         if (pre != FireroaststepConst.OK) {
@@ -111,7 +114,7 @@ class FireroaststepHost {
     /** 距下一阶上沿的温差；足干阶无上沿，记到最后一道边界，温差不取负。 */
     private fun gapToNext(stage: FireroaststepStage, temperatureC: Double): Double {
         val upper = boundaryOf(stage, temperatureC)
-        return maxOf(0.0, upper - temperatureC)
+        return max(0.0, upper - temperatureC)
     }
 
     /** 五阶顺序码表，供排产与图表横轴对齐；顺序即工艺先后。 */

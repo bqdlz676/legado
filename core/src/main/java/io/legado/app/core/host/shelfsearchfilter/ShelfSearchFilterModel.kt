@@ -57,6 +57,9 @@ data class FilterState(
 ) {
 
     companion object {
+        /** 进度满档：达到此进度判 FINISHED。 */
+        const val PROGRESS_FINISHED: Int = 100
+
         /** 空快照：ALL 档、空关键字、空结果。 */
         val Empty: FilterState = FilterState(
             kind = FilterKind.ALL,

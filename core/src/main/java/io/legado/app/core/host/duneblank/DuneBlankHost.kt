@@ -7,6 +7,7 @@ import kotlin.math.abs
 // 调用方拿到 fallback 中心即可画兜底标记，不会卡在空态。
 class DuneBlankHost {
 
+    /** 归一化入口：按固定顺序判别六类退化情形，任何输入都回确定 Outcome，调用方不必逐分支判 null。 */
     fun normalize(points: List<DuneBlankPoint>): DuneBlankOutcome {
         // 情形一：空序列。直接给零值中心，note 说明无采样。
         if (points.isEmpty()) {
@@ -134,7 +135,7 @@ class DuneBlankHost {
         return true
     }
 
-    // 单值有效性判断：有限且不越球面范围，供录入层即时提示。
+    /** 单值有效性判断：有限且落在球面经纬度范围内；录入层据此即时提示越界点，不必等到整批归一化。 */
     fun isValidPoint(point: DuneBlankPoint): Boolean {
         return isFinite(point.lat) && isFinite(point.lon) &&
             point.lat in -90.0..90.0 && point.lon in -180.0..180.0
@@ -145,7 +146,7 @@ class DuneBlankHost {
         return points.map { normalize(it) }
     }
 
-    // 两兜底中心的平面距离（度）：用于判断退化点是否挤在同一位置；非球面距离。
+    /** 两兜底中心的平面距离（度）：判断退化点是否挤在同一位置；用平面距离是因为退化样本本就不做球面测距。 */
     fun centerDistance(a: DuneBlankOutcome, b: DuneBlankOutcome): Double {
         val dLat = a.fallbackLat - b.fallbackLat
         val dLon = a.fallbackLon - b.fallbackLon

@@ -117,4 +117,36 @@ class PotfigureFormHostTest {
         assertEquals(0, summary.total)
         assertEquals(0.0, summary.avgConsumptionKg, 1e-9)
     }
+
+    @Test
+    fun `volume gap and demand band`() {
+        val ok = host.measure(24.0, 8.0, 6.0)
+        assertEquals(952.32, ok.volumeProxyCm3, 1e-6)
+        assertEquals(0.0, ok.clayGapKg, 1e-9)
+        assertEquals(DemandBand.MEDIUM, host.demandBand(ok))
+
+        val lack = host.measure(40.0, 12.0, 0.5)
+        assertTrue(lack.clayGapKg > 0.0)
+        assertEquals(DemandBand.HEAVY, host.demandBand(lack))
+    }
+
+    @Test
+    fun `describe batch tiers`() {
+        val ok = host.measure(24.0, 8.0, 6.0)
+        assertTrue(host.describe(ok).contains("体积代理"))
+
+        val batch = host.measureAll(
+            listOf(
+                PotfigureFormInput(24.0, 8.0, 6.0),
+                PotfigureFormInput(40.0, 12.0, 0.5)
+            )
+        )
+        assertEquals(2, batch.size)
+
+        assertEquals(1, host.measure(15.0, 7.0, 6.0).segmentModulus)
+        assertEquals(2, host.measure(30.0, 7.0, 6.0).segmentModulus)
+        assertEquals(3, host.measure(50.0, 7.0, 6.0).segmentModulus)
+        assertEquals(4, host.measure(80.0, 7.0, 6.0).segmentModulus)
+        assertEquals(5, host.measure(200.0, 7.0, 6.0).segmentModulus)
+    }
 }

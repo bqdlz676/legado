@@ -47,7 +47,8 @@ class HapticPlanHost {
     private var lastKind: HapticKind? = null
     private var lastAtMs: Long = 0L
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。
+     * 先累计 eventTotal 再分流，计数不漏；Failed 态拒收后续请求，避免坏数据覆盖失败留痕。 */
     fun dispatch(event: HapticEvent): HapticPlan {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

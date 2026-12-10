@@ -2,13 +2,13 @@ package io.legado.app.core.host.bracketarmblank
 
 /**
  * 兜底宿主：六种异常输入各返回确定兜底对象，外加正常直通态。
- * 设计取向：方法体内不抛异常、不返回 null；任何入参（含 NaN、负数、极值）
- * 都被回填或钳制到合法区间。判定顺序自上而下，先拦 NaN 再拦符号最后拦区间。
+ * 设计取向：方法体内不抛异常、不返回 null；任何入参（含 NaN、±Inf、负数、极值）
+ * 都被回填或钳制到合法区间。判定顺序自上而下，先拦非有限（NaN / ±Inf）再拦符号最后拦区间。
  */
 class BracketArmBlankHost {
 
     /**
-     * 兜底主入口。
+     * 兜底主入口：六类异常与直通各出确定对象，统一收口在此分派，接线侧只拿结果不就地判区间；
      * @param bays 开间数
      * @param eaveHeight 檐高（米），可为 NaN、负数或极值
      * @param columnDiameter 柱径（米），可为 NaN、零或极值
@@ -19,11 +19,12 @@ class BracketArmBlankHost {
         eaveHeight: Double,
         columnDiameter: Double
     ): BlankFallback {
-        val heightNan = eaveHeight.isNaN()
-        val diameterNan = columnDiameter.isNaN()
+        // 非有限（NaN / ±Inf）统一记为缺失：±Inf 与任何区间比较都恒假，只判 NaN 会把 Inf 当成有限保留进结果。
+        val heightNan = !eaveHeight.isFinite()
+        val diameterNan = !columnDiameter.isFinite()
 
-        // 案例一：参数全 NaN。两项皆 NaN 时整体回填缺省值；
-        // NaN 比较恒假，必须先用 isNaN 拦截，不能走区间钳制。
+        // 案例一：参数全非有限。两项皆 NaN/±Inf 时整体回填缺省值；
+        // 非有限比较恒假，必须先用 !isFinite() 拦截，不能走区间钳制。
         if (heightNan && diameterNan) {
             return BlankFallback(
                 case = BlankCase.ALL_NAN,
@@ -162,9 +163,9 @@ class BracketArmBlankHost {
         columnDiameter: Double
     ): BoundaryCheck {
         val baysOut = bays < BlankDefaults.MIN_BAYS || bays > BlankDefaults.MAX_BAYS
-        val heightOut = !eaveHeight.isNaN() &&
+        val heightOut = !eaveHeight.isFinite() &&
             (eaveHeight < BlankDefaults.MIN_HEIGHT || eaveHeight > BlankDefaults.MAX_HEIGHT)
-        val diameterOut = !columnDiameter.isNaN() &&
+        val diameterOut = !columnDiameter.isFinite() &&
             (columnDiameter < BlankDefaults.MIN_DIAMETER || columnDiameter > BlankDefaults.MAX_DIAMETER)
         return BoundaryCheck(
             baysOutOfRange = baysOut,

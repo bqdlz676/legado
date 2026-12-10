@@ -101,7 +101,7 @@ class DrawPullWeightHost {
             rank(items, scheme).entries.map { it.id }
     }
 
-    /** 两方案名次差：按编号对齐，返回首位名次差的绝对值列表；编号缺失记 -1。 */
+    /** 两方案名次差：按编号对齐，返回首位名次差的绝对值列表；编号缺失记 -1，便于逐条目定位名次翻转。 */
     fun rankPositionDelta(first: WeightResult, second: WeightResult): Map<String, Int> {
         val firstPos = first.entries.mapIndexed { index, entry -> entry.id to index }.toMap()
         return second.entries.mapIndexed { index, entry ->
@@ -115,7 +115,7 @@ class DrawPullWeightHost {
         return entry.composite in COMPOSITE_MIN..COMPOSITE_MAX
     }
 
-    /** 拒收条目按原因码分组：编号 → 原因码列表，便于统计主要拒收类型。 */
+    /** 拒收条目按原因码分组；编号挂到对应码下，便于统计主要拒收类型而不必逐条遍历。 */
     fun rejectedByReason(result: WeightResult): Map<Int, List<String>> {
         return result.rejected.groupBy { it.reasonCode }
             .mapValues { (_, list) -> list.map { it.item.id } }

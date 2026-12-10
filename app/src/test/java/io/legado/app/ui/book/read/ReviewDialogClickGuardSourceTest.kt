@@ -4,6 +4,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 评论弹窗点击守卫源码契约单测：评审点击走单一同步带标签弹窗、列点击复用既有触摸防抖。
+ */
 class ReviewDialogClickGuardSourceTest {
 
     @Test

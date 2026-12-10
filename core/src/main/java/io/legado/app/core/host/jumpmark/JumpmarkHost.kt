@@ -17,7 +17,11 @@ class JumpmarkHost {
     private var last: MarkState = MarkState(0, 0, "", "", "")
     private var lastMark: MarkMark = MarkMark.OK
 
-    /** 投递一个书签事件，返回只读快照。 */
+    /**
+     * 投递一个书签事件，返回只读快照。
+     * 为什么事件分派收口在本方法：章节判定、百分比钳位与稳定键派生只随本入口推进，外部不就地拼稳定键，
+     * 保证同一入参重复生成的键与文本一致，复位只回空态结论而累计台账不清零。
+     */
     fun accept(event: MarkEvent): MarkState = when (event) {
         is MarkEvent.Generate -> generate(event.chapter, event.percent, event.nowMs)
         is MarkEvent.Reset -> onReset()

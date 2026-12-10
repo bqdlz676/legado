@@ -119,6 +119,7 @@ class DepthWeightHost {
     /**
      * 生成单条得分的人话分解。
      * 口径：先报综合分，再拆印色段与耗硃段占比；非法样直接给占位说明，不拼除法。
+     * 为什么直读已算条目：占比取自打分阶段算好的两段，展示层不再重算除法，避免两处口径漂移。
      */
     fun explain(entry: DepthWeightEntry): String {
         if (!entry.valid) {
@@ -157,7 +158,9 @@ class DepthWeightHost {
         val valid = rank(items, scheme, items.size).entries.filter { it.valid }
         if (valid.isEmpty()) return 0.0 to 0.0
         val scores = valid.map { it.score }
-        return scores.minOrNull()!! to scores.maxOrNull()!!
+        val minScore = scores.minOrNull() ?: return 0.0 to 0.0
+        val maxScore = scores.maxOrNull() ?: return 0.0 to 0.0
+        return minScore to maxScore
     }
 
     /** 本批是否存在合法样；全非法或空批返回 false，供上游决定是否出 TopK 卡片。 */

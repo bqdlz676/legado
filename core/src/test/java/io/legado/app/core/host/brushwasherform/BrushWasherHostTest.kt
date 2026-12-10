@@ -135,6 +135,40 @@ class BrushWasherHostTest {
         assertEquals(WasherSizeTier.SMALL, form.sizeTier)
     }
 
+    // 手算：量程判定为 `<MIN || >MAX`，下限 0.5 含边界；0.5/0.5/0.5 不越界、腹径等于口径不触发关系非法，落 OK；
+    // 紧邻界外第一值 0.4 小于口径下限，归 OUT_OF_RANGE。
+    @Test
+    fun `口径恰为量程下限合法紧邻零点四越界`() {
+        val floor = BrushWasherHost.evaluate(0.5, 0.5, 0.5)
+        assertEquals(WasherErrorCode.OK, floor.errorCode)
+        val outside = BrushWasherHost.evaluate(0.4, 0.5, 0.5)
+        assertEquals(WasherErrorCode.OUT_OF_RANGE, outside.errorCode)
+    }
+
+    // 手算：上限 30/20/40 均不大于 MAX，含边界，落 OK；紧邻界外 30.1 超过口径上限，归 OUT_OF_RANGE。
+    @Test
+    fun `三径恰为量程上限合法紧邻三十点一越界`() {
+        val ceil = BrushWasherHost.evaluate(30.0, 20.0, 40.0)
+        assertEquals(WasherErrorCode.OK, ceil.errorCode)
+        val outside = BrushWasherHost.evaluate(30.1, 20.0, 40.0)
+        assertEquals(WasherErrorCode.OUT_OF_RANGE, outside.errorCode)
+    }
+
+    // 手算：分级 `mouth < 8` 小洗、`mouth > 16` 大洗，8 与 16 均不命中两侧，归中洗档。
+    @Test
+    fun `分级阈值八与十六归中洗档`() {
+        assertEquals(WasherSizeTier.MEDIUM, BrushWasherHost.evaluate(8.0, 5.0, 10.0).sizeTier)
+        assertEquals(WasherSizeTier.MEDIUM, BrushWasherHost.evaluate(16.0, 5.0, 18.0).sizeTier)
+    }
+
+    // 手算：关系判定为 `belly < mouth`，腹径等于口径不触发；坡度分子为零，rimSlope=0，落 OK。
+    @Test
+    fun `腹径等于口径合法坡度为零`() {
+        val form = BrushWasherHost.evaluate(10.0, 6.0, 10.0)
+        assertEquals(WasherErrorCode.OK, form.errorCode)
+        assertEquals(0.0, form.rimSlope, 1e-9)
+    }
+
     @Test
     fun `批量逐条判定互不影响`() {
         val inputs = listOf(

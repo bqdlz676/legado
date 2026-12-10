@@ -65,6 +65,30 @@ object YardLimits {
 
     /** 厚度闷籽线：厚度超过 60 毫米后内层含水散发不畅，闷损抬头。 */
     const val THICK_MUSTY_MM = 60.0
+
+    /** 风速增益系数：超参考风速部分乘此增益计入干燥速率。 */
+    const val WIND_GAIN_FACTOR = 0.8
+
+    /** 厚度因子下限：反比折算后钳到该值。 */
+    const val THICK_FACTOR_MIN = 0.2
+
+    /** 厚度因子上限：反比折算后钳到该值。 */
+    const val THICK_FACTOR_MAX = 3.0
+
+    /** 毫米折算米：铺层厚度毫米换米的换算系数。 */
+    const val MM_PER_M = 1000.0
+
+    /** 千克折算吨：可摊谷量千克换吨的换算系数。 */
+    const val KG_PER_TON = 1000.0
+
+    /** 损失率百分制上限：两段损失相加钳到此值。 */
+    const val LOSS_PCT_MAX = 100.0
+
+    /** 扬尘线性系数：超起风线后每米每秒风速带走的扬尘折算系数。 */
+    const val WIND_DUST_FACTOR = 0.35
+
+    /** 闷籽线性系数：超闷籽线后每毫米厚度折算的闷损系数。 */
+    const val THICK_MUSTY_FACTOR = 0.02
 }
 
 /** 汇总口径：一次摊晒批次的均值、总量与极值，供 Host 外层榜单使用。 */

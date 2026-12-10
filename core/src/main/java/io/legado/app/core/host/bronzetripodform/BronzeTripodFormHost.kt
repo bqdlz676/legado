@@ -23,6 +23,9 @@ class BronzeTripodFormHost {
     /** 单耳额定承重系数：口径平方越大耳根越粗，按毫米方折算千克，取 6.0e-4。 */
     private val earLoadFactor = 6.0e-4
 
+    /** 壁厚占口径比例：粗略壁厚参照，不替代实物测绘，取 0.06。 */
+    private val wallThicknessRatio = 0.06
+
     /**
      * 推算一件鼎形器。
      *
@@ -35,7 +38,7 @@ class BronzeTripodFormHost {
      * @return 定型结果；任何非法输入都返回确定对象，不抛异常、不返 null。
      */
     fun compute(heightMm: Double, mouthMm: Double, earCount: Int): BronzeTripodFormModel {
-        if (!heightMm.isFinite() || !mouthMm.isFinite()) {
+        if (!isFinite(heightMm) || !isFinite(mouthMm)) {
             return BronzeTripodFormModel.fail(
                 FORM_CODE_NON_FINITE, "器高或口径含 NaN/无穷，不能成器", heightMm, mouthMm, earCount,
             )
@@ -125,7 +128,7 @@ class BronzeTripodFormHost {
      * 壁厚随口径放大：口径越大壁越要厚才不变形，取口径的 6% 作形制注记；
      * 适用条件：仅作粗略壁厚参照，不替代实物测绘。
      */
-    fun wallThicknessMm(mouthMm: Double): Double = mouthMm * 0.06
+    fun wallThicknessMm(mouthMm: Double): Double = mouthMm * wallThicknessRatio
 
     /**
      * 单耳额定承重（千克）。
@@ -180,4 +183,7 @@ class BronzeTripodFormHost {
         }
         return model.centerGravityMm < model.heightMm * 0.5
     }
+
+    /** 有限性判断：NaN 与正负无穷都视为不可用。 */
+    private fun isFinite(value: Double): Boolean = !value.isNaN() && !value.isInfinite()
 }

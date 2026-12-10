@@ -40,7 +40,8 @@ class FleckblankHost {
     /** 命中空态的累计次数。 */
     private var blankCount: Int = 0
 
-    /** 事件入口。 */
+    /** 事件入口：每条事件先累计 eventTotal，再按三类空态或 Reset 分发；
+     *  计数与收口在同一处，避免漏计事件或把复位误当成一次空态结论。 */
     fun dispatch(event: FleckblankEvent): FleckblankFace {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

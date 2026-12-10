@@ -61,7 +61,7 @@ class PortFakesTestA {
 
         store.remove("chapter-1")
         assertNull(store.getString("chapter-1"))
-        assertTrue(store.keys().isEmpty())
+        assertEquals(0, store.keys().size)
     }
 
     @Test
@@ -69,7 +69,7 @@ class PortFakesTestA {
         // 依据：KeyValueStorePort.putString —— 空串键由实现层忽略，不抛异常
         val store = FakeKeyValueStorePort()
         store.putString("", "ignored")
-        assertTrue(store.keys().isEmpty())
+        assertEquals(0, store.keys().size)
     }
 
     // ---- FetchPort ----
@@ -88,7 +88,7 @@ class PortFakesTestA {
             ),
         )
         val outcome = port.fetch(FetchRequest(url = "https://example.com/a"))
-        assertTrue(outcome is FetchOutcome.Success)
+        assertEquals(true, outcome is FetchOutcome.Success)
         val success = outcome as FetchOutcome.Success
         assertEquals(200, success.statusCode)
         assertArrayEquals(body, success.bodyBytes)
@@ -100,10 +100,10 @@ class PortFakesTestA {
         // 依据：FetchOutcome.Failure —— 失败以分型表达，不抛异常
         val port: FetchPort = FakeFetchPort()
         val outcome = port.fetch(FetchRequest(url = "https://offline.example.com"))
-        assertTrue(outcome is FetchOutcome.Failure)
+        assertEquals(true, outcome is FetchOutcome.Failure)
         val failure = outcome as FetchOutcome.Failure
         assertEquals(FetchFailure.NETWORK_UNREACHABLE, failure.reason)
-        assertTrue(!failure.detail.isNullOrEmpty())
+        assertEquals(false, failure.detail.isNullOrEmpty())
     }
 
     // ---- FilePort ----
@@ -115,8 +115,8 @@ class PortFakesTestA {
         assertFalse(files.exists("note.txt"))
         assertNull(files.readText("note.txt"))
 
-        assertTrue(files.writeText("note.txt", "满庭芳"))
-        assertTrue(files.exists("note.txt"))
+        assertEquals(true, files.writeText("note.txt", "满庭芳"))
+        assertEquals(true, files.exists("note.txt"))
         assertEquals("满庭芳", files.readText("note.txt"))
         assertArrayEquals("满庭芳".toByteArray(Charsets.UTF_8), files.readBytes("note.txt"))
     }
@@ -129,7 +129,7 @@ class PortFakesTestA {
         assertFalse(files.delete("ghost.bin"))
 
         files.writeBytes("a.bin", ByteArray(3))
-        assertTrue(files.delete("a.bin"))
+        assertEquals(true, files.delete("a.bin"))
         assertFalse(files.delete("a.bin"))
     }
 
@@ -150,6 +150,6 @@ class PortFakesTestA {
         assertEquals(LogPort.Level.ERROR, entries[1].level)
 
         log.clear()
-        assertTrue(log.entries().isEmpty())
+        assertEquals(0, log.entries().size)
     }
 }

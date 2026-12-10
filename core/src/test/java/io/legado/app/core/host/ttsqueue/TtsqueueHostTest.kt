@@ -175,4 +175,23 @@ class TtsqueueHostTest {
         assertFalse(h.state.interrupted)
         assertEquals(QueueStage.Empty, h.stage)
     }
+
+    // 主路径：章下标 0、偏移 0 等号为非负下限，合法入队。
+    @Test
+    fun `zero chapter and offset accepted lower bound`() {
+        val h = host()
+        h.dispatch(QueueEvent.Enqueue(item("z", 0, 0, "首段")))
+        assertEquals(QueueStage.Ready, h.stage)
+        assertEquals(1, h.state.items.size)
+    }
+
+    // 边界：事件时刻 0L 等号为非负下限，合法落账，快照时刻落零。
+    @Test
+    fun `zero event ms accepted lower bound`() {
+        val h = host()
+        h.dispatch(QueueEvent.Enqueue(item("a", 0, 10, "第一段")))
+        h.dispatch(QueueEvent.Next(0L))
+        assertEquals("a", h.state.current?.itemId)
+        assertEquals(0L, h.state.lastEventMs)
+    }
 }

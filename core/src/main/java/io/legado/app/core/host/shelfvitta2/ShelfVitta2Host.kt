@@ -6,6 +6,7 @@ import io.legado.app.core.host.shelfvitta2.ShelfVitta2Stage
 import io.legado.app.core.host.shelfvitta2.ShelfVitta2Stats
 import io.legado.app.core.host.shelfvitta2.Vitta2Spec
 import io.legado.app.core.host.shelfvitta2.Vitta2State
+import kotlin.math.min
 
 /**
  * 束带饰（vitta）状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，束数 / 带宽钳制与
@@ -128,10 +129,7 @@ class ShelfVitta2Host {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (frayed) {
-            degraded = true
-            stats = stats.copy(frayedCount = stats.frayedCount + 1)
-        }
+        // 散边由带宽闸门判定：束数事件只回读快照标记，不重复累计散边计数，避免同态双计。
         lastMark = when {
             frayed -> ShelfVitta2Mark.FRAYED
             clamped -> ShelfVitta2Mark.CLAMPED
@@ -196,7 +194,7 @@ class ShelfVitta2Host {
         val bandsPart = bands.toFloat() / BANDS_NORM * WEIGHT_BANDS
         val ribbonPart = ribbon.toFloat() / RIBBON_NORM * WEIGHT_RIBBON
         val raw = bandsPart + ribbonPart
-        fillet = minOf(FILLET_MAX, raw).coerceIn(0f, FILLET_MAX)
+        fillet = min(FILLET_MAX, raw).coerceIn(0f, FILLET_MAX)
         frayed = ribbon < FRAYED_BELOW
     }
 

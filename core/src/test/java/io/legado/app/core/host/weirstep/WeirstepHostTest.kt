@@ -170,4 +170,42 @@ class WeirstepHostTest {
         assertEquals(1, h.stats.countFlood)
         assertEquals(0.5, h.stats.ratioOf(2), 1e-9)
     }
+
+    @Test
+    fun `rangeOf 首尾阶取无穷哨兵`() {
+        val h = host()
+        val (lo, hi) = h.rangeOf(0)
+        assertTrue(lo.isInfinite() && lo < 0.0)
+        val (_, topHi) = h.rangeOf(4)
+        assertTrue(topHi.isInfinite() && topHi > 0.0)
+    }
+
+    @Test
+    fun `shiftTier 夹回五阶区间`() {
+        val h = host()
+        assertEquals(0, h.shiftTier(0, -1))
+        assertEquals(4, h.shiftTier(4, 1))
+        assertEquals(5, h.shiftTier(5, 0))
+    }
+
+    @Test
+    fun `adjacent tiers 首尾侧回负一`() {
+        val h = host()
+        assertEquals(-1 to 1, h.adjacentTiers(0))
+        assertEquals(3 to -1, h.adjacentTiers(4))
+    }
+
+    @Test
+    fun `空批非法与成功占比归零`() {
+        val empty = host()
+        assertEquals(0.0, empty.invalidRatio(), 1e-9)
+        assertEquals(0.0, empty.readyRatio(), 1e-9)
+    }
+
+    @Test
+    fun `recent tiers non positive n returns empty`() {
+        val h = host()
+        inspect(h, 2.5)
+        assertTrue(h.recentTiers(0).isEmpty())
+    }
 }

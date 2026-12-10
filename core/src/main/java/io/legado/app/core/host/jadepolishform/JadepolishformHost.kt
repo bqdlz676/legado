@@ -45,8 +45,8 @@ class JadepolishformHost {
      */
     fun evaluate(input: JadepolishformInput): JadepolishformResult {
         // NaN 最先拦下：NaN 参与乘法与比较会污染全链路，必须在任何算术之前排除
-        if (input.lengthMm.isNaN() || input.widthMm.isNaN() ||
-            input.thicknessMm.isNaN() || input.hardnessMohs.isNaN()
+        if (!input.lengthMm.isFinite() || !input.widthMm.isFinite() ||
+            !input.thicknessMm.isFinite() || input.hardnessMohs.isNaN()
         ) {
             return fail(JadepolishformError.INPUT_NAN, "存在 NaN 入参")
         }
@@ -168,18 +168,16 @@ class JadepolishformHost {
     fun validate(input: JadepolishformInput): List<JadepolishformIssue> {
         val issues = mutableListOf<JadepolishformIssue>()
 
-        if (input.lengthMm.isNaN() || input.widthMm.isNaN() ||
-            input.thicknessMm.isNaN() || input.hardnessMohs.isNaN()
+        if (!input.lengthMm.isFinite() || !input.widthMm.isFinite() ||
+            !input.thicknessMm.isFinite() || input.hardnessMohs.isNaN()
         ) {
             issues.add(JadepolishformIssue(JadepolishformError.INPUT_NAN, "存在 NaN 入参"))
         }
         if (input.lengthMm < 0.0 || input.widthMm < 0.0 || input.thicknessMm < 0.0) {
             issues.add(JadepolishformIssue(JadepolishformError.DIM_NEGATIVE, "坯料尺寸为负"))
         }
-        if (!input.lengthMm.isNaN() && !input.widthMm.isNaN() && !input.thicknessMm.isNaN()) {
-            if (input.lengthMm == 0.0 || input.widthMm == 0.0 || input.thicknessMm == 0.0) {
-                issues.add(JadepolishformIssue(JadepolishformError.DIM_NON_POSITIVE, "坯料尺寸为零"))
-            }
+        if (input.lengthMm == 0.0 || input.widthMm == 0.0 || input.thicknessMm == 0.0) {
+            issues.add(JadepolishformIssue(JadepolishformError.DIM_NON_POSITIVE, "坯料尺寸为零"))
         }
         if (!input.hardnessMohs.isNaN() &&
             (input.hardnessMohs < hardnessMin || input.hardnessMohs > hardnessMax)

@@ -176,4 +176,21 @@ class InkcinnabarHostTest {
         h.dispatch(InkcinnabarEvent.SetPurity(0.5f))
         assertEquals(1, h.stats.rejectedCount)
     }
+
+    @Test
+    fun `failed reason names purity field`() {
+        val h = InkcinnabarHost()
+        h.dispatch(InkcinnabarEvent.SetPurity(Float.NaN))
+        assertTrue(h.reason!!.contains("purity"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkcinnabarHost()
+        h.dispatch(InkcinnabarEvent.SetPurity(Float.POSITIVE_INFINITY))
+        h.dispatch(InkcinnabarEvent.Reset)
+        assertEquals(InkcinnabarStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkcinnabarMark.PLAIN, h.lastMark)
+    }
 }

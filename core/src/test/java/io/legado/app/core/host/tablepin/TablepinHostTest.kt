@@ -131,4 +131,45 @@ class TablepinHostTest {
         assertEquals(1, snap["slippedCount"])
         assertTrue(TablepinStats.Empty.snapshot().values.all { it == 0 })
     }
+
+    @Test
+    fun `reset retains accumulated pinned slipped success counters`() {
+        val h = TablepinHost()
+        h.dispatch(TablepinEvent.Scroll(120, 100, listOf(100, 100), 0, 1000L))
+        h.dispatch(TablepinEvent.Reset)
+        assertEquals(TablepinStage.Empty, h.stage)
+        assertEquals(1, h.stats.eventTotal)
+        assertEquals(1, h.stats.pinnedCount)
+        assertEquals(1, h.stats.slippedCount)
+        assertEquals(1, h.stats.successCount)
+    }
+
+    @Test
+    fun `failed stage rejected scroll does not grow success`() {
+        val h = TablepinHost()
+        h.dispatch(TablepinEvent.Scroll(0, 0, listOf(-10), 0, 1000L))
+        h.dispatch(TablepinEvent.Scroll(0, 0, listOf(100), 0, 1000L))
+        assertEquals(2, h.stats.rejectedCount)
+        assertEquals(0, h.stats.successCount)
+    }
+
+    @Test
+    fun `empty widths counts success without pinned slipped`() {
+        val h = TablepinHost()
+        h.dispatch(TablepinEvent.Scroll(0, 0, emptyList(), 0, 1000L))
+        assertEquals(1, h.stats.successCount)
+        assertEquals(0, h.stats.pinnedCount)
+        assertEquals(0, h.stats.slippedCount)
+    }
+
+    @Test
+    fun `mixed batch tally matches scrolls`() {
+        val h = TablepinHost()
+        h.dispatch(TablepinEvent.Scroll(120, 100, listOf(100, 100), 0, 1000L))
+        h.dispatch(TablepinEvent.Scroll(0, 0, listOf(100, 100), 0, 2000L))
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(1, h.stats.pinnedCount)
+        assertEquals(1, h.stats.slippedCount)
+        assertEquals(2, h.stats.successCount)
+    }
 }

@@ -63,13 +63,14 @@ class B3SettingModelsTest {
 
     @Test
     fun `match is case insensitive substring on title`() {
-        assertTrue(B3ValueRow("Theme settings", null, onClick = {}).matchesB3Query("THEME"))
-        assertTrue(B3ValueRow("Other", "Network behavior", onClick = {}).matchesB3Query("network"))
+        assertEquals(true, B3ValueRow("Theme settings", null, onClick = {}).matchesB3Query("THEME"))
+        assertEquals(true, B3ValueRow("Other", "Network behavior", onClick = {}).matchesB3Query("network"))
     }
 
     @Test
     fun `match hits keyword and skips blank summary`() {
-        assertTrue(
+        assertEquals(
+            true,
             B3ValueRow("Accent", null, keywords = listOf("Night colors"), onClick = {})
                 .matchesB3Query("night"),
         )
@@ -94,7 +95,7 @@ class B3SettingModelsTest {
 
     @Test
     fun `groups have match reflects visible rows`() {
-        assertTrue(b3GroupsHaveMatch(sampleGroups(), "webdav"))
+        assertEquals(true, b3GroupsHaveMatch(sampleGroups(), "webdav"))
         assertFalse(b3GroupsHaveMatch(sampleGroups(), "不存在的条目"))
     }
 
@@ -107,12 +108,12 @@ class B3SettingModelsTest {
 
     @Test
     fun `boolean fallback parses string and recovers default on bad value`() {
-        assertTrue(fallbackB3Boolean(true, false))
+        assertEquals(true, fallbackB3Boolean(true, false))
         assertFalse(fallbackB3Boolean(false, true))
-        assertTrue(fallbackB3Boolean("true", false))
+        assertEquals(true, fallbackB3Boolean("true", false))
         assertFalse(fallbackB3Boolean("false", true))
         assertFalse(fallbackB3Boolean("yes", false))
-        assertTrue(fallbackB3Boolean(null, true))
+        assertEquals(true, fallbackB3Boolean(null, true))
     }
 
     @Test
@@ -175,8 +176,8 @@ class B3SettingModelsTest {
         val gray = b3EInkOptions.first { it.title == "黑白灰配色" }
         assertEquals(PreferKey.noAnimScrollPage, animated.key)
         assertEquals(PreferKey.enableMangaGray, gray.key)
-        assertTrue(animated.landed)
-        assertTrue(gray.landed)
+        assertEquals(true, animated.landed)
+        assertEquals(true, gray.landed)
         assertNull(b3EInkOptions.first { it.title == "关粒子" }.key)
         assertNull(b3EInkOptions.first { it.title == "关 3D" }.key)
     }
@@ -185,7 +186,7 @@ class B3SettingModelsTest {
     fun `R19 null summary and blank keywords are skipped when matching`() {
         // 四参形态只有顶层纯函数 configPreferenceMatches；B3Row.matchesB3Query 是一参扩展函数，
         // 写成四参会因接收者类型不匹配在 CI 编译期报 Candidate inapplicable。
-        assertTrue(configPreferenceMatches("主题", "主题模式", null, emptyList()))
+        assertEquals(true, configPreferenceMatches("主题", "主题模式", null, emptyList()))
         assertFalse(configPreferenceMatches("主题", "普通标题", null, listOf("  ")))
     }
 

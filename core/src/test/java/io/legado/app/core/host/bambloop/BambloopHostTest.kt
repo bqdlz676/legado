@@ -190,4 +190,22 @@ class BambloopHostTest {
         h.dispatch(LoopEvent.Reset)
         assertEquals(3, h.stats.eventTotal)
     }
+
+    @Test
+    fun `snapshot keys tally ready degraded empty and invalid`() {
+        val h = host()
+        inspect(h, 100, 20)
+        inspect(h, 100, 30)
+        inspect(h, 0, 20)
+        inspect(h, 100, 0)
+        val snap = h.stats.snapshot()
+        assertEquals(4, snap["eventTotal"])
+        assertEquals(1, snap["readyCount"])
+        assertEquals(1, snap["degradedCount"])
+        assertEquals(1, snap["emptyCount"])
+        assertEquals(1, snap["invalidCount"])
+        assertEquals(1, snap["shortTailCount"])
+        // 末条 inspect(100,0) pitch=0 落 invalid，reasonCode=CODE_INVALID_INPUT=1（Host:59-63/:154）。
+        assertEquals(1, h.reasonCode)
+    }
 }

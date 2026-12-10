@@ -168,4 +168,27 @@ class GristflowweightHostTest {
         h.rank(sample(), Scheme.Balanced, 3)
         assertTrue(h.stats().itemCount >= 2)
     }
+
+    // 边界 · 单条榜单分差记零；两条以上分差不为负。
+    @Test
+    fun `single item score gap is zero`() {
+        val h = host()
+        h.rank(listOf(MillEntry("X", 40.0, 8.0)), Scheme.Balanced, 3)
+        assertEquals(0.0, h.stats().scoreGap, 1e-9)
+        val h2 = host()
+        h2.rank(sample(), Scheme.Balanced, 3)
+        assertTrue(h2.stats().scoreGap >= 0.0)
+    }
+
+    // 对账 · 磨面与耗水区间上下限回查。
+    @Test
+    fun `metric range min and max echoed`() {
+        val h = host()
+        val flour = h.flourRange(sample())
+        val water = h.waterRange(sample())
+        assertEquals(60.0, flour.min, 1e-9)
+        assertEquals(100.0, flour.max, 1e-9)
+        assertEquals(5.0, water.min, 1e-9)
+        assertEquals(20.0, water.max, 1e-9)
+    }
 }

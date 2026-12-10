@@ -4,7 +4,6 @@ import io.legado.app.ui.book.read.page.entities.TextPage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -122,7 +121,7 @@ class ViewGestureBridgeTest {
         val host = FakeHost()
         val bridge = bridge(host)
         val consumed = bridge.longPress(500f, 500f, W, H)
-        assertTrue(consumed)
+        assertEquals(true, consumed)
         assertNull(host.longPressHit)
     }
 

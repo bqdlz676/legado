@@ -149,6 +149,24 @@ class HoldWaterWeightHostTest {
             BucketScoreItem("甲", 0.5, 3.0),
         )
         val result = host.rank(items, WeightScheme.BALANCED, 2)
-        assertEquals("甲", result.ranked.first().name)
+        // 同分按桶名字典序升序（Host.kt:51-53）：乙 U+4E59 < 甲 U+7532，乙在前
+        assertEquals("乙", result.ranked.first().name)
+    }
+
+    // 对账 · 桶名清单按排名顺序；中位得分取中间一档。
+    @Test
+    fun `ranked names order and median score`() {
+        val result = host.rank(sampleItems(), WeightScheme.BALANCED, 3)
+        assertEquals(listOf("甲桶", "丙桶", "乙桶"), stats.rankedNames(result))
+        assertEquals(result.ranked[1].score, stats.medianScore(result), 1e-9)
+    }
+
+    // 对账 · 头名末名得分差与头名得分回查。
+    @Test
+    fun `score spread and top score`() {
+        val result = host.rank(sampleItems(), WeightScheme.BALANCED, 3)
+        val summary = stats.summarize(result)
+        assertEquals(0.95, summary.topScore, 1e-9)
+        assertEquals(0.65, stats.scoreSpread(result), 1e-9)
     }
 }

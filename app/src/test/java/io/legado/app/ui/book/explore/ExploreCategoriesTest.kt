@@ -6,6 +6,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 发现页分类行布局与分页作废单测（纯 JVM）：分类均衡分行、切类使新旧请求互斥；
+ * 另回证偏好默认值、备份恢复键、重建保留选中分类等源码接线口径。
+ */
 class ExploreCategoriesTest {
     @Test
     fun `rows preserve every category in order with at most three balanced rows`() {
@@ -26,14 +30,14 @@ class ExploreCategoriesTest {
     fun `switching category invalidates both stale success and stale failure`() {
         val state = ExplorePaginationState()
         val oldRequest = state.startNextPage()
-        assertTrue(state.isLoading)
+        assertEquals(true, state.isLoading)
         state.skipTo(1)
         assertFalse(state.isLoading)
         val newRequest = state.startNextPage()
         assertFalse(state.complete(oldRequest))
         assertFalse(state.fail(oldRequest))
-        assertTrue(state.isActive(newRequest))
-        assertTrue(state.complete(newRequest))
+        assertEquals(true, state.isActive(newRequest))
+        assertEquals(true, state.complete(newRequest))
         assertEquals(2, state.nextPage)
     }
 

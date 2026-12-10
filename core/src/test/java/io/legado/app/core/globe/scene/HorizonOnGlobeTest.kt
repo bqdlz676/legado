@@ -51,9 +51,8 @@ class HorizonOnGlobeTest {
         )
         val arc = projector.arc(observation(heading = 90.0), zoom = 2)
         assertTrue(arc.points.isNotEmpty())
-        val endpoint = arc.endpointAzDeg
-        assertTrue(endpoint != null)
-        assertNearDeg(endpoint!!, 90.0, 0.5)
+        val endpoint = requireNotNull(arc.endpointAzDeg) { "端点方位角应非空" }
+        assertNearDeg(endpoint, 90.0, 0.5)
     }
 
     @Test
@@ -79,7 +78,8 @@ class HorizonOnGlobeTest {
 
         val across = projector.arc(observation(lat = 10.0, lng = 179.0, heading = 90.0), zoom = 2)
         assertTrue(across.points.all { it.x.isFinite() && it.y.isFinite() && it.z.isFinite() })
-        assertTrue(across.endpointAzDeg!!.isFinite())
+        val acrossEndpoint = requireNotNull(across.endpointAzDeg) { "跨球面端点方位角应非空" }
+        assertTrue(acrossEndpoint.isFinite())
     }
 
     @Test

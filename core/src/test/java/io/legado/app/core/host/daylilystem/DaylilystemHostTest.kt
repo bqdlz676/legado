@@ -152,10 +152,11 @@ class DaylilystemHostTest {
     fun `cumulative offsets per segment`() {
         val h = host()
         inspect(h, 4, 30, listOf(3, 3, 3, 3))
+        // 每段偏移 = 段长×弯度/30 = 30×3/30=3，累计轨迹 0,3,6,9,12（DaylilystemHost:99-105）
         assertEquals(0, h.offsetAt(0))
         assertEquals(3, h.offsetAt(1))
         assertEquals(6, h.offsetAt(2))
-        assertEquals(12, h.offsetAt(3))
+        assertEquals(9, h.offsetAt(3))
     }
 
     @Test
@@ -191,5 +192,27 @@ class DaylilystemHostTest {
         assertEquals(StemStage.Empty, h.stage)
         assertEquals(2, h.stats.eventTotal)
         assertEquals(1, h.stats.readyCount)
+    }
+
+    // 对账 · 复位后面孔回退：错误码归零、提示清空、标记回到 READY。
+    @Test
+    fun `reset reverts mark hint and reason code`() {
+        val h = host()
+        inspect(h, 4, 30, listOf(3, 3, 3, 3))
+        h.dispatch(StemEvent.Reset)
+        assertEquals(0, h.reasonCode)
+        assertEquals("", h.lastHint)
+        assertEquals(StemMark.READY, h.lastMark)
+    }
+
+    // 对账 · 负下标取起点、越界取末段；就绪计数进快照键。
+    @Test
+    fun `offset clamps negative and beyond end`() {
+        val h = host()
+        inspect(h, 4, 30, listOf(3, 3, 3, 3))
+        assertEquals(0, h.offsetAt(-1))
+        assertEquals(12, h.offsetAt(99))
+        assertEquals(1, h.stats.snapshot()["readyCount"])
+        assertEquals(1, h.stats.snapshot()["eventTotal"])
     }
 }

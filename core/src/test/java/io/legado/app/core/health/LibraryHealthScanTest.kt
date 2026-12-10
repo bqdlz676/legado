@@ -8,6 +8,8 @@ import io.legado.app.core.health.LibraryHealthScan.LibrarySnapshot
 import io.legado.app.core.health.LibraryHealthScan.ProblemCode
 import io.legado.app.core.health.LibraryHealthScan.ReadingProgress
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -269,6 +271,26 @@ class LibraryHealthScanTest {
         val report = LibraryHealthScan.scan(snapshot(books, chapters, bookmarks, progresses))
         assertEquals(true, report is HealthReport.Valid)
         assertEquals(0, (report as HealthReport.Valid).issues.size)
+    }
+
+    @Test
+    fun `进度章序号小于一起算判进度越界`() {
+        val books = listOf(book("b1", "在册书", "作者甲"))
+        val chapters = listOf(chapter("b1", "c1", 1), chapter("b1", "c2", 2))
+        val progresses = listOf(progress("b1", 0))
+        val report = LibraryHealthScan.scan(snapshot(books, chapters, progress = progresses))
+        val issue = issueOf(report, ProblemCode.PROGRESS_OUT_OF_RANGE)
+        assertEquals(listOf("b1"), issue.ids)
+    }
+
+    @Test
+    fun `单缺号章节断档明细记单号`() {
+        val books = listOf(book("b1", "在册书", "作者甲"))
+        val chapters = listOf(chapter("b1", "c1", 1), chapter("b1", "c3", 3))
+        val report = LibraryHealthScan.scan(snapshot(books, chapters))
+        val issue = issueOf(report, ProblemCode.CHAPTER_INDEX_GAP)
+        assertTrue(issue.detail.contains("2"))
+        assertFalse(issue.detail.contains("2-"))
     }
 
     @Test

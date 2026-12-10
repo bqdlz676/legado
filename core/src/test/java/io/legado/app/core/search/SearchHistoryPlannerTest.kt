@@ -22,7 +22,7 @@ class SearchHistoryPlannerTest {
 
     /** 取 Planned 分支；非该态直接红，避免空断言。 */
     private fun planned(result: HistoryPlanResult): HistoryPlanResult.Planned {
-        assertTrue(result is HistoryPlanResult.Planned)
+        assertEquals(true, result is HistoryPlanResult.Planned)
         return result as HistoryPlanResult.Planned
     }
 
@@ -54,7 +54,7 @@ class SearchHistoryPlannerTest {
     @Test
     fun `空历史 返回 EmptyHistory 态`() {
         val result = SearchHistoryPlanner.plan(clicks = emptyList(), nowMillis = now)
-        assertTrue(result is HistoryPlanResult.EmptyHistory)
+        assertEquals(true, result is HistoryPlanResult.EmptyHistory)
         assertTrue((result as HistoryPlanResult.EmptyHistory).reason.isNotBlank())
     }
 
@@ -73,7 +73,7 @@ class SearchHistoryPlannerTest {
         assertEquals(1, entry.frequency)
         assertEquals(now - 60_000L, entry.lastUsedAtMillis)
         assertEquals(12, entry.hitCount)
-        assertTrue(entry.openedResult)
+        assertEquals(true, entry.openedResult)
         assertEquals("search", entry.sourcePage)
         assertEquals(HistoryGroup.TODAY, entry.group)
     }
@@ -267,9 +267,9 @@ class SearchHistoryPlannerTest {
         val negDays = SearchHistoryPlanner.plan(
             clicks = listOf(click("x")), retentionDays = -1, nowMillis = now,
         )
-        assertTrue(negMax is HistoryPlanResult.InvalidConfig)
-        assertTrue(negWindow is HistoryPlanResult.InvalidConfig)
-        assertTrue(negDays is HistoryPlanResult.InvalidConfig)
+        assertEquals(true, negMax is HistoryPlanResult.InvalidConfig)
+        assertEquals(true, negWindow is HistoryPlanResult.InvalidConfig)
+        assertEquals(true, negDays is HistoryPlanResult.InvalidConfig)
     }
 
     @Test
@@ -321,7 +321,7 @@ class SearchHistoryPlannerTest {
             ),
         )
         val entry = result.entries.single()
-        assertTrue(entry.openedResult)
+        assertEquals(true, entry.openedResult)
         assertEquals(2, entry.hitCount)
     }
 

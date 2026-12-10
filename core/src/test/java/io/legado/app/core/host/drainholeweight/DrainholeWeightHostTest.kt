@@ -19,7 +19,8 @@ class DrainholeWeightHostTest {
     @Test
     fun `均衡方案总分降序排列`() {
         val rows = DrainholeWeightHost.rank(items(), WeightScheme.BALANCED)
-        assertEquals("a", rows[0].id)
+        // 均衡各半：a=0.5·1+0.5·0.6=0.8，b=0.5·0.667+0.5·1=0.833，b 居首（DrainholeWeightHost:37-41）
+        assertEquals("b", rows[0].id)
         assertTrue(rows[0].score >= rows[1].score)
         assertTrue(rows[1].score >= rows[2].score)
     }
@@ -104,6 +105,60 @@ class DrainholeWeightHostTest {
             assertTrue(row.normVolume <= 1.0 + 1e-12)
             assertTrue(row.normVent <= 1.0 + 1e-12)
         }
+    }
+
+    // 分段边界：scoreBand 判定式为 `score >= 0.7` 归 TOP、`score >= 0.4` 归 MIDDLE（Host:105-109），包容性。
+    // 手算 BALANCED 两段各半：maxV=maxA=1.0，容积 1.0/面积 0.4 → normV=1.0、normA=0.4，
+    // 总分 = 0.5×1.0 + 0.5×0.4 = 0.7，恰好压 TOP 下界，归 TOP。
+    @Test
+    fun `总分恰好零点七归高分段`() {
+        val row = DrainholeWeightHost.scoreOf(
+            DrainholeWeightItem("t", 1.0, 0.4), 1.0, 1.0, WeightScheme.BALANCED
+        )
+        assertEquals(0.7, row.score, 1e-12)
+        assertEquals(ScoreBand.TOP, DrainholeWeightHost.scoreBand(row))
+    }
+
+    // 手算：容积 0.6/面积 0.2 → normV=0.6、normA=0.2，
+    // 总分 = 0.5×0.6 + 0.5×0.2 = 0.4，恰好压 MIDDLE 下界，归 MIDDLE。
+    @Test
+    fun `总分恰好零点四归中分段`() {
+        val row = DrainholeWeightHost.scoreOf(
+            DrainholeWeightItem("m", 0.6, 0.2), 1.0, 1.0, WeightScheme.BALANCED
+        )
+        assertEquals(0.4, row.score, 1e-12)
+        assertEquals(ScoreBand.MIDDLE, DrainholeWeightHost.scoreBand(row))
+    }
+
+    // 手算：容积 1.0/面积 0.38 → 0.5×1.0 + 0.5×0.38 = 0.69，紧邻 0.7 下界之下；
+    // 不命中 TOP，`>=0.4` 归 MIDDLE。
+    @Test
+    fun `总分紧邻零点七下归中分段`() {
+        val row = DrainholeWeightHost.scoreOf(
+            DrainholeWeightItem("u", 1.0, 0.38), 1.0, 1.0, WeightScheme.BALANCED
+        )
+        assertEquals(0.69, row.score, 1e-12)
+        assertEquals(ScoreBand.MIDDLE, DrainholeWeightHost.scoreBand(row))
+    }
+
+    // 手算：容积 0.2/面积 0.58 → 0.5×0.2 + 0.5×0.58 = 0.39，紧邻 0.4 下界之下；
+    // 两条档线都不命中，归 LOW。
+    @Test
+    fun `总分紧邻零点四下归低分段`() {
+        val row = DrainholeWeightHost.scoreOf(
+            DrainholeWeightItem("l", 0.2, 0.58), 1.0, 1.0, WeightScheme.BALANCED
+        )
+        assertEquals(0.39, row.score, 1e-12)
+        assertEquals(ScoreBand.LOW, DrainholeWeightHost.scoreBand(row))
+    }
+
+    // 手算：归一判定 `batchMax > 0` 时 value/batchMax；容积恰等于批内最大值 10/10，归一为 1.0。
+    @Test
+    fun `归一等于批内最大值时归一为一`() {
+        val row = DrainholeWeightHost.scoreOf(
+            DrainholeWeightItem("m", 10.0, 5.0), 10.0, 5.0, WeightScheme.BALANCED
+        )
+        assertEquals(1.0, row.normVolume, 1e-12)
     }
 
     @Test

@@ -189,4 +189,74 @@ class KojiWeightHostTest {
         val report = host.segmentReport(sampleRecords())
         assertEquals(3, report.size)
     }
+
+    @Test
+    fun rankBy_agingSegmentOrdersByAging() {
+        val entries = host.rankBy(sampleRecords(), WeightScheme.BALANCED, SortField.AGING_SEGMENT, 3)
+        assertEquals("B", entries[0].batchId)
+    }
+
+    @Test
+    fun yieldRateOverOne_clampedToOne() {
+        val records = listOf(BatchRecord("X", 1.5, 10L))
+        val result = host.rank(records, WeightScheme.BALANCED, 1)
+        assertEquals(0.5, result.all[0].yieldSegment, 1e-9)
+    }
+
+    @Test
+    fun segmentReport_emptyRecordsReturnsEmpty() {
+        assertTrue(host.segmentReport(emptyList()).isEmpty())
+    }
+
+    @Test
+    fun statsSingleRecord_avgEqualsTotalScore() {
+        val result = host.rank(listOf(BatchRecord("S", 0.7, 12L)), WeightScheme.BALANCED, 1)
+        val stats = KojiWeightStats.Empty.apply(result)
+        assertEquals(0.85, stats.avgScore, 1e-9)
+    }
+
+    @Test
+    fun statsApply_keepsInvalidCount() {
+        val records = listOf(BatchRecord("X", Double.NaN, 10L))
+        val result = host.rank(records, WeightScheme.BALANCED, 1)
+        val stats = KojiWeightStats.Empty.apply(result)
+        assertEquals(1, stats.invalidCount)
+    }
+
+    @Test
+    fun rankBy_totalMatchesRankOrder() {
+        val byTotal = host.rankBy(sampleRecords(), WeightScheme.BALANCED, SortField.TOTAL, 3)
+        val rank = host.rank(sampleRecords(), WeightScheme.BALANCED, 3)
+        assertEquals(rank.all.map { it.batchId }, byTotal.map { it.batchId })
+    }
+
+    @Test
+    fun schemeName_labelsBothSchemes() {
+        assertEquals("均衡", host.schemeName(WeightScheme.BALANCED))
+        assertEquals("出品优先", host.schemeName(WeightScheme.YIELD_FIRST))
+    }
+
+    @Test
+    fun segmentReportFlagsAgingLeader() {
+        val report = host.segmentReport(sampleRecords())
+        val b = report.first { it.batchId == "B" }
+        assertTrue(b.agingLead)
+    }
+
+    @Test
+    fun zeroScoreEntriesSplitSharesEvenly() {
+        val records = listOf(BatchRecord("X", 0.0, 0L), BatchRecord("Y", 0.0, 0L))
+        val result = host.rank(records, WeightScheme.BALANCED, 2)
+        assertEquals(0.5, result.all[0].yieldShare, 1e-9)
+        assertEquals(0.5, result.all[0].agingShare, 1e-9)
+    }
+
+    // 出品率 +Inf 属非有限脏值：归一兜底为零出品段，不被钳成满格抬高名次，并计入无效计数。
+    @Test
+    fun infiniteYield_neutralizedToZeroAndCountedInvalid() {
+        val records = listOf(BatchRecord("X", Double.POSITIVE_INFINITY, 10L))
+        val result = host.rank(records, WeightScheme.BALANCED, 1)
+        assertEquals(0.0, result.all[0].yieldSegment, 1e-9)
+        assertEquals(1, result.invalidCount)
+    }
 }

@@ -1,5 +1,8 @@
 package io.legado.app.core.host.screenstep
 
+import kotlin.math.max
+import kotlin.math.min
+
 // 统计件：折叠历次落阶为不可变快照。data class 自带 copy/equals/hashCode，
 // 按规程不手写；快照不可变，界面拿到后不会被后续记录改写。
 
@@ -90,8 +93,8 @@ class ScreenStepStatsRecorder {
 
     /** 并入一次合法落阶：按档位分列计数，更新极值与求和。 */
     fun recordRanked(result: ScreenStepResult) {
-        val minT = if (current.ranked == 0) result.transparency else minOf(current.minTransparency, result.transparency)
-        val maxT = if (current.ranked == 0) result.transparency else maxOf(current.maxTransparency, result.transparency)
+        val minT = if (current.ranked == 0) result.transparency else min(current.minTransparency, result.transparency)
+        val maxT = if (current.ranked == 0) result.transparency else max(current.maxTransparency, result.transparency)
         current = when (result.rank) {
             ScreenStepRank.TRANSPARENT -> current.copy(
                 countTransparent = current.countTransparent + 1,

@@ -33,7 +33,7 @@ class ChromeHost {
     )
 
     /** 综合釉色分：chrome 权重 0.5，body 权重 0.5。 */
-    fun score(): Double = 0.5 * (model.chrome / 8.0) + 0.5 * (model.body / 5.0)
+    fun score(): Double = 0.5 * (model.chrome / CHROME_BASE) + 0.5 * (model.body / BODY_BASE)
 
     /** 当前不可变状态。 */
     fun state(): ChromeModel = model
@@ -55,14 +55,14 @@ class ChromeHost {
             stats.rejectedCount++
             return
         }
-        val newChrome = rawChrome.coerceIn(0.0, 8.0)
-        val newBody = rawBody.coerceIn(0.0, 5.0)
+        val newChrome = rawChrome.coerceIn(CHROME_MIN, CHROME_MAX)
+        val newBody = rawBody.coerceIn(BODY_MIN, BODY_MAX)
         val clamped = newChrome != rawChrome || newBody != rawBody
         // 守卫口径：chrome / body 本次都被改写，才各自回读对应 flag；未改写字段保留旧值。
         val chromeSet = true
         val bodySet = true
-        val vivid = if (chromeSet) newChrome >= 6.5 else model.vivid
-        val lean = if (bodySet) newBody >= 3.5 else model.lean
+        val vivid = if (chromeSet) newChrome >= VIVID_GATE else model.vivid
+        val lean = if (bodySet) newBody >= LEAN_GATE else model.lean
         commit(ChromeModel(newChrome, newBody, vivid, lean), clamped, chromeSet, bodySet)
     }
 
@@ -73,12 +73,12 @@ class ChromeHost {
         }
         // 负 delta 合法：先加到当前 chrome 再按区间钳制，不拒绝、也不一律钳到 0。
         val rawChrome = model.chrome + delta
-        val newChrome = rawChrome.coerceIn(0.0, 8.0)
+        val newChrome = rawChrome.coerceIn(CHROME_MIN, CHROME_MAX)
         val clamped = newChrome != rawChrome
         // body 本次未改写，lean 必须保留旧值；chrome 改写后才回读 vivid。
         val chromeSet = true
         val bodySet = false
-        val vivid = if (chromeSet) newChrome >= 6.5 else model.vivid
+        val vivid = if (chromeSet) newChrome >= VIVID_GATE else model.vivid
         val lean = model.lean
         commit(ChromeModel(newChrome, model.body, vivid, lean), clamped, chromeSet, bodySet)
     }
@@ -90,13 +90,13 @@ class ChromeHost {
         }
         // 负 delta 合法：先加到当前 body 再按区间钳制，不拒绝、也不一律钳到 0。
         val rawBody = model.body + delta
-        val newBody = rawBody.coerceIn(0.0, 5.0)
+        val newBody = rawBody.coerceIn(BODY_MIN, BODY_MAX)
         val clamped = newBody != rawBody
         // chrome 本次未改写，vivid 必须保留旧值；body 改写后才回读 lean。
         val chromeSet = false
         val bodySet = true
         val vivid = model.vivid
-        val lean = if (bodySet) newBody >= 3.5 else model.lean
+        val lean = if (bodySet) newBody >= LEAN_GATE else model.lean
         commit(ChromeModel(model.chrome, newBody, vivid, lean), clamped, chromeSet, bodySet)
     }
 
@@ -126,6 +126,23 @@ class ChromeHost {
     private fun scorePermille(): Int = floor(score() * 10000.0 + 0.5).toInt()
 
     companion object {
+        /** 铬量有效区间下界。 */
+        const val CHROME_MIN = 0.0
+        /** 铬量有效区间上界。 */
+        const val CHROME_MAX = 8.0
+        /** 釉底量有效区间下界。 */
+        const val BODY_MIN = 0.0
+        /** 釉底量有效区间上界。 */
+        const val BODY_MAX = 5.0
+        /** 浓艳闸门：铬量达到此值置 vivid。 */
+        const val VIVID_GATE = 6.5
+        /** 薄釉闸门：釉底量达到此值置 lean。 */
+        const val LEAN_GATE = 3.5
+        /** 铬量归一分母：满浓艳对应铬量上界。 */
+        const val CHROME_BASE = 8.0
+        /** 釉底量归一分母：满薄釉对应釉底量上界。 */
+        const val BODY_BASE = 5.0
+
         /** 空基线宿主。 */
         val Empty = ChromeHost()
     }

@@ -173,4 +173,24 @@ class ShelfEmptyFillHostTest {
         assertTrue(hostWith(EmptyReason.SCAN_FAILED).actionable())
         assertFalse(hostWith(EmptyReason.FILTER_EMPTY).actionable())
     }
+
+    // 主路径：断网原因落可操作态，提示在册标题正文齐备。
+    @Test
+    fun `network down reason seeds actionable hint`() {
+        val host = hostWith(EmptyReason.NETWORK_DOWN)
+        assertTrue(host.actionable())
+        assertEquals("网络连接不可用", host.state().hint!!.title)
+        assertEquals("重试", host.state().hint!!.actionLabel)
+    }
+
+    // 阈值等号边界：两次重试未达升级线，不计 escalated，正文不追加提示。
+    @Test
+    fun `two retries stay below escalation threshold`() {
+        val host = hostWith(EmptyReason.SCAN_FAILED)
+        host.accept(ShelfEmptyFillEvent.Retry)
+        host.accept(ShelfEmptyFillEvent.Retry)
+        assertEquals(2, host.state().retryCount)
+        assertEquals(0, host.stats().escalated)
+        assertFalse(host.state().hint!!.body.contains("多次失败"))
+    }
 }

@@ -2,7 +2,6 @@ package io.legado.app.core.text.layout.assembly
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -169,7 +168,7 @@ class AssemblerTest {
         assertTrue(input.notes.isEmpty())
         assertTrue(input.floats.isEmpty())
         assertTrue(input.figures.isEmpty())
-        assertNotNull(input.locale)
+        requireNotNull(input.locale) { "区域设置应在场" }
 
         val report = Assembler(emptyMap()).assemble(input)
         assertTrue(report.ok)

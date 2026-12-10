@@ -6,6 +6,7 @@ import io.legado.app.core.host.bookinlay.BookinlayStage
 import io.legado.app.core.host.bookinlay.BookinlayStats
 import io.legado.app.core.host.bookinlay.InlaySpec
 import io.legado.app.core.host.bookinlay.InlayState
+import kotlin.math.max
 
 /**
  * 镶嵌状态机迁移器（纯 JVM，可单测；为什么这样做：事件进、快照出，种类白名单 / 宽度钳制与
@@ -74,7 +75,7 @@ class BookinlayHost {
     /** 降级置位：发生过 invalid / clamped / oversize 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /** 事件入口：每条事件先计入总数，再按封闭集合分发；统一收口分派，外部不直接改内部状态，白名单与钳制口径只此一处。 */
     fun dispatch(event: BookinlayEvent): InlayState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -184,7 +185,7 @@ class BookinlayHost {
     }
 
     private fun publish(): InlayState {
-        val inset = maxOf(INSET_MIN, width * INSET_RATIO)
+        val inset = max(INSET_MIN, width * INSET_RATIO)
         val fit = if (widthSet) width <= COVER_WIDTH else true
         state = InlayState(
             spec = InlaySpec(kind = kind ?: FALLBACK_KIND, widthMm = width),

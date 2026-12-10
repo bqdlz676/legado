@@ -1,6 +1,7 @@
 package io.legado.app.core.host.mortarjointstep
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -162,5 +163,51 @@ class MortarjointStepHostTest {
         host.assign(Double.NaN)
         assertEquals(0, host.assignCallCount())
         assertEquals(2, host.invalidCallCount())
+    }
+
+    @Test
+    fun `previous stage walks back and first stage null`() {
+        val host = MortarjointStepHost()
+        assertEquals(MortarjointStepStage.ROUGH_CHISEL, host.previousStage(MortarjointStepStage.FINE_CHISEL))
+        assertNull(host.previousStage(MortarjointStepStage.ROUGH_CHISEL))
+    }
+
+    @Test
+    fun `transition threshold and last stage null`() {
+        val host = MortarjointStepHost()
+        val t = host.transition(MortarjointStepStage.ROUGH_CHISEL)
+        assertEquals(MortarjointStepStage.FINE_CHISEL, t.to)
+        assertEquals(2.0, t.thresholdMm, 1e-9)
+        assertNull(host.transition(MortarjointStepStage.COLOR).to)
+    }
+
+    @Test
+    fun `labels count boundaries and out of range`() {
+        val host = MortarjointStepHost()
+        assertEquals(5, host.stageCount())
+        assertEquals(4, host.boundaries().size)
+        assertEquals("上色", host.labelAt(4))
+        assertNull(host.labelAt(99))
+    }
+
+    @Test
+    fun `validity check and stageAt guard`() {
+        val host = MortarjointStepHost()
+        assertTrue(host.isValidDepth(1.0))
+        assertFalse(host.isValidDepth(-1.0))
+        assertFalse(host.isValidDepth(Double.NaN))
+        assertEquals(MortarjointStepStage.FINE_CHISEL, host.stageAt(3.0))
+        assertNull(host.stageAt(-1.0))
+    }
+
+    @Test
+    fun `stats snapshot carries assigned and invalid counts`() {
+        val host = MortarjointStepHost()
+        host.assign(1.0)
+        host.assign(Double.NaN)
+        val stats = host.toStats()
+        assertEquals(1, stats.assignedCalls)
+        assertEquals(1, stats.invalidCalls)
+        assertEquals(1.0, stats.effortTotal, 1e-9)
     }
 }

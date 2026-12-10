@@ -179,4 +179,21 @@ class InkboneglueHostTest {
         val emptySnap = InkboneglueStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names water field`() {
+        val h = InkboneglueHost()
+        h.dispatch(InkboneglueEvent.SetWater(Float.NaN))
+        assertTrue(h.reason!!.contains("水比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkboneglueHost()
+        h.dispatch(InkboneglueEvent.SetWater(Float.POSITIVE_INFINITY))
+        h.dispatch(InkboneglueEvent.Reset)
+        assertEquals(InkboneglueStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkboneglueMark.PLAIN, h.lastMark)
+    }
 }

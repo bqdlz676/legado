@@ -35,9 +35,6 @@ class SpeckblankHost {
     var stats: SpeckblankStats = SpeckblankStats.Empty
         private set
 
-    /** 是否完成过至少一次合法分诊。 */
-    private var diagnosedOnce: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: SpeckblankEvent): SpeckblankFace {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -65,8 +62,6 @@ class SpeckblankHost {
                 suggestion = SUG_CHECK_COUNT,
             )
         }
-        diagnosedOnce = true
-
         if (count == 0) {
             val face = SpeckblankFace(
                 kind = SpeckblankKind.ZERO_SPOTS,
@@ -166,7 +161,6 @@ class SpeckblankHost {
 
     private fun onReset(): SpeckblankFace {
         state = emptyFace()
-        diagnosedOnce = false
         stage = SpeckblankStage.Empty
         reason = ""
         lastMark = SpeckblankMark.PLAIN

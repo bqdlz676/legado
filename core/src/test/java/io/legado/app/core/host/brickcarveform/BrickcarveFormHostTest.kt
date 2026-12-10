@@ -21,7 +21,7 @@ class BrickcarveFormHostTest {
         assertTrue(state is BrickcarveFormState.Ready)
         val result = (state as BrickcarveFormState.Ready).result
         assertEquals(4, result.brickCount)
-        assertEquals(2, result.jointCount)
+        assertEquals(2, result.layout.jointCount)
         assertEquals(2304.0, result.carvableVolumeCm3, 1e-6)
     }
 
@@ -48,7 +48,7 @@ class BrickcarveFormHostTest {
         val state = host.compute(spec(12.0, 10.0, 3.0, 0.4))
         val result = (state as BrickcarveFormState.Ready).result
         assertEquals(1, result.brickCount)
-        assertEquals(0, result.jointCount)
+        assertEquals(0, result.layout.jointCount)
         assertEquals(144.0, result.carvableVolumeCm3, 1e-6)
     }
 
@@ -165,7 +165,7 @@ class BrickcarveFormHostTest {
         val a = (first as BrickcarveFormState.Ready).result
         val b = (second as BrickcarveFormState.Ready).result
         assertEquals(a.brickCount, b.brickCount)
-        assertEquals(a.jointCount, b.jointCount)
+        assertEquals(a.layout.jointCount, b.layout.jointCount)
         assertEquals(a.carvableVolumeCm3, b.carvableVolumeCm3, 1e-6)
     }
 
@@ -203,5 +203,26 @@ class BrickcarveFormHostTest {
         assertEquals(0.0, empty.carvableVolumeCm3, 1e-6)
         assertEquals(0, empty.readyCalls)
         assertEquals(0, empty.invalidCalls)
+    }
+
+    @Test
+    fun `lower and upper bound endpoints stay legal`() {
+        val host = BrickcarveFormHost()
+        val low = host.compute(spec(0.5, 0.5, 0.5, 0.5))
+        assertTrue(low is BrickcarveFormState.Ready)
+        val high = host.compute(spec(500.0, 500.0, 50.0, 0.5))
+        assertTrue(high is BrickcarveFormState.Ready)
+    }
+
+    @Test
+    fun `legal spec predicate and current readbacks settle`() {
+        val host = BrickcarveFormHost()
+        assertTrue(host.isLegalSpec(spec(24.0, 12.0, 4.0, 0.5)))
+        assertFalse(host.isLegalSpec(spec(0.0, 12.0, 4.0, 0.5)))
+        host.compute(spec(24.0, 12.0, 4.0, 0.5))
+        assertEquals(288.0, host.currentFaceArea(), 1e-6)
+        assertEquals(1152.0, host.currentRawVolume(), 1e-6)
+        assertEquals(1, host.currentColCount())
+        assertEquals(1, host.currentRowCount())
     }
 }

@@ -111,7 +111,7 @@ class CandlestickformStats {
 
     /** 与 Host.verdict 同口径的本地判定，供汇总计数使用；返回判定名。 */
     private fun classifyLabel(item: FormResult): String {
-        if (item.stabilityAngleDeg < 20.0) {
+        if (item.stabilityAngleDeg < FormLimit.WEAK_BASE_ANGLE_DEG) {
             return FormVerdict.WEAK_BASE.name
         }
         if (item.shaftH > FormLimit.EPS && item.cgHeight > item.shaftH * 2.0 / 3.0) {

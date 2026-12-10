@@ -203,4 +203,22 @@ class SettingblankHostTest {
         assertEquals(2, snap["adviceAttached"])
         assertEquals(1, snap["retryOffered"])
     }
+
+    // 主路径：失败回执后再次正常判定，Failed 态可恢复为 Ready。
+    @Test
+    fun `failed state recovers on next assess`() {
+        val h = host()
+        h.accept(BlankEvent.Failure("offline"))
+        h.accept(BlankEvent.Assess(BlankKind.NO_MATCH, listOf(advice("a", "甲")), 1000L))
+        assertEquals(BlankStage.Ready, h.stage())
+    }
+
+    // 边界：判定时刻为 0 非负，不按非法时刻拦截。
+    @Test
+    fun `zero now ms passes guard`() {
+        val h = host()
+        val result = h.accept(BlankEvent.Assess(BlankKind.NO_MATCH, emptyList(), 0L))
+        assertEquals(BlankMark.OK, result.mark)
+        assertEquals(0, h.stats().snapshot()["rejected"])
+    }
 }

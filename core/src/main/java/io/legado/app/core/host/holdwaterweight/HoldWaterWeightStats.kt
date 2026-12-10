@@ -107,17 +107,17 @@ class HoldWaterWeightStats {
         return result.ranked.first().score - result.ranked.last().score
     }
 
-    /** 逐桶盛水段占比清单：与排序结果同序，便于单独回看盛水贡献。 */
+    /** 逐桶盛水段占比清单：与排序结果同序，便于单独回看盛水贡献。预留，尚未接线：当前主源与测试均未调用本方法。 */
     fun waterShareList(result: WeightResult): List<Double> {
         return result.ranked.map { it.waterPartShare }
     }
 
-    /** 逐桶省木段占比清单：与排序结果同序，便于单独回看省木贡献。 */
+    /** 逐桶省木段占比清单：与排序结果同序，便于单独回看省木贡献。预留，尚未接线：当前主源与测试均未调用本方法。 */
     fun woodShareList(result: WeightResult): List<Double> {
         return result.ranked.map { it.woodPartShare }
     }
 
-    /** 全清单省木段平均占比：空表回退 0.0，供方案对照时看两段权重落点。 */
+    /** 全清单省木段平均占比：空表回退 0.0，供方案对照时看两段权重落点。预留，尚未接线：当前主源与测试均未调用本方法。 */
     fun averageWoodShare(result: WeightResult): Double {
         if (result.ranked.isEmpty()) {
             return 0.0

@@ -5,9 +5,12 @@ import io.legado.app.data.entities.BookChapter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * 落文 · 换源章节批处理单测（纯 JVM）：目标章选择与下一源顺序、标点断行合并、卷名行跳过、
+ * 批次进度初始化 / 前进 / 完成口径，以及自动化区间含端点并排除卷名行、会话逐章推进一次。
+ */
 class ChangeChapterSourceBatchTest {
 
     @Test
@@ -100,9 +103,9 @@ class ChangeChapterSourceBatchTest {
             chapterSourceAutomationRange(chapters, start = 1, endInclusive = 2)
                 .map(BookChapter::index),
         )
-        assertTrue(chapterSourceAutomationRange(chapters, 0, 2).isEmpty())
-        assertTrue(chapterSourceAutomationRange(chapters, 3, 2).isEmpty())
-        assertTrue(chapterSourceAutomationRange(chapters, 1, 4).isEmpty())
+        assertEquals(emptyList<BookChapter>(), chapterSourceAutomationRange(chapters, 0, 2))
+        assertEquals(emptyList<BookChapter>(), chapterSourceAutomationRange(chapters, 3, 2))
+        assertEquals(emptyList<BookChapter>(), chapterSourceAutomationRange(chapters, 1, 4))
     }
 
     @Test
@@ -117,13 +120,13 @@ class ChangeChapterSourceBatchTest {
             targetToc = listOf(BookChapter(index = 20, title = "目标章")),
         )
 
-        assertTrue(session.advance(first.index))
+        assertEquals(true, session.advance(first.index))
         assertEquals(second, session.currentChapter)
         assertFalse(session.advance(first.index))
         assertEquals(second, session.currentChapter)
         session.requestStopAfterCurrent()
-        assertTrue(session.stopAfterCurrent)
-        assertTrue(session.advance(second.index))
+        assertEquals(true, session.stopAfterCurrent)
+        assertEquals(true, session.advance(second.index))
         assertNull(session.currentChapter)
     }
 }

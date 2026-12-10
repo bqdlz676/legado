@@ -65,7 +65,7 @@ class ChartariumHost {
         val deepCape = if (capeSet) newCape >= 32 else model.deepCape
         // latch：旧 wide 为真则保持真；否则取本次 spine 派生值。
         val wide = model.wide || wideFromSpine
-        commit(ChartariumModel(newSpine, newCape, wide, deepCape), clamped)
+        commit(ChartariumModel(newSpine, newCape, wide, deepCape), clamped, capeSet)
     }
 
     private fun onWiden(delta: Int) {
@@ -87,7 +87,7 @@ class ChartariumHost {
         val wideFromSpine = if (spineSet) newSpine >= 90 else model.wide
         val deepCape = if (capeSet) newCape >= 32 else model.deepCape
         val wide = model.wide || wideFromSpine
-        commit(ChartariumModel(newSpine, newCape, wide, deepCape), clamped)
+        commit(ChartariumModel(newSpine, newCape, wide, deepCape), clamped, capeSet)
     }
 
     private fun onDeepen(delta: Int) {
@@ -109,14 +109,14 @@ class ChartariumHost {
         val wideFromSpine = if (spineSet) newSpine >= 90 else model.wide
         val deepCape = if (capeSet) newCape >= 32 else model.deepCape
         val wide = model.wide || wideFromSpine
-        commit(ChartariumModel(newSpine, newCape, wide, deepCape), clamped)
+        commit(ChartariumModel(newSpine, newCape, wide, deepCape), clamped, capeSet)
     }
 
     private fun onReset() {
-        commit(ChartariumModel(0, 0, false, false), false)
+        commit(ChartariumModel(0, 0, false, false), false, false)
     }
 
-    private fun commit(next: ChartariumModel, clamped: Boolean) {
+    private fun commit(next: ChartariumModel, clamped: Boolean, capeSet: Boolean) {
         val unchanged = next == model
         if (unchanged && !clamped) {
             stats.idempotentCount++
@@ -130,7 +130,8 @@ class ChartariumHost {
         if (next.wide && !model.wide) {
             stats.wideCount++
         }
-        if (next.deepCape) {
+        // deepCape 由护板宽主维度判定：仅本次改写护板宽的事件才计数，书脊事件不重复计入。
+        if (capeSet && next.deepCape) {
             stats.deepCapeCount++
         }
         model = next

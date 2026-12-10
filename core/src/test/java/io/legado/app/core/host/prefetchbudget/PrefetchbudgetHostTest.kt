@@ -135,4 +135,21 @@ class PrefetchbudgetHostTest {
         assertEquals(1, snap["allocatedCount"])
         assertEquals(5, snap["lastCap"])
     }
+
+    @Test
+    fun `zero free memory stays valid at lower bound`() {
+        val h = allocate(0, 0)
+        assertEquals(0, h.state.freeKb)
+        assertEquals(MemTier.Critical, h.state.tier)
+        assertEquals(0, h.state.chapterCap)
+        assertEquals(AllocateStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `reserve subtraction down to zero stays valid`() {
+        val h = allocate(256, 256)
+        assertEquals(0, h.state.freeKb)
+        assertEquals(MemTier.Critical, h.state.tier)
+        assertEquals(AllocateStage.Degraded, h.stage)
+    }
 }

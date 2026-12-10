@@ -94,7 +94,7 @@ class BristleformHost {
             ?: BristleformSlopeBand.STEADY
     }
 
-    /** 主裁决入口：校验不过时回落零值与错误码；通过则按参考系数推算三项指标并附档位文案。 */
+    /** 主裁决入口：校验与指标推算统一收口在此，调用方只判 errorCode 不自行套公式；校验不过时回落零值与错误码，通过则按参考系数推算三项指标并附档位文案。 */
     fun evaluate(input: BristleformInput): BristleformResult {
         val code = validate(input)
         if (code != BristleformCode.OK) {

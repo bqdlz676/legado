@@ -135,20 +135,14 @@ class InkcochinealHost {
         rawLac = v
 
         recomputeVividness()
-        // 沉淀由明矾闸门判定：虫胶事件只回读快照标记，不重复累计沉淀计数，避免同态双计。
+        // 沉淀由明矾闸门判定：虫胶事件只回读 precipitated 快照标记，不累计沉淀计数，避免同态双计；沉淀计数只在明矾 setter 收口。
         precipitated = alum > PRECIP_GATE
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = InkcochinealMark.CLAMPED
-            }
-            precipitated -> {
-                degraded = true
-                stats = stats.copy(precipitatedCount = stats.precipitatedCount + 1)
-                lastMark = InkcochinealMark.PRECIPITATED
-            }
-            else -> lastMark = InkcochinealMark.PLAIN
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = InkcochinealMark.CLAMPED
+        } else {
+            lastMark = InkcochinealMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

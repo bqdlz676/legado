@@ -150,4 +150,16 @@ class ShelfNebris2HostTest {
         val emptySnap = ShelfNebris2Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `repeated patch event does not re-count ragged`() {
+        val h = ShelfNebris2Host()
+        h.dispatch(ShelfNebris2Event.SetPatch(7))
+        h.dispatch(ShelfNebris2Event.SetSpan(250))
+        assertTrue(h.state.ragged)
+        assertEquals(1, h.stats.raggedCount)
+        h.dispatch(ShelfNebris2Event.SetPatch(8))
+        assertTrue(h.state.ragged)
+        assertEquals(1, h.stats.raggedCount)
+    }
 }

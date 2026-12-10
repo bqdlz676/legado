@@ -183,4 +183,31 @@ class InkgraphiteHostTest {
         assertTrue(emptySnap.values.all { it == 0 })
         assertEquals(GraphiteSpec(1f, 0f), h.state.spec)
     }
+
+    @Test
+    fun `failed reason names crush field`() {
+        val h = InkgraphiteHost()
+        h.dispatch(InkgraphiteEvent.SetFlake(40f))
+        h.dispatch(InkgraphiteEvent.SetCrush(Float.NaN))
+        assertTrue(h.reason!!.contains("压力"))
+    }
+
+    @Test
+    fun `failed reason names flake field`() {
+        val h = InkgraphiteHost()
+        h.dispatch(InkgraphiteEvent.SetFlake(Float.POSITIVE_INFINITY))
+        assertEquals(InkgraphiteStage.Failed, h.stage)
+        assertTrue(h.reason!!.contains("鳞径"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkgraphiteHost()
+        h.dispatch(InkgraphiteEvent.SetFlake(40f))
+        h.dispatch(InkgraphiteEvent.SetCrush(Float.POSITIVE_INFINITY))
+        h.dispatch(InkgraphiteEvent.Reset)
+        assertEquals(InkgraphiteStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkgraphiteMark.PLAIN, h.lastMark)
+    }
 }

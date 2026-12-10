@@ -172,4 +172,36 @@ class ReadingpantheonHostTest {
         h.dispatch(ReadingpantheonEvent.SetOculus(3500f))
         assertTrue(h.state.unbalanced)
     }
+
+    // 主路径：设壁龛 + 设口径两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingpantheonHost()
+        h.dispatch(ReadingpantheonEvent.SetNiches(16))
+        h.dispatch(ReadingpantheonEvent.SetOculus(2000f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设满壁龛 32、口径未设时私有 oculusMm 取初值 0（不按下限 400 回填），
+    // 庄重 = 32/32×0.5 + 0/4000×0.5 = 0.5；口径未置 known，失衡守卫不触发，故不失衡。
+    @Test
+    fun `niches only blends minimum oculus part`() {
+        val h = ReadingpantheonHost()
+        h.dispatch(ReadingpantheonEvent.SetNiches(32))
+        assertEquals(0.5f, h.state.grandeur, 1e-4f)
+        assertFalse(h.state.unbalanced)
+    }
+
+    // 失衡状态延续到壁龛事件时，壁龛事件只回读标记，不二次累计失衡计数。
+    @Test
+    fun `remaining unbalanced on niches event does not increment count again`() {
+        val h = ReadingpantheonHost()
+        h.dispatch(ReadingpantheonEvent.SetNiches(6))
+        h.dispatch(ReadingpantheonEvent.SetOculus(3500f))
+        assertTrue(h.state.unbalanced)
+        assertEquals(1, h.stats.unbalancedCount)
+        h.dispatch(ReadingpantheonEvent.SetNiches(5))
+        assertTrue(h.state.unbalanced)
+        assertEquals(1, h.stats.unbalancedCount)
+    }
 }

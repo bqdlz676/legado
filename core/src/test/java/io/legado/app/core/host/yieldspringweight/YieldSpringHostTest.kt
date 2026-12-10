@@ -173,4 +173,39 @@ class YieldSpringHostTest {
         )
         assertTrue(stats.topOneAgrees(compare))
     }
+
+    @Test
+    fun topScoreGap_singleEntryReturnsZero() {
+        val report = host.rank(listOf(YieldSpringWeightItem("S", 0.5, 1.0)), YieldSpringScheme.BALANCED, 0)
+        assertEquals(0.0, host.topScoreGap(report), 1e-9)
+    }
+
+    @Test
+    fun topScoreGap_twoEntriesEqualsTopMinusRunnerUp() {
+        val report = host.rank(sampleItems(), YieldSpringScheme.BALANCED, 0)
+        assertEquals(report.entries[0].score - report.entries[1].score, host.topScoreGap(report), 1e-9)
+    }
+
+    @Test
+    fun tieCount_countsEqualAdjacentScores() {
+        val items = listOf(
+            YieldSpringWeightItem("Z", 0.5, 1.0),
+            YieldSpringWeightItem("A", 0.5, 1.0)
+        )
+        val report = host.rank(items, YieldSpringScheme.BALANCED, 0)
+        assertEquals(1, stats.tieCount(report))
+    }
+
+    @Test
+    fun emptyReport_topAndBottomEntryIdEmpty() {
+        val report = host.rank(emptyList(), YieldSpringScheme.BALANCED, 0)
+        assertEquals("", stats.topEntryId(report))
+        assertEquals("", stats.bottomEntryId(report))
+    }
+
+    @Test
+    fun schemeWeights_sumToOne() {
+        val (w1, w2) = host.schemeWeights(YieldSpringScheme.BALANCED)
+        assertEquals(1.0, w1 + w2, 1e-9)
+    }
 }

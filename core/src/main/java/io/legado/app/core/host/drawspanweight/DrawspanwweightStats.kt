@@ -22,6 +22,7 @@ data class DrawspanweightStats(
  */
 class DrawspanweightStatsCollector {
 
+    /** 归集一批模型的合计、均值与榜首；先按有效/非法分流再求均值，避免非法脏值拉偏均值口径。 */
     fun tally(items: List<DrawspanweightModel>, scheme: String): DrawspanweightStats {
         val total = items.size
         var valid = 0

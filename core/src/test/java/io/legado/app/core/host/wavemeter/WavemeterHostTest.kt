@@ -151,4 +151,32 @@ class WavemeterHostTest {
         assertEquals(0, h.state.dropped)
         assertEquals(MeterStage.Empty, h.stage)
     }
+
+    @Test
+    fun `reset keeps accumulated feed dropped and event totals`() {
+        val h = host()
+        define(h)
+        h.dispatch(MeterEvent.Feed(intervalMs = 20L, nowMs = 14L))
+        h.dispatch(MeterEvent.Reset)
+        assertEquals(1, h.stats.feedCount)
+        assertEquals(1, h.stats.droppedCount)
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `failed stage not overwritten by later legal feed`() {
+        val h = host()
+        define(h)
+        h.dispatch(MeterEvent.Feed(intervalMs = -1L, nowMs = 15L))
+        h.dispatch(MeterEvent.Feed(intervalMs = 10L, nowMs = 16L))
+        assertEquals(MeterStage.Failed, h.stage)
+    }
+
+    @Test
+    fun `event total increments per dispatched event`() {
+        val h = host()
+        define(h)
+        h.dispatch(MeterEvent.Feed(intervalMs = 10L, nowMs = 17L))
+        assertEquals(2, h.stats.eventTotal)
+    }
 }

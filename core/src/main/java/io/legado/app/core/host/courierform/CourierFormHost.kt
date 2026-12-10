@@ -154,7 +154,7 @@ object CourierFormHost {
         val clamped = q.coerceIn(0.0, 1.0)
         val pos = clamped * (sorted.size - 1)
         val lo = pos.toInt()
-        val hi = minOf(lo + 1, sorted.size - 1)
+        val hi = min(lo + 1, sorted.size - 1)
         val frac = pos - lo
         return sorted[lo] * (1.0 - frac) + sorted[hi] * frac
     }

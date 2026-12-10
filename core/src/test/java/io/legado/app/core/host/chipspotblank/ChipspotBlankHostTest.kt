@@ -151,4 +151,74 @@ class ChipspotBlankHostTest {
         val r = host().evaluate(100.0, 3.0, 1.0)
         assertEquals(3, r.recoveredCount)
     }
+
+    @Test
+    fun `fallback ratio mixed and empty fallback`() {
+        val h = host()
+        h.evaluate(1000.0, 30.0, 2.6)
+        h.evaluate(30000.0, 130.0, 4.0)
+        assertEquals(0.5, h.stats().fallbackRatio(), 1e-9)
+        assertEquals(0.0, ChipspotBlankStats.Empty.fallbackRatio(), 1e-9)
+    }
+
+    @Test
+    fun `fatal ratio and average recovered fields`() {
+        val h = host()
+        h.evaluate(30000.0, 130.0, 4.0)
+        assertEquals(1.0, h.stats().fatalRatio(), 1e-9)
+        h.evaluate(100.0, 3.0, 1.0)
+        assertEquals(3.0, h.stats().averageRecoveredFields(), 1e-9)
+    }
+
+    @Test
+    fun `severity mapping ready low negative mid empty high`() {
+        assertEquals(ChipspotSeverity.LOW, host().evaluate(1000.0, 30.0, 2.6).severity)
+        assertEquals(ChipspotSeverity.MID, host().evaluate(1000.0, -5.0, 2.6).severity)
+        assertEquals(ChipspotSeverity.HIGH, host().evaluate(0.0, 0.0, 0.0).severity)
+    }
+
+    @Test
+    fun `model helpers nan zero bounds and clamp nan`() {
+        assertTrue(ChipspotBlankModel.hasNaN(Double.NaN, 30.0, 2.6))
+        assertTrue(ChipspotBlankModel.allZero(0.0, 0.0, 0.0))
+        assertTrue(ChipspotBlankModel.inBounds(1000.0, 30.0, 2.6))
+        assertFalse(ChipspotBlankModel.inBounds(100.0, 30.0, 2.6))
+        assertEquals(200.0, ChipspotBlankModel.clamp(Double.NaN, 200.0, 20000.0), 1e-9)
+    }
+
+    @Test
+    fun `snapshot exposes counters and fatal tally`() {
+        val h = host()
+        h.evaluate(30000.0, 130.0, 4.0)
+        val snap = h.stats().snapshot()
+        assertEquals(1, snap["eventTotal"])
+        assertEquals(1, snap["fatalCount"])
+        assertTrue(snap.containsKey("recoveredFieldTotal"))
+    }
+
+    @Test
+    fun `range boundaries equality stay ready`() {
+        val lower = host().evaluate(200.0, 8.0, 1.8)
+        assertEquals(ChipspotBlankReason.READY, lower.reason)
+        val upper = host().evaluate(20000.0, 120.0, 3.2)
+        assertEquals(ChipspotBlankReason.READY, upper.reason)
+    }
+
+    @Test
+    fun `clamp upper lower and nan fall back to bounds`() {
+        assertEquals(20000.0, ChipspotBlankModel.clamp(30000.0, 200.0, 20000.0), 1e-9)
+        assertEquals(200.0, ChipspotBlankModel.clamp(100.0, 200.0, 20000.0), 1e-9)
+    }
+
+    @Test
+    fun `clampCount zero when in bounds three when all bad`() {
+        assertEquals(0, ChipspotBlankModel.clampCount(1000.0, 30.0, 2.6))
+        assertEquals(3, ChipspotBlankModel.clampCount(100.0, 3.0, 1.0))
+    }
+
+    @Test
+    fun `fatal flag separates high severity from mid`() {
+        assertTrue(ChipspotBlankModel.isFatal(ChipspotBlankReason.OVERSIZE))
+        assertFalse(ChipspotBlankModel.isFatal(ChipspotBlankReason.ZERO_AREA))
+    }
 }

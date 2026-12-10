@@ -157,4 +157,32 @@ class Inkmalachite2HostTest {
         assertEquals(a, Inkmalachite2Stats.Empty.merge(a))
         assertTrue(Inkmalachite2Stats.Empty.snapshot().values.all { it == 0 })
     }
+
+    @Test
+    fun `non finite binder enters invalid`() {
+        val h = fresh()
+        h.dispatch(MalachiteEvent.SetBinder(Float.NaN))
+        assertEquals(MalachiteMark.INVALID, h.lastMark)
+        assertEquals(1, h.stats.invalidCount)
+        assertFalse(h.state.caked)
+    }
+
+    @Test
+    fun `reset after invalid clears mark and restores seed`() {
+        val h = fresh()
+        h.dispatch(MalachiteEvent.SetCrush(Float.POSITIVE_INFINITY))
+        h.dispatch(MalachiteEvent.Reset)
+        assertEquals(MalachiteStage.Reset, h.stage)
+        assertEquals(MalachiteMark.PLAIN, h.lastMark)
+        assertEquals(0.5f, h.state.spec.crushRatio, 1e-6f)
+        assertEquals(0.3f, h.state.spec.binderRatio, 1e-6f)
+    }
+
+    @Test
+    fun `cake at binder gate point fifteen reaches vivid`() {
+        val h = fresh(MalachiteSpec(crushRatio = 0.8f, binderRatio = 0.15f))
+        h.dispatch(MalachiteEvent.Cake)
+        assertTrue(h.state.caked)
+        assertEquals(MalachiteStage.Vivid, h.stage)
+    }
 }

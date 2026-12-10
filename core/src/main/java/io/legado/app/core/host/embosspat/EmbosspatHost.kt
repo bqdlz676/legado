@@ -1,5 +1,7 @@
 package io.legado.app.core.host.embosspat
 
+import kotlin.math.min
+
 /**
  * 图案行列与间距状态机迁移器（纯 JVM，可单测；不读系统钟、不做 IO）。
  *
@@ -39,7 +41,10 @@ class EmbosspatHost {
 
     private var configured: Boolean = false
 
-    /** 事件入口。 */
+    /**
+     * 事件入口：每条事件先计入事件总数，再分派到排布判定或复位分支。
+     * 先计总量是为了让观测打点连同非法与复位事件一起覆盖，不漏统计被拒收的入参。
+     */
     fun dispatch(event: PatternEvent): PatternResult {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -58,7 +63,7 @@ class EmbosspatHost {
             lastEventMs = e.nowMs
             return state
         }
-        val span = minOf(e.frameWidth, e.frameHeight)
+        val span = min(e.frameWidth, e.frameHeight)
         val gapLimit = span / 2
         val gapClamped: Boolean
         val gapAdj: Int

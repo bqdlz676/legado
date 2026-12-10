@@ -1,16 +1,21 @@
 package io.legado.app.ui.book.read
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 朗读悬浮条可见性单测（纯 JVM + 源码 / XML 回证）：各控件跟随自身开关、菜单覆盖或停止后隐藏、
+ * 悬浮动作与宿主接线、跟随切换发布专属刷新事件。
+ */
 class ReadAloudFloatingBarTest {
 
     @Test
     fun `each control follows its own switch and all controls hide under menus or after stopping`() {
-        assertTrue(ReadAloudBarVisibility.shouldShow(true, true, false))
-        assertTrue(ReadAloudBarVisibility.shouldShow(true, false, false))
+        assertEquals(true, ReadAloudBarVisibility.shouldShow(true, true, false))
+        assertEquals(true, ReadAloudBarVisibility.shouldShow(true, false, false))
         for (following in listOf(false, true)) {
             for (pause in listOf(false, true)) {
                 for (position in listOf(false, true)) {

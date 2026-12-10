@@ -6,6 +6,7 @@ import io.legado.app.core.host.bookplateframe.BookplateframeStage
 import io.legado.app.core.host.bookplateframe.BookplateframeStats
 import io.legado.app.core.host.bookplateframe.FrameSpec
 import io.legado.app.core.host.bookplateframe.FrameState
+import kotlin.math.min
 
 /**
  * 书票框状态机迁移器（纯 JVM，可单测）。
@@ -82,7 +83,7 @@ class BookplateframeHost {
         val valid = !extreme
 
         // 判据⑤：既有内边距按新画幅上限重新钳；首次设尺寸时落到内边距下界。
-        val minDim = minOf(rawWidth, rawHeight)
+        val minDim = min(rawWidth, rawHeight)
         val upper = (minDim / 4f).coerceAtLeast(PAD_MIN)
         val prevPad = state.spec.innerPadMm
         val reclamped = prevPad > 0f && (prevPad < PAD_MIN || prevPad > upper)
@@ -113,9 +114,18 @@ class BookplateframeHost {
             refreshStage()
             return state
         }
+        // 判据③：内边距非有限值拒入；coerceIn 救不回 NaN/Inf，须先判有限性。
+        if (!rawPad.isNaN() && !rawPad.isInfinite()) {
+            // 有限值才进入夹紧流程。
+        } else {
+            lastMark = BookplateframeMark.REJECTED
+            stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
+            refreshStage()
+            return state
+        }
 
         // 判据②：内边距钳到 [2, min(宽,高)/4]。
-        val minDim = minOf(state.spec.widthMm, state.spec.heightMm)
+        val minDim = min(state.spec.widthMm, state.spec.heightMm)
         val upper = (minDim / 4f).coerceAtLeast(PAD_MIN)
         val newPad = rawPad.coerceIn(PAD_MIN, upper)
         val clamped = rawPad < PAD_MIN || rawPad > upper

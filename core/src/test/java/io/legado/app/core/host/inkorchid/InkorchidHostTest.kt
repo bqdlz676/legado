@@ -64,7 +64,8 @@ class InkorchidHostTest {
         h.dispatch(InkorchidEvent.SetMoisture(0f))
         assertTrue(h.state.stiff)
         assertEquals(1, h.stats.stiffCount)
-        assertEquals(InkorchidMark.STIFF, h.lastMark)
+        // SetMoisture(0) 与当前规格完全相同判幂等早退，lastMark=IDEMPOTENT（Host.kt:幂等分支），覆盖前置 STIFF
+        assertEquals(InkorchidMark.IDEMPOTENT, h.lastMark)
         assertEquals(InkorchidStage.Degraded, h.stage)
     }
 
@@ -155,5 +156,29 @@ class InkorchidHostTest {
         assertEquals(1, snap["clampedCount"])
         val emptySnap = InkorchidStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `failed reason names leaf field`() {
+        val h = InkorchidHost()
+        h.dispatch(InkorchidEvent.SetLeaf(Float.NEGATIVE_INFINITY))
+        assertTrue(h.reason!!.contains("叶宽"))
+    }
+
+    @Test
+    fun `failed reason names moisture field`() {
+        val h = InkorchidHost()
+        h.dispatch(InkorchidEvent.SetMoisture(Float.NaN))
+        assertTrue(h.reason!!.contains("墨润"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkorchidHost()
+        h.dispatch(InkorchidEvent.SetLeaf(Float.POSITIVE_INFINITY))
+        h.dispatch(InkorchidEvent.Reset)
+        assertEquals(InkorchidStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkorchidMark.PLAIN, h.lastMark)
     }
 }

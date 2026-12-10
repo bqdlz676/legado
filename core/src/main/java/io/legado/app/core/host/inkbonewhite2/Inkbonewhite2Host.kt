@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkbonewhite2
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkbonewhite2.Bonewhite2Spec
 import io.legado.app.core.host.inkbonewhite2.Bonewhite2State
 import io.legado.app.core.host.inkbonewhite2.Inkbonewhite2Event
@@ -126,10 +128,7 @@ class Inkbonewhite2Host {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (chalky) {
-            degraded = true
-            stats = stats.copy(chalkyCount = stats.chalkyCount + 1)
-        }
+        // 粉化由石灰比闸门判定：灰份事件只回读快照标记，不重复累计粉化计数，避免同态双计。
         lastMark = when {
             chalky -> Inkbonewhite2Mark.CHALKY
             clamped -> Inkbonewhite2Mark.CLAMPED
@@ -198,7 +197,7 @@ class Inkbonewhite2Host {
         val ashPart = ash.toFloat() / ASH_NORM * WEIGHT_ASH
         val limePart = lime * WEIGHT_LIME
         val raw = ashPart + limePart
-        ivory = minOf(IVORY_MAX, raw).coerceIn(0f, IVORY_MAX)
+        ivory = min(IVORY_MAX, raw).coerceIn(0f, IVORY_MAX)
         chalky = lime > CHALKY_ABOVE
     }
 

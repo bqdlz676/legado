@@ -201,4 +201,36 @@ class ReadingporticusHostTest {
         assertTrue(snapshot.containsKey("idempotentCount"))
         assertTrue(snapshot.containsKey("successCount"))
     }
+
+    // 主路径：设跨度 + 设柱距两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = host()
+        h.dispatch(ReadingporticusEvent.SetSpan(3000))
+        h.dispatch(ReadingporticusEvent.SetBay(1000))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设跨度下限 1500、柱距未设，间数折算守卫落中性值，shelter=0、不漏雨。
+    @Test
+    fun `span only keeps neutral shelter`() {
+        val h = host()
+        h.dispatch(ReadingporticusEvent.SetSpan(1500))
+        assertEquals(1500, h.state.spec.spanMm)
+        assertEquals(0f, h.state.shelter, 1e-4f)
+        assertFalse(h.state.leaking)
+    }
+
+    // 漏雨状态延续到跨度事件时，跨度事件只回读标记，不二次累计漏雨计数。
+    @Test
+    fun `remaining leaking on span event does not increment count again`() {
+        val h = host()
+        h.dispatch(ReadingporticusEvent.SetSpan(1800))
+        h.dispatch(ReadingporticusEvent.SetBay(1000))
+        assertTrue(h.state.leaking)
+        assertEquals(1, h.stats.leakingCount)
+        h.dispatch(ReadingporticusEvent.SetSpan(1600))
+        assertTrue(h.state.leaking)
+        assertEquals(1, h.stats.leakingCount)
+    }
 }

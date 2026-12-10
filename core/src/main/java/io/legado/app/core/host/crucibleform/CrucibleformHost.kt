@@ -1,5 +1,7 @@
 package io.legado.app.core.host.crucibleform
 
+import kotlin.math.min
+
 /**
  * 熔铸配比计算器（纯 JVM：不读系统钟、不做 IO、不持线程）。
  *
@@ -38,11 +40,11 @@ class CrucibleformHost(
      * 为什么 NaN 先于负值：NaN 与任何数比较都为 false，若先判 `< 0` 会漏网，NaN 一旦进乘法就会把整条派生链染成 NaN。
      */
     private fun validate(input: FormInput): FormErrorCode {
-        if (input.volumeLiters.isNaN()) return FormErrorCode.VOLUME_NAN
+        if (!input.volumeLiters.isFinite()) return FormErrorCode.VOLUME_NAN
         if (input.volumeLiters < 0.0) return FormErrorCode.VOLUME_NEGATIVE
-        if (input.airflow.isNaN()) return FormErrorCode.AIRFLOW_NAN
+        if (!input.airflow.isFinite()) return FormErrorCode.AIRFLOW_NAN
         if (input.airflow < 0.0) return FormErrorCode.AIRFLOW_NEGATIVE
-        if (input.anvilArea.isNaN()) return FormErrorCode.ANVIL_NAN
+        if (!input.anvilArea.isFinite()) return FormErrorCode.ANVIL_NAN
         if (input.anvilArea < 0.0) return FormErrorCode.ANVIL_NEGATIVE
         return FormErrorCode.OK
     }
@@ -85,7 +87,7 @@ class CrucibleformHost(
      */
     private fun peakTemp(airflow: Double): Double {
         val raised = constants.meltingPointC + airflow * constants.airflowPerDegree
-        return minOf(raised, constants.tempCapC)
+        return min(raised, constants.tempCapC)
     }
 
     /**
@@ -127,7 +129,7 @@ class CrucibleformHost(
      * 目标质量非正时回退 0.0，不输出负容积。
      */
     fun volumeForMass(targetKg: Double): Double {
-        if (targetKg.isNaN() || targetKg <= 0.0) return 0.0
+        if (!targetKg.isFinite() || targetKg <= 0.0) return 0.0
         val divisor = constants.fillRate * constants.copperDensityKgPerL
         return targetKg / divisor
     }
@@ -138,8 +140,8 @@ class CrucibleformHost(
      * 目标温高于封顶时按封顶反推，避免给出超出炉膛能力的风量指标。
      */
     fun airflowForTemp(targetC: Double): Double {
-        if (targetC.isNaN()) return 0.0
-        val cappedTarget = minOf(targetC, constants.tempCapC)
+        if (!targetC.isFinite()) return 0.0
+        val cappedTarget = min(targetC, constants.tempCapC)
         if (cappedTarget <= constants.meltingPointC) return 0.0
         return (cappedTarget - constants.meltingPointC) / constants.airflowPerDegree
     }

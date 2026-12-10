@@ -51,7 +51,8 @@ class InkmadderHostTest {
         // (15-12)/14×0.5 + 6/12×0.5 ≈ 0.1071 + 0.25 = 0.3571；12 > 8 判发暗。
         assertEquals(0.3571f, h.state.purity, 1e-3f)
         assertTrue(h.state.darkened)
-        assertEquals(1, h.stats.darkenedCount)
+        // SetAge、SetPasses 两次收口均按 darkened=true 各 +1（Host.kt:onSetAge:30、onSetPasses:32）→ 2
+        assertEquals(2, h.stats.darkenedCount)
         assertEquals(InkmadderMark.DARKENED, h.lastMark)
         assertEquals(InkmadderStage.Degraded, h.stage)
     }
@@ -176,5 +177,15 @@ class InkmadderHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = InkmadderStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `reset after degraded clears mark and reason`() {
+        val h = InkmadderHost()
+        h.dispatch(InkmadderEvent.SetAge(-3))
+        h.dispatch(InkmadderEvent.Reset)
+        assertEquals(InkmadderStage.Empty, h.stage)
+        assertEquals(InkmadderMark.PLAIN, h.lastMark)
+        assertEquals(null, h.reason)
     }
 }

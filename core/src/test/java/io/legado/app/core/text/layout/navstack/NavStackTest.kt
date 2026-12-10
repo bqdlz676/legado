@@ -2,7 +2,6 @@ package io.legado.app.core.text.layout.navstack
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -189,7 +188,7 @@ class NavStackTest {
         val current = stop(5)
         val result = Forward.forward(fBack, fForward, current, stats = fStats)
 
-        assertNotNull(result.target)
+        requireNotNull(result.target) { "前进目标应在场" }
         assertTrue(result.popped)
         assertEquals(listOf(current), fBack)
         // poppedCount 统计后退 + 前进成功弹出：两次 back 各弹一次，本次 forward 再弹一次，共 3。

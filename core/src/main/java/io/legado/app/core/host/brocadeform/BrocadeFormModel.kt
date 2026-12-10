@@ -54,6 +54,12 @@ const val FORM_MAX_WARP_ENDS = 1_000_000L
 /** 匹长上限（cm）：约百米，注记模块不折算整卷料 */
 const val FORM_MAX_LENGTH_CM = 10_000.0
 
+/** 密度低档上限：纬密低于此值归低档。 */
+const val DENSITY_LOW_MAX = 10.0
+
+/** 密度中档上限：纬密不超过此值归中档，其余高档。 */
+const val DENSITY_MID_MAX = 30.0
+
 /**
  * 一条锦幅的折算结果。
  *

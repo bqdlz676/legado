@@ -20,6 +20,7 @@ class PageshowHost {
     private var hasBaseline: Boolean = false
     private val overrides = mutableMapOf<ShowElement, Boolean>()
 
+    /** 事件入口：先累计事件总数再分发；手动覆盖在下次复位前持续生效，无基线时开关只记账不落矩阵。 */
     fun dispatch(event: ShowEvent): ShowState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

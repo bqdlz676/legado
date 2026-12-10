@@ -154,4 +154,46 @@ class FlapblankHostTest {
         assertEquals("", entry.suggestion)
         assertEquals("", entry.hint)
     }
+
+    @Test
+    fun `综合批次分项计数快照键与打点时间戳`() {
+        val h = FlapblankHost()
+        h.dispatch(FlapblankEvent.Evaluate(300, 40, 2, 1000L))
+        h.dispatch(FlapblankEvent.Evaluate(0, 40, 2, 1001L))
+        h.dispatch(FlapblankEvent.Evaluate(300, 0, 2, 1002L))
+        h.dispatch(FlapblankEvent.Evaluate(300, 40, 0, 1003L))
+        h.dispatch(FlapblankEvent.Evaluate(-1, 40, 2, 1004L))
+        val s = h.stats
+        assertEquals(5, s.eventTotal)
+        assertEquals(1, s.successCount)
+        assertEquals(3, s.blankCount)
+        assertEquals(1, s.noCoverCount)
+        assertEquals(1, s.noFlapCount)
+        assertEquals(1, s.badPaperCount)
+        assertEquals(1, s.failedCount)
+        assertEquals(0, s.rejectedCount)
+        assertEquals(1003L, s.lastSeenMs)
+        val snap = s.snapshot()
+        assertEquals(8, snap.size)
+        assertTrue(snap.containsKey("eventTotal"))
+        assertTrue(snap.containsKey("successCount"))
+        assertTrue(snap.containsKey("failedCount"))
+    }
+
+    @Test
+    fun `复位保留分项计数挡回事件不改时间戳`() {
+        val h = FlapblankHost()
+        h.dispatch(FlapblankEvent.Evaluate(300, 40, 2, 2000L))
+        h.dispatch(FlapblankEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(1, h.stats.successCount)
+        assertEquals(2000L, h.stats.lastSeenMs)
+
+        val h3 = FlapblankHost()
+        h3.dispatch(FlapblankEvent.Evaluate(-1, 40, 2, 3000L))
+        h3.dispatch(FlapblankEvent.Evaluate(300, 40, 2, 3001L))
+        assertEquals(1, h3.stats.rejectedCount)
+        assertEquals(FlapblankStage.Failed, h3.stage)
+        assertEquals(0L, h3.stats.lastSeenMs)
+    }
 }

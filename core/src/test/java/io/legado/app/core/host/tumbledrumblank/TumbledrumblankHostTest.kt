@@ -150,4 +150,20 @@ class TumbledrumblankHostTest {
         val s = stats.summarize(results)
         assertEquals(2, stats.countOf(s, TumbledrumBlankKind.NEGATIVE_DIM.code))
     }
+
+    // 主路径：尺寸 0.1、硬度 1.0 压下限等号，不属极微/零硬度，正常有效。
+    @Test
+    fun `lower bound equal dimensions valid`() {
+        val r = host.guard(0.1, 0.1, 0.1, 1.0)
+        assertTrue(r.valid)
+        assertEquals(TumbledrumBlankKind.VALID.code, r.kind)
+    }
+
+    // 边界：尺寸 1000、硬度 10.0 压上限等号，不属极巨，正常有效。
+    @Test
+    fun `upper bound equal dimensions valid`() {
+        val r = host.guard(1000.0, 1000.0, 1000.0, 10.0)
+        assertTrue(r.valid)
+        assertEquals(TumbledrumBlankKind.VALID.code, r.kind)
+    }
 }

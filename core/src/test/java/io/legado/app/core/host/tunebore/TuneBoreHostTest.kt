@@ -125,4 +125,19 @@ class TuneBoreHostTest {
         assertEquals(0, dist.total)
         assertEquals(0.0, stats.averageThickness(emptyList(), Stage.BORE), 1e-9)
     }
+
+    // 主路径：壁厚恰为绝对上限 50.0 等号，不判超厚，合法落阶。
+    @Test
+    fun `absolute max equal thickness legal`() {
+        val result = host.classifyThickness(BoreBounds.ABSOLUTE_MAX_MM)
+        assertEquals(StageCode.OK, result.code)
+        assertTrue(result.ok)
+    }
+
+    // 边界：成品厚度带 1.5 / 2.5 双等号均落在左闭右闭区间内。
+    @Test
+    fun `finished band equal edges accepted`() {
+        assertTrue(host.finishedBandOk(BoreBounds.FINISHED_MIN_MM))
+        assertTrue(host.finishedBandOk(BoreBounds.FINISHED_MAX_MM))
+    }
 }

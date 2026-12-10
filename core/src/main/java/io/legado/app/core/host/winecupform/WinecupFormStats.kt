@@ -82,7 +82,7 @@ class WinecupFormStats {
     /** 样本中最大容积；空列表回落 0.0。 */
     fun maxVolume(outputs: List<WinecupFormOutput>): Double {
         if (outputs.isEmpty()) return 0.0
-        return outputs.maxByOrNull { it.volumeMl }!!.volumeMl
+        return outputs.maxByOrNull { it.volumeMl }?.volumeMl ?: 0.0
     }
 
     /** 按档位计数，返回四档固定顺序的计数列表，便于注记表对照。 */
@@ -91,7 +91,7 @@ class WinecupFormStats {
         for (size in WinecupFormSize.values()) counter[size] = 0
         for (item in outputs) {
             val size = sizeOf(item.volumeMl)
-            counter[size] = counter[size]!! + 1
+            counter[size] = (counter[size] ?: 0) + 1
         }
         return counter
     }
@@ -124,7 +124,7 @@ class WinecupFormStats {
     /** 样本最小容积；空列表回落 0.0。 */
     fun minVolume(outputs: List<WinecupFormOutput>): Double {
         if (outputs.isEmpty()) return 0.0
-        return outputs.minByOrNull { it.volumeMl }!!.volumeMl
+        return outputs.minByOrNull { it.volumeMl }?.volumeMl ?: 0.0
     }
 
     /** 样本平均倒空时长；流速不可用的条目不计入，全不可用时回落 0.0。 */
@@ -146,7 +146,7 @@ class WinecupFormStats {
         val counter = HashMap<WinecupFormShape, Int>()
         for (shape in WinecupFormShape.values()) counter[shape] = 0
         for (item in outputs) {
-            counter[item.shape] = counter[item.shape]!! + 1
+            counter[item.shape] = (counter[item.shape] ?: 0) + 1
         }
         return counter
     }
@@ -156,7 +156,7 @@ class WinecupFormStats {
         val groups = HashMap<WinecupFormSize, MutableList<WinecupFormOutput>>()
         for (size in WinecupFormSize.values()) groups[size] = mutableListOf()
         for (item in outputs) {
-            groups[sizeOf(item.volumeMl)]!!.add(item)
+            groups[sizeOf(item.volumeMl)]?.add(item)
         }
         return groups
     }

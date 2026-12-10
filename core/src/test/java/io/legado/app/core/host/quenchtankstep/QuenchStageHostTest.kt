@@ -102,6 +102,36 @@ class QuenchStageHostTest {
     }
 
     @Test
+    fun `碳含量上界闭端二点五仍落正常回火档`() {
+        // MAX_CARBON=2.5 为闭端：恰等于不触发 >2.5 兜底，走正常落阶，>=0.85 归回火档。
+        val result = host.classify(sample(StageBounds.MAX_CARBON))
+        assertEquals(QuenchStage.TEMPER, result.stage)
+        assertEquals(BoundarySide.ABOVE, result.side)
+    }
+
+    @Test
+    fun `紧邻碳含量上界外第一值走超上限兜底`() {
+        // 2.5001 > 2.5 越出闭区间，按超上限收口回火档，侧记 ABOVE。
+        val result = host.classify(sample(2.5001))
+        assertEquals(QuenchStage.TEMPER, result.stage)
+        assertEquals(BoundarySide.ABOVE, result.side)
+    }
+
+    @Test
+    fun `紧邻碳含量下界外第一值回冶炼兜底`() {
+        // MIN_CARBON=0.0 为闭端；-0.0001 < 0.0 越出下界，负值兜底回冶炼档。
+        val result = host.classify(sample(-0.0001))
+        assertEquals(QuenchStage.SMELT, result.stage)
+    }
+
+    @Test
+    fun `碳含量粗分档阶界归属`() {
+        // tierOf：0.30 不属低碳（<0.30 不成立）归中碳；0.60 不属中碳（<0.60 不成立）归高碳。
+        assertEquals(CarbonTier.MEDIUM, host.tierOf(StageBounds.UPPER_FOLD_FORGE))
+        assertEquals(CarbonTier.HIGH, host.tierOf(StageBounds.UPPER_SHAPE))
+    }
+
+    @Test
     fun `同一碳含量两次判定一致幂等`() {
         val first = host.classify(sample(0.45))
         val second = host.classify(sample(0.45))
@@ -161,5 +191,29 @@ class QuenchStageHostTest {
             listOf(sample(0.10), sample(0.70), sample(1.00))
         )
         assertEquals(2.0 / 3.0, stats.advancedStageRatio(results), 1e-6)
+    }
+
+    @Test
+    fun `profile transitions tier`() {
+        val smelt = host.profileFor(QuenchStage.SMELT)
+        assertEquals(1200, smelt.minTempC)
+        assertEquals(1400, smelt.maxTempC)
+        assertEquals(4.0, smelt.referenceHours, 1e-9)
+        assertEquals(5, host.allProfiles().size)
+        assertEquals(4, host.transitions().size)
+
+        assertEquals(CarbonTier.LOW, host.tierOf(0.10))
+        assertEquals(CarbonTier.MEDIUM, host.tierOf(0.45))
+        assertEquals(CarbonTier.HIGH, host.tierOf(1.00))
+        assertEquals(CarbonTier.LOW, host.tierOf(Double.NaN))
+    }
+
+    @Test
+    fun `distance final describe`() {
+        assertEquals(4, host.stageDistance(QuenchStage.SMELT, QuenchStage.TEMPER))
+        assertTrue(host.isFinalStage(QuenchStage.TEMPER))
+        assertFalse(host.isFinalStage(QuenchStage.QUENCH))
+        assertTrue(host.describe(host.classify(sample(0.10))).contains("冶炼"))
+        assertEquals(QuenchStage.SHAPE.ordinal, QuenchStage.SHAPE.ordinalIndex())
     }
 }

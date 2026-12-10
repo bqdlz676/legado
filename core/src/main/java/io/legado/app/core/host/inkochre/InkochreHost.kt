@@ -127,6 +127,7 @@ class InkochreHost {
         rawTemp = temp
 
         recomputeWarmth()
+        // 发暗由温度闸门判定：含铁事件只回读快照标记，不重复累计发暗计数，避免同态双计。
         dulled = temp > DULL_GATE
         when {
             clamped -> {
@@ -134,11 +135,7 @@ class InkochreHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkochreMark.CLAMPED
             }
-            dulled -> {
-                degraded = true
-                stats = stats.copy(dulledCount = stats.dulledCount + 1)
-                lastMark = InkochreMark.DULLED
-            }
+            dulled -> lastMark = InkochreMark.DULLED
             else -> lastMark = InkochreMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

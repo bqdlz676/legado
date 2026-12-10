@@ -118,16 +118,12 @@ class ShelfcatillusHost {
         dia = diaClamped
         diaSet = true
         recompute()
+        // 卡滞由轴径×倍率/轮径双维判定收口在轴径事件；轮径事件只回读快照标记，不重复累计卡滞计数，避免同态双计。
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (jamming) {
-            degraded = true
-            stats = stats.copy(jammingCount = stats.jammingCount + 1)
-        }
         lastMark = when {
-            jamming -> ShelfcatillusMark.JAMMING
             clamped -> ShelfcatillusMark.CLAMPED
             else -> ShelfcatillusMark.PLAIN
         }

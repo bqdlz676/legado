@@ -89,9 +89,8 @@ class NormalizeKernelTest {
         val raw = "後" + "\u200B" + "人"
         val result = normalizer.normalize(raw)
         assertEquals("后人", result.text)
-        val zeroWidthHit = result.hits.firstOrNull { it.ruleId == NormalizeRule.RULE_DROP_ZERO_WIDTH }
-        assertTrue("应留痕剔零宽命中", zeroWidthHit != null)
-        assertEquals(1, zeroWidthHit!!.start)
+        val zeroWidthHit = requireNotNull(result.hits.firstOrNull { it.ruleId == NormalizeRule.RULE_DROP_ZERO_WIDTH }) { "零宽规则命中应在结果中" }
+        assertEquals(1, zeroWidthHit.start)
         assertEquals(2, zeroWidthHit.end)
         assertEquals("", zeroWidthHit.target)
     }

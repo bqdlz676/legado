@@ -167,8 +167,8 @@ class ShelfStylobate2Host {
 
     /** 承压感：柱数/12×0.4 + 基座宽/1100×0.6，取 min(1) 后钳到 [0,1]（判据③）。 */
     private fun footingOf(): Float {
-        val colPart = (columns ?: 0).toFloat() / 12f * WEIGHT_COL
-        val basePart = baseMm.toFloat() / 1100f * WEIGHT_BASE
+        val colPart = (columns ?: 0).toFloat() / COL_MAX * WEIGHT_COL
+        val basePart = baseMm.toFloat() / BASE_MAX * WEIGHT_BASE
         val raw = minOf(1f, colPart + basePart)
         return raw.coerceIn(0f, 1f)
     }

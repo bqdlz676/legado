@@ -188,4 +188,45 @@ class ReadingloftHostTest {
         val emptySnap = ReadingloftStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设净高 + 设斜顶角两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingloftHost()
+        h.dispatch(ReadingloftEvent.SetClearHeight(2000f))
+        h.dispatch(ReadingloftEvent.SetSlope(30f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设净高下限 1200、斜顶角未设取 0，余量 = 0×0.7 + 1×0.3 = 0.3，不碰头。
+    @Test
+    fun `height only blends zero slope part`() {
+        val h = ReadingloftHost()
+        h.dispatch(ReadingloftEvent.SetClearHeight(1200f))
+        assertEquals(0.3f, h.state.headroom, 1e-4f)
+        assertFalse(h.state.knocksHead)
+    }
+
+    @Test
+    fun `knock persists across second legal submit and counts once`() {
+        val h = ReadingloftHost()
+        h.dispatch(ReadingloftEvent.SetClearHeight(1200f))
+        h.dispatch(ReadingloftEvent.SetSlope(60f))
+        assertTrue(h.state.knocksHead)
+        h.dispatch(ReadingloftEvent.SetClearHeight(1300f))
+        assertTrue(h.state.knocksHead)
+        assertEquals(1, h.stats.knocksHeadCount)
+    }
+
+    @Test
+    fun `knock re-entry after clear counts a second transition`() {
+        val h = ReadingloftHost()
+        h.dispatch(ReadingloftEvent.SetClearHeight(1200f))
+        h.dispatch(ReadingloftEvent.SetSlope(60f))
+        h.dispatch(ReadingloftEvent.SetSlope(0f))
+        assertFalse(h.state.knocksHead)
+        h.dispatch(ReadingloftEvent.SetSlope(60f))
+        assertTrue(h.state.knocksHead)
+        assertEquals(2, h.stats.knocksHeadCount)
+    }
 }

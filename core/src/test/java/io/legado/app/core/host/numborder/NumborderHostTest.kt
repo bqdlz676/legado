@@ -77,7 +77,7 @@ class NumborderHostTest {
         val s = h.place(-1, 10, 1L)
         assertEquals("number or key invalid", s.reason)
         assertEquals(BorderStage.Failed, h.stage())
-        assertEquals(1, h.stats().snapshot()["invalid"])
+        assertEquals(1L, h.stats().snapshot()["invalid"])
     }
 
     @Test

@@ -7,6 +7,10 @@ package io.legado.app.core.host.hingeswing
  */
 class HingeswingHost {
 
+    /**
+     * 诊断主入口：由轴长与翻页角折出首尾位移，按是否超过轴长四分之一判撕页风险并给建议角。
+     * 位移推算与撕页判定集中在本层，壳层只按文案键渲染，避免阈值与建议散落到界面代码。
+     */
     fun diagnose(input: HingeswingInput): HingeswingResult {
         if (input.swingAngle < 0 || input.spineLength < 0) {
             return HingeswingResult.Failed(
@@ -33,9 +37,9 @@ class HingeswingHost {
         }
         // 轴长已在上文判过零，此处两处除法均安全。
         val quarter = input.spineLength / TEAR_DIVISOR
-        val displacement = input.spineLength * input.swingAngle / ANGLE_FULL
+        val displacement = (input.spineLength.toLong() * input.swingAngle / ANGLE_FULL).toInt()
         val tearing = displacement > quarter
-        val suggestedAngle = if (tearing) quarter * ANGLE_FULL / input.spineLength else input.swingAngle
+        val suggestedAngle = if (tearing) (quarter.toLong() * ANGLE_FULL / input.spineLength).toInt() else input.swingAngle
         if (tearing) {
             return HingeswingResult.Degraded(
                 reasonKey = KEY_TEAR_RISK,

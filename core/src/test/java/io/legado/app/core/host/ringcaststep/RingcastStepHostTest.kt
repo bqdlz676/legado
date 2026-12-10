@@ -77,6 +77,25 @@ class RingcastStepHostTest {
     }
 
     @Test
+    fun `恰在量程下限负五十摄氏度判合法归制范阶`() {
+        // 量程校验为 `< TEMP_MIN || > TEMP_MAX` 才判越界，等值端点放行；
+        // 手算：-50.0 不小于 -50.0、不大于 1600.0，validate=OK；
+        // classify 中 -50.0 < B1(650.0)，落首阶 STAGE_MOLD。
+        val r = RingcastStepHost.evaluate(TEMP_MIN)
+        assertEquals(STEP_OK, r.status)
+        assertEquals(STAGE_MOLD, r.stageCode)
+    }
+
+    @Test
+    fun `恰在量程上限一千六百摄氏度判合法归上环阶`() {
+        // 手算：1600.0 不大于 1600.0，validate=OK；
+        // classify 中 1600.0 不小于任一 B1–B4，末段 else 落 STAGE_FIT。
+        val r = RingcastStepHost.evaluate(TEMP_MAX)
+        assertEquals(STEP_OK, r.status)
+        assertEquals(STAGE_FIT, r.stageCode)
+    }
+
+    @Test
     fun `五阶名称均不为空`() {
         for (code in listOf(STAGE_MOLD, STAGE_MELT, STAGE_POUR, STAGE_CHASE, STAGE_FIT)) {
             assertTrue(RingcastStepHost.stageName(code).isNotEmpty())
@@ -130,6 +149,21 @@ class RingcastStepHostTest {
         assertTrue(RingcastStepStats.sequenceCompliant(listOf(0, 1, 2, 3, 4)))
         assertFalse(RingcastStepStats.sequenceCompliant(listOf(0, 2, 1, 3)))
         assertFalse(RingcastStepStats.sequenceCompliant(emptyList()))
+    }
+
+    // 手算：贴边判定 `abs(tempC - b) <= BOUNDARY_TOLERANCE(5.0)`，5.0 含边界；
+    // B2+5.01 紧邻容差之外，不算贴边。
+    @Test
+    fun `容差界外第一值五点零一不算贴边`() {
+        assertFalse(RingcastStepHost.isAtBoundary(BOUNDARY_B2 + 5.01))
+    }
+
+    // 手算：量程判定 `< TEMP_MIN || > TEMP_MAX`，端点 -50.0/1600.0 放行；
+    // 紧邻界外 -50.01 低于下限、1600.01 高于上限，均落 STEP_ERR_RANGE。
+    @Test
+    fun `紧邻量程外第一值判越界`() {
+        assertEquals(STEP_ERR_RANGE, RingcastStepHost.evaluate(TEMP_MIN - 0.01).status)
+        assertEquals(STEP_ERR_RANGE, RingcastStepHost.evaluate(TEMP_MAX + 0.01).status)
     }
 
     @Test

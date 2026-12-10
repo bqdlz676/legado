@@ -173,4 +173,22 @@ class EmbosslightHostTest {
         define(h, 120, 600, nowMs = 1700000000789L)
         assertEquals(1700000000789L, h.lastEventMs)
     }
+
+    // 对账 · 复位只清装配面孔，事件总数与二次反光计数保留。
+    @Test
+    fun `reset keeps accumulated double stats`() {
+        val h = host()
+        define(h, 90, 1000)
+        h.dispatch(LightEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(1, h.stats.doubleCount)
+    }
+
+    // 对账 · 带外低反光计入常规无反光计数。
+    @Test
+    fun `plain outside band counts plain`() {
+        val h = host()
+        define(h, 180, 500)
+        assertEquals(1, h.stats.plainCount)
+    }
 }

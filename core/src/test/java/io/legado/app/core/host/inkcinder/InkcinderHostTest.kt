@@ -171,4 +171,23 @@ class InkcinderHostTest {
         val emptySnap = InkcinderStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names ash field`() {
+        val h = InkcinderHost()
+        h.dispatch(InkcinderEvent.SetEmbers(5))
+        h.dispatch(InkcinderEvent.SetAshRatio(Float.NaN))
+        assertTrue(h.reason!!.contains("墨灰比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkcinderHost()
+        h.dispatch(InkcinderEvent.SetEmbers(5))
+        h.dispatch(InkcinderEvent.SetAshRatio(Float.POSITIVE_INFINITY))
+        h.dispatch(InkcinderEvent.Reset)
+        assertEquals(InkcinderStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkcinderMark.PLAIN, h.lastMark)
+    }
 }

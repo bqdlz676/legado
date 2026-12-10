@@ -67,7 +67,8 @@ class ThumbslideHostTest {
         assertEquals(1000, h.frame.progress)
         assertEquals(950, h.frame.centerX)
         assertTrue(h.frame.pasteRight)
-        assertEquals(1, h.stats.edgeCount)
+        // Configure 落地首页已计一次 edge，Probe 末页压线再计一次，共 2。
+        assertEquals(2, h.stats.edgeCount)
     }
 
     @Test
@@ -89,6 +90,49 @@ class ThumbslideHostTest {
         assertEquals(10, h.frame.page)
         assertEquals(1000, h.frame.progress)
         assertEquals(1, h.stats.clampedCount)
+    }
+
+    @Test
+    fun `last page boundary does not clamp`() {
+        // 手算：totalPages=10，page=10 不满足 `>total`，走 PLAIN 分支；
+        // 仅 progress=1000 压线由 EDGE 覆盖标记，clampedCount 不增，状态仍 Ready。
+        val h = host()
+        configure(h)
+        h.dispatch(SlideThumbEvent.Probe(page = 10, nowMs = 0L))
+        assertEquals(10, h.frame.page)
+        assertEquals(1000, h.frame.progress)
+        assertEquals(0, h.stats.clampedCount)
+        assertEquals(SlideThumbStage.Ready, h.stage)
+    }
+
+    // 手算：配置判定式 `totalPages <= 0 || trackLength <= 0`（Host:48），正整数下沿 1/1 不命中；
+    // 单页单轨合法落 Ready，不进 Failed。
+    @Test
+    fun `配置正整数下沿一页一轨合法`() {
+        val h = host()
+        h.dispatch(SlideThumbEvent.Configure(totalPages = 1, trackLength = 1))
+        assertEquals(SlideThumbStage.Ready, h.stage)
+        assertEquals(SlideThumbMark.PLAIN, h.lastMark)
+    }
+
+    // 手算：页号夹紧判定 `page < 1`（Host:81），等于 1 不命中；
+    // 首页不夹紧，clampedCount 不增，仅 progress=0 压线由 EDGE 覆盖标记。
+    @Test
+    fun `首页页号一不夹紧`() {
+        val h = host()
+        configure(h)
+        h.dispatch(SlideThumbEvent.Probe(page = 1, nowMs = 0L))
+        assertEquals(1, h.frame.page)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    @Test
+    fun `thumb share exactly at minimum keeps twenty four`() {
+        // 手算：track=240、pages=10，份额 240/10=24，恰等于 MIN_THUMB 下限；
+        // coerceIn(24, 240) 等值不抬高也不压低，宽度保持 24。
+        val h = host()
+        configure(h, totalPages = 10, trackLength = 240)
+        assertEquals(24, h.frame.thumbWidth)
     }
 
     @Test

@@ -6,7 +6,6 @@ import io.legado.app.help.person.PersonSource
 import io.legado.app.ui.book.read.page.ReaderDetailKind
 import io.legado.app.ui.book.read.page.ReaderDetailRequest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -78,7 +77,7 @@ class PersonSheetLinkTest {
             listOf("person:p-001111", "", "person:p-002222"),
             cast.links,
         )
-        assertTrue(cast.links[0].startsWith(PERSON_LINK_PREFIX))
+        assertEquals(PERSON_LINK_PREFIX, cast.links[0].substring(0, PERSON_LINK_PREFIX.length))
         assertEquals(PERSON_LINK_PREFIX, "person:")
 
         // lines 展示文案逐字未动：每行仍是 resolver 取到的展示名（与链接载荷解耦）。

@@ -127,17 +127,14 @@ class ShelfmodillionHost {
 
         recomputeDepth()
         cracked = outMm > CRACK_THRESHOLD
+        if (cracked) degraded = true
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfmodillionMark.CLAMPED
             }
-            cracked -> {
-                degraded = true
-                stats = stats.copy(crackedCount = stats.crackedCount + 1)
-                lastMark = ShelfmodillionMark.CRACKED
-            }
+            cracked -> lastMark = ShelfmodillionMark.CRACKED
             else -> lastMark = ShelfmodillionMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

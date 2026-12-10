@@ -79,8 +79,8 @@ class B18ShelfGateTest {
     @Test
     fun `离线态 容器本体禁点 不压淡`() {
         val gate = shelfGateOf(ShelfState.OFFLINE, recoveryEntry = false)
-        assertTrue(gate.enabled)
-        assertTrue(gate.offline)
+        assertEquals(true, gate.enabled)
+        assertEquals(true, gate.offline)
         assertFalse(gate.standaloneInteractive)
         val visual = ComponentVisualState.OFFLINE
         val allowed = resolveEventsAllowed(
@@ -96,7 +96,7 @@ class B18ShelfGateTest {
     @Test
     fun `空数据态 沿用旧口径可点`() {
         val gate = shelfGateOf(ShelfState.EMPTY, recoveryEntry = false)
-        assertTrue(gate.empty)
+        assertEquals(true, gate.empty)
         val allowed = resolveEventsAllowed(
             visual = ComponentVisualState.EMPTY,
             standaloneInteractive = gate.standaloneInteractive,
@@ -109,8 +109,8 @@ class B18ShelfGateTest {
     @Test
     fun `错误态重试 作为独立恢复入口放行自身点击`() {
         val gate = shelfGateOf(ShelfState.ERROR, recoveryEntry = true)
-        assertTrue(gate.enabled)
-        assertTrue(gate.standaloneInteractive)
+        assertEquals(true, gate.enabled)
+        assertEquals(true, gate.standaloneInteractive)
         val allowed = resolveEventsAllowed(
             visual = ComponentVisualState.OFFLINE,
             standaloneInteractive = gate.standaloneInteractive,
@@ -123,14 +123,14 @@ class B18ShelfGateTest {
     @Test
     fun `常态书架 按钮放行`() {
         val gate = shelfGateOf(ShelfState.CONTENT, recoveryEntry = false)
-        assertTrue(gate.enabled)
+        assertEquals(true, gate.enabled)
         val allowed = resolveEventsAllowed(
             visual = ComponentVisualState.DEFAULT,
             standaloneInteractive = gate.standaloneInteractive,
             enabled = gate.enabled,
             loading = gate.loading,
         )
-        assertTrue(allowed)
+        assertEquals(true, allowed)
     }
 
     @Test
@@ -162,7 +162,7 @@ class B18ShelfGateTest {
             }
             .map { uiRoot.toPath().relativize(it.toPath()).toString() }
             .toList()
-        assertTrue("main 源码不得残留 componentStateOf 调用：$residual", residual.isEmpty())
+        assertEquals("main 源码不得残留 componentStateOf 调用：$residual", emptyList<String>(), residual)
     }
 
     // ─────────────────────────── 判据 6：契约枚举语义未改 ───────────────────────────
@@ -176,7 +176,7 @@ class B18ShelfGateTest {
         assertFalse(ComponentVisualState.LOADING.eventsAllowed)
 
         assertEquals(1f, ComponentVisualState.EMPTY.contentAlpha, 1e-6f)
-        assertTrue(ComponentVisualState.EMPTY.eventsAllowed)
+        assertEquals(true, ComponentVisualState.EMPTY.eventsAllowed)
 
         assertEquals(1f, ComponentVisualState.OFFLINE.contentAlpha, 1e-6f)
         assertFalse(ComponentVisualState.OFFLINE.eventsAllowed)

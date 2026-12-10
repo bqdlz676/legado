@@ -7,6 +7,12 @@ import org.junit.Test
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
+/**
+ * 权限理由闸门纯并发单测（纯 JVM，JUnit4；AtomicBoolean 守护，不引平台时钟）。
+ *
+ * 覆盖：同一闸门只在首次授权前展示一次理由；并发 100 路抢闸只有一路拿到。线程池段仅按入参
+ * 超时记录，不改调度与等待口径。
+ */
 class PermissionRationaleGateTest {
 
     @Test

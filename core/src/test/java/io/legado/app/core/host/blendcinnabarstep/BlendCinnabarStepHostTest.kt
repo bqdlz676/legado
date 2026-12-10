@@ -134,4 +134,74 @@ class BlendCinnabarStepHostTest {
         stats.reset()
         assertEquals(0, stats.snapshot().totalCalls)
     }
+
+    @Test
+    fun `距下一阶差值与末阶哨兵`() {
+        assertEquals(10.0, host.distanceToNext(10.0), 1e-9)
+        assertEquals(10.0, host.distanceToNext(30.0), 1e-9)
+        assertEquals(0.0, host.distanceToNext(90.0), 1e-9)
+        assertEquals(-1.0, host.distanceToNext(-5.0), 1e-9)
+        assertEquals(-1.0, host.distanceToNext(Double.NaN), 1e-9)
+    }
+
+    @Test
+    fun `边界判定与阶名区间`() {
+        assertTrue(host.isBoundary(BOUNDARY_1))
+        assertTrue(host.isBoundary(BOUNDARY_4))
+        assertTrue(!host.isBoundary(15.0))
+        assertTrue(!host.isBoundary(Double.NaN))
+        val grind = host.classify(10.0)
+        assertEquals(0.0, grind.lowerBound, 1e-9)
+        assertEquals(BOUNDARY_1, grind.upperBound, 1e-9)
+        assertTrue(host.describeStage(STAGE_GRIND).isNotEmpty())
+        assertEquals("", host.describeStage(99))
+        val interval = host.stageInterval(STAGE_OIL)
+        assertEquals(BOUNDARY_1, interval.lower, 1e-9)
+        assertEquals(BOUNDARY_2, interval.upper, 1e-9)
+        assertEquals(0, host.stageInterval(99).index)
+    }
+
+    @Test
+    fun `中值与上下阶号收口`() {
+        assertEquals(10.0, host.medianOf(STAGE_GRIND), 1e-9)
+        assertEquals(90.0, host.medianOf(STAGE_SEAL), 1e-9)
+        assertEquals(-1.0, host.medianOf(99), 1e-9)
+        assertEquals(STAGE_OIL, host.nextStageOf(STAGE_GRIND))
+        assertEquals(0, host.nextStageOf(STAGE_SEAL))
+        assertEquals(0, host.nextStageOf(0))
+        assertTrue(host.isLastStage(STAGE_SEAL))
+        assertTrue(!host.isLastStage(STAGE_GRIND))
+    }
+
+    @Test
+    fun `统计占比最少阶与只读别名`() {
+        val stats = BlendCinnabarStepStats()
+        stats.record(host.classify(10.0))
+        stats.record(host.classify(30.0))
+        stats.record(host.classify(30.0))
+        val s = stats.snapshot()
+        assertEquals(3, stats.totalCallsCount())
+        assertEquals(0, stats.invalidCallsCount())
+        assertEquals(STAGE_OIL, s.lastStage)
+        assertEquals(2.0 / 3.0, stats.occupancyOf(STAGE_OIL), 1e-9)
+        assertEquals(1.0 / 3.0, stats.occupancyOf(STAGE_GRIND), 1e-9)
+        assertEquals(0.0, stats.occupancyOf(99), 1e-9)
+        assertEquals(0.0, stats.invalidRatio(), 1e-9)
+        assertEquals(1.0, stats.validRatio(), 1e-9)
+        assertEquals(STAGE_POUND, stats.leastOccupiedStage())
+        assertEquals(5, stats.stageCount())
+        assertEquals(6, stats.stageTally().size)
+    }
+
+    @Test
+    fun `平局积压阶取小号空批派生率归零`() {
+        val stats = BlendCinnabarStepStats()
+        listOf(10.0, 30.0, 50.0, 70.0, 90.0).forEach { stats.record(host.classify(it)) }
+        assertEquals(STAGE_GRIND, stats.snapshot().busiestStage)
+        val empty = BlendCinnabarStepStats()
+        assertEquals(0, empty.snapshot().validCalls)
+        assertEquals(0.0, empty.invalidRatio(), 1e-9)
+        assertEquals(0.0, empty.validRatio(), 1e-9)
+        assertEquals(0, empty.leastOccupiedStage())
+    }
 }

@@ -5,6 +5,7 @@ import io.legado.app.core.host.gestureswipe2.Swipe2Event
 import io.legado.app.core.host.gestureswipe2.Swipe2Mark
 import io.legado.app.core.host.gestureswipe2.Swipe2Stage
 import io.legado.app.core.host.gestureswipe2.Swipe2State
+import kotlin.math.max
 
 /**
  * 翻页滑动判定宿主（纯 JVM，可单测）。
@@ -93,7 +94,7 @@ class Gestureswipe2Host(
         val dy = e.endY - e.startY
         val absDx = absOf(dx)
         val absDy = absOf(dy)
-        val displacement = maxOf(absDx, absDy)
+        val displacement = max(absDx, absDy)
         val direction = when {
             displacement == 0 -> Swipe2Direction.NONE
             absDx >= absDy -> if (dx < 0) Swipe2Direction.LEFT else Swipe2Direction.RIGHT

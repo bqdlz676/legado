@@ -31,7 +31,11 @@ class WavemixHost {
     var stats: WavemixStats = WavemixStats.Empty
         private set
 
-    /** 事件入口。 */
+    /**
+     * 事件入口。
+     * 为什么事件分派收口在本方法：权重归一与叠加结果只随本入口推进，外部不就地改两段权重，
+     * 保证同一序列重放的混合位置与回退标记可复算，Failed 落定后不被常规事件覆盖。
+     */
     fun dispatch(event: MixEvent): MixState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

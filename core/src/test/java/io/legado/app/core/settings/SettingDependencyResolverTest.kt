@@ -258,7 +258,8 @@ class SettingDependencyResolverTest {
         )
         assertTrue(first is ResolverVerdict.Applied)
         val afterA = (first as ResolverVerdict.Applied).snapshot
-        assertTrue("a 开后 b 解禁", afterA.entries["b"]!!.enabled)
+        val entryB = requireNotNull(afterA.entries["b"]) { "解禁后 b 条目应在场" }
+        assertTrue("a 开后 b 解禁", entryB.enabled)
         assertFalse("b 未开，c 仍禁用", afterA.entries["c"]!!.enabled)
 
         val second = SettingDependencyResolver.resolve(
@@ -268,7 +269,8 @@ class SettingDependencyResolverTest {
         )
         assertTrue(second is ResolverVerdict.Applied)
         val afterB = (second as ResolverVerdict.Applied).snapshot
-        assertTrue("b 开后 c 解禁", afterB.entries["c"]!!.enabled)
+        val entryC = requireNotNull(afterB.entries["c"]) { "解禁后 c 条目应在场" }
+        assertTrue("b 开后 c 解禁", entryC.enabled)
     }
 
     @Test
@@ -316,9 +318,12 @@ class SettingDependencyResolverTest {
 
         assertTrue(verdict is ResolverVerdict.Applied)
         val next = (verdict as ResolverVerdict.Applied).snapshot
-        assertEquals(false, (next.entries["p"]!!.value as SettingValue.Bool).on)
-        assertEquals(true, (next.entries["q"]!!.value as SettingValue.Bool).on)
-        assertEquals(false, (next.entries["r"]!!.value as SettingValue.Bool).on)
+        val entryP = requireNotNull(next.entries["p"]) { "条目 p 应在场" }
+        val entryQ = requireNotNull(next.entries["q"]) { "条目 q 应在场" }
+        val entryR = requireNotNull(next.entries["r"]) { "条目 r 应在场" }
+        assertFalse((entryP.value as SettingValue.Bool).on)
+        assertTrue((entryQ.value as SettingValue.Bool).on)
+        assertFalse((entryR.value as SettingValue.Bool).on)
     }
 
     @Test

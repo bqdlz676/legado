@@ -3,7 +3,6 @@ package io.legado.app.help.allusion
 import io.legado.app.help.chrono.ContextAnchor
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -35,7 +34,7 @@ class AllusionAnchorProviderTest {
     @Test
     fun `bind registers allusion candidate onto shared anchor bus`() {
         AllusionAnchorProvider.bindAnchorProvider()
-        assertNotNull(ContextAnchor.allusionProvider)
+        requireNotNull(ContextAnchor.allusionProvider)
 
         val candidates = ContextAnchor.allusionProvider!!.invoke("破釜沉舟")
         assertEquals(1, candidates.size)
@@ -57,8 +56,9 @@ class AllusionAnchorProviderTest {
         AllusionAnchorProvider.bindAnchorProvider()
         val resolved = ContextAnchor.resolve("破釜沉舟", null)
         val allusion = resolved.firstOrNull { it.type == ContextAnchor.Type.ALLUSION }
-        assertNotNull(allusion)
+        requireNotNull(allusion)
         assertEquals("破釜沉舟", allusion!!.name)
+        assertEquals("seed:pofuchenzhou", allusion!!.id)
     }
 
     @Test

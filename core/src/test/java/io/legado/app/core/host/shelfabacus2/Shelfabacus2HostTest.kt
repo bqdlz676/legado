@@ -152,4 +152,26 @@ class Shelfabacus2HostTest {
         val emptySnap = Shelfabacus2Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：面板宽等于下限 100 不钳制，标记 PLAIN，稀疏格数段取零。
+    @Test
+    fun `panel equal lower bound clamps neither`() {
+        val h = Shelfabacus2Host()
+        h.dispatch(Shelfabacus2Event.SetPanel(100))
+        assertEquals(100, h.state.spec.panelMm)
+        assertEquals(Shelfabacus2Mark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+        assertEquals(0.0556f, h.state.spread, 1e-3f)
+    }
+
+    // 边界：格数等于上限 9 不钳制，不计 clamped。
+    @Test
+    fun `coffers equal upper bound clamps neither`() {
+        val h = Shelfabacus2Host()
+        h.dispatch(Shelfabacus2Event.SetPanel(450))
+        h.dispatch(Shelfabacus2Event.SetCoffers(9))
+        assertEquals(9, h.state.spec.coffers)
+        assertEquals(0, h.stats.clampedCount)
+        assertFalse(h.state.gappy)
+    }
 }

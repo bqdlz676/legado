@@ -159,4 +159,24 @@ class ReviewscoreHostTest {
         assertEquals(0, snap["invalidCount"])
         assertFalse(h.stats.snapshot().isEmpty())
     }
+
+    @Test
+    fun `lower boundary star one is accepted without invalid`() {
+        val h = ReviewscoreHost()
+        h.dispatch(ReviewscoreEvent.AddStar(1, nowMs))
+        assertEquals(1, h.state.count)
+        assertEquals(1, h.state.sum)
+        assertEquals(10, h.state.meanX10)
+        assertEquals(0, h.stats.invalidCount)
+        assertEquals(ReviewscoreStage.Ready, h.stage)
+    }
+
+    @Test
+    fun `mean tenths floors at non-divisible boundary`() {
+        val h = ReviewscoreHost()
+        h.dispatch(ReviewscoreEvent.AddAll(listOf(3, 3, 4), nowMs))
+        assertEquals(3, h.state.count)
+        assertEquals(10, h.state.sum)
+        assertEquals(33, h.state.meanX10)
+    }
 }

@@ -78,9 +78,6 @@ class ReadingdiariumHost {
     /** 是否已设册数（判据⑥ Empty 口径）。 */
     private var journalsKnown: Boolean = false
 
-    /** 是否已设跨度；未设前不触发断档回读，避免空数据误报。 */
-    private var spanKnown: Boolean = false
-
     /** 当前断档标记（快照回读）。 */
     private var gapped: Boolean = false
 
@@ -148,7 +145,6 @@ class ReadingdiariumHost {
         if (!journalsKnown) {
             return reject()
         }
-        spanKnown = true
 
         // 判据⑤：连续同跨同册幂等，早退不改状态。
         val idempotent = rawSpan != null && rawSpan == y && rawJournals != null
@@ -194,7 +190,6 @@ class ReadingdiariumHost {
         journals = 0
         span = 0
         journalsKnown = false
-        spanKnown = false
         gapped = false
         continuity = 0f
         rawJournals = null

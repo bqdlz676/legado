@@ -63,7 +63,8 @@ class ShelfbaculusHostTest {
         h.dispatch(BaculusEvent.SetSockets(3))
         assertTrue(h.state.loose)
         assertEquals(1, h.stats.looseCount)
-        assertEquals(BaculusMark.LOOSE, h.lastMark)
+        // lastMark 记最近一条事件：后到的合规 sockets 事件覆盖 rod 的 LOOSE；loose 状态由 state.loose 回读保留。
+        assertEquals(BaculusMark.PLAIN, h.lastMark)
         assertEquals(BaculusStage.Degraded, h.stage)
     }
 
@@ -150,5 +151,25 @@ class ShelfbaculusHostTest {
         assertEquals(1, snap["clampedCount"])
         val emptySnap = ShelfbaculusStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：杆长等于下限 200mm 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `rod equal lower bound clamps neither`() {
+        val h = ShelfbaculusHost()
+        h.dispatch(BaculusEvent.SetRod(200))
+        assertEquals(200, h.state.spec.rodMm)
+        assertEquals(BaculusMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：插槽数等于上限 6 不钳制，不计 clamped。
+    @Test
+    fun `sockets equal upper bound clamps neither`() {
+        val h = ShelfbaculusHost()
+        h.dispatch(BaculusEvent.SetRod(700))
+        h.dispatch(BaculusEvent.SetSockets(6))
+        assertEquals(6, h.state.spec.sockets)
+        assertEquals(0, h.stats.clampedCount)
     }
 }

@@ -6,7 +6,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.tan
-import kotlin.math.toRadians
 
 /**
  * 仓廒形制测算 Host 验收：覆盖正常、边界、非法入参、幂等、对比、区间与空态汇总。
@@ -34,7 +33,7 @@ class ShedformHostTest {
     @Test
     fun `堆高等于短边一半乘正切`() {
         val result = host.analyze(10.0, 6.0, 30.0)
-        val expected = 3.0 * tan(toRadians(30.0))
+        val expected = 3.0 * tan(Math.toRadians(30.0))
         assertEquals(expected, result.measure!!.pileHeightM, 1e-6)
     }
 
@@ -86,6 +85,26 @@ class ShedformHostTest {
         val result = host.analyze(0.01, 0.01, 30.0)
         assertEquals(FormErrorCode.OK, result.code)
         assertTrue(result.measure!!.floorAreaM2 > 0.0)
+    }
+
+    // 手算：锥角安全上限 MAX_ANGLE=89.999，判定 `>MAX_ANGLE` 才拒；等值合法，
+    // 紧邻外 89.9995>89.999 判 BAD_ANGLE（仍小于 90，走陡角分支）。
+    @Test
+    fun `锥角恰在安全上限合法紧邻外判坏角度`() {
+        val ok = host.analyze(10.0, 6.0, MAX_ANGLE)
+        assertEquals(FormErrorCode.OK, ok.code)
+        val bad = host.analyze(10.0, 6.0, 89.9995)
+        assertEquals(FormErrorCode.BAD_ANGLE, bad.code)
+    }
+
+    // 手算：尺寸安全上限 MAX_DIMENSION=1.0e6，判定 `>MAX_DIMENSION` 才越界；
+    // 等值合法，紧邻外 1000001.0>1.0e6 判 OUT_OF_RANGE。
+    @Test
+    fun `尺寸恰在安全上限合法紧邻外判越界`() {
+        val ok = host.analyze(MAX_DIMENSION, 6.0, 30.0)
+        assertEquals(FormErrorCode.OK, ok.code)
+        val bad = host.analyze(MAX_DIMENSION + 1.0, 6.0, 30.0)
+        assertEquals(FormErrorCode.OUT_OF_RANGE, bad.code)
     }
 
     @Test
@@ -163,5 +182,20 @@ class ShedformHostTest {
     fun `吨数等于千克除以一千`() {
         val m = host.analyze(10.0, 6.0, 30.0).measure!!
         assertEquals(m.effectiveReserveKg / 1000.0, m.effectiveReserveTonnes, 1e-9)
+    }
+
+    @Test
+    fun `单位库容储量等于容重乘留缝系数`() {
+        val m = host.analyze(10.0, 6.0, 30.0).measure!!
+        assertEquals(750.0 * 0.92, host.reservePerCubicMeter(m), 1e-9)
+    }
+
+    @Test
+    fun `吨余缺按目标吨数与当前吨数之差`() {
+        val m = host.analyze(10.0, 6.0, 30.0).measure!!
+        assertEquals(0.0, host.tonnageGap(m, m.effectiveReserveTonnes), 1e-9)
+        assertEquals(1.0, host.tonnageGap(m, m.effectiveReserveTonnes + 1.0), 1e-9)
+        assertEquals(0.0, host.tonnageGap(m, -5.0), 1e-9)
+        assertEquals(0.0, host.tonnageGap(m, Double.NaN), 1e-9)
     }
 }

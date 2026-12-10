@@ -170,7 +170,10 @@ class ReadingpulpitumHost {
     }
 
     /** 滑页：坡度严格大于 35（判据④）。 */
-    private fun slippingOf(): Boolean = slope != null && slope!! > SLIPPING_ABOVE
+    private fun slippingOf(): Boolean {
+        val stored = slope ?: return false
+        return stored > SLIPPING_ABOVE
+    }
 
     private fun refreshStage() {
         if (stage == ReadingpulpitumStage.Failed) {

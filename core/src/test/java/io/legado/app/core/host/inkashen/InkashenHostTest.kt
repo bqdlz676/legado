@@ -194,4 +194,21 @@ class InkashenHostTest {
         val emptySnap = InkashenStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names cover field`() {
+        val h = InkashenHost()
+        h.dispatch(InkashenEvent.SetCover(Float.NaN))
+        assertTrue(h.reason!!.contains("覆盖比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkashenHost()
+        h.dispatch(InkashenEvent.SetCover(Float.POSITIVE_INFINITY))
+        h.dispatch(InkashenEvent.Reset)
+        assertEquals(InkashenStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkashenMark.PLAIN, h.lastMark)
+    }
 }

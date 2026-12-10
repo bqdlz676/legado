@@ -35,7 +35,7 @@ object FormHost {
         }
 
         for (sample in samples) {
-            if (!sample.time.isFinite() || sample.time < 0.0) {
+            if (!levelFinite(sample.time) || sample.time < 0.0) {
                 return FormResult.fallback(
                     FormResult.ERR_BAD_TIME, "时刻必须为非负有限值", samples.size, 0
                 )

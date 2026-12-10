@@ -7,6 +7,10 @@ import org.w3c.dom.Element
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
+/**
+ * 阅读边距面板布局契约单测（XML 回证，纯 JVM）：四条共享滑杆、竖向扩展 / 横向紧凑量程、
+ * 区域按钮等宽对齐与重置、二元开关可访问样式。
+ */
 class ReadPaddingLayoutTest {
 
     @Test

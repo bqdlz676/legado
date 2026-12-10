@@ -185,12 +185,18 @@ object WeightRankCalc {
 /** 条目健康度与方案说明：排序之外的辅助诊断，不改变排序口径。 */
 object WeightDiagnostics {
 
+    /** 承重偏弱下限：loadRatio 低于此值记偏弱。 */
+    private const val LOAD_RATIO_WEAK_MIN: Double = 0.4
+
+    /** 用料偏高上限：consumption 高于此值记用料偏高。 */
+    private const val CONSUMPTION_HIGH_MAX: Double = 8.0
+
     // 严重度：-1 非法，0 健康，1 承重偏弱，2 用料偏高；阈值为工艺经验分界
     fun severityOf(item: WeightItem): Int {
         if (!item.loadRatio.isFinite() || !item.consumption.isFinite()) return -1
         if (item.loadRatio < 0.0 || item.consumption < 0.0 || item.id.isBlank()) return -1
-        if (item.loadRatio < 0.4) return 1
-        if (item.consumption > 8.0) return 2
+        if (item.loadRatio < LOAD_RATIO_WEAK_MIN) return 1
+        if (item.consumption > CONSUMPTION_HIGH_MAX) return 2
         return 0
     }
 

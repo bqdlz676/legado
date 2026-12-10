@@ -24,7 +24,10 @@ class ExcerpttrimHost {
     private var current: TrimStage = TrimStage.Empty
     private var last: TrimmedState = blankState(0L)
 
-    /** 投递一个清洗事件，返回清洗结果。 */
+    /**
+     * 事件入口：壳层只把原始摘录翻译成封闭事件，清洗口径与改动计数收口在本宿主。
+     * 先分派到清洗或复位分支，便于把空摘录与复位事件一并纳入观测打点。
+     */
     fun accept(event: TrimEvent): TrimmedState = when (event) {
         is TrimEvent.Report -> report(event.raw, event.nowMs)
         TrimEvent.Reset -> onReset()

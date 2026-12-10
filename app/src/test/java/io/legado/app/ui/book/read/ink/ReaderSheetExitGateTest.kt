@@ -6,7 +6,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -30,7 +29,7 @@ class ReaderSheetExitGateTest {
         assertEquals(ReaderSheetExitPhase.REMOVED, gate.phase)
         assertFalse(gate.isComposed)
         assertFalse(gate.visible)
-        assertTrue(gate.canOpen)
+        assertEquals(true, gate.canOpen)
         assertNull(gate.retainedRequest)
     }
 
@@ -42,9 +41,9 @@ class ReaderSheetExitGateTest {
         gate.open(first)
 
         assertEquals(ReaderSheetExitPhase.OPEN, gate.phase)
-        assertTrue(gate.isComposed)
-        assertTrue(gate.visible)
-        assertTrue(gate.canOpen)
+        assertEquals(true, gate.isComposed)
+        assertEquals(true, gate.visible)
+        assertEquals(true, gate.canOpen)
         assertSame(first, gate.retainedRequest)
     }
 
@@ -58,7 +57,7 @@ class ReaderSheetExitGateTest {
 
         assertEquals(ReaderSheetExitPhase.EXITING, gate.phase)
         // 子树保留：保留请求未清空，覆盖层仍按原请求组合；可见性已翻 false，播组件内离场动画。
-        assertTrue(gate.isComposed)
+        assertEquals(true, gate.isComposed)
         assertSame(first, gate.retainedRequest)
         assertFalse(gate.visible)
     }
@@ -73,7 +72,7 @@ class ReaderSheetExitGateTest {
         // 离场段重复 beginExit / 提前 finishExit 之外的迁移均被守卫空操作口径挡住。
         gate.beginExit(req("仁"))
         assertEquals(ReaderSheetExitPhase.EXITING, gate.phase)
-        assertTrue(gate.isComposed)
+        assertEquals(true, gate.isComposed)
     }
 
     @Test
@@ -88,7 +87,7 @@ class ReaderSheetExitGateTest {
         assertFalse(gate.isComposed)
         assertNull(gate.retainedRequest)
         assertFalse(gate.visible)
-        assertTrue(gate.canOpen)
+        assertEquals(true, gate.canOpen)
     }
 
     @Test
@@ -102,7 +101,7 @@ class ReaderSheetExitGateTest {
         gate.open(req("道"))
         gate.finishExit() // 在场段直接收尾：非离场段，空操作
         assertEquals(ReaderSheetExitPhase.OPEN, gate.phase)
-        assertTrue(gate.isComposed)
+        assertEquals(true, gate.isComposed)
     }
 
     @Test
@@ -116,8 +115,8 @@ class ReaderSheetExitGateTest {
         gate.open(second)
 
         assertEquals(ReaderSheetExitPhase.OPEN, gate.phase)
-        assertTrue(gate.visible)
-        assertTrue(gate.canOpen)
+        assertEquals(true, gate.visible)
+        assertEquals(true, gate.canOpen)
         assertSame(second, gate.retainedRequest)
     }
 }

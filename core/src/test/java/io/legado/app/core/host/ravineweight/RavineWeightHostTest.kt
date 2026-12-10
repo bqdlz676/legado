@@ -102,6 +102,19 @@ class RavineWeightHostTest {
         assertEquals(1, s.peakCount)
     }
 
+    // 中心 +Inf 高程不被当成局部高峰；Inf 点按缺测跳过，不得进峰体识别与归一基准。
+    @Test
+    fun infiniteCenter_notDetectedAsPeak() {
+        val g = grid(3, 3, listOf(
+            listOf(2.0, 2.0, 2.0),
+            listOf(2.0, Double.POSITIVE_INFINITY, 2.0),
+            listOf(2.0, 2.0, 2.0)
+        ))
+        val s = host.compute(g)
+        assertEquals(WeightError.NO_PEAK, s.error)
+        assertEquals(0, s.peakCount)
+    }
+
     @Test
     fun tieOrder_stableByIdAscending() {
         val g = grid(3, 5, listOf(
@@ -142,5 +155,32 @@ class RavineWeightHostTest {
     fun volumeShare_inUnitRange() {
         val s = host.compute(twoPeakGrid(), WeightScheme.BALANCED, 5)
         s.ranked.forEach { assertTrue(it.volumeShare in 0.0..1.001) }
+    }
+
+    @Test
+    fun `grid invariants and peak neighbors`() {
+        val g = twoPeakGrid()
+        assertTrue(g.isValidDims)
+        assertEquals(25, g.validCount)
+        assertEquals(0, g.nanCount)
+        assertEquals(25, g.cellCount)
+        assertEquals(5.0, g.at(1, 1), 1e-9)
+        assertTrue(g.at(9, 9).isNaN())
+        assertEquals(25, g.validSequence().size)
+
+        val s = host.compute(g, WeightScheme.BALANCED, 5)
+        assertTrue(s.bodies.all { it.hasNeighbors })
+    }
+
+    @Test
+    fun `stats conservation extrema`() {
+        val s = host.compute(twoPeakGrid(), WeightScheme.BALANCED, 5)
+        assertTrue(s.decompositionConserved)
+        assertTrue(s.volumeMax > 0.0)
+        assertTrue(s.slopeMax > 0.0)
+        assertEquals(s.ranked.last().totalScore, s.topKThreshold, 1e-9)
+        assertEquals(2, s.tieGroupCount)
+        assertTrue(s.averageTotal > 0.0)
+        assertEquals(WeightState.DONE, host.state)
     }
 }

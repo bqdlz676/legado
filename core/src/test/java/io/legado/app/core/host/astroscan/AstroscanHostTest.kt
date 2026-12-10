@@ -132,4 +132,48 @@ class AstroscanHostTest {
         val empty = AstroscanStats.Empty.snapshot()
         assertTrue(empty.values.all { it == 0 })
     }
+
+    @Test
+    fun `last mark and reason track stage`() {
+        val ready = hostWith(SkyPoint(ra = 1, dec = 1))
+        assertEquals(ScanMark.PLAIN, ready.lastMark)
+        assertEquals(null, ready.reason)
+
+        val degraded = hostWith(SkyPoint(ra = 400, dec = 0))
+        assertEquals(ScanMark.DEGRADED, degraded.lastMark)
+
+        val failed = hostWith(SkyPoint(ra = 1, dec = 1))
+        failed.dispatch(AstroscanEvent.DataMissing("星表断了"))
+        assertEquals(ScanMark.INVALID, failed.lastMark)
+        assertEquals("星表断了", failed.reason)
+    }
+
+    @Test
+    fun `event total accumulates and zero branches stay zero`() {
+        val h = hostWith(SkyPoint(ra = 1, dec = 1))
+        h.dispatch(AstroscanEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+        val snap = h.stats.snapshot()
+        assertEquals(0, snap["dedupedCount"])
+        assertEquals(0, snap["unknownCount"])
+        assertEquals(0, snap["rejectedCount"])
+    }
+
+    @Test
+    fun `located count tracks valid entries`() {
+        val h = hostWith(SkyPoint(ra = 1, dec = 1), SkyPoint(ra = 20, dec = -2))
+        assertEquals(ScanStage.Ready, h.stage)
+        assertEquals(2, h.state.locatedCount)
+        assertEquals(0, h.state.clampedCount)
+    }
+
+    @Test
+    fun `reset after missing data clears reason and plain mark`() {
+        val h = hostWith(SkyPoint(ra = 1, dec = 1))
+        h.dispatch(AstroscanEvent.DataMissing("星表断了"))
+        h.dispatch(AstroscanEvent.Reset)
+        assertEquals(ScanStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(ScanMark.PLAIN, h.lastMark)
+    }
 }

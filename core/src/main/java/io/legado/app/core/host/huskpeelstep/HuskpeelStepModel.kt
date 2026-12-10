@@ -98,7 +98,7 @@ sealed interface HuskpeelStepState {
     data class Failed(val errCode: Int, val errLabel: String) : HuskpeelStepState
 }
 
-/** 宿主动作：判定一批粮落在哪一阶，或复位累计。 */
+/** 宿主动作：判定一批粮落在哪一阶，或复位累计。预留，尚未接线：当前 Host 直接调 resolve()/reset()，未走本动作密封面。 */
 sealed interface HuskpeelStepHostAction {
     data class Resolve(val spec: HuskpeelStepSpec) : HuskpeelStepHostAction
     data object Reset : HuskpeelStepHostAction

@@ -45,8 +45,6 @@ class WanjoinHost {
     var stats: WanjoinStats = WanjoinStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: JoinEvent): JoinResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -84,7 +82,6 @@ class WanjoinHost {
                 staggered = false,
                 suggestedAngle = e.prevAngle,
             )
-            configured = true
             stage = JoinStage.Empty
             return state
         }
@@ -114,7 +111,6 @@ class WanjoinHost {
                 staggered = true,
                 suggestedAngle = suggestedAngle,
             )
-            configured = true
             stage = JoinStage.Degraded
             return state
         }
@@ -135,7 +131,6 @@ class WanjoinHost {
             staggered = false,
             suggestedAngle = suggestedAngle,
         )
-        configured = true
         stage = JoinStage.Ready
         return state
     }
@@ -154,7 +149,6 @@ class WanjoinHost {
             staggered = false,
             suggestedAngle = 0,
         )
-        configured = false
         stage = JoinStage.Empty
         reasonCode = 0
         lastMark = JoinMark.READY

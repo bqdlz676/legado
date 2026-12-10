@@ -122,7 +122,7 @@ class PrefetchWindowPlannerTest {
         // 红点：占用 ≥ 上限仍按多章规划，触及上限单章口径失守。
         val plan = planOf(request(occupied = 1000L, limit = 1000L))
         assertEquals(1, plan.ordered.size)
-        assertTrue(plan.suggestEarlyEviction)
+        assertEquals(true, plan.suggestEarlyEviction)
     }
 
     @Test
@@ -146,7 +146,7 @@ class PrefetchWindowPlannerTest {
     fun `用户上限为零预取清单为空`() {
         // 红点：上限 0 被当成非法，或仍放出预取章。
         val plan = planOf(request(maxPrefetch = 0))
-        assertTrue(plan.ordered.isEmpty())
+        assertEquals(0, plan.ordered.size)
         assertEquals(0, plan.budget.chapters)
     }
 
@@ -154,21 +154,21 @@ class PrefetchWindowPlannerTest {
     fun `用户上限负数不可受理`() {
         // 红点：负上限被静默夹成 0，非法配置流入正常规划。
         val verdict = PrefetchWindowPlanner.plan(request(maxPrefetch = -1))
-        assertTrue(verdict is PrefetchVerdict.Unacceptable)
+        assertEquals(true, verdict is PrefetchVerdict.Unacceptable)
     }
 
     @Test
     fun `缓存上限为零不可受理`() {
         // 红点：上限 0 仍参与水位比较，除零口径失守。
         val verdict = PrefetchWindowPlanner.plan(request(limit = 0L))
-        assertTrue(verdict is PrefetchVerdict.Unacceptable)
+        assertEquals(true, verdict is PrefetchVerdict.Unacceptable)
     }
 
     @Test
     fun `占用已超上限触发提前淘汰建议`() {
         // 红点：超占用时不建议先淘汰，预取会在高压上再叠新章。
         val plan = planOf(request(occupied = 1200L, limit = 1000L))
-        assertTrue(plan.suggestEarlyEviction)
+        assertEquals(true, plan.suggestEarlyEviction)
         assertEquals(0L, plan.budget.bytes)
     }
 
@@ -176,38 +176,38 @@ class PrefetchWindowPlannerTest {
     fun `内存档缺失数据不足`() {
         // 红点：档位 null 被猜成中档，缺失信号被静默补全。
         val verdict = PrefetchWindowPlanner.plan(request(tier = null))
-        assertTrue(verdict is PrefetchVerdict.InsufficientData)
+        assertEquals(true, verdict is PrefetchVerdict.InsufficientData)
     }
 
     @Test
     fun `当前章负数不可受理`() {
         val verdict = PrefetchWindowPlanner.plan(request(current = -1))
-        assertTrue(verdict is PrefetchVerdict.Unacceptable)
+        assertEquals(true, verdict is PrefetchVerdict.Unacceptable)
     }
 
     @Test
     fun `当前章超出总章数不可受理`() {
         val verdict = PrefetchWindowPlanner.plan(request(current = 10, total = 10))
-        assertTrue(verdict is PrefetchVerdict.Unacceptable)
+        assertEquals(true, verdict is PrefetchVerdict.Unacceptable)
     }
 
     @Test
     fun `章内偏移为负不可受理`() {
         val verdict = PrefetchWindowPlanner.plan(request(offset = -1))
-        assertTrue(verdict is PrefetchVerdict.Unacceptable)
+        assertEquals(true, verdict is PrefetchVerdict.Unacceptable)
     }
 
     @Test
     fun `速度为负不可受理`() {
         val verdict = PrefetchWindowPlanner.plan(request(speed = -1f))
-        assertTrue(verdict is PrefetchVerdict.Unacceptable)
+        assertEquals(true, verdict is PrefetchVerdict.Unacceptable)
     }
 
     @Test
     fun `总章数为一候选全越界`() {
         // 红点：单章书仍往邻居方向放出越界候选。
         val plan = planOf(request(current = 0, total = 1))
-        assertTrue(plan.ordered.isEmpty())
+        assertEquals(0, plan.ordered.size)
         assertTrue(plan.abandoned.all { it.reason == AbandonReason.OUT_OF_RANGE })
     }
 
@@ -217,8 +217,9 @@ class PrefetchWindowPlannerTest {
         val plan = planOf(request(bytes = mapOf(6 to 100L, 7 to 300L)))
         val missing = plan.ordered.first { it.chapterIndex == 4 }
         assertEquals(200L, missing.estimatedBytes)
-        assertTrue(plan.bytesEstimated)
-        assertTrue(plan.estimateNote!!.contains("均值"))
+        assertEquals(true, plan.bytesEstimated)
+        val estimateNote = requireNotNull(plan.estimateNote) { "估算留痕应在场" }
+        assertTrue(estimateNote.contains("均值"))
     }
 
     @Test
@@ -229,14 +230,15 @@ class PrefetchWindowPlannerTest {
             PrefetchWindowPlanner.FALLBACK_CHAPTER_BYTES,
             plan.ordered.first().estimatedBytes,
         )
-        assertTrue(plan.estimateNote!!.contains("兜底"))
+        val estimateNote = requireNotNull(plan.estimateNote) { "估算留痕应在场" }
+        assertTrue(estimateNote.contains("兜底"))
     }
 
     @Test
     fun `章字节为零不阻断规划`() {
         // 红点：单章 0 字节被当成非法项，规划整体落不可受理。
         val verdict = PrefetchWindowPlanner.plan(request(bytes = mapOf(6 to 0L)))
-        assertTrue(verdict is PrefetchVerdict.Planned)
+        assertEquals(true, verdict is PrefetchVerdict.Planned)
     }
 
     @Test
@@ -288,13 +290,13 @@ class PrefetchWindowPlannerTest {
     @Test
     fun `章字节为负不可受理`() {
         val verdict = PrefetchWindowPlanner.plan(request(bytes = mapOf(6 to -5L)))
-        assertTrue(verdict is PrefetchVerdict.Unacceptable)
+        assertEquals(true, verdict is PrefetchVerdict.Unacceptable)
     }
 
     @Test
     fun `NaN 速度不可受理`() {
         val verdict = PrefetchWindowPlanner.plan(request(speed = Float.NaN))
-        assertTrue(verdict is PrefetchVerdict.Unacceptable)
+        assertEquals(true, verdict is PrefetchVerdict.Unacceptable)
     }
 
     @Test
@@ -302,6 +304,6 @@ class PrefetchWindowPlannerTest {
         // 红点：宽松水位被误收窄，慢翻时邻居窗口不够用。
         val plan = planOf(request(occupied = 100L, limit = 1000L))
         assertEquals(2, plan.ordered.size)
-        assertFalse(plan.suggestEarlyEviction)
+        assertEquals(false, plan.suggestEarlyEviction)
     }
 }

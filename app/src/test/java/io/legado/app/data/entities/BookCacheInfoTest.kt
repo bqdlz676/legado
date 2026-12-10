@@ -8,6 +8,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 缓存投影的目录命名与 epub 判定契约守卫。
+ *
+ * 守的边界：缓存投影沿用既有目录命名（空名 / hex / 非法文件名字符 / 中文均一致）；旧本地与 WebDAV 书按扩展名大小写不敏感判 epub，
+ * 非旧类型书须带本地类型位才判 epub；清理查询走事务快照、按图片类型位区分，是否纳入图片书由图片保留数配置决定。
+ */
 class BookCacheInfoTest {
 
     @Test
@@ -96,7 +102,7 @@ class BookCacheInfoTest {
     }
 
     private fun source(relativePath: String): String {
-        val userDir = requireNotNull(System.getProperty("user.dir"))
+        val userDir = requireNotNull(System.getProperty("user.dir")) { "工作目录系统属性应存在" }
         val root = generateSequence(File(userDir)) { it.parentFile }
             .first { File(it, "app/src/main").isDirectory }
         return File(root, relativePath).readText().replace("\r\n", "\n")

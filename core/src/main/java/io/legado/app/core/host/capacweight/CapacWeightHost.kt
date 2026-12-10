@@ -129,8 +129,8 @@ class CapacWeightHost {
 
     /** 条目合法性：容水量非负有限，耗泥为正有限；耗泥为零无法算容水比。 */
     private fun isValidItem(item: VatWeightItem): Boolean {
-        return item.capacityMl.isFinite() &&
-            item.mudConsumedG.isFinite() &&
+        return isFinite(item.capacityMl) &&
+            isFinite(item.mudConsumedG) &&
             item.mudConsumedG > 0.0 &&
             item.capacityMl >= 0.0
     }
@@ -161,4 +161,7 @@ class CapacWeightHost {
         if (composite <= 0.0) return 0.5 to 0.5
         return weightedRatio / composite to weightedMud / composite
     }
+
+    /** 有限性判断：NaN 与正负无穷都视为不可用。 */
+    private fun isFinite(value: Double): Boolean = !value.isNaN() && !value.isInfinite()
 }

@@ -36,8 +36,8 @@ class SlipCordStepStats {
         var validSlips = 0L
         results.forEach { r ->
             if (r.isValid && r.tier != null) {
-                byTier[r.tier] = byTier[r.tier]!! + 1
-                slipsByTier[r.tier] = slipsByTier[r.tier]!! + r.slipCount
+                byTier[r.tier] = (byTier[r.tier] ?: 0) + 1
+                slipsByTier[r.tier] = (slipsByTier[r.tier] ?: 0L) + r.slipCount
                 validSlips += r.slipCount
             } else {
                 invalid++

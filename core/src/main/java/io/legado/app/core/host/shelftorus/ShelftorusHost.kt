@@ -130,19 +130,14 @@ class ShelftorusHost {
         rawSeg = segments
 
         recomputeRhythm()
+        // 错缝由分段数闸门判定；直径事件只回读快照标记，不重复累计错缝计数，避免同态双计。
         misaligned = segments > MISALIGN_GATE
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = ShelftorusMark.CLAMPED
-            }
-            misaligned -> {
-                degraded = true
-                stats = stats.copy(misalignedCount = stats.misalignedCount + 1)
-                lastMark = ShelftorusMark.MISALIGNED
-            }
-            else -> lastMark = ShelftorusMark.PLAIN
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = ShelftorusMark.CLAMPED
+        } else {
+            lastMark = ShelftorusMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

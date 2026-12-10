@@ -65,7 +65,6 @@ class PinaxHost {
         val newGutter = rawGutter.coerceIn(0, 12)
         val clamped = newRows != rawRows || newGutter != rawGutter
         // 守卫口径：rows / gutter 本次都被改写，才各自回读对应 flag；未改写字段保留旧值。
-        val rowsSet = true
         val gutterSet = true
         val rawCrowded = newRows >= crowdedAtRows
         val crowded = model.crowded || rawCrowded

@@ -140,4 +140,21 @@ class InkfadeHostTest {
         assertEquals(InkfadeStage.Failed, h.stage)
         assertEquals(2, h.stats.rejectedCount)
     }
+
+    @Test
+    fun `failed reason names radius field`() {
+        val h = InkfadeHost()
+        h.dispatch(InkfadeEvent.StartFade(initialRadius = 2_000_000, bornAtMs = 0L))
+        assertTrue(h.reason.contains("初始半径"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkfadeHost()
+        h.dispatch(InkfadeEvent.StartFade(initialRadius = 2_000_000, bornAtMs = 0L))
+        h.dispatch(InkfadeEvent.Reset)
+        assertEquals(InkfadeStage.Empty, h.stage)
+        assertEquals("", h.reason)
+        assertEquals(InkfadeMark.PLAIN, h.lastMark)
+    }
 }

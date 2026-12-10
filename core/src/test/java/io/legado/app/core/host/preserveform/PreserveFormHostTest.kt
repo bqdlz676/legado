@@ -216,4 +216,18 @@ class PreserveFormHostTest {
         assertEquals(0, snap["moistureInvalidCount"])
         assertEquals(0, snap["diameterInvalidCount"])
     }
+
+    @Test
+    fun `dry fruit clamps water lost to zero`() {
+        val h = host()
+        inspect(h, 100.0, 0.0, 30.0)
+        assertEquals(0.0, h.state.waterLost, 1e-9)
+    }
+
+    @Test
+    fun `below reference moisture keeps base sugar ratio`() {
+        val h = host()
+        inspect(h, 1000.0, 0.70, 60.0)
+        assertEquals(550.0, h.state.sugarNeeded, 1e-9)
+    }
 }

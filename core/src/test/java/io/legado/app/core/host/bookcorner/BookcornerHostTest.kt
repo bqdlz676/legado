@@ -137,4 +137,39 @@ class BookcornerHostTest {
         val emptySnap = BookcornerStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `clean ready run success counters`() {
+        val h = BookcornerHost()
+        h.dispatch(BookcornerEvent.SetAngle(30f))
+        h.dispatch(BookcornerEvent.SetAngle(50f))
+        val snap = h.stats.snapshot()
+        assertEquals(2, snap["eventTotal"])
+        assertEquals(2, snap["successCount"])
+        assertEquals(0, snap["rejectedCount"])
+        assertEquals(0, snap["forcedCount"])
+        assertEquals(0, snap["clearedCount"])
+        assertEquals(BookcornerStage.Ready, h.stage)
+    }
+
+    @Test
+    fun `reset reopens empty and rejects marked`() {
+        val h = BookcornerHost()
+        h.dispatch(BookcornerEvent.SetAngle(30f))
+        h.dispatch(BookcornerEvent.Reset)
+        assertEquals(BookcornerStage.Empty, h.stage)
+        h.dispatch(BookcornerEvent.SetMarked(true))
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(BookcornerMark.REJECTED, h.lastMark)
+        assertFalse(h.state.foldable)
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `non finite angle fails`() {
+        val h = BookcornerHost()
+        h.dispatch(BookcornerEvent.SetAngle(Float.NaN))
+        assertEquals(BookcornerStage.Failed, h.stage)
+        assertEquals(BookcornerMark.INVALID, h.lastMark)
+    }
 }

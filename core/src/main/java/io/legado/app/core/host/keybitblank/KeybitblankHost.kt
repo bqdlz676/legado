@@ -45,7 +45,11 @@ class KeybitblankHost {
     var stats: KeybitblankStats = KeybitblankStats.Empty
         private set
 
-    /** 事件入口。 */
+    /**
+     * 事件入口。
+     * 为什么归注分派收口在本方法：六类兜底判定与宿主态只随本入口推进，外部不就地改形制字段，
+     * 保证同一输入重复归注结论一致，复位只清结论而累计台账不清零。
+     */
     fun dispatch(event: BlankEvent): BlankResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

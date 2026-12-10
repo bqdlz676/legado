@@ -208,4 +208,27 @@ class AtriumHostTest {
         assertEquals(0.75, host.score(), 1e-6)
         assertEquals(7500, host.snapshot()["scorePermille"])
     }
+
+    // Add 只改跨数保留 airy；Breathe 只改净跨，grand latch 保持不回落。
+    @Test
+    fun `add keeps airy and breathe keeps grand latch`() {
+        val host = AtriumHost()
+        host.dispatch(AtriumEvent.Frame(6, 6))
+        host.dispatch(AtriumEvent.Add(10))
+        assertTrue(host.state().airy)
+        assertTrue(host.state().grand)
+        host.dispatch(AtriumEvent.Breathe(-5))
+        assertFalse(host.state().airy)
+        assertTrue(host.state().grand)
+        assertEquals(1, host.state().voidSpan)
+    }
+
+    // 部分值分值复核：4/2 的 score 0.25，permille 2500。
+    @Test
+    fun `score partial permille concrete`() {
+        val host = AtriumHost()
+        host.dispatch(AtriumEvent.Frame(4, 2))
+        assertEquals(0.25, host.score(), 1e-6)
+        assertEquals(2500, host.snapshot()["scorePermille"])
+    }
 }

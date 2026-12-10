@@ -106,6 +106,34 @@ class HeatDayHostTest {
         assertEquals(HeatDayState.Failed, m.state)
     }
 
+    // 手算：时间戳非法判定为 `nowMs < 0`，等于 0 不越界；单条合法序列落 Ready。
+    @Test
+    fun `nowMs 恰好为零边界仍记 Ready`() {
+        val m = host.analyze(listOf(HeatDayEntry(1, 50)), 0L)
+        assertEquals(HeatDayState.Ready, m.state)
+    }
+
+    // 手算：日序非法判定为 `dayIndex < 0`，序号 0 不越界；
+    // 单条 0 序号合法，无缺口落 Ready。
+    @Test
+    fun `日序号恰好为零边界仍记 Ready`() {
+        val m = host.analyze(listOf(HeatDayEntry(0, 50)), 1000L)
+        assertEquals(HeatDayState.Ready, m.state)
+    }
+
+    // 手算：阅读日口径 `words > 0`，等于 0 记零日、等于 1 记阅读日；
+    // 两条日序 1→2 连续，落 Ready，readingDayCount=1、zeroDayCount=1。
+    @Test
+    fun `字数一与零分别归阅读日与零日`() {
+        val m = host.analyze(
+            listOf(HeatDayEntry(1, 1), HeatDayEntry(2, 0)),
+            1000L
+        )
+        assertEquals(HeatDayState.Ready, m.state)
+        assertEquals(1, m.readingDayCount)
+        assertEquals(1, m.zeroDayCount)
+    }
+
     @Test
     fun `严格连续日序记 Ready 计数齐全`() {
         val entries = listOf(
@@ -130,7 +158,8 @@ class HeatDayHostTest {
         val entries = listOf(HeatDayEntry(1, 100), HeatDayEntry(4, 200))
         val m = host.analyze(entries, 1000L)
         assertEquals(HeatDayState.Degraded, m.state)
-        assertEquals(1, m.longestStreak)
+        // 两条 words 均 >0，连续阅读段最长=2（Host.kt:10-18 字数>0 即计）→ 2
+        assertEquals(2, m.longestStreak)
     }
 
     @Test
@@ -163,7 +192,8 @@ class HeatDayHostTest {
         assertEquals(133, s.avgWords)
         assertEquals(200, s.avgReadingWords)
         assertEquals(2, s.runCount)
-        assertEquals(2, s.longestRun)
+        // words=[300,0,100]：0 字打断，两段各 1，最长连续=1（Host.kt:10-18）
+        assertEquals(1, s.longestRun)
         assertEquals(1, s.currentRun)
     }
 
@@ -181,5 +211,29 @@ class HeatDayHostTest {
         assertEquals(0, s.entryCount)
         assertEquals(0, s.totalWords)
         assertEquals(0, s.runCount)
+    }
+
+    // 对账 · 缺口序列只降级不丢弃，阅读日、总字数与最热日仍归集。
+    @Test
+    fun `degraded gap keeps reading totals and hottest`() {
+        val entries = listOf(HeatDayEntry(1, 100), HeatDayEntry(3, 200))
+        val m = host.analyze(entries, 1000L)
+        assertEquals(HeatDayState.Degraded, m.state)
+        assertEquals(2, m.readingDayCount)
+        assertEquals(0, m.zeroDayCount)
+        assertEquals(300, m.totalWords)
+        assertEquals(3, m.hottestDayIndex)
+        assertEquals(200, m.hottestWords)
+    }
+
+    // 对账 · 两条断开的阅读日各成一段，段数 2、最长与当前段均 1。
+    @Test
+    fun `gap entries split into two runs`() {
+        val entries = listOf(HeatDayEntry(1, 100), HeatDayEntry(3, 200))
+        val s = stats.summarize(host.analyze(entries, 1000L))
+        // 两段 words 均 >0，runsOf 归为一段（Stats.kt:22-34）→ runCount=1；最长/当前连续=2
+        assertEquals(1, s.runCount)
+        assertEquals(2, s.longestRun)
+        assertEquals(2, s.currentRun)
     }
 }

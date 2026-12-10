@@ -96,6 +96,12 @@ class InkslabHost {
     /** 上一条原始圈数；用于判据⑤幂等比对。 */
     private var lastRawTurns: Int? = null
 
+    /** 当前需续水标记（快照回读）。 */
+    private var needWater: Boolean = false
+
+    /** 上一帧需续水状态：用于 false→true 边沿触发，避免同一记录被两个 setter 重复计次。 */
+    private var wasNeedWater: Boolean = false
+
     /** 降级置位：发生过 clamped / needWater 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -126,17 +132,14 @@ class InkslabHost {
         lastRawWater = ml
         lastRawTurns = turns
 
+        refreshNeedWater()
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkslabMark.CLAMPED
             }
-            needsWater() -> {
-                degraded = true
-                stats = stats.copy(needWaterCount = stats.needWaterCount + 1)
-                lastMark = InkslabMark.NEED_WATER
-            }
+            needWater -> lastMark = InkslabMark.NEED_WATER
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
                 lastMark = InkslabMark.IDEMPOTENT
@@ -164,17 +167,14 @@ class InkslabHost {
         lastRawWater = water
         lastRawTurns = n
 
+        refreshNeedWater()
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkslabMark.CLAMPED
             }
-            needsWater() -> {
-                degraded = true
-                stats = stats.copy(needWaterCount = stats.needWaterCount + 1)
-                lastMark = InkslabMark.NEED_WATER
-            }
+            needWater -> lastMark = InkslabMark.NEED_WATER
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
                 lastMark = InkslabMark.IDEMPOTENT
@@ -190,6 +190,8 @@ class InkslabHost {
         waterSet = false
         water = 0f
         turns = 0
+        needWater = false
+        wasNeedWater = false
         lastRawWater = null
         lastRawTurns = null
         degraded = false
@@ -227,7 +229,7 @@ class InkslabHost {
         state = SlabState(
             spec = SlabSpec(waterMl = water, grindTurns = turns),
             density = density,
-            needWater = needsWater(),
+            needWater = needWater,
         )
         return state
     }
@@ -242,4 +244,15 @@ class InkslabHost {
 
     /** 水 < 2 且圈数 > 100 判需续水（判据④）。 */
     private fun needsWater(): Boolean = water < DRY_WATER && turns > DRY_TURNS
+
+    /** 合取从属标记：只在 false→true 边沿累计，两个 setter 共用本段判定，同一条记录不双计。 */
+    private fun refreshNeedWater() {
+        val next = needsWater()
+        if (next && !wasNeedWater) {
+            degraded = true
+            stats = stats.copy(needWaterCount = stats.needWaterCount + 1)
+        }
+        wasNeedWater = next
+        needWater = next
+    }
 }

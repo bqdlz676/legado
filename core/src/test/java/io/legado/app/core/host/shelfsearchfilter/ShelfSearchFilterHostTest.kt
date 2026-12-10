@@ -144,4 +144,26 @@ class ShelfSearchFilterHostTest {
         host.dispatch(FilterEvent.SetKeyword("任意"))
         assertEquals(0, host.state.matched)
     }
+
+    // 主路径：进度 1 归 READING 下限等号，不计入 UNREAD。
+    @Test
+    fun `progress one belongs to reading not unread`() {
+        val host = ShelfSearchFilterHost()
+        host.dispatch(FilterEvent.DataReady(listOf(row("7", "一卷书", "作者丙", 1))))
+        host.dispatch(FilterEvent.SetKind(FilterKind.READING))
+        assertEquals(1, host.state.matched)
+        host.dispatch(FilterEvent.SetKind(FilterKind.UNREAD))
+        assertEquals(0, host.state.matched)
+    }
+
+    // 边界：进度 99 归 READING 上限等号，不计入 FINISHED。
+    @Test
+    fun `progress ninety nine belongs to reading not finished`() {
+        val host = ShelfSearchFilterHost()
+        host.dispatch(FilterEvent.DataReady(listOf(row("8", "九十九章", "作者丙", 99))))
+        host.dispatch(FilterEvent.SetKind(FilterKind.READING))
+        assertEquals(1, host.state.matched)
+        host.dispatch(FilterEvent.SetKind(FilterKind.FINISHED))
+        assertEquals(0, host.state.matched)
+    }
 }

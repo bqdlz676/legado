@@ -41,8 +41,6 @@ class BatblankHost {
     var stats: BatblankStats = BatblankStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: BlankEvent): BlankResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -78,7 +76,6 @@ class BatblankHost {
                 foldCount = e.foldCount,
                 pitch = e.pitch,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -99,7 +96,6 @@ class BatblankHost {
                 foldCount = 0,
                 pitch = e.pitch,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -120,7 +116,6 @@ class BatblankHost {
                 foldCount = e.foldCount,
                 pitch = 0,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -133,7 +128,6 @@ class BatblankHost {
             foldCount = e.foldCount,
             pitch = e.pitch,
         )
-        configured = true
         reasonCode = 0
         lastMark = BlankMark.READY
         lastHint = ""
@@ -151,7 +145,6 @@ class BatblankHost {
             foldCount = 0,
             pitch = 0,
         )
-        configured = false
         stage = BlankStage.Empty
         reasonCode = 0
         lastMark = BlankMark.READY

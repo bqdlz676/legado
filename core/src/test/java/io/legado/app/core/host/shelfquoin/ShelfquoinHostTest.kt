@@ -148,6 +148,7 @@ class ShelfquoinHostTest {
     @Test
     fun `infinite interlock enters failed`() {
         val h = ShelfquoinHost()
+        h.dispatch(ShelfquoinEvent.SetCount(12))
         h.dispatch(ShelfquoinEvent.SetInterlock(Float.POSITIVE_INFINITY))
         assertEquals(ShelfquoinStage.Failed, h.stage)
         assertTrue(h.reason != null)
@@ -193,5 +194,25 @@ class ShelfquoinHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = ShelfquoinStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：隅石数等于下限 1 不钳制，回读石数，标记 PLAIN，不计 clamped。
+    @Test
+    fun `count equal lower bound clamps neither`() {
+        val h = ShelfquoinHost()
+        h.dispatch(ShelfquoinEvent.SetCount(1))
+        assertEquals(1, h.state.spec.quoinCount)
+        assertEquals(ShelfquoinMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：咬合度等于上限 1 不钳制，回读咬合度，不计 clamped。
+    @Test
+    fun `interlock equal upper bound clamps neither`() {
+        val h = ShelfquoinHost()
+        h.dispatch(ShelfquoinEvent.SetCount(24))
+        h.dispatch(ShelfquoinEvent.SetInterlock(1f))
+        assertEquals(1f, h.state.spec.interlockRatio, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
     }
 }

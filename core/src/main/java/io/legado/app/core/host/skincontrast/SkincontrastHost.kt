@@ -8,6 +8,8 @@ import io.legado.app.core.host.skincontrast.ContrastStage
 import io.legado.app.core.host.skincontrast.ContrastState
 import io.legado.app.core.host.skincontrast.SkincontrastStats
 import io.legado.app.core.host.skincontrast.Suggestion
+import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.pow
 
 /**
@@ -79,9 +81,9 @@ class SkincontrastHost {
         if (stage == ContrastStage.Failed) {
             return reject("已处于 Failed 态，事件拒入")
         }
-        if (threshold.isNaN()) {
+        if (!threshold.isFinite()) {
             stage = ContrastStage.Failed
-            reason = "对比门槛为 NaN，无法参与评估"
+            reason = "对比门槛为非有限（NaN 或 ±∞），无法参与评估"
             lastMark = ContrastMark.REJECTED
             stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
             return publish()
@@ -96,8 +98,8 @@ class SkincontrastHost {
 
         val fgLuminance = luminance(fg)
         val bgLuminance = luminance(bg)
-        val light = maxOf(fgLuminance, bgLuminance)
-        val dark = minOf(fgLuminance, bgLuminance)
+        val light = max(fgLuminance, bgLuminance)
+        val dark = min(fgLuminance, bgLuminance)
         val ratio = ((light + 0.05f) / (dark + 0.05f)).coerceIn(RATIO_MIN, RATIO_MAX)
         val passes = ratio >= safeThreshold
         val suggestion = when {

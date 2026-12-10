@@ -48,6 +48,18 @@ class Inkcochineal2HostTest {
     }
 
     @Test
+    fun `re-issuing scales after orangey does not double count`() {
+        val h = host()
+        h.dispatch(Inkcochineal2Event.SetScales(10))
+        h.dispatch(Inkcochineal2Event.SetTin(0.8f))
+        assertEquals(1, h.stats.orangeyCount)
+        // 同态再发份数：偏橙仍成立，份数事件只回读，计数不再增加。
+        h.dispatch(Inkcochineal2Event.SetScales(12))
+        assertTrue(h.state.orangey)
+        assertEquals(1, h.stats.orangeyCount)
+    }
+
+    @Test
     fun `exact gate zero sixty five is not orangey`() {
         val h = host()
         h.dispatch(Inkcochineal2Event.SetScales(10))
@@ -161,5 +173,24 @@ class Inkcochineal2HostTest {
         assertEquals(2, h.stats.successCount)
         assertTrue(h.stats.snapshot().containsKey("eventTotal"))
         assertTrue(h.stats.snapshot().containsKey("orangeyCount"))
+    }
+
+    @Test
+    fun `failed reason names tin field`() {
+        val h = host()
+        h.dispatch(Inkcochineal2Event.SetScales(10))
+        h.dispatch(Inkcochineal2Event.SetTin(Float.NaN))
+        assertTrue(h.reason!!.contains("锡媒"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = host()
+        h.dispatch(Inkcochineal2Event.SetScales(10))
+        h.dispatch(Inkcochineal2Event.SetTin(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkcochineal2Event.Reset)
+        assertEquals(Inkcochineal2Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(Inkcochineal2Mark.PLAIN, h.lastMark)
     }
 }

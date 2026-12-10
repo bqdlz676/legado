@@ -92,6 +92,18 @@ class ShelfspanHostTest {
     }
 
     @Test
+    fun `re-issuing load after prop does not double count`() {
+        val h = ShelfspanHost()
+        h.dispatch(ShelfspanEvent.SetSpan(1200f))
+        h.dispatch(ShelfspanEvent.SetLoad(60f))
+        assertEquals(1, h.stats.propCount)
+        // 同态再发载重：中撑仍成立，边沿不翻转，计数不再增加。
+        h.dispatch(ShelfspanEvent.SetLoad(50f))
+        assertTrue(h.state.needProp)
+        assertEquals(1, h.stats.propCount)
+    }
+
+    @Test
     fun `deflection exactly point six does not need prop but above does`() {
         val h = ShelfspanHost()
         h.dispatch(ShelfspanEvent.SetSpan(900f))
@@ -131,7 +143,8 @@ class ShelfspanHostTest {
         assertEquals(ShelfspanStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(ShelfspanEvent.SetLoad(20f))
-        assertEquals(1, h.stats.rejectedCount)
+        // fail 分支本身已 rejected+1，后续 reject 再 +1，共 2。
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(ShelfspanMark.REJECTED, h.lastMark)
     }
 
@@ -157,5 +170,13 @@ class ShelfspanHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = ShelfspanStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `nan span enters failed`() {
+        val h = ShelfspanHost()
+        h.dispatch(ShelfspanEvent.SetSpan(Float.NaN))
+        assertEquals(ShelfspanStage.Failed, h.stage)
+        assertTrue(h.reason != null)
     }
 }

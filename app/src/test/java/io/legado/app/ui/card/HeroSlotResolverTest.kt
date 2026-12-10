@@ -2,7 +2,6 @@ package io.legado.app.ui.card
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -28,9 +27,9 @@ class HeroSlotResolverTest {
         assertEquals(HeroSlotState.PENDING, nullSlot.state)
         assertEquals(HeroSlotState.PENDING, emptySlot.state)
         assertEquals(HeroSlotState.PENDING, blankSlot.state)
-        assertTrue(nullSlot.lines.isEmpty())
-        assertTrue(emptySlot.lines.isEmpty())
-        assertTrue(blankSlot.lines.isEmpty())
+        assertEquals(emptyList<String>(), nullSlot.lines)
+        assertEquals(emptyList<String>(), emptySlot.lines)
+        assertEquals(emptyList<String>(), blankSlot.lines)
     }
 
     @Test
@@ -42,7 +41,7 @@ class HeroSlotResolverTest {
         assertEquals(HeroSlotState.PENDING, nullLicense.state)
         assertEquals(HeroSlotState.PENDING, blankName.state)
         assertEquals(HeroSlotState.PENDING, emptyFields.state)
-        assertTrue(nullLicense.sourceName.isEmpty())
+        assertEquals("", nullLicense.sourceName)
         assertFalse(nullLicense.cacheableOffline)
     }
 
@@ -60,9 +59,9 @@ class HeroSlotResolverTest {
         assertEquals(HeroSlotState.PENDING, works.state)
         assertEquals(HeroSlotState.PENDING, concepts.state)
         assertEquals(HeroSlotState.PENDING, tracks.state)
-        assertTrue(works.lines.isEmpty())
-        assertTrue(concepts.lines.isEmpty())
-        assertTrue(tracks.lines.isEmpty())
+        assertEquals(emptyList<String>(), works.lines)
+        assertEquals(emptyList<String>(), concepts.lines)
+        assertEquals(emptyList<String>(), tracks.lines)
     }
 
     @Test
@@ -88,7 +87,7 @@ class HeroSlotResolverTest {
         assertEquals("synthetic-source", slot.sourceName)
         assertEquals("CC0-synthetic", slot.licenseType)
         assertEquals("https://example.invalid/license", slot.licenseUrl)
-        assertTrue(slot.cacheableOffline)
+        assertEquals(true, slot.cacheableOffline)
     }
 
     @Test

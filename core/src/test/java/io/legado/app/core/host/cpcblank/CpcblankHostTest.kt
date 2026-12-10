@@ -145,6 +145,15 @@ class CpcblankHostTest {
     }
 
     @Test
+    fun `one below sparse limit still degrades`() {
+        // 手算：SPARSE_LIMIT=10，9<10 判过疏；年份 1921..2021 非单年，段序号 0/17 合法，落 Degraded。
+        val h = inspect(9, 1921, 2021, 0, 17)
+        assertEquals(BlankStage.Degraded::class, h.stage::class)
+        assertEquals(BlankMark.SPARSE, h.lastMark)
+        assertEquals(CpcblankHost.MSG_SPARSE, h.resolution.messageKey)
+    }
+
+    @Test
     fun `zero events beats single year rule in priority`() {
         val h = inspect(0, 1935, 1935, 0, 17)
         assertEquals(BlankMark.EMPTY_EVENTS, h.lastMark)

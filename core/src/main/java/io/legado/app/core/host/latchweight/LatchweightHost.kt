@@ -51,7 +51,11 @@ class LatchweightHost {
     var stats: LatchweightStats = LatchweightStats.Empty
         private set
 
-    /** 事件入口。 */
+    /**
+     * 事件入口。
+     * 为什么校验、归一与排序收口在本入口：topK 合法性、负片负力矩拦截、批内归一与同分次序只随本入口推进，
+     * 外部不就地改打分口径，保证同一批次重复派发结论一致，复位只清结论而累计台账不清零。
+     */
     fun dispatch(event: WeightEvent): WeightResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

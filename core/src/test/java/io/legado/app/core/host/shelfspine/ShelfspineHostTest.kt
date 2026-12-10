@@ -128,7 +128,8 @@ class ShelfspineHostTest {
         assertEquals(ShelfspineStage.Failed, h.stage)
         assertTrue(h.reason != null)
         h.dispatch(ShelfspineEvent.SetTilt(10f))
-        assertEquals(1, h.stats.rejectedCount)
+        // fail 分支本身已 rejected+1，后续 reject 再 +1，共 2。
+        assertEquals(2, h.stats.rejectedCount)
         assertEquals(ShelfspineMark.REJECTED, h.lastMark)
     }
 
@@ -154,5 +155,28 @@ class ShelfspineHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = ShelfspineStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `infinite gap in either direction enters failed`() {
+        val pos = ShelfspineHost()
+        pos.dispatch(ShelfspineEvent.SetGap(Float.POSITIVE_INFINITY))
+        assertEquals(ShelfspineStage.Failed, pos.stage)
+        assertTrue(pos.reason != null)
+        val neg = ShelfspineHost()
+        neg.dispatch(ShelfspineEvent.SetGap(Float.NEGATIVE_INFINITY))
+        assertEquals(ShelfspineStage.Failed, neg.stage)
+        assertTrue(neg.reason != null)
+    }
+
+    @Test
+    fun `remaining hard to find on tilt event does not increment count again`() {
+        val h = ShelfspineHost()
+        h.dispatch(ShelfspineEvent.SetGap(40f))
+        h.dispatch(ShelfspineEvent.SetTilt(30f))
+        assertEquals(1, h.stats.hardToFindCount)
+        h.dispatch(ShelfspineEvent.SetTilt(28f))
+        assertEquals(1, h.stats.hardToFindCount)
+        assertTrue(h.state.hardToFind)
     }
 }

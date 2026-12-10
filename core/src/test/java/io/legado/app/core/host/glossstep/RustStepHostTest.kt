@@ -123,4 +123,37 @@ class RustStepHostTest {
     fun emptyBatch_returnsEmptyList() {
         assertTrue(host.classifyAll(emptyList()).isEmpty())
     }
+
+    @Test
+    fun `比较反查区间与严重度回查`() {
+        val eroded = host.classify(0.90)
+        val fresh = host.classify(0.07)
+        assertEquals(1, host.compare(eroded, fresh))
+        val nan = host.classify(Double.NaN)
+        assertEquals(0, host.compare(nan, fresh))
+        assertEquals(StepLevel.ERODED, host.levelOfLabel("蚀"))
+        assertEquals(StepLevel.UNKNOWN, host.levelOfLabel("无此阶"))
+        assertEquals(0.8, host.severityOf(StepLevel.HEAVY), 1e-9)
+        assertTrue(host.withinBound(0.20, StepLevel.MILD))
+        assertTrue(host.withinBound(0.15, StepLevel.MILD))
+        assertTrue(!host.withinBound(0.05, StepLevel.MILD))
+    }
+
+    @Test
+    fun `批次汇总分布均值中位数与轻重率回查`() {
+        val models = host.classifyAll(listOf(0.07, 0.20, 0.50, 0.70, 0.90, Double.NaN))
+        val stats = RustStepStatsAggregator().summarize(models)
+        assertEquals(6, stats.total)
+        assertEquals(5, stats.validCount)
+        assertEquals(1, stats.invalidCount)
+        assertEquals(2.0, stats.avgLevelIndex, 1e-9)
+        assertEquals(0.6, stats.avgSeverity, 1e-9)
+        assertEquals(0.50, stats.medianDegree, 1e-9)
+        assertEquals(2, stats.freshCount)
+        assertEquals(2, stats.severeCount)
+        assertEquals("居中", stats.biasNote)
+        assertEquals("蚀", stats.dominantLabel)
+        assertEquals(0.4, RustStepStatsAggregator().severeRatio(stats), 1e-9)
+        assertEquals(0.4, RustStepStatsAggregator().healthyRatio(stats), 1e-9)
+    }
 }

@@ -13,7 +13,7 @@ class PerchringweightHost {
 
     /** 单件是否可参评：体积与耗条都不能是 NaN 或负值。 */
     internal fun isValid(item: PerchringweightItem): Boolean {
-        if (item.volume.isNaN() || item.barLength.isNaN()) return false
+        if (!item.volume.isFinite() || !item.barLength.isFinite()) return false
         if (item.volume < 0.0 || item.barLength < 0.0) return false
         if (item.barTotal < 0) return false
         return true

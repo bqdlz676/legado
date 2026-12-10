@@ -90,6 +90,17 @@ class ShelfArmatura2HostTest {
     }
 
     @Test
+    fun `corbels event keeps cracked mark without double count`() {
+        val h = ShelfArmatura2Host()
+        h.dispatch(Shelfarmatura2Event.SetCorbels(5))
+        h.dispatch(Shelfarmatura2Event.SetCapital(120))
+        assertTrue(h.state.cracked)
+        h.dispatch(Shelfarmatura2Event.SetCorbels(7))
+        assertTrue(h.state.cracked)
+        assertEquals(1, h.stats.crackedCount)
+    }
+
+    @Test
     fun `capital one thirty stays not cracked`() {
         val h = ShelfArmatura2Host()
         h.dispatch(Shelfarmatura2Event.SetCorbels(5))

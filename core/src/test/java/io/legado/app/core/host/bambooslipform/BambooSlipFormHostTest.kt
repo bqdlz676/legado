@@ -164,4 +164,84 @@ class BambooSlipFormHostTest {
         assertEquals(2, grouped[SlipFormCode.LENGTH_NON_POSITIVE])
         assertEquals(1, grouped[SlipFormCode.WIDTH_NON_POSITIVE])
     }
+
+    /** 批量入口：保持顺序，坏简随结果带码不中断整批。 */
+    @Test
+    fun evaluateBatchKeepsOrder() {
+        val ok = SlipFormInput(23.0, 1.2, 0.4)
+        val bad = SlipFormInput(0.0, 1.2, 0.4)
+        val results = host.evaluateBatch(listOf(ok, bad))
+        assertEquals(2, results.size)
+        assertTrue(results[0].isValid)
+        assertFalse(results[1].isValid)
+    }
+
+    /** 几何中间量：边距、可书面、行 pitch 一次算出供复核。 */
+    @Test
+    fun geometryExposesMarginsAndPitch() {
+        val g = host.geometry(SlipFormInput(23.0, 1.2, 0.4))
+        assertEquals(0.06, g.sideMarginCm, 1e-9)
+        assertEquals(1.08, g.usableWidthCm, 1e-9)
+        assertEquals(22.88, g.usableLengthCm, 1e-9)
+        assertEquals(0.52, g.rowPitchCm, 1e-9)
+    }
+
+    /** 可书宽长剥边距，行 pitch 字径乘行距系数。 */
+    @Test
+    fun usableWidthLengthAndPitchConcrete() {
+        assertEquals(1.08, host.usableWidth(1.2, 0.4), 1e-9)
+        assertEquals(22.88, host.usableLength(23.0, 0.4), 1e-9)
+        assertEquals(0.52, host.rowPitch(0.4), 1e-9)
+    }
+
+    /** 面积长乘宽，非正归零；载字密度总字数除以面积。 */
+    @Test
+    fun areaOfAndDensityConcrete() {
+        val input = SlipFormInput(23.0, 1.2, 0.4)
+        assertEquals(27.6, host.areaOf(input), 1e-9)
+        val r = host.evaluate(input)
+        assertEquals(88.0 / 27.6, host.densityOf(r, input), 1e-9)
+        assertEquals(0.0, host.areaOf(SlipFormInput(0.0, 1.2, 0.4)), 1e-9)
+        val bad = host.evaluate(SlipFormInput(0.0, 1.2, 0.4))
+        assertEquals(0.0, host.densityOf(bad, input), 1e-9)
+    }
+
+    /** 描述成形给行字，越界带错误标签。 */
+    @Test
+    fun describeValidAndInvalid() {
+        val ok = host.evaluate(SlipFormInput(23.0, 1.2, 0.4))
+        assertTrue(host.describe(ok).contains("行"))
+        val bad = host.evaluate(SlipFormInput(0.0, 1.2, 0.4))
+        assertTrue(host.describe(bad).contains("简长非正"))
+    }
+
+    /** 混批汇总：行数、每行字数、极值与均值只在成形简上取。 */
+    @Test
+    fun summarizeMixedBatchAveragesAndExtremes() {
+        val ok = host.evaluate(SlipFormInput(23.0, 1.2, 0.4))
+        val bad = host.evaluate(SlipFormInput(0.0, 1.2, 0.4))
+        val s = stats.summarize(listOf(ok, bad))
+        assertEquals(88, s.maxCapacity)
+        assertEquals(88, s.minCapacity)
+        assertEquals(88.0, s.averagePerSlip, 1e-9)
+        assertEquals(44, s.totalRows)
+        assertEquals(44.0, s.averageRows, 1e-9)
+        assertEquals(2.0, s.averageCharsPerRow, 1e-9)
+    }
+
+    /** 分档：88 字落长简；中位数、极差、成形清单与总行数。 */
+    @Test
+    fun tiersMedianRangeAndValidRows() {
+        val ok = host.evaluate(SlipFormInput(23.0, 1.2, 0.4))
+        val bad = host.evaluate(SlipFormInput(0.0, 1.2, 0.4))
+        val results = listOf(ok, bad)
+        val tiers = stats.capacityTiers(results)
+        assertEquals(1, tiers["长简(60-119)"])
+        assertEquals(88.0, stats.medianCapacity(results), 1e-9)
+        assertEquals(0.0, stats.medianCapacity(emptyList()), 1e-9)
+        assertEquals(0, stats.capacityRange(results))
+        assertEquals(listOf(88), stats.validCapacities(results))
+        assertEquals(44, stats.totalValidRows(results))
+        assertEquals(SlipFormCode.LENGTH_NON_POSITIVE, stats.dominantError(results))
+    }
 }

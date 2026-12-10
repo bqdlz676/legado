@@ -129,4 +129,57 @@ class CardchainStepHostTest {
         assertEquals(1, summary.validCount)
         assertEquals(1, summary.errorCount)
     }
+
+    @Test
+    fun `oversize component rejected by code three ways`() {
+        assertEquals(STEP_ERR_OVERSIZE, host.classify(CardchainStepInput(101.0, 0, 0)).errorCode)
+        assertEquals(STEP_ERR_OVERSIZE, host.classify(CardchainStepInput(0.0, 51, 0)).errorCode)
+        assertEquals(STEP_ERR_OVERSIZE, host.classify(CardchainStepInput(0.0, 0, 101)).errorCode)
+    }
+
+    @Test
+    fun `validate code mirrors classify verdict`() {
+        assertEquals(STEP_OK, host.validateCode(CardchainStepInput(5.0, 1, 1)))
+        assertEquals(STEP_ERR_INPUT, host.validateCode(CardchainStepInput(5.0, -1, 1)))
+    }
+
+    @Test
+    fun `classify all preserves order and isolates invalid`() {
+        val good = CardchainStepInput(2.0, 0, 0)
+        val bad = CardchainStepInput(-1.0, 0, 0)
+        val out = host.classifyAll(listOf(good, bad))
+        assertEquals(2, out.size)
+        assertEquals(STEP_OK, out[0].errorCode)
+        assertEquals(STEP_ERR_INPUT, out[1].errorCode)
+    }
+
+    @Test
+    fun `highest complexity clamps n to valid size`() {
+        val high = host.classify(CardchainStepInput(20.0, 0, 0))
+        val low = host.classify(CardchainStepInput(2.0, 0, 0))
+        assertEquals(1, stats.highestComplexity(listOf(high, low), 1).size)
+        assertEquals(2, stats.highestComplexity(listOf(high, low), 99).size)
+    }
+
+    @Test
+    fun `stage table groups by valid stage code`() {
+        val r = host.classify(CardchainStepInput(2.0, 0, 0))
+        assertEquals(1, stats.stageTable(listOf(r))[CardchainStage.PLAIN.code])
+    }
+
+    @Test
+    fun `multi stage next label dash`() {
+        val multi = host.classify(CardchainStepInput(30.0, 1, 1))
+        assertEquals("—", multi.nextStageLabel)
+    }
+
+    @Test
+    fun `summary min max track valid complexity`() {
+        val low = host.classify(CardchainStepInput(2.0, 0, 0))
+        val high = host.classify(CardchainStepInput(20.0, 0, 0))
+        val summary = stats.summarize(listOf(low, high))
+        assertEquals(low.complexity, summary.minComplexity, 1e-9)
+        assertEquals(high.complexity, summary.maxComplexity, 1e-9)
+        assertEquals((low.complexity + high.complexity) / 2.0, summary.avgComplexity, 1e-9)
+    }
 }

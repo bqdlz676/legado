@@ -46,7 +46,8 @@ class BmksortHostTest {
         ) as BmksortResult.Ready
         assertEquals(listOf(1, 2, 7), r.order)
         assertTrue(r.wasUnsorted)
-        assertEquals(3, r.moved)
+        // moved 按原序与新序逐位不同计数：原 [7,2,1] → 新 [1,2,7]，中段 id2 同位未动，moved=2（Host:36-38）。
+        assertEquals(2, r.moved)
     }
 
     @Test

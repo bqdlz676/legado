@@ -183,4 +183,24 @@ class EmbossblankHostTest {
         define(h, 5, 2, 2, 20, 100)
         assertTrue(h.state.copyKey.isNotEmpty())
     }
+
+    // 对账 · 复位只清判定面孔，事件总数与可用计数保留。
+    @Test
+    fun `reset keeps accumulated stats`() {
+        val h = host()
+        define(h, 5, 2, 2, 100, 100)
+        h.dispatch(BlankEvent.Reset)
+        // Reset 事件自身也计入事件总数：Define+Reset 共 2 条（EmbossblankHost:45-49）
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(1, h.stats.viableCount)
+    }
+
+    // 对账 · 可用件深度超上限夹紧到 10，事件时间戳原样打点。
+    @Test
+    fun `advised depth clamps to max and timestamp recorded`() {
+        val h = host()
+        define(h, 15, 2, 2, 100, 100, 5000L)
+        assertEquals(10, h.state.advisedDepth)
+        assertEquals(5000L, h.lastEventMs)
+    }
 }

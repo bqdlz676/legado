@@ -158,4 +158,29 @@ class InkdropshadowHostTest {
         val emptySnap = InkdropshadowStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names drop param`() {
+        val h = InkdropshadowHost()
+        h.dispatch(DropshadowEvent.Drop(0.3f, 0.3f, Float.POSITIVE_INFINITY))
+        assertTrue(h.reason!!.contains("落墨"))
+    }
+
+    @Test
+    fun `non finite fade enters failed`() {
+        val h = InkdropshadowHost()
+        h.dispatch(DropshadowEvent.Fade(Float.NaN))
+        assertEquals(DropshadowStage.Failed, h.stage)
+        assertTrue(h.reason!!.contains("衰减量"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkdropshadowHost()
+        h.dispatch(DropshadowEvent.Drop(0.3f, 0.3f, Float.POSITIVE_INFINITY))
+        h.dispatch(DropshadowEvent.Reset)
+        assertEquals(DropshadowStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(DropshadowMark.PLAIN, h.lastMark)
+    }
 }

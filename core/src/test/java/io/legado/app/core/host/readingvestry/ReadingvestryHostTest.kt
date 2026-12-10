@@ -24,7 +24,8 @@ class ReadingvestryHostTest {
         assertEquals(1, h.state.spec.codexCount)
         assertEquals(1, h.stats.clampedCount)
         assertEquals(ReadingvestryMark.CLAMPED, h.lastMark)
-        assertEquals(ReadingvestryStage.Empty, h.stage)
+        // 册函已设、钳制置粘性降级，stage 按 degraded 落 Degraded，不因未齐套回 Empty。
+        assertEquals(ReadingvestryStage.Degraded, h.stage)
     }
 
     @Test
@@ -167,5 +168,23 @@ class ReadingvestryHostTest {
         assertEquals(1, snap["idempotentCount"])
         val empty = ReadingvestryStats.Empty.snapshot()
         assertTrue(empty.values.all { it == 0 })
+    }
+
+    // 主路径：成对合规输入各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted pair`() {
+        val h = host()
+        h.dispatch(ReadingvestryEvent.SetCodex(60))
+        h.dispatch(ReadingvestryEvent.SetSeal(3))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设中位册数 60、等级未设取 0，珍藏度 = 60/120×0.4 + 0/5×0.6 = 0.2；等级未设前不判霉变。
+    @Test
+    fun `codex only blends zero seal part`() {
+        val h = host()
+        h.dispatch(ReadingvestryEvent.SetCodex(60))
+        assertEquals(0.2f, h.state.preciousness, 1e-6f)
+        assertFalse(h.state.mouldy)
     }
 }

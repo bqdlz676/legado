@@ -66,9 +66,9 @@ class VerticalRubyBandContractTest {
         assertTrue(decision is VerticalRubyBandDecision.Allocated)
         val allocated = decision as VerticalRubyBandDecision.Allocated
         assertEquals(2, allocated.bands.size)
-        assertTrue(allocated.margin != null)
-        assertEquals(1f, allocated.margin!!.barCells, eps)
-        assertEquals(0, allocated.margin!!.deferredEntries)
+        val margin = requireNotNull(allocated.margin) { "页眉边距不应为空" }
+        assertEquals(1f, margin.barCells, eps)
+        assertEquals(0, margin.deferredEntries)
     }
 
     @Test
@@ -270,9 +270,8 @@ class VerticalRubyBandContractTest {
         )
         val decision = VerticalRubyBandContract.plan(page)
         assertTrue(decision is VerticalRubyBandDecision.Allocated)
-        val margin = (decision as VerticalRubyBandDecision.Allocated).margin
-        assertTrue(margin != null)
-        assertEquals(1.2f, margin!!.barCells, eps)
+        val margin = requireNotNull((decision as VerticalRubyBandDecision.Allocated).margin) { "页眉边距不应为空" }
+        assertEquals(1.2f, margin.barCells, eps)
         assertEquals(VerticalRubyBandContract.BAND_GAP_CELLS, margin.gapCells, eps)
         assertEquals(0, margin.deferredEntries)
     }

@@ -81,7 +81,8 @@ object PressgridWeightModel {
     /** 条目校验归因：先判编号再判非数与负值，区分坏数据类型，便于登记侧分别返工。 */
     fun validityOf(item: PressgridItem): ItemValidity = when {
         item.id.isBlank() -> ItemValidity.BLANK_ID
-        item.pressurePa.isNaN() || item.laborHours.isNaN() -> ItemValidity.NAN_VALUE
+        // 有限性口径与 isValid 对齐：NaN 与 ±∞ 都归非数值，避免两条同族校验对无穷宽严不一。
+        !item.pressurePa.isFinite() || !item.laborHours.isFinite() -> ItemValidity.NAN_VALUE
         item.pressurePa < 0.0 || item.laborHours < 0.0 -> ItemValidity.NEGATIVE_VALUE
         else -> ItemValidity.VALID
     }

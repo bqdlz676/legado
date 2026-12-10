@@ -7,13 +7,19 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 代码编辑器性能与边界收口单测（纯 JVM，只读源码文本，不实例化 View）。
+ *
+ * 覆盖：高亮长度阈值谓词边界、选区可见偏移纯函数等值比对；
+ * 按键分发与遗留 adapter API 为源码静态反证，contains 接线契约保留原形态。
+ */
 class CodeViewPerformanceTest {
 
     @Test
     fun `syntax highlighting stays within the existing text limit`() {
         assertFalse(isCodeHighlightSupported(0))
-        assertTrue(isCodeHighlightSupported(1))
-        assertTrue(isCodeHighlightSupported(MAX_CODE_HIGHLIGHT_LENGTH))
+        assertEquals(true, isCodeHighlightSupported(1))
+        assertEquals(true, isCodeHighlightSupported(MAX_CODE_HIGHLIGHT_LENGTH))
         assertFalse(isCodeHighlightSupported(MAX_CODE_HIGHLIGHT_LENGTH + 1))
     }
 

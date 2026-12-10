@@ -7,6 +7,12 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
+/**
+ * 校验源试读章节选取的契约守卫。
+ *
+ * 守的边界：全是卷标题按空目录处理；混合目录跳过卷标题选可读章；带独立 url 的卷章仍可读；
+ * 单章目录复用自身 url 作下一章 url。
+ */
 class CheckSourceChapterSelectionTest {
 
     @Test

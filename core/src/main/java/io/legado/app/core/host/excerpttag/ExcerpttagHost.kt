@@ -47,7 +47,10 @@ class ExcerpttagHost {
     private var current: TagStage = TagStage.Empty
     private var last: TagState = TagState(emptyList(), 0, 0L)
 
-    /** 投递一个建议事件，返回标签结果。 */
+    /**
+     * 事件入口：壳层只把摘录文本翻译成封闭事件，词典与打分口径收口在本宿主。
+     * 先分派到建议或复位分支，便于把零命中与复位事件一并纳入观测打点。
+     */
     fun accept(event: TagEvent): TagState = when (event) {
         is TagEvent.Report -> report(event.text, event.nowMs)
         TagEvent.Reset -> onReset()

@@ -10,6 +10,12 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * 二维码编解码纯计算单测（纯 JVM，只用 org.junit）。
+ *
+ * 覆盖：本地生成二维码矩阵后按亮度源解析回原文本；解码配置的提示符、全区域扫描与取景框比例
+ * 按入参原样保留。不接相机、不引平台时钟，解析结果必须非空再比对文本。
+ */
 class QRCodeUtilsTest {
 
     @Test
@@ -24,9 +30,10 @@ class QRCodeUtilsTest {
         }
         val source = RGBLuminanceSource(matrix.width, matrix.height, pixels)
 
-        val result = QRCodeUtils.parseCodeResult(source, DecodeFormatManager.QR_CODE_HINTS)
-
-        assertEquals(content, result?.text)
+        val result = requireNotNull(
+            QRCodeUtils.parseCodeResult(source, DecodeFormatManager.QR_CODE_HINTS)
+        ) { "生成的二维码必须能被解析出结果" }
+        assertEquals(content, result.text)
     }
 
     @Test

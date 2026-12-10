@@ -140,4 +140,39 @@ class DictlayerHostTest {
         h.place(rect(100, 50, 160, 80), 400, 800, 200, 120)
         assertEquals(LayerStage.Ready, h.stage())
     }
+
+    @Test
+    fun `reset retains cumulative placement and invalid counters`() {
+        val h = host()
+        h.place(rect(100, 50, 160, 80), 400, 800, 200, 120)
+        h.place(rect(100, 50, 160, 80), 0, 800, 200, 120)
+        h.accept(LayerEvent.Reset)
+        assertEquals(2L, h.stats().snapshot()["placements"])
+        assertEquals(1L, h.stats().snapshot()["invalid"])
+        assertEquals(LayerStage.Empty, h.stage())
+    }
+
+    @Test
+    fun `validate reasons height panel origin out of screen`() {
+        val h = host()
+        assertTrue(h.place(rect(100, 50, 160, 80), 400, 0, 200, 120).reason.isNotEmpty())
+        assertTrue(h.place(rect(100, 50, 160, 80), 400, 800, 200, 0).reason.isNotEmpty())
+        assertTrue(h.place(rect(-1, 50, 20, 80), 400, 800, 200, 120).reason.isNotEmpty())
+        assertTrue(h.place(rect(100, 50, 420, 80), 400, 800, 200, 120).reason.isNotEmpty())
+    }
+
+    @Test
+    fun `stats clamped count and empty baseline zero`() {
+        val h = host()
+        h.place(rect(0, 50, 20, 80), 400, 800, 200, 120)
+        assertEquals(1L, h.stats().snapshot()["clamped"])
+        assertTrue(DictlayerStats.Empty.snapshot().values.all { it == 0L })
+    }
+
+    @Test
+    fun `fresh host empty stage and state ok mark`() {
+        val h = host()
+        assertEquals(LayerStage.Empty, h.stage())
+        assertEquals(LayerMark.OK, h.state().mark)
+    }
 }

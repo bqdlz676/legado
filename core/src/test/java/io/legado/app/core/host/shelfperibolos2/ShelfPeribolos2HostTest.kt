@@ -28,6 +28,7 @@ class ShelfPeribolos2HostTest {
         val h = ShelfPeribolos2Host()
         h.dispatch(Shelfperibolos2Event.SetWalls(12))
         h.dispatch(Shelfperibolos2Event.SetCourt(5000))
+        // enclosure=12/12×0.5+5000/5000×0.5=1.0；court 5000>4200 判 open，落 Degraded。
         assertEquals(1f, h.state.enclosure, 1e-6f)
         assertEquals(ShelfPeribolos2Stage.Degraded, h.stage)
     }

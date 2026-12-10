@@ -1,6 +1,7 @@
 package io.legado.app.core.host.ashblank
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -167,5 +168,74 @@ class AshBlankHostTest {
             assertTrue(snap.note.isNotEmpty())
         }
         assertEquals(20L, host.snapshot().totalCalls)
+    }
+
+    @Test
+    fun `Input 重载与标量入口同口径`() {
+        val snap = AshBlankHost().resolve(AshBlankInput(800.0, 3.0, 5.0))
+        assertEquals(AshBlankKind.NORMAL, snap.kind)
+        assertEquals(5, snap.holeCount)
+    }
+
+    @Test
+    fun `批量兜底保留入参顺序与分类`() {
+        val host = AshBlankHost()
+        val snaps = host.resolveBatch(
+            listOf(AshBlankInput(0.0, 2.0, 3.0), AshBlankInput(800.0, 3.0, 5.0))
+        )
+        assertEquals(2, snaps.size)
+        assertEquals(AshBlankKind.EMPTY_VOLUME, snaps[0].kind)
+        assertEquals(AshBlankKind.NORMAL, snaps[1].kind)
+    }
+
+    @Test
+    fun `reset 后累计计数回到空台账`() {
+        val host = AshBlankHost()
+        host.resolve(0.0, 2.0, 3.0)
+        host.reset()
+        val fresh = host.snapshot()
+        assertEquals(0L, fresh.totalCalls)
+        assertEquals(0L, fresh.fallbackCalls)
+    }
+
+    @Test
+    fun `统计按错误码与恢复力度分栏`() {
+        val host = AshBlankHost()
+        host.resolve(0.0, 2.0, 3.0)
+        val stats = host.snapshot()
+        assertEquals(1L, stats.countOf(AshBlankError.FALLBACK_VOLUME))
+        assertEquals(1L, stats.countOf(RecoveryLevel.REPLACED))
+    }
+
+    @Test
+    fun `兜底平均容积与全兜底判定`() {
+        val host = AshBlankHost()
+        host.resolve(0.0, 2.0, 3.0)
+        val stats = host.snapshot()
+        assertEquals(1.0, stats.averageFallbackVolume(), 1.0e-12)
+        assertTrue(stats.allFallback())
+        host.resolve(800.0, 3.0, 5.0)
+        assertFalse(host.snapshot().allFallback())
+        assertEquals(0.0, AshBlankStats().averageFallbackVolume(), 1.0e-12)
+    }
+
+    /** 兜底触发率：两条兜底、一条正常，占 2/3；未出现档位计数为 0 */
+    @Test
+    fun `fallbackRateAndMissingKindCount`() {
+        val host = AshBlankHost()
+        host.resolve(0.0, 2.0, 3.0)
+        host.resolve(500.0, 2.0, 0.0)
+        host.resolve(800.0, 3.0, 5.0)
+        val stats = host.snapshot()
+        assertEquals(2.0 / 3.0, stats.fallbackRate(), 1.0e-9)
+        assertEquals(0L, stats.countOf(AshBlankKind.TINY))
+    }
+
+    /** NaN 孔数：连同全 NaN 档回退单孔缺省，孔数非负 */
+    @Test
+    fun `nanHolesFallbackToSafeCount`() {
+        val snap = AshBlankHost().resolve(300.0, 1.5, Double.NaN)
+        assertEquals(AshBlankKind.ALL_NAN, snap.kind)
+        assertEquals(AshBlankConst.HOLES_SAFE, snap.holeCount)
     }
 }

@@ -38,3 +38,25 @@ sealed class ChromeGlazeEvent {
     /** 回到全零初始态。 */
     object Reset : ChromeGlazeEvent()
 }
+
+/** 铬料有效区间上限。 */
+const val CHROME_MAX: Double = 9.0
+
+/** 胎料有效区间上限。 */
+const val BODY_MAX: Double = 4.0
+
+/** 浓翠阈值：chrome ≥ 此值判浓翠。 */
+const val VIVID_CHROME_MIN: Double = 6.75
+
+/** 薄釉阈值：body ≥ 此值判薄釉。 */
+const val LEAN_BODY_MIN: Double = 3.0
+
+/** 均衡阈值：chrome ≤ 此值且 body ≤ 此值判均衡。 */
+const val BALANCED_CHROME_MAX: Double = 3.0
+const val BALANCED_BODY_MAX: Double = 1.5
+
+/** 综合分权重：chrome 占比。 */
+const val CHROME_WEIGHT: Double = 0.6
+
+/** 综合分权重：body 占比。 */
+const val BODY_WEIGHT: Double = 0.4

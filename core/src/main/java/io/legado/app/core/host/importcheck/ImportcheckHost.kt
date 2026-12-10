@@ -6,7 +6,11 @@ enum class ImportcheckMark {
     ACCEPTED,
     WARN,
     FAIL,
+
+    /** 预留，尚未接线：非法入参当前只置 FAIL 并记 invalidCount，未置本标记。 */
     INVALID,
+
+    /** 预留，尚未接线：当前主源与测试均未置本标记。 */
     REJECTED,
 }
 
@@ -25,11 +29,11 @@ enum class ImportcheckMark {
  */
 class ImportcheckHost {
 
-    /** 宿主显式状态：Ready / Degraded / Empty / Failed。 */
+    /** 宿主显式状态：Ready / Degraded / Empty / Failed；外露给接线侧判定，不在 Host 内部隐式流转。 */
     var hostState: ImportcheckHostState = ImportcheckHostState.Empty
         private set
 
-    /** 当前不可变状态快照（外部只读）。 */
+    /** 当前不可变状态快照（外部只读）；快照每次现取不可变，防止内部历史被外部引用旁路修改。 */
     var state: ImportcheckState = emptyState()
         private set
 
@@ -37,7 +41,7 @@ class ImportcheckHost {
     var stats: ImportcheckStats = ImportcheckStats.Empty
         private set
 
-    /** 最近一次事件处置标记。 */
+    /** 最近一次事件处置标记；随事件留痕，便于观测校验结论走向。 */
     var lastMark: ImportcheckMark = ImportcheckMark.PLAIN
         private set
 
@@ -89,7 +93,7 @@ class ImportcheckHost {
         if (size < 0L) {
             return fail(name, size, first, nowMs, ImportcheckReason.INVALID_INPUT, "check.input.negative-bytes", false, "retry-check")
         }
-        if (first < -1 || first > 255) {
+        if (first < BYTE_UNSET || first > BYTE_MAX) {
             return fail(name, size, first, nowMs, ImportcheckReason.INVALID_INPUT, "check.input.byte-range", false, "retry-check")
         }
         if (size == 0L) {
@@ -122,7 +126,7 @@ class ImportcheckHost {
 
     /** 首字节像可读文本：可打印 ASCII 或常见多字节语种引导字节。 */
     private fun looksText(first: Int): Boolean {
-        if (first == -1) {
+        if (first == BYTE_UNSET) {
             return false
         }
         return (first in 0x20..0x7E) || (first in 0x81..0xFE)
@@ -130,7 +134,7 @@ class ImportcheckHost {
 
     /** 首字节落入控制字符区间，疑似编码损坏。 */
     private fun isSuspectByte(first: Int): Boolean {
-        if (first == -1) {
+        if (first == BYTE_UNSET) {
             return false
         }
         if (first == 0xEF || first == 0xFF || first == 0xFE) {
@@ -233,7 +237,7 @@ class ImportcheckHost {
         action = "none",
         fileName = "",
         byteCount = 0L,
-        firstByte = -1,
+        firstByte = BYTE_UNSET,
         checkedAtMs = 0L,
     )
 
@@ -247,5 +251,11 @@ class ImportcheckHost {
 
         /** 单文件容量上限：200 MiB；超过判超大，避免整包灌入内存。 */
         const val MAX_BYTES: Long = 209_715_200L
+
+        /** 首字节未设哨兵：无首字节时置此值，不参与区间判定。 */
+        const val BYTE_UNSET: Int = -1
+
+        /** 单字节取值上界：首字节超出 [BYTE_UNSET, BYTE_MAX] 判非法。 */
+        const val BYTE_MAX: Int = 255
     }
 }

@@ -107,4 +107,22 @@ class DoublankHostTest {
         assertEquals("Ready", DoublankStats.stateOf(host.assemble(DoublankInput(0, 0, 10))))
         assertEquals("Empty", DoublankStats.stateOf(host.assemble(DoublankInput(9, 1, 10))))
     }
+
+    // 对账 · 标注数恰等于上限不判超，落非空。
+    @Test
+    fun `markCountAtLimit not over`() {
+        val r = host.assemble(DoublankInput(40, 10, 10))
+        assertTrue(r is DoublankResult.Empty)
+        assertEquals(DoublankKind.NONE, host.kindOf(r))
+    }
+
+    // 对账 · 超上限与非法分别进 over/failed 计数，非法态名回查。
+    @Test
+    fun `stats over and failed counts`() {
+        val over = DoublankStats.of(host.assemble(DoublankInput(40, 11, 10)))
+        val failed = DoublankStats.of(host.assemble(DoublankInput(-1, 0, 10)))
+        assertEquals(1, over.overCount)
+        assertEquals(1, failed.failedCount)
+        assertEquals("Failed", DoublankStats.stateOf(host.assemble(DoublankInput(-1, 0, 10))))
+    }
 }

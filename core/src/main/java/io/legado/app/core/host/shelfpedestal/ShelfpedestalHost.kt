@@ -132,17 +132,13 @@ class ShelfpedestalHost {
         baseHeightMm = base
         baseSet = true
         recompute()
+        // 靠墙由稳定性（基座高/总重加权折算）收口：基座高事件只回读快照标记，不重复累计靠墙计数，避免同态双计。
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (anchorWall) {
-            degraded = true
-            stats = stats.copy(anchorWallCount = stats.anchorWallCount + 1)
-        }
         lastMark = when {
             clamped -> ShelfpedestalMark.CLAMPED
-            anchorWall -> ShelfpedestalMark.ANCHOR_WALL
             else -> ShelfpedestalMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

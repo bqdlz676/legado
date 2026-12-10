@@ -144,18 +144,12 @@ class ShelfmetopeHost {
         recomputeRhythm()
         // 空洞由深度闸门判定；板宽事件只回读快照标记，不重复累计空洞计数，避免同态双计。
         hollow = depthKnown && depth < HOLLOW_GATE
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = ShelfmetopeMark.CLAMPED
-            }
-            hollow -> {
-                degraded = true
-                stats = stats.copy(hollowCount = stats.hollowCount + 1)
-                lastMark = ShelfmetopeMark.HOLLOW
-            }
-            else -> lastMark = ShelfmetopeMark.PLAIN
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = ShelfmetopeMark.CLAMPED
+        } else {
+            lastMark = ShelfmetopeMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

@@ -172,7 +172,7 @@ class CakeformHost {
         thicknesses: List<Double>,
         patternCounts: List<Int>
     ): List<CakeformModel> {
-        val size = minOf(diameters.size, thicknesses.size, patternCounts.size)
+        val size = min(min(diameters.size, thicknesses.size), patternCounts.size)
         return (0 until size).map { i ->
             evaluate(diameters[i], thicknesses[i], patternCounts[i])
         }

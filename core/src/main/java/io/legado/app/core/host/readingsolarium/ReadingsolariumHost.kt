@@ -35,6 +35,12 @@ class ReadingsolariumHost {
         /** 遮篷数上限（判据②）。 */
         const val AWNINGS_MAX = 8
 
+        /** 晒台宽折合基准：6000mm 时晒台项为 1（判据③）。 */
+        const val TERRACE_BASE = 6000f
+
+        /** 遮篷数折合基准：8 顶时遮篷项为 1（判据③）。 */
+        const val AWNINGS_BASE = 8f
+
         /** 刺眼阈值：光感强度严格大于此值判 harsh（判据④）。 */
         const val HARSH_ABOVE = 0.8f
 
@@ -189,8 +195,8 @@ class ReadingsolariumHost {
 
     /** 光感强度：晒台宽/6000×0.6 + (8 − 遮篷数)/8×0.4，取 min(1) 后钳到 [0,1]（判据③）。 */
     private fun glareOf(): Float {
-        val terracePart = (terrace ?: 0).toFloat() / 6000f * WEIGHT_TERRACE
-        val awningsPart = (8 - awnings).toFloat() / 8f * WEIGHT_AWNINGS
+        val terracePart = (terrace ?: 0).toFloat() / TERRACE_BASE * WEIGHT_TERRACE
+        val awningsPart = (AWNINGS_BASE - awnings).toFloat() / AWNINGS_BASE * WEIGHT_AWNINGS
         val raw = minOf(1f, terracePart + awningsPart)
         return raw.coerceIn(0f, 1f)
     }

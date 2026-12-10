@@ -201,4 +201,26 @@ class InkdagHostTest {
         assertEquals(DagStage.Empty, h.stage)
         assertTrue(h.state.chains.isEmpty())
     }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkdagHost()
+        h.dispatch(DagEvent.DataMissing("LOAD_FAIL"))
+        h.dispatch(DagEvent.Reset)
+        assertEquals(DagStage.Empty, h.stage)
+        assertEquals("", h.reason)
+        assertEquals(DagMark.PLAIN, h.lastMark)
+    }
+
+    @Test
+    fun `negative threshold keeps prior graph`() {
+        val h = hostReady(
+            listOf(stroke("a", p(0, 0), p(10, 0)), stroke("b", p(10, 0), p(20, 0))),
+            0L,
+        )
+        h.dispatch(DagEvent.GraphReady(listOf(stroke("c", p(0, 0), p(1, 1))), -1L))
+        assertEquals(1, h.state.chains.size)
+        assertEquals(DagMark.INVALID, h.lastMark)
+        assertEquals(1, h.stats.invalidCount)
+    }
 }

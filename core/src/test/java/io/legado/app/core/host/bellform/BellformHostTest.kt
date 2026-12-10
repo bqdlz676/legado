@@ -63,7 +63,7 @@ class BellformHostTest {
     }
 
     @Test
-    fun NaN 入参归入缺测错误码() {
+    fun `NaN 入参归入缺测错误码`() {
         val result = host.inspect(Double.NaN, 40.0, 20.0)
         assertEquals(FormError.NAN_INPUT, result.error)
     }
@@ -135,5 +135,34 @@ class BellformHostTest {
         assertEquals(2, stats.total)
         assertEquals(1, stats.valid)
         assertEquals(1, stats.invalidCount)
+    }
+
+    @Test
+    fun `ratio deep gate equal edge stays deep belly`() {
+        val r = host.inspect(60.0, 54.0, 20.0)
+        assertEquals(0.90, r.bellyToRim, 1e-9)
+        assertEquals(FormClass.DEEP_BELLY, r.formClass)
+    }
+
+    @Test
+    fun `leg tall gate equal edge stays tall leg`() {
+        val r = host.inspect(60.0, 40.0, 32.0)
+        assertEquals(0.80, r.legToBelly, 1e-9)
+        assertEquals(FormClass.TALL_LEG, r.formClass)
+    }
+
+    @Test
+    fun `belly two point two times rim does not trip deep error`() {
+        val r = host.inspect(60.0, 132.0, 20.0)
+        assertEquals(FormError.OK, r.error)
+    }
+
+    @Test
+    fun `plausible flags ok only and compare prefers valid`() {
+        val ok = host.inspect(60.0, 60.0, 20.0)
+        val bad = host.inspect(0.0, 0.0, 0.0)
+        assertTrue(host.isPlausible(ok))
+        assertTrue(!host.isPlausible(bad))
+        assertTrue(host.compare(ok, bad) > 0)
     }
 }

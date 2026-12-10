@@ -44,8 +44,6 @@ class PomeweightHost {
     var stats: PomeweightStats = PomeweightStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: WeightEvent): WeightResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -81,7 +79,6 @@ class PomeweightHost {
                 pierce = false,
                 advisedDepth = advisedDepth,
             )
-            configured = true
             stage = WeightStage.Empty
             return state
         }
@@ -106,7 +103,6 @@ class PomeweightHost {
                 pierce = true,
                 advisedDepth = advisedDepth,
             )
-            configured = true
             stage = WeightStage.Degraded
             return state
         }
@@ -125,7 +121,6 @@ class PomeweightHost {
             pierce = false,
             advisedDepth = advisedDepth,
         )
-        configured = true
         stage = WeightStage.Ready
         return state
     }
@@ -142,7 +137,6 @@ class PomeweightHost {
             pierce = false,
             advisedDepth = 0,
         )
-        configured = false
         stage = WeightStage.Empty
         reasonCode = 0
         lastMark = WeightMark.READY

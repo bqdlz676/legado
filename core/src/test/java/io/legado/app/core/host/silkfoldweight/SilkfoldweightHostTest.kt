@@ -1,6 +1,7 @@
 package io.legado.app.core.host.silkfoldweight
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -69,6 +70,25 @@ class SilkfoldweightHostTest {
         assertEquals(3, board.all.size)
     }
 
+    // 手算：清洗判定为 `!finite || value <= 0.0`，等于 0.0 命中非正清洗归零；
+    // 归零后 usableArea 为 false，工时 5.0 为正保留。
+    @Test
+    fun `面积恰为零清洗归零且不可用`() {
+        val cleaned = host.cleanedItems(listOf(SilkfoldItem("Z", 0.0, 5.0)))
+        assertEquals(0.0, cleaned[0].areaSqMm, 1e-9)
+        assertFalse(cleaned[0].usableArea)
+        assertEquals(5.0, cleaned[0].workHours, 1e-9)
+    }
+
+    // 手算：TopK 收口判定为 `topK <= 0` 回 0，负一与零同口径；
+    // Top 为空，全量榜单仍保留三条。
+    @Test
+    fun `TopK 负一收口为空全量仍在`() {
+        val board = host.rank(sample(), WeightScheme.BALANCED, topK = -1)
+        assertTrue(board.top.isEmpty())
+        assertEquals(3, board.all.size)
+    }
+
     @Test
     fun `TopK 大于批次时取全量`() {
         val board = host.rank(sample(), WeightScheme.BALANCED, topK = 50)
@@ -79,7 +99,8 @@ class SilkfoldweightHostTest {
     fun `面积 NaN 清洗为零分不抛异常`() {
         val items = listOf(SilkfoldItem("X", Double.NaN, 5.0))
         val board = host.rank(items, WeightScheme.BALANCED)
-        assertTrue(board.all[0].scoreIsZero)
+        // 面积 NaN 清洗归 0、工时 5.0 归一 1.0，BALANCED 权重 0.5/0.5 → score=0.5，非零分
+        assertFalse(board.all[0].scoreIsZero)
         assertEquals(0.0, board.all[0].areaNorm, 1e-9)
     }
 
@@ -138,7 +159,7 @@ class SilkfoldweightHostTest {
     fun `按名次回取条目`() {
         val board = host.rank(sample(), WeightScheme.AREA_FIRST)
         val first = SilkfoldweightStats().byRank(board, 1)
-        assertEquals("A", first?.item.id)
+        assertEquals("A", first?.item?.id)
     }
 
     @Test

@@ -142,4 +142,51 @@ class LampshadeFormHostTest {
         val b = host.evaluate(120.0, 80.0, 60.0)
         assertTrue(host.compareByUniformity(a, b) <= 0)
     }
+
+    @Test
+    fun statsSeparatesValidAndInvalidCounts() {
+        val stats = LampshadeFormStats()
+        host.evaluateAll(
+            listOf(
+                Triple(120.0, 80.0, 40.0),
+                Triple(-1.0, 80.0, 40.0),
+                Triple(90.0, 60.0, 30.0)
+            )
+        ).forEach { stats.record(it) }
+        assertEquals(2, stats.validCount())
+        assertEquals(1, stats.invalidCount())
+    }
+
+    @Test
+    fun statsTalliesSpecificErrorCode() {
+        val stats = LampshadeFormStats()
+        stats.record(host.evaluate(-1.0, 80.0, 40.0))
+        assertEquals(1, stats.errorCount(LampshadeFormModel.ERR_NEGATIVE))
+    }
+
+    @Test
+    fun emptyAggregateSnapshotIsZero() {
+        val snap = LampshadeFormStats.Snapshot.Empty
+        assertEquals(0, snap.total)
+        assertEquals(0.0, snap.successRate, 1.0e-9)
+    }
+
+    @Test
+    fun slantDecayFiniteForValidModel() {
+        val model = host.evaluate(120.0, 80.0, 40.0)
+        assertTrue(host.slantDecay(model).isFinite())
+    }
+
+    @Test
+    fun rangePrecheckAcceptsValidRejectsHuge() {
+        assertTrue(host.isWithinRange(120.0, 80.0, 40.0))
+        assertFalse(host.isWithinRange(2.0e6, 80.0, 40.0))
+    }
+
+    @Test
+    fun averageUniformityFallsInvalidToZero() {
+        val valid = host.evaluate(120.0, 80.0, 40.0)
+        val invalid = host.evaluate(-1.0, 80.0, 40.0)
+        assertEquals(valid.uniformity / 2.0, host.averageUniformity(valid, invalid), 1.0e-9)
+    }
 }

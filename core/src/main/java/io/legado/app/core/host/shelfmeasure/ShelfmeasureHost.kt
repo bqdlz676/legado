@@ -84,6 +84,9 @@ class ShelfmeasureHost {
     /** 降级置位：发生过 clamped / crowded 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
+    /** 拥挤边沿记忆：仅 false→true 新进入拥挤累计 crowdedCount，延续态后续事件只回读不重复累计。 */
+    private var wasCrowded: Boolean = false
+
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: ShelfmeasureEvent): MeasureState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -119,19 +122,20 @@ class ShelfmeasureHost {
 
         recomputeStep()
         crowded = tickStep < CROWDED_STEP
+        if (crowded) degraded = true
+        if (crowded && !wasCrowded) {
+            stats = stats.copy(crowdedCount = stats.crowdedCount + 1)
+        }
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfmeasureMark.CLAMPED
             }
-            crowded -> {
-                degraded = true
-                stats = stats.copy(crowdedCount = stats.crowdedCount + 1)
-                lastMark = ShelfmeasureMark.CROWDED
-            }
+            crowded -> lastMark = ShelfmeasureMark.CROWDED
             else -> lastMark = ShelfmeasureMark.PLAIN
         }
+        wasCrowded = crowded
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
@@ -160,19 +164,20 @@ class ShelfmeasureHost {
 
         recomputeStep()
         crowded = tickStep < CROWDED_STEP
+        if (crowded) degraded = true
+        if (crowded && !wasCrowded) {
+            stats = stats.copy(crowdedCount = stats.crowdedCount + 1)
+        }
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ShelfmeasureMark.CLAMPED
             }
-            crowded -> {
-                degraded = true
-                stats = stats.copy(crowdedCount = stats.crowdedCount + 1)
-                lastMark = ShelfmeasureMark.CROWDED
-            }
+            crowded -> lastMark = ShelfmeasureMark.CROWDED
             else -> lastMark = ShelfmeasureMark.PLAIN
         }
+        wasCrowded = crowded
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
@@ -186,6 +191,7 @@ class ShelfmeasureHost {
         tickStep = 0f
         rawTier = null
         rawCount = null
+        wasCrowded = false
         degraded = false
         stage = ShelfmeasureStage.Empty
         reason = null

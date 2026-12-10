@@ -199,4 +199,45 @@ class FlexweightHostTest {
         assertEquals(0, snap["failedCount"])
         assertEquals(3, snap["rankedItemCount"])
     }
+
+    @Test
+    fun `综合批次各计数与快照九键`() {
+        val h = host()
+        rank(h, sample(), 3, WeightScheme.BALANCED)
+        rank(h, emptyList(), 3)
+        rank(h, sample(), 5)
+        rank(h, sample(), 0)
+        rank(h, listOf(WeightEntry("X", Double.NaN, 20.0)), 1)
+        val s = h.stats
+        assertEquals(5, s.eventTotal)
+        assertEquals(1, s.readyCount)
+        assertEquals(1, s.emptyCount)
+        assertEquals(1, s.degradedCount)
+        assertEquals(2, s.failedCount)
+        // balancedCount 按方案累计：#1 与 #3 均走 BALANCED，共 2 次
+        assertEquals(2, s.balancedCount)
+        assertEquals(0, s.thriftCount)
+        assertEquals(6, s.rankedItemCount)
+        assertEquals(1, s.clampedCount)
+        val snap = s.snapshot()
+        assertEquals(9, snap.size)
+        assertTrue(snap.containsKey("balancedCount"))
+        assertTrue(snap.containsKey("rankedItemCount"))
+    }
+
+    @Test
+    fun `均匀度越界判废失败榜单留空边界满分条目`() {
+        val h = host()
+        rank(h, listOf(WeightEntry("X", 120.0, 20.0)), 1)
+        assertEquals(WeightReason.INVALID_ITEM, h.state.reason)
+        assertTrue(h.state.rows.isEmpty())
+        assertTrue(h.state.topRows.isEmpty())
+
+        val edge = host()
+        rank(edge, listOf(WeightEntry("Z", 100.0, 0.0)), 1)
+        val z = edge.state.rows.first()
+        assertEquals(50.0, z.evenPart, 1e-9)
+        assertEquals(50.0, z.wearPart, 1e-9)
+        assertEquals(100.0, z.total, 1e-9)
+    }
 }

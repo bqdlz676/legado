@@ -46,6 +46,8 @@ class TitleplateHostTest {
     @Test
     fun `spacing clamps to zero eight both sides`() {
         val h = TitleplateHost()
+        // 前置喂标题：否则无题 Empty 守卫（refreshStage 172）遮蔽 degraded，字距降级不可达。
+        h.dispatch(TitleplateEvent.SetTitle("标题"))
         h.dispatch(TitleplateEvent.SetSpacing(-3f))
         assertEquals(0f, h.state.spec.charSpacing, 1e-4f)
         h.dispatch(TitleplateEvent.SetSpacing(20f))
@@ -137,5 +139,24 @@ class TitleplateHostTest {
         assertEquals(1, snap["clampedCount"])
         val emptySnap = TitleplateStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：字距恰为下限 0f 等号，不触发钳制，常规 PLAIN 落账。
+    @Test
+    fun `spacing zero equal lower bound not clamped`() {
+        val h = TitleplateHost()
+        h.dispatch(TitleplateEvent.SetSpacing(0f))
+        assertEquals(0f, h.state.spec.charSpacing, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+        assertEquals(TitleplateMark.PLAIN, h.lastMark)
+    }
+
+    // 边界：字距恰为上限 8f 等号，不触发钳制，常规 PLAIN 落账。
+    @Test
+    fun `spacing eight equal upper bound not clamped`() {
+        val h = TitleplateHost()
+        h.dispatch(TitleplateEvent.SetSpacing(8f))
+        assertEquals(8f, h.state.spec.charSpacing, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
     }
 }

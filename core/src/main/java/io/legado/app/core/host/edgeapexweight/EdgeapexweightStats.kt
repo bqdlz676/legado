@@ -88,7 +88,7 @@ object EdgeapexweightStats {
     fun wearRanked(entries: List<WeightedEntry>): List<WeightedEntry> =
         entries.sortedByDescending { it.wearContrib }
 
-    // 锐度贡献最强条目：无条目回 null，由上层判空。
+    /** 锐度贡献最强条目：出刃取向复盘时单独取锐度头名；无条目回 null，由上层判空。 */
     fun strongestSharp(entries: List<WeightedEntry>): WeightedEntry? =
         entries.maxByOrNull { it.sharpContrib }
 
@@ -120,7 +120,7 @@ object EdgeapexweightStats {
         return sharp / wear
     }
 
-    // 标签是否上榜：按 label 精确匹配，重复标签取首条。
+    /** 标签是否上榜：按 label 精确匹配即可判重名工序是否进过榜单，重复标签取首条。 */
     fun labelExists(entries: List<WeightedEntry>, label: String): Boolean =
         entries.any { it.label == label }
 

@@ -132,7 +132,8 @@ class ShelfepistyleHostTest {
         val h = host()
         h.dispatch(ShelfepistyleEvent.SetColumns(6))
         h.dispatch(ShelfepistyleEvent.SetArchitrave(300))
-        assertEquals(ShelfepistyleStage.Empty, h.stage)
+        // 柱数已设（columnsKnown=true），楣高被拒不回退空态：reject() 不刷新 stage（主件 ShelfepistyleHost.kt:282-286），按判据⑦ stage 保持 Ready。
+        assertEquals(ShelfepistyleStage.Ready, h.stage)
         assertEquals(1, h.stats.rejectedCount)
         assertEquals(ShelfepistyleMark.REJECTED, h.lastMark)
     }
@@ -192,5 +193,42 @@ class ShelfepistyleHostTest {
         assertEquals(ShelfepistyleStage.Degraded, h.stage)
         assertEquals(1, h.stats.clampedCount)
         assertEquals(2, h.stats.successCount)
+    }
+
+    // 主路径：柱数等于下限 2 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `columns equal lower bound clamps neither`() {
+        val h = host()
+        h.dispatch(ShelfepistyleEvent.SetColumns(2))
+        assertEquals(2, h.state.spec.columns)
+        assertEquals(ShelfepistyleMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：楣高等于上限 1200mm 不钳制，不计 clamped。
+    @Test
+    fun `architrave equal upper bound clamps neither`() {
+        val h = host()
+        h.dispatch(ShelfepistyleEvent.SetColumns(6))
+        h.dispatch(ShelfepistyleEvent.SetDiameter(600))
+        h.dispatch(ShelfepistyleEvent.SetArchitrave(1200))
+        assertEquals(1200, h.state.spec.architraveMm)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    @Test
+    fun `repeated column or diameter event does not re-count overload`() {
+        val h = host()
+        h.dispatch(ShelfepistyleEvent.SetColumns(2))
+        h.dispatch(ShelfepistyleEvent.SetDiameter(200))
+        h.dispatch(ShelfepistyleEvent.SetArchitrave(1200))
+        assertTrue(h.state.overloaded)
+        assertEquals(1, h.stats.overloadedCount)
+        h.dispatch(ShelfepistyleEvent.SetDiameter(210))
+        assertTrue(h.state.overloaded)
+        assertEquals(1, h.stats.overloadedCount)
+        h.dispatch(ShelfepistyleEvent.SetColumns(3))
+        assertTrue(h.state.overloaded)
+        assertEquals(1, h.stats.overloadedCount)
     }
 }

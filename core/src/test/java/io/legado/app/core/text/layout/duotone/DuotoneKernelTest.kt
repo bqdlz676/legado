@@ -2,7 +2,6 @@ package io.legado.app.core.text.layout.duotone
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -33,7 +32,7 @@ class DuotoneKernelTest {
         builtin.forEach { role ->
             val resolved = map.colorOf(role)
             assertFalse("${role} 不应回落", resolved.defaulted)
-            assertNotNull(resolved.color)
+            requireNotNull(resolved.color) { "角色色值应在场" }
             assertTrue("${role} 色值不应为全零", resolved.argb.value != 0L)
         }
         assertEquals(6, map.definedRoles().size)

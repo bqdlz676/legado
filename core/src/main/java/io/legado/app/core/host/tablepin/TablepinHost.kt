@@ -19,7 +19,11 @@ class TablepinHost {
     var stats: TablepinStats = TablepinStats.Empty
         private set
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /**
+     * 事件入口：每条事件先计入事件总数，再按封闭集合分发。
+     * 为什么事件收口在这一个分派：偏移夹取、可见性与冻结列归属只此一处改内部列态，
+     * 外部不就地改列偏移与滑出标记，保证 Ready/Degraded/Empty/Failed 四态迁移与可见口径一致。
+     */
     fun dispatch(event: TablepinEvent): PinState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {

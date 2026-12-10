@@ -159,4 +159,15 @@ class NoteAnchor2HostTest {
         validate(h, 2, 4, 10)
         assertEquals(1, h.stats.snapshot()["eventTotal"])
     }
+
+    @Test
+    fun `snapshot six keys and reset keeps ledger`() {
+        val h = newHost()
+        validate(h, 7, 1, 10)
+        assertEquals(6, h.stats.snapshot().size)
+        h.dispatch(Anchor2Event.Reset)
+        assertEquals(1, h.stats.correctedCount)
+        assertEquals(0, h.stats.rejectedCount)
+        assertEquals(0, h.stats.missingChapterCount)
+    }
 }

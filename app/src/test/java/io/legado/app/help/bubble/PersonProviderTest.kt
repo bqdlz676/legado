@@ -6,7 +6,6 @@ import io.legado.app.help.person.PersonDirectory
 import io.legado.app.help.person.PersonProfile
 import io.legado.app.help.person.PersonSource
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Before
 import org.junit.Test
 
@@ -57,9 +56,8 @@ class PersonProviderTest {
             aliases = listOf("甲支称", "甲\u200B支称", "甲\uFEFF支称"),
         )))
 
-        val bubble = PersonProvider.query("归甲客", ContextAnchor)
-        assertNotNull(bubble)
-        val detailLines = bubble!!.detail.split("\n")
+        val bubble = requireNotNull(PersonProvider.query("归甲客", ContextAnchor))
+        val detailLines = bubble.detail.split("\n")
         val bodyLines = bubble.body.split("\n")
 
         assertEquals("字 / 号 / 别称　甲支称", detailLines.first { it.startsWith("字 / 号 / 别称　") })
@@ -78,9 +76,8 @@ class PersonProviderTest {
             aliases = listOf(" 甲支称 ", "甲支称", "　甲支称　"),
         )))
 
-        val bubble = PersonProvider.query("归乙客", ContextAnchor)
-        assertNotNull(bubble)
-        val detailLine = bubble!!.detail.split("\n").first { it.startsWith("字 / 号 / 别称　") }
+        val bubble = requireNotNull(PersonProvider.query("归乙客", ContextAnchor))
+        val detailLine = bubble.detail.split("\n").first { it.startsWith("字 / 号 / 别称　") }
         val bodyLine = bubble.body.split("\n").first { it.startsWith("称谓　") }
 
         // 首现原文带首尾空格逐字保留，后续空白 / 全角空格变体被剔除，不替换首现写法。
@@ -97,18 +94,16 @@ class PersonProviderTest {
             profile(id = "q852:lineage-single", name = "归丁客", lineage = listOf("支系 · 甲")),
         ))
 
-        val emptyBubble = PersonProvider.query("归丙客", ContextAnchor)
-        assertNotNull(emptyBubble)
+        val emptyBubble = requireNotNull(PersonProvider.query("归丙客", ContextAnchor))
         assertEquals(
             emptyList<String>(),
-            emptyBubble!!.detail.split("\n").filter { it.startsWith("谱系　") },
+            emptyBubble.detail.split("\n").filter { it.startsWith("谱系　") },
         )
 
-        val singleBubble = PersonProvider.query("归丁客", ContextAnchor)
-        assertNotNull(singleBubble)
+        val singleBubble = requireNotNull(PersonProvider.query("归丁客", ContextAnchor))
         assertEquals(
             "谱系　支系 · 甲",
-            singleBubble!!.detail.split("\n").first { it.startsWith("谱系　") },
+            singleBubble.detail.split("\n").first { it.startsWith("谱系　") },
         )
     }
 }

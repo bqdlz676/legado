@@ -57,6 +57,10 @@ data class WeightStats(
  */
 object WeightStatsCalculator {
 
+    /**
+     * 从排序报告聚合统计：分数、份额、中位值与榜首差距都基于已排序的 ranked 复算；
+     * 空报告走 EMPTY 零值并回填方案配比，保证复盘时仍能看到当时的权重口径。
+     */
     fun from(report: WeightReport): WeightStats {
         if (report.ranked.isEmpty()) {
             return WeightStats.EMPTY.copy(

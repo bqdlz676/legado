@@ -36,14 +36,17 @@ class InkTimelineActivityTest {
         val state = InkTimelinePresenter.build(-722, null)
         val byState = state.rows.associateBy { it.state }
 
-        val zhou = byState["周"]
-        assertTrue(zhou != null && zhou.title == "平王" && zhou.nth == 49)
+        val zhou = requireNotNull(byState["周"])
+        assertEquals("平王", zhou.title)
+        assertEquals(49, zhou.nth)
 
-        val lu = byState["鲁"]
-        assertTrue(lu != null && lu.title == "隐公" && lu.nth == 1)
+        val lu = requireNotNull(byState["鲁"])
+        assertEquals("隐公", lu.title)
+        assertEquals(1, lu.nth)
 
-        val zheng = byState["郑"]
-        assertTrue(zheng != null && zheng.title == "庄公" && zheng.nth == 22)
+        val zheng = requireNotNull(byState["郑"])
+        assertEquals("庄公", zheng.title)
+        assertEquals(22, zheng.nth)
     }
 
     @Test
@@ -61,7 +64,7 @@ class InkTimelineActivityTest {
     @Test
     fun `无在世政权的年份：对照行为空，干支标题仍在，走空态兜底`() {
         val state = InkTimelinePresenter.build(1800, null)
-        assertTrue(state.rows.isEmpty())
+        assertEquals(emptyList<InkTimelineRow>(), state.rows)
         assertTrue(state.ganzhi.isNotBlank())
         assertTrue(state.title.isNotBlank())
     }

@@ -44,9 +44,10 @@ class DaylilyformHost {
     var stats: DaylilyformStats = DaylilyformStats.Empty
         private set
 
-    private var configured: Boolean = false
-
-    /** 事件入口。 */
+    /**
+     * 事件入口。
+     * 每来一条事件先累计 eventTotal 再分派，统计计数与判定路径解耦，复位后累计读数仍可追溯全部过往事件。
+     */
     fun dispatch(event: FormEvent): FormResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -84,7 +85,6 @@ class DaylilyformHost {
                 needReduce = true,
                 advisedCount = 0,
             )
-            configured = true
             stage = FormStage.Empty
             return state
         }
@@ -108,7 +108,6 @@ class DaylilyformHost {
                 needReduce = false,
                 advisedCount = 0,
             )
-            configured = true
             stage = FormStage.Empty
             return state
         }
@@ -137,7 +136,6 @@ class DaylilyformHost {
                 needReduce = true,
                 advisedCount = advisedCount,
             )
-            configured = true
             stage = FormStage.Degraded
             return state
         }
@@ -157,7 +155,6 @@ class DaylilyformHost {
             needReduce = false,
             advisedCount = advisedCount,
         )
-        configured = true
         stage = FormStage.Ready
         return state
     }
@@ -175,7 +172,6 @@ class DaylilyformHost {
             needReduce = false,
             advisedCount = 0,
         )
-        configured = false
         stage = FormStage.Empty
         reasonCode = 0
         lastMark = FormMark.READY

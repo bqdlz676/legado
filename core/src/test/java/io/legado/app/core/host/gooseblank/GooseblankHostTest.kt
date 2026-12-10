@@ -184,4 +184,25 @@ class GooseblankHostTest {
         assertEquals(2, h.stats.eventTotal)
         assertEquals(1, h.stats.emptyCount)
     }
+
+    @Test
+    fun `空态单雁非法分项计数回查`() {
+        val h = host()
+        inspect(h, 0, 45, 10)
+        inspect(h, 1, 90, 10)
+        inspect(h, -1, 90, 10)
+        assertEquals(3, h.stats.eventTotal)
+        assertEquals(1, h.stats.emptyCount)
+        assertEquals(1, h.stats.singleCount)
+        assertEquals(1, h.stats.invalidCount)
+    }
+
+    @Test
+    fun `就绪快照回带入参原值`() {
+        val h = host()
+        inspect(h, 5, 90, 10)
+        assertEquals(5, h.state.gooseCount)
+        assertEquals(90, h.state.angleDeg)
+        assertEquals(10, h.state.gooseWidth)
+    }
 }

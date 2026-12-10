@@ -60,7 +60,8 @@ class MarginclashHostTest {
         )
         val r = host.arrange(input(notes)) as MarginclashResult.Ready
         assertEquals(3, r.overlapPairs)
-        assertEquals(50, r.maxShift)
+        // 贪心逐条下压（MarginclashHost.kt L104-105）：n2 delta=50，n3 先后撞 n1、n2 落到 120，delta=70，maxShift=70。
+        assertEquals(70, r.maxShift)
     }
 
     @Test

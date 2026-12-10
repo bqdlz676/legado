@@ -158,4 +158,48 @@ class ReadingbowerHostTest {
         val emptySnap = ReadingbowerStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingbowerHost()
+        h.dispatch(ReadingbowerEvent.SetFrame(700f))
+        h.dispatch(ReadingbowerEvent.SetShade(0.5f))
+        h.dispatch(ReadingbowerEvent.SetShade(0.5f))
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `stuffy clears when frame raised`() {
+        val h = ReadingbowerHost()
+        h.dispatch(ReadingbowerEvent.SetFrame(400f))
+        h.dispatch(ReadingbowerEvent.SetShade(0.95f))
+        assertTrue(h.state.stuffy)
+        h.dispatch(ReadingbowerEvent.SetFrame(600f))
+        assertFalse(h.state.stuffy)
+        assertEquals(1, h.stats.stuffyCount)
+        assertEquals(ReadingbowerStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `stuffy persists across second legal submit and counts once`() {
+        val h = ReadingbowerHost()
+        h.dispatch(ReadingbowerEvent.SetFrame(400f))
+        h.dispatch(ReadingbowerEvent.SetShade(0.95f))
+        assertTrue(h.state.stuffy)
+        h.dispatch(ReadingbowerEvent.SetFrame(450f))
+        assertTrue(h.state.stuffy)
+        assertEquals(1, h.stats.stuffyCount)
+    }
+
+    @Test
+    fun `stuffy re-entry after clear counts a second transition`() {
+        val h = ReadingbowerHost()
+        h.dispatch(ReadingbowerEvent.SetFrame(400f))
+        h.dispatch(ReadingbowerEvent.SetShade(0.95f))
+        h.dispatch(ReadingbowerEvent.SetShade(0.5f))
+        assertFalse(h.state.stuffy)
+        h.dispatch(ReadingbowerEvent.SetShade(0.97f))
+        assertTrue(h.state.stuffy)
+        assertEquals(2, h.stats.stuffyCount)
+    }
 }

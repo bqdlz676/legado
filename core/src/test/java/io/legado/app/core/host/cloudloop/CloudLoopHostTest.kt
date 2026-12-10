@@ -114,7 +114,8 @@ class CloudLoopHostTest {
         val stats = (state as CloudLoopState.Ready).stats
         assertFalse(stats.needsShrink)
         assertEquals(25, stats.singleCloudWidth)
-        assertEquals(0, stats.gap)
+        // 宽 51 两头余 1，间隙=余数/(头数-1)=1（CloudLoopHost:42-44）
+        assertEquals(1, stats.gap)
         assertEquals(25, stats.suggestedCloudWidth)
     }
 

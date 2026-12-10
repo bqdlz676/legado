@@ -180,4 +180,22 @@ class ReadingorangeryHostTest {
         val emptySnap = ReadingorangeryStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设格数 + 设湿度两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingorangeryHost()
+        h.dispatch(ReadingorangeryEvent.SetPanes(20))
+        h.dispatch(ReadingorangeryEvent.SetHumidity(0.5f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设格数下限 4、湿度未设取 0，阅读光 = 4/40×0.6 + (1−0)×0.4 = 0.46，不返潮。
+    @Test
+    fun `panes only blends zero humidity part`() {
+        val h = ReadingorangeryHost()
+        h.dispatch(ReadingorangeryEvent.SetPanes(4))
+        assertEquals(0.46f, h.state.winterLight, 1e-4f)
+        assertFalse(h.state.damp)
+    }
 }

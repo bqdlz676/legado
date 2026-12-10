@@ -16,7 +16,7 @@ class FramebufferRasterizerTest {
     @Test
     fun `写入像素通过深度测试并计入覆盖`() {
         val fb = newBuffer()
-        assertTrue(fb.tryWrite(50, 50, 0.8f))
+        assertEquals(true, fb.tryWrite(50, 50, 0.8f))
         assertEquals(1, fb.coveredPixels)
         assertEquals(1, fb.fragmentsWritten)
     }
@@ -24,12 +24,12 @@ class FramebufferRasterizerTest {
     @Test
     fun `更近片元覆盖更远片元`() {
         val fb = newBuffer()
-        assertTrue(fb.tryWrite(50, 50, 0.5f))
+        assertEquals(true, fb.tryWrite(50, 50, 0.5f))
         // 更远的片元被拒。
         assertFalse(fb.tryWrite(50, 50, 0.3f))
         assertEquals(1, fb.fragmentsRejectedDepth)
         // 更近的片元写入。
-        assertTrue(fb.tryWrite(50, 50, 0.9f))
+        assertEquals(true, fb.tryWrite(50, 50, 0.9f))
         assertEquals(0.9f, fb.depthAt(50, 50), 1e-6f)
     }
 
@@ -97,7 +97,7 @@ class FramebufferRasterizerTest {
         val raster = SoftwareRasterizer(fb)
         val p = ScreenPoint(50f, 50f, 0.8f, true)
         val result = raster.rasterize(p, p, p)
-        assertTrue(result.empty)
+        assertEquals(true, result.empty)
         assertEquals(0, fb.coveredPixels)
     }
 }

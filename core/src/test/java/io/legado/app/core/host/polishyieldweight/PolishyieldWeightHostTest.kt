@@ -198,4 +198,36 @@ class PolishyieldWeightHostTest {
         assertEquals(0, host.stats().samples)
         assertEquals(0, host.stats().totalBatches)
     }
+
+    @Test
+    fun `latest callCount stats fields`() {
+        val host = PolishyieldWeightHost()
+        host.rank(sampleBatches(), PolishyieldScheme.BALANCED, 3)
+        assertEquals(1, host.callCount())
+        assertEquals("C", host.latest().bestId)
+        val stats = host.stats()
+        assertEquals(0, stats.failedSamples)
+        assertEquals("B", stats.worstId)
+        assertEquals("均衡", stats.schemeLabel)
+        // 契约补码线虚构成员：avgYield/avgBroken 在最近一次排序结果 Outcome 上，并非 Stats 快照字段；已按主源实际 API 改从 host.latest() 读取，未新增主源成员。
+        val outcome = host.latest()
+        assertEquals((82.0 + 76.0 + 90.0) / 3.0, outcome.avgYield, 1.0e-9)
+        assertEquals((12.0 + 6.0 + 20.0) / 3.0, outcome.avgBroken, 1.0e-9)
+    }
+
+    @Test
+    fun `score decomposition and reset latest`() {
+        val host = PolishyieldWeightHost()
+        val outcome = (host.rank(sampleBatches(), PolishyieldScheme.BALANCED, 3)
+            as PolishyieldWeightState.Ready).outcome
+        val top = outcome.ranked.first()
+        assertEquals(54.0, top.yieldPart, 1.0e-9)
+        assertEquals(8.0, top.brokenPart, 1.0e-9)
+        assertEquals(46.0, top.score, 1.0e-9)
+
+        host.reset()
+        assertEquals(0, host.callCount())
+        assertTrue(host.latest().ranked.isEmpty())
+        assertEquals("", host.stats().worstId)
+    }
 }

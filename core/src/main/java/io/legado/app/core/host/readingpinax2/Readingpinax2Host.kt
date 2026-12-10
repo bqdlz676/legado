@@ -86,9 +86,6 @@ class Readingpinax2Host {
     /** 是否已设架宽；用于区分首次下发与同值幂等。 */
     private var railSet: Boolean = false
 
-    /** 上一条原始版数；用于判据⑤幂等比对。 */
-    private var rawTablets: Int? = null
-
     /** 上一条原始架宽；用于判据⑤幂等比对。 */
     private var rawRail: Int? = null
 
@@ -118,7 +115,6 @@ class Readingpinax2Host {
         }
         val clamped = raw < TABLETS_MIN || raw > TABLETS_MAX
         tablets = raw.coerceIn(TABLETS_MIN, TABLETS_MAX)
-        rawTablets = raw
         tabletsSet = true
         if (clamped) {
             degraded = true
@@ -183,7 +179,6 @@ class Readingpinax2Host {
         rail = RAIL_MIN
         tabletsSet = false
         railSet = false
-        rawTablets = null
         rawRail = null
         degraded = false
         reason = null

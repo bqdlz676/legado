@@ -1,7 +1,7 @@
 package io.legado.app.core.port
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNotNull
 import org.junit.Test
 
 /**
@@ -31,7 +31,7 @@ class LayoutThemePortContractsTest {
         val port = FixedInsets(snapshot())
         val outcome = port.currentSnapshot()
 
-        assertTrue(outcome is InsetsOutcome.Valid)
+        assertEquals(true, outcome is InsetsOutcome.Valid)
         val snap = (outcome as InsetsOutcome.Valid).snapshot
         assertEquals(0, snap.leftPx)
         assertEquals(0, snap.topPx)
@@ -45,7 +45,7 @@ class LayoutThemePortContractsTest {
         val port = FixedInsets(snapshot(keyboard = 2000, height = 1920))
         val outcome = port.currentSnapshot()
 
-        assertTrue(outcome is InsetsOutcome.KeyboardExceedsScreen)
+        assertEquals(true, outcome is InsetsOutcome.KeyboardExceedsScreen)
         val hit = outcome as InsetsOutcome.KeyboardExceedsScreen
         assertEquals(2000, hit.keyboardHeightPx)
         assertEquals(1920, hit.screenHeightPx)
@@ -56,9 +56,9 @@ class LayoutThemePortContractsTest {
         val port = FixedInsets(snapshot(left = -1))
         val outcome = port.currentSnapshot()
 
-        assertTrue(outcome is InsetsOutcome.Invalid)
+        assertEquals(true, outcome is InsetsOutcome.Invalid)
         val hit = outcome as InsetsOutcome.Invalid
-        assertTrue(hit.raw != null)
+        assertNotNull(hit.raw)
         assertEquals(-1, hit.raw!!.leftPx)
     }
 
@@ -84,7 +84,7 @@ class LayoutThemePortContractsTest {
         assertEquals(0, port.subscriberCount())
         port.setOrientation(Orientation.LANDSCAPE)
 
-        assertTrue(received.isEmpty())
+        assertEquals(0, received.size)
     }
 
     // ---- ThemeTokenPort ----
@@ -94,7 +94,7 @@ class LayoutThemePortContractsTest {
         val port = StaticThemeTokens()
         val outcome = port.resolve("color.text.primary")
 
-        assertTrue(outcome is ThemeTokenOutcome.Resolved)
+        assertEquals(true, outcome is ThemeTokenOutcome.Resolved)
         val hit = outcome as ThemeTokenOutcome.Resolved
         assertEquals(ThemeTokenValue.ColorToken(0xFF1A1410L.toInt()), hit.value)
     }
@@ -126,7 +126,7 @@ class LayoutThemePortContractsTest {
         val port = StaticThemeTokens()
         val outcome = port.resolve("color.not-in-palette")
 
-        assertTrue(outcome is ThemeTokenOutcome.UnknownToken)
+        assertEquals(true, outcome is ThemeTokenOutcome.UnknownToken)
         val hit = outcome as ThemeTokenOutcome.UnknownToken
         assertEquals("color.not-in-palette", hit.rawName)
         assertEquals(listOf("color.not-in-palette"), port.rejectedNames())
@@ -137,10 +137,10 @@ class LayoutThemePortContractsTest {
         val port = StaticThemeTokens()
 
         val upper = port.resolve("COLOR.TEXT.PRIMARY")
-        assertTrue(upper is ThemeTokenOutcome.UnknownToken)
+        assertEquals(true, upper is ThemeTokenOutcome.UnknownToken)
 
         val exact = port.resolve("color.text.primary")
-        assertTrue(exact is ThemeTokenOutcome.Resolved)
+        assertEquals(true, exact is ThemeTokenOutcome.Resolved)
     }
 
     @Test
@@ -148,13 +148,13 @@ class LayoutThemePortContractsTest {
         val port = StaticThemeTokens()
         val mixed = port.resolveAll(listOf("font.size.body", "bogus.token"))
 
-        assertTrue(mixed is ThemeTokenBatchOutcome.BatchResolved)
+        assertEquals(true, mixed is ThemeTokenBatchOutcome.BatchResolved)
         val hit = mixed as ThemeTokenBatchOutcome.BatchResolved
         assertEquals(1, hit.resolved.size)
         assertEquals(1, hit.unknown.size)
 
         val empty = port.resolveAll(emptyList())
-        assertTrue(empty is ThemeTokenBatchOutcome.BatchEmpty)
+        assertEquals(true, empty is ThemeTokenBatchOutcome.BatchEmpty)
     }
 
     // ---- ImageDecodePort ----
@@ -171,7 +171,7 @@ class LayoutThemePortContractsTest {
         val decoder = ScriptedImageDecoder()
         val outcome = decoder.decode(decodeRequest("ok:cover"))
 
-        assertTrue(outcome is ImageDecodeOutcome.Decoded)
+        assertEquals(true, outcome is ImageDecodeOutcome.Decoded)
         val hit = outcome as ImageDecodeOutcome.Decoded
         assertEquals(300, hit.image.width)
         assertEquals(400, hit.image.height)
@@ -184,7 +184,7 @@ class LayoutThemePortContractsTest {
         val decoder = ScriptedImageDecoder()
         val outcome = decoder.decode(decodeRequest("corrupt:cover"))
 
-        assertTrue(outcome is ImageDecodeOutcome.Corrupt)
+        assertEquals(true, outcome is ImageDecodeOutcome.Corrupt)
         assertEquals("corrupt:cover", (outcome as ImageDecodeOutcome.Corrupt).sourceRef)
     }
 
@@ -193,7 +193,7 @@ class LayoutThemePortContractsTest {
         val decoder = ScriptedImageDecoder()
         val outcome = decoder.decode(decodeRequest("oversize:cover"))
 
-        assertTrue(outcome is ImageDecodeOutcome.TooLarge)
+        assertEquals(true, outcome is ImageDecodeOutcome.TooLarge)
         val hit = outcome as ImageDecodeOutcome.TooLarge
         assertEquals(100_000, hit.sourceWidth)
         assertEquals(100_000, hit.sourceHeight)
@@ -205,7 +205,7 @@ class LayoutThemePortContractsTest {
         val decoder = ScriptedImageDecoder()
         val outcome = decoder.decode(decodeRequest("unsupported:cover"))
 
-        assertTrue(outcome is ImageDecodeOutcome.UnsupportedFormat)
+        assertEquals(true, outcome is ImageDecodeOutcome.UnsupportedFormat)
         assertEquals("unsupported:cover", (outcome as ImageDecodeOutcome.UnsupportedFormat).sourceRef)
     }
 
@@ -214,7 +214,7 @@ class LayoutThemePortContractsTest {
         val decoder = ScriptedImageDecoder()
         val outcome = decoder.decode(decodeRequest("ok:cover", width = 0, height = 400))
 
-        assertTrue(outcome is ImageDecodeOutcome.InvalidTarget)
+        assertEquals(true, outcome is ImageDecodeOutcome.InvalidTarget)
         val hit = outcome as ImageDecodeOutcome.InvalidTarget
         assertEquals(0, hit.targetWidth)
         assertEquals(400, hit.targetHeight)
@@ -226,8 +226,8 @@ class LayoutThemePortContractsTest {
         val first = decoder.decode(decodeRequest("corrupt:cover", attempt = 1))
         val second = decoder.decode(decodeRequest("corrupt:cover", attempt = 2))
 
-        assertTrue(first is ImageDecodeOutcome.Corrupt)
-        assertTrue(second is ImageDecodeOutcome.Corrupt)
+        assertEquals(true, first is ImageDecodeOutcome.Corrupt)
+        assertEquals(true, second is ImageDecodeOutcome.Corrupt)
         assertEquals(1, (first as ImageDecodeOutcome.Corrupt).attempt)
         assertEquals(2, (second as ImageDecodeOutcome.Corrupt).attempt)
         assertEquals(listOf("corrupt:cover" to 1, "corrupt:cover" to 2), decoder.attemptLog())

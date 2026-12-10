@@ -70,6 +70,20 @@ class FlattenSettleHostTest {
     }
 
     @Test
+    fun `达阈紧邻上侧仍可翻`() {
+        // 3001 为阈值 3000 紧邻上侧第一值，`>=` 成立，可翻；剩余毫秒记 0。
+        assertTrue(host.flippableOf(3001L))
+        assertEquals(0L, host.remainMsOf(3001L))
+    }
+
+    @Test
+    fun `开始时刻为零即便达阈仍记 Empty`() {
+        // startMs==0 优先于达阈判定：cooled=3000 已达阈，仍落 Empty 而非 Ready。
+        val m = host.judge(3000L, 0L)
+        assertEquals(FlattenSettleState.Empty, m.state)
+    }
+
+    @Test
     fun `当前时刻为负判 Failed`() {
         val m = host.judge(-1L, 1000L)
         assertEquals(FlattenSettleState.Failed, m.state)
@@ -120,7 +134,8 @@ class FlattenSettleHostTest {
         )
         val s = stats.summarize(models)
         assertEquals(1500L, s.averageCooledMs)
-        assertEquals(2000L, s.maxRemainMs)
+        // maxRemain 取非失败样本最大剩余：#2 剩 2000、#3(500,0) 剩 2500，取 2500
+        assertEquals(2500L, s.maxRemainMs)
     }
 
     @Test
@@ -144,7 +159,8 @@ class FlattenSettleHostTest {
     fun `Empty 模型可翻为假剩余满阈`() {
         val m = host.judge(500L, 0L)
         assertFalse(m.flippable)
-        assertEquals(3000L, m.remainMs)
+        // remain = 阈值3000 − 已冷却500 = 2500
+        assertEquals(2500L, m.remainMs)
     }
 
     @Test
@@ -152,5 +168,30 @@ class FlattenSettleHostTest {
         val m = host.judge(1500L, 1000L)
         assertTrue(m.remainMs > 0L)
         assertEquals(2500L, m.remainMs)
+    }
+
+    @Test
+    fun `判定回带时刻同一时刻冷却零`() {
+        val ready = host.judge(4000L, 1000L)
+        assertEquals(4000L, ready.nowMs)
+        assertEquals(1000L, ready.startMs)
+        val same = host.judge(1000L, 1000L)
+        assertEquals(0L, same.cooledMs)
+        assertEquals(3000L, same.remainMs)
+        assertEquals(FlattenSettleState.Degraded, same.state)
+    }
+
+    @Test
+    fun `纯合法批均冷却与最大剩余`() {
+        val models = listOf(
+            host.judge(4000L, 1000L),
+            host.judge(2000L, 1000L),
+        )
+        val s = stats.summarize(models)
+        assertEquals(2, s.total)
+        assertEquals(2000L, s.averageCooledMs)
+        assertEquals(2000L, s.maxRemainMs)
+        assertEquals(1, s.readyCount)
+        assertEquals(1, s.degradedCount)
     }
 }

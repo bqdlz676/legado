@@ -189,4 +189,22 @@ class ReadingCavaedium2HostTest {
         assertEquals(1, h.stats.successCount)
         assertEquals(1, h.stats.idempotentCount)
     }
+
+    @Test
+    fun `event total accumulates across events`() {
+        val h = ReadingCavaedium2Host()
+        h.dispatch(Readingcavaedium2Event.SetImpluvia(3))
+        h.dispatch(Readingcavaedium2Event.SetRoof(5000))
+        h.dispatch(Readingcavaedium2Event.SetRoof(5000))
+        assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `threshold roof computes mid atrium without leak`() {
+        val h = ReadingCavaedium2Host()
+        h.dispatch(Readingcavaedium2Event.SetImpluvia(3))
+        h.dispatch(Readingcavaedium2Event.SetRoof(3000))
+        assertEquals(0.425f, h.state.atrium, 1e-3f)
+        assertFalse(h.state.leaky)
+    }
 }

@@ -135,4 +135,22 @@ class Readingvestibulum2HostTest {
         val emptySnap = Readingvestibulum2Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：成对合规输入各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted pair`() {
+        val h = Readingvestibulum2Host()
+        h.dispatch(Readingvestibulum2Event.SetDepth(2300))
+        h.dispatch(Readingvestibulum2Event.SetOpening(1400))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设中位进深 2000、门宽未设取 0，过渡感 = 2000/4000×0.5 + 0/2400×0.5 = 0.25；门宽未设前不判狭窄。
+    @Test
+    fun `depth only blends zero opening part`() {
+        val h = Readingvestibulum2Host()
+        h.dispatch(Readingvestibulum2Event.SetDepth(2000))
+        assertEquals(0.25f, h.state.threshold, 1e-6f)
+        assertFalse(h.state.narrow)
+    }
 }

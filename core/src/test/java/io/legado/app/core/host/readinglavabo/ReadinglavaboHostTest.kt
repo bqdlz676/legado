@@ -144,6 +144,8 @@ class ReadinglavaboHostTest {
     @Test
     fun `non finite nan flow enters failed and later events are rejected`() {
         val h = ReadinglavaboHost()
+        // 前置：先设盆位（主件 `onSetFlow` 未设盆位先拒，非有限值校验在闸门之后，ReadinglavaboHost.kt L160-164）。
+        h.dispatch(ReadinglavaboEvent.SetBasins(6))
         h.dispatch(ReadinglavaboEvent.SetFlow(Float.NaN))
         assertEquals(ReadinglavaboStage.Failed, h.stage)
         assertTrue(h.reason != null)
@@ -155,6 +157,8 @@ class ReadinglavaboHostTest {
     @Test
     fun `infinite flow enters failed`() {
         val h = ReadinglavaboHost()
+        // 前置：先设盆位，非有限流速校验在盆位闸门之后（ReadinglavaboHost.kt L160-164）。
+        h.dispatch(ReadinglavaboEvent.SetBasins(6))
         h.dispatch(ReadinglavaboEvent.SetFlow(Float.POSITIVE_INFINITY))
         assertEquals(ReadinglavaboStage.Failed, h.stage)
         assertTrue(h.reason != null)
@@ -203,5 +207,23 @@ class ReadinglavaboHostTest {
         assertEquals(1, snap["idempotentCount"])
         val emptySnap = ReadinglavaboStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：设盆位 + 设流速两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadinglavaboHost()
+        h.dispatch(ReadinglavaboEvent.SetBasins(6))
+        h.dispatch(ReadinglavaboEvent.SetFlow(1.5f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设盆位 12、流速未设取 0，便利 = 12/12×0.4 + 0/3×0.6 = 0.4，不积水。
+    @Test
+    fun `basins only blends zero flow part`() {
+        val h = ReadinglavaboHost()
+        h.dispatch(ReadinglavaboEvent.SetBasins(12))
+        assertEquals(0.4f, h.state.convenience, 1e-4f)
+        assertFalse(h.state.pooling)
     }
 }

@@ -9,6 +9,12 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * JS 书源调试输出的格式与脱敏契约守卫。
+ *
+ * 守的边界：书单只列首项并报总数；书籍 / 文件 / 目录各取对应字段，单章不重复为末章；敏感凭证与 JWT 脱敏、长字段截断；
+ * 正文摘要只记长度，不把全文写进普通日志。
+ */
 class JsSourceDebugFormatterTest {
 
     @Test

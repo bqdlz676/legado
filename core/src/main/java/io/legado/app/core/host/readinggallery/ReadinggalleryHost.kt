@@ -141,6 +141,7 @@ class ReadinggalleryHost {
         rawDistance = distance
 
         recomputeComfort()
+        val wasCramped = cramped
         cramped = comfort < CRAMPED_COMFORT
         when {
             clamped -> {
@@ -148,9 +149,13 @@ class ReadinggalleryHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadinggalleryMark.CLAMPED
             }
-            cramped -> {
+            cramped && !wasCramped -> {
                 degraded = true
                 stats = stats.copy(crampedCount = stats.crampedCount + 1)
+                lastMark = ReadinggalleryMark.CRAMPED
+            }
+            cramped -> {
+                degraded = true
                 lastMark = ReadinggalleryMark.CRAMPED
             }
             else -> lastMark = ReadinggalleryMark.PLAIN
@@ -186,6 +191,7 @@ class ReadinggalleryHost {
         rawDistance = d
 
         recomputeComfort()
+        val wasCramped = cramped
         cramped = comfort < CRAMPED_COMFORT
         when {
             clamped -> {
@@ -193,9 +199,13 @@ class ReadinggalleryHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadinggalleryMark.CLAMPED
             }
-            cramped -> {
+            cramped && !wasCramped -> {
                 degraded = true
                 stats = stats.copy(crampedCount = stats.crampedCount + 1)
+                lastMark = ReadinggalleryMark.CRAMPED
+            }
+            cramped -> {
+                degraded = true
                 lastMark = ReadinggalleryMark.CRAMPED
             }
             else -> lastMark = ReadinggalleryMark.PLAIN

@@ -161,4 +161,24 @@ class ScrollShadowHostTest {
         assertEquals(0, empty.eventTotal)
         assertTrue(empty.snapshot().values.all { it == 0 })
     }
+
+    // 主路径：增量 60 后偏移 60，顶部强度 0.5，底部距满幅 240 已饱和到 1.0。
+    @Test
+    fun `nudge updates bilateral edge strength`() {
+        val h = host()
+        h.dispatch(ScrollShadowEvent.SetMax(max = 300f))
+        h.dispatch(ScrollShadowEvent.Nudge(delta = 60f))
+        assertEquals(60f, h.state.offset, 0.0001f)
+        assertEquals(0.5f, h.state.edge.top, 0.0001f)
+        assertEquals(1.0f, h.state.edge.bottom, 0.0001f)
+    }
+
+    // 边界：上限从零设为正值不按比例重映射，不计 remapped，标记 PLAIN。
+    @Test
+    fun `zero to positive max does not remap`() {
+        val h = host()
+        h.dispatch(ScrollShadowEvent.SetMax(max = 200f))
+        assertEquals(0, h.stats.remappedCount)
+        assertEquals(ShadowMark.PLAIN, h.lastMark)
+    }
 }

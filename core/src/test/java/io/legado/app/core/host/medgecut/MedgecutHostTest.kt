@@ -148,11 +148,11 @@ class MedgecutHostTest {
         h.probe(0, 1200, CutStyle.Bevel, 3L)
         h.probe(-1, 1200, CutStyle.Straight, 4L)
         val snap = h.stats().snapshot()
-        assertEquals(4, snap["events"])
-        assertEquals(1, snap["ready"])
-        assertEquals(1, snap["degraded"])
-        assertEquals(1, snap["empty"])
-        assertEquals(1, snap["failed"])
+        assertEquals(4L, snap["events"])
+        assertEquals(1L, snap["ready"])
+        assertEquals(1L, snap["degraded"])
+        assertEquals(1L, snap["empty"])
+        assertEquals(1L, snap["failed"])
     }
 
     @Test
@@ -162,12 +162,12 @@ class MedgecutHostTest {
         h.probe(800, 1200, CutStyle.Deckle, 2L)
         h.probe(800, 1200, CutStyle.Bevel, 3L)
         val snap = h.stats().snapshot()
-        assertEquals(1, snap["straight"])
-        assertEquals(1, snap["deckle"])
-        assertEquals(1, snap["bevel"])
-        assertEquals(0, snap["overflow"])
-        assertEquals(0, snap["zeroPage"])
-        assertEquals(0, snap["negativeInput"])
+        assertEquals(1L, snap["straight"])
+        assertEquals(1L, snap["deckle"])
+        assertEquals(1L, snap["bevel"])
+        assertEquals(0L, snap["overflow"])
+        assertEquals(0L, snap["zeroPage"])
+        assertEquals(0L, snap["negativeInput"])
     }
 
     @Test

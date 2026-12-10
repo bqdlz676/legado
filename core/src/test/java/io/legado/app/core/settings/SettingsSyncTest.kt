@@ -6,8 +6,6 @@ import io.legado.app.core.settings.sync.SyncEnvelope
 import io.legado.app.core.settings.sync.SyncPlanner
 import io.legado.app.core.settings.sync.SyncStats
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -106,14 +104,14 @@ class SettingsSyncTest {
     fun `相同值与独有键不计入冲突`() {
         val local = envelope("dev-a", 1, mapOf("same" to "v", "onlyLocal" to "l"), 100L)
         val remote = envelope("dev-b", 1, mapOf("same" to "v", "onlyRemote" to "r"), 100L)
-        assertTrue(ConflictResolver.conflictedKeys(local, remote).isEmpty())
+        assertEquals(0, ConflictResolver.conflictedKeys(local, remote).size)
     }
 
     @Test
     fun `plan 排除两边值相同的键`() {
         val local = envelope("dev-a", 1, mapOf("same" to "v"), 100L)
         val remote = envelope("dev-b", 1, mapOf("same" to "v"), 100L)
-        assertTrue(SyncPlanner.plan(local, remote).isEmpty())
+        assertEquals(0, SyncPlanner.plan(local, remote).size)
     }
 
     @Test

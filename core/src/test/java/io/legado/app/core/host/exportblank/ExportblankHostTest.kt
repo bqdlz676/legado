@@ -154,4 +154,28 @@ class ExportblankHostTest {
         assess(h, marks = 6, range = 5, dups = 1, total = 6)
         assertEquals(1, h.stats.snapshot().readyCount)
     }
+
+    @Test
+    fun `空原因回落占位且复位保留累计统计`() {
+        val h = host()
+        h.dispatch(BlankEvent.DataMissing(""))
+        assertEquals("source-missing", h.reason)
+        assess(h, marks = 6, range = 5, dups = 1, total = 6)
+        h.dispatch(BlankEvent.Reset)
+        // eventTotal 计收到的每条事件：DataMissing + Assess + Reset 共 3 条；Reset 不清累计统计
+        assertEquals(3, h.stats.snapshot().eventTotal)
+        assertEquals(1, h.stats.snapshot().readyCount)
+        assertEquals(BlankStage.Empty, h.stage)
+    }
+
+    @Test
+    fun `统计合并逐字段相加且零元不变`() {
+        val a = ExportblankStats.Empty.bumpNoMarks(1).bumpReady(2)
+        val b = ExportblankStats.Empty.bumpRangeEmpty(1).bumpReady(1)
+        val merged = a.merge(b)
+        assertEquals(1, merged.noMarks)
+        assertEquals(1, merged.rangeEmpty)
+        assertEquals(3, merged.readyCount)
+        assertEquals(ExportblankStats.Empty, ExportblankStats.Empty.merge(ExportblankStats.Empty))
+    }
 }

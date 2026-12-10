@@ -153,4 +153,51 @@ class DyebathstepHostTest {
         assertEquals("常染档", DyeStage.RE_DYE.tier)
         assertEquals("深染档", DyeStage.FIXING.tier)
     }
+
+    @Test
+    fun `停歇轮次标签区间与末阶判定`() {
+        assertEquals(70.0, host.restMinutes(7.0), 1e-9)
+        assertEquals(7, host.oxidationRounds(7.9))
+        assertEquals("固色", host.stageLabel(DyeStage.FIXING))
+        assertEquals("末段固着，锁色牢度", host.describe(DyeStage.FIXING))
+        val fixing = host.rangeOf(DyeStage.FIXING)!!
+        assertEquals(11.0, fixing.lower, 1e-9)
+        assertTrue(fixing.upper == null)
+        assertTrue(host.isLastStage(DyeStage.FIXING))
+        assertTrue(!host.isLastStage(DyeStage.FIRST_DYE))
+    }
+
+    @Test
+    fun `氧化轮次对非有限浸染次数返零`() {
+        assertEquals(0, host.oxidationRounds(Double.POSITIVE_INFINITY))
+        assertEquals(0, host.oxidationRounds(Double.NEGATIVE_INFINITY))
+        assertEquals(0, host.oxidationRounds(Double.NaN))
+    }
+
+    @Test
+    fun `完整档案工序提示与末阶文案`() {
+        val profile = host.profileOf(7.0)
+        assertEquals(DyeStage.RE_DYE, profile.result.stage)
+        assertEquals(3, profile.stageOrder)
+        assertEquals(70.0, profile.restMinutes, 1e-9)
+        val hint = host.hintOf(10.0)
+        assertEquals("复染", hint.current)
+        assertEquals("固色", hint.next)
+        assertEquals("已到末阶", host.nextStageLabel(15.0))
+    }
+
+    @Test
+    fun `有效无效占比总次数末阶数边界清单各阶均值`() {
+        val results = listOf(host.classify(2), host.classify(-1))
+        val calc = DyebathstepStats()
+        val stats = calc.summarize(results)
+        // 契约补码线虚构成员：validRatio/invalidRatio 是 DyebathstepStats 计算器方法（接 stats 参数），并非 StepStats 属性；已按主源实际 API 改写，未新增主源成员。
+        assertEquals(0.5, calc.validRatio(stats), 1e-9)
+        assertEquals(0.5, calc.invalidRatio(stats), 1e-9)
+        assertEquals(2.0, DyebathstepStats().totalDips(results), 1e-9)
+        assertEquals(0, DyebathstepStats().fixingCount(stats))
+        assertEquals(listOf(1.0, 3.0, 6.0, 11.0), DyebathstepStats().boundaryList())
+        val avg = DyebathstepStats().averageByStage(results)
+        assertEquals(2.0, avg[DyeStage.VAT_BUILDING]!!, 1e-9)
+    }
 }

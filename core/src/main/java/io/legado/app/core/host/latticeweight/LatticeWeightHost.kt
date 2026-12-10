@@ -1,5 +1,7 @@
 package io.legado.app.core.host.latticeweight
 
+import kotlin.math.min
+
 // 宿主件：校验候选、双段打分、排序截断与贡献分解都收敛在这里。
 // 只输出 State 与 Action；纯 JVM，无平台依赖。
 
@@ -168,7 +170,7 @@ class LatticeWeightHost {
      */
     fun clampTopK(requested: Int, size: Int): Int {
         if (requested <= 0) return size
-        return minOf(requested, size)
+        return min(requested, size)
     }
 
     /** 按方案名反查方案；找不到返回 null，不抛异常。 */

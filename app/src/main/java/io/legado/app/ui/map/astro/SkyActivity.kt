@@ -73,6 +73,29 @@ class SkyActivity : AppCompatActivity() {
             SkyScreen(onBack = { finish() })
         }
     }
+
+    companion object {
+        /** 无定位默认观测点：长安示意 34.34°N / 108.94°E，与投影源既有默认值同口径。 */
+        const val OBSERVER_LAT: Double = 34.34
+        const val OBSERVER_LON: Double = 108.94
+
+        /** 东八区偏移分钟；南充与默认观测点同属北京时间口径。 */
+        const val ZONE_OFFSET_MINUTES: Int = 480
+
+        /** 天外上帝视角视场 90°；地上观 60° 归地球仪宿主，本页暂只挂天外视角。 */
+        const val SKY_HEAVEN_FOV_DEG: Double = 90.0
+
+        /** 拖动灵敏度：单 px 平移折算的偏航 / 俯仰角度。 */
+        const val DRAG_YAW_DEG_PER_PX: Double = 0.25
+        const val DRAG_PITCH_DEG_PER_PX: Double = 0.25
+
+        /** 捏合缩放倍率上下限；1 = 基准焦距。 */
+        const val MIN_ZOOM: Float = 0.5f
+        const val MAX_ZOOM: Float = 3.0f
+
+        /** 亮星染金取模槽位：与种子散点 gold 标记相互独立，仅用于真实目录星染色。 */
+        const val GOLD_STAR_MOD: Long = 17L
+    }
 }
 
 /**
@@ -87,7 +110,7 @@ private fun SkyScreen(onBack: () -> Unit) {
     var pitchDeg by remember { mutableStateOf(0.0) }
     var zoom by remember { mutableStateOf(1f) }
     val nowMillis = remember { System.currentTimeMillis() }
-    val cosmic = remember(nowMillis) { SkyCosmoLabel.describe(nowMillis, ZONE_OFFSET_MINUTES) }
+    val cosmic = remember(nowMillis) { SkyCosmoLabel.describe(nowMillis, SkyActivity.ZONE_OFFSET_MINUTES) }
 
     Box(
         modifier = Modifier
@@ -95,9 +118,9 @@ private fun SkyScreen(onBack: () -> Unit) {
             .pointerInput(Unit) {
                 detectTransformGestures { _, pan, gestureZoom, _ ->
                     // 单指平移折算相机姿态：横向改偏航、纵向改俯仰；捏合改焦距缩放，钳在额定倍率内。
-                    yawDeg += pan.x * DRAG_YAW_DEG_PER_PX
-                    pitchDeg += pan.y * DRAG_PITCH_DEG_PER_PX
-                    zoom = (zoom * gestureZoom).coerceIn(MIN_ZOOM, MAX_ZOOM)
+                    yawDeg += pan.x * SkyActivity.DRAG_YAW_DEG_PER_PX
+                    pitchDeg += pan.y * SkyActivity.DRAG_PITCH_DEG_PER_PX
+                    zoom = (zoom * gestureZoom).coerceIn(SkyActivity.MIN_ZOOM, SkyActivity.MAX_ZOOM)
                 }
             },
     ) {
@@ -162,16 +185,16 @@ private fun SkyCanvas(
         val h = size.height
         if (w <= 0f || h <= 0f) return@Canvas
 
-        val lstDeg = SiderealTime.localSiderealTimeDeg(nowMillis, OBSERVER_LON)
+        val lstDeg = SiderealTime.localSiderealTimeDeg(nowMillis, SkyActivity.OBSERVER_LON)
         val sky = SkyFrame(
             mode = SkyViewMode.SKY_HEAVEN,
             cameraYawPitch = CameraYawPitch(yawDeg, pitchDeg),
-            observerLatLon = ObserverLatLon(OBSERVER_LAT, OBSERVER_LON),
+            observerLatLon = ObserverLatLon(SkyActivity.OBSERVER_LAT, SkyActivity.OBSERVER_LON),
             siderealTimeDeg = lstDeg,
             magLimit = SkyParams.MAG_BRIGHT_ENTITY,
         )
         // 焦距由短边与 90° 天外视场反推；捏合缩放作为焦距倍率作用于同一投影出口。
-        val fovRad = SKY_HEAVEN_FOV_DEG * PI / 180.0
+        val fovRad = SkyActivity.SKY_HEAVEN_FOV_DEG * PI / 180.0
         val baseFocal = (min(w, h) / 2.0) / tan(fovRad / 2.0)
         val source = StarProjectionSource(
             mode = sky.mode,
@@ -180,8 +203,8 @@ private fun SkyCanvas(
             focalPx = baseFocal * zoom,
             cx = w / 2.0,
             cy = h / 2.0,
-            latDeg = OBSERVER_LAT,
-            lonDeg = OBSERVER_LON,
+            latDeg = SkyActivity.OBSERVER_LAT,
+            lonDeg = SkyActivity.OBSERVER_LON,
             lstDeg = lstDeg,
         )
 
@@ -194,7 +217,7 @@ private fun SkyCanvas(
         source.project(store, SkyParams.MAG_BRIGHT_ENTITY, sink)
         repeat(sink.count) { i ->
             val radius = SkyParams.starDiameterPx(sink.mag[i]) / 2f
-            val tint = if (sink.id[i] % GOLD_STAR_MOD == 0L) {
+            val tint = if (sink.id[i] % SkyActivity.GOLD_STAR_MOD == 0L) {
                 Color(GlobeTokens.brandGold)
             } else {
                 Color.White
@@ -231,8 +254,8 @@ private fun DrawScope.drawProgrammaticField(
             focalPx = focalPx,
             cx = w / 2.0,
             cy = h / 2.0,
-            latDeg = OBSERVER_LAT,
-            lonDeg = OBSERVER_LON,
+            latDeg = SkyActivity.OBSERVER_LAT,
+            lonDeg = SkyActivity.OBSERVER_LON,
             lstDeg = lstDeg,
             out = out,
         )
@@ -305,24 +328,3 @@ internal data class CosmoLabel(
     val yearGanzhi: String,
     val monthJian: String,
 )
-
-/** 无定位默认观测点：长安示意 34.34°N / 108.94°E，与投影源既有默认值同口径。 */
-private const val OBSERVER_LAT: Double = 34.34
-private const val OBSERVER_LON: Double = 108.94
-
-/** 东八区偏移分钟；南充与默认观测点同属北京时间口径。 */
-private const val ZONE_OFFSET_MINUTES: Int = 480
-
-/** 天外上帝视角视场 90°；地上观 60° 归地球仪宿主，本页暂只挂天外视角。 */
-private const val SKY_HEAVEN_FOV_DEG: Double = 90.0
-
-/** 拖动灵敏度：单 px 平移折算的偏航 / 俯仰角度。 */
-private const val DRAG_YAW_DEG_PER_PX: Double = 0.25
-private const val DRAG_PITCH_DEG_PER_PX: Double = 0.25
-
-/** 捏合缩放倍率上下限；1 = 基准焦距。 */
-private const val MIN_ZOOM: Float = 0.5f
-private const val MAX_ZOOM: Float = 3.0f
-
-/** 亮星染金取模槽位：与种子散点 gold 标记相互独立，仅用于真实目录星染色。 */
-private const val GOLD_STAR_MOD: Long = 17L

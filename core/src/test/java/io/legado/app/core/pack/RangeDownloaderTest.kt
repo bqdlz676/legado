@@ -51,7 +51,7 @@ class RangeDownloaderTest {
         val full = ByteArray(100) { (it % 256).toByte() }
         val half = full.copyOfRange(0, 50)
         val disk = MemPackDisk()
-        disk.openWrite("pack/p1.part")!!.use { it.write(half) }
+        requireNotNull(disk.openWrite("pack/p1.part")) { "part 写通道应可打开" }.use { it.write(half) }
 
         val transport = FakeTransport(mapOf("url/p1" to full))
         val outcome = downloader(transport, disk).download(
@@ -63,7 +63,7 @@ class RangeDownloaderTest {
 
         assertTrue(outcome is DownloadOutcome.Done)
         assertEquals(100L, disk.length("pack/p1.part"))
-        assertArrayEquals(full, disk.openRead("pack/p1.part")!!.readBytes())
+        assertArrayEquals(full, requireNotNull(disk.openRead("pack/p1.part")) { "part 读通道应可打开" }.readBytes())
         assertEquals("续传起点应为已落盘的 50 字节", 50L, transport.requestedStarts.first())
     }
 
@@ -71,7 +71,7 @@ class RangeDownloaderTest {
     fun `已落满 不重下直接完成`() {
         val full = ByteArray(40) { 7 }
         val disk = MemPackDisk()
-        disk.openWrite("pack/p1.part")!!.use { it.write(full) }
+        requireNotNull(disk.openWrite("pack/p1.part")) { "part 写通道应可打开" }.use { it.write(full) }
         val transport = FakeTransport(mapOf("url/p1" to full))
 
         val outcome = downloader(transport, disk).download(
@@ -94,7 +94,7 @@ class RangeDownloaderTest {
 
         assertTrue(outcome is DownloadOutcome.Done)
         assertEquals(3, transport.requestedStarts.size)
-        assertArrayEquals(full, disk.openRead("pack/p1.part")!!.readBytes())
+        assertArrayEquals(full, requireNotNull(disk.openRead("pack/p1.part")) { "part 读通道应可打开" }.readBytes())
     }
 
     @Test

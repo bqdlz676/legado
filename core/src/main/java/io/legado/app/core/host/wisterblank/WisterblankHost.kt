@@ -41,8 +41,6 @@ class WisterblankHost {
     var stats: WisterblankStats = WisterblankStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: BlankEvent): BlankResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -78,7 +76,6 @@ class WisterblankHost {
                 clusterLength = e.clusterLength,
                 flowerCount = e.flowerCount,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -99,7 +96,6 @@ class WisterblankHost {
                 clusterLength = e.clusterLength,
                 flowerCount = e.flowerCount,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -120,7 +116,6 @@ class WisterblankHost {
                 clusterLength = e.clusterLength,
                 flowerCount = 0,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -133,7 +128,6 @@ class WisterblankHost {
             clusterLength = e.clusterLength,
             flowerCount = e.flowerCount,
         )
-        configured = true
         reasonCode = 0
         lastMark = BlankMark.READY
         lastHint = ""
@@ -151,7 +145,6 @@ class WisterblankHost {
             clusterLength = 0,
             flowerCount = 0,
         )
-        configured = false
         stage = BlankStage.Empty
         reasonCode = 0
         lastMark = BlankMark.READY

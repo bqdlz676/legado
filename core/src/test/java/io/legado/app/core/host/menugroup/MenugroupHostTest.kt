@@ -162,4 +162,39 @@ class MenugroupHostTest {
         assertTrue(snap.containsKey("degradedCount"))
         assertTrue(snap.containsKey("clampedCount"))
     }
+
+    @Test
+    fun `non positive capacity degrades`() {
+        val h = host()
+        h.dispatch(GroupEvent.ItemsReady(listOf(item("c1", GroupDomain.Copy)), 0))
+        assertEquals(GroupStage.Degraded, h.stage)
+    }
+
+    @Test
+    fun `event total increments per dispatched event`() {
+        val h = host()
+        h.dispatch(GroupEvent.ItemsReady(listOf(item("c1", GroupDomain.Copy)), 3))
+        assertEquals(1, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `snapshot exposes stable six keys`() {
+        val snap = host().stats.snapshot()
+        assertEquals(6, snap.size)
+        assertTrue(snap.containsKey("rejectedCount"))
+        assertTrue(snap.containsKey("cycleCount"))
+    }
+
+    @Test
+    fun `empty baseline snapshot all zero`() {
+        assertTrue(MenugroupStats.Empty.snapshot().values.all { it == 0 })
+    }
+
+    @Test
+    fun `all disabled items yield empty stage`() {
+        val h = host()
+        h.dispatch(GroupEvent.ItemsReady(listOf(item("c1", GroupDomain.Copy, enabled = false)), 3))
+        assertEquals(GroupStage.Empty, h.stage)
+        assertTrue(h.state.groups.isEmpty())
+    }
 }

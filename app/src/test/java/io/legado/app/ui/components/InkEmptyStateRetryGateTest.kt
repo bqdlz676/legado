@@ -1,6 +1,7 @@
 package io.legado.app.ui.components
 
 import io.legado.app.ui.components.contract.ComponentVisualState
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

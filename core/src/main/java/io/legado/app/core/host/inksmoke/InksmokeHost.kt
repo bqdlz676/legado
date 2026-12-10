@@ -131,19 +131,14 @@ class InksmokeHost {
         rawWisps = n
 
         recomputeCurling()
+        // 浊塞由散度闸门判定：缕数事件只回读 turbid 快照标记，不重复累计浊塞计数，避免同态双计；浊塞计数只在散度 setter 收口。
         turbid = dispersion > TURBID_GATE
-        when {
-            clamped -> {
-                degraded = true
-                stats = stats.copy(clampedCount = stats.clampedCount + 1)
-                lastMark = InksmokeMark.CLAMPED
-            }
-            turbid -> {
-                degraded = true
-                stats = stats.copy(turbidCount = stats.turbidCount + 1)
-                lastMark = InksmokeMark.TURBID
-            }
-            else -> lastMark = InksmokeMark.PLAIN
+        if (clamped) {
+            degraded = true
+            stats = stats.copy(clampedCount = stats.clampedCount + 1)
+            lastMark = InksmokeMark.CLAMPED
+        } else {
+            lastMark = InksmokeMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

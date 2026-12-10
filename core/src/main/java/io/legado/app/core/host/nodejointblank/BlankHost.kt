@@ -6,8 +6,11 @@ package io.legado.app.core.host.nodejointblank
 /** 兜底解析入口；无内部状态，同一入参重复解析结果一致（幂等）。 */
 class BlankHost {
 
-    /** 主入口：按兜底类型把脏入参收敛为安全默认值。
-     *  分派顺序与 BlankKind 枚举一致；未识别类型回落全默认并记未知码。 */
+    /**
+     * 主入口。
+     * 为什么类型分派与夹取回落收口在本入口：六类分支顺序、边界夹取与默认回落只随本入口推进，
+     * 外部不就地改安全值，同一脏入参重复解析回落一致，未识别类型也落全默认而不抛异常。
+     */
     fun resolve(input: BlankInput): BlankResult {
         val safe = when (input.kind) {
             BlankKind.EMPTY_SEGMENT -> emptySegment(input)

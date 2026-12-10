@@ -15,7 +15,6 @@ class RingpitchweightHost {
 
     /** 最近一次入参留存：切换权重方案时用同一批样本重排，避免界面二次录入。 */
     private var lastSamples: List<RingpitchSample> = emptyList()
-    private var lastScheme: WeightScheme = WeightScheme.BALANCED
     private var lastTopK: Int = 0
 
     fun state(): RingpitchweightState = currentState
@@ -54,7 +53,6 @@ class RingpitchweightHost {
             return currentState
         }
         lastSamples = samples
-        lastScheme = scheme
         lastTopK = topK
         currentState = produceRanked(samples, topK, scheme)
         stats = when (currentState) {
@@ -140,7 +138,7 @@ class RingpitchweightHost {
      * NaN 音高视为无效样本。
      */
     private fun pitchScore(pitchHz: Double): Double? {
-        if (pitchHz.isNaN()) return null
+        if (!pitchHz.isFinite()) return null
         val span = RingpitchweightBounds.PITCH_HIGH_HZ - RingpitchweightBounds.PITCH_LOW_HZ
         val raw = (pitchHz - RingpitchweightBounds.PITCH_LOW_HZ) / span
         return clamp01(raw)
@@ -153,6 +151,7 @@ class RingpitchweightHost {
      */
     private fun consistencyScore(walls: List<Double>): Double? {
         if (walls.isEmpty()) return null
+        if (walls.any { !it.isFinite() || it <= 0.0 }) return null
         val mean = walls.sumOf { it } / walls.size
         if (mean <= 0.0) return null
         val variance = walls.sumOf { (it - mean) * (it - mean) } / walls.size

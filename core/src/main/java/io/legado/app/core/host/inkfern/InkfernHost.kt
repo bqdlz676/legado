@@ -77,6 +77,12 @@ class InkfernHost {
     /** 上一条原始墨绿浓淡；用于判据⑤幂等比对。 */
     private var lastRawDepth: Float? = null
 
+    /** 当前团蹙标记（快照回读）。 */
+    private var curled: Boolean = false
+
+    /** 上一帧团蹙状态：用于 false→true 边沿触发，避免同一记录被两个 setter 重复计次。 */
+    private var wasCurled: Boolean = false
+
     /** 降级置位：发生过 clamped / curled 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
@@ -103,17 +109,14 @@ class InkfernHost {
         lastRawFronds = n
         lastRawDepth = depth
 
+        refreshCurled()
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkfernMark.CLAMPED
             }
-            curledNow() -> {
-                degraded = true
-                stats = stats.copy(curledCount = stats.curledCount + 1)
-                lastMark = InkfernMark.CURLED
-            }
+            curled -> lastMark = InkfernMark.CURLED
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
                 lastMark = InkfernMark.IDEMPOTENT
@@ -146,17 +149,14 @@ class InkfernHost {
         lastRawFronds = fronds
         lastRawDepth = d
 
+        refreshCurled()
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = InkfernMark.CLAMPED
             }
-            curledNow() -> {
-                degraded = true
-                stats = stats.copy(curledCount = stats.curledCount + 1)
-                lastMark = InkfernMark.CURLED
-            }
+            curled -> lastMark = InkfernMark.CURLED
             idempotent -> {
                 stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
                 lastMark = InkfernMark.IDEMPOTENT
@@ -174,6 +174,8 @@ class InkfernHost {
         fronds = FROND_MIN
         depth = DEPTH_MIN
         hasFronds = false
+        curled = false
+        wasCurled = false
         lastRawFronds = null
         lastRawDepth = null
         degraded = false
@@ -221,7 +223,7 @@ class InkfernHost {
         state = FernState(
             spec = FernSpec(frondCount = fronds, inkDepth = depth),
             spread = spread,
-            curled = curledNow(),
+            curled = curled,
         )
         return state
     }
@@ -234,4 +236,15 @@ class InkfernHost {
 
     /** 舒展度 < 0.3 即团蹙（判据④）。 */
     private fun curledNow(): Boolean = computeSpread() < CURL_SPREAD
+
+    /** 合取从属标记：只在 false→true 边沿累计，两个 setter 共用本段判定，同一条记录不双计。 */
+    private fun refreshCurled() {
+        val next = curledNow()
+        if (next && !wasCurled) {
+            degraded = true
+            stats = stats.copy(curledCount = stats.curledCount + 1)
+        }
+        wasCurled = next
+        curled = next
+    }
 }

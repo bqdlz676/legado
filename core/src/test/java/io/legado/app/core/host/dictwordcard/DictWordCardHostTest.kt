@@ -183,4 +183,32 @@ class DictWordCardHostTest {
         assertEquals(0, empty["noopCount"])
         assertEquals(0, empty["orderedCount"])
     }
+
+    @Test
+    fun `toggle expand on null card is rejected`() {
+        val h = DictWordCardHost()
+        h.dispatch(DictWordCardEvent.ToggleExpand)
+        assertEquals(DictWordCardMark.REJECTED, h.lastMark)
+        assertEquals(1, h.stats.rejectedCount)
+        assertFalse(h.state.expanded)
+    }
+
+    @Test
+    fun `event total counts every dispatch`() {
+        val h = DictWordCardHost()
+        h.dispatch(DictWordCardEvent.Load(makeCard("rʌn", listOf(WordSense("n.", "跑")))))
+        h.dispatch(DictWordCardEvent.ToggleStar)
+        assertEquals(2, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `snapshot carries all six stat keys`() {
+        val h = DictWordCardHost()
+        h.dispatch(DictWordCardEvent.Load(makeCard("rʌn", listOf(WordSense("n.", "跑")))))
+        val snap = h.stats.snapshot()
+        assertEquals(
+            setOf("eventTotal", "rejectedCount", "droppedCount", "nullPhoneticCount", "noopCount", "orderedCount"),
+            snap.keys,
+        )
+    }
 }

@@ -48,7 +48,8 @@ class FishweightHostTest {
         assertFalse(h.state.resolved)
         assertTrue(h.state.pierced)
         assertEquals(7, h.state.raisedHeight)
-        assertEquals(0, h.state.remainingThickness)
+        // 余厚口径 max(纸厚−压深, 0)：压深 7 < 纸厚 10，压穿只改 pierced/降级，不清零余厚 → 10−7=3
+        assertEquals(3, h.state.remainingThickness)
         assertEquals(6, h.state.advisedDepth)
         assertEquals(WeightReason.PIERCE, h.state.reason)
         assertEquals("fishweight-pierce", h.state.messageKey)
@@ -95,7 +96,8 @@ class FishweightHostTest {
         press(h, 5, 8)
         assertTrue(h.state.pierced)
         assertEquals(5, h.state.raisedHeight)
-        assertEquals(0, h.state.remainingThickness)
+        // 余厚口径 max(纸厚−压深, 0)：压深 5 < 纸厚 8，压穿不清零余厚 → 8−5=3
+        assertEquals(3, h.state.remainingThickness)
         assertEquals(4, h.state.advisedDepth)
         assertEquals(WeightStage.Degraded, h.stage)
     }
@@ -196,5 +198,43 @@ class FishweightHostTest {
         press(h, 7, 10)
         h.dispatch(WeightEvent.Reset)
         assertEquals(3, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `综合批次六计数与快照键集合`() {
+        val h = host()
+        press(h, 6, 10)
+        press(h, 0, 10)
+        press(h, 7, 10)
+        press(h, 6, 0)
+        val s = h.stats
+        assertEquals(4, s.eventTotal)
+        assertEquals(1, s.readyCount)
+        assertEquals(1, s.emptyCount)
+        assertEquals(1, s.degradedCount)
+        assertEquals(1, s.pierceCount)
+        assertEquals(1, s.invalidCount)
+        val snap = s.snapshot()
+        assertEquals(6, snap.size)
+        assertTrue(snap.containsKey("eventTotal"))
+        assertTrue(snap.containsKey("pierceCount"))
+        assertTrue(snap.containsKey("degradedCount"))
+    }
+
+    @Test
+    fun `复位保留累计统计失败事件不冲抵前态计数`() {
+        val h = host()
+        press(h, 6, 10)
+        h.dispatch(WeightEvent.Reset)
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(1, h.stats.readyCount)
+        assertEquals(0, h.stats.emptyCount)
+
+        val h2 = host()
+        press(h2, 6, 10)
+        press(h2, -2, 1)
+        assertEquals(1, h2.stats.readyCount)
+        assertEquals(1, h2.stats.invalidCount)
+        assertEquals(2, h2.stats.eventTotal)
     }
 }

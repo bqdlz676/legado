@@ -55,7 +55,8 @@ class QaCheckTest {
         ).single()
         assertEquals(IssueType.ORPHAN_LINE, issue.type)
         assertEquals(Severity.FIXABLE, issue.severity)
-        assertTrue(issue.suggestion!!.contains("前推一行"))
+        val suggestion = requireNotNull(issue.suggestion) { "质检建议应在场" }
+        assertTrue(suggestion.contains("前推一行"))
     }
 
     @Test
@@ -66,7 +67,8 @@ class QaCheckTest {
         ).single()
         assertEquals(IssueType.WIDOW_LINE, issue.type)
         assertEquals(Severity.FIXABLE, issue.severity)
-        assertTrue(issue.suggestion!!.contains("回拉一行"))
+        val suggestion = requireNotNull(issue.suggestion) { "质检建议应在场" }
+        assertTrue(suggestion.contains("回拉一行"))
     }
 
     @Test
@@ -76,7 +78,8 @@ class QaCheckTest {
             listOf(line(0, 1, "远", charCount = 1, widthSum = charWidth)),
         ).single()
         assertEquals(IssueType.SINGLE_CHAR, issue.type)
-        assertTrue(issue.suggestion!!.contains("压缩到本行"))
+        val suggestion = requireNotNull(issue.suggestion) { "质检建议应在场" }
+        assertTrue(suggestion.contains("压缩到本行"))
     }
 
     @Test
@@ -98,7 +101,8 @@ class QaCheckTest {
         val report = QaReport.run(listOf(crowded), crowdingPolicy, charWidth)
         val issue = report.issues.single { it.type == IssueType.CROWDED }
         assertEquals(Severity.FIXABLE, issue.severity)
-        assertTrue(issue.suggestion!!.contains("回拉一行"))
+        val suggestion = requireNotNull(issue.suggestion) { "质检建议应在场" }
+        assertTrue(suggestion.contains("回拉一行"))
 
         // 段尾行余白同样小属正常留尾白，不应判挤。
         val tail = line(0, 4, "松风满袖", end = true, trailingGap = 2f)
@@ -113,7 +117,8 @@ class QaCheckTest {
         val report = QaReport.run(listOf(loose), crowdingPolicy, charWidth)
         val issue = report.issues.single { it.type == IssueType.LOOSE }
         assertEquals(Severity.FIXABLE, issue.severity)
-        assertTrue(issue.suggestion!!.contains("收紧字距"))
+        val suggestion = requireNotNull(issue.suggestion) { "质检建议应在场" }
+        assertTrue(suggestion.contains("收紧字距"))
     }
 
     @Test
@@ -135,7 +140,8 @@ class QaCheckTest {
             listOf(line(0, 8, "，山行")) ,
         ).single { it.type == IssueType.PUNCT_LINE_START }
         assertEquals(Severity.FATAL, issue.severity)
-        assertTrue(issue.suggestion!!.contains("同行"))
+        val suggestion = requireNotNull(issue.suggestion) { "质检建议应在场" }
+        assertTrue(suggestion.contains("同行"))
     }
 
     @Test
@@ -145,7 +151,8 @@ class QaCheckTest {
             listOf(line(0, 9, "他说“")),
         ).single { it.type == IssueType.OPEN_QUOTE_LINE_END }
         assertEquals(Severity.FATAL, issue.severity)
-        assertTrue(issue.suggestion!!.contains("回拉一行"))
+        val suggestion = requireNotNull(issue.suggestion) { "质检建议应在场" }
+        assertTrue(suggestion.contains("回拉一行"))
     }
 
     @Test

@@ -197,13 +197,13 @@ class ImportReplaceRuleDialog() : BaseDialogFragment(R.layout.dialog_recycler_vi
             payloads: MutableList<Any>
         ) {
             binding.run {
-                cbSourceName.isChecked = viewModel.selectStatus[holder.layoutPosition]
+                cbSourceName.isChecked = viewModel.selectStatus.getOrElse(holder.layoutPosition) { false }
                 cbSourceName.text = if (item.group.isNullOrBlank()) {
                     item.name
                 } else {
                     "${item.name}(${item.group})"
                 }
-                val localRule = viewModel.checkRules[holder.layoutPosition]
+                val localRule = viewModel.checkRules.getOrNull(holder.layoutPosition)
                 tvSourceState.setText(
                     when {
                         localRule == null -> R.string.import_status_new
@@ -221,16 +221,20 @@ class ImportReplaceRuleDialog() : BaseDialogFragment(R.layout.dialog_recycler_vi
         override fun registerListener(holder: ItemViewHolder, binding: ItemSourceImportBinding) {
             binding.run {
                 cbSourceName.setOnUserCheckedChangeListener { isChecked ->
-                    viewModel.selectStatus[holder.layoutPosition] = isChecked
+                    holder.layoutPosition.takeIf { it in viewModel.selectStatus.indices }?.let {
+                        viewModel.selectStatus[it] = isChecked
+                    }
                     upSelectText()
                 }
                 root.onClick {
                     cbSourceName.isChecked = !cbSourceName.isChecked
-                    viewModel.selectStatus[holder.layoutPosition] = cbSourceName.isChecked
+                    holder.layoutPosition.takeIf { it in viewModel.selectStatus.indices }?.let {
+                        viewModel.selectStatus[it] = cbSourceName.isChecked
+                    }
                     upSelectText()
                 }
                 tvOpen.setOnClickListener {
-                    val source = viewModel.allRules[holder.layoutPosition]
+                    val source = viewModel.allRules.getOrNull(holder.layoutPosition) ?: return@setOnClickListener
                     showDialogFragment(
                         CodeDialog(
                             GSON.toJson(source),

@@ -159,4 +159,19 @@ class RopeliftstepHostTest {
         val comparison = host.compareByLoad(left, right)
         assertEquals("right", comparison.laterId)
     }
+
+    @Test
+    fun zeroLoadSitsOnLowerBucketBound() {
+        // 0 千克是下桶阶下界等号，合法落下桶、非抵界
+        val result = host.classify(0.0)
+        assertTrue(result.isOk)
+        assertEquals(LiftStep.LOWER_BUCKET, result.step)
+        assertFalse(result.isBoundary)
+    }
+
+    @Test
+    fun isValidLoadAcceptsZeroAndRejectsNegative() {
+        assertTrue(host.isValidLoad(0.0))
+        assertFalse(host.isValidLoad(-0.1))
+    }
 }

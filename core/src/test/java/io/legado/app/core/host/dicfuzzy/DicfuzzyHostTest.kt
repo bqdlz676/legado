@@ -135,4 +135,30 @@ class DicfuzzyHostTest {
         h.match("abc", listOf(entry("abc", 1)))
         assertEquals(DicfuzzyStage.Ready, h.stage())
     }
+
+    @Test
+    fun `stage mirrors degraded and empty state`() {
+        val h = host(2)
+        h.match("abc", listOf(entry("abc", 1), entry("xyz", 1)))
+        assertEquals(DicfuzzyStage.Degraded, h.stage())
+        h.match("  ", emptyList())
+        assertEquals(DicfuzzyStage.Empty, h.stage())
+    }
+
+    @Test
+    fun `threshold outside range clamps to bounds`() {
+        val wide = DicfuzzyHost(99)
+        val wideState = wide.match("abc", listOf(entry("xyz", 1)))
+        assertTrue(wideState is DicfuzzyState.Ready)
+        val tight = DicfuzzyHost(-1)
+        val tightState = tight.match("abc", listOf(entry("abc", 1), entry("abd", 1)))
+        val degraded = tightState as DicfuzzyState.Degraded
+        assertEquals(listOf("abc"), degraded.matches.map { it.word })
+    }
+
+    @Test
+    fun `stats bumps produce immutable counters`() {
+        val s = DicfuzzyStats.Empty.bumpQuery().bumpMatched(3).bumpRejected(2)
+        assertEquals(DicfuzzySnapshot(1, 3, 2), s.snapshot())
+    }
 }

@@ -154,4 +154,23 @@ class Inkmalachite5HostTest {
         val emptySnap = Inkmalachite5Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names green field`() {
+        val h = Inkmalachite5Host()
+        h.dispatch(Inkmalachite5Event.SetBand(7))
+        h.dispatch(Inkmalachite5Event.SetGreen(Float.NaN))
+        assertTrue(h.reason!!.contains("绿比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = Inkmalachite5Host()
+        h.dispatch(Inkmalachite5Event.SetBand(7))
+        h.dispatch(Inkmalachite5Event.SetGreen(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkmalachite5Event.Reset)
+        assertEquals(Inkmalachite5Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(Inkmalachite5Mark.PLAIN, h.lastMark)
+    }
 }

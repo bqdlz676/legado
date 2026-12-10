@@ -115,4 +115,23 @@ class SyncpullHostTest {
         assertEquals(0, h.state.mergedCount)
         assertEquals(PullStage.Empty, h.stage)
     }
+
+    // 主路径：条目修改时刻 0L 等号非负下限，合法并入，计远端新增。
+    @Test
+    fun `zero modified time accepted lower bound`() {
+        val h = host()
+        merge(h, remote = listOf(PullEntry("b", 0L, "r")))
+        assertEquals(1, h.stats.addedCount)
+        assertEquals(1, h.state.mergedCount)
+    }
+
+    // 边界：合并 nowMs 为 0L 等号非负下限，合法不判非法，落 Ready。
+    @Test
+    fun `zero nowMs accepted lower bound`() {
+        val h = host()
+        merge(h, local = listOf(PullEntry("a", 100L, "l")), nowMs = 0L)
+        assertEquals(PullStage.Ready, h.stage)
+        // localWon 只在双端条目竞争时计（主件 96-103）；仅本地保留无对手不算胜出（KDoc:5「仅本地保留」），localWon=0。
+        assertEquals(0, h.stats.localWon)
+    }
 }

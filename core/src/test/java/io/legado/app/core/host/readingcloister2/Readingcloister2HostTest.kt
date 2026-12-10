@@ -188,4 +188,22 @@ class Readingcloister2HostTest {
         val emptySnap = Readingcloister2Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 事件总数随每条事件累加。
+    @Test
+    fun `event total accumulates across events`() {
+        val h = Readingcloister2Host()
+        h.dispatch(Readingcloister2Event.SetGap(1000f))
+        h.dispatch(Readingcloister2Event.SetBridges(3))
+        assertEquals(2, h.stats.eventTotal)
+    }
+
+    // 边界：只设廊距、连桥未设取 0，连通度 = 0×0.7 + (1−400/2000)×0.3 = 0.24，不判绕远。
+    @Test
+    fun `gap only blends zero bridge part`() {
+        val h = Readingcloister2Host()
+        h.dispatch(Readingcloister2Event.SetGap(400f))
+        assertEquals(0.24f, h.state.connectivity, 1e-3f)
+        assertFalse(h.state.detour)
+    }
 }

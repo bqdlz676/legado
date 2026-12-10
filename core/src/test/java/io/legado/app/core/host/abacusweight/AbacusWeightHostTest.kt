@@ -198,4 +198,106 @@ class AbacusWeightHostTest {
         assertEquals(1.0, host.schemeWeightSum(AbacusWeightScheme.PRECISION_FIRST), 1e-9)
         assertEquals(1.0, host.schemeWeightSum(AbacusWeightScheme.BALANCED), 1e-9)
     }
+
+    // 方案名与错误码回查：未知名回落均衡，未登记码回落内部兜底。
+    @Test
+    fun schemeAndCodeLookup() {
+        assertEquals(AbacusWeightScheme.RANGE_FIRST, AbacusWeightScheme.byName("RANGE_FIRST"))
+        assertEquals(AbacusWeightScheme.BALANCED, AbacusWeightScheme.byName("nope"))
+        assertEquals(AbacusWeightCode.OK, AbacusWeightCode.fromCode(0))
+        assertEquals(AbacusWeightCode.ERR_TOPK_INVALID, AbacusWeightCode.fromCode(2))
+        assertEquals(AbacusWeightCode.ERR_INTERNAL, AbacusWeightCode.fromCode(99))
+    }
+
+    // 榜首总分：单条量程优先总分 = 0.7×0.6 + 0.3×0.4 = 0.54。
+    @Test
+    fun topScoreValue() {
+        val items = listOf(AbacusWeightItem("x", 0.6, 0.4))
+        val result = host.rank(items, AbacusWeightConfig(AbacusWeightScheme.RANGE_FIRST, 1))
+        assertEquals(0.54, result.topScore(), 1e-9)
+    }
+
+    // 换方案重排：精度优先下精度高分条目反超榜首。
+    @Test
+    fun reswitchFlipsTop() {
+        val items = listOf(
+            AbacusWeightItem("a", 0.9, 0.1),
+            AbacusWeightItem("b", 0.1, 0.9)
+        )
+        val original = host.rank(items, AbacusWeightConfig(AbacusWeightScheme.RANGE_FIRST, 2))
+        assertEquals("a", original.allRanked.first().id)
+        val switched = host.reswitch(items, original, AbacusWeightScheme.PRECISION_FIRST)
+        assertEquals("b", switched.allRanked.first().id)
+    }
+
+    // 榜首依赖项：精度贡献高判精度；错误空榜回落“无”。
+    @Test
+    fun leadingContributorPrecisionAndEmpty() {
+        val items = listOf(AbacusWeightItem("c", 0.1, 0.9))
+        val result = host.rank(items, AbacusWeightConfig(AbacusWeightScheme.PRECISION_FIRST, 1))
+        assertEquals("精度", host.leadingContributor(result))
+        val empty = host.rank(emptyList(), AbacusWeightConfig(AbacusWeightScheme.BALANCED, 1))
+        assertEquals("无", host.leadingContributor(empty))
+    }
+
+    // 统计累计：成功 + 错误各一条，成功率 0.5，贡献拆分与均值取具体值。
+    @Test
+    fun statsAccumulateSuccessAndError() {
+        val stats = AbacusWeightStats()
+        val items = listOf(
+            AbacusWeightItem("a", 0.5, 0.5),
+            AbacusWeightItem("b", 0.9, 0.1)
+        )
+        val success = host.rank(items, AbacusWeightConfig(AbacusWeightScheme.RANGE_FIRST, 2))
+        val error = host.rank(emptyList(), AbacusWeightConfig(AbacusWeightScheme.BALANCED, 1))
+        stats.record(success)
+        stats.record(error)
+        val snap = stats.snapshot()
+        assertEquals(2, snap.submissions)
+        assertEquals(1, snap.successCount)
+        assertEquals(1, snap.errorCount)
+        assertEquals(0.5, snap.successRate, 1e-9)
+        assertEquals(2, stats.rankedTotalCount())
+        assertEquals(0.58, stats.averageTotalScore(), 1e-9)
+        assertEquals(0.98 / 1.16, stats.rangeContribShare(), 1e-9)
+        assertEquals(0.66, stats.averageTopScore(), 1e-9)
+        assertEquals(1, stats.countOfScheme(AbacusWeightScheme.RANGE_FIRST))
+        assertEquals(0, stats.countOfScheme(AbacusWeightScheme.BALANCED))
+        assertEquals(1, stats.schemeDistribution()["RANGE_FIRST"])
+    }
+
+    // 批量记录：两条成功提交逐条入账。
+    @Test
+    fun recordAllBatches() {
+        val stats = AbacusWeightStats()
+        val items = listOf(AbacusWeightItem("a", 0.5, 0.5))
+        val one = host.rank(items, AbacusWeightConfig(AbacusWeightScheme.BALANCED, 1))
+        stats.recordAll(listOf(one, one))
+        assertEquals(2, stats.snapshot().submissions)
+        assertEquals(2, stats.snapshot().successCount)
+    }
+
+    // 清空累计：复位后空账、零值。
+    @Test
+    fun resetClearsAll() {
+        val stats = AbacusWeightStats()
+        val items = listOf(AbacusWeightItem("a", 0.5, 0.5))
+        stats.record(host.rank(items, AbacusWeightConfig(AbacusWeightScheme.BALANCED, 1)))
+        stats.reset()
+        assertTrue(stats.snapshot().isEmpty())
+        assertEquals(0.0, stats.successRate(), 1e-9)
+        assertEquals(0, stats.rankedTotalCount())
+    }
+
+    // 合并两账：提交次数与上榜条数相加。
+    @Test
+    fun mergeAddsCounters() {
+        val items = listOf(AbacusWeightItem("a", 0.5, 0.5), AbacusWeightItem("b", 0.7, 0.3))
+        val one = host.rank(items, AbacusWeightConfig(AbacusWeightScheme.BALANCED, 2))
+        val stats1 = AbacusWeightStats().apply { record(one) }
+        val stats2 = AbacusWeightStats().apply { record(one) }
+        stats1.merge(stats2)
+        assertEquals(2, stats1.snapshot().submissions)
+        assertEquals(4, stats1.rankedTotalCount())
+    }
 }

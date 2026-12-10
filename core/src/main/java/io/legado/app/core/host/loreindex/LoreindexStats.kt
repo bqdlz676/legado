@@ -1,5 +1,7 @@
 package io.legado.app.core.host.loreindex
 
+import kotlin.math.max
+
 /**
  * 索引树统计只读快照（供壳层接线观测打点，不参与挂树判定）。
  *
@@ -52,7 +54,7 @@ class LoreindexStats(
         emitted = emitted + other.emitted,
         slotted = slotted + other.slotted,
         misses = misses + other.misses,
-        lastMs = maxOf(lastMs, other.lastMs),
+        lastMs = max(lastMs, other.lastMs),
     )
 
     /** 只读快照：字段名稳定，供观测层消费。 */

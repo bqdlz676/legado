@@ -58,7 +58,7 @@ class PageTurnEffectHost {
     /** 拖拽锚点 x；null 表示尚未开始拖拽。 */
     private var anchorX: Float? = null
 
-    /** 事件入口。 */
+    /** 事件入口：先累计事件总数再分发；坏输入落 Failed 不改已有手势态，手势态只由封闭事件迁移。 */
     fun dispatch(event: PageTurnEvent): TurnState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -83,12 +83,13 @@ class PageTurnEffectHost {
     }
 
     private fun onDrag(x: Float): TurnState {
-        if (anchorX == null) {
+        val anchor = anchorX
+        if (anchor == null) {
             reject("NO_DRAG", "drag before begin")
             return state
         }
         if (!x.isFinite()) return invalid("BAD_X", "drag x not finite")
-        val raw = (x - anchorX!!) / DRAG_SPAN_PX
+        val raw = (x - anchor) / DRAG_SPAN_PX
         val clampedRatio = raw.coerceIn(0f, 1f)
         if (clampedRatio != raw) {
             stats = stats.copy(clampedCount = stats.clampedCount + 1)

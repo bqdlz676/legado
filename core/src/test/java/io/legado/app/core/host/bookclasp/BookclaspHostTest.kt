@@ -146,4 +146,49 @@ class BookclaspHostTest {
         val emptySnap = BookclaspStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `clean run success counters and clasp`() {
+        val h = BookclaspHost()
+        h.dispatch(BookclaspEvent.SetTongue(10f))
+        h.dispatch(BookclaspEvent.SetTension(0.5f))
+        h.dispatch(BookclaspEvent.Clasp)
+        val snap = h.stats.snapshot()
+        assertEquals(3, snap["eventTotal"])
+        assertEquals(3, snap["successCount"])
+        assertEquals(0, snap["rejectedCount"])
+        assertEquals(0, snap["clampedCount"])
+        assertEquals(0, snap["stiffCount"])
+        assertEquals(BookclaspStage.Ready, h.stage)
+    }
+
+    @Test
+    fun `failed stage locks later events`() {
+        val h = BookclaspHost()
+        h.dispatch(BookclaspEvent.SetTension(Float.NaN))
+        h.dispatch(BookclaspEvent.SetTongue(10f))
+        h.dispatch(BookclaspEvent.Clasp)
+        assertEquals(BookclaspStage.Failed, h.stage)
+        assertTrue(h.reason != null)
+        assertEquals(2, h.stats.rejectedCount)
+    }
+
+    @Test
+    fun `reset keeps stats and clears reason`() {
+        val h = BookclaspHost()
+        h.dispatch(BookclaspEvent.SetTongue(1f))
+        h.dispatch(BookclaspEvent.Reset)
+        assertEquals(BookclaspStage.Empty, h.stage)
+        assertTrue(h.reason == null)
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(1, h.stats.clampedCount)
+    }
+
+    @Test
+    fun `non finite tongue fails host`() {
+        val h = BookclaspHost()
+        h.dispatch(BookclaspEvent.SetTongue(Float.POSITIVE_INFINITY))
+        assertEquals(BookclaspStage.Failed, h.stage)
+        assertEquals(BookclaspMark.INVALID, h.lastMark)
+    }
 }

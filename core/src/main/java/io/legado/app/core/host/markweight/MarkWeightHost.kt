@@ -2,6 +2,8 @@
 // 职责：算加权总分、拆两段贡献占比、排戥次并截 TopK；非法项留痕不抛异常。
 package io.legado.app.core.host.markweight
 
+import kotlin.math.min
+
 class MarkWeightHost {
 
     // 单条评分：公开供对照调用；非法入参回零分模型，错误码标注哪一段非法。
@@ -86,7 +88,7 @@ class MarkWeightHost {
         // TopK：K 非正时取全量；超出条数时按实际条数截。
         val k = when {
             topK <= 0 -> ranked.size
-            else -> minOf(topK, ranked.size)
+            else -> min(topK, ranked.size)
         }
         return if (k == ranked.size) ranked else ranked.subList(0, k)
     }

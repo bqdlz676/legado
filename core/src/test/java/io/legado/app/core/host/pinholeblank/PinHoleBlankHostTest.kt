@@ -139,4 +139,32 @@ class PinHoleBlankHostTest {
         assertEquals(200.0, m.recoveredBelly, 1e-9)
         assertEquals(90.0, m.recoveredDepth, 1e-9)
     }
+
+    @Test
+    fun `classify defaults label helpers`() {
+        assertEquals(PinHoleBlankHost.CASE_EMPTY_BODY, PinHoleBlankHost.classifyCode(0.0, 0.0, 0.0))
+        assertEquals(PinHoleBlankHost.CASE_ZERO_MOUTH, PinHoleBlankHost.classifyCode(0.0, 220.0, 120.0))
+        assertEquals(PinHoleBlankHost.CASE_NEGATIVE_DEPTH, PinHoleBlankHost.classifyCode(180.0, -20.0, 120.0))
+        assertEquals(PinHoleBlankHost.CASE_ALL_NAN, PinHoleBlankHost.classifyCode(Double.NaN, 220.0, 120.0))
+        assertEquals(PinHoleBlankHost.CASE_TOO_HUGE, PinHoleBlankHost.classifyCode(200000.0, 220.0, 120.0))
+        assertEquals(PinHoleBlankHost.CASE_TOO_TINY, PinHoleBlankHost.classifyCode(180.0, 0.5, 120.0))
+        assertEquals(PinHoleBlankHost.CASE_VALID, PinHoleBlankHost.classifyCode(180.0, 220.0, 120.0))
+
+        assertEquals(Triple(180.0, 220.0, 120.0), PinHoleBlankHost.defaultDimensions())
+        assertEquals("极巨", PinHoleBlankHost.caseLabelOf(PinHoleBlankHost.CASE_TOO_HUGE))
+        assertTrue(PinHoleBlankHost.isDefaultRecovered(PinHoleBlankHost.blank(0.0, 0.0, 0.0)))
+        assertFalse(PinHoleBlankHost.isDefaultRecovered(PinHoleBlankHost.blank(180.0, 220.0, 120.0)))
+    }
+
+    @Test
+    fun `zero flag finite flag volume`() {
+        val zeroMouth = PinHoleBlankHost.blank(0.0, 220.0, 120.0)
+        assertTrue(zeroMouth.hasZeroDimension)
+        val valid = PinHoleBlankHost.blank(180.0, 220.0, 120.0)
+        assertFalse(valid.hasZeroDimension)
+        assertTrue(valid.originalFinite)
+        assertTrue(valid.recoveredVolume > 0.0)
+        val nan = PinHoleBlankHost.blank(Double.NaN, 220.0, 120.0)
+        assertFalse(nan.originalFinite)
+    }
 }

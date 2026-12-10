@@ -271,7 +271,7 @@ class VictoryCheckerTest {
         )
         // b1 已歼灭但 a1 在点上（REACH_POINT 达成），两者均达成 → AND 亦胜；
         // 再构造一个只达成子条件之一的阵营验证 AND 不宽松。
-        assertTrue(andOutcome.finished)
+        assertEquals(true, andOutcome.finished)
         val oneSided = listOf(corps("b1", "b", alive = false, strength = 0.0))
         val andPartial = VictoryChecker.check(
             def = andDef,

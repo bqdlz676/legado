@@ -31,7 +31,7 @@ class TimelineModelTest {
     fun `首节点不可后退 末节点不可前进`() {
         val model = sample()
         assertFalse(model.canGoBack)
-        assertTrue(model.canGoForward)
+        assertEquals(true, model.canGoForward)
         assertEquals(0, model.goBack().index)
         assertEquals(1, model.goForward().index)
     }
@@ -39,7 +39,7 @@ class TimelineModelTest {
     @Test
     fun `前进到末节点后箭头状态翻转`() {
         val atEnd = sample().goForward().goForward()
-        assertTrue(atEnd.canGoBack)
+        assertEquals(true, atEnd.canGoBack)
         assertFalse(atEnd.canGoForward)
         assertEquals(2, atEnd.goForward().index)
         assertEquals("鲁隐公三年", atEnd.current()?.eraLabel)

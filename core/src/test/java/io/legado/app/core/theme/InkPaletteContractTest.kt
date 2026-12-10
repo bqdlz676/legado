@@ -31,19 +31,19 @@ class InkPaletteContractTest {
     ) = Contract.derive(seed, mode, minContrast, tiers)
 
     private fun requireDerived(o: InkPaletteOutcome): InkPaletteOutcome.Derived {
-        assertTrue("应派生成功，实得 $o", o is InkPaletteOutcome.Derived); return o as InkPaletteOutcome.Derived
+        assertEquals("应派生成功，实得 $o", true, o is InkPaletteOutcome.Derived); return o as InkPaletteOutcome.Derived
     }
 
     private fun requireAdjusted(o: InkPaletteOutcome): InkPaletteOutcome.Adjusted {
-        assertTrue("应走加深调整，实得 $o", o is InkPaletteOutcome.Adjusted); return o as InkPaletteOutcome.Adjusted
+        assertEquals("应走加深调整，实得 $o", true, o is InkPaletteOutcome.Adjusted); return o as InkPaletteOutcome.Adjusted
     }
 
     private fun requireRejected(o: InkPaletteOutcome): InkPaletteOutcome.Rejected {
-        assertTrue("应拒绝受理，实得 $o", o is InkPaletteOutcome.Rejected); return o as InkPaletteOutcome.Rejected
+        assertEquals("应拒绝受理，实得 $o", true, o is InkPaletteOutcome.Rejected); return o as InkPaletteOutcome.Rejected
     }
 
     private fun requireInsufficientData(o: InkPaletteOutcome): InkPaletteOutcome.InsufficientData {
-        assertTrue("应落数据不足态，实得 $o", o is InkPaletteOutcome.InsufficientData)
+        assertEquals("应落数据不足态，实得 $o", true, o is InkPaletteOutcome.InsufficientData)
         return o as InkPaletteOutcome.InsufficientData
     }
 
@@ -115,13 +115,13 @@ class InkPaletteContractTest {
         // 彩阶独立：强调金标 chromatic、取固定暖金色相，不与任何灰阶 stop 同色。
         val palette = requireDerived(derive()).palette
         val gold = stop(palette, InkRole.ACCENT_GOLD)
-        assertTrue("强调金为彩阶", gold.chromatic)
-        assertTrue("警示朱为彩阶", stop(palette, InkRole.WARN_VERMILION).chromatic)
+        assertEquals("强调金为彩阶", true, gold.chromatic)
+        assertEquals("警示朱为彩阶", true, stop(palette, InkRole.WARN_VERMILION).chromatic)
         val goldHue = Contract.hueDegrees(Contract.unpackArgb(gold.argb))
         assertTrue("强调金色相 ≈ ${Contract.GOLD_HUE}°，实得 $goldHue", hueClose(goldHue, Contract.GOLD_HUE))
         val grayArgs = palette.stops.filter { !it.chromatic }.map { it.argb }
         assertTrue("强调金不与任何灰阶同色", gold.argb !in grayArgs)
-        palette.stops.filter { !it.chromatic }.forEach { assertTrue("灰阶角色不标彩阶", !it.chromatic) }
+        palette.stops.filter { !it.chromatic }.forEach { assertEquals("灰阶角色不标彩阶", false, it.chromatic) }
     }
 
     @Test

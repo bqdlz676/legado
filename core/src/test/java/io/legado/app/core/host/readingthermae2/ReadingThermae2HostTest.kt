@@ -192,4 +192,22 @@ class ReadingThermae2HostTest {
         h.dispatch(Readingthermae2Event.SetHall(3000))
         assertEquals(Thermae2Spec(pools = 6, hallMm = 3000), h.state.spec)
     }
+
+    // 主路径：成对合规输入各计一次事件，eventTotal=2。
+    @Test
+    fun `event total accumulates on accepted pair`() {
+        val h = ReadingThermae2Host()
+        h.dispatch(Readingthermae2Event.SetPools(5))
+        h.dispatch(Readingthermae2Event.SetHall(4250))
+        assertEquals(2, h.stats.eventTotal)
+    }
+
+    // 边界：只设中位池数 5、厅宽未设取 0，氤氲 = 5/8×0.4 + 0/7000×0.6 = 0.25；厅宽未设前不判寒冷。
+    @Test
+    fun `pools only blends zero hall part`() {
+        val h = ReadingThermae2Host()
+        h.dispatch(Readingthermae2Event.SetPools(5))
+        assertEquals(0.25f, h.state.steam, 1e-6f)
+        assertFalse(h.state.chilly)
+    }
 }

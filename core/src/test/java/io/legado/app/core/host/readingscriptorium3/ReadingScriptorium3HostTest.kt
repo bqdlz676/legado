@@ -189,4 +189,22 @@ class ReadingScriptorium3HostTest {
         assertEquals(0, h.stats.successCount)
         assertEquals(1, h.stats.rejectedCount)
     }
+
+    // 主路径：设案数 + 设窗宽两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadingScriptorium3Host()
+        h.dispatch(Readingscriptorium3Event.SetDesks(6))
+        h.dispatch(Readingscriptorium3Event.SetWindow(2100))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设中位案数 6、窗宽未设取 600，明亮 = 6/12×0.4 + 600/3600×0.6 = 0.2 + 0.1 = 0.3；窗宽未设前不判昏暗。
+    @Test
+    fun `desks only blends minimum window part`() {
+        val h = ReadingScriptorium3Host()
+        h.dispatch(Readingscriptorium3Event.SetDesks(6))
+        assertEquals(0.3f, h.state.clarity, 1e-4f)
+        assertFalse(h.state.dim)
+    }
 }

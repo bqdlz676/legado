@@ -45,7 +45,7 @@ class GrainpressHost {
     /** 是否完成过至少一次非零施压。 */
     private var pressedOnce: Boolean = false
 
-    /** 事件入口。 */
+    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发；压深口径只在本宿主管，壳层不直改面孔。 */
     fun dispatch(event: GrainpressEvent): GrainpressFace {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
@@ -54,7 +54,7 @@ class GrainpressHost {
         }
     }
 
-    /** 一次压纹判定，装配对应面孔。 */
+    /** 一次压纹判定，装配对应面孔；校验与压相分区只此一处落笔，保证文案键与建议压力口径一致。 */
     fun press(pressure: Int, thickness: Int, nowMs: Long): GrainpressFace {
         if (nowMs < 0L) {
             return markInvalid("negative-time", "press time is negative")

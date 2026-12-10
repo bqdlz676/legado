@@ -70,7 +70,7 @@ data class AbacusWeightRanked(
      *  适用条件：调试与测试层核对分解口径时使用。 */
     fun contributionsMatch(): Boolean {
         val sum = rangeContrib + precisionContrib
-        return kotlin.math.abs(sum - total) <= 1e-9
+        return kotlin.math.abs(sum - total) <= AbacusWeightConstants.CONTRIBUTION_EPS
     }
 }
 
@@ -95,6 +95,7 @@ enum class AbacusWeightCode(val code: Int, val reason: String) {
     ERR_INTERNAL(5, "内部兜底，不应到达");
 
     companion object {
+        /** 按错误码回查枚举；未登记码回落内部兜底，避免调用方拿到 null 无法分支。 */
         fun fromCode(code: Int): AbacusWeightCode {
             return values().firstOrNull { it.code == code } ?: ERR_INTERNAL
         }
@@ -133,7 +134,10 @@ data class AbacusWeightResult(
             )
         }
 
-        /** 成功工厂：全量榜单与 TopK 切片分别填入。 */
+        /**
+         * 成功工厂：全量榜单与 TopK 切片分别填入。
+         * 为什么两处一次构造：全量与切片同源填入，避免调用方自行切片导致 K 与全量榜单脱节。
+         */
         fun success(
             scheme: AbacusWeightScheme,
             requestedK: Int,
@@ -157,7 +161,10 @@ data class AbacusWeightResult(
         return allRanked.firstOrNull()?.total ?: 0.0
     }
 
-    /** 上榜条数；错误时为 0。 */
+    /**
+     * 上榜条数；错误时为 0。
+     * 为什么以 TopK 为准：对外只承诺上榜口径，全量条数由 allRanked 单独取，两处不混。
+     */
     fun rankedCount(): Int = topK.size
 }
 

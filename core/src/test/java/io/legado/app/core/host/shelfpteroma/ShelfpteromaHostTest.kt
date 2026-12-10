@@ -115,7 +115,8 @@ class ShelfpteromaHostTest {
         assertEquals(2, host.stats.eventTotal)
         assertEquals(1, host.state.spec.wingBays)
         assertEquals(0f, host.state.spec.panelInsetMm, 1e-6f)
-        assertEquals(0f, host.state.stability, 1e-6f)
+        // Reset 清空后按下限推导稳定度：1/24×0.5 + 0/40×0.5 = 1/48 ≈ 0.020833，非归零。
+        assertEquals(0.020833334f, host.state.stability, 1e-6f)
     }
 
     @Test
@@ -124,8 +125,40 @@ class ShelfpteromaHostTest {
         host.dispatch(PteromaEvent.SetInset(Float.NaN))
         assertEquals(PteromaStage.Failed, host.stage)
         host.dispatch(PteromaEvent.SetBays(3))
-        assertEquals(1, host.stats.rejectedCount)
+        // fail 本身计一次 rejected，Failed 下再拒一次；Reset 不记 rejected。共 2。
+        assertEquals(2, host.stats.rejectedCount)
         host.dispatch(PteromaEvent.Reset)
         assertEquals(PteromaStage.Empty, host.stage)
+    }
+
+    @Test
+    fun `内缩无穷大落Failed并计拒收`() {
+        val host = PteromaHost()
+        host.dispatch(PteromaEvent.SetInset(Float.POSITIVE_INFINITY))
+        assertEquals(PteromaStage.Failed, host.stage)
+        assertEquals(1, host.stats.rejectedCount)
+        // -∞ 同为非有限，同样拒收
+        host.dispatch(PteromaEvent.Reset)
+        host.dispatch(PteromaEvent.SetInset(Float.NEGATIVE_INFINITY))
+        assertEquals(PteromaStage.Failed, host.stage)
+    }
+
+    // 主路径：段数等于下限 1 不钳制，回读段数，不计 clamped（鼓凸标记按在册闸门方向，不与 PLAIN 绑定）。
+    @Test
+    fun `bays equal lower bound clamps neither`() {
+        val host = PteromaHost()
+        host.dispatch(PteromaEvent.SetBays(1))
+        assertEquals(1, host.state.spec.wingBays)
+        assertEquals(0, host.stats.clampedCount)
+    }
+
+    // 边界：内缩等于上限 40mm 不钳制，回读内缩，不计 clamped。
+    @Test
+    fun `inset equal upper bound clamps neither`() {
+        val host = PteromaHost()
+        host.dispatch(PteromaEvent.SetBays(24))
+        host.dispatch(PteromaEvent.SetInset(40f))
+        assertEquals(40f, host.state.spec.panelInsetMm, 1e-6f)
+        assertEquals(0, host.stats.clampedCount)
     }
 }

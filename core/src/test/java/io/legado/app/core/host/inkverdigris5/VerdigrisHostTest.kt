@@ -216,4 +216,14 @@ class VerdigrisHostTest {
         assertEquals(0.625, host.score(), 1e-6)
         assertEquals(6250, host.snapshot()["scorePermille"])
     }
+
+    // 上界等号：patina 6.0 / acid 3.0 直接放行，不计钳制。
+    @Test
+    fun `verdigris upper bound equality stays plain`() {
+        val host = VerdigrisHost()
+        host.dispatch(VerdigrisEvent.Coat(6.0, 3.0))
+        assertEquals(6.0, host.state().patina, 1e-6)
+        assertEquals(3.0, host.state().acid, 1e-6)
+        assertEquals(0, host.statsSnapshot()["clampedCount"])
+    }
 }

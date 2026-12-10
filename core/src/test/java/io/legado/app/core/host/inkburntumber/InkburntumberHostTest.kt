@@ -74,7 +74,8 @@ class InkburntumberHostTest {
         h.dispatch(InkburntumberEvent.SetTemp(560f))
         h.dispatch(InkburntumberEvent.SetIron(0.4f))
         assertTrue(h.state.blackened)
-        assertEquals(1, h.stats.blackenedCount)
+        // SetTemp、SetIron 两次收口均按 blackened=true 各 +1（Host.kt:146、:191）→ 2
+        assertEquals(2, h.stats.blackenedCount)
         assertEquals(InkburntumberMark.BLACKENED, h.lastMark)
         assertEquals(InkburntumberStage.Degraded, h.stage)
     }
@@ -162,5 +163,23 @@ class InkburntumberHostTest {
         // 铁氧比 0.9 距甜点位 0.4 为 0.5，铁氧折算 = 0.5；总暖褐 = 0.25 + 0.25 = 0.5。
         assertEquals(0.5f, h.state.warmth, 1e-4f)
         assertFalse(h.state.blackened)
+    }
+
+    @Test
+    fun `failed reason names iron field`() {
+        val h = InkburntumberHost()
+        h.dispatch(InkburntumberEvent.SetTemp(300f))
+        h.dispatch(InkburntumberEvent.SetIron(Float.NaN))
+        assertTrue(h.reason!!.contains("铁氧比"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkburntumberHost()
+        h.dispatch(InkburntumberEvent.SetTemp(Float.POSITIVE_INFINITY))
+        h.dispatch(InkburntumberEvent.Reset)
+        assertEquals(InkburntumberStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkburntumberMark.PLAIN, h.lastMark)
     }
 }

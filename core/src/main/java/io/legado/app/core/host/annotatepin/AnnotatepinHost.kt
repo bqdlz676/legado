@@ -11,11 +11,17 @@ package io.legado.app.core.host.annotatepin
  */
 class AnnotatepinHost {
 
-    /** 当前定位快照（不可变，外部只读）。 */
+    /**
+     * 当前定位快照（不可变，外部只读）。
+     * 快照只经事件入口更新，外部只读可防止定位结果被旁路改写。
+     */
     var state: PinState = PinState(PinPoint(0, 0), 0, 0)
         private set
 
-    /** 宿主显式状态。 */
+    /**
+     * 宿主显式状态。
+     * 四态显式暴露给接线侧判定，不在 Host 内部隐式流转。
+     */
     var stage: PinStage = PinStage.Empty
         private set
 
@@ -23,7 +29,10 @@ class AnnotatepinHost {
     var reason: String? = null
         private set
 
-    /** 最近一次事件的处置标记。 */
+    /**
+     * 最近一次事件的处置标记。
+     * 标记随事件留痕，便于观测定位是否被钳制或判为非法。
+     */
     var lastMark: PinVerdict = PinVerdict.PLAIN
         private set
 
@@ -31,7 +40,10 @@ class AnnotatepinHost {
     var stats: AnnotatepinStats = AnnotatepinStats.Empty
         private set
 
-    /** 事件入口。 */
+    /**
+     * 事件入口。
+     * 所有迁移只走此入口收口，保证状态变更可追溯、可回放。
+     */
     fun dispatch(event: PinEvent): PinState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
         when (event) {
@@ -52,7 +64,8 @@ class AnnotatepinHost {
             return
         }
         val lengths = paragraphs.map { it.length }
-        val total = lengths.sum()
+        // 段长累加走 Long：paragraphs 为外部事件入参，包内无段长/条数上界闸，Int 累加回绕会让上界钳制闸失真。
+        val total = lengths.sumOf { it.toLong() }
         val point: PinPoint
         val clamped: Boolean
         when {
@@ -78,7 +91,7 @@ class AnnotatepinHost {
         stage = if (clamped) PinStage.Degraded else PinStage.Ready
         lastMark = if (clamped) PinVerdict.CLAMPED else PinVerdict.PLAIN
         reason = null
-        publish(point, paragraphs.size, total)
+        publish(point, paragraphs.size, total.toInt())
     }
 
     private fun onReset() {
@@ -95,13 +108,13 @@ class AnnotatepinHost {
         publish(PinPoint(0, 0), 0, 0)
     }
 
-    /** 段内命中：顺序累加段长，找到首个容纳偏移的段落。 */
+    /** 段内命中：顺序累加段长，找到首个容纳偏移的段落；累加器走 Long，避免回绕后段内定位越界。 */
     private fun locateIn(paragraphs: List<String>, lengths: List<Int>, offset: Int): PinPoint {
-        var acc = 0
+        var acc = 0L
         for (index in paragraphs.indices) {
-            val len = lengths[index]
+            val len = lengths[index].toLong()
             if (offset < acc + len) {
-                return PinPoint(paragraphIndex = index, lineOffset = offset - acc)
+                return PinPoint(paragraphIndex = index, lineOffset = (offset - acc).toInt())
             }
             acc += len
         }

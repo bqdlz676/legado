@@ -108,8 +108,9 @@ class SigalignHostTest {
     fun `suggested position clamps low`() {
         val h = SigalignHost()
         h.dispatch(align(markPos = 4, pageHeight = 8, glyphHeight = 6))
+        // rawSuggested=8−(3+8)=−3<0 钳到 0（Host.kt:93-97）；距下切口=8−4=4，半字高=3，4<3 不压字（Host.kt:90-92）。
         assertEquals(0, h.state.suggestedPos)
-        assertTrue(h.state.pressGlyph)
+        assertFalse(h.state.pressGlyph)
     }
 
     @Test

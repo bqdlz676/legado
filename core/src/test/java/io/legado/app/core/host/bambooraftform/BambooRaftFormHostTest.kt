@@ -144,4 +144,90 @@ class BambooRaftFormHostTest {
         assertEquals(0.0, BambooRaftFormHost.ratedLoadKg(0.0), 1e-9)
         assertEquals(0.0, BambooRaftFormStatsHost.avgLoadPerPole(emptyList()), 1e-9)
     }
+
+    @Test
+    fun `validate 按排长排宽竹径分别落码`() {
+        assertEquals(BambooRaftFormModel.CODE_OK, BambooRaftFormHost.validate(6.0, 1.5, 6.0))
+        assertEquals(BambooRaftFormModel.CODE_LENGTH, BambooRaftFormHost.validate(0.0, 1.5, 6.0))
+        assertEquals(BambooRaftFormModel.CODE_WIDTH, BambooRaftFormHost.validate(6.0, 0.0, 6.0))
+        assertEquals(BambooRaftFormModel.CODE_DIAMETER, BambooRaftFormHost.validate(6.0, 1.5, 0.0))
+    }
+
+    @Test
+    fun `poleCount 非整宽向上取整零径归零`() {
+        assertEquals(19, BambooRaftFormHost.poleCount(1.5, 8.0))
+        assertEquals(0, BambooRaftFormHost.poleCount(1.5, 0.0))
+        assertEquals(0, BambooRaftFormHost.poleCount(1.5, -2.0))
+    }
+
+    @Test
+    fun `displacementM3 零根零径归零`() {
+        assertEquals(0.0, BambooRaftFormHost.displacementM3(6.0, 1.5, 0.0, 25), 1e-9)
+        assertEquals(0.0, BambooRaftFormHost.displacementM3(6.0, 1.5, 6.0, 0), 1e-9)
+    }
+
+    @Test
+    fun `checkDimensions 三项合法混排逐项落位`() {
+        val ok = BambooRaftFormHost.checkDimensions(6.0, 1.5, 6.0)
+        assertTrue(ok.all { it.ok })
+        val mixed = BambooRaftFormHost.checkDimensions(0.0, 1.5, 6.0)
+        assertEquals(false, mixed[0].ok)
+        assertEquals(true, mixed[1].ok)
+        assertEquals(true, mixed[2].ok)
+    }
+
+    @Test
+    fun `hullAreaM2 面积乘积非正归零`() {
+        assertEquals(9.0, BambooRaftFormHost.hullAreaM2(6.0, 1.5), 1e-9)
+        assertEquals(0.0, BambooRaftFormHost.hullAreaM2(0.0, 1.5), 1e-9)
+        assertEquals(0.0, BambooRaftFormHost.hullAreaM2(-6.0, 1.5), 1e-9)
+    }
+
+    @Test
+    fun `poleDensityPerM2 根数除以面积零根归零`() {
+        assertEquals(25.0 / 9.0, BambooRaftFormHost.poleDensityPerM2(25, 9.0), 1e-9)
+        assertEquals(0.0, BambooRaftFormHost.poleDensityPerM2(0, 9.0), 1e-9)
+        assertEquals(0.0, BambooRaftFormHost.poleDensityPerM2(25, 0.0), 1e-9)
+    }
+
+    @Test
+    fun `draftEstimate 载重除以排面零载重归零`() {
+        val r = BambooRaftFormHost.form(6.0, 1.5, 6.0)
+        assertEquals(r.ratedLoadKg / (1000.0 * 9.0), BambooRaftFormHost.draftEstimate(r.ratedLoadKg, 6.0, 1.5), 1e-9)
+        assertEquals(0.0, BambooRaftFormHost.draftEstimate(0.0, 6.0, 1.5), 1e-9)
+    }
+
+    @Test
+    fun `loadClassOf 中载档 boundsSummary 含区间`() {
+        val r = BambooRaftFormHost.form(6.0, 1.5, 6.0)
+        assertEquals(LoadClass.MEDIUM, BambooRaftFormHost.loadClassOf(r))
+        assertTrue(BambooRaftFormHost.boundsSummary().contains("排长"))
+    }
+
+    @Test
+    fun `统计分桶档位合计重载占比单根承载`() {
+        val ok = BambooRaftFormHost.form(6.0, 1.5, 6.0)
+        val bad = BambooRaftFormHost.form(0.0, 1.5, 6.0)
+        val results = listOf(ok, bad)
+        val buckets = BambooRaftFormStatsHost.bucketByClass(results)
+        assertEquals(1, buckets[LoadClass.MEDIUM.label])
+        assertEquals(ok.ratedLoadKg, BambooRaftFormStatsHost.loadTotalOfClass(results, LoadClass.MEDIUM), 1e-9)
+        assertEquals(0.0, BambooRaftFormStatsHost.heavyRatio(results), 1e-9)
+        assertEquals(ok.ratedLoadKg / ok.poleCount, BambooRaftFormStatsHost.avgLoadPerPole(results), 1e-9)
+    }
+
+    @Test
+    fun `width boundary endpoints stay valid`() {
+        val low = BambooRaftFormHost.form(6.0, BambooRaftFormModel.WIDTH_MIN, 6.0)
+        assertEquals(BambooRaftFormModel.CODE_OK, low.errorCode)
+        val high = BambooRaftFormHost.form(6.0, BambooRaftFormModel.WIDTH_MAX, 6.0)
+        assertEquals(BambooRaftFormModel.CODE_OK, high.errorCode)
+    }
+
+    @Test
+    fun `load class gates close at hundred fifty and four hundred`() {
+        assertEquals(LoadClass.LIGHT, LoadClass.of(149.9))
+        assertEquals(LoadClass.MEDIUM, LoadClass.of(150.0))
+        assertEquals(LoadClass.HEAVY, LoadClass.of(400.0))
+    }
 }

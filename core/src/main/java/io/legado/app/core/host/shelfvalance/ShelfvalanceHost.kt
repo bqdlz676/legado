@@ -142,7 +142,7 @@ class ShelfvalanceHost {
         rawWeight = curtainWeightG
 
         recomputeShield()
-        dragging = curtainLengthMm > DRAG_LENGTH_MIN && curtainWeightG > DRAG_WEIGHT_MIN
+        settleDragging()
         when {
             clamped -> {
                 degraded = true
@@ -150,8 +150,6 @@ class ShelfvalanceHost {
                 lastMark = ShelfvalanceMark.CLAMPED
             }
             dragging -> {
-                degraded = true
-                stats = stats.copy(draggingCount = stats.draggingCount + 1)
                 lastMark = ShelfvalanceMark.DRAGGING
             }
             else -> lastMark = ShelfvalanceMark.PLAIN
@@ -187,7 +185,7 @@ class ShelfvalanceHost {
         rawWeight = w
 
         recomputeShield()
-        dragging = curtainLengthMm > DRAG_LENGTH_MIN && curtainWeightG > DRAG_WEIGHT_MIN
+        settleDragging()
         when {
             clamped -> {
                 degraded = true
@@ -195,8 +193,6 @@ class ShelfvalanceHost {
                 lastMark = ShelfvalanceMark.CLAMPED
             }
             dragging -> {
-                degraded = true
-                stats = stats.copy(draggingCount = stats.draggingCount + 1)
                 lastMark = ShelfvalanceMark.DRAGGING
             }
             else -> lastMark = ShelfvalanceMark.PLAIN
@@ -219,6 +215,17 @@ class ShelfvalanceHost {
         reason = null
         lastMark = ShelfvalanceMark.PLAIN
         return publish()
+    }
+
+    /** 拖地 = 帘长 >350 且帘重 >400；合取状态边沿触发，仅 false→true 跃迁累计，两侧入口共用。 */
+    private fun settleDragging(): Boolean {
+        val next = lengthKnown && curtainLengthMm > DRAG_LENGTH_MIN && curtainWeightG > DRAG_WEIGHT_MIN
+        if (next && !dragging) {
+            degraded = true
+            stats = stats.copy(draggingCount = stats.draggingCount + 1)
+        }
+        dragging = next
+        return next
     }
 
     /** 判据③：帘长项 ×0.6 + 帘重项 ×0.4，再 min(1, …) 并钳到 [0, 1]。 */

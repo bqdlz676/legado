@@ -1,5 +1,8 @@
 package io.legado.app.core.host.beadcurtainform
 
+import kotlin.math.max
+import kotlin.math.min
+
 // 统计件：折叠历次计算为不可变快照。data class 自带 copy/equals/hashCode，
 // 按规程不手写这三个方法；快照对象不可变，界面拿到后不会被后续记录改写。
 
@@ -90,12 +93,12 @@ class BeadcurtainFormStatsRecorder {
         val minArea = if (current.computed == 0) {
             result.cellAreaCm2
         } else {
-            minOf(current.minCellAreaCm2, result.cellAreaCm2)
+            min(current.minCellAreaCm2, result.cellAreaCm2)
         }
         val maxArea = if (current.computed == 0) {
             result.cellAreaCm2
         } else {
-            maxOf(current.maxCellAreaCm2, result.cellAreaCm2)
+            max(current.maxCellAreaCm2, result.cellAreaCm2)
         }
         current = current.copy(
             computed = current.computed + 1,

@@ -124,16 +124,12 @@ class ShelfGorge2Host {
         groove = grooveClamped
         grooveSet = true
         recompute()
+        // 过浅由槽深闸门决定：槽宽事件不累计过浅计数，避免同态双计；计数只在槽深 setter 收口。
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (shallow) {
-            degraded = true
-            stats = stats.copy(shallowCount = stats.shallowCount + 1)
-        }
         lastMark = when {
-            shallow -> Shelfgorge2Mark.SHALLOW
             clamped -> Shelfgorge2Mark.CLAMPED
             else -> Shelfgorge2Mark.PLAIN
         }

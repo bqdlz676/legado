@@ -120,7 +120,8 @@ class StatusClockHostTest {
         val out = h.render(-10, hour24 = false, nowMs = 0L)
         val degraded = out as ClockOutcome.Degraded
         assertEquals(0, degraded.minuteOfDay)
-        assertEquals("00:00", degraded.text)
+        // 12 小时制 0 点归 12 点（KDoc:7、toHour12 87-89）：clamped=0 时小时显示 12，text="12:00"。
+        assertEquals("12:00", degraded.text)
     }
 
     @Test

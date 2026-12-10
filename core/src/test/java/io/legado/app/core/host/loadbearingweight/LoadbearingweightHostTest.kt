@@ -189,4 +189,79 @@ class LoadbearingweightHostTest {
         val zero = host.rank(baseline(), WeightScheme.BALANCED, 0)
         assertTrue(zero.topK.isEmpty())
     }
+
+    // 得分极差等于最高减最低
+    @Test
+    fun `得分极差为最高减最低`() {
+        val result = host.rank(baseline(), WeightScheme.BALANCED, 3)
+        val stats = host.summarize(result)
+        assertEquals(stats.maxScore - stats.minScore, stats.scoreSpread, 1.0e-9)
+    }
+
+    // 负承重比判非法承重
+    @Test
+    fun `负承重比判非法`() {
+        val result = host.rank(listOf(WeightItem("X", -0.1, 5.0)), WeightScheme.BALANCED, 1)
+        assertEquals(WeightErrorCode.ERR_NEG_LOAD, result.entries.first().errorCode)
+    }
+
+    // 全非法批统计有效条数归零且首名留空
+    @Test
+    fun `全非法批统计首名留空`() {
+        val result = host.rank(
+            listOf(WeightItem("X", Double.NaN, 5.0), WeightItem("Y", 0.6, -1.0)),
+            WeightScheme.BALANCED, 1
+        )
+        val stats = host.summarize(result)
+        assertEquals(0, stats.validCount)
+        assertEquals("", stats.topId)
+        assertEquals(2, stats.invalidCount)
+    }
+
+    // 健康度严重度按承重与耗篾分档
+    @Test
+    fun `健康度严重度分档判定`() {
+        assertEquals(0, WeightDiagnostics.severityOf(WeightItem("OK", 0.6, 4.0)))
+        assertEquals(1, WeightDiagnostics.severityOf(WeightItem("WEAK", 0.3, 4.0)))
+        assertEquals(2, WeightDiagnostics.severityOf(WeightItem("HEAVY", 0.6, 9.0)))
+        assertEquals(-1, WeightDiagnostics.severityOf(WeightItem("BAD", Double.NaN, 4.0)))
+    }
+
+    // 严重度标签与码值对应
+    @Test
+    fun `严重度标签映射对应`() {
+        assertEquals("健康", WeightDiagnostics.labelOfSeverity(0))
+        assertEquals("承重偏弱", WeightDiagnostics.labelOfSeverity(1))
+        assertEquals("非法", WeightDiagnostics.labelOfSeverity(-1))
+    }
+
+    // 方案说明文案非空
+    @Test
+    fun `方案说明文案非空`() {
+        assertTrue(WeightDiagnostics.describeScheme(WeightScheme.BALANCED).isNotBlank())
+        assertTrue(WeightDiagnostics.describeScheme(WeightScheme.STRIP_SAVING).isNotBlank())
+    }
+
+    // 严重度阈值边界：承重 0.4 与耗篾 8.0 均不越档；用料偏高标签映射
+    @Test
+    fun `severity thresholds at boundary`() {
+        assertEquals(0, WeightDiagnostics.severityOf(WeightItem("EDGE", 0.4, 8.0)))
+        assertEquals("用料偏高", WeightDiagnostics.labelOfSeverity(2))
+    }
+
+    // 首名条目承重比与耗篾回显一致
+    @Test
+    fun `top entry raw values echoed`() {
+        val result = host.rank(baseline(), WeightScheme.BALANCED, 3)
+        val stats = host.summarize(result)
+        assertEquals(0.6, stats.topLoadRatio, 1.0e-9)
+        assertEquals(4.0, stats.topConsumption, 1.0e-9)
+    }
+
+    // 两套方案承重权重与耗篾权重之和恒为 1
+    @Test
+    fun `scheme weights sum to one`() {
+        assertEquals(1.0, WeightScheme.BALANCED.weightLoad + WeightScheme.BALANCED.weightStrip, 1.0e-12)
+        assertEquals(1.0, WeightScheme.STRIP_SAVING.weightLoad + WeightScheme.STRIP_SAVING.weightStrip, 1.0e-12)
+    }
 }

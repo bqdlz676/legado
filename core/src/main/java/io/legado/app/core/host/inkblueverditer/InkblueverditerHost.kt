@@ -1,5 +1,7 @@
 package io.legado.app.core.host.inkblueverditer
 
+import kotlin.math.min
+
 import io.legado.app.core.host.inkblueverditer.BlueverditerSpec
 import io.legado.app.core.host.inkblueverditer.BlueverditerState
 import io.legado.app.core.host.inkblueverditer.InkblueverditerEvent
@@ -172,7 +174,7 @@ class InkblueverditerHost {
     private fun hueOf(): Float {
         val copperPart = (copper ?: 0).toFloat() / 12f * WEIGHT_COPPER
         val chalkPart = (1f - chalk) * WEIGHT_CHALK
-        val raw = minOf(1f, copperPart + chalkPart)
+        val raw = min(1f, copperPart + chalkPart)
         return raw.coerceIn(0f, 1f)
     }
 

@@ -60,7 +60,7 @@ class ReadingStreak2Test {
         assertEquals(1, weeks.size)
         assertEquals(30.0, weeks.first().totalMinutes, 1e-9)
         assertEquals("2026-03-16", weeks.first().weekLabel)
-        assertTrue(weeks.first().checkIn)
+        assertEquals(true, weeks.first().checkIn)
         assertEquals(1, current)
         assertEquals(1, longest)
     }
@@ -128,12 +128,12 @@ class ReadingStreak2Test {
     @Test
     fun `非法入参分态拒绝`() {
         val reversed = listOf(ReadInterval(epoch(2026, 3, 21, 11, 0), epoch(2026, 3, 21, 10, 0)))
-        assertTrue(ReadingStreak2.tally(reversed, PLUS_EIGHT) is Invalid)
+        assertEquals(true, ReadingStreak2.tally(reversed, PLUS_EIGHT) is Invalid)
 
         val badOffset = listOf(ReadInterval(epoch(2026, 3, 21, 10, 0), epoch(2026, 3, 21, 10, 30)))
-        assertTrue(ReadingStreak2.tally(badOffset, 999) is Invalid)
-        assertTrue(ReadingStreak2.tally(badOffset, PLUS_EIGHT, weekStart = 7) is Invalid)
+        assertEquals(true, ReadingStreak2.tally(badOffset, 999) is Invalid)
+        assertEquals(true, ReadingStreak2.tally(badOffset, PLUS_EIGHT, weekStart = 7) is Invalid)
 
-        assertTrue(ReadingStreak2.tally(emptyList(), PLUS_EIGHT) is Empty)
+        assertEquals(true, ReadingStreak2.tally(emptyList(), PLUS_EIGHT) is Empty)
     }
 }

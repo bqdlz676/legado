@@ -157,4 +157,34 @@ class ReadinglintelHostTest {
         val emptySnap = ReadinglintelStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：设楣高 + 设书高两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = ReadinglintelHost()
+        h.dispatch(ReadinglintelEvent.SetLintel(200f))
+        h.dispatch(ReadinglintelEvent.SetBook(160f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：只设楣高 400、书高未设取 0，净空 = (400-0)/400 = 1.0，不触发调整。
+    @Test
+    fun `lintel only blends zero book part`() {
+        val h = ReadinglintelHost()
+        h.dispatch(ReadinglintelEvent.SetLintel(400f))
+        assertEquals(1f, h.state.clearance, 1e-4f)
+        assertFalse(h.state.adjust)
+    }
+
+    @Test
+    fun `repeated lintel event does not re-count adjust`() {
+        val h = ReadinglintelHost()
+        h.dispatch(ReadinglintelEvent.SetLintel(200f))
+        h.dispatch(ReadinglintelEvent.SetBook(170f))
+        assertTrue(h.state.adjust)
+        assertEquals(1, h.stats.adjustCount)
+        h.dispatch(ReadinglintelEvent.SetLintel(210f))
+        assertTrue(h.state.adjust)
+        assertEquals(1, h.stats.adjustCount)
+    }
 }

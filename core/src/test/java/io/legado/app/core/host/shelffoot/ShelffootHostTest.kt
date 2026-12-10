@@ -167,9 +167,42 @@ class ShelffootHostTest {
         h.dispatch(ShelffootEvent.SetPad(48f))
         val snap = h.stats.snapshot()
         assertEquals(2, snap["eventTotal"])
-        assertEquals(1, snap["clampedCount"])
-        assertEquals(1, snap["idempotentCount"])
+        // 第二条 48>30 仍越界钳制（主件 ShelffootHost.kt:128）；斜度未设不命中幂等（idempotent 需 rawSlope!=null），clampedCount=2、idempotentCount=0。
+        assertEquals(2, snap["clampedCount"])
+        assertEquals(0, snap["idempotentCount"])
         val emptySnap = ShelffootStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    // 主路径：脚垫厚度等于下限 0mm 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `pad equal lower bound clamps neither`() {
+        val h = ShelffootHost()
+        h.dispatch(ShelffootEvent.SetPad(0f))
+        assertEquals(0f, h.state.spec.padThicknessMm, 1e-4f)
+        assertEquals(ShelffootMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：地面坡度等于上限 5° 不钳制，不计 clamped。
+    @Test
+    fun `slope equal upper bound clamps neither`() {
+        val h = ShelffootHost()
+        h.dispatch(ShelffootEvent.SetPad(15f))
+        h.dispatch(ShelffootEvent.SetSlope(5f))
+        assertEquals(5f, h.state.spec.floorSlopeDeg, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    @Test
+    fun `repeated pad event does not re-count leveling`() {
+        val h = ShelffootHost()
+        h.dispatch(ShelffootEvent.SetPad(0f))
+        h.dispatch(ShelffootEvent.SetSlope(5f))
+        assertTrue(h.state.needsLeveling)
+        assertEquals(1, h.stats.needsLevelingCount)
+        h.dispatch(ShelffootEvent.SetPad(1f))
+        assertTrue(h.state.needsLeveling)
+        assertEquals(1, h.stats.needsLevelingCount)
     }
 }

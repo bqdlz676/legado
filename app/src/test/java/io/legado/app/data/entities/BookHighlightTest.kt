@@ -8,6 +8,12 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * 书内高亮的样式、归属与正文位置契约守卫。
+ *
+ * 守的边界：样式 JSON 往返还原；直接改 JSON 串要让已解析样式缓存失效；超大阴影半径仍有限化可序列化；
+ * 旧归属绑定只补缺失的稳定 url；标题长度钉住后正文起止位置不受后续标题 / 布局变化影响；顶层 color 默认 0 且优先于样式色。
+ */
 class BookHighlightTest {
 
     @Test

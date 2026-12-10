@@ -1,7 +1,6 @@
 package io.legado.app.utils
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -9,6 +8,13 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 import kotlin.system.measureTimeMillis
 
+/**
+ * cron 表达式解析与下次触发计算的契约守卫。
+ *
+ * 守的边界：支持列表 / 区间 / 步长；星期名、`?`、超界值（如 60）、步长 0 / 非法字符一律拒收；
+ * 月日与周几按 OR 语义取并集；闰年 2/29 要能搜到下一个闰年，不可能日期（如 2/31）在有界窗口内返回 null，
+ * 两类搜索都不得超时卡死。
+ */
 class CronScheduleTest {
 
     private val utc = ZoneId.of("UTC")
@@ -16,7 +22,7 @@ class CronScheduleTest {
     @Test
     fun parsesListsRangesAndSteps() {
         val schedule = CronSchedule.parse("5/10 8-10 1,15 * 1-5")
-        assertNotNull(schedule)
+        requireNotNull(schedule) { "合法 cron 表达式应解析成功" }
         val from = time(2026, 6, 1, 8, 4)
         assertEquals(time(2026, 6, 1, 8, 5), schedule!!.nextTimeAfter(from, utc))
         assertEquals(time(2026, 6, 1, 8, 15), schedule.nextTimeAfter(time(2026, 6, 1, 8, 5), utc))
@@ -101,6 +107,13 @@ class CronScheduleTest {
             time(2026, 6, 14, 12, 0),
             schedule.nextTimeAfter(time(2026, 6, 13, 12, 0), utc)
         )
+    }
+
+    @Test
+    fun rejectsBlankOrShortExpressions() {
+        assertNull(CronSchedule.parse(""))
+        assertNull(CronSchedule.parse("   "))
+        assertNull(CronSchedule.parse("0 0 1 1"))
     }
 
     private fun time(year: Int, month: Int, day: Int, hour: Int, minute: Int): Long {

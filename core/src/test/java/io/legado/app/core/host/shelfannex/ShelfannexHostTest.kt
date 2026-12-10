@@ -6,6 +6,7 @@ import io.legado.app.core.host.shelfannex.ShelfannexMark
 import io.legado.app.core.host.shelfannex.ShelfannexStage
 import io.legado.app.core.host.shelfannex.ShelfannexStats
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -67,7 +68,8 @@ class ShelfannexHostTest {
         h.dispatch(ShelfannexEvent.SetMainWidth(200f))
         assertEquals(240f, h.state.spec.mainWidthDp, 1e-6f)
         assertEquals(1, h.stats.clampedCount)
-        assertEquals(ShelfannexMark.CLAMPED, h.lastMark)
+        // 200 既越下限钳制、又 <300 触发自动折叠；主件先落 CLAMPED，自动折叠标记后到覆盖（主件 ShelfannexHost.kt:152-156、159-164）。
+        assertEquals(ShelfannexMark.AUTO_COLLAPSED, h.lastMark)
         assertEquals(ShelfannexStage.Degraded, h.stage)
     }
 
@@ -142,5 +144,27 @@ class ShelfannexHostTest {
         h.dispatch(ShelfannexEvent.SetMainWidth(720f))
         val raw = 2f * 0.06f * 720f / 480f
         assertEquals(raw, h.state.expandRatio, 1e-6f)
+    }
+
+    // 主路径：主列宽度等于下限 240 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `width equal lower bound clamps neither`() {
+        val h = ShelfannexHost()
+        h.dispatch(ShelfannexEvent.DataReady(3))
+        h.dispatch(ShelfannexEvent.SetMainWidth(240f))
+        assertEquals(240f, h.state.spec.mainWidthDp, 1e-6f)
+        // 240 未越钳制下限，但仍 <300 自动折叠阈值，applyAutoCollapse 置 AUTO_COLLAPSED（主件 ShelfannexHost.kt:159-164、KDoc④）；clampedCount=0 不变。
+        assertEquals(ShelfannexMark.AUTO_COLLAPSED, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：主列宽度等于自动折叠阈值 300 不触发自动折叠。
+    @Test
+    fun `width equal auto collapse threshold does not fold`() {
+        val h = ShelfannexHost()
+        h.dispatch(ShelfannexEvent.DataReady(3))
+        h.dispatch(ShelfannexEvent.SetMainWidth(300f))
+        assertFalse(h.state.collapsed)
+        assertEquals(0, h.stats.autoCollapsedCount)
     }
 }

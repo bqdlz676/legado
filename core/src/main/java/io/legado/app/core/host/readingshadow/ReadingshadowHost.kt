@@ -121,6 +121,7 @@ class ReadingshadowHost {
         rawElevation = elevation
 
         recomputeShade()
+        val wasTooDark = tooDark
         tooDark = shadeDepth > TOO_DARK
         when {
             clamped -> {
@@ -128,9 +129,13 @@ class ReadingshadowHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingshadowMark.CLAMPED
             }
-            tooDark -> {
+            tooDark && !wasTooDark -> {
                 degraded = true
                 stats = stats.copy(tooDarkCount = stats.tooDarkCount + 1)
+                lastMark = ReadingshadowMark.TOO_DARK
+            }
+            tooDark -> {
+                degraded = true
                 lastMark = ReadingshadowMark.TOO_DARK
             }
             else -> lastMark = ReadingshadowMark.PLAIN
@@ -166,6 +171,7 @@ class ReadingshadowHost {
         rawElevation = e
 
         recomputeShade()
+        val wasTooDark = tooDark
         tooDark = shadeDepth > TOO_DARK
         when {
             clamped -> {
@@ -173,9 +179,13 @@ class ReadingshadowHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingshadowMark.CLAMPED
             }
-            tooDark -> {
+            tooDark && !wasTooDark -> {
                 degraded = true
                 stats = stats.copy(tooDarkCount = stats.tooDarkCount + 1)
+                lastMark = ReadingshadowMark.TOO_DARK
+            }
+            tooDark -> {
+                degraded = true
                 lastMark = ReadingshadowMark.TOO_DARK
             }
             else -> lastMark = ReadingshadowMark.PLAIN

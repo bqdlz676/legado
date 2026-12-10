@@ -161,12 +161,18 @@ class AnchorstockBlankHost {
         return sanitize(value, AnchorstockBlankRecord.MAST_MIN, AnchorstockBlankRecord.MAST_MAX)
     }
 
-    /** 帆面积安全值：单独暴露清洗口径。 */
+    /**
+     * 帆面积安全值：单独暴露清洗口径。
+     * 为什么单拎一径：表单提交前可只预收拢面积，不必构造三路完整兜底记录。
+     */
     fun safeSailArea(value: Double): Double {
         return sanitize(value, AnchorstockBlankRecord.AREA_MIN, AnchorstockBlankRecord.AREA_MAX)
     }
 
-    /** 受风角安全值：单独暴露清洗口径。 */
+    /**
+     * 受风角安全值：单独暴露清洗口径。
+     * 为什么与另两径同形：三路清洗规则一致，单列便于表单逐径校验与复用。
+     */
     fun safeAngle(value: Double): Double {
         return sanitize(value, AnchorstockBlankRecord.ANGLE_MIN, AnchorstockBlankRecord.ANGLE_MAX)
     }

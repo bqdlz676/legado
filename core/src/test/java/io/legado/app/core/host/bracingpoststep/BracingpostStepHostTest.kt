@@ -126,4 +126,50 @@ class BracingpostStepHostTest {
         val steps = host.stepsInRange(0.3, 0.8)
         assertEquals(listOf(BracingStep.HOLLOW, BracingStep.JOIN), steps)
     }
+
+    @Test
+    fun `有效性判定与码值反查`() {
+        assertTrue(host.isValid(0.1))
+        assertFalse(host.isValid(-0.1))
+        assertFalse(host.isValid(Double.NaN))
+        assertTrue(host.isValid(3.0))
+        assertEquals("掏槽", host.labelOf("hollow"))
+        assertEquals(1, host.orderOf("hollow"))
+        assertEquals("", host.labelOf("nope"))
+        assertEquals(-1, host.orderOf("nope"))
+    }
+
+    @Test
+    fun `中值厚度与有限界点清单`() {
+        assertEquals(0.1, host.midpoint(BracingStep.SELECT_MATERIAL), 1e-9)
+        assertEquals(2.0, host.midpoint(BracingStep.STRING), 1e-9)
+        assertEquals(listOf(0.2, 0.6, 1.2, 2.0), host.boundaryPoints())
+    }
+
+    @Test
+    fun `前后阶递进与边界回退自身`() {
+        assertEquals(BracingStep.JOIN, host.nextStep(BracingStep.HOLLOW))
+        assertEquals(BracingStep.STRING, host.nextStep(BracingStep.STRING))
+        assertEquals(BracingStep.HOLLOW, host.previousStep(BracingStep.JOIN))
+        assertEquals(BracingStep.SELECT_MATERIAL, host.previousStep(BracingStep.SELECT_MATERIAL))
+    }
+
+    @Test
+    fun `批量落阶按阶计数与对照先后`() {
+        val results = host.classifyAll(listOf(0.1, 0.4, 3.0))
+        assertEquals(
+            listOf(BracingStep.SELECT_MATERIAL, BracingStep.HOLLOW, BracingStep.STRING),
+            results.map { it.step }
+        )
+        val counts = host.countByStep(results)
+        assertEquals(1, counts[BracingStep.SELECT_MATERIAL])
+        assertEquals(1, counts[BracingStep.HOLLOW])
+        assertEquals(1, counts[BracingStep.STRING])
+
+        val left = resultOf(host.classify(0.4))!!
+        val right = resultOf(host.classify(0.9))!!
+        val cmp = host.compareByStep(left, right)
+        assertEquals("left", cmp.earlierId)
+        assertTrue(host.describe(left).startsWith("掏槽阶"))
+    }
 }

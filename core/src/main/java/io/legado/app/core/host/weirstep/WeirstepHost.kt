@@ -29,7 +29,11 @@ class WeirstepHost {
     var stats: WeirstepStats = WeirstepStats.Empty
         private set
 
-    /** 事件入口：Inspect 归级，Reset 回空态。 */
+    /**
+     * 事件入口：Inspect 归级，Reset 回空态。
+     * 为什么归级与复位收口在本方法：结论与台账只随本入口推进，外部不就地改阶位与边界，
+     * 保证同一水位与分界重复归级结论一致，失败帧回空态结论而不留脏阶位。
+     */
     fun dispatch(event: WeirStepEvent) {
         when (event) {
             is WeirStepEvent.Inspect -> inspect(event)

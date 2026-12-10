@@ -18,7 +18,10 @@ class Excerptcard2Host {
     private var current: CardStage = CardStage.Empty
     private var last: Excerptcard2State = emptyState(0L)
 
-    /** 投递一个装配事件，返回卡片结果。 */
+    /**
+     * 事件入口：壳层只把正文、落款与上限翻译成封闭事件，块顺序与截断口径收口在本宿主。
+     * 先分派到装配或复位分支，便于把非法与复位事件一并纳入观测打点。
+     */
     fun accept(event: CardEvent): Excerptcard2State = when (event) {
         is CardEvent.Report -> report(event.body, event.book, event.chapter, event.page, event.maxChars, event.nowMs)
         CardEvent.Reset -> onReset()

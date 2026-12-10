@@ -9,7 +9,11 @@ package io.legado.app.core.host.courtwallform
  */
 class CourtwallFormHost {
 
-    /** 计算方形围屋形制。 */
+    /**
+     * 计算方形围屋形制。
+     * 为什么校验与面积体积装配收口在这一个入口：有限性、符号、净边长可行性与楼数上限
+     * 按固定顺序判定，外部不另拼轮廓公式，避免各调用方对吃空与超配边界各写一套口径。
+     */
     fun evaluateSquare(input: FormInput): FormOutput {
         val length = input.length
         val thickness = input.thickness

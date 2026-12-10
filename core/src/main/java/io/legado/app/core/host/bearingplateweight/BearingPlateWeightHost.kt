@@ -86,14 +86,17 @@ class BearingPlateWeightHost {
         )
     }
 
-    /** 确定性排序：总分降序；平分按 id 字典序升序。
-     *  为什么加 id 兜底：同分时若不固定次序，集合遍历顺序变化会导致榜单漂移。 */
+    /** 确定性排序：总分降序；平分按 id 字典序升序（方向由常量 TIE_BREAK_ASC_ID 锁定）。 */
     private fun sortDeterministic(
         scored: List<BearingPlateWeightRanked>
     ): List<BearingPlateWeightRanked> {
+        val idComparator = if (BearingPlateWeightConstants.TIE_BREAK_ASC_ID) {
+            compareBy<BearingPlateWeightRanked> { it.id }
+        } else {
+            compareByDescending<BearingPlateWeightRanked> { it.id }
+        }
         return scored.sortedWith(
-            compareByDescending<BearingPlateWeightRanked> { it.total }
-                .thenBy { it.id }
+            compareByDescending<BearingPlateWeightRanked> { it.total }.then(idComparator)
         )
     }
 

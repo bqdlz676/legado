@@ -205,4 +205,24 @@ class SettinggroupHostTest {
         h.accept(GroupEvent.Filter(listOf("e1")))
         assertFalse(snapState(h.state()).groups.first().expanded)
     }
+
+    // 主路径：失败回执后再次正常载入与过滤，Failed 态可恢复为 Ready。
+    @Test
+    fun `failed state recovers on next load`() {
+        val h = host()
+        h.accept(GroupEvent.Failure("offline"))
+        h.accept(GroupEvent.Load(listOf(grp("g1", "通用", "e1"))))
+        h.accept(GroupEvent.Filter(listOf("e1")))
+        assertEquals(GroupStage.Ready, h.stage())
+    }
+
+    // 边界：同一命中条目在过滤清单重复出现，组内命中数仍只计一次。
+    @Test
+    fun `duplicate hit entry counts once`() {
+        val h = host()
+        h.accept(GroupEvent.Load(listOf(grp("g1", "通用", "e1", "e2"))))
+        val result = h.accept(GroupEvent.Filter(listOf("e1", "e1", "e1")))
+        assertEquals(1, snap(result).groups.first().hitCount)
+        assertEquals(1, snap(result).totalHits)
+    }
 }

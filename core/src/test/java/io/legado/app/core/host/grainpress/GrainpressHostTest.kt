@@ -147,7 +147,8 @@ class GrainpressHostTest {
         val h = host()
         h.press(pressure = 400, thickness = 300, nowMs = 0L)
         val snap = h.stats.snapshot()
-        assertEquals(1, snap["eventTotal"])
+        // eventTotal 只在 dispatch 入口累计；直接调 press 量取方法、未走 dispatch，故 eventTotal=0
+        assertEquals(0, snap["eventTotal"])
         assertEquals(1, snap["finishedCount"])
         assertEquals(0, snap["rejectedCount"])
         assertEquals(0, snap["invalidCount"])
@@ -160,7 +161,8 @@ class GrainpressHostTest {
         h.dispatch(GrainpressEvent.Reset)
         assertEquals(0, h.state.indentDepth)
         assertEquals(GrainpressStage.Empty, h.stage)
-        assertEquals(0, h.stats.finishedCount)
+        // Reset 只清面孔状态、不清累计统计，finishedCount 保留 press 成功的 1
+        assertEquals(1, h.stats.finishedCount)
     }
 
     @Test
@@ -170,5 +172,29 @@ class GrainpressHostTest {
         assertEquals(120, h.state.indentDepth)
         assertEquals(1, h.stats.eventTotal)
         assertEquals(GrainpressStage.Ready, h.stage)
+    }
+
+    // 边界 · 凹深恰达纸厚一半判逼近透背，尚未透背。
+    @Test
+    fun `indent at half thickness enters danger band`() {
+        val h = host()
+        h.press(pressure = 500, thickness = 300, nowMs = 0L)
+        assertEquals(150, h.state.indentDepth)
+        assertFalse(h.state.pierced)
+        assertTrue(h.state.dangerBand)
+    }
+
+    @Test
+    fun `就绪逼近非法分项计数回查`() {
+        val h = host()
+        h.press(pressure = 400, thickness = 300, nowMs = 0L)
+        h.press(pressure = 600, thickness = 300, nowMs = 0L)
+        h.press(pressure = 1001, thickness = 300, nowMs = 0L)
+        // 直接调 press 未走 dispatch，eventTotal=0
+        assertEquals(0, h.stats.eventTotal)
+        assertEquals(1, h.stats.finishedCount)
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(1, h.stats.clampedCount)
+        assertEquals(1, h.stats.invalidCount)
     }
 }

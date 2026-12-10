@@ -136,16 +136,12 @@ class Readingperistylium3Host {
         columnsKnown = true
 
         recomputeBound()
+        // 局促由回廊宽闸门决定：柱数事件只回读快照标记，不重复累计局促计数，避免同态双计。
         when {
             clamped -> {
                 degraded = true
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = Readingperistylium3Mark.CLAMPED
-            }
-            cramped -> {
-                degraded = true
-                stats = stats.copy(crampedCount = stats.crampedCount + 1)
-                lastMark = Readingperistylium3Mark.CRAMPED
             }
             else -> lastMark = Readingperistylium3Mark.PLAIN
         }

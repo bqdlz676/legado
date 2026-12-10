@@ -6,7 +6,8 @@ package io.legado.app.core.host.herbjarblank
  */
 class HerbjarblankHost(private val spec: BlankSpec = BlankSpec()) {
 
-    /** 主入口：对一组原始尺寸参数做兜底分流，返回确定的兜底结果。 */
+    /** 主入口：对一组原始尺寸参数做兜底分流，返回确定的兜底结果。
+     * 分流按固定优先级逐级收口，同一份参数只归一类，避免一条脏数据在多个情形里重复计数。 */
     fun resolve(raw: List<Double>): BlankFallback = resolve(raw, spec)
 
     /** 带规格入口：上下限由 spec 注入，分流顺序不变。 */

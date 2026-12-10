@@ -179,4 +179,26 @@ class ErrorretryHostTest {
         assertEquals(RetryKind.UNKNOWN, h.state.latest.kind)
         assertEquals(777L, h.state.latest.atMs)
     }
+
+    @Test
+    fun `非相邻同类不计重复`() {
+        val h = host()
+        h.dispatch(ErrorretryEvent.Plan(RetryKind.NETWORK, 1L))
+        h.dispatch(ErrorretryEvent.Plan(RetryKind.FILE, 2L))
+        h.dispatch(ErrorretryEvent.Plan(RetryKind.NETWORK, 3L))
+        assertEquals(0, h.stats.repeatCount)
+        assertEquals(3, h.stats.plannedTotal)
+    }
+
+    @Test
+    fun `复位后取消被拒且快照键集合完整`() {
+        val h = host()
+        h.dispatch(ErrorretryEvent.Plan(RetryKind.NETWORK, 1L))
+        h.dispatch(ErrorretryEvent.Reset)
+        h.dispatch(ErrorretryEvent.Cancel)
+        assertEquals(0, h.stats.canceledCount)
+        assertEquals(ErrorretryHostState.Empty, h.hostState)
+        assertEquals("nothing-to-cancel", h.lastHint)
+        assertEquals(7, h.stats.snapshot().size)
+    }
 }

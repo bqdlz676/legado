@@ -5,6 +5,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 音频空闲续播的进度保持契约守卫（源码静态闸门）。
+ *
+ * 守的边界：空闲续播沿用当前音频进度、不重置为 0；暂停与拖动位置回同步 AudioPlay；
+ * JSON 数组正文只有在不保留位置时才置起点，续播位置不被丢弃。
+ */
 class AudioIdleResumeTest {
 
     @Test

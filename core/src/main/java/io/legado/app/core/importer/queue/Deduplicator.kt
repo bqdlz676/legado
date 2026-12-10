@@ -27,5 +27,8 @@ class Deduplicator {
     }
 
     private fun matches(name: String, size: Long, entries: List<Pair<String, Long>>): Boolean =
-        entries.any { (otherName, otherSize) -> otherName == name && otherSize == size }
+        entries.any { (otherName, otherSize) ->
+            // 0 表示大小未知：任一侧未知都不据此判重，避免两个未知大小同名条目 0==0 被误拦。
+            otherName == name && size > 0 && otherSize > 0 && otherSize == size
+        }
 }

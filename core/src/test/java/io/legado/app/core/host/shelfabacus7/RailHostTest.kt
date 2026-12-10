@@ -213,4 +213,24 @@ class RailHostTest {
         assertTrue(host.state().fullRail)
         assertFalse(host.state().heavyBead)
     }
+
+    // 主路径：Lift 只改档位，重珠标记沿用上一次 bead 判定保留。
+    @Test
+    fun `lift keeps previous heavy bead flag`() {
+        val host = RailHost()
+        host.dispatch(RailEvent.Set(6, 16))
+        host.dispatch(RailEvent.Lift(2))
+        assertTrue(host.state().heavyBead)
+        assertEquals(16, host.state().bead)
+    }
+
+    // 边界：rail 12 与 bead 20 等于上界均不钳制，clamped 计数为零。
+    @Test
+    fun `shelfabacus7 upper bounds equal clamp neither`() {
+        val host = RailHost()
+        host.dispatch(RailEvent.Set(12, 20))
+        assertEquals(0, host.statsSnapshot()["clampedCount"])
+        assertEquals(12, host.state().rail)
+        assertEquals(20, host.state().bead)
+    }
 }

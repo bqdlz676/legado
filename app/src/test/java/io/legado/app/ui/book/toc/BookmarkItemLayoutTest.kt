@@ -6,6 +6,10 @@ import org.w3c.dom.Element
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
+/**
+ * 书签条目布局契约单测（XML 回证，纯 JVM）：卡片外边距 / 前景按压 / 底色圆角抬升、
+ * 章节名与摘要字段字号字色单行绑定。
+ */
 class BookmarkItemLayoutTest {
 
     @Test

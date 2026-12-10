@@ -189,6 +189,15 @@ class CharsetDetectorTest {
         assertTrue(candidate.confidence in 0f..1f)
     }
 
+    @Test
+    fun `无BOM的UTF16BE零字节模式`() {
+        val head = bytes(0x00, 0x61, 0x00, 0x62, 0x00, 0x63)
+        val verdict = CharsetDetector.detect(head)
+        val candidate = verdict.candidates.firstOrNull { it.charset == "UTF-16BE" }
+        assertTrue(candidate != null)
+        assertEquals(EvidenceCode.UTF16_ZERO_PATTERN, candidate!!.evidence)
+    }
+
     /** 确定性：同输入两次调用，候选编码 / 依据 / 置信度与各项比例完全一致。 */
     @Test
     fun `同输入两次探测结果一致`() {

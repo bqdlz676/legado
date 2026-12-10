@@ -117,4 +117,31 @@ class SieveWeightHostTest {
     fun schemeGapNonNegative() {
         assertTrue(host.schemeGap(records[0]) >= 0.0)
     }
+
+    /** 合格门槛边界：净度恰为下限 85、损失恰为上限 10，两条判定都是闭区间，应收下。 */
+    @Test
+    fun qualifyBoundaryValuesAccepted() {
+        // 手算：purity=85.0 不满足 <85；loss=10.0 不满足 >10 → 走 else 合格。
+        val q = host.qualify(BatchRecord("edge", 85.0, 10.0))
+        assertTrue(q.qualified)
+        assertEquals("qualified", q.reason)
+    }
+
+    /** 净度恰低于下限：差 0.1 即不入选，原因键为 purity_below_floor。 */
+    @Test
+    fun purityJustBelowFloorRejected() {
+        // 手算：purity=84.9 <85 先于损失闸拦截 → false；loss=5.0 在上限内。
+        val q = host.qualify(BatchRecord("low", 84.9, 5.0))
+        assertTrue(!q.qualified)
+        assertEquals("purity_below_floor", q.reason)
+    }
+
+    /** 损失恰高于上限：10.01 >10 落损失闸，原因键为 loss_above_ceiling；净度已达下限。 */
+    @Test
+    fun lossJustAboveCeilingRejected() {
+        // 手算：purity=90.0 不满足 <85；loss=10.01 >10 命中损失闸 → false。
+        val q = host.qualify(BatchRecord("high", 90.0, 10.01))
+        assertTrue(!q.qualified)
+        assertEquals("loss_above_ceiling", q.reason)
+    }
 }

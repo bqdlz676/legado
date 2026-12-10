@@ -40,8 +40,6 @@ class RuyiblankHost {
     var stats: RuyiblankStats = RuyiblankStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: BlankEvent): BlankResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -77,7 +75,6 @@ class RuyiblankHost {
                 headWidth = e.headWidth,
                 edgeWidth = e.edgeWidth,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -98,7 +95,6 @@ class RuyiblankHost {
                 headWidth = 0,
                 edgeWidth = e.edgeWidth,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -119,7 +115,6 @@ class RuyiblankHost {
                 headWidth = e.headWidth,
                 edgeWidth = 0,
             )
-            configured = true
             stage = BlankStage.Empty
             return state
         }
@@ -132,7 +127,6 @@ class RuyiblankHost {
             headWidth = e.headWidth,
             edgeWidth = e.edgeWidth,
         )
-        configured = true
         reasonCode = 0
         lastMark = BlankMark.READY
         lastHint = ""
@@ -150,7 +144,6 @@ class RuyiblankHost {
             headWidth = 0,
             edgeWidth = 0,
         )
-        configured = false
         stage = BlankStage.Empty
         reasonCode = 0
         lastMark = BlankMark.READY

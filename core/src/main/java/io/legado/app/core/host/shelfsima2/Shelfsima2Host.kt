@@ -87,6 +87,9 @@ class Shelfsima2Host {
     /** 降级置位：发生过 clamped / harsh 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
+    /** 上一帧生硬状态：用于 false→true 边沿触发，避免同一条记录被两个 setter 重复计次。 */
+    private var wasHarsh: Boolean = false
+
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: Shelfsima2Event): Shelfsima2State {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -115,10 +118,6 @@ class Shelfsima2Host {
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
-        }
-        if (harsh) {
-            degraded = true
-            stats = stats.copy(harshCount = stats.harshCount + 1)
         }
         lastMark = when {
             clamped -> Shelfsima2Mark.CLAMPED
@@ -153,10 +152,6 @@ class Shelfsima2Host {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }
-        if (harsh) {
-            degraded = true
-            stats = stats.copy(harshCount = stats.harshCount + 1)
-        }
         lastMark = when {
             clamped -> Shelfsima2Mark.CLAMPED
             harsh -> Shelfsima2Mark.HARSH
@@ -176,7 +171,14 @@ class Shelfsima2Host {
         }
         val raw = lift.toFloat() / LIFT_MAX * LIFT_WEIGHT + overhangTerm
         softness = raw.coerceIn(0f, SOFTNESS_MAX)
-        harsh = overhangSet && lift * HARSH_RATIO < overhang
+        val nextHarsh = overhangSet && lift * HARSH_RATIO < overhang
+        // 合取从属标记：只在 false→true 边沿累计，两个 setter 共用本段判定，同一条记录不双计。
+        if (nextHarsh && !wasHarsh) {
+            degraded = true
+            stats = stats.copy(harshCount = stats.harshCount + 1)
+        }
+        wasHarsh = nextHarsh
+        harsh = nextHarsh
     }
 
     private fun onReset(): Shelfsima2State {
@@ -186,6 +188,7 @@ class Shelfsima2Host {
         overhangSet = false
         softness = 0f
         harsh = false
+        wasHarsh = false
         degraded = false
         stage = Shelfsima2Stage.Empty
         reason = null

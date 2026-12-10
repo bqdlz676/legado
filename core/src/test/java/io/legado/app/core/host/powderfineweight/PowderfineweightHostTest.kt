@@ -174,4 +174,32 @@ class PowderfineweightHostTest {
         val share = stats.qualContributionShare(result)
         assertTrue(share >= 0.0 && share <= 1.0)
     }
+
+    @Test
+    fun `tier threshold tie scheme`() {
+        val result = host.rank(sample, WeightScheme.BALANCED, 3)
+        assertEquals(RankTier.A, host.tierOf(0.95))
+        // A 区间下限 0.80 为闭区间（PowderfineweightHost.kt L94 `>= TIER_A_MIN`），0.80 归 A。
+        assertEquals(RankTier.A, host.tierOf(0.80))
+        assertEquals(RankTier.C, host.tierOf(0.50))
+        assertEquals(RankTier.D, host.tierOf(0.30))
+
+        assertEquals(listOf("A", "B"), host.filterByThreshold(result, 0.5).map { it.batchId })
+        assertEquals("A", host.bestBatch(result)?.batchId)
+        assertTrue(host.tieGroups(result).isNotEmpty())
+        assertEquals(Pair(0.5, 0.5), host.schemeWeights(WeightScheme.BALANCED))
+        assertTrue(host.schemeLabel(WeightScheme.BALANCED).contains("均衡"))
+    }
+
+    @Test
+    fun `averages breakdown`() {
+        assertEquals(0.7, host.averageQualifiedRate(sample), 1e-9)
+        assertEquals(40.0, host.averageWorkMinutes(sample), 1e-9)
+        assertEquals(0.6, host.minQualifiedRate(sample), 1e-9)
+        assertEquals(60.0, host.maxWorkMinutes(sample), 1e-9)
+        assertEquals(0.0, host.averageQualifiedRate(emptyList()), 1e-9)
+
+        val result = host.rank(sample, WeightScheme.BALANCED, 3)
+        assertTrue(host.breakdownText(result.allRanked.first()).contains("A"))
+    }
 }

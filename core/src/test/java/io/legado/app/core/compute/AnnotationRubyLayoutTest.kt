@@ -2,7 +2,6 @@ package io.legado.app.core.compute
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -128,9 +127,7 @@ class AnnotationRubyLayoutTest {
         )
         assertTrue(decision is AnnotationDecision.Laid)
         val placement = (decision as AnnotationDecision.Laid).placements.first()
-        val note = placement.note
-        assertNotNull(note)
-        note!!
+        val note = requireNotNull(placement.note) { "批注注文应非空" }
         assertEquals("相国", note.noteText)
         assertEquals(AnnotationRubyLayout.NOTE_OUTER_GAP_CELLS, note.outerGapCells, 1e-6f)
         assertEquals(AnnotationRubyLayout.NOTE_INNER_GAP_CELLS, note.innerGapCells, 1e-6f)
@@ -217,7 +214,7 @@ class AnnotationRubyLayoutTest {
         val placement = (decision as AnnotationDecision.Laid).placements.first()
         assertNull(placement.ruby)
         assertEquals(0f, placement.occupiedCells, 1e-6f)
-        assertNotNull(placement.note)
+        requireNotNull(placement.note) { "夹注落位应非空" }
     }
 
     @Test

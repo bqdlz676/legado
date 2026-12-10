@@ -46,7 +46,6 @@ class NarcissusformHost {
     var stats: NarcissusformStats = NarcissusformStats.Empty
         private set
 
-    private var configured: Boolean = false
 
     /** 事件入口。 */
     fun dispatch(event: FormEvent): FormResolution {
@@ -87,7 +86,6 @@ class NarcissusformHost {
                 needReduce = true,
                 advisedPetalCount = 0,
             )
-            configured = true
             stage = FormStage.Empty
             return state
         }
@@ -112,7 +110,6 @@ class NarcissusformHost {
                 needReduce = false,
                 advisedPetalCount = 0,
             )
-            configured = true
             stage = FormStage.Empty
             return state
         }
@@ -143,7 +140,6 @@ class NarcissusformHost {
                 needReduce = true,
                 advisedPetalCount = advisedPetalCount,
             )
-            configured = true
             stage = FormStage.Degraded
             return state
         }
@@ -164,7 +160,6 @@ class NarcissusformHost {
             needReduce = false,
             advisedPetalCount = advisedPetalCount,
         )
-        configured = true
         stage = FormStage.Ready
         return state
     }
@@ -183,7 +178,6 @@ class NarcissusformHost {
             needReduce = false,
             advisedPetalCount = 0,
         )
-        configured = false
         stage = FormStage.Empty
         reasonCode = 0
         lastMark = FormMark.READY

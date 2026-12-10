@@ -166,9 +166,9 @@ class GridblankHostTest {
 
     @Test
     fun `empty baseline snapshot all zero`() {
-        val snap = GridblankStats.Empty.snapshot()
+        val snap = GridblankStats().snapshot()
         assertTrue(snap.values.all { it == 0 })
-        assertEquals(0, GridblankStats.Empty.total)
+        assertEquals(0, GridblankStats().total)
     }
 
     @Test
@@ -178,5 +178,22 @@ class GridblankHostTest {
         val empty = h.diagnose(input(0, 12, 12, 3))
         assertEquals(0, h.codeOf(ready))
         assertEquals(0, h.codeOf(empty))
+    }
+
+    // 边界 · 格边长恰等于版心宽高不算超大。
+    @Test
+    fun `side equal to page bounds stays ready`() {
+        val h = GridblankHost()
+        val r = h.diagnose(input(12, 12, 12, 2))
+        assertTrue(r is GridblankResult.Ready)
+    }
+
+    // 优先级 · 负值先挡，先于版心为零落空态。
+    @Test
+    fun `negative outranks page illegal empty`() {
+        val h = GridblankHost()
+        val r = h.diagnose(input(-1, 0, 12, 2))
+        assertTrue(r is GridblankResult.Failed)
+        assertEquals(GridblankHost.CODE_NEGATIVE, h.codeOf(r))
     }
 }

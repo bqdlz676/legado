@@ -181,4 +181,33 @@ class InkindianyellowHostTest {
         val emptySnap = InkindianyellowStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    @Test
+    fun `failed reason names concentrate field`() {
+        val h = InkindianyellowHost()
+        h.dispatch(InkindianyellowEvent.SetConcentrate(0.5f))
+        h.dispatch(InkindianyellowEvent.SetConcentrate(Float.NaN))
+        assertTrue(h.reason!!.contains("浓缩度"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkindianyellowHost()
+        h.dispatch(InkindianyellowEvent.SetConcentrate(0.5f))
+        h.dispatch(InkindianyellowEvent.SetConcentrate(Float.POSITIVE_INFINITY))
+        h.dispatch(InkindianyellowEvent.Reset)
+        assertEquals(InkindianyellowStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkindianyellowMark.PLAIN, h.lastMark)
+    }
+
+    @Test
+    fun `second concentrate dispatch does not double count skinned`() {
+        val h = InkindianyellowHost()
+        h.dispatch(InkindianyellowEvent.SetConcentrate(0.5f))
+        h.dispatch(InkindianyellowEvent.SetMinutes(30))
+        assertEquals(1, h.stats.skinnedCount)
+        h.dispatch(InkindianyellowEvent.SetConcentrate(0.8f))
+        assertEquals(1, h.stats.skinnedCount)
+    }
 }

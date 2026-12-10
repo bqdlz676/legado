@@ -140,7 +140,7 @@ class QuetiWeightHost {
     }
 
     // 分量闭合校验：占比合计应在容差内等于 1；全零维度合计为 0，回 false。
-    internal fun shareClosed(shares: List<Double>, tolerance: Double = 1e-9): Boolean {
+    internal fun shareClosed(shares: List<Double>, tolerance: Double = QuetiComponent.SHARE_TOLERANCE): Boolean {
         if (shares.isEmpty()) return false
         val sum = shares.sum()
         return kotlin.math.abs(sum - 1.0) <= tolerance

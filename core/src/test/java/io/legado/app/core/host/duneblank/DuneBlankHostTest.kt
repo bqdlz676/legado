@@ -166,4 +166,39 @@ class DuneBlankHostTest {
         val pts = listOf(DuneBlankPoint(5.0, 5.0), DuneBlankPoint(5.0, 5.0), DuneBlankPoint(5.0, 5.0))
         assertEquals(DuneBlankCase.SINGLE_POINT, host.normalize(pts).case)
     }
+
+    @Test
+    fun `单点有效性平面距离可渲染性与标签`() {
+        assertTrue(host.isValidPoint(DuneBlankPoint(30.0, 120.0)))
+        assertTrue(!host.isValidPoint(DuneBlankPoint(95.0, 120.0)))
+        assertTrue(!host.isValidPoint(DuneBlankPoint(30.0, 200.0)))
+        val empty = host.normalize(emptyList())
+        val single = host.normalize(listOf(DuneBlankPoint(30.0, 120.0)))
+        // 空态中心原点 (0,0) 到孤点 (30,120)：sqrt(30²+120²)=sqrt(15300)（DuneBlankHost:150-153）
+        assertEquals(123.69316876852982, host.centerDistance(empty, single), 1e-9)
+        val normal = host.normalize(listOf(DuneBlankPoint(30.0, 120.0), DuneBlankPoint(31.0, 120.0), DuneBlankPoint(30.0, 121.0)))
+        assertTrue(host.isRenderable(normal))
+        assertTrue(!host.isRenderable(empty))
+        assertEquals("有效轮廓", host.caseLabel(normal))
+    }
+
+    @Test
+    fun `正常条数退化清单标签与平均中心`() {
+        val normal = host.normalize(listOf(DuneBlankPoint(30.0, 120.0), DuneBlankPoint(31.0, 120.0), DuneBlankPoint(30.0, 121.0)))
+        val empty = host.normalize(emptyList())
+        val batch = statsHost.summarize(listOf(normal, empty))
+        assertEquals(1, statsHost.cleanCount(batch))
+        assertEquals(1, statsHost.degenerateOutcomes(listOf(normal, empty)).size)
+        assertEquals(listOf("空序列"), statsHost.activeDegenerateLabels(batch))
+        // normal 中心纬度 (30+31+30)/3=91/3≈30.3333，与空态 0 取均值 91/6≈15.1667（DuneBlankStats:93-95）
+        assertEquals(15.166666666666666, statsHost.averageFallbackLat(listOf(empty, normal)), 1e-9)
+    }
+
+    @Test
+    fun `全退化判定计数行数量与中心范围`() {
+        val allBad = statsHost.summarize(listOf(host.normalize(emptyList())))
+        assertTrue(statsHost.allDegenerate(allBad))
+        assertEquals(7, statsHost.caseRows(allBad).size)
+        assertTrue(statsHost.centersInRange(listOf(host.normalize(emptyList()))))
+    }
 }

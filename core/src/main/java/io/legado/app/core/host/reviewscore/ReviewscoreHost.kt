@@ -12,6 +12,9 @@ package io.legado.app.core.host.reviewscore
  * - 四态 Ready / Degraded(有越界) / Empty(无有效星级) / Failed（判据⑥）。
  *
  * 边界兜底：空批次不报错；越界条目不进桶、不进和。
+ *
+ * 收口取舍：均值放大 10 倍取整数并向下取整，是为了避开浮点比较在单测与面板口径间的抖动；
+ * 越界星级剔出聚合但单独记 invalid，让分布桶只反映有效评价，空批次与空序列都回落零聚合、不除零。
  */
 class ReviewscoreHost {
 

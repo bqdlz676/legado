@@ -146,4 +146,21 @@ class InkmistHostTest {
         assertTrue(emptySnap.values.all { it == 0 })
         assertEquals(0, InkmistStats.Empty.eventTotal)
     }
+
+    @Test
+    fun `failed reason names density field`() {
+        val h = InkmistHost()
+        h.dispatch(InkmistEvent.Spawn(Float.NaN, 1000L))
+        assertTrue(h.reason!!.contains("密度"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = InkmistHost()
+        h.dispatch(InkmistEvent.Spawn(Float.POSITIVE_INFINITY, 1000L))
+        h.dispatch(InkmistEvent.Reset)
+        assertEquals(InkmistStage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(InkmistMark.PLAIN, h.lastMark)
+    }
 }

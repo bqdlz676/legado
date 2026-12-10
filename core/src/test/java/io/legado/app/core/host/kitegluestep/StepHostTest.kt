@@ -95,6 +95,19 @@ class StepHostTest {
     }
 
     @Test
+    fun `正负无穷直径落非法码不误落削竹阶`() {
+        val pos = host.classify(Double.POSITIVE_INFINITY)
+        assertFalse(pos.ok)
+        assertEquals(STEP_CODE_NAN, pos.code)
+        val neg = host.classify(Double.NEGATIVE_INFINITY)
+        assertFalse(neg.ok)
+        assertEquals(STEP_CODE_NAN, neg.code)
+        assertFalse(host.isValidDiameter(Double.POSITIVE_INFINITY))
+        assertFalse(host.isValidDiameter(Double.NEGATIVE_INFINITY))
+        assertFalse(host.isValidDiameter(Double.NaN))
+    }
+
+    @Test
     fun `非边界值不打边界标记`() {
         assertFalse(host.classify(6.4).hitBoundary)
     }
@@ -159,5 +172,47 @@ class StepHostTest {
     fun `相邻阶位递进判断`() {
         assertTrue(host.isForwardOrder(STEP_INDEX_CUT, STEP_INDEX_BIND))
         assertFalse(host.isForwardOrder(STEP_INDEX_CUT, STEP_INDEX_PASTE))
+    }
+
+    @Test
+    fun `非法条数单列统计`() {
+        val out = host.classifyBatch(
+            listOf(StepParams(10.0), StepParams(Double.NaN), StepParams(0.0))
+        )
+        assertEquals(2, stats.invalidCount(out))
+    }
+
+    @Test
+    fun `边界命中条数按边界标记累计`() {
+        val out = host.classifyBatch(
+            listOf(StepParams(STEP_BOUND_TOP), StepParams(6.4))
+        )
+        assertEquals(1, stats.boundaryHits(out))
+    }
+
+    @Test
+    fun `粗料占比为削竹绑扎两档比有效条`() {
+        val out = host.classifyBatch(
+            listOf(StepParams(10.0), StepParams(6.0), StepParams(2.0))
+        )
+        assertEquals(2.0 / 3.0, stats.roughStageRate(out), 1e-12)
+    }
+
+    @Test
+    fun `五阶条数列表缺阶补零`() {
+        val out = host.classifyBatch(
+            listOf(StepParams(10.0), StepParams(6.0), StepParams(2.0))
+        )
+        assertEquals(listOf(1, 1, 0, 1, 0), stats.stageCountList(out))
+    }
+
+    @Test
+    fun `空序列递进判定为真`() {
+        assertTrue(host.isForwardSequence(emptyList()))
+    }
+
+    @Test
+    fun `越界阶位名称回未定阶`() {
+        assertEquals("未定阶", host.stageNameOf(9))
     }
 }

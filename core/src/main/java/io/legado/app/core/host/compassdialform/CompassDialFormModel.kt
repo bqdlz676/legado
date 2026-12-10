@@ -63,8 +63,8 @@ enum class CompassDialFormCode(val code: Int, val reason: String) {
     /** 盘径为无穷大，超出工艺可刻范围。 */
     ERR_DIAMETER_INF(2, "盘径为无穷大"),
 
-    /** 盘径非正：零或负直径构不成圆面。 */
-    ERR_DIAMETER_NONPOS(3, "盘径必须为正"),
+    /** 盘径非正或低于可加工下限：零/负构不成圆面，极微件交兜底包处置。 */
+    ERR_DIAMETER_NONPOS(3, "盘径未达可加工下限（零/负/极微件）"),
 
     /** 盘径超出最大可加工上限。 */
     ERR_DIAMETER_TOO_LARGE(4, "盘径超出上限"),

@@ -3,7 +3,6 @@ package io.legado.app.ui.components
 import io.legado.app.ui.components.ComponentPalette
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -63,8 +62,8 @@ class ComponentStateTest {
         assertFalse(InkInteraction.Disabled.resolve().eventsAllowed)
         assertFalse(InkInteraction.Loading.resolve().eventsAllowed)
         assertFalse(InkInteraction.Offline.resolve().eventsAllowed)
-        assertTrue(InkInteraction.Empty.resolve().eventsAllowed)
-        assertTrue(InkInteraction.Default.resolve().eventsAllowed)
+        assertEquals(true, InkInteraction.Empty.resolve().eventsAllowed)
+        assertEquals(true, InkInteraction.Default.resolve().eventsAllowed)
     }
 
     @Test
@@ -99,10 +98,10 @@ class ComponentStateTest {
 
     @Test
     fun `契约枚举事件许可 可交互三态与空数据放行 禁用加载离线不放行`() {
-        assertTrue(ComponentVisualState.DEFAULT.eventsAllowed)
-        assertTrue(ComponentVisualState.HOVERED.eventsAllowed)
-        assertTrue(ComponentVisualState.PRESSED.eventsAllowed)
-        assertTrue(ComponentVisualState.EMPTY.eventsAllowed)
+        assertEquals(true, ComponentVisualState.DEFAULT.eventsAllowed)
+        assertEquals(true, ComponentVisualState.HOVERED.eventsAllowed)
+        assertEquals(true, ComponentVisualState.PRESSED.eventsAllowed)
+        assertEquals(true, ComponentVisualState.EMPTY.eventsAllowed)
 
         assertFalse(ComponentVisualState.DISABLED.eventsAllowed)
         assertFalse(ComponentVisualState.LOADING.eventsAllowed)

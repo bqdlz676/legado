@@ -171,4 +171,16 @@ class ShelfGorge3HostTest {
         assertEquals(0f, h.state.carve, 1e-6f)
         assertFalse(h.state.blunt)
     }
+
+    @Test
+    fun `repeated flutes event does not re-count blunt`() {
+        val h = ShelfGorge3Host()
+        h.dispatch(Shelfgorge3Event.SetFlutes(7))
+        h.dispatch(Shelfgorge3Event.SetSweep(15))
+        assertTrue(h.state.blunt)
+        assertEquals(1, h.stats.bluntCount)
+        h.dispatch(Shelfgorge3Event.SetFlutes(8))
+        assertTrue(h.state.blunt)
+        assertEquals(1, h.stats.bluntCount)
+    }
 }

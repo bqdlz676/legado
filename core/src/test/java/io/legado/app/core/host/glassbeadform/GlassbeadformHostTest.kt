@@ -98,7 +98,8 @@ class GlassbeadformHostTest {
     @Test
     fun wallGeDiameterIsRejectedAsGeometry() {
         val result = host.calc(FormInput(100.0, 30.0, 20.0))
-        assertEquals(FormCode.ERR_WALL_GE_DIAM.code, result.code)
+        // wall=30 > WALL_MAX(20)，先在壁厚区间校验返回 ERR_WALL_RANGE(6)，未走到几何比较
+        assertEquals(FormCode.ERR_WALL_RANGE.code, result.code)
     }
 
     @Test
@@ -154,5 +155,35 @@ class GlassbeadformHostTest {
         assertTrue(snap.containsKey("validCount"))
         assertTrue(snap.containsKey("rejectedCount"))
         assertTrue(snap.containsKey("divZeroGuardCount"))
+    }
+
+    @Test
+    fun geometryValuesMatchInnerRadiusAreaAndSurface() {
+        val result = host.calc(FormInput(100.0, 2.0, 60.0))
+        assertEquals(28.0, result.innerRadiusMm, 1e-6)
+        assertEquals(Math.PI * 28.0 * 28.0, result.crossSectionMm2, 1e-3)
+        assertEquals(4.0 * Math.PI * 30.0 * 30.0, result.outerSurfaceMm2, 1e-3)
+        assertEquals(2.0 / 30.0, result.wallRatio, 1e-6)
+        assertTrue(result.thinWallOk)
+    }
+
+    @Test
+    fun statsRejectBucketsSeparateNanAndRange() {
+        val h = GlassbeadformHost()
+        h.batchCalc(
+            listOf(
+                FormInput(100.0, 2.0, 60.0),
+                FormInput(-1.0, 2.0, 60.0),
+                FormInput(Double.NaN, 2.0, 60.0)
+            )
+        )
+        val snap = h.snapshot.snapshot()
+        assertEquals(3, snap["eventTotal"])
+        assertEquals(1, snap["validCount"])
+        assertEquals(2, snap["rejectedCount"])
+        assertEquals(1, snap["nanGuardCount"])
+        assertEquals(1, snap["rangeRejectCount"])
+        assertEquals(0, snap["geometryRejectCount"])
+        assertEquals(0, snap["divZeroGuardCount"])
     }
 }

@@ -34,7 +34,7 @@ sealed interface DetailfoldStage {
     /** 段落总数为 0。 */
     data object Empty : DetailfoldStage
 
-    /** 不可恢复的折叠失败；[reason] 为非空描述。 */
+    /** 不可恢复的折叠失败（预留，尚未接线：当前 Host 仅判 `is Failed`，未构造置位）。 */
     data class Failed(val reason: String) : DetailfoldStage
 }
 
@@ -65,6 +65,6 @@ enum class DetailfoldMark {
     /** 一次展开全部被接受。 */
     EXPANDED,
 
-    /** 状态机内部不变量失守，进 Failed。 */
+    /** 状态机内部不变量失守，进 Failed（预留，尚未接线：当前 Host 未置本标记）。 */
     INVALID,
 }

@@ -144,4 +144,30 @@ class MoonphaseHostTest {
         val empty = MoonphaseStats.Empty.snapshot()
         assertTrue(empty.values.all { it == 0 })
     }
+
+    @Test
+    fun `single accepted event counts success and total`() {
+        val h = host()
+        h.dispatch(MoonphaseEvent.SetDay(7L))
+        assertEquals(1, h.stats.eventTotal)
+        assertEquals(1, h.stats.successCount)
+        assertEquals(6, h.stats.snapshot().size)
+    }
+
+    @Test
+    fun `large index mod normalizes into range`() {
+        val h = host()
+        h.dispatch(MoonphaseEvent.SetDay(30L))
+        assertTrue(h.state.ageDays in 0..29)
+    }
+
+    @Test
+    fun `reset clears degraded and next set day returns ready`() {
+        val h = host()
+        h.dispatch(MoonphaseEvent.SetDay(14L))
+        h.dispatch(MoonphaseEvent.Reset)
+        h.dispatch(MoonphaseEvent.SetDay(7L))
+        assertEquals(MoonphaseStage.Ready, h.stage)
+        assertTrue(h.state.waxing)
+    }
 }

@@ -44,8 +44,6 @@ class BambweightHost {
     var stats: BambweightStats = BambweightStats.Empty
         private set
 
-    private var configured: Boolean = false
-
     /** 事件入口。 */
     fun dispatch(event: WeightEvent): WeightResolution {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -64,7 +62,7 @@ class BambweightHost {
             stage = WeightStage.Failed
             return state
         }
-        val advisedDepth = e.paperThickness * THREE / FIVE
+        val advisedDepth = (e.paperThickness.toLong() * THREE / FIVE).toInt()
         if (e.pressDepth == 0) {
             stats = stats.copy(emptyCount = stats.emptyCount + 1)
             lastMark = WeightMark.NO_PRESS
@@ -81,7 +79,6 @@ class BambweightHost {
                 pierce = false,
                 advisedDepth = advisedDepth,
             )
-            configured = true
             stage = WeightStage.Empty
             return state
         }
@@ -106,7 +103,6 @@ class BambweightHost {
                 pierce = true,
                 advisedDepth = advisedDepth,
             )
-            configured = true
             stage = WeightStage.Degraded
             return state
         }
@@ -125,7 +121,6 @@ class BambweightHost {
             pierce = false,
             advisedDepth = advisedDepth,
         )
-        configured = true
         stage = WeightStage.Ready
         return state
     }
@@ -142,7 +137,6 @@ class BambweightHost {
             pierce = false,
             advisedDepth = 0,
         )
-        configured = false
         stage = WeightStage.Empty
         reasonCode = 0
         lastMark = WeightMark.READY

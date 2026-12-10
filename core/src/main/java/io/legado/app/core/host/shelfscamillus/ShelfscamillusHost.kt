@@ -133,8 +133,8 @@ class ShelfscamillusHost {
         rawSetback = setback
 
         recomputeSteadiness()
-        // 偏心由回落深度闸门判定：凹线宽事件只回读快照标记，不重复累计偏心计数，避免同态双计。
-        eccentric = setback > ECCENTRIC_GATE
+        // 偏心由回落深度闸门判定：未设展距前不触发偏心回读，避免空数据误报；凹线宽事件只回读快照标记，不重复累计偏心计数，避免同态双计。
+        eccentric = setbackKnown && setback > ECCENTRIC_GATE
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
@@ -174,7 +174,7 @@ class ShelfscamillusHost {
         rawSetback = v
 
         recomputeSteadiness()
-        eccentric = setback > ECCENTRIC_GATE
+        eccentric = setbackKnown && setback > ECCENTRIC_GATE
         when {
             clamped -> {
                 degraded = true

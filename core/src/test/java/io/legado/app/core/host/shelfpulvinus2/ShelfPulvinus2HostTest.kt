@@ -80,6 +80,16 @@ class ShelfPulvinus2HostTest {
     }
 
     @Test
+    fun `second cushions dispatch does not double count flattened`() {
+        val h = host()
+        h.dispatch(Shelfpulvinus2Event.SetCushions(4))
+        h.dispatch(Shelfpulvinus2Event.SetBed(90))
+        assertEquals(1, h.stats.flattenedCount)
+        h.dispatch(Shelfpulvinus2Event.SetCushions(6))
+        assertEquals(1, h.stats.flattenedCount)
+    }
+
+    @Test
     fun `bed at one hundred stays not flattened`() {
         val h = host()
         h.dispatch(Shelfpulvinus2Event.SetCushions(4))

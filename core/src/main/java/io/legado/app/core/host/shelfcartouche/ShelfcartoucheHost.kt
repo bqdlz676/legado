@@ -121,6 +121,9 @@ class ShelfcartoucheHost {
     /** 降级置位：发生过 clamped / crushed 即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
+    /** 挤压边沿记忆：仅 false→true 新进入挤压累计 crushedCount，延续态后续事件只回读不重复累计。 */
+    private var wasCrushed: Boolean = false
+
     /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
     fun dispatch(event: ShelfcartoucheEvent): CartoucheState {
         stats = stats.copy(eventTotal = stats.eventTotal + 1)
@@ -160,16 +163,19 @@ class ShelfcartoucheHost {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
             lastMark = ShelfcartoucheMark.CLAMPED
-        } else {
-            lastMark = ShelfcartoucheMark.PLAIN
         }
         if (crushed) {
             degraded = true
-            stats = stats.copy(crushedCount = stats.crushedCount + 1)
+            if (!wasCrushed) {
+                stats = stats.copy(crushedCount = stats.crushedCount + 1)
+            }
             if (!clamped) {
                 lastMark = ShelfcartoucheMark.CRUSHED
             }
+        } else if (!clamped) {
+            lastMark = ShelfcartoucheMark.PLAIN
         }
+        wasCrushed = crushed
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
@@ -203,6 +209,12 @@ class ShelfcartoucheHost {
 
         recomputeFocus()
         crushed = height < width * CRUSH_GATE
+        if (crushed) {
+            degraded = true
+            if (!wasCrushed) {
+                stats = stats.copy(crushedCount = stats.crushedCount + 1)
+            }
+        }
         when {
             clamped -> {
                 degraded = true
@@ -211,14 +223,11 @@ class ShelfcartoucheHost {
             }
             crushed -> {
                 degraded = true
-                stats = stats.copy(crushedCount = stats.crushedCount + 1)
                 lastMark = ShelfcartoucheMark.CRUSHED
             }
             else -> lastMark = ShelfcartoucheMark.PLAIN
         }
-        if (crushed && clamped) {
-            stats = stats.copy(crushedCount = stats.crushedCount + 1)
-        }
+        wasCrushed = crushed
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
         return publish()
@@ -246,6 +255,7 @@ class ShelfcartoucheHost {
         rawCurls = n
 
         recomputeFocus()
+        // crushed 由宽高双字段共算，圈数事件与挤压判定无关，只回读标记与置降级，不累计 crushedCount。
         crushed = heightKnown && height < width * CRUSH_GATE
         when {
             clamped -> {
@@ -255,13 +265,9 @@ class ShelfcartoucheHost {
             }
             crushed -> {
                 degraded = true
-                stats = stats.copy(crushedCount = stats.crushedCount + 1)
                 lastMark = ShelfcartoucheMark.CRUSHED
             }
             else -> lastMark = ShelfcartoucheMark.PLAIN
-        }
-        if (crushed && clamped) {
-            stats = stats.copy(crushedCount = stats.crushedCount + 1)
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()
@@ -287,6 +293,7 @@ class ShelfcartoucheHost {
         rawWidth = null
         rawHeight = null
         rawCurls = null
+        wasCrushed = false
         degraded = false
         stage = ShelfcartoucheStage.Empty
         reason = null

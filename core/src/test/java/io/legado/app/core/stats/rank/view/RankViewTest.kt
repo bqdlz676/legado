@@ -2,7 +2,6 @@ package io.legado.app.core.stats.rank.view
 
 import io.legado.app.core.stats.rank.agg.BookStat
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -56,7 +55,7 @@ class RankViewTest {
         val page = RankPage.paginate(rows(23), 20, 2)
         assertEquals(2, page.pageCount)
         assertEquals(3, page.rows.size)
-        assertFalse(page.hasMore)
+        assertEquals(false, page.hasMore)
     }
 
     @Test
@@ -77,7 +76,7 @@ class RankViewTest {
     fun `空榜分页总页数为零`() {
         val page = RankPage.paginate(emptyList(), 20, 1)
         assertEquals(0, page.pageCount)
-        assertTrue(page.rows.isEmpty())
+        assertEquals(0, page.rows.size)
     }
 
     // ---- RankEmpty 兜底 ----
@@ -99,7 +98,7 @@ class RankViewTest {
         val diff = RankDiff.diff(prev, curr)
         assertEquals(1, diff.entered.size)
         assertEquals("c", diff.entered.first().bookId)
-        assertTrue(diff.dropped.isEmpty())
+        assertEquals(0, diff.dropped.size)
     }
 
     @Test
@@ -109,7 +108,7 @@ class RankViewTest {
         val diff = RankDiff.diff(prev, curr)
         assertEquals(1, diff.dropped.size)
         assertEquals("c", diff.dropped.first().bookId)
-        assertTrue(diff.entered.isEmpty())
+        assertEquals(0, diff.entered.size)
     }
 
     @Test
@@ -132,8 +131,8 @@ class RankViewTest {
     fun `两期一致三类差异均空`() {
         val prev = listOf(stat("a", 100, 30), stat("b", 80, 20))
         val diff = RankDiff.diff(prev, prev)
-        assertTrue(diff.entered.isEmpty())
-        assertTrue(diff.dropped.isEmpty())
-        assertTrue(diff.moved.isEmpty())
+        assertEquals(0, diff.entered.size)
+        assertEquals(0, diff.dropped.size)
+        assertEquals(0, diff.moved.size)
     }
 }

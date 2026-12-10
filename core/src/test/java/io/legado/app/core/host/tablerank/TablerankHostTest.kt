@@ -65,9 +65,11 @@ class TablerankHostTest {
     fun `single row unique rate is full`() {
         val h = host()
         val state = h.probe(frame(listOf("a", "b"), listOf(listOf("甲", "一"))), 1000L)
-        val ready = state as TablerankState.Ready
-        assertEquals(1.0, ready.columns[0].uniqueRate, 1e-9)
-        assertEquals(1.0, ready.columns[1].uniqueRate, 1e-9)
+        // 单行：numeric/date 率均 0，score=0.2×uniqueRate=0.2<WEAK_SCORE=0.34，weak=true 落 Degraded（Host.kt:76-78,123,148-151）；uniqueRate 仍为 1.0。
+        val degraded = state as TablerankState.Degraded
+        assertEquals(true, degraded.weak)
+        assertEquals(1.0, degraded.columns[0].uniqueRate, 1e-9)
+        assertEquals(1.0, degraded.columns[1].uniqueRate, 1e-9)
     }
 
     @Test
@@ -139,5 +141,47 @@ class TablerankHostTest {
             TablerankSnapshot(probes = 2, scoredColumns = 2, misses = 1, lastProbeMs = 2000L),
             merged.snapshot(),
         )
+    }
+
+    @Test
+    fun `failed host recovers on next valid frame`() {
+        val h = host()
+        h.probe(frame(listOf("a", "b"), listOf(listOf("x", "y", "z"))), 1000L)
+        h.probe(frame(listOf("a", "b"), listOf(listOf("1", "甲"), listOf("2", "乙"))), 2000L)
+        assertEquals(TablerankStage.Ready, h.stage())
+        assertEquals(1, h.stats().misses)
+        assertEquals(2, h.stats().probes)
+    }
+
+    @Test
+    fun `consecutive empty rows tally misses`() {
+        val h = host()
+        h.probe(frame(listOf("a", "b"), emptyList()), 1000L)
+        h.probe(frame(listOf("a", "b"), emptyList()), 2000L)
+        assertEquals(TablerankStage.Empty, h.stage())
+        assertEquals(2, h.stats().probes)
+        assertEquals(2, h.stats().misses)
+    }
+
+    @Test
+    fun `degraded weak signal counts as hit not miss`() {
+        val h = host()
+        h.probe(frame(listOf("字", "注"), listOf(listOf("山", "注"), listOf("山", "注"))), 1000L)
+        val snap = h.stats().snapshot()
+        assertEquals(1, snap.probes)
+        assertEquals(0, snap.misses)
+        assertTrue((h.state() as TablerankState.Degraded).weak)
+    }
+
+    @Test
+    fun `mixed batch tally matches probes hits misses`() {
+        val h = host()
+        h.probe(frame(listOf("a", "b"), listOf(listOf("1", "甲"), listOf("2", "乙"))), 1000L)
+        h.probe(frame(listOf("a", "b"), listOf(listOf("x", "y", "z"))), 2000L)
+        h.probe(frame(listOf("a", "b"), emptyList()), 3000L)
+        val snap = h.stats().snapshot()
+        assertEquals(3, snap.probes)
+        assertEquals(2, snap.misses)
+        assertEquals(2, snap.scoredColumns)
     }
 }

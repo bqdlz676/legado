@@ -7,7 +7,6 @@ import io.legado.app.core.host.bookseal.BooksealStage
 import io.legado.app.core.host.bookseal.BooksealStats
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -92,7 +91,9 @@ class BooksealHostTest {
         val h = host()
         h.dispatch(BooksealEvent.SetSize(16f))
         h.dispatch(BooksealEvent.Stamp)
-        assertNotNull(h.state.impression)
+        val impression = requireNotNull(h.state.impression) { "落印成功后应有印面" }
+        assertEquals(16f, impression.sizeMm, 1e-6f)
+        assertFalse(impression.chipped)
         assertEquals(1, h.stats.stampedCount)
         assertEquals(BooksealRole.STAMPED, h.lastMark)
         assertEquals(BooksealStage.Ready, h.stage)
@@ -147,7 +148,7 @@ class BooksealHostTest {
         val h = host()
         h.dispatch(BooksealEvent.SetSize(Float.NaN))
         assertEquals(BooksealStage.Failed, h.stage)
-        assertNotNull(h.reason)
+        assertFalse(h.reason.isNullOrBlank())
         assertEquals(1, h.stats.rejectedCount)
     }
 
@@ -164,5 +165,57 @@ class BooksealHostTest {
         assertEquals(0, snap["rejectedCount"])
         val empty = BooksealStats.Empty.snapshot()
         assertTrue(empty.values.all { it == 0 })
+    }
+
+    @Test
+    fun `clean ready run counters`() {
+        val h = host()
+        h.dispatch(BooksealEvent.SetSize(16f))
+        h.dispatch(BooksealEvent.Stamp)
+        val snap = h.stats.snapshot()
+        assertEquals(2, snap["eventTotal"])
+        assertEquals(2, snap["successCount"])
+        assertEquals(1, snap["stampedCount"])
+        assertEquals(0, snap["rejectedCount"])
+        assertEquals(0, snap["invalidCount"])
+        assertEquals(0, snap["clampedCount"])
+        assertEquals(0, snap["chippedCount"])
+        assertEquals(BooksealStage.Ready, h.stage)
+    }
+
+    @Test
+    fun `failed stage rejects later events and keeps reason`() {
+        val h = host()
+        h.dispatch(BooksealEvent.SetSize(Float.NaN))
+        h.dispatch(BooksealEvent.SetSize(20f))
+        h.dispatch(BooksealEvent.SetInk("墨"))
+        h.dispatch(BooksealEvent.Stamp)
+        assertEquals(BooksealStage.Failed, h.stage)
+        assertEquals(4, h.stats.rejectedCount)
+        assertEquals(BooksealRole.REJECTED, h.lastMark)
+        assertFalse(h.reason.isNullOrBlank())
+    }
+
+    @Test
+    fun `reset retains counters and clears impression`() {
+        val h = host()
+        h.dispatch(BooksealEvent.SetSize(16f))
+        h.dispatch(BooksealEvent.Stamp)
+        h.dispatch(BooksealEvent.Reset)
+        assertEquals(BooksealStage.Empty, h.stage)
+        assertEquals(3, h.stats.eventTotal)
+        assertEquals(1, h.stats.stampedCount)
+        assertEquals(2, h.stats.successCount)
+        assertNull(h.reason)
+        assertEquals(BooksealRole.PLAIN, h.lastMark)
+        assertNull(h.state.impression)
+    }
+
+    @Test
+    fun `anchor stays lower right at size twenty boundary`() {
+        val h = host()
+        h.dispatch(BooksealEvent.SetSize(20f))
+        h.dispatch(BooksealEvent.Stamp)
+        assertEquals("右下", h.state.anchor)
     }
 }

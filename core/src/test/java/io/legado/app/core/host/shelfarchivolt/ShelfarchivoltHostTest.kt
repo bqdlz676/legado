@@ -193,4 +193,24 @@ class ShelfarchivoltHostTest {
         val emptySnap = ShelfarchivoltStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：线脚道数等于下限 1 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `bands equal lower bound clamps neither`() {
+        val h = ShelfarchivoltHost()
+        h.dispatch(ShelfarchivoltEvent.SetBands(1))
+        assertEquals(1, h.state.spec.bandCount)
+        assertEquals(ShelfarchivoltMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：拱心角等于上限 180 度不钳制，不计 clamped。
+    @Test
+    fun `angle equal upper bound clamps neither`() {
+        val h = ShelfarchivoltHost()
+        h.dispatch(ShelfarchivoltEvent.SetBands(4))
+        h.dispatch(ShelfarchivoltEvent.SetAngle(180))
+        assertEquals(180, h.state.spec.springAngleDeg)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

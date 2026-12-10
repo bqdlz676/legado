@@ -143,7 +143,8 @@ class PoleBreakBlankHostTest {
         assertEquals(3, stats.total)
         assertEquals(2, stats.recovered)
         assertEquals(1, stats.normal)
-        assertEquals(2, PoleBreakBlankStatsHost.countOfKind(results, BlankKind.EMPTY_HULL))
+        // why：三条结果里仅 emptyHull 归 EMPTY_HULL，zeroDiameter 归 ZERO_DIAMETER、第三条 NORMAL，按情形计数为 1。
+        assertEquals(1, PoleBreakBlankStatsHost.countOfKind(results, BlankKind.EMPTY_HULL))
         assertEquals(2.0 / 3.0, stats.recoveryRatio, 1e-9)
     }
 
@@ -156,5 +157,42 @@ class PoleBreakBlankHostTest {
     fun `错误码与情形可双向对照`() {
         assertEquals(BlankKind.ALL_NAN, BlankKind.byCode(BlankKind.ALL_NAN.errorCode))
         assertEquals(BlankKind.NORMAL, BlankKind.byCode(999))
+    }
+
+    @Test
+    fun `repair plan and single field`() {
+        val plan = PoleBreakBlankHost.repairPlan(PoleBreakBlankInput(6.0, 1.5, 6.0))
+        assertEquals(3, plan.size)
+        assertTrue(plan.all { it.action == RepairAction.KEEP })
+        assertEquals(6.0, plan[0].repaired, 1e-9)
+
+        assertEquals(PoleBreakBlankResult.LENGTH_MAX, PoleBreakBlankHost.repairLength(120.0), 1e-9)
+        assertEquals(PoleBreakBlankResult.WIDTH_MIN, PoleBreakBlankHost.repairWidth(0.01), 1e-9)
+        assertEquals(PoleBreakBlankResult.DEFAULT_DIAMETER, PoleBreakBlankHost.repairDiameter(Double.NaN), 1e-9)
+    }
+
+    @Test
+    fun `predicates defaults and batch`() {
+        assertTrue(PoleBreakBlankHost.isEmptyHull(PoleBreakBlankInput(0.0, 1.0, 6.0)))
+        assertTrue(PoleBreakBlankHost.isZeroDiameter(PoleBreakBlankInput(6.0, 1.5, 0.0)))
+        assertTrue(PoleBreakBlankHost.isNegativeLength(PoleBreakBlankInput(-2.0, 1.5, 6.0)))
+        assertTrue(PoleBreakBlankHost.hasNaN(PoleBreakBlankInput(Double.NaN, 1.5, 6.0)))
+        assertTrue(PoleBreakBlankHost.isOversized(PoleBreakBlankInput(120.0, 1.5, 6.0)))
+        assertTrue(PoleBreakBlankHost.isUndersized(PoleBreakBlankInput(0.05, 1.5, 6.0)))
+
+        assertFalse(PoleBreakBlankHost.isRecoverable(BlankKind.NORMAL))
+        assertTrue(PoleBreakBlankHost.isRecoverable(BlankKind.OVERSIZED))
+        assertEquals(BlankKind.OVERSIZED, PoleBreakBlankHost.kindByCode(5))
+
+        val def = PoleBreakBlankHost.defaultInput()
+        assertEquals(PoleBreakBlankResult.DEFAULT_LENGTH, def.lengthM, 1e-9)
+        assertEquals(PoleBreakBlankResult.DEFAULT_WIDTH, def.widthM, 1e-9)
+        assertEquals(PoleBreakBlankResult.DEFAULT_DIAMETER, def.diameterCm, 1e-9)
+
+        val batch = PoleBreakBlankHost.repairAll(
+            listOf(PoleBreakBlankInput(6.0, 1.5, 6.0), PoleBreakBlankInput(-2.0, 1.5, 6.0))
+        )
+        assertEquals(2, batch.size)
+        assertEquals(BlankKind.NORMAL, PoleBreakBlankHost.resolveDoubles(6.0, 1.5, 6.0).kind)
     }
 }

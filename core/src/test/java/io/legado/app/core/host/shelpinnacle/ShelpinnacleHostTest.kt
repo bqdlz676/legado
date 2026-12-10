@@ -163,4 +163,24 @@ class ShelpinnacleHostTest {
         val emptySnap = ShelpinnacleStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：塔级等于下限 1 不钳制，回读 1，clampedCount=0。
+    @Test
+    fun `tiers at lower bound stays one without clamp`() {
+        val h = ShelpinnacleHost()
+        h.dispatch(ShelpinnacleEvent.SetTiers(1))
+        h.dispatch(ShelpinnacleEvent.SetTaper(0.5f))
+        assertEquals(1, h.state.spec.tierCount)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：收分率等于上限 1 不钳制，回读 1，clampedCount=0。
+    @Test
+    fun `taper at upper bound stays one without clamp`() {
+        val h = ShelpinnacleHost()
+        h.dispatch(ShelpinnacleEvent.SetTiers(5))
+        h.dispatch(ShelpinnacleEvent.SetTaper(1f))
+        assertEquals(1f, h.state.spec.taperRatio, 1e-4f)
+        assertEquals(0, h.stats.clampedCount)
+    }
 }

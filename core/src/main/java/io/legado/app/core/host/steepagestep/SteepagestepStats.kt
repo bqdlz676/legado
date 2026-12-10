@@ -1,5 +1,8 @@
 package io.legado.app.core.host.steepagestep
 
+import kotlin.math.max
+import kotlin.math.min
+
 /**
  * 出汤落阶汇总：累计判定次数、各阶分布、平均水温、最近一阶、相邻阶推进与动作分布。
  *
@@ -69,8 +72,8 @@ class SteepagestepStats {
         if (result.valid) {
             okCount += 1
             tempSum += result.tempC
-            hottest = if (hottest == 0.0) result.tempC else maxOf(hottest, result.tempC)
-            coldest = if (coldest == 0.0) result.tempC else minOf(coldest, result.tempC)
+            hottest = if (hottest == 0.0) result.tempC else max(hottest, result.tempC)
+            coldest = if (coldest == 0.0) result.tempC else min(coldest, result.tempC)
             stageCounts[result.stage] = (stageCounts[result.stage] ?: 0) + 1
             val action = hostProbe.actionOf(result.stage)
             actionCounts[action] = (actionCounts[action] ?: 0) + 1

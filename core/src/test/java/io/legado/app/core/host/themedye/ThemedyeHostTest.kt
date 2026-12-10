@@ -40,8 +40,9 @@ class ThemedyeHostTest {
         val e = h.state.entries[0]
         assertEquals(0xFFFFFF, e.lightOne)
         assertEquals(0xFFFFFF, e.lightTwo)
-        assertEquals(0xFFFFFF, e.deepOne)
-        assertEquals(0xFFFFFF, e.deepTwo)
+        // 加深阶向黑混合：白通道 blendBlack(255,500)=127=0x7F7F7F；二级步长翻倍封顶 1000 → blendBlack(255,1000)=0。
+        assertEquals(0x7F7F7F, e.deepOne)
+        assertEquals(0x000000, e.deepTwo)
     }
 
     @Test

@@ -169,4 +169,15 @@ class CarpetLoomFormHostTest {
         val result = host.analyze(validInput())
         assertTrue(result.coverageAreaSqm <= result.yieldSqm)
     }
+
+    /** 错误码文案：在册码逐条对照，未知码归「未知错误」。 */
+    @Test
+    fun errorMessageMapsEveryCode() {
+        assertEquals("有效", host.errorMessage(OK))
+        assertEquals("含非数值参数", host.errorMessage(ERR_NAN))
+        assertEquals("存在负值参数", host.errorMessage(ERR_NEGATIVE))
+        assertEquals("幅宽或经密为零", host.errorMessage(ERR_ZERO))
+        assertEquals("参数超出可织范围", host.errorMessage(ERR_OUT_OF_RANGE))
+        assertEquals("未知错误", host.errorMessage(99))
+    }
 }

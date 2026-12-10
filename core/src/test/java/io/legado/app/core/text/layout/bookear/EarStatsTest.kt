@@ -58,9 +58,11 @@ class EarStatsTest {
         assertEquals(1, snapshot.overCapCount)
         assertEquals(1, snapshot.tooWideCount)
         // 容量：4 + 3 + 2 + 3 = 12，4 条有效（NONE 不计），均值 3。
-        assertEquals(3.0f, snapshot.averageCapacity!!, 0.001f)
+        val averageCapacity = requireNotNull(snapshot.averageCapacity) { "平均容量应非空" }
+        assertEquals(3.0f, averageCapacity, 0.001f)
         // 字号：12 + 10 + 10 + 12 = 44，4 条有效，均值 11。
-        assertEquals(11.0f, snapshot.averageCharSizePx!!, 0.001f)
+        val averageCharSizePx = requireNotNull(snapshot.averageCharSizePx) { "平均字号应非空" }
+        assertEquals(11.0f, averageCharSizePx, 0.001f)
     }
 
     @Test

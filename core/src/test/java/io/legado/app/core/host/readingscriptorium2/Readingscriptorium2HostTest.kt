@@ -154,4 +154,23 @@ class Readingscriptorium2HostTest {
         assertEquals(a.merge(b), b.merge(a))
         assertEquals(Readingscriptorium2Stats.Empty.merge(a), a)
     }
+
+    // 主路径：抄写 + 削笔两条合规事件各计一次成功，successCount=2。
+    @Test
+    fun `success count accumulates on accepted events`() {
+        val h = Readingscriptorium2Host(Scriptorium2Spec(10, 0f))
+        h.dispatch(Readingscriptorium2Event.Write(3))
+        h.dispatch(Readingscriptorium2Event.Sharpen(0.6f))
+        assertEquals(2, h.stats.successCount)
+    }
+
+    // 边界：构造锐度 0.5、抄写 3 行，墨流 = 0.5 + 3×0.004 = 0.512；未满上限，落 Writing。
+    @Test
+    fun `small write keeps writing with partial flow`() {
+        val h = Readingscriptorium2Host(Scriptorium2Spec(10, 0.5f))
+        h.dispatch(Readingscriptorium2Event.Write(3))
+        assertEquals(3, h.state.lines)
+        assertEquals(0.512f, h.state.inkFlow, 1e-6f)
+        assertEquals(Scriptorium2Stage.Writing, h.stage)
+    }
 }

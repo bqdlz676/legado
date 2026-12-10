@@ -37,7 +37,7 @@ class WeightStats {
     fun summarize(result: RankingResult): WeightSummary {
         val entries = result.entries
         val champion = entries.firstOrNull()
-        val gap = if (entries.size >= 2) champion!!.totalScore - entries[1].totalScore else 0.0
+        val gap = if (entries.size >= 2) entries[0].totalScore - entries[1].totalScore else 0.0
         val tensionSum = entries.sumOf { it.tensionShare }
         val ringSum = entries.sumOf { it.ringShare }
         val zeroCount = entries.count { it.totalScore == 0.0 }

@@ -34,6 +34,7 @@ class SourcestateHost {
     fun stats(): SourcestateStats = recorder.snapshot()
 
     private fun onDataReady(entries: List<StateEntry>): StateResult {
+        failedGuard()?.let { return it }
         this.entries.clear()
         for (entry in entries) {
             this.entries[entry.id] = entry.toggle

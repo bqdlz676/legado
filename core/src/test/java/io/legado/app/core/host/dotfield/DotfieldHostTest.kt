@@ -114,7 +114,7 @@ class DotfieldHostTest {
         val s = h.gauge(-1, 90, 30, 1L)
         assertEquals("field parameter invalid", s.reason)
         assertEquals(FieldStage.Failed, h.stage())
-        assertEquals(1, h.stats().snapshot()["invalid"])
+        assertEquals(1L, h.stats().snapshot()["invalid"])
     }
 
     @Test
@@ -174,10 +174,31 @@ class DotfieldHostTest {
         h.gauge(20, 90, 30, 1700000000003L)
         h.gauge(-1, 90, 30, 1700000000004L)
         val snap = h.stats().snapshot()
-        assertEquals(4, snap["gauges"])
-        assertEquals(1, snap["empty"])
-        assertEquals(1, snap["narrow"])
-        assertEquals(1, snap["invalid"])
+        // snapshot 返回 Map<String, Long>（DotfieldStats:30）
+        assertEquals(4L, snap["gauges"])
+        assertEquals(1L, snap["empty"])
+        assertEquals(1L, snap["narrow"])
+        assertEquals(1L, snap["invalid"])
         assertEquals(1700000000004L, snap["lastStamp"])
+    }
+
+    // 对账 · 复位只清轨迹，累计检查次数与最近时间戳保留。
+    @Test
+    fun `reset keeps cumulative stats`() {
+        val h = host()
+        h.gauge(120, 90, 30, 7L)
+        h.accept(FieldEvent.Reset)
+        val snap = h.stats().snapshot()
+        assertEquals(1L, snap["gauges"])
+        assertEquals(7L, snap["lastStamp"])
+    }
+
+    // 对账 · 横向不足一点时总点数为零，不足一点计数进统计。
+    @Test
+    fun `narrow total dots zero and narrow count`() {
+        val h = host()
+        val s = h.gauge(20, 90, 30, 1L)
+        assertEquals(0L, s.totalDots)
+        assertEquals(1L, h.stats().snapshot()["narrow"])
     }
 }

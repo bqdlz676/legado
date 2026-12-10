@@ -131,4 +131,21 @@ class SampanStepHostTest {
         assertTrue(host.areAdjacent(SampanStepBand.ROCK, SampanStepBand.ROW))
         assertFalse(host.areAdjacent(SampanStepBand.BERTH, SampanStepBand.FLY))
     }
+
+    // 主路径：行档 4.5 节高出下界 3 节一半，富余度 0.5。
+    @Test
+    fun `headroom above row lower bound is half`() {
+        val res = host.classify(SampanStepSample(4.5)) as SampanStepResult.Success
+        assertEquals(0.5, host.headroom(res.value), 1e-12)
+    }
+
+    // 边界：行档两条 4.5、5.5 节，档内平均航速 5.0 节。
+    @Test
+    fun `average speed for row band reads mean`() {
+        val results = listOf(
+            host.classify(SampanStepSample(4.5)),
+            host.classify(SampanStepSample(5.5))
+        )
+        assertEquals(5.0, SampanStepStatsHost().averageSpeedForBand(results, SampanStepBand.ROW), 1e-12)
+    }
 }

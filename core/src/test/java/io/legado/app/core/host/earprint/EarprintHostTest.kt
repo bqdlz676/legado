@@ -167,4 +167,23 @@ class EarprintHostTest {
         val emptySnap = EarprintStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 对账 · 事件时间戳原样打点，不取系统钟。
+    @Test
+    fun `last seen ms carries input timestamp`() {
+        val h = EarprintHost()
+        h.dispatch(EarprintEvent.SetPrint(3, 20, 12, 100, 1000L))
+        assertEquals(1000L, h.stats.lastSeenMs)
+    }
+
+    // 对账 · 复位只清基线面孔，事件总数与成功计数保留。
+    @Test
+    fun `reset keeps exact accumulated counts`() {
+        val h = EarprintHost()
+        h.dispatch(EarprintEvent.SetPrint(3, 20, 12, 100, 1000L))
+        h.dispatch(EarprintEvent.Reset)
+        // Reset 事件自身也计入事件总数：SetPrint+Reset 共 2 条（EarprintHost:82-92）
+        assertEquals(2, h.stats.eventTotal)
+        assertEquals(1, h.stats.successCount)
+    }
 }

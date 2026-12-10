@@ -125,4 +125,31 @@ class ChronoscanHostTest {
         assertTrue(empty.values.all { it == 0 })
         assertFalse(empty.values.any { it != 0 })
     }
+
+    @Test
+    fun `reset retains rejected deduped unknown counters`() {
+        val h = hostWith(ev("a", year = 1), ev("a", year = 2), ev("", year = 3), ev("u", year = null))
+        h.dispatch(ChronoscanEvent.Reset)
+        assertEquals(1, h.stats.rejectedCount)
+        assertEquals(1, h.stats.dedupedCount)
+        assertEquals(1, h.stats.unknownCount)
+        assertTrue(h.state.entries.isEmpty())
+        assertEquals(ScanStage.Empty, h.stage)
+    }
+
+    @Test
+    fun `clean list lands ready with zero rejected deduped`() {
+        val h = hostWith(ev("a", year = 100), ev("b", year = 200))
+        assertEquals(ScanStage.Ready, h.stage)
+        assertEquals(0, h.stats.rejectedCount)
+        assertEquals(0, h.stats.dedupedCount)
+    }
+
+    @Test
+    fun `snapshot unknown and invalid tallies`() {
+        val h = hostWith(ev("u", year = null))
+        assertEquals(1, h.stats.snapshot()["unknownCount"])
+        h.dispatch(ChronoscanEvent.DataMissing("事件源断了"))
+        assertEquals(1, h.stats.snapshot()["invalidCount"])
+    }
 }

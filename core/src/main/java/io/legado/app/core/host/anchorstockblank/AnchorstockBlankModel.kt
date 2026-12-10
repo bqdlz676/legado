@@ -33,7 +33,10 @@ data class AnchorstockBlankRecord(
     val safeAngleDeg: Double,
     val note: String
 ) {
-    /** 是否属于兜底态：除 NORMAL 外都算异常输入被兜住。 */
+    /**
+     * 是否属于兜底态：除 NORMAL 外都算异常输入被兜住。
+     * 为什么按类别而非数值判定：安全值已收拢进合法区间，单凭数值分不出正常输入与兜底条目。
+     */
     val isFallback: Boolean
         get() = kind != AnchorstockBlankKind.NORMAL
 

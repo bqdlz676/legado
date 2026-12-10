@@ -221,7 +221,8 @@ class GlyphRunKernelTest {
         assertEquals(built.runs.countByKind(), stats.countsByKind)
 
         val bodyCount = built.runs.countOf(GlyphKind.BODY)
-        assertEquals(bodyCount.toFloat() / built.runs.size, stats.ratioByKind[GlyphKind.BODY]!!, 1e-6f)
+        val bodyRatio = requireNotNull(stats.ratioByKind[GlyphKind.BODY]) { "正文占比应非空" }
+        assertEquals(bodyCount.toFloat() / built.runs.size, bodyRatio, 1e-6f)
         assertEquals(
             built.roundingDeviation / built.runs.size,
             stats.averageRoundingDeviation,

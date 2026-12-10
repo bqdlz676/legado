@@ -163,6 +163,10 @@ class InkblotHost {
         if (stage == InkblotStage.Failed) {
             return reject()
         }
+        if (c.isNaN() || c.isInfinite()) {
+            fail("墨浓非有限值：$c")
+            return state
+        }
         // 判据⑥：未设点径时墨浓上报被拒，快照保持 Empty。
         if (!radiusKnown) {
             return reject()

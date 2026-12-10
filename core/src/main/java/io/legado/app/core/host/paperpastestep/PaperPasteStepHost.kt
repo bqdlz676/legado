@@ -38,7 +38,7 @@ class PaperPasteStepHost {
      */
     private fun stageOf(layers: Int): PasteStep {
         return when {
-            layers <= 0 -> PasteStep.SPLIT
+            layers <= STEP_LAYERS_MIN -> PasteStep.SPLIT
             layers <= STEP_BOUNDARY_FRAME -> PasteStep.FRAME
             layers <= STEP_BOUNDARY_PASTE -> PasteStep.PASTE
             layers <= STEP_BOUNDARY_PAINT -> PasteStep.PAINT

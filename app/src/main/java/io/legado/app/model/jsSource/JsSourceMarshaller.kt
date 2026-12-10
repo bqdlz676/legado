@@ -70,17 +70,20 @@ object JsSourceMarshaller {
             ?: throw NoStackTraceException("getBookInfo 返回值不是对象")
         jsonObject.entrySet().forEach { (key, value) ->
             if (value.isJsonNull) return@forEach
+            // 书源可把字符串字段写成数字/布尔/数组等非字符串值；直接 asString 会在类型不匹配时抛
+            // UnsupportedOperationException，整本书详情解析崩掉。统一走宽松取值，非字符串回退 null/原值。
+            val text = runCatching { value.asString }.getOrNull()
             when (key) {
-                "name" -> if (canReName) book.name = value.asString
+                "name" -> if (canReName) book.name = text.orEmpty()
                 "author" -> if (canReName || book.author.isEmpty()) {
-                    book.author = value.asString
+                    book.author = text.orEmpty()
                 }
-                "intro" -> book.intro = value.asString
-                "coverUrl" -> book.coverUrl = value.asString
-                "kind" -> book.kind = value.asString
-                "wordCount" -> book.wordCount = value.asString
-                "latestChapterTitle" -> book.latestChapterTitle = value.asString
-                "tocUrl" -> book.tocUrl = value.asString
+                "intro" -> book.intro = text
+                "coverUrl" -> book.coverUrl = text
+                "kind" -> book.kind = text
+                "wordCount" -> book.wordCount = text
+                "latestChapterTitle" -> book.latestChapterTitle = text
+                "tocUrl" -> book.tocUrl = text.orEmpty()
                 "downloadUrls" -> {
                     val urls = runCatching {
                         value.asJsonArray.map {

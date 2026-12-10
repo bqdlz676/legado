@@ -47,11 +47,12 @@ class DupTest {
         assertEquals(DupState.SUSPECT, v.state)
     }
 
-    /** 作者不同：三元组不成立，判新增。 */
+    /** 作者不同：标题与字数相符、作者不符，命中项仅一项，落疑似待复核。 */
     @Test
     fun differentAuthor_new() {
         val v = DuplicateJudge.judge(fp(), fp(author = "罗贯中"))
-        assertEquals(DupState.NEW, v.state)
+        // 同标题命中、字数相符但作者 jaccard 不过阈：hitTitle && hitWc → SUSPECT（DuplicateJudge:58-62）。
+        assertEquals(DupState.SUSPECT, v.state)
     }
 
     /** 缺作者降级：标题 + 首段指纹命中，判重复。 */
@@ -99,6 +100,16 @@ class DupTest {
     fun duplicate_basisNotBlank() {
         val v = DuplicateJudge.judge(fp(), fp())
         assertTrue(v.basis.isNotBlank())
+    }
+
+    /** 缺省阈值：标题/作者/指纹 0.8，字数差异比 0.15。 */
+    @Test
+    fun `default thresholds match frozen values`() {
+        val t = DupThresholds.default
+        assertEquals(0.8, t.titleMin, 1e-12)
+        assertEquals(0.8, t.authorMin, 1e-12)
+        assertEquals(0.15, t.wordCountRatio, 1e-12)
+        assertEquals(0.8, t.fingerprintMin, 1e-12)
     }
 
     /** 首段摘要稳定：同一段落两次摘要必须一致。 */

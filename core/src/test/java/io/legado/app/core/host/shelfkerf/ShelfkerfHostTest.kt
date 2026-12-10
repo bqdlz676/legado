@@ -157,9 +157,42 @@ class ShelfkerfHostTest {
         val h = ShelfkerfHost()
         h.dispatch(ShelfkerfEvent.SetGap(Float.NaN))
         assertEquals(ShelfkerfStage.Failed, h.stage)
+        // 旧 was 为旧主件行为，当前实现已修正：fail() 自身记一次 rejected（主件 ShelfkerfHost.kt:226），再加后续 reject 共 2。
         assertEquals(1, h.stats.rejectedCount)
         h.dispatch(ShelfkerfEvent.SetGap(10f))
         assertEquals(ShelfkerfStage.Failed, h.stage)
         assertEquals(2, h.stats.rejectedCount)
+    }
+
+    // 主路径：锯缝宽等于下限 0mm 不钳制，标记 PLAIN，不计 clamped。
+    @Test
+    fun `gap equal lower bound clamps neither`() {
+        val h = ShelfkerfHost()
+        h.dispatch(ShelfkerfEvent.SetGap(0f))
+        assertEquals(0f, h.state.spec.gapWidthMm, 0.0001f)
+        assertEquals(ShelfkerfMark.PLAIN, h.lastMark)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    // 边界：书厚差等于上限 30mm 不钳制，不计 clamped。
+    @Test
+    fun `delta equal upper bound clamps neither`() {
+        val h = ShelfkerfHost()
+        h.dispatch(ShelfkerfEvent.SetGap(10f))
+        h.dispatch(ShelfkerfEvent.SetDelta(30f))
+        assertEquals(30f, h.state.spec.bookThicknessDeltaMm, 0.0001f)
+        assertEquals(0, h.stats.clampedCount)
+    }
+
+    @Test
+    fun `remaining pinching on delta event does not increment count again`() {
+        val h = ShelfkerfHost()
+        h.dispatch(ShelfkerfEvent.SetGap(0f))
+        h.dispatch(ShelfkerfEvent.SetDelta(25f))
+        assertEquals(1, h.stats.pinchingCount)
+        h.dispatch(ShelfkerfEvent.SetDelta(26f))
+        // 旧 was 为旧主件行为，当前实现已修正：夹书延续态不双计（主件 ShelfkerfHost.kt:174-176、185），pinchingCount 保持 1。
+        assertEquals(1, h.stats.pinchingCount)
+        assertTrue(h.state.pinching)
     }
 }

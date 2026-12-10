@@ -154,4 +154,94 @@ class ToneWeightHostTest {
         val result = host.rank(list, WeightScheme.BALANCED, 5)
         assertEquals(0.5, stats.acceptanceRate(result), 1e-9)
     }
+
+    @Test
+    fun `音色归一主路径与上下钳制`() {
+        assertEquals(0.6, host.brightnessNorm(60.0), 1e-9)
+        assertEquals(1.0, host.brightnessNorm(120.0), 1e-9)
+        assertEquals(0.0, host.brightnessNorm(-10.0), 1e-9)
+    }
+
+    @Test
+    fun `耗木反向归一主路径与钳制`() {
+        assertEquals(0.6, host.woodNorm(40.0), 1e-9)
+        assertEquals(1.0, host.woodNorm(0.0), 1e-9)
+        assertEquals(0.0, host.woodNorm(120.0), 1e-9)
+    }
+
+    @Test
+    fun `合成总分按两套方案权重`() {
+        assertEquals(0.7, host.composeScore(0.8, 0.6, WeightScheme.BALANCED), 1e-9)
+        assertEquals(0.66, host.composeScore(0.8, 0.6, WeightScheme.WOOD_SAVING), 1e-9)
+    }
+
+    @Test
+    fun `贡献分解主路径与零分兜底`() {
+        val (brightShare, woodShare) = host.decompose(0.4, 0.3, 0.7)
+        assertEquals(0.5714286, brightShare, 1e-6)
+        assertEquals(0.4285714, woodShare, 1e-6)
+        // 边界：总分零两段占比都记零
+        assertEquals(0.0, host.decompose(0.0, 0.0, 0.0).first, 1e-9)
+        assertEquals(0.0, host.decompose(0.0, 0.0, 0.0).second, 1e-9)
+    }
+
+    @Test
+    fun `档位判语覆盖良普通与边界`() {
+        assertEquals("良", host.scoreBand(0.74))
+        assertEquals("良", host.scoreBand(0.50))
+        assertEquals("普通", host.scoreBand(0.49))
+    }
+
+    @Test
+    fun `主导段判语覆盖省木均衡无主导`() {
+        val wood = RankedEntry("w", 0.8, 0.3, 0.7, 1, WeightScheme.BALANCED)
+        assertEquals("省木主导", host.dominanceLabel(wood))
+        val even = RankedEntry("e", 0.6, 0.55, 0.45, 1, WeightScheme.BALANCED)
+        assertEquals("均衡", host.dominanceLabel(even))
+        val zero = RankedEntry("z", 0.0, 0.0, 0.0, 1, WeightScheme.BALANCED)
+        assertEquals("无主导", host.dominanceLabel(zero))
+    }
+
+    @Test
+    fun `榜首分差主路径与单条兜底`() {
+        val list = listOf(
+            ToneCandidate("a", 90.0, 20.0),
+            ToneCandidate("b", 50.0, 80.0)
+        )
+        val result = host.rank(list, WeightScheme.BALANCED, 2)
+        assertEquals(0.5, host.topScoreGap(result), 1e-9)
+        // 边界：不足两条返回零
+        val single = host.rank(listOf(ToneCandidate("a", 80.0, 40.0)), WeightScheme.BALANCED, 1)
+        assertEquals(0.0, host.topScoreGap(single), 1e-9)
+    }
+
+    @Test
+    fun `校验通过返回空原因`() {
+        assertEquals(null, host.validate(ToneCandidate("ok", 60.0, 40.0)))
+        assertTrue(host.validate(ToneCandidate("  ", 60.0, 40.0)) != null)
+    }
+
+    @Test
+    fun `汇总均分占比与离散度`() {
+        val list = listOf(
+            ToneCandidate("a", 80.0, 40.0),
+            ToneCandidate("b", 60.0, 60.0)
+        )
+        val result = host.rank(list, WeightScheme.BALANCED, 2)
+        assertEquals(0.6, stats.averageScore(result), 1e-9)
+        assertEquals(0.5857143, stats.averageBrightnessShare(result), 1e-6)
+        assertEquals(0.4142857, stats.averageWoodShare(result), 1e-6)
+        assertEquals(0.2, stats.scoreSpread(result), 1e-9)
+        assertEquals("a", stats.topId(result))
+        assertEquals(WeightScheme.BALANCED.description, stats.schemeDescription(result))
+    }
+
+    @Test
+    fun `空榜单汇总回落零值空标识`() {
+        val empty = ToneWeightResult(emptyList(), emptyList(), WeightScheme.BALANCED)
+        assertEquals(0.0, stats.averageScore(empty), 1e-9)
+        assertEquals(0.0, stats.scoreSpread(empty), 1e-9)
+        assertEquals("", stats.topId(empty))
+        assertEquals("普通", stats.topBand(empty, host))
+    }
 }

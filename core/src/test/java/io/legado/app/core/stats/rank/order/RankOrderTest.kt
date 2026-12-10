@@ -2,7 +2,6 @@ package io.legado.app.core.stats.rank.order
 
 import io.legado.app.core.stats.rank.agg.BookStat
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -72,13 +71,13 @@ class RankOrderTest {
     @Test
     fun `Top 取 N 为零返空`() {
         val list = listOf(stat("b1", 100, 1_000L, 30, 0L))
-        assertTrue(RankTop.top(list, 0).isEmpty())
+        assertEquals(0, RankTop.top(list, 0).size)
     }
 
     @Test
     fun `Top 取负 N 返空`() {
         val list = listOf(stat("b1", 100, 1_000L, 30, 0L))
-        assertTrue(RankTop.top(list, -3).isEmpty())
+        assertEquals(0, RankTop.top(list, -3).size)
     }
 
     @Test
@@ -122,6 +121,6 @@ class RankOrderTest {
 
     @Test
     fun `空列表排序返空`() {
-        assertTrue(RankOrder.sorted(emptyList(), RankKey.CHARS).isEmpty())
+        assertEquals(0, RankOrder.sorted(emptyList(), RankKey.CHARS).size)
     }
 }

@@ -51,6 +51,31 @@ class TiecordHostTest {
     }
 
     @Test
+    fun `single nan parameter falls back to defaults without leaking nan into snapshot`() {
+        val r = host().resolveBlank(Double.NaN, 60.0, 0.5, 10.0)
+        assertEquals(BlankKind.ALL_NAN, r.kind)
+        assertEquals(BlankReason.FALLBACK, r.reason)
+        assertFalse(r.recovered)
+        assertFalse(r.fallbackLengthMm.isNaN())
+        assertFalse(r.fallbackWidthMm.isNaN())
+        assertFalse(r.fallbackPorosity.isNaN())
+        assertFalse(r.fallbackWeightG.isNaN())
+        assertEquals(TiecordBounds.DEFAULT_LENGTH_MM, r.fallbackLengthMm, 1e-9)
+        assertEquals(TiecordBounds.DEFAULT_WIDTH_MM, r.fallbackWidthMm, 1e-9)
+        assertEquals(TiecordBounds.DEFAULT_POROSITY, r.fallbackPorosity, 1e-9)
+        assertEquals(TiecordBounds.DEFAULT_WEIGHT_G, r.fallbackWeightG, 1e-9)
+    }
+
+    @Test
+    fun `single infinite parameter falls back to defaults`() {
+        val r = host().resolveBlank(Double.POSITIVE_INFINITY, 60.0, 0.5, 10.0)
+        assertEquals(BlankKind.ALL_NAN, r.kind)
+        assertFalse(r.recovered)
+        assertFalse(r.fallbackLengthMm.isInfinite())
+        assertFalse(r.fallbackLengthMm.isNaN())
+    }
+
+    @Test
     fun `oversize length clamps to upper bound`() {
         val r = host().resolveBlank(1000.0, 60.0, 0.5, 10.0)
         assertEquals(BlankKind.OVERSIZE, r.kind)
@@ -137,7 +162,24 @@ class TiecordHostTest {
         assertEquals(1, s.allNanCount)
         assertEquals(1, s.oversizeCount)
         assertEquals(1, s.undersizeCount)
-        assertEquals(2, s.recoveredCount)
-        assertEquals(4, s.fallbackCount)
+        // RECOVERED：零孔隙/超巨/极微各 1，共 3；FALLBACK：空形/负重/全NaN 各 1，共 3。
+        assertEquals(3, s.recoveredCount)
+        assertEquals(3, s.fallbackCount)
+    }
+
+    // 主路径：长 10.0、重 0.1 压下限等号，不属超微，合法收口 NONE。
+    @Test
+    fun `lower bound equal values valid none`() {
+        val r = host().resolveBlank(10.0, 60.0, 0.5, 0.1)
+        assertEquals(BlankKind.NONE, r.kind)
+        assertTrue(r.recovered)
+    }
+
+    // 边界：长 500.0、孔隙 1.0、重 500.0 压上限等号，不属极巨，合法收口 NONE。
+    @Test
+    fun `upper bound equal values valid none`() {
+        val r = host().resolveBlank(500.0, 60.0, 1.0, 500.0)
+        assertEquals(BlankKind.NONE, r.kind)
+        assertTrue(r.recovered)
     }
 }

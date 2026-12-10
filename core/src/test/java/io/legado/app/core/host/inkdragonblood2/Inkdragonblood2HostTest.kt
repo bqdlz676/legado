@@ -103,6 +103,15 @@ class Inkdragonblood2HostTest {
     }
 
     @Test
+    fun `resin event after cloudy does not double count`() {
+        val h = host()
+        h.dispatch(Inkdragonblood2Event.SetResin(10))
+        h.dispatch(Inkdragonblood2Event.SetSpirit(0.9f))
+        h.dispatch(Inkdragonblood2Event.SetResin(8))
+        assertEquals(1, h.stats.cloudyCount)
+    }
+
+    @Test
     fun `spirit at eighty stays not cloudy`() {
         val h = host()
         h.dispatch(Inkdragonblood2Event.SetResin(10))
@@ -184,5 +193,24 @@ class Inkdragonblood2HostTest {
         assertEquals(1, snap["clampedCount"])
         val emptySnap = Inkdragonblood2Stats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
+    }
+
+    @Test
+    fun `failed reason names spirit field`() {
+        val h = host()
+        h.dispatch(Inkdragonblood2Event.SetResin(10))
+        h.dispatch(Inkdragonblood2Event.SetSpirit(Float.NaN))
+        assertTrue(h.reason!!.contains("酒精"))
+    }
+
+    @Test
+    fun `reset after failed clears reason and mark`() {
+        val h = host()
+        h.dispatch(Inkdragonblood2Event.SetResin(10))
+        h.dispatch(Inkdragonblood2Event.SetSpirit(Float.POSITIVE_INFINITY))
+        h.dispatch(Inkdragonblood2Event.Reset)
+        assertEquals(Inkdragonblood2Stage.Empty, h.stage)
+        assertEquals(null, h.reason)
+        assertEquals(Inkdragonblood2Mark.PLAIN, h.lastMark)
     }
 }

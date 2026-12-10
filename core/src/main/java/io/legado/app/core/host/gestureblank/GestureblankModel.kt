@@ -42,6 +42,8 @@ enum class Blank2Mark {
 /** 宿主显式四态：Ready / Degraded / Empty / Failed。 */
 enum class Blank2Stage {
     Ready,
+
+    /** 预留，尚未接线：当前判定只落 Empty / Failed / Ready，未置 Degraded。 */
     Degraded,
     Empty,
     Failed,

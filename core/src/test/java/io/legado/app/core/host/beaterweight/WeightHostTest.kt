@@ -1,6 +1,7 @@
 package io.legado.app.core.host.beaterweight
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -118,5 +119,88 @@ class WeightHostTest {
         val result = host.rankRaw(raw, WeightSpec.WeightScheme.BALANCED, 5)
         assertEquals(WeightSpec.WeightCode.OK, result.code)
         assertEquals(2, result.ranked.size)
+    }
+
+    @Test
+    fun `方案倾向差与首条非法定位`() {
+        assertEquals(40.0, host.schemeGap(specs.first()), 1.0E-9)
+        assertEquals(WeightSpec.WeightCode.OK, host.findInvalid(specs))
+        val bad = listOf(WeightSpec("X", -10.0, 20.0))
+        assertEquals(WeightSpec.WeightCode.INVALID_DENSITY, host.findInvalid(bad))
+    }
+
+    @Test
+    fun `三方案对照倾向与榜单汇总`() {
+        val compare = host.compareAll(specs)
+        assertEquals(3, compare.size)
+        assertEquals("经向", compare.first().leanSide)
+        val summary = host.summarize(specs, WeightSpec.WeightScheme.BALANCED)
+        assertEquals(3, summary.count)
+        assertEquals(60.0, summary.topScore, 1.0E-9)
+        assertEquals(160.0 / 3.0, summary.averageScore, 1.0E-9)
+        assertEquals(1, summary.warpLeanCount)
+        assertEquals(1, summary.weftLeanCount)
+    }
+
+    @Test
+    fun `clampedTopK 空批与越界钳制`() {
+        assertEquals(1, host.clampedTopK(emptyList(), 0))
+        assertEquals(3, host.clampedTopK(specs, 50))
+        assertEquals(1, host.clampedTopK(specs, 0))
+    }
+
+    @Test
+    fun `模型纯函数占比差值与疏密分类`() {
+        val a = specs.first()
+        assertEquals(100.0, a.densitySum(), 1.0E-9)
+        assertEquals(1.0, a.warpShareOfDensity(), 1.0E-9)
+        assertEquals(100.0, a.densitySpread(), 1.0E-9)
+        assertEquals(100.0, a.densityMax(), 1.0E-9)
+        assertTrue(a.isWarpLeanDensity())
+        assertFalse(a.isWeftLeanDensity())
+        assertEquals("常规", a.densityCategory())
+        // 契约补码线虚构成员：schemeWeightsValid 是 WeightSpec 实例方法（非伴生静态）；已按主源实际 API 改为实例调用，未新增主源成员。
+        assertTrue(a.schemeWeightsValid(WeightSpec.WeightScheme.WARP_LEAN))
+        assertTrue(a.validate() == WeightSpec.WeightCode.OK)
+        assertTrue(a.diagnostics().isEmpty())
+    }
+
+    @Test
+    fun `zero density is valid sparse boundary`() {
+        val zero = WeightSpec("Z", 0.0, 0.0)
+        assertEquals(WeightSpec.WeightCode.OK, zero.validate())
+    }
+
+    @Test
+    fun `density category dense and sparse boundaries`() {
+        assertEquals("稠密", WeightSpec("D", 100.0, 100.0).densityCategory())
+        assertEquals("稀疏", WeightSpec("S", 30.0, 30.0).densityCategory())
+    }
+
+    @Test
+    fun `正无穷合计回退未知档不落稠密`() {
+        val inf = WeightSpec("I", Double.POSITIVE_INFINITY, 1.0)
+        assertEquals("未知", inf.densityCategory())
+        assertTrue(inf.densityCategory() != "稠密")
+    }
+
+    @Test
+    fun `score band three thresholds`() {
+        assertEquals("高", WeightStats.bandOf(70.0))
+        assertEquals("中", WeightStats.bandOf(30.0))
+        assertEquals("低", WeightStats.bandOf(29.0))
+    }
+
+    @Test
+    fun `compare all weft lean side`() {
+        val compare = host.compareAll(specs)
+        assertEquals("纬向", compare.first { it.id == "B" }.leanSide)
+    }
+
+    @Test
+    fun `invalid entry rank and top rank flag`() {
+        assertEquals(-1, WeightStats.invalid().rank)
+        val result = host.rank(specs, WeightSpec.WeightScheme.BALANCED, 10)
+        assertTrue(result.ranked.first().isTopRank())
     }
 }

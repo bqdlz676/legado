@@ -67,6 +67,13 @@ class SugarmillStepHostTest {
         assertEquals(SugarmillStepModel.STAGE_READY, model.stageCode)
     }
 
+    // 手算：落阶 `>=` 归高阶，邻外第一值 31.999<32 落密泡(3)、61.999<62 落砂粒(4)，不越入上一阶。
+    @Test
+    fun `密泡砂粒分界下邻各留低阶`() {
+        assertEquals(SugarmillStepModel.STAGE_DENSE, SugarmillStepHost.classify(31.999).stageCode)
+        assertEquals(SugarmillStepModel.STAGE_GRAIN, SugarmillStepHost.classify(61.999).stageCode)
+    }
+
     @Test
     fun `边界下邻十五点九九九仍归清汁`() {
         val model = SugarmillStepHost.classify(15.999)
@@ -96,6 +103,16 @@ class SugarmillStepHostTest {
     fun `锤度超一百返回超限码`() {
         val model = SugarmillStepHost.classify(105.0)
         assertEquals(SugarmillStepModel.CODE_OVER_LIMIT, model.errorCode)
+    }
+
+    // 量程边界：判定式 `brix > 100.0` 才超限（Host:52），上界 100 包容性；
+    // 手算 100.0 不命中超限，且 ≥ BOUND_FOUR(62) → 起锅五阶。
+    @Test
+    fun `锤度恰等于一百仍落起锅阶`() {
+        val model = SugarmillStepHost.classify(100.0)
+        assertEquals(SugarmillStepModel.CODE_OK, model.errorCode)
+        assertTrue(model.isValid)
+        assertEquals(SugarmillStepModel.STAGE_READY, model.stageCode)
     }
 
     @Test

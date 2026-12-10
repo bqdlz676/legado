@@ -157,7 +157,8 @@ class LoadspanweightHostTest {
         rank(h)
         assertTrue(h.state.entries.isEmpty())
         assertEquals(1, h.stats.resetCount)
-        assertEquals(4, h.stats.eventTotal)
+        // eventTotal 在 dispatch 入口对每条事件 +1（LoadspanweightHost.kt L45）：3 Add + Reset + Rank 共 5。
+        assertEquals(5, h.stats.eventTotal)
     }
 
     @Test
@@ -239,5 +240,51 @@ class LoadspanweightHostTest {
         assertEquals(0, h.state.summary.entryCount)
         assertEquals(0.0, h.state.summary.topScore, 1e-9)
         assertEquals(0.0, h.state.summary.scoreGap, 1e-9)
+    }
+
+    @Test
+    fun `reset keeps accumulated add tally`() {
+        val h = host()
+        seedThree(h)
+        h.dispatch(WeightEvent.Reset)
+        assertEquals(3, h.stats.addCount)
+    }
+
+    @Test
+    fun `event total increments per dispatched event`() {
+        val h = host()
+        add(h, "A", 1000, 5)
+        rank(h)
+        assertEquals(2, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `empty host snapshot all zero`() {
+        val snap = host().stats.snapshot()
+        assertEquals(0, snap["eventTotal"])
+        assertEquals(0, snap["addCount"])
+        assertEquals(0, snap["rankCount"])
+    }
+
+    @Test
+    fun `add count records successfully accepted ledger`() {
+        val h = host()
+        add(h, "A", 1000, 5)
+        add(h, "B", 900, 4)
+        assertEquals(2, h.stats.addCount)
+    }
+
+    @Test
+    fun `snapshot exposes stable seven keys`() {
+        val snap = host().stats.snapshot()
+        assertEquals(7, snap.size)
+        assertTrue(snap.containsKey("duplicateCount"))
+        assertTrue(snap.containsKey("emptyRankCount"))
+    }
+
+    @Test
+    fun `unknown scheme name falls back to balanced`() {
+        assertEquals(WeightScheme.BALANCED, WeightScheme.fromName("不存在方案"))
+        assertEquals(WeightScheme.BALANCED, WeightScheme.fromName(null))
     }
 }

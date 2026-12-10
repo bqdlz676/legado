@@ -157,4 +157,25 @@ class TocfloatHostTest {
         val emptySnap = TocfloatStats.Empty.snapshot()
         assertTrue(emptySnap.values.all { it == 0 })
     }
+
+    // 主路径：跳转首条下标 0 等号为合法下限，锚定当前与居中。
+    @Test
+    fun `jump zero equal lower bound anchors first`() {
+        val h = TocfloatHost()
+        h.dispatch(TocfloatEvent.DataReady(entries(0..2)))
+        h.dispatch(TocfloatEvent.Jump(0))
+        assertEquals(0, h.state.currentIndex)
+        assertEquals(0, h.state.centeredIndex)
+        assertEquals(FloatMark.PLAIN, h.lastMark)
+    }
+
+    // 边界：条目恰为上限 200 等号，不触发超量裁剪，原样就绪。
+    @Test
+    fun `two hundred entries equal max not trimmed`() {
+        val h = TocfloatHost()
+        h.dispatch(TocfloatEvent.DataReady(entries(0..199)))
+        assertEquals(200, h.state.entries.size)
+        assertEquals(0, h.stats.trimmedCount)
+        assertEquals(FloatStage.Ready, h.stage)
+    }
 }

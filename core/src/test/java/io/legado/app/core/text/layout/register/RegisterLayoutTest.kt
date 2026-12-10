@@ -65,7 +65,7 @@ class RegisterLayoutTest {
 
     @Test
     fun `offset yields dx dy and euclidean distance`() {
-        val offset = PairOffset.offset(black(), vermilion())!!
+        val offset = requireNotNull(PairOffset.offset(black(), vermilion())) { "配标偏移应在场" }
         assertEquals(3.0, offset.dx, 1e-9)
         assertEquals(4.0, offset.dy, 1e-9)
         assertEquals(5.0, offset.distance, 1e-9)
@@ -78,7 +78,7 @@ class RegisterLayoutTest {
     @Test
     fun `size mismatch flags sizeDiff with dw dh`() {
         val big = PlateMark.of("VERMILION", 3.0, 4.0, 44.0, 40.0)
-        val offset = PairOffset.offset(black(), big)!!
+        val offset = requireNotNull(PairOffset.offset(black(), big)) { "尺寸差配标偏移应在场" }
         assertTrue(offset.sizeDiff)
         assertEquals(4.0, offset.dw, 1e-9)
         assertEquals(0.0, offset.dh, 1e-9)
@@ -99,7 +99,7 @@ class RegisterLayoutTest {
     @Test
     fun `zero distance is perfect`() {
         val same = PlateMark.of("VERMILION", 0.0, 0.0, 40.0, 40.0)
-        val offset = PairOffset.offset(black(), same)!!
+        val offset = requireNotNull(PairOffset.offset(black(), same)) { "同点配标偏移应在场" }
         assertTrue(offset.perfect)
         assertEquals(0.0, offset.distance, 1e-9)
     }

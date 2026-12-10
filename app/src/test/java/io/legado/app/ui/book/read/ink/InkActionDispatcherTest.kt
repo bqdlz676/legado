@@ -4,7 +4,6 @@ import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.chrono.ContextAnchor
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -60,7 +59,7 @@ class InkActionDispatcherTest {
         assertEquals("CBDB-1", withId.personId)
         assertEquals(-722, withId.anchorYear)
         // 锚点标签由共享锚点构造、路由层原样透传：期望值取锚点当前 eraLabel()，不写死朝代 / 干支字面。
-        assertNotNull(withId.anchorLabel)
+        requireNotNull(withId.anchorLabel)
         assertEquals(ContextAnchor.eraLabel(), withId.anchorLabel)
 
         val noId = InkActionDispatcher.route(Action.OpenPerson("颜回"), ContextAnchor) as InkRoute.Person
@@ -74,7 +73,7 @@ class InkActionDispatcherTest {
         val route = InkActionDispatcher.route(Action.OpenRelation("孔子"), ContextAnchor) as InkRoute.Relation
         assertEquals("孔子", route.name)
         assertEquals(-722, route.anchorYear)
-        assertNotNull(route.anchorLabel)
+        requireNotNull(route.anchorLabel)
         assertEquals(ContextAnchor.eraLabel(), route.anchorLabel)
     }
 
@@ -135,9 +134,10 @@ class InkActionDispatcherTest {
 
     /** 读生产源码：兼容模块根（app/src/main/java）与仓根两种测试工作目录。 */
     private fun readMain(relative: String): String {
-        val root = sequenceOf(File("src/main/java"), File("app/src/main/java"))
-            .firstOrNull { File(it, "io/legado/app/$relative").exists() }
-        requireNotNull(root) { "找不到源码根: $relative" }
+        val root = requireNotNull(
+            sequenceOf(File("src/main/java"), File("app/src/main/java"))
+                .firstOrNull { File(it, "io/legado/app/$relative").exists() }
+        ) { "找不到源码根: $relative" }
         return File(root, "io/legado/app/$relative").readText()
     }
 
@@ -159,8 +159,8 @@ class InkActionDispatcherTest {
             Action.OpenRelation("孔子"),
         )
         actions.forEach { action ->
-            assertTrue(InkActionDispatcher.canDispatch(action, ContextAnchor))
-            assertTrue(InkActionDispatcher.route(action, ContextAnchor) != null)
+            assertEquals(true, InkActionDispatcher.canDispatch(action, ContextAnchor))
+            requireNotNull(InkActionDispatcher.route(action, ContextAnchor))
         }
     }
 }

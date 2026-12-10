@@ -45,6 +45,9 @@ object FontSubsetBudget {
     /**
      * 按预算规划子集字符。
      *
+     * 为什么收口在本入口：频次表与强制字集只由上层注入，本入口不就地改写；去重、排序与
+     * 超预算判定只随本入口推进，同输入规划结论一致。
+     *
      * @param entries 字符频次表；空表落 [FontBudgetResult.NoCharacters]。
      * @param budgetBytes 子集体积上限（字节）；≤0 落 [FontBudgetResult.InvalidBudget]。
      * @return 显式分型结果；非法输入不抛异常、不返回 null，原因与明细全部带进分支。

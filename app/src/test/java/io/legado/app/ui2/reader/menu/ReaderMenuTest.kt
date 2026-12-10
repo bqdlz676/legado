@@ -2,7 +2,6 @@ package io.legado.app.ui2.reader.menu
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -109,7 +108,7 @@ class ReaderMenuTest {
 
     @Test
     fun `page enter transition builds`() {
-        assertNotNull(ReaderMotion.pageEnter())
-        assertNotNull(ReaderMotion.menuEnter())
+        requireNotNull(ReaderMotion.pageEnter())
+        requireNotNull(ReaderMotion.menuEnter())
     }
 }

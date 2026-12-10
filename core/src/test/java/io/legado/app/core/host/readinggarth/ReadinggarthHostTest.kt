@@ -170,4 +170,16 @@ class ReadinggarthHostTest {
         assertEquals(0f, spec.enclosureRatio, 1e-4f)
         assertEquals(0f, spec.canopyCover, 1e-4f)
     }
+
+    @Test
+    fun `infinite enclosure in either direction enters failed`() {
+        val pos = ReadinggarthHost()
+        pos.dispatch(ReadinggarthEvent.SetEnclosure(Float.POSITIVE_INFINITY))
+        assertEquals(ReadinggarthStage.Failed, pos.stage)
+        assertTrue(pos.reason != null)
+        val neg = ReadinggarthHost()
+        neg.dispatch(ReadinggarthEvent.SetEnclosure(Float.NEGATIVE_INFINITY))
+        assertEquals(ReadinggarthStage.Failed, neg.stage)
+        assertTrue(neg.reason != null)
+    }
 }

@@ -129,4 +129,24 @@ class SolarStepHostTest {
         val counts = stats.counts(host.split(emptyList()))
         assertEquals(0, counts.values.sum())
     }
+
+    @Test
+    fun `正负无穷高度角兜底归夜段且不污染昼段边界`() {
+        // +Inf 原会落昼段、-Inf 原会落空夜段；均应随 NaN 同路兜底 NIGHT，
+        // 且被剔出有限样本集合，不进昼/蒙影边界的 min/max。
+        assertEquals(SolarSegment.NIGHT, host.assign(600, Double.POSITIVE_INFINITY))
+        assertEquals(SolarSegment.NIGHT, host.assign(600, Double.NEGATIVE_INFINITY))
+
+        val plan = host.split(
+            listOf(
+                sample(300, -10.0),
+                sample(720, 15.0),
+                sample(900, Double.POSITIVE_INFINITY)
+            )
+        )
+        // Inf 样本不进昼段集合，日出日落边界只取有限样 720，不被 Inf 污染
+        assertEquals(720, plan.boundary.dayStart)
+        assertEquals(720, plan.boundary.dayEnd)
+        assertEquals(SolarSegment.NIGHT, plan.points[2].segment)
+    }
 }
