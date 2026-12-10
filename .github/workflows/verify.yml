@@ -316,7 +316,8 @@ jobs:
           # 仓库 5.99 GB，其中 assets/books 一棵树 4.43 GB / 8,787 文件；本 10 分片里只有一个
           # BundledBooksPackagingTest 读随包**十五部 + 3 张清单**共 18 个文件，其余 8,769 个
           # books 文件无人读 → 整树检出是纯浪费（实测单 job 检出 128–339 s，32 job/轮 ≈ 178 GiB）。
-          # 写法：先全取（/*），再把 books 整目录否掉，最后逐文件加回那 18 个
+          # 写法：先全取（/*），再把 books **目录下的每一项**否掉（/books/*，不能否目录本身——
+          # gitignore 语义下"父目录被排除后其内部文件无法再被纳入"），最后逐文件加回那 18 个
           # （非 cone 模式：后出现的 pattern 生效，否定必须在纳入之前）。
           # map/people/_unresolved 不动：PowersLayerAssetTest / PlaceGeoTimeDictTest 会读 map 下 js。
           # 回滚 = 删本块 filter / sparse-checkout-cone-mode / sparse-checkout 三行。
@@ -325,7 +326,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*
-            !app/src/main/assets/books/
+            /app/src/main/assets/books/*
             app/src/main/assets/books/SOURCES.md
             app/src/main/assets/books/_catalog.tsv
             app/src/main/assets/books/_language.tsv
