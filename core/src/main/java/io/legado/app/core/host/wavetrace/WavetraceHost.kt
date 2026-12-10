@@ -117,7 +117,9 @@ class WavetraceHost {
             ny = 1.0
         }
         val bow = tr.bend * 4.0 * clamped * (1.0 - clamped)
-        val lx = tr.startX + dx * clamped
+        // 横向位置走三次缓入缓出（两端速度为 0）：eased = 3t² − 2t³。
+        val eased = 3.0 * clamped * clamped - 2.0 * clamped * clamped * clamped
+        val lx = tr.startX + dx * eased
         val ly = tr.startY + dy * clamped
         val x = lx + nx * bow
         val y = ly + ny * bow

@@ -1,5 +1,7 @@
 package io.legado.app.core.host.irisweight
 
+import io.legado.app.core.text.order.LabelOrder
+
 /**
  * 鸢尾纹花色加权状态机（纯 JVM，可单测；不读系统钟、不做 IO）。
  *
@@ -90,9 +92,10 @@ class IrisweightHost {
                 rank = 0,
             )
         }
-        // 合成权重降序；并列按色名升序，保证同一样本集合重复排序名次不变（幂等）。
+        // 合成权重降序；并列按色名天干序 / 码点升序兜底（LabelOrder），保证同一样本集合重复排序名次不变（幂等）。
         val ordered = weighted.sortedWith(
-            compareByDescending<ColorWeight> { it.total }.thenBy { it.name },
+            compareByDescending<ColorWeight> { it.total }
+                .thenComparator { a, b -> LabelOrder.compare(a.name, b.name) },
         ).mapIndexed { index, item -> item.copy(rank = index + 1) }
         stats = when (scheme) {
             WeightScheme.VIBRANCY -> stats.copy(readyCount = stats.readyCount + 1, vibrancyCount = stats.vibrancyCount + 1)

@@ -183,7 +183,7 @@ class DictCacheHost {
     private fun refreshStage() {
         if (stage == DictCacheStage.Failed) return
         stage = when {
-            !interacted -> DictCacheStage.Empty
+            entries.isEmpty() -> DictCacheStage.Empty
             degradedSeen -> DictCacheStage.Degraded
             else -> DictCacheStage.Ready
         }

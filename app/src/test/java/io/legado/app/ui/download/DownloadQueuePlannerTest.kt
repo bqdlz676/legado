@@ -293,11 +293,12 @@ class DownloadQueuePlannerTest {
             maxQueued = 20,
         )
         state = enqueue(state, "a", slots = 1)
-        state = fail(state, "a", nowMs = 1_000L)
+        val backoff = config(maxAttempts = 2)
+        state = fail(state, "a", nowMs = 1_000L, backoff = backoff)
         state = sweep(state, 3_000L)
         state = takeNext(state)
 
-        val after = fail(state, "a", nowMs = 3_000L)
+        val after = fail(state, "a", nowMs = 3_000L, backoff = backoff)
 
         val exhausted = exhausted(after)
         assertEquals("a", exhausted.exhaustedTaskId)
@@ -388,7 +389,7 @@ class DownloadQueuePlannerTest {
         )
         state = enqueue(state, "a", slots = 1)
 
-        val after = fail(state, "a")
+        val after = fail(state, "a", backoff = config(maxAttempts = 0))
 
         val exhausted = exhausted(after)
         assertEquals("a", exhausted.exhaustedTaskId)

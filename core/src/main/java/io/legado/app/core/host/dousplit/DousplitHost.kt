@@ -51,7 +51,8 @@ class DousplitHost {
         if (segments.isEmpty()) {
             return DousplitResult.Empty(KEY_NO_SEGMENT)
         }
-        if (commas == 0) {
+        // 整句落在单一窗口内无需硬切：单段且无停顿也记 Ready；多段且无停顿才是硬切降级。
+        if (commas == 0 && segments.size > 1) {
             return DousplitResult.Degraded(segments, KEY_HARD_CUT)
         }
         var longest = 0

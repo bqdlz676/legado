@@ -129,12 +129,11 @@ class BookinlayHost {
         width = nextWidth
         widthSet = true
         val oversize = width > COVER_WIDTH
-        // 判据②钳制与判据④超宽两条判定独立分别累计；主标记只记一个（超宽优先）。
+        // 超宽优先于钳位：钳位后仍超封面宽的，只记 oversize，clamped 计数让位；未超宽才记钳位。
         if (oversize) {
             degraded = true
             stats = stats.copy(oversizeCount = stats.oversizeCount + 1)
-        }
-        if (clamped) {
+        } else if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
         }

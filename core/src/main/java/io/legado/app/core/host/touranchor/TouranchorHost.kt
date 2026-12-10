@@ -26,7 +26,7 @@ data class TouranchorResult(
  * 新手引导气泡锚点状态机（纯 JVM，无渲染、无系统时钟、无 IO）。
  *
  * 迁移口径：
- * - 屏尺寸 / 气泡尺寸非正、目标宽高为负：整帧驳回，计 invalid；目标坐标为负不驳回，走钳位入屏内。
+ * - 屏尺寸 / 气泡尺寸非正、目标坐标或宽高为负：整帧驳回，计 invalid，不置 target。
  * - 目标越出屏界：坐标与宽高按屏内钳位，计 clamped。
  * - 择位优先级：上 → 下 → 左 → 右；哪一方向留出间隙放得下气泡即选哪一方向。
  * - 四向都放不下：气泡退化为屏内居中，箭头仍指向目标中心，记 degraded。
@@ -89,7 +89,7 @@ class TouranchorHost {
     ): TouranchorResult {
         if (rawScreenW < MIN_SIZE || rawScreenH < MIN_SIZE ||
             rawBubbleW < MIN_SIZE || rawBubbleH < MIN_SIZE ||
-            raw.width < 0 || raw.height < 0
+            raw.x < 0 || raw.y < 0 || raw.width < 0 || raw.height < 0
         ) {
             recorder.recordInvalid()
             hasInvalid = true

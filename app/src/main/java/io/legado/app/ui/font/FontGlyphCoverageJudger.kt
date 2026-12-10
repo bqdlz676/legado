@@ -101,16 +101,20 @@ object FontGlyphCoverageJudger {
 
         val reports = candidates.map { report(it, charset) }
 
-        // 择优确定序：覆盖数降序 → 名义键字典序升序；不依赖 hash 序，同输入同入选。
+        // 择优确定序：覆盖数最高者入选 → 并列时名义键字典序最靠前入选；不依赖 hash 序，同输入同入选。
+        // maxWith 取序内最大者：主键须用升序 compareBy 使覆盖数最大者胜出；并列兜底用名字降序，
+        // 使字典序最小者在比较中胜出。
         val best = reports.maxWith(
-            compareByDescending<FontGlyphCoverageReport> { it.coveredCount }
-                .thenBy { it.candidateName },
+            compareBy<FontGlyphCoverageReport> { it.coveredCount }
+                .thenByDescending { it.candidateName },
         )
         val bestCandidate = candidates[reports.indexOf(best)]
         val missingCodepoints = charset.filterNot { it in bestCandidate.coveredCodepoints }
 
-        // 达标口径：覆盖率 ≥ 门槛（双精度有理比较，留 1e-9 容差吃浮点舍入）；覆盖率恰等于门槛落达标，不落回退。
-        val satisfied = best.coveredCount.toDouble() / charset.size + 1e-9 >= threshold.toDouble()
+        // 达标口径：覆盖率 ≥ 门槛；覆盖率恰等于门槛落达标，不落回退。
+        // 覆盖率与门槛同按浮点比较，避免门槛字面量由浮点加宽到双精度后产生正向 ε，
+        // 把「恰等于门槛」的边界误判成低于门槛。
+        val satisfied = best.coverageRate >= threshold
 
         return if (satisfied) {
             FontGlyphCoverageState.Satisfied(

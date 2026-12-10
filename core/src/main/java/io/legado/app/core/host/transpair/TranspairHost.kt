@@ -107,13 +107,19 @@ class TranspairHost {
             current.append(ch)
             if (ch in DELIMITERS) {
                 val sentence = current.toString().trim()
-                if (sentence.isNotEmpty()) sentences.add(sentence)
+                if (hasContent(sentence)) sentences.add(sentence)
                 current.setLength(0)
             }
         }
         val tail = current.toString().trim()
-        if (tail.isNotEmpty()) sentences.add(tail)
+        if (hasContent(tail)) sentences.add(tail)
         return sentences
+    }
+
+    /** 纯标点 / 空白段丢弃：段内不含任何句读标点之外的有效字符。 */
+    private fun hasContent(segment: String): Boolean {
+        if (segment.isEmpty()) return false
+        return segment.any { it !in DELIMITERS && !it.isWhitespace() }
     }
 
     private fun emptyReport(): PairReport = PairReport(

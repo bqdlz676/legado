@@ -55,8 +55,9 @@ class CosmoClockResolverTest {
         val negative = Jieqi.Jieqi("自检", -90.0, "子", "剥", "黄钟", "自检候")
         val ms = CosmoClockResolver.jieqiUtcMillis(negative, FIXED_UTC)
         val backLon = Jieqi.solarLongitudeDeg(ms)
-        // -90° 归一到 270°（冬至）；环形差取到半步内。
-        val diff = abs(((backLon - 270.0) % 360.0 + 360.0) % 360.0)
+        // -90° 归一到 270°（冬至）；环形差取最短弧到半步内。
+        val diffRaw = ((backLon - 270.0) % 360.0 + 360.0) % 360.0
+        val diff = minOf(diffRaw, 360.0 - diffRaw)
         assertTrue("往返黄经 $backLon 应在 270° 半步内", diff <= HALF_SPACING_DEG)
     }
 
@@ -76,7 +77,9 @@ class CosmoClockResolverTest {
         Jieqi.JIEQI_TABLE.forEach { jieqi ->
             val ms = CosmoClockResolver.jieqiUtcMillis(jieqi, FIXED_UTC)
             val backLon = Jieqi.solarLongitudeDeg(ms)
-            val diff = abs(((backLon - jieqi.solarLongitudeDeg) % 360.0 + 360.0) % 360.0)
+            val diffRaw = ((backLon - jieqi.solarLongitudeDeg) % 360.0 + 360.0) % 360.0
+            // 环形差取最短弧：正向差与 360−正向差 取小，贴边落点不应被误判超半步。
+            val diff = minOf(diffRaw, 360.0 - diffRaw)
             assertTrue(
                 "节气 ${jieqi.name} 往返黄经 $backLon 应在 ${jieqi.solarLongitudeDeg}° 半步内",
                 diff <= HALF_SPACING_DEG,

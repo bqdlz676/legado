@@ -60,12 +60,10 @@ object TocCursor {
     /** 上一卷卷首条章序；已是首卷或空表返回 null。 */
     fun prevVolume(items: List<NavChapter>, current: Int?): Int? {
         val currentIndex = resolveIndex(items, current) ?: return null
-        // 先定位当前所属顶层卷首条（向前回到最近的 level=0 表头），再找上一卷的顶层卷首条；
-        // 不能把当前卷自己的表头误判为上一卷。
-        var header = currentIndex
-        while (header >= 0 && items[header].level != 0) header--
-        for (i in header - 1 downTo 0) {
-            if (items[i].level == 0) {
+        val currentLevel = items[currentIndex].level
+        for (i in currentIndex - 1 downTo 0) {
+            if (items[i].level <= currentLevel) {
+                // 回到同层 / 更外层即属相邻卷；与 nextVolume 对称扫表。
                 return items[i].chapterNo
             }
         }

@@ -117,9 +117,11 @@ data class DownloadBackoffConfig(
  * 下载任务模型：一个待调度的下载请求，只携纯数据标识字段，不挂视图对象、数据库实体或源引用。
  *
  * @property taskId 稳定标识（空白由守卫闸拒绝，本件不做解析与归一）
+ * @property attemptsUsed 已失败次数（退避台账回收再入队时原样携带，首入队为 0）
  */
 data class DownloadTask(
     val taskId: String,
+    val attemptsUsed: Int = 0,
 )
 
 /**

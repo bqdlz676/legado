@@ -6,7 +6,7 @@ package io.legado.app.core.heatcal.day
 object DayRange {
 
     /**
-     * 返回含今天的 n 个日序，升序排列；n<=0 回空表。
+     * 返回从今天起的 n 个连续日序，升序排列、今天居首；n<=0 回空表。
      * 调用方拿到的是连续日序，网格对齐与连续天数判定都依赖这一前提。
      */
     fun lastNDays(nowMs: Long, n: Int): List<Long> {
@@ -14,9 +14,9 @@ object DayRange {
         if (n <= 0) return emptyList()
         val today = DayIndex.of(nowMs)
         val out = ArrayList<Long>(n)
-        // 从 n-1 天前走到今天，保证结果严格升序且包含今天。
-        for (i in n - 1 downTo 0) {
-            out.add(today - i)
+        // 从今天向后排 n 天，保证结果严格升序且包含今天。
+        for (i in 0 until n) {
+            out.add(today + i)
         }
         return out
     }

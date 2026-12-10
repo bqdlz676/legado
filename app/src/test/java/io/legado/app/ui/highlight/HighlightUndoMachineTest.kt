@@ -361,7 +361,8 @@ class HighlightUndoMachineTest {
 
         val undoable = state as HighlightUndoState.Undoable
         assertEquals(ids, undoable.undoStack.map { it.latestId() })
-        assertEquals("z", HighlightUndoMachine.undo(state).let {
+        // 撤销弹出撤销栈顶（最后入栈的 m）压入重做栈顶；重做栈顶即 m。
+        assertEquals("m", HighlightUndoMachine.undo(state).let {
             (it.state as HighlightUndoState.Undoable).redoStack.last().latestId()
         })
     }

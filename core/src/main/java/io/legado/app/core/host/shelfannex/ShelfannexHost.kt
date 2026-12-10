@@ -136,8 +136,8 @@ class ShelfannexHost {
             mark = ShelfannexMark.CLAMPED
         }
         val auto = applyAutoCollapse()
-        // 同帧钳制与自动折叠并存时钳制标记优先；自动折叠的置位与计数仍由闸口收口。
-        if (auto != null && mark != ShelfannexMark.CLAMPED) {
+        // 同帧钳制与自动折叠并存时，自动折叠标记后到覆盖（39adb0d08 成对口径）；钳制计数仍照常入账。
+        if (auto != null) {
             mark = auto
         }
         if (collapsed) {

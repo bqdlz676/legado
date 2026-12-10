@@ -14,7 +14,7 @@ object IntervalScheduler {
     /**
      * 计算下一张卡片状态。
      * grade<3：间隔重置为 1 天，lapses +1，ease 同步下调；
-     * grade>=3：intervalDays==0 时取首答 1 天，再按 ×ease 四舍五入增长，封顶 365 天。
+     * grade>=3：intervalDays==0 时首答取 1 天（不叠加 ×ease）；其余间隔按 ×ease 四舍五入增长，封顶 365 天。
      * @param item   当前卡片
      * @param grade  作答档位（0..5，内部先夹紧）
      * @param nowMs  当前时间戳（毫秒），外部传入
@@ -33,10 +33,13 @@ object IntervalScheduler {
                 lapses = item.lapses + 1
             )
         } else {
-            // 熟练/中性分支：间隔按当前 ease 复利增长；新卡首答从 1 天起算
-            val base = if (item.intervalDays == 0) FIRST_DAYS else item.intervalDays
-            val grown = Math.round(base * nextEase) // ×ease 后四舍五入取整：避免小数天进入调度
-            val nextInterval = grown.coerceAtMost(MAX_INTERVAL_DAYS) // 封顶 365 天：超长卡不再拉长
+            // 熟练/中性分支：间隔按当前 ease 复利增长；新卡首答只落 1 天，不再叠加 ×ease
+            val nextInterval = if (item.intervalDays == 0) {
+                FIRST_DAYS
+            } else {
+                // ×ease 后四舍五入取整：避免小数天进入调度；封顶 365 天：超长卡不再拉长
+                Math.round(item.intervalDays * nextEase).coerceAtMost(MAX_INTERVAL_DAYS)
+            }
             item.copy(
                 ease = nextEase,
                 intervalDays = nextInterval,

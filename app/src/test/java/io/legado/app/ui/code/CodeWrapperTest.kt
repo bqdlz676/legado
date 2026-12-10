@@ -134,12 +134,12 @@ class CodeWrapperTest {
     @Test
     fun `gutter overflow fails with explicit reason`() {
         val smallGutter = WrapConfig(maxColumns = 10, tabStops = 4, indentColumns = 4, maxGutterDigits = 1)
-        val result = CodeWrapper.wrap("x\ny", smallGutter)
+        val result = CodeWrapper.wrap("x\n".repeat(10).trimEnd(), smallGutter)
 
         when (result) {
             is CodeWrapState.Failed -> {
                 assertEquals(WrapFailureReason.GUTTER_OVERFLOW, result.reason)
-                assertTrue(result.detail.contains("2"))
+                assertTrue(result.detail.contains("10"))
             }
             else -> fail("期望位宽溢出失败，实际：$result")
         }

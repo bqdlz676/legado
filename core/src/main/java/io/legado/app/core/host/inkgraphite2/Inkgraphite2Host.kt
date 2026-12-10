@@ -129,8 +129,8 @@ class Inkgraphite2Host {
             stats = stats.copy(grittyCount = stats.grittyCount + 1)
         }
         lastMark = when {
-            clamped -> Inkgraphite2Mark.CLAMPED
             gritty -> Inkgraphite2Mark.GRITTY
+            clamped -> Inkgraphite2Mark.CLAMPED
             else -> Inkgraphite2Mark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)

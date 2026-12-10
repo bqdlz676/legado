@@ -166,7 +166,7 @@ class ScrollAnchorKeeperTest {
 
         assertTrue(state is ScrollAnchorState.RestoredClamped)
         val clamped = state as ScrollAnchorState.RestoredClamped
-        assertEquals(AnchorClampReason.INDEX_AFTER_END, clamped.reason)
+        assertEquals(AnchorClampReason.ITEMS_SHRANK, clamped.reason)
         assertEquals(5, clamped.anchor.firstVisibleIndex)
         assertEquals(30, clamped.anchor.offsetPixels)
         assertEquals(9, clamped.original.firstVisibleIndex)
@@ -201,8 +201,8 @@ class ScrollAnchorKeeperTest {
         val state = restore(saved, count = 4)
 
         val clamped = state as ScrollAnchorState.RestoredClamped
-        assertEquals(AnchorClampReason.INDEX_AFTER_END, clamped.reason)
-        assertEquals(3, clamped.anchor.firstVisibleIndex)
+        assertEquals(AnchorClampReason.ITEMS_SHRANK, clamped.reason)
+        assertEquals(2, clamped.anchor.firstVisibleIndex)
         assertEquals(7, clamped.original.firstVisibleIndex)
         assertEquals(16, clamped.original.offsetPixels)
     }

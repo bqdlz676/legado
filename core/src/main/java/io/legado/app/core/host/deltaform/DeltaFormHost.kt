@@ -57,11 +57,11 @@ class DeltaFormHost {
         return DeltaFormResult.Success(success)
     }
 
-    // 闭合环：未手工闭合且首尾不重合时补回首点。
+    // 闭合环：首尾不重合时补回首点，使末点回连首点；手工闭合但首尾重合时原样保留。
     // 为什么补点而不是改公式：鞋带公式要求末点回连首点，统一成闭环后周长与面积口径一致。
     private fun closeRing(pts: List<DeltaGeoPoint>, closed: Boolean): List<DeltaGeoPoint> {
-        if (closed) return pts
-        if (pts.first().lat == pts.last().lat && pts.first().lon == pts.last().lon) return pts
+        val coincident = pts.first().lat == pts.last().lat && pts.first().lon == pts.last().lon
+        if (coincident) return pts
         return pts + pts.first()
     }
 
