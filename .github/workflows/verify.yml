@@ -312,7 +312,38 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          # 2026-12-10 patch230（出包线 CI 瘦身实验 A；取证见 38/42 号）：
+          # 仓库 5.99 GB，其中 assets/books 一棵树 4.43 GB / 8,787 文件；本 10 分片里只有一个
+          # BundledBooksPackagingTest 读随包**十五部 + 3 张清单**共 18 个文件，其余 8,769 个
+          # books 文件无人读 → 整树检出是纯浪费（实测单 job 检出 128–339 s，32 job/轮 ≈ 178 GiB）。
+          # 写法：先全取（/*），再把 books 整目录否掉，最后逐文件加回那 18 个
+          # （非 cone 模式：后出现的 pattern 生效，否定必须在纳入之前）。
+          # map/people/_unresolved 不动：PowersLayerAssetTest / PlaceGeoTimeDictTest 会读 map 下 js。
+          # 回滚 = 删本块 filter / sparse-checkout-cone-mode / sparse-checkout 三行。
           fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !app/src/main/assets/books/
+            app/src/main/assets/books/SOURCES.md
+            app/src/main/assets/books/_catalog.tsv
+            app/src/main/assets/books/_language.tsv
+            app/src/main/assets/books/世说新语.txt
+            app/src/main/assets/books/中庸.txt
+            app/src/main/assets/books/古文观止.txt
+            app/src/main/assets/books/大学.txt
+            app/src/main/assets/books/孟子.txt
+            app/src/main/assets/books/尔雅.txt
+            app/src/main/assets/books/尚书.txt
+            app/src/main/assets/books/山海经.txt
+            app/src/main/assets/books/庄子集释.txt
+            app/src/main/assets/books/春秋左传.txt
+            app/src/main/assets/books/楚辞补注.txt
+            app/src/main/assets/books/礼记.txt
+            app/src/main/assets/books/老子道德经王弼注.txt
+            app/src/main/assets/books/论语集注.txt
+            app/src/main/assets/books/诗经.txt
 
       # 不用 actions/setup-java：多分片并发下载同一份 temurin 包时，Adoptium 下载接口会限流，
       # 实测 verify #1/#2 都是"discover（先跑、单路下载）绿、4 个分片全部红在 Set up JDK 这一步"。
