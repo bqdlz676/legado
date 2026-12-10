@@ -101,6 +101,7 @@ private fun SelectionHandle(
     visualRadiusPx: Float,
     description: String,
 ) {
+    val density = LocalDensity.current
     // 读屏自定义动作按字移动端点；越界或取不到槽就返回 false（读屏会播报「不可用」）。
     fun nudge(delta: Int): Boolean {
         val seed = currentSeed(host, isStart) ?: return false
@@ -118,7 +119,7 @@ private fun SelectionHandle(
                     (center.y - hitRadiusPx).roundToInt(),
                 )
             }
-            .size((hitRadiusPx * 2f).roundToInt())
+            .size(with(density) { (hitRadiusPx * 2f).toDp() })
             .semantics {
                 contentDescription = description
                 // 读屏拖不动：给两个自定义动作，让 TalkBack 也能按字微调选区端点（W15-A A1-13/14）。

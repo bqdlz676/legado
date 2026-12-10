@@ -197,10 +197,9 @@ private fun DialogAction(
         modifier = Modifier
             .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
             .semantics {
-                role = Role.Button
                 contentDescription = label
             }
-            .clickable { onClick() },
+            .clickable(role = Role.Button) { onClick() },
         contentAlignment = Alignment.Center,
     ) {
         BasicText(

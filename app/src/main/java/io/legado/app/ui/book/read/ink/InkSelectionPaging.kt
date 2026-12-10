@@ -89,9 +89,10 @@ fun spanAcrossPages(
     val anchorCell = resolveNearest(provider.cellsAt(anchorPage), anchorOffset) ?: return null
     val focusCell = resolveNearest(provider.cellsAt(focusPage), focusOffset) ?: return null
 
-    val anchorKey = anchorPage to anchorCell.offset
-    val focusKey = focusPage to focusCell.offset
-    val anchorFirst = anchorKey <= focusKey
+    // Pair<Int, Int> 不实现 Comparable，不能直接 <=；按「页序优先、同页再比流下标」
+    // 做显式字典序比较，与原 Pair 的字典序语义一致。
+    val anchorFirst = anchorPage < focusPage ||
+        (anchorPage == focusPage && anchorCell.offset <= focusCell.offset)
 
     val startPage = if (anchorFirst) anchorPage else focusPage
     val endPage = if (anchorFirst) focusPage else anchorPage

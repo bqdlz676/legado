@@ -83,11 +83,10 @@ private fun LevelPill(
         modifier = modifier
             .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
             .semantics {
-                role = Role.Button
                 contentDescription = label
                 this.selected = isSelectedSnapshot
             }
-            .clickable(onClick = onPick),
+            .clickable(role = Role.Button, onClick = onPick),
         contentAlignment = Alignment.Center,
     ) {
         Box(

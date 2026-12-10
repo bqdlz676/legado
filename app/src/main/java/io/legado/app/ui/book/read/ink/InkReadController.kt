@@ -8,6 +8,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.geometry.Rect
+import io.legado.app.audio.SfxAssetKeys
+import io.legado.app.audio.sfx.SfxPlaybackEntry
 import io.legado.app.constant.PreferKey
 import io.legado.app.data.entities.BookHighlight
 import io.legado.app.ui.config.readercore.bridge.PageFooterBridge
@@ -557,6 +559,7 @@ class InkReadController(
                 ReadBook.moveToPrevPage() || ReadBook.moveToPrevChapter(upContent = true, toLast = false)
             }
         }
+        SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_PAGE_TURN)
         bubbleContent = null
         pageTick++
         // ReadBook 回调已回灌状态；本地再按 ReadBook 现状幂等同步一次 interim 视图。
@@ -576,6 +579,7 @@ class InkReadController(
         // 点字墨爆：独立 100ms 字面冲击，挂在字心；与气泡 250ms 入场动画互不挂接。
         val anchor = hit.anchor
         pageView.burstAt((anchor.left + anchor.right) / 2f, (anchor.top + anchor.bottom) / 2f)
+        SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_BUBBLE_INK)
 
         val chapterUrl = ReadBook.curTextChapter?.chapter?.url.orEmpty()
         val cacheKey = "$chapterUrl:${engine?.currentPage?.pageIndex ?: 0}:${hit.paragraphText}:${hit.pos}"

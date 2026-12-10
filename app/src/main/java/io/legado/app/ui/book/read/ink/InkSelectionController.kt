@@ -3,6 +3,8 @@ package io.legado.app.ui.book.read.ink
 import io.legado.app.data.entities.BookHighlight
 import io.legado.app.help.HighlightStyle
 import io.legado.app.model.ReadBook
+import io.legado.app.audio.SfxAssetKeys
+import io.legado.app.audio.sfx.SfxPlaybackEntry
 
 /**
  * 选区 / 高亮 / 笔记控制器（ink 面接线宿主）。
@@ -137,6 +139,7 @@ class InkSelectionController(
     /** 删除高亮；删后清宿主编辑态（旧 `ReadBookActivity.kt:1577-1580`）。 */
     fun delete(highlight: BookHighlight) {
         ReadBook.removeHighlight(highlight)
+        SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_DELETE)
         if (state.editingHighlight?.time == highlight.time) state.clearEditing()
     }
 
