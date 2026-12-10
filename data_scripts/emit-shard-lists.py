@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""emit-shard-lists.py — discover 阶段测试类清单净化与四分片（Q-268）。
+"""emit-shard-lists.py — discover 阶段测试类清单净化与分片（Q-268，patch157 对齐 app 10 分片）。
 
 为什么有它：旧 discover 只按编译产物 *.class 枚举，bench 引擎 `object`、报告 `data class`、
 JUnit 分类标记 `interface`、Kotlin 文件 facade（`*Kt`）、TestRule 辅助类全部混进清单，
@@ -14,7 +14,7 @@ JUnit 分类标记 `interface`、Kotlin 文件 facade（`*Kt`）、TestRule 辅�
   3. no-test-annotation：源码里既无 `@Test`（含全限定 `@org.junit.Test`），也不继承已知测试基类。
   4. facade-no-test：`*Kt` 文件 facade 对应源码里没有顶层 `@Test` 函数。
   5. category-tagged：打了 `@Category(...)`，由 rhino-eval-tests / slow-bench-tests 独立 job 执行，
-     不进四分片清单；但仍写进 manifest.classes，供 aggregate 跨 job 归属核对。
+     不进分片清单；但仍写进 manifest.classes，供 aggregate 跨 job 归属核对。
 
 误杀保护（反例推演见 docs/修复-分片清单净化.md §五）：
   - `@Test` 扫描整份文件文本：`companion object` 内的 `@Test` 不会被误杀；
@@ -169,7 +169,7 @@ def read_list_files(files):
     return sorted(out)
 
 
-def shard_round_robin(classes, n=4):
+def shard_round_robin(classes, n=10):
     """排序后 round-robin 切片，与旧 discover 分片语义一致；并集守恒、两两不重叠。"""
     cls = sorted(classes)
     shards = [sorted(cls[i::n]) for i in range(n)]
@@ -294,7 +294,7 @@ def selftest():
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description='净化测试类清单并切四分片（Q-268）')
+    ap = argparse.ArgumentParser(description='净化测试类清单并切分片（Q-268，默认 10 片）')
     src = ap.add_mutually_exclusive_group()
     src.add_argument('--from-build', action='store_true', help='从编译产物枚举类（CI discover）')
     src.add_argument('--from-lists', nargs='+', metavar='FILE', help='从既有分片清单回放过滤')
@@ -319,7 +319,7 @@ def main(argv=None):
     print(f"过滤前条数={stats['before']}  保留={stats['kept']}  "
           f"分类打标(独立job)={stats['category']}  剔除={stats['dropped']}")
     print(f"剔除分因={stats['dropped_by_reason']}")
-    print(f"四片新条数={stats['shard_sizes']}  manifest总数={stats['manifest_total']}")
+    print(f"分片新条数={stats['shard_sizes']}  manifest总数={stats['manifest_total']}")
     return 0
 
 

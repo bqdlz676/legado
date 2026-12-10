@@ -1,0 +1,416 @@
+package io.legado.app.ui.config.readercore
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.legado.app.core.host.readprogress.ProgressStage
+import io.legado.app.core.host.readprogress.ReadProgressHost
+import io.legado.app.core.host.readprogress.VolumePlan
+import io.legado.app.core.host.readingtimer.TimerStage
+import io.legado.app.core.host.statreport.ReportMetric
+import io.legado.app.core.host.statreport.Trend
+import io.legado.app.core.port.ClockPort
+import io.legado.app.help.SystemClockPort
+import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.InkButton
+import io.legado.app.ui.components.InkButtonVariant
+import io.legado.app.ui.components.InkEmptyState
+import io.legado.app.ui.components.contract.ComponentVisualState
+import io.legado.app.ui.config.readercore.bridge.PageFooterBridge
+import io.legado.app.ui.config.readercore.bridge.PageHeaderBridge
+import io.legado.app.ui.config.readercore.bridge.ReadProgressBridge
+import io.legado.app.ui.config.readercore.bridge.ReadingTimerBridge
+import io.legado.app.ui.config.readercore.bridge.SelectionMenuBridge
+import io.legado.app.ui.config.readercore.bridge.StatreportBridge
+import io.legado.app.ui.config.readercore.bridge.TextTransformBridge
+import io.legado.app.ui.config.readercore.bridge.TurnGuardBridge
+import io.legado.app.ui.config.readercore.bridge.TypeLineBridge
+import io.legado.app.ui.config.readercore.bridge.TypeScaleBridge
+
+/**
+ * 阅读核心面板宿主：把设置页注册行（[ReaderCorePanelRoute]）分发到对应 core Host 面板。
+ *
+ * 接线口径：
+ *  - 注册点在 B3 设置页「阅读」分组（`b3ReaderCorePanelRows`）；点击经 `openPanel(route)`
+ *    上交设置页宿主挂面板；本宿主不直接读偏好、不碰数据库。
+ *  - 每个面板内部构造对应桥，桥把输入翻译成 core 事件；面板只回读 core 状态 / 统计做展示，
+ *    不重复实现 core 判定规则。
+ *  - 空态（core 尚未收到有效记录）落 [InkEmptyState] 兜底文案；失败态保留上次结果并显式提示，
+ *    不留白页。
+ */
+@Composable
+fun ReaderCorePanelHost(route: ReaderCorePanelRoute, onBack: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+    ) {
+        BasicText(
+            text = route.title,
+            style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 18.sp),
+        )
+        Spacer(Modifier.height(4.dp))
+        BasicText(
+            text = route.summary,
+            style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 13.sp),
+        )
+        Spacer(Modifier.height(12.dp))
+        when (route) {
+            ReaderCorePanelRoute.PROGRESS_AND_TIMER -> ProgressTimerPanel()
+            ReaderCorePanelRoute.TIMER_WEEK_LEDGER -> TimerWeekLedgerPanel()
+            ReaderCorePanelRoute.PROGRESS_LEDGER -> ProgressLedgerPanel()
+            ReaderCorePanelRoute.STAT_REPORT -> StatReportPanel()
+            ReaderCorePanelRoute.TEMPLATE_HEADER_FOOTER -> TemplatePanel()
+            ReaderCorePanelRoute.PAGE_TURN -> PageTurnPanel()
+            ReaderCorePanelRoute.SELECTION_MENU -> SelectionPanel()
+            ReaderCorePanelRoute.TEXT_TRANSFORM -> TransformPanel()
+            ReaderCorePanelRoute.TYPOGRAPHY -> TypographyPanel()
+        }
+    }
+}
+
+/** 进度 + 计时面板：读桥进度快照与计时累计 / 周入账。 */
+@Composable
+private fun ProgressTimerPanel() {
+    val progress = remember {
+        ReadProgressBridge().apply {
+            setPlan(listOf(VolumePlan(2, 10)))
+            update(0, 5)
+        }
+    }
+    val timer = remember {
+        ReadingTimerBridge(SystemClockPort).apply {
+            enterForeground()
+            leaveBackground()
+        }
+    }
+    StatBlock(title = "在读进度", stage = progress.stage().name, stats = progress.stats().snapshot())
+    Spacer(Modifier.height(12.dp))
+    StatBlock(title = "阅读计时", stage = timer.stage().name, stats = timer.stats().snapshot())
+}
+
+/**
+ * 周账视图：自然周切片时长 + <30s 丢弃 / 4h 封顶命中计数，并排 app 区间累加口径。
+ *
+ * 数据走 core [ReadingTimerBridge] → 展示；app 账（非负区间全量累加）与 core 账
+ * （<30s 丢弃 / 4h 封顶 / 自然周切片）并排呈现，两套账互不覆盖。
+ */
+@Composable
+private fun TimerWeekLedgerPanel() {
+    val clock = remember { MutableClock(0L) }
+    var bridge by remember { mutableStateOf(ReadingTimerBridge(clock)) }
+    var seeded by remember { mutableStateOf(false) }
+
+    val stage = bridge.stage()
+    when {
+        !seeded -> InkEmptyState(message = "暂无阅读计时读数，载入演示后查看周账", compact = true)
+        stage == TimerStage.Failed -> InkEmptyState(
+            message = "计时状态不可用，已保留上次结果",
+            state = ComponentVisualState.OFFLINE,
+            compact = true,
+        )
+        else -> {
+            val stats = bridge.stats().snapshot()
+            bridge.weekly().toSortedMap().forEach { (key, ms) ->
+                LedgerRow(key, formatLedgerMs(ms))
+            }
+            LedgerRow("丢弃命中（<30s）", (stats["droppedCount"] ?: 0).toString())
+            LedgerRow("封顶命中（>4h）", (stats["cappedCount"] ?: 0).toString())
+            LedgerRow("app 区间累加", formatLedgerMs(bridge.accumulatedMs()))
+            LedgerRow("core 账本累计", formatLedgerMs(bridge.hostAccumulatedMs()))
+            Spacer(Modifier.height(8.dp))
+            BasicText(
+                "口径对照：app 为非负区间全量累加，无 <30s 丢弃、无 4h 封顶；core 按自然周切片，" +
+                    "<30s 片段丢弃、单段 4h 封顶。两套账互不覆盖。",
+                style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp),
+            )
+        }
+    }
+    Spacer(Modifier.height(12.dp))
+    Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
+        InkButton("载入演示", modifier = Modifier.weight(1f)) {
+            bridge = ReadingTimerBridge(clock)
+            // 20s 短段：core 丢弃，app 账全量入账。
+            clock.now = 1_000_000L
+            bridge.enterForeground()
+            clock.now = 1_020_000L
+            bridge.leaveBackground()
+            // 5h 开口段：core 封顶 4h，app 账不封顶。
+            clock.now = 0L
+            bridge.enterForeground()
+            clock.now = 18_000_000L
+            bridge.leaveBackground()
+            seeded = true
+        }
+        InkButton("复位", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
+            bridge = ReadingTimerBridge(clock)
+            seeded = false
+        }
+    }
+}
+
+/**
+ * 阅读进度台账：core 0 基章页位置 ↔ app 1 基 / 末章 1f 换算对照，缺卷以 -1 占位。
+ *
+ * 数据走 core [ReadProgressBridge] → 展示；core 百分比 / 剩余页 / 缺卷占位直回 core 快照，
+ * app 章进度由桥层既有公式收口，不就地复制第二套钳制。
+ */
+@Composable
+private fun ProgressLedgerPanel() {
+    var bridge by remember { mutableStateOf(ReadProgressBridge()) }
+    var seeded by remember { mutableStateOf(false) }
+    var chapter0 by remember { mutableStateOf(0) }
+    var page0 by remember { mutableStateOf(0) }
+
+    val stage = bridge.stage()
+    when {
+        !seeded -> InkEmptyState(message = "暂无阅读进度台账，载入演示后查看换算对照", compact = true)
+        stage == ProgressStage.Failed -> InkEmptyState(
+            message = "进度台账不可用，已保留上次结果",
+            state = ComponentVisualState.OFFLINE,
+            compact = true,
+        )
+        else -> {
+            val snapshot = bridge.snapshot()
+            LedgerRow("core 0 基章下标", chapter0.toString())
+            LedgerRow("core 0 基页下标", page0.toString())
+            LedgerRow("app 1 基章序", (chapter0 + 1).toString())
+            val appChapter = bridge.appChapterProgress(chapter0, 4, page0)
+            LedgerRow("app 章进度", appChapter?.let { String.format("%.2f", it) + "f" } ?: "—")
+            snapshot.perVolume.forEachIndexed { index, volume ->
+                val value = if (volume == ReadProgressHost.MISSING_SLOT) {
+                    "-1（缺卷占位）"
+                } else {
+                    String.format("%.2f", volume) + "f"
+                }
+                LedgerRow("卷 ${index + 1} core 进度", value)
+            }
+            Spacer(Modifier.height(8.dp))
+            BasicText(
+                "换算对照：core 章 / 页为 0 基；app 1 基章序（第 1 章 = 1）。core 末章末页进度为 " +
+                    "(n-1)/n；app 展示口径末章读完记 1f。缺卷无页数以 -1 占位，卷不丢。",
+                style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp),
+            )
+        }
+    }
+    Spacer(Modifier.height(12.dp))
+    Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
+        InkButton("载入演示", modifier = Modifier.weight(1f)) {
+            bridge = ReadProgressBridge()
+            // 卷二缺页数（pagesPerChapter=0）：进度以 -1f 占位，卷不丢。
+            bridge.setPlan(listOf(VolumePlan(2, 10), VolumePlan(2, 0)))
+            // 1 基第 2 章 → core 0 基下标 1，章内页 3。
+            bridge.updateByChapterOrder(2, 3)
+            chapter0 = 1
+            page0 = 3
+            seeded = true
+        }
+        InkButton("复位", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
+            bridge = ReadProgressBridge()
+            seeded = false
+            chapter0 = 0
+            page0 = 0
+        }
+    }
+}
+
+/**
+ * 环比报表：上期 vs 本期 + Up / Down / Flat / None 趋势判定。
+ *
+ * 数据走 core [StatreportBridge] → 展示；趋势 / 整数百分比 / 非法指标剔除全部收口在 core，
+ * 空态落「暂无指标」文案，全非法落失败原因文案。
+ */
+@Composable
+private fun StatReportPanel() {
+    var bridge by remember { mutableStateOf(StatreportBridge()) }
+    var view by remember { mutableStateOf(bridge.snapshot()) }
+
+    if (view.empty) {
+        InkEmptyState(message = view.reason ?: "暂无环比指标", compact = true)
+    } else {
+        view.deltas.forEach { delta ->
+            LedgerRow(
+                "${delta.metricId} · ${trendLabel(delta.trend)}",
+                "上期 ${delta.previous} / 本期 ${delta.current} / ${delta.percent}%",
+            )
+        }
+        view.reason?.let { LedgerRow("说明", it, accent = true) }
+    }
+    Spacer(Modifier.height(12.dp))
+    Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
+        InkButton("载入示例指标", modifier = Modifier.weight(1f)) {
+            bridge = StatreportBridge()
+            view = bridge.load(
+                listOf(
+                    ReportMetric("words", 100, 130),
+                    ReportMetric("minutes", 80, 60),
+                    ReportMetric("books", 5, 5),
+                    ReportMetric("words", 0, 9),
+                ),
+            )
+        }
+        InkButton("复位", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
+            bridge = StatreportBridge()
+            view = bridge.reset()
+        }
+    }
+}
+
+/** 页眉 / 页脚模板面板：两段装配取舍与截断位统计。 */
+@Composable
+private fun TemplatePanel() {
+    val header = remember {
+        PageHeaderBridge().apply {
+            assemble(bookName = "录", chapterName = "卷一", chapterIndex0 = 0,
+                screenWidthPx = 120, fontSizePx = 10)
+        }
+    }
+    val footer = remember {
+        PageFooterBridge().apply {
+            assemble(currentPage = 2, totalPages = 5, chapterProgressFloat = 0.4f,
+                remainMinutes = 6, screenWidthPx = 120, fontSizePx = 10)
+        }
+    }
+    StatBlock(title = "页眉", stage = header.stage().name, stats = header.stats().snapshot())
+    Spacer(Modifier.height(12.dp))
+    StatBlock(title = "页脚", stage = footer.stage().name, stats = footer.stats().snapshot())
+}
+
+/** 翻页守卫面板：可行性拦截与进度换算。 */
+@Composable
+private fun PageTurnPanel() {
+    val guard = remember {
+        TurnGuardBridge().apply {
+            progress(current = 3, total = 10, chapterOffset = 2, chapterTotal = 5)
+        }
+    }
+    StatBlock(title = "翻页进度", stage = guard.stage().name, stats = guard.stats().snapshot())
+}
+
+/** 选词菜单面板：选中文段与动作可用集。 */
+@Composable
+private fun SelectionPanel() {
+    val menu = remember {
+        SelectionMenuBridge().apply {
+            select(text = "读书", start = 1, end = 5, rectBottomPx = 20)
+        }
+    }
+    StatBlock(title = "选词菜单", stage = menu.stage().name, stats = menu.stats().snapshot())
+}
+
+/** 文本变换面板：繁简变换与未命中保留。 */
+@Composable
+private fun TransformPanel() {
+    val transform = remember {
+        TextTransformBridge().apply {
+            load("读书们")
+            applyConverterType(2)
+        }
+    }
+    StatBlock(title = "文本变换", stage = transform.stage().name, stats = transform.stats().snapshot())
+}
+
+/** 字号分级 + 行距分行面板。 */
+@Composable
+private fun TypographyPanel() {
+    val lineBridge = remember {
+        TypeLineBridge().apply {
+            evaluate(
+                fontSp = 16f, lineHeightMultiplier = 1.5f, viewportHeightPx = 480, density = 1f,
+            )
+        }
+    }
+    val scaleBridge = remember {
+        TypeScaleBridge().apply { evaluate(baseSp = 16f, scale = 1.0f, density = 1f) }
+    }
+    StatBlock(title = "行距分行", stage = lineBridge.hostState().name, stats = lineBridge.stats().snapshot())
+    Spacer(Modifier.height(12.dp))
+    StatBlock(title = "字号分级", stage = scaleBridge.hostState().name, stats = scaleBridge.stats().snapshot())
+}
+
+/** 单个统计块：状态枚举 + 累计计数键值表；空态 / 失败态落兜底文案。 */
+@Composable
+private fun StatBlock(title: String, stage: String, stats: Map<String, Int>) {
+    Column(Modifier.fillMaxSize()) {
+        BasicText(text = title, style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 15.sp))
+        Spacer(Modifier.height(6.dp))
+        when (stage) {
+            "Empty" -> InkEmptyState(message = "暂无${title}记录", compact = true)
+            "Failed" -> InkEmptyState(
+                message = "${title}状态不可用，已保留上次结果",
+                state = ComponentVisualState.OFFLINE,
+                compact = true,
+            )
+            else -> stats.forEach { (key, value) ->
+                Row {
+                    BasicText(
+                        text = key,
+                        style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 13.sp),
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    BasicText(
+                        text = value.toString(),
+                        style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 13.sp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** 台账面板内一行「标签 + 值」；[accent] 用于空态 / 失败原因。 */
+@Composable
+private fun LedgerRow(label: String, value: String, accent: Boolean = false) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+        BasicText(label, style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp))
+        BasicText(
+            value,
+            style = TextStyle(
+                color = if (accent) ComponentTokens.brandCopper else ComponentTokens.textPrimary,
+                fontSize = 15.sp,
+            ),
+        )
+    }
+}
+
+/** 趋势枚举人读标签；封闭四态全覆盖，未知名回落原文。 */
+private fun trendLabel(trend: Trend): String = when (trend) {
+    Trend.Up -> "上升"
+    Trend.Down -> "下降"
+    Trend.Flat -> "持平"
+    Trend.None -> "不可比"
+}
+
+/** 毫秒 → 人读时长（小时 / 分钟 / 秒）；0 落「0秒」。 */
+private fun formatLedgerMs(ms: Long): String {
+    if (ms <= 0L) return "0秒"
+    val totalSeconds = ms / 1000
+    val hours = totalSeconds / 3600
+    val minutes = (totalSeconds % 3600) / 60
+    val seconds = totalSeconds % 60
+    return buildString {
+        if (hours > 0) append("${hours}小时")
+        if (minutes > 0) append("${minutes}分钟")
+        if (seconds > 0 || isEmpty()) append("${seconds}秒")
+    }
+}
+
+/** 测试 / 演示可进退时钟：时刻由外部改写，Host 自身不读系统时钟。 */
+private class MutableClock(var now: Long) : ClockPort {
+    override fun nowMillis(): Long = now
+}

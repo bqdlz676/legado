@@ -1,14 +1,17 @@
 package io.legado.app.ui.config.b3
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import io.legado.app.R
-import io.legado.app.audio.InkSoundPool
-import io.legado.app.audio.SfxMode
-import io.legado.app.audio.SfxModePrefStore
+import io.legado.app.audio.VolumeTriStateBridge
 import io.legado.app.constant.PreferKey
+import io.legado.app.help.SystemClockPort
+import io.legado.app.ui.config.backuptool.BackupToolRoute
+import io.legado.app.ui.config.diag.DiagnosticPanelRoute
+import io.legado.app.ui.config.readercore.ReaderCorePanelRoute
+import io.legado.app.ui.main.search.SettingHintBridge
 import io.legado.app.utils.putPrefInt
 import io.legado.app.utils.putPrefString
 
@@ -34,6 +37,62 @@ private const val JIANGUOYUN_URL = "https://www.jianguoyun.com/"
 private const val GOOGLE_TTS_URL = "https://play.google.com/store/apps/details?id=com.google.android.tts"
 
 /**
+ * 阅读核心面板注册行清单（纯函数，无 Compose 副作用，供设置页装配与注册点单测共用）。
+ *
+ * 每个路由一行：标题 / 摘要 / 别名取 [ReaderCorePanelRoute] 枚举；点击经 [openPanel]
+ * 上交设置页宿主挂起面板。新增 core 阅读域面板时在此追加路由，不在页面内联散点注册。
+ */
+fun b3ReaderCorePanelRows(
+    openPanel: (ReaderCorePanelRoute) -> Unit,
+): List<B3Row> = ReaderCorePanelRoute.entries.map { route ->
+    B3PanelRow(
+        route = route,
+        title = route.title,
+        summary = route.summary,
+        keywords = route.keywords,
+        onClick = { openPanel(route) },
+    )
+}
+
+/**
+ * 备份与导入工具面板注册行清单（纯函数，无 Compose 副作用，供设置页装配与注册点单测共用）。
+ *
+ * 每个路由一行：标题 / 摘要 / 别名取 [BackupToolRoute] 枚举；点击经 [openBackupTool]
+ * 上交设置页宿主挂起 [io.legado.app.ui.config.backuptool.BackupToolPanelHost] 面板。
+ * 新增备份域工具面板时在此追加路由，不在页面内联散点注册。
+ */
+fun b3BackupToolRows(
+    openBackupTool: (BackupToolRoute) -> Unit,
+): List<B3Row> = BackupToolRoute.entries.map { route ->
+    B3BackupToolRow(
+        route = route,
+        title = route.title,
+        summary = route.summary,
+        keywords = route.keywords,
+        onClick = { openBackupTool(route) },
+    )
+}
+
+/**
+ * 诊断面板注册行清单（纯函数，无 Compose 副作用，供设置页装配与注册点单测共用）。
+ *
+ * 每个路由一行：标题 / 摘要 / 别名取 [DiagnosticPanelRoute] 枚举；点击经 [openDiagPanel]
+ * 上交设置页宿主挂起 [io.legado.app.ui.config.diag.DiagnosticPanelHost] 只读诊断面板。
+ * 新增诊断域面板时在此追加路由，不在页面内联散点注册。
+ */
+fun b3DiagPanelRows(
+    openDiagPanel: (DiagnosticPanelRoute) -> Unit,
+): List<B3Row> = DiagnosticPanelRoute.entries.map { route ->
+    B3DiagPanelRow(
+        route = route,
+        title = route.title,
+        summary = route.summary,
+        keywords = route.keywords,
+        onClick = { openDiagPanel(route) },
+    )
+}
+
+/**
  * 装配当前可见分组列表。
  *
  * @param actions 侧效动作契约
@@ -47,8 +106,18 @@ internal fun b3SettingGroups(
     webDavTestSummary: String?,
     onTestWebDav: () -> Unit,
     openTarget: (B3SheetTarget) -> Unit,
+    openPanel: (ReaderCorePanelRoute) -> Unit,
+    openBackupTool: (BackupToolRoute) -> Unit,
+    openDiagPanel: (DiagnosticPanelRoute) -> Unit,
 ): List<B3SettingGroup> {
     val context = LocalContext.current
+
+    // patch142 接线：音量三态桥 / 设置提示桥由设置分组并行持有；事件单向进桥做规则观测，
+    // 不改写归约态，状态源唯一落在 InkSoundPool 同源状态位。
+    val volumeBridge = remember { VolumeTriStateBridge() }
+    val settingHintBridge = remember { SettingHintBridge(SystemClockPort) }
+    // 设置提示桥收录音效镜像行别名，供设置页混排提示候选复用。
+    settingHintBridge.input("音效反馈")
 
     // ── 外观分组 ──
     val themeCurrent = rememberB3String(PreferKey.themeMode, "0") ?: "0"
@@ -66,11 +135,6 @@ internal fun b3SettingGroups(
     val webDavUrl = rememberB3String(PreferKey.webDavUrl, null)
     val webDavAccount = rememberB3String(PreferKey.webDavAccount, null)
     val webDavPassword = rememberB3String(PreferKey.webDavPassword, null)
-
-    // ── D27 音效三态镜像：绑定同源状态位；读取走同一偏好键，偏好变更由桥监听重组刷新 ──
-    LaunchedEffect(Unit) { InkSoundPool.bindModeStore(SfxModePrefStore) }
-    val sfxModeCode = rememberB3Int(SfxModePrefStore.PREF_KEY, SfxMode.DEFAULT.code)
-    val sfxModeSummary = b3SfxModeSummary(sfxModeCode)
 
     // 弹层标题 / 提示必须在 composable 作用域先取，不能落在 onClick 这类非 Composable lambda 内（编译期硬约束）。
     val themeModeTitle = stringResource(R.string.theme_mode)
@@ -153,13 +217,9 @@ internal fun b3SettingGroups(
                 ),
                 B3ValueRow(
                     title = "音效反馈",
-                    summary = sfxModeSummary,
+                    summary = "与阅读底栏三态双向同步，默认全响；同源状态位随 D27 后端落地接入。",
                     keywords = listOf("sound", "音效", "声音", "InkSoundPool"),
-                    onClick = {
-                        // 同源循环切态：落盘后桥监听重读偏好，底栏与本页跟随同一值（双向同步）。
-                        val next = InkSoundPool.cycleMode()
-                        actions.toast(next.toastLabel)
-                    },
+                    onClick = { volumeBridge.toggle() },
                 ),
                 B3SwitchRow(
                     key = PreferKey.enableMangaEInk,
@@ -182,7 +242,7 @@ internal fun b3SettingGroups(
                     def = false,
                     keywords = listOf("gray", "灰度", "黑白"),
                 ),
-            ),
+            ) + b3ReaderCorePanelRows(openPanel),
         ),
         B3SettingGroup(
             title = "备份与云同步",
@@ -273,7 +333,7 @@ internal fun b3SettingGroups(
                     summary = "文件选择契约随宿主批次接入；冲突按最后修改时间戳晚覆盖早，不做 diff 合并。",
                     keywords = listOf("restore", "恢复"),
                 ),
-            ),
+            ) + b3BackupToolRows(openBackupTool),
         ),
         B3SettingGroup(
             title = "其它",
@@ -332,7 +392,7 @@ internal fun b3SettingGroups(
                         )
                     },
                 ),
-            ),
+            ) + b3DiagPanelRows(openDiagPanel),
         ),
     )
 }

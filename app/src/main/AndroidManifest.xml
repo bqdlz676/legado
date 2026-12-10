@@ -172,6 +172,34 @@
             android:exported="false"
             android:label="舆图地球仪"
             android:theme="@style/AppTheme.Light" />
+        <!-- 星图天象与战役对照面板共享宿主（星等外观 / 战损推演 / 战功榜；按 inspect_target extra 选面板） -->
+        <activity
+            android:name="io.legado.app.ui.map.inspect.AstroInspectHostActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="星图天象对照"
+            android:theme="@style/AppTheme.Light" />
+        <!-- 天象 / 谶兆编年查阅器共享宿主（编年事件 / 谶兆异象；按 chronicle_target extra 选面板） -->
+        <activity
+            android:name="io.legado.app.ui.map.chronicle.ChronicleHostActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="天象编年查阅"
+            android:theme="@style/AppTheme.Light" />
+        <!-- 地图投影 / 巡游路径查看器共享宿主（投影换算 / 巡游路径；按 projroute_target extra 选面板） -->
+        <activity
+            android:name="io.legado.app.ui.map.projroute.ProjRouteHostActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="投影巡游查看"
+            android:theme="@style/AppTheme.Light" />
+        <!-- 装帧规格展览（core 皮肤装饰几何 Host 只读对照面板） -->
+        <activity
+            android:name="io.legado.app.ui.skin.spec.SpecBookHostActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="装帧规格"
+            android:theme="@style/AppTheme.Light" />
         <activity
             android:name=".ui.main.BattleActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"

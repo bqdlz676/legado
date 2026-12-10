@@ -10,7 +10,7 @@ import java.security.MessageDigest
 import java.util.zip.ZipFile
 
 /**
- * 外置资源包管理器（patch132，方案 A）。
+ * 外置资源包管理器（patch132，方案 A；patch144 首启健壮性加固）。
  *
  * 资源包 = 一个带清单的 zip：根目录 `pack-manifest.json`，条目按 `books/` `map/` `people/`
  * 三棵树组织。APK 不再内置这三棵树；用户在设置页选包侧载，校验通过后解包到
@@ -117,13 +117,30 @@ object ExternalAssetsPack {
 
     /** 当前资源包状态；纯读状态，不触发解压。 */
     fun state(context: Context): State {
-        val installed = LocalConfig.assetPackVersion
-        if (installed <= 0L) return State.NOT_INSTALLED
         val root = ExternalAssetResolver.externalRoot(context)
-        if (!root.isDirectory) return State.CORRUPTED
-        val entryCount = LocalConfig.assetPackEntryCount
-        if (entryCount <= 0L) return State.CORRUPTED
-        if (installed != EXPECTED_PACK_VERSION) return State.VERSION_MISMATCH
+        return deriveState(
+            installedVersion = LocalConfig.assetPackVersion,
+            entryCount = LocalConfig.assetPackEntryCount,
+            rootDirExists = root.isDirectory,
+        )
+    }
+
+    /**
+     * 状态派生纯函数（patch144）：把持久化标志 / 盘上存在性映射到 [State]，不含 Android 依赖，
+     * 宿主单测可直接喂入参覆盖全部分支。
+     *
+     * 口径与旧内联实现一致：无安装记录 → NOT_INSTALLED；有记录但目录缺失 / 条目数为 0 →
+     * CORRUPTED；版本号不配套 → VERSION_MISMATCH；其余 READY。
+     */
+    internal fun deriveState(
+        installedVersion: Long,
+        entryCount: Long,
+        rootDirExists: Boolean,
+        expectedVersion: Long = EXPECTED_PACK_VERSION,
+    ): State {
+        if (installedVersion <= 0L) return State.NOT_INSTALLED
+        if (!rootDirExists || entryCount <= 0L) return State.CORRUPTED
+        if (installedVersion != expectedVersion) return State.VERSION_MISMATCH
         return State.READY
     }
 

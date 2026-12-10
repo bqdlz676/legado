@@ -24,9 +24,9 @@
   CI discover：
     python3 data_scripts/emit-shard-lists.py --from-build --out-dir .
     python3 data_scripts/weighted-shard-pack.py --manifest manifest.json \
-        --shards 6 --profile data_scripts/test-time-profile.json --out-dir .
+        --shards 10 --profile data_scripts/test-time-profile.json --out-dir .
   无画像回放：
-    python3 data_scripts/weighted-shard-pack.py --manifest manifest.json --shards 6
+    python3 data_scripts/weighted-shard-pack.py --manifest manifest.json --shards 10
 退出码：0 成功；1 守恒/不重叠断言失败或全集为空；2 参数/IO 异常。
 """
 import argparse
@@ -75,7 +75,7 @@ def pack(classes, weights, n: int):
 def main(argv=None):
     ap = argparse.ArgumentParser(description='按耗时画像贪心装箱测试类到 N 片')
     ap.add_argument('--manifest', required=True, help='emit-shard-lists.py 产出的 manifest.json')
-    ap.add_argument('--shards', type=int, default=6, help='分片数（默认 6）')
+    ap.add_argument('--shards', type=int, default=10, help='分片数（默认 10，对齐 verify app 车道）')
     ap.add_argument('--profile', help='build-time-profile.py 产出的耗时画像 JSON（可缺省）')
     ap.add_argument('--out-dir', default='.', help='shard-N.txt 输出目录')
     args = ap.parse_args(argv)
@@ -119,8 +119,8 @@ def main(argv=None):
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    # 清理上一版残留的多余分片清单（emit 脚本默认 4 路，本装箱可能是 6 路），
-    # 避免旧 shard-5/6.txt 或旧编号片段被 download-artifact 一并带走。
+    # 清理上一版残留的多余分片清单（历史 4/6 路，本装箱为 10 路），
+    # 避免旧编号片段被 download-artifact 一并带走。
     for stale in out_dir.glob('shard-*.txt'):
         stale.unlink()
     for idx, shard in enumerate(bins, start=1):

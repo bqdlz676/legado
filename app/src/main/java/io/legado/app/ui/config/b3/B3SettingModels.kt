@@ -1,8 +1,10 @@
 package io.legado.app.ui.config.b3
 
-import io.legado.app.audio.SfxMode
 import io.legado.app.constant.PreferKey
+import io.legado.app.ui.config.backuptool.BackupToolRoute
 import io.legado.app.ui.config.configPreferenceMatches
+import io.legado.app.ui.config.diag.DiagnosticPanelRoute
+import io.legado.app.ui.config.readercore.ReaderCorePanelRoute
 
 /**
  * B3 设置页 · 行模型（纯 JVM，零 Android / Compose 依赖，便于单测断言结构）。
@@ -46,6 +48,48 @@ data class B3ValueRow(
     val onClick: () -> Unit,
 ) : B3Row
 
+/**
+ * 阅读核心面板导航行：点击打开 [ReaderCorePanelRoute] 对应的 core Host 面板。
+ *
+ * @param route 面板路由（稳定 id / 标题 / 摘要 / 别名由枚举持有）；注册点断言与面板分发共用。
+ * @param onClick 打开面板回调；由设置页宿主挂起 [io.legado.app.ui.config.readercore.ReaderCorePanelHost]。
+ */
+data class B3PanelRow(
+    val route: ReaderCorePanelRoute,
+    val title: String,
+    val summary: String? = null,
+    val keywords: List<String> = emptyList(),
+    val onClick: () -> Unit,
+) : B3Row
+
+/**
+ * 备份与导入工具面板导航行：点击打开 [BackupToolRoute] 对应的 core Host 面板。
+ *
+ * @param route 面板路由（稳定 id / 标题 / 摘要 / 别名由枚举持有）；注册点断言与面板分发共用。
+ * @param onClick 打开面板回调；由设置页宿主挂起 [io.legado.app.ui.config.backuptool.BackupToolPanelHost]。
+ */
+data class B3BackupToolRow(
+    val route: BackupToolRoute,
+    val title: String,
+    val summary: String? = null,
+    val keywords: List<String> = emptyList(),
+    val onClick: () -> Unit,
+) : B3Row
+
+/**
+ * 诊断面板导航行：点击打开 [DiagnosticPanelRoute] 对应的 core Host 只读诊断面板。
+ *
+ * @param route 面板路由（稳定 id / 标题 / 摘要 / 别名由枚举持有）；注册点断言与面板分发共用。
+ * @param onClick 打开面板回调；由设置页宿主挂起 [io.legado.app.ui.config.diag.DiagnosticPanelHost]。
+ */
+data class B3DiagPanelRow(
+    val route: DiagnosticPanelRoute,
+    val title: String,
+    val summary: String? = null,
+    val keywords: List<String> = emptyList(),
+    val onClick: () -> Unit,
+) : B3Row
+
 /** 只读说明行：不可点，用于同步内容 / 冲突口径 / 预留行位等静态说明。 */
 data class B3InfoRow(
     val title: String,
@@ -66,6 +110,9 @@ data class B3SettingGroup(
 fun B3Row.matchesB3Query(query: String): Boolean = when (this) {
     is B3SwitchRow -> configPreferenceMatches(query, title, summary, keywords)
     is B3ValueRow -> configPreferenceMatches(query, title, summary, keywords)
+    is B3PanelRow -> configPreferenceMatches(query, title, summary, keywords)
+    is B3BackupToolRow -> configPreferenceMatches(query, title, summary, keywords)
+    is B3DiagPanelRow -> configPreferenceMatches(query, title, summary, keywords)
     is B3InfoRow -> configPreferenceMatches(query, title, summary, keywords)
 }
 
@@ -125,13 +172,14 @@ fun fallbackB3String(raw: Any?, def: String?): String? =
 const val B3_PRESS_MOTION: String = "PRESS"
 
 // ────────────────────────────────────────────────────────────────────────────
-// R6/R7/R8 音效镜像行：与阅读底栏三态同源（D27 状态位），双向同步，状态源唯一。
+// R6/R7/R8 音效镜像行：D27 后端落地前只留只读说明位，页面不持有第二份开关布尔。
 // ────────────────────────────────────────────────────────────────────────────
 
 /**
- * 音效反馈行口径描述。[readOnly] = false：本行装配为可点三态行，点击循环切
- * 🔊/🔈/🔇；读取 / 写入都走 D27 同源状态位，本页不预埋第二份本地布尔
- * （R7：设置→阅读→底栏三态双向同步，状态源唯一）。
+ * 音效反馈行口径描述。[readOnly] = 本行是否只能装配为只读说明行；D27 `InkSoundPool`
+ * 三态同源状态位（modeStore / currentMode / cycleMode）落地后，本行升级为可点三态行，
+ * 点击经音量三态桥循环切态，状态源仍唯一落在 `InkSoundPool`，页面不自存第二份布尔
+ * （R7：设置→阅读→底栏三态双向同步）。
  */
 data class B3SoundMirrorRow(val readOnly: Boolean, val keywords: List<String>)
 
@@ -140,13 +188,6 @@ val b3SoundMirrorRow: B3SoundMirrorRow = B3SoundMirrorRow(
     readOnly = false,
     keywords = listOf("sound", "音效", "声音", "InkSoundPool"),
 )
-
-/**
- * D27 三态码 → 设置行摘要文案（纯函数，供设置镜像行与 D29 设置行卡同源读取）。
- * 未知 / 越界码回落默认全响（[SfxMode.fromCode] 同一回落口径），不在页面各自解析。
- */
-fun b3SfxModeSummary(code: Int): String =
-    SfxMode.fromCode(code).toastLabel
 
 // ────────────────────────────────────────────────────────────────────────────
 // R9 WebDAV 测试连接结果文案（纯映射，动作侧只回 Boolean，文案收口在本函数）。

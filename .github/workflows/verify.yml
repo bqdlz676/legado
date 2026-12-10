@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       baseline_full_test:
-        description: 'baseline 模式：单 job 跑全量单测对照（默认 false 走 app 6 分片 / core 8 分片并行）'
+        description: 'baseline 模式：单 job 跑全量单测对照（默认 false 走 app 10 分片 / core 12 分片并行）'
         type: boolean
         default: false
 
@@ -44,6 +44,8 @@ concurrency:
 #   修复命名后全量总条数=4571，均 0 失败 0 跳过）。数字只写在该 JSON，本文件注释不抄数字。
 # - 汇总 job 硬断言：各分片 JUnit XML 的 tests= 求和不得低于 app-test-baseline.json 中的基线；少于即 FAIL 并打印差值
 #   （防分片漏测的唯一保险）。基线文件缺失/损坏/非正整数同样 FAIL（fail-closed）。
+# - 汇总另做双向类级核对：报告类必须来自 discover 清单（正向），清单内每个类也必须出现在报告中
+#   （反向，口径对齐 core-test-aggregate）；缺类即 FAIL 并打印缺失类清单，防止 --tests 过滤不命中整类静默漏跑。
 # - 全程不使用 continue-on-error、不用 if: always() 掩盖失败；测试类不静默删减——
 #   Q-246 起 Rhino 阻塞求值类从 app 分片排除，平移到独立 rhino-eval-tests job 执行，断言总数不变；
 #   任一 shard / rhino job 失败都会阻断汇总。
@@ -144,11 +146,10 @@ jobs:
               lane = 'docs-only'
 
           out_path = os.environ['GITHUB_OUTPUT']
-          # 2026-12-09：main 快进 2779 个提交后，本轮 diff 路径数上万（含全量 books），
-          # 把整份 changed_files 写进 GITHUB_OUTPUT 直接触发 job outputs 上限：
-          # "Fail to evaluate job outputs / Maximum object size exceeded"，
-          # 下游 lane job 全 skipped、整轮判红（run 48297866411）。判车道只依赖
-          # code_changed/lane，changed_files 无消费方（grep 全仓仅此处声明），故按样本截断。
+          # 2026-12-09：main 快进后本轮 diff 路径数上万（含全量 books），把整份 changed_files
+          # 写进 GITHUB_OUTPUT 会触发 job outputs 上限（Maximum object size exceeded，run 48297866411），
+          # 下游 lane job 全 skipped、整轮判红。判车道只依赖 code_changed/lane，changed_files 无消费方，
+          # 故按 200 条样本截断（口径来自 main d6aba54a8，合入时对齐）。
           SAMPLE = 200
           with open(out_path, 'a') as fh:
               fh.write('code_changed=%s\n' % ('true' if code_changed else 'false'))
@@ -245,11 +246,11 @@ jobs:
           python3 data_scripts/check-gpu-contention.py
           python3 data_scripts/check-gpu-contention.py --selftest
 
-  # ---------- 分片 0：源码扫描枚举测试类并切成 6 份确定性清单（2026-12-09 patch133）----------
+  # ---------- 分片 0：源码扫描枚举测试类并切成 10 份确定性清单（2026-12-09 patch133）----------
   # 旧 discover 先跑一次 :app:compileAppDebugUnitTestKotlin/Javac（配置 → KSP → 编 main debug
   # → 编单测，实测 9:51–14:24），再从编译产物 *.class 回扫源码净化。新口径直接源码扫描枚举，
   # 不编译、不装 JDK/SDK、不拉 Gradle 缓存；净化/分类口径与旧 emit-shard-lists.py 逐类一致，
-  # 测试集合、分片数（6）、守恒/不重叠/非空断言一字未改。
+  # 测试集合、分片数（10）、守恒/不重叠/非空断言一字未改。
   discover:
     name: Discover test classes (shard lists)
     needs: classify-paths
@@ -274,12 +275,12 @@ jobs:
       # 枚举源码测试类（不编译）→ 净化口径对齐旧 emit-shard-lists.py，产出 manifest.json；
       # 再接既有 weighted-shard-pack.py 按历史耗时画像 LPT 装箱成 6 片。画像缺失/类未覆盖时
       # 权重记 0，自动退化为 round-robin 兜底。并集守恒、两两不重叠、非空片三道断言在装箱脚本内兜底。
-      - name: Enumerate source test classes and split into 6 shards
+      - name: Enumerate source test classes and split into 10 shards
         run: |
           set -euo pipefail
           python3 data_scripts/discover-source-scan.py --root . --out-dir .
           python3 data_scripts/weighted-shard-pack.py \
-            --manifest manifest.json --shards 6 \
+            --manifest manifest.json --shards 10 \
             --profile data_scripts/test-time-profile.json --out-dir .
 
       - name: Upload test class lists
@@ -291,9 +292,9 @@ jobs:
             manifest.json
           if-no-files-found: error
 
-  # ---------- 6 个分片并行跑单测；fail-fast=false 保证任一失败时其余分片仍跑完留证 ----------
+  # ---------- 10 个分片并行跑单测；fail-fast=false 保证任一失败时其余分片仍跑完留证 ----------
   test-shard:
-    name: Unit tests shard ${{ matrix.shard }}/6
+    name: Unit tests shard ${{ matrix.shard }}/10
     # 车道闸：仅码变车道拉起；docs-only / scripts-only 连 checkout/JDK/Gradle 都不进（needs 不挂本 job）。
     if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
     needs: [classify-paths, discover]
@@ -303,7 +304,7 @@ jobs:
       # 根 gradle.properties 不再一刀切 false。停滞判定看 compileAppDebugKotlin
       # / ksp 任务 CPU 增量（近 0 且无输出=停滞；CPU 在涨=真慢），回滚即改回 false。
       ORG_GRADLE_PROJECT_kotlin.incremental: "true"
-    # 超时 15 分钟：6 分片后单片负载约为原 4 片的 2/3；15 分钟只让"静默挂死"白等有限时长且拿不到证据；
+    # 超时 15 分钟：10 分片后单片负载进一步摊薄（约为 6 片负载的 6/10）；15 分钟只让"静默挂死"白等有限时长且拿不到证据；
     # 收到 15 分钟后 job 取消 → 可直接下载 job 日志，用 testLogging 的 STARTED 行定位最后用例（Q-261 起有此日志）。
     # 2026-12-09: app 分片在构建缓存未命中时要现场编 :core 与 :app（实测 core:compileDebugKotlin 3:13,
     # app ksp/compile 各数分钟）, 15 分钟闸口会在 compileAppDebugKotlin 中途把 job 判 cancelled
@@ -312,14 +313,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
 
-      # 不用 actions/setup-java：4 个分片并发下载同一份 temurin 包时，Adoptium 下载接口会限流，
+      # 不用 actions/setup-java：多分片并发下载同一份 temurin 包时，Adoptium 下载接口会限流，
       # 实测 verify #1/#2 都是"discover（先跑、单路下载）绿、4 个分片全部红在 Set up JDK 这一步"。
       # runner 镜像本身预装 Temurin 21（JAVA_HOME_21_X64），本地可取、零网络；
       # 仅镜像缺 21 时才回落下拉，三次重试仍失败才红——红灯因此只会来自真实缺 JDK，而不是并发限流。
@@ -354,14 +355,14 @@ jobs:
         run: |
           set -e
           # 快路径：镜像已带 platform 36 + build-tools 36.0.0 就直接跳过（每 job 省 30~60s，
-          # 6 个 job 合计一轮省 3~6 分钟）。组件缺失才走原 retry 安装，安装语义一字未改。
+          # 分片 job 合计一轮省 3~6 分钟）。组件缺失才走原 retry 安装，安装语义一字未改。
           if [ -d "${ANDROID_HOME}/platforms/android-36" ] && [ -d "${ANDROID_HOME}/build-tools/36.0.0" ]; then
             echo "SDK 组件已预装，跳过 sdkmanager"; exit 0
           fi
           SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
           [ -x "$SDKMANAGER" ] || SDKMANAGER="$(command -v sdkmanager)"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
-          # Google 对同一 IP 的并发 sdkmanager 有 429 限流：4 个分片同时装同一套组件时
+          # Google 对同一 IP 的并发 sdkmanager 有 429 限流：多分片同时装同一套组件时
           # 偶发只成功 1 个、其余失败，会被误读成代码回归。故重试 3 次（间隔 20s），
           # 三次全失败才让 job 红，红灯含义仍是"组件装不上"而不是"测试没通过"。
           for i in 1 2 3; do
@@ -432,7 +433,7 @@ jobs:
           fi
           ARGS=()
           for c in "${CLASSES[@]}"; do ARGS+=(--tests "$c"); done
-          echo "shard ${{ matrix.shard }}/6: ${#CLASSES[@]} classes"
+          echo "shard ${{ matrix.shard }}/10: ${#CLASSES[@]} classes"
           # 不用 set -e：tee 之后要按 PIPESTATUS[0] 取 gradle 的真实退出码，
           # 否则失败信息会被管道吞掉、红因只剩一个空退出码。
           ./gradlew :app:testAppDebugUnitTest -PexcludeRhino -PexcludeSlowBench --no-daemon --build-cache --stacktrace "${ARGS[@]}" 2>&1 | tee "gradle-shard-${{ matrix.shard }}.log"
@@ -443,7 +444,7 @@ jobs:
         run: |
           LOG="gradle-shard-${{ matrix.shard }}.log"
           {
-            echo "### 分片 ${{ matrix.shard }}/6 失败诊断"
+            echo "### 分片 ${{ matrix.shard }}/10 失败诊断"
             echo "- 清单行数: $(wc -l < "class-lists/shard-${{ matrix.shard }}.txt" 2>/dev/null || echo NA)"
             echo "- 测试 XML 数: $(ls app/build/test-results/testAppDebugUnitTest/*.xml 2>/dev/null | wc -l)"
             echo "- 清单头 3 类: $(head -3 "class-lists/shard-${{ matrix.shard }}.txt" 2>/dev/null | tr '\n' ' ')"
@@ -458,9 +459,9 @@ jobs:
           # Gradle 的失败行形如 "com.x.MyTest > 方法名 FAILED"，统一按行尾 FAILED 抓取。
           FAILED_CASES="$(grep -E 'FAILED$' "$LOG" 2>/dev/null | sed 's/^ *//' | head -12 | tr '\n' ';')"
           if [ -n "$FAILED_CASES" ]; then
-            echo "::error::shard ${{ matrix.shard }}/6 失败用例: ${FAILED_CASES:0:900}"
+            echo "::error::shard ${{ matrix.shard }}/10 失败用例: ${FAILED_CASES:0:900}"
           else
-            echo "::error::shard ${{ matrix.shard }}/6 无匹配失败用例行,尾部: $(tail -6 "$LOG" 2>/dev/null | tr '\n' ';' | cut -c1-700)"
+            echo "::error::shard ${{ matrix.shard }}/10 无匹配失败用例行,尾部: $(tail -6 "$LOG" 2>/dev/null | tr '\n' ';' | cut -c1-700)"
           fi
 
       # 绿跑 XML：供 test-aggregate 下载求和（pattern: test-results-shard-*），
@@ -845,7 +846,7 @@ jobs:
 
       # 与分片相同的预装 JDK21 取值路径，避免并发下载 Adoptium 限流。
       # 优先用镜像预装的 Temurin 21（零网络）；镜像没预装时才用 actions/setup-java 单路下载。
-      # 为什么这里允许联网回退、而分片不行：本 job 是单串行，不存在 4 个分片并发拉同一份
+      # 为什么这里允许联网回退、而分片不行：本 job 是单串行，不存在多分片并发拉同一份
       # Adoptium 包被限流的问题（那是 `.github/workflows/verify.yml:214-218` 记录的真实故障）。
       # 把分片的「不许回退」抄过来会让镜像一换就硬红，属过度复制约束。
       - name: Detect preinstalled JDK 21 (fallback to setup-java when absent)
@@ -1096,13 +1097,13 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-  # ---------- core 模块纯 JVM 单测：8 分片并行（2026-12-08 二次提速）----------
+  # ---------- core 模块纯 JVM 单测：12 分片并行（2026-12-09 patch157 扩容）----------
   # 背景（run 47921549980 / 47897283530 实证）：原 core-unit-tests 单 job 一把全量跑
   # `:core:testDebugUnitTest`，不带 --tests 过滤；Gradle Test worker 默认 maxParallelForks=1，
   # 全部 core 测试类在单 fork 内串行。用例量随轮次上涨后两轮连续撞 job 20 分钟超时被 cancel
   # （run 47921549980 core job 时长 20m18s，超时步骤为 Run core module unit tests）。
-  # 改造口径对齐 app 侧 test-shard：discover 枚举源码测试类 → 确定性 round-robin 切 8 份清单，
-  # 8 个 core 分片并行；并集 == discover 全集（清单由脚本枚举生成，不删类、不缩覆盖）；
+  # 改造口径对齐 app 侧 test-shard：discover 枚举源码测试类 → 确定性 round-robin 切 12 份清单，
+  # 12 个 core 分片并行；并集 == discover 全集（清单由脚本枚举生成，不删类、不缩覆盖）；
   # 任一分片失败/取消都阻断下游汇总；XML 随绿跑与失败/取消两路兜底上传，便于取证 expected/actual。
   # 边界：不动业务代码与测试源码；不改 build 脚本（core/build.gradle 无 fork/并行配置，维持 Gradle 默认）。
   core-discover:
@@ -1187,17 +1188,17 @@ jobs:
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
 
-      # 枚举 core/src/test 下含 @Test 的测试类，按全限定名排序后交错轮转（idx % N）落 8 片；
+      # 枚举 core/src/test 下含 @Test 的测试类，按全限定名排序后交错轮转（idx % N）落 12 片；
       # FQCN 取自源码 `package` 声明 + 顶层类声明名（不是文件路径/文件名），与编译产物
       # 真实全限定名对齐；不编译测试源码（清单只用于 --tests 过滤）。
       # 净化口径对齐 app 侧 emit-shard-lists.py：object/interface/data/sealed/enum/abstract
       # 等 JUnit4 无法实例化的顶层声明不进清单；并集守恒、两两不重叠由脚本内断言兜底。
-      - name: Enumerate core test classes and split into 8 shards
+      - name: Enumerate core test classes and split into 12 shards
         run: |
           python3 - <<'PY'
           import json, os, re
           root = 'core/src/test/java'
-          N = 8
+          N = 12
           TEST_ANNOT = re.compile(r'@(?:org\.junit\.)?Test\b')
           DECL = re.compile(
               r'^((?:public |internal |private |protected |abstract |open |final |sealed |data |enum |value )*)'
@@ -1241,7 +1242,7 @@ jobs:
           # 分片口径：排序后按下标交错轮转（round-robin, idx % N）。
           # 这一步不是为提速：历史取证显示同批同构的测试类若聚在同一片，整组同跑会触发
           # test worker JVM 消失、Gradle 干等管道 EOF 的基础设施层挂死（逐类单跑均秒级通过）。
-          # 交错轮转把这类聚簇强制打散到 8 片，单片并发压力随之摊薄；并集/不重叠断言照旧兜底。
+          # 交错轮转把这类聚簇强制打散到 12 片，单片并发压力随之摊薄；并集/不重叠断言照旧兜底。
           shards = [[] for _ in range(N)]
           for _idx, _cls in enumerate(classes):
               shards[_idx % N].append(_cls)
@@ -1273,9 +1274,9 @@ jobs:
             core-manifest.json
           if-no-files-found: error
 
-  # ---------- core 8 分片并行跑单测；fail-fast=false 保证任一失败时其余分片仍跑完留证 ----------
+  # ---------- core 12 分片并行跑单测；fail-fast=false 保证任一失败时其余分片仍跑完留证 ----------
   core-test-shard:
-    name: Core unit tests shard ${{ matrix.shard }}/8
+    name: Core unit tests shard ${{ matrix.shard }}/12
     if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
     needs: [classify-paths, core-discover]
     runs-on: ubuntu-latest
@@ -1290,7 +1291,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -1384,7 +1385,7 @@ jobs:
           fi
           ARGS=()
           for c in "${CLASSES[@]}"; do ARGS+=(--tests "$c"); done
-          echo "core shard ${{ matrix.shard }}/8: ${#CLASSES[@]} classes"
+          echo "core shard ${{ matrix.shard }}/12: ${#CLASSES[@]} classes"
           # 并发/内存约束：单片最多 2 个 test worker 并行，Kotlin 守护进程堆上限 2g；
           # 降低 worker JVM 被 OOM 或 runner 探针杀掉后 Gradle 干等管道 EOF 的概率。
           # 除 --no-daemon 外不引入任何实验性开关；既有 --tests 包含式过滤口径不变。
@@ -1398,7 +1399,7 @@ jobs:
         run: |
           LOG="gradle-core-shard-${{ matrix.shard }}.log"
           {
-            echo "### core 分片 ${{ matrix.shard }}/8 失败诊断"
+            echo "### core 分片 ${{ matrix.shard }}/12 失败诊断"
             echo "- 清单行数: $(wc -l < "core-class-lists/core-shard-${{ matrix.shard }}.txt" 2>/dev/null || echo NA)"
             echo "- 测试 XML 数: $(ls core/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)"
             echo "- 清单头 3 类: $(head -3 "core-class-lists/core-shard-${{ matrix.shard }}.txt" 2>/dev/null | tr '\n' ' ')"
@@ -1410,9 +1411,9 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           FAILED_CASES="$(grep -E 'FAILED$' "$LOG" 2>/dev/null | sed 's/^ *//' | head -12 | tr '\n' ';')"
           if [ -n "$FAILED_CASES" ]; then
-            echo "::error::core shard ${{ matrix.shard }}/8 失败用例: ${FAILED_CASES:0:900}"
+            echo "::error::core shard ${{ matrix.shard }}/12 失败用例: ${FAILED_CASES:0:900}"
           else
-            echo "::error::core shard ${{ matrix.shard }}/8 无匹配失败用例行,尾部: $(tail -6 "$LOG" 2>/dev/null | tr '\n' ';' | cut -c1-700)"
+            echo "::error::core shard ${{ matrix.shard }}/12 无匹配失败用例行,尾部: $(tail -6 "$LOG" 2>/dev/null | tr '\n' ';' | cut -c1-700)"
           fi
 
       # 结论分档：cancelled() 通常是 16 分钟超时熔断（TIMEOUT），failure() 是测试断言/编译失败。
@@ -1430,17 +1431,17 @@ jobs:
               STAGE="TIMEOUT"
               NOTE="16 分钟超时熔断；无测试失败特征，按 worker 管道挂死取证（对照 -log-failed / -dump 产物）"
           fi
-          echo "core shard ${{ matrix.shard }}/8 outcome=$STAGE"
+          echo "core shard ${{ matrix.shard }}/12 outcome=$STAGE"
           if [ -n "$SUMMARY" ]; then
               {
-                  echo "### core 分片 ${{ matrix.shard }}/8 结论：${STAGE}"
+                  echo "### core 分片 ${{ matrix.shard }}/12 结论：${STAGE}"
                   echo "- ${NOTE}"
               } >> "$SUMMARY"
           fi
           if [ "$STAGE" = "TIMEOUT" ]; then
-              echo "::error title=Core shard TIMEOUT::core 分片 ${{ matrix.shard }}/8 TIMEOUT（16 分钟熔断，非测试断言失败）"
+              echo "::error title=Core shard TIMEOUT::core 分片 ${{ matrix.shard }}/12 TIMEOUT（16 分钟熔断，非测试断言失败）"
           else
-              echo "::error title=Core shard FAILURE::core 分片 ${{ matrix.shard }}/8 FAILURE（测试失败）"
+              echo "::error title=Core shard FAILURE::core 分片 ${{ matrix.shard }}/12 FAILURE（测试失败）"
           fi
 
       # 绿跑 XML 供 core-test-aggregate 下载求和；默认 success() 条件，失败分片 XML 由兜底步骤上传。
@@ -1483,7 +1484,7 @@ jobs:
             core/hs_err_*.log
           if-no-files-found: warn
 
-  # ---------- core 汇总：下载 8 分片 XML，求和 tests= 并硬断言 core 基线、零失败零跳过 ----------
+  # ---------- core 汇总：下载 12 分片 XML，求和 tests= 并硬断言 core 基线、零失败零跳过 ----------
   core-test-aggregate:
     name: Core aggregate & assert test totals
     if: ${{ (github.event_name != 'workflow_dispatch' || inputs.baseline_full_test != true) && needs.classify-paths.outputs.code_changed == 'true' }}
@@ -1585,7 +1586,7 @@ jobs:
           summary = os.environ.get('GITHUB_STEP_SUMMARY')
           if summary:
               present = {int(k) for k in per_shard if k.isdigit()}
-              missing = [s for s in range(1, 9) if s not in present]
+              missing = [s for s in range(1, 13) if s not in present]
               with open(summary, 'a') as fh:
                   fh.write(f'- core 测试总条数：{total}（基线 {BASELINE}）；failures={failures} errors={errors} skipped={skipped}\n')
                   fh.write(f'- core 各分片条数：{dict(sorted(per_shard.items()))}\n')
@@ -1696,13 +1697,24 @@ jobs:
           manifest_path = 'class-lists/manifest.json'
           if os.path.exists(manifest_path):
               manifest = set(json.load(open(manifest_path))['classes'])
+              reported = set(owner)
               unknown = []
-              for cn in owner:
+              for cn in reported:
                 norm = cn.replace('$', '.')
                 if not any(norm == m or norm.startswith(m + '.') or cn.startswith(m + '$') for m in manifest):
                   unknown.append(cn)
               if unknown:
                   sys.exit(f'::error::报告中的类不在分片清单内: {sorted(unknown)[:10]}')
+              # 反向完整性核对：清单内每个类都必须出现在报告中（含内嵌类按外层归属），
+              # 防止 --tests 过滤不命中导致整类静默漏跑而总数仍压线过闸。口径对齐 core-test-aggregate。
+              missing = []
+              for m in manifest:
+                hit = any(r == m or r.startswith(m + '.') or r.startswith(m + '$')
+                          or m == r.replace('$', '.') for r in reported)
+                if not hit:
+                    missing.append(m)
+              if missing:
+                  sys.exit(f'::error::app 清单内 {len(missing)} 个类未出现在报告中（疑似漏跑）: {sorted(missing)[:10]}')
           if failures + errors > 0:
               sys.exit(f'::error::单测失败 failures={failures} errors={errors}，请查看对应分片日志')
           if skipped > 0:
@@ -1774,7 +1786,7 @@ jobs:
         with:
           fetch-depth: 1
 
-      # 不用 actions/setup-java：4 个分片并发下载同一份 temurin 包时，Adoptium 下载接口会限流，
+      # 不用 actions/setup-java：多分片并发下载同一份 temurin 包时，Adoptium 下载接口会限流，
       # 实测 verify #1/#2 都是"discover（先跑、单路下载）绿、4 个分片全部红在 Set up JDK 这一步"。
       # runner 镜像本身预装 Temurin 21（JAVA_HOME_21_X64），本地可取、零网络；
       # 仅镜像缺 21 时才回落下拉，三次重试仍失败才红——红灯因此只会来自真实缺 JDK，而不是并发限流。
@@ -1809,14 +1821,14 @@ jobs:
         run: |
           set -e
           # 快路径：镜像已带 platform 36 + build-tools 36.0.0 就直接跳过（每 job 省 30~60s，
-          # 6 个 job 合计一轮省 3~6 分钟）。组件缺失才走原 retry 安装，安装语义一字未改。
+          # 分片 job 合计一轮省 3~6 分钟）。组件缺失才走原 retry 安装，安装语义一字未改。
           if [ -d "${ANDROID_HOME}/platforms/android-36" ] && [ -d "${ANDROID_HOME}/build-tools/36.0.0" ]; then
             echo "SDK 组件已预装，跳过 sdkmanager"; exit 0
           fi
           SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
           [ -x "$SDKMANAGER" ] || SDKMANAGER="$(command -v sdkmanager)"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
-          # Google 对同一 IP 的并发 sdkmanager 有 429 限流：4 个分片同时装同一套组件时
+          # Google 对同一 IP 的并发 sdkmanager 有 429 限流：多分片同时装同一套组件时
           # 偶发只成功 1 个、其余失败，会被误读成代码回归。故重试 3 次（间隔 20s），
           # 三次全失败才让 job 红，红灯含义仍是"组件装不上"而不是"测试没通过"。
           for i in 1 2 3; do

@@ -8,7 +8,7 @@
 emit-shard-lists.py --from-build 扫描 `app/build` 下编译产物 *.class 做净化。
 本脚本把入口换成源码扫描：直接读 `app/src/test/java` 下 .kt/.java，按与既有
 emit-shard-lists.py 完全一致的净化口径枚举"真正会被 JUnit 执行的普通 class"，
-产出同 schema 的 manifest.json，再接既有 weighted-shard-pack.py 装箱 6 片。
+产出同 schema 的 manifest.json，再接既有 weighted-shard-pack.py 装箱 10 片。
 不编译、不跑 Gradle；测试集合、分片数、断言一字不改。
 
 净化口径（逐条对齐 emit-shard-lists.py classify，双向夹具见 --selftest）：
@@ -31,7 +31,7 @@ emit-shard-lists.py 完全一致的净化口径枚举"真正会被 JUnit 执行�
   CI discover：
     python3 data_scripts/discover-source-scan.py --root . --out-dir .
     python3 data_scripts/weighted-shard-pack.py \
-        --manifest manifest.json --shards 6 \
+        --manifest manifest.json --shards 10 \
         --profile data_scripts/test-time-profile.json --out-dir .
   自测：python3 data_scripts/discover-source-scan.py --selftest
 退出码：0 成功；1 净化后空集（拒绝空分片）；2 参数/IO 异常。
