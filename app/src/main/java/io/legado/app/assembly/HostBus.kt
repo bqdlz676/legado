@@ -75,29 +75,41 @@ object HostBus {
         }
 
         val hostClass = instantiation.hostInstance.javaClass
-        val method = pickEntryMethod(hostClass)
-            ?: return Executed(pkg, false, null, "host-method", "没有可调用的公开业务方法", elapsed(), null)
-
-        val args = try {
-            method.parameterTypes.map { synth(it, seeds, 0) }.toTypedArray()
-        } catch (t: Throwable) {
-            return Executed(pkg, false, method.name, "host-args", describe(t), elapsed(), null)
+        val candidates = pickEntryMethods(hostClass)
+        if (candidates.isEmpty()) {
+            return Executed(pkg, false, null, "host-method", "没有可调用的公开业务方法", elapsed(), null)
         }
 
-        val result = try {
-            method.isAccessible = true
-            method.invoke(instantiation.hostInstance, *args)
-        } catch (t: Throwable) {
-            // InvocationTargetException 的外层信息没用，取 cause 才能看到 host 自己抛了什么。
-            val cause = (t as? java.lang.reflect.InvocationTargetException)?.targetException ?: t
-            return Executed(pkg, false, method.name, "host-invoke", describe(cause), elapsed(), null)
+        // 逐个候选方法试：第一个方法可能要吃接口或自定义类型，造不出参就换下一个。
+        // 为什么值得多试：单包只试一个方法时，成功率被最挑剔的那个方法拖低，
+        // 多试三个能把「真的跑起来」的比例抬上去，代价是每条最多三次反射调用。
+        var lastFailure: Executed? = null
+        for (method in candidates) {
+            val args = try {
+                method.parameterTypes.map { synth(it, seeds, 0) }.toTypedArray()
+            } catch (t: Throwable) {
+                lastFailure = Executed(pkg, false, method.name, "host-args", describe(t), elapsed(), null)
+                continue
+            }
+
+            val result = try {
+                method.isAccessible = true
+                method.invoke(instantiation.hostInstance, *args)
+            } catch (t: Throwable) {
+                // InvocationTargetException 的外层信息没用，取 cause 才能看到 host 自己抛了什么。
+                val cause = (t as? java.lang.reflect.InvocationTargetException)?.targetException ?: t
+                lastFailure = Executed(pkg, false, method.name, "host-invoke", describe(cause), elapsed(), null)
+                continue
+            }
+
+            // Stats 真正吃一口结果：很多 Stats 只有 record(result) 一个入口，
+            // 不喂就等于 Stats 类永远空转。失败只是警告，不影响本条执行结论。
+            feedStats(instantiation.statsInstance, result)
+            return Executed(pkg, true, method.name, null, null, elapsed(), summarize(result))
         }
 
-        // Stats 真正吃一口结果：很多 Stats 只有 record(result) 一个入口，
-        // 不喂就等于 Stats 类永远空转。失败只是警告，不影响本条执行结论。
-        feedStats(instantiation.statsInstance, result)
-
-        return Executed(pkg, true, method.name, null, null, elapsed(), summarize(result))
+        return lastFailure
+            ?: Executed(pkg, false, null, "host-method", "候选方法全部不可调用", elapsed(), null)
     }
 
     /**
@@ -136,21 +148,21 @@ object HostBus {
     }
 
     /**
-     * 选入口方法：公开、非合成、非 Object 自带、参数 1..3、返回值非 Unit。
+     * 选候选入口方法：公开、非合成、非 Object 自带、参数 1..3、返回值非 void，按名排序取前 3。
      *
-     * 为什么按名字排序取第一个：同名重载与声明顺序在不同 JDK 上不保证稳定，
-     * 排序后至少同一 JDK 上可复现，批量执行的结果才可对比。
+     * 为什么排序：重载与声明顺序在不同 JDK 上不保证稳定，排序后同一 JDK 上可复现。
+     * 为什么取 3 个而不是 1 个：单个方法造不出参就整包算失败，多留两个候选能把执行率抬起来。
      */
-    private fun pickEntryMethod(hostClass: Class<*>): Method? {
+    private fun pickEntryMethods(hostClass: Class<*>): List<Method> {
         val banned = setOf("equals", "hashCode", "toString", "getClass", "clone", "finalize")
         return hostClass.declaredMethods
             .asSequence()
             .filter { Modifier.isPublic(it.modifiers) && !it.isSynthetic && !banned.contains(it.name) }
             .filter { it.parameterCount in 1..3 }
             .filter { it.returnType != Void.TYPE }
-            // Kotlin 生成的方法参数名可能带 $ 前缀，不影响筛选。
             .sortedWith(compareBy({ it.name }, { it.parameterCount }))
-            .firstOrNull()
+            .take(3)
+            .toList()
     }
 
     /**

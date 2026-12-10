@@ -44,21 +44,23 @@ object HostPreheat {
             return null
         }
 
-        val report = HostBus.executeAll()
-        store.saveFrom(report, domainCounts(report))
+        // 按域累计「真的执行过几条」：器谱页据此看出哪个域一次都没跑，
+        // 不再拿目录里登记了几条冒充执行数（登记数不等于执行数）。
+        val executedByDomain = HashMap<String, Int>()
+        val domainOfPkg = HashMap<String, String>()
+        for (entry in HostRuntime.entries()) {
+            domainOfPkg[entry.pkg] = entry.domain.ifBlank { "unknown" }
+        }
+        val report = HostBus.executeAll(
+            onProgress = { _, _, result ->
+                val domain = domainOfPkg[result.pkg] ?: "unknown"
+                executedByDomain[domain] = (executedByDomain[domain] ?: 0) + 1
+            }
+        )
+        store.saveFrom(report, executedByDomain)
         lastReport = report
         AppLog.put("装配层预热完成：执行 ${report.executed}/${report.total}，成功 ${report.ok}，失败 ${report.failed}，耗时 ${report.totalMs}ms")
         return report
     }
 
-    /** 按域统计执行条数，写入指标快照，器谱页按域分组时直接用。 */
-    private fun domainCounts(report: HostBus.ExecReport): Map<String, Int> {
-        val counts = HashMap<String, Int>()
-        // 只统计目录里登记过的域；域名来自 HostEntry，不在报告里重复推导。
-        for (entry in HostRuntime.entries()) {
-            val domain = entry.domain.ifBlank { "unknown" }
-            counts[domain] = (counts[domain] ?: 0) + 1
-        }
-        return counts
-    }
 }
