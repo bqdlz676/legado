@@ -137,6 +137,18 @@ class CatalogCardsSnapshotTest {
                     subtitle = "思想源流",
                     yearStart = "1818",
                     yearEnd = "1883",
+                    // 离线截图注入逐字对齐 values/strings.xml 的纯文本，绕开 :app 资源表解析。
+                    labelEvents = "生平事件",
+                    pendingEvent = "事件待核 · 未接入公开源",
+                    labelWorks = "代表著作",
+                    pendingWork = "著作待核 · 未接入公开源",
+                    labelConcepts = "核心概念",
+                    pendingConcept = "概念待核 · 未接入公开源",
+                    labelTracks = "行迹",
+                    pendingTrack = "行迹待核 · 未接入公开源",
+                    pendingLicense = "出处待核 · 未接入公开源",
+                    pendingYearStart = "起始年待核",
+                    pendingYearEnd = "终年待核",
                     state = CardState.Default,
                 )
             }

@@ -137,6 +137,18 @@ fun TopicHeroCard(
     concepts: List<String>? = null,
     tracks: List<String>? = null,
     license: SourceLicense? = null,
+    // 离线截图 / 纯 JVM 语境注入纯文本，避免经 R.string 解析 :app 资源表；null 时走 R.string 兜底。
+    labelEvents: String? = null,
+    pendingEvent: String? = null,
+    labelWorks: String? = null,
+    pendingWork: String? = null,
+    labelConcepts: String? = null,
+    pendingConcept: String? = null,
+    labelTracks: String? = null,
+    pendingTrack: String? = null,
+    pendingLicense: String? = null,
+    pendingYearStart: String? = null,
+    pendingYearEnd: String? = null,
     modifier: Modifier = Modifier,
     state: CardState = CardState.Default,
     onClick: () -> Unit = {},
@@ -146,6 +158,7 @@ fun TopicHeroCard(
         HeroKind.Marx -> MarxBorder
         HeroKind.Cpc -> CpcBorder
     }
+    val context = LocalContext.current
 
     // 槽位解析在组合前完成：纯 JVM 数据，无数据槽位落 PENDING，由渲染层统一取待核字符串资源。
     val eventSlot = HeroSlot.from(events)
@@ -195,52 +208,57 @@ fun TopicHeroCard(
                 )
                 // 生平事件槽位：有值列条目，无数据渲染「事件待核」字符串资源，不留白、不占位假年份 / 假篇目。
                 HeroSlotBlock(
-                    labelRes = R.string.hero_label_events,
+                    labelText = labelEvents ?: context.getString(R.string.hero_label_events),
                     slot = eventSlot,
-                    pendingRes = R.string.hero_slot_event_pending,
+                    pendingText = pendingEvent ?: context.getString(R.string.hero_slot_event_pending),
                 )
                 // 代表著作槽位：口径同事件槽位。
                 HeroSlotBlock(
-                    labelRes = R.string.hero_label_works,
+                    labelText = labelWorks ?: context.getString(R.string.hero_label_works),
                     slot = workSlot,
-                    pendingRes = R.string.hero_slot_work_pending,
+                    pendingText = pendingWork ?: context.getString(R.string.hero_slot_work_pending),
                 )
                 // 核心概念槽位：口径同事件槽位。
                 HeroSlotBlock(
-                    labelRes = R.string.hero_label_concepts,
+                    labelText = labelConcepts ?: context.getString(R.string.hero_label_concepts),
                     slot = conceptSlot,
-                    pendingRes = R.string.hero_slot_concept_pending,
+                    pendingText = pendingConcept ?: context.getString(R.string.hero_slot_concept_pending),
                 )
                 // 行迹槽位：口径同事件槽位。
                 HeroSlotBlock(
-                    labelRes = R.string.hero_label_tracks,
+                    labelText = labelTracks ?: context.getString(R.string.hero_label_tracks),
                     slot = trackSlot,
-                    pendingRes = R.string.hero_slot_track_pending,
+                    pendingText = pendingTrack ?: context.getString(R.string.hero_slot_track_pending),
                 )
                 // 出处许可槽位（FU-403）：无出处渲染「出处待核」字符串资源。
-                HeroLicenseBlock(licenseSlot)
+                HeroLicenseBlock(licenseSlot, pendingLicense ?: context.getString(R.string.hero_slot_license_pending))
                 // 弹性占位：把时间线压到卡片底部；标题 / 副标题在上，年份轴线在下，两类 kind 共用同一节奏。
                 Spacer(Modifier.weight(1f))
-                TimelineRow(yearStart = yearStart, yearEnd = yearEnd, lineColor = borderColor)
+                TimelineRow(
+                    yearStart = yearStart,
+                    yearEnd = yearEnd,
+                    lineColor = borderColor,
+                    pendingStart = pendingYearStart ?: context.getString(R.string.hero_year_start_pending),
+                    pendingEnd = pendingYearEnd ?: context.getString(R.string.hero_year_end_pending),
+                )
             }
         }
     }
 }
 
 /**
- * 条目槽位渲染块：FILLED 先落标签再逐条列条目；PENDING 只渲染待核字符串资源（云灰辅助档），
- * 不渲染空行、不补占位假数据。文案全部走字符串资源，后续统一改文案只动 strings.xml。
+ * 条目槽位渲染块：FILLED 先落标签再逐条列条目；PENDING 只渲染待核文案（云灰辅助档），
+ * 不渲染空行、不补占位假数据。文案由外层注入；未注入时兜底走字符串资源，后续统一改文案只动 strings.xml。
  */
 @Composable
 private fun HeroSlotBlock(
-    labelRes: Int,
+    labelText: String,
     slot: HeroSlot,
-    pendingRes: Int,
+    pendingText: String,
 ) {
-    val context = LocalContext.current
     if (slot.state == HeroSlotState.FILLED) {
         BasicText(
-            text = context.getString(labelRes),
+            text = labelText,
             style = TextStyle(
                 fontFamily = HeroFont,
                 fontSize = CardTokens.text11,
@@ -259,7 +277,7 @@ private fun HeroSlotBlock(
         }
     } else {
         BasicText(
-            text = context.getString(pendingRes),
+            text = pendingText,
             style = TextStyle(
                 fontFamily = HeroFont,
                 fontSize = CardTokens.text11,
@@ -271,8 +289,7 @@ private fun HeroSlotBlock(
 
 /** 出处许可槽位渲染块：有出处落来源名 + 许可类型；无出处渲染「出处待核」字符串资源。 */
 @Composable
-private fun HeroLicenseBlock(slot: HeroLicenseSlot) {
-    val context = LocalContext.current
+private fun HeroLicenseBlock(slot: HeroLicenseSlot, pendingText: String) {
     if (slot.state == HeroSlotState.FILLED) {
         BasicText(
             text = buildLicenseText(slot),
@@ -284,7 +301,7 @@ private fun HeroLicenseBlock(slot: HeroLicenseSlot) {
         )
     } else {
         BasicText(
-            text = context.getString(R.string.hero_slot_license_pending),
+            text = pendingText,
             style = TextStyle(
                 fontFamily = HeroFont,
                 fontSize = CardTokens.text11,
@@ -313,10 +330,11 @@ private fun TimelineRow(
     yearStart: String,
     yearEnd: String,
     lineColor: Color,
+    pendingStart: String,
+    pendingEnd: String,
 ) {
-    val context = LocalContext.current
-    val startText = yearStart.trim().ifBlank { context.getString(R.string.hero_year_start_pending) }
-    val endText = yearEnd.trim().ifBlank { context.getString(R.string.hero_year_end_pending) }
+    val startText = yearStart.trim().ifBlank { pendingStart }
+    val endText = yearEnd.trim().ifBlank { pendingEnd }
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
