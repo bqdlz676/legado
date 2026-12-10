@@ -7,7 +7,7 @@
     "note": "虚构场景，局部平面坐标，不对应真实经纬度；地名取演义叙事，不作史地考据。"
   },
   "places": [
-    { "id": "sg_luoyang", "name": "洛阳", "type": "palace", "x": 34.0, "y": 34.0, "elevation": 2.0, "parentId": null, "patchRef": "sanguo_core.patch", "sourceChapter": 3, "sourceQuote": null, "tags": ["都城"] },
+    { "id": "sg_luoyang", "name": "洛阳", "type": "palace", "x": 34.0, "y": 34.0, "elevation": 2.0, "parentId": null, "patchRef": "sanguo_core.png", "sourceChapter": 3, "sourceQuote": null, "tags": ["都城"] },
     { "id": "sg_xuchang", "name": "许昌", "type": "palace", "x": 46.0, "y": 30.0, "elevation": 2.0, "parentId": null, "patchRef": null, "sourceChapter": 14, "sourceQuote": null, "tags": ["都城", "魏"] },
     { "id": "sg_xinye", "name": "新野", "type": "tower", "x": 38.0, "y": 44.0, "elevation": 1.0, "parentId": null, "patchRef": null, "sourceChapter": 35, "sourceQuote": null, "tags": ["城"] },
     { "id": "sg_changbanpo", "name": "长坂坡", "type": "other", "x": 42.0, "y": 50.0, "elevation": 4.0, "parentId": null, "patchRef": null, "sourceChapter": 41, "sourceQuote": null, "tags": ["战场"] },

@@ -7,7 +7,7 @@
     "note": "叙事地理，局部平面坐标，不对应真实经纬度；梁山泊水域为示意范围。"
   },
   "places": [
-    { "id": "sh_liangshanbo", "name": "梁山泊", "type": "water", "x": 50.0, "y": 40.0, "elevation": 0.0, "parentId": null, "patchRef": "shuihu_lake.patch", "sourceChapter": 11, "sourceQuote": null, "tags": ["水域", "总寨"], "geometry": { "kind": "polygon", "pts": [[38, 30], [62, 30], [64, 48], [54, 54], [42, 50], [36, 40]] } },
+    { "id": "sh_liangshanbo", "name": "梁山泊", "type": "water", "x": 50.0, "y": 40.0, "elevation": 0.0, "parentId": null, "patchRef": "shuihu_lake.png", "sourceChapter": 11, "sourceQuote": null, "tags": ["水域", "总寨"], "geometry": { "kind": "polygon", "pts": [[38, 30], [62, 30], [64, 48], [54, 54], [42, 50], [36, 40]] } },
     { "id": "sh_zhongyi", "name": "忠义堂", "type": "palace", "x": 50.0, "y": 44.0, "elevation": 3.0, "parentId": "sh_liangshanbo", "patchRef": null, "sourceChapter": 71, "sourceQuote": null, "tags": ["山寨"] },
     { "id": "sh_jingyanggong", "name": "景阳冈", "type": "other", "x": 30.0, "y": 30.0, "elevation": 4.0, "parentId": null, "patchRef": null, "sourceChapter": 23, "sourceQuote": null, "tags": ["山冈", "打虎处"] },
     { "id": "sh_qinghe", "name": "清河县", "type": "other", "x": 28.0, "y": 36.0, "elevation": 0.0, "parentId": null, "patchRef": null, "sourceChapter": 23, "sourceQuote": null, "tags": ["县"] },

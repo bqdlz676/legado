@@ -7,7 +7,7 @@
     "note": "虚构场景，局部平面坐标，不对应任何真实经纬度；原文尚未导入，正文层不显示。"
   },
   "places": [
-    { "id": "hl_daguanyuan", "name": "大观园", "type": "garden", "x": 50.0, "y": 50.0, "elevation": 0.0, "parentId": null, "patchRef": "honglou_daguanyuan.patch", "sourceChapter": 16, "sourceQuote": null, "tags": ["总览"] },
+    { "id": "hl_daguanyuan", "name": "大观园", "type": "garden", "x": 50.0, "y": 50.0, "elevation": 0.0, "parentId": null, "patchRef": "honglou_daguanyuan.png", "sourceChapter": 16, "sourceQuote": null, "tags": ["总览"] },
     { "id": "hl_yihongyuan", "name": "怡红院", "type": "garden", "x": 62.0, "y": 44.0, "elevation": 6.0, "parentId": "hl_daguanyuan", "patchRef": null, "sourceChapter": 17, "sourceQuote": null, "tags": ["居所", "主体建筑"] },
     { "id": "hl_xiaoxiangguan", "name": "潇湘馆", "type": "garden", "x": 38.0, "y": 40.0, "elevation": 5.0, "parentId": "hl_daguanyuan", "patchRef": null, "sourceChapter": 17, "sourceQuote": null, "tags": ["居所", "竹林"] },
     { "id": "hl_hengwuyuan", "name": "蘅芜苑", "type": "garden", "x": 66.0, "y": 58.0, "elevation": 4.0, "parentId": "hl_daguanyuan", "patchRef": null, "sourceChapter": 17, "sourceQuote": null, "tags": ["居所", "香草"] },

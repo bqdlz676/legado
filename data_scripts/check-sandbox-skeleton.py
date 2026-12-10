@@ -71,6 +71,11 @@ for book in BOOKS:
         par = p.get("parentId")
         if par is not None and par not in pid:
             errors.append("%s/places/%s: parentId 悬空 %s" % (book, p.get("id"), par))
+        # patchRef 必须指向真实文件：引用了却不存在，SyntheticTerrainElevation 会静默退回平面，
+        # 界面上看不出错，所以必须在数据面拦住
+        pat = p.get("patchRef")
+        if pat is not None and not os.path.exists(os.path.join(ROOT, "patches", pat)):
+            errors.append("%s/places/%s: patchRef 文件不存在 patches/%s" % (book, p.get("id"), pat))
         # geometry 可选；给了就必须是 polygon/polyline 且至少 2 个二维点（否则读取器会按 null 丢形状）
         geo = p.get("geometry")
         if geo is not None:
