@@ -24,7 +24,7 @@ object ContrastGuard {
         val targetL = if (darkBg) 0.95f else ENDPOINT
         var fg = p.fg
 
-        repeat(MAX_ITER) {
+        for (i in 0 until MAX_ITER) {
             val (h, s, l) = rgbToHsl(fg)
             // 每步朝目标明度走剩余差距的 1/4：步长随接近端点而缩小，避免过冲。
             val nextL = (l + (targetL - l) * 0.25f).coerceIn(0f, 1f)

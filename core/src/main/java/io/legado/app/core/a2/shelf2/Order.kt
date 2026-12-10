@@ -71,17 +71,16 @@ object BookOrder {
         val comparator = when (mode) {
             SortMode.RECENT_READ -> compareByDescending<BookEntry> { it.lastReadMillis }
                 .thenBy { it.id }
-            SortMode.TITLE -> compareBy<BookEntry>(Comparator { a, b ->
+            SortMode.TITLE -> Comparator<BookEntry> { a, b ->
                 chinaCollator.compare(a.title, b.title)
-            })
-                .thenBy { it.id }
-            SortMode.AUTHOR -> compareBy<BookEntry>(Comparator { a, b ->
+            }.thenBy { it.id }
+            SortMode.AUTHOR -> Comparator<BookEntry> { a, b ->
                 chinaCollator.compare(a.author, b.author)
-            })
-                .thenBy(Comparator { a, b -> chinaCollator.compare(a.title, b.title) })
+            }.thenBy(Comparator<BookEntry> { a, b -> chinaCollator.compare(a.title, b.title) })
                 .thenBy { it.id }
-            SortMode.MANUAL -> compareBy<BookEntry> { it.manualOrder ?: Int.MAX_VALUE }
-                .thenBy(Comparator { a, b -> LabelOrder.compare(a.title, b.title) })
+            SortMode.MANUAL -> Comparator<BookEntry> { a, b ->
+                compareValues(a.manualOrder ?: Int.MAX_VALUE, b.manualOrder ?: Int.MAX_VALUE)
+            }.thenBy(Comparator<BookEntry> { a, b -> LabelOrder.compare(a.title, b.title) })
                 .thenBy { it.id }
         }
 

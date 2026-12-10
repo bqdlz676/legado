@@ -51,7 +51,7 @@ class LiquorweightHost {
                 band = bandOf(score),
             )
         }.sortedWith(compareByDescending<WeightedEntry> { it.score }
-            .thenBy(Comparator { a, b -> LabelOrder.compare(a.entry.name, b.entry.name) })
+            .thenBy(Comparator<WeightedEntry> { a, b -> LabelOrder.compare(a.entry.name, b.entry.name) })
             .thenByDescending { it.entry.brewScore })
             .mapIndexed { index, w -> w.copy(rank = index + 1) }
 
