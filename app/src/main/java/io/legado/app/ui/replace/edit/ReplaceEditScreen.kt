@@ -15,13 +15,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import io.legado.app.data.entities.ReplaceRule
-import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
 import io.legado.app.ui.components.InkHalfSheet
@@ -32,6 +32,7 @@ import io.legado.app.ui.components.ToolSectionLabel
 import io.legado.app.ui.components.ToolTextField
 import io.legado.app.ui.config.settings.rememberSheetExitController
 import io.legado.app.ui.sheet.HalfSheetExitHost
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * 落文 · 替换规则编辑页（Compose 自绘）。
@@ -57,6 +58,7 @@ fun ReplaceEditScreen(
     onDismissHelp: () -> Unit,
 ) {
     val rule = state.rule
+    val palette = LocalSkin.current.palette
     // B29：帮助半屏两段式离场控制器；程序化入口先过 canOpen 闸再 open()。
     val helpExit = rememberSheetExitController()
     LaunchedEffect(state.helpText) {
@@ -88,7 +90,7 @@ fun ReplaceEditScreen(
                 Spacer(Modifier.width(10.dp))
                 androidx.compose.foundation.text.BasicText(
                     "正则表达式",
-                    style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 14.sp),
+                    style = TextStyle(color = Color(palette.textSecondary), fontSize = 14.sp),
                 )
             }
 
@@ -141,12 +143,12 @@ fun ReplaceEditScreen(
             when {
                 state.previewError != null -> androidx.compose.foundation.text.BasicText(
                     state.previewError,
-                    style = TextStyle(color = ComponentTokens.textAccent, fontSize = 13.sp),
+                    style = TextStyle(color = Color(palette.warn), fontSize = 13.sp),
                 )
 
                 state.loading -> androidx.compose.foundation.text.BasicText(
                     "预览计算中…",
-                    style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 13.sp),
+                    style = TextStyle(color = Color(palette.textTertiary), fontSize = 13.sp),
                 )
 
                 state.previewOutput.isNotEmpty() -> Column(
@@ -157,7 +159,7 @@ fun ReplaceEditScreen(
                     androidx.compose.foundation.text.BasicText(
                         state.previewOutput,
                         style = TextStyle(
-                            color = ComponentTokens.textPrimary,
+                            color = Color(palette.textPrimary),
                             fontSize = 14.sp,
                             fontFamily = FontFamily.Serif,
                             lineHeight = 22.sp,
@@ -174,7 +176,7 @@ fun ReplaceEditScreen(
             Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 androidx.compose.foundation.text.BasicText(
                     "放弃未保存的修改？",
-                    style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 16.sp, fontFamily = FontFamily.Serif),
+                    style = TextStyle(color = Color(palette.textPrimary), fontSize = 16.sp, fontFamily = FontFamily.Serif),
                 )
                 Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
                     InkButton("继续编辑", onDismissConfirmExit, variant = InkButtonVariant.GHOST)
@@ -196,7 +198,7 @@ fun ReplaceEditScreen(
                         androidx.compose.foundation.text.BasicText(
                             md,
                             style = TextStyle(
-                                color = ComponentTokens.textSecondary,
+                                color = Color(palette.textSecondary),
                                 fontSize = 13.sp,
                                 fontFamily = FontFamily.Serif,
                                 lineHeight = 20.sp,
@@ -211,12 +213,13 @@ fun ReplaceEditScreen(
 
 @Composable
 private fun ScopeCheck(label: String, checked: Boolean, onToggle: (Boolean) -> Unit) {
+    val palette = LocalSkin.current.palette
     Row(verticalAlignment = Alignment.CenterVertically) {
         InkSwitch(checked = checked, onToggle = onToggle)
         Spacer(Modifier.width(8.dp))
         androidx.compose.foundation.text.BasicText(
             label,
-            style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 14.sp),
+            style = TextStyle(color = Color(palette.textSecondary), fontSize = 14.sp),
         )
     }
 }

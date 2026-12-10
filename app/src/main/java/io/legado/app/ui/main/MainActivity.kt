@@ -39,6 +39,9 @@ import io.legado.app.ui.main.shell.MainShell
 import io.legado.app.ui.main.shell.ShellRestorePolicy
 import io.legado.app.ui.main.shell.ShellTab
 import io.legado.app.ui.main.shell.rememberMainShellState
+import io.legado.app.ui2.skin.compose.SkinProvider
+import io.legado.app.ui2.skin.model.SkinId
+import io.legado.app.ui2.skin.spec.SkinRegistry
 import io.legado.app.utils.clearClip
 import io.legado.app.utils.getClipText
 import io.legado.app.utils.observeEvent
@@ -91,6 +94,9 @@ class MainActivity : AppCompatActivity(), MainViewModel.CallBack {
         requestedTab = ShellTab.initialTab(AppConfig.defaultHomePage)
         setContent {
             shellRevision // 事件到达后驱动重组，重算可见槽位 / 角标
+            // 皮肤宿主：全 App 只在壳根注入一次 LocalSkin；未选过皮肤时为空串，由注册表回落绢帛墨金。
+            val skin = SkinRegistry.byId(SkinId(AppConfig.uiSkinId))
+            SkinProvider(skin = skin) {
             val state = rememberMainShellState(initialTab = requestedTab)
             // O1 恢复顺序：首 composition（代次 0）不覆盖 rememberSaveable 恢复态；
             // 无保存态时默认槽已由 initialTab 兜底。仅活进程显式请求代次自增后才同步进壳态。
@@ -106,6 +112,7 @@ class MainActivity : AppCompatActivity(), MainViewModel.CallBack {
                 reduceMotion = reduceMotion(),
                 onExit = ::onShellExit,
             )
+            }
         }
         observeLiveBus()
         lifecycleScope.launch {

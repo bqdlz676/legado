@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -34,15 +35,16 @@ import io.legado.app.data.entities.BookSourcePart
 import io.legado.app.model.CheckSource
 import io.legado.app.ui.book.source.SourceSheetExitHost
 import io.legado.app.ui.book.source.rememberSourceSheetExitController
-import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
 import io.legado.app.ui.components.InkHalfSheet
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
- * 落文 · 书源管理全部半屏 Sheet（替代旧 PopupMenu / AlertDialog / GroupManageDialog）。
+ * 落文 · 书源管理全部半屏 Sheet（ink 皮肤体系；替代旧 PopupMenu / AlertDialog / GroupManageDialog）。
  *
  * 每个 Sheet 对应旧页一处菜单或弹窗；开关状态回读 [SourceManageUiState]，动作交 VM / Actions。
+ * 颜色一律取皮肤色板，不内联 hex。
  */
 @Composable
 fun ManageSheets(
@@ -216,6 +218,7 @@ private fun GroupManageSheet(state: SourceManageUiState, vm: SourceManageViewMod
     var renameText by remember { mutableStateOf("") }
     var newGroup by remember { mutableStateOf("") }
     val exit = rememberSourceSheetExitController()
+    val palette = LocalSkin.current.palette
     LaunchedEffect(Unit) { if (exit.canOpen) exit.open() }
     SourceSheetExitHost(controller = exit, onFinished = vm::closeSheet) {
         InkHalfSheet(visible = exit.visible, onDismiss = { exit.beginExit() }, title = stringResource(R.string.group_manage), content = {
@@ -225,7 +228,7 @@ private fun GroupManageSheet(state: SourceManageUiState, vm: SourceManageViewMod
                     androidx.compose.foundation.text.BasicText(
                         text = stringResource(R.string.source_empty_filter),
                         style = TextStyle(
-                            color = ComponentTokens.textTertiary,
+                            color = Color(palette.textTertiary),
                             fontFamily = FontFamily.Serif,
                             fontSize = 13.sp,
                         ),
@@ -248,7 +251,7 @@ private fun GroupManageSheet(state: SourceManageUiState, vm: SourceManageViewMod
                     ) {
                         androidx.compose.foundation.text.BasicText(
                             text = stringResource(R.string.group_edit),
-                            style = TextStyle(color = ComponentTokens.textSecondary, fontFamily = FontFamily.Serif, fontSize = 13.sp),
+                            style = TextStyle(color = Color(palette.textSecondary), fontFamily = FontFamily.Serif, fontSize = 13.sp),
                         )
                     }
                     Box(
@@ -259,7 +262,7 @@ private fun GroupManageSheet(state: SourceManageUiState, vm: SourceManageViewMod
                     ) {
                         androidx.compose.foundation.text.BasicText(
                             text = stringResource(R.string.delete),
-                            style = TextStyle(color = ComponentTokens.textAccent, fontFamily = FontFamily.Serif, fontSize = 13.sp),
+                            style = TextStyle(color = Color(palette.warn), fontFamily = FontFamily.Serif, fontSize = 13.sp),
                         )
                     }
                 }
@@ -314,6 +317,7 @@ private fun OnlineImportSheet(vm: SourceManageViewModel, actions: SourceManageAc
     var url by remember { mutableStateOf("") }
     val history = vm.cachedImportUrls()
     val exit = rememberSourceSheetExitController()
+    val palette = LocalSkin.current.palette
     LaunchedEffect(Unit) { if (exit.canOpen) exit.open() }
     SourceSheetExitHost(controller = exit, onFinished = vm::closeSheet) {
         InkHalfSheet(visible = exit.visible, onDismiss = { exit.beginExit() }, title = stringResource(R.string.import_on_line), content = {
@@ -331,7 +335,7 @@ private fun OnlineImportSheet(vm: SourceManageViewModel, actions: SourceManageAc
                     ) {
                         androidx.compose.foundation.text.BasicText(
                             text = "×",
-                            style = TextStyle(color = ComponentTokens.textAccent, fontFamily = FontFamily.Serif),
+                            style = TextStyle(color = Color(palette.warn), fontFamily = FontFamily.Serif),
                         )
                     }
                 }
@@ -528,24 +532,25 @@ private fun ExportResultSheet(
     onDismiss: () -> Unit,
 ) {
     val exit = rememberSourceSheetExitController()
+    val palette = LocalSkin.current.palette
     LaunchedEffect(Unit) { if (exit.canOpen) exit.open() }
     SourceSheetExitHost(controller = exit, onFinished = onDismiss) {
         InkHalfSheet(visible = exit.visible, onDismiss = { exit.beginExit() }, title = stringResource(R.string.source_export_title), content = {
         Column {
             androidx.compose.foundation.text.BasicText(
                 text = sheet.fileName,
-                style = TextStyle(color = ComponentTokens.textPrimary, fontFamily = FontFamily.Serif, fontSize = 15.sp),
+                style = TextStyle(color = Color(palette.textPrimary), fontFamily = FontFamily.Serif, fontSize = 15.sp),
             )
             Spacer(Modifier.height(6.dp))
             androidx.compose.foundation.text.BasicText(
                 text = sheet.uriText,
-                style = TextStyle(color = ComponentTokens.textSecondary, fontFamily = FontFamily.Serif, fontSize = 12.sp),
+                style = TextStyle(color = Color(palette.textSecondary), fontFamily = FontFamily.Serif, fontSize = 12.sp),
             )
             if (sheet.summary.isNotBlank()) {
                 Spacer(Modifier.height(6.dp))
                 androidx.compose.foundation.text.BasicText(
                     text = sheet.summary,
-                    style = TextStyle(color = ComponentTokens.textTertiary, fontFamily = FontFamily.Serif, fontSize = 12.sp),
+                    style = TextStyle(color = Color(palette.textTertiary), fontFamily = FontFamily.Serif, fontSize = 12.sp),
                 )
             }
             Spacer(Modifier.height(12.dp))
@@ -580,11 +585,12 @@ private fun SheetRow(
     enabled: Boolean = true,
     danger: Boolean = false,
 ) {
+    val palette = LocalSkin.current.palette
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .heightInMin48()
-            .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
+            .clip(RoundedCornerShape(20.dp))
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 12.dp),
     ) {
@@ -593,9 +599,9 @@ private fun SheetRow(
                 text = label,
                 style = TextStyle(
                     color = when {
-                        !enabled -> ComponentTokens.textTertiary
-                        danger -> ComponentTokens.textAccent
-                        else -> ComponentTokens.textPrimary
+                        !enabled -> Color(palette.textTertiary)
+                        danger -> Color(palette.warn)
+                        else -> Color(palette.textPrimary)
                     },
                     fontFamily = FontFamily.Serif,
                     fontSize = 15.sp,
@@ -605,7 +611,7 @@ private fun SheetRow(
             if (checked) {
                 androidx.compose.foundation.text.BasicText(
                     text = "✓",
-                    style = TextStyle(color = ComponentTokens.brandGold, fontFamily = FontFamily.Serif),
+                    style = TextStyle(color = Color(palette.gold1), fontFamily = FontFamily.Serif),
                 )
             }
         }
@@ -619,25 +625,26 @@ private fun SheetToggle(label: String, checked: Boolean, onToggle: () -> Unit) {
 
 @Composable
 private fun SheetTextField(value: String, onValueChange: (String) -> Unit, hint: String) {
+    val palette = LocalSkin.current.palette
     Box(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(ComponentTokens.bgSurface)
+            .background(Color(palette.paperRaised))
             .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
             singleLine = true,
-            cursorBrush = SolidColor(ComponentTokens.textAccent),
-            textStyle = TextStyle(color = ComponentTokens.textPrimary, fontFamily = FontFamily.Serif, fontSize = 15.sp),
+            cursorBrush = SolidColor(Color(palette.accent)),
+            textStyle = TextStyle(color = Color(palette.textPrimary), fontFamily = FontFamily.Serif, fontSize = 15.sp),
             modifier = Modifier.fillMaxWidth(),
             decorationBox = { inner ->
                 if (value.isEmpty()) {
                     androidx.compose.foundation.text.BasicText(
                         text = hint,
-                        style = TextStyle(color = ComponentTokens.textTertiary, fontFamily = FontFamily.Serif, fontSize = 15.sp),
+                        style = TextStyle(color = Color(palette.textTertiary), fontFamily = FontFamily.Serif, fontSize = 15.sp),
                     )
                 }
                 inner()

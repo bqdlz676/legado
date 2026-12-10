@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -17,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -27,13 +27,13 @@ import io.legado.app.R
 import io.legado.app.data.entities.BookSourceCheckState
 import io.legado.app.data.entities.BookSourcePart
 import io.legado.app.model.Debug
-import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
- * 落文 · 书源管理列表行（Compose 自绘，替代旧 BookSourceAdapter / item_book_source.xml）。
+ * 落文 · 书源管理列表行（ink 皮肤体系；替代旧 BookSourceAdapter / item_book_source.xml）。
  *
  * 行内信息与旧适配器逐项对齐：名称(分组)、域名归组标题、启用开关、发现角标、JS 角标、
- * 校验状态 / 实时校验文案、书架引用数、更多操作入口。点击热区 ≥48dp；颜色只取 token。
+ * 校验状态 / 实时校验文案、书架引用数、更多操作入口。点击热区 ≥48dp；颜色只取皮肤色板。
  */
 @Composable
 fun SourceManageRow(
@@ -52,12 +52,13 @@ fun SourceManageRow(
     onMore: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val palette = LocalSkin.current.palette
     Column(modifier.fillMaxWidth()) {
         if (showHostHeader) {
             BasicTextLine(
                 text = hostLabel,
                 style = TextStyle(
-                    color = ComponentTokens.brandCopper,
+                    color = Color(palette.gold2),
                     fontSize = 12.sp,
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.Medium,
@@ -68,9 +69,9 @@ fun SourceManageRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(ComponentTokens.cardRadius))
-                .background(ComponentTokens.bgSurface)
-                .border(1.dp, ComponentTokens.colorDivider, RoundedCornerShape(ComponentTokens.cardRadius))
+                .clip(RoundedCornerShape(16.dp))
+                .background(Color(palette.paperRaised))
+                .border(1.dp, Color(palette.strokeHairline), RoundedCornerShape(16.dp))
                 .clickable { if (inSelectionMode) onToggleSelect() else onOpenEdit() }
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -85,7 +86,7 @@ fun SourceManageRow(
                 BasicTextLine(
                     text = source.getDisPlayNameGroup(),
                     style = TextStyle(
-                        color = ComponentTokens.textPrimary,
+                        color = Color(palette.textPrimary),
                         fontSize = 16.sp,
                         fontFamily = FontFamily.Serif,
                         fontWeight = FontWeight.Medium,
@@ -107,6 +108,7 @@ private fun MetaRow(
     showBookshelfCount: Boolean,
     bookshelfCount: Int,
 ) {
+    val palette = LocalSkin.current.palette
     val badges = mutableListOf<String>()
     if (source.hasJs) badges += stringResource(R.string.js_source_badge)
     if (source.hasExploreUrl) {
@@ -128,7 +130,7 @@ private fun MetaRow(
             BasicTextLine(
                 text = badge,
                 style = TextStyle(
-                    color = ComponentTokens.brandCopper,
+                    color = Color(palette.gold2),
                     fontSize = 11.sp,
                     fontFamily = FontFamily.Serif,
                 ),
@@ -161,16 +163,21 @@ private fun checkStatusLine(source: BookSourcePart, showCheckStatus: Boolean): S
     return if (source.checkDetail.isBlank()) status else "$status：${source.checkDetail}"
 }
 
-private fun checkStatusColor(status: String) = when (status) {
-    BookSourceCheckState.PASSED -> ComponentTokens.brandGold
-    BookSourceCheckState.FAILED -> ComponentTokens.textAccent
-    BookSourceCheckState.UNCHECKABLE -> ComponentTokens.textTertiary
-    else -> ComponentTokens.textSecondary
+@Composable
+private fun checkStatusColor(status: String): Color {
+    val palette = LocalSkin.current.palette
+    return when (status) {
+        BookSourceCheckState.PASSED -> Color(palette.gold1)
+        BookSourceCheckState.FAILED -> Color(palette.warn)
+        BookSourceCheckState.UNCHECKABLE -> Color(palette.textTertiary)
+        else -> Color(palette.textSecondary)
+    }
 }
 
 /** 多选勾选框：48dp 热区，选中暖金描边 + 金心。 */
 @Composable
 private fun SelectCheck(checked: Boolean, onClick: () -> Unit) {
+    val palette = LocalSkin.current.palette
     Box(
         modifier = Modifier
             .size(48.dp)
@@ -182,11 +189,11 @@ private fun SelectCheck(checked: Boolean, onClick: () -> Unit) {
                 .size(22.dp)
                 .clip(RoundedCornerShape(6.dp))
                 .background(
-                    if (checked) ComponentTokens.brandGold else ComponentTokens.bgPage,
+                    if (checked) Color(palette.gold1) else Color(palette.paperBase),
                 )
                 .border(
                     1.dp,
-                    if (checked) ComponentTokens.brandGold else ComponentTokens.colorDivider,
+                    if (checked) Color(palette.gold1) else Color(palette.strokeHairline),
                     RoundedCornerShape(6.dp),
                 ),
             contentAlignment = Alignment.Center,
@@ -195,7 +202,7 @@ private fun SelectCheck(checked: Boolean, onClick: () -> Unit) {
                 BasicTextLine(
                     text = "✓",
                     style = TextStyle(
-                        color = ComponentTokens.bgPage,
+                        color = Color(palette.paperBase),
                         fontSize = 13.sp,
                         fontFamily = FontFamily.Serif,
                         fontWeight = FontWeight.Bold,
@@ -209,6 +216,7 @@ private fun SelectCheck(checked: Boolean, onClick: () -> Unit) {
 /** 启用开关：自绘轨道 + 滑块，不引 Material Switch；热区 48dp。 */
 @Composable
 private fun SourceSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
+    val palette = LocalSkin.current.palette
     Box(
         modifier = Modifier
             .size(48.dp)
@@ -221,7 +229,7 @@ private fun SourceSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
                 .height(26.dp)
                 .clip(RoundedCornerShape(50))
                 .background(
-                    if (checked) ComponentTokens.brandGold else ComponentTokens.colorDivider,
+                    if (checked) Color(palette.gold1) else Color(palette.strokeHairline),
                 )
                 .padding(3.dp),
             contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart,
@@ -230,7 +238,7 @@ private fun SourceSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
                 Modifier
                     .size(20.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(ComponentTokens.bgPage),
+                    .background(Color(palette.paperBase)),
             )
         }
     }
@@ -238,6 +246,7 @@ private fun SourceSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
 
 @Composable
 private fun MoreButton(onClick: () -> Unit) {
+    val palette = LocalSkin.current.palette
     Box(
         modifier = Modifier
             .size(48.dp)
@@ -250,7 +259,7 @@ private fun MoreButton(onClick: () -> Unit) {
                     Modifier
                         .size(4.dp)
                         .clip(RoundedCornerShape(50))
-                        .background(ComponentTokens.textSecondary),
+                        .background(Color(palette.textSecondary)),
                 )
             }
         }
