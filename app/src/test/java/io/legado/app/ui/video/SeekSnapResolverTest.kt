@@ -83,7 +83,8 @@ class SeekSnapResolverTest {
 
     @Test
     fun `located keeps target unchanged outside tolerance`() {
-        val state = evaluate(targetTimeMs = 3_000.0, candidates = listOf(2_000.0, 8_000.0))
+        // 最近候选距离须严格大于容差 1000；1000 处候选距离 2000，8000 处距离 5000，均在带外。
+        val state = evaluate(targetTimeMs = 3_000.0, candidates = listOf(1_000.0, 8_000.0))
         assertTrue(state is SeekSnapState.Located)
         assertEquals(3_000.0, (state as SeekSnapState.Located).targetTimeMs, 0.0)
     }
@@ -215,7 +216,7 @@ class SeekSnapResolverTest {
     fun `reduce all keeps feeding after rejected event`() {
         val events = listOf(
             SeekSnapEvent.SeekRequest(DURATION, 1_000.0, TOLERANCE, emptyList()),
-            SeekSnapEvent.SeekRequest(DURATION, 3_000.0, TOLERANCE, listOf(2_000.0, 8_000.0)),
+            SeekSnapEvent.SeekRequest(DURATION, 3_000.0, TOLERANCE, listOf(1_000.0, 8_000.0)),
         )
         val state = resolver.reduceAll(SeekSnapState.Idle, events)
         assertTrue(state is SeekSnapState.Located)

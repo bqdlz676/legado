@@ -92,7 +92,7 @@ class RenderPin2LineHeightContractTest {
         assertTrue(ClampFlag.LINE_HEIGHT_CAP in clamped.flags)
         assertTrue(ClampFlag.FONT_SIZE_UPPER !in clamped.flags)
         assertEquals(RelayoutSignal.LINE_RATIO_ADJUSTED, clamped.relayout)
-        assertEquals(48f, clamped.lineHeight, 1e-6f)
+        assertEquals(48.0, clamped.lineHeight.toDouble(), 1e-6)
     }
 
     @Test

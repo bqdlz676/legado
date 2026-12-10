@@ -119,8 +119,9 @@ class BookmarkReorderPlannerTest {
         val state = plan(listOf("a", "b", "c"), source = 0, target = 2)
 
         val reordered = state as BookmarkReorderState.Reordered
-        assertEquals(listOf("b", "c", "a"), reordered.order)
-        assertEquals(2, reordered.trace.finalTargetIndex)
+        // 下移减一口径：摘源后插入位 = 目标槽位 − 1，a 落到 [b, a, c]。
+        assertEquals(listOf("b", "a", "c"), reordered.order)
+        assertEquals(1, reordered.trace.finalTargetIndex)
     }
 
     @Test
@@ -128,7 +129,7 @@ class BookmarkReorderPlannerTest {
         val state = plan(listOf("a", "b", "c"), source = 1, target = 2)
 
         val reordered = state as BookmarkReorderState.Reordered
-        assertEquals(listOf("a", "c", "b"), reordered.order)
+        assertEquals(listOf("a", "b", "c"), reordered.order)
     }
 
     @Test
@@ -240,7 +241,7 @@ class BookmarkReorderPlannerTest {
 
         val reordered = state as BookmarkReorderState.Reordered
         assertEquals(false, reordered.trace.clamped)
-        assertEquals(1, reordered.trace.requestedTargetIndex)
-        assertEquals(1, reordered.trace.clampedTargetIndex)
+        assertEquals(0, reordered.trace.requestedTargetIndex)
+        assertEquals(0, reordered.trace.clampedTargetIndex)
     }
 }

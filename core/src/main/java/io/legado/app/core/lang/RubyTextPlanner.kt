@@ -126,7 +126,7 @@ object RubyTextPlanner {
         val end = entry.endExclusiveCodePoint
         if (entry.startCodePoint < 0 || end > totalCodePoints) {
             return RubyRejectReason.START_OUT_OF_RANGE to
-                "条目字位 [${entry.startCodePoint}, $end) 落在文本码点区间 [0, $totalCodePoints) 外"
+                "条目字位 [${entry.startCodePoint}, $end) 区间外：文本码点区间 [0, $totalCodePoints)"
         }
         val ruby = entry.ruby
         if (ruby.isBlank()) {

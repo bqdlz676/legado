@@ -395,10 +395,14 @@ object NumberUnitNormalizer {
         return ScanHit(fragment)
     }
 
-    /** 尾随单位候选：数字后连续的汉字或 ASCII 字母串；符号类后缀由别名表直接匹配，不进候选。 */
+    /** 尾随单位候选：数字后连续的汉字或 ASCII 字母串；符号类后缀由别名表直接匹配，不进候选。
+     *  候选吃到下一个中文数字位即止，避免把后续片段的数词吞进未识别单位。 */
     private fun trailingUnitCandidate(raw: String, at: Int): String {
         var end = at
-        while (end < raw.length && (isHan(raw[end]) || isAsciiLetter(raw[end]))) end++
+        while (end < raw.length && (isHan(raw[end]) || isAsciiLetter(raw[end]))) {
+            if (raw[end] in CN_DIGIT) break
+            end++
+        }
         return raw.substring(at, end)
     }
 

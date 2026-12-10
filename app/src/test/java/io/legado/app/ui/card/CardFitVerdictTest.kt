@@ -197,7 +197,7 @@ class CardFitVerdictTest {
             title = "一二三四五六",
             desc = "作者小传",
             source = "字数标注",
-            availableWidthDp = 60f,
+            availableWidthDp = 66f,
             availableHeightDp = generousHeight,
         )
         val fit = verdict as CardFitVerdict.Fit
@@ -230,8 +230,8 @@ class CardFitVerdictTest {
     fun `source longer than one line is capped at one shown line`() {
         val verdict = CardFitEvaluator.evaluate(
             rawKindKey = "object-entry",
-            title = "名物名称",
-            desc = "描述一句",
+            title = "名物",
+            desc = "描述",
             source = "甲乙丙丁戊己庚",
             availableWidthDp = 60f,
             availableHeightDp = generousHeight,

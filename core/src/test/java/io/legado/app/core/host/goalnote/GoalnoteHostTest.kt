@@ -56,8 +56,8 @@ class GoalnoteHostTest {
     fun `flat trend no leading`() {
         val host = submit(2, 180, 150, 2, 180, 150)
         assertEquals(NoteTrend.FLAT, host.state().trend)
-        // deltaMinutes=+10 为最大增量（books/pages=0），leading 取 MINUTES；FLAT 趋势不代表 NONE
-        assertEquals(NoteMetric.MINUTES, host.state().leading)
+        // 三项差值全为零，无正向最大增量，主指标落 NONE。
+        assertEquals(NoteMetric.NONE, host.state().leading)
     }
 
     // 正例 · 册数增长率：上周 2 册本周 3 册，增长率 0.5。

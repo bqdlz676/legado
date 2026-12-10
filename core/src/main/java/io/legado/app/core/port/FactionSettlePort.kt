@@ -67,11 +67,11 @@ data class FactionDelta(
 /**
  * 内存假件：按注入结算函数推演，纯函数式，非生产实现。
  *
- * @param settle 结算函数；测试缝用，不做势力归并 / 角色裁决。
+ * @param delegate 结算函数；测试缝用，不做势力归并 / 角色裁决。
  */
 class FakeFactionSettlePort(
-    private val settle: (FactionState) -> FactionDelta,
+    private val delegate: (FactionState) -> FactionDelta,
 ) : FactionSettlePort {
 
-    override fun settle(state: FactionState): FactionDelta = settle(state)
+    override fun settle(state: FactionState): FactionDelta = delegate(state)
 }

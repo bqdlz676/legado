@@ -108,8 +108,9 @@ class DictRankPlannerTest {
 
         assertTrue(state is DictRankState.Planned)
         val result = planned(state)
-        assertEquals("甲云边", result.candidates[0].headword)
-        assertEquals("乙云外", result.candidates[1].headword)
+        // 平权按码位序：乙云外 U+4E59 < 甲云边 U+7532。
+        assertEquals("乙云外", result.candidates[0].headword)
+        assertEquals("甲云边", result.candidates[1].headword)
     }
 
     @Test

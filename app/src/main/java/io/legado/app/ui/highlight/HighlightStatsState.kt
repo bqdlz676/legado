@@ -37,7 +37,7 @@ data class TierStatEntry(
  *
  * @property tag 规范化（去首尾空白）后的标签名。
  * @property count 挂有该标签的高亮条数；一条高亮挂多个标签时，在每个标签下各计一条。
- * @property charCount 挂有该标签的高亮字符数合计。
+ * @property charCount 挂有该标签的高亮字符数合计；一条多标签高亮的字符数只在字典序首标签计一次，不按标签数重复累计。
  */
 data class TagStatEntry(
     val tag: String,
@@ -49,7 +49,7 @@ data class TagStatEntry(
  * 汇总结果：按色档、按标签两张分面，外加总条数与总字符数。
  *
  * 守恒口径：[totalCount] 恒等于各色档 [TierStatEntry.count] 之和，[totalChars] 恒等于
- * 各色档 [TierStatEntry.charCount] 之和；标签分面因一条多标签会重复计入，不参与条数守恒对账。
+ * 各色档 [TierStatEntry.charCount] 之和；标签分面一条多标签只计条数、字符数去重计一次，不参与条数守恒对账。
  *
  * @property tierBreakdown 按色档聚合结果，按色档键字典序稳定输出。
  * @property tagBreakdown 按标签聚合结果，按标签名字典序稳定输出。

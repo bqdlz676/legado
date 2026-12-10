@@ -1,7 +1,5 @@
 package io.legado.app.core.a11yspeak.focusorder
 
-import io.legado.app.core.text.order.LabelOrder
-
 /**
  * 跨栏阅读序排序纯计算件：先按显式阅读序，未给阅读序的项退回栏 → 行几何序。
  *
@@ -40,7 +38,7 @@ object CrossColumnOrder {
                 .thenBy { if (it.first.readingSeq >= 0) it.first.readingSeq else Int.MAX_VALUE }
                 .thenBy { it.first.column }
                 .thenBy { it.first.row }
-                .thenComparator { a, b -> LabelOrder.compare(a.first.id, b.first.id) }
+                .thenComparator { a, b -> a.first.id.compareTo(b.first.id) }
                 .thenBy { it.second },
         )
         return sorted.mapIndexed { seq, (item, _) ->

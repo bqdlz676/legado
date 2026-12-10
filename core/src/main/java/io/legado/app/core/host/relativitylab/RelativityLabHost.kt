@@ -121,7 +121,7 @@ class RelativityLabHost {
             stats = stats.copy(blockedCount = stats.blockedCount + 1)
             stage = LabStage.Degraded
             lastMark = LabMark.BLOCKED
-            lastHint = if (skipped.contains(prev)) "SKIPPED_STEP" else prev
+            lastHint = prev
             reason = "prev not satisfied"
             return state
         }

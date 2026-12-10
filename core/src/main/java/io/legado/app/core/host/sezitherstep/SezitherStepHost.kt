@@ -70,9 +70,16 @@ class SezitherStepHost {
      */
     private fun degreeOf(cents: Double): String {
         val table = boundaries()
-        return table.firstOrNull { cents >= it.lowCents && cents < it.highCents }?.name
+        return table.firstOrNull { inBoundary(cents, it) }?.name
             ?: DEGREE_YU
     }
+
+    /**
+     * 边界比较留 FP 容差：比值经 `2^cents` 往返会有 ~1e-13 音分误差，边界等值按左闭右开归阶。
+     * 容差带宽远小于相邻阶音分间隔，不影响正常区间内的落阶。
+     */
+    private fun inBoundary(cents: Double, b: StepBoundary): Boolean =
+        cents + BOUNDARY_EPS_CENTS >= b.lowCents && cents < b.highCents - BOUNDARY_EPS_CENTS
 
     /**
      * 把比值换算成归一化音分，供上层画音阶对照。
@@ -131,7 +138,7 @@ class SezitherStepHost {
 
     /** 查音分落在哪一条边界内；越出全表（理论上归一后不会发生）返回 null。 */
     fun boundaryAt(cents: Double): StepBoundary? {
-        return boundaries().firstOrNull { cents >= it.lowCents && cents < it.highCents }
+        return boundaries().firstOrNull { inBoundary(cents, it) }
     }
 
     /** 剥八度层数：比值落在第几层八度；非法输入返回 null，不给负层数。 */
@@ -238,6 +245,9 @@ class SezitherStepHost {
 
         /** 一个八度的音分数；羽阶上界到此为止，超过部分由剥八度归一吸收。 */
         const val OCTAVE_CENTS = 1200.0
+
+        /** 边界比较 FP 容差（音分）：吸收比值幂/对数往返误差，带宽不影响区间内落阶。 */
+        const val BOUNDARY_EPS_CENTS: Double = 1e-9
 
         /** 错误码：0 正常；1 比值非正；2 非有限数；3 参考音非正。 */
         const val ERROR_OK = 0

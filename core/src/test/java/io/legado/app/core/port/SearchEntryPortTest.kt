@@ -26,7 +26,7 @@ class SearchEntryPortTest {
             if (forceClosed) {
                 return SearchEntryState(opened = false, host = host, query = null, notice = "宿主未就绪")
             }
-            val query = request.query?.takeIf { it.isNotBlank() }
+            val query = request.query?.trim()?.takeIf { it.isNotBlank() }
             return SearchEntryState(opened = true, host = host, query = query, notice = null)
         }
     }

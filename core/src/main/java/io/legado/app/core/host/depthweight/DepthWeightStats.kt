@@ -15,7 +15,7 @@ package io.legado.app.core.host.depthweight
  * @property balancedBatches 均衡方案批次数
  * @property savingBatches 省硃优先批次数
  * @property lastTopK 最近一批 TopK 条数
- * @property lastAvgScore 最近一批合法样均分，无合法样记 0
+ * @property lastAvgScore 最近一批合法样均分；当前批无合法样时保留上一批均分，尚无合法样记 0
  */
 data class DepthWeightStatsModel(
     val batches: Int,
@@ -66,10 +66,8 @@ class DepthWeightStats {
         }
 
         val validEntries = result.entries.filter { it.valid }
-        lastAvgScore = if (validEntries.isNotEmpty()) {
-            validEntries.map { it.score }.average()
-        } else {
-            0.0
+        if (validEntries.isNotEmpty()) {
+            lastAvgScore = validEntries.map { it.score }.average()
         }
         // 分档只看合法样；非法样占位零分不进任何成色档。
         for (e in validEntries) {

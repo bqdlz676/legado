@@ -36,11 +36,10 @@ class ReadingatriumHostTest {
         val h = ReadingatriumHost()
         h.dispatch(ReadingatriumEvent.SetArea(400000f))
         h.dispatch(ReadingatriumEvent.SetSkylight(0.5f))
-        // 0.5×0.8 + 1.0×0.2 = 0.4 + 0.2 = 0.6，不判幽暗。
+        // 0.5×0.8 + 1.0×0.2 = 0.4 + 0.2 = 0.6，不判幽暗；无 clamped / gloom 不降级，落 Ready。
         assertEquals(0.6f, h.state.flux, 1e-4f)
         assertFalse(h.state.gloom)
-        // 主件在该输入下触发降级判定落 Degraded（ReadingatriumHost.kt L143），旧期望 Ready 与主件口径不符。
-        assertEquals(ReadingatriumStage.Degraded, h.stage)
+        assertEquals(ReadingatriumStage.Ready, h.stage)
     }
 
     @Test
@@ -191,6 +190,7 @@ class ReadingatriumHostTest {
     fun `remaining gloom on second setter does not increment gloom count again`() {
         val h = ReadingatriumHost()
         h.dispatch(ReadingatriumEvent.SetArea(10000f))
+        h.dispatch(ReadingatriumEvent.SetSkylight(0f))
         assertTrue(h.state.gloom)
         assertEquals(1, h.stats.gloomCount)
         // 天窗比调到 0.1：通量 0.085 仍低于 0.25，幽暗状态延续，不再二次累计。

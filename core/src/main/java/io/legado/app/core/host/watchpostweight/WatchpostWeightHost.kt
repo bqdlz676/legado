@@ -104,7 +104,7 @@ object WatchpostWeightHost {
 
     /** 得分落档：0.7 以上首选，0.4 以上可用，其余勉强；负分归勉强。 */
     fun bandOf(score: Double): ScoreBand =
-        ScoreBand.values().lastOrNull { score >= it.minScore } ?: ScoreBand.WEAK
+        ScoreBand.values().firstOrNull { score >= it.minScore } ?: ScoreBand.WEAK
 
     /**
      * 两方案名次对照：同一线路在等权与时延优先两套榜单中的名次差。

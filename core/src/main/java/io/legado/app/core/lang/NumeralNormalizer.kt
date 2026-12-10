@@ -162,7 +162,7 @@ object NumeralNormalizer {
         var total = 0L
         var section = 0L
         var digit = 0L
-        var prevMultiplier = false
+        var prevMultiplierPlace: NumeralPlace? = null
         var place = NumeralPlace.UNIT
 
         for (i in start until end) {
@@ -170,13 +170,16 @@ object NumeralNormalizer {
             val digitValue = CN_DIGIT[ch]
             if (digitValue != null) {
                 digit = digitValue.toLong()
-                prevMultiplier = false
+                prevMultiplierPlace = null
                 continue
             }
             val mult = CN_MULTIPLIER[ch]
                 ?: return RunResult.Illegal("非数字字符误入片段")
-            if (prevMultiplier) {
-                return RunResult.Illegal("进位字相邻「${raw.substring(start, end)}」")
+            // 相邻进位字仅允许档位向上进位（如「十→万」）；同级或降级相邻判结构非法。
+            prevMultiplierPlace?.let { prev ->
+                if (mult.place.ordinal <= prev.ordinal) {
+                    return RunResult.Illegal("进位字相邻「${raw.substring(start, end)}」")
+                }
             }
             val cur = if (digit > 0) digit else 1L
             when (mult.place) {
@@ -192,7 +195,7 @@ object NumeralNormalizer {
             }
             if (mult.place.ordinal > place.ordinal) place = mult.place
             digit = 0
-            prevMultiplier = true
+            prevMultiplierPlace = mult.place
         }
 
         val value = total + section + digit

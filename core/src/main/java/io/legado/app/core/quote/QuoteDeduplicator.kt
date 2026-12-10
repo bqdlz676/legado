@@ -104,9 +104,10 @@ object QuoteDeduplicator {
             byNormalized.getOrPut(normalizeText(record.text)) { mutableListOf() }.add(record)
         }
         return byNormalized.values.map { bucket ->
-            val kept = bucket.maxWith(
+            // 时间戳降序取最新；并列按 id 字典序升序取小者。排序后取首条，避免降序比较器被 maxWith 反向解读。
+            val kept = bucket.sortedWith(
                 compareByDescending<QuoteExcerptRecord> { it.timestamp }.thenBy { it.id },
-            )
+            ).first()
             DedupedExcerpt(
                 record = kept,
                 sourceCount = bucket.size,

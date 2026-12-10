@@ -54,7 +54,8 @@ class WidgetRefreshPlannerTest {
 
     @Test
     fun `refresh now when interval elapsed and content changed`() {
-        val state = refreshNow(WidgetRefreshPlanner.plan(request()))
+        // 默认节流间隔 60_000ms，本用例放宽到 4_000ms 使 elapsed 5_000 落在带外可立即刷新。
+        val state = refreshNow(WidgetRefreshPlanner.plan(request(minIntervalMs = 4_000L)))
 
         assertEquals(5_000L, state.elapsedMs)
         assertEquals(false, state.firstLaunch)
@@ -239,7 +240,7 @@ class WidgetRefreshPlannerTest {
 
     @Test
     fun `same request yields idempotent verdict fields`() {
-        val snapshot = request()
+        val snapshot = request(minIntervalMs = 4_000L)
         val first = WidgetRefreshPlanner.plan(snapshot)
         val second = WidgetRefreshPlanner.plan(snapshot)
 
@@ -253,7 +254,7 @@ class WidgetRefreshPlannerTest {
     @Test
     fun `distinct fingerprints do not skip redraw`() {
         val state = WidgetRefreshPlanner.plan(
-            request(fingerprint = "fp-b", previousFingerprint = "fp-a"),
+            request(fingerprint = "fp-b", previousFingerprint = "fp-a", minIntervalMs = 4_000L),
         )
 
         assertTrue("指纹有变不应跳过：$state", state is WidgetRefreshState.RefreshNow)

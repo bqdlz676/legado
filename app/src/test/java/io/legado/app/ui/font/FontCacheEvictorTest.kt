@@ -145,7 +145,8 @@ class FontCacheEvictorTest {
                 entry("y", 20, atMs = 200),
                 entry("z", 10, atMs = 100),
             ),
-            capacityBytes = 25,
+            // 淘汰 z(10)+y(20)=30 后留存 x=30，须落在容量内；容量取 30（原 25 会把 x 一并排出）。
+            capacityBytes = 30,
             maxItems = MAX_ITEMS,
         )
 

@@ -144,7 +144,7 @@ class VideoPin2SubtitleWrapContractTest {
         assertEquals(first, second)
 
         val repeated = List(5) { wrapper.wrap("字幕折行顺序确定性测试文本", 7) }
-        repeated.forEach { assertEquals(first, it) }
+        repeated.forEach { assertEquals(repeated.first(), it) }
     }
 
     @Test

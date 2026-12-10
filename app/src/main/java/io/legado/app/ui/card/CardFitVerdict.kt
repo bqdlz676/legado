@@ -152,8 +152,9 @@ sealed class CardFitVerdict {
  */
 object CardFitEvaluator {
 
-    /** 行距系数：单行高 = 字号(sp) × 本系数；规格未给行距，按 1.35 倍字身估算，实际行高归度量端口。 */
-    const val LINE_HEIGHT_RATIO: Float = 1.35f
+    /** 行距系数：单行高 = 字号(sp) × 本系数；规格未给行距，按宿主卡片 `lineHeight = fontSize * 1.25f`
+     *  共识档（Category / Classic / EmptyState / SettingRow / Topic 五张宿主卡同值）折算，实际行高归度量端口。 */
+    const val LINE_HEIGHT_RATIO: Float = 1.25f
 
     /** 卡片上下内边距合计（dp）：顶 + 底之和；规格通用 token 只定卡间距 12dp，垂直内边距按同值兜底。 */
     const val VERTICAL_PADDING_DP: Float = 12f

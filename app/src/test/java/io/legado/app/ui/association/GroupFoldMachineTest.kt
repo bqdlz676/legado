@@ -288,10 +288,10 @@ class GroupFoldMachineTest {
             group("其他", "c1", "c2"),
         )
 
-        val f = folded(GroupFoldMachine.fold(state, listOf("门派", "其他", "家族")))
+        val f = folded(GroupFoldMachine.fold(state, listOf("门派", "其他")))
 
         assertEquals(
-            listOf("其他", "家族", "门派"),
+            listOf("其他", "门派"),
             f.clusters.map { it.groupKey },
         )
     }

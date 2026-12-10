@@ -72,7 +72,11 @@ class TorquewweightHost {
             // 出力归一化：min-max 映射到 0 到 1；量程为零说明全员持平，取中性满分 1.0
             val normOutput = normalize(item.record.outputRatio, outMin, outMax)
             // 绳耗归一化：绳耗越小越好，故取反向后映射；量程为零同样取中性满分 1.0
-            val ropeScore = 1.0 - normalize(item.record.ropeCost, ropeMin, ropeMax)
+            val ropeScore = if (ropeMax > ropeMin) {
+                1.0 - normalize(item.record.ropeCost, ropeMin, ropeMax)
+            } else {
+                1.0
+            }
             val score = scheme.outputWeight * normOutput + scheme.ropeWeight * ropeScore
             // 两段贡献占比：各段加权分除以综合分；综合分为零时两段各半，避免除零
             val outputShare = if (score > 0.0) scheme.outputWeight * normOutput / score else 0.5

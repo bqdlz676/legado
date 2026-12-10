@@ -55,7 +55,7 @@ class HighlightHitResolverTest {
 
     @Test
     fun `snippet summary wraps hit with surrounding context`() {
-        val text = "一二三四五六七八九十".repeat(3)
+        val text = "甲".repeat(10) + "十一" + "乙".repeat(18)
         val sources = listOf(source(0, text, span(10, 12, HighlightMark.LIGHT_NOTE)))
 
         val state = HighlightHitResolver.search("十一", sources)
@@ -228,10 +228,10 @@ class HighlightHitResolverTest {
     @Test
     fun `cross chapter sort orders chapter asc then offset asc`() {
         val sources = listOf(
-            source(1, "乙章节乙章节", span(1, 3, HighlightMark.KEY_POINT)),
+            source(1, "章节乙章节", span(0, 2, HighlightMark.KEY_POINT)),
             source(
                 0,
-                "甲章节甲章节甲章节",
+                "甲章节甲乙章节",
                 span(5, 7, HighlightMark.GOLD_MARK),
                 span(1, 3, HighlightMark.SECONDARY),
             ),

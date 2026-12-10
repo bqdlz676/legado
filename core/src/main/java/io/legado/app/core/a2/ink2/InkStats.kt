@@ -53,10 +53,10 @@ class InkStatsRecorder {
     private var radiusSum = 0.0
     private var wetCount = 0L
 
-    /** 上报一次归档：累计上墨次数、档位次数与临界/非法标记。 */
+    /** 上报一次归档：累计上墨次数、档位次数与临界/非法标记。临界抖动条目不进档位桶，单计 ambiguous 标记。 */
     fun record(tier: TierResult) {
         inkCount++
-        tierCounts[tier.tier.ordinal]++
+        if (!tier.ambiguous) tierCounts[tier.tier.ordinal]++
         if (tier.ambiguous) ambiguous++
         if (tier.invalid) invalid++
     }

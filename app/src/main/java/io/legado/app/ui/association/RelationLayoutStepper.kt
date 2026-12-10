@@ -109,14 +109,17 @@ object RelationLayoutStepper {
     }
 
     /**
-     * 生成初始坐标快照：首步无既有坐标时，节点按确定性圆环均匀落位（中心 + 等角环），
-     * 不用随机数，同输入两次落位逐点一致。
+     * 生成初始坐标快照：首步无既有坐标时，节点按确定性圆环在中心附近紧凑落位（中心 + 等角环），
+     * 不用随机数，同输入两次落位逐点一致。环半径锚定弹簧自然长度量级（不随画布短边放大），
+     * 避免初始间距过大、首步斥力位移落到收敛阈值以下而误判收敛。
      */
     fun seedSnapshot(graph: LayoutGraph, bounds: LayoutBounds): LayoutSnapshot {
         val n = graph.nodes.size
         val centerX = (bounds.minX + bounds.maxX) / 2.0
         val centerY = (bounds.minY + bounds.maxY) / 2.0
-        val ringRadius = minOf(bounds.maxX - bounds.minX, bounds.maxY - bounds.minY) * RING_RADIUS_RATIO
+        val halfW = (bounds.maxX - bounds.minX) / 2.0
+        val halfH = (bounds.maxY - bounds.minY) / 2.0
+        val ringRadius = minOf(LayoutLimits.DEFAULT_REST_LENGTH * SEED_RING_RADIUS_RATIO, halfW, halfH)
         val points = graph.nodes.mapIndexed { index, node ->
             val angle = 2.0 * Math.PI * index / n.coerceAtLeast(1)
             val x = if (n == 1) centerX else centerX + ringRadius * cos(angle)
@@ -304,8 +307,8 @@ object RelationLayoutStepper {
     /** 重合点方向的序号步长（弧度）：与黄金角叠加，保证 i/j 互换时方向仍不同。 */
     private const val INDEX_ANGLE_STEP: Double = 0.7
 
-    /** 圆环落位半径相对画布短边的比例：首步均匀散开，不贴边。 */
-    private const val RING_RADIUS_RATIO: Double = 0.28
+    /** 初始落环半径相对弹簧自然长度的比例：首步在中心附近成紧凑小簇，不随画布尺寸放大。 */
+    private const val SEED_RING_RADIUS_RATIO: Double = 0.5
 
     /** 权重收缩封顶：边权重超过此值不再继续缩短理想长度。 */
     private const val WEIGHT_CAP: Double = 10.0

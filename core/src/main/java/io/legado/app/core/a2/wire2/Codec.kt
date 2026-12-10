@@ -85,7 +85,7 @@ object WireCodec {
         if (bad) {
             onReplaced()
             builder.append(REPLACEMENT)
-            return 1
+            return length
         }
         builder.appendCodePoint(codePoint)
         return length

@@ -8,8 +8,8 @@ package io.legado.app.core.render
  * 携带行数）、拒绝（带原因码与实测取值）。本件不读字形度量、不读皮肤字号、不分配列宽、
  * 不绘边框像素；真实行高由接线层度量端口回填。
  *
- * 〔判定顺序〕页面可用高闸 → 行数上限闸 → 表头行数闸 → 行号 / 行高逐行闸 → 单行超整页高
- * 闸 → 表头合计超整页高闸 → 贪心装页（首页装表头 + 数据行；装不下换页，新页重复表头行）→
+ * 〔判定顺序〕页面可用高闸 → 行数上限闸 → 表头行数闸 → 行号 / 行高逐行闸 → 表头合计超整页高
+ * 闸 → 单行超整页高闸 → 贪心装页（首页装表头 + 数据行；装不下换页，新页重复表头行）→
  * 新页首行放不下闸 → 页数上限闸。任一非法维度落封闭 sealed 分支，不抛裸异常、不补默认行高。
  *
  * 〔装页口径〕每页先计入表头占高，数据行按输入序贪心续装；剩余高容得下才落本页，容不下
@@ -128,22 +128,24 @@ object TablePageSplitter {
         val headerHeight = headerRows.sumOf { it.heightCells.toDouble() }.toFloat()
         val epsilon = config.epsilon.toDouble()
 
-        // 单行超整页高闸：任一行高 > 整页可用高，单页容不下，回报该行。
-        val tallRow = rows.firstOrNull { it.heightCells.toDouble() > availableCells + epsilon }
-        if (tallRow != null) {
-            return reject(
-                events,
-                "行 ${tallRow.rowIndex} 高 ${tallRow.heightCells} 格 > 整页可用 $availableCells 格；" +
-                    "须上层拆行 / 放宽版心",
-                TablePageRejectReason.ROW_TALLER_THAN_PAGE,
-            )
-        }
-        // 表头合计超整页高闸：表头整组放不下，换页重复也无从谈起。
+        // 表头合计超整页高闸：先于单行超高判定——表头行本身超高时按「表头整组放不下」回源。
         if (headerHeight.toDouble() > availableCells + epsilon) {
             return reject(
                 events,
                 "表头合计高 $headerHeight 格 > 整页可用 $availableCells 格；" +
                     "表头整组放不下，须上层减表头行或放宽版心",
+                TablePageRejectReason.ROW_TALLER_THAN_PAGE,
+            )
+        }
+        // 单行超整页高闸：数据行高 > 整页可用高，单页容不下，回报该行。
+        val tallRow = rows.subList(headerRowCount, rows.size).firstOrNull {
+            it.heightCells.toDouble() > availableCells + epsilon
+        }
+        if (tallRow != null) {
+            return reject(
+                events,
+                "行 ${tallRow.rowIndex} 高 ${tallRow.heightCells} 格 > 整页可用 $availableCells 格；" +
+                    "须上层拆行 / 放宽版心",
                 TablePageRejectReason.ROW_TALLER_THAN_PAGE,
             )
         }

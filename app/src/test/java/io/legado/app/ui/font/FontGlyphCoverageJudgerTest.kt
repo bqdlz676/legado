@@ -104,7 +104,7 @@ class FontGlyphCoverageJudgerTest {
     @Test
     fun `charset dedup counts repeated char once`() {
         val state = FontGlyphCoverageJudger.judge(
-            "AAAA",
+            "aaaa",
             listOf(candidate("latin", 0x0061)),
         )
 
@@ -161,7 +161,7 @@ class FontGlyphCoverageJudgerTest {
     @Test
     fun `tie break selects lexicographic name`() {
         val state = FontGlyphCoverageJudger.judge(
-            "字",
+            "一",
             listOf(
                 candidate("b-song", 0x4E00),
                 candidate("a-song", 0x4E00),

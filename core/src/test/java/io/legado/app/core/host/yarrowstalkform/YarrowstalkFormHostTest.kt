@@ -40,8 +40,8 @@ class YarrowstalkFormHostTest {
             totalStalks = 49,
             records = listOf(
                 ChangeRecord(24, 25, 1, 5),
-                ChangeRecord(20, 20, 1, 4),
-                ChangeRecord(16, 16, 1, 4)
+                ChangeRecord(24, 20, 1, 4),
+                ChangeRecord(20, 20, 1, 4)
             )
         )
         val outcome = host.evaluate(input)
@@ -73,8 +73,8 @@ class YarrowstalkFormHostTest {
             totalStalks = 49,
             records = listOf(
                 ChangeRecord(24, 25, 1, 5),
-                ChangeRecord(20, 20, 1, 8),
-                ChangeRecord(16, 16, 1, 4)
+                ChangeRecord(24, 20, 1, 8),
+                ChangeRecord(18, 18, 1, 4)
             )
         )
         val outcome = host.evaluate(input)
@@ -177,8 +177,8 @@ class YarrowstalkFormHostTest {
             totalStalks = 49,
             records = listOf(
                 ChangeRecord(24, 25, 1, 5),
-                ChangeRecord(20, 20, 1, 4),
-                ChangeRecord(16, 16, 1, 4)
+                ChangeRecord(24, 20, 1, 4),
+                ChangeRecord(20, 20, 1, 4)
             )
         )
         val statsOutcome = stats.summarize(host.evaluate(input))
@@ -232,8 +232,8 @@ class YarrowstalkFormHostTest {
             totalStalks = 49,
             records = listOf(
                 ChangeRecord(24, 25, 1, 5),
-                ChangeRecord(20, 20, 1, 4),
-                ChangeRecord(16, 16, 1, 4)
+                ChangeRecord(24, 20, 1, 4),
+                ChangeRecord(20, 20, 1, 4)
             )
         )
         val s = stats.summarize(host.evaluate(input))

@@ -19,9 +19,8 @@ class ShelfproscaeniumHostTest {
         val h = host()
         h.dispatch(ShelfproscaeniumEvent.SetWidth(3000))
         h.dispatch(ShelfproscaeniumEvent.SetDepth(1200))
-        // Width 阶段 depth 缺省 400，比 7.5>3.2 已触发过扁并 latch；degraded 不随后续事件复位，落 Degraded。
-        // 最终 aspect=3000/1200=2.5，flat 覆盖回 false；sight=2.4/2.5=0.96。
-        assertEquals(ShelfproscaeniumStage.Degraded, h.stage)
+        // 齐套后 aspect=3000/1200=2.5，未越 3.2 闸门，flat=false；无 clamped/flat，落 Ready。sight=2.4/2.5=0.96。
+        assertEquals(ShelfproscaeniumStage.Ready, h.stage)
         assertEquals(3000, h.state.spec.stageWidthMm)
         assertEquals(1200, h.state.spec.depthMm)
         assertEquals(0.96f, h.state.sight, 1e-5f)
@@ -44,8 +43,8 @@ class ShelfproscaeniumHostTest {
         h.dispatch(ShelfproscaeniumEvent.SetDepth(1600))
         assertEquals(ShelfproscaeniumStage.Degraded, h.stage)
         assertTrue(h.state.flat)
-        // Width 阶段 depth 缺省 400 比 16>3.2 计 1，Depth 后 6400/1600=4.0>3.2 再计 1，共 2。
-        assertEquals(2, h.stats.flatCount)
+        // 进深齐套后 6400/1600=4.0>3.2 判过扁，落一次 flatCount；sight=2.4/4.0=0.6。
+        assertEquals(1, h.stats.flatCount)
         assertEquals(0.6f, h.state.sight, 1e-5f)
     }
 
@@ -54,10 +53,10 @@ class ShelfproscaeniumHostTest {
         val h = host()
         h.dispatch(ShelfproscaeniumEvent.SetWidth(3200))
         h.dispatch(ShelfproscaeniumEvent.SetDepth(1000))
-        // Width 阶段 depth 缺省 400 比 8.0>3.2 已触发过扁并 latch；最终 aspect=3.2 不大于闸门，flat 回 false，但 degraded 保持。
-        assertEquals(ShelfproscaeniumStage.Degraded, h.stage)
+        // 齐套后 aspect=3.2，严格大于闸门才判过扁，等号不判；flat=false，无降级落 Ready。
+        assertEquals(ShelfproscaeniumStage.Ready, h.stage)
         assertFalse(h.state.flat)
-        assertEquals(1, h.stats.flatCount)
+        assertEquals(0, h.stats.flatCount)
     }
 
     @Test

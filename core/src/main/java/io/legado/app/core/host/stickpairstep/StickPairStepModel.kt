@@ -1,5 +1,7 @@
 package io.legado.app.core.host.stickpairstep
 
+import kotlin.math.abs
+
 /**
  * 配双分阶注记模型。
  *
@@ -62,6 +64,9 @@ object StickPairStepSpec {
     /** 配双阶上界展示值：工艺上无硬上限，注记里用一个大值占位。 */
     const val OPEN_END = 999.0
 
+    /** 分界值比较 FP 容差（mm）：头尾径相减有 ~1e-16 量级误差，吸收后临界仍归低阶。 */
+    const val BOUND_EPS: Double = 1e-9
+
     /** 五阶定名，下标 1..5 对齐 stageIndex。 */
     val STAGE_NAMES = listOf("", "断料", "削头", "磨圆", "上漆", "配双")
 
@@ -106,10 +111,10 @@ object StickPairStepModel {
 
     /** 判断一个差值是否恰好等于某条分界值；浮点比较用相等判定，口径内分界为定值。 */
     fun isBoundary(deltaMm: Double): Boolean {
-        return deltaMm == StickPairStepSpec.BOUND_1 ||
-            deltaMm == StickPairStepSpec.BOUND_2 ||
-            deltaMm == StickPairStepSpec.BOUND_3 ||
-            deltaMm == StickPairStepSpec.BOUND_4
+        return abs(deltaMm - StickPairStepSpec.BOUND_1) <= StickPairStepSpec.BOUND_EPS ||
+            abs(deltaMm - StickPairStepSpec.BOUND_2) <= StickPairStepSpec.BOUND_EPS ||
+            abs(deltaMm - StickPairStepSpec.BOUND_3) <= StickPairStepSpec.BOUND_EPS ||
+            abs(deltaMm - StickPairStepSpec.BOUND_4) <= StickPairStepSpec.BOUND_EPS
     }
 
     /** 取某阶的区间上下界；阶号越界返回零区间，不抛异常。 */
@@ -147,13 +152,13 @@ object StickPairStepModel {
      */
     fun classify(deltaMm: Double): StickPairStepResult {
         val (index, lower, upper) = when {
-            deltaMm <= StickPairStepSpec.BOUND_1 ->
+            deltaMm <= StickPairStepSpec.BOUND_1 + StickPairStepSpec.BOUND_EPS ->
                 Triple(1, 0.0, StickPairStepSpec.BOUND_1)
-            deltaMm <= StickPairStepSpec.BOUND_2 ->
+            deltaMm <= StickPairStepSpec.BOUND_2 + StickPairStepSpec.BOUND_EPS ->
                 Triple(2, StickPairStepSpec.BOUND_1, StickPairStepSpec.BOUND_2)
-            deltaMm <= StickPairStepSpec.BOUND_3 ->
+            deltaMm <= StickPairStepSpec.BOUND_3 + StickPairStepSpec.BOUND_EPS ->
                 Triple(3, StickPairStepSpec.BOUND_2, StickPairStepSpec.BOUND_3)
-            deltaMm <= StickPairStepSpec.BOUND_4 ->
+            deltaMm <= StickPairStepSpec.BOUND_4 + StickPairStepSpec.BOUND_EPS ->
                 Triple(4, StickPairStepSpec.BOUND_3, StickPairStepSpec.BOUND_4)
             else ->
                 Triple(5, StickPairStepSpec.BOUND_4, StickPairStepSpec.OPEN_END)

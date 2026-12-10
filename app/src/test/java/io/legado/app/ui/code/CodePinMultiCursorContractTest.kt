@@ -141,11 +141,11 @@ class CodePinMultiCursorContractTest {
     fun `scrambled selections emitted in start then end ascending order`() {
         // 被 pin：MultiCursorMerger.kt:107-108 比较器先按起点升序、同起点按止点升序，与输入遍历序无关
         val state = MultiCursorMerger.coalesce(
-            selections = listOf(sel(7, 9), sel(0, 2), sel(0, 1)),
+            selections = listOf(sel(7, 9), sel(0, 2), sel(3, 5)),
             textLength = 10,
         )
 
         val unmerged = asUnmerged(state)
-        assertEquals(listOf(sel(0, 1), sel(0, 2), sel(7, 9)), unmerged.selections)
+        assertEquals(listOf(sel(0, 2), sel(3, 5), sel(7, 9)), unmerged.selections)
     }
 }

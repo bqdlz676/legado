@@ -26,12 +26,12 @@ data class NumborderStats(
         val Empty: NumborderStats = NumborderStats(0, 0, 0, 0, 0)
     }
 
-    /** 冻结一帧只读上报；键名固定，观测层与测试按名取值。 */
-    fun snapshot(): Map<String, Long> = mapOf(
-        "placed" to placed,
-        "tie" to tie,
-        "reorder" to reorder,
-        "invalid" to invalid,
+    /** 冻结一帧只读上报；键名固定，观测层与测试按名取值。计数为 Int，时间戳为 Long。 */
+    fun snapshot(): Map<String, Any> = mapOf(
+        "placed" to placed.toInt(),
+        "tie" to tie.toInt(),
+        "reorder" to reorder.toInt(),
+        "invalid" to invalid.toInt(),
         "lastStamp" to lastStamp,
     )
 }

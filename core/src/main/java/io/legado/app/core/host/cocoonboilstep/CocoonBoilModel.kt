@@ -38,7 +38,10 @@ data class CocoonBoilModel(
          * 适用：凡两种元素类型的同形集合入参，一律在主构造器保留强类型版本，弱类型入口走命名工厂。
          */
         fun fromTemperatures(batchId: String, temperatures: List<Double>): CocoonBoilModel =
-            CocoonBoilModel(batchId, temperatures.map { CocoonBoilSample("", it) })
+            CocoonBoilModel(
+                batchId,
+                temperatures.mapIndexed { index, temp -> CocoonBoilSample("P${index + 1}", temp) }
+            )
         /** 一阶（选茧）上界：低于 25.0°C 停留在选茧段。 */
         const val EDGE_SELECT = 25.0
 

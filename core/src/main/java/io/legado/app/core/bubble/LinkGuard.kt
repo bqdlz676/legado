@@ -87,7 +87,8 @@ object LinkGuard {
         } else {
             null
         }
-        if (host == null) {
+        // 缺主机闸只约束 http/https；mailto / tel 无主机概念，null 属正常放行形态。
+        if (host == null && (normalizedScheme == "http" || normalizedScheme == "https")) {
             return LinkGuardState.Rejected(
                 reason = LinkRejectReason.HOST_MISSING,
                 message = "$normalizedScheme 链接缺主机段（如 https:///path 或 https://），不予放行",

@@ -107,10 +107,10 @@ class IngotBlankHost(private val spec: IngotBlankSpec? = null) {
         return t
     }
 
-    /** 逐字段有效性：直径有限且在阈值内；穿径有限非负且小于直径；厚度有限且大于零。 */
+    /** 逐字段有效性：直径有限且在阈值内；穿径有限非负（直径缺失时跨径比较不成立，只查自身）；厚度有限且大于零。 */
     private fun fieldFlags(d: Double, h: Double, t: Double, s: IngotBlankSpec): IngotBlankFieldFlags {
         val diameterValid = d.isFinite() && d > s.microThresholdMm && d < s.hugeThresholdMm
-        val holeValid = h.isFinite() && h >= IngotBlankRules.MIN_SANE_HOLE_MM && h < d
+        val holeValid = h.isFinite() && h >= IngotBlankRules.MIN_SANE_HOLE_MM && (!d.isFinite() || h < d)
         val thicknessValid = t.isFinite() && t > 0.0
         return IngotBlankFieldFlags(diameterValid, holeValid, thicknessValid)
     }

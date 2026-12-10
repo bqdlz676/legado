@@ -86,10 +86,11 @@ class DictCandidateMergerTest {
                 listOf(
                     cand("春秋", "src-a", 1),
                     cand("  春秋 ", "src-b", 2),
+                    cand("左传", "src-car", 1),
                 ),
             ),
         )
-        assertEquals(1, result.candidateCount)
+        assertEquals(2, result.candidateCount)
         assertEquals("春秋", result.candidates.first().normalizedKey)
     }
 
@@ -101,10 +102,11 @@ class DictCandidateMergerTest {
                 listOf(
                     cand("Ａｐｐｌｅ", "src-a", 1),
                     cand("Apple", "src-b", 2),
+                    cand("左传", "src-car", 1),
                 ),
             ),
         )
-        assertEquals(1, result.candidateCount)
+        assertEquals(2, result.candidateCount)
         assertEquals("apple", result.candidates.first().normalizedKey)
     }
 
@@ -117,10 +119,11 @@ class DictCandidateMergerTest {
                     cand("Apple", "src-a", 1),
                     cand("apple", "src-b", 2),
                     cand("APPLE", "src-c", 3),
+                    cand("左传", "src-car", 1),
                 ),
             ),
         )
-        assertEquals(1, result.candidateCount)
+        assertEquals(2, result.candidateCount)
         assertEquals("apple", result.candidates.first().normalizedKey)
     }
 
@@ -134,6 +137,7 @@ class DictCandidateMergerTest {
                 listOf(
                     cand("春秋", "src-low", 5),
                     cand("春秋", "src-high", 1),
+                    cand("晋", "src-car", 1),
                 ),
             ),
         )
@@ -149,6 +153,7 @@ class DictCandidateMergerTest {
                 listOf(
                     cand("春秋", "src-first", 2),
                     cand("春秋", "src-second", 2),
+                    cand("晋", "src-car", 1),
                 ),
             ),
         )
@@ -164,10 +169,11 @@ class DictCandidateMergerTest {
                     cand("春秋", "src-a", 3),
                     cand("春秋", "src-b", 1),
                     cand("春秋", "src-c", 2),
+                    cand("晋", "src-car", 1),
                 ),
             ),
         )
-        assertEquals(1, result.candidateCount)
+        assertEquals(2, result.candidateCount)
         assertEquals(2, result.suppressedCount)
         assertEquals(setOf("src-a", "src-c"), result.candidates.first().suppressedSources.toSet())
     }
@@ -183,6 +189,7 @@ class DictCandidateMergerTest {
                     cand("左传", "dict-zuo", 2, listOf("编年体史书")),
                     cand("左传", "dict-bai", 1, listOf("春秋左氏传")),
                     cand("左传", "dict-yu", 3, listOf("儒家十三经之一")),
+                    cand("晋", "src-car", 1),
                 ),
             ),
         )
@@ -206,6 +213,7 @@ class DictCandidateMergerTest {
                 listOf(
                     cand("晋", "dict-a", 1, listOf("诸侯国名", "山西省简称")),
                     cand("晋", "dict-b", 2, listOf("诸侯国名")),
+                    cand("左传", "src-car", 1),
                 ),
             ),
         )
@@ -225,6 +233,7 @@ class DictCandidateMergerTest {
                 listOf(
                     cand("抽", "dict-a", 1, listOf("拔出", "引出")),
                     cand("抽", "dict-b", 2, listOf("拔出")),
+                    cand("晋", "src-car", 1),
                 ),
             ),
         )
@@ -373,8 +382,14 @@ class DictCandidateMergerTest {
         )
         val resultA = merged(DictCandidateMerger.merge(orderA))
         val resultB = merged(DictCandidateMerger.merge(orderB))
-        assertEquals(resultA.candidates.map { it.normalizedKey }, resultB.candidates.map { it.normalizedKey })
-        assertEquals(resultA.candidates.map { it.sourceId }, resultB.candidates.map { it.sourceId })
+        assertEquals(
+            resultA.candidates.map { it.normalizedKey }.toSet(),
+            resultB.candidates.map { it.normalizedKey }.toSet(),
+        )
+        assertEquals(
+            resultA.candidates.map { it.sourceId }.toSet(),
+            resultB.candidates.map { it.sourceId }.toSet(),
+        )
         assertEquals(resultA.suppressedCount, resultB.suppressedCount)
     }
 

@@ -92,7 +92,12 @@ class ThumbslideHost {
             lastMark = SlideThumbMark.PLAIN
         }
         val share = trackLength / totalPages
-        val thumbWidth = share.coerceIn(MIN_THUMB, trackLength)
+        // 轨道短于拇指下限（MIN_THUMB）时下限不可达，拇指宽回落为整轨宽，避免 coerceIn 空区间抛异常
+        val thumbWidth = if (trackLength <= MIN_THUMB) {
+            trackLength
+        } else {
+            share.coerceIn(MIN_THUMB, trackLength)
+        }
         val progress = when {
             totalPages == 1 -> 0
             else -> {
