@@ -37,21 +37,13 @@ fun ReadStyleConfigPanel(
     val context = LocalContext.current
 
     // 正文行距：数值 [-10, 40] ↔ 进度 [0, 50]，显示倍率文案。
-    var lineSpacingProgress by remember {
-        mutableIntStateOf(lineSpacingToProgress(ReadBookConfig.lineSpacingExtra))
-    }
+    var lineSpacingProgress by remember { mutableIntStateOf(lineSpacingToProgress(ReadBookConfig.lineSpacingExtra)) }
     // 标题行距：数值 [-20, 30] ↔ 进度 [0, 50]，显示倍率文案。
-    var titleLineSpacingProgress by remember {
-        mutableIntStateOf(titleLineSpacingToProgress(ReadBookConfig.titleLineSpacingExtra))
-    }
+    var titleLineSpacingProgress by remember { mutableIntStateOf(titleLineSpacingToProgress(ReadBookConfig.titleLineSpacingExtra)) }
     // 标题数字间距：数值 [-50, 100] ↔ 进度 [0, 150]，显示整数间距。
-    var titleNumberSpacingProgress by remember {
-        mutableIntStateOf(titleNumberSpacingToProgress(ReadBookConfig.titleNumberSpacing))
-    }
+    var titleNumberSpacingProgress by remember { mutableIntStateOf(titleNumberSpacingToProgress(ReadBookConfig.titleNumberSpacing)) }
     // 提示字号：数值 [5, 50] ↔ 进度 [0, 45]，显示整数 sp。
-    var tipTextSizeProgress by remember {
-        mutableIntStateOf(tipTextSizeToProgress(ReadTipConfig.tipTextSize))
-    }
+    var tipTextSizeProgress by remember { mutableIntStateOf(tipTextSizeToProgress(ReadTipConfig.tipTextSize)) }
 
     Column(
         modifier = modifier

@@ -11,7 +11,8 @@ import java.util.LinkedHashMap
  *
  * 归并口径（两两判同一，规则前置拦截后置）：逐字相同 → 字符集相同（去重排序逐位一致，本件自实现）
  * → 一方为另一方前缀且长度差 ≤ [PREFIX_MAX_LENGTH_DIFF] 视作简称 → 剥敬称前后缀后核心相同 →
- * 字号 / 号表同键。规则皆不中不归并；别名跨两组重复 → 歧义留痕，不猜正名。
+ * 字号 / 号表同键。规则皆不中不归并；多条目输入里未与任何条目坐实同一的独立条目
+ * 落 [AliasMergeResult.Degraded] 未决留痕，不并入干净归并；别名跨两组重复 → 歧义留痕，不猜正名。
  * 正名择定：频次降序 → 笔画少（内置小表，未收录记 0）→ 字典序；别名并集首见顺序，正名不入别名。
  *
  * 纯 JVM：不 import Android / Compose / ui，不联网；繁简 / 异体 / 字号 / 笔画均内置小常量表，
@@ -173,8 +174,9 @@ object ArtifactAliasMerge {
         if (unresolved.isNotEmpty()) {
             return AliasMergeResult.Degraded(
                 groups = groups,
-                reason = "标签「${unresolved.joinToString("、")}」未被内置字号表收录且含笔画表未登记字，" +
-                    "未决对未强行归并；已确定的组照常返回，待全量字表片补入后复核",
+                reason = "标签「${unresolved.joinToString("、")}」未能与同批条目坐实同一" +
+                    "（未被字号表收录 / 含笔画表未登记字 / 规则皆不中），未决对未强行归并；" +
+                    "已确定的组照常返回，待全量字表片补入后复核",
             )
         }
 
@@ -328,14 +330,23 @@ object ArtifactAliasMerge {
         return conflicts.sortedBy { it.label }
     }
 
-    /** 未决标签：未被字号表收录且含笔画表未登记字的标签；多成员组内标签已由规则坐实，剔除。 */
+    /**
+     * 未决标签：两类都留未决痕——① 未被字号表收录且含笔画表未登记字；② 多条目输入里
+     * 未与任何条目坐实同一的单成员组（独立分态）。多成员组内标签已由规则坐实，剔除；
+     * 单条目输入不存在同组对照，不因本表未覆盖而落降级。
+     */
     private fun collectUnresolved(entries: List<NormalizedEntry>, groups: List<AliasGroup>): List<String> {
         val unresolved = mutableListOf<String>()
+        // 单成员组标签：这些条目没有被任一归并规则与同批条目坐实同一。
+        val singletonLabels = groups.filter { it.members.size == 1 }
+            .flatMap { listOf(it.canonical) + it.aliases }
+        val hasSibling = entries.size >= 2
         entries.forEach { entry ->
             val labels = listOf(entry.name) + entry.aliases
             labels.forEach { label ->
                 val covered = label in STYLE_COURTESY_TABLE || label.all { it in STROKE_TABLE }
-                if (!covered && label !in unresolved) unresolved += label
+                val unmatchedSingleton = hasSibling && label in singletonLabels
+                if ((!covered || unmatchedSingleton) && label !in unresolved) unresolved += label
             }
         }
         // 已并入多成员组的标签不算未决：组内同一性已由其余规则坐实。

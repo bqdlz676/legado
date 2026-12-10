@@ -183,6 +183,17 @@ internal object PersonDirectory {
         rebuild()
     }
 
+    /**
+     * 仅供单测：清空外部注册档案，索引回到种子档案初始态。
+     * 为什么需要：目录是进程内单例，跨用例 / 跨测试类共享；合成人名若与他类用例撞名，
+     * 残留档案会把单命中误判成同名歧义。生产路径不调用本方法。
+     */
+    @Synchronized
+    fun resetForTest() {
+        external.clear()
+        rebuild()
+    }
+
     /** 注册同名分组持久化表（person_dup.txt 解析灌入）。 */
     @Synchronized
     fun registerDuplicates(rows: List<PersonDupRow>) {

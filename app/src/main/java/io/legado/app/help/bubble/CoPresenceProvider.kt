@@ -83,8 +83,10 @@ object CoPresenceProvider : BubbleProvider {
         val selected = selectDefault(all, anchor)
             ?: return CoPresenceResult.Ambiguous(all)
 
+        // 本人剔除口径覆盖全部自称谓：本名 / 字 / 号 / 封号 / 别称；任一项出现在名册里都不算他人。
+        val selfCallNames = selected.allCallNames
         val others = roster
-            .filter { it != selected.name && it !in selected.aliases }
+            .filter { it !in selfCallNames }
             .map(::toCoPresent)
             .distinctBy { it.personId ?: it.query }
 

@@ -27,6 +27,8 @@ class CoPresenceProviderTest {
     @Before
     fun setUp() {
         ContextAnchor.reset()
+        // 目录是跨测试类共享的单例：先清掉他类合成档案，避免撞名残留把单命中误判成同名歧义。
+        PersonDirectory.resetForTest()
         CoPresenceProvider.clearRoster()
     }
 
