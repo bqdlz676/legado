@@ -126,7 +126,8 @@ class FleckblankHostTest {
         h.dispatch(FleckblankEvent.Reset)
         h.totalZero(total = 0, nowMs = 0L)
         assertEquals(FleckblankStage.Empty, h.stage)
-        assertEquals(1, h.stats.placeholderCount)
+        // 依同件多数用例口径：Reset 只清连续空态计数器 blankCount，placeholderCount 累计保留；2+1=3。
+        assertEquals(3, h.stats.placeholderCount)
     }
 
     @Test

@@ -67,7 +67,8 @@ class NumblankHostTest {
         val s = h.inspect(7, -1, 20, 1L)
         assertEquals("digit count invalid", s.reason)
         assertEquals(BlankStage.Failed, h.stage())
-        assertEquals(1L, h.stats().snapshot()["invalid"])
+        // 依生产件 KDoc：快照计数为 Int，时间戳保留 Long。
+        assertEquals(1, h.stats().snapshot()["invalid"])
     }
 
     @Test

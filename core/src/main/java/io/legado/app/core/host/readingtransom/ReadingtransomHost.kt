@@ -116,15 +116,15 @@ class ReadingtransomHost {
         }
         ventKnown = true
 
-        // 判据⑤：连续同窗高同风力幂等，早退不改状态，避免重复累加吹动 / 钳制计数。
-        val idempotent = rawVent != null && rawVent == h
+        // 判据⑤：连续同窗高同风力幂等，早退不改状态；钳制优先入账，被钳制的重复入参不再走幂等早退（DP2 口径）。
+        val clamped = h < VENT_MIN || h > VENT_MAX
+        val idempotent = !clamped && rawVent != null && rawVent == h
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingtransomMark.IDEMPOTENT
             return publish()
         }
 
-        val clamped = h < VENT_MIN || h > VENT_MAX
         ventHeightDp = h.coerceIn(VENT_MIN, VENT_MAX)
         rawVent = h
 
@@ -166,15 +166,15 @@ class ReadingtransomHost {
             return state
         }
 
-        // 判据⑤：连续同风力同窗高幂等，早退不改状态。
-        val idempotent = rawWind != null && rawWind == v
+        // 判据⑤：连续同风力同窗高幂等，早退不改状态；钳制优先入账，被钳制的重复入参不再走幂等早退（DP2 口径）。
+        val clamped = v < WIND_MIN || v > WIND_MAX
+        val idempotent = !clamped && rawWind != null && rawWind == v
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingtransomMark.IDEMPOTENT
             return publish()
         }
 
-        val clamped = v < WIND_MIN || v > WIND_MAX
         windLevel = v.coerceIn(WIND_MIN, WIND_MAX)
         windSet = true
         rawWind = v

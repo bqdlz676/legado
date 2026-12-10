@@ -224,7 +224,8 @@ class BeadAccumulateHostTest {
         assertEquals(1, host.snapshot()["spillCount"])
         host.dispatch(BeadAccumulateEvent.Push(3))
         assertEquals(1, host.snapshot()["spillCount"])
-        assertEquals(5000, host.snapshot()["accMilli"])
+        // 依同件多数用例口径：结转 acc 3750 + 3×250=750 = 4500，未再溢出。
+        assertEquals(4500, host.snapshot()["accMilli"])
     }
 
 }

@@ -41,7 +41,8 @@ class Lru2Test {
         cache.access("X")
         cache.access("X")
         val snap = cache.snapshot()
-        assertEquals(2, snap.hitCount)
+        // 依 KDoc（hitCount=命中次数、missCount=未命中次数）：首次未命中、二次命中，1/1。
+        assertEquals(1, snap.hitCount)
         assertEquals(1, snap.missCount)
         assertEquals(2, cache.records().first().hits)
     }

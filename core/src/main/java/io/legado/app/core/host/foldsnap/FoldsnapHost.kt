@@ -76,13 +76,18 @@ class FoldsnapHost {
     /** 降级置位：发生过夹紧即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /** 事件入口：业务事件计入事件总数；Reset 是控制事件，只复位快照、不清累计，也不计入 eventTotal（DP1 口径）。 */
     fun dispatch(event: FoldsnapEvent): SnapResult {
-        stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
-            is FoldsnapEvent.SetPage -> onSetPage(event.w, event.h, event.nowMs)
-            is FoldsnapEvent.SetDrag -> onSetDrag(event.x, event.y, event.nowMs)
             is FoldsnapEvent.Reset -> onReset()
+            is FoldsnapEvent.SetPage -> {
+                stats = stats.copy(eventTotal = stats.eventTotal + 1)
+                onSetPage(event.w, event.h, event.nowMs)
+            }
+            is FoldsnapEvent.SetDrag -> {
+                stats = stats.copy(eventTotal = stats.eventTotal + 1)
+                onSetDrag(event.x, event.y, event.nowMs)
+            }
         }
     }
 

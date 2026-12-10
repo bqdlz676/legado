@@ -212,7 +212,8 @@ class ClaritysortweightHostTest {
         assertEquals(5, snap["eventTotal"])
         assertEquals(3, snap["validCount"])
         assertEquals(2, snap["rejectedCount"])
-        assertEquals(1, snap["balancedCount"])
+        // 依生产件 KDoc：方案分桶按有效事件所走方案计数；#1 与 #3 均走 BALANCED（钳制只单列 kClampCount），balancedCount=2。
+        assertEquals(2, snap["balancedCount"])
         assertEquals(1, snap["clarityFirstCount"])
         assertEquals(1, snap["kClampCount"])
         assertEquals(1, snap["emptyInputCount"])

@@ -1,0 +1,18 @@
+source_kind	old_name	old_value	target_slot	match_basis	confidence	distance_rgb	nearest_slot	nearest_distance_rgb	fallback_hex	note
+color	ink_bg_page	#F7F1E6	paperBase	语义槽位	high	1.0	paperBase	1.0		页面底色 ↔ paperBase；旧 #F7F1E6 与 ricePaperPure.paperBase #F6F1E6 近同值
+color	ink_bg_surface	#EFE8D8	paperRaised	语义槽位	medium	30.89	paperSunken	6.16		气泡 / 底栏 / Sheet 浮起面 ↔ paperRaised；亮度证据见 distance，若更近 paperSunken 需复核
+color	ink_text_primary	#1A1410	textPrimary	语义槽位	high	13.04	ink1	3.61		正文墨色 ↔ textPrimary
+color	ink_text_secondary	#5C4F3A	textSecondary	语义槽位	high	8.19	textSecondary	8.19		茶褐 ↔ textSecondary
+color	ink_text_tertiary	#9B9687	textTertiary	语义槽位	medium	42.73	ink5	15.3		灰褐（进度线未读段）↔ textTertiary
+color	ink_text_accent	#C23B2E	—	手动	low	-	warn	42.39	#C23B2E	朱砂 #C23B2E：新皮 accent 槽为暖金、无红槽；候选 warn(#B86432)，是否补 accent-red 槽需裁决
+color	ink_brand_gold	#D4A54A	gold1	语义槽位	medium	57.94	gold1	57.94		暖金 ↔ gold1；旧值更亮，亮度距离见证据
+color	ink_brand_copper	#8B6914	gold2	语义槽位	medium	26.04	gold2	26.04		古铜 ↔ gold2
+color	ink_divider	#141A1410	strokeHairline	语义槽位	medium	-	ink1	3.61		8% 墨色细线 ↔ strokeHairline；角色对应，色相不同（新皮细线为金色描边）；含 alpha，RGB 距离仅供参考，透明度需单独比对
+color	ink_bg_overlay	#731A1410	scrim	语义槽位	medium	-	ink1	3.61		磨砂遮罩 ↔ scrim；旧 alpha 0x73，与新皮 scrim 透明度口径需复核；含 alpha，RGB 距离仅供参考，透明度需单独比对
+color	ink_color_link	#C23B2E	—	手动	low	-	warn	42.39	#C23B2E	链接朱砂与 text_accent 同值；新皮无 link 槽，随 accent 裁决复用同一强调色
+color	ink_color_glow	#4DD4A54A	glowWarm	语义槽位	high	-	gold1	57.94		金辉（暖）↔ glowWarm；含 alpha，RGB 距离仅供参考，透明度需单独比对
+color	ink_shelf_surface	#F4EDE0	—	手动	low	-	paperBase	7.48	#F4EDE0	书架卡片面；候选 paperRaised / paperSunken；values-night 另有 #16130E 夜间覆写，按层级人工定
+style	InkTextBody	android:fontFamily=serif | android:letterSpacing=0.02 | android:lineSpacingMultiplier=1.8 | android:textColor=@color/ink_text_primary | android:textSize=17sp	SkinType.bodyWeight/lineHeight/letterSpacing	语义槽位	medium	-	-	-		serif 17sp / 行距 1.8 / 字距 0.02；新皮无独立字号阶梯，17sp 落 scale=1f 基准，行距 1.8 vs ricePaper 1.7
+style	InkTextTitle	android:letterSpacing=0.01 | android:lineSpacingMultiplier=1.45 | android:textSize=19sp | android:textStyle=bold	SkinType.displayWeight	语义槽位	medium	-	-	-		19sp bold(700)；标题字号阶梯无对应槽，仅字重可落 displayWeight
+style	InkTextLabel	android:fontFamily=sans-serif-light | android:letterSpacing=0.06 | android:textColor=@color/ink_text_tertiary | android:textSize=10sp	—	手动	low	-	-	-		sans-serif-light 10sp 小字；新皮无 label 字族 / 字号槽
+style	InkTextNumber	android:fontFamily=sans-serif | android:fontFeatureSettings=tnum | android:letterSpacing=0.04 | android:textColor=@color/ink_text_secondary | android:textSize=13sp	—	手动	low	-	-	-		sans-serif + tnum 等宽数字；新皮无数字样式槽

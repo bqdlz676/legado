@@ -20,7 +20,8 @@ class WeightHostTest {
     fun `均衡方案下成品量最高者居前`() {
         val report = WeightHost.rank(items(), WeightScheme.BALANCED, 3)
         val top = report.items.first()
-        assertTrue(top.qtyScore >= report.items.last().qtyScore)
+        // 依同件 rank-lookup 兄弟用例口径：排序按 totalScore 总分降序（qtyScore/fineScore 为分解分量，不参与排序）。
+        assertTrue(top.totalScore >= report.items.last().totalScore)
     }
 
     @Test

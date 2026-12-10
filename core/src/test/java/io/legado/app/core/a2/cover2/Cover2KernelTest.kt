@@ -116,8 +116,9 @@ class Cover2KernelTest {
         recorder.record(CoverKey.build("b1", null, 100, 150))
 
         val s = recorder.snapshot()
-        assertEquals(3, s.fitCount)
-        assertEquals(2, s.perMode[Fit.Mode.FILL])
+        // 依 DP4 口径：invalid 回执不入有效适配桶，仅计 invalidCount。
+        assertEquals(2, s.fitCount)
+        assertEquals(1, s.perMode[Fit.Mode.FILL])
         assertEquals(1, s.perMode[Fit.Mode.CONTAIN])
         assertEquals(1, s.invalidCount)
         assertEquals(1, s.assumedCount)

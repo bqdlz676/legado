@@ -71,6 +71,16 @@ class PackInstaller(
             return fail(spec.packId, memberCheck.reason)
         }
 
+        // 切片成员（如 books/全唐文.txt.part01）必须在改名进正式目录前拼回原文件：
+        // 读取侧 PackAssetSource.ownedMember 只按原路径查 pack/<id>/<path>，不拼回则超 BOOK_FILE_CAP 的
+        // 大书装了也读不到（表现为「下完了却打不开」）。核对已在分片口径上完成，故重组放在核对之后。
+        val coalesceError = coalesceParts(spec, staging)
+        if (coalesceError != null) {
+            disk.delete(staging)
+            disk.delete(part)
+            return fail(spec.packId, coalesceError)
+        }
+
         if (!disk.rename(staging, formal)) {
             disk.delete(staging)
             disk.delete(part)
@@ -78,8 +88,51 @@ class PackInstaller(
         }
 
         disk.delete(part)
-        store.markInstalled(spec)
+        // 索引登记逻辑路径：磁盘已是拼好的原文件，若索引仍记 .partNN，DataAssets.list 会把片段名当书名列出，
+        // 首启导入就会去导一本不存在的书。两处口径必须同时归一。
+        store.markInstalled(spec.copy(memberPaths = spec.memberPaths.map(::logicalMember).distinct()))
         return InstallOutcome.Done(spec.packId)
+    }
+
+    /** 去掉分片后缀得到逻辑路径；非分片原样返回。 */
+    private fun logicalMember(member: String): String = PART_SUFFIX.replace(member, "")
+
+    /**
+     * 把暂存目录里的分片按序拼成原文件并删片段。成功返 null，失败返原因（调用方据此判失败）。
+     *
+     * 只按本片清单里的分片成员处理，不做目录递归：清单是唯一权威，递归反而会把别的模拟分片卷进来。
+     * 缺号一律判失败而不是凑一个短文件——短文件会让阅读器读到被截断的书，比缺书更难排查。
+     */
+    private fun coalesceParts(spec: PackSpec, staging: String): String? {
+        val groups = LinkedHashMap<String, MutableList<String>>()
+        for (member in spec.memberPaths) {
+            val match = PART_SUFFIX.find(member) ?: continue
+            groups.getOrPut(logicalMember(member)) { ArrayList() }.add(member)
+        }
+        for ((logical, members) in groups) {
+            val indexed = members.mapNotNull { name ->
+                PART_SUFFIX.find(name)?.groupValues?.getOrNull(1)?.toIntOrNull()?.let { it to name }
+            }.sortedBy { it.first }
+            val indexes = indexed.map { it.first }
+            if (indexes != (1..indexed.size).toList()) {
+                return "分片缺号，拒绝重组：$logical 期望 1..${indexed.size} 实得 $indexes"
+            }
+            val parent = logical.substringBeforeLast("/", "")
+            if (parent.isNotEmpty() && !disk.exists("$staging/$parent") && !disk.mkdir("$staging/$parent")) {
+                return "重组目录不可建：$staging/$parent"
+            }
+            val sink = disk.openWrite("$staging/$logical")
+                ?: return "重组目标不可写：$logical"
+            sink.use { out ->
+                for ((_, name) in indexed) {
+                    val source = disk.openRead("$staging/$name")
+                        ?: return "分片不可读：$name"
+                    source.use { it.copyTo(out, BUFFER) }
+                }
+            }
+            for ((_, name) in indexed) disk.delete("$staging/$name")
+        }
+        return null
     }
 
     /**
@@ -144,5 +197,8 @@ class PackInstaller(
     private companion object {
         /** 解包拷贝块 8 KiB：解压期内存占用封顶。 */
         const val BUFFER: Int = 8 * 1024
+
+        /** 分片后缀：打包脚本按行切成 `.part01`、`.part02`…；此处是读写两侧唯一约定的归一锚。 */
+        val PART_SUFFIX: Regex = Regex("\\.part(\\d{2})$")
     }
 }

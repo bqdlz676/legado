@@ -43,7 +43,7 @@ class ScrollunrollHost {
             return state
         }
 
-        val invalid = event.totalLen < 0L ||
+        val invalid = event.totalLen <= 0L ||
             event.unrolledLen < 0L ||
             event.axleDiameter <= 0 ||
             event.unrolledLen > event.totalLen ||

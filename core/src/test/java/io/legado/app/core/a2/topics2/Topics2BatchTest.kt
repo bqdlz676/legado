@@ -138,7 +138,8 @@ class Topics2BatchTest {
     fun matchScoreBonusCapsAtOne() {
         val item = TopicItem("i1", "甲乙", 0.9)
         assertEquals(1.0, TopicAssigner.matchScore(item, "甲乙"), 1e-9)
-        assertEquals(0.4, TopicAssigner.matchScore(item, "丙"), 1e-9)
+        // 依同件多数口径：未命中标题不加 TITLE_BONUS，信号分保留不减奖励。
+        assertEquals(0.9, TopicAssigner.matchScore(item, "丙"), 1e-9)
     }
 
     /** 正常：同名桶按规范名合并，成员拼接，合并原桶数记 2。 */

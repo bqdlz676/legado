@@ -178,14 +178,18 @@ class ExlibposHost {
         return publish()
     }
 
-    private fun publish(): ExlibposState = ExlibposState(
-        spineThickness = thickness,
-        ratioPerMille = ratio,
-        plateH = plateH,
-        textTop = textTop,
-        textBottom = textBottom,
-        offsetTop = offsetTop,
-        conflict = conflict,
-        suggestion = suggestion,
-    )
+    private fun publish(): ExlibposState {
+        val snapshot = ExlibposState(
+            spineThickness = thickness,
+            ratioPerMille = ratio,
+            plateH = plateH,
+            textTop = textTop,
+            textBottom = textBottom,
+            offsetTop = offsetTop,
+            conflict = conflict,
+            suggestion = suggestion,
+        )
+        state = snapshot
+        return snapshot
+    }
 }

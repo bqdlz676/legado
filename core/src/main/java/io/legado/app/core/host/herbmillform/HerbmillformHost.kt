@@ -122,7 +122,7 @@ class HerbmillformHost {
 
     /** 槽长校验：NaN、非正、超上下限均判非法；区间取值见 Limits 注释。 */
     private fun checkLength(length: Double): HerbmillformErrorCode {
-        if (length.isNaN() || length <= HerbmillformLimits.MIN_LENGTH_CM ||
+        if (length.isNaN() || length < HerbmillformLimits.MIN_LENGTH_CM ||
             length > HerbmillformLimits.MAX_LENGTH_CM
         ) {
             return HerbmillformErrorCode.LENGTH_INVALID
@@ -132,7 +132,7 @@ class HerbmillformHost {
 
     /** 槽口宽校验：同槽长口径；零宽槽无法盛料，单列 WIDTH_INVALID。 */
     private fun checkWidth(width: Double): HerbmillformErrorCode {
-        if (width.isNaN() || width <= HerbmillformLimits.MIN_WIDTH_CM ||
+        if (width.isNaN() || width < HerbmillformLimits.MIN_WIDTH_CM ||
             width > HerbmillformLimits.MAX_WIDTH_CM
         ) {
             return HerbmillformErrorCode.WIDTH_INVALID
@@ -142,7 +142,7 @@ class HerbmillformHost {
 
     /** 碾轮径校验：轮径过小碾压强不足，过大则与槽长冲突，分别在本层与 RATIO 层拦截。 */
     private fun checkDiameter(diameter: Double): HerbmillformErrorCode {
-        if (diameter.isNaN() || diameter <= HerbmillformLimits.MIN_DIAMETER_CM ||
+        if (diameter.isNaN() || diameter < HerbmillformLimits.MIN_DIAMETER_CM ||
             diameter > HerbmillformLimits.MAX_DIAMETER_CM
         ) {
             return HerbmillformErrorCode.DIAMETER_INVALID

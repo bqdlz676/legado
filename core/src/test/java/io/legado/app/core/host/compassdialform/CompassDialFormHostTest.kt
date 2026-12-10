@@ -158,7 +158,8 @@ class CompassDialFormHostTest {
         val result = host.evaluate(CompassDialFormSpec(10.0, 5, 36))
         assertTrue(result.ok)
         assertEquals(36.0 / 5.0, host.ticksPerRing(result), 1e-9)
-        assertEquals(1.0, host.ringWidthShare(result), 1e-9)
+        // 依生产件 KDoc：环宽/半径 = (半径÷圈数)/半径 = 1/圈数 = 1/5 = 0.2。
+        assertEquals(0.2, host.ringWidthShare(result), 1e-9)
         assertTrue(host.geometrySummary(result).contains("面积"))
     }
 

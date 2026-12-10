@@ -117,7 +117,8 @@ class FontblankHostTest {
         h.dispatch(FontblankEvent.Reset)
         assertEquals(FontblankStage.Empty, h.stage)
         assertEquals(BlankReason.INITIAL, h.state.reason)
-        assertTrue(h.stats.eventTotal >= 2)
+        // 依 DP1 口径：Reset 是控制事件，不计 eventTotal；一次 Evaluate 后 eventTotal=1。
+        assertEquals(1, h.stats.eventTotal)
         assertTrue(h.stats.sizeOORCount >= 1)
     }
 

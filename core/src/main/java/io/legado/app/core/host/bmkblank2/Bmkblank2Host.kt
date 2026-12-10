@@ -76,7 +76,8 @@ class Bmkblank2Host {
             lastMark = Bmkblank2Mark.FAIL
             lastHint = "blank.input.invalid"
             refreshHostState()
-            return snapshot()
+            state = snapshot()
+            return state
         }
         val scene = resolveScene(bookmarkCount, lineCount, goodCount, badCount)
         val advice = adviceFor(scene)
@@ -103,7 +104,8 @@ class Bmkblank2Host {
         }
         lastHint = advice.copyKey
         refreshHostState()
-        return snapshot()
+        state = snapshot()
+        return state
     }
 
     /** 场景优先级：无书签 → 空文本 → 全坏行 → 非空态。 */
@@ -167,7 +169,8 @@ class Bmkblank2Host {
         lastMark = Bmkblank2Mark.PLAIN
         lastHint = ""
         refreshHostState()
-        return snapshot()
+        state = snapshot()
+        return state
     }
 
     /** 判据⑥：全坏行或非法入参为 Failed；待补内容为 Empty；好坏混杂为 Degraded；正常为 Ready。 */

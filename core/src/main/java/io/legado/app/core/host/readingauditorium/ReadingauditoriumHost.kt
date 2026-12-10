@@ -119,7 +119,7 @@ class ReadingauditoriumHost {
         rowsKnown = true
 
         // 判据⑤：连续同座序同声源幂等，早退不改状态，避免重复累计混响 / 钳制计数。
-        val idempotent = rawRows != null && rawRows == n
+        val idempotent = rawRows != null && rawRows == n && rawSources != null && rawSources == sources
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingauditoriumMark.IDEMPOTENT
@@ -129,7 +129,7 @@ class ReadingauditoriumHost {
         val clamped = n < ROWS_MIN || n > ROWS_MAX
         seatRows = n.coerceIn(ROWS_MIN, ROWS_MAX)
         rawRows = n
-        // 声源尚未上报时不得用占位 0 充当原始声源，否则首条声源被误判幂等而漏计钳制。
+        rawSources = sources
 
         recomputeClarity()
         // 混响由声源闸门判定：座序事件只回读快照标记，不重复累计混响计数，也不发混响标记，避免同态双计；
@@ -158,7 +158,7 @@ class ReadingauditoriumHost {
         sourcesKnown = true
 
         // 判据⑤：连续同声源同座序幂等，早退不改状态。
-        val idempotent = rawSources != null && rawSources == k
+        val idempotent = rawRows != null && rawSources != null && rawSources == k
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingauditoriumMark.IDEMPOTENT

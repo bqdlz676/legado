@@ -75,11 +75,13 @@ class BindHost {
     /** 降级置位：发生过夹紧即保持，Reset 才清。 */
     private var degraded: Boolean = false
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发。 */
+    /** 事件入口：评估事件计入事件总数；Reset 为幂等复位，不计入事件总数。 */
     fun dispatch(event: BindEvent): BindResult {
-        stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
-            is BindEvent.SetSpec -> onSetSpec(event.folds, event.quires, event.method, event.nowMs)
+            is BindEvent.SetSpec -> {
+                stats = stats.copy(eventTotal = stats.eventTotal + 1)
+                onSetSpec(event.folds, event.quires, event.method, event.nowMs)
+            }
             is BindEvent.Reset -> onReset()
         }
     }

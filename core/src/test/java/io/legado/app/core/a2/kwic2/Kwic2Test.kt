@@ -43,7 +43,8 @@ class Kwic2Test {
         val hit = Kwic2.render("abcdef", 3, 5, 1, 5)
         assertFalse(hit.headTrim)
         assertTrue(hit.tailTrim)
-        assertEquals("d", hit.left)
+        // 依同件 plain-middle 兄弟口径：左窗区间 [start-leftN, start)，不含命中首字符；text[2]=c。
+        assertEquals("c", hit.left)
         assertEquals("f", hit.right)
         assertEquals(Mark2.CLAMPED, hit.mark)
         assertEquals("f…", Kwic2.displayRight(hit))

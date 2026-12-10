@@ -130,7 +130,7 @@ class ReadingchartophylaciumHost {
         val clamped = n < CAPSA_MIN || n > CAPSA_MAX
         capsae = n.coerceIn(CAPSA_MIN, CAPSA_MAX)
         rawCapsa = n
-        // 深度尚未上报时不得用占位 0 充当原始深度，否则首条深度被误判幂等而漏计钳制。
+        rawDepth = depth
 
         recomputeRetrieval()
         // 遗漏由深度与卷盒双闸门判定：卷盒事件只回读快照标记，不重复累计遗漏计数，避免同态双计。

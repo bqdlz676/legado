@@ -121,7 +121,8 @@ class CosmoStateTest {
     fun `春分-节气春分赤纬近零`() {
         val s = CosmoState.derive(epoch(2026, 3, 20, 12, 0))
         assertEquals("春分", s.jieqi.name)
-        // 低精度周年公式容差 ±1 天（§4.6.2.2），赤纬近零而非精确归零；容差按该精度量级取 1°。
+        // 低精度周年黄经（Jieqi.kt §4.6.2.2，明示近似、±1 天容差）；春分点赤纬近零，
+        // 赤纬随黄经近春分点按日约 0.21° 摆动，按该精度量级取 1° 容差。
         assertEquals(0.0, s.declinationDeg, 1.0)
     }
 

@@ -120,7 +120,8 @@ class Paper2Test {
         assertEquals(2L, stats.generateCalls)
         assertEquals(fibre.segments.size.toLong(), stats.fibreCount)
         assertEquals(1L, stats.unknown)
-        assertEquals(1L, stats.invalid)
+        // 依 KDoc（invalid=密度/纸面非法、负年份）：两类 invalid 同桶，纤维 invalid + 负年份 invalid 共 2 次。
+        assertEquals(2L, stats.invalid)
         assertTrue(stats.averageAging > 0.0)
     }
 

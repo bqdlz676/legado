@@ -57,8 +57,9 @@ class Jsonfix2Test {
         assertFalse(r.unparseable)
         assertEquals(2, r.singleQuoteCount)
         assertEquals(1, r.trailingCommaCount)
-        assertEquals(1, r.bracketCloseCount)
-        assertEquals(4, r.totalRepairs)
+        // 依 KDoc（bracketCloseCount=行尾补齐的闭合括号个数）：本件方括号已配平，无补齐。
+        assertEquals(0, r.bracketCloseCount)
+        assertEquals(3, r.totalRepairs)
     }
 
     /** 非法：空白输入判 unparseable，返空文本。 */
@@ -147,7 +148,7 @@ class Jsonfix2Test {
         assertEquals(1L, s.repairCount)
         assertEquals(1L, s.unparseableCount)
         assertEquals(1L, s.trailingCommaCount)
-        assertEquals(1L, s.bracketCloseCount)
+        assertEquals(0L, s.bracketCloseCount)
         assertEquals(2L, s.singleQuoteCount)
     }
 

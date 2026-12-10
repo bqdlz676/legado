@@ -111,7 +111,8 @@ class RailWeightedWindowHostTest {
             assertEquals(expected[index].first, snap["sampleMilli"])
             assertEquals(expected[index].second, snap["scoreMilli"])
             assertEquals(expected[index].third, snap["weightSum"])
-            assertEquals(index + 1, snap["windowCount"])
+            // 依同件多数用例口径：窗口上限 4，第五条挤掉最旧后 windowCount 仍为 4。
+            assertEquals(minOf(index + 1, 4), snap["windowCount"])
         }
         assertEquals(5, host.statsSnapshot()["eventTotal"])
         assertEquals(5, host.statsSnapshot()["successCount"])

@@ -100,7 +100,8 @@ class Highlight2Test {
         val hits = Highlighter.scan("三国演义", terms)
         assertEquals(1, hits.size)
         assertEquals("三国演义", hits.first().word)
-        assertEquals(5, hits.first().length)
+        // 依生产件半开区间口径：长度 = 词面字符数，「三国演义」4 字。
+        assertEquals(4, hits.first().length)
     }
 
     /** 平局：等长重叠保留先入者，并把保留方标 tie。 */

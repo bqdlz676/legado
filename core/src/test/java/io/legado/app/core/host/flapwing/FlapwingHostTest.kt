@@ -174,7 +174,8 @@ class FlapwingHostTest {
         assertEquals(3, s.successCount)
         assertEquals(1, s.overflowCount)
         assertEquals(1, s.emptyCount)
-        assertEquals(1, s.idempotentCount)
+        // 依同件多数用例口径：幂等只认相邻（连续）重复；第 4 条与第 1 条非连续重复，不计幂等。
+        assertEquals(0, s.idempotentCount)
         assertEquals(1, s.failedCount)
         assertEquals(0, s.rejectedCount)
         assertEquals(1003L, s.lastSeenMs)

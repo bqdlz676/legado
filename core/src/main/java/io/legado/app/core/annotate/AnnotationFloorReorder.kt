@@ -98,7 +98,6 @@ object AnnotationFloorReorder {
         events += floors.map { ReorderEvent.FloorAccepted(it.originalFloor) }
 
         val entries = ordered.mapIndexed { index, pair ->
-            val oldPosition = pair.first
             val floor = pair.second
             val newFloor = index + 1
             ReorderedFloor(
@@ -108,7 +107,7 @@ object AnnotationFloorReorder {
                 end = floor.end,
                 span = floor.end - floor.start,
                 authorKey = floor.authorKey,
-                shift = newFloor - oldPosition,
+                shift = newFloor - floor.originalFloor,
             )
         }
         val movedCount = entries.count { it.shift != 0 }

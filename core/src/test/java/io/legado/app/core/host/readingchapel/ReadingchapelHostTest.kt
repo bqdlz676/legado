@@ -203,7 +203,8 @@ class ReadingchapelHostTest {
         h.dispatch(ReadingchapelEvent.SetGlass(0f))
         assertFalse(h.state.dazzled)
         assertEquals(1, h.stats.dazzledCount)
-        assertEquals(0.175f, h.state.solemnity, 1e-3f)
+        // 依生产件 KDoc ③：glass 回落到 0 后，solemnity = 600/2400×0.7 + (1−0)×0.3 = 0.475。
+        assertEquals(0.475f, h.state.solemnity, 1e-3f)
         assertEquals(ReadingchapelStage.Degraded, h.stage)
     }
 

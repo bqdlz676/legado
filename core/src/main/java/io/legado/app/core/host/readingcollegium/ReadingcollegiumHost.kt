@@ -119,7 +119,7 @@ class ReadingcollegiumHost {
         seatsKnown = true
 
         // 判据⑤：连续同座圈同册数幂等，早退不改状态，避免重复累加喧闹 / 钳制计数。
-        val idempotent = rawSeats != null && rawSeats == n
+        val idempotent = rawSeats != null && rawSeats == n && rawVolumes != null && rawVolumes == volumes
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingcollegiumMark.IDEMPOTENT
@@ -129,7 +129,7 @@ class ReadingcollegiumHost {
         val clamped = n < SEAT_MIN || n > SEAT_MAX
         seats = n.coerceIn(SEAT_MIN, SEAT_MAX)
         rawSeats = n
-        // 卷数尚未上报时不得用占位 0 充当原始卷数，否则首条卷数被误判幂等而漏计钳制。
+        rawVolumes = volumes
 
         recomputeLiveliness()
         // 喧闹由热度闸门判定：座圈事件只回读快照标记，不重复累计喧闹计数，避免同态双计。
@@ -157,7 +157,7 @@ class ReadingcollegiumHost {
         volumesKnown = true
 
         // 判据⑤：连续同册数同座圈幂等，早退不改状态。
-        val idempotent = rawVolumes != null && rawVolumes == v
+        val idempotent = rawSeats != null && rawVolumes != null && rawVolumes == v
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingcollegiumMark.IDEMPOTENT

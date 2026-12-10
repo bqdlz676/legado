@@ -221,7 +221,8 @@ class ReadingDiaeta3HostTest {
         h.dispatch(Readingdiaeta3Event.SetRooms(6))
         val snap = h.stats.snapshot()
         assertEquals(3, snap["eventTotal"])
-        assertEquals(2, snap["successCount"])
+        // 依 DP2 口径：success 含被接受的 clamped 事件；两条钳制 + 一条普通共 3 次。
+        assertEquals(3, snap["successCount"])
         assertEquals(2, snap["clampedCount"])
     }
 

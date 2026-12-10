@@ -51,6 +51,7 @@ class LangAliasResolverTest {
         val hit = asAlias(LangAliasResolver.resolve("ts"))
 
         assertEquals("typescript", hit.canonical)
+        assertEquals("ts", hit.raw)
         assertTrue(hit.highlightable)
     }
 

@@ -270,6 +270,15 @@ class SubtitleSynchronizerTest {
     }
 
     @Test
+    fun `applyOffsetFromNoSubtitleState_carriesOffset`() {
+        // 间隙查询落 NoSubtitle；非冻结态 ApplyOffset 在阈值内生效，偏移原样带入 Adjusting。
+        val state = load(cue(1_000L, 3_000L, "a"), cue(6_000L, 8_000L, "c"))
+        val gap = sync.reduce(state, SubtitleSyncEvent.Query(4_500L)).next
+        val adjusted = sync.reduce(gap, SubtitleSyncEvent.ApplyOffset(80L)).next
+        assertEquals(80L, (adjusted as SubtitleSyncState.Adjusting).offsetMs)
+    }
+
+    @Test
     fun `offsetFromOutOfBoundsState_isRejectedFrozen`() {
         // 查询晚于末段落入 OutOfBounds 冻结态；冻结态挡住后续偏移校正，状态原样保留。
         val state = load(cue(1_000L, 3_000L, "a"))

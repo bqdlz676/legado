@@ -42,11 +42,13 @@ class GardeniablankHost {
     var stats: GardeniablankStats = GardeniablankStats.Empty
         private set
 
-    /** 事件入口：每条事件先计入事件总数，再按封闭集合分发；归因结论在此收口，避免旁路直接改状态。 */
+    /** 事件入口：评估事件计入事件总数；Reset 为幂等复位，不计入事件总数。归因结论在此收口。 */
     fun dispatch(event: BlankEvent): BlankResolution {
-        stats = stats.copy(eventTotal = stats.eventTotal + 1)
         return when (event) {
-            is BlankEvent.Inspect -> onInspect(event)
+            is BlankEvent.Inspect -> {
+                stats = stats.copy(eventTotal = stats.eventTotal + 1)
+                onInspect(event)
+            }
             BlankEvent.Reset -> onReset()
         }
     }

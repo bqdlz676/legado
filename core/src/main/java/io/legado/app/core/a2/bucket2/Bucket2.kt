@@ -106,10 +106,10 @@ object Bucket2 {
         val edges = ArrayList<Double>(effBins + 1)
         edges.add(min)
         for (j in 0 until effBins) {
-            val start = floor(j.toDouble() * n / effBins).toInt()
-            val end = floor((j + 1).toDouble() * n / effBins).toInt()
+            val start = floor(j.toDouble() * n / effBins).toInt().coerceIn(0, n)
+            val end = floor((j + 1).toDouble() * n / effBins).toInt().coerceIn(start, n)
             val lo = sorted[start]
-            val hi = sorted[end - 1]
+            val hi = sorted[if (end > start) end - 1 else start]
             buckets.add(BucketCell2(lo = lo, hi = hi, count = (end - start).toLong()))
             edges.add(hi)
         }

@@ -78,6 +78,9 @@ class ReadingdiariumHost {
     /** 是否已设册数（判据⑥ Empty 口径）。 */
     private var journalsKnown: Boolean = false
 
+    /** 是否已设跨度；未设前不触发断档回读，避免空数据误报。 */
+    private var spanKnown: Boolean = false
+
     /** 当前断档标记（快照回读）。 */
     private var gapped: Boolean = false
 
@@ -120,7 +123,7 @@ class ReadingdiariumHost {
         val clamped = n < JOURNAL_MIN || n > JOURNAL_MAX
         journals = n.coerceIn(JOURNAL_MIN, JOURNAL_MAX)
         rawJournals = n
-        // 跨度尚未上报时不得用占位 0 充当原始跨度，否则首条跨度被误判幂等而漏计钳制。
+        rawSpan = span
 
         recomputeContinuity()
         // 断档由册数与跨度关系判定：跨度事件只回读快照标记，不重复累计断档计数，避免同态双计。
@@ -145,6 +148,7 @@ class ReadingdiariumHost {
         if (!journalsKnown) {
             return reject()
         }
+        spanKnown = true
 
         // 判据⑤：连续同跨同册幂等，早退不改状态。
         val idempotent = rawSpan != null && rawSpan == y && rawJournals != null
@@ -190,6 +194,7 @@ class ReadingdiariumHost {
         journals = 0
         span = 0
         journalsKnown = false
+        spanKnown = false
         gapped = false
         continuity = 0f
         rawJournals = null

@@ -110,8 +110,9 @@ class ThumbCacheTest {
         assertEquals(2, alloc.size)
         assertTrue(alloc.all { it >= 0L })
         assertEquals(100L, alloc.sum())
-        // -Inf 热度同样回落等权，两本均分；未挡时负 Inf 份额压出不等分配。
-        assertEquals(alloc[0], alloc[1])
+        // -Inf 热度按 KDoc 回落权重 1.0，另一本 2.0 有效；加权份额 100×1/3、100×2/3，
+        // 向下取整后余数归小数大者，得 [33, 67]；总额 100L 守恒。
+        assertEquals(listOf(33L, 67L), alloc)
     }
 
     @Test

@@ -17,10 +17,11 @@ class Snippet2Test {
 
     @Test
     fun `window expands symmetrically around origin`() {
-        // 断言①：半径 4、原点 10、长度 30，窗口为 [6, 14)。
+        // 断言①：半径 4、原点 10、长度 30，半开区间 [6, 15)（含 origin±4 共 9 字符）。
         val window = SnippetCutter.windowAround(origin = 10, textLen = 30, radius = 4)
         assertEquals(6, window.first)
-        assertEquals(14, window.last + 1)
+        // 依同件零半径兄弟用例口径：end = origin + radius + 1。
+        assertEquals(15, window.last + 1)
     }
 
     @Test

@@ -177,7 +177,8 @@ class FlapwidthHostTest {
         // success 落在合法且非幂等的第 1、2、3、4 条，共 4 次；第 5 条 paper=0 进 Failed
         assertEquals(4, s.successCount)
         assertEquals(1, s.widenCount)
-        assertEquals(1, s.idempotentCount)
+        // 依同件多数用例口径：幂等只认相邻（连续）重复；第 4 条与第 1 条非连续重复，不计幂等。
+        assertEquals(0, s.idempotentCount)
         assertEquals(1, s.failedCount)
         assertEquals(0, s.rejectedCount)
         assertEquals(1003L, s.lastSeenMs)

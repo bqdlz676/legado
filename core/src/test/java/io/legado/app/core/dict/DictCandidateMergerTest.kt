@@ -382,6 +382,7 @@ class DictCandidateMergerTest {
         )
         val resultA = merged(DictCandidateMerger.merge(orderA))
         val resultB = merged(DictCandidateMerger.merge(orderB))
+        // prod KDoc〔稳定性〕：打乱输入次序，胜者与存活集合一致；输出次序随首现，跨输入不比序。
         assertEquals(
             resultA.candidates.map { it.normalizedKey }.toSet(),
             resultB.candidates.map { it.normalizedKey }.toSet(),

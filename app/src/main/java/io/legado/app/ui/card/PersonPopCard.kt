@@ -1,13 +1,15 @@
 package io.legado.app.ui.card
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -17,6 +19,10 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.core.card.CardSizeNegotiator
+import io.legado.app.core.card.CardSizeResult
+import io.legado.app.core.card.CardType
+import io.legado.app.help.ComposeViewportMetricsPort
 
 /**
  * 人物关系卡（切片-25「九、人物关系卡（力导向图节点弹出）」逐字落地）。
@@ -44,10 +50,42 @@ fun PersonPopCard(
     onDetailClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // 200ms 淡入：规格「节点双击弹出 200ms 淡入」；只给 enter，退出沿用同一可见性反转路径，不另写 fadeOut。
+    // 视口度量走端口：与战役横卡同一快照来源；协商器不直读 Configuration，保证 core 可换测。
+    val metrics = ComposeViewportMetricsPort.current().currentMetrics()
+
+    // 次级标注合并入描述槽：国别·封号与关系同属名称下一级，合并后协商模型才覆盖实际行数，避免最大高估算漏行。
+    val secondaryLine = listOf(countryTitle, relation).filter { it.isNotBlank() }.joinToString(" · ")
+
+    // 渲染前尺寸协商：类型键取规格第 9 类「人物关系卡」；本名 / 次级标注 / 引文映射三行槽位。
+    val negotiation = CardSizeNegotiator.negotiate(
+        rawTypeKey = CardType.RELATION_NODE.specKey,
+        title = name,
+        desc = secondaryLine,
+        source = quote,
+        availableWidthDp = metrics.availableWidthDp,
+    )
+    // 随内容口径：规格未给固定高，协商器上下限均不设界；落定高作内容区最大高——
+    // 超长关系 / 引文在该高内截断留白，浮层不撑破屏；封闭异常态协商值 0f，不挂最大高，回退内容自然撑开。
+    val cardHeightDp = when (negotiation) {
+        is CardSizeResult.Laid -> negotiation.layout.finalHeightDp
+        is CardSizeResult.RaisedToFloor -> negotiation.floorHeightDp
+        is CardSizeResult.OverUpperBound -> negotiation.layout.finalHeightDp
+        is CardSizeResult.InvalidWidth,
+        is CardSizeResult.UnknownType,
+        is CardSizeResult.MissingTitle -> 0f
+    }
+    val maxHeightDp = cardHeightDp.takeIf { it > 0f }
+
+    // 入场：复用既有 AnimatedVisibility，把原 200ms tween 淡入换成基座 token spring，补小比例 scaleIn；
+    // 不另挂第二套入场层；退出沿用同一可见性反转路径，不另写 fadeOut。
+    val entranceSpring = spring<Float>(
+        dampingRatio = CardTokens.cardSpringDamping,
+        stiffness = CardTokens.cardSpringStiffness,
+    )
     AnimatedVisibility(
         visible = visible,
-        enter = fadeIn(animationSpec = tween(durationMillis = 200)),
+        enter = fadeIn(animationSpec = entranceSpring) +
+            scaleIn(initialScale = CardMotion.EntranceFromScale, animationSpec = entranceSpring),
         modifier = modifier,
     ) {
         CardBase(
@@ -58,7 +96,9 @@ fun PersonPopCard(
                 // 内边距 8dp：与书架卡同口径，文字不贴 16dp 圆角边缘；规格未给内边距，兜底取既有卡片气口。
                 .padding(8.dp),
         ) {
-            Column {
+            // 协商落定高作内容区最大高：超长关系 / 引文在该高内截断留白，浮层不撑破屏；
+            // 模型为字身等宽估算，实际行高由 Compose 度量；异常态无最大高，回退内容自然撑开。
+            Column(modifier = maxHeightDp?.let { Modifier.heightIn(max = it.dp) } ?: Modifier) {
                 // 本名 14sp 墨色 Bold：规格主标题；适用：卡片首行人物姓名。
                 BasicText(
                     text = name,

@@ -14,7 +14,8 @@ class HitFinderTest {
     @Test fun `大小写不敏感命中`() {
         val r = HitFinder.findAll("AbC abc", "abc", 0)
         assertEquals(2, r.size)
-        assertEquals(3, r[1].start)
+        // 依原文下标：AbC 占 0..2，空格在 3，第二处 abc 起点 4。
+        assertEquals(4, r[1].start)
     }
 
     @Test fun `非重叠匹配`() {

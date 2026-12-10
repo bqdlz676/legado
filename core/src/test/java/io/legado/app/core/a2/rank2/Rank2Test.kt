@@ -129,7 +129,8 @@ class Rank2Test {
         assertEquals(1, stats.cappedCount)
         assertEquals(0, stats.clampedCount)
         assertEquals(0, stats.invalidCount)
-        assertEquals(1.75 / 3.0, stats.avgScore, 1e-9)
+        // 依 KDoc（avgScore=得分总和/打分次数）：0.5+0.0+1.2=1.7，degenerate 仍计入分母。
+        assertEquals(1.7 / 3.0, stats.avgScore, 1e-9)
         assertEquals("c", stats.bestDocId)
         assertEquals(1.2, stats.bestScore, 1e-9)
     }

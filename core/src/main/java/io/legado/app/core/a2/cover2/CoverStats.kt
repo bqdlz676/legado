@@ -42,12 +42,15 @@ object CoverStats {
         private var invalidHits = 0
         private var scaleSum = 0f
 
-        /** 计入一条裁剪回执；同一条重复记录会重复计数，去重归调用方。 */
+        /** 计入一条裁剪回执；同一条重复记录会重复计数，去重归调用方。invalid 回执不入有效适配桶（不计 fits / perMode / 缩放和），仅记 invalidCount。 */
         fun record(result: Fit.CropResult) {
+            if (result.invalid) {
+                invalidHits++
+                return
+            }
             fits++
             perMode[result.mode] = (perMode[result.mode] ?: 0) + 1
             if (result.clamped) clampedHits++
-            if (result.invalid) invalidHits++
             scaleSum += result.scale
         }
 

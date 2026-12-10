@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.fragment.app.FragmentActivity
+import io.legado.app.data.entities.ReplaceRule
 import io.legado.app.ui.code.CodeEditActivity
 import io.legado.app.ui.code.CodeTextTransfer
 import io.legado.app.utils.toastOnUi
@@ -38,6 +39,7 @@ class ReplaceEditActivity : FragmentActivity() {
     }
 
     private val viewModel: ReplaceEditViewModel by viewModels()
+    private var pendingField: ReplaceField = ReplaceField.PATTERN
 
     private val codeEdit = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult(),
@@ -49,7 +51,11 @@ class ReplaceEditActivity : FragmentActivity() {
                 CodeTextTransfer.read(this, path).also { CodeTextTransfer.delete(this, path) }
             }
         if (text != null) {
-            viewModel.update { rule -> rule.copy(pattern = text) }
+            if (pendingField == ReplaceField.PATTERN) {
+                viewModel.update { rule -> rule.copy(pattern = text) }
+            } else {
+                viewModel.update { rule -> applyField(rule, pendingField, text) }
+            }
         }
     }
 
@@ -76,6 +82,7 @@ class ReplaceEditActivity : FragmentActivity() {
                 onCopy = viewModel::copyRule,
                 onPaste = viewModel::pasteRule,
                 onFullEdit = ::openFullEdit,
+                onAssistInsert = viewModel::insertAssist,
                 onHelp = ::showHelp,
                 onRequestExit = viewModel::requestExit,
                 onDismissConfirmExit = viewModel::dismissConfirmExit,
@@ -85,10 +92,33 @@ class ReplaceEditActivity : FragmentActivity() {
         }
     }
 
-    private fun openFullEdit() {
-        val current = viewModel.uiState.value.rule.pattern
+    private fun applyField(rule: ReplaceRule, field: ReplaceField, text: String): ReplaceRule =
+        when (field) {
+            ReplaceField.PATTERN -> rule.copy(pattern = text)
+            ReplaceField.REPLACEMENT -> rule.copy(replacement = text)
+            ReplaceField.SCOPE -> rule.copy(scope = text.ifBlank { null })
+            ReplaceField.EXCLUDE_SCOPE -> rule.copy(excludeScope = text.ifBlank { null })
+        }
+
+    private fun fieldValue(rule: ReplaceRule, field: ReplaceField): String = when (field) {
+        ReplaceField.PATTERN -> rule.pattern
+        ReplaceField.REPLACEMENT -> rule.replacement
+        ReplaceField.SCOPE -> rule.scope.orEmpty()
+        ReplaceField.EXCLUDE_SCOPE -> rule.excludeScope.orEmpty()
+    }
+
+    private fun fieldTitle(field: ReplaceField): String = when (field) {
+        ReplaceField.PATTERN -> "匹配模式"
+        ReplaceField.REPLACEMENT -> "替换文本"
+        ReplaceField.SCOPE -> "范围筛选"
+        ReplaceField.EXCLUDE_SCOPE -> "排除范围"
+    }
+
+    private fun openFullEdit(field: ReplaceField) {
+        pendingField = field
+        val current = fieldValue(viewModel.uiState.value.rule, field)
         val intent = Intent(this, CodeEditActivity::class.java).apply {
-            putExtra("title", "匹配模式")
+            putExtra("title", fieldTitle(field))
             // 超长草稿走缓存文件，避开 Intent/Bundle 传输上限（旧 transfer 口径保留）。
             if (current.length > TRANSFER_THRESHOLD) {
                 putExtra("textFile", CodeTextTransfer.write(this@ReplaceEditActivity, current))

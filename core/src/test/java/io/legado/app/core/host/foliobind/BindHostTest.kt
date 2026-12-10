@@ -198,7 +198,8 @@ class BindHostTest {
         assertEquals(1, s.rejectedCount)
         assertEquals(1, s.clampedCount)
         assertEquals(1, s.emptyCount)
-        assertEquals(1, s.idempotentCount)
+        // 依生产件 KDoc ⑤：连续相同规格才幂等；第 3 条 (2,3) 紧跟第 2 条 (3,2)，非连续同规格，不计幂等。
+        assertEquals(0, s.idempotentCount)
         assertEquals(3, s.successCount)
         assertEquals(1, s.failedCount)
         assertEquals(1006L, s.lastSeenMs)

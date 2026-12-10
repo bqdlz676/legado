@@ -181,7 +181,8 @@ class CutstepHostTest {
         layout(h, 7, 2)
         // 5/2 分 3、2 两档（均 <MIN_DEPTH=4，2 个浅档）；7/2 分 4、3 两档（仅 3 浅，1 个），合计 3
         assertEquals(3, h.stats.shallowCount)
-        assertEquals(2, h.stats.tierTotal)
+        // 依 KDoc（tierTotal=累计切出的档数）：两次布局 2+2=4，非当前档数。
+        assertEquals(4, h.stats.tierTotal)
         assertEquals(12, h.stats.pageTotal)
     }
 

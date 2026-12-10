@@ -46,9 +46,9 @@ class AncientNameTest {
         )
         val result = AncientNameLookup.lookup("两可", records = tied, nowMs = 0L)
         val ranked = (result as AncientResult.Found).ranked
-        // 同置信平局按现代名字典序（compareTo 码点）：乙(4E59) < 甲(7532)，故乙城居首、甲城次之。
-        assertEquals("乙城", ranked[0].modernName)
-        assertEquals("甲城", ranked[1].modernName)
+        // 依 DP5 排序口径 + 主件 AncientResolver L37：同置信平局走 LabelOrder 天干序数，甲(0) 先于乙(1)。
+        assertEquals("甲城", ranked[0].modernName)
+        assertEquals("乙城", ranked[1].modernName)
     }
 
     @Test

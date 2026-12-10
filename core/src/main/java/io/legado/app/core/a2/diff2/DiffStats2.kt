@@ -57,10 +57,13 @@ class DiffStats2Recorder {
                 DiffOp2.INSERT -> inserts++
             }
         }
-        if (result.degraded) degraded++
         when (result.mark) {
             DiffMark2.ASSUMED -> assumed++
-            DiffMark2.CLAMPED -> clamped++
+            DiffMark2.CLAMPED -> {
+                // 依 KDoc：degradedCount 计「阈值降级」次数，即 CLAMPED；INVALID 归 invalidCount，不计降级。
+                clamped++
+                degraded++
+            }
             DiffMark2.INVALID -> invalid++
             DiffMark2.PLAIN -> Unit
         }

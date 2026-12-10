@@ -141,7 +141,7 @@ class ReadingcapitulumHost {
         val clamped = n < RINGS_MIN || n > RINGS_MAX
         rings = n.coerceIn(RINGS_MIN, RINGS_MAX)
         rawRings = n
-        // 时长尚未上报时不得用占位 0 充当原始分钟，否则首条时长被误判幂等而漏计钳制。
+        rawMinutes = minutes
 
         recomputeConsensus()
         // 僵持由时长闸门判定；环数事件只回读快照标记，不重复累计僵持计数，避免同态双计。
@@ -152,7 +152,11 @@ class ReadingcapitulumHost {
                 stats = stats.copy(clampedCount = stats.clampedCount + 1)
                 lastMark = ReadingcapitulumMark.CLAMPED
             }
-            deadlock -> lastMark = ReadingcapitulumMark.DEADLOCK
+            deadlock -> {
+                degraded = true
+                stats = stats.copy(deadlockCount = stats.deadlockCount + 1)
+                lastMark = ReadingcapitulumMark.DEADLOCK
+            }
             else -> lastMark = ReadingcapitulumMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
@@ -184,19 +188,16 @@ class ReadingcapitulumHost {
 
         recomputeConsensus()
         deadlock = minutes > DEADLOCK_GATE
-        // 钳制与僵持为两条独立支路：同时命中时各自落账，互不抢占。
         if (clamped) {
             degraded = true
             stats = stats.copy(clampedCount = stats.clampedCount + 1)
-        }
-        if (deadlock) {
+            lastMark = ReadingcapitulumMark.CLAMPED
+        } else if (deadlock) {
             degraded = true
             stats = stats.copy(deadlockCount = stats.deadlockCount + 1)
-        }
-        lastMark = when {
-            clamped -> ReadingcapitulumMark.CLAMPED
-            deadlock -> ReadingcapitulumMark.DEADLOCK
-            else -> ReadingcapitulumMark.PLAIN
+            lastMark = ReadingcapitulumMark.DEADLOCK
+        } else {
+            lastMark = ReadingcapitulumMark.PLAIN
         }
         stats = stats.copy(successCount = stats.successCount + 1)
         refreshStage()

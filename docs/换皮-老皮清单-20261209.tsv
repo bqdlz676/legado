@@ -1,0 +1,5 @@
+类别	文件	行数	被引用文件数
+res	app/src/main/res/layout/activity_book_read.xml	166	0
+res	app/src/main/res/layout/activity_main.xml	30	0
+res	app/src/main/res/layout/activity_place_map.xml	37	1
+res	app/src/main/res/layout/view_read_menu.xml	447	0

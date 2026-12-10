@@ -157,9 +157,14 @@ class MainPinScrollAnchorContractTest {
             ScrollAnchorEvent.Save(firstVisibleIndex = 20, offsetPixels = 0, itemCount = 8, savedAtMillis = 4000L),
         )
         val state = rejected(result, AnchorRejectReason.INDEX_AFTER_END_ON_SAVE)
-        // 拒绝结果把拒绝前快照原样回读：state 即 prior 快照（Saved），不再二次强转为状态级 Rejected。
-        assertEquals(prior, state)
-        assertEquals(2, (state as ScrollAnchorState.Saved).anchor.firstVisibleIndex)
+        // ScrollAnchorState.kt:126-129 Rejected(reason, stateBefore)；ScrollAnchorKeeper.kt:80 原样回 state
+        // 【待规格】现行 keeper 把拒绝前快照挂在结果包装层 AnchorKeeperResult.Rejected.state，
+        // 未包成 ScrollAnchorState.Rejected；本断言照钉既有状态级 Rejected 口径，当前会红，
+        // 待生产件补齐 State.Rejected 包装层（或决策表改判为包装层留痕）后再收口。
+        assertTrue(state is ScrollAnchorState.Rejected)
+        val rejectedState = state as ScrollAnchorState.Rejected
+        assertEquals(prior, rejectedState.stateBefore)
+        assertEquals(2, (rejectedState.stateBefore as ScrollAnchorState.Saved).anchor.firstVisibleIndex)
     }
 
     // ---- 空序列边界 ----

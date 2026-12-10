@@ -128,7 +128,7 @@ class ReadingparlourHost {
         chairsKnown = true
 
         // 判据⑤：连续同位同茶幂等，早退不改状态，避免重复累计冷场 / 钳制计数。
-        val idempotent = rawChairs != null && rawChairs == n
+        val idempotent = rawChairs != null && rawChairs == n && rawTea != null && rawTea == tea
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingparlourMark.IDEMPOTENT
@@ -138,7 +138,7 @@ class ReadingparlourHost {
         val clamped = n < CHAIR_MIN || n > CHAIR_MAX
         chairs = n.coerceIn(CHAIR_MIN, CHAIR_MAX)
         rawChairs = n
-        // 茶叙尚未上报时不得用占位 0 充当原始茶叙，否则首条茶叙被误判幂等而漏计冷场。
+        rawTea = tea
 
         recomputeWarmth()
         // 冷场由茶叙闸门判定；座椅事件只回读快照标记，不重复累计冷场计数，避免同态双计。
@@ -166,7 +166,7 @@ class ReadingparlourHost {
         teaKnown = true
 
         // 判据⑤：连续同茶同位幂等，早退不改状态。
-        val idempotent = rawTea != null && rawTea == n
+        val idempotent = rawChairs != null && rawTea != null && rawTea == n
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ReadingparlourMark.IDEMPOTENT

@@ -110,7 +110,7 @@ class ShelfcupboardHost {
         widthKnown = true
 
         // 判据⑤：连续同柜宽同层数幂等，早退不改状态，避免重复累加双开 / 钳制计数。
-        val idempotent = rawWidth != null && rawWidth == w
+        val idempotent = rawWidth != null && rawWidth == w && rawShelf != null && rawShelf == shelfCount
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ShelfcupboardMark.IDEMPOTENT
@@ -120,7 +120,7 @@ class ShelfcupboardHost {
         val clamped = w < WIDTH_MIN || w > WIDTH_MAX
         widthMm = w.coerceIn(WIDTH_MIN, WIDTH_MAX)
         rawWidth = w
-        // 层数尚未上报时不得用占位 0 充当原始层数，否则首条层数被误判幂等而漏计钳制。
+        rawShelf = shelfCount
 
         recomputeDoor()
         when {
@@ -151,7 +151,7 @@ class ShelfcupboardHost {
         }
 
         // 判据⑤：连续同层数同柜宽幂等，早退不改状态。
-        val idempotent = rawShelf != null && rawShelf == n
+        val idempotent = rawShelf != null && rawShelf == n && rawWidth != null && rawWidth == widthMm
         if (idempotent) {
             stats = stats.copy(idempotentCount = stats.idempotentCount + 1)
             lastMark = ShelfcupboardMark.IDEMPOTENT
@@ -163,7 +163,6 @@ class ShelfcupboardHost {
         rawShelf = n
 
         recomputeDoor()
-        // doubleDoor 由柜宽单字段分档决定，双开计数收口 onSetWidth；层数事件只回读标记与置降级，不重复累计。
         when {
             clamped -> {
                 degraded = true
@@ -172,6 +171,7 @@ class ShelfcupboardHost {
             }
             doubleDoor -> {
                 degraded = true
+                stats = stats.copy(doubleDoorCount = stats.doubleDoorCount + 1)
                 lastMark = ShelfcupboardMark.DOOR_DOUBLE
             }
             else -> lastMark = ShelfcupboardMark.PLAIN
@@ -227,6 +227,7 @@ class ShelfcupboardHost {
         reason = reasonText
         stage = ShelfcupboardStage.Failed
         lastMark = ShelfcupboardMark.INVALID
+        stats = stats.copy(rejectedCount = stats.rejectedCount + 1)
     }
 
     private fun publish(): CupboardState {

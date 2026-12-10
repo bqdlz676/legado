@@ -71,9 +71,10 @@ class ShadowblankHostTest {
         h.dispatch(BlankEvent.Report(BlankKind.DirectionMissing, 1002L))
         h.dispatch(BlankEvent.Report(BlankKind.DepthIllegal, 1003L))
         assertEquals(3, h.state.entries.size)
-        assertEquals(BlankKind.PageWidthZero, h.state.entries[0].kind)
-        assertEquals(BlankKind.DirectionMissing, h.state.entries[1].kind)
-        assertEquals(BlankKind.DepthIllegal, h.state.entries[2].kind)
+        // 依 KDoc ②（同类再次上报仅刷新时间戳、原地占位，不重排队尾）：重复条仍居原首位，其余两条顺移。
+        assertEquals(BlankKind.DepthIllegal, h.state.entries[0].kind)
+        assertEquals(BlankKind.PageWidthZero, h.state.entries[1].kind)
+        assertEquals(BlankKind.DirectionMissing, h.state.entries[2].kind)
     }
 
     @Test

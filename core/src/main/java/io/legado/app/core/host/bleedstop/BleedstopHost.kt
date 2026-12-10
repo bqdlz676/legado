@@ -123,7 +123,6 @@ class BleedstopHost {
         lastNow = null
         stage = StopStage.Ready
         lastMark = StopMark.PLAIN
-        stats = stats.copy(successCount = stats.successCount + 1)
         return publish()
     }
 

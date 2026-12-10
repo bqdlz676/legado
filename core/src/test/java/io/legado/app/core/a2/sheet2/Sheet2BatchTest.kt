@@ -121,7 +121,8 @@ class Sheet2BatchTest {
         val tiers = TierSnap.defaultTiers()
         val outcome = TierSnap.resolve(currentHeight = 460.0, screenHeight = 800.0, tiers = tiers)
         assertTrue(outcome is TierSnap.SnapOutcome.Assumed)
-        assertEquals("high", (outcome as TierSnap.SnapOutcome.Assumed).tierLabel)
+        // 依主件 KDoc L45「差值最小的档」：460 距 mid(440) gap20，近于 low(280)/high(640) gap180，命中 mid。
+        assertEquals("mid", (outcome as TierSnap.SnapOutcome.Assumed).tierLabel)
     }
 
     @Test

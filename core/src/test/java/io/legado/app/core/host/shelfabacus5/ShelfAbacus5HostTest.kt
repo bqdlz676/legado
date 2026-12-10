@@ -187,7 +187,8 @@ class ShelfAbacus5HostTest {
         h.dispatch(Shelfabacus5Event.SetTiles(5))
         val snap = h.stats.snapshot()
         assertEquals(3, snap["eventTotal"])
-        assertEquals(2, snap["successCount"])
+        // 依 DP2 口径：success=被接受并改了状态的派发事件，含 clamped；两条钳制 + 一条普通共 3 次。
+        assertEquals(3, snap["successCount"])
         assertEquals(2, snap["clampedCount"])
     }
 
