@@ -1,125 +1,125 @@
 {
- "status": "draft",
- "slots": [
-  {
-   "id": "app_icon",
-   "usage": "启动图标",
-   "file": "filesDir/user_skin/app_icon",
-   "fallback": "res 兜底图标",
-   "spec_ref": "00-总则#待补"
-  },
-  {
-   "id": "splash_frames",
-   "usage": "启动序列帧",
-   "file": "filesDir/user_skin/splash_frames",
-   "fallback": "直接进主界面",
-   "spec_ref": "00-总则#待补"
-  },
-  {
-   "id": "shelf_cover_default",
-   "usage": "书架默认封面",
-   "file": "filesDir/user_skin/shelf_cover_default",
-   "fallback": "纯色块 + 书名首字",
-   "spec_ref": "00-总则#待补"
-  },
-  {
-   "id": "card_bg",
-   "usage": "12 类卡片底",
-   "file": "filesDir/user_skin/card_bg",
-   "fallback": "纯色卡",
-   "spec_ref": "00-总则#待补"
-  },
-  {
-   "id": "icons",
-   "usage": "工具栏/画板/状态/文件/导航图标",
-   "file": "filesDir/user_skin/icons",
-   "fallback": "内置单色极简集",
-   "spec_ref": "00-总则#待补"
-  },
-  {
-   "id": "fonts",
-   "usage": "五枚字体子集",
-   "file": "filesDir/user_skin/fonts",
-   "fallback": "系统字体",
-   "spec_ref": "00-总则#待补"
-  },
-  {
-   "id": "ink_brush",
-   "usage": "画板笔刷",
-   "file": "filesDir/user_skin/ink_brush",
-   "fallback": "纯白纸 + 实心笔",
-   "spec_ref": "00-总则#待补"
-  },
-  {
-   "id": "ink_paper",
-   "usage": "画板纸纹",
-   "file": "filesDir/user_skin/ink_paper",
-   "fallback": "纯白纸",
-   "spec_ref": "00-总则#待补"
-  },
-  {
-   "id": "map_terrain",
-   "usage": "地形贴图",
-   "file": "filesDir/user_skin/map_terrain",
-   "fallback": "纯色地形 + 线框",
-   "spec_ref": "00-总则#待补"
-  },
-  {
-   "id": "map_lake",
-   "usage": "湖泊贴图",
-   "file": "filesDir/user_skin/map_lake",
-   "fallback": "纯色水面",
-   "spec_ref": "00-总则#待补"
-  },
-  {
-   "id": "starfield",
-   "usage": "星空贴图",
-   "file": "filesDir/user_skin/starfield",
-   "fallback": "纯黑底 + 星点",
-   "spec_ref": "00-总则#待补"
-  },
-  {
-   "id": "chrono_dial",
-   "usage": "节气盘底图",
-   "file": "filesDir/user_skin/chrono_dial",
-   "fallback": "线条盘",
-   "spec_ref": "00-总则#待补"
-  },
-  {
-   "id": "node_colors",
-   "usage": "力导向节点配色",
-   "file": "filesDir/user_skin/node_colors",
-   "fallback": "默认色环",
-   "spec_ref": "00-总则#待补"
-  },
-  {
-   "id": "link_styles",
-   "usage": "力导向连线样式",
-   "file": "filesDir/user_skin/link_styles",
-   "fallback": "统一细线",
-   "spec_ref": "00-总则#待补"
-  },
-  {
-   "id": "cover_theme",
-   "usage": "横排四套主题",
-   "file": "filesDir/user_skin/cover_theme",
-   "fallback": "默认单主题",
-   "spec_ref": "00-总则#待补"
-  },
-  {
-   "id": "marx_timeline",
-   "usage": "马克思时间轴皮肤",
-   "file": "filesDir/user_skin/marx_timeline",
-   "fallback": "线条时间轴",
-   "spec_ref": "00-总则#待补"
-  },
-  {
-   "id": "base_area_polygon",
-   "usage": "党史根据地配色",
-   "file": "filesDir/user_skin/base_area_polygon",
-   "fallback": "单色块",
-   "spec_ref": "00-总则#待补"
-  }
- ],
- "note": "槽根为运行时可写目录 filesDir/user_skin/（assets 只读，不能作为用户自贴位置）；加载顺序 = 外部目录 → assets/res 兜底 → 纯色/系统字体。"
+  "status": "draft",
+  "slots": [
+    {
+      "id": "app_icon",
+      "usage": "启动图标",
+      "file": "filesDir/user_skin/app_icon",
+      "fallback": "res 兜底图标",
+      "spec_ref": "02-屏规格/U2.md#槽位清单"
+    },
+    {
+      "id": "splash_frames",
+      "usage": "启动序列帧",
+      "file": "filesDir/user_skin/splash_frames",
+      "fallback": "直接进主界面",
+      "spec_ref": "02-屏规格/U2.md#加载态"
+    },
+    {
+      "id": "shelf_cover_default",
+      "usage": "书架默认封面",
+      "file": "filesDir/user_skin/shelf_cover_default",
+      "fallback": "纯色块 + 书名首字",
+      "spec_ref": "02-屏规格/U4.md#槽位清单"
+    },
+    {
+      "id": "card_bg",
+      "usage": "12 类卡片底",
+      "file": "filesDir/user_skin/card_bg",
+      "fallback": "纯色卡",
+      "spec_ref": "02-屏规格/D29.md#栅格"
+    },
+    {
+      "id": "icons",
+      "usage": "工具栏/画板/状态/文件/导航图标",
+      "file": "filesDir/user_skin/icons",
+      "fallback": "内置单色极简集",
+      "spec_ref": "02-屏规格/D22.md#参数表"
+    },
+    {
+      "id": "fonts",
+      "usage": "五枚字体子集",
+      "file": "filesDir/user_skin/fonts",
+      "fallback": "系统字体",
+      "spec_ref": "02-屏规格/U9.md#层级"
+    },
+    {
+      "id": "ink_brush",
+      "usage": "画板笔刷",
+      "file": "filesDir/user_skin/ink_brush",
+      "fallback": "纯白纸 + 实心笔",
+      "spec_ref": "02-屏规格/U7.md#参数表"
+    },
+    {
+      "id": "ink_paper",
+      "usage": "画板纸纹",
+      "file": "filesDir/user_skin/ink_paper",
+      "fallback": "纯白纸",
+      "spec_ref": "02-屏规格/U7.md#参数表"
+    },
+    {
+      "id": "map_terrain",
+      "usage": "地形贴图",
+      "file": "filesDir/user_skin/map_terrain",
+      "fallback": "纯色地形 + 线框",
+      "spec_ref": "02-屏规格/D17.md#地表覆盖视觉节七色"
+    },
+    {
+      "id": "map_lake",
+      "usage": "湖泊贴图",
+      "file": "filesDir/user_skin/map_lake",
+      "fallback": "纯色水面",
+      "spec_ref": "02-屏规格/D17.md#地表覆盖视觉节七色"
+    },
+    {
+      "id": "starfield",
+      "usage": "星空贴图",
+      "file": "filesDir/user_skin/starfield",
+      "fallback": "纯黑底 + 星点",
+      "spec_ref": "02-屏规格/D17.md#地球仪视觉节八项"
+    },
+    {
+      "id": "chrono_dial",
+      "usage": "节气盘底图",
+      "file": "filesDir/user_skin/chrono_dial",
+      "fallback": "线条盘",
+      "spec_ref": "02-屏规格/D17.md#栅格"
+    },
+    {
+      "id": "node_colors",
+      "usage": "力导向节点配色",
+      "file": "filesDir/user_skin/node_colors",
+      "fallback": "默认色环",
+      "spec_ref": "02-屏规格/D18.md#参数表"
+    },
+    {
+      "id": "link_styles",
+      "usage": "力导向连线样式",
+      "file": "filesDir/user_skin/link_styles",
+      "fallback": "统一细线",
+      "spec_ref": "02-屏规格/D18.md#参数表"
+    },
+    {
+      "id": "cover_theme",
+      "usage": "横排四套主题",
+      "file": "filesDir/user_skin/cover_theme",
+      "fallback": "默认单主题",
+      "spec_ref": "02-屏规格/U5.md#栅格"
+    },
+    {
+      "id": "marx_timeline",
+      "usage": "马克思时间轴皮肤",
+      "file": "filesDir/user_skin/marx_timeline",
+      "fallback": "线条时间轴",
+      "spec_ref": "02-屏规格/D18.md#参数表"
+    },
+    {
+      "id": "base_area_polygon",
+      "usage": "党史根据地配色",
+      "file": "filesDir/user_skin/base_area_polygon",
+      "fallback": "单色块",
+      "spec_ref": "02-屏规格/D19.md#参数表"
+    }
+  ],
+  "note": "槽根为运行时可写目录 filesDir/user_skin/（assets 只读，不能作为用户自贴位置）；加载顺序 = 外部目录 → assets/res 兜底 → 纯色/系统字体。 2026-12-10 第19棒：17 槽 spec_ref 全部闭合到 02-屏规格 具体节（N-019）。"
 }
