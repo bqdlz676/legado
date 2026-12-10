@@ -112,5 +112,11 @@ private fun ShelfFragmentHost(modifier: Modifier) {
     )
 }
 
-/** 书架 Fragment 在主壳 FragmentManager 中的持牌标签。 */
-private const val SHELF_FRAGMENT_TAG = "shell_shelf_fragment"
+/**
+ * 书架 Fragment 在主壳 FragmentManager 中的持牌标签。
+ *
+ * 为什么提到 internal：宿主 MainActivity 要按同一标签取回 Fragment 做两件事——
+ * 双击书架槽回顶（`gotoTop`）与跨页检索请求直投（`openSearchRequest`）；
+ * 标签若留在文件私有，宿主就只能靠再写一份字符串常量，两处必然漂移。
+ */
+internal const val SHELF_FRAGMENT_TAG = "shell_shelf_fragment"

@@ -34,6 +34,7 @@ import io.legado.app.ui.motion.contract.springSpecFor
  * @param badgeCount 未读角标落点计数（书架槽）
  * @param reduceMotion 系统 reduce-motion 开关
  * @param onExit 书架槽按返回时的退出回调（宿主做双击间隔判定）
+ * @param onReselect 重复点当前书架槽（双击回顶）回调，宿主转发到书架 Fragment 的 `gotoTop`
  */
 @Composable
 fun MainShell(
@@ -43,6 +44,7 @@ fun MainShell(
     badgeCount: Int = 0,
     reduceMotion: Boolean = false,
     onExit: () -> Unit,
+    onReselect: (ShellTab) -> Unit = {},
 ) {
     BackHandler {
         when (ShellNavigation.backDecision(state.selectedTab)) {
@@ -69,6 +71,7 @@ fun MainShell(
             onSelect = state::select,
             badgeCount = badgeCount,
             reduceMotion = reduceMotion,
+            onReselect = onReselect,
         )
     }
 }

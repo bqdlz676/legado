@@ -34,11 +34,16 @@ import io.legado.app.ui.association.ImportHttpTtsDialog
 import io.legado.app.ui.association.ImportReplaceRuleDialog
 import io.legado.app.ui.association.ImportRssSourceDialog
 import io.legado.app.ui.association.ImportTxtTocRuleDialog
+import io.legado.app.ui.main.bookshelf.InkShelfFragment
 import io.legado.app.ui.main.bookshelf.ShelfSearchHandoff
 import io.legado.app.ui.main.shell.MainShell
+import io.legado.app.ui.main.shell.SHELF_FRAGMENT_TAG
 import io.legado.app.ui.main.shell.ShellRestorePolicy
 import io.legado.app.ui.main.shell.ShellTab
 import io.legado.app.ui.main.shell.rememberMainShellState
+import io.legado.app.ui2.skin.compose.SkinProvider
+import io.legado.app.ui2.skin.model.SkinId
+import io.legado.app.ui2.skin.spec.SkinRegistry
 import io.legado.app.utils.clearClip
 import io.legado.app.utils.getClipText
 import io.legado.app.utils.observeEvent
@@ -91,6 +96,9 @@ class MainActivity : AppCompatActivity(), MainViewModel.CallBack {
         requestedTab = ShellTab.initialTab(AppConfig.defaultHomePage)
         setContent {
             shellRevision // 事件到达后驱动重组，重算可见槽位 / 角标
+            // 皮肤宿主：全 App 只在壳根注入一次 LocalSkin；未选过皮肤时为空串，由注册表回落绢帛墨金。
+            val skin = SkinRegistry.byId(SkinId(AppConfig.uiSkinId))
+            SkinProvider(skin = skin) {
             val state = rememberMainShellState(initialTab = requestedTab)
             // O1 恢复顺序：首 composition（代次 0）不覆盖 rememberSaveable 恢复态；
             // 无保存态时默认槽已由 initialTab 兜底。仅活进程显式请求代次自增后才同步进壳态。
@@ -105,7 +113,10 @@ class MainActivity : AppCompatActivity(), MainViewModel.CallBack {
                 badgeCount = badgeCount,
                 reduceMotion = reduceMotion(),
                 onExit = ::onShellExit,
+                // 双击书架槽回顶：壳只判双击，滚回顶由书架 Fragment 自己做（列表状态归它）。
+                onReselect = { onShelfReselect() },
             )
+            }
         }
         observeLiveBus()
         lifecycleScope.launch {
@@ -143,6 +154,24 @@ class MainActivity : AppCompatActivity(), MainViewModel.CallBack {
         if (key.isNullOrBlank() && scope.isNullOrBlank()) return
         ShelfSearchHandoff.enqueue(key, scope)
         switchTab(0)
+        // 书架 Fragment 已在栈中（用户本来就在书架页 / 刚切回来壳还没重组）时排队没人消费，
+        // 浮层永远不弹——这里按同一持牌标签取回 Fragment 直接投递；取不到才留在单例等 onFragmentCreated。
+        deliverPendingShelfSearch()
+    }
+
+    /** 取栈中书架 Fragment（未创建 / 已摘牌时返回 null），两条宿主侧后置动作共用同一取法。 */
+    private fun shelfFragment(): InkShelfFragment? =
+        supportFragmentManager.findFragmentByTag(SHELF_FRAGMENT_TAG) as? InkShelfFragment
+
+    /** 把排队中的跨页检索请求直投给已存在的书架 Fragment；投递成功即清空单例。 */
+    private fun deliverPendingShelfSearch() {
+        val shelf = shelfFragment() ?: return
+        ShelfSearchHandoff.consume()?.let { shelf.openSearchRequest(it) }
+    }
+
+    /** 双击书架槽：列表滚回首项（旧壳 gotoTop 等价能力；无列表时为空操作）。 */
+    private fun onShelfReselect() {
+        shelfFragment()?.gotoTop()
     }
 
     /**
