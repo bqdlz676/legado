@@ -20,6 +20,12 @@ import io.legado.app.audio.InkSoundPool
 import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.ui.card.SettingRowCard
 import io.legado.app.ui.codex.InkCodexScreen
+import io.legado.app.ui.config.backuptool.BackupToolPanelHost
+import io.legado.app.ui.config.backuptool.BackupToolRoute
+import io.legado.app.ui.config.diag.DiagnosticPanelHost
+import io.legado.app.ui.config.diag.DiagnosticPanelRoute
+import io.legado.app.ui.config.readercore.ReaderCorePanelHost
+import io.legado.app.ui.config.readercore.ReaderCorePanelRoute
 import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.contract.ComponentVisualState
@@ -71,6 +77,11 @@ fun B3SettingScreen(
     val listExit = rememberSheetExitController()
     val confirmExit = rememberSheetExitController()
 
+    // 三族面板路由槽位：行点击上交宿主挂起对应面板；onBack 置 null 摘子树，不新增底部标签 / 路由。
+    var readerCoreRoute by remember { mutableStateOf<ReaderCorePanelRoute?>(null) }
+    var backupToolRoute by remember { mutableStateOf<BackupToolRoute?>(null) }
+    var diagRoute by remember { mutableStateOf<DiagnosticPanelRoute?>(null) }
+
     val groups = b3SettingGroups(
         actions = actions,
         webDavTestSummary = webDavTestSummary,
@@ -108,7 +119,9 @@ fun B3SettingScreen(
                 }
             }
         },
-        onOpenCodex = { showCodex = true },
+        openPanel = { route -> readerCoreRoute = route },
+        openBackupTool = { route -> backupToolRoute = route },
+        openDiagPanel = { route -> diagRoute = route },
     )
     val visibleGroups = filterB3Groups(groups, query)
     val searching = query.trim().isNotEmpty()
@@ -152,10 +165,44 @@ fun B3SettingScreen(
         }
     }
 
-    // 器谱二级页覆盖层：在场时返回键先收覆盖层，再回设置槽；不增底部标签、不自建路由。
+    // 返回键三级收口栈：BackHandler 后注册者先收，故注册顺序自下而上为 codex → 四槽弹层 → 三族面板，
+    // 触发顺序即 面板 → 既有四槽弹层 → 既有 codex（面板最高优先，codex 最低优先）。
     BackHandler(enabled = showCodex) { showCodex = false }
+
+    val sheetActive = textTarget != null || numberTarget != null || listTarget != null || confirmTarget != null
+    BackHandler(enabled = sheetActive) {
+        // 四槽同场时反向收束：确认 → 单选 → 数字 → 文本，最模态的确认框先退场。
+        when {
+            confirmTarget != null -> confirmExit.beginExit()
+            listTarget != null -> listExit.beginExit()
+            numberTarget != null -> numberExit.beginExit()
+            textTarget != null -> textExit.beginExit()
+        }
+    }
+
+    val panelActive = readerCoreRoute != null || backupToolRoute != null || diagRoute != null
+    BackHandler(enabled = panelActive) {
+        when {
+            readerCoreRoute != null -> readerCoreRoute = null
+            backupToolRoute != null -> backupToolRoute = null
+            diagRoute != null -> diagRoute = null
+        }
+    }
+
+    // 器谱二级页覆盖层：既有开关保留，不因三族面板接线丢入口；onBack 置 false 摘子树。
     if (showCodex) {
         InkCodexScreen(onBack = { showCodex = false }, modifier = Modifier.fillMaxSize())
+    }
+
+    // 三族面板宿主叠渲染：路由非空即在场；onBack 置 null 摘子树。
+    readerCoreRoute?.let { route ->
+        ReaderCorePanelHost(route = route, onBack = { readerCoreRoute = null })
+    }
+    backupToolRoute?.let { route ->
+        BackupToolPanelHost(route = route, onBack = { backupToolRoute = null })
+    }
+    diagRoute?.let { route ->
+        DiagnosticPanelHost(route = route, onBack = { diagRoute = null })
     }
     }
 
