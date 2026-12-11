@@ -121,6 +121,9 @@ object SearchTokens {
     /** 加载更多触发去抖窗口（ms）：滚动到底连发只取首次，窗口内重复触发被抑制。 */
     const val LOAD_MORE_DEBOUNCE_MS: Long = 200L
 
+    /** 查询输入即查的去抖窗口（ms）：停手该时长后才发一次自动检索；组词结束按此窗口重新起算。 */
+    const val QUERY_DEBOUNCE_MS: Long = 300L
+
     /** stagger 逐条错开毫秒数（最多错 8 条）。 */
     const val STAGGER_STEP_MS: Int = 45
 

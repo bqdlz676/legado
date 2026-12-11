@@ -49,8 +49,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -59,8 +61,11 @@ import io.legado.app.ui.components.rememberInkGesture
 import io.legado.app.ui.components.resolveEventsAllowed
 import io.legado.app.ui.components.compat.toVisualState
 import io.legado.app.ui.main.bookshelf.search.SearchOverlayParams
+import io.legado.app.ui.main.search.SearchComposition
 import io.legado.app.ui.main.search.SearchFallbackBody
 import io.legado.app.ui.main.search.SearchHistoryPanel
+import io.legado.app.ui.main.search.SearchMatcher
+import io.legado.app.ui.main.search.SearchQueryCap
 import io.legado.app.ui.main.search.SearchLoadState
 import io.legado.app.ui.main.search.SearchLoadingDots
 import io.legado.app.ui.main.search.SearchPagingState
@@ -193,6 +198,8 @@ fun BookshelfScreen(
     onAttachSearch: (String?, String?) -> Unit,
     onDetachSearch: () -> Unit,
     onQueryChange: (String) -> Unit,
+    // 输入停顿后经组词态 + 去抖闸门放行的自动检索（不落历史）；显式回车仍走 [onSubmitSearch]。
+    onAutoSearch: () -> Unit = {},
     onSubmitSearch: () -> Unit,
     onPickHistory: (String) -> Unit,
     onRemoveHistory: (String) -> Unit,
@@ -284,6 +291,38 @@ fun BookshelfScreen(
         onAttachSearch(request.key, request.scope)
     }
 
+    // 输入即查：每次输入都重启计时器（LaunchedEffect key = 查询词 + 组词态），停手 [SearchTokens.QUERY_DEBOUNCE_MS]
+    // 后发一次检索；与上次自动检索同词不重发（删字再打回同一词不白跑）。组词态闸门见 [SearchComposition]，
+    // 去抖窗口判定见 SearchDebounce（经 SearchComposition 委托），本 effect 只负责计时与派发，不复制空词 / 同词口径。
+    var lastAutoQuery by remember { mutableStateOf("") }
+    var lastAutoAt by remember { mutableStateOf(0L) }
+    // 组词态（拼音 / 手写候选未上屏）：组词中不发自动检索，否则「sh」「shi」会被当成真词打满全源。
+    var queryComposing by remember { mutableStateOf(false) }
+    var prevComposing by remember { mutableStateOf(false) }
+    LaunchedEffect(searchState.isOpen, searchState.query, queryComposing) {
+        if (!searchState.isOpen) return@LaunchedEffect
+        val typed = searchState.query
+        // 组词收起的那一帧把计时基准重置为「现在」：组词期间累计的时间不能算作已停手 300ms，
+        // 否则松开候选的瞬间就发请求，等于没去抖。
+        if (SearchComposition.restartWindowOnCompositionEnd(prevComposing, queryComposing)) {
+            lastAutoAt = System.currentTimeMillis()
+        }
+        prevComposing = queryComposing
+        if (SearchMatcher.normalize(typed).isEmpty()) {
+            // 清空输入：下一次输入同一个词仍应触发检索，账目归零。
+            lastAutoQuery = ""
+            return@LaunchedEffect
+        }
+        if (queryComposing) return@LaunchedEffect
+        delay(SearchTokens.QUERY_DEBOUNCE_MS)
+        val now = System.currentTimeMillis()
+        if (SearchComposition.shouldAutoSearch(queryComposing, typed, lastAutoQuery, now - lastAutoAt)) {
+            lastAutoQuery = SearchMatcher.normalize(typed)
+            lastAutoAt = now
+            onAutoSearch()
+        }
+    }
+
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -363,10 +402,14 @@ fun BookshelfScreen(
                 body = overlayBody,
                 query = searchState.query,
                 search = searchUiState,
-                onQueryChange = {
-                    searchState = ShelfSearch.updateQuery(searchState, it)
-                    onQueryChange(it)
+                onQueryChange = { raw ->
+                    // 输入层同口径截断：框里显示的词 = 真正被检索的词，不让「打了 200 字只搜前 50 字」
+                    // 这种画面与行为错位出现（截断口径单源 [SearchQueryCap]）。
+                    val typed = if (SearchQueryCap.accepts(raw)) raw else raw.take(SearchTokens.QUERY_MAX_LEN)
+                    searchState = ShelfSearch.updateQuery(searchState, typed)
+                    onQueryChange(typed)
                 },
+                onCompositionChange = { queryComposing = it },
                 onSubmit = onSubmitSearch,
                 onClose = {
                     searchState = ShelfSearch.close(searchState)
@@ -1031,6 +1074,8 @@ private fun ShelfSearchOverlay(
     onRetry: () -> Unit,
     onLoadMore: () -> Unit,
     onRetryLoadMore: () -> Unit,
+    // 组词态上报：宿主据此推迟自动检索（拼音候选未上屏时不算用户意图）；默认空实现便于预览与旧调用。
+    onCompositionChange: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     // 下滑收起阈值：垂直拖拽位移超过 80dp 即关闭，未达阈值回弹（dragY 仅作阈值累计）。
@@ -1072,9 +1117,23 @@ private fun ShelfSearchOverlay(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                // 用 TextFieldValue 而非 String：只有前者能拿到 composition 区间，从而判断「拼音/手写候选未上屏」。
+                // 文本仍由宿主 query 单源持有，本地只暂存光标与组词区间；外部改词（点历史/跨页投词/清空）时同步回填。
+                var fieldValue by remember {
+                    mutableStateOf(TextFieldValue(query, TextRange(query.length)))
+                }
+                LaunchedEffect(query) {
+                    if (fieldValue.text != query) {
+                        fieldValue = TextFieldValue(query, TextRange(query.length.coerceIn(0, query.length)))
+                    }
+                }
                 BasicTextField(
-                    value = query,
-                    onValueChange = onQueryChange,
+                    value = fieldValue,
+                    onValueChange = { next ->
+                        fieldValue = next
+                        onCompositionChange(next.composition != null)
+                        if (next.text != query) onQueryChange(next.text)
+                    },
                     singleLine = true,
                     textStyle = TextStyle(
                         color = ShelfTokens.textPrimary,

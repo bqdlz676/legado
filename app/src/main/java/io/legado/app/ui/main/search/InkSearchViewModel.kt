@@ -143,6 +143,19 @@ class InkSearchViewModel(application: Application) : BaseViewModel(application) 
         if (key.isNotEmpty()) runSearch(key)
     }
 
+    /**
+     * 输入停顿后的自动检索（切片-13「输入时下方渐显结果列表」）。
+     *
+     * 为什么与 [submit] 分开：自动检索每停顿一次就可能跑一遍，若照 [submit] 一并写历史，
+     * 历史面板会被「史」「史记」这类打字中间态塞满，把真正的查询冲掉。自动检索不落历史，
+     * 历史仍只记显式提交（回车 / 点词条 / 跨页改道带词）。
+     */
+    fun submitTyping() {
+        dispatch(SearchIntent.Submit)
+        val key = capQuery(SearchMatcher.normalize(_uiState.value.query))
+        if (key.isNotEmpty()) runSearch(key, recordHistory = false)
+    }
+
     /** 点选历史词条：回填关键词并直接检索。 */
     fun pickHistory(key: String) {
         dispatch(SearchIntent.PickHistory(key))
@@ -238,7 +251,7 @@ class InkSearchViewModel(application: Application) : BaseViewModel(application) 
 
     // ─────────────────────────── 检索编排 ───────────────────────────
 
-    private fun runSearch(key: String) {
+    private fun runSearch(key: String, recordHistory: Boolean = true) {
         val command = commandGate.next()
         execute {
             // 闸门比对在协程体内完成：编排体含挂起的本地书架检索 [queryLocal]，
@@ -254,7 +267,8 @@ class InkSearchViewModel(application: Application) : BaseViewModel(application) 
             // 历史词落盘与联网状态解耦：离线检索同样写库，否则离线搜过的词重开浮层 / 重启后丢失
             // （验收口径：历史落盘重启不丢）。这里只写关键词表，不碰书源 / 本地书架；
             // 无可用书源、本地空库或入库异常时 saveSearchKey 内部按“已存在则累加用法、否则新插”兜底，不抛崩。
-            saveSearchKey(key)
+            // 自动检索（[submitTyping]）不写历史：打字中间态不进最近列表。
+            if (recordHistory) saveSearchKey(key)
 
             if (!NetworkUtils.isAvailable()) {
                 // 离线兜底：本地书架照搜，结果作离线缓存展示，不阻断入口。
@@ -354,17 +368,28 @@ class InkSearchViewModel(application: Application) : BaseViewModel(application) 
                     it.lastUseTime = System.currentTimeMillis()
                     appDb.searchKeywordDao.update(it)
                 } ?: appDb.searchKeywordDao.insert(SearchKeyword(key, 1))
+                // 写过之后立刻按上限修剪：放在同一次 IO 里收口，避免「表已超限却要等下次启动才清」。
+                trimHistory()
             }.onFailure { AppLog.put("保存搜索关键词失败\n${it.localizedMessage}", it) }
         }
     }
 
-    /** 查询截断：归一化后超长只取前 [SearchTokens.QUERY_MAX_LEN] 个字符，空串原样回落。 */
-    private fun capQuery(normalized: String): String =
-        if (normalized.length > SearchTokens.QUERY_MAX_LEN) {
-            normalized.substring(0, SearchTokens.QUERY_MAX_LEN)
-        } else {
-            normalized
-        }
+    /**
+     * 搜索历史修剪到 [SearchHistoryLimit.MAX] 条（淘汰最久未用的词）。
+     *
+     * 为什么在 VM 层做而不是改 DAO：`data/dao/` 不归本线；这里用 DAO 已有 `all` + `delete(vararg)`，
+     * 淘汰算法是纯函数 [SearchHistoryLimit.overflow] 可单测。失败只记日志：历史清理失败不阻断检索本身。
+     */
+    private fun trimHistory() {
+        val all = appDb.searchKeywordDao.all
+        val overflow = SearchHistoryLimit.overflow(all.map { SearchHistoryEntry(it.word, it.lastUseTime) })
+        if (overflow.isEmpty()) return
+        val doomed = all.filter { it.word in overflow }
+        if (doomed.isNotEmpty()) appDb.searchKeywordDao.delete(*doomed.toTypedArray())
+    }
+
+    /** 查询截断：归一到 [SearchQueryCap] 单源（超长取前缀，空串原样回落），不在本类另写一份阈值。 */
+    private fun capQuery(normalized: String): String = SearchQueryCap.cap(normalized)
 }
 
 /**
