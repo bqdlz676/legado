@@ -34,12 +34,15 @@ import io.legado.app.ui.book.read.page.provider.ChapterProvider
  *
  * @param host 壳 ↔ 宿主桥接实现，出页 / 状态缝唯一入口。
  * @param pageTick 翻页计数：变化即重取出页缝刷新上屏页（与控制器 pageTick 同源）。
+ * @param aloudSpanStart 朗读字位（页内相对偏移）：非空即按引擎原生口径置 `isReadAloud`，
+ *        行 / 列变色由 `TextLine` / `TextColumn` 既有通道自绘；null 表示清标志（非朗读态）。
  */
 @Composable
 fun InkTextPageSurface(
     host: ReaderShellHost,
     pageTick: Int,
     modifier: Modifier = Modifier,
+    aloudSpanStart: Int? = null,
 ) {
     // 翻页 / 进章后按最新页序重取状态；页对象本身仍在 update 内出页缝现取，不在此缓存文本。
     val state = remember(host, pageTick) { host.textPageState() }
@@ -68,7 +71,16 @@ fun InkTextPageSurface(
                     ChapterProvider.paddingRight,
                     ChapterProvider.paddingBottom,
                 )
-                host.currentTextPage()?.let(view::setContent)
+                // 朗读高亮（D3）：先按朗读字位置 / 清引擎原生 isReadAloud，再上屏，
+                // 颜色由 TextLine / TextColumn 既有 drawColor 通道出，不另叠覆盖层。
+                host.currentTextPage()?.let { page ->
+                    if (aloudSpanStart != null) {
+                        page.upPageAloudSpan(aloudSpanStart)
+                    } else {
+                        page.removePageAloudSpan()
+                    }
+                    view.setContent(page)
+                }
             },
             modifier = Modifier.fillMaxSize(),
         )

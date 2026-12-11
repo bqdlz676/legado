@@ -45,6 +45,7 @@ fun InkBottomBar(
     onMenu: () -> Unit,
     onSeek: (Float) -> Unit,
     modifier: Modifier = Modifier,
+    ttsLabel: String = "朗读",
 ) {
     val clamped = progress.coerceIn(0f, 1f)
     val context = LocalContext.current
@@ -84,7 +85,8 @@ fun InkBottomBar(
                     .padding(horizontal = 16.dp),
             )
 
-            BarAction("朗读", onClick = onTts)
+            // 朗读三态文案（D1）：Idle「朗读」/ Reading「暂停」/ Paused「续播」，由壳按状态位传。
+            BarAction(ttsLabel, onClick = onTts)
             BarAction("更多", onClick = onMenu)
 
             // D27 阅读底栏最右端三态扬声器：点一下循环切 🔊/🔈/🔇，toast 浮出当前态文案。
