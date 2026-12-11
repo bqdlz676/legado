@@ -57,7 +57,25 @@ abstract class BaseActivity<VB : ViewBinding>(
     private val showOpenMenuIcon: Boolean = true
 ) : AppCompatActivity() {
 
-    protected abstract val binding: VB
+    /**
+     * XML 子类的 ViewBinding 根视图；Compose 子类不装配 binding，保持 null。
+     * 基类同时承载 XML / Compose 两条装配路径，分派见 [isComposeContentView]。
+     */
+    protected open val binding: VB? get() = null
+
+    /**
+     * 装配路径开关（基类分派点）：
+     * - false（默认）XML 子类：onCreate 装配 [binding].root，行为与改造前一致；
+     * - true Compose 子类：跳过 binding.root 装配，改调 [renderCompose] 由子类 `setContent` 装 ComposeView。
+     * 尚未迁移的 XML 子类不重写本属性，编译与行为均不受影响。
+     */
+    protected open val isComposeContentView: Boolean = false
+
+    /**
+     * Compose 子类渲染入口。基类在系统栏 / 预测式返回回调就位后调用；XML 子类不重写。
+     * 子类在此调用 `setContent { ... }`（`ComponentActivity` 的 Compose 扩展）。
+     */
+    protected open fun renderCompose() {}
 
     val isInMultiWindow: Boolean
         @SuppressLint("ObsoleteSdkInt")
@@ -95,7 +113,11 @@ abstract class BaseActivity<VB : ViewBinding>(
         if (!shouldCreateContentView()) return
         setupSystemBar()
         setupPredictiveBack()
-        setContentView(binding.root)
+        if (isComposeContentView) {
+            renderCompose()
+        } else {
+            setContentView(binding?.root ?: error("XML 子类必须提供 ViewBinding 根视图"))
+        }
         upBackgroundImage()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             (findViewById<View>(R.id.title_bar) as? TitleBar)
