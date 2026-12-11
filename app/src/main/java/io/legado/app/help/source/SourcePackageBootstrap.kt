@@ -4,6 +4,7 @@ import io.legado.app.constant.AppLog
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.BookSource
 import io.legado.app.help.DefaultData
+import io.legado.app.help.data.PackAutoPilot
 import io.legado.app.help.http.okHttpClient
 import io.legado.app.utils.ACache
 import io.legado.app.utils.GSON
@@ -139,5 +140,27 @@ object SourcePackageBootstrap {
     private fun sameSignature(list: List<BookSource>): Boolean {
         val stored = ACache.get(cacheDir = false).getAsString(SIGNATURE_KEY) ?: return false
         return stored == signature(list)
+    }
+}
+
+/**
+ * 数据包 / 书源包后台编排入口（主壳启动链调用）。
+ *
+ * 为什么收口在本件：X15 书源包装配已落在 [SourcePackageBootstrap]；数据包自动巡检
+ * （[PackAutoPilot]）是同一条「首启后台零操作」链路上的第二段。启动入口只调一次
+ * [scheduleBackgroundPacks]，闸口判断（开关 / 网络 / 档位 / 节流 / 去重）各自留在原件，
+ * 本对象不复制策略。
+ */
+object PackageBootstrap {
+
+    /**
+     * 首启后台编排：先书源包装配，再数据包巡检。全程后台协程，不阻塞首屏；
+     * 两段各自 runCatching 收口，任一段失败不拖垮另一段，异常不穿透到启动链。
+     */
+    suspend fun scheduleBackgroundPacks() {
+        runCatching { SourcePackageBootstrap.ensureBootstrap() }
+            .onFailure { AppLog.put("书源包后台装配失败", it) }
+        runCatching { PackAutoPilot.schedule() }
+            .onFailure { AppLog.put("数据包后台巡检失败", it) }
     }
 }

@@ -96,6 +96,9 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
      */
     private var syncDialog: AlertDialog? = null
 
+    /** 已提示过缺包的书籍 bookUrl；同一本书只提示一次，换书后按新 bookUrl 重新判定。 */
+    private var hintedBookUrl: String? = null
+
     /**
      * 内容编辑面板状态与数据桥（B31 承接件第 1 件）。
      * 菜单通道 [onMenu] 打开本面板；草稿 / 搜索 / 离场确认状态在 [contentEditState]，
@@ -758,6 +761,32 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
         if (!::controller.isInitialized) return
         controller.syncChapterFromReadBook()
         if (!tocChaptersLoaded) loadTocChapters()
+        checkMissingPackHint()
+    }
+
+    /**
+     * 缺包提示：书籍归属未安装数据包时弹可操作提示（去补齐 → 跳数据馆）。
+     * 同一本书只提示一次；判定 / 跳转口径归 [PackMissingHintConnector]，本类不写匹配规则。
+     */
+    private fun checkMissingPackHint() {
+        val book = ReadBook.book ?: return
+        if (hintedBookUrl == book.bookUrl) return
+        hintedBookUrl = book.bookUrl
+        when (val state = PackMissingHintConnector.evaluate(book)) {
+            is PackMissingHintConnector.PackHintState.Absent -> Unit
+            is PackMissingHintConnector.PackHintState.Present -> showMissingPackHint(state)
+        }
+    }
+
+    /** 缺包提示框：主按钮跳数据馆补齐；次按钮关闭，不阻断阅读。 */
+    private fun showMissingPackHint(state: PackMissingHintConnector.PackHintState.Present) {
+        alert("数据包未安装") {
+            setMessage(state.reason)
+            positiveButton("去补齐") {
+                PackMissingHintConnector.requestOpenDataStore(state.packId, state.reason)
+            }
+            negativeButton("暂不")
+        }
     }
 
     /** 目录章节行回灌 DAO；空书 / 缺章节安全空操作。已读标记按章序号 ≤ 当前章序号派生。 */
