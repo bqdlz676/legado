@@ -35,6 +35,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.core.chronicle.calendar.CalendarFacade
+import io.legado.app.core.chronicle.calendar.GanzhiYearQuery
+import io.legado.app.core.data.AssetSource
+import io.legado.app.core.data.DataAssetRegistry
+import io.legado.app.core.data.parse.CalendarTables
 import io.legado.app.help.artifact.registry.ArtifactRegistry
 import io.legado.app.help.artifact.seed.ArtifactSeedTable
 import io.legado.app.help.chrono.Chronology
@@ -58,12 +63,32 @@ class InkTimelineActivity : ComponentActivity() {
         // Compose Activity（AudioPlayActivity / ReadMangaActivity）口径一致，
         // 避免依赖默认返回行为在后续加覆盖层时漏挂裁决。
         onBackPressedDispatcher.addCallback(this) { finish() }
+        attachCalendarAssets()
         val year = intent.getIntExtra(EXTRA_YEAR, Int.MIN_VALUE)
             .takeIf { it != Int.MIN_VALUE }
         val label = intent.getStringExtra(EXTRA_LABEL)
         setContent {
             InkTimelineScreen(initialYear = year, label = label)
         }
+    }
+
+    /**
+     * 历法表供给接缝：装配期把干支年 / 日、节气、朔望、术数五表注入 core 注册表；
+     * 缺件 / 读失败返 null，交 core 空表降级态，不抛穿透到页面。
+     */
+    private fun attachCalendarAssets() {
+        val source = AssetSource { _, assetName ->
+            runCatching {
+                when (assetName) {
+                    "calendar/ganzhi_days.tsv", "calendar/ganzhi_years.tsv",
+                    "calendar/solar_terms.tsv", "calendar/new_moons.tsv",
+                    "calendar/shushu_tables.tsv" ->
+                        assets.open(assetName).bufferedReader().use { it.readText() }
+                    else -> null
+                }
+            }.getOrNull()
+        }
+        DataAssetRegistry.attachSource(source)
     }
 
     companion object {
@@ -141,6 +166,27 @@ private fun InkTimelineScreen(initialYear: Int?, label: String?) {
     var year by remember { mutableStateOf(initialYear ?: ContextAnchor.getYear()) }
     val state = remember(year, label) {
         InkTimelinePresenter.build(year ?: Chronology.PRESENT_BASE, label)
+    }
+
+    // X50 名物年代聚合：内存名物池派生年代区间，年表查表互校后按年代成组；
+    // 年表 / facade 缺件时交叉校验落原因注记，名物池空落兜底行，不留空白态。
+    val eraGroups = remember(year, label) {
+        val tables = CalendarTables.fromRegistry()
+        val yearQuery = tables?.let { GanzhiYearQuery.from(it) }
+        val facade = CalendarFacade.fromRegistry()
+        val items = InkArtifactEraBridge.pool().map { entry ->
+            val derived = InkArtifactEraBridge.derive(entry)
+            val crossCheck = derived.anchorYear?.let { anchor ->
+                InkArtifactEraBridge.crossCheck(
+                    anchorYear = anchor,
+                    arithmeticGanzhi = Chronology.yearGanzhi(anchor),
+                    yearQuery = yearQuery,
+                    facade = facade,
+                )
+            }
+            derived.copy(crossCheck = crossCheck)
+        }
+        InkArtifactEraBridge.aggregate(items)
     }
 
     Column(
@@ -224,6 +270,13 @@ private fun InkTimelineScreen(initialYear: Int?, label: String?) {
         // 在册名物索引条（X5 接线）：注册表类目 + 种子条数，证明名物库在纪年页可达；
         // 种子表缺位 / 检索异常落「名物目录待载」兜底，不留空白槽。
         ArtifactIndexStrip(modifier = Modifier.padding(top = 16.dp))
+
+        // 名物年代聚合（X50 接线）：按年代顺序成组、可折叠展开；与干支 / 节气 / 星宿
+        // 三槽位上下共存，年代待考条目显式标注，不落空白态。
+        ArtifactEraTimelinePanel(
+            groups = eraGroups,
+            modifier = Modifier.padding(top = 16.dp),
+        )
 
         // 纪年体系槽位（X36 接线）：干支年 + 节气段 + 当值宿，由 core/chronicle 与
         // core/sky 真实内核推算；与名物索引条上下共存，槽位缺失落待定 / 待考兜底。
