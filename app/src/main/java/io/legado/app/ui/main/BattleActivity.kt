@@ -37,6 +37,9 @@ class BattleActivity : AppCompatActivity() {
 
     private var web: WebView? = null
 
+    /** 名册成员原始 JSON 串：供相位表解析；解析失败 / 缺成员保持 null，桥接层回落空相位表。 */
+    private var campaignRaw: String? = null
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -75,7 +78,7 @@ class BattleActivity : AppCompatActivity() {
         // 名册解析 → 逐回合推演桥接；任一缺位落空 deck，交面板兜底画面。
         val def = runCatching { loadCampaign(campaign) }.getOrNull()
         val deck = def?.let { d ->
-            runCatching { BattleReplayBridge.replay(d) }.getOrNull()
+            runCatching { BattleReplayBridge.replay(d, campaignRaw) }.getOrNull()
         } ?: ReplayDeck(
             cards = emptyList(),
             keyframes = emptyList(),
@@ -166,6 +169,7 @@ class BattleActivity : AppCompatActivity() {
         if (json.isEmpty()) return null
         val wrapper = JsonParser.parseString(json).asJsonObject
         val member = wrapper.getAsJsonObject(id) ?: return null
+        campaignRaw = member.toString()
         CampaignJsonParser.parse(member.toString())
     }.getOrNull()
 

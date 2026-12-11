@@ -42,10 +42,13 @@ object BattleReplayBridge {
     private const val MORALE_DROP_RATIO: Double = 0.25
 
     /**
-     * 逐回合推演整局。返回 [ReplayDeck]：逐回合卡片 + 关键帧 + 终局结论 + 兜底告警；
-     * 任何异常由调用方 `runCatching` 兜住，本函数内部对内核各 sealed 分支逐态接战。
+     * 逐回合推演整局。返回 [ReplayDeck]：逐回合卡片 + 关键帧 + 终局结论 + 相位 / 史实对照 /
+     * 占领台账 / 粮道拓扑 / 水体断面 + 兜底告警；任何异常由调用方 `runCatching` 兜住，
+     * 本函数内部对内核各 sealed 分支逐态接战。
+     *
+     * @param rawJson 名册原始 JSON（供相位表解析；null / 空串回落空相位表，不外抛）
      */
-    fun replay(def: CampaignDefinition): ReplayDeck {
+    fun replay(def: CampaignDefinition, rawJson: String? = null): ReplayDeck {
         val sides = def.sides
         if (sides.isEmpty()) {
             return ReplayDeck(
@@ -54,6 +57,11 @@ object BattleReplayBridge {
                 outcomeLabel = null,
                 warnings = listOf("战役名册无阵营登记，回合推演暂缺"),
                 events = emptyList(),
+                phases = BattlePhaseBridge.parsePhases(rawJson, def.events),
+                casualty = BattleOutlookBridge.compareCasualties(emptyList(), def),
+                ledger = BattleOutlookBridge.captureLedger(def, emptyList(), null),
+                topology = BattleOutlookBridge.evaluateTopology(def, emptyList()),
+                crossing = BattleOutlookBridge.evaluateCrossing(def),
             )
         }
 
@@ -78,6 +86,7 @@ object BattleReplayBridge {
         val objectiveByTurn = mutableMapOf<Int, BattleGeoBridge.ObjectiveVerdict>()
         val warnings = mutableListOf<String>()
         var outcomeLabel: String? = null
+        var lastRuntime: List<BattleGeoBridge.SideRuntime> = emptyList()
         val maxRounds = def.duration.coerceIn(1, MAX_ROUNDS_CAP)
         val nowMs = 0L // 内核不读时钟；留痕时刻由上层携带，纯推演取 0
 
@@ -184,6 +193,7 @@ object BattleReplayBridge {
                     armies = armiesBySide[side.id].orEmpty(),
                 )
             }
+            lastRuntime = runtime
             val geoLines = BattleGeoBridge.assess(def, runtime, turn)
             val cityViews = BattleGeoBridge.cityChangesFor(def, turn)
             val coreCityChanges = cityViews.map {
@@ -322,6 +332,15 @@ object BattleReplayBridge {
             "${keyframe.label}（回合 ${keyframe.turn}）：${keyframe.description}"
         }
 
+        // 相位表 / 史实对照 / 占领台账 / 粮道拓扑 / 水体断面：交独立桥接层按内核公开入口裁决；
+        // 名册缺登记项落显式数据不足视图，不补默认连通 / 吻合结论。
+        val phases = BattlePhaseBridge.parsePhases(rawJson, def.events)
+        val lastTurn = events.lastOrNull()?.turn
+        val casualty = BattleOutlookBridge.compareCasualties(events, def)
+        val ledger = BattleOutlookBridge.captureLedger(def, cityByTurn.values.flatten(), lastTurn)
+        val topology = BattleOutlookBridge.evaluateTopology(def, lastRuntime)
+        val crossing = BattleOutlookBridge.evaluateCrossing(def)
+
         return ReplayDeck(
             cards = cards,
             keyframes = keyframes,
@@ -330,6 +349,11 @@ object BattleReplayBridge {
             events = events,
             objective = objectiveByTurn.values.lastOrNull(),
             cityChanges = cityByTurn.values.flatten(),
+            phases = phases,
+            casualty = casualty,
+            ledger = ledger,
+            topology = topology,
+            crossing = crossing,
         )
     }
 
@@ -396,4 +420,14 @@ data class ReplayDeck(
     val events: List<BattleOutcomeSummaryContract.TurnEvent>,
     val objective: BattleGeoBridge.ObjectiveVerdict? = null,
     val cityChanges: List<BattleGeoBridge.CityChangeView> = emptyList(),
+    /** 名册相位表（对峙 / 接战 / 围城 / 火攻…），逐相附事件；空表 = 名册未登记相位。 */
+    val phases: List<BattlePhaseBridge.PhaseView> = emptyList(),
+    /** 史实伤亡区间对照结论；无基准 / 部分汇总 / 硬冲突 / 数据不足四态。 */
+    val casualty: BattleOutlookBridge.CasualtyVerdict? = null,
+    /** 占领回合台账（易手回合 + 连续占领回合 + 阈值是否达成）。 */
+    val ledger: List<BattleOutlookBridge.CaptureEntry> = emptyList(),
+    /** 粮道补给线拓扑连通 / 阻断结论。 */
+    val topology: BattleOutlookBridge.TopologyVerdict? = null,
+    /** 水体 / 海峡断面判定结论。 */
+    val crossing: BattleOutlookBridge.CrossingVerdict? = null,
 )

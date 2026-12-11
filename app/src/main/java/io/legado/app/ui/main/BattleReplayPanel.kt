@@ -74,6 +74,31 @@ object BattleReplayPanel {
             }
         }
 
+        // 战役相位：名册 phases[] 逐相呈现，事件按回合挂入所属相位；无相位表落兜底行。
+        column.addView(sectionTitle(context, "战役相位"))
+        if (deck.phases.isEmpty()) {
+            column.addView(noteLine(context, "名册未登记战役相位表，相位事件暂缺"))
+        } else {
+            deck.phases.forEach { phase -> renderPhase(context, column, phase) }
+        }
+
+        // 史实伤亡对照：推演累计损耗 vs 史实区间，标区间内 / 偏高 / 偏低 / 无基准；缺基准逐项列明。
+        deck.casualty?.let { casualty -> renderCasualty(context, column, casualty) }
+
+        // 占领回合台账：易手回合 + 连续占领回合 + 夺城阈值是否达成；无登记落显式数据不足行。
+        column.addView(sectionTitle(context, "占领回合台账"))
+        if (deck.ledger.isEmpty()) {
+            column.addView(noteLine(context, "名册未登记据点易手记录，台账暂缺"))
+        } else {
+            deck.ledger.forEach { entry -> renderCaptureEntry(context, column, entry) }
+        }
+
+        // 粮道拓扑连通性：供足 / 短缺 / 断供孤岛 / 数据不足，逐节点缺口与命门边留痕。
+        deck.topology?.let { topology -> renderTopology(context, column, topology) }
+
+        // 水体 / 海峡断面：渡口涉渡连通 / 阻断 / 未登记水体断面；海峡无登记数据如实标注。
+        deck.crossing?.let { crossing -> renderCrossing(context, column, crossing) }
+
         // 逐回合卡片：一回合一张，兵力 / 折损 / 士气 / 补给按阵营成行，附地理裁决。
         deck.cards.forEach { card ->
             column.addView(sectionTitle(context, "第 ${card.turn} 回合"))
@@ -144,6 +169,118 @@ object BattleReplayPanel {
             is BattleGeoBridge.TerrainVerdict.Unknown ->
                 column.addView(noteLine(context, "地形　不足：${terrain.reason}"))
         }
+    }
+
+    /** 单相位渲染：相位名 + 回合区间 + 主动作 + 史实叙述 / 出处 + 阵营基准态 + 归属事件。 */
+    private fun renderPhase(
+        context: Context,
+        column: LinearLayout,
+        phase: BattlePhaseBridge.PhaseView,
+    ) {
+        column.addView(
+            bodyLine(
+                context,
+                "${phase.phase}（回合 ${phase.start}–${phase.end}）" +
+                    if (phase.action.isBlank()) "" else "　动作 ${phase.action}",
+            ),
+        )
+        phase.note?.let { column.addView(noteLine(context, it)) }
+        phase.source?.let { column.addView(noteLine(context, "出处：$it")) }
+        phase.states.forEach { state ->
+            column.addView(
+                noteLine(
+                    context,
+                    "　${state.sideId}　士气 ${state.morale.label()}　疲劳 ${fmt(state.fatigue)}",
+                ),
+            )
+        }
+        phase.events.forEach { event ->
+            val turn = event.trigger.turn ?: -1
+            column.addView(
+                noteLine(
+                    context,
+                    "　· 第 $turn 回合 ${BattleOutlookBridge.actionLabel(event.action)}：${event.reason}",
+                ),
+            )
+        }
+    }
+
+    /** 史实伤亡对照：逐阵营推演损耗 vs 史实区间，标区间内 / 偏高 / 偏低 / 无基准与依据。 */
+    private fun renderCasualty(
+        context: Context,
+        column: LinearLayout,
+        casualty: BattleOutlookBridge.CasualtyVerdict,
+    ) {
+        column.addView(sectionTitle(context, "史实伤亡对照（${casualty.state}）"))
+        casualty.reason?.let { column.addView(noteLine(context, "依据：$it")) }
+        casualty.missing.forEach { column.addView(noteLine(context, "缺：$it")) }
+        casualty.rows.forEach { row ->
+            val range = when {
+                row.minLoss != null && row.maxLoss != null ->
+                    "史实区间 ${fmt(row.minLoss)}–${fmt(row.maxLoss)}"
+                else -> "无史实区间"
+            }
+            val level = row.level?.let { "（$it）" } ?: ""
+            column.addView(
+                bodyLine(
+                    context,
+                    "${row.sideName}　推演损耗 ${fmt(row.actualLoss)}　$range　${row.verdict}$level",
+                ),
+            )
+            column.addView(noteLine(context, row.basis))
+        }
+        casualty.deviations.forEach { column.addView(noteLine(context, "偏差：$it")) }
+    }
+
+    /** 占领台账单条：易手回合 + 连续占领回合 + 阈值达成；无登记据点落数据不足行。 */
+    private fun renderCaptureEntry(
+        context: Context,
+        column: LinearLayout,
+        entry: BattleOutlookBridge.CaptureEntry,
+    ) {
+        if (entry.turn < 0) {
+            column.addView(noteLine(context, entry.basis))
+            return
+        }
+        val held = entry.heldTurns?.let { "$it" } ?: "?"
+        val met = when (entry.thresholdMet) {
+            true -> "已达夺城阈值"
+            false -> "未达夺城阈值"
+            null -> "待定"
+        }
+        column.addView(
+            bodyLine(
+                context,
+                "城 ${entry.cityName}　${entry.fromName ?: "无主"} → ${entry.toName ?: "无主"}" +
+                    "（第 ${entry.turn} 回合）　连续占领 $held 回合 / 阈值 ${entry.threshold}　$met",
+            ),
+        )
+        column.addView(noteLine(context, entry.basis))
+    }
+
+    /** 粮道拓扑结论：供足 / 短缺 / 断供孤岛 / 数据不足，缺口与命门边逐行留痕。 */
+    private fun renderTopology(
+        context: Context,
+        column: LinearLayout,
+        topology: BattleOutlookBridge.TopologyVerdict,
+    ) {
+        column.addView(sectionTitle(context, "粮道拓扑（${topology.state}）"))
+        column.addView(noteLine(context, topology.reason))
+        topology.gaps.forEach { column.addView(noteLine(context, "缺口：$it")) }
+        topology.cuts.forEach { column.addView(noteLine(context, "命门：$it")) }
+        column.addView(noteLine(context, topology.basis))
+    }
+
+    /** 水体 / 海峡断面结论：渡口涉渡连通 / 阻断 / 未登记水体断面，海峡无登记数据如实标注。 */
+    private fun renderCrossing(
+        context: Context,
+        column: LinearLayout,
+        crossing: BattleOutlookBridge.CrossingVerdict,
+    ) {
+        column.addView(sectionTitle(context, "水体 / 海峡断面（${crossing.state}）"))
+        column.addView(noteLine(context, crossing.reason))
+        crossing.segments.forEach { column.addView(noteLine(context, it)) }
+        column.addView(noteLine(context, crossing.basis))
     }
 
     /** 目标条件递归渲染：根条件一行，子条件缩进；待定条件不补默认未达成。 */
