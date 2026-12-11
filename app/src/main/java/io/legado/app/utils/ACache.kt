@@ -7,6 +7,7 @@ import android.graphics.Canvas
 import android.graphics.PixelFormat
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
+import io.legado.app.constant.AppLog
 import org.json.JSONArray
 import org.json.JSONObject
 import splitties.init.appCtx
@@ -78,7 +79,7 @@ class ACache private constructor(cacheDir: File, max_size: Long, max_count: Int)
             }
             mCache = ACacheManager(cacheDir, max_size, max_count)
         } catch (e: Exception) {
-            e.printOnDebug()
+            AppLog.put("缓存目录/管理器初始化失败，后续缓存操作将落空\n${e.localizedMessage}", e)
         }
 
     }
@@ -100,7 +101,7 @@ class ACache private constructor(cacheDir: File, max_size: Long, max_count: Int)
                 file.writeText(value)
                 mCache.put(file)
             } catch (e: Exception) {
-                e.printOnDebug()
+                AppLog.putDebug("缓存写字符串失败\n${e.localizedMessage}", e)
             }
         }
     }
@@ -138,7 +139,7 @@ class ACache private constructor(cacheDir: File, max_size: Long, max_count: Int)
                     removeFile = true
                 }
             } catch (e: IOException) {
-                e.printOnDebug()
+                AppLog.putDebug("缓存读字符串失败\n${e.localizedMessage}", e)
             } finally {
                 if (removeFile)
                     remove(key)
@@ -277,7 +278,7 @@ class ACache private constructor(cacheDir: File, max_size: Long, max_count: Int)
                     null
                 }
             } catch (e: Exception) {
-                e.printOnDebug()
+                AppLog.putDebug("缓存读二进制失败\n${e.localizedMessage}", e)
             } finally {
                 if (removeFile)
                     remove(key)
@@ -307,7 +308,7 @@ class ACache private constructor(cacheDir: File, max_size: Long, max_count: Int)
                 }
             }
         } catch (e: Exception) {
-            e.printOnDebug()
+            AppLog.putDebug("缓存写字节失败\n${e.localizedMessage}", e)
         }
     }
 
@@ -326,18 +327,18 @@ class ACache private constructor(cacheDir: File, max_size: Long, max_count: Int)
                 ois = ObjectInputStream(bis)
                 return ois.readObject()
             } catch (e: Exception) {
-                e.printOnDebug()
+                AppLog.putDebug("缓存反序列化失败\n${e.localizedMessage}", e)
             } finally {
                 try {
                     bis?.close()
                 } catch (e: IOException) {
-                    e.printOnDebug()
+                    AppLog.putDebug("缓存对象读取字节流关闭失败\n${e.localizedMessage}", e)
                 }
 
                 try {
                     ois?.close()
                 } catch (e: IOException) {
-                    e.printOnDebug()
+                    AppLog.putDebug("缓存对象输入流关闭失败\n${e.localizedMessage}", e)
                 }
 
             }
@@ -428,7 +429,7 @@ class ACache private constructor(cacheDir: File, max_size: Long, max_count: Int)
                     return f
                 }
             } catch (e: Exception) {
-                e.printOnDebug()
+                AppLog.putDebug("缓存文件定位失败\n${e.localizedMessage}", e)
             }
         }
         return null
@@ -490,7 +491,7 @@ class ACache private constructor(cacheDir: File, max_size: Long, max_count: Int)
                     }
                 }
             } catch (e: Exception) {
-                e.printOnDebug()
+                AppLog.putDebug("缓存有效期判定异常，按未过期处理\n${e.localizedMessage}", e)
             }
 
             return false
@@ -664,7 +665,7 @@ class ACache private constructor(cacheDir: File, max_size: Long, max_count: Int)
                         cacheCount.set(count)
                     }
                 } catch (e: Exception) {
-                    e.printOnDebug()
+                    AppLog.putDebug("缓存容量/条数统计失败，本次统计跳过\n${e.localizedMessage}", e)
                 }
 
 
@@ -695,7 +696,7 @@ class ACache private constructor(cacheDir: File, max_size: Long, max_count: Int)
                 file.setLastModified(currentTime)
                 lastUsageDates[file] = currentTime
             } catch (e: Exception) {
-                e.printOnDebug()
+                AppLog.putDebug("缓存条目登记/时间戳失败\n${e.localizedMessage}", e)
             }
 
         }
@@ -729,7 +730,7 @@ class ACache private constructor(cacheDir: File, max_size: Long, max_count: Int)
                     }
                 }
             } catch (e: Exception) {
-                e.printOnDebug()
+                AppLog.put("缓存清空遍历失败\n${e.localizedMessage}", e)
             }
 
         }

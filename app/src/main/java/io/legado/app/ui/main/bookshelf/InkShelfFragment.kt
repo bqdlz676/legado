@@ -12,6 +12,8 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import io.legado.app.audio.InkSoundPool
+import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.base.BaseFragment
 import io.legado.app.constant.AppLog
 import io.legado.app.core.host.bookcardgrid.CardItem
@@ -336,6 +338,8 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
 
     private fun deleteBook(ui: ShelfBookUi) {
         val book = books.firstOrNull { it.bookUrl == ui.id } ?: return
+        // 右滑碎墨音效（切片-23:26，40ms）；play 内部裁决后后台合成播放。
+        InkSoundPool.play(SfxAssetKeys.SFX_DELETE)
         viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
             appDb.bookDao.delete(book)
         }

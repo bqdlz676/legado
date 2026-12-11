@@ -35,6 +35,8 @@ import com.jaredrummler.android.colorpicker.ColorPickerDialog
 import com.jaredrummler.android.colorpicker.ColorPickerDialogListener
 import io.legado.app.BuildConfig
 import io.legado.app.R
+import io.legado.app.audio.InkSoundPool
+import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.constant.AppConst
 import io.legado.app.constant.AppLog
 import io.legado.app.constant.BookType
@@ -75,6 +77,7 @@ import io.legado.app.help.config.ReadTipConfig
 import io.legado.app.help.AllusionDict
 import io.legado.app.help.ChineseDict
 import io.legado.app.help.EnDict
+import io.legado.app.help.annot.AnnotationKeywordRouter
 import io.legado.app.help.coroutine.Coroutine
 import io.legado.app.help.source.getSourceType
 import io.legado.app.help.storage.Backup
@@ -148,7 +151,6 @@ import io.legado.app.ui.book.source.edit.BookSourceEditActivity
 import io.legado.app.ui.book.toc.TocActivityResult
 import io.legado.app.ui.book.toc.rule.TxtTocRuleDialog
 import io.legado.app.ui.browser.WebViewActivity
-import io.legado.app.ui.dict.DictDialog
 import io.legado.app.ui.file.HandleFileContract
 import io.legado.app.ui.highlight.HighlightRuleActivity
 import io.legado.app.ui.highlight.edit.HighlightRuleEditDialog
@@ -1786,13 +1788,20 @@ class ReadBookActivity : BaseReadBookActivity(),
             }
 
             R.id.menu_search_content -> {
-                viewModel.searchContentQuery = selectedText
-                openSearchActivity(selectedText)
+                // Y-04 注释条关键词：先规整成干净词条再走既有书内检索链路；取不到词不发空检索。
+                val keyword = AnnotationKeywordRouter.normalizeKeyword(selectedText)
+                if (keyword.isEmpty()) {
+                    toastOnUi("未取到可检索的关键词")
+                    return true
+                }
+                viewModel.searchContentQuery = keyword
+                openSearchActivity(keyword)
                 return true
             }
 
             R.id.menu_dict -> {
-                showDialogFragment(DictDialog(selectedText))
+                // Y-04 注释条关键词：复用既有词典气泡链路；空词由路由器轻提示并兜底，不新建检索器。
+                AnnotationKeywordRouter.openDict(this, selectedText)
                 return true
             }
         }
@@ -2023,6 +2032,8 @@ class ReadBookActivity : BaseReadBookActivity(),
         }
         if (!isScroll) aloudControls.onMovement(100f)
         binding.readView.onPageChange()
+        // 翻页宣纸轻擦声（切片-23:17）；play 内部裁决后后台合成播放，不阻塞翻页主线程。
+        InkSoundPool.play(SfxAssetKeys.SFX_PAGE_TURN)
         highlightPopup?.dismiss()
         handler.post {
             upBookmarkIndicator()

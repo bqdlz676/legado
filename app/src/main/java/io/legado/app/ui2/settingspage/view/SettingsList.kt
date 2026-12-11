@@ -19,6 +19,7 @@ import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * 设置分组列表：手写 [LazyColumn]，分组头用 stickyHeader 吸顶，条目按 [SettingItem.id] 做 key。
+ * stickyHeader 是 LazyListScope 的成员扩展，在 LazyColumn 作用域内直接可用，不可单独 import。
  *
  * 状态与点击后果：
  *  - 只读展示传入的 [groups]，内部不持有草稿；条目控件改动经 [onItemChange] 把条目 id

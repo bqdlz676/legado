@@ -1,0 +1,105 @@
+package io.legado.app.ui.map.sandbox
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.dp
+import kotlin.math.cos
+import kotlin.math.sin
+
+/**
+ * 沙盘河流贴地绘制 pass（JVM 软渲染 / Compose Canvas 自绘，非 GLES shader；U10 D10）。
+ *
+ * 模型层在 [SandboxScene]：可见河流已按年代 / 同名选版 / [SandboxConfig.MAX_RIVERS]
+ * 配额核算完毕；本 pass 只把 [RiverGrounding] 产出的贴地样条与流向箭头画到画布，
+ * 不做状态裁决。分层顺序：河道金线垫底 → 流向箭头压其上；颜色只走 [SandboxTokens]
+ * 既有 token，不在本层另写色号。
+ *
+ * 贴地口径：河道每一点都带地形高度，投影时按 [SandboxConfig.GROUND_LIFT_PX_PER_UNIT]
+ * 换算成屏幕抬升；箭头落点在地表高度之上再叠加 [RiverGrounding.ARROW_LIFT_UNITS]
+ * 净空，不埋进地形褶皱。
+ */
+internal fun DrawScope.drawSandboxRivers(scene: SandboxScene, focus: LatLng) {
+    val rivers = scene.visibleRivers()
+    if (rivers.isEmpty()) return
+
+    val anchors = buildList {
+        rivers.forEach { river -> river.pts.forEach { add(it) } }
+    }
+    val proj = SandboxProjection.from(anchors, size.width, size.height, focus)
+
+    rivers.forEach { river ->
+        val (ground, flow) = RiverGrounding.groundAndAnchors(river, scene.elevation)
+        if (ground.size < 2) return@forEach
+
+        val pts = ground.map {
+            val p = proj.project(it.lat, it.lng, it.height)
+            Offset(p.x, p.y)
+        }
+        val strokeWidth = (river.valleyWidth * RIVER_STROKE_UNIT_PX.toDouble())
+            .coerceIn(RIVER_STROKE_MIN_PX.toDouble(), RIVER_STROKE_MAX_PX.toDouble())
+            .toFloat()
+
+        // 液态金线：贴地样条中心线，圆角连接；反光 / 流光动画归后续皮肤层。
+        drawPath(
+            pathThrough(pts),
+            Color(SandboxTokens.brandGold).copy(alpha = RIVER_LINE_ALPHA),
+            style = Stroke(width = strokeWidth, join = StrokeJoin.Round),
+        )
+
+        flow.forEach { anchor ->
+            val liftedHeight = anchor.sample.height + RiverGrounding.ARROW_LIFT_UNITS
+            val p = proj.project(anchor.sample.lat, anchor.sample.lng, liftedHeight)
+            drawFlowArrow(Offset(p.x, p.y), anchor.bearingDeg)
+        }
+    }
+}
+
+/** 起终点连线（河道样条共用路径）。 */
+private fun pathThrough(pts: List<Offset>): Path = Path().apply {
+    pts.forEachIndexed { i, o ->
+        if (i == 0) moveTo(o.x, o.y) else lineTo(o.x, o.y)
+    }
+}
+
+/**
+ * 流向箭头：以落点为中心的 V 形锋翼，朝向沿线方位角。
+ * 屏幕方向由方位角换算：正北 → 向上（-y），正东 → 向右（+x）。
+ */
+private fun DrawScope.drawFlowArrow(center: Offset, bearingDeg: Double) {
+    val beta = Math.toRadians(bearingDeg)
+    val dir = Offset(sin(beta).toFloat(), -cos(beta).toFloat())
+    val size = ARROW_HEAD_SIZE_DP.dp.toPx()
+    val tip = center + dir * size * 0.5f
+    val back = center - dir * size * 0.5f
+    val perp = Offset(-dir.y, dir.x)
+    val wingA = back + perp * size * 0.4f
+    val wingB = back - perp * size * 0.4f
+    val color = Color(SandboxTokens.brandGold).copy(alpha = ARROW_ALPHA)
+    drawLine(color, wingA, tip, strokeWidth = ARROW_STROKE_PX)
+    drawLine(color, wingB, tip, strokeWidth = ARROW_STROKE_PX)
+}
+
+/** 河道线宽随河谷基准宽度的换算系数（px / 世界单位）。 */
+private const val RIVER_STROKE_UNIT_PX: Float = 2.0f
+
+/** 河道线宽下限（px）。 */
+private const val RIVER_STROKE_MIN_PX: Float = 1.2f
+
+/** 河道线宽上限（px）。 */
+private const val RIVER_STROKE_MAX_PX: Float = 4.0f
+
+/** 河道金线不透明度。 */
+private const val RIVER_LINE_ALPHA: Float = 0.75f
+
+/** 箭头锋芒尺寸（dp，口径同回放兵锋箭头）。 */
+private const val ARROW_HEAD_SIZE_DP: Int = 7
+
+/** 箭头不透明度。 */
+private const val ARROW_ALPHA: Float = 0.9f
+
+/** 箭头翼线宽（px）。 */
+private const val ARROW_STROKE_PX: Float = 1.4f

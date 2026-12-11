@@ -440,7 +440,6 @@
     <string name="share_book_source">Chia sẻ nguồn sách</string>
     <string name="go_back">Quay lại</string>
     <string name="show_rss">Hiển thị nguồn cấp RSS</string>
-    <string name="default_path">Đường dẫn mặc định</string>
     <string name="sys_folder_picker">Bộ chọn thư mục hệ thống</string>
     <string name="app_folder_picker">Bộ chọn thư mục ứng dụng</string>
     <string name="app_file_picker">Bộ chọn tệp ứng dụng</string>

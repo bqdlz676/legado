@@ -1,6 +1,7 @@
 package io.legado.app.lib.cronet
 
 import androidx.annotation.Keep
+import io.legado.app.constant.AppLog
 import okhttp3.RequestBody
 import okio.BufferedSource
 import okio.Pipe
@@ -54,7 +55,7 @@ class LargeBodyUploadProvider(
                 body.writeTo(writeSink)
                 writeSink.flush()
             } catch (e: IOException) {
-                e.printStackTrace()
+                AppLog.put("大文件上传体写入管道失败，本次上传体为空\n${e.localizedMessage}", e)
             }
 
         }

@@ -9,6 +9,7 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import io.legado.app.core.port.ClockPort
+import io.legado.app.constant.AppLog
 import io.legado.app.help.SystemClockPort
 import io.legado.app.help.config.AppConfig
 import io.legado.app.ui.rss.read.VisibleWebView
@@ -197,7 +198,7 @@ object WebViewPool {
                         try {
                             pooled.realWebView.destroy()
                         } catch (e: Exception) {
-                            e.printStackTrace()
+                            AppLog.putDebug("闲置 WebView 销毁失败，条目已从池中移除\n${e.localizedMessage}", e)
                         }
                     }
                     if (idlePool.isEmpty()) {

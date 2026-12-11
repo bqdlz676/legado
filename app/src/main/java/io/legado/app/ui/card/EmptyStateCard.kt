@@ -197,7 +197,7 @@ private fun EmptyActionButton(
     Box(
         modifier = Modifier
             .then(gesture.gestureModifier)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(CardTokens.buttonRadius))
             .background(background)
             .alpha(visual.contentAlpha)
             // 横向 16dp / 纵向 10dp 内边距：规格只给圆角未给按钮高，纵向 10dp 为兜底值，保证文字不贴暖金块边缘。

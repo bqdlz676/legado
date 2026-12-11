@@ -80,6 +80,11 @@ fun ClassicCard(
         label = "classic-card-tilt",
     )
 
+    // 按压 / 入场 spring：按压态由宿主五态透传（Pressed），不另挂手势；节奏沿用基座 token 弹簧。
+    val pressScale = cardPressScale(state == CardState.Pressed)
+    val pressAlpha = cardPressAlpha(state == CardState.Pressed)
+    val entrance = rememberCardEntrance()
+
     Box(
         modifier = modifier
             // 宽 = 屏宽 × 0.28（规格「宽=屏宽×0.28」）；适用：三列栅格下单卡宽度随屏宽等比收缩。
@@ -91,6 +96,10 @@ fun ClassicCard(
                 rotationX = tilt
                 // 相机距离按密度放大，避免小角度 3D 变换出现近大远小畸变；适用：rotationX 透视校正。
                 cameraDistance = density.density * 12f
+                // 按压缩放 / 压淡 × 入场浮入；变换只落图层，不重组卡面内容。
+                scaleX = entrance.scale * pressScale
+                scaleY = entrance.scale * pressScale
+                alpha = entrance.alpha * pressAlpha
             },
     ) {
         CardBase(state = state, modifier = Modifier.fillMaxSize()) {

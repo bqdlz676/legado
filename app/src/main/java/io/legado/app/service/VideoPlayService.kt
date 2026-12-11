@@ -111,7 +111,7 @@ class VideoPlayService : BaseService() {
         try {
             windowManager.updateViewLayout(floatingView, params)
         } catch (e: Exception) {
-            e.printStackTrace()
+            AppLog.putDebug("悬浮窗位置布局更新失败，保留当前位置\n${e.localizedMessage}", e)
         }
     }
 
@@ -634,7 +634,7 @@ class VideoPlayService : BaseService() {
             application.unregisterActivityLifecycleCallbacks(activityLifecycleCallbacks)
             playerView.release()
         } catch (e: Exception) {
-            e.printStackTrace()
+            AppLog.putDebug("播放服务销毁清理失败，不阻断后续销毁流程\n${e.localizedMessage}", e)
         }
     }
 

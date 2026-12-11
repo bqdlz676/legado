@@ -80,5 +80,6 @@ object RepairPick {
                     "目录章数缩水属目录异常，不按新目录回退已读位置，保留旧进度",
                 )
         }
+        return PickResult(RepairOption.KEEP_OLD, false, "异常类型未覆盖，保持不动待人工核对")
     }
 }

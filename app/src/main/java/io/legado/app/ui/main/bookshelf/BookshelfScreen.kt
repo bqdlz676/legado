@@ -223,6 +223,14 @@ fun BookshelfScreen(
         }
     }
 
+    // S-10 减少动效闸：系统动画关闭 / 皮肤 reduced 任一成立，前倾与墨粉层整体关闭。
+    // 为什么在屏内自读：壳槽未把 reduceMotion 透传给书架 Fragment（见 ShelfMotionGate 注释）。
+    val reduceMotion = rememberShelfReduceMotion()
+    // S-10 滚动速度前倾：一页共享一对归一化倾角；reduce-motion 下状态强制归零、不开轮询。
+    val scrollTilt = rememberShelfScrollTiltState(listState, enabled = !reduceMotion)
+    // S-10 墨粉档位：核数 / 堆容量静态兜底；档位决定背景墨粉粒数上限。
+    val dustTier = rememberShelfDustTier()
+
     // Q441 陀螺仪视差：全页共享一对平滑 pitch/roll；开关初值来自宿主偏好，热改由回调落盘。
     var parallaxOn by remember(parallaxEnabled) { mutableStateOf(parallaxEnabled) }
     val parallaxState = rememberShelfParallaxState(enabled = parallaxOn)
@@ -281,8 +289,15 @@ fun BookshelfScreen(
             .fillMaxSize()
             .background(ShelfTokens.bgPage),
     ) {
-        // 底部金色微粒场（衬在卡片下层，不遮挡文字）
-        GoldParticleField(modifier = Modifier.fillMaxSize())
+        // 底部金色微粒场（衬在卡片下层，不遮挡文字）；reduce-motion 下随动效闸整层关闭。
+        GoldParticleField(modifier = Modifier.fillMaxSize(), enabled = !reduceMotion)
+
+        // S-10 墨粉底尘层：池化墨色微粒，档位分数量；reduce-motion 下整层不组合（见 ShelfDustField）。
+        ShelfDustField(
+            modifier = Modifier.fillMaxSize(),
+            enabled = !reduceMotion,
+            tier = dustTier,
+        )
 
         when (state) {
             ShelfState.INIT_LOADING -> SkeletonShelf()
@@ -311,6 +326,8 @@ fun BookshelfScreen(
                 parallaxState = parallaxState,
                 parallaxOn = parallaxOn,
                 onToggleParallax = onToggleParallax,
+                scrollTilt = scrollTilt,
+                reduceMotion = reduceMotion,
                 onOpenBook = onOpenBook,
                 onDeleteBook = onDeleteBook,
                 onImport = onImport,
@@ -326,6 +343,8 @@ fun BookshelfScreen(
                 parallaxState = parallaxState,
                 parallaxOn = parallaxOn,
                 onToggleParallax = onToggleParallax,
+                scrollTilt = scrollTilt,
+                reduceMotion = reduceMotion,
                 bannerDismissed = bannerDismissed,
                 newBookCount = newBookCount,
                 refreshing = state == ShelfState.REFRESHING,
@@ -353,7 +372,12 @@ fun BookshelfScreen(
                     searchState = ShelfSearch.close(searchState)
                     onClearQuery()
                 },
-                onPickHistory = onPickHistory,
+                onPickHistory = { key ->
+                    // 点选历史 / 热门词条后先回填输入框本地态：否则检索已走被点词条，框内仍显示旧词，
+                    // 画面与检索状态错位；空词 / 重复点选由 updateQuery 幂等归并，不崩不留白。
+                    searchState = ShelfSearch.updateQuery(searchState, key)
+                    onPickHistory(key)
+                },
                 onRemoveHistory = onRemoveHistory,
                 onClearHistory = onClearHistory,
                 onClearQuery = {
@@ -382,6 +406,8 @@ private fun ShelfGrid(
     parallaxState: ShelfParallaxState,
     parallaxOn: Boolean,
     onToggleParallax: () -> Unit,
+    scrollTilt: ShelfScrollTiltState,
+    reduceMotion: Boolean,
     bannerDismissed: Boolean,
     newBookCount: Int,
     refreshing: Boolean,
@@ -416,6 +442,11 @@ private fun ShelfGrid(
                 onToggleParallax = onToggleParallax,
                 modifier = Modifier.padding(bottom = ComponentTokens.spaceSm),
             )
+        }
+
+        // Y-04 每日一诗：挂书架页眉之下；语料缺件 / 解析失败由卡片内兜底诗占位，不留空白卡。
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            DailyPoemCard(modifier = Modifier.padding(bottom = 4.dp))
         }
 
         // 顶部横幅：发现 N 本新书 · 导入（可右滑关闭）
@@ -455,6 +486,9 @@ private fun ShelfGrid(
                 index = index,
                 parallax = parallax,
                 parallaxState = parallaxState,
+                scrollTiltX = scrollTilt.tiltX,
+                scrollTiltY = scrollTilt.tiltY,
+                reduceMotion = reduceMotion,
                 onOpen = onOpenBook,
                 onDelete = onDeleteBook,
                 reduceMotion = reduceMotion,
@@ -519,6 +553,8 @@ private fun ShelfHeader(
             )
             // D25：搜索入口只开这一处（书架页下拉浮层），不再跳独立搜索页。
             SearchGlyphButton(onSearch)
+            // Y-04 复习微标：开关关闭时组件自隐；无记录显示待复习 0，不崩。
+            ReviewBadge()
             BasicText(
                 text = "共 ${bookCount} 卷",
                 style = TextStyle(
@@ -751,6 +787,8 @@ private fun OfflineShelf(
     parallaxState: ShelfParallaxState,
     parallaxOn: Boolean,
     onToggleParallax: () -> Unit,
+    scrollTilt: ShelfScrollTiltState,
+    reduceMotion: Boolean,
     onOpenBook: (ShelfBookUi) -> Unit,
     onDeleteBook: (ShelfBookUi) -> Unit,
     onImport: () -> Unit,
@@ -795,6 +833,8 @@ private fun OfflineShelf(
                 parallaxState = parallaxState,
                 parallaxOn = parallaxOn,
                 onToggleParallax = onToggleParallax,
+                scrollTilt = scrollTilt,
+                reduceMotion = reduceMotion,
                 bannerDismissed = true,
                 newBookCount = 0,
                 refreshing = false,

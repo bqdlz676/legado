@@ -6,6 +6,8 @@ import io.legado.app.ui.map.globe.offline.DegradationLevel
 import io.legado.app.ui.map.globe.offline.TextureKind
 import io.legado.app.ui.map.globe.render.FrameSnapshot
 import io.legado.app.ui.map.globe.replay.campaign.Campaign
+import java.util.Calendar
+import java.util.TimeZone
 
 /**
  * 地球仪宿主粘合层（纯 JVM，不引用 Android / Compose 类型，便于在单测里驱动完整关键路径）。
@@ -51,15 +53,25 @@ class GlobeHostController(
 
     val currentCampaign: Campaign? get() = controller.scene.replay.current
 
-    fun selectCampaign(id: String) = controller.selectCampaign(id)
+    fun selectCampaign(id: String) {
+        controller.selectCampaign(id)
+        applyReplayObservationTime()
+    }
 
     fun play() = controller.play()
 
     fun pause() = controller.pause()
 
-    fun resetReplay() = controller.resetReplay()
+    fun resetReplay() {
+        controller.resetReplay()
+        applyReplayObservationTime()
+    }
 
-    fun seekTurn(turn: Double) = controller.seekTurn(turn)
+    fun seekTurn(turn: Double) {
+        controller.seekTurn(turn)
+        // 时间轴拖动即时刻注入入口：回合位置折算成战役年代 UTC，星空 LST 按该历史时刻推导（§十四.2）。
+        applyReplayObservationTime()
+    }
 
     // ───────────────────── 道相反跳聚焦（§7.6 / §9.2）─────────────────────
 
@@ -116,6 +128,49 @@ class GlobeHostController(
     val autoRotate: Boolean get() = controller.scene.rotator.autoRotate
 
     val distanceRatio: Float get() = controller.scene.distanceRatio
+
+    // ───────────────────── 观测时刻注入（§十四.2 时刻注入入口）─────────────────────
+
+    /**
+     * 战役回放时刻 → 星空帧注入：时间轴拖动 / 选战役 / 重置后调用。
+     * 把战役 `era` 年代（「前218」= 公元前 218 年）+ 回合占比折算成 UTC 毫秒，
+     * 经 [GlobeController.setObservationTime] 喂入；无战役 / 年代解析失败时回退 null，
+     * 星空 LST 跟随帧驱动墙钟，不编造历史时刻。
+     */
+    fun applyReplayObservationTime() {
+        val campaign = currentCampaign
+        val epochYear = campaign?.let { parseEraYear(it.era) }
+        if (campaign == null || epochYear == null) {
+            controller.setObservationTime(null)
+            return
+        }
+        val fraction = if (campaign.rounds > 0) {
+            (turn / campaign.rounds).coerceIn(0.0, 1.0)
+        } else 0.0
+        controller.setObservationTime(eraYearMillis(epochYear, fraction))
+    }
+
+    /** 战役年代串 → 公历年份（公元前记负）；非数字 / 空串返回 null（回退墙钟，不抛）。 */
+    private fun parseEraYear(era: String): Int? {
+        val cleaned = era.trim()
+        if (cleaned.isEmpty()) return null
+        val bc = cleaned.startsWith("前")
+        val digits = cleaned.removePrefix("前").removePrefix("公元").trim()
+        val year = digits.toIntOrNull() ?: return null
+        return if (bc) -year else year
+    }
+
+    /** 公历年份 + 年内占比 → UTC 毫秒；BC 年用负年份交 Calendar 解释，异常回落 null。 */
+    private fun eraYearMillis(year: Int, fraction: Double): Long? = runCatching {
+        val cal = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
+        cal.clear()
+        cal.set(Calendar.YEAR, year)
+        cal.set(Calendar.MONTH, Calendar.JANUARY)
+        cal.set(Calendar.DAY_OF_MONTH, 1)
+        cal.set(Calendar.HOUR_OF_DAY, 12)
+        val dayFraction = fraction.coerceIn(0.0, 1.0) * 365.25
+        cal.timeInMillis + (dayFraction * 24 * 60 * 60 * 1000).toLong()
+    }.getOrNull()
 
     /** 当前回合所处阶段名；无阶段返回 null，宿主回退为不显示阶段签。 */
     fun phaseLabel(): String? = controller.scene.replay.currentPhase()?.label

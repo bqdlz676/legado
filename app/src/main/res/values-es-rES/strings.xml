@@ -441,7 +441,6 @@
     <string name="share_book_source">Compartir fuentes de libros</string>
     <string name="go_back">Atrás</string>
     <string name="show_rss">Mostrar suscripción</string>
-    <string name="default_path">Carpeta predeterminada</string>
     <string name="sys_folder_picker">Selector de carpetas del sistema</string>
     <string name="app_folder_picker">Selector de carpetas de aplicaciones</string>
     <string name="app_file_picker">Selector de archivos de la aplicación</string>

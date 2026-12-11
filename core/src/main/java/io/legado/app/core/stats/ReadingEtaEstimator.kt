@@ -417,7 +417,7 @@ object ReadingEtaEstimator {
         val monthDays = intArrayOf(31, if (isLeapYear(y)) 29 else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
         var acc = 0L
         var month = 1
-        var day = 1L
+        var day = 1
         for (i in monthDays.indices) {
             if (d < acc + monthDays[i]) {
                 month = i + 1

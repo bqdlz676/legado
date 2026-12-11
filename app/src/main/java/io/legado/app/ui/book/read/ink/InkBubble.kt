@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.help.bubble.contract.Action
+import io.legado.app.help.bubble.contract.PERSON_LINK_PREFIX
 import io.legado.app.help.bubble.BubbleCandidate
 import io.legado.app.help.bubble.BubbleContent
 import io.legado.app.help.bubble.BubbleKind
@@ -366,9 +367,16 @@ private fun BubbleCard(
         source = content.source,
         model = halfSheetModel,
         onLinkSelected = { query ->
-            // 分区行点击：同名候选回传裸 query，交宿主按候选重查切换。
-            content.candidates.firstOrNull { it.query == query }
-                ?.let { onCandidateSelected(it) }
+            // 分区行点击：候选回传裸 query 交宿主按候选重查；person:<主键> 为同场人物行，
+            // 复用既有 OpenPerson 动作通道派人物详情，不另造跳转分支。
+            content.candidates.firstOrNull { it.query == query }?.let { picked ->
+                if (query.startsWith(PERSON_LINK_PREFIX)) {
+                    val pid = query.removePrefix(PERSON_LINK_PREFIX).takeIf { it.isNotBlank() }
+                    onAction(Action.OpenPerson(picked.display, pid))
+                } else {
+                    onCandidateSelected(picked)
+                }
+            }
         },
         content = { BubbleRawDetail(content = content) },
     )

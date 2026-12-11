@@ -14,6 +14,7 @@ import android.text.style.ReplacementSpan
 import android.util.AttributeSet
 import android.view.KeyEvent
 import androidx.annotation.ColorInt
+import io.legado.app.constant.AppLog
 import io.legado.app.lib.theme.ThemeUtils
 import io.legado.app.ui.widget.text.ScrollMultiAutoCompleteTextView
 import io.legado.app.utils.dpToPx
@@ -345,7 +346,7 @@ class CodeView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
             highlightErrorLines(editable)
             highlightSyntax(editable)
         } catch (e: IllegalStateException) {
-            e.printStackTrace()
+            AppLog.putDebug("代码高亮失败，返回未高亮文本\n${e.localizedMessage}", e)
         }
         return editable
     }

@@ -368,11 +368,11 @@ data class IndentConfig(
 
         /** 基线规格：首行两字、每层两字、三层上限、最小可排四字、版心二十字。 */
         val Default: IndentConfig = IndentConfig(
-            firstLineIndentChars = DEFAULT_FIRST_LINE_INDENT_CHARS,
-            quoteIndentChars = DEFAULT_QUOTE_INDENT_CHARS,
-            maxQuoteLevels = DEFAULT_MAX_QUOTE_LEVELS,
-            minUsableWidthChars = DEFAULT_MIN_USABLE_WIDTH_CHARS,
-            contentWidthChars = DEFAULT_CONTENT_WIDTH_CHARS,
+            firstLineIndentChars = IndentHierarchy.DEFAULT_FIRST_LINE_INDENT_CHARS,
+            quoteIndentChars = IndentHierarchy.DEFAULT_QUOTE_INDENT_CHARS,
+            maxQuoteLevels = IndentHierarchy.DEFAULT_MAX_QUOTE_LEVELS,
+            minUsableWidthChars = IndentHierarchy.DEFAULT_MIN_USABLE_WIDTH_CHARS,
+            contentWidthChars = IndentHierarchy.DEFAULT_CONTENT_WIDTH_CHARS,
         )
     }
 }

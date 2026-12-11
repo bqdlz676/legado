@@ -5,30 +5,17 @@ package io.legado.app.utils
 import android.annotation.SuppressLint
 import android.icu.text.Collator
 import android.icu.util.ULocale
-import android.net.Uri
-import android.text.Editable
 import cn.hutool.core.net.URLEncodeUtil
 import io.legado.app.constant.AppPattern
 import io.legado.app.constant.AppPattern.dataUriRegex
-import java.io.File
 import java.lang.Character.codePointCount
 import java.lang.Character.offsetByCodePoints
 import java.net.InetAddress
 import java.util.Locale
-import java.util.regex.Pattern
-import androidx.core.net.toUri
 
 fun String?.safeTrim() = if (this.isNullOrBlank()) null else this.trim()
 
 fun String?.isContentScheme(): Boolean = this?.startsWith("content://") == true
-
-fun String.toEditable(): Editable = Editable.Factory.getInstance().newEditable(this)
-
-fun String.parseToUri(): Uri {
-    return if (isUri()) this.toUri() else {
-        Uri.fromFile(File(this))
-    }
-}
 
 fun String?.isUri(): Boolean {
     this ?: return false
@@ -126,15 +113,6 @@ fun String.cnCompare(other: String): Int {
 fun String?.memorySize(): Int {
     this ?: return 0
     return 40 + 2 * length
-}
-
-/**
- * 是否中文
- */
-fun String.isChinese(): Boolean {
-    val p = Pattern.compile("[\u4e00-\u9fa5]")
-    val m = p.matcher(this)
-    return m.find()
 }
 
 /**

@@ -1,5 +1,6 @@
 package io.legado.app.ui2.sourcepage.skeleton
 
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable

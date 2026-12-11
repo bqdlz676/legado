@@ -28,6 +28,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.audio.InkSoundPool
+import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.ui.components.contract.ComponentVisualState
 
 /**
@@ -100,7 +102,11 @@ fun InkButton(
         empty = effectiveEmpty,
         offline = effectiveOffline,
         standaloneInteractive = standaloneInteractive,
-        onClick = onClick,
+        onClick = {
+            // D27 点按钮：统一木鱼单敲；禁用 / 加载态被手势闸拦下，不会走到这里。
+            InkSoundPool.play(SfxAssetKeys.SFX_TAP_BUTTON)
+            onClick()
+        },
     )
     val interaction = gesture.interaction
     // 宿主显式传入非默认态优先；缺省回落到手势快照解析态。两套来源最终都收口到同一契约枚举。

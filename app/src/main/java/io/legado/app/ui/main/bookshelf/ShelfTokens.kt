@@ -107,4 +107,34 @@ object ShelfTokens {
 
     /** 新增判定窗口：7 天内入库视为新书 */
     const val NEW_BOOK_WINDOW_MS: Long = 7L * 24 * 60 * 60 * 1000
+
+    // —— S-10 滚动速度驱动 3D 前倾（六-B3 补条款；与按下 5° 前倾是两档：本档由滚动惯性带动）——
+    /** 速度顶满时的最大前倾角度（度）：比按下 [TILT_DEG] 更轻，只做「微微前倾」，不产生翻页感。 */
+    const val SCROLL_TILT_MAX_DEG: Float = 3.5f
+    /** 速度归一参考：单采样间隔滚动 px 达到该值即顶满前倾；超出按满档夹回，不继续加大倾角。 */
+    const val SCROLL_TILT_REF_PX: Float = 24f
+    /** 速度一阶平滑权重：低权重惰性跟踪，抑制单帧抖动把倾角抖到卡片上。 */
+    const val SCROLL_TILT_SMOOTH_ALPHA: Float = 0.18f
+    /** 停滚后保持惯性倾角的延迟 ms：松手 / 停滚短暂保持再由弹簧拉回正中。 */
+    const val SCROLL_TILT_RESET_DELAY_MS: Long = 120L
+    /** 偏航（rotationY）相对俯仰（rotationX）的比例：左右歪头比前后前倾更弱，避免卡片发飘。 */
+    const val SCROLL_TILT_YAW_RATIO: Float = 0.5f
+    /** 前倾轮询间隔 ms：与屏幕帧率匹配；静止态空轮询不做平滑换算。 */
+    internal const val SCROLL_TILT_POLL_MS: Long = 16L
+
+    // —— S-10 墨粉微粒背景层（池化对象复用；数量按设备档位分上限，验收：低≤40 / 中≤120 / 高≤240）——
+    /** 低端档墨粉粒数上限。 */
+    const val DUST_LOW_MAX: Int = 40
+    /** 中端档墨粉粒数上限。 */
+    const val DUST_MID_MAX: Int = 120
+    /** 高端档墨粉粒数上限。 */
+    const val DUST_HIGH_MAX: Int = 240
+    /** 墨粉半径下限 dp。 */
+    const val DUST_RADIUS_MIN_DP: Float = 0.8f
+    /** 墨粉半径上限 dp。 */
+    const val DUST_RADIUS_MAX_DP: Float = 2.2f
+    /** 墨粉基础透明度：墨色极淡一层，不抢卡片与金色微粒的视觉层级。 */
+    const val DUST_ALPHA: Float = 0.10f
+    /** 墨粉上浮循环周期 ms：缓慢随机飘动，与金色微粒 16s 同量级，不做快闪。 */
+    const val DUST_LOOP_MS: Long = 18_000L
 }

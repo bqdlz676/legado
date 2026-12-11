@@ -110,8 +110,6 @@ class CoverImageView @JvmOverloads constructor(
     private var sourceName: String? = null
     private var sourceAuthor: String? = null
     private var normalizedKeepPunctuation = BookCover.keepPunctuation
-    private var nameHeight = 0f
-    private var authorHeight = 0f
     override fun setLayoutParams(params: ViewGroup.LayoutParams?) {
         if (params != null) {
             val width = params.width

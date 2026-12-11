@@ -3,6 +3,7 @@ package io.legado.app.utils
 import android.os.Environment
 import android.webkit.MimeTypeMap
 import androidx.annotation.IntDef
+import io.legado.app.constant.AppLog
 import splitties.init.appCtx
 import java.io.*
 import java.nio.charset.Charset
@@ -45,7 +46,7 @@ object FileUtils {
                 file.createNewFile()
             }
         } catch (e: IOException) {
-            e.printOnDebug()
+            AppLog.put("文件/父目录创建失败，仍返回 File 对象，调用方需自行 exists 自检\n${e.localizedMessage}", e)
         }
         return file
     }
@@ -98,7 +99,7 @@ object FileUtils {
         try {
             sdCardDirectory = File(sdCardDirectory).canonicalPath
         } catch (e: IOException) {
-            e.printOnDebug()
+            AppLog.putDebug("canonicalPath 规范化失败，回退原绝对路径\n${e.localizedMessage}", e)
         }
         return sdCardDirectory
     }

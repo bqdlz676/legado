@@ -2,8 +2,6 @@
 
 package io.legado.app.ui.widget.code
 
-import android.content.Context
-import android.widget.ArrayAdapter
 import io.legado.app.R
 import splitties.init.appCtx
 import splitties.resources.color
@@ -33,6 +31,3 @@ fun CodeView.addJsPattern() {
     addSyntaxPattern(jsPattern, appCtx.color(R.color.md_light_blue_600))
 }
 
-fun Context.arrayAdapter(keywords: Array<String>): ArrayAdapter<String> {
-    return ArrayAdapter(this, R.layout.item_1line_text_and_del, R.id.text_view, keywords)
-}

@@ -439,7 +439,6 @@
     <string name="share_book_source">Compartilhar fontes de livros</string>
     <string name="go_back">Voltar</string>
     <string name="show_rss">Exibir assinatura</string>
-    <string name="default_path">Pasta padrão</string>
     <string name="sys_folder_picker">Seletor de pastas do sistema</string>
     <string name="app_folder_picker">Seletor de pastas do App</string>
     <string name="app_file_picker">Seletor de arquivos do App</string>
