@@ -9,17 +9,19 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import io.legado.app.ui.font.InkFontLoader
 import io.legado.app.ui.main.MainActivity
+import io.legado.app.ui.main.splash.X40SplashScene
 
 /**
  * 落文 · 启动动画宿主（ui/welcome 独占）。
  *
- * 旧版 View 三件套（墨晕 / 金线 / 竖线书名）全部废弃，本页由 [SplashScene] 纯 Compose 自绘。
- * 整段编排固定 2800ms，结束后进入书架；不做跳过按钮、不放进度条 / 转圈 / 版本号 / Logo，
+ * 旧版 View 三件套（墨晕 / 金线 / 竖线书名）全部废弃，本页由 [X40SplashScene] 纯 Compose 自绘：
+ * 墨爆（core/inkburst 内核）→ 绢帛横向展开 → 暖金辉光扫边，全程由 core 弹簧阻尼积分驱动，
+ * 非固定时长补间；任意点击 / 滑动可立即打断直进主界面。不放进度条 / 转圈 / 版本号 / Logo，
  * 不检测网络、不播放声音（启动动画原文「不做的」）。
  *
  * 导航说明：最后阅读直达分支（旧版 lastReadBook → ReadBookActivity）属共享入口接线，
  * 留主控 merge 时接回；本类只负责动画收口后落 [MainActivity]——B2 Compose 主壳宿主，
- * 默认书架槽（2.8s 编排结束必进书架，不等待后台初始化）。
+ * 默认书架槽（动画收口必进书架，不等待后台初始化）。
  */
 open class WelcomeActivity : ComponentActivity() {
 
@@ -41,7 +43,7 @@ open class WelcomeActivity : ComponentActivity() {
                 WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
         setContent {
-            SplashScene(onFinish = ::enterMain)
+            X40SplashScene(onFinish = ::enterMain)
         }
     }
 
