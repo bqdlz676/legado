@@ -3,9 +3,12 @@ package io.legado.app.ui.book.read.ink
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.FrostPanel
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
 import io.legado.app.ui.components.InkHalfSheet
@@ -43,6 +46,11 @@ fun D20ReaderOptionsSheet(
         title = "阅读设置",
         modifier = modifier,
         content = {
+            // X56 设置面板磨砂：复用组件库 FrostPanel（frostGlass 真实层模糊 + 暖金 1dp 描边），
+            // 滚动槽位原样透传，不另写半透明纯色背板。
+            FrostPanel(
+                shape = RoundedCornerShape(ComponentTokens.sheetRadius),
+            ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -100,6 +108,7 @@ fun D20ReaderOptionsSheet(
                     modifier = Modifier.fillMaxWidth(),
                     variant = InkButtonVariant.GHOST,
                 )
+            }
             }
         },
     )

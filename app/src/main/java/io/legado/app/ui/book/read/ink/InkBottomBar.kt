@@ -2,6 +2,7 @@ package io.legado.app.ui.book.read.ink
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -32,13 +34,15 @@ import io.legado.app.audio.SfxModePrefStore
 import io.legado.app.utils.defaultSharedPreferences
 import io.legado.app.audio.sfx.SfxPlaybackEntry
 import io.legado.app.utils.toastOnUi
+import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.EasternTokens
+import io.legado.app.ui.components.frostGlass
 
 /**
  * 阅读底栏（契约第五节：底栏 60dp 用 Compose 全吃）。
  *
- * 纸面 [InkTokens.bgSurface] 底 + 顶部细分隔线；进度 = 蚕丝金线 + 朱砂圆点，
- * 点按轨道跳转。按钮统一走 [InkIconButton] 墨触，不写 ripple。
- * 收起态缩成 4dp 金线。
+ * 磨砂底（组件库 [frostGlass] 真实层模糊 + 暖金描边）+ 顶部细分隔线；进度 = 蚕丝金线 +
+ * 朱砂圆点，点按轨道跳转。按钮统一走 [InkIconButton] 墨触，不写 ripple。收起态缩成 4dp 金线。
  */
 @Composable
 fun InkBottomBar(
@@ -53,6 +57,12 @@ fun InkBottomBar(
 ) {
     val clamped = progress.coerceIn(0f, 1f)
     val context = LocalContext.current
+
+    // X56 底栏磨砂：真实层模糊（frostGlass 统一 12dp 档）+ 暖金 1dp 描边；圆角取组件库 sheet 档。
+    val barShape = RoundedCornerShape(
+        topStart = ComponentTokens.sheetRadius,
+        topEnd = ComponentTokens.sheetRadius,
+    )
 
     // D27 三态同源：绑定持久化桩口；本地态初值取自同一状态位，不另存第二份开关值。
     LaunchedEffect(Unit) { InkSoundPool.bindModeStore(SfxModePrefStore) }
@@ -84,7 +94,8 @@ fun InkBottomBar(
         modifier = modifier
             .fillMaxWidth()
             .height(InkTokens.BOTTOM_BAR_HEIGHT)
-            .background(InkTokens.bgSurface),
+            .frostGlass(shape = barShape)
+            .border(1.dp, EasternTokens.goldStroke, barShape),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),

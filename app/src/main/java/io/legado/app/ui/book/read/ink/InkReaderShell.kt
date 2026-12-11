@@ -6,7 +6,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -17,6 +21,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.EasternTokens
+import io.legado.app.ui.components.frostGlass
 import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.bubble.BubbleCandidate
 import io.legado.app.help.bubble.BubbleContent
@@ -270,6 +277,14 @@ fun InkReaderShell(
             autoCollapse = autoCollapse,
         )
 
+        // X56 顶栏磨砂带高度：页眉行内边距 + 降档后字号行高（口径同 collapsePlan 头行预算）。
+        val headerBandHeightDp = headerRow.topDp + headerRow.bottomDp +
+            fittedStyle.fontSizeSp * fontScale * InkChromeMetrics.LINE_HEIGHT_FACTOR
+        val headerBandShape = RoundedCornerShape(
+            topStart = ComponentTokens.sheetRadius,
+            topEnd = ComponentTokens.sheetRadius,
+        )
+
         // 装饰线纵向位置：按行内边距 + 降档后字号行高估算，线不压字、不整屏覆盖（纯函数）。
         val headerLineYDp = InkChromeMetrics.headerLineYDp(
             topDp = headerRow.topDp.toInt(),
@@ -303,6 +318,19 @@ fun InkReaderShell(
             base.copy(
                 headerVisible = collapsePlan.headerVisible && base.headerVisible,
                 footerVisible = collapsePlan.footerVisible && base.footerVisible,
+            )
+        }
+
+        // X56 顶栏磨砂：页眉行背后叠真实层磨砂（frostGlass 统一 12dp 档）+ 暖金 1dp 描边；
+        // 槽位文字绘在磨砂层之上，收起 / 隐藏行时不叠磨砂带。
+        if (state.barVisible && shellSlots.headerVisible) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.TopCenter)
+                    .height(headerBandHeightDp.dp)
+                    .frostGlass(shape = headerBandShape)
+                    .border(1.dp, EasternTokens.goldStroke, headerBandShape),
             )
         }
         InkChromeOverlay(
