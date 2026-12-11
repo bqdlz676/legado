@@ -8,9 +8,18 @@ import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import com.google.gson.JsonParser
+import io.legado.app.core.campaign.BattleOutcomeSummaryAdvisor
+import io.legado.app.core.campaign.BattleOutcomeSummaryContract
+import io.legado.app.core.campaign.BattleReportComposerAdvisor
+import io.legado.app.core.campaign.BattleReportComposerContract
 import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.help.sensor.GyroBridge
+import io.legado.app.ui.map.crossing.engine.CampaignJsonParser
+import io.legado.app.ui.map.crossing.model.CampaignDefinition
 
 /**
  * 3D 战役推演沙盘入口。
@@ -49,8 +58,6 @@ class BattleActivity : AppCompatActivity() {
         w.webViewClient = WebViewClient()
         // 仓内此前无任何 JS 桥：新建 GyroHost，供 gyro.js 每帧拉取姿态四元数
         w.addJavascriptInterface(GyroHost(), "GyroBridge")
-        setContentView(w)
-        web = w
 
         val campaign = intent.getStringExtra("campaign") ?: "gaixia"
         val extraYear = intent.getIntExtra("year", Int.MIN_VALUE)
@@ -59,6 +66,27 @@ class BattleActivity : AppCompatActivity() {
             append("file:///android_asset/map/battle.html?c=").append(campaign)
             if (year != null) append("&y=").append(year)
         }
+
+        // 原生概览面板：战役元数据 + core.campaign 战果汇总装配的战报文案；
+        // 沙盘 WebView 仍占满底层，面板浮于底部；解析 / 内核任一缺位都出兜底文案，不空白、不崩。
+        val root = FrameLayout(this)
+        root.addView(w, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+        ))
+        val panel = TextView(this).apply {
+            setBackgroundColor(0xCC1B1410.toInt())
+            setTextColor(0xFFE8D9B8.toInt())
+            textSize = 12.5f
+            setPadding(24, 18, 24, 18)
+            maxLines = 6
+        }
+        root.addView(panel, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+        ).apply { gravity = android.view.Gravity.BOTTOM })
+        setContentView(root)
+        web = w
+
+        panel.text = composeOverview(campaign)
         w.loadUrl(url)
     }
 
@@ -84,6 +112,68 @@ class BattleActivity : AppCompatActivity() {
         }
         web = null
         super.onDestroy()
+    }
+
+    /** 概览面板文案：战役元数据 + 内核战果装配的战报；任一缺位落兜底串，不外抛异常。 */
+    private fun composeOverview(campaignId: String): String {
+        val def = runCatching { loadCampaign(campaignId) }.getOrNull()
+            ?: return "战役记录暂缺，沙盘推演为准"
+        val meta = listOf(def.title, def.era).filter { it.isNotBlank() }.joinToString(" · ")
+        val sides = def.sides.joinToString(" / ") { it.name.ifBlank { it.id } }
+        val report = runCatching { buildOutcomeReport(def) }.getOrNull()
+        return buildString {
+            append(meta.ifBlank { "未名之战" })
+            if (sides.isNotBlank()) append("\n对阵　").append(sides)
+            append("\n").append(report ?: "战果数据暂缺，沙盘推演为准")
+        }
+    }
+
+    /** 从 assets/map/campaigns.js 取选定战役对象交 crossing 解析器；缺件 / 解析失败返 null。 */
+    private fun loadCampaign(id: String): CampaignDefinition? = runCatching {
+        val raw = assets.open("map/campaigns.js").bufferedReader().use { it.readText() }
+        val json = raw.substringAfter("window.CAMPAIGNS =", "").trim().removeSuffix(";").trim()
+        if (json.isEmpty()) return null
+        val wrapper = JsonParser.parseString(json).asJsonObject
+        val member = wrapper.getAsJsonObject(id) ?: return null
+        CampaignJsonParser.parse(member.toString())
+    }.getOrNull()
+
+    /**
+     * core.campaign 战果汇总：按阵营把在册兵力 / 补给收成单回合快照，交
+     * [BattleOutcomeSummaryAdvisor.summarize] 裁决，再由 [BattleReportComposerAdvisor.composeOutcome]
+     * 装配战报文稿；硬拒绝 / 数据不足态返 null 交面板兜底，不冒充「战果吻合」。
+     */
+    private fun buildOutcomeReport(def: CampaignDefinition): String? {
+        val bySide = def.armies.groupBy { it.sideId }
+        if (bySide.isEmpty()) return null
+        val events = bySide.map { (sideId, armies) ->
+            val strength = armies.sumOf { it.strength }
+            val supply = armies.sumOf { it.supply.toDouble() }
+            val sideName = def.sides.firstOrNull { it.id == sideId }?.name ?: sideId
+            BattleOutcomeSummaryContract.TurnEvent(
+                turn = 0,
+                sides = listOf(
+                    BattleOutcomeSummaryContract.SideTurnSnapshot(
+                        sideId = sideId,
+                        sideName = sideName,
+                        strengthBefore = strength,
+                        strengthAfter = strength,
+                        supplyBefore = supply,
+                        supplyAfter = supply,
+                        unit = "队",
+                    )
+                ),
+                cityChanges = emptyList(),
+                objectiveAchieved = null,
+            )
+        }
+        val result = BattleOutcomeSummaryAdvisor.summarize(events, null)
+        return when (val composed = BattleReportComposerAdvisor.composeOutcome(result)) {
+            is BattleReportComposerContract.ComposerResult.Composed -> composed.text
+            is BattleReportComposerContract.ComposerResult.PartialComposed -> composed.text
+            is BattleReportComposerContract.ComposerResult.Rejected -> null
+            is BattleReportComposerContract.ComposerResult.InsufficientData -> null
+        }
     }
 
     /** JS ↔ 原生桥：纯数据取出，不持有 WebView；销毁后残留调用不会再 evaluateJavascript。 */

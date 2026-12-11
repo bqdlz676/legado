@@ -5,13 +5,24 @@ import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.text.BasicText
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.legado.app.help.ChineseDict
+import io.legado.app.help.artifact.entry.ArtifactEntry
+import io.legado.app.help.artifact.seed.ArtifactSeedTable
 import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.help.coroutine.Coroutine
 import io.legado.app.help.person.AppearanceRecord
@@ -64,6 +75,9 @@ class RelationActivity : AppCompatActivity() {
     /** 整本 / 本章范围：沿用现役口径，默认整本；范围切换控件待 Compose 链路后续单补。 */
     private var scopeAll = true
 
+    /** 中心人物关联名物（X5 接线）：内置种子表检索结果；空表交底部兜底条，不空白。 */
+    private var artifactLinks by mutableStateOf<List<ArtifactEntry>>(emptyList())
+
     /** 共现兜底图（Q-796）节点上限：有出场记录人物按出场条数降序截断，超量不收进画布。 */
     // 类体内不允许 const val（编译错），改用只读属性：本值仅运行期读取，无编译期常量折叠需求。
     private val FALLBACK_MAX_NODES = 40
@@ -71,6 +85,9 @@ class RelationActivity : AppCompatActivity() {
     /** 共现兜底图（Q-796）边数上限：按共现章数权重降序截断，防力导向图边数爆炸拖慢布局。 */
     // 同上：类体内只读属性，避免 Const 'val' is only allowed on top level 编译错。
     private val FALLBACK_MAX_EDGES = 120
+
+    /** 关系图底部关联名物条最多列 3 条：节点图上不堆长名物清单。 */
+    private val RELATION_ARTIFACT_LIMIT = 3
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -87,11 +104,24 @@ class RelationActivity : AppCompatActivity() {
                 val view = viewState
                 val empty = emptyMessage
                 when {
-                    view != null -> RelationGraphCanvas(
-                        view = view,
-                        onSwitchCenter = ::switchCenter,
-                        onOpenPerson = ::openPerson,
-                    )
+                    view != null -> Box(Modifier.fillMaxSize()) {
+                        RelationGraphCanvas(
+                            view = view,
+                            onSwitchCenter = ::switchCenter,
+                            onOpenPerson = ::openPerson,
+                        )
+                        BasicText(
+                            text = if (artifactLinks.isNotEmpty())
+                                "关联名物　" + artifactLinks.take(RELATION_ARTIFACT_LIMIT)
+                                    .joinToString(" · ") { it.name }
+                            else "暂无在册名物关联",
+                            style = TextStyle(color = Color(0xFFE8D9B8), fontSize = 12.sp),
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .background(0xCC1B1410.toInt())
+                                .padding(12.dp),
+                        )
+                    }
                     // 抽取失败 / 空图 / 无正文：既有空态组件占位，带重试入口；骨架只在加载期出现，不长驻。
                     empty != null -> InkEmptyState(
                         message = empty,
@@ -167,6 +197,9 @@ class RelationActivity : AppCompatActivity() {
             onUi {
                 // 一层切片：当前人 + 直连一层；超 60 人按共现权重截断（规则见 RelationLayerSelect）。
                 viewState = RelationLayerSelect.select(assembled, centerName)
+                // 中心人物（路由透传名缺省时取一层首节点）关联名物检索；空表由底部条兜底。
+                val center = centerName ?: assembled.nodes.firstOrNull()?.name
+                artifactLinks = artifactLinksFor(center)
             }
         }.onError {
             it.printOnDebug()
@@ -292,6 +325,18 @@ class RelationActivity : AppCompatActivity() {
             .take(FALLBACK_MAX_EDGES)
         return Graph(nodeById.values.toList(), sortedEdges, bookName)
     }
+
+    /**
+     * 中心人物关联名物检索（X5 接线）：内置种子名物表按本名逐字 / 别名 / 摘要 / 释义 / 出处
+     * 句中含称谓命中；异常退空表，交底部兜底条，不外抛炸关系图。
+     */
+    private fun artifactLinksFor(name: String?): List<ArtifactEntry> = runCatching {
+        val term = name?.trim()?.takeIf { it.length >= 2 } ?: return@runCatching emptyList()
+        ArtifactSeedTable.entries.flatMap { it.value }.filter { entry ->
+            entry.name == term || entry.aliases.contains(term) ||
+                entry.headline.contains(term) || entry.body.contains(term) || entry.source.contains(term)
+        }
+    }.getOrElse { emptyList() }
 
     /** 生卒年格式化：公元前用「前 N」，生卒双全都算岁数；无载标「?」。 */
     private fun formatLifeSpan(birth: Int?, death: Int?): String {
