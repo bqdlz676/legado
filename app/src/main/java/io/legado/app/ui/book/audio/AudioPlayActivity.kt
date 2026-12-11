@@ -42,6 +42,7 @@ import io.legado.app.service.AudioCacheService
 import io.legado.app.service.AudioPlayService
 import io.legado.app.ui.about.AppLogDialog
 import io.legado.app.ui.book.changesource.ChangeBookSourceDialog
+import io.legado.app.ui.book.search.SourceCompareSheetDialog
 import io.legado.app.ui.book.source.edit.BookSourceEditActivity
 import io.legado.app.ui.book.toc.TocActivityResult
 import io.legado.app.ui.file.HandleFileContract
@@ -207,7 +208,9 @@ class AudioPlayActivity :
                 }
             }
             R.id.menu_change_source -> AudioPlay.book?.let {
-                showDialogFragment(ChangeBookSourceDialog(it.name, it.author))
+                // X25：换源入口收口到与书架长按同一块半屏（SourceCompareSheet）；
+                // 目录校验 / 源替换落库仍走既有 ChangeBookSourceViewModel → WebBook.changeSource 链路。
+                showDialogFragment(SourceCompareSheetDialog.newInstance(it))
             }
 
             R.id.menu_login -> AudioPlay.bookSource?.let {

@@ -86,6 +86,7 @@ import io.legado.app.ui.book.manga.ReadMangaActivity
 import io.legado.app.constant.ReadResultCodes
 import io.legado.app.ui.book.read.ink.InkReadActivity
 import io.legado.app.ui.book.search.SearchScope
+import io.legado.app.ui.book.search.SourceCompareSheetDialog
 import io.legado.app.ui.main.bookshelf.ShelfSearchRouter
 import io.legado.app.model.SourceCallBack
 import io.legado.app.ui.association.OnLineImportActivity
@@ -1188,7 +1189,9 @@ class BookInfoActivity :
         }
         tvChangeSource.setOnClickListener {
             viewModel.getBook()?.let { book ->
-                showDialogFragment(ChangeBookSourceDialog(book.name, book.author))
+                // X25：换源入口收口到与书架长按同一块半屏（SourceCompareSheet）；
+                // 目录校验 / 源替换落库仍走既有 ChangeBookSourceViewModel → WebBook.changeSource 链路。
+                showDialogFragment(SourceCompareSheetDialog.newInstance(book))
             }
         }
         tvTocView.setOnClickListener {

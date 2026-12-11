@@ -226,6 +226,8 @@ fun BookshelfScreen(
     onClearHistory: () -> Unit,
     onClearQuery: () -> Unit,
     onOpenSearchItem: (SearchResultItem) -> Unit,
+    // 长按搜索结果条目打开换源半屏（X25）：与书架长按同一块 SourceCompareSheet。
+    onOpenCompareItem: (SearchResultItem) -> Unit = {},
     onRetrySearch: () -> Unit,
     onLoadMore: () -> Unit,
     onRetryLoadMore: () -> Unit,
@@ -501,6 +503,7 @@ fun BookshelfScreen(
                     searchState = ShelfSearch.close(searchState)
                     onClearQuery()
                 },
+                onOpenCompareItem = onOpenCompareItem,
                 onRetry = onRetrySearch,
                 onLoadMore = onLoadMore,
                 onRetryLoadMore = onRetryLoadMore,
@@ -1185,6 +1188,7 @@ private fun ShelfSearchOverlay(
     onClearHistory: () -> Unit,
     onClearQuery: () -> Unit,
     onOpenItem: (SearchResultItem) -> Unit,
+    onOpenCompareItem: (SearchResultItem) -> Unit = {},
     onRetry: () -> Unit,
     onLoadMore: () -> Unit,
     onRetryLoadMore: () -> Unit,
@@ -1329,6 +1333,7 @@ private fun ShelfSearchOverlay(
                         paging = search.paging,
                         hasMore = search.hasMore,
                         onItemClick = onOpenItem,
+                        onOpenCompare = onOpenCompareItem,
                         onLoadMore = onLoadMore,
                         onRetryLoadMore = onRetryLoadMore,
                     )
@@ -1354,6 +1359,7 @@ private fun ShelfSearchOverlay(
                         cached = search.visibleResults,
                         onRetry = onRetry,
                         onOpenItem = onOpenItem,
+                        onOpenCompareItem = onOpenCompareItem,
                     )
 
                     ShelfSearch.OverlayBody.OFFLINE -> OverlayFallbackWithCache(
@@ -1362,6 +1368,7 @@ private fun ShelfSearchOverlay(
                         cached = search.visibleResults,
                         onRetry = onRetry,
                         onOpenItem = onOpenItem,
+                        onOpenCompareItem = onOpenCompareItem,
                     )
 
                     ShelfSearch.OverlayBody.HIDDEN -> Unit
@@ -1382,6 +1389,7 @@ private fun OverlayFallbackWithCache(
     cached: List<SearchResultItem>,
     onRetry: () -> Unit,
     onOpenItem: (SearchResultItem) -> Unit,
+    onOpenCompareItem: (SearchResultItem) -> Unit = {},
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         SearchFallbackBody(
@@ -1399,6 +1407,7 @@ private fun OverlayFallbackWithCache(
                 paging = SearchPagingState.Idle,
                 hasMore = false,
                 onItemClick = onOpenItem,
+                onOpenCompare = onOpenCompareItem,
                 onLoadMore = {},
                 onRetryLoadMore = {},
             )

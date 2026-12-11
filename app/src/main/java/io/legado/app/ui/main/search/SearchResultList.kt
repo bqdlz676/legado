@@ -1,6 +1,7 @@
 package io.legado.app.ui.main.search
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -44,6 +46,8 @@ fun SearchResultList(
     hasMore: Boolean = true,
     onLoadMore: () -> Unit = {},
     onRetryLoadMore: () -> Unit = {},
+    // 长按条目打开换源半屏（与书架长按同一块 SourceCompareSheet）；阻塞态不响应。
+    onOpenCompare: (SearchResultItem) -> Unit = {},
 ) {
     if (results.isEmpty()) {
         SearchListFallback(modifier = modifier)
@@ -77,6 +81,7 @@ fun SearchResultList(
                 query = query,
                 blocking = blocking,
                 onClick = { onItemClick(item) },
+                onOpenCompare = { onOpenCompare(item) },
                 modifier = Modifier.searchRevealLayer(reveal),
             )
         }
@@ -95,12 +100,17 @@ private fun SearchResultRow(
     query: String,
     blocking: Boolean,
     onClick: () -> Unit,
+    onOpenCompare: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier
             .fillMaxWidth()
             .searchInkClickable(enabled = !blocking, onClick = onClick)
+            // 长按打开换源半屏；阻塞态（加载 / 离线 / 失败）不响应，与点按同一禁用口径。
+            .pointerInput(item.id, blocking) {
+                detectTapGestures(onLongPress = { if (!blocking) onOpenCompare() })
+            }
             .padding(vertical = 10.dp, horizontal = SearchTokens.PAGE_PADDING),
     ) {
         androidx.compose.foundation.text.BasicText(

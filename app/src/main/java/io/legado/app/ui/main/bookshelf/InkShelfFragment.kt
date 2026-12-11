@@ -128,6 +128,8 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
                 onAutoSearch = { searchViewModel.submitTyping() },
                 // X22 换源半屏：长按卡片打开同书多源对比；点选条目接既有读书 / 书详情链路。
                 onOpenCompare = ::openCompareForBook,
+                // X25：长按搜索结果条目打开同一块换源半屏；本地已藏书卷作基线传入。
+                onOpenCompareItem = ::openCompareForSearchItem,
                 onPickCompare = ::pickCompareSource,
                 onDismissCompare = { searchViewModel.dismissCompare() },
             )
@@ -280,6 +282,19 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
         val book = books.firstOrNull { it.bookUrl == ui.id }
             ?: books.firstOrNull { it.name == ui.title && it.author == ui.author }
         searchViewModel.openCompareForShelfBook(ui.title, ui.author, book)
+    }
+
+    /**
+     * 搜索结果条目长按 → 打开换源半屏（与书架长按同一块 [SourceCompareSheet]）。
+     *
+     * 基线口径与 [openSearchItem] 一致：先按 bookUrl 命中本地书架，回落书名 + 作者；
+     * 本地已藏书卷作为基线传入搜索栈，半屏先挂当前源，静默回源补同书多源；未命中也允许
+     * 只带书名作者开半屏，兜底不崩。点选分流仍走 [pickCompareSource] 既有链路。
+     */
+    private fun openCompareForSearchItem(item: SearchResultItem) {
+        val local = books.firstOrNull { it.bookUrl == item.id }
+            ?: books.firstOrNull { it.name == item.title && it.author == item.author }
+        searchViewModel.openCompareForShelfBook(item.title, item.author, local)
     }
 
     /**
