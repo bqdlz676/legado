@@ -42,14 +42,17 @@ fun InkFootnotePanel(
                 fontFamily = FontFamily.Serif,
             ),
         )
-        BasicText(
-            text = opened.entry.text,
-            style = TextStyle(
-                color = ComponentTokens.textPrimary,
-                fontSize = 14.sp,
-                fontFamily = FontFamily.Serif,
-            ),
-        )
+        // 注文缺失：只显标号，不渲染空注文框。
+        if (opened.entry.text.isNotBlank()) {
+            BasicText(
+                text = opened.entry.text,
+                style = TextStyle(
+                    color = ComponentTokens.textPrimary,
+                    fontSize = 14.sp,
+                    fontFamily = FontFamily.Serif,
+                ),
+            )
+        }
         InkButton(
             text = "关闭",
             onClick = onClose,

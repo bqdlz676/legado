@@ -131,6 +131,7 @@ import io.legado.app.ui.book.read.page.ContentTextView
 import io.legado.app.ui.book.read.page.ReaderDetailRequest
 import io.legado.app.ui.book.read.page.InkView
 import io.legado.app.ui.book.read.page.ReadView
+import io.legado.app.ui.book.read.ink.PackMissingHintConnector
 import io.legado.app.ui.book.read.ink.ReaderSheetOverlay
 import io.legado.app.ui.book.read.ink.ReaderSheetState
 import io.legado.app.ui.components.HalfSheetAnchors
@@ -360,6 +361,9 @@ class ReadBookActivity : BaseReadBookActivity(),
     private val prevPageDebounce by lazy { Debounce { keyPage(PageDirection.PREV) } }
     private var bookChanged = false
     private var pageChanged = false
+
+    /** 已提示过缺包的书籍 bookUrl；同一本书只提示一次，换书后按新 bookUrl 重新判定（口径同 InkReadActivity）。 */
+    private var hintedBookUrl: String? = null
     private val aloudControls by lazy {
         ReadAloudControls(binding.readAloudFloatBarContainer) { updateReadAloudFloatBar() }
     }
@@ -1946,6 +1950,33 @@ class ReadBookActivity : BaseReadBookActivity(),
             }
             loadStates = true
             loadReviewSummaryIfNeeded()
+            checkMissingPackHint()
+        }
+    }
+
+    /**
+     * 缺包提示：书籍归属未安装数据包时弹可操作提示（去补齐 → 跳数据馆）。
+     * 判定 / 跳转口径复用 [PackMissingHintConnector]，与 InkReadActivity 同口径，旧壳不另写匹配规则；
+     * 同一本书只提示一次。
+     */
+    private fun checkMissingPackHint() {
+        val book = ReadBook.book ?: return
+        if (hintedBookUrl == book.bookUrl) return
+        hintedBookUrl = book.bookUrl
+        when (val state = PackMissingHintConnector.evaluate(book)) {
+            is PackMissingHintConnector.PackHintState.Absent -> Unit
+            is PackMissingHintConnector.PackHintState.Present -> showMissingPackHint(state)
+        }
+    }
+
+    /** 缺包提示框：主按钮跳数据馆补齐；次按钮关闭，不阻断阅读。 */
+    private fun showMissingPackHint(state: PackMissingHintConnector.PackHintState.Present) {
+        alert("数据包未安装") {
+            setMessage(state.reason)
+            positiveButton("去补齐") {
+                PackMissingHintConnector.requestOpenDataStore(state.packId, state.reason)
+            }
+            negativeButton("暂不")
         }
     }
 

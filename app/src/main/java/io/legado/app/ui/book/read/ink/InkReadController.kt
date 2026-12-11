@@ -109,6 +109,14 @@ class InkReadController(
     private var engineStyleKey: Long? = null
 
     /**
+     * 引擎页序回选页存档（X43 接线一）：进章 / 恢复阅读位置时从 [EnginePageIndexStore] 读入；
+     * 页表就绪后按引擎页序号 + 行序号区间落点，读不到 / 章号不符 / 页序落不回时回落字符偏移。
+     * 同一章只消费一次：消费后置空并记章号，避免重复回源把用户已翻的页拉回存档页。
+     */
+    private var engineResumeMark: EnginePageIndexStore.EnginePageMark? = null
+    private var engineResumeConsumedChapter = -1
+
+    /**
      * 被动出场扫描协程作用域（Q-783）：人名匹配是 CPU 密集活，挂 Default 调度离开主线程；
      * 独立于生命周期 scope，release 时整体 cancel，避免控制器闭包持有已销毁宿主。
      */
@@ -296,6 +304,15 @@ class InkReadController(
         val book = ReadBook.book
         val chapter = ReadBook.curTextChapter
 
+        // 引擎页序回选页：同章已消费过存档则不再回读；章号不符 / 坏串由 Store 回落 null。
+        engineResumeMark = if (ReadBook.durChapterIndex == engineResumeConsumedChapter) {
+            null
+        } else {
+            runCatching {
+                EnginePageIndexStore.load(book?.bookUrl.orEmpty(), ReadBook.durChapterIndex)
+            }.getOrNull()
+        }
+
         runCatching {
             ContextAnchor.setChapter(book?.bookUrl, chapter?.verticalTitle())
             ContextAnchor.chapterId = chapter?.chapter?.url.orEmpty()
@@ -315,11 +332,40 @@ class InkReadController(
         bubbleContent = null
         engine?.invalidateCache()
         layoutIfNeeded(pageView.width, pageView.height)
+        // 页表可能尚未流式就绪：先试一次，落空留待 refreshProgress 逐页完成回调再落。
+        resolveEngineResumeMark()
         // 本批：回灌高亮笔记快照并重算页眉页脚四段。
         reloadHighlightNotes()
         publishChrome()
         // 章节内容就绪后触发一次被动出场扫描（Q-783）；正文尚未就绪时方法内部静默返回，等下次回源再触发。
         schedulePassiveAppearanceScan()
+    }
+
+    /**
+     * 按引擎页序回选页（X43 接线一）：优先匹配存档页序号，次选行序号区间重叠页；命中后经
+     * [ReadBook.setPageIndex] 落章内字符位，并把支线会话页序同步到同页。落空（无匹配页 /
+     * 页表未就绪）回落存档字符偏移 [EnginePageIndexStore.EnginePageMark.chapterPos]，不造假页序。
+     */
+    private fun resolveEngineResumeMark() {
+        val mark = engineResumeMark ?: return
+        val chapter = ReadBook.curTextChapter ?: return
+        val pages = chapter.pages
+        if (pages.isEmpty()) return
+        engineResumeMark = null
+        engineResumeConsumedChapter = ReadBook.durChapterIndex
+        val target = pages.firstOrNull { mark.enginePageIndex >= 0 && it.enginePageIndex == mark.enginePageIndex }
+            ?: pages.firstOrNull { page ->
+                page.engineFirstSlot >= 0 && mark.firstSlot >= 0 &&
+                    page.engineFirstSlot <= mark.lastSlot && mark.firstSlot <= page.engineLastSlot
+            }
+        if (target != null) {
+            val pageIndex = pages.indexOf(target)
+            ReadBook.setPageIndex(pageIndex)
+            branchSession?.goTo(pageIndex)
+        } else {
+            val chapterLength = chapter.lastReadLength.coerceAtLeast(0)
+            ReadBook.durChapterPos = mark.chapterPos.coerceIn(0, chapterLength)
+        }
     }
 
     /** 版面尺寸确定 / 变化后重排；空尺寸兜底直接返回，不崩。正文从 [ReadBook] 当前章现取。 */
@@ -460,6 +506,8 @@ class InkReadController(
      * 频率高，走全量 [syncChapterFromReadBook] 会把竖排引擎按页重排一遍，属二阶性能回退。
      */
     fun refreshProgress() {
+        // 逐页排版完成回调：首回源时页表可能未齐，这里补一次引擎页序回选页。
+        resolveEngineResumeMark()
         progress = readBookProgress()
         publishChrome()
     }

@@ -83,14 +83,17 @@ fun InkFootnoteOverlay(
                     .weight(1f, fill = false)
                     .verticalScroll(rememberScrollState()),
             ) {
-                BasicText(
-                    text = opened.entry.text,
-                    style = TextStyle(
-                        color = ComponentTokens.textPrimary,
-                        fontSize = 14.sp,
-                        fontFamily = FontFamily.Serif,
-                    ),
-                )
+                // 注文缺失：只显标号（panelTitle 已回落标号），不渲染空注文框、不猜内容。
+                if (opened.entry.text.isNotBlank()) {
+                    BasicText(
+                        text = opened.entry.text,
+                        style = TextStyle(
+                            color = ComponentTokens.textPrimary,
+                            fontSize = 14.sp,
+                            fontFamily = FontFamily.Serif,
+                        ),
+                    )
+                }
             }
             // 注文内二次引用（B7）：注文自己带标号时给出可点的相邻注入口，避免读者回正文再点。
             val refAction = onRef

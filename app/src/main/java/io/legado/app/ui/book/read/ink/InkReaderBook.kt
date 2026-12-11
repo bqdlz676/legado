@@ -15,9 +15,11 @@ import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.model.ReadAloud
 import io.legado.app.model.ReadBook
 import io.legado.app.service.BaseReadAloudService
+import io.legado.app.core.text.layout.footnote.PlacedNote
 import io.legado.app.ui.association.OpenUrlConfirmActivity
 import io.legado.app.ui.book.read.page.entities.column.ImageColumn
 import io.legado.app.ui.book.read.page.entities.column.TextHtmlColumn
+import io.legado.app.ui.book.read.page.provider.ChapterNoteBridge
 
 /**
  * 阅读页闭环入口（U5-A 对外 Compose 面）。
@@ -118,7 +120,17 @@ fun InkReaderBook(
     // 章 / 页稳定后重建脚注索引并回灌登记表（章标题段或翻页计数变了就重抽）。
     LaunchedEffect(controller, controller.pageTick, controller.chromeSegments) {
         val chapter = ReadBook.curTextChapter ?: return@LaunchedEffect
-        footnoteRoute.onChapterSettled(chapter.getContent())
+        val chapterText = chapter.getContent()
+        footnoteRoute.onChapterSettled(chapterText)
+        // 引擎页脚排布条目（ChapterNoteBridge.entriesOf）并入登记表：登记表同 id 后登记覆盖先登记，
+        // 故桥条目在前、文本抽取条目在后，同 id 以抽取条目为准；注文缺失条目保留标号，面板回落只显标号不造空框。
+        val bridgeEntries = runCatching {
+            val refs = ChapterNoteBridge.refsOf(chapterText)
+            ChapterNoteBridge.entriesOf(
+                refs.map { PlacedNote(ref = it, rows = 0, oversize = false) },
+            )
+        }.getOrDefault(emptyList())
+        controller.registerFootnotes(bridgeEntries + footnoteRoute.index.entries)
     }
 
     // 图集路由（C1/C2）：端口回源 ReadBook / 控制器；页面图片目标与章内图集都从当前页列出。
@@ -357,5 +369,14 @@ fun InkReaderBook(
         linkRoute = linkRoute,
         aloudRoute = aloudRoute,
         gallery = galleryRoute,
+    )
+
+    // 脚注正文浮层宿主（X43 接线二）：点上标后在正文页直接可见，不依赖阅读设置半屏；
+    // 有跨页回跳目标时按钮为「返回正文」，无目标为「关闭」；注文内二次引用转交路由开对应注。
+    InkFootnoteOverlay(
+        state = controller.footnoteState.state,
+        onClose = { controller.closeFootnote() },
+        onBack = footnoteRoute.backTarget?.let { { footnoteRoute.back() } },
+        onRef = { id -> footnoteRoute.openById(id) },
     )
 }

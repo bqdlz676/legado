@@ -22,6 +22,8 @@ import io.legado.app.ui.config.backuptool.BackupToolRoute
 import io.legado.app.ui.config.diag.DiagnosticPanelRoute
 import io.legado.app.ui.config.readercore.ReaderCorePanelRoute
 import io.legado.app.ui.config.sound.rememberSfxRingerMode
+import io.legado.app.ui.main.DataPackStatusBridge
+import io.legado.app.ui.main.DataStoreActivity
 import io.legado.app.ui.main.search.SettingHintBridge
 import io.legado.app.ui.map.astro.SkyActivity
 import io.legado.app.ui.map.replay.ReplayActivity
@@ -158,6 +160,9 @@ internal fun b3SettingGroups(
     // R11：字体档位落盘既有正文字体域字符串键（取值依据见返工报告 §R11）；初始值 / 外部改键均由桥重读。
     val fontStored = rememberB3String(PreferKey.fontFolder, fontEntries.first())
     val fontChoice = b3FontEntryFor(fontStored, fontEntries, fontEntries.first())
+
+    // ── 数据馆常驻入口：缺包数量作副标题；清单 / 已装索引口径归 DataPackStatusBridge，本页不另算匹配。 ──
+    val missingPackCount = runCatching { DataPackStatusBridge.missingCount() }.getOrDefault(0)
 
     // ── 备份与云同步分组 ──
     val webDavUrl = rememberB3String(PreferKey.webDavUrl, null)
@@ -350,6 +355,22 @@ internal fun b3SettingGroups(
                     summary = "长平之战 · 回合 / 士气 / 告警",
                     keywords = listOf("replay", "战役", "回放", "推演"),
                     onClick = { context.startActivity(Intent(context, ReplayActivity::class.java)) },
+                ),
+            ),
+        ),
+        // ── 数据管理：数据馆常驻入口行；缺包数量作副标题，点击进 DataStoreActivity（无定向片，全量清单）。 ──
+        B3SettingGroup(
+            title = "数据管理",
+            rows = listOf(
+                B3ValueRow(
+                    title = "数据馆",
+                    summary = if (missingPackCount > 0) {
+                        "缺 $missingPackCount 包 · 语料 / 数据包管理"
+                    } else {
+                        "语料 / 数据包管理"
+                    },
+                    keywords = listOf("data", "数据", "数据包", "语料", "数据馆", "pack", "安装"),
+                    onClick = { DataStoreActivity.start(context, null, null) },
                 ),
             ),
         ),
