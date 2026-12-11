@@ -48,13 +48,9 @@ class ManifestExportedContractTest {
     fun `external entry points stay exported`() {
         val map = exportedByComponent()
         val stillExported = listOf(
+            // 改判据（2026-12-10）：旧 6 个 Launcher1..6 activity-alias 已随旧壳整体删除，
+            // 「落文」单入口走 WelcomeActivity；本列表只保留真实存在的外部入口，新增 alias 须与 manifest 同步，否则等于自造不存在的组件。
             ".ui.welcome.WelcomeActivity",
-            ".ui.welcome.Launcher1",
-            ".ui.welcome.Launcher2",
-            ".ui.welcome.Launcher3",
-            ".ui.welcome.Launcher4",
-            ".ui.welcome.Launcher5",
-            ".ui.welcome.Launcher6",
             ".receiver.SharedReceiverActivity",
             ".ui.association.OnLineImportActivity",
             ".ui.association.FileAssociationActivity",

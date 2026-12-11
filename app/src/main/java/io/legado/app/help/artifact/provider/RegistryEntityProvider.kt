@@ -75,33 +75,50 @@ class RegistryEntityProvider(
             return ArtifactFallback.notFound(clean, registration.category, FallbackState.NO_DATA).content
         }
 
-        // 懒加载：命中才 load；策略缺失视为已驻留；加载异常不阻断查询链路。
-        registration.category?.let { category ->
-            runCatching {
-                if (loadStrategy != null && !loadStrategy.isLoaded(category)) {
-                    loadStrategy.loadIfNeeded(category)
-                }
+        // 同类并查：同一 ArtifactCategory 下可能有多条登记（如 food 的 wine / dish 两条）。
+        // 为什么必须并查：适配层只按 slot.schemaType 传代表 type，若只查首条登记，
+        // 同类别第二条永远点不到（静默缺口，名食 4 条曾因此不可达）。
+        // 为什么按 category 而不按表名：artifact 表下名剑/名马/名琴/名鼎分属四类，
+        // 按表名并查会把类别串掉。
+        val registrations = buildList {
+            add(registration)
+            registration.category?.let { category ->
+                addAll(
+                    ArtifactRegistry.entityRegistrations.filter {
+                        it.category == category && it.id != registration.id
+                    },
+                )
             }
         }
 
-        // 条目读取：表缺失 / 资产损坏 / 解析异常统一退为空列表 → 未收录气泡。
-        val entries = runCatching { seedSource.entriesFor(registration.id) }
-            .getOrDefault(emptyList())
-        if (entries.isEmpty()) {
-            return ArtifactFallback.notFound(clean, registration.category, FallbackState.NO_DATA).content
-        }
+        val matched = mutableListOf<Pair<ArtifactRegistration, ArtifactEntry>>()
+        for (reg in registrations) {
+            // 懒加载：命中才 load；策略缺失视为已驻留；加载异常不阻断查询链路。
+            reg.category?.let { category ->
+                runCatching {
+                    if (loadStrategy != null && !loadStrategy.isLoaded(category)) {
+                        loadStrategy.loadIfNeeded(category)
+                    }
+                }
+            }
 
-        // 内部检索替换为 AC 索引整串相等匹配；口径与旧线性 filter 一致（主名相等或别名整词相等），
-        // 候选顺序保持种子序；全文最长匹配扫描能力见 [ArtifactAcIndex.scanLongest]，供后续索引片使用。
-        val matched = indexFor(registration.id, entries).exactMatches(clean)
+            // 条目读取：表缺失 / 资产损坏 / 解析异常统一退为空列表 → 该类下面继续找，不中断并查。
+            val entries = runCatching { seedSource.entriesFor(reg.id) }
+                .getOrDefault(emptyList())
+            if (entries.isEmpty()) continue
+
+            // 内部检索替换为 AC 索引整串相等匹配；口径与旧线性 filter 一致（主名相等或别名整词相等），
+            // 候选顺序保持种子序；全文最长匹配扫描能力见 [ArtifactAcIndex.scanLongest]，供后续索引片使用。
+            indexFor(reg.id, entries).exactMatches(clean).forEach { matched += reg to it }
+        }
         if (matched.isEmpty()) {
             return ArtifactFallback.notFound(clean, registration.category, FallbackState.NO_DATA).content
         }
 
-        val first = matched.first()
+        val (owner, first) = matched.first()
         val suspected = matched.size > 1
-        val candidates = matched.map { candidateLabel(it) }
-        return buildContent(registration, first, candidates, suspected)
+        val candidates = matched.map { candidateLabel(it.second) }
+        return buildContent(owner, first, candidates, suspected)
     }
 
     /**
