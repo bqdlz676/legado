@@ -1183,28 +1183,69 @@ class TextChapterLayout(
         } else {
             availableLineWidth
         }
-        val layout = if (useZhLayout) {
-            val (words, widths) = measureTextSplit(text, widthsArray)
-            val indentSize = if (isFirstLine) paragraphIndent.length else 0
-            ZhLayout(text, textPaint, textLayoutWidth, words, widths, indentSize, hangingWidth)
-        } else if (hangingWidth > 0f) {
-            //悬挂标点不占行宽,首行放宽后其余行缩回版心
-            val layoutWidth = HangingLineWidth.layoutWidth(textLayoutWidth, hangingWidth)
-            StaticLayout.Builder
-                .obtain(measuredText, 0, measuredText.length, textPaint, layoutWidth)
-                .setAlignment(Layout.Alignment.ALIGN_NORMAL)
-                .setLineSpacing(0f, 0f)
-                .setIncludePad(true)
-                .setIndents(null, HangingLineWidth.rightIndents(textLayoutWidth, layoutWidth))
-                .build()
-        } else {
-            StaticLayout(measuredText, textPaint, textLayoutWidth, Layout.Alignment.ALIGN_NORMAL, 0f, 0f, true)
+        // 主线：先交 core.text.layout 引擎排横排正文，只取断行边界；引擎掉线 / 版面
+        // 不合法 / 前置特性不在覆盖范围时返回 null 并在 CoreEngineBridge 留痕，
+        // 随后回退下方旧布局分支（ZhLayout / StaticLayout），旧路径不删除。
+        val coreBreaks = when {
+            useZhLayout -> CoreEngineBridge.skip(
+                "setTypeText", "useZhLayout: 中文定制断行走 ZhLayout 旧支线", "ZhLayout"
+            )
+            isTitle || isTitleNumber -> CoreEngineBridge.skip(
+                "setTypeText", "title: 标题居中/靠右与章评留白由旧标题路径处置", "StaticLayout"
+            )
+            hangingWidth > 0f -> CoreEngineBridge.skip(
+                "setTypeText", "hanging-punctuation: 段首标点悬挂由旧路径处置", "StaticLayout.Builder"
+            )
+            highlightSpacing.hasTextMetrics -> CoreEngineBridge.skip(
+                "setTypeText", "highlight text metrics: 行高度量覆盖由旧高亮路径处置", "StaticLayout"
+            )
+            else -> CoreEngineBridge.tryComposeHorizontal(
+                callSite = "setTypeText",
+                text = text,
+                textSizePx = textPaint.textSize,
+                availableWidthPx = textLayoutWidth,
+                pageHeightPx = visibleHeight,
+                indentChars = 0,
+                justify = textFullJustify,
+                chapterIndex = bookChapter.index,
+            )
         }
-        val lineMetrics = if (!highlightSpacing.hasTextMetrics) List(layout.lineCount) { fontMetrics }
-        else (0 until layout.lineCount).map { line ->
+        val layout: Layout? = if (coreBreaks == null) {
+            if (useZhLayout) {
+                val (words, widths) = measureTextSplit(text, widthsArray)
+                val indentSize = if (isFirstLine) paragraphIndent.length else 0
+                ZhLayout(text, textPaint, textLayoutWidth, words, widths, indentSize, hangingWidth)
+            } else if (hangingWidth > 0f) {
+                //悬挂标点不占行宽,首行放宽后其余行缩回版心
+                val layoutWidth = HangingLineWidth.layoutWidth(textLayoutWidth, hangingWidth)
+                StaticLayout.Builder
+                    .obtain(measuredText, 0, measuredText.length, textPaint, layoutWidth)
+                    .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+                    .setLineSpacing(0f, 0f)
+                    .setIncludePad(true)
+                    .setIndents(null, HangingLineWidth.rightIndents(textLayoutWidth, layoutWidth))
+                    .build()
+            } else {
+                StaticLayout(measuredText, textPaint, textLayoutWidth, Layout.Alignment.ALIGN_NORMAL, 0f, 0f, true)
+            }
+        } else null
+        // 行边界：引擎产出优先；旧布局兜底时从旧 Layout 取 start/end。
+        val lineStarts: IntArray
+        val lineEnds: IntArray
+        if (coreBreaks != null) {
+            lineStarts = coreBreaks.starts
+            lineEnds = coreBreaks.ends
+        } else {
+            val oldLayout = layout!!
+            lineStarts = IntArray(oldLayout.lineCount) { oldLayout.getLineStart(it) }
+            lineEnds = IntArray(oldLayout.lineCount) { oldLayout.getLineEnd(it) }
+        }
+        val lineCount = lineStarts.size
+        val lineMetrics = if (!highlightSpacing.hasTextMetrics) List(lineCount) { fontMetrics }
+        else (0 until lineCount).map { line ->
             var minAscent = fontMetrics.ascent
             var maxDescent = fontMetrics.descent
-            for (index in layout.getLineStart(line) until layout.getLineEnd(line)) {
+            for (index in lineStarts[line] until lineEnds[line]) {
                 highlightSpacing[chapterStart + index]?.let { inset ->
                     minAscent = minOf(minAscent, inset.textAscent ?: minAscent)
                     maxDescent = maxOf(maxDescent, inset.textDescent ?: maxDescent)
@@ -1224,14 +1265,14 @@ class TextChapterLayout(
             else textHeight + fontMetrics.ascent - it.ascent + it.descent - fontMetrics.descent
         }
         val layoutHeight = if (isTitle && !isTitleNumber) {
-            if (layout.lineCount == 0) {
+            if (lineCount == 0) {
                 0f
             } else {
-                if (!highlightSpacing.hasTextMetrics) textHeight * (1f + (layout.lineCount - 1) * lineSpacing)
+                if (!highlightSpacing.hasTextMetrics) textHeight * (1f + (lineCount - 1) * lineSpacing)
                 else lineHeights.sum() * lineSpacing + lineHeights.last() * (1f - lineSpacing)
             }
         } else {
-            if (!highlightSpacing.hasTextMetrics) layout.lineCount * textHeight else lineHeights.sum()
+            if (!highlightSpacing.hasTextMetrics) lineCount * textHeight else lineHeights.sum()
         }
         durY = when {
             //标题y轴居中
@@ -1268,7 +1309,7 @@ class TextChapterLayout(
 
             else -> durY
         }
-        for (lineIndex in 0 until layout.lineCount) {
+        for (lineIndex in 0 until lineCount) {
             val textLine = TextLine(
                 isTitle = isTitle,
                 isTitleNumber = isTitleNumber,
@@ -1284,8 +1325,8 @@ class TextChapterLayout(
             )
             val lineHeight = lineHeights[lineIndex]
             prepareNextPageIfNeed(durY + lineHeight)
-            val lineStart = layout.getLineStart(lineIndex)
-            val lineEnd = layout.getLineEnd(lineIndex)
+            val lineStart = lineStarts[lineIndex]
+            val lineEnd = lineEnds[lineIndex]
             textLine.chapterPosition = chapterStart + lineStart
             val lineText = text.substring(lineStart, lineEnd)
             val (words, widths) = measureTextSplit(lineText, widthsArray, lineStart)
@@ -1308,7 +1349,7 @@ class TextChapterLayout(
             val lineStartX = absStartX + lineLeftInset
             if (
                 punctuationCompressMode.compressLineEnd &&
-                lineIndex < layout.lineCount - 1
+                lineIndex < lineCount - 1
             ) {
                 //末行的行尾就是段尾,压了只会让右边界无故缩进
                 compressor?.compressLineEnd(words, widths, lineStart)
@@ -1338,7 +1379,7 @@ class TextChapterLayout(
                 else -> null
             }
             when (lineIndex) {
-                0 if layout.lineCount > 1 && !isTitle && isFirstLine -> {
+                0 if lineCount > 1 && !isTitle && isFirstLine -> {
                     //多行的第一行 非标题
                     addCharsToLineFirst(
                         book, lineStartX, textLine, words, textPaint,
@@ -1346,7 +1387,7 @@ class TextChapterLayout(
                         lineAvailableWidth
                     )
                 }
-                layout.lineCount - 1 -> {
+                lineCount - 1 -> {
                     //最后一行、单行
                     addCharsToLineNatural(
                         book, lineStartX, textLine, words,
