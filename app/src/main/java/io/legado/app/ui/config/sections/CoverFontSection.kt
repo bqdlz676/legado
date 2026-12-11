@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.R
 import io.legado.app.constant.PreferKey
-import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.InkCard
 import io.legado.app.ui.config.settings.NumberPickerSheet
 import io.legado.app.ui.config.settings.SettingGroup
@@ -103,7 +103,7 @@ private fun CoverPreviewCard() {
             BasicText(
                 text = "书名预览",
                 style = TextStyle(
-                    color = ComponentTokens.textPrimary,
+                    color = EasternTokens.ink,
                     fontSize = (titleLarge / 10f).sp,
                     fontFamily = FontFamily.Serif,
                 ),
@@ -112,7 +112,7 @@ private fun CoverPreviewCard() {
             BasicText(
                 text = "作者预览",
                 style = TextStyle(
-                    color = ComponentTokens.textSecondary,
+                    color = EasternTokens.muted,
                     fontSize = (authorLarge / 10f).sp,
                     fontFamily = FontFamily.SansSerif,
                 ),

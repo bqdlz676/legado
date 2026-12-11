@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentPalette
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.EasternTokens
 
 /**
  * 设置页自绘控件：顶栏 / 分组标题 / 行容器 / 墨触开关 / 分隔线。
@@ -75,21 +76,21 @@ fun SettingScaffold(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(ComponentTokens.bgPage),
+            .background(EasternTokens.paper),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)
-                .padding(horizontal = ComponentTokens.spaceMd),
+                .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BackButton(onBack = onBack)
-            Spacer(Modifier.width(ComponentTokens.spaceSm))
+            Spacer(Modifier.width(4.dp))
             BasicText(
                 text = title,
                 style = TextStyle(
-                    color = ComponentTokens.textPrimary,
+                    color = EasternTokens.ink,
                     fontSize = 18.sp,
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.SemiBold,
@@ -101,7 +102,7 @@ fun SettingScaffold(
             InkSearchField(
                 query = searchQuery,
                 onQueryChange = onSearchQueryChange,
-                modifier = Modifier.padding(top = ComponentTokens.spaceSm),
+                modifier = Modifier.padding(top = 4.dp),
             )
         }
         CompositionLocalProvider(LocalSettingSearchQuery provides searchQuery) {
@@ -125,15 +126,15 @@ fun InkSearchField(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = ComponentTokens.spaceSm)
+            .padding(horizontal = 20.dp, vertical = 4.dp)
             .height(44.dp)
             .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
-            .background(ComponentTokens.bgSurface)
-            .padding(horizontal = ComponentTokens.spaceLg),
+            .background(EasternTokens.paper)
+            .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Canvas(Modifier.size(18.dp, 18.dp)) {
-            val stroke = ComponentTokens.textSecondary
+            val stroke = EasternTokens.muted
             val ringRadius = size.minDimension * 0.30f
             drawCircle(
                 color = stroke,
@@ -154,7 +155,7 @@ fun InkSearchField(
             onValueChange = onQueryChange,
             singleLine = true,
             textStyle = TextStyle(
-                color = ComponentTokens.textPrimary,
+                color = EasternTokens.ink,
                 fontSize = 15.sp,
                 fontFamily = FontFamily.Serif,
             ),
@@ -164,7 +165,7 @@ fun InkSearchField(
                     BasicText(
                         hint,
                         TextStyle(
-                            color = ComponentTokens.textTertiary,
+                            color = EasternTokens.mutedSoft,
                             fontSize = 14.sp,
                             fontFamily = FontFamily.SansSerif,
                         ),
@@ -174,16 +175,16 @@ fun InkSearchField(
             },
         )
         if (query.isNotEmpty()) {
-            Spacer(Modifier.width(ComponentTokens.spaceMd))
+            Spacer(Modifier.width(8.dp))
             Box(
                 modifier = Modifier
                     .size(24.dp)
-                    .clip(RoundedCornerShape(ComponentTokens.pillRadius))
+                    .clip(RoundedCornerShape(50))
                     .pointerInput(Unit) { detectTapGestures { onQueryChange("") } },
                 contentAlignment = Alignment.Center,
             ) {
                 Canvas(Modifier.size(14.dp, 14.dp)) {
-                    val stroke = ComponentTokens.textTertiary
+                    val stroke = EasternTokens.mutedSoft
                     drawLine(
                         color = stroke,
                         start = Offset(size.width * 0.25f, size.height * 0.25f),
@@ -214,7 +215,7 @@ private fun BackButton(onBack: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.size(20.dp, 20.dp)) {
-            val stroke = ComponentTokens.textSecondary
+            val stroke = EasternTokens.muted
             drawLine(
                 color = stroke,
                 start = Offset(size.width * 0.62f, size.height * 0.18f),
@@ -232,7 +233,7 @@ private fun BackButton(onBack: () -> Unit) {
             Box(
                 Modifier
                     .matchParentSize()
-                    .background(ComponentTokens.textAccent.copy(alpha = gesture.overlayAlpha)),
+                    .background(EasternTokens.accent.copy(alpha = gesture.overlayAlpha)),
             )
         }
     }
@@ -245,9 +246,9 @@ fun GroupHeader(text: String, modifier: Modifier = Modifier) {
         text = text,
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = ComponentTokens.spaceMd),
+            .padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 8.dp),
         style = TextStyle(
-            color = ComponentTokens.stoneBlue,
+            color = EasternTokens.stone,
             fontSize = 14.sp,
             fontFamily = FontFamily.SansSerif,
             letterSpacing = 1.5.sp,
@@ -270,7 +271,7 @@ fun SettingRowShell(
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .then(gesture.modifier)
-            .padding(horizontal = 20.dp, vertical = ComponentTokens.spaceLg)
+            .padding(horizontal = 20.dp, vertical = 12.dp)
             .alpha(if (enabled) 1f else ComponentTokens.disabledAlpha),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -280,7 +281,7 @@ fun SettingRowShell(
             Box(
                 Modifier
                     .fillMaxSize()
-                    .background(ComponentTokens.textAccent.copy(alpha = gesture.overlayAlpha)),
+                    .background(EasternTokens.accent.copy(alpha = gesture.overlayAlpha)),
             )
         }
     }
@@ -294,11 +295,11 @@ fun RowTitleBlock(
     danger: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.padding(end = ComponentTokens.spaceLg)) {
+    Column(modifier = modifier.padding(end = 12.dp)) {
         BasicText(
             text = title,
             style = TextStyle(
-                color = if (danger) ComponentTokens.textAccent else ComponentTokens.textPrimary,
+                color = if (danger) EasternTokens.accent else EasternTokens.ink,
                 fontSize = 16.sp,
                 fontFamily = FontFamily.Serif,
             ),
@@ -308,7 +309,7 @@ fun RowTitleBlock(
             BasicText(
                 text = summary,
                 style = TextStyle(
-                    color = ComponentTokens.textSecondary,
+                    color = EasternTokens.muted,
                     fontSize = 13.sp,
                     fontFamily = FontFamily.SansSerif,
                 ),
@@ -323,7 +324,7 @@ fun ColorSwatchBlock(color: Int) {
     Box(
         Modifier
             .size(24.dp)
-            .clip(RoundedCornerShape(ComponentTokens.pillRadius))
+            .clip(RoundedCornerShape(50))
             .background(Color(color)),
     )
 }
@@ -336,23 +337,23 @@ fun RowValueText(text: String?, arrow: Boolean = true) {
             BasicText(
                 text = text,
                 style = TextStyle(
-                    color = ComponentTokens.textTertiary,
+                    color = EasternTokens.mutedSoft,
                     fontSize = 13.sp,
                     fontFamily = FontFamily.SansSerif,
                 ),
             )
-            Spacer(Modifier.width(ComponentTokens.spaceMd))
+            Spacer(Modifier.width(8.dp))
         }
         if (arrow) {
             Canvas(Modifier.size(16.dp, 16.dp)) {
                 drawLine(
-                    color = ComponentTokens.textTertiary,
+                    color = EasternTokens.mutedSoft,
                     start = Offset(size.width * 0.35f, size.height * 0.3f),
                     end = Offset(size.width * 0.65f, size.height * 0.5f),
                     strokeWidth = 1.6.dp.toPx(),
                 )
                 drawLine(
-                    color = ComponentTokens.textTertiary,
+                    color = EasternTokens.mutedSoft,
                     start = Offset(size.width * 0.65f, size.height * 0.5f),
                     end = Offset(size.width * 0.35f, size.height * 0.7f),
                     strokeWidth = 1.6.dp.toPx(),
@@ -382,14 +383,14 @@ fun InkSwitch(
         )
     }
     val trackColor = when {
-        !enabled -> ComponentTokens.textTertiary.copy(alpha = 0.35f)
-        checked -> ComponentTokens.brandGold
-        else -> ComponentTokens.textTertiary.copy(alpha = 0.35f)
+        !enabled -> EasternTokens.mutedSoft.copy(alpha = 0.35f)
+        checked -> EasternTokens.gold
+        else -> EasternTokens.mutedSoft.copy(alpha = 0.35f)
     }
     Box(
         modifier = modifier
             .size(46.dp, 28.dp)
-            .clip(RoundedCornerShape(ComponentTokens.pillRadius))
+            .clip(RoundedCornerShape(50))
             .background(trackColor)
             .pointerInput(enabled) {
                 detectTapGestures { if (enabled) onCheckedChange(!checked) }
@@ -401,8 +402,8 @@ fun InkSwitch(
             modifier = Modifier
                 .padding(start = thumbX)
                 .size(20.dp)
-                .clip(RoundedCornerShape(ComponentTokens.pillRadius))
-                .background(if (checked) ComponentTokens.bgPage else ComponentTokens.bgSurface),
+                .clip(RoundedCornerShape(50))
+                .background(EasternTokens.paper),
         )
     }
 }
@@ -415,7 +416,7 @@ fun SettingDivider(modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
             .height(1.dp)
-            .background(ComponentTokens.colorDivider),
+            .background(EasternTokens.inkDivider),
     )
 }
 
@@ -464,4 +465,4 @@ fun BasicText(
 
 /** 纯色兜底盒占位（加载 / 空态外的装饰）。 */
 @Composable
-fun tokenColor(): Color = ComponentTokens.textPrimary
+fun tokenColor(): Color = EasternTokens.ink

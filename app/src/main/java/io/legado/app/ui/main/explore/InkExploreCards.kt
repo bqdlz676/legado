@@ -1,6 +1,5 @@
 package io.legado.app.ui.main.explore
 
-import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -16,13 +15,11 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import io.legado.app.ui.components.frostGlass
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TileMode
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -257,21 +254,11 @@ fun ClassicGridCard(
     }
 }
 
-/** API 31+ 层模糊磨砂（Compose [BlurEffect]）；旧版 / 低端机不挂模糊层，由 frostBrush 半透明渐变兜底。 */
-private fun Modifier.frostBlur(enabled: Boolean): Modifier = this.then(
-    if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        Modifier.graphicsLayer {
-            val radius = 18.dp.toPx()
-            renderEffect = BlurEffect(
-                radiusX = radius,
-                radiusY = radius,
-                edgeTreatment = TileMode.Clamp,
-            )
-        }
-    } else {
-        Modifier
-    },
-)
+/**
+ * 磨砂毛玻璃收口到公共件 [frostGlass]：API 31+ 层模糊（RenderEffect/BlurEffect，12dp 统一档），
+ * 叠绢帛半透底 + 暖金描边；旧版 / 低端机不挂模糊层，半透绢帛保底，不用半透明纯色冒充磨砂。
+ * 半径真值与 API 判断都在 `ui/components/FrostGlass.kt`，本文件不再自拍半径。
+ */
 
 /** 竖排：逐字换行；超 6 字取前五字加省略号 */
 private fun verticalize(title: String): String {
@@ -301,28 +288,10 @@ fun TopicBannerCard(
 ) {
     val interaction = rememberInkCardInteraction(disabled = !enabled)
     val reveal = rememberRevealState(index)
-    val frostBrush = if (lowSpec) {
-        Brush.linearGradient(
-            listOf(
-                InkExploreTokens.BgSurface.copy(alpha = 0.92f),
-                InkExploreTokens.BgPage.copy(alpha = 0.92f)
-            )
-        )
-    } else {
-        Brush.linearGradient(
-            listOf(
-                InkExploreTokens.BgSurface.copy(alpha = 0.72f),
-                InkExploreTokens.BgPage.copy(alpha = 0.62f),
-                InkExploreTokens.BrandGold.copy(alpha = 0.08f)
-            )
-        )
-    }
     Box(
         modifier = modifier
             .revealLayer(reveal)
-            .clip(CardRadius)
-            .frostBlur(enabled = !lowSpec)
-            .background(frostBrush)
+            .frostGlass(CardRadius, enabled = !lowSpec)
             .border(1.dp, cardBorder(interaction), CardRadius)
             .tiltLayer(interaction, baseTilt = 0f)
             .inkClickable(interaction, onClick)
