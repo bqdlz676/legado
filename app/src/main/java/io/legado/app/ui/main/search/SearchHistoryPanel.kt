@@ -69,7 +69,8 @@ fun SearchHistoryPanel(
     ) {
         if (history.isNotEmpty()) {
             HistorySection(
-                history = history,
+                // 读侧按上限截断：迁移遗留的超大历史表不一次铺开，只展示最近 N 条；清理交给下次写入 trimHistory。N-076
+                history = history.take(SearchHistoryLimit.MAX),
                 onPick = onPick,
                 onRemove = onRemove,
                 onClear = onClearHistory,
