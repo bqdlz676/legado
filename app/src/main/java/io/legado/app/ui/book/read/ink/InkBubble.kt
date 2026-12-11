@@ -47,6 +47,7 @@ import io.legado.app.help.bubble.contract.PERSON_LINK_PREFIX
 import io.legado.app.help.bubble.BubbleCandidate
 import io.legado.app.help.bubble.BubbleContent
 import io.legado.app.help.bubble.BubbleKind
+import io.legado.app.help.data.PackMissingHints
 import io.legado.app.help.person.PersonDirectory
 import io.legado.app.model.ReadBook
 import io.legado.app.ui.components.HalfSheetFallback
@@ -161,6 +162,17 @@ private fun BubbleCard(
     // 候选循环状态：气泡内容（候选列表）切换后回到首个候选；空列表不出切换行。
     val cycle = remember(content) { CandidateCycle(content.candidates) }
     var sheetOpen by remember(content) { mutableStateOf(false) }
+
+    // X67：查典半屏（释义卡）独立状态，与既有详情半屏互不抢占；查询走 InkLexiconBridge 唯一数据层。
+    var lexiconSheetOpen by remember(content) { mutableStateOf(false) }
+
+    // X67：引文出处判定；句段不足 / 台账未登记时落 Unattributed，页面不渲染硬标。
+    var quoteOutcome by remember(content.token) { mutableStateOf<QuoteOutcome?>(null) }
+    LaunchedEffect(content.token) {
+        quoteOutcome = withContext(Dispatchers.Default) {
+            runCatching { InkLexiconBridge.attribute(content.token) }.getOrNull()
+        }
+    }
 
     // Q-799 人物出场摘要：首帧先占位（不读表、不阻塞气泡入场），后台协程算完回主线程回填；
     // personId 取既有 OpenPerson 动作携带的主键，为空说明档案未命中，落兜底态不凭姓名猜身份。
@@ -309,6 +321,11 @@ private fun BubbleCard(
                     )
                 }
 
+                // X67：引文出处行；不可考态不出文字，无出处不硬标。
+                quoteOutcome?.let { outcome ->
+                    QuoteAttributionRow(outcome)
+                }
+
                 // Q-799 人物出场摘要行：独立 View，仅人物气泡渲染；点击复用既有 onAction 通道
                 // （与动作 chip 同一回调 → InkActionDispatcher.dispatch → PersonDetailActivity），不另造跳转。
                 if (content.kind == BubbleKind.PERSON) {
@@ -325,8 +342,10 @@ private fun BubbleCard(
                     if (content.allowNotebook) add("生字本" to "notebook")
                 }
                 val hasDetail = content.detail.isNotBlank()
+                // X67：字 / 词 / 典故 / 未识四类气泡出「查典」入口；人物 / 地名 / 纪年 / 干支 / 朔望不走字词典。
+                val showLexicon = content.kind in LEXICON_KINDS
 
-                if (content.actions.isNotEmpty() || fallbackChips.isNotEmpty() || hasDetail) {
+                if (content.actions.isNotEmpty() || fallbackChips.isNotEmpty() || hasDetail || showLexicon) {
                     Row(
                         modifier = Modifier.padding(top = 2.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -338,6 +357,9 @@ private fun BubbleCard(
                                 enabled = InkActionDispatcher.canDispatch(action),
                                 onClick = { onAction(action) },
                             )
+                        }
+                        if (showLexicon) {
+                            ActionChip(label = "查典", enabled = true) { lexiconSheetOpen = true }
                         }
                         fallbackChips.forEach { (label, kind) ->
                             ActionChip(label = label, enabled = true) { onFallback(kind) }
@@ -379,6 +401,27 @@ private fun BubbleCard(
             }
         },
         content = { BubbleRawDetail(content = content) },
+    )
+
+    // X67：查典释义半屏。数据与呈现全部走 [LexiconLookupPanel] / [InkLexiconBridge]，
+    // 与发现页「字典」条目页面同一套；未收录时「去数据馆补齐」发数据馆事件，不另造跳转。
+    InkHalfSheet(
+        visible = lexiconSheetOpen,
+        onDismiss = { lexiconSheetOpen = false },
+        dialog = true,
+        title = "查典 · ${content.token}",
+        source = content.source,
+        content = {
+            LexiconLookupPanel(
+                initialQuery = content.token,
+                onSupplement = {
+                    PackMissingHints.requestOpenDataStore(
+                        packId = null,
+                        reason = "「${content.token}」本地未收录，待数据馆补齐",
+                    )
+                },
+            )
+        },
     )
 }
 
@@ -532,9 +575,11 @@ private fun ArrowRow(above: Boolean, localArrowX: Int) {
     }
 }
 
+/** X67：可进字词典查询的气泡类型；其余类型（人名 / 地名 / 纪年 / 干支 / 朔望）走各自专用通道。 */
+private val LEXICON_KINDS = setOf(BubbleKind.CHAR, BubbleKind.WORD, BubbleKind.ALLUSION, BubbleKind.MISSING)
+
 /** 变体强调色：人名朱砂、典故 / 词古铜、地名暖金、其余墨色。容器结构统一，只换强调色。 */
-private fun variantAccent(kind: String): Color = when (kind) {
-    BubbleKind.PERSON -> InkTokens.TEXT_ACCENT
+private fun variantAccent(kind: String): Color = when (kind) {    BubbleKind.PERSON -> InkTokens.TEXT_ACCENT
     BubbleKind.ALLUSION, BubbleKind.WORD -> InkTokens.BRAND_COPPER
     BubbleKind.PLACE -> InkTokens.BRAND_GOLD
     else -> InkTokens.TEXT_PRIMARY

@@ -41,6 +41,8 @@ import io.legado.app.ui.components.ToolTextField
 import io.legado.app.ui.components.toolListArrangement
 import io.legado.app.ui.components.contract.ComponentVisualState
 import io.legado.app.ui.config.settings.rememberSheetExitController
+import io.legado.app.ui.book.read.ink.LexiconLookupPanel
+import io.legado.app.help.data.PackMissingHints
 import io.legado.app.ui.sheet.HalfSheetExitHost
 
 /**
@@ -229,6 +231,21 @@ private fun RuleList(
         verticalArrangement = toolListArrangement,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 12.dp),
     ) {
+        // X67：本地字词典查询面板。与阅读页长按取词查典共用同一桥接件 [LexiconLookupPanel] /
+        // InkLexiconBridge，数据与呈现只此一套；下方仍是旧词典规则管理列表，互不复制词表。
+        item {
+            LexiconLookupPanel(
+                initialQuery = "",
+                showSearch = true,
+                onSupplement = {
+                    PackMissingHints.requestOpenDataStore(
+                        packId = null,
+                        reason = "本地字词典未收录，待数据馆补齐",
+                    )
+                },
+                modifier = Modifier.padding(bottom = 12.dp),
+            )
+        }
         items(state.rules, key = { it.name }) { rule ->
             val selected = rule.name in state.selection
             ToolRow(
