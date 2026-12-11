@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -29,6 +30,7 @@ import io.legado.app.help.bubble.BubbleCandidate
 import io.legado.app.help.bubble.BubbleContent
 import io.legado.app.help.candlelight.CandlelightParams
 import io.legado.app.model.ReadBook
+import io.legado.app.ui.book.read.stats.ReadStatsRecorder
 
 /**
  * 阅读页 Compose 壳（U5-A）。
@@ -183,6 +185,24 @@ fun InkReaderShell(
         val remaining = chapter?.getUnRead(ReadBook.durPageIndex)?.length ?: 0
         InkPaceBridge.recordTurn(pageChars, InkPaceBridge.isNightNow())
         InkPaceBridge.refresh(remaining)
+    }
+
+    // 阅读留痕桥（事件流落库）：切章收口上一段并按当前书开新段；每次翻页 / 滚动记本页字数与
+    // 页数；壳离开组合时收口当前段。真值读 ReadBook，采集器不存进度镜像；空段不落盘凑数。
+    val statsChapterUrl = ReadBook.curTextChapter?.chapter?.url.orEmpty()
+    DisposableEffect(statsChapterUrl) {
+        val statsBook = ReadBook.book
+        ReadStatsRecorder.enterChapter(
+            bookUrl = statsBook?.bookUrl.orEmpty(),
+            bookName = statsBook?.name.orEmpty(),
+            author = statsBook?.author.orEmpty(),
+            chapterIndex = ReadBook.durChapterIndex,
+        )
+        onDispose { ReadStatsRecorder.flush("leave") }
+    }
+    LaunchedEffect(pageTick, scrollTick) {
+        val statsPageChars = shellHost.currentTextPage()?.text?.length ?: 0
+        ReadStatsRecorder.recordTurn(ReadBook.durChapterIndex, statsPageChars)
     }
 
     // 宿主气泡内容被外部关闭（返回键 / 翻页 / 进度跳转 / 章切换）时，同步清掉壳侧镜像状态，

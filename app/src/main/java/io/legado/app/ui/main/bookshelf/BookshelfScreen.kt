@@ -250,6 +250,8 @@ fun BookshelfScreen(
     // 快照测试无 Application 初始化，本屏直接读偏好会连带整类静态初始化失败）。
     parallaxEnabled: Boolean = true,
     onPersistParallax: (Boolean) -> Unit = {},
+    // 阅读留痕统计页入口：书架页眉图标拉起统计屏；纯跳转回调，屏内不碰统计数据。
+    onOpenStats: () -> Unit = {},
     // U4 网络真源：由宿主观察者下发（断 / 恢复即时生效）。空架在断网时走 Offline 变体文案，
     // 但状态仍报 EMPTY（见 ShelfStateDeriver 优先级），本参数只影响空态卡用哪个变体与文案。
     networkAvailable: Boolean = true,
@@ -607,6 +609,7 @@ private fun ShelfGrid(
                 parallaxOn = parallaxOn,
                 parallaxAvailable = parallaxState.available,
                 onToggleParallax = onToggleParallax,
+                onOpenStats = onOpenStats,
                 modifier = Modifier.padding(bottom = 4.dp),
             )
         }
@@ -679,6 +682,7 @@ private fun ShelfHeader(
     parallaxOn: Boolean,
     parallaxAvailable: Boolean,
     onToggleParallax: () -> Unit,
+    onOpenStats: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -728,6 +732,8 @@ private fun ShelfHeader(
             )
             // D25：搜索入口只开这一处（书架页下拉浮层），不再跳独立搜索页。
             SearchGlyphButton(onSearch)
+            // 阅读留痕：统计页入口（时长 / 字数 / 连续天数 / 单书榜 / 日历热力）。
+            StatsGlyphButton(onOpenStats)
             // Y-04 复习微标：开关关闭时组件自隐；无记录显示待复习 0，不崩。
             ReviewBadge()
             BasicText(
@@ -787,6 +793,44 @@ private fun SearchGlyphButton(onSearch: () -> Unit, modifier: Modifier = Modifie
                     handle.y + 5.dp.toPx(),
                 ),
                 strokeWidth = stroke,
+            )
+        }
+    }
+}
+
+/** 页眉留痕按钮：绢帛圆角环 + 宋体「痕」字，墨触无 ripple；48dp 触控热区。 */
+@Composable
+private fun StatsGlyphButton(onOpenStats: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .size(48.dp)
+            .pointerInput(Unit) {
+                detectTapGestures(onTap = { onOpenStats() })
+            }
+            .semantics {
+                contentDescription = "阅读留痕统计"
+                role = Role.Button
+                onClick(label = "打开统计页") {
+                    onOpenStats()
+                    true
+                }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(20.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .background(ShelfTokens.bgSurface),
+            contentAlignment = Alignment.Center,
+        ) {
+            BasicText(
+                text = "痕",
+                style = TextStyle(
+                    fontFamily = ShelfTokens.serifTitle,
+                    fontSize = 12.sp,
+                    color = ShelfTokens.brandCopper,
+                ),
             )
         }
     }
