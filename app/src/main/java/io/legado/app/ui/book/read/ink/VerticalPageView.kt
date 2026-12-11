@@ -102,6 +102,16 @@ class VerticalPageView @JvmOverloads constructor(
         }
 
     /**
+     * X63 应用 D20 底色预设：纸 / 墨一次写入；只换色板不重建引擎（排版几何与颜色无关）。
+     * 次阶色 / 颗粒强度随预设落在渲染通道；强调朱砂功能色不被预设覆盖。
+     */
+    fun applyD20Preset(preset: D20ThemePreset) {
+        paperArgb = preset.paper.toArgbInt()
+        inkArgb = preset.ink.toArgbInt()
+        invalidate()
+    }
+
+    /**
      * 本 View 自绘烛光是否开启。**缺省 false**：烛光已由 Compose 层 [CandlelightOverlay] 接管
      * （可调、可存、按主题门禁），此处若仍画一遍就是双份暖光 + 双份暗角。
      * 保留自绘实现是为了「Compose 叠层未挂载」的兜底路径。

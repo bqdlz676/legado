@@ -1,5 +1,9 @@
 package io.legado.app.ui.book.read.ink
 
+import io.legado.app.utils.getPrefString
+import io.legado.app.utils.putPrefString
+import splitties.init.appCtx
+
 /**
  * D20 阅读设置簇本地偏好键（ink 面自留桩口）。
  *
@@ -27,6 +31,11 @@ internal object D20PrefKeys {
      */
     const val CANDLELIGHT_AMBIENCE = "inkD20.candlelightAmbience"
 
+    // ── 阅读底色预设（X63）：四套成体系纸 / 墨 / 金 / 次阶；值为 [D20ThemePreset.id] ──
+
+    /** 阅读底色预设 id；缺失 / 空白 / 未登记值由 [D20ThemePresets.byId] 回落默认预设。 */
+    const val THEME_PRESET_ID = "inkD20.themePresetId"
+
     // ── 阅读计时快照（自然周锚点 / 本周分钟 / 本周天数 / 今日分钟 / 最近阅读日） ──
 
     const val TIMER_WEEK_START = "inkD20.readTimerWeekStart"
@@ -39,4 +48,30 @@ internal object D20PrefKeys {
 
     const val GOAL_DAILY_MINUTES = "inkD20.readGoalDailyMinutes"
     const val GOAL_WEEKLY_DAYS = "inkD20.readGoalWeeklyDays"
+}
+
+/**
+ * D20 底色预设持久化桩口（X63）：单键字符串读写，对照 [io.legado.app.audio.SfxModePrefStore]
+ * 范式（偏好键单源，底栏 / 面板 / 渲染只订阅同一位，不各自缓存第二份）。
+ *
+ * 边界：本适配器只做持久化读写，不持有 Compose 状态；键缺失 / 空白 / 损坏串不在此抛异常，
+ * 由注册表 [D20ThemePresets.byId] 兜底默认预设。
+ */
+internal object D20PresetPrefStore {
+
+    /** 持久化键位；与既有夜档 / 旧横排背景串各自独立，不共用一个偏好。 */
+    const val PREF_KEY: String = D20PrefKeys.THEME_PRESET_ID
+
+    /** 读预设 id；null / 空白回落默认预设 id。 */
+    fun readPresetId(): String =
+        appCtx.getPrefString(PREF_KEY, D20ThemePresets.DEFAULT.id)
+            .orEmpty()
+            .takeIf { it.isNotBlank() }
+            ?: D20ThemePresets.DEFAULT.id
+
+    /** 落盘预设 id；空串 / 空白不写，保留旧偏好值。 */
+    fun writePresetId(id: String) {
+        if (id.isBlank()) return
+        appCtx.putPrefString(PREF_KEY, id)
+    }
 }

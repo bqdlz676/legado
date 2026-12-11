@@ -35,7 +35,6 @@ import io.legado.app.utils.defaultSharedPreferences
 import io.legado.app.audio.sfx.SfxPlaybackEntry
 import io.legado.app.utils.toastOnUi
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.frostGlass
 
 /**
@@ -57,6 +56,8 @@ fun InkBottomBar(
 ) {
     val clamped = progress.coerceIn(0f, 1f)
     val context = LocalContext.current
+    // X63：底栏表面 / 文字 / 金线随当前预设色板，不再钉死冻结 token 浅色值。
+    val palette = LocalD20Palette.current
 
     // X56 底栏磨砂：真实层模糊（frostGlass 统一 12dp 档）+ 暖金 1dp 描边；圆角取组件库 sheet 档。
     val barShape = RoundedCornerShape(
@@ -85,7 +86,7 @@ fun InkBottomBar(
             modifier = modifier
                 .fillMaxWidth()
                 .height(4.dp)
-                .background(InkTokens.brandGold),
+                .background(palette.gold),
         )
         return
     }
@@ -95,7 +96,9 @@ fun InkBottomBar(
             .fillMaxWidth()
             .height(InkTokens.BOTTOM_BAR_HEIGHT)
             .frostGlass(shape = barShape)
-            .border(1.dp, EasternTokens.goldStroke, barShape),
+            // X63：磨砂保底 tint 用预设同色系表面色覆盖，深色预设下底栏不留浅色割裂块。
+            .background(palette.surface.copy(alpha = 0.72f), barShape)
+            .border(1.dp, palette.gold, barShape),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -132,7 +135,7 @@ fun InkBottomBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(1.dp)
-                .background(InkTokens.colorDivider)
+                .background(palette.divider)
                 .align(Alignment.TopCenter),
         )
     }
@@ -140,6 +143,7 @@ fun InkBottomBar(
 
 @Composable
 private fun BarAction(label: String, onClick: () -> Unit) {
+    val palette = LocalD20Palette.current
     InkIconButton(onClick = {
         SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_TAP_BUTTON)
         onClick()
@@ -150,7 +154,7 @@ private fun BarAction(label: String, onClick: () -> Unit) {
                 style = TextStyle(
                     fontFamily = InkFonts.composeFamily,
                     fontSize = 13.sp,
-                    color = InkTokens.textSecondary,
+                    color = palette.muted,
                 ),
             )
         }
@@ -163,6 +167,7 @@ private fun BarAction(label: String, onClick: () -> Unit) {
  */
 @Composable
 private fun SfxToggleButton(mode: SfxMode, onClick: () -> Unit) {
+    val palette = LocalD20Palette.current
     InkIconButton(onClick = onClick, modifier = Modifier.padding(horizontal = 10.dp)) {
         Box(modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)) {
             BasicText(
@@ -170,7 +175,7 @@ private fun SfxToggleButton(mode: SfxMode, onClick: () -> Unit) {
                 style = TextStyle(
                     fontFamily = InkFonts.composeFamily,
                     fontSize = 13.sp,
-                    color = InkTokens.textSecondary,
+                    color = palette.muted,
                 ),
             )
         }
@@ -185,6 +190,7 @@ private fun ProgressTrack(
 ) {
     var trackWidth by remember { mutableStateOf(1f) }
     val dotRadius = 5.dp
+    val palette = LocalD20Palette.current
 
     Box(
         modifier = modifier
@@ -207,16 +213,16 @@ private fun ProgressTrack(
                 trackWidth = size.width
                 val cy = size.height / 2f
                 val lineH = 2.dp.toPx()
-                // 蚕丝金线轨道
+                // 蚕丝金线轨道（金饰半透）
                 drawLine(
-                    color = InkTokens.brandGold,
+                    color = palette.gold.copy(alpha = 0.5f),
                     start = Offset(0f, cy),
                     end = Offset(size.width, cy),
                     strokeWidth = lineH,
                 )
-                // 已读段铜色加深
+                // 已读段金饰加深
                 drawLine(
-                    color = InkTokens.brandCopper,
+                    color = palette.gold,
                     start = Offset(0f, cy),
                     end = Offset(size.width * progress, cy),
                     strokeWidth = lineH,

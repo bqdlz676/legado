@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -23,7 +24,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.frostGlass
 import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.bubble.BubbleCandidate
@@ -115,6 +115,9 @@ fun InkReaderShell(
 ) {
     val density = LocalDensity.current
     val bottomBarPx = with(density) { InkTokens.BOTTOM_BAR_HEIGHT.toPx() }
+
+    // X63：当前底色预设色板（单例控制器现读）；经 local 向下游底栏 / 提示行 / 文字面广播。
+    val palette = rememberD20Palette()
 
     // 底栏占位（H22，W7-C 实证 + W7-D 纯函数）：底栏是本壳最后一个子节点、Z 序最高，
     // 展开态 60dp 不透明纸面（InkBottomBar 的 height(BOTTOM_BAR_HEIGHT) + bgSurface），
@@ -221,10 +224,16 @@ fun InkReaderShell(
         }
     }
 
+    // X63：预设切换即时下发给竖排自绘 View；只换色板不重建引擎（几何与颜色无关）。
+    LaunchedEffect(engineView, D20PresetController.current) {
+        (engineView as? VerticalPageView)?.applyD20Preset(D20PresetController.current)
+    }
+
+    CompositionLocalProvider(LocalD20Palette provides palette) {
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
-            .background(InkTokens.BG_PAGE),
+            .background(palette.paper),
     ) {
         val viewW = maxWidth.value
         val viewH = maxHeight.value
@@ -350,7 +359,9 @@ fun InkReaderShell(
                     .align(Alignment.TopCenter)
                     .height(headerBandHeightDp.dp)
                     .frostGlass(shape = headerBandShape)
-                    .border(1.dp, EasternTokens.goldStroke, headerBandShape),
+                    // X63：磨砂保底 tint 用预设同色系表面色覆盖，深色预设下顶栏不留浅色割裂块。
+                    .background(palette.surface.copy(alpha = 0.72f), headerBandShape)
+                    .border(1.dp, palette.gold, headerBandShape),
             )
         }
         InkChromeOverlay(
@@ -447,5 +458,6 @@ fun InkReaderShell(
                 onSeek = onSeek,
             )
         }
+    }
     }
 }

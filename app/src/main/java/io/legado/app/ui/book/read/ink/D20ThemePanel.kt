@@ -18,11 +18,14 @@ import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
 
 /**
- * D20 阅读主题面板（交付 2 壳层接线）。
+ * D20 阅读主题面板（交付 2 壳层接线；X63 追加底色预设段）。
  *
- * 四档色块只取基线 [ReaderTheme] 自带色板（或其 token 派生），面板不内联 hex；
- * 按钮统一走既有 [InkButton]，色点作前置槽。选档后交 [D20ThemeState.select] 落偏好。
- * 色板待 D23 颜色单源回填的档位（护眼 / 暗色）色点回落纸白 token，不臆造 hex。
+ * 上半段：五档基线 [ReaderTheme] 自带色板（或其 token 派生），面板不内联 hex；按钮走既有
+ * [InkButton]，色点作前置槽。选档后交 [D20ThemeState.select] 落偏好。
+ *
+ * 下半段（X63）：四套成体系底色预设 [D20ThemePresets]，每套纸 / 墨 / 金 / 次阶四值；
+ * 选自 [D20PresetController] 单例，即时切换并回写偏好键，重进 App 保持。色板块直接铺预设
+ * 纸色 + 墨色点心，让用户在块上看到纸墨关系；面板自身不缓存草稿选择。
  */
 @Composable
 fun D20ThemePanel(
@@ -50,6 +53,40 @@ fun D20ThemePanel(
                                 .clip(RoundedCornerShape(ComponentTokens.cardRadius))
                                 .background(themeDotColor(theme)),
                         )
+                    },
+                )
+            }
+        }
+
+        // X63 底色预设：四套成体系纸 / 墨 / 金 / 次阶；选中态由单例控制器现读。
+        D20SectionTitle("底色预设")
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(D20PanelSpacing.ROW_GAP_DP.dp),
+            verticalAlignment = Alignment.Top,
+        ) {
+            D20ThemePresets.ALL.forEach { preset ->
+                val selected = D20PresetController.current == preset
+                InkButton(
+                    text = preset.label,
+                    onClick = { D20PresetController.select(preset) },
+                    modifier = Modifier.weight(1f),
+                    variant = if (selected) InkButtonVariant.PRIMARY else InkButtonVariant.SECONDARY,
+                    leading = {
+                        Box(
+                            modifier = Modifier
+                                .size(18.dp)
+                                .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+                                .background(Color(preset.paper.toArgbInt())),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(8.dp)
+                                    .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+                                    .background(Color(preset.ink.toArgbInt())),
+                            )
+                        }
                     },
                 )
             }

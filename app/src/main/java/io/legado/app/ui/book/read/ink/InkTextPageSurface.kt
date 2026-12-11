@@ -46,6 +46,8 @@ fun InkTextPageSurface(
 ) {
     // 翻页 / 进章后按最新页序重取状态；页对象本身仍在 update 内出页缝现取，不在此缓存文本。
     val state = remember(host, pageTick) { host.textPageState() }
+    // X63：空态文案跟随当前预设次阶色，深色底上不残留浅褐字。
+    val palette = LocalD20Palette.current
 
     Box(modifier = modifier.fillMaxSize()) {
         AndroidView(
@@ -92,7 +94,7 @@ fun InkTextPageSurface(
                 style = TextStyle(
                     fontFamily = InkFonts.composeFamily,
                     fontSize = 14.sp,
-                    color = InkTokens.TEXT_SECONDARY,
+                    color = palette.muted,
                 ),
             )
         }

@@ -106,12 +106,16 @@ private fun TipRow(left: String, middle: String, right: String, modifier: Modifi
     }
 }
 
-/** 提示文字样式：茶褐次级色 + 正文宋体族，字号由调用方传入；不另立色值 / 字体。 */
-private fun tipStyle(fontSize: TextUnit): TextStyle = TextStyle(
-    fontFamily = InkFonts.composeFamily,
-    fontSize = fontSize,
-    color = InkTokens.textSecondary,
-)
+/** 提示文字样式：次阶色随当前预设色板 + 正文宋体族，字号由调用方传入；不另立色值 / 字体。 */
+@Composable
+private fun tipStyle(fontSize: TextUnit): TextStyle {
+    val palette = LocalD20Palette.current
+    return TextStyle(
+        fontFamily = InkFonts.composeFamily,
+        fontSize = fontSize,
+        color = palette.muted,
+    )
+}
 
 /**
  * 组装模板解析所需的信息值；时间随半分钟节拍刷新，电量每次重组现读。
