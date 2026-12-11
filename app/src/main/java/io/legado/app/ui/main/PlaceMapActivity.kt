@@ -3,15 +3,33 @@ package io.legado.app.ui.main
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
-import android.view.View
 import android.webkit.WebView
-import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import io.legado.app.R
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.help.place.PlaceDict
-import io.legado.app.help.sensor.GyroBridge
 import io.legado.app.help.place.PlaceGeo
+import io.legado.app.help.sensor.GyroBridge
+import io.legado.app.ui.components.ComponentTokens
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -21,30 +39,36 @@ import org.json.JSONObject
  * 数据接入层只走 D3 地名新栈 [PlaceDict] / [PlaceGeo]（CHGIS 两表 + 18 朝代图层 +
  * Tier 分层 + 同名消歧）；旧的 `help.PlaceGeo` / `help.PlaceTimeDict` 扁平 txt 栈不再读取。
  * D3 是纯 Kotlin / 纯 JVM 目录，无需 Context 预热，查无候选返回空列表，不塞假坐标。
+ *
+ * 皮层：旧 `activity_place_map.xml`（WebView + 空态 TextView + 推演 chip）已拆除，
+ * 改 Compose 装配；WebView 仍走原生互操作（AndroidView），传感器持牌 / JS 桥 / 销毁生命周期
+ * 与旧实现逐条对齐，业务路由口径未改。
  */
 class PlaceMapActivity : AppCompatActivity() {
 
     // 持有的 WebView 引用：onDestroy 注销传感器并销毁容器，避免 JS 上下文悬空回调
     private var web: WebView? = null
 
+    /** 空态文案：null = 空态隐藏（沙盘可见）；非空 = 地名未收录 / 无坐标，WebView 隐藏。 */
+    private var emptyMessage by mutableStateOf<String?>(null)
+
+    /** WebView 当前是否可见：onResume 传感器申领按此口径，与旧 `visibility == VISIBLE` 一致。 */
+    private var webVisible by mutableStateOf(false)
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_place_map)
 
         val name = intent.getStringExtra("name").orEmpty()
-        findViewById<TextView>(R.id.btn_battle).setOnClickListener {
-            startActivity(
-                Intent(this, BattleActivity::class.java).apply {
-                    putExtra("campaign", intent.getStringExtra("campaign") ?: "gaixia")
-                    ContextAnchor.getYear()?.let { putExtra("year", it) }
-                }
-            )
-        }
 
         val wlat = intent.getDoubleExtra("wlat", Double.NaN)
         val wlng = intent.getDoubleExtra("wlng", Double.NaN)
         val isWorld = !wlat.isNaN() && !wlng.isNaN()
+
+        // 先建沙盘 WebView 并配置，加载口径与旧分支一致；空态分支不加载、不显示。
+        val w = WebView(this)
+        configureWeb(w)
+        web = w
 
         if (isWorld) {
             val payload = JSONObject().apply {
@@ -58,11 +82,12 @@ class PlaceMapActivity : AppCompatActivity() {
                 put("note", "世界历史地名")
                 put("old", JSONArray())
             }
-            val w = findViewById<WebView>(R.id.web)
-            configureWeb(w)
             w.loadUrl("file:///android_asset/map/three.html?d=" +
                 java.net.URLEncoder.encode(payload.toString(), "UTF-8"))
-            return
+            webVisible = true
+            return setContentView(ComposeView(this).apply {
+                setContent { PlaceMapScreen(web = web, emptyMessage = null, onBattle = ::openBattle) }
+            })
         }
 
         // 锚点年优先取 Intent 透传值，其次共享时空锚点；D3 按此做同名异地的年代消歧
@@ -75,91 +100,100 @@ class PlaceMapActivity : AppCompatActivity() {
         val hit = PlaceDict.defaultOf(candidates) ?: candidates.firstOrNull()
         val geo = hit?.geo ?: hit?.placeId?.let { PlaceGeo.of(it) }
 
-        val tvEmpty = findViewById<TextView>(R.id.tv_empty)
-        val web = findViewById<WebView>(R.id.web)
-
-        val lat: Double
-        val lng: Double
         when {
             hit == null -> {
                 // 两表均未收录：走 Missing 兜底，不崩、不空白态之外的假点位
-                tvEmpty.visibility = View.VISIBLE
-                web.visibility = View.GONE
-                return
+                emptyMessage = "这个地名还没收录坐标。"
+                webVisible = false
             }
 
             geo == null || geo.lat == null || geo.lng == null -> {
                 // Tier3 文献推定只到县，D3 铁律不给点位坐标；沙盘/二维图都只能标点，
                 // 这里把色块说明如实展示出来，不把「大概在某县」伪装成百米精度的点。
-                tvEmpty.text = geo?.regionLabel?.takeIf { it.isNotBlank() }
+                emptyMessage = geo?.regionLabel?.takeIf { it.isNotBlank() }
                     ?: hit.note.takeIf { it.isNotBlank() }
                     ?: "此地文献推定到县，未收录可标点的坐标。"
-                tvEmpty.visibility = View.VISIBLE
-                web.visibility = View.GONE
-                return
+                webVisible = false
             }
 
-            // 上面两支已挡掉 geo 为空 / 坐标为空，落到这里经分支兜底后均为非空
             else -> {
-                lat = geo.lat
-                lng = geo.lng
+                // 周边参照点：从 D3 全量在册条目里取有坐标、距离最近的若干，排除自身；
+                // 旧栈的 PlaceGeo.nearby 已随扁平 txt 栈废弃，近邻改在冻结 API `all()` 之上计算。
+                val lat = geo.lat
+                val lng = geo.lng
+                val old = JSONArray()
+                val baseLat = lat
+                val baseLng = lng
+                PlaceDict.all().asSequence()
+                    .filter { it.placeId != hit.placeId }
+                    .mapNotNull { e ->
+                        val g = e.geo ?: return@mapNotNull null
+                        val la = g.lat ?: return@mapNotNull null
+                        val ln = g.lng ?: return@mapNotNull null
+                        Neighbor(e.name, la, ln, e.note, dist2(la, ln, baseLat, baseLng))
+                    }
+                    .sortedBy { it.dist2 }
+                    .take(8)
+                    .forEach { n ->
+                        old.put(JSONObject().apply {
+                            put("name", n.name)
+                            put("lat", n.lat)
+                            put("lng", n.lng)
+                            put("modern", n.modern)
+                        })
+                    }
+
+                // 今址 / 沿革说明：实体沿革注 → 色块推定说明 → 出处标注，逐级兜底；
+                // regionLabel 本身可空，必须走安全调用再交给 takeIf。
+                val modern = hit.note.takeIf { it.isNotBlank() }
+                    ?: geo.regionLabel?.takeIf { it.isNotBlank() }
+                    ?: hit.source.label
+
+                // 点面铁律：只有可落点位的 Tier1/Tier2 点实体给高倍缩放；面 / 色块压到低倍
+                val zoom = when {
+                    geo.canPlotPoint -> 8
+                    geo.isBlock -> 6
+                    else -> 8
+                }
+
+                val payload = JSONObject().apply {
+                    put("name", hit.name.ifBlank { name })
+                    put("lat", lat)
+                    put("lng", lng)
+                    put("modern", modern)
+                    put("zoom", zoom.toDouble())
+                    put("old", old)
+                    put("year", year ?: Int.MIN_VALUE)
+                    put("era", ContextAnchor.eraOf(year).orEmpty())
+                    put("kind", hit.kind.code.toString())
+                    put("tier", hit.tier.level)
+                }
+
+                val data = java.net.URLEncoder.encode(payload.toString(), "UTF-8")
+                w.loadUrl("file:///android_asset/map/three.html?d=$data")
+                webVisible = true
             }
         }
 
-        // 周边参照点：从 D3 全量在册条目里取有坐标、距离最近的若干，排除自身；
-        // 旧栈的 PlaceGeo.nearby 已随扁平 txt 栈废弃，近邻改在冻结 API `all()` 之上计算。
-        val old = JSONArray()
-        val baseLat = lat
-        val baseLng = lng
-        PlaceDict.all().asSequence()
-            .filter { it.placeId != hit.placeId }
-            .mapNotNull { e ->
-                val g = e.geo ?: return@mapNotNull null
-                val la = g.lat ?: return@mapNotNull null
-                val ln = g.lng ?: return@mapNotNull null
-                Neighbor(e.name, la, ln, e.note, dist2(la, ln, baseLat, baseLng))
+        setContentView(ComposeView(this).apply {
+            setContent {
+                PlaceMapScreen(
+                    web = web,
+                    emptyMessage = emptyMessage,
+                    onBattle = ::openBattle,
+                )
             }
-            .sortedBy { it.dist2 }
-            .take(8)
-            .forEach { n ->
-                old.put(JSONObject().apply {
-                    put("name", n.name)
-                    put("lat", n.lat)
-                    put("lng", n.lng)
-                    put("modern", n.modern)
-                })
+        })
+    }
+
+    /** 推演入口：旧 `btn_battle` 点击动线原样保留，战役缺省 `gaixia`，年代透传共享锚点。 */
+    private fun openBattle() {
+        startActivity(
+            Intent(this, BattleActivity::class.java).apply {
+                putExtra("campaign", intent.getStringExtra("campaign") ?: "gaixia")
+                ContextAnchor.getYear()?.let { putExtra("year", it) }
             }
-
-        // 今址 / 沿革说明：实体沿革注 → 色块推定说明 → 出处标注，逐级兜底；
-        // regionLabel 本身可空，必须走安全调用再交给 takeIf。
-        val modern = hit.note.takeIf { it.isNotBlank() }
-            ?: geo.regionLabel?.takeIf { it.isNotBlank() }
-            ?: hit.source.label
-
-        // 点面铁律：只有可落点位的 Tier1/Tier2 点实体给高倍缩放；面 / 色块压到低倍
-        val zoom = when {
-            geo.canPlotPoint -> 8
-            geo.isBlock -> 6
-            else -> 8
-        }
-
-        val payload = JSONObject().apply {
-            put("name", hit.name.ifBlank { name })
-            put("lat", lat)
-            put("lng", lng)
-            put("modern", modern)
-            put("zoom", zoom.toDouble())
-            put("old", old)
-            put("year", year ?: Int.MIN_VALUE)
-            put("era", ContextAnchor.eraOf(year).orEmpty())
-            put("kind", hit.kind.code.toString())
-            put("tier", hit.tier.level)
-        }
-
-        configureWeb(web)
-
-        val data = java.net.URLEncoder.encode(payload.toString(), "UTF-8")
-        web.loadUrl("file:///android_asset/map/three.html?d=$data")
+        )
     }
 
     /** 近邻排序用的中间结构；平方距离（经度按 0.85 压扁，近似同纬度投影，仅用于就近排序）。 */
@@ -196,8 +230,8 @@ class PlaceMapActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        // 切回前台重申领；空数据分支 WebView 已 GONE，不申领传感器，省功耗（N5 持牌口径）
-        if (web?.visibility == View.VISIBLE) {
+        // 切回前台重申领；空数据分支 WebView 已隐藏，不申领传感器，省功耗（N5 持牌口径）
+        if (webVisible) {
             GyroBridge.setDisplayRotation(windowManager.defaultDisplay.rotation)
             GyroBridge.acquire(HOST_MAP, this)
         } else {
@@ -246,5 +280,53 @@ class PlaceMapActivity : AppCompatActivity() {
     companion object {
         /** N5 持牌标识：与书架 / 沙盘宿主区分，release 只摘自己的牌，不连带他人。 */
         private const val HOST_MAP = "place-map"
+    }
+}
+
+/**
+ * 古今地图 Compose 屏：沙盘 WebView 占满底层，空态文案居中，「推演」chip 浮于右上。
+ * 旧 XML 三层叠放（WebView / 空态 TextView / 推演 chip）层级与位置逐一对齐。
+ */
+@Composable
+private fun PlaceMapScreen(
+    web: WebView?,
+    emptyMessage: String?,
+    onBattle: () -> Unit,
+) {
+    Box(Modifier.fillMaxSize().background(ComponentTokens.bgPage)) {
+        if (web != null && emptyMessage == null) {
+            AndroidView(
+                factory = { web },
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+
+        if (emptyMessage != null) {
+            BasicText(
+                text = emptyMessage,
+                style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 15.sp),
+                modifier = Modifier.align(Alignment.Center),
+            )
+        }
+
+        Row(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(top = 84.dp, end = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .background(ComponentTokens.bgPage, RoundedCornerShape(3.dp))
+                    .border(1.dp, ComponentTokens.colorDivider, RoundedCornerShape(3.dp))
+                    .clickable(onClick = onBattle)
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+            ) {
+                BasicText(
+                    text = "推演",
+                    style = TextStyle(color = ComponentTokens.textAccent, fontSize = 13.sp),
+                )
+            }
+        }
     }
 }

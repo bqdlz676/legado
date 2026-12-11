@@ -2,11 +2,37 @@ package io.legado.app.ui.main
 
 import android.content.Intent
 import android.os.Bundle
-import android.view.View
-import android.widget.ImageButton
-import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.lifecycleScope
 import io.legado.app.R
 import io.legado.app.help.ChineseDict
@@ -31,6 +57,10 @@ import org.json.JSONArray
  * 档案数据只走 D2 人物新栈 [PersonProfile]（别名归并 + 同名分组消歧 + 生卒 / 身份 / 出处）；
  * 旧 `help.relation.PersonProfile` 扁平表与 CBDB txt 资产栈不再读取。
  * D2 为纯 JVM 目录，无 Context 预热；查无此人返回 null，页面不凭姓名猜身份。
+ *
+ * 皮层：旧 `activity_person_detail.xml`（NestedScrollView + LinearLayout 动态插行）已拆除，
+ * 改 Compose 装配；档案数据口径、Intent 解析、跳转动线、异步书名回填与生命周期行为逐条对齐旧实现，
+ * 不砍功能、不凭姓名猜身份。
  */
 class PersonDetailActivity : AppCompatActivity() {
 
@@ -46,14 +76,36 @@ class PersonDetailActivity : AppCompatActivity() {
     /** X11：详情页图谱当前锚点名物；点邻居换锚后只重刷脉络盒，不重建整份档案。 */
     private var detailGraphAnchor: String? = null
 
+    /** X11：锚点两跳邻居视图（按首跳关系分桶）；随锚点重算；null = 无在册名物。 */
+    private var neighborView by mutableStateOf<ArtifactNeighborView?>(null)
+
+    /** X11：锚点可达逐级路径清单；随锚点重算；空清单落兜底句，不空白。 */
+    private var pathViews by mutableStateOf<List<ArtifactPathView>>(emptyList())
+
+    /** 文本所处年代锚点标签：路由透传优先，回落共享锚点总线；图谱盒「所处年代」行复用此口径。 */
+    private var anchorLabel: String? = null
+
+    /** Compose 展示态：档案模型快照；null = 尚未装配（名字为空已 finish，不占空态）。 */
+    private var model by mutableStateOf<PersonDetailModel?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_person_detail)
 
         HanConv.ensureLoaded(this)
         Chronology.ensureLoaded(this)
 
-        findViewById<ImageButton>(R.id.btn_back).setOnClickListener { finish() }
+        setContentView(ComposeView(this).apply {
+            setContent {
+                PersonDetailScreen(
+                    model = model,
+                    anchorLabel = anchorLabel,
+                    neighborView = neighborView,
+                    pathViews = pathViews,
+                    onBack = { finish() },
+                    onNeighborClick = ::switchArtifactAnchor,
+                )
+            }
+        })
 
         // N3：首建与栈顶复用共用同一渲染入口，两条路径不各写一份五块重建逻辑。
         renderFor(intent)
@@ -78,9 +130,14 @@ class PersonDetailActivity : AppCompatActivity() {
      * 与两处跳转监听的 D-1 口径一致，不被局部新 Intent 遮蔽为 null。
      */
     private fun renderFor(intent: Intent) {
-        // 清上一轮动态插入行（年代 / 档案说明 / 摘要 / 同名分组 / 最近出场 / 同现）：按统一 tag 精确移除，
-        // XML 固定控件（含 layout_appear 容器）一律不动；容器内旧行由 renderAppearances() 自行 removeAllViews。
-        clearDynamicViews()
+        // 清上一轮动态状态：图谱快照 / 锚点 / 邻居 / 路径与未完成回填协程全部随本轮重建重置，
+        // 防旧人物邻居 / 旧书名残留进新档案（Q-801 / Q-834）。
+        detailGraphSnapshot = null
+        detailGraphAnchor = null
+        neighborView = null
+        pathViews = emptyList()
+        recentLabelsJob?.cancel()
+        recentLabelsRound++
 
         val name = intent.getStringExtra("name").orEmpty()
         if (name.isEmpty()) {
@@ -93,12 +150,10 @@ class PersonDetailActivity : AppCompatActivity() {
         // 文本所处年代：气泡路由透传锚点年代（朝代 · 公元年 · 干支）；
         // 路由未带时回退共享锚点总线；仍无锚点则不占行，不猜年份。
         // 口径：显式读 this.intent（onNewIntent 已先 setIntent），不读形参局部 Intent（Q-762 D-1）。
-        val anchorLabel = this@PersonDetailActivity.intent.getStringExtra("anchorLabel")?.takeIf { it.isNotBlank() }
+        anchorLabel = this@PersonDetailActivity.intent.getStringExtra("anchorLabel")?.takeIf { it.isNotBlank() }
             ?: ContextAnchor.eraLabel()
         val prof = PersonProfile.profileOf(name, personId)
         val display = HanConv.toTrad(prof?.name ?: name)
-
-        findViewById<TextView>(R.id.tv_name).text = display
 
         // 注音：人名专用异读门面优先（档案读音 > 注册整词覆盖 > 内置异读表），
         // 未命中回落通用字库 ChineseDict 词级 / 字级读音；旧 relation 包扁平栈已断开。
@@ -111,10 +166,6 @@ class PersonDetailActivity : AppCompatActivity() {
         val span = PersonProfile.lifeSpan(name) ?: Pair(prof?.birthYear, prof?.deathYear)
         val lifeSpan = formatLifeSpan(span.first, span.second)
         val life = if (py.isNotBlank()) "$py\n$lifeSpan" else lifeSpan
-        findViewById<TextView>(R.id.tv_life).apply {
-            text = life
-            visibility = if (life.isBlank()) View.GONE else View.VISIBLE
-        }
 
         // 朝代 · 国别 · 身份 · 生年干支
         val meta = buildString {
@@ -131,10 +182,6 @@ class PersonDetailActivity : AppCompatActivity() {
                 if (isNotEmpty()) append("　·　")
                 append(Chronology.yearLabel(it))
             }
-        }
-        findViewById<TextView>(R.id.tv_meta).apply {
-            text = meta
-            visibility = if (meta.isBlank()) View.GONE else View.VISIBLE
         }
 
         // 称谓：字 / 号 / 封号 / 别称归并一列；繁简不同再补一行简体对照
@@ -154,79 +201,58 @@ class PersonDetailActivity : AppCompatActivity() {
                 append(simp)
             }
         }
-        findViewById<TextView>(R.id.tv_alias).apply {
-            text = aliasLine
-            visibility = if (aliasLine.isBlank()) View.GONE else View.VISIBLE
-        }
+
+        val header = DetailHeader(
+            name = display,
+            life = life,
+            lifeVisible = life.isNotBlank(),
+            meta = meta,
+            metaVisible = meta.isNotBlank(),
+            alias = aliasLine,
+            aliasVisible = aliasLine.isNotBlank(),
+        )
+
+        val blocks = mutableListOf<DetailBlock>()
 
         // 所处年代（文本锚点）排在档案说明最前；与档案自身生卒朝代区分。
-        anchorLabel?.let { insertAnchorEra(it) }
+        anchorLabel?.let { blocks.add(DetailBlock.EraRow("所处年代　$it")) }
 
         // 事迹 / 小传 / 谱系 / 出处：D2 冻结字段里有、旧页没位置展示，
         // 动态插到「出场段落」之前，不改动布局 XML；字段无载则整行省略。
-        prof?.let { insertProfileNotes(it, name) }
+        prof?.let { appendProfileNotes(blocks, it, name) }
 
         // 名物关联块：内置名物种子表按本名 / 字号 / 别名检索被引及的在册名物；零命中出兜底行。
-        insertArtifactLinks(prof)
+        appendArtifactLinks(blocks, prof)
 
         // 出场摘要行（Q-770）：档案信息区，排在档案说明之后、同名分组块之前；零记录也占一行兜底。
-        insertAppearanceSummary(name)
+        appendAppearanceSummary(blocks, name)
 
         // 出场节奏块（Q-807）：摘要行下方、最近出场块之上，按章节归一位置分桶画密度条；口径与摘要行同源，零记录整块省略。
-        insertAppearanceRhythm(name)
+        appendAppearanceRhythm(blocks, name)
 
         // 最近出场明细块（Q-787）：摘要行下方前 3 条只读明细；零记录整块省略，口径与摘要行同源。
-        insertRecentAppearances(name)
+        appendRecentAppearances(blocks, name)
 
         // 同章同现块（Q-791）：最近出场块下方列共现人物；零结果整块省略；纯读出场表，不改写。
-        insertCoAppearances(prof?.personId ?: personId ?: name)
+        appendCoAppearances(blocks, prof?.personId ?: personId ?: name)
 
         // 同名分组块：排在称谓 / 档案说明之后、出场段落之前；无分组退一行固定兜底。
-        insertDupGroup(name)
+        appendDupGroup(blocks, name)
 
-        renderAppearances(intent)
+        // 出场段落列表：appearances extra 取 renderFor 显式传下的形参 Intent，不再回读 this.intent，杜绝局部 Intent 与入口 Intent 双口径（Q-805 N-2）。
+        val appearances = renderAppearances(intent)
+
+        model = PersonDetailModel(header = header, blocks = blocks, appearances = appearances)
     }
 
     /**
-     * 移除上一轮重建残留的动态行：只按统一 tag [TAG_DYNAMIC] 精确移除根容器内本页动态插入的 View。
-     * 为什么不用基线子 View 计数：动态行插在 layout_appear 之前，计数倒删会把右移后的 appearBox 误删并残留孤儿行（Q-801 D-1）；
-     * XML 固定控件 tag 为 null，不在删除集合内，appearBox 与全部 XML 节点一律保留。
-     */
-    private fun clearDynamicViews() {
-        val appearBox = findViewById<LinearLayout>(R.id.layout_appear) ?: return
-        val root = appearBox.parent as? LinearLayout ?: return
-        // 倒序遍历：removeViewAt 不改变尚未遍历的低下标相对位置；只认 tag，固定控件 tag 为 null 不受影响。
-        for (i in root.childCount - 1 downTo 0) {
-            val child = root.getChildAt(i)
-            if (child.tag == TAG_DYNAMIC) root.removeViewAt(i)
-        }
-    }
-
-    /** 在出场段落列表之前插入「所处年代」行（当前文本锚定的朝代 / 公元年 / 干支）。 */
-    private fun insertAnchorEra(label: String) {
-        // 缺控件即放弃本节：findViewById 落空（XML 结构变动）时早退，不裸取 .parent 触发 NPE，与其余 helper 空判口径统一。
-        val appearBox = findViewById<LinearLayout>(R.id.layout_appear) ?: return
-        val root = appearBox.parent as? LinearLayout ?: return
-        val pos = root.indexOfChild(appearBox)
-        // 打统一动态 tag：重建清旧时按 tag 精确移除，不按计数倒删（Q-801）。
-        val row = infoLine("所处年代　$label")
-        row.tag = TAG_DYNAMIC
-        root.addView(row, pos)
-    }
-
-    /**
-     * 在出场段落列表之前插入档案说明行；无载字段不占行。
+     * 档案说明行：无载字段不占行。
      * 规格切片-11 §5.2 ④：本名 / 字 / 号 / 封号 / 生卒 / 谱系 顺序；身份行（本名 / 字号 / 封号 / 生卒 / 别名）
      * 排在既有事迹 / 小传 / 谱系 / 出处之前，标签均两字与既有档案行对齐。
      *
      * @param titleToken 页面标题展示的入口称呼（Intent 透传的 name）；本名与之相同则省略本名行，避免标题与档案区重复同一称呼。
      */
-    private fun insertProfileNotes(prof: PersonProfile, titleToken: String) {
-        // 缺控件即放弃本节：findViewById 落空（XML 结构变动）时早退，不裸取 .parent 触发 NPE，与其余 helper 空判口径统一。
-        val appearBox = findViewById<LinearLayout>(R.id.layout_appear) ?: return
-        val root = appearBox.parent as? LinearLayout ?: return
-        var pos = root.indexOfChild(appearBox)
-
+    private fun appendProfileNotes(blocks: MutableList<DetailBlock>, prof: PersonProfile, titleToken: String) {
         // 身份行先于事迹 / 小传 / 谱系 / 出处入列；空值一律不入列，不留空行或占位符。
         val identityRows = buildList {
             // 本名：标题行已展示入口称呼；若经别名 / 字 / 号点入、归并后本名与标题不同，才补本名行便于核对身份；相同则省略，避免重复同一行。
@@ -267,11 +293,7 @@ class PersonDetailActivity : AppCompatActivity() {
         )
         for ((label, value) in notes) {
             if (value.isBlank()) continue
-            // 打统一动态 tag：重建清旧时按 tag 精确移除，避免计数口径误删固定容器（Q-801）。
-            val row = infoLine("$label　$value")
-            row.tag = TAG_DYNAMIC
-            root.addView(row, pos)
-            pos++
+            blocks.add(DetailBlock.Info(DetailInfoLine(label = label, body = value, singleLine = false)))
         }
     }
 
@@ -281,13 +303,9 @@ class PersonDetailActivity : AppCompatActivity() {
      * 再交 [ArtifactRelationBridge] 折出名物类目、出处、种子牵连与名物-名物推断关系边。
      *
      * 兜底口径：称谓表为空、种子表检索异常、零命中、推断内核异常都出一行固定兜底文案，
-     * 不空白、不崩、不猜名物；动态行统一打 [TAG_DYNAMIC]，重建清旧时按 tag 精确移除。
+     * 不空白、不崩、不猜名物。
      */
-    private fun insertArtifactLinks(prof: PersonProfile?) {
-        val appearBox = findViewById<LinearLayout>(R.id.layout_appear) ?: return
-        val root = appearBox.parent as? LinearLayout ?: return
-        val pos = root.indexOfChild(appearBox)
-
+    private fun appendArtifactLinks(blocks: MutableList<DetailBlock>, prof: PersonProfile?) {
         val terms = buildList {
             prof?.name?.takeIf { it.isNotBlank() }?.let { add(it) }
             prof?.courtesyName?.let { add(it) }
@@ -309,14 +327,10 @@ class PersonDetailActivity : AppCompatActivity() {
         detailGraphSnapshot = null
         detailGraphAnchor = null
 
-        val title = sectionTitle("关联名物")
-        title.tag = TAG_DYNAMIC
-        root.addView(title, pos)
+        blocks.add(DetailBlock.Title("关联名物"))
 
         if (matched.isEmpty()) {
-            val row = infoLine("本人物暂无在册名物关联")
-            row.tag = TAG_DYNAMIC
-            root.addView(row, pos + 1)
+            blocks.add(DetailBlock.Info(DetailInfoLine(label = null, body = "本人物暂无在册名物关联")))
             return
         }
 
@@ -324,142 +338,85 @@ class PersonDetailActivity : AppCompatActivity() {
         val view = ArtifactRelationBridge.build(matched)
         // X11：推断边折成图谱快照（节点 + 登记边），供邻居分桶 / 逐级路径投影消费。
         detailGraphSnapshot = ArtifactGraphProjection.buildSnapshot(matched, view.links)
-        var insertPos = pos + 1
 
         val emptyReason = view.emptyReason
         if (emptyReason != null && view.items.isEmpty()) {
-            val row = infoLine(emptyReason)
-            row.tag = TAG_DYNAMIC
-            root.addView(row, insertPos)
+            blocks.add(DetailBlock.Info(DetailInfoLine(label = null, body = emptyReason)))
             return
         }
 
         view.items.forEach { item ->
             val category = item.taxonomyWire ?: "类目未载"
-            val line = infoLine("名物　${item.entry.name} · $category · ${item.entry.headline}", singleLine = true)
-            line.tag = TAG_DYNAMIC
-            root.addView(line, insertPos)
-            insertPos++
+            blocks.add(DetailBlock.Info(DetailInfoLine(
+                label = "名物",
+                body = "${item.entry.name} · $category · ${item.entry.headline}",
+                singleLine = true,
+            )))
 
             if (item.sourceLine.isNotBlank()) {
-                val source = infoLine("出处　${item.sourceLine}", singleLine = true)
-                source.tag = TAG_DYNAMIC
-                root.addView(source, insertPos)
-                insertPos++
+                blocks.add(DetailBlock.Info(DetailInfoLine(
+                    label = "出处",
+                    body = item.sourceLine,
+                    singleLine = true,
+                )))
             }
             // X11：篇卷（deity originCitation 实录）与三源标注（reviewTag）按内核真实字段落行；
             // 字段空白 / null 不占行，不补约数。
             if (item.originCitation.isNotBlank()) {
-                val citation = infoLine("篇卷　${item.originCitation}", singleLine = true)
-                citation.tag = TAG_DYNAMIC
-                root.addView(citation, insertPos)
-                insertPos++
+                blocks.add(DetailBlock.Info(DetailInfoLine(
+                    label = "篇卷",
+                    body = item.originCitation,
+                    singleLine = true,
+                )))
             }
             item.reviewTag?.takeIf { it.isNotBlank() }?.let { tag ->
-                val tagRow = infoLine("标注　$tag", singleLine = true)
-                tagRow.tag = TAG_DYNAMIC
-                root.addView(tagRow, insertPos)
-                insertPos++
+                blocks.add(DetailBlock.Info(DetailInfoLine(
+                    label = "标注",
+                    body = tag,
+                    singleLine = true,
+                )))
             }
             if (item.relatedNames.isNotEmpty()) {
-                val related = infoLine("牵连　${item.relatedNames.joinToString(" · ")}", singleLine = true)
-                related.tag = TAG_DYNAMIC
-                root.addView(related, insertPos)
-                insertPos++
+                blocks.add(DetailBlock.Info(DetailInfoLine(
+                    label = "牵连",
+                    body = item.relatedNames.joinToString(" · "),
+                    singleLine = true,
+                )))
             }
             item.cautionNote?.let { caution ->
-                val cautionRow = infoLine("存疑　$caution", singleLine = true)
-                cautionRow.tag = TAG_DYNAMIC
-                root.addView(cautionRow, insertPos)
-                insertPos++
+                blocks.add(DetailBlock.Info(DetailInfoLine(
+                    label = "存疑",
+                    body = caution,
+                    singleLine = true,
+                )))
             }
         }
 
         // 名物-名物推断关系边：四类（同指 / 上下位 / 共现 / 引证）按内核归桶结果成句；
         // 边数受桥内 MAX_LINKS 截断，长清单不进档案区。
         view.links.take(ARTIFACT_LINK_LIMIT).forEach { link ->
-            val relation = infoLine(
-                "关系　${link.leftName} ⇄ ${link.rightName} · ${link.kind.wire} · ${link.note}",
+            blocks.add(DetailBlock.Info(DetailInfoLine(
+                label = "关系",
+                body = "${link.leftName} ⇄ ${link.rightName} · ${link.kind.wire} · ${link.note}",
                 singleLine = true,
-            )
-            relation.tag = TAG_DYNAMIC
-            root.addView(relation, insertPos)
-            insertPos++
+            )))
         }
         view.ambiguousNotes.forEach { note ->
-            val cautionRow = infoLine("存疑　$note", singleLine = true)
-            cautionRow.tag = TAG_DYNAMIC
-            root.addView(cautionRow, insertPos)
-            insertPos++
+            blocks.add(DetailBlock.Info(DetailInfoLine(
+                label = "存疑",
+                body = note,
+                singleLine = true,
+            )))
         }
 
         // X11：名物脉络盒（锚点 / 两跳邻居分桶 / 逐级路径）；独立容器，点邻居换锚后只重刷本盒，
         // 不重建整份档案。无在册名物时投影件回空快照，本盒不占行。
-        val graphBox = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            tag = TAG_DYNAMIC
-        }
-        root.addView(graphBox, insertPos)
-        renderDetailArtifactGraph(graphBox)
-    }
-
-    /**
-     * X11：详情页名物脉络盒渲染。锚点默认首条在册名物；邻居两跳分桶、逐级最短路成句上屏。
-     * 点邻居名物换锚后只重刷本盒；邻居 / 路径异常由投影件收口为兜底行，不外抛炸档案区。
-     */
-    private fun renderDetailArtifactGraph(box: LinearLayout) {
-        box.removeAllViews()
-        val snapshot = detailGraphSnapshot
-        if (snapshot == null || snapshot.nodes.isEmpty()) return
-
-        val anchor = detailGraphAnchor?.takeIf { it in snapshot.nodes } ?: snapshot.nodes.first()
-        detailGraphAnchor = anchor
-        // 年代锚点口径同档案区：优先路由透传 anchorLabel，回落共享锚点总线；无锚点落「年代未载」，不猜年份。
-        val anchorLabel = this.intent.getStringExtra("anchorLabel")?.takeIf { it.isNotBlank() }
-            ?: ContextAnchor.eraLabel()
-        val neighbor = ArtifactGraphProjection.neighborsOf(snapshot, anchor)
-        val paths = ArtifactGraphProjection.pathsFrom(snapshot, anchor)
-
-        appendGraphRow(box, "所处年代", anchorLabel ?: "年代未载", click = null)
-        appendGraphRow(box, "锚点", anchor, click = null)
-
-        neighbor.fallbackReason?.let { reason ->
-            appendGraphRow(box, "脉络", reason, click = null)
-            return
-        }
-
-        neighbor.buckets.forEach { bucket ->
-            appendGraphRow(box, bucket.relationWire, "${bucket.neighbors.size} 条邻居", click = null)
-            bucket.neighbors.forEach { neighborNode ->
-                appendGraphRow(
-                    box,
-                    "· ${neighborNode.name}",
-                    "（${neighborNode.hops}跳）",
-                ) {
-                    detailGraphAnchor = neighborNode.name
-                    renderDetailArtifactGraph(box)
-                }
-            }
-        }
-
-        if (paths.isEmpty()) {
-            appendGraphRow(box, "路径", "暂无可达牵连路径", click = null)
-            return
-        }
-        paths.forEach { path ->
-            appendGraphRow(box, "链 ${path.length} 跳", path.sentence, click = null)
-            path.candidates.forEach { candidate ->
-                appendGraphRow(box, "另途", "${candidate.sentence}（${candidate.length}跳）", click = null)
-            }
-        }
-    }
-
-    /** X11：脉络盒单行（标签 + 正文）；click 非空时整行可点换锚点，样式对齐既有档案信息行。 */
-    private fun appendGraphRow(box: LinearLayout, label: String, body: String, click: (() -> Unit)?) {
-        val row = infoLine("$label　$body", singleLine = true)
-        row.tag = TAG_DYNAMIC
-        click?.let { row.setOnClickListener { it() } }
-        box.addView(row)
+        reloadArtifactGraph()
+        blocks.add(DetailBlock.GraphBox(
+            snapshot = detailGraphSnapshot,
+            anchor = detailGraphAnchor,
+            onNeighbor = ::switchArtifactAnchor,
+        ))
     }
 
     /**
@@ -467,11 +424,7 @@ class PersonDetailActivity : AppCompatActivity() {
      * 口径 A：在读书 URL 与登记侧同口径（均为 `book.bookUrl`），本书有记录时只算本书；
      * 口径 B：无在读书 / 本书零记录时退全库聚合，前缀改「全库」，不冒充本书。
      */
-    private fun insertAppearanceSummary(raw: String) {
-        val appearBox = findViewById<LinearLayout>(R.id.layout_appear) ?: return
-        val root = appearBox.parent as? LinearLayout ?: return
-        val pos = root.indexOfChild(appearBox)
-
+    private fun appendAppearanceSummary(blocks: MutableList<DetailBlock>, raw: String) {
         // 读侧整体包 runCatching：持久化表为阅读副产物，任何异常都退空列表，页面不凭姓名猜身份。
         val records = runCatching { PersonDirectory.appearancesOf(raw) }.getOrElse { emptyList() }
 
@@ -487,10 +440,11 @@ class PersonDetailActivity : AppCompatActivity() {
         // 零记录兜底：整行不隐藏、不空白、不可点击。当前书可定位才标「本书」；无在读书不挂「本书」字样，避免跨书错标（Q-784 O-2）。
         if (scoped.isEmpty()) {
             val emptyLabel = if (currentBookUrl != null) "本书暂无出场记录" else "暂无出场记录"
-            // 打统一动态 tag：零记录兜底行同样属重建清旧集合，不残留孤儿行（Q-801）。
-            val row = infoLine(emptyLabel)
-            row.tag = TAG_DYNAMIC
-            root.addView(row, pos)
+            blocks.add(DetailBlock.Summary(DetailSummaryLine(
+                text = emptyLabel,
+                action = null,
+                contentDesc = emptyLabel,
+            )))
             return
         }
 
@@ -507,10 +461,11 @@ class PersonDetailActivity : AppCompatActivity() {
             // 覆盖键 bookId+chapterId 每人每章一条；distinct bookId 即涉及书数，空 id 不计入书分组。
             val bookCount = scoped.map { it.bookId }.filter { it.isNotBlank() }.distinct().size
             val text = if (bookCount > 0) "全书出现 ${scoped.size} 章，分布于 $bookCount 本书" else "全书出现 ${scoped.size} 章"
-            val line = infoLine(text, singleLine = true)
-            line.tag = TAG_DYNAMIC
-            line.contentDescription = text
-            root.addView(line, pos)
+            blocks.add(DetailBlock.Summary(DetailSummaryLine(
+                text = text,
+                action = null,
+                contentDesc = text,
+            )))
             return
         }
 
@@ -519,14 +474,12 @@ class PersonDetailActivity : AppCompatActivity() {
         val chapterLabel = PersonDirectory.chapterTitleOf(latestRecord)
         val jumpable = latestRecord.bookId.isNotBlank()
         val arrow = if (jumpable) " ›" else ""
-        val line = infoLine("本书出现 ${scoped.size} 章 · 最近：$chapterLabel$arrow", singleLine = true)
-        line.tag = TAG_DYNAMIC
-        line.contentDescription = if (jumpable) "查看该书该章" else "无可跳转章节"
+        val text = "本书出现 ${scoped.size} 章 · 最近：$chapterLabel$arrow"
 
         // 跳转必须用该条记录自己的 bookId 作 bookUrl，逐字取行内字段，防止跨书时错用当前书 url（Q-824）；
         // bookId 空白不可回书，不挂监听；startActivity 异常包 runCatching 不崩。
-        if (jumpable) {
-            line.setOnClickListener {
+        val action: (() -> Unit)? = if (jumpable) {
+            {
                 runCatching {
                     val intent = Intent(this, InkReadActivity::class.java)
                         .putExtra("bookUrl", latestRecord.bookId)
@@ -535,8 +488,12 @@ class PersonDetailActivity : AppCompatActivity() {
                     startActivity(intent)
                 }
             }
-        }
-        root.addView(line, pos)
+        } else null
+        blocks.add(DetailBlock.Summary(DetailSummaryLine(
+            text = text,
+            action = action,
+            contentDesc = if (jumpable) "查看该书该章" else "无可跳转章节",
+        )))
     }
 
     /**
@@ -544,13 +501,9 @@ class PersonDetailActivity : AppCompatActivity() {
      * Q-810 口径修正（N-1）：B 口径（无在读书 / 本书零记录）下 order 来自不同书，章节序号跨书不可比，压到同一横轴会失真；
      * 因此节奏条只按当前书范围分桶；当前书无来源时不再画条，节奏条整块省略，只留一句口径 B 说明文字，不留空块。
      * 点击动线：点某一桶跳到该桶内代表性记录（eventTime 升序最早一条）所在章节；复用最近出场既有 startActivity + runCatching 通道，不新造 Intent 约定。
-     * 只做分桶展示与跳章，不改出场表口径，不新增数据源；旧块由 renderFor 入口 clearDynamicViews() 按统一 tag 清旧防叠加（Q-801）。
+     * 只做分桶展示与跳章，不改出场表口径，不新增数据源。
      */
-    private fun insertAppearanceRhythm(raw: String) {
-        val appearBox = findViewById<LinearLayout>(R.id.layout_appear) ?: return
-        val root = appearBox.parent as? LinearLayout ?: return
-        val pos = root.indexOfChild(appearBox)
-
+    private fun appendAppearanceRhythm(blocks: MutableList<DetailBlock>, raw: String) {
         // 读侧整体包 runCatching：与摘要行同一容错口径，持久化表异常退空列表，页面不崩、不凭姓名猜身份。
         val records = runCatching { PersonDirectory.appearancesOf(raw) }.getOrElse { emptyList() }
 
@@ -571,10 +524,7 @@ class PersonDetailActivity : AppCompatActivity() {
             } else {
                 "全书出现 ${records.size} 章，暂不展示章节分布"
             }
-            val line = infoLine(hint)
-            line.tag = TAG_DYNAMIC
-            line.contentDescription = hint
-            root.addView(line, pos)
+            blocks.add(DetailBlock.RhythmHint(hint))
             return
         }
 
@@ -592,7 +542,6 @@ class PersonDetailActivity : AppCompatActivity() {
         // 章节跨度（章数）：单章（min==max）时跨度钳到 1，全部落同一桶，不做除零除法。
         val chapterCount = (maxOrder - minOrder + 1).coerceAtLeast(1)
         // 桶数取实际章节跨度：跨度 <24 用实际段数，避免单章人物也被压成 24 格虚分；跨度大默认 24 桶。
-        // 用 coerceAtMost 替代裸 kotlin.math.min 调用：该函数未 import 会编译红（CI 46509527567 L318 Unresolved reference 'min'），不新增 import 赌解析。
         val bucketCount = DEFAULT_RHYTHM_BUCKETS.coerceAtMost(chapterCount)
         val buckets = IntArray(bucketCount)
         // 逐桶代表性记录：orderedByTime 已按时间升序，先到即最早，后到不覆盖；null 表示该桶无可回书记录。
@@ -612,50 +561,41 @@ class PersonDetailActivity : AppCompatActivity() {
             rep != null && rep.bookId.isNotBlank()
         }
 
-        // 小标题复用 sectionTitle 既有样式（15sp/bold/#3A3122/上留白 18dp），不新造标题常量；打统一动态 tag 供入口清旧识别。
-        val title = sectionTitle("出场节奏")
-        title.tag = TAG_DYNAMIC
-        root.addView(title, pos)
-
-        val bar = AppearanceRhythmBar(this)
-        bar.setData(buckets, scoped.size, clickableBuckets)
-        bar.tag = TAG_DYNAMIC
-        // 高度 36dp：密度条只占观感一条，不堆高档案区；dp 换算不硬编码 px。
-        val barHeight = (36 * resources.displayMetrics.density).toInt()
-        bar.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, barHeight)
+        blocks.add(DetailBlock.Title("出场节奏"))
 
         // 读屏语义：整体分布播报章数与最活跃区段百分比；最活跃桶取计数最大者（并列取最早桶，indexOf 命中首个）。
         val activeIdx = buckets.indexOf(buckets.maxOrNull() ?: 0).coerceIn(0, bucketCount - 1)
         val startPct = activeIdx * 100 / bucketCount
         val endPct = (activeIdx + 1) * 100 / bucketCount
-        bar.contentDescription = "出场分布：共 ${chapterCount} 章，最活跃在 ${startPct}%–${endPct}% 区段"
+        val desc = "出场分布：共 ${chapterCount} 章，最活跃在 ${startPct}%–${endPct}% 区段"
 
         // 桶点击：复用最近出场既有跳转通道（InkReadActivity extra bookUrl/index/chapterPos=0），不新造 Intent 约定；
         // 不可回书的桶已在 clickableBuckets 置 false，View 不派发；startActivity 异常包 runCatching 不崩。
-        bar.setOnBucketClickListener { bucketIndex ->
-            val rep = bucketRep.getOrNull(bucketIndex) ?: return@setOnBucketClickListener
-            if (rep.bookId.isBlank()) return@setOnBucketClickListener
-            runCatching {
-                val intent = Intent(this, InkReadActivity::class.java)
-                    .putExtra("bookUrl", rep.bookId)
-                    .putExtra("index", rep.order)
-                    .putExtra("chapterPos", 0)
-                startActivity(intent)
-            }
-        }
-        root.addView(bar, pos + 1)
+        blocks.add(DetailBlock.RhythmBar(
+            buckets = buckets,
+            total = scoped.size,
+            clickable = clickableBuckets,
+            desc = desc,
+            onBucket = { bucketIndex ->
+                val rep = bucketRep.getOrNull(bucketIndex) ?: return@RhythmBar
+                if (rep.bookId.isBlank()) return@RhythmBar
+                runCatching {
+                    val intent = Intent(this, InkReadActivity::class.java)
+                        .putExtra("bookUrl", rep.bookId)
+                        .putExtra("index", rep.order)
+                        .putExtra("chapterPos", 0)
+                    startActivity(intent)
+                }
+            },
+        ))
     }
 
     /**
      * 最近出场明细块（Q-787）：摘要行下方列前 [RECENT_LIMIT] 条出场记录，只读展示，不新增数据源。
-     * 口径与 [insertAppearanceSummary] 完全同源：有在读书且本书有记录 → 本书；否则全库聚合；
+     * 口径与 [appendAppearanceSummary] 完全同源：有在读书且本书有记录 → 本书；否则全库聚合；
      * 排序先按 order 降序、同 order 按 eventTime 降序（空值沉底），超出上限部分不在本块展开。
      */
-    private fun insertRecentAppearances(raw: String) {
-        val appearBox = findViewById<LinearLayout>(R.id.layout_appear) ?: return
-        val root = appearBox.parent as? LinearLayout ?: return
-        val pos = root.indexOfChild(appearBox)
-
+    private fun appendRecentAppearances(blocks: MutableList<DetailBlock>, raw: String) {
         // 读侧整体包 runCatching：与摘要行同一容错口径，持久化表异常退空列表，页面不崩、不凭姓名猜身份。
         val records = runCatching { PersonDirectory.appearancesOf(raw) }.getOrElse { emptyList() }
 
@@ -665,8 +605,6 @@ class PersonDetailActivity : AppCompatActivity() {
         val matched = currentBookUrl?.let { url -> records.filter { it.bookId == url } }.orEmpty()
         val useBookScope = currentBookUrl != null && matched.isNotEmpty()
         val scoped = if (useBookScope) matched else records
-
-        // 防叠加：旧块已由 renderFor 入口的 clearDynamicViews() 按统一 TAG_DYNAMIC 清掉，本方法不再重复清旧，避免两套清旧口径并存（Q-801）。
 
         // 零记录整块不渲染：摘要行已有「暂无出场记录」兜底，本块不重复占行；旧块已由入口清旧移除，不残留。
         if (scoped.isEmpty()) return
@@ -685,39 +623,22 @@ class PersonDetailActivity : AppCompatActivity() {
         ).take(RECENT_LIMIT)
         if (recent.isEmpty()) return
 
-        // 小标题复用 sectionTitle 既有样式（15sp/bold/#3A3122/上留白 18dp），不新造标题常量；打统一动态 tag 供入口清旧识别。
-        val title = sectionTitle("最近出场")
-        title.tag = TAG_DYNAMIC
-        root.addView(title, pos)
+        blocks.add(DetailBlock.Title("最近出场"))
 
-        var insertPos = pos + 1
-        // 本轮明细行留存：书名后台批量取回后按行回填；轮次不符 / 行已被清旧时丢弃结果（Q-834）。
-        val recentRows = mutableListOf<RecentBookRow>()
+        val recentRows = mutableListOf<DetailRecentLine>()
         for (record in recent) {
             // 章节标题走 chapterTitleOf 归一口径（空标题兜底「第N章」、负序钳 1）；读侧不另写兜底串，避免双源漂移。
             val chapterLabel = PersonDirectory.chapterTitleOf(record)
             // B 口径跨书：行首带书名《…》，否则同章号在不同书之间无法辨认；A 口径全为本书，不加书名前缀，沿用既有行式。
             // 查询未完成前先落既有兜底串（空 id「佚名书」/ 查无「书#尾6位」），真实书名后台取回后回填，不出《》空号或字面 null。
             val fallbackLabel = PersonDetailBookLabels.fallbackLabel(record.bookId)
-            val bookPrefix = if (useBookScope) "" else "《$fallbackLabel》"
             // 行摘要为空时只显示章节；非空以「·」分隔，与既有档案行分隔符口径一致。
             val summary = record.line.takeIf { it.isNotBlank() }
-            val text = when {
-                bookPrefix.isEmpty() && summary != null -> "$chapterLabel · $summary"
-                bookPrefix.isEmpty() -> chapterLabel
-                summary != null -> "$bookPrefix$chapterLabel · $summary"
-                else -> "$bookPrefix$chapterLabel"
-            }
-            // 明细行复用 infoLine 既有档案行常量，单行 END 省略不换行撑高；不新造字号 / 颜色 / 行距 / padding 数字。
-            val line = infoLine(text, singleLine = true)
-            line.tag = TAG_DYNAMIC
-
             // 跳转与摘要行同一通道；跨书必须用该行自己的 bookId 作 bookUrl，不许套用当前在读书 url（Q-824）；bookId 空白不挂监听。
             val jumpable = record.bookId.isNotBlank()
             // TalkBack 沿用摘要行两分支语义：可跳转明确说「查看该书该章」；不可跳转如实说「无可跳转章节」。
-            line.contentDescription = if (jumpable) "查看该书该章" else "无可跳转章节"
-            if (jumpable) {
-                line.setOnClickListener {
+            val action: (() -> Unit)? = if (jumpable) {
+                {
                     runCatching {
                         val intent = Intent(this, InkReadActivity::class.java)
                             .putExtra("bookUrl", record.bookId)
@@ -726,14 +647,22 @@ class PersonDetailActivity : AppCompatActivity() {
                         startActivity(intent)
                     }
                 }
-            }
-            root.addView(line, insertPos)
-            recentRows.add(RecentBookRow(line, record.bookId, chapterLabel, summary))
-            insertPos++
+            } else null
+            val line = DetailRecentLine(
+                bookId = record.bookId,
+                chapterLabel = chapterLabel,
+                summary = summary,
+                useBookScope = useBookScope,
+                fallbackLabel = fallbackLabel,
+                action = action,
+                contentDesc = if (jumpable) "查看该书该章" else "无可跳转章节",
+            )
+            blocks.add(DetailBlock.Recent(line))
+            recentRows.add(line)
         }
 
         // A 口径全为本书，无书名前缀，不触发书架查询；B 口径才批量离主线程取书名回贴（Q-834）。
-        if (!useBookScope) scheduleRecentBookLabels(root, recentRows)
+        if (!useBookScope) scheduleRecentBookLabels(recentRows)
     }
 
     /**
@@ -741,7 +670,7 @@ class PersonDetailActivity : AppCompatActivity() {
      * 回填前双闸校验——轮次闸防两轮渲染结果互覆，视图闸防写进已被清旧移除 / 切人后的旧行。
      * 作用域挂 [lifecycleScope]：Activity 销毁时协程随生命周期取消，回调不再触碰视图。
      */
-    private fun scheduleRecentBookLabels(root: LinearLayout, rows: List<RecentBookRow>) {
+    private fun scheduleRecentBookLabels(rows: List<DetailRecentLine>) {
         val bookIds = rows.map { it.bookId }.filter { it.isNotBlank() }.distinct()
         if (bookIds.isEmpty()) return
         recentLabelsJob?.cancel()
@@ -751,51 +680,33 @@ class PersonDetailActivity : AppCompatActivity() {
             // 轮次闸：本轮渲染已被 onNewIntent / 二次 renderFor 取代，旧结果丢弃，不回写新页面。
             if (round != recentLabelsRound) return@launch
             rows.forEach { row ->
-                // 视图闸：行已被 clearDynamicViews 移除（切人 / 重建）时不再触碰；tag 复核防误写固定控件。
-                if (row.line.parent !== root || row.line.tag != TAG_DYNAMIC) return@forEach
-                // 落空 / 空白名保留既有兜底串，不覆盖成空书名号或字面 null。
+                // 视图闸：行已被本轮模型替换（切人 / 重建）时不再触碰；落空 / 空白名保留既有兜底串，不覆盖成空书名号或字面 null。
                 val realName = labels[row.bookId]?.takeIf { it.isNotBlank() } ?: return@forEach
-                val prefix = "《$realName》"
-                val text = if (row.summary != null) "$prefix${row.chapterLabel} · ${row.summary}" else "$prefix${row.chapterLabel}"
-                row.line.text = text
+                row.label = realName
             }
         }
     }
 
     /**
      * 同章同现块（Q-791）：最近出场块下方列共现人物（章数降序 → personId 升序，默认前 8），只读展示，不新增数据源。
-     * 数据源 [PersonDirectory.coAppearedPersonIds]；零结果整块省略；旧块由 renderFor 入口 clearDynamicViews() 按统一 tag 清旧防叠加（Q-801）。
+     * 数据源 [PersonDirectory.coAppearedPersonIds]；零结果整块省略；旧块由 renderFor 入口清旧防叠加（Q-801）。
      */
-    private fun insertCoAppearances(target: String) {
-        val appearBox = findViewById<LinearLayout>(R.id.layout_appear) ?: return
-        val root = appearBox.parent as? LinearLayout ?: return
-        val pos = root.indexOfChild(appearBox)
-
+    private fun appendCoAppearances(blocks: MutableList<DetailBlock>, target: String) {
         // 读侧整体包 runCatching：与既有出场块同一容错口径，出场表异常退空列表，页面不崩、不凭姓名猜身份。
         val co = runCatching { PersonDirectory.coAppearedPersonIds(target) }.getOrElse { emptyList() }
 
-        // 防叠加：旧块已由 renderFor 入口的 clearDynamicViews() 按统一 TAG_DYNAMIC 清掉，本方法不再重复清旧（Q-801）。
-
-        // 零结果整块不渲染：小标题与明细行均在非空分支内 addView；旧块已由入口清旧移除，不残留。
+        // 零结果整块不渲染：小标题与明细行均在非空分支内入列；旧块已由入口清旧移除，不残留。
         if (co.isEmpty()) return
 
-        // 小标题复用 sectionTitle 既有样式（15sp/bold/#3A3122/上留白 18dp），不新造标题常量；打统一动态 tag 供入口清旧识别。
-        val title = sectionTitle("同章同现")
-        title.tag = TAG_DYNAMIC
-        root.addView(title, pos)
+        blocks.add(DetailBlock.Title("同章同现"))
 
-        var insertPos = pos + 1
         for ((pid, chapters) in co) {
             // 人名走档案目录按主键查；查不到不猜，兜底加「人物#」前缀 + personId 尾 6 位（短 id 取全串），
             // 前缀便于与真实姓名区分，避免裸尾串被误认作真名（Q-795 N2）。
             val resolved = PersonProfile.profileOf("", pid)?.name?.takeIf { it.isNotBlank() }
             val display = resolved ?: "人物#${pid.takeLast(6)}"
-            // 明细行复用 infoLine 既有档案行常量，单行 END 省略不换行撑高；不新造字号 / 颜色 / 行距 / padding 数字。
-            val line = infoLine("$display · 共现 $chapters 章", singleLine = true)
-            line.tag = TAG_DYNAMIC
-
             // 跳转同 Activity：personId 为主键目标；name 带当前解析名（兜底尾段），入口缺 name 会 finish，故必须带上。
-            line.setOnClickListener {
+            val action: () -> Unit = {
                 val nextIntent = Intent(this, PersonDetailActivity::class.java)
                     .putExtra("name", display)
                     .putExtra("personId", pid)
@@ -806,8 +717,7 @@ class PersonDetailActivity : AppCompatActivity() {
                 // startActivity 异常包 runCatching，跳转失败不崩当前页。
                 runCatching { startActivity(nextIntent) }
             }
-            root.addView(line, insertPos)
-            insertPos++
+            blocks.add(DetailBlock.CoRow(display = display, chapters = chapters, action = action))
         }
     }
 
@@ -816,33 +726,13 @@ class PersonDetailActivity : AppCompatActivity() {
      * 提示语与候选标签均取 D2 同名分组持久化表 API 返回值，UI 不另写一套人数 / 生卒文案；
      * 空名、API 抛异常、分组为空均退一行固定兜底，不空白、不崩、不伪造人数。
      */
-    private fun insertDupGroup(raw: String) {
-        val appearBox = findViewById<LinearLayout>(R.id.layout_appear) ?: return
-        val root = appearBox.parent as? LinearLayout ?: return
-        val pos = root.indexOfChild(appearBox)
-
+    private fun appendDupGroup(blocks: MutableList<DetailBlock>, raw: String) {
         val rows = runCatching { PersonDirectory.duplicatesOf(raw) }.getOrElse { emptyList() }
 
-        // D-2：分组块独立成区，插到「出场段落」标题之前。历史 helper（所处年代 / 档案说明）
-        // 已先插在标题与 appearBox 之间，故从 pos-1 向前回溯定位标题 TextView；
-        // 找不到标题则退回 appearBox 紧前的原插入点，不崩、不空白。
-        val titleIdx = (pos - 1 downTo 0).firstOrNull { i ->
-            root.getChildAt(i) is TextView &&
-                (root.getChildAt(i) as TextView).text?.toString() == "出场段落"
-        } ?: pos
-
-        var insertPos = titleIdx
-        // 块首独立小标题，样式对齐「出场段落」标题：15sp、bold、#3A3122，上留白 18dp；打统一动态 tag 供入口清旧识别（Q-801）。
-        val groupTitle = sectionTitle("同名的其他人物")
-        groupTitle.tag = TAG_DYNAMIC
-        root.addView(groupTitle, insertPos)
-        insertPos++
+        blocks.add(DetailBlock.Title("同名的其他人物"))
 
         if (rows.isEmpty()) {
-            // 兜底行同样属动态集合：重建清旧按 tag 移除，不残留孤儿行（Q-801）。
-            val emptyLine = infoLine("本书未见同名分组")
-            emptyLine.tag = TAG_DYNAMIC
-            root.addView(emptyLine, insertPos)
+            blocks.add(DetailBlock.Info(DetailInfoLine(label = null, body = "本书未见同名分组")))
             return
         }
 
@@ -850,15 +740,10 @@ class PersonDetailActivity : AppCompatActivity() {
         val hint = runCatching { PersonDirectory.dupTag(raw) }.getOrNull()
             ?.takeIf { it.isNotBlank() }
         if (hint != null) {
-            val hintLine = infoLine(hint)
-            hintLine.tag = TAG_DYNAMIC
-            root.addView(hintLine, insertPos)
-            insertPos++
+            blocks.add(DetailBlock.Info(DetailInfoLine(label = null, body = hint)))
         }
         for (row in rows) {
-            val line = infoLine("${row.name} · ${row.tag()}")
-            line.tag = TAG_DYNAMIC
-            line.setOnClickListener {
+            val action: () -> Unit = {
                 // 只透传姓名，不传 personId：由 profileOf 按称呼 + 锚点年代自行消歧；
                 // 锚点年代属上下文，随原入口下传；出场段落属上一人物，不沿袭。
                 val nextIntent = Intent(this, PersonDetailActivity::class.java)
@@ -869,55 +754,50 @@ class PersonDetailActivity : AppCompatActivity() {
                     ?.let { nextIntent.putExtra("anchorLabel", it) }
                 startActivity(nextIntent)
             }
-            root.addView(line, insertPos)
-            insertPos++
+            blocks.add(DetailBlock.DupRow(text = "${row.name} · ${row.tag()}", action = action))
         }
     }
 
     /** 出场段落列表：appearances extra 取 renderFor 显式传下的形参 Intent，不再回读 this.intent，杜绝局部 Intent 与入口 Intent 双口径（Q-805 N-2）。 */
-    private fun renderAppearances(intent: Intent) {
+    private fun renderAppearances(intent: Intent): List<String> {
         val raw = intent.getStringExtra("appearances").orEmpty()
-        // appearBox 空判：防未来清旧逻辑误删固定容器导致 findViewById 落空；取不到直接 return，不裸调 removeAllViews 触发 NPE（Q-801）。
-        val box = findViewById<LinearLayout>(R.id.layout_appear) ?: return
-        box.removeAllViews()
-
         val list = runCatching { JSONArray(raw) }.getOrNull()
         if (list == null || list.length() == 0) {
-            box.addView(itemText("本书未记到可直接定位的段落。"))
-            return
+            return listOf("本书未记到可直接定位的段落。")
         }
+        val out = mutableListOf<String>()
         for (i in 0 until list.length()) {
             val o = list.optJSONObject(i) ?: continue
             val ch = o.optString("chapter")
             val t = o.optString("text")
-            box.addView(itemText(if (ch.isNotBlank()) "〔$ch〕$t" else t))
+            out.add(if (ch.isNotBlank()) "〔$ch〕$t" else t)
         }
+        return out
     }
 
-    // singleLine=true 时单行 END 省略（摘要行文案可能超长）；其余档案行默认 false，字号/颜色/行距/ padding 与既有行逐字一致，不新造样式常量。
-    private fun infoLine(s: String, singleLine: Boolean = false): TextView = TextView(this).apply {
-        text = s
-        setTextColor(0xFF473E2E.toInt())
-        textSize = 14.5f
-        setLineSpacing(6f, 1.1f)
-        setPadding(0, 10, 0, 10)
-        if (singleLine) {
-            maxLines = 1
-            ellipsize = android.text.TextUtils.TruncateAt.END
+    /**
+     * X11：按当前锚点重算两跳邻居分桶与逐级路径；快照为空 / 锚点缺失时清空视图并落兜底条。
+     * 锚点不在节点表内（换书 / 快照刷新）回退首条在册名物，不保留悬空锚点。
+     */
+    private fun reloadArtifactGraph() {
+        val snapshot = detailGraphSnapshot
+        if (snapshot == null || snapshot.nodes.isEmpty()) {
+            neighborView = null
+            pathViews = emptyList()
+            detailGraphAnchor = null
+            return
         }
+        val anchor = detailGraphAnchor?.takeIf { it in snapshot.nodes } ?: snapshot.nodes.first()
+        detailGraphAnchor = anchor
+        neighborView = ArtifactGraphProjection.neighborsOf(snapshot, anchor)
+        pathViews = ArtifactGraphProjection.pathsFrom(snapshot, anchor)
     }
 
-    /** 区块小标题：对齐 XML「出场段落」标题（15sp、bold、#3A3122、上留白 18dp，下留白 0）。 */
-    private fun sectionTitle(s: String): TextView = TextView(this).apply {
-        text = s
-        setTextColor(0xFF3A3122.toInt())
-        textSize = 15f
-        setTypeface(typeface, android.graphics.Typeface.BOLD)
-        val topPad = (18 * resources.displayMetrics.density).toInt()
-        setPadding(0, topPad, 0, 0)
+    /** X11：点邻居名物换锚点：旧脉络收回，以被点节点为新锚点重算邻居 / 路径（可连续走链）。 */
+    private fun switchArtifactAnchor(name: String) {
+        detailGraphAnchor = name
+        reloadArtifactGraph()
     }
-
-    private fun itemText(s: String): TextView = infoLine(s)
 
     /** 生卒年格式化：公元前用「前 N」，生卒双全都算岁数；无载标「?」。 */
     private fun formatLifeSpan(birth: Int?, death: Int?): String {
@@ -926,14 +806,6 @@ class PersonDetailActivity : AppCompatActivity() {
         val d = fmtYear(death)
         return if (birth != null && death != null) "$b — $d（${death - birth}岁）" else "$b — $d"
     }
-
-    /** 本轮最近出场明细行留存（Q-834）：后台书名取回后按行定位回填，不重查视图树；行引用随本轮动态行一并被清旧移除。 */
-    private data class RecentBookRow(
-        val line: TextView,
-        val bookId: String,
-        val chapterLabel: String,
-        val summary: String?
-    )
 
     private fun fmtYear(y: Int?): String =
         y?.let { if (it <= 0) "前${1 - it}" else "$it" } ?: "?"
@@ -947,11 +819,324 @@ class PersonDetailActivity : AppCompatActivity() {
 
         /** 出场节奏默认桶数：章节跨度大于 24 时压成 24 格；跨度更小用实际章数，避免虚分。 */
         private const val DEFAULT_RHYTHM_BUCKETS = 24
+    }
+}
 
-        /**
-         * 根容器动态行统一标识：年代行 / 档案说明行 / 摘要行 / 最近出场块 / 同章同现块 / 同名分组块的小标题与行都打此 tag；
-         * rebuild 时 clearDynamicViews() 只按 tag 精确移除，XML 固定控件（含 layout_appear）永不入删除集合（Q-801）。
-         */
-        private const val TAG_DYNAMIC = "person_detail_dynamic"
+// ─────────────────────────── 档案模型（纯数据，不持有 View / Compose 引用） ───────────────────────────
+
+/** 档案头部固定四块：本名 / 生卒注音 / 朝代身份 / 称谓别名；可见性口径与旧 XML 控件 GONE/VISIBLE 对齐。 */
+data class DetailHeader(
+    val name: String,
+    val life: String,
+    val lifeVisible: Boolean,
+    val meta: String,
+    val metaVisible: Boolean,
+    val alias: String,
+    val aliasVisible: Boolean,
+)
+
+/** 档案信息行：标签 + 正文；singleLine 单行省略；标签为空时正文整行展示。 */
+data class DetailInfoLine(
+    val label: String?,
+    val body: String,
+    val singleLine: Boolean = false,
+)
+
+/** 出场摘要行：可点击跳章；contentDesc 为 TalkBack 播报口径。 */
+data class DetailSummaryLine(
+    val text: String,
+    val action: (() -> Unit)?,
+    val contentDesc: String?,
+)
+
+/** 最近出场明细行：书名后台回填后写 [label]，未回填回落 [fallbackLabel]。 */
+class DetailRecentLine(
+    val bookId: String,
+    val chapterLabel: String,
+    val summary: String?,
+    val useBookScope: Boolean,
+    val fallbackLabel: String,
+    val action: (() -> Unit)?,
+    val contentDesc: String?,
+) {
+    var label by mutableStateOf<String?>(null)
+}
+
+sealed interface DetailBlock {
+    /** 所处年代锚点行。 */
+    data class EraRow(val text: String) : DetailBlock
+    /** 区块小标题（关联名物 / 出场节奏 / 最近出场 / 同章同现 / 同名的其他人物）。 */
+    data class Title(val text: String) : DetailBlock
+    /** 普通档案信息行。 */
+    data class Info(val line: DetailInfoLine) : DetailBlock
+    /** 出场摘要行。 */
+    data class Summary(val line: DetailSummaryLine) : DetailBlock
+    /** 最近出场明细行。 */
+    data class Recent(val line: DetailRecentLine) : DetailBlock
+    /** 节奏块 B 口径说明行（不出密度条）。 */
+    data class RhythmHint(val text: String) : DetailBlock
+    /** 出场节奏密度条：复用既有 [AppearanceRhythmBar]，分桶数据 / 可点标记 / 点击回调由装配层算好。 */
+    data class RhythmBar(
+        val buckets: IntArray,
+        val total: Int,
+        val clickable: BooleanArray,
+        val desc: String,
+        val onBucket: (Int) -> Unit,
+    ) : DetailBlock
+    /** 同章同现行。 */
+    data class CoRow(val display: String, val chapters: Int, val action: () -> Unit) : DetailBlock
+    /** 同名分组候选行。 */
+    data class DupRow(val text: String, val action: () -> Unit) : DetailBlock
+    /** 名物脉络盒：快照 + 锚点；邻居 / 路径由宿主状态按锚点重算。 */
+    data class GraphBox(
+        val snapshot: ArtifactGraphSnapshot,
+        val anchor: String?,
+        val onNeighbor: (String) -> Unit,
+    ) : DetailBlock
+}
+
+data class PersonDetailModel(
+    val header: DetailHeader,
+    val blocks: List<DetailBlock>,
+    val appearances: List<String>,
+)
+
+// ─────────────────────────── Compose 屏（与旧 XML 层级 / 样式逐一对齐） ───────────────────────────
+
+@Composable
+private fun PersonDetailScreen(
+    model: PersonDetailModel?,
+    anchorLabel: String?,
+    neighborView: ArtifactNeighborView?,
+    pathViews: List<ArtifactPathView>,
+    onBack: () -> Unit,
+    onNeighborClick: (String) -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(Color(0xFFFBF6EA))
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 22.dp)
+            .padding(top = 14.dp, bottom = 40.dp),
+    ) {
+        // 顶栏：返回 + 右上「人物详情」caption
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Image(
+                painter = painterResource(R.drawable.ic_arrow_back),
+                contentDescription = "返回",
+                modifier = Modifier
+                    .size(40.dp)
+                    .clickable(onClick = onBack),
+            )
+            BasicText(
+                text = "人物详情",
+                style = TextStyle(color = Color(0xFF8A7B63), fontSize = 13.sp),
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 0.dp),
+            )
+        }
+
+        val m = model ?: return
+        val header = m.header
+
+        BasicText(
+            text = header.name,
+            style = TextStyle(
+                color = Color(0xFF2B2418),
+                fontSize = 34.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.06.sp,
+            ),
+            modifier = Modifier.padding(top = 10.dp),
+        )
+        if (header.lifeVisible) {
+            BasicText(
+                text = header.life,
+                style = TextStyle(color = Color(0xFF5C5344), fontSize = 16.sp),
+                modifier = Modifier.padding(top = 8.dp),
+            )
+        }
+        if (header.metaVisible) {
+            BasicText(
+                text = header.meta,
+                style = TextStyle(color = Color(0xFF8A7B63), fontSize = 13.5.sp),
+                modifier = Modifier.padding(top = 6.dp),
+            )
+        }
+        if (header.aliasVisible) {
+            BasicText(
+                text = header.alias,
+                style = TextStyle(color = Color(0xFF7A6C55), fontSize = 13.sp),
+                modifier = Modifier.padding(top = 6.dp),
+            )
+        }
+
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(Color(0xFFE2D8C3))
+                .padding(top = 16.dp),
+        )
+
+        m.blocks.forEach { block ->
+            when (block) {
+                is DetailBlock.EraRow -> InfoRow(block.text)
+                is DetailBlock.Title -> SectionTitle(block.text)
+                is DetailBlock.Info -> InfoRow(
+                    text = block.line.label?.let { "$it　${block.line.body}" } ?: block.line.body,
+                    singleLine = block.line.singleLine,
+                )
+                is DetailBlock.Summary -> ClickableRow(
+                    text = block.line.text,
+                    contentDesc = block.line.contentDesc,
+                    action = block.line.action,
+                )
+                is DetailBlock.Recent -> RecentRow(block.line)
+                is DetailBlock.RhythmHint -> InfoRow(block.text)
+                is DetailBlock.RhythmBar -> RhythmBarRow(block)
+                is DetailBlock.CoRow -> ClickableRow(
+                    text = "${block.display} · 共现 ${block.chapters} 章",
+                    action = block.action,
+                )
+                is DetailBlock.DupRow -> ClickableRow(text = block.text, action = block.action)
+                is DetailBlock.GraphBox -> ArtifactGraphPanel(
+                    anchorLabel = anchorLabel,
+                    neighborView = neighborView,
+                    pathViews = pathViews,
+                    onNeighborClick = onNeighborClick,
+                )
+            }
+        }
+
+        SectionTitle("出场段落")
+        m.appearances.forEach { appearance ->
+            InfoRow(appearance)
+        }
+    }
+}
+
+/** 区块小标题：对齐旧 XML「出场段落」标题（15sp、bold、#3A3122、上留白 18dp）。 */
+@Composable
+private fun SectionTitle(text: String) {
+    BasicText(
+        text = text,
+        style = TextStyle(
+            color = Color(0xFF3A3122),
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold,
+        ),
+        modifier = Modifier.padding(top = 18.dp),
+    )
+}
+
+/** 档案信息行：14.5sp #473E2E，单行省略；纵向内边距 10dp。 */
+@Composable
+private fun InfoRow(text: String, singleLine: Boolean = false) {
+    BasicText(
+        text = text,
+        style = TextStyle(
+            color = Color(0xFF473E2E),
+            fontSize = 14.5.sp,
+            lineHeight = 16.sp,
+        ),
+        maxLines = if (singleLine) 1 else Int.MAX_VALUE,
+        modifier = Modifier.padding(vertical = 10.dp),
+    )
+}
+
+/** 可点击档案行：整行可点跳转；contentDesc 挂 TalkBack 语义。 */
+@Composable
+private fun ClickableRow(
+    text: String,
+    contentDesc: String? = null,
+    action: (() -> Unit)?,
+) {
+    val mod = Modifier
+        .semantics { contentDesc?.let { contentDescription = it } }
+        .then(if (action != null) Modifier.clickable(onClick = action) else Modifier)
+    BasicText(
+        text = text,
+        style = TextStyle(color = Color(0xFF473E2E), fontSize = 14.5.sp, lineHeight = 16.sp),
+        modifier = mod.padding(vertical = 10.dp),
+    )
+}
+
+/** 最近出场行：B 口径行首书名前缀，后台回填后替换《兜底串》。 */
+@Composable
+private fun RecentRow(line: DetailRecentLine) {
+    val prefix = if (line.useBookScope) "" else "《${line.label ?: line.fallbackLabel}》"
+    val summary = line.summary
+    val text = when {
+        prefix.isEmpty() && summary != null -> "${line.chapterLabel} · $summary"
+        prefix.isEmpty() -> line.chapterLabel
+        summary != null -> "$prefix${line.chapterLabel} · $summary"
+        else -> "$prefix${line.chapterLabel}"
+    }
+    ClickableRow(text = text, contentDesc = line.contentDesc, action = line.action)
+}
+
+/** 出场节奏密度条：互操作既有自绘 View，分桶数据 / 可点标记 / 读屏语义原样透传。 */
+@Composable
+private fun RhythmBarRow(block: DetailBlock.RhythmBar) {
+    AndroidView(
+        factory = { AppearanceRhythmBar(it) },
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(36.dp),
+        update = { bar ->
+            bar.setData(block.buckets, block.total, block.clickable)
+            bar.contentDescription = block.desc
+            bar.setOnBucketClickListener { index -> block.onBucket(index) }
+        },
+    )
+}
+
+/**
+ * X11 名物脉络盒：锚点 / 两跳邻居分桶 / 逐级路径；邻居名可点换锚，链路可连续走。
+ * 邻居 / 路径查询异常由投影件收口为兜底理由行，不外抛炸档案区。
+ */
+@Composable
+private fun ArtifactGraphPanel(
+    anchorLabel: String?,
+    neighborView: ArtifactNeighborView?,
+    pathViews: List<ArtifactPathView>,
+    onNeighborClick: (String) -> Unit,
+) {
+    val view = neighborView ?: return
+    val era = anchorLabel?.takeIf { it.isNotBlank() } ?: "年代未载"
+    InfoRow("所处年代　$era")
+    InfoRow("锚点　${view.anchor}")
+
+    val reason = view.fallbackReason
+    if (reason != null) {
+        InfoRow("脉络　$reason")
+        return
+    }
+
+    view.buckets.forEach { bucket ->
+        InfoRow("${bucket.relationWire}（${bucket.neighbors.size} 条邻居）")
+        bucket.neighbors.forEach { neighbor ->
+            BasicText(
+                text = "· ${neighbor.name}（${neighbor.hops}跳）",
+                style = TextStyle(color = Color(0xFF473E2E), fontSize = 14.5.sp, lineHeight = 16.sp),
+                modifier = Modifier
+                    .clickable { onNeighborClick(neighbor.name) }
+                    .padding(vertical = 4.dp),
+            )
+        }
+    }
+
+    if (pathViews.isEmpty()) {
+        InfoRow("暂无可达牵连路径")
+        return
+    }
+    pathViews.forEach { path ->
+        InfoRow("链 ${path.length} 跳　${path.sentence}")
+        path.candidates.forEach { candidate ->
+            InfoRow("另途　${candidate.sentence}（${candidate.length}跳）")
+        }
     }
 }
