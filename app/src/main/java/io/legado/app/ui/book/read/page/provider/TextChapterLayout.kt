@@ -18,7 +18,10 @@ import io.legado.app.constant.AppPattern
 import io.legado.app.constant.PageAnim
 import io.legado.app.core.text.layout.floatbox.FloatAlign
 import io.legado.app.core.text.layout.floatbox.FloatRect
+import io.legado.app.core.text.layout.footnote.NoteRef
 import io.legado.app.core.text.layout.justify.Justifier
+import io.legado.app.ui.book.read.ink.EnginePageIndexStore
+import io.legado.app.ui.book.read.ink.FootnoteEntry
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookChapter
 import io.legado.app.help.book.BookContent
@@ -192,6 +195,17 @@ class TextChapterLayout(
     private var currentPageFirstSlot = 0
     /** 分页层掉线留痕是否已记（一章一条，避免环形留痕链被刷爆）。 */
     private var paginateTraceRecorded = false
+    /**
+     * 整章一次性版面计划（主分页依据）；整章 plan 在位时页界只认计划页，掉线回落引擎逐行
+     * 分页器，再回落旧高度阈值。逐段断行几何只用于行内落点，不出第二套页界。
+     */
+    private var wholeChapterPlan: ChapterPlanBridge.ChapterPlan? = null
+    /** 上一行所属计划页序号；-1 为首行 / 新页复位。 */
+    private var lastPlanPageIndex = -1
+    /** 本章脚注锚清单（正文注号 → 注文文本），整章计划一次取齐后下传引擎。 */
+    private var chapterNotes: List<NoteRef> = emptyList()
+    /** 本章脚注条目（引擎页脚回注 app 脚注列），供宿主 / 控制器登记。 */
+    private var chapterNoteEntries: List<FootnoteEntry> = emptyList()
 
     private var durY = 0f
     private var absStartX = paddingLeft
@@ -267,13 +281,46 @@ class TextChapterLayout(
         return true
     }
 
+    /** 整章计划是否参与本页裁决；双页双列口径未对齐 PageSpec，计划与逐行分页器一并停用。 */
+    private fun planActive(): Boolean = wholeChapterPlan != null && !doublePage
+
+    /**
+     * 行落页裁决（主备）：整章计划在位时按计划页界断页，跨计划页即断；计划掉线回落引擎
+     * 逐行分页器，再掉线回落旧高度阈值。计划页序逐行推进，新页首行复位不重复断。
+     */
+    private fun planBreakForLine(charPos: Int, slotOrdinal: Int): Boolean {
+        val plan = wholeChapterPlan?.takeIf { planActive() }
+        if (plan != null) {
+            val page = ChapterPlanBridge.pageIndexForChar(plan, charPos)
+            if (page != null) {
+                val breakPage = lastPlanPageIndex >= 0 && page != lastPlanPageIndex
+                lastPlanPageIndex = page
+                return breakPage
+            }
+        }
+        return enginePaginationActive() && enginePageBreaker.startsNewPage(slotOrdinal)
+    }
+
+    /** 双页双列边界绝对 x（引擎栏位裁决，含版心左沿偏移）；单页路径不调用。 */
+    private fun columnBoundaryX(): Int =
+        DualColumnBridge.boundaryAbsolute(
+            contentWidthPx = visibleWidth,
+            gutterPx = ceil(contentPaint.textSize).toInt(),
+            leftPadPx = paddingLeft,
+        )
+
     /** 把一行正文快照喂给引擎分页适配器；行高取实测 px，段首标记供分页绑定策略取用。 */
-    private fun appendEngineSlot(text: String, heightPx: Float, paragraphStart: Boolean) {
+    private fun appendEngineSlot(
+        text: String,
+        heightPx: Float,
+        paragraphStart: Boolean,
+        keepWithNext: Boolean,
+    ) {
         enginePageBreaker.add(
             text = text,
             heightPx = ceil(heightPx).toInt(),
             paragraphStart = paragraphStart,
-            keepWithNext = false,
+            keepWithNext = keepWithNext,
             chapterIndex = bookChapter.index,
         )
     }
@@ -314,11 +361,27 @@ class TextChapterLayout(
         textPage.textChapter = textChapter
         textPage.upLinesPosition()
         textPage.upRenderHeight()
-        // 页序回写：引擎页序号与起止行序号随页留存，旧兜底分页记 -1，进度恢复按字符锚点定位。
-        if (enginePaginationActive()) {
-            textPage.enginePageIndex = enginePageBreaker.pageIndex(currentPageFirstSlot) ?: -1
+        // 页序回写：整章计划页序优先，回落引擎逐行分页器；旧兜底分页记 -1。引擎页序号与
+        // 起止行序号随页独立落盘，重进阅读页按引擎页序号恢复，不只靠字符偏移反解。
+        if (planActive() || enginePaginationActive()) {
+            val planPage = wholeChapterPlan?.takeIf { planActive() }?.let {
+                ChapterPlanBridge.pageIndexForChar(it, textPage.chapterPosition)
+            }
+            val engineIdx = planPage ?: enginePageBreaker.pageIndex(currentPageFirstSlot) ?: -1
+            textPage.enginePageIndex = engineIdx
             textPage.engineFirstSlot = currentPageFirstSlot
             textPage.engineLastSlot = enginePageBreaker.size - 1
+            EnginePageIndexStore.save(
+                book.bookUrl,
+                EnginePageIndexStore.EnginePageMark(
+                    chapterIndex = bookChapter.index,
+                    enginePageIndex = engineIdx,
+                    firstSlot = currentPageFirstSlot,
+                    lastSlot = enginePageBreaker.size - 1,
+                    chapterPos = chapterPosition(),
+                    savedAt = System.currentTimeMillis(),
+                ),
+            )
         }
         textPages.add(textPage)
         if (ChapterProvider.hasReviewCountProvider(bookChapter.index)) {
@@ -374,6 +437,26 @@ class TextChapterLayout(
         val contents = bookContent.textList
         val imageStyle = book.getImageStyle()
         val isSingleImageStyle = imageStyle.equals(Book.imgStyleSingle, true)
+
+        // 整章一次性计划：页划分主依据。先取脚注锚清单（注号 → 注文文本），再整章合成并做
+        // 覆盖校验；掉线记痕后回落引擎逐行分页器 / 旧高度阈值，不在此静默降级。
+        val chapterPlainText = contents.joinToString("\n")
+        chapterNotes = ChapterNoteBridge.refsOf(chapterPlainText)
+        wholeChapterPlan = ChapterPlanBridge.plan(
+            chapterText = chapterPlainText,
+            paint = contentPaint,
+            textSizePx = contentPaint.textSize,
+            availableWidthPx = visibleWidth,
+            pageHeightPx = visibleHeight,
+            indentChars = paragraphIndent.length,
+            alignMode = if (textFullJustify) Justifier.AlignMode.JUSTIFY else Justifier.AlignMode.LEFT,
+            notes = chapterNotes,
+            lineGapPx = (lineSpacingExtra - 1f).coerceAtLeast(0f) * contentPaint.textSize,
+            chapterIndex = bookChapter.index,
+        )
+        wholeChapterPlan?.let { plan ->
+            chapterNoteEntries = ChapterNoteBridge.entriesOf(plan.pages.flatMap { it.notes })
+        }
 
         if (titleMode != 2 || bookChapter.isVolume || contents.isEmpty()) {
             paragraphItems.beginBlock("title:image", title = true)
@@ -755,7 +838,7 @@ class TextChapterLayout(
                 reviewTitleOffset = reviewTitleOffset,
             )
             if (doublePage) {
-                textLine.isLeftLine = absStartX < viewWidth / 2
+                textLine.isLeftLine = DualColumnBridge.isLeftColumn(absStartX.toFloat(), columnBoundaryX())
             }
             textLine.text = " "
             textLine.lineTop = durY + paddingTop
@@ -839,7 +922,7 @@ class TextChapterLayout(
             alignMode = fallbackAlign,
             chapterIndex = bookChapter.index,
             reviewCharWidth = reviewCharWidth,
-            notes = emptyList(),
+            notes = chapterNotes,
             floats = floatRects,
             lineGapPx = (lineSpacingExtra - 1f).coerceAtLeast(0f) * textPaint.textSize,
             alignByParagraph = alignByParagraph,
@@ -892,7 +975,7 @@ class TextChapterLayout(
             prepareNextPageIfNeed(durY + lineHeight)
             textLine.startX = absStartX + leftInset + lineLeft //x坐标
             if (doublePage) {
-                textLine.isLeftLine = absStartX < viewWidth / 2
+                textLine.isLeftLine = DualColumnBridge.isLeftColumn(absStartX.toFloat(), columnBoundaryX())
             }
             textLine.upTopBottom(durY, lineHeight, textPaint.fontMetrics) //y坐标
             if ((lineStart until lineEnd).any { highlightSpacing[chapterStart + it]?.textAscent != null }) {
@@ -1119,7 +1202,7 @@ class TextChapterLayout(
             prepareNextPageIfNeed(durY + lineHeight)
             textLine.startX = absStartX + leftInset + (geom.slots.firstOrNull()?.x ?: 0f)
             if (doublePage) {
-                textLine.isLeftLine = absStartX < viewWidth / 2
+                textLine.isLeftLine = DualColumnBridge.isLeftColumn(absStartX.toFloat(), columnBoundaryX())
             }
             textLine.upTopBottom(durY, lineHeight, contentPaintFontMetrics)
             if ((lineStart until lineEnd).any { highlightSpacing[chapterStart + it]?.textAscent != null }) {
@@ -1583,7 +1666,7 @@ class TextChapterLayout(
                 hangingIndent = false,
                 chapterIndex = bookChapter.index,
                 reviewCharWidth = reviewCharWidth,
-                notes = emptyList(),
+                notes = chapterNotes,
                 floats = emptyList(),
                 lineGapPx = (lineSpacing - 1f).coerceAtLeast(0f) * textPaint.textSize,
             )
@@ -1706,10 +1789,16 @@ class TextChapterLayout(
             val lineEnd = lineEnds[lineIndex]
             textLine.chapterPosition = chapterStart + lineStart
             val lineText = text.substring(lineStart, lineEnd)
-            // 引擎页序裁决：本行与上一行不在同一引擎页时另起一页；引擎不可用回落旧阈值。
+            // 引擎页序裁决：整章计划页界优先；标题行 keepWithNext 绑定下一行同页，引擎不可用
+            // 回落旧高度阈值。
             val slotOrdinal = enginePageBreaker.size
-            appendEngineSlot(lineText, lineHeight, lineIndex == 0 && isFirstLine && !isTitle)
-            val engineBreak = enginePaginationActive() && enginePageBreaker.startsNewPage(slotOrdinal)
+            appendEngineSlot(
+                lineText,
+                lineHeight,
+                lineIndex == 0 && isFirstLine && !isTitle,
+                keepWithNext = isTitle,
+            )
+            val engineBreak = planBreakForLine(chapterStart + lineStart, slotOrdinal)
             if (engineBreak) {
                 prepareNextPageIfNeed()
             } else {
@@ -1808,7 +1897,7 @@ class TextChapterLayout(
                 }
             }
             if (doublePage) {
-                textLine.isLeftLine = absStartX < viewWidth / 2
+                textLine.isLeftLine = DualColumnBridge.isLeftColumn(absStartX.toFloat(), columnBoundaryX())
             }
             calcTextLinePosition(textPages, textLine, stringBuilder.length)
             recordParagraphLine(textLine)
@@ -2221,10 +2310,10 @@ class TextChapterLayout(
             if (textPage.height < durY) {
                 textPage.height = durY
             }
-            if (doublePage && absStartX < viewWidth / 2) {
+            if (doublePage && DualColumnBridge.isLeftColumn(absStartX.toFloat(), columnBoundaryX())) {
                 //当前页面左列结束
                 textPage.leftLineSize = textPage.lineSize
-                absStartX = viewWidth / 2 + paddingLeft
+                absStartX = columnBoundaryX()
             } else {
                 //当前页面结束,设置各种值
                 if (textPage.leftLineSize == 0) {
@@ -2236,6 +2325,7 @@ class TextChapterLayout(
                 //新建页面
                 pendingTextPage = TextPage()
                 currentPageFirstSlot = enginePageBreaker.size
+                lastPlanPageIndex = -1
                 stringBuilder.clear()
                 absStartX = paddingLeft
             }
