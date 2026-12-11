@@ -50,8 +50,4 @@ object EventBus {
     const val UP_VIDEO_INFO = "upVideoInfo"
     const val BOTTOM_BAR_SKIN = "bottomBarSkin"
     const val APP_LOG_UPDATED = "appLogUpdated"
-
-    // 跳转「数据馆」：目标页在并行开发，本事件只承载一个可被消费的请求载荷（DataStoreRequest），
-    // 发布方不引用目标页类名；由数据馆页面订阅后自行打开 / 定位到建议补下的片。
-    const val OPEN_DATA_STORE = "openDataStore"
 }
