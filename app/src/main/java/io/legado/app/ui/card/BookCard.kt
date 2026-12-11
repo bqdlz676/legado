@@ -120,6 +120,11 @@ fun BookCard(
         else -> CardState.Default
     }
 
+    // 按压 / 入场 spring：复用本卡既有 pressed 态，不另挂第二套手势；节奏沿用基座 token 弹簧。
+    val pressScale = cardPressScale(pressed)
+    val pressAlpha = cardPressAlpha(pressed)
+    val entrance = rememberCardEntrance()
+
     // 右滑删除阈值 40dp：超过该位移才判为删除手势，避免普通横向滚动误触；适用：触屏书架列表。
     val swipeThresholdPx = with(density) { 40.dp.toPx() }
 
@@ -132,9 +137,10 @@ fun BookCard(
                 // cameraDistance 取 density×12px 基准：距离过近俯仰会畸变，故沿用基座投影口径；角度由 tilt 驱动。
                 cameraDistance = density.density * 12f,
                 rotationX = tilt,
-                scaleX = dismiss.value,
-                scaleY = dismiss.value,
-                alpha = dismiss.value,
+                // 删除散开 × 按压缩放 × 入场浮入三者相乘；互不替代，各自只乘自己那一档。
+                scaleX = dismiss.value * pressScale * entrance.scale,
+                scaleY = dismiss.value * pressScale * entrance.scale,
+                alpha = dismiss.value * pressAlpha * entrance.alpha,
             )
             // 指针进入 / 离开：鼠标悬停置 hovered；触屏按下由 onPress 覆盖。
             .pointerInput(Unit) {

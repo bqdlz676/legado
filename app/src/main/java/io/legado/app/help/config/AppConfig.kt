@@ -4,6 +4,7 @@ import android.content.Context.MODE_PRIVATE
 import android.content.SharedPreferences
 import android.os.Build
 import io.legado.app.BuildConfig
+import io.legado.app.audio.SfxSoundMode
 import io.legado.app.constant.AppConst
 import io.legado.app.constant.PreferKey
 import io.legado.app.data.appDb
@@ -635,6 +636,14 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
     val noAnimScrollPage: Boolean
         get() = appCtx.getPrefBoolean(PreferKey.noAnimScrollPage, false)
 
+    // R14 墨水屏静态开关：关粒子（漂浮墨粒 / 粒子物理），缺省 false（标准模式保留粒子）。
+    val noParticle: Boolean
+        get() = appCtx.getPrefBoolean(PreferKey.noParticle, false)
+
+    // R14 墨水屏静态开关：关 3D（翻页卷曲 / 透视倾斜降级为平面切换），缺省 false。
+    val no3D: Boolean
+        get() = appCtx.getPrefBoolean(PreferKey.no3D, false)
+
     const val defaultSpeechRate = 5
 
     var ttsSpeechRate: Int
@@ -1018,6 +1027,11 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
     val updateToVariant get() = appCtx.getPrefString(PreferKey.updateToVariant, "default_version")
 
     val streamReadAloudAudio get() = appCtx.getPrefBoolean(PreferKey.streamReadAloudAudio, false)
+
+    /** 音效三态开关档位码；0 全开 / 1 仅关键 / 2 全静，缺省全开。 */
+    var sfxSoundMode: Int
+        get() = appCtx.getPrefInt(PreferKey.sfxSoundMode, SfxSoundMode.ALL_ON.code)
+        set(value) = appCtx.putPrefInt(PreferKey.sfxSoundMode, value)
 
     var audioSkipOpenCredits: Int
         get() = appCtx.getPrefInt(PreferKey.audioSkipOpenCredits, 0)

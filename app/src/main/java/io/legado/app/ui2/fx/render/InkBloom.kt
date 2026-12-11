@@ -6,6 +6,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.Composable
 import io.legado.app.ui2.skin.compose.LocalSkin
 import io.legado.app.ui2.skin.spec.SkinSpec
 

@@ -12,6 +12,16 @@ import org.junit.Test
  */
 class ArtifactAliasMergeTest {
 
+    /**
+     * JUnit 4.13.2 的 [org.junit.Assert] 未提供 assertInstanceOf；本私有封装保持「类型断言 + 回传实例」
+     * 语义，等价 JUnit5 `Assertions.assertInstanceOf`；调用点签名与原写法一致。
+     */
+    private fun <T> assertInstanceOf(expected: Class<T>, actual: Any?): T {
+        org.junit.Assert.assertTrue(expected.isInstance(actual))
+        @Suppress("UNCHECKED_CAST")
+        return actual as T
+    }
+
     /** 条目构造器：只填被测试字段，出现次数缺省 1。 */
     private fun entry(
         name: String,

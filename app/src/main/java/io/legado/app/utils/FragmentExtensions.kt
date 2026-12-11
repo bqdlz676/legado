@@ -12,7 +12,6 @@ import androidx.annotation.DrawableRes
 import androidx.core.content.edit
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.Lifecycle
 import io.legado.app.R
 import io.legado.app.data.entities.Book
 import io.legado.app.help.book.isAudio
@@ -114,6 +113,3 @@ fun Fragment.showHelp(fileName: String) {
         TextDialog(getString(R.string.help), mdText, TextDialog.Mode.MD, showToc = true)
     )
 }
-
-val Fragment.isCreated
-    get() = lifecycle.currentState.isAtLeast(Lifecycle.State.CREATED)

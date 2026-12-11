@@ -131,4 +131,30 @@ object ReplayConfig {
 
     /** 进度条当前回合朱砂圆点浮在线上方：2dp。 */
     const val PROGRESS_DOT_LIFT_DP: Float = 2f
+
+    // ─────────────────────────── 实体绘制 pass（切片-07，JVM 软渲染 / Canvas 自绘）───────────────────────────
+
+    /** 棋子基座圆环基础半径（dp）；最终半径再乘兵力派生的 [PieceVisual.scale]。 */
+    const val PIECE_BASE_RADIUS_DP: Float = 9f
+
+    /** 棋子顶光满幅长度（px）；按 [PieceVisual.topLightUnits] / [TOP_LIGHT_UNITS] 比例取长。 */
+    const val PIECE_TOP_LIGHT_PX: Float = 26f
+
+    /** 选中态双圈虚线环慢转一周时长：6s（与播放光轨同周期口径）。 */
+    const val SELECTED_RING_PERIOD_MS: Long = 6000L
+
+    /** 箭身流动金粒子循环周期：1.6s 一粒走完箭身。 */
+    const val ARROW_PARTICLE_PERIOD_MS: Long = 1600L
+
+    /** 遭遇光环扩散半径（dp）：300ms 内由小到大淡出。 */
+    const val ENCOUNTER_RING_RADIUS_DP: Float = 40f
+
+    /** 交战第二阶段两棋子互冲单次往返周期：400ms（200–600ms 阶段内两趟）。 */
+    const val CHARGE_CYCLE_MS: Long = 400L
+
+    /** 交战互冲摆幅（dp）：两三角各向对方中线摆动的水平距离。 */
+    const val CHARGE_SWAY_DP: Float = 10f
+
+    /** 贴地高度 → 画布像素的软渲染折算：世界单位 1 单位 ≈ 0.5px 抬升（等距平面近似，非三维投影）。 */
+    const val GROUND_LIFT_PX_PER_UNIT: Float = 0.5f
 }

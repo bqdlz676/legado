@@ -61,14 +61,14 @@ class WebTileService : TileService() {
                     try {
                         WebService.startForeground(this)
                     } catch (e: ForegroundServiceStartNotAllowedException) {
-                        e.printStackTrace()
+                        AppLog.putDebug("前台服务启动被系统限制，弹窗照常关闭\n${e.localizedMessage}", e)
                     }
                     dialog.dismiss()
                 }
                 try {
                     showDialog(dialog)
                 } catch (e: BadTokenException) {
-                    e.printStackTrace()
+                    AppLog.putDebug("弹窗令牌失效，取消展示弹窗\n${e.localizedMessage}", e)
                 }
             } else {
                 WebService.start(this)

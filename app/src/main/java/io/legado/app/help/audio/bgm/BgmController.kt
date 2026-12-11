@@ -52,6 +52,9 @@ object BgmController {
     @Volatile
     private var warningSink: BgmWarningSink = BgmWarningSink.Noop
 
+    /** ducking 下压系数：交战音效帧 BGM ≤0.3（切片-22:27）；音效过后恢复到原档音量。 */
+    private const val DUCK_SCALE = 0.3f
+
     /** 绑定底层池（可替换观测桩）；批 1 接真实池实现。 */
     fun bindPool(pool: BgmPool) {
         this.pool = pool
@@ -76,6 +79,16 @@ object BgmController {
         this.warningSink = sink
     }
 
+    /** 交战音效帧下压 BGM 音量到 [DUCK_SCALE]；桩池未实现 [BgmDuckable] 时静默跳过。 */
+    fun duckBgm() {
+        (pool as? BgmDuckable)?.duck(DUCK_SCALE)
+    }
+
+    /** 音效结束恢复 BGM 到原档音量；未实现 duck 口的桩池静默跳过。 */
+    fun restoreBgm() {
+        (pool as? BgmDuckable)?.restore()
+    }
+
     /** 当前三态；无桩 / 偏好缺失回退默认 ON（docs/路线-D26-推演BGM.md:126）。 */
     val currentSwitch: BgmSwitch
         get() = BgmSwitch.fromCode(store?.readSwitchCode() ?: BgmSwitch.DEFAULT.code)
@@ -83,6 +96,8 @@ object BgmController {
     /** 写入三态；枚举映射在控制器层收口（docs/路线-D26-推演BGM.md:125）。 */
     fun setSwitch(next: BgmSwitch) {
         store?.writeSwitchCode(next.code)
+        // 切到 OFF 立即停掉在播轨；未实现停止口的桩池静默跳过。
+        if (next == BgmSwitch.OFF) (pool as? BgmStoppable)?.stop()
     }
 
     /** 点一下切一态：ON → LOW → OFF → ON 循环（docs/落文-规格切片/切片-22-推演BGM.md:70）。 */

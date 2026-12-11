@@ -1,5 +1,6 @@
 package io.legado.app.ui2.skin.spec
 
+import io.legado.app.ui2.skin.model.SkinGrayFilter
 import io.legado.app.ui2.skin.model.SkinId
 import io.legado.app.ui2.skin.model.SkinMaterial
 import io.legado.app.ui2.skin.model.SkinMotion
@@ -21,6 +22,12 @@ data class SkinSpec(
 
     /** 复制一份明暗反转的副本，其余字段不动。 */
     fun withDark(dark: Boolean): SkinSpec = copy(isDark = dark)
+
+    /**
+     * 灰度化副本：只替换色板（走 [SkinGrayFilter] Rec.709 亮度映射），
+     * id / 名称 / 明暗标记 / 材质 / 动效 / 字体阶梯原样保留。
+     */
+    fun grayed(): SkinSpec = copy(palette = SkinGrayFilter.gray(palette))
 
     /**
      * 非法值回落默认区间，返回修正副本，不抛异常：

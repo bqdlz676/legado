@@ -441,7 +441,6 @@
     <string name="share_book_source">Book sources sharing</string>
     <string name="go_back">Go back</string>
     <string name="show_rss">Display Subscription</string>
-    <string name="default_path">Default path</string>
     <string name="sys_folder_picker">System folder picker</string>
     <string name="app_folder_picker">App folder picker</string>
     <string name="app_file_picker">App file picker</string>

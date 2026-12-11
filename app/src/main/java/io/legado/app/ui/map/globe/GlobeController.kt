@@ -36,6 +36,14 @@ class GlobeController(
     /** 注入的固定观测时刻（UTC 毫秒）；null = 跟随帧驱动墙钟（§十四.2 时刻注入入口）。 */
     private var injectedUtcMillis: Long? = null
 
+    // ───────────────────── Sheet 开合快照（§十四.12：关闭前后相机姿态与选中 id 逐位相等）─────────────────────
+
+    /** Sheet 打开时刻的相机姿态快照；关闭 Sheet 时原样保留，不回写、不复位。 */
+    private var sheetPoseSnapshot: CameraYawPitch? = null
+
+    /** Sheet 打开时刻的选中 id 快照；关闭 Sheet 不把它置 null（与「选中 id 逐位相等」口径一致）。 */
+    private var sheetSelectedId: Long? = null
+
     // ───────────────────── 双视角 spring 过场（§八.12、§十六.4）─────────────────────
 
     /** 弹簧当前姿态（位置状态）；打断续接时保留当前位置与速度，不跳帧。 */
@@ -141,7 +149,13 @@ class GlobeController(
             val effectiveUtc = injectedUtcMillis ?: utcMillis
             val lst = SiderealTime.localSiderealTimeDeg(effectiveUtc, observer.lonDeg)
             val pose = springPose(dt, effectiveUtc, sky.cameraYawPitch)
-            scene.sky = sky.copy(observerLatLon = observer, siderealTimeDeg = lst, cameraYawPitch = pose)
+            // horizonDipDeg 为地上观地平线下压暗倾角：帧间原样保留，不在帧循环内重算覆盖。
+            scene.sky = sky.copy(
+                observerLatLon = observer,
+                siderealTimeDeg = lst,
+                cameraYawPitch = pose,
+                horizonDipDeg = sky.horizonDipDeg,
+            )
         }
         return FrameSnapshot.from(scene)
     }
@@ -201,8 +215,36 @@ class GlobeController(
 
     /** 点选写回：选中星 / 星官 / 星座 / 分野 id；未入星空时忽略，不凭空建帧。 */
     fun selectStar(id: Long?) {
-        scene.sky = scene.sky?.copy(selectedId = id)
+        val cur = scene.sky ?: return
+        scene.sky = cur.copy(selectedId = id)
+        // 打开 Sheet 瞬间拍快照：相机姿态 + 选中 id 逐位留存；关闭路径只隐藏卡片，不改这两项（§十四.12）。
+        if (id != null) {
+            sheetPoseSnapshot = cur.cameraYawPitch
+            sheetSelectedId = id
+        } else {
+            // 点空白取消选中：快照一并回收，避免上一颗星的旧快照被后续开合比对误用。
+            sheetPoseSnapshot = null
+            sheetSelectedId = null
+        }
     }
+
+    /**
+     * Sheet 关闭意图收口（§十四.12）：只标记卡片关闭，**不**清选中 id、**不**回写相机姿态；
+     * 关闭前后帧内 selectedId 与 cameraYawPitch 逐位相等。卡片可见性由宿主本地状态控制。
+     */
+    fun dismissSheet() {
+        // 刻意空帧写回：快照 [sheetPoseSnapshot] / [sheetSelectedId] 保持打开时值供逐位比对。
+    }
+
+    /** Sheet 打开时刻快照（姿态 + 选中 id）；未选中星为 null。关闭前后比对走这份不可变值。 */
+    val sheetOpenSnapshot: SheetOpenSnapshot?
+        get() = sheetSelectedId?.let { SheetOpenSnapshot(sheetPoseSnapshot, it) }
+
+    /** 当前帧相机姿态（只读回读）；未入星空返回 null。 */
+    val currentSkyPose: CameraYawPitch? get() = scene.sky?.cameraYawPitch
+
+    /** 当前帧选中 id（只读回读）；未选中返回 null。 */
+    val currentSelectedId: Long? get() = scene.sky?.selectedId
 
     /**
      * 异象五槽在播状态写回（高亮 / 脉冲 / 特效迹 / 注记 / 时间轴摘要）；未入星空时先建
@@ -290,3 +332,12 @@ class GlobeController(
         const val SPRING_NATURAL_FREQ_RAD_PER_S: Double = 6.25
     }
 }
+
+/**
+ * Sheet 打开时刻不可变快照（§十四.12）：相机姿态 + 选中 id 逐位携带；
+ * 关闭前后各取一份按值相等比对，姿态用 yaw/pitch 双标量（本层无四元数结构，口径见验收单备注）。
+ */
+data class SheetOpenSnapshot(
+    val pose: CameraYawPitch?,
+    val selectedId: Long?,
+)

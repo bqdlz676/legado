@@ -28,6 +28,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.audio.InkSoundPool
+import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.ui.components.ComponentPalette
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkDivider
@@ -76,8 +78,11 @@ fun ShellBottomBar(
                     selected = tab == selected,
                     badgeCount = if (tab == ShellTab.BOOKSHELF) badgeCount else 0,
                     reduceMotion = reduceMotion,
-                    // B8 音效位：Tab 切换 15ms 金石相叩（切片-23:23）；后端未落地前不接空回调。
-                    onClick = { onSelect(tab) },
+                    onClick = {
+                        // Tab 切换金石相叩 15ms（切片-23:23）；play 内部裁决后后台合成播放。
+                        InkSoundPool.play(SfxAssetKeys.SFX_TAB_SWITCH)
+                        onSelect(tab)
+                    },
                     modifier = Modifier.weight(1f),
                 )
             }

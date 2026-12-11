@@ -149,6 +149,17 @@ class VerticalPageView @JvmOverloads constructor(
     private var peelProgress = 0f
     private var turnAnimating = false
 
+    // ── 横排滑动翻页状态（R17：横排侧出口；竖排掀角走上方 peel 通道） ──
+
+    /** 当前翻页形态；竖排掀角 / 横排滑动由控制器按排版方向分派。 */
+    private var turnStyle: PageTurnStyle = PageTurnStyle.PeelCorner
+
+    /** 滑动进度 0f..1f；弹簧积分与掀角共用同一 [peelSpring]。 */
+    private var slideProgress = 0f
+
+    /** 滑动方向符号：Next 当前页向左滑出为 -1，Prev 向右滑入为 +1。 */
+    private var slideSign = 1f
+
     // ── 点字墨爆状态（独立 100ms，不挂气泡入场） ──────────────────────
 
     private var burstActive = false
@@ -192,13 +203,19 @@ class VerticalPageView @JvmOverloads constructor(
     }
 
     /**
-     * 触发右下角掀角翻页；弹簧积分在帧回调里推进，整定后复位屏蔽位。
-     * [direction] 预留（Prev / Next 均自右下掀角，规格只定义一种掀法）。
+     * 触发翻页；弹簧积分在帧回调里推进，整定后复位屏蔽位。
+     *
+     * @param direction 翻页方向；[style] 决定掀角还是滑动：竖排 [PageTurnStyle.PeelCorner]
+     *   自右下掀起，横排 [PageTurnStyle.Slide] 整页横向滑出。形态由控制器按排版方向分派（R17），
+     *   本 View 不读书类型、不自判方向。
      */
-    fun startPageTurn(direction: EdgeDirection) {
+    fun startPageTurn(direction: EdgeDirection, style: PageTurnStyle = PageTurnStyle.PeelCorner) {
         notifyInteraction()
         peelSpring.reset()
         peelProgress = 0f
+        slideProgress = 0f
+        turnStyle = style
+        slideSign = if (direction == EdgeDirection.Next) -1f else 1f
         turnAnimating = true
         ensureFrameLoop()
     }
@@ -255,6 +272,12 @@ class VerticalPageView @JvmOverloads constructor(
         drawParticles(canvas, w, h)
 
         val current = page
+        // 横排滑动：当前页整页随进度横向滑出；掀角形态不做整页平移，纸角掀起在下方 peel 层。
+        val sliding = turnStyle == PageTurnStyle.Slide && turnAnimating
+        canvas.save()
+        if (sliding) {
+            canvas.translate(slideOffsetPx(w.toFloat()), 0f)
+        }
         if (current != null) {
             for (column in current.columns) {
                 for (cell in column.cells) {
@@ -263,12 +286,18 @@ class VerticalPageView @JvmOverloads constructor(
             }
             drawProgressLine(canvas, w, h, current.progress)
         }
+        canvas.restore()
 
         drawBurst(canvas)
-        drawPeel(canvas, w, h)
+        if (turnStyle == PageTurnStyle.PeelCorner) {
+            drawPeel(canvas, w, h)
+        }
 
         noteFrameBudget(drawStart)
     }
+
+    /** 横排滑动当前页横向位移（px）；Next 向左、Prev 向右。 */
+    private fun slideOffsetPx(widthPx: Float): Float = slideProgress * slideSign * widthPx
 
     // ── §3.2 光影 / 颗粒 / 粒子 ──────────────────────────────────────
 
@@ -512,12 +541,18 @@ class VerticalPageView @JvmOverloads constructor(
 
                 var keepAlive = false
 
-                // 掀角弹簧推进
+                // 翻页弹簧推进：掀角 / 滑动共用同一弹簧积分，按形态写各自进度位。
                 if (turnAnimating) {
-                    peelProgress = peelSpring.update(dtSec)
+                    val progress = peelSpring.update(dtSec)
+                    if (turnStyle == PageTurnStyle.Slide) {
+                        slideProgress = progress
+                    } else {
+                        peelProgress = progress
+                    }
                     if (peelSpring.settled) {
                         turnAnimating = false
                         peelProgress = 0f
+                        slideProgress = 0f
                         onTurnAnimEnd?.invoke()
                     } else {
                         keepAlive = true

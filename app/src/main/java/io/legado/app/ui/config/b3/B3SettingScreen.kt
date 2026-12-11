@@ -14,6 +14,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import io.legado.app.audio.InkSoundPool
+import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.ui.card.SettingRowCard
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.config.backuptool.BackupToolPanelHost
@@ -94,6 +96,14 @@ fun B3SettingScreen(
         },
         openTarget = { target ->
             // 先过 canOpen 闸：离场动画播放中不叠同类新弹层；放行后再登记槽位、open() 回在场段。
+            val canOpen = when (target) {
+                is B3SheetTarget.Text -> textExit.canOpen
+                is B3SheetTarget.Number -> numberExit.canOpen
+                is B3SheetTarget.ListPick -> listExit.canOpen
+                is B3SheetTarget.Confirm -> confirmExit.canOpen
+            }
+            // D27 半屏 Sheet 弹起：竹简展开轻擦声；闸不放行时不播，避免空响。
+            if (canOpen) InkSoundPool.play(SfxAssetKeys.SFX_SHEET_OPEN)
             when (target) {
                 is B3SheetTarget.Text -> if (textExit.canOpen) {
                     textTarget = target
@@ -166,7 +176,11 @@ fun B3SettingScreen(
     // SheetExitHost 按 ComponentPalette.DURATION_MASK 等效延时后 finishExit()，回调清槽位摘子树；
     // 不再 dismiss 即摘（旧 B3SheetHost 直清槽位路径已删，不留兼容层）。
     textTarget?.let { target ->
-        SheetExitHost(textExit, onFinished = { textTarget = null }) {
+        SheetExitHost(textExit, onFinished = {
+            // D27 半屏 Sheet 关闭：竹简卷回反向轻擦声；离场动画收束摘子树时播。
+            InkSoundPool.play(SfxAssetKeys.SFX_SHEET_CLOSE)
+            textTarget = null
+        }) {
             TextEditSheet(
                 visible = textExit.visible,
                 title = target.title,
@@ -179,7 +193,10 @@ fun B3SettingScreen(
         }
     }
     numberTarget?.let { target ->
-        SheetExitHost(numberExit, onFinished = { numberTarget = null }) {
+        SheetExitHost(numberExit, onFinished = {
+            InkSoundPool.play(SfxAssetKeys.SFX_SHEET_CLOSE)
+            numberTarget = null
+        }) {
             NumberPickerSheet(
                 visible = numberExit.visible,
                 title = target.title,
@@ -195,7 +212,10 @@ fun B3SettingScreen(
         }
     }
     listTarget?.let { target ->
-        SheetExitHost(listExit, onFinished = { listTarget = null }) {
+        SheetExitHost(listExit, onFinished = {
+            InkSoundPool.play(SfxAssetKeys.SFX_SHEET_CLOSE)
+            listTarget = null
+        }) {
             ListPickSheet(
                 visible = listExit.visible,
                 title = target.title,
@@ -208,7 +228,10 @@ fun B3SettingScreen(
         }
     }
     confirmTarget?.let { target ->
-        SheetExitHost(confirmExit, onFinished = { confirmTarget = null }) {
+        SheetExitHost(confirmExit, onFinished = {
+            InkSoundPool.play(SfxAssetKeys.SFX_SHEET_CLOSE)
+            confirmTarget = null
+        }) {
             ConfirmSheet(
                 visible = confirmExit.visible,
                 title = target.title,

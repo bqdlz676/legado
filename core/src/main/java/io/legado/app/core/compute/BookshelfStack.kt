@@ -156,7 +156,7 @@ object BookshelfStack {
         if (maxUsed <= rowWidthCells) {
             val overflow = ShelfOverflow(
                 viewportWidthCells = rowWidthCells,
-                contentWidthCells = maxOf(totalContent, maxUsed),
+                contentWidthCells = max(totalContent, maxUsed),
                 scrollWidthCells = max(0f, totalContent - rowWidthCells),
             )
             return BookshelfStackResult.Stacked(rows = naturalRows, overflow = overflow)

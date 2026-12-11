@@ -160,6 +160,22 @@ object AppearIndexProvider : BubbleProvider {
         return if (one.length <= 46) one else one.take(45) + "…"
     }
 
+    /**
+     * 把命中记录转成中性外观字段，供人名气泡附加槽位复用（首末次出场）。
+     *
+     * 只做结构映射，不重新解析、不补位置：记录缺失时由调用方按 null 兜底。
+     * 标签口径与本包 [hitContent] 一致：章名 + 书（如「卷一（w06-ai-book1）」）。
+     */
+    fun appearanceOf(hit: AppearIndexResult.Hit): BubbleAppearance {
+        val books = hit.records.map { it.bookId }.distinct()
+        return BubbleAppearance(
+            firstLabel = "${chapterLabel(hit.first)}（${hit.first.bookId}）",
+            lastLabel = "${chapterLabel(hit.last)}（${hit.last.bookId}）",
+            recordCount = hit.records.size,
+            bookCount = books.size,
+        )
+    }
+
     private fun hitContent(hit: AppearIndexResult.Hit): BubbleContent {
         val person = hit.person
         val firstLine = "首次　${chapterLabel(hit.first)}　${lineText(hit.first)}"

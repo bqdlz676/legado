@@ -258,10 +258,6 @@ class PermissionActivity : AppCompatActivity() {
         val prefs = getSharedPreferences("permission_deny_count", MODE_PRIVATE)
         return prefs.getInt(permission, 0)
     }
-    private fun resetDenyCount(permission: String) {
-        val prefs = getSharedPreferences("permission_deny_count", MODE_PRIVATE)
-        prefs.edit { remove(permission) }
-    }
 
     companion object {
 

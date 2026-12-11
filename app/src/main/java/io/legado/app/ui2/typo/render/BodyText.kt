@@ -16,7 +16,7 @@ import io.legado.app.ui2.typo.metric.typeFor
 
 /**
  * 排印正文：层级字号 / 行高倍率 / 字距全部来自皮肤阶梯 [typeFor]，组件内不写死行高与字距。
- * 首行缩进走 [IndentRule]：标题、对话顶格，正文按段落缩进。
+ * 首行缩进走 [firstLineIndent]：标题、对话顶格，正文按段落缩进。
  *
  * @param kind 排印层级，默认 [TypeKind.Body]。
  */
