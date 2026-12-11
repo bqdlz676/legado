@@ -14,6 +14,7 @@ import io.legado.app.help.HanConv
 import io.legado.app.help.bubble.PersonProfileWiring
 import io.legado.app.help.chrono.Chronology
 import io.legado.app.help.chrono.ContextAnchor
+import io.legado.app.help.artifact.seed.ArtifactSeedTable
 import io.legado.app.help.person.AppearanceRecord
 import io.legado.app.help.person.NameVariantKey
 import io.legado.app.help.person.PersonDirectory
@@ -159,6 +160,9 @@ class PersonDetailActivity : AppCompatActivity() {
         // 动态插到「出场段落」之前，不改动布局 XML；字段无载则整行省略。
         prof?.let { insertProfileNotes(it, name) }
 
+        // 名物关联块：内置名物种子表按本名 / 字号 / 别名检索被引及的在册名物；零命中出兜底行。
+        insertArtifactLinks(prof)
+
         // 出场摘要行（Q-770）：档案信息区，排在档案说明之后、同名分组块之前；零记录也占一行兜底。
         insertAppearanceSummary(name)
 
@@ -262,6 +266,55 @@ class PersonDetailActivity : AppCompatActivity() {
             row.tag = TAG_DYNAMIC
             root.addView(row, pos)
             pos++
+        }
+    }
+
+    /**
+     * 关联名物块（X5 接线）：从内置名物种子表 [ArtifactSeedTable] 按人物本名 / 字 / 号 / 别名
+     * 检索被引及的在册名物（正名 / 别名逐字相等，或摘要 / 释义 / 出处句中含称谓）。
+     *
+     * 兜底口径：称谓表为空、种子表检索异常、零命中都出一行固定兜底文案，不空白、不崩、不猜名物；
+     * 动态行统一打 [TAG_DYNAMIC]，重建清旧时按 tag 精确移除。
+     */
+    private fun insertArtifactLinks(prof: PersonProfile?) {
+        val appearBox = findViewById<LinearLayout>(R.id.layout_appear) ?: return
+        val root = appearBox.parent as? LinearLayout ?: return
+        val pos = root.indexOfChild(appearBox)
+
+        val terms = buildList {
+            prof?.name?.takeIf { it.isNotBlank() }?.let { add(it) }
+            prof?.courtesyName?.let { add(it) }
+            prof?.styleName?.let { add(it) }
+            prof?.aliases?.forEach { add(it) }
+        }.map { it.trim() }.filter { it.length >= 2 }.distinct()
+
+        val matched = runCatching {
+            if (terms.isEmpty()) emptyList()
+            else ArtifactSeedTable.entries.flatMap { it.value }.filter { entry ->
+                terms.any { t ->
+                    entry.name == t || entry.aliases.contains(t) ||
+                        entry.headline.contains(t) || entry.body.contains(t) || entry.source.contains(t)
+                }
+            }
+        }.getOrElse { emptyList() }
+
+        val title = sectionTitle("关联名物")
+        title.tag = TAG_DYNAMIC
+        root.addView(title, pos)
+
+        if (matched.isEmpty()) {
+            val row = infoLine("本人物暂无在册名物关联")
+            row.tag = TAG_DYNAMIC
+            root.addView(row, pos + 1)
+            return
+        }
+
+        var insertPos = pos + 1
+        matched.take(ARTIFACT_LINK_LIMIT).forEach { entry ->
+            val line = infoLine("名物　${entry.name} · ${entry.headline}", singleLine = true)
+            line.tag = TAG_DYNAMIC
+            root.addView(line, insertPos)
+            insertPos++
         }
     }
 
@@ -744,6 +797,9 @@ class PersonDetailActivity : AppCompatActivity() {
     companion object {
         /** 最近出场明细只列前 3 条：详情页档案区不宜堆长列表，超出部分由摘要行「最近：…」覆盖。 */
         private const val RECENT_LIMIT = 3
+
+        /** 关联名物块最多列 5 条：种子名物与人物为句中引用关系，长清单不进档案区。 */
+        private const val ARTIFACT_LINK_LIMIT = 5
 
         /** 出场节奏默认桶数：章节跨度大于 24 时压成 24 格；跨度更小用实际章数，避免虚分。 */
         private const val DEFAULT_RHYTHM_BUCKETS = 24

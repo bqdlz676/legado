@@ -34,6 +34,9 @@ import io.legado.app.core.chronicle.JieqiSolver
 import io.legado.app.core.chronicle.JieqiSolverContract
 import io.legado.app.core.chronicle.SexagenaryCycleAdvisor
 import io.legado.app.core.chronicle.SexagenaryCycleContract
+import io.legado.app.core.data.AssetSource
+import io.legado.app.core.data.DataAssetRegistry
+import io.legado.app.core.sky.SkyEntry
 import io.legado.app.ui.map.globe.GlobeTokens
 import io.legado.app.ui.map.globe.astro.StarField
 import io.legado.app.ui.map.globe.astro.contract.CameraYawPitch
@@ -69,10 +72,37 @@ class SkyActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // 装配期把内置天文表注入 core.data 注册表；core.sky 目录句柄懒加载，首次查询前注入即可。
+        attachAstroAssets()
         setContent {
             SkyScreen(onBack = { finish() })
         }
     }
+
+    /**
+     * 天文表供给接缝：按注册表契约路径从 assets 读星表 / 专名 / 星官 / 成员表文本；
+     * 缺件 / 读失败返 null，交 core 空表降级态，不抛穿透到页面。
+     */
+    private fun attachAstroAssets() {
+        val source = AssetSource { _, assetName ->
+            runCatching {
+                when (assetName) {
+                    "astro/stars.csv", "astro/star_names.csv",
+                    "astro/asterisms.csv", "astro/asterism_members.csv" ->
+                        assets.open(assetName).bufferedReader().use { it.readText() }
+                    else -> null
+                }
+            }.getOrNull()
+        }
+        DataAssetRegistry.attachSource(source)
+    }
+}
+
+/** 由 UTC 毫秒戳 + 东八偏移取公历年；供 core.sky 历元对照，非法时间退当前年。 */
+private fun epochYearOf(nowMillis: Long): Int {
+    val cal = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"))
+    cal.timeInMillis = nowMillis + ZONE_OFFSET_MINUTES * 60_000L
+    return cal.get(java.util.Calendar.YEAR)
 }
 
 /**
@@ -88,6 +118,15 @@ private fun SkyScreen(onBack: () -> Unit) {
     var zoom by remember { mutableStateOf(1f) }
     val nowMillis = remember { System.currentTimeMillis() }
     val cosmic = remember(nowMillis) { SkyCosmoLabel.describe(nowMillis, ZONE_OFFSET_MINUTES) }
+    // core.sky 星官对照：当前观测点历元下地平以上的星官清单；目录缺位 / 异常落空表兜底。
+    val asterismReport = remember(nowMillis) {
+        runCatching { SkyEntry.visibleAsterisms(OBSERVER_LAT, epochYearOf(nowMillis)) }.getOrNull()
+    }
+    val asterismLabel = remember(asterismReport) {
+        val visible = asterismReport?.visible.orEmpty()
+        if (visible.isEmpty()) "星官目录待载"
+        else "可见星官　" + visible.take(ASTERISM_LIMIT).joinToString(" · ") { it.name }
+    }
 
     Box(
         modifier = Modifier
@@ -129,6 +168,19 @@ private fun SkyScreen(onBack: () -> Unit) {
                 ),
             )
         }
+
+        // 星官条：core.sky 历元对照可见星官；目录缺位出「星官目录待载」兜底，不留空白槽。
+        BasicText(
+            text = asterismLabel,
+            style = TextStyle(
+                color = Color(GlobeTokens.textTertiary),
+                fontSize = 12.sp,
+                fontFamily = FontFamily.Serif,
+            ),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 56.dp, start = 16.dp, end = 16.dp),
+        )
 
         // 底部一行：节气 · 年干支（生肖）· 月建；全部由 core 纯内核公开方法算出。
         BasicText(
@@ -326,3 +378,6 @@ private const val MAX_ZOOM: Float = 3.0f
 
 /** 亮星染金取模槽位：与种子散点 gold 标记相互独立，仅用于真实目录星染色。 */
 private const val GOLD_STAR_MOD: Long = 17L
+
+/** 星官条最多列 8 个星官名：底部条不堆长清单，其余星官仍在画布星点内。 */
+private const val ASTERISM_LIMIT = 8

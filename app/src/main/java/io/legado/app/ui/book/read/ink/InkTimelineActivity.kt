@@ -35,6 +35,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.help.artifact.registry.ArtifactRegistry
+import io.legado.app.help.artifact.seed.ArtifactSeedTable
 import io.legado.app.help.chrono.Chronology
 import io.legado.app.help.chrono.ContextAnchor
 
@@ -218,7 +220,36 @@ private fun InkTimelineScreen(initialYear: Int?, label: String?) {
         } else {
             state.rows.forEach { row -> TimelineRowItem(row) }
         }
+
+        // 在册名物索引条（X5 接线）：注册表类目 + 种子条数，证明名物库在纪年页可达；
+        // 种子表缺位 / 检索异常落「名物目录待载」兜底，不留空白槽。
+        ArtifactIndexStrip(modifier = Modifier.padding(top = 16.dp))
     }
+}
+
+/**
+ * 名物库索引条：[ArtifactRegistry] 类目清单 + [ArtifactSeedTable] 种子条目总数。
+ * 纯 JVM 只读汇总；不读盘、不联网；异常与空表统一回落兜底串。
+ */
+@Composable
+private fun ArtifactIndexStrip(modifier: Modifier = Modifier) {
+    val summary = remember {
+        runCatching {
+            val total = ArtifactSeedTable.entries.values.sumOf { it.size }
+            if (total <= 0) return@runCatching "名物目录待载"
+            val cats = ArtifactRegistry.REGISTRATIONS.joinToString(" · ") { it.displayName }
+            "在册名物　$cats（共 $total 条）"
+        }.getOrElse { "名物目录待载" }
+    }
+    BasicText(
+        text = summary,
+        style = TextStyle(
+            fontFamily = InkFonts.composeFamily,
+            fontSize = 12.sp,
+            color = InkTokens.TEXT_TERTIARY,
+        ),
+        modifier = modifier,
+    )
 }
 
 @Composable
