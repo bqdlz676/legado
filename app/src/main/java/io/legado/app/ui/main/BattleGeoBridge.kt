@@ -82,6 +82,7 @@ object BattleGeoBridge {
         data class Marched(
             val arrivalLabel: String?,
             val remainingDays: Double,
+            val traveledKm: Double?,
             val reason: String,
         ) : RouteVerdict
 
@@ -411,6 +412,7 @@ object BattleGeoBridge {
         is MarchRouteContract.MarchOutcome.Marched -> RouteVerdict.Marched(
             arrivalLabel = outcome.arrival?.siteName,
             remainingDays = outcome.remainingDays,
+            traveledKm = outcome.segments.sumOf { it.lengthKm },
             reason = outcome.reason,
         )
         is MarchRouteContract.MarchOutcome.Encamped -> RouteVerdict.Encamped(
