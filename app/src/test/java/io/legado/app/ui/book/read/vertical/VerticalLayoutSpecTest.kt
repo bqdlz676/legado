@@ -63,7 +63,8 @@ class VerticalLayoutSpecTest {
     fun `page holds at least one column and one row`() {
         val s = spec()
         assertTrue(s.columnsPerPage >= 1)
-        assertTrue(s.rowsPerColumn >= 1)
+        // rowsPerColumn 已随双口径收口删除：容量门禁唯一口径为 VerticalPaginator.canFit
+        assertTrue(s.contentHeight >= s.bodyPitchPx)
         assertTrue(s.contentHeight > 0f)
     }
 

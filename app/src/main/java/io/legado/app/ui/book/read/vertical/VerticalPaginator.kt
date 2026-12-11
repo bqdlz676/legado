@@ -17,6 +17,8 @@ internal class VerticalPaginator(
     private val spec: VerticalLayoutSpec,
     private val metrics: VerticalTypefaceMetrics,
     private val cache: VerticalMeasureCache,
+    /** 是否拆分标题序号与标题名（对齐 ReadBookConfig.splitChapterTitle）；false 时不插序号间距。 */
+    private val splitTitle: Boolean = false,
 ) {
 
     /** 分页结果。 */
@@ -107,9 +109,22 @@ internal class VerticalPaginator(
         val titleText = title?.trim().orEmpty()
         if (titleText.isNotEmpty()) {
             paragraphs.add(ParagraphRange(offset, titleText))
+            // 序号段长度：命中「第X章/回/番外X」前缀时，序号与标题名之间插一段纵向间距。
+            val numberCount = if (splitTitle) VerticalTitleNumber.numberCharCount(titleText) else 0
+            var emittedTitleChars = 0
+            var numberGapInserted = false
             for (ch in titleText) {
                 if (ch.isWhitespace()) continue
+                if (numberCount > 0 && emittedTitleChars == numberCount && !numberGapInserted) {
+                    // 序号段结束、标题名开始：一次性叠加序号 ↔ 标题名纵向间距（px，可负）。
+                    // 负向间距兜底夹回版心顶边 contentTop：不允许把标题名首字推到版心之上叠出界。
+                    current?.let {
+                        it.cursorY = (it.cursorY + spec.titleNumberGapPx).coerceAtLeast(spec.contentTop)
+                    }
+                    numberGapInserted = true
+                }
                 emit(ch, CharKind.TITLE, spec.titleSizePx, isTitle = true, rotated = false)
+                emittedTitleChars++
             }
         }
 
@@ -215,8 +230,9 @@ internal class VerticalPaginator(
 
         fun add(cell: LayoutCell) {
             cells.add(cell)
-            // 列内纵向 pitch：行距 1.8× 字号；标题按标题字号同比例推进。
-            cursorY += cell.size * VerticalTokens.LINE_HEIGHT_RATIO
+            // 列内纵向 pitch：基准 1.8× 字号，再叠各自行距倍率（正文/标题分别取值）。
+            val pitch = if (cell.kind == CharKind.TITLE) spec.titlePitchPx else spec.bodyPitchPx
+            cursorY += pitch
         }
 
         fun toColumnData(): ColumnData = ColumnData(

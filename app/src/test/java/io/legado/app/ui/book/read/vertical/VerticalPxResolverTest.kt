@@ -36,7 +36,7 @@ class VerticalPxResolverTest {
         // sp → px：sp × scaledDensity(fontScale)。
         assertEquals(18f * FONT_SCALE, spec.bodySizePx, 1e-4f)
         assertEquals(20f * FONT_SCALE, spec.titleSizePx, 1e-4f)
-        assertEquals(10f * FONT_SCALE, spec.annotationSizePx, 1e-4f)
+        // 注解字号已移出规格层：提示文字由新壳 InkTipBar 按 ReadTipConfig.tipTextSize 渲染
         // dp → px：dp × density（不随字号缩放）。
         assertEquals(24f * DENSITY, spec.titleGapPx, 1e-4f)
     }
@@ -48,7 +48,7 @@ class VerticalPxResolverTest {
 
         assertEquals(18f * fs, spec.bodySizePx, 1e-4f)
         assertEquals(20f * fs, spec.titleSizePx, 1e-4f)
-        assertEquals(10f * fs, spec.annotationSizePx, 1e-4f)
+        // 同上：注解字号不再由规格层产出
         // 标题与正文的字号差 = 2sp × fontScale。
         assertEquals(2f * fs, spec.titleSizePx - spec.bodySizePx, 1e-4f)
         // 间距仍只乘 density。
@@ -66,6 +66,5 @@ class VerticalPxResolverTest {
     fun `title larger than body and annotation smaller than body`() {
         val spec = VerticalPxResolver.resolve(density = DENSITY, fontScale = FONT_SCALE)
         assertTrue(spec.titleSizePx > spec.bodySizePx)
-        assertTrue(spec.annotationSizePx < spec.bodySizePx)
     }
 }

@@ -23,6 +23,14 @@ class VerticalLayoutEngine(
     private val metrics: VerticalTypefaceMetrics = DefaultTypefaceMetrics(),
     /** 标题列与正文列横向间距（px）；Android 工厂按 24dp 换算传入。 */
     private val titleGapPx: Float = VerticalTokens.TITLE_GAP_DP,
+    /** 正文行距倍率（lineSpacingExtra / 10）；1f 为规格基准，不缩字号凑效果。 */
+    private val bodyLineMul: Float = 1f,
+    /** 标题行距倍率（(100 + titleLineSpacingExtra) / 100）；1f 为基准。 */
+    private val titleLineMul: Float = 1f,
+    /** 标题序号与标题名之间的纵向额外间距（px）。 */
+    private val titleNumberGapPx: Float = 0f,
+    /** 是否拆分标题序号与标题名（对齐 splitChapterTitle）；false 时序号间距不生效。 */
+    private val splitTitle: Boolean = false,
 ) {
     // 字位缓存为引擎内部实现细节，不暴露进公开构造签名。
     private val cache = VerticalMeasureCache()
@@ -62,6 +70,9 @@ class VerticalLayoutEngine(
             bodySizePx = bodySizePx,
             titleSizePx = titleSizePx,
             titleGapPx = titleGapPx,
+            bodyLineMul = bodyLineMul,
+            titleLineMul = titleLineMul,
+            titleNumberGapPx = titleNumberGapPx,
         )
         spec = layoutSpec
 
@@ -73,7 +84,7 @@ class VerticalLayoutEngine(
             // 热路径：同文同规格，分页快照与段落表整体复用，跳过测量与几何重建（重排 ×3）。
             lastLayoutReusedCache = true
         } else {
-            val paginator = VerticalPaginator(layoutSpec, metrics, cache)
+            val paginator = VerticalPaginator(layoutSpec, metrics, cache, splitTitle)
             val result = paginator.layout(text, title, reuseCache = false)
             pages = result.pages
             paragraphs = result.paragraphs
@@ -190,7 +201,11 @@ class VerticalLayoutEngine(
         val h = viewHeightPx.toLong() and 0xFFFFL
         val body = bodySizePx.toLong() and 0xFFL
         val title = titleSizePx.toLong() and 0xFFL
-        return (w shl 40) or (h shl 24) or (body shl 8) or title
+        val base = (w shl 40) or (h shl 24) or (body shl 8) or title
+        // 行距倍率 / 序号间距 / 拆题开关纳入指纹：样式变更后旧字位（绝对 x/y）不得复用。
+        val styleHash = listOf(bodyLineMul, titleLineMul, titleNumberGapPx, splitTitle)
+            .hashCode().toLong()
+        return base xor styleHash
     }
 
     private fun PageData.toVerticalPage(total: Int): VerticalPage {
