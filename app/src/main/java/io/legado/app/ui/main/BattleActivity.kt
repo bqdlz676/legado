@@ -9,6 +9,7 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.google.gson.JsonParser
@@ -27,6 +28,10 @@ import io.legado.app.ui.map.crossing.model.CampaignDefinition
  * 页面本体是 assets/map/battle.html：Three.js 渲染地形/棋子/兵锋箭头，
  * 推演逻辑在 assets/map/engine.js（纯 JS，离线，和 Android 无关）。
  * 这里只负责给一个能跑 WebGL 的 WebView 和战役 id / 年份。
+ *
+ * 原生侧：[BattleReplayBridge] 逐回合推进内核（行动序 / 交手结算 / 战果汇总 / 终局判定 /
+ * 时间轴编轴），[BattleReplayPanel] 出逐回合卡片；底部概览头仍装配战果战报文稿。
+ * 解析 / 内核任一缺位都出兜底文案，不空白、不崩。
  */
 class BattleActivity : AppCompatActivity() {
 
@@ -67,26 +72,45 @@ class BattleActivity : AppCompatActivity() {
             if (year != null) append("&y=").append(year)
         }
 
-        // 原生概览面板：战役元数据 + core.campaign 战果汇总装配的战报文案；
+        // 名册解析 → 逐回合推演桥接；任一缺位落空 deck，交面板兜底画面。
+        val def = runCatching { loadCampaign(campaign) }.getOrNull()
+        val deck = def?.let { d ->
+            runCatching { BattleReplayBridge.replay(d) }.getOrNull()
+        } ?: ReplayDeck(
+            cards = emptyList(),
+            keyframes = emptyList(),
+            outcomeLabel = null,
+            warnings = emptyList(),
+            events = emptyList(),
+        )
+
+        // 原生概览面板：战役元数据 + 内核战果汇总装配的战报文案；
         // 沙盘 WebView 仍占满底层，面板浮于底部；解析 / 内核任一缺位都出兜底文案，不空白、不崩。
         val root = FrameLayout(this)
         root.addView(w, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
         ))
-        val panel = TextView(this).apply {
+
+        val header = TextView(this).apply {
             setBackgroundColor(0xCC1B1410.toInt())
             setTextColor(0xFFE8D9B8.toInt())
             textSize = 12.5f
-            setPadding(24, 18, 24, 18)
+            setPadding(24, 18, 24, 12)
             maxLines = 6
+            text = composeHeader(def, deck.events)
         }
-        root.addView(panel, FrameLayout.LayoutParams(
+        val replay = BattleReplayPanel.build(this, deck)
+        val bottom = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(header)
+            addView(replay)
+        }
+        root.addView(bottom, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
         ).apply { gravity = android.view.Gravity.BOTTOM })
         setContentView(root)
         web = w
 
-        panel.text = composeOverview(campaign)
         w.loadUrl(url)
     }
 
@@ -114,13 +138,20 @@ class BattleActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
-    /** 概览面板文案：战役元数据 + 内核战果装配的战报；任一缺位落兜底串，不外抛异常。 */
-    private fun composeOverview(campaignId: String): String {
-        val def = runCatching { loadCampaign(campaignId) }.getOrNull()
-            ?: return "战役记录暂缺，沙盘推演为准"
-        val meta = listOf(def.title, def.era).filter { it.isNotBlank() }.joinToString(" · ")
-        val sides = def.sides.joinToString(" / ") { it.name.ifBlank { it.id } }
-        val report = runCatching { buildOutcomeReport(def) }.getOrNull()
+    /** 概览头文案：战役元数据 + 对阵双方名 + 内核战果装配的战报；任一缺位落兜底串，不外抛异常。 */
+    private fun composeHeader(
+        def: CampaignDefinition?,
+        events: List<BattleOutcomeSummaryContract.TurnEvent>,
+    ): String {
+        val meta = def?.let { d ->
+            listOf(d.title, d.era).filter { it.isNotBlank() }.joinToString(" · ")
+        } ?: "战役记录暂缺，沙盘推演为准"
+        val sides = def?.sides.orEmpty().joinToString(" / ") { it.name.ifBlank { it.id } }
+        val report = if (events.isEmpty()) {
+            null
+        } else {
+            runCatching { buildOutcomeReport(events) }.getOrNull()
+        }
         return buildString {
             append(meta.ifBlank { "未名之战" })
             if (sides.isNotBlank()) append("\n对阵　").append(sides)
@@ -139,34 +170,13 @@ class BattleActivity : AppCompatActivity() {
     }.getOrNull()
 
     /**
-     * core.campaign 战果汇总：按阵营把在册兵力 / 补给收成单回合快照，交
+     * core.campaign 战果汇总：逐回合事件表（真实 before / after 兵力·补给差分）交
      * [BattleOutcomeSummaryAdvisor.summarize] 裁决，再由 [BattleReportComposerAdvisor.composeOutcome]
      * 装配战报文稿；硬拒绝 / 数据不足态返 null 交面板兜底，不冒充「战果吻合」。
      */
-    private fun buildOutcomeReport(def: CampaignDefinition): String? {
-        val bySide = def.armies.groupBy { it.sideId }
-        if (bySide.isEmpty()) return null
-        val events = bySide.map { (sideId, armies) ->
-            val strength = armies.sumOf { it.strength }
-            val supply = armies.sumOf { it.supply.toDouble() }
-            val sideName = def.sides.firstOrNull { it.id == sideId }?.name ?: sideId
-            BattleOutcomeSummaryContract.TurnEvent(
-                turn = 0,
-                sides = listOf(
-                    BattleOutcomeSummaryContract.SideTurnSnapshot(
-                        sideId = sideId,
-                        sideName = sideName,
-                        strengthBefore = strength,
-                        strengthAfter = strength,
-                        supplyBefore = supply,
-                        supplyAfter = supply,
-                        unit = "队",
-                    )
-                ),
-                cityChanges = emptyList(),
-                objectiveAchieved = null,
-            )
-        }
+    private fun buildOutcomeReport(
+        events: List<BattleOutcomeSummaryContract.TurnEvent>,
+    ): String? {
         val result = BattleOutcomeSummaryAdvisor.summarize(events, null)
         return when (val composed = BattleReportComposerAdvisor.composeOutcome(result)) {
             is BattleReportComposerContract.ComposerResult.Composed -> composed.text
