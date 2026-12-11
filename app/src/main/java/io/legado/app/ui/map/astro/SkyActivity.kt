@@ -36,7 +36,6 @@ import io.legado.app.core.chronicle.SexagenaryCycleAdvisor
 import io.legado.app.core.chronicle.SexagenaryCycleContract
 import io.legado.app.core.data.AssetSource
 import io.legado.app.core.data.DataAssetRegistry
-import io.legado.app.core.sky.SkyEntry
 import io.legado.app.ui.map.globe.GlobeTokens
 import io.legado.app.ui.map.globe.astro.StarField
 import io.legado.app.ui.map.globe.astro.contract.CameraYawPitch
@@ -118,14 +117,9 @@ private fun SkyScreen(onBack: () -> Unit) {
     var zoom by remember { mutableStateOf(1f) }
     val nowMillis = remember { System.currentTimeMillis() }
     val cosmic = remember(nowMillis) { SkyCosmoLabel.describe(nowMillis, ZONE_OFFSET_MINUTES) }
-    // core.sky 星官对照：当前观测点历元下地平以上的星官清单；目录缺位 / 异常落空表兜底。
-    val asterismReport = remember(nowMillis) {
-        runCatching { SkyEntry.visibleAsterisms(OBSERVER_LAT, epochYearOf(nowMillis)) }.getOrNull()
-    }
-    val asterismLabel = remember(asterismReport) {
-        val visible = asterismReport?.visible.orEmpty()
-        if (visible.isEmpty()) "星官目录待载"
-        else "可见星官　" + visible.take(ASTERISM_LIMIT).joinToString(" · ") { it.name }
+    // core.sky 深推演：可见星官分区 / 宿属 / 方位 + 日月五星落宿 / 地平方位 / 视运动；缺件落空表兜底。
+    val deepReport = remember(nowMillis) {
+        SkyDeepBridge.build(nowMillis, OBSERVER_LAT, OBSERVER_LON, epochYearOf(nowMillis))
     }
 
     Box(
@@ -169,17 +163,12 @@ private fun SkyScreen(onBack: () -> Unit) {
             )
         }
 
-        // 星官条：core.sky 历元对照可见星官；目录缺位出「星官目录待载」兜底，不留空白槽。
-        BasicText(
-            text = asterismLabel,
-            style = TextStyle(
-                color = Color(GlobeTokens.textTertiary),
-                fontSize = 12.sp,
-                fontFamily = FontFamily.Serif,
-            ),
+        // 深推演信息层：分区汇总 + 星官条 + 宿属 / 天体条；缺件由桥接层置标记，面板出兜底文案。
+        SkyDeepPanel(
+            report = deepReport,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 56.dp, start = 16.dp, end = 16.dp),
+                .padding(bottom = 88.dp, start = 16.dp, end = 16.dp),
         )
 
         // 底部一行：节气 · 年干支（生肖）· 月建；全部由 core 纯内核公开方法算出。
@@ -378,6 +367,3 @@ private const val MAX_ZOOM: Float = 3.0f
 
 /** 亮星染金取模槽位：与种子散点 gold 标记相互独立，仅用于真实目录星染色。 */
 private const val GOLD_STAR_MOD: Long = 17L
-
-/** 星官条最多列 8 个星官名：底部条不堆长清单，其余星官仍在画布星点内。 */
-private const val ASTERISM_LIMIT = 8
