@@ -15,9 +15,11 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
@@ -31,10 +33,15 @@ import io.legado.app.core.globe.GlobeProjection
 import io.legado.app.core.globe.GlobeProjectionTransform
 import io.legado.app.core.globe.GlobeProjectedPoint
 import io.legado.app.core.globe.GlobeVec3
+import io.legado.app.core.globe.DisplacementResult
 import io.legado.app.core.globe.HillshadeResult
+import io.legado.app.core.globe.RouteNode
+import io.legado.app.core.globe.RoutePolyline
+import io.legado.app.core.globe.RouteResult
 import io.legado.app.core.globe.ShadeCell
 import io.legado.app.core.globe.TerrainElevationField
 import io.legado.app.core.globe.TerrainHillshade
+import io.legado.app.core.globe.TerrainSample
 import io.legado.app.core.globe.TerrainMeshResult
 import io.legado.app.core.globe.TerrainMeshTiling
 import io.legado.app.core.globe.scene.GlobeSpheroid
@@ -96,6 +103,8 @@ private data class TerrainMeshModel(
     val degraded: Boolean,
     /** 是否整片无真实高程（采样全链缺瓦）。 */
     val missingAll: Boolean,
+    /** 高度场实例：路线 / 标签遮挡 / 粒子贴地采样统一走它，壳层不另抄高程内插口径。 */
+    val field: TerrainElevationField,
 )
 
 /** 装配结果：可用带模型；不可用带可读原因，交上层回落二维沙盘。 */
@@ -183,11 +192,13 @@ fun TerrainGlobeView(
 
     val overlayNotice = when (val o = overlay) {
         is CampaignOverlayOutcome.NoData -> o.reason
-        is CampaignOverlayOutcome.Ready -> if (o.degraded) {
-            "战役记录残缺：" + (o.warnings.firstOrNull() ?: "部分字段按默认值兜底")
-        } else {
-            null
-        }
+        is CampaignOverlayOutcome.Ready -> buildList {
+            if (o.degraded) {
+                add("战役记录残缺：" + (o.warnings.firstOrNull() ?: "部分字段按默认值兜底"))
+            }
+            // 路线缺数据显式留痕：在册战役但 routes.tsv 无有效折线，不画假线，文案如实标注。
+            if (o.routes.isEmpty()) add("无路线数据，未绘制行军折线")
+        }.joinToString("；").ifBlank { null }
         null -> null
     }
 
@@ -210,7 +221,8 @@ fun TerrainGlobeView(
                     detectTapGestures { offset ->
                         // 点选爆散：触点为墨爆发出生点；粒子受力 / 寿命由积分器真实推进。
                         burst.setBounds(size.width.toDouble(), size.height.toDouble())
-                        burst.spawn(offset.x.toDouble(), offset.y.toDouble(), burstBudget.perBurst)
+                        val anchor = resolveGroundAnchor(globeTransform(size, camera), model?.field, offset.x, offset.y)
+                        burst.spawn(offset.x.toDouble(), offset.y.toDouble(), burstBudget.perBurst, anchor)
                     }
                 },
         ) {
@@ -256,14 +268,31 @@ fun TerrainGlobeView(
                 )
                 // 模型就绪首爆：中心标记处起一批墨爆；后续只由点选 / 新目标触发，不每帧重复起批。
                 if (!centerSpawned) {
-                    burst.spawn(center.x.toDouble(), center.y.toDouble(), burstBudget.perBurst)
+                    val anchor = anchorAtLatLng(target.lat, target.lng, mesh.field)
+                    burst.spawn(center.x.toDouble(), center.y.toDouble(), burstBudget.perBurst, anchor)
                     centerSpawned = true
                 }
             }
 
             // 战役标注层：真实战役记录的阵营 / 棋子 / 目标点叠加在地形投影上。
             (overlay as? CampaignOverlayOutcome.Ready)?.let { ready ->
+                drawCampaignRoutes(transform, mesh.field, ready.routes)
+                val labelInputs = ready.markers.mapNotNull { marker ->
+                    val point = transform.project(GlobeProjection.direction(marker.lat, marker.lng))
+                    if (!point.visible) return@mapNotNull null
+                    TerrainLabelInput(
+                        id = "${marker.kind.name}:${marker.sideId}:${marker.label}",
+                        name = marker.label,
+                        kind = marker.kind,
+                        anchor = Offset(point.x, point.y),
+                        baseWidth = marker.label.length * LABEL_CHAR_DP.dp.toPx().toDouble(),
+                        baseHeight = LABEL_TEXT_SP.sp.toPx().toDouble(),
+                        color = markerColor(marker.sideId, marker.sideOrdinal, marker.kind),
+                    )
+                }
+                val placed = TerrainLabelLayer.plan(labelInputs, size.width, size.height, target.zoom)
                 drawCampaignMarkers(transform, ready.markers)
+                drawCampaignLabels(placed)
             }
 
             // 战役缺数据 / 残缺提示：不显白屏，文案压在地形层左上。
@@ -271,8 +300,8 @@ fun TerrainGlobeView(
                 drawNotice(noticeText)
             }
 
-            // 墨爆粒子：在地形与标注之上叠印墨色 / 金辉颗粒，寿命随积分推进淡出。
-            drawInkBurst(burst)
+            // 墨爆粒子：在地形与标注之上叠印墨色 / 金辉颗粒，寿命随积分推进淡出；锚点粒子贴地吸附坡面。
+            drawInkBurst(burst, transform, mesh.field)
         }
     }
 }
@@ -362,7 +391,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawCampaignMarkers
         val dir = GlobeProjection.direction(marker.lat, marker.lng)
         val p = transform.project(dir)
         if (!p.visible) return@forEach
-        val sideColor = parseMarkerColor(marker.colorHex)
+        val sideColor = markerColor(marker.sideId, marker.sideOrdinal, marker.kind)
         val pos = Offset(p.x, p.y)
         when (marker.kind) {
             CampaignMarkerKind.CENTER -> {
@@ -385,9 +414,103 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawCampaignMarkers
     }
 }
 
-/** 墨爆粒子叠印：墨色颗粒为主，高活力粒带金辉芯；寿命进度驱动半径与透明度淡出。 */
+/**
+ * 行军路线上屏：真实 tsv 折线按高度场隆起投影，阵营 token 色；逐段做背面 / 深处遮挡与透明度。
+ * 路线折线规划走 core 公开内核 [RoutePolyline]（节点合法性 / 退化判定 / 候选位），壳层不抄几何口径。
+ * 站点 <2 或内核判数据不足的路线整条不画；缺数据由外层通知显式标注，不补假线。
+ */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawCampaignRoutes(
+    transform: GlobeProjectionTransform,
+    field: TerrainElevationField,
+    routes: List<CampaignRoute>,
+) {
+    routes.forEach { route ->
+        val projected = route.waypoints.map { wp ->
+            val lift = groundLift(field, wp.lat, wp.lng)
+            transform.project(GlobeProjection.direction(wp.lat, wp.lng) * (1.0 + lift))
+        }
+        val nodes = projected.mapIndexed { i, p ->
+            RouteNode(
+                id = "${route.routeId}#$i",
+                x = p.x.toDouble(),
+                y = p.y.toDouble(),
+                label = route.waypoints.getOrNull(i)?.label,
+            )
+        }
+        // 内核闸门：节点不足 / 坐标退化 / 数据不足的路线整条不画；合法折线才进逐段遮挡绘制。
+        when (RoutePolyline.plan(nodes)) {
+            is RouteResult.InsufficientData -> return@forEach
+            else -> Unit
+        }
+        val color = if (route.sideOrdinal < 0) {
+            TerrainFactionPalette.neutralColor()
+        } else {
+            TerrainFactionPalette.colorOf(route.sideId, route.sideOrdinal)
+        }
+        val strokeWidth = ROUTE_STROKE_DP.dp.toPx()
+        val effect = if (route.retreat) {
+            PathEffect.dashPathEffect(floatArrayOf(ROUTE_DASH_ON_DP.dp.toPx(), ROUTE_DASH_OFF_DP.dp.toPx()), 0f)
+        } else {
+            null
+        }
+        // 逐段遮挡：端点任一背面不可见跳过；深处（深度均值偏低）压透明度，不与前排线抢视觉。
+        projected.zipWithNext { pa, pb ->
+            if (!pa.visible || !pb.visible) return@zipWithNext
+            val depthAvg = (pa.depth + pb.depth) / 2.0
+            val alpha = if (depthAvg > ROUTE_FACE_DEPTH) ROUTE_ALPHA else ROUTE_FADED_ALPHA
+            val segment = Path().apply {
+                moveTo(pa.x, pa.y)
+                lineTo(pb.x, pb.y)
+            }
+            drawPath(segment, color, alpha = alpha, style = Stroke(width = strokeWidth, pathEffect = effect))
+        }
+    }
+}
+
+/**
+ * 标注文字上屏：底衬茶玻 + 势力色细描边 + 纸白描字，保证起伏地形上可读；
+ * 避让矩形 / 候选位由 [TerrainLabelLayer] 内核排出，本件只负责描字与底衬。
+ */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawCampaignLabels(
+    placed: List<TerrainLabelPlaced>,
+) {
+    val paint = android.graphics.Paint().apply {
+        color = ComponentTokens.bgPage.toArgb()
+        textSize = with(this@drawCampaignLabels) { LABEL_TEXT_SP.sp.toPx() }
+        isAntiAlias = true
+        textAlign = android.graphics.Paint.Align.CENTER
+    }
+    placed.forEach { label ->
+        val width = label.rectRight - label.rectLeft
+        val height = label.rectBottom - label.rectTop
+        if (width <= 0f || height <= 0f) return@forEach
+        val topLeft = Offset(label.rectLeft, label.rectTop)
+        val size = Size(width, height)
+        val corner = LABEL_CORNER_DP.dp.toPx()
+        drawRoundRect(color = ComponentTokens.bgOverlay, topLeft = topLeft, size = size, cornerRadius = corner)
+        drawRoundRect(
+            color = label.color,
+            topLeft = topLeft,
+            size = size,
+            cornerRadius = corner,
+            style = Stroke(width = LABEL_BORDER_DP.dp.toPx()),
+        )
+        val centerX = (label.rectLeft + label.rectRight) / 2f
+        val centerY = (label.rectTop + label.rectBottom) / 2f
+        val baseline = centerY - (paint.descent() + paint.ascent()) / 2f
+        drawContext.canvas.nativeCanvas.drawText(label.displayName, centerX, baseline, paint)
+    }
+}
+
+/**
+ * 墨爆粒子叠印：墨色颗粒为主，高活力粒带金辉芯；寿命进度驱动半径与透明度淡出。
+ * 带地面锚点的粒子按高度场采样回贴坡面，积分位移只作坡面之上的局部偏移，不浮在平面上；
+ * 锚点缺记（高程场空 / 采样失败）退回屏幕空间积分，不崩不抛。
+ */
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawInkBurst(
     controller: InkBurstController,
+    transform: GlobeProjectionTransform,
+    field: TerrainElevationField,
 ) {
     controller.aliveParticles().forEach { ink ->
         val p = ink.particle
@@ -395,11 +518,77 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawInkBurst(
         val fade = (p.lifeMs.toDouble() / lifeTotal).coerceIn(0.0, 1.0)
         val radius = (PARTICLE_BASE_RADIUS_DP + PARTICLE_ENERGY_RADIUS_DP * ink.energy) * fade
         if (radius <= 0.5f) return@forEach
-        drawCircle(INK_COLOR, androidx.compose.ui.geometry.Offset(p.x.toFloat(), p.y.toFloat()), radius, alpha = 0.85f * fade)
+        val pos = groundParticlePosition(ink, transform, field)
+        drawCircle(INK_COLOR, pos, radius, alpha = 0.85f * fade)
         if (ink.energy > 0.78) {
-            drawCircle(ComponentTokens.brandGold, androidx.compose.ui.geometry.Offset(p.x.toFloat(), p.y.toFloat()), radius * 0.45f, alpha = 0.6f * fade)
+            drawCircle(ComponentTokens.brandGold, pos, radius * 0.45f, alpha = 0.6f * fade)
         }
     }
+}
+
+/**
+ * 粒子落点解析：锚点非空 → 锚点经纬度按高度场隆起重新投影，叠加积分局部偏移；
+ * 锚点为空 → 直接取积分屏幕坐标。局部偏移 = 积分位置 − 出生点，保证爆散方向不被贴地抹掉。
+ */
+private fun groundParticlePosition(
+    ink: InkParticle,
+    transform: GlobeProjectionTransform,
+    field: TerrainElevationField,
+): Offset {
+    val p = ink.particle
+    val anchor = ink.anchor ?: return Offset(p.x.toFloat(), p.y.toFloat())
+    val lift = groundLift(field, anchor.lat, anchor.lng)
+    val ground = transform.project(GlobeProjection.direction(anchor.lat, anchor.lng) * (1.0 + lift))
+    val offsetX = (p.x - ink.originX).toFloat()
+    val offsetY = (p.y - ink.originY).toFloat()
+    return Offset(ground.x + offsetX, ground.y + offsetY)
+}
+
+/** 锚点经纬度 → 高度场径向抬顶位移（归一化隆起口径，与网格顶点 z 同一来源）；采样失败回落 0。 */
+private fun groundLift(field: TerrainElevationField, lat: Double, lng: Double): Double {
+    val sample = field.sampleAt(lat, lng)
+    val height = (sample as? TerrainSample.Sampled)?.height ?: return 0.0
+    return when (val disp = field.reliefDisplacement(height)) {
+        is DisplacementResult.Ok -> disp.displacement
+        is DisplacementResult.InsufficientData -> 0.0
+    }
+}
+
+/** 屏幕触点反投影 → 地面锚点；反投影失败 / 高程场空 / 采样不足回落 null。 */
+private fun resolveGroundAnchor(
+    transform: GlobeProjectionTransform,
+    field: TerrainElevationField?,
+    x: Float,
+    y: Float,
+): GroundAnchor? {
+    if (field == null) return null
+    val dir = transform.unproject(x, y) ?: return null
+    val (lat, lng) = GlobeProjection.latLng(dir)
+    return anchorAtLatLng(lat, lng, field)
+}
+
+/** 经纬度 → 地面锚点；越界采样夹到边界点，空场 / 数据不足回落 null。 */
+private fun anchorAtLatLng(lat: Double, lng: Double, field: TerrainElevationField): GroundAnchor? {
+    return when (val sample = field.sampleAt(lat, lng)) {
+        is TerrainSample.Sampled -> GroundAnchor(lat, lng)
+        is TerrainSample.OutOfBounds -> GroundAnchor(sample.clampedPoint.first, sample.clampedPoint.second)
+        TerrainSample.EmptyField, is TerrainSample.InsufficientData -> null
+    }
+}
+
+/** 按视口尺寸 + 相机姿态建投影器；手势与绘制同一口径，不自造第二份半径 / 变换。 */
+private fun globeTransform(
+    size: androidx.compose.ui.unit.IntSize,
+    camera: GlobeCameraPose,
+): GlobeProjectionTransform {
+    val radiusPx = minOf(size.width.toFloat(), size.height.toFloat()) * GLOBE_RADIUS_RATIO
+    return GlobeProjectionTransform(
+        viewportWidth = size.width.toFloat(),
+        viewportHeight = size.height.toFloat(),
+        radiusPx = radiusPx,
+        yawDeg = camera.yawDeg,
+        pitchDeg = camera.pitchDeg,
+    )
 }
 
 /** 顶层提示文案：缺数据 / 残缺说明，压在地形层左上，不遮挡中心标记。 */
@@ -418,10 +607,19 @@ private fun reliefColor(coeff: Double): Color {
     return Color.lerp(ComponentTokens.bgSurface, ComponentTokens.brandGold, t)
 }
 
-/** 标注色解析：#RRGGBB 合法值直取，非法回落钢蓝；不随阵营 id 猜色。 */
-private fun parseMarkerColor(hex: String): Color = runCatching {
-    Color(android.graphics.Color.parseColor(hex))
-}.getOrDefault(Color(0xFF3C5C6E))
+/**
+ * 标注势力色：中心取暖金；阵营棋子 / 目标走统一 token 表 [TerrainFactionPalette]，
+ * 未登记阵营回落中性灰褐；壳层不散落 hex，不随阵营 id 猜色。
+ */
+private fun markerColor(sideId: String, sideOrdinal: Int, kind: CampaignMarkerKind): Color =
+    when (kind) {
+        CampaignMarkerKind.CENTER -> ComponentTokens.brandGold
+        else -> if (sideOrdinal < 0) {
+            TerrainFactionPalette.neutralColor()
+        } else {
+            TerrainFactionPalette.colorOf(sideId, sideOrdinal)
+        }
+    }
 
 /** 占位边界：控制器首轮 bounds 由绘制层按视口回填，避免空边界构造非法。 */
 private fun placeholderBounds(): io.legado.app.core.inkburst.field.RectBounds =
@@ -524,6 +722,7 @@ private fun buildModel(target: TerrainTarget, shortSideDp: Float): TerrainBuildO
             indices = mesh.indices,
             degraded = mesh.degraded || field.degraded || sampler.missingTileCount > 0,
             missingAll = missingAll,
+            field = field,
         ),
     )
 }
@@ -546,12 +745,28 @@ private const val OBJECTIVE_RING_DP: Int = 10
 /** 阵营棋子圆点半径（dp）。 */
 private const val ARMY_DOT_RADIUS_DP: Int = 4
 
+/** 标注标签字号（sp）、单字估算宽（dp）、底衬圆角（dp）与描边宽（dp）。 */
+private const val LABEL_TEXT_SP: Int = 11
+private const val LABEL_CHAR_DP: Int = 6
+private const val LABEL_CORNER_DP: Int = 4
+private const val LABEL_BORDER_DP: Int = 1
+
+/** 行军路线线宽（dp）、退却虚线实 / 虚段（dp）。 */
+private const val ROUTE_STROKE_DP: Int = 2
+private const val ROUTE_DASH_ON_DP: Int = 7
+private const val ROUTE_DASH_OFF_DP: Int = 5
+
+/** 路线可见段 / 深处段透明度；深度均值高于 [ROUTE_FACE_DEPTH] 判正面段。 */
+private const val ROUTE_ALPHA: Float = 0.85f
+private const val ROUTE_FADED_ALPHA: Float = 0.40f
+private const val ROUTE_FACE_DEPTH: Double = 0.12
+
 /** 墨粒基础半径（dp）与活力附加半径（dp）。 */
 private const val PARTICLE_BASE_RADIUS_DP: Float = 1.8f
 private const val PARTICLE_ENERGY_RADIUS_DP: Float = 1.6f
 
-/** 墨色颗粒：深墨褐，压在绢帛底色上叠印。 */
-private val INK_COLOR: Color = Color(0xFF241A12)
+/** 墨色颗粒：正文墨色 token（12 色出口），压在绢帛底色上叠印；壳层不另造墨色 hex。 */
+private val INK_COLOR: Color = ComponentTokens.textPrimary
 
 /** 环境光底：背光面不压黑，保留绢帛面可读层次。 */
 private const val AMBIENT_LIGHT: Double = 0.38
