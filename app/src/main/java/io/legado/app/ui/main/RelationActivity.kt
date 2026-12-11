@@ -6,9 +6,12 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -81,6 +84,18 @@ class RelationActivity : AppCompatActivity() {
     /** 名物关系折形（X8 接线）：类目 / 出处 / 名物-名物推断边；空视图交底部兜底条，不外抛。 */
     private var artifactView by mutableStateOf<ArtifactRelationView?>(null)
 
+    /** X11：名物图谱快照（节点正名 + 推断边）；空快照交兜底条，不外抛炸关系图。 */
+    private var graphSnapshot by mutableStateOf<ArtifactGraphSnapshot?>(null)
+
+    /** X11：图谱当前锚点名物；默认首条在册名物，点邻居换锚后重算邻居 / 路径。 */
+    private var graphAnchor by mutableStateOf<String?>(null)
+
+    /** X11：锚点两跳邻居视图（按首跳关系分桶）；随锚点重算；null = 无在册名物。 */
+    private var neighborView by mutableStateOf<ArtifactNeighborView?>(null)
+
+    /** X11：锚点可达逐级路径清单；随锚点重算；空清单落兜底句，不空白。 */
+    private var pathViews by mutableStateOf<List<ArtifactPathView>>(emptyList())
+
     /** 共现兜底图（Q-796）节点上限：有出场记录人物按出场条数降序截断，超量不收进画布。 */
     // 类体内不允许 const val（编译错），改用只读属性：本值仅运行期读取，无编译期常量折叠需求。
     private val FALLBACK_MAX_NODES = 40
@@ -113,14 +128,24 @@ class RelationActivity : AppCompatActivity() {
                             onSwitchCenter = ::switchCenter,
                             onOpenPerson = ::openPerson,
                         )
-                        BasicText(
-                            text = artifactStripText(),
-                            style = TextStyle(color = Color(0xFFE8D9B8), fontSize = 12.sp),
+                        Column(
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
                                 .background(0xCC1B1410.toInt())
                                 .padding(12.dp),
-                        )
+                        ) {
+                            // X11：名物脉络面板（锚点 / 两跳邻居分桶 / 逐级路径）；无在册名物时面板不占行。
+                            ArtifactGraphPanel(
+                                neighborView = neighborView,
+                                paths = pathViews,
+                                anchorLabel = anchorLabel,
+                                onNeighborClick = ::switchArtifactAnchor,
+                            )
+                            BasicText(
+                                text = artifactStripText(),
+                                style = TextStyle(color = Color(0xFFE8D9B8), fontSize = 12.sp),
+                            )
+                        }
                     }
                     // 抽取失败 / 空图 / 无正文：既有空态组件占位，带重试入口；骨架只在加载期出现，不长驻。
                     empty != null -> InkEmptyState(
@@ -201,7 +226,11 @@ class RelationActivity : AppCompatActivity() {
                 val center = centerName ?: assembled.nodes.firstOrNull()?.name
                 artifactLinks = artifactLinksFor(center)
                 // X8：在名单之上折出名物类目 / 出处 / 推断关系边；桥内异常退兜底视图。
-                artifactView = ArtifactRelationBridge.build(artifactLinks)
+                val builtView = ArtifactRelationBridge.build(artifactLinks)
+                artifactView = builtView
+                // X11：推断边折成图谱快照；锚点默认首条在册名物，邻居分桶 / 逐级路径随锚点重算。
+                graphSnapshot = ArtifactGraphProjection.buildSnapshot(artifactLinks, builtView.links)
+                reloadArtifactGraph()
             }
         }.onError {
             it.printOnDebug()
@@ -213,6 +242,11 @@ class RelationActivity : AppCompatActivity() {
     private fun reloadGraph() {
         emptyMessage = null
         viewState = null
+        // X11：重抽前清旧名物脉络，防上一本书的快照 / 锚点残留进新图。
+        graphSnapshot = null
+        graphAnchor = null
+        neighborView = null
+        pathViews = emptyList()
         buildGraph()
     }
 
@@ -329,6 +363,30 @@ class RelationActivity : AppCompatActivity() {
     }
 
     /**
+     * X11：按当前锚点重算两跳邻居分桶与逐级路径；快照为空 / 锚点缺失时清空视图并落兜底条。
+     * 锚点不在节点表内（换书 / 快照刷新）回退首条在册名物，不保留悬空锚点。
+     */
+    private fun reloadArtifactGraph() {
+        val snapshot = graphSnapshot
+        if (snapshot == null || snapshot.nodes.isEmpty()) {
+            neighborView = null
+            pathViews = emptyList()
+            graphAnchor = null
+            return
+        }
+        val anchor = graphAnchor?.takeIf { it in snapshot.nodes } ?: snapshot.nodes.first()
+        graphAnchor = anchor
+        neighborView = ArtifactGraphProjection.neighborsOf(snapshot, anchor)
+        pathViews = ArtifactGraphProjection.pathsFrom(snapshot, anchor)
+    }
+
+    /** X11：点邻居名物换锚点：旧脉络收回，以被点节点为新锚点重算邻居 / 路径（可连续走链）。 */
+    private fun switchArtifactAnchor(name: String) {
+        graphAnchor = name
+        reloadArtifactGraph()
+    }
+
+    /**
      * 中心人物关联名物检索（X5 接线）：内置种子名物表按本名逐字 / 别名 / 摘要 / 释义 / 出处
      * 句中含称谓命中；异常退空表，交底部兜底条，不外抛炸关系图。
      */
@@ -353,6 +411,81 @@ class RelationActivity : AppCompatActivity() {
         return buildString {
             append("关联名物　").append(names)
             if (relations.isNotEmpty()) append("\n牵连　").append(relations)
+        }
+    }
+
+    /**
+     * X11：名物脉络面板（底部条之上）。展示锚点名物、两跳邻居分桶（关系 wire + 跳数）、
+     * 逐级路径（链长 + 成句）；邻居名可点换锚点，链路可连续走。锚点年代取共享锚点总线透传标签，
+     * 无锚点落「年代未载」，不猜年份。邻居 / 路径查询异常由投影件收口为兜底理由行，不外抛。
+     */
+    @Composable
+    private fun ArtifactGraphPanel(
+        neighborView: ArtifactNeighborView?,
+        paths: List<ArtifactPathView>,
+        anchorLabel: String?,
+        onNeighborClick: (String) -> Unit,
+    ) {
+        val view = neighborView ?: return
+        val era = anchorLabel?.takeIf { it.isNotBlank() } ?: "年代未载"
+        BasicText(
+            text = "所处年代　$era",
+            style = TextStyle(color = Color(0xFFE8D9B8), fontSize = 11.sp),
+            modifier = Modifier.padding(bottom = 4.dp),
+        )
+        BasicText(
+            text = "锚点　${view.anchor}",
+            style = TextStyle(color = Color(0xFFE8D9B8), fontSize = 12.sp),
+            modifier = Modifier.padding(bottom = 4.dp),
+        )
+
+        val reason = view.fallbackReason
+        if (reason != null) {
+            BasicText(
+                text = "脉络　$reason",
+                style = TextStyle(color = Color(0xFFB8A888), fontSize = 11.sp),
+            )
+            return
+        }
+
+        view.buckets.forEach { bucket ->
+            BasicText(
+                text = "${bucket.relationWire}（${bucket.neighbors.size}）",
+                style = TextStyle(color = Color(0xFFD8C9A8), fontSize = 11.sp),
+                modifier = Modifier.padding(top = 4.dp, bottom = 2.dp),
+            )
+            bucket.neighbors.forEach { neighbor ->
+                BasicText(
+                    text = "· ${neighbor.name}（${neighbor.hops}跳）",
+                    style = TextStyle(color = Color(0xFFE8D9B8), fontSize = 11.sp),
+                    modifier = Modifier
+                        .padding(bottom = 2.dp)
+                        .clickable { onNeighborClick(neighbor.name) },
+                )
+            }
+        }
+
+        if (paths.isEmpty()) {
+            BasicText(
+                text = "暂无可达牵连路径",
+                style = TextStyle(color = Color(0xFFB8A888), fontSize = 11.sp),
+                modifier = Modifier.padding(top = 4.dp),
+            )
+            return
+        }
+        paths.forEach { path ->
+            BasicText(
+                text = "链 ${path.length} 跳　${path.sentence}",
+                style = TextStyle(color = Color(0xFFE8D9B8), fontSize = 11.sp),
+                modifier = Modifier.padding(top = 4.dp, bottom = 2.dp),
+            )
+            path.candidates.forEach { candidate ->
+                BasicText(
+                    text = "另途　${candidate.sentence}（${candidate.length}跳）",
+                    style = TextStyle(color = Color(0xFFB8A888), fontSize = 10.sp),
+                    modifier = Modifier.padding(bottom = 2.dp),
+                )
+            }
         }
     }
 
