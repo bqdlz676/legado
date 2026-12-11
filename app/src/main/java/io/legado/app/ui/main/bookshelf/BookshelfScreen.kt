@@ -186,7 +186,6 @@ fun BookshelfScreen(
     newBookCount: Int,
     onOpenBook: (ShelfBookUi) -> Unit,
     onImport: () -> Unit,
-    onImportSource: () -> Unit,
     onDeleteBook: (ShelfBookUi) -> Unit,
     onRetry: () -> Unit,
     searchUiState: SearchUiState,
@@ -208,6 +207,8 @@ fun BookshelfScreen(
     // 快照测试无 Application 初始化，本屏直接读偏好会连带整类静态初始化失败）。
     parallaxEnabled: Boolean = true,
     onPersistParallax: (Boolean) -> Unit = {},
+    // 系统 reduce-motion 档：true 时卡片前倾 / 散字 / 墨滴三块内核全部恒等，只留淡入淡出。
+    reduceMotion: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyGridState()
@@ -313,8 +314,8 @@ fun BookshelfScreen(
                 onOpenBook = onOpenBook,
                 onDeleteBook = onDeleteBook,
                 onImport = onImport,
-                onImportSource = onImportSource,
                 onSearch = { searchState = ShelfSearch.open(searchState) },
+                reduceMotion = reduceMotion,
             )
 
             else -> ShelfGrid(
@@ -330,10 +331,10 @@ fun BookshelfScreen(
                 refreshing = state == ShelfState.REFRESHING,
                 onBannerDismiss = { bannerDismissed = true },
                 onImport = onImport,
-                onImportSource = onImportSource,
                 onOpenBook = onOpenBook,
                 onDeleteBook = onDeleteBook,
                 onSearch = { searchState = ShelfSearch.open(searchState) },
+                reduceMotion = reduceMotion,
             )
         }
 
@@ -386,14 +387,14 @@ private fun ShelfGrid(
     refreshing: Boolean,
     onBannerDismiss: () -> Unit,
     onImport: () -> Unit,
-    onImportSource: () -> Unit,
     onOpenBook: (ShelfBookUi) -> Unit,
     onDeleteBook: (ShelfBookUi) -> Unit,
     onSearch: () -> Unit,
+    reduceMotion: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     LazyVerticalGrid(
-        columns = GridCells.Fixed(gridSpanCount),
+        columns = GridCells.Fixed(ShelfUnionPolicy.effectiveGridColumns(gridSpanCount)),
         state = listState,
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(
@@ -437,7 +438,7 @@ private fun ShelfGrid(
         if (books.isEmpty()) {
             if (!refreshing) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    EmptyShelf(onImport = onImport, onImportSource = onImportSource)
+                    EmptyShelf(onImport = onImport)
                 }
             } else {
                 // 刷新中且暂无缓存：先铺骨架，不留白
@@ -456,6 +457,7 @@ private fun ShelfGrid(
                 parallaxState = parallaxState,
                 onOpen = onOpenBook,
                 onDelete = onDeleteBook,
+                reduceMotion = reduceMotion,
             )
         }
     }
@@ -694,7 +696,6 @@ private fun RefreshingIndicator(modifier: Modifier = Modifier) {
 @Composable
 private fun EmptyShelf(
     onImport: () -> Unit,
-    onImportSource: () -> Unit,
     offline: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
@@ -731,25 +732,13 @@ private fun EmptyShelf(
                 textAlign = TextAlign.Center,
             ),
         )
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceLg),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            ShelfInkButton(
-                text = "导入书卷",
-                accent = true,
-                onClick = onImport,
-                empty = true,
-                offline = offline,
-            )
-            ShelfInkButton(
-                text = "导入书源",
-                accent = false,
-                onClick = onImportSource,
-                empty = true,
-                offline = offline,
-            )
-        }
+        ShelfInkButton(
+            text = "导入书卷",
+            accent = true,
+            onClick = onImport,
+            empty = true,
+            offline = offline,
+        )
     }
 }
 
@@ -765,8 +754,8 @@ private fun OfflineShelf(
     onOpenBook: (ShelfBookUi) -> Unit,
     onDeleteBook: (ShelfBookUi) -> Unit,
     onImport: () -> Unit,
-    onImportSource: () -> Unit,
     onSearch: () -> Unit,
+    reduceMotion: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
@@ -796,7 +785,7 @@ private fun OfflineShelf(
             )
         }
         if (books.isEmpty()) {
-            EmptyShelf(onImport = onImport, onImportSource = onImportSource, offline = true, modifier = Modifier.padding(top = ComponentTokens.space2Xl))
+            EmptyShelf(onImport = onImport, offline = true, modifier = Modifier.padding(top = ComponentTokens.space2Xl))
         } else {
             ShelfGrid(
                 listState = listState,
@@ -811,10 +800,10 @@ private fun OfflineShelf(
                 refreshing = false,
                 onBannerDismiss = {},
                 onImport = onImport,
-                onImportSource = onImportSource,
                 onOpenBook = onOpenBook,
                 onDeleteBook = onDeleteBook,
                 onSearch = onSearch,
+                reduceMotion = reduceMotion,
                 modifier = Modifier.weight(1f),
             )
         }

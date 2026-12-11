@@ -32,6 +32,12 @@ object ComponentTokens {
     val colorGlow: Color = Color(ComponentPalette.COLOR_GLOW)
     val stoneBlue: Color = Color(ComponentPalette.STONE_BLUE)
 
+    // ── 派生档位增补色（卡片三态阴影 / 骨架灰） ──
+
+    val shadowGoldHover: Color = Color(ComponentPalette.SHADOW_GOLD_HOVER)
+    val shadowAccentPressed: Color = Color(ComponentPalette.SHADOW_ACCENT_PRESSED)
+    val skeletonShade: Color = Color(ComponentPalette.SKELETON_SHADE)
+
     // ── 缓动 ──
 
     val cardEnterEasing: CubicBezierEasing = CubicBezierEasing(

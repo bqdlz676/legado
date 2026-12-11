@@ -22,7 +22,6 @@ import io.legado.app.help.config.AppConfig
 import io.legado.app.help.sensor.GyroBridge
 import io.legado.app.ui.book.import.local.ImportBookActivity
 import io.legado.app.ui.book.info.BookInfoActivity
-import io.legado.app.ui.book.source.manage.BookSourceActivity
 import io.legado.app.ui.main.MainFragmentInterface
 import io.legado.app.ui.main.search.InkSearchViewModel
 import io.legado.app.ui.main.search.SearchIntent
@@ -106,7 +105,6 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
                 onPersistParallax = ::onPersistParallaxPreference,
                 onOpenBook = ::openBook,
                 onImport = ::openImport,
-                onImportSource = ::openImportSource,
                 onDeleteBook = ::deleteBook,
                 onRetry = ::reload,
                 searchUiState = searchUiState,
@@ -327,11 +325,6 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
 
     private fun openImport() {
         startActivity<ImportBookActivity>()
-    }
-
-    /** 空态「导入书源」：进既有书源管理宿主，不新造页面。 */
-    private fun openImportSource() {
-        startActivity<BookSourceActivity>()
     }
 
     private fun deleteBook(ui: ShelfBookUi) {

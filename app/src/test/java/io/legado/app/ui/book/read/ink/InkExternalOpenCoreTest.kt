@@ -23,7 +23,8 @@ class InkExternalOpenCoreTest {
 
     @Test
     fun `无确认宿主 降级直跳`() {
-        assertEquals(InkExternalOpenCore.Mode.Direct, InkExternalOpenCore.decide("https://example.org", false))
+        // 确认页不可用 → 壳内自确认（不是直跳）：先确认再跳的能力不允许因宿主缺失而消失
+        assertEquals(InkExternalOpenCore.Mode.SelfConfirm, InkExternalOpenCore.decide("https://example.org", false))
     }
 
     @Test

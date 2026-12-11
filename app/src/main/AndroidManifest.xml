@@ -165,6 +165,20 @@
         <activity
             android:name=".ui.main.PlaceMapActivity"
             android:exported="false" />
+        <!-- 典故名录页（发现页「典故」入口宿主；D4 词表只读，页内检索 + 详情半屏） -->
+        <activity
+            android:name=".ui.main.library.AllusionIndexActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="典故名录"
+            android:theme="@style/AppTheme.Light" />
+        <!-- 名物名录 / 名物详情 Sheet 宿主（发现页「名物」入口；带 artifactId 即直达详情） -->
+        <activity
+            android:name=".ui.main.library.ArtifactDetailActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:exported="false"
+            android:label="名物"
+            android:theme="@style/AppTheme.Light" />
         <!-- 星图天象（自绘投影；星表缺失回落种子散点，不空白不崩） -->
         <activity
             android:name="io.legado.app.ui.map.astro.SkyActivity"

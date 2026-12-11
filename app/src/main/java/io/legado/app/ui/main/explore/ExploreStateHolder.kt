@@ -14,6 +14,8 @@ import io.legado.app.help.book.isNotShelf
 import io.legado.app.ui.dict.rule.DictRuleActivity
 import io.legado.app.ui.main.PlaceMapActivity
 import io.legado.app.ui.main.RelationActivity
+import io.legado.app.ui.main.library.AllusionIndexActivity
+import io.legado.app.ui.main.library.ArtifactDetailActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
@@ -85,13 +87,19 @@ private fun Book.toBookRow(): BookRow = BookRow(
 /**
  * 内容库入口静态目录。
  *
- * 可达性口径（patch217 核对基线 6758e55ae6 全仓 Activity/Fragment/Manifest）：
+ * 可达性口径（patch228 核对：本仓 Activity/Fragment/Manifest 与 D4 / D16 数据层）：
  * - 字典：[DictRuleActivity] 字典规则管理页，已注册，无 extra；
  * - 地名：[PlaceMapActivity] 古今地图；目录级无具体实体，extra 不带 name，页面按空名兜底；
  * - 人物：[RelationActivity] 人物关系图；目录级无具体人名，name 缺省，页面回退当前书抽取；
- * - 典故 / 名物：暂无独立宿主，置灰展示现状落点，不编造跳转。
+ * - 典故：[AllusionIndexActivity] 典故名录页（词表取 AllusionDict 种子 + 已注册条目，
+ *   页内检索 + 首字母分组 + 详情半屏），已注册 Manifest，无 extra；
+ * - 名物：[ArtifactDetailActivity] 名物名录页（D16 十八类登记 + 内存种子表，
+ *   页内检索 + 条目详情半屏），不带 artifactId 即目录模式，已注册 Manifest。
+ *
+ * 两格 GAP 收口依据：D21 判定表「典故名录页 / 名物详情 Sheet 两个 GAP 置灰」；
+ * 宿主页见 ui/main/library/，数据仍由 D4 / D16 提供，本入口不复制数据。
  */
-private fun exploreLibraryEntries(): List<ContentLibraryEntry> = listOf(
+internal fun exploreLibraryEntries(): List<ContentLibraryEntry> = listOf(
     ContentLibraryEntry(
         key = "dict",
         title = "字典",
@@ -116,17 +124,15 @@ private fun exploreLibraryEntries(): List<ContentLibraryEntry> = listOf(
     ContentLibraryEntry(
         key = "allusion",
         title = "典故",
-        subtitle = "待接线",
-        status = LibraryEntryStatus.GAP,
-        target = null,
-        gapNote = "典故现仅在阅读页内联气泡展示：点中典故词弹出释义与出处；独立名录页待后续接线。",
+        subtitle = "典故名录 · 本事出处",
+        status = LibraryEntryStatus.READY,
+        target = ExploreTarget.ActivityTarget(AllusionIndexActivity::class.java),
     ),
     ContentLibraryEntry(
         key = "artifact",
         title = "名物",
-        subtitle = "待接线",
-        status = LibraryEntryStatus.GAP,
-        target = null,
-        gapNote = "名物详情 Sheet 尚未接线（OpenArtifact 路由暂未接通）；现仅在阅读气泡中展示名物条目。",
+        subtitle = "名物图录 · 十八类",
+        status = LibraryEntryStatus.READY,
+        target = ExploreTarget.ActivityTarget(ArtifactDetailActivity::class.java),
     ),
 )

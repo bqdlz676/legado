@@ -10,6 +10,7 @@ data class ReaderInfoValues(
     val readProgress: String = "",
     val chapter: String = "",
     val totalChapters: String = "",
+    val remain: String = "",
 )
 
 sealed interface ReaderInfoPart {
@@ -29,16 +30,19 @@ object ReaderInfoTemplate {
     const val READ_PROGRESS = "{阅读进度}"
     const val CHAPTER = "{章节序号}"
     const val TOTAL_CHAPTERS = "{章节总数}"
+    const val REMAIN = "{剩余时长}"
 
     val placeholders = listOf(
         BOOK_NAME, CHAPTER_TITLE, TIME, BATTERY, BATTERY_ICON, BATTERY_NUMBER_ICON,
         PAGE, TOTAL_PAGES, READ_PROGRESS, CHAPTER, TOTAL_CHAPTERS,
+        REMAIN,
     )
 
     fun parse(template: String, values: ReaderInfoValues): List<ReaderInfoPart> {
         val parts = mutableListOf<ReaderInfoPart>()
         val text = StringBuilder()
-        val battery = values.battery.coerceIn(0, 100)
+        // -1 为电量不可用哨兵：`{电量}` 落空串；图标分支在渲染侧同样按 < 0 落空。
+        val rawBattery = values.battery
         var index = 0
 
         fun appendText(value: String) {
@@ -50,7 +54,7 @@ object ReaderInfoTemplate {
                 parts.add(ReaderInfoPart.Text(text.toString()))
                 text.clear()
             }
-            parts.add(ReaderInfoPart.BatteryIcon(battery, showLevel))
+            parts.add(ReaderInfoPart.BatteryIcon(rawBattery, showLevel))
         }
 
         while (index < template.length) {
@@ -96,7 +100,9 @@ object ReaderInfoTemplate {
                 token == BOOK_NAME -> appendText(values.bookName)
                 token == CHAPTER_TITLE -> appendText(values.chapterTitle)
                 token == TIME -> appendText(values.time)
-                token == BATTERY -> appendText("$battery%")
+                token == BATTERY -> appendText(
+                    if (rawBattery < 0) "" else "${rawBattery.coerceIn(0, 100)}%",
+                )
                 token == BATTERY_ICON -> appendBatteryIcon()
                 token == BATTERY_NUMBER_ICON -> appendBatteryIcon(showLevel = true)
                 token == PAGE -> appendText(values.page)
@@ -104,6 +110,7 @@ object ReaderInfoTemplate {
                 token == READ_PROGRESS -> appendText(values.readProgress)
                 token == CHAPTER -> appendText(values.chapter)
                 token == TOTAL_CHAPTERS -> appendText(values.totalChapters)
+                token == REMAIN -> appendText(values.remain)
                 else -> appendText(token)
             }
             index = close + 1

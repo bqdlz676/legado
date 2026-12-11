@@ -51,6 +51,20 @@ class InkGalleryGestureCoreTest {
     }
 
     @Test
+    fun `位移恰等于阈值 不触发翻张 严格大于才裁决`() {
+        // 实读 `swipeIntent`：右滑 `accumulatedDx > thresholdPx`、左滑 `accumulatedDx < -thresholdPx`，
+        // 均为严格不等；等号边界落在 None 侧。比较符翻成 `>=` / `<=` 时本例即红。
+        assertEquals(
+            GalleryNavIntent.None,
+            InkGalleryGestureCore.swipeIntent(threshold, threshold, true, true, false),
+        )
+        assertEquals(
+            GalleryNavIntent.None,
+            InkGalleryGestureCore.swipeIntent(-threshold, threshold, true, true, false),
+        )
+    }
+
+    @Test
     fun `首张右滑到头阻断 不出 Prev 序号不回绕`() {
         val intent = InkGalleryGestureCore.swipeIntent(
             accumulatedDx = threshold + 1f,

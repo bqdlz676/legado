@@ -13,13 +13,16 @@ package io.legado.app.ui.book.read.ink
  */
 object InkExternalOpenCore {
 
-    /** 打开方式：有确认宿主就确认；没有宿主降级直跳；地址不可用则拒绝。 */
+    /**
+     * 打开方式：**一律先确认再跳**，确认载体二选一（系统确认页 / 壳内自绘确认），
+     * 不存在"没确认页就直接甩浏览器"的降级分支。
+     */
     enum class Mode {
         /** 交给确认页（`OpenUrlConfirmActivity`），读者点过才跳。 */
         Confirm,
 
-        /** 无确认宿主时的降级：直接 `ACTION_VIEW`。 */
-        Direct,
+        /** 确认页不可用：由壳层自绘确认（同一决策语义，载体换成壳内弹窗）。 */
+        SelfConfirm,
 
         /** 地址空白 / scheme 不被允许：不开、由调用方出提示。 */
         Blocked,
@@ -37,7 +40,7 @@ object InkExternalOpenCore {
         val raw = url.trim()
         if (raw.isEmpty()) return Mode.Blocked
         if (!isBrowsable(raw)) return Mode.Blocked
-        return if (hasConfirmHost) Mode.Confirm else Mode.Direct
+        return if (hasConfirmHost) Mode.Confirm else Mode.SelfConfirm
     }
 
     /** 只放行 http / https（大小写不敏感）。 */
