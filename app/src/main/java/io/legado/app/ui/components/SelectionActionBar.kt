@@ -56,6 +56,16 @@ class SelectionState<T>(
         }
     }
 
+    /** 显式纳入选择（滑动连选正向落笔用，不做翻转）。 */
+    fun select(item: T) {
+        selectedKeys.add(keyOf(item))
+    }
+
+    /** 显式移出选择（滑动连选反向落笔用，不做翻转）。 */
+    fun deselect(item: T) {
+        selectedKeys.remove(keyOf(item))
+    }
+
     fun selectAll(items: List<T>) {
         selectedKeys.clear()
         items.forEach { selectedKeys.add(keyOf(it)) }
@@ -121,6 +131,7 @@ data class SelectionAction(
  * @param items 当前可见列表（全选 / 反选 / 区间补齐作用于它）。
  * @param mainAction 条体主动作（旧 SelectActionBar 主按钮）。
  * @param actions 次级批量动作（旧溢出菜单等价物）。
+ * @param visible 条体是否可见；拖拽排序会话进行中由宿主置 false，避免拖拽时弹出选择栏。
  */
 @Composable
 fun <T> SelectionActionBar(
@@ -129,7 +140,10 @@ fun <T> SelectionActionBar(
     mainAction: SelectionAction,
     actions: List<SelectionAction>,
     modifier: Modifier = Modifier,
+    visible: Boolean = true,
 ) {
+    if (!visible) return
+
     BackHandler(enabled = state.count > 0) { state.clear() }
 
     Column(

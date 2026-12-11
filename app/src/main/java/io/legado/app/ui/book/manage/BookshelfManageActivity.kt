@@ -81,6 +81,9 @@ class BookshelfManageActivity :
     private var titleState by mutableStateOf("")
     private var clickTitleOpensInfo by mutableStateOf(AppConfig.openBookInfoByClickTitle)
 
+    /** 当前分组是否手动排序（sort=3）；仅手动排序开放拖拽排序。 */
+    private var manualSort by mutableStateOf(false)
+
     private val selectionState = SelectionState<Book>(keyOf = { it.bookUrl })
 
     private val groupRequestCode = 22
@@ -195,6 +198,8 @@ class BookshelfManageActivity :
                     onClick = { selectGroup(groupRequestCode, 0) },
                 ),
                 selectionActions = buildSelectionActions(),
+                manualSort = manualSort,
+                onReorder = ::persistReorder,
             )
         }
     }
@@ -233,6 +238,7 @@ class BookshelfManageActivity :
             }.flowOn(IO).conflate().collect { list ->
                 booksState.clear()
                 booksState.addAll(list)
+                manualSort = AppConfig.getBookSortByGroupId(viewModel.groupId) == 3
             }
         }
     }
@@ -313,6 +319,20 @@ class BookshelfManageActivity :
     private fun toggleClickTitle() {
         AppConfig.openBookInfoByClickTitle = !clickTitleOpensInfo
         clickTitleOpensInfo = AppConfig.openBookInfoByClickTitle
+    }
+
+    /** 拖拽松手落库：沿用既有 `updateBookOrder` 链路写 `order` 有序字段，不另写字段。 */
+    private fun persistReorder(books: List<Book>) {
+        viewModel.updateBookOrder(books, needsOrderReset(books))
+    }
+
+    /**
+     * 是否需要全架重排：当前可见条目存在相同 `order`（旧适配器 `needsOrderReset` 口径）。
+     * 有碰撞时走事务合并全架顺序并重排 1..N；否则只回写被移动条目自身 order。
+     */
+    private fun needsOrderReset(books: List<Book>): Boolean {
+        val orders = books.map { it.order }
+        return orders.size != orders.distinct().size
     }
 
     private fun switchGroup(group: BookGroup) {
