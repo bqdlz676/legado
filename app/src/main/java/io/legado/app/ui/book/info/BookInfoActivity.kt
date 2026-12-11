@@ -967,6 +967,96 @@ class BookInfoActivity :
         }
     }
 
+    /**
+     * 标签点击：先过书源回调（CLICK_BOOK_LABEL），未被脚本接管时按「单源」范围改道书架浮层检索。
+     * 为什么单源化：旧 View 与 ink 新皮两套入口曾各写一份 openShelfSearch，ShelfEntrySweepTest 以调用点数锁契约。
+     * 适用条件：只有在需要改搜索范围口径时改这里；调用点不要各自再拼 scope，也不要新增第二处三参调用。
+     */
+    private fun kindClick(kind: String) {
+        val book = viewModel.getBook(false) ?: return
+        // source 为空时 upKinds 不会挂点击回调，这里直接返回与 UI 可达状态一致。
+        val source = viewModel.bookSource ?: return
+        SourceCallBack.callBackBtn(
+            this,
+            SourceCallBack.CLICK_BOOK_LABEL,
+            source,
+            book,
+            null,
+            result = kind
+        ) {
+            ShelfSearchRouter.openShelfSearch(this, kind, SearchScope(source).toString())
+        }
+    }
+
+    /**
+     * 作者点击 / 长按：全书库检索作者名（不带 scope，A 类入口）。
+     * 为什么走 router：检索只收口到书架页下拉浮层，不再拉起独立搜索页。
+     * 适用条件：关键词口径固定为 book.author；要改口径只改这里，两处入口自动跟随。
+     */
+    private fun authorClick() {
+        viewModel.getBook(false)?.let { book ->
+            SourceCallBack.callBackBtn(
+                this,
+                SourceCallBack.CLICK_AUTHOR,
+                viewModel.bookSource,
+                book,
+                null,
+                result = book.author
+            ) {
+                ShelfSearchRouter.openShelfSearch(this, book.author)
+            }
+        }
+    }
+
+    private fun authorLongClick() {
+        viewModel.getBook(false)?.let { book ->
+            SourceCallBack.callBackBtn(
+                this,
+                SourceCallBack.LONG_CLICK_AUTHOR,
+                viewModel.bookSource,
+                book,
+                null,
+                result = book.author
+            ) {
+                ShelfSearchRouter.openShelfSearch(this, book.author)
+            }
+        }
+    }
+
+    /**
+     * 书名点击 / 长按：全书库检索书名（不带 scope）。
+     * 适用条件同上：口径固定为 book.name。
+     */
+    private fun nameClick() {
+        viewModel.getBook(false)?.let { book ->
+            SourceCallBack.callBackBtn(
+                this,
+                SourceCallBack.CLICK_BOOK_NAME,
+                viewModel.bookSource,
+                book,
+                null,
+                result = book.name
+            ) {
+                ShelfSearchRouter.openShelfSearch(this, book.name)
+            }
+        }
+    }
+
+    private fun nameLongClick() {
+        viewModel.getBook(false)?.let { book ->
+            SourceCallBack.callBackBtn(
+                this,
+                SourceCallBack.LONG_CLICK_BOOK_NAME,
+                viewModel.bookSource,
+                book,
+                null,
+                result = book.name
+            ) {
+                ShelfSearchRouter.openShelfSearch(this, book.name)
+            }
+        }
+    }
+
     private fun showCover(book: Book) {
         binding.ivCover.load(book, false) {
             if (!AppConfig.isEInkMode) {
