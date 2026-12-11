@@ -43,6 +43,10 @@ import org.json.JSONObject
  * 皮层：旧 `activity_place_map.xml`（WebView + 空态 TextView + 推演 chip）已拆除，
  * 改 Compose 装配；WebView 仍走原生互操作（AndroidView），传感器持牌 / JS 桥 / 销毁生命周期
  * 与旧实现逐条对齐，业务路由口径未改。
+ *
+ * 3D 地形：页内互斥档 [TerrainLayerMode]——默认 WebView 二维沙盘；切到 `TERRAIN_3D` 后
+ * 原生 [TerrainGlobeView] 接管，高程 / 投影 / 网格 / 晕渲全走 core/globe 公开 API；两层不同时
+ * 附着，手势不并存。地形层装配失败 / 无高程数据时 [onTerrainUnavailable] 回落沙盘，不白屏。
  */
 class PlaceMapActivity : AppCompatActivity() {
 
@@ -52,8 +56,14 @@ class PlaceMapActivity : AppCompatActivity() {
     /** 空态文案：null = 空态隐藏（沙盘可见）；非空 = 地名未收录 / 无坐标，WebView 隐藏。 */
     private var emptyMessage by mutableStateOf<String?>(null)
 
-    /** WebView 当前是否可见：onResume 传感器申领按此口径，与旧 `visibility == VISIBLE` 一致。 */
-    private var webVisible by mutableStateOf(false)
+    /** 3D 地形目标点：两条分支命中点位后填入；空态分支保持 null。 */
+    private var terrainTarget by mutableStateOf<TerrainTarget?>(null)
+
+    /** 页内图层互斥档：默认 WebView 二维沙盘；同一时刻只有一层附着到视图。 */
+    private var layerMode by mutableStateOf(TerrainLayerMode.WEB_SANDBOX)
+
+    /** 地形层回落提示文案；null = 不展示。 */
+    private var terrainNotice by mutableStateOf<String?>(null)
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -84,9 +94,26 @@ class PlaceMapActivity : AppCompatActivity() {
             }
             w.loadUrl("file:///android_asset/map/three.html?d=" +
                 java.net.URLEncoder.encode(payload.toString(), "UTF-8"))
-            webVisible = true
+            terrainTarget = TerrainTarget(
+                lat = wlat,
+                lng = wlng,
+                zoom = WORLD_PRESET_ZOOM,
+                label = name.ifBlank { "世界地名" },
+                worldBranch = true,
+            )
             return setContentView(ComposeView(this).apply {
-                setContent { PlaceMapScreen(web = web, emptyMessage = null, onBattle = ::openBattle) }
+                setContent {
+                    PlaceMapScreen(
+                        web = web,
+                        emptyMessage = null,
+                        target = terrainTarget,
+                        mode = layerMode,
+                        notice = terrainNotice,
+                        onBattle = ::openBattle,
+                        onSwitchLayer = { layerMode = it },
+                        onTerrainUnavailable = ::onTerrainUnavailable,
+                    )
+                }
             })
         }
 
@@ -104,7 +131,6 @@ class PlaceMapActivity : AppCompatActivity() {
             hit == null -> {
                 // 两表均未收录：走 Missing 兜底，不崩、不空白态之外的假点位
                 emptyMessage = "这个地名还没收录坐标。"
-                webVisible = false
             }
 
             geo == null || geo.lat == null || geo.lng == null -> {
@@ -113,7 +139,6 @@ class PlaceMapActivity : AppCompatActivity() {
                 emptyMessage = geo?.regionLabel?.takeIf { it.isNotBlank() }
                     ?: hit.note.takeIf { it.isNotBlank() }
                     ?: "此地文献推定到县，未收录可标点的坐标。"
-                webVisible = false
             }
 
             else -> {
@@ -171,7 +196,13 @@ class PlaceMapActivity : AppCompatActivity() {
 
                 val data = java.net.URLEncoder.encode(payload.toString(), "UTF-8")
                 w.loadUrl("file:///android_asset/map/three.html?d=$data")
-                webVisible = true
+                terrainTarget = TerrainTarget(
+                    lat = lat,
+                    lng = lng,
+                    zoom = zoom,
+                    label = hit.name.ifBlank { name },
+                    worldBranch = false,
+                )
             }
         }
 
@@ -180,7 +211,12 @@ class PlaceMapActivity : AppCompatActivity() {
                 PlaceMapScreen(
                     web = web,
                     emptyMessage = emptyMessage,
+                    target = terrainTarget,
+                    mode = layerMode,
+                    notice = terrainNotice,
                     onBattle = ::openBattle,
+                    onSwitchLayer = { layerMode = it },
+                    onTerrainUnavailable = ::onTerrainUnavailable,
                 )
             }
         })
@@ -194,6 +230,16 @@ class PlaceMapActivity : AppCompatActivity() {
                 ContextAnchor.getYear()?.let { putExtra("year", it) }
             }
         )
+    }
+
+    /**
+     * 地形层不可用回落：切回 WebView 二维沙盘并留提示。
+     * 触发口径：装配异常 / 高度场为空 / 全链缺瓦（无真实高程）。回落不删地形层状态，
+     * 下次切回可重新装配；沙盘 WebView 在 onCreate 已先加载，回落即有画面。
+     */
+    private fun onTerrainUnavailable(reason: String) {
+        layerMode = TerrainLayerMode.WEB_SANDBOX
+        terrainNotice = reason
     }
 
     /** 近邻排序用的中间结构；平方距离（经度按 0.85 压扁，近似同纬度投影，仅用于就近排序）。 */
@@ -230,8 +276,9 @@ class PlaceMapActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        // 切回前台重申领；空数据分支 WebView 已隐藏，不申领传感器，省功耗（N5 持牌口径）
-        if (webVisible) {
+        // 切回前台重申领；地形层 / 空数据分支 WebView 未附着，不申领传感器，省功耗（N5 持牌口径）
+        val webActive = layerMode == TerrainLayerMode.WEB_SANDBOX && emptyMessage == null
+        if (webActive) {
             GyroBridge.setDisplayRotation(windowManager.defaultDisplay.rotation)
             GyroBridge.acquire(HOST_MAP, this)
         } else {
@@ -280,32 +327,47 @@ class PlaceMapActivity : AppCompatActivity() {
     companion object {
         /** N5 持牌标识：与书架 / 沙盘宿主区分，release 只摘自己的牌，不连带他人。 */
         private const val HOST_MAP = "place-map"
+
+        /** 世界历史地名分支预设缩放档；与既有 payload `zoom: 5` 同口径。 */
+        private const val WORLD_PRESET_ZOOM = 5
     }
 }
 
 /**
- * 古今地图 Compose 屏：沙盘 WebView 占满底层，空态文案居中，「推演」chip 浮于右上。
- * 旧 XML 三层叠放（WebView / 空态 TextView / 推演 chip）层级与位置逐一对齐。
+ * 古今地图 Compose 屏：沙盘 WebView 或 3D 地形层按互斥档二选一附着，空态文案居中，
+ * 图层切换 / 推演 chip 浮于右上。旧 XML 三层叠放层级与位置逐一对齐。
+ *
+ * 手势互斥：`TERRAIN_3D` 档下 WebView 不进组合，手势只由 [TerrainGlobeView] 的 Canvas 接管；
+ * `WEB_SANDBOX` 档下地形层不进组合，手势归 WebView。两层从不叠放，不存在两套交互抢手势。
  */
 @Composable
 private fun PlaceMapScreen(
     web: WebView?,
     emptyMessage: String?,
+    target: TerrainTarget?,
+    mode: TerrainLayerMode,
+    notice: String?,
     onBattle: () -> Unit,
+    onSwitchLayer: (TerrainLayerMode) -> Unit,
+    onTerrainUnavailable: (String) -> Unit,
 ) {
     Box(Modifier.fillMaxSize().background(ComponentTokens.bgPage)) {
-        if (web != null && emptyMessage == null) {
-            AndroidView(
-                factory = { web },
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
-
-        if (emptyMessage != null) {
-            BasicText(
+        when {
+            emptyMessage != null -> BasicText(
                 text = emptyMessage,
                 style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 15.sp),
                 modifier = Modifier.align(Alignment.Center),
+            )
+
+            mode == TerrainLayerMode.TERRAIN_3D && target != null -> TerrainGlobeView(
+                target = target,
+                modifier = Modifier.fillMaxSize(),
+                onUnavailable = onTerrainUnavailable,
+            )
+
+            web != null -> AndroidView(
+                factory = { web },
+                modifier = Modifier.fillMaxSize(),
             )
         }
 
@@ -315,18 +377,55 @@ private fun PlaceMapScreen(
                 .padding(top = 84.dp, end = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
-                modifier = Modifier
-                    .background(ComponentTokens.bgPage, RoundedCornerShape(3.dp))
-                    .border(1.dp, ComponentTokens.colorDivider, RoundedCornerShape(3.dp))
-                    .clickable(onClick = onBattle)
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-            ) {
+            if (!notice.isNullOrBlank()) {
                 BasicText(
-                    text = "推演",
-                    style = TextStyle(color = ComponentTokens.textAccent, fontSize = 13.sp),
+                    text = notice,
+                    style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 12.sp),
+                    modifier = Modifier.padding(end = 10.dp),
                 )
             }
+
+            LayerChip(
+                label = "沙盘",
+                active = mode == TerrainLayerMode.WEB_SANDBOX,
+                onClick = { onSwitchLayer(TerrainLayerMode.WEB_SANDBOX) },
+            )
+            LayerChip(
+                label = "地形",
+                active = mode == TerrainLayerMode.TERRAIN_3D,
+                onClick = { onSwitchLayer(TerrainLayerMode.TERRAIN_3D) },
+            )
+            LayerChip(label = "推演", active = false, accent = true, onClick = onBattle)
         }
+    }
+}
+
+/** 右上功能 chip：沙盘 / 地形为图层互斥切换，推演为路由跳转；描边随激活态收口。 */
+@Composable
+private fun LayerChip(
+    label: String,
+    active: Boolean,
+    onClick: () -> Unit,
+    accent: Boolean = false,
+) {
+    Box(
+        modifier = Modifier
+            .padding(start = 8.dp)
+            .background(ComponentTokens.bgPage, RoundedCornerShape(3.dp))
+            .border(
+                1.dp,
+                if (active) ComponentTokens.textAccent else ComponentTokens.colorDivider,
+                RoundedCornerShape(3.dp),
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+    ) {
+        BasicText(
+            text = label,
+            style = TextStyle(
+                color = if (accent) ComponentTokens.textAccent else ComponentTokens.textPrimary,
+                fontSize = 13.sp,
+            ),
+        )
     }
 }
