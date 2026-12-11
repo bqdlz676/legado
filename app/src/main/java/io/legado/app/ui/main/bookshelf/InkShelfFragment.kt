@@ -286,6 +286,7 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
         chapterTitle = durChapterTitle,
         latestChapterTime = durChapterTime,
         pending = BundledBooksImporter.isPending(this),
+        coverUrl = getDisplayCover(),
     )
 
     private fun openBook(ui: ShelfBookUi) {

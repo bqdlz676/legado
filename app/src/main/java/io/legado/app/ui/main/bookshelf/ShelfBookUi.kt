@@ -24,6 +24,8 @@ data class ShelfBookUi(
     val isNew: Boolean,
     /** 内置装机待装态：正文未就位，卡片文案落「待装」，点开走补齐入口 */
     val pending: Boolean = false,
+    /** 封面地址（展示层直取 Book.getDisplayCover()）；无封面为 null，卡片落素绢占位 */
+    val coverUrl: String? = null,
 )
 
 /**
@@ -95,6 +97,7 @@ fun shelfBookUi(
     latestChapterTime: Long,
     now: Long = System.currentTimeMillis(),
     pending: Boolean = false,
+    coverUrl: String? = null,
 ): ShelfBookUi {
     val chapterProgress = ShelfBookMath.progressOf(durChapterIndex, totalChapterNum)
     val bridge = BookCardGridBridge()
@@ -126,6 +129,7 @@ fun shelfBookUi(
         percentText = if (pending) "待装" else ShelfBookMath.percentText(progress),
         isNew = ShelfBookMath.isNew(latestChapterTime, now),
         pending = pending,
+        coverUrl = coverUrl,
     )
 }
 

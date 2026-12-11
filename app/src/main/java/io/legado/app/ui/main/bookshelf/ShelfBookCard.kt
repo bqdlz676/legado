@@ -44,13 +44,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ShelfParams
+import io.legado.app.ui.image.CoverImage
 import io.legado.app.ui.motion.contract.springSpecFor
 import kotlinx.coroutines.delay
 
 /**
  * 落文 · 竖排书名卡片（切片-10）。
  *
- * - 竖排书名即封面（无封面图），书名右侧一道朱砂竖线，线长 = 阅读进度比例；
+ * - 封面层经统一图片件 [CoverImage] 铺满卡面，竖排书名叠于其上；书名右侧一道朱砂竖线，线长 = 阅读进度比例；
  * - 右缘淡墨水印阅读进度；底部细线进度：朱砂 = 已读，云灰 = 未读；作者 / 章节一行小字；
  * - 阴影 = 暖金色微光溢出（0 0 12px rgba(212,165,74,.3)），不用黑灰阴影、不用 Material elevation；
  * - 触摸卡片：spring 前倾 3D 旋转 5°，微光由暖金转为朱砂；
@@ -265,6 +266,15 @@ fun ShelfBookCard(
                         )
                     },
             ) {
+                // 封面层：统一图片件铺满卡面，书名 / 进度内容叠于其上；无封面落素绢占位。
+                CoverImage(
+                    coverUrl = book.coverUrl,
+                    name = book.title,
+                    author = book.author,
+                    modifier = Modifier.fillMaxSize(),
+                    shape = cardShape,
+                )
+
                 ShelfCardContent(book = book, modifier = Modifier.fillMaxSize())
 
                 // 朱砂按下泛色

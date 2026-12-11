@@ -39,6 +39,7 @@ import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.ToolAction
 import io.legado.app.ui.components.ToolPageScaffold
 import io.legado.app.ui.components.ToolRow
+import io.legado.app.ui.image.CoverImage
 
 /**
  * 落文 · 发现分类分页（Compose 自绘壳）。
@@ -47,8 +48,8 @@ import io.legado.app.ui.components.ToolRow
  * 下拉加载更多、上滑回翻上一页、空态 / 错误态 / 分页页码、条目点击进详情。
  * 本屏只承担渲染与手势编排，旧 RecyclerView 适配器已随 Compose 壳拆除。
  *
- * 兜底：无书且非加载中 → 空态引导文案，不允许空白崩屏；缩略图暂走素绢占位块
- * （第三方图片库接线留待后续图层，与详情封面同一口径）。
+ * 兜底：无书且非加载中 → 空态引导文案，不允许空白崩屏；条目封面经统一图片件
+ * [CoverImage] 加载，加载中 / 无图 / 失败三态走素绢占位，与详情封面同一口径。
  */
 @Composable
 fun ExploreShowScreen(
@@ -185,7 +186,7 @@ private fun CategoryChips(
     }
 }
 
-/** 书卷条目：素绢封面占位 + 书名 / 作者 / 最新章 / 简介 / 标签 + 书架 / 阅读记录圆点。 */
+/** 书卷条目：封面经 [CoverImage] 加载 + 书名 / 作者 / 最新章 / 简介 / 标签 + 书架 / 阅读记录圆点。 */
 @Composable
 private fun BookRow(
     book: SearchBook,
@@ -196,22 +197,13 @@ private fun BookRow(
     val context = LocalContext.current
     ToolRow(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth()) {
-            Box(
-                modifier = Modifier
-                    .size(width = 80.dp, height = 110.dp)
-                    .clip(RoundedCornerShape(ComponentTokens.cardRadius))
-                    .background(ComponentTokens.bgSurface),
-                contentAlignment = Alignment.Center,
-            ) {
-                androidx.compose.foundation.text.BasicText(
-                    text = book.name.take(1),
-                    style = TextStyle(
-                        color = ComponentTokens.textTertiary,
-                        fontSize = 22.sp,
-                        fontFamily = FontFamily.Serif,
-                    ),
-                )
-            }
+            CoverImage(
+                coverUrl = book.coverUrl,
+                name = book.name,
+                author = book.author,
+                sourceOrigin = book.origin,
+                modifier = Modifier.size(width = 80.dp, height = 110.dp),
+            )
             Spacer(Modifier.width(ComponentTokens.spaceSm))
             Column(Modifier.weight(1f).fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

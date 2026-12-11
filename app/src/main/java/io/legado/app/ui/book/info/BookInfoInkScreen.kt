@@ -36,7 +36,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import io.legado.app.data.entities.Book
 import io.legado.app.ui.components.ComponentTokens
@@ -48,7 +47,7 @@ import io.legado.app.ui.components.ToolTopBar
 import io.legado.app.ui.components.contract.ComponentVisualState
 import io.legado.app.ui.components.rememberSpringEnter
 import io.legado.app.ui.components.springEnter
-import io.legado.app.ui.widget.image.CoverImageView
+import io.legado.app.ui.image.CoverImage
 
 /**
  * 详情页渲染状态：全部为扁平值，由 Activity 从 ViewModel / LiveData 折算后传入，Screen 不直接碰 LiveData。
@@ -342,7 +341,7 @@ private fun ScrollableColumn(
     }
 }
 
-/** 封面：复用旧 [CoverImageView] 加载器；无封面由其内部 token（书名作者位图 / 默认图）兜底。 */
+/** 封面：统一图片件 [CoverImage] 加载；加载中 / 无图 / 失败三态走素绢占位，点击 / 长按回调原样保留。 */
 @Composable
 private fun CoverBlock(
     ui: BookInfoInkUi,
@@ -353,25 +352,16 @@ private fun CoverBlock(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.Center,
     ) {
-        AndroidView(
+        CoverImage(
+            coverUrl = ui.coverBook?.getDisplayCover(),
+            name = ui.coverBook?.name,
+            author = ui.coverBook?.author,
+            sourceOrigin = ui.coverBook?.getCoverSourceOrigin(),
             modifier = Modifier
                 .size(width = 110.dp, height = 160.dp)
-                .clip(RoundedCornerShape(ComponentTokens.cardRadius))
                 .border(1.dp, EasternTokens.inkDivider),
-            factory = { ctx ->
-                CoverImageView(ctx).apply {
-                    setOnClickListener { onCoverClick() }
-                    setOnLongClickListener { onCoverLongClick(); true }
-                }
-            },
-            update = { view ->
-                view.load(
-                    path = ui.coverBook?.getDisplayCover(),
-                    name = ui.coverBook?.name,
-                    author = ui.coverBook?.author,
-                    sourceOrigin = ui.coverBook?.getCoverSourceOrigin(),
-                )
-            },
+            onClick = onCoverClick,
+            onLongClick = onCoverLongClick,
         )
     }
 }
