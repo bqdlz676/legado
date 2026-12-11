@@ -1,6 +1,7 @@
 package io.legado.app.ui.main
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,13 +11,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.legado.app.core.globe.FieldBuildResult
 import io.legado.app.core.globe.GlobeCameraContract
 import io.legado.app.core.globe.GlobeCameraPose
@@ -35,9 +40,12 @@ import io.legado.app.core.globe.TerrainMeshTiling
 import io.legado.app.core.globe.scene.GlobeSpheroid
 import io.legado.app.ui.components.ComponentTokens
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
+import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /**
  * 3D 地形目标点：由地图页两条分支（world 世界地名 / local D3 命中）归一后传入。
@@ -47,6 +55,7 @@ import kotlin.math.roundToInt
  * @param zoom 点位缩放档（沿用 WebView payload 口径：world 5、点位 8、面 / 色块 6）
  * @param label 中心地名标注
  * @param worldBranch true = 世界历史地名分支；false = D3 地名栈命中分支
+ * @param campaignId 战役 slug（战役瓦片层用；null / 空白 = 不挂战役标注，不编数据）
  */
 data class TerrainTarget(
     val lat: Double,
@@ -54,6 +63,7 @@ data class TerrainTarget(
     val zoom: Int,
     val label: String,
     val worldBranch: Boolean,
+    val campaignId: String? = null,
 )
 
 /**
@@ -95,14 +105,18 @@ private sealed interface TerrainBuildOutcome {
 }
 
 /**
- * 3D 地形地球仪 Compose 层：core/globe 高程场 → 三角网格 → 球面投影 → 晕渲上色。
+ * 3D 地形地球仪 Compose 层：core/globe 高程场 → 三角网格 → 球面投影 → 晕渲 + 法线光照。
  *
  * 管线（全部消费 core 公开 API，不在本层抄第二份投影 / 高程口径）：
- *  1. [TerrainDemSource] 取采样器，按补丁半宽在后台采 N×N 真实高程（米）；
+ *  1. [TerrainDemSource] 取采样器（战役 slug 挂 BATTLE 局部片，缺片回落 WORLD），按补丁半宽
+ *     在后台采 N×N 真实高程（米）；
  *  2. [TerrainElevationField.create] 建高度场（空 / 非法落不可用分支，不造半残场）；
  *  3. [TerrainMeshTiling.build] 出顶点 / 三角索引；
  *  4. [TerrainHillshade.shade] 出逐格受光系数；
- *  5. [GlobeProjectionTransform] 按相机姿态把「方向 ×(1+隆起)」投到屏幕。
+ *  5. [GlobeProjectionTransform] 按相机姿态把「方向 ×(1+隆起)」投到屏幕；
+ *  6. 法线光照复用晕渲格点的坡度 / 坡向重建局部法线（不二次差分梯度），斜射光 + 环境光叠加。
+ *
+ * 战役瓦片层：[TerrainCampaignOverlay] 取真实战役记录出标注点；缺数据落显式标注，不编点位。
  *
  * 兜底：装配异常 / 空场 / 全链缺瓦 → [onUnavailable] 回传原因，父层切回 WebView 二维沙盘；
  * 本层不出白屏、不崩。手势只在本层附着时由 [pointerInput] 接管，与 WebView 互斥。
@@ -115,6 +129,9 @@ fun TerrainGlobeView(
 ) {
     var model by remember(target) { mutableStateOf<TerrainMeshModel?>(null) }
     var notice by remember(target) { mutableStateOf<String?>(null) }
+    var overlay by remember(target) { mutableStateOf<CampaignOverlayOutcome?>(null) }
+    /** 模型就绪首爆是否已发：避免每帧重复起批，首爆后只由点选 / 新目标触发。 */
+    var centerSpawned by remember(target) { mutableStateOf(false) }
     var camera by remember(target) {
         mutableStateOf(GlobeCameraContract.focusOn(GlobeCameraPose.DEFAULT, target.lat, target.lng))
     }
@@ -124,6 +141,9 @@ fun TerrainGlobeView(
         LocalConfiguration.current.screenWidthDp,
         LocalConfiguration.current.screenHeightDp,
     ).toFloat()
+    val tier = TerrainDemSource.deviceTier(shortSideDp)
+    val burstBudget = ParticleBudget.forTier(tier)
+    val burst = remember(target) { InkBurstController(bounds = placeholderBounds(), budget = burstBudget) }
 
     LaunchedEffect(target) {
         val outcome = withContext(Dispatchers.Default) {
@@ -135,6 +155,11 @@ fun TerrainGlobeView(
             is TerrainBuildOutcome.Ready -> model = outcome.model
             is TerrainBuildOutcome.Unavailable -> notice = outcome.reason
         }
+        // 战役层装配独立于地形成败：缺数据只挂标注，不连带回落沙盘；异常归一为 NoData。
+        overlay = withContext(Dispatchers.Default) {
+            runCatching { TerrainCampaignOverlay.load(target.campaignId) }.getOrNull()
+                ?: CampaignOverlayOutcome.NoData("战役层装配异常，按缺数据兜底")
+        }
     }
 
     // 不可用侧效：模型为空 / 全缺瓦 / 装配失败都回传原因，由父层回落二维沙盘。
@@ -142,6 +167,28 @@ fun TerrainGlobeView(
         val reason = notice
             ?: if (model == null || model!!.missingAll) "高程数据缺失，已回落二维沙盘" else null
         if (reason != null) onUnavailable(reason)
+    }
+
+    // 帧循环：驱动墨爆积分推进并触发重绘；离场随组合销毁，空帧提前返回不做无效遍历。
+    LaunchedEffect(target, model) {
+        var lastFrameMs = System.currentTimeMillis()
+        while (isActive) {
+            withFrameNanos { }
+            val now = System.currentTimeMillis()
+            val dt = (now - lastFrameMs).coerceIn(0L, BURST_MAX_FRAME_MS)
+            lastFrameMs = now
+            burst.step(dt)
+        }
+    }
+
+    val overlayNotice = when (val o = overlay) {
+        is CampaignOverlayOutcome.NoData -> o.reason
+        is CampaignOverlayOutcome.Ready -> if (o.degraded) {
+            "战役记录残缺：" + (o.warnings.firstOrNull() ?: "部分字段按默认值兜底")
+        } else {
+            null
+        }
+        null -> null
     }
 
     Box(modifier) {
@@ -158,10 +205,19 @@ fun TerrainGlobeView(
                         )
                         camera = GlobeCameraContract.zoom(camera, zoom)
                     }
+                }
+                .pointerInput(target) {
+                    detectTapGestures { offset ->
+                        // 点选爆散：触点为墨爆发出生点；粒子受力 / 寿命由积分器真实推进。
+                        burst.setBounds(size.width.toDouble(), size.height.toDouble())
+                        burst.spawn(offset.x.toDouble(), offset.y.toDouble(), burstBudget.perBurst)
+                    }
                 },
         ) {
             drawRect(ComponentTokens.bgPage)
             val mesh = model ?: return@Canvas
+
+            burst.setBounds(size.width.toDouble(), size.height.toDouble())
 
             // LOD 每帧推进：迟滞换档 + morph 帧计数全走 core 策略，本层不自造档位抖动抑制。
             lod = GlobeLodPolicy.advance(GlobeLodPolicy.select(lod, camera.distanceRatio.toDouble()))
@@ -189,20 +245,39 @@ fun TerrainGlobeView(
             // 中心地名标记：暖金辉光 + 金描边，压在补丁中心投影点上。
             val center = transform.project(GlobeProjection.direction(target.lat, target.lng))
             if (center.visible) {
+                val centerOffset = Offset(center.x, center.y)
                 val glowRadius = CENTER_MARK_RADIUS_DP.dp.toPx() * 1.9f
-                drawCircle(ComponentTokens.colorGlow, center, glowRadius, alpha = 0.55f)
+                drawCircle(ComponentTokens.colorGlow, centerOffset, glowRadius, alpha = 0.55f)
                 drawCircle(
                     ComponentTokens.brandGold,
-                    center,
+                    centerOffset,
                     CENTER_MARK_RADIUS_DP.dp.toPx(),
                     style = Stroke(width = 2.dp.toPx()),
                 )
+                // 模型就绪首爆：中心标记处起一批墨爆；后续只由点选 / 新目标触发，不每帧重复起批。
+                if (!centerSpawned) {
+                    burst.spawn(center.x.toDouble(), center.y.toDouble(), burstBudget.perBurst)
+                    centerSpawned = true
+                }
             }
+
+            // 战役标注层：真实战役记录的阵营 / 棋子 / 目标点叠加在地形投影上。
+            (overlay as? CampaignOverlayOutcome.Ready)?.let { ready ->
+                drawCampaignMarkers(transform, ready.markers)
+            }
+
+            // 战役缺数据 / 残缺提示：不显白屏，文案压在地形层左上。
+            overlayNotice?.let { noticeText ->
+                drawNotice(noticeText)
+            }
+
+            // 墨爆粒子：在地形与标注之上叠印墨色 / 金辉颗粒，寿命随积分推进淡出。
+            drawInkBurst(burst)
         }
     }
 }
 
-/** 逐三角填充：受光系数三顶点平均 → 绢帛底色到暖金的插值；背面三角跳过。 */
+/** 逐三角填充：既有晕渲系数 × 法线光照系数三顶点平均；背面三角跳过。 */
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawTerrainMesh(
     mesh: TerrainMeshModel,
     projected: List<GlobeProjectedPoint>,
@@ -217,13 +292,15 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawTerrainMesh(
         if (!pa.visible || !pb.visible || !pc.visible) continue
 
         val coeff = shadeCoefficient(mesh, a, b, c)
+        val lit = shadeLighting(mesh, a, b, c)
+        val combined = (coeff * lit).coerceIn(0.0, 1.0)
         val path = Path().apply {
             moveTo(pa.x, pa.y)
             lineTo(pb.x, pb.y)
             lineTo(pc.x, pc.y)
             close()
         }
-        drawPath(path, reliefColor(coeff))
+        drawPath(path, reliefColor(combined))
     }
 }
 
@@ -240,11 +317,115 @@ private fun shadeCoefficient(mesh: TerrainMeshModel, vararg ids: Int): Double {
     return sum / ids.size
 }
 
+/**
+ * 顶点 → 法线光照系数：复用晕渲格点的坡度 / 坡向重建局部法线（东 X / 南 Y / 上 Z），
+ * 与斜射太阳光点积得 Lambert 受光，再叠环境光；不二次做高度差分，梯度口径沿用 [TerrainHillshade]。
+ */
+private fun shadeLighting(mesh: TerrainMeshModel, vararg ids: Int): Double {
+    var sum = 0.0
+    ids.forEach { id ->
+        val v = mesh.vertices[id]
+        val col = (v.x * (mesh.cols - 1)).roundToInt().coerceIn(0, mesh.cols - 1)
+        val row = (v.y * (mesh.rows - 1)).roundToInt().coerceIn(0, mesh.rows - 1)
+        val cell = mesh.cells.getOrElse(row) { emptyList() }.getOrElse(col) { null }
+        sum += cell?.let { normalLight(it) } ?: AMBIENT_LIGHT
+    }
+    return sum / ids.size
+}
+
+/** 格点法线 → 斜射光 Lambert + 环境光；背光面压到环境光底，不翻成受光。 */
+private fun normalLight(cell: ShadeCell): Double {
+    val normal = shadeNormal(cell)
+    val dot = normal.x * LIGHT_EAST + normal.y * (-LIGHT_NORTH) + normal.z * LIGHT_UP
+    val lambert = dot.coerceAtLeast(0.0)
+    return AMBIENT_LIGHT + (1.0 - AMBIENT_LIGHT) * lambert
+}
+
+/** 由坡度 / 坡向重建单位法线：口径对齐晕渲内核法线 (-gx, -gy, 1) 归一，不重算梯度。 */
+private fun shadeNormal(cell: ShadeCell): GlobeVec3 {
+    val slope = cell.slopeRad
+    val aspect = cell.aspectRad
+    val s = sin(slope)
+    return GlobeVec3(
+        x = -s * sin(aspect),
+        y = s * cos(aspect),
+        z = cos(slope),
+    ).normalize()
+}
+
+/** 战役标注投影上屏：中心金环、阵营棋子、目标金环；越界 / 背面点跳过。 */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawCampaignMarkers(
+    transform: GlobeProjectionTransform,
+    markers: List<CampaignMarker>,
+) {
+    markers.forEach { marker ->
+        val dir = GlobeProjection.direction(marker.lat, marker.lng)
+        val p = transform.project(dir)
+        if (!p.visible) return@forEach
+        val sideColor = parseMarkerColor(marker.colorHex)
+        val pos = Offset(p.x, p.y)
+        when (marker.kind) {
+            CampaignMarkerKind.CENTER -> {
+                drawCircle(ComponentTokens.brandGold, pos, CENTER_MARK_RADIUS_DP.dp.toPx() * 0.8f, alpha = 0.9f)
+            }
+            CampaignMarkerKind.OBJECTIVE -> {
+                drawCircle(
+                    ComponentTokens.brandGold,
+                    pos,
+                    OBJECTIVE_RING_DP.dp.toPx(),
+                    style = Stroke(width = 1.6.dp.toPx()),
+                    alpha = 0.95f,
+                )
+                drawCircle(sideColor, pos, ARMY_DOT_RADIUS_DP.dp.toPx())
+            }
+            CampaignMarkerKind.ARMY -> {
+                drawCircle(sideColor, pos, ARMY_DOT_RADIUS_DP.dp.toPx(), alpha = 0.92f)
+            }
+        }
+    }
+}
+
+/** 墨爆粒子叠印：墨色颗粒为主，高活力粒带金辉芯；寿命进度驱动半径与透明度淡出。 */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawInkBurst(
+    controller: InkBurstController,
+) {
+    controller.aliveParticles().forEach { ink ->
+        val p = ink.particle
+        val lifeTotal = (p.lifeMs + p.ageMs).coerceAtLeast(1L)
+        val fade = (p.lifeMs.toDouble() / lifeTotal).coerceIn(0.0, 1.0)
+        val radius = (PARTICLE_BASE_RADIUS_DP + PARTICLE_ENERGY_RADIUS_DP * ink.energy) * fade
+        if (radius <= 0.5f) return@forEach
+        drawCircle(INK_COLOR, androidx.compose.ui.geometry.Offset(p.x.toFloat(), p.y.toFloat()), radius, alpha = 0.85f * fade)
+        if (ink.energy > 0.78) {
+            drawCircle(ComponentTokens.brandGold, androidx.compose.ui.geometry.Offset(p.x.toFloat(), p.y.toFloat()), radius * 0.45f, alpha = 0.6f * fade)
+        }
+    }
+}
+
+/** 顶层提示文案：缺数据 / 残缺说明，压在地形层左上，不遮挡中心标记。 */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawNotice(text: String) {
+    val paint = android.graphics.Paint().apply {
+        color = ComponentTokens.textSecondary.toArgb()
+        textSize = with(this@drawNotice) { NOTICE_TEXT_SP.sp.toPx() }
+        isAntiAlias = true
+    }
+    drawContext.canvas.nativeCanvas.drawText(text, NOTICE_PAD_DP.dp.toPx(), NOTICE_PAD_DP.dp.toPx(), paint)
+}
+
 /** 晕渲系数 → 颜色：0 暗部绢帛面，1 受光暖金；中段过渡不跳色。 */
 private fun reliefColor(coeff: Double): Color {
     val t = coeff.coerceIn(0.0, 1.0).toFloat()
     return Color.lerp(ComponentTokens.bgSurface, ComponentTokens.brandGold, t)
 }
+
+/** 标注色解析：#RRGGBB 合法值直取，非法回落钢蓝；不随阵营 id 猜色。 */
+private fun parseMarkerColor(hex: String): Color = runCatching {
+    Color(android.graphics.Color.parseColor(hex))
+}.getOrDefault(Color(0xFF3C5C6E))
+
+/** 占位边界：控制器首轮 bounds 由绘制层按视口回填，避免空边界构造非法。 */
+private fun placeholderBounds(): io.legado.app.core.inkburst.field.RectBounds =
+    io.legado.app.core.inkburst.field.RectBounds(0.0, 0.0, 1.0, 1.0)
 
 /**
  * 后台装配地形模型：采样 → 高度场 → 网格 → 晕渲，任一环节不可用返回原因。
@@ -252,13 +433,18 @@ private fun reliefColor(coeff: Double): Color {
  * 不砍晕渲 / 隆起 / 辉光效果；连远档都超则钳到远档格数。
  */
 private fun buildModel(target: TerrainTarget, shortSideDp: Float): TerrainBuildOutcome {
-    val sampler = TerrainDemSource.sampler()
+    val sampler = TerrainDemSource.sampler(target.campaignId)
     val half = TerrainDemSource.patchHalfDeg(target.zoom)
     val west = target.lng - half
     val east = target.lng + half
     val north = target.lat + half
     val south = target.lat - half
-    val zoomZ = TerrainDemSource.sampleZoom(half)
+    val zoomZ = if (target.campaignId.isNullOrBlank()) {
+        TerrainDemSource.sampleZoom(half)
+    } else {
+        // 战役层：挂 BATTLE 局部 z10 成片，缺片由采样器顶替链回落 z9 / WORLD 全球片。
+        TerrainDemSource.battleZoom()
+    }
 
     val tier = TerrainDemSource.deviceTier(shortSideDp)
     var steps = TerrainDemSource.gridSteps(tier)
@@ -353,3 +539,37 @@ private const val VERTICAL_EXAGGERATION: Double = 60.0
 
 /** 中心标记半径（dp）。 */
 private const val CENTER_MARK_RADIUS_DP: Int = 7
+
+/** 战役目标金环半径（dp）。 */
+private const val OBJECTIVE_RING_DP: Int = 10
+
+/** 阵营棋子圆点半径（dp）。 */
+private const val ARMY_DOT_RADIUS_DP: Int = 4
+
+/** 墨粒基础半径（dp）与活力附加半径（dp）。 */
+private const val PARTICLE_BASE_RADIUS_DP: Float = 1.8f
+private const val PARTICLE_ENERGY_RADIUS_DP: Float = 1.6f
+
+/** 墨色颗粒：深墨褐，压在绢帛底色上叠印。 */
+private val INK_COLOR: Color = Color(0xFF241A12)
+
+/** 环境光底：背光面不压黑，保留绢帛面可读层次。 */
+private const val AMBIENT_LIGHT: Double = 0.38
+
+/** 斜射光方位角（度，顺时针自正北）：240° 西北侧光，与晕渲默认 315° 错开补光。 */
+private const val SUN_AZIMUTH_DEG: Double = 240.0
+
+/** 斜射光高度角（度，自地平线仰角）：35° 低侧光，坡面反差明显。 */
+private const val SUN_ALTITUDE_DEG: Double = 35.0
+
+/** 太阳光分量（东向 / 北向 / 上向），局部帧东 X / 南 Y / 上 Z；进程启动时算定一份。 */
+private val LIGHT_EAST: Double = sin(Math.toRadians(SUN_AZIMUTH_DEG)) * cos(Math.toRadians(SUN_ALTITUDE_DEG))
+private val LIGHT_NORTH: Double = cos(Math.toRadians(SUN_AZIMUTH_DEG)) * cos(Math.toRadians(SUN_ALTITUDE_DEG))
+private val LIGHT_UP: Double = sin(Math.toRadians(SUN_ALTITUDE_DEG))
+
+/** 墨爆单帧步长上限（ms）：掉帧钳到 50ms，寿命不一帧倒扣光。 */
+private const val BURST_MAX_FRAME_MS: Long = 50L
+
+/** 提示文案字号（sp）与边距（dp）。 */
+private const val NOTICE_TEXT_SP: Int = 12
+private const val NOTICE_PAD_DP: Int = 14

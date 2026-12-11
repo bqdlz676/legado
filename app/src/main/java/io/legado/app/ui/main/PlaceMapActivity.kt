@@ -100,6 +100,7 @@ class PlaceMapActivity : AppCompatActivity() {
                 zoom = WORLD_PRESET_ZOOM,
                 label = name.ifBlank { "世界地名" },
                 worldBranch = true,
+                campaignId = intent.getStringExtra("campaign"),
             )
             return setContentView(ComposeView(this).apply {
                 setContent {
@@ -202,6 +203,7 @@ class PlaceMapActivity : AppCompatActivity() {
                     zoom = zoom,
                     label = hit.name.ifBlank { name },
                     worldBranch = false,
+                    campaignId = intent.getStringExtra("campaign"),
                 )
             }
         }
