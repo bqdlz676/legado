@@ -17,6 +17,8 @@ import io.legado.app.core.text.layout.linebreak.BreakRules
  * 〔坐标口径〕x 从本行版心左沿起算，为相对值；绝对落点由调用方叠加行起始 x。
  *
  * @property char 字形簇文本；与旧路径 `words` 簇序 1:1（零宽字符并入前一槽）。
+ * @property start 簇在原文本中的半开区间下界（含），回源下标；span / 图片 / 链接按此下标回查。
+ * @property end 簇在原文本中的半开区间上界（不含）。
  * @property x 槽起点 x（px，本行左沿相对）。
  * @property width 槽字身实测宽（px，Paint 度量 advance，不含尾随间隙与拉伸）。
  * @property trailingGap 尾随间隙：混排间隙 + 两端对齐拉伸量（px）。
@@ -25,11 +27,38 @@ import io.legado.app.core.text.layout.linebreak.BreakRules
  */
 data class CoreCharGeom(
     val char: String,
+    val start: Int,
+    val end: Int,
     val x: Float,
     val width: Float,
     val trailingGap: Float,
     val stretch: Float,
     val carriesStretch: Boolean,
+)
+
+/**
+ * 脚注锚点在引擎行序列中的行内定位结果。
+ *
+ * 〔为什么锚点要回注到槽〕引擎分页只给行区间；阅读页要在注号字形原位挂注标 / 跳注，
+ * 必须知道锚点落在哪一行、哪一槽、槽起点 x。锚点原文下标与引擎行区间 1:1 回查，
+ * 匹配不到行时不造落点（留痕交调用方）。
+ *
+ * @property anchorOrdinal 注号在原文中的下标（同原文本基准）。
+ * @property mark 注号展示标记（原样回传，适配层不重编号）。
+ * @property noteId 注条目回查键。
+ * @property noteText 注文原文（只读回传，不裁切不改写）。
+ * @property lineStart 锚点所在行原文区间下界（含）。
+ * @property slotIndex 锚点槽在行内槽序列中的下标；未落到槽为 -1。
+ * @property slotX 锚点槽起点 x（px，本行版心左沿相对）。
+ */
+data class CoreNoteAnchor(
+    val anchorOrdinal: Int,
+    val mark: String,
+    val noteId: String,
+    val noteText: String,
+    val lineStart: Int,
+    val slotIndex: Int,
+    val slotX: Float,
 )
 
 /**
@@ -42,6 +71,7 @@ data class CoreCharGeom(
  * @property overflow 候选位单处拉伸超半字宽，引擎放弃拉伸、回退左对齐。
  * @property stretchAmount 本行实际追加拉伸总量（不含混排间隙）；未拉伸为 0。
  * @property naturalWidth 未加拉伸时的实测自然宽（Σ 字身宽 + 混排间隙）。
+ * @property anchors 落在本行的脚注锚点行内定位结果；无注锚为空表。
  */
 data class CoreLineGeom(
     val lineStart: Int,
@@ -51,6 +81,7 @@ data class CoreLineGeom(
     val overflow: Boolean,
     val stretchAmount: Float,
     val naturalWidth: Float,
+    val anchors: List<CoreNoteAnchor> = emptyList(),
 )
 
 /**
@@ -88,9 +119,11 @@ internal object CoreLineMeasurer {
      * @param lineText 行文本（原文区间直摘，内核不补不删）。
      * @param lineStart 行原文下界，回写进几何便于调用方对齐下标。
      * @param availableWidth 版心可用宽 px。
-     * @param justify 是否两端对齐；否则左对齐。
+     * @param alignMode 行内对齐模式（LEFT / JUSTIFY / CENTER / RIGHT），直接委托引擎 Justifier。
      * @param paragraphStart 是否段首行（缩进 / 拉伸裁决口径）。
      * @param paragraphEnd 是否段尾行（段尾行不拉伸）。
+     * @param indentChars 首行缩进字数；0 顶格。
+     * @param hangingIndent 是否悬挂缩进：段首顶格、其余行右移缩进宽；段首标点悬挂分支传入。
      * @param charWidth 参考字宽（混排间隙与半字宽上限基准），取 `paint.textSize`。
      * @param reviewCharWidth 评论标记字符兜底宽（旧 `getTextWidthsCompat` 同口径）。
      */
@@ -99,9 +132,11 @@ internal object CoreLineMeasurer {
         lineText: String,
         lineStart: Int,
         availableWidth: Float,
-        justify: Boolean,
+        alignMode: Justifier.AlignMode,
         paragraphStart: Boolean,
         paragraphEnd: Boolean,
+        indentChars: Int,
+        hangingIndent: Boolean,
         charWidth: Float,
         reviewCharWidth: Float,
     ): CoreLineGeom? {
@@ -114,6 +149,8 @@ internal object CoreLineMeasurer {
         // 簇归并：零宽字符并入前一槽，与旧 measureTextSplit 分列一致。
         val clusterTexts = ArrayList<String>(n)
         val clusterWidths = ArrayList<Float>(n)
+        val clusterStarts = ArrayList<Int>(n)
+        val clusterEnds = ArrayList<Int>(n)
         var i = 0
         while (i < n) {
             val base = i++
@@ -124,6 +161,8 @@ internal object CoreLineMeasurer {
             }
             clusterTexts.add(lineText.substring(base, i))
             clusterWidths.add(clusterWidth)
+            clusterStarts.add(lineStart + base)
+            clusterEnds.add(lineStart + i)
         }
 
         val slots = clusterTexts.map { CharSlot(it[0], classify(it[0])) }
@@ -138,8 +177,8 @@ internal object CoreLineMeasurer {
         )
         val result = Justifier.align(
             input = input,
-            mode = if (justify) Justifier.AlignMode.JUSTIFY else Justifier.AlignMode.LEFT,
-            indent = Indent.Policy(0, hanging = false),
+            mode = alignMode,
+            indent = Indent.Policy(indentChars.coerceAtLeast(0), hanging = hangingIndent),
             spacing = MixedSpacing.Policy.ENABLED,
             charWidth = charWidth.coerceAtLeast(1f),
         )
@@ -155,6 +194,8 @@ internal object CoreLineMeasurer {
             val stretchSite = result.stretched && next != null && isStretchable(slot, next)
             CoreCharGeom(
                 char = clusterTexts[index],
+                start = clusterStarts[index],
+                end = clusterEnds[index],
                 x = slot.x,
                 width = slot.width,
                 trailingGap = slot.trailingGap,
