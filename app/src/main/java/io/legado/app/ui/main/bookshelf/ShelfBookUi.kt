@@ -22,6 +22,8 @@ data class ShelfBookUi(
     val percentText: String,
     /** 是否最近新增（顶部横幅计数来源） */
     val isNew: Boolean,
+    /** 内置装机待装态：正文未就位，卡片文案落「待装」，点开走补齐入口 */
+    val pending: Boolean = false,
 )
 
 /**
@@ -92,6 +94,7 @@ fun shelfBookUi(
     chapterTitle: String?,
     latestChapterTime: Long,
     now: Long = System.currentTimeMillis(),
+    pending: Boolean = false,
 ): ShelfBookUi {
     val chapterProgress = ShelfBookMath.progressOf(durChapterIndex, totalChapterNum)
     val bridge = BookCardGridBridge()
@@ -109,7 +112,10 @@ fun shelfBookUi(
     val normalizer = DefaultTextNormalizer()
     val titleText = normalizer.normalize(title).takeIf { it.isNotBlank() } ?: "无名卷"
     val authorText = normalizer.normalize(author).takeIf { it.isNotBlank() } ?: "佚名"
-    val chapterText = chapterTitle?.takeIf { it.isNotBlank() } ?: "未起读"
+    val chapterText = when {
+        pending -> "待装"
+        else -> chapterTitle?.takeIf { it.isNotBlank() } ?: "未起读"
+    }
     val fallbackId = id.ifBlank { "$titleText|$authorText" }
     return ShelfBookUi(
         id = fallbackId,
@@ -117,8 +123,9 @@ fun shelfBookUi(
         author = authorText,
         chapterText = chapterText,
         progress = progress,
-        percentText = ShelfBookMath.percentText(progress),
+        percentText = if (pending) "待装" else ShelfBookMath.percentText(progress),
         isNew = ShelfBookMath.isNew(latestChapterTime, now),
+        pending = pending,
     )
 }
 

@@ -27,6 +27,7 @@ import io.legado.app.ui.book.read.sharecard.ShareCardInput
 import io.legado.app.ui.book.read.sharecard.ShareCardPreviewSheet
 import io.legado.app.ui.book.read.sharecard.ShareWatermarkConfig
 import io.legado.app.ui.book.read.stats.ReadStatsActivity
+import io.legado.app.model.bookshelf.BundledBooksImporter
 import io.legado.app.ui.main.MainFragmentInterface
 import io.legado.app.ui.main.gallery.WarGallerySheet
 import io.legado.app.ui.main.search.InkSearchViewModel
@@ -284,12 +285,19 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
         totalChapterNum = totalChapterNum,
         chapterTitle = durChapterTitle,
         latestChapterTime = durChapterTime,
+        pending = BundledBooksImporter.isPending(this),
     )
 
     private fun openBook(ui: ShelfBookUi) {
         val book = books.firstOrNull { it.bookUrl == ui.id }
             ?: books.firstOrNull { it.name == ui.title && it.author == ui.author }
             ?: return
+        // 待装条目不进阅读页：正文未落库，点开直接走数据馆补齐入口，避免空章节 / 空正文。
+        if (BundledBooksImporter.isPending(book)) {
+            BundledBooksImporter.requestFill(book)
+            toastOnUi("正文待装，已为你打开数据馆补齐")
+            return
+        }
         startActivityForBook(book)
     }
 

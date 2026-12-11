@@ -89,6 +89,7 @@ import io.legado.app.ui.book.search.SearchScope
 import io.legado.app.ui.book.search.SourceCompareSheetDialog
 import io.legado.app.ui.main.bookshelf.ShelfSearchRouter
 import io.legado.app.model.SourceCallBack
+import io.legado.app.model.bookshelf.BundledBooksImporter
 import io.legado.app.ui.association.OnLineImportActivity
 import io.legado.app.ui.book.source.edit.BookSourceEditActivity
 import io.legado.app.ui.book.toc.TocActivityResult
@@ -923,6 +924,10 @@ class BookInfoActivity :
     private fun upKinds(book: Book) = binding.run {
         lifecycleScope.launch {
             var kinds = book.getKindList()
+            // 内置待装条目：标签行追加「待装」；阅读按钮拦截走数据馆补齐（tvRead 已处理）。
+            if (BundledBooksImporter.isPending(book)) {
+                kinds = kinds.toMutableList().apply { add("待装") }
+            }
             if (book.isLocal) {
                 withContext(IO) {
                     val size = try {
@@ -1151,6 +1156,12 @@ class BookInfoActivity :
         }
         tvRead.setOnClickListener {
             viewModel.getBook()?.let { book ->
+                // 待装条目不进阅读页：正文未落库，先走数据馆补齐入口，避免空章节 / 空正文。
+                if (BundledBooksImporter.isPending(book)) {
+                    BundledBooksImporter.requestFill(book)
+                    toastOnUi("正文待装，已为你打开数据馆补齐")
+                    return@setOnClickListener
+                }
                 if (book.isWebFile) {
                     showWebFileDownloadAlert {
                         readBook(it)

@@ -42,6 +42,7 @@ import io.legado.app.model.analyzeRule.AnalyzeUrl
 import io.legado.app.model.localBook.LocalBook
 import io.legado.app.model.webBook.WebBook
 import io.legado.app.model.SourceCallBack
+import io.legado.app.model.bookshelf.BundledBooksImporter
 import io.legado.app.ui.login.SourceLoginJsExtensions
 import io.legado.app.utils.ArchiveUtils
 import io.legado.app.utils.UrlUtil
@@ -290,6 +291,12 @@ class BookInfoViewModel(application: Application) : BaseViewModel(application) {
         isFromBookInfo: Boolean = false,
         oldBook: Book = book.copy(),
     ) {
+        // 内置待装条目：正文未落库，不尝试本地分章（缺文件会抛空目录）；目录留空，补齐入口在详情 / 书架。
+        if (BundledBooksImporter.isPending(book)) {
+            chapterListData.postValue(emptyList())
+            bookData.postValue(book)
+            return
+        }
         if (book.isLocal) {
             execute(scope) {
                 LocalBook.getChapterList(book).let {
