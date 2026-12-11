@@ -17,6 +17,8 @@ on:
 
 permissions:
   contents: read
+  # 手动触发自证要用 Actions 读权限查"该 sha 上有没有成功的 Verify"。
+  actions: read
 
 # 并发口径（2026-11-27 Q472 定稿，取代旧 K-20 注释）：
 # - group 带 github.ref：同分支串行排队，跨分支互不进同一组、不互斥打断；组键不含事件名，
@@ -59,6 +61,28 @@ jobs:
           fetch-depth: 0
           # workflow_run 事件默认检出源 run 的提交；显式指定 head_sha，手动触发回退 github.sha。
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      # 手动触发必须自证：该 sha 上必须已有成功的 Verify，否则拒绝出包。
+      # 为什么加：2026-12-10 我用 workflow_dispatch 直接出包，绕过了"Verify 绿才打包"的闸门，
+      # 交出去的包只能靠"同一个 sha 在别的分支绿过"外推，流水线顺序本身没被验证。
+      # 只对手动触发生效：workflow_run 事件已由 conclusion == success 把关。
+      - name: Refuse dispatch without a green Verify for this sha
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          sha="$(git rev-parse HEAD)"
+          echo "sha=$sha"
+          count="$(curl -sS -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/runs?head_sha=$sha&per_page=100" \
+            | python3 -c "import json,sys;d=json.load(sys.stdin);print(sum(1 for r in d.get('workflow_runs',[]) if r.get('name')=='Verify (unit tests)' and r.get('conclusion')=='success'))")"
+          echo "同 sha 的成功 Verify 次数: $count"
+          if [ "$count" -lt 1 ]; then
+            echo "::error::该 sha 上没有成功的 Verify，拒绝出包（未证）。先让 Verify 跑绿再来。"
+            exit 1
+          fi
+        shell: bash
 
       - name: Classify changed files into lane
         id: classify
