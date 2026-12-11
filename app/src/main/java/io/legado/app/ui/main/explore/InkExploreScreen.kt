@@ -1,466 +1,482 @@
 package io.legado.app.ui.main.explore
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.legado.app.utils.toTimeAgo
+import io.legado.app.ui.card.CardTokens
+import io.legado.app.ui2.emptystate.EmptyStateVariants
+import io.legado.app.ui2.emptystate.EmptyVariant
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
- * 落文 · 发现页（主壳 EXPLORE 槽挂载页）
+ * 落文 · 发现页（D21 手卷）
  *
- * 四区块，数据全部来自既有书架 / 分组 / 书源只读流（见 [rememberExploreLoadState]）：
- * 1. 继续阅读：最近在读的书，点击回阅读页；
- * 2. 我的分组：分组名 + 组内前若干本竖排书名小卡，点击分组进书架管理落点，点击单本进阅读页；
- * 3. 内容库入口：字典 / 地名 / 人物可达；典故 / 名物无独立宿主，置灰并标注现状落点；
- * 4. 书源与搜索：检索入口 + 已启用书源摘要行。
+ * 形态口径来自 `docs/落文-模块契约索引.md:216`：「纯横向手卷（无限右划）：今日一瞥/战役沙盘/
+ * 典籍/专题/最近更新 + 地图/世界/马克思/党史/名物/战役标签卡片；骨架屏灰块 + 暖金斜向光带
+ * 1.5s 扫过，数据到错开 60ms 淡入」。故本屏**只有横轴**：整页纵向滚动已移除，每一「列」是一个
+ * 区，列内卡片纵向排列，列与列之间靠右划推进。
  *
- * 空态规则：整页空态只在书架真的一本书都没有时出现；子区无数据只隐藏该子区，不留空壳。
- * 不引 MaterialTheme / Material ripple；颜色只取 [InkExploreTokens]。
+ * 为什么骨架与错开淡入写在本屏而不是卡片里：规格管的是整页节奏（1500ms 扫过 / 60ms 错开），
+ * 卡片只管自己五态的静态外观；节奏放页面层，才不会每张卡各跑一套时间轴。
+ *
+ * @param state    整页加载态（加载 / 内容 / 空 / 错误 / 离线）
+ * @param lowSpec  低端机兜底：光带与错开淡入整体停用（只砍动效，不砍内容）
  */
-
 @Composable
 fun InkExploreScreen(
     state: ExploreLoadState,
     modifier: Modifier = Modifier,
-    onOpenBook: (String) -> Unit = {},
-    onOpenGroup: (Long) -> Unit = {},
-    onSearch: () -> Unit = {},
-    onOpenLibrary: (ContentLibraryEntry) -> Unit = {},
+    lowSpec: Boolean = false,
+    onBattleClick: (BattleFeatured) -> Unit = {},
+    onClassicClick: (ClassicBook) -> Unit = {},
+    onTopicClick: (AllusionTopic) -> Unit = {},
     onRetry: () -> Unit = {},
+    onSearchClick: (() -> Unit)? = null,
+    onTagClick: (ExploreTag) -> Unit = {},
 ) {
-    when (state) {
-        ExploreLoadState.Loading -> ExploreSkeleton(modifier)
-        ExploreLoadState.Empty -> ExploreEmptyState(
-            title = "书架还没有书",
-            hint = "从书源检索导入，或把本地书籍加入书架后，这里会显示最近在读与我的分组。",
-            modifier = modifier,
-            actionLabel = "去检索",
-            onAction = onSearch,
-        )
-        is ExploreLoadState.Error -> ExploreEmptyState(
-            title = "加载失败",
-            hint = state.message.ifBlank { "数据暂时取不到，可重试一次" },
-            modifier = modifier,
-            actionLabel = "重试",
-            onAction = onRetry,
-        )
-        ExploreLoadState.Offline -> ExploreEmptyState(
-            title = "当前离线",
-            hint = "离线状态下仅保留本地已缓存内容，联网后可再刷新。",
-            modifier = modifier,
-        )
-        is ExploreLoadState.Content -> ExploreBody(
-            state = state,
-            modifier = modifier,
-            onOpenBook = onOpenBook,
-            onOpenGroup = onOpenGroup,
-            onSearch = onSearch,
-            onOpenLibrary = onOpenLibrary,
-        )
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(InkExploreTokens.BgPage)
+    ) {
+        Crossfade(
+            targetState = state,
+            animationSpec = tween(
+                durationMillis = InkExploreTokens.PageMs.toInt(),
+                easing = InkExploreTokens.PageTurn
+            ),
+            label = "exploreStateCrossfade"
+        ) { target ->
+            when (target) {
+                ExploreLoadState.Loading -> LoadingRoll(lowSpec)
+
+                is ExploreLoadState.Content -> {
+                    if (target.battles.isEmpty() &&
+                        target.classics.isEmpty() &&
+                        target.topics.isEmpty()
+                    ) {
+                        EmptyStateVariants(EmptyVariant.FirstRun, onAction = onRetry)
+                    } else {
+                        ContentRoll(
+                            state = target,
+                            lowSpec = lowSpec,
+                            onBattleClick = onBattleClick,
+                            onClassicClick = onClassicClick,
+                            onTopicClick = onTopicClick,
+                            onSearchClick = onSearchClick,
+                            onTagClick = onTagClick,
+                        )
+                    }
+                }
+
+                ExploreLoadState.Empty -> EmptyStateVariants(
+                    EmptyVariant.FirstRun,
+                    onAction = onRetry,
+                )
+
+                is ExploreLoadState.Error -> EmptyStateVariants(
+                    variant = EmptyVariant.Unavailable,
+                    description = target.message.ifEmpty { "数据暂时取不到，可重试一次" },
+                    onAction = onRetry,
+                )
+
+                ExploreLoadState.Offline -> EmptyStateVariants(
+                    variant = EmptyVariant.Unavailable,
+                    description = "已为你保留本地典藏，联网后更新专题与典故",
+                    onAction = onRetry,
+                )
+            }
+        }
     }
 }
 
+/** 手卷标签卡种类（D21 六卡）；用枚举而非字符串，避免调用方拼错变成死键。 */
+enum class ExploreTag { Map, World, Marx, Cpc, Artifact, Battle }
+
+/**
+ * 内容手卷：横轴滚动，列内纵向。
+ *
+ * 每列宽度固定，右划可一直推到最后一列；列内不再放第二个纵向滚动手势（避免同向嵌套冲突），
+ * 内容超出列高时由卡片自身裁剪，不吞掉横向滑动。
+ */
 @Composable
-private fun ExploreBody(
+private fun ContentRoll(
     state: ExploreLoadState.Content,
-    modifier: Modifier,
-    onOpenBook: (String) -> Unit,
-    onOpenGroup: (Long) -> Unit,
-    onSearch: () -> Unit,
-    onOpenLibrary: (ContentLibraryEntry) -> Unit,
+    lowSpec: Boolean,
+    onBattleClick: (BattleFeatured) -> Unit,
+    onClassicClick: (ClassicBook) -> Unit,
+    onTopicClick: (AllusionTopic) -> Unit,
+    onSearchClick: (() -> Unit)?,
+    onTagClick: (ExploreTag) -> Unit,
+) {
+    val roll = rememberScrollState()
+    Row(
+        modifier = Modifier
+            .fillMaxSize()
+            .horizontalScroll(roll)
+            .padding(vertical = 18.dp),
+        horizontalArrangement = Arrangement.spacedBy(InkExploreTokens.CardGap),
+    ) {
+        TitleColumn(index = 0, lowSpec = lowSpec, onSearchClick = onSearchClick)
+        RollColumn(index = 1, lowSpec = lowSpec, width = 286.dp) {
+            BattleSection(battles = state.battles, onBattleClick = onBattleClick)
+        }
+        RollColumn(index = 2, lowSpec = lowSpec, width = 292.dp) {
+            ClassicSection(classics = state.classics, onClassicClick = onClassicClick)
+        }
+        RollColumn(index = 3, lowSpec = lowSpec, width = 300.dp) {
+            TopicSection(
+                topics = state.topics,
+                lowSpec = lowSpec,
+                onTopicClick = onTopicClick,
+            )
+        }
+        RollColumn(index = 4, lowSpec = lowSpec, width = 260.dp) {
+            TagColumn(onTagClick = onTagClick)
+        }
+        Spacer(Modifier.width(InkExploreTokens.PagePadding))
+    }
+}
+
+/**
+ * 单列外壳：固定宽度 + 错开淡入。
+ *
+ * 为什么错开 60ms：规格「数据到错开 60ms 淡入」——按列序号乘 60ms 作延迟，五列依次亮起，
+ * 读感是「手卷展开」而不是「一屏突然出现」。低端机直接显示，不延迟。
+ */
+@Composable
+private fun RollColumn(
+    index: Int,
+    lowSpec: Boolean,
+    width: Dp,
+    content: @Composable () -> Unit,
 ) {
     Column(
-        modifier = modifier
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = InkExploreTokens.PagePadding, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(InkExploreTokens.CardGap),
+        modifier = Modifier
+            .width(width)
+            .fillMaxHeight()
+            .staggerIn(index = index, enabled = !lowSpec),
     ) {
-        HeaderBar()
-        SearchSourceCard(
-            summary = state.sourceSummary,
-            onSearch = onSearch,
-        )
-        if (state.continueReading.isNotEmpty()) {
-            ContinueSection(books = state.continueReading, onOpenBook = onOpenBook)
-        }
-        if (state.groups.isNotEmpty()) {
-            GroupSection(groups = state.groups, onOpenGroup = onOpenGroup, onOpenBook = onOpenBook)
-        }
-        LibrarySection(entries = state.libraryEntries, onOpen = onOpenLibrary)
+        content()
     }
 }
 
+/** 左端标题列：「发现」竖排 + 日期 + 检索入口（原文-10:60 八字手卷口径里的定场列）。 */
 @Composable
-private fun HeaderBar() {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+private fun TitleColumn(
+    index: Int,
+    lowSpec: Boolean,
+    onSearchClick: (() -> Unit)?,
+) {
+    Column(
+        modifier = Modifier
+            .width(76.dp)
+            .fillMaxHeight()
+            .padding(start = InkExploreTokens.PagePadding)
+            .staggerIn(index = index, enabled = !lowSpec),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        Box(
+            Modifier
+                .width(3.dp)
+                .height(22.dp)
+                .background(InkExploreTokens.TextAccent)
+        )
+        Spacer(Modifier.height(12.dp))
+        BasicText(
+            text = "发\n现",
+            style = TextStyle(
+                fontFamily = FontFamily.Serif,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 22.sp,
+                lineHeight = 28.sp,
+                color = InkExploreTokens.TextPrimary,
+            ),
+        )
+        Spacer(Modifier.height(10.dp))
+        BasicText(
+            text = todayStamp(),
+            style = TextStyle(
+                fontFamily = FontFamily.Serif,
+                fontSize = 10.sp,
+                color = InkExploreTokens.TextTertiary,
+            ),
+        )
+        if (onSearchClick != null) {
+            val interaction = rememberInkCardInteraction()
+            Spacer(Modifier.height(14.dp))
+            Box(
+                modifier = Modifier
+                    .inkClickable(interaction, onSearchClick)
+                    .padding(4.dp)
+            ) {
+                BasicText(
+                    text = "检\n索",
+                    style = TextStyle(
+                        fontFamily = FontFamily.Serif,
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp,
+                        color = InkExploreTokens.BrandCopper,
+                    ),
+                )
+            }
+        }
+    }
+}
+
+/** 六张标签卡列：两列栅格，每张卡只做跳转入口（索引:223 口径）。 */
+@Composable
+private fun TagColumn(onTagClick: (ExploreTag) -> Unit) {
+    Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier
                     .width(3.dp)
-                    .height(20.dp)
-                    .background(InkExploreTokens.TextAccent)
+                    .height(16.dp)
+                    .background(InkExploreTokens.ColorDivider)
             )
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(10.dp))
             BasicText(
-                text = "发 现",
+                text = "标签",
                 style = TextStyle(
-                    fontSize = 18.sp,
-                    color = InkExploreTokens.TextPrimary,
                     fontFamily = FontFamily.Serif,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
+                    color = InkExploreTokens.TextPrimary,
                 ),
             )
         }
-        BasicText(
-            text = "书架 · 分组 · 内容库",
-            style = TextStyle(fontSize = 10.sp, color = InkExploreTokens.TextTertiary),
+        Spacer(Modifier.height(12.dp))
+        val rows = listOf(
+            listOf(ExploreTag.Map to "地图", ExploreTag.World to "世界"),
+            listOf(ExploreTag.Marx to "马克思", ExploreTag.Cpc to "党史"),
+            listOf(ExploreTag.Artifact to "名物", ExploreTag.Battle to "战役"),
         )
-    }
-}
-
-// ─────────────────────────── 区块四：书源与搜索 ───────────────────────────
-
-@Composable
-private fun SearchSourceCard(
-    summary: SourceSummary?,
-    onSearch: () -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(InkExploreTokens.BgSurface)
-            .border(1.dp, InkExploreTokens.BrandGold.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onSearch),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            BasicText(
-                text = "⌕",
-                style = TextStyle(fontSize = 16.sp, color = InkExploreTokens.TextSecondary),
-            )
-            BasicText(
-                text = "检索书名、作者",
-                style = TextStyle(fontSize = 13.sp, color = InkExploreTokens.TextTertiary),
-            )
-        }
-        BasicText(
-            text = summaryLine(summary),
-            style = TextStyle(fontSize = 10.sp, color = InkExploreTokens.TextSecondary),
-        )
-    }
-}
-
-private fun summaryLine(summary: SourceSummary?): String {
-    if (summary == null || summary.enabledSourceCount == 0) return "暂无已启用书源"
-    val update = if (summary.latestUpdateTime > 0) summary.latestUpdateTime.toTimeAgo() + "前" else "暂无更新记录"
-    return "已启用书源 ${summary.enabledSourceCount} 个 · 可发现 ${summary.enabledExploreCount} 个 · 最近更新 $update"
-}
-
-// ─────────────────────────── 区块一：继续阅读 ───────────────────────────
-
-@Composable
-private fun ContinueSection(
-    books: List<ContinueReadingBook>,
-    onOpenBook: (String) -> Unit,
-) {
-    SectionHeader("继续阅读")
-    Row(
-        modifier = Modifier.horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(InkExploreTokens.CardGap),
-    ) {
-        books.forEach { book ->
-            ContinueReadingCard(book = book, onClick = { onOpenBook(book.bookUrl) })
-        }
-    }
-}
-
-@Composable
-private fun ContinueReadingCard(
-    book: ContinueReadingBook,
-    onClick: () -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .width(200.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(InkExploreTokens.BgSurface)
-            .border(1.dp, InkExploreTokens.BrandGold.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        BasicText(
-            text = book.title,
-            style = TextStyle(
-                fontSize = 15.sp,
-                color = InkExploreTokens.TextPrimary,
-                fontFamily = FontFamily.Serif,
-                fontWeight = FontWeight.SemiBold,
-            ),
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        BasicText(
-            text = "${book.author} · ${book.chapterText}",
-            style = TextStyle(fontSize = 11.sp, color = InkExploreTokens.TextSecondary),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            ProgressBar(progress = book.progress)
-            BasicText(
-                text = book.percentText,
-                style = TextStyle(fontSize = 10.sp, color = InkExploreTokens.TextTertiary),
-            )
-        }
-    }
-}
-
-@Composable
-private fun ProgressBar(progress: Float) {
-    Box(
-        modifier = Modifier
-            .width(88.dp)
-            .height(3.dp)
-            .clip(RoundedCornerShape(2.dp))
-            .background(InkExploreTokens.ColorDivider),
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(progress.coerceIn(0f, 1f))
-                .height(3.dp)
-                .background(InkExploreTokens.BrandGold),
-        )
-    }
-}
-
-// ─────────────────────────── 区块二：我的分组 ───────────────────────────
-
-@Composable
-private fun GroupSection(
-    groups: List<ShelfGroupCard>,
-    onOpenGroup: (Long) -> Unit,
-    onOpenBook: (String) -> Unit,
-) {
-    SectionHeader("我的分组")
-    Column(verticalArrangement = Arrangement.spacedBy(InkExploreTokens.CardGap)) {
-        groups.forEach { group ->
-            GroupCard(
-                group = group,
-                onClickGroup = { onOpenGroup(group.groupId) },
-                onClickBook = onOpenBook,
-            )
-        }
-    }
-}
-
-@Composable
-private fun GroupCard(
-    group: ShelfGroupCard,
-    onClickGroup: () -> Unit,
-    onClickBook: (String) -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(InkExploreTokens.BgSurface)
-            .border(1.dp, InkExploreTokens.BrandGold.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
-            .clickable(onClick = onClickGroup)
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            BasicText(
-                text = group.name,
-                style = TextStyle(
-                    fontSize = 15.sp,
-                    color = InkExploreTokens.TextPrimary,
-                    fontFamily = FontFamily.Serif,
-                    fontWeight = FontWeight.SemiBold,
-                ),
-            )
-            BasicText(
-                text = "${group.bookCount} 卷",
-                style = TextStyle(fontSize = 10.sp, color = InkExploreTokens.TextTertiary),
-            )
-        }
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            group.books.forEach { book ->
-                GroupBookChip(book = book, onClick = { onClickBook(book.bookUrl) })
-            }
-        }
-    }
-}
-
-@Composable
-private fun GroupBookChip(
-    book: ShelfGroupBook,
-    onClick: () -> Unit,
-) {
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(InkExploreTokens.BgPage)
-            .border(1.dp, InkExploreTokens.ColorDivider, RoundedCornerShape(8.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 6.dp),
-    ) {
-        BasicText(
-            text = book.title,
-            style = TextStyle(fontSize = 11.sp, color = InkExploreTokens.TextSecondary),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-// ─────────────────────────── 区块三：内容库入口 ───────────────────────────
-
-@Composable
-private fun LibrarySection(
-    entries: List<ContentLibraryEntry>,
-    onOpen: (ContentLibraryEntry) -> Unit,
-) {
-    SectionHeader("内容库")
-    Column(verticalArrangement = Arrangement.spacedBy(InkExploreTokens.CardGap)) {
-        entries.chunked(3).forEach { row ->
+        rows.forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(InkExploreTokens.CardGap)) {
-                row.forEach { entry ->
-                    LibraryEntryCard(entry = entry, onClick = { onOpen(entry) })
+                row.forEach { (tag, label) ->
+                    TagCard(label = label, accent = tag == ExploreTag.Cpc) {
+                        onTagClick(tag)
+                    }
                 }
             }
+            Spacer(Modifier.height(InkExploreTokens.CardGap))
         }
     }
 }
 
+/** 单张标签卡：竖排二字；党史卡走朱砂描边（原文-10:60「党史（朱砂边框毛玻璃底）」）。 */
 @Composable
-private fun LibraryEntryCard(
-    entry: ContentLibraryEntry,
-    onClick: () -> Unit,
-) {
-    val ready = entry.status == LibraryEntryStatus.READY
-    val interaction = rememberInkCardInteraction(disabled = !ready)
-    Column(
+private fun TagCard(label: String, accent: Boolean, onClick: () -> Unit) {
+    val interaction = rememberInkCardInteraction()
+    Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(14.dp))
+            .width(112.dp)
+            .height(88.dp)
+            .clip(RoundedCornerShape(CardTokens.cardRadius))
             .background(InkExploreTokens.BgSurface)
             .border(
-                1.dp,
-                if (ready) InkExploreTokens.BrandGold.copy(alpha = 0.35f) else InkExploreTokens.ColorDivider,
-                RoundedCornerShape(14.dp),
+                width = 1.dp,
+                color = if (accent) InkExploreTokens.TextAccent else InkExploreTokens.ColorDivider,
+                shape = RoundedCornerShape(CardTokens.cardRadius),
             )
-            .inkClickable(interaction, onClick.takeIf { ready })
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+            .inkClickable(interaction, onClick),
+        contentAlignment = Alignment.Center,
     ) {
         BasicText(
-            text = entry.title,
+            text = label.toCharArray().joinToString("\n"),
             style = TextStyle(
+                fontFamily = FontFamily.Serif,
                 fontSize = 15.sp,
-                color = if (ready) InkExploreTokens.TextPrimary else InkExploreTokens.TextTertiary,
-                fontFamily = FontFamily.Serif,
-                fontWeight = FontWeight.SemiBold,
-            ),
-        )
-        BasicText(
-            text = entry.subtitle,
-            style = TextStyle(fontSize = 10.sp, color = InkExploreTokens.TextTertiary),
-        )
-        if (!ready) {
-            BasicText(
-                text = entry.gapNote,
-                style = TextStyle(fontSize = 10.sp, color = InkExploreTokens.TextTertiary),
-            )
-        }
-    }
-}
-
-// ─────────────────────────── 骨架与公共件 ───────────────────────────
-
-@Composable
-private fun SectionHeader(title: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            Modifier
-                .width(3.dp)
-                .height(14.dp)
-                .background(InkExploreTokens.BrandGold)
-        )
-        Spacer(Modifier.width(8.dp))
-        BasicText(
-            text = title,
-            style = TextStyle(
-                fontSize = 13.sp,
-                color = InkExploreTokens.TextSecondary,
-                fontFamily = FontFamily.Serif,
-                fontWeight = FontWeight.SemiBold,
+                lineHeight = 20.sp,
+                color = InkExploreTokens.TextPrimary,
             ),
         )
     }
 }
 
+/**
+ * 骨架手卷：三列灰块骨架 + 暖金斜向光带 1.5s 扫过。
+ *
+ * 光带画在整屏一层，不逐卡重复画（逐卡画会出现多条错位光带互相打架）。
+ * 低端机不挂光带，只留灰块，避免每帧一次全屏渐变。
+ */
 @Composable
-private fun ExploreSkeleton(modifier: Modifier) {
-    Column(
-        modifier = modifier
-            .padding(horizontal = InkExploreTokens.PagePadding, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(InkExploreTokens.CardGap),
-    ) {
-        repeat(3) {
-            Box(
+private fun LoadingRoll(lowSpec: Boolean) {
+    val band = rememberBandOffset(enabled = !lowSpec)
+    Box(Modifier.fillMaxSize()) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .horizontalScroll(rememberScrollState())
+                .padding(vertical = 18.dp),
+            horizontalArrangement = Arrangement.spacedBy(InkExploreTokens.CardGap),
+        ) {
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(96.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(InkExploreTokens.BgSurface),
+                    .width(76.dp)
+                    .fillMaxHeight()
+                    .padding(start = InkExploreTokens.PagePadding)
+            ) {
+                SkeletonBlock(width = 3.dp, height = 22.dp)
+                Spacer(Modifier.height(12.dp))
+                SkeletonBlock(width = 30.dp, height = 56.dp)
+            }
+            Column(modifier = Modifier.width(286.dp).fillMaxHeight()) {
+                SectionHeaderSkeleton()
+                Spacer(Modifier.height(12.dp))
+                BattleSkeletonCard(modifier = Modifier.width(262.dp))
+                Spacer(Modifier.height(InkExploreTokens.CardGap))
+                BattleSkeletonCard(modifier = Modifier.width(262.dp))
+            }
+            Column(modifier = Modifier.width(292.dp).fillMaxHeight()) {
+                SectionHeaderSkeleton()
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    repeat(2) {
+                        ClassicSkeletonCard(modifier = Modifier.width(132.dp).height(112.dp))
+                    }
+                }
+                Spacer(Modifier.height(InkExploreTokens.CardGap))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    repeat(2) {
+                        ClassicSkeletonCard(modifier = Modifier.width(132.dp).height(112.dp))
+                    }
+                }
+            }
+            Column(modifier = Modifier.width(300.dp).fillMaxHeight()) {
+                SectionHeaderSkeleton()
+                Spacer(Modifier.height(12.dp))
+                TopicSkeletonCard(modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(InkExploreTokens.CardGap))
+                TopicSkeletonCard(modifier = Modifier.fillMaxWidth())
+            }
+        }
+        if (!lowSpec) {
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .drawBehind {
+                        val span = size.width + 240f
+                        val x = band * span - 120f
+                        drawRect(
+                            brush = Brush.linearGradient(
+                                colors = listOf(
+                                    Color.Transparent,
+                                    CardTokens.warmGold.copy(alpha = CardTokens.skeletonBandAlpha),
+                                    Color.Transparent,
+                                ),
+                                start = Offset(x - 120f, 0f),
+                                end = Offset(x + 120f, size.height),
+                            ),
+                        )
+                    }
             )
         }
     }
 }
+
+@Composable
+private fun SectionHeaderSkeleton() {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        SkeletonBlock(width = 3.dp, height = 16.dp)
+        Spacer(Modifier.width(10.dp))
+        SkeletonBlock(width = 72.dp, height = 15.dp)
+    }
+}
+
+@Composable
+private fun SkeletonBlock(width: Dp, height: Dp) {
+    Box(
+        Modifier
+            .width(width)
+            .height(height)
+            .clip(RoundedCornerShape(2.dp))
+            .background(CardTokens.skeletonShade)
+    )
+}
+
+/** 光带进度 0f..1f：周期取基座 token 1500ms，线性循环；低端机返回固定值且不建动画。 */
+@Composable
+private fun rememberBandOffset(enabled: Boolean): Float {
+    if (!enabled) return 0.5f
+    val transition = rememberInfiniteTransition(label = "exploreBand")
+    val value by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(
+                durationMillis = CardTokens.skeletonBandPeriodMs,
+                easing = LinearEasing,
+            ),
+        ),
+        label = "exploreBandOffset",
+    )
+    return value
+}
+
+/**
+ * 错开淡入：列序号 × 60ms 延迟 + 220ms 淡入（规格「数据到错开 60ms 淡入」）。
+ *
+ * 用 alpha 不用位移：手卷本身是横向推进，再叠位移会和滑动方向打架，观感发飘。
+ */
+@Composable
+private fun Modifier.staggerIn(index: Int, enabled: Boolean): Modifier {
+    if (!enabled) return this
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { shown = true }
+    val alpha by animateFloatAsState(
+        targetValue = if (shown) 1f else 0f,
+        animationSpec = tween(durationMillis = 220, delayMillis = index * 60),
+        label = "exploreStagger",
+    )
+    return this.alpha(alpha)
+}
+
+/** 日期戳：系统当天 `YYYY·MM·DD`；格式化失败不抛，落「日期待核」。 */
+private fun todayStamp(): String = runCatching {
+    SimpleDateFormat("yyyy·MM·dd", Locale.CHINA).format(Date())
+}.getOrDefault("日期待核")
