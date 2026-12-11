@@ -112,6 +112,9 @@ object ArtifactRelationBridge {
                 entry = entry,
                 taxonomyWire = categoryWire(entry),
                 sourceLine = entry.source.trim(),
+                originCitation = entry.originCitation.trim(),
+                systemWire = entry.system,
+                reviewTag = entry.reviewTag?.trim(),
                 relatedNames = relatedNamesOf(entry, pool),
                 cautionNote = cautionOf(entry),
             )
@@ -181,6 +184,12 @@ data class ArtifactRelationItem(
     val taxonomyWire: String?,
     /** 出处原文（古籍篇目 / 库名）；空白由界面不占行。 */
     val sourceLine: String,
+    /** 出处篇卷（deity `originCitation` 实录）；空白串 = 未登记，界面不占行。 */
+    val originCitation: String,
+    /** 神祇体系 wire（state_cult / myth / taoist / folk）；非 deity 条目为 null，界面不占行。 */
+    val systemWire: String?,
+    /** 三源展示标注（待校 / 待考·来源冲突）；null = 无标注。 */
+    val reviewTag: String?,
     /** 种子声明的牵连名物正名清单；未在册引用已在桥内剔除。 */
     val relatedNames: List<String>,
     /** 同名消歧 / 异说存疑注记；null = 无注记。 */

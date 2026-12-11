@@ -40,6 +40,12 @@ class PersonDetailActivity : AppCompatActivity() {
     /** 最近出场回填轮次号：每次 renderFor 自增；协程回主线程后比对，轮次不符即丢弃旧结果（Q-834）。 */
     private var recentLabelsRound = 0
 
+    /** X11：详情页名物图谱快照（节点正名 + 推断边）；重建人物时随脉络盒一起重置。 */
+    private var detailGraphSnapshot: ArtifactGraphSnapshot? = null
+
+    /** X11：详情页图谱当前锚点名物；点邻居换锚后只重刷脉络盒，不重建整份档案。 */
+    private var detailGraphAnchor: String? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_person_detail)
@@ -299,6 +305,10 @@ class PersonDetailActivity : AppCompatActivity() {
             }
         }.getOrElse { emptyList() }
 
+        // X11：上一轮脉络快照 / 锚点先清，防旧人物邻居残留进新档案。
+        detailGraphSnapshot = null
+        detailGraphAnchor = null
+
         val title = sectionTitle("关联名物")
         title.tag = TAG_DYNAMIC
         root.addView(title, pos)
@@ -312,6 +322,8 @@ class PersonDetailActivity : AppCompatActivity() {
 
         // 关系推断 / 类目 / 出处折形收口在桥接件；桥内异常已退兜底视图，不外抛炸档案区。
         val view = ArtifactRelationBridge.build(matched)
+        // X11：推断边折成图谱快照（节点 + 登记边），供邻居分桶 / 逐级路径投影消费。
+        detailGraphSnapshot = ArtifactGraphProjection.buildSnapshot(matched, view.links)
         var insertPos = pos + 1
 
         val emptyReason = view.emptyReason
@@ -333,6 +345,20 @@ class PersonDetailActivity : AppCompatActivity() {
                 val source = infoLine("出处　${item.sourceLine}", singleLine = true)
                 source.tag = TAG_DYNAMIC
                 root.addView(source, insertPos)
+                insertPos++
+            }
+            // X11：篇卷（deity originCitation 实录）与三源标注（reviewTag）按内核真实字段落行；
+            // 字段空白 / null 不占行，不补约数。
+            if (item.originCitation.isNotBlank()) {
+                val citation = infoLine("篇卷　${item.originCitation}", singleLine = true)
+                citation.tag = TAG_DYNAMIC
+                root.addView(citation, insertPos)
+                insertPos++
+            }
+            item.reviewTag?.takeIf { it.isNotBlank() }?.let { tag ->
+                val tagRow = infoLine("标注　$tag", singleLine = true)
+                tagRow.tag = TAG_DYNAMIC
+                root.addView(tagRow, insertPos)
                 insertPos++
             }
             if (item.relatedNames.isNotEmpty()) {
@@ -366,6 +392,74 @@ class PersonDetailActivity : AppCompatActivity() {
             root.addView(cautionRow, insertPos)
             insertPos++
         }
+
+        // X11：名物脉络盒（锚点 / 两跳邻居分桶 / 逐级路径）；独立容器，点邻居换锚后只重刷本盒，
+        // 不重建整份档案。无在册名物时投影件回空快照，本盒不占行。
+        val graphBox = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            tag = TAG_DYNAMIC
+        }
+        root.addView(graphBox, insertPos)
+        renderDetailArtifactGraph(graphBox)
+    }
+
+    /**
+     * X11：详情页名物脉络盒渲染。锚点默认首条在册名物；邻居两跳分桶、逐级最短路成句上屏。
+     * 点邻居名物换锚后只重刷本盒；邻居 / 路径异常由投影件收口为兜底行，不外抛炸档案区。
+     */
+    private fun renderDetailArtifactGraph(box: LinearLayout) {
+        box.removeAllViews()
+        val snapshot = detailGraphSnapshot
+        if (snapshot == null || snapshot.nodes.isEmpty()) return
+
+        val anchor = detailGraphAnchor?.takeIf { it in snapshot.nodes } ?: snapshot.nodes.first()
+        detailGraphAnchor = anchor
+        // 年代锚点口径同档案区：优先路由透传 anchorLabel，回落共享锚点总线；无锚点落「年代未载」，不猜年份。
+        val anchorLabel = this.intent.getStringExtra("anchorLabel")?.takeIf { it.isNotBlank() }
+            ?: ContextAnchor.eraLabel()
+        val neighbor = ArtifactGraphProjection.neighborsOf(snapshot, anchor)
+        val paths = ArtifactGraphProjection.pathsFrom(snapshot, anchor)
+
+        appendGraphRow(box, "所处年代", anchorLabel ?: "年代未载", click = null)
+        appendGraphRow(box, "锚点", anchor, click = null)
+
+        neighbor.fallbackReason?.let { reason ->
+            appendGraphRow(box, "脉络", reason, click = null)
+            return
+        }
+
+        neighbor.buckets.forEach { bucket ->
+            appendGraphRow(box, bucket.relationWire, "${bucket.neighbors.size} 条邻居", click = null)
+            bucket.neighbors.forEach { neighborNode ->
+                appendGraphRow(
+                    box,
+                    "· ${neighborNode.name}",
+                    "（${neighborNode.hops}跳）",
+                ) {
+                    detailGraphAnchor = neighborNode.name
+                    renderDetailArtifactGraph(box)
+                }
+            }
+        }
+
+        if (paths.isEmpty()) {
+            appendGraphRow(box, "路径", "暂无可达牵连路径", click = null)
+            return
+        }
+        paths.forEach { path ->
+            appendGraphRow(box, "链 ${path.length} 跳", path.sentence, click = null)
+            path.candidates.forEach { candidate ->
+                appendGraphRow(box, "另途", "${candidate.sentence}（${candidate.length}跳）", click = null)
+            }
+        }
+    }
+
+    /** X11：脉络盒单行（标签 + 正文）；click 非空时整行可点换锚点，样式对齐既有档案信息行。 */
+    private fun appendGraphRow(box: LinearLayout, label: String, body: String, click: (() -> Unit)?) {
+        val row = infoLine("$label　$body", singleLine = true)
+        row.tag = TAG_DYNAMIC
+        click?.let { row.setOnClickListener { it() } }
+        box.addView(row)
     }
 
     /**
