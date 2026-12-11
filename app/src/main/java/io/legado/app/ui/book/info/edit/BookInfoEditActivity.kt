@@ -2,17 +2,16 @@ package io.legado.app.ui.book.info.edit
 
 import android.net.Uri
 import android.os.Bundle
-import android.view.Menu
-import android.view.MenuItem
+import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.core.view.WindowInsetsCompat
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.viewbinding.ViewBinding
 import io.legado.app.R
 import io.legado.app.base.VMBaseActivity
 import io.legado.app.constant.BookType
 import io.legado.app.data.entities.Book
-import io.legado.app.databinding.ActivityBookInfoEditBinding
-import io.legado.app.help.config.AppConfig
-import io.legado.app.lib.dialogs.alert
 import io.legado.app.help.book.addType
 import io.legado.app.help.book.hasEditedNetworkCover
 import io.legado.app.help.book.isAudio
@@ -20,6 +19,8 @@ import io.legado.app.help.book.isImage
 import io.legado.app.help.book.isLocal
 import io.legado.app.help.book.isVideo
 import io.legado.app.help.book.removeType
+import io.legado.app.help.config.AppConfig
+import io.legado.app.lib.dialogs.alert
 import io.legado.app.ui.book.changecover.ChangeCoverDialog
 import io.legado.app.ui.file.HandleFileContract
 import io.legado.app.utils.FileUtils
@@ -27,26 +28,37 @@ import io.legado.app.utils.MD5Utils
 import io.legado.app.utils.externalFiles
 import io.legado.app.utils.inputStream
 import io.legado.app.utils.readUri
-import io.legado.app.utils.setOnApplyWindowInsetsListenerCompat
 import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.toastOnUi
-import io.legado.app.utils.viewbindingdelegate.viewBinding
 import splitties.init.appCtx
-import splitties.views.bottomPadding
 import java.io.FileOutputStream
 
+/**
+ * 书籍元信息编辑（落文 Compose 壳宿主）。
+ *
+ * 表单回填 / 封面选图契约 / 元数据同步确认链 / 封面落盘 IO 原样保留，仍走 `BookInfoEditViewModel`；
+ * 旧 TextInputLayout + Spinner 表单由 Compose 表单替换。类名与 Manifest 入口不变。
+ */
 class BookInfoEditActivity :
-    VMBaseActivity<ActivityBookInfoEditBinding, BookInfoEditViewModel>(),
+    VMBaseActivity<ViewBinding, BookInfoEditViewModel>(),
     ChangeCoverDialog.CallBack {
+
+    override val viewModel by viewModels<BookInfoEditViewModel>()
+
+    override val isComposeContentView = true
+
+    private var book by mutableStateOf<Book?>(null)
+    private var bookName by mutableStateOf("")
+    private var bookAuthor by mutableStateOf("")
+    private var bookTypeIndex by mutableStateOf(0)
+    private var coverUrl by mutableStateOf("")
+    private var bookIntro by mutableStateOf("")
 
     private val selectCover = registerForActivityResult(HandleFileContract()) {
         it.uri?.let { uri ->
             coverChangeTo(uri)
         }
     }
-
-    override val binding by viewBinding(ActivityBookInfoEditBinding::inflate)
-    override val viewModel by viewModels<BookInfoEditViewModel>()
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         viewModel.bookData.observe(this) { upView(it) }
@@ -61,84 +73,60 @@ class BookInfoEditActivity :
                 viewModel.loadBook(it)
             }
         }
-        initView()
-        initEvent()
     }
 
-    override fun onCompatCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.book_info_edit, menu)
-        return super.onCompatCreateOptionsMenu(menu)
-    }
-
-    override fun onCompatOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            R.id.menu_save -> saveData()
-        }
-        return super.onCompatOptionsItemSelected(item)
-    }
-
-    private fun initView() {
-        binding.root.setOnApplyWindowInsetsListenerCompat { view, windowInsets ->
-            val typeMask = WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()
-            val insets = windowInsets.getInsets(typeMask)
-            view.bottomPadding = insets.bottom
-            windowInsets
-        }
-    }
-
-    private fun initEvent() = binding.run {
-        tvChangeCover.setOnClickListener {
-            viewModel.bookData.value?.let {
-                showDialogFragment(
-                    ChangeCoverDialog(it.name, it.author)
-                )
-            }
-        }
-        tvSelectCover.setOnClickListener {
-            selectCover.launch {
-                mode = HandleFileContract.IMAGE
-            }
-        }
-        tvRefreshCover.setOnClickListener {
-            viewModel.book?.customCoverUrl = tieCoverUrl.text?.toString()
-            viewModel.book?.persistedCoverUrl = null
-            upCover()
+    override fun renderCompose() {
+        setContent {
+            BookInfoEditScreen(
+                bookName = bookName,
+                bookAuthor = bookAuthor,
+                bookTypeIndex = bookTypeIndex,
+                coverUrl = coverUrl,
+                bookIntro = bookIntro,
+                onNameChange = { bookName = it },
+                onAuthorChange = { bookAuthor = it },
+                onTypeChange = { bookTypeIndex = it },
+                onCoverUrlChange = { coverUrl = it },
+                onIntroChange = { bookIntro = it },
+                onPickCover = { showDialogFragment(ChangeCoverDialog(book?.name ?: "", book?.author ?: "")) },
+                onSelectCover = { selectCover.launch { mode = HandleFileContract.IMAGE } },
+                onRefreshCover = ::refreshCover,
+                onSave = ::saveData,
+                onBack = { onBackPressedDispatcher.onBackPressed() },
+            )
         }
     }
 
-    private fun upView(book: Book) = binding.run {
-        tieBookName.setText(book.name)
-        tieBookAuthor.setText(book.author)
-        spType.setSelection(
-            when {
-                book.isVideo -> 4
-                book.isImage -> 2
-                book.isAudio -> 1
-                else -> 0
-            }
-        )
-        tieCoverUrl.setText(book.customCoverUrl?.takeIf { it.isNotEmpty() } ?: book.coverUrl)
-        tieBookIntro.setText(book.getDisplayIntro())
-        upCover()
-    }
-
-    private fun upCover() {
-        viewModel.book?.let {
-            binding.ivCover.load(it, false)
+    private fun upView(book: Book) {
+        this.book = book
+        bookName = book.name
+        bookAuthor = book.author
+        bookTypeIndex = when {
+            book.isVideo -> 4
+            book.isImage -> 2
+            book.isAudio -> 1
+            else -> 0
         }
+        coverUrl = book.customCoverUrl?.takeIf { it.isNotEmpty() } ?: book.coverUrl
+        bookIntro = book.getDisplayIntro()
     }
 
-    private fun saveData() = binding.run {
-        val oldBook = viewModel.book ?: return@run
+    private fun refreshCover() {
+        viewModel.book?.customCoverUrl = coverUrl
+        viewModel.book?.persistedCoverUrl = null
+    }
+
+    private fun saveData() {
+        val oldBook = viewModel.book ?: return
         val book = oldBook.copy()
-        book.name = tieBookName.text?.toString() ?: ""
+        book.name = bookName
         if (book.name.isBlank()) {
-            tieBookName.error = getString(R.string.no_book_name)
-            return@run
+            toastOnUi(getString(R.string.no_book_name))
+            return
         }
-        book.author = tieBookAuthor.text?.toString() ?: ""
+        book.author = bookAuthor
         val local = if (book.isLocal) BookType.local else 0
-        val bookType = when (spType.selectedItemPosition) {
+        val bookType = when (bookTypeIndex) {
             4 -> BookType.video or local
             2 -> BookType.image or local
             1 -> BookType.audio or local
@@ -146,12 +134,12 @@ class BookInfoEditActivity :
         }
         book.removeType(BookType.video, BookType.local, BookType.image, BookType.audio, BookType.text)
         book.addType(bookType)
-        val customCoverUrl = tieCoverUrl.text?.toString()?.takeIf { it.isNotEmpty() }
+        val customCoverUrl = coverUrl.takeIf { it.isNotEmpty() }
         if (hasEditedNetworkCover(customCoverUrl, book.customCoverUrl, book.coverUrl)) {
             book.persistedCoverUrl = null
         }
         book.customCoverUrl = if (customCoverUrl == book.coverUrl) null else customCoverUrl
-        val customIntro = tieBookIntro.text?.toString()
+        val customIntro = bookIntro
         book.customIntro = if (customIntro == book.intro) null else customIntro
         val changed = oldBook.name != book.name || oldBook.author != book.author
         if (changed && AppConfig.bookMetadataSync == "ask") {
@@ -169,8 +157,7 @@ class BookInfoEditActivity :
     override fun coverChangeTo(coverUrl: String) {
         viewModel.book?.customCoverUrl = coverUrl
         viewModel.book?.persistedCoverUrl = null
-        binding.tieCoverUrl.setText(coverUrl)
-        upCover()
+        this.coverUrl = coverUrl
     }
 
     private fun coverChangeTo(uri: Uri) {
