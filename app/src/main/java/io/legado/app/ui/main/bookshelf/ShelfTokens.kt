@@ -4,44 +4,42 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import io.legado.app.ui.components.ComponentPalette
 
 /**
  * 落文 · U4 书架页视觉 token（ui/main/bookshelf 独占）。
  *
- * 颜色只允许取契约 §1 的 12 色语义 token；本文件是书架域内唯一允许出现十六进制色值的地方，
- * 卡片 / 粒子 / 按钮一律从这里取色，组件内禁止另写 hex。
+ * 颜色只允许取契约 §1 的 12 色语义 token；本文件是书架域内 Compose 转发层，
+ * 色值真值源为 io.legado.app.ui.components.ComponentPalette，组件内禁止另写 hex。
  * 缓动与时长收口自切片-15《全局动效铁律》与切片-03 四层框架，值不可在组件内放宽。
- *
- * TODO(D23 收口)：12 色真值源为 io.legado.app.ui.components.ComponentPalette；本文件是书架域副本，
- * 本轮只留值不改引用，后续改为转发到单源后删除本副本。
  */
 object ShelfTokens {
 
-    // —— 12 色语义 Token（契约 §1.3，值不可变）——
+    // —— 12 色语义 Token（契约 §1.3，转发单源，值不可变）——
     /** --bg-page 绢帛底 */
-    val bgPage: Color = Color(0xFFF7F1E6)
+    val bgPage: Color = Color(ComponentPalette.BG_PAGE)
     /** --bg-surface 卡片面 */
-    val bgSurface: Color = Color(0xFFEFE8D8)
+    val bgSurface: Color = Color(ComponentPalette.BG_SURFACE)
     /** --bg-overlay 茶玻遮罩 rgba(26,20,16,.45)，0x73 ≈ .451 */
-    val bgOverlay: Color = Color(0x731A1410)
+    val bgOverlay: Color = Color(ComponentPalette.BG_OVERLAY)
     /** --text-primary 墨色 */
-    val textPrimary: Color = Color(0xFF1A1410)
+    val textPrimary: Color = Color(ComponentPalette.TEXT_PRIMARY)
     /** --text-secondary 副文 */
-    val textSecondary: Color = Color(0xFF5C4F3A)
+    val textSecondary: Color = Color(ComponentPalette.TEXT_SECONDARY)
     /** --text-tertiary 辅助 / 占位 */
-    val textTertiary: Color = Color(0xFF9B9687)
+    val textTertiary: Color = Color(ComponentPalette.TEXT_TERTIARY)
     /** --text-accent 朱砂 */
-    val textAccent: Color = Color(0xFFC23B2E)
+    val textAccent: Color = Color(ComponentPalette.TEXT_ACCENT)
     /** --brand-gold 暖金 */
-    val brandGold: Color = Color(0xFFD4A54A)
+    val brandGold: Color = Color(ComponentPalette.BRAND_GOLD)
     /** --brand-copper 古铜 */
-    val brandCopper: Color = Color(0xFF8B6914)
+    val brandCopper: Color = Color(ComponentPalette.BRAND_COPPER)
     /** --color-link 链接（同朱砂） */
-    val colorLink: Color = Color(0xFFC23B2E)
+    val colorLink: Color = Color(ComponentPalette.COLOR_LINK)
     /** --color-divider 墨色细线 rgba(26,20,16,.08)，0x14 ≈ .078 */
-    val colorDivider: Color = Color(0x141A1410)
+    val colorDivider: Color = Color(ComponentPalette.COLOR_DIVIDER)
     /** --color-glow 暖金微光 rgba(212,165,74,.3)，0x4D ≈ .302 */
-    val colorGlow: Color = Color(0x4DD4A54A)
+    val colorGlow: Color = Color(ComponentPalette.COLOR_GLOW)
 
     /** 朱砂按下泛色：0 → 8%（切片-04 InkButton 基类），120ms 回落 */
     const val PRESS_ALPHA: Float = 0.08f

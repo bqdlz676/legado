@@ -3,7 +3,7 @@ package io.legado.app.ui.main.explore
 /**
  * 落文 · 发现页 UI 模型（状态提升，不直接碰 DAO / assets）
  *
- * 主控 merge 时把数据层（campaigns.js / allusion.txt / 书库）映射成这三个列表即可，
+ * 主控 merge 时把数据层（书架 books 表 / 分组表 / 书源表）映射成下列列表即可，
  * 本子域只负责排版与动效。任何字段为空都由卡片与空态兜底，不抛异常、不留白。
  */
 
@@ -49,6 +49,111 @@ data class AllusionTopic(
     val preview: List<String> = emptyList()
 )
 
+// ─────────────────────────── patch217 发现页四区块模型 ───────────────────────────
+
+/**
+ * 继续阅读条目：书架里最近在读的一卷。
+ *
+ * @param bookUrl 书籍唯一标识（books.bookUrl），点击回阅读页时透传。
+ * @param title 书名；空白由映射层兜底为「无名卷」。
+ * @param author 作者；空白兜底为「佚名」。
+ * @param chapterText 当前章标题 / 未起读兜底文案。
+ * @param progress 章节口径进度 0f..1f。
+ * @param percentText 进度文案：未读 / 百分比。
+ * @param latestChapterTime 最近阅读时间戳（毫秒），用于区块内排序。
+ */
+data class ContinueReadingBook(
+    val bookUrl: String,
+    val title: String,
+    val author: String,
+    val chapterText: String,
+    val progress: Float,
+    val percentText: String,
+    val latestChapterTime: Long,
+)
+
+/** 分组内的一本书（分组卡封面小图位复用竖排书名小卡，字段只留身份与标题）。 */
+data class ShelfGroupBook(
+    val bookUrl: String,
+    val title: String,
+    val author: String,
+)
+
+/**
+ * 我的分组卡片。
+ *
+ * @param groupId 分组主键（book_groups.groupId）。
+ * @param name 分组名。
+ * @param bookCount 分组内藏书数。
+ * @param books 分组内最近在读的前若干本，封面小图位展示竖排书名小卡。
+ */
+data class ShelfGroupCard(
+    val groupId: Long,
+    val name: String,
+    val bookCount: Int,
+    val books: List<ShelfGroupBook>,
+)
+
+/** 内容库入口可达性：READY 有既有独立页面可跳；GAP 暂无独立宿主，卡片置灰并说明现状落点。 */
+enum class LibraryEntryStatus { READY, GAP }
+
+/**
+ * 内容库入口卡目标页描述。
+ *
+ * 密封接口只描述「跳到哪、带什么 extra」，不持有 Context / Intent 实例；
+ * 装配层按目标类型拉起既有 Activity。
+ */
+sealed interface ExploreTarget {
+
+    /** 打开书架书籍阅读页（透传 bookUrl）。 */
+    data class Book(val bookUrl: String) : ExploreTarget
+
+    /** 书架管理页（分组落点既有宿主）。 */
+    object ShelfManage : ExploreTarget
+
+    /**
+     * 既有 Activity 页面。
+     *
+     * @param activityClass 目标 Activity 类。
+     * @param extras 字符串 extra 键值；目录级入口无具体实体时为空。
+     * @param intExtras 整型 extra 键值（如 anchorYear / year）。
+     */
+    data class ActivityTarget(
+        val activityClass: Class<*>,
+        val extras: Map<String, String> = emptyMap(),
+        val intExtras: Map<String, Int> = emptyMap(),
+    ) : ExploreTarget
+}
+
+/**
+ * 内容库入口卡。
+ *
+ * @param key 稳定标识（字典 / 地名 / 人物 / 典故 / 名物）。
+ * @param title 入口名。
+ * @param subtitle 一句副题。
+ * @param status READY / GAP。
+ * @param target 可达目标；GAP 时为 null，卡片不可点。
+ * @param gapNote GAP 现状落点说明文案；READY 时为空。
+ */
+data class ContentLibraryEntry(
+    val key: String,
+    val title: String,
+    val subtitle: String,
+    val status: LibraryEntryStatus,
+    val target: ExploreTarget?,
+    val gapNote: String = "",
+)
+
+/** 书源信息行摘要。 */
+data class SourceSummary(
+    /** 已启用书源数。 */
+    val enabledSourceCount: Int,
+    /** 可发现页（enabledExplore）书源数。 */
+    val enabledExploreCount: Int,
+    /** 已启用书源最近更新时间戳（毫秒）；无记录为 0。 */
+    val latestUpdateTime: Long,
+)
+
 /**
  * 发现页整体加载态。
  *
@@ -62,9 +167,18 @@ sealed interface ExploreLoadState {
 
     /** 有数据 */
     data class Content(
+        // 既有战役 / 典籍 / 专题三组保留（旧卡片族编排沿用），新四区块字段在其后追加。
         val battles: List<BattleFeatured> = emptyList(),
         val classics: List<ClassicBook> = emptyList(),
-        val topics: List<AllusionTopic> = emptyList()
+        val topics: List<AllusionTopic> = emptyList(),
+        /** 继续阅读区块：最近在读的书。 */
+        val continueReading: List<ContinueReadingBook> = emptyList(),
+        /** 我的分组区块。 */
+        val groups: List<ShelfGroupCard> = emptyList(),
+        /** 内容库入口区块。 */
+        val libraryEntries: List<ContentLibraryEntry> = emptyList(),
+        /** 书源信息行摘要。 */
+        val sourceSummary: SourceSummary? = null,
     ) : ExploreLoadState
 
     /** 全部分区都没有数据（兜底空态，不空白不崩溃） */

@@ -23,6 +23,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.components.ComponentTokens
 
 /**
  * 落文 · 搜索历史 / 热门面板（空闲态展示）
@@ -168,8 +169,8 @@ private fun SectionTitle(text: String) {
 private fun HistoryChip(text: String, onClick: () -> Unit, onRemove: () -> Unit) {
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(SearchTokens.BG_SURFACE, RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(SearchTokens.BG_SURFACE, RoundedCornerShape(ComponentTokens.cardRadius))
             .searchInkClickable(enabled = true, onClick = onClick)
             .padding(horizontal = SearchTokens.CHIP_PADDING_H, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -198,8 +199,8 @@ private fun HistoryChip(text: String, onClick: () -> Unit, onRemove: () -> Unit)
 private fun HotChip(text: String, dotColor: Color, onClick: () -> Unit) {
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(SearchTokens.BG_SURFACE, RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(SearchTokens.BG_SURFACE, RoundedCornerShape(ComponentTokens.cardRadius))
             .searchInkClickable(enabled = true, onClick = onClick)
             .padding(horizontal = SearchTokens.CHIP_PADDING_H, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

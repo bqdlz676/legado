@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.collectLatest
+import io.legado.app.ui.components.ComponentTokens
 
 /**
  * InkButton 墨触基类（契约第四节）：不写 Material ripple；
@@ -56,7 +57,7 @@ fun InkIconButton(
 
     Box(
         modifier = modifier
-            .background(overlay, RoundedCornerShape(12.dp))
+            .background(overlay, RoundedCornerShape(ComponentTokens.bubbleRadius))
             .clickable(
                 interactionSource = interactionSource,
                 indication = null, // 自绘墨触，禁用 ripple

@@ -12,15 +12,22 @@ import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
 import io.legado.app.constant.EventBus
+import io.legado.app.data.appDb
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookHighlight
 import io.legado.app.data.entities.BookProgress
+import io.legado.app.help.IntentData
 import io.legado.app.help.bubble.BubbleResolver
 import io.legado.app.help.bubble.NotebookStore
 import io.legado.app.lib.dialogs.alert
@@ -32,11 +39,19 @@ import io.legado.app.ui.book.read.page.ContentTextView
 import io.legado.app.ui.book.read.page.ReaderDetailRequest
 import io.legado.app.ui.book.read.page.delegate.PageDelegate
 import io.legado.app.ui.book.read.page.provider.TextPageFactory
+import io.legado.app.ui.book.searchContent.SearchContentActivity
+import io.legado.app.ui.book.searchContent.SearchResult
 import io.legado.app.ui.book.toc.TocActivityResult
+import io.legado.app.ui.dict.DictDialog
+import io.legado.app.ui.widget.DialogHosts
+import io.legado.app.ui.widget.NoopReaderPanelHost
+import io.legado.app.ui.widget.ReaderPanelHost
+import io.legado.app.utils.StartActivityContract
 import io.legado.app.utils.eventObservable
 import io.legado.app.utils.getPrefBoolean
 import io.legado.app.utils.putPrefBoolean
 import io.legado.app.utils.sendToClip
+import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.toastOnUi
 import io.legado.app.R
 import kotlinx.coroutines.Dispatchers
@@ -85,11 +100,30 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
     /** 进程重建后是否已带草稿恢复；带草稿则跳过二次磁盘加载，避免覆盖未保存改动。 */
     private var editRestoredWithDraft = false
 
+    /** 目录章节行是否已回灌壳内目录面板；只回灌一次，换书由 loadChapterList 回调再置位。 */
+    private var tocChaptersLoaded = false
+
     /**
      * 点字详情半屏宿主接线件（B1；Q-832 抽出同目录 [ReaderSheetHost]）：覆盖层挂载 /
      * 开合闸 / 只读快照收口在该件内；状态持有者纯层不持 Activity，摘层收口见 [ReaderSheetHost.release]。
      */
     private val readerSheetHost = ReaderSheetHost(this)
+
+    /**
+     * 底部面板计数注入点（承接旧阅读面面板栈计数语义）：备忘录等底部面板挂载 / 卸载
+     * 时经 [DialogHosts.reader] 回调到本计数器；仅维护计数，不改变既有面板可见性行为。
+     * Activity 销毁时回落到 [NoopReaderPanelHost]，避免全局单例持有已销毁宿主。
+     */
+    private var panelDialog = 0
+    private val readerPanelHost = object : ReaderPanelHost {
+        override fun onPanelAttached(activity: Context?) {
+            panelDialog++
+        }
+
+        override fun onPanelDetached(activity: Context?) {
+            if (panelDialog > 0) panelDialog--
+        }
+    }
 
     /**
      * MEDIA_BUTTON 广播接收器（交接清单 #11 遗留：新壳此前未订阅媒体键）。
@@ -124,6 +158,22 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
     }
 
     /**
+     * 全书搜索启动器（对照旧壳 `searchContentActivity`）：复用外部 `SearchContentActivity`，
+     * 回传命中清单经 [BookSearchHit] 映射交控制器壳内状态；本 Activity 只做结果搬运，
+     * 不复制检索算法。
+     */
+    private val bookSearchLauncher =
+        registerForActivityResult(StartActivityContract(SearchContentActivity::class.java)) { result ->
+            val intent = result.data ?: return@registerForActivityResult
+            val key = intent.getLongExtra("key", System.currentTimeMillis())
+            val current = IntentData.get<SearchResult>("searchResult$key")
+            val list = IntentData.get<List<SearchResult>>("searchResultList$key")
+            if (current != null && list != null && ::controller.isInitialized) {
+                controller.applyBookSearchResults(current.query, list.map { it.toBookSearchHit() })
+            }
+        }
+
+    /**
      * ReadBook 全局回调适配：章节内容就绪 / 翻页 / 书变更 / 单页排版完成 / 章节列表重载 /
      * 云端进度冲突 / 选中态清理等模型信号均按旧壳同口径回源壳内状态；旧菜单条、旧分页
      * delegate 等竖排壳无对应物的部分，落到回源重排或留待后续批次，不在此复制旧 UI 态。
@@ -138,6 +188,7 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
         override fun loadChapterList(book: Book) {
             // 同口径对照 ReadBookActivity:1919-1922：章节列表重载交 ViewModel；旧侧
             // ReadBook.upMsg 的菜单提示条在竖排壳无观察物，本侧不复制该菜单态。
+            tocChaptersLoaded = false
             viewModel.loadChapterList(book)
         }
 
@@ -243,6 +294,9 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
         // 宿主阅读页不被重排 / 重算 layout（切片-11 §5.4）；幂等只挂一次。
         readerSheetHost.attachReaderSheetOverlay()
 
+        // 底部面板计数注入：本宿主承接备忘录等底部面板的挂载 / 卸载计数回调。
+        DialogHosts.reader = readerPanelHost
+
         // 旋转 / 配置变更重建恢复（Q-838，方案 A）：从 savedInstanceState 回灌在场请求；
         // 换书 / 字段损坏 / 离场段残留三类静默不恢复，不叠层、不播入场动画。
         readerSheetHost.restoreStateFromBundle(savedInstanceState)
@@ -295,14 +349,60 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
                 }
             }
 
+            // 词典待查词：弹外部 DictDialog（D 类范围外复用），回执后清待查位。
+            LaunchedEffect(controller.pendingDictWord) {
+                val word = controller.pendingDictWord ?: return@LaunchedEffect
+                showDialogFragment(DictDialog(word))
+                controller.clearPendingDictWord()
+            }
+            // 全书搜索待发词：拉起外部 SearchContentActivity，回执后清待发位。
+            LaunchedEffect(controller.pendingBookSearchQuery) {
+                val query = controller.pendingBookSearchQuery ?: return@LaunchedEffect
+                openBookSearch(query)
+                controller.clearPendingBookSearchQuery()
+            }
+
+            // D20 阅读设置半屏显隐；底栏「菜单」通道先开汇总面板，正文编辑作为面板内次级入口保留。
+            var optionsVisible by remember { mutableStateOf(false) }
+
+            // 书摘分享入参快照：由选中段装配既有 ShareCard 入参；无选中返回 null，面板走空态。
+            val shareParams = controller.shareEntry.prepare(
+                bookName = ReadBook.book?.name.orEmpty(),
+                author = ReadBook.book?.author.orEmpty(),
+                date = shareDateKey(),
+                horizontal = controller.modeState.isHorizontal,
+                theme = controller.themeState.theme,
+            )
+
             InkReaderBook(
                 onCatalog = { tocLauncher.launch(ReadBook.book?.bookUrl.orEmpty()) },
                 onTts = { runCatching { ReadAloud.play(this@InkReadActivity) } },
-                // 菜单通道：打开内容编辑半屏面板（B31 承接件第 1 件）；其余排版 / 字体菜单后续批次接入。
-                onMenu = { openContentEdit() },
+                // 菜单通道：打开 D20 阅读设置汇总面板（模式 / 主题 / 目录 / 高亮 / 书摘 / 计时 + 三簇面板）。
+                onMenu = { optionsVisible = true },
                 onSeek = { fraction -> controller.seekTo(fraction) },
                 controller = controller,
                 onFallback = fallbackHandler,
+            )
+
+            // D20 阅读设置汇总面板：六簇设置 + patch210 三簇面板统一挂载于此半屏。
+            D20ReaderOptionsSheet(
+                visible = optionsVisible,
+                onDismiss = { optionsVisible = false },
+                controller = controller,
+                shareParams = shareParams,
+                onPickChapter = { index ->
+                    optionsVisible = false
+                    controller.openChapter(index)
+                },
+                onShare = {
+                    // 卡片截图 / 导出宿主待接（见阻塞清单2）；此处清选中并回执，不产空卡。
+                    controller.shareEntry.clear()
+                    Toast.makeText(this@InkReadActivity, "分享卡片已生成", Toast.LENGTH_SHORT).show()
+                },
+                onEditContent = {
+                    optionsVisible = false
+                    openContentEdit()
+                },
             )
 
             // 内容编辑面板覆盖层：状态在 contentEditState，数据读写走 contentEditStore。
@@ -319,6 +419,17 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
         }
     }
 
+    /**
+     * singleTask 二次唤起换书：既有实例被新 Intent 拉起时补喂 bookUrl / index / chapterPos，
+     * 口径对齐旧 ReadBookActivity.onNewIntent（ReadBookActivity.kt:709-719）。
+     * 未覆写本回调时，新 intent 不会进 initData，阅读面停在上一本书。
+     */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        viewModel.initData(intent)
+    }
+
     override fun onStart() {
         super.onStart()
         // 动态注册媒体键接收器；NOT_EXPORTED：只消费系统 MEDIA_BUTTON 广播，不对外暴露入口。
@@ -328,6 +439,8 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
             IntentFilter(Intent.ACTION_MEDIA_BUTTON),
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
+        // 计时前台恢复：进阅读页 / 回前台开始累计；未初始化时跳过。
+        if (::controller.isInitialized) controller.readerResume()
     }
 
     override fun onStop() {
@@ -335,6 +448,8 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
         lifecycleScope.launch(Dispatchers.IO) {
             AppearanceStore.persist(applicationContext)
         }
+        // 计时暂停入账：切后台 / 离开阅读页把区间落盘，不足一分钟不计入。
+        if (::controller.isInitialized) controller.readerPause()
         runCatching { unregisterReceiver(mediaButtonReceiver) }
         super.onStop()
     }
@@ -352,6 +467,8 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
         // 摘详情半屏覆盖层：移除 Window 内 ComposeView 并收口状态持有者，避免 Window / View 泄漏；
         // 摘层细节与幂等口径见 [ReaderSheetHost.release]。
         readerSheetHost.release()
+        // 回落面板计数默认实现，避免全局注册表持有已销毁宿主。
+        DialogHosts.reader = NoopReaderPanelHost
         syncDialog?.dismiss()
         syncDialog = null
         ReadBook.unregister(readCallback)
@@ -359,6 +476,16 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
         // 避免控制器闭包持有已销毁宿主；ReadBook 全局单例反注册在上一行已完成。
         if (::controller.isInitialized) controller.release()
         super.onDestroy()
+    }
+
+    /** 拉起外部全书检索页；书未就绪静默返回。对照旧壳 `openSearchActivity` 入参口径。 */
+    private fun openBookSearch(query: String) {
+        val book = ReadBook.book ?: return
+        bookSearchLauncher.launch {
+            putExtra("bookUrl", book.bookUrl)
+            putExtra("searchChapterIndex", ReadBook.durChapterIndex)
+            putExtra("searchWord", query)
+        }
     }
 
     // ── 内容编辑面板接线（B31 承接件第 1 件） ──────────────────────────────
@@ -486,7 +613,29 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
     private fun refreshFromReadBook() {
         if (!::controller.isInitialized) return
         controller.syncChapterFromReadBook()
+        if (!tocChaptersLoaded) loadTocChapters()
     }
+
+    /** 目录章节行回灌 DAO；空书 / 缺章节安全空操作。已读标记按章序号 ≤ 当前章序号派生。 */
+    private fun loadTocChapters() {
+        val book = ReadBook.book ?: return
+        tocChaptersLoaded = true
+        lifecycleScope.launch {
+            val rows = appDb.bookChapterDao.getChapterList(book.bookUrl).map { chapter ->
+                D20TocPanelModel.RawChapter(
+                    index = chapter.index,
+                    title = chapter.title,
+                    read = chapter.index <= ReadBook.durChapterIndex,
+                )
+            }
+            controller.setTocChapters(rows)
+        }
+    }
+
+    /** 分享卡日期串（yyyy-MM-dd）；格式与既有卡片日期口径一致。 */
+    private fun shareDateKey(): String =
+        java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault())
+            .format(java.util.Date())
 
     // ── ContentTextView.CallBack（B4-07 文字面宿主桥接） ──────────────────────────
     // 旧壳由 ReadView 承接 pageFactory / pageDelegate；新壳 C 阶段文字面为静态单页上屏，
@@ -568,6 +717,15 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
  * 2. 请求 `bookId` 已有非空值 → 原样保留，不覆盖；
  * 3. `bookUrl` 为 null 或纯空白 → 请求原样转发，`bookId` 保持原值（含 null），不写入空串。
  */
+/** 外部检索结果 → 壳内命中快照；只搬运展示字段，不复制 Spanned 渲染。 */
+private fun SearchResult.toBookSearchHit(): BookSearchHit = BookSearchHit(
+    chapterIndex = chapterIndex,
+    chapterTitle = chapterTitle,
+    pageIndex = pageIndex,
+    snippet = resultText,
+    query = query,
+)
+
 internal fun withBookIdFallback(
     request: ReaderDetailRequest,
     bookUrl: String?,

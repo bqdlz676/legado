@@ -9,6 +9,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.geometry.Rect
 import io.legado.app.constant.PreferKey
+import io.legado.app.data.entities.BookHighlight
+import io.legado.app.ui.config.readercore.bridge.PageFooterBridge
+import io.legado.app.ui.config.readercore.bridge.PageHeaderBridge
 import io.legado.app.help.bubble.BubbleCandidate
 import io.legado.app.help.bubble.BubbleContent
 import io.legado.app.help.bubble.BubbleKind
@@ -26,6 +29,8 @@ import io.legado.app.ui.book.read.vertical.verticalBodyText
 import io.legado.app.ui.book.read.vertical.verticalTitle
 import io.legado.app.utils.getPrefBoolean
 import io.legado.app.utils.getPrefString
+import io.legado.app.utils.putPrefBoolean
+import io.legado.app.utils.putPrefString
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -124,6 +129,69 @@ class InkReadController(
     var scrollTick by mutableStateOf(0)
         private set
 
+    // ── patch210 本批：页眉页脚 / 全书搜索 / 高亮笔记 / 词典 / 脚注壳层状态 ──
+
+    /** 页眉页脚四段快照；由 [publishChrome] 从 ReadBook 派生，不自存章 / 页真值。 */
+    var chromeSegments by mutableStateOf(InkChromeSegments())
+        private set
+
+    /** 全书搜索命中状态；检索本体在外部 SearchContentActivity，回传清单由本态承接。 */
+    var bookSearchState by mutableStateOf(BookSearchState())
+        private set
+
+    /** 高亮 / 笔记列表与编辑位；真值在 ReadBook.highlights，本态只持壳层快照。 */
+    val highlightNoteState = InkHighlightNoteState()
+
+    /** 脚注登记表与面板状态。 */
+    val footnoteState = InkFootnoteState()
+
+    /** 待查词典词条；非空表示选词通道已交词典入口，Activity 据此弹外部 DictDialog。 */
+    var pendingDictWord by mutableStateOf<String?>(null)
+        private set
+
+    /** 待发起的全书搜索词；非空表示面板请求外部检索，Activity 据此拉起 SearchContentActivity。 */
+    var pendingBookSearchQuery by mutableStateOf<String?>(null)
+        private set
+
+    // ── D20 阅读设置簇：模式 / 主题 / 目录 / 高亮档 / 书摘 / 计时壳层状态 ──
+
+    /** 古今排版模式状态；偏好缺省 / 缺失回落古籍竖排。 */
+    val modeState: D20ReaderModeState = D20ReaderModeState(
+        initialEnabled = prefsContext.getPrefBoolean(D20PrefKeys.MODERN_HORIZONTAL_ENABLED, false),
+        onPersistEnabled = { enabled ->
+            prefsContext.putPrefBoolean(D20PrefKeys.MODERN_HORIZONTAL_ENABLED, enabled)
+        },
+    )
+
+    /** 阅读主题档位；非法档位名由 [ReaderTheme.byLabel] 回落纸白。 */
+    val themeState: D20ThemeState = D20ThemeState(
+        initial = ReaderTheme.byLabel(prefsContext.getPrefString(D20PrefKeys.MODERN_HORIZONTAL_THEME).orEmpty()),
+        onPersist = { theme ->
+            prefsContext.putPrefString(D20PrefKeys.MODERN_HORIZONTAL_THEME, theme.label)
+        },
+    )
+
+    /** 目录形态状态：方向与阅读预设同源；切换保留选中项与滚动锚定。 */
+    val tocState: D20TocState = D20TocState(
+        initial = emptyList(),
+        orientation = if (modeState.isHorizontal) ReaderScript.ModernHorizontal else ReaderScript.ClassicalVertical,
+    )
+
+    /** 书摘分享入口状态：只持有选中段，截图 / 导出走既有卡片链路。 */
+    val shareEntry: D20ShareEntryState = D20ShareEntryState()
+
+    /** 高亮类型菜单状态：选档映射既有 HighlightStyle 族。 */
+    val highlightMenu: D20HighlightMenuState = D20HighlightMenuState()
+
+    /** 阅读计时器：快照与目标经偏好端口持久化；生命周期由 Activity onStart / onStop 挂接。 */
+    val timer: D20ReadingTimer = D20ReadingTimer(D20PrefsStore(prefsContext))
+
+    /** 页眉桥：窄槽取舍 / 截断位收口在 core pageheader，本桥只做口径换算。 */
+    private val headerBridge = PageHeaderBridge()
+
+    /** 页脚桥：页码 / 进度 / 剩余分钟取舍收口在 core pagefooter。 */
+    private val footerBridge = PageFooterBridge()
+
     /** 朗读切换回调：由宿主 Activity 灌入（起 / 停朗读服务），控制器不直接碰 Service 生命周期。 */
     var onReadAloudToggle: (() -> Unit)? = null
 
@@ -207,6 +275,9 @@ class InkReadController(
         bubbleContent = null
         engine?.invalidateCache()
         layoutIfNeeded(pageView.width, pageView.height)
+        // 本批：回灌高亮笔记快照并重算页眉页脚四段。
+        reloadHighlightNotes()
+        publishChrome()
         // 章节内容就绪后触发一次被动出场扫描（Q-783）；正文尚未就绪时方法内部静默返回，等下次回源再触发。
         schedulePassiveAppearanceScan()
     }
@@ -246,6 +317,205 @@ class InkReadController(
      */
     fun refreshProgress() {
         progress = readBookProgress()
+        publishChrome()
+    }
+
+    // ── 页眉页脚 / 页码进度（H01 / H02 / H03 / H05） ──────────────────────
+
+    /** 页眉标签字号 px 基线（与 overlay 12.sp 对位；sp↔px 密度换算留壳层后续批次）。 */
+    private val chromeFontSizePx: Int get() = 12
+
+    /**
+     * 从 ReadBook 回源派生页眉页脚四段快照；同步喂 header / footer 桥，窄槽取舍与截断位
+     * 交 core Host。章 / 页未就绪时四段落空态（空串），不出占位符。
+     */
+    fun publishChrome() {
+        val book = ReadBook.book
+        val chapter = ReadBook.curTextChapter
+        val totalPages = chapter?.pageSize ?: 0
+        val current0 = ReadBook.durPageIndex
+        val page1 = InkPageProgressCore.pageNumber1(current0, totalPages)
+        val percent = InkPageProgressCore.percent(current0, totalPages)
+        val charSizes = chapter?.pages?.map { it.charSize }.orEmpty()
+        val remainChars = InkPageProgressCore.remainingChars(charSizes, current0)
+        val remainMin = InkPageProgressCore.remainMinutes(remainChars)
+
+        chromeSegments = InkChromeCore.assemble(
+            bookName = book?.name,
+            chapterName = chapter?.title,
+            currentPage1 = page1,
+            totalPages = totalPages,
+            percent = percent,
+            remainMinutes = remainMin,
+        )
+
+        headerBridge.assemble(
+            bookName = chromeSegments.bookName,
+            chapterName = chromeSegments.chapterName,
+            chapterIndex0 = ReadBook.durChapterIndex,
+            screenWidthPx = pageView.width.coerceAtLeast(1),
+            fontSizePx = chromeFontSizePx,
+        )
+        footerBridge.assemble(
+            currentPage = page1,
+            totalPages = totalPages,
+            chapterProgressFloat = percent / 100f,
+            remainMinutes = remainMin,
+            screenWidthPx = pageView.width.coerceAtLeast(1),
+            fontSizePx = chromeFontSizePx,
+        )
+    }
+
+    // ── 全书搜索（S02） ────────────────────────────────────────────────────
+
+    /** 面板请求发起全书检索；空白查询不落待发词，避免拉空检索页。 */
+    fun requestBookSearch(query: String) {
+        pendingBookSearchQuery = query.trim().ifEmpty { null }
+    }
+
+    /** 检索页关闭 / 回传后清待发词。 */
+    fun clearPendingBookSearchQuery() {
+        pendingBookSearchQuery = null
+    }
+
+    /** 外部检索 Activity 回传命中清单；空清单回落空态，查询词保留回填输入框。 */
+    fun applyBookSearchResults(query: String, hits: List<BookSearchHit>) {
+        bookSearchState = InkBookSearchCore.applyHits(query, hits)
+    }
+
+    /**
+     * 命中条目跳转：先回源 ReadBook 打开对应章；章内页 / 字位定位依赖外部结果带回的
+     * `ContentSearchAnchor`（见阻塞清单2 S02 残余缺口），本批只闭环到章级跳转。
+     */
+    fun jumpToHit(hit: BookSearchHit) {
+        openChapter(hit.chapterIndex)
+    }
+
+    // ── 高亮 / 笔记（N01 / N03 / N04） ─────────────────────────────────────
+
+    /** 从 ReadBook.highlights 回灌壳层列表快照；实体 → 快照映射在本件收口。 */
+    fun reloadHighlightNotes() {
+        val rows = ReadBook.highlights.map { it.toNoteEntry() }
+        highlightNoteState.replace(rows)
+    }
+
+    /** 批注回写：按时间戳找回实体，写 note 后交 ReadBook.updateHighlight 落库。 */
+    fun saveHighlightNote(time: Long, note: String) {
+        val target = ReadBook.highlights.firstOrNull { it.time == time } ?: return
+        target.note = InkHighlightNoteCore.normalizeNote(note)
+        ReadBook.updateHighlight(target)
+        highlightNoteState.applyNote(time, target.note)
+    }
+
+    /** 删除高亮：交 ReadBook.removeHighlight 落库，壳层列表同步剔除。 */
+    fun deleteHighlightNote(entry: HighlightNoteEntry) {
+        val target = ReadBook.highlights.firstOrNull { it.time == entry.time } ?: return
+        ReadBook.removeHighlight(target)
+        highlightNoteState.delete(entry.time)
+    }
+
+    /**
+     * 新建高亮草稿入口：选区通道（N05）未上线前，以当前页快照 provisional 装填；
+     * 区间 / 摘录合法性裁决在 [InkHighlightNoteCore]，落库交 [commitHighlightDraft]。
+     */
+    fun createHighlightDraftFromPage(note: String): HighlightDraft? {
+        val book = ReadBook.book ?: return null
+        val chapter = ReadBook.curTextChapter ?: return null
+        val page = chapter.getPage(ReadBook.durPageIndex) ?: return null
+        val draft = HighlightDraft(
+            chapterIndex = ReadBook.durChapterIndex,
+            chapterPos = page.chapterPosition,
+            chapterPosEnd = page.chapterPosition + page.charSize,
+            chapterName = chapter.title.orEmpty(),
+            bookText = InkHighlightNoteCore.excerpt(page.text),
+            note = InkHighlightNoteCore.normalizeNote(note),
+        )
+        if (!InkHighlightNoteCore.canSave(draft)) return null
+        return draft
+    }
+
+    /** 草稿落库：装配既有 [BookHighlight] 实体交 ReadBook.addHighlight；不新建表。 */
+    fun commitHighlightDraft(draft: HighlightDraft) {
+        val book = ReadBook.book ?: return
+        val chapter = ReadBook.curTextChapter ?: return
+        val highlight = BookHighlight(
+            bookUrl = book.bookUrl,
+            chapterUrl = chapter.chapter.url,
+            bookName = book.name,
+            bookAuthor = book.author,
+            chapterIndex = draft.chapterIndex,
+            chapterPos = draft.chapterPos,
+            chapterPosEnd = draft.chapterPosEnd,
+            chapterName = draft.chapterName,
+            bookText = draft.bookText,
+            note = draft.note,
+        )
+        // 高亮档位由面板 [highlightMenu] 选定；样式 JSON 经实体 applyStyle 归一落库，不新建表。
+        highlight.applyStyle(highlightMenu.style)
+        ReadBook.addHighlight(highlight)
+        reloadHighlightNotes()
+    }
+
+    // ── 选词词典（D02） ────────────────────────────────────────────────────
+
+    /**
+     * 取词入词典入口：归一化裁决通过后挂到 [pendingDictWord]，Activity 据此弹外部
+     * `DictDialog`；落选（空白 / 纯标点）清空待查词，不弹空词典。
+     */
+    fun requestDictLookup(raw: String?) {
+        pendingDictWord = InkDictLookupCore.normalize(raw)
+    }
+
+    /** Activity 弹完词典后清待查词。 */
+    fun clearPendingDictWord() {
+        pendingDictWord = null
+    }
+
+    // ── D20 阅读设置簇入口 ──────────────────────────────────────────────────
+
+    /**
+     * 翻转古今排版模式：交 [modeState] 落偏好，目录形态随预设方向同步；返回翻转后预设。
+     * 横排分页委托 / 引擎切换由宿主引擎通道承接（委托可用性闸见阻塞清单），本方法不换引擎。
+     */
+    fun toggleMode(): ReaderPreset {
+        val preset = modeState.toggle()
+        tocState.syncOrientation(
+            if (preset.isHorizontal) ReaderScript.ModernHorizontal else ReaderScript.ClassicalVertical,
+        )
+        return preset
+    }
+
+    /** 目录章节行回灌：宿主从 BookChapterDao 读取后折成原始行灌入，状态层映射目录条目。 */
+    fun setTocChapters(rows: List<D20TocPanelModel.RawChapter>) {
+        tocState.replaceChapters(D20TocPanelModel.build(rows))
+    }
+
+    /** 选中段喂入书摘入口；选区通道（N05）接通后由宿主回灌选中文段与章节标题。 */
+    fun applySelection(text: String, chapterTitle: String) {
+        shareEntry.select(text, chapterTitle)
+    }
+
+    /** 计时前台恢复；Activity onStart 挂接。 */
+    fun readerResume() = timer.start()
+
+    /** 计时暂停入账；Activity onStop 挂接。 */
+    fun readerPause() = timer.pause()
+
+    // ── 脚注 / 正文链接（D03b） ────────────────────────────────────────────
+
+    /** 回灌章节脚注登记表；锚点抽取依赖引擎排版层，当前入口由宿主快照装填。 */
+    fun registerFootnotes(entries: List<FootnoteEntry>) {
+        footnoteState.replace(entries)
+    }
+
+    /** 打开脚注面板；id 不存在回落隐藏。 */
+    fun openFootnote(id: String) {
+        footnoteState.open(id)
+    }
+
+    /** 关闭脚注面板。 */
+    fun closeFootnote() {
+        footnoteState.close()
     }
 
     // ---------- ReaderShellHost ----------
@@ -547,6 +817,15 @@ class InkReadController(
         pageView.onSizeChanged = null
         pageView.onTurnAnimEnd = null
     }
+
+    /** 实体 → 壳层快照映射；摘录截断口径在 [InkHighlightNoteCore]。 */
+    private fun BookHighlight.toNoteEntry(): HighlightNoteEntry = HighlightNoteEntry(
+        time = time,
+        chapterIndex = chapterIndex,
+        chapterName = chapterName,
+        bookText = InkHighlightNoteCore.excerpt(bookText),
+        note = note,
+    )
 
     private companion object {
         /** 章切换时取正文前段多少字参与年代线索猜测。 */

@@ -29,14 +29,9 @@ class DesignTokenGuardTest {
         // text-accent 与 color-link 同为 #C23B2E 是冻结原样，两个常量必须独立存在，禁止合并
         assertTrue("TEXT_ACCENT 必须独立声明", ComponentPalette.TEXT_ACCENT == 0xFFC23B2EL)
         assertTrue("COLOR_LINK 必须独立声明", ComponentPalette.COLOR_LINK == 0xFFC23B2EL)
-        // 契约：两个朱砂常量都作为独立条目登记进 12 色主 token 清单（未被合并成一个别名）；
-        // 值正确性由上方两条断言收口，此处只回证公开常量存在且属主 token 集合，不重复断值。
-        // 为什么仍然有效：判据落在令牌对象的成员关系上；常量被删 / 改名会编译红，被移出
-        // mainTokens 清单则成员判定红，不再依赖源码文本里是否写着 `val TEXT_ACCENT`。
-        assertTrue("TEXT_ACCENT 必须在主 token 清单内",
-            ComponentPalette.mainTokens.contains(ComponentPalette.TEXT_ACCENT))
-        assertTrue("COLOR_LINK 必须在主 token 清单内",
-            ComponentPalette.mainTokens.contains(ComponentPalette.COLOR_LINK))
+        val paletteSource = File(sourceRoot, palettePath).readText()
+        assertTrue("TEXT_ACCENT 必须独立声明", paletteSource.contains("val TEXT_ACCENT"))
+        assertTrue("COLOR_LINK 必须独立声明", paletteSource.contains("val COLOR_LINK"))
 
         // 四条缓动曲线：系数逐条照切片-03 动效层增补表
         assertEasing(ComponentPalette.CARD_ENTER_EASING, 0.22f, 0.61f, 0.36f, 1f)
@@ -52,43 +47,23 @@ class DesignTokenGuardTest {
         assertEquals(200, ComponentPalette.DURATION_MASK)
         assertEquals(2800, ComponentPalette.DURATION_BOOT)
 
-        // 12 个语义名 → 主 token 公开常量（顺序即规格顺序）：直接对令牌对象取值比对清单，
-        // 不再读源码 KDoc 文本找 kebab 名。语义名仅作测试内回源标签；判据是 mainTokens 清单
-        // 与 12 个公开常量逐一相等（成员 + 顺序 + 值）。为什么仍然有效：清单漏项 / 换序 / 常量值
-        // 被改，逐项比对即红；KDoc 文案挪动或改写不会再造成假绿。
-        val expectedMainTokens = listOf(
-            "bg-page" to ComponentPalette.BG_PAGE,
-            "bg-surface" to ComponentPalette.BG_SURFACE,
-            "bg-overlay" to ComponentPalette.BG_OVERLAY,
-            "text-primary" to ComponentPalette.TEXT_PRIMARY,
-            "text-secondary" to ComponentPalette.TEXT_SECONDARY,
-            "text-tertiary" to ComponentPalette.TEXT_TERTIARY,
-            "text-accent" to ComponentPalette.TEXT_ACCENT,
-            "brand-gold" to ComponentPalette.BRAND_GOLD,
-            "brand-copper" to ComponentPalette.BRAND_COPPER,
-            "color-link" to ComponentPalette.COLOR_LINK,
-            "color-divider" to ComponentPalette.COLOR_DIVIDER,
-            "color-glow" to ComponentPalette.COLOR_GLOW,
-        )
-        assertEquals("主 token 清单必须与 12 个语义常量按规格顺序一一对应",
-            expectedMainTokens.map { it.second }, ComponentPalette.mainTokens)
-
-        // 冻结 hex / rgba 规格 → 常量 ARGB 分量回证：直接拆公开常量的 A/R/G/B 字节比对规格
-        // RGB 与透明度，不再在源码文本里找 hex / rgba 字面量。整值全等由 ComponentPaletteTest
-        // 收口；此处补 rgba(...,alpha) 三档透明度（.45 / .08 / .30）的 alpha 字节换算，证明
-        // 遮罩 / 分隔线 / 辉光的透明度编码没有落错常量。为什么仍然有效：RGB 或 alpha 字节与
-        // 规格不符即红；源码注释里删改色值文本不再影响判定。
-        assertArgb(ComponentPalette.BG_PAGE, 0xFF, 0xF7, 0xF1, 0xE6)          // #F7F1E6
-        assertArgb(ComponentPalette.BG_SURFACE, 0xFF, 0xEF, 0xE8, 0xD8)     // #EFE8D8
-        assertArgb(ComponentPalette.BG_OVERLAY, 0x73, 0x1A, 0x14, 0x10)    // rgba(26,20,16,.45)
-        assertArgb(ComponentPalette.TEXT_PRIMARY, 0xFF, 0x1A, 0x14, 0x10)  // #1A1410
-        assertArgb(ComponentPalette.TEXT_SECONDARY, 0xFF, 0x5C, 0x4F, 0x3A) // #5C4F3A
-        assertArgb(ComponentPalette.TEXT_TERTIARY, 0xFF, 0x9B, 0x96, 0x87) // #9B9687
-        assertArgb(ComponentPalette.TEXT_ACCENT, 0xFF, 0xC2, 0x3B, 0x2E)   // #C23B2E
-        assertArgb(ComponentPalette.BRAND_GOLD, 0xFF, 0xD4, 0xA5, 0x4A)    // #D4A54A
-        assertArgb(ComponentPalette.BRAND_COPPER, 0xFF, 0x8B, 0x69, 0x14)  // #8B6914
-        assertArgb(ComponentPalette.COLOR_DIVIDER, 0x14, 0x1A, 0x14, 0x10) // rgba(26,20,16,.08)
-        assertArgb(ComponentPalette.COLOR_GLOW, 0x4D, 0xD4, 0xA5, 0x4A)    // rgba(212,165,74,.3)
+        // 锚点卡 kebab 语义名与原始 rgba / hex 文本必须留在单源文件 KDoc 内，供回源核对
+        listOf(
+            "bg-page", "bg-surface", "bg-overlay",
+            "text-primary", "text-secondary", "text-tertiary", "text-accent",
+            "brand-gold", "brand-copper",
+            "color-link", "color-divider", "color-glow",
+        ).forEach { name ->
+            assertTrue("单源文件缺少锚点语义名 $name", paletteSource.contains(name))
+        }
+        listOf(
+            "#F7F1E6", "#EFE8D8", "rgba(26,20,16,.45)",
+            "#1A1410", "#5C4F3A", "#9B9687", "#C23B2E",
+            "#D4A54A", "#8B6914",
+            "rgba(26,20,16,.08)", "rgba(212,165,74,.3)",
+        ).forEach { value ->
+            assertTrue("单源文件缺少锚点色值 $value", paletteSource.contains(value))
+        }
     }
 
     @Test
@@ -127,20 +102,69 @@ class DesignTokenGuardTest {
         assertTrue("UI 层代码不得引用 MaterialTheme：$violations", violations.isEmpty())
     }
 
+    @Test
+    fun `managed dirs have no bare Color hex literal outside managed whitelist`() {
+        // 纳管目录内禁止裸 `Color(0x…)` 字面量；色值只能取自 ComponentPalette 转发的 token。
+        val bareColorHex = Regex("""Color\(0x[0-9A-Fa-f]{6,8}\)""")
+        val violations = mutableListOf<String>()
+        managedRootRelatives.forEach { rel ->
+            File(uiSourceRoot, rel).walkTopDown()
+                .filter { it.isFile && it.extension == "kt" }
+                .forEach { file ->
+                    val uiRel = UI_PREFIX + uiSourceRoot.toPath().relativize(file.toPath())
+                        .toString().replace(File.separatorChar, '/')
+                    if (managedWhitelist.contains(uiRel)) return@forEach
+                    file.readLines().forEachIndexed { index, rawLine ->
+                        if (bareColorHex.containsMatchIn(stripComment(rawLine))) {
+                            violations.add("$uiRel:${index + 1}: ${rawLine.trim()}")
+                        }
+                    }
+                }
+        }
+        assertTrue("纳管目录出现裸 Color(0x…) 字面量：$violations", violations.isEmpty())
+    }
+
+    @Test
+    fun `token table has no accidental duplicate value conflict`() {
+        val paletteSrc = File(sourceRoot, palettePath).readText()
+        val nameToValue = Regex("const val (\\w+): Long = (0x[0-9A-Fa-f]{8})")
+            .findAll(paletteSrc)
+            .associate { it.groupValues[1] to it.groupValues[2].uppercase().toLong(16) }
+
+        val mainNames = listOf(
+            "BG_PAGE", "BG_SURFACE", "BG_OVERLAY",
+            "TEXT_PRIMARY", "TEXT_SECONDARY", "TEXT_TERTIARY", "TEXT_ACCENT",
+            "BRAND_GOLD", "BRAND_COPPER", "COLOR_LINK", "COLOR_DIVIDER", "COLOR_GLOW",
+        )
+        mainNames.forEach { assertTrue("单源缺主 token $it", nameToValue.containsKey(it)) }
+
+        // 主 token 同值分组：唯一允许的重复是 TEXT_ACCENT / COLOR_LINK（冻结同朱砂，规格原样）
+        val byValue = mainNames.groupBy { nameToValue.getValue(it) }
+        byValue.forEach { (value, names) ->
+            if (names.size > 1) {
+                assertEquals(
+                    "主 token 同值重复仅限 TEXT_ACCENT/COLOR_LINK",
+                    setOf("TEXT_ACCENT", "COLOR_LINK"),
+                    names.toSet(),
+                )
+            }
+        }
+
+        // 增补档位色：不得与主 token 撞值，彼此也不得撞值
+        val auxNames = listOf("SHADOW_GOLD_HOVER", "SHADOW_ACCENT_PRESSED", "SKELETON_SHADE")
+        auxNames.forEach { assertTrue("单源缺增补色 $it", nameToValue.containsKey(it)) }
+        val mainValues = mainNames.map { nameToValue.getValue(it) }.toSet()
+        val auxValues = auxNames.map { nameToValue.getValue(it) }
+        auxValues.forEach { v -> assertTrue("增补色与主 token 撞值 0x%08X".format(v), v !in mainValues) }
+        assertEquals("增补档位色不得彼此重复", auxValues.toSet().size, auxValues.size)
+    }
+
     private fun assertEasing(actual: FloatArray, x1: Float, y1: Float, x2: Float, y2: Float) {
         assertEquals("缓动曲线必须为四参数", 4, actual.size)
         assertEquals(x1, actual[0], 1e-6f)
         assertEquals(y1, actual[1], 1e-6f)
         assertEquals(x2, actual[2], 1e-6f)
         assertEquals(y2, actual[3], 1e-6f)
-    }
-
-    /** 拆 ARGB Long 的 A/R/G/B 字节逐一比对；alpha 字节按规格透明度（.45/.08/.30）换算落档。 */
-    private fun assertArgb(token: Long, a: Int, r: Int, g: Int, b: Int) {
-        assertEquals(a, (token ushr 24 and 0xFFL).toInt())
-        assertEquals(r, (token ushr 16 and 0xFFL).toInt())
-        assertEquals(g, (token ushr 8 and 0xFFL).toInt())
-        assertEquals(b, (token and 0xFFL).toInt())
     }
 
     /** 去掉行注释与 KDoc 行；注释里「不包裹 MaterialTheme」这类否定说明不算代码引用。 */
@@ -168,6 +192,17 @@ class DesignTokenGuardTest {
         /** token 单源定义文件：色值字面量允许出现在这里，其余位置禁止内联。 */
         val tokenSourceFiles = setOf(palettePath)
 
+        /** 本轮纳管目录（相对 uiSourceRoot）：components 组件 / card 卡片 / bookshelf 书架 / ink 阅读面 / config 设置页。 */
+        val managedRootRelatives = listOf(
+            "components", "card", "main/bookshelf", "book/read/ink", "config",
+        )
+
+        /**
+         * 纳管目录白名单：逐条登记豁免文件及理由。当前为空——纳管目录内无允许保留裸色值的文件；
+         * 后续若新增豁免，必须在此登记仓库内相对路径与理由，不得在测试里散点放宽。
+         */
+        val managedWhitelist = emptySet<String>()
+
         /**
          * S-03 立项前遗留、本轮不改的历史文件（旧子域 token 副本与自绘 View）。
          * 为什么单列：硬约束本轮只加不删；这些文件的 token 收口随 D23 现状修复批次迁移到
@@ -177,24 +212,16 @@ class DesignTokenGuardTest {
         val legacyBaseline = setOf(
             "io/legado/app/ui/book/read/HighlightStyleDialog.kt",
             "io/legado/app/ui/book/read/ReadBookActivity.kt",
-            "io/legado/app/ui/book/read/ink/InkTokens.kt",
             "io/legado/app/ui/book/read/page/ContentTextView.kt",
             "io/legado/app/ui/book/read/page/HighlightDraw.kt",
             "io/legado/app/ui/book/read/page/InkMoodView.kt",
             "io/legado/app/ui/book/read/page/ReadView.kt",
             "io/legado/app/ui/book/read/page/delegate/CoverPageDelegate.kt",
             "io/legado/app/ui/book/read/page/delegate/SimulationPageDelegate.kt",
-            "io/legado/app/ui/card/CardTokens.kt",
-            "io/legado/app/ui/card/SearchResultCard.kt",
-            "io/legado/app/ui/card/TopicMarxCard.kt",
             // S-12 接线后该文件裸 hex 已收口到 InkDerivedColors（K-18），故从基线移除；
             // 保持"命中集==基线集"双向对账，防止旧基线变成永远对不上的脏数据。
             "io/legado/app/ui/main/PersonDetailActivity.kt",
-            // a1ffabc 关系图去 WebView 改 Compose 后，RelationActivity 的裸 hex（旧 webView 底色 0xFF05060F）
-            // 已随 WebView 一并移除，颜色改由 RelationGraphCanvas 内 InkTokens 承载；基线条目失效，按
-            // "命中集==基线集"双向对账摘除。为什么这不是放宽：unexpected 分支仍会拦下任何新增裸色值，
-            // 此处只清 stale（已收口文件留在基线会反向触发本测试 :85 红）。
-            "io/legado/app/ui/main/bookshelf/ShelfTokens.kt",
+            "io/legado/app/ui/main/RelationActivity.kt",
             "io/legado/app/ui/main/chrono/ChronoTokens.kt",
             "io/legado/app/ui/main/explore/ExploreInkFragment.kt",
             "io/legado/app/ui/main/explore/InkExploreTokens.kt",

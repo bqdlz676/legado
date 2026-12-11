@@ -62,7 +62,7 @@ fun ShellBottomBar(
             .navigationBarsPadding(),
     ) {
         // 暖金顶线：槽位区与内容区的视觉分界，线色取 token 金线档。
-        InkDivider(variant = InkDividerVariant.GOLD_LINE, thickness = 1.dp)
+        InkDivider(variant = InkDividerVariant.GOLD_LINE, thickness = ComponentTokens.borderWidth)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -129,7 +129,7 @@ private fun ShellTabItem(
                     BadgeDot(count = badgeCount)
                 }
             }
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(ComponentTokens.spaceSm))
             androidx.compose.foundation.text.BasicText(
                 text = stringResource(tab.labelRes),
                 style = TextStyle(
@@ -158,7 +158,7 @@ private fun BadgeDot(count: Int) {
         modifier = Modifier
             .width(16.dp)
             .height(16.dp)
-            .clip(RoundedCornerShape(50))
+            .clip(RoundedCornerShape(ComponentTokens.pillRadius))
             .background(ComponentTokens.textAccent),
         contentAlignment = Alignment.Center,
     ) {

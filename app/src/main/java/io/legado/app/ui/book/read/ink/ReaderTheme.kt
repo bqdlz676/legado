@@ -3,17 +3,18 @@ package io.legado.app.ui.book.read.ink
 import io.legado.app.ui.components.ComponentPalette
 
 /**
- * D20 ② 四套阅读主题（古 / 今通用；问题清单.md:154 第二项，P-13 规矩总纲:264，路线-D20 §3.2）。
+ * D20 ② 五套阅读主题（古 / 今通用；问题清单.md:154 第二项，P-13 规矩总纲:264，路线-D20 §3.2）。
  *
  * 烛光圈开关映射：
  *  - 纸白 / 护眼 → 烛光 + 暗角 ON；
- *  - 暗色 / 纯黑 → 烛光 + 暗角 OFF。
+ *  - 暗色 / 纯黑 → 烛光 + 暗角 OFF；
+ *  - 烛光档 → 暖金纸面基调，左上暖光 / 右下暗角 ON，颗粒保留。
  *
  * 不变式（归位口径，B4-05）：
  *  - 本枚举只写布尔开关与色板引用，不改四层纸面（InkPaperDrawable）与烛光 / 暗角 token 绘制算法；
  *  - 色值走颜色 token 单源，组件内禁复制色值；规格未给 hex 的色板留 null，待 D23 颜色单源回填，
  *    不自拟护眼 / 暗色底色；纯黑底 #000000、正文高对比白为路线-D20 §3.2 明文口径；
- *  - 四套主题古今通用，古籍不锁纸白。
+ *  - 五套主题古今通用，古籍不锁纸白。
  */
 enum class ReaderTheme(
     /** 工具栏圆形色块上的主题名（与清单行同名）。 */
@@ -40,7 +41,10 @@ enum class ReaderTheme(
     DARK("暗色", null, null, false, false, true),
 
     /** 纯黑：#000000 底 + 高对比白正文，烛光 / 暗角 OFF，颗粒反相为深色底白噪。 */
-    PURE_BLACK("纯黑", 0xFF000000L, 0xFFFFFFFFL, false, false, true);
+    PURE_BLACK("纯黑", 0xFF000000L, 0xFFFFFFFFL, false, false, true),
+
+    /** 烛光：暖金基调纸面 + 左上暖光 / 右下暗角 ON，保留颗粒；色点取暖金 token。 */
+    CANDLELIGHT("烛光", ComponentPalette.BRAND_GOLD, ComponentPalette.TEXT_PRIMARY, true, true, true);
 
     val candlelightEnabled: Boolean get() = showCandlelight
 

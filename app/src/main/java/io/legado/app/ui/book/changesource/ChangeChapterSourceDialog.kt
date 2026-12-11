@@ -34,7 +34,6 @@ import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.lib.theme.elevation
 import io.legado.app.lib.theme.primaryColor
-import io.legado.app.ui.book.read.ReadBookActivity
 import io.legado.app.ui.book.source.edit.BookSourceEditActivity
 import io.legado.app.ui.book.source.manage.BookSourceActivity
 import io.legado.app.ui.widget.recycler.VerticalDivider
@@ -77,6 +76,11 @@ class ChangeChapterSourceDialog() : BaseDialogFragment(R.layout.dialog_chapter_c
         }
     }
 
+    companion object {
+        /** 是否由阅读页宿主拉起（旧宿主类型判断已改为 Bundle 参数透传），默认 false。 */
+        internal const val ARG_FROM_READER = "fromReader"
+    }
+
     private val binding by viewBinding(DialogChapterChangeSourceBinding::bind)
     private val batchMode: Boolean get() = arguments?.getBoolean("batchMode") == true
     private val groups = linkedSetOf<String>()
@@ -105,7 +109,11 @@ class ChangeChapterSourceDialog() : BaseDialogFragment(R.layout.dialog_chapter_c
 
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
         binding.toolBar.setBackgroundColor(primaryColor)
-        viewModel.initData(arguments, callBack?.oldBook, activity is ReadBookActivity)
+        viewModel.initData(
+            arguments,
+            callBack?.oldBook,
+            arguments?.getBoolean(ARG_FROM_READER, false) == true,
+        )
         showTitle()
         initMenu()
         initView()

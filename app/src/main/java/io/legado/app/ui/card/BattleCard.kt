@@ -23,6 +23,10 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -33,6 +37,11 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.card.battleparticle.BattleParticleLayer
+import io.legado.app.ui.card.battleparticle.BattleStage
+import io.legado.app.ui.card.battleparticle.BattleStageSwitch
+import io.legado.app.ui.card.battleparticle.DefaultBattleOutline
+import io.legado.app.ui.card.battleparticle.rememberBattleFrame
 
 /**
  * 落文 · 发现页「战役精选横卡」（切片-25「二、发现页 · 战役精选横卡」逐字落地）。
@@ -50,6 +59,7 @@ import androidx.compose.ui.unit.sp
  * @param description 一句题注，11sp 云灰；适用：一句话描述，超长单行截断。
  * @param watchedStage 已看阶段数；适用：进度条已读段与「n/总 阶段已看」文案。
  * @param totalStage 总阶段数（如 10）；适用：进度分母，≤0 时卡片按 0 进度兜底，不除零。
+ * @param lossRatio 阵亡（损耗）比例 [0,1]；适用：内核损耗映射到存活粒子数，缺省 0 无损耗。
  */
 data class BattleCardData(
     val title: String,
@@ -57,6 +67,7 @@ data class BattleCardData(
     val description: String,
     val watchedStage: Int,
     val totalStage: Int,
+    val lossRatio: Float = 0f,
 )
 
 /**
@@ -117,6 +128,15 @@ fun BattleCard(
     // 卡片外形圆角复用基座 16dp；shape 同时供底色 / 边框 / 裁剪复用，避免各造一个 Shape。
     val shape: Shape = RoundedCornerShape(CardTokens.cardRadius)
 
+    // 战役阶段态：铜点切换真实回写，内核按新阶段密度 / 速度 / 寿命重算一帧粒子。
+    var stage by remember { mutableStateOf(BattleStage.DEPLOY) }
+    val frame = rememberBattleFrame(
+        outline = DefaultBattleOutline,
+        particleCount = 20,
+        stage = stage,
+        lossRatio = data.lossRatio,
+    )
+
     CardBase(
         state = state,
         modifier = modifier
@@ -139,6 +159,12 @@ fun BattleCard(
                     .fillMaxSize()
                     // 暖金 #D4A54A 1px 边框：规格原文指定战役横卡为少数带边框变体；色值取 token 暖金。
                     .border(1.dp, CardTokens.warmGold, shape)
+            )
+
+            // 轮廓粒子层：内核出参沿默认战役轮廓绘制；降级 / 静态帧只画出生点，不漂移。
+            BattleParticleLayer(
+                frame = frame,
+                modifier = Modifier.fillMaxSize(),
             )
 
             Column(
@@ -237,6 +263,15 @@ fun BattleCard(
                     )
                 }
             }
+
+            // 五阶段铜点切换：点击真实回写 [stage]，内核帧随阶段系数重算（密度 / 速度 / 寿命）。
+            BattleStageSwitch(
+                current = stage,
+                onSelect = { stage = it },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 2.dp),
+            )
         }
     }
 }

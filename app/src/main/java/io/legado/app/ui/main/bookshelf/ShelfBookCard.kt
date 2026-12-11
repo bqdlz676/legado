@@ -7,6 +7,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,19 +32,33 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ShelfParams
+import io.legado.app.ui.motion.contract.GlyphFrame
+import io.legado.app.ui.motion.contract.GlyphSpec
+import io.legado.app.ui.motion.contract.glyphScatterFrames
+import io.legado.app.ui.motion.contract.inkDropFrame
+import io.legado.app.ui.motion.contract.tiltFrame
+import io.legado.app.ui.components.ComponentTokens
 import kotlinx.coroutines.delay
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /**
  * 落文 · 竖排书名卡片（切片-10）。
@@ -50,10 +66,13 @@ import kotlinx.coroutines.delay
  * - 竖排书名即封面（无封面图），书名右侧一道朱砂竖线，线长 = 阅读进度比例；
  * - 右缘淡墨水印阅读进度；底部细线进度：朱砂 = 已读，云灰 = 未读；作者 / 章节一行小字；
  * - 阴影 = 暖金色微光溢出（0 0 12px rgba(212,165,74,.3)），不用黑灰阴影、不用 Material elevation；
- * - 触摸卡片：spring 前倾 3D 旋转 5°，微光由暖金转为朱砂；
+ * - 触摸卡片：内核驱动 3D 前倾（±15°），微光由暖金转为朱砂；
  * - 点进卡片：卡片朝你飞来放大，书名字散成字粒后回调翻开正文；
  * - 右滑删除：卡片碎成墨滴散开后回调删除；
  * - 入场 scroll reveal，按顺位 stagger 浮入 350ms；[parallax] 由列表滚动驱动微前倾。
+ *
+ * 动效三闸（均可关）：[tiltEnabled] 前倾层、[scatterEnabled] 入场散字、[inkDropEnabled] 点击墨滴；
+ * [reduceMotion] 为 true 时三块内核一律返回恒等帧，卡片全程静止归位。
  */
 @Composable
 fun ShelfBookCard(
@@ -64,6 +83,10 @@ fun ShelfBookCard(
     onOpen: (ShelfBookUi) -> Unit,
     onDelete: (ShelfBookUi) -> Unit,
     modifier: Modifier = Modifier,
+    tiltEnabled: Boolean = true,
+    scatterEnabled: Boolean = true,
+    inkDropEnabled: Boolean = true,
+    reduceMotion: Boolean = false,
 ) {
     // —— 入场浮入：stagger 逐个浮入 350ms ——
     val reveal = remember { Animatable(0f) }
@@ -137,6 +160,38 @@ fun ShelfBookCard(
         }
     }
 
+    // —— 前倾层：手指拖拽位移喂内核，归一化 → 倾角 / 透视缩放 / 阴影偏移 ——
+    var cardSize by remember { mutableStateOf(Size.Zero) }
+    var tiltOffset by remember { mutableStateOf(Offset.Zero) }
+    val tilt = tiltFrame(
+        offsetX = tiltOffset.x,
+        offsetY = tiltOffset.y,
+        viewWidthPx = cardSize.width,
+        viewHeightPx = cardSize.height,
+        reduceMotion = !ShelfUnionPolicy.motionEnabled(reduceMotion, tiltEnabled),
+    )
+
+    // —— 入场散字：书名逐字初速度 / 重力 / 收敛时刻，收敛后恒等归位 ——
+    val glyphSpecs = remember(book.title) { seedTitleGlyphs(book.title) }
+    val glyphFrames = glyphScatterFrames(
+        specs = glyphSpecs,
+        tMs = (reveal.value * ShelfTokens.CARD_REVEAL_MS).toLong(),
+        reduceMotion = !ShelfUnionPolicy.motionEnabled(reduceMotion, scatterEnabled),
+    )
+
+    // —— 点击墨滴：落点扩散半径走内核 ease-out 曲线，120ms 衰减 ——
+    var inkDropCenter by remember { mutableStateOf(Offset.Zero) }
+    var inkDropping by remember { mutableStateOf(false) }
+    val inkDropProgress = remember { Animatable(0f) }
+    LaunchedEffect(inkDropping) {
+        if (inkDropping) {
+            inkDropProgress.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(ShelfTokens.MICRO_MS.toInt()),
+            )
+        }
+    }
+
     val density = LocalDensity.current
     val revealDy = with(density) { 26.dp.toPx() }
     val glowPad = with(density) { ShelfParams.SHADOW_BLUR_DP.toFloat().dp.toPx() }
@@ -147,8 +202,29 @@ fun ShelfBookCard(
     Box(
         modifier = modifier
             .aspectRatio(0.66f)
-            .padding(ShelfParams.SHADOW_BLUR_DP.toFloat().dp),
+            .padding(ShelfParams.SHADOW_BLUR_DP.toFloat().dp)
+            .onSizeChanged { cardSize = it }
+            // 前倾层手势：拖拽累计位移喂内核；松手 / 取消回中，不残留倾角。
+            .pointerInput(book.id) {
+                detectDragGestures(
+                    onDragStart = { tiltOffset = Offset.Zero },
+                    onDragChange = { _, delta ->
+                        tiltOffset = Offset(tiltOffset.x + delta.x, tiltOffset.y + delta.y)
+                    },
+                    onDragEnd = { tiltOffset = Offset.Zero },
+                    onDragCancel = { tiltOffset = Offset.Zero },
+                )
+            },
     ) {
+        // 前倾包裹层：内核倾角 / 透视缩放作用于整卡；既有视差 / 按压弹簧留在内层。
+        Box(
+            modifier = Modifier.graphicsLayer(
+                rotationX = tilt.rotationX,
+                rotationY = tilt.rotationY,
+                scaleX = tilt.perspectiveScale,
+                scaleY = tilt.perspectiveScale,
+            ),
+        ) {
         // 暖金 / 朱砂微光溢出：Canvas 自绘三层叠晕，不用 elevation 阴影
         Box(
             modifier = Modifier
@@ -157,8 +233,8 @@ fun ShelfBookCard(
                     val inset = glowPad * 0.4f
                     // Q441 视差暖金阴影：倾斜反方向偏移，半径 / 透明度随 |roll| 加深；
                     // 位移与阴影值全页共享一对，卡片只读 getter，不逐卡重算。
-                    val pShadowX = parallaxState.shadowOffsetX
-                    val pShadowY = parallaxState.shadowOffsetY
+                    val pShadowX = parallaxState.shadowOffsetX + tilt.shadowOffsetX
+                    val pShadowY = parallaxState.shadowOffsetY + tilt.shadowOffsetY
                     val pRadius = parallaxState.shadowRadiusPx
                     drawRoundRect(
                         color = parallaxState.shadowColor,
@@ -212,7 +288,14 @@ fun ShelfBookCard(
                                 tryAwaitRelease()
                                 pressed = false
                             },
-                            onTap = { opening = true },
+                            onTap = {
+                                // 点击墨滴反馈：落点记为圆心，扩散半径走内核曲线；闸关 / reduceMotion 不留墨滴。
+                                if (ShelfUnionPolicy.motionEnabled(reduceMotion, inkDropEnabled)) {
+                                    inkDropCenter = it
+                                    inkDropping = true
+                                }
+                                opening = true
+                            },
                             onLongPress = { shattering = true },
                         )
                     }
@@ -229,7 +312,12 @@ fun ShelfBookCard(
                         )
                     },
             ) {
-                ShelfCardContent(book = book, modifier = Modifier.fillMaxSize())
+                ShelfCardContent(
+                    book = book,
+                    glyphFrames = glyphFrames,
+                    cardSize = cardSize,
+                    modifier = Modifier.fillMaxSize(),
+                )
 
                 // 朱砂按下泛色
                 Box(
@@ -273,13 +361,36 @@ fun ShelfBookCard(
                     }
                 }
             }
+
+            // 点击墨滴层：落点 ease-out 扩散，120ms 衰减到全透明
+            if (inkDropping) {
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val ink = inkDropFrame(
+                        progress = inkDropProgress.value,
+                        maxRadiusPx = size.minDimension * 0.5f,
+                        reduceMotion = reduceMotion,
+                    )
+                    drawCircle(
+                        color = ShelfTokens.textPrimary,
+                        radius = ink.radius,
+                        center = inkDropCenter,
+                        alpha = ink.alpha,
+                    )
+                }
+            }
         }
+    }
     }
 }
 
 @Composable
-private fun ShelfCardContent(book: ShelfBookUi, modifier: Modifier = Modifier) {
-    Box(modifier = modifier.padding(horizontal = 10.dp, vertical = 12.dp)) {
+private fun ShelfCardContent(
+    book: ShelfBookUi,
+    glyphFrames: List<GlyphFrame>,
+    cardSize: Size,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier = modifier.padding(horizontal = 10.dp, vertical = ComponentTokens.spaceLg)) {
         Column(
             modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -296,20 +407,34 @@ private fun ShelfCardContent(book: ShelfBookUi, modifier: Modifier = Modifier) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    // 竖排书名（书名即封面，无封面图）
+                    // 竖排书名（书名即封面，无封面图）：单一渲染路径，逐字按帧偏移 / 透明度归位；
+                    // 帧缺失处取恒等帧（offset 0 / alpha 1），与 198 原件 getOrElse 语义逐字一致，
+                    // 不再保留"无帧就走另一条竖排分支"的第二路径（两条路径迟早漂移）。
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        verticalTitle(book.title).forEach { ch ->
-                            BasicText(
-                                text = ch,
-                                style = TextStyle(
-                                    color = ShelfTokens.textPrimary,
-                                    fontSize = ShelfParams.TITLE_FONT_SIZE_SP.toFloat().sp,
-                                    fontWeight = ShelfTokens.titleWeight,
-                                    fontFamily = ShelfTokens.serifTitle,
-                                    textAlign = TextAlign.Center,
-                                    lineHeight = (ShelfParams.TITLE_FONT_SIZE_SP.toFloat() + 2f).sp,
-                                ),
-                            )
+                        verticalTitle(book.title).forEachIndexed { index, ch ->
+                            val frame = ShelfUnionPolicy.titleFrame(index, glyphFrames)
+                            Box(
+                                modifier = Modifier
+                                    .offset {
+                                        IntOffset(
+                                            (frame.x * cardSize.width).roundToInt(),
+                                            (frame.y * cardSize.height).roundToInt(),
+                                        )
+                                    }
+                                    .alpha(frame.alpha),
+                            ) {
+                                BasicText(
+                                    text = ch,
+                                    style = TextStyle(
+                                        color = ShelfTokens.textPrimary,
+                                        fontSize = ShelfParams.TITLE_FONT_SIZE_SP.toFloat().sp,
+                                        fontWeight = ShelfTokens.titleWeight,
+                                        fontFamily = ShelfTokens.serifTitle,
+                                        textAlign = TextAlign.Center,
+                                        lineHeight = (ShelfParams.TITLE_FONT_SIZE_SP.toFloat() + 2f).sp,
+                                    ),
+                                )
+                            }
                         }
                     }
                     // 朱砂进度竖线：线长 = 阅读进度比例；余段留云灰轨道
@@ -317,13 +442,13 @@ private fun ShelfCardContent(book: ShelfBookUi, modifier: Modifier = Modifier) {
                         modifier = Modifier
                             .width(ShelfTokens.VLINE_WIDTH_DP.dp)
                             .height(72.dp)
-                            .background(ShelfTokens.colorDivider, RoundedCornerShape(50)),
+                            .background(ShelfTokens.colorDivider, RoundedCornerShape(ComponentTokens.pillRadius)),
                     ) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .fillMaxHeight(book.progress.coerceIn(0f, 1f))
-                                .background(ShelfTokens.textAccent, RoundedCornerShape(50)),
+                                .background(ShelfTokens.textAccent, RoundedCornerShape(ComponentTokens.pillRadius)),
                         )
                     }
                 }
@@ -366,18 +491,18 @@ private fun ShelfCardContent(book: ShelfBookUi, modifier: Modifier = Modifier) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd),
             ) {
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .height(ShelfTokens.BOTTOM_LINE_HEIGHT_DP.dp)
-                        .background(ShelfTokens.colorDivider, RoundedCornerShape(50)),
+                        .background(ShelfTokens.colorDivider, RoundedCornerShape(ComponentTokens.pillRadius)),
                 ) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth(book.progress.coerceIn(0f, 1f))
-                            .background(ShelfTokens.textAccent, RoundedCornerShape(50)),
+                            .background(ShelfTokens.textAccent, RoundedCornerShape(ComponentTokens.pillRadius)),
                     )
                 }
                 BasicText(
@@ -415,4 +540,31 @@ private fun Modifier.drawPaperGrain(seed: Int): Modifier = this.drawBehind {
         alpha = 0.10f,
         style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.2f),
     )
+}
+
+/**
+ * 书名散字初值种子：逐字方向 / 距离由固定种子 RNG 决定，重组 / 旋转屏幕不漂移。
+ * 初速度 = 方向 × 距离 / 收敛秒；重力 = -2×距离 / 收敛秒²，弹道在收敛时刻回到家位；
+ * 收敛时刻取卡片浮入时长 [ShelfTokens.CARD_REVEAL_MS]。
+ */
+private fun seedTitleGlyphs(title: String): List<GlyphSpec> {
+    val chars = verticalTitle(title)
+    if (chars.isEmpty()) return emptyList()
+    val rng = SeededRng(4242L + chars.size)
+    val convergeSec = ShelfTokens.CARD_REVEAL_MS / 1000f
+    return chars.map {
+        val angle = rng.next() * 2f * PI.toFloat()
+        val dirX = cos(angle.toDouble()).toFloat()
+        val dirY = sin(angle.toDouble()).toFloat() - 0.2f
+        val dist = 0.15f + rng.next() * 0.30f
+        val vx = dirX * dist / convergeSec
+        val vy = dirY * dist / convergeSec
+        val gravity = -2f * dist / (convergeSec * convergeSec)
+        GlyphSpec(
+            vx = vx,
+            vy = vy,
+            gravity = gravity,
+            convergeMs = ShelfTokens.CARD_REVEAL_MS,
+        )
+    }
 }

@@ -277,7 +277,7 @@ private fun SkinCard(
 ) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(ComponentTokens.bubbleRadius))
             .background(if (active) ComponentTokens.brandGold.copy(alpha = 0.10f) else ComponentTokens.bgSurface)
             .pointerInput(Unit) {
                 detectTapGestures(

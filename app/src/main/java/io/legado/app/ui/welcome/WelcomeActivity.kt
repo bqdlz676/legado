@@ -30,9 +30,9 @@ open class WelcomeActivity : ComponentActivity() {
             finish()
             return
         }
-        // U9 字体系统挂接点：启动早期预载正文（swap）/ 标题（阻塞）两角色子集。
-        // init 幂等，内部对资产缺失 / 超体积 / 损坏全部兜底回落系统字体，异常不外抛，
-        // 不阻断启动；两枚首屏子集各 ≤ 200KB，解析耗时计入启动→书架 ≤1.8s 红线。
+        // U9 字体系统挂接点：只挂接上下文与资产源；正文（swap）/ 标题（阻塞）两角色子集改后台预载。
+        // init 幂等：主线程取用先落系统兜底字体，后台加载完成后经状态流通知替换；
+        // 缺失 / 超体积 / 损坏落成 Missing / Failed 可观测状态（带 reason），不上抛 UI，不阻断启动。
         runCatching { InkFontLoader.init(this) }
         WindowCompat.setDecorFitsSystemWindows(window, false)
         WindowInsetsControllerCompat(window, window.decorView).apply {
