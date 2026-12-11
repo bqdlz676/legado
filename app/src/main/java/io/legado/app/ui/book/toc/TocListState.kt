@@ -2,6 +2,7 @@ package io.legado.app.ui.book.toc
 
 import io.legado.app.data.entities.BookChapter
 import io.legado.app.model.localBook.EpubTocNode
+import io.legado.app.model.localBook.TocTreeBridge
 
 class TocListState {
     private data class Node(
@@ -44,22 +45,29 @@ class TocListState {
         currentChapterIndex: Int? = null,
         epubToc: List<EpubTocNode>? = null,
         reverseDisplay: Boolean = false,
+        treeNodes: List<TocTreeBridge.BridgeNode>? = null,
     ) {
         val directionChanged = this.reverseOrder != reverseOrder || this.reverseDisplay != reverseDisplay
         val previousParents = descendantCounts.keys
         this.reverseOrder = reverseOrder
         this.reverseDisplay = reverseDisplay
         fullChapters = chapters
-        nodes = if (!epubToc.isNullOrEmpty()) {
-            buildEpubNodes(chapters, epubToc, reverseOrder)
-        } else {
-            val groups = buildGroups(chapters, reverseOrder)
-            (if (reverseDisplay) groups.asReversed() else groups).flatMap { group ->
-                buildList {
-                    group.volume?.let { add(Node(it)) }
-                    (if (reverseDisplay) group.chapters.asReversed() else group.chapters).forEach {
-                        add(Node(it, depth = if (group.volume == null) 0 else 1,
-                            parentIndex = group.volume?.index))
+        nodes = when {
+            !epubToc.isNullOrEmpty() -> {
+                buildEpubNodes(chapters, epubToc, reverseOrder)
+            }
+            treeNodes != null -> {
+                buildTreeNodes(chapters, treeNodes, reverseOrder)
+            }
+            else -> {
+                val groups = buildGroups(chapters, reverseOrder)
+                (if (reverseDisplay) groups.asReversed() else groups).flatMap { group ->
+                    buildList {
+                        group.volume?.let { add(Node(it)) }
+                        (if (reverseDisplay) group.chapters.asReversed() else group.chapters).forEach {
+                            add(Node(it, depth = if (group.volume == null) 0 else 1,
+                                parentIndex = group.volume?.index))
+                        }
                     }
                 }
             }
@@ -204,6 +212,38 @@ class TocListState {
         val all = chapters.filter { it.url !in referencedUrls }.map { Node(it.copy(isVolume = false), it) } + contentNodes
         if (!reverse) return all
         val children = all.groupBy { it.parentIndex }
+        val pending = ArrayDeque<Node>()
+        children[null].orEmpty().forEach(pending::addLast)
+        return buildList {
+            while (pending.isNotEmpty()) {
+                val node = pending.removeLast()
+                add(node)
+                children[node.chapter.index].orEmpty().forEach(pending::addLast)
+            }
+        }
+    }
+
+    /**
+     * 折叠树节点 → 目录节点：层级（0 卷 / 1 章 / 2 节）与父章序取树快照，卷级条目在展示副本上
+     * 标 `isVolume`；阅读身份（index / url）保留在 `readingChapter` 上，不改持久化行。
+     */
+    private fun buildTreeNodes(
+        chapters: List<BookChapter>,
+        treeNodes: List<TocTreeBridge.BridgeNode>,
+        reverse: Boolean,
+    ): List<Node> {
+        val byNo = treeNodes.associateBy { it.chapterNo }
+        val mapped = chapters.map { chapter ->
+            val node = byNo[chapter.index]
+            val display = if (node != null && node.level == 0) {
+                chapter.copy(isVolume = true)
+            } else {
+                chapter
+            }
+            Node(display, chapter, node?.level ?: 0, node?.parentChapterNo)
+        }
+        if (!reverse) return mapped
+        val children = mapped.groupBy { it.parentIndex }
         val pending = ArrayDeque<Node>()
         children[null].orEmpty().forEach(pending::addLast)
         return buildList {

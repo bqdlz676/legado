@@ -163,20 +163,23 @@ object LocalBook {
     @Throws(TocEmptyException::class)
     fun getChapterList(book: Book): ArrayList<BookChapter> {
         val chapters = when {
+            // EPUB / UMD / PDF / Mobi：结构化目录走 `FormatTocBridge` 接线——原生 nav/toc、
+            // 书签大纲、TOC 子项优先；结构缺失回落各格式既有兜底路径，路线与原因记
+            // `FormatTocBridge.FormatTocReport`（trace 落 AppLog）。
             book.isEpub -> {
-                EpubFile.getChapterList(book)
+                FormatTocBridge.epub(book).first
             }
 
             book.isUmd -> {
-                UmdFile.getChapterList(book)
+                FormatTocBridge.umd(book).first
             }
 
             book.isPdf -> {
-                PdfFile.getChapterList(book)
+                FormatTocBridge.pdf(book).first
             }
 
             book.isMobi -> {
-                MobiFile.getChapterList(book)
+                FormatTocBridge.mobi(book).first
             }
 
             // 本地 TXT：引擎分章为主路径，引擎不可用由桥接件回落老正则 `TextFile` 分章；

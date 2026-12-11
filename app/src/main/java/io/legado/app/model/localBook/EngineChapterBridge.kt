@@ -54,6 +54,9 @@ object EngineChapterBridge {
      * @property notes 内核多命中取高、疑似误切等留痕条目，可回源核对。
      * @property engineOnlyTitles 引擎切出、老正则未切出的标题（引擎识别多出）。
      * @property fallbackOnlyTitles 老正则切出、引擎未切出的标题（引擎漏识别）。
+     * @property mergedCount 决策回注中并入相邻章而摘除的残章数（`MergeInto`）。
+     * @property splitCount 决策回注中超长章复刻出的段数（`SplitAt`）。
+     * @property unresolvedCount 决策回注中无法决断、保留整章挂待人工标记的条目数（`Unresolvable`）。
      */
     data class ChapterSplitReport(
         val route: SplitRoute,
@@ -67,6 +70,9 @@ object EngineChapterBridge {
         val notes: List<String>,
         val engineOnlyTitles: List<String>,
         val fallbackOnlyTitles: List<String>,
+        val mergedCount: Int = 0,
+        val splitCount: Int = 0,
+        val unresolvedCount: Int = 0,
     ) {
         /** 两边章数是否不一致；不一致时以标题差集与规则分布归因。 */
         val diverged: Boolean get() = engineChapterCount != fallbackChapterCount
@@ -125,7 +131,12 @@ object EngineChapterBridge {
 
         when (engineResult) {
             is ChapterSplitRules.SplitResult.Split -> {
-                val chapters = mapSplit(book, text, engineResult)
+                val mapped = mapSplit(book, text, engineResult)
+                // 决策回注：残章并入 / 超长按段切分 / 无法决断留痕，真改到章表上；内核四态封闭。
+                val charset = book.fileCharset()
+                val applied = ChapterDecisionApplier.apply(mapped.entries, text, charset)
+                val chapters = applied.first
+                val decision = applied.second
                 if (chapters.isEmpty()) {
                     val fallbackList = runCatching(fallback).getOrElse { arrayListOf() }
                     val report = ChapterSplitReport(
@@ -154,9 +165,12 @@ object EngineChapterBridge {
                     volumeCount = chapters.count { it.isVolume },
                     preambleChars = engineResult.preamble?.charCount ?: 0,
                     reason = "引擎分章成功",
-                    notes = engineResult.notes,
+                    notes = engineResult.notes + decision.notes,
                     engineOnlyTitles = emptyList(),
                     fallbackOnlyTitles = emptyList(),
+                    mergedCount = decision.merged,
+                    splitCount = decision.split,
+                    unresolvedCount = decision.unresolved,
                 )
                 publish(report)
                 return chapters to report
@@ -237,13 +251,13 @@ object EngineChapterBridge {
         }
     }
 
-    /** 引擎 Split 结论 → [BookChapter] 列表；卷首内容先出「前言」章，其后按标题行序出章。 */
+    /** 引擎 Split 结论 → [BookChapter] 列表 + 决策回注条目；卷首内容先出「前言」章，其后按标题行序出章。 */
     private fun mapSplit(
         book: Book,
         text: String,
         split: ChapterSplitRules.SplitResult.Split,
-    ): ArrayList<BookChapter> {
-        val lines = LINE_SPLIT.split(text)
+    ): MappedChapters {
+        val lines = LINE_SPLIT_REGEX.split(text)
         val lineStart = IntArray(lines.size + 1)
         var cursor = 0
         lines.forEachIndexed { index, line ->
@@ -253,22 +267,59 @@ object EngineChapterBridge {
         lineStart[lines.size] = text.length
 
         val chapters = arrayListOf<BookChapter>()
+        val entries = mutableListOf<ChapterDecisionApplier.DecisionEntry>()
+
+        /** 段落边界：章内各行首字符相对正文起点的偏移，升序去重；切点只落这些边界。 */
+        fun paragraphOffsets(
+            bodyStartChar: Int,
+            bodyEndChar: Int,
+            startLine: Int,
+            endLine: Int,
+        ): List<Int> {
+            val bodyLength = bodyEndChar - bodyStartChar
+            return (startLine..endLine).map { lineStart[it] - bodyStartChar }
+                .filter { it in 1 until bodyLength }
+                .distinct()
+                .sorted()
+        }
+
+        fun register(
+            chapter: BookChapter,
+            bodyLength: Int,
+            isVolume: Boolean,
+            bodyStartChar: Int,
+            bodyEndChar: Int,
+            startLine: Int,
+            endLine: Int,
+        ) {
+            entries += ChapterDecisionApplier.DecisionEntry(
+                chapter = chapter,
+                bodyLength = bodyLength,
+                level = if (isVolume) 1 else 0,
+                paragraphOffsets = paragraphOffsets(bodyStartChar, bodyEndChar, startLine, endLine),
+                bodyStartChar = bodyStartChar,
+                bodyEndChar = bodyEndChar,
+            )
+        }
 
         split.preamble?.let { preamble ->
             val bodyStart = lineStart[preamble.startLine].coerceAtMost(text.length)
             val bodyEnd = lineStart[(preamble.endLine + 1).coerceAtMost(lines.size)]
             if (bodyEnd > bodyStart) {
-                chapters += buildChapter(
+                val chapter = buildChapter(
                     book = book,
                     text = text,
                     title = "前言",
-                    index = 0,
+                    index = chapters.size,
                     bodyStartChar = bodyStart,
                     bodyEndChar = bodyEnd,
                     bodyChars = preamble.charCount,
                     isVolume = false,
                     suspect = false,
                 )
+                chapters += chapter
+                register(chapter, preamble.charCount, false, bodyStart, bodyEnd,
+                    preamble.startLine, preamble.endLine)
             }
         }
 
@@ -277,7 +328,7 @@ object EngineChapterBridge {
                 .coerceAtMost(lineStart[(chapter.endLine + 1).coerceAtMost(lines.size)])
             val bodyEnd = lineStart[(chapter.endLine + 1).coerceAtMost(lines.size)]
             val isVolume = chapter.rule == ChapterSplitRules.HeadingRule.VolumeNumber
-            chapters += buildChapter(
+            val mapped = buildChapter(
                 book = book,
                 text = text,
                 title = chapter.title,
@@ -288,9 +339,18 @@ object EngineChapterBridge {
                 isVolume = isVolume,
                 suspect = chapter.suspect,
             )
+            chapters += mapped
+            register(mapped, chapter.bodyCharCount, isVolume, bodyStart, bodyEnd,
+                chapter.startLine, chapter.endLine)
         }
-        return chapters
+        return MappedChapters(chapters, entries)
     }
+
+    /** 映射结果：章表 + 喂给决策内核的正文统计条目（一一对应，顺序即目录顺序）。 */
+    private data class MappedChapters(
+        val chapters: ArrayList<BookChapter>,
+        val entries: List<ChapterDecisionApplier.DecisionEntry>,
+    )
 
     /** 拼单章：偏移按编码前缀折算字节，url 口径与老路径一致（书名 + 序号 + 标题取 MD516）。 */
     private fun buildChapter(
@@ -348,6 +408,9 @@ object EngineChapterBridge {
             if (report.suspectCount > 0) append("；疑似误切=").append(report.suspectCount)
             if (report.volumeCount > 0) append("；卷层级=").append(report.volumeCount)
             if (report.preambleChars > 0) append("；卷首字数=").append(report.preambleChars)
+            if (report.mergedCount > 0) append("；并入残章=").append(report.mergedCount)
+            if (report.splitCount > 0) append("；超长切段=").append(report.splitCount)
+            if (report.unresolvedCount > 0) append("；待人工分段=").append(report.unresolvedCount)
             if (report.reason.isNotBlank()) append("；原因=").append(report.reason)
             if (report.engineOnlyTitles.isNotEmpty()) {
                 append("；引擎多出标题=").append(report.engineOnlyTitles.joinToString())

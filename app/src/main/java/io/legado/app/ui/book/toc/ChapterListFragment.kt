@@ -34,6 +34,7 @@ import io.legado.app.model.localBook.EpubFile
 import io.legado.app.model.localBook.EpubTocNode
 import io.legado.app.model.localBook.PdfOutline
 import io.legado.app.model.localBook.PdfOutlineNode
+import io.legado.app.model.localBook.TocTreeBridge
 import io.legado.app.ui.widget.recycler.UpLinearLayoutManager
 import io.legado.app.ui.widget.recycler.VerticalDivider
 import io.legado.app.utils.ColorUtils
@@ -62,6 +63,7 @@ class ChapterListFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_chapt
     private var pdfOutlineLoading = false
     private var epubToc: List<EpubTocNode>? = null
     private var epubTocLoading = false
+    private var tocTreeNodes: List<TocTreeBridge.BridgeNode>? = null
     private val pdfOutlineAdapter by lazy {
         PdfOutlineAdapter(requireContext(), ::openPdfOutline) { id ->
             pdfOutlineState?.toggle(id)
@@ -141,6 +143,7 @@ class ChapterListFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_chapt
         pdfOutlineLoading = book.isPdf
         epubToc = null
         epubTocLoading = book.isEpub
+        tocTreeNodes = null
         binding.recyclerView.adapter = adapter
         durChapterIndex = book.durChapterIndex
         binding.tvCurrentChapterInfo.text =
@@ -188,6 +191,7 @@ class ChapterListFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_chapt
             }
             val chapters = queryChapterList(book)
             chapterList = chapters
+            rebuildTreeNodes(chapters)
             tocListState.setFullChapters(
                 chapters = chapters,
                 reverseOrder = book.getReverseToc(),
@@ -196,6 +200,7 @@ class ChapterListFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_chapt
                 defaultExpanded = book.getTocExpanded(),
                 currentChapterIndex = durChapterIndex,
                 epubToc = epubToc,
+                treeNodes = tocTreeNodes,
             )
             val searchKey = currentSearchKey
             adapter.setItems(
@@ -293,6 +298,7 @@ class ChapterListFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_chapt
                 if (resetCollapse || !tocListState.hasFullChapters()) {
                     val chapters = queryChapterList(currentBook)
                     chapterList = chapters
+                    rebuildTreeNodes(chapters)
                     tocListState.setFullChapters(
                         chapters = chapters,
                         reverseOrder = reverseOrder,
@@ -301,6 +307,7 @@ class ChapterListFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_chapt
                         defaultExpanded = currentBook.getTocExpanded(),
                         currentChapterIndex = durChapterIndex,
                         epubToc = epubToc,
+                        treeNodes = tocTreeNodes,
                     )
                 }
                 submitChapterItems(
@@ -312,6 +319,7 @@ class ChapterListFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_chapt
                 if (resetCollapse || !tocListState.hasFullChapters()) {
                     val chapters = queryChapterList(currentBook)
                     chapterList = chapters
+                    rebuildTreeNodes(chapters)
                     tocListState.setFullChapters(
                         chapters = chapters,
                         reverseOrder = reverseOrder,
@@ -320,6 +328,7 @@ class ChapterListFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_chapt
                         defaultExpanded = currentBook.getTocExpanded(),
                         currentChapterIndex = durChapterIndex,
                         epubToc = epubToc,
+                        treeNodes = tocTreeNodes,
                     )
                 }
                 submitChapterItems(
@@ -341,6 +350,14 @@ class ChapterListFragment : VMBaseFragment<TocViewModel>(R.layout.fragment_chapt
             adapter.setItemsNoDiff(items)
         } else {
             adapter.setItems(items)
+        }
+    }
+
+    /** 章表 → 折叠树快照；内核落空目录 / 不可受理态时回平铺，`tocTreeNodes` 置空走既有卷组展示。 */
+    private fun rebuildTreeNodes(chapters: List<BookChapter>) {
+        tocTreeNodes = when (val outcome = TocTreeBridge.build(chapters)) {
+            is TocTreeBridge.BuildOutcome.Ready -> outcome.view.nodes
+            is TocTreeBridge.BuildOutcome.FlatFallback -> null
         }
     }
 
