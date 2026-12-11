@@ -121,11 +121,6 @@ fun InkReaderBook(
         footnoteRoute.onChapterSettled(chapter.getContent())
     }
 
-    // 图集跨章两段式回跳（未闭合 #18）：章 / 页稳定后回源比对，章号命中待命目标章补第二段落原位页。
-    LaunchedEffect(controller, controller.pageTick, controller.chromeSegments) {
-        galleryRoute.onChapterSettled()
-    }
-
     // 链接路由（B1–B4）：端口回源 ReadBook / 控制器；Android 依赖（Intent / Toast）只留在本层。
     val linkRoute = remember(controller, footnoteRoute) {
         InkLinkOpenRoute(
@@ -330,6 +325,11 @@ fun InkReaderBook(
                 }
             },
         )
+    }
+
+    // 图集跨章两段式回跳（未闭合 #18）：章 / 页稳定后回源比对，章号命中待命目标章补第二段落原位页。
+    LaunchedEffect(controller, controller.pageTick, controller.chromeSegments) {
+        galleryRoute.onChapterSettled()
     }
 
     InkReaderShell(
