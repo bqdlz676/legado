@@ -31,6 +31,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.regex.PatternSyntaxException
 
 /**
  * 书内全文搜索（落文 Compose 壳宿主）。
@@ -38,6 +39,9 @@ import kotlinx.coroutines.withContext
  * 章节遍历 / 上下 / 全局范围 / 替换净化 / 正则 / 锚点回退 / 结果回传 / 停止任务的业务行为
  * 原样保留，数据流仍走 [SearchContentViewModel]；画面层由 [SearchContentScreen] 自绘，
  * 旧 RecyclerView 适配器已随 Compose 壳拆除。类名与 Manifest 入口不变。
+ *
+ * 状态分档：空闲（历史面板）/ 检索中 / 有命中 / 空结果 / 失败重试；历史走真实 DAO
+ * `search_keywords`，点词条回填检索，可一键清空。
  */
 class SearchContentActivity :
     VMBaseActivity<ViewBinding, SearchContentViewModel>() {
@@ -49,12 +53,15 @@ class SearchContentActivity :
     private val resultsState = mutableStateListOf<SearchResult>()
     private val listState = LazyListState(0, 0)
     private var queryState by mutableStateOf("")
-    private var countState by mutableStateOf(0)
+    private var countState = 0
     private var loadingState by mutableStateOf(false)
     private var stopVisibleState by mutableStateOf(false)
     private var scopeState by mutableStateOf(SearchContentViewModel.searchScope)
     private var replaceState by mutableStateOf(SearchContentViewModel.replaceEnabled)
     private var regexState by mutableStateOf(SearchContentViewModel.regexReplace)
+    private var statusState by mutableStateOf(SearchContentStatus.IDLE)
+    private var messageState by mutableStateOf("")
+    private val historyState = mutableStateListOf<String>()
 
     private var durChapterIndex = 0
     private var searchJob: Job? = null
@@ -124,8 +131,11 @@ class SearchContentActivity :
         resultsState.addAll(list)
         viewModel.searchResultMessage?.let {
             resultsState.add(SearchResult(resultText = getString(it)))
+            statusState = SearchContentStatus.EMPTY
+            messageState = getString(it)
         }
         countState = viewModel.searchResultCounts
+        syncHistory()
         scrollListTo(position)
     }
 
@@ -146,6 +156,11 @@ class SearchContentActivity :
         val snapshot = resultsState.toList()
         resultsState.clear()
         resultsState.addAll(snapshot)
+    }
+
+    private fun syncHistory() {
+        historyState.clear()
+        historyState.addAll(viewModel.historyList)
     }
 
     override fun observeLiveBus() {
@@ -174,6 +189,23 @@ class SearchContentActivity :
 
     fun submitQuery(query: String) {
         startContentSearch(query.trim())
+    }
+
+    /** 失败态重试：沿用上一次关键词重新检索；空词不落检索。 */
+    fun retrySearch() {
+        val query = viewModel.lastQuery
+        if (query.isNotBlank()) startContentSearch(query)
+    }
+
+    /** 点历史词条：回填并直接检索。 */
+    fun pickHistory(key: String) {
+        submitQuery(key)
+    }
+
+    /** 清空历史：先清画面档，DAO 后台删表条目；删除失败只记日志，不阻断页面。 */
+    fun clearHistory() {
+        historyState.clear()
+        viewModel.clearHistory()
     }
 
     fun stopSearch() {
@@ -231,6 +263,10 @@ class SearchContentActivity :
         countState = 0
         loadingState = true
         stopVisibleState = true
+        statusState = SearchContentStatus.LOADING
+        messageState = ""
+        // 检索词落真实历史 DAO；入库失败不阻断检索本身。
+        viewModel.saveHistoryKey(query)
         searchJob = lifecycleScope.launch {
             try {
                 initJob?.join()
@@ -270,8 +306,13 @@ class SearchContentActivity :
                     }
                 }
                 if (viewModel.searchResultCounts == 0) {
+                    // 空结果：搜过但零命中，单独 EMPTY 档，不与失败混呈。
                     viewModel.searchResultMessage = R.string.search_content_empty
                     resultsState.add(SearchResult(resultText = getString(R.string.search_content_empty)))
+                    statusState = SearchContentStatus.EMPTY
+                    messageState = getString(R.string.search_content_empty)
+                } else {
+                    statusState = SearchContentStatus.DONE
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -280,8 +321,18 @@ class SearchContentActivity :
                 if (generation != searchGeneration) return@launch
                 viewModel.searchResultMessage = R.string.content_search_anchor_unavailable
                 resultsState.add(SearchResult(resultText = getString(R.string.content_search_anchor_unavailable)))
+                statusState = SearchContentStatus.FAILED
+                messageState = getString(R.string.content_search_anchor_unavailable)
+            } catch (_: PatternSyntaxException) {
+                // 正则解析失败：搜不了，落 FAILED 档给重试，不当作零命中。
+                if (generation != searchGeneration) return@launch
+                statusState = SearchContentStatus.FAILED
+                messageState = getString(R.string.content_search_invalid_regex)
             } catch (e: Exception) {
                 AppLog.put("全文搜索出错\n${e.localizedMessage}", e)
+                if (generation != searchGeneration) return@launch
+                statusState = SearchContentStatus.FAILED
+                messageState = "检索中断，请检查网络或章节缓存后重试"
             } finally {
                 if (generation == searchGeneration) {
                     stopVisibleState = false
@@ -320,6 +371,9 @@ class SearchContentActivity :
                 countText = resultCountText,
                 loading = loadingState,
                 stopVisible = stopVisibleState,
+                status = statusState,
+                message = messageState,
+                history = historyState,
                 scope = scopeState,
                 replaceEnabled = replaceState,
                 regexEnabled = regexState,
@@ -331,6 +385,9 @@ class SearchContentActivity :
                 onSetRegex = ::setRegexEnabled,
                 onSelectScope = ::selectScope,
                 onOpenResult = ::openSearchResult,
+                onPickHistory = ::pickHistory,
+                onClearHistory = ::clearHistory,
+                onRetry = ::retrySearch,
                 onScrollToTop = ::scrollToTop,
                 onScrollToBottom = ::scrollToBottom,
                 listState = listState,

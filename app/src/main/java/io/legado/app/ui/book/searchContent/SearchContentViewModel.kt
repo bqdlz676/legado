@@ -3,18 +3,21 @@ package io.legado.app.ui.book.searchContent
 
 import android.app.Application
 import io.legado.app.base.BaseViewModel
+import io.legado.app.constant.AppLog
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookChapter
+import io.legado.app.data.entities.SearchKeyword
 import io.legado.app.help.book.BookHelp
 import io.legado.app.help.book.ContentProcessor
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.ui.book.read.findContentMatches
+import io.legado.app.ui.main.search.SearchHistoryEntry
+import io.legado.app.ui.main.search.SearchHistoryLimit
 import io.legado.app.utils.ChineseUtils
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import java.util.regex.PatternSyntaxException
 
 class SearchContentViewModel(application: Application) : BaseViewModel(application) {
     companion object {
@@ -59,6 +62,12 @@ class SearchContentViewModel(application: Application) : BaseViewModel(applicati
     val cacheChapterNames = hashSetOf<String>()
     val searchResultList: MutableList<SearchResult> = mutableListOf()
 
+    /**
+     * 最近查询历史词表（按最后使用时间倒序）。持久化走既有真实 DAO
+     * [appDb.searchKeywordDao]（表 `search_keywords`），本类只做读写装配，不改 model/。
+     */
+    val historyList: MutableList<String> = mutableListOf()
+
     fun initBook(bookUrl: String, success: () -> Unit) {
         this.bookUrl = bookUrl
         execute {
@@ -66,9 +75,65 @@ class SearchContentViewModel(application: Application) : BaseViewModel(applicati
             book?.let {
                 contentProcessor = ContentProcessor.get(it.name, it.origin)
             }
+            refreshHistory()
         }.onSuccess {
             success.invoke()
         }
+    }
+
+    // ── 搜索历史：真实 DAO 读写 ──
+
+    /** 重新从 DAO 拉取历史词表（按 lastUseTime 倒序）；DAO 读失败不阻断检索页。 */
+    fun loadHistory() {
+        execute { refreshHistory() }
+    }
+
+    /** 写入 / 置顶一条历史；重复词累加 usage 并刷新时间，超限按最久未用逐出。 */
+    fun saveHistoryKey(raw: String) {
+        val key = normalizeKey(raw) ?: return
+        execute {
+            runCatching {
+                appDb.searchKeywordDao.get(key)?.let {
+                    it.usage += 1
+                    it.lastUseTime = System.currentTimeMillis()
+                    appDb.searchKeywordDao.update(it)
+                } ?: appDb.searchKeywordDao.insert(SearchKeyword(key, 1))
+                trimHistory()
+                refreshHistory()
+            }.onFailure { AppLog.put("保存书内搜索关键词失败\n${it.localizedMessage}", it) }
+        }
+    }
+
+    /** 清空全部历史；清空失败只记日志，不弹崩。 */
+    fun clearHistory() {
+        execute {
+            runCatching { appDb.searchKeywordDao.deleteAll() }
+                .onFailure { AppLog.put("清空书内搜索历史失败\n${it.localizedMessage}", it) }
+            refreshHistory()
+        }
+    }
+
+    private fun refreshHistory() {
+        historyList.clear()
+        historyList.addAll(
+            appDb.searchKeywordDao.all
+                .sortedByDescending { it.lastUseTime }
+                .map { it.word }
+        )
+    }
+
+    private fun trimHistory() {
+        val all = appDb.searchKeywordDao.all
+        val overflow = SearchHistoryLimit.overflow(all.map { SearchHistoryEntry(it.word, it.lastUseTime) })
+        if (overflow.isEmpty()) return
+        val doomed = all.filter { it.word in overflow }
+        if (doomed.isNotEmpty()) appDb.searchKeywordDao.delete(*doomed.toTypedArray())
+    }
+
+    /** 归一：去首尾空白、折叠内部空白、小写；空白串返回 null（不入库）。 */
+    private fun normalizeKey(raw: String?): String? {
+        val key = raw?.trim()?.replace(Regex("\\s+"), " ")?.lowercase()
+        return key?.ifEmpty { null }
     }
 
     internal suspend fun searchChapter(
@@ -105,9 +170,11 @@ class SearchContentViewModel(application: Application) : BaseViewModel(applicati
         val anchorPosition = anchor?.let { searchText?.resolve(it) }
         if (anchor != null && anchorPosition == null) throw ContentSearchAnchorException()
         val positions = searchPosition(mContent, query, options.regex)
-        positions.forEachIndexed { index, position ->
+        positions.forEachIndexed { index, range ->
             currentCoroutineContext().ensureActive()
-            val construct = getResultAndQueryIndex(mContent, position, query)
+            val construct = getResultAndQueryIndex(mContent, range.first, query)
+            // 命中长度取内核区间实长（正则匹配值可能比模板短 / 长），不用 query.length 猜。
+            val matchLength = range.last + 1 - range.first
             val result = SearchResult(
                 resultCountWithinChapter = index,
                 resultText = construct.second,
@@ -115,23 +182,23 @@ class SearchContentViewModel(application: Application) : BaseViewModel(applicati
                 query = query,
                 chapterIndex = chapter.index,
                 queryIndexInResult = construct.first,
-                queryIndexInChapter = position,
+                queryIndexInChapter = range.first,
                 isRegex = options.regex,
-                contentAnchor = searchText?.anchor(position)
+                contentAnchor = searchText?.anchor(range.first),
+                // 章节名前缀边界之前的命中归“章节名命中”，其余归“正文命中”。
+                isTitleHit = range.first < titleLength,
+                queryMatchLength = matchLength,
             )
             searchResultsWithinChapter.add(result)
         }
         return selectContentSearchResults(searchResultsWithinChapter, options.scope, anchorPosition)
     }
 
-    private suspend fun searchPosition(content: String, pattern: String, regex: Boolean): List<Int> {
+    private suspend fun searchPosition(content: String, pattern: String, regex: Boolean): List<IntRange> {
         val context = currentCoroutineContext()
-        return try {
-            findContentMatches(content, pattern, regex, matchCase = true) { context.ensureActive() }
-                .map { it.first }
-        } catch (_: PatternSyntaxException) {
-            emptyList()
-        }
+        // 正则语法错误不在此吞成空命中：抛给 Activity 落 FAILED 态（文案 content_search_invalid_regex），
+        // 与“搜完零命中”的 EMPTY 态分开。
+        return findContentMatches(content, pattern, regex, matchCase = true) { context.ensureActive() }
     }
 
     private fun getResultAndQueryIndex(

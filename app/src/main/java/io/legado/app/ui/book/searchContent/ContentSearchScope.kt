@@ -14,6 +14,15 @@ internal data class ContentSearchOptions(
     val hideTitle: Boolean = false,
 )
 
+/**
+ * 书内搜索页面状态机。
+ *
+ * [IDLE] 尚未发起检索（首屏 / 历史面板）；[LOADING] 检索在途；[DONE] 检索完成且有命中；
+ * [EMPTY] 搜过但零命中（空结果）；[FAILED] 检索跑不起来——网络 / 章节缓存读取、正则解析、
+ * 锚点不可用等失败态，画面给重试入口。EMPTY 与 FAILED 必须分档呈现，不允许混成一句“无结果”。
+ */
+enum class SearchContentStatus { IDLE, LOADING, DONE, EMPTY, FAILED }
+
 /** Directional coordinates use the same title lines as TextChapterLayout; ALL is unchanged. */
 internal fun directionalContentSearchText(
     content: String,
