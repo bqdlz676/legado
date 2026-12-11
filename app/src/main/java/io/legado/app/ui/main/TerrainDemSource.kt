@@ -37,15 +37,18 @@ enum class TerrainDeviceTier {
  * 入口 [DataAssets.readBytes]（数据包优先、内置 assets 回落、缺件返 null）；解码走
  * [TerrariumTiles.decode]，不可解返 null，由采样器逐级回父级顶片顶替。
  *
+ * 战役层口径：传入战役 slug 时装载端口先取 `TerrariumLayer.BATTLE` 战役局部片（z9/z10，
+ * 按 slug 分子目录），缺片回落 `WORLD` 全球金字塔；与采样器内部父级顶替链叠加成双保险。
+ *
  * 线程口径：装载端口是同步 lambda，被采样器在采样当下调用；本文件不持有协程作用域，解码与
  * 网格装配一律在渲染层的后台调度上跑，不在主线程读 assets。
  */
 object TerrainDemSource {
 
-    /** 内存瓦片缓存上限（片）：整补丁网格通常只命中 1–4 片，余量留给相邻父级顶片。 */
+    /** 内存瓦片缓存上限（片）：整补丁网格通常只命中 1–4 片，余量留给相邻父级顶片与战役片。 */
     private const val TILE_CACHE_CAP: Int = 12
 
-    /** LRU 瓦片缓存：访问序 LinkedHashMap，超上限摘最久未用；key = "z/x/y"。 */
+    /** LRU 瓦片缓存：访问序 LinkedHashMap，超上限摘最久未用；key = "层:战役:z/x/y"。 */
     private val tileCache = object : LinkedHashMap<String, TerrariumTile>(TILE_CACHE_CAP, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, TerrariumTile>?): Boolean =
             size > TILE_CACHE_CAP
@@ -56,18 +59,27 @@ object TerrainDemSource {
      * 为什么返 null 而不是造空片：采样器内部有逐级回父级顶替链，null 触发降级顶替；
      * 整片链都缺才记缺失计数并返 0f，由渲染层判「无真实高程」回落二维沙盘。
      */
-    private val loader: (Int, Int, Int) -> TerrariumTile? = loader@{ z, x, y ->
-        val ref = TerrariumTileRef(TerariumLayer.WORLD, z, x, y)
+    private fun loader(campaignId: String?): (Int, Int, Int) -> TerrariumTile? = loader@{ z, x, y ->
+        val slug = campaignId?.trim().orEmpty()
+        if (slug.isNotEmpty()) {
+            val battle = load(TerrariumTileRef(TerariumLayer.BATTLE, z, x, y, slug))
+            if (battle != null) return@loader battle
+        }
+        load(TerrariumTileRef(TerrainLayer.WORLD, z, x, y))
+    }
+
+    /** 单片装载：路径解析 → 资产读取 → 解码；缺件 / 不可解返 null，不抛穿透。 */
+    private fun load(ref: TerrariumTileRef): TerrariumTile? {
         val bytes = runCatching { DataAssets.readBytes(TerrariumTiles.resolvePath(ref)) }.getOrNull()
-            ?: return@loader null
-        val tile = runCatching { TerrariumTiles.decode(bytes, z, x, y) }.getOrNull()
-            ?: return@loader null
-        synchronized(tileCache) { tileCache[cacheKey(z, x, y)] = tile }
-        tile
+            ?: return null
+        val tile = runCatching { TerrariumTiles.decode(bytes, ref.z, ref.x, ref.y) }.getOrNull()
+            ?: return null
+        synchronized(tileCache) { tileCache[cacheKey(ref)] = tile }
+        return tile
     }
 
     /** 装配采样器：每次取独立实例，计数互不污染；瓦片缓存跨实例复用。 */
-    fun sampler(): TerrainSampler = TerrainSampler(loader)
+    fun sampler(campaignId: String? = null): TerrainSampler = TerrainSampler(loader(campaignId))
 
     /**
      * 设备档位双闸：CPU 核数 + 屏幕短边 dp。
@@ -116,10 +128,20 @@ object TerrainDemSource {
         return TerrainLod.pickZoom(radiusKm)
     }
 
-    private fun cacheKey(z: Int, x: Int, y: Int): String = "$z/$x/$y"
+    /**
+     * 战役局部片采样层级：battle 金字塔 z9/z10 为战役近场高成片，不走全球 z2–z8 分级；
+     * 选 z10 取最高成片，缺片由采样器逐级回 z9 父片，再回落 WORLD 全球片。
+     */
+    fun battleZoom(): Int = BATTLE_SAMPLE_ZOOM
+
+    private fun cacheKey(ref: TerrariumTileRef): String =
+        "${ref.layer}:${ref.campaign ?: "_"}:${ref.z}/${ref.x}/${ref.y}"
 
     companion object {
         /** 一纬度弧长（米）：111.32km，补丁半径换算用（对齐 TerrainSampler 口径）。 */
         private const val METERS_PER_DEG: Double = 111_320.0
+
+        /** 战役局部片采样层级：battle 金字塔最高成片 z10（z9 为父级顶替片）。 */
+        private const val BATTLE_SAMPLE_ZOOM: Int = 10
     }
 }
