@@ -54,6 +54,9 @@ internal const val MIN_UNDERLINE_DISTANCE = 0f
 internal const val MAX_UNDERLINE_DISTANCE = 30f
 private const val UNDERLINE_CONFIG_VERSION = 1
 
+/** 竖排阅读开关持久化键（SharedPreferences 字面量键；不挂 PreferKey 既有键族，避免老键族串味）。 */
+private const val PREF_VERTICAL_ENABLED = "readVerticalEnabled"
+
 internal fun underlineConfigReferencesChanged(
     previous: List<ReadBookConfig.Config>,
     current: List<ReadBookConfig.Config>,
@@ -451,6 +454,17 @@ object ReadBookConfig {
     var hideStatusBar = appCtx.getPrefBoolean(PreferKey.hideStatusBar)
     var hideNavigationBar = appCtx.getPrefBoolean(PreferKey.hideNavigationBar)
     var useZhLayout = appCtx.getPrefBoolean(PreferKey.useZhLayout)
+
+    /**
+     * 竖排阅读开关（X6 接线）：默认 false —— 横排为主路径。
+     * true 时阅读壳正文走竖排支线；竖排支线不可用时安全回退既有渲染路径，
+     * 并在阅读设置面给出可理解提示，不白屏、不错位。读写经 [PREF_VERTICAL_ENABLED] 落 SharedPreferences。
+     */
+    var verticalEnabled: Boolean
+        get() = appCtx.getPrefBoolean(PREF_VERTICAL_ENABLED, false)
+        set(value) {
+            appCtx.putPrefBoolean(PREF_VERTICAL_ENABLED, value)
+        }
 
     val config get() = if (shareLayout) shareConfig else durConfig
 

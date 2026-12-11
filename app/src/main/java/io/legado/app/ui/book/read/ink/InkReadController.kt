@@ -1,6 +1,7 @@
 package io.legado.app.ui.book.read.ink
 
 import android.content.Context
+import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +30,7 @@ import io.legado.app.ui.book.read.vertical.VerticalLayoutEngine
 import io.legado.app.ui.book.read.vertical.VerticalLayoutEngineFactory
 import io.legado.app.ui.book.read.vertical.VerticalPage
 import io.legado.app.ui.book.read.vertical.VerticalPxResolver
+import io.legado.app.ui.book.read.vertical.VerticalTokens
 import io.legado.app.ui.book.read.vertical.verticalBodyText
 import io.legado.app.ui.book.read.vertical.verticalTitle
 import io.legado.app.utils.dpToPx
@@ -170,6 +172,13 @@ class InkReadController(
             prefsContext.putPrefBoolean(D20PrefKeys.MODERN_HORIZONTAL_ENABLED, enabled)
         },
     )
+
+    /**
+     * X6 竖排支线回退提示：非空表示竖排支线本次未能出竖排、已回退既有渲染路径；
+     * 文案由旁路件 [VerticalRenderBranch] 给出，供阅读设置面展示。null = 未发生回退。
+     */
+    var verticalFallbackHint by mutableStateOf<String?>(null)
+        private set
 
     /** 阅读主题档位；非法档位名由 [ReaderTheme.byLabel] 回落纸白。 */
     val themeState: D20ThemeState = D20ThemeState(
@@ -330,10 +339,68 @@ class InkReadController(
         val chapter = ReadBook.curTextChapter
         val body = chapter?.verticalBodyText().orEmpty()
         val title = chapter?.verticalTitle()
-        val page = runCatching {
-            e.layout(body, widthPx, heightPx, title)
-        }.getOrNull()
+        val page = renderBranchPage(e, body, title, widthPx, heightPx)
         publishPage(page)
+    }
+
+    /**
+     * 竖排支线分派（X6 接线）。
+     *
+     * - 开关关闭：走既有渲染路径，行为与接线前 0 变化；清旧回退提示。
+     * - 开关打开：交旁路件 [VerticalRenderBranch] 走 core 引擎竖排取向分支；
+     *   出竖排则适配上屏，掉线 / 校验不过则回退既有路径并把可读提示写进 [verticalFallbackHint]。
+     * 本方法不抛异常：任一路径异常都由 runCatching 兜住，空页交既有空态兜底。
+     */
+    private fun renderBranchPage(
+        engine: VerticalLayoutEngine,
+        body: String,
+        title: String?,
+        widthPx: Int,
+        heightPx: Int,
+    ): VerticalPage? {
+        if (!ReadBookConfig.verticalEnabled) {
+            verticalFallbackHint = null
+            return runCatching { engine.layout(body, widthPx, heightPx, title) }.getOrNull()
+        }
+
+        val bodySizePx = resolveBodySizePx()
+        return when (
+            val outcome = VerticalRenderBranch.composeVertical(
+                body = body,
+                widthPx = widthPx,
+                heightPx = heightPx,
+                fontSizePx = bodySizePx,
+                chapterIndex = ReadBook.durChapterIndex,
+            )
+        ) {
+            is VerticalRenderBranch.Outcome.Ready -> {
+                verticalFallbackHint = null
+                runCatching {
+                    VerticalRenderBranch.toVerticalPage(
+                        plan = outcome.plan,
+                        widthPx = widthPx,
+                        heightPx = heightPx,
+                        body = body,
+                        fontSizePx = bodySizePx,
+                    )
+                }.getOrNull() ?: runCatching { engine.layout(body, widthPx, heightPx, title) }.getOrNull()
+            }
+
+            is VerticalRenderBranch.Outcome.Unavailable -> {
+                verticalFallbackHint = outcome.hint
+                runCatching { engine.layout(body, widthPx, heightPx, title) }.getOrNull()
+            }
+        }
+    }
+
+    /** 正文竖排字号 px：选号口径与既有工厂 [VerticalLayoutEngineFactory] 一致（规格字号 × 字号缩放）。 */
+    private fun resolveBodySizePx(): Float {
+        val metrics = Resources.getSystem().displayMetrics
+        return VerticalPxResolver.resolve(
+            bodySp = VerticalTokens.BODY_SP,
+            density = metrics.density,
+            fontScale = metrics.scaledDensity,
+        ).bodySizePx
     }
 
     /**
@@ -533,6 +600,16 @@ class InkReadController(
             if (preset.isHorizontal) ReaderScript.ModernHorizontal else ReaderScript.ClassicalVertical,
         )
         return preset
+    }
+
+    /**
+     * 翻转竖排支线开关（X6 接线）：真值回写阅读配置 [ReadBookConfig.verticalEnabled]，
+     * 清旧回退提示后按新闸口重排当前页。目录 / 分享卡方向仍归既有 [modeState] 通道，本方法不动。
+     */
+    fun toggleVertical() {
+        ReadBookConfig.verticalEnabled = !ReadBookConfig.verticalEnabled
+        verticalFallbackHint = null
+        layoutIfNeeded(pageView.width, pageView.height)
     }
 
     /** 目录章节行回灌：宿主从 BookChapterDao 读取后折成原始行灌入，状态层映射目录条目。 */
