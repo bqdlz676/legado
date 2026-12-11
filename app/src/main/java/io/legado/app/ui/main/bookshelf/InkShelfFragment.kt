@@ -26,6 +26,7 @@ import io.legado.app.ui.book.read.sharecard.ShareCardFlow
 import io.legado.app.ui.book.read.sharecard.ShareCardInput
 import io.legado.app.ui.book.read.sharecard.ShareCardPreviewSheet
 import io.legado.app.ui.book.read.sharecard.ShareWatermarkConfig
+import io.legado.app.ui.book.read.stats.ReadStatsActivity
 import io.legado.app.ui.main.MainFragmentInterface
 import io.legado.app.ui.main.search.InkSearchViewModel
 import io.legado.app.ui.main.search.SearchIntent
@@ -115,6 +116,8 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
                 // Q441：视差开关偏好归宿主（Fragment 侧 appCtx 已初始化；Compose 屏自身不碰 AppConfig）。
                 parallaxEnabled = AppConfig.shelfParallaxEnabled,
                 onPersistParallax = ::onPersistParallaxPreference,
+                // 阅读留痕统计页：页眉图标拉起统计屏；事件流落库与聚合在 stats 包内，宿主只跳转。
+                onOpenStats = { startActivity<ReadStatsActivity>() },
                 networkAvailable = networkAvailable,
                 onOpenBook = ::openBook,
                 onImport = ::openImport,

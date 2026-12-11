@@ -189,6 +189,13 @@
             android:exported="false"
             android:theme="@style/AppTheme.Light" />
 
+        <!-- 阅读留痕统计页（书架页眉入口拉起） -->
+        <activity
+            android:name=".ui.book.read.stats.ReadStatsActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize"
+            android:exported="false"
+            android:theme="@style/AppTheme.Light" />
+
         <!-- 数据馆（数据包管理页；OPEN_DATA_STORE 事件订阅后拉起，可定向定位片） -->
         <activity
             android:name=".ui.main.DataStoreActivity"
