@@ -580,10 +580,72 @@ jobs:
       ORG_GRADLE_PROJECT_kotlin.incremental: "true"
     timeout-minutes: 20
     steps:
-      - name: Checkout
+      # 2026-12-11：清单与 test-shard 逐字一致（同一套 app 单测资产，已由 10 片全绿背书）。
+      - name: Checkout (sparse)
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /build.gradle
+            /settings.gradle
+            /gradle.properties
+            /gradlew
+            /gradlew.bat
+            /.versioncode
+            /package.json
+            /api.md
+            /gradle/**
+            /third_party/**
+            /.github/**
+            /data_scripts/**
+            /app/build.gradle
+            /app/proguard-rules.pro
+            /app/download.gradle
+            /app/cronet-loader.gradle
+            /app/cronet-proguard-rules.pro
+            /app/luowen.jks
+            /app/schemas/**
+            /app/cronetlib/**
+            /app/ui2/**
+            /app/src/main/AndroidManifest.xml
+            /app/src/main/ic_launcher-web.png
+            /app/src/main/java/**
+            /app/src/main/res/**
+            /app/src/cronetRuntime/**
+            /app/src/pdfRuntime/**
+            /app/src/androidTest/**
+            /app/src/test/**
+            /core/**
+            /modules/book/**
+            /modules/rhino/**
+            /modules/web/**
+            /screenshot/**
+            /app/src/main/assets/person*.txt
+            /app/src/main/assets/place_entity.txt
+            /app/src/main/assets/place_name.txt
+            /app/src/main/assets/char_dict.txt
+            /app/src/main/assets/char_pinyin.txt
+            /app/src/main/assets/char_shuowen.txt
+            /app/src/main/assets/char_usage.txt
+            /app/src/main/assets/era.json
+            /app/src/main/assets/18PlusList.txt
+            /app/src/main/assets/data_manifest.json
+            /app/src/main/assets/map/powers.js
+            /app/src/main/assets/map/cities.js
+            /app/src/main/assets/map/ancient/**
+            /app/src/main/assets/scripts/**
+            /app/src/main/assets/updateLog.md
+            /app/src/main/assets/js_source_template.js
+            /app/src/main/assets/web/help/**
+            /app/src/main/assets/web/uploadBook/**
+            /app/src/main/assets/fonts/**
+            /app/src/main/assets/textmate/**
+            /app/src/main/assets/astro/**
+            /app/src/main/assets/calendar/**
+            /app/src/main/assets/entity/**
+            /app/src/main/assets/topics/**
 
       # 与分片相同的预装 JDK21 取值路径，避免并发下载 Adoptium 限流（说明见 test-shard 同名步骤）。
       - name: Set up JDK 21 (preinstalled, no network)
@@ -741,10 +803,72 @@ jobs:
       ORG_GRADLE_PROJECT_kotlin.incremental: "true"
     timeout-minutes: 20
     steps:
-      - name: Checkout
+      # 2026-12-11：清单与 test-shard 逐字一致（同一套 app 单测资产，已由 10 片全绿背书）。
+      - name: Checkout (sparse)
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /build.gradle
+            /settings.gradle
+            /gradle.properties
+            /gradlew
+            /gradlew.bat
+            /.versioncode
+            /package.json
+            /api.md
+            /gradle/**
+            /third_party/**
+            /.github/**
+            /data_scripts/**
+            /app/build.gradle
+            /app/proguard-rules.pro
+            /app/download.gradle
+            /app/cronet-loader.gradle
+            /app/cronet-proguard-rules.pro
+            /app/luowen.jks
+            /app/schemas/**
+            /app/cronetlib/**
+            /app/ui2/**
+            /app/src/main/AndroidManifest.xml
+            /app/src/main/ic_launcher-web.png
+            /app/src/main/java/**
+            /app/src/main/res/**
+            /app/src/cronetRuntime/**
+            /app/src/pdfRuntime/**
+            /app/src/androidTest/**
+            /app/src/test/**
+            /core/**
+            /modules/book/**
+            /modules/rhino/**
+            /modules/web/**
+            /screenshot/**
+            /app/src/main/assets/person*.txt
+            /app/src/main/assets/place_entity.txt
+            /app/src/main/assets/place_name.txt
+            /app/src/main/assets/char_dict.txt
+            /app/src/main/assets/char_pinyin.txt
+            /app/src/main/assets/char_shuowen.txt
+            /app/src/main/assets/char_usage.txt
+            /app/src/main/assets/era.json
+            /app/src/main/assets/18PlusList.txt
+            /app/src/main/assets/data_manifest.json
+            /app/src/main/assets/map/powers.js
+            /app/src/main/assets/map/cities.js
+            /app/src/main/assets/map/ancient/**
+            /app/src/main/assets/scripts/**
+            /app/src/main/assets/updateLog.md
+            /app/src/main/assets/js_source_template.js
+            /app/src/main/assets/web/help/**
+            /app/src/main/assets/web/uploadBook/**
+            /app/src/main/assets/fonts/**
+            /app/src/main/assets/textmate/**
+            /app/src/main/assets/astro/**
+            /app/src/main/assets/calendar/**
+            /app/src/main/assets/entity/**
+            /app/src/main/assets/topics/**
 
       # 与分片相同的预装 JDK21 取值路径，避免并发下载 Adoptium 限流（说明见 test-shard 同名步骤）。
       - name: Set up JDK 21 (preinstalled, no network)
