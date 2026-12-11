@@ -11,11 +11,9 @@ import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookGroup
 import io.legado.app.data.entities.BookSourcePart
 import io.legado.app.help.book.isNotShelf
-import io.legado.app.ui.dict.rule.DictRuleActivity
-import io.legado.app.ui.main.PlaceMapActivity
 import io.legado.app.ui.main.RelationActivity
-import io.legado.app.ui.main.library.AllusionIndexActivity
 import io.legado.app.ui.main.library.ArtifactDetailActivity
+import io.legado.app.ui.main.library.LibraryIndexActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
@@ -85,19 +83,15 @@ private fun Book.toBookRow(): BookRow = BookRow(
 )
 
 /**
- * 内容库入口静态目录。
+ * 内容库入口静态目录（X71 口径）。
  *
- * 可达性口径（patch228 核对：本仓 Activity/Fragment/Manifest 与 D4 / D16 数据层）：
- * - 字典：[DictRuleActivity] 字典规则管理页，已注册，无 extra；
- * - 地名：[PlaceMapActivity] 古今地图；目录级无具体实体，extra 不带 name，页面按空名兜底；
+ * 可达性：
+ * - 字典 / 地名 / 典故：统一收口到馆藏分类浏览宿主 [LibraryIndexActivity]，
+ *   经 extra `libraryMode` 选定模式（dict / place / allusion）；页内分类树 + 检索 + 详情半屏，
+ *   数据分别由 D1 字典栈 / D3 地名栈 / D4 典故栈提供，本入口不复制数据；
  * - 人物：[RelationActivity] 人物关系图；目录级无具体人名，name 缺省，页面回退当前书抽取；
- * - 典故：[AllusionIndexActivity] 典故名录页（词表取 AllusionDict 种子 + 已注册条目，
- *   页内检索 + 首字母分组 + 详情半屏），已注册 Manifest，无 extra；
- * - 名物：[ArtifactDetailActivity] 名物名录页（D16 十八类登记 + 内存种子表，
- *   页内检索 + 条目详情半屏），不带 artifactId 即目录模式，已注册 Manifest。
- *
- * 两格 GAP 收口依据：D21 判定表「典故名录页 / 名物详情 Sheet 两个 GAP 置灰」；
- * 宿主页见 ui/main/library/，数据仍由 D4 / D16 提供，本入口不复制数据。
+ * - 名物：[ArtifactDetailActivity] 名物名录页（D16 十八类登记 + 内存种子表），
+ *   不带 artifactId 即目录模式。
  */
 internal fun exploreLibraryEntries(): List<ContentLibraryEntry> = listOf(
     ContentLibraryEntry(
@@ -105,14 +99,20 @@ internal fun exploreLibraryEntries(): List<ContentLibraryEntry> = listOf(
         title = "字典",
         subtitle = "字义 · 注音 · 释义",
         status = LibraryEntryStatus.READY,
-        target = ExploreTarget.ActivityTarget(DictRuleActivity::class.java),
+        target = ExploreTarget.ActivityTarget(
+            LibraryIndexActivity::class.java,
+            extras = mapOf(LibraryIndexActivity.EXTRA_LIBRARY_MODE to "dict"),
+        ),
     ),
     ContentLibraryEntry(
         key = "place",
         title = "地名",
         subtitle = "古今地图 · 都邑山川",
         status = LibraryEntryStatus.READY,
-        target = ExploreTarget.ActivityTarget(PlaceMapActivity::class.java),
+        target = ExploreTarget.ActivityTarget(
+            LibraryIndexActivity::class.java,
+            extras = mapOf(LibraryIndexActivity.EXTRA_LIBRARY_MODE to "place"),
+        ),
     ),
     ContentLibraryEntry(
         key = "person",
@@ -126,7 +126,10 @@ internal fun exploreLibraryEntries(): List<ContentLibraryEntry> = listOf(
         title = "典故",
         subtitle = "典故名录 · 本事出处",
         status = LibraryEntryStatus.READY,
-        target = ExploreTarget.ActivityTarget(AllusionIndexActivity::class.java),
+        target = ExploreTarget.ActivityTarget(
+            LibraryIndexActivity::class.java,
+            extras = mapOf(LibraryIndexActivity.EXTRA_LIBRARY_MODE to "allusion"),
+        ),
     ),
     ContentLibraryEntry(
         key = "artifact",
