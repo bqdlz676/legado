@@ -23,7 +23,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.InkBottomSheet
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
@@ -53,7 +53,7 @@ fun NumberPickerSheet(
     // 内部保留帧条件（progress 归 0 且 !visible）收束；宿主在动画收束后才清空槽位摘子树。
     var value by remember(current) { mutableIntStateOf(current.coerceIn(min, max)) }
     InkBottomSheet(visible = visible, onDismiss = onDismiss, title = title) {
-        Column(Modifier.padding(horizontal = 20.dp, vertical = ComponentTokens.spaceMd)) {
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center,
@@ -64,7 +64,7 @@ fun NumberPickerSheet(
                 BasicText(
                     text = value.toString() + (unit?.let { " $it" } ?: ""),
                     style = TextStyle(
-                        color = ComponentTokens.textPrimary,
+                        color = EasternTokens.ink,
                         fontSize = 24.sp,
                         fontFamily = FontFamily.Serif,
                     ),
@@ -73,7 +73,7 @@ fun NumberPickerSheet(
                 SheetStepperButton("+") { if (value < max) value++ }
             }
             Spacer(Modifier.height(20.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceLg)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (onDefault != null && defaultLabel != null) {
                     InkButton(defaultLabel, variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
                         onDefault()
@@ -108,28 +108,28 @@ fun TextEditSheet(
     // B29：离场段不早退，子树保留播离场动画（口径见 NumberPickerSheet 注释）。
     var text by remember(initial) { mutableStateOf(initial ?: "") }
     InkBottomSheet(visible = visible, onDismiss = onDismiss, title = title) {
-        Column(Modifier.padding(horizontal = 20.dp, vertical = ComponentTokens.spaceMd)) {
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
             BasicTextField(
                 value = text,
                 onValueChange = { text = it },
                 singleLine = true,
                 textStyle = TextStyle(
-                    color = ComponentTokens.textPrimary,
+                    color = EasternTokens.ink,
                     fontSize = 16.sp,
                     fontFamily = FontFamily.Serif,
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = ComponentTokens.spaceMd),
+                    .padding(vertical = 8.dp),
                 decorationBox = { inner ->
                     if (text.isBlank()) {
-                        BasicText(hint, TextStyle(color = ComponentTokens.textTertiary, fontSize = 14.sp))
+                        BasicText(hint, TextStyle(color = EasternTokens.mutedSoft, fontSize = 14.sp))
                     }
                     inner()
                 },
             )
-            Spacer(Modifier.height(ComponentTokens.spaceXl))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceLg)) {
+            Spacer(Modifier.height(16.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 InkButton("取消", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f), onClick = onDismiss)
                 InkButton("确定", modifier = Modifier.weight(1f)) {
                     onConfirm(text.trim())
@@ -155,7 +155,7 @@ fun ListPickSheet(
     InkBottomSheet(visible = visible, onDismiss = onDismiss, title = title) {
         Column(
             Modifier
-                .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceMd)
+                .padding(horizontal = 8.dp, vertical = 8.dp)
                 .verticalScroll(rememberScrollState()),
         ) {
             entries.forEachIndexed { index, label ->
@@ -165,14 +165,14 @@ fun ListPickSheet(
                     BasicText(
                         text = label,
                         style = TextStyle(
-                            color = if (selected) ComponentTokens.textAccent else ComponentTokens.textPrimary,
+                            color = if (selected) EasternTokens.accent else EasternTokens.ink,
                             fontSize = 16.sp,
                             fontFamily = FontFamily.Serif,
                         ),
                     )
                     Spacer(Modifier.weight(1f))
                     if (selected) {
-                        BasicText("·", TextStyle(color = ComponentTokens.brandGold, fontSize = 18.sp))
+                        BasicText("·", TextStyle(color = EasternTokens.gold, fontSize = 18.sp))
                     }
                 }
             }
@@ -193,24 +193,24 @@ fun MultiChoiceSheet(
     // B29：离场段不早退，子树保留播离场动画（口径见 NumberPickerSheet 注释）。
     val state = remember(checked) { checked.copyOf() }
     InkBottomSheet(visible = visible, onDismiss = onDismiss, title = title) {
-        Column(Modifier.padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceMd)) {
+        Column(Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
             items.forEachIndexed { index, label ->
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = ComponentTokens.spaceLg, vertical = 14.dp),
+                        .padding(horizontal = 12.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     BasicText(
                         text = label,
-                        style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 16.sp, fontFamily = FontFamily.Serif),
+                        style = TextStyle(color = EasternTokens.ink, fontSize = 16.sp, fontFamily = FontFamily.Serif),
                     )
                     Spacer(Modifier.weight(1f))
                     InkSwitch(checked = state[index], enabled = true, onCheckedChange = { state[index] = it })
                 }
             }
-            Spacer(Modifier.height(ComponentTokens.spaceLg))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceLg)) {
+            Spacer(Modifier.height(12.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 InkButton("取消", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f), onClick = onDismiss)
                 InkButton("确定", modifier = Modifier.weight(1f)) {
                     onConfirm(state.copyOf())
@@ -234,17 +234,17 @@ fun ConfirmSheet(
 ) {
     // B29：离场段不早退，子树保留播离场动画（口径见 NumberPickerSheet 注释）。
     InkBottomSheet(visible = visible, onDismiss = onDismiss, title = title) {
-        Column(Modifier.padding(horizontal = 20.dp, vertical = ComponentTokens.spaceMd)) {
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
             BasicText(
                 text = message,
                 style = TextStyle(
-                    color = ComponentTokens.textSecondary,
+                    color = EasternTokens.muted,
                     fontSize = 14.sp,
                     fontFamily = FontFamily.SansSerif,
                 ),
             )
             Spacer(Modifier.height(20.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceLg)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 InkButton("取消", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f), onClick = onDismiss)
                 InkButton(
                     confirmLabel,
