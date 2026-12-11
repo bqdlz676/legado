@@ -108,6 +108,17 @@ object InkSelectionSource {
     }
 
     /**
+     * Java 空白口径判定（[Character.isWhitespace]）。
+     *
+     * 注意：Kotlin 内建 [Char.isWhitespace] 在 JVM 上是
+     * `Character.isWhitespace(this) || Character.isSpaceChar(this)` 的并集，
+     * 会把 NBSP（U+00A0）、U+2007、U+202F 一并判成空白；而 W8-A 条目要求按
+     * Java `Character.isWhitespace` 口径产字位——NBSP 不是 Java 空白，照常产字位。
+     * 因此产字位 / 段首段尾裁剪一律走本判定，不直接用 [Char.isWhitespace]。
+     */
+    private fun javaWhitespace(ch: Char): Boolean = Character.isWhitespace(ch)
+
+    /**
      * 折叠（标题 + 正文）为 [BodyStream]。
      *
      * 折叠口径与引擎排版逐字对齐（`VerticalPaginator.kt:84-121`）：
@@ -121,7 +132,7 @@ object InkSelectionSource {
         val paragraphs = ArrayList<BodyParagraph>()
         var titleCells = 0
         for (ch in normalizedTitle) {
-            if (ch.isWhitespace()) continue
+            if (javaWhitespace(ch)) continue
             streamToBody.add(-1)
             titleCells++
         }
@@ -129,13 +140,13 @@ object InkSelectionSource {
         for (raw in bodyText.split('\n')) {
             var start = 0
             var end = raw.length
-            while (start < end && raw[start].isWhitespace()) start++
-            while (end > start && raw[end - 1].isWhitespace()) end--
+            while (start < end && javaWhitespace(raw[start])) start++
+            while (end > start && javaWhitespace(raw[end - 1])) end--
             var paragraphStart = -1
             var paragraphEnd = -1
             for (index in start until end) {
                 val ch = raw[index]
-                if (ch.isWhitespace()) continue
+                if (javaWhitespace(ch)) continue
                 val bodyIndex = lineStart + index
                 streamToBody.add(bodyIndex)
                 if (paragraphStart < 0) paragraphStart = bodyIndex
@@ -262,19 +273,17 @@ object InkSelectionSource {
     }
 
     /**
-     * 核心件含端草稿（`end` = 末字下标）→ 不含端草稿（`end` = 末字后一位），摘录按正文重算。
+     * 归一化：入参草稿已是开区间 `[start, end)`（`end` = 末字后一位，不含端），本处只把两端
+     * 夹进正文长度并按正文重取摘录，不再做含端 → 不含端的 +1 换算。
      *
-     * 口径依据：`InkSelectionModel.kt:75` `length = end - start`、
-     * `InkHighlightCore.kt:98-131` 要求 `end - start == bookText.length`
-     * （`HighlightAnchor.reanchor` 的等长前置条件）。核心件现状 `substring(start, end)` 会丢末字，
-     * 故摘录不用核心件那版串，一律按正文重取。
+     * 口径依据：《行为规格-选中段来源.md》§3 —— 选区 `[start, end)` 不含端，
+     * `InkSelectionModel.length = end.offset - start.offset`；`InkHighlightCore` /
+     * `HighlightAnchor.reanchor` 以 `end - start == bookText.length` 为等长前置。
+     * 核心件本版（`InkSelectionCore.snap/drag`）产出的 `end` 已是开区间右端，故这里只夹取。
      */
     fun toExclusive(raw: InkSelectionDraft, bodyText: String): InkSelectionDraft {
         val start = raw.start.offset.coerceIn(0, bodyText.length)
-        // 换算口径唯一来源是 InkSelectionPort（不含端规范），本处只做「夹进正文长度」。
-        val endExclusive = (
-            InkSelectionPort.fromInclusive(start, raw.end.offset)?.endExclusive ?: start
-            ).coerceIn(start, bodyText.length)
+        val endExclusive = raw.end.offset.coerceIn(start, bodyText.length)
         return raw.copy(
             start = InkSelectionAnchor(start, raw.start.pageIndex),
             end = InkSelectionAnchor(endExclusive, raw.end.pageIndex),

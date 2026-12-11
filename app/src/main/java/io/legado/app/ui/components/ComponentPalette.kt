@@ -58,6 +58,19 @@ object ComponentPalette {
      */
     const val STONE_BLUE: Long = 0xFF3A6B66
 
+    /**
+     * 夜读参考页底（暗色档混色目标底色）#12100E。
+     * 12 色主 token 之外的辅助增补：仅用于高亮带 DARK 档向暗底混色与亮度对账，
+     * 不进 [mainTokens]；真机皮肤底色接入后随 D23 颜色单源回填复算。
+     */
+    const val BG_PAGE_DARK: Long = 0xFF12100E
+
+    /**
+     * 夜读参考正文浅墨（暗色档浅字对账色）#E8E2D6。
+     * 12 色主 token 之外的辅助增补；与 [BG_PAGE_DARK] 成对，不进 [mainTokens]。
+     */
+    const val TEXT_PRIMARY_DARK: Long = 0xFFE8E2D6
+
     // ─────────────────────────── 派生档位增补色（12 色主 token 之外，交互档位半透明覆盖） ───────────────────────────
 
     /** 暖金悬浮阴影 rgba(212,165,74,.45)：卡片 Hover 态投影加深档；常态默认档见 [COLOR_GLOW]。 */
