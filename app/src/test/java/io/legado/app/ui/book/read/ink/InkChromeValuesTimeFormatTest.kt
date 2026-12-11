@@ -30,7 +30,7 @@ class InkChromeValuesTimeFormatTest {
     private val fixedMs: Long = 1796862600000L
 
     @Test
-    fun `HH:mm 固定时刻上海时区 输出 08:30`() {
+    fun `HH：mm 固定时刻上海时区 输出 08：30`() {
         assertEquals("08:30", InkChromeValues.formatTime(fixedMs, "HH:mm", locale, zone))
     }
 
@@ -43,7 +43,7 @@ class InkChromeValuesTimeFormatTest {
     }
 
     @Test
-    fun `缺省格式形参 回落默认 HH:mm 与显式格式结果一致`() {
+    fun `缺省格式形参 回落默认 HH：mm 与显式格式结果一致`() {
         assertEquals(
             InkChromeValues.formatTime(fixedMs, "HH:mm", locale, zone),
             InkChromeValues.formatTime(fixedMs, locale = locale, zone = zone),

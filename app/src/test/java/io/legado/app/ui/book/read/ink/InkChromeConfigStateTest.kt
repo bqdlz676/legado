@@ -137,15 +137,15 @@ class InkChromeConfigStateTest {
             headerPaddingLeft, headerPaddingTop, headerPaddingRight, headerPaddingBottom,
             footerPaddingLeft, footerPaddingTop, footerPaddingRight, footerPaddingBottom,
         )
-        val mutations: List<Pair<ChromeConfigSnapshot.() -> ChromeConfigSnapshot, Int>> = listOf(
-            { copy(headerPaddingLeft = 20) } to 0,
-            { copy(headerPaddingTop = 10) } to 1,
-            { copy(headerPaddingRight = 20) } to 2,
-            { copy(headerPaddingBottom = 10) } to 3,
-            { copy(footerPaddingLeft = 20) } to 4,
-            { copy(footerPaddingTop = 10) } to 5,
-            { copy(footerPaddingRight = 20) } to 6,
-            { copy(footerPaddingBottom = 10) } to 7,
+        val mutations: List<Pair<(ChromeConfigSnapshot) -> ChromeConfigSnapshot, Int>> = listOf(
+            { s: ChromeConfigSnapshot -> s.copy(headerPaddingLeft = 20) } to 0,
+            { s: ChromeConfigSnapshot -> s.copy(headerPaddingTop = 10) } to 1,
+            { s: ChromeConfigSnapshot -> s.copy(headerPaddingRight = 20) } to 2,
+            { s: ChromeConfigSnapshot -> s.copy(headerPaddingBottom = 10) } to 3,
+            { s: ChromeConfigSnapshot -> s.copy(footerPaddingLeft = 20) } to 4,
+            { s: ChromeConfigSnapshot -> s.copy(footerPaddingTop = 10) } to 5,
+            { s: ChromeConfigSnapshot -> s.copy(footerPaddingRight = 20) } to 6,
+            { s: ChromeConfigSnapshot -> s.copy(footerPaddingBottom = 10) } to 7,
         )
         mutations.forEach { (mutate, changedIndex) ->
             val changed = mutate(base)
@@ -391,7 +391,7 @@ class InkChromeConfigStateTest {
     }
 
     @Test
-    fun `兜底间隔常量口径 300ms 内每秒约 3.3 次`() {
+    fun `兜底间隔常量口径 300ms 内每秒约 3·3 次`() {
         assertEquals(300L, CONFIG_SYNC_INTERVAL_MS)
         assertTrue(CONFIG_SYNC_INTERVAL_MS > 0)
         assertTrue(CONFIG_SYNC_INTERVAL_MS <= 500L)

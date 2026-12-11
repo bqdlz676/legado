@@ -34,7 +34,7 @@ class InkChromeExtremeBudgetTest {
     // ---- fontScale 边界：槽宽 em 容量 ----
 
     @Test
-    fun `fontScale 0.85 槽宽 em 容量为正且高于 1 档`() {
+    fun `fontScale 0·85 槽宽 em 容量为正且高于 1 档`() {
         val em = InkChromeLayout.slotWidthEm(40f, 12f, 0.85f)
         assertTrue(em > 0f)
         assertEquals(40f / (12f * 0.85f), em, 1e-4f)
@@ -42,19 +42,19 @@ class InkChromeExtremeBudgetTest {
     }
 
     @Test
-    fun `fontScale 1.0 半角同尺 40dp 12sp 为 3.333em`() {
+    fun `fontScale 1·0 半角同尺 40dp 12sp 为 3·333em`() {
         assertEquals(40f / 12f, InkChromeLayout.slotWidthEm(40f, 12f, 1f), 1e-4f)
     }
 
     @Test
-    fun `fontScale 1.3 容量按 1 比 1.3 收缩`() {
+    fun `fontScale 1·3 容量按 1 比 1·3 收缩`() {
         val at13 = InkChromeLayout.slotWidthEm(40f, 12f, 1.3f)
         assertEquals(40f / (12f * 1.3f), at13, 1e-4f)
         assertTrue(at13 < InkChromeLayout.slotWidthEm(40f, 12f, 1f))
     }
 
     @Test
-    fun `fontScale 1.5 与 2.0 容量随倍率单调下降 不产负 em`() {
+    fun `fontScale 1·5 与 2·0 容量随倍率单调下降 不产负 em`() {
         val ems = FONT_SCALES.map { InkChromeLayout.slotWidthEm(40f, 12f, it) }
         ems.forEach { assertTrue("em 容量必须为正: $it", it > 0f) }
         for (i in 1 until ems.size) {
@@ -183,7 +183,7 @@ class InkChromeExtremeBudgetTest {
             )
             val footerY = InkChromeMetrics.footerLineYDp(
                 fontSizeSp = size,
-                bottomDp = FOOTER_BOTTOM,
+                bottomDp = 66,
             )
             assertTrue("页眉线 y 不得低于 1dp: $headerY", headerY >= 1f)
             assertTrue("页脚线 y 不得低于 1dp: $footerY", footerY >= 1f)

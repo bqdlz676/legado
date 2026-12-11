@@ -277,7 +277,7 @@ class InkChromeExtremeSlotsTest {
             headerLeft = 0, headerLeftTemplate = null,
             headerMiddle = 0, headerMiddleTemplate = null,
             headerRight = 0, headerRightTemplate = null,
-            footerLeft = 1, footerLeftTemplate = "{章节}",
+            footerLeft = 1, footerLeftTemplate = "{章节序号}",
             footerMiddle = 5, footerMiddleTemplate = "{阅读进度}",
             footerRight = 4, footerRightTemplate = "{页码}/{总页数}",
         )

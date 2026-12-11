@@ -104,7 +104,7 @@ class InkChromeSixTest {
         assertEquals("08:30", slots.headerLeft)
         assertEquals("100%", slots.headerRight)
         assertEquals("第一章 风起", slots.footerLeft)
-        assertEquals("3/12  25%", slots.footerRight)
+        assertEquals("3/12 25%", slots.footerRight)
     }
 
     @Test
@@ -184,8 +184,7 @@ class InkChromeSixTest {
 
     @Test
     fun `旧四段口径回落映射保持 patch210 视觉`() {
-        // 合并自 InkChromeValuesDirectTest.kt 旧 `旧四段采集映射` 六槽等值用例（S7 跨文件去重，本件为保留方）；
-        // 该映射仅测试装配用（生产 Shell 必填 chromeSlots，不走此路）；
+        // 合并自 InkChromeValuesDirectTest.kt 旧 `旧四段回落映射` 六槽等值用例（S7 跨文件去重，本件为保留方）；
         // 本件另含 chapterReady=false 整行不可见分支，覆盖更全。
         val slots = ChromeSlotTexts.fromSegments(
             InkChromeSegments(

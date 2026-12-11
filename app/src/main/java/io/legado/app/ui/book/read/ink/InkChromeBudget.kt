@@ -50,6 +50,9 @@ internal object InkChromeBudget {
      *
      * 可用高度：`available = (viewHeightDp - bodyMinHeightDp - bottomBarDp)`，
      * 负值夹 0；两行总高 ≤ available 判定为常规排版，原样返回入参样式。
+     * 视口高 / 底栏高为 NaN / ±Inf 时按既有夹零口径归 0f；保底高非法（NaN / ±Inf /
+     * 负）则视为占满整屏，预算归零（原实现减法产出 NaN / Inf 后经 `coerceAtLeast(0f)`
+     * 无法归一，会把非法预算带进比较分支）。
      *
      * @param preferred 配置侧槽位样式（字号 / 颜色 / 单行省略）。
      * @param viewHeightDp 视口整页高度 dp（`BoxWithConstraints.maxHeight.value`）；
@@ -75,7 +78,16 @@ internal object InkChromeBudget {
         footerBottomDp: Float,
         minSp: Float = InkChromeMetrics.MIN_CHROME_FONT_SP,
     ): ChromeTextStyle {
-        val available = (viewHeightDp - bodyMinHeightDp - bottomBarDp).coerceAtLeast(0f)
+        val viewHeight = if (viewHeightDp.isFinite()) viewHeightDp else 0f
+        // 保底高非法（NaN / ±Inf / 负）视为占满整屏：壳层预算归零，不再给页眉 / 页脚留高；
+        // 夹零口径把非法保底高归 0f 等于把预算放大到整屏，+Inf 保底高会漏过降档。
+        val bodyHeight = if (bodyMinHeightDp.isFinite() && bodyMinHeightDp >= 0f) {
+            bodyMinHeightDp
+        } else {
+            viewHeight
+        }
+        val barHeight = if (bottomBarDp.isFinite()) bottomBarDp else 0f
+        val available = (viewHeight - bodyHeight - barHeight).coerceAtLeast(0f)
         val rowsHeight = InkChromeMetrics.chromeRowsHeightDp(
             fontSizeSp = preferred.fontSizeSp,
             headerTopDp = headerTopDp,
@@ -117,8 +129,8 @@ internal object InkChromeBudget {
      * [BODY_MIN_HEIGHT_DP]）。
      *
      * 非法输入归一：字号 / 行高系数 / 行距附加为 NaN、±Inf 或负值，或保底行数 < 1，
-     * 或保底高为负 / 非有限值 → 输入夹 0，结果回落 [floorDp]（非法 floorDp 再回落
-     * [BODY_MIN_HEIGHT_DP]），不产负保底高。
+     * 结果回落 [floorDp]；[floorDp] 本身非法（负 / 非有限值）则不再叠加公式抬升，
+     * 直接回落 [BODY_MIN_HEIGHT_DP]，不产负保底高。
      *
      * 数值核对（默认系数 1.45、3 行、行距 12dp）：
      *  - 12sp：`12×1.45×3 + 12×2 = 76.2` → max(120, 76.2) = **120f**（现状不变）；
@@ -140,6 +152,11 @@ internal object InkChromeBudget {
         floorDp: Float = BODY_MIN_HEIGHT_DP,
     ): Float {
         val floor = if (floorDp.isFinite() && floorDp >= 0f) floorDp else BODY_MIN_HEIGHT_DP
+        // 保底高入参本身非法（NaN / ±Inf / 负）：直接回落固定常量，不沿用非法值，
+        // 也不再叠加字号公式抬升（否则非法保底会被 raw 顶高，失去保底意义）。
+        if (!floorDp.isFinite() || floorDp < 0f) {
+            return BODY_MIN_HEIGHT_DP
+        }
         if (!fontSizeSp.isFinite() || fontSizeSp < 0f ||
             !lineHeightFactor.isFinite() || lineHeightFactor < 0f ||
             minLines < 1 ||

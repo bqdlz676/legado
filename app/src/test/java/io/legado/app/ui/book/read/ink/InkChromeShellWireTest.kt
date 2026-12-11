@@ -11,8 +11,8 @@ import org.junit.Test
  * 视口宽 / 高、padding、字号、fontScale 均以浮点入参）。
  *
  * 覆盖两条验收锚：
- *  - 不降级口径：槽宽一律顶到 24dp 下限（clampedSlotWidths），任何屏幕尺寸下预截断都生效；
- *    12sp / 800dp 常规排版下 `fitStyleFor` 与
+ *  - 等价锚：宽度表不可用（空表 / 非有限值 / 负值 / 尺寸不足）→ 回落空表旧路径，
+ *    槽宽取值恒 null、预截断不触发；12sp / 800dp 常规排版下 `fitStyleFor` 与
  *    `fitStyle` 逐值相同且返回同一实例；
  *  - 接线后收益：800dp 三槽等分净宽 256dp；240dp 极窄屏三槽退化到 69.33dp；
  *    fontScale=1.3 时 em 上限按 1/1.3 收缩；50sp / 400dp 新路径更早降档、旧路径不降档。
@@ -49,7 +49,7 @@ class InkChromeShellWireTest {
     }
 
     @Test
-    fun `240dp 极窄屏 三槽退化到 69.33dp 仍等宽`() {
+    fun `240dp 极窄屏 三槽退化到 69·33dp 仍等宽`() {
         // net = 240 − 32 = 208dp；208 / 3 = 69.333dp/槽；较 800dp 基线 256dp 明显收缩。
         val widths = InkChromeLayout.rowSlotWidthsDp(
             rowWidthDp = 240f,
@@ -114,7 +114,7 @@ class InkChromeShellWireTest {
         assertEquals(footer[2], table[InkChromeLayout.ORDINAL_FOOTER_RIGHT], 1e-3f)
     }
 
-    // ---- 宽度表：可用性裁决仅作诊断；Shell 侧一律顶下限，不因不达标关掉截断 ----
+    // ---- 等价锚：宽度表可用性裁决，不可用 → 空表旧路径 ----
 
     @Test
     fun `空宽度表 判不可用 回落旧路径`() {
@@ -162,43 +162,21 @@ class InkChromeShellWireTest {
     }
 
     @Test
-    fun `窄屏槽宽顶到下限 预截断照常触发 不存在关掉截断的降级路径`() {
-        // 96dp 屏：net = 96 − 32 = 64dp；64 / 3 = 21.33dp < 24dp 下限。
-        // 旧口径是"判不可用 → 空表 → 关掉预截断（页眉可盖到正文）"，属能力降级，已删除；
-        // 现口径：槽宽顶到 MIN_SLOT_WIDTH_DP，截断照样发生，只是截得更保守。
-        val raw = InkChromeLayout.rowSlotWidthsDp(96f, PAD_LR, PAD_LR)
-        val clamped = InkChromeLayout.clampedSlotWidths(raw)
-        assertEquals(3, clamped.size)
-        clamped.forEach { assertEquals(InkChromeLayout.MIN_SLOT_WIDTH_DP, it, 0f) }
-        assertTrue(InkChromeLayout.widthTableUsable(clamped + clamped))
-
-        val slotWidth = InkChromeLayout.slotWidthDpAt(clamped, InkChromeLayout.ORDINAL_HEADER_LEFT)
-        assertEquals(InkChromeLayout.MIN_SLOT_WIDTH_DP, slotWidth ?: -1f, 0f)
-        val truncated = InkChromeLayout.preTruncatedText(
-            text = "一段较长的页眉文本",
-            slotWidthDp = slotWidth,
-            fontSizeSp = 12f,
-            overflowEllipsis = true,
-            fontScale = 1f,
+    fun `不可用宽度表 槽宽取值恒 null 预截断不触发 行为零变化`() {
+        // 等价锚：判不可用的表落到 Shell 即空表；slotWidthDpAt 对空表恒 null，
+        // preTruncatedText 收到 null 槽宽直接回 null，渲染层原样上屏走旧路径。
+        assertFalse(InkChromeLayout.widthTableUsable(emptyList()))
+        assertEquals(null, InkChromeLayout.slotWidthDpAt(emptyList(), InkChromeLayout.ORDINAL_HEADER_LEFT))
+        assertEquals(
+            null,
+            InkChromeLayout.preTruncatedText(
+                text = "一段较长的页眉文本",
+                slotWidthDp = InkChromeLayout.slotWidthDpAt(emptyList(), InkChromeLayout.ORDINAL_HEADER_LEFT),
+                fontSizeSp = 12f,
+                overflowEllipsis = true,
+                fontScale = 1f,
+            ),
         )
-        assertTrue(truncated != null && truncated.length < "一段较长的页眉文本".length)
-    }
-
-    @Test
-    fun `宽屏槽宽原样透传 不被上限压低`() {
-        val raw = InkChromeLayout.rowSlotWidthsDp(1200f, PAD_LR, PAD_LR)
-        val clamped = InkChromeLayout.clampedSlotWidths(raw)
-        assertEquals(raw, clamped)
-    }
-
-    @Test
-    fun `非有限槽宽顶到下限 而非整表作废`() {
-        val bad = listOf(Float.NaN, Float.POSITIVE_INFINITY, -8f, 0f, Float.NEGATIVE_INFINITY, 256f)
-        val clamped = InkChromeLayout.clampedSlotWidths(bad)
-        assertEquals(6, clamped.size)
-        assertEquals(InkChromeLayout.MIN_SLOT_WIDTH_DP, clamped[0], 0f)
-        assertEquals(InkChromeLayout.MIN_SLOT_WIDTH_DP, clamped[2], 0f)
-        assertEquals(256f, clamped[5], 0f)
     }
 
     // ---- 槽序与 ChromeSlotTexts 字段对齐（常量断言）----
@@ -231,13 +209,13 @@ class InkChromeShellWireTest {
     // ---- fontScale 联动：em 上限按 1/fontScale 收缩 ----
 
     @Test
-    fun `fontScale 1 时 40dp 槽宽 12sp 折算 3.33em`() {
+    fun `fontScale 1 时 40dp 槽宽 12sp 折算 3·33em`() {
         // maxEm = 40 / (12 · 1) = 3.333em。
         assertEquals(40f / 12f, InkChromeLayout.slotWidthEm(40f, 12f, 1f), 1e-3f)
     }
 
     @Test
-    fun `fontScale 1.3 时 em 上限按 1/1.3 收缩到 2.56em`() {
+    fun `fontScale 1·3 时 em 上限按 1／1·3 收缩到 2·56em`() {
         // maxEm = 40 / (12 · 1.3) = 2.564em；与 fontScale=1 的 3.333em 之比 = 1/1.3 ≈ 0.7692。
         val emScaled = InkChromeLayout.slotWidthEm(40f, 12f, 1.3f)
         val emBase = InkChromeLayout.slotWidthEm(40f, 12f, 1f)

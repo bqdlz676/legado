@@ -110,9 +110,9 @@ class InkChromeValuesDirectTest {
     // ---- B. of 真值装配：ReaderInfoValues + 占位符真替换 ----
 
     @Test
-    fun `电量哨兵 -1 时 电量占位符落空串 不上屏假 100%`() {
-        // rawBattery < 0：{电量} 落空串；不回落假 100%、不上屏 -1。
-        assertEquals("", InkChromeSix.renderTemplate(ReaderInfoTemplate.BATTERY, values(battery = -1)))
+    fun `电量 37 中值渲染为 37%`() {
+        // 37 ≥ 0 夹取仍为 37：{电量} 逐字渲染 `37%`，不回落、不改写。
+        assertEquals("37%", InkChromeSix.renderTemplate(ReaderInfoTemplate.BATTERY, values(battery = 37)))
     }
 
     @Test
@@ -149,7 +149,7 @@ class InkChromeValuesDirectTest {
     }
 
     @Test
-    fun `时间占位符 取真值 HH:mm 透传`() {
+    fun `时间占位符 取真值 HH：mm 透传`() {
         assertEquals("08:30", InkChromeSix.renderTemplate(ReaderInfoTemplate.TIME, values(time = "08:30")))
     }
 

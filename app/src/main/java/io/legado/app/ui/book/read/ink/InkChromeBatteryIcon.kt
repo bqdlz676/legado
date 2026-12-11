@@ -6,7 +6,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Stroke
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 
@@ -185,12 +185,13 @@ private fun parseBatterySlot(
  *
  * 口径：规格 `showText=true` 且槽高 `heightDp` ≥ [BATTERY_MIN_TEXT_HEIGHT_DP] 才叠数字；
  * 低于阈值的槽即便要求数值也不画——壳内字号过小看不清，避免糊在电池轮廓上。
+ * `heightDp` 非有限值（NaN / ±Inf）兜底 `false`，不把非法槽高判成可达。
  *
  * @param spec 图标规格；`showText=false` 时恒 `false`。
  * @param heightDp 槽高 dp（与浮层传入图标的 `heightDp` 同尺）。
  */
 internal fun batteryIconTextVisible(spec: BatteryIconSpec, heightDp: Float): Boolean =
-    spec.showText && heightDp >= BATTERY_MIN_TEXT_HEIGHT_DP
+    spec.showText && heightDp.isFinite() && heightDp >= BATTERY_MIN_TEXT_HEIGHT_DP
 
 /**
  * 按 [spec] 画电池图标：外壳 + 右侧正极凸起 + 内部填充。

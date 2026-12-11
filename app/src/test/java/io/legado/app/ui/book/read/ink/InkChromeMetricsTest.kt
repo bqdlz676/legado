@@ -214,7 +214,7 @@ class InkChromeMetricsTest {
     }
 
     @Test
-    fun `页眉文本高按 1.45 倍字号估算 行高系数口径固定`() {
+    fun `页眉文本高按 1·45 倍字号估算 行高系数口径固定`() {
         // 行高 = 12 * 1.45 = 17.4；y = top 6 + 17.4 + bottom 6/2 = 26.4。
         val y = InkChromeMetrics.headerLineYDp(topDp = 6, fontSizeSp = 12f, bottomDp = 6)
         assertEquals(26.4f, y, 0.01f)
@@ -310,7 +310,7 @@ class InkChromeMetricsTest {
     }
 
     @Test
-    fun `两行总高公式数值核对 12sp 四边距 6dp 线厚 1dp 等于 60.8dp`() {
+    fun `两行总高公式数值核对 12sp 四边距 6dp 线厚 1dp 等于 60·8dp`() {
         // 12 * 1.45 * 2 = 34.8；四边距 24；两条线 2；合计 60.8dp。
         val height = InkChromeMetrics.chromeRowsHeightDp(
             fontSizeSp = 12f,

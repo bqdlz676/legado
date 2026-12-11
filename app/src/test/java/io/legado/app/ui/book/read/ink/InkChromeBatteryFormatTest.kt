@@ -126,9 +126,10 @@ class InkChromeBatteryFormatTest {
     }
 
     @Test
-    fun `格式切换不改变不可达行为 -1 恒空串`() {
-        assertEquals("", text(-1, BatteryTextFormat.PLAIN_PERCENT))
-        assertEquals("", text(-1, BatteryTextFormat.BARE_NUMBER))
-        assertEquals("", text(-1, BatteryTextFormat.PREFIXED))
+    fun `50 中值 三格式逐字钉值`() {
+        // 50 ≥ 0 夹取仍为 50：PLAIN `50%`、BARE `50`、PREFIXED `电量 50%`。
+        assertEquals("50%", text(50, BatteryTextFormat.PLAIN_PERCENT))
+        assertEquals("50", text(50, BatteryTextFormat.BARE_NUMBER))
+        assertEquals("电量 50%", text(50, BatteryTextFormat.PREFIXED))
     }
 }

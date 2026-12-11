@@ -20,13 +20,13 @@ import org.junit.Test
 class InkChromeTextWidthWireTest {
 
     @Test
-    fun `40dp 槽宽 12sp 字号 fontScale 1 折算 3.33em`() {
+    fun `40dp 槽宽 12sp 字号 fontScale 1 折算 3·33em`() {
         // maxEm = 40 / (12 · 1) = 3.333…
         assertEquals(40f / 12f, InkChromeLayout.slotWidthEm(40f, 12f, 1f), 1e-3f)
     }
 
     @Test
-    fun `fontScale 1.3 下同一槽宽可容字符数收缩到 2.56em`() {
+    fun `fontScale 1·3 下同一槽宽可容字符数收缩到 2·56em`() {
         // maxEm = 40 / (12 · 1.3) = 2.564…；较 fontScale=1 的 3.333em 按 1/1.3 收缩。
         val scaled = InkChromeLayout.slotWidthEm(40f, 12f, 1.3f)
         assertEquals(40f / (12f * 1.3f), scaled, 1e-3f)
@@ -130,7 +130,7 @@ class InkChromeTextWidthWireTest {
     }
 
     @Test
-    fun `fontScale 1.3 收缩槽宽后半角前缀保留数减少`() {
+    fun `fontScale 1·3 收缩槽宽后半角前缀保留数减少`() {
         // fs=1.0：3.333em → "ab…"；fs=1.3：2.564em → 只保 "a…"。
         val at1 = InkChromeLayout.preTruncatedText(
             text = "abcdef",
@@ -191,8 +191,8 @@ class InkChromeTextWidthWireTest {
     @Test
     fun `页脚槽序号取值 宽度表按位命中`() {
         val widths = listOf(10f, 20f, 30f, 40f, 50f, 60f)
-        assertEquals(40f, InkChromeLayout.slotWidthDpAt(widths, InkChromeLayout.ORDINAL_FOOTER_LEFT), 0f)
-        assertEquals(50f, InkChromeLayout.slotWidthDpAt(widths, InkChromeLayout.ORDINAL_FOOTER_MIDDLE), 0f)
-        assertEquals(60f, InkChromeLayout.slotWidthDpAt(widths, InkChromeLayout.ORDINAL_FOOTER_RIGHT), 0f)
+        assertEquals(40f, requireNotNull(InkChromeLayout.slotWidthDpAt(widths, InkChromeLayout.ORDINAL_FOOTER_LEFT)), 0f)
+        assertEquals(50f, requireNotNull(InkChromeLayout.slotWidthDpAt(widths, InkChromeLayout.ORDINAL_FOOTER_MIDDLE)), 0f)
+        assertEquals(60f, requireNotNull(InkChromeLayout.slotWidthDpAt(widths, InkChromeLayout.ORDINAL_FOOTER_RIGHT)), 0f)
     }
 }

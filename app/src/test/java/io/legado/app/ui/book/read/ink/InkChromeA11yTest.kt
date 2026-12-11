@@ -198,7 +198,7 @@ class InkChromeA11yTest {
         // 空态场景由既有「页眉页脚全空 便捷入口均为 null」用例覆盖。
         assertNotNull(header)
         assertNotNull(footer)
-        assertFalse(header.contains(BATTERY_ICON_MARKER))
-        assertFalse(footer.contains(BATTERY_ICON_MARKER))
+        assertFalse(requireNotNull(header).contains(BATTERY_ICON_MARKER))
+        assertFalse(requireNotNull(footer).contains(BATTERY_ICON_MARKER))
     }
 }

@@ -94,8 +94,8 @@ class InkPerfAuditLockTest {
 
     @Test
     fun `槽宽取值 空表越界非正回 null`() {
-        val widths = InkChromeLayout.rowSlotWidthsDp(360f, 16f, 16f)
-        assertEquals(widths[3], InkChromeLayout.slotWidthDpAt(widths, InkChromeLayout.ORDINAL_FOOTER_LEFT), 0.0001f)
+        val widths = InkChromeLayout.rowSlotWidthsDp(360f, 16f, 16f, slotCount = 6)
+        assertEquals(widths[3], requireNotNull(InkChromeLayout.slotWidthDpAt(widths, InkChromeLayout.ORDINAL_FOOTER_LEFT)), 0.0001f)
         assertNull(InkChromeLayout.slotWidthDpAt(emptyList(), 0))
         assertNull(InkChromeLayout.slotWidthDpAt(widths, 9))
         val nonPositive = listOf(100f, 0f, 100f, 100f, 100f, 100f)
@@ -149,7 +149,8 @@ class InkPerfAuditLockTest {
         val fallback = 0xFF5C4F3A.toInt()
         val nearBg = 0xFFF2EBDD.toInt()
         val lowContrast = ChromeTextStyle(colorArgb = nearBg)
-        assertEquals(fallback, InkChromeStyles.readableColor(lowContrast, bg, fallback))
+        // 旧路径（strictContrast = false）锚点：不达标直接回退兜底，不做端点插值（W84 起默认路径改 4.5 插值）。
+        assertEquals(fallback, InkChromeStyles.readableColor(lowContrast, bg, fallback, strictContrast = false))
 
         val dark = 0xFF1A1410.toInt()
         val highContrast = ChromeTextStyle(colorArgb = dark)
@@ -200,7 +201,7 @@ class InkPerfAuditLockTest {
         val text = "今日章节标题"
         val result = InkChromeLayout.preTruncatedText(
             text = text,
-            slotWidthDp = 120f,
+            slotWidthDp = 160f,
             fontSizeSp = 12f,
             overflowEllipsis = true,
         )

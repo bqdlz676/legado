@@ -1,7 +1,6 @@
 package io.legado.app.ui.book.read.ink
 
 import android.view.View
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -9,9 +8,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,14 +15,11 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
 import androidx.compose.ui.viewinterop.AndroidView
 import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.bubble.BubbleCandidate
 import io.legado.app.help.bubble.BubbleContent
 import io.legado.app.help.candlelight.CandlelightParams
-import io.legado.app.help.config.AppConfig
-import io.legado.app.model.ReadBook
 
 /**
  * 阅读页 Compose 壳（U5-A）。
@@ -58,12 +51,10 @@ import io.legado.app.model.ReadBook
  * 宽度预截断接线（W23）：`BoxWithConstraints` 内按行总宽扣行内左右 padding 后
  * 三等分六槽净宽 dp 表（页眉左 / 中 / 右 0/1/2、页脚左 / 中 / 右 3/4/5，顺序同
  * [InkChromeLayout] 槽序号常量），与系统字体倍率 `LocalDensity.current.fontScale`
- * 一并传入 `InkChromeOverlay`；宽度表一律经 [InkChromeLayout.clampedSlotWidths] 顶到
- * 24dp 单槽下限，**任何屏幕尺寸下预截断都生效**——不再有"表不达标就关掉截断"的降级分支。
+ * 一并传入 `InkChromeOverlay`；宽度表经 [InkChromeLayout.widthTableUsable] 裁决，
+ * 不可用（空表 / 非有限值 / 负值 / 尺寸不足）时回落空表，走接线前旧路径。
  *
  * @param engineView 分页引擎自绘 View，由宿主控制器创建传入。
- * @param chromeSlots 六槽文本，**必填**：装配一律走 [InkChromeSix.assemble]。不允许再退回
- *   `ChromeSlotTexts.fromSegments`（那条路把 headerRight 恒置空，等于静默丢一槽能力）。
  * @param host 壳 ↔ 宿主桥接实现。
  * @param bubbleContent 解析出的气泡内容；null 表示无气泡（含兜底 Missing 态）。
  * @param pageTick 翻页计数：变化即关闭气泡。
@@ -78,14 +69,9 @@ import io.legado.app.model.ReadBook
  * @param dividerSpec 装饰线规格；缺省 [ChromeDividerSpec]（不出线）。
  * @param topSafePx 顶部安全区 Dp（状态栏 / cutout）；页眉上边距与之取 max。
  * @param bottomSafePx 底部安全区 Dp（导航条）；页脚下边距与之取 max。
- * @param footnote 脚注路由（A7）；非空时正文点上标优先开脚注面板（不出气泡），并在壳内
- *                 底贴浮层渲染脚注原文 + 「返回正文」。null = 本舱未启用脚注链路。
- * @param linkRoute 链接路由（B1–B4）；非空时点中正文链接列先走链接裁决（内部章 / 锚点 / 外链 /
- *                 转交脚注），未命中才落气泡。null = 本舱未启用链接链路。
- * @param gallery 图集路由（C1/C2）；非空时点正文图先开图集（不出气泡），浮层位图槽走既有 Glide 通道，
- *                返回键与「关闭」都走 `dismiss()` 回原位。null = 本舱不挂图集。
- * @param aloudRoute 朗读路由（D1–D3）；非空时底栏「朗读」走三态切换（起 / 暂停 / 续播），
- *                 气泡与脚注浮层在场互斥暂停、翻页跟随不打断。null = 沿用宿主直连回调。
+ * @param autoCollapse 自适应收起总开关；默认 `false`（现状行为 0 变化）。打开后按
+ *        [InkChromeAutoCollapse] 三档裁决收起页眉 / 页脚；关闭时裁决恒为两行都留，
+ *        不进入档位计算。
  */
 @Composable
 fun InkReaderShell(
@@ -103,7 +89,7 @@ fun InkReaderShell(
     onCandidateSelect: (BubbleCandidate) -> Unit,
     modifier: Modifier = Modifier,
     chromeSegments: InkChromeSegments = InkChromeSegments(),
-    chromeSlots: ChromeSlotTexts,
+    chromeSlots: ChromeSlotTexts? = null,
     candlelight: CandlelightParams = CandlelightParams.disabled(),
     onFallback: (String) -> Unit = {},
     dispatchMode: DispatchMode = DispatchMode.ComposeOverlay,
@@ -114,14 +100,7 @@ fun InkReaderShell(
     dividerSpec: ChromeDividerSpec = ChromeDividerSpec(),
     topSafePx: Dp = 0.dp,
     bottomSafePx: Dp = 0.dp,
-    // 页眉页脚线注入的真实页脚行高：给定后菜单整体上移让位，默认 0 等价旧行为。（来自 patch2xx-选中段来源）
-    chromeFooterInset: Dp = 0.dp,
-    // 脚注标记命中判定（可选注入，来自 patch2xx-选中段来源的接缝 S4）：与 footnote 路由二者取"或"。
-    footnoteHitAt: ((Int) -> Boolean)? = null,
-    footnote: InkFootnoteRoute? = null,
-    linkRoute: InkLinkOpenRoute? = null,
-    aloudRoute: InkAloudRoute? = null,
-    gallery: InkImageHitRoute? = null,
+    autoCollapse: Boolean = false,
 ) {
     val density = LocalDensity.current
     val bottomBarPx = with(density) { InkTokens.BOTTOM_BAR_HEIGHT.toPx() }
@@ -160,56 +139,15 @@ fun InkReaderShell(
         )
     }
 
-    // N05 选区来源（来自 patch2xx-选中段来源）：字位表 / 正文 / 标题长度全部现取，不存第二份真值。
-    val selectionHost = remember(engineView) {
-        InkSelectionHost(
-            pageProvider = { (engineView as? VerticalPageView)?.page },
-            appContext = engineView.context.applicationContext,
-        )
-    }
-
     // 壳侧包装：命中先记录锚点（气泡定位用），再交宿主解析 / 关闭。
-    // 脚注上标（A7）在气泡之前裁决：点中上标直接开脚注面板，不出气泡、不进 Resolver。
-    val shellHost = remember(host, state, footnote, linkRoute, gallery, selectionHost, footnoteHitAt) {
+    val shellHost = remember(host, state) {
         object : ReaderShellHost by host {
             override fun requestBubble(hit: CharHit) {
-                if (footnote?.onTapChar(hit.offset) == true) {
-                    state.dismissBubble()
-                    return
-                }
                 state.showBubble(hit)
                 host.requestBubble(hit)
             }
 
             override fun onCenterTap(x: Float, y: Float, hit: CharHit?) {
-                // 脚注优先：路由命中（本线 A7）或注入命中（选中段线接缝 S4）都让位。
-                if (hit != null &&
-                    (footnote?.onTapChar(hit.offset) == true || footnoteHitAt?.invoke(hit.offset) == true)
-                ) {
-                    state.dismissBubble()
-                    return
-                }
-                // 已落库高亮优先于气泡（选中段线 W1-L2-4）：点中高亮 → 编辑它，不再查字。
-                val existing = hit?.let { selectionHost.hitAt(it.offset) }
-                if (existing != null) {
-                    state.dismissBubble()
-                    selectionHost.editExisting(existing)
-                    return
-                }
-                // 点空白 = 放弃本次选中（旧 ReadView 口径）：先清草稿，避免两套浮层并存。
-                if (hit == null && selectionHost.draft != null) {
-                    selectionHost.cancel()
-                }
-                // 图集（C1）在链接之前裁决：图片列与链接列不重叠，图片区更大、先问它更符合直觉。
-                if (gallery?.onTapImage(x, y) == true) {
-                    state.dismissBubble()
-                    return
-                }
-                // 链接（B1–B4）在气泡之前裁决：字符级上标优先，其后才是几何级链接列。
-                if (linkRoute?.onTapLink(x, y) == true) {
-                    state.dismissBubble()
-                    return
-                }
                 if (hit != null) state.showBubble(hit) else state.dismissBubble()
                 host.onCenterTap(x, y, hit)
             }
@@ -217,73 +155,6 @@ fun InkReaderShell(
             override fun dismissBubble() {
                 state.dismissBubble()
                 host.dismissBubble()
-            }
-
-            // 选中态回灌（选中段线接缝①）：翻页路由的「选中态不抢手势」门禁读本方法。
-            override fun isTextSelected(): Boolean =
-                selectionHost.draft != null || selectionHost.editingHighlight != null
-
-            // 返回键分层（选中段线接缝表）：批注面板 → 草稿/编辑目标 → 最后才交原链路。
-            override fun handleBack(): InkBackResult {
-                if (selectionHost.notePanelOpen) {
-                    selectionHost.closeNotePanel()
-                    return InkBackResult.BubbleDismissed
-                }
-                if (!selectionHost.isIdle()) {
-                    selectionHost.dismissSelection()
-                    return InkBackResult.BubbleDismissed
-                }
-                return host.handleBack()
-            }
-
-            // 长按选词（旧 ReadView.onLongPress 口径）：脚注优先，其次编辑已落库高亮，再进选词。
-            override fun onCenterLongPress(x: Float, y: Float, hit: CharHit?) {
-                state.dismissBubble()
-                val offset = hit?.offset ?: return
-                if (footnote?.onTapChar(offset) == true || footnoteHitAt?.invoke(offset) == true) {
-                    host.onCenterLongPress(x, y, hit)
-                    return
-                }
-                val existingOnLongPress = selectionHost.hitAt(offset)
-                if (existingOnLongPress != null) {
-                    selectionHost.editExisting(existingOnLongPress)
-                    return
-                }
-                if (selectionHost.beginAt(offset, AppConfig.longPressSelectParagraph)) return
-                host.onCenterLongPress(x, y, hit)
-            }
-        }
-    }
-
-    // 朗读字级高亮（D3）：复用引擎原生 `TextPage.upPageAloudSpan` 通道（行/列 isReadAloud
-    // → TextLine/TextColumn 既有 drawColor 自绘），不另叠覆盖层、不算字位矩形。
-    // 语音前进页未翻时，靠 400ms 采样把页内起始字位推进 Compose 状态，驱动文字面 update 重跑。
-    var aloudSpanStart by remember { mutableStateOf<Int?>(null) }
-    // 朗读三态镜像：只用于底栏文案与高亮刷新，真值仍在路由核心状态机。
-    var aloudState by remember { mutableStateOf(AloudState.Idle) }
-    LaunchedEffect(aloudRoute) {
-        val route = aloudRoute
-        if (route != null) {
-            while (true) {
-                val snapshot = route.currentSnapshot()
-                // 服务被外部（媒体键 / 通知栏 / 系统）停掉时，壳侧标签最多滞后一个采样周期，
-                // 这里主动对齐一次，不依赖仓里没有暴露的服务回调（未闭合 #16：服务回收事件未暴露，只能轮询对齐）。
-                if (route.state != AloudState.Idle && !snapshot.isRun) {
-                    route.reconcile()
-                }
-                if (aloudState != route.state) aloudState = route.state
-                val next = if (route.state == AloudState.Reading) {
-                    val page = host.currentTextPage()
-                    if (page == null || page.lines.isEmpty() || !snapshot.active) {
-                        null
-                    } else {
-                        InkAloudPageOffsetCore.pageLocalStart(snapshot.chapterStart, page.chapterPosition)
-                    }
-                } else {
-                    null
-                }
-                if (next != aloudSpanStart) aloudSpanStart = next
-                delay(400)
             }
         }
     }
@@ -293,40 +164,13 @@ fun InkReaderShell(
         state.dismissBubble()
     }
 
-    // 烛光态回灌（选中段线）：烛光在场时高亮带降饱和偏暖，退出恢复。
-    LaunchedEffect(candlelight.enabled) {
-        selectionHost.candlelight = candlelight.enabled
-    }
-
-    // 章绑定同步（选中段线 W1-L1-4）：换章清选区草稿 / 编辑目标 / 文本流缓存。
-    LaunchedEffect(pageTick, scrollTick) {
-        selectionHost.syncChapter(ReadBook.curTextChapter?.chapter?.url)
-    }
-
-    // 朗读互斥（D2）：气泡 / 脚注浮层在场即暂停朗读；翻页是朗读的自然推进，不打断。
-    LaunchedEffect(bubbleContent != null) {
-        if (bubbleContent != null) aloudRoute?.onBubbleOpened()
-    }
-    LaunchedEffect(pageTick) {
-        aloudRoute?.onPageTurn()
-        // 用户自己翻页 / 进度跳转 → 作废图集跨章待命，避免两段式插曲把读者送到错页。
-        gallery?.invalidatePending()
-    }
-    if (aloudRoute != null && footnote != null) {
-        val fnRoute: InkFootnoteRoute = footnote
-        val openRoute: InkAloudRoute = aloudRoute
-        LaunchedEffect(fnRoute.panelState) {
-            if (fnRoute.panelState is FootnoteState.Opened) openRoute.onFootnoteOpened()
-        }
-    }
-
     // 宿主气泡内容被外部关闭（返回键 / 翻页 / 进度跳转 / 章切换）时，同步清掉壳侧镜像状态，
     // 避免 state 残留 Visible 锚点；内容非空时不动，展示状态仍由宿主灌入。
     LaunchedEffect(bubbleContent) {
         if (bubbleContent == null) state.dismissBubble()
     }
 
-    // ViewBridge 派发通道：挂 / 摘引擎 View 监听（与 ComposeOverlay 互为等价实现，不是降级档）
+    // ViewBridge 降级通道：挂 / 摘引擎 View 监听
     val bridge = remember { ViewGestureBridge(shellHost, bottomBarPx) }
     LaunchedEffect(engineView, dispatchMode) {
         if (dispatchMode == DispatchMode.ViewBridge) {
@@ -347,20 +191,28 @@ fun InkReaderShell(
         // W23：六槽净宽 dp 表。页眉三槽扣页眉左右 padding、页脚三槽扣页脚左右 padding；
         // 顺序与 InkChromeLayout 槽序号常量一致（页眉 0/1/2，页脚 3/4/5）。槽间空隙
         // 口径 = 0dp：Row 现有 weight 等分，无显式 Spacer / spacedBy（见 Layout 纯函数）。
-        // 槽宽一律顶到 MIN_SLOT_WIDTH_DP：预截断在任何屏幕尺寸下都生效（不设"表不达标就关截断"的降级分支）。
+        // 宽度表不可用时回落空表，预截断整条路径不触发，行为与接线前 0 变化。
         val fontScale = density.fontScale
-        val headerSlotWidths = InkChromeLayout.rowSlotWidthsDp(
-            rowWidthDp = maxWidth.value,
-            leftPaddingDp = headerRow.leftDp,
-            rightPaddingDp = headerRow.rightDp,
-        )
-        val footerSlotWidths = InkChromeLayout.rowSlotWidthsDp(
-            rowWidthDp = maxWidth.value,
-            leftPaddingDp = footerRow.leftDp,
-            rightPaddingDp = footerRow.rightDp,
-        )
-        val slotWidthsDp = headerSlotWidths + footerSlotWidths
-        val effectiveSlotWidths = InkChromeLayout.clampedSlotWidths(slotWidthsDp)
+        // 六槽净宽表只取决于视口宽与两行左右 padding；表本身不随 fontScale / 样式变化。
+        // 提 remember 缓存：输入不变时不重建两张三槽表与拼接六槽表（稳态 0 List、0 Float 装箱）。
+        val slotWidthsDp = remember(maxWidth, headerRow, footerRow) {
+            val headerSlotWidths = InkChromeLayout.rowSlotWidthsDp(
+                rowWidthDp = maxWidth.value,
+                leftPaddingDp = headerRow.leftDp,
+                rightPaddingDp = headerRow.rightDp,
+            )
+            val footerSlotWidths = InkChromeLayout.rowSlotWidthsDp(
+                rowWidthDp = maxWidth.value,
+                leftPaddingDp = footerRow.leftDp,
+                rightPaddingDp = footerRow.rightDp,
+            )
+            headerSlotWidths + footerSlotWidths
+        }
+        val effectiveSlotWidths = if (InkChromeLayout.widthTableUsable(slotWidthsDp)) {
+            slotWidthsDp
+        } else {
+            emptyList()
+        }
 
         // 字号预算裁决：可用高度 = 视口高 − 自适应保底高；两行总高超预算才降档，
         // 常规排版原样返回 textStyle 实例，行为 0 变化。降档后样式同时供浮层与装饰线 y
@@ -389,6 +241,21 @@ fun InkReaderShell(
             )
         }
 
+        // W79：autoCollapse 总开关（默认关，行为 0 变化）。打开后按 [InkChromeAutoCollapse]
+        // 三档裁决收起页眉 / 页脚；关闭时裁决恒为两行都留，与接线前逐字节等价。
+        // 行高口径：正文 20sp × fontScale × LINE_HEIGHT_FACTOR（同 AutoCollapse 测试口径）；
+        // 行带实占 = 上下边距 + 字号行高（fontScale 折算）。
+        val collapsePlan = InkChromeAutoCollapse.autoCollapsePlan(
+            viewHeightDp = maxHeight.value,
+            headerRowsDp = headerRow.topDp + headerRow.bottomDp +
+                fittedStyle.fontSizeSp * fontScale * InkChromeMetrics.LINE_HEIGHT_FACTOR,
+            footerRowsDp = footerRow.topDp + footerRow.bottomDp +
+                fittedStyle.fontSizeSp * fontScale * InkChromeMetrics.LINE_HEIGHT_FACTOR,
+            bodyMinLines = InkChromeAutoCollapse.DEFAULT_BODY_MIN_LINES,
+            lineHeightDp = 20f * fontScale * InkChromeMetrics.LINE_HEIGHT_FACTOR,
+            autoCollapse = autoCollapse,
+        )
+
         // 装饰线纵向位置：按行内边距 + 降档后字号行高估算，线不压字、不整屏覆盖（纯函数）。
         val headerLineYDp = InkChromeMetrics.headerLineYDp(
             topDp = headerRow.topDp.toInt(),
@@ -411,13 +278,21 @@ fun InkReaderShell(
         InkTextPageSurface(
             host = shellHost,
             pageTick = pageTick,
-            aloudSpanStart = aloudSpanStart,
         )
 
         // 1c) 页眉页脚六槽对位浮层（patch233：六槽 + 占位符真替换；patch235：样式 / 边距接线）；
         // 空白段不落字，不遮翻页手势区。未给六槽快照时回落旧四段口径（patch210 视觉不回退）。
+        // 六槽快照：collapsePlan 只收不放——档位隐藏行时与既有模式门禁 headerVisible /
+        // footerVisible 合取；开关关闭时 plan 两行都留，结果与接线前一致。
+        val shellSlots = run {
+            val base = chromeSlots ?: ChromeSlotTexts.fromSegments(chromeSegments)
+            base.copy(
+                headerVisible = collapsePlan.headerVisible && base.headerVisible,
+                footerVisible = collapsePlan.footerVisible && base.footerVisible,
+            )
+        }
         InkChromeOverlay(
-            slots = chromeSlots,
+            slots = shellSlots,
             modifier = Modifier.fillMaxSize(),
             textStyle = fittedStyle,
             headerPadding = headerRow,
@@ -462,15 +337,6 @@ fun InkReaderShell(
             )
         }
 
-        // 2b) 选区 / 高亮层（来自 patch2xx-选中段来源）：高亮带 + 选区手柄 + 两个动作菜单。
-        //     Canvas 不注册指针输入（不吃点击），只有菜单自身区域吃点击，不遮正文单击 / 长按 / 滑动。
-        InkSelectionLayer(
-            host = selectionHost,
-            modifier = Modifier.fillMaxSize(),
-            topSafePx = topSafePx,
-            chromeFooterInset = chromeFooterInset,
-        )
-
         // 3) 气泡层：定位 / 尖角 / 候选循环由 U5-B 的 InkBubble 按锚点自绘。
         val bubbleState = state.bubbleState
         if (bubbleState is BubbleState.Visible && bubbleContent != null) {
@@ -483,64 +349,15 @@ fun InkReaderShell(
             )
         }
 
-        // 3b) 脚注浮层（A7）：正文点上标即开，底贴显示原文；有回跳目标才出「返回正文」。
-        if (footnote != null) {
-            val route: InkFootnoteRoute = footnote
-            InkFootnoteOverlay(
-                state = route.panelState,
-                onClose = { route.close() },
-                onBack = if (route.backTarget != null) ({ route.back() }) else null,
-                onRef = { id -> route.openById(id) },
-            )
-        }
-
-        // 3c) 图集浮层（C1/C2）：正文点图即开；位图槽接既有 Glide / ImageProvider 通道，
-    //     空图集 / 越界 / 地址空白给可见占位。全屏吃掉点击，避免后层手势遮罩在浮层上又开气泡。
-    if (gallery != null) {
-        val gRoute: InkImageHitRoute = gallery
-        val gState = gRoute.gallery
-        if (gState.visible) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .pointerInput(gState.visible) {
-                        detectTapGestures(onTap = { })
-                    },
-            ) {
-                InkImageGalleryOverlay(
-                    state = gState,
-                    onDismiss = { gRoute.dismiss() },
-                    imageSlot = { InkGalleryImageSlot(state = gState) },
-                )
-            }
-            BackHandler(enabled = true) {
-                gRoute.dismiss()
-            }
-        }
-    }
-
-    // 3d) 返回键（A9）：脚注浮层在场时先收摊（有回跳目标先回正文），不退页、不丢读者。
-    if (footnote != null) {
-        val fnRoute: InkFootnoteRoute = footnote
-        BackHandler(enabled = fnRoute.panelState is FootnoteState.Opened) {
-            fnRoute.close()
-        }
-    }
-
-    // 4) 底栏（最顶层，Compose 全吃）
+        // 4) 底栏（最顶层，Compose 全吃）
         Box(modifier = Modifier.align(Alignment.BottomCenter)) {
             InkBottomBar(
                 visible = state.barVisible,
                 progress = progress,
                 onCatalog = onCatalog,
-                onTts = { if (aloudRoute != null) aloudRoute.onToggle() else onTts() },
+                onTts = onTts,
                 onMenu = onMenu,
                 onSeek = onSeek,
-                ttsLabel = when (aloudState) {
-                    AloudState.Idle -> "朗读"
-                    AloudState.Reading -> "暂停"
-                    AloudState.Paused -> "续播"
-                },
             )
         }
     }

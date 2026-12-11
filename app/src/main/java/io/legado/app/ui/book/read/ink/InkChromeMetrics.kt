@@ -40,11 +40,14 @@ object InkChromeMetrics {
     /**
      * px → dp。density ≤ 0（未初始化 / 异常）兜底返回 0f，不产负边距。
      *
+     * 非有限 density（NaN / ±Inf）同 ≤0 口径兜底 0f：原实现 `NaN <= 0f` 比较恒 false，
+     * 会落到除法分支把 NaN 原样除出；现入口先 [Float.isFinite] 守卫，非法密度不进除法。
+     *
      * @param px 系统安全区像素值。
-     * @param density 屏幕密度；0 或负数按兜底处理。
+     * @param density 屏幕密度；0、负数或非有限值按兜底处理。
      */
     fun dpToSafeDp(px: Int, density: Float): Float =
-        if (density <= 0f) 0f else px.toFloat() / density
+        if (density.isFinite() && density > 0f) px.toFloat() / density else 0f
 
     /**
      * 两路 px inset 取 max（纯函数，负数先夹 0）。
@@ -80,7 +83,7 @@ object InkChromeMetrics {
         bottomCutoutPx: Int,
         density: Float,
     ): Pair<Float, Float> {
-        if (density <= 0f) return 0f to 0f
+        if (!density.isFinite() || density <= 0f) return 0f to 0f
         val topPx = insetMaxPx(topSystemPx, topCutoutPx)
         val bottomPx = insetMaxPx(bottomSystemPx, bottomCutoutPx)
         return dpToSafeDp(topPx, density) to dpToSafeDp(bottomPx, density)
@@ -141,12 +144,16 @@ object InkChromeMetrics {
      * `fontSizeSp * [LINE_HEIGHT_FACTOR]` 估算。边距 / 字号非法（负、0）时先夹 0，
      * 结果再兜底到 [MIN_LINE_Y_DP] 以上，不出现 0 或负 y。
      *
+     * 非有限字号（NaN / ±Inf）入口按既有夹零口径落 0f：原实现
+     * `NaN.coerceAtLeast(0f)` 比较恒 false 仍回 NaN，`Inf × 1.45 = Inf`，
+     * 会把 NaN / Inf 原样带进行 y；现先 [Float.isFinite] 守卫再参与行高估算。
+     *
      * @param topDp 页眉上边距 dp（已含安全区合并结果）。
      * @param fontSizeSp 槽位字号 sp（`ChromeTextStyle.fontSizeSp`）。
      * @param bottomDp 页眉下边距 dp。
      */
     fun headerLineYDp(topDp: Int, fontSizeSp: Float, bottomDp: Int): Float {
-        val textHeight = fontSizeSp.coerceAtLeast(0f) * LINE_HEIGHT_FACTOR
+        val textHeight = finiteFontSize(fontSizeSp) * LINE_HEIGHT_FACTOR
         val y = topDp.coerceAtLeast(0).toFloat() +
             textHeight +
             bottomDp.coerceAtLeast(0).toFloat() / 2f
@@ -160,11 +167,14 @@ object InkChromeMetrics {
      * `fontSizeSp * [LINE_HEIGHT_FACTOR]` 估算。非法输入先夹 0，结果兜底到
      * [MIN_LINE_Y_DP] 以上，不出现 0 或负 y。
      *
+     * 非有限字号（NaN / ±Inf）入口按既有夹零口径落 0f，口径同 [headerLineYDp]：
+     * 原实现 NaN 比较透传 NaN、Inf 乘积透传 Inf，现先 [Float.isFinite] 守卫。
+     *
      * @param fontSizeSp 槽位字号 sp（`ChromeTextStyle.fontSizeSp`）。
      * @param bottomDp 页脚下边距 dp（已含安全区合并结果）。
      */
     fun footerLineYDp(fontSizeSp: Float, bottomDp: Int): Float {
-        val textHeight = fontSizeSp.coerceAtLeast(0f) * LINE_HEIGHT_FACTOR
+        val textHeight = finiteFontSize(fontSizeSp) * LINE_HEIGHT_FACTOR
         val y = bottomDp.coerceAtLeast(0).toFloat() + textHeight + FOOTER_LINE_GAP_DP
         return y.coerceAtLeast(MIN_LINE_Y_DP)
     }
@@ -174,7 +184,8 @@ object InkChromeMetrics {
      *
      * 口径：两行文本高 `2 * fontSizeSp * [LINE_HEIGHT_FACTOR]`；加上页眉 / 页脚四向
      * 边距；再加上两条装饰线厚度（`2 * lineThicknessDp`）。负边距 / 负厚度先夹 0，
-     * 负字号按 0 处理，不产负总高。
+     * 负字号按 0 处理；任一浮点入参为 NaN / ±Inf 同样按 0f 归一口径，不把 NaN / Inf
+     * 带进总高，不产负总高。
      *
      * 数值核对：字号 12sp、四边距各 6dp、线厚 1dp →
      * `12 * 1.45 * 2 + 24 + 2 = 60.8dp`。
@@ -194,12 +205,12 @@ object InkChromeMetrics {
         footerBottomDp: Float,
         lineThicknessDp: Float = 1f,
     ): Float {
-        val textHeight = 2f * fontSizeSp.coerceAtLeast(0f) * LINE_HEIGHT_FACTOR
-        val paddings = headerTopDp.coerceAtLeast(0f) +
-            headerBottomDp.coerceAtLeast(0f) +
-            footerTopDp.coerceAtLeast(0f) +
-            footerBottomDp.coerceAtLeast(0f)
-        val lines = 2f * lineThicknessDp.coerceAtLeast(0f)
+        val textHeight = 2f * finiteFontSize(fontSizeSp) * LINE_HEIGHT_FACTOR
+        val paddings = finiteOrZero(headerTopDp) +
+            finiteOrZero(headerBottomDp) +
+            finiteOrZero(footerTopDp) +
+            finiteOrZero(footerBottomDp)
+        val lines = 2f * finiteOrZero(lineThicknessDp)
         return textHeight + paddings + lines
     }
 
@@ -212,7 +223,10 @@ object InkChromeMetrics {
      *
      * 兜底规则：
      *  - `availableHeightDp <= 0` 或 `preferredSp <= 0`：非法输入，回落
-     *    `minSp.coerceAtLeast(1f)`。
+     *    `minSp.coerceAtLeast(1f)`；两者为 NaN / ±Inf 时同一兜底分支（原实现
+     *    NaN 比较恒 false 会绕过兜底进入降档循环，+Inf 字号在循环里逐次减 1sp
+     *    仍为 Inf，无法触底）。
+     *  - [minSp] 非有限值：回落既有默认下限 [MIN_CHROME_FONT_SP]，不沿用非法值。
      *  - [preferredSp] 已在 [minSp] 以下：原样返回（配置侧极小值不被本层改写）。
      *  - 放得下：原样返回 [preferredSp]，普通屏行为 0 变化。
      *
@@ -233,8 +247,10 @@ object InkChromeMetrics {
         footerBottomDp: Float,
         minSp: Float = MIN_CHROME_FONT_SP,
     ): Float {
-        val floor = minSp.coerceAtLeast(1f)
-        if (availableHeightDp <= 0f || preferredSp <= 0f) return floor
+        val floor = if (minSp.isFinite()) minSp.coerceAtLeast(1f) else MIN_CHROME_FONT_SP
+        if (!availableHeightDp.isFinite() || availableHeightDp <= 0f ||
+            !preferredSp.isFinite() || preferredSp <= 0f
+        ) return floor
         if (preferredSp < floor) return preferredSp
 
         var size = preferredSp
@@ -343,4 +359,12 @@ object InkChromeMetrics {
 
     /** 安全区 dp 归一：负 → 0，再四舍五入到整数 dp（不落半像素边距）。 */
     private fun safeRound(safeDp: Float): Int = safeDp.coerceAtLeast(0f).roundToInt()
+
+    /** 非有限字号（NaN / ±Inf）按既有夹零口径落 0f；有限负值仍由 [coerceAtLeast] 夹 0。 */
+    private fun finiteFontSize(fontSizeSp: Float): Float =
+        if (fontSizeSp.isFinite()) fontSizeSp.coerceAtLeast(0f) else 0f
+
+    /** 非有限尺寸 / 厚度（NaN / ±Inf）按既有夹零口径落 0f；有限负值仍由 [coerceAtLeast] 夹 0。 */
+    private fun finiteOrZero(value: Float): Float =
+        if (value.isFinite()) value.coerceAtLeast(0f) else 0f
 }

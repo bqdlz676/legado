@@ -12,7 +12,7 @@ import org.junit.Test
 class InkChromeStyleTest {
 
     @Test
-    fun `size inside 5..50 passes through as float`() {
+    fun `size inside 5··50 passes through as float`() {
         val style = InkChromeStyles.from(18, 0)
         assertEquals(18f, style.fontSizeSp, 0.0001f)
     }

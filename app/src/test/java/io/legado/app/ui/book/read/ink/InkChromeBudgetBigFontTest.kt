@@ -51,14 +51,14 @@ class InkChromeBudgetBigFontTest {
     }
 
     @Test
-    fun `30sp 保底高 154.5f`() {
+    fun `30sp 保底高 154·5f`() {
         // raw = 30×1.45×3 + 12×2 = 130.5 + 24 = 154.5f；超保底，按公式抬升。
         val floor = InkChromeBudget.bodyFloorDpFor(fontSizeSp = 30f)
         assertEquals(154.5f, floor, 0f)
     }
 
     @Test
-    fun `50sp 保底高 241.5f`() {
+    fun `50sp 保底高 241·5f`() {
         // raw = 50×1.45×3 + 12×2 = 217.5 + 24 = 241.5f；超保底，按公式抬升。
         val floor = InkChromeBudget.bodyFloorDpFor(fontSizeSp = 50f)
         assertEquals(241.5f, floor, 0f)

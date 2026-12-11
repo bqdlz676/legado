@@ -7,15 +7,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.book.read.ink.InkChromeTextWidth
@@ -47,6 +50,11 @@ import io.legado.app.ui.book.read.ink.InkChromeTextWidth
  * 先经 [InkChromeLayout.slotWidthEm] 折算 em，交 `InkChromeTextWidth.truncateToWidth`
  * 在 Compose 测量前落 code point 边界预截断，再把结果串上屏。[fontScale] 为系统字体
  * 缩放倍率（sp→px 先乘该倍率）；默认 1f，与 dp 同尺口径一致，偏差说明见 `行为规格.md`。
+ *
+ * 读屏口径（W92）：行节点不挂合并描述；可朗读内容收口到各槽 `clearAndSetSemantics`，
+ * 一槽只留一份可朗读内容（BasicText 自身文本语义被清掉，替换为槽描述），行合并描述与
+ * 子槽文本不再双读；各槽显式 `traversalIndex`（左 0 / 中 1 / 右 2，空槽不占位），
+ * 朗读顺序钉死为左→中→右，不再依赖 `Row` 子节点书写序。
  */
 @Composable
 fun InkChromeOverlay(
@@ -58,6 +66,23 @@ fun InkChromeOverlay(
     slotWidthsDp: List<Float> = emptyList(),
     fontScale: Float = 1f,
 ) {
+    // 两行内边距只随行配置变化；提 remember 缓存 PaddingValues，重组时不重复构造。
+    val headerPaddingValues = remember(headerPadding) {
+        PaddingValues(
+            start = headerPadding.leftDp.dp,
+            top = headerPadding.topDp.dp,
+            end = headerPadding.rightDp.dp,
+            bottom = headerPadding.bottomDp.dp,
+        )
+    }
+    val footerPaddingValues = remember(footerPadding) {
+        PaddingValues(
+            start = footerPadding.leftDp.dp,
+            top = footerPadding.topDp.dp,
+            end = footerPadding.rightDp.dp,
+            bottom = footerPadding.bottomDp.dp,
+        )
+    }
     Box(modifier = modifier.fillMaxWidth()) {
         if (InkChromeLayout.needsRow(
                 left = slots.headerLeft,
@@ -66,21 +91,20 @@ fun InkChromeOverlay(
                 upstreamVisible = slots.headerVisible,
             )
         ) {
+            val headerActive = listOf(
+                !InkChromeLayout.slotIsEmpty(slots.headerLeft),
+                !InkChromeLayout.slotIsEmpty(slots.headerMiddle),
+                !InkChromeLayout.slotIsEmpty(slots.headerRight),
+            )
+            val headerIndices = slotTraversalIndices(
+                active = headerActive,
+                isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl,
+            )
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .align(Alignment.TopCenter)
-                    // a11y：整行挂合并描述（不 clearAndSet，子槽既有文本语义保留）；
-                    // 三槽全空时描述为 null，且 needsRow 已裁决不进入本 Row。
-                    .semantics { contentDescription = headerDescription(slots) }
-                    .padding(
-                        PaddingValues(
-                            start = headerPadding.leftDp.dp,
-                            top = headerPadding.topDp.dp,
-                            end = headerPadding.rightDp.dp,
-                            bottom = headerPadding.bottomDp.dp,
-                        ),
-                    ),
+                    .padding(headerPaddingValues),
             ) {
                 ChromeSlotText(
                     text = slots.headerLeft,
@@ -89,6 +113,7 @@ fun InkChromeOverlay(
                     modifier = Modifier.weight(1f),
                     slotWidthDp = InkChromeLayout.slotWidthDpAt(slotWidthsDp, InkChromeLayout.ORDINAL_HEADER_LEFT),
                     fontScale = fontScale,
+                    slotIndex = headerIndices[0]?.toFloat(),
                 )
                 ChromeSlotText(
                     text = slots.headerMiddle,
@@ -97,6 +122,7 @@ fun InkChromeOverlay(
                     modifier = Modifier.weight(1f),
                     slotWidthDp = InkChromeLayout.slotWidthDpAt(slotWidthsDp, InkChromeLayout.ORDINAL_HEADER_MIDDLE),
                     fontScale = fontScale,
+                    slotIndex = headerIndices[1]?.toFloat(),
                 )
                 ChromeSlotText(
                     text = slots.headerRight,
@@ -105,6 +131,7 @@ fun InkChromeOverlay(
                     modifier = Modifier.weight(1f),
                     slotWidthDp = InkChromeLayout.slotWidthDpAt(slotWidthsDp, InkChromeLayout.ORDINAL_HEADER_RIGHT),
                     fontScale = fontScale,
+                    slotIndex = headerIndices[2]?.toFloat(),
                 )
             }
         }
@@ -115,20 +142,20 @@ fun InkChromeOverlay(
                 upstreamVisible = slots.footerVisible,
             )
         ) {
+            val footerActive = listOf(
+                !InkChromeLayout.slotIsEmpty(slots.footerLeft),
+                !InkChromeLayout.slotIsEmpty(slots.footerMiddle),
+                !InkChromeLayout.slotIsEmpty(slots.footerRight),
+            )
+            val footerIndices = slotTraversalIndices(
+                active = footerActive,
+                isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl,
+            )
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .align(Alignment.BottomCenter)
-                    // a11y：整行挂合并描述（不 clearAndSet，子槽既有文本语义保留）。
-                    .semantics { contentDescription = footerDescription(slots) }
-                    .padding(
-                        PaddingValues(
-                            start = footerPadding.leftDp.dp,
-                            top = footerPadding.topDp.dp,
-                            end = footerPadding.rightDp.dp,
-                            bottom = footerPadding.bottomDp.dp,
-                        ),
-                    ),
+                    .padding(footerPaddingValues),
             ) {
                 ChromeSlotText(
                     text = slots.footerLeft,
@@ -137,6 +164,7 @@ fun InkChromeOverlay(
                     modifier = Modifier.weight(1f),
                     slotWidthDp = InkChromeLayout.slotWidthDpAt(slotWidthsDp, InkChromeLayout.ORDINAL_FOOTER_LEFT),
                     fontScale = fontScale,
+                    slotIndex = footerIndices[0]?.toFloat(),
                 )
                 ChromeSlotText(
                     text = slots.footerMiddle,
@@ -145,6 +173,7 @@ fun InkChromeOverlay(
                     modifier = Modifier.weight(1f),
                     slotWidthDp = InkChromeLayout.slotWidthDpAt(slotWidthsDp, InkChromeLayout.ORDINAL_FOOTER_MIDDLE),
                     fontScale = fontScale,
+                    slotIndex = footerIndices[1]?.toFloat(),
                 )
                 ChromeSlotText(
                     text = slots.footerRight,
@@ -153,6 +182,7 @@ fun InkChromeOverlay(
                     modifier = Modifier.weight(1f),
                     slotWidthDp = InkChromeLayout.slotWidthDpAt(slotWidthsDp, InkChromeLayout.ORDINAL_FOOTER_RIGHT),
                     fontScale = fontScale,
+                    slotIndex = footerIndices[2]?.toFloat(),
                 )
             }
         }
@@ -164,6 +194,10 @@ fun InkChromeOverlay(
  *
  * [slotWidthDp] 为 null（默认 / 宽度表空 / 序号越界）时不接预截断，原样上屏走 Compose
  * 自带 Ellipsis / Clip；非 null 且样式为省略号收尾时，先按 em 槽宽预截断再上屏。
+ *
+ * [slotIndex] 为该槽读屏遍历索引（null = 空槽不挂索引）；语义在分支内
+ * `clearAndSetSemantics` 收口，文本槽 BasicText 自身文本语义被替换为槽描述，
+ * 图标槽内嵌百分比数字不另挂语义节点。
  */
 @Composable
 private fun ChromeSlotText(
@@ -173,12 +207,13 @@ private fun ChromeSlotText(
     modifier: Modifier = Modifier,
     slotWidthDp: Float? = null,
     fontScale: Float = 1f,
+    slotIndex: Float? = null,
 ) {
     Box(modifier = modifier, contentAlignment = alignment) {
         // 电量图标槽：标记一（纯图标）/ 标记二（图标 + 内嵌数值）命中且规格非空 → 画纯
         // Compose Canvas 电池图标；不可达（规格 null）或普通文本槽一律回落既有 BasicText
         // 路径，非图标槽渲染逐字节不变。
-        // a11y：Canvas 自身无语义，图标槽用 clearAndSetSemantics 以「电量 N%」描述替代；
+        // a11y：Canvas 自身无语义，图标槽用 clearAndSetSemantics 以合并描述替代；
         // 私有标记字符不进语义树，读屏不会念出控制字符。
         val iconSpec = InkChromeLayout.batteryIconSlotSpec(text)
         if (iconSpec != null) {
@@ -191,7 +226,8 @@ private fun ChromeSlotText(
             // 标记二且槽高 ≥ 20dp 才叠百分比数字，低于阈值只画图标（数字看不清不糊轮廓）。
             Box(
                 modifier = Modifier.clearAndSetSemantics {
-                    contentDescription = batteryDescription(iconSpec)
+                    batteryDescription(iconSpec.percent, iconSpec.showBolt)?.let { contentDescription = it }
+                    slotIndex?.let { traversalIndex = it }
                 },
                 contentAlignment = Alignment.Center,
             ) {
@@ -228,24 +264,34 @@ private fun ChromeSlotText(
                 fontScale = fontScale,
                 overflowEllipsis = style.overflowEllipsis,
             ) ?: text
-            BasicText(
-                text = displayText,
-                style = TextStyle(
-                    fontFamily = InkFonts.composeFamily,
-                    fontSize = style.fontSizeSp.sp,
-                    // H5：显式选色与该书页面底色对比不足 3:1 时退回主题 secondary，暗底不落同色字。
-                    color = Color(
-                        InkChromeStyles.readableColor(
-                            style = style,
-                            backgroundArgb = InkTokens.BG_PAGE.toArgb(),
-                            fallbackArgb = InkTokens.textSecondary.toArgb(),
+            // W92：文本槽 clearAndSetSemantics 以槽描述替换 BasicText 自身文本语义，
+            // 一槽只留一份可朗读内容，避免自身文本 + 描述双读；traversalIndex 钉死槽位顺序。
+            Box(
+                modifier = Modifier.clearAndSetSemantics {
+                    slotDescription(text)?.let { contentDescription = it }
+                    slotIndex?.let { traversalIndex = it }
+                },
+                contentAlignment = alignment,
+            ) {
+                BasicText(
+                    text = displayText,
+                    style = TextStyle(
+                        fontFamily = InkFonts.composeFamily,
+                        fontSize = style.fontSizeSp.sp,
+                        // H5：显式选色与该书页面底色对比不足 3:1 时退回主题 secondary，暗底不落同色字。
+                        color = Color(
+                            InkChromeStyles.readableColor(
+                                style = style,
+                                backgroundArgb = InkTokens.BG_PAGE.toArgb(),
+                                fallbackArgb = InkTokens.textSecondary.toArgb(),
+                            ),
                         ),
                     ),
-                ),
-                maxLines = InkChromeLayout.slotMaxLines(style),
-                overflow = if (style.overflowEllipsis) TextOverflow.Ellipsis else TextOverflow.Clip,
-                softWrap = false,
-            )
+                    maxLines = InkChromeLayout.slotMaxLines(style),
+                    overflow = if (style.overflowEllipsis) TextOverflow.Ellipsis else TextOverflow.Clip,
+                    softWrap = false,
+                )
+            }
         }
     }
 }
@@ -348,32 +394,21 @@ internal object InkChromeLayout {
     ): String? {
         if (slotWidthDp == null || !overflowEllipsis) return null
         val maxEm = slotWidthEm(slotWidthDp, fontSizeSp, fontScale)
+        // 放得下时原样返回原实例（引用等价，不新建串）；只有真正放不下才进截断分支。
+        if (InkChromeTextWidth.fitsInSlot(text, maxEm)) return text
         return InkChromeTextWidth.truncateToWidth(text, maxEm)
     }
 
     // ---- W23：Shell 宽度表装配（纯 JVM 纯函数，不触 Compose 测量 / density）----
 
     /**
-     * 单槽可用宽下限（dp）：宽度表里的槽宽一律顶到该下限，**预截断路径永不停用**。
+     * 单槽可用宽下限（dp）：净宽低于此值的槽视为尺寸不足，整条宽度表判不可用，
+     * Shell 回退空表旧路径（行为 0 变化）。
      *
      * 取值依据：12sp 下半角字符宽 ≈ 12dp，省略号 ≈ 12dp；能容下「一个半角基字 + 省略号」
-     * 的最小槽宽约 24dp。极端窄屏（净宽不足三槽 × 24dp）时按该下限截断，
-     * 宁可截得更狠，也不允许出现"关掉截断、让页眉盖到正文上"的降级路径。
+     * 的最小槽宽约 24dp。下限只用于裁决「是否接预截断」，不参与截断宽度估算。
      */
     const val MIN_SLOT_WIDTH_DP: Float = 24f
-
-    /**
-     * 把槽宽表逐项顶到 [MIN_SLOT_WIDTH_DP]：非有限值（NaN / ±Inf）与低于下限者取下限。
-     *
-     * 语义：截断能力与屏幕尺寸无关——屏幕再窄也照常截断，只是截断宽度更保守。
-     */
-    fun clampedSlotWidths(
-        widths: List<Float>,
-        floorDp: Float = MIN_SLOT_WIDTH_DP,
-    ): List<Float> {
-        val floor = if (floorDp.isFinite() && floorDp > 0f) floorDp else MIN_SLOT_WIDTH_DP
-        return widths.map { w -> if (w.isFinite() && w > floor) w else floor }
-    }
 
     /**
      * 一行三槽净宽分配（纯 JVM，可离线单测）。
@@ -408,13 +443,11 @@ internal object InkChromeLayout {
     }
 
     /**
-     * 宽度表是否"达标"（**仅诊断口径**）。
-     *
-     * 注意：本函数不再用于开关预截断路径。Shell 侧一律走 [clampedSlotWidths] 顶到下限，
-     * 因此任何屏幕尺寸下截断都生效——不存在"表不达标就关掉截断"的降级分支。
+     * 宽度表是否可用（等价锚：不可用 → Shell 传空表，走接线前旧路径，不改变任何行为）。
      *
      * 判否口径：空表；长度 ≠ 六槽数（页眉左 / 中 / 右 0/1/2，页脚左 / 中 / 右 3/4/5）；
      * 任一槽宽非有限值（NaN、±Inf）、负值，或低于 [MIN_SLOT_WIDTH_DP]（尺寸不足）。
+     * 判可用时六槽宽全部为有限正值且达下限。
      */
     fun widthTableUsable(widths: List<Float>): Boolean {
         if (widths.size != ORDINAL_FOOTER_RIGHT + 1) return false

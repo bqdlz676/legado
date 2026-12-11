@@ -48,7 +48,8 @@ enum class BatteryTextFormat {
  * 占位符真值映射（对齐旧 `PageView.setProgress` / `upTime` / `upBattery`）：
  *  - `{书名}` → `ReadBook.book.name`；`{章节}` → 当前章标题；
  *  - `{页码}` → 当前页 1 基页码；`{总页数}` → 章内总页（未完成章前缀 `~`，与旧壳一致）；
- *  - `{阅读进度}` → 章内进度百分比；`{章节序号}` → 1 基章序；`{章节总数}` → `ReadBook.chapterSize`；
+ *  - `{阅读进度}` → 章内进度百分比；`{章节序号}` → 1 基章序；`{章节总数}` → `ReadBook.chapterSize`
+ *    （总数为 0 或 1 时落空串，章节位置段整段省略）；
  *  - `{时间}` → `HH:mm`；`{电量}` → `nn%`；电量不可用（-1）时 `{电量}` 落空串，不显示假 100%；
  *  - `{剩余时长}` → 调用方传入的剩余时长标签（如 `剩 N 分钟`）。
  */
@@ -151,7 +152,8 @@ object InkChromeValues {
             },
             readProgress = InkChromeCore.progressLabel(percent),
             chapter = if (chapter != null) chapterOrder.toString() else "",
-            totalChapters = if (ReadBook.chapterSize > 0) ReadBook.chapterSize.toString() else "",
+            // W98：章节总数未知（0）或为 1（单章书）时落空串，渲染层整段省略章节位置段。
+            totalChapters = if (ReadBook.chapterSize > 1) ReadBook.chapterSize.toString() else "",
             remain = remainLabel,
         )
     }
@@ -212,5 +214,52 @@ object InkChromeValues {
         val totalPages = ReadBook.curTextChapter?.pageSize ?: 0
         if (totalPages <= 0) return false
         return InkPageProgressCore.pageNumber1(ReadBook.durPageIndex, totalPages) > 0
+    }
+
+    /**
+     * 出厂预设 → 六槽绑定**唯一入口**（阶段三 W99，判据 X31）。
+     *
+     * 接线口径：
+     *  - [preset] 缺省 [ChromePreset.STANDARD]，与今日 [bindings()] 默认口径逐字对齐：
+     *    STANDARD 六槽 = 现状默认 chrome（页眉 书名 / 章节 / 时间，页脚 页码·总页数 / 进度 /
+     *    剩余时长）；本函数不读 `ReadTipConfig`，用户配置接线属后续波次；
+     *  - 六槽绑定仍走既有 [InkChromeSix.bindingsOf] 工厂（与 [bindings()] 同一装配入口），
+     *    不另起 `listOf(ChromeBinding(...))` 第二套；预设模板作为自定义模板传入，旧类型编号
+     *    置 0，模板选取 / 占位符替换 / 可见性门禁全部交回 `InkChromeSix` 既有链路；
+     *  - 方案先经 [InkChromePreset.validate] 门禁：命中 [PresetValidation.Invalid] 任一问题
+     *    （未知占位符 / 启用槽空模板 / 同槽重复占位符）即返回空绑定列表，不把半成品送上屏；
+     *  - 本入口只到装配层：不写配置，不触 View / Context / ReadBook。
+     *
+     * @param preset 出厂预设；缺省 [ChromePreset.STANDARD]。
+     * @return 六槽绑定，顺序同 [InkChromeSix.slots]（页眉左 / 中 / 右 → 页脚左 / 中 / 右）；
+     *   方案校验不通过时返回空表。
+     */
+    fun bindingsForPreset(preset: ChromePreset = ChromePreset.STANDARD): List<ChromeBinding> =
+        bindingsForPresetPlan(InkChromePreset.presetSlots(preset))
+
+    /**
+     * 预设方案 → 六槽绑定（internal：装配层复用；用户选预设落库属后续配置波次）。
+     *
+     * 门禁回落策略：校验为 [PresetValidation.Invalid] 时**返回空绑定列表**（不落 STANDARD）。
+     * 未知占位符 / 空模板 / 同槽重复属于方案缺陷，回落到 STANDARD 会掩盖问题；空表交装配层
+     * 按既有「全空绑定」口径处理（六槽落空串、两行不可见），与 `InkChromeSix` 空态一致。
+     */
+    internal fun bindingsForPresetPlan(plan: PresetSlotPlan): List<ChromeBinding> {
+        if (InkChromePreset.validate(plan) is PresetValidation.Invalid) return emptyList()
+        val templates = plan.templates()
+        return InkChromeSix.bindingsOf(
+            headerLeft = 0,
+            headerLeftTemplate = templates[0],
+            headerMiddle = 0,
+            headerMiddleTemplate = templates[1],
+            headerRight = 0,
+            headerRightTemplate = templates[2],
+            footerLeft = 0,
+            footerLeftTemplate = templates[3],
+            footerMiddle = 0,
+            footerMiddleTemplate = templates[4],
+            footerRight = 0,
+            footerRightTemplate = templates[5],
+        )
     }
 }

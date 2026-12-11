@@ -1,6 +1,5 @@
 package io.legado.app.ui.book.read.ink
 
-import io.legado.app.help.config.ReaderInfoPart
 import io.legado.app.help.config.ReaderInfoTemplate
 import io.legado.app.help.config.ReaderInfoValues
 
@@ -60,12 +59,10 @@ data class ChromeSlotTexts(
 
     companion object {
         /**
-         * 旧四段 → 六槽的**测试装配**辅助：headerRight 恒空，信息量少于 [InkChromeSix] 真装配。
-         *
-         * 生产路径禁止使用（`internal` 即为此）：Shell 的 `chromeSlots` 必填，一律走
-         * [InkChromeSix] 的模板装配，避免出现"少一槽也能过"的降级接线。
+         * 旧四段口径映射（无六槽配置时的回落，保证视觉与 patch210 完全一致）：
+         * 页眉左=书名 / 中=章节名 / 右=空；页脚左=页码 / 中=进度 / 右=剩余时长。
          */
-        internal fun fromSegments(segments: InkChromeSegments): ChromeSlotTexts = ChromeSlotTexts(
+        fun fromSegments(segments: InkChromeSegments): ChromeSlotTexts = ChromeSlotTexts(
             headerLeft = segments.bookName,
             headerMiddle = segments.chapterName,
             headerRight = "",
@@ -150,23 +147,86 @@ object InkChromeSix {
      * 单槽渲染：模板 → 文本。
      *
      * 空白模板直接落空串；未知占位符由 [ReaderInfoTemplate.parse] 原样保留（不吞字、不改写）。
-     * 结果去首尾空白，中段分隔符原样保留。
+     * W98 拼接口径：空段不参与拼接，夹在两段之间的分隔符只在相邻两段都非空时插入；
+     * 首尾字面量（前缀 / 后缀文字）原样保留（前缀尾随空格不被裁掉）。
      */
     fun renderTemplate(template: String, values: ReaderInfoValues): String {
         if (template.isBlank()) return ""
+        val base = ReaderInfoTemplate.collectTokens(template, values)
+        // 配对段先收口：页码段 / 章节段各走格式化器——单边空不残留邻接分隔符，
+        // 章节总数未知或为 1（单章书）时整段省略（W98 口径）。
+        val tokens = mutableListOf<ReaderInfoTemplate.TemplateToken>()
+        fun matchPair(index: Int, first: String, second: String): ReaderInfoTemplate.TemplateToken.Value? {
+            val firstToken = base[index] as? ReaderInfoTemplate.TemplateToken.Value ?: return null
+            if (firstToken.placeholder != first) return null
+            if (index + 2 >= base.size) return null
+            if (base[index + 1] !is ReaderInfoTemplate.TemplateToken.Literal) return null
+            val third = base[index + 2] as? ReaderInfoTemplate.TemplateToken.Value ?: return null
+            return third.takeIf { it.placeholder == second }
+        }
+        var i = 0
+        while (i < base.size) {
+            val pageMatch = matchPair(i, ReaderInfoTemplate.PAGE, ReaderInfoTemplate.TOTAL_PAGES)
+            if (pageMatch != null) {
+                val firstText = (base[i] as ReaderInfoTemplate.TemplateToken.Value).text
+                tokens.add(
+                    ReaderInfoTemplate.TemplateToken.Value(
+                        ReaderInfoTemplate.PAGE,
+                        ReaderInfoTemplate.pagePair(firstText, pageMatch.text),
+                    ),
+                )
+                i += 3
+                continue
+            }
+            val chapMatch = matchPair(i, ReaderInfoTemplate.CHAPTER, ReaderInfoTemplate.TOTAL_CHAPTERS)
+            if (chapMatch != null) {
+                val firstText = (base[i] as ReaderInfoTemplate.TemplateToken.Value).text
+                tokens.add(
+                    ReaderInfoTemplate.TemplateToken.Value(
+                        ReaderInfoTemplate.CHAPTER,
+                        ReaderInfoTemplate.chapterPair(firstText, chapMatch.text),
+                    ),
+                )
+                i += 3
+                continue
+            }
+            tokens.add(base[i])
+            i++
+        }
         val out = StringBuilder()
-        ReaderInfoTemplate.parse(template, values).forEach { part ->
-            when (part) {
-                is ReaderInfoPart.Text -> out.append(part.value)
-                // 纯图标槽（`{电量图标}`，showLevel=false）：编码为「标记一 + 百分比」；
-                // 图标 + 数值槽（`{电量图标数值}`，showLevel=true）：编码为「标记二 + 百分比」，
-                // 浮层识别标记后画 Canvas 电池图标并在壳内内嵌数字（见 InkChromeBatteryIcon），
-                // 不进文本渲染。电量不可用（level < 0，见 InkChromeLive）段落落空，
-                // 标记与数字都不上屏，不假 0%。
-                is ReaderInfoPart.BatteryIcon -> {
-                    if (part.level >= 0) {
-                        val clamped = part.level.coerceIn(0, 100)
-                        if (part.showLevel) {
+        tokens.forEachIndexed { index, token ->
+            when (token) {
+                is ReaderInfoTemplate.TemplateToken.Literal -> {
+                    // 首尾字面量是前缀 / 后缀文字，原样保留；夹在两段真值之间的字面量才算分隔符，
+                    // 仅在相邻两段真值都非空时插入，单边空不残留邻接分隔符。
+                    val prevToken = tokens.getOrNull(index - 1)
+                    val nextToken = tokens.getOrNull(index + 1)
+                    if (prevToken == null || nextToken == null) {
+                        out.append(token.text)
+                        return@forEachIndexed
+                    }
+                    val prevBlank = prevToken is ReaderInfoTemplate.TemplateToken.Value &&
+                        prevToken.text.isBlank()
+                    val nextBlank = nextToken is ReaderInfoTemplate.TemplateToken.Value &&
+                        nextToken.text.isBlank()
+                    if (!prevBlank && !nextBlank) out.append(token.text)
+                }
+                is ReaderInfoTemplate.TemplateToken.Value -> {
+                    if (token.placeholder == ReaderInfoTemplate.BATTERY) {
+                        if (values.battery >= 0) out.append("${values.battery.coerceIn(0, 100)}%")
+                    } else {
+                        out.append(token.text)
+                    }
+                }
+                is ReaderInfoTemplate.TemplateToken.Icon -> {
+                    // 纯图标槽（`{电量图标}`，showLevel=false）：编码为「标记一 + 百分比」；
+                    // 图标 + 数值槽（`{电量图标数值}`，showLevel=true）：编码为「标记二 + 百分比」，
+                    // 浮层识别标记后画 Canvas 电池图标并在壳内内嵌数字（见 InkChromeBatteryIcon），
+                    // 不进文本渲染。电量不可用（level < 0，见 InkChromeLive）段落落空，
+                    // 标记与数字都不上屏，不假 0%。
+                    if (token.level >= 0) {
+                        val clamped = token.level.coerceIn(0, 100)
+                        if (token.showLevel) {
                             out.append(BATTERY_NUMBER_MARKER).append(clamped)
                         } else {
                             out.append(BATTERY_ICON_MARKER).append(clamped)
@@ -175,7 +235,7 @@ object InkChromeSix {
                 }
             }
         }
-        return out.toString().trim()
+        return out.toString()
     }
 
     /**

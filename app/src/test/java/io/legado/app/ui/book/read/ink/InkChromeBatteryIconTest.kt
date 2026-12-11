@@ -41,7 +41,7 @@ class InkChromeBatteryIconTest {
     }
 
     @Test
-    fun `1 电量 填充比 0.01 低电量档`() {
+    fun `1 电量 填充比 0·01 低电量档`() {
         val spec = specOf(1)
         assertEquals(0.01f, spec.fillRatio, 1e-6f)
         assertEquals(1, spec.level)
@@ -66,7 +66,7 @@ class InkChromeBatteryIconTest {
     }
 
     @Test
-    fun `99 填充比 0.99 充足档`() {
+    fun `99 填充比 0·99 充足档`() {
         val spec = specOf(99)
         assertEquals(0.99f, spec.fillRatio, 1e-6f)
         assertEquals(4, spec.level)

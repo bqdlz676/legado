@@ -54,7 +54,7 @@ class InkChromeTextWidthEdgeTest {
 
     @Test
     fun `日文平假名按 2em`() {
-        assertEquals(10f, InkChromeTextWidth.textWidthEm("ひらがな"), 0f)
+        assertEquals(8f, InkChromeTextWidth.textWidthEm("ひらがな"), 0f)
     }
 
     @Test
@@ -180,12 +180,12 @@ class InkChromeTextWidthEdgeTest {
     }
 
     @Test
-    fun `fontScale 1 槽宽换算 40dp 12sp 为 3.333em`() {
+    fun `fontScale 1 槽宽换算 40dp 12sp 为 3·333em`() {
         assertEquals(40f / 12f, InkChromeTextWidth.slotWidthEm(40f, 12f, 1f), 1e-3f)
     }
 
     @Test
-    fun `fontScale 1.3 槽宽换算按 1 比 1.3 收缩`() {
+    fun `fontScale 1·3 槽宽换算按 1 比 1·3 收缩`() {
         val scaled = InkChromeTextWidth.slotWidthEm(40f, 12f, 1.3f)
         assertEquals(40f / (12f * 1.3f), scaled, 1e-3f)
         assertTrue(scaled < InkChromeTextWidth.slotWidthEm(40f, 12f, 1f))

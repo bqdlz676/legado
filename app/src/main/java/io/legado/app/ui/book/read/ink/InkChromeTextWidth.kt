@@ -154,12 +154,23 @@ internal object InkChromeTextWidth {
      *    一起回退，不产生孤立修饰符；
      *  - 一个基字都放不下时：省略号单独成串（前提是省略号宽度 ≤ [maxEm]）。
      *
+     * RTL 方向（[isRtl] = true）：按镜像方向截断——从逻辑尾端向前容纳可容纳的 code point
+     * 后缀，省略号前置到逻辑起点；簇后缀连带回退规则在反转序列上对称复用。[isRtl] 默认
+     * `false`，既有 LTR 调用路径的输出逐字节不变。混排 bidi 段（阿拉伯文内嵌拉丁 / 数字）
+     * 的精确簇裁切未建模，偏差登记在 W34 未闭合台账。
+     *
      * @param text 原槽文本。
      * @param maxEm 槽宽上限（em）；≤0 视为非法槽。
      * @param ellipsis 收尾省略号串，默认 [ELLIPSIS]。
+     * @param isRtl 槽段落是否 RTL 方向；默认 `false`（LTR 前缀保留 + 尾端省略号）。
      * @return 截断后的串；宽度不超过 [maxEm]（省略号自身宽度计入）。
      */
-    fun truncateToWidth(text: String, maxEm: Float, ellipsis: String = ELLIPSIS): String {
+    fun truncateToWidth(
+        text: String,
+        maxEm: Float,
+        ellipsis: String = ELLIPSIS,
+        isRtl: Boolean = false,
+    ): String {
         if (maxEm <= 0f) return ""
         val ellipsisWidth = textWidthEm(ellipsis)
         if (ellipsisWidth > maxEm) return ""
@@ -174,25 +185,51 @@ internal object InkChromeTextWidth {
         }
         val widths = resolveWidths(cps).second
 
+        if (!isRtl) {
+            var kept = 0
+            var width = 0f
+            while (kept < cps.size) {
+                val w = widths[kept]
+                if (width + w + ellipsisWidth > maxEm) break
+                width += w
+                kept++
+            }
+
+            // 末尾簇后缀连带基字一起回退：不留孤立 ZWJ / VS / 组合符 / 配对指示符 / 按键帽后缀。
+            while (kept > 0 && isClusterSuffix(cps, kept - 1)) {
+                kept--
+                if (kept > 0 && !isClusterSuffix(cps, kept - 1)) kept--
+            }
+
+            if (kept == 0) return ellipsis
+            val builder = StringBuilder(cps.size)
+            for (index in 0 until kept) builder.appendCodePoint(cps[index])
+            builder.append(ellipsis)
+            return builder.toString()
+        }
+
+        // RTL 镜像路径：反转 code point 序列后复用 LTR 前缀保留逻辑，再反转还原，
+        // 得到「逻辑后缀保留 + 省略号前置」的镜像截断；簇后缀回退在反转序列上对称判定。
+        val reversed = cps.asReversed()
+        val reversedWidths = widths.asReversed()
         var kept = 0
         var width = 0f
-        while (kept < cps.size) {
-            val w = widths[kept]
+        while (kept < reversed.size) {
+            val w = reversedWidths[kept]
             if (width + w + ellipsisWidth > maxEm) break
             width += w
             kept++
         }
 
-        // 末尾簇后缀连带基字一起回退：不留孤立 ZWJ / VS / 组合符 / 配对指示符 / 按键帽后缀。
-        while (kept > 0 && isClusterSuffix(cps, kept - 1)) {
+        while (kept > 0 && isClusterSuffix(reversed, kept - 1)) {
             kept--
-            if (kept > 0 && !isClusterSuffix(cps, kept - 1)) kept--
+            if (kept > 0 && !isClusterSuffix(reversed, kept - 1)) kept--
         }
 
         if (kept == 0) return ellipsis
         val builder = StringBuilder(cps.size)
-        for (index in 0 until kept) builder.appendCodePoint(cps[index])
         builder.append(ellipsis)
+        for (index in kept - 1 downTo 0) builder.appendCodePoint(reversed[index])
         return builder.toString()
     }
 
@@ -210,9 +247,14 @@ internal object InkChromeTextWidth {
      * density 约去，槽内可容字符数 `maxEm = slotDp / (fontSizeSp · fontScale)`。
      * fontScale=1 时 sp 与 dp 同尺；fontScale≠1 时可容字符数按 `1 / fontScale` 收缩。
      * 宽度 / 字号 / 倍率任一 ≤0 → 0f（非法槽，预截断落空串），不产负 em。
+     *
+     * 非有限值（NaN / ±Inf）同样落 0f：原守卫只比 `<= 0f`，NaN 比较恒 false 会
+     * 绕过守卫进除法，`slotDp / NaN = NaN`、`+Inf / 有限 = +Inf`，NaN / Inf em 原样
+     * 透传给预截断；现入口先 [Float.isFinite] 守卫，非法槽不进除法。
      */
     fun slotWidthEm(slotDp: Float, fontSizeSp: Float, fontScale: Float = 1f): Float {
         if (slotDp <= 0f || fontSizeSp <= 0f || fontScale <= 0f) return 0f
+        if (!slotDp.isFinite() || !fontSizeSp.isFinite() || !fontScale.isFinite()) return 0f
         return slotDp / (fontSizeSp * fontScale)
     }
 

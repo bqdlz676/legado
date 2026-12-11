@@ -6,7 +6,11 @@ import org.junit.Test
 /**
  * 槽文本最终颜色（H5 暗色 / 低对比保底）单测（纯 JVM）。
  *
- * 口径：`colorArgb == 0` → 兜底色；显式色与页面底色对比 < 3:1 → 退回兜底色；否则原色。
+ * 口径（本文件钉的是**旧路径** `strictContrast = false`，即 W84 之前的行为，保留作回归锚点）：
+ * `colorArgb == 0` → 兜底色；显式色与页面底色对比 < [minRatio]（默认 3:1）→ 退回兜底色；否则原色。
+ *
+ * W84 起默认路径改为 `strictContrast = true`：不达标时先朝黑/白端点插值推到达标（ADJUSTED），
+ * 推不到才回兜底（FALLBACK）；4.5 新口径见 `InkChromeW84ReadableWireTest`。
  */
 class InkChromeReadableColorTest {
 
@@ -41,6 +45,7 @@ class InkChromeReadableColorTest {
             style = ChromeTextStyle(colorArgb = nearBg),
             backgroundArgb = pageBg,
             fallbackArgb = secondary,
+            strictContrast = false,
         )
         assertEquals(secondary, color)
     }
@@ -65,6 +70,7 @@ class InkChromeReadableColorTest {
             backgroundArgb = pageBg,
             fallbackArgb = secondary,
             minRatio = 6.0,
+            strictContrast = false,
         )
         assertEquals(secondary, strict)
         val loose = InkChromeStyles.readableColor(
@@ -72,6 +78,7 @@ class InkChromeReadableColorTest {
             backgroundArgb = pageBg,
             fallbackArgb = secondary,
             minRatio = 1.0,
+            strictContrast = false,
         )
         assertEquals(midGray, loose)
     }
@@ -82,6 +89,7 @@ class InkChromeReadableColorTest {
             style = ChromeTextStyle(colorArgb = pageBg),
             backgroundArgb = pageBg,
             fallbackArgb = pageBg,
+            strictContrast = false,
         )
         assertEquals(pageBg, color)
     }

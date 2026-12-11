@@ -297,37 +297,38 @@ class InkChromeFallbackDrillTest {
     }
 
     // ======================================================================
-    // D. 宽度表：不再有"传空 → 关掉预截断"的能力降级路径
-    //    Shell 侧一律 clampedSlotWidths 顶到 24dp 下限；空表 / NaN 表只剩纯函数层的防御语义。
+    // D. 宽度表传空：回落接线前旧路径（槽宽取值恒 null，预截断不触发）
     // ======================================================================
 
     @Test
-    fun `D1 合法六槽表 页眉左槽净宽 256dp`() {
+    fun `D1 退之前 合法六槽表裁决可用 页眉左槽净宽 256dp`() {
         val row = InkChromeLayout.rowSlotWidthsDp(800f, PAD_LR, PAD_LR)
         val table = row + row
         assertTrue(InkChromeLayout.widthTableUsable(table))
-        assertEquals(256f, InkChromeLayout.slotWidthDpAt(table, InkChromeLayout.ORDINAL_HEADER_LEFT), 1e-3f)
+        assertEquals(256f, requireNotNull(InkChromeLayout.slotWidthDpAt(table, InkChromeLayout.ORDINAL_HEADER_LEFT)), 1e-3f)
     }
 
     @Test
-    fun `D2 窄屏槽宽顶到下限后 截断照常发生 不出现空表旧路径`() {
-        val row = InkChromeLayout.rowSlotWidthsDp(96f, PAD_LR, PAD_LR)
-        val clamped = InkChromeLayout.clampedSlotWidths(row + row)
-        assertTrue(InkChromeLayout.widthTableUsable(clamped))
-        val width = InkChromeLayout.slotWidthDpAt(clamped, InkChromeLayout.ORDINAL_HEADER_LEFT)
-        assertEquals(InkChromeLayout.MIN_SLOT_WIDTH_DP, width ?: -1f, 0f)
-        val truncated = InkChromeLayout.preTruncatedText(
-            text = "一段较长的页眉文本",
-            slotWidthDp = width,
-            fontSizeSp = 12f,
-            overflowEllipsis = true,
-            fontScale = 1f,
+    fun `D2 退之后空表裁决不可用 槽宽取值 null 预截断返回 null 走旧路径`() {
+        assertFalse(InkChromeLayout.widthTableUsable(emptyList()))
+        assertEquals(
+            null,
+            InkChromeLayout.slotWidthDpAt(emptyList(), InkChromeLayout.ORDINAL_HEADER_LEFT),
         )
-        assertTrue(truncated != null && truncated.length < "一段较长的页眉文本".length)
+        assertEquals(
+            null,
+            InkChromeLayout.preTruncatedText(
+                text = "一段较长的页眉文本",
+                slotWidthDp = InkChromeLayout.slotWidthDpAt(emptyList(), InkChromeLayout.ORDINAL_HEADER_LEFT),
+                fontSizeSp = 12f,
+                overflowEllipsis = true,
+                fontScale = 1f,
+            ),
+        )
     }
 
     @Test
-    fun `D3 空表在纯函数层仍安全返回 null 但 Shell 侧不再产生空表`() {
+    fun `D3 退之后空表六槽序号逐槽取值 null 不越界 不崩`() {
         listOf(
             InkChromeLayout.ORDINAL_HEADER_LEFT,
             InkChromeLayout.ORDINAL_HEADER_MIDDLE,
@@ -338,22 +339,14 @@ class InkChromeFallbackDrillTest {
         ).forEach { ordinal ->
             assertEquals(null, InkChromeLayout.slotWidthDpAt(emptyList(), ordinal))
         }
-        // 顶下限后的表恒非空，槽宽恒可取值——降级分支在上游就被消灭
-        val widths = InkChromeLayout.clampedSlotWidths(InkChromeLayout.rowSlotWidthsDp(0f, PAD_LR, PAD_LR))
-        assertTrue(widths.isNotEmpty())
-        assertTrue(InkChromeLayout.slotWidthDpAt(widths, InkChromeLayout.ORDINAL_FOOTER_RIGHT) != null)
     }
 
     @Test
-    fun `D4 含 NaN 的表经顶下限归一 不产 NaN 槽宽且仍可截断`() {
+    fun `D4 含 NaN 的不可用表等价于回退空表 该槽取值 null 不产 NaN 槽宽`() {
         val table = listOf(256f, Float.NaN, 256f, 256f, 256f, 256f)
         assertFalse(InkChromeLayout.widthTableUsable(table))
-        val clamped = InkChromeLayout.clampedSlotWidths(table)
-        assertTrue(InkChromeLayout.widthTableUsable(clamped))
-        val middle = InkChromeLayout.slotWidthDpAt(clamped, InkChromeLayout.ORDINAL_HEADER_MIDDLE)
-        assertTrue(middle != null)
-        assertEquals(InkChromeLayout.MIN_SLOT_WIDTH_DP, middle ?: -1f, 0f)
-        assertFalse((middle ?: Float.NaN).isNaN())
+        assertEquals(null, InkChromeLayout.slotWidthDpAt(table, InkChromeLayout.ORDINAL_HEADER_MIDDLE))
+        table.forEach { w -> assertTrue(w.isNaN() || w >= 0f) }
     }
 
     // ======================================================================
@@ -361,12 +354,12 @@ class InkChromeFallbackDrillTest {
     // ======================================================================
 
     @Test
-    fun `E1 退之前 fontScale 1.3 40dp 槽宽 12sp 折算 2.5641em`() {
+    fun `E1 退之前 fontScale 1·3 40dp 槽宽 12sp 折算 2·5641em`() {
         assertEquals(2.5641f, InkChromeLayout.slotWidthEm(40f, 12f, 1.3f), 1e-3f)
     }
 
     @Test
-    fun `E2 退之后 fontScale 1f 同槽宽折算 3.3333em`() {
+    fun `E2 退之后 fontScale 1f 同槽宽折算 3·3333em`() {
         assertEquals(40f / 12f, InkChromeLayout.slotWidthEm(40f, 12f, 1f), 1e-3f)
     }
 

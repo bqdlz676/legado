@@ -21,7 +21,7 @@ import org.junit.Test
 class InkChromeExtremeFooterBandTest {
 
     private companion object {
-        const val CONFIGURED_BOTTOM = 6f
+        const val CONFIGURED_BOTTOM = 6
         const val SAFE_BOTTOM = 0f
         const val BAR_HEIGHT = 60f
         const val COLLAPSED_LINE = 4f
@@ -37,7 +37,7 @@ class InkChromeExtremeFooterBandTest {
             safeBottomDp = SAFE_BOTTOM,
             reserveDp = reserve,
         )
-        assertEquals(66f, margin, 1e-4f)
+        assertEquals(66, margin)
         assertTrue(margin >= BAR_HEIGHT)
         assertEquals(6f, margin - BAR_HEIGHT, 1e-4f)
     }
@@ -55,12 +55,12 @@ class InkChromeExtremeFooterBandTest {
             safeBottomDp = SAFE_BOTTOM,
             reserveDp = reserve,
         )
-        assertEquals(10f, margin, 1e-4f)
-        assertNotEquals(66f, margin, 1e-4f)
+        assertEquals(10, margin)
+        assertNotEquals(66, margin)
     }
 
     @Test
-    fun `展开态 12sp 可见带区间 66 到 95.4dp 上界带 delta 钉住`() {
+    fun `展开态 12sp 可见带区间 66 到 95·4dp 上界带 delta 钉住`() {
         val bottomDp = 66f
         val textHeight = BODY_FONT_SP * InkChromeMetrics.LINE_HEIGHT_FACTOR
         val bandHeight = 6f + textHeight + 6f
@@ -72,7 +72,7 @@ class InkChromeExtremeFooterBandTest {
     }
 
     @Test
-    fun `收起态 12sp 可见带区间 10 到 39.4dp`() {
+    fun `收起态 12sp 可见带区间 10 到 39·4dp`() {
         val bottomDp = 10f
         val bandHeight = 6f + BODY_FONT_SP * InkChromeMetrics.LINE_HEIGHT_FACTOR + 6f
         val upperDp = bottomDp + bandHeight
@@ -81,8 +81,8 @@ class InkChromeExtremeFooterBandTest {
     }
 
     @Test
-    fun `展开态页脚装饰线距底 89.4dp 落在文字带内 不为零不为负`() {
-        val lineY = InkChromeMetrics.footerLineYDp(fontSizeSp = BODY_FONT_SP, bottomDp = 66f)
+    fun `展开态页脚装饰线距底 89·4dp 落在文字带内 不为零不为负`() {
+        val lineY = InkChromeMetrics.footerLineYDp(fontSizeSp = BODY_FONT_SP, bottomDp = 66)
         assertEquals(89.4f, lineY, 1e-3f)
         assertTrue(lineY >= 1f)
     }

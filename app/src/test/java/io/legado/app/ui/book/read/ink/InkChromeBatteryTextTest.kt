@@ -27,7 +27,7 @@ class InkChromeBatteryTextTest {
     fun `标记二槽解析为内嵌数值规格 showText 为 true`() {
         val spec = batteryIconTextSpecOf("${BATTERY_NUMBER_MARKER}72")
         assertEquals(72, spec?.percent)
-        assertEquals(0.72f, spec?.fillRatio, 1e-6f)
+        assertEquals(0.72f, requireNotNull(spec).fillRatio, 1e-6f)
         assertTrue(spec?.showText == true)
     }
 
@@ -91,7 +91,7 @@ class InkChromeBatteryTextTest {
     fun `101 越界夹取到 100 满格`() {
         val spec = batteryIconTextSpecOf("${BATTERY_NUMBER_MARKER}101")
         assertEquals(100, spec?.percent)
-        assertEquals(1f, spec?.fillRatio, 0f)
+        assertEquals(1f, requireNotNull(spec).fillRatio, 0f)
     }
 
     // ---- 不可解析 / 普通文本 ----
@@ -116,7 +116,7 @@ class InkChromeBatteryTextTest {
         val spec = batteryIconSpec(72)
         assertEquals(false, spec?.showText)
         assertEquals(72, spec?.percent)
-        assertEquals(0.72f, spec?.fillRatio, 1e-6f)
+        assertEquals(0.72f, requireNotNull(spec).fillRatio, 1e-6f)
         assertEquals(4, spec?.level)
     }
 
