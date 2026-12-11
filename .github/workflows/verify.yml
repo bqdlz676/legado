@@ -361,6 +361,7 @@ jobs:
             /core/**
             /modules/book/**
             /modules/rhino/**
+            /modules/web/**
             /screenshot/**
             /app/src/main/assets/person*.txt
             /app/src/main/assets/place_entity.txt
