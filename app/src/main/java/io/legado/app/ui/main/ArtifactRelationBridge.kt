@@ -1,6 +1,6 @@
 package io.legado.app.ui.main
 
-import io.legado.app.help.artifact.ArtifactRegistry
+import io.legado.app.help.artifact.registry.ArtifactRegistry
 import io.legado.app.help.artifact.ArtifactRelationEntry
 import io.legado.app.help.artifact.ArtifactRelationInference
 import io.legado.app.help.artifact.ArtifactRelationResult
