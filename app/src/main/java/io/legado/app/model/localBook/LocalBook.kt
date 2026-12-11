@@ -179,8 +179,10 @@ object LocalBook {
                 MobiFile.getChapterList(book)
             }
 
+            // 本地 TXT：引擎分章为主路径，引擎不可用由桥接件回落老正则 `TextFile` 分章；
+            // 路线与差异归因见 `EngineChapterBridge.ChapterSplitReport`（trace 落 AppLog）。
             else -> {
-                TextFile.getChapterList(book)
+                EngineChapterBridge.split(book) { TextFile.getChapterList(book) }.first
             }
         }
         if (chapters.isEmpty()) {
