@@ -23,7 +23,8 @@ import io.legado.app.ui.book.read.vertical.VerticalTokens
  * - 前置条件不满足 / 引擎分层掉线 / 版面校验不过，一律回 [Outcome.Unavailable] 并带回
  *   用户可读提示；由控制器回退既有渲染路径。本件不直接碰 View、不向外抛异常炸阅读页。
  *
- * 〔不在本件做〕HTML 富文本、图文绕排、脚注落版、核心引擎多页翻页对接（见回执「未接通项」）。
+ * 〔不在本件做〕HTML 富文本、图文绕排、脚注落版（见回执「未接通项」）。
+ * X16：core 版面计划产出的全部页均适配成支线页序列，prev/next 走支线自有页序，不再借旧引擎分页。
  *
  * 〔方向口径〕竖排列自右向左：列 0 在最右，列号递增向左；列内字自上而下。
  * 横排为默认主路径，竖排只是可选支线；支线掉线安全回退，不留只能点开却不出竖排的空开关。
@@ -127,18 +128,33 @@ object VerticalRenderBranch {
     }
 
     /**
-     * 把 core 竖排版面计划首页适配为既有竖排 View 消费的 [VerticalPage]。
+     * 把 core 竖排版面计划全部页适配为既有竖排 View 消费的 [VerticalPage] 序列（X16）。
      *
      * 口径：core 竖排取向里一列即一条 `PlacedLine`；列 0 在最右，列号自右向左递增。
      * 列厚 = 1 em；列距 = 字号 × [VerticalTokens.COLUMN_GAP_RATIO]；列内字自上而下，
-     * 字 y = 列顶 + 行号 × 字身。多页翻页对接未接通（见回执），首版只适配首页。
+     * 字 y = 列顶 + 行号 × 字身。页序即 core 落版页序，支线 prev/next 在该序列内走，
+     * 不再回查旧 app 引擎分页与字位表。
      *
      * @param plan core 合成版面计划。
      * @param widthPx 版心宽 px。
-     * @param heightPx 版心高 px（预留：多页对接后按页取高）。
+     * @param heightPx 版心高 px（预留：逐页取高）。
      * @param body 原文，用于进度归一与覆盖复核。
      * @param fontSizePx 正文字号 px。
-     * @param pageIndex 待适配页序号（默认首页）。
+     */
+    fun toVerticalPages(
+        plan: RenderPlan,
+        widthPx: Int,
+        heightPx: Int,
+        body: String,
+        fontSizePx: Float,
+    ): List<VerticalPage> = plan.pages.mapIndexed { index, _ ->
+        adaptPage(plan, widthPx, heightPx, body, fontSizePx, index)
+    }
+
+    /**
+     * 把 core 竖排版面计划指定页适配为既有竖排 View 消费的 [VerticalPage]。
+     *
+     * @param pageIndex 待适配页序号（默认首页）；越界回落到首版。
      */
     fun toVerticalPage(
         plan: RenderPlan,
@@ -147,6 +163,16 @@ object VerticalRenderBranch {
         body: String,
         fontSizePx: Float,
         pageIndex: Int = 0,
+    ): VerticalPage = adaptPage(plan, widthPx, heightPx, body, fontSizePx, pageIndex)
+
+    /** 单页适配：几何口径同 [toVerticalPage]；抽私供整页序列与单页两条路径复用。 */
+    private fun adaptPage(
+        plan: RenderPlan,
+        widthPx: Int,
+        heightPx: Int,
+        body: String,
+        fontSizePx: Float,
+        pageIndex: Int,
     ): VerticalPage {
         val page = plan.pages.getOrNull(pageIndex) ?: plan.pages.first()
         val em = fontSizePx.coerceAtLeast(1f)

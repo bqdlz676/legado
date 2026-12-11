@@ -30,7 +30,6 @@ import io.legado.app.ui.book.read.vertical.VerticalLayoutEngine
 import io.legado.app.ui.book.read.vertical.VerticalLayoutEngineFactory
 import io.legado.app.ui.book.read.vertical.VerticalPage
 import io.legado.app.ui.book.read.vertical.VerticalPxResolver
-import io.legado.app.ui.book.read.vertical.VerticalTokens
 import io.legado.app.ui.book.read.vertical.verticalBodyText
 import io.legado.app.ui.book.read.vertical.verticalTitle
 import io.legado.app.utils.dpToPx
@@ -58,13 +57,13 @@ import kotlin.math.roundToInt
  *
  * 闭环链路：
  *  1. [syncChapterFromReadBook]：从 [ReadBook] 取当前书 / 章锚定时空总线，清气泡热缓存后重排。
- *  2. [probeChar]：触摸点先走 [VerticalLayoutEngine.hitTest]，字命中优先于边缘翻页；
- *     命中后按字位回填气泡锚点矩形。
+ *  2. [probeChar]：支线开启时触摸点先走支线会话 [VerticalBranchSession.hitTest]，字命中优先于
+ *     边缘翻页，气泡锚点矩形取支线页真实字位；支线关闭 / 掉线回退后才走 [VerticalLayoutEngine.hitTest]。
  *  3. [requestBubble]：把命中段的 (paragraphText, pos) 喂给 [BubbleResolver.resolve]，
  *     锚点传共享总线 [ContextAnchor]；Resolver 内部 Missing 兜底，壳侧不空气泡。
- *  4. [turnPage]：掀角动画期间屏蔽新翻页；页内翻页走 [ReadBook.moveToNextPage] /
- *     [ReadBook.moveToPrevPage]，章边界续接 [ReadBook.moveToNextChapter] /
- *     [ReadBook.moveToPrevChapter]，状态由 [ReadBook] 回调回灌后再本地幂等同步。
+ *  4. [turnPage]：掀角动画期间屏蔽新翻页；支线章内翻页走支线自有页序列，支线首 / 末页边界续接
+ *     [ReadBook.moveToNextChapter] / [ReadBook.moveToPrevChapter]；支线关闭时页内翻页走
+ *     [ReadBook.moveToNextPage] / [ReadBook.moveToPrevPage]，章边界落空再续接翻章通道。
  *  5. [switchCandidate]：候选循环切换，按候选裸查询词走 [BubbleResolver.queryToken] 重解析回填。
  *
  * 不变式（归位口径，B4-05 / B4-06）：
@@ -99,6 +98,12 @@ class InkReadController(
     val pageView: VerticalPageView = VerticalPageView(context)
 
     private var engine: VerticalLayoutEngine? = null
+
+    /**
+     * 竖排支线会话（X16）：持有支线自有页序列、当前页序号与命中索引；支线关闭 / 掉线回退时为 null。
+     * 章内 prev/next 与逐字命中优先走本会话，不再借旧引擎分页与字位表。
+     */
+    private var branchSession: VerticalBranchSession? = null
 
     /** 当前引擎构造时所用样式配置的指纹；与 [currentStyleKey] 不一致即废弃旧引擎重建。 */
     private var engineStyleKey: Long? = null
@@ -172,6 +177,11 @@ class InkReadController(
             prefsContext.putPrefBoolean(D20PrefKeys.MODERN_HORIZONTAL_ENABLED, enabled)
         },
     )
+
+    /**
+     * 支线开关当前值（阅读设置面板装配读取；真值归 [ReadBookConfig.verticalEnabled]，默认 false）。
+     */
+    val verticalEnabled: Boolean get() = ReadBookConfig.verticalEnabled
 
     /**
      * X6 竖排支线回退提示：非空表示竖排支线本次未能出竖排、已回退既有渲染路径；
@@ -344,11 +354,12 @@ class InkReadController(
     }
 
     /**
-     * 竖排支线分派（X6 接线）。
+     * 竖排支线分派（X6 接线；X16 补全多页序列 / 字位命中 / 字号回注）。
      *
-     * - 开关关闭：走既有渲染路径，行为与接线前 0 变化；清旧回退提示。
-     * - 开关打开：交旁路件 [VerticalRenderBranch] 走 core 引擎竖排取向分支；
-     *   出竖排则适配上屏，掉线 / 校验不过则回退既有路径并把可读提示写进 [verticalFallbackHint]。
+     * - 开关关闭：走既有渲染路径，行为与接线前 0 变化；清旧回退提示与支线会话。
+     * - 开关打开：交旁路件 [VerticalRenderBranch] 走 core 引擎竖排取向分支；版面计划全部页
+     *   适配成支线页序列进 [VerticalBranchSession] 上屏；掉线 / 校验不过 / 适配异常则回退
+     *   既有路径并把可读提示写进 [verticalFallbackHint]（文案沿用既有回退文案）。
      * 本方法不抛异常：任一路径异常都由 runCatching 兜住，空页交既有空态兜底。
      */
     private fun renderBranchPage(
@@ -359,6 +370,7 @@ class InkReadController(
         heightPx: Int,
     ): VerticalPage? {
         if (!ReadBookConfig.verticalEnabled) {
+            branchSession = null
             verticalFallbackHint = null
             return runCatching { engine.layout(body, widthPx, heightPx, title) }.getOrNull()
         }
@@ -374,30 +386,45 @@ class InkReadController(
             )
         ) {
             is VerticalRenderBranch.Outcome.Ready -> {
-                verticalFallbackHint = null
-                runCatching {
-                    VerticalRenderBranch.toVerticalPage(
+                val session = runCatching {
+                    VerticalBranchSession.create(
                         plan = outcome.plan,
-                        widthPx = widthPx,
-                        heightPx = heightPx,
                         body = body,
                         fontSizePx = bodySizePx,
+                        widthPx = widthPx,
+                        heightPx = heightPx,
+                        previous = branchSession,
                     )
-                }.getOrNull() ?: runCatching { engine.layout(body, widthPx, heightPx, title) }.getOrNull()
+                }.getOrNull()
+                if (session == null) {
+                    // 适配层异常 / 空页序列：回退既有引擎路径，提示沿用既有回退文案。
+                    branchSession = null
+                    verticalFallbackHint = VerticalRenderBranch.HINT_FALLBACK
+                    runCatching { engine.layout(body, widthPx, heightPx, title) }.getOrNull()
+                } else {
+                    branchSession = session
+                    verticalFallbackHint = null
+                    session.current
+                }
             }
 
             is VerticalRenderBranch.Outcome.Unavailable -> {
+                branchSession = null
                 verticalFallbackHint = outcome.hint
                 runCatching { engine.layout(body, widthPx, heightPx, title) }.getOrNull()
             }
         }
     }
 
-    /** 正文竖排字号 px：选号口径与既有工厂 [VerticalLayoutEngineFactory] 一致（规格字号 × 字号缩放）。 */
+    /**
+     * 正文竖排字号 px（X16 回注）：取阅读配置自定义字号 [ReadBookConfig.textSize]（sp），
+     * 换算口径与既有工厂 [VerticalLayoutEngineFactory] 一致（sp × 字号缩放）；配置 ≤ 0 兜底 1sp。
+     */
     private fun resolveBodySizePx(): Float {
         val metrics = Resources.getSystem().displayMetrics
+        val bodySp = ReadBookConfig.textSize.coerceAtLeast(1).toFloat()
         return VerticalPxResolver.resolve(
-            bodySp = VerticalTokens.BODY_SP,
+            bodySp = bodySp,
             density = metrics.density,
             fontScale = metrics.scaledDensity,
         ).bodySizePx
@@ -666,6 +693,11 @@ class InkReadController(
     // ---------- ReaderShellHost ----------
 
     override fun probeChar(x: Float, y: Float): CharHit? {
+        // 支线开启：命中与气泡锚点矩形全部来自支线页真实列几何，不查旧引擎字位表。
+        branchSession?.let { session ->
+            val hit = runCatching { session.hitTest(x, y) }.getOrNull() ?: return null
+            return CharHit(anchor = hit.anchor, engineHit = hit.hit)
+        }
         val e = engine ?: return null
         val hit = runCatching { e.hitTest(x, y) }.getOrNull() ?: return null
         // 引擎命中只给流内偏移；气泡锚点矩形从当前页字位表按偏移找回。
@@ -687,6 +719,30 @@ class InkReadController(
         if (pageView.isTurnAnimating()) return
         // 掀角动画自右下掀起；动画期间由 isPageAnimating 屏蔽新的翻页与气泡。
         pageView.startPageTurn(direction)
+
+        // 支线页序：章内翻页先走支线自有序列（不借 ReadBook 旧分页）；到支线首 / 末页边界再续接翻章通道。
+        branchSession?.let { session ->
+            val advanced = runCatching { session.advance(direction) }.getOrNull()
+            if (advanced != null) {
+                publishPage(advanced)
+                SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_PAGE_TURN)
+                bubbleContent = null
+                pageTick++
+                return
+            }
+            // 已到支线边界：按方向续接既有翻章通道（支线覆盖全章，边界即章边界）。
+            when (direction) {
+                EdgeDirection.Next -> ReadBook.moveToNextChapter(upContent = true)
+                EdgeDirection.Prev -> ReadBook.moveToPrevChapter(upContent = true, toLast = false)
+            }
+            SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_PAGE_TURN)
+            bubbleContent = null
+            pageTick++
+            syncChapterFromReadBook()
+            return
+        }
+
+        // 既有通道：支线关闭 / 掉线回退后的横排路径，口径与接线前一致。
         // 页内翻页先走 ReadBook 页通道；章边界页通道落空后续接翻章通道。翻页状态真值在 ReadBook。
         when (direction) {
             EdgeDirection.Next -> {
@@ -719,7 +775,8 @@ class InkReadController(
         SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_BUBBLE_INK)
 
         val chapterUrl = ReadBook.curTextChapter?.chapter?.url.orEmpty()
-        val cacheKey = "$chapterUrl:${engine?.currentPage?.pageIndex ?: 0}:${hit.paragraphText}:${hit.pos}"
+        val branchPageIndex = branchSession?.current?.pageIndex ?: engine?.currentPage?.pageIndex ?: 0
+        val cacheKey = "$chapterUrl:$branchPageIndex:${hit.paragraphText}:${hit.pos}"
         val cached = bubbleCache[cacheKey]
         val content = cached ?: runCatching {
             BubbleResolver.resolve(hit.paragraphText, hit.pos, ContextAnchor)
@@ -863,10 +920,22 @@ class InkReadController(
     }
 
     /**
-     * 底栏进度跳转：按 0f..1f 比例收敛到当前章最近一页，页码经 [ReadBook.setPageIndex]
-     * 写回状态源；越界由 ReadBook / 章节夹取兜底。章边界之外的整章跳转归目录 / 翻章通道。
+     * 底栏进度跳转：按 0f..1f 比例收敛到当前章最近一页。支线开启时落点支线自有页序列，
+     * 不写 ReadBook 旧页序号；支线关闭时页码经 [ReadBook.setPageIndex] 写回状态源，
+     * 越界由 ReadBook / 章节夹取兜底。章边界之外的整章跳转归目录 / 翻章通道。
      */
     fun seekTo(fraction: Float) {
+        // 支线开启：进度按支线自有页序列落点，不写 ReadBook 旧页序号。
+        branchSession?.let { session ->
+            val count = session.pageCount.coerceAtLeast(1)
+            val pageIndex = (fraction.coerceIn(0f, 1f) * (count - 1))
+                .roundToInt()
+                .coerceIn(0, count - 1)
+            session.goTo(pageIndex)?.let { publishPage(it) }
+            bubbleContent = null
+            pageTick++
+            return
+        }
         val chapter = ReadBook.curTextChapter ?: return
         val count = chapter.pageSize.coerceAtLeast(1)
         val pageIndex = (fraction.coerceIn(0f, 1f) * (count - 1))
@@ -880,11 +949,11 @@ class InkReadController(
 
     // ---------- 外部翻页通道：硬件键 / 媒体键（交接清单 #11 遗留） ----------
 
-    /** 引擎是否可上翻（首页为 false）；引擎尚未排版时不可翻，交空页兜底。 */
-    fun canPrev(): Boolean = engine?.canPrev == true
+    /** 是否可上翻：支线会话首页为 false；否则归既有引擎裁决。引擎未排版时不可翻，交空页兜底。 */
+    fun canPrev(): Boolean = branchSession?.canPrev ?: (engine?.canPrev == true)
 
-    /** 引擎是否可下翻（末页为 false）；引擎尚未排版时不可翻，交空页兜底。 */
-    fun canNext(): Boolean = engine?.canNext == true
+    /** 是否可下翻：支线会话末页为 false；否则归既有引擎裁决。引擎未排版时不可翻，交空页兜底。 */
+    fun canNext(): Boolean = branchSession?.canNext ?: (engine?.canNext == true)
 
     /**
      * 硬件键翻页通道（宿主 Activity.onKeyDown 接入）。
@@ -962,6 +1031,7 @@ class InkReadController(
         engine?.invalidateCache()
         engine = null
         engineStyleKey = null
+        branchSession = null
         pageView.onSizeChanged = null
         pageView.onTurnAnimEnd = null
     }
