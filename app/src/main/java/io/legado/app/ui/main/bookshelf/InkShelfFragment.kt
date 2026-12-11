@@ -79,6 +79,9 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
     /** X59 军图聚合半屏挂接位：开合状态由 Fragment 持有，条目跳转在聚合件内直拉既有 Activity。 */
     private var galleryVisible by mutableStateOf(false)
 
+    /** X69 分组管理半屏挂接位：开合状态由 Fragment 持有；分组 CRUD / 移书入组在半屏件内直拉既有 DAO。 */
+    private var groupManageVisible by mutableStateOf(false)
+
     /**
      * 书架态三真源（U4）：读取阶段 / 有无书 / 有无网。三者任一变化都走
      * [ShelfStateDeriver] 重算同一份 [state]，宿内不再散写 `state = ShelfState.X`。
@@ -125,6 +128,8 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
                 onOpenStats = { startActivity<ReadStatsActivity>() },
                 // X59：军图聚合半屏（舆图 / 战役 / 星象 / 纪年中枢）；条目跳转归聚合件内直拉。
                 onOpenGallery = { galleryVisible = true },
+                // X69：分组管理半屏；回调只翻开合槽位，分组读写归半屏件既有 DAO 链。
+                onOpenGroups = { groupManageVisible = true },
                 networkAvailable = networkAvailable,
                 onOpenBook = ::openBook,
                 onImport = ::openImport,
@@ -172,6 +177,12 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
             WarGallerySheet(
                 visible = galleryVisible,
                 onDismiss = { galleryVisible = false },
+            )
+
+            // X69 分组管理半屏：分组新增 / 改名 / 排序 / 删除 / 移书入组；数据走既有 bookGroupDao / bookDao。
+            BookGroupManageSheet(
+                visible = groupManageVisible,
+                onDismiss = { groupManageVisible = false },
             )
         }
     }

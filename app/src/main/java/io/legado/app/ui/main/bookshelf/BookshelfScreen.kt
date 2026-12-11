@@ -254,6 +254,8 @@ fun BookshelfScreen(
     onOpenStats: () -> Unit = {},
     // 军图聚合半屏入口：页眉图标拉起舆图 / 战役 / 星象 / 纪年中枢；纯跳转回调，屏内不碰各页数据。
     onOpenGallery: () -> Unit = {},
+    // X69 分组管理半屏入口：页眉「组」glyph 拉起分组 CRUD / 移书面板；纯跳转回调，屏内不碰分组数据。
+    onOpenGroups: () -> Unit = {},
     // U4 网络真源：由宿主观察者下发（断 / 恢复即时生效）。空架在断网时走 Offline 变体文案，
     // 但状态仍报 EMPTY（见 ShelfStateDeriver 优先级），本参数只影响空态卡用哪个变体与文案。
     networkAvailable: Boolean = true,
@@ -473,6 +475,7 @@ fun BookshelfScreen(
                 onCompare = onOpenCompare,
                 onShareCard = onOpenShareCard,
                 onOpenGallery = onOpenGallery,
+                onOpenGroups = onOpenGroups,
                 onLongPressMenu = { longPressBook = it },
                 onSearch = {
                     // D27 长按放大镜出现：极轻玻璃嗡鸣；浮层收起为无声项，不挂关闭音。
@@ -587,6 +590,7 @@ private fun ShelfGrid(
     onCompare: (ShelfBookUi) -> Unit,
     onShareCard: (ShelfBookUi) -> Unit,
     onOpenGallery: () -> Unit = {},
+    onOpenGroups: () -> Unit = {},
     onLongPressMenu: (ShelfBookUi) -> Unit,
     onSearch: () -> Unit,
     modifier: Modifier = Modifier,
@@ -615,6 +619,7 @@ private fun ShelfGrid(
                 onToggleParallax = onToggleParallax,
                 onOpenStats = onOpenStats,
                 onOpenGallery = onOpenGallery,
+                onOpenGroups = onOpenGroups,
                 modifier = Modifier.padding(bottom = 4.dp),
             )
         }
@@ -689,6 +694,7 @@ private fun ShelfHeader(
     onToggleParallax: () -> Unit,
     onOpenStats: () -> Unit,
     onOpenGallery: () -> Unit,
+    onOpenGroups: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -742,6 +748,8 @@ private fun ShelfHeader(
             StatsGlyphButton(onOpenStats)
             // 军图聚合：舆图 / 战役 / 星象 / 纪年中枢半屏入口。
             GalleryGlyphButton(onOpenGallery)
+            // X69：书架分组管理半屏入口（新增 / 改名 / 排序 / 删除 / 移书入组）。
+            GroupManageGlyphButton(onOpenGroups)
             // Y-04 复习微标：开关关闭时组件自隐；无记录显示待复习 0，不崩。
             ReviewBadge()
             BasicText(
@@ -872,6 +880,44 @@ private fun GalleryGlyphButton(onOpenGallery: () -> Unit, modifier: Modifier = M
         ) {
             BasicText(
                 text = "图",
+                style = TextStyle(
+                    fontFamily = ShelfTokens.serifTitle,
+                    fontSize = 12.sp,
+                    color = ShelfTokens.brandGold,
+                ),
+            )
+        }
+    }
+}
+
+/** X69 分组管理入口按钮：页眉 20dp 圆角「组」印，与搜索 / 统计 / 军图同槽位同触控热区。 */
+@Composable
+private fun GroupManageGlyphButton(onOpenGroups: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .size(48.dp)
+            .pointerInput(Unit) {
+                detectTapGestures(onTap = { onOpenGroups() })
+            }
+            .semantics {
+                contentDescription = "书架分组管理"
+                role = Role.Button
+                onClick(label = "打开分组管理") {
+                    onOpenGroups()
+                    true
+                }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(20.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .background(ShelfTokens.bgSurface),
+            contentAlignment = Alignment.Center,
+        ) {
+            BasicText(
+                text = "组",
                 style = TextStyle(
                     fontFamily = ShelfTokens.serifTitle,
                     fontSize = 12.sp,
