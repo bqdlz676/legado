@@ -43,9 +43,9 @@ import io.legado.app.ui.components.ToolRow
 /**
  * 落文 · 发现分类分页（Compose 自绘壳）。
  *
- * 对应旧 `ExploreShowActivity` + `ExploreShowAdapter`：分类横排 chips + 书卷条目列表；
+ * 承接发现分类分页宿主：分类横排 chips + 书卷条目列表；
  * 下拉加载更多、上滑回翻上一页、空态 / 错误态 / 分页页码、条目点击进详情。
- * 旧 RecyclerView / Adapter / XML 布局保留在仓内，本屏只承担渲染与手势编排。
+ * 本屏只承担渲染与手势编排，旧 RecyclerView 适配器已随 Compose 壳拆除。
  *
  * 兜底：无书且非加载中 → 空态引导文案，不允许空白崩屏；缩略图暂走素绢占位块
  * （第三方图片库接线留待后续图层，与详情封面同一口径）。

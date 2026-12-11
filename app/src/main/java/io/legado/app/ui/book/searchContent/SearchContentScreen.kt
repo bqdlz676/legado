@@ -48,7 +48,7 @@ import io.legado.app.ui.components.ToolGlyphButton
 /**
  * 落文 · 书内全文搜索（Compose 自绘壳）。
  *
- * 对应旧 `SearchContentActivity` + `SearchContentAdapter`：搜索框 + 范围 / 替换 / 正则开关 +
+ * 承接书内全文搜索宿主：搜索框 + 范围 / 替换 / 正则开关 +
  * 命中清单 + 计数栏 + 顶 / 底快速滚动 + 停止任务浮钮。条目点击回传阅读页；空结果 / 锚点
  * 不可用走提示行，不允许空白崩屏。
  */

@@ -25,11 +25,10 @@ import kotlinx.coroutines.launch
  * 发现列表（落文 Compose 壳宿主）。
  *
  * 分类分页 / 上下翻页 / 书架与阅读记录标识 / 批量加入书架 / 页码跳选的业务行为原样保留，
- * 数据流仍走 [ExploreShowViewModel]；旧 RecyclerView + [ExploreShowAdapter] + XML 布局
- * 保留在仓内不删，画面层由 [ExploreShowScreen] 自绘。类名与 Manifest 入口保持不变。
+ * 数据流仍走 [ExploreShowViewModel]；画面层由 [ExploreShowScreen] 自绘，旧 RecyclerView
+ * 适配器已随 Compose 壳拆除。类名与 Manifest 入口保持不变。
  */
-class ExploreShowActivity : VMBaseActivity<ViewBinding, ExploreShowViewModel>(),
-    ExploreShowAdapter.CallBack {
+class ExploreShowActivity : VMBaseActivity<ViewBinding, ExploreShowViewModel>() {
 
     override val viewModel by viewModels<ExploreShowViewModel>()
 
@@ -322,20 +321,20 @@ class ExploreShowActivity : VMBaseActivity<ViewBinding, ExploreShowViewModel>(),
         scrollListTo(index, offset)
     }
 
-    override fun isInBookshelf(book: SearchBook): Boolean {
+    fun isInBookshelf(book: SearchBook): Boolean {
         return viewModel.isInBookShelf(book)
     }
 
-    override fun hasReadRecord(book: SearchBook): Boolean {
+    fun hasReadRecord(book: SearchBook): Boolean {
         return viewModel.hasReadRecord(book)
     }
 
-    /** 测试钩子：阅读记录圆点可见性，等价旧 Adapter `!isInBookshelf && hasReadRecord` 派生。 */
+    /** 测试钩子：阅读记录圆点可见性，由「不在书架 && 有阅读记录」派生。 */
     fun readRecordIndicatorVisible(book: SearchBook): Boolean {
         return !isInBookshelf(book) && hasReadRecord(book)
     }
 
-    override fun showBookInfo(book: SearchBook) {
+    fun showBookInfo(book: SearchBook) {
         startActivity<BookInfoActivity> {
             putExtra("name", book.name)
             putExtra("author", book.author)

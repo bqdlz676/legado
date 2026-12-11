@@ -36,12 +36,11 @@ import kotlinx.coroutines.withContext
  * 书内全文搜索（落文 Compose 壳宿主）。
  *
  * 章节遍历 / 上下 / 全局范围 / 替换净化 / 正则 / 锚点回退 / 结果回传 / 停止任务的业务行为
- * 原样保留，数据流仍走 [SearchContentViewModel]；旧 RecyclerView + [SearchContentAdapter]
- * + XML 布局保留在仓内不删，画面层由 [SearchContentScreen] 自绘。类名与 Manifest 入口不变。
+ * 原样保留，数据流仍走 [SearchContentViewModel]；画面层由 [SearchContentScreen] 自绘，
+ * 旧 RecyclerView 适配器已随 Compose 壳拆除。类名与 Manifest 入口不变。
  */
 class SearchContentActivity :
-    VMBaseActivity<ViewBinding, SearchContentViewModel>(),
-    SearchContentAdapter.Callback {
+    VMBaseActivity<ViewBinding, SearchContentViewModel>() {
 
     override val viewModel by viewModels<SearchContentViewModel>()
 
@@ -295,7 +294,7 @@ class SearchContentActivity :
     private val isLocalBook: Boolean
         get() = viewModel.book?.isLocal == true
 
-    override fun openSearchResult(searchResult: SearchResult, index: Int) {
+    fun openSearchResult(searchResult: SearchResult, index: Int) {
         searchJob?.cancel()
         val results = viewModel.searchResultList.toList()
         postEvent(EventBus.SEARCH_RESULT, results)
@@ -309,7 +308,7 @@ class SearchContentActivity :
         finish()
     }
 
-    override fun durChapterIndex(): Int {
+    fun durChapterIndex(): Int {
         return durChapterIndex
     }
 

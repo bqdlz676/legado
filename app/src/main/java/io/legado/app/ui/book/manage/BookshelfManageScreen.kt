@@ -63,10 +63,10 @@ import kotlinx.coroutines.delay
 /**
  * 落文 · 书架批量管理（Compose 自绘壳）。
  *
- * 对应旧 `BookshelfManageActivity` + `BookAdapter`：书卷多选清单 + 批量动作条；
+ * 承接书架批量管理宿主：书卷多选清单 + 批量动作条；
  * 批量换源 / 分组 / 删除 / 启停更新 / 清缓存 / 封面持久化与恢复 / 区间全选 / 目录更新 /
  * 更新任务创建的业务行为原样保留，数据流仍走 [BookshelfManageViewModel]。
- * 旧 RecyclerView / Adapter / XML 布局保留在仓内作 legacy 壳，画面层由本屏自绘。
+ * 画面层由本屏自绘，旧 RecyclerView 适配器已随 Compose 壳拆除。
  *
  * 本屏补回两件在 RecyclerView 迁移中丢掉的手势：
  * - 手动排序模式（`sort=3`）下长按拖拽调整顺序，松手经宿主落库（既有 `updateBookOrder` /

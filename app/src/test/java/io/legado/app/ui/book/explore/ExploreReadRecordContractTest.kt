@@ -21,16 +21,12 @@ class ExploreReadRecordContractTest {
 
     @Test
     fun `discover rows show the orange dot only for books off the shelf`() {
-        val adapter = projectFile(
-            "src/main/java/io/legado/app/ui/book/explore/ExploreShowAdapter.kt"
+        val screen = projectFile(
+            "src/main/java/io/legado/app/ui/book/explore/ExploreShowScreen.kt"
         ).normalized()
 
-        assertTrue(adapter.contains(""""isInBookshelf", "hasReadRecord" -> upIndicator(binding, item)"""))
-        assertTrue(
-            adapter.contains(
-                "binding.ivReadRecord.isVisible = !isInBookshelf && callBack.hasReadRecord(item)"
-            )
-        )
+        assertTrue(screen.contains("inShelf = inBookshelf(book)"))
+        assertTrue(screen.contains("recordDot = !inBookshelf(book) && hasReadRecord(book)"))
     }
 
     @Test

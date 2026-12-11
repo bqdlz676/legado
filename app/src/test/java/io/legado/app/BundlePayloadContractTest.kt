@@ -86,7 +86,6 @@ class BundlePayloadContractTest {
         val payloadSources = listOf(
             "io/legado/app/ui/book/changesource/ChangeBookSourceDialog.kt",
             "io/legado/app/ui/book/changesource/ChangeChapterSourceDialog.kt",
-            "io/legado/app/ui/book/manage/BookAdapter.kt",
             "io/legado/app/ui/book/toc/rule/TxtTocRuleAdapter.kt",
             "io/legado/app/ui/book/toc/rule/TxtTocRuleDialog.kt",
             "io/legado/app/ui/rss/source/manage/RssSourceAdapter.kt",
@@ -103,6 +102,7 @@ class BundlePayloadContractTest {
             "io/legado/app/ui/dict/rule/DictRuleScreen.kt",
             "io/legado/app/ui/replace/ReplaceRuleScreen.kt",
             "io/legado/app/ui/book/explore/ExploreShowActivity.kt",
+            "io/legado/app/ui/book/manage/BookshelfManageActivity.kt",
         )
 
         /**

@@ -233,7 +233,6 @@ class DesignTokenGuardTest {
             "io/legado/app/ui/map/replay/ClashEffect.kt",
             "io/legado/app/ui/map/replay/PieceVisual.kt",
             "io/legado/app/ui/map/sandbox/CityNode.kt",
-            "io/legado/app/ui/welcome/LuowenSplashTokens.kt",
             "io/legado/app/ui/widget/InkDustView.kt",
             "io/legado/app/ui/widget/InkPaperDrawable.kt",
             "io/legado/app/ui/widget/InkPress.kt",

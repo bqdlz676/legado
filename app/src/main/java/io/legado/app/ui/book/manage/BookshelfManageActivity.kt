@@ -59,9 +59,8 @@ import kotlin.math.max
  * 书架批量管理（落文 Compose 壳宿主）。
  *
  * 多选 / 批量换源 / 批量分组 / 批量删除 / 启停更新 / 清缓存 / 封面持久化与恢复 /
- * 区间全选 / 目录更新 / 更新任务创建的业务行为原样保留；数据流仍走 [BookshelfManageViewModel]。
- * 旧 RecyclerView + [BookAdapter] + XML 布局保留在仓内作 legacy 壳，画面层由
- * [BookshelfManageScreen] 自绘；类名与 Manifest 入口不变。
+ * 区间全选 / 目录更新 / 更新任务创建的业务行为原样保留；数据流仍走 [BookshelfManageViewModel]，
+ * 画面层由 [BookshelfManageScreen] 自绘；类名与 Manifest 入口不变。
  *
  * 批量换源：复用既有批次链路 [BookshelfManageViewModel.changeSource]（内部走 core `WebBook`
  * 检索与共享 `migrateTo` / `replaceBookAfterSourceChange` 落库原语），Compose 层不直连 DAO / 网络。
