@@ -320,14 +320,9 @@ jobs:
       # 依据 子件/p14-app分片稀疏/：25 个读取测试类 × 60 条资产行逐类核实，缺件均为硬失败
       # （无 assume 守卫），资产子集实测 5.51 MiB；整目录遍历项（fonts/textmate/web/help）整目录列入。
       # 绿判据：shard 10 skipped=0 且 Checkout ≤40s → 下轮铺开 1–9；红则只删本块、其余片不动。
-      - name: Checkout (full, shard 1-9)
-        if: matrix.shard != 10
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-
-      - name: Checkout (sparse canary, shard 10)
-        if: matrix.shard == 10
+      # 铺开版（canary 转正）：10 片统一 sparse，清单与 canary 完全一致。
+      # 依据 子件/p14-app分片稀疏/ + canary 轮实测 checkout 秒数。
+      - name: Checkout (sparse)
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
