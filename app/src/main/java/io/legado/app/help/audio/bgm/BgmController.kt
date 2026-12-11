@@ -52,6 +52,39 @@ object BgmController {
     @Volatile
     private var warningSink: BgmWarningSink = BgmWarningSink.Noop
 
+    /**
+     * 降级态：素材缺失 / 物化解码失败后置真，供宿主给弱提示（切片-22:82「喇叭图标给弱提示」）。
+     * 为什么放控制器不放池：宿主只认识控制器，多一层池引用会让 UI 绑定两处生命周期。
+     */
+    @Volatile
+    private var degraded: Boolean = false
+
+    /** 当前是否处于「无 BGM 但有音效」的降级态；宿主据此给图标弱提示。 */
+    val bgmDegraded: Boolean
+        get() = degraded
+
+    /** 池侧失败回调：置降级态（同一失败重复上报幂等）。 */
+    fun markDegraded() {
+        degraded = true
+    }
+
+    /** 池侧起播成功回调：清降级态，弱提示自动消失。 */
+    fun clearDegraded() {
+        degraded = false
+    }
+
+    /** ducking 下压系数：交战音效帧 BGM ≤0.3（切片-22:27）；音效过后恢复到原档音量。 */
+    private const val DUCK_SCALE = 0.3f
+
+    /** 下压渐变时间窗：规格 ≤500ms（切片-22:77）。真实池按此值补间，禁瞬时跳变。 */
+    const val DUCK_DOWN_MS = 500
+
+    /** 交战音效尾巴等待：大鼓重击 120ms + 余量 30ms；等音效放完再回升，避免恢复吃掉音效。 */
+    const val CLASH_SFX_TAIL_MS = 150
+
+    /** 回升渐变时间窗：规格 ≤800ms（切片-22:77）；从音效结束计。 */
+    const val RESTORE_UP_MS = 800
+
     /** 绑定底层池（可替换观测桩）；批 1 接真实池实现。 */
     fun bindPool(pool: BgmPool) {
         this.pool = pool
@@ -76,6 +109,16 @@ object BgmController {
         this.warningSink = sink
     }
 
+    /** 交战音效帧下压 BGM 音量到 [DUCK_SCALE]；桩池未实现 [BgmDuckable] 时静默跳过。 */
+    fun duckBgm() {
+        (pool as? BgmDuckable)?.duck(DUCK_SCALE)
+    }
+
+    /** 音效结束恢复 BGM 到原档音量；未实现 duck 口的桩池静默跳过。 */
+    fun restoreBgm() {
+        (pool as? BgmDuckable)?.restore()
+    }
+
     /** 当前三态；无桩 / 偏好缺失回退默认 ON（docs/路线-D26-推演BGM.md:126）。 */
     val currentSwitch: BgmSwitch
         get() = BgmSwitch.fromCode(store?.readSwitchCode() ?: BgmSwitch.DEFAULT.code)
@@ -83,6 +126,12 @@ object BgmController {
     /** 写入三态；枚举映射在控制器层收口（docs/路线-D26-推演BGM.md:125）。 */
     fun setSwitch(next: BgmSwitch) {
         store?.writeSwitchCode(next.code)
+        when (next) {
+            // 切到 OFF 立即停掉在播轨；未实现停止口的桩池静默跳过。
+            BgmSwitch.OFF -> (pool as? BgmStoppable)?.stop()
+            // 切到 ON / LOW：在播轨立即按新档音量重刷；未实现刷新口的桩池静默跳过。
+            else -> (pool as? BgmVolumeRefreshable)?.refreshVolume()
+        }
     }
 
     /** 点一下切一态：ON → LOW → OFF → ON 循环（docs/落文-规格切片/切片-22-推演BGM.md:70）。 */
@@ -138,14 +187,44 @@ object BgmController {
     private fun dispatch(phase: BgmPhase) {
         if (lastPhase == phase) return
         lastPhase = phase
-        when (phase) {
-            BgmPhase.DEPLOY -> pool?.play(BgmAssetKeys.DRUM_BASS, BgmPhase.DEPLOY)
-            BgmPhase.MARCH -> pool?.play(BgmAssetKeys.ERHU_SHORT_BOW, BgmPhase.MARCH)
-            BgmPhase.CLASH -> pool?.play(BgmAssetKeys.PIPA_SCRATCH, BgmPhase.CLASH)
-            BgmPhase.POST_WIN -> pool?.play(BgmAssetKeys.XIAO_ECHO, BgmPhase.POST_WIN)
-            BgmPhase.POST_LOSE -> pool?.play(BgmAssetKeys.CELLO_PIZZICATO, BgmPhase.POST_LOSE)
-            BgmPhase.FINALE -> pool?.play(BgmAssetKeys.XIAO_ECHO, BgmPhase.FINALE)
-        }
+        pool?.play(assetKeyOf(phase), phase)
+    }
+
+    /** 阶段 → 资产键；只取 [BgmAssetKeys] 既有常量，不新造键值字面量。 */
+    private fun assetKeyOf(phase: BgmPhase): String = when (phase) {
+        BgmPhase.DEPLOY -> BgmAssetKeys.DRUM_BASS
+        BgmPhase.MARCH -> BgmAssetKeys.ERHU_SHORT_BOW
+        BgmPhase.CLASH -> BgmAssetKeys.PIPA_SCRATCH
+        BgmPhase.POST_WIN -> BgmAssetKeys.XIAO_ECHO
+        BgmPhase.POST_LOSE -> BgmAssetKeys.CELLO_PIZZICATO
+        BgmPhase.FINALE -> BgmAssetKeys.XIAO_ECHO
+    }
+
+    /**
+     * 切后台：停掉在播轨，但保留 [lastPhase] 阶段记忆，回前台可原位恢复。
+     * 为什么不用「置 OFF」：三态是用户偏好，不能因切后台改写用户选择；未实现停止口的桩池静默跳过。
+     */
+    fun pauseForBackground() {
+        (pool as? BgmStoppable)?.stop()
+    }
+
+    /**
+     * 让位给用户音乐：用户在落文音乐播放器里起播时停掉在播 BGM（优先级 用户音乐 > BGM）。
+     * 只停不置 OFF：三态是用户偏好，用户音乐停后仍按原档恢复。
+     */
+    fun yieldToUserMusic() {
+        (pool as? BgmStoppable)?.stop()
+    }
+
+    /**
+     * 回前台 / 用户音乐停播后：按上次阶段原位重起一轨，不叠播。
+     * 三重闸门：三态 OFF 不动；无阶段记忆（还没开局）不动；池侧还会再拦用户音乐在播与
+     * D27 非 ALL 档——所以这里只管「原阶段补一次」，不复制任何判定。
+     */
+    fun resumeFromBackground() {
+        if (currentSwitch == BgmSwitch.OFF) return
+        val phase = lastPhase ?: return
+        pool?.play(assetKeyOf(phase), phase)
     }
 
     /**

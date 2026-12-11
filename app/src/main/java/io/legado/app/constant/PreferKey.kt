@@ -272,6 +272,9 @@ object PreferKey {
     const val autoBackupIntervalDays = "autoBackupIntervalDays"
     const val liveUpdateNotifications = "liveUpdateNotifications"
 
+    // 自动补全数据包：默认开；关掉后 PackAutoPilot 不再在首启后台自动下载 P1 基础语料
+    const val autoDataPackInstall = "autoDataPackInstall"
+
     const val dThemeName = "durThemeName"
     const val dNThemeName = "durThemeNameNight"
 
@@ -308,4 +311,7 @@ object PreferKey {
     const val editAutoComplete = "editAutoComplete"
     const val showBoardLine = "showBoardLine"
     const val bottomBarSkin = "bottomBarSkin"
+
+    /** 全局界面皮肤 id（ui2 SkinId.value）。存字符串而非枚举，未知值由 SkinRegistry 回落默认，不崩。 */
+    const val uiSkinId = "uiSkinId"
 }
