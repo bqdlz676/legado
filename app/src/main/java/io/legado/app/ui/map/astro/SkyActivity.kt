@@ -1,5 +1,6 @@
 package io.legado.app.ui.map.astro
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,14 +30,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.legado.app.core.chronicle.GanzhiCosmoAdvisor
-import io.legado.app.core.chronicle.GanzhiCosmoContract
-import io.legado.app.core.chronicle.JieqiSolver
-import io.legado.app.core.chronicle.JieqiSolverContract
-import io.legado.app.core.chronicle.SexagenaryCycleAdvisor
-import io.legado.app.core.chronicle.SexagenaryCycleContract
 import io.legado.app.core.data.AssetSource
 import io.legado.app.core.data.DataAssetRegistry
+import io.legado.app.ui.book.read.ink.InkTimelineActivity
 import io.legado.app.ui.map.globe.GlobeTokens
 import io.legado.app.ui.map.globe.astro.StarField
 import io.legado.app.ui.map.globe.astro.contract.CameraYawPitch
@@ -43,11 +40,11 @@ import io.legado.app.ui.map.globe.astro.contract.ObserverLatLon
 import io.legado.app.ui.map.globe.astro.contract.SkyFrame
 import io.legado.app.ui.map.globe.astro.contract.SkyParams
 import io.legado.app.ui.map.globe.astro.contract.SkyViewMode
-import io.legado.app.ui.map.globe.astro.data.SiderealTime
 import io.legado.app.ui.map.globe.astro.data.StarStore
 import io.legado.app.ui.map.globe.astro.data.StarStoreProvider
 import io.legado.app.ui.map.globe.astro.proj.StarProjectionSource
 import io.legado.app.ui.map.globe.astro.proj.StarProjector
+import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.asin
 import kotlin.math.atan2
@@ -59,7 +56,7 @@ import kotlin.math.tan
  *
  * 〔本页职责〕把已完整实现但此前无外部入口的 astro 层接成可点开的闭环：
  * 星表 → 投影行星源 → Compose Canvas 自绘星点；单指拖动改相机偏航 / 俯仰，
- * 双指捏合改透视焦距；底部一行展示当前节气、年干支（生肖）与月建。
+ * 双指捏合改透视焦距；底部一行展示当前节气、日干支、年干支（生肖）与月建。
  *
  * 〔与 GlobeActivity 地球仪宿主的分工〕地球仪宿主走 [io.legado.app.ui.map.globe.host.GlobeScreenHost]
  * 完整回放链；本页只挂天文投影闭环，不接战役 / 势力 / 回放控制台，保持单页职责干净。
@@ -71,29 +68,59 @@ class SkyActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // 装配期把内置天文表注入 core.data 注册表；core.sky 目录句柄懒加载，首次查询前注入即可。
+        // 装配期把内置天文表 / 历法五表注入 core.data 注册表；core.sky 目录句柄懒加载，首次查询前注入即可。
         attachAstroAssets()
+        val observerLat = intent.getDoubleExtra(EXTRA_OBSERVER_LAT, OBSERVER_LAT)
+        val observerLon = intent.getDoubleExtra(EXTRA_OBSERVER_LON, OBSERVER_LON)
+        val handOffYaw = intent.getDoubleExtra(EXTRA_YAW_DEG, 0.0)
+        val handOffPitch = intent.getDoubleExtra(EXTRA_PITCH_DEG, 0.0)
         setContent {
-            SkyScreen(onBack = { finish() })
+            SkyScreen(
+                observerLat = observerLat,
+                observerLon = observerLon,
+                initialYaw = handOffYaw,
+                initialPitch = handOffPitch,
+                onBack = { finish() },
+            )
         }
     }
 
     /**
-     * 天文表供给接缝：按注册表契约路径从 assets 读星表 / 专名 / 星官 / 成员表文本；
-     * 缺件 / 读失败返 null，交 core 空表降级态，不抛穿透到页面。
+     * 天文表 / 历法表供给接缝：按注册表契约路径从 assets 读星表 / 专名 / 星官 / 成员表文本，
+     * 以及干支日 / 年、节气、朔望、术数五表；缺件 / 读失败返 null，交 core 空表降级态，不抛穿透到页面。
      */
     private fun attachAstroAssets() {
         val source = AssetSource { _, assetName ->
             runCatching {
                 when (assetName) {
                     "astro/stars.csv", "astro/star_names.csv",
-                    "astro/asterisms.csv", "astro/asterism_members.csv" ->
+                    "astro/asterisms.csv", "astro/asterism_members.csv",
+                    "calendar/ganzhi_days.tsv", "calendar/ganzhi_years.tsv",
+                    "calendar/solar_terms.tsv", "calendar/new_moons.tsv",
+                    "calendar/shushu_tables.tsv" ->
                         assets.open(assetName).bufferedReader().use { it.readText() }
                     else -> null
                 }
             }.getOrNull()
         }
         DataAssetRegistry.attachSource(source)
+    }
+
+    companion object {
+        /** 地球仪宿主 hand-off 快照 extra：观测点纬度（度）。 */
+        const val EXTRA_OBSERVER_LAT = "observer_lat"
+
+        /** 地球仪宿主 hand-off 快照 extra：观测点经度（度）。 */
+        const val EXTRA_OBSERVER_LON = "observer_lon"
+
+        /** 地球仪宿主 hand-off 快照 extra：地平下沉角（度）；天外视角暂不消费。 */
+        const val EXTRA_HORIZON_DIP_DEG = "horizon_dip_deg"
+
+        /** 地球仪宿主 hand-off 快照 extra：相机偏航（度）。 */
+        const val EXTRA_YAW_DEG = "yaw_deg"
+
+        /** 地球仪宿主 hand-off 快照 extra：相机俯仰（度）。 */
+        const val EXTRA_PITCH_DEG = "pitch_deg"
     }
 }
 
@@ -109,18 +136,33 @@ private fun epochYearOf(nowMillis: Long): Int {
  * [StarStoreProvider.get] 进程内缓存一次，帧循环只读引用，不在每帧重建目录数组。
  */
 @Composable
-private fun SkyScreen(onBack: () -> Unit) {
+private fun SkyScreen(
+    observerLat: Double,
+    observerLon: Double,
+    initialYaw: Double,
+    initialPitch: Double,
+    onBack: () -> Unit,
+) {
     val context = LocalContext.current
     val store = remember { StarStoreProvider.get(context.assets) }
-    var yawDeg by remember { mutableStateOf(0.0) }
-    var pitchDeg by remember { mutableStateOf(0.0) }
+    var yawDeg by remember { mutableStateOf(initialYaw) }
+    var pitchDeg by remember { mutableStateOf(initialPitch) }
     var zoom by remember { mutableStateOf(1f) }
-    val nowMillis = remember { System.currentTimeMillis() }
-    val cosmic = remember(nowMillis) { SkyCosmoLabel.describe(nowMillis, ZONE_OFFSET_MINUTES) }
-    // core.sky 深推演：可见星官分区 / 宿属 / 方位 + 日月五星落宿 / 地平方位 / 视运动；缺件落空表兜底。
-    val deepReport = remember(nowMillis) {
-        SkyDeepBridge.build(nowMillis, OBSERVER_LAT, OBSERVER_LON, epochYearOf(nowMillis))
+
+    // 真实时刻滴答：恒星时 / 昼夜因子随墙钟推进；非固定循环动画，步进 [ROTATION_TICK_MS]。
+    var nowMillis by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(ROTATION_TICK_MS)
+            nowMillis = System.currentTimeMillis()
+        }
     }
+
+    // core.sky 深推演：可见星官分区 / 宿属 / 方位 + 日月五星落宿 / 地平方位 / 视运动；值日宿 / 天球自转帧；缺件落空表兜底。
+    val deepReport = remember(nowMillis) {
+        SkyDeepBridge.build(nowMillis, observerLat, observerLon, epochYearOf(nowMillis))
+    }
+    val dayCosmo = deepReport.dayCosmo
 
     Box(
         modifier = Modifier
@@ -134,9 +176,17 @@ private fun SkyScreen(onBack: () -> Unit) {
                 }
             },
     ) {
-        SkyCanvas(store = store, yawDeg = yawDeg, pitchDeg = pitchDeg, zoom = zoom, nowMillis = nowMillis)
+        SkyCanvas(
+            store = store,
+            yawDeg = yawDeg,
+            pitchDeg = pitchDeg,
+            zoom = zoom,
+            observerLat = observerLat,
+            observerLon = observerLon,
+            rotation = deepReport.rotation,
+        )
 
-        // 顶栏：返回 + 标题；配色走 GlobeTokens，不另造色值。
+        // 顶栏：返回 + 标题 + 纪年跳转；配色走 GlobeTokens，不另造色值。
         Row(
             modifier = Modifier
                 .align(Alignment.TopStart)
@@ -161,9 +211,27 @@ private fun SkyScreen(onBack: () -> Unit) {
                     fontFamily = FontFamily.Serif,
                 ),
             )
+            BasicText(
+                text = "纪年",
+                style = TextStyle(
+                    color = Color(GlobeTokens.brandGold),
+                    fontSize = 14.sp,
+                    fontFamily = FontFamily.Serif,
+                ),
+                modifier = Modifier
+                    .padding(start = 16.dp)
+                    .pointerInput(Unit) {
+                        detectTapGestures {
+                            // 跳纪年时间轴页：携带公元年，锚点日 6/21 口径同 InkChronicleBridge。
+                            val intent = Intent(context, InkTimelineActivity::class.java)
+                                .putExtra(InkTimelineActivity.EXTRA_YEAR, epochYearOf(nowMillis))
+                            context.startActivity(intent)
+                        }
+                    },
+            )
         }
 
-        // 深推演信息层：分区汇总 + 星官条 + 宿属 / 天体条；缺件由桥接层置标记，面板出兜底文案。
+        // 深推演信息层：分区汇总 + 星官条 + 值日 / 宿属条 + 四象画廊；缺件由桥接层置标记，面板出兜底文案。
         SkyDeepPanel(
             report = deepReport,
             modifier = Modifier
@@ -171,9 +239,9 @@ private fun SkyScreen(onBack: () -> Unit) {
                 .padding(bottom = 88.dp, start = 16.dp, end = 16.dp),
         )
 
-        // 底部一行：节气 · 年干支（生肖）· 月建；全部由 core 纯内核公开方法算出。
+        // 底部一行：节气 · 年干支（生肖）· 日干支 · 月建；全部由 core 纯内核公开方法算出。
         BasicText(
-            text = "${cosmic.jieqi}　·　${cosmic.yearGanzhi}　·　月建${cosmic.monthJian}",
+            text = "${dayCosmo.jieqi}　·　${dayCosmo.yearGanzhi}　·　日干支 ${dayCosmo.dayGanzhi}　·　月建${dayCosmo.monthJian}",
             style = TextStyle(
                 color = Color(GlobeTokens.textTertiary),
                 fontSize = 14.sp,
@@ -196,18 +264,20 @@ private fun SkyCanvas(
     yawDeg: Double,
     pitchDeg: Double,
     zoom: Float,
-    nowMillis: Long,
+    observerLat: Double,
+    observerLon: Double,
+    rotation: SkyRotationClock.RotationReport,
 ) {
     Canvas(Modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
         if (w <= 0f || h <= 0f) return@Canvas
 
-        val lstDeg = SiderealTime.localSiderealTimeDeg(nowMillis, OBSERVER_LON)
+        val lstDeg = rotation.lstDeg
         val sky = SkyFrame(
             mode = SkyViewMode.SKY_HEAVEN,
             cameraYawPitch = CameraYawPitch(yawDeg, pitchDeg),
-            observerLatLon = ObserverLatLon(OBSERVER_LAT, OBSERVER_LON),
+            observerLatLon = ObserverLatLon(observerLat, observerLon),
             siderealTimeDeg = lstDeg,
             magLimit = SkyParams.MAG_BRIGHT_ENTITY,
         )
@@ -221,13 +291,13 @@ private fun SkyCanvas(
             focalPx = baseFocal * zoom,
             cx = w / 2.0,
             cy = h / 2.0,
-            latDeg = OBSERVER_LAT,
-            lonDeg = OBSERVER_LON,
+            latDeg = observerLat,
+            lonDeg = observerLon,
             lstDeg = lstDeg,
         )
 
         if (store.isPlaceholder) {
-            drawProgrammaticField(yawDeg, pitchDeg, baseFocal * zoom, w, h, lstDeg)
+            drawProgrammaticField(yawDeg, pitchDeg, baseFocal * zoom, w, h, lstDeg, observerLat, observerLon)
             return@Canvas
         }
 
@@ -241,6 +311,38 @@ private fun SkyCanvas(
                 Color.White
             }
             drawCircle(tint, radius = radius, center = Offset(sink.x[i], sink.y[i]))
+        }
+
+        // 昼夜分界：昼侧暖洗 / 夜侧压暗，晨昏由 dayFactor 平滑过渡，不做硬切；太阳位置投在盘面。
+        val washColor = if (rotation.isDay) {
+            Color(GlobeTokens.textAccent).copy(alpha = 0.05f * rotation.dayFactor)
+        } else {
+            Color(GlobeTokens.textPrimary).copy(alpha = 0.16f * (1f - rotation.dayFactor))
+        }
+        drawRect(washColor)
+        if (rotation.sunRaDeg.isFinite() && rotation.sunDecDeg.isFinite()) {
+            val sunOut = FloatArray(3)
+            val ok = StarProjector.project(
+                mode = SkyViewMode.SKY_HEAVEN,
+                raDeg = rotation.sunRaDeg,
+                decDeg = rotation.sunDecDeg,
+                yawDeg = yawDeg,
+                pitchDeg = pitchDeg,
+                focalPx = baseFocal * zoom,
+                cx = w / 2.0,
+                cy = h / 2.0,
+                latDeg = observerLat,
+                lonDeg = observerLon,
+                lstDeg = lstDeg,
+                out = sunOut,
+            )
+            if (ok) {
+                drawCircle(
+                    Color(GlobeTokens.brandGold),
+                    radius = 6f,
+                    center = Offset(sunOut[0], sunOut[1]),
+                )
+            }
         }
     }
 }
@@ -256,6 +358,8 @@ private fun DrawScope.drawProgrammaticField(
     w: Float,
     h: Float,
     lstDeg: Double,
+    observerLat: Double,
+    observerLon: Double,
 ) {
     // 显式实例化程序化星空（种子固定，单测可复现分布）；方向 → 赤道坐标反解。
     val field = StarField()
@@ -272,8 +376,8 @@ private fun DrawScope.drawProgrammaticField(
             focalPx = focalPx,
             cx = w / 2.0,
             cy = h / 2.0,
-            latDeg = OBSERVER_LAT,
-            lonDeg = OBSERVER_LON,
+            latDeg = observerLat,
+            lonDeg = observerLon,
             lstDeg = lstDeg,
             out = out,
         )
@@ -300,53 +404,6 @@ private class Sink : StarProjectionSource.ProjectionSink {
     }
 }
 
-/**
- * 节气 / 干支文案装配（纯 JVM，不碰 Android 时钟与定位；便于脱离页面做单测）。
- *
- * 〔口径〕节气走 [JieqiSolver] 定气求解；年干支 + 生肖走 [SexagenaryCycleAdvisor]
- * 公元年正推；月建走 [GanzhiCosmoAdvisor.monthJian]，当前节气已交节，故按节后建支取。
- * 任一内核落拒绝 / 数据不足态，对应槽位给「待定」占位，不留空白、不抛异常。
- */
-internal object SkyCosmoLabel {
-
-    /** 装配一行展示文案；[nowMillis] UTC 毫秒，[zoneOffsetMinutes] 本地时区偏移（东八 = 480）。 */
-    fun describe(nowMillis: Long, zoneOffsetMinutes: Int): CosmoLabel {
-        val jieqiName = when (
-            val out = JieqiSolver.solve(
-                utcMillis = nowMillis,
-                zoneOffsetMinutes = zoneOffsetMinutes,
-                followLocalDay = true,
-                snap = JieqiSolverContract.SnapRequest(enabled = false, radiusDeg = 0.0),
-            )
-        ) {
-            is JieqiSolverContract.JieqiOutcome.Resolved -> out.snapshot.termName
-            is JieqiSolverContract.JieqiOutcome.InsufficientData -> "节气待定"
-        }
-
-        val cal = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"))
-        cal.timeInMillis = nowMillis + zoneOffsetMinutes * 60_000L
-        val year = cal.get(java.util.Calendar.YEAR)
-        val month = cal.get(java.util.Calendar.MONTH) + 1
-
-        val yearGanzhi = when (val r = SexagenaryCycleAdvisor.resolveYear(year)) {
-            is SexagenaryCycleContract.CycleResult.Resolved -> "${r.ganzhi}（${r.zodiac}）"
-            else -> "干支待定"
-        }
-        val monthJian = when (val r = GanzhiCosmoAdvisor.monthJian(month, pastJieqi = true)) {
-            is GanzhiCosmoContract.MonthJianResult.Resolved -> r.branch
-            else -> "—"
-        }
-        return CosmoLabel(jieqi = jieqiName, yearGanzhi = yearGanzhi, monthJian = monthJian)
-    }
-}
-
-/** 底部行三槽文案；字段可空语义由装配方兜底为占位串。 */
-internal data class CosmoLabel(
-    val jieqi: String,
-    val yearGanzhi: String,
-    val monthJian: String,
-)
-
 /** 无定位默认观测点：长安示意 34.34°N / 108.94°E，与投影源既有默认值同口径。 */
 private const val OBSERVER_LAT: Double = 34.34
 private const val OBSERVER_LON: Double = 108.94
@@ -367,3 +424,6 @@ private const val MAX_ZOOM: Float = 3.0f
 
 /** 亮星染金取模槽位：与种子散点 gold 标记相互独立，仅用于真实目录星染色。 */
 private const val GOLD_STAR_MOD: Long = 17L
+
+/** 天球自转滴答步进（毫秒）：恒星时随墙钟推进，16s 步进一档，非固定循环动画。 */
+private const val ROTATION_TICK_MS: Long = 16_000L

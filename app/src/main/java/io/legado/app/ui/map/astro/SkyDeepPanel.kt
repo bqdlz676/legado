@@ -1,13 +1,19 @@
 package io.legado.app.ui.map.astro
 
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -20,15 +26,18 @@ import io.legado.app.ui.map.globe.GlobeTokens
  * 〔信息层分层〕自上而下：
  *  1. 分区汇总：可见星官总数 + 三垣 / 四象分组计数；
  *  2. 星官条：每官附分区与八风方位（至多 [ASTERISM_DEEP_LIMIT] 个，其余仍在画布星点内）；
- *  3. 宿属条：日躔宿 · 月离宿（二十八宿环带定位内核回注）；
- *  4. 天体条：日月五星各附所在宿 · 方位 · 见 / 伏 · 顺逆留；
- *  5. 成象关系：合朔 / 冲 / 大距 / 五星连珠，单列一行。
+ *  3. 值日条：当日 / 次日值日宿（七元甲子配日）+ 日躔宿 · 月离宿（黄经落宿）；
+ *  4. 四象宿位画廊：二十八宿按四象分组上屏，色取 [MansionAspectPalette]，点选看宿名 / 象属 / 当值；
+ *  5. 天体条：日月五星各附所在宿 · 方位 · 见 / 伏 · 顺逆留；
+ *  6. 成象关系：合朔 / 冲 / 大距 / 五星连珠，单列一行。
  *
  * 〔兜底口径〕星官层缺件出「星官目录待载」；天体层缺件出「天象推演暂缺」；方位 / 宿名
- * 未解得落「待考」占位，不猜值。配色全走 [GlobeTokens]，不另造裸色值。
+ * 未解得落「待考」占位，不猜值。配色：文本层走 [GlobeTokens]，四象色走 [MansionAspectPalette]。
  */
 @Composable
 internal fun SkyDeepPanel(report: SkyDeepBridge.DeepReport, modifier: Modifier = Modifier) {
+    var selectedCode by remember { mutableStateOf<String?>(null) }
+
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -55,7 +64,7 @@ internal fun SkyDeepPanel(report: SkyDeepBridge.DeepReport, modifier: Modifier =
             }
         }
 
-        // ③④ 宿属条 + 天体条
+        // ③ 值日条 + 日躔 / 月离条
         when {
             report.bodyMissing -> DeepLine(
                 text = "天象推演暂缺",
@@ -68,18 +77,82 @@ internal fun SkyDeepPanel(report: SkyDeepBridge.DeepReport, modifier: Modifier =
                     text = "日躔 $sunMansion · 月离 $moonMansion",
                     style = secondaryStyle(),
                 )
-                val bodyLine = report.bodies.joinToString(" · ") { body ->
-                    val mansion = body.mansionName ?: "宿待考"
-                    val direction = body.direction ?: "方位待考"
-                    val visibility = if (body.aboveHorizon) "见" else "伏"
-                    val motion = if (body.motion != "—") "·${body.motion}" else ""
-                    "${body.label} $mansion·$direction·$visibility$motion"
-                }
-                DeepLine(text = bodyLine, style = secondaryStyle())
             }
         }
 
-        // ⑤ 成象关系（无成象不渲染该行）
+        val duty = report.duty
+        when {
+            duty != null -> DeepLine(
+                text = "值日 ${duty.todayName}〔${groupShort(duty.todayGroup)}〕·次日 ${duty.tomorrowName}　${duty.ganzhi}·第${duty.yuan}元",
+                style = goldStyle(),
+            )
+            report.dutyMissing != null -> DeepLine(
+                text = "值日宿待考：${report.dutyMissing}",
+                style = secondaryStyle(),
+            )
+        }
+
+        // ④ 四象宿位画廊：点按该行在本组内轮换选中，选中宿详情落于画廊之下。
+        val aspects = report.gallery.groupBy { it.aspectLabel }
+        aspects.forEach { (aspectLabel, cards) ->
+            val accent = MansionAspectPalette.aspectOf(cards.firstOrNull()?.group).color
+            val selectedIndex = cards.indexOfFirst { it.code == selectedCode }
+            val chips = cards.joinToString(" · ") { card ->
+                val mark = when (card.dutyState) {
+                    SkyDeepBridge.DutyState.TODAY -> "●"
+                    SkyDeepBridge.DutyState.TOMORROW -> "○"
+                    SkyDeepBridge.DutyState.IDLE -> ""
+                }
+                val body = if (card.code == selectedCode) "〔${card.name}〕" else card.name
+                "$mark$body"
+            }
+            DeepLine(
+                text = "$aspectLabel　$chips",
+                style = TextStyle(
+                    color = accent,
+                    fontSize = 12.sp,
+                    fontFamily = FontFamily.Serif,
+                ),
+                modifier = Modifier.pointerInput(Unit) {
+                    detectTapGestures {
+                        val next = if (selectedIndex < 0) 0 else (selectedIndex + 1) % cards.size
+                        selectedCode = cards[next].code
+                    }
+                },
+            )
+        }
+
+        // 点选宿详情：宿名 / 象属 / 当值关系；吉凶宜忌无文献出处，不列。
+        val selected = report.gallery.firstOrNull { it.code == selectedCode }
+        if (selected != null) {
+            val dutyText = when (selected.dutyState) {
+                SkyDeepBridge.DutyState.TODAY -> "今日当值（值日宿）"
+                SkyDeepBridge.DutyState.TOMORROW -> "次日当值"
+                SkyDeepBridge.DutyState.IDLE -> "非今日当值"
+            }
+            DeepLine(
+                text = "${selected.name}〔${selected.aspectLabel}〕· $dutyText",
+                style = primaryStyle(),
+            )
+            DeepLine(
+                text = "传统吉凶宜忌无文献出处，本屏不列；值日按日干支七元甲子轮推。",
+                style = secondaryStyle(),
+            )
+        }
+
+        // ⑤ 天体条
+        if (!report.bodyMissing && report.bodies.isNotEmpty()) {
+            val bodyLine = report.bodies.joinToString(" · ") { body ->
+                val mansion = body.mansionName ?: "宿待考"
+                val direction = body.direction ?: "方位待考"
+                val visibility = if (body.aboveHorizon) "见" else "伏"
+                val motion = if (body.motion != "—") "·${body.motion}" else ""
+                "${body.label} $mansion·$direction·$visibility$motion"
+            }
+            DeepLine(text = bodyLine, style = secondaryStyle())
+        }
+
+        // ⑥ 成象关系（无成象不渲染该行）
         report.relations.forEach { relation ->
             DeepLine(text = "天象：$relation", style = goldStyle())
         }
@@ -88,11 +161,11 @@ internal fun SkyDeepPanel(report: SkyDeepBridge.DeepReport, modifier: Modifier =
 
 /** 单行文案：统一 12sp 宋体，颜色由 style 收口。 */
 @Composable
-private fun DeepLine(text: String, style: TextStyle) {
+private fun DeepLine(text: String, style: TextStyle, modifier: Modifier = Modifier) {
     BasicText(
         text = text,
         style = style,
-        modifier = Modifier.padding(horizontal = 4.dp),
+        modifier = modifier.padding(horizontal = 4.dp),
     )
 }
 

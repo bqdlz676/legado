@@ -1,5 +1,14 @@
 package io.legado.app.ui.map.astro
 
+import io.legado.app.core.chronicle.GanzhiCosmoAdvisor
+import io.legado.app.core.chronicle.GanzhiCosmoContract
+import io.legado.app.core.chronicle.JieqiSolver
+import io.legado.app.core.chronicle.JieqiSolverContract
+import io.legado.app.core.chronicle.SexagenaryCycleAdvisor
+import io.legado.app.core.chronicle.SexagenaryCycleContract
+import io.legado.app.core.chronicle.calendar.GanzhiDayQuery
+import io.legado.app.core.chronicle.calendar.GanzhiDayResult
+import io.legado.app.core.data.parse.CalendarTables
 import io.legado.app.core.observer.Observer
 import io.legado.app.core.observer.ObserverSource
 import io.legado.app.core.sky.CelestialCoordinateSolver
@@ -7,6 +16,8 @@ import io.legado.app.core.sky.PlanetEphemeris
 import io.legado.app.core.sky.SkyEntry
 import io.legado.app.core.sky.TwentyEightMansionsAdvisor
 import io.legado.app.core.sky.TwentyEightMansionsContract
+import java.time.Instant
+import java.time.ZoneOffset
 
 /**
  * 星象深推演桥接层（纯 JVM 装配件，不碰 Android / Compose / 资产 / 网络）。
@@ -18,6 +29,12 @@ import io.legado.app.core.sky.TwentyEightMansionsContract
  *  - 天体侧：[PlanetEphemeris.solve] 解日月五星位置，黄经交 [TwentyEightMansionsAdvisor.resolve]
  *  定所在宿；赤经赤纬交 [CelestialCoordinateSolver.solve] 出地平方位 / 高度可见性；
  *  视运动方向取顺行 / 逆行 / 留；成象关系（合朔 / 冲 / 大距 / 五星连珠）单列。
+ *  - 值日侧：[MansionDutyRoster] 按七元甲子配日推当日 / 次日值日宿（与日躔落宿分列，口径见下）。
+ *  - 天球侧：[SkyRotationClock] 出地方恒星时 / 太阳地平高度 / 昼夜因子，供画布自转与昼夜分界。
+ *
+ * 〔值日 ≠ 日躔〕值日宿按日干支七元甲子轮推（纪日术数口径，28 日一周、420 日大循环）；
+ * 日躔宿是太阳黄经当下落在二十八宿环带的哪一宿（天文实测口径，一年约一周天）。二者锚点、
+ * 周期、口径都不同，页面分列两条，不互相顶替。
  *
  * 〔兜底口径〕任一内核调用抛错或落空表：对应层落空集合并置缺件标记，交渲染层出兜底文案，
  * 不抛穿透到页面；内核自身空表 / 拒绝态同样落空集合，不猜方位、不编宿名。
@@ -60,6 +77,39 @@ internal object SkyDeepBridge {
         val degraded: Boolean,
     )
 
+    /** 值日宿槽位：当日 / 次日值日宿 + 日干支 / 元序留痕 + 规则出处。 */
+    internal data class DutySlot(
+        val todayName: String,
+        val todayGroup: String,
+        val tomorrowName: String,
+        val ganzhi: String,
+        val yuan: Int,
+        val ruleSource: String,
+    )
+
+    /** 宿位画廊单条：二十八宿按四象分组上屏，附当值状态。 */
+    internal enum class DutyState { TODAY, TOMORROW, IDLE }
+
+    internal data class MansionCard(
+        val code: String,
+        val name: String,
+        val group: String,
+        val aspectKey: String,
+        val aspectLabel: String,
+        val index: Int,
+        val dutyState: DutyState,
+    )
+
+    /** 当日纪时槽位：日干支 / 年干支 / 节气 / 月建 / 日躔宿，口径同纪年页桥接。 */
+    internal data class DayCosmoSlot(
+        val dayGanzhi: String,
+        val yearGanzhi: String,
+        val jieqi: String,
+        val monthJian: String,
+        val sunMansion: String?,
+        val note: String?,
+    )
+
     /** 深推演汇总视图；各层缺件标记与清单一一对应，渲染层按标记出兜底文案。 */
     internal data class DeepReport(
         /** 可见星官视图（按内核清单序）。 */
@@ -76,6 +126,16 @@ internal object SkyDeepBridge {
         val asterismMissing: Boolean,
         /** 天体历表层是否缺件（true 时天体层出兜底）。 */
         val bodyMissing: Boolean,
+        /** 当日值日宿槽位；缺表 / 越界落 null，[dutyMissing] 带回原因。 */
+        val duty: DutySlot?,
+        /** 值日宿缺件原因；null = 解得。 */
+        val dutyMissing: String?,
+        /** 天球自转 / 昼夜分界帧。 */
+        val rotation: SkyRotationClock.RotationReport,
+        /** 二十八宿四象画廊。 */
+        val gallery: List<MansionCard>,
+        /** 当日纪时槽位。 */
+        val dayCosmo: DayCosmoSlot,
     )
 
     /**
@@ -165,6 +225,62 @@ internal object SkyDeepBridge {
             }
         }.onFailure { bodyMissing = true }
 
+        // ── 值日侧：七元甲子配日推当日 / 次日值日宿 ────────────────────────────
+        val local = Instant.ofEpochMilli(nowMillis + ZONE_OFFSET_MINUTES * 60_000L)
+            .atOffset(ZoneOffset.ofHours(8))
+        val date = local.toLocalDate()
+        var duty: DutySlot? = null
+        var dutyMissing: String? = null
+        var dutyTodayCode: String? = null
+        var dutyTomorrowCode: String? = null
+        when (val dutyResult = MansionDutyRoster.resolve(date)) {
+            is MansionDutyRoster.DutyResult.Resolved -> {
+                duty = DutySlot(
+                    todayName = dutyResult.today.name,
+                    todayGroup = dutyResult.today.group,
+                    tomorrowName = dutyResult.tomorrow.name,
+                    ganzhi = dutyResult.ganzhi,
+                    yuan = dutyResult.yuan,
+                    ruleSource = MansionDutyRoster.RULE_SOURCE,
+                )
+                dutyTodayCode = dutyResult.today.code
+                dutyTomorrowCode = dutyResult.tomorrow.code
+            }
+            is MansionDutyRoster.DutyResult.Missing -> dutyMissing = dutyResult.reason
+        }
+
+        // ── 天球侧：恒星时 / 太阳地平高度 / 昼夜因子 ───────────────────────────
+        val rotation = SkyRotationClock.rotate(nowMillis, lat, lon, epochYear)
+
+        // ── 画廊：二十八宿按四象分组，标当日 / 次日当值 ────────────────────────
+        val gallery = TwentyEightMansionsContract.Contract.TABLE.mapIndexed { index, entry ->
+            val aspect = MansionAspectPalette.aspectOf(entry.group)
+            val state = when (entry.code) {
+                dutyTodayCode -> DutyState.TODAY
+                dutyTomorrowCode -> DutyState.TOMORROW
+                else -> DutyState.IDLE
+            }
+            MansionCard(
+                code = entry.code,
+                name = entry.name,
+                group = entry.group,
+                aspectKey = aspect.key,
+                aspectLabel = aspect.label,
+                index = index,
+                dutyState = state,
+            )
+        }
+
+        // ── 当日纪时槽位：口径同纪年页桥接（节气 / 年干支 / 月建 / 日躔宿）──────
+        val dayCosmo = buildDayCosmo(
+            nowMillis = nowMillis,
+            date = date,
+            year = local.year,
+            month = local.monthValue,
+            dayGanzhi = duty?.ganzhi,
+            sunMansion = sunMansion,
+        )
+
         return DeepReport(
             asterisms = asterisms,
             bodies = bodies,
@@ -173,6 +289,62 @@ internal object SkyDeepBridge {
             relations = relations,
             asterismMissing = asterismMissing,
             bodyMissing = bodyMissing,
+            duty = duty,
+            dutyMissing = dutyMissing,
+            rotation = rotation,
+            gallery = gallery,
+            dayCosmo = dayCosmo,
+        )
+    }
+
+    // ── 当日纪时装配（纯内核公开入口，口径同 InkChronicleBridge）─────────────────
+
+    private fun buildDayCosmo(
+        nowMillis: Long,
+        date: java.time.LocalDate,
+        year: Int,
+        month: Int,
+        dayGanzhi: String?,
+        sunMansion: String?,
+    ): DayCosmoSlot {
+        val jieqiName = when (
+            val out = JieqiSolver.solve(
+                utcMillis = nowMillis,
+                zoneOffsetMinutes = ZONE_OFFSET_MINUTES,
+                followLocalDay = true,
+                snap = JieqiSolverContract.SnapRequest(enabled = false, radiusDeg = 0.0),
+            )
+        ) {
+            is JieqiSolverContract.JieqiOutcome.Resolved -> out.snapshot.termName
+            is JieqiSolverContract.JieqiOutcome.InsufficientData -> "节气待定"
+        }
+
+        val yearGanzhi = when (val r = SexagenaryCycleAdvisor.resolveYear(year)) {
+            is SexagenaryCycleContract.CycleResult.Resolved -> "${r.ganzhi}（${r.zodiac}）"
+            else -> "干支待定"
+        }
+        val monthJian = when (val r = GanzhiCosmoAdvisor.monthJian(month, pastJieqi = true, leapMonth = false)) {
+            is GanzhiCosmoContract.MonthJianResult.Resolved -> r.branch
+            else -> "—"
+        }
+
+        var dayGanzhiText = dayGanzhi ?: "干支待定"
+        var note: String? = "值日宿按日干支七元甲子轮推；日躔宿为太阳黄经所在宿，二者口径不同，分列不互替。"
+        if (dayGanzhi == null) {
+            val tables = runCatching { CalendarTables.fromRegistry() }.getOrNull()
+            val dayResult = tables?.let { GanzhiDayQuery.from(it).of(date) }
+            if (dayResult is GanzhiDayResult.Missing) {
+                dayGanzhiText = "干支待定"
+                note = "日干支缺表：${dayResult.reason}；值日宿与日躔宿口径分列。"
+            }
+        }
+        return DayCosmoSlot(
+            dayGanzhi = dayGanzhiText,
+            yearGanzhi = yearGanzhi,
+            jieqi = jieqiName,
+            monthJian = monthJian,
+            sunMansion = sunMansion,
+            note = note,
         )
     }
 
@@ -230,4 +402,7 @@ internal object SkyDeepBridge {
 
     /** 一日毫秒数：视运动方向判定的上一时刻步长。 */
     private const val ONE_DAY_MS: Long = 86_400_000L
+
+    /** 东八区偏移分钟；与纪年页 / 既有星象页同一口径。 */
+    private const val ZONE_OFFSET_MINUTES: Int = 480
 }
