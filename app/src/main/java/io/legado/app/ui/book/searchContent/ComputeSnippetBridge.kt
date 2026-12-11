@@ -13,8 +13,8 @@ import io.legado.app.core.compute.SnippetResult
  *    取回首条片段的文本与片段内高亮下标。
  *  - 内核 `InsufficientData`（正文空 / 命中越界 / 参数非法）或片段为空时回落 `null`，交调用方
  *    走既有固定 ±20 字窗口兜底；本桥不猜默认上下文、不伪造高亮区间。
- *  - 下标口径：返回的高亮起点对齐片段文本，与下游 `SearchResult.getHtmlCompat` 的原文高亮
- *    渲染同一把尺子；本桥不改 HTML 配色 / 下划线样式。
+ *  - 下标口径：返回的高亮起点对齐片段文本，交给 `SearchResult.queryIndexInResult`，
+ *    Compose 行内按该真实偏移描色；本桥不拼 HTML、不改配色 / 下划线样式。
  */
 object ComputeSnippetBridge {
 

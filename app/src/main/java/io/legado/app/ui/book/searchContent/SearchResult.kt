@@ -1,9 +1,12 @@
 package io.legado.app.ui.book.searchContent
 
-import android.text.Spanned
-import androidx.core.text.HtmlCompat
-import io.legado.app.help.config.AppConfig
-
+/**
+ * 书内搜索命中条目（落文 Compose 壳数据模型）。
+ *
+ * 高亮口径：渲染层只认 [queryIndexInResult] + [queryMatchLength] 这一对真实命中偏移，
+ * 不再对片段文本做二次正则 / 下标回找；偏移越界时 [highlightRange] 回落 null，
+ * 行内按纯文本呈现——不拼接 HTML、不做字符串注入。
+ */
 data class SearchResult(
     val resultCount: Int = 0,
     val resultCountWithinChapter: Int = 0,
@@ -13,101 +16,29 @@ data class SearchResult(
     val pageSize: Int = 0,
     val chapterIndex: Int = 0,
     val pageIndex: Int = 0,
+    /** 命中起点在 [resultText] 片段内的字符下标（含，与片段文本同一把尺子）。 */
     val queryIndexInResult: Int = 0,
+    /** 命中起点在章节全文内的字符下标（含，锚点回退 / 方向过滤用）。 */
     val queryIndexInChapter: Int = 0,
     val isRegex: Boolean = false,
     val contentAnchor: ContentSearchAnchor? = null,
+    /** true=命中落在章节名前缀内（章节名命中）；false=正文命中。 */
+    val isTitleHit: Boolean = false,
+    /** 命中词在片段内的字符长度；<=0 时按 [query].length 兜底。 */
+    val queryMatchLength: Int = 0,
 ) {
-    fun getHtmlCompat(textColor: String, accentColor: String): Spanned {
-        if (query.isNotBlank()) {
-            if (isRegex) { // 正则表达式高亮处理
-                try {
-                    var match = Regex(query).find(resultText, 20)
-                    if (match == null) {
-                        match = Regex(query).find(resultText)
-                    }
-                    if (match != null) {
-                        val matchedText = match.value
-                        val start = match.range.first
-                        val end = match.range.last + 1
-                        val leftString = resultText.take(start)
-                        val rightString = resultText.substring(end)
-                        val html = if (AppConfig.isEInkMode) {
-                            // 墨水屏模式：使用下划线
-                            buildString {
-                                append("<u>${chapterTitle}</u>")
-                                append("<br>")
-                                append(leftString)
-                                append("<u>${matchedText}</u>")
-                                append(rightString)
-                            }
-                        } else {
-                            // 普通模式：使用颜色
-                            buildString {
-                                append(chapterTitle.colorTextForHtml(accentColor))
-                                append("<br>")
-                                append(leftString.colorTextForHtml(textColor))
-                                append(matchedText.colorTextForHtml(accentColor))
-                                append(rightString.colorTextForHtml(textColor))
-                            }
-                        }
-                        return HtmlCompat.fromHtml(html, HtmlCompat.FROM_HTML_MODE_LEGACY)
-                    } else {
-                        return getNormalHtml(textColor)
-                    }
-                } catch (e: Exception) {
-                    return getNormalHtml(textColor)
-                }
-            } else {
-                // 普通搜索高亮
-                //在20个字符之后查找，因为展示内容在getResultAndQueryIndex的时候左右移动20个字符
-                var queryIndexInSurrounding = resultText.indexOf(query, 20)
-                if (queryIndexInSurrounding < 0) {
-                    queryIndexInSurrounding = resultText.indexOf(query)
-                }
-                if (queryIndexInSurrounding >= 0) {
-                    val leftString = resultText.take(queryIndexInSurrounding)
-                    val rightString = resultText.substring(queryIndexInSurrounding + query.length)
-                    // 检查是否为墨水屏模式
-                    val html = if (AppConfig.isEInkMode) {
-                        // 墨水屏模式：使用下划线
-                        buildString {
-                            append("<u>${chapterTitle}</u>")
-                            append("<br>")
-                            append(leftString)
-                            append("<u>${query}</u>")
-                            append(rightString)
-                        }
-                    } else {
-                        // 普通模式：使用颜色
-                        buildString {
-                            append(chapterTitle.colorTextForHtml(accentColor))
-                            append("<br>")
-                            append(leftString.colorTextForHtml(textColor))
-                            append(query.colorTextForHtml(accentColor))
-                            append(rightString.colorTextForHtml(textColor))
-                        }
-                    }
-                    return HtmlCompat.fromHtml(html, HtmlCompat.FROM_HTML_MODE_LEGACY)
-                } else {
-                    return getNormalHtml(textColor)
-                }
-            }
-        } else {
-            return getNormalHtml(textColor)
+
+    /**
+     * 命中在片段内的闭合区间。起点为负、长度非正、越出片段长度时返回 null——
+     * 渲染层据此只画纯文本，不猜测高亮位置，也不在片段里重新查下标。
+     */
+    val highlightRange: IntRange?
+        get() {
+            val start = queryIndexInResult
+            val length = queryMatchLength.takeIf { it > 0 } ?: query.length
+            if (start < 0 || length <= 0) return null
+            val end = start + length
+            if (end > resultText.length) return null
+            return start until end
         }
-    }
-
-    private fun getNormalHtml(textColor: String): Spanned {
-        val html = if (AppConfig.isEInkMode) {
-            resultText
-        } else {
-            resultText.colorTextForHtml(textColor)
-        }
-        return HtmlCompat.fromHtml(html, HtmlCompat.FROM_HTML_MODE_LEGACY)
-    }
-
-    private fun String.colorTextForHtml(textColor: String) =
-        "<font color=#${textColor}>$this</font>"
-
 }
