@@ -39,7 +39,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * 发现页壳宿主：三态真实驱动，三个回调接回既有页面。
+ * 发现页壳宿主：三态真实驱动，回调接回既有页面。
  *
  * 为什么放这里：[ShellPageSlot] 只负责把槽位挂进来；加载编排、线程切换、典籍打开兜底、
  * 专题半屏详情都在本壳收口，页面自绘屏 [InkExploreScreen] 不另持有数据层引用。
@@ -48,11 +48,18 @@ import kotlinx.coroutines.withContext
  *  - 首屏 Loading；装配成功且三组全空 → Empty；装配抛错 → Error（带原始消息与重试）；
  *  - 重试重新走 [ExploreDataSource.loadContent]，不缓存上一次坏状态；
  *  - 低档位判定复用 [InkSpec.isLowSpec]，不自造第二套低端启发式。
+ *
+ * 行级跳转收口：书籍 / 分组 / 检索 / 内容库回调由壳槽 [ShellPageSlot] 经 [ExploreNavigation]
+ * 收口；本壳不内联这些入口的 Intent，只把回调透传给页面屏。
  */
 @Composable
 fun ExploreScreenHost(
     modifier: Modifier = Modifier,
     lowSpec: Boolean = InkSpec.isLowSpec(),
+    onOpenBook: (String) -> Unit = {},
+    onOpenGroup: () -> Unit = {},
+    onSearch: () -> Unit = {},
+    onOpenLibrary: (ContentLibraryEntry) -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -65,7 +72,10 @@ fun ExploreScreenHost(
         scope.launch(Dispatchers.IO) {
             val result = runCatching { ExploreDataSource.loadContent() }
             withContext(Dispatchers.Main) {
-                result.onSuccess { content ->
+                result.onSuccess { raw ->
+                    // 内容库五条目（字典 / 地名 / 人物 / 典故 / 名物）由静态目录装配，挂进本屏状态，
+                    // 页面屏渲染真列表并回 [onOpenLibrary] 收口跳转。
+                    val content = raw.copy(libraryEntries = exploreLibraryEntries())
                     state = if (content.battles.isEmpty() &&
                         content.classics.isEmpty() &&
                         content.topics.isEmpty()
@@ -89,6 +99,10 @@ fun ExploreScreenHost(
             state = state,
             lowSpec = lowSpec,
             onRetry = ::reload,
+            onOpenBook = onOpenBook,
+            onOpenGroup = onOpenGroup,
+            onSearchClick = onSearch,
+            onOpenLibrary = onOpenLibrary,
             onBattleClick = {
                 // 战役 → 推演页；ReplayActivity 固定挂种子战役回放链，启动失败弹可读提示。
                 runCatching { context.startActivity<ReplayActivity>() }
@@ -114,24 +128,26 @@ fun ExploreScreenHost(
             },
             onTopicClick = { topic -> topicDetail = topic },
             onTagClick = { tag ->
-                // D21 六标签卡只做跳转入口（索引:223）：五张接既有 Activity，名物卡暂无独立页，
-                // 先给可读提示而不是留死键；D16 详情页落地后在此换真跳转。
-                val target = when (tag) {
-                    ExploreTag.Map -> io.legado.app.ui.main.PlaceMapActivity::class.java
-                    ExploreTag.World -> io.legado.app.ui.map.globe.host.GlobeActivity::class.java
-                    ExploreTag.Marx -> io.legado.app.ui.tool.marx.MarxActivity::class.java
-                    ExploreTag.Cpc -> io.legado.app.ui.tool.cpc.CpcActivity::class.java
-                    ExploreTag.Battle -> ReplayActivity::class.java
-                    ExploreTag.Artifact -> null
-                }
-                if (target == null) {
-                    context.toastOnUi("名物索引整编中，稍后开放")
-                } else {
-                    runCatching { context.startActivity(android.content.Intent(context, target)) }
-                        .onFailure {
-                            AppLog.put("发现页标签打开失败：$tag", it)
-                            context.toastOnUi("这个入口暂时打不开，稍后再试")
-                        }
+                // D21 六标签卡只做跳转入口（索引:223）：五张接既有 Activity；名物卡回内容库条目
+                // （ArtifactDetailActivity 目录模式），由 [onOpenLibrary] 统一收口。
+                when (tag) {
+                    ExploreTag.Map -> runCatching {
+                        context.startActivity(android.content.Intent(context, io.legado.app.ui.main.PlaceMapActivity::class.java))
+                    }.onFailure { AppLog.put("发现页地图入口失败", it); context.toastOnUi("这个入口暂时打不开，稍后再试") }
+                    ExploreTag.World -> runCatching {
+                        context.startActivity(android.content.Intent(context, io.legado.app.ui.map.globe.host.GlobeActivity::class.java))
+                    }.onFailure { AppLog.put("发现页地球仪入口失败", it); context.toastOnUi("这个入口暂时打不开，稍后再试") }
+                    ExploreTag.Marx -> runCatching {
+                        context.startActivity(android.content.Intent(context, io.legado.app.ui.tool.marx.MarxActivity::class.java))
+                    }.onFailure { AppLog.put("发现页马克思入口失败", it); context.toastOnUi("这个入口暂时打不开，稍后再试") }
+                    ExploreTag.Cpc -> runCatching {
+                        context.startActivity(android.content.Intent(context, io.legado.app.ui.tool.cpc.CpcActivity::class.java))
+                    }.onFailure { AppLog.put("发现页党史入口失败", it); context.toastOnUi("这个入口暂时打不开，稍后再试") }
+                    ExploreTag.Battle -> runCatching {
+                        context.startActivity(android.content.Intent(context, ReplayActivity::class.java))
+                    }.onFailure { AppLog.put("发现页战役入口失败", it); context.toastOnUi("这个入口暂时打不开，稍后再试") }
+                    ExploreTag.Artifact -> exploreLibraryEntries().firstOrNull { it.key == "artifact" }
+                        ?.let(onOpenLibrary)
                 }
             },
         )

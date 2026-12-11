@@ -91,6 +91,9 @@ fun InkExploreScreen(
     onRetry: () -> Unit = {},
     onSearchClick: (() -> Unit)? = null,
     onTagClick: (ExploreTag) -> Unit = {},
+    onOpenBook: (String) -> Unit = {},
+    onOpenGroup: () -> Unit = {},
+    onOpenLibrary: (ContentLibraryEntry) -> Unit = {},
     heroDrafts: List<io.legado.app.ui.main.discover.HeroCardDraft> = emptyList(),
     onHeroClick: (io.legado.app.ui.card.HeroKind) -> Unit = {},
     /** 生字本待复习数：null 表示数据源未接线（渲染空态卡），>=0 渲染真实计数，不伪造。 */
@@ -143,6 +146,9 @@ fun InkExploreScreen(
                             onTopicClick = onTopicClick,
                             onSearchClick = onSearchClick,
                             onTagClick = onTagClick,
+                            onOpenBook = onOpenBook,
+                            onOpenGroup = onOpenGroup,
+                            onOpenLibrary = onOpenLibrary,
                             heroDrafts = heroDrafts,
                             onHeroClick = onHeroClick,
                             notebookCount = notebookCount,
@@ -210,6 +216,9 @@ private fun ContentRoll(
     onTopicClick: (AllusionTopic) -> Unit,
     onSearchClick: (() -> Unit)?,
     onTagClick: (ExploreTag) -> Unit,
+    onOpenBook: (String) -> Unit,
+    onOpenGroup: () -> Unit,
+    onOpenLibrary: (ContentLibraryEntry) -> Unit,
     heroDrafts: List<io.legado.app.ui.main.discover.HeroCardDraft>,
     onHeroClick: (io.legado.app.ui.card.HeroKind) -> Unit,
     notebookCount: Int?,
@@ -268,9 +277,14 @@ private fun ContentRoll(
                 )
             }
         }
+        item(key = "col_library") {
+            RollColumn(index = 5, lowSpec = lowSpec, width = 260.dp.fitted()) {
+                LibraryColumn(entries = state.libraryEntries, onOpenLibrary = onOpenLibrary)
+            }
+        }
         if (heroDrafts.isNotEmpty()) {
             item(key = "col_hero") {
-                RollColumn(index = 5, lowSpec = lowSpec, width = 300.dp.fitted()) {
+                RollColumn(index = 6, lowSpec = lowSpec, width = 300.dp.fitted()) {
                     HeroColumn(heroDrafts = heroDrafts, onHeroClick = onHeroClick)
                 }
             }
@@ -739,6 +753,84 @@ private fun HeroColumn(
                     .semantics { contentDescription = "${draft.title}，${draft.subtitle}" },
                 onClick = { onHeroClick(draft.kind) },
             )
+            Spacer(Modifier.height(InkExploreTokens.CardGap))
+        }
+    }
+}
+
+/**
+ * 库藏列：内容库五条目（字典 / 地名 / 人物 / 典故 / 名物）真列表渲染；
+ * READY 条目点击回 [onOpenLibrary] 收口跳转，GAP 条目置灰展示现状落点，不拉起。
+ */
+@Composable
+private fun LibraryColumn(
+    entries: List<ContentLibraryEntry>,
+    onOpenLibrary: (ContentLibraryEntry) -> Unit,
+) {
+    Column(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier
+                    .width(3.dp)
+                    .height(16.dp)
+                    .background(InkExploreTokens.ColorDivider)
+            )
+            Spacer(Modifier.width(10.dp))
+            BasicText(
+                text = "库藏",
+                style = TextStyle(
+                    fontFamily = FontFamily.Serif,
+                    fontSize = CardTokens.text14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = InkExploreTokens.TextPrimary,
+                ),
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        entries.forEach { entry ->
+            val interaction = rememberInkCardInteraction()
+            val enabled = entry.status == LibraryEntryStatus.READY && entry.target != null
+            val dim = pressDimAlpha(interaction.pressed && enabled)
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .alpha(dim)
+                    .clip(RoundedCornerShape(CardTokens.cardRadius))
+                    .background(InkExploreTokens.BgSurface)
+                    .border(
+                        width = 1.dp,
+                        color = InkExploreTokens.ColorDivider,
+                        shape = RoundedCornerShape(CardTokens.cardRadius),
+                    )
+                    .semantics { contentDescription = "${entry.title}，${entry.subtitle}" }
+                    .inkClickable(interaction, if (enabled) { { onOpenLibrary(entry) } } else null)
+                    .padding(CardTokens.cardGap)
+            ) {
+                Column {
+                    BasicText(
+                        text = entry.title,
+                        style = TextStyle(
+                            fontFamily = FontFamily.Serif,
+                            fontSize = CardTokens.text14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = InkExploreTokens.TextPrimary,
+                        ),
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    BasicText(
+                        text = if (entry.status == LibraryEntryStatus.READY) {
+                            entry.subtitle
+                        } else {
+                            entry.gapNote.ifBlank { entry.subtitle }
+                        },
+                        style = TextStyle(
+                            fontFamily = FontFamily.Serif,
+                            fontSize = CardTokens.text10.sp,
+                            color = InkExploreTokens.TextTertiary,
+                        ),
+                    )
+                }
+            }
             Spacer(Modifier.height(InkExploreTokens.CardGap))
         }
     }

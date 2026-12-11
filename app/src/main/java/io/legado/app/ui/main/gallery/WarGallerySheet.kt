@@ -30,7 +30,14 @@ import io.legado.app.ui.components.InkHalfSheet
 import io.legado.app.ui.main.BattleActivity
 import io.legado.app.ui.main.PlaceMapActivity
 import io.legado.app.ui.map.astro.SkyActivity
+import io.legado.app.ui.map.chronicle.ChronicleHostActivity
+import io.legado.app.ui.map.chronicle.ChronicleTarget
 import io.legado.app.ui.map.globe.host.GlobeActivity
+import io.legado.app.ui.map.inspect.AstroInspectHostActivity
+import io.legado.app.ui.map.inspect.AstroInspectTarget
+import io.legado.app.ui.map.projroute.ProjRouteHostActivity
+import io.legado.app.ui.map.projroute.ProjRouteTarget
+import io.legado.app.ui.skin.spec.SpecBookHostActivity
 import io.legado.app.utils.toastOnUi
 
 /**
@@ -95,6 +102,54 @@ fun WarGallerySheet(
                 subtitle = "名物年代 · 三槽年表 · 时间轴",
                 onClick = { launchTimeline(context) },
             )
+            GalleryRow(
+                seal = "辨",
+                title = "星等外观对照",
+                subtitle = "AstromarkHost · 半径 / 透明度 / 可见性",
+                onClick = { launchAstroInspect(context, AstroInspectTarget.MARK) },
+            )
+            GalleryRow(
+                seal = "损",
+                title = "战损推演",
+                subtitle = "BattlelossHost · 平方律余量对照",
+                onClick = { launchAstroInspect(context, AstroInspectTarget.LOSS) },
+            )
+            GalleryRow(
+                seal = "榜",
+                title = "战功榜",
+                subtitle = "BattlerankHost · 加权排序对照",
+                onClick = { launchAstroInspect(context, AstroInspectTarget.RANK) },
+            )
+            GalleryRow(
+                seal = "编",
+                title = "编年事件查阅",
+                subtitle = "ChronoscanHost · 按年排布时间轴",
+                onClick = { launchChronicle(context, ChronicleTarget.CHRONICLE) },
+            )
+            GalleryRow(
+                seal = "谶",
+                title = "谶兆异象查阅",
+                subtitle = "OmenreadHost · 征兆词命中判定",
+                onClick = { launchChronicle(context, ChronicleTarget.OMEN) },
+            )
+            GalleryRow(
+                seal = "算",
+                title = "投影换算",
+                subtitle = "MercprojHost · 经纬 ↔ 世界像素",
+                onClick = { launchProjRoute(context, ProjRouteTarget.PROJ) },
+            )
+            GalleryRow(
+                seal = "巡",
+                title = "巡游路径",
+                subtitle = "MapRouteHost · 航点成线与游标",
+                onClick = { launchProjRoute(context, ProjRouteTarget.ROUTE) },
+            )
+            GalleryRow(
+                seal = "装",
+                title = "装帧规格",
+                subtitle = "回纹 / 烫银 / 装订 / 拱架构造规格对照",
+                onClick = { launchSpecBook(context) },
+            )
         }
     }
 }
@@ -135,6 +190,34 @@ private fun launchTimeline(context: Context) = runCatching {
     context.startActivity(Intent(context, InkTimelineActivity::class.java))
 }.onFailure {
     context.toastOnUi("纪年页暂时打不开，稍后再试")
+}
+
+/** 星图天象对照面板：Intent 仅由 [AstroInspectHostActivity.launchIntent] 构造，不自拼 extra。 */
+private fun launchAstroInspect(context: Context, target: AstroInspectTarget) = runCatching {
+    context.startActivity(AstroInspectHostActivity.launchIntent(context, target))
+}.onFailure {
+    context.toastOnUi("对照面板暂时打不开，稍后再试")
+}
+
+/** 编年 / 谶兆查阅器：面板目标经 [ChronicleHostActivity.launchIntent] 构造。 */
+private fun launchChronicle(context: Context, target: ChronicleTarget) = runCatching {
+    context.startActivity(ChronicleHostActivity.launchIntent(context, target))
+}.onFailure {
+    context.toastOnUi("编年页暂时打不开，稍后再试")
+}
+
+/** 投影 / 巡游查看器：面板目标经 [ProjRouteHostActivity.launchIntent] 构造。 */
+private fun launchProjRoute(context: Context, target: ProjRouteTarget) = runCatching {
+    context.startActivity(ProjRouteHostActivity.launchIntent(context, target))
+}.onFailure {
+    context.toastOnUi("投影页暂时打不开，稍后再试")
+}
+
+/** 装帧规格展览：唯一启动口 [SpecBookHostActivity.launchIntent]。 */
+private fun launchSpecBook(context: Context) = runCatching {
+    context.startActivity(SpecBookHostActivity.launchIntent(context))
+}.onFailure {
+    context.toastOnUi("装帧规格暂时打不开，稍后再试")
 }
 
 /**

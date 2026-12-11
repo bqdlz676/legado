@@ -7,10 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -26,8 +23,7 @@ import io.legado.app.ui.config.b3.B3SettingScreen
 import io.legado.app.ui.main.bookshelf.InkShelfFragment
 import io.legado.app.ui.main.bookshelf.ShelfSearchRouter
 import io.legado.app.ui.main.explore.ExploreNavigation
-import io.legado.app.ui.main.explore.InkExploreScreen
-import io.legado.app.ui.main.explore.rememberExploreLoadState
+import io.legado.app.ui.main.explore.ExploreScreenHost
 
 /**
  * B2 壳内页面挂载槽：三槽各自的页面编排归后续批次，未接线槽只给空态兜底占位，
@@ -36,7 +32,7 @@ import io.legado.app.ui.main.explore.rememberExploreLoadState
  * 挂载位：
  *  - [ShellTab.BOOKSHELF] → 书架批次：[InkShelfFragment] 宿主接回 Compose 槽位
  *    （FragmentContainerView + 事务内嵌；书籍流 / 检索 VM / 视差桥 / 投递口在 Fragment 侧接线）；
- *  - [ShellTab.EXPLORE]   → 发现批次：[InkExploreScreen] 数据流接线（书架 / 分组 / 书源只读流）；
+ *  - [ShellTab.EXPLORE]   → 发现批次：[ExploreScreenHost] 整壳组合挂载，行级跳转经 ExploreNavigation 收口；
  *  - [ShellTab.SETTINGS]  → B3 设置批次：[B3SettingScreen] 已接线（偏好 / 分组 / 搜索 / 备份）。
  *
  * 编号漂移回写（N7）：缺口盘点曾称 B5、旧注释曾称 B6，以最新派单口径 B3 为准。
@@ -64,8 +60,8 @@ fun ShellPageSlot(
 }
 
 /**
- * 发现页宿主：订阅 [rememberExploreLoadState] 只读流；行级跳转统一经 [ExploreNavigation] 收口，
- * 壳槽不持有 Intent / 不拉起 Activity。
+ * 发现页宿主：整壳 [ExploreScreenHost] 由本槽组合挂载；行级跳转统一经 [ExploreNavigation]
+ * 收口，壳槽不持有 Intent / 不拉起 Activity。
  *
  * - 继续阅读 / 分组内单本 → [ExploreNavigation.openBook]，extra `bookUrl`（与书架 openBook 同口径）；
  * - 分组落点 → [ExploreNavigation.openGroup]（书架管理既有宿主，无 extra）；
@@ -75,17 +71,12 @@ fun ShellPageSlot(
 @Composable
 private fun ExploreSlot(modifier: Modifier) {
     val context = LocalContext.current
-    var retryTick by remember { mutableStateOf(0) }
-    val state = rememberExploreLoadState(retryKey = retryTick)
-
-    InkExploreScreen(
-        state = state,
+    ExploreScreenHost(
         modifier = modifier,
         onOpenBook = { bookUrl -> ExploreNavigation.openBook(context, bookUrl) },
         onOpenGroup = { ExploreNavigation.openGroup(context) },
         onSearch = { ShelfSearchRouter.openShelfSearch(context) },
         onOpenLibrary = { entry -> ExploreNavigation.open(context, entry) },
-        onRetry = { retryTick++ },
     )
 }
 

@@ -69,6 +69,12 @@ class PlaceMapActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        // TERRAIN_3D 直达钩子：terrainMode=TERRAIN_3D（或 terrain3d=true）进入即落 3D 地形档，
+        // 与军图聚合「舆图地球仪」进入即 3D 口径一致；缺省回落二维沙盘。
+        val terrain3d = intent.getStringExtra("terrainMode") == "TERRAIN_3D" ||
+            intent.getBooleanExtra("terrain3d", false)
+        if (terrain3d) layerMode = TerrainLayerMode.TERRAIN_3D
+
         val name = intent.getStringExtra("name").orEmpty()
 
         val wlat = intent.getDoubleExtra("wlat", Double.NaN)
