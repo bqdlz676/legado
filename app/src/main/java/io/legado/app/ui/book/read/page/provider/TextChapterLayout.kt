@@ -15,6 +15,7 @@ import android.text.style.URLSpan
 import io.legado.app.constant.AppLog
 import io.legado.app.constant.AppPattern
 import io.legado.app.constant.PageAnim
+import io.legado.app.core.text.layout.justify.Justifier
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookChapter
 import io.legado.app.help.book.BookContent
@@ -766,6 +767,24 @@ class TextChapterLayout(
         if (textPaint.color != textColor) {
             textPaint.color = textColor
         }
+        // HTML 富文本主线：先交引擎段落级断行 + 对齐 + 实测行内几何；逐字 span 与内嵌图片
+        // 仍按槽回注的原文下标回查原 Spanned 保住映射。引擎掉线 / 校验失败记痕后返回 null，
+        // 走下方旧 StaticLayout 兜底分支，旧路径不删除、不把富文本降级成纯文本。
+        val coreHtmlBreaks = CoreEngineBridge.tryComposeHtml(
+            spanned = spanned,
+            paint = textPaint,
+            textSizePx = textPaint.textSize,
+            availableWidthPx = layoutWidth,
+            pageHeightPx = visibleHeight,
+            alignMode = if (textFullJustify) Justifier.AlignMode.JUSTIFY else Justifier.AlignMode.LEFT,
+            chapterIndex = bookChapter.index,
+            reviewCharWidth = reviewCharWidth,
+            notes = emptyList(),
+        )
+        if (coreHtmlBreaks != null) {
+            layoutCoreHtmlLines(spanned, coreHtmlBreaks, layoutWidth, imageStyle)
+            return
+        }
         val staticLayout = if (atLeastApi28) {
             StaticLayout.Builder.obtain(measuredSpanned, 0, measuredSpanned.length, textPaint, layoutWidth)
                 .setIncludePad(true)
@@ -999,6 +1018,186 @@ class TextChapterLayout(
     }
 
     /**
+     * 引擎几何接管的 HTML 富文本行装配。
+     *
+     * 〔映射保住方式〕引擎只吃纯文本串；逐字 span（字号 / 颜色 / 链接）与内嵌图片替换槽
+     * 不下沉引擎，装配时按槽回注的原文下标（`CoreCharGeom.start / end`）回查原 [Spanned]，
+     * 与旧 StaticLayout 路径同一套 `extractTextSize / extractTextColor / extractLinkUrl` 与
+     * ImageSpan / ReplacementSpan 分支；x / width 取引擎实测槽几何，不再读原生 `getPrimaryHorizontal`。
+     * 行内两端对齐余量已由引擎 Justifier 折进槽间隙，本路径不再二次摊算（旧 `justifyHtmlLine`
+     * 只服务原生兜底行）。
+     */
+    private suspend fun layoutCoreHtmlLines(
+        spanned: Spanned,
+        coreBreaks: CoreParagraphGeometry,
+        layoutWidth: Int,
+        imageStyle: String?,
+    ) {
+        val chapterStart = chapterPosition()
+        for (lineIndex in 0 until coreBreaks.lineCount) {
+            val lineStart = coreBreaks.starts[lineIndex]
+            val lineEnd = coreBreaks.ends[lineIndex]
+            if (lineStart == lineEnd) {
+                continue
+            }
+            val geom = coreBreaks.lines[lineIndex]
+            val (leftInset, rightInset) = highlightLineInsets(chapterStart + lineStart, chapterStart + lineEnd)
+            val width = (layoutWidth - leftInset - rightInset).coerceAtLeast(1)
+            val textLine = TextLine(
+                isHtml = true,
+                reviewTitleOffset = reviewTitleOffset,
+            )
+            val lineText = StringBuilder()
+            val lineHeight = contentPaintTextHeight
+            prepareNextPageIfNeed(durY + lineHeight)
+            textLine.startX = absStartX + leftInset + (geom.slots.firstOrNull()?.x ?: 0f)
+            if (doublePage) {
+                textLine.isLeftLine = absStartX < viewWidth / 2
+            }
+            textLine.upTopBottom(durY, lineHeight, contentPaintFontMetrics)
+            if ((lineStart until lineEnd).any { highlightSpacing[chapterStart + it]?.textAscent != null }) {
+                textLine.lineBase = textLine.lineTop + contentPaintFontMetrics.ascent
+            }
+
+            val columns = mutableListOf<BaseColumn>()
+            val inlineImages = arrayListOf<Pair<Int, ImageColumn>>()
+            geom.slots.forEachIndexed { _, slot ->
+                val offset = slot.start
+                val char = slot.char
+                lineText.append(char)
+                if (char == "\n") {
+                    textLine.isParagraphEnd = true
+                    durY += lineHeight * paragraphSpacing / 10f //段距
+                    return@forEachIndexed
+                }
+                val textSize = extractTextSize(spanned, offset, contentPaint.textSize)
+                val textColor = extractTextColor(spanned, offset)
+                val linkUrl = extractLinkUrl(spanned, offset)
+                val slotLeft = leftInset + slot.x
+                val slotRight = slot.x + slot.width
+                val columnCount = columns.size
+                var needAddText = true
+
+                spanned.getSpans(offset, offset + 1, ImageSpan::class.java).firstOrNull()?.let { span ->
+                    val source = span.source ?: return@let
+                    val urlMatcher = paramPattern.matcher(source)
+                    if (urlMatcher.find()) {
+                        val urlOptionStr = source.substring(urlMatcher.end())
+                        val urlOption = GSON.fromJsonObject<Map<String, String>>(urlOptionStr).getOrNull()
+                            ?: return@let
+                        var iStyle = urlOption["style"]
+                        val widthOpt = urlOption["width"]
+                        val click = urlOption["click"]
+                        var imgSize = ImageProvider.getImageSize(book, source, ReadBook.bookSource)
+                        widthOpt?.let { widthValue ->
+                            if (widthValue.endsWith("%")) {
+                                widthValue.dropLast(1).toIntOrNull()?.let { percentage ->
+                                    val imgWidth = layoutWidth * percentage / 100
+                                    val (sizeHeight, sizeWidth) = imgSize
+                                    imgSize = Size(imgWidth, sizeHeight * imgWidth / sizeWidth)
+                                }
+                            } else {
+                                widthValue.toIntOrNull()?.let { widthValueInt ->
+                                    val (sizeHeight, sizeWidth) = imgSize
+                                    imgSize = Size(widthValueInt, sizeHeight * widthValueInt / sizeWidth)
+                                }
+                            }
+                        }
+                        if (iStyle == null) {
+                            iStyle = if (imgSize.width < 80 && imgSize.height < 80) {
+                                "text"
+                            } else {
+                                imageStyle
+                            }
+                        }
+                        when (iStyle?.uppercase()) {
+                            "TEXT" -> {
+                                ImageProvider.cacheImage(book, source, ReadBook.bookSource)
+                                val imageColumn = ImageColumn(
+                                    start = absStartX + slotLeft,
+                                    end = absStartX + slotRight,
+                                    src = source,
+                                    click = click,
+                                )
+                                columns.add(imageColumn)
+                                inlineImages.add(offset to imageColumn)
+                            }
+                            else -> setTypeImage(
+                                book, source, contentPaintTextHeight, iStyle, imgSize, click,
+                                htmlSourcePosition = offset,
+                            )
+                        }
+                    } else {
+                        val imgSize = ImageProvider.getImageSize(book, source, ReadBook.bookSource)
+                        setTypeImage(
+                            book, source, contentPaintTextHeight, imageStyle, imgSize, null,
+                            htmlSourcePosition = offset,
+                        )
+                    }
+                    needAddText = false
+                }
+
+                spanned.getSpans(offset, offset + 1, ReplacementSpan::class.java).firstOrNull()?.let { _ ->
+                    if (char == HR_PLACE_CHAR) {
+                        columns.add(
+                            TextHtmlColumn(
+                                (absStartX + leftInset).toFloat(),
+                                (absStartX + leftInset + width - paddingRight).toFloat(),
+                                HR_PLACE_STR,
+                                textSize,
+                                textColor,
+                                linkUrl,
+                            )
+                        )
+                        needAddText = false
+                    }
+                }
+
+                if (needAddText) {
+                    columns.add(
+                        TextHtmlColumn(
+                            absStartX + slotLeft,
+                            absStartX + slotRight,
+                            char,
+                            textSize,
+                            textColor,
+                            linkUrl,
+                        )
+                    )
+                }
+                for (index in columnCount until columns.size) {
+                    applyHighlightSpacing(columns[index], textLine, chapterStart + offset,
+                        isFirst = index == 0)
+                    val column = columns[index]
+                    val inset = highlightSpacing[chapterStart + offset]
+                    if ((column is TextHtmlColumn || column is ImageColumn) && inset?.metricStyle == null) {
+                        highlightSpacing.nativeHtmlWidths[chapterStart + offset]?.let { nativeWidth ->
+                            column.end = column.start + nativeWidth
+                        }
+                    }
+                }
+            }
+
+            textLine.addColumns(columns)
+            calcTextLinePosition(textPages, textLine, stringBuilder.length)
+            paragraphItems.mapSourceLine(lineStart, lineEnd, textLine.chapterPosition)
+            inlineImages.forEach { (sourcePosition, imageColumn) ->
+                paragraphItems.mapSourceImage(
+                    sourcePosition,
+                    textLine.chapterPosition + sourcePosition - lineStart,
+                    imageColumn.click,
+                )
+            }
+            stringBuilder.append(lineText)
+            pendingTextPage.addLine(textLine)
+            durY += lineHeight * lineSpacingExtra //行距
+            if (pendingTextPage.height < durY) {
+                pendingTextPage.height = durY
+            }
+        }
+    }
+
+    /**
      * 对HTML行进行两端对齐
      */
     private fun justifyHtmlLine(
@@ -1183,18 +1382,20 @@ class TextChapterLayout(
         } else {
             availableLineWidth
         }
-        // 主线：先交 core.text.layout 引擎排横排正文，只取断行边界；引擎掉线 / 版面
-        // 不合法 / 前置特性不在覆盖范围时返回 null 并在 CoreEngineBridge 留痕，
-        // 随后回退下方旧布局分支（ZhLayout / StaticLayout），旧路径不删除。
+        // 标题对齐裁决：居中 / 靠右交引擎 Justifier 的 CENTER / RIGHT 落位；章评留白与
+        // 行尾注标仍归旧标题路径，引擎只接管行内对齐几何。
+        val titleAlign = when {
+            !isTitle && !isTitleNumber -> null
+            isMiddleTitle -> Justifier.AlignMode.CENTER
+            isRightTitle -> Justifier.AlignMode.RIGHT
+            else -> Justifier.AlignMode.LEFT
+        }
+        // 主线：先交 core.text.layout 引擎排横排正文，取断行边界 + 实测行内几何；引擎掉线 /
+        // 版面不合法 / 前置特性不在覆盖范围时返回 null 并在 CoreEngineBridge 留痕，
+        // 随后回退下方旧布局分支（ZhLayout / StaticLayout / StaticLayout.Builder），旧路径不删除。
         val coreBreaks = when {
             useZhLayout -> CoreEngineBridge.skip(
                 "setTypeText", "useZhLayout: 中文定制断行走 ZhLayout 旧支线", "ZhLayout"
-            )
-            isTitle || isTitleNumber -> CoreEngineBridge.skip(
-                "setTypeText", "title: 标题居中/靠右与章评留白由旧标题路径处置", "StaticLayout"
-            )
-            hangingWidth > 0f -> CoreEngineBridge.skip(
-                "setTypeText", "hanging-punctuation: 段首标点悬挂由旧路径处置", "StaticLayout.Builder"
             )
             highlightSpacing.hasTextMetrics -> CoreEngineBridge.skip(
                 "setTypeText", "highlight text metrics: 行高度量覆盖由旧高亮路径处置", "StaticLayout"
@@ -1206,10 +1407,16 @@ class TextChapterLayout(
                 textSizePx = textPaint.textSize,
                 availableWidthPx = textLayoutWidth,
                 pageHeightPx = visibleHeight,
-                indentChars = 0,
-                justify = textFullJustify,
+                indentChars = if (isFirstLine) paragraphIndent.length else 0,
+                alignMode = titleAlign ?: if (textFullJustify) {
+                    Justifier.AlignMode.JUSTIFY
+                } else {
+                    Justifier.AlignMode.LEFT
+                },
+                hangingIndent = hangingWidth > 0f,
                 chapterIndex = bookChapter.index,
                 reviewCharWidth = reviewCharWidth,
+                notes = emptyList(),
             )
         }
         val layout: Layout? = if (coreBreaks == null) {

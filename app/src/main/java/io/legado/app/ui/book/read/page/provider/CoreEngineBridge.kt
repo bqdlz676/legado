@@ -1,5 +1,6 @@
 package io.legado.app.ui.book.read.page.provider
 
+import android.text.Spanned
 import android.text.TextPaint
 import io.legado.app.core.text.layout.compose.ComposeLayer
 import io.legado.app.core.text.layout.compose.ComposeRequest
@@ -8,6 +9,7 @@ import io.legado.app.core.text.layout.compose.Orientation
 import io.legado.app.core.text.layout.compose.PageSpec
 import io.legado.app.core.text.layout.compose.PlacedLine
 import io.legado.app.core.text.layout.compose.TextStyle
+import io.legado.app.core.text.layout.footnote.NoteRef
 import io.legado.app.core.text.layout.justify.Justifier
 
 /**
@@ -16,19 +18,18 @@ import io.legado.app.core.text.layout.justify.Justifier
  * 〔职责边界〕
  * - 本桥把一段横排正文送进引擎 [LayoutComposer] 拿回断行边界（半开区间 `[start, end)`），
  *   再用已持有 [TextPaint] 逐字实测宽，交引擎公共入口 [Justifier] 分配行内 x / 尾随间隙
- *   与两端对齐拉伸量，随 [CoreParagraphGeometry] 回注旧行循环；引擎不接管字形绘制。
+ *   与对齐 / 两端对齐拉伸量，随 [CoreParagraphGeometry] 回注旧行循环；引擎不接管字形绘制。
  * - 引擎内部任一层掉线、抛异常、或产出版面不能覆盖原文时，本桥返回 null 并把原因记进
  *   [traces]；调用方随后回退旧布局（ZhLayout / StaticLayout），降级不允许静默发生，每条
  *   记录都能回源到调用点与掉线层。
  * - 竖排（[Orientation.VERTICAL]）在本接线上是可选支线，当前正文主线只接横排；中文定制
- *   断行 [ZhLayout]、段首标点悬挂、标题对齐、高亮行高度量等旧特性不在引擎覆盖范围内，
- *   前置裁决不通过即记痕跳过。
+ *   断行 [ZhLayout]、高亮行高度量等旧特性不在引擎覆盖范围内，前置裁决不通过即记痕跳过。
  */
 
 /**
  * 一次引擎跳过 / 降级留痕。
  *
- * @property callSite 发起排版的旧路径方法名，如 `setTypeText`。
+ * @property callSite 发起排版的旧路径方法名，如 `setTypeText` / `setTypeHtml`。
  * @property layer 引擎点名的掉线层；前置条件不满足、入口异常或版面校验失败时为 null。
  * @property reason 可读原因（异常消息 / 类名 / 校验失败摘要），不向用户暴露内部栈。
  * @property fallback 回退到的旧路径标识：`ZhLayout` / `StaticLayout` / `StaticLayout.Builder`。
@@ -68,7 +69,7 @@ object CoreEngineBridge {
     }
 
     /**
-     * 尝试用 core 引擎排一段横排正文，回传断行边界 + 每行实测几何。
+     * 尝试用 core 引擎排一段横排纯文本正文，回传断行边界 + 每行实测几何。
      *
      * 口径：入参一律 px；引擎格宽以字号 px 为 1 格，故版心宽 / 字号同尺度换算。
      * 引擎掉线（[ComposeResult.degradedAt] 非空）、抛异常、版面覆盖校验不通过，或某行
@@ -80,10 +81,12 @@ object CoreEngineBridge {
      * @param textSizePx 正文字号 px，作为引擎字身宽与拉伸基准。
      * @param availableWidthPx 版心可用宽 px。
      * @param pageHeightPx 版心高 px，供引擎分页层参考；本接线按段落取行序列，不接管旧分页。
-     * @param indentChars 首行缩进字数；当前传 0，缩进几何仍由旧路径度量。
-     * @param justify 是否两端对齐；映射到引擎 [Justifier.AlignMode.JUSTIFY]，否则 LEFT。
+     * @param indentChars 首行缩进字数；缩进几何仍由旧路径度量，本桥只透传给对齐层。
+     * @param alignMode 行内对齐模式；正文两端对齐传 JUSTIFY，标题居中 / 靠右传 CENTER / RIGHT。
+     * @param hangingIndent 是否悬挂缩进（段首标点悬挂分支传入）；交引擎缩进策略解析。
      * @param chapterIndex 章节序号，回传引擎分页层留痕。
      * @param reviewCharWidth 评论标记字符兜底宽，透传测量器与旧 `getTextWidthsCompat` 对齐。
+     * @param notes 脚注锚清单；空表即本段无注锚。锚点行内定位结果随几何回注。
      */
     fun tryComposeHorizontal(
         callSite: String,
@@ -93,9 +96,79 @@ object CoreEngineBridge {
         availableWidthPx: Int,
         pageHeightPx: Int,
         indentChars: Int,
-        justify: Boolean,
+        alignMode: Justifier.AlignMode,
+        hangingIndent: Boolean,
         chapterIndex: Int?,
         reviewCharWidth: Float,
+        notes: List<NoteRef> = emptyList(),
+    ): CoreParagraphGeometry? = compose(
+        callSite = callSite,
+        text = text,
+        paint = paint,
+        textSizePx = textSizePx,
+        availableWidthPx = availableWidthPx,
+        pageHeightPx = pageHeightPx,
+        indentChars = indentChars,
+        alignMode = alignMode,
+        hangingIndent = hangingIndent,
+        chapterIndex = chapterIndex,
+        reviewCharWidth = reviewCharWidth,
+        notes = notes,
+    )
+
+    /**
+     * 尝试用 core 引擎排一段 HTML 富文本段落。
+     *
+     * 与纯文本入口的差别：原文取 [Spanned] 直摘字符串；逐字 span（加粗 / 斜体 / 颜色 /
+     * 字号 / 链接）与内嵌图片的映射不下沉到引擎，仍由调用方按槽回注的原文下标（`start` /
+     * `end`）回查原 [Spanned] 保住；本桥只负责断行边界、对齐模式与实测行内几何。
+     *
+     * @param spanned HTML 解析后的富文本（含 span 与图片替换槽）。
+     * @param alignMode 行内对齐模式；HTML 正文默认 LEFT，两端对齐传 JUSTIFY。
+     * @param notes 脚注锚清单；空表即本段无注锚。
+     */
+    fun tryComposeHtml(
+        spanned: Spanned,
+        paint: TextPaint,
+        textSizePx: Float,
+        availableWidthPx: Int,
+        pageHeightPx: Int,
+        alignMode: Justifier.AlignMode,
+        chapterIndex: Int?,
+        reviewCharWidth: Float,
+        notes: List<NoteRef> = emptyList(),
+    ): CoreParagraphGeometry? = compose(
+        callSite = "setTypeHtml",
+        text = spanned.toString(),
+        paint = paint,
+        textSizePx = textSizePx,
+        availableWidthPx = availableWidthPx,
+        pageHeightPx = pageHeightPx,
+        indentChars = 0,
+        alignMode = alignMode,
+        hangingIndent = false,
+        chapterIndex = chapterIndex,
+        reviewCharWidth = reviewCharWidth,
+        notes = notes,
+    )
+
+    /**
+     * 合成主流程：组装请求 → 引擎合成 → 降级 / 覆盖校验 → 逐行实测几何 → 注锚行内定位。
+     * 任一环掉线记痕返回 null；调用方回退旧布局，不在本桥内静默降级。
+     */
+    private fun compose(
+        callSite: String,
+        text: String,
+        paint: TextPaint,
+        textSizePx: Float,
+        availableWidthPx: Int,
+        pageHeightPx: Int,
+        indentChars: Int,
+        alignMode: Justifier.AlignMode,
+        hangingIndent: Boolean,
+        chapterIndex: Int?,
+        reviewCharWidth: Float,
+        notes: List<NoteRef>,
     ): CoreParagraphGeometry? {
         if (text.isEmpty()) {
             record(callSite, null, "empty text", "StaticLayout")
@@ -110,13 +183,14 @@ object CoreEngineBridge {
                 letterSpacing = 0.0,
                 lineGap = 0.0,
                 indentChars = indentChars.coerceAtLeast(0),
-                align = if (justify) Justifier.AlignMode.JUSTIFY else Justifier.AlignMode.LEFT,
+                align = alignMode,
                 orientation = Orientation.HORIZONTAL,
             ),
             page = PageSpec(
                 width = availableWidthPx.coerceAtLeast(1).toDouble(),
                 height = pageHeightPx.coerceAtLeast(1).toDouble(),
             ),
+            notes = notes,
         )
 
         val result = try {
@@ -166,9 +240,11 @@ object CoreEngineBridge {
                 lineText = lineText,
                 lineStart = line.start,
                 availableWidth = availableWidthPx.toFloat(),
-                justify = justify,
+                alignMode = alignMode,
                 paragraphStart = index == 0,
                 paragraphEnd = index == lines.lastIndex,
+                indentChars = indentChars,
+                hangingIndent = hangingIndent,
                 charWidth = paint.textSize,
                 reviewCharWidth = reviewCharWidth,
             )
@@ -193,7 +269,46 @@ object CoreEngineBridge {
             }
             geomLines.add(geom)
         }
-        return CoreParagraphGeometry(starts, ends, geomLines)
+
+        // 注锚行内定位：按原文下标回查到行与槽；匹配不到不造落点，锚点表只收定位成功项。
+        val anchors = resolveNoteAnchors(notes, geomLines)
+        val withAnchors = geomLines.map { geom ->
+            geom.copy(anchors = anchors.filter { it.lineStart == geom.lineStart })
+        }
+        return CoreParagraphGeometry(starts, ends, withAnchors)
+    }
+
+    /**
+     * 脚注锚点行内定位：锚点原文下标落在某行半开区间内，再按槽区间回查到行内槽下标与 x。
+     * 锚点跨不出任何行（下标越界 / 落在空白贴边区）时不进结果，由调用方在旧路径兜底。
+     */
+    private fun resolveNoteAnchors(
+        notes: List<NoteRef>,
+        geomLines: List<CoreLineGeom>,
+    ): List<CoreNoteAnchor> {
+        if (notes.isEmpty() || geomLines.isEmpty()) return emptyList()
+        val result = ArrayList<CoreNoteAnchor>(notes.size)
+        for (ref in notes) {
+            val line = geomLines.firstOrNull { ref.anchorOrdinal in it.lineStart until it.lineEnd }
+                ?: continue
+            var slotIndex = -1
+            geom.slots.forEachIndexed { index, slot ->
+                if (slotIndex == -1 && ref.anchorOrdinal in slot.start until slot.end) slotIndex = index
+            }
+            val slotX = slotIndex.takeIf { it >= 0 }?.let { line.slots[it].x } ?: 0f
+            result.add(
+                CoreNoteAnchor(
+                    anchorOrdinal = ref.anchorOrdinal,
+                    mark = ref.mark,
+                    noteId = ref.noteId,
+                    noteText = ref.noteText,
+                    lineStart = line.lineStart,
+                    slotIndex = slotIndex,
+                    slotX = slotX,
+                ),
+            )
+        }
+        return result
     }
 
     /**
