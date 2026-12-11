@@ -73,6 +73,9 @@ object BattleReplayBridge {
         val frames = mutableListOf<BattleReplayTimelineContract.ReplayTurnFrame>()
         val events = mutableListOf<BattleOutcomeSummaryContract.TurnEvent>()
         val linesByTurn = mutableMapOf<Int, List<ReplaySideLine>>()
+        val geoByTurn = mutableMapOf<Int, List<BattleGeoBridge.GeoLineVerdict>>()
+        val cityByTurn = mutableMapOf<Int, List<BattleGeoBridge.CityChangeView>>()
+        val objectiveByTurn = mutableMapOf<Int, BattleGeoBridge.ObjectiveVerdict>()
         val warnings = mutableListOf<String>()
         var outcomeLabel: String? = null
         val maxRounds = def.duration.coerceIn(1, MAX_ROUNDS_CAP)
@@ -168,6 +171,32 @@ object BattleReplayBridge {
                 )
             }
 
+            // ④·五 地理裁决 / 城池易手 / 目标判定：交纯 JVM 桥接层按名册真实数据折视图；
+            // 内核闸门阻断落「数据不足」视图，不外抛。
+            val runtime = sides.map { side ->
+                val line = sideLines.first { it.sideId == side.id }
+                BattleGeoBridge.SideRuntime(
+                    sideId = side.id,
+                    sideName = side.name.ifBlank { side.id },
+                    strengthAfter = line.strengthAfter,
+                    morale = line.moraleAfter,
+                    supplyAfter = line.supplyAfter,
+                    armies = armiesBySide[side.id].orEmpty(),
+                )
+            }
+            val geoLines = BattleGeoBridge.assess(def, runtime, turn)
+            val cityViews = BattleGeoBridge.cityChangesFor(def, turn)
+            val coreCityChanges = cityViews.map {
+                BattleOutcomeSummaryContract.CityChange(
+                    cityId = it.cityId,
+                    cityName = it.cityName,
+                    fromSideId = it.fromSideId,
+                    toSideId = it.toSideId,
+                    turn = turn,
+                )
+            }
+            val objective = BattleGeoBridge.assessObjective(def, runtime)
+
             // ⑤ 终局判定（campaign TurnAdvance 契约公开入口）：每回合都查，命中即收场。
             val records = sides.map { side ->
                 val line = sideLines.first { it.sideId == side.id }
@@ -188,7 +217,7 @@ object BattleReplayBridge {
                 phase = InstructionExecutionContract.CampaignPhase.ONGOING,
                 turn = turn,
                 duration = maxRounds,
-                objectiveAchieved = false,
+                objectiveAchieved = objective.held == true,
                 stalemateTurns = 0,
                 sides = records,
             )
@@ -206,12 +235,15 @@ object BattleReplayBridge {
                         supply = it.supplyAfter,
                     )
                 },
-                cityChanges = emptyList(),
+                cityChanges = coreCityChanges,
                 terminal = outcome is TurnAdvanceContract.TurnOutcome.Ended,
                 note = outcome.noteText(),
             )
             frames += frame
             linesByTurn[turn] = sideLines
+            geoByTurn[turn] = geoLines
+            cityByTurn[turn] = cityViews
+            objectiveByTurn[turn] = objective
             events += BattleOutcomeSummaryContract.TurnEvent(
                 turn = turn,
                 sides = sideLines.map {
@@ -225,8 +257,8 @@ object BattleReplayBridge {
                         unit = "队",
                     )
                 },
-                cityChanges = emptyList(),
-                objectiveAchieved = null,
+                cityChanges = coreCityChanges,
+                objectiveAchieved = objective.held,
             )
 
             when (outcome) {
@@ -254,6 +286,9 @@ object BattleReplayBridge {
                         note = frame.note,
                         stateLabel = result.keyframes.firstOrNull { it.turn == frame.turn }
                             ?.let { "【${it.label}】${it.description}" },
+                        geoLines = geoByTurn[frame.turn].orEmpty(),
+                        cityChanges = cityByTurn[frame.turn].orEmpty(),
+                        objective = objectiveByTurn[frame.turn],
                     )
                 }
             }
@@ -264,6 +299,9 @@ object BattleReplayBridge {
                         sideLines = linesByTurn[frame.turn].orEmpty(),
                         note = frame.note,
                         stateLabel = null,
+                        geoLines = geoByTurn[frame.turn].orEmpty(),
+                        cityChanges = cityByTurn[frame.turn].orEmpty(),
+                        objective = objectiveByTurn[frame.turn],
                     )
                 }
                 // 稀疏段：缺回合逐项列明，不跳过、不靠已得帧冒充连续。
@@ -290,6 +328,8 @@ object BattleReplayBridge {
             outcomeLabel = outcomeLabel,
             warnings = warnings,
             events = events,
+            objective = objectiveByTurn.values.lastOrNull(),
+            cityChanges = cityByTurn.values.flatten(),
         )
     }
 
@@ -323,12 +363,18 @@ data class ReplaySideLine(
     val supplyAfter: Double,
 )
 
-/** 逐回合卡片：一回合一张；[note] 为内核留痕 / 事件短句；[stateLabel] 为终局 / 转折标注。 */
+/**
+ * 逐回合卡片：一回合一张；[note] 为内核留痕 / 事件短句；[stateLabel] 为终局 / 转折标注。
+ * [geoLines] 为本回合四路地理裁决；[cityChanges] 为本回合城池易手；[objective] 为目标条件求值。
+ */
 data class ReplayCard(
     val turn: Int,
     val sideLines: List<ReplaySideLine>,
     val note: String?,
     val stateLabel: String?,
+    val geoLines: List<BattleGeoBridge.GeoLineVerdict>,
+    val cityChanges: List<BattleGeoBridge.CityChangeView>,
+    val objective: BattleGeoBridge.ObjectiveVerdict?,
 )
 
 /**
@@ -339,6 +385,8 @@ data class ReplayCard(
  * @param outcomeLabel 终局判定结论；null = 未出终局
  * @param warnings 缺回合 / 内核阻断 / 数据不足逐项告警，供面板如实标注
  * @param events 逐回合战果事件表，交战果汇总与战报装配复用
+ * @param objective 末回合目标条件求值；null = 未出目标判定
+ * @param cityChanges 全局城池易手全表（按回合顺序）
  */
 data class ReplayDeck(
     val cards: List<ReplayCard>,
@@ -346,4 +394,6 @@ data class ReplayDeck(
     val outcomeLabel: String?,
     val warnings: List<String>,
     val events: List<BattleOutcomeSummaryContract.TurnEvent>,
+    val objective: BattleGeoBridge.ObjectiveVerdict? = null,
+    val cityChanges: List<BattleGeoBridge.CityChangeView> = emptyList(),
 )
