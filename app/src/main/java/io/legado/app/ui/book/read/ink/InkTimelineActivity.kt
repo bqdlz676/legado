@@ -224,6 +224,13 @@ private fun InkTimelineScreen(initialYear: Int?, label: String?) {
         // 在册名物索引条（X5 接线）：注册表类目 + 种子条数，证明名物库在纪年页可达；
         // 种子表缺位 / 检索异常落「名物目录待载」兜底，不留空白槽。
         ArtifactIndexStrip(modifier = Modifier.padding(top = 16.dp))
+
+        // 纪年体系槽位（X36 接线）：干支年 + 节气段 + 当值宿，由 core/chronicle 与
+        // core/sky 真实内核推算；与名物索引条上下共存，槽位缺失落待定 / 待考兜底。
+        ChronicleYearPanel(
+            profile = remember(year, label) { InkChronicleBridge.build(year) },
+            modifier = Modifier.padding(top = 16.dp),
+        )
     }
 }
 
