@@ -36,7 +36,7 @@ import io.legado.app.ui.components.ToolPageScaffold
 /**
  * 落文 · 收藏夹（Compose 自绘壳）。
  *
- * 对应旧 `RssFavoritesActivity` + `RssFavoritesFragment` + `RssFavoritesAdapter`：
+ * 对应旧 `RssFavoritesActivity` + `RssFavoritesAdapter`：
  * 分组横滑 chips + 书卷条目列表；条目点击进阅读，长按删除；顶栏动作删当前分组 / 清空收藏。
  *
  * 兜底：分组为空或条目为空 → 空态文案，不允许空白崩屏。
