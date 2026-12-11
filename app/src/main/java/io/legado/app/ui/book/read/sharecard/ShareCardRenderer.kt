@@ -255,20 +255,37 @@ object ShareCardRenderer {
         canvas.drawText(placement.text, x, baseline, paint)
     }
 
-    /** 整幅斜纹：格内印文按内核固定档角旋转；署名条相交格已由内核剔除，不再叠画。 */
+    /**
+     * 整幅斜纹：格内印文按内核固定档角旋转；署名条相交格已由内核剔除，不再叠画。
+     *
+     * X54 折行落笔：文案按格宽折成多行（见 [ShareCardLayoutBridge]），格内逐行水平居中、
+     * 整组垂直居中；行高超出格高的行自末行裁掉，不画出格界压邻格 / 正文。折行序列为空时
+     * 回落整串单行兜底，保证旧调用面不丢文案。
+     */
     private fun drawTiled(canvas: Canvas, kit: PaintKit, placement: WatermarkPlacement.Tiled) {
         val paint = kit.watermark
         paint.textSize = TILE_TEXT_FONT_PX.toFloat()
         paint.typeface = InkFonts.viewTypeface
         paint.color = CardCommandBuilder.COLOR_GOLD.withAlpha(placement.opacity)
         val angle = placement.angle.degrees.toFloat()
+        val lines = placement.lines.ifEmpty { listOf(placement.text) }
+        val lineHeight = TILE_TEXT_FONT_PX * 1.2f
         placement.kept.forEach { cell ->
             val cx = cell.x + cell.width / 2f
             val cy = cell.y + cell.height / 2f
-            val width = paint.measureText(placement.text)
+            // 格高裁行：容不下的行不画，只留格内放得下的前若干行。
+            val maxLines = (cell.height / lineHeight).toInt().coerceAtLeast(1)
+            val visible = lines.take(maxLines)
+            val blockHeight = visible.size * lineHeight
+            var lineTop = cy - blockHeight / 2f
             canvas.save()
             canvas.rotate(angle, cx, cy)
-            canvas.drawText(placement.text, cx - width / 2f, cy + TILE_TEXT_FONT_PX * 0.35f, paint)
+            visible.forEach { line ->
+                val width = paint.measureText(line)
+                val baseline = lineTop + (-paint.fontMetrics.ascent)
+                canvas.drawText(line, cx - width / 2f, baseline, paint)
+                lineTop += lineHeight
+            }
             canvas.restore()
         }
     }

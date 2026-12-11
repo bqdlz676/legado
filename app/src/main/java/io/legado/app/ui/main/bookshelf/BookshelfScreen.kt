@@ -68,6 +68,9 @@ import io.legado.app.ui.card.EmptyStateCard
 import io.legado.app.ui.components.rememberInkGesture
 import io.legado.app.ui.components.resolveEventsAllowed
 import io.legado.app.ui.components.compat.toVisualState
+import io.legado.app.ui.components.InkButton
+import io.legado.app.ui.components.InkButtonVariant
+import io.legado.app.ui.components.InkHalfSheet
 import io.legado.app.ui.book.search.SourceCompareSheet
 import io.legado.app.ui.main.bookshelf.search.SearchOverlayParams
 import io.legado.app.ui.main.search.SearchDebounce
@@ -233,6 +236,8 @@ fun BookshelfScreen(
     onRetryLoadMore: () -> Unit,
     // 长按卡片打开换源半屏（X22）：回调把书卷交给宿主，宿主向搜索栈索取同书多源对比状态。
     onOpenCompare: (ShelfBookUi) -> Unit = {},
+    // 长按菜单「生成书摘卡」（X54）：回调把书卷交给宿主，走书摘卡半屏预览 → ShareCardFlow 主链。
+    onOpenShareCard: (ShelfBookUi) -> Unit = {},
     // 半屏点选某源：宿主按选中条目接既有读书 / 书详情链路。
     onPickCompare: (SourceCompareEntry) -> Unit = {},
     // 半屏遮罩 / 返回键关闭。
@@ -298,6 +303,8 @@ fun BookshelfScreen(
     }
 
     var bannerDismissed by remember { mutableStateOf(false) }
+    // X54：长按卡片弹出的动作菜单所挂书卷；null 即菜单关闭。菜单项分流到换源对比 / 书摘卡两条既有链。
+    var longPressBook by remember { mutableStateOf<ShelfBookUi?>(null) }
     // D25：书架页下拉搜索浮层开合状态（F-13，纯 JVM 状态机）；检索整页态（历史 / 热门 /
     // 联网结果 / 分页）由既有搜索栈 [SearchUiState] 单源供给，浮层不另立第二套检索状态。
     // 浮层状态走 rememberSaveable：旋转 / 深色切换 / 分屏重排是配置变更，remember 会把它清回关闭态，
@@ -434,6 +441,8 @@ fun BookshelfScreen(
                 onDeleteBook = onDeleteBook,
                 onImport = onImport,
                 onCompare = onOpenCompare,
+                onShareCard = onOpenShareCard,
+                onLongPressMenu = { longPressBook = it },
                 onSearch = {
                     // D27 长按放大镜出现：极轻玻璃嗡鸣；浮层收起为无声项，不挂关闭音。
                     InkSoundPool.play(SfxAssetKeys.SFX_MAGNIFIER)
@@ -458,6 +467,8 @@ fun BookshelfScreen(
                 onOpenBook = onOpenBook,
                 onDeleteBook = onDeleteBook,
                 onCompare = onOpenCompare,
+                onShareCard = onOpenShareCard,
+                onLongPressMenu = { longPressBook = it },
                 onSearch = {
                     // D27 长按放大镜出现：极轻玻璃嗡鸣；浮层收起为无声项，不挂关闭音。
                     InkSoundPool.play(SfxAssetKeys.SFX_MAGNIFIER)
@@ -519,6 +530,35 @@ fun BookshelfScreen(
                 onDismiss = onDismissCompare,
             )
         }
+
+        // X54：长按卡片动作菜单（换源对比 / 生成书摘卡）；菜单关闭清空挂书卷，两条链各自接既有回调。
+        val menuBook = longPressBook
+        InkHalfSheet(
+            visible = menuBook != null,
+            onDismiss = { longPressBook = null },
+            title = menuBook?.title.orEmpty(),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                InkButton(
+                    text = "换源对比",
+                    onClick = {
+                        menuBook?.let(onOpenCompare)
+                        longPressBook = null
+                    },
+                    variant = InkButtonVariant.SECONDARY,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                InkButton(
+                    text = "生成书摘卡",
+                    onClick = {
+                        menuBook?.let(onOpenShareCard)
+                        longPressBook = null
+                    },
+                    variant = InkButtonVariant.PRIMARY,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
     }
 }
 
@@ -540,6 +580,8 @@ private fun ShelfGrid(
     onOpenBook: (ShelfBookUi) -> Unit,
     onDeleteBook: (ShelfBookUi) -> Unit,
     onCompare: (ShelfBookUi) -> Unit,
+    onShareCard: (ShelfBookUi) -> Unit,
+    onLongPressMenu: (ShelfBookUi) -> Unit,
     onSearch: () -> Unit,
     modifier: Modifier = Modifier,
     networkAvailable: Boolean = true,
@@ -623,6 +665,8 @@ private fun ShelfGrid(
                 onOpen = onOpenBook,
                 onDelete = onDeleteBook,
                 onCompare = onCompare,
+                onShareCard = onShareCard,
+                onLongPressMenu = onLongPressMenu,
             )
         }
     }
@@ -948,6 +992,8 @@ private fun OfflineShelf(
     onDeleteBook: (ShelfBookUi) -> Unit,
     onImport: () -> Unit,
     onCompare: (ShelfBookUi) -> Unit,
+    onShareCard: (ShelfBookUi) -> Unit,
+    onLongPressMenu: (ShelfBookUi) -> Unit,
     onSearch: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -1003,6 +1049,8 @@ private fun OfflineShelf(
                 onOpenBook = onOpenBook,
                 onDeleteBook = onDeleteBook,
                 onCompare = onCompare,
+                onShareCard = onShareCard,
+                onLongPressMenu = onLongPressMenu,
                 onSearch = onSearch,
                 modifier = Modifier.weight(1f),
             )

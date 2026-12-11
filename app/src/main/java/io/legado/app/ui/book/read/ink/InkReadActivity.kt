@@ -41,6 +41,7 @@ import io.legado.app.model.ReadBook
 import io.legado.app.ui.book.read.sharecard.ShareCardExporter
 import io.legado.app.ui.book.read.sharecard.ShareCardFlow
 import io.legado.app.ui.book.read.sharecard.ShareCardInput
+import io.legado.app.ui.book.read.sharecard.ShareCardPreviewSheet
 import io.legado.app.ui.book.read.sharecard.ShareWatermarkConfig
 import io.legado.app.service.BaseReadAloudService
 import io.legado.app.ui.book.changesource.ChangeBookSourceDialog
@@ -130,6 +131,13 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
      * 开合闸 / 只读快照收口在该件内；状态持有者纯层不持 Activity，摘层收口见 [ReaderSheetHost.release]。
      */
     private val readerSheetHost = ReaderSheetHost(this)
+
+    /**
+     * X54 书摘卡半屏预览挂接位：预览半屏先出真实渲染位图（开关 / 档位 / 署名可改并即时回帧），
+     * 用户在预览内确认后再走 [ShareCardFlow] 导出；入参与开合状态由 Activity 持有，预览件纯展示。
+     */
+    private var previewCardInput: ShareCardInput? = null
+    private var previewCardVisible by mutableStateOf(false)
 
     /**
      * 底部面板计数注入点（承接旧阅读面面板栈计数语义）：备忘录等底部面板挂载 / 卸载
@@ -456,8 +464,8 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
                     controller.openChapter(index)
                 },
                 onShare = { _request ->
-                    // X44：书摘卡走 core/compute/card 契约离屏渲染 → PNG 落盘 → 系统分享；
-                    // 图片通道失败时回落旧纯文本剪贴板兜底（主备口径见接线回执），不谎报已生成。
+                    // X54：先出半屏实时预览（真实渲染位图，可切水印开关 / 档位 / 改署名并即时回帧），
+                    // 用户在预览内确认后再走 [ShareCardFlow] 导出；无选中仍提示先选正文，空卡不进预览。
                     val text = controller.shareEntry.selectedText
                     val title = controller.shareEntry.chapterTitle
                     if (text.isBlank()) {
@@ -477,47 +485,14 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
                     } else {
                         ""
                     }
-                    val input = ShareCardInput(
+                    previewCardInput = ShareCardInput(
                         bookTitle = book?.name.orEmpty(),
                         author = book?.author.orEmpty(),
                         chapterTitle = title,
                         excerpt = text,
                         progressText = progressText,
                     )
-                    lifecycleScope.launch(Dispatchers.IO) {
-                        val result = ShareCardFlow.export(
-                            context = this@InkReadActivity,
-                            input = input,
-                            watermark = ShareWatermarkConfig(enabled = true),
-                        )
-                        if (result.items.isNotEmpty()) {
-                            val first = result.items.first()
-                            controller.notifyShareExportResult(first.uri?.toString())
-                            ShareCardExporter.shareImages(this@InkReadActivity, result.items)
-                            controller.shareEntry.clear()
-                            withContext(Dispatchers.Main) {
-                                Toast.makeText(
-                                    this@InkReadActivity,
-                                    "已导出 ${first.widthPx}×${first.heightPx}（${first.byteSize / 1024} KB）",
-                                    Toast.LENGTH_LONG,
-                                ).show()
-                            }
-                        } else {
-                            controller.notifyShareExportResult(null)
-                            // 兜底：旧纯文本路径，复制书摘文字；不产卡片 Uri，不伪造 EXPORTED 回执。
-                            val payload = if (title.isBlank()) text else "$title\n\n$text"
-                            getSystemService(ClipboardManager::class.java)
-                                ?.setPrimaryClip(ClipData.newPlainText("落文书摘", payload))
-                            controller.shareEntry.clear()
-                            withContext(Dispatchers.Main) {
-                                Toast.makeText(
-                                    this@InkReadActivity,
-                                    "图片导出失败（${result.failureReason ?: "未知原因"}），书摘文字已复制",
-                                    Toast.LENGTH_LONG,
-                                ).show()
-                            }
-                        }
-                    }
+                    previewCardVisible = true
                 },
                 onEditContent = {
                     optionsVisible = false
@@ -566,6 +541,19 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
                 },
                 onStyleChanged = { applyStyleChange() },
             )
+
+            // X54 书摘卡半屏预览：真实离屏渲染位图，水印开关 / 档位 / 署名改动即时回帧；
+            // 确认导出回调 [exportShareCardFromPreview]，复制纯文本回调 [copyShareCardPlain]。
+            previewCardInput?.let { input ->
+                ShareCardPreviewSheet(
+                    visible = previewCardVisible,
+                    input = input,
+                    watermark = ShareWatermarkConfig(enabled = true),
+                    onDismiss = { previewCardVisible = false },
+                    onExport = ::exportShareCardFromPreview,
+                    onCopyPlain = ::copyShareCardPlain,
+                )
+            }
         }
     }
 
@@ -648,6 +636,58 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
         val book = ReadBook.book ?: return
         InkReaderMenuBridge.closeMoreMenu()
         showDialogFragment(SourceCompareSheetDialog.newInstance(book))
+    }
+
+    /**
+     * X54：预览半屏确认后导出书摘卡。复用既有 [ShareCardFlow] 主链（plan → 离屏渲染 → PNG 落盘），
+     * 不在预览件另写导出；图片通道失败时回落 [copyShareCardPlain] 纯文本剪贴板兜底，不谎报已生成。
+     */
+    private fun exportShareCardFromPreview(cfg: ShareWatermarkConfig) {
+        val input = previewCardInput ?: return
+        lifecycleScope.launch(Dispatchers.IO) {
+            val result = ShareCardFlow.export(
+                context = this@InkReadActivity,
+                input = input,
+                watermark = cfg,
+            )
+            if (result.items.isNotEmpty()) {
+                val first = result.items.first()
+                controller.notifyShareExportResult(first.uri?.toString())
+                ShareCardExporter.shareImages(this@InkReadActivity, result.items)
+                controller.shareEntry.clear()
+                withContext(Dispatchers.Main) {
+                    previewCardVisible = false
+                    Toast.makeText(
+                        this@InkReadActivity,
+                        "已导出 ${first.widthPx}×${first.heightPx}（${first.byteSize / 1024} KB）",
+                        Toast.LENGTH_LONG,
+                    ).show()
+                }
+            } else {
+                controller.notifyShareExportResult(null)
+                copyShareCardPlain()
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(
+                        this@InkReadActivity,
+                        "图片导出失败（${result.failureReason ?: "未知原因"}），书摘文字已复制",
+                        Toast.LENGTH_LONG,
+                    ).show()
+                }
+            }
+        }
+    }
+
+    /** X54：纯文本兜底复制（预览「复制」与图片失败回落同一条剪贴板口径）。 */
+    private fun copyShareCardPlain() {
+        val input = previewCardInput ?: return
+        val payload = if (input.chapterTitle.isBlank()) {
+            input.excerpt
+        } else {
+            "${input.chapterTitle}\n\n${input.excerpt}"
+        }
+        getSystemService(ClipboardManager::class.java)
+            ?.setPrimaryClip(ClipData.newPlainText("落文书摘", payload))
+        controller.shareEntry.clear()
     }
 
     // ── 内容编辑面板接线（B31 承接件第 1 件） ──────────────────────────────

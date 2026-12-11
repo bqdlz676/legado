@@ -80,7 +80,12 @@ sealed class WatermarkPlacement {
         val text: String,
     ) : WatermarkPlacement()
 
-    /** 整幅斜纹：满版网格 + 固定档旋转角；署名条相交格已整格剔除。 */
+    /**
+     * 整幅斜纹：满版网格 + 固定档旋转角；署名条相交格已整格剔除。
+     *
+     * @property lines 斜纹文案按格宽折行后的行序列（X54）；渲染层格内逐行居中落笔，
+     * 超格高的行裁掉，不再把长文案压成单行画出格界。空序列时渲染层回落 [text] 单行兜底。
+     */
     data class Tiled(
         val lattice: TileLattice,
         val angle: RotationAngle,
@@ -89,6 +94,7 @@ sealed class WatermarkPlacement {
         val trace: WatermarkTrace,
         val opacity: Float,
         val text: String,
+        val lines: List<String> = emptyList(),
     ) : WatermarkPlacement()
 
     /** 底部署名条：条位经遮挡守卫下移收口；拟合字号守住可读下限。 */

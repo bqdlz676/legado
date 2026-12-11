@@ -8,6 +8,7 @@ import io.legado.app.core.compute.card.CardPlates
 import io.legado.app.core.compute.card.DrawCommand
 import io.legado.app.core.compute.card.CardPreset
 import io.legado.app.core.compute.card.ExportPlanner
+import io.legado.app.core.compute.card.WrappedLine
 import io.legado.app.core.compute.card.ExportSource
 import io.legado.app.core.compute.card.TextAlign
 import io.legado.app.core.compute.card.TextWrap
@@ -65,6 +66,12 @@ object ShareCardLayoutBridge {
 
     /** 竖排相邻列列间距（px）：列厚 = 正文字号 1 em，列距取固定档，不随字号浮动。 */
     private const val COL_GAP_PX: Int = 8
+
+    /** 斜纹格内文案字号（px）；与渲染层格内落笔字号同口径，折行容量按它折算字宽单位。 */
+    private const val TILE_TEXT_FONT_PX: Int = 18
+
+    /** 斜纹格内左右内缩（px）：折行可用宽 = 格宽 − 双边内缩，文案不贴格界压邻格。 */
+    private const val TILE_CELL_INSET_PX: Int = 8
 
     /**
      * 装配一序列分享卡帧。
@@ -139,32 +146,26 @@ object ShareCardLayoutBridge {
         val pageCount = pages.size
 
         return pages.mapIndexed { index, bodyLines ->
-            val plate = if (bodyMode == WrapMode.Vertical) {
-                verticalPlate(cardW, cardH, titleLines.size, titleHeight, bodyBudgetPx)
-            } else {
-                CardPlates.measure(
-                    widthPx = cardW,
-                    heightPx = cardH,
-                    paddingPx = PADDING_PX,
-                    titleLines = titleLines.size,
-                    bodyLines = bodyLines.size,
-                    footerLines = 1,
-                )
-            }
-            val commands = if (bodyMode == WrapMode.Vertical) {
-                verticalCommands(plate, title, footerText)
-            } else {
-                CardCommandBuilder.build(
-                    plate = plate,
-                    title = title,
-                    bodyLines = bodyLines,
-                    footer = footerText,
-                )
-            }
-            val placement = if (watermark.enabled) {
-                placement(watermark, input, cardW, cardH, plate, bodyLines.size, footerText)
+            // X54 署名相交减行：署名条档守卫判定「下移仍出画布」时，在正文侧逐行 / 逐列减行让位，
+            // 不硬盖正文；版式 / 指令 / 署名条随减行后的序列重算。减到正文剩一段仍冲突则保留一段、
+            // 署名条贴正文段下方收口（极端超高署名 / 超窄画布边界，不压字不出界）。
+            var workingBody = bodyLines
+            var plate = measurePlate(bodyMode, cardW, cardH, titleLines.size, titleHeight, bodyBudgetPx, workingBody.size)
+            var commands = buildCommands(bodyMode, plate, title, footerText, workingBody)
+            var placement: WatermarkPlacement? = if (watermark.enabled) {
+                placement(watermark, input, cardW, cardH, plate, workingBody.size, footerText)
             } else {
                 null
+            }
+            while (
+                placement is WatermarkPlacement.Signature &&
+                placement.guard.needsTrimBody &&
+                workingBody.size > 1
+            ) {
+                workingBody = workingBody.dropLast(1)
+                plate = measurePlate(bodyMode, cardW, cardH, titleLines.size, titleHeight, bodyBudgetPx, workingBody.size)
+                commands = buildCommands(bodyMode, plate, title, footerText, workingBody)
+                placement = placement(watermark, input, cardW, cardH, plate, workingBody.size, footerText)
             }
             ShareCardFrame(
                 task = task,
@@ -173,7 +174,7 @@ object ShareCardLayoutBridge {
                 plate = plate,
                 commands = commands,
                 bodyMode = bodyMode,
-                bodyLines = bodyLines,
+                bodyLines = workingBody,
                 watermark = placement,
             )
         }
@@ -244,6 +245,49 @@ object ShareCardLayoutBridge {
         return cmds
     }
 
+    /**
+     * 版式丈量分发：横排按正文段数走内核 [CardPlates.measure]，竖排走 [verticalPlate]；
+     * 减行重算时复用同一口径，不在两条支线外另造一套像素规格。
+     */
+    private fun measurePlate(
+        bodyMode: WrapMode,
+        cardW: Int,
+        cardH: Int,
+        titleLines: Int,
+        titleHeight: Int,
+        bodyBudgetPx: Int,
+        bodyCount: Int,
+    ): CardPlate = if (bodyMode == WrapMode.Vertical) {
+        verticalPlate(cardW, cardH, titleLines, titleHeight, bodyBudgetPx)
+    } else {
+        CardPlates.measure(
+            widthPx = cardW,
+            heightPx = cardH,
+            paddingPx = PADDING_PX,
+            titleLines = titleLines,
+            bodyLines = bodyCount,
+            footerLines = 1,
+        )
+    }
+
+    /** 指令装配分发：横排带正文段走 [CardCommandBuilder.build]，竖排正文列交渲染层下排。 */
+    private fun buildCommands(
+        bodyMode: WrapMode,
+        plate: CardPlate,
+        title: String,
+        footer: String,
+        bodyLines: List<WrappedLine>,
+    ): List<DrawCommand> = if (bodyMode == WrapMode.Vertical) {
+        verticalCommands(plate, title, footer)
+    } else {
+        CardCommandBuilder.build(
+            plate = plate,
+            title = title,
+            bodyLines = bodyLines,
+            footer = footer,
+        )
+    }
+
     /** 按水印档位装配落点；盒位 / 拟合 / 网格 / 守卫全部走内核公开 API。 */
     private fun placement(
         cfg: ShareWatermarkConfig,
@@ -297,6 +341,15 @@ object ShareCardLayoutBridge {
                     skippedCells = count.skippedCells,
                     downgradeNeeded = count.skippedRatio > 0.5f,
                 )
+                // X54 斜纹长文案折行：按格宽（格内双边内缩后的可用宽）折算字宽单位切行，
+                // 渲染层格内逐行居中；不把长文案压成单行画出格界压到邻格 / 正文。
+                val tileAvailablePx = (lattice.pitchXPx - TILE_CELL_INSET_PX * 2).coerceAtLeast(TILE_TEXT_FONT_PX)
+                val tileLines = TextWrap.wrap(
+                    text = stampText,
+                    capacityUnits = tileAvailablePx / TILE_TEXT_FONT_PX.toFloat(),
+                    indentFirst = false,
+                    mode = WrapMode.Horizontal,
+                ).map { it.text }
                 WatermarkPlacement.Tiled(
                     lattice = lattice,
                     angle = angle,
@@ -305,6 +358,7 @@ object ShareCardLayoutBridge {
                     trace = trace,
                     opacity = opacity,
                     text = stampText,
+                    lines = tileLines,
                 )
             }
 

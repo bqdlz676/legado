@@ -21,12 +21,18 @@ import io.legado.app.help.config.AppConfig
 import io.legado.app.help.sensor.GyroBridge
 import io.legado.app.ui.book.import.local.ImportBookActivity
 import io.legado.app.ui.book.info.BookInfoActivity
+import io.legado.app.ui.book.read.sharecard.ShareCardExporter
+import io.legado.app.ui.book.read.sharecard.ShareCardFlow
+import io.legado.app.ui.book.read.sharecard.ShareCardInput
+import io.legado.app.ui.book.read.sharecard.ShareCardPreviewSheet
+import io.legado.app.ui.book.read.sharecard.ShareWatermarkConfig
 import io.legado.app.ui.main.MainFragmentInterface
 import io.legado.app.ui.main.search.InkSearchViewModel
 import io.legado.app.ui.main.search.SearchIntent
 import io.legado.app.ui.main.search.SearchResultItem
 import io.legado.app.ui.main.search.SourceCompareEntry
 import io.legado.app.utils.flowWithLifecycleAndDatabaseChangeFirst
+import io.legado.app.utils.sendToClip
 import io.legado.app.utils.startActivity
 import io.legado.app.utils.startActivityForBook
 import io.legado.app.utils.toastOnUi
@@ -62,6 +68,10 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
     private var books: List<Book> = emptyList()
     private var state by mutableStateOf(ShelfState.INIT_LOADING)
     private var uiBooks by mutableStateOf(emptyList<ShelfBookUi>())
+
+    /** X54 书摘卡半屏预览挂接位：入参与开合状态由 Fragment 持有，预览件纯展示。 */
+    private var previewCardInput: ShareCardInput? = null
+    private var previewCardVisible by mutableStateOf(false)
 
     /**
      * 书架态三真源（U4）：读取阶段 / 有无书 / 有无网。三者任一变化都走
@@ -128,11 +138,25 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
                 onAutoSearch = { searchViewModel.submitTyping() },
                 // X22 换源半屏：长按卡片打开同书多源对比；点选条目接既有读书 / 书详情链路。
                 onOpenCompare = ::openCompareForBook,
+                // X54：长按菜单「生成书摘卡」→ 书摘卡半屏预览 → ShareCardFlow 主链导出。
+                onOpenShareCard = ::openShareCardForBook,
                 // X25：长按搜索结果条目打开同一块换源半屏；本地已藏书卷作基线传入。
                 onOpenCompareItem = ::openCompareForSearchItem,
                 onPickCompare = ::pickCompareSource,
                 onDismissCompare = { searchViewModel.dismissCompare() },
             )
+
+            // X54 书摘卡半屏预览：真实离屏渲染位图；确认导出走既有 ShareCardFlow 主链。
+            previewCardInput?.let { input ->
+                ShareCardPreviewSheet(
+                    visible = previewCardVisible,
+                    input = input,
+                    watermark = ShareWatermarkConfig(enabled = true),
+                    onDismiss = { previewCardVisible = false },
+                    onExport = ::exportShareCardFromPreview,
+                    onCopyPlain = ::copyShareCardPlain,
+                )
+            }
         }
     }
 
@@ -282,6 +306,59 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
         val book = books.firstOrNull { it.bookUrl == ui.id }
             ?: books.firstOrNull { it.name == ui.title && it.author == ui.author }
         searchViewModel.openCompareForShelfBook(ui.title, ui.author, book)
+    }
+
+    /**
+     * X54：书架条目「生成书摘卡」→ 装配书摘入参并打开半屏预览。
+     *
+     * 简介取 [Book.getDisplayIntro]（自定义简介优先），空回落占位，不产空 excerpt；进度脚注口径与
+     * 阅读页一致（章节序 / 总数 / 百分比）。导出走 [ShareCardFlow] 既有主链，预览件不另写落盘。
+     */
+    private fun openShareCardForBook(ui: ShelfBookUi) {
+        val book = books.firstOrNull { it.bookUrl == ui.id }
+            ?: books.firstOrNull { it.name == ui.title && it.author == ui.author }
+        val intro = book?.getDisplayIntro().orEmpty().ifBlank { "（暂无书籍简介）" }
+        val totalChapter = book?.totalChapterNum ?: 0
+        val durChapter = book?.durChapterIndex ?: 0
+        val progressText = if (totalChapter > 0) {
+            val pct = ((durChapter + 1) * 100 / totalChapter).coerceIn(0, 100)
+            "第${durChapter + 1}章 / 共$totalChapter 章 · ${pct}%"
+        } else {
+            ""
+        }
+        previewCardInput = ShareCardInput(
+            bookTitle = ui.title,
+            author = ui.author,
+            chapterTitle = ui.chapterText,
+            excerpt = intro,
+            progressText = progressText,
+        )
+        previewCardVisible = true
+    }
+
+    /** X54：预览确认后走 ShareCardFlow 主链导出并系统分享；失败回落纯文本剪贴板。 */
+    private fun exportShareCardFromPreview(cfg: ShareWatermarkConfig) {
+        val input = previewCardInput ?: return
+        lifecycleScope.launch(Dispatchers.IO) {
+            val result = ShareCardFlow.export(requireContext(), input, cfg)
+            if (result.items.isNotEmpty()) {
+                ShareCardExporter.shareImages(requireContext(), result.items)
+                previewCardVisible = false
+            } else {
+                copyShareCardPlain()
+            }
+        }
+    }
+
+    /** X54：纯文本兜底复制（图片失败回落同一条剪贴板口径）。 */
+    private fun copyShareCardPlain() {
+        val input = previewCardInput ?: return
+        val payload = if (input.chapterTitle.isBlank()) {
+            input.excerpt
+        } else {
+            "${input.chapterTitle}\n\n${input.excerpt}"
+        }
+        requireContext().sendToClip(payload)
     }
 
     /**

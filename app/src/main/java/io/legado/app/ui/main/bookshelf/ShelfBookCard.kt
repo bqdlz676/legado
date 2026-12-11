@@ -55,7 +55,7 @@ import kotlinx.coroutines.delay
  * - 阴影 = 暖金色微光溢出（0 0 12px rgba(212,165,74,.3)），不用黑灰阴影、不用 Material elevation；
  * - 触摸卡片：spring 前倾 3D 旋转 5°，微光由暖金转为朱砂；
  * - 点进卡片：卡片朝你飞来放大，书名字散成字粒后回调翻开正文；
- * - 长按卡片：打开换源半屏，并排比较同书多源（删除入口收口到右滑手势，长按不再触发删除）；
+ * - 长按卡片：上报宿主弹动作菜单（换源对比 / 生成书摘卡）；删除入口收口到右滑手势，长按不触发删除；
  * - 右滑删除：卡片碎成墨滴散开后回调删除；
  * - 入场 scroll reveal，按顺位 stagger 浮入 350ms；[parallax] 由列表滚动驱动微前倾。
  */
@@ -70,8 +70,12 @@ fun ShelfBookCard(
     reduceMotion: Boolean = false,
     onOpen: (ShelfBookUi) -> Unit,
     onDelete: (ShelfBookUi) -> Unit,
-    /** 长按打开换源半屏；与点按进书、右滑删除手势互不抢占。 */
+    /** 换源对比：动作菜单内项触发，打开同书多源对比半屏。 */
     onCompare: (ShelfBookUi) -> Unit,
+    /** 生成书摘卡：动作菜单内项触发，走书摘分享卡半屏预览 → ShareCardFlow 同一条链。 */
+    onShareCard: (ShelfBookUi) -> Unit,
+    /** 长按事件上报宿主：由宿主弹动作菜单（换源对比 / 生成书摘卡），卡片不自管浮层。 */
+    onLongPressMenu: (ShelfBookUi) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // —— 入场浮入：stagger 逐个浮入 350ms ——
@@ -245,7 +249,7 @@ fun ShelfBookCard(
                                 pressed = false
                             },
                             onTap = { opening = true },
-                            onLongPress = { onCompare(book) },
+                            onLongPress = { onLongPressMenu(book) },
                         )
                     }
                     .pointerInput(book.id) {
