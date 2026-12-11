@@ -26,7 +26,7 @@ class ReaderPresetTest {
         assertEquals(2.5f, preset.gapRatio, 0.0f)
         assertEquals(0, preset.paragraphIndentChars)
         assertFalse(preset.hasParagraphIndent)
-        assertEquals(PageTurnStyle.Peel, preset.turnStyle)
+        assertEquals(PageTurnStyle.PeelCorner, preset.turnStyle)
         assertFalse(preset.isHorizontal)
         assertFalse(preset.footerProgressLine)
     }

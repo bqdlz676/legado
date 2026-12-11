@@ -15,12 +15,6 @@ enum class ReaderScript {
     ModernHorizontal,
 }
 
-/** 翻页手势映射（P-14）：竖排＝掀角，横排＝滑动；与书类型无关，由壳层方向决定。 */
-enum class PageTurnStyle {
-    Peel,
-    Slide,
-}
-
 /**
  * D20 ① 两套排版预设快照（数值逐字照问题清单.md:154，路线-D20 §3.1）。
  *
@@ -68,7 +62,7 @@ object ReaderPresets {
         lineHeightRatio = VerticalTokens.LINE_HEIGHT_RATIO,
         gapRatio = VerticalTokens.COLUMN_GAP_RATIO,
         paragraphIndentChars = 0,
-        turnStyle = PageTurnStyle.Peel,
+        turnStyle = PageTurnStyle.PeelCorner,
         footerProgressLine = false,
     )
 

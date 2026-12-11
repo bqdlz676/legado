@@ -232,10 +232,10 @@ internal object CoreLineMeasurer {
             val baseGap = if (next == null) {
                 0f
             } else {
-                MixedSpacing.gap(slot, next, charWidth.coerceAtLeast(1f), MixedSpacing.Policy.ENABLED)
+                MixedSpacing.gap(slot.slot, next.slot, charWidth.coerceAtLeast(1f), MixedSpacing.Policy.ENABLED)
             }
             val stretch = (slot.trailingGap - baseGap).coerceAtLeast(0f)
-            val stretchSite = result.stretched && next != null && isStretchable(slot, next)
+            val stretchSite = result.stretched && next != null && isStretchable(slot.slot, next.slot)
             CoreCharGeom(
                 char = clusterTexts[index],
                 start = clusterStarts[index],
