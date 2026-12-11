@@ -1603,4 +1603,35 @@
     <string name="source_check_passed">Check passed</string>
     <string name="source_check_failed">Check failed</string>
     <string name="source_check_uncheckable">Unable to check</string>
+    <!-- X33: default-side English originals (moved from values/ small files) -->
+    <string name="backup_local_only">Local backup only</string>
+    <string name="backup_local_webdav">Local and WebDav backup</string>
+    <string name="auto_backup_interval_days">Backup interval (days)</string>
+    <string name="backup_destination_summary">Choose local backup only or local and WebDav backup</string>
+    <string name="content_edit_plain_text">Show body text only</string>
+    <string name="cover_font_config">Default title style</string>
+    <string name="cover_font_select">Cover title font</string>
+    <string name="cover_custom_font_size">Customize font sizes</string>
+    <string name="cover_custom_font_size_summary">Large and small sizes share one scale: equal numbers give equal text sizes. 100% uses the standard large size. Small sizes apply to longer text or later rows and columns. Turn off to restore the original cover style.</string>
+    <string name="cover_title_large_size">Title large size</string>
+    <string name="cover_title_small_size">Title small size</string>
+    <string name="cover_author_large_size">Author large size</string>
+    <string name="cover_author_small_size">Author small size</string>
+    <string name="manga_right_to_left">Read horizontal manga right to left</string>
+    <string name="read_record_remove_author">Remove author name</string>
+    <string name="read_record_remove_author_confirm">Remove “%1$s” and keep all reading time? If a record for the remaining author already exists, their reading times will be combined.</string>
+    <string name="local_book_save_path">Local import save folder</string>
+    <string name="shared_local_books_storage">Books will be copied to the selected folder. You can use the app’s private folder; the original files will remain unchanged.</string>
+    <string name="shared_local_books_private">App default folder</string>
+    <string name="shared_local_books_mixed_types">The selected files contain different kinds of importable data. Import each kind separately.</string>
+    <string name="shared_local_books_copied">Copied and added %1$d books; %2$d failed. Original files were kept.</string>
+    <string name="import_remember_group">Remember last group</string>
+    <string name="import_select_results">Select results (%1$d/%2$d); %3$d selected in total</string>
+    <string name="import_unselect_results">Deselect results (%1$d/%2$d); %3$d selected in total</string>
+    <string name="import_no_results">No matching sources</string>
+    <string name="block_source_navigation">Block webpage pop-ups</string>
+    <string name="title_font_weight">Title font weight</string>
+    <string name="title_font_weight_follow">Follow body (original title style)</string>
+    <string name="mouse_wheel_scroll_speed" formatted="false">Wheel / crown scroll speed (%)</string>
+    <string name="mouse_wheel_scroll_speed_summary" formatted="false">100% is the default speed. Applies to scrolling mode; page mode still turns one page at a time.</string>
 </resources>
