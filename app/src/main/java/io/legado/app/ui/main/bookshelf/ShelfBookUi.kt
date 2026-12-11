@@ -1,5 +1,7 @@
 package io.legado.app.ui.main.bookshelf
 
+import io.legado.app.core.compute.DefaultTextNormalizer
+import io.legado.app.core.compute.NumericAggregates
 import io.legado.app.core.host.bookcardgrid.CardItem
 import kotlin.math.roundToInt
 
@@ -55,10 +57,12 @@ object ShelfBookMath {
 
     fun clamp01(v: Float): Float = v.coerceIn(0f, 1f)
 
-    /** 章节口径进度：已读到的章序 / 总章数；总章数未知时回落 0（未读）。 */
+    /** 章节口径进度：已读到的章序 / 总章数；总章数未知时回落 0（未读）。
+     *  夹紧 / NaN / 退化区间口径交 core [NumericAggregates.normalizeProgress]，卡片层不另写一套 clamp 尺子。 */
     fun progressOf(durChapterIndex: Int, totalChapterNum: Int): Float {
         if (totalChapterNum <= 0) return 0f
-        return ((durChapterIndex + 1).toFloat() / totalChapterNum).coerceIn(0f, 1f)
+        val raw = (durChapterIndex + 1).toFloat() / totalChapterNum
+        return NumericAggregates.normalizeProgress(raw, 0f, 1f)
     }
 
     fun percentText(progress: Float): String =
@@ -100,8 +104,11 @@ fun shelfBookUi(
     val clampedPercent = bridge.snapshot().items.firstOrNull()?.readPercent ?: 0
     val progress = clampedPercent / 100f
 
-    val titleText = title.takeIf { it.isNotBlank() } ?: "无名卷"
-    val authorText = author.takeIf { it.isNotBlank() } ?: "佚名"
+    // 书名 / 作者兜底：空白折叠、首尾规整交 core [DefaultTextNormalizer]（连续空白压成单空格、
+    // 去首尾空白），卡片层不另写规整规则；规整后仍空白才落「无名卷 / 佚名」。
+    val normalizer = DefaultTextNormalizer()
+    val titleText = normalizer.normalize(title).takeIf { it.isNotBlank() } ?: "无名卷"
+    val authorText = normalizer.normalize(author).takeIf { it.isNotBlank() } ?: "佚名"
     val chapterText = chapterTitle?.takeIf { it.isNotBlank() } ?: "未起读"
     val fallbackId = id.ifBlank { "$titleText|$authorText" }
     return ShelfBookUi(

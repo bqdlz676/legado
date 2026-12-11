@@ -4,6 +4,7 @@ import android.view.View
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -20,6 +21,7 @@ import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.bubble.BubbleCandidate
 import io.legado.app.help.bubble.BubbleContent
 import io.legado.app.help.candlelight.CandlelightParams
+import io.legado.app.model.ReadBook
 
 /**
  * 阅读页 Compose 壳（U5-A）。
@@ -162,6 +164,18 @@ fun InkReaderShell(
     // 翻页 / 滚动立刻关闭气泡（0ms）
     LaunchedEffect(pageTick, scrollTick) {
         state.dismissBubble()
+    }
+
+    // 语速桥（core ReadingPaceEstimator 接线）：切章清空旧节奏样本；每次翻页 / 滚动把本页字数
+    // 与剩余字数喂给桥，脚注行出本段字/分与剩余时长区间。进度真值仍读 ReadBook，桥不存镜像。
+    val paceChapterUrl = ReadBook.curTextChapter?.chapter?.url.orEmpty()
+    LaunchedEffect(paceChapterUrl) { InkPaceBridge.reset() }
+    LaunchedEffect(pageTick, scrollTick) {
+        val chapter = ReadBook.curTextChapter
+        val pageChars = shellHost.currentTextPage()?.text?.length ?: 0
+        val remaining = chapter?.getUnRead(ReadBook.durPageIndex)?.length ?: 0
+        InkPaceBridge.recordTurn(pageChars, InkPaceBridge.isNightNow())
+        InkPaceBridge.refresh(remaining)
     }
 
     // 宿主气泡内容被外部关闭（返回键 / 翻页 / 进度跳转 / 章切换）时，同步清掉壳侧镜像状态，
@@ -318,7 +332,16 @@ fun InkReaderShell(
             InkHeaderTipBar(progress = progress, modifier = Modifier.align(Alignment.TopCenter))
         }
         if (state.barVisible && !shellSlots.footerHasText) {
-            InkFooterTipBar(progress = progress, modifier = Modifier.align(Alignment.BottomCenter))
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                InkFooterTipBar(progress = progress)
+                // 语速 / 剩余时长脚注行：样本不足时桥内零高度，不占槽位。
+                InkPaceLabel()
+            }
         }
 
         // 1d) 烛光叠层：左上暖光 + 右下暗角 + 可选颗粒；不消费手势，恒等参数下零绘制。

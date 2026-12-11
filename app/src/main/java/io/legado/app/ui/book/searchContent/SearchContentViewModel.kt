@@ -139,6 +139,9 @@ class SearchContentViewModel(application: Application) : BaseViewModel(applicati
         queryIndexInContent: Int,
         query: String
     ): Pair<Int, String> {
+        // 上下文片段优先走 core SearchSnippetBuilder（按段界收窗、合并相邻命中、超限收窄补省略号）；
+        // 内核数据不足 / 无片段时回落既有固定 ±20 字窗口，不出空白态、不丢命中。
+        ComputeSnippetBridge.snippetAround(content, queryIndexInContent, query)?.let { return it }
         // 左右移动20个字符，构建关键词周边文字，在搜索结果里显示
         // 判断段落，只在关键词所在段落内分割
         // 利用标点符号分割完整的句
