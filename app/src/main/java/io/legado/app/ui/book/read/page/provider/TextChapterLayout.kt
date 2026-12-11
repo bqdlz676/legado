@@ -1202,12 +1202,14 @@ class TextChapterLayout(
             else -> CoreEngineBridge.tryComposeHorizontal(
                 callSite = "setTypeText",
                 text = text,
+                paint = textPaint,
                 textSizePx = textPaint.textSize,
                 availableWidthPx = textLayoutWidth,
                 pageHeightPx = visibleHeight,
                 indentChars = 0,
                 justify = textFullJustify,
                 chapterIndex = bookChapter.index,
+                reviewCharWidth = reviewCharWidth,
             )
         }
         val layout: Layout? = if (coreBreaks == null) {
@@ -1378,7 +1380,17 @@ class TextChapterLayout(
                 }
                 else -> null
             }
-            when (lineIndex) {
+            // 引擎实测几何在位时，列落点按 paint 实测 x/width 与引擎 Justifier 拉伸分配回注；
+            // 几何缺位（含槽数与旧簇分列不一致）时回落下方旧 LineColumnLayout 排布分支。
+            val coreGeom = coreBreaks?.lines?.getOrNull(lineIndex)
+                ?.takeIf { it.slots.size == words.size }
+            if (coreGeom != null) {
+                addCoreGeomLine(
+                    book, lineStartX, textLine, words, coreGeom, textPaint,
+                    srcList, clickList, drawOffsets, lineAvailableWidth,
+                    isFirstLineIndent = lineIndex == 0 && isFirstLine && !isTitle,
+                )
+            } else when (lineIndex) {
                 0 if lineCount > 1 && !isTitle && isFirstLine -> {
                     //多行的第一行 非标题
                     addCharsToLineFirst(
@@ -1671,6 +1683,64 @@ class TextChapterLayout(
             )
         }
         exceed(absStartX, textLine, words, lineWidth)
+    }
+
+    /**
+     * 引擎实测几何回注：列落点按适配层实测 x/width 落位；图片替换 / 高亮间距 / 列装配
+     * 复用 [addCharToLine]；两端对齐余量按引擎 Justifier 分配结果回注到行间距字段。
+     */
+    private suspend fun addCoreGeomLine(
+        book: Book,
+        absStartX: Int,
+        textLine: TextLine,
+        words: List<String>,
+        geom: CoreLineGeom,
+        textPaint: TextPaint,
+        srcList: LinkedList<String>?,
+        clickList: LinkedList<String?>?,
+        drawOffsets: FloatArray?,
+        lineAvailableWidth: Float,
+        isFirstLineIndent: Boolean,
+    ) {
+        val indentLength = paragraphIndent.length
+        val firstSlot = geom.slots.firstOrNull()
+        textLine.startX = absStartX + (firstSlot?.x ?: 0f)
+        if (isFirstLineIndent) {
+            textLine.indentSize = indentLength
+            textLine.indentWidth = geom.slots.take(indentLength).sumOf { it.width }
+        }
+        if (geom.stretched) {
+            applyCoreJustify(textLine, textPaint, geom)
+        }
+        geom.slots.forEachIndexed { index, slot ->
+            addCharToLine(
+                book, absStartX, textLine, words[index], drawOffsets?.get(index) ?: 0f,
+                slot.x, slot.x + slot.width, index + 1 == words.size,
+                srcList, clickList,
+                isParagraphIndent = isFirstLineIndent && index < indentLength,
+            )
+        }
+        exceed(absStartX, textLine, words, lineAvailableWidth.toInt())
+    }
+
+    /**
+     * 两端对齐间距回注：空格槽余量走 wordSpacing，字间拉伸走 extraLetterSpacing，
+     * 二分口径与旧 [applyJustify] 一致；拉伸量取引擎 Justifier 候选位分配结果。
+     */
+    private fun applyCoreJustify(
+        textLine: TextLine,
+        textPaint: TextPaint,
+        geom: CoreLineGeom,
+    ) {
+        val wordSlot = geom.slots.firstOrNull { it.char == " " && it.carriesStretch }
+        if (wordSlot != null) {
+            textLine.wordSpacing = wordSlot.stretch
+        } else {
+            val stretchSites = geom.slots.count { it.carriesStretch }
+            val perSite = if (stretchSites > 0) geom.stretchAmount / stretchSites else 0f
+            textLine.extraLetterSpacingOffsetX = -perSite / 2
+            textLine.extraLetterSpacing = perSite / textPaint.textSize.coerceAtLeast(1f)
+        }
     }
 
     /**
