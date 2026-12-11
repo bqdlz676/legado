@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "bookKey": "sanguo",
+  "bookTitle": "三国演义",
+  "identity": {
+    "synthetic": true,
+    "note": "虚构场景，局部平面坐标，不对应真实经纬度；地名取演义叙事，不作史地考据。"
+  },
+  "places": [
+    { "id": "sg_luoyang", "name": "洛阳", "type": "palace", "x": 34.0, "y": 34.0, "elevation": 2.0, "parentId": null, "patchRef": "sanguo_core.patch", "sourceChapter": 3, "sourceQuote": null, "tags": ["都城"] },
+    { "id": "sg_xuchang", "name": "许昌", "type": "palace", "x": 46.0, "y": 30.0, "elevation": 2.0, "parentId": null, "patchRef": null, "sourceChapter": 14, "sourceQuote": null, "tags": ["都城", "魏"] },
+    { "id": "sg_xinye", "name": "新野", "type": "tower", "x": 38.0, "y": 44.0, "elevation": 1.0, "parentId": null, "patchRef": null, "sourceChapter": 35, "sourceQuote": null, "tags": ["城"] },
+    { "id": "sg_changbanpo", "name": "长坂坡", "type": "other", "x": 42.0, "y": 50.0, "elevation": 4.0, "parentId": null, "patchRef": null, "sourceChapter": 41, "sourceQuote": null, "tags": ["战场"] },
+    { "id": "sg_chibi", "name": "赤壁", "type": "other", "x": 58.0, "y": 56.0, "elevation": 0.0, "parentId": null, "patchRef": null, "sourceChapter": 49, "sourceQuote": null, "tags": ["战场", "水战"] },
+    { "id": "sg_chengdu", "name": "成都", "type": "palace", "x": 18.0, "y": 58.0, "elevation": 3.0, "parentId": null, "patchRef": null, "sourceChapter": 65, "sourceQuote": null, "tags": ["都城", "蜀"] },
+    { "id": "sg_jianye", "name": "建业", "type": "palace", "x": 70.0, "y": 58.0, "elevation": 1.0, "parentId": null, "patchRef": null, "sourceChapter": 29, "sourceQuote": null, "tags": ["都城", "吴"] },
+    { "id": "sg_wuzhangyuan", "name": "五丈原", "type": "other", "x": 26.0, "y": 40.0, "elevation": 6.0, "parentId": null, "patchRef": null, "sourceChapter": 103, "sourceQuote": null, "tags": ["战场"] },
+    { "id": "sg_hulaoguan", "name": "虎牢关", "type": "other", "x": 40.0, "y": 36.0, "elevation": 4.0, "parentId": null, "patchRef": null, "sourceChapter": 5, "sourceQuote": null, "tags": ["关隘"] },
+    { "id": "sg_baidicheng", "name": "白帝城", "type": "tower", "x": 22.0, "y": 52.0, "elevation": 8.0, "parentId": null, "patchRef": null, "sourceChapter": 85, "sourceQuote": null, "tags": ["城"] }
+  ],
+  "persons": [
+    { "id": "sg_liubei", "name": "刘备", "aliases": ["玄德", "汉昭烈帝"], "role": "protagonist", "homePlaceId": "sg_chengdu", "disambiguationKey": null, "sourceChapter": 1, "sourceQuote": null },
+    { "id": "sg_guanyu", "name": "关羽", "aliases": ["云长", "关公"], "role": "protagonist", "homePlaceId": "sg_chengdu", "disambiguationKey": null, "sourceChapter": 1, "sourceQuote": null },
+    { "id": "sg_zhangfei", "name": "张飞", "aliases": ["翼德"], "role": "protagonist", "homePlaceId": "sg_chengdu", "disambiguationKey": null, "sourceChapter": 1, "sourceQuote": null },
+    { "id": "sg_caocao", "name": "曹操", "aliases": ["孟德", "魏武帝"], "role": "protagonist", "homePlaceId": "sg_xuchang", "disambiguationKey": null, "sourceChapter": 1, "sourceQuote": null },
+    { "id": "sg_sunquan", "name": "孙权", "aliases": ["仲谋"], "role": "supporting", "homePlaceId": "sg_jianye", "disambiguationKey": null, "sourceChapter": 29, "sourceQuote": null },
+    { "id": "sg_zhugeliang", "name": "诸葛亮", "aliases": ["孔明", "卧龙"], "role": "supporting", "homePlaceId": "sg_chengdu", "disambiguationKey": null, "sourceChapter": 37, "sourceQuote": null }
+  ],
+  "events": [
+    { "id": "sg_ev_5", "name": "三英战吕布", "year": null, "yearNote": "第五回", "placeIds": ["sg_hulaoguan"], "personIds": ["sg_liubei", "sg_guanyu", "sg_zhangfei"], "order": 5, "sourceChapter": 5, "sourceQuote": null },
+    { "id": "sg_ev_41", "name": "长坂坡救主", "year": null, "yearNote": "第四十一回", "placeIds": ["sg_changbanpo"], "personIds": ["sg_zhangfei"], "order": 41, "sourceChapter": 41, "sourceQuote": null },
+    { "id": "sg_ev_49", "name": "赤壁之战", "year": null, "yearNote": "第四十九回", "placeIds": ["sg_chibi"], "personIds": ["sg_caocao", "sg_zhugeliang"], "order": 49, "sourceChapter": 49, "sourceQuote": null },
+    { "id": "sg_ev_103", "name": "五丈原禳星", "year": null, "yearNote": "第一百零三回", "placeIds": ["sg_wuzhangyuan"], "personIds": ["sg_zhugeliang"], "order": 103, "sourceChapter": 103, "sourceQuote": null },
+    { "id": "sg_ev_85", "name": "白帝城托孤", "year": null, "yearNote": "第八十五回", "placeIds": ["sg_baidicheng"], "personIds": ["sg_liubei", "sg_zhugeliang"], "order": 85, "sourceChapter": 85, "sourceQuote": null }
+  ]
+}

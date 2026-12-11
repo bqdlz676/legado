@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "bookKey": "shuihu",
+  "bookTitle": "水浒传",
+  "identity": {
+    "synthetic": true,
+    "note": "叙事地理，局部平面坐标，不对应真实经纬度；梁山泊水域为示意范围。"
+  },
+  "places": [
+    { "id": "sh_liangshanbo", "name": "梁山泊", "type": "water", "x": 50.0, "y": 40.0, "elevation": 0.0, "parentId": null, "patchRef": "shuihu_lake.patch", "sourceChapter": 11, "sourceQuote": null, "tags": ["水域", "总寨"] },
+    { "id": "sh_zhongyi", "name": "忠义堂", "type": "palace", "x": 50.0, "y": 44.0, "elevation": 3.0, "parentId": "sh_liangshanbo", "patchRef": null, "sourceChapter": 71, "sourceQuote": null, "tags": ["山寨"] },
+    { "id": "sh_jingyanggong", "name": "景阳冈", "type": "other", "x": 30.0, "y": 30.0, "elevation": 4.0, "parentId": null, "patchRef": null, "sourceChapter": 23, "sourceQuote": null, "tags": ["山冈", "打虎处"] },
+    { "id": "sh_qinghe", "name": "清河县", "type": "other", "x": 28.0, "y": 36.0, "elevation": 0.0, "parentId": null, "patchRef": null, "sourceChapter": 23, "sourceQuote": null, "tags": ["县"] },
+    { "id": "sh_damingfu", "name": "大名府", "type": "palace", "x": 44.0, "y": 58.0, "elevation": 0.0, "parentId": null, "patchRef": null, "sourceChapter": 61, "sourceQuote": null, "tags": ["府城"] },
+    { "id": "sh_dongjing", "name": "东京", "type": "palace", "x": 56.0, "y": 62.0, "elevation": 0.0, "parentId": null, "patchRef": null, "sourceChapter": 2, "sourceQuote": null, "tags": ["都城"] },
+    { "id": "sh_zhujiazhuang", "name": "祝家庄", "type": "other", "x": 54.0, "y": 32.0, "elevation": 1.0, "parentId": null, "patchRef": null, "sourceChapter": 46, "sourceQuote": null, "tags": ["庄园"] },
+    { "id": "sh_zengtoushi", "name": "曾头市", "type": "other", "x": 40.0, "y": 48.0, "elevation": 0.0, "parentId": null, "patchRef": null, "sourceChapter": 60, "sourceQuote": null, "tags": ["市镇"] },
+    { "id": "sh_erlongshan", "name": "二龙山", "type": "other", "x": 36.0, "y": 52.0, "elevation": 6.0, "parentId": null, "patchRef": null, "sourceChapter": 17, "sourceQuote": null, "tags": ["山寨"] },
+    { "id": "sh_yuncheng", "name": "郓城县", "type": "other", "x": 46.0, "y": 34.0, "elevation": 0.0, "parentId": null, "patchRef": null, "sourceChapter": 18, "sourceQuote": null, "tags": ["县"] }
+  ],
+  "persons": [
+    { "id": "sh_songjiang", "name": "宋江", "aliases": ["及时雨", "宋公明"], "role": "protagonist", "homePlaceId": "sh_yuncheng", "disambiguationKey": null, "sourceChapter": 18, "sourceQuote": null },
+    { "id": "sh_wusong", "name": "武松", "aliases": ["行者", "武二郎"], "role": "protagonist", "homePlaceId": "sh_qinghe", "disambiguationKey": null, "sourceChapter": 23, "sourceQuote": null },
+    { "id": "sh_linchong", "name": "林冲", "aliases": ["豹子头"], "role": "protagonist", "homePlaceId": "sh_zhongyi", "disambiguationKey": null, "sourceChapter": 7, "sourceQuote": null },
+    { "id": "sh_luzhishen", "name": "鲁智深", "aliases": ["花和尚", "鲁达"], "role": "supporting", "homePlaceId": "sh_erlongshan", "disambiguationKey": null, "sourceChapter": 3, "sourceQuote": null },
+    { "id": "sh_chaogai", "name": "晁盖", "aliases": ["托塔天王"], "role": "supporting", "homePlaceId": "sh_zhongyi", "disambiguationKey": null, "sourceChapter": 14, "sourceQuote": null },
+    { "id": "sh_yangzhi", "name": "杨志", "aliases": ["青面兽"], "role": "supporting", "homePlaceId": "sh_dongjing", "disambiguationKey": null, "sourceChapter": 12, "sourceQuote": null }
+  ],
+  "events": [
+    { "id": "sh_ev_3", "name": "拳打镇关西", "year": null, "yearNote": "第三回", "placeIds": ["sh_qinghe"], "personIds": ["sh_luzhishen"], "order": 3, "sourceChapter": 3, "sourceQuote": null },
+    { "id": "sh_ev_23", "name": "景阳冈打虎", "year": null, "yearNote": "第二十三回", "placeIds": ["sh_jingyanggong"], "personIds": ["sh_wusong"], "order": 23, "sourceChapter": 23, "sourceQuote": null },
+    { "id": "sh_ev_47", "name": "三打祝家庄", "year": null, "yearNote": "第四十六至五十回", "placeIds": ["sh_zhujiazhuang"], "personIds": ["sh_songjiang"], "order": 47, "sourceChapter": 47, "sourceQuote": null },
+    { "id": "sh_ev_60", "name": "曾头市晁盖中箭", "year": null, "yearNote": "第六十回", "placeIds": ["sh_zengtoushi"], "personIds": ["sh_chaogai"], "order": 60, "sourceChapter": 60, "sourceQuote": null },
+    { "id": "sh_ev_71", "name": "梁山排座次", "year": null, "yearNote": "第七十一回", "placeIds": ["sh_zhongyi"], "personIds": ["sh_songjiang"], "order": 71, "sourceChapter": 71, "sourceQuote": null }
+  ]
+}

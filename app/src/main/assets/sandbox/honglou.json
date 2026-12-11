@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "bookKey": "honglou",
+  "bookTitle": "红楼梦",
+  "identity": {
+    "synthetic": true,
+    "note": "虚构场景，局部平面坐标，不对应任何真实经纬度；原文尚未导入，正文层不显示。"
+  },
+  "places": [
+    { "id": "hl_daguanyuan", "name": "大观园", "type": "garden", "x": 50.0, "y": 50.0, "elevation": 0.0, "parentId": null, "patchRef": "honglou_daguanyuan.patch", "sourceChapter": 16, "sourceQuote": null, "tags": ["总览"] },
+    { "id": "hl_yihongyuan", "name": "怡红院", "type": "garden", "x": 62.0, "y": 44.0, "elevation": 6.0, "parentId": "hl_daguanyuan", "patchRef": null, "sourceChapter": 17, "sourceQuote": null, "tags": ["居所", "主体建筑"] },
+    { "id": "hl_xiaoxiangguan", "name": "潇湘馆", "type": "garden", "x": 38.0, "y": 40.0, "elevation": 5.0, "parentId": "hl_daguanyuan", "patchRef": null, "sourceChapter": 17, "sourceQuote": null, "tags": ["居所", "竹林"] },
+    { "id": "hl_hengwuyuan", "name": "蘅芜苑", "type": "garden", "x": 66.0, "y": 58.0, "elevation": 4.0, "parentId": "hl_daguanyuan", "patchRef": null, "sourceChapter": 17, "sourceQuote": null, "tags": ["居所", "香草"] },
+    { "id": "hl_daoxiangcun", "name": "稻香村", "type": "garden", "x": 30.0, "y": 62.0, "elevation": 2.0, "parentId": "hl_daguanyuan", "patchRef": null, "sourceChapter": 17, "sourceQuote": null, "tags": ["居所", "田园"] },
+    { "id": "hl_qiushuangzhai", "name": "秋爽斋", "type": "garden", "x": 58.0, "y": 30.0, "elevation": 3.0, "parentId": "hl_daguanyuan", "patchRef": null, "sourceChapter": 37, "sourceQuote": null, "tags": ["居所"] },
+    { "id": "hl_longcui'an", "name": "栊翠庵", "type": "temple", "x": 44.0, "y": 68.0, "elevation": 8.0, "parentId": "hl_daguanyuan", "patchRef": null, "sourceChapter": 41, "sourceQuote": null, "tags": ["庵堂"] },
+    { "id": "hl_ouxiangxie", "name": "藕香榭", "type": "pavilion", "x": 52.0, "y": 70.0, "elevation": 0.0, "parentId": "hl_daguanyuan", "patchRef": null, "sourceChapter": 38, "sourceQuote": null, "tags": ["水榭"] },
+    { "id": "hl_zilingzhou", "name": "紫菱洲", "type": "garden", "x": 36.0, "y": 24.0, "elevation": 1.0, "parentId": "hl_daguanyuan", "patchRef": null, "sourceChapter": 79, "sourceQuote": null, "tags": ["居所"] },
+    { "id": "hl_rongguofu", "name": "荣国府", "type": "palace", "x": 16.0, "y": 16.0, "elevation": 2.0, "parentId": null, "patchRef": null, "sourceChapter": 2, "sourceQuote": null, "tags": ["府邸"] }
+  ],
+  "persons": [
+    { "id": "hl_baoyu", "name": "贾宝玉", "aliases": ["宝玉", "怡红公子", "绛洞花主"], "role": "protagonist", "homePlaceId": "hl_yihongyuan", "disambiguationKey": null, "sourceChapter": 3, "sourceQuote": null },
+    { "id": "hl_daiyu", "name": "林黛玉", "aliases": ["黛玉", "潇湘妃子"], "role": "protagonist", "homePlaceId": "hl_xiaoxiangguan", "disambiguationKey": null, "sourceChapter": 3, "sourceQuote": null },
+    { "id": "hl_baochai", "name": "薛宝钗", "aliases": ["宝钗", "蘅芜君"], "role": "protagonist", "homePlaceId": "hl_hengwuyuan", "disambiguationKey": null, "sourceChapter": 4, "sourceQuote": null },
+    { "id": "hl_xifeng", "name": "王熙凤", "aliases": ["凤姐", "琏二奶奶"], "role": "supporting", "homePlaceId": "hl_rongguofu", "disambiguationKey": null, "sourceChapter": 3, "sourceQuote": null },
+    { "id": "hl_tanchun", "name": "贾探春", "aliases": ["探春", "蕉下客"], "role": "supporting", "homePlaceId": "hl_qiushuangzhai", "disambiguationKey": null, "sourceChapter": 3, "sourceQuote": null },
+    { "id": "hl_miaoyu", "name": "妙玉", "aliases": ["槛外人"], "role": "supporting", "homePlaceId": "hl_longcui'an", "disambiguationKey": null, "sourceChapter": 17, "sourceQuote": null }
+  ],
+  "events": [
+    { "id": "hl_ev_17", "name": "元妃省亲", "year": null, "yearNote": "第十七至十八回", "placeIds": ["hl_daguanyuan"], "personIds": ["hl_baoyu"], "order": 17, "sourceChapter": 17, "sourceQuote": null },
+    { "id": "hl_ev_23", "name": "共读西厢", "year": null, "yearNote": "第二十三回", "placeIds": ["hl_xiaoxiangguan"], "personIds": ["hl_baoyu", "hl_daiyu"], "order": 23, "sourceChapter": 23, "sourceQuote": null },
+    { "id": "hl_ev_27", "name": "黛玉葬花", "year": null, "yearNote": "第二十七回", "placeIds": ["hl_daguanyuan"], "personIds": ["hl_daiyu"], "order": 27, "sourceChapter": 27, "sourceQuote": null },
+    { "id": "hl_ev_40", "name": "刘姥姥游园", "year": null, "yearNote": "第四十回", "placeIds": ["hl_daguanyuan", "hl_ouxiangxie"], "personIds": ["hl_xifeng"], "order": 40, "sourceChapter": 40, "sourceQuote": null },
+    { "id": "hl_ev_41", "name": "栊翠庵品茶", "year": null, "yearNote": "第四十一回", "placeIds": ["hl_longcui'an"], "personIds": ["hl_miaoyu"], "order": 41, "sourceChapter": 41, "sourceQuote": null }
+  ]
+}
