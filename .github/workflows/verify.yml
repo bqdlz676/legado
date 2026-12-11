@@ -262,6 +262,13 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.versioncode
+            /app/src/test/**
+            /data_scripts/discover-source-scan.py
+            /data_scripts/weighted-shard-pack.py
 
       # versionCode 的唯一权威是仓库根 .versioncode；低于硬地板 38000 直接 fail。
       - name: Resolve versionCode (.versioncode single source)
@@ -843,6 +850,43 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          # 2026-12-10 p12-checkout 单 job 试点（仅此 job，不及其余 32 个 checkout）：
+          # blob:none 部分克隆 + sparse-checkout 只取编译必需路径。
+          # :app:compileAppDebugAndroidTestKotlin 只编 Kotlin/Java 与 R 类，不读运行时
+          # 语料资产（assets/books|map|people|...）、门禁脚本快照（data_scripts/_cache）、
+          # 源分片包（sources_chunks）与 docs；这些大目录不进工作树。
+          # 漏目录的表现与加回方式见 子件/p12-checkout/推送与回滚.md。
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /build.gradle
+            /settings.gradle
+            /gradle.properties
+            /gradlew
+            /gradlew.bat
+            /.versioncode
+            /package.json
+            /gradle/**
+            /app/build.gradle
+            /app/proguard-rules.pro
+            /app/download.gradle
+            /app/cronet-loader.gradle
+            /app/cronet-proguard-rules.pro
+            /app/luowen.jks
+            /app/schemas/**
+            /app/cronetlib/**
+            /app/ui2/**
+            /app/src/main/AndroidManifest.xml
+            /app/src/main/ic_launcher-web.png
+            /app/src/main/java/**
+            /app/src/main/res/**
+            /app/src/androidTest/**
+            /app/src/test/**
+            /core/**
+            /modules/book/**
+            /modules/rhino/**
+            /third_party/**
+            /screenshot/**
 
       # 与分片相同的预装 JDK21 取值路径，避免并发下载 Adoptium 限流。
       # 优先用镜像预装的 Temurin 21（零网络）；镜像没预装时才用 actions/setup-java 单路下载。
@@ -965,6 +1009,40 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /build.gradle
+            /settings.gradle
+            /gradle.properties
+            /gradlew
+            /gradlew.bat
+            /.versioncode
+            /package.json
+            /gradle/**
+            /third_party/**
+            /.github/scripts/**
+            /app/build.gradle
+            /app/proguard-rules.pro
+            /app/download.gradle
+            /app/cronet-loader.gradle
+            /app/cronet-proguard-rules.pro
+            /app/luowen.jks
+            /app/schemas/**
+            /app/cronetlib/**
+            /app/ui2/**
+            /app/src/main/AndroidManifest.xml
+            /app/src/main/ic_launcher-web.png
+            /app/src/main/java/**
+            /app/src/main/res/**
+            /app/src/cronetRuntime/**
+            /app/src/pdfRuntime/**
+            /app/src/androidTest/**
+            /app/src/test/**
+            /core/**
+            /modules/book/**
+            /modules/rhino/**
+            /screenshot/**
 
       # 与 androidtest-compile 相同的 JDK 取值路径：单串行 job，允许回退 setup-java 单路下载。
       - name: Detect preinstalled JDK 21 (fallback to setup-java when absent)
@@ -1117,76 +1195,10 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
-
-      - name: Detect preinstalled JDK 21 (fallback to setup-java when absent)
-        id: jdk
-        run: |
-          set -euo pipefail
-          for H in "${JAVA_HOME_21_X64:-}" "${JAVA_HOME_21_ARM64:-}"; do
-            if [ -n "$H" ] && [ -x "$H/bin/java" ]; then
-              echo "JAVA_HOME=$H" >> "$GITHUB_ENV"
-              echo "$H/bin" >> "$GITHUB_PATH"
-              echo "found=true" >> "$GITHUB_OUTPUT"
-              "$H/bin/java" -version 2>&1 | head -3
-              echo "using preinstalled JDK21 at $H"
-              exit 0
-            fi
-          done
-          echo "found=false" >> "$GITHUB_OUTPUT"
-          echo "::warning::runner 未预装 JDK21，回退 actions/setup-java 单路下载"
-
-      - name: Set up JDK 21 (fallback, single job so no Adoptium contention)
-        if: steps.jdk.outputs.found != 'true'
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-
-      - name: Verify JDK 21 available
-        run: java -version 2>&1 | head -3
-
-      - name: Compute cache key inputs
-        id: cachekey
-        run: |
-          set -e
-          DIST="$(grep '^distributionUrl=' gradle/wrapper/gradle-wrapper.properties | cut -d= -f2- | tr -d '\\')"
-          echo "dist-hash=$(printf '%s' "$DIST" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
-
-      - name: Cache Gradle wrapper and modules
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches/modules-2
-            ~/.gradle/wrapper
-          # 统一缓存命名空间：与 discover/分片/rhino/bench 共用同一 key 与 restore-keys，
-          # 避免 core job 独占 gradle-core- 前缀导致每次冷缓存重下依赖。
-          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', '**/build.gradle', '**/build.gradle.kts') }}
-          restore-keys: |
-            gradle-${{ steps.cachekey.outputs.dist-hash }}-
-            gradle-
-
-      # 跨 job / 跨 runner 构建产物缓存（build-cache-1）：与上方 wrapper/modules 缓存分层。
-      # 分层口径：modules/wrapper 存下载产物（依赖包、Gradle 分发包）；本层只快照
-      # ~/.gradle/caches/build-cache-1 里的 task 输出缓存（编译/处理产物），供同一 run 内其它 job
-      # 与后续 run 复用，避免每个分片都从空 Gradle 本地目录重编一遍主源码。
-      #
-      # 正确性（防假绿）：
-      # - 主 key 串入 github.sha：每次新提交落一份新缓存，不覆盖同分支历史提交的缓存；前缀回退只做历史条目复用。
-      # - restore-keys 前缀回退拉回的历史条目，Gradle 命中前会按 task 输入指纹（源码/类路径/构建属性）逐条校验，
-      #   指纹不一致即判不命中、回退重编；陈旧字节码不会被当成新产物——前缀回退不会造成“改了代码仍缓存命中”的假绿。
-      # - 构建输入指纹覆盖 gradle.properties / 全部 build.gradle[.kts] / 版本目录；wrapper 分发包与依赖
-      #   版本漂移由上方 wrapper/modules 缓存的 dist-hash + libs.versions.toml 指纹兜底。
-      - name: Cache Gradle build cache (cross-job, build-cache-1)
-        uses: actions/cache@v4
-        with:
-          path: ~/.gradle/caches/build-cache-1
-          key: gradle-bc-${{ runner.os }}-${{ github.ref_name }}-${{ github.sha }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
-          restore-keys: |
-            gradle-bc-${{ runner.os }}-${{ github.ref_name }}-
-            gradle-bc-${{ runner.os }}-
-
-      - name: Grant execute permission to gradlew
-        run: chmod +x gradlew
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /core/src/test/**
 
       # 枚举 core/src/test 下含 @Test 的测试类，按全限定名排序后交错轮转（idx % N）落 12 片；
       # FQCN 取自源码 `package` 声明 + 顶层类声明名（不是文件路径/文件名），与编译产物
@@ -1297,6 +1309,61 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /build.gradle
+            /settings.gradle
+            /gradle.properties
+            /gradlew
+            /gradlew.bat
+            /.versioncode
+            /package.json
+            /gradle/**
+            /third_party/**
+            /.github/scripts/**
+            /app/build.gradle
+            /app/proguard-rules.pro
+            /app/download.gradle
+            /app/cronet-loader.gradle
+            /app/cronet-proguard-rules.pro
+            /app/luowen.jks
+            /app/schemas/**
+            /app/cronetlib/**
+            /app/ui2/**
+            /app/src/main/AndroidManifest.xml
+            /app/src/main/ic_launcher-web.png
+            /app/src/main/java/**
+            /app/src/main/res/**
+            /app/src/cronetRuntime/**
+            /app/src/pdfRuntime/**
+            /app/src/androidTest/**
+            /app/src/test/**
+            /core/**
+            /modules/book/**
+            /modules/rhino/**
+            /screenshot/**
+            /app/src/main/assets/topics/relativity/**
+            /app/src/main/assets/topics/demo/**
+            /app/src/main/assets/topics/marx/timeline.json
+            /app/src/main/assets/topics/marx/routes.json
+            /app/src/main/assets/topics/cpc/events.json
+            /app/src/main/assets/topics/cpc/long_march.json
+            /app/src/main/assets/calendar/ganzhi_days.tsv
+            /app/src/main/assets/calendar/ganzhi_years.tsv
+            /app/src/main/assets/calendar/new_moons.tsv
+            /app/src/main/assets/calendar/shushu_tables.tsv
+            /app/src/main/assets/calendar/solar_terms.tsv
+            /app/src/main/assets/entity/measure.tsv
+            /app/src/main/assets/entity/currency.tsv
+            /app/src/main/assets/map/ancient/ancient_coords.tsv
+            /app/src/main/assets/astro/asterisms.csv
+            /app/src/main/assets/astro/asterism_members.csv
+            /app/src/main/assets/map/heightmaps/world/z2/**
+            /app/src/main/assets/map/heightmaps/world/z3/**
+            /app/src/main/assets/map/heightmaps/world/z4/**
+            /app/src/main/assets/map/heightmaps/world/z5/**
+            /app/src/main/assets/map/heightmaps/battle/z10/actium/**
 
       - name: Detect preinstalled JDK 21 (fallback to setup-java when absent)
         id: jdk
@@ -1496,6 +1563,10 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /data_scripts/core-test-baseline.json
 
       - name: Download core shard JUnit XML results
         uses: actions/download-artifact@v4
@@ -1611,6 +1682,11 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /data_scripts/app-test-baseline.json
+            /data_scripts/build-time-profile.py
 
       - name: Download shard JUnit XML results
         uses: actions/download-artifact@v4
@@ -1917,6 +1993,40 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/**
+            /data_scripts/*-baseline.json
+            /data_scripts/queue_stats.py
+            /data_scripts/check-queue-running.py
+            /data_scripts/queue_tables.py
+            /data_scripts/spec-check.sh
+            /data_scripts/check-spec-flow.py
+            /data_scripts/check-rule-ledger.py
+            /data_scripts/check-combo-coverage.py
+            /data_scripts/check-incident-register.py
+            /data_scripts/check-anchor-integrity.py
+            /data_scripts/check-accept-claim.py
+            /data_scripts/check-queue-ledger.py
+            /data_scripts/check-ledger-status.py
+            /data_scripts/sync-ironrules.py
+            /data_scripts/check-first-read.py
+            /data_scripts/check-manual-section.py
+            /data_scripts/check-line-anchors.py
+            /data_scripts/check-count-drift.py
+            /data_scripts/check-layer-misreference.py
+            /data_scripts/check-file-domain-conflict.py
+            /data_scripts/check-verdict-evidence.py
+            /data_scripts/check-incident-ledger.py
+            /data_scripts/check-g64-plan-coverage.py
+            /data_scripts/check-visual-spec.py
+            /data_scripts/check-report-receipt.py
+            /data_scripts/check-apk-budget.py
+            /app/src/main/java/**
+            /screenshot/src/**
+            /modules/**
+            /.github/workflows/**
 
       - name: Run A/B gate report (collect-only, non-blocking)
         run: |

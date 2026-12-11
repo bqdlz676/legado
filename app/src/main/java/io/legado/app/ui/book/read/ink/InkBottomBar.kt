@@ -25,8 +25,10 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.audio.InkSoundPool
+import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.audio.SfxMode
 import io.legado.app.audio.SfxModePrefStore
+import io.legado.app.audio.sfx.SfxPlaybackEntry
 import io.legado.app.utils.toastOnUi
 
 /**
@@ -113,7 +115,10 @@ fun InkBottomBar(
 
 @Composable
 private fun BarAction(label: String, onClick: () -> Unit) {
-    InkIconButton(onClick = onClick, modifier = Modifier.padding(horizontal = 10.dp)) {
+    InkIconButton(onClick = {
+        SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_TAP_BUTTON)
+        onClick()
+    }, modifier = Modifier.padding(horizontal = 10.dp)) {
         Box(modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)) {
             BasicText(
                 text = label,

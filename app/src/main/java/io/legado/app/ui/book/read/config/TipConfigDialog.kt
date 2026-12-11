@@ -407,7 +407,7 @@ class TipConfigDialog : BaseDialogFragment(R.layout.dialog_tip_config),
             okButton {
                 save(dialogBinding.editTemplate.editableText.toString())
                 initTipValues()
-                postEvent(EventBus.UP_CONFIG, arrayListOf(2, 6))
+                postEvent(EventBus.UP_CONFIG, arrayListOf(2))
             }
             cancelButton()
         }
