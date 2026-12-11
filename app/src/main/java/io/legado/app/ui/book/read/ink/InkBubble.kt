@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.help.bubble.contract.Action
+import io.legado.app.help.bubble.contract.PERSON_LINK_PREFIX
 import io.legado.app.help.bubble.BubbleCandidate
 import io.legado.app.help.bubble.BubbleContent
 import io.legado.app.help.bubble.BubbleKind
@@ -54,6 +55,7 @@ import io.legado.app.ui.components.InkHalfSheet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
+import io.legado.app.ui.components.ComponentTokens
 
 /**
  * 字 / 词 / 典故 / 人名 / 地名 / 年号 / 干支 / 朔望 统一气泡（切片-02 §3 各类型字段 +
@@ -212,11 +214,10 @@ private fun BubbleCard(
         Box {
             Column(
                 modifier = Modifier
-                    .frostedSurface(RoundedCornerShape(12.dp))
-                    .border(1.dp, InkTokens.BRAND_GOLD, RoundedCornerShape(12.dp))
+                    .frostedSurface(RoundedCornerShape(ComponentTokens.bubbleRadius))
+                    .border(1.dp, InkTokens.BRAND_GOLD, RoundedCornerShape(ComponentTokens.bubbleRadius))
                     .padding(horizontal = 14.dp, vertical = 10.dp),
-                // 注音栏与正文栏 8dp：间距下限 8dp（原 6dp 低于下限）；气泡自身随内容长高，不吃固定高。
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 // 注音栏：无读音数据时整行隐藏，不猜读音、不留空白占位行。
                 if (!content.phonetic.isNullOrBlank()) {
@@ -366,9 +367,16 @@ private fun BubbleCard(
         source = content.source,
         model = halfSheetModel,
         onLinkSelected = { query ->
-            // 分区行点击：同名候选回传裸 query，交宿主按候选重查切换。
-            content.candidates.firstOrNull { it.query == query }
-                ?.let { onCandidateSelected(it) }
+            // 分区行点击：候选回传裸 query 交宿主按候选重查；person:<主键> 为同场人物行，
+            // 复用既有 OpenPerson 动作通道派人物详情，不另造跳转分支。
+            content.candidates.firstOrNull { it.query == query }?.let { picked ->
+                if (query.startsWith(PERSON_LINK_PREFIX)) {
+                    val pid = query.removePrefix(PERSON_LINK_PREFIX).takeIf { it.isNotBlank() }
+                    onAction(Action.OpenPerson(picked.display, pid))
+                } else {
+                    onCandidateSelected(picked)
+                }
+            }
         },
         content = { BubbleRawDetail(content = content) },
     )

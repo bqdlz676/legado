@@ -55,7 +55,7 @@ import kotlinx.coroutines.delay
  * - 阴影 = 暖金色微光溢出（0 0 12px rgba(212,165,74,.3)），不用黑灰阴影、不用 Material elevation；
  * - 触摸卡片：spring 前倾 3D 旋转 5°，微光由暖金转为朱砂；
  * - 点进卡片：卡片朝你飞来放大，书名字散成字粒后回调翻开正文；
- * - 长按卡片：打开条目动作菜单（生成书摘卡 / 换源对比；删除入口收口到右滑手势）；
+ * - 长按卡片：打开换源半屏，并排比较同书多源（删除入口收口到右滑手势，长按不再触发删除）；
  * - 右滑删除：卡片碎成墨滴散开后回调删除；
  * - 入场 scroll reveal，按顺位 stagger 浮入 350ms；[parallax] 由列表滚动驱动微前倾。
  */
@@ -70,8 +70,8 @@ fun ShelfBookCard(
     reduceMotion: Boolean = false,
     onOpen: (ShelfBookUi) -> Unit,
     onDelete: (ShelfBookUi) -> Unit,
-    /** 长按打开条目动作菜单（生成书摘卡 / 换源对比）；与点按进书、右滑删除手势互不抢占。 */
-    onActionMenu: (ShelfBookUi) -> Unit,
+    /** 长按打开换源半屏；与点按进书、右滑删除手势互不抢占。 */
+    onCompare: (ShelfBookUi) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // —— 入场浮入：stagger 逐个浮入 350ms ——
@@ -245,7 +245,7 @@ fun ShelfBookCard(
                                 pressed = false
                             },
                             onTap = { opening = true },
-                            onLongPress = { onActionMenu(book) },
+                            onLongPress = { onCompare(book) },
                         )
                     }
                     .pointerInput(book.id) {

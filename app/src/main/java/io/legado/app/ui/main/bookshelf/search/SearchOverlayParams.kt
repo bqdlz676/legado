@@ -51,14 +51,6 @@ object SearchOverlayParams {
     const val MAX_HEIGHT_RATIO: Float = 0.6f
 
     /**
-     * 浮层面板最小高度（dp）：160。
-     * 为什么需要下限：面板高度 = 屏高 × [MAX_HEIGHT_RATIO] 再扣键盘占位，小屏 + 大键盘时
-     * 扣完可能只剩几十 dp，输入框之外一条结果都看不见；160dp 保证「输入框 + 一行引导 +
-     * 至少一条结果」的可见高度，不足部分在面板内滚动，不裁条目。
-     */
-    const val MIN_HEIGHT_DP: Float = 160f
-
-    /**
      * 输入框占位提示语（切片-13:7 原文逐字，未改写）：
      * 「搜书名、作者、或正文中的任意一句」。
      */

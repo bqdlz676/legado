@@ -69,9 +69,6 @@ import io.legado.app.ui.components.rememberInkGesture
 import io.legado.app.ui.components.resolveEventsAllowed
 import io.legado.app.ui.components.compat.toVisualState
 import io.legado.app.ui.book.search.SourceCompareSheet
-import io.legado.app.ui.book.read.sharecard.ShareCardInput
-import io.legado.app.ui.book.read.sharecard.ShareCardPreviewSheet
-import io.legado.app.ui.book.read.sharecard.ShareWatermarkConfig
 import io.legado.app.ui.main.bookshelf.search.SearchOverlayParams
 import io.legado.app.ui.main.search.SearchDebounce
 import io.legado.app.ui.main.search.SearchComposition
@@ -229,6 +226,8 @@ fun BookshelfScreen(
     onClearHistory: () -> Unit,
     onClearQuery: () -> Unit,
     onOpenSearchItem: (SearchResultItem) -> Unit,
+    // 长按搜索结果条目打开换源半屏（X25）：与书架长按同一块 SourceCompareSheet。
+    onOpenCompareItem: (SearchResultItem) -> Unit = {},
     onRetrySearch: () -> Unit,
     onLoadMore: () -> Unit,
     onRetryLoadMore: () -> Unit,
@@ -238,10 +237,6 @@ fun BookshelfScreen(
     onPickCompare: (SourceCompareEntry) -> Unit = {},
     // 半屏遮罩 / 返回键关闭。
     onDismissCompare: () -> Unit = {},
-    // X48 书摘卡：预览确认后走主导出链；回传入参与当前水印配置，宿主起协程落盘分享。
-    onExportCard: (ShareCardInput, ShareWatermarkConfig) -> Unit = { _, _ -> },
-    // X48 书摘卡纯文本兜底：复制四要素到剪贴板，宿主收口。
-    onCopyCardPlain: (ShareCardInput) -> Unit = {},
     // 输入停顿后的自动检索（切片-13「输入时下方渐显结果列表」）：与回车提交分开，
     // 自动检索不写搜索历史，避免打字中间态把历史冲掉。
     onAutoSearch: () -> Unit = {},
@@ -303,10 +298,6 @@ fun BookshelfScreen(
     }
 
     var bannerDismissed by remember { mutableStateOf(false) }
-    // X48 书架条目动作菜单在场条目；null 菜单不组合。
-    var actionTarget by remember { mutableStateOf<ShelfBookUi?>(null) }
-    // X48 书摘卡预览入参快照；null 预览半屏不组合。
-    var previewInput by remember { mutableStateOf<ShareCardInput?>(null) }
     // D25：书架页下拉搜索浮层开合状态（F-13，纯 JVM 状态机）；检索整页态（历史 / 热门 /
     // 联网结果 / 分页）由既有搜索栈 [SearchUiState] 单源供给，浮层不另立第二套检索状态。
     // 浮层状态走 rememberSaveable：旋转 / 深色切换 / 分屏重排是配置变更，remember 会把它清回关闭态，
@@ -442,7 +433,7 @@ fun BookshelfScreen(
                 onOpenBook = onOpenBook,
                 onDeleteBook = onDeleteBook,
                 onImport = onImport,
-                onActionMenu = { actionTarget = it },
+                onCompare = onOpenCompare,
                 onSearch = {
                     // D27 长按放大镜出现：极轻玻璃嗡鸣；浮层收起为无声项，不挂关闭音。
                     InkSoundPool.play(SfxAssetKeys.SFX_MAGNIFIER)
@@ -466,7 +457,7 @@ fun BookshelfScreen(
                 onImport = onImport,
                 onOpenBook = onOpenBook,
                 onDeleteBook = onDeleteBook,
-                onActionMenu = { actionTarget = it },
+                onCompare = onOpenCompare,
                 onSearch = {
                     // D27 长按放大镜出现：极轻玻璃嗡鸣；浮层收起为无声项，不挂关闭音。
                     InkSoundPool.play(SfxAssetKeys.SFX_MAGNIFIER)
@@ -512,6 +503,7 @@ fun BookshelfScreen(
                     searchState = ShelfSearch.close(searchState)
                     onClearQuery()
                 },
+                onOpenCompareItem = onOpenCompareItem,
                 onRetry = onRetrySearch,
                 onLoadMore = onLoadMore,
                 onRetryLoadMore = onRetryLoadMore,
@@ -527,46 +519,8 @@ fun BookshelfScreen(
                 onDismiss = onDismissCompare,
             )
         }
-
-        // X48 条目动作菜单：长按卡片唤起；「生成书摘卡」装配预览入参，「换源对比」接既有入口。
-        actionTarget?.let { target ->
-            ShelfCardActionSheet(
-                visible = true,
-                book = target,
-                onShareCard = {
-                    previewInput = shareInputOf(it)
-                    actionTarget = null
-                },
-                onCompare = {
-                    onOpenCompare(it)
-                    actionTarget = null
-                },
-                onDismiss = { actionTarget = null },
-            )
-        }
-
-        // X48 书摘卡半屏实时预览：与阅读页同一件；导出 / 纯文本兜底回调上抛宿主收口。
-        previewInput?.let { input ->
-            ShareCardPreviewSheet(
-                visible = true,
-                input = input,
-                watermark = ShareWatermarkConfig(enabled = true),
-                onDismiss = { previewInput = null },
-                onExport = { cfg -> onExportCard(input, cfg) },
-                onCopyPlain = { onCopyCardPlain(input) },
-            )
-        }
     }
 }
-
-/** 书架展示模型 → 书摘卡入参：书架无选中正文，正文位取章节标题兜底，进度进脚注。 */
-private fun shareInputOf(ui: ShelfBookUi): ShareCardInput = ShareCardInput(
-    bookTitle = ui.title,
-    author = ui.author,
-    chapterTitle = ui.chapterText,
-    excerpt = ui.chapterText.ifBlank { ui.percentText },
-    progressText = ui.percentText,
-)
 
 @Composable
 private fun ShelfGrid(
@@ -585,7 +539,7 @@ private fun ShelfGrid(
     onImport: () -> Unit,
     onOpenBook: (ShelfBookUi) -> Unit,
     onDeleteBook: (ShelfBookUi) -> Unit,
-    onActionMenu: (ShelfBookUi) -> Unit,
+    onCompare: (ShelfBookUi) -> Unit,
     onSearch: () -> Unit,
     modifier: Modifier = Modifier,
     networkAvailable: Boolean = true,
@@ -668,7 +622,7 @@ private fun ShelfGrid(
                 reduceMotion = reduceMotion,
                 onOpen = onOpenBook,
                 onDelete = onDeleteBook,
-                onActionMenu = onActionMenu,
+                onCompare = onCompare,
             )
         }
     }
@@ -993,7 +947,7 @@ private fun OfflineShelf(
     onOpenBook: (ShelfBookUi) -> Unit,
     onDeleteBook: (ShelfBookUi) -> Unit,
     onImport: () -> Unit,
-    onActionMenu: (ShelfBookUi) -> Unit,
+    onCompare: (ShelfBookUi) -> Unit,
     onSearch: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -1048,7 +1002,7 @@ private fun OfflineShelf(
                 onImport = onImport,
                 onOpenBook = onOpenBook,
                 onDeleteBook = onDeleteBook,
-                onActionMenu = onActionMenu,
+                onCompare = onCompare,
                 onSearch = onSearch,
                 modifier = Modifier.weight(1f),
             )
@@ -1234,6 +1188,7 @@ private fun ShelfSearchOverlay(
     onClearHistory: () -> Unit,
     onClearQuery: () -> Unit,
     onOpenItem: (SearchResultItem) -> Unit,
+    onOpenCompareItem: (SearchResultItem) -> Unit = {},
     onRetry: () -> Unit,
     onLoadMore: () -> Unit,
     onRetryLoadMore: () -> Unit,
@@ -1378,6 +1333,7 @@ private fun ShelfSearchOverlay(
                         paging = search.paging,
                         hasMore = search.hasMore,
                         onItemClick = onOpenItem,
+                        onOpenCompare = onOpenCompareItem,
                         onLoadMore = onLoadMore,
                         onRetryLoadMore = onRetryLoadMore,
                     )
@@ -1403,6 +1359,7 @@ private fun ShelfSearchOverlay(
                         cached = search.visibleResults,
                         onRetry = onRetry,
                         onOpenItem = onOpenItem,
+                        onOpenCompareItem = onOpenCompareItem,
                     )
 
                     ShelfSearch.OverlayBody.OFFLINE -> OverlayFallbackWithCache(
@@ -1411,6 +1368,7 @@ private fun ShelfSearchOverlay(
                         cached = search.visibleResults,
                         onRetry = onRetry,
                         onOpenItem = onOpenItem,
+                        onOpenCompareItem = onOpenCompareItem,
                     )
 
                     ShelfSearch.OverlayBody.HIDDEN -> Unit
@@ -1431,6 +1389,7 @@ private fun OverlayFallbackWithCache(
     cached: List<SearchResultItem>,
     onRetry: () -> Unit,
     onOpenItem: (SearchResultItem) -> Unit,
+    onOpenCompareItem: (SearchResultItem) -> Unit = {},
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         SearchFallbackBody(
@@ -1448,6 +1407,7 @@ private fun OverlayFallbackWithCache(
                 paging = SearchPagingState.Idle,
                 hasMore = false,
                 onItemClick = onOpenItem,
+                onOpenCompare = onOpenCompareItem,
                 onLoadMore = {},
                 onRetryLoadMore = {},
             )

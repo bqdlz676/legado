@@ -5,7 +5,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import io.legado.app.audio.InkSoundPool
 import io.legado.app.audio.SfxAssetKeys
 import kotlinx.coroutines.flow.collectLatest
+import io.legado.app.ui.components.ComponentTokens
 
 /**
  * InkButton 墨触基类（契约第四节）：不写 Material ripple；
@@ -59,13 +59,7 @@ fun InkIconButton(
 
     Box(
         modifier = modifier
-            // 无障碍最小点击区（长计划 N-045）：图标本身常只有 24dp，加内边距后仍可能不足 48dp，
-            // 手指按不准会表现为「按钮时灵时不灵」。这里统一托到 48dp 且居中，图标视觉大小不变。
-            .sizeIn(
-                minWidth = InkTokens.MIN_TOUCH_TARGET_DP,
-                minHeight = InkTokens.MIN_TOUCH_TARGET_DP,
-            )
-            .background(overlay, RoundedCornerShape(12.dp))
+            .background(overlay, RoundedCornerShape(ComponentTokens.bubbleRadius))
             .clickable(
                 interactionSource = interactionSource,
                 indication = null, // 自绘墨触，禁用 ripple
@@ -76,7 +70,6 @@ fun InkIconButton(
                     onClick()
                 },
             ),
-        contentAlignment = androidx.compose.ui.Alignment.Center,
     ) {
         androidx.compose.foundation.layout.Row(content = content)
     }

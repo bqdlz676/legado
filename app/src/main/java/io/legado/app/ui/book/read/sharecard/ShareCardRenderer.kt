@@ -40,12 +40,6 @@ object ShareCardRenderer {
     /** 水印斜纹文案在格内的字号（px）；格距由内核网格预算给定，足够容纳短印文。 */
     private const val TILE_TEXT_FONT_PX: Int = 18
 
-    /** 斜纹格内上下左右内边距（px）：与桥接件折行口径同值，印文不贴格边线。 */
-    private const val TILE_CELL_PAD_PX: Int = 10
-
-    /** 斜纹格内行高系数：字号 × 系数，多行之间留呼吸，不叠字。 */
-    private const val TILE_LINE_HEIGHT_FACTOR: Float = 1.25f
-
     /**
      * 把一帧离屏渲染成位图。
      *
@@ -232,28 +226,13 @@ object ShareCardRenderer {
         paint.typeface = InkFonts.viewTypeface
         paint.color = CardCommandBuilder.COLOR_GOLD.withAlpha(placement.opacity)
         val angle = placement.angle.degrees.toFloat()
-        val lineHeight = TILE_TEXT_FONT_PX * TILE_LINE_HEIGHT_FACTOR
-        // 格内折行序列由桥接件按格宽切好；空序列兜底单行原文，保持旧短印文路径。
-        val sourceLines = placement.lines.ifEmpty { listOf(placement.text) }
         placement.kept.forEach { cell ->
             val cx = cell.x + cell.width / 2f
             val cy = cell.y + cell.height / 2f
-            val innerW = (cell.width - TILE_CELL_PAD_PX * 2).coerceAtLeast(1)
-            val innerH = (cell.height - TILE_CELL_PAD_PX * 2).coerceAtLeast(1)
-            // 格高裁行：只画格内放得下的行，超出行数整行不画（不缩字硬塞、不压字、不出格）。
-            val maxLines = (innerH / lineHeight).toInt().coerceAtLeast(1)
-            val lines = if (sourceLines.size > maxLines) sourceLines.take(maxLines) else sourceLines
-            val totalH = lines.size * lineHeight
-            var y = cy - totalH / 2f + TILE_TEXT_FONT_PX * 0.35f
+            val width = paint.measureText(placement.text)
             canvas.save()
             canvas.rotate(angle, cx, cy)
-            lines.forEach { rawLine ->
-                // 格宽超宽守卫：末格偏窄时按宽贪心取字 + 省略号，不画出格边。
-                val line = ellipsizeToWidth(rawLine, paint, innerW)
-                val width = paint.measureText(line)
-                canvas.drawText(line, cx - width / 2f, y, paint)
-                y += lineHeight
-            }
+            canvas.drawText(placement.text, cx - width / 2f, cy + TILE_TEXT_FONT_PX * 0.35f, paint)
             canvas.restore()
         }
     }

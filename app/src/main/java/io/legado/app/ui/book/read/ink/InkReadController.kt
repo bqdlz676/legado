@@ -1,6 +1,7 @@
 package io.legado.app.ui.book.read.ink
 
 import android.content.Context
+import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -8,9 +9,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.geometry.Rect
-import io.legado.app.audio.InkSoundPool
 import io.legado.app.audio.SfxAssetKeys
+import io.legado.app.audio.sfx.SfxPlaybackEntry
 import io.legado.app.constant.PreferKey
+import io.legado.app.data.entities.BookHighlight
+import io.legado.app.ui.config.readercore.bridge.PageFooterBridge
+import io.legado.app.ui.config.readercore.bridge.PageHeaderBridge
 import io.legado.app.help.bubble.BubbleCandidate
 import io.legado.app.help.bubble.BubbleContent
 import io.legado.app.help.bubble.BubbleKind
@@ -31,6 +35,8 @@ import io.legado.app.ui.book.read.vertical.verticalTitle
 import io.legado.app.utils.dpToPx
 import io.legado.app.utils.getPrefBoolean
 import io.legado.app.utils.getPrefString
+import io.legado.app.utils.putPrefBoolean
+import io.legado.app.utils.putPrefString
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -51,13 +57,13 @@ import kotlin.math.roundToInt
  *
  * 闭环链路：
  *  1. [syncChapterFromReadBook]：从 [ReadBook] 取当前书 / 章锚定时空总线，清气泡热缓存后重排。
- *  2. [probeChar]：触摸点先走 [VerticalLayoutEngine.hitTest]，字命中优先于边缘翻页；
- *     命中后按字位回填气泡锚点矩形。
+ *  2. [probeChar]：支线开启时触摸点先走支线会话 [VerticalBranchSession.hitTest]，字命中优先于
+ *     边缘翻页，气泡锚点矩形取支线页真实字位；支线关闭 / 掉线回退后才走 [VerticalLayoutEngine.hitTest]。
  *  3. [requestBubble]：把命中段的 (paragraphText, pos) 喂给 [BubbleResolver.resolve]，
  *     锚点传共享总线 [ContextAnchor]；Resolver 内部 Missing 兜底，壳侧不空气泡。
- *  4. [turnPage]：掀角动画期间屏蔽新翻页；页内翻页走 [ReadBook.moveToNextPage] /
- *     [ReadBook.moveToPrevPage]，章边界续接 [ReadBook.moveToNextChapter] /
- *     [ReadBook.moveToPrevChapter]，状态由 [ReadBook] 回调回灌后再本地幂等同步。
+ *  4. [turnPage]：掀角动画期间屏蔽新翻页；支线章内翻页走支线自有页序列，支线首 / 末页边界续接
+ *     [ReadBook.moveToNextChapter] / [ReadBook.moveToPrevChapter]；支线关闭时页内翻页走
+ *     [ReadBook.moveToNextPage] / [ReadBook.moveToPrevPage]，章边界落空再续接翻章通道。
  *  5. [switchCandidate]：候选循环切换，按候选裸查询词走 [BubbleResolver.queryToken] 重解析回填。
  *
  * 不变式（归位口径，B4-05 / B4-06）：
@@ -93,8 +99,22 @@ class InkReadController(
 
     private var engine: VerticalLayoutEngine? = null
 
+    /**
+     * 竖排支线会话（X16）：持有支线自有页序列、当前页序号与命中索引；支线关闭 / 掉线回退时为 null。
+     * 章内 prev/next 与逐字命中优先走本会话，不再借旧引擎分页与字位表。
+     */
+    private var branchSession: VerticalBranchSession? = null
+
     /** 当前引擎构造时所用样式配置的指纹；与 [currentStyleKey] 不一致即废弃旧引擎重建。 */
     private var engineStyleKey: Long? = null
+
+    /**
+     * 引擎页序回选页存档（X43 接线一）：进章 / 恢复阅读位置时从 [EnginePageIndexStore] 读入；
+     * 页表就绪后按引擎页序号 + 行序号区间落点，读不到 / 章号不符 / 页序落不回时回落字符偏移。
+     * 同一章只消费一次：消费后置空并记章号，避免重复回源把用户已翻的页拉回存档页。
+     */
+    private var engineResumeMark: EnginePageIndexStore.EnginePageMark? = null
+    private var engineResumeConsumedChapter = -1
 
     /**
      * 被动出场扫描协程作用域（Q-783）：人名匹配是 CPU 密集活，挂 Default 调度离开主线程；
@@ -132,8 +152,96 @@ class InkReadController(
     var scrollTick by mutableStateOf(0)
         private set
 
+    // ── patch210 本批：页眉页脚 / 全书搜索 / 高亮笔记 / 词典 / 脚注壳层状态 ──
+
+    /** 页眉页脚四段快照；由 [publishChrome] 从 ReadBook 派生，不自存章 / 页真值。 */
+    var chromeSegments by mutableStateOf(InkChromeSegments())
+        private set
+
+    /** 全书搜索命中状态；检索本体在外部 SearchContentActivity，回传清单由本态承接。 */
+    var bookSearchState by mutableStateOf(BookSearchState())
+        private set
+
+    /** 高亮 / 笔记列表与编辑位；真值在 ReadBook.highlights，本态只持壳层快照。 */
+    val highlightNoteState = InkHighlightNoteState()
+
+    /** 脚注登记表与面板状态。 */
+    val footnoteState = InkFootnoteState()
+
+    /** 待查词典词条；非空表示选词通道已交词典入口，Activity 据此弹外部 DictDialog。 */
+    var pendingDictWord by mutableStateOf<String?>(null)
+        private set
+
+    /** 待发起的全书搜索词；非空表示面板请求外部检索，Activity 据此拉起 SearchContentActivity。 */
+    var pendingBookSearchQuery by mutableStateOf<String?>(null)
+        private set
+
+    // ── D20 阅读设置簇：模式 / 主题 / 目录 / 高亮档 / 书摘 / 计时壳层状态 ──
+
+    /** 古今排版模式状态；偏好缺省 / 缺失回落古籍竖排。 */
+    val modeState: D20ReaderModeState = D20ReaderModeState(
+        initialEnabled = prefsContext.getPrefBoolean(D20PrefKeys.MODERN_HORIZONTAL_ENABLED, false),
+        onPersistEnabled = { enabled ->
+            prefsContext.putPrefBoolean(D20PrefKeys.MODERN_HORIZONTAL_ENABLED, enabled)
+        },
+    )
+
+    /**
+     * 支线开关当前值（阅读设置面板装配读取；真值归 [ReadBookConfig.verticalEnabled]，默认 false）。
+     */
+    val verticalEnabled: Boolean get() = ReadBookConfig.verticalEnabled
+
+    /**
+     * X6 竖排支线回退提示：非空表示竖排支线本次未能出竖排、已回退既有渲染路径；
+     * 文案由旁路件 [VerticalRenderBranch] 给出，供阅读设置面展示。null = 未发生回退。
+     */
+    var verticalFallbackHint by mutableStateOf<String?>(null)
+        private set
+
+    /** 阅读主题档位；非法档位名由 [ReaderTheme.byLabel] 回落纸白。 */
+    val themeState: D20ThemeState = D20ThemeState(
+        initial = ReaderTheme.byLabel(prefsContext.getPrefString(D20PrefKeys.MODERN_HORIZONTAL_THEME).orEmpty()),
+        onPersist = { theme ->
+            prefsContext.putPrefString(D20PrefKeys.MODERN_HORIZONTAL_THEME, theme.label)
+        },
+    )
+
+    /** 目录形态状态：方向与阅读预设同源；切换保留选中项与滚动锚定。 */
+    val tocState: D20TocState = D20TocState(
+        initial = emptyList(),
+        orientation = if (modeState.isHorizontal) ReaderScript.ModernHorizontal else ReaderScript.ClassicalVertical,
+    )
+
+    /** 书摘分享入口状态：只持有选中段，截图 / 导出走既有卡片链路。 */
+    val shareEntry: D20ShareEntryState = D20ShareEntryState()
+
+    /**
+     * 分享卡预览状态机：承接 [shareEntry] 装配的卡面入参快照，驱动预览开合 / 导出请求 /
+     * 结果回执状态迁移。本件不持 Bitmap / Context / Uri 句柄；位图截图与落盘走既有卡片
+     * 导出函数（GraphicsLayer 截图通道待接，见阻塞清单2），本控制器只转发状态迁移。
+     */
+    val sharePreview: D20SharePreviewState = D20SharePreviewState()
+
+    /** 高亮类型菜单状态：选档映射既有 HighlightStyle 族。 */
+    val highlightMenu: D20HighlightMenuState = D20HighlightMenuState()
+
+    /** 阅读计时器：快照与目标经偏好端口持久化；生命周期由 Activity onStart / onStop 挂接。 */
+    val timer: D20ReadingTimer = D20ReadingTimer(D20PrefsStore(prefsContext))
+
+    /** 页眉桥：窄槽取舍 / 截断位收口在 core pageheader，本桥只做口径换算。 */
+    private val headerBridge = PageHeaderBridge()
+
+    /** 页脚桥：页码 / 进度 / 剩余分钟取舍收口在 core pagefooter。 */
+    private val footerBridge = PageFooterBridge()
+
     /** 朗读切换回调：由宿主 Activity 灌入（起 / 停朗读服务），控制器不直接碰 Service 生命周期。 */
     var onReadAloudToggle: (() -> Unit)? = null
+
+    /**
+     * 壳内选区宿主（N05 最后一跳）：由 [InkReaderShell] 组合后回写；Activity 侧的选区 /
+     * 高亮回调经此触达选区入口。null = 壳尚未挂载，回调侧做空操作，不持有第二份选区真值。
+     */
+    var selectionHost: InkSelectionHost? = null
 
     init {
         pageView.onSizeChanged = { w, h -> layoutIfNeeded(w, h) }
@@ -196,6 +304,15 @@ class InkReadController(
         val book = ReadBook.book
         val chapter = ReadBook.curTextChapter
 
+        // 引擎页序回选页：同章已消费过存档则不再回读；章号不符 / 坏串由 Store 回落 null。
+        engineResumeMark = if (ReadBook.durChapterIndex == engineResumeConsumedChapter) {
+            null
+        } else {
+            runCatching {
+                EnginePageIndexStore.load(book?.bookUrl.orEmpty(), ReadBook.durChapterIndex)
+            }.getOrNull()
+        }
+
         runCatching {
             ContextAnchor.setChapter(book?.bookUrl, chapter?.verticalTitle())
             ContextAnchor.chapterId = chapter?.chapter?.url.orEmpty()
@@ -211,18 +328,44 @@ class InkReadController(
         }
 
         runCatching { BubbleResolver.clearCache() }
-        // 纸色跟系统/应用夜间位走：夜档用同色相压暗的夜纸（ThemeResolver），不反色。
-        pageView.theme = if (io.legado.app.help.config.AppConfig.isNightTheme) {
-            ReaderTheme.DARK
-        } else {
-            ReaderTheme.PAPER_WHITE
-        }
         bubbleCache.clear()
         bubbleContent = null
         engine?.invalidateCache()
         layoutIfNeeded(pageView.width, pageView.height)
+        // 页表可能尚未流式就绪：先试一次，落空留待 refreshProgress 逐页完成回调再落。
+        resolveEngineResumeMark()
+        // 本批：回灌高亮笔记快照并重算页眉页脚四段。
+        reloadHighlightNotes()
+        publishChrome()
         // 章节内容就绪后触发一次被动出场扫描（Q-783）；正文尚未就绪时方法内部静默返回，等下次回源再触发。
         schedulePassiveAppearanceScan()
+    }
+
+    /**
+     * 按引擎页序回选页（X43 接线一）：优先匹配存档页序号，次选行序号区间重叠页；命中后经
+     * [ReadBook.setPageIndex] 落章内字符位，并把支线会话页序同步到同页。落空（无匹配页 /
+     * 页表未就绪）回落存档字符偏移 [EnginePageIndexStore.EnginePageMark.chapterPos]，不造假页序。
+     */
+    private fun resolveEngineResumeMark() {
+        val mark = engineResumeMark ?: return
+        val chapter = ReadBook.curTextChapter ?: return
+        val pages = chapter.pages
+        if (pages.isEmpty()) return
+        engineResumeMark = null
+        engineResumeConsumedChapter = ReadBook.durChapterIndex
+        val target = pages.firstOrNull { mark.enginePageIndex >= 0 && it.enginePageIndex == mark.enginePageIndex }
+            ?: pages.firstOrNull { page ->
+                page.engineFirstSlot >= 0 && mark.firstSlot >= 0 &&
+                    page.engineFirstSlot <= mark.lastSlot && mark.firstSlot <= page.engineLastSlot
+            }
+        if (target != null) {
+            val pageIndex = pages.indexOf(target)
+            ReadBook.setPageIndex(pageIndex)
+            branchSession?.goTo(pageIndex)
+        } else {
+            val chapterLength = chapter.lastReadLength.coerceAtLeast(0)
+            ReadBook.durChapterPos = mark.chapterPos.coerceIn(0, chapterLength)
+        }
     }
 
     /** 版面尺寸确定 / 变化后重排；空尺寸兜底直接返回，不崩。正文从 [ReadBook] 当前章现取。 */
@@ -237,8 +380,8 @@ class InkReadController(
         }
         val e = engine ?: VerticalLayoutEngineFactory
             .create(
-                viewWidthPx = widthPx,
-                viewHeightPx = heightPx,
+                widthPx = widthPx,
+                heightPx = heightPx,
                 typeface = InkFonts.viewTypeface,
                 bodyLineMul = VerticalPxResolver.bodyLineMul(ReadBookConfig.lineSpacingExtra),
                 titleLineMul = VerticalPxResolver.titleLineMul(ReadBookConfig.titleLineSpacingExtra),
@@ -252,22 +395,85 @@ class InkReadController(
         val chapter = ReadBook.curTextChapter
         val body = chapter?.verticalBodyText().orEmpty()
         val title = chapter?.verticalTitle()
-        // 旋屏 / 分屏 / 折叠展开后，页序语义会变（同一偏移落在别的页码上）。
-        // 若同一章同一正文，先取当前页首字的字符偏移，重排后按偏移回锚——否则开关屏会把用户弹回段落开头。
-        val anchorOffset = e.takeIf { it.lastLaidOutText == body }
-            ?.let { old -> old.offsetRangeOfPage(old.currentPage?.pageIndex ?: 0)?.first }
-        val laid = runCatching {
-            e.layout(body, widthPx, heightPx, title)
-        }.getOrNull()
-        if (laid == null) {
-            // 排版异常：不上屏上一章的旧页（宁可空态也不显示别人的正文）。
-            publishPage(null)
-            return
+        val page = renderBranchPage(e, body, title, widthPx, heightPx)
+        publishPage(page)
+    }
+
+    /**
+     * 竖排支线分派（X6 接线；X16 补全多页序列 / 字位命中 / 字号回注）。
+     *
+     * - 开关关闭：走既有渲染路径，行为与接线前 0 变化；清旧回退提示与支线会话。
+     * - 开关打开：交旁路件 [VerticalRenderBranch] 走 core 引擎竖排取向分支；版面计划全部页
+     *   适配成支线页序列进 [VerticalBranchSession] 上屏；掉线 / 校验不过 / 适配异常则回退
+     *   既有路径并把可读提示写进 [verticalFallbackHint]（文案沿用既有回退文案）。
+     * 本方法不抛异常：任一路径异常都由 runCatching 兜住，空页交既有空态兜底。
+     */
+    private fun renderBranchPage(
+        engine: VerticalLayoutEngine,
+        body: String,
+        title: String?,
+        widthPx: Int,
+        heightPx: Int,
+    ): VerticalPage? {
+        if (!ReadBookConfig.verticalEnabled) {
+            branchSession = null
+            verticalFallbackHint = null
+            return runCatching { engine.layout(body, widthPx, heightPx, title) }.getOrNull()
         }
-        if (anchorOffset != null && anchorOffset >= 0) {
-            runCatching { e.jumpTo(e.pageIndexOfOffset(anchorOffset)) }
+
+        val bodySizePx = resolveBodySizePx()
+        return when (
+            val outcome = VerticalRenderBranch.composeVertical(
+                body = body,
+                widthPx = widthPx,
+                heightPx = heightPx,
+                fontSizePx = bodySizePx,
+                chapterIndex = ReadBook.durChapterIndex,
+            )
+        ) {
+            is VerticalRenderBranch.Outcome.Ready -> {
+                val session = runCatching {
+                    VerticalBranchSession.create(
+                        plan = outcome.plan,
+                        body = body,
+                        fontSizePx = bodySizePx,
+                        widthPx = widthPx,
+                        heightPx = heightPx,
+                        previous = branchSession,
+                    )
+                }.getOrNull()
+                if (session == null) {
+                    // 适配层异常 / 空页序列：回退既有引擎路径，提示沿用既有回退文案。
+                    branchSession = null
+                    verticalFallbackHint = VerticalRenderBranch.HINT_FALLBACK
+                    runCatching { engine.layout(body, widthPx, heightPx, title) }.getOrNull()
+                } else {
+                    branchSession = session
+                    verticalFallbackHint = null
+                    session.current
+                }
+            }
+
+            is VerticalRenderBranch.Outcome.Unavailable -> {
+                branchSession = null
+                verticalFallbackHint = outcome.hint
+                runCatching { engine.layout(body, widthPx, heightPx, title) }.getOrNull()
+            }
         }
-        publishPage(e.currentPage ?: laid)
+    }
+
+    /**
+     * 正文竖排字号 px（X16 回注）：取阅读配置自定义字号 [ReadBookConfig.textSize]（sp），
+     * 换算口径与既有工厂 [VerticalLayoutEngineFactory] 一致（sp × 字号缩放）；配置 ≤ 0 兜底 1sp。
+     */
+    private fun resolveBodySizePx(): Float {
+        val metrics = Resources.getSystem().displayMetrics
+        val bodySp = ReadBookConfig.textSize.coerceAtLeast(1).toFloat()
+        return VerticalPxResolver.resolve(
+            bodySp = bodySp,
+            density = metrics.density,
+            fontScale = metrics.scaledDensity,
+        ).bodySizePx
     }
 
     /**
@@ -280,18 +486,6 @@ class InkReadController(
         ReadBookConfig.titleNumberSpacing,
         ReadBookConfig.splitChapterTitle,
     ).hashCode().toLong()
-
-    /**
-     * 当前页纯文本（书摘卡摘录用）：按列序拼字，列内自上而下，跨列即读序。
-     *
-     * 为什么不用 `ReadBook` 的整章正文去截：页首字落在哪个字符只有本引擎知道（页序≠字符序），
-     * 从整章头部截 N 字会摘到「本章开头」而不是「用户正看的这一页」。
-     */
-    fun currentPagePlainText(): String? {
-        val page = engine?.currentPage ?: return null
-        val text = page.columns.flatMap { it.cells }.joinToString("") { it.char.toString() }
-        return text.takeIf { it.isNotBlank() }
-    }
 
     private fun publishPage(page: VerticalPage?) {
         pageView.render(page)
@@ -312,12 +506,246 @@ class InkReadController(
      * 频率高，走全量 [syncChapterFromReadBook] 会把竖排引擎按页重排一遍，属二阶性能回退。
      */
     fun refreshProgress() {
+        // 逐页排版完成回调：首回源时页表可能未齐，这里补一次引擎页序回选页。
+        resolveEngineResumeMark()
         progress = readBookProgress()
+        publishChrome()
+    }
+
+    // ── 页眉页脚 / 页码进度（H01 / H02 / H03 / H05） ──────────────────────
+
+    /** 页眉标签字号 px 基线（与 overlay 12.sp 对位；sp↔px 密度换算留壳层后续批次）。 */
+    private val chromeFontSizePx: Int get() = 12
+
+    /**
+     * 从 ReadBook 回源派生页眉页脚四段快照；同步喂 header / footer 桥，窄槽取舍与截断位
+     * 交 core Host。章 / 页未就绪时四段落空态（空串），不出占位符。
+     */
+    fun publishChrome() {
+        val book = ReadBook.book
+        val chapter = ReadBook.curTextChapter
+        val totalPages = chapter?.pageSize ?: 0
+        val current0 = ReadBook.durPageIndex
+        val page1 = InkPageProgressCore.pageNumber1(current0, totalPages)
+        val percent = InkPageProgressCore.percent(current0, totalPages)
+        val charSizes = chapter?.pages?.map { it.charSize }.orEmpty()
+        val remainChars = InkPageProgressCore.remainingChars(charSizes, current0)
+        val remainMin = InkPageProgressCore.remainMinutes(remainChars)
+
+        chromeSegments = InkChromeCore.assemble(
+            bookName = book?.name,
+            chapterName = chapter?.title,
+            currentPage1 = page1,
+            totalPages = totalPages,
+            percent = percent,
+            remainMinutes = remainMin,
+        )
+
+        headerBridge.assemble(
+            bookName = chromeSegments.bookName,
+            chapterName = chromeSegments.chapterName,
+            chapterIndex0 = ReadBook.durChapterIndex,
+            screenWidthPx = pageView.width.coerceAtLeast(1),
+            fontSizePx = chromeFontSizePx,
+        )
+        footerBridge.assemble(
+            currentPage = page1,
+            totalPages = totalPages,
+            chapterProgressFloat = percent / 100f,
+            remainMinutes = remainMin,
+            screenWidthPx = pageView.width.coerceAtLeast(1),
+            fontSizePx = chromeFontSizePx,
+        )
+    }
+
+    // ── 全书搜索（S02） ────────────────────────────────────────────────────
+
+    /** 面板请求发起全书检索；空白查询不落待发词，避免拉空检索页。 */
+    fun requestBookSearch(query: String) {
+        pendingBookSearchQuery = query.trim().ifEmpty { null }
+    }
+
+    /** 检索页关闭 / 回传后清待发词。 */
+    fun clearPendingBookSearchQuery() {
+        pendingBookSearchQuery = null
+    }
+
+    /** 外部检索 Activity 回传命中清单；空清单回落空态，查询词保留回填输入框。 */
+    fun applyBookSearchResults(query: String, hits: List<BookSearchHit>) {
+        bookSearchState = InkBookSearchCore.applyHits(query, hits)
+    }
+
+    /**
+     * 命中条目跳转：先回源 ReadBook 打开对应章；章内页 / 字位定位依赖外部结果带回的
+     * `ContentSearchAnchor`（见阻塞清单2 S02 残余缺口），本批只闭环到章级跳转。
+     */
+    fun jumpToHit(hit: BookSearchHit) {
+        openChapter(hit.chapterIndex)
+    }
+
+    // ── 高亮 / 笔记（N01 / N03 / N04） ─────────────────────────────────────
+
+    /** 从 ReadBook.highlights 回灌壳层列表快照；实体 → 快照映射在本件收口。 */
+    fun reloadHighlightNotes() {
+        val rows = ReadBook.highlights.map { it.toNoteEntry() }
+        highlightNoteState.replace(rows)
+    }
+
+    /** 批注回写：按时间戳找回实体，写 note 后交 ReadBook.updateHighlight 落库。 */
+    fun saveHighlightNote(time: Long, note: String) {
+        val target = ReadBook.highlights.firstOrNull { it.time == time } ?: return
+        target.note = InkHighlightNoteCore.normalizeNote(note)
+        ReadBook.updateHighlight(target)
+        highlightNoteState.applyNote(time, target.note)
+    }
+
+    /** 删除高亮：交 ReadBook.removeHighlight 落库，壳层列表同步剔除。 */
+    fun deleteHighlightNote(entry: HighlightNoteEntry) {
+        val target = ReadBook.highlights.firstOrNull { it.time == entry.time } ?: return
+        ReadBook.removeHighlight(target)
+        highlightNoteState.delete(entry.time)
+    }
+
+    /**
+     * 新建高亮草稿入口：选区通道（N05）未上线前，以当前页快照 provisional 装填；
+     * 区间 / 摘录合法性裁决在 [InkHighlightNoteCore]，落库交 [commitHighlightDraft]。
+     */
+    fun createHighlightDraftFromPage(note: String): HighlightDraft? {
+        val book = ReadBook.book ?: return null
+        val chapter = ReadBook.curTextChapter ?: return null
+        val page = chapter.getPage(ReadBook.durPageIndex) ?: return null
+        val draft = HighlightDraft(
+            chapterIndex = ReadBook.durChapterIndex,
+            chapterPos = page.chapterPosition,
+            chapterPosEnd = page.chapterPosition + page.charSize,
+            chapterName = chapter.title.orEmpty(),
+            bookText = InkHighlightNoteCore.excerpt(page.text),
+            note = InkHighlightNoteCore.normalizeNote(note),
+        )
+        if (!InkHighlightNoteCore.canSave(draft)) return null
+        return draft
+    }
+
+    /** 草稿落库：装配既有 [BookHighlight] 实体交 ReadBook.addHighlight；不新建表。 */
+    fun commitHighlightDraft(draft: HighlightDraft) {
+        val book = ReadBook.book ?: return
+        val chapter = ReadBook.curTextChapter ?: return
+        val highlight = BookHighlight(
+            bookUrl = book.bookUrl,
+            chapterUrl = chapter.chapter.url,
+            bookName = book.name,
+            bookAuthor = book.author,
+            chapterIndex = draft.chapterIndex,
+            chapterPos = draft.chapterPos,
+            chapterPosEnd = draft.chapterPosEnd,
+            chapterName = draft.chapterName,
+            bookText = draft.bookText,
+            note = draft.note,
+        )
+        // 高亮档位由面板 [highlightMenu] 选定；样式 JSON 经实体 applyStyle 归一落库，不新建表。
+        highlight.applyStyle(highlightMenu.style)
+        ReadBook.addHighlight(highlight)
+        reloadHighlightNotes()
+    }
+
+    // ── 选词词典（D02） ────────────────────────────────────────────────────
+
+    /**
+     * 取词入词典入口：归一化裁决通过后挂到 [pendingDictWord]，Activity 据此弹外部
+     * `DictDialog`；落选（空白 / 纯标点）清空待查词，不弹空词典。
+     */
+    fun requestDictLookup(raw: String?) {
+        pendingDictWord = InkDictLookupCore.normalize(raw)
+    }
+
+    /** Activity 弹完词典后清待查词。 */
+    fun clearPendingDictWord() {
+        pendingDictWord = null
+    }
+
+    // ── D20 阅读设置簇入口 ──────────────────────────────────────────────────
+
+    /**
+     * 翻转古今排版模式：交 [modeState] 落偏好，目录形态随预设方向同步；返回翻转后预设。
+     * 横排分页委托 / 引擎切换由宿主引擎通道承接（委托可用性闸见阻塞清单），本方法不换引擎。
+     */
+    fun toggleMode(): ReaderPreset {
+        val preset = modeState.toggle()
+        tocState.syncOrientation(
+            if (preset.isHorizontal) ReaderScript.ModernHorizontal else ReaderScript.ClassicalVertical,
+        )
+        return preset
+    }
+
+    /**
+     * 翻转竖排支线开关（X6 接线）：真值回写阅读配置 [ReadBookConfig.verticalEnabled]，
+     * 清旧回退提示后按新闸口重排当前页。目录 / 分享卡方向仍归既有 [modeState] 通道，本方法不动。
+     */
+    fun toggleVertical() {
+        ReadBookConfig.verticalEnabled = !ReadBookConfig.verticalEnabled
+        verticalFallbackHint = null
+        layoutIfNeeded(pageView.width, pageView.height)
+    }
+
+    /** 目录章节行回灌：宿主从 BookChapterDao 读取后折成原始行灌入，状态层映射目录条目。 */
+    fun setTocChapters(rows: List<D20TocPanelModel.RawChapter>) {
+        tocState.replaceChapters(D20TocPanelModel.build(rows))
+    }
+
+    /** 选中段喂入书摘入口；选区通道（N05）接通后由宿主回灌选中文段与章节标题。 */
+    fun applySelection(text: String, chapterTitle: String) {
+        shareEntry.select(text, chapterTitle)
+    }
+
+    /** 分享入参快照喂入预览状态机；无选中段（null）时状态机保持关闭，不产空卡。 */
+    fun openSharePreview(params: ShareCardParams?) {
+        sharePreview.open(params)
+    }
+
+    /** 关闭分享预览：清入参快照与导出回执，回到关闭态。 */
+    fun dismissSharePreview() {
+        sharePreview.dismiss()
+    }
+
+    /**
+     * 卡片导出回执回灌：既有导出函数返回可访问 Uri 串时调本方法；空白 / null 按失败落
+     * FAILED。位图截图通道接通后由宿主回调，本方法只转发状态迁移，不持句柄。
+     */
+    fun notifyShareExportResult(uri: String?) {
+        sharePreview.onExportResult(uri)
+    }
+
+    /** 计时前台恢复；Activity onStart 挂接。 */
+    fun readerResume() = timer.start()
+
+    /** 计时暂停入账；Activity onStop 挂接。 */
+    fun readerPause() = timer.pause()
+
+    // ── 脚注 / 正文链接（D03b） ────────────────────────────────────────────
+
+    /** 回灌章节脚注登记表；锚点抽取依赖引擎排版层，当前入口由宿主快照装填。 */
+    fun registerFootnotes(entries: List<FootnoteEntry>) {
+        footnoteState.replace(entries)
+    }
+
+    /** 打开脚注面板；id 不存在回落隐藏。 */
+    fun openFootnote(id: String) {
+        footnoteState.open(id)
+    }
+
+    /** 关闭脚注面板。 */
+    fun closeFootnote() {
+        footnoteState.close()
     }
 
     // ---------- ReaderShellHost ----------
 
     override fun probeChar(x: Float, y: Float): CharHit? {
+        // 支线开启：命中与气泡锚点矩形全部来自支线页真实列几何，不查旧引擎字位表。
+        branchSession?.let { session ->
+            val hit = runCatching { session.hitTest(x, y) }.getOrNull() ?: return null
+            return CharHit(anchor = hit.anchor, engineHit = hit.hit)
+        }
         val e = engine ?: return null
         val hit = runCatching { e.hitTest(x, y) }.getOrNull() ?: return null
         // 引擎命中只给流内偏移；气泡锚点矩形从当前页字位表按偏移找回。
@@ -337,12 +765,32 @@ class InkReadController(
     override fun turnPage(direction: EdgeDirection) {
         val e = engine ?: return
         if (pageView.isTurnAnimating()) return
-        // D27 翻页：宣纸轻擦两层声，动画起手即播；闸门 / 缺资产降级在池内收口。
-        InkSoundPool.play(SfxAssetKeys.SFX_PAGE_TURN)
         // 掀角动画自右下掀起；动画期间由 isPageAnimating 屏蔽新的翻页与气泡。
         pageView.startPageTurn(direction)
-        // 触感与音效同时起手：声画触三通道同帧，用户才觉得「这是一张纸」而不是三段特效。
-        runCatching { pageView.performHapticFeedback(TurnHaptic.constantOf(TurnHaptic.Moment.PageTurn)) }
+
+        // 支线页序：章内翻页先走支线自有序列（不借 ReadBook 旧分页）；到支线首 / 末页边界再续接翻章通道。
+        branchSession?.let { session ->
+            val advanced = runCatching { session.advance(direction) }.getOrNull()
+            if (advanced != null) {
+                publishPage(advanced)
+                SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_PAGE_TURN)
+                bubbleContent = null
+                pageTick++
+                return
+            }
+            // 已到支线边界：按方向续接既有翻章通道（支线覆盖全章，边界即章边界）。
+            when (direction) {
+                EdgeDirection.Next -> ReadBook.moveToNextChapter(upContent = true)
+                EdgeDirection.Prev -> ReadBook.moveToPrevChapter(upContent = true, toLast = false)
+            }
+            SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_PAGE_TURN)
+            bubbleContent = null
+            pageTick++
+            syncChapterFromReadBook()
+            return
+        }
+
+        // 既有通道：支线关闭 / 掉线回退后的横排路径，口径与接线前一致。
         // 页内翻页先走 ReadBook 页通道；章边界页通道落空后续接翻章通道。翻页状态真值在 ReadBook。
         when (direction) {
             EdgeDirection.Next -> {
@@ -352,6 +800,7 @@ class InkReadController(
                 ReadBook.moveToPrevPage() || ReadBook.moveToPrevChapter(upContent = true, toLast = false)
             }
         }
+        SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_PAGE_TURN)
         bubbleContent = null
         pageTick++
         // ReadBook 回调已回灌状态；本地再按 ReadBook 现状幂等同步一次 interim 视图。
@@ -369,13 +818,13 @@ class InkReadController(
 
     override fun requestBubble(hit: CharHit) {
         // 点字墨爆：独立 100ms 字面冲击，挂在字心；与气泡 250ms 入场动画互不挂接。
-        // D27 气泡墨爆：浓墨落水闷响 + 金粉细碎响，随墨滴坠落同步起手。
-        InkSoundPool.play(SfxAssetKeys.SFX_BUBBLE_INK)
         val anchor = hit.anchor
         pageView.burstAt((anchor.left + anchor.right) / 2f, (anchor.top + anchor.bottom) / 2f)
+        SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_BUBBLE_INK)
 
         val chapterUrl = ReadBook.curTextChapter?.chapter?.url.orEmpty()
-        val cacheKey = "$chapterUrl:${engine?.currentPage?.pageIndex ?: 0}:${hit.paragraphText}:${hit.pos}"
+        val branchPageIndex = branchSession?.current?.pageIndex ?: engine?.currentPage?.pageIndex ?: 0
+        val cacheKey = "$chapterUrl:$branchPageIndex:${hit.paragraphText}:${hit.pos}"
         val cached = bubbleCache[cacheKey]
         val content = cached ?: runCatching {
             BubbleResolver.resolve(hit.paragraphText, hit.pos, ContextAnchor)
@@ -519,10 +968,22 @@ class InkReadController(
     }
 
     /**
-     * 底栏进度跳转：按 0f..1f 比例收敛到当前章最近一页，页码经 [ReadBook.setPageIndex]
-     * 写回状态源；越界由 ReadBook / 章节夹取兜底。章边界之外的整章跳转归目录 / 翻章通道。
+     * 底栏进度跳转：按 0f..1f 比例收敛到当前章最近一页。支线开启时落点支线自有页序列，
+     * 不写 ReadBook 旧页序号；支线关闭时页码经 [ReadBook.setPageIndex] 写回状态源，
+     * 越界由 ReadBook / 章节夹取兜底。章边界之外的整章跳转归目录 / 翻章通道。
      */
     fun seekTo(fraction: Float) {
+        // 支线开启：进度按支线自有页序列落点，不写 ReadBook 旧页序号。
+        branchSession?.let { session ->
+            val count = session.pageCount.coerceAtLeast(1)
+            val pageIndex = (fraction.coerceIn(0f, 1f) * (count - 1))
+                .roundToInt()
+                .coerceIn(0, count - 1)
+            session.goTo(pageIndex)?.let { publishPage(it) }
+            bubbleContent = null
+            pageTick++
+            return
+        }
         val chapter = ReadBook.curTextChapter ?: return
         val count = chapter.pageSize.coerceAtLeast(1)
         val pageIndex = (fraction.coerceIn(0f, 1f) * (count - 1))
@@ -536,11 +997,11 @@ class InkReadController(
 
     // ---------- 外部翻页通道：硬件键 / 媒体键（交接清单 #11 遗留） ----------
 
-    /** 引擎是否可上翻（首页为 false）；引擎尚未排版时不可翻，交空页兜底。 */
-    fun canPrev(): Boolean = engine?.canPrev == true
+    /** 是否可上翻：支线会话首页为 false；否则归既有引擎裁决。引擎未排版时不可翻，交空页兜底。 */
+    fun canPrev(): Boolean = branchSession?.canPrev ?: (engine?.canPrev == true)
 
-    /** 引擎是否可下翻（末页为 false）；引擎尚未排版时不可翻，交空页兜底。 */
-    fun canNext(): Boolean = engine?.canNext == true
+    /** 是否可下翻：支线会话末页为 false；否则归既有引擎裁决。引擎未排版时不可翻，交空页兜底。 */
+    fun canNext(): Boolean = branchSession?.canNext ?: (engine?.canNext == true)
 
     /**
      * 硬件键翻页通道（宿主 Activity.onKeyDown 接入）。
@@ -618,9 +1079,19 @@ class InkReadController(
         engine?.invalidateCache()
         engine = null
         engineStyleKey = null
+        branchSession = null
         pageView.onSizeChanged = null
         pageView.onTurnAnimEnd = null
     }
+
+    /** 实体 → 壳层快照映射；摘录截断口径在 [InkHighlightNoteCore]。 */
+    private fun BookHighlight.toNoteEntry(): HighlightNoteEntry = HighlightNoteEntry(
+        time = time,
+        chapterIndex = chapterIndex,
+        chapterName = chapterName,
+        bookText = InkHighlightNoteCore.excerpt(bookText),
+        note = note,
+    )
 
     private companion object {
         /** 章切换时取正文前段多少字参与年代线索猜测。 */
