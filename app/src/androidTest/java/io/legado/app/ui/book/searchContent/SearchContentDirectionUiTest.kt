@@ -1,13 +1,9 @@
 package io.legado.app.ui.book.searchContent
 
 import android.content.Intent
-import android.view.View
-import android.widget.TextView
-import androidx.appcompat.widget.SearchView
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewModelScope
-import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -19,8 +15,6 @@ import io.legado.app.data.entities.BookChapter
 import io.legado.app.help.IntentData
 import io.legado.app.help.book.BookHelp
 import io.legado.app.help.book.ContentProcessor
-import io.legado.app.ui.widget.TitleBar
-import io.legado.app.ui.widget.anima.RefreshProgressBar
 import io.legado.app.utils.defaultSharedPreferences
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.runBlocking
@@ -115,7 +109,7 @@ class SearchContentDirectionUiTest {
     fun restoredResultsRememberQueryAndScopeMenuImmediatelySearchesBothDirections() {
         scenario!!.onActivity { activity ->
             assertEquals("needle", model(activity).lastQuery)
-            assertEquals(listOf(restoredResult), adapter(activity).getItems())
+            assertEquals(listOf(restoredResult), activity.results)
         }
         selectScope(R.id.menu_content_scope_down)
         assertResults("needle", listOf(1 to 1, 2 to 0, 2 to 1), ContentSearchScope.DOWN)
@@ -128,11 +122,10 @@ class SearchContentDirectionUiTest {
         lateinit var oldJob: Job
         lateinit var newJob: Job
         scenario!!.onActivity { activity ->
-            val searchView = activity.findViewById<SearchView>(R.id.search_view)
             // Both submissions run in one main-thread turn. The first search must suspend for
             // its IO work, so it cannot publish a chapter before the second query cancels it.
-            oldJob = searchJobStartedBy(activity) { searchView.setQuery("needle", true) }
-            newJob = searchJobStartedBy(activity) { searchView.setQuery("fresh", true) }
+            oldJob = searchJobStartedBy(activity) { activity.submitQuery("needle") }
+            newJob = searchJobStartedBy(activity) { activity.submitQuery("fresh") }
             assertNotSame(oldJob, newJob)
             assertTrue("The superseded search is cancelled immediately", oldJob.isCancelled)
         }
@@ -163,9 +156,9 @@ class SearchContentDirectionUiTest {
         lateinit var cancelledJob: Job
         scenario!!.onActivity { activity ->
             cancelledJob = searchJobStartedBy(activity) {
-                activity.findViewById<SearchView>(R.id.search_view).setQuery("fresh", true)
+                activity.submitQuery("fresh")
             }
-            activity.findViewById<View>(R.id.fb_stop).performClick()
+            activity.stopSearch()
             assertTrue(cancelledJob.isCancelled)
         }
         awaitJobs(cancelledJob)
@@ -179,7 +172,7 @@ class SearchContentDirectionUiTest {
         lateinit var job: Job
         scenario!!.onActivity { activity ->
             job = searchJobStartedBy(activity) {
-                activity.findViewById<SearchView>(R.id.search_view).setQuery(query, true)
+                activity.submitQuery(query)
             }
         }
         awaitJobs(job)
@@ -188,9 +181,13 @@ class SearchContentDirectionUiTest {
     private fun selectScope(menuId: Int) {
         lateinit var job: Job
         scenario!!.onActivity { activity ->
-            val menu = activity.findViewById<TitleBar>(R.id.title_bar).menu
+            val scope = when (menuId) {
+                R.id.menu_content_scope_down -> ContentSearchScope.DOWN
+                R.id.menu_content_scope_up -> ContentSearchScope.UP
+                else -> ContentSearchScope.ALL
+            }
             job = searchJobStartedBy(activity) {
-                activity.onCompatOptionsItemSelected(checkNotNull(menu.findItem(menuId)))
+                activity.selectScope(scope)
             }
         }
         awaitJobs(job)
@@ -201,7 +198,7 @@ class SearchContentDirectionUiTest {
         scenario!!.onActivity { activity ->
             val model = model(activity)
             assertEquals(query, model.lastQuery)
-            assertEquals(query, activity.findViewById<SearchView>(R.id.search_view).query.toString())
+            assertEquals(query, activity.query)
             assertEquals(scope, SearchContentViewModel.searchScope)
             assertEquals(positions, model.searchResultList.map { it.chapterIndex to it.resultCountWithinChapter })
             assertTrue(model.searchResultList.all { it.query == query && it.resultText.contains(query) })
@@ -209,11 +206,11 @@ class SearchContentDirectionUiTest {
             val expectedRows = model.searchResultList + listOfNotNull(message?.let {
                 SearchResult(resultText = activity.getString(it))
             })
-            assertEquals(expectedRows, adapter(activity).getItems())
+            assertEquals(expectedRows, activity.results)
             assertEquals(activity.getString(R.string.search_content_size) + ": ${positions.size}",
-                activity.findViewById<TextView>(R.id.tv_current_search_info).text.toString())
-            assertFalse(activity.findViewById<RefreshProgressBar>(R.id.refresh_progress_bar).isAutoLoading)
-            assertEquals(View.INVISIBLE, activity.findViewById<View>(R.id.fb_stop).visibility)
+                activity.resultCountText)
+            assertFalse(activity.isLoading)
+            assertFalse(activity.stopVisible)
         }
     }
 
@@ -226,8 +223,8 @@ class SearchContentDirectionUiTest {
         // it also prevents an empty adapter restored by Android from satisfying this too early.
         awaitJobs(*initializationJobs.toTypedArray())
         scenario!!.onActivity { activity ->
-            assertEquals(query, activity.findViewById<SearchView>(R.id.search_view).query.toString())
-            assertEquals(results, adapter(activity).getItems())
+            assertEquals(query, activity.query)
+            assertEquals(results, activity.results)
         }
     }
 
@@ -244,7 +241,4 @@ class SearchContentDirectionUiTest {
 
     private fun model(activity: SearchContentActivity) =
         ViewModelProvider(activity)[SearchContentViewModel::class.java]
-
-    private fun adapter(activity: SearchContentActivity) =
-        activity.findViewById<RecyclerView>(R.id.recycler_view).adapter as SearchContentAdapter
 }

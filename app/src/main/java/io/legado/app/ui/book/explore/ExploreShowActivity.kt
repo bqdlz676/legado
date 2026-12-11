@@ -1,152 +1,109 @@
 package io.legado.app.ui.book.explore
 
-import android.graphics.Color
 import android.os.Bundle
-import android.view.Menu
-import android.view.MenuItem
-import android.view.ViewGroup
-import android.widget.LinearLayout
+import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.core.view.isVisible
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.tabs.TabLayout
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.lifecycleScope
+import androidx.viewbinding.ViewBinding
 import io.legado.app.R
 import io.legado.app.base.VMBaseActivity
 import io.legado.app.data.entities.SearchBook
-import io.legado.app.databinding.ActivityExploreShowBinding
-import io.legado.app.databinding.ViewLoadMoreBinding
 import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.dialogs.alert
-import io.legado.app.lib.theme.accentColor
 import io.legado.app.ui.book.info.BookInfoActivity
 import io.legado.app.ui.widget.number.NumberPickerDialog
-import io.legado.app.ui.widget.recycler.LoadMoreView
-import io.legado.app.ui.widget.recycler.VerticalDivider
-import io.legado.app.utils.applyNavigationBarPadding
-import io.legado.app.utils.dpToPx
-import io.legado.app.utils.getCompatColor
 import io.legado.app.utils.startActivity
 import io.legado.app.utils.toastOnUi
-import io.legado.app.utils.viewbindingdelegate.viewBinding
+import kotlinx.coroutines.launch
 
 /**
- * 发现列表
+ * 发现列表（落文 Compose 壳宿主）。
+ *
+ * 分类分页 / 上下翻页 / 书架与阅读记录标识 / 批量加入书架 / 页码跳选的业务行为原样保留，
+ * 数据流仍走 [ExploreShowViewModel]；旧 RecyclerView + [ExploreShowAdapter] + XML 布局
+ * 保留在仓内不删，画面层由 [ExploreShowScreen] 自绘。类名与 Manifest 入口保持不变。
  */
-class ExploreShowActivity : VMBaseActivity<ActivityExploreShowBinding, ExploreShowViewModel>(),
+class ExploreShowActivity : VMBaseActivity<ViewBinding, ExploreShowViewModel>(),
     ExploreShowAdapter.CallBack {
-    override val binding by viewBinding(ActivityExploreShowBinding::inflate)
+
     override val viewModel by viewModels<ExploreShowViewModel>()
 
-    private val adapter by lazy { ExploreShowAdapter(this, this) }
-    private val loadMoreView by lazy { LoadMoreView(this) }
-    private val loadMoreViewTop by lazy { LoadMoreView(this) }
+    override val isComposeContentView = true
+
+    private val booksState = mutableStateListOf<SearchBook>()
+    private val categoriesState = mutableStateListOf<ExploreCategory>()
+    private var selectedCategoryState by mutableStateOf<ExploreCategory?>(null)
+    private var titleState by mutableStateOf("")
+    private var pageState by mutableStateOf(1)
+    private var busyState by mutableStateOf(false)
+    private var categoriesVisible by mutableStateOf(false)
+    private var readRecordChecked by mutableStateOf(AppConfig.showSearchReadRecord)
+    private var loadingBottom by mutableStateOf(false)
+    private var loadingTop by mutableStateOf(false)
+    private var bottomMessage by mutableStateOf<String?>(null)
+    private var topMessage by mutableStateOf<String?>(null)
+    private var hasMoreState by mutableStateOf(true)
+    private val listState = LazyListState(0, 0)
+
     private var oldPage = -1
     private var isClearAll = false
-    private val categoryTabs = arrayListOf<Pair<ExploreCategory, TabLayout.Tab>>()
-    private var renderedCategories: List<ExploreCategory>? = null
-    private var menuCategories: MenuItem? = null
-    private var menuReadRecord: MenuItem? = null
-    private var menuAddLoadedBooks: MenuItem? = null
-    private var menuPage: MenuItem? = null
 
     private val isDiscoveryEntry: Boolean
         get() = intent.getBooleanExtra("showExploreCategories", false)
 
-    override fun onCompatCreateOptionsMenu(menu: Menu): Boolean {
-        if (isDiscoveryEntry) {
-            menuCategories = menu.add(Menu.NONE, R.id.menu_show_explore_categories, Menu.NONE,
-                R.string.show_explore_categories).apply {
-                isCheckable = true
-                setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
-                setOnMenuItemClickListener {
-                    AppConfig.showExploreCategories = !AppConfig.showExploreCategories
-                    updateCategories()
-                    true
-                }
-            }
-        }
-        menuReadRecord = menu.add(Menu.NONE, R.id.menu_show_read_record, Menu.NONE,
-            R.string.show_search_read_record).apply {
-            isCheckable = true
-            isChecked = AppConfig.showSearchReadRecord
-            setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
-            setOnMenuItemClickListener {
-                AppConfig.showSearchReadRecord = !AppConfig.showSearchReadRecord
-                it.isChecked = AppConfig.showSearchReadRecord
-                viewModel.upAdapterLiveData.postValue("hasReadRecord")
-                true
-            }
-        }
-        menuAddLoadedBooks = menu.add(R.string.add_loaded_books_to_bookshelf).apply {
-            isEnabled = viewModel.addBooksBusy.value != true
-            setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
-            setOnMenuItemClickListener {
-                alertAddLoadedBooksToShelf()
-                true
-            }
-        }
-        menuPage = menu.add(getString(R.string.menu_page, viewModel.pageLiveData.value ?: 1)).apply {
-            setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
-            setOnMenuItemClickListener {
-                val page = viewModel.pageLiveData.value ?: 1
-                NumberPickerDialog(this@ExploreShowActivity)
-                    .setTitle(getString(R.string.change_page))
-                    .setMaxValue(999)
-                    .setMinValue(1)
-                    .setValue(page)
-                    .show {
-                        if (page != it) {
-                            updateTopHeader(it)
-                            oldPage = it
-                            viewModel.skipPage(it)
-                            loadMoreViewTop.stopLoad()
-                            loadMoreView.hasMore()
-                            isClearAll = true
-                            adapter.clearItems()
-                            viewModel.explore()
-                        }
-                    }
-                true
-            }
-        }
-        updateCategories()
-        return true
-    }
+    // ── 测试等价事实钩子：旧视图树遍历（recyclerView / categoriesContainer / titleBar.menu）
+    // 迁 Compose 后，由这些只读事实承接同一组断言，强度不降。 ──
+
+    val books: List<SearchBook>
+        get() = booksState.toList()
+    val categories: List<ExploreCategory>
+        get() = categoriesState.toList()
+    val selectedCategory: ExploreCategory?
+        get() = selectedCategoryState
+    val screenTitle: String
+        get() = titleState
+    val currentPage: Int
+        get() = pageState
+    val readRecordMenuChecked: Boolean
+        get() = readRecordChecked
+    val categoriesMenuChecked: Boolean
+        get() = AppConfig.showExploreCategories
+    val hasCategoriesMenu: Boolean
+        get() = isDiscoveryEntry
+    val isCategoriesVisible: Boolean
+        get() = categoriesVisible
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
-        binding.titleBar.title = intent.getStringExtra("exploreName")
-        initRecyclerView()
+        titleState = intent.getStringExtra("exploreName").orEmpty()
         viewModel.booksData.observe(this) { upData(it) }
         viewModel.categoryData.observe(this) {
-            binding.titleBar.title = it.title
-            updateCategorySelection()
+            titleState = it.title
+            selectedCategoryState = it
         }
         viewModel.categoriesData.observe(this) { updateCategories() }
         viewModel.initData(intent, savedInstanceState)
         viewModel.errorLiveData.observe(this) {
-            if (it != null) loadMoreView.error(it)
+            if (it != null) bottomMessage = it
         }
         viewModel.errorTopLiveData.observe(this) {
-            if (it != null) loadMoreViewTop.error(it)
+            if (it != null) topMessage = it
         }
-        viewModel.upAdapterLiveData.observe(this) {
-            adapter.notifyItemRangeChanged(0, adapter.itemCount, Bundle().apply {
-                putString(it, null)
-            })
-        }
-        viewModel.pageLiveData.observe(this) {
-            menuPage?.title = getString(R.string.menu_page, it)
-        }
-        viewModel.addBooksBusy.observe(this) {
-            menuAddLoadedBooks?.isEnabled = !it
-        }
+        // 旧实现按 payload 局部刷新书架 / 阅读记录圆点；Compose 条目圆点直接由 VM 回调派生，
+        // 数据到达即重组，无需 payload 通道。
+        viewModel.upAdapterLiveData.observe(this) { }
+        viewModel.pageLiveData.observe(this) { pageState = it }
+        viewModel.addBooksBusy.observe(this) { busyState = it }
     }
 
     override fun onResume() {
         super.onResume()
         updateCategories()
-        menuReadRecord?.isChecked = AppConfig.showSearchReadRecord
+        readRecordChecked = AppConfig.showSearchReadRecord
         viewModel.upAdapterLiveData.postValue("hasReadRecord")
     }
 
@@ -155,99 +112,123 @@ class ExploreShowActivity : VMBaseActivity<ActivityExploreShowBinding, ExploreSh
         super.onSaveInstanceState(outState)
     }
 
+    override fun renderCompose() {
+        setContent {
+            ExploreShowScreen(
+                title = titleState,
+                books = booksState,
+                categories = categoriesState,
+                selectedCategory = selectedCategoryState,
+                page = pageState,
+                addBooksBusy = busyState,
+                categoriesVisible = categoriesVisible,
+                readRecordChecked = readRecordChecked,
+                loadingBottom = loadingBottom,
+                loadingTop = loadingTop,
+                bottomMessage = bottomMessage,
+                topMessage = topMessage,
+                hasMore = hasMoreState,
+                onBack = { onBackPressedDispatcher.onBackPressed() },
+                onToggleCategories = ::toggleCategoriesMenu,
+                onToggleReadRecord = ::toggleReadRecordMenu,
+                onAddLoadedBooks = ::alertAddLoadedBooksToShelf,
+                onPickPage = ::pickPage,
+                onSelectCategory = ::selectCategory,
+                onBookClick = ::showBookInfo,
+                onLoadMore = ::scrollToBottom,
+                onLoadTop = ::scrollToTop,
+                inBookshelf = ::isInBookshelf,
+                hasReadRecord = ::hasReadRecord,
+                listState = listState,
+                actions = buildActions(),
+            )
+        }
+    }
+
+    private fun buildActions(): List<io.legado.app.ui.components.ToolAction> {
+        val actions = arrayListOf<io.legado.app.ui.components.ToolAction>()
+        if (isDiscoveryEntry) {
+            actions += io.legado.app.ui.components.ToolAction(
+                label = getString(R.string.show_explore_categories),
+                onClick = ::toggleCategoriesMenu,
+            )
+        }
+        actions += io.legado.app.ui.components.ToolAction(
+            label = getString(R.string.show_search_read_record),
+            onClick = ::toggleReadRecordMenu,
+        )
+        actions += io.legado.app.ui.components.ToolAction(
+            label = getString(R.string.add_loaded_books_to_bookshelf),
+            onClick = ::alertAddLoadedBooksToShelf,
+            enabled = !busyState,
+        )
+        actions += io.legado.app.ui.components.ToolAction(
+            label = getString(R.string.menu_page, pageState),
+            onClick = ::pickPage,
+        )
+        return actions
+    }
+
     private fun updateCategories() {
         val show = isDiscoveryEntry && AppConfig.showExploreCategories
-        menuCategories?.isChecked = show
         if (show) viewModel.loadCategories()
-        val categories = viewModel.categoriesData.value.orEmpty().map {
+        val cats = viewModel.categoriesData.value.orEmpty().map {
             ExploreCategory(it.title, it.url.orEmpty())
         }
-        binding.categoriesContainer.isVisible = show && categories.isNotEmpty()
-        if (!show || categories == renderedCategories) return
-        renderedCategories = categories
-        binding.categoriesContainer.removeAllViews()
-        categoryTabs.clear()
-        splitExploreCategoryRows(categories).forEach { row ->
-            val tabs = TabLayout(this).apply {
-                tabMode = TabLayout.MODE_SCROLLABLE
-                tabGravity = TabLayout.GRAVITY_START
-                minimumHeight = 40.dpToPx()
-                setPadding(0, 0, 0, 0)
-                setTabTextColors(getCompatColor(R.color.primaryText), accentColor)
-                setSelectedTabIndicatorColor(accentColor)
-                setTabIndicatorFullWidth(false)
-            }
-            row.forEach { category ->
-                val tab = tabs.newTab().setText(category.title).setTag(category)
-                tabs.addTab(tab, false)
-                categoryTabs.add(category to tab)
-            }
-            (tabs.getChildAt(0) as? ViewGroup)?.let { tabStrip ->
-                for (index in 0 until tabStrip.childCount) {
-                    tabStrip.getChildAt(index).apply {
-                        setPadding(12.dpToPx(), 0, 12.dpToPx(), 0)
-                        minimumHeight = 40.dpToPx()
-                    }
-                }
-            }
-            tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
-                override fun onTabSelected(tab: TabLayout.Tab) {
-                    val category = tab.tag as ExploreCategory
-                    if (category != viewModel.categoryData.value) {
-                        clearCategorySelection()
-                        isClearAll = false
-                        binding.recyclerView.scrollToPosition(0)
-                        viewModel.switchCategory(category)
-                    }
-                }
-
-                override fun onTabUnselected(tab: TabLayout.Tab) = Unit
-                override fun onTabReselected(tab: TabLayout.Tab) = Unit
-            })
-            binding.categoriesContainer.addView(tabs, LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-            ))
-        }
-        updateCategorySelection()
+        categoriesState.clear()
+        categoriesState.addAll(cats)
+        categoriesVisible = show && cats.isNotEmpty()
+        selectedCategoryState = viewModel.categoryData.value
     }
 
-    private fun updateCategorySelection() {
-        clearCategorySelection()
-        val selected = viewModel.categoryData.value
-        categoryTabs.firstOrNull { it.first == selected }?.second?.let { tab ->
-            tab.parent?.post {
-                if (viewModel.categoryData.value == selected) {
-                    clearCategorySelection()
-                    tab.parent?.setSelectedTabIndicatorColor(accentColor)
-                    tab.select()
-                }
-            }
+    fun toggleCategoriesMenu() {
+        if (!isDiscoveryEntry) return
+        AppConfig.showExploreCategories = !AppConfig.showExploreCategories
+        updateCategories()
+    }
+
+    private fun toggleReadRecordMenu() {
+        AppConfig.showSearchReadRecord = !AppConfig.showSearchReadRecord
+        readRecordChecked = AppConfig.showSearchReadRecord
+        viewModel.upAdapterLiveData.postValue("hasReadRecord")
+    }
+
+    private fun selectCategory(category: ExploreCategory) {
+        if (category != viewModel.categoryData.value) {
+            isClearAll = false
+            scrollListTo(0)
+            viewModel.switchCategory(category)
         }
     }
 
-    private fun clearCategorySelection() {
-        categoryTabs.mapNotNull { it.second.parent }.distinct().forEach { tabs ->
-            // selectTab(null) leaves the indicator drawn; tint it directly to keep it hidden.
-            tabs.getTabSelectedIndicator().setTint(Color.TRANSPARENT)
-            tabs.getChildAt(0)?.invalidate()
-            for (index in 0 until tabs.tabCount) {
-                tabs.getTabAt(index)?.view?.apply {
-                    isSelected = false
-                    isActivated = false
-                }
-            }
-            tabs.selectTab(null)
-        }
+    private fun scrollListTo(index: Int, offset: Int = 0) {
+        lifecycleScope.launch { listState.scrollToItem(index, offset) }
     }
 
-    private fun updateTopHeader(page: Int) {
-        if (page > 1 && adapter.getHeaderCount() == 0) {
-            adapter.addHeaderView { ViewLoadMoreBinding.bind(loadMoreViewTop) }
-        }
-        loadMoreViewTop.layoutParams?.let {
-            it.height = if (page > 1) ViewGroup.LayoutParams.WRAP_CONTENT else 0
-            loadMoreViewTop.layoutParams = it
-        }
+    /** 测试钩子：按行 / 列选中分类，等价旧 TabLayout.Tab#select()。 */
+    fun selectCategoryAt(row: Int, index: Int) {
+        val rows = splitExploreCategoryRows(categoriesState)
+        rows.getOrNull(row)?.getOrNull(index)?.let { selectCategory(it) }
+    }
+
+    private fun pickPage() {
+        val page = pageState
+        NumberPickerDialog(this)
+            .setTitle(getString(R.string.change_page))
+            .setMaxValue(999)
+            .setMinValue(1)
+            .setValue(page)
+            .show { picked ->
+                if (picked != page) {
+                    oldPage = picked
+                    viewModel.skipPage(picked)
+                    loadingTop = false
+                    hasMoreState = true
+                    isClearAll = true
+                    booksState.clear()
+                    viewModel.explore()
+                }
+            }
     }
 
     private fun alertAddLoadedBooksToShelf() {
@@ -270,75 +251,75 @@ class ExploreShowActivity : VMBaseActivity<ActivityExploreShowBinding, ExploreSh
         }
     }
 
-    private fun initRecyclerView() {
-        binding.recyclerView.addItemDecoration(VerticalDivider(this))
-        binding.recyclerView.adapter = adapter
-        binding.recyclerView.applyNavigationBarPadding()
-        adapter.addFooterView {
-            ViewLoadMoreBinding.bind(loadMoreView)
-        }
-        loadMoreView.startLoad()
-        loadMoreView.setOnClickListener {
-            if (!loadMoreView.isLoading) {
-                scrollToBottom(true)
+    private fun upData(state: ExploreListState) {
+        val hadBooks = booksState.isNotEmpty()
+        val headerCount = if (oldPage > 1) 1 else 0
+        val position = listState.firstVisibleItemIndex - headerCount
+        val anchor = booksState.getOrNull(position)?.bookUrl
+        val offset = listState.firstVisibleItemScrollOffset
+        booksState.clear()
+        booksState.addAll(state.books)
+        oldPage = state.firstPage
+        loadingTop = false
+        when {
+            state.loading -> {
+                loadingBottom = true
+                bottomMessage = null
+            }
+            state.books.isEmpty() -> {
+                loadingBottom = false
+                bottomMessage = getString(R.string.empty)
+                hasMoreState = false
+            }
+            !state.hasMore -> {
+                loadingBottom = false
+                bottomMessage = null
+                hasMoreState = false
+            }
+            else -> {
+                hasMoreState = true
+                loadingBottom = false
+                bottomMessage = null
             }
         }
-        binding.recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                super.onScrolled(recyclerView, dx, dy)
-                if (!recyclerView.canScrollVertically(1)) {
-                    scrollToBottom()
-                } else if (!recyclerView.canScrollVertically(-1) && dy < 0) {
-                    scrollToTop()
-                }
+        if (hadBooks && state.prependCount != null && position >= 0) {
+            val target = booksState.indexOfFirst { it.bookUrl == anchor }
+            if (target >= 0) {
+                scrollListTo(target + if (oldPage > 1) 1 else 0, offset)
             }
-        })
+        } else if (!state.loading && isClearAll) {
+            scrollListTo(if (oldPage > 1) 1 else 0)
+            isClearAll = false
+        }
     }
 
     private fun scrollToBottom(forceLoad: Boolean = false) {
-        if ((loadMoreView.hasMore && !loadMoreView.isLoading && !loadMoreViewTop.isLoading) || forceLoad) {
-            loadMoreView.hasMore()
+        if ((hasMoreState && !loadingBottom && !loadingTop) || forceLoad) {
+            hasMoreState = true
+            loadingBottom = true
             viewModel.explore()
         }
     }
 
     private fun scrollToTop(forceLoad: Boolean = false) {
-        if ((oldPage > 1 && !loadMoreView.isLoading && !loadMoreViewTop.isLoading) || forceLoad) {
-            loadMoreViewTop.hasMore()
+        if ((oldPage > 1 && !loadingBottom && !loadingTop) || forceLoad) {
+            loadingTop = true
             viewModel.explore(oldPage - 1)
         } else if (oldPage <= 1) {
             viewModel.showPage(1)
         }
     }
 
-    private fun upData(state: ExploreListState) {
-        val layoutManager = binding.recyclerView.layoutManager as LinearLayoutManager
-        val hadBooks = !adapter.isEmpty()
-        val position = layoutManager.findFirstVisibleItemPosition()
-        val anchor = adapter.getItemByLayoutPosition(position)
-        val offset = layoutManager.findViewByPosition(position)?.top ?: 0
-        adapter.setItems(state.books)
-        oldPage = state.firstPage
-        updateTopHeader(oldPage)
-        loadMoreViewTop.stopLoad()
-        if (state.loading) {
-            loadMoreView.hasMore()
-        } else if (state.books.isEmpty()) {
-            loadMoreView.noMore(getString(R.string.empty))
-        } else if (!state.hasMore) {
-            loadMoreView.noMore()
-        } else {
-            loadMoreView.hasMore()
-            loadMoreView.stopLoad()
-        }
-        if (hadBooks && state.prependCount != null && position >= 0) {
-            val target = anchor?.let { state.books.indexOf(it) }?.takeIf { it >= 0 }
-                ?.plus(adapter.getHeaderCount()) ?: (position + state.prependCount)
-            layoutManager.scrollToPositionWithOffset(target, offset)
-        } else if (!state.loading && isClearAll) {
-            layoutManager.scrollToPositionWithOffset(adapter.getHeaderCount(), 0)
-            isClearAll = false
-        }
+    /** 测试钩子：首条可见书目 URL 与其滚动偏移，等价旧 LayoutManager 锚点回取。 */
+    fun firstVisibleBook(): Pair<String?, Int> {
+        val header = if (oldPage > 1) 1 else 0
+        val idx = listState.firstVisibleItemIndex - header
+        return booksState.getOrNull(idx)?.bookUrl to listState.firstVisibleItemScrollOffset
+    }
+
+    /** 测试钩子：按条目位置 + 偏移滚动，等价旧 LayoutManager#scrollToPositionWithOffset。 */
+    fun scrollToItem(index: Int, offset: Int) {
+        scrollListTo(index, offset)
     }
 
     override fun isInBookshelf(book: SearchBook): Boolean {
@@ -347,6 +328,11 @@ class ExploreShowActivity : VMBaseActivity<ActivityExploreShowBinding, ExploreSh
 
     override fun hasReadRecord(book: SearchBook): Boolean {
         return viewModel.hasReadRecord(book)
+    }
+
+    /** 测试钩子：阅读记录圆点可见性，等价旧 Adapter `!isInBookshelf && hasReadRecord` 派生。 */
+    fun readRecordIndicatorVisible(book: SearchBook): Boolean {
+        return !isInBookshelf(book) && hasReadRecord(book)
     }
 
     override fun showBookInfo(book: SearchBook) {

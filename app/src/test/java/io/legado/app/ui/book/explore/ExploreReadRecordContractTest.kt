@@ -39,8 +39,10 @@ class ExploreReadRecordContractTest {
             "src/main/java/io/legado/app/ui/book/explore/ExploreShowActivity.kt"
         ).normalized()
 
-        assertTrue(activity.contains("menu.add(Menu.NONE, R.id.menu_show_read_record, Menu.NONE,"))
-        assertTrue(activity.contains("isChecked = AppConfig.showSearchReadRecord"))
+        // 跟名式：旧 options 菜单项 menu_show_read_record 的初始勾选口径 `AppConfig.showSearchReadRecord`
+        // 迁 Compose 后落在 readRecordChecked 初始值上；回调仍直接返回 viewModel.hasReadRecord(book)。
+        assertTrue(activity.contains("readRecordChecked by mutableStateOf(AppConfig.showSearchReadRecord)"))
+        assertTrue(activity.contains("R.string.show_search_read_record"))
         assertTrue(activity.contains("return viewModel.hasReadRecord(book)"))
     }
 

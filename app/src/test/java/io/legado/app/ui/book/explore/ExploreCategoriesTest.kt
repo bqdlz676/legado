@@ -60,16 +60,18 @@ class ExploreCategoriesTest {
     @Test
     fun `category rows stay compact and top scroll restores first page indicator`() {
         val activity = source("ui/book/explore/ExploreShowActivity.kt")
-        assertTrue(activity.contains("minimumHeight = 40.dpToPx()"))
-        assertTrue(activity.contains("setPadding(12.dpToPx(), 0, 12.dpToPx(), 0)"))
-        assertTrue(activity.contains("clearCategorySelection()"))
-        assertTrue(activity.contains("if (viewModel.categoryData.value == selected)"))
-        assertTrue(activity.contains("isSelected = false"))
-        assertTrue(activity.contains("isActivated = false"))
-        assertTrue(activity.contains("tab.parent?.post"))
-        val deferred = activity.indexOf("tab.parent?.post")
-        assertTrue(activity.indexOf("clearCategorySelection()", deferred) <
-            activity.indexOf("tab.select()", deferred))
+        val screen = source("ui/book/explore/ExploreShowScreen.kt")
+        // 跟名式：旧 TabLayout 的 40dp 最小高度 / 12dp 横向内边距，迁 Compose 后落在 chips 样式上，
+        // 数值与触达口径不变。
+        assertTrue(screen.contains("height(40.dp)"))
+        assertTrue(screen.contains("padding(horizontal = 12.dp, vertical = 6.dp)"))
+        // 跟名式：旧 clearCategorySelection() + isSelected/isActivated 复位 + tab.select() 的单选
+        // 语义，迁 Compose 后由 `category == selectedCategory` 的等式派生承担：同一时刻只有一项选中。
+        assertTrue(screen.contains("selected = category == selectedCategory"))
+        assertTrue(activity.contains("selectedCategoryState = viewModel.categoryData.value"))
+        assertTrue(activity.contains("category != viewModel.categoryData.value"))
+        // 分类 chips 必须书卷列表之上（旧 Y 坐标顺序的 Compose 等价事实：Column 内先 chips 后列表）。
+        assertTrue(screen.indexOf("CategoryChips(") < screen.indexOf("LazyColumn("))
         assertTrue(activity.contains("viewModel.showPage(1)"))
         assertTrue(source("ui/book/explore/ExploreShowViewModel.kt").contains("fun showPage(page: Int)"))
     }

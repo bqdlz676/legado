@@ -40,10 +40,12 @@ class ExplorePaginationStateTest {
         ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
-        val skip = source.indexOf("viewModel.skipPage(it)")
-        val stopTop = source.indexOf("loadMoreViewTop.stopLoad()", skip)
-        val startBottom = source.indexOf("loadMoreView.hasMore()", stopTop)
-        val clear = source.indexOf("adapter.clearItems()", startBottom)
+        // 跟名式：旧页码跳选链路 skipPage → 顶注停止 → 底注可加载 → 清空列表 → explore()，
+        // 迁 Compose 后等价顺序为 skipPage → loadingTop 复位 → hasMoreState 复位 → 清空 booksState → explore()。
+        val skip = source.indexOf("viewModel.skipPage(picked)")
+        val stopTop = source.indexOf("loadingTop = false", skip)
+        val startBottom = source.indexOf("hasMoreState = true", stopTop)
+        val clear = source.indexOf("booksState.clear()", startBottom)
         val explore = source.indexOf("viewModel.explore()", clear)
 
         assertTrue(skip >= 0)

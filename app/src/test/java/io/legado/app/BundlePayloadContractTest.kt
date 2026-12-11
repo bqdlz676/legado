@@ -86,7 +86,6 @@ class BundlePayloadContractTest {
         val payloadSources = listOf(
             "io/legado/app/ui/book/changesource/ChangeBookSourceDialog.kt",
             "io/legado/app/ui/book/changesource/ChangeChapterSourceDialog.kt",
-            "io/legado/app/ui/book/explore/ExploreShowActivity.kt",
             "io/legado/app/ui/book/manage/BookAdapter.kt",
             "io/legado/app/ui/book/toc/rule/TxtTocRuleAdapter.kt",
             "io/legado/app/ui/book/toc/rule/TxtTocRuleDialog.kt",
@@ -96,12 +95,14 @@ class BundlePayloadContractTest {
         /**
          * 列表壳已 Compose 化的入口：旧 BookSourceAdapter / DictRuleAdapter / ReplaceRuleAdapter
          * 拆除后，对应编排落在下列 Screen / Activity；画面层不构造 payload Bundle。
+         * ExploreShowActivity 随 X34 迁入 Compose 壳，payload Bundle 通道一并拆除，归入本列。
          */
         val composeHostSources = listOf(
             "io/legado/app/ui/book/source/manage/BookSourceActivity.kt",
             "io/legado/app/ui/book/source/manage/SourceManageScreen.kt",
             "io/legado/app/ui/dict/rule/DictRuleScreen.kt",
             "io/legado/app/ui/replace/ReplaceRuleScreen.kt",
+            "io/legado/app/ui/book/explore/ExploreShowActivity.kt",
         )
 
         /**

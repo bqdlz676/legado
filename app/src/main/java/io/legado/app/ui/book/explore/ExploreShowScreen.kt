@@ -1,0 +1,325 @@
+package io.legado.app.ui.book.explore
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.legado.app.R
+import io.legado.app.data.entities.SearchBook
+import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.InkEmptyState
+import io.legado.app.ui.components.ToolAction
+import io.legado.app.ui.components.ToolPageScaffold
+import io.legado.app.ui.components.ToolRow
+
+/**
+ * 落文 · 发现分类分页（Compose 自绘壳）。
+ *
+ * 对应旧 `ExploreShowActivity` + `ExploreShowAdapter`：分类横排 chips + 书卷条目列表；
+ * 下拉加载更多、上滑回翻上一页、空态 / 错误态 / 分页页码、条目点击进详情。
+ * 旧 RecyclerView / Adapter / XML 布局保留在仓内，本屏只承担渲染与手势编排。
+ *
+ * 兜底：无书且非加载中 → 空态引导文案，不允许空白崩屏；缩略图暂走素绢占位块
+ * （第三方图片库接线留待后续图层，与详情封面同一口径）。
+ */
+@Composable
+fun ExploreShowScreen(
+    title: String,
+    books: List<SearchBook>,
+    categories: List<ExploreCategory>,
+    selectedCategory: ExploreCategory?,
+    page: Int,
+    addBooksBusy: Boolean,
+    categoriesVisible: Boolean,
+    readRecordChecked: Boolean,
+    loadingBottom: Boolean,
+    loadingTop: Boolean,
+    bottomMessage: String?,
+    topMessage: String?,
+    hasMore: Boolean,
+    onBack: () -> Unit,
+    onToggleCategories: () -> Unit,
+    onToggleReadRecord: () -> Unit,
+    onAddLoadedBooks: () -> Unit,
+    onPickPage: () -> Unit,
+    onSelectCategory: (ExploreCategory) -> Unit,
+    onBookClick: (SearchBook) -> Unit,
+    onLoadMore: () -> Unit,
+    onLoadTop: () -> Unit,
+    inBookshelf: (SearchBook) -> Boolean,
+    hasReadRecord: (SearchBook) -> Boolean,
+    listState: LazyListState,
+    actions: List<ToolAction>,
+) {
+    ToolPageScaffold(
+        title = title,
+        onBack = onBack,
+        actions = actions,
+    ) {
+        Column(Modifier.fillMaxSize()) {
+            if (categoriesVisible && categories.isNotEmpty()) {
+                CategoryChips(
+                    categories = categories,
+                    selectedCategory = selectedCategory,
+                    onSelect = onSelectCategory,
+                )
+                Spacer(Modifier.height(ComponentTokens.spaceXs))
+            }
+            if (books.isEmpty() && !loadingBottom && !loadingTop) {
+                InkEmptyState(message = bottomMessage ?: "", modifier = Modifier.fillMaxWidth())
+            } else {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceXs),
+                ) {
+                    if (page > 1) {
+                        item(key = "top-load-more") {
+                            LoadMoreRow(
+                                message = topMessage,
+                                loading = loadingTop,
+                                onClick = onLoadTop,
+                            )
+                        }
+                    }
+                    items(books, key = { it.bookUrl.ifBlank { it.name + it.author } }) { book ->
+                        BookRow(
+                            book = book,
+                            inShelf = inBookshelf(book),
+                            recordDot = !inBookshelf(book) && hasReadRecord(book),
+                            onClick = { onBookClick(book) },
+                        )
+                    }
+                    item(key = "bottom-load-more") {
+                        LoadMoreRow(
+                            message = bottomMessage,
+                            loading = loadingBottom,
+                            enabled = hasMore,
+                            onClick = onLoadMore,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** 分类 chips：最多三行，每行横滑；选中项朱砂描边 + 暖金底。 */
+@Composable
+private fun CategoryChips(
+    categories: List<ExploreCategory>,
+    selectedCategory: ExploreCategory?,
+    onSelect: (ExploreCategory) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = ComponentTokens.spaceSm),
+        verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceXs),
+    ) {
+        splitExploreCategoryRows(categories).forEach { row ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceXs),
+            ) {
+                row.forEach { category ->
+                    val selected = category == selectedCategory
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(ComponentTokens.chipRadius))
+                            .background(
+                                if (selected) ComponentTokens.colorGlow else ComponentTokens.bgSurface,
+                            )
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                            .height(40.dp)
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = { onSelect(category) },
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        androidx.compose.foundation.text.BasicText(
+                            text = category.title,
+                            style = TextStyle(
+                                color = if (selected) ComponentTokens.textAccent
+                                else ComponentTokens.textSecondary,
+                                fontSize = 13.sp,
+                                fontFamily = FontFamily.SansSerif,
+                            ),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** 书卷条目：素绢封面占位 + 书名 / 作者 / 最新章 / 简介 / 标签 + 书架 / 阅读记录圆点。 */
+@Composable
+private fun BookRow(
+    book: SearchBook,
+    inShelf: Boolean,
+    recordDot: Boolean,
+    onClick: () -> Unit,
+) {
+    val context = LocalContext.current
+    ToolRow(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth()) {
+            Box(
+                modifier = Modifier
+                    .size(width = 80.dp, height = 110.dp)
+                    .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+                    .background(ComponentTokens.bgSurface),
+                contentAlignment = Alignment.Center,
+            ) {
+                androidx.compose.foundation.text.BasicText(
+                    text = book.name.take(1),
+                    style = TextStyle(
+                        color = ComponentTokens.textTertiary,
+                        fontSize = 22.sp,
+                        fontFamily = FontFamily.Serif,
+                    ),
+                )
+            }
+            Spacer(Modifier.width(ComponentTokens.spaceSm))
+            Column(Modifier.weight(1f).fillMaxWidth()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.foundation.text.BasicText(
+                        text = book.name,
+                        style = TextStyle(
+                            color = ComponentTokens.textPrimary,
+                            fontSize = 15.sp,
+                            fontFamily = FontFamily.Serif,
+                            fontWeight = FontWeight.SemiBold,
+                        ),
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (inShelf) {
+                        Dot(ComponentTokens.brandGold)
+                    }
+                    if (recordDot) {
+                        Dot(ComponentTokens.textAccent)
+                    }
+                }
+                androidx.compose.foundation.text.BasicText(
+                    text = context.getString(R.string.author_show, book.author),
+                    style = TextStyle(
+                        color = ComponentTokens.textSecondary,
+                        fontSize = 13.sp,
+                        fontFamily = FontFamily.Serif,
+                    ),
+                )
+                if (!book.latestChapterTitle.isNullOrEmpty()) {
+                    androidx.compose.foundation.text.BasicText(
+                        text = context.getString(R.string.lasted_show, book.latestChapterTitle),
+                        style = TextStyle(
+                            color = ComponentTokens.textTertiary,
+                            fontSize = 12.sp,
+                            fontFamily = FontFamily.Serif,
+                        ),
+                    )
+                }
+                val intro = book.trimIntro(context)
+                if (intro.isNotEmpty()) {
+                    Spacer(Modifier.height(ComponentTokens.spaceXs))
+                    androidx.compose.foundation.text.BasicText(
+                        text = intro,
+                        style = TextStyle(
+                            color = ComponentTokens.textTertiary,
+                            fontSize = 12.sp,
+                            fontFamily = FontFamily.Serif,
+                        ),
+                        maxLines = 2,
+                    )
+                }
+                val kinds = book.getKindList()
+                if (kinds.isNotEmpty()) {
+                    Spacer(Modifier.height(ComponentTokens.spaceXs))
+                    androidx.compose.foundation.text.BasicText(
+                        text = kinds.joinToString(" · "),
+                        style = TextStyle(
+                            color = ComponentTokens.stoneBlue,
+                            fontSize = 11.sp,
+                            fontFamily = FontFamily.SansSerif,
+                        ),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Dot(color: androidx.compose.ui.graphics.Color) {
+    Box(
+        modifier = Modifier
+            .padding(start = ComponentTokens.spaceXs)
+            .size(8.dp)
+            .clip(CircleShape)
+            .background(color),
+    )
+}
+
+/** 分页脚注 / 顶注：在途、错误可点重试、已收口三态，与旧 LoadMoreView 等价。 */
+@Composable
+private fun LoadMoreRow(
+    message: String?,
+    loading: Boolean,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = ComponentTokens.spaceSm),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val text = when {
+            loading -> "加载中…"
+            !message.isNullOrEmpty() -> message
+            !enabled -> "已经到底啦"
+            else -> "加载更多"
+        }
+        androidx.compose.foundation.text.BasicText(
+            text = text,
+            style = TextStyle(
+                color = if (loading) ComponentTokens.textAccent else ComponentTokens.textTertiary,
+                fontSize = 12.sp,
+                fontFamily = FontFamily.Serif,
+            ),
+            modifier = Modifier.clickable(enabled = enabled && !loading, onClick = onClick),
+        )
+    }
+}
