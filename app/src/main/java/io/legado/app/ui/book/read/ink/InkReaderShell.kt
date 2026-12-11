@@ -444,6 +444,7 @@ fun InkReaderShell(
                 onAction = onBubbleAction,
                 onCandidateSelected = onCandidateSelect,
                 onDismiss = { shellHost.dismissBubble() },
+                onFallback = onFallback,
             )
         }
 
