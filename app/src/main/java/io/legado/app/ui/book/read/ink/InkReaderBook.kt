@@ -121,6 +121,78 @@ fun InkReaderBook(
         footnoteRoute.onChapterSettled(chapter.getContent())
     }
 
+    // 图集路由（C1/C2）：端口回源 ReadBook / 控制器；页面图片目标与章内图集都从当前页列出。
+    val galleryRoute = remember(controller) {
+        InkImageHitRoute(
+            object : InkGalleryPort {
+                override fun hitTransform(): InkHitTransform {
+                    val view = controller.pageView
+                    return InkHitTransform(
+                        scale = 1f,
+                        contentWidth = view.width.toFloat().coerceAtLeast(1f),
+                        contentHeight = view.height.toFloat().coerceAtLeast(1f),
+                    )
+                }
+
+                override fun pageImageTargets(): List<InkMediaTarget> =
+                    controller.currentTextPage()?.lines.orEmpty().flatMap { line ->
+                        line.columns.mapNotNull { column ->
+                            val image = column as? ImageColumn ?: return@mapNotNull null
+                            if (image.src.isBlank()) return@mapNotNull null
+                            InkMediaTarget(
+                                kind = InkMediaKind.Image,
+                                rect = InkMediaRect(
+                                    left = image.start,
+                                    top = line.lineTop,
+                                    right = image.end,
+                                    bottom = line.lineBottom,
+                                ),
+                                src = image.src,
+                            )
+                        }
+                    }
+
+                override fun chapterImageRefs(): List<InkImageRef> =
+                    ReadBook.curTextChapter?.pages.orEmpty().flatMap { page ->
+                        page.lines.flatMap { line ->
+                            line.columns.mapNotNull { column ->
+                                val image = column as? ImageColumn ?: return@mapNotNull null
+                                image.src.takeIf { it.isNotBlank() }?.let { InkImageRef(src = it) }
+                            }
+                        }
+                    }.distinctBy { it.src }
+
+                override fun currentChapterIndex(): Int = ReadBook.durChapterIndex
+
+                override fun currentPageIndex(): Int = ReadBook.durPageIndex
+
+                override fun currentChapterPos(): Int = ReadBook.durChapterPos
+
+                override fun chapterCount(): Int = ReadBook.curTextChapter?.chaptersSize ?: 0
+
+                /** 只有当前章在 `ReadBook` 里有页表；别的章返回 0，回跳由 core 夹首页（未闭合 #3）。 */
+                /**
+                 * 邻章页表：`ReadBook` 只保留 prev / cur / next 三章 `TextChapter`
+                 *（`ReadBook.kt:184-186`），按章号回这三章取 `pageSize`；更远章未加载返回 0，
+                 * core 按「章首页」停降级（未闭合 #18）。
+                 */
+                override fun pageCount(chapterIndex: Int): Int {
+                    val chapter = when (chapterIndex) {
+                        ReadBook.durChapterIndex -> ReadBook.curTextChapter
+                        ReadBook.durChapterIndex - 1 -> ReadBook.prevTextChapter
+                        ReadBook.durChapterIndex + 1 -> ReadBook.nextTextChapter
+                        else -> null
+                    }
+                    return chapter?.pageSize ?: 0
+                }
+
+                override fun openChapter(chapterIndex: Int, chapterPos: Int) {
+                    controller.openChapter(chapterIndex, chapterPos)
+                }
+            },
+        )
+    }
+
     // 图集跨章两段式回跳（未闭合 #18）：章 / 页稳定后回源比对，章号命中待命目标章补第二段落原位页。
     LaunchedEffect(controller, controller.pageTick, controller.chromeSegments) {
         galleryRoute.onChapterSettled()
@@ -260,77 +332,6 @@ fun InkReaderBook(
         )
     }
 
-    // 图集路由（C1/C2）：端口回源 ReadBook / 控制器；页面图片目标与章内图集都从当前页列出。
-    val galleryRoute = remember(controller) {
-        InkImageHitRoute(
-            object : InkGalleryPort {
-                override fun hitTransform(): InkHitTransform {
-                    val view = controller.pageView
-                    return InkHitTransform(
-                        scale = 1f,
-                        contentWidth = view.width.toFloat().coerceAtLeast(1f),
-                        contentHeight = view.height.toFloat().coerceAtLeast(1f),
-                    )
-                }
-
-                override fun pageImageTargets(): List<InkMediaTarget> =
-                    controller.currentTextPage()?.lines.orEmpty().flatMap { line ->
-                        line.columns.mapNotNull { column ->
-                            val image = column as? ImageColumn ?: return@mapNotNull null
-                            if (image.src.isBlank()) return@mapNotNull null
-                            InkMediaTarget(
-                                kind = InkMediaKind.Image,
-                                rect = InkMediaRect(
-                                    left = image.start,
-                                    top = line.lineTop,
-                                    right = image.end,
-                                    bottom = line.lineBottom,
-                                ),
-                                src = image.src,
-                            )
-                        }
-                    }
-
-                override fun chapterImageRefs(): List<InkImageRef> =
-                    ReadBook.curTextChapter?.pages.orEmpty().flatMap { page ->
-                        page.lines.flatMap { line ->
-                            line.columns.mapNotNull { column ->
-                                val image = column as? ImageColumn ?: return@mapNotNull null
-                                image.src.takeIf { it.isNotBlank() }?.let { InkImageRef(src = it) }
-                            }
-                        }
-                    }.distinctBy { it.src }
-
-                override fun currentChapterIndex(): Int = ReadBook.durChapterIndex
-
-                override fun currentPageIndex(): Int = ReadBook.durPageIndex
-
-                override fun currentChapterPos(): Int = ReadBook.durChapterPos
-
-                override fun chapterCount(): Int = ReadBook.curTextChapter?.chaptersSize ?: 0
-
-                /** 只有当前章在 `ReadBook` 里有页表；别的章返回 0，回跳由 core 夹首页（未闭合 #3）。 */
-                /**
-                 * 邻章页表：`ReadBook` 只保留 prev / cur / next 三章 `TextChapter`
-                 *（`ReadBook.kt:184-186`），按章号回这三章取 `pageSize`；更远章未加载返回 0，
-                 * core 按「章首页」停降级（未闭合 #18）。
-                 */
-                override fun pageCount(chapterIndex: Int): Int {
-                    val chapter = when (chapterIndex) {
-                        ReadBook.durChapterIndex -> ReadBook.curTextChapter
-                        ReadBook.durChapterIndex - 1 -> ReadBook.prevTextChapter
-                        ReadBook.durChapterIndex + 1 -> ReadBook.nextTextChapter
-                        else -> null
-                    }
-                    return chapter?.pageSize ?: 0
-                }
-
-                override fun openChapter(chapterIndex: Int, chapterPos: Int) {
-                    controller.openChapter(chapterIndex, chapterPos)
-                }
-            },
-        )
-    }
 
     InkReaderShell(
         engineView = controller.pageView,
