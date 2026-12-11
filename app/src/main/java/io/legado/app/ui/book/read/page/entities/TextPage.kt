@@ -52,6 +52,11 @@ data class TextPage(
     val chapterPosition: Int get() = textLines.first().chapterPosition
     val searchResult = hashSetOf<TextBaseColumn>()
     var isMsgPage: Boolean = false
+    /** 引擎页序号（core Paginator pageIndex，0 起）；-1 表示旧兜底分页、无引擎页序。 */
+    var enginePageIndex: Int = -1
+    /** 本页首 / 末行在章节行序列中的序号（core Paginator firstLineOrdinal / lastLineOrdinal）；-1 为旧兜底。 */
+    var engineFirstSlot: Int = -1
+    var engineLastSlot: Int = -1
     var canvasRecorder = CanvasRecorderFactory.create(true)
     var doublePage = false
     var paddingTop = ChapterProvider.paddingTop

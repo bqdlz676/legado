@@ -181,6 +181,18 @@ class TextChapterLayout(
 
     private var pendingTextPage = TextPage()
 
+    /**
+     * 引擎分页适配器：横排正文页序由 core Paginator 决定。双页列拆分口径未对齐 PageSpec，
+     * 此时不启用；引擎结果非法 / 异常时同样回落旧高度阈值，掉线经 CoreEngineBridge 留痕。
+     */
+    private val enginePageBreaker = EnginePageBreaker(
+        lineGapPx = ceil((lineSpacingExtra - 1f).coerceAtLeast(0f) * contentPaintTextHeight).toInt(),
+    )
+    /** 当前待落页首行在章节行序列中的序号；引擎页序号回查用。 */
+    private var currentPageFirstSlot = 0
+    /** 分页层掉线留痕是否已记（一章一条，避免环形留痕链被刷爆）。 */
+    private var paginateTraceRecorded = false
+
     private var durY = 0f
     private var absStartX = paddingLeft
     private var floatArray = FloatArray(128)
@@ -234,6 +246,38 @@ class TextChapterLayout(
             chapterPosition + charSize + if (isParagraphEnd) 1 else 0
         } ?: 0) + stringBuilder.length
 
+    /**
+     * 引擎分页是否参与本页裁决。
+     * 双页（[doublePage]）列拆分口径未对齐 PageSpec；引擎结果非法 / 异常时回落旧阈值。
+     * 掉线一章只留痕一条，原因带掉线层与摘要，不静默回落。
+     */
+    private fun enginePaginationActive(): Boolean {
+        if (doublePage) return false
+        if (!enginePageBreaker.active()) {
+            if (!paginateTraceRecorded) {
+                CoreEngineBridge.recordPaginate(
+                    "prepareNextPageIfNeed",
+                    enginePageBreaker.lastFailure ?: "engine paginator unavailable",
+                    "AppPagination",
+                )
+                paginateTraceRecorded = true
+            }
+            return false
+        }
+        return true
+    }
+
+    /** 把一行正文快照喂给引擎分页适配器；行高取实测 px，段首标记供分页绑定策略取用。 */
+    private fun appendEngineSlot(text: String, heightPx: Float, paragraphStart: Boolean) {
+        enginePageBreaker.add(
+            text = text,
+            heightPx = ceil(heightPx).toInt(),
+            paragraphStart = paragraphStart,
+            keepWithNext = false,
+            chapterIndex = bookChapter.index,
+        )
+    }
+
     private fun highlightLineInsets(start: Int, end: Int): Pair<Int, Int> {
         val padding = ceil(highlightSpacing.edgePadding(start, end)).toInt()
         // Existing page margins already provide space for the cap. Reserve only the deficit,
@@ -270,6 +314,12 @@ class TextChapterLayout(
         textPage.textChapter = textChapter
         textPage.upLinesPosition()
         textPage.upRenderHeight()
+        // 页序回写：引擎页序号与起止行序号随页留存，旧兜底分页记 -1，进度恢复按字符锚点定位。
+        if (enginePaginationActive()) {
+            textPage.enginePageIndex = enginePageBreaker.pageIndex(currentPageFirstSlot) ?: -1
+            textPage.engineFirstSlot = currentPageFirstSlot
+            textPage.engineLastSlot = enginePageBreaker.size - 1
+        }
         textPages.add(textPage)
         if (ChapterProvider.hasReviewCountProvider(bookChapter.index)) {
             ChapterProvider.refreshReviewColumns(textPage, bookChapter.index)
@@ -1652,11 +1702,19 @@ class TextChapterLayout(
                 isReviewTrailingInsetApplied = usesRightTitleReviewInset && rightTitleHasReview,
             )
             val lineHeight = lineHeights[lineIndex]
-            prepareNextPageIfNeed(durY + lineHeight)
             val lineStart = lineStarts[lineIndex]
             val lineEnd = lineEnds[lineIndex]
             textLine.chapterPosition = chapterStart + lineStart
             val lineText = text.substring(lineStart, lineEnd)
+            // 引擎页序裁决：本行与上一行不在同一引擎页时另起一页；引擎不可用回落旧阈值。
+            val slotOrdinal = enginePageBreaker.size
+            appendEngineSlot(lineText, lineHeight, lineIndex == 0 && isFirstLine && !isTitle)
+            val engineBreak = enginePaginationActive() && enginePageBreaker.startsNewPage(slotOrdinal)
+            if (engineBreak) {
+                prepareNextPageIfNeed()
+            } else {
+                prepareNextPageIfNeed(durY + lineHeight)
+            }
             val (words, widths) = measureTextSplit(lineText, widthsArray, lineStart)
             val lineIndentWidth = if (lineIndex == 0 && isFirstLine && !isTitle) {
                 if (textFullJustify) {
@@ -2177,6 +2235,7 @@ class TextChapterLayout(
                 onPageCompleted()
                 //新建页面
                 pendingTextPage = TextPage()
+                currentPageFirstSlot = enginePageBreaker.size
                 stringBuilder.clear()
                 absStartX = paddingLeft
             }

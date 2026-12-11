@@ -71,6 +71,14 @@ object CoreEngineBridge {
     }
 
     /**
+     * 分页层掉线留痕入口：引擎分页适配器在 Paginator 不可用 / 结果非法时点名。
+     * 与断行 / 对齐等层共用同一环形留痕链，保证「分页没走新引擎」同样可回源，不静默回落。
+     */
+    fun recordPaginate(callSite: String, reason: String, fallback: String) {
+        record(callSite, ComposeLayer.PAGINATE, reason, fallback)
+    }
+
+    /**
      * 尝试用 core 引擎排一段横排纯文本正文，回传断行边界 + 每行实测几何。
      *
      * 口径：入参一律 px；引擎格宽以字号 px 为 1 格，故版心宽 / 字号同尺度换算。
