@@ -9,6 +9,8 @@ import io.legado.app.core.text.layout.compose.Orientation
 import io.legado.app.core.text.layout.compose.PageSpec
 import io.legado.app.core.text.layout.compose.PlacedLine
 import io.legado.app.core.text.layout.compose.TextStyle
+import io.legado.app.core.text.layout.floatbox.FloatRect
+import io.legado.app.core.text.layout.floatbox.FlowPath
 import io.legado.app.core.text.layout.footnote.NoteRef
 import io.legado.app.core.text.layout.justify.Justifier
 
@@ -101,6 +103,9 @@ object CoreEngineBridge {
         chapterIndex: Int?,
         reviewCharWidth: Float,
         notes: List<NoteRef> = emptyList(),
+        floats: List<FloatRect> = emptyList(),
+        lineGapPx: Float = 0f,
+        alignByParagraph: List<Justifier.AlignMode> = emptyList(),
     ): CoreParagraphGeometry? = compose(
         callSite = callSite,
         text = text,
@@ -114,6 +119,9 @@ object CoreEngineBridge {
         chapterIndex = chapterIndex,
         reviewCharWidth = reviewCharWidth,
         notes = notes,
+        floats = floats,
+        lineGapPx = lineGapPx,
+        alignByParagraph = alignByParagraph,
     )
 
     /**
@@ -137,6 +145,9 @@ object CoreEngineBridge {
         chapterIndex: Int?,
         reviewCharWidth: Float,
         notes: List<NoteRef> = emptyList(),
+        floats: List<FloatRect> = emptyList(),
+        lineGapPx: Float = 0f,
+        alignByParagraph: List<Justifier.AlignMode> = emptyList(),
     ): CoreParagraphGeometry? = compose(
         callSite = "setTypeHtml",
         text = spanned.toString(),
@@ -150,6 +161,9 @@ object CoreEngineBridge {
         chapterIndex = chapterIndex,
         reviewCharWidth = reviewCharWidth,
         notes = notes,
+        floats = floats,
+        lineGapPx = lineGapPx,
+        alignByParagraph = alignByParagraph,
     )
 
     /**
@@ -169,6 +183,9 @@ object CoreEngineBridge {
         chapterIndex: Int?,
         reviewCharWidth: Float,
         notes: List<NoteRef>,
+        floats: List<FloatRect> = emptyList(),
+        lineGapPx: Float = 0f,
+        alignByParagraph: List<Justifier.AlignMode> = emptyList(),
     ): CoreParagraphGeometry? {
         if (text.isEmpty()) {
             record(callSite, null, "empty text", "StaticLayout")
@@ -181,7 +198,8 @@ object CoreEngineBridge {
             style = TextStyle(
                 fontSize = fontSize,
                 letterSpacing = 0.0,
-                lineGap = 0.0,
+                // 行距 extra 由阅读配置折算成格：引擎分页 / 行盒按行距预留，app 绘制仍按像素行高。
+                lineGap = (lineGapPx / fontSize).coerceAtLeast(0.0),
                 indentChars = indentChars.coerceAtLeast(0),
                 align = alignMode,
                 orientation = Orientation.HORIZONTAL,
@@ -190,6 +208,7 @@ object CoreEngineBridge {
                 width = availableWidthPx.coerceAtLeast(1).toDouble(),
                 height = pageHeightPx.coerceAtLeast(1).toDouble(),
             ),
+            floats = floats,
             notes = notes,
         )
 
@@ -231,22 +250,42 @@ object CoreEngineBridge {
         if (starts.first() > leadingWhitespace) starts[0] = 0
         if (ends.last() < text.length - trailingWhitespace) ends[ends.lastIndex] = text.length
 
+        // 引擎图文落版结果：已落版矩形交 core 公共入口 [FlowPath] 逐行切避让段；未落版顺延
+        // 占位不压字，只在留痕里点名。行宽 / 缩进由引擎落版矩形推导，适配层不另造绕排算法。
+        val placedFloats = result.plan.pages.flatMap { it.floats }
+        val placedRects = placedFloats.mapNotNull { it.rect }
+        if (floats.isNotEmpty() && placedRects.isEmpty()) {
+            record(callSite, ComposeLayer.FLOAT, "floats deferred: no box placed on page", "StaticLayout")
+        }
+        val flowPath = FlowPath(availableWidthPx.toFloat())
+
         // 逐行实测几何：字宽来自 paint 真实度量，拉伸候选位与余量分配交引擎 Justifier。
         val geomLines = ArrayList<CoreLineGeom>(lines.size)
+        var paragraphIndex = 0
         for ((index, line) in lines.withIndex()) {
             val lineText = text.substring(line.start, line.end)
+            // 段内对齐：HTML 段内 CENTER / RIGHT 由调用方按段给模式；逐行回查所属段。
+            if (index > 0 && text.getOrNull(lines[index - 1].end - 1) == '\n') paragraphIndex++
+            val lineAlign = alignByParagraph.getOrNull(paragraphIndex) ?: alignMode
+            // 避让段：取最宽可用段作为本行排版区间；无受限矩形时左右沿归零，按满宽处理。
+            val segment = flowPath.segmentsOf(line.y.toFloat(), placedRects).maxByOrNull { it.width }
+            val wrapLeft = segment?.xStart ?: 0f
+            val wrapRight = segment?.xEnd ?: 0f
             val geom = CoreLineMeasurer.measure(
                 paint = paint,
                 lineText = lineText,
                 lineStart = line.start,
                 availableWidth = availableWidthPx.toFloat(),
-                alignMode = alignMode,
+                alignMode = lineAlign,
                 paragraphStart = index == 0,
                 paragraphEnd = index == lines.lastIndex,
                 indentChars = indentChars,
                 hangingIndent = hangingIndent,
                 charWidth = paint.textSize,
                 reviewCharWidth = reviewCharWidth,
+                wrapLeft = wrapLeft,
+                wrapRight = wrapRight,
+                engineHeight = line.height,
             )
             if (geom == null) {
                 record(
@@ -267,6 +306,17 @@ object CoreEngineBridge {
                 )
                 return null
             }
+            // 绕排段内排不下：引擎断行按满宽折的，避让段收窄后本行自然宽超段宽；不硬挤，
+            // 整段回退旧 StaticLayout，避免字压图边或列错位（不拿估算余量冒充精排）。
+            if (wrapRight > wrapLeft && geom.naturalWidth > wrapRight - wrapLeft + 0.5f) {
+                record(
+                    callSite = callSite,
+                    layer = ComposeLayer.FLOAT,
+                    reason = "wrap overflow: line=$index, natural=${geom.naturalWidth}, segment=${wrapRight - wrapLeft}",
+                    fallback = "StaticLayout",
+                )
+                return null
+            }
             geomLines.add(geom)
         }
 
@@ -275,7 +325,19 @@ object CoreEngineBridge {
         val withAnchors = geomLines.map { geom ->
             geom.copy(anchors = anchors.filter { it.lineStart == geom.lineStart })
         }
-        return CoreParagraphGeometry(starts, ends, withAnchors)
+        val floatBoxes = placedFloats.mapNotNull { placed ->
+            val rect = placed.rect ?: return@mapNotNull null
+            CoreFloatBox(
+                source = "",
+                x = rect.x,
+                y = rect.y,
+                w = rect.w,
+                h = rect.h,
+                align = rect.align.name,
+                deferred = placed.deferred,
+            )
+        }
+        return CoreParagraphGeometry(starts, ends, withAnchors, floats = floatBoxes)
     }
 
     /**

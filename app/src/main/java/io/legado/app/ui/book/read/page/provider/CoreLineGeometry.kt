@@ -62,6 +62,31 @@ data class CoreNoteAnchor(
 )
 
 /**
+ * 图文绕排落版占位：引擎 floatbox 结果回注到阅读层的几何。
+ *
+ * 〔口径〕矩形坐标为 px、版心左沿 / 顶沿相对；适配层不二次裁决落点，图落在哪一行、
+ * 占多大范围只认引擎 `PlacedFloat.rect`。未被引擎落版的占位不进本清单（顺延痕记在
+ * [CoreEngineBridge.traces]）。
+ *
+ * @property source 图源串，回查 `ImageColumn` / 点击跳图用。
+ * @property x 占位左沿 px。
+ * @property y 占位顶沿 px。
+ * @property w 占位宽 px。
+ * @property h 占位高 px。
+ * @property align 对齐声明原样回传（`LEFT` / `RIGHT` / `CENTER` / `FULL_BLEED`）。
+ * @property deferred 占位晚于首个候选行落版；本页未落版同样置 true。
+ */
+data class CoreFloatBox(
+    val source: String,
+    val x: Float,
+    val y: Float,
+    val w: Float,
+    val h: Float,
+    val align: String,
+    val deferred: Boolean,
+)
+
+/**
  * 一行实测几何。
  *
  * @property lineStart 原文半开区间下界（含）。
@@ -72,6 +97,10 @@ data class CoreNoteAnchor(
  * @property stretchAmount 本行实际追加拉伸总量（不含混排间隙）；未拉伸为 0。
  * @property naturalWidth 未加拉伸时的实测自然宽（Σ 字身宽 + 混排间隙）。
  * @property anchors 落在本行的脚注锚点行内定位结果；无注锚为空表。
+ * @property wrapLeft 本行绕排避让段左沿 px（版心左沿相对）；无绕排受限为 0。
+ * @property wrapRight 本行绕排避让段右沿 px；0 表示未受限（装配层按满宽处理）。
+ * @property engineHeight 引擎行盒高（`PlacedLine.height` 原样回注，格）；app 行高仍以
+ *   paint 真实度量为准，此字段只做引擎行盒对齐校验，不直接当像素行高用。
  */
 data class CoreLineGeom(
     val lineStart: Int,
@@ -82,6 +111,9 @@ data class CoreLineGeom(
     val stretchAmount: Float,
     val naturalWidth: Float,
     val anchors: List<CoreNoteAnchor> = emptyList(),
+    val wrapLeft: Float = 0f,
+    val wrapRight: Float = 0f,
+    val engineHeight: Double = 0.0,
 )
 
 /**
@@ -95,6 +127,7 @@ data class CoreParagraphGeometry(
     val starts: IntArray,
     val ends: IntArray,
     val lines: List<CoreLineGeom>,
+    val floats: List<CoreFloatBox> = emptyList(),
 ) {
     val lineCount: Int get() = starts.size
 }
@@ -124,6 +157,8 @@ internal object CoreLineMeasurer {
      * @param paragraphEnd 是否段尾行（段尾行不拉伸）。
      * @param indentChars 首行缩进字数；0 顶格。
      * @param hangingIndent 是否悬挂缩进：段首顶格、其余行右移缩进宽；段首标点悬挂分支传入。
+     * @param wrapLeft 绕排避让段左沿 px；0 表示满宽起排。
+     * @param wrapRight 绕排避让段右沿 px；0 表示满宽收尾。
      * @param charWidth 参考字宽（混排间隙与半字宽上限基准），取 `paint.textSize`。
      * @param reviewCharWidth 评论标记字符兜底宽（旧 `getTextWidthsCompat` 同口径）。
      */
@@ -139,6 +174,9 @@ internal object CoreLineMeasurer {
         hangingIndent: Boolean,
         charWidth: Float,
         reviewCharWidth: Float,
+        wrapLeft: Float = 0f,
+        wrapRight: Float = 0f,
+        engineHeight: Double = 0.0,
     ): CoreLineGeom? {
         val n = lineText.length
         if (n == 0) return null
@@ -166,13 +204,19 @@ internal object CoreLineMeasurer {
         }
 
         val slots = clusterTexts.map { CharSlot(it[0], classify(it[0])) }
+        // 绕排受限段：可用宽只取避让段 [wrapLeft, wrapRight)；未受限时回落满版心宽。
+        val segmentWidth = if (wrapRight > wrapLeft) {
+            wrapRight - wrapLeft
+        } else {
+            availableWidth
+        }.coerceAtLeast(1f)
         // Justifier 按槽序逐个取宽；游标按序喂入簇宽，避免结构相等的槽下标误配。
         var widthCursor = 0
         val input = JustifyInput(
             line = slots,
             isParagraphStart = paragraphStart,
             isParagraphEnd = paragraphEnd,
-            availableWidth = availableWidth.coerceAtLeast(1f),
+            availableWidth = segmentWidth,
             widthOf = { clusterWidths[widthCursor++] },
         )
         val result = Justifier.align(
@@ -196,7 +240,7 @@ internal object CoreLineMeasurer {
                 char = clusterTexts[index],
                 start = clusterStarts[index],
                 end = clusterEnds[index],
-                x = slot.x,
+                x = slot.x + wrapLeft,
                 width = slot.width,
                 trailingGap = slot.trailingGap,
                 stretch = if (stretchSite) stretch else 0f,
@@ -212,6 +256,9 @@ internal object CoreLineMeasurer {
             overflow = result.overflow,
             stretchAmount = result.stretchAmount,
             naturalWidth = naturalWidth,
+            wrapLeft = wrapLeft,
+            wrapRight = wrapRight,
+            engineHeight = engineHeight,
         )
     }
 

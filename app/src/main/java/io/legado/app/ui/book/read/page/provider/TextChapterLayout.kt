@@ -6,6 +6,7 @@ import android.text.SpannableString
 import android.text.Spanned
 import android.text.StaticLayout
 import android.text.TextPaint
+import android.text.style.AlignmentSpan
 import android.text.style.ForegroundColorSpan
 import android.text.style.ImageSpan
 import android.text.style.LeadingMarginSpan
@@ -15,6 +16,8 @@ import android.text.style.URLSpan
 import io.legado.app.constant.AppLog
 import io.legado.app.constant.AppPattern
 import io.legado.app.constant.PageAnim
+import io.legado.app.core.text.layout.floatbox.FloatAlign
+import io.legado.app.core.text.layout.floatbox.FloatRect
 import io.legado.app.core.text.layout.justify.Justifier
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookChapter
@@ -767,6 +770,13 @@ class TextChapterLayout(
         if (textPaint.color != textColor) {
             textPaint.color = textColor
         }
+        // HTML 段内对齐：旧 `AlignmentSpan` 逐段裁决 CENTER / RIGHT，随引擎请求下传；
+        // 段内模式只改行内槽落点，不影响断行边界。
+        val fallbackAlign = if (textFullJustify) Justifier.AlignMode.JUSTIFY else Justifier.AlignMode.LEFT
+        val alignByParagraph = collectHtmlParagraphAlign(spanned, fallbackAlign)
+        // 图文绕排规格：非 TEXT 内嵌图片先折成占位矩形送引擎落版；行宽 / 避让段由引擎
+        // 落版结果回注，适配层不另算绕排。TEXT 内联图与整宽独占图仍走下方装配旧口径。
+        val floatRects = collectFloatRects(spanned, layoutWidth)
         // HTML 富文本主线：先交引擎段落级断行 + 对齐 + 实测行内几何；逐字 span 与内嵌图片
         // 仍按槽回注的原文下标回查原 Spanned 保住映射。引擎掉线 / 校验失败记痕后返回 null，
         // 走下方旧 StaticLayout 兜底分支，旧路径不删除、不把富文本降级成纯文本。
@@ -776,10 +786,13 @@ class TextChapterLayout(
             textSizePx = textPaint.textSize,
             availableWidthPx = layoutWidth,
             pageHeightPx = visibleHeight,
-            alignMode = if (textFullJustify) Justifier.AlignMode.JUSTIFY else Justifier.AlignMode.LEFT,
+            alignMode = fallbackAlign,
             chapterIndex = bookChapter.index,
             reviewCharWidth = reviewCharWidth,
             notes = emptyList(),
+            floats = floatRects,
+            lineGapPx = (lineSpacingExtra - 1f).coerceAtLeast(0f) * textPaint.textSize,
+            alignByParagraph = alignByParagraph,
         )
         if (coreHtmlBreaks != null) {
             layoutCoreHtmlLines(spanned, coreHtmlBreaks, layoutWidth, imageStyle)
@@ -1043,12 +1056,16 @@ class TextChapterLayout(
             val geom = coreBreaks.lines[lineIndex]
             val (leftInset, rightInset) = highlightLineInsets(chapterStart + lineStart, chapterStart + lineEnd)
             val width = (layoutWidth - leftInset - rightInset).coerceAtLeast(1)
+            // 绕排避让段：引擎落版矩形切出的本行可用区间；未受限左右沿归零按满宽处理。
+            val wrapLeft = geom.wrapLeft
+            val wrapRight = geom.wrapRight.takeIf { it > wrapLeft } ?: layoutWidth.toFloat()
             val textLine = TextLine(
                 isHtml = true,
                 reviewTitleOffset = reviewTitleOffset,
             )
             val lineText = StringBuilder()
-            val lineHeight = contentPaintTextHeight
+            // 行高按 paint 真实 fontMetrics + 高亮段 ascent/descent 极值度量，不再用整段常量。
+            val lineHeight = coreHtmlLineHeight(chapterStart, lineStart, lineEnd)
             prepareNextPageIfNeed(durY + lineHeight)
             textLine.startX = absStartX + leftInset + (geom.slots.firstOrNull()?.x ?: 0f)
             if (doublePage) {
@@ -1142,7 +1159,7 @@ class TextChapterLayout(
                         columns.add(
                             TextHtmlColumn(
                                 (absStartX + leftInset).toFloat(),
-                                (absStartX + leftInset + width - paddingRight).toFloat(),
+                                (absStartX + wrapRight - paddingRight).toFloat(),
                                 HR_PLACE_STR,
                                 textSize,
                                 textColor,
@@ -1325,6 +1342,103 @@ class TextChapterLayout(
         return null
     }
 
+    /**
+     * HTML 段内对齐映射：按 `\n` 切段，逐段读旧 [AlignmentSpan]，CENTER →
+     * [Justifier.AlignMode.CENTER]，OPPOSITE → [Justifier.AlignMode.RIGHT]，
+     * 其余回落段默认模式。段内对齐只交引擎 Justifier 改行内槽落点，不动断行边界。
+     */
+    private fun collectHtmlParagraphAlign(
+        spanned: Spanned,
+        fallback: Justifier.AlignMode,
+    ): List<Justifier.AlignMode> {
+        val modes = ArrayList<Justifier.AlignMode>()
+        var start = 0
+        while (start < spanned.length) {
+            val end = spanned.indexOf('\n', start).let { if (it < 0) spanned.length else it + 1 }
+            val span = spanned.getSpans(start, end, AlignmentSpan::class.java).firstOrNull()
+            modes.add(
+                when (span?.alignment) {
+                    Layout.Alignment.ALIGN_CENTER -> Justifier.AlignMode.CENTER
+                    Layout.Alignment.ALIGN_OPPOSITE -> Justifier.AlignMode.RIGHT
+                    else -> fallback
+                },
+            )
+            start = end
+        }
+        return modes
+    }
+
+    /**
+     * 图文绕排规格收集：非 TEXT 内嵌图片折成 core [FloatRect] 占位，尺寸口径与旧
+     * HTML 图片分支一致（自然尺寸 → 宽百分比 / 固定宽缩放）；TEXT 内联图不进绕排表，
+     * 仍在装配路径按槽回注。占位落点由引擎 floatbox 裁决，本函数只供几何输入。
+     */
+    private fun collectFloatRects(spanned: Spanned, layoutWidth: Int): List<FloatRect> {
+        val boxes = ArrayList<FloatRect>()
+        var position = 0
+        while (position < spanned.length) {
+            val span = spanned.getSpans(position, position + 1, ImageSpan::class.java).firstOrNull()
+            val source = span?.source
+            if (source != null) {
+                val urlMatcher = paramPattern.matcher(source)
+                var align = FloatAlign.LEFT
+                var imgSize = ImageProvider.getImageSize(book, source, ReadBook.bookSource)
+                if (urlMatcher.find()) {
+                    val optionStr = source.substring(urlMatcher.end())
+                    val option = GSON.fromJsonObject<Map<String, String>>(optionStr).getOrNull()
+                    val widthOpt = option?.get("width")
+                    widthOpt?.let { widthValue ->
+                        if (widthValue.endsWith("%")) {
+                            widthValue.dropLast(1).toIntOrNull()?.let { percentage ->
+                                val imgWidth = layoutWidth * percentage / 100
+                                imgSize = Size(imgWidth, imgSize.height * imgWidth / imgSize.width)
+                            }
+                        } else {
+                            widthValue.toIntOrNull()?.let { widthValueInt ->
+                                imgSize = Size(widthValueInt, imgSize.height * widthValueInt / imgSize.width)
+                            }
+                        }
+                    }
+                    when (option?.get("style")?.uppercase()) {
+                        "RIGHT" -> align = FloatAlign.RIGHT
+                        "CENTER" -> align = FloatAlign.CENTER
+                        "FULL_BLEED" -> align = FloatAlign.FULL_BLEED
+                        else -> Unit
+                    }
+                }
+                val isInlineText = imgSize.width < 80 && imgSize.height < 80
+                if (!isInlineText && imgSize.width > 0 && imgSize.height > 0) {
+                    boxes.add(
+                        FloatRect.of(
+                            0f, 0f, imgSize.width.toFloat(), imgSize.height.toFloat(),
+                            align, layoutWidth.toFloat(), visibleHeight.toFloat(),
+                        ),
+                    )
+                }
+            }
+            position++
+        }
+        return boxes
+    }
+
+    /**
+     * HTML 引擎行高度量：基准取 paint 真实 fontMetrics（descent − ascent + leading），
+     * 高亮覆盖段逐字 ascent / descent 取极值；不再用整段常量 `contentPaintTextHeight`
+     * 估算。高亮无覆盖时回落基准行高，与旧 `lineHeights` 链同一口径。
+     */
+    private fun coreHtmlLineHeight(chapterStart: Int, lineStart: Int, lineEnd: Int): Float {
+        var minAscent = contentPaintFontMetrics.ascent
+        var maxDescent = contentPaintFontMetrics.descent
+        for (index in lineStart until lineEnd) {
+            highlightSpacing[chapterStart + index]?.let { inset ->
+                minAscent = minOf(minAscent, inset.textAscent ?: minAscent)
+                maxDescent = maxOf(maxDescent, inset.textDescent ?: maxDescent)
+            }
+        }
+        return contentPaintTextHeight + contentPaintFontMetrics.ascent - minAscent +
+            maxDescent - contentPaintFontMetrics.descent
+    }
+
 
     /**
      * 排版文字
@@ -1413,10 +1527,15 @@ class TextChapterLayout(
                 } else {
                     Justifier.AlignMode.LEFT
                 },
-                hangingIndent = hangingWidth > 0f,
+                // 悬挂方向对齐：旧标点悬挂是「开引号悬入缩进、正文首字与其余行对齐」的列级
+                // 行为；引擎悬挂缩进（段首顶格、其余行右移）方向相反，本接线只在 app 侧适配，
+                // 故引擎缩进只取首行缩进口径，不把其余行整体右移；标点压叠仍归旧列装配处置。
+                hangingIndent = false,
                 chapterIndex = bookChapter.index,
                 reviewCharWidth = reviewCharWidth,
                 notes = emptyList(),
+                floats = emptyList(),
+                lineGapPx = (lineSpacing - 1f).coerceAtLeast(0f) * textPaint.textSize,
             )
         }
         val layout: Layout? = if (coreBreaks == null) {
