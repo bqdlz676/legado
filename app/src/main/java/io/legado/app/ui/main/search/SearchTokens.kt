@@ -40,7 +40,7 @@ object SearchTokens {
     /** --text-accent 朱砂（命中片段高亮）#C23B2E */
     val TEXT_ACCENT: Color = Color(0xFFC23B2E)
 
-    /** --brand-gold 暖金（加载点 / 聚焦辉光）#D4A54A */
+    /** --brand-gold 暖金（加载点 / 聚焦辉光 / 推荐标记）#D4A54A */
     val BRAND_GOLD: Color = Color(0xFFD4A54A)
 
     /** --brand-copper 古铜（离线标记）#8B6914 */
@@ -130,6 +130,25 @@ object SearchTokens {
     /** stagger 最大错开条数。 */
     const val STAGGER_MAX_INDEX: Int = 8
 
+    // ─────────────────────────── 测速 / 分级软窗口常数（X20 接线） ───────────────────────────
+
+    /**
+     * 首结果分级软窗口（ms）：2000。
+     * 窗口内回源的书源进快档先显；窗口关闭后到达的源继续跑、结果追加进同一列表。
+     * 定时器独立于结果到达，只做分级与收口，不取消在途源；单源超时仍归模型层 30s 口径。
+     */
+    const val SEARCH_SOFT_WINDOW_MS: Long = 2000L
+
+    /** 换源半屏顶部圆角。 */
+    val SHEET_TOP_RADIUS = 20.dp
+
+    /** 换源半屏候选源条目最小高度（触控热区下限，与结果条同口径）。 */
+    val SHEET_ROW_MIN_HEIGHT = 56.dp
+
+    /** 换源半屏拖拽柄宽度 / 高度。 */
+    val SHEET_HANDLE_WIDTH = 36.dp
+    val SHEET_HANDLE_HEIGHT = 4.dp
+
     // ─────────────────────────── 文案（切片-13 逐字） ───────────────────────────
 
     /** 输入框下方引导小字（云灰 12sp），空态同文兜底。 */
@@ -167,6 +186,15 @@ object SearchTokens {
 
     /** 清空历史文案。 */
     const val CLEAR_HISTORY_LABEL: String = "清空历史"
+
+    /** 换源半屏标题。 */
+    const val SOURCE_SHEET_TITLE: String = "选择来源"
+
+    /** 换源半屏无源兜底文案。 */
+    const val SOURCE_SHEET_EMPTY: String = "暂无可用来源"
+
+    /** 换源半屏推荐源标记。 */
+    const val SOURCE_SHEET_RECOMMENDED: String = "推荐"
 
     // ─────────────────────────── 性能预算（切片-08 红线，bench 写死断言） ───────────────────────────
 

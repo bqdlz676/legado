@@ -59,6 +59,15 @@ sealed interface SearchIntent {
 
     /** 下一页完成，仅按远端收口标记更新分页态（本批无新条目时收口）。 */
     data class LoadMoreFinish(val hasMore: Boolean) : SearchIntent
+
+    /** 打开换源半屏（携带已构造好的同书多源对比状态）。 */
+    data class CompareOpen(val state: SourceCompareSheetState) : SearchIntent
+
+    /** 半屏点选某书源；选中键随动，供回源定位。 */
+    data class ComparePick(val sourceKey: String) : SearchIntent
+
+    /** 关闭换源半屏。 */
+    object CompareDismiss : SearchIntent
 }
 
 object SearchReducer {
@@ -67,14 +76,18 @@ object SearchReducer {
     private fun resetPaging(state: SearchUiState): SearchUiState =
         state.copy(hasMore = true, paging = SearchPagingState.Idle)
 
+    /** 新一轮检索 / 结果流到来时收口换源半屏：旧书的多源对比不再挂着。 */
+    private fun dismissSheet(state: SearchUiState): SearchUiState =
+        state.copy(compareSheet = null)
+
     fun reduce(state: SearchUiState, intent: SearchIntent): SearchUiState = when (intent) {
         is SearchIntent.QueryChange -> {
             val normalized = SearchMatcher.normalize(intent.text)
             if (normalized.isEmpty()) {
                 // 查询为空：回落空闲面板（历史 + 热门 + 引导小字），不留白；清掉残留分页态。
-                resetPaging(state.copy(query = intent.text, loadState = SearchLoadState.Idle))
+                dismissSheet(resetPaging(state.copy(query = intent.text, loadState = SearchLoadState.Idle)))
             } else {
-                state.copy(query = intent.text)
+                dismissSheet(state.copy(query = intent.text))
             }
         }
 
@@ -88,30 +101,36 @@ object SearchReducer {
                 // 空提交不检索、不写历史，回落空闲态。
                 state.copy(loadState = SearchLoadState.Idle)
             } else {
-                resetPaging(
-                    state.copy(
-                        history = SearchHistory.add(state.history, key),
-                        loadState = SearchLoadState.Loading,
+                dismissSheet(
+                    resetPaging(
+                        state.copy(
+                            history = SearchHistory.add(state.history, key),
+                            loadState = SearchLoadState.Loading,
+                        ),
                     ),
                 )
             }
         }
 
-        is SearchIntent.ClearQuery -> resetPaging(
-            state.copy(
-                query = "",
-                loadState = SearchLoadState.Idle,
+        is SearchIntent.ClearQuery -> dismissSheet(
+            resetPaging(
+                state.copy(
+                    query = "",
+                    loadState = SearchLoadState.Idle,
+                ),
             ),
         )
 
         is SearchIntent.PickHistory -> {
             val key = SearchMatcher.normalize(intent.key)
             if (key.isEmpty()) state
-            else resetPaging(
-                state.copy(
-                    query = key,
-                    history = SearchHistory.add(state.history, key),
-                    loadState = SearchLoadState.Loading,
+            else dismissSheet(
+                resetPaging(
+                    state.copy(
+                        query = key,
+                        history = SearchHistory.add(state.history, key),
+                        loadState = SearchLoadState.Loading,
+                    ),
                 ),
             )
         }
@@ -128,42 +147,50 @@ object SearchReducer {
             val results = intent.results
             if (results.isEmpty()) {
                 // 无结果：保留上一次缓存，空态给可重试引导；分页态一并收口。
-                resetPaging(
-                    state.copy(
-                        loadState = SearchLoadState.Empty(SearchMatcher.normalize(state.query)),
+                dismissSheet(
+                    resetPaging(
+                        state.copy(
+                            loadState = SearchLoadState.Empty(SearchMatcher.normalize(state.query)),
+                        ),
                     ),
                 )
             } else {
-                resetPaging(
-                    state.copy(
-                        loadState = SearchLoadState.Content(results),
-                        lastResults = results,
+                dismissSheet(
+                    resetPaging(
+                        state.copy(
+                            loadState = SearchLoadState.Content(results),
+                            lastResults = results,
+                        ),
                     ),
                 )
             }
         }
 
-        is SearchIntent.Failure -> resetPaging(
-            state.copy(
-                loadState = SearchLoadState.Error(
-                    message = intent.message.ifBlank { SearchTokens.ERROR_MESSAGE },
-                    cached = state.lastResults,
+        is SearchIntent.Failure -> dismissSheet(
+            resetPaging(
+                state.copy(
+                    loadState = SearchLoadState.Error(
+                        message = intent.message.ifBlank { SearchTokens.ERROR_MESSAGE },
+                        cached = state.lastResults,
+                    ),
                 ),
             ),
         )
 
-        is SearchIntent.Offline -> resetPaging(
-            state.copy(
-                loadState = SearchLoadState.Offline(cached = state.lastResults),
+        is SearchIntent.Offline -> dismissSheet(
+            resetPaging(
+                state.copy(
+                    loadState = SearchLoadState.Offline(cached = state.lastResults),
+                ),
             ),
         )
 
         is SearchIntent.Retry -> {
             val key = SearchMatcher.normalize(state.query)
             if (key.isEmpty()) {
-                resetPaging(state.copy(loadState = SearchLoadState.Idle))
+                dismissSheet(resetPaging(state.copy(loadState = SearchLoadState.Idle)))
             } else {
-                resetPaging(state.copy(loadState = SearchLoadState.Loading))
+                dismissSheet(resetPaging(state.copy(loadState = SearchLoadState.Loading)))
             }
         }
 
@@ -203,12 +230,19 @@ object SearchReducer {
         }
 
         is SearchIntent.LoadMoreFinish -> {
-            // 翻页在途收口：按远端标记决定回到空闲可翻页，还是终态收口。
+            // 翻页在途收口：按远端标记决定回到空闲可翻页，或终态收口。
             if (state.paging !is SearchPagingState.LoadingMore) return@reduce state
             state.copy(
                 hasMore = intent.hasMore,
                 paging = if (intent.hasMore) SearchPagingState.Idle else SearchPagingState.Ended,
             )
         }
+
+        is SearchIntent.CompareOpen -> state.copy(compareSheet = intent.state)
+
+        is SearchIntent.ComparePick ->
+            state.copy(compareSheet = state.compareSheet?.copy(selectedKey = intent.sourceKey))
+
+        is SearchIntent.CompareDismiss -> state.copy(compareSheet = null)
     }
 }
