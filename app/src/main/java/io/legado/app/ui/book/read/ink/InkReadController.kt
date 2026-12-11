@@ -342,12 +342,30 @@ class InkReadController(
     }
 
     /**
-     * 按引擎页序回选页（X43 接线一）：优先匹配存档页序号，次选行序号区间重叠页；命中后经
-     * [ReadBook.setPageIndex] 落章内字符位，并把支线会话页序同步到同页。落空（无匹配页 /
-     * 页表未就绪）回落存档字符偏移 [EnginePageIndexStore.EnginePageMark.chapterPos]，不造假页序。
+     * 按引擎页序回选页（X43 接线一；X53 竖排同口径收口）：
+     * - 竖排支线就绪：会话按存档页序号 / 字位区间直落支线页，命中后 [ReadBook.setPageIndex] 落章内位；
+     * - 横排既有路径：优先匹配存档页序号，次选行序号区间重叠页；
+     * 落空（无匹配页 / 页表未就绪）回落存档字符偏移 [EnginePageIndexStore.EnginePageMark.chapterPos]，不造假页序。
      */
     private fun resolveEngineResumeMark() {
         val mark = engineResumeMark ?: return
+
+        // 竖排支线：存档页序 / 字位区间定位支线页；读不到回落字符偏移，与横排口径一致。
+        branchSession?.let { session ->
+            engineResumeMark = null
+            engineResumeConsumedChapter = ReadBook.durChapterIndex
+            val target = session.resumePageIndex(mark)
+            if (target != null) {
+                session.goTo(target)
+                ReadBook.setPageIndex(target)
+            } else {
+                val chapterLength = (ReadBook.curTextChapter?.lastReadLength ?: 0).coerceAtLeast(0)
+                ReadBook.durChapterPos = mark.chapterPos.coerceIn(0, chapterLength)
+            }
+            return
+        }
+
+        // 横排既有路径：章节页表匹配（页序 → 行区间重叠），口径不变。
         val chapter = ReadBook.curTextChapter ?: return
         val pages = chapter.pages
         if (pages.isEmpty()) return
@@ -361,7 +379,6 @@ class InkReadController(
         if (target != null) {
             val pageIndex = pages.indexOf(target)
             ReadBook.setPageIndex(pageIndex)
-            branchSession?.goTo(pageIndex)
         } else {
             val chapterLength = chapter.lastReadLength.coerceAtLeast(0)
             ReadBook.durChapterPos = mark.chapterPos.coerceIn(0, chapterLength)
@@ -439,6 +456,7 @@ class InkReadController(
                         fontSizePx = bodySizePx,
                         widthPx = widthPx,
                         heightPx = heightPx,
+                        title = title,
                         previous = branchSession,
                     )
                 }.getOrNull()

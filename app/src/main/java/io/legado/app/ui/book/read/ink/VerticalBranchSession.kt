@@ -25,6 +25,7 @@ internal class VerticalBranchSession private constructor(
     private val pages: List<VerticalPage>,
     private val paragraphs: List<ParaRange>,
     private val body: String,
+    private val title: String?,
     resumeIndex: Int,
 ) {
     private var currentIndex: Int = resumeIndex.coerceIn(0, pages.lastIndex.coerceAtLeast(0))
@@ -46,6 +47,37 @@ internal class VerticalBranchSession private constructor(
         if (pages.isEmpty()) return null
         currentIndex = index.coerceIn(0, pages.lastIndex)
         return current
+    }
+
+    /**
+     * 支线页字位区间：页内首末字流内偏移（闭区间）；空页 / 无列返回 null。
+     * 供存档页序回选按字位锚点复核落页口径。
+     */
+    fun pageOffsetRange(index: Int): IntRange? {
+        val page = pages.getOrNull(index) ?: return null
+        val offsets = page.columns.flatMap { it.cells.map { cell -> cell.offset } }
+        val first = offsets.minOrNull() ?: return null
+        val last = offsets.maxOrNull()
+        return first..last
+    }
+
+    /**
+     * 按引擎页序存档回选支线页：页序优先（存档 `enginePageIndex` 夹取到支线页序内），
+     * 次选字位锚点落在页内区间的页；落空返回 null，交控制器回落字符偏移，不造假页序。
+     * 与横排口径一致：读得到存档页序 / 行区间就直落该页，读不到才回落字符偏移。
+     */
+    fun resumePageIndex(mark: EnginePageIndexStore.EnginePageMark): Int? {
+        if (pages.isEmpty()) return null
+        val orderCandidate = mark.enginePageIndex.takeIf { it >= 0 }
+            ?.coerceIn(0, pages.lastIndex)
+        if (orderCandidate != null) {
+            val range = pageOffsetRange(orderCandidate)
+            if (range == null || mark.chapterPos in range) return orderCandidate
+        }
+        return pages.indices.firstOrNull { idx ->
+            val range = pageOffsetRange(idx)
+            range != null && mark.chapterPos in range
+        }
     }
 
     /**
@@ -135,6 +167,7 @@ internal class VerticalBranchSession private constructor(
          * @param fontSizePx 正文字号 px（列厚 / 列距几何基准）。
          * @param widthPx 版心宽 px。
          * @param heightPx 版心高 px（预留：逐页取高）。
+         * @param title 章节标题（竖排内标题 keepWithNext 绑定用；空白 / 缺省不做孤行约束）。
          * @param previous 上一支线会话（同章重排续接页序号）；null 表示首排。
          */
         fun create(
@@ -143,9 +176,10 @@ internal class VerticalBranchSession private constructor(
             fontSizePx: Float,
             widthPx: Int,
             heightPx: Int,
+            title: String? = null,
             previous: VerticalBranchSession? = null,
         ): VerticalBranchSession? {
-            val pages = runCatching {
+            val rawPages = runCatching {
                 VerticalRenderBranch.toVerticalPages(
                     plan = plan,
                     widthPx = widthPx,
@@ -154,9 +188,41 @@ internal class VerticalBranchSession private constructor(
                     fontSizePx = fontSizePx,
                 )
             }.getOrNull().orEmpty().filter { it.columns.isNotEmpty() }
-            if (pages.isEmpty()) return null
+            if (rawPages.isEmpty()) return null
+            // 竖排内标题 keepWithNext 等价约束：标题列不孤悬页尾，与后续正文列同页。
+            val pages = bindTitleWithNext(rawPages, title)
             val resumeIndex = if (previous != null && previous.body == body) previous.currentIndex else 0
-            return VerticalBranchSession(pages, buildParagraphs(body), body, resumeIndex)
+            return VerticalBranchSession(pages, buildParagraphs(body), body, title, resumeIndex)
+        }
+
+        /**
+         * 标题列孤行守卫（竖排等价横排 `keepWithNext=isTitle`）：
+         * 若标题列落在某页末列、且次页仍有正文列，把整列标题移到次页列首，标题与首列正文同页；
+         * 列整列移动，不在列内截字 / 拆列。标题文本空白时不做约束（当前支线正文计划不含章节标题，
+         * 守卫在计划内出现标题段时生效，口径与横排标题同页绑定一致）。
+         */
+        private fun bindTitleWithNext(
+            pages: List<VerticalPage>,
+            title: String?,
+        ): List<VerticalPage> {
+            val titleText = title?.trim().orEmpty()
+            if (titleText.isEmpty() || pages.size <= 1) return pages
+            val columns = pages.map { it.columns.toMutableList() }.toMutableList()
+            var i = 0
+            while (i < columns.size - 1) {
+                val current = columns[i]
+                val last = current.lastOrNull()
+                if (last != null && last.cells.joinToString("") { it.char } == titleText &&
+                    columns[i + 1].isNotEmpty()
+                ) {
+                    current.removeAt(current.lastIndex)
+                    columns[i + 1].add(0, last)
+                }
+                i++
+            }
+            return columns.mapIndexed { idx, cols ->
+                pages[idx].copy(columns = cols, pageIndex = idx)
+            }.filter { it.columns.isNotEmpty() }
         }
 
         /** 按 `\n` 切段累计段首偏移；与 core 合成请求的原文下标同一基准。 */

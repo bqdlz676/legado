@@ -4,6 +4,8 @@ import android.net.Uri
 import io.legado.app.core.compute.card.CardPlate
 import io.legado.app.core.compute.card.DrawCommand
 import io.legado.app.core.compute.card.ExportTask
+import io.legado.app.core.compute.card.WrappedLine
+import io.legado.app.core.compute.card.WrapMode
 import io.legado.app.core.compute.card.watermark.mark.WatermarkBox
 import io.legado.app.core.compute.card.watermark.mark.WatermarkFit
 import io.legado.app.core.compute.card.watermark.mark.WatermarkKind
@@ -34,6 +36,7 @@ import io.legado.app.core.compute.card.watermark.tile.TileLattice
  * @property chapterTitle 章节标题（出处段）；可空白。
  * @property excerpt 摘正文；空白整张卡不生成。
  * @property progressText 进度脚注文案（章节序 / 百分比）；可空白，缺省不出现在脚注。
+ * @property vertical 正文是否竖排（换列）；false = 横排逐行，与阅读页竖排方向同源。
  */
 data class ShareCardInput(
     val bookTitle: String,
@@ -41,6 +44,7 @@ data class ShareCardInput(
     val chapterTitle: String,
     val excerpt: String,
     val progressText: String,
+    val vertical: Boolean = false,
 )
 
 /**
@@ -104,7 +108,9 @@ sealed class WatermarkPlacement {
  * @property pageIndex 页序号（从 0 起）；长文摘分页时逐页一条。
  * @property pageCount 总页数；单卡为 1。
  * @property plate 三段版式丈量（书名 / 正文 / 出处带高与顶边 y）。
- * @property commands 有序中性绘制指令（矩形 / 线 / 文本）。
+ * @property commands 有序中性绘制指令（矩形 / 线 / 文本）；竖排正文列由 [bodyLines] 交渲染层逐字下排。
+ * @property bodyMode 正文书写方向（横排逐行 / 竖排换列）；随帧带出供渲染层选坐标口径。
+ * @property bodyLines 正文行 / 列序列；竖排时每段一条列文本，列序自右向左。
  * @property watermark 水印落点；关闭或无水印时为 null。
  */
 data class ShareCardFrame(
@@ -113,6 +119,8 @@ data class ShareCardFrame(
     val pageCount: Int,
     val plate: CardPlate,
     val commands: List<DrawCommand>,
+    val bodyMode: WrapMode = WrapMode.Horizontal,
+    val bodyLines: List<WrappedLine> = emptyList(),
     val watermark: WatermarkPlacement?,
 )
 

@@ -1,5 +1,7 @@
 package io.legado.app.ui.book.read.ink
 
+import io.legado.app.core.chronicle.GanzhiCosmoAdvisor
+import io.legado.app.core.chronicle.GanzhiCosmoContract
 import io.legado.app.core.chronicle.JieqiSolver
 import io.legado.app.core.chronicle.JieqiSolverContract
 import io.legado.app.core.chronicle.SexagenaryCycleAdvisor
@@ -57,17 +59,32 @@ internal data class ChronicleMansionSlot(
     val reason: String?,
 )
 
+/**
+ * 月建 / 置闰槽位：地支名（或「待补」占位）+ 口径注记；内核拒绝 / 序列未接时 [reason] 留痕。
+ * [label] 为槽位名（月建 / 闰月），供面板行复用同一排版口径。
+ */
+internal data class ChronicleSlot(
+    val label: String,
+    val text: String,
+    val note: String?,
+    val reason: String?,
+)
+
 /** 一个纪年节点的纪年体系画像；[missingSlots] 汇总未落槽位的中文原因，供兜底行消费。 */
 internal data class ChronicleYearProfile(
     val year: Int,
     val ganzhi: ChronicleGanzhiSlot,
     val term: ChronicleTermSlot,
     val mansion: ChronicleMansionSlot,
+    val monthJian: ChronicleSlot,
+    val leap: ChronicleSlot,
 ) {
     val missingSlots: List<String> = listOfNotNull(
         ganzhi.reason?.let { "干支年：$it" },
         term.reason?.let { "节气：$it" },
         mansion.reason?.let { "星宿：$it" },
+        monthJian.reason?.let { "月建：$it" },
+        leap.reason?.let { "闰月：$it" },
     )
 }
 
@@ -98,6 +115,8 @@ internal object InkChronicleBridge {
             ganzhi = resolveGanzhi(baseYear),
             term = resolveTerm(millis),
             mansion = resolveMansion(millis, baseYear),
+            monthJian = resolveMonthJian(),
+            leap = resolveLeap(),
         )
     }
 
@@ -199,6 +218,44 @@ internal object InkChronicleBridge {
                 ChronicleMansionSlot(null, null, note.ifBlank { null }, "黄经落宿未命中有效宿段")
         }
     }
+
+    /**
+     * 月建：交 [GanzhiCosmoAdvisor.monthJian] 按锚点月（6 月）节后建支。
+     * 锚点 6/21 已过芒种节令交接，故 [pastJieqi] 取 true；置闰序列未接出，[leapMonth] 恒 false，
+     * 不臆标闰月。内核拒绝（月份越界等）落「月建待定」并回带原因。
+     */
+    private fun resolveMonthJian(): ChronicleSlot = when (
+        val r = GanzhiCosmoAdvisor.monthJian(
+            month = ANCHOR_MONTH,
+            pastJieqi = true,
+            leapMonth = false,
+        )
+    ) {
+        is GanzhiCosmoContract.MonthJianResult.Resolved -> ChronicleSlot(
+            label = "月建",
+            text = r.branch,
+            note = r.note.ifBlank { "锚点 ${ANCHOR_MONTH} 月已交节，按节后建支" },
+            reason = null,
+        )
+        is GanzhiCosmoContract.MonthJianResult.Rejected -> ChronicleSlot(
+            label = "月建",
+            text = "月建待定",
+            note = null,
+            reason = r.reason,
+        )
+    }
+
+    /**
+     * 置闰 / 闰月注记：当前接线层未取出当年朔望序列与十二中气年表（[LunarMonthCalendarContract]
+     * 需调用方注入朔日序数与中气事件；表查询侧只提供就近朔日，不提供年内月表），无年级置闰判据。
+     * 本槽位如实标「闰月待补」，不臆置闰、不猜闰几月；待年表序列接入后回填「本年闰 X 月」。
+     */
+    private fun resolveLeap(): ChronicleSlot = ChronicleSlot(
+        label = "闰月",
+        text = "闰月待补",
+        note = null,
+        reason = "置闰需当年朔望序列与十二中气年表；序列未接出，本层不臆置闰，待接入回填「本年闰X月」",
+    )
 
     private fun formatDate(millis: Long): String =
         Instant.ofEpochMilli(millis)

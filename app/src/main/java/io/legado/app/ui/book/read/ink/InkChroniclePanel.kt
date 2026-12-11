@@ -42,8 +42,10 @@ internal fun ChronicleYearPanel(profile: ChronicleYearProfile, modifier: Modifie
         GanzhiRow(profile.ganzhi)
         TermRow(profile.term)
         MansionRow(profile.mansion)
+        MonthJianRow(profile.monthJian)
+        LeapRow(profile.leap)
 
-        if (profile.missingSlots.size == 3) {
+        if (profile.missingSlots.size == 5) {
             BasicText(
                 text = "纪年体系待载",
                 style = TextStyle(
@@ -111,6 +113,38 @@ private fun MansionRow(slot: ChronicleMansionSlot) {
             text = value,
             accent = slot.reason == null,
             secondary = slot.note,
+        )
+    }
+}
+
+@Composable
+private fun MonthJianRow(slot: ChronicleSlot) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        SlotLabel(slot.label)
+        SlotValue(
+            text = if (slot.reason != null) "待定" else slot.text,
+            accent = slot.reason == null,
+            secondary = slot.note ?: slot.reason,
+        )
+    }
+}
+
+@Composable
+private fun LeapRow(slot: ChronicleSlot) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        SlotLabel(slot.label)
+        SlotValue(
+            text = slot.text,
+            accent = slot.reason == null,
+            secondary = slot.reason,
         )
     }
 }

@@ -9,8 +9,10 @@ import android.graphics.RectF
 import android.graphics.Shader
 import io.legado.app.core.compute.card.CardCommandBuilder
 import io.legado.app.core.compute.card.CardPlate
+import io.legado.app.core.compute.card.CardPlates
 import io.legado.app.core.compute.card.DrawCommand
 import io.legado.app.core.compute.card.TextAlign
+import io.legado.app.core.compute.card.WrapMode
 import io.legado.app.core.compute.card.watermark.mark.WatermarkBox
 import io.legado.app.ui.book.read.ink.InkFonts
 import kotlin.math.min
@@ -40,6 +42,9 @@ object ShareCardRenderer {
     /** 水印斜纹文案在格内的字号（px）；格距由内核网格预算给定，足够容纳短印文。 */
     private const val TILE_TEXT_FONT_PX: Int = 18
 
+    /** 竖排相邻列列间距（px）：与桥接件列距同口径，列厚 = 正文 1 em。 */
+    private const val COL_GAP_PX: Int = 8
+
     /**
      * 把一帧离屏渲染成位图。
      *
@@ -61,6 +66,11 @@ object ShareCardRenderer {
 
         frame.commands.forEach { command ->
             drawCommand(canvas, kit, command, frame.plate)
+        }
+
+        // 竖排正文列：指令层只落书名 / 出处带，正文列由本层按列序自右向左逐字下排。
+        if (frame.bodyMode == WrapMode.Vertical) {
+            drawVerticalBody(canvas, kit, frame)
         }
 
         frame.watermark?.let { placement ->
@@ -185,6 +195,32 @@ object ShareCardRenderer {
         }
         if (sb.isEmpty()) return text.take(1)
         return sb.toString() + ellipsis
+    }
+
+    /**
+     * 竖排正文落位：每列一条 [WrappedLine]，列自右向左（列 0 最右），列内字自上而下逐字下排；
+     * 列厚 = 正文 1 em，列距 [COL_GAP_PX]。列高已由桥接件按版心高预算折字容量，不在列内截字、
+     * 不做行宽省略号收口；超长摘录由桥接件按列数分页到下一卡帧。
+     */
+    private fun drawVerticalBody(canvas: Canvas, kit: PaintKit, frame: ShareCardFrame) {
+        val plate = frame.plate
+        val paint = kit.text
+        paint.typeface = InkFonts.viewTypeface
+        paint.textSize = CardCommandBuilder.BODY_SIZE_PX.toFloat()
+        paint.color = CardCommandBuilder.COLOR_INK.toArgb()
+
+        val em = CardPlates.BODY_LINE_PX.toFloat()
+        val gap = COL_GAP_PX.toFloat()
+        val innerRight = plate.widthPx - plate.paddingPx
+        frame.bodyLines.forEachIndexed { col, line ->
+            if (line.text.isEmpty()) return@forEachIndexed
+            val left = innerRight - (col + 1) * em - col * gap
+            line.text.forEachIndexed { row, ch ->
+                val y = plate.bodyTopPx + row * em
+                val baseline = y + (-paint.fontMetrics.ascent)
+                canvas.drawText(ch.toString(), left, baseline, paint)
+            }
+        }
     }
 
     // ── 水印叠层 ──────────────────────────────────────────────────────────
