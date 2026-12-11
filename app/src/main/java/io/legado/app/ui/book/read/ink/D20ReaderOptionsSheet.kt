@@ -47,10 +47,13 @@ fun D20ReaderOptionsSheet(
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState()),
             ) {
-                // 交付 1：古今排版模式（位置快照保留）。
+                // 交付 1：古今排版模式（位置快照保留）；X6：竖排支线开关 + 回退提示承接。
                 D20ModePanel(
                     state = controller.modeState,
                     onToggle = { controller.toggleMode() },
+                    verticalEnabled = controller.verticalEnabled,
+                    onToggleVertical = { controller.toggleVertical() },
+                    fallbackHint = controller.verticalFallbackHint,
                 )
                 // 对照阅读入口（双列 overlay 未建期间置灰；available 判据待数据通道接入）。
                 D20CompareEntryPanel()
