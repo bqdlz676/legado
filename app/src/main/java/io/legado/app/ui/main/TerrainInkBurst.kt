@@ -36,12 +36,27 @@ data class ParticleBudget(
 }
 
 /**
+ * 粒子地面锚点（不可变快照）：出生点反投影到经纬度，渲染帧按高度场采样贴地吸附坡面。
+ * 锚点缺记（高程场空 / 越界采样失败）为 null，粒子退回屏幕空间积分，不崩不浮错面。
+ */
+data class GroundAnchor(
+    val lat: Double,
+    val lng: Double,
+)
+
+/**
  * 单粒墨爆桥接态：core 步进快照 [particle] + 发射活力 [energy]（活力决定寿长与初速分化，
  * 由 core `Emitter` 确定性序列产出，桥接层不再引入随机源）。
+ *
+ * [anchor] 地面锚点：非空时渲染帧把粒子回贴到锚点坡面，积分位移作为坡面之上的局部偏移；
+ * [originX] / [originY] 为出生屏幕坐标，局部偏移 = 积分位置 − 出生点。
  */
 private data class InkParticle(
     val particle: BurstParticle,
     val energy: Double,
+    val anchor: GroundAnchor?,
+    val originX: Double,
+    val originY: Double,
 )
 
 /**
@@ -113,8 +128,10 @@ class InkBurstController(
     /**
      * 一批爆发：出生点 + 请求粒数；发射器按上限截断并留痕，寿命按活力确定性分化。
      * 并发闸：新批并入后超上限，先判到期最老一批离场，槽位让给新粒；不削减单批视觉。
+     *
+     * @param anchor 地面锚点；非空时粒子按高度场贴地吸附，积分位移作坡面局部偏移
      */
-    fun spawn(ox: Double, oy: Double, requested: Int) {
+    fun spawn(ox: Double, oy: Double, requested: Int, anchor: GroundAnchor? = null) {
         val want = min(requested.coerceAtLeast(0), budget.perBurst)
         if (want == 0) return
         val result = emitter.emit(ox, oy, want, batchSeq++, FRAME_STEP_MS)
@@ -132,6 +149,9 @@ class InkBurstController(
                     ageMs = 0L,
                 ),
                 energy = e.energy,
+                anchor = anchor,
+                originX = ox,
+                originY = oy,
             )
         }
         val merged = alive + born
