@@ -7,6 +7,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
+import io.legado.app.audio.SfxAssetKeys
+import io.legado.app.audio.sfx.SfxPlaybackEntry
 
 /**
  * B2 壳态持有：当前槽位（配置变更后由 [rememberSaveable] 存活）、幂等切换。
@@ -23,7 +25,10 @@ class MainShellState internal constructor(
 
     /** 选中槽位；重复点当前槽位不触发切换（幂等，不起 Activity、不压栈）。 */
     fun select(tab: ShellTab) {
-        if (holder.value != tab) holder.value = tab
+        if (holder.value != tab) {
+            holder.value = tab
+            SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_TAB_SWITCH)
+        }
     }
 
     /**

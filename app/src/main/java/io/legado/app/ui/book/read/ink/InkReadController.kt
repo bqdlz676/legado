@@ -8,6 +8,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.geometry.Rect
+import io.legado.app.audio.SfxAssetKeys
+import io.legado.app.audio.sfx.SfxPlaybackEntry
 import io.legado.app.constant.PreferKey
 import io.legado.app.data.entities.BookHighlight
 import io.legado.app.ui.config.readercore.bridge.PageFooterBridge
@@ -180,6 +182,13 @@ class InkReadController(
     /** 书摘分享入口状态：只持有选中段，截图 / 导出走既有卡片链路。 */
     val shareEntry: D20ShareEntryState = D20ShareEntryState()
 
+    /**
+     * 分享卡预览状态机：承接 [shareEntry] 装配的卡面入参快照，驱动预览开合 / 导出请求 /
+     * 结果回执状态迁移。本件不持 Bitmap / Context / Uri 句柄；位图截图与落盘走既有卡片
+     * 导出函数（GraphicsLayer 截图通道待接，见阻塞清单2），本控制器只转发状态迁移。
+     */
+    val sharePreview: D20SharePreviewState = D20SharePreviewState()
+
     /** 高亮类型菜单状态：选档映射既有 HighlightStyle 族。 */
     val highlightMenu: D20HighlightMenuState = D20HighlightMenuState()
 
@@ -194,6 +203,12 @@ class InkReadController(
 
     /** 朗读切换回调：由宿主 Activity 灌入（起 / 停朗读服务），控制器不直接碰 Service 生命周期。 */
     var onReadAloudToggle: (() -> Unit)? = null
+
+    /**
+     * 壳内选区宿主（N05 最后一跳）：由 [InkReaderShell] 组合后回写；Activity 侧的选区 /
+     * 高亮回调经此触达选区入口。null = 壳尚未挂载，回调侧做空操作，不持有第二份选区真值。
+     */
+    var selectionHost: InkSelectionHost? = null
 
     init {
         pageView.onSizeChanged = { w, h -> layoutIfNeeded(w, h) }
@@ -495,6 +510,24 @@ class InkReadController(
         shareEntry.select(text, chapterTitle)
     }
 
+    /** 分享入参快照喂入预览状态机；无选中段（null）时状态机保持关闭，不产空卡。 */
+    fun openSharePreview(params: ShareCardParams?) {
+        sharePreview.open(params)
+    }
+
+    /** 关闭分享预览：清入参快照与导出回执，回到关闭态。 */
+    fun dismissSharePreview() {
+        sharePreview.dismiss()
+    }
+
+    /**
+     * 卡片导出回执回灌：既有导出函数返回可访问 Uri 串时调本方法；空白 / null 按失败落
+     * FAILED。位图截图通道接通后由宿主回调，本方法只转发状态迁移，不持句柄。
+     */
+    fun notifyShareExportResult(uri: String?) {
+        sharePreview.onExportResult(uri)
+    }
+
     /** 计时前台恢复；Activity onStart 挂接。 */
     fun readerResume() = timer.start()
 
@@ -551,6 +584,7 @@ class InkReadController(
                 ReadBook.moveToPrevPage() || ReadBook.moveToPrevChapter(upContent = true, toLast = false)
             }
         }
+        SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_PAGE_TURN)
         bubbleContent = null
         pageTick++
         // ReadBook 回调已回灌状态；本地再按 ReadBook 现状幂等同步一次 interim 视图。
@@ -570,6 +604,7 @@ class InkReadController(
         // 点字墨爆：独立 100ms 字面冲击，挂在字心；与气泡 250ms 入场动画互不挂接。
         val anchor = hit.anchor
         pageView.burstAt((anchor.left + anchor.right) / 2f, (anchor.top + anchor.bottom) / 2f)
+        SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_BUBBLE_INK)
 
         val chapterUrl = ReadBook.curTextChapter?.chapter?.url.orEmpty()
         val cacheKey = "$chapterUrl:${engine?.currentPage?.pageIndex ?: 0}:${hit.paragraphText}:${hit.pos}"

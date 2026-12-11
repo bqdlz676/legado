@@ -34,11 +34,11 @@ enum class ReaderTheme(
     /** 纸白：宣纸底 + 墨色，烛光 / 暗角 ON。 */
     PAPER_WHITE("纸白", ComponentPalette.BG_PAGE, ComponentPalette.TEXT_PRIMARY, true, true, true),
 
-    /** 护眼：绿调纸面，烛光 / 暗角 ON；色板待 D23 颜色单源回填。 */
-    EYE_CARE("护眼", null, null, true, true, true),
+    /** 护眼：绿调纸面，烛光 / 暗角 ON。底色 / 墨色为 D23 回填值（提案见 patch2xx-烛光观感 §2-G）。 */
+    EYE_CARE("护眼", 0xFFEBE6D0L, ComponentPalette.TEXT_PRIMARY, true, true, true),
 
-    /** 暗色：低对比墨色 + 保留纸面颗粒，烛光 / 暗角 OFF；色板待 D23 颜色单源回填。 */
-    DARK("暗色", null, null, false, false, true),
+    /** 暗色：低对比墨色，烛光 / 暗角 OFF。底色 / 亮墨为 D23 回填值。 */
+    DARK("暗色", 0xFF1A1814L, 0xFFD9D3C6L, false, false, true),
 
     /** 纯黑：#000000 底 + 高对比白正文，烛光 / 暗角 OFF，颗粒反相为深色底白噪。 */
     PURE_BLACK("纯黑", 0xFF000000L, 0xFFFFFFFFL, false, false, true),

@@ -2,16 +2,26 @@ package io.legado.app.ui.config.b3
 
 import android.content.Intent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import io.legado.app.R
+import io.legado.app.audio.SfxAssetKeys
+import io.legado.app.audio.SfxMode
+import io.legado.app.audio.SfxModePrefStore
+import io.legado.app.audio.SfxPlaybackWiring
 import io.legado.app.audio.VolumeTriStateBridge
+import io.legado.app.audio.sfx.SfxPlaybackEntry
+import io.legado.app.audio.sfx.SfxPlaybackHint
 import io.legado.app.constant.PreferKey
 import io.legado.app.help.SystemClockPort
 import io.legado.app.ui.config.backuptool.BackupToolRoute
 import io.legado.app.ui.config.diag.DiagnosticPanelRoute
 import io.legado.app.ui.config.readercore.ReaderCorePanelRoute
+import io.legado.app.ui.config.sound.rememberSfxRingerMode
 import io.legado.app.ui.main.search.SettingHintBridge
 import io.legado.app.ui.map.astro.SkyActivity
 import io.legado.app.ui.map.replay.ReplayActivity
@@ -122,6 +132,21 @@ internal fun b3SettingGroups(
     // 设置提示桥收录音效镜像行别名，供设置页混排提示候选复用。
     settingHintBridge.input("音效反馈")
 
+    // ── 音效三态 / 音量（patch2xx-音效可听）──
+    // 单源：三态读偏好键 `sfxMode`、音量读 `sfxVolume`，两键都由 rememberB3Int 监听落盘变化；
+    // 阅读底栏 / 设置页 / InkSoundPool 播放入口读的是同一份偏好，页面不自存第二份开关布尔。
+    val sfxModeCode = rememberB3Int(SfxModePrefStore.PREF_KEY, SfxMode.DEFAULT.code)
+    val sfxMode = SfxMode.fromCode(sfxModeCode)
+    val sfxVolume = rememberB3Int(SfxPlaybackEntry.PREF_VOLUME_KEY, SfxPlaybackEntry.DEFAULT_VOLUME)
+    // 系统铃声态：监听 RINGER_MODE_CHANGED，随系统实时刷新（判定项 E6），不再是一次性快照。
+    val sfxRinger = rememberSfxRingerMode()
+    // 最近一次试听的降级原因；放行时为 null（正常发声不刷提示）。
+    var sfxHint by remember { mutableStateOf<String?>(null) }
+    // 接线态（G5 空态 / H3 诊断可见）：接线是进程内一次性动作，UI 首帧前已在 App 异步段跑过，
+    // 正常情况下恒为 true。若为 false，说明接线没跑（异常/被裁剪），此时三行照常显示但顶上加提示，
+    // 免得用户把「引擎没起来」误读成「我档位调错了」。
+    val sfxWired = SfxPlaybackWiring.isWired()
+
     // ── 外观分组 ──
     val themeCurrent = rememberB3String(PreferKey.themeMode, "0") ?: "0"
     val themeLabel = themeEntries.getOrElse(themeValues.indexOf(themeCurrent)) { themeEntries.first() }
@@ -196,7 +221,7 @@ internal fun b3SettingGroups(
         ),
         B3SettingGroup(
             title = "阅读",
-            rows = listOf(
+            rows = listOfNotNull(
                 B3ValueRow(
                     title = "阅读字体",
                     summary = fontChoice,
@@ -218,11 +243,74 @@ internal fun b3SettingGroups(
                     summary = "当前：$fontChoice —— 隐公元年，郑伯克段于鄢。注音小字维持无衬线不变。",
                     keywords = listOf("preview", "预览"),
                 ),
+                // G5 空态：只在接线没跑时出现；接线正常时不占行位，不制造常驻噪音。
+                if (!sfxWired) B3InfoRow(
+                    title = "音效引擎未就绪",
+                    summary = "音效未接线，下面三行的档位与音量暂不生效；阅读与朗读不受影响。",
+                    keywords = listOf("sound", "音效", "诊断", "未接线"),
+                ) else null,
                 B3ValueRow(
                     title = "音效反馈",
-                    summary = "与阅读底栏三态双向同步，默认全响；同源状态位随 D27 后端落地接入。",
+                    summary = "${sfxMode.toastLabel}${sfxHint?.let { " · $it" } ?: ""} · 点一下切一态并试听",
                     keywords = listOf("sound", "音效", "声音", "InkSoundPool"),
-                    onClick = { volumeBridge.toggle() },
+                    onClick = {
+                        SfxPlaybackEntry.cycleMode()
+                        // core 观测桥同源跟随（不落盘，落盘仍归偏好键 sfxMode）；点一下切一态走 toggle。
+                        volumeBridge.toggle()
+                        sfxHint = SfxPlaybackHint.of(SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_TAP_BUTTON))
+                    },
+                ),
+                B3ValueRow(
+                    title = "音效档位",
+                    summary = sfxMode.toastLabel,
+                    keywords = listOf("sound", "档位", "三态", "全响", "仅音效"),
+                    onClick = {
+                        openTarget(
+                            B3SheetTarget.ListPick(
+                                title = "音效档位",
+                                entries = SfxMode.entries.map { it.toastLabel },
+                                values = SfxMode.entries.map { it.code.toString() },
+                                current = sfxMode.code.toString(),
+                                onPick = { value ->
+                                    SfxPlaybackEntry.selectMode(SfxMode.fromCode(value.toInt()))
+                                    sfxHint = SfxPlaybackHint.of(
+                                        SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_TAB_SWITCH),
+                                    )
+                                },
+                            ),
+                        )
+                    },
+                ),
+                B3ValueRow(
+                    title = "音效音量",
+                    summary = "$sfxVolume% · 滑杆",
+                    keywords = listOf("volume", "音量", "滑杆", "声音"),
+                    onClick = {
+                        openTarget(
+                            B3SheetTarget.SfxVolume(
+                                current = sfxVolume,
+                                onConfirm = { level ->
+                                    SfxPlaybackEntry.setVolume(level)
+                                    // 改档即试听：能当场听出音量差异，不是调完没反应。
+                                    sfxHint = SfxPlaybackHint.of(
+                                        SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_TAP_BUTTON),
+                                    )
+                                },
+                            ),
+                        )
+                    },
+                ),
+                B3InfoRow(
+                    title = "系统铃声态",
+                    summary = "${SfxPlaybackHint.ringerLabel(sfxRinger)}（音效随系统降级，不回绕系统静音）",
+                    keywords = listOf("ringer", "铃声", "静音", "振动", "降级"),
+                ),
+                // H3 诊断可见：报「没声音」时能当场分清是引擎没起来、还是三态/系统铃声把它静了。
+                // 只读一行字符串，不建池、不预加载、不写偏好。
+                B3InfoRow(
+                    title = "音效状态",
+                    summary = SfxPlaybackWiring.diagnostics(),
+                    keywords = listOf("sound", "音效", "诊断", "状态", "没声音", "diag"),
                 ),
                 B3SwitchRow(
                     key = PreferKey.enableMangaEInk,
