@@ -38,6 +38,10 @@ import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.model.ReadAloud
 import io.legado.app.model.ReadBook
+import io.legado.app.ui.book.read.sharecard.ShareCardExporter
+import io.legado.app.ui.book.read.sharecard.ShareCardFlow
+import io.legado.app.ui.book.read.sharecard.ShareCardInput
+import io.legado.app.ui.book.read.sharecard.ShareWatermarkConfig
 import io.legado.app.service.BaseReadAloudService
 import io.legado.app.ui.book.changesource.ChangeBookSourceDialog
 import io.legado.app.ui.book.read.ReadBookViewModel
@@ -63,6 +67,7 @@ import io.legado.app.utils.toastOnUi
 import io.legado.app.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * 落文 · 竖排阅读壳宿主（U5-A 灵魂闭环入口）。
@@ -451,30 +456,67 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
                     controller.openChapter(index)
                 },
                 onShare = { _request ->
-                    // patch243：卡片截图导出宿主仍未接（本仓无 GraphicsLayer.toBitmap，见阻塞清单2），
-                    // 原先弹"分享卡片已生成"是假回执（无任何产物）。改为真能力：书摘文本复制到剪贴板，
-                    // 空选中给出可执行提示，不再谎报已生成。
-                    // _request 为状态机 beginExport 取出的导出请求快照（书名 / 日期 / 文件名）；
-                    // 位图落盘通道接通后，导出回执经 controller.notifyShareExportResult(uri) 回灌，
-                    // 本剪贴板兜底通道不产出卡片 Uri，不伪造 EXPORTED 回执。
+                    // X44：书摘卡走 core/compute/card 契约离屏渲染 → PNG 落盘 → 系统分享；
+                    // 图片通道失败时回落旧纯文本剪贴板兜底（主备口径见接线回执），不谎报已生成。
                     val text = controller.shareEntry.selectedText
                     val title = controller.shareEntry.chapterTitle
                     if (text.isBlank()) {
                         Toast.makeText(
                             this@InkReadActivity,
-                            "先选中一段正文，再复制书摘",
+                            "先选中一段正文，再生成书摘卡",
                             Toast.LENGTH_SHORT,
                         ).show()
+                        return@onShare
+                    }
+                    val book = ReadBook.book
+                    val totalChapter = book?.totalChapterNum ?: 0
+                    val durChapter = book?.durChapterIndex ?: 0
+                    val progressText = if (totalChapter > 0) {
+                        val pct = ((durChapter + 1) * 100 / totalChapter).coerceIn(0, 100)
+                        "第${durChapter + 1}章 / 共$totalChapter 章 · ${pct}%"
                     } else {
-                        val payload = if (title.isBlank()) text else "$title\n\n$text"
-                        getSystemService(ClipboardManager::class.java)
-                            ?.setPrimaryClip(ClipData.newPlainText("落文书摘", payload))
-                        controller.shareEntry.clear()
-                        Toast.makeText(
-                            this@InkReadActivity,
-                            "书摘已复制（卡片导出待接）",
-                            Toast.LENGTH_SHORT,
-                        ).show()
+                        ""
+                    }
+                    val input = ShareCardInput(
+                        bookTitle = book?.name.orEmpty(),
+                        author = book?.author.orEmpty(),
+                        chapterTitle = title,
+                        excerpt = text,
+                        progressText = progressText,
+                    )
+                    lifecycleScope.launch(Dispatchers.IO) {
+                        val result = ShareCardFlow.export(
+                            context = this@InkReadActivity,
+                            input = input,
+                            watermark = ShareWatermarkConfig(enabled = true),
+                        )
+                        if (result.items.isNotEmpty()) {
+                            val first = result.items.first()
+                            controller.notifyShareExportResult(first.uri?.toString())
+                            ShareCardExporter.shareImages(this@InkReadActivity, result.items)
+                            controller.shareEntry.clear()
+                            withContext(Dispatchers.Main) {
+                                Toast.makeText(
+                                    this@InkReadActivity,
+                                    "已导出 ${first.widthPx}×${first.heightPx}（${first.byteSize / 1024} KB）",
+                                    Toast.LENGTH_LONG,
+                                ).show()
+                            }
+                        } else {
+                            controller.notifyShareExportResult(null)
+                            // 兜底：旧纯文本路径，复制书摘文字；不产卡片 Uri，不伪造 EXPORTED 回执。
+                            val payload = if (title.isBlank()) text else "$title\n\n$text"
+                            getSystemService(ClipboardManager::class.java)
+                                ?.setPrimaryClip(ClipData.newPlainText("落文书摘", payload))
+                            controller.shareEntry.clear()
+                            withContext(Dispatchers.Main) {
+                                Toast.makeText(
+                                    this@InkReadActivity,
+                                    "图片导出失败（${result.failureReason ?: "未知原因"}），书摘文字已复制",
+                                    Toast.LENGTH_LONG,
+                                ).show()
+                            }
+                        }
                     }
                 },
                 onEditContent = {
