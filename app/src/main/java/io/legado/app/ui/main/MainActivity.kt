@@ -115,6 +115,8 @@ class MainActivity : AppCompatActivity(), MainViewModel.CallBack {
             }
         }
         observeLiveBus()
+        // 数据包巡检后台拉起 + 数据馆跳转事件订阅（延迟首帧后执行，不阻塞壳首帧）。
+        PackAutoPilotConnector.attach(this)
         lifecycleScope.launch {
             viewModel.setActivityCallback(this@MainActivity)
             // 自动更新书源（延迟回落口径沿旧壳，不阻塞壳首帧）。

@@ -189,6 +189,14 @@
             android:exported="false"
             android:theme="@style/AppTheme.Light" />
 
+        <!-- 数据馆（数据包管理页；OPEN_DATA_STORE 事件订阅后拉起，可定向定位片） -->
+        <activity
+            android:name=".ui.main.DataStoreActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize"
+            android:exported="false"
+            android:label="数据馆"
+            android:theme="@style/AppTheme.Light" />
+
         <!-- 阅读漫画界面 -->
         <activity
             android:name=".ui.book.manga.ReadMangaActivity"
