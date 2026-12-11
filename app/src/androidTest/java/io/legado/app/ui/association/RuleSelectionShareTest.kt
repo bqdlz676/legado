@@ -18,11 +18,9 @@ import io.legado.app.data.entities.TxtTocRule
 import io.legado.app.ui.book.toc.rule.TxtTocRuleActivity
 import io.legado.app.ui.book.toc.rule.TxtTocRuleAdapter
 import io.legado.app.ui.highlight.HighlightRuleActivity
-import io.legado.app.ui.highlight.HighlightRuleAdapter
 import io.legado.app.utils.GSON
 import io.legado.app.utils.fromJsonArray
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -48,14 +46,12 @@ class RuleSelectionShareTest {
         rule.id = ids[0]
         other.id = ids[1]
         try {
-            val json = shareSelection(HighlightRuleActivity::class.java, R.menu.replace_rule_sel) { activity ->
-                val adapter = activity.findViewById<RecyclerView>(R.id.recycler_view).adapter as HighlightRuleAdapter
-                val index = adapter.getItems().indexOfFirst { it.uuid == rule.uuid }
-                if (index < 0 || adapter.getItems().none { it.uuid == other.uuid }) false else {
-                    assertTrue(adapter.dragSelectCallback.onSelectChange(index, true))
-                    assertEquals(listOf(rule.uuid), adapter.selection.map { it.uuid })
-                    true
-                }
+            // Compose 宿主：选择态走公开钩子 selectRule / selectionSnapshot；分享动作走
+            // invokeSelectionAction(menu_share_source)，不再经旧 RecyclerView 适配器与 PopupMenu 回调。
+            val json = shareHighlightSelection(HighlightRuleActivity::class.java,
+                onShare = { activity -> activity.invokeSelectionAction(R.id.menu_share_source) }) { activity ->
+                activity.selectRule(rule.uuid, true)
+                activity.selectionSnapshot().map { it.uuid } == listOf(rule.uuid)
             }
             val restored = GSON.fromJson(json, HighlightRuleFile::class.java)
             assertEquals(HighlightRuleFile.TYPE, restored.type)
@@ -124,6 +120,53 @@ class RuleSelectionShareTest {
                 }
                 assertTrue("Selected fixture was not loaded", selected)
                 scenario.onActivity(::clickShare)
+                while (chooser.get() == null && SystemClock.uptimeMillis() < deadline) {
+                    SystemClock.sleep(50)
+                }
+                val intent = checkNotNull(chooser.get()) { "No file share intent" }
+                    .getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
+                assertEquals(Intent.ACTION_SEND, intent.action)
+                assertEquals("text/*", intent.type)
+                assertTrue(intent.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+                val uri = checkNotNull(intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM))
+                sharedUri = uri
+                assertEquals("content", uri.scheme)
+                return context.contentResolver.openInputStream(uri)!!.bufferedReader().use { it.readText() }
+            }
+        } finally {
+            instrumentation.removeMonitor(monitor)
+            sharedUri?.lastPathSegment?.let { File(context.cacheDir, it).delete() }
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun <T : Activity> shareHighlightSelection(
+        activityClass: Class<T>,
+        onShare: (T) -> Unit,
+        select: (T) -> Boolean,
+    ): String {
+        val chooser = AtomicReference<Intent?>()
+        val monitor = object : Instrumentation.ActivityMonitor() {
+            override fun onStartActivity(intent: Intent): Instrumentation.ActivityResult? {
+                if (intent.action != Intent.ACTION_CHOOSER) return null
+                chooser.set(intent)
+                return Instrumentation.ActivityResult(Activity.RESULT_CANCELED, null)
+            }
+        }
+        instrumentation.addMonitor(monitor)
+        var sharedUri: Uri? = null
+        try {
+            ActivityScenario.launch(activityClass).use { scenario ->
+                instrumentation.waitForIdleSync()
+                assertNull("Empty selection must not launch a share", chooser.get())
+                val deadline = SystemClock.uptimeMillis() + 15000
+                var selected = false
+                while (!selected && SystemClock.uptimeMillis() < deadline) {
+                    scenario.onActivity { selected = select(it) }
+                    if (!selected) SystemClock.sleep(50)
+                }
+                assertTrue("Selected fixture was not loaded", selected)
+                scenario.onActivity { onShare(it) }
                 while (chooser.get() == null && SystemClock.uptimeMillis() < deadline) {
                     SystemClock.sleep(50)
                 }

@@ -30,7 +30,6 @@ import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.hasSibling
-import androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.espresso.matcher.ViewMatchers.withId
@@ -44,13 +43,11 @@ import io.legado.app.constant.PreferKey
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.HighlightRule
 import io.legado.app.data.entities.HighlightRuleFile
-import io.legado.app.databinding.ItemHighlightRuleBinding
 import io.legado.app.help.IntentData
 import io.legado.app.help.DirectLinkUpload
 import io.legado.app.help.HighlightStyle
 import io.legado.app.ui.file.HandleFileActivity
 import io.legado.app.ui.file.HandleFileContract
-import io.legado.app.ui.widget.TitleBar
 import io.legado.app.utils.GSON
 import io.legado.app.utils.defaultSharedPreferences
 import org.hamcrest.Matchers.allOf
@@ -85,6 +82,10 @@ class HighlightGroupUiTest {
         HighlightRule(name = "Loose rule", pattern = "Loose", order = 4),
     )
 
+    private fun label(rule: HighlightRule): String =
+        rule.group?.takeIf { it.isNotBlank() }?.let { "[$it] ${rule.getDisplayName()}" }
+            ?: rule.getDisplayName()
+
     @Before fun setUp() {
         savedRules = dao.all
         dao.deleteAll()
@@ -101,7 +102,8 @@ class HighlightGroupUiTest {
 
     @Test fun fontSizeAndNegativeSpacingPersistAndResetThroughTheActualStyleDialog() {
         fun openStyle() {
-            onView(allOf(withId(R.id.iv_edit), hasSibling(withText("[Characters] Alice")))).perform(click())
+            val alice = fixtures.first { it.name == "Alice" }
+            scenario!!.onActivity { activity -> activity.editRule(alice.uuid) }
             await {
                 var loaded = false
                 instrumentation.runOnMainSync {
@@ -172,8 +174,8 @@ class HighlightGroupUiTest {
     @Test fun pillMarginEditsPersistAndResetThroughTheActualStyleDialog() {
         fun margin(value: Int) = context.getString(R.string.highlight_pill_padding_value, value)
         fun openStyle() {
-            onView(allOf(withId(R.id.iv_edit), hasSibling(withText("[Characters] Alice"))))
-                .perform(click())
+            val alice = fixtures.first { it.name == "Alice" }
+            scenario!!.onActivity { activity -> activity.editRule(alice.uuid) }
             await {
                 var loaded = false
                 instrumentation.runOnMainSync {
@@ -344,11 +346,13 @@ class HighlightGroupUiTest {
                 downloadUrlRule = "$.url", summary = summary,
             ))
             val expected = dao.all.first()
-            onView(allOf(withId(R.id.cb_name), withText("[Characters] Alice"))).perform(click())
-            onView(allOf(withId(R.id.iv_menu_more), isDescendantOfA(withId(R.id.select_action_bar))))
-                .perform(click())
-            onView(withText(R.string.export_selection)).perform(click())
-            onView(withText(R.string.upload_url)).inRoot(isDialog()).perform(click())
+            val alice = fixtures.first { it.name == "Alice" }
+            scenario!!.onActivity { activity ->
+                activity.selectRule(alice.uuid, true)
+            }
+            scenario!!.onActivity { activity ->
+                activity.invokeSelectionAction(R.id.menu_export_selection)
+            }
             await {
                 var shown = false
                 instrumentation.runOnMainSync {
@@ -403,9 +407,7 @@ class HighlightGroupUiTest {
     }
 
     private fun menu(id: Int) {
-        scenario!!.onActivity {
-            assertTrue(it.findViewById<TitleBar>(R.id.title_bar).menu.performIdentifierAction(id, 0))
-        }
+        scenario!!.onActivity { activity -> activity.invokeTopBarAction(id) }
     }
 
     private fun filter(label: String) {
@@ -451,17 +453,12 @@ class HighlightGroupUiTest {
     private fun awaitRules(expected: List<HighlightRule>) = await {
         var rendered = false
         scenario!!.onActivity { activity ->
-            val recycler = activity.findViewById<RecyclerView>(R.id.recycler_view)
-            val adapter = recycler.adapter as HighlightRuleAdapter
-            rendered = adapter.getItems().map { it.uuid } == expected.map { it.uuid } &&
-                !recycler.isComputingLayout && !recycler.hasPendingAdapterUpdates() &&
-                !recycler.isLayoutRequested && recycler.itemAnimator?.isRunning != true &&
-                recycler.childCount == expected.size && (0 until recycler.childCount).all { index ->
-                    val binding = ItemHighlightRuleBinding.bind(recycler.getChildAt(index))
-                    val rule = expected[index]
-                    val label = rule.group?.takeIf { it.isNotBlank() }?.let { "[$it] ${rule.getDisplayName()}" }
-                        ?: rule.getDisplayName()
-                    binding.cbName.text.toString() == label && binding.swtEnabled.isChecked == rule.isEnabled
+            val snapshot = activity.rulesSnapshot()
+            rendered = snapshot.size == expected.size &&
+                snapshot.map { it.uuid } == expected.map { it.uuid } &&
+                snapshot.all { rule ->
+                    val expectedRule = expected.first { it.uuid == rule.uuid }
+                    label(rule) == label(expectedRule) && rule.isEnabled == expectedRule.isEnabled
                 }
         }
         rendered
