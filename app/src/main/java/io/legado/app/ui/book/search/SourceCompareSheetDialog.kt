@@ -4,12 +4,14 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
 import io.legado.app.data.entities.Book
+import io.legado.app.data.entities.SearchBook
 import io.legado.app.constant.AppLog
 import io.legado.app.ui.book.changesource.ChangeBookSourceDialog
 import io.legado.app.ui.book.changesource.ChangeBookSourceViewModel
@@ -47,6 +49,12 @@ class SourceCompareSheetDialog : DialogFragment() {
 
     private val viewModel: ChangeBookSourceViewModel by viewModels()
 
+    /**
+     * 本轮检索测速榜：候选源首结果耗时取自检索流各批到达时刻（既有 [SourceSpeedboard]
+     * 口径）；首结果为准重复到达不刷新耗时，未回源的源记 null，半屏不显假耗时。
+     */
+    private val speedboard = SourceSpeedboard()
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -54,11 +62,14 @@ class SourceCompareSheetDialog : DialogFragment() {
     ): View {
         val book = arguments?.getParcelable<Book>(ARG_BOOK)
         viewModel.initData(arguments, book, false)
+        // 检索起表：以 initData 为零点；首批缓存条目与后续到达按首结果为准记耗时。
+        speedboard.markStart(System.currentTimeMillis())
         return ComposeView(requireContext()).apply {
             setContent {
                 val books by viewModel.searchDataFlow.collectAsState(initial = emptyList())
+                LaunchedEffect(books) { recordArrivals(books) }
                 val key = SourceCompareBuilder.bookKey(book?.name.orEmpty(), book?.author.orEmpty())
-                val state = SourceCompareBuilder.build(books, SourceSpeedboard(), key, book)
+                val state = SourceCompareBuilder.build(books, speedboard, key, book)
                 state?.let { sheet ->
                     SourceCompareSheet(
                         state = sheet,
@@ -66,6 +77,20 @@ class SourceCompareSheetDialog : DialogFragment() {
                         onDismiss = ::dismissAllowingStateLoss,
                     )
                 }
+            }
+        }
+    }
+
+    /** 按检索流到达批次回填测速榜：主源键 + 副本归并出的全部源键；首结果为准。 */
+    private fun recordArrivals(books: List<SearchBook>) {
+        val now = System.currentTimeMillis()
+        books.forEach { book ->
+            val primary = book.origin.ifBlank { book.originName }
+            if (primary.isNotBlank()) {
+                speedboard.recordArrival(primary, book.originName, now, false)
+            }
+            book.origins.forEach { origin ->
+                speedboard.recordArrival(origin, book.originName, now, false)
             }
         }
     }

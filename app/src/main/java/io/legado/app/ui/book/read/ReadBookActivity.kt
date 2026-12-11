@@ -1079,6 +1079,10 @@ class ReadBookActivity : BaseReadBookActivity(),
     private fun showBookChangeSource() {
         binding.readMenu.runMenuOut()
         ReadBook.book?.let {
+            // [legacy 不可达 · X27] 本 Activity 仅在 manifest 注册（exported=false），仓内无显式
+            // Intent 启动站点；旧 ChangeBookSourceDialog 启动点保留仅作历史回源对照，阅读页换源
+            // 入口已由 ui/book/search/SourceCompareSheetDialog 取代。不可达故不改指向，
+            // 不另挂第二套换源链路；旧弹窗类本体随 changesource 保留壳另行处置。
             showDialogFragment(ChangeBookSourceDialog(it.name, it.author))
         }
     }

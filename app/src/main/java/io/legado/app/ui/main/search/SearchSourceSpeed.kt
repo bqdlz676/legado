@@ -23,8 +23,10 @@ data class SourceSpeedEntry(
  *
  * 线程口径：记录与回读都在 VM 同一执行体（execute / IO 协程）内串行发生；
  * 不另加锁，与既有翻页编排器同一并发模型。
+ *
+ * 可见口径：公开类供换源半屏宿主（ui.book.search）复用同一套测速归集；时钟仍由调用方注入。
  */
-internal class SourceSpeedboard {
+class SourceSpeedboard {
 
     private var startAt = 0L
     private val records = LinkedHashMap<String, Record>()

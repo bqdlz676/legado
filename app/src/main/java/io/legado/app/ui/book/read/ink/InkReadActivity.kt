@@ -27,8 +27,10 @@ import androidx.lifecycle.lifecycleScope
 import io.legado.app.constant.EventBus
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.Book
+import io.legado.app.data.entities.BookChapter
 import io.legado.app.data.entities.BookHighlight
 import io.legado.app.data.entities.BookProgress
+import io.legado.app.data.entities.BookSource
 import io.legado.app.help.IntentData
 import io.legado.app.help.bubble.BubbleResolver
 import io.legado.app.help.bubble.NotebookStore
@@ -37,8 +39,10 @@ import io.legado.app.lib.dialogs.alert
 import io.legado.app.model.ReadAloud
 import io.legado.app.model.ReadBook
 import io.legado.app.service.BaseReadAloudService
+import io.legado.app.ui.book.changesource.ChangeBookSourceDialog
 import io.legado.app.ui.book.read.ReadBookViewModel
 import io.legado.app.ui.book.read.page.ContentTextView
+import io.legado.app.ui.book.search.SourceCompareSheetDialog
 import io.legado.app.ui.book.read.page.ReaderDetailRequest
 import io.legado.app.ui.book.read.page.delegate.PageDelegate
 import io.legado.app.ui.book.read.page.provider.TextPageFactory
@@ -76,7 +80,7 @@ import kotlinx.coroutines.launch
  * 兜底：章节尚未加载完成时正文为空串，壳与引擎按空页兜底，不出空白态、不崩；
  * 正文加载完成后回调刷新，状态自动回填。
  */
-class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
+class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBookSourceDialog.CallBack {
 
     private val viewModel: ReadBookViewModel by viewModels()
 
@@ -271,6 +275,26 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
         }
     }
 
+    // ── 换源半屏宿主回调（ChangeBookSourceDialog.CallBack） ──────────────────────
+    // 半屏点选落库仍走既有 ChangeBookSourceViewModel.changeSource 链路；本宿主只承接
+    // apply 回调交回阅读 ViewModel，不另立落库回路、不直连 DAO / 网络。
+
+    override val oldBook: Book?
+        get() = ReadBook.book
+
+    override fun changeTo(
+        source: BookSource,
+        book: Book,
+        toc: List<BookChapter>,
+        onSuccess: () -> Unit,
+    ) {
+        // 非有声走既有阅读 ViewModel 换源链：migrateTo 保留 durChapterPos 字符锚点并按新目录
+        // 映射章序，resetData / loadContent 在锚点章正文上重排，不回章首；有声分支本宿主不承接。
+        if (!book.isAudio) {
+            viewModel.changeTo(book, toc, onSuccess)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -454,6 +478,10 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
                     optionsVisible = false
                     openContentEdit()
                 },
+                onOpenCompare = {
+                    optionsVisible = false
+                    openCompareSheet()
+                },
             )
 
             // 内容编辑面板覆盖层：状态在 contentEditState，数据读写走 contentEditStore。
@@ -563,6 +591,18 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
             putExtra("searchChapterIndex", ReadBook.durChapterIndex)
             putExtra("searchWord", query)
         }
+    }
+
+    /**
+     * 打开既有换源半屏（[SourceCompareSheetDialog]，与详情 / 有声 / 漫画同一套）。
+     *
+     * 互斥收口：开半屏前先收「更多」轻菜单与 D20 汇总面板，两类半屏不同屏叠加；
+     * 书未就绪静默返回，不造空壳半屏。
+     */
+    private fun openCompareSheet() {
+        val book = ReadBook.book ?: return
+        InkReaderMenuBridge.closeMoreMenu()
+        showDialogFragment(SourceCompareSheetDialog.newInstance(book))
     }
 
     // ── 内容编辑面板接线（B31 承接件第 1 件） ──────────────────────────────

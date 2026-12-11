@@ -31,6 +31,7 @@ fun D20ReaderOptionsSheet(
     onPickChapter: (Int) -> Unit,
     onShare: (ShareExportRequest) -> Unit,
     onEditContent: () -> Unit,
+    onOpenCompare: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val progress = ReadingProgressUi.from(controller.timer)
@@ -88,6 +89,14 @@ fun D20ReaderOptionsSheet(
                 InkButton(
                     text = "正文编辑",
                     onClick = onEditContent,
+                    modifier = Modifier.fillMaxWidth(),
+                    variant = InkButtonVariant.GHOST,
+                )
+                // 换源入口：打开既有换源半屏（SourceCompareSheetDialog）；点选落库走既有
+                // changeSource 链路，换源后按 durChapterIndex + durChapterPos 字符锚点回位。
+                InkButton(
+                    text = "换源",
+                    onClick = onOpenCompare,
                     modifier = Modifier.fillMaxWidth(),
                     variant = InkButtonVariant.GHOST,
                 )
