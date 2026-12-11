@@ -1353,6 +1353,17 @@ jobs:
             /app/src/main/assets/map/ancient/ancient_coords.tsv
             /app/src/main/assets/astro/asterisms.csv
             /app/src/main/assets/astro/asterism_members.csv
+            /app/src/main/assets/data_manifest.json
+            /app/src/main/assets/entity/animal.tsv
+            /app/src/main/assets/entity/architecture.tsv
+            /app/src/main/assets/entity/food.tsv
+            /app/src/main/assets/astro/stars.csv
+            /app/src/main/assets/map/ancient/ancient_places.tsv
+            /app/src/main/assets/person.txt
+            /app/src/main/assets/person_core.txt
+            /app/src/main/assets/people/person_relation.tsv
+            /app/src/main/assets/char_dict.txt
+            /app/src/main/assets/char_pinyin.txt
             /app/src/main/assets/map/heightmaps/world/z2/**
             /app/src/main/assets/map/heightmaps/world/z3/**
             /app/src/main/assets/map/heightmaps/world/z4/**
