@@ -1,10 +1,15 @@
 pluginManagement {
     buildscript {
         repositories {
-            mavenCentral()
+            // 2026-12-11 出包线 patch234（合并了 bc-1210 上 2026-12-10 的 aliyun 镜像改动，见 dependencyResolutionManagement）：
+            // 那个改动只覆盖"模块依赖"，**没有**覆盖 pluginManagement 的 classpath，所以 r8 仍从 Maven Central 取。
+            // 实测：r8-9.1.29.pom 在 Google r8-releases = 200，在 Maven Central = 429/404；
+            // 而 Gradle 遇 429 直接中断、不换仓库 → 任何没命中缓存的新提交都会整包失败。
+            // 故此处单独把 r8-releases 提到 mavenCentral 前（mavenCentral 保留兜其它 buildscript 依赖）。
             maven {
                 url = uri("https://storage.googleapis.com/r8-releases/raw")
             }
+            mavenCentral()
         }
         dependencies {
             // Kotlin 2.4 metadata requires R8 9.1.29 or newer.
