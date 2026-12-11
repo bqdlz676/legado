@@ -115,6 +115,8 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
                 onAttachSearch = { key, scope -> searchViewModel.attach(key, scope) },
                 onDetachSearch = { searchViewModel.detachOverlay() },
                 onQueryChange = { searchViewModel.dispatch(SearchIntent.QueryChange(it)) },
+                // 组词态 + 去抖闸门放行后的自动检索：VM 侧 submitTyping 不落历史（打字中间态不进最近列表）。
+                onAutoSearch = { searchViewModel.submitTyping() },
                 onSubmitSearch = { searchViewModel.submit() },
                 onPickHistory = { searchViewModel.pickHistory(it) },
                 onRemoveHistory = { searchViewModel.removeHistory(it) },
