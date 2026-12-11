@@ -310,6 +310,17 @@ fun InkReaderShell(
             footerLineYDp = footerLineYDp,
         )
 
+        // X4 头尾提示条（旧壳头 / 尾 ReaderInfoView 的 Compose 等价物）：六槽浮层该行三槽全空时，
+        // 由提示条兜底渲染 ReadTipConfig 模板槽位（书名 / 章节 / 时间 / 电量 / 页码 / 进度），
+        // 字号现读提示字号配置；浮层该行有字时提示条不叠第二行，避免两套信息行并排叠加。
+        // 随底栏同一显隐态开合，不另立一套页眉 / 页脚编排。
+        if (state.barVisible && !shellSlots.headerHasText) {
+            InkHeaderTipBar(progress = progress, modifier = Modifier.align(Alignment.TopCenter))
+        }
+        if (state.barVisible && !shellSlots.footerHasText) {
+            InkFooterTipBar(progress = progress, modifier = Modifier.align(Alignment.BottomCenter))
+        }
+
         // 1d) 烛光叠层：左上暖光 + 右下暗角 + 可选颗粒；不消费手势，恒等参数下零绘制。
         CandlelightOverlay(
             params = candlelight,
@@ -331,6 +342,11 @@ fun InkReaderShell(
                             onLongPress = { offset ->
                                 (engineView as? VerticalPageView)?.notifyInteraction()
                                 bridge.longPress(offset.x, offset.y, viewW, viewH)
+                                // X4：长按正文区域抬起「更多」轻菜单；翻页动画中 / 已有文字选区时
+                                // 不抢手势，门禁口径同 [GestureRouter.onLongPress]。
+                                if (!shellHost.isPageAnimating() && !shellHost.isTextSelected()) {
+                                    InkReaderMenuBridge.openMoreMenu()
+                                }
                             },
                         )
                     },

@@ -32,6 +32,7 @@ import io.legado.app.data.entities.BookProgress
 import io.legado.app.help.IntentData
 import io.legado.app.help.bubble.BubbleResolver
 import io.legado.app.help.bubble.NotebookStore
+import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.model.ReadAloud
 import io.legado.app.model.ReadBook
@@ -98,6 +99,13 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
      */
     private val contentEditState = InkContentEditState()
     private val contentEditStore = InkContentEditStore()
+
+    /**
+     * 半屏面板互斥协调位（X4 接线）：正文样式面板在场真值唯一在 [panelMutex.styleVisible]，
+     * 与内容编辑面板 [contentEditState.visible] 不得同时为真。编辑面板开合 / 草稿真值仍归
+     * [contentEditState]，本件只持样式侧一位，不复制编辑状态。
+     */
+    private val panelMutex = InkPanelMutexState()
 
     /** 进程重建后是否已带草稿恢复；带草稿则跳过二次磁盘加载，避免覆盖未保存改动。 */
     private var editRestoredWithDraft = false
@@ -367,6 +375,12 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
             // D20 阅读设置半屏显隐；底栏「菜单」通道先开汇总面板，正文编辑作为面板内次级入口保留。
             var optionsVisible by remember { mutableStateOf(false) }
 
+            // X4：「更多」轻菜单在场位在同包桥接件 [InkReaderMenuBridge]（壳长按手势写入，本层组合
+            // 读取）。菜单与 D20 汇总面板互不同屏：菜单抬起即收汇总面板，汇总面板通道再收菜单。
+            LaunchedEffect(InkReaderMenuBridge.moreMenuVisible) {
+                if (InkReaderMenuBridge.moreMenuVisible) optionsVisible = false
+            }
+
             // 书摘分享入参快照：由选中段装配既有 ShareCard 入参；无选中返回 null，面板走空态。
             val shareParams = controller.shareEntry.prepare(
                 bookName = ReadBook.book?.name.orEmpty(),
@@ -386,7 +400,11 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
                 onCatalog = { tocLauncher.launch(ReadBook.book?.bookUrl.orEmpty()) },
                 onTts = { runCatching { ReadAloud.play(this@InkReadActivity) } },
                 // 菜单通道：打开 D20 阅读设置汇总面板（模式 / 主题 / 目录 / 高亮 / 书摘 / 计时 + 三簇面板）。
-                onMenu = { optionsVisible = true },
+                // 开汇总面板前先收 X4 轻菜单，两类半屏不同屏叠加。
+                onMenu = {
+                    InkReaderMenuBridge.closeMoreMenu()
+                    optionsVisible = true
+                },
                 onSeek = { fraction -> controller.seekTo(fraction) },
                 controller = controller,
                 onFallback = fallbackHandler,
@@ -448,6 +466,32 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
                 onTogglePlainText = { togglePlainText(it) },
                 onReload = { reloadContentEdit() },
                 onDismiss = { handleContentEditDismiss() },
+            )
+
+            // X4「更多」轻菜单半屏：条目跳内容编辑 / 正文样式；菜单是唯一场外入口，打开任一面板
+            // 前先收菜单。菜单自身与 D20 汇总面板互斥（见上方 LaunchedEffect），不同屏叠加。
+            InkMoreMenuSheet(
+                visible = InkReaderMenuBridge.moreMenuVisible,
+                onDismiss = { InkReaderMenuBridge.closeMoreMenu() },
+                onOpenContentEdit = {
+                    InkReaderMenuBridge.closeMoreMenu()
+                    openContentEdit()
+                },
+                onOpenStyle = {
+                    InkReaderMenuBridge.closeMoreMenu()
+                    openStylePanel()
+                },
+            )
+
+            // X4 正文样式半屏：在场真值在 [panelMutex]，与内容编辑面板互斥；滑杆回写配置后经
+            // [applyStyleChange] 走壳内既有引擎重建 / 重排路径刷新正文，关闭收口落盘 [persistStyle]。
+            InkStylePanelSheet(
+                visible = panelMutex.styleVisible,
+                onDismiss = {
+                    panelMutex.closeStyle()
+                    persistStyle()
+                },
+                onStyleChanged = { applyStyleChange() },
             )
         }
     }
@@ -525,6 +569,8 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
 
     /** 菜单入口：从 [ReadBook] 取当前书 / 章 / 标题构造编辑目标，打开面板并回读磁盘正文。 */
     private fun openContentEdit() {
+        // 互斥收口：编辑面板在场前先收样式面板，两侧开合位不得同时为真。
+        panelMutex.closeStyle()
         val book = ReadBook.book ?: return
         val chapterIndex = ReadBook.durChapterIndex
         val title = ReadBook.curTextChapter
@@ -631,6 +677,31 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
     /** 遮罩 / 取消关闭请求：离场裁决在状态层，脏数据先弹放弃确认。 */
     private fun handleContentEditDismiss() {
         contentEditState.requestDismiss()
+    }
+
+    // ── 正文样式面板接线（X4 承接件） ──────────────────────────────────────────
+
+    /**
+     * 打开正文样式面板。互斥收口：内容编辑面板在场时不叠开样式面板（编辑离场闸由其自身
+     * 状态件裁决，本层不强行丢弃草稿）；编辑未在场才置样式侧开合位。
+     */
+    private fun openStylePanel() {
+        if (contentEditState.visible) return
+        panelMutex.openStyle()
+    }
+
+    /**
+     * 样式滑杆回写后的正文重组：交控制器既有 [InkReadController.layoutIfNeeded] 路径——
+     * 样式指纹（行距 / 标题行距 / 标题数字间距）变化即废弃旧引擎重建，按新度量重排当前页；
+     * 本层不复制排版 / 分页逻辑。页面尺寸未就绪时控制器内部安全空转。
+     */
+    private fun applyStyleChange() {
+        controller.layoutIfNeeded(controller.pageView.width, controller.pageView.height)
+    }
+
+    /** 样式面板关闭后落盘：[ReadBookConfig.save] 把排版配置与提示字号序列化回配置文件。 */
+    private fun persistStyle() {
+        ReadBookConfig.save()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
