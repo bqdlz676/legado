@@ -13,8 +13,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,6 +29,7 @@ import io.legado.app.ui.main.search.SearchTokens
 import io.legado.app.ui.main.search.SourceCompareEntry
 import io.legado.app.ui.main.search.SourceCompareFormat
 import io.legado.app.ui.main.search.SourceCompareSheetState
+import io.legado.app.ui.main.search.SourceFailureEntry
 import io.legado.app.ui.main.search.searchInkClickable
 
 /**
@@ -60,6 +63,7 @@ fun SourceCompareSheet(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .clip(RoundedCornerShape(topStart = SearchTokens.SHEET_TOP_RADIUS, topEnd = SearchTokens.SHEET_TOP_RADIUS))
                 .background(SearchTokens.BG_SURFACE)
                 .padding(bottom = SearchTokens.PAGE_PADDING),
@@ -114,16 +118,21 @@ fun SourceCompareSheet(
                         ),
                     )
                 }
-                return@Column
+            } else {
+                state.entries.forEach { entry ->
+                    SourceCompareRow(
+                        entry = entry,
+                        recommended = entry.sourceKey == state.recommendedKey,
+                        selected = entry.sourceKey == state.selectedKey,
+                        onClick = { onPick(entry) },
+                    )
+                }
             }
 
-            state.entries.forEach { entry ->
-                SourceCompareRow(
-                    entry = entry,
-                    recommended = entry.sourceKey == state.recommendedKey,
-                    selected = entry.sourceKey == state.selectedKey,
-                    onClick = { onPick(entry) },
-                )
+            // 逐源未响应清单：本轮启用但未回源的源单列一区，云灰置底；无源候选时也挂在空态之下，
+            // 让「哪些源没响应」在换源面板上可见，不留黑箱。
+            if (state.failedSources.isNotEmpty()) {
+                SourceFailureSection(state.failedSources)
             }
         }
     }
@@ -161,6 +170,17 @@ private fun SourceCompareRow(
                         text = SearchTokens.SOURCE_SHEET_RECOMMENDED,
                         style = TextStyle(
                             color = SearchTokens.BRAND_GOLD,
+                            fontFamily = FontFamily.Serif,
+                            fontSize = 11.sp,
+                        ),
+                    )
+                }
+                if (entry.current) {
+                    Spacer(Modifier.width(8.dp))
+                    BasicText(
+                        text = SearchTokens.SOURCE_SHEET_CURRENT,
+                        style = TextStyle(
+                            color = SearchTokens.TEXT_SECONDARY,
                             fontFamily = FontFamily.Serif,
                             fontSize = 11.sp,
                         ),
@@ -229,6 +249,58 @@ private fun CompletenessDots(score: Int) {
                         if (lit) SearchTokens.BRAND_GOLD else SearchTokens.COLOR_DIVIDER,
                         RoundedCornerShape(3.dp),
                     ),
+            )
+        }
+    }
+}
+
+/**
+ * 逐源未响应分区：启用但本轮未回源的书源单列。
+ *
+ * 行内不可点（无副本可回）；源名云灰，右侧原因文案置底。清单条数已在结果层按
+ * [SourceFailureList.MAX_SHOWN] 截断，标题如实显示本屏列出的条数。
+ */
+@Composable
+private fun SourceFailureSection(failures: List<SourceFailureEntry>) {
+    Spacer(Modifier.height(12.dp))
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = SearchTokens.PAGE_PADDING),
+    ) {
+        BasicText(
+            text = "${SearchTokens.SOURCE_SHEET_FAILED_TITLE}（${failures.size}）",
+            style = TextStyle(
+                color = SearchTokens.TEXT_TERTIARY,
+                fontFamily = FontFamily.Serif,
+                fontSize = 12.sp,
+            ),
+        )
+    }
+    failures.forEach { failure ->
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = SearchTokens.PAGE_PADDING, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            BasicText(
+                text = failure.sourceName,
+                style = TextStyle(
+                    color = SearchTokens.TEXT_TERTIARY,
+                    fontFamily = FontFamily.Serif,
+                    fontSize = 13.sp,
+                ),
+                maxLines = 1,
+            )
+            Spacer(Modifier.weight(1f))
+            BasicText(
+                text = failure.reason,
+                style = TextStyle(
+                    color = SearchTokens.TEXT_TERTIARY,
+                    fontFamily = FontFamily.Serif,
+                    fontSize = 11.sp,
+                ),
             )
         }
     }

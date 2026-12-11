@@ -196,6 +196,15 @@ object SearchTokens {
     /** 换源半屏推荐源标记。 */
     const val SOURCE_SHEET_RECOMMENDED: String = "推荐"
 
+    /** 换源半屏当前源标记（书架已藏书卷正在使用的源）。 */
+    const val SOURCE_SHEET_CURRENT: String = "当前"
+
+    /** 换源半屏未响应来源分区标题。 */
+    const val SOURCE_SHEET_FAILED_TITLE: String = "未响应来源"
+
+    /** 未响应来源超出展示上限时的剩余计数兜底文案（占位 N 由展示层填入）。 */
+    const val SOURCE_SHEET_FAILED_MORE: String = "另有 %d 个源未响应"
+
     // ─────────────────────────── 性能预算（切片-08 红线，bench 写死断言） ───────────────────────────
 
     /** 模型层单帧预算（ms，60fps 一帧 16.6ms）；匹配 / 高亮 / 归约必须落在其内。 */

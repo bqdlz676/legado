@@ -1,5 +1,6 @@
 package io.legado.app.ui.main.search
 
+import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.SearchBook
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -25,6 +26,8 @@ import java.util.Locale
  * @param completeness 结果完整度分值（0..3）
  * @param matchedCount 该源在本书组内命中的副本数（同源多副本兜底）
  * @param arrived 本轮是否已回源（耗时非空）
+ * @param bookUrl 该副本的详情 / 目录页 URL；点选后按此进入既有读书链路，空串 = 无副本可回
+ * @param current 是否为书架已藏书卷当前所在源；半屏据此打「当前」标记
  */
 data class SourceCompareEntry(
     val sourceKey: String,
@@ -36,10 +39,25 @@ data class SourceCompareEntry(
     val completeness: Int,
     val matchedCount: Int,
     val arrived: Boolean,
+    val bookUrl: String = "",
+    val current: Boolean = false,
 )
 
 /**
- * 换源半屏状态：一本书的全部候选源 + 系统推荐源 + 当前选中源。
+ * 逐源失败 / 未响应条目：本轮检索启用了但始终未回源的书源。
+ *
+ * @param sourceKey 书源键；空键不进清单（防御脏数据）
+ * @param sourceName 书源显示名
+ * @param reason 未响应原因文案（超时 / 无结果 / 源不可用的统一兜底口径）
+ */
+data class SourceFailureEntry(
+    val sourceKey: String,
+    val sourceName: String,
+    val reason: String,
+)
+
+/**
+ * 换源半屏状态：一本书的全部候选源 + 系统推荐源 + 当前选中源 + 未响应来源清单。
  *
  * @param bookKey 组键（书名::作者，归一化小写）
  * @param title 书名（组内正本标题）
@@ -47,6 +65,7 @@ data class SourceCompareEntry(
  * @param entries 候选源条目，已按优选口径排好序
  * @param recommendedKey 推荐源键（最快且章节最全）；无源时 null
  * @param selectedKey 当前选中源键；默认落推荐源，用户点选后随动
+ * @param failedSources 本轮启用但未回源的书源清单；已被截断时末尾计数由展示层兜底
  */
 data class SourceCompareSheetState(
     val bookKey: String,
@@ -55,6 +74,7 @@ data class SourceCompareSheetState(
     val entries: List<SourceCompareEntry>,
     val recommendedKey: String?,
     val selectedKey: String?,
+    val failedSources: List<SourceFailureEntry> = emptyList(),
 )
 
 /** 书目-多源对比归集器：实体列表 → 半屏状态。纯函数，不持有外部状态。 */
@@ -78,20 +98,22 @@ object SourceCompareBuilder {
     }
 
     /**
-     * 按组键构造半屏状态；组内无副本返回 null（调用方按无源兜底，不造空壳半屏）。
+     * 按组键构造半屏状态；组内无副本且无已藏基线书卷时返回 null（调用方按无源兜底，不造空壳半屏）。
      *
      * 同源多副本归并口径：章节数取最大值、最新章节取首个非空、更新时间取最大值、
      * 完整度取最大值、命中副本数累加；测速耗时取测速榜该源本轮实测值。
+     *
+     * @param baseline 书架已藏的当前书卷；远程组未覆盖其当前源时，作为「当前源」基线条目兜底进半屏，
+     * 保证半屏打开时至少能看到书卷现在挂在哪个源上，不留空挂。
      */
     fun build(
         books: List<SearchBook>,
         board: SourceSpeedboard,
         targetKey: String,
+        baseline: Book? = null,
     ): SourceCompareSheetState? {
         val group = books.filter { bookKey(it.name, it.author) == targetKey }
-        if (group.isEmpty()) return null
-
-        val entries = group
+        val remoteEntries = group
             .groupBy { it.origin.ifBlank { it.originName.ifBlank { it.bookUrl } } }
             .map { (origin, copies) ->
                 val first = copies.first()
@@ -106,21 +128,92 @@ object SourceCompareBuilder {
                     completeness = copies.maxOfOrNull { completenessOf(it) } ?: 0,
                     matchedCount = copies.size,
                     arrived = board.elapsedOf(origin) != null,
+                    bookUrl = first.bookUrl,
+                    current = baseline?.origin == origin,
                 )
             }
-            .let { SourcePicker.pickOrdered(it) }
 
-        val recommended = entries.firstOrNull()?.sourceKey
-        val title = group.first().name
-        val author = group.first().author
+        val entries = if (baseline != null && remoteEntries.none { it.sourceKey == baseline.origin }) {
+            remoteEntries + baselineEntry(baseline, board.elapsedOf(baseline.origin))
+        } else {
+            remoteEntries
+        }
+
+        if (entries.isEmpty()) return null
+
+        val ordered = SourcePicker.pickOrdered(entries)
+        val recommended = ordered.firstOrNull()?.sourceKey
+        val title = (group.firstOrNull()?.name ?: baseline?.name).orEmpty()
+        val author = (group.firstOrNull()?.author ?: baseline?.author).orEmpty()
         return SourceCompareSheetState(
             bookKey = targetKey,
             title = title,
             author = author,
-            entries = entries,
+            entries = ordered,
             recommendedKey = recommended,
             selectedKey = recommended,
         )
+    }
+
+    /**
+     * 已藏书卷 → 基线对比条目。书架条目不经过远程检索累积，其字段直接取本地 Book；
+     * 耗时按测速榜回填（本轮恰好回源同源时），否则记未回源，不臆造耗时。
+     */
+    fun baselineEntry(book: Book, elapsedMs: Long?): SourceCompareEntry {
+        val completeness = listOf(
+            !book.latestChapterTitle.isNullOrBlank(),
+            book.totalChapterNum > 0,
+            !book.intro.isNullOrBlank(),
+        ).count { it }
+        return SourceCompareEntry(
+            sourceKey = book.origin,
+            sourceName = book.originName.ifBlank { book.origin },
+            elapsedMs = elapsedMs,
+            chapterCount = book.totalChapterNum,
+            latestChapter = book.latestChapterTitle,
+            updateTime = book.latestChapterTime,
+            completeness = completeness,
+            matchedCount = 1,
+            arrived = elapsedMs != null,
+            bookUrl = book.bookUrl,
+            current = true,
+        )
+    }
+}
+
+/**
+ * 逐源失败清单归集：本轮启用书源中「始终未回源」的源列为未响应。
+ *
+ * 边界口径（不碰 core 回调）：core 单源 30s 超时 / 源不可用的逐源异常文本不上抛到结果层；
+ * 这里以「测速榜无该源首结果记录」作为未响应代理信号——回源过的源必有到达记录，
+ * 未记录即本轮未给出任何书目。原因文案统一兜底，不编造具体超时秒数。
+ */
+object SourceFailureList {
+
+    /** 未响应统一兜底文案。 */
+    const val REASON_NO_RESPONSE: String = "未响应 / 超时"
+
+    /** 清单最多展示条数；超出由展示层按剩余计数兜底，不把整页启用源全铺进半屏。 */
+    const val MAX_SHOWN: Int = 12
+
+    /**
+     * 差集：启用源候选 − 已回源键 = 未响应清单。
+     *
+     * @param arrivedKeys 本轮测速榜已回源的源键集合
+     * @param candidates 启用源候选（源键 → 显示名）；键空白的脏条目直接剔除
+     */
+    fun diff(
+        arrivedKeys: Set<String>,
+        candidates: List<Pair<String, String>>,
+    ): List<SourceFailureEntry> {
+        val missing = candidates.filter { it.first.isNotBlank() && it.first !in arrivedKeys }
+        return missing.take(MAX_SHOWN).map { (key, name) ->
+            SourceFailureEntry(
+                sourceKey = key,
+                sourceName = name.ifBlank { key },
+                reason = REASON_NO_RESPONSE,
+            )
+        }
     }
 }
 

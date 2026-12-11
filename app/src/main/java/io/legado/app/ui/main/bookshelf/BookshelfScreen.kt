@@ -1,5 +1,6 @@
 package io.legado.app.ui.main.bookshelf
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -35,11 +36,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -50,35 +54,54 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.audio.InkSoundPool
+import io.legado.app.audio.SfxAssetKeys
+import io.legado.app.ui.card.EmptyKind
+import io.legado.app.ui.card.EmptyStateCard
 import io.legado.app.ui.components.rememberInkGesture
 import io.legado.app.ui.components.resolveEventsAllowed
 import io.legado.app.ui.components.compat.toVisualState
+import io.legado.app.ui.book.search.SourceCompareSheet
 import io.legado.app.ui.main.bookshelf.search.SearchOverlayParams
+import io.legado.app.ui.main.search.SearchDebounce
 import io.legado.app.ui.main.search.SearchComposition
 import io.legado.app.ui.main.search.SearchFallbackBody
 import io.legado.app.ui.main.search.SearchHistoryPanel
+import io.legado.app.ui.main.search.SearchLoadState
 import io.legado.app.ui.main.search.SearchMatcher
 import io.legado.app.ui.main.search.SearchQueryCap
-import io.legado.app.ui.main.search.SearchLoadState
 import io.legado.app.ui.main.search.SearchLoadingDots
 import io.legado.app.ui.main.search.SearchPagingState
 import io.legado.app.ui.main.search.SearchResultItem
 import io.legado.app.ui.main.search.SearchResultList
+import io.legado.app.ui.main.search.SourceCompareEntry
 import io.legado.app.ui.main.search.SearchTokens
 import io.legado.app.ui.main.search.SearchUiState
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
-import io.legado.app.ui.components.ComponentTokens
 
 /**
  * B18：书架业务态 [ShelfState] → 墨触闸快照（纯函数，无副作用，普通 JVM 单测可断言）。
@@ -187,7 +210,6 @@ internal fun shelfGateOf(state: ShelfState, recoveryEntry: Boolean): ShelfGate =
 fun BookshelfScreen(
     state: ShelfState,
     books: List<ShelfBookUi>,
-    gridSpanCount: Int,
     newBookCount: Int,
     onOpenBook: (ShelfBookUi) -> Unit,
     onImport: () -> Unit,
@@ -198,8 +220,6 @@ fun BookshelfScreen(
     onAttachSearch: (String?, String?) -> Unit,
     onDetachSearch: () -> Unit,
     onQueryChange: (String) -> Unit,
-    // 输入停顿后经组词态 + 去抖闸门放行的自动检索（不落历史）；显式回车仍走 [onSubmitSearch]。
-    onAutoSearch: () -> Unit = {},
     onSubmitSearch: () -> Unit,
     onPickHistory: (String) -> Unit,
     onRemoveHistory: (String) -> Unit,
@@ -209,16 +229,30 @@ fun BookshelfScreen(
     onRetrySearch: () -> Unit,
     onLoadMore: () -> Unit,
     onRetryLoadMore: () -> Unit,
+    // 长按卡片打开换源半屏（X22）：回调把书卷交给宿主，宿主向搜索栈索取同书多源对比状态。
+    onOpenCompare: (ShelfBookUi) -> Unit = {},
+    // 半屏点选某源：宿主按选中条目接既有读书 / 书详情链路。
+    onPickCompare: (SourceCompareEntry) -> Unit = {},
+    // 半屏遮罩 / 返回键关闭。
+    onDismissCompare: () -> Unit = {},
+    // 输入停顿后的自动检索（切片-13「输入时下方渐显结果列表」）：与回车提交分开，
+    // 自动检索不写搜索历史，避免打字中间态把历史冲掉。
+    onAutoSearch: () -> Unit = {},
     scrollTopSignal: Int = 0,
     // Q441 陀螺仪视差开关由宿主供给（偏好读写在 InkShelfFragment，本屏零 AppConfig 依赖：
     // 快照测试无 Application 初始化，本屏直接读偏好会连带整类静态初始化失败）。
     parallaxEnabled: Boolean = true,
     onPersistParallax: (Boolean) -> Unit = {},
-    // 系统 reduce-motion 档：true 时卡片前倾 / 散字 / 墨滴三块内核全部恒等，只留淡入淡出。
-    reduceMotion: Boolean = false,
+    // U4 网络真源：由宿主观察者下发（断 / 恢复即时生效）。空架在断网时走 Offline 变体文案，
+    // 但状态仍报 EMPTY（见 ShelfStateDeriver 优先级），本参数只影响空态卡用哪个变体与文案。
+    networkAvailable: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyGridState()
+    // 装配层信号：书目集合每变一次，用真实书目与数量触发一次 shelf 域状态机；只打点不改序。
+    LaunchedEffect(books.size, books.firstOrNull()?.id) {
+        io.legado.app.assembly.HostSignals.shelfBooks(books.map { it.title })
+    }
     // 外部回顶指令（双击底部书柜 tab）：信号自增后滚回首项；首帧 0 不触发。
     LaunchedEffect(scrollTopSignal) {
         if (scrollTopSignal > 0) listState.animateScrollToItem(0)
@@ -264,8 +298,16 @@ fun BookshelfScreen(
     var bannerDismissed by remember { mutableStateOf(false) }
     // D25：书架页下拉搜索浮层开合状态（F-13，纯 JVM 状态机）；检索整页态（历史 / 热门 /
     // 联网结果 / 分页）由既有搜索栈 [SearchUiState] 单源供给，浮层不另立第二套检索状态。
-    var searchState by remember { mutableStateOf(ShelfSearch.closed) }
-    val overlayBody = ShelfSearch.bodyOf(searchState, searchUiState)
+    // 浮层状态走 rememberSaveable：旋转 / 深色切换 / 分屏重排是配置变更，remember 会把它清回关闭态，
+    // 用户刚输入的检索词连同结果一起消失。保存 stage + query 两项即可，其余派生值随重组重算。
+    var searchState by rememberSaveable(stateSaver = ShelfSearchStateSaver) {
+        mutableStateOf(ShelfSearch.closed)
+    }
+    // 分区推导按状态记忆：每敲一字整屏重组一次，不记忆就让 bodyOf 在每次重组重跑一遍，
+    // 面板里几十个派生分支也跟着重算（纯函数但非零成本）；key 用两个真源，语义不变。
+    val overlayBody = remember(searchState, searchUiState) {
+        ShelfSearch.bodyOf(searchState, searchUiState)
+    }
     // 浮层首次打开时挂接既有搜索 ViewModel（首建检索模型 + 历史 / 热门双路流订阅）；
     // 重复打开走 VM 的 attach 幂等分支，不重建模型、不重复订阅。关闭分支在「曾打开过」
     // 之后才释放收集：首帧关闭态不触发 detach，避免冷启空挂接后立刻被取消。
@@ -284,6 +326,11 @@ fun BookshelfScreen(
     // 初始词非空由 VM.attach 内部自动提交检索，这里不重复 submit。
     LaunchedEffect(searchRequest?.seq) {
         val request = searchRequest ?: return@LaunchedEffect
+        // 装配层信号：跨页带词进来也算一次真实搜索事件，用真实词与当前命中数触发搜索域 host。
+        io.legado.app.assembly.HostSignals.searchQuery(
+            request.key.orEmpty(),
+            searchUiState.visibleResults.size,
+        )
         searchState = ShelfSearch.updateQuery(
             ShelfSearch.open(searchState),
             request.key.orEmpty(),
@@ -291,9 +338,8 @@ fun BookshelfScreen(
         onAttachSearch(request.key, request.scope)
     }
 
-    // 输入即查：每次输入都重启计时器（LaunchedEffect key = 查询词 + 组词态），停手 [SearchTokens.QUERY_DEBOUNCE_MS]
-    // 后发一次检索；与上次自动检索同词不重发（删字再打回同一词不白跑）。组词态闸门见 [SearchComposition]，
-    // 去抖窗口判定见 SearchDebounce（经 SearchComposition 委托），本 effect 只负责计时与派发，不复制空词 / 同词口径。
+    // 输入即查：每次输入都重启计时器（LaunchedEffect key = 查询词），停手 [SearchTokens.QUERY_DEBOUNCE_MS]
+    // 后发一次检索；与上次自动检索同词不重发（删字再打回同一词不白跑）。
     var lastAutoQuery by remember { mutableStateOf("") }
     var lastAutoAt by remember { mutableStateOf(0L) }
     // 组词态（拼音 / 手写候选未上屏）：组词中不发自动检索，否则「sh」「shi」会被当成真词打满全源。
@@ -323,18 +369,34 @@ fun BookshelfScreen(
         }
     }
 
+    // 系统返回键：换源半屏优先收口；半屏关闭后再交搜索浮层与主壳槽位返回决策。
+    // 后注册者先消费，因此半屏分支单独注册在浮层分支之前。
+    val compareOpen = searchUiState.compareSheet != null
+    BackHandler(enabled = compareOpen) {
+        onDismissCompare()
+    }
+    BackHandler(enabled = searchState.isOpen && !compareOpen) {
+        searchState = ShelfSearch.close(searchState)
+        onClearQuery()
+    }
+
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(ShelfTokens.bgPage),
     ) {
         // 底部金色微粒场（衬在卡片下层，不遮挡文字）；reduce-motion 下随动效闸整层关闭。
-        GoldParticleField(modifier = Modifier.fillMaxSize(), enabled = !reduceMotion)
+        // 浮层打开时停粒子：视觉焦点在面板上，底层金粒继续跑既抢注意力又白烧帧；
+        // 关闭浮层自动恢复，不改观感设计（粒数 / 亮度 / 轨迹一律不变，只是暂停）。
+        GoldParticleField(
+            modifier = Modifier.fillMaxSize(),
+            enabled = !reduceMotion && !searchState.isOpen,
+        )
 
         // S-10 墨粉底尘层：池化墨色微粒，档位分数量；reduce-motion 下整层不组合（见 ShelfDustField）。
         ShelfDustField(
             modifier = Modifier.fillMaxSize(),
-            enabled = !reduceMotion,
+            enabled = !reduceMotion && !searchState.isOpen,
             tier = dustTier,
         )
 
@@ -360,7 +422,6 @@ fun BookshelfScreen(
             ShelfState.OFFLINE -> OfflineShelf(
                 listState = listState,
                 books = books,
-                gridSpanCount = gridSpanCount,
                 parallax = parallax,
                 parallaxState = parallaxState,
                 parallaxOn = parallaxOn,
@@ -370,14 +431,17 @@ fun BookshelfScreen(
                 onOpenBook = onOpenBook,
                 onDeleteBook = onDeleteBook,
                 onImport = onImport,
-                onSearch = { searchState = ShelfSearch.open(searchState) },
-                reduceMotion = reduceMotion,
+                onCompare = onOpenCompare,
+                onSearch = {
+                    // D27 长按放大镜出现：极轻玻璃嗡鸣；浮层收起为无声项，不挂关闭音。
+                    InkSoundPool.play(SfxAssetKeys.SFX_MAGNIFIER)
+                    searchState = ShelfSearch.open(searchState)
+                },
             )
 
             else -> ShelfGrid(
                 listState = listState,
                 books = books,
-                gridSpanCount = gridSpanCount,
                 parallax = parallax,
                 parallaxState = parallaxState,
                 parallaxOn = parallaxOn,
@@ -391,8 +455,13 @@ fun BookshelfScreen(
                 onImport = onImport,
                 onOpenBook = onOpenBook,
                 onDeleteBook = onDeleteBook,
-                onSearch = { searchState = ShelfSearch.open(searchState) },
-                reduceMotion = reduceMotion,
+                onCompare = onOpenCompare,
+                onSearch = {
+                    // D27 长按放大镜出现：极轻玻璃嗡鸣；浮层收起为无声项，不挂关闭音。
+                    InkSoundPool.play(SfxAssetKeys.SFX_MAGNIFIER)
+                    searchState = ShelfSearch.open(searchState)
+                },
+                networkAvailable = networkAvailable,
             )
         }
 
@@ -404,7 +473,7 @@ fun BookshelfScreen(
                 search = searchUiState,
                 onQueryChange = { raw ->
                     // 输入层同口径截断：框里显示的词 = 真正被检索的词，不让「打了 200 字只搜前 50 字」
-                    // 这种画面与行为错位出现（截断口径单源 [SearchQueryCap]）。
+                    // 这种画面与行为错位出现（截断口径单源 SearchQueryCap）。
                     val typed = if (SearchQueryCap.accepts(raw)) raw else raw.take(SearchTokens.QUERY_MAX_LEN)
                     searchState = ShelfSearch.updateQuery(searchState, typed)
                     onQueryChange(typed)
@@ -437,6 +506,16 @@ fun BookshelfScreen(
                 onRetryLoadMore = onRetryLoadMore,
             )
         }
+
+        // 换源半屏：挂在搜索浮层之上；遮罩点击 / 返回键关闭，点行回传选中条目接读书链路。
+        // 半屏状态由搜索栈单源供给（compareSheet），书架屏不另立候选源状态。
+        searchUiState.compareSheet?.let { sheet ->
+            SourceCompareSheet(
+                state = sheet,
+                onPick = onPickCompare,
+                onDismiss = onDismissCompare,
+            )
+        }
     }
 }
 
@@ -444,7 +523,6 @@ fun BookshelfScreen(
 private fun ShelfGrid(
     listState: LazyGridState,
     books: List<ShelfBookUi>,
-    gridSpanCount: Int,
     parallax: Float,
     parallaxState: ShelfParallaxState,
     parallaxOn: Boolean,
@@ -458,12 +536,13 @@ private fun ShelfGrid(
     onImport: () -> Unit,
     onOpenBook: (ShelfBookUi) -> Unit,
     onDeleteBook: (ShelfBookUi) -> Unit,
+    onCompare: (ShelfBookUi) -> Unit,
     onSearch: () -> Unit,
-    reduceMotion: Boolean = false,
     modifier: Modifier = Modifier,
+    networkAvailable: Boolean = true,
 ) {
     LazyVerticalGrid(
-        columns = GridCells.Fixed(ShelfUnionPolicy.effectiveGridColumns(gridSpanCount)),
+        columns = GridCells.Fixed(2),
         state = listState,
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(
@@ -483,7 +562,7 @@ private fun ShelfGrid(
                 parallaxOn = parallaxOn,
                 parallaxAvailable = parallaxState.available,
                 onToggleParallax = onToggleParallax,
-                modifier = Modifier.padding(bottom = ComponentTokens.spaceSm),
+                modifier = Modifier.padding(bottom = 4.dp),
             )
         }
 
@@ -512,7 +591,13 @@ private fun ShelfGrid(
         if (books.isEmpty()) {
             if (!refreshing) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    EmptyShelf(onImport = onImport)
+                    // 空架变体跟网络态走：断网时给 Offline 断环 + 本地册数（0 本也如实说），
+                    // 但状态机仍为 EMPTY，导入出口可用。
+                    EmptyShelf(
+                        onImport = onImport,
+                        offline = !networkAvailable,
+                        bookCount = books.size,
+                    )
                 }
             } else {
                 // 刷新中且暂无缓存：先铺骨架，不留白
@@ -534,7 +619,7 @@ private fun ShelfGrid(
                 reduceMotion = reduceMotion,
                 onOpen = onOpenBook,
                 onDelete = onDeleteBook,
-                reduceMotion = reduceMotion,
+                onCompare = onCompare,
             )
         }
     }
@@ -550,7 +635,7 @@ private fun ShelfHeader(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier.fillMaxWidth().padding(vertical = ComponentTokens.spaceMd),
+        modifier = modifier.fillMaxWidth().padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -559,7 +644,7 @@ private fun ShelfHeader(
             Box(
                 modifier = Modifier
                     .size(26.dp)
-                    .clip(RoundedCornerShape(ComponentTokens.thumbRadius))
+                    .clip(RoundedCornerShape(6.dp))
                     .background(ShelfTokens.textAccent),
                 contentAlignment = Alignment.Center,
             ) {
@@ -585,7 +670,7 @@ private fun ShelfHeader(
         }
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceLg),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             // Q441：陀螺仪视差两态开关——暖金=开启随倾斜浮动，灰=关闭卡片静止；
             // 无传感器设备时置灰不可点（parallaxAvailable=false）。
@@ -601,7 +686,7 @@ private fun ShelfHeader(
             BasicText(
                 text = "共 ${bookCount} 卷",
                 style = TextStyle(
-                    color = ShelfTokens.textTertiary,
+                    color = ShelfTokens.textTertiaryReadable,
                     fontSize = 12.sp,
                     fontFamily = ShelfTokens.serifBody,
                 ),
@@ -615,9 +700,20 @@ private fun ShelfHeader(
 private fun SearchGlyphButton(onSearch: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
-            .size(30.dp)
+            // 48dp 触控目标：可视字形 20dp 不变，热区按无障碍下限放大，指腹与读屏都能点中。
+            .size(48.dp)
             .pointerInput(Unit) {
                 detectTapGestures(onTap = { onSearch() })
+            }
+            // 读屏语义：纯 Canvas 字形没有文本可读，必须显式给名称、角色与点击动作，
+            // 否则 TalkBack 只会念「按钮」或干脆跳过，搜索入口对看不见的人等于不存在。
+            .semantics {
+                contentDescription = "搜索书架与书源"
+                role = Role.Button
+                onClick(label = "打开搜索") {
+                    onSearch()
+                    true
+                }
             },
         contentAlignment = Alignment.Center,
     ) {
@@ -667,18 +763,50 @@ private fun ParallaxToggleButton(
     }
     Box(
         modifier = modifier
-            .size(30.dp)
+            .size(48.dp)
             .pointerInput(enabled) {
                 if (enabled) {
                     detectTapGestures(onTap = { onToggle() })
                 }
+            }
+            .semantics {
+                // 开关类控件的读屏口径：名称 + 角色 + 当前态 + 可点；状态用 stateDescription 表达，
+                // 不用「📱」这类 emoji 代替语义（emoji 在不同 OEM 字形不一，且读屏会念成名不符实的物体）。
+                contentDescription = "书架视差"
+                role = Role.Switch
+                stateDescription = if (active) "已开启" else "已关闭"
+                if (enabled) {
+                    onClick(label = if (active) "关闭" else "开启") {
+                        onToggle()
+                        true
+                    }
+                }
             },
         contentAlignment = Alignment.Center,
     ) {
-        BasicText(
-            text = "📱",
-            style = TextStyle(color = tint, fontSize = 15.sp),
-        )
+        // 自绘倾角字形：一根竖轴 + 左右两条斜线（倾斜的卡片），与全站细线描边语言一致，不引位图与 emoji。
+        androidx.compose.foundation.Canvas(Modifier.size(20.dp)) {
+            val stroke = 1.4.dp.toPx()
+            val cx = size.width / 2f
+            val top = size.height * 0.22f
+            val bottom = size.height * 0.78f
+            val halfW = size.width * 0.26f
+            val lean = size.width * 0.10f
+            // 左右两条斜线（未倾斜 / 倾斜两态用倾角差表达，开启时更斜）
+            val dx = if (active) lean else lean * 0.35f
+            drawLine(
+                color = tint,
+                start = androidx.compose.ui.geometry.Offset(cx - halfW, top + dx),
+                end = androidx.compose.ui.geometry.Offset(cx - halfW, bottom - dx),
+                strokeWidth = stroke,
+            )
+            drawLine(
+                color = tint,
+                start = androidx.compose.ui.geometry.Offset(cx + halfW, top - dx),
+                end = androidx.compose.ui.geometry.Offset(cx + halfW, bottom + dx),
+                strokeWidth = stroke,
+            )
+        }
     }
 }
 
@@ -694,9 +822,9 @@ private fun NewBookBanner(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = ComponentTokens.spaceSm)
+            .padding(vertical = 4.dp)
             .offset { IntOffset(offsetX.roundToInt(), 0) }
-            .clip(RoundedCornerShape(ComponentTokens.bubbleRadius))
+            .clip(RoundedCornerShape(12.dp))
             .background(ShelfTokens.bgSurface)
             .pointerInput(Unit) {
                 detectHorizontalDragGestures(
@@ -709,18 +837,18 @@ private fun NewBookBanner(
                     },
                 )
             }
-            .padding(horizontal = ComponentTokens.spaceXl, vertical = ComponentTokens.spaceLg),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(
                     modifier = Modifier
                         .size(8.dp)
-                        .background(ShelfTokens.brandGold, RoundedCornerShape(ComponentTokens.pillRadius)),
+                        .background(ShelfTokens.brandGold, RoundedCornerShape(50)),
                 )
                 BasicText(
                     text = "发现 ${newBookCount} 本新书",
@@ -764,59 +892,41 @@ private fun RefreshingIndicator(modifier: Modifier = Modifier) {
                     .padding(vertical = 3.dp)
                     .background(
                         ShelfTokens.brandGold.copy(alpha = alpha),
-                        RoundedCornerShape(ComponentTokens.pillRadius),
+                        RoundedCornerShape(50),
                     ),
             )
         }
     }
 }
 
-/** 空书架：墨滴 + 案上无书 + 导入入口，不允许空白态。 */
+/**
+ * 空书架：D29 空态三变体卡（`ui/card/EmptyStateCard`）在本宿主的第一处真实接线。
+ *
+ * 为什么从自绘墨滴改成卡片：B28 判定给 `EmptyStateCard` 的退出信号就是「S-10 书架空 / 离线空架
+ * 在 main 侧真实接线 → 转现役撤预留」；书架自己再画一套，等于把空态视觉留成第二源。
+ * 册数 / 文案由宿主注入，卡里不写死。
+ *
+ * @param offline 断网下的空架：走 Offline 变体（朱砂断环 + 本地册数），仍有导入出口
+ */
 @Composable
 private fun EmptyShelf(
     onImport: () -> Unit,
     offline: Boolean = false,
+    bookCount: Int = 0,
     modifier: Modifier = Modifier,
 ) {
-    Column(
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 56.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+            .padding(vertical = 24.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        // 一滴落墨
-        Box(
-            modifier = Modifier
-                .size(56.dp)
-                .clip(RoundedCornerShape(ComponentTokens.pillRadius))
-                .background(ShelfTokens.textPrimary.copy(alpha = 0.85f)),
-        )
-        BasicText(
-            text = "案上无书",
-            style = TextStyle(
-                color = ShelfTokens.textPrimary,
-                fontSize = 22.sp,
-                fontWeight = ShelfTokens.titleWeight,
-                fontFamily = ShelfTokens.serifTitle,
-                textAlign = TextAlign.Center,
-            ),
-        )
-        BasicText(
-            text = "导入 txt / epub，或从书源发现新书",
-            style = TextStyle(
-                color = ShelfTokens.textSecondary,
-                fontSize = 13.sp,
-                fontFamily = ShelfTokens.serifBody,
-                textAlign = TextAlign.Center,
-            ),
-        )
-        ShelfInkButton(
-            text = "导入书卷",
-            accent = true,
-            onClick = onImport,
-            empty = true,
-            offline = offline,
+        EmptyStateCard(
+            kind = if (offline) EmptyKind.Offline else EmptyKind.EmptyShelf,
+            onAction = onImport,
+            actionLabel = "导入书卷",
+            detailText = if (offline) "本地已有 $bookCount 本书可离线阅读" else null,
+            modifier = Modifier.padding(horizontal = 4.dp),
         )
     }
 }
@@ -825,7 +935,6 @@ private fun EmptyShelf(
 private fun OfflineShelf(
     listState: LazyGridState,
     books: List<ShelfBookUi>,
-    gridSpanCount: Int,
     parallax: Float,
     parallaxState: ShelfParallaxState,
     parallaxOn: Boolean,
@@ -835,8 +944,8 @@ private fun OfflineShelf(
     onOpenBook: (ShelfBookUi) -> Unit,
     onDeleteBook: (ShelfBookUi) -> Unit,
     onImport: () -> Unit,
+    onCompare: (ShelfBookUi) -> Unit,
     onSearch: () -> Unit,
-    reduceMotion: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
@@ -844,17 +953,17 @@ private fun OfflineShelf(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(ComponentTokens.spaceXl, ComponentTokens.spaceXl, ComponentTokens.spaceXl, 0.dp)
-                .clip(RoundedCornerShape(ComponentTokens.tagRadius))
+                .padding(16.dp, 16.dp, 16.dp, 0.dp)
+                .clip(RoundedCornerShape(10.dp))
                 .background(ShelfTokens.bgOverlay)
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Box(
                 modifier = Modifier
                     .size(7.dp)
-                    .background(ShelfTokens.brandGold, RoundedCornerShape(ComponentTokens.pillRadius)),
+                    .background(ShelfTokens.brandGold, RoundedCornerShape(50)),
             )
             BasicText(
                 text = "离线中 · 仅显示本地缓存，暂不可联网更新",
@@ -866,12 +975,17 @@ private fun OfflineShelf(
             )
         }
         if (books.isEmpty()) {
-            EmptyShelf(onImport = onImport, offline = true, modifier = Modifier.padding(top = ComponentTokens.space2Xl))
+            // 离线且本地零缓存：Offline 变体如实报册数，同时保留导入出口（不允许空白态）。
+            EmptyShelf(
+                onImport = onImport,
+                offline = true,
+                bookCount = books.size,
+                modifier = Modifier.padding(top = 24.dp),
+            )
         } else {
             ShelfGrid(
                 listState = listState,
                 books = books,
-                gridSpanCount = gridSpanCount,
                 parallax = parallax,
                 parallaxState = parallaxState,
                 parallaxOn = parallaxOn,
@@ -885,8 +999,8 @@ private fun OfflineShelf(
                 onImport = onImport,
                 onOpenBook = onOpenBook,
                 onDeleteBook = onDeleteBook,
+                onCompare = onCompare,
                 onSearch = onSearch,
-                reduceMotion = reduceMotion,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -918,7 +1032,7 @@ private fun StateFallback(
                 fontFamily = ShelfTokens.serifTitle,
             ),
         )
-        Spacer(Modifier.height(ComponentTokens.spaceMd))
+        Spacer(Modifier.height(8.dp))
         BasicText(
             text = sub,
             style = TextStyle(
@@ -1025,10 +1139,10 @@ private fun ShelfInkButton(
     Box(
         modifier = modifier
             .then(gesture.gestureModifier)
-            .clip(RoundedCornerShape(ComponentTokens.tagRadius))
+            .clip(RoundedCornerShape(10.dp))
             .background(bg)
             .alpha(visual.contentAlpha)
-            .padding(horizontal = ComponentTokens.spaceXl, vertical = ComponentTokens.spaceMd),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
         BasicText(
@@ -1043,7 +1157,7 @@ private fun ShelfInkButton(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape(ComponentTokens.tagRadius))
+                    .clip(RoundedCornerShape(10.dp))
                     .background(ShelfTokens.textPrimary.copy(alpha = ShelfTokens.PRESS_ALPHA)),
             )
         }
@@ -1081,8 +1195,29 @@ private fun ShelfSearchOverlay(
     // 下滑收起阈值：垂直拖拽位移超过 80dp 即关闭，未达阈值回弹（dragY 仅作阈值累计）。
     var dragY by remember { mutableStateOf(0f) }
     // 面板最大高度取外观参数单源的屏高比例；列表区在该高度内滚动，不再用固定 dp 限高裁切条目。
-    val maxPanelHeight = (LocalConfiguration.current.screenHeightDp *
-        SearchOverlayParams.MAX_HEIGHT_RATIO).dp
+    //
+    // 键盘避让：面板高度必须扣掉 IME 高度，否则键盘弹起时结果首条被压在键盘下、只能盲滑；
+    // 同时留一个最小高度下限，避免小屏 + 大键盘把面板压成一条缝（下限内仍可滚动，不裁条目）。
+    val density = LocalDensity.current
+    val imeBottom = with(density) { WindowInsets.ime.getBottom(density).toDp() }
+    val screenHeightDp = LocalConfiguration.current.screenHeightDp.dp
+    val maxPanelHeight = minOf(
+        screenHeightDp * SearchOverlayParams.MAX_HEIGHT_RATIO,
+        (screenHeightDp - imeBottom)
+            .coerceAtLeast(SearchOverlayParams.MIN_HEIGHT_DP.dp),
+    )
+    // 输入框自动聚焦：浮层一开即可打字，连贯「下拉 → 输入」两步（旧独立页的输入框默认聚焦口径）。
+    val focusRequester = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    // 浮层离组合（点遮罩 / 下滑 / 返回键 / 选书）时清焦点并收键盘：不收会留一个不可见输入框继续吃 IME。
+    DisposableEffect(Unit) {
+        onDispose {
+            focusManager.clearFocus()
+            keyboardController?.hide()
+        }
+    }
     Box(modifier = modifier.fillMaxSize()) {
         // 半透明墨色遮罩：点按收起浮层。
         Box(
@@ -1097,7 +1232,7 @@ private fun ShelfSearchOverlay(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(max = maxPanelHeight)
-                .clip(RoundedCornerShape(bottomStart = ComponentTokens.toastRadius, bottomEnd = ComponentTokens.toastRadius))
+                .clip(RoundedCornerShape(bottomStart = 14.dp, bottomEnd = 14.dp))
                 .background(ShelfTokens.bgSurface)
                 .pointerInput(Unit) {
                     detectVerticalDragGestures(
@@ -1111,7 +1246,7 @@ private fun ShelfSearchOverlay(
                         },
                     )
                 }
-                .padding(horizontal = ComponentTokens.spaceXl, vertical = ComponentTokens.spaceLg),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -1135,6 +1270,8 @@ private fun ShelfSearchOverlay(
                         if (next.text != query) onQueryChange(next.text)
                     },
                     singleLine = true,
+                    // 自动聚焦 + IME Search 键提交；输入停顿后另走 [SearchDebounce] 自动检索。
+                    modifier = Modifier.weight(1f).focusRequester(focusRequester),
                     textStyle = TextStyle(
                         color = ShelfTokens.textPrimary,
                         fontSize = 16.sp,
@@ -1147,13 +1284,13 @@ private fun ShelfSearchOverlay(
                     keyboardActions = androidx.compose.foundation.text.KeyboardActions(
                         onSearch = { onSubmit() },
                     ),
-                    modifier = Modifier.weight(1f),
                 )
                 if (query.isNotBlank()) {
                     // 清空走既有搜索栈 ClearQuery 归约：复位关键词与分页态，回到空闲面板。
                     OverlayClearButton(onClear = onClearQuery)
                 }
             }
+            // 6dp：输入行与结果计数行之间的行内微距，面板通高已被 60% 屏高约束，块间距统一 8dp 会让首条结果被挤下去。
             Spacer(Modifier.height(6.dp))
             BasicText(
                 text = if (body == ShelfSearch.OverlayBody.RESULTS) {
@@ -1162,7 +1299,7 @@ private fun ShelfSearchOverlay(
                     SearchTokens.HINT_GUIDE
                 },
                 style = TextStyle(
-                    color = ShelfTokens.textTertiary,
+                    color = ShelfTokens.textTertiaryReadable,
                     fontSize = 12.sp,
                     fontFamily = ShelfTokens.serifBody,
                 ),
@@ -1196,8 +1333,18 @@ private fun ShelfSearchOverlay(
                         onRetryLoadMore = onRetryLoadMore,
                     )
 
-                    ShelfSearch.OverlayBody.EMPTY ->
-                        SearchFallbackBody(SearchTokens.EMPTY_MESSAGE)
+                    // 检索无结果：D29 空态卡 NotFound 变体的真实宿主（推荐书单取热门词真实数据，
+                    // 空表由卡内静态兜底），副文案带命中词，用户知道「搜的是什么」没命中。
+                    ShelfSearch.OverlayBody.EMPTY -> Box(
+                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                        contentAlignment = Alignment.TopCenter,
+                    ) {
+                        EmptyStateCard(
+                            kind = EmptyKind.NotFound,
+                            detailText = SearchTokens.EMPTY_MESSAGE,
+                            recommendations = search.hot,
+                        )
+                    }
 
                     ShelfSearch.OverlayBody.ERROR -> OverlayFallbackWithCache(
                         message = (search.loadState as? SearchLoadState.Error)
@@ -1274,13 +1421,13 @@ private fun OverlayClearButton(onClear: () -> Unit, modifier: Modifier = Modifie
             val stroke = 1.3.dp.toPx()
             val pad = 4.dp.toPx()
             drawLine(
-                color = ShelfTokens.textTertiary,
+                color = ShelfTokens.textTertiaryReadable,
                 start = androidx.compose.ui.geometry.Offset(pad, pad),
                 end = androidx.compose.ui.geometry.Offset(size.width - pad, size.height - pad),
                 strokeWidth = stroke,
             )
             drawLine(
-                color = ShelfTokens.textTertiary,
+                color = ShelfTokens.textTertiaryReadable,
                 start = androidx.compose.ui.geometry.Offset(pad, size.height - pad),
                 end = androidx.compose.ui.geometry.Offset(size.width - pad, pad),
                 strokeWidth = stroke,
@@ -1288,3 +1435,18 @@ private fun OverlayClearButton(onClear: () -> Unit, modifier: Modifier = Modifie
         }
     }
 }
+
+/**
+ * 浮层状态 Saver：只存「开合档 + 原始查询词」两项。
+ *
+ * 为什么不用 autoSaver：`ShelfSearch.State` 是纯 JVM 数据类（ShelfSearch 不许 import Compose），
+ * 不能在数据类上加 `@Parcelize`；而它只有两个可序列化字段，listSaver 比让它依赖 Android 更干净。
+ */
+private val ShelfSearchStateSaver = listSaver<ShelfSearch.State, String>(
+    save = { listOf(it.stage.name, it.query) },
+    restore = { saved ->
+        val stage = runCatching { ShelfSearch.Stage.valueOf(saved[0]) }
+            .getOrDefault(ShelfSearch.Stage.CLOSED)
+        ShelfSearch.State(stage = stage, query = saved.getOrElse(1) { "" })
+    },
+)
