@@ -1,13 +1,11 @@
 package io.legado.app.ui2.datapage
 
-import io.legado.app.help.data.PackRow
-
 /**
  * 数据馆页四态契约。纯 Kotlin sealed interface，渲染层按穷尽 `when` 分派，
  * 不允许出现第五个隐式分支；每态都有可见内容，失败态始终给重试触点。
  *
- * 与统计页口径一致：状态面只放只读快照，下载 / 导入 / 卸载等动作由页面编排层上交
- * [PackRuntime] 执行，本件不持下载器与安装器状态。
+ * 与统计页口径一致：状态面只放只读快照，下载 / 导入 / 移除 / 重校验等动作由页面编排层上交
+ * [PackManagerController] 执行，本件不持下载器与安装器状态。
  */
 sealed interface DataStoreState {
 
@@ -15,10 +13,10 @@ sealed interface DataStoreState {
     object Loading : DataStoreState
 
     /**
-     * 就绪态：[rows] 为清单行快照（已装 / 选中 / 缺失均由运行时现算）。
+     * 就绪态：[rows] 为清单行快照（已装 / 选中 / 缺失 / 校验均由运行时现算）。
      * 清单整表为空不落到本态，由 [Empty] 承接。
      */
-    data class Ready(val rows: List<PackRow>) : DataStoreState
+    data class Ready(val rows: List<PackManagerController.PackView>) : DataStoreState
 
     /** 空态：清单里没有可安装的数据包；仍给重试入口，不只画一幅画不出路。 */
     object Empty : DataStoreState
