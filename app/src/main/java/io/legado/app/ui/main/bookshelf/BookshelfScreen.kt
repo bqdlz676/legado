@@ -252,6 +252,8 @@ fun BookshelfScreen(
     onPersistParallax: (Boolean) -> Unit = {},
     // 阅读留痕统计页入口：书架页眉图标拉起统计屏；纯跳转回调，屏内不碰统计数据。
     onOpenStats: () -> Unit = {},
+    // 军图聚合半屏入口：页眉图标拉起舆图 / 战役 / 星象 / 纪年中枢；纯跳转回调，屏内不碰各页数据。
+    onOpenGallery: () -> Unit = {},
     // U4 网络真源：由宿主观察者下发（断 / 恢复即时生效）。空架在断网时走 Offline 变体文案，
     // 但状态仍报 EMPTY（见 ShelfStateDeriver 优先级），本参数只影响空态卡用哪个变体与文案。
     networkAvailable: Boolean = true,
@@ -470,6 +472,7 @@ fun BookshelfScreen(
                 onDeleteBook = onDeleteBook,
                 onCompare = onOpenCompare,
                 onShareCard = onOpenShareCard,
+                onOpenGallery = onOpenGallery,
                 onLongPressMenu = { longPressBook = it },
                 onSearch = {
                     // D27 长按放大镜出现：极轻玻璃嗡鸣；浮层收起为无声项，不挂关闭音。
@@ -583,6 +586,7 @@ private fun ShelfGrid(
     onDeleteBook: (ShelfBookUi) -> Unit,
     onCompare: (ShelfBookUi) -> Unit,
     onShareCard: (ShelfBookUi) -> Unit,
+    onOpenGallery: () -> Unit = {},
     onLongPressMenu: (ShelfBookUi) -> Unit,
     onSearch: () -> Unit,
     modifier: Modifier = Modifier,
@@ -610,6 +614,7 @@ private fun ShelfGrid(
                 parallaxAvailable = parallaxState.available,
                 onToggleParallax = onToggleParallax,
                 onOpenStats = onOpenStats,
+                onOpenGallery = onOpenGallery,
                 modifier = Modifier.padding(bottom = 4.dp),
             )
         }
@@ -683,6 +688,7 @@ private fun ShelfHeader(
     parallaxAvailable: Boolean,
     onToggleParallax: () -> Unit,
     onOpenStats: () -> Unit,
+    onOpenGallery: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -734,6 +740,8 @@ private fun ShelfHeader(
             SearchGlyphButton(onSearch)
             // 阅读留痕：统计页入口（时长 / 字数 / 连续天数 / 单书榜 / 日历热力）。
             StatsGlyphButton(onOpenStats)
+            // 军图聚合：舆图 / 战役 / 星象 / 纪年中枢半屏入口。
+            GalleryGlyphButton(onOpenGallery)
             // Y-04 复习微标：开关关闭时组件自隐；无记录显示待复习 0，不崩。
             ReviewBadge()
             BasicText(
@@ -830,6 +838,44 @@ private fun StatsGlyphButton(onOpenStats: () -> Unit, modifier: Modifier = Modif
                     fontFamily = ShelfTokens.serifTitle,
                     fontSize = 12.sp,
                     color = ShelfTokens.brandCopper,
+                ),
+            )
+        }
+    }
+}
+
+/** 页眉军图按钮：绢帛圆角环 + 宋体「图」字，墨触无 ripple；48dp 触控热区。 */
+@Composable
+private fun GalleryGlyphButton(onOpenGallery: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .size(48.dp)
+            .pointerInput(Unit) {
+                detectTapGestures(onTap = { onOpenGallery() })
+            }
+            .semantics {
+                contentDescription = "军图舆图入口"
+                role = Role.Button
+                onClick(label = "打开军图舆图") {
+                    onOpenGallery()
+                    true
+                }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(20.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .background(ShelfTokens.bgSurface),
+            contentAlignment = Alignment.Center,
+        ) {
+            BasicText(
+                text = "图",
+                style = TextStyle(
+                    fontFamily = ShelfTokens.serifTitle,
+                    fontSize = 12.sp,
+                    color = ShelfTokens.brandGold,
                 ),
             )
         }

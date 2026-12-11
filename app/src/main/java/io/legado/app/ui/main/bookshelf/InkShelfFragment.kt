@@ -28,6 +28,7 @@ import io.legado.app.ui.book.read.sharecard.ShareCardPreviewSheet
 import io.legado.app.ui.book.read.sharecard.ShareWatermarkConfig
 import io.legado.app.ui.book.read.stats.ReadStatsActivity
 import io.legado.app.ui.main.MainFragmentInterface
+import io.legado.app.ui.main.gallery.WarGallerySheet
 import io.legado.app.ui.main.search.InkSearchViewModel
 import io.legado.app.ui.main.search.SearchIntent
 import io.legado.app.ui.main.search.SearchResultItem
@@ -74,6 +75,9 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
     private var previewCardInput: ShareCardInput? = null
     private var previewCardVisible by mutableStateOf(false)
 
+    /** X59 军图聚合半屏挂接位：开合状态由 Fragment 持有，条目跳转在聚合件内直拉既有 Activity。 */
+    private var galleryVisible by mutableStateOf(false)
+
     /**
      * 书架态三真源（U4）：读取阶段 / 有无书 / 有无网。三者任一变化都走
      * [ShelfStateDeriver] 重算同一份 [state]，宿内不再散写 `state = ShelfState.X`。
@@ -118,6 +122,8 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
                 onPersistParallax = ::onPersistParallaxPreference,
                 // 阅读留痕统计页：页眉图标拉起统计屏；事件流落库与聚合在 stats 包内，宿主只跳转。
                 onOpenStats = { startActivity<ReadStatsActivity>() },
+                // X59：军图聚合半屏（舆图 / 战役 / 星象 / 纪年中枢）；条目跳转归聚合件内直拉。
+                onOpenGallery = { galleryVisible = true },
                 networkAvailable = networkAvailable,
                 onOpenBook = ::openBook,
                 onImport = ::openImport,
@@ -160,6 +166,12 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
                     onCopyPlain = ::copyShareCardPlain,
                 )
             }
+
+            // X59 军图聚合半屏：舆图 / 战役 / 星象 / 纪年中枢；条目直拉既有 Activity，无二级壳。
+            WarGallerySheet(
+                visible = galleryVisible,
+                onDismiss = { galleryVisible = false },
+            )
         }
     }
 
