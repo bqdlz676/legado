@@ -78,6 +78,9 @@ class RelationActivity : AppCompatActivity() {
     /** 中心人物关联名物（X5 接线）：内置种子表检索结果；空表交底部兜底条，不空白。 */
     private var artifactLinks by mutableStateOf<List<ArtifactEntry>>(emptyList())
 
+    /** 名物关系折形（X8 接线）：类目 / 出处 / 名物-名物推断边；空视图交底部兜底条，不外抛。 */
+    private var artifactView by mutableStateOf<ArtifactRelationView?>(null)
+
     /** 共现兜底图（Q-796）节点上限：有出场记录人物按出场条数降序截断，超量不收进画布。 */
     // 类体内不允许 const val（编译错），改用只读属性：本值仅运行期读取，无编译期常量折叠需求。
     private val FALLBACK_MAX_NODES = 40
@@ -111,10 +114,7 @@ class RelationActivity : AppCompatActivity() {
                             onOpenPerson = ::openPerson,
                         )
                         BasicText(
-                            text = if (artifactLinks.isNotEmpty())
-                                "关联名物　" + artifactLinks.take(RELATION_ARTIFACT_LIMIT)
-                                    .joinToString(" · ") { it.name }
-                            else "暂无在册名物关联",
+                            text = artifactStripText(),
                             style = TextStyle(color = Color(0xFFE8D9B8), fontSize = 12.sp),
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
@@ -200,6 +200,8 @@ class RelationActivity : AppCompatActivity() {
                 // 中心人物（路由透传名缺省时取一层首节点）关联名物检索；空表由底部条兜底。
                 val center = centerName ?: assembled.nodes.firstOrNull()?.name
                 artifactLinks = artifactLinksFor(center)
+                // X8：在名单之上折出名物类目 / 出处 / 推断关系边；桥内异常退兜底视图。
+                artifactView = ArtifactRelationBridge.build(artifactLinks)
             }
         }.onError {
             it.printOnDebug()
@@ -337,6 +339,22 @@ class RelationActivity : AppCompatActivity() {
                 entry.headline.contains(term) || entry.body.contains(term) || entry.source.contains(term)
         }
     }.getOrElse { emptyList() }
+
+    /**
+     * 底部名物条文案（X8）：在册名物名单一行 + 推断关系牵连一行；
+     * 无在册名物 / 桥接异常落既有兜底文案，不空白、不崩。关系标签取内核四类中文 wire（同指 / 上下位 / 共现 / 引证）。
+     */
+    private fun artifactStripText(): String {
+        val view = artifactView ?: return "暂无在册名物关联"
+        if (view.items.isEmpty()) return view.emptyReason ?: "暂无在册名物关联"
+        val names = view.items.take(RELATION_ARTIFACT_LIMIT).joinToString(" · ") { it.entry.name }
+        val relations = view.links.take(RELATION_ARTIFACT_LIMIT)
+            .joinToString("；") { "${it.leftName}⇄${it.rightName}·${it.kind.wire}" }
+        return buildString {
+            append("关联名物　").append(names)
+            if (relations.isNotEmpty()) append("\n牵连　").append(relations)
+        }
+    }
 
     /** 生卒年格式化：公元前用「前 N」，生卒双全都算岁数；无载标「?」。 */
     private fun formatLifeSpan(birth: Int?, death: Int?): String {

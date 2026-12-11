@@ -270,11 +270,12 @@ class PersonDetailActivity : AppCompatActivity() {
     }
 
     /**
-     * 关联名物块（X5 接线）：从内置名物种子表 [ArtifactSeedTable] 按人物本名 / 字 / 号 / 别名
-     * 检索被引及的在册名物（正名 / 别名逐字相等，或摘要 / 释义 / 出处句中含称谓）。
+     * 关联名物块（X5 接线名单；X8 补关系推断）：从内置名物种子表 [ArtifactSeedTable] 按人物
+     * 本名 / 字 / 号 / 别名检索被引及的在册名物（正名 / 别名逐字相等，或摘要 / 释义 / 出处句中含称谓），
+     * 再交 [ArtifactRelationBridge] 折出名物类目、出处、种子牵连与名物-名物推断关系边。
      *
-     * 兜底口径：称谓表为空、种子表检索异常、零命中都出一行固定兜底文案，不空白、不崩、不猜名物；
-     * 动态行统一打 [TAG_DYNAMIC]，重建清旧时按 tag 精确移除。
+     * 兜底口径：称谓表为空、种子表检索异常、零命中、推断内核异常都出一行固定兜底文案，
+     * 不空白、不崩、不猜名物；动态行统一打 [TAG_DYNAMIC]，重建清旧时按 tag 精确移除。
      */
     private fun insertArtifactLinks(prof: PersonProfile?) {
         val appearBox = findViewById<LinearLayout>(R.id.layout_appear) ?: return
@@ -309,11 +310,60 @@ class PersonDetailActivity : AppCompatActivity() {
             return
         }
 
+        // 关系推断 / 类目 / 出处折形收口在桥接件；桥内异常已退兜底视图，不外抛炸档案区。
+        val view = ArtifactRelationBridge.build(matched)
         var insertPos = pos + 1
-        matched.take(ARTIFACT_LINK_LIMIT).forEach { entry ->
-            val line = infoLine("名物　${entry.name} · ${entry.headline}", singleLine = true)
+
+        val emptyReason = view.emptyReason
+        if (emptyReason != null && view.items.isEmpty()) {
+            val row = infoLine(emptyReason)
+            row.tag = TAG_DYNAMIC
+            root.addView(row, insertPos)
+            return
+        }
+
+        view.items.forEach { item ->
+            val category = item.taxonomyWire ?: "类目未载"
+            val line = infoLine("名物　${item.entry.name} · $category · ${item.entry.headline}", singleLine = true)
             line.tag = TAG_DYNAMIC
             root.addView(line, insertPos)
+            insertPos++
+
+            if (item.sourceLine.isNotBlank()) {
+                val source = infoLine("出处　${item.sourceLine}", singleLine = true)
+                source.tag = TAG_DYNAMIC
+                root.addView(source, insertPos)
+                insertPos++
+            }
+            if (item.relatedNames.isNotEmpty()) {
+                val related = infoLine("牵连　${item.relatedNames.joinToString(" · ")}", singleLine = true)
+                related.tag = TAG_DYNAMIC
+                root.addView(related, insertPos)
+                insertPos++
+            }
+            item.cautionNote?.let { caution ->
+                val cautionRow = infoLine("存疑　$caution", singleLine = true)
+                cautionRow.tag = TAG_DYNAMIC
+                root.addView(cautionRow, insertPos)
+                insertPos++
+            }
+        }
+
+        // 名物-名物推断关系边：四类（同指 / 上下位 / 共现 / 引证）按内核归桶结果成句；
+        // 边数受桥内 MAX_LINKS 截断，长清单不进档案区。
+        view.links.take(ARTIFACT_LINK_LIMIT).forEach { link ->
+            val relation = infoLine(
+                "关系　${link.leftName} ⇄ ${link.rightName} · ${link.kind.wire} · ${link.note}",
+                singleLine = true,
+            )
+            relation.tag = TAG_DYNAMIC
+            root.addView(relation, insertPos)
+            insertPos++
+        }
+        view.ambiguousNotes.forEach { note ->
+            val cautionRow = infoLine("存疑　$note", singleLine = true)
+            cautionRow.tag = TAG_DYNAMIC
+            root.addView(cautionRow, insertPos)
             insertPos++
         }
     }
