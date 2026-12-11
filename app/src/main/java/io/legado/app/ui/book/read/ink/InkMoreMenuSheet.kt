@@ -5,12 +5,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.FrostPanel
 import io.legado.app.ui.components.InkHalfSheet
 
 /**
@@ -46,12 +49,18 @@ fun InkMoreMenuSheet(
         onDismiss = onDismiss,
         dialog = true,
         content = {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+            // X56 菜单面板磨砂：复用组件库 FrostPanel（frostGlass 真实层模糊 + 暖金 1dp 描边），
+            // 不另写半透明纯色冒充磨砂。
+            FrostPanel(
+                shape = RoundedCornerShape(ComponentTokens.sheetRadius),
             ) {
-                MenuRow(label = "内容编辑", onClick = onOpenContentEdit)
-                MenuRow(label = "正文样式", onClick = onOpenStyle)
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    MenuRow(label = "内容编辑", onClick = onOpenContentEdit)
+                    MenuRow(label = "正文样式", onClick = onOpenStyle)
+                }
             }
         },
     )

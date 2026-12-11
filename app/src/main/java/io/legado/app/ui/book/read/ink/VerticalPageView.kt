@@ -132,6 +132,7 @@ class VerticalPageView @JvmOverloads constructor(
     private val peelPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val burstPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
     /** 噪点瓦片（48dp 见方，跨屏平铺），尺寸 / 密度变化时重建。 */
     private var noiseTile: Bitmap? = null
@@ -142,9 +143,9 @@ class VerticalPageView @JvmOverloads constructor(
 
     // ── 掀角 spring 翻页状态 ──────────────────────────────────────────
 
-    private val peelSpring = PeelSpring(
-        stiffness = InkTokens.PEEL_SPRING_STIFFNESS,
-        dampingRatio = InkTokens.PEEL_SPRING_DAMPING_RATIO,
+    private var peelSpring = PeelSpring(
+        stiffness = InkTurnMotion.PEEL_SPEC.stiffness,
+        dampingRatio = InkTurnMotion.PEEL_SPEC.dampingRatio,
     )
     private var peelProgress = 0f
     private var turnAnimating = false
@@ -159,6 +160,9 @@ class VerticalPageView @JvmOverloads constructor(
 
     /** 滑动方向符号：Next 当前页向左滑出为 -1，Prev 向右滑入为 +1。 */
     private var slideSign = 1f
+
+    /** 本次翻页方向；辉光据此落左缘（Prev）/ 右缘（Next）。 */
+    private var turnDirection: EdgeDirection = EdgeDirection.Next
 
     // ── 点字墨爆状态（独立 100ms，不挂气泡入场） ──────────────────────
 
@@ -211,10 +215,14 @@ class VerticalPageView @JvmOverloads constructor(
      */
     fun startPageTurn(direction: EdgeDirection, style: PageTurnStyle = PageTurnStyle.PeelCorner) {
         notifyInteraction()
-        peelSpring.reset()
+        // 弹簧档位按形态取：PeelCorner / Slide 各一档（阻尼 / 刚度见 InkTurnMotion），
+        // 每次翻页重建积分器，初值进度 0、初速 0，与既有 reset 口径等价。
+        val spec = InkTurnMotion.spec(style)
+        peelSpring = PeelSpring(stiffness = spec.stiffness, dampingRatio = spec.dampingRatio)
         peelProgress = 0f
         slideProgress = 0f
         turnStyle = style
+        turnDirection = direction
         slideSign = if (direction == EdgeDirection.Next) -1f else 1f
         turnAnimating = true
         ensureFrameLoop()
@@ -292,6 +300,18 @@ class VerticalPageView @JvmOverloads constructor(
         if (turnStyle == PageTurnStyle.PeelCorner) {
             drawPeel(canvas, w, h)
         }
+
+        // X56 页缘暖金辉光：强度随进度起落、方向换缘；静止（进度 0 / 整定复位）辉光恒 0。
+        val activeProgress = if (turnStyle == PageTurnStyle.Slide) slideProgress else peelProgress
+        InkTurnGlow.drawEdgeGlow(
+            canvas = canvas,
+            widthPx = w,
+            heightPx = h,
+            direction = turnDirection,
+            progress = activeProgress,
+            style = turnStyle,
+            glowPaint = glowPaint,
+        )
 
         noteFrameBudget(drawStart)
     }
