@@ -173,7 +173,7 @@ fun InkContentEditSheet(
                         ) { InkLoadingDots() }
 
                         state.loadError != null -> {
-                            val error = state.loadError.orEmpty()
+                            val error = state.loadError!!
                             InkEmptyState(
                                 message = error,
                                 compact = true,

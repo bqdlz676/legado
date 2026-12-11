@@ -15,6 +15,13 @@ data class BubblePlacement(
     val x: Float,
     val y: Float,
     val arrowX: Float,
+    /**
+     * 是否在「上下都放不下」的退化情形里压到了当前句行。
+     * 为什么要把这件事显式记出来：契约要求气泡不遮当前句，但极端情形（气泡比屏还高、
+     * 或当前句贴着屏幕上下边）无法同时满足「不遮」与「不出屏」；此时选择「不出屏 + 标明压行」，
+     * 让壳层可以顺带做一次轻微上推或加一层遮罩，而不是让用户看到气泡盖住正在读的那句还以为是渲染错。
+     */
+    val overlapsLine: Boolean = false,
 ) {
     var bubbleW: Float = 0f
     var bubbleH: Float = 0f
@@ -78,7 +85,19 @@ object BubblePlacer {
             max(marginPx, viewW - marginPx - bubbleW),
         )
 
-        return BubblePlacement(above = above, x = x, y = y, arrowX = arrowX).apply {
+        // 压行判定：气泡矩形与「当前句行」[lineTopY, lineBottomY] 是否相交。
+        // 正常路径（上/下都放得下）必须为 false；只有退化情形允许为 true，并交给壳层处理。
+        val top = y
+        val bottom = y + bubbleH
+        val overlapsLine = top < anchor.lineBottomY && bottom > anchor.lineTopY
+
+        return BubblePlacement(
+            above = above,
+            x = x,
+            y = y,
+            arrowX = arrowX,
+            overlapsLine = overlapsLine,
+        ).apply {
             this.bubbleW = bubbleW
             this.bubbleH = bubbleH
         }

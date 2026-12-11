@@ -15,6 +15,12 @@ enum class ReaderScript {
     ModernHorizontal,
 }
 
+/** 翻页手势映射（P-14）：竖排＝掀角，横排＝滑动；与书类型无关，由壳层方向决定。 */
+enum class PageTurnStyle {
+    Peel,
+    Slide,
+}
+
 /**
  * D20 ① 两套排版预设快照（数值逐字照问题清单.md:154，路线-D20 §3.1）。
  *
@@ -50,10 +56,28 @@ data class ReaderPreset(
 
     /** 首行缩进是否开启；无缩进时缩进字数回落 0。 */
     val hasParagraphIndent: Boolean get() = paragraphIndentChars > 0
+
+    /**
+     * 横排段距的生效值（dp）：规格未给绝对值时按「半个字身」派生。
+     *
+     * 为什么是 0.5 em 而不是手挑一个 dp：段距必须随字号走——字号 16sp 时 8dp，
+     * 用户把字号调到 24sp 时段距还是 8dp 就会显得段落粘成一块。0.5 em 也是中文排版的常见下限
+     * （半行呼吸），再小分不出段，再大正文被切碎。
+     * 反例检查：若把段距定成固定 12dp，24sp 字号下段距小于行距的一半，段落边界反而比行内行距更紧，
+     * 读者会把分段读成同一段。
+     */
+    val paragraphGapDpEffective: Float
+        get() = paragraphGapDp ?: (fontSizeSp * PARAGRAPH_GAP_EM)
 }
 
 /** 两套冻结预设的唯一取用处；壳层「古/今」按钮整组替换，不拆字段散装拼。 */
 object ReaderPresets {
+
+    /**
+     * 横排段距的字身倍数（0.5 em）：规格未写死绝对值时的派生口径。
+     * 为什么是常量而不是散在各处：段距只有一处来源，改一处就全体跟随。
+     */
+    const val PARAGRAPH_GAP_EM: Float = 0.5f
 
     /** 古籍竖排：18sp / 行距 1.8x / 列距 2.5x / 无缩进；数值委托竖排单源 [VerticalTokens]。 */
     val CLASSICAL_VERTICAL: ReaderPreset = ReaderPreset(
@@ -62,7 +86,7 @@ object ReaderPresets {
         lineHeightRatio = VerticalTokens.LINE_HEIGHT_RATIO,
         gapRatio = VerticalTokens.COLUMN_GAP_RATIO,
         paragraphIndentChars = 0,
-        turnStyle = PageTurnStyle.PeelCorner,
+        turnStyle = PageTurnStyle.Peel,
         footerProgressLine = false,
     )
 

@@ -3,8 +3,6 @@ package io.legado.app.ui.book.read.ink
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import io.legado.app.audio.SfxAssetKeys
-import io.legado.app.audio.sfx.SfxPlaybackEntry
 import io.legado.app.ui.book.read.page.ReaderDetailRequest
 import io.legado.app.ui.components.ReaderSnapshot
 
@@ -144,7 +142,6 @@ class ReaderSheetState(
         }
         exitGate.open(request)
         this.request = request
-        SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_SHEET_OPEN)
     }
 
     /**
@@ -210,7 +207,6 @@ class ReaderSheetState(
         // B21 两段式：离场段保留原请求、visible=false；动画收束后由 finishExitAnimation 摘子树。
         exitGate.beginExit(request)
         request = null
-        SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_SHEET_CLOSE)
     }
 
     /** 离场动画收束后由覆盖层回调：清空离场段保留请求，子树可摘除；非离场段空操作。 */

@@ -12,13 +12,13 @@ import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.Choreographer
 import android.view.View
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import io.legado.app.ui.book.read.vertical.CharCell
+import io.legado.app.ui.book.read.vertical.VerticalEnginePxSpec
 import io.legado.app.ui.book.read.vertical.VerticalPage
+import io.legado.app.ui.book.read.vertical.VerticalPxResolver
 import io.legado.app.ui.book.read.vertical.VerticalTokens
 import io.legado.app.utils.dpToPx
-import io.legado.app.utils.spToPx
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.min
@@ -70,10 +70,48 @@ class VerticalPageView @JvmOverloads constructor(
     private val effectiveTypeface: Typeface
         get() = typeface ?: InkFonts.viewTypeface
 
-    /** 正文字号 px；标题字号 px；标题判定由 [InkSpec.isTitleCellSize] 按二者中点阈值完成。 */
-    private val bodySizePx: Float by lazy { VerticalTokens.BODY_SP.spToPx() }
-    private val titleSizePx: Float by lazy {
-        (VerticalTokens.BODY_SP + VerticalTokens.TITLE_SIZE_OFFSET_SP).spToPx()
+    /**
+     * 正文字号 px；标题字号 px；标题判定由 [InkSpec.isTitleCellSize] 按二者中点阈值完成。
+     *
+     * 口径：一律过 [VerticalPxResolver.resolve] 取号，不在此处直接 spToPx —— 系统字号 200% 时
+     * 直接乘出来的 px 会顶穿注音栏，绘制字号就会与分页引擎算出的字号分叉（点字命中错位）。
+     * 宿主拿到引擎 spec 后可用 [syncEngineFontSize] 注入精确值，未注入时本视图自算（含几何兜底）。
+     */
+    private var engineBodySizePx: Float = 0f
+    private var engineTitleSizePx: Float = 0f
+
+    private fun resolvedPxSpec(): VerticalEnginePxSpec {
+        // 缓存一份：drawCell 每字都要读正文字号做标题判定，逐字重算会每格新建一个 data class，
+        // 2000 字一页就是 2000 次分配（GC 抖动 → 掉帧）。尺寸变化与注入时失效重算即可。
+        cachedPxSpec?.let { return it }
+        val dm = resources.displayMetrics
+        return VerticalPxResolver.resolve(
+            bodySp = VerticalTokens.BODY_SP,
+            density = dm.density,
+            fontScale = dm.scaledDensity,
+            viewWidthPx = width.toFloat(),
+            viewHeightPx = height.toFloat(),
+        ).also { cachedPxSpec = it }
+    }
+
+    private var cachedPxSpec: VerticalEnginePxSpec? = null
+
+    private val bodySizePx: Float
+        get() = if (engineBodySizePx > 0f) engineBodySizePx else resolvedPxSpec().bodySizePx
+
+    private val titleSizePx: Float
+        get() = if (engineTitleSizePx > 0f) engineTitleSizePx else resolvedPxSpec().titleSizePx
+
+    /**
+     * 与分页引擎对齐字号：宿主把 `VerticalPxResolver.resolve(...)` 的结果原样注入，
+     * 保证「绘制用的字号」与「分页用的列厚」同源。传 0 表示回到本视图自算。
+     */
+    fun syncEngineFontSize(bodyPx: Float, titlePx: Float) {
+        engineBodySizePx = if (bodyPx.isFinite() && bodyPx > 0f) bodyPx else 0f
+        engineTitleSizePx = if (titlePx.isFinite() && titlePx > 0f) titlePx else 0f
+        // 注入了引擎值就不必再自算；回落自算时也要丢掉旧缓存（注入值可能刚刚被清空）。
+        cachedPxSpec = null
+        invalidate()
     }
 
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -82,48 +120,42 @@ class VerticalPageView @JvmOverloads constructor(
     }
 
     /**
-     * 纸面底色（ARGB）。由主题决定：`ReaderTheme.backgroundArgb` 经 `InkReaderBook` 写入，
-     * 缺省仍是既有宣纸底 —— 不写就与改前完全一致。
+     * 当前主题（N-017）：切主题只换纸与墨，不重建引擎——排版几何与颜色无关，
+     * 重建引擎会让正在读的那一页重排、闪一下，用户会以为翻页了。
      */
-    var paperArgb: Int = InkTokens.BG_PAGE.toArgb()
+    var theme: ReaderTheme = ReaderTheme.DEFAULT
         set(value) {
             if (field == value) return
             field = value
+            palette = ThemeResolver.resolve(value)
+            applyPalette()
             invalidate()
         }
 
-    /** 正文墨色（ARGB）。暗色 / 纯黑主题要换亮墨，否则黑底黑字。 */
-    var inkArgb: Int = InkTokens.TEXT_PRIMARY.toArgb()
-        set(value) {
-            if (field == value) return
-            field = value
-            textPaint.color = value
-            invalidate()
-        }
+    private var palette: ThemeResolver.Palette = ThemeResolver.resolve(ReaderTheme.DEFAULT)
 
     /**
-     * 本 View 自绘烛光是否开启。**缺省 false**：烛光已由 Compose 层 [CandlelightOverlay] 接管
-     * （可调、可存、按主题门禁），此处若仍画一遍就是双份暖光 + 双份暗角。
-     * 保留自绘实现是为了「Compose 叠层未挂载」的兜底路径。
-     *
-     * **为什么 setter 收回 `internal`**（第 8 波 D60）：`drawCandlelight` 是基线遗留实现，
-     * 它**不读三参数、不接主题门禁**，画的是写死强度。只要外部有人把这个标志置真，
-     * 整条门禁链（主题 → 参数 → 计划 → 叠层早退）就被旁路，暗色档也会被盖上一层金。
-     * 当前仓内除本文件外**没有第二处赋值**，故把写入口收回内部：外部只能读、不能开。
-     * 将来若真要用兜底路径，必须同时让自绘吃与叠层同源的参数与门禁，再放开这个 setter。
-     *
-     * **第 12 波 D86 复核（`兜底自绘去留.md`）**：全桶 `src/` 检索确认**零赋值点**，
-     * 即这条兜底在本仓内**永不可达**。之所以没有就地删掉：删它要动 24 行 + 4 个 import +
-     * 专属 `paperPaint`，而本线不编译、看不到基线全貌（是否存在跳过 `InkReaderShell` 直挂
-     * 本 View 的宿主未核实）。处置登记在 `未闭合并原因.md` #20：要么总控拍板删，要么按
-     * 「参数 / 门禁 / 几何」三项补齐后启用 —— **不允许**在补齐前悄悄置真。
+     * 首屏/掉帧降级档（N-049）：默认 Full，只升不降。
+     * 与 [degraded] 的关系：`degraded` 是「已经掉帧」的既有信号，档位是它的梯子；
+     * 每次掉帧只升一档，直到只剩纸与字。
      */
-    var viewCandlelight: Boolean = false
-        internal set(value) {
-            if (field == value) return
-            field = value
-            invalidate()
-        }
+    private var openStage: OpenBudget.Stage = OpenBudget.Stage.Full
+
+    /** 主题色落到各画笔；漏一支笔就会出现「夜纸上一处刺眼白」。 */
+    private fun applyPalette() {
+        textPaint.color = palette.ink.toInt()
+        noisePaint.color = palette.ink.toInt()
+        particlePaint.color = palette.ink.toInt()
+        burstPaint.color = palette.ink.toInt()
+        runCatching { rebuildNoiseTile(width, height) }
+        invalidate()
+    }
+
+    /** 主题墨色 + 指定不透明度（0..1），用于暗角 / 背面透印这类「同一墨的浅色版」。 */
+    private fun inkWithAlpha(alpha: Float): Int {
+        val a = (alpha.coerceIn(0f, 1f) * 255f).toInt()
+        return (palette.ink and 0x00FFFFFFL).toInt() or (a shl 24)
+    }
 
     private val paperPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val noisePaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -148,17 +180,6 @@ class VerticalPageView @JvmOverloads constructor(
     )
     private var peelProgress = 0f
     private var turnAnimating = false
-
-    // ── 横排滑动翻页状态（R17：横排侧出口；竖排掀角走上方 peel 通道） ──
-
-    /** 当前翻页形态；竖排掀角 / 横排滑动由控制器按排版方向分派。 */
-    private var turnStyle: PageTurnStyle = PageTurnStyle.PeelCorner
-
-    /** 滑动进度 0f..1f；弹簧积分与掀角共用同一 [peelSpring]。 */
-    private var slideProgress = 0f
-
-    /** 滑动方向符号：Next 当前页向左滑出为 -1，Prev 向右滑入为 +1。 */
-    private var slideSign = 1f
 
     // ── 点字墨爆状态（独立 100ms，不挂气泡入场） ──────────────────────
 
@@ -203,19 +224,13 @@ class VerticalPageView @JvmOverloads constructor(
     }
 
     /**
-     * 触发翻页；弹簧积分在帧回调里推进，整定后复位屏蔽位。
-     *
-     * @param direction 翻页方向；[style] 决定掀角还是滑动：竖排 [PageTurnStyle.PeelCorner]
-     *   自右下掀起，横排 [PageTurnStyle.Slide] 整页横向滑出。形态由控制器按排版方向分派（R17），
-     *   本 View 不读书类型、不自判方向。
+     * 触发右下角掀角翻页；弹簧积分在帧回调里推进，整定后复位屏蔽位。
+     * [direction] 预留（Prev / Next 均自右下掀角，规格只定义一种掀法）。
      */
-    fun startPageTurn(direction: EdgeDirection, style: PageTurnStyle = PageTurnStyle.PeelCorner) {
+    fun startPageTurn(direction: EdgeDirection) {
         notifyInteraction()
         peelSpring.reset()
         peelProgress = 0f
-        slideProgress = 0f
-        turnStyle = style
-        slideSign = if (direction == EdgeDirection.Next) -1f else 1f
         turnAnimating = true
         ensureFrameLoop()
     }
@@ -250,6 +265,8 @@ class VerticalPageView @JvmOverloads constructor(
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         if (w > 0 && h > 0) {
+            // 视口变了，几何兜底的上限（注音栏 / 版心 / 屏高 1/3）跟着变，字号缓存必须失效。
+            cachedPxSpec = null
             rebuildNoiseTile(w, h)
             rebuildParticles()
             onSizeChanged?.invoke(w, h)
@@ -263,21 +280,14 @@ class VerticalPageView @JvmOverloads constructor(
         val h = height
         if (w <= 0 || h <= 0) return
 
-        // §3.2 纸面底：按主题走（缺省仍为宣纸底，与改前一致）
-        canvas.drawColor(paperArgb)
+        // §3.2 宣纸底
+        canvas.drawColor(palette.paper.toInt())
 
-        // 烛光已由 Compose 层接管，默认不在这里再画一遍（详见 viewCandlelight 注释）
-        if (viewCandlelight) drawCandlelight(canvas, w, h)
-        if (!degraded) drawNoise(canvas, w, h)
-        drawParticles(canvas, w, h)
+        if (OpenBudget.showCandlelight(openStage)) drawCandlelight(canvas, w, h)
+        if (OpenBudget.showGrain(openStage)) drawNoise(canvas, w, h)
+        if (OpenBudget.showParticles(openStage)) drawParticles(canvas, w, h)
 
         val current = page
-        // 横排滑动：当前页整页随进度横向滑出；掀角形态不做整页平移，纸角掀起在下方 peel 层。
-        val sliding = turnStyle == PageTurnStyle.Slide && turnAnimating
-        canvas.save()
-        if (sliding) {
-            canvas.translate(slideOffsetPx(w.toFloat()), 0f)
-        }
         if (current != null) {
             for (column in current.columns) {
                 for (cell in column.cells) {
@@ -286,18 +296,12 @@ class VerticalPageView @JvmOverloads constructor(
             }
             drawProgressLine(canvas, w, h, current.progress)
         }
-        canvas.restore()
 
         drawBurst(canvas)
-        if (turnStyle == PageTurnStyle.PeelCorner) {
-            drawPeel(canvas, w, h)
-        }
+        drawPeel(canvas, w, h)
 
         noteFrameBudget(drawStart)
     }
-
-    /** 横排滑动当前页横向位移（px）；Next 向左、Prev 向右。 */
-    private fun slideOffsetPx(widthPx: Float): Float = slideProgress * slideSign * widthPx
 
     // ── §3.2 光影 / 颗粒 / 粒子 ──────────────────────────────────────
 
@@ -319,8 +323,8 @@ class VerticalPageView @JvmOverloads constructor(
 
         val shade = LinearGradient(
             w.toFloat(), h.toFloat(), w.toFloat() * 0.55f, h.toFloat() * 0.55f,
-            InkTokens.TEXT_PRIMARY.copy(alpha = InkTokens.CORNER_SHADE_ALPHA).toArgb(),
-            InkTokens.TEXT_PRIMARY.copy(alpha = 0f).toArgb(),
+            inkWithAlpha(InkTokens.CORNER_SHADE_ALPHA),
+            inkWithAlpha(0f),
             Shader.TileMode.CLAMP,
         )
         paperPaint.shader = shade
@@ -352,7 +356,7 @@ class VerticalPageView @JvmOverloads constructor(
     private fun drawNoise(canvas: Canvas, w: Int, h: Int) {
         val tile = noiseTile ?: return
         val size = noiseTileSizePx
-        noisePaint.color = inkArgb
+        noisePaint.color = palette.ink.toInt()
         noisePaint.colorFilter = null
         var y = 0
         while (y < h) {
@@ -392,7 +396,7 @@ class VerticalPageView @JvmOverloads constructor(
         if (particles.isEmpty()) return
         val minRadius = InkTokens.PARTICLE_RADIUS_MIN_DP.value.dpToPx()
         val maxRadius = InkTokens.PARTICLE_RADIUS_MAX_DP.value.dpToPx()
-        particlePaint.color = inkArgb
+        particlePaint.color = palette.ink.toInt()
         val now = nowMillis()
         val motionActive = ambientMotionActive(now)
         for (p in particles) {
@@ -422,7 +426,7 @@ class VerticalPageView @JvmOverloads constructor(
         }
         val ease = 1f - (1f - t) * (1f - t)
         val ringRadius = InkTokens.BURST_RING_RADIUS_DP.value.dpToPx() * ease
-        burstPaint.color = inkArgb
+        burstPaint.color = palette.ink.toInt()
         burstPaint.alpha = ((1f - t) * 0.18f * 255).roundToInt().coerceIn(0, 255)
         canvas.drawCircle(burstCenterX, burstCenterY, ringRadius, burstPaint)
 
@@ -470,16 +474,11 @@ class VerticalPageView @JvmOverloads constructor(
             lineTo(w.toFloat(), h - peel)
             close()
         }
-        // 透印墨色跟随主题墨色：暗色主题下若仍用深墨，翻角会在深底上看不见。
-        peelPaint.color = Color(inkArgb)
-            .copy(alpha = InkTokens.BACK_TRANSMISSION_ALPHA)
-            .toArgb()
+        peelPaint.color = inkWithAlpha(InkTokens.BACK_TRANSMISSION_ALPHA)
         canvas.drawPath(backPath, peelPaint)
 
         // 翻角物理阴影：折痕线另一侧的柔影，随掀角幅度增强。
-        shadowPaint.color = Color(inkArgb)
-            .copy(alpha = InkTokens.PEEL_SHADOW_ALPHA * progress)
-            .toArgb()
+        shadowPaint.color = inkWithAlpha(InkTokens.PEEL_SHADOW_ALPHA * progress)
         shadowPaint.strokeWidth = 2f.dpToPx()
         canvas.drawLine(
             w - peel, h.toFloat(),
@@ -541,18 +540,12 @@ class VerticalPageView @JvmOverloads constructor(
 
                 var keepAlive = false
 
-                // 翻页弹簧推进：掀角 / 滑动共用同一弹簧积分，按形态写各自进度位。
+                // 掀角弹簧推进
                 if (turnAnimating) {
-                    val progress = peelSpring.update(dtSec)
-                    if (turnStyle == PageTurnStyle.Slide) {
-                        slideProgress = progress
-                    } else {
-                        peelProgress = progress
-                    }
+                    peelProgress = peelSpring.update(dtSec)
                     if (peelSpring.settled) {
                         turnAnimating = false
                         peelProgress = 0f
-                        slideProgress = 0f
                         onTurnAnimEnd?.invoke()
                     } else {
                         keepAlive = true
@@ -597,6 +590,8 @@ class VerticalPageView @JvmOverloads constructor(
         val shouldDegrade = InkSpec.shouldDegrade(overBudgetStreak, InkTokens.OVER_BUDGET_STREAK)
         if (shouldDegrade && !degraded) {
             degraded = true
+            // 只升一档：一次卡顿不该把整张纸剥成白纸，用户会觉得画质掉了。
+            openStage = OpenBudget.nextStage(openStage)
             rebuildParticles()
             invalidate()
         }

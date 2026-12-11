@@ -51,7 +51,7 @@ data class ShareCardInput(
  * @property anchor 角标锚点角；仅 [WatermarkKind.CornerStamp] 取用。
  * @property marginPx 安全边距（px）；越界钳制由内核 `WatermarkBox.clamp` 收口。
  * @property opacityOverride 自定义不透明度 0..1；null 取内核亮底档（0.12），越界由内核钳制。
- * @property stampText 角标 / 斜纹文案；null 回落署名拼装（作者 · 出处）。
+ * @property stampText 署名 / 水印文案覆盖（三档通用）：角标 / 斜纹作水印印文；署名条档非空时替代出处脚注作署名；null 回落署名拼装（作者 · 出处）。
  */
 data class ShareWatermarkConfig(
     val enabled: Boolean,
@@ -85,6 +85,8 @@ sealed class WatermarkPlacement {
         val trace: WatermarkTrace,
         val opacity: Float,
         val text: String,
+        /** 格内折行序列（按格宽切好，行序自上而下）；空序列时渲染层回退单行原文。 */
+        val lines: List<String> = emptyList(),
     ) : WatermarkPlacement()
 
     /** 底部署名条：条位经遮挡守卫下移收口；拟合字号守住可读下限。 */

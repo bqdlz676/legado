@@ -21,12 +21,17 @@ import io.legado.app.help.config.AppConfig
 import io.legado.app.help.sensor.GyroBridge
 import io.legado.app.ui.book.import.local.ImportBookActivity
 import io.legado.app.ui.book.info.BookInfoActivity
+import io.legado.app.ui.book.read.sharecard.ShareCardExporter
+import io.legado.app.ui.book.read.sharecard.ShareCardFlow
+import io.legado.app.ui.book.read.sharecard.ShareCardInput
+import io.legado.app.ui.book.read.sharecard.ShareWatermarkConfig
 import io.legado.app.ui.main.MainFragmentInterface
 import io.legado.app.ui.main.search.InkSearchViewModel
 import io.legado.app.ui.main.search.SearchIntent
 import io.legado.app.ui.main.search.SearchResultItem
 import io.legado.app.ui.main.search.SourceCompareEntry
 import io.legado.app.utils.flowWithLifecycleAndDatabaseChangeFirst
+import io.legado.app.utils.sendToClip
 import io.legado.app.utils.startActivity
 import io.legado.app.utils.startActivityForBook
 import io.legado.app.utils.toastOnUi
@@ -128,10 +133,11 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
                 onAutoSearch = { searchViewModel.submitTyping() },
                 // X22 换源半屏：长按卡片打开同书多源对比；点选条目接既有读书 / 书详情链路。
                 onOpenCompare = ::openCompareForBook,
-                // X25：长按搜索结果条目打开同一块换源半屏；本地已藏书卷作基线传入。
-                onOpenCompareItem = ::openCompareForSearchItem,
                 onPickCompare = ::pickCompareSource,
                 onDismissCompare = { searchViewModel.dismissCompare() },
+                // X48 书摘卡：预览确认后走主导出链；纯文本兜底复制四要素。
+                onExportCard = ::exportShareCard,
+                onCopyCardPlain = ::copyShareCardPlain,
             )
         }
     }
@@ -285,19 +291,6 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
     }
 
     /**
-     * 搜索结果条目长按 → 打开换源半屏（与书架长按同一块 [SourceCompareSheet]）。
-     *
-     * 基线口径与 [openSearchItem] 一致：先按 bookUrl 命中本地书架，回落书名 + 作者；
-     * 本地已藏书卷作为基线传入搜索栈，半屏先挂当前源，静默回源补同书多源；未命中也允许
-     * 只带书名作者开半屏，兜底不崩。点选分流仍走 [pickCompareSource] 既有链路。
-     */
-    private fun openCompareForSearchItem(item: SearchResultItem) {
-        val local = books.firstOrNull { it.bookUrl == item.id }
-            ?: books.firstOrNull { it.name == item.title && it.author == item.author }
-        searchViewModel.openCompareForShelfBook(item.title, item.author, local)
-    }
-
-    /**
      * 半屏点选某源：先随动选中键，再按条目副本接既有链路进入阅读。
      *
      * 分流口径与 [openSearchItem] 一致：
@@ -425,5 +418,36 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
                     launch(Dispatchers.Main) { toastOnUi("删除失败：${it.localizedMessage ?: "未知原因"}") }
                 }
         }
+    }
+
+    /**
+     * X48 书摘卡主导出链：预览确认后走 [ShareCardFlow.export] 同一条装配 → 离屏渲染 → 落盘 →
+     * 系统图片分享；书架侧不另写导出。成功条目交 [ShareCardExporter.shareImages]；图片通道落空
+     * 回落剪贴板纯文本，不伪造成功、不抛崩。协程绑 viewLifecycleOwner，宿主离场即取消。
+     */
+    private fun exportShareCard(input: ShareCardInput, watermark: ShareWatermarkConfig) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val result = ShareCardFlow.export(requireContext(), input, watermark)
+            if (result.items.isNotEmpty()) {
+                ShareCardExporter.shareImages(requireContext(), result.items)
+            } else {
+                sendToClip(plainTextOf(input))
+                toastOnUi(result.failureReason ?: "图片导出失败，书摘文字已复制")
+            }
+        }
+    }
+
+    /** 纯文本兜底：复制书摘四要素到剪贴板（图片通道不可用 / 无障碍路径）。 */
+    private fun copyShareCardPlain(input: ShareCardInput) {
+        sendToClip(plainTextOf(input))
+        toastOnUi("书摘文字已复制")
+    }
+
+    /** 书摘纯文本拼装：书名 / 章节 / 正文 / 进度，缺段不落空分隔符。 */
+    private fun plainTextOf(input: ShareCardInput): String = buildString {
+        append("《").append(input.bookTitle).append("》")
+        if (input.chapterTitle.isNotBlank()) append('\n').append(input.chapterTitle)
+        append('\n').append(input.excerpt)
+        if (input.progressText.isNotBlank()) append('\n').append(input.progressText)
     }
 }

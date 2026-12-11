@@ -127,10 +127,9 @@ internal fun TitleRow(state: InkContentEditState, onRename: (String) -> Unit) {
             }
         }
     }
-    val errorText = localError
-    if (errorText != null) {
+    if (localError != null) {
         BasicText(
-            text = errorText,
+            text = localError!!,
             style = TextStyle(
                 color = ComponentTokens.brandCopper,
                 fontSize = 12.sp,

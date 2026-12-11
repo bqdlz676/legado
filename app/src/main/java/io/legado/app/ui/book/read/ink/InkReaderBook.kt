@@ -1,25 +1,13 @@
 package io.legado.app.ui.book.read.ink
 
-import android.content.Intent
-import android.net.Uri
-import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import io.legado.app.R
 import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.bubble.BubbleCandidate
 import io.legado.app.help.chrono.ContextAnchor
-import io.legado.app.model.ReadAloud
-import io.legado.app.model.ReadBook
-import io.legado.app.service.BaseReadAloudService
-import io.legado.app.core.text.layout.footnote.PlacedNote
-import io.legado.app.ui.association.OpenUrlConfirmActivity
-import io.legado.app.ui.book.read.page.entities.column.ImageColumn
-import io.legado.app.ui.book.read.page.entities.column.TextHtmlColumn
-import io.legado.app.ui.book.read.page.provider.ChapterNoteBridge
 
 /**
  * 阅读页闭环入口（U5-A 对外 Compose 面）。
@@ -54,6 +42,8 @@ fun InkReaderBook(
     onCatalog: () -> Unit,
     onTts: () -> Unit,
     onMenu: () -> Unit,
+    // 对照阅读入口回调：透传至底栏；宿主在 Activity 侧装配 Intent，本组合件不拉起目标页。
+    onParallelReading: () -> Unit,
     onSeek: (Float) -> Unit,
     modifier: Modifier = Modifier,
     controller: InkReadController = rememberInkReadController(),
@@ -79,272 +69,6 @@ fun InkReaderBook(
         controller.syncChapterFromReadBook()
     }
 
-    // 脚注路由（A7）：端口把控制器 / ReadBook 能力灌入，路由只做编排，不自存章 / 页 / 面板真值。
-    val footnoteRoute = remember(controller) {
-        InkFootnoteRoute(
-            object : InkFootnotePort {
-                override fun registerFootnotes(entries: List<FootnoteEntry>) {
-                    controller.registerFootnotes(entries)
-                }
-
-                override fun openFootnote(id: String) {
-                    controller.openFootnote(id)
-                }
-
-                override fun closeFootnote() {
-                    controller.closeFootnote()
-                }
-
-                override fun panelState(): FootnoteState = controller.footnoteState.state
-
-                override fun currentChapterIndex(): Int = ReadBook.durChapterIndex
-
-                override fun currentPageIndex(): Int = ReadBook.durPageIndex
-
-                override fun pageCharSizes(): List<Int> =
-                    ReadBook.curTextChapter?.pages?.map { it.charSize }.orEmpty()
-
-                override fun pageChapterStart(index: Int): Int =
-                    ReadBook.curTextChapter?.getPage(index)?.chapterPosition ?: 0
-
-                override fun pageText(index: Int): String? =
-                    ReadBook.curTextChapter?.getPage(index)?.text
-
-                override fun openChapter(chapterIndex: Int, chapterPos: Int) {
-                    controller.openChapter(chapterIndex, chapterPos)
-                }
-            },
-        )
-    }
-
-    // 章 / 页稳定后重建脚注索引并回灌登记表（章标题段或翻页计数变了就重抽）。
-    LaunchedEffect(controller, controller.pageTick, controller.chromeSegments) {
-        val chapter = ReadBook.curTextChapter ?: return@LaunchedEffect
-        val chapterText = chapter.getContent()
-        footnoteRoute.onChapterSettled(chapterText)
-        // 引擎页脚排布条目（ChapterNoteBridge.entriesOf）并入登记表：登记表同 id 后登记覆盖先登记，
-        // 故桥条目在前、文本抽取条目在后，同 id 以抽取条目为准；注文缺失条目保留标号，面板回落只显标号不造空框。
-        val bridgeEntries = runCatching {
-            val refs = ChapterNoteBridge.refsOf(chapterText)
-            ChapterNoteBridge.entriesOf(
-                refs.map { PlacedNote(ref = it, rows = 0, oversize = false) },
-            )
-        }.getOrDefault(emptyList())
-        controller.registerFootnotes(bridgeEntries + footnoteRoute.index.entries)
-    }
-
-    // 图集路由（C1/C2）：端口回源 ReadBook / 控制器；页面图片目标与章内图集都从当前页列出。
-    val galleryRoute = remember(controller) {
-        InkImageHitRoute(
-            object : InkGalleryPort {
-                override fun hitTransform(): InkHitTransform {
-                    val view = controller.pageView
-                    return InkHitTransform(
-                        scale = 1f,
-                        contentWidth = view.width.toFloat().coerceAtLeast(1f),
-                        contentHeight = view.height.toFloat().coerceAtLeast(1f),
-                    )
-                }
-
-                override fun pageImageTargets(): List<InkMediaTarget> =
-                    controller.currentTextPage()?.lines.orEmpty().flatMap { line ->
-                        line.columns.mapNotNull { column ->
-                            val image = column as? ImageColumn ?: return@mapNotNull null
-                            if (image.src.isBlank()) return@mapNotNull null
-                            InkMediaTarget(
-                                kind = InkMediaKind.Image,
-                                rect = InkMediaRect(
-                                    left = image.start,
-                                    top = line.lineTop,
-                                    right = image.end,
-                                    bottom = line.lineBottom,
-                                ),
-                                src = image.src,
-                            )
-                        }
-                    }
-
-                override fun chapterImageRefs(): List<InkImageRef> =
-                    ReadBook.curTextChapter?.pages.orEmpty().flatMap { page ->
-                        page.lines.flatMap { line ->
-                            line.columns.mapNotNull { column ->
-                                val image = column as? ImageColumn ?: return@mapNotNull null
-                                image.src.takeIf { it.isNotBlank() }?.let { InkImageRef(src = it) }
-                            }
-                        }
-                    }.distinctBy { it.src }
-
-                override fun currentChapterIndex(): Int = ReadBook.durChapterIndex
-
-                override fun currentPageIndex(): Int = ReadBook.durPageIndex
-
-                override fun currentChapterPos(): Int = ReadBook.durChapterPos
-
-                override fun chapterCount(): Int = ReadBook.curTextChapter?.chaptersSize ?: 0
-
-                /** 只有当前章在 `ReadBook` 里有页表；别的章返回 0，回跳由 core 夹首页（未闭合 #3）。 */
-                /**
-                 * 邻章页表：`ReadBook` 只保留 prev / cur / next 三章 `TextChapter`
-                 *（`ReadBook.kt:184-186`），按章号回这三章取 `pageSize`；更远章未加载返回 0，
-                 * core 按「章首页」停降级（未闭合 #18）。
-                 */
-                override fun pageCount(chapterIndex: Int): Int {
-                    val chapter = when (chapterIndex) {
-                        ReadBook.durChapterIndex -> ReadBook.curTextChapter
-                        ReadBook.durChapterIndex - 1 -> ReadBook.prevTextChapter
-                        ReadBook.durChapterIndex + 1 -> ReadBook.nextTextChapter
-                        else -> null
-                    }
-                    return chapter?.pageSize ?: 0
-                }
-
-                override fun openChapter(chapterIndex: Int, chapterPos: Int) {
-                    controller.openChapter(chapterIndex, chapterPos)
-                }
-            },
-        )
-    }
-
-    // 图集跨章两段式回跳（未闭合 #18）：章 / 页稳定后回源比对，章号命中待命目标章补第二段落原位页。
-    LaunchedEffect(controller, controller.pageTick, controller.chromeSegments) {
-        galleryRoute.onChapterSettled()
-    }
-
-    // 链接路由（B1–B4）：端口回源 ReadBook / 控制器；Android 依赖（Intent / Toast）只留在本层。
-    val linkRoute = remember(controller, footnoteRoute) {
-        InkLinkOpenRoute(
-            object : InkLinkPort {
-                override fun hitTransform(): InkHitTransform {
-                    val view = controller.pageView
-                    return InkHitTransform(
-                        scale = 1f,
-                        contentWidth = view.width.toFloat().coerceAtLeast(1f),
-                        contentHeight = view.height.toFloat().coerceAtLeast(1f),
-                    )
-                }
-
-                override fun pageLinkTargets(): List<InkMediaTarget> =
-                    controller.currentTextPage()?.lines.orEmpty().flatMap { line ->
-                        line.columns.mapNotNull { column ->
-                            val html = column as? TextHtmlColumn ?: return@mapNotNull null
-                            val url = html.linkUrl?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
-                            InkMediaTarget(
-                                kind = InkMediaKind.Link,
-                                rect = InkMediaRect(
-                                    left = html.start,
-                                    top = line.lineTop,
-                                    right = html.end,
-                                    bottom = line.lineBottom,
-                                ),
-                                linkUrl = url,
-                                text = html.charData,
-                            )
-                        }
-                    }
-
-                override fun currentChapterIndex(): Int = ReadBook.durChapterIndex
-
-                override fun chapterCount(): Int = ReadBook.curTextChapter?.chaptersSize ?: 0
-
-                /**
-                 * 章引用 → 章序号：仅认纯数字（1 基，越界夹取交给路由的 core 裁决）；
-                 * 书名 / 标题 / URL 形态需要章表，装配层暂无公开访问口，返回 null 不臆造。
-                 */
-                override fun chapterIndexForRef(ref: String): Int? {
-                    val raw = ref.trim()
-                    if (raw.isEmpty() || raw.any { !it.isDigit() }) return null
-                    val oneBased = raw.toIntOrNull() ?: return null
-                    return oneBased - 1
-                }
-
-                /**
-                 * 章内锚点名 → 字符位。
-                 *
-                 * 只接纯数字片段（`#N`，`#` 已由分类器剥除）：基准取 `TextChapter.getContent()`
-                 * （各页 `text` 顺次拼接），与排版 `chapterPosition` 同一坐标系，可直接交
-                 * `openChapter(chapterIndex, chapterPos)`。
-                 * 命名锚点（`<a name>` / `id`）：章源 HTML 经 `ContentProcessor` 拆段 / 缩进 / 简繁 /
-                 * 净化替换后不回存到 `BookChapter` / `TextChapter`，HTML 投影位错位不可反解 →
-                 * 返回 null 出提示，不臆造（断点见 `patch240-anchor/未闭合.md` #1）。
-                 */
-                override fun anchorCharPos(ref: String): Int? {
-                    val chapterText = ReadBook.curTextChapter?.getContent().orEmpty()
-                    return InkAnchorIndexCore.positionOfDigitRef(ref, chapterText)
-                }
-
-                override fun openChapter(chapterIndex: Int, chapterPos: Int) {
-                    controller.openChapter(chapterIndex, chapterPos)
-                }
-
-                /**
-                 * 外链打开（B2）：先确认再跳，口径对齐旧面 `OpenUrlConfirmActivity`
-                 * （`AndroidManifest.xml:523` 注册，Activity 读 extra `uri`）。
-                 * 确认宿主不可用 / scheme 非 http(s) / 地址空白 → 走 `InkExternalOpenCore` 裁决。
-                 */
-                override fun openExternal(url: String): Boolean {
-                    val confirmIntent = Intent(context, OpenUrlConfirmActivity::class.java)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    val hasConfirmHost = confirmIntent.resolveActivity(context.packageManager) != null
-                    return when (InkExternalOpenCore.decide(url, hasConfirmHost)) {
-                        InkExternalOpenCore.Mode.Blocked -> false
-
-                        InkExternalOpenCore.Mode.Confirm -> {
-                            context.startActivity(confirmIntent.putExtra("uri", url))
-                            true
-                        }
-
-                        InkExternalOpenCore.Mode.Direct -> {
-                            val direct = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            if (direct.resolveActivity(context.packageManager) == null) {
-                                false
-                            } else {
-                                context.startActivity(direct)
-                                true
-                            }
-                        }
-                    }
-                }
-
-                /** 兜底提示：不新增 strings.xml 键，统一落既有 `unknown_error` 文案。 */
-                override fun showMessage(messageKey: String) {
-                    Toast.makeText(context, R.string.unknown_error, Toast.LENGTH_SHORT).show()
-                }
-
-                /** 转交脚注：`footnote:` / `note:` 链接直接开注释面板（能跨页就跨页）。 */
-                override fun deferToFootnote(id: String) {
-                    footnoteRoute.openById(id)
-                }
-            },
-        )
-    }
-
-    // 朗读路由（D1–D3）：服务起停与运行态只走既有 ReadAloud / BaseReadAloudService 通道，
-    // 本层只做端口装配，不另存第二份服务状态、不碰 Service 生命周期。
-    val aloudRoute = remember(controller) {
-        InkAloudRoute(
-            object : InkAloudPort {
-                override fun startAloud() = ReadAloud.play(context)
-
-                override fun pauseAloud() = ReadAloud.pause(context)
-
-                override fun resumeAloud() = ReadAloud.resume(context)
-
-                override fun stopAloud() = ReadAloud.stop(context)
-
-                override fun isAloudRunning(): Boolean = BaseReadAloudService.isRun
-
-                override fun isAloudPaused(): Boolean = BaseReadAloudService.pause
-
-                override fun bubbleVisible(): Boolean = controller.bubbleContent != null
-
-                override fun footnoteVisible(): Boolean =
-                    controller.footnoteState.state is FootnoteState.Opened
-            },
-        )
-    }
-
-
     InkReaderShell(
         engineView = controller.pageView,
         host = controller,
@@ -352,31 +76,14 @@ fun InkReaderBook(
         progress = controller.progress,
         pageTick = controller.pageTick,
         scrollTick = controller.scrollTick,
-        layoutMode = controller.layoutMode,
-        boundaryState = controller.boundaryState,
-        onToggleLayoutMode = controller::toggleLayoutMode,
         onCatalog = onCatalog,
         onTts = onTts,
         onMenu = onMenu,
+        onParallelReading = onParallelReading,
         onSeek = onSeek,
         onBubbleAction = actionHandler,
         onCandidateSelect = candidateHandler,
         onFallback = onFallback ?: {},
         modifier = modifier,
-        chromeSegments = controller.chromeSegments,
-        candlelight = controller.themeState.theme.toCandlelightParams(),
-        footnote = footnoteRoute,
-        linkRoute = linkRoute,
-        aloudRoute = aloudRoute,
-        gallery = galleryRoute,
-    )
-
-    // 脚注正文浮层宿主（X43 接线二）：点上标后在正文页直接可见，不依赖阅读设置半屏；
-    // 有跨页回跳目标时按钮为「返回正文」，无目标为「关闭」；注文内二次引用转交路由开对应注。
-    InkFootnoteOverlay(
-        state = controller.footnoteState.state,
-        onClose = { controller.closeFootnote() },
-        onBack = footnoteRoute.backTarget?.let { { footnoteRoute.back() } },
-        onRef = { id -> footnoteRoute.openById(id) },
     )
 }

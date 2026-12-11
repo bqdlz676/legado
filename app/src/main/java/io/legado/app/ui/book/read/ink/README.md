@@ -11,9 +11,6 @@
 | `InkModels.kt` | CharHit / BubbleAnchor / ReaderZone / BubbleState（气泡内容复用模块⑥ `help.bubble.BubbleContent`） |
 | `ZoneClassifier.kt` | 手势分区纯函数：左 1/5、中 3/5、右 1/5、底栏 60dp |
 | `ReaderShellHost.kt` | 壳 ↔ 宿主桥接接口（命中检测 / 翻页 / 查字 / 选词 / 气泡解析） |
-| `ReaderLayoutMode.kt` | 排版方向（竖排 / 横排）→ 翻页形态（掀角 / 滑动）纯策略映射 |
-| `SlideGestureClassifier.kt` | 横排滑动翻页手势纯判定（位移阈值 / 方向 / 纵向压过兜底） |
-| `ReaderBoundaryState.kt` | 章节结构边界状态与纯判定器（空章 / 超长行 / 图片占位计数） |
 | `GestureRouter.kt` | 单击 / 长按统一路由（两种派发模式共用） |
 | `BubblePlacement.kt` | 气泡定位纯函数：上方 8dp、箭头对字心、越界翻下方、不遮当前句 |
 | `InkShellState.kt` | 气泡 / 底栏显隐状态 |

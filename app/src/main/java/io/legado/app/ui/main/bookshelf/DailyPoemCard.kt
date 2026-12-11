@@ -54,6 +54,7 @@ fun DailyPoemCard(modifier: Modifier = Modifier) {
             .clip(RoundedCornerShape(ShelfTokens.CARD_RADIUS_DP.dp))
             .background(ShelfTokens.bgSurface)
             .padding(horizontal = 16.dp, vertical = 14.dp),
+        // 6dp：诗句行距（竖排文本节奏），按字体行高调过，不是块间距；改 8dp 会让四行诗撑出卡片。
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -78,7 +79,7 @@ fun DailyPoemCard(modifier: Modifier = Modifier) {
                 BasicText(
                     text = poem.dynasty,
                     style = TextStyle(
-                        color = ShelfTokens.textTertiary,
+                        color = ShelfTokens.textTertiaryReadable,
                         fontSize = 11.sp,
                         fontFamily = ShelfTokens.serifBody,
                     ),
@@ -107,7 +108,7 @@ fun DailyPoemCard(modifier: Modifier = Modifier) {
             BasicText(
                 text = "${poem.author} 撰",
                 style = TextStyle(
-                    color = ShelfTokens.textTertiary,
+                    color = ShelfTokens.textTertiaryReadable,
                     fontSize = 11.sp,
                     fontFamily = ShelfTokens.serifBody,
                 ),

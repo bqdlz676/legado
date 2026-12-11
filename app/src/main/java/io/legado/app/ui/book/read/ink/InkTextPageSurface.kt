@@ -1,18 +1,26 @@
 package io.legado.app.ui.book.read.ink
 
 import android.view.ViewGroup
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
-import io.legado.app.R
 import io.legado.app.ui.book.read.page.ContentTextView
 import io.legado.app.ui.book.read.page.provider.ChapterProvider
 
@@ -34,20 +42,31 @@ import io.legado.app.ui.book.read.page.provider.ChapterProvider
  *
  * @param host 壳 ↔ 宿主桥接实现，出页 / 状态缝唯一入口。
  * @param pageTick 翻页计数：变化即重取出页缝刷新上屏页（与控制器 pageTick 同源）。
- * @param aloudSpanStart 朗读字位（页内相对偏移）：非空即按引擎原生口径置 `isReadAloud`，
- *        行 / 列变色由 `TextLine` / `TextColumn` 既有通道自绘；null 表示清标志（非朗读态）。
  */
 @Composable
 fun InkTextPageSurface(
     host: ReaderShellHost,
     pageTick: Int,
     modifier: Modifier = Modifier,
-    aloudSpanStart: Int? = null,
+    /** 排版失败态的重试出口；null 时只给文案不给按钮（宿主未接时不留死按钮）。 */
+    onRetry: (() -> Unit)? = null,
 ) {
     // 翻页 / 进章后按最新页序重取状态；页对象本身仍在 update 内出页缝现取，不在此缓存文本。
     val state = remember(host, pageTick) { host.textPageState() }
+    val hint = InkEmptyStates.hintFor(state)
+    // 整页朗读锚点：视障用户滑读时先听到「第 3 页，共 12 页」，才知道自己在哪一页；
+    // 只挂一次、只报页序不报章名，避免每次翻页重复念章节标题。
+    val pageA11y = (state as? InkTextPageState.Ready)?.let {
+        InkA11y.announcePage(it.pageIndex, it.pageCount)
+    }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .semantics(mergeDescendants = false) {
+                if (pageA11y != null) contentDescription = pageA11y
+            },
+    ) {
         AndroidView(
             factory = { ctx ->
                 ContentTextView(ctx, null).apply {
@@ -71,39 +90,63 @@ fun InkTextPageSurface(
                     ChapterProvider.paddingRight,
                     ChapterProvider.paddingBottom,
                 )
-                // 朗读高亮（D3）：先按朗读字位置 / 清引擎原生 isReadAloud，再上屏，
-                // 颜色由 TextLine / TextColumn 既有 drawColor 通道出，不另叠覆盖层。
-                host.currentTextPage()?.let { page ->
-                    if (aloudSpanStart != null) {
-                        page.upPageAloudSpan(aloudSpanStart)
-                    } else {
-                        page.removePageAloudSpan()
-                    }
-                    view.setContent(page)
-                }
+                host.currentTextPage()?.let(view::setContent)
             },
             modifier = Modifier.fillMaxSize(),
         )
 
-        if (state !is InkTextPageState.Ready) {
-            BasicText(
-                text = stringResource(emptyMessageRes(state)),
+        if (hint != null) {
+            // 四态各有独立文案（不共用「内容为空」一句）：用户看到的第一句话必须能区分
+            // 「没打开书 / 章在载 / 章真的空 / 排版没出页」，否则四条边界在用户眼里是同一条。
+            Column(
                 modifier = Modifier.align(Alignment.Center),
-                style = TextStyle(
-                    fontFamily = InkFonts.composeFamily,
-                    fontSize = 14.sp,
-                    color = InkTokens.TEXT_SECONDARY,
-                ),
-            )
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                BasicText(
+                    text = hint.title,
+                    style = TextStyle(
+                        fontFamily = InkFonts.composeFamily,
+                        fontSize = 14.sp,
+                        color = InkTokens.TEXT_SECONDARY,
+                    ),
+                )
+                Spacer(Modifier.height(6.dp))
+                BasicText(
+                    text = hint.detail,
+                    style = TextStyle(
+                        fontFamily = InkFonts.composeFamily,
+                        fontSize = 12.sp,
+                        color = InkTokens.TEXT_SECONDARY.copy(alpha = 0.75f),
+                    ),
+                )
+                if (hint.retryable && onRetry != null) {
+                    Spacer(Modifier.height(10.dp))
+                    // 重试入口必须是 ≥48dp 的可点区（长计划 N-045 残留项）：文案只有两个字，
+                    // 视觉尺寸不变但可点区撑到 48dp，避免拇指点空；Role.Button 让 TalkBack 念「按钮」。
+                    Box(
+                        modifier = Modifier
+                            .sizeIn(
+                                minWidth = InkTokens.MIN_TOUCH_TARGET_DP,
+                                minHeight = InkTokens.MIN_TOUCH_TARGET_DP,
+                            )
+                            .clickable(onClick = onRetry)
+                            .semantics {
+                                role = Role.Button
+                                contentDescription = InkA11y.A11Y_RETRY
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        BasicText(
+                            text = "重试",
+                            style = TextStyle(
+                                fontFamily = InkFonts.composeFamily,
+                                fontSize = 13.sp,
+                                color = InkTokens.TEXT_ACCENT,
+                            ),
+                        )
+                    }
+                }
+            }
         }
     }
-}
-
-/** 四类空态 → 文案资源映射；就绪态不调用本映射。 */
-private fun emptyMessageRes(state: InkTextPageState): Int = when (state) {
-    is InkTextPageState.NoBook -> R.string.book_not_exist
-    is InkTextPageState.NoChapter -> R.string.content_empty
-    is InkTextPageState.EmptyContent -> R.string.content_empty
-    is InkTextPageState.LayoutFailed -> R.string.unknown_error
-    is InkTextPageState.Ready -> R.string.data_loading
 }

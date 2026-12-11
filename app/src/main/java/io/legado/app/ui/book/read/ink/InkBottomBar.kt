@@ -22,16 +22,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.audio.InkSoundPool
-import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.audio.SfxMode
 import io.legado.app.audio.SfxModePrefStore
+import io.legado.app.audio.SfxModeToast
 import io.legado.app.utils.defaultSharedPreferences
-import io.legado.app.audio.sfx.SfxPlaybackEntry
-import io.legado.app.utils.toastOnUi
 
 /**
  * 阅读底栏（契约第五节：底栏 60dp 用 Compose 全吃）。
@@ -47,9 +47,11 @@ fun InkBottomBar(
     onCatalog: () -> Unit,
     onTts: () -> Unit,
     onMenu: () -> Unit,
+    // 对照阅读入口：仅做导航回调（拉起 ParallelReadingActivity），不读/写阅读进度、字号、主题、翻页模式；
+    // 适用条件：竖排壳底栏与既有目录/朗读/更多同级，走同一 BarAction 墨触写法，不另造菜单框架。
+    onParallelReading: () -> Unit,
     onSeek: (Float) -> Unit,
     modifier: Modifier = Modifier,
-    ttsLabel: String = "朗读",
 ) {
     val clamped = progress.coerceIn(0f, 1f)
     val context = LocalContext.current
@@ -101,17 +103,22 @@ fun InkBottomBar(
                     .padding(horizontal = 16.dp),
             )
 
-            // 朗读三态文案（D1）：Idle「朗读」/ Reading「暂停」/ Paused「续播」，由壳按状态位传。
-            BarAction(ttsLabel, onClick = onTts)
+            BarAction("朗读", onClick = onTts)
+            // 对照阅读：与「朗读」「更多」同级的直出动作，点击只把事件回传宿主 Activity 拉起对照面板；
+            // 本层不持有目标 Activity、不做取数，章节正文/批注由 ParallelReadingActivity 自 ReadBook 只读。
+            BarAction("对照阅读", onClick = onParallelReading)
             BarAction("更多", onClick = onMenu)
 
             // D27 阅读底栏最右端三态扬声器：点一下循环切 🔊/🔈/🔇，toast 浮出当前态文案。
             SfxToggleButton(
                 mode = mode,
                 onClick = {
+                    // 这里刻意不播 tap_button：本按钮就是音效总闸，按下去先响一声再关掉会像「关了还在响」。
+                    // 反馈改由图标三态变化 + toast 文案承担。
                     val next = InkSoundPool.cycleMode()
                     mode = next
-                    context.toastOnUi(next.toastLabel)
+                    // 同设置页口径：1s 自动消失，而不是平台 SHORT 的 ≈2s。
+                    SfxModeToast.show(context, next.toastLabel)
                 },
             )
         }
@@ -129,10 +136,7 @@ fun InkBottomBar(
 
 @Composable
 private fun BarAction(label: String, onClick: () -> Unit) {
-    InkIconButton(onClick = {
-        SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_TAP_BUTTON)
-        onClick()
-    }, modifier = Modifier.padding(horizontal = 10.dp)) {
+    InkIconButton(onClick = onClick, modifier = Modifier.padding(horizontal = 10.dp)) {
         Box(modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)) {
             BasicText(
                 text = label,
@@ -153,7 +157,13 @@ private fun BarAction(label: String, onClick: () -> Unit) {
 @Composable
 private fun SfxToggleButton(mode: SfxMode, onClick: () -> Unit) {
     InkIconButton(onClick = onClick, modifier = Modifier.padding(horizontal = 10.dp)) {
-        Box(modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)) {
+        Box(
+            modifier = Modifier
+                .padding(vertical = 8.dp, horizontal = 4.dp)
+                // 三态可见符号是 emoji，读屏读出来只有「喇叭」两个字：补一句人话描述当前档位，
+                // 与沙盘喇叭（ReplayScreen）同口径，判据 6 的「三态都有 contentDescription」两处一致。
+                .semantics { contentDescription = "音效反馈：${mode.toastLabel}；点一下切换" },
+        ) {
             BasicText(
                 text = mode.glyph,
                 style = TextStyle(

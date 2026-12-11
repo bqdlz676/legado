@@ -8,13 +8,17 @@ import io.legado.app.core.compute.card.ExportPlanner
 import io.legado.app.core.compute.card.ExportSource
 import io.legado.app.core.compute.card.TextWrap
 import io.legado.app.core.compute.card.WrapMode
+import io.legado.app.core.compute.card.WrappedLine
 import io.legado.app.core.compute.card.watermark.mark.ToneTier
 import io.legado.app.core.compute.card.watermark.mark.WatermarkBox
+import io.legado.app.core.compute.card.watermark.mark.WatermarkFit
 import io.legado.app.core.compute.card.watermark.mark.WatermarkFits
 import io.legado.app.core.compute.card.watermark.mark.WatermarkKind
 import io.legado.app.core.compute.card.watermark.mark.WatermarkOpacity
 import io.legado.app.core.compute.card.watermark.sign.BodyLineBox
+import io.legado.app.core.compute.card.watermark.sign.GuardVerdict
 import io.legado.app.core.compute.card.watermark.sign.SignatureAlign
+import io.legado.app.core.compute.card.watermark.sign.SignatureBand
 import io.legado.app.core.compute.card.watermark.sign.SignatureGuards
 import io.legado.app.core.compute.card.watermark.sign.SignatureLayouts
 import io.legado.app.core.compute.card.watermark.sign.SignatureTexts
@@ -57,6 +61,12 @@ object ShareCardLayoutBridge {
 
     /** 署名条字号（px）。 */
     private const val SIGN_FONT_PX: Int = 20
+
+    /** 斜纹格内印文字号（px）：与渲染层 `TILE_TEXT_FONT_PX` 同口径，折行容量按此字身换算。 */
+    private const val TILE_CELL_FONT_PX: Int = 18
+
+    /** 斜纹格内左右内边距（px）：印文不贴格边线，旋转后仍不出格。 */
+    private const val TILE_CELL_PAD_PX: Int = 10
 
     /**
      * 装配一序列分享卡帧。
@@ -109,7 +119,16 @@ object ShareCardLayoutBridge {
         val pages = bodyWrapped.chunked(linesPerCard)
         val pageCount = pages.size
 
-        return pages.mapIndexed { index, bodyLines ->
+        return pages.mapIndexed { index, rawBodyLines ->
+            // 署名条相交减行（契约 §减行由上层执行）：守卫判下移仍出画布时，在正文侧减末行让位，
+            // 不让署名条硬盖正文；其余档位不减行。
+            val bodyLines = if (watermark.enabled &&
+                watermark.kind == WatermarkKind.FooterSignature
+            ) {
+                trimBodyForSignature(rawBodyLines, titleLines.size, cardW, cardH, footerText, watermark)
+            } else {
+                rawBodyLines
+            }
             val plate = CardPlates.measure(
                 widthPx = cardW,
                 heightPx = cardH,
@@ -148,6 +167,82 @@ object ShareCardLayoutBridge {
         val parts = listOf(input.author.trim(), input.chapterTitle.trim(), input.progressText.trim())
             .filter { it.isNotEmpty() }
         return if (parts.isEmpty()) "落文书摘" else parts.joinToString(" · ")
+    }
+
+    /**
+     * 署名条相交减行迭代（契约 `GuardVerdict.needsTrimBody`：减行由上层执行）。
+     *
+     * 守卫判「下移仍出画布」时，不在正文上硬盖署名条，而是正文侧逐行减末行让位；
+     * 减到正文只剩一行为止——再减无正文可让，交守卫下移收口。每次减行后按新行数重丈量、
+     * 重判守卫，不在旧矩形上叠算。
+     */
+    private fun trimBodyForSignature(
+        bodyLines: List<WrappedLine>,
+        titleLineCount: Int,
+        cardW: Int,
+        cardH: Int,
+        footerText: String,
+        cfg: ShareWatermarkConfig,
+    ): List<WrappedLine> {
+        var lines = bodyLines
+        var budget = signatureBudget(lines.size, titleLineCount, cardW, cardH, footerText, cfg)
+        while (budget.guard.needsTrimBody && lines.size > 1) {
+            lines = lines.dropLast(1)
+            budget = signatureBudget(lines.size, titleLineCount, cardW, cardH, footerText, cfg)
+        }
+        return lines
+    }
+
+    /** 署名条预算回执：文案 / 拟合字号 / 条位 / 守卫判定，减行迭代与署名档落点共用。 */
+    private data class SignatureBudget(
+        val text: String,
+        val fit: WatermarkFit,
+        val band: SignatureBand,
+        val guard: GuardVerdict,
+    )
+
+    /** 署名条版式预算：拟合 → 排条 → 正文末行守卫；纯数值，不持 Paint / View。 */
+    private fun signatureBudget(
+        bodyLineCount: Int,
+        titleLineCount: Int,
+        cardW: Int,
+        cardH: Int,
+        footerText: String,
+        cfg: ShareWatermarkConfig,
+    ): SignatureBudget {
+        val signText = cfg.stampText?.trim().ifNullOrEmpty { footerText }
+        val innerWidth = cardW - PADDING_PX * 2
+        val fit = WatermarkFits.fit(
+            text = signText,
+            fontSizePx = SIGN_FONT_PX,
+            availableWidthPx = innerWidth,
+            minFontSizePx = STAMP_MIN_FONT_PX,
+        )
+        val band = SignatureLayouts.arrange(
+            canvasWidthPx = cardW,
+            canvasHeightPx = cardH,
+            textWidthPx = fit.estimatedWidthPx,
+            fontSizePx = SIGN_FONT_PX,
+            paddingPx = PADDING_PX,
+            align = SignatureAlign.BOTTOM_RIGHT,
+        )
+        // 正文末行矩形：顶边 = 当前行数丈量出的正文顶边 + (行数−1)×单行高。
+        val measure = CardPlates.measure(
+            widthPx = cardW,
+            heightPx = cardH,
+            paddingPx = PADDING_PX,
+            titleLines = titleLineCount,
+            bodyLines = bodyLineCount,
+            footerLines = 1,
+        )
+        val bodyLastLine = BodyLineBox(
+            x = PADDING_PX,
+            y = measure.bodyTopPx + (bodyLineCount - 1).coerceAtLeast(0) * CardPlates.BODY_LINE_PX,
+            width = innerWidth,
+            height = CardPlates.BODY_LINE_PX,
+        )
+        val guard = SignatureGuards.guard(bodyLastLine, band, cardH)
+        return SignatureBudget(text = signText, fit = fit, band = band, guard = guard)
     }
 
     /** 按水印档位装配落点；盒位 / 拟合 / 网格 / 守卫全部走内核公开 API。 */
@@ -203,6 +298,14 @@ object ShareCardLayoutBridge {
                     skippedCells = count.skippedCells,
                     downgradeNeeded = count.skippedRatio > 0.5f,
                 )
+                // 斜纹长文案折行：按标准格宽减双侧内边距后折算字宽单位，逐行切好挂到格内；
+                // 格高容纳不下的行由渲染层按格高裁行，不出界、不压字。
+                val availablePx = (lattice.pitchXPx - TILE_CELL_PAD_PX * 2).coerceAtLeast(1)
+                val tileLines = TextWrap.wrap(
+                    text = stampText,
+                    capacityUnits = availablePx / TILE_CELL_FONT_PX.toFloat(),
+                    indentFirst = false,
+                ).map { it.text }
                 WatermarkPlacement.Tiled(
                     lattice = lattice,
                     angle = angle,
@@ -211,38 +314,25 @@ object ShareCardLayoutBridge {
                     trace = trace,
                     opacity = opacity,
                     text = stampText,
+                    lines = tileLines,
                 )
             }
 
             WatermarkKind.FooterSignature -> {
-                val fit = WatermarkFits.fit(
-                    text = footerText,
-                    fontSizePx = SIGN_FONT_PX,
-                    availableWidthPx = plate.innerWidthPx,
-                    minFontSizePx = STAMP_MIN_FONT_PX,
+                val budget = signatureBudget(
+                    bodyLineCount = bodyLineCount,
+                    titleLineCount = plate.titleBand.lineCount,
+                    cardW = cardW,
+                    cardH = cardH,
+                    footerText = footerText,
+                    cfg = cfg,
                 )
-                val band = SignatureLayouts.arrange(
-                    canvasWidthPx = cardW,
-                    canvasHeightPx = cardH,
-                    textWidthPx = fit.estimatedWidthPx,
-                    fontSizePx = SIGN_FONT_PX,
-                    paddingPx = plate.paddingPx,
-                    align = SignatureAlign.BOTTOM_RIGHT,
-                )
-                // 正文最后一行矩形：顶边 = 正文顶边 + (行数−1)×单行高。
-                val bodyLastLine = BodyLineBox(
-                    x = plate.paddingPx,
-                    y = plate.bodyTopPx + (bodyLineCount - 1) * CardPlates.BODY_LINE_PX,
-                    width = plate.innerWidthPx,
-                    height = CardPlates.BODY_LINE_PX,
-                )
-                val guard = SignatureGuards.guard(bodyLastLine, band, cardH)
                 WatermarkPlacement.Signature(
-                    band = guard.adjustedBand,
-                    fit = fit,
-                    guard = guard,
+                    band = budget.guard.adjustedBand,
+                    fit = budget.fit,
+                    guard = budget.guard,
                     opacity = opacity,
-                    text = footerText,
+                    text = budget.text,
                 )
             }
         }

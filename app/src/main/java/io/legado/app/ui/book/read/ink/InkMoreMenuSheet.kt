@@ -28,6 +28,8 @@ import io.legado.app.ui.components.InkHalfSheet
  * @param onDismiss 遮罩 / 返回 / 下拉关闭请求。
  * @param onOpenContentEdit 点击「内容编辑」。
  * @param onOpenStyle 点击「正文样式」。
+ * @param onOpenShareCard 点击「分享书摘」：摘当前页文字做卡片（原文为空时由宿主不弹层）。
+ * @param onAddBookmark 点击「加书签」：以字符偏移落一条书签（同处重复点按由宿主判重）。
  */
 @Composable
 fun InkMoreMenuSheet(
@@ -35,6 +37,8 @@ fun InkMoreMenuSheet(
     onDismiss: () -> Unit,
     onOpenContentEdit: () -> Unit,
     onOpenStyle: () -> Unit,
+    onOpenShareCard: () -> Unit,
+    onAddBookmark: () -> Unit,
 ) {
     if (!visible) return
 
@@ -48,10 +52,13 @@ fun InkMoreMenuSheet(
         content = {
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                // 菜单行间距 8dp：间距下限 8dp（原 4dp 低于下限）；行高本身由 MenuRow 内边距给，改 8dp 不再挤。
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 MenuRow(label = "内容编辑", onClick = onOpenContentEdit)
                 MenuRow(label = "正文样式", onClick = onOpenStyle)
+                MenuRow(label = "加书签", onClick = onAddBookmark)
+                MenuRow(label = "分享书摘", onClick = onOpenShareCard)
             }
         },
     )

@@ -4,8 +4,8 @@ import android.view.View
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -20,7 +20,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import io.legado.app.help.bubble.contract.Action
 import io.legado.app.help.bubble.BubbleCandidate
 import io.legado.app.help.bubble.BubbleContent
-import io.legado.app.help.candlelight.CandlelightParams
 import io.legado.app.model.ReadBook
 
 /**
@@ -37,43 +36,14 @@ import io.legado.app.model.ReadBook
  *  - [detectTapGestures] 只吃 tap / longPress，不注册任何 drag 检测器，
  *    滑动不消费，必须回 View；真机若 View 收不到滑动，切 [DispatchMode.ViewBridge]。
  *
- * 页眉 / 页脚装配（patch235）：槽位文本由 [chromeSlots] 给出；槽位字号颜色由
- * [textStyle] 传入；页眉 / 页脚行内边距由 [headerPadding] / [footerPadding] 传入，
- * 壳层再与系统安全区 [topSafePx] / [bottomSafePx] 取 max（纯函数 [InkChromeMetrics]）；
- * 装饰线由 [dividerSpec] 裁决，缺省 spec 不出线；线的纵向位置随行高 / 字号
- * （[InkChromeMetrics.headerLineYDp] / [footerLineYDp]）估算。
- *
- * 字号预算（W7-A / W23 接线）：[BoxWithConstraints] 视口整页高度经
- * [InkChromeBudget.fitStyleFor] 裁决——正文保底高随字号自适应放大（W20
- * [InkChromeBudget.bodyFloorDpFor]），可用高度 = 视口高 − 自适应保底高 − 底栏高；
- * 常规排版（两行总高 ≤ 可用高度）原样使用 [textStyle]，行为 0 变化；异常场景
- * （超大字号 / 超小屏）才按 1sp 步进降档到放得下（触底 9sp）。降档后的
- * 样式同时喂给页眉页脚浮层与两条装饰线的 y 估算，保证线不压字。
- *
- * 宽度预截断接线（W23）：`BoxWithConstraints` 内按行总宽扣行内左右 padding 后
- * 三等分六槽净宽 dp 表（页眉左 / 中 / 右 0/1/2、页脚左 / 中 / 右 3/4/5，顺序同
- * [InkChromeLayout] 槽序号常量），与系统字体倍率 `LocalDensity.current.fontScale`
- * 一并传入 `InkChromeOverlay`；宽度表经 [InkChromeLayout.widthTableUsable] 裁决，
- * 不可用（空表 / 非有限值 / 负值 / 尺寸不足）时回落空表，走接线前旧路径。
- *
  * @param engineView 分页引擎自绘 View，由宿主控制器创建传入。
  * @param host 壳 ↔ 宿主桥接实现。
  * @param bubbleContent 解析出的气泡内容；null 表示无气泡（含兜底 Missing 态）。
  * @param pageTick 翻页计数：变化即关闭气泡。
  * @param scrollTick 滚动计数：变化即关闭气泡。
- * @param candlelight 烛光叠层参数；恒等（关闭）时叠层不绘制，见 [CandlelightOverlay]。
  * @param dispatchMode 触摸派发模式；默认 ComposeOverlay，真机异常时切 ViewBridge。
  * @param onFallback 兜底入口回调（"web" 联网 / "notebook" 生字本）；保留位，
  *                   具体气泡内入口由 U5-B 的 InkBubble 按 allowWebSearch / allowNotebook 唤起。
- * @param textStyle 槽位文本样式（字号 / 颜色 / 单行省略）；缺省 [ChromeTextStyle] 基线。
- * @param headerPadding 页眉行配置边距 dp；壳层叠加顶部安全区后落 [InkChromeOverlay]。
- * @param footerPadding 页脚行配置边距 dp；壳层叠加底部安全区后落 [InkChromeOverlay]。
- * @param dividerSpec 装饰线规格；缺省 [ChromeDividerSpec]（不出线）。
- * @param topSafePx 顶部安全区 Dp（状态栏 / cutout）；页眉上边距与之取 max。
- * @param bottomSafePx 底部安全区 Dp（导航条）；页脚下边距与之取 max。
- * @param autoCollapse 自适应收起总开关；默认 `false`（现状行为 0 变化）。打开后按
- *        [InkChromeAutoCollapse] 三档裁决收起页眉 / 页脚；关闭时裁决恒为两行都留，
- *        不进入档位计算。
  */
 @Composable
 fun InkReaderShell(
@@ -86,60 +56,19 @@ fun InkReaderShell(
     onCatalog: () -> Unit,
     onTts: () -> Unit,
     onMenu: () -> Unit,
+    // 对照阅读导航回调：由壳顶栏按钮透传给宿主 Activity；本层只做透传，不触达 ReadBook 阅读状态。
+    onParallelReading: () -> Unit,
     onSeek: (Float) -> Unit,
     onBubbleAction: (Action) -> Unit,
     onCandidateSelect: (BubbleCandidate) -> Unit,
     modifier: Modifier = Modifier,
-    chromeSegments: InkChromeSegments = InkChromeSegments(),
-    chromeSlots: ChromeSlotTexts? = null,
-    candlelight: CandlelightParams = CandlelightParams.disabled(),
     onFallback: (String) -> Unit = {},
     dispatchMode: DispatchMode = DispatchMode.ComposeOverlay,
     state: ReaderShellState = rememberReaderShellState(dispatchMode),
-    textStyle: ChromeTextStyle = ChromeTextStyle(),
-    headerPadding: ChromeRowPadding = ChromeRowPadding(),
-    footerPadding: ChromeRowPadding = ChromeRowPadding(),
-    dividerSpec: ChromeDividerSpec = ChromeDividerSpec(),
     topSafePx: Dp = 0.dp,
-    bottomSafePx: Dp = 0.dp,
-    autoCollapse: Boolean = false,
 ) {
     val density = LocalDensity.current
     val bottomBarPx = with(density) { InkTokens.BOTTOM_BAR_HEIGHT.toPx() }
-
-    // 底栏占位（H22，W7-C 实证 + W7-D 纯函数）：底栏是本壳最后一个子节点、Z 序最高，
-    // 展开态 60dp 不透明纸面（InkBottomBar 的 height(BOTTOM_BAR_HEIGHT) + bgSurface），
-    // 页脚行只按 6dp 内缩就会整条落在底栏条带内被盖住。占位与底部安全区是两段独立
-    // 占位（导航条在底栏之下），必须相加而不是取 max。
-    val barReserveDp = InkChromeMetrics.chromeBottomReserveDp(
-        barVisible = state.barVisible,
-        barHeightDp = InkTokens.BOTTOM_BAR_HEIGHT.value,
-    )
-
-    // 页眉 / 页脚实际行内边距：配置八值 + 系统安全区取 max（metrics 纯函数，负数夹 0）；
-    // 页脚下边距再叠加底栏占位，使六槽与装饰线整体抬到底栏之上。
-    val headerRow = InkChromeMetrics.headerPadding(
-        leftDp = headerPadding.leftDp.toInt(),
-        rightDp = headerPadding.rightDp.toInt(),
-        topDp = headerPadding.topDp.toInt(),
-        bottomDp = headerPadding.bottomDp.toInt(),
-        topSafeDp = topSafePx.value,
-    )
-    val footerRow = InkChromeMetrics.footerPadding(
-        leftDp = footerPadding.leftDp.toInt(),
-        rightDp = footerPadding.rightDp.toInt(),
-        topDp = footerPadding.topDp.toInt(),
-        bottomDp = footerPadding.bottomDp.toInt(),
-        bottomSafeDp = bottomSafePx.value,
-    ).let { base ->
-        base.copy(
-            bottomDp = InkChromeMetrics.footerBottomWithBarDp(
-                configuredBottomDp = footerPadding.bottomDp.toInt(),
-                safeBottomDp = bottomSafePx.value,
-                reserveDp = barReserveDp,
-            ).toFloat(),
-        )
-    }
 
     // 壳侧包装：命中先记录锚点（气泡定位用），再交宿主解析 / 关闭。
     val shellHost = remember(host, state) {
@@ -166,13 +95,18 @@ fun InkReaderShell(
         state.dismissBubble()
     }
 
+    // 装配层信号：每翻一页/滚一屏，用真实刻度触发一次 reading 域状态机；不参与渲染与翻页判定。
+    LaunchedEffect(pageTick, scrollTick) {
+        io.legado.app.assembly.HostSignals.readerTurn(pageTick, scrollTick)
+    }
+
     // 语速桥（core ReadingPaceEstimator 接线）：切章清空旧节奏样本；每次翻页 / 滚动把本页字数
     // 与剩余字数喂给桥，脚注行出本段字/分与剩余时长区间。进度真值仍读 ReadBook，桥不存镜像。
     val paceChapterUrl = ReadBook.curTextChapter?.chapter?.url.orEmpty()
     LaunchedEffect(paceChapterUrl) { InkPaceBridge.reset() }
     LaunchedEffect(pageTick, scrollTick) {
         val chapter = ReadBook.curTextChapter
-        val pageChars = shellHost.currentTextPage()?.text?.length ?: 0
+        val pageChars = host.currentTextPage()?.text?.length ?: 0
         val remaining = chapter?.getUnRead(ReadBook.durPageIndex)?.length ?: 0
         InkPaceBridge.recordTurn(pageChars, InkPaceBridge.isNightNow())
         InkPaceBridge.refresh(remaining)
@@ -202,85 +136,6 @@ fun InkReaderShell(
         val viewW = maxWidth.value
         val viewH = maxHeight.value
 
-        // W23：六槽净宽 dp 表。页眉三槽扣页眉左右 padding、页脚三槽扣页脚左右 padding；
-        // 顺序与 InkChromeLayout 槽序号常量一致（页眉 0/1/2，页脚 3/4/5）。槽间空隙
-        // 口径 = 0dp：Row 现有 weight 等分，无显式 Spacer / spacedBy（见 Layout 纯函数）。
-        // 宽度表不可用时回落空表，预截断整条路径不触发，行为与接线前 0 变化。
-        val fontScale = density.fontScale
-        // 六槽净宽表只取决于视口宽与两行左右 padding；表本身不随 fontScale / 样式变化。
-        // 提 remember 缓存：输入不变时不重建两张三槽表与拼接六槽表（稳态 0 List、0 Float 装箱）。
-        val slotWidthsDp = remember(maxWidth, headerRow, footerRow) {
-            val headerSlotWidths = InkChromeLayout.rowSlotWidthsDp(
-                rowWidthDp = maxWidth.value,
-                leftPaddingDp = headerRow.leftDp,
-                rightPaddingDp = headerRow.rightDp,
-            )
-            val footerSlotWidths = InkChromeLayout.rowSlotWidthsDp(
-                rowWidthDp = maxWidth.value,
-                leftPaddingDp = footerRow.leftDp,
-                rightPaddingDp = footerRow.rightDp,
-            )
-            headerSlotWidths + footerSlotWidths
-        }
-        val effectiveSlotWidths = if (InkChromeLayout.widthTableUsable(slotWidthsDp)) {
-            slotWidthsDp
-        } else {
-            emptyList()
-        }
-
-        // 字号预算裁决：可用高度 = 视口高 − 自适应保底高；两行总高超预算才降档，
-        // 常规排版原样返回 textStyle 实例，行为 0 变化。降档后样式同时供浮层与装饰线 y
-        // 使用，同字号保证线不压字。
-        // 底栏高度不再单列：底栏占位已叠加进 footerRow.bottomDp（H22），两行总高估算里
-        // 已含这 60dp，若这里再传 bottomBarDp 会重复扣减，故固定传 0f。
-        // remember 键覆盖全部入参：视口高、样式、两行 padding、底栏可见态、宽度表、字体倍率。
-        val fittedStyle = remember(
-            maxHeight,
-            textStyle,
-            headerRow,
-            footerRow,
-            state.barVisible,
-            effectiveSlotWidths,
-            fontScale,
-        ) {
-            InkChromeBudget.fitStyleFor(
-                fontSizeSp = textStyle.fontSizeSp,
-                preferred = textStyle,
-                viewHeightDp = maxHeight.value,
-                bottomBarDp = 0f,
-                headerTopDp = headerRow.topDp,
-                headerBottomDp = headerRow.bottomDp,
-                footerTopDp = footerRow.topDp,
-                footerBottomDp = footerRow.bottomDp,
-            )
-        }
-
-        // W79：autoCollapse 总开关（默认关，行为 0 变化）。打开后按 [InkChromeAutoCollapse]
-        // 三档裁决收起页眉 / 页脚；关闭时裁决恒为两行都留，与接线前逐字节等价。
-        // 行高口径：正文 20sp × fontScale × LINE_HEIGHT_FACTOR（同 AutoCollapse 测试口径）；
-        // 行带实占 = 上下边距 + 字号行高（fontScale 折算）。
-        val collapsePlan = InkChromeAutoCollapse.autoCollapsePlan(
-            viewHeightDp = maxHeight.value,
-            headerRowsDp = headerRow.topDp + headerRow.bottomDp +
-                fittedStyle.fontSizeSp * fontScale * InkChromeMetrics.LINE_HEIGHT_FACTOR,
-            footerRowsDp = footerRow.topDp + footerRow.bottomDp +
-                fittedStyle.fontSizeSp * fontScale * InkChromeMetrics.LINE_HEIGHT_FACTOR,
-            bodyMinLines = InkChromeAutoCollapse.DEFAULT_BODY_MIN_LINES,
-            lineHeightDp = 20f * fontScale * InkChromeMetrics.LINE_HEIGHT_FACTOR,
-            autoCollapse = autoCollapse,
-        )
-
-        // 装饰线纵向位置：按行内边距 + 降档后字号行高估算，线不压字、不整屏覆盖（纯函数）。
-        val headerLineYDp = InkChromeMetrics.headerLineYDp(
-            topDp = headerRow.topDp.toInt(),
-            fontSizeSp = fittedStyle.fontSizeSp,
-            bottomDp = headerRow.bottomDp.toInt(),
-        )
-        val footerLineYDp = InkChromeMetrics.footerLineYDp(
-            fontSizeSp = fittedStyle.fontSizeSp,
-            bottomDp = footerRow.bottomDp.toInt(),
-        )
-
         // 1) 分页引擎自绘 View（底层，不动）
         AndroidView(
             factory = { engineView },
@@ -294,62 +149,6 @@ fun InkReaderShell(
             pageTick = pageTick,
         )
 
-        // 1c) 页眉页脚六槽对位浮层（patch233：六槽 + 占位符真替换；patch235：样式 / 边距接线）；
-        // 空白段不落字，不遮翻页手势区。未给六槽快照时回落旧四段口径（patch210 视觉不回退）。
-        // 六槽快照：collapsePlan 只收不放——档位隐藏行时与既有模式门禁 headerVisible /
-        // footerVisible 合取；开关关闭时 plan 两行都留，结果与接线前一致。
-        val shellSlots = run {
-            val base = chromeSlots ?: ChromeSlotTexts.fromSegments(chromeSegments)
-            base.copy(
-                headerVisible = collapsePlan.headerVisible && base.headerVisible,
-                footerVisible = collapsePlan.footerVisible && base.footerVisible,
-            )
-        }
-        InkChromeOverlay(
-            slots = shellSlots,
-            modifier = Modifier.fillMaxSize(),
-            textStyle = fittedStyle,
-            headerPadding = headerRow,
-            footerPadding = footerRow,
-            slotWidthsDp = effectiveSlotWidths,
-            fontScale = fontScale,
-        )
-
-        // 1c-2) 装饰线：页眉 / 页脚分隔线可见性由配置 + 槽位行可见性裁决（见 InkChromeDividers.spec）；
-        // 缺省 spec 不出线。叠在浮层之上、手势层之下，不消费手势。线 y 随行高 / 字号跟随。
-        InkChromeDivider(
-            spec = dividerSpec,
-            modifier = Modifier.fillMaxSize(),
-            headerLineYDp = headerLineYDp,
-            footerLineYDp = footerLineYDp,
-        )
-
-        // X4 头尾提示条（旧壳头 / 尾 ReaderInfoView 的 Compose 等价物）：六槽浮层该行三槽全空时，
-        // 由提示条兜底渲染 ReadTipConfig 模板槽位（书名 / 章节 / 时间 / 电量 / 页码 / 进度），
-        // 字号现读提示字号配置；浮层该行有字时提示条不叠第二行，避免两套信息行并排叠加。
-        // 随底栏同一显隐态开合，不另立一套页眉 / 页脚编排。
-        if (state.barVisible && !shellSlots.headerHasText) {
-            InkHeaderTipBar(progress = progress, modifier = Modifier.align(Alignment.TopCenter))
-        }
-        if (state.barVisible && !shellSlots.footerHasText) {
-            Column(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                InkFooterTipBar(progress = progress)
-                // 语速 / 剩余时长脚注行：样本不足时桥内零高度，不占槽位。
-                InkPaceLabel()
-            }
-        }
-
-        // 1d) 烛光叠层：左上暖光 + 右下暗角 + 可选颗粒；不消费手势，恒等参数下零绘制。
-        CandlelightOverlay(
-            params = candlelight,
-            modifier = Modifier.fillMaxSize(),
-        )
-
         // 2) 手势遮罩层（仅 ComposeOverlay 模式吃点 / 长按；滑动不消费）
         if (dispatchMode == DispatchMode.ComposeOverlay) {
             Box(
@@ -359,17 +158,25 @@ fun InkReaderShell(
                         detectTapGestures(
                             onTap = { offset ->
                                 (engineView as? VerticalPageView)?.notifyInteraction()
-                                // 经桥接侧分区 + 路由；桥内并行喂 core 手势桥，可见结论不变。
-                                bridge.tap(offset.x, offset.y, viewW, viewH)
+                                val zone = ZoneClassifier.classify(
+                                    x = offset.x,
+                                    y = offset.y,
+                                    width = viewW,
+                                    height = viewH,
+                                    bottomBarPx = bottomBarPx,
+                                )
+                                GestureRouter.onTap(shellHost, zone, offset.x, offset.y)
                             },
                             onLongPress = { offset ->
                                 (engineView as? VerticalPageView)?.notifyInteraction()
-                                bridge.longPress(offset.x, offset.y, viewW, viewH)
-                                // X4：长按正文区域抬起「更多」轻菜单；翻页动画中 / 已有文字选区时
-                                // 不抢手势，门禁口径同 [GestureRouter.onLongPress]。
-                                if (!shellHost.isPageAnimating() && !shellHost.isTextSelected()) {
-                                    InkReaderMenuBridge.openMoreMenu()
-                                }
+                                val zone = ZoneClassifier.classify(
+                                    x = offset.x,
+                                    y = offset.y,
+                                    width = viewW,
+                                    height = viewH,
+                                    bottomBarPx = bottomBarPx,
+                                )
+                                GestureRouter.onLongPress(shellHost, zone, offset.x, offset.y)
                             },
                         )
                     },
@@ -388,14 +195,49 @@ fun InkReaderShell(
             )
         }
 
-        // 4) 底栏（最顶层，Compose 全吃）
-        Box(modifier = Modifier.align(Alignment.BottomCenter)) {
+        // 4) 注释条 + 底栏（最顶层，Compose 全吃）：注释条在底栏上方纵向排布；无批注时注释条
+        // 自身零高度，不占位、不留空白条。条目按翻页 / 滚动计数重算，随当前页范围切换。
+        // 注释条 / 尾提示行与头部信息栏同受 barVisible 闸控（见下方尾栏注释），不搞头尾两套开合口径。
+        val noteEntries = remember(pageTick, scrollTick) {
+            noteEntriesForCurrent(
+                highlights = ReadBook.highlights,
+                bookUrl = ReadBook.book?.bookUrl,
+                chapter = ReadBook.curTextChapter?.chapter,
+                page = host.currentTextPage(),
+            )
+        }
+        val noteReduceMotion = rememberReduceMotion()
+        // 顶栏：章节名 / 源地址，随底栏同一显隐态（旧 ReadMenu 顶栏与底栏同开合）；
+        // 数据自 ReadBook 现读，见 [InkReadTopBar] 头注。
+        if (state.barVisible) {
+            // 顶栏 + 头部提示行同开合：章节名 / 源地址走 [InkReadTopBar]，时间 / 电量等模板槽位
+            // 走 [InkHeaderTipBar]，提示字号现读 ReadTipConfig.tipTextSize（旧壳头栏信息栏等价物）。
+            Column(modifier = Modifier.align(Alignment.TopCenter)) {
+                InkReadTopBar()
+                InkHeaderTipBar(progress = progress)
+            }
+        }
+        Column(modifier = Modifier.align(Alignment.BottomCenter)) {
+            // 尾注释条 + 尾提示行与头部顶栏 / 头提示行同受 [state.barVisible] 闸控：沉浸收起时
+            // 头尾两侧信息栏一并摘除，收口此前「头部受闸、尾部常驻」的混合态；注释条空条目
+            // 时自身零高度，不预留空条。底栏自身在收起态塌成 4dp 金线，故留在闸外单独组合。
+            if (state.barVisible) {
+                ReadNoteFooterHost(
+                    notes = noteEntries,
+                    reduceMotion = noteReduceMotion,
+                )
+                // 尾部提示行：书名 / 章节 / 页码 / 进度等模板槽位，字号同头部提示行口径。
+                InkFooterTipBar(progress = progress)
+                // 语速 / 剩余时长脚注行：样本不足时桥内零高度，不占槽位。
+                InkPaceLabel()
+            }
             InkBottomBar(
                 visible = state.barVisible,
                 progress = progress,
                 onCatalog = onCatalog,
                 onTts = onTts,
                 onMenu = onMenu,
+                onParallelReading = onParallelReading,
                 onSeek = onSeek,
             )
         }

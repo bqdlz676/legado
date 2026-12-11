@@ -53,11 +53,12 @@ fun ReviewBadge(modifier: Modifier = Modifier) {
                     RoundedCornerShape(50),
                 ),
         )
+        // 4dp：金点与「待复习 N」的行内基线微距；点是有色标记，不是独立元素，拉开会让标签脱组。
         Spacer(Modifier.width(4.dp))
         BasicText(
             text = "待复习 $count",
             style = androidx.compose.ui.text.TextStyle(
-                color = ShelfTokens.textTertiary,
+                color = ShelfTokens.textTertiaryReadable,
                 fontSize = 12.sp,
                 fontFamily = ShelfTokens.serifBody,
             ),

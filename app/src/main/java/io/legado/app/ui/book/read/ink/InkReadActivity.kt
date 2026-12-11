@@ -1,8 +1,6 @@
 package io.legado.app.ui.book.read.ink
 
 import android.content.BroadcastReceiver
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -14,7 +12,6 @@ import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,44 +22,34 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
 import io.legado.app.constant.EventBus
-import io.legado.app.data.appDb
 import io.legado.app.data.entities.Book
-import io.legado.app.data.entities.BookChapter
 import io.legado.app.data.entities.BookHighlight
+import io.legado.app.data.appDb
+import io.legado.app.data.entities.Bookmark
 import io.legado.app.data.entities.BookProgress
-import io.legado.app.data.entities.BookSource
-import io.legado.app.help.IntentData
 import io.legado.app.help.bubble.BubbleResolver
 import io.legado.app.help.bubble.NotebookStore
 import io.legado.app.help.config.ReadBookConfig
+import io.legado.app.ui.book.read.page.provider.ChapterProvider
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.model.ReadAloud
 import io.legado.app.model.ReadBook
+import io.legado.app.service.BaseReadAloudService
+import io.legado.app.ui.book.read.ReadBookViewModel
 import io.legado.app.ui.book.read.sharecard.ShareCardExporter
 import io.legado.app.ui.book.read.sharecard.ShareCardFlow
 import io.legado.app.ui.book.read.sharecard.ShareCardInput
+import io.legado.app.ui.book.read.sharecard.ShareCardPreviewSheet
 import io.legado.app.ui.book.read.sharecard.ShareWatermarkConfig
-import io.legado.app.service.BaseReadAloudService
-import io.legado.app.ui.book.changesource.ChangeBookSourceDialog
-import io.legado.app.ui.book.read.ReadBookViewModel
 import io.legado.app.ui.book.read.page.ContentTextView
-import io.legado.app.ui.book.search.SourceCompareSheetDialog
 import io.legado.app.ui.book.read.page.ReaderDetailRequest
 import io.legado.app.ui.book.read.page.delegate.PageDelegate
 import io.legado.app.ui.book.read.page.provider.TextPageFactory
-import io.legado.app.ui.book.searchContent.SearchContentActivity
-import io.legado.app.ui.book.searchContent.SearchResult
 import io.legado.app.ui.book.toc.TocActivityResult
-import io.legado.app.ui.dict.DictDialog
-import io.legado.app.ui.widget.DialogHosts
-import io.legado.app.ui.widget.NoopReaderPanelHost
-import io.legado.app.ui.widget.ReaderPanelHost
-import io.legado.app.utils.StartActivityContract
 import io.legado.app.utils.eventObservable
 import io.legado.app.utils.getPrefBoolean
 import io.legado.app.utils.putPrefBoolean
 import io.legado.app.utils.sendToClip
-import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.toastOnUi
 import io.legado.app.R
 import kotlinx.coroutines.Dispatchers
@@ -85,7 +72,7 @@ import kotlinx.coroutines.withContext
  * 兜底：章节尚未加载完成时正文为空串，壳与引擎按空页兜底，不出空白态、不崩；
  * 正文加载完成后回调刷新，状态自动回填。
  */
-class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBookSourceDialog.CallBack {
+class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack {
 
     private val viewModel: ReadBookViewModel by viewModels()
 
@@ -101,9 +88,6 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
      */
     private var syncDialog: AlertDialog? = null
 
-    /** 已提示过缺包的书籍 bookUrl；同一本书只提示一次，换书后按新 bookUrl 重新判定。 */
-    private var hintedBookUrl: String? = null
-
     /**
      * 内容编辑面板状态与数据桥（B31 承接件第 1 件）。
      * 菜单通道 [onMenu] 打开本面板；草稿 / 搜索 / 离场确认状态在 [contentEditState]，
@@ -113,39 +97,20 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
     private val contentEditStore = InkContentEditStore()
 
     /**
-     * 半屏面板互斥协调位（X4 接线）：正文样式面板在场真值唯一在 [panelMutex.styleVisible]，
-     * 与内容编辑面板 [contentEditState.visible] 不得同时为真。编辑面板开合 / 草稿真值仍归
-     * [contentEditState]，本件只持样式侧一位，不复制编辑状态。
+     * 正文样式面板开合协调位（与内容编辑面板互斥，两侧不同时在场）。
+     * 样式面板无草稿，进程重建回落到关闭态即可；真实开合位在 [InkPanelMutexState]，
+     * 不再用 Composition-local 布尔自写自读，便于接缝层直接读位断言互斥。
      */
     private val panelMutex = InkPanelMutexState()
 
     /** 进程重建后是否已带草稿恢复；带草稿则跳过二次磁盘加载，避免覆盖未保存改动。 */
     private var editRestoredWithDraft = false
 
-    /** 目录章节行是否已回灌壳内目录面板；只回灌一次，换书由 loadChapterList 回调再置位。 */
-    private var tocChaptersLoaded = false
-
     /**
      * 点字详情半屏宿主接线件（B1；Q-832 抽出同目录 [ReaderSheetHost]）：覆盖层挂载 /
      * 开合闸 / 只读快照收口在该件内；状态持有者纯层不持 Activity，摘层收口见 [ReaderSheetHost.release]。
      */
     private val readerSheetHost = ReaderSheetHost(this)
-
-    /**
-     * 底部面板计数注入点（承接旧阅读面面板栈计数语义）：备忘录等底部面板挂载 / 卸载
-     * 时经 [DialogHosts.reader] 回调到本计数器；仅维护计数，不改变既有面板可见性行为。
-     * Activity 销毁时回落到 [NoopReaderPanelHost]，避免全局单例持有已销毁宿主。
-     */
-    private var panelDialog = 0
-    private val readerPanelHost = object : ReaderPanelHost {
-        override fun onPanelAttached(activity: Context?) {
-            panelDialog++
-        }
-
-        override fun onPanelDetached(activity: Context?) {
-            if (panelDialog > 0) panelDialog--
-        }
-    }
 
     /**
      * MEDIA_BUTTON 广播接收器（交接清单 #11 遗留：新壳此前未订阅媒体键）。
@@ -180,22 +145,6 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
     }
 
     /**
-     * 全书搜索启动器（对照旧壳 `searchContentActivity`）：复用外部 `SearchContentActivity`，
-     * 回传命中清单经 [BookSearchHit] 映射交控制器壳内状态；本 Activity 只做结果搬运，
-     * 不复制检索算法。
-     */
-    private val bookSearchLauncher =
-        registerForActivityResult(StartActivityContract(SearchContentActivity::class.java)) { result ->
-            val intent = result.data ?: return@registerForActivityResult
-            val key = intent.getLongExtra("key", System.currentTimeMillis())
-            val current = IntentData.get<SearchResult>("searchResult$key")
-            val list = IntentData.get<List<SearchResult>>("searchResultList$key")
-            if (current != null && list != null && ::controller.isInitialized) {
-                controller.applyBookSearchResults(current.query, list.map { it.toBookSearchHit() })
-            }
-        }
-
-    /**
      * ReadBook 全局回调适配：章节内容就绪 / 翻页 / 书变更 / 单页排版完成 / 章节列表重载 /
      * 云端进度冲突 / 选中态清理等模型信号均按旧壳同口径回源壳内状态；旧菜单条、旧分页
      * delegate 等竖排壳无对应物的部分，落到回源重排或留待后续批次，不在此复制旧 UI 态。
@@ -210,7 +159,6 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
         override fun loadChapterList(book: Book) {
             // 同口径对照 ReadBookActivity:1919-1922：章节列表重载交 ViewModel；旧侧
             // ReadBook.upMsg 的菜单提示条在竖排壳无观察物，本侧不复制该菜单态。
-            tocChaptersLoaded = false
             viewModel.loadChapterList(book)
         }
 
@@ -283,26 +231,6 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
         }
     }
 
-    // ── 换源半屏宿主回调（ChangeBookSourceDialog.CallBack） ──────────────────────
-    // 半屏点选落库仍走既有 ChangeBookSourceViewModel.changeSource 链路；本宿主只承接
-    // apply 回调交回阅读 ViewModel，不另立落库回路、不直连 DAO / 网络。
-
-    override val oldBook: Book?
-        get() = ReadBook.book
-
-    override fun changeTo(
-        source: BookSource,
-        book: Book,
-        toc: List<BookChapter>,
-        onSuccess: () -> Unit,
-    ) {
-        // 非有声走既有阅读 ViewModel 换源链：migrateTo 保留 durChapterPos 字符锚点并按新目录
-        // 映射章序，resetData / loadContent 在锚点章正文上重排，不回章首；有声分支本宿主不承接。
-        if (!book.isAudio) {
-            viewModel.changeTo(book, toc, onSuccess)
-        }
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -335,9 +263,6 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
         // 点字详情半屏覆盖层挂独立 ComposeView：InkHalfSheet 以 dialog 模式起独立窗口，
         // 宿主阅读页不被重排 / 重算 layout（切片-11 §5.4）；幂等只挂一次。
         readerSheetHost.attachReaderSheetOverlay()
-
-        // 底部面板计数注入：本宿主承接备忘录等底部面板的挂载 / 卸载计数回调。
-        DialogHosts.reader = readerPanelHost
 
         // 旋转 / 配置变更重建恢复（Q-838，方案 A）：从 savedInstanceState 回灌在场请求；
         // 换书 / 字段损坏 / 离场段残留三类静默不恢复，不叠层、不播入场动画。
@@ -391,142 +316,23 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
                 }
             }
 
-            // 词典待查词：弹外部 DictDialog（D 类范围外复用），回执后清待查位。
-            LaunchedEffect(controller.pendingDictWord) {
-                val word = controller.pendingDictWord ?: return@LaunchedEffect
-                showDialogFragment(DictDialog(word))
-                controller.clearPendingDictWord()
-            }
-            // 全书搜索待发词：拉起外部 SearchContentActivity，回执后清待发位。
-            LaunchedEffect(controller.pendingBookSearchQuery) {
-                val query = controller.pendingBookSearchQuery ?: return@LaunchedEffect
-                openBookSearch(query)
-                controller.clearPendingBookSearchQuery()
-            }
-
-            // D20 阅读设置半屏显隐；底栏「菜单」通道先开汇总面板，正文编辑作为面板内次级入口保留。
-            var optionsVisible by remember { mutableStateOf(false) }
-
-            // X4：「更多」轻菜单在场位在同包桥接件 [InkReaderMenuBridge]（壳长按手势写入，本层组合
-            // 读取）。菜单与 D20 汇总面板互不同屏：菜单抬起即收汇总面板，汇总面板通道再收菜单。
-            LaunchedEffect(InkReaderMenuBridge.moreMenuVisible) {
-                if (InkReaderMenuBridge.moreMenuVisible) optionsVisible = false
-            }
-
-            // 书摘分享入参快照：由选中段装配既有 ShareCard 入参；无选中返回 null，面板走空态。
-            val shareParams = controller.shareEntry.prepare(
-                bookName = ReadBook.book?.name.orEmpty(),
-                author = ReadBook.book?.author.orEmpty(),
-                date = shareDateKey(),
-                horizontal = controller.modeState.isHorizontal,
-                theme = controller.themeState.theme,
-            )
-
-            // 快照喂入预览状态机：预览行只消费状态机持有件，不在面板另算一份；
-            // 无选中（null）时状态机保持 CLOSED，不产空卡。
-            LaunchedEffect(shareParams) {
-                controller.openSharePreview(shareParams)
-            }
+            // 「更多」菜单在场态；样式面板开合位在宿主字段 [panelMutex]（与编辑面板互斥）。
+            var moreMenuVisible by remember { mutableStateOf(false) }
+            // 书摘卡预览：非空即在场（数据自身就是可见态，避免「可见但没内容」的空白卡）。
+            var sharePreviewInput by remember { mutableStateOf<ShareCardInput?>(null) }
 
             InkReaderBook(
                 onCatalog = { tocLauncher.launch(ReadBook.book?.bookUrl.orEmpty()) },
                 onTts = { runCatching { ReadAloud.play(this@InkReadActivity) } },
-                // 菜单通道：打开 D20 阅读设置汇总面板（模式 / 主题 / 目录 / 高亮 / 书摘 / 计时 + 三簇面板）。
-                // 开汇总面板前先收 X4 轻菜单，两类半屏不同屏叠加。
-                onMenu = {
-                    InkReaderMenuBridge.closeMoreMenu()
-                    optionsVisible = true
+                // 菜单通道：打开「更多」半屏菜单（内容编辑 / 正文样式）；面板跳转回调在下方覆盖层收口。
+                onMenu = { moreMenuVisible = true },
+                // 对照阅读：只读拉起并行对照面板宿主；不回写进度 / 字号 / 主题 / 翻页模式，正文与批注由目标 Activity 自 ReadBook 现读。
+                onParallelReading = {
+                    startActivity(Intent(this@InkReadActivity, ParallelReadingActivity::class.java))
                 },
                 onSeek = { fraction -> controller.seekTo(fraction) },
                 controller = controller,
                 onFallback = fallbackHandler,
-                onSelectionHostReady = { controller.selectionHost = it },
-            )
-
-            // D20 阅读设置汇总面板：六簇设置 + patch210 三簇面板统一挂载于此半屏。
-            D20ReaderOptionsSheet(
-                visible = optionsVisible,
-                onDismiss = {
-                    optionsVisible = false
-                    controller.dismissSharePreview()
-                },
-                controller = controller,
-                onPickChapter = { index ->
-                    optionsVisible = false
-                    controller.openChapter(index)
-                },
-                onShare = { _request ->
-                    // X44：书摘卡走 core/compute/card 契约离屏渲染 → PNG 落盘 → 系统分享；
-                    // 图片通道失败时回落旧纯文本剪贴板兜底（主备口径见接线回执），不谎报已生成。
-                    val text = controller.shareEntry.selectedText
-                    val title = controller.shareEntry.chapterTitle
-                    if (text.isBlank()) {
-                        Toast.makeText(
-                            this@InkReadActivity,
-                            "先选中一段正文，再生成书摘卡",
-                            Toast.LENGTH_SHORT,
-                        ).show()
-                        return@onShare
-                    }
-                    val book = ReadBook.book
-                    val totalChapter = book?.totalChapterNum ?: 0
-                    val durChapter = book?.durChapterIndex ?: 0
-                    val progressText = if (totalChapter > 0) {
-                        val pct = ((durChapter + 1) * 100 / totalChapter).coerceIn(0, 100)
-                        "第${durChapter + 1}章 / 共$totalChapter 章 · ${pct}%"
-                    } else {
-                        ""
-                    }
-                    val input = ShareCardInput(
-                        bookTitle = book?.name.orEmpty(),
-                        author = book?.author.orEmpty(),
-                        chapterTitle = title,
-                        excerpt = text,
-                        progressText = progressText,
-                    )
-                    lifecycleScope.launch(Dispatchers.IO) {
-                        val result = ShareCardFlow.export(
-                            context = this@InkReadActivity,
-                            input = input,
-                            watermark = ShareWatermarkConfig(enabled = true),
-                        )
-                        if (result.items.isNotEmpty()) {
-                            val first = result.items.first()
-                            controller.notifyShareExportResult(first.uri?.toString())
-                            ShareCardExporter.shareImages(this@InkReadActivity, result.items)
-                            controller.shareEntry.clear()
-                            withContext(Dispatchers.Main) {
-                                Toast.makeText(
-                                    this@InkReadActivity,
-                                    "已导出 ${first.widthPx}×${first.heightPx}（${first.byteSize / 1024} KB）",
-                                    Toast.LENGTH_LONG,
-                                ).show()
-                            }
-                        } else {
-                            controller.notifyShareExportResult(null)
-                            // 兜底：旧纯文本路径，复制书摘文字；不产卡片 Uri，不伪造 EXPORTED 回执。
-                            val payload = if (title.isBlank()) text else "$title\n\n$text"
-                            getSystemService(ClipboardManager::class.java)
-                                ?.setPrimaryClip(ClipData.newPlainText("落文书摘", payload))
-                            controller.shareEntry.clear()
-                            withContext(Dispatchers.Main) {
-                                Toast.makeText(
-                                    this@InkReadActivity,
-                                    "图片导出失败（${result.failureReason ?: "未知原因"}），书摘文字已复制",
-                                    Toast.LENGTH_LONG,
-                                ).show()
-                            }
-                        }
-                    }
-                },
-                onEditContent = {
-                    optionsVisible = false
-                    openContentEdit()
-                },
-                onOpenCompare = {
-                    optionsVisible = false
-                    openCompareSheet()
-                },
             )
 
             // 内容编辑面板覆盖层：状态在 contentEditState，数据读写走 contentEditStore。
@@ -541,23 +347,43 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
                 onDismiss = { handleContentEditDismiss() },
             )
 
-            // X4「更多」轻菜单半屏：条目跳内容编辑 / 正文样式；菜单是唯一场外入口，打开任一面板
-            // 前先收菜单。菜单自身与 D20 汇总面板互斥（见上方 LaunchedEffect），不同屏叠加。
+            // 「更多」菜单半屏：条目跳转内容编辑 / 正文样式，复用既有 InkHalfSheet 容器。
             InkMoreMenuSheet(
-                visible = InkReaderMenuBridge.moreMenuVisible,
-                onDismiss = { InkReaderMenuBridge.closeMoreMenu() },
+                visible = moreMenuVisible,
+                onDismiss = { moreMenuVisible = false },
                 onOpenContentEdit = {
-                    InkReaderMenuBridge.closeMoreMenu()
+                    moreMenuVisible = false
                     openContentEdit()
                 },
                 onOpenStyle = {
-                    InkReaderMenuBridge.closeMoreMenu()
-                    openStylePanel()
+                    // 互斥收口：菜单先收，样式面板位置真；编辑面板未在场（菜单为唯一场外入口）。
+                    moreMenuVisible = false
+                    panelMutex.openStyle()
+                },
+                onAddBookmark = {
+                    moreMenuVisible = false
+                    addBookmarkAtCurrentPage()
+                },
+                onOpenShareCard = {
+                    moreMenuVisible = false
+                    // 摘当前页文字：页首字位置只有引擎知道，故经控制器出页缝取，不截整章正文。
+                    openShareCardPreview()
                 },
             )
 
-            // X4 正文样式半屏：在场真值在 [panelMutex]，与内容编辑面板互斥；滑杆回写配置后经
-            // [applyStyleChange] 走壳内既有引擎重建 / 重排路径刷新正文，关闭收口落盘 [persistStyle]。
+            // 书摘卡半屏：真实离屏位图实时预览；空摘录由预览件出确定兜底，不产空卡。
+            sharePreviewInput?.let { input ->
+                ShareCardPreviewSheet(
+                    visible = true,
+                    input = input,
+                    watermark = ShareWatermarkConfig(enabled = true),
+                    onDismiss = { sharePreviewInput = null },
+                    onExport = { cfg -> exportShareCard(input, cfg) },
+                    onCopyPlain = { copySharePlain(input) },
+                )
+            }
+
+            // 正文样式面板覆盖层：拖动经 onStyleChanged 走既有样式变更 / 重组路径；关闭收口并落盘。
             InkStylePanelSheet(
                 visible = panelMutex.styleVisible,
                 onDismiss = {
@@ -569,17 +395,6 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
         }
     }
 
-    /**
-     * singleTask 二次唤起换书：既有实例被新 Intent 拉起时补喂 bookUrl / index / chapterPos，
-     * 口径对齐旧 ReadBookActivity.onNewIntent（ReadBookActivity.kt:709-719）。
-     * 未覆写本回调时，新 intent 不会进 initData，阅读面停在上一本书。
-     */
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
-        viewModel.initData(intent)
-    }
-
     override fun onStart() {
         super.onStart()
         // 动态注册媒体键接收器；NOT_EXPORTED：只消费系统 MEDIA_BUTTON 广播，不对外暴露入口。
@@ -589,8 +404,6 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
             IntentFilter(Intent.ACTION_MEDIA_BUTTON),
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
-        // 计时前台恢复：进阅读页 / 回前台开始累计；未初始化时跳过。
-        if (::controller.isInitialized) controller.readerResume()
     }
 
     override fun onStop() {
@@ -598,8 +411,6 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
         lifecycleScope.launch(Dispatchers.IO) {
             AppearanceStore.persist(applicationContext)
         }
-        // 计时暂停入账：切后台 / 离开阅读页把区间落盘，不足一分钟不计入。
-        if (::controller.isInitialized) controller.readerPause()
         runCatching { unregisterReceiver(mediaButtonReceiver) }
         super.onStop()
     }
@@ -617,8 +428,6 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
         // 摘详情半屏覆盖层：移除 Window 内 ComposeView 并收口状态持有者，避免 Window / View 泄漏；
         // 摘层细节与幂等口径见 [ReaderSheetHost.release]。
         readerSheetHost.release()
-        // 回落面板计数默认实现，避免全局注册表持有已销毁宿主。
-        DialogHosts.reader = NoopReaderPanelHost
         syncDialog?.dismiss()
         syncDialog = null
         ReadBook.unregister(readCallback)
@@ -628,34 +437,10 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
         super.onDestroy()
     }
 
-    /** 拉起外部全书检索页；书未就绪静默返回。对照旧壳 `openSearchActivity` 入参口径。 */
-    private fun openBookSearch(query: String) {
-        val book = ReadBook.book ?: return
-        bookSearchLauncher.launch {
-            putExtra("bookUrl", book.bookUrl)
-            putExtra("searchChapterIndex", ReadBook.durChapterIndex)
-            putExtra("searchWord", query)
-        }
-    }
-
-    /**
-     * 打开既有换源半屏（[SourceCompareSheetDialog]，与详情 / 有声 / 漫画同一套）。
-     *
-     * 互斥收口：开半屏前先收「更多」轻菜单与 D20 汇总面板，两类半屏不同屏叠加；
-     * 书未就绪静默返回，不造空壳半屏。
-     */
-    private fun openCompareSheet() {
-        val book = ReadBook.book ?: return
-        InkReaderMenuBridge.closeMoreMenu()
-        showDialogFragment(SourceCompareSheetDialog.newInstance(book))
-    }
-
     // ── 内容编辑面板接线（B31 承接件第 1 件） ──────────────────────────────
 
     /** 菜单入口：从 [ReadBook] 取当前书 / 章 / 标题构造编辑目标，打开面板并回读磁盘正文。 */
     private fun openContentEdit() {
-        // 互斥收口：编辑面板在场前先收样式面板，两侧开合位不得同时为真。
-        panelMutex.closeStyle()
         val book = ReadBook.book ?: return
         val chapterIndex = ReadBook.durChapterIndex
         val title = ReadBook.curTextChapter
@@ -747,6 +532,120 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
         }
     }
 
+    /**
+     * 在当前阅读位置落一条书签（长计划 N-042）。
+     *
+     * 位置取 `ReadBook.durChapterPos`（章内字符偏移，与排版无关），摘录取当前页首 24 字；
+     * 同章同偏移 ±1 字视为同一处，连点两下只落一条——否则列表里会出现两条一模一样的书签。
+     */
+    private fun addBookmarkAtCurrentPage() {
+        val book = ReadBook.book
+        val chapter = ReadBook.curTextChapter
+        val anchor = BookmarkAnchor.build(
+            chapterIndex = ReadBook.durChapterIndex,
+            chapterPos = ReadBook.durChapterPos,
+            chapterName = chapter?.title,
+            pageText = controller.currentPagePlainText(),
+        )
+        lifecycleScope.launch {
+            val duplicate = withContext(Dispatchers.IO) {
+                appDb.bookmarkDao.all.any {
+                    it.bookName == book?.name &&
+                        it.chapterIndex == anchor.chapterIndex &&
+                        kotlin.math.abs(it.chapterPos - anchor.chapterPos) <= BookmarkAnchor.SAME_SPOT_TOLERANCE
+                }
+            }
+            if (duplicate) {
+                Toast.makeText(this@InkReadActivity, "这一处已经有书签", Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            withContext(Dispatchers.IO) {
+                appDb.bookmarkDao.insert(
+                    Bookmark(
+                        bookName = book?.name.orEmpty(),
+                        bookAuthor = book?.author.orEmpty(),
+                        chapterIndex = anchor.chapterIndex,
+                        chapterPos = anchor.chapterPos,
+                        chapterName = anchor.chapterName,
+                        bookText = anchor.excerpt,
+                    ),
+                )
+            }
+            Toast.makeText(this@InkReadActivity, "已加书签", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /**
+     * 打开书摘卡预览半屏：摘当前页纯文本装配 [ShareCardInput]；页文字为空给确定提示，
+     * 不进预览、不产空卡。书名 / 作者 / 章节 / 进度全部经 [ReadBook] 现读，不在此复制排版逻辑。
+     */
+    private fun openShareCardPreview() {
+        val excerpt = controller.currentPagePlainText()
+        if (excerpt.isNullOrBlank()) {
+            Toast.makeText(this@InkReadActivity, "这一页没有可摘的文字", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val book = ReadBook.book
+        sharePreviewInput = ShareCardInput(
+            bookTitle = book?.name.orEmpty(),
+            author = book?.author.orEmpty(),
+            chapterTitle = ReadBook.curTextChapter?.title.orEmpty(),
+            excerpt = excerpt,
+            progressText = shareProgressText(),
+        )
+    }
+
+    /** 进度脚注文案：章节序 / 总章数；章数未知回落空串，不在脚注印 0/0。 */
+    private fun shareProgressText(): String {
+        val book = ReadBook.book ?: return ""
+        val total = book.totalChapterNum
+        return if (total > 0) "第 ${ReadBook.durChapterIndex + 1}/$total 章" else ""
+    }
+
+    /**
+     * 主导出链：预览确认后走 [ShareCardFlow.export] 同一条装配 → 离屏渲染 → 落盘 → 系统分享；
+     * 成功条目交 [ShareCardExporter.shareImages] 拉起选择器；图片通道落空回落剪贴板纯文本，
+     * 不伪造成功回执、不抛崩。
+     */
+    private fun exportShareCard(input: ShareCardInput, watermark: ShareWatermarkConfig) {
+        lifecycleScope.launch {
+            val result = ShareCardFlow.export(this@InkReadActivity, input, watermark)
+            if (result.items.isNotEmpty()) {
+                ShareCardExporter.shareImages(this@InkReadActivity, result.items)
+                sharePreviewInput = null
+            } else {
+                sendToClip(plainTextOf(input))
+                toastOnUi(result.failureReason ?: "图片导出失败，书摘文字已复制")
+            }
+        }
+    }
+
+    /** 纯文本兜底：复制书摘四要素到剪贴板（无障碍 / 图片通道不可用时的唯一发出路径）。 */
+    private fun copySharePlain(input: ShareCardInput) {
+        sendToClip(plainTextOf(input))
+        toastOnUi("书摘文字已复制")
+    }
+
+    /** 书摘纯文本拼装：书名 / 章节 / 正文 / 进度，缺段不落空分隔符。 */
+    private fun plainTextOf(input: ShareCardInput): String = buildString {
+        append("《").append(input.bookTitle).append("》")
+        if (input.chapterTitle.isNotBlank()) append('\n').append(input.chapterTitle)
+        append('\n').append(input.excerpt)
+        if (input.progressText.isNotBlank()) append('\n').append(input.progressText)
+    }
+
+    /**
+     * 纯文本分享（书摘卡无图通道时的兜底，也是无障碍用户唯一能用的分享路径）。
+     * 用系统选择器而不是内置分享面板：不引第三方 SDK，也不再造一套分享 UI。
+     */
+    private fun sharePlainText(text: String) {
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+        runCatching { startActivity(Intent.createChooser(send, "分享书摘")) }
+    }
+
     /** 复制全部：标题 + 正文进剪贴板，回执轻提示。 */
     private fun copyAllContent() {
         sendToClip("${contentEditState.title}\n${contentEditState.content}")
@@ -764,27 +663,22 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
         contentEditState.requestDismiss()
     }
 
-    // ── 正文样式面板接线（X4 承接件） ──────────────────────────────────────────
-
     /**
-     * 打开正文样式面板。互斥收口：内容编辑面板在场时不叠开样式面板（编辑离场闸由其自身
-     * 状态件裁决，本层不强行丢弃草稿）；编辑未在场才置样式侧开合位。
-     */
-    private fun openStylePanel() {
-        if (contentEditState.visible) return
-        panelMutex.openStyle()
-    }
-
-    /**
-     * 样式滑杆回写后的正文重组：交控制器既有 [InkReadController.layoutIfNeeded] 路径——
-     * 样式指纹（行距 / 标题行距 / 标题数字间距）变化即废弃旧引擎重建，按新度量重排当前页；
-     * 本层不复制排版 / 分页逻辑。页面尺寸未就绪时控制器内部安全空转。
+     * 正文样式变更后的重组（既有样式变更路径，对照旧 ReadStyleDialog 的 UP_CONFIG(8,5)）：
+     * 先 [ChapterProvider.upStyle] 按新配置刷新排版度量（行距 / 标题间距 / 字号画笔），
+     * 再 [ReadBook.loadContent] 重建当前章分页；章正文就绪由 ReadBook 回调 upContent 回源
+     * [refreshFromReadBook] → 控制器 syncChapterFromReadBook 重排上屏，不只改配置对象不刷新。
      */
     private fun applyStyleChange() {
-        controller.layoutIfNeeded(controller.pageView.width, controller.pageView.height)
+        ChapterProvider.upStyle()
+        ReadBook.loadContent(ReadBook.durChapterIndex, resetPageOffset = false)
     }
 
-    /** 样式面板关闭后落盘：[ReadBookConfig.save] 把排版配置与提示字号序列化回配置文件。 */
+    /**
+     * 样式面板关闭后落盘（沿用旧 ReadStyleDialog / TipConfigDialog 现存写回口径）：
+     * [ReadBookConfig.save] 后台把 configList + shareConfig 序列化回 readConfig.json /
+     * shareReadConfig.json；[ReadTipConfig] 提示字号写入同一 config，随此一并持久化。
+     */
     private fun persistStyle() {
         ReadBookConfig.save()
     }
@@ -802,55 +696,7 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
     private fun refreshFromReadBook() {
         if (!::controller.isInitialized) return
         controller.syncChapterFromReadBook()
-        if (!tocChaptersLoaded) loadTocChapters()
-        checkMissingPackHint()
     }
-
-    /**
-     * 缺包提示：书籍归属未安装数据包时弹可操作提示（去补齐 → 跳数据馆）。
-     * 同一本书只提示一次；判定 / 跳转口径归 [PackMissingHintConnector]，本类不写匹配规则。
-     */
-    private fun checkMissingPackHint() {
-        val book = ReadBook.book ?: return
-        if (hintedBookUrl == book.bookUrl) return
-        hintedBookUrl = book.bookUrl
-        when (val state = PackMissingHintConnector.evaluate(book)) {
-            is PackMissingHintConnector.PackHintState.Absent -> Unit
-            is PackMissingHintConnector.PackHintState.Present -> showMissingPackHint(state)
-        }
-    }
-
-    /** 缺包提示框：主按钮跳数据馆补齐；次按钮关闭，不阻断阅读。 */
-    private fun showMissingPackHint(state: PackMissingHintConnector.PackHintState.Present) {
-        alert("数据包未安装") {
-            setMessage(state.reason)
-            positiveButton("去补齐") {
-                PackMissingHintConnector.requestOpenDataStore(state.packId, state.reason)
-            }
-            negativeButton("暂不")
-        }
-    }
-
-    /** 目录章节行回灌 DAO；空书 / 缺章节安全空操作。已读标记按章序号 ≤ 当前章序号派生。 */
-    private fun loadTocChapters() {
-        val book = ReadBook.book ?: return
-        tocChaptersLoaded = true
-        lifecycleScope.launch {
-            val rows = appDb.bookChapterDao.getChapterList(book.bookUrl).map { chapter ->
-                D20TocPanelModel.RawChapter(
-                    index = chapter.index,
-                    title = chapter.title,
-                    read = chapter.index <= ReadBook.durChapterIndex,
-                )
-            }
-            controller.setTocChapters(rows)
-        }
-    }
-
-    /** 分享卡日期串（yyyy-MM-dd）；格式与既有卡片日期口径一致。 */
-    private fun shareDateKey(): String =
-        java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault())
-            .format(java.util.Date())
 
     // ── ContentTextView.CallBack（B4-07 文字面宿主桥接） ──────────────────────────
     // 旧壳由 ReadView 承接 pageFactory / pageDelegate；新壳 C 阶段文字面为静态单页上屏，
@@ -880,21 +726,13 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
 
     override fun onReadScroll(offset: Int) = Unit
 
-    override fun upSelectedStart(x: Float, y: Float, top: Float) {
-        // TODO(未接线): 差哪一跳 —— 回调只给 px 坐标；壳侧拖柄入口 InkSelectionHost.dragStartTo
-        // 收正文偏移，宿主未暴露「流偏移 → 拖起点」换算入口；新壳拖柄由 InkSelectionDragHandles
-        // 内部驱动，不经此 CallBack。
-    }
+    override fun upSelectedStart(x: Float, y: Float, top: Float) = Unit
 
-    override fun upSelectedEnd(x: Float, y: Float) {
-        // TODO(未接线): 差哪一跳 —— 同上；dragEndTo 缺流偏移入口，壳侧拖柄不经此回调。
-    }
+    override fun upSelectedEnd(x: Float, y: Float) = Unit
 
     override fun onImageLongPress(x: Float, y: Float, src: String) = Unit
 
-    override fun onCancelSelect() {
-        controller.selectionHost?.cancel()
-    }
+    override fun onCancelSelect() = Unit
 
     override fun onLongScreenshotTouchEvent(event: MotionEvent): Boolean = false
 
@@ -904,14 +742,9 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
 
     override fun onReviewClick(paragraphNum: Int, count: Int, chapterIndex: Int) = Unit
 
-    override fun onHighlightClick(highlight: BookHighlight, x: Float, y: Float) {
-        controller.selectionHost?.editExisting(highlight)
-    }
+    override fun onHighlightClick(highlight: BookHighlight, x: Float, y: Float) = Unit
 
-    override fun onHighlightRuleClick(ruleId: Long, x: Float, y: Float) {
-        // TODO(未接线): 差哪一跳 —— 选区宿主 / 控制器无规则高亮（ruleId）入口；旧壳规则菜单
-        // （编辑 / 管理 / 停用规则）在新壳无对应物，未接。
-    }
+    override fun onHighlightRuleClick(ruleId: Long, x: Float, y: Float) = Unit
 
     override fun openReaderSheet(request: ReaderDetailRequest) {
         // 入口闸 / 快照采集 / 覆盖层挂载全部收口在 [ReaderSheetHost]；本回调只做转发，
@@ -945,15 +778,6 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
  * 2. 请求 `bookId` 已有非空值 → 原样保留，不覆盖；
  * 3. `bookUrl` 为 null 或纯空白 → 请求原样转发，`bookId` 保持原值（含 null），不写入空串。
  */
-/** 外部检索结果 → 壳内命中快照；只搬运展示字段，不复制 Spanned 渲染。 */
-private fun SearchResult.toBookSearchHit(): BookSearchHit = BookSearchHit(
-    chapterIndex = chapterIndex,
-    chapterTitle = chapterTitle,
-    pageIndex = pageIndex,
-    snippet = resultText,
-    query = query,
-)
-
 internal fun withBookIdFallback(
     request: ReaderDetailRequest,
     bookUrl: String?,

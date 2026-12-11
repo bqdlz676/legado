@@ -2,8 +2,6 @@ package io.legado.app.ui.main.bookshelf
 
 import io.legado.app.core.compute.DefaultTextNormalizer
 import io.legado.app.core.compute.NumericAggregates
-import io.legado.app.core.host.bookcardgrid.CardItem
-import kotlin.math.roundToInt
 
 /**
  * 书架卡片纯展示模型（U4 独占）。
@@ -58,7 +56,8 @@ object ShelfBookMath {
     fun clamp01(v: Float): Float = v.coerceIn(0f, 1f)
 
     /** 章节口径进度：已读到的章序 / 总章数；总章数未知时回落 0（未读）。
-     *  夹紧 / NaN / 退化区间口径交 core [NumericAggregates.normalizeProgress]，卡片层不另写一套 clamp 尺子。 */
+     *  夹紧口径交 core [NumericAggregates.normalizeProgress]：越界 / NaN / 退化区间统一落 0..1，
+     *  不在卡片层另写一套 clamp 尺子。 */
     fun progressOf(durChapterIndex: Int, totalChapterNum: Int): Float {
         if (totalChapterNum <= 0) return 0f
         val raw = (durChapterIndex + 1).toFloat() / totalChapterNum
@@ -78,10 +77,6 @@ object ShelfBookMath {
 /**
  * 展示模型工厂：进度、文案、新书标记全部在此换算，字段缺失走兜底。
  * 接入层只负责把原始字段传进来，不接触卡片渲染。
- *
- * 进度钳制（0..100 区间）规则收口在 core [BookCardGridHost]，经 [BookCardGridBridge]
- * 事件转发；门面只做 Float 0..1 ↔ Int 0..100 换算。章节口径进度比、章节标题兜底、
- * 新书时间窗、竖排标题 core 未覆盖，暂留壳层本地（见接线报告缺口节）。
  */
 fun shelfBookUi(
     id: String,
@@ -93,23 +88,19 @@ fun shelfBookUi(
     latestChapterTime: Long,
     now: Long = System.currentTimeMillis(),
 ): ShelfBookUi {
-    val chapterProgress = ShelfBookMath.progressOf(durChapterIndex, totalChapterNum)
-    val bridge = BookCardGridBridge()
-    val rawPercent = (chapterProgress * 100).roundToInt()
-    // core CardItem 标识位为 Long，app 条目标识为 URL 字符串；归并身份暂留门面，
-    // 桥内条目以顺序号占位（缺口：core 条目标识类型未覆盖字符串 id）。
-    bridge.dataReady(
-        listOf(CardItem(id = 0L, title = title, author = author, readPercent = rawPercent)),
-    )
-    val clampedPercent = bridge.snapshot().items.firstOrNull()?.readPercent ?: 0
-    val progress = clampedPercent / 100f
-
-    // 书名 / 作者兜底：空白折叠、首尾规整交 core [DefaultTextNormalizer]（连续空白压成单空格、
-    // 去首尾空白），卡片层不另写规整规则；规整后仍空白才落「无名卷 / 佚名」。
+    // 书名兜底：空白 → 「无名卷」；超 [ShelfTokens.TITLE_MAX_CHARS] → 截断加省略号（防简介误填撑爆语义与卡片）。
+    // 空白折叠 / 首尾规整交 core [DefaultTextNormalizer]（连续空白压成单空格、去首尾空白），卡片层不另写规整规则。
     val normalizer = DefaultTextNormalizer()
-    val titleText = normalizer.normalize(title).takeIf { it.isNotBlank() } ?: "无名卷"
+    val titleText = normalizer.normalize(title).takeIf { it.isNotBlank() }?.let { raw ->
+        if (raw.length > ShelfTokens.TITLE_MAX_CHARS) {
+            raw.take(ShelfTokens.TITLE_MAX_CHARS) + "…"
+        } else {
+            raw
+        }
+    } ?: "无名卷"
     val authorText = normalizer.normalize(author).takeIf { it.isNotBlank() } ?: "佚名"
     val chapterText = chapterTitle?.takeIf { it.isNotBlank() } ?: "未起读"
+    val progress = ShelfBookMath.progressOf(durChapterIndex, totalChapterNum)
     val fallbackId = id.ifBlank { "$titleText|$authorText" }
     return ShelfBookUi(
         id = fallbackId,
