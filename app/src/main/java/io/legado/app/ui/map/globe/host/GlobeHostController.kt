@@ -2,6 +2,9 @@ package io.legado.app.ui.map.globe.host
 
 import io.legado.app.ui.map.globe.GlobeController
 import io.legado.app.ui.map.globe.astro.contract.AnomalyStageState
+import io.legado.app.ui.map.globe.astro.cosmo.CosmoClock
+import io.legado.app.ui.map.globe.astro.cosmo.CosmoState
+import io.legado.app.ui.map.globe.astro.cosmo.Jieqi
 import io.legado.app.ui.map.globe.offline.DegradationLevel
 import io.legado.app.ui.map.globe.offline.TextureKind
 import io.legado.app.ui.map.globe.render.FrameSnapshot
@@ -22,13 +25,25 @@ import java.util.TimeZone
  */
 class GlobeHostController(
     val controller: GlobeController = GlobeController(),
+    /**
+     * 六项图层开关；默认自建一份。五槽壳里球面与星空两个槽位要传**同一份**，
+     * 否则用户在球面关掉城池、切到星空又看见城池，会以为开关没生效。
+     */
+    val layerToggles: MapLayerToggles = MapLayerToggles(),
 ) {
 
     // ───────────────────── 帧驱动 ─────────────────────
 
     /** 推进一帧并取回不可视快照；dtSec 为帧间隔秒，utcMillis 用于太阳方位。 */
-    fun frame(dtSec: Double, utcMillis: Long, turnsPerSec: Double = 1.0): FrameSnapshot =
-        controller.nextFrame(dtSec, utcMillis, turnsPerSec)
+    fun frame(dtSec: Double, utcMillis: Long, turnsPerSec: Double = 1.0): FrameSnapshot {
+        // 道相降级阶梯逐帧喂入；复用既有帧节拍，不另起计时器 / 线程（冲突 20）。
+        // 只在道相真的在画时计数：平面 / 沙盘 / 纯星空槽走的是同一条帧链，若一并喂，
+        // 用户在没开道相的槽位里就把档位攒下去了，等真进道相先看到的是一张被降过的画面。
+        if (controller.cosmoState != null) cosmoDegrade.recordFrame(dtSec)
+        // 图层开关在这一层收口：门口来的快照是「全部图层都在」的全量快照，
+        // 关掉的层必须在这里真的归零，否则开关只是把 chip 换个颜色。
+        return layerToggles.apply(controller.nextFrame(dtSec, utcMillis, turnsPerSec))
+    }
 
     // ───────────────────── 手势（转发门面，切片 20 交互表）─────────────────────
 
@@ -82,6 +97,12 @@ class GlobeHostController(
     /**
      * 装配反跳聚焦：phase 非法 / 缺失回退 EARTH；deityId / cosmoAnchor 空白视为未带键。
      * 只存标量，不持条目对象引用（§7.6.3）。
+     *
+     * 〔相位要真的切模式，不能只存一个字符串〕神仙卡点「观」带 `phase=cosmo` 回来时，
+     * 如果这里只写字段不切模式，用户会被丢回普通地球仪，看着「点了没反应」——
+     * 双向闭环（宇宙观→神仙卡→回道相）就断在最后一步。所以相位与模式在这里一对一：
+     * COSMO 进道相、SKY 进星空、EARTH / SHI 都回地相（SHI 是诗相叠加态，宿主暂无独立渲染，
+     * 归到地相但保留 phase 标量供上层判断，不许把它当成道相偷偷打开）。
      */
     fun applyCosmoFocus(phase: String?, deityId: String?, cosmoAnchor: String?) {
         val safePhase = if (phase in CosmoFocus.VALID_PHASES) {
@@ -94,7 +115,71 @@ class GlobeHostController(
             deityId = deityId?.takeIf { it.isNotBlank() },
             cosmoAnchor = cosmoAnchor?.takeIf { it.isNotBlank() },
         )
+        when (safePhase) {
+            CosmoFocus.PHASE_COSMO -> enterCosmo()
+            CosmoFocus.PHASE_SKY -> enterSky(io.legado.app.ui.map.globe.astro.contract.SkyViewMode.SKY_HEAVEN)
+            else -> {
+                // EARTH / SHI：回地相，两个叠加态都摘掉，避免反跳回地球却还挂着道相图元。
+                controller.exitSky()
+                controller.exitCosmo()
+            }
+        }
     }
+
+    // ───────────────────── 道相门面转发（N-020；与既有手势转发同一风格，既有签名一个不改）─────────────────────
+
+    /** 道相降级阶梯状态机；帧节拍逐帧喂入，档位开关供挂件 / 图层消费侧读取（冲突 20）。 */
+    val cosmoDegrade: CosmoDegrade = CosmoDegrade()
+
+    /**
+     * 进入国学道相（转发 [GlobeController.enterCosmo]）；相位键非法由门面按默认道相收口，
+     * 宿主不另判。重复进入幂等：门面内只翻启用标记，不叠加第二份状态。
+     *
+     * 〔模式互斥（切片-26 §九.1）〕进道相前先 [GlobeController.exitSky]：星空与道相是同一 canvas 的
+     * 两种取景语言，叠在一起会出现「球面上飘着星官标签」的错帧。互斥放在宿主这层，
+     * 是因为门面两个入口各自幂等、互不知道对方，跨模式约束只能由调用方收口。
+     */
+    fun enterCosmo() {
+        controller.exitSky()
+        controller.enterCosmo()
+    }
+
+    /** 带相位键进入道相；预留推演分支，口径同上。 */
+    fun enterCosmo(mode: String) {
+        controller.exitSky()
+        controller.enterCosmo(mode)
+    }
+
+    /**
+     * 进入天球星空；若正在道相则先退道相（同上条互斥的反向）。
+     * 为什么宿主也开这个入口：壳层切「星空」槽位只需要一个方法，不该由壳去摸门面的两套互斥逻辑。
+     */
+    fun enterSky(mode: io.legado.app.ui.map.globe.astro.contract.SkyViewMode) {
+        if (controller.cosmoState != null) controller.exitCosmo()
+        controller.enterSky(mode)
+    }
+
+    /** 退出道相：快照 cosmo 归 null，国学图元零残留（冲突 13 零残留判据）。 */
+    fun exitCosmo() = controller.exitCosmo()
+
+    /** 注入推演时刻（UTC 毫秒）；传 null 回到系统观察时钟（双时钟源收口在 CosmoClock，§4.6.1）。 */
+    fun setCosmoClock(utcMillis: Long?) = controller.setCosmoClock(utcMillis)
+
+    /** 当前道相状态；未入道相 / 派生失败为 null，界面据此零残留摘除，不读半成品叠加。 */
+    val cosmoState: CosmoState? get() = controller.cosmoState
+
+    /**
+     * 节气盘吸附落点 → 反算该节气推演时刻并注入双时钟（§4.1 动作序列 3）。
+     * 反算以当前道相帧时刻为参照年；反算异常回退 null（系统实时），不崩、不留错时刻。
+     */
+    fun snapCosmoToJieqi(jieqi: Jieqi.Jieqi) {
+        val anchor = controller.cosmoState?.utcMillis ?: CosmoClock.currentUtcMillis()
+        val resolved = runCatching { CosmoClockResolver.jieqiUtcMillis(jieqi, anchor) }.getOrNull()
+        controller.setCosmoClock(resolved)
+    }
+
+    /** 节气盘中央轻点：回到系统实时时刻（注入 null）；只换时钟源，不改几何（跨态约束 2）。 */
+    fun resetCosmoClock() = controller.setCosmoClock(null)
 
     // ───────────────────── 异象演出五槽（对照 cosmoFocus 粘合位）─────────────────────
 
@@ -190,10 +275,15 @@ class GlobeHostController(
         return "弧长 ${km.toInt()} 公里 · 行程约 $days 日"
     }
 
-    /** 素材就位计数：real/total，离线未命中时仍显示兜底覆盖情况。 */
+    /**
+     * 素材就位计数：real/total，离线未命中时仍显示兜底覆盖情况。
+     * 清单为空时不显示「0/0 素材就位」——那不是读数而是玄学，用户看不出是没素材还是没加载；
+     * 直接说清「清单为空 · 程序化兜底」，与三档降解徽记同一口径（ban 空白态）。
+     */
     fun fallbackSummary(snapshot: FrameSnapshot): String {
-        val real = snapshot.fallbackResolutions.count { it.status.hasRealTexture }
         val total = snapshot.fallbackResolutions.size
+        if (total == 0) return "素材清单为空 · 程序化兜底"
+        val real = snapshot.fallbackResolutions.count { it.status.hasRealTexture }
         return "$real/$total 素材就位"
     }
 

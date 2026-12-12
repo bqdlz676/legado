@@ -110,6 +110,8 @@ object SkyCanvasRenderer {
             if (!layersLoaded && store != null) {
                 fieldLayer.loadEntries(store.fieldEntries)
                 fieldLayer.loadMembers(store.memberIdsByAsterism)
+                // N1 正向链第一跳：星官组连同成员反查索引一次装载；点星后由 [selectAsterismForStar] 解析所属宿。
+                asterismLayer.loadGroups(store.asterismGroups)
                 layersLoaded = true
             }
             projectStars(sky, store, placeholder, widthPx, heightPx, magLimit, projected)
@@ -144,6 +146,11 @@ object SkyCanvasRenderer {
         codes.firstOrNull()?.let { asterismLayer.select(it) }
         return codes
     }
+
+    // 正向分野桥接（D39 正向链第一跳）：星主键 → 反查所属星官 code → select；未收录返回 null，不写选中态。
+    fun selectAsterismForStar(starId: Long): String? =
+        asterismLayer.codeOfStar(starId)?.also { asterismLayer.select(it) }
+
     /** 双指 ≥2× 请求局部星图：金字塔按需下载 TODO；先置可见金线进度反馈，不静默（§九.3）。 */
     fun notifyLocalChartRequested() { loadingProgress = LOCAL_CHART_PROGRESS }
     private fun projectStars(sky: SkyFrame, store: StarStore?, placeholder: Boolean, w: Float, h: Float, magLimit: Float, out: ProjectedStars) {
