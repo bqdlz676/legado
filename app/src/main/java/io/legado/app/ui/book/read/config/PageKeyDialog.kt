@@ -1,72 +1,50 @@
 package io.legado.app.ui.book.read.config
 
-import android.app.Dialog
 import android.content.Context
-import android.view.KeyEvent
 import android.view.ViewGroup
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
 import io.legado.app.constant.PreferKey
-import io.legado.app.databinding.DialogPageKeyBinding
-import io.legado.app.lib.theme.backgroundColor
 import io.legado.app.utils.getPrefString
-import io.legado.app.utils.hideSoftInput
 import io.legado.app.utils.putPrefString
 import io.legado.app.utils.setLayout
-import splitties.views.onClick
 
+/**
+ * 翻页键自定义弹窗（旧 `dialog_page_key.xml` / `DialogPageKeyBinding` 链已替换为 Compose [PageKeyPanel]）。
+ *
+ * 对外口径逐字保留：[PageKeyDialog] (context) 构造、`.show()`；上一页 / 下一页按键初值取偏好
+ * [PreferKey.prevKeys] / [PreferKey.nextKeys]，恢复清空两槽，确定写回偏好。按键解析、SP 读写归宿主；
+ * 组合层不持 ViewModel / DAO / 位图。
+ */
+class PageKeyDialog(context: Context) : android.app.Dialog(context) {
 
-class PageKeyDialog(context: Context) : Dialog(context) {
-
-    private val binding = DialogPageKeyBinding.inflate(layoutInflater)
-
-    override fun onStart() {
-        super.onStart()
-        setLayout(0.9f, ViewGroup.LayoutParams.WRAP_CONTENT)
-    }
+    private var prev by mutableStateOf(context.getPrefString(PreferKey.prevKeys).orEmpty())
+    private var next by mutableStateOf(context.getPrefString(PreferKey.nextKeys).orEmpty())
 
     init {
-        setContentView(binding.root)
-        binding.run {
-            contentView.setBackgroundColor(context.backgroundColor)
-            etPrev.setText(context.getPrefString(PreferKey.prevKeys))
-            etNext.setText(context.getPrefString(PreferKey.nextKeys))
-            tvReset.onClick {
-                etPrev.setText("")
-                etNext.setText("")
-            }
-            tvOk.setOnClickListener {
-                context.putPrefString(PreferKey.prevKeys, etPrev.text?.toString())
-                context.putPrefString(PreferKey.nextKeys, etNext.text?.toString())
-                dismiss()
-            }
-        }
-    }
-
-    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
-        if (keyCode != KeyEvent.KEYCODE_BACK && keyCode != KeyEvent.KEYCODE_DEL) {
-            if (binding.etPrev.hasFocus()) {
-                val editableText = binding.etPrev.editableText
-                if (editableText.isEmpty() or editableText.endsWith(",")) {
-                    editableText.append(keyCode.toString())
-                } else {
-                    editableText.append(",").append(keyCode.toString())
+        setLayout(0.9f, ViewGroup.LayoutParams.WRAP_CONTENT)
+        setContentView(
+            ComposeView(context).apply {
+                setContent {
+                    PageKeyPanel(
+                        state = PageKeyState(prev = prev, next = next),
+                        onPrevChange = { prev = it },
+                        onNextChange = { next = it },
+                        onReset = {
+                            prev = ""
+                            next = ""
+                        },
+                        onCancel = { dismiss() },
+                        onOk = {
+                            context.putPrefString(PreferKey.prevKeys, prev)
+                            context.putPrefString(PreferKey.nextKeys, next)
+                            dismiss()
+                        },
+                    )
                 }
-                return true
-            } else if (binding.etNext.hasFocus()) {
-                val editableText = binding.etNext.editableText
-                if (editableText.isEmpty() or editableText.endsWith(",")) {
-                    editableText.append(keyCode.toString())
-                } else {
-                    editableText.append(",").append(keyCode.toString())
-                }
-                return true
-            }
-        }
-        return super.onKeyDown(keyCode, event)
+            },
+        )
     }
-
-    override fun dismiss() {
-        super.dismiss()
-        currentFocus?.hideSoftInput()
-    }
-
 }

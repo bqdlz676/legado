@@ -2,24 +2,36 @@ package io.legado.app.ui.book.manga.config
 
 import android.content.DialogInterface
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import io.legado.app.R
-import io.legado.app.base.BaseDialogFragment
-import io.legado.app.databinding.DialogMangaColorFilterBinding
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
+import androidx.fragment.app.DialogFragment
 import io.legado.app.help.config.AppConfig
 import io.legado.app.utils.GSON
 import io.legado.app.utils.fromJsonObject
 import io.legado.app.utils.setLayout
-import io.legado.app.utils.viewbindingdelegate.viewBinding
 
-class MangaColorFilterDialog : BaseDialogFragment(R.layout.dialog_manga_color_filter) {
-    private val binding by viewBinding(DialogMangaColorFilterBinding::bind)
-    private val mConfig =
+/**
+ * 漫画颜色滤镜弹窗（旧 `dialog_manga_color_filter.xml` / `DialogMangaColorFilterBinding` 链已替换为 Compose [MangaColorFilterPanel]）。
+ *
+ * 对外口径逐字保留：[Callback.updateColorFilter]；配置初始值由 [AppConfig.mangaColorFilter] 反序列化，
+ * 任一滑杆拖动即回写快照并经宿主回调刷新漫画渲染，关闭时落库。组合层不持 ViewModel / DAO / 位图。
+ */
+class MangaColorFilterDialog : DialogFragment() {
+
+    interface Callback {
+        fun updateColorFilter(config: MangaColorFilterConfig)
+    }
+
+    private var config by mutableStateOf(
         GSON.fromJsonObject<MangaColorFilterConfig>(AppConfig.mangaColorFilter).getOrNull()
-            ?: MangaColorFilterConfig()
-    private val callback get() = activity as? Callback
+            ?: MangaColorFilterConfig(),
+    )
 
     override fun onStart() {
         super.onStart()
@@ -27,53 +39,26 @@ class MangaColorFilterDialog : BaseDialogFragment(R.layout.dialog_manga_color_fi
         setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
     }
 
-    override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
-        initData()
-        initView()
-    }
-
-    private fun initData() {
-        binding.run {
-            dsbBrightness.progress = mConfig.l
-            dsbR.progress = mConfig.r
-            dsbG.progress = mConfig.g
-            dsbB.progress = mConfig.b
-            dsbA.progress = mConfig.a
-        }
-    }
-
-    private fun initView() {
-        binding.run {
-            dsbBrightness.onChanged = {
-                mConfig.l = it
-                callback?.updateColorFilter(mConfig)
-            }
-            dsbR.onChanged = {
-                mConfig.r = it
-                callback?.updateColorFilter(mConfig)
-            }
-            dsbG.onChanged = {
-                mConfig.g = it
-                callback?.updateColorFilter(mConfig)
-            }
-            dsbB.onChanged = {
-                mConfig.b = it
-                callback?.updateColorFilter(mConfig)
-            }
-            dsbA.onChanged = {
-                mConfig.a = it
-                callback?.updateColorFilter(mConfig)
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        return ComposeView(requireContext()).apply {
+            setContent {
+                MangaColorFilterPanel(
+                    config = config,
+                    onChange = { newConfig ->
+                        config = newConfig
+                        (activity as? Callback)?.updateColorFilter(newConfig)
+                    },
+                )
             }
         }
     }
 
     override fun onDismiss(dialog: DialogInterface) {
         super.onDismiss(dialog)
-        AppConfig.mangaColorFilter = mConfig.toJson()
+        AppConfig.mangaColorFilter = config.toJson()
     }
-
-    interface Callback {
-        fun updateColorFilter(config: MangaColorFilterConfig)
-    }
-
 }
