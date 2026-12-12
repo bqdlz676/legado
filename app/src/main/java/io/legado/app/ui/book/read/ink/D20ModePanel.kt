@@ -148,7 +148,7 @@ private fun SwitchKnob(checked: Boolean) {
     ) {
         Box(
             modifier = Modifier
-                .size(SWITCH_KNOB_DP.dp)
+                .size(SWITCH_KNOB_DP)
                 .background(
                     color = ComponentTokens.bgSurface,
                     shape = RoundedCornerShape(SWITCH_KNOB_CORNER),
