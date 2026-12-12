@@ -52,7 +52,7 @@ class HealthStatsRecorder {
     private val levelCounts = mutableMapOf<String, Int>()
 
     /** 记一次裁决；按分级入账，连带累计卡顿窗口与内存占比。 */
-    fun record(verdict: HealthVerdict, stuck: Boolean, memoryRatio: Double, memoryValid: Boolean) {
+    fun record(verdict: HealthVerdictResult, stuck: Boolean, memoryRatio: Double, memoryValid: Boolean) {
         checks++
         when (verdict.level) {
             HealthLevel.HEALTHY -> healthy++
