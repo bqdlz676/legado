@@ -32,6 +32,7 @@ import io.legado.app.ui.book.read.page.entities.TextLine
 import io.legado.app.ui.book.read.page.entities.TextPage
 import io.legado.app.ui.book.read.page.entities.TextPos
 import io.legado.app.ui.book.read.page.provider.ChapterProvider
+import io.legado.app.ui.components.ReaderColorPresetState
 import io.legado.app.ui.widget.BatteryView
 import io.legado.app.ui.widget.InkPaperDrawable
 import io.legado.app.utils.activity
@@ -335,10 +336,12 @@ class PageView(context: Context) : FrameLayout(context) {
      */
     fun upBg() {
         val bg = ReadBookConfig.bg
+        // X81：纯色 / 缺省底随当前预设纸色；自定义背景图原样保留；字段缺省回落既有配置色。
+        val presetPaper = ReaderColorPresetState.paperColor()
         binding.vwRoot.background = when {
             // 纯色底（含默认纸白 / 夜间色）→ 换成带纸浆颗粒与烛光的纸面
-            bg is ColorDrawable -> InkPaperDrawable(bg.color)
-            bg == null -> InkPaperDrawable(ReadBookConfig.bgMeanColor)
+            bg is ColorDrawable -> InkPaperDrawable(presetPaper ?: bg.color)
+            bg == null -> InkPaperDrawable(presetPaper ?: ReadBookConfig.bgMeanColor)
             // 自定义背景图 / 九宫格图：原样保留，不再压噪点，避免把图弄脏
             else -> LayerDrawable(
                 arrayOf(ReadBookConfig.bgMeanColor.toDrawable(), bg)

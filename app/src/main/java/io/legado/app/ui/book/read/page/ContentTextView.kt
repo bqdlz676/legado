@@ -52,6 +52,7 @@ import io.legado.app.ui.book.read.page.entities.column.ReviewColumn
 import io.legado.app.ui.book.read.page.entities.column.TextBaseColumn
 import io.legado.app.ui.book.read.page.entities.column.TextColumn
 import io.legado.app.ui.book.read.page.provider.ChapterProvider
+import io.legado.app.ui.components.ReaderColorPresetState
 import io.legado.app.ui.book.read.page.provider.TextPageFactory
 import io.legado.app.ui.widget.dialog.PhotoDialog
 import io.legado.app.utils.activity
@@ -73,7 +74,8 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
     private val allusionCache = IdentityHashMap<TextPage, Map<TextLine, List<AllusionDict.Hit>>>()
     private val allusionPaint by lazy {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0x80567A46.toInt()
+            // X81：典故 / 注释下划线取预设次阶色；缺省回落原注脚绿。
+            color = ReaderColorPresetState.mutedColor() ?: 0x80567A46.toInt()
             style = Paint.Style.STROKE
             strokeWidth = 1.3f * resources.displayMetrics.density
         }
@@ -1440,7 +1442,8 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
         }
 
         private val charPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFF24201A.toInt()
+            // X81：单字墨色随预设；缺省回落原字色。
+            color = ReaderColorPresetState.inkColor() ?: 0xFF24201A.toInt()
             textSize = 26f * dm.scaledDensity
             textAlign = Paint.Align.CENTER
         }
@@ -1450,12 +1453,14 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
             textAlign = Paint.Align.CENTER
         }
         private val meanPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFF1A1410.toInt()
+            // X81：释义正文墨色随预设；缺省回落原墨色。
+            color = ReaderColorPresetState.inkColor() ?: 0xFF1A1410.toInt()
             textSize = 12f * dm.scaledDensity
             textAlign = Paint.Align.LEFT
         }
         private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFFFBF6EA.toInt()
+            // X81：释义气泡纸面随预设纸色；缺省回落原纸色。
+            color = ReaderColorPresetState.paperColor() ?: 0xFFFBF6EA.toInt()
         }
 
         // —— 撕边纸片 / 金边流光 ——
@@ -1464,12 +1469,14 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
         private var builtW = -1f
         private var builtH = -1f
         private val goldPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xC08B6914.toInt()
+            // X81：金边取预设金饰；缺省回落原铜金。
+            color = ReaderColorPresetState.goldColor() ?: 0xC08B6914.toInt()
             style = Paint.Style.STROKE
             strokeWidth = 1f * dm.density
         }
         private val flowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFFE8C77A.toInt()
+            // X81：流光金饰随预设金饰；缺省回落原流光金。
+            color = ReaderColorPresetState.goldColor() ?: 0xFFE8C77A.toInt()
             style = Paint.Style.STROKE
             strokeWidth = 1.4f * dm.density
             strokeCap = Paint.Cap.ROUND

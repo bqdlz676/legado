@@ -25,6 +25,7 @@ import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.model.ReadAloud
 import io.legado.app.model.ReadBook
 import io.legado.app.service.BaseReadAloudService
+import io.legado.app.ui.book.read.ink.D20PresetController
 import io.legado.app.ui.book.read.ContentEditDialog
 import io.legado.app.ui.book.read.page.api.DataSource
 import io.legado.app.ui.book.read.page.delegate.CoverPageDelegate
@@ -43,6 +44,8 @@ import io.legado.app.ui.book.read.page.entities.column.TextBaseColumn
 import io.legado.app.ui.book.read.page.provider.ChapterProvider
 import io.legado.app.ui.book.read.page.provider.LayoutProgressListener
 import io.legado.app.ui.book.read.page.provider.TextPageFactory
+import io.legado.app.ui.components.ReaderColorPresetState
+import io.legado.app.ui.components.ReaderColorPresetToken
 import io.legado.app.ui.widget.InkPaperDrawable
 import io.legado.app.utils.activity
 import io.legado.app.utils.invisible
@@ -228,8 +231,14 @@ class ReadView(context: Context, attrs: AttributeSet) :
     internal val pdfZoom = PdfZoom(this)
     val isAutoPage get() = autoPager.isRunning
 
+    // X81：预设状态流订阅——切换底色预设后重跑样式 / 背景刷新，不重建引擎、不丢阅读位置。
+    private val presetChangeListener: (ReaderColorPresetToken) -> Unit = { onPresetChanged() }
+
     init {
         if (!isInEditMode) {
+            // X81：先对齐当前预设 id，首帧背景 / 墨色即随预设；坏值由状态层回落默认。
+            ReaderColorPresetState.sync(D20PresetController.current.id)
+            ReaderColorPresetState.addListener(presetChangeListener)
             upBg()
             setWillNotDraw(false)
             upPageAnim()
@@ -1082,6 +1091,8 @@ class ReadView(context: Context, attrs: AttributeSet) :
      * 更新样式
      */
     fun upStyle() {
+        // X81：对齐当前预设后再重设共享 Paint 墨色。
+        ReaderColorPresetState.sync(D20PresetController.current.id)
         ChapterProvider.upStyle()
         curPage.upStyle()
         prevPage.upStyle()
@@ -1096,10 +1107,30 @@ class ReadView(context: Context, attrs: AttributeSet) :
      */
     fun upBg() {
         ReadBookConfig.upBg(width, height)
-        setBackground(InkPaperDrawable(ReadBookConfig.bgMeanColor))
+        // X81：纸面底色随当前预设纸色；预设字段缺省回落既有配置底色。
+        val paperColor = ReaderColorPresetState.paperColor()
+        setBackground(
+            InkPaperDrawable(paperColor ?: ReadBookConfig.bgMeanColor)
+        )
         curPage.upBg()
         prevPage.upBg()
         nextPage.upBg()
+    }
+
+    /**
+     * X81：预设切换回调——状态流已对齐新预设；重跑样式与背景并触发重绘。
+     * 不走重启屏：保留章节位置与翻页状态；不单帧重绘：共享 Paint 墨色需经 upStyle 重设。
+     */
+    private fun onPresetChanged() {
+        if (!isAttachedToWindow) return
+        upStyle()
+        upBg()
+        invalidate()
+    }
+
+    override fun onDetachedFromWindow() {
+        ReaderColorPresetState.removeListener(presetChangeListener)
+        super.onDetachedFromWindow()
     }
 
     /**

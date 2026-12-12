@@ -18,10 +18,12 @@ import io.legado.app.help.book.BookContent
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.model.ReadBook
+import io.legado.app.ui.book.read.ink.D20PresetController
 import io.legado.app.ui.book.read.page.entities.TextChapter
 import io.legado.app.ui.book.read.page.entities.TextLine
 import io.legado.app.ui.book.read.page.entities.TextPage
 import io.legado.app.ui.book.read.page.entities.column.ReviewColumn
+import io.legado.app.ui.components.ReaderColorPresetState
 import io.legado.app.utils.ColorUtils
 import io.legado.app.utils.RealPathUtil
 import io.legado.app.utils.SvgUtils
@@ -278,6 +280,8 @@ object ChapterProvider {
      * 更新样式
      */
     fun upStyle() {
+        // X81：对齐当前底色预设到组件层状态流；坏值由状态层回落默认绢帛暖白。
+        ReaderColorPresetState.sync(D20PresetController.current.id)
         typeface = getTypeface(ReadBookConfig.textFont)
         val titleTypeface = if (ReadBookConfig.resolvedTitleFont == ReadBookConfig.textFont) {
             typeface
@@ -290,7 +294,7 @@ object ChapterProvider {
             titlePaint = it.first
             contentPaint = it.second
             titleNumberPaint = TextPaint(titlePaint).apply {
-                color = ReadBookConfig.titleNumberTextColor
+                color = ReaderColorPresetState.inkColor() ?: ReadBookConfig.titleNumberTextColor
                 textSize = (ReadBookConfig.textSize + ReadBookConfig.titleNumberSize)
                     .toFloat().spToPx()
             }
@@ -693,7 +697,7 @@ object ChapterProvider {
 
         //标题
         val tPaint = TextPaint()
-        tPaint.color = ReadBookConfig.titleTextColor
+        tPaint.color = ReaderColorPresetState.inkColor() ?: ReadBookConfig.titleTextColor
         tPaint.letterSpacing = ReadBookConfig.letterSpacing
         tPaint.typeface = titleFont
         tPaint.textSize = with(ReadBookConfig) { textSize + titleSize }.toFloat().spToPx()
@@ -703,7 +707,7 @@ object ChapterProvider {
         }
         //正文
         val cPaint = TextPaint()
-        cPaint.color = ReadBookConfig.textColor
+        cPaint.color = ReaderColorPresetState.inkColor() ?: ReadBookConfig.textColor
         cPaint.letterSpacing = ReadBookConfig.letterSpacing
         cPaint.typeface = textFont
         cPaint.textSize = ReadBookConfig.textSize.toFloat().spToPx()
