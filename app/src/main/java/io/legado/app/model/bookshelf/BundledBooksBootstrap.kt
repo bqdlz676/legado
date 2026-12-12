@@ -33,33 +33,38 @@ object BundledBooksBootstrap {
     @Volatile
     private var running = false
 
-    /** 首启入口：未装机则批量落库；已装机则只刷新就绪度。异常不穿透到启动链。 */
-    suspend fun installIfNeeded() = withContext(Dispatchers.IO) {
-        if (running) return@withContext
+    /** 首启入口：未装机则批量落库；已装机则只刷新就绪度。异常不穿透到启动链。返回批次摘要，异常返 null。 */
+    suspend fun installIfNeeded(): BundledBooksImporter.InstallSummary? = withContext(Dispatchers.IO) {
+        if (running) return@withContext null
         running = true
         try {
             if (appCtx.getPrefBoolean(PREF_INSTALLED, false)) {
                 BundledBooksImporter.refreshReadiness()
-                return@withContext
+                return@withContext null
             }
             val all = BundledBookCatalog.load()
-            val eligible = all.filter { BundledBookCatalog.isEligible(it) }
-            val summary = BundledBooksImporter.installAll(eligible)
+            val report = BundledBookCatalog.classify(all)
+            val summary = BundledBooksImporter.installAll(report.admitted)
             appCtx.putPrefBoolean(PREF_INSTALLED, true)
             AppLog.put(
                 "内置古籍装机完成：准入 ${summary.eligible}，可读 ${summary.ready}，" +
-                    "待装 ${summary.pending}，未准入 ${all.size - summary.eligible}",
+                    "待装 ${summary.pending}，失败 ${summary.failed}，未准入 ${report.rejected.size}",
             )
+            summary
         } catch (e: Throwable) {
             AppLog.put("内置古籍装机异常", e)
+            null
         } finally {
             running = false
         }
     }
 
-    /** 手动重装：清装机标记后重走首装链；既有记录按唯一键判重，不重复落书。 */
-    suspend fun reinstall() = withContext(Dispatchers.IO) {
+    /** 手动重装：清装机标记后重走首装链；既有记录按唯一键判重，不重复落书。返回批次摘要，异常返 null。 */
+    suspend fun reinstall(): BundledBooksImporter.InstallSummary? = withContext(Dispatchers.IO) {
         appCtx.putPrefBoolean(PREF_INSTALLED, false)
         installIfNeeded()
     }
+
+    /** 装机标记是否已落盘：面板据此区分「尚未装机 / 已装机」边界，不把无记录冒充 0 条。 */
+    fun isInstalledFlagSet(): Boolean = appCtx.getPrefBoolean(PREF_INSTALLED, false)
 }

@@ -10,10 +10,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import io.legado.app.data.appDb
 import io.legado.app.help.AppCacheManager
+import io.legado.app.help.data.DataManagePilotStore
 import io.legado.app.help.data.PackRuntime
 import io.legado.app.help.source.PackageBootstrap
+import io.legado.app.model.bookshelf.AdmissionReason
+import io.legado.app.model.bookshelf.BundledBookCatalog
 import io.legado.app.model.bookshelf.BundledBooksBootstrap
 import io.legado.app.model.bookshelf.BundledBooksImporter
+import io.legado.app.model.bookshelf.RejectedEntry
 import io.legado.app.ui.book.read.stats.ReadStatsActivity
 import io.legado.app.ui.config.b3.B3InfoRow
 import io.legado.app.ui.config.b3.B3SettingGroup
@@ -34,21 +38,33 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * 「数据管理」分组面板件（X66）。
+ * 「数据管理」分组面板件（X66 / X96）。
  *
  * 口径：
  * - 行模型复用 b3 既有 [B3ValueRow] / [B3InfoRow]，视觉收口 [io.legado.app.ui.card.SettingRowCard]，
  *   本件只持有动作与结果摘要，不另造卡片 / 动效。
  * - 侧效动作一律走既有公开 API：内置古籍装机闸门、数据包后台编排、书源运行时变量缓存；
  *   本件不碰 model / help / core 内部实现，只做只读调用与 IO 调度收口。
- * - 进行中标记与最近结果摘要留在组合态（remember），不向偏好层 / model 层回写第二份状态。
- * - 边界兜底：清单 / 数据库 / 网络异常全部 runCatching 收口，结果文案落到摘要行，不留空白态、不崩页面。
+ * - 装机 / 待装 / 失败三桶真数来自安装器回传摘要；巡检时刻与结论落默认 SP（[DataManagePilotStore]），
+ *   重启后仍回读，不在组合态存第二份巡检状态。
+ * - 边界兜底：清单缺失 / 数据库 / 网络异常全部 runCatching 收口；无装机记录、SP 无值、
+ *   清单缺失三种情形分别上屏，不崩页面、不把「不知道」显示成 0。
  */
 
 /** 内置记录 bookUrl 前缀：与 [BundledBooksImporter.bookUrlOf] 同一契约（`bundled://books/<file>`）。 */
 private const val BUNDLED_URL_PREFIX = "bundled://books/"
 
-/** 巡检时刻展示：一分钟内显「刚刚」，否则 HH:mm；进程内记忆，不落盘。 */
+/** 装机快照：目录是否在场、装机标记是否落盘、书架记录数与可读 / 待装 / 异常桶。 */
+private data class BundledState(
+    val catalogPresent: Boolean,
+    val installedFlag: Boolean,
+    val records: Int,
+    val ready: Int,
+    val pending: Int,
+    val anomaly: Int,
+)
+
+/** 巡检时刻展示：一分钟内显「刚刚」，否则 HH:mm；时刻取自 SP 快照，不落第二份进程内记忆。 */
 private fun formatPilotAt(millis: Long): String {
     if (millis <= 0L) return "未巡检"
     val elapsed = System.currentTimeMillis() - millis
@@ -56,10 +72,29 @@ private fun formatPilotAt(millis: Long): String {
     return SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(millis))
 }
 
+/** 拒收原因码上屏短标签：与 [BundledBookCatalog] 判定口径一一对应。 */
+private fun reasonLabel(code: String): String = when (code) {
+    AdmissionReason.CHECKSUM_INCOMPLETE -> "校验缺失"
+    AdmissionReason.LICENSE_MODERN -> "现代版权主张"
+    AdmissionReason.LICENSE_NC -> "NC 再分发限制"
+    AdmissionReason.LICENSE_REVIEW -> "待法务复核"
+    AdmissionReason.STATUS_UNVERIFIED -> "状态未核"
+    else -> "未准入"
+}
+
+/** 待核清单摘要：按原因码分组计数；清单缺失 / 空清单分别给兜底文案，不显示 0 冒充。 */
+private fun rejectedBreakdown(list: List<RejectedEntry>, catalogPresent: Boolean): String {
+    if (!catalogPresent) return "目录清单缺失，待核条目无法列示"
+    if (list.isEmpty()) return "无待核条目"
+    return list.groupBy { it.reasonCode }.entries.joinToString(" · ") { (code, items) ->
+        "${reasonLabel(code)} ${items.size}"
+    }
+}
+
 /**
  * 装配「数据管理」分组。
  *
- * @param openTarget 弹层目标上交宿主（二次确认弹层走既有 [B3SheetTarget.Confirm] 槽位）。
+ * @param openTarget 弹层目标上交宿主（二次确认弹层走既有 [B3SheetTarget.Confirm] 槽位；待核清单走 [B3SheetTarget.ListPick] 半屏展开）。
  */
 @Composable
 internal fun b3DataManageGroup(
@@ -79,10 +114,15 @@ internal fun b3DataManageGroup(
     var refreshRunning by remember { mutableStateOf(false) }
     var refreshSummary by remember { mutableStateOf<String?>(null) }
 
-    // ── 数据包巡检：进行中标记 + 最近一次结果摘要；巡检时刻进程内记忆，无持久化读取口 ──
+    // ── 内置古籍快照 + 待核清单：进面板时 IO 线程只读装配；异常回落空态，不崩页面 ──
+    var bundledState by remember { mutableStateOf<BundledState?>(null) }
+    var rejected by remember { mutableStateOf<List<RejectedEntry>>(emptyList()) }
+    var catalogPresent by remember { mutableStateOf(true) }
+
+    // ── 数据包巡检：进行中标记 + 最近一次结果摘要；时刻 / 结论从 SP 快照回读，重启不丢 ──
     var pilotRunning by remember { mutableStateOf(false) }
     var pilotSummary by remember { mutableStateOf<String?>(null) }
-    var lastPilotAt by remember { mutableStateOf(0L) }
+    var pilotSnapshot by remember { mutableStateOf(DataManagePilotStore.snapshot()) }
 
     // ── 书源缓存：进行中标记 + 清理结果摘要（条数 / 估算释放空间） ──
     var cacheRunning by remember { mutableStateOf(false) }
@@ -99,14 +139,41 @@ internal fun b3DataManageGroup(
         }
     }
 
-    // 内置古籍快照：可读（已装）/ 待装（正文未就位）/ 既非可读也非待装（异常桶，恒 0）。
-    // 判重键与就绪态口径归 [BundledBooksImporter]；本处只做只读计数，不回写记录。
-    fun snapshotBundled(): Triple<Int, Int, Int> = runCatching {
+    // 只读装配装机快照与待核清单：目录缺件 / DB 异常各自兜底，计数不冒充 0。
+    fun readBundledState(): BundledState = runCatching {
+        val all = runCatching { BundledBookCatalog.load() }.getOrDefault(emptyList())
+        catalogPresent = all.isNotEmpty()
+        rejected = BundledBookCatalog.classify(all).rejected
         val bundled = appDb.bookDao.all.filter { it.bookUrl.startsWith(BUNDLED_URL_PREFIX) }
         val ready = bundled.count { !BundledBooksImporter.isPending(it) }
         val pending = bundled.count { BundledBooksImporter.isPending(it) }
-        Triple(ready, pending, bundled.size - ready - pending)
-    }.getOrDefault(Triple(0, 0, 0))
+        BundledState(
+            catalogPresent = catalogPresent,
+            installedFlag = BundledBooksBootstrap.isInstalledFlagSet(),
+            records = bundled.size,
+            ready = ready,
+            pending = pending,
+            anomaly = bundled.size - ready - pending,
+        )
+    }.getOrElse {
+        BundledState(catalogPresent = catalogPresent, installedFlag = false, records = 0, ready = 0, pending = 0, anomaly = 0)
+    }
+
+    LaunchedEffect(Unit) {
+        scope.launch {
+            withContext(Dispatchers.IO) { bundledState = readBundledState() }
+        }
+    }
+
+    // 装机行空闲文案：区分清单缺失 / 尚未装机 / 标记缺失 / 已装机四态，不把无记录显成 0 条。
+    fun bundledIdleText(state: BundledState?): String = when {
+        state == null -> "读取装机状态…"
+        !state.catalogPresent -> "目录清单缺失，无法统计装机条目"
+        !state.installedFlag && state.records == 0 -> "尚未装机"
+        !state.installedFlag -> "装机标记缺失（记录 ${state.records} 条）"
+        else -> "已装 ${state.ready} · 待装 ${state.pending}" +
+            if (state.anomaly > 0) " · 异常 ${state.anomaly}" else ""
+    }
 
     fun runReinstall() {
         if (reinstallRunning) return
@@ -114,17 +181,22 @@ internal fun b3DataManageGroup(
         reinstallSummary = "正在重装内置古籍…"
         scope.launch {
             val outcome = runCatching {
-                withContext(Dispatchers.IO) {
-                    BundledBooksBootstrap.reinstall()
-                    snapshotBundled()
-                }
+                withContext(Dispatchers.IO) { BundledBooksBootstrap.reinstall() }
             }
             reinstallRunning = false
-            outcome.onSuccess { (ready, pending, failed) ->
-                reinstallSummary = "已装 $ready · 待装 $pending · 失败 $failed"
-            }.onFailure {
-                reinstallSummary = "重装异常：${it.message ?: it.javaClass.simpleName}"
+            val summary = outcome.getOrNull()
+            when {
+                outcome.isFailure ->
+                    reinstallSummary = "重装异常：${outcome.exceptionOrNull()?.message ?: "未知"}"
+                summary == null ->
+                    reinstallSummary = "重装未产生批次结果（详见应用日志）"
+                else -> {
+                    val sample = summary.failures.firstOrNull()
+                    val samplePart = sample?.let { " · 失败样例：${it.file}（${it.reason}）" }.orEmpty()
+                    reinstallSummary = "已装 ${summary.ready} · 待装 ${summary.pending} · 失败 ${summary.failed}$samplePart"
+                }
             }
+            withContext(Dispatchers.IO) { bundledState = readBundledState() }
         }
     }
 
@@ -136,14 +208,18 @@ internal fun b3DataManageGroup(
             val outcome = runCatching {
                 withContext(Dispatchers.IO) {
                     BundledBooksImporter.refreshReadiness()
-                    snapshotBundled()
+                    readBundledState()
                 }
             }
             refreshRunning = false
-            outcome.onSuccess { (ready, pending, failed) ->
-                refreshSummary = "已装 $ready · 待装 $pending · 失败 $failed"
-            }.onFailure {
-                refreshSummary = "刷新异常：${it.message ?: it.javaClass.simpleName}"
+            val state = outcome.getOrNull()
+            when {
+                outcome.isFailure ->
+                    refreshSummary = "刷新异常：${outcome.exceptionOrNull()?.message ?: "未知"}"
+                state != null ->
+                    refreshSummary = "已装 ${state.ready} · 待装 ${state.pending}" +
+                        if (state.anomaly > 0) " · 异常 ${state.anomaly}" else ""
+                else -> refreshSummary = "刷新未产生结果（详见应用日志）"
             }
         }
     }
@@ -158,14 +234,18 @@ internal fun b3DataManageGroup(
                     PackageBootstrap.scheduleBackgroundPacks()
                 }
             }
-            pilotRunning = false
             val missing = runCatching { DataPackStatusBridge.missingCount() }.getOrDefault(0)
             val error = PackRuntime.lastError?.takeIf { it.isNotBlank() }
-            lastPilotAt = System.currentTimeMillis()
+            val ok = outcome.isFailure.not()
+            val now = System.currentTimeMillis()
+            // 时刻 / 结论落 SP：重启后 snapshot() 回读；SP 无值时上屏「未巡检」，不冒充缺 0 包。
+            DataManagePilotStore.record(now, missing, error, ok)
+            pilotSnapshot = DataManagePilotStore.snapshot()
+            pilotRunning = false
             val errorPart = error?.let { " · 失败：$it" }.orEmpty()
             pilotSummary = when {
                 outcome.isFailure -> "巡检异常：${outcome.exceptionOrNull()?.message ?: "未知"}"
-                else -> "缺 $missing 包 · ${formatPilotAt(lastPilotAt)}$errorPart"
+                else -> "缺 $missing 包 · ${formatPilotAt(now)}$errorPart"
             }
         }
     }
@@ -198,6 +278,13 @@ internal fun b3DataManageGroup(
         }
     }
 
+    // 巡检行空闲文案：SP 无值（at=0）显「未巡检」；有记录才显缺包数与时刻。
+    fun pilotIdleText(snap: DataManagePilotStore.PilotSnapshot): String {
+        if (snap.at <= 0L) return "未巡检"
+        val errorPart = snap.error?.let { " · 失败：$it" }.orEmpty()
+        return "缺 ${snap.missing} 包 · ${formatPilotAt(snap.at)}$errorPart"
+    }
+
     return B3SettingGroup(
         title = "数据管理",
         rows = listOf(
@@ -222,7 +309,7 @@ internal fun b3DataManageGroup(
             // 重装内置古籍：清装机标记后重走首装链（判重幂等，不清阅读进度 / 封面）。
             B3ValueRow(
                 title = "重装内置古籍",
-                summary = reinstallSummary ?: "重新落库内置公版古籍条目",
+                summary = reinstallSummary ?: bundledIdleText(bundledState),
                 keywords = listOf("bundled", "古籍", "重装", "装机", "内置", "reinstall"),
                 onClick = { runReinstall() },
             ),
@@ -233,12 +320,31 @@ internal fun b3DataManageGroup(
                 keywords = listOf("ready", "就绪", "刷新", "待装", "refresh", "书目"),
                 onClick = { runRefreshReadiness() },
             ),
-            // 巡检数据包：走既有后台编排链（书源包装配 + 数据包 AutoPilot），摘要回显缺包数与最近结论。
+            // 巡检数据包：走既有后台编排链（书源包装配 + 数据包 AutoPilot）；时刻 / 结论落 SP，重启回读。
             B3ValueRow(
                 title = "巡检数据包",
-                summary = pilotSummary ?: "缺 $missingPackCount 包 · ${formatPilotAt(lastPilotAt)}",
+                summary = pilotSummary ?: pilotIdleText(pilotSnapshot),
                 keywords = listOf("pack", "数据包", "巡检", "语料", "pilot", "autopilot"),
                 onClick = { runPilotInspect() },
+            ),
+            // 待核条目清单：未准入条目逐条列示原因；半屏 ListPick 展开，清单缺失时不展开、不显示 0。
+            B3ValueRow(
+                title = "待核条目清单（${rejected.size}）",
+                summary = rejectedBreakdown(rejected, catalogPresent),
+                keywords = listOf("待核", "准入", "清单", "版权", "review", "rejected", "license"),
+                onClick = {
+                    if (catalogPresent && rejected.isNotEmpty()) {
+                        openTarget(
+                            B3SheetTarget.ListPick(
+                                title = "待核条目（${rejected.size}）",
+                                entries = rejected.map { "《${it.entry.title}》${it.entry.author} — ${it.reason}" },
+                                values = rejected.map { it.entry.file },
+                                current = "",
+                                onPick = { _ -> },
+                            ),
+                        )
+                    }
+                },
             ),
             // 存储与缓存：六类落盘占用总计作右侧摘要，点击进 StorageActivity 全量管理 / 逐项清理。
             B3ValueRow(
@@ -264,10 +370,10 @@ internal fun b3DataManageGroup(
                     )
                 },
             ),
-            // 进行中 / 结果口径说明行：异常收口日志，便于排障定位。
+            // 进行中 / 结果口径说明行：失败桶来自安装器批内异常收口，便于排障定位。
             B3InfoRow(
                 title = "状态口径",
-                summary = "装机 / 待装条数按书架记录实时统计；批内异常落应用日志，失败桶为既非可读也非待装的记录。",
+                summary = "已装 / 待装按书架记录实时统计；失败桶为安装器批内异常收口条目并附样例；待核条目按许可 / 校验字段判定，拒收逐条列原因。",
                 keywords = listOf("口径", "状态", "说明", "日志"),
             ),
         ),
