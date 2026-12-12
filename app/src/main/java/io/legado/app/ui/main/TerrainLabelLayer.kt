@@ -51,8 +51,8 @@ object TerrainLabelLayer {
                 id = label.id,
                 name = label.name,
                 priority = label.priorityRank,
-                anchorX = label.anchor.x,
-                anchorY = label.anchor.y,
+                anchorX = label.anchor.x.toDouble(),
+                anchorY = label.anchor.y.toDouble(),
                 baseWidth = label.baseWidth,
                 baseHeight = label.baseHeight,
             )

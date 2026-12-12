@@ -51,7 +51,7 @@ data class GroundAnchor(
  * [anchor] 地面锚点：非空时渲染帧把粒子回贴到锚点坡面，积分位移作为坡面之上的局部偏移；
  * [originX] / [originY] 为出生屏幕坐标，局部偏移 = 积分位置 − 出生点。
  */
-private data class InkParticle(
+internal data class InkParticle(
     val particle: BurstParticle,
     val energy: Double,
     val anchor: GroundAnchor?,
