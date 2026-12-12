@@ -26,9 +26,11 @@ object SimHash {
     private fun mix(hash: Int): Long {
         var x = hash.toLong() and 0xFFFFFFFFL
         x = x xor (x ushr 33)
-        x = x * 0xFF51AFD7ED558CCDL
+        // 高位置 1 的 64 位哈希常数：有符号 Long 字面量不收 ≥2^63 的十六进制值，
+        // 先以 uL 落 ULong 再 .toLong() 按位重解释；乘 / xor / ushr 二补码下逐位等价
+        x = x * 0xFF51AFD7ED558CCDuL.toLong()
         x = x xor (x ushr 33)
-        x = x * 0xC4CEB9FE1A85EC53L
+        x = x * 0xC4CEB9FE1A85EC53uL.toLong()
         x = x xor (x ushr 33)
         return x
     }

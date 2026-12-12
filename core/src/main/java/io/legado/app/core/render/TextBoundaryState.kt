@@ -26,11 +26,11 @@ package io.legado.app.core.render
  */
 object TextBoundaryThresholds {
 
-    /** 字号下限：对齐 [LineHeightThresholds.FONT_SIZE_MIN]（注音小字 10sp）。 */
-    const val FONT_SIZE_MIN: Float = LineHeightThresholds.FONT_SIZE_MIN
+    /** 字号下限：注音小字 10sp（规格切片-09 出现的最小字号档）。 */
+    const val FONT_SIZE_MIN: Float = 10f
 
-    /** 字号上限：对齐 [LineHeightThresholds.FONT_SIZE_MAX]（正文规格上沿 24sp）。 */
-    const val FONT_SIZE_MAX: Float = LineHeightThresholds.FONT_SIZE_MAX
+    /** 字号上限：正文规格上沿 24sp（标题档之上留一档余量）。 */
+    const val FONT_SIZE_MAX: Float = 24f
 
     /** 列宽下限（格）：须 ≥ 1，无列宽可排属几何非法。 */
     const val COLUMN_WIDTH_MIN_CELLS: Float = 1f

@@ -79,8 +79,9 @@ data class PackManifest(
                     .mapNotNull { PackJson.str(it) }
                 // 成员摘要表为可选字段：旧清单 / 缺字段 / 畸形条目一律落空表，读侧回落未校验口径。
                 val memberDigests = PackJson.obj(obj["member_digests"] ?: obj["memberDigests"])
-                    .mapNotNull { rel, value ->
-                        val hex = PackJson.str(value)?.trim().orEmpty().lowercase()
+                    .mapNotNull { entry ->
+                        val rel = entry.key
+                        val hex = PackJson.str(entry.value)?.trim().orEmpty().lowercase()
                         if (rel.isNotEmpty() && hex.isNotEmpty()) rel to hex else null
                     }.toMap()
                 val requires = PackJson.arr(obj["requires"])
