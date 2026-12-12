@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -37,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
@@ -444,7 +446,7 @@ private fun DialogSeekBar(
     }
 }
 
-/** 文本输入行：绢帛底 + 暖金细边，等宽可选；占位文案走三级墨。 */
+/** 文本输入行：绢帛底 + 暖金细边，等宽可选；占位文案走三级墨。可选标签 / 键盘档 / 密文变换 / 尾随槽。 */
 @Composable
 fun DialogTextField(
     hint: String,
@@ -454,41 +456,63 @@ fun DialogTextField(
     singleLine: Boolean = false,
     monospace: Boolean = false,
     enabled: Boolean = true,
+    label: String? = null,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
+    trailing: @Composable (() -> Unit)? = null,
 ) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(ComponentTokens.bubbleRadius))
-            .background(ComponentTokens.bgSurface)
-            .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(ComponentTokens.bubbleRadius))
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-    ) {
-        BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
-            singleLine = singleLine,
-            enabled = enabled,
-            textStyle = TextStyle(
-                color = ComponentTokens.textPrimary,
-                fontSize = 15.sp,
-                fontFamily = if (monospace) FontFamily.Monospace else FontFamily.Serif,
-            ),
-            cursorBrush = androidx.compose.ui.graphics.SolidColor(ComponentTokens.textAccent),
-            keyboardOptions = KeyboardOptions.Default,
-            decorationBox = { inner ->
-                if (value.isEmpty()) {
-                    BasicDialogText(
-                        hint,
-                        style = TextStyle(
-                            color = ComponentTokens.textTertiary,
-                            fontSize = 15.sp,
-                            fontFamily = if (monospace) FontFamily.Monospace else FontFamily.Serif,
-                        ),
-                    )
-                }
-                inner()
-            },
-        )
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (!label.isNullOrBlank()) {
+            BasicDialogText(
+                label,
+                style = TextStyle(
+                    color = ComponentTokens.textSecondary,
+                    fontSize = 13.sp,
+                    fontFamily = FontFamily.Serif,
+                ),
+            )
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(ComponentTokens.bubbleRadius))
+                    .background(ComponentTokens.bgSurface)
+                    .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(ComponentTokens.bubbleRadius))
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+            ) {
+                BasicTextField(
+                    value = value,
+                    onValueChange = onValueChange,
+                    singleLine = singleLine,
+                    enabled = enabled,
+                    visualTransformation = visualTransformation,
+                    textStyle = TextStyle(
+                        color = if (enabled) ComponentTokens.textPrimary else ComponentTokens.textTertiary,
+                        fontSize = 15.sp,
+                        fontFamily = if (monospace) FontFamily.Monospace else FontFamily.Serif,
+                    ),
+                    cursorBrush = androidx.compose.ui.graphics.SolidColor(ComponentTokens.textAccent),
+                    keyboardOptions = keyboardOptions,
+                    decorationBox = { inner ->
+                        if (value.isEmpty()) {
+                            BasicDialogText(
+                                hint,
+                                style = TextStyle(
+                                    color = ComponentTokens.textTertiary,
+                                    fontSize = 15.sp,
+                                    fontFamily = if (monospace) FontFamily.Monospace else FontFamily.Serif,
+                                ),
+                            )
+                        }
+                        inner()
+                    },
+                )
+            }
+            if (trailing != null) {
+                trailing()
+            }
+        }
     }
 }
 
