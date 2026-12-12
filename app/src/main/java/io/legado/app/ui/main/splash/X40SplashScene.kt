@@ -3,6 +3,7 @@ package io.legado.app.ui.main.splash
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -16,6 +17,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -94,8 +96,8 @@ fun X40SplashScene(
                 awaitPointerEventScope {
                     while (true) {
                         val event = awaitPointerEvent()
-                        // 点击 / 滑动任意按下即打断：Press 覆盖点按，Drag 覆盖滑动起手。
-                        if (event.type == PointerEventType.Press || event.type == PointerEventType.Drag) {
+                        // 点击 / 滑动任意按下即打断：Press 覆盖点按按下，Move 覆盖滑动途中的指针移动。
+                        if (event.type == PointerEventType.Press || event.type == PointerEventType.Move) {
                             controller.requestFinish()
                         }
                     }
