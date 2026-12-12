@@ -6,10 +6,10 @@
  "terrainFocus": {
   "radius": 50,
   "center": [
-   115.67,
-   35.98
+   115.14454,
+   36.28509
   ],
-  "centerName": "马陵（今山东莘县西南，一说郯城马陵山）"
+  "centerName": "马陵（唐魏州元城县，今河北大名一带；郯城马陵山说并存待考古定点）"
  },
  "duration": 16,
  "victory": {
@@ -187,19 +187,25 @@
   "procedural": true
  },
  "source": "《史记·孙子吴起列传》",
- "confidence": "medium",
+ "confidence": "low",
  "sources": [
   {
    "book": "史记",
    "chapter": "孙子吴起列传",
    "line": 3344,
    "quote": "暮当至马陵"
+  },
+  {
+   "book": "元和郡县图志",
+   "chapter": "魏州·元城县",
+   "line": 2678,
+   "quote": "马陵，在县东南一里。齐将孙膑破魏军，杀庞涓於此。"
   }
  ],
  "_notes": [
   "双方兵力《史记·孙子吴起列传》未载整数，strength 全部置 null。",
-  "马陵地望有山东莘县、河南范县诸说，confidence 标 medium。",
-  "马陵地望有莘县、郯城两说，未定论：本轮 center 取莘县说并在此留痕，坐标属推定值（confidence 仍 medium），不参与古地名默认命中。"
+  "X159 定点：元和郡县图志·魏州元城县「马陵，在县东南一里。齐将孙膑破魏军，杀庞涓於此」，元城县即今河北大名；center 落大名府概位（ancient-anchor / low）。",
+  "郯城马陵山说并存：仓内志书无对应古迹定位句，待考古遗址点复核；本坐标属志书锚点概位，不参与古地名默认命中。"
  ],
  "dir": "cn"
 }

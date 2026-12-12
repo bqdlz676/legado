@@ -118,3 +118,14 @@ marathon	马拉松	Marathónas(希腊)	23.96278,38.15317	希罗多德《历史�
 thermopylae	温泉关	Thermopylae(希腊)	22.53617,38.79594	希罗多德《历史》				22.53617,38.79594	geonames-world	medium
 salamis	萨拉米斯	Nisí Salamína(希腊)	23.50433,37.94183	希罗多德《历史》				23.50433,37.94183	geonames-world	medium
 waterloo	滑铁卢	Waterloo(比利时)	4.39910,50.71469	军事史汇编				4.39910,50.71469	geonames-world	low
+mling	马陵	大名府（唐魏州元城县，今河北大名）	115.14454,36.28509	元和郡县图志	2678	1	东南	115.14454,36.28509	ancient-anchor	low
+luoyang_tang	洛阳之战	洛阳老城区（隋唐东都宫城一带）	112.44,34.703	旧唐书	278			112.44,34.703	modern-county-seat	medium
+dongxing	东兴之战	含山县（东关/东兴堤，今安徽含山）	118.01103,31.63168	三国志	3294			118.01103,31.63168	modern-county-seat	low
+taiyuan_tang	太原保卫战	太原市	112.534576,37.866969	旧唐书	11664			112.534576,37.866969	modern-city-seat	medium
+ruzhou	汝州之战	汝州市	112.80498,34.15245	明史	20041			112.80498,34.15245	modern-county-seat	medium
+yingchang	颍昌之战	许昌市（宋颍昌府=许州）	113.832112,34.047294	宋史	86471			113.832112,34.047294	modern-county-seat	medium
+ningjin	宁锦之战	锦州市（宁远卫=兴城 secondary）	121.141667,41.107778	明史	19838			121.141667,41.107778	modern-city-seat	medium
+liaodong	辽东城之战	辽阳市	123.33,41.24806	隋书	179			123.33,41.24806	modern-city-seat	medium
+yangzhou	扬州保卫战	扬州市	119.52527,32.73198	明史	20634			119.52527,32.73198	modern-city-seat	medium
+xiapi	下邳之战	睢宁县（古邳镇，下邳故城）	117.85877,33.93882	三国志	309			117.85877,33.93882	modern-county-seat	low
+shanhaiguan	山海关之战	九门口村（一片石关）	119.74042,40.1196	清史稿	23384			119.74042,40.1196	modern-village-seat	low
