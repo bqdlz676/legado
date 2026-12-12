@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -52,14 +53,33 @@ fun LibraryBrowseScreen(
     mode: LibraryMode,
     onBack: () -> Unit,
     onOpenPlace: (name: String) -> Unit,
+    initialEntryId: String = "",
 ) {
+    val context = LocalContext.current
     var query by remember { mutableStateOf("") }
     var categoryKey by remember { mutableStateOf("") }
-    var selected by remember { mutableStateOf<LibraryEntryRef?>(null) }
+
+    // 深链直达：起页按主键反查条目；落空不编条目，退回目录并显可读提示（[landingMissing]）。
+    val initialTarget = remember(mode, initialEntryId) {
+        if (initialEntryId.isBlank()) null
+        else LibraryCatalog.entries(mode).firstOrNull { it.id == initialEntryId.trim() }
+    }
+    var selected by remember { mutableStateOf<LibraryEntryRef?>(initialTarget) }
+    val landingMissing = initialEntryId.isNotBlank() && initialTarget == null
 
     val categories = remember(mode) { LibraryCatalog.categories(mode) }
     val entries = remember(mode, categoryKey, query) {
         LibraryCatalog.entries(mode, categoryKey, query)
+    }
+
+    // 跨页跳转：按条目大类回到对应分册宿主，复用既有 Activity 与深链 extra，不新造页面。
+    val onOpenEntry: (LibraryEntryRef) -> Unit = { target ->
+        val targetMode = when (target.kind) {
+            LibraryEntryKind.DICT_CHAR, LibraryEntryKind.DICT_WORD -> LibraryMode.DICT
+            LibraryEntryKind.ALLUSION -> LibraryMode.ALLUSION
+            LibraryEntryKind.PLACE -> LibraryMode.PLACE
+        }
+        LibraryNavigation.openLibraryEntry(context, targetMode, target.id)
     }
 
     Box(
@@ -75,6 +95,18 @@ fun LibraryBrowseScreen(
                 onBack = onBack,
             )
             Spacer(Modifier.height(10.dp))
+            if (landingMissing) {
+                BasicText(
+                    text = "未找到条目「${initialEntryId.trim()}」，已退回目录",
+                    style = TextStyle(
+                        fontFamily = FontFamily.Serif,
+                        fontSize = 12.sp,
+                        color = EasternTokens.mutedSoft,
+                    ),
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+                Spacer(Modifier.height(8.dp))
+            }
             CategoryChips(
                 categories = categories,
                 selectedKey = categoryKey,
@@ -101,7 +133,8 @@ fun LibraryBrowseScreen(
             DetailSheet(
                 ref = ref,
                 related = LibraryCatalog.related(ref),
-                onRelatedClick = { selected = it },
+                relatedDict = LibraryRelations.dictsOfAllusion(ref),
+                onOpenEntry = onOpenEntry,
                 onOpenPlace = onOpenPlace,
                 onDismiss = { selected = null },
             )
@@ -351,7 +384,8 @@ private fun EntryCard(
 private fun DetailSheet(
     ref: LibraryEntryRef,
     related: List<LibraryEntryRef>,
-    onRelatedClick: (LibraryEntryRef) -> Unit,
+    relatedDict: List<LibraryEntryRef>,
+    onOpenEntry: (LibraryEntryRef) -> Unit,
     onOpenPlace: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -400,7 +434,11 @@ private fun DetailSheet(
             }
             if (related.isNotEmpty()) {
                 Spacer(Modifier.height(14.dp))
-                RelatedRow(related = related, onRelatedClick = onRelatedClick)
+                RelatedRow(related = related, onRelatedClick = onOpenEntry)
+            }
+            if (relatedDict.isNotEmpty()) {
+                Spacer(Modifier.height(14.dp))
+                RelatedDictRow(words = relatedDict, onOpenEntry = onOpenEntry)
             }
             Spacer(Modifier.height(8.dp))
             SourceLine(source = ref.sourceLabel)
@@ -509,6 +547,36 @@ private fun RelatedRow(
                     .background(EasternTokens.goldGlow)
                     .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(16.dp))
                     .clickable { onRelatedClick(item) }
+                    .padding(horizontal = 12.dp, vertical = 7.dp),
+            ) {
+                BasicText(
+                    text = item.title,
+                    style = TextStyle(
+                        fontFamily = FontFamily.Serif,
+                        fontSize = 13.sp,
+                        color = EasternTokens.ink,
+                    ),
+                )
+            }
+        }
+    }
+}
+
+/** 典故 → 相关字词行：点击跨页回字典分册直达该词；关联为空不出行、不落空壳。 */
+@Composable
+private fun RelatedDictRow(
+    words: List<LibraryEntryRef>,
+    onOpenEntry: (LibraryEntryRef) -> Unit,
+) {
+    SectionLabel("相关字词")
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(words, key = { it.id }) { item ->
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(EasternTokens.goldGlow)
+                    .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(16.dp))
+                    .clickable { onOpenEntry(item) }
                     .padding(horizontal = 12.dp, vertical = 7.dp),
             ) {
                 BasicText(

@@ -28,11 +28,14 @@ class LibraryIndexActivity : AppCompatActivity() {
         runCatching { ChineseDict.preload() }
 
         val mode = LibraryMode.fromWire(intent.getStringExtra(EXTRA_LIBRARY_MODE))
+        // 条目直达深链：非空则浏览页起页反查并直达该条目；查无由页面退回目录并给可读提示。
+        val entryId = intent.getStringExtra(EXTRA_ENTRY_ID).orEmpty().trim()
 
         setContentView(ComposeView(this).apply {
             setContent {
                 LibraryBrowseScreen(
                     mode = mode,
+                    initialEntryId = entryId,
                     onBack = { finish() },
                     onOpenPlace = { name -> openPlaceMap(name) },
                 )
@@ -52,5 +55,8 @@ class LibraryIndexActivity : AppCompatActivity() {
     companion object {
         /** 入口 extra：馆藏模式 wire（dict / place / allusion）。 */
         const val EXTRA_LIBRARY_MODE = "libraryMode"
+
+        /** 入口 extra：直达条目主键（字头 / 词形 / placeId / 典故 id）；空串为目录级进入。 */
+        const val EXTRA_ENTRY_ID = "entryId"
     }
 }
