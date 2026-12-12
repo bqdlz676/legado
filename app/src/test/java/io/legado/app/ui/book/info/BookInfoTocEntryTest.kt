@@ -31,11 +31,12 @@ class BookInfoTocEntryTest {
 
     @Test
     fun `missing book message is localized`() {
-        val defaultStrings = readProjectFile("src/main/res/values/strings.xml")
+        // 英文文案在 values-en；values/ 为中文默认镜像，values-zh 为中文镜像复核。
+        val englishStrings = readProjectFile("src/main/res/values-en/strings.xml")
         val chineseStrings = readProjectFile("src/main/res/values-zh/strings.xml")
 
         assertTrue(
-            defaultStrings.contains(
+            englishStrings.contains(
                 "<string name=\"book_not_exist\">Book does not exist</string>"
             )
         )

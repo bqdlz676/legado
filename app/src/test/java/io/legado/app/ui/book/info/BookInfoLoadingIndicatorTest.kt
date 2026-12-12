@@ -121,7 +121,12 @@ class BookInfoLoadingIndicatorTest {
             5,
             refreshSection.lineSequence().count { it.trim() == preserveCurrent },
         )
-        assertFalse(refreshSection.contains(clearChapters))
+        // 内置待装条目（BundledBooksImporter.isPending）目录留空是 X62 既定设计：正文未落库、
+        // 不尝试本地分章，不属于“刷新失败把上一次成功目录清掉”的失败路径。断言只对常规刷新 /
+        // 下载路径生效，先把该待装分支从检查段剔除。
+        val pendingBlock = Regex("""if \(BundledBooksImporter\.isPending\(book\)\) \{[\s\S]*?\}""")
+        val refreshSectionChecked = pendingBlock.replace(refreshSection, "")
+        assertFalse(refreshSectionChecked.contains(clearChapters))
         assertEquals(
             2,
             webFileSection.lineSequence().count { it.trim() == clearChapters },

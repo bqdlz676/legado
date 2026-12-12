@@ -129,7 +129,9 @@ class DesignTokenGuardTest {
         val paletteSrc = File(sourceRoot, palettePath).readText()
         val nameToValue = Regex("const val (\\w+): Long = (0x[0-9A-Fa-f]{8})")
             .findAll(paletteSrc)
-            .associate { it.groupValues[1] to it.groupValues[2].uppercase().toLong(16) }
+            // 注意：radix 16 解析不接受 `0x` 前缀，必须先剥掉再 toLong，否则 NumberFormatException；
+            // 判据本身（同值冲突检测）不变，只是修解析口径。
+            .associate { it.groupValues[1] to it.groupValues[2].removePrefix("0x").uppercase().toLong(16) }
 
         val mainNames = listOf(
             "BG_PAGE", "BG_SURFACE", "BG_OVERLAY",
@@ -224,7 +226,8 @@ class DesignTokenGuardTest {
             "io/legado/app/ui/main/RelationActivity.kt",
             "io/legado/app/ui/main/chrono/ChronoTokens.kt",
             "io/legado/app/ui/main/explore/ExploreInkFragment.kt",
-            "io/legado/app/ui/main/explore/InkExploreTokens.kt",
+            // InkExploreTokens.kt 裸 hex 已收口到契约四色，基线条目失效；按命中集==基线集双向对账摘除
+            // （收口旧遗留，不是放宽护栏：unexpected 分支仍会拦下任何新增裸色值）。
             "io/legado/app/ui/main/my/MyInkFragment.kt",
             "io/legado/app/ui/main/search/SearchTokens.kt",
             "io/legado/app/ui/map/globe/astro/StarField.kt",

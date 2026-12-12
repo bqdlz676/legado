@@ -14,8 +14,11 @@ class LocaleResourceConsistencyTest {
 
     @Test
     fun `book type arrays keep every source type`() {
+        // 资源口径（X28 起）：`values/` 为中文默认镜像，英文整包落在 `values-en/`；
+        // 断言按实际目录对账，不再把默认目录当成英文侧。
         val expected = mapOf(
-            "values" to listOf("Text", "Audio", "Image", "File", "Video"),
+            "values" to listOf("文本", "音频", "图片", "文件", "视频"),
+            "values-en" to listOf("Text", "Audio", "Image", "File", "Video"),
             "values-es-rES" to listOf("Texto", "Audio", "Image", "File", "Vídeo"),
             "values-pt-rBR" to listOf("Texto", "Áudio", "Image", "File", "Vídeo"),
             "values-vi" to listOf("Văn bản", "Âm thanh", "Hình ảnh", "Tập tin", "Video"),

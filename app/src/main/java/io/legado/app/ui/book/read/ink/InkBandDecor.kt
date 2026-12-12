@@ -25,7 +25,7 @@ import kotlin.math.sin
  *  - 底色按 `style.fillShape` 分支；下划线 / 删除线 / 框 / 着重号按各自非空字段叠加；
  *  - 本件纯 Compose UI 绘制，不持有页面、不落库、不改既有样式。
  *
- * 颜色兜底：装饰字段颜色为 `0`（ARGB 0x00000000）时，取 [fill] 同色加深（RGB ×0.7，alpha 不变）；
+ * 颜色兜底：装饰字段颜色为 `0`（ARGB 全零、alpha 透明）时，取 [fill] 同色加深（RGB ×0.7，alpha 不变）；
  * 字段为 `null` 时对应通道整路关闭。判定口径见《规格.md》§3。
  */
 fun DrawScope.drawBandDecor(rect: Rect, style: HighlightStyle, fill: Color) {

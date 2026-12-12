@@ -66,7 +66,10 @@ class PullBookmarkGestureTest {
         val upBg = readView.substringAfter("fun upBg()")
             .substringBefore("fun upBgAlpha()")
 
-        assertTrue(upBg.contains("setBackground(InkPaperDrawable(ReadBookConfig.bgMeanColor))"))
+        // X81：纸面底色取当前预设纸色，预设缺省回落既有配置底色；InkPaperDrawable 仍以实色装配，
+        // 下层不透出。断言对齐现实现（旧快照里的直传 bgMeanColor 写法已被预设纸色接管）。
+        assertTrue(upBg.contains("val paperColor = ReaderColorPresetState.paperColor()"))
+        assertTrue(upBg.contains("InkPaperDrawable(paperColor ?: ReadBookConfig.bgMeanColor)"))
     }
 
     @Test
