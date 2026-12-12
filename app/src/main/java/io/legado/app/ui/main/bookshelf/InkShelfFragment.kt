@@ -17,6 +17,7 @@ import io.legado.app.constant.AppLog
 import io.legado.app.data.AppDatabase
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.Book
+import io.legado.app.data.entities.BookGroup
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.sensor.GyroBridge
 import io.legado.app.ui.book.import.local.ImportBookActivity
@@ -72,6 +73,18 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
     private var state by mutableStateOf(ShelfState.INIT_LOADING)
     private var uiBooks by mutableStateOf(emptyList<ShelfBookUi>())
 
+    /** X101：书架分组全量（真实 BookGroup 行），分组筛选 facet 名源；与书卷流各自独立订阅。 */
+    private var groups: List<BookGroup> = emptyList()
+
+    /**
+     * X101：本地搜索 / 筛选态（会话内内存持有，不落盘）。
+     * 查询词 + 状态 / 分组 / 来源三类选中位；进程内保留，进程死亡清空属预期（理由见 ShelfFilterState KDoc）。
+     */
+    private var filterState by mutableStateOf(ShelfFilterState())
+
+    /** 分组流作业句柄：视图销毁随书卷流一并取消。 */
+    private var groupJob: Job? = null
+
     /** X54 书摘卡半屏预览挂接位：入参与开合状态由 Fragment 持有，预览件纯展示。 */
     private var previewCardInput: ShareCardInput? = null
     private var previewCardVisible by mutableStateOf(false)
@@ -116,6 +129,10 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
     ): View = ComposeView(requireContext()).apply {
         setContent {
             val searchUiState by searchViewModel.uiState.collectAsState()
+            // X101：三类 facet 由当前书卷 + 真实分组表纯层现算；选中位归 filterState，不另存副本。
+            val statusFacets = ShelfLocalFilter.statusFacets(books, filterState.statuses)
+            val groupFacets = ShelfLocalFilter.groupFacets(books, groups, filterState.groupIds)
+            val sourceFacets = ShelfLocalFilter.sourceFacets(books, filterState.sourceKeys)
             BookshelfScreen(
                 state = state,
                 books = uiBooks,
@@ -130,6 +147,25 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
                 onOpenGallery = { galleryVisible = true },
                 // X69：分组管理半屏；回调只翻开合槽位，分组读写归半屏件既有 DAO 链。
                 onOpenGroups = { groupManageVisible = true },
+                // X101：本地搜索 / 筛选态与 facet 透传；条件回调就地翻转选中位 / 一键复位。
+                filterState = filterState,
+                statusFacets = statusFacets,
+                groupFacets = groupFacets,
+                sourceFacets = sourceFacets,
+                rawBookCount = books.size,
+                onShelfQueryChange = { query ->
+                    filterState = filterState.copy(query = query)
+                },
+                onToggleShelfStatus = { status ->
+                    filterState = filterState.copy(statuses = filterState.statuses.toggle(status))
+                },
+                onToggleShelfGroup = { groupId ->
+                    filterState = filterState.copy(groupIds = filterState.groupIds.toggle(groupId))
+                },
+                onToggleShelfSource = { sourceKey ->
+                    filterState = filterState.copy(sourceKeys = filterState.sourceKeys.toggle(sourceKey))
+                },
+                onClearShelfFilter = { filterState = filterState.reset() },
                 networkAvailable = networkAvailable,
                 onOpenBook = ::openBook,
                 onImport = ::openImport,
@@ -189,6 +225,7 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
 
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
         observeBooks()
+        observeGroups()
         // 网络真源：书架页停留期间的断网 / 恢复必须即时改态（旧实现只在流发射时读一次）。
         startNetworkObserver()
         // 冷启 / 首次切槽时 Fragment 晚于 MainActivity 建栈：消费主壳排队的跨页检索请求。
@@ -238,6 +275,8 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
     override fun onDestroyView() {
         flowJob?.cancel()
         flowJob = null
+        groupJob?.cancel()
+        groupJob = null
         // 网络观察随视图销毁注销：不注销会在 Fragment 重建后叠积回调，且持旧 lambda 漏宿主。
         networkObserver?.stop()
         networkObserver = null
@@ -274,10 +313,36 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
                 .flowOn(Dispatchers.Default)
                 .collect { list ->
                     books = list
-                    uiBooks = list.map { it.toShelfBookUi() }
+                    // X101：先按筛选态收窄，再换算展示模型；未命中书卷不进卡片列表。
+                    val filtered = ShelfLocalFilter.apply(list, filterState)
+                    uiBooks = filtered.map { it.toShelfBookUi() }
                     loadPhase = ShelfLoadPhase.LOADED
                     // 网络态由观察者维护；这里只把「书变了」灌进同一推导，不自己判网。
                     recomputeState()
+                }
+        }
+    }
+
+    /**
+     * 订阅分组全量流（`bookGroupDao.flowAll()`，含系统分组）；分组筛选 facet 的名称 / 位掩码全部取自真实行。
+     * 订阅失败落空列表兜底：面板分组行不出芯片，不崩、不留白。
+     */
+    private fun observeGroups() {
+        groupJob?.cancel()
+        groupJob = viewLifecycleOwner.lifecycleScope.launch {
+            appDb.bookGroupDao.flowAll()
+                .flowWithLifecycleAndDatabaseChangeFirst(
+                    viewLifecycleOwner.lifecycle,
+                    Lifecycle.State.RESUMED,
+                    AppDatabase.BOOK_GROUP_TABLE_NAME,
+                )
+                .catch {
+                    groups = emptyList()
+                }
+                .conflate()
+                .flowOn(Dispatchers.Default)
+                .collect { groupList ->
+                    groups = groupList
                 }
         }
     }
@@ -538,4 +603,8 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
                 }
         }
     }
+
+    /** 多选集合翻转：在册摘除，不在册加入；返回新集合，不改原集（X101 三类芯片选中位共用）。 */
+    private fun <T> Set<T>.toggle(item: T): Set<T> =
+        if (item in this) this - item else this + item
 }
