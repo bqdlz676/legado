@@ -12,6 +12,7 @@ import io.legado.app.data.entities.BookGroup
 import io.legado.app.data.entities.BookSourcePart
 import io.legado.app.help.book.isNotShelf
 import io.legado.app.ui.main.RelationActivity
+import io.legado.app.ui.main.library.AllusionIndexActivity
 import io.legado.app.ui.main.library.ArtifactDetailActivity
 import io.legado.app.ui.main.library.LibraryIndexActivity
 import kotlinx.coroutines.Dispatchers
@@ -83,12 +84,15 @@ private fun Book.toBookRow(): BookRow = BookRow(
 )
 
 /**
- * 内容库入口静态目录（X71 口径）。
+ * 内容库入口静态目录（X71 口径；X98 典故宿主归一）。
  *
  * 可达性：
- * - 字典 / 地名 / 典故：统一收口到馆藏分类浏览宿主 [LibraryIndexActivity]，
- *   经 extra `libraryMode` 选定模式（dict / place / allusion）；页内分类树 + 检索 + 详情半屏，
- *   数据分别由 D1 字典栈 / D3 地名栈 / D4 典故栈提供，本入口不复制数据；
+ * - 字典 / 地名：收口到馆藏分类浏览宿主 [LibraryIndexActivity]，
+ *   经 extra `libraryMode` 选定模式（dict / place）；页内分类树 + 检索 + 详情半屏，
+ *   数据分别由 D1 字典栈 / D3 地名栈提供，本入口不复制数据；
+ * - 典故：收口到典故名录宿主 [AllusionIndexActivity]（X98 起与馆藏互跳同一宿主）；
+ *   目录级进入不带 entryId，条目直达经 extra `entryId` 由馆藏互跳链路透传；
+ *   数据由 D4 典故栈提供，本入口不复制数据；
  * - 人物：[RelationActivity] 人物关系图；目录级无具体人名，name 缺省，页面回退当前书抽取；
  * - 名物：[ArtifactDetailActivity] 名物名录页（D16 十八类登记 + 内存种子表），
  *   不带 artifactId 即目录模式。
@@ -126,10 +130,7 @@ internal fun exploreLibraryEntries(): List<ContentLibraryEntry> = listOf(
         title = "典故",
         subtitle = "典故名录 · 本事出处",
         status = LibraryEntryStatus.READY,
-        target = ExploreTarget.ActivityTarget(
-            LibraryIndexActivity::class.java,
-            extras = mapOf(LibraryIndexActivity.EXTRA_LIBRARY_MODE to "allusion"),
-        ),
+        target = ExploreTarget.ActivityTarget(AllusionIndexActivity::class.java),
     ),
     ContentLibraryEntry(
         key = "artifact",
