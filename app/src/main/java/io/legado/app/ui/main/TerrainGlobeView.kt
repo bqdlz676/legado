@@ -46,6 +46,8 @@ import io.legado.app.core.globe.TerrainMeshResult
 import io.legado.app.core.globe.TerrainMeshTiling
 import io.legado.app.core.globe.scene.GlobeSpheroid
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.map.crossing.water.WaterLayerRenderer
+import io.legado.app.ui.map.crossing.water.WaterSnapshot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
@@ -63,6 +65,7 @@ import kotlin.math.sin
  * @param label 中心地名标注
  * @param worldBranch true = 世界历史地名分支；false = D3 地名栈命中分支
  * @param campaignId 战役 slug（战役瓦片层用；null / 空白 = 不挂战役标注，不编数据）
+ * @param year 接口年份（公元纪年，负值 = 公元前）；null = 回落共享纪年锚点，供水系分期切换
  */
 data class TerrainTarget(
     val lat: Double,
@@ -71,6 +74,7 @@ data class TerrainTarget(
     val label: String,
     val worldBranch: Boolean,
     val campaignId: String? = null,
+    val year: Int? = null,
 )
 
 /**
@@ -139,6 +143,8 @@ fun TerrainGlobeView(
     var model by remember(target) { mutableStateOf<TerrainMeshModel?>(null) }
     var notice by remember(target) { mutableStateOf<String?>(null) }
     var overlay by remember(target) { mutableStateOf<CampaignOverlayOutcome?>(null) }
+    /** 水系叠层快照：独立于地形 / 战役装配；缺数据只挂提示，不连带回落沙盘。 */
+    var water by remember(target) { mutableStateOf<WaterSnapshot?>(null) }
     /** 模型就绪首爆是否已发：避免每帧重复起批，首爆后只由点选 / 新目标触发。 */
     var centerSpawned by remember(target) { mutableStateOf(false) }
     var camera by remember(target) {
@@ -168,6 +174,10 @@ fun TerrainGlobeView(
         overlay = withContext(Dispatchers.Default) {
             runCatching { TerrainCampaignOverlay.load(target.campaignId) }.getOrNull()
                 ?: CampaignOverlayOutcome.NoData("战役层装配异常，按缺数据兜底")
+        }
+        // 水系层同口径独立装配：读取 / 解析全在 crossing/water 包，异常归一 null，不抛穿透。
+        water = withContext(Dispatchers.Default) {
+            runCatching { TerrainDemSource.waterOverlay().load(target.year) }.getOrNull()
         }
     }
 
@@ -201,6 +211,15 @@ fun TerrainGlobeView(
         }.joinToString("；").ifBlank { null }
         null -> null
     }
+
+    // 水系降级留痕：缺片清单 + 未解析 / 退化段警告；无内容不出提示行。
+    val waterNotice = water?.let { ws ->
+        buildList {
+            if (ws.missing.isNotEmpty()) add("水系缺片：" + ws.missing.joinToString("、"))
+            addAll(ws.warnings)
+        }.joinToString("；").ifBlank { null }
+    }
+    val combinedNotice = listOfNotNull(overlayNotice, waterNotice).joinToString("；").ifBlank { null }
 
     Box(modifier) {
         Canvas(
@@ -254,6 +273,14 @@ fun TerrainGlobeView(
 
             drawTerrainMesh(mesh, projected)
 
+            // 水系叠层：河网 / 湖面 / 岸线 / 古水道压在地形晕渲之上、战役标注之下；
+            // 投影复用 core/globe 同一 Transform，缺数据 / 全空不叠空层。
+            water?.let { snapshot ->
+                if (!snapshot.isEmpty) {
+                    with(WaterLayerRenderer) { drawWaterLayer(transform, snapshot) }
+                }
+            }
+
             // 中心地名标记：暖金辉光 + 金描边，压在补丁中心投影点上。
             val center = transform.project(GlobeProjection.direction(target.lat, target.lng))
             if (center.visible) {
@@ -295,8 +322,8 @@ fun TerrainGlobeView(
                 drawCampaignLabels(placed)
             }
 
-            // 战役缺数据 / 残缺提示：不显白屏，文案压在地形层左上。
-            overlayNotice?.let { noticeText ->
+            // 战役 / 水系缺数据 / 残缺提示：不显白屏，文案压在地形层左上。
+            combinedNotice?.let { noticeText ->
                 drawNotice(noticeText)
             }
 
