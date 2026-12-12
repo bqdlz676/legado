@@ -23,6 +23,7 @@ import io.legado.app.ui.config.datamanage.b3DataManageGroup
 import io.legado.app.ui.config.diag.DiagnosticPanelRoute
 import io.legado.app.ui.config.readercore.ReaderCorePanelRoute
 import io.legado.app.ui.config.sound.rememberSfxRingerMode
+import io.legado.app.ui.book.read.sharecard.ShareCardSettings
 import io.legado.app.ui.main.search.SettingHintBridge
 import io.legado.app.ui.map.astro.SkyActivity
 import io.legado.app.ui.map.replay.ReplayActivity
@@ -235,6 +236,25 @@ internal fun b3SettingGroups(
                                 values = fontEntries,
                                 current = fontChoice,
                                 onPick = { value -> context.putPrefString(PreferKey.fontFolder, value) },
+                            ),
+                        )
+                    },
+                ),
+                // X89：分享卡题字（落款署名）。与分享卡半屏共用 [ShareCardSettings] 同一 SP 键；
+                // 空白回落默认题字，不存第二份键名。
+                B3ValueRow(
+                    title = "分享卡题字",
+                    summary = ShareCardSettings.inscription(),
+                    keywords = listOf("题字", "署名", "落款", "分享卡", "摘录", "inscription"),
+                    onClick = {
+                        openTarget(
+                            B3SheetTarget.Text(
+                                key = ShareCardSettings.KEY_INSCRIPTION,
+                                title = "分享卡题字",
+                                initial = ShareCardSettings.inscription(),
+                                hint = ShareCardSettings.DEFAULT_INSCRIPTION,
+                                password = false,
+                                onConfirm = { value -> ShareCardSettings.setInscription(value) },
                             ),
                         )
                     },

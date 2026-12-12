@@ -35,6 +35,7 @@ fun D20ReaderOptionsSheet(
     onShare: (ShareExportRequest) -> Unit,
     onEditContent: () -> Unit,
     onOpenCompare: () -> Unit,
+    onPickBatch: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val progress = ReadingProgressUi.from(controller.timer)
@@ -79,6 +80,7 @@ fun D20ReaderOptionsSheet(
                     state = controller.shareEntry,
                     preview = controller.sharePreview,
                     onConfirm = onShare,
+                    onPickBatch = onPickBatch,
                 )
                 // 交付 6：计时进度展示 + 目标录入。
                 D20TimerPanel(

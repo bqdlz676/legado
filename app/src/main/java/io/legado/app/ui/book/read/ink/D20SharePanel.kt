@@ -29,10 +29,18 @@ fun D20SharePanel(
     state: D20ShareEntryState,
     preview: D20SharePreviewState,
     onConfirm: (ShareExportRequest) -> Unit,
+    onPickBatch: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     D20PanelColumn(modifier) {
         D20SectionTitle("书摘分享")
+        // X89 多选摘录入口：划线 / 书签多选出卡，不依赖当前选中文段；无书摘时清单半屏自身出空态。
+        InkButton(
+            text = "多选摘录出卡",
+            onClick = onPickBatch,
+            modifier = Modifier.fillMaxWidth(),
+            variant = InkButtonVariant.SECONDARY,
+        )
         val snapshot = preview.params
         if (snapshot == null) {
             InkEmptyState(message = "暂无选中文段，选中正文后可分享", compact = true)
