@@ -20,20 +20,27 @@ import kotlin.math.floorDiv
  *
  * 日界口径：锚点 = 本地今日 00:00 epoch 毫秒；日序号 = floor((ts − anchor) / 一日毫秒)，
  * 与内核 `dayIndexOf` 同一纯算术口径；时区偏移由锚点吸收，内核不再做时区换算。
+ *
+ * 图形化窗口口径（X104）：
+ * - 柱图 [WEEK_DAYS] 日、热力 [HEAT_DAYS] 日，均末日为今天，由旧到新排列；
+ * - 每日时长 / 字数取内核日桶 `effectiveMs / (closeChars + skippedChars)`，缺桶落 0；
+ * - 每日书目数按会话起始时刻归本地日序，身份键 bookUrl 缺回落 bookName，同日去重计数；
+ * - 窗口内无记录的日子显 0（柱图零桩 / 热力 0 档底格），不补样例数。
  */
 object ReadStatsModel {
 
-    /** 热力图周数：近期 12 周 × 7 天；窗口天数与内核周档窗口一致。 */
-    private const val HEAT_WEEKS: Int = 12
+    /** 柱图窗口：近 7 日。 */
+    const val WEEK_DAYS: Int = 7
 
-    /** 一日留痕：时长 / 字数 + 干支日 / 节气标注。 */
-    data class ReadStatsDay(
+    /** 热力窗口：近 30 日。 */
+    const val HEAT_DAYS: Int = 30
+
+    /** 一日留痕点（柱图 / 热力共用，不可变纯数据）。 */
+    data class DayPoint(
         val date: LocalDate,
-        val dayIndex: Int,
         val ms: Long,
         val chars: Int,
-        val ganzhi: String?,
-        val term: String?,
+        val bookCount: Int,
         val isToday: Boolean,
     )
 
@@ -48,9 +55,24 @@ object ReadStatsModel {
         val bar01: Float,
     )
 
-    /** 整页聚合结果；空数据时各计数为 0、列表为空，由页面出兜底行，不留空白态。 */
+    /**
+     * 整页装配状态（封闭三态，互斥禁 null）：
+     * - [Ready]：留痕可读且有事件，图表按真实聚合出图；
+     * - [Empty]：留痕可读但事件 0 条，页面出空态，不画假柱 / 假格；
+     * - [Failed]：留痕读盘 / 解码异常，[reason] 中文原因上屏，图表不出样例数。
+     */
+    sealed interface LoadStatus {
+        data object Ready : LoadStatus
+        data object Empty : LoadStatus
+        data class Failed(val reason: String) : LoadStatus
+    }
+
+    /** 整页聚合结果；空 / 失败态各计数为 0、列表为空，由页面出兜底态，不留空白槽。 */
     data class ReadStatsReport(
-        val hasData: Boolean,
+        val status: LoadStatus,
+        val week: List<DayPoint>,
+        val heat: List<DayPoint>,
+        val books: List<ReadStatsBook>,
         val todayMs: Long,
         val todayChars: Int,
         val weekMs: Long,
@@ -59,8 +81,6 @@ object ReadStatsModel {
         val totalChars: Int,
         val streakDays: Int,
         val activeDays: Int,
-        val days: List<ReadStatsDay>,
-        val books: List<ReadStatsBook>,
         val todayGanzhi: String?,
         val todayTerm: String?,
         val missingReasons: List<String>,
@@ -71,7 +91,7 @@ object ReadStatsModel {
      * @param nowMs 当前时刻（epoch 毫秒，默认系统时钟）；日界锚点由它折本地午夜。
      */
     fun build(nowMs: Long = System.currentTimeMillis()): ReadStatsReport {
-        val events = ReadStatsStore.load()
+        val load = ReadStatsStore.load()
         val zone = ZoneId.systemDefault()
         val todayDate = LocalDate.ofInstant(Instant.ofEpochMilli(nowMs), zone)
         val anchorMs = todayDate.atStartOfDay(zone).toInstant().toEpochMilli()
@@ -83,90 +103,152 @@ object ReadStatsModel {
             missing += "历法表未装载：干支日 / 节气标注回落缺件，不影响时长字数统计"
         }
 
-        val sessions = events.map {
-            ReadingStatsAggregator.SessionEvent(
-                sessionId = it.id,
-                startedAtMs = it.startedAt.toDouble(),
-                endedAtMs = it.endedAt.toDouble(),
-                startChapter = it.chapterStart,
-                endChapter = it.chapterEnd,
-                charsRead = it.charsRead,
+        when (load) {
+            is ReadStatsStore.LoadOutcome.Failed -> return ReadStatsReport(
+                status = LoadStatus.Failed(load.reason),
+                week = emptyList(),
+                heat = emptyList(),
+                books = emptyList(),
+                todayMs = 0L,
+                todayChars = 0,
+                weekMs = 0L,
+                weekChars = 0,
+                totalMs = 0L,
+                totalChars = 0,
+                streakDays = 0,
+                activeDays = 0,
+                todayGanzhi = null,
+                todayTerm = null,
+                missingReasons = missing + "留痕读取异常：${load.reason}",
             )
-        }
 
-        val outcome = ReadingStatsAggregator.aggregate(
-            events = sessions,
-            idleThresholdMs = ReadingStatsAggregator.DEFAULT_IDLE_THRESHOLD_MS,
-            anchorMs = anchorMs.toDouble(),
-        )
+            is ReadStatsStore.LoadOutcome.Ok -> {
+                val events = load.events
+                if (events.isEmpty()) {
+                    val todayProfile = facade?.describe(todayDate)
+                    return ReadStatsReport(
+                        status = LoadStatus.Empty,
+                        week = emptyList(),
+                        heat = emptyList(),
+                        books = emptyList(),
+                        todayMs = 0L,
+                        todayChars = 0,
+                        weekMs = 0L,
+                        weekChars = 0,
+                        totalMs = 0L,
+                        totalChars = 0,
+                        streakDays = 0,
+                        activeDays = 0,
+                        todayGanzhi = todayProfile?.dayGanzhi?.ganzhi,
+                        todayTerm = todayProfile?.solarTerm?.term?.name,
+                        missingReasons = missing,
+                    )
+                }
 
-        val buckets = when (outcome) {
-            is ReadingStatsAggregator.StatsOutcome.Aggregated -> outcome.day.buckets
-            is ReadingStatsAggregator.StatsOutcome.PartiallyAggregated -> outcome.stats.buckets
-            is ReadingStatsAggregator.StatsOutcome.Empty -> emptyList()
-            is ReadingStatsAggregator.StatsOutcome.InsufficientData -> {
-                missing += outcome.reason
-                emptyList()
+                val sessions = events.map {
+                    ReadingStatsAggregator.SessionEvent(
+                        sessionId = it.id,
+                        startedAtMs = it.startedAt.toDouble(),
+                        endedAtMs = it.endedAt.toDouble(),
+                        startChapter = it.chapterStart,
+                        endChapter = it.chapterEnd,
+                        charsRead = it.charsRead,
+                    )
+                }
+
+                val outcome = ReadingStatsAggregator.aggregate(
+                    events = sessions,
+                    idleThresholdMs = ReadingStatsAggregator.DEFAULT_IDLE_THRESHOLD_MS,
+                    anchorMs = anchorMs.toDouble(),
+                )
+
+                val buckets = when (outcome) {
+                    is ReadingStatsAggregator.StatsOutcome.Aggregated -> outcome.day.buckets
+                    is ReadingStatsAggregator.StatsOutcome.PartiallyAggregated -> outcome.stats.buckets
+                    is ReadingStatsAggregator.StatsOutcome.Empty -> emptyList()
+                    is ReadingStatsAggregator.StatsOutcome.InsufficientData -> {
+                        return ReadStatsReport(
+                            status = LoadStatus.Failed(outcome.reason),
+                            week = emptyList(),
+                            heat = emptyList(),
+                            books = emptyList(),
+                            todayMs = 0L,
+                            todayChars = 0,
+                            weekMs = 0L,
+                            weekChars = 0,
+                            totalMs = 0L,
+                            totalChars = 0,
+                            streakDays = 0,
+                            activeDays = 0,
+                            todayGanzhi = null,
+                            todayTerm = null,
+                            missingReasons = missing + "留痕数据非法：${outcome.reason}",
+                        )
+                    }
+                }
+
+                val streak = when (outcome) {
+                    is ReadingStatsAggregator.StatsOutcome.Aggregated -> outcome.day.streakDays
+                    is ReadingStatsAggregator.StatsOutcome.PartiallyAggregated -> outcome.stats.streakDays
+                    else -> 0
+                }
+
+                val dayIndexNow = floorDiv((nowMs - anchorMs), dayMs.toLong()).toInt()
+                val todayBucket = buckets.firstOrNull { it.windowIndex == dayIndexNow }
+                val weekIndex = floorDiv(dayIndexNow, ReadingStatsAggregator.DEFAULT_WEEK_DAYS)
+                val weekBucket = buckets.firstOrNull {
+                    floorDiv(it.windowIndex, ReadingStatsAggregator.DEFAULT_WEEK_DAYS) == weekIndex
+                }
+
+                val totalMs = buckets.sumOf { it.effectiveMs.toLong() }
+                val totalChars = buckets.sumOf { it.closeChars + it.skippedChars }
+                val activeDays = buckets.map { it.windowIndex }.distinct().size
+
+                // 书目按日归并：挂机超阈段与时长桶同口径剔除；会话起始时刻落本地日序，
+                // 身份键 bookUrl 缺回落 bookName / 会话 id，同日去重计数。
+                val idleMs = ReadingStatsAggregator.DEFAULT_IDLE_THRESHOLD_MS
+                val booksByDay = HashMap<Int, MutableSet<String>>()
+                events.filter { (it.endedAt - it.startedAt).toDouble() <= idleMs }.forEach { ev ->
+                    val dayIndex = floorDiv(ev.startedAt - anchorMs, dayMs.toLong()).toInt()
+                    val key = ev.bookUrl.ifBlank { ev.bookName.ifBlank { ev.id } }
+                    booksByDay.getOrPut(dayIndex) { LinkedHashSet() }.add(key)
+                }
+                val bucketByIndex = buckets.associateBy { it.windowIndex }
+
+                fun series(windowDays: Int): List<DayPoint> =
+                    (windowDays - 1 downTo 0).map { offset ->
+                        val date = todayDate.minusDays(offset.toLong())
+                        val dayIndex = dayIndexNow - offset
+                        val bucket = bucketByIndex[dayIndex]
+                        DayPoint(
+                            date = date,
+                            ms = bucket?.effectiveMs?.toLong() ?: 0L,
+                            chars = (bucket?.closeChars ?: 0) + (bucket?.skippedChars ?: 0),
+                            bookCount = booksByDay[dayIndex]?.size ?: 0,
+                            isToday = dayIndex == dayIndexNow,
+                        )
+                    }
+
+                val todayProfile = facade?.describe(todayDate)
+                return ReadStatsReport(
+                    status = LoadStatus.Ready,
+                    week = series(WEEK_DAYS),
+                    heat = series(HEAT_DAYS),
+                    books = mergeBooks(events),
+                    todayMs = todayBucket?.effectiveMs?.toLong() ?: 0L,
+                    todayChars = (todayBucket?.closeChars ?: 0) + (todayBucket?.skippedChars ?: 0),
+                    weekMs = weekBucket?.effectiveMs?.toLong() ?: 0L,
+                    weekChars = (weekBucket?.closeChars ?: 0) + (weekBucket?.skippedChars ?: 0),
+                    totalMs = totalMs,
+                    totalChars = totalChars,
+                    streakDays = streak,
+                    activeDays = activeDays,
+                    todayGanzhi = todayProfile?.dayGanzhi?.ganzhi,
+                    todayTerm = todayProfile?.solarTerm?.term?.name,
+                    missingReasons = missing,
+                )
             }
         }
-
-        val streak = when (outcome) {
-            is ReadingStatsAggregator.StatsOutcome.Aggregated -> outcome.day.streakDays
-            is ReadingStatsAggregator.StatsOutcome.PartiallyAggregated -> outcome.stats.streakDays
-            else -> 0
-        }
-
-        val dayIndexNow = floorDiv((nowMs - anchorMs), dayMs.toLong()).toInt()
-        val todayBucket = buckets.firstOrNull { it.windowIndex == dayIndexNow }
-        val weekIndex = floorDiv(dayIndexNow, ReadingStatsAggregator.DEFAULT_WEEK_DAYS)
-        val weekBucket = buckets.firstOrNull {
-            floorDiv(it.windowIndex, ReadingStatsAggregator.DEFAULT_WEEK_DAYS) == weekIndex
-        }
-
-        val totalMs = buckets.sumOf { it.effectiveMs.toLong() }
-        val totalChars = buckets.sumOf { it.closeChars + it.skippedChars }
-        val activeDays = buckets.map { it.windowIndex }.distinct().size
-
-        // 热力图：近期 HEAT_WEEKS 周，末日为今天；每天从桶内取时长 / 字数，缺桶落 0。
-        val anchorEpochDay = todayDate.toEpochDay() - dayIndexNow
-        val days = (0 until HEAT_WEEKS * 7).map { offset ->
-            val date = todayDate.minusDays((HEAT_WEEKS * 7 - 1 - offset).toLong())
-            val dayIndex = date.toEpochDay() - anchorEpochDay
-            val bucket = buckets.firstOrNull { it.windowIndex == dayIndex }
-            val profile = facade?.describe(date)
-            ReadStatsDay(
-                date = date,
-                dayIndex = dayIndex,
-                ms = bucket?.effectiveMs?.toLong() ?: 0L,
-                chars = (bucket?.closeChars ?: 0) + (bucket?.skippedChars ?: 0),
-                ganzhi = profile?.dayGanzhi?.ganzhi,
-                term = profile?.solarTerm?.term?.name,
-                isToday = dayIndex == dayIndexNow,
-            )
-        }
-
-        val todayProfile = facade?.describe(todayDate)
-        val todayGanzhi = todayProfile?.dayGanzhi?.ganzhi
-        val todayTerm = todayProfile?.solarTerm?.term?.name
-
-        val books = mergeBooks(events)
-
-        return ReadStatsReport(
-            hasData = events.isNotEmpty() && (totalMs > 0L || totalChars > 0),
-            todayMs = todayBucket?.effectiveMs?.toLong() ?: 0L,
-            todayChars = (todayBucket?.closeChars ?: 0) + (todayBucket?.skippedChars ?: 0),
-            weekMs = weekBucket?.effectiveMs?.toLong() ?: 0L,
-            weekChars = (weekBucket?.closeChars ?: 0) + (weekBucket?.skippedChars ?: 0),
-            totalMs = totalMs,
-            totalChars = totalChars,
-            streakDays = streak,
-            activeDays = activeDays,
-            days = days,
-            books = books,
-            todayGanzhi = todayGanzhi,
-            todayTerm = todayTerm,
-            missingReasons = missing,
-        )
     }
 
     /**
