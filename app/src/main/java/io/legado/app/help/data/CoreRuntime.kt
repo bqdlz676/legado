@@ -98,10 +98,11 @@ object CoreRuntime {
         val reports = result.report.domains
 
         val perDomain = reports.joinToString("；") { r ->
-            val statusText = when (r.status) {
+            // status 是跨模块公开属性，Kotlin 无法对其做智能断言；先绑本地 val 再按分支取 reason。
+            val statusText = when (val s = r.status) {
                 DomainStatus.Wired -> "接上"
-                is DomainStatus.Skipped -> "跳过（${r.status.reason}）"
-                is DomainStatus.Failed -> "失败（${r.status.reason}）"
+                is DomainStatus.Skipped -> "跳过（${s.reason}）"
+                is DomainStatus.Failed -> "失败（${s.reason}）"
             }
             "${r.domain}: $statusText（${r.elapsedMs}ms）"
         }

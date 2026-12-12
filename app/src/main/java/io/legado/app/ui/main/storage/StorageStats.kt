@@ -77,7 +77,7 @@ internal object StorageStats {
 
         if (bucket == StorageBucket.OTHER) {
             // 前缀散件（bgm_ / sfx_）挂在 cacheDir 顶层，按名匹配累加。
-            val prefixOutcome = walkPrefixFiles(File(appCtx.cacheDir), StoragePaths.otherPrefixFiles, acc)
+            val prefixOutcome = walkPrefixFiles(appCtx.cacheDir, StoragePaths.otherPrefixFiles, acc)
             if (prefixOutcome.exists) {
                 exists = true
                 prefixOutcome.error?.let { errors += it }

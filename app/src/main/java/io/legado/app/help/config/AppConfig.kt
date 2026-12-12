@@ -7,6 +7,7 @@ import io.legado.app.BuildConfig
 import io.legado.app.constant.AppConst
 import io.legado.app.constant.PreferKey
 import io.legado.app.data.appDb
+import io.legado.app.help.audio.bgm.BgmSwitch
 import io.legado.app.help.book.ResourceThemeGeneration
 import io.legado.app.utils.GSON
 import io.legado.app.utils.canvasrecorder.CanvasRecorderFactory
@@ -179,12 +180,22 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
         set(value) = _clickActionBR.set(value)
 
     private val _themeMode = LazyPref(
-        read = { appCtx.getPrefString(PreferKey.themeMode, "0") },
+        // getPrefString 返回 String?；属性口径为非空模式串，缺偏好回落默认 "0"。
+        read = { appCtx.getPrefString(PreferKey.themeMode, "0") ?: "0" },
         write = { appCtx.putPrefString(PreferKey.themeMode, it) },
     )
     var themeMode: String
         get() = _themeMode.get()
         set(value) = _themeMode.set(value)
+
+    /** D26 BGM 三态开关码（0 开 / 1 低 / 2 关）；缺偏好回落 [BgmSwitch.DEFAULT] 码。 */
+    private val _bgmSwitch = LazyPref(
+        read = { appCtx.getPrefInt(PreferKey.bgmSwitch, BgmSwitch.DEFAULT.code) },
+        write = { appCtx.putPrefInt(PreferKey.bgmSwitch, it) },
+    )
+    var bgmSwitch: Int
+        get() = _bgmSwitch.get()
+        set(value) = _bgmSwitch.set(value)
 
     private val _useDefaultCover = LazyPref(
         read = { appCtx.getPrefBoolean(PreferKey.useDefaultCover, false) },
@@ -287,7 +298,7 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
             PreferKey.themeMode -> {
                 // Each preference mutation invalidates resources, including A -> B -> A
                 // before queued preference callbacks observe the final value.
-                themeMode = appCtx.getPrefString(PreferKey.themeMode, "0")
+                themeMode = appCtx.getPrefString(PreferKey.themeMode, "0") ?: "0"
                 // isEInkMode 由 themeMode 派生，读取时实时计算，无需在此回填。
                 ResourceThemeGeneration.changed()
             }
@@ -639,6 +650,10 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
 
     val noAnimScrollPage: Boolean
         get() = appCtx.getPrefBoolean(PreferKey.noAnimScrollPage, false)
+
+    /** R14 关粒子：墨水屏静态降级时粒子发射器不挂出；缺偏好回落 false（默认发声/出粒子）。 */
+    val noParticle: Boolean
+        get() = appCtx.getPrefBoolean(PreferKey.noParticle, false)
 
     const val defaultSpeechRate = 5
 

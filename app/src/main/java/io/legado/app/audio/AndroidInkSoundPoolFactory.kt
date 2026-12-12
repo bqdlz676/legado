@@ -25,7 +25,7 @@ object AndroidInkSoundPoolFactory : InkSoundPool.SfxPoolFactory {
             .setMaxStreams(maxStreams)
             .setAudioAttributes(
                 AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_UI)
+                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build(),
             )

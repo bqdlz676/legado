@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -145,7 +146,7 @@ fun InkCodexScreen(
             )
             Spacer(Modifier.height(12.dp))
             when {
-                shown.isNotEmpty() -> CodexEntryList(entries = shown)
+                shown.isNotEmpty() -> CodexEntryList(entries = shown, onOpenRule = ::openRule)
                 else -> InkEmptyState(
                     message = group.emptyMessage,
                     modifier = Modifier
@@ -423,7 +424,7 @@ private fun CodexChip(
 // ─────────────────────────── 条目列表 ───────────────────────────
 
 @Composable
-private fun CodexEntryList(entries: List<CodexEntry>) {
+private fun ColumnScope.CodexEntryList(entries: List<CodexEntry>, onOpenRule: (CodexEntry) -> Unit) {
     LazyColumn(
         modifier = Modifier
             .fillMaxWidth()
@@ -434,7 +435,7 @@ private fun CodexEntryList(entries: List<CodexEntry>) {
         items(entries, key = { "${it.title}::${it.subtitle}" }) { entry ->
             CodexEntryCard(
                 entry = entry,
-                onClick = { if (entry.family != null) openRule(entry) },
+                onClick = { if (entry.family != null) onOpenRule(entry) },
             )
         }
     }

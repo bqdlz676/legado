@@ -217,6 +217,9 @@ object PreferKey {
     const val lastSleepTimer = "lastSleepTimer"
     const val lastSleepChapter = "lastSleepChapter"
     const val noAnimScrollPage = "noAnimScrollPage"
+    // R14 墨水屏四项：关粒子 / 关 3D 偏好键；与 noAnimScrollPage、enableMangaGray 同族独立键。
+    const val noParticle = "noParticle"
+    const val no3D = "no3D"
     const val webDavDeviceName = "webDavDeviceName"
     const val webDavBookAutoRestore = "webDavBookAutoRestore"
     const val webDavBackupKeepCount = "webDavBackupKeepCount"

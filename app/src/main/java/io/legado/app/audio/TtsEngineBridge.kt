@@ -72,7 +72,12 @@ class TtsEngineBridge(context: Context) {
     /** 系统已安装引擎的真实列表；未初始化 / 释放后返回空列表。 */
     fun availableEngines(): List<EngineInfo> = runCatching {
         if (state == BridgeState.RELEASED) return@runCatching emptyList()
-        TextToSpeech.getEngines(appContext).orEmpty().map { EngineInfo(it.name, it.label) }
+        // 引擎枚举走临时探测实例（与 SpeakEngineViewModel 同族口径）：构造后读 engines，
+        // 用完即 shutdown；TextToSpeech 无静态 getEngines(Context) 入口。
+        val probe = TextToSpeech(appContext, null)
+        val engines = probe.engines.orEmpty().map { EngineInfo(it.name, it.label) }
+        probe.shutdown()
+        engines
     }.getOrDefault(emptyList())
 
     /** 引擎已装引擎的展示快照。 */

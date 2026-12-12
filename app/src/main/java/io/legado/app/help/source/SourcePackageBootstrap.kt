@@ -5,6 +5,7 @@ import io.legado.app.data.appDb
 import io.legado.app.data.entities.BookSource
 import io.legado.app.help.DefaultData
 import io.legado.app.help.data.PackAutoPilot
+import io.legado.app.help.http.newCallResponse
 import io.legado.app.help.http.okHttpClient
 import io.legado.app.utils.ACache
 import io.legado.app.utils.GSON

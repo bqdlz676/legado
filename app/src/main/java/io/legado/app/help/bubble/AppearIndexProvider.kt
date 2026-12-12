@@ -102,21 +102,6 @@ object AppearIndexProvider : BubbleProvider {
         return AppearIndexResult.Hit(selected, first, last, scope)
     }
 
-    /**
-     * 把 [AppearIndexResult.Hit] 转成 D8 附加字段 [BubbleAppearance]：
-     * 首 / 末标签复用 [chapterLabel] 口径，段数与书数与 [hitContent] 明细一致。
-     * 仅命中分支走本入口；未索引 / 位置缺失 / 歧义 / 无人物等分支由调用方判空，不经过这里。
-     */
-    fun appearanceOf(hit: AppearIndexResult.Hit): BubbleAppearance {
-        val books = hit.records.map { it.bookId }.distinct()
-        return BubbleAppearance(
-            firstLabel = chapterLabel(hit.first),
-            lastLabel = chapterLabel(hit.last),
-            recordCount = hit.records.size,
-            bookCount = books.size,
-        )
-    }
-
     // ---------- 内部 ----------
 
     /** 按主键直查出档记录；称呼 → 主键的二次消歧不在此重复，避免同名共享档案时错配到空档。 */
@@ -160,33 +145,27 @@ object AppearIndexProvider : BubbleProvider {
         return if (one.length <= 46) one else one.take(45) + "…"
     }
 
-    /**
-     * 把命中记录转成中性外观字段，供人名气泡附加槽位复用（首末次出场）。
-     *
-     * 只做结构映射，不重新解析、不补位置：记录缺失时由调用方按 null 兜底。
-     * 标签口径与本包 [hitContent] 一致：章名 + 书（如「卷一（w06-ai-book1）」）。
-     */
-    fun appearanceOf(hit: AppearIndexResult.Hit): BubbleAppearance {
-        val books = hit.records.map { it.bookId }.distinct()
-        return BubbleAppearance(
-            firstLabel = "${chapterLabel(hit.first)}（${hit.first.bookId}）",
-            lastLabel = "${chapterLabel(hit.last)}（${hit.last.bookId}）",
-            recordCount = hit.records.size,
-            bookCount = books.size,
-        )
-    }
-
     private fun hitContent(hit: AppearIndexResult.Hit): BubbleContent {
         val person = hit.person
+        val records = hit.records
         val firstLine = "首次　${chapterLabel(hit.first)}　${lineText(hit.first)}"
         val lastLine = "末次　${chapterLabel(hit.last)}　${lineText(hit.last)}"
-        val books = hit.records.map { it.bookId }.distinct()
+        // 书数只数非空 bookId 去重，口径与 PersonProvider 的 appearance 装配一致。
+        val books = records.map { it.bookId }.filter { it.isNotBlank() }.distinct()
 
         val detail = buildList {
             add(firstLine)
             add(lastLine)
-            add("共 ${hit.records.size} 段 · ${books.size} 书")
+            add("共 ${records.size} 段 · ${books.size} 书")
         }.joinToString("\n")
+
+        // D8 附加字段：首末标签 / 段数 / 书数全部按范围内真实 records 装配，不返回空壳或固定值。
+        val appearance = BubbleAppearance(
+            firstLabel = chapterLabel(hit.first),
+            lastLabel = chapterLabel(hit.last),
+            recordCount = records.size,
+            bookCount = books.size,
+        )
 
         return BubbleContent(
             kind = BubbleKind.PERSON,
@@ -198,7 +177,7 @@ object AppearIndexProvider : BubbleProvider {
             actions = listOf(Action.OpenPerson(person.name, person.personId)),
             candidates = emptyList(),
             source = person.source.label,
-            appearance = appearanceOf(hit),
+            appearance = appearance,
         )
     }
 

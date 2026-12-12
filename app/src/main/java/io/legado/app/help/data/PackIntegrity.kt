@@ -244,7 +244,8 @@ object PackIntegrity {
                 sb.append("{\"packId\":").append(quote(pid))
                     .append(",\"snapshot\":").append(quote(entry.snapshot))
                     .append(",\"digests\":{")
-                entry.digests.forEachIndexed { j, (member, digest) ->
+                // Map 本身不可迭代；forEachIndexed 走 entries（Iterable），与外层 packs 同型。
+                entry.digests.entries.forEachIndexed { j, (member, digest) ->
                     if (j > 0) sb.append(',')
                     sb.append(quote(member)).append(':').append(quote(digest))
                 }

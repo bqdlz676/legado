@@ -10,6 +10,7 @@ import android.view.WindowManager.BadTokenException
 import androidx.annotation.RequiresApi
 import io.legado.app.R
 import io.legado.app.constant.IntentAction
+import io.legado.app.constant.AppLog
 import io.legado.app.utils.printOnDebug
 
 

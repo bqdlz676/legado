@@ -243,6 +243,7 @@ fun ImportBookInkScreen(
         // 底部选择栏：有选中条目才出现。
         if (selected.isNotEmpty()) {
             SelectionBar(
+                modifier = Modifier.align(Alignment.BottomCenter),
                 selectedCount = selected.size,
                 labels = labels,
                 onSelectAll = { onSelectAll(!allSelected) },
@@ -444,6 +445,10 @@ private fun ImportRow(
 /** 底部选择栏：计数 + 全选 / 反选 / 删除 + 暖金主按钮加入书架。 */
 @Composable
 private fun SelectionBar(
+    // 定位由调用处给：本函数根容器是 Column，ColumnScope 只有 align(Horizontal)，
+    // 用 Alignment.BottomCenter 会编译不过（CI 报 :456:14 Unresolved reference 'align'）。
+    // 把 align 交给调用处的 BoxScope 传下来，既修编译又不改落位。
+    modifier: Modifier = Modifier,
     selectedCount: Int,
     labels: ImportBookInkLabels,
     onSelectAll: () -> Unit,
@@ -452,8 +457,7 @@ private fun SelectionBar(
     onAddToBookshelf: () -> Unit,
 ) {
     Column(
-        modifier = Modifier
-            .align(Alignment.BottomCenter)
+        modifier = modifier
             .fillMaxWidth()
             .background(ComponentTokens.bgSurface.copy(alpha = 0.94f))
             .border(1.dp, ComponentTokens.colorDivider),

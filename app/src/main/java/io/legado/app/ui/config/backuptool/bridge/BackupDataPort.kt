@@ -11,6 +11,7 @@ import io.legado.app.ui.config.backuptool.state.BackupScopeGroup
 import io.legado.app.ui.config.backuptool.state.PrecheckConflict
 import io.legado.app.ui.config.backuptool.state.PrecheckResult
 import io.legado.app.utils.GSON
+import io.legado.app.utils.fromJsonArray
 import io.legado.app.utils.compress.ZipUtils
 import io.legado.app.utils.defaultSharedPreferences
 import splitties.init.appCtx

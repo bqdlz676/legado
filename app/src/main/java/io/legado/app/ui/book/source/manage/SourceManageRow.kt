@@ -16,6 +16,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,6 +33,7 @@ import io.legado.app.data.entities.BookSourceCheckState
 import io.legado.app.data.entities.BookSourcePart
 import io.legado.app.ui2.skin.compose.LocalSkin
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 /** 左滑删除露出阈值（dp 折算到像素偏移由拖拽增量直接累计）。 */
 private const val SWIPE_DELETE_THRESHOLD = -120f
@@ -51,6 +53,8 @@ fun SourceManageRow(
     val palette = LocalSkin.current.palette
     val available = source.enabled && source.checkStatus != BookSourceCheckState.FAILED
     val offsetX = remember { Animatable(0f) }
+    // 手势回调是非协程 lambda，Animatable 的 snapTo / animateTo 是 suspend，必须挂到本作用域协程里跑。
+    val scope = rememberCoroutineScope()
 
     Box(
         modifier = modifier
@@ -86,11 +90,11 @@ fun SourceManageRow(
                 .pointerInput(source.bookSourceUrl) {
                     detectHorizontalDragGestures(
                         onHorizontalDrag = { _, delta ->
-                            offsetX.snapTo(offsetX.value + delta.x)
+                            scope.launch { offsetX.snapTo(offsetX.value + delta) }
                         },
                         onDragEnd = {
                             if (offsetX.value < SWIPE_DELETE_THRESHOLD) onDelete()
-                            offsetX.animateTo(0f)
+                            scope.launch { offsetX.animateTo(0f) }
                         },
                     )
                 }
