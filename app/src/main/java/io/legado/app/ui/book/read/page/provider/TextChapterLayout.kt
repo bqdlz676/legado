@@ -33,6 +33,7 @@ import io.legado.app.help.coroutine.Coroutine
 import io.legado.app.model.ImageProvider
 import io.legado.app.model.ReadBook
 import io.legado.app.model.jsSource.JsSourceReview
+import io.legado.app.model.localBook.EpubImageRef
 import io.legado.app.ui.book.read.page.entities.TextChapter
 import io.legado.app.ui.book.read.page.entities.TextLine
 import io.legado.app.ui.book.read.page.entities.TextPage
@@ -206,6 +207,10 @@ class TextChapterLayout(
     private var chapterNotes: List<NoteRef> = emptyList()
     /** 本章脚注条目（引擎页脚回注 app 脚注列），供宿主 / 控制器登记。 */
     private var chapterNoteEntries: List<FootnoteEntry> = emptyList()
+    /** X88：本章经 EpubFile 插图索引对齐后的引用；索引不可用 / 非 EPUB 时为空表。 */
+    private var epubChapterImages: List<EpubImageRef> = emptyList()
+    /** X88：索引装配是否降级（书缺失 / 解压解析失败）；降级后不再补入索引在册插图。 */
+    private var epubIndexDegraded = false
 
     private var durY = 0f
     private var absStartX = paddingLeft
@@ -456,6 +461,17 @@ class TextChapterLayout(
         )
         wholeChapterPlan?.let { plan ->
             chapterNoteEntries = ChapterNoteBridge.entriesOf(plan.pages.flatMap { it.notes })
+        }
+
+        // X88：装配本章 EPUB 插图索引并与章节正文对齐。非 EPUB / 书缺失 / 解析失败一律收口到
+        // 降级分支：不抛异常、不阻断既有正文流；索引在册插图在正文段落排完后按出现顺序补入流内。
+        when (val chapterImages = EpubImageBridge.loadChapter(book, bookChapter.url)) {
+            is EpubImageBridge.ChapterImages.Ready -> epubChapterImages = chapterImages.images
+            EpubImageBridge.ChapterImages.NotEpub -> Unit
+            is EpubImageBridge.ChapterImages.Unavailable -> {
+                epubIndexDegraded = true
+                AppLog.putDebug("X88 插图索引降级：${chapterImages.reason}")
+            }
         }
 
         if (titleMode != 2 || bookChapter.isVolume || contents.isEmpty()) {
@@ -747,6 +763,16 @@ class TextChapterLayout(
                 )
             }
             stringBuilder.append("\n")
+        }
+        // X88：索引在册但正文 HTML 未保留的插图（SVG <image> 被格式化剥离等）按文档内出现顺序
+        // 补入正文流；已在正文流内的 <img> 由既有 X17 图文绕排路径渲染，此处不重复入流。
+        if (!epubIndexDegraded) {
+            val bodyImageSrcs = collectBodyImageSrcs(contents)
+            epubChapterImages.forEach { ref ->
+                val alreadyInBody = ref.rawSrc in bodyImageSrcs ||
+                    (ref.resolvedHref != null && ref.resolvedHref in bodyImageSrcs)
+                if (!alreadyInBody) appendEpubIndexImage(book, ref)
+            }
         }
         if (saveChapterData) {
             val chapterWordCount = StringUtils.wordCountFormat(wordCount.toString())
@@ -1936,6 +1962,76 @@ class TextChapterLayout(
             }
         }
         flushText()
+    }
+
+    /** X88：扫正文段落里既有 `<img src>`，返回原文 src 集合，用于索引插图去重，避免重复入流。 */
+    private fun collectBodyImageSrcs(contents: List<String>): Set<String> {
+        val srcs = HashSet<String>()
+        contents.forEach { content ->
+            val matcher = AppPattern.imgPattern.matcher(content)
+            while (matcher.find()) {
+                matcher.group(1)?.let { srcs.add(it) }
+            }
+        }
+        return srcs
+    }
+
+    /**
+     * X88：把索引在册插图补入正文流。取流经 [EpubImageBridge.prepare] 走
+     * `EpubFile.cacheEpubImage` 真落盘缓存；既有缓存命中时不重复解压 / 重复写盘，
+     * 失败收口到可读占位行，不留白、不崩。
+     */
+    private suspend fun appendEpubIndexImage(book: Book, ref: EpubImageRef) {
+        when (val prepared = EpubImageBridge.prepare(book, ref)) {
+            is EpubImageBridge.PreparedImage.Ready -> {
+                val size = prepared.size
+                if (size == null) {
+                    appendEpubImagePlaceholder(ref, "插图尺寸未知，暂以占位呈现")
+                    return
+                }
+                setTypeImage(
+                    book,
+                    ref.resolvedHref ?: ref.rawSrc,
+                    contentPaintTextHeight,
+                    null,
+                    size,
+                    null,
+                )
+            }
+            is EpubImageBridge.PreparedImage.Placeholder ->
+                appendEpubImagePlaceholder(ref, prepared.reason)
+        }
+    }
+
+    /** X88：可读占位行——居中标签带，标注缺失 / 失败原因与截断来源；不渲染空白块。 */
+    private fun appendEpubImagePlaceholder(ref: EpubImageRef, reason: String) {
+        val bandHeight = contentPaintTextHeight * 2.4f
+        prepareNextPageIfNeed(bandHeight)
+        val sourceLabel = ref.rawSrc.trim().let { if (it.length > 24) it.take(24) + "…" else it }
+        val label = if (sourceLabel.isBlank()) reason else "$reason · $sourceLabel"
+        val line = TextLine(isImage = true)
+        line.text = " "
+        line.lineTop = durY + paddingTop
+        line.lineBottom = durY + bandHeight + paddingTop
+        line.lineBase = line.lineBottom
+        val labelWidth = contentPaint.measureText(label)
+        val drawWidth = labelWidth.coerceAtMost(visibleWidth * 0.8f)
+        val start = absStartX + (visibleWidth - drawWidth) / 2f
+        line.addColumn(
+            TextHtmlColumn(
+                start,
+                start + drawWidth,
+                label,
+                contentPaint.textSize,
+                null,
+                null,
+            )
+        )
+        durY += bandHeight
+        pendingTextPage.addLine(line)
+        calcTextLinePosition(textPages, line, stringBuilder.length)
+        recordParagraphLine(line)
+        stringBuilder.append(" ")
     }
 
     private fun recordHtmlSource(spanned: Spanned) {
