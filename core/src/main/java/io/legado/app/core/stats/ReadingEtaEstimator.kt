@@ -421,7 +421,7 @@ object ReadingEtaEstimator {
         for (i in monthDays.indices) {
             if (d < acc + monthDays[i]) {
                 month = i + 1
-                day = d - acc + 1L
+                day = (d - acc + 1L).toInt()
                 break
             }
             acc += monthDays[i]
