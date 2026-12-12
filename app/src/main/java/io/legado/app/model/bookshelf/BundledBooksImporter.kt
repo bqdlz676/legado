@@ -46,11 +46,22 @@ object BundledBooksImporter {
     private const val VAR_FILE = "catalogFile"
     private const val VAR_LANGUAGE = "language"
 
-    /** 装机结果摘要：供启动日志 / 回执核对口径，不驱动 UI。 */
+    /** 单条失败样例：文件名 + 收口原因；面板失败桶附前几条样例，不把失败吞成待装。 */
+    data class FailureSample(
+        val file: String,
+        val reason: String,
+    )
+
+    /** 批次失败样例最多上屏条数：其余失败仍计进 [InstallSummary.failed]，只不逐条展开。 */
+    private const val MAX_FAILURE_SAMPLES = 8
+
+    /** 装机结果摘要：已装（可读落库）/ 待装（正文未就位）/ 失败（批内异常收口）三桶真数 + 失败样例。 */
     data class InstallSummary(
         val eligible: Int,
         val ready: Int,
         val pending: Int,
+        val failed: Int,
+        val failures: List<FailureSample>,
         val skippedIneligible: Int,
     )
 
@@ -77,14 +88,36 @@ object BundledBooksImporter {
         val usedPairs = HashSet<Pair<String, String>>()
         var ready = 0
         var pending = 0
+        var failed = 0
+        val failures = ArrayList<FailureSample>()
         entries.forEach { entry ->
-            val book = upsert(entry, usedPairs)
+            val outcome = runCatching { upsert(entry, usedPairs) }
+            val result = outcome.getOrNull()
+            val error = outcome.exceptionOrNull()
             when {
-                book == null -> pending++
-                isPending(book) -> pending++
-                else -> {
-                    materializeChapters(book)
+                error != null -> {
+                    failed++
+                    failures += FailureSample(entry.file, error.message ?: error.javaClass.simpleName)
+                }
+                result is UpsertOutcome.Failed -> {
+                    failed++
+                    failures += FailureSample(entry.file, result.reason)
+                }
+                result is UpsertOutcome.Pending -> pending++
+                result is UpsertOutcome.Ready -> {
+                    // 章节落地失败不丢记录：样例进失败清单，记录仍计已装，待详情 / 阅读链懒生成。
+                    runCatching { materializeChapters(result.book) }
+                        .onFailure {
+                            failures += FailureSample(
+                                entry.file,
+                                "章节落地失败：${it.message ?: it.javaClass.simpleName}",
+                            )
+                        }
                     ready++
+                }
+                else -> {
+                    failed++
+                    failures += FailureSample(entry.file, "落库结果为空")
                 }
             }
         }
@@ -92,18 +125,27 @@ object BundledBooksImporter {
             eligible = entries.size,
             ready = ready,
             pending = pending,
+            failed = failed,
+            failures = failures.take(MAX_FAILURE_SAMPLES),
             skippedIneligible = 0, // 准入过滤在上层完成；此处计数留作批次核对
         )
     }
 
+    /** 判重落库结果：已接阅读链 / 待装元数据 / 批内失败（原因收口，不丢记录）。 */
+    private sealed class UpsertOutcome {
+        data class Ready(val book: Book) : UpsertOutcome()
+        data class Pending(val book: Book) : UpsertOutcome()
+        data class Failed(val reason: String) : UpsertOutcome()
+    }
+
     /**
      * 单条判重落库。已有记录（按 bookUrl 或文件名命中）直接返回，不覆盖阅读进度 / 自定义封面。
-     * 正文在场则接本地阅读链；不在场则落待装元数据记录。
+     * 正文在场则接本地阅读链；不在场则落待装元数据记录；在场却导入失败收口为失败桶。
      */
-    private fun upsert(entry: BundledBookEntry, usedPairs: MutableSet<Pair<String, String>>): Book? {
+    private fun upsert(entry: BundledBookEntry, usedPairs: MutableSet<Pair<String, String>>): UpsertOutcome {
         val bookUrl = bookUrlOf(entry.file)
-        appDb.bookDao.getBook(bookUrl)?.let { return it }
-        appDb.bookDao.getBookByFileName(entry.file)?.let { return it }
+        appDb.bookDao.getBook(bookUrl)?.let { return UpsertOutcome.Ready(it) }
+        appDb.bookDao.getBookByFileName(entry.file)?.let { return UpsertOutcome.Ready(it) }
 
         val ready = bodyAvailable(entry.file)
         val name = resolveName(entry.title, entry.author, usedPairs)
@@ -112,15 +154,15 @@ object BundledBooksImporter {
         if (!ready) {
             // 待装：只落元数据，不写章节行；正文补齐后由 refreshReadiness 转可读态。
             appDb.bookDao.insertIgnore(meta)
-            return meta
+            return UpsertOutcome.Pending(meta)
         }
 
         val imported = importReady(entry, meta) ?: run {
             AppLog.put("内置古籍正文读不到，回落待装：${entry.file}")
             appDb.bookDao.insertIgnore(meta)
-            return meta
+            return UpsertOutcome.Failed("正文在场但导入链读不到正文，回落待装元数据")
         }
-        return imported
+        return UpsertOutcome.Ready(imported)
     }
 
     /**
