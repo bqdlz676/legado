@@ -15,13 +15,22 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.withStyle
@@ -51,11 +60,16 @@ fun SearchResultList(
     onOpenCompare: (SearchResultItem) -> Unit = {},
     // 快照 / 预览缝：false 时条目跳过 stagger 浮入，首帧即落定；现役宿主默认 true。
     revealEnabled: Boolean = true,
+    // 大字体档覆盖缝：null 时按系统字体缩放 `LocalDensity.fontScale >= 2.0f` 落 72dp / 18sp 档；
+    // 快照传 true 直接拍大字体档帧，避免依赖设备字体缩放配置。
+    largeFont: Boolean? = null,
 ) {
     if (results.isEmpty()) {
         SearchListFallback(modifier = modifier)
         return
     }
+
+    val large = largeFont ?: (LocalDensity.current.fontScale >= 2.0f)
 
     val listState = rememberLazyListState()
 
@@ -83,6 +97,7 @@ fun SearchResultList(
                 item = item,
                 query = query,
                 blocking = blocking,
+                large = large,
                 onClick = { onItemClick(item) },
                 onOpenCompare = { onOpenCompare(item) },
                 modifier = Modifier.searchRevealLayer(reveal),
@@ -102,15 +117,26 @@ private fun SearchResultRow(
     item: SearchResultItem,
     query: String,
     blocking: Boolean,
+    large: Boolean,
     onClick: () -> Unit,
     onOpenCompare: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val annotatedTitle = remember(item.title, query) { highlightedTitle(item.title, query) }
+    val titleSegments = remember(item.title, query) { SearchHighlight.split(item.title, query) }
+    var titleLayout: TextLayoutResult? by remember { mutableStateOf(null) }
+
     Column(
         modifier = modifier
             .fillMaxWidth()
-            // 结果条高 56dp 下限（规格 U8：结果行高 56dp）；单行书名也保住触控热区。
-            .heightIn(min = SearchTokens.RESULT_ROW_MIN_HEIGHT)
+            // 结果条高下限：1x 档 56dp（规格 U8）；2.0x 档 72dp（规格 R-V-247），按字体缩放因子分档。
+            .heightIn(
+                min = if (large) {
+                    SearchTokens.RESULT_ROW_MIN_HEIGHT_LARGE
+                } else {
+                    SearchTokens.RESULT_ROW_MIN_HEIGHT
+                },
+            )
             .searchInkClickable(enabled = !blocking, onClick = onClick)
             // 长按打开换源半屏；阻塞态（加载 / 离线 / 失败）不响应，与点按同一禁用口径。
             .pointerInput(item.id, blocking) {
@@ -119,13 +145,43 @@ private fun SearchResultRow(
             .padding(vertical = 10.dp, horizontal = SearchTokens.PAGE_PADDING),
     ) {
         androidx.compose.foundation.text.BasicText(
-            text = highlightedTitle(item.title, query),
+            text = annotatedTitle,
             style = androidx.compose.ui.text.TextStyle(
                 color = SearchTokens.TEXT_PRIMARY,
                 fontFamily = FontFamily.Serif,
-                // 结果标题 text14（规格 U8：结果标题 CardTokens.text14 / ink）。
-                fontSize = SearchTokens.RESULT_TITLE_FONT_SIZE_SP.sp,
+                // 结果标题：1x 档 text14；2.0x 档同步抬到 18sp（规格 R-V-248 字阶全档同步放大）。
+                fontSize = if (large) {
+                    SearchTokens.RESULT_TITLE_FONT_SIZE_SP_LARGE.sp
+                } else {
+                    SearchTokens.RESULT_TITLE_FONT_SIZE_SP.sp
+                },
             ),
+            onTextLayout = { titleLayout = it },
+            // 命中段暖金 30% 底 + 4dp 圆角：SpanStyle 不支持片段级圆角裁切，
+            // 这里按文本布局测量逐段 drawBehind 画圆角底（规格 R-V-1473，圆角 tagRadius 4dp）。
+            modifier = Modifier.drawBehind {
+                val layout = titleLayout ?: return@drawBehind
+                var cursor = 0
+                titleSegments.forEach { seg ->
+                    val start = cursor
+                    val end = start + seg.text.length
+                    cursor = end
+                    if (!seg.highlighted || seg.text.isEmpty()) return@forEach
+                    val bounds = (start until end).map { layout.getBoundingBox(it) }
+                    val rect = Rect(
+                        left = bounds.minOf { it.left },
+                        top = bounds.minOf { it.top },
+                        right = bounds.maxOf { it.right },
+                        bottom = bounds.maxOf { it.bottom },
+                    )
+                    drawRoundRect(
+                        color = SearchTokens.COLOR_GLOW,
+                        topLeft = rect.topLeft,
+                        size = rect.size,
+                        cornerRadius = CornerRadius(4.dp.toPx()),
+                    )
+                }
+            },
         )
 
         val author = item.author.trim()
@@ -158,22 +214,14 @@ private fun SearchResultRow(
 }
 
 /**
- * 书名高亮：命中片段朱砂字 + 暖金 30% 底色（规格 U8：底色 warmGold @30%），其余墨色；
- * 查询为空时整段墨色。
- *
- * 圆角口径：规格要求高亮底圆角 tagRadius(4dp)；Compose `SpanStyle` 不支持片段级圆角裁切，
- * 圆角底需逐条 `drawBehind` 绘制，列入二期缺口台账，本批先落 30% 暖金底色。
+ * 书名高亮：命中片段朱砂字（底色与 4dp 圆角由条目 `drawBehind` 按布局测量绘制，
+ * 规格 U8：底色 warmGold @30%、圆角 tagRadius 4dp），其余墨色；查询为空时整段墨色。
  */
 private fun highlightedTitle(title: String, query: String): AnnotatedString =
     buildAnnotatedString {
         SearchHighlight.split(title, query).forEach { seg ->
             if (seg.highlighted) {
-                withStyle(
-                    SpanStyle(
-                        color = SearchTokens.TEXT_ACCENT,
-                        background = SearchTokens.COLOR_GLOW,
-                    ),
-                ) { append(seg.text) }
+                withStyle(SpanStyle(color = SearchTokens.TEXT_ACCENT)) { append(seg.text) }
             } else {
                 withStyle(SpanStyle(color = SearchTokens.TEXT_PRIMARY)) { append(seg.text) }
             }

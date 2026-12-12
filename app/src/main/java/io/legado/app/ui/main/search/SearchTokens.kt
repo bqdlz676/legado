@@ -116,6 +116,50 @@ object SearchTokens {
     /** 结果条书名字号 14sp（规格 U8：结果标题 text14）。 */
     const val RESULT_TITLE_FONT_SIZE_SP: Int = 14
 
+    /**
+     * 结果条大字体档最小高度 72dp（规格 R-V-247：2.0x 下结果行高从 56dp 提到 72dp）。
+     * 行高按字体缩放因子分档，不是死 56dp；1.0x～1.3x 档仍取 [RESULT_ROW_MIN_HEIGHT]。
+     */
+    val RESULT_ROW_MIN_HEIGHT_LARGE = 72.dp
+
+    /** 大字体档书名 18sp（规格 R-V-248：字阶全档同步放大、字族不变；14sp 档同步抬一档）。 */
+    const val RESULT_TITLE_FONT_SIZE_SP_LARGE: Int = 18
+
+    /** 输入框内容内边距 12dp（规格 R-V-1468：输入框内边距 sp_12）。 */
+    val INPUT_CONTENT_PADDING = 12.dp
+
+    /** 顶部提示条高度 40dp（规格 R-V-1477：浮层顶部 40dp 提示条）。 */
+    val TIP_BAR_HEIGHT = 40.dp
+
+    /** 提示条右端触控位宽 48dp（规格 R-V-1477：留给功能层，无动作时也留空位）。 */
+    val TIP_BAR_ACTION_SLOT = 48.dp
+
+    /** 骨架屏行数（规格 R-V-1476：结果区 6 行骨架）。 */
+    const val SKELETON_ROW_COUNT: Int = 6
+
+    /** 骨架行左侧图标位 24dp（规格 R-V-1476）。 */
+    val SKELETON_ICON_SIZE = 24.dp
+
+    /** 骨架长条宽度占比 60%（规格 R-V-1476：两条文字条 60%、40% 宽）。 */
+    const val SKELETON_BAR_LONG_RATIO: Float = 0.6f
+
+    /** 骨架短条宽度占比 40%（规格 R-V-1476）。 */
+    const val SKELETON_BAR_SHORT_RATIO: Float = 0.4f
+
+    /** 骨架灰块底色（同 CardTokens.skeletonShade：云灰 15% 透在纸白上）。 */
+    val SKELETON_SHADE: Color = Color(0x269B9687)
+
+    /** 提示条底色（同 CardTokens.shadowPressed：朱砂 30% 透底，rgba(194,59,46,.3)）。 */
+    val TIP_BAR_BG: Color = Color(0x4DC23B2E)
+
+    // ─────────────────────────── 圆角档（规格 R-V-106：r_4/r_8/r_12/r_16/r_20） ───────────────────────────
+
+    /** 圆角 r_8：骨架块 / 小标签等中型圆角。 */
+    val r_8 = 8.dp
+
+    /** 圆角 r_12：输入框轮廓（规格 R-V-1468：圆角 r_12）。 */
+    val r_12 = 12.dp
+
     /** 历史 / 热门标签内边距横向。 */
     val CHIP_PADDING_H = 12.dp
 
@@ -173,7 +217,10 @@ object SearchTokens {
     /** 离线兜底文案。 */
     const val OFFLINE_MESSAGE: String = "当前离线，展示本地缓存结果"
 
-    /** 无结果兜底文案（带查询词占位）。 */
+    /** 空态主文案（规格 R-V-1474：type_14「无匹配结果」文案位）。 */
+    const val EMPTY_TITLE: String = "无匹配结果"
+
+    /** 无结果兜底文案（带查询词占位，空态 type_12 建议位副行）。 */
     const val EMPTY_MESSAGE: String = "没有找到相关内容，换个说法试试"
 
     /** 检索失败兜底文案。 */

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,7 +37,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.legado.app.ui.components.ComponentTokens
 
 /**
  * 落文 · 搜索输入框（切片-13）
@@ -72,13 +72,16 @@ fun SearchInputBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(SearchTokens.INPUT_HEIGHT)
-                .clip(RoundedCornerShape(ComponentTokens.bubbleRadius))
+                .clip(RoundedCornerShape(SearchTokens.r_12))
                 .graphicsLayer { translationY = -lift.toPx() },
         ) {
             InputCanvas(focused = focused, modifier = Modifier.fillMaxSize())
 
             Row(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    // 规格 R-V-1468：输入框内边距 sp_12。
+                    .padding(horizontal = SearchTokens.INPUT_CONTENT_PADDING),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Start,
             ) {
@@ -122,7 +125,6 @@ fun SearchInputBar(
                 if (query.isNotBlank()) {
                     ClearAffordance(onClear)
                 }
-                Spacer(Modifier.width(SearchTokens.PAGE_PADDING))
             }
         }
 
@@ -147,7 +149,7 @@ private fun InputCanvas(focused: Boolean, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
-        val radius = ComponentTokens.bubbleRadius.toPx()
+        val radius = SearchTokens.r_12.toPx()
 
         // 绢帛底面
         drawRoundRect(
