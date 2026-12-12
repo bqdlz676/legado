@@ -22,7 +22,9 @@ import io.legado.app.ui.components.InkHalfSheet
  * 复用壳内既有 [InkHalfSheet] 半屏容器（遮罩 / 金杠 / 圆角 / 弹簧动效单源在组件库），
  * 不新造一套弹层体系。条目：
  *  - 内容编辑：既有承接件 [InkContentEditSheet]（B31）；
- *  - 正文样式：样式滑杆面板 [io.legado.app.ui.book.read.config.ReadStyleConfigPanel]。
+ *  - 正文样式：样式滑杆面板 [io.legado.app.ui.book.read.config.ReadStyleConfigPanel]；
+ *  - 排版：字号 / 行距 / 段距 / 边距 / 缩进 / 字体 / 对齐面板
+ *    [io.legado.app.ui.book.read.TypographyPanelSheet]（X106 挂入）。
  *
  * 本件只做条目陈列与跳转回调，不读 / 写阅读进度、字号、主题等状态；条目点击后由宿主
  * Activity 收口菜单开合并拉起对应面板。文案跟随底栏既有中文常量写法（见 [InkBottomBar]）。
@@ -31,6 +33,7 @@ import io.legado.app.ui.components.InkHalfSheet
  * @param onDismiss 遮罩 / 返回 / 下拉关闭请求。
  * @param onOpenContentEdit 点击「内容编辑」。
  * @param onOpenStyle 点击「正文样式」。
+ * @param onOpenTypography 点击「排版」。
  */
 @Composable
 fun InkMoreMenuSheet(
@@ -38,6 +41,7 @@ fun InkMoreMenuSheet(
     onDismiss: () -> Unit,
     onOpenContentEdit: () -> Unit,
     onOpenStyle: () -> Unit,
+    onOpenTypography: () -> Unit,
 ) {
     if (!visible) return
 
@@ -60,6 +64,7 @@ fun InkMoreMenuSheet(
                 ) {
                     MenuRow(label = "内容编辑", onClick = onOpenContentEdit)
                     MenuRow(label = "正文样式", onClick = onOpenStyle)
+                    MenuRow(label = "排版", onClick = onOpenTypography)
                 }
             }
         },

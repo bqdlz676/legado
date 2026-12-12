@@ -48,6 +48,7 @@ import io.legado.app.ui.book.read.sharecard.ShareWatermarkConfig
 import io.legado.app.service.BaseReadAloudService
 import io.legado.app.ui.book.changesource.ChangeBookSourceDialog
 import io.legado.app.ui.book.read.ReadBookViewModel
+import io.legado.app.ui.book.read.TypographyPanelSheet
 import io.legado.app.ui.book.read.page.ContentTextView
 import io.legado.app.ui.book.search.SourceCompareSheetDialog
 import io.legado.app.ui.book.read.page.ReaderDetailRequest
@@ -116,9 +117,9 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
     private val contentEditStore = InkContentEditStore()
 
     /**
-     * 半屏面板互斥协调位（X4 接线）：正文样式面板在场真值唯一在 [panelMutex.styleVisible]，
-     * 与内容编辑面板 [contentEditState.visible] 不得同时为真。编辑面板开合 / 草稿真值仍归
-     * [contentEditState]，本件只持样式侧一位，不复制编辑状态。
+     * 半屏面板互斥协调位（X4 接线，X106 扩排版位）：正文样式面板在场真值在 [panelMutex.styleVisible]、
+     * 排版面板在 [panelMutex.typoVisible]，与内容编辑面板 [contentEditState.visible] 三者不得同时为真。
+     * 编辑面板开合 / 草稿真值仍归 [contentEditState]，本件只持样式 / 排版两侧协调位，不复制编辑状态。
      */
     private val panelMutex = InkPanelMutexState()
 
@@ -543,14 +544,30 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
                     InkReaderMenuBridge.closeMoreMenu()
                     openStylePanel()
                 },
+                onOpenTypography = {
+                    InkReaderMenuBridge.closeMoreMenu()
+                    openTypographyPanel()
+                },
             )
 
-            // X4 正文样式半屏：在场真值在 [panelMutex]，与内容编辑面板互斥；滑杆回写配置后经
+            // X4 正文样式半屏：在场真值在 [panelMutex]，与内容编辑 / 排版面板互斥；滑杆回写配置后经
             // [applyStyleChange] 走壳内既有引擎重建 / 重排路径刷新正文，关闭收口落盘 [persistStyle]。
             InkStylePanelSheet(
                 visible = panelMutex.styleVisible,
                 onDismiss = {
                     panelMutex.closeStyle()
+                    persistStyle()
+                },
+                onStyleChanged = { applyStyleChange() },
+            )
+
+            // X106 排版半屏：在场真值在 [panelMutex.typoVisible]，与内容编辑 / 正文样式面板互斥；
+            // 七项排版值回写配置后经 [applyStyleChange] 走壳内既有重组路径刷新正文，关闭收口落盘
+            // [persistStyle]。壳件签名与 [InkStylePanelSheet] 同口径，面板主体不持引擎 / Activity 引用。
+            TypographyPanelSheet(
+                visible = panelMutex.typoVisible,
+                onDismiss = {
+                    panelMutex.closeTypo()
                     persistStyle()
                 },
                 onStyleChanged = { applyStyleChange() },
@@ -770,8 +787,9 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
 
     /** 菜单入口：从 [ReadBook] 取当前书 / 章 / 标题构造编辑目标，打开面板并回读磁盘正文。 */
     private fun openContentEdit() {
-        // 互斥收口：编辑面板在场前先收样式面板，两侧开合位不得同时为真。
+        // 互斥收口：编辑面板在场前先收样式 / 排版面板，三个开合位不得同时为真。
         panelMutex.closeStyle()
+        panelMutex.closeTypo()
         val book = ReadBook.book ?: return
         val chapterIndex = ReadBook.durChapterIndex
         val title = ReadBook.curTextChapter
@@ -883,12 +901,23 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
     // ── 正文样式面板接线（X4 承接件） ──────────────────────────────────────────
 
     /**
-     * 打开正文样式面板。互斥收口：内容编辑面板在场时不叠开样式面板（编辑离场闸由其自身
-     * 状态件裁决，本层不强行丢弃草稿）；编辑未在场才置样式侧开合位。
+     * 打开正文样式面板。互斥收口：内容编辑 / 排版面板在场时不叠开样式面板（编辑离场闸由其
+     * 自身状态件裁决，本层不强行丢弃草稿）；其余未在场才收排版侧并置样式侧开合位。
      */
     private fun openStylePanel() {
-        if (contentEditState.visible) return
+        if (contentEditState.visible || panelMutex.typoVisible) return
+        panelMutex.closeTypo()
         panelMutex.openStyle()
+    }
+
+    /**
+     * 打开排版面板（字号 / 行距 / 段距 / 边距 / 缩进 / 字体 / 对齐，X106）。互斥收口：内容编辑 /
+     * 正文样式面板在场时不叠开排版面板；其余未在场先收样式侧，再置排版侧开合位。
+     */
+    private fun openTypographyPanel() {
+        if (contentEditState.visible || panelMutex.styleVisible) return
+        panelMutex.closeStyle()
+        panelMutex.openTypo()
     }
 
     /**
