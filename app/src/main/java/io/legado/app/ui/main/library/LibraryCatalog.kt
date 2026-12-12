@@ -6,6 +6,8 @@ import io.legado.app.help.allusion.buildAllusionSeedLiterature
 import io.legado.app.help.allusion.buildAllusionSeedPhilosophy
 import io.legado.app.help.allusion.buildAllusionSeedRecords
 import io.legado.app.help.dict.ChineseDict
+import io.legado.app.help.dict.CharEntry
+import io.legado.app.help.dict.DictLegacyBridge
 import io.legado.app.help.dict.DictSeedData
 import io.legado.app.help.place.PlaceDict
 import io.legado.app.help.place.PlaceEntry
@@ -16,7 +18,7 @@ import io.legado.app.help.place.PlaceTier
  * 馆藏目录收口：三类内核的枚举、分类树、检索与关联折形全部经本对象出页。
  *
  * 数据口径（数据可信 = 命）：
- * - 字典：D1 字典新栈 [ChineseDict]（单字种子 + 复词种子表），不读旧扁平 txt 栈；
+ * - 字典：D1 字典新栈 [ChineseDict]（单字种子 + 复词种子表）；旧扁平字典栈经 [DictLegacyBridge] 甄别后以合规子集并入单字浏览区；
  * - 地名：D3 地名新栈 [PlaceDict]（两表索引 + 18 朝代图层 + Tier 分层 + 同名消歧）；
  * - 典故：D4 典故栈 [AllusionEntry]（种子四块 + 已注册条目）；
  * - 查无候选返回空列表，不塞假数据；检索只做归一化包含匹配，不做拼音 / 繁简放宽。
@@ -106,29 +108,35 @@ object LibraryCatalog {
 
     // ─────────────────────────── 内核折形 ───────────────────────────
 
-    /** 字典单字条目（D1 种子枚举）。 */
-    private fun dictChars(): List<LibraryEntryRef> =
-        ChineseDict.seededEntries().map { entry ->
-            val senses = entry.senses.filter { it.isNotBlank() }
-            val head = senses.firstOrNull() ?: ""
-            val sub = listOfNotNull(entry.pinyin, entry.radical?.let { "部首 $it" }, head)
-                .filter { it.isNotBlank() }
-                .joinToString(" · ")
-            LibraryEntryRef(
-                id = entry.char,
-                title = entry.char,
-                subtitle = sub,
-                kind = LibraryEntryKind.DICT_CHAR,
-                categoryKey = "char",
-                pinyin = entry.pinyin,
-                radical = entry.radical,
-                strokes = entry.strokes,
-                senses = senses,
-                shuowen = ChineseDict.getShuowen(entry.char),
-                usage = ChineseDict.getUsage(entry.char),
-                sourceLabel = entry.source,
-            )
-        }
+    /** 字典单字条目：D1 种子枚举 + 旧扁平字典栈甄别子集（经 [DictLegacyBridge] 流式并入）。 */
+    private fun dictChars(): List<LibraryEntryRef> {
+        val seed = ChineseDict.seededEntries().map { foldChar(it) }
+        val legacy = DictLegacyBridge.entries().map { foldChar(it) }
+        return seed + legacy
+    }
+
+    /** 单字条目折形；旧栈甄别子集未入种子索引，说文 / 用例查无返空，不猜。 */
+    private fun foldChar(entry: CharEntry): LibraryEntryRef {
+        val senses = entry.senses.filter { it.isNotBlank() }
+        val head = senses.firstOrNull() ?: ""
+        val sub = listOfNotNull(entry.pinyin, entry.radical?.let { "部首 $it" }, head)
+            .filter { it.isNotBlank() }
+            .joinToString(" · ")
+        return LibraryEntryRef(
+            id = entry.char,
+            title = entry.char,
+            subtitle = sub,
+            kind = LibraryEntryKind.DICT_CHAR,
+            categoryKey = "char",
+            pinyin = entry.pinyin,
+            radical = entry.radical,
+            strokes = entry.strokes,
+            senses = senses,
+            shuowen = ChineseDict.getShuowen(entry.char),
+            usage = ChineseDict.getUsage(entry.char),
+            sourceLabel = entry.source,
+        )
+    }
 
     /** 字典复词条目（D1 复词种子表；行格式：词目 \t 训释 \t 来源标签）。 */
     private fun dictWords(): List<LibraryEntryRef> {
