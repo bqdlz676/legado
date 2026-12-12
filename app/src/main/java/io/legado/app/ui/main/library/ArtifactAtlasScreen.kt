@@ -25,9 +25,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import android.content.Intent
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -38,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import io.legado.app.help.artifact.ArtifactTaxonomy
 import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.InkEmptyState
+import io.legado.app.ui.main.RelationActivity
 
 /**
  * 名物图鉴页（X78）。
@@ -66,6 +69,23 @@ fun ArtifactAtlasScreen(
     val categories = remember { ArtifactCatalog.categories() }
     val entries = remember(categoryKey, query) {
         ArtifactCatalog.entries(categoryKey, query)
+    }
+
+    val context = LocalContext.current
+
+    // 名物 → 关系图：复用既有 [RelationActivity]，extra `name` 透传名物正名；名缺载不拉起、不崩。
+    val openRelationGraph: (ArtifactItemRef) -> Unit = { item ->
+        val name = item.name.trim()
+        if (name.isBlank()) return@openRelationGraph
+        val intent = Intent(context, RelationActivity::class.java).apply {
+            putExtra("name", name)
+        }
+        context.startActivity(intent)
+    }
+
+    // 名物 → 典故：跨页回典故分册直达该典故条目；关联为空时详情页不出该行。
+    val onOpenAllusion: (LibraryEntryRef) -> Unit = { target ->
+        LibraryNavigation.openLibraryEntry(context, LibraryMode.ALLUSION, target.id)
     }
 
     Box(
@@ -108,7 +128,10 @@ fun ArtifactAtlasScreen(
                 item = item,
                 neighbors = ArtifactCatalog.neighborsOf(item),
                 paths = ArtifactCatalog.pathsFrom(item),
+                allusions = LibraryRelations.allusionsOfArtifact(item),
                 onJump = { selected = it },
+                onOpenGraph = openRelationGraph,
+                onOpenAllusion = onOpenAllusion,
                 onDismiss = { selected = null },
             )
         }
@@ -368,7 +391,10 @@ private fun DetailSheet(
     item: ArtifactItemRef,
     neighbors: List<ArtifactNeighborView>,
     paths: List<ArtifactPathView>,
+    allusions: List<LibraryEntryRef>,
     onJump: (ArtifactItemRef) -> Unit,
+    onOpenGraph: (ArtifactItemRef) -> Unit,
+    onOpenAllusion: (LibraryEntryRef) -> Unit,
     onDismiss: () -> Unit,
 ) {
     Box(
@@ -411,6 +437,23 @@ private fun DetailSheet(
             if (paths.isNotEmpty()) {
                 Spacer(Modifier.height(14.dp))
                 PathRow(paths = paths, onJump = onJump)
+            }
+            if (allusions.isNotEmpty()) {
+                Spacer(Modifier.height(14.dp))
+                AllusionRow(allusions = allusions, onOpenAllusion = onOpenAllusion)
+            }
+            Spacer(Modifier.height(14.dp))
+            if (item.name.isBlank()) {
+                BasicText(
+                    text = "名物名缺载，关系图无法定位",
+                    style = TextStyle(
+                        fontFamily = FontFamily.Serif,
+                        fontSize = 12.sp,
+                        color = EasternTokens.mutedSoft,
+                    ),
+                )
+            } else {
+                GraphButton(title = "在关系图中查看") { onOpenGraph(item) }
             }
             Spacer(Modifier.height(8.dp))
             SourceLine(source = item.source, anchor = item.sourceAnchor)
@@ -599,6 +642,59 @@ private fun PathRow(
                 }
             }
         }
+    }
+}
+
+/** 名物 → 相关典故行：点典故跨页回典故分册直达；关联为空不出行、不落空壳。 */
+@Composable
+private fun AllusionRow(
+    allusions: List<LibraryEntryRef>,
+    onOpenAllusion: (LibraryEntryRef) -> Unit,
+) {
+    SectionLabel("相关典故")
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(allusions, key = { it.id }) { node ->
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(EasternTokens.goldGlow)
+                    .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(16.dp))
+                    .clickable { onOpenAllusion(node) }
+                    .padding(horizontal = 12.dp, vertical = 7.dp),
+            ) {
+                BasicText(
+                    text = node.title,
+                    style = TextStyle(
+                        fontFamily = FontFamily.Serif,
+                        fontSize = 13.sp,
+                        color = EasternTokens.ink,
+                    ),
+                )
+            }
+        }
+    }
+}
+
+/** 关系图直达按钮：暖金描边圆角，复用既有 [RelationActivity]，不外造图形页。 */
+@Composable
+private fun GraphButton(title: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(EasternTokens.goldGlow)
+            .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+    ) {
+        BasicText(
+            text = title,
+            style = TextStyle(
+                fontFamily = FontFamily.Serif,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = EasternTokens.gold,
+            ),
+        )
     }
 }
 
