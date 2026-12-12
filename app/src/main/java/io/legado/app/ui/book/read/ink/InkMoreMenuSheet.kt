@@ -25,6 +25,8 @@ import io.legado.app.ui.components.InkHalfSheet
  *  - 正文样式：样式滑杆面板 [io.legado.app.ui.book.read.config.ReadStyleConfigPanel]；
  *  - 排版：字号 / 行距 / 段距 / 边距 / 缩进 / 字体 / 对齐面板
  *    [io.legado.app.ui.book.read.TypographyPanelSheet]（X106 挂入）。
+ *  - 页眉页脚：章节名 / 书名 / 时间 / 电量、页码 / 进度 / 时间与页边留白面板
+ *    [io.legado.app.ui.book.read.headerfooter.HeaderFooterPanelSheet]（X113 挂入）。
  *
  * 本件只做条目陈列与跳转回调，不读 / 写阅读进度、字号、主题等状态；条目点击后由宿主
  * Activity 收口菜单开合并拉起对应面板。文案跟随底栏既有中文常量写法（见 [InkBottomBar]）。
@@ -34,6 +36,7 @@ import io.legado.app.ui.components.InkHalfSheet
  * @param onOpenContentEdit 点击「内容编辑」。
  * @param onOpenStyle 点击「正文样式」。
  * @param onOpenTypography 点击「排版」。
+ * @param onOpenHeaderFooter 点击「页眉页脚」。
  */
 @Composable
 fun InkMoreMenuSheet(
@@ -42,6 +45,7 @@ fun InkMoreMenuSheet(
     onOpenContentEdit: () -> Unit,
     onOpenStyle: () -> Unit,
     onOpenTypography: () -> Unit,
+    onOpenHeaderFooter: () -> Unit,
 ) {
     if (!visible) return
 
@@ -65,6 +69,7 @@ fun InkMoreMenuSheet(
                     MenuRow(label = "内容编辑", onClick = onOpenContentEdit)
                     MenuRow(label = "正文样式", onClick = onOpenStyle)
                     MenuRow(label = "排版", onClick = onOpenTypography)
+                    MenuRow(label = "页眉页脚", onClick = onOpenHeaderFooter)
                 }
             }
         },

@@ -49,6 +49,8 @@ import io.legado.app.service.BaseReadAloudService
 import io.legado.app.ui.book.changesource.ChangeBookSourceDialog
 import io.legado.app.ui.book.read.ReadBookViewModel
 import io.legado.app.ui.book.read.TypographyPanelSheet
+import io.legado.app.ui.book.read.headerfooter.HeaderFooterPanelSheet
+import io.legado.app.ui.book.read.headerfooter.HeaderFooterPanelState
 import io.legado.app.ui.book.read.page.ContentTextView
 import io.legado.app.ui.book.search.SourceCompareSheetDialog
 import io.legado.app.ui.book.read.page.ReaderDetailRequest
@@ -122,6 +124,12 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
      * 编辑面板开合 / 草稿真值仍归 [contentEditState]，本件只持样式 / 排版两侧协调位，不复制编辑状态。
      */
     private val panelMutex = InkPanelMutexState()
+
+    /**
+     * 页眉 / 页脚面板在场协调位（X113）：开合 1 bit 独立持有，不回改 [panelMutex] 既有三向互斥层；
+     * 打开本面板前先收口编辑 / 样式 / 排版面板，不同屏叠加。
+     */
+    private val headerFooterState = HeaderFooterPanelState()
 
     /** 进程重建后是否已带草稿恢复；带草稿则跳过二次磁盘加载，避免覆盖未保存改动。 */
     private var editRestoredWithDraft = false
@@ -548,6 +556,10 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
                     InkReaderMenuBridge.closeMoreMenu()
                     openTypographyPanel()
                 },
+                onOpenHeaderFooter = {
+                    InkReaderMenuBridge.closeMoreMenu()
+                    openHeaderFooterPanel()
+                },
             )
 
             // X4 正文样式半屏：在场真值在 [panelMutex]，与内容编辑 / 排版面板互斥；滑杆回写配置后经
@@ -568,6 +580,18 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
                 visible = panelMutex.typoVisible,
                 onDismiss = {
                     panelMutex.closeTypo()
+                    persistStyle()
+                },
+                onStyleChanged = { applyStyleChange() },
+            )
+
+            // X113 页眉 / 页脚半屏：在场真值在 [headerFooterState]，与编辑 / 样式 / 排版面板互斥；
+            // 开关 / 勾选 / 边距回写配置后经 [applyStyleChange] 走壳内既有重组路径刷新正文，关闭收口落盘
+            // [persistStyle]。壳件签名与 [TypographyPanelSheet] 同口径，面板主体不持引擎 / Activity 引用。
+            HeaderFooterPanelSheet(
+                visible = headerFooterState.visible,
+                onDismiss = {
+                    headerFooterState.close()
                     persistStyle()
                 },
                 onStyleChanged = { applyStyleChange() },
@@ -787,9 +811,10 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
 
     /** 菜单入口：从 [ReadBook] 取当前书 / 章 / 标题构造编辑目标，打开面板并回读磁盘正文。 */
     private fun openContentEdit() {
-        // 互斥收口：编辑面板在场前先收样式 / 排版面板，三个开合位不得同时为真。
+        // 互斥收口：编辑面板在场前先收样式 / 排版 / 页眉页脚面板，开合位不得同时为真。
         panelMutex.closeStyle()
         panelMutex.closeTypo()
+        headerFooterState.close()
         val book = ReadBook.book ?: return
         val chapterIndex = ReadBook.durChapterIndex
         val title = ReadBook.curTextChapter
@@ -905,8 +930,9 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
      * 自身状态件裁决，本层不强行丢弃草稿）；其余未在场才收排版侧并置样式侧开合位。
      */
     private fun openStylePanel() {
-        if (contentEditState.visible || panelMutex.typoVisible) return
+        if (contentEditState.visible || panelMutex.typoVisible || headerFooterState.visible) return
         panelMutex.closeTypo()
+        headerFooterState.close()
         panelMutex.openStyle()
     }
 
@@ -915,9 +941,22 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
      * 正文样式面板在场时不叠开排版面板；其余未在场先收样式侧，再置排版侧开合位。
      */
     private fun openTypographyPanel() {
-        if (contentEditState.visible || panelMutex.styleVisible) return
+        if (contentEditState.visible || panelMutex.styleVisible || headerFooterState.visible) return
         panelMutex.closeStyle()
+        headerFooterState.close()
         panelMutex.openTypo()
+    }
+
+    /**
+     * 打开页眉 / 页脚面板（章节名 / 书名 / 时间 / 电量、页码 / 进度 / 时间、页边留白，X113）。
+     * 互斥收口：内容编辑 / 正文样式 / 排版面板在场时不叠开本面板；其余未在场先收样式 / 排版侧，
+     * 再置本侧开合位。
+     */
+    private fun openHeaderFooterPanel() {
+        if (contentEditState.visible || panelMutex.styleVisible || panelMutex.typoVisible) return
+        panelMutex.closeStyle()
+        panelMutex.closeTypo()
+        headerFooterState.open()
     }
 
     /**
