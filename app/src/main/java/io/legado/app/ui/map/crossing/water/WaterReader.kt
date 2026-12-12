@@ -54,7 +54,7 @@ internal object WaterReader {
         val jsLines = mutableListOf<WaterLine>()
         readText(RIVERS_JS)?.let { text ->
             parseRiversJs(text, eraYear, unresolvedIds, majorTiers, jsLines, warnings)
-        } ?: missing += RIVERS_JS
+        } ?: run { missing += RIVERS_JS }
 
         // 二、分级河网：z3-6 粗档 + z7+ 细档；无分期锚点，古今皆绘。
         val modernRivers = mutableListOf<WaterLine>()

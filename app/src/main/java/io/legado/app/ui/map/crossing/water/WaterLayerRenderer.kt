@@ -1,9 +1,12 @@
 package io.legado.app.ui.map.crossing.water
 
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
@@ -119,7 +122,12 @@ internal object WaterLayerRenderer {
         line.vertices.forEach { vertex ->
             val q = transform.project(GlobeProjection.direction(vertex.lat, vertex.lng))
             if (q.visible) {
-                drawCircle(ComponentTokens.brandGold, Offset(q.x, q.y), VERTEX_DP.dp.toPx(), alpha = 0.9f)
+                drawCircle(
+                    color = ComponentTokens.brandGold,
+                    radius = VERTEX_DP.dp.toPx(),
+                    center = Offset(q.x, q.y),
+                    alpha = 0.9f,
+                )
             }
         }
     }
@@ -242,7 +250,7 @@ internal object WaterLayerRenderer {
             color = ComponentTokens.bgOverlay,
             topLeft = topLeft,
             size = Size(width, height),
-            cornerRadius = LABEL_CORNER_DP.dp.toPx(),
+            cornerRadius = CornerRadius(LABEL_CORNER_DP.dp.toPx()),
         )
         drawContext.canvas.nativeCanvas.drawText(text, q.x, q.y + height / 3f, paint)
     }
