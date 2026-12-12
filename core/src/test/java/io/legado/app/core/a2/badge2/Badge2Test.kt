@@ -82,8 +82,9 @@ class Badge2Test {
         recorder.recordBadge(BookState2.READING)
         recorder.recordStack(BadgeStacker2.stack(BookState2.READING, BookState2.SERIALIZING))
         val stats = recorder.snapshot()
-        assertEquals(1, stats.byState[BookState2.UNREAD])
-        assertEquals(2, stats.byState[BookState2.READING])
+        // byState 为 Long 计数表：缺桶按 0 对账；用 Long 字面量避免 Int/Long 装箱后对象不等。
+        assertEquals(1L, stats.byState[BookState2.UNREAD] ?: 0L)
+        assertEquals(2L, stats.byState[BookState2.READING] ?: 0L)
         assertEquals(1, stats.stackedCount)
     }
 

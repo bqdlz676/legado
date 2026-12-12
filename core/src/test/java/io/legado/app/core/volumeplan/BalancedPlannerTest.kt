@@ -4,10 +4,12 @@ package io.legado.app.core.volumeplan
 import io.legado.app.core.volumeplan.measure.ChapterMetric
 import io.legado.app.core.volumeplan.plan.BalancedPlanner
 import io.legado.app.core.volumeplan.plan.GreedyPlanner
+import io.legado.app.core.volumeplan.plan.PlanGuard
 import io.legado.app.core.volumeplan.plan.VolumeRange
 import io.legado.app.core.volumeplan.report.ImbalanceCalc
 import io.legado.app.core.volumeplan.report.ReportRender
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BalancedPlannerTest {
@@ -94,8 +96,13 @@ class BalancedPlannerTest {
         )
         val ranges = BalancedPlanner.plan(lopsided, 2)
         assertEquals(2, ranges.size)
-        val heavy = ranges.first { it.chars == 100 }
-        assertEquals(2, heavy.startIndex) // 百字重章独占一卷，其余四章合成另一卷
-        assertEquals(2, heavy.endIndex)
+        // 连续分组守卫：首卷起 0、相邻衔接无空洞无重叠、末卷覆盖末章。
+        assertTrue(PlanGuard.validate(ranges, lopsided))
+        var total = 0
+        for (r in ranges) total += r.chars
+        assertEquals(104, total) // 分卷不丢字数，总和等于原度量
+        // 重章丙所在卷：前向贪心 tiebreak 下与前两章同卷；居中重章在连续分组口径内无法单独成卷。
+        val heavy = ranges.first { it.startIndex <= 2 && it.endIndex >= 2 }
+        assertEquals(102, heavy.chars)
     }
 }
