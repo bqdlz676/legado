@@ -524,6 +524,34 @@ def apply_strahler(river_index: dict[str, list[int]],
 LEDGER_HEADER = ("id\tdomain\tsubject\tmissingFields\ttriedSources\tnextSources\t"
                   "retryPolicy\treason\tnote")
 
+# X131 复核后确认 10m 快照未收录的要素：无矢量源，登记未解台账，不在产物里手画。
+ABSENT_X131: list[dict] = [
+    {"id": "water-lake-dianchi", "subject": "滇池（Dianchi Lake）",
+     "missingFields": "湖面多边形（源快照缺要素）",
+     "triedSources": "ne_10m_lakes|data_scripts/_cache/ne_10m_lakes.geojson|name_zh/name_en 遍历未命中",
+     "nextSources": "权威湖泊名录 / 地方水利志湖面矢量|-|待补滇池面域",
+     "reason": "10m 湖泊快照未收录滇池面域；无矢量源，不手画",
+     "note": "滇池位于云南昆明，与洱海同为云贵高原断陷湖"},
+    {"id": "water-lake-erhai", "subject": "洱海（Erhai Lake）",
+     "missingFields": "湖面多边形（源快照缺要素）",
+     "triedSources": "ne_10m_lakes|data_scripts/_cache/ne_10m_lakes.geojson|name_zh/name_en 遍历未命中",
+     "nextSources": "权威湖泊名录 / 地方水利志湖面矢量|-|待补洱海面域",
+     "reason": "10m 湖泊快照未收录洱海面域；无矢量源，不手画",
+     "note": "洱海位于云南大理，10m 快照云南小湖整体未覆盖"},
+    {"id": "water-river-qiantang", "subject": "钱塘江干流（Qiantang River）",
+     "missingFields": "干流河网几何（源快照仅下游富春江段）",
+     "triedSources": "ne_10m_rivers_lake_centerlines|data_scripts/_cache/ne_10m_rivers_lake_centerlines.geojson|name_en 遍历未见 Qiantang",
+     "nextSources": "流域机构权威河网矢量|-|待补钱塘江干流与新安江上游段",
+     "reason": "10m 河网仅收录富春江（Fuchun，钱塘江下游段），干流名与上游新安江段未单独成条",
+     "note": "富春江段几何已入河网层；干流命名缺口待权威源"},
+    {"id": "water-coast-south-seas", "subject": "中沙 / 南沙岛礁岸线",
+     "missingFields": "岛礁岸线段（源快照缺）",
+     "triedSources": "ne_10m_coastline|data_scripts/_cache/ne_10m_coastline.geojson|18°N 以南仅西沙 6 小段",
+     "nextSources": "自然资源部海岛岸线公报矢量|-|待补南海岛礁岸线",
+     "reason": "10m 海岸线快照缺中沙 / 南沙岛礁岸线段",
+     "note": "与 _index.json gaps 中沙 / 南沙条目同源"},
+]
+
 
 def ledger_row(entry: dict, missing: str, tried: str, next_src: str,
                note: str) -> str:
@@ -560,9 +588,15 @@ def write_unresolved(river_unresolved: list[dict],
     for e in coast_unresolved:
         lines.append(ledger_row(e, "岸线省份归属", tried_coast,
                                 next_coast, note_coast))
+    # X131 源快照缺要素台账（ curated，不随匹配结果消失）。
+    for e in ABSENT_X131:
+        lines.append("\t".join([
+            e["id"], "water", e["subject"], e["missingFields"], e["triedSources"],
+            e["nextSources"], "weekly: 权威矢量源可达时重跑本脚本", e["reason"], e["note"],
+        ]))
     (WATER_DIR / "water_unresolved.tsv").write_text(
         "\n".join(lines) + "\n", encoding="utf-8")
-    return len(river_unresolved) + len(lake_unresolved) + len(coast_unresolved)
+    return len(river_unresolved) + len(lake_unresolved) + len(coast_unresolved) + len(ABSENT_X131)
 
 
 # ── 自检（E） ───────────────────────────────────────────────────────────────

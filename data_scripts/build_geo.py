@@ -48,16 +48,14 @@ ROUTES = MAP / "routes"
 GEOJSON_DIR = ROOT / "data_scripts" / "geojson_layers"
 CACHE_DIR = ROOT / "data_scripts" / "_cache"
 
-NE_50M_URL = ("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/"
-              "master/geojson/ne_50m_rivers_lake_centerlines.geojson")
-NE_110M_URL = ("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/"
-               "master/geojson/ne_110m_rivers_lake_centerlines.geojson")
+NE_10M_URL = ("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/"
+              "master/geojson/ne_10m_rivers_lake_centerlines.geojson")
 
 SRC_CHGIS = "CHGIS"
 SRC_TAN = "谭其骧《中国历史地图集》"
 SRC_CTEXT = "ctext 地理注释"
 SRC_ARCH = "考古遗址实测"
-SRC_NE = "Natural Earth 50m (Public Domain)"
+SRC_NE = "Natural Earth 10m (Public Domain)"
 SRC_WD = "Wikidata"
 SRC_WP = "Wikipedia"
 SRC_MIL = "军事史公开数据"
@@ -576,20 +574,52 @@ def build_powers_poly():
     return all_poly
 
 # ----------------------------------------------------------------------------
-# 河流：Natural Earth 50m（Public Domain），不用 OSM
+# 河流：Natural Earth 10m（Public Domain），不用 OSM
 # ----------------------------------------------------------------------------
 
 NE_ZH = {
-    "Huang": "黄河", "Chang Jiang": "长江", "Yangtze": "长江", "Han": "汉水",
-    "Jinsha": "金沙江", "Min": "岷江", "Xi": "西江", "Liao": "辽河",
-    "Songhua": "松花江", "Nu": "怒江", "Brahmaputra": "雅鲁藏布江",
-    "Mekong": "澜沧江", "Yuan": "沅江", "Gan": "赣江", "Dadu": "大渡河",
-    "Hongshui": "红水河", "Nanpan": "南盘江", "Tongtian": "通天河",
-    "Tuotuo": "沱沱河", "Xiliao": "西辽河", "Xar Moron": "西拉木伦河",
+    # 中国境内 / 周边（10m 快照 name / name_en 归一命中）
+    "Huang": "黄河", "Chang Jiang": "长江", "Yangtze": "长江", "Jinsha": "金沙江",
+    "Han": "汉水", "Wei": "渭河", "Fen": "汾河", "Huai": "淮河",
+    "Min": "岷江", "Xi": "西江", "Xun": "浔江", "Hongshui": "红水河",
+    "Nanpan": "南盘江", "Liao": "辽河", "Songhua": "松花江", "Sungari": "松花江",
+    "Gan": "赣江", "Xiang": "湘江", "Yuan": "沅江", "Jialing": "嘉陵江",
+    "Dadu": "大渡河", "Yalong": "雅砻江", "Tongtian": "通天河",
+    "Tuotuo": "沱沱河", "Tuo": "沱江", "Nu": "怒江", "Salween": "怒江",
+    "Brahmaputra": "雅鲁藏布江", "Yarlung": "雅鲁藏布江", "Dihang": "底杭河",
+    "Mekong": "澜沧江", "Lancang": "澜沧江", "Lancang River": "澜沧江",
+    "Amur": "黑龙江", "Heilong Jiang": "黑龙江", "Yalu": "鸭绿江",
+    "Ertis": "额尔齐斯河", "Irtysh": "额尔齐斯河", "Ertix": "额尔齐斯河",
+    "Xiliao": "西辽河", "Xar Moron": "西拉木伦河", "Tao’er": "洮儿河",
+    "Nen": "嫩江", "Luan": "滦河", "Hai": "海河", "Yongding": "永定河",
+    "Sanggan": "桑干河", "Dong": "东江", "Liu": "柳江", "You": "右江",
+    "Zuo": "左江", "Wu": "乌江", "Yi": "沂河", "Ussuri": "乌苏里江",
+    "Wusuli": "乌苏里江", "Tumen": "图们江", "Tarim": "塔里木河",
+    "Yarkant": "叶尔羌河", "Konqi": "孔雀河", "Fuchun": "富春江（钱塘江下游）",
+    "Shilka": "石勒喀河", "Argun’": "额尔古纳河", "Hailar": "海拉尔河",
+    "Kerulen": "克鲁伦河", "Herlen": "克鲁伦河", "Onon": "鄂嫩河",
+    "Selenga": "色楞格河", "Orhon": "鄂尔浑河", "Ingoda": "音果达河",
+    "Maquan": "玛泉河", "Ideriyn": "伊德尔河", "Ou": "瓯江", "Mei": "梅江",
+    "Rong": "融江", "Quan": "泉江", "Ying": "颍河", "Yong": "邕江",
+    "Yu": "郁江", "Zhang": "漳河", "Jiulong": "九龙江", "Shiquan": "石泉河",
+    "Zayü": "察隅河", "Bei": "贝江", "Jing": "泾河", "Daling": "大凌河",
+    "Duliu": "都柳江", "Chindwin": "钦敦江", "Kaladan": "卡拉丹河",
+    "Nmai": "迈立开江", "Luhit": "卢希特河", "Aksu": "阿克苏河",
+    "Toxkan": "托什干河", "Yurungkax": "玉龙喀什河", "Künes": "巩乃斯河",
+    "Ile": "伊犁河", "Qarqan": "车尔臣河", "Nanweng": "南温河", "Zi": "兹河",
+    # 世界大河
     "Ob": "鄂毕河", "Lena": "勒拿河", "Donau": "多瑙河", "Danube": "多瑙河",
     "Paraná": "巴拉那河", "Congo": "刚果河", "Amazonas": "亚马孙河",
     "Mississippi": "密西西比河", "Nile": "尼罗河", "Peace": "皮斯河",
-    "Irtysh": "额尔齐斯河", "Ganges": "恒河", "Indus": "印度河",
+    "Ganges": "恒河", "Indus": "印度河", "Yamuna": "亚穆纳河",
+    "Narmada": "讷尔默达河", "Son": "松河", "Betwa": "贝特瓦河",
+    "Banas": "巴纳斯河", "Chambal": "昌巴尔河", "Beas": "贝阿斯河",
+    "Sutlej": "萨特莱杰河", "Jhelum": "杰赫勒姆河", "Gandak": "甘达克河",
+    "Tista": "提斯塔河", "Angara": "安加拉河", "Katun": "卡通河",
+    "Biya": "比亚河", "Kondoma": "孔多马河", "Selemdzha": "谢列姆扎河",
+    "Sutlej": "萨特莱杰河", "Brahmani": "布拉马尼河", "Indravati": "因德拉瓦蒂河",
+    "Wainganga": "韦恩甘加河", "Parbati": "帕尔巴蒂河", "Sankh": "桑克河",
+    "Sapt": "萨尔珀特河", "Mahäna Nadï": "马哈纳迪河", "Chulyshman": "楚雷什曼河",
 }
 
 # 历史河道（示意折线，谭其骧历史地图集 / 水经注）
@@ -631,29 +661,58 @@ AUTHORED_RIVERS = [
 
 
 def _fetch_ne():
+    """只读仓内 10m 河流 / 湖中线快照；离线无缓存则返回 None，只出 authored 河道层。"""
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    cache = CACHE_DIR / "ne_50m_rivers.geojson"
+    cache = CACHE_DIR / "ne_10m_rivers_lake_centerlines.geojson"
     if cache.exists():
         return json.loads(cache.read_text(encoding="utf-8"))
     try:
-        req = urllib.request.Request(NE_50M_URL, headers={"User-Agent": "luowen-build/1.0"})
+        req = urllib.request.Request(NE_10M_URL, headers={"User-Agent": "luowen-build/1.0"})
         with urllib.request.urlopen(req, timeout=20) as r:
             data = json.loads(r.read().decode("utf-8"))
         cache.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
         return data
-    except Exception as exc:  # 离线兜底：无缓存则只出 authored 层
+    except Exception as exc:  # 离线兜底：无缓存则只出 authored 河道层
         print(f"[warn] Natural Earth 下载失败，回退 authored 河道：{exc}", file=sys.stderr)
         return None
 
 
-def _simplify(pts, max_pts=50):
-    if len(pts) <= max_pts:
-        return pts
-    stride = math.ceil(len(pts) / max_pts)
-    out = pts[::stride]
-    if out[-1] != pts[-1]:
-        out.append(pts[-1])
-    return out
+def _rdp(pts: list[list[float]], tol: float) -> list[list[float]]:
+    """Douglas–Peucker 抽稀（度）；首尾点恒保留，不是按步长截断。"""
+    if len(pts) < 3:
+        return [list(p) for p in pts]
+    keep = [False] * len(pts)
+    keep[0] = keep[-1] = True
+    stack = [(0, len(pts) - 1)]
+    while stack:
+        a, b = stack.pop()
+        ax, ay = pts[a]
+        bx, by = pts[b]
+        dx, dy = bx - ax, by - ay
+        length = math.hypot(dx, dy)
+        max_d, idx = 0.0, -1
+        for i in range(a + 1, b):
+            px, py = pts[i]
+            d = math.hypot(px - ax, py - ay) if length == 0 else (
+                abs(dy * px - dx * py + bx * ay - by * ax) / length)
+            if d > max_d:
+                max_d, idx = d, i
+        if max_d > tol and idx > 0:
+            keep[idx] = True
+            stack += [(a, idx), (idx, b)]
+    return [list(pts[i]) for i in range(len(pts)) if keep[i]]
+
+
+def _simplify_pts(pts, tol=0.02, max_pts=56):
+    """RDP 抽稀 + 封顶；封顶只在 RDP 后仍超长时按等距步长再抽，首尾保留。"""
+    out = _rdp(pts, tol)
+    if len(out) <= max_pts:
+        return out
+    stride = math.ceil(len(out) / max_pts)
+    trimmed = out[::stride]
+    if trimmed[-1] != out[-1]:
+        trimmed.append(out[-1])
+    return trimmed
 
 
 def build_rivers():
@@ -662,29 +721,39 @@ def build_rivers():
     if ne:
         for f in ne["features"]:
             prop = f["properties"]
-            name_en = prop.get("name") or ""
+            if prop.get("featurecla") != "River":
+                continue  # 湖中线入 lakes.json 标注层，不在 rivers.js 河网线层重复
+            name_en = prop.get("name_en") or prop.get("name") or ""
             rank = prop.get("scalerank") or 9
             geom = f["geometry"]
             if geom["type"] not in ("LineString", "MultiLineString"):
                 continue
             lines = [geom["coordinates"]] if geom["type"] == "LineString" else geom["coordinates"]
-            pts = []
-            for line in lines:
-                pts.extend([[round(p[1], 3), round(p[0], 3)] for p in line])
-            if len(pts) < 4:
+            flat = [p for line in lines for p in line]
+            if len(flat) < 2:
                 continue
-            lons = [p[1] for p in pts]
-            lats = [p[0] for p in pts]
-            in_china = (min(lons) > 90 and max(lons) < 135 and min(lats) > 18 and max(lats) < 50)
+            lons = [p[0] for p in flat]
+            lats = [p[1] for p in flat]
+            in_china = (min(lons) > 73 and max(lons) < 136 and min(lats) > 18 and max(lats) < 54.9)
+            # 中国框内全等级收（境内河网是重点）；境外只收 scalerank ≤3 主干河。
             if not in_china and rank > 3:
                 continue
-            zh = NE_ZH.get(name_en, "")
+            pts = []
+            for line in lines:
+                thin = _simplify_pts([[p[0], p[1]] for p in line])
+                pts.extend([[round(p[1], 3), round(p[0], 3)] for p in thin])
+            if len(pts) < 2:
+                continue
+            zh = NE_ZH.get(prop.get("name") or "") or NE_ZH.get(name_en) or ""
+            # 同名分叉：Min 四川段=岷江，福建段（lon>115）=闽江。
+            if prop.get("name") == "Min" and min(lons) > 115:
+                zh = "闽江"
             rid = re.sub(r"[^a-z0-9]+", "_", name_en.lower()).strip("_") or "river"
             rivers.append(dict(
                 id=f"ne_{rid}", name=zh or name_en, nameEn=name_en,
                 era="古今", **{"from": -1046, "to": 1911},
                 color="#3C6E9E" if not in_china else "#4C7A8A",
-                pts=_simplify(pts), source=SRC_NE, confidence="high", world=not in_china,
+                pts=pts, source=SRC_NE, confidence="high", world=not in_china,
             ))
     for r in AUTHORED_RIVERS:
         r = dict(r)
@@ -692,7 +761,7 @@ def build_rivers():
         rivers.append(r)
     body = json.dumps(rivers, ensure_ascii=False, separators=(",", ":"))
     header = ("// ★ 落文·地理数据资产（data_scripts/build_geo.py 生成，勿手改）\n"
-              "// 世界水系源 Natural Earth 50m（Public Domain）；历史河道为示意折线。\n")
+              "// 世界水系源 Natural Earth 10m（Public Domain）；历史河道为示意折线。\n")
     (MAP / "rivers.js").write_text(
         header + "window.RIVERS = " + body + ";\n", encoding="utf-8")
     return rivers
