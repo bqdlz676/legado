@@ -8,8 +8,11 @@ import io.legado.app.constant.AppLog
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookChapter
+import io.legado.app.exception.NoStackTraceException
 import io.legado.app.help.book.BookHelp
+import io.legado.app.help.book.isEpub
 import io.legado.app.help.config.AppConfig
+import io.legado.app.model.ImageProvider
 import io.legado.app.utils.FileUtils
 import io.legado.app.utils.HtmlFormatter
 import io.legado.app.utils.encodeURI
@@ -25,6 +28,7 @@ import org.jsoup.nodes.Element
 import org.jsoup.parser.Parser
 import org.jsoup.select.Elements
 import java.io.File
+import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InputStream
@@ -37,12 +41,84 @@ class EpubFile(var book: Book) : AutoCloseable {
     companion object : BaseLocalBookParse {
         private val cache = CloseableCache<EpubFile>()
 
+        /**
+         * 按书复用的插图索引缓存：key 取 [Book.bookUrl]（书籍主键，与既有 [cache]
+         * 复用口径 `openedBookUrl == book.bookUrl` 一致），同书重复请求不再重解压 / 重遍历。
+         */
+        private var cachedEpubIndex: CachedEpubIndex? = null
+
+        private data class CachedEpubIndex(val bookUrl: String, val index: EpubImageIndex)
+
         @Synchronized
         private fun getEFile(book: Book): EpubFile {
             return cache.getOrCreate(
                 matches = { it.openedBookUrl == book.bookUrl },
                 create = { EpubFile(book) },
             ).also { it.book = book }
+        }
+
+        /**
+         * 取整书插图索引（X83）。
+         *
+         * 按书复用：同一 [Book.bookUrl] 重复请求命中索引缓存，不重复遍历章节 XHTML；
+         * 底层 EpubFile 实例仍由既有 [cache] 复用。失败收口到 [EpubImageIndexResult] 各分支，不抛异常。
+         */
+        @Synchronized
+        fun getEpubImageIndex(book: Book): EpubImageIndexResult {
+            if (!book.isEpub) return EpubImageIndexResult.NotEpub
+            cachedEpubIndex?.let { cached ->
+                if (cached.bookUrl == book.bookUrl) {
+                    return EpubImageIndexResult.Ready(cached.index)
+                }
+            }
+            val file = getEFile(book)
+            val opened = runCatching { file.epubBook }.getOrNull()
+            if (opened == null) {
+                return classifyOpenFailure(file.lastReadFailure)
+            }
+            val index = runCatching { EpubImageExtractor.extract(opened) }.getOrElse {
+                return EpubImageIndexResult.ReadFailed(it)
+            }
+            cachedEpubIndex = CachedEpubIndex(book.bookUrl, index)
+            return EpubImageIndexResult.Ready(index)
+        }
+
+        /**
+         * 按 resolvedHref 把包内图片接入既有图片缓存链路（X83）。
+         *
+         * 链路：本入口 → [ImageProvider.cacheImage] → 对 EPUB 回环既有 [getImage] 取字节流，
+         * 落盘到 `book_cache/<书目录>/images`；包内未命中 / 流为空收口到 [EpubImageCacheResult.NotFound]。
+         */
+        suspend fun cacheEpubImage(book: Book, resolvedHref: String): EpubImageCacheResult {
+            if (!book.isEpub || resolvedHref.isBlank()) {
+                return EpubImageCacheResult.NotFound
+            }
+            val file = try {
+                ImageProvider.cacheImage(book, resolvedHref, null)
+            } catch (_: Throwable) {
+                return EpubImageCacheResult.NotFound
+            }
+            return if (file.exists() && file.length() > 0L) {
+                EpubImageCacheResult.Cached(file)
+            } else {
+                EpubImageCacheResult.NotFound
+            }
+        }
+
+        /** 打开失败分类：文件缺失 / 描述符打不开归 [EpubImageIndexResult.BookMissing]，其余归 [EpubImageIndexResult.ReadFailed]。 */
+        @Synchronized
+        private fun classifyOpenFailure(failure: Throwable?): EpubImageIndexResult {
+            val isMissing = when (failure) {
+                is FileNotFoundException -> true
+                is NoStackTraceException ->
+                    failure.message?.contains("不存在") == true
+                else -> failure?.cause is FileNotFoundException
+            }
+            return if (isMissing) {
+                EpubImageIndexResult.BookMissing(failure)
+            } else {
+                EpubImageIndexResult.ReadFailed(failure)
+            }
         }
 
         @Synchronized
@@ -78,11 +154,13 @@ class EpubFile(var book: Book) : AutoCloseable {
 
         @Synchronized
         fun clear() {
+            cachedEpubIndex = null
             cache.clear()
         }
 
         @Synchronized
         fun clear(bookUrl: String) {
+            cachedEpubIndex?.let { if (it.bookUrl == bookUrl) cachedEpubIndex = null }
             cache.clearIf { it.openedBookUrl == bookUrl }
         }
     }
@@ -98,6 +176,10 @@ class EpubFile(var book: Book) : AutoCloseable {
     private var zipFile: AndroidZipFile? = null
     private var readingBoundaries: Map<String, BookChapter>? = null
     private val checkedContentCaches = HashSet<String>()
+
+    /** 最近一次解压 / 解析失败原因；成功打开后清空，供索引入口区分文件缺失与包损坏。 */
+    private var lastReadFailure: Throwable? = null
+
     private var epubBook: EpubBook? = null
         get() {
             if (field == null || fileDescriptor == null) {
@@ -121,20 +203,24 @@ class EpubFile(var book: Book) : AutoCloseable {
      * 重写epub文件解析代码，直接读出压缩包文件生成Resources给epublib，这样的好处是可以逐一修改某些文件的格式错误
      */
     private fun readEpub(): EpubBook? {
+        lastReadFailure = null
         return kotlin.runCatching {
             close()
-            BookHelp.getBookPFD(book)?.let { descriptor ->
+            val descriptor = BookHelp.getBookPFD(book)
+                ?: throw NoStackTraceException("本地书籍文件不存在或无法打开")
+            descriptor.let {
                 val openedZip = try {
-                    AndroidZipFile(descriptor, book.originName)
+                    AndroidZipFile(it, book.originName)
                 } catch (error: Throwable) {
-                    descriptor.close()
+                    it.close()
                     throw error
                 }
-                fileDescriptor = descriptor
+                fileDescriptor = it
                 zipFile = openedZip
                 EpubReader().readEpubLazy(openedZip, "utf-8")
             }
         }.onFailure {
+            lastReadFailure = it
             close()
             AppLog.put("读取Epub文件失败\n${it.localizedMessage}", it)
             it.printOnDebug()
@@ -292,9 +378,14 @@ class EpubFile(var book: Book) : AutoCloseable {
     }
 
     private fun getImage(href: String): InputStream? {
-        if (href == "cover.jpeg") return epubBook?.coverImage?.inputStream
-        val abHref = URLDecoder.decode(href, "UTF-8")
-        return epubBook?.resources?.getByHref(abHref)?.inputStream
+        val decoded = runCatching { URLDecoder.decode(href, "UTF-8") }.getOrDefault(href)
+        // 封面合成柄：正文把封面页改写为 cover.jpeg（见 getBody），取声明封面资源。
+        if (decoded == "cover.jpeg") return epubBook?.coverImage?.inputStream
+        val resources = epubBook?.resources ?: return null
+        // 清单精确命中 → 复用 X73 容错阶梯（前缀 / 大小写 / 后缀路径兜底），
+        // 包内真实封面文件（cover.jpg / cover.png 等）按其包内 href 走同一条取流路径。
+        val hit = resources.getByHref(decoded) ?: EpubImagePathResolver.lookup(decoded, resources)
+        return hit?.inputStream
     }
 
     private fun upBookCover(fastCheck: Boolean = false) {
