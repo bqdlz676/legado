@@ -77,5 +77,5 @@ class PresetStatsRecorder {
     )
 
     /** 画像是否为空基线；供接线层判断是否需要清零重记。 */
-    fun isEmpty(): Boolean = merges == 0 && migrations == 0 && invalidInputs == 0
+    fun isEmpty(): Boolean = merges == 0 && migrations == 0 && invalid == 0
 }
