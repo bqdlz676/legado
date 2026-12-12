@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -19,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -38,16 +41,25 @@ internal fun ReplayConsole(
     host: GlobeHostController,
     snapshot: FrameSnapshot,
     modifier: Modifier,
+    /**
+     * 紧凑态：由五槽舆图壳承载时为真。
+     * 壳内底部要同时放「星图 / 回放 / 国学」签排与六层图层 chips，纵向只够一行回放控制；
+     * 战役片、横选 chips、时间轴三项在壳里的真身在穿越槽（CrossingCampaignShell 自带回合与时间轴），
+     * 保留它们只会把控制行挤出屏幕——壳内只留控制行 + 图例，功能不丢，位置不叠。
+     */
+    compact: Boolean = false,
 ) {
     Column(
         modifier = modifier,
     ) {
-        CampaignInfo(host)
-        Spacer(Modifier.height(8.dp))
-        CampaignChips(host)
-        Spacer(Modifier.height(8.dp))
-        TimelineRow(host, snapshot)
-        Spacer(Modifier.height(8.dp))
+        if (!compact) {
+            CampaignInfo(host)
+            Spacer(Modifier.height(8.dp))
+            CampaignChips(host)
+            Spacer(Modifier.height(8.dp))
+            TimelineRow(host, snapshot)
+            Spacer(Modifier.height(8.dp))
+        }
         ControlRow(host, snapshot)
         Spacer(Modifier.height(4.dp))
         PowerLegend()
@@ -73,7 +85,9 @@ private fun CampaignInfo(host: GlobeHostController) {
                 text = campaign.era,
                 style = TextStyle(
                     color = Color(GlobeTokens.textTertiary),
-                    fontSize = 12.sp,
+                    // 14sp 是字号下限（§4.2.4）：回放控制台的信息密度不能靠压字号换，
+                    // 12sp 在 200% 系统字号下仍会比正文小一档、并且读屏与视觉都吃亏。
+                    fontSize = 14.sp,
                     fontFamily = FontFamily.Serif,
                 ),
             )
@@ -83,7 +97,7 @@ private fun CampaignInfo(host: GlobeHostController) {
             text = host.sidesLabel(),
             style = TextStyle(
                 color = Color(GlobeTokens.textSecondary),
-                fontSize = 11.sp,
+                fontSize = 14.sp,
                 fontFamily = FontFamily.Serif,
             ),
         )
@@ -91,7 +105,7 @@ private fun CampaignInfo(host: GlobeHostController) {
             text = campaign.context,
             style = TextStyle(
                 color = Color(GlobeTokens.textTertiary),
-                fontSize = 11.sp,
+                fontSize = 14.sp,
                 fontFamily = FontFamily.Serif,
             ),
         )
@@ -107,25 +121,30 @@ private fun PowerLegend() {
         "盟友" to GlobeTokens.brandCopper,
         "中立" to GlobeTokens.textTertiary,
     )
+    // 可横滑 + 8dp 定距：四组图例在 320dp 窄屏或 200% 字号下放不下，
+    // 原先靠手工 Spacer 摆放，一放大就挤出屏幕且看不出来被裁；
+    // 横滑容器让它溢出时可滚，8dp 定距替掉手写 4/12dp 两种间距。
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.End,
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         items.forEach { (label, token) ->
             BasicText(
                 text = "●",
-                style = TextStyle(color = Color(token), fontSize = 10.sp),
+                // 图例圆点与文字同档 14sp：10sp 既不达下限，也读不清（图例是判势力的唯一线索）。
+                style = TextStyle(color = Color(token), fontSize = 14.sp),
             )
-            Spacer(Modifier.width(4.dp))
             BasicText(
                 text = label,
                 style = TextStyle(
                     color = Color(GlobeTokens.textTertiary),
-                    fontSize = 10.sp,
+                    fontSize = 14.sp,
                     fontFamily = FontFamily.Serif,
                 ),
             )
-            Spacer(Modifier.width(12.dp))
         }
     }
 }
@@ -145,7 +164,7 @@ private fun CampaignChips(host: GlobeHostController) {
                 text = campaign.title,
                 style = TextStyle(
                     color = Color(if (active) GlobeTokens.brandGold else GlobeTokens.textSecondary),
-                    fontSize = 13.sp,
+                    fontSize = 14.sp,
                     fontFamily = FontFamily.Serif,
                 ),
                 modifier = Modifier
@@ -169,7 +188,7 @@ private fun TimelineRow(host: GlobeHostController, snapshot: FrameSnapshot) {
                 text = "回合 ${host.turn.toInt()}/$rounds",
                 style = TextStyle(
                     color = Color(GlobeTokens.brandGold),
-                    fontSize = 12.sp,
+                    fontSize = 14.sp,
                     fontFamily = FontFamily.Serif,
                 ),
             )
@@ -178,7 +197,7 @@ private fun TimelineRow(host: GlobeHostController, snapshot: FrameSnapshot) {
                 text = host.phaseLabel().orEmpty(),
                 style = TextStyle(
                     color = Color(GlobeTokens.textTertiary),
-                    fontSize = 12.sp,
+                    fontSize = 14.sp,
                     fontFamily = FontFamily.Serif,
                 ),
             )
@@ -223,11 +242,16 @@ private fun ControlRow(host: GlobeHostController, snapshot: FrameSnapshot) {
                 color = Color(GlobeTokens.brandGold),
                 fontSize = 16.sp,
             ),
-            modifier = Modifier.pointerInput(Unit) {
-                detectTapGestures {
-                    if (host.playing) host.pause() else host.play()
-                }
-            },
+            modifier = Modifier
+                // 读屏对「⏸ / ▶ / ↺」只会念符号或干脆不念；这三个是回放的唯一入口，必须给名字。
+                // heightIn 在 pointerInput 之前才会把 48dp 算进可点区（padding 写在后面则只有字形可点）。
+                .semantics { contentDescription = if (host.playing) "暂停回放" else "播放回放" }
+                .heightIn(min = 48.dp)
+                .pointerInput(Unit) {
+                    detectTapGestures {
+                        if (host.playing) host.pause() else host.play()
+                    }
+                },
         )
         Spacer(Modifier.width(16.dp))
         BasicText(
@@ -236,28 +260,36 @@ private fun ControlRow(host: GlobeHostController, snapshot: FrameSnapshot) {
                 color = Color(GlobeTokens.textSecondary),
                 fontSize = 16.sp,
             ),
-            modifier = Modifier.pointerInput(Unit) {
-                detectTapGestures { host.resetReplay() }
-            },
+            modifier = Modifier
+                .semantics { contentDescription = "重播" }
+                .heightIn(min = 48.dp)
+                .pointerInput(Unit) {
+                    detectTapGestures { host.resetReplay() }
+                },
         )
         Spacer(Modifier.width(16.dp))
         BasicText(
             text = if (host.autoRotate) "自转·开" else "自转·关",
             style = TextStyle(
                 color = Color(if (host.autoRotate) GlobeTokens.brandGold else GlobeTokens.textTertiary),
-                fontSize = 12.sp,
+                fontSize = 14.sp,
                 fontFamily = FontFamily.Serif,
             ),
-            modifier = Modifier.pointerInput(Unit) {
-                detectTapGestures { host.toggleAutoRotate() }
-            },
+            modifier = Modifier
+                .semantics {
+                    contentDescription = if (host.autoRotate) "自转开关·开，点击关闭" else "自转开关·关，点击开启"
+                }
+                .heightIn(min = 48.dp)
+                .pointerInput(Unit) {
+                    detectTapGestures { host.toggleAutoRotate() }
+                },
         )
         Spacer(Modifier.weight(1f))
         BasicText(
             text = host.routeSummary(snapshot),
             style = TextStyle(
                 color = Color(GlobeTokens.textTertiary),
-                fontSize = 11.sp,
+                fontSize = 14.sp,
                 fontFamily = FontFamily.Serif,
             ),
         )

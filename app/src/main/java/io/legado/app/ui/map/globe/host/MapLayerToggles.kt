@@ -1,0 +1,94 @@
+package io.legado.app.ui.map.globe.host
+
+import io.legado.app.ui.map.globe.render.FrameSnapshot
+import io.legado.app.ui.map.globe.replay.power.PowerLayer
+
+/**
+ * 图层开关六项（契约 211 D17 / F-12）：疆域 / 城池 / 河流 / 行军路线 / 等高线 / 卫星底图。
+ *
+ * 〔为什么纯 JVM〕验收判据是「关一项该层图元归零、其余层一字不差、切视图后开关保持」，
+ * 这三条都必须能在单测里断言；把开关塞进 Compose 状态就只能靠肉眼看，二十条线各写一遍必然各不相同。
+ *
+ * 〔默认值为什么是这三个〕F-12 原文：默认开疆域 + 城池 + 河流。这三层是「读图即懂」的底图信息；
+ * 行军路线属回放语义、等高线与卫星底图属专业层，默认关，用户显式打开才出现。
+ *
+ * 〔消费口径〕[apply] 在宿主取回快照后做一次不可变改写：关掉的行军路线置 null、城池（光针 + 城邑标签）清空、
+ * 疆域换空层。河流 / 等高线 / 卫星底图目前在 pass 内直接取场景字段、不经过快照，
+ * 这三层的归零要等快照加 layerMask 字段（已登记共享层请求），本类先把开关状态与判定备齐，
+ * 等字段落地只改 [apply] 一处，不返工调用点。
+ *
+ * 适用条件：开关是进程内 UI 状态，不落盘——舆图每进一次回到 F-12 默认值，避免用户上次关掉的层
+ * 变成下次「以为图坏了」的隐性问题。
+ */
+class MapLayerToggles(
+    powerOn: Boolean = true,
+    cityOn: Boolean = true,
+    riverOn: Boolean = true,
+    routeOn: Boolean = false,
+    contourOn: Boolean = false,
+    satelliteOn: Boolean = false,
+) {
+
+    private val states: MutableMap<MapLayer, Boolean> = mutableMapOf(
+        MapLayer.POWER to powerOn,
+        MapLayer.CITY to cityOn,
+        MapLayer.RIVER to riverOn,
+        MapLayer.ROUTE to routeOn,
+        MapLayer.CONTOUR to contourOn,
+        MapLayer.SATELLITE to satelliteOn,
+    )
+
+    /** 某层当前是否开着；未登记的层按关处理，不抛、不猜。 */
+    fun isOn(layer: MapLayer): Boolean = states[layer] == true
+
+    /** 翻转某层；返回翻转后的状态，便于壳层直接拿去做文案。 */
+    fun toggle(layer: MapLayer): Boolean {
+        val next = !isOn(layer)
+        states[layer] = next
+        return next
+    }
+
+    /** 显式置位（回填 / 恢复用）；不传就不动，避免误清其它层。 */
+    fun setOn(layer: MapLayer, on: Boolean) {
+        states[layer] = on
+    }
+
+    /** 当前全开 / 全关层清单，供壳层小字读数（如「已隐 2 层」），也便于单测核对。 */
+    fun enabled(): Set<MapLayer> = states.filterValues { it }.keys
+    fun disabled(): Set<MapLayer> = states.filterValues { !it }.keys
+
+    /**
+     * 把开关落到一帧快照上；返回新快照，**不改入参**（快照不可变是渲染层的前提）。
+     * 只动本开关能负责的三层：行军路线、城池、疆域。其余字段原样带过去——
+     * 尤其 cosmo / sky 两个可空域必须等价，否则关一个图层会把道相一起关掉。
+     */
+    fun apply(snapshot: FrameSnapshot): FrameSnapshot {
+        var out = snapshot
+        if (!isOn(MapLayer.ROUTE)) {
+            out = out.copy(route = null, routeProgress = 0.0)
+        }
+        if (!isOn(MapLayer.CITY)) {
+            // 城池层 = 光针 + 城邑地名标签：只清光针会留下一地漂浮的名字，看着像「图只剩字」。
+            // 事实核对：`visibleLabels` 里装的只有地名（都城 / 普通两级，见 `GlobePlace.tier`），
+            // 山川 / 河流文字不在这张表里，因此整表清空就等于「城池层归零」，不会误伤别的层。
+            out = out.copy(markers = emptyList(), visibleLabels = emptyList())
+        }
+        if (!isOn(MapLayer.POWER)) {
+            out = out.copy(powerLayer = PowerLayer(emptyList()))
+        }
+        return out
+    }
+}
+
+/**
+ * 六项图层的枚举；[label] 是顶栏中文短签，顺序即陈列顺序，壳层与单测同源取，不另造一份标签表。
+ * 追加新层只在本枚举加一行 + 在 [MapLayerToggles] 加一个默认值，别处不动。
+ */
+enum class MapLayer(val label: String) {
+    POWER("疆域"),
+    CITY("城池"),
+    RIVER("河流"),
+    ROUTE("行军路线"),
+    CONTOUR("等高线"),
+    SATELLITE("卫星底图"),
+}
