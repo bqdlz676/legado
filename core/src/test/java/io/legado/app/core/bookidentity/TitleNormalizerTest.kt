@@ -68,7 +68,9 @@ class TitleNormalizerTest {
 
     @Test
     fun `斜杠分隔的多作者切分排序`() {
-        assertEquals("李四、张三", AuthorNormalizer.of("张三/李四"))
+        // 排序口径与 ShelfOrderPolicy.compareText 一致：UTF-16 代码单元字典序（String.compareTo 语义），
+        // 不按拼音 / Collator（纯 JVM 规避 Locale 漂移）；码位 张 U+5F20 < 李 U+674E，故升序为 张三、李四。
+        assertEquals("张三、李四", AuthorNormalizer.of("张三/李四"))
     }
 
     @Test

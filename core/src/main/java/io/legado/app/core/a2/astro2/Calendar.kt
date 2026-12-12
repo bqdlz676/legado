@@ -22,8 +22,8 @@ data class JulianResult(
 )
 
 /**
- * 儒略日 ↔ 公历互转（Fliegel–Van Flandern 整数日算法 + 小时小数）。
- * 本件只做日界与整日换算的对照口径，不摄动月球 / 行星位置；精度要求是同日不跨日、往返可复现。
+ * 儒略日 ↔ 公历互转：正向 Fliegel–Van Flandern 整数日算法，逆向 Hinnant civil-from-days（纯整数分解），
+ * 日内时刻折小时小数。本件只做日界与整日换算的对照口径，不摄动月球 / 行星位置；精度要求是同日不跨日、往返可复现。
  */
 object JulianDayConverter {
 
@@ -69,19 +69,26 @@ object JulianDayConverter {
         }
 
         val jdn = Math.floor(jd + 0.5).toLong()
-        val f = jdn + 1401.0
-        val e = Math.floor(4 * f / 146097.0)
-        val g = f - Math.floor(146097 * e / 4.0)
-        val h = Math.floor((4 * g + 3) / 1461.0)
-        val l = g - Math.floor(1461 * h / 4.0)
-        val n = Math.floor((153 * l + 2) / 5.0)
-        val d = l - Math.floor((5 * n + 2) / 153.0)
-        val m = n + 3 - 12 * Math.floor(n / 12.0)
-        val y = 100 * e + h - 4800 + Math.floor(n / 12.0)
+        // JDN 历元偏移：1970-01-01 对应 JDN 2440588；下方 civil-from-days 算法以 Unix 日序号 0 为历元，
+        // 先把 JDN 折成日序号再分解（Hinnant 算法，与 StreakCalendar 同源口径，纯整数避免浮点取整误差）。
+        val z = jdn - 2440588L
+        val zz = z + 719468L
+        val era = Math.floorDiv(zz, 146097L)
+        val doe = zz - era * 146097L
+        val yoe = Math.floorDiv(
+            doe - Math.floorDiv(doe, 1460L) + Math.floorDiv(doe, 36524L) - Math.floorDiv(doe, 146096L),
+            365L,
+        )
+        val year0 = yoe + era * 400L
+        val doy = doe - (365L * yoe + Math.floorDiv(yoe, 4L) - Math.floorDiv(yoe, 100L))
+        val mp = Math.floorDiv(5L * doy + 2L, 153L)
+        val day = (doy - Math.floorDiv(153L * mp + 2L, 5L) + 1L).toInt()
+        val month = if (mp < 10L) (mp + 3L).toInt() else (mp - 9L).toInt()
+        val year = if (month <= 2) year0 + 1L else year0
 
         // JDN 以正午为界：日内时刻 = (jd - jdn + 0.5) 折日分，再归到 [0,24)。
         val hour = (((jd - jdn + 0.5) % 1.0) + 1.0) % 1.0 * 24.0
-        val date = GregorianDate(y.toInt(), m.toInt(), d.toInt(), hour)
+        val date = GregorianDate(year.toInt(), month, day, hour)
 
         return JulianResult(
             julianDay = jd,
