@@ -111,8 +111,11 @@ object ShelfTokens {
     const val GLOW_RADIUS_DP: Float = 12f
     /** 卡片底部暖金微光溢出 4dp */
     const val GLOW_OVERFLOW_DP: Float = 4f
-    /** 按下 3D 前倾 5° */
+    /** 空闲 / 悬浮 3D 前倾 5°（R-S-934 悬浮档） */
     const val TILT_DEG: Float = 5f
+
+    /** 按下加深前倾 8°（R-S-934「点击加深到 8°」） */
+    const val TILT_PRESSED_DEG: Float = 8f
     /** 书架域口径 2dp，出处 docs/切片-25 第 19 行；阅读页 1dp 属正文细线，不同域不复用。
      *  为什么：切片-10:22 只写「书名右侧一道朱砂竖线，线长 = 阅读进度比例」，未给线宽；
      *  卡片规格切片-25:19 明写「右侧朱砂进度竖线 2dp」；切片-09:7 的 1dp 是阅读页右缘正文细线，

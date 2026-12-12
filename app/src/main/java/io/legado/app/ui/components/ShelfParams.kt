@@ -68,8 +68,20 @@ object ShelfParams {
     /** 进度竖线颜色：朱砂，取 [ComponentPalette.TEXT_ACCENT]，不写 hex */
     val progressLineColor: Long get() = ComponentPalette.TEXT_ACCENT
 
-    /** 卡片 3D 前倾 5°（切片-10:22「卡片微微 3D 前倾旋转 5°」） */
+    /** 卡片 3D 前倾 5°（切片-10:22「卡片微微 3D 前倾旋转 5°」；R-S-934 悬浮档） */
     const val CARD_TILT_DEGREES: Double = 5.0
+
+    /** 按下加深前倾 8°（R-S-934「悬浮 cameraDistance 前倾 5°，点击加深到 8°」） */
+    const val CARD_TILT_PRESSED_DEGREES: Double = 8.0
+
+    /** 字号缩放中档阈值 1.3x（R-V-239：三列→两列） */
+    const val FONT_SCALE_MID: Double = 1.3
+
+    /** 字号缩放高档阈值 2.0x（R-V-240：单列；R-V-243：作者名隐藏） */
+    const val FONT_SCALE_HIGH: Double = 2.0
+
+    /** 点进飞来满屏：进度 1.0 时的放大倍率上限（在 1.0 基础上叠加 85%，飞向满屏的行程观感） */
+    const val FLY_IN_SCALE_MAX: Double = 1.85
 
     /** 氛围粒子下限 15 粒（切片-10:22「15-20 粒极淡金色微粒，缓慢随机飘动」） */
     const val PARTICLE_MIN: Int = 15
@@ -132,3 +144,43 @@ fun particleCount(qualityLevel: Int): Int {
 
 /** 卡片 3D 前倾角度（度），恒为 5.0（切片-10:22）。 */
 fun cardTiltDegrees(): Double = ShelfParams.CARD_TILT_DEGREES
+
+/** 按下加深前倾角度（度），恒为 8.0（R-S-934）。 */
+fun cardTiltPressedDegrees(): Double = ShelfParams.CARD_TILT_PRESSED_DEGREES
+
+/**
+ * 书架栅格列数（字号缩放档位 + 屏宽双因子，纯函数）。
+ *
+ * 口径：
+ *  - fontScale ≥ 2.0（R-V-240/243）：单列，封面缩小、辅助行折叠；
+ *  - 1.3 ≤ fontScale < 2.0（R-V-239）：两列，列数减一档；
+ *  - < 1.3：按屏宽档，≥360dp 三列、<360dp 两列（R-V-1386）。
+ * fontScale 非数值 / NaN 回落 1.0 兜底，不抛异常。
+ */
+fun shelfColumnCount(fontScale: Float, screenWidthDp: Int): Int {
+    val scale = if (fontScale.isNaN()) 1.0f else fontScale
+    return when {
+        scale >= ShelfParams.FONT_SCALE_HIGH -> 1
+        scale >= ShelfParams.FONT_SCALE_MID -> 2
+        screenWidthDp >= 360 -> 3
+        else -> 2
+    }
+}
+
+/** 2.0x 高档下作者行是否隐藏（R-V-243：作者名信息优先级最低，高档折叠）。 */
+fun authorRowHidden(fontScale: Float): Boolean =
+    !fontScale.isNaN() && fontScale >= ShelfParams.FONT_SCALE_HIGH
+
+/**
+ * 点进飞来放大倍率：进度 0→1 线性抬到 [ShelfParams.FLY_IN_SCALE_MAX]，夹紧在 [1, 上限]。
+ * 纯数值：渲染层把返回值交给 graphicsLayer scaleX/scaleY，不在此碰 Compose 类型。
+ */
+fun flyInScale(progress: Float): Float {
+    val p = when {
+        progress.isNaN() -> 0f
+        progress < 0f -> 0f
+        progress > 1f -> 1f
+        else -> progress
+    }
+    return (1.0 + p * (ShelfParams.FLY_IN_SCALE_MAX - 1.0)).toFloat()
+}

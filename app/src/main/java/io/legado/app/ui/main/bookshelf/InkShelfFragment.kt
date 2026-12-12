@@ -191,6 +191,9 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
                 onOpenCompare = ::openCompareForBook,
                 // X54：长按菜单「生成书摘卡」→ 书摘卡半屏预览 → ShareCardFlow 主链导出。
                 onOpenShareCard = ::openShareCardForBook,
+                // 置顶 / 导出批注集：菜单回调落库与落盘分享（宿主收口）。
+                onPinBook = ::pinBook,
+                onExportAnnotations = ::exportAnnotations,
                 // X25：长按搜索结果条目打开同一块换源半屏；本地已藏书卷作基线传入。
                 onOpenCompareItem = ::openCompareForSearchItem,
                 onPickCompare = ::pickCompareSource,
@@ -593,7 +596,7 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
     }
 
     private fun deleteBook(ui: ShelfBookUi) {
-        val book = books.firstOrNull { it.bookUrl == ui.id } ?: return
+        val book = resolveBook(ui) ?: return
         // 删除失败兜底：Room 抛错（磁盘满 / 库损坏）不能静默——否则卡片点掉又弹回、用户不知为何。
         viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
             runCatching { appDb.bookDao.delete(book) }
@@ -601,6 +604,46 @@ class InkShelfFragment() : BaseFragment(0), MainFragmentInterface {
                     AppLog.put("落文删书失败\n${it.localizedMessage}", it)
                     launch(Dispatchers.Main) { toastOnUi("删除失败：${it.localizedMessage ?: "未知原因"}") }
                 }
+        }
+    }
+
+    /** 展示模型 → 书架实体：先按 bookUrl，再按书名 + 作者兜底（与 openBook 同一口径）。 */
+    private fun resolveBook(ui: ShelfBookUi): Book? =
+        books.firstOrNull { it.bookUrl == ui.id }
+            ?: books.firstOrNull { it.name == ui.title && it.author == ui.author }
+
+    /** 置顶：order 取当前最小值再减 1，排到书架最前（既有 order 排序口径，见 BookDao.updateOrder）。 */
+    private fun pinBook(ui: ShelfBookUi) {
+        val book = resolveBook(ui) ?: return
+        viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
+            runCatching {
+                appDb.bookDao.updateOrder(book.bookUrl, appDb.bookDao.minOrder - 1)
+            }.onFailure {
+                AppLog.put("落文置顶失败\n${it.localizedMessage}", it)
+                launch(Dispatchers.Main) { toastOnUi("置顶失败：${it.localizedMessage ?: "未知原因"}") }
+            }.onSuccess {
+                launch(Dispatchers.Main) { toastOnUi("已置顶") }
+            }
+        }
+    }
+
+    /** 导出批注集：收集划线 / 书签 / 心得批注落盘分享；空集或落盘失败回落纯文本复制，不伪造成功。 */
+    private fun exportAnnotations(ui: ShelfBookUi) {
+        val book = resolveBook(ui) ?: return
+        viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
+            val result = AnnotationSetExporter.export(requireContext(), book)
+            if (result.uri != null) {
+                AnnotationSetExporter.share(requireContext(), result)
+                launch(Dispatchers.Main) { toastOnUi("批注集已导出：${result.entryCount} 条") }
+            } else {
+                val highlights = appDb.bookHighlightDao.getByBook(book.bookUrl)
+                val bookmarks = appDb.bookmarkDao.getByBook(book.name, book.author)
+                val memo = appDb.bookMemoDao.get(book.bookUrl)?.content.orEmpty()
+                requireContext().sendToClip(
+                    AnnotationSetExporter.plainText(book, highlights, bookmarks, memo),
+                )
+                launch(Dispatchers.Main) { toastOnUi(result.failure ?: "批注集导出失败，文字已复制") }
+            }
         }
     }
 

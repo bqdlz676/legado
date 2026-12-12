@@ -71,6 +71,7 @@ import androidx.compose.ui.unit.sp
 import io.legado.app.audio.InkSoundPool
 import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.ui.card.CardTokens
+import io.legado.app.ui.components.ShelfParams
 import io.legado.app.ui.card.EmptyKind
 import io.legado.app.ui.card.EmptyStateCard
 import io.legado.app.ui.components.effect.InkExplosion
@@ -251,6 +252,10 @@ fun BookshelfScreen(
     onExportCard: (ShareCardInput, ShareWatermarkConfig) -> Unit = { _, _ -> },
     // X48 书摘卡纯文本兜底：复制四要素到剪贴板，宿主收口。
     onCopyCardPlain: (ShareCardInput) -> Unit = {},
+    // 置顶：把本排到书架最前（宿主回调落库）。
+    onPinBook: (ShelfBookUi) -> Unit = {},
+    // 导出批注集：收集本划线 / 批注 / 书签导出批注集（宿主回调落盘分享）。
+    onExportAnnotations: (ShelfBookUi) -> Unit = {},
     // 输入停顿后的自动检索（切片-13「输入时下方渐显结果列表」）：与回车提交分开，
     // 自动检索不写搜索历史，避免打字中间态把历史冲掉。
     onAutoSearch: () -> Unit = {},
@@ -408,10 +413,11 @@ fun BookshelfScreen(
     }
 
     Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(ShelfTokens.bgPage),
+        modifier = modifier.fillMaxSize(),
     ) {
+        // Mica 背景层：纸白 + 暖金磨砂染 + 顶部受光 + 颗粒（R-S-1685；Android 近似 FrostMaterial）。
+        ShelfMicaBackdrop(Modifier.fillMaxSize())
+
         // 底部金色微粒场（衬在卡片下层，不遮挡文字）；reduce-motion 下随动效闸整层关闭。
         // 浮层打开时停粒子：视觉焦点在面板上，底层金粒继续跑既抢注意力又白烧帧；
         // 关闭浮层自动恢复，不改观感设计（粒数 / 亮度 / 轨迹一律不变，只是暂停）。
@@ -473,6 +479,7 @@ fun BookshelfScreen(
                     InkSoundPool.play(SfxAssetKeys.SFX_MAGNIFIER)
                     searchState = ShelfSearch.open(searchState)
                 },
+                onRetry = onRetry,
             )
 
             else -> ShelfGrid(
@@ -497,6 +504,7 @@ fun BookshelfScreen(
                     InkSoundPool.play(SfxAssetKeys.SFX_MAGNIFIER)
                     searchState = ShelfSearch.open(searchState)
                 },
+                onRetry = onRetry,
                 networkAvailable = networkAvailable,
             )
         }
@@ -553,17 +561,29 @@ fun BookshelfScreen(
             )
         }
 
-        // X48 条目动作菜单：长按卡片唤起；「生成书摘卡」装配预览入参，「换源对比」接既有入口。
+        // X48 条目动作菜单：长按卡片唤起；置顶 / 导出批注集 / 删除接宿主回调，书摘卡 / 换源对比接既有入口。
         actionTarget?.let { target ->
             ShelfCardActionSheet(
                 visible = true,
                 book = target,
+                onPinBook = {
+                    onPinBook(it)
+                    actionTarget = null
+                },
+                onExportAnnotations = {
+                    onExportAnnotations(it)
+                    actionTarget = null
+                },
                 onShareCard = {
                     previewInput = shareInputOf(it)
                     actionTarget = null
                 },
                 onCompare = {
                     onOpenCompare(it)
+                    actionTarget = null
+                },
+                onDeleteBook = {
+                    onDeleteBook(it)
                     actionTarget = null
                 },
                 onDismiss = { actionTarget = null },
@@ -612,13 +632,17 @@ private fun ShelfGrid(
     onDeleteBook: (ShelfBookUi) -> Unit,
     onActionMenu: (ShelfBookUi) -> Unit,
     onSearch: () -> Unit,
+    onRetry: () -> Unit = {},
     modifier: Modifier = Modifier,
     networkAvailable: Boolean = true,
 ) {
-    // R-V-1386：竖屏宽 ≥360dp 三列，<360dp 降两列；封面比例不变。列数只随屏宽，不随字号缩放（缩放档位归 R-V-239/240 缺实现清单）。
+    // 列数双因子：R-V-1386 屏宽档（≥360dp 三列 / 否则两列）；R-V-239/240/243 字号缩放档
+    // （1.3x 两列、2.0x 单列并折叠作者名）。纯函数档位在 ShelfParams，NaN 兜底回落屏宽档。
     val screenWidthDp = LocalConfiguration.current.screenWidthDp
+    val fontScale = LocalDensity.current.fontScale
+    val shelfColumns = ShelfParams.shelfColumnCount(fontScale, screenWidthDp)
     LazyVerticalGrid(
-        columns = GridCells.Fixed(if (screenWidthDp >= 360) 3 else 2),
+        columns = GridCells.Fixed(shelfColumns),
         state = listState,
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(
@@ -672,6 +696,7 @@ private fun ShelfGrid(
                     // 但状态机仍为 EMPTY，导入出口可用。
                     EmptyShelf(
                         onImport = shelfOnImport,
+                        onRetry = onRetry,
                         offline = !networkAvailable,
                         bookCount = books.size,
                     )
@@ -988,23 +1013,32 @@ private fun RefreshingIndicator(modifier: Modifier = Modifier) {
 @Composable
 private fun EmptyShelf(
     onImport: () -> Unit,
+    onRetry: () -> Unit = {},
     offline: Boolean = false,
     bookCount: Int = 0,
     modifier: Modifier = Modifier,
 ) {
-    Box(
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 24.dp),
-        contentAlignment = Alignment.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         EmptyStateCard(
             kind = if (offline) EmptyKind.Offline else EmptyKind.EmptyShelf,
-            onAction = onImport,
-            actionLabel = "导入书卷",
+            // R-V-1329：离线空架主按钮降级为次按钮（重试为文字按钮）；在线空架保留导入主按钮。
+            // 契约 OFFLINE 事件闸不允许卡片内自绘按钮触发（eventsAllowed=false），重试次按钮挂宿主层，
+            // 不走卡片契约闸；按钮回调即 onRetry（刷新书架）。
+            onAction = if (offline) onRetry else onImport,
+            actionLabel = if (offline) "重试" else "导入书卷",
             detailText = if (offline) "本地已有 $bookCount 本书可离线阅读" else null,
             modifier = Modifier.padding(horizontal = 4.dp),
         )
+        if (offline) {
+            // 离线次按钮：文字按钮（云灰二级字），R-V-1327 次按钮口径；宿主层渲染绕开 OFFLINE 事件闸。
+            ShelfSecondaryTextButton(label = "重试", onClick = onRetry)
+        }
     }
 }
 
@@ -1023,6 +1057,7 @@ private fun OfflineShelf(
     onImport: () -> Unit,
     onActionMenu: (ShelfBookUi) -> Unit,
     onSearch: () -> Unit,
+    onRetry: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
@@ -1055,6 +1090,7 @@ private fun OfflineShelf(
             // 离线且本地零缓存：Offline 变体如实报册数，同时保留导入出口（不允许空白态）。
             EmptyShelf(
                 onImport = shelfOnImport,
+                onRetry = onRetry,
                 offline = true,
                 bookCount = books.size,
                 modifier = Modifier.padding(top = 24.dp),
@@ -1078,6 +1114,7 @@ private fun OfflineShelf(
                 onDeleteBook = onDeleteBook,
                 onActionMenu = onActionMenu,
                 onSearch = onSearch,
+                onRetry = onRetry,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -1276,6 +1313,35 @@ private fun ShelfInkButton(
                     .background(ShelfTokens.textPrimary.copy(alpha = ShelfTokens.PRESS_ALPHA)),
             )
         }
+    }
+}
+
+/**
+ * 次按钮（文字按钮）：R-V-1327 次按钮口径，透明底 + 二级灰字，不描边不填充。
+ * 挂宿主层使用：契约 OFFLINE 事件闸下卡片内按钮不触发，离线重试次按钮由宿主渲染绕开闸口。
+ */
+@Composable
+private fun ShelfSecondaryTextButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val gesture = rememberInkGesture(enabled = true, onClick = onClick)
+    Box(
+        modifier = modifier
+            .then(gesture.gestureModifier)
+            .clip(RoundedCornerShape(CardTokens.buttonRadius))
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        BasicText(
+            text = label,
+            style = TextStyle(
+                color = ShelfTokens.textSecondary,
+                fontSize = 13.sp,
+                fontFamily = ShelfTokens.serifBody,
+            ),
+        )
     }
 }
 

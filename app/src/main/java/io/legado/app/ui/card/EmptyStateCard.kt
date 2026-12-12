@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -33,12 +34,12 @@ import io.legado.app.ui.components.contract.ComponentVisualState
 /**
  * 空状态卡变体（切片-25「十一、空状态卡」三分支逐字落地，口径已按规格原文纠正）。
  *
- * - [EmptyShelf]：暖金实心点 32dp 居中 + 「还没有书」竖排 18sp 墨色 + 12sp 云灰引导 + 暖金按钮「去发现页看看」圆角 20。
+ * - [EmptyShelf]：书脊线稿 96dp 居中（R-V-1390）+ 「还没有书」竖排 18sp 墨色 + 12sp 云灰引导 + 暖金按钮「去发现页看看」圆角 20。
  * - [NotFound]：淡暖金金点 + 三行随机推荐书名；适用：检索无结果时给替代出口。
  * - [Offline]：朱砂断环（顶部 6° 断口，描边不闭合）+ 「本地已有 xx 本书可离线阅读」；适用：断网但本地有缓存。
  *
  * 外形 / 阴影 / 圆角 / 颗粒全部走 [CardBase] 基座，色值只取 [CardTokens]；
- * 图标为 [Canvas] 自绘金点 / 断环，不引位图资源。
+ * 图标为 [Canvas] 自绘线稿 / 金点 / 断环，不引位图资源。
  *
  * B18 状态口径：legacy [CardState] 只承担阴影 / 抬升 / 骨架等视觉档位；「能不能点」不另立第二套布尔，
  * 由 [emptyCardVisualState] 统一映射到契约六态，事件许可取 [ComponentVisualState.eventsAllowed]。
@@ -71,7 +72,7 @@ internal fun emptyCardVisualState(
 }
 
 /**
- * 空状态卡：三变体共用同一居中竖向排版，金点 / 断环槽位 32dp，元素间距 16dp。
+ * 空状态卡：三变体共用同一居中竖向排版，线稿 / 金点 / 断环槽位 32dp，元素间距 16dp。
  *
  * @param kind 变体；内部 `when` 分派图标 / 文案 / 是否渲染行动按钮。
  * @param onAction 行动按钮回调；仅 [EmptyKind.EmptyShelf] 渲染按钮，其余变体传 null 即可。
@@ -109,8 +110,9 @@ fun EmptyStateCard(
         ) {
             when (kind) {
                 EmptyKind.EmptyShelf -> {
-                    // 32dp 暖金实心点：规格「金点 32dp 居中」；适用：书架无书的主视觉标识。
-                    GoldDot(fillColor = CardTokens.warmGold)
+                    // 书脊线稿（R-V-1390 / R-V-1325）：96dp 高书脊轮廓，1.5px 暖金 60% 透明、圆头端点；
+                    // 不是文字提示，是线稿主视觉标识。
+                    SpineArt()
                     // 「还没有书」竖排 18sp 墨色：规格指定主文案；逐字正立堆叠，不旋转整体文本。
                     VerticalText(
                         text = "还没有书",
@@ -251,6 +253,28 @@ private fun EmptyActionButton(
                 fontSize = CardTokens.text12,
                 fontFamily = FontFamily.Serif,
             ),
+        )
+    }
+}
+
+/**
+ * 书脊线稿：96dp 高窄书脊轮廓 [Canvas]，描边 1.5px、暖金 60% 透明、圆头端点（R-V-1390）。
+ * 轮廓为圆角竖长矩形，不填充、不写字；装饰线稿不承载文字信息（R-V-1336 口径）。
+ */
+@Composable
+private fun SpineArt() {
+    Canvas(modifier = Modifier.size(width = 18.dp, height = 96.dp)) {
+        val stroke = Stroke(
+            width = 1.5.dp.toPx(),
+            cap = StrokeCap.Round,
+        )
+        val inset = 1.5.dp.toPx()
+        drawRoundRect(
+            color = CardTokens.warmGold.copy(alpha = 0.60f),
+            topLeft = Offset(inset, inset),
+            size = Size(size.width - inset * 2, size.height - inset * 2),
+            cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx()),
+            style = stroke,
         )
     }
 }

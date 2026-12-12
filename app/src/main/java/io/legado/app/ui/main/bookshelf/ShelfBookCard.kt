@@ -8,6 +8,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,11 +57,15 @@ import kotlinx.coroutines.delay
  * - 竖排书名即封面（无封面图），书名右侧一道朱砂竖线，线长 = 阅读进度比例；
  * - 右缘淡墨水印阅读进度；底部细线进度：朱砂 = 已读，云灰 = 未读；作者 / 章节一行小字；
  * - 阴影 = 暖金色微光溢出（0 0 12px rgba(212,165,74,.3)），不用黑灰阴影、不用 Material elevation；
- * - 触摸卡片：spring 前倾 3D 旋转 5°，微光由暖金转为朱砂；
- * - 点进卡片：卡片朝你飞来放大，书名字散成字粒后回调翻开正文；
- * - 长按卡片：打开条目动作菜单（生成书摘卡 / 换源对比；删除入口收口到右滑手势）；
+ * - 悬浮（仅指针设备）：阴影换 `shadowHover` 20dp + 抬升 `hoverLift` 2dp，前倾 5°；
+ * - 触摸卡片：spring 前倾加深到 8°，微光由暖金转为朱砂；
+ * - 点进卡片：spring 朝你飞来放大到满屏，书名字散成字粒，正文从粒子中浮现后回调翻开；
+ * - 长按卡片：打开条目动作菜单（置顶 / 导出批注集 / 生成书摘卡 / 换源对比 / 删除）；
  * - 右滑删除：卡片碎成墨滴散开后回调删除；
  * - 入场 scroll reveal，按顺位 stagger 浮入 350ms；[parallax] 由列表滚动驱动微前倾。
+ *
+ * [seedPressed] / [seedHovered] / [seedOpening] 仅供快照帧播种静态态：首帧直接落进对应可视态，
+ * 不接手势；生产路径一律传默认 false。
  */
 @Composable
 fun ShelfBookCard(
@@ -71,9 +78,13 @@ fun ShelfBookCard(
     reduceMotion: Boolean = false,
     onOpen: (ShelfBookUi) -> Unit,
     onDelete: (ShelfBookUi) -> Unit,
-    /** 长按打开条目动作菜单（生成书摘卡 / 换源对比）；与点按进书、右滑删除手势互不抢占。 */
+    /** 长按打开条目动作菜单；与点按进书、右滑删除手势互不抢占。 */
     onActionMenu: (ShelfBookUi) -> Unit,
     modifier: Modifier = Modifier,
+    seedPressed: Boolean = false,
+    seedHovered: Boolean = false,
+    seedOpening: Boolean = false,
+    authorHiddenOverride: Boolean? = null,
 ) {
     // —— 入场浮入：stagger 逐个浮入 350ms ——
     val reveal = remember { Animatable(0f) }
@@ -85,17 +96,25 @@ fun ShelfBookCard(
         )
     }
 
-    // —— 按下墨触：朱砂 0→8%，120ms 回落（不用 Material ripple）——
-    var pressed by remember { mutableStateOf(false) }
+    // —— 指针交互源：悬浮（hoverable）与按下（tap 手势）共用同一源，态优先级 按下 > 悬浮 > 常态 ——
+    val interactionSource = remember { MutableInteractionSource() }
+    var pressed by remember { mutableStateOf(seedPressed) }
+    val hovered by interactionSource.collectIsHoveredAsState()
+    // 帧播种位：首帧直接落悬浮态；真实 hover 事件到达后以手势态为准。
+    val hoverActive = hovered || seedHovered
     val pressAlpha by animateFloatAsState(
         targetValue = if (pressed) ShelfTokens.PRESS_ALPHA else 0f,
         animationSpec = InkMotion.pressFadeTween(),
         label = "shelf-card-press",
     )
 
-    // —— 前倾：spring 带回弹；按下前倾 5°，松开回正 ——
+    // —— 前倾：spring 带回弹；按下加深 8°，悬浮 5°，松开回正 ——
     val tiltY by animateFloatAsState(
-        targetValue = if (pressed) ShelfParams.CARD_TILT_DEGREES.toFloat() else 0f,
+        targetValue = when {
+            pressed -> ShelfTokens.TILT_PRESSED_DEG
+            hoverActive -> ShelfTokens.TILT_DEG
+            else -> 0f
+        },
         animationSpec = InkMotion.pressSpring(),
         label = "shelf-card-tilt-y",
     )
@@ -127,19 +146,21 @@ fun ShelfBookCard(
         label = "shelf-card-scroll-tilt-y",
     )
 
-    // —— 点进：飞来放大 + 书名爆字粒，收口后回调翻开 ——
-    var opening by remember { mutableStateOf(false) }
-    val openProgress = remember { Animatable(0f) }
+    // —— 点进：飞来满屏 + 书名爆字粒，粒子散尽后正文浮现，收口回调翻开 ——
+    var opening by remember { mutableStateOf(seedOpening) }
+    val openProgress = remember { Animatable(if (seedOpening) 0.55f else 0f) }
     val titleMotes = remember(book.id) { ShelfParticles.seedTitleMotes(book.title) }
     LaunchedEffect(opening) {
         if (opening) {
             openProgress.animateTo(
                 targetValue = 1f,
-                animationSpec = tween(ShelfTokens.PAGE_MS.toInt(), easing = ShelfTokens.cardReveal),
+                animationSpec = InkMotion.pageSpring(reduceMotion),
             )
             onOpen(book)
         }
     }
+    // 正文浮现进度：后段粒子散尽时淡入，0→1 随 openProgress 后半程抬升。
+    val bodyEmergence = ((openProgress.value * 2f - 1f).coerceIn(0f, 1f))
 
     // —— 删除：碎墨滴飞散，消散后回调删除 ——
     var shattering by remember { mutableStateOf(false) }
@@ -159,11 +180,26 @@ fun ShelfBookCard(
 
     val density = LocalDensity.current
     val revealDy = with(density) { 26.dp.toPx() }
-    // R-S-926/R-S-928：常态 shadowDefault 12dp 暖金 30%；按下 shadowPressed 8dp 朱砂 30%，范围收窄表达下压贴近纸面。
+    // R-V-243：2.0x 高档折叠作者名（纯函数档位，NaN 兜底不隐藏）；override 仅供快照帧播种高档外观。
+    val authorHidden = authorHiddenOverride ?: ShelfParams.authorRowHidden(density.fontScale)
+    // 阴影三档：常态 shadowDefault 12dp 暖金；悬浮 shadowHover 20dp + 抬升 hoverLift 2dp（R-V-031/R-V-1400）；
+    // 按下 shadowPressed 8dp 朱砂 30%，范围收窄表达下压贴近纸面。优先级 按下 > 悬浮 > 常态。
     val glowPad = with(density) {
-        (if (pressed) CardTokens.shadowPressedElevation else CardTokens.shadowDefaultElevation).toPx()
+        when {
+            pressed -> CardTokens.shadowPressedElevation
+            hoverActive -> CardTokens.shadowHoverElevation
+            else -> CardTokens.shadowDefaultElevation
+        }.toPx()
     }
-    val glowColor = if (pressed) CardTokens.shadowPressed else CardTokens.shadowDefault
+    val glowColor = when {
+        pressed -> CardTokens.shadowPressed
+        hoverActive -> CardTokens.shadowHover
+        else -> CardTokens.shadowDefault
+    }
+    // 悬浮抬升：2dp 上移（hoverLift），按下不抬。
+    val hoverLiftPx = with(density) {
+        if (hoverActive && !pressed) -CardTokens.hoverLift.toPx() else 0f
+    }
     val cardShape = RoundedCornerShape(ShelfTokens.CARD_RADIUS_DP.dp)
 
     Box(
@@ -219,14 +255,16 @@ fun ShelfBookCard(
                     .graphicsLayer(
                         rotationY = tiltY + scrollTiltYDeg,
                         rotationX = tiltX + scrollTiltXDeg,
-                        scaleX = 1f + openProgress.value * 0.15f,
-                        scaleY = 1f + openProgress.value * 0.15f,
+                        // R-S-520 点进飞来：倍率随 openProgress 抬到满屏档（ShelfParams.flyInScale 纯函数）。
+                        scaleX = ShelfParams.flyInScale(openProgress.value),
+                        scaleY = ShelfParams.flyInScale(openProgress.value),
                         alpha = reveal.value * (1f - shatter.value),
-                        // Q441 视差 2D 位移：roll→dx、pitch→dy；与入场浮入位移叠加，不做 3D 旋转。
+                        // Q441 视差 2D 位移：roll→dx、pitch→dy；与入场浮入 / 悬浮抬升叠加，不做 3D 旋转。
                         translationX = parallaxState.translationX,
-                        translationY = (1f - reveal.value) * revealDy + parallaxState.translationY,
+                        translationY = (1f - reveal.value) * revealDy + parallaxState.translationY + hoverLiftPx,
                         cameraDistance = density.density * 12f,
                     )
+                    .hoverable(interactionSource)
                     .pointerInput(book.id) {
                         detectTapGestures(
                             onPress = {
@@ -251,7 +289,11 @@ fun ShelfBookCard(
                         )
                     },
             ) {
-                ShelfCardContent(book = book, modifier = Modifier.fillMaxSize())
+                ShelfCardContent(
+                    book = book,
+                    modifier = Modifier.fillMaxSize(),
+                    authorHidden = authorHidden,
+                )
 
                 // 朱砂按下泛色
                 Box(
@@ -272,6 +314,37 @@ fun ShelfBookCard(
                                 radius = mote.size * 3f * (1f - openProgress.value * 0.5f),
                                 center = Offset(pos.x, pos.y),
                                 alpha = (1f - openProgress.value).coerceIn(0f, 1f),
+                            )
+                        }
+                    }
+                }
+
+                // 正文浮现层：粒子散尽后正文骨架从粒子中淡入（R-S-520「正文从粒子中浮现」）。
+                // 只画章节标题 + 几行正文骨架线；真正文由阅读页进场链接管，本层不抄排版引擎。
+                if (bodyEmergence > 0f) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 14.dp, vertical = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        BasicText(
+                            text = book.chapterText,
+                            style = TextStyle(
+                                color = ShelfTokens.textPrimary.copy(alpha = bodyEmergence),
+                                fontSize = 13.sp,
+                                fontFamily = ShelfTokens.serifBody,
+                            ),
+                        )
+                        repeat(4) { line ->
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth(fraction = 1f - line * 0.12f)
+                                    .height(9.dp)
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .background(
+                                        ShelfTokens.colorDivider.copy(alpha = 0.34f * bodyEmergence),
+                                    ),
                             )
                         }
                     }
@@ -300,7 +373,11 @@ fun ShelfBookCard(
 }
 
 @Composable
-private fun ShelfCardContent(book: ShelfBookUi, modifier: Modifier = Modifier) {
+private fun ShelfCardContent(
+    book: ShelfBookUi,
+    modifier: Modifier = Modifier,
+    authorHidden: Boolean = false,
+) {
     Box(modifier = modifier.padding(horizontal = 10.dp, vertical = 12.dp)) {
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -372,9 +449,10 @@ private fun ShelfCardContent(book: ShelfBookUi, modifier: Modifier = Modifier) {
                 )
             }
 
-            // 作者 / 章节一行小字（云灰 11sp，锚点 S-10：TEXT_TERTIARY #9B9687）
+            // 作者 / 章节一行小字（云灰 11sp，锚点 S-10：TEXT_TERTIARY #9B9687）。
+            // 2.0x 高档隐藏作者名（R-V-243：作者名信息优先级最低），只留章节行。
             BasicText(
-                text = "${book.author} · ${book.chapterText}",
+                text = if (authorHidden) book.chapterText else "${book.author} · ${book.chapterText}",
                 style = TextStyle(
                     color = ShelfTokens.textTertiaryReadable,
                     fontSize = ShelfParams.AUTHOR_FONT_SIZE_SP.toFloat().sp,

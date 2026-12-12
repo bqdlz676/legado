@@ -239,8 +239,11 @@ class SheetsPagesSnapshotPartA {
             ShelfCardActionSheet(
                 visible = true,
                 book = ScreenshotFixtures.books(1)[0],
+                onPinBook = {},
+                onExportAnnotations = {},
                 onShareCard = {},
                 onCompare = {},
+                onDeleteBook = {},
                 onDismiss = {},
             )
         }
