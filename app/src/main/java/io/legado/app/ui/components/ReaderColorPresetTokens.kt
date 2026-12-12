@@ -155,7 +155,7 @@ object ReaderColorPresetState {
         val next = ReaderColorPresets.byId(id).id
         if (next == currentId) return false
         currentId = next
-        notify()
+        notifyListeners()
         return true
     }
 
@@ -169,7 +169,8 @@ object ReaderColorPresetState {
         synchronized(listeners) { listeners.remove(listener) }
     }
 
-    private fun notify() {
+    // 不能叫 notify()：object 隐式继承 Any/Java Object 的 final notify()，同名即 JVM 签名撞车（Accidental override）。
+    private fun notifyListeners() {
         val token = current
         val snapshot = synchronized(listeners) { listeners.toList() }
         snapshot.forEach { it(token) }
