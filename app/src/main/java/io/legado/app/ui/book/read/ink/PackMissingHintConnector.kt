@@ -22,10 +22,10 @@ object PackMissingHintConnector {
      * 非本地书 / 内置精选 / 判定异常均回落 [Absent]，不在阅读页抛缺口。
      */
     fun evaluate(book: Book?): PackHintState {
-        book ?: return Absent
+        book ?: return PackHintState.Absent
         val packId = runCatching { PackMissingHints.missingPackForBook(book) }.getOrNull()
-            ?: return Absent
-        return Present(packId, "本书所在数据包尚未安装，正文可能不完整")
+            ?: return PackHintState.Absent
+        return PackHintState.Present(packId, "本书所在数据包尚未安装，正文可能不完整")
     }
 
     /** 跳数据馆补齐；发布失败只吞异常，提示自身可见，跳转失败不影响阅读。 */

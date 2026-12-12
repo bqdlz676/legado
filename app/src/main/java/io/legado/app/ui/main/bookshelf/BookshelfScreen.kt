@@ -585,7 +585,8 @@ fun BookshelfScreen(
             visible = menuBook != null,
             onDismiss = { longPressBook = null },
             title = menuBook?.title.orEmpty(),
-        ) {
+            content = {
+
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 InkButton(
                     text = "换源对比",
@@ -608,6 +609,7 @@ fun BookshelfScreen(
             }
         }
     }
+    )
 }
 
 @Composable

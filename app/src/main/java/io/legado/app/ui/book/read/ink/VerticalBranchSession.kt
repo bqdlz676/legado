@@ -57,7 +57,7 @@ internal class VerticalBranchSession private constructor(
         val page = pages.getOrNull(index) ?: return null
         val offsets = page.columns.flatMap { it.cells.map { cell -> cell.offset } }
         val first = offsets.minOrNull() ?: return null
-        val last = offsets.maxOrNull()
+        val last = offsets.maxOrNull() ?: return null
         return first..last
     }
 
@@ -212,7 +212,7 @@ internal class VerticalBranchSession private constructor(
             while (i < columns.size - 1) {
                 val current = columns[i]
                 val last = current.lastOrNull()
-                if (last != null && last.cells.joinToString("") { it.char } == titleText &&
+                if (last != null && last.cells.joinToString("") { it.char.toString() } == titleText &&
                     columns[i + 1].isNotEmpty()
                 ) {
                     current.removeAt(current.lastIndex)

@@ -45,8 +45,10 @@ internal object InkLexiconStore {
      * 页面据此出「暂不可用」兜底文案，与「确实一条都没有」的空表区分呈现。
      */
     sealed interface StoreRead<out T> {
-        data class Ok<out T>(val items: List<T>) : StoreRead<T>
-        data class Broken<out T>(val items: List<T> = emptyList()) : StoreRead<T>
+        /** 正常读出：[items] 即本结果携带的列表（历史词表 / 收藏条目表），可能为空表。 */
+        data class Ok<out T>(val items: T) : StoreRead<T>
+        /** 读写 / 解析异常或 Context 缺失：不携带列表，上层据此出「暂不可用」兜底文案。 */
+        class Broken<out T> : StoreRead<T>
     }
 
     // ── 历史 ──────────────────────────────────────────────────────────

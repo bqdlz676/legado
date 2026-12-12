@@ -42,7 +42,7 @@ internal object EnginePageIndexStore {
             mark.chapterPos,
             mark.savedAt,
         ).joinToString(",")
-        appCtx.defaultSharedPreferences.putPrefString(key(bookUrl), raw)
+        appCtx.putPrefString(key(bookUrl), raw)
     }
 
     /** 读回指定章标记；章号不符 / 坏串 / 缺失返回 null。 */

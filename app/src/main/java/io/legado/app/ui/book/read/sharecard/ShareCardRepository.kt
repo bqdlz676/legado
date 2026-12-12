@@ -43,8 +43,8 @@ object ShareCardRepository {
         val bookmarks = appDb.bookmarkDao.getByBook(bookName, bookAuthor)
 
         val collected = ArrayList<ShareExcerpt>(highlights.size + bookmarks.size)
-        highlights.forEach { collected += it.toExcerpt() }
-        bookmarks.forEach { collected += it.toExcerpt() }
+        highlights.forEach { collected += it.toExcerpt() ?: return@forEach }
+        bookmarks.forEach { collected += it.toExcerpt() ?: return@forEach }
 
         // 同书同章同文只留首条（划线先入列，优先保留）。
         val seen = HashSet<String>()

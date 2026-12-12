@@ -107,8 +107,8 @@ class BookInfoEditActivity :
             book.isAudio -> 1
             else -> 0
         }
-        coverUrl = book.customCoverUrl?.takeIf { it.isNotEmpty() } ?: book.coverUrl
-        bookIntro = book.getDisplayIntro()
+        coverUrl = (book.customCoverUrl?.takeIf { it.isNotEmpty() } ?: book.coverUrl).orEmpty()
+        bookIntro = book.getDisplayIntro().orEmpty()
     }
 
     private fun refreshCover() {

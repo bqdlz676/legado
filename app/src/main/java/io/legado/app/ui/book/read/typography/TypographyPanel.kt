@@ -338,7 +338,7 @@ private fun scanInstalledFonts(systemLabels: List<String>): List<TypoFontEntry> 
     }
     val fontRegex = Regex("(?i).*\\.[ot]tf")
     val files = runCatching {
-        File(FileUtils.getPath(appCtx.externalFiles, "font"))
+        File(FileUtils.getPath(appCtx.getExternalFilesDir(null) ?: return@runCatching emptyList(), "font"))
             .listFiles { file -> file.name.matches(fontRegex) }
             ?.sortedBy { it.name }
             ?.map { TypoFontEntry(label = it.name, path = it.absolutePath) }

@@ -170,7 +170,7 @@ object EngineChapterBridge {
                     fallbackOnlyTitles = emptyList(),
                     mergedCount = decision.merged,
                     splitCount = decision.split,
-                    unresolvedCount = decision.unresolved,
+                    unresolvedCount = decision.unresolvedCount,
                 )
                 publish(report)
                 return chapters to report

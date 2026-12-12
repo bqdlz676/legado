@@ -124,7 +124,7 @@ internal object EpubImagePathResolver {
 
     /** 剥掉开头的 `OEBPS/`（忽略大小写）。 */
     private fun stripOebps(href: String): String =
-        if (href.regionMatches(0, OEBPS_PREFIX, 0, ignoreCase = true)) {
+        if (href.regionMatches(0, OEBPS_PREFIX, 0, OEBPS_PREFIX.length, ignoreCase = true)) {
             href.substring(OEBPS_PREFIX.length)
         } else {
             href
@@ -132,5 +132,5 @@ internal object EpubImagePathResolver {
 
     /** 补 `OEBPS/` 前缀（仅当尚未带前缀时）。 */
     private fun withOebps(href: String): String =
-        if (href.regionMatches(0, OEBPS_PREFIX, 0, ignoreCase = true)) href else OEBPS_PREFIX + href
+        if (href.regionMatches(0, OEBPS_PREFIX, 0, OEBPS_PREFIX.length, ignoreCase = true)) href else OEBPS_PREFIX + href
 }

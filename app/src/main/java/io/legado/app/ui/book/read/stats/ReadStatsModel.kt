@@ -8,7 +8,6 @@ import io.legado.app.data.entities.ReadDailyRecord
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import kotlin.math.floorDiv
 
 /**
  * 阅读统计聚合接线层：事件流落库 → core 纯内核聚合 → 页面展示模型。
@@ -227,11 +226,11 @@ object ReadStatsModel {
                     else -> 0
                 }
 
-                val dayIndexNow = floorDiv((nowMs - anchorMs), dayMs.toLong()).toInt()
+                val dayIndexNow = (nowMs - anchorMs).floorDiv(dayMs.toLong()).toInt()
                 val todayBucket = buckets.firstOrNull { it.windowIndex == dayIndexNow }
-                val weekIndex = floorDiv(dayIndexNow, ReadingStatsAggregator.DEFAULT_WEEK_DAYS)
+                val weekIndex = dayIndexNow.floorDiv(ReadingStatsAggregator.DEFAULT_WEEK_DAYS)
                 val weekBucket = buckets.firstOrNull {
-                    floorDiv(it.windowIndex, ReadingStatsAggregator.DEFAULT_WEEK_DAYS) == weekIndex
+                    it.windowIndex.floorDiv(ReadingStatsAggregator.DEFAULT_WEEK_DAYS) == weekIndex
                 }
 
                 val totalMs = buckets.sumOf { it.effectiveMs.toLong() }
@@ -243,7 +242,7 @@ object ReadStatsModel {
                 val idleMs = ReadingStatsAggregator.DEFAULT_IDLE_THRESHOLD_MS
                 val booksByDay = HashMap<Int, MutableSet<String>>()
                 events.filter { (it.endedAt - it.startedAt).toDouble() <= idleMs }.forEach { ev ->
-                    val dayIndex = floorDiv(ev.startedAt - anchorMs, dayMs.toLong()).toInt()
+                    val dayIndex = (ev.startedAt - anchorMs).floorDiv(dayMs.toLong()).toInt()
                     val key = ev.bookUrl.ifBlank { ev.bookName.ifBlank { ev.id } }
                     booksByDay.getOrPut(dayIndex) { LinkedHashSet() }.add(key)
                 }
@@ -333,7 +332,7 @@ object ReadStatsModel {
         facade: CalendarFacade?,
     ): ReadStatsReport {
         val dayMs = ReadingStatsAggregator.DEFAULT_DAY_MS
-        val dayIndexNow = floorDiv((nowMs - anchorMs), dayMs.toLong()).toInt()
+        val dayIndexNow = (nowMs - anchorMs).floorDiv(dayMs.toLong()).toInt()
         val byKey = rows.groupBy { it.dayKey }
 
         fun rowsAt(date: LocalDate): List<ReadDailyRecord> = byKey[date.toString()].orEmpty()

@@ -26,8 +26,8 @@ object ReadStatsCumulative {
      */
     fun load(): Outcome = runCatching {
         val books = appDb.readRecordDao.allShow
-        Ok(bookCount = books.size, totalMs = appDb.readRecordDao.allTime)
+        Outcome.Ok(bookCount = books.size, totalMs = appDb.readRecordDao.allTime)
     }.getOrElse {
-        Failed("累计记录读取异常：${it.javaClass.simpleName}")
+        Outcome.Failed("累计记录读取异常：${it.javaClass.simpleName}")
     }
 }

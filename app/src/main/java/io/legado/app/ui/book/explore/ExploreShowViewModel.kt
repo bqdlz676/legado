@@ -399,7 +399,7 @@ internal data class ExplorePageRequest(
     internal val advancesNextPage: Boolean,
 )
 
-internal data class ExploreCategory(val title: String, val url: String)
+data class ExploreCategory(val title: String, val url: String)
 
 internal data class ExploreListState(
     val books: List<SearchBook>,

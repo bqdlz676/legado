@@ -397,8 +397,8 @@ class InkReadController(
         }
         val e = engine ?: VerticalLayoutEngineFactory
             .create(
-                widthPx = widthPx,
-                heightPx = heightPx,
+                viewWidthPx = widthPx,
+                viewHeightPx = heightPx,
                 typeface = InkFonts.viewTypeface,
                 bodyLineMul = VerticalPxResolver.bodyLineMul(ReadBookConfig.lineSpacingExtra),
                 titleLineMul = VerticalPxResolver.titleLineMul(ReadBookConfig.titleLineSpacingExtra),
@@ -442,8 +442,8 @@ class InkReadController(
         return when (
             val outcome = VerticalRenderBranch.composeVertical(
                 body = body,
-                widthPx = widthPx,
-                heightPx = heightPx,
+                viewWidthPx = widthPx,
+                viewHeightPx = heightPx,
                 fontSizePx = bodySizePx,
                 chapterIndex = ReadBook.durChapterIndex,
             )

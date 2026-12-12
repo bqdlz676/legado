@@ -214,7 +214,7 @@ object ShareCardRenderer {
         val width = paint.measureText(placement.text)
         val baseline = when (box.anchor) {
             WatermarkBox.Anchor.TOP_LEFT, WatermarkBox.Anchor.TOP_RIGHT ->
-                box.y + fit.fontSizePx
+                (box.y + fit.fontSizePx).toFloat()
             WatermarkBox.Anchor.BOTTOM_LEFT, WatermarkBox.Anchor.BOTTOM_RIGHT ->
                 box.bottomPx - fit.fontSizePx * 0.2f
         }
@@ -285,7 +285,7 @@ object ShareCardRenderer {
     /** 确定性纤维疏密：由坐标散列出 0..1 系数，不读设备熵。 */
     private fun fiberHash(seed: Int): Float {
         var h = seed.toUInt() * 2654435761u
-        h = h xor (h ushr 13)
+        h = h xor (h shr 13)
         return (h % 100u).toFloat() / 100f
     }
 
@@ -311,7 +311,7 @@ private fun Long.toArgb(): Int = (this and 0xFFFFFFFFL).toInt()
 private fun Long.withAlpha(alpha: Float): Int {
     val a = (alpha.coerceIn(0f, 1f) * 255).toInt()
     val rgb = this and 0x00FFFFFFL
-    return (a shl 24 or rgb).toInt()
+    return ((a.toLong() shl 24) or rgb).toInt()
 }
 
 /** Long 色值拆成 RGB 三元组，供渐变构造取用。 */
