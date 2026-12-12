@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,6 +31,8 @@ import androidx.compose.ui.unit.sp
 import io.legado.app.ui.book.read.ink.InkFonts
 import io.legado.app.ui.book.read.ink.InkTokens
 import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * 阅读统计页（Compose 屏）：关键数字 + 近 7 日柱图 + 近 30 日热力 + 单书榜 + 干支日 / 节气标注。
@@ -41,10 +44,17 @@ import java.time.format.DateTimeFormatter
  *
  * 数据口径：[ReadStatsModel.build] 从事件流落库按日聚合；本层不复制干支表 / 节气表，
  * 不造样例数；点柱 / 点格回显当日真实时长、字数与书目数。
+ * 顶部 [StatsCumulativeBlock] 走 Room 阅读记录快照（书卷去重本数 + readTime 全表求和），
+ * 与下方逐日图表（事件留痕窗口聚合）口径不同，块内已注明，二者不可直接相减。
  */
 @Composable
 fun ReadStatsScreen(modifier: Modifier = Modifier) {
     val report = remember { ReadStatsModel.build() }
+    // 累计快照走 Room 记录库（书卷口径），IO 线程读；null = 尚未取到 / 查询异常，块内两项显「—」。
+    var cumulative by remember { mutableStateOf<ReadStatsCumulative.Outcome?>(null) }
+    LaunchedEffect(Unit) {
+        cumulative = withContext(Dispatchers.IO) { ReadStatsCumulative.load() }
+    }
 
     Column(
         modifier = modifier
@@ -54,6 +64,7 @@ fun ReadStatsScreen(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         StatsHeader(report)
+        StatsCumulativeBlock(cumulative)
         StatsKeyNumbers(report)
         val status = report.status
         when (status) {
@@ -151,6 +162,79 @@ private fun StatsKeyNumbers(report: ReadStatsModel.ReadStatsReport) {
             label = "累计",
             ms = report.totalMs,
             chars = report.totalChars,
+        )
+    }
+}
+
+/** 累计快照块（记录口径）：全部书卷去重本数 + 累计时长；数据来自 Room 阅读记录快照，
+ *  不经过事件留痕聚合。查询未取到 / 异常时两项显「—」，不落假 0；空库出真实 0。
+ *  口径注记：与下方近 7 日 / 30 日逐日图表（事件留痕窗口聚合，仅近 180 天）口径不同，不可直接相减。 */
+@Composable
+private fun StatsCumulativeBlock(outcome: ReadStatsCumulative.Outcome?) {
+    val ok = outcome as? ReadStatsCumulative.Outcome.Ok
+    val failed = outcome as? ReadStatsCumulative.Outcome.Failed
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(InkTokens.BG_SURFACE)
+            .padding(horizontal = 18.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(28.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CumulativeStat(
+                label = "累计在册",
+                value = ok?.let { "${it.bookCount} 卷" } ?: "—",
+            )
+            CumulativeStat(
+                label = "累计时长",
+                value = ok?.let { StatsTiers.formatDuration(it.totalMs) } ?: "—",
+            )
+        }
+        BasicText(
+            text = "累计口径：取阅读记录快照的全部书卷与累计时长；下方近 7 日 / 30 日图表为逐日留痕聚合（仅近 180 天窗口），两者口径不同，不可直接相减。",
+            style = TextStyle(
+                fontFamily = InkFonts.composeFamily,
+                fontSize = 10.sp,
+                color = InkTokens.TEXT_TERTIARY,
+            ),
+        )
+        if (failed != null) {
+            BasicText(
+                text = failed.reason,
+                style = TextStyle(
+                    fontFamily = InkFonts.composeFamily,
+                    fontSize = 11.sp,
+                    color = InkTokens.TEXT_SECONDARY,
+                ),
+            )
+        }
+    }
+}
+
+/** 累计块内单个数值：小标题 muted，数值墨色等宽数字族；失败态由调用方传「—」。 */
+@Composable
+private fun CumulativeStat(label: String, value: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        BasicText(
+            text = label,
+            style = TextStyle(
+                fontFamily = InkFonts.composeFamily,
+                fontSize = 11.sp,
+                color = InkTokens.TEXT_SECONDARY,
+            ),
+        )
+        BasicText(
+            text = value,
+            style = TextStyle(
+                fontFamily = InkFonts.composeNumberFamily,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = InkTokens.TEXT_PRIMARY,
+            ),
         )
     }
 }
