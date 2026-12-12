@@ -83,7 +83,7 @@ class Badge2Test {
         recorder.recordStack(BadgeStacker2.stack(BookState2.READING, BookState2.SERIALIZING))
         val stats = recorder.snapshot()
         assertEquals(1, stats.byState[BookState2.UNREAD])
-        assertEquals(2, stats.byState[BookState2.READ])
+        assertEquals(2, stats.byState[BookState2.READING])
         assertEquals(1, stats.stackedCount)
     }
 

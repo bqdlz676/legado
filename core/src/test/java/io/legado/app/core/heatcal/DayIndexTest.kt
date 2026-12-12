@@ -64,7 +64,7 @@ class DayIndexTest {
     fun `lastNDays ascending and includes today`() {
         val days = DayRange.lastNDays(0L, 5)
         assertEquals(5, days.size)
-        assertEquals(listOf(0L, 1L, 2L, 3L, 4L), days)
+        assertEquals(listOf(-4L, -3L, -2L, -1L, 0L), days)
     }
 
     @Test

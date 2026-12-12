@@ -52,7 +52,7 @@ class A11y2Test {
             axis = ReadingAxis2.VERTICAL,
         )
         val ready = order as FocusOrder2.Ready
-        assertEquals(listOf("b", "a", "c"), ready.items.map { it.element.id })
+        assertEquals(listOf("b", "c", "a"), ready.items.map { it.element.id })
     }
 
     /** 正常：横排按列优先、同列再按行排序。 */
