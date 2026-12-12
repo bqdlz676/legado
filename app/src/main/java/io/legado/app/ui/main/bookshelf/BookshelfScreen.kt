@@ -256,6 +256,17 @@ fun BookshelfScreen(
     onOpenGallery: () -> Unit = {},
     // X69 分组管理半屏入口：页眉「组」glyph 拉起分组 CRUD / 移书面板；纯跳转回调，屏内不碰分组数据。
     onOpenGroups: () -> Unit = {},
+    // X101 书架本地搜索 / 筛选：面板态、三类 facet 与原始册数由宿主注入；命中判定纯层见 [ShelfLocalFilter]。
+    filterState: ShelfFilterState = ShelfFilterState(),
+    statusFacets: List<ShelfStatusFacet> = emptyList(),
+    groupFacets: List<ShelfGroupFacet> = emptyList(),
+    sourceFacets: List<ShelfSourceFacet> = emptyList(),
+    rawBookCount: Int = 0,
+    onShelfQueryChange: (String) -> Unit = {},
+    onToggleShelfStatus: (ShelfReadStatus) -> Unit = {},
+    onToggleShelfGroup: (Long) -> Unit = {},
+    onToggleShelfSource: (String) -> Unit = {},
+    onClearShelfFilter: () -> Unit = {},
     // U4 网络真源：由宿主观察者下发（断 / 恢复即时生效）。空架在断网时走 Offline 变体文案，
     // 但状态仍报 EMPTY（见 ShelfStateDeriver 优先级），本参数只影响空态卡用哪个变体与文案。
     networkAvailable: Boolean = true,
@@ -318,6 +329,8 @@ fun BookshelfScreen(
     var searchState by rememberSaveable(stateSaver = ShelfSearchStateSaver) {
         mutableStateOf(ShelfSearch.closed)
     }
+    // X101：本地搜索 / 筛选面板开合态（仅画面层；查询词与三类选中位归宿主 [filterState]，会话内保留）。
+    var filterPanelOpen by remember { mutableStateOf(false) }
     // 分区推导按状态记忆：每敲一字整屏重组一次，不记忆就让 bodyOf 在每次重组重跑一遍，
     // 面板里几十个派生分支也跟着重算（纯函数但非零成本）；key 用两个真源，语义不变。
     val overlayBody = remember(searchState, searchUiState) {
@@ -454,6 +467,18 @@ fun BookshelfScreen(
                     InkSoundPool.play(SfxAssetKeys.SFX_MAGNIFIER)
                     searchState = ShelfSearch.open(searchState)
                 },
+                filterPanelOpen = filterPanelOpen,
+                onToggleFilterPanel = { filterPanelOpen = !filterPanelOpen },
+                filterState = filterState,
+                statusFacets = statusFacets,
+                groupFacets = groupFacets,
+                sourceFacets = sourceFacets,
+                rawBookCount = rawBookCount,
+                onShelfQueryChange = onShelfQueryChange,
+                onToggleShelfStatus = onToggleShelfStatus,
+                onToggleShelfGroup = onToggleShelfGroup,
+                onToggleShelfSource = onToggleShelfSource,
+                onClearShelfFilter = onClearShelfFilter,
             )
 
             else -> ShelfGrid(
@@ -482,6 +507,19 @@ fun BookshelfScreen(
                     InkSoundPool.play(SfxAssetKeys.SFX_MAGNIFIER)
                     searchState = ShelfSearch.open(searchState)
                 },
+                // X101 本地搜索 / 筛选面板开合与条件回调，直透宿主持有态。
+                filterPanelOpen = filterPanelOpen,
+                onToggleFilterPanel = { filterPanelOpen = !filterPanelOpen },
+                filterState = filterState,
+                statusFacets = statusFacets,
+                groupFacets = groupFacets,
+                sourceFacets = sourceFacets,
+                rawBookCount = rawBookCount,
+                onShelfQueryChange = onShelfQueryChange,
+                onToggleShelfStatus = onToggleShelfStatus,
+                onToggleShelfGroup = onToggleShelfGroup,
+                onToggleShelfSource = onToggleShelfSource,
+                onClearShelfFilter = onClearShelfFilter,
                 networkAvailable = networkAvailable,
             )
         }
@@ -593,6 +631,19 @@ private fun ShelfGrid(
     onOpenGroups: () -> Unit = {},
     onLongPressMenu: (ShelfBookUi) -> Unit,
     onSearch: () -> Unit,
+    // X101 本地搜索 / 筛选面板：开合态、筛选态、三类 facet 与原始册数由主屏透传。
+    filterPanelOpen: Boolean = false,
+    onToggleFilterPanel: () -> Unit = {},
+    filterState: ShelfFilterState = ShelfFilterState(),
+    statusFacets: List<ShelfStatusFacet> = emptyList(),
+    groupFacets: List<ShelfGroupFacet> = emptyList(),
+    sourceFacets: List<ShelfSourceFacet> = emptyList(),
+    rawBookCount: Int = 0,
+    onShelfQueryChange: (String) -> Unit = {},
+    onToggleShelfStatus: (ShelfReadStatus) -> Unit = {},
+    onToggleShelfGroup: (Long) -> Unit = {},
+    onToggleShelfSource: (String) -> Unit = {},
+    onClearShelfFilter: () -> Unit = {},
     modifier: Modifier = Modifier,
     networkAvailable: Boolean = true,
 ) {
@@ -620,8 +671,29 @@ private fun ShelfGrid(
                 onOpenStats = onOpenStats,
                 onOpenGallery = onOpenGallery,
                 onOpenGroups = onOpenGroups,
+                filterActive = filterState.active,
+                onToggleFilter = onToggleFilterPanel,
                 modifier = Modifier.padding(bottom = 4.dp),
             )
+        }
+
+        // X101：本地搜索 / 筛选面板（页眉展开条）；开合态在主屏持有，条件归 filterState。
+        if (filterPanelOpen) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                ShelfFilterPanel(
+                    query = filterState.query,
+                    statusFacets = statusFacets,
+                    groupFacets = groupFacets,
+                    sourceFacets = sourceFacets,
+                    rawCount = rawBookCount,
+                    resultCount = books.size,
+                    onQueryChange = onShelfQueryChange,
+                    onToggleStatus = onToggleShelfStatus,
+                    onToggleGroup = onToggleShelfGroup,
+                    onToggleSource = onToggleShelfSource,
+                    onClearFilter = onClearShelfFilter,
+                )
+            }
         }
 
         // Y-04 每日一诗：挂书架页眉之下；语料缺件 / 解析失败由卡片内兜底诗占位，不留空白卡。
@@ -649,13 +721,28 @@ private fun ShelfGrid(
         if (books.isEmpty()) {
             if (!refreshing) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    // 空架变体跟网络态走：断网时给 Offline 断环 + 本地册数（0 本也如实说），
-                    // 但状态机仍为 EMPTY，导入出口可用。
-                    EmptyShelf(
-                        onImport = onImport,
-                        offline = !networkAvailable,
-                        bookCount = books.size,
-                    )
+                    // X101 空态分支：全架为空 → 既有空架导入出口；架上有书但筛选零命中 → 说明 + 清除筛选。
+                    // 两类空态分开呈现，不把「搜不到」混成「没书」；空架时即便有查询词也不落筛选空态。
+                    if (rawBookCount == 0) {
+                        // 空架变体跟网络态走：断网时给 Offline 断环 + 本地册数（0 本也如实说），
+                        // 但状态机仍为 EMPTY，导入出口可用。
+                        EmptyShelf(
+                            onImport = onImport,
+                            offline = !networkAvailable,
+                            bookCount = books.size,
+                        )
+                    } else if (filterState.active) {
+                        ShelfFilterEmpty(
+                            rawCount = rawBookCount,
+                            onClear = onClearShelfFilter,
+                        )
+                    } else {
+                        EmptyShelf(
+                            onImport = onImport,
+                            offline = !networkAvailable,
+                            bookCount = books.size,
+                        )
+                    }
                 }
             } else {
                 // 刷新中且暂无缓存：先铺骨架，不留白
@@ -695,6 +782,9 @@ private fun ShelfHeader(
     onOpenStats: () -> Unit,
     onOpenGallery: () -> Unit,
     onOpenGroups: () -> Unit = {},
+    // X101：本地筛选面板开合；filterActive = 当前有任一收窄条件（驱动按钮高亮）。
+    filterActive: Boolean = false,
+    onToggleFilter: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -750,6 +840,8 @@ private fun ShelfHeader(
             GalleryGlyphButton(onOpenGallery)
             // X69：书架分组管理半屏入口（新增 / 改名 / 排序 / 删除 / 移书入组）。
             GroupManageGlyphButton(onOpenGroups)
+            // X101：本地搜索 / 筛选面板开合入口；有条件生效时按钮暖金高亮。
+            FilterGlyphButton(filterActive, onToggleFilter)
             // Y-04 复习微标：开关关闭时组件自隐；无记录显示待复习 0，不崩。
             ReviewBadge()
             BasicText(
@@ -922,6 +1014,45 @@ private fun GroupManageGlyphButton(onOpenGroups: () -> Unit, modifier: Modifier 
                     fontFamily = ShelfTokens.serifTitle,
                     fontSize = 12.sp,
                     color = ShelfTokens.brandGold,
+                ),
+            )
+        }
+    }
+}
+
+/** X101 本地筛选面板入口：页眉 20dp 圆角「筛」印；有条件生效时暖金底高亮，与组 / 痕 / 图同槽位同热区。 */
+@Composable
+private fun FilterGlyphButton(active: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .size(48.dp)
+            .pointerInput(Unit) {
+                detectTapGestures(onTap = { onToggle() })
+            }
+            .semantics {
+                contentDescription = "书架搜索与筛选"
+                role = Role.Button
+                stateDescription = if (active) "筛选生效中" else "未筛选"
+                onClick(label = if (active) "收起筛选" else "展开筛选") {
+                    onToggle()
+                    true
+                }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(20.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .background(if (active) ShelfTokens.brandGold.copy(alpha = 0.14f) else ShelfTokens.bgSurface),
+            contentAlignment = Alignment.Center,
+        ) {
+            BasicText(
+                text = "筛",
+                style = TextStyle(
+                    fontFamily = ShelfTokens.serifTitle,
+                    fontSize = 12.sp,
+                    color = if (active) ShelfTokens.textAccent else ShelfTokens.brandGold,
                 ),
             )
         }
@@ -1114,6 +1245,45 @@ private fun EmptyShelf(
     }
 }
 
+/**
+ * X101 筛选零命中空态：说明当前条件下无匹配 + 一键清除筛选。
+ * 与全架空态分开：此处全架 [rawCount] > 0，只是被条件收窄到 0；清除后回到全架，不丢书卷。
+ */
+@Composable
+private fun ShelfFilterEmpty(
+    rawCount: Int,
+    onClear: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        BasicText(
+            text = "无匹配书卷",
+            style = TextStyle(
+                color = ShelfTokens.textPrimary,
+                fontSize = 18.sp,
+                fontWeight = ShelfTokens.titleWeight,
+                fontFamily = ShelfTokens.serifTitle,
+            ),
+        )
+        BasicText(
+            text = "全架 $rawCount 卷中，没有符合当前搜索 / 筛选条件的书卷",
+            style = TextStyle(
+                color = ShelfTokens.textSecondary,
+                fontSize = 13.sp,
+                fontFamily = ShelfTokens.serifBody,
+                textAlign = TextAlign.Center,
+            ),
+        )
+        ShelfInkButton(text = "清除筛选", accent = true, onClick = onClear)
+    }
+}
+
 @Composable
 private fun OfflineShelf(
     listState: LazyGridState,
@@ -1131,6 +1301,18 @@ private fun OfflineShelf(
     onShareCard: (ShelfBookUi) -> Unit,
     onLongPressMenu: (ShelfBookUi) -> Unit,
     onSearch: () -> Unit,
+    filterPanelOpen: Boolean,
+    onToggleFilterPanel: () -> Unit,
+    filterState: ShelfFilterState,
+    statusFacets: List<ShelfStatusFacet>,
+    groupFacets: List<ShelfGroupFacet>,
+    sourceFacets: List<ShelfSourceFacet>,
+    rawBookCount: Int,
+    onShelfQueryChange: (String) -> Unit,
+    onToggleShelfStatus: (ShelfReadStatus) -> Unit,
+    onToggleShelfGroup: (Long) -> Unit,
+    onToggleShelfSource: (String) -> Unit,
+    onClearShelfFilter: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
@@ -1188,6 +1370,18 @@ private fun OfflineShelf(
                 onShareCard = onShareCard,
                 onLongPressMenu = onLongPressMenu,
                 onSearch = onSearch,
+                filterPanelOpen = filterPanelOpen,
+                onToggleFilterPanel = onToggleFilterPanel,
+                filterState = filterState,
+                statusFacets = statusFacets,
+                groupFacets = groupFacets,
+                sourceFacets = sourceFacets,
+                rawBookCount = rawBookCount,
+                onShelfQueryChange = onShelfQueryChange,
+                onToggleShelfStatus = onToggleShelfStatus,
+                onToggleShelfGroup = onToggleShelfGroup,
+                onToggleShelfSource = onToggleShelfSource,
+                onClearShelfFilter = onClearShelfFilter,
                 modifier = Modifier.weight(1f),
             )
         }
