@@ -1,71 +1,49 @@
 package io.legado.app.ui.components
 
 import android.os.Build
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.TileMode
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
+import io.legado.app.ui.components.material.FrostMaterial
+import io.legado.app.ui.components.material.frostMaterial
 
 /**
- * 三屏磨砂毛玻璃唯一实现（X51）。
+ * 三屏磨砂毛玻璃旧入口（X51）。
  *
- * 口径：API 31（S）及以上走 [BlurEffect] 层模糊（RenderEffect 高斯），叠绢帛半透底与暖金 1dp 描边；
- * API 26–30 无 RenderEffect，不挂模糊层，保留半透绢帛底兜底——不用半透明纯色冒充磨砂，也不伪造
- * 背景截获式 backdrop blur（RenderEffect 模糊的是图层自身内容，窗口级 backdrop 采样由窗口层统一 mediate）。
+ * 〔收口〕实现已收拢到 `ui/components/material/FrostMaterial.kt`：本件只保留旧公开符号做委托，
+ * 调用侧（发现页卡片、对话框骨架、半屏背板、详情页浮层）签名不变；新磨砂面直接用
+ * [io.legado.app.ui.components.material.FrostPanel] / [io.legado.app.ui.components.material.frostMaterial]。
  *
- * 适用：发现页 / 详情页 / 设置页的浮层、底栏、对话框。卡片域磨砂走 `ui/card/CardFrost.kt`，
- * 阅读页气泡与半屏背板走 `ui/book/read/ink/InkFrost.kt`，三者半径档位不同，不混用。
+ * 边界同材质件：RenderEffect / `Modifier.blur` 模糊图层自身内容，不伪造窗口级 backdrop 采样；
+ * API 26–30 与低端档位由分层半透底色 + 种子颗粒兜底，不用半透明纯色冒充磨砂。
  */
 object FrostGlass {
 
-    /** 当前系统是否具备层模糊能力（API 31+）；版本判断收口此处，避免各屏写成不同比较式。 */
+    /** 当前系统是否具备层模糊能力（API 31+）；版本判断收口材质件。 */
     fun supportsBlur(sdkInt: Int = Build.VERSION.SDK_INT): Boolean =
-        sdkInt >= Build.VERSION_CODES.S
+        FrostMaterial.supportsBlur(sdkInt)
 
-    /** 三屏统一模糊半径（来自 [EasternTokens.FROST_BLUR_RADIUS_DP]）。 */
-    val blurRadius: Dp get() = EasternTokens.FROST_BLUR_RADIUS_DP
+    /** 三屏统一模糊半径（来自材质件）。 */
+    val blurRadius: Dp get() = FrostMaterial.blurRadius
 }
 
 /**
- * 毛玻璃修饰：圆角裁剪 + 真实层模糊（API 31+）+ 绢帛半透底。
+ * 磨砂修饰：圆角裁剪 + 真高斯模糊（API 31+）+ 分层底色，委托材质件。
  *
  * @param shape 面板圆角。
- * @param radius 模糊半径，默认三屏统一档；变体不得另传私有值，真要分档先在 [EasternTokens] 立档。
- * @param enabled 低端机传 false 不挂模糊层，底色由半透绢帛保底，保帧预算。
+ * @param radius 模糊半径，默认三屏统一档。
+ * @param enabled 低端机传 false 不挂模糊层，底色由分层半透保底。
  */
 fun Modifier.frostGlass(
     shape: Shape,
     radius: Dp = FrostGlass.blurRadius,
     enabled: Boolean = true,
-): Modifier = this
-    .clip(shape)
-    .then(
-        if (enabled && FrostGlass.supportsBlur()) {
-            Modifier.graphicsLayer {
-                val px = radius.toPx()
-                renderEffect = BlurEffect(
-                    radiusX = px,
-                    radiusY = px,
-                    edgeTreatment = TileMode.Clamp,
-                )
-            }
-        } else {
-            Modifier
-        },
-    )
-    .background(EasternTokens.paperFrost, shape)
+): Modifier = this.frostMaterial(shape = shape, radius = radius, enabled = enabled)
 
 /**
- * 磨砂面板盒：圆角 + 真实模糊 + 暖金描边，内容槽置于模糊层之上。
+ * 磨砂面板盒：委托 [io.legado.app.ui.components.material.FrostPanel]。
  *
  * @param shape 面板圆角，默认组件库 sheet 圆角。
  * @param enabled 是否挂模糊层（低端机可关）。
@@ -77,11 +55,10 @@ fun FrostPanel(
     enabled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    Box(
-        modifier = modifier
-            .frostGlass(shape = shape, enabled = enabled)
-            .border(1.dp, EasternTokens.goldStroke, shape),
-    ) {
-        content()
-    }
+    io.legado.app.ui.components.material.FrostPanel(
+        modifier = modifier,
+        shape = shape,
+        enabled = enabled,
+        content = content,
+    )
 }
