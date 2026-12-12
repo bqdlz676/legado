@@ -10,6 +10,8 @@ import io.legado.app.R
 import io.legado.app.constant.PreferKey
 import io.legado.app.help.config.AppConfig
 import io.legado.app.ui.about.CrashLogsDialog
+import io.legado.app.ui.config.checksource.CheckSourceSheet
+import io.legado.app.ui.config.directlink.DirectLinkUploadSheet
 import io.legado.app.ui.config.preview.A11yCheckPreviewSheet
 import io.legado.app.ui.config.preview.AudioResumeBookmarkPreviewSheet
 import io.legado.app.ui.config.preview.AudiofadePreviewSheet
@@ -64,6 +66,11 @@ fun OtherSection(actions: SectionActions) {
     var a11yPreviewTarget by remember { mutableStateOf<A11yPreviewTarget?>(null) }
     val permPlanPreviewExit = rememberSheetExitController()
     var permPlanPreviewTarget by remember { mutableStateOf<PermPlanPreviewTarget?>(null) }
+    // X122：书源校验 / 直链上传规则两个新面槽位；各持一份两段式离场控制器，与既有分区弹层同口径。
+    var checkSourceOpen by remember { mutableStateOf(false) }
+    val checkSourceExit = rememberSheetExitController()
+    var directLinkOpen by remember { mutableStateOf(false) }
+    val directLinkExit = rememberSheetExitController()
 
     // 文本编辑弹层目标（回调回写型；与 BackupSection 按偏好键回写的 PrefTextTarget 包内唯一名，避免同名 Redeclaration）
     var textTarget by remember { mutableStateOf<TextEditTarget?>(null) }
@@ -146,10 +153,18 @@ fun OtherSection(actions: SectionActions) {
                     }
                 },
                 ValueRow(stringRes(R.string.check_source_config), io.legado.app.model.CheckSource.summary) {
-                    actions.showDialog(io.legado.app.ui.config.CheckSourceConfig::class.java)
+                    // 入口改落新设置面内页弹层；旧壳 CheckSourceConfig 类保留供书源域 showDialog 旧调用链，不在本分区再拉起。
+                    if (checkSourceExit.canOpen) {
+                        checkSourceOpen = true
+                        checkSourceExit.open()
+                    }
                 },
                 ValueRow(stringRes(R.string.direct_link_upload_rule), stringRes(R.string.direct_link_upload_rule_summary)) {
-                    actions.showDialog(io.legado.app.ui.config.DirectLinkUploadConfig::class.java)
+                    // 入口改落新设置面内页弹层；旧壳 DirectLinkUploadConfig 类保留供旧调用链，不在本分区再拉起。
+                    if (directLinkExit.canOpen) {
+                        directLinkOpen = true
+                        directLinkExit.open()
+                    }
                 },
                 SwitchRow(PreferKey.cronet, "Cronet", stringRes(R.string.pref_cronet_summary), false),
                 SwitchRow(PreferKey.antiAlias, stringRes(R.string.anti_alias), stringRes(R.string.pref_anti_alias_summary), false),
@@ -433,6 +448,23 @@ fun OtherSection(actions: SectionActions) {
                     onDismiss = { permPlanPreviewExit.beginExit() },
                 )
             }
+        }
+    }
+
+    if (checkSourceOpen) {
+        SheetExitHost(checkSourceExit, onFinished = { checkSourceOpen = false }) {
+            CheckSourceSheet(
+                visible = checkSourceExit.visible,
+                onDismiss = { checkSourceExit.beginExit() },
+            )
+        }
+    }
+    if (directLinkOpen) {
+        SheetExitHost(directLinkExit, onFinished = { directLinkOpen = false }) {
+            DirectLinkUploadSheet(
+                visible = directLinkExit.visible,
+                onDismiss = { directLinkExit.beginExit() },
+            )
         }
     }
 }
