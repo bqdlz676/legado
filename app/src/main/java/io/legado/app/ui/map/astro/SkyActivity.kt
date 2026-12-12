@@ -33,7 +33,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.legado.app.core.data.source.AssetSource
+import io.legado.app.core.data.AssetSource
 import io.legado.app.core.data.DataAssetRegistry
 import io.legado.app.ui.main.chrono.ChronoActivity
 import io.legado.app.ui.map.globe.GlobeTokens

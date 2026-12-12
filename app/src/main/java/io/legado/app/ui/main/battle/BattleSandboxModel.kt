@@ -95,7 +95,7 @@ object BattleSandboxModel {
                 val line = lines[side.id]
                 val armies = def.armies.filter { it.sideId == side.id }
                 val route = routes.firstOrNull { it.sideId == side.id }
-                val point = resolvePoint(armies, route?.waypoints, card.turn, duration)
+                val point = resolvePoint(armies, route?.waypoints?.map { Geo(lat = it.lat, lng = it.lng) }, card.turn, duration)
                 val strength = line?.strengthAfter ?: armies.sumOf { it.strength }
                 val supply = line?.supplyAfter ?: armies.sumOf { it.supply.toDouble() }
                 val morale = line?.moraleAfter
@@ -127,7 +127,7 @@ object BattleSandboxModel {
                     sideId = route.sideId,
                     sideOrdinal = sideOrder[route.sideId] ?: -1,
                     retreat = route.retreat,
-                    waypoints = route.waypoints,
+                    waypoints = route.waypoints.map { Geo(lat = it.lat, lng = it.lng) },
                     reachedIndex = reached,
                 )
             }

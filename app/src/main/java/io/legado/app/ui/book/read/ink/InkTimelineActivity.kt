@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.core.chronicle.calendar.CalendarFacade
 import io.legado.app.core.chronicle.calendar.GanzhiYearQuery
-import io.legado.app.core.data.source.AssetSource
+import io.legado.app.core.data.AssetSource
 import io.legado.app.core.data.DataAssetRegistry
 import io.legado.app.core.data.parse.CalendarTables
 import io.legado.app.help.artifact.registry.ArtifactRegistry
