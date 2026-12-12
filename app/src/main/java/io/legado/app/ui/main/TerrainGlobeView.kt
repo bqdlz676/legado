@@ -17,7 +17,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerInput
@@ -115,8 +118,8 @@ private data class TerrainMeshModel(
 
 /** 装配结果：可用带模型；不可用带可读原因，交上层回落二维沙盘。 */
 private sealed interface TerrainBuildOutcome {
-    data class Ready(val model: TerrainMeshModel) : TerrainBuildOutcome()
-    data class Unavailable(val reason: String) : TerrainBuildOutcome()
+    data class Ready(val model: TerrainMeshModel) : TerrainBuildOutcome
+    data class Unavailable(val reason: String) : TerrainBuildOutcome
 }
 
 /**
@@ -236,8 +239,8 @@ fun TerrainGlobeView(
                         // 拖动 → 偏航 / 俯仰迁移；捏合 → 距离比缩放；夹取全走相机契约纯函数。
                         camera = GlobeCameraContract.rotate(
                             camera,
-                            pan.x * ROTATE_DEG_PER_PX,
-                            pan.y * ROTATE_DEG_PER_PX,
+                            pan.x.toDouble() * ROTATE_DEG_PER_PX.toDouble(),
+                            pan.y.toDouble() * ROTATE_DEG_PER_PX.toDouble(),
                         )
                         camera = GlobeCameraContract.zoom(camera, zoom)
                     }
@@ -311,11 +314,11 @@ fun TerrainGlobeView(
             if (center.visible) {
                 val centerOffset = Offset(center.x, center.y)
                 val glowRadius = CENTER_MARK_RADIUS_DP.dp.toPx() * 1.9f
-                drawCircle(ComponentTokens.colorGlow, centerOffset, glowRadius, alpha = 0.55f)
+                drawCircle(ComponentTokens.colorGlow, radius = glowRadius, center = centerOffset, alpha = 0.55f)
                 drawCircle(
                     ComponentTokens.brandGold,
-                    centerOffset,
-                    CENTER_MARK_RADIUS_DP.dp.toPx(),
+                    radius = CENTER_MARK_RADIUS_DP.dp.toPx(),
+                    center = centerOffset,
                     style = Stroke(width = 2.dp.toPx()),
                 )
                 // 模型就绪首爆：中心标记处起一批墨爆；后续只由点选 / 新目标触发，不每帧重复起批。
@@ -447,20 +450,20 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawCampaignMarkers
         val pos = Offset(p.x, p.y)
         when (marker.kind) {
             CampaignMarkerKind.CENTER -> {
-                drawCircle(ComponentTokens.brandGold, pos, CENTER_MARK_RADIUS_DP.dp.toPx() * 0.8f, alpha = 0.9f)
+                drawCircle(ComponentTokens.brandGold, radius = CENTER_MARK_RADIUS_DP.dp.toPx() * 0.8f, center = pos, alpha = 0.9f)
             }
             CampaignMarkerKind.OBJECTIVE -> {
                 drawCircle(
                     ComponentTokens.brandGold,
-                    pos,
-                    OBJECTIVE_RING_DP.dp.toPx(),
+                    radius = OBJECTIVE_RING_DP.dp.toPx(),
+                    center = pos,
                     style = Stroke(width = 1.6.dp.toPx()),
                     alpha = 0.95f,
                 )
-                drawCircle(sideColor, pos, ARMY_DOT_RADIUS_DP.dp.toPx())
+                drawCircle(sideColor, radius = ARMY_DOT_RADIUS_DP.dp.toPx(), center = pos)
             }
             CampaignMarkerKind.ARMY -> {
-                drawCircle(sideColor, pos, ARMY_DOT_RADIUS_DP.dp.toPx(), alpha = 0.92f)
+                drawCircle(sideColor, radius = ARMY_DOT_RADIUS_DP.dp.toPx(), center = pos, alpha = 0.92f)
             }
         }
     }
@@ -508,7 +511,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawCampaignRoutes(
         // 逐段遮挡：端点任一背面不可见跳过；深处（深度均值偏低）压透明度，不与前排线抢视觉。
         projected.zipWithNext { pa, pb ->
             if (!pa.visible || !pb.visible) return@zipWithNext
-            val depthAvg = (pa.depth + pb.depth) / 2.0
+            val depthAvg = ((pa.depth + pb.depth) / 2f).toDouble()
             val alpha = if (depthAvg > ROUTE_FACE_DEPTH) ROUTE_ALPHA else ROUTE_FADED_ALPHA
             val segment = Path().apply {
                 moveTo(pa.x, pa.y)
@@ -539,12 +542,13 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawCampaignLabels(
         val topLeft = Offset(label.rectLeft, label.rectTop)
         val size = Size(width, height)
         val corner = LABEL_CORNER_DP.dp.toPx()
-        drawRoundRect(color = ComponentTokens.bgOverlay, topLeft = topLeft, size = size, cornerRadius = corner)
+        val cornerRadius = CornerRadius(corner, corner)
+        drawRoundRect(color = ComponentTokens.bgOverlay, topLeft = topLeft, size = size, cornerRadius = cornerRadius)
         drawRoundRect(
             color = label.color,
             topLeft = topLeft,
             size = size,
-            cornerRadius = corner,
+            cornerRadius = cornerRadius,
             style = Stroke(width = LABEL_BORDER_DP.dp.toPx()),
         )
         val centerX = (label.rectLeft + label.rectRight) / 2f
@@ -567,13 +571,13 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawInkBurst(
     controller.aliveParticles().forEach { ink ->
         val p = ink.particle
         val lifeTotal = (p.lifeMs + p.ageMs).coerceAtLeast(1L)
-        val fade = (p.lifeMs.toDouble() / lifeTotal).coerceIn(0.0, 1.0)
-        val radius = (PARTICLE_BASE_RADIUS_DP + PARTICLE_ENERGY_RADIUS_DP * ink.energy) * fade
+        val fade = (p.lifeMs.toDouble() / lifeTotal).coerceIn(0.0, 1.0).toFloat()
+        val radius = (PARTICLE_BASE_RADIUS_DP + PARTICLE_ENERGY_RADIUS_DP * ink.energy.toFloat()) * fade
         if (radius <= 0.5f) return@forEach
         val pos = groundParticlePosition(ink, transform, field)
-        drawCircle(INK_COLOR, pos, radius, alpha = 0.85f * fade)
+        drawCircle(INK_COLOR, radius = radius, center = pos, alpha = 0.85f * fade)
         if (ink.energy > 0.78) {
-            drawCircle(ComponentTokens.brandGold, pos, radius * 0.45f, alpha = 0.6f * fade)
+            drawCircle(ComponentTokens.brandGold, radius = radius * 0.45f, center = pos, alpha = 0.6f * fade)
         }
     }
 }
@@ -713,7 +717,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawNotice(text: St
 /** 晕渲系数 → 颜色：0 暗部绢帛面，1 受光暖金；中段过渡不跳色。 */
 private fun reliefColor(coeff: Double): Color {
     val t = coeff.coerceIn(0.0, 1.0).toFloat()
-    return Color.lerp(ComponentTokens.bgSurface, ComponentTokens.brandGold, t)
+    return lerp(ComponentTokens.bgSurface, ComponentTokens.brandGold, t)
 }
 
 /**

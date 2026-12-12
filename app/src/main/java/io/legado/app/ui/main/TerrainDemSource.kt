@@ -144,11 +144,9 @@ object TerrainDemSource {
     private fun cacheKey(ref: TerrariumTileRef): String =
         "${ref.layer}:${ref.campaign ?: "_"}:${ref.z}/${ref.x}/${ref.y}"
 
-    companion object {
-        /** 一纬度弧长（米）：111.32km，补丁半径换算用（对齐 TerrainSampler 口径）。 */
-        private const val METERS_PER_DEG: Double = 111_320.0
+    /** 一纬度弧长（米）：111.32km，补丁半径换算用（对齐 TerrainSampler 口径）。 */
+    private const val METERS_PER_DEG: Double = 111_320.0
 
-        /** 战役局部片采样层级：battle 金字塔最高成片 z10（z9 为父级顶替片）。 */
-        private const val BATTLE_SAMPLE_ZOOM: Int = 10
-    }
+    /** 战役局部片采样层级：battle 金字塔最高成片 z10（z9 为父级顶替片）。 */
+    private const val BATTLE_SAMPLE_ZOOM: Int = 10
 }

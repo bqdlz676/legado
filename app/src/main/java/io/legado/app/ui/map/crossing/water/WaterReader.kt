@@ -144,7 +144,7 @@ internal object WaterReader {
             warnings += "rivers.js 前缀剥离后无内容，本层按缺数据兜底"
             return
         }
-        val arr = runCatching { JsonParser.parseString(body).asJsonArray }.getOrNull()
+        val arr = runCatching { JsonParser.parseString(body).getAsJsonArray() }.getOrNull()
             ?: run { warnings += "rivers.js JSON 非法，未解析任何河道"; return }
         arr.forEach { el ->
             if (!el.isJsonObject) return@forEach
@@ -158,7 +158,7 @@ internal object WaterReader {
             val to = feat.safeInt("to")
             if (!inEra(eraYear, from, to)) return@forEach
             val pts = feat.getAsJsonArray("pts") ?: return@forEach
-            val rings = lineRings(JsonArray().apply { add(pts) })
+            val rings = decodeRing(pts)?.let { listOf(it) } ?: emptyList()
             if (rings.isEmpty()) {
                 warnings += "rivers.js「${feat.safeStr("name") ?: id}」坐标非法，已跳过"
                 return@forEach
@@ -579,7 +579,7 @@ internal object WaterReader {
         return when (type) {
             "LineString" -> listOfNotNull(decodeRing(coords))
             "MultiLineString" -> coords.mapNotNull { ring ->
-                if (!ring.isJsonArray) null else decodeRing(ring.asJsonArray)
+                if (ring !is JsonArray) null else decodeRing(ring)
             }
             else -> emptyList()
         }
@@ -593,9 +593,9 @@ internal object WaterReader {
         return when (type) {
             "Polygon" -> listOfNotNull(decodeRing(coords))
             "MultiPolygon" -> coords.flatMap { poly ->
-                if (!poly.isJsonArray) return@flatMap emptyList()
+                if (poly !is JsonArray) return@flatMap emptyList()
                 poly.mapNotNull { ring ->
-                    if (!ring.isJsonArray) null else decodeRing(ring.asJsonArray)
+                    if (ring !is JsonArray) null else decodeRing(ring)
                 }
             }
             else -> emptyList()
@@ -606,9 +606,9 @@ internal object WaterReader {
     private fun decodeRing(arr: JsonArray): List<WaterLatLng>? {
         val ring = ArrayList<WaterLatLng>(arr.size())
         arr.forEach { node ->
-            if (!node.isJsonArray) return@forEach
-            val lng = node.asJsonArray.getOrNull(0)?.safeDbl()
-            val lat = node.asJsonArray.getOrNull(1)?.safeDbl()
+            if (node !is JsonArray) return@forEach
+            val lng = node.getOrNull(0)?.safeDbl()
+            val lat = node.getOrNull(1)?.safeDbl()
             if (lng == null || lat == null) return@forEach
             if (!coordOk(lat, lng)) return@forEach
             ring += WaterLatLng(lat = lat, lng = lng)
@@ -631,7 +631,7 @@ internal object WaterReader {
         return year in from..to
     }
 
-    private fun readFeatureList<T>(
+    private fun <T> readFeatureList(
         path: String,
         missing: MutableList<String>,
         warnings: MutableList<String>,
