@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -21,15 +22,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -57,6 +64,7 @@ private val groupGap: Dp = 16.dp
  * @param showArrow 导航箭头；适用：checked 为 null 且该行点击进入下级页面时置 true。
  * @param onClick 整行点击回调；适用：导航行拉起下级页面；开关行点击交给右侧开关，不重复触发。
  * @param showDivider 组内分隔线；适用：组内除末行外均为 true，组末行置 false 并留 [groupGap] 分组间隔。
+ * @param enabled 禁用态闸；默认 true 保持既有调用零行为变化。false 时整行压淡、轨道压淡、点击与开关回调均不触发，读屏播「不可用」。
  */
 @Composable
 fun SettingRowCard(
@@ -67,6 +75,9 @@ fun SettingRowCard(
     showArrow: Boolean = false,
     onClick: (() -> Unit)? = null,
     showDivider: Boolean = true,
+    // 禁用态：默认 true 保持既有宿主调用零行为变化；宿主在依赖项缺失 / 级联未满足时置 false，
+    // 行整体压淡（CardTokens.disabledAlpha 同源）、轨道压淡、吞掉点击，读屏播「不可用」。
+    enabled: Boolean = true,
 ) {
     Column(
         modifier = Modifier
@@ -79,10 +90,22 @@ fun SettingRowCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                // 48dp 行高：规格「每行 48dp」；适用：设置列表单行节奏，竖排标题 / 当前值 / 控件垂直居中。
-                .height(48.dp)
-                // 整行可点：仅导航行（onClick 非空）挂点击；开关行点击交给右侧 Toggle，避免双重触发。
-                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+                // 48dp 行高为下限：规格给的是常态节奏，字号 200% 时竖排标题（14sp×1.25/字）两字就 70dp，
+                // 固定 48dp 会把标题裁成半个字（八关之极端字号）；改 heightIn 后常态仍 48dp。
+                .heightIn(min = 48.dp)
+                // 禁用压淡 30%：与卡片域基座同源系数，不用另写 0.3f。
+                .then(if (enabled) Modifier else Modifier.alpha(CardTokens.disabledAlpha))
+                // 读屏语义：禁用行必须能被播报「不可用」，否则读屏用户会以为开关无效是 bug。
+                .semantics { if (!enabled) stateDescription = "不可用" }
+                // 整行可点：仅导航行（onClick 非空）且未禁用时挂点击；开关行点击交给右侧 Toggle，避免双重触发。
+                .then(
+                    if (onClick != null && enabled) {
+                        // role = Button：导航行通向下级页面；不声明角色时读屏只会说「双击以激活」。
+                        Modifier.clickable(role = Role.Button, onClick = onClick)
+                    } else {
+                        Modifier
+                    },
+                ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // 标题竖排：规格「标题竖排 14sp 墨色」；适用：行内主标题，逐字正立从上到下阅读。
@@ -101,6 +124,9 @@ fun SettingRowCard(
             if (!value.isNullOrBlank()) {
                 BasicText(
                     text = value,
+                    // 单行省略：设置行的当前值可能是长路径 / 长版本串，换行会把 48dp 行撑成两行。
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     style = TextStyle(
                         // 12sp：规格当前值字号；取 CardTokens.text12 唯一来源。
                         fontSize = CardTokens.text12,
@@ -116,7 +142,11 @@ fun SettingRowCard(
             when {
                 checked != null -> SettingToggle(
                     checked = checked,
-                    onCheckedChange = onCheckedChange,
+                    // 禁用行把回调降级为 null：开关自身走禁用视觉，点了也不会写回设置。
+                    onCheckedChange = if (enabled) onCheckedChange else null,
+                    // 把行禁用态传进开关：行压淡 30% 后开关本体并没有压淡，读屏若只报「已开启」
+                    // 会让用户以为开关可操作，属「看起来不能点却点得动」的镜像版本（能听却不可操作）。
+                    enabled = enabled,
                 )
 
                 showArrow -> SettingChevron()
@@ -127,10 +157,12 @@ fun SettingRowCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    // 1dp 细线：规格「云灰细线分隔」；适用：组内行与行之间的弱分隔，不构成卡片边框。
+                    // 1dp 细线（线宽，非间距）：规格「云灰细线分隔」；适用：组内行与行之间的弱分隔，不构成卡片边框。
                     .height(1.dp)
                     // 云灰 0.08 透明度：规格「0.08 透明度」；适用：分隔线极淡，仅近看可辨。
-                    // F-73 待规格化：分隔线透明度口径无规格出处，0.08f 为写码自拟（审计 表三#2，待重做后回填规格出处）
+                    // 本线裁定（规格只说「云灰细线」未给透明度）：云灰 0.08f。
+                    // 为什么 0.08f：>0.15f 会变成可见分割线、把设置组切成两半；<0.05f 在纸白上几乎消失。
+                    // 0.08f 是「近看有线、远看是气息」的那一档，与卡片阴影 12dp 同属弱分隔语汇。
                     .background(CardTokens.cloudGray.copy(alpha = 0.08f)),
             )
         }
@@ -145,8 +177,12 @@ fun SettingRowCard(
 private fun SettingToggle(
     checked: Boolean,
     onCheckedChange: ((Boolean) -> Unit)?,
+    // 默认 true 保持既有调用零行为变化；只有行级禁用时才传 false。
+    enabled: Boolean = true,
 ) {
-    // F-73 待规格化：开关轨道 40×22dp / 拇指 16dp 尺寸无规格，为写码自拟兜底值（审计 表三#2，待重做后回填规格出处）
+    // 本线裁定（规格未给自绘开关尺寸）：轨道 40×22dp / 拇指 16dp / 内边距 3dp。
+    // 为什么 40×22：与 Material 开关同量级、落在 48dp 行高中央不顶行；拇指 16dp 让轨道上下各留 3dp，
+    // 行程 = 40−16−6 = 18dp，够区分开 / 关两态又不显拖沓。若做 44×24 会把行内右区推宽，挤掉当前值文字。
     // 轨道宽 40dp：规格未给具体尺寸，兜底为常见胶囊比例；适用：右侧开关触控块横向占位。
     val trackWidth = 40.dp
     // 轨道高 22dp：与宽度配成胶囊形；适用：轨道纵向高度，圆角取高度一半。
@@ -163,16 +199,37 @@ private fun SettingToggle(
         label = "settingToggleProgress",
     )
 
+    // 轨道色：常态开启暖金 / 关闭云灰（规格「暖金 on / 云灰 off」，色值只取 CardTokens）。
+    // 禁用态两档与常态一一对应：开启档暖金压淡、关闭档云灰压淡；压淡系数只取单源
+    // [CardTokens.disabledAlpha]，不在开关内另写一个 alpha 字面量（避免父子两层两份禁用系数日后漂移）。
+    // 二阶交代：Row 已压 disabledAlpha，轨道再叠同系数属父子相乘（≈0.3×0.3），禁用轨道偏淡是已知取舍；
+    // 拇指纸白底仍在轨道内保留轮廓，不靠新增第二个透明度系数去补亮度。
+    val trackColor = when {
+        !enabled && checked -> CardTokens.warmGold.copy(alpha = CardTokens.disabledAlpha)
+        !enabled -> CardTokens.cloudGray.copy(alpha = CardTokens.disabledAlpha)
+        checked -> CardTokens.warmGold
+        else -> CardTokens.cloudGray
+    }
     Box(
         modifier = Modifier
             .size(width = trackWidth, height = trackHeight)
             .clip(CircleShape)
-            // 轨道色：开启暖金、关闭云灰；规格「暖金 on / 云灰 off」，色值取 CardTokens。
-            .background(if (checked) CardTokens.warmGold else CardTokens.cloudGray)
+            .background(trackColor)
+            // 读屏：开关必须报角色与开关态，否则读屏只会念「按钮」而不说现在开着还是关着。
+            .semantics {
+                role = Role.Switch
+                // 禁用优先播「不可用」：开关态此刻不具操作性，先说明不能用再谈状态。
+                stateDescription = when {
+                    !enabled -> "不可用"
+                    checked -> "已开启"
+                    else -> "已关闭"
+                }
+            }
             // 开关可点：仅回调非空时挂点击；适用：只读展示态开关不响应触控。
+            // role 直接挂在 clickable 上：读屏把它报成开关，而不是裸按钮。
             .then(
                 if (onCheckedChange != null) {
-                    Modifier.clickable { onCheckedChange(!checked) }
+                    Modifier.clickable(role = Role.Switch) { onCheckedChange(!checked) }
                 } else {
                     Modifier
                 },
@@ -180,7 +237,7 @@ private fun SettingToggle(
     ) {
         Box(
             modifier = Modifier
-                // 左端内边距 3dp：与上下留白同值；适用：未选态拇指贴左但不压轨道边缘。
+                // 左端内边距 3dp 为图元间隙（拇指在轨道内的定位留白，非布局气口）：未选态拇指贴左但不压轨道边缘。
                 .padding(start = 3.dp)
                 // 滑块横向位移：按进度在行程内平移；适用：checked 贴右、未选贴左，过渡连续不跳变。
                 .offset(x = travel * progress)
@@ -197,7 +254,9 @@ private fun SettingToggle(
  */
 @Composable
 private fun SettingChevron() {
-    // F-73 待规格化：箭头 24dp 尺寸与描边 2dp 线宽无规格，为写码自拟兜底值（审计 表三#2，待重做后回填规格出处）
+    // 本线裁定（规格未给导航箭头尺寸）：24dp 块 + 2dp 描边。
+    // 为什么 24dp：与行内图标同一触控 / 视觉占位，且 ≤ 48dp 行高的可用高；2dp 描边在小屏不发虚，
+    // 与断环 1.5dp、细线 1dp 构成「越小的图元线越细」的一贯口径。
     // 箭头块 24dp：规格未给箭头尺寸，兜底与常见行内图标同尺寸；适用：右侧导航提示的触控 / 视觉占位。
     Canvas(modifier = Modifier.size(24.dp)) {
         // 描边宽 2dp：与图标线宽口径一致；适用：折线不至于过细在小屏发虚。
@@ -240,9 +299,10 @@ private fun VerticalText(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        text.forEach { ch ->
+        // 逐字渲染走码点：按 Char 拆会把 emoji / 扩展汉字的代理对劈成两个「�」。
+        CardTextFit.units(text).forEach { unit ->
             BasicText(
-                text = ch.toString(),
+                text = unit,
                 style = TextStyle(
                     color = color,
                     fontSize = fontSize,
@@ -251,7 +311,9 @@ private fun VerticalText(
                     fontFamily = FontFamily.Serif,
                     textAlign = TextAlign.Center,
                     // 行高 = 字号 × 1.25 兜底；适用：竖排字距不过挤也不过松，规格未给具体行距。
-                    // F-73 待规格化：竖排行距 ×1.25 与当前值/控件间距无规格，为写码自拟兜底值（审计 表三#2，待重做后回填规格出处）
+                    // 本线裁定（规格未给竖排行距）：字号 ×1.25。
+                    // 为什么 1.25：CJK 竖排字距低于 1.15 会挤成墨团、高于 1.4 会把「四字标题」拉出 48dp 行高；
+                    // 1.25 与卡片标题、专题竖排、典籍竖卡同值，全站竖排只有这一个行距口径。
                     lineHeight = fontSize * 1.25f,
                 ),
             )
