@@ -48,6 +48,8 @@ import io.legado.app.ui.book.read.page.provider.ChapterNoteBridge
  *                       纪年 / 关系页。宿主需要自定义接管时传入自己的实现。
  * @param onCandidateSelect 候选切换：候选条目回传宿主，由控制器走整词解析重查回填。
  * @param onFallback 兜底入口回调（"web" 联网 / "notebook" 生字本）；缺省为空操作。
+ * @param onSelectionHostReady 选区宿主就绪回调：组合内构造 [InkSelectionHost] 后回传宿主，
+ *                       由 Activity 写入控制器 `selectionHost`；缺省为 null（不接选区链）。
  */
 @Composable
 fun InkReaderBook(
@@ -60,6 +62,7 @@ fun InkReaderBook(
     onBubbleAction: ((Action) -> Unit)? = null,
     onCandidateSelect: ((BubbleCandidate) -> Unit)? = null,
     onFallback: ((String) -> Unit)? = null,
+    onSelectionHostReady: ((InkSelectionHost) -> Unit)? = null,
 ) {
     val context = LocalContext.current
 
@@ -72,6 +75,21 @@ fun InkReaderBook(
     // 缺省候选切换：走控制器整词解析重查回填；宿主需要自定义接管时传入自己的实现。
     val candidateHandler: (BubbleCandidate) -> Unit =
         onCandidateSelect ?: controller::switchCandidate
+
+    // 选区宿主（N05 接线件）：随控制器记住唯一实例。页源回读引擎自绘 View 当前页；
+    // 章 / 高亮列表走 ReadBook 既有默认口径；appContext 取 applicationContext，避免持有 Activity。
+    val selectionHost = remember(controller) {
+        InkSelectionHost(
+            pageProvider = { controller.pageView.page },
+            appContext = context.applicationContext,
+        )
+    }
+
+    // 实例就绪后回传 Activity 侧控制器（controller.selectionHost）；只触发一次，
+    // Composition 随控制器键重建时再回传一次，不另存第二份选区真值。
+    LaunchedEffect(selectionHost) {
+        onSelectionHostReady?.invoke(selectionHost)
+    }
 
     // 控制器随 Composition 挂载后从 ReadBook 回源当前章 / 页；
     // 后续章 / 页变化由 ReadBook 回调触发控制器再同步，本效应不另存章文本镜像。
