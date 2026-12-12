@@ -2003,7 +2003,13 @@ class TextChapterLayout(
         }
     }
 
-    /** X88：可读占位行——居中标签带，标注缺失 / 失败原因与截断来源；不渲染空白块。 */
+    /**
+     * X88 / X92：可读占位行——居中标签带，标注缺失 / 失败原因与截断来源；不渲染空白块。
+     *
+     * 文本流分离：占位列用 [PlaceholderBandColumn]（纯绘制、非 TextBaseColumn），不调用
+     * [recordParagraphLine]——占位文案不写进 ParagraphItems，不进朗读 / 检索文本流；
+     * 行文本仍只占单空格，页文本串里占位位置不可见。
+     */
     private fun appendEpubImagePlaceholder(ref: EpubImageRef, reason: String) {
         val bandHeight = contentPaintTextHeight * 2.4f
         prepareNextPageIfNeed(bandHeight)
@@ -2018,19 +2024,16 @@ class TextChapterLayout(
         val drawWidth = labelWidth.coerceAtMost(visibleWidth * 0.8f)
         val start = absStartX + (visibleWidth - drawWidth) / 2f
         line.addColumn(
-            TextHtmlColumn(
-                start,
-                start + drawWidth,
-                label,
-                contentPaint.textSize,
-                null,
-                null,
+            PlaceholderBandColumn(
+                start = start,
+                end = start + drawWidth,
+                label = label,
             )
         )
         durY += bandHeight
         pendingTextPage.addLine(line)
         calcTextLinePosition(textPages, line, stringBuilder.length)
-        recordParagraphLine(line)
+        // 占位纯绘制：不回灌段落条目 / 页文本串，朗读与检索读不到占位文案
         stringBuilder.append(" ")
     }
 
