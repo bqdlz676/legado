@@ -2,7 +2,7 @@ package io.legado.app.ui.main
 
 import io.legado.app.core.map3d.terrain.LodTier
 import io.legado.app.core.map3d.terrain.TerrainBudget
-import io.legado.app.core.terrain.TerariumLayer
+import io.legado.app.core.terrain.TerrariumLayer
 import io.legado.app.core.terrain.TerrariumTile
 import io.legado.app.core.terrain.TerrariumTileRef
 import io.legado.app.core.terrain.TerrariumTiles
@@ -62,10 +62,10 @@ object TerrainDemSource {
     private fun loader(campaignId: String?): (Int, Int, Int) -> TerrariumTile? = loader@{ z, x, y ->
         val slug = campaignId?.trim().orEmpty()
         if (slug.isNotEmpty()) {
-            val battle = load(TerrariumTileRef(TerariumLayer.BATTLE, z, x, y, slug))
+            val battle = load(TerrariumTileRef(TerrariumLayer.BATTLE, z, x, y, slug))
             if (battle != null) return@loader battle
         }
-        load(TerrariumTileRef(TerrainLayer.WORLD, z, x, y))
+        load(TerrariumTileRef(TerrariumLayer.WORLD, z, x, y))
     }
 
     /** 单片装载：路径解析 → 资产读取 → 解码；缺件 / 不可解返 null，不抛穿透。 */
