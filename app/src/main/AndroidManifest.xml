@@ -414,6 +414,10 @@
         <activity
             android:name=".ui.book.bookmark.AllBookmarkActivity"
             android:launchMode="singleTop" />
+        <!-- 书摘统一管理（书签 + 划线） -->
+        <activity
+            android:name=".ui.main.marks.MarksActivity"
+            android:launchMode="singleTop" />
         <!-- 缓存界面 -->
         <activity
             android:name=".ui.book.cache.CacheActivity"

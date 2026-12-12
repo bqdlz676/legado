@@ -43,6 +43,7 @@ import io.legado.app.ui.about.AboutInkActivity
 import io.legado.app.ui.about.ReadRecordActivity
 import io.legado.app.ui.book.import.local.ImportBookActivity
 import io.legado.app.ui.card.SettingRowCard
+import io.legado.app.ui.main.marks.MarksActivity
 import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
@@ -174,6 +175,7 @@ fun MyProfileScreen(
 /** 我的页入口目标枚举；稳定键供列表项复用定位，不携带视图态。 */
 private enum class ProfileTarget {
     READ_RECORD,
+    MARKS,
     SETTINGS,
     ABOUT,
     DATA_MANAGE,
@@ -204,6 +206,11 @@ private fun profileManagedEntries(): List<ProfileEntry> = listOf(
         title = stringResource(R.string.read_record),
         summary = "读过什么、读了多少",
         target = ProfileTarget.READ_RECORD,
+    ),
+    ProfileEntry(
+        title = "书摘书签与划线",
+        summary = "统一查看、跳回与导出",
+        target = ProfileTarget.MARKS,
     ),
     ProfileEntry(
         title = stringResource(R.string.setting),
@@ -307,6 +314,9 @@ private fun Context.dispatchProfileTarget(target: ProfileTarget) {
     when (target) {
         ProfileTarget.READ_RECORD ->
             launchProfileIntent(Intent(this, ReadRecordActivity::class.java), "阅读记录")
+
+        ProfileTarget.MARKS ->
+            launchProfileIntent(Intent(this, MarksActivity::class.java), "书摘书签与划线")
 
         ProfileTarget.ABOUT ->
             launchProfileIntent(Intent(this, AboutInkActivity::class.java), "关于落文")
