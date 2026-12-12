@@ -280,10 +280,12 @@ class InkImageHitRouteTest {
         route.dismiss()
         assertEquals(GalleryReturnPending(2, 42), route.pending)
 
-        // 章到第 2 章：只出 B 的第二段，A 的目标不残留。
+        // 章到第 2 章：B 第二段落原位；A 的待命目标（第二段 1→30）被覆盖不残留。
+        // 两段式口径：A 收摊时第一段已出 (1,0) 到章首，跳转记录按发生顺序保留；覆盖只作废待命，
+        // 不回滚已发出的第一段导航。
         port.chapterIndex = 2
         route.onChapterSettled()
-        assertEquals(listOf(2 to 0, 2 to 42), port.jumps)
+        assertEquals(listOf(1 to 0, 2 to 0, 2 to 42), port.jumps)
         assertFalse(port.jumps.contains(1 to 30))
         assertNull(route.pending)
     }

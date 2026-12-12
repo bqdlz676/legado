@@ -89,7 +89,7 @@ class TitleLineSpacingTest {
             )
         )
         assertTrue(layout.contains("isTitle && !isTitleNumber"))
-        assertTrue(layout.contains("textHeight * (1f + (layout.lineCount - 1) * lineSpacing)"))
+        assertTrue(layout.contains("textHeight * (1f + (lineCount - 1) * lineSpacing)"))
         assertTrue(layout.contains("if (it === fontMetrics) textHeight"))
         assertTrue(layout.contains("val lineHeight = lineHeights[lineIndex]"))
         assertTrue(layout.contains("prepareNextPageIfNeed(durY + lineHeight)"))

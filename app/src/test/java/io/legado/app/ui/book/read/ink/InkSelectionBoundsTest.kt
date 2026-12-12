@@ -288,23 +288,25 @@ class InkSelectionBoundsTest {
     // ------------------------------------------------------------------
 
     @Test
-    fun `含端到不含端再回含端：start end 回到原草稿坐标`() {
+    fun `开区间草稿经归一化夹取与含端回退往返`() {
         val bodyText = "子曰学而时习之"
-        val inclusive = InkSelectionDraft(
+        // 核心件产出的已是开区间 [start, end)：toExclusive 只夹进正文长度并重取摘录，
+        // 不再做含端 → 不含端的 +1 换算；toInclusive 回含端时 end = 开区间末位 - 1。
+        val draft = InkSelectionDraft(
             start = InkSelectionAnchor(2, 0),
             end = InkSelectionAnchor(4, 0),
             level = InkSelectionLevel.WORD,
             selectedText = "",
         )
 
-        val exclusive = InkSelectionSource.toExclusive(inclusive, bodyText)
+        val exclusive = InkSelectionSource.toExclusive(draft, bodyText)
         assertEquals(2, exclusive.start.offset)
-        assertEquals(5, exclusive.end.offset)
+        assertEquals(4, exclusive.end.offset)
         assertEquals(exclusive.end.offset - exclusive.start.offset, exclusive.selectedText.length)
 
         val back = InkSelectionSource.toInclusive(exclusive)
         assertEquals(2, back.start.offset)
-        assertEquals(4, back.end.offset)
+        assertEquals(3, back.end.offset)
         assertEquals(0, back.start.pageIndex)
         assertEquals(0, back.end.pageIndex)
     }

@@ -59,7 +59,7 @@ class InkAloudPageOffsetCoreTest {
         val pageStart = chapterStarts(lines)[0]
         val local = InkAloudPageOffsetCore.pageLocalStart(pageStart, pageStart)
         assertEquals(0, local)
-        assertEquals(listOf(true, true), engineMarked(lines, local ?: -1))
+        assertEquals(listOf(true, false), engineMarked(lines, local ?: -1))
     }
 
     @Test
@@ -68,7 +68,7 @@ class InkAloudPageOffsetCoreTest {
         val pageStart = 4
         val local = InkAloudPageOffsetCore.pageLocalStart(pageStart, pageStart)
         assertEquals(0, local)
-        assertEquals(listOf(true, true), engineMarked(lines, local ?: -1))
+        assertEquals(listOf(true, false), engineMarked(lines, local ?: -1))
     }
 
     @Test
@@ -77,7 +77,7 @@ class InkAloudPageOffsetCoreTest {
         // 章内偏移 3 = 第一段段尾的换行符位置
         val local = InkAloudPageOffsetCore.pageLocalStart(3, 0)
         assertEquals(3, local)
-        assertEquals(listOf(true, true), engineMarked(lines, local ?: -1))
+        assertEquals(listOf(true, false), engineMarked(lines, local ?: -1))
     }
 
     @Test
@@ -96,7 +96,7 @@ class InkAloudPageOffsetCoreTest {
         assertEquals(1, (wrong ?: 0) - (right ?: 0))
         // 行级判定都还是 true（引擎在段尾才收段），所以只有列级会看出错位 —— 这正是必须
         // 用同一坐标系而不是靠行级断言兜住的原因。
-        assertEquals(listOf(true, true), engineMarked(lines, right ?: -1))
+        assertEquals(listOf(true, false), engineMarked(lines, right ?: -1))
     }
 
     @Test

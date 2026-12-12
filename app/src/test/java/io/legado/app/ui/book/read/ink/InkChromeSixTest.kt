@@ -170,7 +170,8 @@ class InkChromeSixTest {
     }
 
     @Test
-    fun `未知占位符原样保留 不吞字`() {
+    fun `未知占位符判模板非法 回落旧类型原文 不抛未知串上屏`() {
+        // X118 §2.2：含未在册占位符 → 模板非法，回落旧类型编号原始模板；旧类型 0（none）映射落空串。
         val bindings = InkChromeSix.bindingsOf(
             headerLeft = 0, headerLeftTemplate = "{未知}",
             headerMiddle = 0, headerMiddleTemplate = null,
@@ -179,7 +180,7 @@ class InkChromeSixTest {
             footerMiddle = 0, footerMiddleTemplate = null,
             footerRight = 0, footerRightTemplate = null,
         )
-        assertEquals("{未知}", InkChromeSix.assemble(bindings, values()).headerLeft)
+        assertEquals("", InkChromeSix.assemble(bindings, values()).headerLeft)
     }
 
     @Test
