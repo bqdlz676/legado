@@ -1,0 +1,169 @@
+package io.legado.app.ui.components.dialog
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.EasternTokens
+
+/**
+ * 分组编辑弹窗（对应旧 `dialog_book_group_edit.xml`）。
+ *
+ * 旧链路口径（GroupEditDialog.kt）：
+ * - 顶栏标题：编辑分组 / 新建分组；
+ * - 封面 90×126：点击拉起选图；已有封面时可选清除；封面以路径/URL 表达，不进位图；
+ * - 分组名输入框；排序选项（book_sort 数组）；
+ * - 下拉刷新开关（默认开）；仅更新已读完开关（默认关）；
+ * - 删除按钮仅在编辑已有分组时可见；取消 / 确定落库。
+ *
+ * 本组件只收纯展示状态与回调；不落 DAO / SP，不接 Context。
+ */
+data class GroupEditState(
+    val title: String,
+    val name: String,
+    val coverUrl: String?,
+    val sortIndex: Int,
+    val sortOptions: List<String>,
+    val enableRefresh: Boolean,
+    val onlyUpdateRead: Boolean,
+    val isEditing: Boolean,
+    val canDelete: Boolean,
+)
+
+@Composable
+fun GroupEditDialog(
+    state: GroupEditState,
+    onNameChange: (String) -> Unit,
+    onCoverPick: () -> Unit,
+    onCoverClear: () -> Unit,
+    onSortChange: (Int) -> Unit,
+    onRefreshChange: (Boolean) -> Unit,
+    onOnlyReadChange: (Boolean) -> Unit,
+    onDelete: () -> Unit,
+    onCancel: () -> Unit,
+    onOk: () -> Unit,
+) {
+    DialogPanel {
+        DialogHeader(title = state.title)
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.Top,
+        ) {
+            CoverThumb(
+                coverUrl = state.coverUrl,
+                onClick = onCoverPick,
+                onClear = onCoverClear,
+            )
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                DialogTextField(
+                    hint = "Group name",
+                    value = state.name,
+                    onValueChange = onNameChange,
+                    singleLine = true,
+                )
+                DialogSectionLabel("Sort")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    state.sortOptions.forEachIndexed { index, label ->
+                        SortChip(
+                            label = label,
+                            selected = index == state.sortIndex,
+                            onClick = { onSortChange(index) },
+                        )
+                    }
+                }
+            }
+        }
+
+        DialogCheckRow(
+            label = "Allow drop-down refresh",
+            checked = state.enableRefresh,
+            onCheckedChange = onRefreshChange,
+        )
+        DialogCheckRow(
+            label = "仅更新已读完",
+            checked = state.onlyUpdateRead,
+            onCheckedChange = onOnlyReadChange,
+        )
+
+        DialogFooter(
+            primaryLabel = "OK",
+            onPrimary = onOk,
+            secondaryLabel = "Cancel",
+            onSecondary = onCancel,
+            dangerLabel = if (state.canDelete) "Delete" else null,
+            onDanger = if (state.canDelete) onDelete else null,
+        )
+    }
+}
+
+/** 封面缩略：有图走 URL 槽位（宿主注入），无图绘绢帛占位 + 墨色“封”字。 */
+@Composable
+private fun CoverThumb(
+    coverUrl: String?,
+    onClick: () -> Unit,
+    onClear: () -> Unit,
+) {
+    Box(
+        Modifier
+            .width(90.dp)
+            .aspectRatio(90f / 126f)
+            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(ComponentTokens.bgSurface)
+            .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(ComponentTokens.cardRadius))
+            .clickableNoRipple { if (coverUrl.isNullOrBlank()) onClick() else onClear() },
+        contentAlignment = Alignment.Center,
+    ) {
+        BasicText(
+            if (coverUrl.isNullOrBlank()) "封" else "封面",
+            style = TextStyle(
+                color = ComponentTokens.textTertiary,
+                fontSize = 13.sp,
+                fontFamily = FontFamily.Serif,
+            ),
+        )
+    }
+}
+
+@Composable
+private fun SortChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
+            .background(if (selected) ComponentTokens.colorGlow else ComponentTokens.bgSurface)
+            .border(
+                1.dp,
+                if (selected) EasternTokens.gold else EasternTokens.goldStroke,
+                RoundedCornerShape(ComponentTokens.buttonRadius),
+            )
+            .clickableNoRipple(onClick)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+    ) {
+        BasicText(
+            label,
+            style = TextStyle(
+                color = if (selected) ComponentTokens.textPrimary else ComponentTokens.textSecondary,
+                fontSize = 12.sp,
+                fontFamily = FontFamily.SansSerif,
+            ),
+        )
+    }
+}
