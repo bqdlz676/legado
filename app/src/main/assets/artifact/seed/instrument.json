@@ -1,7 +1,7 @@
 {
   "schema": "artifact-seed/v1",
   "category": "instrument",
-  "count": 4,
+  "count": 8,
   "entries": [
     {
       "id": "instrument-jiaowei",
@@ -15,7 +15,9 @@
       ],
       "source": "《后汉书·蔡邕传》；《琴史》(朱长文)",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "instrument-haozhong"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -31,7 +33,9 @@
       ],
       "source": "《琴史》(朱长文)；《西京杂记》",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "instrument-raoliang"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -47,7 +51,9 @@
       ],
       "source": "《列子·汤问》；《琴史》(朱长文)",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "instrument-lvqi"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -63,7 +69,81 @@
       ],
       "source": "《琴史》(朱长文)",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "instrument-jiaowei"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "instrument-jiuxiaohuanpei",
+      "name": "九霄环佩",
+      "type": "instrument",
+      "headline": "九霄环佩 · 名琴",
+      "body": "唐代伏羲式琴，传世唐琴之冠，今藏故宫博物院。",
+      "detail": "九霄环佩为盛唐雷氏所斫伏羲式琴，琴背刻「九霄环佩」四字；声音温劲松透，为存世唐琴代表作。种子释义为公版馆藏著录合成口径。",
+      "aliases": [
+        "九霄环佩琴"
+      ],
+      "source": "故宫博物院藏琴著录；《琴史》(朱长文)",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "instrument-dashengyiyin"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "instrument-dashengyiyin",
+      "name": "大圣遗音",
+      "type": "instrument",
+      "headline": "大圣遗音 · 名琴",
+      "body": "唐代神农式琴，琴背刻「大圣遗音」，今藏故宫博物院。",
+      "detail": "大圣遗音为唐至德元年款神农式琴，清宫旧藏；琴名与腹款并见，是唐琴断代的标尺之一。种子释义为公版馆藏著录合成口径。",
+      "aliases": [
+        "大圣遗音琴"
+      ],
+      "source": "故宫博物院藏琴著录；《琴史》(朱长文)",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "instrument-jiuxiaohuanpei"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "instrument-baina",
+      "name": "百衲琴",
+      "type": "instrument",
+      "headline": "百衲琴 · 名琴",
+      "body": "唐李勉取漆桶杂木斫琴，拼合如衲，谓之百衲琴，见《唐国史补》。",
+      "detail": "百衲琴以多块桐木拼合为面，形似僧衣百衲故名；唐相李勉善斫琴，此为斫琴史上拼板工艺之始。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "百纳琴"
+      ],
+      "source": "《唐国史补》(李肇)；《琴史》(朱长文)",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "instrument-jiaowei"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "instrument-luwang",
+      "name": "潞王琴",
+      "type": "instrument",
+      "headline": "潞王琴 · 名琴",
+      "body": "明潞王朱常淓斫琴，琴背有「潞国制」款，世称潞王琴。",
+      "detail": "潞王琴为明末潞王朱常淓所斫，形制端整、款识分明；传世数量较多，为明琴断代参照之一。出处以著录为准，出处待核。种子释义为公版著录辑录合成口径。",
+      "aliases": [
+        "潞国制琴"
+      ],
+      "source": "明清琴学著录（待核）",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "instrument-baina"
+      ],
       "longitude": null,
       "latitude": null
     }

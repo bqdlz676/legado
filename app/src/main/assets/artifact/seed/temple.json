@@ -1,7 +1,7 @@
 {
   "schema": "artifact-seed/v1",
   "category": "temple",
-  "count": 4,
+  "count": 8,
   "entries": [
     {
       "id": "temple-baimasi",
@@ -15,7 +15,9 @@
       ],
       "source": "《洛阳伽蓝记》；《高僧传》；Wikipedia 公开历史建筑条目(CC BY-SA)",
       "relatedPlaceId": "place-baimasi",
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "temple-famen"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -31,7 +33,9 @@
       ],
       "source": "《洛阳伽蓝记》；Wikipedia 公开历史建筑条目(CC BY-SA)",
       "relatedPlaceId": "place-shaolin",
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "temple-guoqing"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -47,7 +51,9 @@
       ],
       "source": "《高僧传》；Wikipedia 公开历史建筑条目(CC BY-SA)",
       "relatedPlaceId": "place-lingyin",
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "temple-qixia"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -63,7 +69,81 @@
       ],
       "source": "《洛阳伽蓝记》；Wikipedia 公开历史建筑条目(CC BY-SA)",
       "relatedPlaceId": "place-famen",
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "temple-baimasi"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "temple-qixia",
+      "name": "栖霞寺",
+      "type": "temple",
+      "headline": "栖霞寺 · 古刹",
+      "body": "南齐永明年间建于摄山（今南京栖霞山），三论宗祖庭之一。",
+      "detail": "栖霞寺在南京东北摄山，南齐明僧绍舍宅为寺，僧朗于此弘三论之学；隋建舍利塔，千佛岩凿像。relatedPlaceId 为跳转挂点，主键归 D3 回填。",
+      "aliases": [
+        "摄山栖霞寺"
+      ],
+      "source": "《高僧传》；《续高僧传》",
+      "relatedPlaceId": "place-qixiasi",
+      "relatedArtifactIds": [
+        "temple-lingyin"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "temple-guoqing",
+      "name": "国清寺",
+      "type": "temple",
+      "headline": "国清寺 · 古刹",
+      "body": "隋开皇十八年建，天台山麓，天台宗祖庭。",
+      "detail": "国清寺在浙江天台山南麓，隋开皇十八年（598）晋王杨广承智者大师遗意所建；天台宗根本道场，唐时日本、新罗僧多来受法。relatedPlaceId 为跳转挂点，主键归 D3 回填。",
+      "aliases": [
+        "天台国清寺"
+      ],
+      "source": "《续高僧传》；《国清百录》",
+      "relatedPlaceId": "place-guoqingsi",
+      "relatedArtifactIds": [
+        "temple-shaolin"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "temple-hanshan",
+      "name": "寒山寺",
+      "type": "temple",
+      "headline": "寒山寺 · 古刹",
+      "body": "苏州枫桥，唐张继《枫桥夜泊》「姑苏城外寒山寺，夜半钟声到客船」。",
+      "detail": "寒山寺在苏州枫桥畔，唐张继《枫桥夜泊》「姑苏城外寒山寺，夜半钟声到客船」传诵，遂为吴中名刹。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "枫桥寺"
+      ],
+      "source": "张继《枫桥夜泊》；地方志乘",
+      "relatedPlaceId": "place-hanshansi",
+      "relatedArtifactIds": [
+        "temple-lingyin"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "temple-daciensi",
+      "name": "大慈恩寺",
+      "type": "temple",
+      "headline": "大慈恩寺 · 古刹",
+      "body": "唐高宗为文德皇后所立，玄奘于此译经、建大雁塔。",
+      "detail": "大慈恩寺在长安，唐贞观二十二年太子李治为文德皇后所立；玄奘于此主持译经，寺内大雁塔为藏经而建。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "慈恩寺"
+      ],
+      "source": "《大慈恩寺三藏法师传》；《旧唐书》",
+      "relatedPlaceId": "place-daciensi",
+      "relatedArtifactIds": [
+        "temple-baimasi"
+      ],
       "longitude": null,
       "latitude": null
     }

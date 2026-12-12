@@ -1,0 +1,80 @@
+{
+ "id": "columbus_atlantic",
+ "title": "大航海哥伦布",
+ "era": "1492",
+ "context": "1492年，哥伦布率圣玛利亚号、平塔号、尼尼亚号自帕洛斯港出海，经加那利群岛补给，横渡大西洋抵达巴哈马群岛。",
+ "rounds": 10,
+ "dailyLi": 80,
+ "sides": [
+  { "id": "spain", "name": "卡斯蒂利亚", "role": "OWN" },
+  { "id": "taino", "name": "泰诺居民", "role": "ENEMY" }
+ ],
+ "route": [
+  {
+   "name": "帕洛斯-德拉弗龙特拉",
+   "lat": 37.2394,
+   "lng": -6.8853,
+   "confidence": "high",
+   "basis": "西班牙南部里奥廷托河口；首航启航港"
+  },
+  {
+   "name": "加那利群岛（戈梅拉岛补给港）",
+   "lat": 28.0997,
+   "lng": -16.6222,
+   "confidence": "outline",
+   "basis": "特内里费 / 戈梅拉补给港取岛级概位"
+  },
+  {
+   "name": "圣萨尔瓦多岛",
+   "lat": 24.0667,
+   "lng": -74.4333,
+   "confidence": "outline",
+   "basis": "巴哈马群岛；具体登岸岛归属学界有争议，必须标概位"
+  }
+ ],
+ "armies": [
+  {
+   "id": "flagship_fleet",
+   "name": "旗舰船队",
+   "side": "spain",
+   "strength": 2,
+   "type": "regular",
+   "lat": 37.2394,
+   "lng": -6.8853
+  },
+  {
+   "id": "pinta_nina",
+   "name": "平塔-尼尼亚分队",
+   "side": "spain",
+   "strength": 1,
+   "type": "auxiliary",
+   "lat": 28.0997,
+   "lng": -16.6222
+  },
+  {
+   "id": "settlers",
+   "name": "随行殖民者",
+   "side": "spain",
+   "strength": 1,
+   "type": "auxiliary",
+   "lat": 24.0667,
+   "lng": -74.4333
+  },
+  {
+   "id": "taino_village",
+   "name": "泰诺村居",
+   "side": "taino",
+   "strength": 1,
+   "type": "regular",
+   "lat": 24.0667,
+   "lng": -74.4333
+  }
+ ],
+ "victory": { "side": "spain" },
+ "disclaimer": null,
+ "counterfactual": false,
+ "_notes": [
+  "坐标来自公开地理事实，概位非测绘；outline 条目为岛级 / 岸段概位，具体登岸岛学界存疑，非古迹复原坐标。",
+  "兵力为推演相对值，非史实人员记录。"
+ ]
+}

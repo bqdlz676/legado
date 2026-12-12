@@ -1,0 +1,103 @@
+{
+ "id": "viking_sea",
+ "title": "维京渡海",
+ "era": "8—11世纪",
+ "context": "维京长船自挪威峡湾出海，掠设得兰、奥克尼，横北大西洋抵冰岛，再南下不列颠，入据约克丹麦法区。",
+ "rounds": 15,
+ "dailyLi": 50,
+ "sides": [
+  { "id": "viking", "name": "维京船队", "role": "OWN" },
+  { "id": "saxon", "name": "盎格鲁-撒克逊", "role": "ENEMY" }
+ ],
+ "route": [
+  {
+   "name": "奥斯陆峡湾",
+   "lat": 59.9139,
+   "lng": 10.7522,
+   "confidence": "high",
+   "basis": "挪威奥斯陆；峡湾出航口"
+  },
+  {
+   "name": "设得兰群岛",
+   "lat": 60.1544,
+   "lng": -1.1455,
+   "confidence": "outline",
+   "basis": "英国北方群岛；航线停靠概位"
+  },
+  {
+   "name": "奥克尼群岛",
+   "lat": 58.9850,
+   "lng": -2.9500,
+   "confidence": "outline",
+   "basis": "苏格兰以北群岛；航线停靠概位"
+  },
+  {
+   "name": "冰岛（雷克雅未克一带）",
+   "lat": 64.1466,
+   "lng": -21.9426,
+   "confidence": "outline",
+   "basis": "北大西洋航线节点；登陆岸段概位"
+  },
+  {
+   "name": "约克",
+   "lat": 53.9609,
+   "lng": -1.0873,
+   "confidence": "high",
+   "basis": "英格兰北部古都；丹麦法区核心"
+  }
+ ],
+ "armies": [
+  {
+   "id": "longship_main",
+   "name": "长船队主力",
+   "side": "viking",
+   "strength": 3,
+   "type": "regular",
+   "lat": 59.9139,
+   "lng": 10.7522
+  },
+  {
+   "id": "raiding_band",
+   "name": "劫掠分队",
+   "side": "viking",
+   "strength": 2,
+   "type": "auxiliary",
+   "lat": 58.9850,
+   "lng": -2.9500
+  },
+  {
+   "id": "iceland_settlers",
+   "name": "冰岛定居队",
+   "side": "viking",
+   "strength": 1,
+   "type": "auxiliary",
+   "lat": 64.1466,
+   "lng": -21.9426
+  },
+  {
+   "id": "york_garrison",
+   "name": "约克郡守军",
+   "side": "saxon",
+   "strength": 2,
+   "type": "regular",
+   "lat": 53.9609,
+   "lng": -1.0873
+  },
+  {
+   "id": "mercian_militia",
+   "name": "麦西亚戍军",
+   "side": "saxon",
+   "strength": 2,
+   "type": "regular",
+   "lat": 53.9609,
+   "lng": -1.0873
+  }
+ ],
+ "victory": { "side": "viking" },
+ "disclaimer": null,
+ "counterfactual": false,
+ "_notes": [
+  "坐标来自公开地理事实，概位非测绘；outline 条目为群岛 / 岸段概位，非古港复原坐标。",
+  "兵力为推演相对值，非史实兵力记录。"
+ ]
+}

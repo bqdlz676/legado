@@ -1,7 +1,7 @@
 {
   "schema": "artifact-seed/v1",
   "category": "textile",
-  "count": 4,
+  "count": 8,
   "entries": [
     {
       "id": "textile-shujin",
@@ -15,7 +15,9 @@
       ],
       "source": "《蜀锦谱》；《天工开物》",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "textile-songjin"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -32,7 +34,9 @@
       ],
       "source": "《陶说》；陆龟蒙诗；《天工开物》",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "textile-xingbaici"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -48,7 +52,9 @@
       ],
       "source": "《陶说》；《天工开物》",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "textile-yueqingci"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -64,7 +70,82 @@
       ],
       "source": "《天工开物·乃服》；《蜀锦谱》",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "textile-yunjin"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "textile-yunjin",
+      "name": "云锦",
+      "type": "textile",
+      "headline": "云锦 · 名锦",
+      "body": "南京所织提花锦，明清织造局供奉御用，纹样如云霞。",
+      "detail": "云锦产自南京，以金银线、孔雀羽入织，妆花技法称绝；明清设江宁织造局供奉内廷，「灿若云霞」故名。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "南京云锦"
+      ],
+      "source": "《天工开物·乃服》；《江宁府志》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "textile-shujin"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "textile-songjin",
+      "name": "宋锦",
+      "type": "textile",
+      "headline": "宋锦 · 名锦",
+      "body": "苏州所织锦，纹样承宋制，故称宋锦。",
+      "detail": "宋锦产自苏州，经纬三色以上多重织物，图案多仿宋院画与几何骨架；明清时与云锦、蜀锦并称三大名锦。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "苏州宋锦"
+      ],
+      "source": "《天工开物·乃服》；《蜀锦谱》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "textile-yunjin"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "textile-liaoling",
+      "name": "缭绫",
+      "type": "textile",
+      "headline": "缭绫 · 名织",
+      "body": "白居易《缭绫》：「缭绫缭绫何所似，不似罗绡与纨绮。」",
+      "detail": "缭绫为唐代越州所织文绫，织工极繁、价重一时；白诗咏其「地铺白烟花簇雪」，并叹织妇之劳。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "越州缭绫"
+      ],
+      "source": "白居易《缭绫》；《新唐书·地理志》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "textile-kesi"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "textile-luo",
+      "name": "罗",
+      "type": "textile",
+      "headline": "罗 · 名织",
+      "body": "《天工开物·乃服》记罗为「纠经纬而成」的轻薄织物。",
+      "detail": "罗为绞经组织织物，孔眼疏朗、轻薄透气，古为夏服与帐幔之材；《天工开物》列于乃服篇，与绫、绸并举。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "罗纱",
+        "轻罗"
+      ],
+      "source": "《天工开物·乃服》；《释名·释采帛》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "textile-liaoling"
+      ],
       "longitude": null,
       "latitude": null
     }

@@ -15,7 +15,12 @@
       "relatedPlaceId": null,
       "relatedArtifactIds": [],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "state_cult",
+      "duty": "昊天之上帝，周代最高天神祀典之首",
+      "originCitation": "《周礼·春官·大宗伯》",
+      "sourceAnchor": "周礼.txt:331",
+      "tier": "L3"
     },
     {
       "id": "deity-02",
@@ -32,7 +37,12 @@
         "deity-34"
       ],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "state_cult",
+      "duty": "日神，王宫之祭",
+      "originCitation": "《周礼·春官·大宗伯》；《礼记·祭义》",
+      "sourceAnchor": "周礼.txt:331；礼记.txt:2672",
+      "tier": "L2"
     },
     {
       "id": "deity-03",
@@ -48,7 +58,12 @@
         "deity-02"
       ],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "state_cult",
+      "duty": "月神，夜明之祭",
+      "originCitation": "《礼记·祭义》；《周礼·春官·大宗伯》",
+      "sourceAnchor": "礼记.txt:2672；周礼.txt:331",
+      "tier": "L3"
     },
     {
       "id": "deity-04",
@@ -64,7 +79,12 @@
         "deity-05"
       ],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "state_cult",
+      "duty": "司中，天星命籍之祀",
+      "originCitation": "《周礼·春官·大宗伯》",
+      "sourceAnchor": "周礼.txt:331",
+      "tier": "L3"
     },
     {
       "id": "deity-05",
@@ -82,7 +102,12 @@
         "deity-33"
       ],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "state_cult",
+      "duty": "司命，主命籍之祀",
+      "originCitation": "《周礼·春官·大宗伯》；《礼记·祭法》",
+      "sourceAnchor": "周礼.txt:331；礼记.txt:2680",
+      "tier": "L2"
     },
     {
       "id": "deity-06",
@@ -100,7 +125,13 @@
         "deity-07"
       ],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "state_cult",
+      "duty": "风师，风伯之祀",
+      "originCitation": "《周礼·春官·大宗伯》；《楚辞补注·远游》",
+      "sourceAnchor": "周礼.txt:331；楚辞补注.txt:36；楚辞补注.txt:135",
+      "variantNote": "飞廉 / 飞亷风伯说见《远游》及注；飞廉是否即风师，诸说待核，不仲裁取舍",
+      "tier": "L3"
     },
     {
       "id": "deity-07",
@@ -119,7 +150,13 @@
         "deity-29"
       ],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "state_cult",
+      "duty": "雨师，雨神之祀",
+      "originCitation": "《周礼·春官·大宗伯》；《楚辞补注》",
+      "sourceAnchor": "周礼.txt:331；楚辞补注.txt:36；楚辞补注.txt:64",
+      "variantNote": "屏翳或曰云师 / 雨师 / 风师，诸说并存，不仲裁",
+      "tier": "L2"
     },
     {
       "id": "deity-08",
@@ -140,7 +177,13 @@
         "deity-45"
       ],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "state_cult",
+      "duty": "社神，平九州、土地之神",
+      "originCitation": "《礼记·祭法》；《说文解字·示部》",
+      "sourceAnchor": "礼记.txt:2684；说文解字.txt:68",
+      "disambiguation": "与条目 25 五神·后土同名异轨：本项为平九州受祀之社；五神后土为土正，分立两条",
+      "tier": "L2"
     },
     {
       "id": "deity-09",
@@ -159,7 +202,12 @@
         "deity-08"
       ],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "state_cult",
+      "duty": "稷神，谷神，周弃受祀",
+      "originCitation": "《礼记·祭法》；《诗经·大雅·生民》",
+      "sourceAnchor": "礼记.txt:2684；诗经.txt:1642；诗经.txt:1646；诗经.txt:1649",
+      "tier": "L2"
     },
     {
       "id": "deity-10",
@@ -179,7 +227,12 @@
       "relatedPlaceId": null,
       "relatedArtifactIds": [],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "state_cult",
+      "duty": "五岳山川群神之祀",
+      "originCitation": "《周礼·春官·大宗伯》；《尔雅·释山》",
+      "sourceAnchor": "周礼.txt:331；尔雅.txt:956",
+      "tier": "L2"
     },
     {
       "id": "deity-11",
@@ -198,7 +251,12 @@
       "relatedPlaceId": null,
       "relatedArtifactIds": [],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "state_cult",
+      "duty": "四渎川水之祀",
+      "originCitation": "《尔雅·释水》",
+      "sourceAnchor": "尔雅.txt:999；尔雅.txt:1000",
+      "tier": "L3"
     },
     {
       "id": "deity-12",
@@ -212,7 +270,12 @@
       "relatedPlaceId": null,
       "relatedArtifactIds": [],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "state_cult",
+      "duty": "山林川谷丘陵所出之神",
+      "originCitation": "《礼记·祭法》；《周礼·春官·大宗伯》",
+      "sourceAnchor": "礼记.txt:2672；周礼.txt:331",
+      "tier": "L2"
     },
     {
       "id": "deity-13",
@@ -226,7 +289,13 @@
       "relatedPlaceId": null,
       "relatedArtifactIds": [],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "state_cult",
+      "duty": "户神，五祀之一，主门户",
+      "originCitation": "《礼记·月令》；《礼记·祭法》",
+      "sourceAnchor": "礼记.txt:875；礼记.txt:2680",
+      "variantNote": "月令五祀户；《祭法》2680 为七祀 / 五祀并存段，主锚以月令为准",
+      "tier": "L2"
     },
     {
       "id": "deity-14",
@@ -240,7 +309,13 @@
       "relatedPlaceId": null,
       "relatedArtifactIds": [],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "state_cult",
+      "duty": "灶神，五祀之一，主灶火",
+      "originCitation": "《礼记·月令》；《礼记·祭法》",
+      "sourceAnchor": "礼记.txt:945；礼记.txt:2680",
+      "variantNote": "月令五祀灶；《祭法》2680 为七祀 / 五祀并存段，主锚以月令为准",
+      "tier": "L2"
     },
     {
       "id": "deity-15",
@@ -256,7 +331,13 @@
         "deity-46"
       ],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "state_cult",
+      "duty": "门神（五祀），主门户守卫",
+      "originCitation": "《礼记·月令》；《礼记·祭法》",
+      "sourceAnchor": "礼记.txt:1013；礼记.txt:2680",
+      "disambiguation": "祀典门神；与条目 46 民间神荼 / 郁垒分立，不合并",
+      "tier": "L2"
     },
     {
       "id": "deity-16",
@@ -270,7 +351,13 @@
       "relatedPlaceId": null,
       "relatedArtifactIds": [],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "state_cult",
+      "duty": "行神，五祀之一，主道路",
+      "originCitation": "《礼记·月令》；《礼记·祭法》",
+      "sourceAnchor": "礼记.txt:1093；礼记.txt:2680",
+      "variantNote": "月令五祀行；《祭法》2680 为七祀 / 五祀并存段，主锚以月令为准",
+      "tier": "L2"
     },
     {
       "id": "deity-17",
@@ -286,7 +373,13 @@
       "relatedPlaceId": null,
       "relatedArtifactIds": [],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "state_cult",
+      "duty": "中霤神，主宅内之祀",
+      "originCitation": "《礼记·月令》；《礼记·祭法》",
+      "sourceAnchor": "礼记.txt:1009；礼记.txt:2680",
+      "variantNote": "霤 / 溜通假：《礼记》正文作中溜，注疏作中霤",
+      "tier": "L2"
     },
     {
       "id": "deity-18",
@@ -304,7 +397,12 @@
         "deity-23"
       ],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "state_cult",
+      "duty": "孟春之帝，木德",
+      "originCitation": "《礼记·月令》",
+      "sourceAnchor": "礼记.txt:875",
+      "tier": "L3"
     },
     {
       "id": "deity-19",
@@ -320,7 +418,12 @@
         "deity-24"
       ],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "state_cult",
+      "duty": "孟夏之帝，火德",
+      "originCitation": "《礼记·月令》",
+      "sourceAnchor": "礼记.txt:945",
+      "tier": "L3"
     },
     {
       "id": "deity-20",
@@ -336,7 +439,12 @@
         "deity-25"
       ],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "state_cult",
+      "duty": "中央之帝，土德",
+      "originCitation": "《礼记·月令》",
+      "sourceAnchor": "礼记.txt:1009",
+      "tier": "L3"
     },
     {
       "id": "deity-21",
@@ -354,7 +462,12 @@
         "deity-26"
       ],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "state_cult",
+      "duty": "孟秋之帝，金德",
+      "originCitation": "《礼记·月令》",
+      "sourceAnchor": "礼记.txt:1013",
+      "tier": "L3"
     },
     {
       "id": "deity-22",
@@ -370,7 +483,12 @@
         "deity-27"
       ],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "state_cult",
+      "duty": "孟冬之帝，水德",
+      "originCitation": "《礼记·月令》",
+      "sourceAnchor": "礼记.txt:1093",
+      "tier": "L3"
     },
     {
       "id": "deity-23",
@@ -386,7 +504,13 @@
         "deity-18"
       ],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "state_cult",
+      "duty": "木正 / 春神",
+      "originCitation": "《礼记·月令》；《春秋左传·昭公二十九年》",
+      "sourceAnchor": "礼记.txt:875；春秋左传.txt:3439",
+      "parentId": "deity-18",
+      "tier": "L2"
     },
     {
       "id": "deity-24",
@@ -402,7 +526,14 @@
         "deity-19"
       ],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "state_cult",
+      "duty": "火正 / 夏神",
+      "originCitation": "《礼记·月令》；《春秋左传·昭公二十九年》",
+      "sourceAnchor": "礼记.txt:945；春秋左传.txt:3439",
+      "variantNote": "诸说：月令配炎帝；《左传》作颛顼氏有子曰犁，为祝融",
+      "parentId": "deity-19",
+      "tier": "L2"
     },
     {
       "id": "deity-25",
@@ -419,7 +550,14 @@
         "deity-08"
       ],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "state_cult",
+      "duty": "土正 / 中央神",
+      "originCitation": "《礼记·月令》；《春秋左传·昭公二十九年》",
+      "sourceAnchor": "礼记.txt:1009；春秋左传.txt:3439",
+      "disambiguation": "与条目 8 社神（后土）同名异轨：本项为五神土正；社神为平九州受祀之社，分立两条",
+      "parentId": "deity-20",
+      "tier": "L2"
     },
     {
       "id": "deity-26",
@@ -435,7 +573,13 @@
         "deity-21"
       ],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "state_cult",
+      "duty": "金正 / 秋神",
+      "originCitation": "《礼记·月令》；《春秋左传·昭公二十九年》",
+      "sourceAnchor": "礼记.txt:1013；春秋左传.txt:3439",
+      "parentId": "deity-21",
+      "tier": "L2"
     },
     {
       "id": "deity-27",
@@ -451,7 +595,13 @@
         "deity-22"
       ],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "state_cult",
+      "duty": "水正 / 冬神",
+      "originCitation": "《礼记·月令》；《春秋左传·昭公二十九年》",
+      "sourceAnchor": "礼记.txt:1093；春秋左传.txt:3439",
+      "parentId": "deity-22",
+      "tier": "L2"
     },
     {
       "id": "deity-28",
@@ -465,7 +615,12 @@
       "relatedPlaceId": null,
       "relatedArtifactIds": [],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "myth",
+      "duty": "九歌所尊天神之首",
+      "originCitation": "《楚辞·九歌·东皇太一》",
+      "sourceAnchor": "楚辞补注.txt:49",
+      "tier": "L3"
     },
     {
       "id": "deity-29",
@@ -483,7 +638,13 @@
         "deity-07"
       ],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "myth",
+      "duty": "云神",
+      "originCitation": "《楚辞·九歌·云中君》",
+      "sourceAnchor": "楚辞补注.txt:50；楚辞补注.txt:64",
+      "variantNote": "诸说：丰隆或曰云师 / 雷师；一曰屏翳，与雨师条目跨见",
+      "tier": "L2"
     },
     {
       "id": "deity-30",
@@ -499,7 +660,13 @@
         "deity-31"
       ],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "myth",
+      "duty": "湘水之神",
+      "originCitation": "《楚辞·九歌·湘君》",
+      "sourceAnchor": "楚辞补注.txt:51；楚辞补注.txt:65",
+      "variantNote": "诸说：水神说与二妃说并存，不仲裁",
+      "tier": "L2"
     },
     {
       "id": "deity-31",
@@ -515,7 +682,13 @@
         "deity-30"
       ],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "myth",
+      "duty": "湘水之妃",
+      "originCitation": "《楚辞·九歌·湘夫人》",
+      "sourceAnchor": "楚辞补注.txt:52；楚辞补注.txt:66",
+      "variantNote": "二妃说与湘水神说并存，不仲裁",
+      "tier": "L2"
     },
     {
       "id": "deity-32",
@@ -531,7 +704,12 @@
         "deity-33"
       ],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "myth",
+      "duty": "主寿命之神",
+      "originCitation": "《楚辞·九歌·大司命》",
+      "sourceAnchor": "楚辞补注.txt:53",
+      "tier": "L3"
     },
     {
       "id": "deity-33",
@@ -547,7 +725,12 @@
         "deity-32"
       ],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "myth",
+      "duty": "主子嗣 / 幼命之神",
+      "originCitation": "《楚辞·九歌·少司命》",
+      "sourceAnchor": "楚辞补注.txt:54",
+      "tier": "L3"
     },
     {
       "id": "deity-34",
@@ -563,7 +746,13 @@
         "deity-02"
       ],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "myth",
+      "duty": "楚辞日神",
+      "originCitation": "《楚辞·九歌·东君》",
+      "sourceAnchor": "楚辞补注.txt:55；楚辞补注.txt:72",
+      "disambiguation": "与条目 2 祀典日神互参不合并：东君为九歌日神，日神为国家祀典",
+      "tier": "L2"
     },
     {
       "id": "deity-35",
@@ -577,7 +766,12 @@
       "relatedPlaceId": null,
       "relatedArtifactIds": [],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "myth",
+      "duty": "河神",
+      "originCitation": "《楚辞·九歌·河伯》",
+      "sourceAnchor": "楚辞补注.txt:56",
+      "tier": "L3"
     },
     {
       "id": "deity-36",
@@ -591,7 +785,12 @@
       "relatedPlaceId": null,
       "relatedArtifactIds": [],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "myth",
+      "duty": "山林之鬼 / 山神",
+      "originCitation": "《楚辞·九歌·山鬼》",
+      "sourceAnchor": "楚辞补注.txt:57",
+      "tier": "L3"
     },
     {
       "id": "deity-37",
@@ -605,7 +804,13 @@
       "relatedPlaceId": null,
       "relatedArtifactIds": [],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "myth",
+      "duty": "洛水女神（神话）",
+      "originCitation": "《楚辞·离骚》及注",
+      "sourceAnchor": "楚辞补注.txt:36",
+      "variantNote": "《洛神赋》后世文献不入库作源",
+      "tier": "L3"
     },
     {
       "id": "deity-38",
@@ -619,7 +824,13 @@
       "relatedPlaceId": null,
       "relatedArtifactIds": [],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "myth",
+      "duty": "日御（神话）",
+      "originCitation": "《楚辞·离骚》及注",
+      "sourceAnchor": "楚辞补注.txt:36",
+      "variantNote": "注引《山海经》，库内无正文，不作库内源",
+      "tier": "L3"
     },
     {
       "id": "deity-39",
@@ -633,7 +844,12 @@
       "relatedPlaceId": null,
       "relatedArtifactIds": [],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "myth",
+      "duty": "月御（神话）",
+      "originCitation": "《楚辞·离骚》及注",
+      "sourceAnchor": "楚辞补注.txt:36",
+      "tier": "L3"
     },
     {
       "id": "deity-40",
@@ -650,7 +866,16 @@
         "deity-42"
       ],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "taoist",
+      "duty": "史源未载：《典略》仅记三官手书祭仪，人格神定型职司待道藏本复核（S-13 待核）",
+      "originCitation": "《三国志》卷八《张鲁传》裴注引《典略》",
+      "sourceAnchor": "S-05",
+      "tier": "L3",
+      "licenseRegistered": false,
+      "relations": [
+        "三官同列；库内「天官」仅《周礼》官制篇名，无三官神格正文"
+      ]
     },
     {
       "id": "deity-41",
@@ -667,7 +892,16 @@
         "deity-42"
       ],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "taoist",
+      "duty": "史源未载：《典略》仅记三官手书祭仪，人格神定型职司待道藏本复核（S-13 待核）",
+      "originCitation": "《三国志》卷八《张鲁传》裴注引《典略》",
+      "sourceAnchor": "S-05",
+      "tier": "L3",
+      "licenseRegistered": false,
+      "relations": [
+        "三官同列；库内「地官」仅《周礼》官制篇名，无地官神格正文"
+      ]
     },
     {
       "id": "deity-42",
@@ -684,7 +918,16 @@
         "deity-41"
       ],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "taoist",
+      "duty": "史源未载：《典略》仅记三官手书祭仪，人格神定型职司待道藏本复核（S-13 待核）",
+      "originCitation": "《三国志》卷八《张鲁传》裴注引《典略》",
+      "sourceAnchor": "S-05",
+      "tier": "L3",
+      "licenseRegistered": false,
+      "relations": [
+        "三官同列；库内「水官」为职官称谓，非三官神"
+      ]
     },
     {
       "id": "deity-43",
@@ -700,7 +943,16 @@
       "relatedPlaceId": null,
       "relatedArtifactIds": [],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "taoist",
+      "duty": "史源未载：《史记·天官书》仅录星名星象，星君神格职司待道藏本复核（S-14 待核）",
+      "originCitation": "《史记》卷二十七《天官书》",
+      "sourceAnchor": "S-12",
+      "tier": "L3",
+      "licenseRegistered": false,
+      "relations": [
+        "与 astronomy 星宿条目区分：星宿是天文星名，星君是神格化条目；二期回源复核拆分"
+      ]
     },
     {
       "id": "deity-44",
@@ -714,7 +966,16 @@
       "relatedPlaceId": null,
       "relatedArtifactIds": [],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "folk",
+      "duty": "史源未载：已核公版史文仅记城隍神俗号神祠，城池守护神定型职司待后续史源补核",
+      "originCitation": "《北齐书》卷二十《慕容俨传》",
+      "sourceAnchor": "S-06",
+      "tier": "L3",
+      "licenseRegistered": false,
+      "relations": [
+        "库内「城隍」《庄子》指城壕 / 城池，非城隍神；神格正文待回源"
+      ]
     },
     {
       "id": "deity-45",
@@ -730,7 +991,13 @@
         "deity-08"
       ],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "folk",
+      "duty": "史源未载：S-11 史源边界待规格裁决，裁决前只作线索登记",
+      "originCitation": "",
+      "disambiguation": "与条目 8 社神同名异轨：本项为民间土地神骨架；社神为国家祀典，分立",
+      "tier": "L3",
+      "licenseRegistered": false
     },
     {
       "id": "deity-46",
@@ -749,7 +1016,14 @@
         "deity-15"
       ],
       "longitude": null,
-      "latitude": null
+      "latitude": null,
+      "system": "folk",
+      "duty": "主阅领万鬼；门户画像二神，左神荼，右郁垒",
+      "originCitation": "《论衡》卷二十二《订鬼篇》；《后汉书》志第五《礼仪志中》刘昭注；《荆楚岁时记》",
+      "sourceAnchor": "S-08；S-09；S-10",
+      "variantNote": "古本《山海经》佚文，转引自《论衡·订鬼》/《后汉书·礼仪志》刘昭注，今本无此段；异文：郁垒一作郁櫑；与条目 15 祀典门神分立",
+      "tier": "L2",
+      "licenseRegistered": false
     }
   ]
 }
