@@ -1,7 +1,6 @@
 package io.legado.app.ui.main.bookshelf
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -45,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.card.CardTokens
 import io.legado.app.ui.components.ShelfParams
+import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.motion.contract.springSpecFor
 import kotlinx.coroutines.delay
 
@@ -81,10 +81,7 @@ fun ShelfBookCard(
         delay(index.coerceAtMost(10) * ShelfTokens.STAGGER_MS)
         reveal.animateTo(
             targetValue = 1f,
-            animationSpec = tween(
-                durationMillis = ShelfTokens.CARD_REVEAL_MS.toInt(),
-                easing = ShelfTokens.cardReveal,
-            ),
+            animationSpec = InkMotion.revealTween(),
         )
     }
 
@@ -92,25 +89,19 @@ fun ShelfBookCard(
     var pressed by remember { mutableStateOf(false) }
     val pressAlpha by animateFloatAsState(
         targetValue = if (pressed) ShelfTokens.PRESS_ALPHA else 0f,
-        animationSpec = tween(ShelfTokens.MICRO_MS.toInt()),
+        animationSpec = InkMotion.pressFadeTween(),
         label = "shelf-card-press",
     )
 
     // —— 前倾：spring 带回弹；按下前倾 5°，松开回正 ——
     val tiltY by animateFloatAsState(
         targetValue = if (pressed) ShelfParams.CARD_TILT_DEGREES.toFloat() else 0f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium,
-        ),
+        animationSpec = InkMotion.pressSpring(),
         label = "shelf-card-tilt-y",
     )
     val tiltX by animateFloatAsState(
         targetValue = if (pressed) -2f else parallax * 2f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium,
-        ),
+        animationSpec = InkMotion.pressSpring(),
         label = "shelf-card-tilt-x",
     )
     // R-V-032：按下不加缩放（缩放会让文字抖动）；只换阴影档位，卡片不压尺寸。点进放大仍由 openProgress 驱动。

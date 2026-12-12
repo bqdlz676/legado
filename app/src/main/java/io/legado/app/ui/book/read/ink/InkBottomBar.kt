@@ -1,5 +1,6 @@
 package io.legado.app.ui.book.read.ink
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -22,8 +23,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -36,6 +39,7 @@ import io.legado.app.audio.sfx.SfxPlaybackEntry
 import io.legado.app.utils.toastOnUi
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.frostGlass
+import io.legado.app.ui.components.motion.InkMotion
 
 /**
  * 阅读底栏（契约第五节：底栏 60dp 用 Compose 全吃）。
@@ -81,7 +85,21 @@ fun InkBottomBar(
         onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
-    if (!visible) {
+    // 进出进度：0 = 收起金线态，1 = 底栏落定；曲线走统一 sheet 弹簧（InkMotion.sheet）。
+    // 首帧按当前 visible 落初值，避免快照 / 首帧把已展开的底栏先渲染成透明；后续开合由
+    // LaunchedEffect 驱动弹簧滑行，离场段保留本体下滑淡出，不直接摘子树。
+    // 命名避开形参 `progress`（阅读进度 0..1）：两者口径不同，不共用一个名字。
+    val barProgress = remember { Animatable(if (visible) 1f else 0f) }
+    LaunchedEffect(visible) {
+        barProgress.animateTo(
+            targetValue = if (visible) 1f else 0f,
+            animationSpec = InkMotion.sheetSpring(),
+        )
+    }
+    val barPx = with(LocalDensity.current) { InkTokens.BOTTOM_BAR_HEIGHT.toPx() }
+    val enter = barProgress.value
+
+    if (!visible && enter <= 0.001f) {
         Box(
             modifier = modifier
                 .fillMaxWidth()
@@ -95,6 +113,10 @@ fun InkBottomBar(
         modifier = modifier
             .fillMaxWidth()
             .height(InkTokens.BOTTOM_BAR_HEIGHT)
+            .graphicsLayer {
+                alpha = enter
+                translationY = (1f - enter) * barPx
+            }
             .frostGlass(shape = barShape)
             // X63：磨砂保底 tint 用预设同色系表面色覆盖，深色预设下底栏不留浅色割裂块。
             .background(palette.surface.copy(alpha = 0.72f), barShape)

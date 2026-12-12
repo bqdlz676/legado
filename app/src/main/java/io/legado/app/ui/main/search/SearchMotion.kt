@@ -1,7 +1,6 @@
 package io.legado.app.ui.main.search
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.Composable
@@ -11,12 +10,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
+import io.legado.app.ui.components.motion.InkMotion
 
 /**
  * 落文 · 搜索页动效件（切片-15 铁律）
  *
- * - 结果 stagger 渐显：逐条浮起，曲线 [SearchTokens.CARD_REVEAL]，顺位错开
- *   [SearchTokens.STAGGER_STEP_MS]（最多错 [SearchTokens.STAGGER_MAX_INDEX] 条）。
+ * - 结果 stagger 渐显：逐条浮起，曲线收口到 [InkMotion.revealTween]（350ms 减速入），
+ *   顺位错开 [SearchTokens.STAGGER_STEP_MS]（最多错 [SearchTokens.STAGGER_MAX_INDEX] 条）。
  * - 聚焦 spring：输入框浮起回弹，曲线 [SearchTokens.FOCUS_SPRING]。
  * - 不挂 Material ripple：clickable 传 indication = null，泛色由条目自绘。
  */
@@ -36,11 +36,7 @@ fun rememberSearchRevealState(index: Int, enabled: Boolean = true): SearchReveal
             SearchTokens.STAGGER_STEP_MS).toLong()
         progress.animateTo(
             targetValue = 1f,
-            animationSpec = tween(
-                durationMillis = SearchTokens.DURATION_CARD.toInt(),
-                delayMillis = stagger.toInt(),
-                easing = SearchTokens.CARD_REVEAL,
-            ),
+            animationSpec = InkMotion.revealTween(delayMillis = stagger.toInt()),
         )
     }
     val p = progress.value
