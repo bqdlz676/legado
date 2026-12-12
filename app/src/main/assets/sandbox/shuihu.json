@@ -7,7 +7,7 @@
     "note": "叙事地理，局部平面坐标，不对应真实经纬度；梁山泊水域为示意范围。"
   },
   "places": [
-    { "id": "sh_liangshanbo", "name": "梁山泊", "type": "water", "x": 50.0, "y": 40.0, "elevation": 0.0, "parentId": null, "patchRef": "shuihu_lake.patch", "sourceChapter": 11, "sourceQuote": null, "tags": ["水域", "总寨"] },
+    { "id": "sh_liangshanbo", "name": "梁山泊", "type": "water", "x": 50.0, "y": 40.0, "elevation": 0.0, "parentId": null, "patchRef": "shuihu_lake.png", "sourceChapter": 11, "sourceQuote": null, "tags": ["水域", "总寨"], "geometry": { "kind": "polygon", "pts": [[38, 30], [62, 30], [64, 48], [54, 54], [42, 50], [36, 40]] } },
     { "id": "sh_zhongyi", "name": "忠义堂", "type": "palace", "x": 50.0, "y": 44.0, "elevation": 3.0, "parentId": "sh_liangshanbo", "patchRef": null, "sourceChapter": 71, "sourceQuote": null, "tags": ["山寨"] },
     { "id": "sh_jingyanggong", "name": "景阳冈", "type": "other", "x": 30.0, "y": 30.0, "elevation": 4.0, "parentId": null, "patchRef": null, "sourceChapter": 23, "sourceQuote": null, "tags": ["山冈", "打虎处"] },
     { "id": "sh_qinghe", "name": "清河县", "type": "other", "x": 28.0, "y": 36.0, "elevation": 0.0, "parentId": null, "patchRef": null, "sourceChapter": 23, "sourceQuote": null, "tags": ["县"] },
@@ -16,7 +16,12 @@
     { "id": "sh_zhujiazhuang", "name": "祝家庄", "type": "other", "x": 54.0, "y": 32.0, "elevation": 1.0, "parentId": null, "patchRef": null, "sourceChapter": 46, "sourceQuote": null, "tags": ["庄园"] },
     { "id": "sh_zengtoushi", "name": "曾头市", "type": "other", "x": 40.0, "y": 48.0, "elevation": 0.0, "parentId": null, "patchRef": null, "sourceChapter": 60, "sourceQuote": null, "tags": ["市镇"] },
     { "id": "sh_erlongshan", "name": "二龙山", "type": "other", "x": 36.0, "y": 52.0, "elevation": 6.0, "parentId": null, "patchRef": null, "sourceChapter": 17, "sourceQuote": null, "tags": ["山寨"] },
-    { "id": "sh_yuncheng", "name": "郓城县", "type": "other", "x": 46.0, "y": 34.0, "elevation": 0.0, "parentId": null, "patchRef": null, "sourceChapter": 18, "sourceQuote": null, "tags": ["县"] }
+    { "id": "sh_yuncheng", "name": "郓城县", "type": "other", "x": 46.0, "y": 34.0, "elevation": 0.0, "parentId": null, "patchRef": null, "sourceChapter": 18, "sourceQuote": null, "tags": ["县"] },
+    { "id": "sh_kuaihuolin", "name": "快活林", "type": "other", "x": 34.0, "y": 44.0, "elevation": 0.0, "parentId": null, "patchRef": null, "sourceChapter": 29, "sourceQuote": null, "tags": ["市井", "酒肆"] },
+    { "id": "sh_yezhulin", "name": "野猪林", "type": "other", "x": 38.0, "y": 26.0, "elevation": 2.0, "parentId": null, "patchRef": null, "sourceChapter": 9, "sourceQuote": null, "tags": ["林莽"] },
+    { "id": "sh_cangzhou", "name": "沧州牢城", "type": "other", "x": 32.0, "y": 18.0, "elevation": 0.0, "parentId": null, "patchRef": null, "sourceChapter": 10, "sourceQuote": null, "tags": ["营寨", "牢城"] },
+    { "id": "sh_qingfengzhai", "name": "清风寨", "type": "other", "x": 60.0, "y": 24.0, "elevation": 3.0, "parentId": null, "patchRef": null, "sourceChapter": 33, "sourceQuote": null, "tags": ["营寨", "寨堡"] },
+    { "id": "sh_yuanyanglou", "name": "鸳鸯楼", "type": "palace", "x": 52.0, "y": 46.0, "elevation": 2.0, "parentId": null, "patchRef": null, "sourceChapter": 31, "sourceQuote": null, "tags": ["府第"] }
   ],
   "persons": [
     { "id": "sh_songjiang", "name": "宋江", "aliases": ["及时雨", "宋公明"], "role": "protagonist", "homePlaceId": "sh_yuncheng", "disambiguationKey": null, "sourceChapter": 18, "sourceQuote": null },
@@ -24,13 +29,30 @@
     { "id": "sh_linchong", "name": "林冲", "aliases": ["豹子头"], "role": "protagonist", "homePlaceId": "sh_zhongyi", "disambiguationKey": null, "sourceChapter": 7, "sourceQuote": null },
     { "id": "sh_luzhishen", "name": "鲁智深", "aliases": ["花和尚", "鲁达"], "role": "supporting", "homePlaceId": "sh_erlongshan", "disambiguationKey": null, "sourceChapter": 3, "sourceQuote": null },
     { "id": "sh_chaogai", "name": "晁盖", "aliases": ["托塔天王"], "role": "supporting", "homePlaceId": "sh_zhongyi", "disambiguationKey": null, "sourceChapter": 14, "sourceQuote": null },
-    { "id": "sh_yangzhi", "name": "杨志", "aliases": ["青面兽"], "role": "supporting", "homePlaceId": "sh_dongjing", "disambiguationKey": null, "sourceChapter": 12, "sourceQuote": null }
+    { "id": "sh_yangzhi", "name": "杨志", "aliases": ["青面兽"], "role": "supporting", "homePlaceId": "sh_dongjing", "disambiguationKey": null, "sourceChapter": 12, "sourceQuote": null },
+    { "id": "sh_wuyong", "name": "吴用", "aliases": ["智多星", "加亮先生"], "role": "supporting", "homePlaceId": "sh_zhongyi", "disambiguationKey": null, "sourceChapter": 14, "sourceQuote": null },
+    { "id": "sh_likui", "name": "李逵", "aliases": ["黑旋风", "铁牛"], "role": "supporting", "homePlaceId": "sh_zhongyi", "disambiguationKey": null, "sourceChapter": 38, "sourceQuote": null },
+    { "id": "sh_lujunyi", "name": "卢俊义", "aliases": ["玉麒麟"], "role": "supporting", "homePlaceId": "sh_damingfu", "disambiguationKey": null, "sourceChapter": 61, "sourceQuote": null },
+    { "id": "sh_gongsunsheng", "name": "公孙胜", "aliases": ["入云龙", "一清道人"], "role": "supporting", "homePlaceId": "sh_zhongyi", "disambiguationKey": null, "sourceChapter": 15, "sourceQuote": null },
+    { "id": "sh_huarong", "name": "花荣", "aliases": ["小李广"], "role": "supporting", "homePlaceId": "sh_qingfengzhai", "disambiguationKey": null, "sourceChapter": 33, "sourceQuote": null },
+    { "id": "sh_daizong", "name": "戴宗", "aliases": ["神行太保"], "role": "supporting", "homePlaceId": "sh_zhongyi", "disambiguationKey": null, "sourceChapter": 38, "sourceQuote": null },
+    { "id": "sh_shiqian", "name": "时迁", "aliases": ["鼓上蚤"], "role": "supporting", "homePlaceId": "sh_zhongyi", "disambiguationKey": null, "sourceChapter": 46, "sourceQuote": null },
+    { "id": "sh_sunerniang", "name": "孙二娘", "aliases": ["母夜叉"], "role": "supporting", "homePlaceId": null, "disambiguationKey": null, "sourceChapter": 27, "sourceQuote": null, "tags": ["十字坡", "无定所"] },
+    { "id": "sh_hushanniang", "name": "扈三娘", "aliases": ["一丈青"], "role": "supporting", "homePlaceId": "sh_zhujiazhuang", "disambiguationKey": null, "sourceChapter": 47, "sourceQuote": null },
+    { "id": "sh_gaoqiu", "name": "高俅", "aliases": ["高太尉"], "role": "supporting", "homePlaceId": "sh_dongjing", "disambiguationKey": null, "sourceChapter": 2, "sourceQuote": null },
+{ "id": "sh_shijin", "name": "史进", "aliases": ["九纹龙"], "role": "supporting", "homePlaceId": "sh_liangshanbo", "disambiguationKey": null, "sourceChapter": 2, "sourceQuote": null, "tags": ["梁山", "史家庄"] },
+{ "id": "sh_yanqing", "name": "燕青", "aliases": ["浪子", "燕小乙"], "role": "supporting", "homePlaceId": "sh_damingfu", "disambiguationKey": null, "sourceChapter": 61, "sourceQuote": null, "tags": ["梁山", "卢府"] },
+{ "id": "sh_huyanzhuo", "name": "呼延灼", "aliases": ["双鞭"], "role": "supporting", "homePlaceId": "sh_liangshanbo", "disambiguationKey": null, "sourceChapter": 55, "sourceQuote": null, "tags": ["梁山", "降将"] }
   ],
   "events": [
     { "id": "sh_ev_3", "name": "拳打镇关西", "year": null, "yearNote": "第三回", "placeIds": ["sh_qinghe"], "personIds": ["sh_luzhishen"], "order": 3, "sourceChapter": 3, "sourceQuote": null },
     { "id": "sh_ev_23", "name": "景阳冈打虎", "year": null, "yearNote": "第二十三回", "placeIds": ["sh_jingyanggong"], "personIds": ["sh_wusong"], "order": 23, "sourceChapter": 23, "sourceQuote": null },
     { "id": "sh_ev_47", "name": "三打祝家庄", "year": null, "yearNote": "第四十六至五十回", "placeIds": ["sh_zhujiazhuang"], "personIds": ["sh_songjiang"], "order": 47, "sourceChapter": 47, "sourceQuote": null },
     { "id": "sh_ev_60", "name": "曾头市晁盖中箭", "year": null, "yearNote": "第六十回", "placeIds": ["sh_zengtoushi"], "personIds": ["sh_chaogai"], "order": 60, "sourceChapter": 60, "sourceQuote": null },
-    { "id": "sh_ev_71", "name": "梁山排座次", "year": null, "yearNote": "第七十一回", "placeIds": ["sh_zhongyi"], "personIds": ["sh_songjiang"], "order": 71, "sourceChapter": 71, "sourceQuote": null }
+    { "id": "sh_ev_71", "name": "梁山排座次", "year": null, "yearNote": "第七十一回", "placeIds": ["sh_zhongyi"], "personIds": ["sh_songjiang"], "order": 71, "sourceChapter": 71, "sourceQuote": null },
+    { "id": "sh_ev_16", "name": "智取生辰纲", "year": null, "yearNote": "第十六回", "placeIds": ["sh_yuncheng"], "personIds": ["sh_wuyong", "sh_chaogai", "sh_yangzhi"], "order": 16, "sourceChapter": 16, "sourceQuote": null },
+    { "id": "sh_ev_31", "name": "血溅鸳鸯楼", "year": null, "yearNote": "第三十一回", "placeIds": ["sh_yuanyanglou"], "personIds": ["sh_wusong"], "order": 31, "sourceChapter": 31, "sourceQuote": null },
+    { "id": "sh_ev_40", "name": "江州劫法场", "year": null, "yearNote": "第四十回", "placeIds": ["sh_dongjing"], "personIds": ["sh_songjiang", "sh_likui", "sh_daizong"], "order": 40, "sourceChapter": 40, "sourceQuote": null },
+    { "id": "sh_ev_82", "name": "全伙受招安", "year": null, "yearNote": "第八十二回", "placeIds": ["sh_dongjing"], "personIds": ["sh_songjiang", "sh_gaoqiu"], "order": 82, "sourceChapter": 82, "sourceQuote": null }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "schema": "artifact-seed/v1",
   "category": "daoist",
-  "count": 4,
+  "count": 8,
   "entries": [
     {
       "id": "daoist-baiyun",
@@ -15,7 +15,9 @@
       ],
       "source": "《云笈七签》；地方志乘",
       "relatedPlaceId": "place-baiyunguan",
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "daoist-chongyang"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -31,7 +33,9 @@
       ],
       "source": "《云笈七签》；《汉天师世家》",
       "relatedPlaceId": "place-longhushan",
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "daoist-tianshidong"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -47,7 +51,9 @@
       ],
       "source": "《云笈七签》；《史记·老子韩非列传》",
       "relatedPlaceId": "place-louguantai",
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "daoist-qingyang"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -63,7 +69,83 @@
       ],
       "source": "《云笈七签》；地方志乘",
       "relatedPlaceId": "place-qingyanggong",
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "daoist-louguan"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "daoist-chongyang",
+      "name": "重阳宫",
+      "type": "daoist",
+      "headline": "重阳宫 · 道观",
+      "body": "陕西户县，全真道祖庭，王重阳修真与葬骨之地。",
+      "detail": "重阳宫在陕西户县祖庵镇，全真道创立者王重阳修真及身后葬所；元代敕赐「大重阳万寿宫」，碑林存大量全真教碑。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "大重阳万寿宫",
+        "祖庵"
+      ],
+      "source": "《甘水仙源录》；《金莲正宗记》",
+      "relatedPlaceId": "place-chongyanggong",
+      "relatedArtifactIds": [
+        "daoist-baiyun"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "daoist-tianshidong",
+      "name": "天师洞",
+      "type": "daoist",
+      "headline": "天师洞 · 道观",
+      "body": "青城山，传张道陵修炼处，常道观所在。",
+      "detail": "天师洞在四川青城山，古名常道观，传东汉张道陵于此修炼；现存殿宇依山，为青城山道教主宫。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "常道观",
+        "青城山天师洞"
+      ],
+      "source": "《云笈七签》；地方志乘",
+      "relatedPlaceId": "place-qingchengshan",
+      "relatedArtifactIds": [
+        "daoist-shangqing"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "daoist-yongle",
+      "name": "永乐宫",
+      "type": "daoist",
+      "headline": "永乐宫 · 道观",
+      "body": "山西芮城，元代全真宫观，以三清殿壁画著称。",
+      "detail": "永乐宫在山西芮城，元代全真道宫观，原名大纯阳万寿宫；三清殿壁画《朝元图》为元代壁画精品。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "大纯阳万寿宫"
+      ],
+      "source": "《甘水仙源录》；地方志乘",
+      "relatedPlaceId": "place-yonglegong",
+      "relatedArtifactIds": [
+        "daoist-chongyang"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "daoist-xuanmiao",
+      "name": "玄妙观",
+      "type": "daoist",
+      "headline": "玄妙观 · 道观",
+      "body": "苏州，西晋咸宁二年始建，三清殿为江南现存最大宋代木构之一。",
+      "detail": "玄妙观在苏州，西晋咸宁二年（276）始建；三清殿为江南现存最大宋代木构建筑之一。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "天庆观"
+      ],
+      "source": "地方志乘",
+      "relatedPlaceId": "place-xuanmiaoguan",
+      "relatedArtifactIds": [
+        "daoist-baiyun"
+      ],
       "longitude": null,
       "latitude": null
     }

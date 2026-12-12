@@ -1,7 +1,7 @@
 {
   "schema": "artifact-seed/v1",
   "category": "astronomy",
-  "count": 4,
+  "count": 13,
   "entries": [
     {
       "id": "ast-beidou",
@@ -15,7 +15,9 @@
       ],
       "source": "《史记·天官书》；《步天歌》(丹元子)",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "ast-ziweiyuan"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -31,7 +33,9 @@
       ],
       "source": "《诗经》；《史记·天官书》；《步天歌》",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "ast-xin"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -48,7 +52,9 @@
       ],
       "source": "《诗经·豳风·七月》；《史记·天官书》",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "ast-shen"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -64,7 +70,170 @@
       ],
       "source": "《诗经·小雅·大东》；《史记·天官书》；《步天歌》",
       "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "ast-xin"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "ast-suixing",
+      "name": "岁星",
+      "type": "planet",
+      "headline": "岁星 · 五星",
+      "body": "《史记·天官书》列岁星于五星，古以之纪年。",
+      "detail": "岁星即木星，公转约十二年一周天，古人以其所在分野纪年，故称岁星；《天官书》与《汉书·律历志》并有记述。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "木星"
+      ],
+      "source": "《史记·天官书》；《汉书·律历志》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "ast-taibai"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "ast-ziweiyuan",
+      "name": "紫微垣",
+      "type": "asterism",
+      "headline": "紫微垣 · 三垣",
+      "body": "《晋书·天文志》以紫微垣为三垣之首，天帝所居。",
+      "detail": "紫微垣为三垣（紫微、太微、天市）之一，古天文以之象天帝燕居之所，星官环拱北极。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "紫微宫"
+      ],
+      "source": "《晋书·天文志》；《步天歌》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "ast-taiweiyuan"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "ast-yushui",
+      "name": "雨水",
+      "type": "calendar_term",
+      "headline": "雨水 · 二十四节气",
+      "body": "二十四节气之一，在立春之后，见《淮南子·天文训》所载节气体系。",
+      "detail": "雨水为春季第二个节气，取冰雪消融、降水渐多之意；节气体系完整见于《淮南子·天文训》。种子释义为公版古籍辑录合成口径。",
+      "aliases": [],
+      "source": "《淮南子·天文训》",
+      "relatedPlaceId": null,
       "relatedArtifactIds": [],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "ast-taibai",
+      "name": "太白",
+      "type": "planet",
+      "headline": "太白 · 五星",
+      "body": "《史记·天官书》：「察日行以处位太白。」即金星。",
+      "detail": "太白即金星，晨见为启明、夕见为长庚；古以主兵象，故有「太白经天」之占。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "金星",
+        "启明",
+        "长庚"
+      ],
+      "source": "《史记·天官书》；《诗经·小雅·大东》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "ast-suixing"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "ast-yinghuo",
+      "name": "荧惑",
+      "type": "planet",
+      "headline": "荧惑 · 五星",
+      "body": "《史记·天官书》：「荧惑为孛，外则理兵，内则理政。」即火星。",
+      "detail": "荧惑即火星，其光荧荧、行度复杂有留逆，古以其惑乱得名；占家以荧惑守心为凶象。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "火星"
+      ],
+      "source": "《史记·天官书》；《汉书·天文志》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "ast-taibai"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "ast-taiweiyuan",
+      "name": "太微垣",
+      "type": "asterism",
+      "headline": "太微垣 · 三垣",
+      "body": "《晋书·天文志》三垣之一，天帝南宫、五帝座所在。",
+      "detail": "太微垣在翼、轸之北，含五帝座、三公九卿等星官；古以象朝廷行政之所，与紫微、天市并称三垣。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "太微"
+      ],
+      "source": "《晋书·天文志》；《步天歌》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "ast-ziweiyuan"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "ast-tianshiyuan",
+      "name": "天市垣",
+      "type": "asterism",
+      "headline": "天市垣 · 三垣",
+      "body": "《晋书·天文志》三垣之一，象天子市肆、聚货之区。",
+      "detail": "天市垣在房、心之北，含市楼、车肆、列肆等星官，古以象市易之所；三垣中最南者。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "天市"
+      ],
+      "source": "《晋书·天文志》；《步天歌》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "ast-taiweiyuan"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "ast-chenxing",
+      "name": "辰星",
+      "type": "planet",
+      "headline": "辰星 · 五星",
+      "body": "《史记·天官书》：「辰星，……名曰辰星。」即水星。",
+      "detail": "辰星即水星，去日最近、古以辰配水，故称；以其附日而行，观察最难，占家谓其主刑狱。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "水星"
+      ],
+      "source": "《史记·天官书》；《汉书·律历志》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "ast-yinghuo"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "ast-tianxing",
+      "name": "填星",
+      "type": "planet",
+      "headline": "填星 · 五星",
+      "body": "《史记·天官书》：「填星，……岁填一宿。」即土星。",
+      "detail": "填星（镇星）即土星，约二十八年一周天、岁镇一宿，故名填；古以其色黄、主中央土德。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "镇星",
+        "土星"
+      ],
+      "source": "《史记·天官书》；《汉书·律历志》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "ast-suixing"
+      ],
       "longitude": null,
       "latitude": null
     }

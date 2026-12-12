@@ -1,5 +1,5 @@
 {
-  "schema": "luowen-font-coverage/v1",
+  "schema": "luowen-font-coverage/v2",
   "mandatoryText": "打开书竖排读点字出气泡命中春秋晋国鲁隐公元年前干支己未甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥年月日时代距今公元前后朔望年号释义出处人名地名落文读其知通搜索书名作者正文任意一句",
   "jobs": [
     {
@@ -11,7 +11,15 @@
       "source": "Noto Serif CJK SC Regular (SIL OFL 1.1)",
       "license": "OFL-1.1",
       "coveredChars": 653,
-      "missingChars": ""
+      "missingChars": "",
+      "glyphUnmapped": {
+        "notdef": 1,
+        "featureAlternates": 0,
+        "unmappedGlyphs": [
+          ".notdef"
+        ],
+        "note": "1 个 .notdef 是强制保留的轮廓占位，永不进 cmap；差额其余为 GSUB/GPOS 特性替代形（Inter 的 tnum 等宽数字、等宽的 kern），只经特性触达。所以「glyphs - coveredChars」不等于缺字，缺字只看 missingChars。"
+      }
     },
     {
       "role": "TITLE_SERIF",
@@ -22,7 +30,15 @@
       "source": "Noto Serif CJK SC SemiBold (SIL OFL 1.1)",
       "license": "OFL-1.1",
       "coveredChars": 653,
-      "missingChars": ""
+      "missingChars": "",
+      "glyphUnmapped": {
+        "notdef": 1,
+        "featureAlternates": 0,
+        "unmappedGlyphs": [
+          ".notdef"
+        ],
+        "note": "1 个 .notdef 是强制保留的轮廓占位，永不进 cmap；差额其余为 GSUB/GPOS 特性替代形（Inter 的 tnum 等宽数字、等宽的 kern），只经特性触达。所以「glyphs - coveredChars」不等于缺字，缺字只看 missingChars。"
+      }
     },
     {
       "role": "LABEL_SANS",
@@ -33,7 +49,15 @@
       "source": "Noto Sans CJK SC Light (SIL OFL 1.1)",
       "license": "OFL-1.1",
       "coveredChars": 653,
-      "missingChars": ""
+      "missingChars": "",
+      "glyphUnmapped": {
+        "notdef": 1,
+        "featureAlternates": 0,
+        "unmappedGlyphs": [
+          ".notdef"
+        ],
+        "note": "1 个 .notdef 是强制保留的轮廓占位，永不进 cmap；差额其余为 GSUB/GPOS 特性替代形（Inter 的 tnum 等宽数字、等宽的 kern），只经特性触达。所以「glyphs - coveredChars」不等于缺字，缺字只看 missingChars。"
+      }
     },
     {
       "role": "NUMBER_TABULAR",
@@ -44,7 +68,29 @@
       "source": "Inter Regular, wght=400 instance (SIL OFL 1.1)",
       "license": "OFL-1.1",
       "coveredChars": 17,
-      "missingChars": ""
+      "missingChars": "",
+      "glyphUnmapped": {
+        "notdef": 1,
+        "featureAlternates": 14,
+        "unmappedGlyphs": [
+          ".notdef",
+          "glyph00011",
+          "glyph00012",
+          "glyph00013",
+          "glyph00014",
+          "glyph00015",
+          "glyph00016",
+          "glyph00017",
+          "glyph00018",
+          "glyph00019",
+          "glyph00020",
+          "glyph00021",
+          "glyph00022",
+          "glyph00023",
+          "glyph00024"
+        ],
+        "note": "1 个 .notdef 是强制保留的轮廓占位，永不进 cmap；差额其余为 GSUB/GPOS 特性替代形（Inter 的 tnum 等宽数字、等宽的 kern），只经特性触达。所以「glyphs - coveredChars」不等于缺字，缺字只看 missingChars。"
+      }
     },
     {
       "role": "MONO",
@@ -55,7 +101,19 @@
       "source": "JetBrains Mono Regular, wght=400 instance (SIL OFL 1.1)",
       "license": "OFL-1.1",
       "coveredChars": 66,
-      "missingChars": ""
+      "missingChars": "",
+      "glyphUnmapped": {
+        "notdef": 1,
+        "featureAlternates": 3,
+        "unmappedGlyphs": [
+          ".notdef",
+          "glyph00036",
+          "glyph00038",
+          "glyph00069"
+        ],
+        "note": "1 个 .notdef 是强制保留的轮廓占位，永不进 cmap；差额其余为 GSUB/GPOS 特性替代形（Inter 的 tnum 等宽数字、等宽的 kern），只经特性触达。所以「glyphs - coveredChars」不等于缺字，缺字只看 missingChars。"
+      }
     }
-  ]
+  ],
+  "glyphUnmappedNote": "v2 新增：每角色记 notdef / featureAlternates 分解，避免把 654-653=1 误读成丢字。"
 }

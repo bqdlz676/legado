@@ -1,7 +1,7 @@
 {
   "schema": "artifact-seed/v1",
   "category": "horse",
-  "count": 4,
+  "count": 8,
   "entries": [
     {
       "id": "horse-chitu",
@@ -15,7 +15,9 @@
       ],
       "source": "《三国志·魏书·吕布传》注引《曹瞒传》",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "horse-dilu"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -31,7 +33,9 @@
       ],
       "source": "《三国志·蜀书·先主传》",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "horse-chitu"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -47,7 +51,9 @@
       ],
       "source": "《三国志·魏书·武帝纪》注引《魏书》",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "horse-chitu"
+      ],
       "longitude": null,
       "latitude": null
     },
@@ -63,7 +69,81 @@
       ],
       "source": "《史记·项羽本纪》",
       "relatedPlaceId": null,
-      "relatedArtifactIds": [],
+      "relatedArtifactIds": [
+        "horse-hualiu"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "horse-hualiu",
+      "name": "骅骝",
+      "type": "horse",
+      "headline": "骅骝 · 名马",
+      "body": "《穆天子传》载周穆王八骏，骅骝（华骝）为其一。",
+      "detail": "骅骝为周穆王八骏之一，与赤骥、盗骊、绿耳等并举；后世用作骏马通称。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "华骝"
+      ],
+      "source": "《穆天子传》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "horse-wuzhui"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "horse-saluzi",
+      "name": "飒露紫",
+      "type": "horse",
+      "headline": "飒露紫 · 名马",
+      "body": "昭陵六骏石刻题名之一，唐太宗平东都时所乘，中矢后由丘行恭拔箭。",
+      "detail": "飒露紫为唐太宗李世民六骏之一，石刻存西安碑林（原列昭陵）；平东都之役胸中一箭，丘行恭为其拔矢。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "飒露紫马"
+      ],
+      "source": "昭陵六骏石刻题名；《旧唐书·丘行恭传》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "horse-jueying"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "horse-qiji",
+      "name": "骐骥",
+      "type": "horse",
+      "headline": "骐骥 · 良马之名",
+      "body": "《荀子·劝学》：「骐骥一跃，不能十步；驽马十驾，功在不舍。」",
+      "detail": "骐骥为良马通称，古以之与驽马对举，喻资质与勤勉之辨；《荀子》借此论学贵不辍。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "骐骥马"
+      ],
+      "source": "《荀子·劝学》；《楚辞·离骚》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "horse-hualiu"
+      ],
+      "longitude": null,
+      "latitude": null
+    },
+    {
+      "id": "horse-xianli",
+      "name": "纤离",
+      "type": "horse",
+      "headline": "纤离 · 名马",
+      "body": "李斯《谏逐客书》：「乘纤离之马，建翠凤之旗。」",
+      "detail": "纤离为古良马名，秦宫所实之宝；李斯列于珍宝之数，以谏逐客之非。种子释义为公版古籍辑录合成口径。",
+      "aliases": [
+        "纤离马"
+      ],
+      "source": "李斯《谏逐客书》；《史记·李斯列传》",
+      "relatedPlaceId": null,
+      "relatedArtifactIds": [
+        "horse-qiji"
+      ],
       "longitude": null,
       "latitude": null
     }

@@ -65,3 +65,6 @@ data_scripts/_cache/dict-20261202/kangxiDictText/
 data_scripts/_cache/dict-20261202/kangxizidian/
 data_scripts/_cache/dict-20261202/pr-hdic/
 data_scripts/_cache/dict-20261202/shuowen-duanzhu/
+
+# Python 字节码缓存（字体子集化脚本运行产物，可再生产，不入库；不随资产并入）
+__pycache__/
