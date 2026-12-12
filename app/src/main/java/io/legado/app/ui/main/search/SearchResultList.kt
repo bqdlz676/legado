@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -48,6 +49,8 @@ fun SearchResultList(
     onRetryLoadMore: () -> Unit = {},
     // 长按条目打开换源半屏（与书架长按同一块 SourceCompareSheet）；阻塞态不响应。
     onOpenCompare: (SearchResultItem) -> Unit = {},
+    // 快照 / 预览缝：false 时条目跳过 stagger 浮入，首帧即落定；现役宿主默认 true。
+    revealEnabled: Boolean = true,
 ) {
     if (results.isEmpty()) {
         SearchListFallback(modifier = modifier)
@@ -75,7 +78,7 @@ fun SearchResultList(
         verticalArrangement = Arrangement.spacedBy(SearchTokens.ROW_GAP),
     ) {
         itemsIndexed(results, key = { _, item -> item.id }) { index, item ->
-            val reveal = rememberSearchRevealState(index)
+            val reveal = rememberSearchRevealState(index, enabled = revealEnabled)
             SearchResultRow(
                 item = item,
                 query = query,
@@ -106,6 +109,8 @@ private fun SearchResultRow(
     Column(
         modifier = modifier
             .fillMaxWidth()
+            // 结果条高 56dp 下限（规格 U8：结果行高 56dp）；单行书名也保住触控热区。
+            .heightIn(min = SearchTokens.RESULT_ROW_MIN_HEIGHT)
             .searchInkClickable(enabled = !blocking, onClick = onClick)
             // 长按打开换源半屏；阻塞态（加载 / 离线 / 失败）不响应，与点按同一禁用口径。
             .pointerInput(item.id, blocking) {
@@ -118,7 +123,8 @@ private fun SearchResultRow(
             style = androidx.compose.ui.text.TextStyle(
                 color = SearchTokens.TEXT_PRIMARY,
                 fontFamily = FontFamily.Serif,
-                fontSize = 16.sp,
+                // 结果标题 text14（规格 U8：结果标题 CardTokens.text14 / ink）。
+                fontSize = SearchTokens.RESULT_TITLE_FONT_SIZE_SP.sp,
             ),
         )
 
@@ -151,16 +157,26 @@ private fun SearchResultRow(
     }
 }
 
-/** 书名高亮：命中片段朱砂，其余墨色；查询为空时整段墨色。 */
+/**
+ * 书名高亮：命中片段朱砂字 + 暖金 30% 底色（规格 U8：底色 warmGold @30%），其余墨色；
+ * 查询为空时整段墨色。
+ *
+ * 圆角口径：规格要求高亮底圆角 tagRadius(4dp)；Compose `SpanStyle` 不支持片段级圆角裁切，
+ * 圆角底需逐条 `drawBehind` 绘制，列入二期缺口台账，本批先落 30% 暖金底色。
+ */
 private fun highlightedTitle(title: String, query: String): AnnotatedString =
     buildAnnotatedString {
         SearchHighlight.split(title, query).forEach { seg ->
-            val color: Color = if (seg.highlighted) {
-                SearchTokens.TEXT_ACCENT
+            if (seg.highlighted) {
+                withStyle(
+                    SpanStyle(
+                        color = SearchTokens.TEXT_ACCENT,
+                        background = SearchTokens.COLOR_GLOW,
+                    ),
+                ) { append(seg.text) }
             } else {
-                SearchTokens.TEXT_PRIMARY
+                withStyle(SpanStyle(color = SearchTokens.TEXT_PRIMARY)) { append(seg.text) }
             }
-            withStyle(SpanStyle(color = color)) { append(seg.text) }
         }
     }
 

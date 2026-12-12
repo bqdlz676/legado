@@ -78,8 +78,11 @@ object SearchTokens {
     /** 微交互（点触泛色 / 按下回弹）120ms。 */
     const val DURATION_MICRO: Long = 120L
 
-    /** 卡片 / 条目浮入 350ms（切片-15：卡片浮入 stagger 350ms each）。 */
-    const val DURATION_CARD: Long = 350L
+    /**
+     * 卡片 / 条目浮入 250ms（规格 duration-card-ms=250；真值源 [ComponentPalette.DURATION_CARD]）。
+     * 结果 stagger 逐条错开另见 [STAGGER_STEP_MS]，本值只管单条浮入时长。
+     */
+    const val DURATION_CARD: Long = 250L
 
     /** 页面 / 状态转场 350ms。 */
     const val DURATION_PAGE: Long = 350L
@@ -101,8 +104,17 @@ object SearchTokens {
     /** 输入框底线宽 1dp（subtle border 云灰 1px 底线）。 */
     val INPUT_BORDER_WIDTH = 1.dp
 
-    /** 条目之间槽距。 */
-    val ROW_GAP = 8.dp
+    /** 条目之间槽距（规格 U8：结果行行间距 sp_4）。 */
+    val ROW_GAP = 4.dp
+
+    /**
+     * 结果条最小高度 56dp（规格 U8：结果行高 56dp）。
+     * 用下限而非定高：无作者 / 摘要时单行书名也保住 ≥48dp 触控热区，两行内容不被挤贴边。
+     */
+    val RESULT_ROW_MIN_HEIGHT = 56.dp
+
+    /** 结果条书名字号 14sp（规格 U8：结果标题 text14）。 */
+    const val RESULT_TITLE_FONT_SIZE_SP: Int = 14
 
     /** 历史 / 热门标签内边距横向。 */
     val CHIP_PADDING_H = 12.dp
