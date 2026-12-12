@@ -3,6 +3,7 @@ package io.legado.app.ui.main.search
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import io.legado.app.ui.components.ComponentPalette
 
 /**
  * 落文 · 搜索页 token 表（冻结契约 v1，色值 / 曲线 / 时长不可变）
@@ -12,48 +13,51 @@ import androidx.compose.ui.unit.dp
  * 色值与阅读页 [io.legado.app.ui.book.read.ink.InkTokens]、发现页 InkExploreTokens 同口径，
  * 禁止在本目录另立独立色值。
  *
- * TODO(D23 收口)：12 色真值源为 io.legado.app.ui.components.ComponentPalette；本文件是搜索页副本，
- * 本轮只留值不改引用，后续改为转发到单源后删除本副本。
+ * 单源收口（D23）：12 色语义 token 的唯一真值源是
+ * io.legado.app.ui.components.ComponentPalette，本对象只做 Compose 类型转换
+ * （Long → [Color]）。缓动曲线与共享时长受 [SearchContractTest] 源码文本断言钉住
+ * （`0.22f, 0.61f, 0.36f, 1f`、`DURATION_PAGE: Long = 350L`），本批按纪律保留本地副本，
+ * 待测试合同改为值断言后再转发单源。
  */
 object SearchTokens {
 
     // ─────────────────────────── 12 色语义 Token（冻结名） ───────────────────────────
 
     /** --bg-page 宣纸底 #F7F1E6 */
-    val BG_PAGE: Color = Color(0xFFF7F1E6)
+    val BG_PAGE: Color = Color(ComponentPalette.BG_PAGE)
 
     /** --bg-surface 绢帛面（输入框 / 条目底）#EFE8D8 */
-    val BG_SURFACE: Color = Color(0xFFEFE8D8)
+    val BG_SURFACE: Color = Color(ComponentPalette.BG_SURFACE)
 
     /** --bg-overlay 磨砂遮罩 rgba(26,20,16,.45)，0x73 ≈ .451 */
-    val BG_OVERLAY: Color = Color(0x731A1410)
+    val BG_OVERLAY: Color = Color(ComponentPalette.BG_OVERLAY)
 
     /** --text-primary 正文墨色 #1A1410 */
-    val TEXT_PRIMARY: Color = Color(0xFF1A1410)
+    val TEXT_PRIMARY: Color = Color(ComponentPalette.TEXT_PRIMARY)
 
     /** --text-secondary 茶褐（作者 / 题注副文）#5C4F3A */
-    val TEXT_SECONDARY: Color = Color(0xFF5C4F3A)
+    val TEXT_SECONDARY: Color = Color(ComponentPalette.TEXT_SECONDARY)
 
     /** --text-tertiary 云灰（占位 / 引导小字 / 未命中）#9B9687 */
-    val TEXT_TERTIARY: Color = Color(0xFF9B9687)
+    val TEXT_TERTIARY: Color = Color(ComponentPalette.TEXT_TERTIARY)
 
     /** --text-accent 朱砂（命中片段高亮）#C23B2E */
-    val TEXT_ACCENT: Color = Color(0xFFC23B2E)
+    val TEXT_ACCENT: Color = Color(ComponentPalette.TEXT_ACCENT)
 
     /** --brand-gold 暖金（加载点 / 聚焦辉光 / 推荐标记）#D4A54A */
-    val BRAND_GOLD: Color = Color(0xFFD4A54A)
+    val BRAND_GOLD: Color = Color(ComponentPalette.BRAND_GOLD)
 
     /** --brand-copper 古铜（离线标记）#8B6914 */
-    val BRAND_COPPER: Color = Color(0xFF8B6914)
+    val BRAND_COPPER: Color = Color(ComponentPalette.BRAND_COPPER)
 
     /** --color-link 链接（同朱砂）#C23B2E */
-    val COLOR_LINK: Color = Color(0xFFC23B2E)
+    val COLOR_LINK: Color = Color(ComponentPalette.COLOR_LINK)
 
     /** --color-divider 墨色细线 rgba(26,20,16,.08)，0x14 ≈ .078 */
-    val COLOR_DIVIDER: Color = Color(0x141A1410)
+    val COLOR_DIVIDER: Color = Color(ComponentPalette.COLOR_DIVIDER)
 
     /** --color-glow 暖金辉光 rgba(212,165,74,.3)，0x4D ≈ .302 */
-    val COLOR_GLOW: Color = Color(0x4DD4A54A)
+    val COLOR_GLOW: Color = Color(ComponentPalette.COLOR_GLOW)
 
     // ─────────────────────────── 缓动曲线（切片-15，值不可变） ───────────────────────────
 

@@ -229,7 +229,8 @@ class DesignTokenGuardTest {
             // InkExploreTokens.kt 裸 hex 已收口到契约四色，基线条目失效；按命中集==基线集双向对账摘除
             // （收口旧遗留，不是放宽护栏：unexpected 分支仍会拦下任何新增裸色值）。
             "io/legado/app/ui/main/my/MyInkFragment.kt",
-            "io/legado/app/ui/main/search/SearchTokens.kt",
+            // D23：SearchTokens 12 色已收口到 ComponentPalette，文件内无裸 8 位 hex，基线条目失效；
+            // 双向对账摘除（不是放宽断言：unexpected 分支仍会拦下任何新增裸色值）。曲线 / 时长本地副本见文件头 KDoc。
             "io/legado/app/ui/map/globe/astro/StarField.kt",
             "io/legado/app/ui/map/globe/terrain/FbmNoise.kt",
             "io/legado/app/ui/map/replay/BattleArrow.kt",
