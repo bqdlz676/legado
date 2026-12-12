@@ -20,8 +20,9 @@ import io.legado.app.ui.components.VerticalReaderParams
  *  TEXT_ACCENT / BRAND_GOLD / BRAND_COPPER / COLOR_LINK / COLOR_DIVIDER / COLOR_GLOW。
  *  下面同时保留 camelCase 别名，供同仓旧引用平滑过渡；二者指向同一 [Color]。
  *
- * 12 色 / 曲线 / 时长的唯一真值源是 io.legado.app.ui.components.ComponentPalette；
- * 本对象是阅读页 Compose 侧转发层，色值转发单源、不再保留独立 hex 副本。
+ * 单源收口（D23）：12 色 / 缓动曲线 / 共享时长的唯一真值源是
+ * io.legado.app.ui.components.ComponentPalette；本对象只做 Compose 类型转换
+ * （Long → [Color]、FloatArray → [CubicBezierEasing]），不再持有独立色值 / 曲线 / 时长副本。
  */
 object InkTokens {
 
@@ -81,40 +82,60 @@ object InkTokens {
     // ─────────────────────────── 缓动曲线（切片-15，值不可变） ───────────────────────────
 
     /** 卡片浮入 cubic-bezier(0.22,0.61,0.36,1)：减速入，稳落。 */
-    val cardEnterEasing: CubicBezierEasing = CubicBezierEasing(0.22f, 0.61f, 0.36f, 1f)
+    val cardEnterEasing: CubicBezierEasing = CubicBezierEasing(
+        ComponentPalette.CARD_ENTER_EASING[0],
+        ComponentPalette.CARD_ENTER_EASING[1],
+        ComponentPalette.CARD_ENTER_EASING[2],
+        ComponentPalette.CARD_ENTER_EASING[3],
+    )
 
     /** 气泡弹入 cubic-bezier(0.34,1.56,0.64,1)：overshoot 回弹。 */
-    val bubbleEasing: CubicBezierEasing = CubicBezierEasing(0.34f, 1.56f, 0.64f, 1f)
+    val bubbleEasing: CubicBezierEasing = CubicBezierEasing(
+        ComponentPalette.BUBBLE_EASING[0],
+        ComponentPalette.BUBBLE_EASING[1],
+        ComponentPalette.BUBBLE_EASING[2],
+        ComponentPalette.BUBBLE_EASING[3],
+    )
 
     /** 翻页掀角 cubic-bezier(0.4,0,0.2,1)：匀速掀、急落。物理掀角仍以 [PeelSpring] 为主。 */
-    val peelEasing: CubicBezierEasing = CubicBezierEasing(0.4f, 0f, 0.2f, 1f)
+    val peelEasing: CubicBezierEasing = CubicBezierEasing(
+        ComponentPalette.PAGE_TURN_EASING[0],
+        ComponentPalette.PAGE_TURN_EASING[1],
+        ComponentPalette.PAGE_TURN_EASING[2],
+        ComponentPalette.PAGE_TURN_EASING[3],
+    )
 
     /** 遮罩淡入淡出 cubic-bezier(0.4,0,0.6,1)：对称，不抢。 */
-    val maskEasing: CubicBezierEasing = CubicBezierEasing(0.4f, 0f, 0.6f, 1f)
+    val maskEasing: CubicBezierEasing = CubicBezierEasing(
+        ComponentPalette.MASK_EASING[0],
+        ComponentPalette.MASK_EASING[1],
+        ComponentPalette.MASK_EASING[2],
+        ComponentPalette.MASK_EASING[3],
+    )
 
     // ─────────────────────────── 时长（毫秒，切片-15 全局统一） ───────────────────────────
 
     /** 微交互（点触反馈）120ms。 */
-    const val DURATION_MICRO: Int = 120
+    const val DURATION_MICRO: Int = ComponentPalette.DURATION_MICRO
 
     /** 卡片 / 气泡入场 250ms。 */
-    const val DURATION_CARD: Int = 250
-    const val DURATION_BUBBLE: Int = 250
+    const val DURATION_CARD: Int = ComponentPalette.DURATION_CARD
+    const val DURATION_BUBBLE: Int = ComponentPalette.DURATION_BUBBLE
 
     /** 页面转场 350ms。 */
-    const val DURATION_PAGE: Int = 350
+    const val DURATION_PAGE: Int = ComponentPalette.DURATION_PAGE
 
     /** 遮罩淡入淡出 200ms。 */
-    const val DURATION_MASK: Int = 200
+    const val DURATION_MASK: Int = ComponentPalette.DURATION_MASK
 
-    /** Sheet 弹起 250ms。 */
+    /** Sheet 弹起 250ms（ComponentPalette 未单列 Sheet 时长，本地保留同口径 250ms）。 */
     const val DURATION_SHEET: Int = 250
 
     /** 翻页掀角 400ms（切片-09 §3.3「整页像真实纸张翻过去（400ms）」）。 */
     const val DURATION_PEEL: Int = VerticalTokens.PAGE_PEEK_DURATION_MS
 
     /** 启动页粒子整段编排 2800ms（不拆分）。 */
-    const val DURATION_BOOT: Int = 2800
+    const val DURATION_BOOT: Int = ComponentPalette.DURATION_BOOT
 
     // ─────────────────────────── 手势分区尺寸（切片-09 手势铁律） ───────────────────────────
 
