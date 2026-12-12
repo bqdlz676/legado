@@ -13,6 +13,8 @@ import java.nio.charset.StandardCharsets
  * @param memberPaths 解包后落位的成员相对路径；缺一员即整片拒收。
  * @param minCoreVersion 可装载的最低内核版本；版本比对留待装配闸，本件只携带。
  * @param requires 前置片 packId 列表；前置未就绪则本片推迟。
+ * @param memberDigests 成员相对路径 → 成员字节 SHA-256 小写 hex（打包链逐件流式算）；
+ *     旧清单缺该字段为空表，读侧按「未做成员摘要比对」处理，不崩、不把在场可读记成摘要完好。
  */
 data class PackSpec(
     val packId: String,
@@ -22,6 +24,7 @@ data class PackSpec(
     val memberPaths: List<String>,
     val minCoreVersion: String,
     val requires: List<String>,
+    val memberDigests: Map<String, String> = emptyMap(),
 )
 
 /**
@@ -74,6 +77,12 @@ data class PackManifest(
                 val bytes = PackJson.num(obj["bytes"])?.toLong() ?: continue
                 val members = PackJson.arr(obj["member_paths"] ?: obj["memberPaths"])
                     .mapNotNull { PackJson.str(it) }
+                // 成员摘要表为可选字段：旧清单 / 缺字段 / 畸形条目一律落空表，读侧回落未校验口径。
+                val memberDigests = PackJson.obj(obj["member_digests"] ?: obj["memberDigests"])
+                    .mapNotNull { rel, value ->
+                        val hex = PackJson.str(value)?.trim().orEmpty().lowercase()
+                        if (rel.isNotEmpty() && hex.isNotEmpty()) rel to hex else null
+                    }.toMap()
                 val requires = PackJson.arr(obj["requires"])
                     .mapNotNull { PackJson.str(it)?.trim()?.takeIf { id -> id.isNotEmpty() } }
                 specs.add(
@@ -85,6 +94,7 @@ data class PackManifest(
                         memberPaths = members,
                         minCoreVersion = PackJson.str(obj["min_core_version"] ?: obj["minCoreVersion"]).orEmpty(),
                         requires = requires,
+                        memberDigests = memberDigests,
                     ),
                 )
             }

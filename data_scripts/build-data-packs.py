@@ -96,6 +96,18 @@ def sha256_file(path: str) -> str:
     return h.hexdigest()
 
 
+def member_digest(mem: dict) -> str:
+    """单成员落盘字节的 SHA-256（小写 hex），与 App 侧 `PackIntegrity.memberDigest` 同口径。
+
+    为什么分两路：分片件（超限按行切开）规划阶段已把首片字节挂在 `parts`，打包阶段直接
+    对该分片字节算摘要，不再二次读源；普通件走 `sha256_file` 1 MiB 分块流式喂哈希，
+    大表不整份进内存。摘要对应的是解包落位后的成员字节，供读侧逐件比对。
+    """
+    if mem["parts"] is not None:
+        return sha256_bytes(mem["parts"][0])
+    return sha256_file(os.path.join(ASSETS_DIR, mem["rel"]))
+
+
 def scan_assets() -> list[tuple[str, int]]:
     """只读扫描 assets，返回 (相对路径, 字节数)，按路径排序保证确定性。"""
     items: list[tuple[str, int]] = []
@@ -380,6 +392,8 @@ def write_manifest(packs: list[dict], generated_at: str) -> dict:
     records: list[dict] = []
     for pack in packs:
         member_paths = sorted(m["rel"] for m in pack["members"])
+        # 逐件成员摘要：成员相对路径 → 落盘字节 SHA-256（小写 hex），供读侧解包后逐件复核。
+        member_digests = {m["rel"]: member_digest(m) for m in pack["members"]}
         if pack["tier"] == "P0":
             records.append({
                 "packId": pack["packId"],
@@ -387,6 +401,7 @@ def write_manifest(packs: list[dict], generated_at: str) -> dict:
                 "bytes": sum(m["size"] for m in pack["members"]),
                 "sha256": p0_digest(pack["members"]),
                 "memberPaths": member_paths,
+                "memberDigests": member_digests,
                 "minCoreVersion": MIN_CORE_VERSION,
                 "requires": [],
             })
@@ -399,6 +414,7 @@ def write_manifest(packs: list[dict], generated_at: str) -> dict:
                 "bytes": size,
                 "sha256": digest,
                 "memberPaths": member_paths,
+                "memberDigests": member_digests,
                 "minCoreVersion": MIN_CORE_VERSION,
                 "requires": [],
             })

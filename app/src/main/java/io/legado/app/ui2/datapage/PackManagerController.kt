@@ -431,13 +431,15 @@ object PackManagerController {
     }
 
     /**
-     * 单片深校验（X99）：在轻核对之上逐件分块哈希读盘，再做摘要比对。
+     * 单片深校验（X99 / X105）：在轻核对之上逐件分块哈希读盘，再做摘要比对。
      *
      * 比对口径（回源真实字段，不伪造对照值）：
      * - 缺成员 / 成员不可读 → [VerifyKind.Broken]，点名具体成员；
      * - 索引记录摘要 ↔ 清单摘要：记录被改或片体被更新会现形；
-     * - P1+ 清单摘要是 zip 归档摘要，解包落位后归档件已清，成员字节不可复算归档摘要；
-     *   此档 [VerifyOutcome.digestChecked] 如实标 false，文案不写「摘要完好」。
+     * - 成员级摘要（X105）：清单 `memberDigests` 非空时逐件重算成员字节哈希并与登记值比对，
+     *   不一致点名到 `片:成员`；全部一致归 [VerifyKind.InstalledOk] 且 [VerifyOutcome.digestChecked]=true；
+     * - 旧清单不带成员摘要表时，归档摘要解包后不可复算，此档 [VerifyOutcome.digestChecked] 如实标 false，
+     *   文案不写「摘要完好」。
      */
     private fun verifyDeep(spec: PackSpec): VerifyOutcome {
         if (spec.tier == PackTier.P0) {
@@ -477,6 +479,39 @@ object PackManagerController {
                 digestMismatch = listOf(spec.packId),
                 expectedDigest = spec.sha256,
                 actualDigest = recorded,
+            )
+        }
+
+        // 成员级摘要逐件比对：清单带成员摘要表（新打包链产物）时，逐件重算成员字节哈希与登记值比对；
+        // 不一致点名到具体成员；读不出流的成员已在上方不可读段收口，这里只做值比对。
+        val memberDigests = spec.memberDigests
+        if (memberDigests.isNotEmpty()) {
+            val mismatches = ArrayList<String>()
+            var firstActual: String? = null
+            for (member in members) {
+                val expected = memberDigests[member] ?: continue
+                val actual = PackIntegrity.memberDigest(disk, spec.packId, member) ?: continue
+                if (!actual.equals(expected, ignoreCase = true)) {
+                    mismatches.add(member)
+                    if (firstActual == null) firstActual = actual
+                }
+            }
+            if (mismatches.isNotEmpty()) {
+                return VerifyOutcome(
+                    VerifyKind.Broken,
+                    mismatches,
+                    "成员摘要不符：${mismatches.joinToString("、")}",
+                    digestChecked = true,
+                    digestMismatch = mismatches.map { "${spec.packId}:$it" },
+                    expectedDigest = memberDigests[mismatches.first()].orEmpty(),
+                    actualDigest = firstActual,
+                )
+            }
+            return VerifyOutcome(
+                VerifyKind.InstalledOk,
+                emptyList(),
+                "成员在场可读；成员摘要逐件比对一致",
+                digestChecked = true,
             )
         }
         return VerifyOutcome(
