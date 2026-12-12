@@ -37,8 +37,11 @@ object ReadStatsModel {
     /** 热力窗口：近 30 日。 */
     const val HEAT_DAYS: Int = 30
 
-    /** 数据来源标注：Room 逐日明细（X112 读侧优先口径）。 */
-    const val SOURCE_ROOM: String = "Room 逐日记录"
+    /** 数据来源标注：Room 逐日明细，窗内均为本版起实时收口写入的原生行。 */
+    const val SOURCE_ROOM_NATIVE: String = "Room 逐日记录（本版原生）"
+
+    /** 数据来源标注：Room 逐日明细，窗内混有历史回灌推算行（回灌 / 原生可区分）。 */
+    const val SOURCE_ROOM_BACKFILL: String = "Room 逐日记录（含历史回灌明细）"
 
     /** 数据来源标注：事件留痕聚合（新表为空 / 不可读时回落；自本版起记录）。 */
     const val SOURCE_EVENTS: String = "事件留痕聚合（自本版起记录）"
@@ -92,8 +95,10 @@ object ReadStatsModel {
         val todayGanzhi: String?,
         val todayTerm: String?,
         val missingReasons: List<String>,
-        /** 本日图表数据来源：[SOURCE_ROOM]（Room 逐日明细）或 [SOURCE_EVENTS]（事件流回落聚合）。 */
+        /** 本日图表数据来源：Room 原生 / 回灌标注，或 [SOURCE_EVENTS]（事件流回落聚合）。 */
         val dataSource: String,
+        /** 窗内是否含历史回灌推算行：true = 混有回灌明细，false = 仅原生逐日记录。 */
+        val hasBackfill: Boolean = false,
     )
 
     /**
@@ -113,6 +118,9 @@ object ReadStatsModel {
             missing += "历法表未装载：干支日 / 节气标注回落缺件，不影响时长字数统计"
         }
 
+        // X117 历史回灌：装配前确保事件流已推算落表（进程内一次，事务幂等）；失败不阻断读侧。
+        ReadStatsBackfill.ensure()
+
         // X112 读侧优先：先扫 Room 逐日明细（近 30 日窗口）；非空直接出图，事件流仅作回落口径。
         val roomOutcome = runCatching {
             val toKey = todayDate.toString()
@@ -121,7 +129,8 @@ object ReadStatsModel {
         }
         val roomRows = roomOutcome.getOrNull()
         if (roomOutcome.isSuccess && !roomRows.isNullOrEmpty()) {
-            return buildFromRoom(roomRows, nowMs, todayDate, anchorMs, missing, facade)
+            val backfilled = ReadStatsBackfill.backfilledKeys()
+            return buildFromRoom(roomRows, backfilled, nowMs, todayDate, anchorMs, missing, facade)
         }
         roomOutcome.exceptionOrNull()?.let { missing += "逐日记录读取异常：${it.javaClass.simpleName}（回落事件留痕聚合）" }
 
@@ -316,6 +325,7 @@ object ReadStatsModel {
      */
     private fun buildFromRoom(
         rows: List<ReadDailyRecord>,
+        backfilled: Set<String>,
         nowMs: Long,
         todayDate: LocalDate,
         anchorMs: Long,
@@ -359,6 +369,8 @@ object ReadStatsModel {
         }
 
         val todayProfile = facade?.describe(todayDate)
+        // 口径标注：窗内任一行命中回灌键集即视为混有回灌明细；与原生行在页头来源注记可区分。
+        val hasBackfill = rows.any { "${it.dayKey}|${it.bookUrl}" in backfilled }
         return ReadStatsReport(
             status = LoadStatus.Ready,
             week = series(WEEK_DAYS),
@@ -375,7 +387,8 @@ object ReadStatsModel {
             todayGanzhi = todayProfile?.dayGanzhi?.ganzhi,
             todayTerm = todayProfile?.solarTerm?.term?.name,
             missingReasons = missing,
-            dataSource = SOURCE_ROOM,
+            dataSource = if (hasBackfill) SOURCE_ROOM_BACKFILL else SOURCE_ROOM_NATIVE,
+            hasBackfill = hasBackfill,
         )
     }
 
