@@ -108,6 +108,18 @@ def member_digest(mem: dict) -> str:
     return sha256_file(os.path.join(ASSETS_DIR, mem["rel"]))
 
 
+def _member_digest_map(rec: dict) -> dict[str, str]:
+    """清单登记的成员摘要表；键名双兼容 `memberDigests` / `member_digests`；旧清单落空表。
+
+    为什么落空表而不是抛错：存量清单（X105 之前打包链产物）不带成员摘要，读侧必须
+    能如实标「未校验」，由调用方按旧口径收口，不能因缺字段崩在检查链上。
+    """
+    raw = rec.get("memberDigests")
+    if raw is None:
+        raw = rec.get("member_digests")
+    return raw if isinstance(raw, dict) else {}
+
+
 def scan_assets() -> list[tuple[str, int]]:
     """只读扫描 assets，返回 (相对路径, 字节数)，按路径排序保证确定性。"""
     items: list[tuple[str, int]] = []
@@ -474,10 +486,18 @@ def cmd_check() -> int:
     with open(MANIFEST_PATH, "r", encoding="utf-8") as f:
         manifest = json.load(f)
 
+    # 三档归集：硬不符 / 未校验（旧清单无成员摘要表，不许算通过）/ 已逐件复核通过。
     failures: list[str] = []
+    unverified: list[str] = []
+    checked_ok = 0
+
     for rec in manifest["packs"]:
         pid = rec["packId"]
+        expected = _member_digest_map(rec)
+
         if rec["tier"] == "P0":
+            # P0 内置成员落在 assets 源目录：先保既有在场 / 空文件闸，再进与 P1+ 同一套
+            # 成员摘要链（重算源文件字节 SHA-256 与清单登记值逐件比对），不再顶部直归完好。
             for rel in rec["memberPaths"]:
                 src = os.path.join(ASSETS_DIR, rel)
                 if not os.path.exists(src):
@@ -485,7 +505,27 @@ def cmd_check() -> int:
                     continue
                 if os.path.getsize(src) <= 0:
                     failures.append(f"{pid}: 成员空文件 {rel}")
+            if not expected:
+                unverified.append(pid)
+                continue
+            pack_ok = True
+            for rel in rec["memberPaths"]:
+                src = os.path.join(ASSETS_DIR, rel)
+                if not os.path.exists(src):
+                    continue
+                want = expected.get(rel)
+                if want is None:
+                    failures.append(f"{pid}:{rel} 清单缺成员摘要")
+                    pack_ok = False
+                    continue
+                actual = sha256_file(src)
+                if actual.lower() != str(want).lower():
+                    failures.append(f"{pid}:{rel} 成员摘要不符 期望 {want} 实际 {actual}")
+                    pack_ok = False
+            if pack_ok:
+                checked_ok += 1
             continue
+
         zip_path = os.path.join(DIST_PACKS_DIR, f"{pid}.zip")
         if not os.path.exists(zip_path):
             failures.append(f"{pid}: 包体缺失 {zip_path}")
@@ -500,13 +540,39 @@ def cmd_check() -> int:
             for rel in rec["memberPaths"]:
                 if rel not in names:
                     failures.append(f"{pid}: 成员缺失于包内 {rel}")
+        if not expected:
+            # 旧清单无成员摘要表：归档摘要解包后不可复算，本片如实记「未校验」，不计通过。
+            unverified.append(pid)
+            continue
+        pack_ok = True
+        with zipfile.ZipFile(zip_path) as zf:
+            for rel in rec["memberPaths"]:
+                if rel not in names:
+                    continue
+                want = expected.get(rel)
+                if want is None:
+                    failures.append(f"{pid}:{rel} 清单缺成员摘要")
+                    pack_ok = False
+                    continue
+                actual = sha256_bytes(zf.read(rel))
+                if actual.lower() != str(want).lower():
+                    failures.append(f"{pid}:{rel} 成员摘要不符 期望 {want} 实际 {actual}")
+                    pack_ok = False
+        if pack_ok:
+            checked_ok += 1
 
+    total = len(manifest["packs"])
     if failures:
         for line in failures:
             print(f"✗ {line}")
-        print(f"DATA-PACKS-CHECK: FAIL（{len(failures)} 处不符）")
+        print(f"DATA-PACKS-CHECK: FAIL（{len(failures)} 处不符 / {total} 片；未校验 {len(unverified)} 片）")
         return 1
-    print("DATA-PACKS-CHECK: PASS（清单与实况一致）")
+    if unverified:
+        for pid in unverified:
+            print(f"! {pid}: 未校验（清单缺 memberDigests，不计通过）")
+        print(f"DATA-PACKS-CHECK: WARN（{len(unverified)} 片未校验；{checked_ok} 片成员摘要逐件一致）")
+        return 1
+    print(f"DATA-PACKS-CHECK: PASS（{total} 片成员摘要与落盘字节逐件一致）")
     return 0
 
 
