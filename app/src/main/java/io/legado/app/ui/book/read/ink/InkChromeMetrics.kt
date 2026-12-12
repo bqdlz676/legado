@@ -187,8 +187,11 @@ object InkChromeMetrics {
      * 负字号按 0 处理；任一浮点入参为 NaN / ±Inf 同样按 0f 归一口径，不把 NaN / Inf
      * 带进总高，不产负总高。
      *
-     * 数值核对：字号 12sp、四边距各 6dp、线厚 1dp →
-     * `12 * 1.45 * 2 + 24 + 2 = 60.8dp`。
+     * 分隔线开关（X118）：某行装饰线关闭时，该行线厚不计入总高——线不出线，也不该再为
+     * 它预留一条线厚的占位；默认两行都可见，与接线前逐值等价。
+     *
+     * 数值核对：字号 12sp、四边距各 6dp、线厚 1dp、两线均开 →
+     * `12 * 1.45 * 2 + 24 + 2 = 60.8dp`；任一线关 → 线厚贡献减为 0。
      *
      * @param fontSizeSp 槽位字号 sp。
      * @param headerTopDp 页眉上边距 dp。
@@ -196,6 +199,10 @@ object InkChromeMetrics {
      * @param footerTopDp 页脚上边距 dp。
      * @param footerBottomDp 页脚下边距 dp。
      * @param lineThicknessDp 单条装饰线厚度 dp，默认 1dp。
+     * @param headerLineVisible 页眉装饰线是否可见（配置 `showHeaderLine` ∧ 行可见）；
+     *   `false` 时页眉线厚不计入占位。
+     * @param footerLineVisible 页脚装饰线是否可见（配置 `showFooterLine` ∧ 行可见）；
+     *   `false` 时页脚线厚不计入占位。
      */
     fun chromeRowsHeightDp(
         fontSizeSp: Float,
@@ -204,14 +211,43 @@ object InkChromeMetrics {
         footerTopDp: Float,
         footerBottomDp: Float,
         lineThicknessDp: Float = 1f,
+        headerLineVisible: Boolean = true,
+        footerLineVisible: Boolean = true,
     ): Float {
         val textHeight = 2f * finiteFontSize(fontSizeSp) * LINE_HEIGHT_FACTOR
         val paddings = finiteOrZero(headerTopDp) +
             finiteOrZero(headerBottomDp) +
             finiteOrZero(footerTopDp) +
             finiteOrZero(footerBottomDp)
-        val lines = 2f * finiteOrZero(lineThicknessDp)
+        val lineThickness = finiteOrZero(lineThicknessDp)
+        val lines = (if (headerLineVisible) lineThickness else 0f) +
+            (if (footerLineVisible) lineThickness else 0f)
         return textHeight + paddings + lines
+    }
+
+    /**
+     * 页眉顶部占位（页眉模式 0「随状态栏」，纯函数，dp 取整）。
+     *
+     * 口径：页眉上边距与**真实状态栏高度**取 max——状态栏可见时页眉条带落在状态栏之下，
+     * 顶部占位至少让出状态栏高度；状态栏高度 ≤ 0（无状态栏 / 不可用）时回落配置上边距。
+     * 负值 / 非有限值（NaN、±Inf）先夹 0，不产负占位。
+     *
+     * 与 [headerPadding] 的分工：[headerPadding] 把配置上边距与顶部安全区（状态栏 / cutout）
+     * 取 max；本函数是模式 0 下「按真实状态栏高度」收口的纯计算口，供装配层把系统 inset
+     * 折算的状态栏高度 dp 灌入。
+     *
+     * @param configuredTopDp 配置侧页眉上边距 dp（`ReadBookConfig.headerPaddingTop`）。
+     * @param statusBarHeightDp 真实状态栏高度 dp（系统 inset 折算；≤0 / 非有限视为无状态栏）。
+     * @return 非负整数 dp 页眉顶部占位。
+     */
+    fun headerTopWithStatusBarDp(configuredTopDp: Int, statusBarHeightDp: Float): Int {
+        val configured = configuredTopDp.coerceAtLeast(0)
+        val statusBar = if (statusBarHeightDp.isFinite()) {
+            statusBarHeightDp.coerceAtLeast(0f)
+        } else {
+            0f
+        }
+        return max(configured, statusBar.roundToInt())
     }
 
     /**

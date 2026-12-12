@@ -50,6 +50,7 @@ import kotlinx.coroutines.delay
  *  - 两模式：`headerMode`（0=随状态栏 / 1=始终显示 / 2=始终隐藏）/ `footerMode`（0=显示 / 1=隐藏）；
  *  - 八边距：页眉 / 页脚各左 / 上 / 右 / 下，单位 dp（`ReadBookConfig.headerPadding*` /
  *    `footerPadding*`）；
+ *  - 正文四边距 + 上下联动：`paddingTop/Bottom/Left/Right`、`paddingTopBottomLinked`；
  *  - 两分隔线开关：`showHeaderLine` / `showFooterLine`；
  *  - 状态栏可见性：`statusBarVisible`（页眉模式 0「随状态栏」裁决用；快照化后参与
  *    逐字段相等比较，状态栏显隐变化也能驱动回写重组，不再只在装配时现读）。
@@ -80,6 +81,11 @@ data class ChromeConfigSnapshot(
     val footerPaddingTop: Int,
     val footerPaddingRight: Int,
     val footerPaddingBottom: Int,
+    val bodyPaddingTop: Int,
+    val bodyPaddingBottom: Int,
+    val bodyPaddingLeft: Int,
+    val bodyPaddingRight: Int,
+    val topBottomLinked: Boolean,
     val showHeaderLine: Boolean,
     val showFooterLine: Boolean,
     /**
@@ -124,6 +130,11 @@ data class ChromeConfigSnapshot(
             footerPaddingTop = ReadBookConfig.footerPaddingTop,
             footerPaddingRight = ReadBookConfig.footerPaddingRight,
             footerPaddingBottom = ReadBookConfig.footerPaddingBottom,
+            bodyPaddingTop = ReadBookConfig.paddingTop,
+            bodyPaddingBottom = ReadBookConfig.paddingBottom,
+            bodyPaddingLeft = ReadBookConfig.paddingLeft,
+            bodyPaddingRight = ReadBookConfig.paddingRight,
+            topBottomLinked = ReadBookConfig.paddingTopBottomLinked,
             showHeaderLine = ReadBookConfig.showHeaderLine,
             showFooterLine = ReadBookConfig.showFooterLine,
             statusBarVisible = !ReadBookConfig.hideStatusBar,
@@ -159,6 +170,11 @@ data class ChromeConfigSnapshot(
             footerPaddingTop: Int,
             footerPaddingRight: Int,
             footerPaddingBottom: Int,
+            bodyPaddingTop: Int,
+            bodyPaddingBottom: Int,
+            bodyPaddingLeft: Int,
+            bodyPaddingRight: Int,
+            topBottomLinked: Boolean,
             showHeaderLine: Boolean,
             showFooterLine: Boolean,
             statusBarVisible: Boolean = false,
@@ -188,6 +204,11 @@ data class ChromeConfigSnapshot(
             footerPaddingTop = footerPaddingTop,
             footerPaddingRight = footerPaddingRight,
             footerPaddingBottom = footerPaddingBottom,
+            bodyPaddingTop = bodyPaddingTop,
+            bodyPaddingBottom = bodyPaddingBottom,
+            bodyPaddingLeft = bodyPaddingLeft,
+            bodyPaddingRight = bodyPaddingRight,
+            topBottomLinked = topBottomLinked,
             showHeaderLine = showHeaderLine,
             showFooterLine = showFooterLine,
             statusBarVisible = statusBarVisible,

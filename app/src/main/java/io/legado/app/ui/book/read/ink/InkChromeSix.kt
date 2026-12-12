@@ -79,7 +79,7 @@ data class ChromeSlotTexts(
  * 六槽装配纯逻辑：槽位归属 → 模板选取 → 占位符真替换 → 可见性裁决。
  *
  * 口径（全部复用既有实现，不新造）：
- *  - 模板选取：[InkChrome.templateFor]（自定义模板优先，缺省回落 `ReaderInfoTemplate.fromLegacy`）；
+ *  - 模板选取：[resolveTemplate]（自定义模板优先；缺省 / 含非法占位符回落 `ReaderInfoTemplate.fromLegacy`）；
  *  - 占位符替换：[ReaderInfoTemplate.parse] 逐段解析，`{书名} {章节} {页码} {总页数} {阅读进度}
  *    {章节序号} {章节总数} {时间} {电量}` 全部由 [ReaderInfoValues] 真值灌入；`{电量图标}`
  *    编码为「标记一 + 百分比」、`{电量图标数值}` 编码为「标记二 + 百分比」，交浮层画
@@ -104,6 +104,67 @@ object InkChromeSix {
         ReaderInfoTemplate.CHAPTER,
         ReaderInfoTemplate.TOTAL_CHAPTERS,
     )
+
+    /** 在册占位符全集（回源 `ReaderInfoTemplate.placeholders`）；其余 `{...}` 均判非法。 */
+    private val KNOWN_PLACEHOLDERS: Set<String> = ReaderInfoTemplate.placeholders.toSet()
+
+    /**
+     * 模板串里未在册的 `{占位符}` 清单（纯扫描，不改写模板）。
+     *
+     * 花括号配对扫描（与 `ReaderInfoTemplate.collectTokens` 同套配对规则）；命中在册占位符
+     * 不入表，未命中即非法。null / 空白模板返回空表。
+     */
+    fun unknownPlaceholders(template: String?): List<String> {
+        if (template.isNullOrBlank()) return emptyList()
+        val unknown = mutableListOf<String>()
+        var index = 0
+        while (index < template.length) {
+            if (template[index] != '{') {
+                index++
+                continue
+            }
+            var depth = 0
+            var close = -1
+            var cursor = index
+            while (cursor < template.length) {
+                when (template[cursor]) {
+                    '{' -> depth++
+                    '}' -> {
+                        depth--
+                        if (depth == 0) {
+                            close = cursor
+                            break
+                        }
+                    }
+                }
+                cursor++
+            }
+            if (close < 0) break
+            val token = template.substring(index, close + 1)
+            if (token !in KNOWN_PLACEHOLDERS) unknown.add(token)
+            index = close + 1
+        }
+        return unknown
+    }
+
+    /**
+     * 槽位最终模板解析（X118：非法占位符回落旧类型原始模板）。
+     *
+     * 口径：
+     *  - 自定义模板 `null`（缺省）→ 回落 `ReaderInfoTemplate.fromLegacy(legacyType)`；
+     *  - 自定义模板空白串 → 显式清空，落空串（与基线「空串不视为缺省」一致）；
+     *  - 自定义模板含未在册占位符（[unknownPlaceholders] 非空）→ 判为模板配置非法，
+     *    回落旧类型编号对应的原始模板（`fromLegacy`），不把未知 `{xxx}` 原文抛上屏；
+     *  - 其余 → 自定义模板原样采用（静态文字 + 合法占位符照常保留）。
+     */
+    fun resolveTemplate(binding: ChromeBinding): String {
+        val custom = binding.customTemplate ?: return ReaderInfoTemplate.fromLegacy(binding.legacyType)
+        if (custom.isBlank()) return ""
+        if (unknownPlaceholders(custom).isNotEmpty()) {
+            return ReaderInfoTemplate.fromLegacy(binding.legacyType)
+        }
+        return custom
+    }
 
     /** 六槽固定顺序：页眉左 / 中 / 右 → 页脚左 / 中 / 右。 */
     val slots: List<Pair<ChromeRegion, ChromeSlot>> = listOf(
@@ -264,9 +325,9 @@ object InkChromeSix {
      * 页脚槽位是否需要「章节就绪」门禁（W12 按槽自动推导；纯 JVM 纯函数，无 android / Compose 依赖）。
      *
      * 判定依据 = 该槽位绑定的**最终模板**实际产出内容是否依赖章节进度真值：
-     *  - 最终模板取自 [InkChrome.templateFor]：自定义模板非 `null` 原样采用，仅 `null` 回落旧类型编号
-     *    对应的 `ReaderInfoTemplate.fromLegacy` 模板（依据 baseline `InkChromeSlots.kt:68`
-     *    `InkChrome.templateFor`；桶内 `ReaderInfoTemplate.kt:124-137` `fromLegacy`）；
+     *  - 最终模板取自 [resolveTemplate]：自定义模板非 `null` 原样采用，仅 `null`（缺省）或含
+     *    非法占位符时回落旧类型编号对应的 `ReaderInfoTemplate.fromLegacy` 模板（依据 baseline
+     *    `InkChromeSlots.kt:68` `InkChrome.templateFor`；桶内 `ReaderInfoTemplate.kt:124-137` `fromLegacy`）；
      *  - 模板命中进度类占位符 → 需门禁。进度类清单 = 本件 [PROGRESS_PLACEHOLDERS]
      *    （`InkChromeSix.kt:100-106`）：`{阅读进度}` / `{页码}` / `{总页数}` / `{章节序号}` /
      *    `{章节总数}`（常量见桶内 `ReaderInfoTemplate.kt:28-32`）；
@@ -280,7 +341,7 @@ object InkChromeSix {
      * 从「模板串」换成「槽位绑定」，旧类型编号经 `fromLegacy` 解析后再判占位符。
      */
     internal fun footerSlotNeedsChapterReady(binding: ChromeBinding): Boolean =
-        slotNeedsChapterReady(InkChrome.templateFor(binding))
+        slotNeedsChapterReady(resolveTemplate(binding))
 
     /**
      * 页脚三槽门禁掩码（W12）：整行门禁开关 + 按槽推导合成 `[Left, Middle, Right]` 三槽布尔表。
@@ -354,7 +415,7 @@ object InkChromeSix {
         // （进度类槽未就绪落空，非进度槽照显）。「哪一槽需要门禁」的推导收口在 [footerGateMask]。
         val footerMask = footerGateMask(bindings, rowGate = true)
         bindings.forEach { binding ->
-            val template = InkChrome.templateFor(binding)
+            val template = resolveTemplate(binding)
             var text = renderTemplate(template, values)
             if (binding.region == ChromeRegion.Header && gateHeaderProgress) {
                 text = gateSlotByChapter(text, template, chapterReady)
