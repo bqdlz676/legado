@@ -212,8 +212,16 @@ jobs:
           python3 data_scripts/check-anchor-card.py --strict; rc=$?
           if [ "$rc" -eq 2 ]; then echo "::notice::anchor-card EMPTY 空集，中性放行"; else exit "$rc"; fi
 
-      - name: Problem finding gate
-        run: python3 data_scripts/check-problem-finding.py
+      - name: Problem finding gate (EMPTY neutral)
+        run: |
+          set +e
+          OUT="$(python3 data_scripts/check-problem-finding.py 2>&1)"; rc=$?
+          printf '%s\n' "$OUT"
+          if [ "$rc" -eq 2 ] && printf '%s' "$OUT" | grep -q '^EMPTY: 本轮无新增报告可判'; then
+            echo "::notice::problem-finding EMPTY：本次无可查目标，目标数为 0，跳过（中性放行）"
+          else
+            exit "$rc"
+          fi
 
       # 空集口径对齐（2026-11-30）：check-onboarding.py 在"本轮无新增/改动报告"时返回 rc=2
       # （合法空集，口径来自提交 535a9410 把空集出口由 0 改 2）。本 step 原为裸 run，
