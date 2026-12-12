@@ -56,14 +56,17 @@ data class LatLng(val lat: Double, val lng: Double) {
         return east to north
     }
 
-    /** 方位角（度，正北 0，顺时针），供包抄弧线 / 关隘短线朝向用。 */
+    /**
+     * 局部平面方位角（度，正北 0，顺时针）：按沙盘等距圆柱投影的东 / 北公里分量取
+     * atan2(东, 北)。沙盘渲染走 [toLocalKm] 平面坐标，箭头朝向必须跟屏幕平面折线；
+     * 大圆初始方位角在同纬平行线上北半球恒偏北（< 90°），与平面箭头朝向不符。
+     */
     fun bearingDeg(to: LatLng): Double {
-        val f = Math.toRadians(lat)
-        val t = Math.toRadians(to.lat)
-        val dLng = Math.toRadians(to.lng - lng)
-        val x = sin(dLng) * cos(t)
-        val y = cos(f) * sin(t) - sin(f) * cos(t) * cos(dLng)
-        return (Math.toDegrees(atan2(x, y)) + 360.0) % 360.0
+        val midLat = Math.toRadians((lat + to.lat) / 2)
+        val east = (to.lng - lng) * SandboxConfig.EARTH_RADIUS_KM * cos(midLat)
+        val north = (to.lat - lat) * SandboxConfig.EARTH_RADIUS_KM
+        if (east == 0.0 && north == 0.0) return 0.0
+        return (Math.toDegrees(atan2(east, north)) + 360.0) % 360.0
     }
 
 }
