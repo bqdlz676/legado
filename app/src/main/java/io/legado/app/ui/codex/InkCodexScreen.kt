@@ -223,7 +223,12 @@ private fun loadTerms(): List<CodexEntry> = runCatching {
     }
 }.getOrDefault(emptyList())
 
-/** 章法：阅读核心注册能力（面板路由清单），条目标题 / 摘要 / 检索别名 + 归族与稳定路由 id。 */
+/**
+ * 章法：阅读核心注册能力（三族面板路由清单），条目标题 / 摘要 / 检索别名 + 归族与稳定路由 id。
+ *
+ * 三族与 [RuleFamily] 一一对应：阅读核心族 [ReaderCorePanelRoute]、备份工具族 [BackupToolRoute]、
+ * 诊断族 [DiagnosticPanelRoute]；条目名 / id / 摘要 / 别名全部回源枚举，不在法典页编造。
+ */
 private fun loadRules(): List<CodexEntry> = runCatching {
     ReaderCorePanelRoute.entries.map { route ->
         CodexEntry(
@@ -232,6 +237,22 @@ private fun loadRules(): List<CodexEntry> = runCatching {
             footnote = route.keywords.joinToString(" / "),
             routeId = route.id,
             family = RuleFamily.READER_CORE,
+        )
+    } + BackupToolRoute.entries.map { route ->
+        CodexEntry(
+            title = route.title,
+            subtitle = route.summary,
+            footnote = route.keywords.joinToString(" / "),
+            routeId = route.id,
+            family = RuleFamily.BACKUP_TOOL,
+        )
+    } + DiagnosticPanelRoute.entries.map { route ->
+        CodexEntry(
+            title = route.title,
+            subtitle = route.summary,
+            footnote = route.keywords.joinToString(" / "),
+            routeId = route.id,
+            family = RuleFamily.DIAGNOSTIC,
         )
     }
 }.getOrDefault(emptyList())
