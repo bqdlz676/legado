@@ -93,7 +93,9 @@ internal object InkLexiconBridge {
                         word = char.char,
                         phonetic = char.pinyin,
                         senses = char.senses,
-                        detail = detailLines.ifEmpty { char.senses.joinToString("；") },
+                        // 先并成串再按 String.ifEmpty 兜底：List.ifEmpty 的 lambda 必须返回列表，
+                        // 直接写 joinToString 会报「actual Any but String expected」。
+                        detail = detailLines.joinToString("／").ifEmpty { char.senses.joinToString("；") },
                         source = char.source,
                         kind = "字",
                     ),
