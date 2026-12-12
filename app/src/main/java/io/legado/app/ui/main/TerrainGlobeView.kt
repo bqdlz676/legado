@@ -46,7 +46,9 @@ import io.legado.app.core.globe.TerrainMeshResult
 import io.legado.app.core.globe.TerrainMeshTiling
 import io.legado.app.core.globe.scene.GlobeSpheroid
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.map.crossing.water.WaterLatLng
 import io.legado.app.ui.map.crossing.water.WaterLayerRenderer
+import io.legado.app.ui.map.crossing.water.WaterLine
 import io.legado.app.ui.map.crossing.water.WaterSnapshot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
@@ -145,6 +147,10 @@ fun TerrainGlobeView(
     var overlay by remember(target) { mutableStateOf<CampaignOverlayOutcome?>(null) }
     /** 水系叠层快照：独立于地形 / 战役装配；缺数据只挂提示，不连带回落沙盘。 */
     var water by remember(target) { mutableStateOf<WaterSnapshot?>(null) }
+    /** 水系点选高亮：当前命中的水系记录 id；null = 无选中。 */
+    var selectedWaterId by remember(target) { mutableStateOf<String?>(null) }
+    /** 点选回执：《水经注》词条回链定位结果；空 = 不显示。 */
+    var tapNotice by remember(target) { mutableStateOf<String?>(null) }
     /** 模型就绪首爆是否已发：避免每帧重复起批，首爆后只由点选 / 新目标触发。 */
     var centerSpawned by remember(target) { mutableStateOf(false) }
     var camera by remember(target) {
@@ -219,7 +225,7 @@ fun TerrainGlobeView(
             addAll(ws.warnings)
         }.joinToString("；").ifBlank { null }
     }
-    val combinedNotice = listOfNotNull(overlayNotice, waterNotice).joinToString("；").ifBlank { null }
+    val combinedNotice = listOfNotNull(overlayNotice, waterNotice, tapNotice).joinToString("；").ifBlank { null }
 
     Box(modifier) {
         Canvas(
@@ -242,6 +248,25 @@ fun TerrainGlobeView(
                         burst.setBounds(size.width.toDouble(), size.height.toDouble())
                         val anchor = resolveGroundAnchor(globeTransform(size, camera), model?.field, offset.x, offset.y)
                         burst.spawn(offset.x.toDouble(), offset.y.toDouble(), burstBudget.perBurst, anchor)
+                        // 水系回链：触点最近水系段命中 → 定位高亮并回挂《水经注》词条；未命中保留「点位待补」。
+                        water?.let { snapshot ->
+                            val hit = hitTestWater(globeTransform(size, camera), snapshot, offset)
+                            if (hit != null) {
+                                selectedWaterId = hit.id
+                                val entry = snapshot.entries.firstOrNull { it.matchId == hit.id }
+                                val centroid = centroidOf(hit.rings)
+                                if (centroid != null) {
+                                    camera = GlobeCameraContract.focusOn(camera, centroid.lat, centroid.lng)
+                                }
+                                tapNotice = if (entry != null) {
+                                    "《水经注》${entry.reach}：${entry.ancientName} → ${entry.modernName}，已定位 ${hit.name.ifBlank { hit.id }}"
+                                } else {
+                                    "已定位水系：${hit.name.ifBlank { hit.id }}"
+                                }
+                            } else {
+                                tapNotice = "点位待补"
+                            }
+                        }
                     }
                 },
         ) {
@@ -277,7 +302,7 @@ fun TerrainGlobeView(
             // 投影复用 core/globe 同一 Transform，缺数据 / 全空不叠空层。
             water?.let { snapshot ->
                 if (!snapshot.isEmpty) {
-                    with(WaterLayerRenderer) { drawWaterLayer(transform, snapshot) }
+                    with(WaterLayerRenderer) { drawWaterLayer(transform, snapshot, selectedWaterId) }
                 }
             }
 
@@ -603,6 +628,63 @@ private fun anchorAtLatLng(lat: Double, lng: Double, field: TerrainElevationFiel
     }
 }
 
+/**
+ * 水系点选命中：触点到各折线段的屏幕距离取最近；容差内返回该河段，否则 null。
+ * 只做纯几何最近邻，不读台账 / 词条；未命中交界面提示「点位待补」，不假跳。
+ */
+private fun hitTestWater(
+    transform: GlobeProjectionTransform,
+    snapshot: WaterSnapshot,
+    offset: Offset,
+): WaterLine? {
+    val tolerance = TAP_HIT_TOLERANCE_DP.dp.toPx()
+    var best: WaterLine? = null
+    var bestDist = Float.MAX_VALUE
+    val candidates = snapshot.rivers + snapshot.ancientRivers +
+        snapshot.coastlines + snapshot.lakeCenterlines
+    candidates.forEach { line ->
+        line.rings.forEach { ring ->
+            ring.zipWithNext { a, b ->
+                val pa = transform.project(GlobeProjection.direction(a.lat, a.lng))
+                val pb = transform.project(GlobeProjection.direction(b.lat, b.lng))
+                if (!pa.visible || !pb.visible) return@zipWithNext
+                val d = segmentScreenDistance(offset.x, offset.y, pa.x, pa.y, pb.x, pb.y)
+                if (d < bestDist) {
+                    bestDist = d
+                    best = line
+                }
+            }
+        }
+    }
+    return if (bestDist <= tolerance) best else null
+}
+
+/** 点到线段屏幕距离（px）；线段退化时点到端点距离。 */
+private fun segmentScreenDistance(
+    px: Float, py: Float,
+    ax: Float, ay: Float, bx: Float, by: Float,
+): Float {
+    val abx = bx - ax
+    val aby = by - ay
+    val len2 = abx * abx + aby * aby
+    if (len2 <= 0f) return kotlin.math.hypot(px - ax, py - ay).toFloat()
+    val t = ((px - ax) * abx + (py - ay) * aby) / len2
+    val clamped = t.coerceIn(0f, 1f)
+    val cx = ax + clamped * abx
+    val cy = ay + clamped * aby
+    return kotlin.math.hypot(px - cx, py - cy).toFloat()
+}
+
+/** 折线首环重心：相机定位锚点；空环返回 null。 */
+private fun centroidOf(rings: List<List<WaterLatLng>>): WaterLatLng? {
+    val ring = rings.firstOrNull() ?: return null
+    if (ring.isEmpty()) return null
+    return WaterLatLng(
+        lat = ring.map { it.lat }.average(),
+        lng = ring.map { it.lng }.average(),
+    )
+}
+
 /** 按视口尺寸 + 相机姿态建投影器；手势与绘制同一口径，不自造第二份半径 / 变换。 */
 private fun globeTransform(
     size: androidx.compose.ui.unit.IntSize,
@@ -815,3 +897,6 @@ private const val BURST_MAX_FRAME_MS: Long = 50L
 /** 提示文案字号（sp）与边距（dp）。 */
 private const val NOTICE_TEXT_SP: Int = 12
 private const val NOTICE_PAD_DP: Int = 14
+
+/** 水系点选命中容差（dp）：触点折线段屏幕距离内判命中。 */
+private const val TAP_HIT_TOLERANCE_DP: Int = 12
