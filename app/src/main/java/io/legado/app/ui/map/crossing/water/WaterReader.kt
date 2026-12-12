@@ -34,6 +34,10 @@ internal object WaterReader {
     private const val DEFECTS: String = "map/water/_defects.tsv"
     private const val UNRESOLVED: String = "map/water/water_unresolved.tsv"
     private const val SHUIJING: String = "map/water/shuijingzhu.tsv"
+    /** 湖中线（10m rivers lake centerlines 湖体中线代理折线，MultiLineString / LineString）。 */
+    private const val LAKES_CENTERLINE: String = "map/water/lakes.json"
+    /** 重点水系 curated 台账：名 / 英文名 / neTokens 回链河网，length_km 等数字逐条有源。 */
+    private const val MAJOR_RIVERS: String = "map/water/major_rivers.tsv"
 
     /** 大陆外围框（度）：缺陷册「越出大陆外围框 [73,3.5,135.5,54.9]」同口径；岸线顶点越框丢弃。 */
     private val CN_WINDOW: DoubleArray = doubleArrayOf(73.0, 3.5, 135.5, 54.9)
@@ -44,20 +48,21 @@ internal object WaterReader {
         val missing = ArrayList<String>()
         val unresolvedIds = unresolvedRegistry(missing)
         val defects = defectRegistry(missing, warnings)
+        val majorTiers = majorRiverTiers(missing)
 
         // 一、rivers.js：世界水系 + 历史河道（分期带 from/to）。
         val jsLines = mutableListOf<WaterLine>()
         readText(RIVERS_JS)?.let { text ->
-            parseRiversJs(text, eraYear, unresolvedIds, jsLines, warnings)
+            parseRiversJs(text, eraYear, unresolvedIds, majorTiers, jsLines, warnings)
         } ?: missing += RIVERS_JS
 
         // 二、分级河网：z3-6 粗档 + z7+ 细档；无分期锚点，古今皆绘。
         val modernRivers = mutableListOf<WaterLine>()
         readFeatureList(RIVERS_Z36, missing, warnings) { feat ->
-            buildRiverLine(feat, unresolvedIds)
+            buildRiverLine(feat, unresolvedIds, majorTiers)
         }?.let { modernRivers += it }
         readFeatureList(RIVERS_Z7, missing, warnings) { feat ->
-            buildRiverLine(feat, unresolvedIds)
+            buildRiverLine(feat, unresolvedIds, majorTiers)
         }?.let { modernRivers += it }
 
         // 三、湖面多边形：json 几何 + lake_polygon.tsv 中线引用 / 置信度合并。
@@ -70,8 +75,16 @@ internal object WaterReader {
         // 四、岸线：按大陆外围框剔越框顶点；缺陷册登记段按降级口径留痕。
         val coastlines = mutableListOf<WaterLine>()
         readFeatureList(COASTLINE, missing, warnings) { feat ->
-            buildCoastline(feat, defects)
+            buildCoastline(feat, defects, coastlines.size)
         }?.let { coastlines += it }
+        // 缺陷册序号未命中裁剪后岸线：不伪装降级段，逐条留痕列入未接通。
+        val coastOrdinals = coastlines.indices.toSet()
+        defects.forEach { defect ->
+            val idx = defect.featureIndex
+            if (idx != null && idx !in coastOrdinals) {
+                warnings += "缺陷册 #$idx（${defect.sourceFile}）未命中裁剪后岸线段：${defect.phenomenon}"
+            }
+        }
 
         // 五、历史河道（黄河汉 / 唐 / 清）与古湖泽（云梦泽汉 / 唐）：按年份命中分期。
         val ancientRivers = mutableListOf<WaterLine>()
@@ -83,8 +96,14 @@ internal object WaterReader {
             readAncientLake(path, eraYear, unresolvedIds, missing, warnings)?.let { ancientLakes += it }
         }
 
-        // 六、《水经注》词条：按名回挂到已加载水系记录；挂不上留 null，不假点。
-        val entries = parseShuijing(missing, warnings, jsLines + modernRivers)
+        // 六、湖中线：lakes.json 湖体内部中线代理；与湖面多边形按编号 / 名称互挂。
+        val lakeCenterlines = mutableListOf<WaterLine>()
+        readFeatureList(LAKES_CENTERLINE, missing, warnings) { feat ->
+            buildLakeCenterline(feat, unresolvedIds)
+        }?.let { lakeCenterlines += it }
+
+        // 七、《水经注》词条：按名回挂到已加载水系记录；挂不上留 null，不假点。
+        val entries = parseShuijing(missing, warnings, jsLines + modernRivers + ancientRivers)
 
         val degraded = warnings.isNotEmpty() ||
             jsLines.any { it.degraded } || lakePolys.any { it.degraded } ||
@@ -104,6 +123,7 @@ internal object WaterReader {
             warnings = warnings,
             missing = missing,
             degraded = degraded,
+            lakeCenterlines = lakeCenterlines,
         )
     }
 
@@ -114,6 +134,7 @@ internal object WaterReader {
         text: String,
         eraYear: Int?,
         unresolvedIds: Set<String>,
+        majorTiers: Map<String, String>,
         out: MutableList<WaterLine>,
         warnings: MutableList<String>,
     ) {
@@ -164,12 +185,17 @@ internal object WaterReader {
                 unresolved = id in unresolvedIds,
                 defectNote = null,
                 source = feat.safeStr("source"),
+                majorTier = majorTierOf(feat.safeStr("name"), feat.safeStr("nameEn"), majorTiers),
             )
         }
     }
 
     /** 线要素装配：分级河网通用档；scalerank / strahler / 未解析标记逐条挂接。 */
-    private fun buildRiverLine(feat: JsonObject, unresolvedIds: Set<String>): WaterLine? {
+    private fun buildRiverLine(
+        feat: JsonObject,
+        unresolvedIds: Set<String>,
+        majorTiers: Map<String, String>,
+    ): WaterLine? {
         val id = feat.safeStr("id").orEmpty()
         val geo = feat.getAsJsonObject("geometry") ?: return null
         val rings = lineRings(geo)
@@ -193,6 +219,7 @@ internal object WaterReader {
             unresolved = unresolved,
             defectNote = null,
             source = feat.safeStr("source"),
+            majorTier = majorTierOf(feat.safeStr("name"), feat.safeStr("nameEn"), majorTiers),
         )
     }
 
@@ -207,6 +234,9 @@ internal object WaterReader {
         val rings = polyRings(geo)
         if (rings.isEmpty()) return null
         val ref = refs[id]
+        // 未解析挂标：台账 key 同时含湖中线编号（ne10lk-###）与湖面编号（ne10lake-###），
+        // 中线引用由 lake_polygon.tsv centerline_ref 列回链；两套编号经此互挂。
+        val unresolved = id in unresolvedIds || unresolvedIds.contains(ref?.centerlineRef)
         return WaterPoly(
             kind = WaterKind.LAKE,
             id = id,
@@ -218,13 +248,17 @@ internal object WaterReader {
             confidence = ref?.confidence ?: feat.safeStr("confidence"),
             centerlineRef = ref?.centerlineRef,
             degraded = false,
-            unresolved = id in unresolvedIds,
+            unresolved = unresolved,
             source = feat.safeStr("source"),
         )
     }
 
-    /** 岸线装配：越大陆外围框的顶点丢弃；过半越框判退化段，挂缺陷说明。 */
-    private fun buildCoastline(feat: JsonObject, defects: List<DefectRecord>): WaterLine? {
+    /** 岸线装配：越大陆外围框的顶点丢弃；缺陷册按序号命中段挂降级说明。 */
+    private fun buildCoastline(
+        feat: JsonObject,
+        defects: List<DefectRecord>,
+        ordinal: Int,
+    ): WaterLine? {
         val id = feat.safeStr("id").orEmpty()
         val geo = feat.getAsJsonObject("geometry") ?: return null
         val raw = lineRings(geo)
@@ -242,8 +276,9 @@ internal object WaterReader {
             if (kept.size >= 2) clipped += kept
         }
         if (clipped.isEmpty()) return null
-        val degraded = totalCount > 0 && outsideCount * 2 > totalCount
-        val defectNote = defects.firstOrNull()?.phenomenon
+        // 缺陷册序号映射：feature_index 对齐本图层快照内 0 基序号；命中段按缺陷口径降级。
+        val defect = defects.firstOrNull { it.featureIndex == ordinal }
+        val degradedGeom = totalCount > 0 && outsideCount * 2 > totalCount
         return WaterLine(
             kind = WaterKind.COASTLINE,
             id = id.ifBlank { "coast-${clipped.size}" },
@@ -257,10 +292,11 @@ internal object WaterReader {
             scalerank = feat.safeInt("scalerank"),
             strahler = null,
             confidence = feat.safeStr("confidence"),
-            degraded = degraded,
+            degraded = degradedGeom || defect != null,
             unresolved = false,
-            defectNote = if (degraded) defectNote else null,
+            defectNote = defect?.phenomenon,
             source = feat.safeStr("source"),
+            sourceOrdinal = ordinal,
         )
     }
 
@@ -303,6 +339,8 @@ internal object WaterReader {
             unresolved = id in unresolvedIds,
             defectNote = null,
             source = feat.safeStr("source"),
+            vertices = parseVertices(feat),
+            gapAfter = parseGapAfter(feat),
         )
     }
 
@@ -341,6 +379,7 @@ internal object WaterReader {
             degraded = false,
             unresolved = id in unresolvedIds,
             source = feat.safeStr("source"),
+            vertices = parseVertices(feat),
         )
     }
 
@@ -393,6 +432,101 @@ internal object WaterReader {
                 centerlineRef = cols[10].ifBlank { null },
                 confidence = cols[9].ifBlank { null },
             )
+        }
+        return out
+    }
+
+    /** 湖中线装配：lakes.json MultiLineString / LineString；未解析台账按编号挂标。 */
+    private fun buildLakeCenterline(feat: JsonObject, unresolvedIds: Set<String>): WaterLine? {
+        val id = feat.safeStr("id").orEmpty()
+        val geo = feat.getAsJsonObject("geometry") ?: return null
+        val rings = lineRings(geo)
+        if (rings.isEmpty()) return null
+        return WaterLine(
+            kind = WaterKind.LAKE_CENTERLINE,
+            id = id,
+            name = feat.safeStr("name").orEmpty(),
+            nameEn = feat.safeStr("nameEn").orEmpty(),
+            eraLabel = feat.safeStr("featureClass").orEmpty(),
+            fromYear = null,
+            toYear = null,
+            rings = rings,
+            assetColor = feat.safeStr("color"),
+            scalerank = feat.safeInt("scalerank"),
+            strahler = null,
+            confidence = feat.safeStr("confidence"),
+            degraded = false,
+            unresolved = id in unresolvedIds,
+            defectNote = null,
+            source = feat.safeStr("source"),
+        )
+    }
+
+    /**
+     * major_rivers.tsv → 档位索引：归一中文名 / 英文名 / neTokens 任一命中即挂档。
+     * 档位口径只取表内真实字段：length_km 非空 = `core`（数字已核干流），留空 = `branch`（几何收录待回填）；
+     * 不解析长度数值、不按河长猜级。
+     */
+    private fun majorRiverTiers(
+        missing: MutableList<String>,
+    ): Map<String, String> {
+        val text = readText(MAJOR_RIVERS) ?: run { missing += MAJOR_RIVERS; return emptyMap() }
+        val out = LinkedHashMap<String, String>()
+        text.lineSequence().forEach { line ->
+            val trimmed = line.trim()
+            if (trimmed.isEmpty() || trimmed.startsWith("#")) return@forEach
+            val cols = trimmed.split("\t")
+            if (cols.size < 7) return@forEach
+            val tier = if (cols[2].isNotBlank()) "core" else "branch"
+            listOf(normalize(cols[0]), normalize(cols[1]))
+                .filter { it.isNotBlank() }
+                .forEach { out[it] = tier }
+            cols[6].split(";")
+                .map { normalize(it) }
+                .filter { it.isNotBlank() }
+                .forEach { out.putIfAbsent(it, tier) }
+        }
+        return out
+    }
+
+    /** 河名 / 英文名命中 curated 档位；未命中返回 null（回落 scalerank 档，不补默认级）。 */
+    private fun majorTierOf(
+        name: String?,
+        nameEn: String?,
+        tiers: Map<String, String>,
+    ): String? {
+        name?.let { tiers[normalize(it)]?.let { tier -> return tier } }
+        nameEn?.let { tiers[normalize(it)]?.let { tier -> return tier } }
+        return null
+    }
+
+    /** geojson `vertices` 数组 → 文献顶点表；非对象 / 越界点逐条跳过，不补默认点。 */
+    private fun parseVertices(feat: JsonObject): List<WaterVertex> {
+        val arr = feat.getAsJsonArray("vertices") ?: return emptyList()
+        val out = ArrayList<WaterVertex>(arr.size())
+        arr.forEach { el ->
+            if (!el.isJsonObject) return@forEach
+            val o = el.asJsonObject
+            val lat = o.safeDbl("lat")
+            val lng = o.safeDbl("lon")
+            if (lat == null || lng == null || !coordOk(lat, lng)) return@forEach
+            out += WaterVertex(
+                name = o.safeStr("name").orEmpty(),
+                lat = lat,
+                lng = lng,
+                srcNote = o.safeStr("srcNote").orEmpty(),
+                confidence = o.safeStr("confidence"),
+            )
+        }
+        return out
+    }
+
+    /** geojson `gapAfter` 数组 → 断点序号集；越界 / 非法条目剔除，不补断点。 */
+    private fun parseGapAfter(feat: JsonObject): Set<Int> {
+        val arr = feat.getAsJsonArray("gapAfter") ?: return emptySet()
+        val out = LinkedHashSet<Int>()
+        arr.forEach { el ->
+            runCatching { el.asInt }.getOrNull()?.let { out += it }
         }
         return out
     }
@@ -540,6 +674,9 @@ private fun JsonObject.safeStr(key: String): String? =
 
 private fun JsonObject.safeInt(key: String): Int? =
     get(key)?.let { if (it.isJsonNull) null else runCatching { it.asInt }.getOrNull() }
+
+private fun JsonObject.safeDbl(key: String): Double? =
+    get(key)?.let { if (it.isJsonNull) null else runCatching { it.asDouble }.getOrNull() }
 
 private fun JsonElement.safeDbl(): Double? =
     runCatching { if (isJsonNull) null else asDouble }.getOrNull()

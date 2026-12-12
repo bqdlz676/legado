@@ -7,7 +7,7 @@ package io.legado.app.ui.map.crossing.water
  * Public Domain；古河道 / 古湖泽为文献推定折线）；壳层不造坐标、不补默认地名。
  */
 
-/** 水系要素类别：今河 / 湖面 / 岸线 / 古河道 / 古湖泽。 */
+/** 水系要素类别：今河 / 湖面 / 岸线 / 古河道 / 古湖泽 / 湖中线。 */
 enum class WaterKind {
     /** 今存河道（rivers.js / z3-6 / z7+ 分级河网）。 */
     RIVER,
@@ -23,10 +23,28 @@ enum class WaterKind {
 
     /** 古湖泽（云梦泽汉 / 唐两期）。 */
     ANCIENT_LAKE,
+
+    /** 湖中线（lakes.json，10m rivers lake centerlines 的湖体中线代理折线）。 */
+    LAKE_CENTERLINE,
 }
 
 /** 经纬度点（度，纬北正南负、经东正西负；WGS-84）。 */
 data class WaterLatLng(val lat: Double, val lng: Double)
+
+/**
+ * 古河道 / 古湖泽文献顶点：对应 geojson `vertices` 数组逐条（文献明载经行地点）。
+ *
+ * @param name 顶点地名（积石、龙门、孟津等）
+ * @param srcNote 出处注记（文献原文 / 交叉合验说明）；无登记为空串
+ * @param confidence 置信度 high / medium / low；无登记为 null
+ */
+data class WaterVertex(
+    val name: String,
+    val lat: Double,
+    val lng: Double,
+    val srcNote: String,
+    val confidence: String?,
+)
 
 /**
  * 线状水系：河段 / 古河道 / 岸线 / 湖中线。
@@ -39,6 +57,11 @@ data class WaterLatLng(val lat: Double, val lng: Double)
  * @param degraded 几何 / 字段残缺已按兜底口径降级（不抛、不造半残面）
  * @param unresolved 命中 `water_unresolved.tsv` 未解析登记；按默认档绘制并降透明度，不宣称分级
  * @param defectNote 命中 `_defects.tsv` 缺陷条的可读说明；无登记为 null
+ * @param majorTier `major_rivers.tsv` curated 档位：`core`=长度等数字已核干流；`branch`=几何收录待回填；
+ *   null = 非 curated 重点水系。档位只取表内真实字段（名 / 英文名 / neTokens 命中、length_km 是否留空），不按长度数值猜级
+ * @param sourceOrdinal 要素在本图层快照内的 0 基序号；缺陷册 `feature_index` 对齐用，无源序号为 -1
+ * @param vertices 古河道文献顶点表；无登记为空表
+ * @param gapAfter 缺环断点：顶点序号之后的那一段连线断开不绘；空集 = 全程相连
  */
 data class WaterLine(
     val kind: WaterKind,
@@ -57,6 +80,10 @@ data class WaterLine(
     val unresolved: Boolean,
     val defectNote: String?,
     val source: String?,
+    val majorTier: String? = null,
+    val sourceOrdinal: Int = -1,
+    val vertices: List<WaterVertex> = emptyList(),
+    val gapAfter: Set<Int> = emptySet(),
 )
 
 /**
@@ -65,6 +92,8 @@ data class WaterLine(
  * @param rings 外环在前、孔洞环在后；Polygon 外环单环，MultiPolygon 展开多外环
  * @param areaBand 面积量级（巨型 / 大型 / 中型 / 小型 / 微型）；无登记为 null
  * @param region 归属（cn / global）；无登记为 null
+ * @param centerlineRef 湖中线引用（lake_polygon.tsv centerline_ref 列）；无登记为 null
+ * @param vertices 古湖泽文献顶点表；无登记为空表
  */
 data class WaterPoly(
     val kind: WaterKind,
@@ -80,6 +109,7 @@ data class WaterPoly(
     val degraded: Boolean,
     val unresolved: Boolean,
     val source: String?,
+    val vertices: List<WaterVertex> = emptyList(),
 )
 
 /**
@@ -123,9 +153,11 @@ data class WaterSnapshot(
     val warnings: List<String>,
     val missing: List<String>,
     val degraded: Boolean,
+    /** 湖中线折线（lakes.json）：湖体内部中线代理，与湖面多边形分层叠加。 */
+    val lakeCenterlines: List<WaterLine> = emptyList(),
 ) {
     /** 五类几何全空 = 无任何可画水系；界面按缺数据兜底，不叠空层。 */
     val isEmpty: Boolean
         get() = rivers.isEmpty() && lakePolys.isEmpty() && coastlines.isEmpty() &&
-            ancientRivers.isEmpty() && ancientLakes.isEmpty()
+            ancientRivers.isEmpty() && ancientLakes.isEmpty() && lakeCenterlines.isEmpty()
 }
