@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.os.StatFs
 import android.provider.MediaStore
 import android.util.Log
 import io.legado.app.constant.AppConst
@@ -81,6 +82,54 @@ object ShareCardExporter {
             }
         }
         ShareCardExportResult(items, failure)
+    }
+
+    /**
+     * 落盘前存储预检：按位图原始像素 × 4 字节/像素估算，留 1.5 倍余量（PNG 压缩前保守口径）。
+     * 单卡与长图合计在此预算内；估算为上界，不参与精确体积回执。
+     */
+    internal fun estimateNeededBytes(bitmaps: List<Bitmap>): Long =
+        bitmaps.sumOf { it.width.toLong() * it.height * 4 } * 3 / 2
+
+    /** 所在卷可用字节；外部存储未挂载时回落应用缓存目录卷，取不到记 0。 */
+    internal fun freeBytesAvailable(context: Context): Long {
+        val base = context.getExternalFilesDir(null) ?: context.cacheDir
+        return runCatching { StatFs(base.absolutePath).freeBytes }.getOrDefault(0L)
+    }
+
+    /**
+     * 长图拼接位图落盘：PNG 编码 → 与单卡同目录写入，回执回显路径 / 尺寸 / 体积 / 卡数。
+     * 编码与写文件收在 IO 调度器；协程取消原样抛出，其余异常返回 null，由批量链收口确定失败原因。
+     */
+    suspend fun exportLongImage(
+        context: Context,
+        bitmap: Bitmap,
+        cardCount: Int,
+        baseName: String,
+    ): LongImageExport? = withContext(Dispatchers.IO) {
+        try {
+            val bytes = ByteArrayOutputStream().use { out ->
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+                out.toByteArray()
+            }
+            val stem = baseName.removeSuffix(ExportPlanner.FILE_EXT)
+            val fileName = "${stem}_长图${ExportPlanner.FILE_EXT}"
+            val uri = persist(context, bytes, fileName)
+            LongImageExport(
+                fileName = fileName,
+                uri = uri,
+                pathText = pathText(uri, fileName),
+                widthPx = bitmap.width,
+                heightPx = bitmap.height,
+                byteSize = bytes.size.toLong(),
+                cardCount = cardCount,
+            )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            Log.w("ShareCard", "长图导出失败: ${e.message}", e)
+            null
+        }
     }
 
     /**
