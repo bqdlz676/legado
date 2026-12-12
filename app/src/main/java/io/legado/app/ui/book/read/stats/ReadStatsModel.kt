@@ -3,6 +3,8 @@ package io.legado.app.ui.book.read.stats
 import io.legado.app.core.compute.NumericAggregates
 import io.legado.app.core.compute.ReadingStatsAggregator
 import io.legado.app.core.chronicle.calendar.CalendarFacade
+import io.legado.app.data.appDb
+import io.legado.app.data.entities.ReadDailyRecord
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -34,6 +36,12 @@ object ReadStatsModel {
 
     /** 热力窗口：近 30 日。 */
     const val HEAT_DAYS: Int = 30
+
+    /** 数据来源标注：Room 逐日明细（X112 读侧优先口径）。 */
+    const val SOURCE_ROOM: String = "Room 逐日记录"
+
+    /** 数据来源标注：事件留痕聚合（新表为空 / 不可读时回落；自本版起记录）。 */
+    const val SOURCE_EVENTS: String = "事件留痕聚合（自本版起记录）"
 
     /** 一日留痕点（柱图 / 热力共用，不可变纯数据）。 */
     data class DayPoint(
@@ -84,6 +92,8 @@ object ReadStatsModel {
         val todayGanzhi: String?,
         val todayTerm: String?,
         val missingReasons: List<String>,
+        /** 本日图表数据来源：[SOURCE_ROOM]（Room 逐日明细）或 [SOURCE_EVENTS]（事件流回落聚合）。 */
+        val dataSource: String,
     )
 
     /**
@@ -103,6 +113,18 @@ object ReadStatsModel {
             missing += "历法表未装载：干支日 / 节气标注回落缺件，不影响时长字数统计"
         }
 
+        // X112 读侧优先：先扫 Room 逐日明细（近 30 日窗口）；非空直接出图，事件流仅作回落口径。
+        val roomOutcome = runCatching {
+            val toKey = todayDate.toString()
+            val fromKey = todayDate.minusDays((HEAT_DAYS - 1).toLong()).toString()
+            appDb.readDailyRecordDao.listByRange(fromKey, toKey)
+        }
+        val roomRows = roomOutcome.getOrNull()
+        if (roomOutcome.isSuccess && !roomRows.isNullOrEmpty()) {
+            return buildFromRoom(roomRows, nowMs, todayDate, anchorMs, missing, facade)
+        }
+        roomOutcome.exceptionOrNull()?.let { missing += "逐日记录读取异常：${it.javaClass.simpleName}（回落事件留痕聚合）" }
+
         when (load) {
             is ReadStatsStore.LoadOutcome.Failed -> return ReadStatsReport(
                 status = LoadStatus.Failed(load.reason),
@@ -120,6 +142,7 @@ object ReadStatsModel {
                 todayGanzhi = null,
                 todayTerm = null,
                 missingReasons = missing + "留痕读取异常：${load.reason}",
+                dataSource = SOURCE_EVENTS,
             )
 
             is ReadStatsStore.LoadOutcome.Ok -> {
@@ -142,6 +165,7 @@ object ReadStatsModel {
                         todayGanzhi = todayProfile?.dayGanzhi?.ganzhi,
                         todayTerm = todayProfile?.solarTerm?.term?.name,
                         missingReasons = missing,
+                        dataSource = SOURCE_EVENTS,
                     )
                 }
 
@@ -183,6 +207,7 @@ object ReadStatsModel {
                             todayGanzhi = null,
                             todayTerm = null,
                             missingReasons = missing + "留痕数据非法：${outcome.reason}",
+                            dataSource = SOURCE_EVENTS,
                         )
                     }
                 }
@@ -246,6 +271,7 @@ object ReadStatsModel {
                     todayGanzhi = todayProfile?.dayGanzhi?.ganzhi,
                     todayTerm = todayProfile?.solarTerm?.term?.name,
                     missingReasons = missing,
+                    dataSource = SOURCE_EVENTS,
                 )
             }
         }
@@ -273,6 +299,100 @@ object ReadStatsModel {
             )
         }.sortedByDescending { it.chars }
 
+        val maxChars = ranked.maxOfOrNull { it.chars } ?: 0
+        return ranked.map { book ->
+            book.copy(
+                bar01 = NumericAggregates.normalizeProgress(book.chars.toFloat(), 0f, maxChars.toFloat()),
+            )
+        }
+    }
+
+    /**
+     * Room 逐日明细装配整页报告（X112 读侧优先口径）。
+     *
+     * 口径：明细行已是一书一日累加值；日桶时长 / 字数 = 当日各行求和，书目数 = 当日去重身份键数；
+     * 单书榜按身份键归并，时长 / 字数 / 页数求和。窗口 = 近 30 日（查询侧已收口），累计合计只覆盖
+     * 窗内明细；挂机超阈段不在本表二次判定（写入侧只收已成段会话，剔除归回落聚合内核口径）。
+     */
+    private fun buildFromRoom(
+        rows: List<ReadDailyRecord>,
+        nowMs: Long,
+        todayDate: LocalDate,
+        anchorMs: Long,
+        missing: List<String>,
+        facade: CalendarFacade?,
+    ): ReadStatsReport {
+        val dayMs = ReadingStatsAggregator.DEFAULT_DAY_MS
+        val dayIndexNow = floorDiv((nowMs - anchorMs), dayMs.toLong()).toInt()
+        val byKey = rows.groupBy { it.dayKey }
+
+        fun rowsAt(date: LocalDate): List<ReadDailyRecord> = byKey[date.toString()].orEmpty()
+
+        fun series(windowDays: Int): List<DayPoint> =
+            (windowDays - 1 downTo 0).map { offset ->
+                val date = todayDate.minusDays(offset.toLong())
+                val dayIndex = dayIndexNow - offset
+                val dayRows = rowsAt(date)
+                DayPoint(
+                    date = date,
+                    ms = dayRows.sumOf { it.readTime },
+                    chars = dayRows.sumOf { it.charsRead },
+                    bookCount = dayRows.map { it.bookUrl }.distinct().size,
+                    isToday = dayIndex == dayIndexNow,
+                )
+            }
+
+        val todayRows = rowsAt(todayDate)
+        val weekRows = (0 until ReadingStatsAggregator.DEFAULT_WEEK_DAYS).flatMap { back ->
+            rowsAt(todayDate.minusDays(back.toLong()))
+        }
+        val totalMs = rows.sumOf { it.readTime }
+        val totalChars = rows.sumOf { it.charsRead }
+        val activeDays = byKey.keys.count { key -> byKey[key].orEmpty().sumOf { it.readTime } > 0 }
+
+        // 连续天数：从今日向前数，遇零时长日即止；今日为零则连续天数落 0。
+        var streak = 0
+        var cursor = todayDate
+        while (rowsAt(cursor).sumOf { it.readTime } > 0) {
+            streak += 1
+            cursor = cursor.minusDays(1)
+        }
+
+        val todayProfile = facade?.describe(todayDate)
+        return ReadStatsReport(
+            status = LoadStatus.Ready,
+            week = series(WEEK_DAYS),
+            heat = series(HEAT_DAYS),
+            books = mergeBooksRoom(rows),
+            todayMs = todayRows.sumOf { it.readTime },
+            todayChars = todayRows.sumOf { it.charsRead },
+            weekMs = weekRows.sumOf { it.readTime },
+            weekChars = weekRows.sumOf { it.charsRead },
+            totalMs = totalMs,
+            totalChars = totalChars,
+            streakDays = streak,
+            activeDays = activeDays,
+            todayGanzhi = todayProfile?.dayGanzhi?.ganzhi,
+            todayTerm = todayProfile?.solarTerm?.term?.name,
+            missingReasons = missing,
+            dataSource = SOURCE_ROOM,
+        )
+    }
+
+    /** Room 明细单书归并：身份键分组，时长 / 字数 / 页数求和，榜内字数条按最大字数归一。 */
+    private fun mergeBooksRoom(rows: List<ReadDailyRecord>): List<ReadStatsBook> {
+        val grouped = rows.groupBy { it.bookUrl }
+        val ranked = grouped.map { (key, list) ->
+            ReadStatsBook(
+                bookUrl = key,
+                bookName = list.firstOrNull { it.bookName.isNotBlank() }?.bookName ?: key,
+                author = list.firstOrNull { it.author.isNotBlank() }?.author.orEmpty(),
+                ms = list.sumOf { it.readTime },
+                chars = list.sumOf { it.charsRead },
+                pages = list.sumOf { it.pages },
+                bar01 = 0f,
+            )
+        }.sortedByDescending { it.chars }
         val maxChars = ranked.maxOfOrNull { it.chars } ?: 0
         return ranked.map { book ->
             book.copy(
