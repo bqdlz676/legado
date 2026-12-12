@@ -75,6 +75,9 @@ dependencies {
     // 被截图的展示组件 / 模型目前仍在 :app 源码内；编译期只取其 public 签名，
     // 运行时不起 app 的 Application / Room / 网络，夹具见 ScreenshotFixtures。
     implementation(project(":app"))
+    // 纯 JVM 排版内核（:core 主源零 android / androidx import，由 check-core-purity.py 机械把守）；
+    // 引擎快照帧直接消费其合成计划（RenderPlan 逐页 / 行 / 字几何），不经旧引擎 View 链路。
+    implementation(project(":core"))
 
     testImplementation(libs.junit)
     // Paparazzi 截图帧渲染（插件本身也会再补一份同版本依赖，此处显式声明便于版本收口在 catalog）。

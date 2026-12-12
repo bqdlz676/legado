@@ -29,15 +29,24 @@ import kotlin.math.min
 @Suppress("unused", "MemberVisibilityCanBePrivate")
 data class TextPage(
     var index: Int = 0,
-    var text: String = appCtx.getString(R.string.data_loading),
-    var title: String = appCtx.getString(R.string.data_loading),
+    var text: String = "",
+    var title: String = "",
     private val textLines: ArrayList<TextLine> = arrayListOf(),
     var chapterSize: Int = 0,
     var chapterIndex: Int = 0,
     var height: Float = 0f,
     var leftLineSize: Int = 0,
-    var renderHeight: Int = 0
+    var renderHeight: Int = 0,
+    // 注入缝（RD2）：纯数据装配 / 单测可直接给字面量文案；生产省略时回落 appCtx 兜底串。
+    // 仅补构造期文案槽位，分章分页、行高计算、断行等算法函数本体一行未动。
+    private val textFallback: String? = null,
+    private val titleFallback: String? = null,
 ) {
+
+    init {
+        if (text.isEmpty()) text = textFallback ?: appCtx.getString(R.string.data_loading)
+        if (title.isEmpty()) title = titleFallback ?: appCtx.getString(R.string.data_loading)
+    }
 
     companion object {
         val readProgressFormatter = DecimalFormat("0.0%")

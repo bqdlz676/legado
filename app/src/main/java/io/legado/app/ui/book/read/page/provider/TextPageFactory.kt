@@ -7,12 +7,17 @@ import io.legado.app.ui.book.read.page.api.PageFactory
 import io.legado.app.ui.book.read.page.entities.TextPage
 import splitties.init.appCtx
 
-class TextPageFactory(dataSource: DataSource) : PageFactory<TextPage>(dataSource) {
+class TextPageFactory(
+    dataSource: DataSource,
+    // 注入缝（RD2）：提示语 / 加载文案可由装配方直传字面量；生产省略时回落 appCtx 兜底串。
+    // 仅补构造期文案槽位，分页取章 / 翻页判定等算法本体一行未动。
+    private val keepSwipeTip: String = appCtx.getString(R.string.keep_swipe_tip),
+    private val loadingText: String = appCtx.getString(R.string.data_loading),
+) : PageFactory<TextPage>(dataSource) {
 
-    private val keepSwipeTip = appCtx.getString(R.string.keep_swipe_tip)
     var isRefreshingResources = false
     private val message: String?
-        get() = if (isRefreshingResources) appCtx.getString(R.string.data_loading) else ReadBook.msg
+        get() = if (isRefreshingResources) loadingText else ReadBook.msg
 
     override fun hasPrev(): Boolean = with(dataSource) {
         if (isRefreshingResources) return@with false
