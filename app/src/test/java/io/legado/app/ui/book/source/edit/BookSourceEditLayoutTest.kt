@@ -22,8 +22,9 @@ class BookSourceEditLayoutTest {
             .joinToString("\n")
 
         // 选项面板仍是单张圆角卡片，不引第三方 Material 卡片壳。
-        assertTrue(screen.contains("clip(RoundedCornerShape(ComponentTokens.cardRadius))"))
-        assertTrue(screen.contains(".background(ComponentTokens.bgSurface)"))
+        // 颜色 / 圆角随皮肤板（commit 2e2947db7 迁色板后）：卡片圆角 16.dp、浮起面取 palette.paperRaised。
+        assertTrue(screen.contains("clip(RoundedCornerShape(16.dp))"))
+        assertTrue(screen.contains(".background(Color(palette.paperRaised))"))
         // 整行表头可点（展开 / 收起），摘要列占满剩余宽度，箭头随展开态切换。
         assertTrue(screen.contains("clickable(onClick = onToggleExpand)"))
         assertTrue(screen.contains("Column(Modifier.weight(1f))"))
@@ -160,29 +161,26 @@ class BookSourceEditLayoutTest {
 
     @Test
     fun `large source fields use file transport for full editor`() {
-        listOf(ACTIVITY_PATH, RSS_ACTIVITY_PATH).forEach { path ->
-            val source = File(repositoryRoot, path).readText().lines()
-                .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
-                .joinToString("\n")
+        // 书源编辑 Activity：超长字段走缓存文件传输契约（旧口径原样保留）。
+        val activity = File(repositoryRoot, ACTIVITY_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        assertTrue(activity.contains("putExtra(\"useTextFile\", true)"))
+        assertTrue(activity.contains("CodeTextTransfer.write(this, it)"))
+        assertTrue(activity.contains("getStringExtra(\"textFile\")"))
+        assertTrue(activity.contains("CodeTextTransfer.delete(this, path)"))
+        assertFalse(activity.contains("putExtra(\"text\", editEntity.value.orEmpty())"))
 
-            assertTrue(
-                "$path must opt into file transport",
-                source.contains("putExtra(\"useTextFile\", true)")
-            )
-            assertTrue(
-                "$path must write large input to a cache file",
-                source.contains("CodeTextTransfer.write(this, it)")
-            )
-            assertTrue("$path must read a file result", source.contains("getStringExtra(\"textFile\")"))
-            assertTrue(
-                "$path must delete temporary files",
-                source.contains("CodeTextTransfer.delete(this, path)")
-            )
-            assertFalse(
-                "$path must not pass the source value inline",
-                source.contains("putExtra(\"text\", editEntity.value.orEmpty())")
-            )
-        }
+        // RSS 编辑宿主已 Compose 化（旧 ViewBinding 拆除）；文件传输契约由通用 CodeDialog → CodeEditActivity
+        // 承接：超长文本写缓存文件、按 textFile 回读、结束删除临时文件，不内联正文。
+        val codeDialog = File(repositoryRoot, CODE_DIALOG_PATH).readText().lines()
+            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
+            .joinToString("\n")
+        assertTrue(codeDialog.contains("putExtra(\"useTextFile\", true)"))
+        assertTrue(codeDialog.contains("CodeTextTransfer.write(context, code)"))
+        assertTrue(codeDialog.contains("getStringExtra(\"textFile\")"))
+        assertTrue(codeDialog.contains("CodeTextTransfer.delete("))
+        assertFalse(codeDialog.contains("putExtra(\"text\", editEntity.value.orEmpty())"))
     }
 
     @Test
@@ -245,13 +243,7 @@ class BookSourceEditLayoutTest {
         assertTrue(screen.contains("TabRow(activeTab = activeTab"))
         assertTrue(screen.contains("EditTab.entries.forEach"))
 
-        // RSS 编辑仍是旧壳，字段导航接线保留。
-        val rssActivity = File(repositoryRoot, RSS_ACTIVITY_PATH).readText().lines()
-            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
-            .joinToString("\n")
-        assertTrue(rssActivity.contains("binding.fieldNav.bindFieldNavigation(binding.recyclerView)"))
-        assertTrue(rssActivity.contains("binding.fieldNav.setFieldLabels(entities.map { it.hint })"))
-
+        // RSS 编辑已 Compose 化（旧 ViewBinding 字段导航条拆除）：宿主不再持有 fieldNav 绑定；
         // 字段导航辅助函数（RecyclerView 与 NestedScrollView 两条同步路径）保留。
         val helper = File(repositoryRoot, FIELD_NAVIGATION_PATH).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
@@ -279,8 +271,8 @@ class BookSourceEditLayoutTest {
             "app/src/main/java/io/legado/app/ui/book/source/edit/BookSourceEditActivity.kt"
         const val RSS_ADAPTER_PATH =
             "app/src/main/java/io/legado/app/ui/rss/source/edit/RssSourceEditAdapter.kt"
-        const val RSS_ACTIVITY_PATH =
-            "app/src/main/java/io/legado/app/ui/rss/source/edit/RssSourceEditActivity.kt"
+        const val CODE_DIALOG_PATH =
+            "app/src/main/java/io/legado/app/ui/widget/dialog/CodeDialog.kt"
         const val CODE_VIEW_PATH =
             "app/src/main/java/io/legado/app/ui/widget/code/CodeView.kt"
         const val LAYOUT_MANAGER_PATH =

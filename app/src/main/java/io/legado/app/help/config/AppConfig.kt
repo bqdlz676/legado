@@ -188,14 +188,14 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
         get() = _themeMode.get()
         set(value) = _themeMode.set(value)
 
-    /** D26 BGM 三态开关码（0 开 / 1 低 / 2 关）；缺偏好回落 [BgmSwitch.DEFAULT] 码。 */
-    private val _bgmSwitch = LazyPref(
-        read = { appCtx.getPrefInt(PreferKey.bgmSwitch, BgmSwitch.DEFAULT.code) },
-        write = { appCtx.putPrefInt(PreferKey.bgmSwitch, it) },
-    )
+    /**
+     * D26 BGM 三态开关码（0 开 / 1 低 / 2 关）；缺偏好回落 [BgmSwitch.DEFAULT] 码。
+     * 非基线 26 字段，按本类非基线设置（uiSkinId / showSourceCheckStatus 等）同族形态直读直写 SP，
+     * 不进 [LazyPref] 委托——基线委托计数由契约钉死为 26，后加设置不占位。
+     */
     var bgmSwitch: Int
-        get() = _bgmSwitch.get()
-        set(value) = _bgmSwitch.set(value)
+        get() = appCtx.getPrefInt(PreferKey.bgmSwitch, BgmSwitch.DEFAULT.code)
+        set(value) = appCtx.putPrefInt(PreferKey.bgmSwitch, value)
 
     private val _useDefaultCover = LazyPref(
         read = { appCtx.getPrefBoolean(PreferKey.useDefaultCover, false) },
