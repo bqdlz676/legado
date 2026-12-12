@@ -260,17 +260,19 @@ object InkChromeSix {
                 is ReaderInfoTemplate.TemplateToken.Literal -> {
                     // 首尾字面量是前缀 / 后缀文字，原样保留；夹在两段真值之间的字面量才算分隔符，
                     // 仅在相邻两段真值都非空时插入，单边空不残留邻接分隔符。
+                    // 落空段（电量哨兵 <0 的数值段 / 图标段）也算空段：其邻接分隔符一并丢弃，
+                    // 不残留尾随空格；段间纯空白分隔符归一为单空格（W98 段间统一单空格口径）。
                     val prevToken = tokens.getOrNull(index - 1)
                     val nextToken = tokens.getOrNull(index + 1)
                     if (prevToken == null || nextToken == null) {
                         out.append(token.text)
                         return@forEachIndexed
                     }
-                    val prevBlank = prevToken is ReaderInfoTemplate.TemplateToken.Value &&
-                        prevToken.text.isBlank()
-                    val nextBlank = nextToken is ReaderInfoTemplate.TemplateToken.Value &&
-                        nextToken.text.isBlank()
-                    if (!prevBlank && !nextBlank) out.append(token.text)
+                    val prevBlank = segmentIsBlank(prevToken, values)
+                    val nextBlank = segmentIsBlank(nextToken, values)
+                    if (!prevBlank && !nextBlank) {
+                        out.append(if (token.text.trim().isEmpty()) " " else token.text)
+                    }
                 }
                 is ReaderInfoTemplate.TemplateToken.Value -> {
                     if (token.placeholder == ReaderInfoTemplate.BATTERY) {
@@ -297,6 +299,21 @@ object InkChromeSix {
             }
         }
         return out.toString()
+    }
+
+    /**
+     * 判定一段（Value / Icon）在当前真值下是否落空：空白文本算空；电量哨兵（battery < 0）的
+     * 数值段与图标段也落空（不上屏、不假 0%），供分隔符邻接判定把落空段当作空段。
+     */
+    private fun segmentIsBlank(
+        token: ReaderInfoTemplate.TemplateToken,
+        values: ReaderInfoValues,
+    ): Boolean = when (token) {
+        is ReaderInfoTemplate.TemplateToken.Value ->
+            (token.placeholder == ReaderInfoTemplate.BATTERY && values.battery < 0) ||
+                token.text.isBlank()
+        is ReaderInfoTemplate.TemplateToken.Icon -> token.level < 0
+        else -> false
     }
 
     /**

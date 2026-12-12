@@ -401,9 +401,10 @@ class InkChromeFullMatrixTest {
     }
 
     @Test
-    fun `极端值_未知占位符_原样保留不吞字不改写`() {
+    fun `极端值_未知占位符_判非法回落旧类型 不抛未知串上屏`() {
+        // X118 §2.2：未在册占位符 → 模板非法回落旧类型 0（none）原文，落空串；未知串不上屏。
         val slots = InkChromeSix.assemble(bindings(hLeft = "{未知占位}"), values())
-        assertEquals("{未知占位}", slots.headerLeft)
+        assertEquals("", slots.headerLeft)
     }
 
     // ------------------------------------------------------------------ I 不变量 4 条

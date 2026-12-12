@@ -62,8 +62,9 @@ object InkFootnoteSpanProbe {
         val masked = maskEmphasis(text)
         val out = LinkedHashSet<String>()
         refRegex.findAll(masked).forEach { match ->
-            val token = match.value
-            val id = normalizeToken(token)
+            // 取首个非空捕获组归一（`[2]` / `〔2〕` 的组内数字，圈码 / 上标 / 符号组原值）；
+            // 不能用 match.value——`[2]` 整串含括号，normalizeToken 归一为 null 会把方括号标号漏抽。
+            val id = matchedId(match)
             if (id != null && id.isNotBlank()) out.add(id)
         }
         return out.toList()
