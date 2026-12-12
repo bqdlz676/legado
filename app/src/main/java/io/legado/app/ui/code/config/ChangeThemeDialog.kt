@@ -2,30 +2,39 @@ package io.legado.app.ui.code.config
 
 import android.content.Context
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
+import androidx.fragment.app.DialogFragment
 import io.legado.app.R
-import io.legado.app.base.BaseDialogFragment
 import io.legado.app.constant.PreferKey
-import io.legado.app.databinding.DialogEditChangeThemeBinding
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.ThemeConfig
-import io.legado.app.utils.checkByIndex
-import io.legado.app.utils.getIndexById
+import io.legado.app.ui.components.dialog.EditChangeThemeDialog
+import io.legado.app.ui.components.dialog.ChangeThemeState
+import io.legado.app.utils.setLayout
 import io.legado.app.utils.putPrefBoolean
 import io.legado.app.utils.putPrefInt
-import io.legado.app.utils.setLayout
-import io.legado.app.utils.viewbindingdelegate.viewBinding
 
+/**
+ * 编辑器主题切换弹窗（旧 `dialog_edit_change_theme.xml` / `DialogEditChangeThemeBinding`
+ * 链已替换为 Compose [EditChangeThemeDialog]）。
+ *
+ * 对外口径保留：无参构造；[CallBack.upTheme] 回调签名不变；明暗判断、主题档持久化
+ * （`editTheme` / `editThemeDark`）、跟随系统开关回写均留在宿主；左列偶数档 / 右列奇数档
+ * 的序号映射与旧 ChipGroup 一致。
+ */
+class ChangeThemeDialog() : DialogFragment() {
 
-class ChangeThemeDialog() : BaseDialogFragment(R.layout.dialog_edit_change_theme) {
-    private val binding by viewBinding(DialogEditChangeThemeBinding::bind)
     private var callBack: CallBack? = null
-    private var isClick = false
     private var editTemeAuto = AppConfig.editTemeAuto
     private val isDark
         get() = editTemeAuto && ThemeConfig.isDarkTheme()
-    private var themeIndex = -1
 
     override fun onAttach(context: Context) {
         super.onAttach(context)
@@ -39,62 +48,54 @@ class ChangeThemeDialog() : BaseDialogFragment(R.layout.dialog_edit_change_theme
         setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
     }
 
-    override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
-        initData()
-        initView()
-    }
+    private fun currentThemeIndex(): Int =
+        if (isDark) AppConfig.editThemeDark else AppConfig.editTheme
 
-    private fun initData() {
-        binding.run {
-            themeIndex = if (isDark) {
-                AppConfig.editThemeDark
-            } else {
-                AppConfig.editTheme
-            }
-            if (themeIndex % 2 == 0) {
-                chThemeL.checkByIndex(themeIndex / 2)
-            } else {
-                chThemeR.checkByIndex(themeIndex / 2)
-            }
-            switchSystemAuto.isChecked = editTemeAuto
-            callBack?.upTheme(themeIndex)
-        }
-    }
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        return ComposeView(requireContext()).apply {
+            setContent {
+                var auto by remember { mutableStateOf(editTemeAuto) }
+                var themeIndex by remember { mutableStateOf(currentThemeIndex()) }
 
-    private fun initView() {
-        binding.run {
-            chThemeL.setOnCheckedChangeListener { _, checkedId ->
-                if (!isClick) {
-                    isClick = true
-                    chThemeR.clearCheck()
-                    val int = chThemeL.getIndexById(checkedId) * 2
-                    if (isDark) {
-                        putPrefInt(PreferKey.editThemeDark, int)
-                    } else {
-                        putPrefInt(PreferKey.editTheme, int)
-                    }
-                    callBack?.upTheme(int)
-                    isClick = false
-                }
-            }
-            chThemeR.setOnCheckedChangeListener { _, checkedId ->
-                if (!isClick) {
-                    isClick = true
-                    chThemeL.clearCheck()
-                    val int = chThemeR.getIndexById(checkedId) * 2 + 1
-                    if (isDark) {
-                        putPrefInt(PreferKey.editThemeDark, int)
-                    } else {
-                        putPrefInt(PreferKey.editTheme, int)
-                    }
-                    callBack?.upTheme(int)
-                    isClick = false
-                }
-            }
-            switchSystemAuto.setOnCheckedChangeListener { _, isChecked ->
-                putPrefBoolean(PreferKey.editTemeAuto, isChecked)
-                editTemeAuto = isChecked
-                initData()
+                EditChangeThemeDialog(
+                    state = ChangeThemeState(
+                        title = getString(R.string.change_theme),
+                        auto = auto,
+                        selectedIndex = themeIndex,
+                        leftLabels = listOf(
+                            getString(R.string.edit_theme_monokai_dimmed),
+                            getString(R.string.edit_theme_modern_dark),
+                            getString(R.string.edit_theme_solarized_dark),
+                            getString(R.string.edit_theme_abyss),
+                        ),
+                        rightLabels = listOf(
+                            getString(R.string.edit_theme_monokai),
+                            getString(R.string.edit_theme_modern_light),
+                            getString(R.string.edit_theme_solarized_light),
+                            getString(R.string.edit_theme_quiet_light),
+                        ),
+                    ),
+                    onAutoChange = { checked ->
+                        requireContext().putPrefBoolean(PreferKey.editTemeAuto, checked)
+                        editTemeAuto = checked
+                        auto = checked
+                        themeIndex = currentThemeIndex()
+                        callBack?.upTheme(themeIndex)
+                    },
+                    onThemeSelect = { index ->
+                        if (isDark) {
+                            requireContext().putPrefInt(PreferKey.editThemeDark, index)
+                        } else {
+                            requireContext().putPrefInt(PreferKey.editTheme, index)
+                        }
+                        themeIndex = index
+                        callBack?.upTheme(index)
+                    },
+                )
             }
         }
     }
