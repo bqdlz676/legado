@@ -1,133 +1,83 @@
 package io.legado.app.ui.book.cache
 
 import android.content.Context
-import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.ProgressBar
-import android.widget.TextView
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.Modifier
 import androidx.recyclerview.widget.DiffUtil
 import io.legado.app.R
-import io.legado.app.base.adapter.DiffRecyclerAdapter
-import io.legado.app.base.adapter.ItemViewHolder
+import io.legado.app.base.adapter.ComposeRowAdapter
 import io.legado.app.data.entities.Book
-import io.legado.app.databinding.ItemDownloadBinding
 import io.legado.app.help.book.isLocal
 import io.legado.app.model.CacheBook
-import io.legado.app.utils.gone
-import io.legado.app.utils.visible
+import io.legado.app.ui.components.list.InfoAction
+import io.legado.app.ui.components.list.InfoLeading
+import io.legado.app.ui.components.list.InfoRow
 
+/**
+ * 缓存下载管理列表适配器（Compose 通道）。
+ *
+ * 迁移前：`DiffRecyclerAdapter<Book, ItemDownloadBinding>`，行绑 `item_download.xml`。
+ * 迁移后：[ComposeRowAdapter] 挂 F4 [InfoRow]。交互原样保留：
+ * - 下载 / 暂停按钮（旧 `ivDownload` 点击）→ [InfoAction.PLAY]，起停口径与旧逻辑一致
+ * - 导出按钮（旧 `tvExport` 点击）→ [InfoAction.EXPORT]，回传行位置
+ * - 导出进度条 / 导出消息行由组件 `progress` / `lines` 承接
+ *
+ * 承接口径：空列表由宿主 [CacheActivity] 的数据流兜底；加载更多 / 错误态在刷新布局层处理，
+ * 适配器不持有分页状态。
+ */
 class CacheAdapter(context: Context, private val callBack: CallBack) :
-    DiffRecyclerAdapter<Book, ItemDownloadBinding>(context) {
-
-    override val diffItemCallback: DiffUtil.ItemCallback<Book>
-        get() = object : DiffUtil.ItemCallback<Book>() {
-            override fun areItemsTheSame(oldItem: Book, newItem: Book): Boolean {
-                return oldItem.bookUrl == newItem.bookUrl
+    ComposeRowAdapter<Book>(
+        context = context,
+        content = { item, position ->
+            val msg = callBack.exportMsg(item.bookUrl)
+            val progress = callBack.exportProgress(item.bookUrl)?.let {
+                it.toFloat() / item.totalChapterNum.coerceAtLeast(1)
             }
-
-            override fun areContentsTheSame(oldItem: Book, newItem: Book): Boolean {
-                return oldItem.name == newItem.name
-                        && oldItem.author == newItem.author
-            }
-
-        }
-
-    override fun getViewBinding(parent: ViewGroup): ItemDownloadBinding {
-        return ItemDownloadBinding.inflate(inflater, parent, false)
-    }
-
-    override fun convert(
-        holder: ItemViewHolder,
-        binding: ItemDownloadBinding,
-        item: Book,
-        payloads: MutableList<Any>
+            InfoRow(
+                title = item.name,
+                subtitle = context.getString(R.string.author_show, item.getRealAuthor()),
+                lines = listOfNotNull(cacheStatus(item), msg),
+                leading = InfoLeading.NONE,
+                actions = setOf(InfoAction.PLAY, InfoAction.EXPORT),
+                actionLabel = context.getString(R.string.export),
+                progress = progress,
+                modifier = Modifier.fillMaxWidth(),
+                onRow = {},
+                onAction = { action ->
+                    when (action) {
+                        InfoAction.PLAY -> toggleCache(item)
+                        InfoAction.EXPORT -> callBack.export(position)
+                        else -> Unit
+                    }
+                },
+            )
+        },
     ) {
-        binding.run {
-            if (payloads.isEmpty()) {
-                tvName.text = item.name
-                tvAuthor.text = context.getString(R.string.author_show, item.getRealAuthor())
-                if (item.isLocal) {
-                    tvDownload.setText(R.string.local_book)
-                } else {
-                    val cs = callBack.cacheChapters[item.bookUrl]
-                    if (cs == null) {
-                        tvDownload.setText(R.string.loading)
-                    } else {
-                        tvDownload.text =
-                            context.getString(
-                                R.string.download_count,
-                                cs.size,
-                                item.totalChapterNum
-                            )
-                    }
-                }
+
+    override val diffItemCallback: DiffUtil.ItemCallback<Book> =
+        object : DiffUtil.ItemCallback<Book>() {
+            override fun areItemsTheSame(oldItem: Book, newItem: Book): Boolean =
+                oldItem.bookUrl == newItem.bookUrl
+
+            override fun areContentsTheSame(oldItem: Book, newItem: Book): Boolean =
+                oldItem.name == newItem.name && oldItem.author == newItem.author
+        }
+
+    private fun cacheStatus(item: Book): String = when {
+        item.isLocal -> context.getString(R.string.local_book)
+        else -> callBack.cacheChapters[item.bookUrl]?.let {
+            context.getString(R.string.download_count, it.size, item.totalChapterNum)
+        } ?: context.getString(R.string.loading)
+    }
+
+    private fun toggleCache(book: Book) {
+        CacheBook.cacheBookMap[book.bookUrl]?.let {
+            if (!it.isStop()) {
+                CacheBook.remove(context, book.bookUrl)
             } else {
-                if (item.isLocal) {
-                    tvDownload.setText(R.string.local_book)
-                } else {
-                    val cacheSize = callBack.cacheChapters[item.bookUrl]?.size ?: 0
-                    tvDownload.text =
-                        context.getString(R.string.download_count, cacheSize, item.totalChapterNum)
-                }
+                CacheBook.start(context, book, 0, book.lastChapterIndex)
             }
-            upDownloadIv(ivDownload, item)
-            upExportInfo(tvMsg, progressExport, item)
-        }
-    }
-
-    override fun registerListener(holder: ItemViewHolder, binding: ItemDownloadBinding) {
-        binding.run {
-            ivDownload.setOnClickListener {
-                getItem(holder.layoutPosition)?.let { book ->
-                    CacheBook.cacheBookMap[book.bookUrl]?.let {
-                        if (!it.isStop()) {
-                            CacheBook.remove(context, book.bookUrl)
-                        } else {
-                            CacheBook.start(context, book, 0, book.lastChapterIndex)
-                        }
-                    } ?: let {
-                        CacheBook.start(context, book, 0, book.lastChapterIndex)
-                    }
-                }
-            }
-            tvExport.setOnClickListener {
-                callBack.export(holder.layoutPosition)
-            }
-        }
-    }
-
-    private fun upDownloadIv(iv: ImageView, book: Book) {
-        if (book.isLocal) {
-            iv.gone()
-        } else {
-            iv.visible()
-            val isRunning = CacheBook.cacheBookMap[book.bookUrl]?.isStop() == false
-            iv.setImageResource(
-                if (isRunning) R.drawable.ic_stop_black_24dp else R.drawable.ic_play_24dp
-            )
-            iv.contentDescription = context.getString(
-                if (isRunning) R.string.stop else R.string.start
-            )
-        }
-    }
-
-    private fun upExportInfo(msgView: TextView, progressView: ProgressBar, book: Book) {
-        val msg = callBack.exportMsg(book.bookUrl)
-        if (msg != null) {
-            msgView.text = msg
-            msgView.visible()
-            progressView.gone()
-            return
-        }
-        msgView.gone()
-        val progress = callBack.exportProgress(book.bookUrl)
-        if (progress != null) {
-            progressView.max = book.totalChapterNum
-            progressView.progress = progress
-            progressView.visible()
-            return
-        }
-        progressView.gone()
+        } ?: CacheBook.start(context, book, 0, book.lastChapterIndex)
     }
 
     interface CallBack {
