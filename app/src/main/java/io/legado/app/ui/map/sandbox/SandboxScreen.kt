@@ -23,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -53,6 +54,22 @@ fun SandboxScreenHost(
 ) {
     var tick by remember { mutableStateOf(0L) }
 
+    // 地形网格装配：纯 JVM 同步函数，只在高程数据 / 焦点 / 档位变化时重建；
+    // yaw / tilt / distance 变化只触发每帧重投影，不重建顶点与索引（性能预算见接线-3D 回执）。
+    val shortSideDp = minOf(
+        LocalConfiguration.current.screenWidthDp,
+        LocalConfiguration.current.screenHeightDp,
+    ).toFloat()
+    val tier = remember(shortSideDp) { SandboxTerrainMeshBuilder.tierOf(shortSideDp) }
+    val mesh = remember(scene.elevation, rig.focus, tier) {
+        SandboxTerrainMeshBuilder.build(
+            elevation = scene.elevation,
+            focus = rig.focus,
+            halfSpanDeg = SandboxConfig.TERRAIN_MESH_HALF_SPAN_DEG,
+            tier = tier,
+        )
+    }
+
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -71,13 +88,17 @@ fun SandboxScreenHost(
                 }
             },
     ) {
-        // 绢帛暗底 + 边缘雾气底色；地形 mesh 由渲染 pass 叠加在这层之上。
-        // 读取 [tick] 作为帧节拍，手势 / 模型变更后驱动本层重读状态。
+        // 绢帛暗底 + 河流贴地 pass + 地形隆起网格 + 战役路线叠加；读取 [tick] 作为帧节拍，
+        // 手势 / 模型变更后驱动本层重读状态。
         Canvas(modifier = Modifier.fillMaxSize()) {
             // 暗绢底：墨底 + 纸白经纬与暖金细点（MapSilkWeave 程序化生成，不叠大图）。
             MapSilkWeave.drawDarkSilkBase()
             // 河流贴地 pass：样条逐点取 DEM 高度，流向箭头沿河道落地表（JVM 软渲染自绘）。
             drawSandboxRivers(scene, rig.focus)
+            // 地形隆起：纯 JVM 网格经相机姿态正交投影，画家算法排序后逐三角 Lambert 填色。
+            drawSandboxTerrain(mesh, rig)
+            // 战役路线：暖金尾迹折线贴地压在地形晕渲之上。
+            drawSandboxTrails(scene, rig)
         }
 
         // 顶栏：无背景，字浮画面上方（切片-07 同款顶栏口径，沙盘沿用）。
