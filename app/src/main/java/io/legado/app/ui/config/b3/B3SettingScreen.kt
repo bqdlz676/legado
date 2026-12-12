@@ -97,6 +97,12 @@ fun B3SettingScreen(
                 is B3SheetTarget.Number -> numberExit.canOpen
                 is B3SheetTarget.ListPick -> listExit.canOpen
                 is B3SheetTarget.Confirm -> confirmExit.canOpen
+                // 音量滑杆 / 三类 inspector 预览在本壳无独立槽位：弹层归各自面板宿主与声音分区，
+                // 这里不登记壳态，闸门按不可开收口，避免叠出无控制器的空 Sheet。
+                is B3SheetTarget.SfxVolume,
+                is B3SheetTarget.ContrastCheck,
+                is B3SheetTarget.DimmaskPreview,
+                is B3SheetTarget.FontsizeLadder -> false
             }
             // D27 半屏 Sheet 弹起：竹简展开轻擦声；闸不放行时不播，避免空响。
             if (canOpen) InkSoundPool.play(SfxAssetKeys.SFX_SHEET_OPEN)
@@ -117,6 +123,11 @@ fun B3SettingScreen(
                     confirmTarget = target
                     confirmExit.open()
                 }
+                // 同上：无壳态槽位，分支不落 Sheet；预览 / 滑杆由对应面板宿主自行挂弹层。
+                is B3SheetTarget.SfxVolume,
+                is B3SheetTarget.ContrastCheck,
+                is B3SheetTarget.DimmaskPreview,
+                is B3SheetTarget.FontsizeLadder -> Unit
             }
         },
         openPanel = { route -> readerCoreRoute = route },
@@ -309,6 +320,31 @@ private fun B3RowCard(
             showDivider = showDivider,
         )
 
+        // 三族导航行：与取值行同卡貌，箭头 + 点击上交面板宿主；路由回调已在分组装配时闭合。
+        is B3PanelRow -> SettingRowCard(
+            title = row.title,
+            value = row.summary,
+            showArrow = true,
+            onClick = row.onClick,
+            showDivider = showDivider,
+        )
+
+        is B3BackupToolRow -> SettingRowCard(
+            title = row.title,
+            value = row.summary,
+            showArrow = true,
+            onClick = row.onClick,
+            showDivider = showDivider,
+        )
+
+        is B3DiagPanelRow -> SettingRowCard(
+            title = row.title,
+            value = row.summary,
+            showArrow = true,
+            onClick = row.onClick,
+            showDivider = showDivider,
+        )
+
         is B3InfoRow -> SettingRowCard(
             title = row.title,
             value = row.summary,
@@ -321,5 +357,8 @@ private fun B3RowCard(
 private fun rowKey(row: B3Row, fallback: Int): String = when (row) {
     is B3SwitchRow -> "sw-${row.key}"
     is B3ValueRow -> "val-${row.title}"
+    is B3PanelRow -> "panel-${row.route.id}"
+    is B3BackupToolRow -> "backup-${row.route.id}"
+    is B3DiagPanelRow -> "diag-${row.route.id}"
     is B3InfoRow -> "info-${row.title}"
 }.takeIf { it.isNotBlank() } ?: "row-$fallback"

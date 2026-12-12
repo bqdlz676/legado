@@ -271,9 +271,10 @@ private fun ImportPrecheckPanel() {
         }
     }
 
-    fun choose(decision: ImportDecision) {
-        bridge.choose(decision)
-        this.decision = bridge.decision()
+    // 参数名避开本地状态变量 decision：this. 不能引用局部委托属性，直接回填状态。
+    fun choose(choice: ImportDecision) {
+        bridge.choose(choice)
+        decision = bridge.decision()
     }
 
     val result = precheck

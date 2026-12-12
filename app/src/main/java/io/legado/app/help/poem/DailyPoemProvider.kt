@@ -85,7 +85,8 @@ object DailyPoemProvider {
      * 确定性选一首：种子 = 年 × 1000 + 年内日序；取模落在候选表内。
      * 同一 (year, dayOfYear) 恒得同一首；空表返 null 由调用方落兜底。
      */
-    internal fun pick(candidates: List<Candidate>, year: Int, dayOfYear: Int): Candidate? {
+    // Candidate 是对象私有类型；选诗口只在本对象内调用，收口为 private，不向外暴露私有类型。
+    private fun pick(candidates: List<Candidate>, year: Int, dayOfYear: Int): Candidate? {
         if (candidates.isEmpty()) return null
         val seed = (year.toLong() * 1000L + dayOfYear.toLong()).and(0x7FFFFFFF).toInt()
         return candidates[seed % candidates.size]

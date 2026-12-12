@@ -187,4 +187,18 @@ object SfxAssetRegistry {
     private val byKey: Map<String, SfxAssetEntry> by lazy { ALL.associateBy { it.assetKey } }
 
     fun entryFor(assetKey: String): SfxAssetEntry? = byKey[assetKey]
+
+    /**
+     * 素材在 assets 下的相对路径解析（键位 `sfx.<suffix>` → `sfx/<suffix>.wav`）。
+     * 与 D26 `help/audio/bgm/BgmAssetRegistry.assetPath` 同族口径；音效短轨走 WAV。
+     * 键位前缀非法 / 缺段返回 null，由调用面走资产缺失降级。
+     */
+    fun assetPath(assetKey: String): String? {
+        val dot = assetKey.indexOf('.')
+        if (dot <= 0 || dot == assetKey.length - 1) return null
+        val prefix = assetKey.substring(0, dot)
+        val suffix = assetKey.substring(dot + 1)
+        if (prefix != "sfx") return null
+        return "$prefix/$suffix.wav"
+    }
 }

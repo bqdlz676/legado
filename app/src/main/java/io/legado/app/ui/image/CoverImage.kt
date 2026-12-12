@@ -195,7 +195,7 @@ private fun SilkSurface(
                 val y = (nextLong().ushr(1).toDouble() / Long.MAX_VALUE) * size.height
                 drawCircle(
                     color = EasternTokens.ink.copy(alpha = 0.035f),
-                    radius = 0.6f + (nextLong().ushr(1).toDouble() / Long.MAX_VALUE) * 0.9f,
+                    radius = 0.6f + (nextLong().ushr(1).toFloat() / Long.MAX_VALUE.toFloat()) * 0.9f,
                     center = Offset(x.toFloat(), y.toFloat()),
                 )
             }

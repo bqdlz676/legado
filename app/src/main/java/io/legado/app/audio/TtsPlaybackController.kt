@@ -20,7 +20,8 @@ import kotlin.math.roundToInt
 class TtsPlaybackController(private val bridge: TtsEngineBridge) {
 
     /** 每字基准合成毫秒数 @1.0x 语速；估算用，不代表引擎实测耗时。 */
-    private const val MS_PER_CHAR = 220L
+    // const 只允许顶层/对象/伴生对象；普通类内用普通 val 承载常量值。
+    private val MS_PER_CHAR = 220L
 
     private var segments: List<TtsSegment> = emptyList()
     private var currentIndex = 0

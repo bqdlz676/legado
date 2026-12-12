@@ -131,7 +131,7 @@ class RelationActivity : AppCompatActivity() {
                         Column(
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
-                                .background(0xCC1B1410.toInt())
+                                .background(Color(0xCC1B1410.toInt()))
                                 .padding(12.dp),
                         ) {
                             // X11：名物脉络面板（锚点 / 两跳邻居分桶 / 逐级路径）；无在册名物时面板不占行。

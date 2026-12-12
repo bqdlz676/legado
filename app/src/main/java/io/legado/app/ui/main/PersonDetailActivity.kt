@@ -337,7 +337,8 @@ class PersonDetailActivity : AppCompatActivity() {
         // 关系推断 / 类目 / 出处折形收口在桥接件；桥内异常已退兜底视图，不外抛炸档案区。
         val view = ArtifactRelationBridge.build(matched)
         // X11：推断边折成图谱快照（节点 + 登记边），供邻居分桶 / 逐级路径投影消费。
-        detailGraphSnapshot = ArtifactGraphProjection.buildSnapshot(matched, view.links)
+        val graphSnapshot = ArtifactGraphProjection.buildSnapshot(matched, view.links)
+        detailGraphSnapshot = graphSnapshot
 
         val emptyReason = view.emptyReason
         if (emptyReason != null && view.items.isEmpty()) {
@@ -413,7 +414,7 @@ class PersonDetailActivity : AppCompatActivity() {
         // 不重建整份档案。无在册名物时投影件回空快照，本盒不占行。
         reloadArtifactGraph()
         blocks.add(DetailBlock.GraphBox(
-            snapshot = detailGraphSnapshot,
+            snapshot = graphSnapshot,
             anchor = detailGraphAnchor,
             onNeighbor = ::switchArtifactAnchor,
         ))

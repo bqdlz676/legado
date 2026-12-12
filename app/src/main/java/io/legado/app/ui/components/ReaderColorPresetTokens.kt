@@ -61,14 +61,9 @@ data class ReaderColorPresetToken(
 /** 四套底色预设注册表：组件层唯一取用处；色值与 X63 `D20ThemePresets` 逐值对账。 */
 object ReaderColorPresets {
 
-    const val SILK_WARM_WHITE = "silk_warm_white"
-    const val NIGHT_INK_BLACK = "night_ink_black"
-    const val LAMP_STONE_BLUE = "lamp_stone_blue"
-    const val AGED_XUAN_PAPER = "aged_xuan_paper"
-
     /** 绢帛暖白（默认）：契约四色基线 #F7F1E3 / #2B2620 / #B8893B / #6E6355。 */
     val SILK_WARM_WHITE: ReaderColorPresetToken = ReaderColorPresetToken(
-        id = SILK_WARM_WHITE,
+        id = "silk_warm_white",
         label = "绢帛暖白",
         paper = 0xFFF7F1E3L,
         ink = 0xFF2B2620L,
@@ -80,7 +75,7 @@ object ReaderColorPresets {
 
     /** 夜读墨黑：暖近黑底 + 暖白正文；金饰抬亮 #D9B86A，次阶提暖灰 #B0A592。 */
     val NIGHT_INK_BLACK: ReaderColorPresetToken = ReaderColorPresetToken(
-        id = NIGHT_INK_BLACK,
+        id = "night_ink_black",
         label = "夜读墨黑",
         paper = 0xFF161310L,
         ink = 0xFFF3ECDDL,
@@ -92,7 +87,7 @@ object ReaderColorPresets {
 
     /** 青灯石青：浅青灰纸 + 深石青墨；金饰压深 #8A6A28，次阶青灰 #4F6B63。 */
     val LAMP_STONE_BLUE: ReaderColorPresetToken = ReaderColorPresetToken(
-        id = LAMP_STONE_BLUE,
+        id = "lamp_stone_blue",
         label = "青灯石青",
         paper = 0xFFDDE8E3L,
         ink = 0xFF1E3A35L,
@@ -104,7 +99,7 @@ object ReaderColorPresets {
 
     /** 宣纸旧黄：旧纸黄底 + 深褐墨；金饰压深 #9A7428，次阶棕褐 #6B5836。 */
     val AGED_XUAN_PAPER: ReaderColorPresetToken = ReaderColorPresetToken(
-        id = AGED_XUAN_PAPER,
+        id = "aged_xuan_paper",
         label = "宣纸旧黄",
         paper = 0xFFEFE2BDL,
         ink = 0xFF352617L,
