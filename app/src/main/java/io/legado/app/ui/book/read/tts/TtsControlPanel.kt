@@ -53,6 +53,11 @@ data class TtsPanelUiState(
     val issue: TtsBoundaryMessage? = null,
     /** 当前句文本预览（可截断由壳层处理）。 */
     val segmentPreview: String? = null,
+    /**
+     * 动作总闸：引擎未就绪 / 已失败（无引擎、缺包、超时、初始化失败）时为 false，
+     * 播放与语速按钮一并禁用；面板仍展示边界横幅指引。
+     */
+    val actionsEnabled: Boolean = true,
 )
 
 /** 面板动作槽；壳层把动作接到控制器对应方法。 */
@@ -123,7 +128,7 @@ private fun IssueBanner(message: TtsBoundaryMessage) {
     }
 }
 
-/** 主控行：上一句 / 播放暂停 / 下一句；无句段时播放与跳转禁用。 */
+/** 主控行：上一句 / 播放暂停 / 下一句；无句段或引擎未就绪时播放与跳转禁用。 */
 @Composable
 private fun TransportRow(state: TtsPanelUiState, actions: TtsPanelActions) {
     val hasSegments = state.segmentCount > 0
@@ -134,20 +139,20 @@ private fun TransportRow(state: TtsPanelUiState, actions: TtsPanelActions) {
     ) {
         GlyphButton(
             label = "上一句",
-            enabled = hasSegments && state.currentIndex > 0,
+            enabled = state.actionsEnabled && hasSegments && state.currentIndex > 0,
             onClick = actions.onPrev,
         )
         Box(Modifier.size(12.dp))
         GlyphButton(
             label = if (state.playing) "暂停" else "播放",
             emphasized = true,
-            enabled = hasSegments,
+            enabled = state.actionsEnabled && hasSegments,
             onClick = actions.onPlayPause,
         )
         Box(Modifier.size(12.dp))
         GlyphButton(
             label = "下一句",
-            enabled = hasSegments && state.currentIndex < state.segmentCount - 1,
+            enabled = state.actionsEnabled && hasSegments && state.currentIndex < state.segmentCount - 1,
             onClick = actions.onNext,
         )
     }
@@ -197,14 +202,14 @@ private fun SpeedRow(state: TtsPanelUiState, actions: TtsPanelActions) {
             style = TextStyle(color = Muted, fontSize = 12.sp),
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
-            GlyphButton(label = "−", enabled = state.speed > 0.5f, onClick = actions.onSpeedDecrease)
+            GlyphButton(label = "−", enabled = state.actionsEnabled && state.speed > 0.5f, onClick = actions.onSpeedDecrease)
             Box(Modifier.size(8.dp))
             BasicText(
                 text = speedLabel(state.speed),
                 style = TextStyle(color = Ink, fontSize = 13.sp, fontWeight = FontWeight.Medium),
             )
             Box(Modifier.size(8.dp))
-            GlyphButton(label = "+", enabled = state.speed < 2.0f, onClick = actions.onSpeedIncrease)
+            GlyphButton(label = "+", enabled = state.actionsEnabled && state.speed < 2.0f, onClick = actions.onSpeedIncrease)
         }
     }
 }

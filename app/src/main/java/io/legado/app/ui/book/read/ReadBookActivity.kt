@@ -37,6 +37,7 @@ import io.legado.app.BuildConfig
 import io.legado.app.R
 import io.legado.app.audio.InkSoundPool
 import io.legado.app.audio.SfxAssetKeys
+import io.legado.app.audio.TtsSegment
 import io.legado.app.constant.AppConst
 import io.legado.app.constant.AppLog
 import io.legado.app.constant.BookType
@@ -131,6 +132,8 @@ import io.legado.app.ui.book.read.page.ContentTextView
 import io.legado.app.ui.book.read.page.ReaderDetailRequest
 import io.legado.app.ui.book.read.page.InkView
 import io.legado.app.ui.book.read.page.ReadView
+import io.legado.app.ui.book.read.page.entities.TextChapter
+import io.legado.app.ui.book.read.tts.TtsReaderHost
 import io.legado.app.ui.book.read.ink.PackMissingHintConnector
 import io.legado.app.ui.book.read.ink.ReaderSheetOverlay
 import io.legado.app.ui.book.read.ink.ReaderSheetState
@@ -367,6 +370,18 @@ class ReadBookActivity : BaseReadBookActivity(),
     private val aloudControls by lazy {
         ReadAloudControls(binding.readAloudFloatBarContainer) { updateReadAloudFloatBar() }
     }
+
+    /**
+     * X80 朗读宿主：装配 X74 引擎桥 + 进度控制器，承载朗读面板覆盖层。
+     * 生命周期随本页 onDestroy 收口（控制器解绑 + 引擎 shutdown）。
+     */
+    private val ttsReaderHost by lazy { TtsReaderHost(this) }
+
+    /** 已绑定朗读正文的章节实例；同实例（翻页）不重灌，换章 / 重排后新实例才重绑。 */
+    private var ttsBoundChapter: TextChapter? = null
+
+    /** 当前朗读句段（含真实起止下标）；null 表示无句段，高亮面据此清空。 */
+    private var ttsSpokenSegment: TtsSegment? = null
     private val restoreAloudFollowRunnable = Runnable { restoreAloudFollowOnVisiblePage() }
     /** 最近一次朗读进度的章内字符位置; 供"回到朗读位置"在同章内即时跳转 */
     private var lastReadAloudChapterStart = -1
@@ -586,6 +601,7 @@ class ReadBookActivity : BaseReadBookActivity(),
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
         attachReaderSheetOverlay()
+        attachTtsReaderHost()
         // 预先加载典故词表与字义表，避免首次绘制、首次点击卡顿
         Coroutine.async {
             AllusionDict.preload(this@ReadBookActivity)
@@ -950,6 +966,12 @@ class ReadBookActivity : BaseReadBookActivity(),
 
         val popupItems = buildList {
             addAll(primaryItems.map(::toReaderPopupItem))
+            add(
+                PopupAction.PopupActionItem(
+                    title = "朗读面板",
+                    value = ACTION_TTS_PANEL,
+                )
+            )
             if (moreItems.isNotEmpty()) {
                 add(
                     PopupAction.PopupActionItem(
@@ -975,6 +997,7 @@ class ReadBookActivity : BaseReadBookActivity(),
             when {
                 action == ACTION_READER_MORE -> showReaderMoreMenu(anchor, menu)
                 action == ACTION_READER_CONFIG -> showReaderMenuConfig()
+                action == ACTION_TTS_PANEL -> ttsReaderHost.togglePanel()
                 action.startsWith(ACTION_READER_ITEM_PREFIX) -> action
                     .removePrefix(ACTION_READER_ITEM_PREFIX)
                     .toIntOrNull()
@@ -1652,6 +1675,48 @@ class ReadBookActivity : BaseReadBookActivity(),
     }
 
     /**
+     * X80：挂载朗读宿主覆盖层，接当前句段高亮回执，并把当前章正文灌入朗读桥。
+     */
+    private fun attachTtsReaderHost() {
+        ttsReaderHost.onSegmentHighlight = { segment ->
+            ttsSpokenSegment = segment
+            applyTtsAloudSpan(segment)
+        }
+        ttsReaderHost.attach()
+        bindTtsReaderChapter()
+    }
+
+    /**
+     * 把当前章真实正文灌给朗读宿主。同章节实例（章内翻页）不重灌，避免重置朗读游标；
+     * 换章 / 章节重排后实例变更才重绑。重灌时控制器先停旧句，新章从首句待命，不自动续读。
+     */
+    private fun bindTtsReaderChapter() {
+        val chapter = ReadBook.curTextChapter ?: return
+        if (chapter === ttsBoundChapter) return
+        ttsBoundChapter = chapter
+        val content = chapter.takeIf { it.isCompleted }?.getContent().orEmpty()
+        ttsReaderHost.bindChapter(content)
+    }
+
+    /**
+     * 朗读句段高亮：按 [TtsSegment] 真实 charStart 点亮当前页既有朗读高亮槽。
+     * 旧槽口径为起点亮到段尾，charEnd 不落旧槽（起止下标由宿主 / 控制器原样持有）；
+     * 无句段时清空全部页朗读标记。下标越界守卫兜底，不向阅读视图抛异常。
+     */
+    private fun applyTtsAloudSpan(segment: TtsSegment?) {
+        val chapter = ReadBook.curTextChapter ?: return
+        chapter.pages.forEach { it.removePageAloudSpan() }
+        if (segment == null) return
+        val content = chapter.getContent()
+        if (segment.charStart < 0 || segment.charEnd > content.length) return
+        val pageIndex = chapter.getPageIndexByCharIndex(segment.charStart)
+            .takeIf { it >= 0 } ?: return
+        val page = chapter.getPage(pageIndex) ?: return
+        val offset = segment.charStart - chapter.getReadLength(pageIndex)
+        if (offset >= 0) page.upPageAloudSpan(offset)
+    }
+
+    /**
      * 采集当前阅读页只读快照：章序号 / 段内偏移 / 滚动像素 / 下划线可见性 / 已选段集合。
      * 快照只用于开合前后逐字段比对，采集过程不回写任何阅读状态；选中段集合在遗留横排
      * 通道无独立选中模型，先置空集，待竖排壳选中态接入后补齐。
@@ -1951,6 +2016,7 @@ class ReadBookActivity : BaseReadBookActivity(),
             loadStates = true
             loadReviewSummaryIfNeeded()
             checkMissingPackHint()
+            bindTtsReaderChapter()
         }
     }
 
@@ -1998,6 +2064,7 @@ class ReadBookActivity : BaseReadBookActivity(),
             scheduleAloudFollowCheck()
             observeBookmarks()
             upBookmarkIndicator()
+            bindTtsReaderChapter()
             if (relativePosition == 0) {
                 upSeekBarProgress()
             }
@@ -3571,6 +3638,9 @@ class ReadBookActivity : BaseReadBookActivity(),
         }
         super.onDestroy()
         aloudControls.dispose()
+        ttsReaderHost.release()
+        ttsBoundChapter = null
+        ttsSpokenSegment = null
         tts?.clearTts()
         textActionMenu.dismiss()
         popupAction.dismiss()
@@ -3787,6 +3857,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         private const val ACTION_READER_ITEM_PREFIX = "readerItem:"
         private const val ACTION_READER_MORE = "readerMore"
         private const val ACTION_READER_CONFIG = "readerConfig"
+        private const val ACTION_TTS_PANEL = "ttsPanel"
         private const val ACTION_HIGHLIGHT_STYLE = "highlightStyle"
         private const val ACTION_HIGHLIGHT_NOTE = "highlightNote"
         private const val ACTION_HIGHLIGHT_CREATE_RULE = "highlightCreateRule"
