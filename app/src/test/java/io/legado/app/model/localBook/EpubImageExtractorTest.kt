@@ -169,7 +169,9 @@ class EpubImageExtractorTest {
         assertEquals(EpubImageStatus.EMBEDDED, ref.status)
         assertTrue(ref.dataUri)
         assertEquals(pngBytes.size.toLong(), ref.byteSize)
-        assertEquals(1, ref.embeddedCount)
+        // embeddedCount 是整书索引位（data: 内嵌条目数），不在单条 EpubImageRef 上；
+        // 本用例仅一条内嵌图，索引计数与条目状态互证。
+        assertEquals(1, index.embeddedCount)
         assertEquals(1, index.totalImages)
     }
 

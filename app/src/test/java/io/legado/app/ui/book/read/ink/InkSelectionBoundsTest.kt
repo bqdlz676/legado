@@ -5,7 +5,6 @@ import io.legado.app.ui.book.read.vertical.Column
 import io.legado.app.ui.book.read.vertical.VerticalPage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -127,8 +126,8 @@ class InkSelectionBoundsTest {
             cells = (0 until 4).map { offset -> cell('x', offset, offset * 10f, 0f) },
         )
 
-        val box = InkSelectionSource.boxOfBody(page, stream, -1)
-        assertNotNull(box)
+        // 前提：四格正文非空，负下标就近首字必有字位；requireNotNull 给可读失败信息，比 !! 报错可定位。
+        val box = requireNotNull(InkSelectionSource.boxOfBody(page, stream, -1)) { "负下标就近首字应命中首字位" }
         assertEquals(0f, box.left, 0.001f)
         assertEquals(10f, box.right, 0.001f)
     }
@@ -141,8 +140,8 @@ class InkSelectionBoundsTest {
             cells = (0 until 4).map { offset -> cell('x', offset, offset * 10f, 0f) },
         )
 
-        val box = InkSelectionSource.boxOfBody(page, stream, bodyText.length + 5)
-        assertNotNull(box)
+        // 前提：四格正文非空，超尾下标就近末字必有字位；requireNotNull 给可读失败信息。
+        val box = requireNotNull(InkSelectionSource.boxOfBody(page, stream, bodyText.length + 5)) { "超尾下标就近末字应命中末字位" }
         assertEquals(30f, box.left, 0.001f)
         assertEquals(40f, box.right, 0.001f)
     }

@@ -1,6 +1,8 @@
 package io.legado.app.ui.font
 
-import kotlinx.coroutines.CoroutineContext
+// CoroutineContext 属 kotlin.coroutines 标准库类型（kotlinx.coroutines 不重复导出）；
+// 导入错包会致形参类型解析失败，dispatch 覆写签名对不上抽象成员。
+import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals

@@ -48,6 +48,13 @@ class InkPerfAuditLockTest {
         footerPaddingTop = 6,
         footerPaddingRight = 16,
         footerPaddingBottom = 6,
+        // 正文四边距取 ReadBookConfig 默认口径（顶 5 / 底 4 / 左右 22），上下未联动；
+        // 本用例只钉页眉页脚槽位与回写门，正文距仅作合法基线落位，不参与断言。
+        bodyPaddingTop = 5,
+        bodyPaddingBottom = 4,
+        bodyPaddingLeft = 22,
+        bodyPaddingRight = 22,
+        topBottomLinked = false,
         showHeaderLine = false,
         showFooterLine = true,
     )
