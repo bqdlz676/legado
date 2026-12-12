@@ -181,7 +181,9 @@ class InkBurstController(
     }
 
     /** 在场粒子快照（供渲染层读位置 / 活力 / 寿命；不暴露可变内部表）。 */
-    fun aliveParticles(): List<InkParticle> = alive
+    // 返回值 [InkParticle] 为 internal：本函数一并收窄 internal，避免 public 签名外泄 internal 类型；
+    // 消费面（地形球 / 沙盘画布）均在同一 app 模块内，internal 可见性不受影响。
+    internal fun aliveParticles(): List<InkParticle> = alive
 
     /** 是否在场为空：空则渲染层跳过墨爆绘制，不做无效遍历。 */
     fun isEmpty(): Boolean = alive.isEmpty()

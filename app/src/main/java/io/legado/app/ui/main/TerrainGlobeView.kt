@@ -25,6 +25,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.core.globe.FieldBuildResult
@@ -165,6 +166,9 @@ fun TerrainGlobeView(
         LocalConfiguration.current.screenWidthDp,
         LocalConfiguration.current.screenHeightDp,
     ).toFloat()
+    // dp→px 必须在 Composable / Density 作用域换算；纯几何函数拿不到 Density 接收器，
+    // 这里先折成 px 容差，再以 Float 形参下传给水系命中测试。
+    val tapTolerancePx = with(LocalDensity.current) { TAP_HIT_TOLERANCE_DP.dp.toPx() }
     val tier = TerrainDemSource.deviceTier(shortSideDp)
     val burstBudget = ParticleBudget.forTier(tier)
     val burst = remember(target) { InkBurstController(bounds = placeholderBounds(), budget = burstBudget) }
@@ -253,7 +257,7 @@ fun TerrainGlobeView(
                         burst.spawn(offset.x.toDouble(), offset.y.toDouble(), burstBudget.perBurst, anchor)
                         // 水系回链：触点最近水系段命中 → 定位高亮并回挂《水经注》词条；未命中保留「点位待补」。
                         water?.let { snapshot ->
-                            val hit = hitTestWater(globeTransform(size, camera), snapshot, offset)
+                            val hit = hitTestWater(globeTransform(size, camera), snapshot, offset, tapTolerancePx)
                             if (hit != null) {
                                 selectedWaterId = hit.id
                                 val entry = snapshot.entries.firstOrNull { it.matchId == hit.id }
@@ -640,8 +644,9 @@ private fun hitTestWater(
     transform: GlobeProjectionTransform,
     snapshot: WaterSnapshot,
     offset: Offset,
+    tolerancePx: Float,
 ): WaterLine? {
-    val tolerance = TAP_HIT_TOLERANCE_DP.dp.toPx()
+    val tolerance = tolerancePx
     var best: WaterLine? = null
     var bestDist = Float.MAX_VALUE
     val candidates = snapshot.rivers + snapshot.ancientRivers +
