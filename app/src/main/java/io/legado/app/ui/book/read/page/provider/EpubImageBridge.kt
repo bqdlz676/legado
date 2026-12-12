@@ -8,6 +8,8 @@ import io.legado.app.model.localBook.EpubImageIndex
 import io.legado.app.model.localBook.EpubImageIndexResult
 import io.legado.app.model.localBook.EpubImageRef
 import io.legado.app.model.localBook.EpubImageStatus
+import io.legado.app.utils.BitmapUtils
+import io.legado.app.utils.SvgUtils
 import java.io.File
 
 /**
@@ -75,7 +77,15 @@ internal object EpubImageBridge {
     }
 
     /**
-     * 准备单条索引插图：缺失 / 内嵌直接占位；命中资源经 `cacheEpubImage` 落盘。
+     * 准备单条索引插图。
+     *
+     * 口径（X92）：
+     *  - [EpubImageStatus.MISSING]：包内资源未命中，直接可读占位；
+     *  - [EpubImageStatus.EMBEDDED]：`data:` 内嵌 URI 走 [EpubDataUriImage] 真解码，
+     *    字节落盘到既有书图缓存，头尺寸回填后再交排版；解码失败 / 落盘失败收口占位；
+     *  - [EpubImageStatus.FOUND]：经 `cacheEpubImage` 落盘；索引头尺寸缺失时从缓存文件头
+     *    回填真实尺寸（位图头 → SVG 兜底），避免排版按 null 尺寸错位。
+     *
      * 落盘文件存在且字节数 > 0 才记 [PreparedImage.Ready]；未命中 / 流空 / 落盘无字节 / 异常
      * 一律 [PreparedImage.Placeholder]，不返回空 bitmap、不留白块。
      */
@@ -83,8 +93,7 @@ internal object EpubImageBridge {
         when (ref.status) {
             EpubImageStatus.MISSING ->
                 return PreparedImage.Placeholder(ref, "插图缺失：包内资源未命中")
-            EpubImageStatus.EMBEDDED ->
-                return PreparedImage.Placeholder(ref, "内嵌插图：正文流不接管 data URI")
+            EpubImageStatus.EMBEDDED -> return prepareEmbedded(book, ref)
             EpubImageStatus.FOUND -> Unit
         }
         val href = ref.resolvedHref ?: return PreparedImage.Placeholder(ref, "插图地址为空")
@@ -98,12 +107,36 @@ internal object EpubImageBridge {
             is EpubImageCacheResult.Cached -> PreparedImage.Ready(
                 ref,
                 cached.file,
-                size = ref.pixelWidth?.let { w ->
-                    ref.pixelHeight?.let { h -> Size(w, h) }
-                },
+                size = resolveSize(ref, cached.file),
             )
             EpubImageCacheResult.NotFound ->
                 PreparedImage.Placeholder(ref, "插图未落盘：资源未命中或流为空")
         }
+    }
+
+    /**
+     * 内嵌 `data:` 插图：解码字节 → 读头尺寸 → 落盘复用。
+     * 解码 / 落盘任一环失败收口 [PreparedImage.Placeholder]，不抛异常。
+     */
+    private fun prepareEmbedded(book: Book, ref: EpubImageRef): PreparedImage {
+        val decoded = EpubDataUriImage.decode(ref.rawSrc)
+            ?: return PreparedImage.Placeholder(ref, "内嵌插图解码失败：data URI 非法或为空")
+        val size = EpubDataUriImage.boundsSize(decoded)
+        val file = EpubDataUriImage.persist(book, ref.rawSrc, decoded.bytes)
+            ?: return PreparedImage.Placeholder(ref, "内嵌插图落盘失败：图片缓存不可写")
+        return PreparedImage.Ready(ref, file, size)
+    }
+
+    /**
+     * 尺寸回填：优先取索引头记录的宽高；索引头为 null（读不到 / 格式未识别）时，
+     * 从已落盘缓存文件头回填真实像素尺寸，位图头读不到再按 SVG 兜底；仍读不到返回 null，
+     * 交排版层走占位，避免按 0 / null 尺寸排错位。
+     */
+    private fun resolveSize(ref: EpubImageRef, file: File): Size? {
+        ref.pixelWidth?.let { w ->
+            ref.pixelHeight?.let { h -> return Size(w, h) }
+        }
+        return runCatching { BitmapUtils.getImageSize(file.absolutePath) }.getOrNull()
+            ?: runCatching { SvgUtils.getSize(file.absolutePath) }.getOrNull()
     }
 }
