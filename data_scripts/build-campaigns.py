@@ -63,6 +63,7 @@ BOOK_FILE = {
     "元史": "元史.txt", "明史": "明史.txt", "清史稿": "清史稿.txt",
     "资治通鉴": "资治通鉴.txt", "左传": "春秋左传.txt",
     "战国策": "战国策.txt", "国语": "国语.txt",
+    "元和郡县图志": "元和郡县图志.txt",
 }
 
 ARMY_TYPES = {"elite", "regular", "militia", "cavalry"}
