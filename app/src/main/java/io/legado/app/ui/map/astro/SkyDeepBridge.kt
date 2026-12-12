@@ -100,13 +100,15 @@ internal object SkyDeepBridge {
         val dutyState: DutyState,
     )
 
-    /** 当日纪时槽位：日干支 / 年干支 / 节气 / 月建 / 日躔宿，口径同纪年页桥接。 */
+    /** 当日纪时槽位：日干支 / 年干支 / 节气 / 月建 / 日躔宿 / 时辰干支，口径同纪年页桥接。 */
     internal data class DayCosmoSlot(
         val dayGanzhi: String,
         val yearGanzhi: String,
         val jieqi: String,
         val monthJian: String,
         val sunMansion: String?,
+        /** 时辰干支（五鼠遁起时，回源 core [GanzhiCosmoAdvisor.hourGanzhi]）；不可受理落 null。 */
+        val hourGanzhi: String? = null,
         val note: String?,
     )
 
@@ -277,6 +279,7 @@ internal object SkyDeepBridge {
             date = date,
             year = local.year,
             month = local.monthValue,
+            hour = local.hour,
             dayGanzhi = duty?.ganzhi,
             sunMansion = sunMansion,
         )
@@ -304,6 +307,7 @@ internal object SkyDeepBridge {
         date: java.time.LocalDate,
         year: Int,
         month: Int,
+        hour: Int,
         dayGanzhi: String?,
         sunMansion: String?,
     ): DayCosmoSlot {
@@ -338,12 +342,23 @@ internal object SkyDeepBridge {
                 note = "日干支缺表：${dayResult.reason}；值日宿与日躔宿口径分列。"
             }
         }
+
+        // 时辰干支（起例回源 core 五鼠遁）：日干未知 / 时辰越界落 null，不默认起甲、不就近归支。
+        val hourGanzhi: String? = when {
+            dayGanzhi == null || dayGanzhiText == "干支待定" -> null
+            else -> when (val h = GanzhiCosmoAdvisor.hourGanzhi(hour, dayGanzhiText)) {
+                is GanzhiCosmoContract.HourGanzhiResult.Resolved -> h.ganzhi
+                else -> null
+            }
+        }
+
         return DayCosmoSlot(
             dayGanzhi = dayGanzhiText,
             yearGanzhi = yearGanzhi,
             jieqi = jieqiName,
             monthJian = monthJian,
             sunMansion = sunMansion,
+            hourGanzhi = hourGanzhi,
             note = note,
         )
     }

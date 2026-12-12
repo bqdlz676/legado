@@ -1,6 +1,9 @@
 package io.legado.app.ui.map.astro
 
+import android.content.Context
 import android.content.Intent
+import android.location.Location
+import android.location.LocationManager
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
@@ -32,7 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.core.data.source.AssetSource
 import io.legado.app.core.data.DataAssetRegistry
-import io.legado.app.ui.book.read.ink.InkTimelineActivity
+import io.legado.app.ui.main.chrono.ChronoActivity
 import io.legado.app.ui.map.globe.GlobeTokens
 import io.legado.app.ui.map.globe.astro.StarField
 import io.legado.app.ui.map.globe.astro.contract.CameraYawPitch
@@ -70,20 +73,81 @@ class SkyActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         // 装配期把内置天文表 / 历法五表注入 core.data 注册表；core.sky 目录句柄懒加载，首次查询前注入即可。
         attachAstroAssets()
-        val observerLat = intent.getDoubleExtra(EXTRA_OBSERVER_LAT, OBSERVER_LAT)
-        val observerLon = intent.getDoubleExtra(EXTRA_OBSERVER_LON, OBSERVER_LON)
+        // 回跳日级快照（纪年 / 日课页 → 星象）：日期锚点 + 观测点经纬度一并读入；键与序列化收口在 [SkyDaySnapshot]。
+        val inbound = intent.readDaySnapshot()
+        val observer = resolveObserver(this, intent, inbound)
+        val anchorMillis = SkyDaySnapshot.dateTextToEpochMillis(inbound.dateText)
         val handOffYaw = intent.getDoubleExtra(EXTRA_YAW_DEG, 0.0)
         val handOffPitch = intent.getDoubleExtra(EXTRA_PITCH_DEG, 0.0)
         setContent {
             SkyScreen(
-                observerLat = observerLat,
-                observerLon = observerLon,
+                observerLat = observer.lat,
+                observerLon = observer.lon,
+                observerSource = observer.source,
+                observerNote = observer.note,
+                anchorMillis = anchorMillis,
+                inbound = inbound,
                 initialYaw = handOffYaw,
                 initialPitch = handOffPitch,
                 onBack = { finish() },
             )
         }
     }
+
+    /**
+     * 观测点解析三级回落（口径回源地球仪宿主 [GlobeScreenHost] 既有定位链路）：
+     *  1. 回跳快照 / 宿主 hand-off 显式 extra 携带的经纬度；
+     *  2. 系统最后一次已知定位（GPS → 网络缓存）；无权限 / 无缓存落 null；
+     *  3. 长安示意默认点，[ObserverPoint.note] 显式留降级说明，不写 0 假装实测。
+     */
+    private fun resolveObserver(
+        context: Context,
+        intent: Intent,
+        inbound: SkyDaySnapshot,
+    ): ObserverPoint {
+        val snapshotLat = inbound.latitude
+        val snapshotLon = inbound.longitude
+        if (snapshotLat != null && snapshotLon != null && snapshotLat.isFinite() && snapshotLon.isFinite()) {
+            return ObserverPoint(snapshotLat, snapshotLon, SkyDaySnapshot.SOURCE_HANDOFF, null)
+        }
+        if (intent.hasExtra(EXTRA_OBSERVER_LAT) || intent.hasExtra(EXTRA_OBSERVER_LON)) {
+            val lat = intent.getDoubleExtra(EXTRA_OBSERVER_LAT, OBSERVER_LAT)
+            val lon = intent.getDoubleExtra(EXTRA_OBSERVER_LON, OBSERVER_LON)
+            if (lat.isFinite() && lon.isFinite()) {
+                return ObserverPoint(lat, lon, SkyDaySnapshot.SOURCE_HANDOFF, null)
+            }
+        }
+        val lm = runCatching {
+            context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
+        }.getOrNull()
+        // lastLocation 是 API 30+ 属性且要定位权限：走 getLastKnownLocation（全版本可用），
+        // 无权限抛 SecurityException 由 runCatching 兜住，结果落 null 即走示意兜底，不弹权限墙。
+        @Suppress("MissingPermission")
+        val last: Location? = runCatching {
+            lm?.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+                ?: lm?.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
+        }.getOrNull()
+        if (last != null &&
+            last.latitude.isFinite() && last.longitude.isFinite() &&
+            last.latitude in -90.0..90.0 && last.longitude in -180.0..180.0
+        ) {
+            return ObserverPoint(last.latitude, last.longitude, SkyDaySnapshot.SOURCE_SYSTEM, null)
+        }
+        return ObserverPoint(
+            lat = OBSERVER_LAT,
+            lon = OBSERVER_LON,
+            source = SkyDaySnapshot.SOURCE_DEFAULT,
+            note = "未取得系统定位（无定位权限或无缓存定位），经纬度回落长安示意 ${OBSERVER_LON}°E / ${OBSERVER_LAT}°N",
+        )
+    }
+
+    /** 观测点解析结论：纬度 / 经度 / 来源档 / 降级说明（实测链路 note 为 null）。 */
+    private data class ObserverPoint(
+        val lat: Double,
+        val lon: Double,
+        val source: String,
+        val note: String?,
+    )
 
     /**
      * 天文表 / 历法表供给接缝：按注册表契约路径从 assets 读星表 / 专名 / 星官 / 成员表文本，
@@ -131,6 +195,17 @@ private fun epochYearOf(nowMillis: Long): Int {
     return cal.get(java.util.Calendar.YEAR)
 }
 
+/** 由 UTC 毫秒戳 + 东八偏移取 `yyyy-MM-dd` 日期串；出站日级快照日期槽位单一来源。 */
+private fun dateTextOf(nowMillis: Long): String {
+    val cal = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"))
+    cal.timeInMillis = nowMillis + ZONE_OFFSET_MINUTES * 60_000L
+    return "%04d-%02d-%02d".format(
+        cal.get(java.util.Calendar.YEAR),
+        cal.get(java.util.Calendar.MONTH) + 1,
+        cal.get(java.util.Calendar.DAY_OF_MONTH),
+    )
+}
+
 /**
  * 星图 Compose 壳：状态面只有相机姿态（偏航 / 俯仰）与焦距缩放；星表经
  * [StarStoreProvider.get] 进程内缓存一次，帧循环只读引用，不在每帧重建目录数组。
@@ -139,6 +214,10 @@ private fun epochYearOf(nowMillis: Long): Int {
 private fun SkyScreen(
     observerLat: Double,
     observerLon: Double,
+    observerSource: String,
+    observerNote: String?,
+    anchorMillis: Long?,
+    inbound: SkyDaySnapshot,
     initialYaw: Double,
     initialPitch: Double,
     onBack: () -> Unit,
@@ -150,8 +229,10 @@ private fun SkyScreen(
     var zoom by remember { mutableStateOf(1f) }
 
     // 真实时刻滴答：恒星时 / 昼夜因子随墙钟推进；非固定循环动画，步进 [ROTATION_TICK_MS]。
-    var nowMillis by remember { mutableStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) {
+    // 回跳锚定日（anchorMillis 非空）时冻结在锚点时刻，不被墙钟拖到当下，保证「对应日」可读。
+    var nowMillis by remember { mutableStateOf(anchorMillis ?: System.currentTimeMillis()) }
+    LaunchedEffect(anchorMillis) {
+        if (anchorMillis != null) return@LaunchedEffect
         while (true) {
             delay(ROTATION_TICK_MS)
             nowMillis = System.currentTimeMillis()
@@ -163,6 +244,25 @@ private fun SkyScreen(
         SkyDeepBridge.build(nowMillis, observerLat, observerLon, epochYearOf(nowMillis))
     }
     val dayCosmo = deepReport.dayCosmo
+
+    // 出站日级快照（星象 → 纪年 / 日课）：字段全部取自当前深推演结果，键与序列化收口在 [SkyDaySnapshot]。
+    val outbound = SkyDaySnapshot(
+        dateText = dateTextOf(nowMillis),
+        dayGanzhi = dayCosmo.dayGanzhi.takeIf { it != "干支待定" },
+        dutyMansion = deepReport.duty?.todayName,
+        dutyGroup = deepReport.duty?.todayGroup,
+        sunMansion = deepReport.sunMansion,
+        moonMansion = deepReport.moonMansion,
+        jieqi = dayCosmo.jieqi.takeIf { it != "节气待定" },
+        yearGanzhi = dayCosmo.yearGanzhi.takeIf { !it.startsWith("干支待定") },
+        monthJian = dayCosmo.monthJian.takeIf { it != "—" },
+        hourGanzhi = dayCosmo.hourGanzhi,
+        latitude = observerLat,
+        longitude = observerLon,
+        locationSource = observerSource,
+        locationNote = observerNote,
+        fromSky = true,
+    )
 
     Box(
         modifier = Modifier
@@ -222,9 +322,13 @@ private fun SkyScreen(
                     .padding(start = 16.dp)
                     .pointerInput(Unit) {
                         detectTapGestures {
-                            // 跳纪年时间轴页：携带公元年，锚点日 6/21 口径同 InkChronicleBridge。
-                            val intent = Intent(context, InkTimelineActivity::class.java)
-                                .putExtra(InkTimelineActivity.EXTRA_YEAR, epochYearOf(nowMillis))
+                            // 跳纪年页：携带公元年 + 当日日级快照（干支 / 值日宿 / 日躔 / 月离 / 节气 / 时干支），
+                            // 意图构造与 extra 写入收口在 [ChronoActivity.createIntent] / [putDaySnapshot]。
+                            val intent = ChronoActivity.createIntent(
+                                context = context,
+                                year = epochYearOf(nowMillis),
+                                snapshot = outbound,
+                            )
                             context.startActivity(intent)
                         }
                     },
@@ -239,9 +343,10 @@ private fun SkyScreen(
                 .padding(bottom = 88.dp, start = 16.dp, end = 16.dp),
         )
 
-        // 底部一行：节气 · 年干支（生肖）· 日干支 · 月建；全部由 core 纯内核公开方法算出。
+        // 底部一行：节气 · 年干支（生肖）· 日干支 · 时干支 · 月建；全部由 core 纯内核公开方法算出。
+        val hourText = dayCosmo.hourGanzhi?.let { "· 时干支 $it" }.orEmpty()
         BasicText(
-            text = "${dayCosmo.jieqi}　·　${dayCosmo.yearGanzhi}　·　日干支 ${dayCosmo.dayGanzhi}　·　月建${dayCosmo.monthJian}",
+            text = "${dayCosmo.jieqi}　·　${dayCosmo.yearGanzhi}　·　日干支 ${dayCosmo.dayGanzhi}$hourText　·　月建${dayCosmo.monthJian}",
             style = TextStyle(
                 color = Color(GlobeTokens.textTertiary),
                 fontSize = 14.sp,
@@ -249,8 +354,23 @@ private fun SkyScreen(
             ),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(16.dp),
+                .padding(horizontal = 16.dp, vertical = 8.dp),
         )
+
+        // 定位降级说明：非实测链路（无权限 / 无缓存定位 / 快照回落）显式一行留痕，不把示意值装成实测。
+        observerNote?.let { note ->
+            BasicText(
+                text = note,
+                style = TextStyle(
+                    color = Color(GlobeTokens.textSecondary),
+                    fontSize = 11.sp,
+                    fontFamily = FontFamily.Serif,
+                ),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(horizontal = 16.dp, vertical = 2.dp),
+            )
+        }
     }
 }
 
