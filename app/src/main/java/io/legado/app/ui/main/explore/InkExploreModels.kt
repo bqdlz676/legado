@@ -190,3 +190,16 @@ sealed interface ExploreLoadState {
     /** 网络断开：保留本地可展示内容，展示离线兜底文案 */
     object Offline : ExploreLoadState
 }
+
+/**
+ * 继续阅读（最近卷）条目入参。
+ *
+ * @param title 卷名；空白由映射层兜底「无名卷」。
+ * @param bookName 所属书名；空串不占书层级行。
+ * @param stamp 阅读进度 / 时间戳文案；未知传空串，卡片按空态兜底。
+ */
+data class UpdateItemSource(
+    val title: String,
+    val bookName: String,
+    val stamp: String,
+)

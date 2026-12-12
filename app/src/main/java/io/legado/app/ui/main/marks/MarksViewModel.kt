@@ -7,6 +7,8 @@ import io.legado.app.constant.AppLog
 import io.legado.app.data.appDb
 import io.legado.app.utils.ConvertUtils
 import io.legado.app.utils.FileDoc
+import io.legado.app.utils.createFileIfNotExist
+import io.legado.app.utils.openOutputStream
 import io.legado.app.utils.toastOnUi
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -74,11 +76,11 @@ class MarksViewModel(application: Application) : BaseViewModel(application) {
             }
             // 体积优先读回文档长度；读不到时回落本地写出字节数，保证回显不为 0。
             val readBackSize = runCatching { FileDoc.fromUri(fileDoc.uri, false).size }
-                .getOrDefault(bytes.size)
+                .getOrDefault(bytes.size.toLong())
             ExportResult(
                 name = fileDoc.name,
                 path = fileDoc.uri.toString(),
-                size = readBackSize.coerceAtLeast(bytes.size),
+                size = readBackSize.coerceAtLeast(bytes.size.toLong()),
             )
         }.onSuccess { result ->
             context.toastOnUi(

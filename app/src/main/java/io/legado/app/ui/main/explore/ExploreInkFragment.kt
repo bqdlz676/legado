@@ -90,11 +90,6 @@ class ExploreInkFragment() : BaseFragment(R.layout.fragment_explore_ink), MainFr
                             subtitle = hero.subtitle,
                             yearStart = hero.yearStart,
                             yearEnd = hero.yearEnd,
-                            events = hero.events,
-                            works = hero.works,
-                            concepts = hero.concepts,
-                            tracks = hero.tracks,
-                            license = hero.license,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                             onClick = {
                                 startActivity(Intent(ctx, MarxActivity::class.java))

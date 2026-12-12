@@ -99,7 +99,7 @@ fun InkExploreScreen(
     /** 生字本待复习数：null 表示数据源未接线（渲染空态卡），>=0 渲染真实计数，不伪造。 */
     notebookCount: Int? = null,
     /** 最近更新条目：空列表表示无源，页面渲染空态卡而不是隐藏整列。 */
-    updates: List<io.legado.app.ui.main.discover.UpdateItemSource> = emptyList(),
+    updates: List<UpdateItemSource> = emptyList(),
     /** 生字本入口点击：挂点未接线时传 null，卡片仍有按压态但不做事。 */
     onNotebookClick: (() -> Unit)? = null,
 ) {
@@ -222,7 +222,7 @@ private fun ContentRoll(
     heroDrafts: List<io.legado.app.ui.main.discover.HeroCardDraft>,
     onHeroClick: (io.legado.app.ui.card.HeroKind) -> Unit,
     notebookCount: Int?,
-    updates: List<io.legado.app.ui.main.discover.UpdateItemSource> = emptyList(),
+    updates: List<UpdateItemSource> = emptyList(),
     onNotebookClick: (() -> Unit)? = null,
 ) {
     // 横向手卷用 LazyRow + 吸附：松手后停在列边界，不会半列卡在屏幕中间；
@@ -394,7 +394,7 @@ private fun TitleColumn(
             style = TextStyle(
                 fontFamily = FontFamily.Serif,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = CardTokens.text22.sp,
+                fontSize = CardTokens.text22,
                 lineHeight = 28.sp,
                 color = InkExploreTokens.TextPrimary,
             ),
@@ -407,7 +407,7 @@ private fun TitleColumn(
                 text = stamp,
                 style = TextStyle(
                     fontFamily = FontFamily.Serif,
-                    fontSize = CardTokens.text10.sp,
+                    fontSize = CardTokens.text10,
                     color = InkExploreTokens.TextTertiary,
                 ),
             )
@@ -433,7 +433,7 @@ private fun TitleColumn(
                     text = "检\n索",
                     style = TextStyle(
                         fontFamily = FontFamily.Serif,
-                        fontSize = CardTokens.text12.sp,
+                        fontSize = CardTokens.text12,
                         lineHeight = 16.sp,
                         color = InkExploreTokens.BrandCopper,
                     ),
@@ -462,7 +462,7 @@ private fun GlanceColumn(state: ExploreLoadState.Content) {
                 text = "今日一瞥",
                 style = TextStyle(
                     fontFamily = FontFamily.Serif,
-                    fontSize = CardTokens.text14.sp,
+                    fontSize = CardTokens.text14,
                     fontWeight = FontWeight.SemiBold,
                     color = InkExploreTokens.TextPrimary,
                 ),
@@ -477,7 +477,7 @@ private fun GlanceColumn(state: ExploreLoadState.Content) {
             text = "策展随数据包更新",
             style = TextStyle(
                 fontFamily = FontFamily.Serif,
-                fontSize = CardTokens.text10.sp,
+                fontSize = CardTokens.text10,
                 color = InkExploreTokens.TextTertiary,
             ),
         )
@@ -500,7 +500,7 @@ private fun GlanceRow(label: String, count: Int) {
             text = label,
             style = TextStyle(
                 fontFamily = FontFamily.Serif,
-                fontSize = CardTokens.text12.sp,
+                fontSize = CardTokens.text12,
                 color = InkExploreTokens.TextSecondary,
             ),
         )
@@ -509,7 +509,7 @@ private fun GlanceRow(label: String, count: Int) {
             text = if (count > 0) "$count" else "待汇编",
             style = TextStyle(
                 fontFamily = FontFamily.Serif,
-                fontSize = if (count > 0) CardTokens.text14.sp else CardTokens.text10.sp,
+                fontSize = if (count > 0) CardTokens.text14 else CardTokens.text10,
                 fontWeight = if (count > 0) FontWeight.SemiBold else FontWeight.Normal,
                 color = if (count > 0) InkExploreTokens.TextPrimary else InkExploreTokens.TextTertiary,
             ),
@@ -522,7 +522,7 @@ private fun GlanceRow(label: String, count: Int) {
  * 渲染一张可读空态，不留灰块死屏，也不编造三条假更新。
  */
 @Composable
-private fun UpdatesColumn(updates: List<io.legado.app.ui.main.discover.UpdateItemSource> = emptyList()) {
+private fun UpdatesColumn(updates: List<UpdateItemSource> = emptyList()) {
     Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -536,7 +536,7 @@ private fun UpdatesColumn(updates: List<io.legado.app.ui.main.discover.UpdateIte
                 text = "最近更新",
                 style = TextStyle(
                     fontFamily = FontFamily.Serif,
-                    fontSize = CardTokens.text14.sp,
+                    fontSize = CardTokens.text14,
                     fontWeight = FontWeight.SemiBold,
                     color = InkExploreTokens.TextPrimary,
                 ),
@@ -567,7 +567,7 @@ private fun UpdatesColumn(updates: List<io.legado.app.ui.main.discover.UpdateIte
                     text = "还没有更新",
                     style = TextStyle(
                         fontFamily = FontFamily.Serif,
-                        fontSize = CardTokens.text11.sp,
+                        fontSize = CardTokens.text11,
                         color = InkExploreTokens.TextTertiary,
                     ),
                 )
@@ -576,7 +576,7 @@ private fun UpdatesColumn(updates: List<io.legado.app.ui.main.discover.UpdateIte
                     text = "读完一本书，这里会记一笔",
                     style = TextStyle(
                         fontFamily = FontFamily.Serif,
-                        fontSize = CardTokens.text10.sp,
+                        fontSize = CardTokens.text10,
                         color = InkExploreTokens.TextTertiary,
                     ),
                 )
@@ -595,7 +595,7 @@ private fun UpdatesColumn(updates: List<io.legado.app.ui.main.discover.UpdateIte
                         overflow = TextOverflow.Ellipsis,
                         style = TextStyle(
                             fontFamily = FontFamily.Serif,
-                            fontSize = CardTokens.text12.sp,
+                            fontSize = CardTokens.text12,
                             color = InkExploreTokens.TextPrimary,
                         ),
                     )
@@ -606,7 +606,7 @@ private fun UpdatesColumn(updates: List<io.legado.app.ui.main.discover.UpdateIte
                         overflow = TextOverflow.Ellipsis,
                         style = TextStyle(
                             fontFamily = FontFamily.Serif,
-                            fontSize = CardTokens.text10.sp,
+                            fontSize = CardTokens.text10,
                             color = InkExploreTokens.TextTertiary,
                         ),
                     )
@@ -642,7 +642,7 @@ private fun NotebookColumn(entryCount: Int?, onClick: (() -> Unit)? = null) {
                 text = "生字本",
                 style = TextStyle(
                     fontFamily = FontFamily.Serif,
-                    fontSize = CardTokens.text14.sp,
+                    fontSize = CardTokens.text14,
                     fontWeight = FontWeight.SemiBold,
                     color = InkExploreTokens.TextPrimary,
                 ),
@@ -683,7 +683,7 @@ private fun NotebookColumn(entryCount: Int?, onClick: (() -> Unit)? = null) {
                     },
                     style = TextStyle(
                         fontFamily = FontFamily.Serif,
-                        fontSize = CardTokens.text14.sp,
+                        fontSize = CardTokens.text14,
                         fontWeight = FontWeight.SemiBold,
                         color = InkExploreTokens.TextPrimary,
                     ),
@@ -694,7 +694,7 @@ private fun NotebookColumn(entryCount: Int?, onClick: (() -> Unit)? = null) {
                     text = if ((entryCount ?: 0) > 0) "点开接着复习" else "字 · 拼音 · 出处",
                     style = TextStyle(
                         fontFamily = FontFamily.Serif,
-                        fontSize = CardTokens.text10.sp,
+                        fontSize = CardTokens.text10,
                         color = InkExploreTokens.TextTertiary,
                     ),
                 )
@@ -726,7 +726,7 @@ private fun HeroColumn(
                 text = "专题长卷",
                 style = TextStyle(
                     fontFamily = FontFamily.Serif,
-                    fontSize = CardTokens.text14.sp,
+                    fontSize = CardTokens.text14,
                     fontWeight = FontWeight.SemiBold,
                     color = InkExploreTokens.TextPrimary,
                 ),
@@ -740,11 +740,6 @@ private fun HeroColumn(
                 subtitle = draft.subtitle,
                 yearStart = draft.yearStart,
                 yearEnd = draft.yearEnd,
-                events = draft.events,
-                works = draft.works,
-                concepts = draft.concepts,
-                tracks = draft.tracks,
-                license = draft.license,
                 modifier = Modifier
                     .fillMaxWidth()
                     // 长卡高度随系统字号抬：字号调到 200% 时正文会多占两行，
@@ -780,7 +775,7 @@ private fun LibraryColumn(
                 text = "库藏",
                 style = TextStyle(
                     fontFamily = FontFamily.Serif,
-                    fontSize = CardTokens.text14.sp,
+                    fontSize = CardTokens.text14,
                     fontWeight = FontWeight.SemiBold,
                     color = InkExploreTokens.TextPrimary,
                 ),
@@ -811,7 +806,7 @@ private fun LibraryColumn(
                         text = entry.title,
                         style = TextStyle(
                             fontFamily = FontFamily.Serif,
-                            fontSize = CardTokens.text14.sp,
+                            fontSize = CardTokens.text14,
                             fontWeight = FontWeight.SemiBold,
                             color = InkExploreTokens.TextPrimary,
                         ),
@@ -825,7 +820,7 @@ private fun LibraryColumn(
                         },
                         style = TextStyle(
                             fontFamily = FontFamily.Serif,
-                            fontSize = CardTokens.text10.sp,
+                            fontSize = CardTokens.text10,
                             color = InkExploreTokens.TextTertiary,
                         ),
                     )
@@ -852,7 +847,7 @@ private fun TagColumn(onTagClick: (ExploreTag) -> Unit) {
                 text = "标签",
                 style = TextStyle(
                     fontFamily = FontFamily.Serif,
-                    fontSize = CardTokens.text14.sp,
+                    fontSize = CardTokens.text14,
                     fontWeight = FontWeight.SemiBold,
                     color = InkExploreTokens.TextPrimary,
                 ),
@@ -942,7 +937,7 @@ private fun TagCard(label: String, accent: Boolean, onClick: () -> Unit) {
             text = label.toCharArray().joinToString("\n"),
             style = TextStyle(
                 fontFamily = FontFamily.Serif,
-                fontSize = CardTokens.text14.sp,
+                fontSize = CardTokens.text14,
                 lineHeight = 20.sp,
                 color = InkExploreTokens.TextPrimary,
             ),

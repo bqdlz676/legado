@@ -69,7 +69,7 @@ object BattlePhaseBridge {
             val p: JsonObject = el.asJsonObject
             val start = int(p, "start", 0)
             val end = int(p, "end", start)
-            val states = p.array("states").orEmpty().mapNotNull { st ->
+            val states = p.array("states")?.mapNotNull { st ->
                 if (!st.isJsonObject) return@mapNotNull null
                 val so = st.asJsonObject
                 PhaseSideState(
@@ -77,7 +77,7 @@ object BattlePhaseBridge {
                     morale = Morale.fromLabel(strOrNull(so, "morale")),
                     fatigue = dbl(so, "fatigue", 0.0),
                 )
-            }
+            } ?: emptyList()
             val phaseEvents = events.filter { ev ->
                 val turn = ev.trigger.turn ?: return@filter false
                 turn in start..end

@@ -70,7 +70,7 @@ fun BattleBodyLine(
     BasicText(
         text = text,
         modifier = modifier,
-        style = TextStyle(color = color, fontSize = 12.5sp),
+        style = TextStyle(color = color, fontSize = 12.5f.sp),
     )
 }
 
@@ -80,7 +80,7 @@ fun BattleNoteLine(text: String, modifier: Modifier = Modifier) {
     BasicText(
         text = text,
         modifier = modifier,
-        style = TextStyle(color = EasternTokens.muted, fontSize = 12sp),
+        style = TextStyle(color = EasternTokens.muted, fontSize = 12.sp),
     )
 }
 

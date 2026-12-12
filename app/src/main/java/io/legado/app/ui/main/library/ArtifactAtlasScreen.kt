@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -76,11 +77,12 @@ fun ArtifactAtlasScreen(
     // 名物 → 关系图：复用既有 [RelationActivity]，extra `name` 透传名物正名；名缺载不拉起、不崩。
     val openRelationGraph: (ArtifactItemRef) -> Unit = { item ->
         val name = item.name.trim()
-        if (name.isBlank()) return@openRelationGraph
-        val intent = Intent(context, RelationActivity::class.java).apply {
-            putExtra("name", name)
+        if (name.isNotBlank()) {
+            val intent = Intent(context, RelationActivity::class.java).apply {
+                putExtra("name", name)
+            }
+            context.startActivity(intent)
         }
-        context.startActivity(intent)
     }
 
     // 名物 → 典故：跨页拉起典故名录宿主 AllusionIndexActivity，extra entryId 直达该典故条目；关联为空时详情页不出该行。
@@ -316,7 +318,7 @@ private fun Chip(
 // ─────────────────────────── 条目列表 ───────────────────────────
 
 @Composable
-private fun EntryList(
+private fun ColumnScope.EntryList(
     entries: List<ArtifactItemRef>,
     onEntryClick: (ArtifactItemRef) -> Unit,
 ) {

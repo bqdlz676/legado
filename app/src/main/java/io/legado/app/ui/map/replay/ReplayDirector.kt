@@ -459,6 +459,37 @@ class ReplayDirector(
     fun sectorSurface(): List<Pair<ReplayFrontSector, List<GroundPoint>>> =
         campaign.sectors.map { it to it.sampleSurface(elevation) }
 
+    /**
+     * 战役结束胜方解析（BGM 战后胜 / 败分流来源，POST_WIN / POST_LOSE 可达性收口）。
+     *
+     * 判定优先级：① 剧本预设 [Campaign.presetVictorSideId]；② 运行态反推：仅剩一方尚有未溃散、
+     * 有兵的军队；③ 事件反推：被投降事件点名的阵营为败方，另一方为胜方；
+     * ④ 确定性兜底 [Campaign.fallbackVictorSideId]（OWN 视角阵营）。
+     * 空战役无阵营返回 null，宿主不喂 victory，走控制器既有未绑阵营降级告警，不静默 no-op。
+     */
+    fun resolveVictorSideId(): String? {
+        campaign.presetVictorSideId()?.let { return it }
+
+        val aliveSideIds = armies
+            .filter { it.morale != Morale.ROUT && it.strength > 0 }
+            .mapNotNull { campaign.sideOf(it)?.id }
+            .distinct()
+        if (aliveSideIds.size == 1) return aliveSideIds.first()
+
+        val routedSideIds = campaign.events.mapNotNull { event ->
+            if (event.action == EventAction.SURRENDER) {
+                armies.firstOrNull { it.id == event.targetId }?.sideId
+            } else {
+                null
+            }
+        }.toSet()
+        if (routedSideIds.isNotEmpty()) {
+            campaign.sides.firstOrNull { it.id !in routedSideIds }?.let { return it.id }
+        }
+
+        return campaign.fallbackVictorSideId()
+    }
+
     companion object {
         /** 交战相邻阈值：敌我棋子相距 10 公里内判定相邻（地形视野内的近身距离）。 */
         const val CLASH_THRESHOLD_KM: Double = 10.0
