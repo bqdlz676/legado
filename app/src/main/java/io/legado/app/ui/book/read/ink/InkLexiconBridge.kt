@@ -82,7 +82,9 @@ internal object InkLexiconBridge {
             ChineseDict.getChar(token)?.let { char ->
                 val shuowen = ChineseDict.getShuowen(token)
                 val usage = ChineseDict.getUsage(token)
-                val detailLines = buildList {
+                // 显式指定 String：K2 在 buildList 的嵌套 lambda 里推不出元素类型，
+                // 会退化成 List<Any>，连带 detail 参数（String）报类型不符。
+                val detailLines = buildList<String> {
                     shuowen?.let { add("说文：$it") }
                     usage.forEach { add("用例：$it") }
                 }

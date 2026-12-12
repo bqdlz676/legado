@@ -40,7 +40,6 @@ import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.layout.localToRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -363,7 +362,7 @@ private fun BookRow(
 
     // 触点本地坐标 → 根坐标；布局坐标暂缺（首帧未布局）时回落本地坐标，不阻断手势。
     fun rootPositionOf(change: PointerInputChange): Offset =
-        rowCoordinates?.localToRoot(change.position) ?: change.position
+        rowCoordinates?.let { it.positionInRoot() + change.position } ?: change.position
     val dragModifier = if (canDrag) {
         Modifier.pointerInput(book, canDrag) {
             detectDragGesturesAfterLongPress(
