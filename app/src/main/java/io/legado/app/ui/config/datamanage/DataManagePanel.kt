@@ -1,6 +1,7 @@
 package io.legado.app.ui.config.datamanage
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -20,6 +21,9 @@ import io.legado.app.ui.config.b3.B3SheetTarget
 import io.legado.app.ui.config.b3.B3ValueRow
 import io.legado.app.ui.main.DataPackStatusBridge
 import io.legado.app.ui.main.DataStoreActivity
+import io.legado.app.ui.main.storage.StorageActivity
+import io.legado.app.ui.main.storage.StorageStats
+import io.legado.app.ui.main.storage.humanReadableBytes
 import io.legado.app.utils.memorySize
 import io.legado.app.utils.startActivity
 import kotlinx.coroutines.Dispatchers
@@ -83,6 +87,17 @@ internal fun b3DataManageGroup(
     // ── 书源缓存：进行中标记 + 清理结果摘要（条数 / 估算释放空间） ──
     var cacheRunning by remember { mutableStateOf(false) }
     var cacheSummary by remember { mutableStateOf<String?>(null) }
+
+    // ── 存储与缓存：总计占用快照（IO 线程目录遍历求和；取不到显「—」，进程内记忆不落盘） ──
+    var storageTotal by remember { mutableStateOf<Long?>(null) }
+    LaunchedEffect(Unit) {
+        scope.launch {
+            val outcome = runCatching {
+                withContext(Dispatchers.IO) { StorageStats.snapshot().totalBytes }
+            }
+            storageTotal = outcome.getOrNull()
+        }
+    }
 
     // 内置古籍快照：可读（已装）/ 待装（正文未就位）/ 既非可读也非待装（异常桶，恒 0）。
     // 判重键与就绪态口径归 [BundledBooksImporter]；本处只做只读计数，不回写记录。
@@ -224,6 +239,13 @@ internal fun b3DataManageGroup(
                 summary = pilotSummary ?: "缺 $missingPackCount 包 · ${formatPilotAt(lastPilotAt)}",
                 keywords = listOf("pack", "数据包", "巡检", "语料", "pilot", "autopilot"),
                 onClick = { runPilotInspect() },
+            ),
+            // 存储与缓存：六类落盘占用总计作右侧摘要，点击进 StorageActivity 全量管理 / 逐项清理。
+            B3ValueRow(
+                title = "存储与缓存",
+                summary = storageTotal?.let { "缓存总计 ${humanReadableBytes(it)}" } ?: "—",
+                keywords = listOf("storage", "存储", "缓存", "空间", "占用", "cache"),
+                onClick = { StorageActivity.start(context) },
             ),
             // 清理书源缓存：危险动作，二次确认后清运行时变量缓存；不删书源本身。
             B3ValueRow(
