@@ -24,6 +24,7 @@ import io.legado.app.constant.PreferKey
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.ThemeConfig
 import io.legado.app.ui.config.ConfigTag
+import io.legado.app.ui.config.themelist.ThemeListSheet
 import io.legado.app.ui.config.settings.NumberPickerSheet
 import io.legado.app.ui.config.settings.NumberTarget
 import io.legado.app.ui.config.settings.ColorSwatchRow
@@ -54,11 +55,14 @@ fun ThemeSection(actions: SectionActions) {
     var colorTarget by remember { mutableStateOf<ColorTarget?>(null) }
     var themeNameTarget by remember { mutableStateOf<String?>(null) }
     var bgImageTarget by remember { mutableStateOf<String?>(null) }
+    // 主题列表弹层槽位：两段式离场控制器，与其它分区弹层同口径。
+    var themeListOpen by remember { mutableStateOf(false) }
     // B29：各弹层槽位各持一份两段式离场控制器；离场段拒收重复打开。
     val numberExit = rememberSheetExitController()
     val colorExit = rememberSheetExitController()
     val nameExit = rememberSheetExitController()
     val bgExit = rememberSheetExitController()
+    val themeListExit = rememberSheetExitController()
 
     // F-73 作废：App 启动图标全套资产（mipmap 各档 ic_launcher{,_round,_fg,_monochrome}.png、
     // mipmap-anydpi-v26/ic_launcher.xml、colors.xml 的 ic_launcher_background）无规格原文，
@@ -98,7 +102,11 @@ fun ThemeSection(actions: SectionActions) {
                     actions.openConfig(ConfigTag.COVER_CONFIG)
                 },
                 ValueRow(stringRes(R.string.theme_list), stringRes(R.string.theme_list_summary)) {
-                    actions.showDialog(io.legado.app.ui.config.ThemeListDialog::class.java)
+                    // 入口改落新设置面内页弹层；旧壳 ThemeListDialog 类保留供旧调用链，不在本分区再拉起。
+                    if (themeListExit.canOpen) {
+                        themeListOpen = true
+                        themeListExit.open()
+                    }
                 },
                 ValueRow(stringRes(R.string.bottom_bar_skin), stringRes(R.string.bottom_bar_skin_summary)) {
                     actions.openIntent(android.content.Intent(context, io.legado.app.ui.config.BottomBarSkinActivity::class.java))
@@ -197,6 +205,15 @@ fun ThemeSection(actions: SectionActions) {
                 onPickImage = { actions.pickImage { uri -> uri?.let { context.putPrefString(key, it.toString()) } } },
                 onClear = { context.removePref(key) },
                 onDismiss = { bgExit.beginExit() },
+            )
+        }
+    }
+
+    if (themeListOpen) {
+        SheetExitHost(themeListExit, onFinished = { themeListOpen = false }) {
+            ThemeListSheet(
+                visible = themeListExit.visible,
+                onDismiss = { themeListExit.beginExit() },
             )
         }
     }
