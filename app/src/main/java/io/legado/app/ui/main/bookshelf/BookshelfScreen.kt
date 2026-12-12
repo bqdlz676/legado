@@ -456,6 +456,7 @@ fun BookshelfScreen(
                 onToggleParallax = onToggleParallax,
                 scrollTilt = scrollTilt,
                 reduceMotion = reduceMotion,
+                onOpenStats = onOpenStats,
                 onOpenBook = onOpenBook,
                 onDeleteBook = onDeleteBook,
                 onImport = onImport,
@@ -501,6 +502,7 @@ fun BookshelfScreen(
                 onShareCard = onOpenShareCard,
                 onOpenGallery = onOpenGallery,
                 onOpenGroups = onOpenGroups,
+                onOpenStats = onOpenStats,
                 onLongPressMenu = { longPressBook = it },
                 onSearch = {
                     // D27 长按放大镜出现：极轻玻璃嗡鸣；浮层收起为无声项，不挂关闭音。
@@ -629,6 +631,8 @@ private fun ShelfGrid(
     onShareCard: (ShelfBookUi) -> Unit,
     onOpenGallery: () -> Unit = {},
     onOpenGroups: () -> Unit = {},
+    // 阅读留痕统计页入口：由主屏透传，页眉「痕」按钮拉起统计屏；默认空实现兜底旧调用点。
+    onOpenStats: () -> Unit = {},
     onLongPressMenu: (ShelfBookUi) -> Unit,
     onSearch: () -> Unit,
     // X101 本地搜索 / 筛选面板：开合态、筛选态、三类 facet 与原始册数由主屏透传。
@@ -1313,6 +1317,8 @@ private fun OfflineShelf(
     onToggleShelfGroup: (Long) -> Unit,
     onToggleShelfSource: (String) -> Unit,
     onClearShelfFilter: () -> Unit,
+    // 阅读留痕统计页入口：与主分支同链透传；默认空实现兜底。
+    onOpenStats: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
@@ -1368,6 +1374,7 @@ private fun OfflineShelf(
                 onDeleteBook = onDeleteBook,
                 onCompare = onCompare,
                 onShareCard = onShareCard,
+                onOpenStats = onOpenStats,
                 onLongPressMenu = onLongPressMenu,
                 onSearch = onSearch,
                 filterPanelOpen = filterPanelOpen,
