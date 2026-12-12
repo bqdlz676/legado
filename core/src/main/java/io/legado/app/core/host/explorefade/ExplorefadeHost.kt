@@ -175,14 +175,6 @@ class ExplorefadeHost {
      * 适用条件：validate 非零的全部路径；保证返回对象字段类型完整，无 null 逃逸。
      */
     private fun fallback(index: Int, arriveMs: Long, nowMs: Long, code: Int): FadeResolution {
-        val reason = when (code) {
-            4001 -> "卡片序号为负，无法排布错开延迟"
-            4002 -> "卡片超出六卡槽位，判为溢出"
-            4003 -> "当前时刻为负，壳层时间取值失败"
-            4004 -> "数据到达时刻为负，无法建立淡入起点"
-            4005 -> "时刻超出可用上限，按脏值兜底"
-            else -> "入参不可用"
-        }
         return FadeResolution(
             reason = FadeReason.INVALID,
             messageKey = messageKeyOf(FadeReason.INVALID),
@@ -197,7 +189,7 @@ class ExplorefadeHost {
             progress = 0,
             stillPlaceholder = true,
             phaseCode = 0,
-            note = reason
+            note = FadeReason.INVALID
         )
     }
 
