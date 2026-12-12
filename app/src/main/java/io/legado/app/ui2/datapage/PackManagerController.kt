@@ -1,9 +1,11 @@
 package io.legado.app.ui2.datapage
 
 import android.net.Uri
+import io.legado.app.BuildConfig
 import io.legado.app.core.data.source.DegradationLog
 import io.legado.app.core.pack.DownloadOutcome
 import io.legado.app.core.pack.InstallOutcome
+import io.legado.app.core.pack.InstalledEntry
 import io.legado.app.core.pack.PackInstaller
 import io.legado.app.core.pack.PackManifest
 import io.legado.app.core.pack.PackProgress
@@ -15,6 +17,7 @@ import io.legado.app.core.pack.RangeDownloader
 import io.legado.app.core.pack.StorageGuard
 import io.legado.app.help.data.DataAssets
 import io.legado.app.help.data.FilePackDisk
+import io.legado.app.help.data.PackIntegrity
 import io.legado.app.help.data.PackRow
 import io.legado.app.help.data.PackRuntime
 import splitties.init.appCtx
@@ -38,7 +41,10 @@ import java.util.Locale
  * - 名称 / 分类 / 体积 / 成员清单：[PackManifest.specs]（`assets/data_packs/manifest.json`）；
  * - 已装 / 选中 / 缺片：[PackRuntime.rows()] 现算（索引 + [DataAssets.missSnapshot] 运行期缺失快照）；
  * - 来源：分发基址 [BASE_DOWNLOAD_URL] + `<packId>.zip`（与 [PackRuntime] 同一拼装口径），P0 随 APK 内置；
- * - 更新时间：已装片取索引记录的落位时刻 `installedAt`；未装片回落清单生成时间 `generatedAtUtc`。
+ * - 单片时间戳（X99）：已装片优先取索引记录落位时刻 `installedAt`，记录缺失 / 无效回落成员文件最新 mtime；
+ *   未装片显「未安装」，不回落清单生成时间充数；
+ * - 版本信息（X99）：清单根 `generatedAtUtc` 为包体生成时间，片记录 `minCoreVersion` / `sha256` 为真实字段，
+ *   App 版本取 [BuildConfig.VERSION_NAME]；任一取不到显「—」，不编造版本号。
  *
  * 失败口径：每个动作都有显式返回值表达成功 / 失败 / 边界，不抛穿透、不把失败记成成功；
  * 边界分三类：断网（探测结论）、磁盘不足（空间预检）、包损坏（校验 / 安装失败），各自带可重试入口。
@@ -86,11 +92,21 @@ object PackManagerController {
      */
     enum class VerifyKind { InstalledOk, Broken, NotInstalled, OrphanPart }
 
-    /** 校验结论：[kind] 归类，[brokenMembers] 为缺失成员（非损坏态为空），[note] 人读说明。 */
+    /**
+     * 校验结论：[kind] 归类，[brokenMembers] 为缺失 / 不可读成员（非损坏态为空），[note] 人读说明。
+     *
+     * 摘要比对字段（X99）：[digestChecked] 表示本轮是否真做了摘要比对；[digestMismatch] 为摘要不符的
+     * 片 / 成员标识；[expectedDigest] 为清单登记摘要，[actualDigest] 为实测 / 记录摘要（取不到 null）。
+     * 未做摘要比对时 [digestChecked] = false，不把「在场可读」记成「摘要完好」。
+     */
     data class VerifyOutcome(
         val kind: VerifyKind,
         val brokenMembers: List<String>,
         val note: String,
+        val digestChecked: Boolean = false,
+        val digestMismatch: List<String> = emptyList(),
+        val expectedDigest: String = "",
+        val actualDigest: String? = null,
     )
 
     /**
@@ -98,7 +114,10 @@ object PackManagerController {
      *
      * @param missing [DataAssets.missSnapshot] 是否命中本片成员（缺片标记，用于待补提示）。
      * @param sourceUrl 分发地址；P0 内置为 null。
-     * @param updatedAt 已装为落位时刻，未装为清单生成时间。
+     * @param updatedAt 单片时间戳：已装为索引落位时刻（回落成员 mtime），未装显「未安装」。
+     * @param digestShort 清单 `sha256` 前 8 位标识；清单无摘要显「—」。
+     * @param minCore 清单 `minCoreVersion` 真实字段；空串显「—」。
+     * @param builtAt 清单根 `generatedAtUtc` 包体生成时间；解析失败显「—」。
      */
     data class PackView(
         val packId: String,
@@ -115,6 +134,9 @@ object PackManagerController {
         val sourceUrl: String?,
         val updatedAt: String,
         val memberCount: Int,
+        val digestShort: String,
+        val minCore: String,
+        val builtAt: String,
     )
 
     /** 动作结论：成功 / 失败 / 边界（断网 / 磁盘不足 / 损坏），边界带可重试入口所需的实测信息。 */
@@ -147,12 +169,13 @@ object PackManagerController {
     /** 装配当前清单快照；清单装配异常向上抛，由页面回落错误态，不在本件造一份假清单。 */
     fun snapshot(): List<PackView> {
         val manifest = DataAssets.manifest
-        val manifestTime = manifestGeneratedAt()
+        val builtAt = manifestGeneratedAt()
         // 基线行复用 PackRuntime.rows()：已装 / 选中 / 缺片口径与既有批次编排一致，本件只叠校验与来源信息。
+        // 快照层只做成员在场轻核对；分块哈希深校验走 [verify] / [repairPack]，不在装配快照里吃整表 IO。
         return PackRuntime.rows().map { row: PackRow ->
             val spec = manifest.specOf(row.packId)
             val entry = DataAssets.store.entryOf(row.packId)
-            val verify = verifySpec(row.tier, row.packId, entry != null)
+            val verify = verifySpec(row.tier, packId = row.packId, hasEntry = entry != null)
             val (sourceLabel, sourceUrl) = sourceOf(row.packId, row.tier)
             PackView(
                 packId = row.packId,
@@ -167,17 +190,29 @@ object PackManagerController {
                 brokenMembers = verify.brokenMembers,
                 sourceLabel = sourceLabel,
                 sourceUrl = sourceUrl,
-                updatedAt = if (entry != null) formatEpoch(entry.installedAt) else "清单 $manifestTime",
+                updatedAt = installedAtLabel(row, entry, spec),
                 memberCount = spec?.memberPaths?.size ?: 0,
+                digestShort = spec?.sha256?.takeIf { it.isNotEmpty() }?.take(8) ?: "—",
+                minCore = spec?.minCoreVersion?.takeIf { it.isNotEmpty() } ?: "—",
+                builtAt = builtAt,
             )
         }
     }
 
-    /** 单片重校验：成员在场核对；残留临时件 / 缺成员分别归类。纯读盘，不下载不删件。 */
+    /** 页面级版本信息：App 版本号 + 清单包体生成时间；任一读不到显「—」。 */
+    fun pageMeta(): Pair<String, String> {
+        val appVersion = runCatching { BuildConfig.VERSION_NAME }.getOrNull()?.takeIf { it.isNotEmpty() } ?: "—"
+        return appVersion to manifestGeneratedAt()
+    }
+
+    /**
+     * 单片重校验（X99 深校验）：成员在场 → 逐件分块哈希可读 → 摘要比对。
+     * 纯读盘，不下载不删件；摘要比对口径见 [verifyDeep]。
+     */
     fun verify(packId: String): VerifyOutcome {
         val spec = DataAssets.manifest.specOf(packId)
             ?: return VerifyOutcome(VerifyKind.NotInstalled, emptyList(), "清单未登记 $packId")
-        return verifySpec(spec.tier, packId, DataAssets.store.entryOf(packId) != null)
+        return verifyDeep(spec)
     }
 
     /**
@@ -248,6 +283,38 @@ object PackManagerController {
     }
 
     /**
+     * 一键修复损坏片（X99）：先复校验，完好则不重下；损坏则走既有下载安装链，
+     * 重装后再复校验，结论回显。链路探测 / 空间预检 / 摘要闸全部复用 [downloadPack]，不另造下载口。
+     *
+     * 结论口径：重装后仍损坏归 [BoundaryKind.Corrupted] 并带缺成员 / 摘要不符实测信息；
+     * 断网 / 磁盘不足沿 [downloadPack] 原边界透出，不在此吞成成功。
+     */
+    suspend fun repairPack(packId: String): ActionResult = withContext(Dispatchers.IO) {
+        val current = verify(packId)
+        if (current.kind == VerifyKind.InstalledOk) {
+            return@withContext ActionResult.Done("${packId} 复核完好，无需重下")
+        }
+
+        val download = downloadPack(packId)
+        if (download !is ActionResult.Done) return@withContext download
+
+        val after = verify(packId)
+        when (after.kind) {
+            VerifyKind.InstalledOk ->
+                ActionResult.Done("已重装并复核完好：$packId")
+            VerifyKind.Broken ->
+                ActionResult.Boundary(
+                    BoundaryKind.Corrupted,
+                    "重装后仍损坏：$packId（${after.note}；缺 / 不可读 ${after.brokenMembers.size} 个成员）",
+                )
+            VerifyKind.NotInstalled ->
+                ActionResult.Failed("重装后未登记：$packId（${after.note}）")
+            VerifyKind.OrphanPart ->
+                ActionResult.Failed("重装后残留临时件：$packId（${after.note}）")
+        }
+    }
+
+    /**
      * 一键补齐全部缺失：探测 → 整批空间预检 → 选中所有未装片 → 走既有批次编排。
      * 档位 / 网络 / 预算 / 依赖闸由 core Planner 收口；推迟片原因汇进结论文案。
      */
@@ -279,13 +346,17 @@ object PackManagerController {
         )
     }
 
-    /** 一键重校验全部：逐片成员在场核对，汇总完好 / 损坏 / 未装 / 残留临时件计数与损坏片名单。 */
+    /**
+     * 一键重校验全部：逐片走 [verify] 深校验（成员在场 → 分块哈希可读 → 摘要比对），
+     * 汇总完好 / 损坏 / 未装 / 残留临时件计数与损坏片名单；摘要不符片单独点名。
+     */
     suspend fun reverifyAll(): ActionResult = withContext(Dispatchers.IO) {
         var ok = 0
         var broken = 0
         var missing = 0
         var orphan = 0
         val brokenIds = ArrayList<String>()
+        val digestBadIds = ArrayList<String>()
         for (spec in DataAssets.manifest.specs) {
             val outcome = verify(spec.packId)
             when (outcome.kind) {
@@ -293,6 +364,9 @@ object PackManagerController {
                 VerifyKind.Broken -> {
                     broken++
                     brokenIds.add(spec.packId)
+                    if (outcome.digestChecked && outcome.digestMismatch.isNotEmpty()) {
+                        digestBadIds.add(spec.packId)
+                    }
                 }
                 VerifyKind.NotInstalled -> missing++
                 VerifyKind.OrphanPart -> orphan++
@@ -300,7 +374,11 @@ object PackManagerController {
         }
         val message = buildString {
             append("重校验完成：完好 $ok")
-            if (broken > 0) append("，损坏 $broken（${brokenIds.joinToString("、")}）")
+            if (broken > 0) {
+                append("，损坏 $broken（${brokenIds.joinToString("、")}")
+                if (digestBadIds.isNotEmpty()) append("；摘要不符：${digestBadIds.joinToString("、")}")
+                append("）")
+            }
             if (missing > 0) append("，未装 $missing")
             if (orphan > 0) append("，残留临时件 $orphan")
         }
@@ -328,7 +406,10 @@ object PackManagerController {
 
     // ── 内部口径 ──────────────────────────────────────────────────────────────
 
-    /** 单片校验内部实现：P0 内置直接归完好；已装查成员在场，未装查残留临时件。 */
+    /**
+     * 单片轻核对（快照层用）：P0 内置直接归完好；已装查成员在场，未装查残留临时件。
+     * 不读成员字节、不算哈希，避免装配快照吃整表 IO。
+     */
     private fun verifySpec(tier: PackTier, packId: String, hasEntry: Boolean): VerifyOutcome {
         if (tier == PackTier.P0) {
             return VerifyOutcome(VerifyKind.InstalledOk, emptyList(), "APK 内置")
@@ -347,6 +428,78 @@ object PackManagerController {
         } else {
             VerifyOutcome(VerifyKind.Broken, broken, "缺 ${broken.size} 个成员")
         }
+    }
+
+    /**
+     * 单片深校验（X99）：在轻核对之上逐件分块哈希读盘，再做摘要比对。
+     *
+     * 比对口径（回源真实字段，不伪造对照值）：
+     * - 缺成员 / 成员不可读 → [VerifyKind.Broken]，点名具体成员；
+     * - 索引记录摘要 ↔ 清单摘要：记录被改或片体被更新会现形；
+     * - P1+ 清单摘要是 zip 归档摘要，解包落位后归档件已清，成员字节不可复算归档摘要；
+     *   此档 [VerifyOutcome.digestChecked] 如实标 false，文案不写「摘要完好」。
+     */
+    private fun verifyDeep(spec: PackSpec): VerifyOutcome {
+        if (spec.tier == PackTier.P0) {
+            return VerifyOutcome(VerifyKind.InstalledOk, emptyList(), "APK 内置")
+        }
+        val entry = DataAssets.store.entryOf(spec.packId)
+            ?: return if (disk.exists(partPath(spec.packId))) {
+                VerifyOutcome(VerifyKind.OrphanPart, emptyList(), "残留下载临时件，可继续下载")
+            } else {
+                VerifyOutcome(VerifyKind.NotInstalled, emptyList(), "未安装")
+            }
+
+        val members = spec.memberPaths
+        val missing = members.filterNot { disk.exists(memberPath(spec.packId, it)) }
+        if (missing.isNotEmpty()) {
+            return VerifyOutcome(VerifyKind.Broken, missing, "缺 ${missing.size} 个成员")
+        }
+
+        // 逐件分块哈希：读不出流 / 中途读失败计入不可读成员；哈希值本身留作后续比对口。
+        val unreadable = ArrayList<String>()
+        for (member in members) {
+            if (PackIntegrity.memberDigest(disk, spec.packId, member) == null) {
+                unreadable.add(member)
+            }
+        }
+        if (unreadable.isNotEmpty()) {
+            return VerifyOutcome(VerifyKind.Broken, unreadable, "${unreadable.size} 个成员不可读")
+        }
+
+        val recorded = entry.sha256
+        if (recorded.isNotEmpty() && !recorded.equals(spec.sha256, ignoreCase = true)) {
+            return VerifyOutcome(
+                VerifyKind.Broken,
+                emptyList(),
+                "索引摘要与清单不符",
+                digestChecked = true,
+                digestMismatch = listOf(spec.packId),
+                expectedDigest = spec.sha256,
+                actualDigest = recorded,
+            )
+        }
+        return VerifyOutcome(
+            VerifyKind.InstalledOk,
+            emptyList(),
+            "成员在场可读；归档摘要解包后不可复算",
+            digestChecked = false,
+        )
+    }
+
+    /**
+     * 单片时间戳（X99）：已装优先索引记录 `installedAt`，记录缺失 / 时刻无效回落成员文件最新 mtime；
+     * 未装显「未安装」，不回落清单生成时间；P0 内置显「内置」。
+     */
+    private fun installedAtLabel(row: PackRow, entry: InstalledEntry?, spec: PackSpec?): String {
+        if (row.tier == PackTier.P0) return "内置"
+        if (!row.installed) return "未安装"
+        val recorded = entry?.installedAt?.toLongOrNull()
+        if (recorded != null && recorded > 0L) return formatEpoch(recorded)
+        val members = spec?.memberPaths.orEmpty()
+        val mtime = PackIntegrity.newestMemberMtime(appCtx.filesDir, row.packId, members)
+        if (mtime > 0L) return formatEpoch(mtime)
+        return "—"
     }
 
     /** 来源归类：P0 内置；其余挂分发源 Release 台账，地址按 packId 拼 zip。 */
@@ -427,20 +580,24 @@ object PackManagerController {
     }
 
     /** 已装落位时刻格式化：epoch 毫秒 → `yyyy-MM-dd HH:mm`；取不到给「—」。 */
-    private fun formatEpoch(epochMs: String): String {
-        val ms = epochMs.toLongOrNull() ?: return "—"
-        return SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(ms))
+    private fun formatEpoch(epochMs: String): String =
+        epochMs.toLongOrNull()?.let { formatEpoch(it) } ?: "—"
+
+    /** 已装落位时刻格式化（Long 口径）：≤ 0 视为取不到，给「—」。 */
+    private fun formatEpoch(epochMs: Long): String {
+        if (epochMs <= 0L) return "—"
+        return SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(epochMs))
     }
 
-    /** 清单根节点 `generatedAtUtc`：只读资产清单文本做正则抽取，解析失败回落「未知」。 */
+    /** 清单根节点 `generatedAtUtc`：只读资产清单文本做正则抽取；缺件 / 解析失败显「—」，不编时间。 */
     private fun manifestGeneratedAt(): String {
         val text = runCatching {
             DataAssets.open(PackManifest.MANIFEST_PATH)?.use {
                 it.readBytes().toString(StandardCharsets.UTF_8)
             }
-        }.getOrNull() ?: return "未知"
+        }.getOrNull() ?: return "—"
         val match = Regex("\"generatedAtUtc\"\\s*:\\s*\"([^\"]+)\"").find(text)
-        return match?.groupValues?.get(1) ?: "未知"
+        return match?.groupValues?.get(1) ?: "—"
     }
 
     /** 探测超时上限 2500ms：轻量探测只问状态码，弱网下不至于秒断，也不长期挂住槽位。 */

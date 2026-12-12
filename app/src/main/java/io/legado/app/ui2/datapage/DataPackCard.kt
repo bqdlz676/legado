@@ -44,6 +44,7 @@ fun DataPackCard(
     onRemove: () -> Unit,
     onImport: () -> Unit,
     onToggleChosen: () -> Unit,
+    onRepair: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val spec = LocalSkin.current
@@ -80,15 +81,21 @@ fun DataPackCard(
             style = TextStyle(color = Color(spec.palette.textSecondary), fontSize = 12.sp),
         )
 
+        // 版本行（X99）：适配内核版本 / 包体摘要短标识 / 清单生成时间，全部回源清单真实字段，缺则「—」。
+        BasicText(
+            text = "内核 ≥ ${row.minCore} · 摘要 ${row.digestShort} · 清单生成 ${row.builtAt}",
+            style = TextStyle(color = Color(spec.palette.textSecondary), fontSize = 12.sp),
+        )
+
         // 来源行：分发源标签 + 具体 zip 地址；P0 内置无地址。
         BasicText(
             text = row.sourceUrl ?: row.sourceLabel,
             style = TextStyle(color = Color(spec.palette.textTertiary), fontSize = 11.sp),
         )
 
-        // 更新时间：已装为落位时刻，未装为清单生成时间。
+        // 单片时间戳（X99）：已装为索引落位时刻（回落成员 mtime）；未装显「未安装」，不回落清单时间。
         BasicText(
-            text = "更新于 ${row.updatedAt}",
+            text = if (row.installed) "安装于 ${row.updatedAt}" else row.updatedAt,
             style = TextStyle(color = Color(spec.palette.textSecondary), fontSize = 12.sp),
         )
 
@@ -101,7 +108,7 @@ fun DataPackCard(
 
         if (row.verify == PackManagerController.VerifyKind.Broken) {
             BasicText(
-                text = "损坏：缺 ${row.brokenMembers.size} 个成员（${row.brokenMembers.take(3).joinToString("、")}）",
+                text = "损坏：缺 / 不可读 ${row.brokenMembers.size} 个成员（${row.brokenMembers.take(3).joinToString("、")}）",
                 style = TextStyle(color = Color(spec.palette.warn), fontSize = 12.sp),
             )
         }
@@ -112,7 +119,7 @@ fun DataPackCard(
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             when {
                 row.verify == PackManagerController.VerifyKind.Broken -> {
-                    ActionButton("重新下载", emphasized = true, onClick = onDownload)
+                    ActionButton("重新下载并复核", emphasized = true, onClick = onRepair)
                     ActionButton("移除", danger = true, onClick = onRemove)
                     ActionButton("本地导入", onClick = onImport)
                 }
