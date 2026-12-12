@@ -5,11 +5,13 @@ import androidx.compose.foundation.background
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.unit.dp
+import io.legado.app.ui.components.ReaderColorPresetState
 import kotlin.random.Random
 
 /**
@@ -38,7 +40,9 @@ fun Modifier.frostedSurface(
         modern -> InkTokens.FROST_SURFACE_ALPHA_MODERN
         else -> InkTokens.FROST_SURFACE_ALPHA_LEGACY
     }
-    val surface = InkTokens.bgSurface.copy(alpha = surfaceAlpha)
+    // X95：磨砂 tint 取当前预设纸色（四套预设各不同）；预设字段缺省回落旧绢帛面。
+    val presetPaper = ReaderColorPresetState.paperColor()
+    val surface = (presetPaper?.let { Color(it) } ?: InkTokens.bgSurface).copy(alpha = surfaceAlpha)
 
     return this
         .clip(shape)

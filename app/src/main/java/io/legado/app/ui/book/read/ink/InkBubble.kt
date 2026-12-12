@@ -215,7 +215,9 @@ private fun BubbleCard(
     }
 
     val arrowLocalX = (placement.arrowX - placement.x).roundToInt()
-    val accent = variantAccent(content.kind)
+    // X95：气泡表面（底 / 边 / 文字 / 金饰）随当前预设色板；不另立第二套色值。
+    val palette = LocalD20Palette.current
+    val accent = variantAccent(content.kind, palette)
 
     Column(modifier = modifier.scale(scale)) {
         // 翻到下方时，尖角在气泡顶部（朝上指回原字）。
@@ -227,7 +229,7 @@ private fun BubbleCard(
             Column(
                 modifier = Modifier
                     .frostedSurface(RoundedCornerShape(ComponentTokens.bubbleRadius))
-                    .border(1.dp, InkTokens.BRAND_GOLD, RoundedCornerShape(ComponentTokens.bubbleRadius))
+                    .border(1.dp, palette.gold, RoundedCornerShape(ComponentTokens.bubbleRadius))
                     .padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
@@ -238,7 +240,7 @@ private fun BubbleCard(
                         style = TextStyle(
                             fontFamily = InkFonts.composeSansFamily,
                             fontSize = 10.sp,
-                            color = InkTokens.TEXT_SECONDARY,
+                            color = palette.muted,
                         ),
                     )
                 }
@@ -251,7 +253,7 @@ private fun BubbleCard(
                             fontFamily = InkFonts.composeTitleFamily,
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 14.sp,
-                            color = InkTokens.TEXT_PRIMARY,
+                            color = palette.ink,
                         ),
                         modifier = Modifier.weight(1f),
                     )
@@ -277,7 +279,7 @@ private fun BubbleCard(
                             style = TextStyle(
                                 fontFamily = InkFonts.composeFamily,
                                 fontSize = 12.sp,
-                                color = InkTokens.COLOR_LINK,
+                                color = palette.gold,
                             ),
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
                         )
@@ -291,7 +293,7 @@ private fun BubbleCard(
                         .padding(vertical = 2.dp),
                 ) {
                     drawLine(
-                        color = InkTokens.BRAND_GOLD.copy(alpha = 0.5f),
+                        color = palette.gold.copy(alpha = 0.5f),
                         start = Offset(0f, size.height / 2f),
                         end = Offset(size.width, size.height / 2f),
                         strokeWidth = 1.dp.toPx(),
@@ -304,7 +306,7 @@ private fun BubbleCard(
                     style = TextStyle(
                         fontFamily = InkFonts.composeFamily,
                         fontSize = 13.sp,
-                        color = InkTokens.TEXT_SECONDARY,
+                        color = palette.muted,
                         lineHeight = 19.sp,
                     ),
                 )
@@ -316,7 +318,7 @@ private fun BubbleCard(
                         style = TextStyle(
                             fontFamily = InkFonts.composeFamily,
                             fontSize = 10.sp,
-                            color = InkTokens.TEXT_TERTIARY,
+                            color = palette.muted,
                         ),
                     )
                 }
@@ -431,6 +433,7 @@ private fun BubbleCard(
  */
 @Composable
 private fun BubbleRawDetail(content: BubbleContent) {
+    val palette = LocalD20Palette.current
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (!content.phonetic.isNullOrBlank()) {
             BasicText(
@@ -438,7 +441,7 @@ private fun BubbleRawDetail(content: BubbleContent) {
                 style = TextStyle(
                     fontFamily = InkFonts.composeSansFamily,
                     fontSize = 12.sp,
-                    color = InkTokens.TEXT_SECONDARY,
+                    color = palette.muted,
                 ),
             )
         }
@@ -453,7 +456,7 @@ private fun BubbleRawDetail(content: BubbleContent) {
                 style = TextStyle(
                     fontFamily = InkFonts.composeFamily,
                     fontSize = 14.sp,
-                    color = InkTokens.TEXT_TERTIARY,
+                    color = palette.muted,
                 ),
             )
         } else {
@@ -463,7 +466,7 @@ private fun BubbleRawDetail(content: BubbleContent) {
                     style = TextStyle(
                         fontFamily = InkFonts.composeFamily,
                         fontSize = 14.sp,
-                        color = InkTokens.TEXT_PRIMARY,
+                        color = palette.ink,
                         lineHeight = 22.sp,
                     ),
                 )
@@ -488,13 +491,14 @@ private fun sourceAnnotated(source: String): AnnotatedString = buildAnnotatedStr
 
 @Composable
 private fun ActionChip(label: String, enabled: Boolean, onClick: () -> Unit) {
+    val palette = LocalD20Palette.current
     InkIconButton(onClick = onClick, enabled = enabled) {
         BasicText(
             text = label,
             style = TextStyle(
                 fontFamily = InkFonts.composeFamily,
                 fontSize = 12.sp,
-                color = if (enabled) InkTokens.BRAND_COPPER else InkTokens.TEXT_TERTIARY,
+                color = if (enabled) palette.gold else palette.muted,
             ),
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
         )
@@ -518,6 +522,7 @@ private fun PersonSummaryRow(
     // 可点判定单点定义：点击使能与读屏播报同源，避免两处判断漂移；
     // 本组件 onClick 为非空 lambda，动作是否存在已由宿主 summaryEnabled 收敛（openPerson 为空即不可点）。
     val clickable = enabled
+    val palette = LocalD20Palette.current
     InkIconButton(
         onClick = onClick,
         enabled = clickable,
@@ -531,7 +536,7 @@ private fun PersonSummaryRow(
             style = TextStyle(
                 fontFamily = InkFonts.composeFamily,
                 fontSize = 12.sp,
-                color = if (enabled) InkTokens.COLOR_LINK else InkTokens.TEXT_TERTIARY,
+                color = if (enabled) palette.gold else palette.muted,
             ),
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
         )
@@ -540,6 +545,7 @@ private fun PersonSummaryRow(
 
 @Composable
 private fun ArrowRow(above: Boolean, localArrowX: Int) {
+    val palette = LocalD20Palette.current
     val arrowW = InkTokens.BUBBLE_ARROW_WIDTH
     val arrowH = InkTokens.BUBBLE_ARROW_HEIGHT
     Box(
@@ -570,7 +576,7 @@ private fun ArrowRow(above: Boolean, localArrowX: Int) {
                 }
                 close()
             }
-            drawPath(path, InkTokens.BG_SURFACE)
+            drawPath(path, palette.surface)
         }
     }
 }
@@ -578,11 +584,12 @@ private fun ArrowRow(above: Boolean, localArrowX: Int) {
 /** X67：可进字词典查询的气泡类型；其余类型（人名 / 地名 / 纪年 / 干支 / 朔望）走各自专用通道。 */
 private val LEXICON_KINDS = setOf(BubbleKind.CHAR, BubbleKind.WORD, BubbleKind.ALLUSION, BubbleKind.MISSING)
 
-/** 变体强调色：人名朱砂、典故 / 词古铜、地名暖金、其余墨色。容器结构统一，只换强调色。 */
-private fun variantAccent(kind: String): Color = when (kind) {    BubbleKind.PERSON -> InkTokens.TEXT_ACCENT
-    BubbleKind.ALLUSION, BubbleKind.WORD -> InkTokens.BRAND_COPPER
-    BubbleKind.PLACE -> InkTokens.BRAND_GOLD
-    else -> InkTokens.TEXT_PRIMARY
+/** 变体强调色：人名朱砂保留；典故 / 词 / 地名金饰随预设，其余墨色随预设。容器结构统一，只换强调色。 */
+private fun variantAccent(kind: String, palette: D20Palette): Color = when (kind) {
+    BubbleKind.PERSON -> InkTokens.TEXT_ACCENT
+    BubbleKind.ALLUSION, BubbleKind.WORD -> palette.gold
+    BubbleKind.PLACE -> palette.gold
+    else -> palette.ink
 }
 
 private fun actionLabel(action: Action): String = when (action) {
