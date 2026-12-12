@@ -35,7 +35,9 @@ object ShelfTokens {
      * 正文级小字（提示、计数、元信息）时低视力与阳光下都读不清；但那档是装饰线 / 禁用态的
      * 正确颜色，不能一律改深（改了共享层还会波及别域），所以本域分两档：装饰照旧，承字用本档。
      */
-    val textTertiaryReadable: Color = Color(0xFF6E6555)
+    /** 可读三级文字色 ARGB（本域 WCAG 裁定档；共享三级灰对比度不足，见上 KDoc 实测）。 */
+    private const val TEXT_TERTIARY_READABLE: Long = 0xFF6E6555L
+    val textTertiaryReadable: Color = Color(TEXT_TERTIARY_READABLE)
     /** --text-accent 朱砂 */
     val textAccent: Color = Color(ComponentPalette.TEXT_ACCENT)
     /** --brand-gold 暖金 */

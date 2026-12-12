@@ -2,6 +2,7 @@ package io.legado.app.ui.book.read.ink
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import io.legado.app.ui.components.ComponentPalette
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -15,26 +16,26 @@ import kotlin.math.roundToInt
  */
 enum class PageTone { LIGHT, DARK }
 
-// ─────────────────────────── 参考色（代表性暗底 / 浅字） ───────────────────────────
+// ─────────────────────────── 参考色（转发 ComponentPalette 单源） ───────────────────────────
 //
-// 取证说明：`InkTokens` 与 `ComponentPalette` 内只有纸面色板，**没有**夜读页底 / 夜态墨字静态常量
-// （见《方案.md》§1 主题真值来源）。下列两组是 W4-A 复检沿用的代表性代入值：
-// 暗底 #12100E、浅字 #E8E2D6；真机皮肤底色接入后，对比度须按真实 bg / text 复算。
+// 取证说明：夜读页底 / 夜态浅字在 [ComponentPalette] 已有辅助增补 Long 常量；纸面 / 墨色 / 暖金
+// 取 12 色主 token。下列 Int 仅作 ARGB 位运算入口转发，不在本件另抄裸 hex；真机皮肤底色接入后，
+// 对比度仍按真实 bg / text 复算。
 
 /** 夜读参考页底 `#12100E`（R18 G16 B14）。 */
-const val BG_PAGE_DARK: Int = 0xFF12100E.toInt()
+val BG_PAGE_DARK: Int = ComponentPalette.BG_PAGE_DARK.toInt()
 
 /** 夜读参考正文墨（浅字）`#E8E2D6`（R232 G226 B214）。 */
-const val TEXT_PRIMARY_DARK: Int = 0xFFE8E2D6.toInt()
+val TEXT_PRIMARY_DARK: Int = ComponentPalette.TEXT_PRIMARY_DARK.toInt()
 
-/** 纸面参考页底 `#F7F1E6`，与 `InkTokens.BG_PAGE` 同值；本件不跨面引用 token。 */
-const val BG_PAGE_LIGHT: Int = 0xFFF7F1E6.toInt()
+/** 纸面参考页底 `#F7F1E6`，转发 [ComponentPalette.BG_PAGE]。 */
+val BG_PAGE_LIGHT: Int = ComponentPalette.BG_PAGE.toInt()
 
-/** 纸面参考正文墨 `#1A1410`，与 `InkTokens.TEXT_PRIMARY` 同值。 */
-const val TEXT_PRIMARY_LIGHT: Int = 0xFF1A1410.toInt()
+/** 纸面参考正文墨 `#1A1410`，转发 [ComponentPalette.TEXT_PRIMARY]。 */
+val TEXT_PRIMARY_LIGHT: Int = ComponentPalette.TEXT_PRIMARY.toInt()
 
-/** 暖金参考 `#D4A54A`，与 `InkTokens.BRAND_GOLD` 同值；烛光态偏暖目标色。 */
-const val BRAND_GOLD_REF: Int = 0xFFD4A54A.toInt()
+/** 暖金参考 `#D4A54A`，转发 [ComponentPalette.BRAND_GOLD]；烛光态偏暖目标色。 */
+val BRAND_GOLD_REF: Int = ComponentPalette.BRAND_GOLD.toInt()
 
 // ─────────────────────────── DARK 档混色常量 ───────────────────────────
 

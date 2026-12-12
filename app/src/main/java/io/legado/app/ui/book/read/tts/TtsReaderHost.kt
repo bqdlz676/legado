@@ -32,6 +32,7 @@ import io.legado.app.audio.TtsEngineBridge
 import io.legado.app.audio.TtsIssue
 import io.legado.app.audio.TtsPlaybackController
 import io.legado.app.audio.TtsSegment
+import io.legado.app.ui.components.EasternTokens
 import java.util.Locale
 
 /**
@@ -244,10 +245,9 @@ class TtsReaderHost(private val activity: Activity) {
     }
 
     private companion object {
-        private val Paper = Color(0xFFF7F1E3)
-        private val Ink = Color(0xFF2B2620)
-        private val Gold = Color(0xFFB8893B)
-        private val GoldStroke = Gold.copy(alpha = 0.45f)
-        private val PaperFrost = Paper.copy(alpha = 0.72f)
+        // 契约色转发 EasternTokens，宿主不抄裸色值；透明遮罩仍用 Color.Transparent。
+        private val Ink = EasternTokens.ink
+        private val GoldStroke = EasternTokens.goldStroke
+        private val PaperFrost = EasternTokens.paperFrost
     }
 }

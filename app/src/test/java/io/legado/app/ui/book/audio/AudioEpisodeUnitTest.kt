@@ -138,7 +138,8 @@ class AudioEpisodeUnitTest {
 
     private fun chineseString(name: String) = stringValue("values-zh", name)
 
-    private fun defaultString(name: String) = stringValue("values", name)
+    // 英文侧在 values-en（X28 资源归位后）；默认 values/ 是中文镜像，不再充当英文取值目录。
+    private fun defaultString(name: String) = stringValue("values-en", name)
 
     private fun stringValue(directory: String, name: String): String {
         val document = DocumentBuilderFactory.newInstance()

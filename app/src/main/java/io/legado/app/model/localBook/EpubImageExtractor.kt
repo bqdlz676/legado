@@ -142,7 +142,8 @@ object EpubImageExtractor {
                     indexInChapter = indexInChapter,
                     source = source,
                     rawSrc = rawSrc,
-                    resolvedHref = resolved.packageHref,
+                    // 模型契约：MISSING 的 resolvedHref 为 null；候选包内路径只登记进 EpubMissingImage。
+                    resolvedHref = null,
                     status = EpubImageStatus.MISSING,
                     mediaType = null,
                     byteSize = 0L,
@@ -171,7 +172,8 @@ object EpubImageExtractor {
                         indexInChapter = indexInChapter,
                         source = source,
                         rawSrc = rawSrc,
-                        resolvedHref = resolved.packageHref,
+                        // 未命中清单即缺失：resolvedHref 按模型契约为 null（候选包内路径只登记进 EpubMissingImage）。
+                        resolvedHref = null,
                         status = EpubImageStatus.MISSING,
                         mediaType = null,
                         byteSize = 0L,

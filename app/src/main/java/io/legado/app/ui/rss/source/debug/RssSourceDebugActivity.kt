@@ -113,9 +113,9 @@ class RssSourceDebugActivity : VMBaseActivity<ViewBinding, RssSourceDebugModel>(
             start = {
                 loading = true
             },
-            error = { throwable: Throwable ->
+            error = { error: Throwable ->
                 loading = false
-                toastOnUi(throwable.localizedMessage ?: "调试失败")
+                toastOnUi(error.localizedMessage ?: "调试失败")
             },
         )
     }

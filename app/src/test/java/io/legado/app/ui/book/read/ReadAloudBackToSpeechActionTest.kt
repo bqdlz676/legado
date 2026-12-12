@@ -45,10 +45,11 @@ class ReadAloudBackToSpeechActionTest {
 
     @Test
     fun `back to speaking position strings are localized`() {
-        val defaultStrings = readProjectFile("src/main/res/values/strings.xml")
+        // 英文文案在 values-en；values/ 为中文默认镜像，values-zh 为中文镜像复核。
+        val enStrings = readProjectFile("src/main/res/values-en/strings.xml")
         val zhStrings = readProjectFile("src/main/res/values-zh/strings.xml")
 
-        assertTrue(defaultStrings.contains("<string name=\"back_to_speaking_position\">Back to speaking position</string>"))
+        assertTrue(enStrings.contains("<string name=\"back_to_speaking_position\">Back to speaking position</string>"))
         assertTrue(zhStrings.contains("<string name=\"back_to_speaking_position\">回到朗读位置</string>"))
     }
 

@@ -16,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -24,6 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.audio.TtsBoundaryMessage
+import io.legado.app.ui.components.EasternTokens
 import kotlin.math.roundToInt
 
 /**
@@ -34,8 +34,8 @@ import kotlin.math.roundToInt
  * 持有引擎桥 / 控制器，不硬挂阅读页；后续壳层在阅读页销毁时把控制器状态映射进本件即可。
  * 阅读页挂载另有单，本件留槽不接线。
  *
- * 〔视觉口径〕绢帛底 + 磨砂毛玻璃面板，暖金描边，墨色正文；色值与 `EasternTokens` 四色同
- * 口径，面板自绘基础元素，不依赖其他目录的组件件。
+ * 〔视觉口径〕绢帛底 + 磨砂毛玻璃面板，暖金描边，墨色正文；色值取 `EasternTokens` 契约四色
+ * 及其派生档，面板内不另写裸色值。
  */
 
 /** 面板快照：全部字段由控制器回调映射，面板内不自持状态。 */
@@ -71,14 +71,14 @@ data class TtsPanelActions(
     val onJumpTo: (Int) -> Unit = {},
 )
 
-/** 与 EasternTokens 同口径的本地色值副本（自绘件不跨目录取组件）。 */
-private val Paper = Color(0xFFF7F1E3)
-private val Ink = Color(0xFF2B2620)
-private val Gold = Color(0xFFB8893B)
-private val Muted = Color(0xFF6E6355)
-private val GoldStroke = Gold.copy(alpha = 0.45f)
-private val PaperFrost = Paper.copy(alpha = 0.72f)
-private val InkSoft = Ink.copy(alpha = 0.72f)
+/** 契约四色及其派生档一律转发 [EasternTokens]，面板内不再抄裸色值（与卡片 / 详情 / 设置屏同一色源）。 */
+private val Paper = EasternTokens.paper
+private val Ink = EasternTokens.ink
+private val Gold = EasternTokens.gold
+private val Muted = EasternTokens.muted
+private val GoldStroke = EasternTokens.goldStroke
+private val PaperFrost = EasternTokens.paperFrost
+private val InkSoft = EasternTokens.inkSoft
 
 @Composable
 fun TtsControlPanel(

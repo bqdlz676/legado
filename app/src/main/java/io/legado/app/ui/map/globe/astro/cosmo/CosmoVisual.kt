@@ -29,7 +29,7 @@ object CosmoVisual {
     /**
      * 雪线白的 alpha：[CosmoParams.SNOW_WHITE_ALPHA]（0.85，§4.3 第 7 条「雪线白用 `bgPage` alpha 0.85」）。
      * 为什么只给 alpha 不给颜色：颜色必须是 `bgPage` token 本值（规格硬禁自造白），
-     * 本层若把 `0xFFF7F1E6` 写进来就成了第二个色源；宿主取 token 再乘这个 alpha 即可。
+     * 本层若把纸面 `#F7F1E6` 写进来就成了第二个色源；宿主取 token 再乘这个 alpha 即可。
      * 雪线本身不画线，走既有积雪阈值着色（冲突 16），所以这里只有透明度一个出口。
      */
     fun snowWhiteAlpha(): Float = CosmoParams.SNOW_WHITE_ALPHA
