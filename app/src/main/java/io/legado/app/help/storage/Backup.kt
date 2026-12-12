@@ -83,7 +83,13 @@ internal fun selectedBackupFileNames(isEnabled: (String) -> Boolean): List<Strin
             )
         }
         if (isEnabled(BackupConfig.historyContentKey)) {
-            addAll(listOf("readRecord.json", "searchHistory.json"))
+            addAll(
+                listOf(
+                    "readRecord.json",
+                    "searchHistory.json",
+                    "readDailyRecords.json",
+                )
+            )
         }
         if (isEnabled(BackupConfig.settingContentKey)) {
             addAll(
@@ -319,6 +325,11 @@ object Backup {
         writeListToJson(
             prepareReadRecordBackup(appDb.readRecordDao.all, appCtx.externalFiles, File(backupPath), includeReadRecordCovers),
             "readRecord.json", backupPath,
+        )
+        // 逐日明细（X117）：与阅读进度同组落包；漏备即用户数据丢失，宁可随组多备。
+        writeListToJson(
+            appDb.readDailyRecordDao.all(),
+            "readDailyRecords.json", backupPath,
         )
         writeListToJson(appDb.searchKeywordDao.all, "searchHistory.json", backupPath)
         writeListToJson(appDb.ruleSubDao.all, "sourceSub.json", backupPath)

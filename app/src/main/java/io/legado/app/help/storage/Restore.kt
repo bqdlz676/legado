@@ -26,6 +26,7 @@ import io.legado.app.data.entities.DictRule
 import io.legado.app.data.entities.HttpTTS
 import io.legado.app.data.entities.HighlightRule
 import io.legado.app.data.entities.KeyboardAssist
+import io.legado.app.data.entities.ReadDailyRecord
 import io.legado.app.data.entities.ReadRecord
 import io.legado.app.data.entities.mergeRestoredReadRecord
 import io.legado.app.data.entities.ReplaceRule
@@ -404,6 +405,15 @@ object Restore {
                         current, restoredRecord, restoredRecord.deviceId == androidId,
                     ))
                 }
+            }
+        }
+        // 逐日明细恢复（X117）：主键 REPLACE，重复恢复不向本地行二次累加；
+        // 单条解码失败由 fileToListT 统一收口，本段异常不拖垮其余表恢复。
+        fileToListT<ReadDailyRecord>(path, "readDailyRecords.json")?.let { records ->
+            kotlin.runCatching {
+                appDb.readDailyRecordDao.insert(*records.toTypedArray())
+            }.onFailure {
+                AppLog.put("恢复逐日阅读明细出错\n${it.localizedMessage}", it)
             }
         }
         File(path, "servers.json").takeIf {
