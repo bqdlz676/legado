@@ -5,11 +5,11 @@ package io.legado.app.ui.config.backuptool
  *
  * 三个入口各自对接一个 core Host，**不替换**既有备份打包 / WebDAV 同步 / 恢复流程：
  * - [SELECTOR] 对照 [io.legado.app.core.host.backupselect.BackupselectHost]：
- *   全选 / 反选只作用于可选项；单项切换未命中 NotFound、不可选项 Degraded；canStart 判定。
+ *   二期落点为五分组范围勾选（书籍 / 书源 / 阅读进度 / 分类 / 设置），勾选集合产出导出计划切片。
  * - [EXPORT_RANGE] 对照 [io.legado.app.core.host.exportrange.ExportrangeHost]：
- *   章节区间归一 + 勾选交集过滤，回告命中条数与首尾定位锚点。
+ *   二期落点为逐组导出进度与完成回显（文件名 / 体积 / 条目数）。
  * - [IMPORT_QUEUE] 对照 [io.legado.app.core.host.importqueue.ImportQueueHost]：
- *   多任务排队、单运行槽抢占、收口身份校验与队列快照。
+ *   二期落点为导入预检（清单头 / 条目数 / 冲突项）、三选决策与失败回滚兜底。
  *
  * 口径：本枚举只持有稳定 id / 标题 / 摘要 / 别名 / 对账 Host 名；点击动作由注册行
  * 的 onClick 回调上交设置页宿主挂起 [BackupToolPanelHost] 面板。
@@ -26,31 +26,31 @@ enum class BackupToolRoute(
     /** 搜索别名，供设置页搜索兜底命中。 */
     val keywords: List<String>,
 ) {
-    /** 备份项选择器：全选 / 反选 / 单项切换、可选项门控与可否开始判定（core `BackupselectHost`）。 */
+    /** 范围选择：五分组勾选，按勾选切片导出计划（core `BackupselectHost` 门控口径）。 */
     SELECTOR(
         id = "backup-tool-selector",
-        title = "备份项选择",
-        summary = "全选 / 反选 / 单项切换；可选项门控与可否开始判定",
+        title = "备份范围选择",
+        summary = "书籍 / 书源 / 进度 / 分类 / 设置分组勾选，按勾选切片导出计划",
         host = "BackupselectHost",
-        keywords = listOf("backup", "selector", "select", "选择", "备份项", "勾选", "全选"),
+        keywords = listOf("backup", "selector", "select", "选择", "备份项", "勾选", "全选", "范围", "分组"),
     ),
 
-    /** 导出范围过滤：章节区间 + 勾选交集，回告命中条数与排序首尾定位（core `ExportrangeHost`）。 */
+    /** 导出进度与结果：逐组进度，完成回显文件名 / 体积 / 条目数（core `ExportrangeHost` 口径）。 */
     EXPORT_RANGE(
         id = "backup-tool-export-range",
-        title = "导出范围过滤",
-        summary = "按章节区间与勾选交集过滤，回告命中条数与首尾定位",
+        title = "导出进度与结果",
+        summary = "逐组导出进度，完成回显文件名、体积与条目数",
         host = "ExportrangeHost",
-        keywords = listOf("export", "range", "filter", "导出", "范围", "过滤", "章节", "划线"),
+        keywords = listOf("export", "range", "progress", "导出", "进度", "结果", "体积", "条目"),
     ),
 
-    /** 导入队列槽位：多任务排队、单运行槽抢占与收口身份校验（core `ImportQueueHost`）。 */
+    /** 导入预检与兜底：清单头 / 条目数 / 冲突项，三选决策与失败回滚（core `ImportQueueHost` 口径）。 */
     IMPORT_QUEUE(
         id = "backup-tool-import-queue",
-        title = "导入队列槽位",
-        summary = "多任务排队、单运行槽抢占与收口身份校验",
+        title = "导入预检与兜底",
+        summary = "预检包内条目与冲突，覆盖 / 跳过 / 取消三选；中断回滚兜底",
         host = "ImportQueueHost",
-        keywords = listOf("import", "queue", "slot", "导入", "队列", "槽位", "抢占", "排队"),
+        keywords = listOf("import", "queue", "precheck", "导入", "预检", "冲突", "覆盖", "跳过", "取消", "回滚"),
     );
 
     companion object {

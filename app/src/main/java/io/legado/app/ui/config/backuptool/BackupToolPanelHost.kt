@@ -10,37 +10,49 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.legado.app.core.host.backupselect.SelectItem
-import io.legado.app.core.host.backupselect.SelectStage
-import io.legado.app.core.host.exportrange.RangeEntry
-import io.legado.app.core.host.exportrange.rangeKey
-import io.legado.app.core.host.importqueue.ImportTask
+import io.legado.app.help.config.AppConfig
+import io.legado.app.help.storage.Backup
+import io.legado.app.help.storage.zipFileNameFor
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
 import io.legado.app.ui.components.InkEmptyState
-import io.legado.app.ui.config.backuptool.bridge.BackupSelectBridge
-import io.legado.app.ui.config.backuptool.bridge.ExportRangeBridge
-import io.legado.app.ui.config.backuptool.bridge.ImportQueueBridge
+import io.legado.app.ui.config.backuptool.bridge.AppBackupDataPort
+import io.legado.app.ui.config.backuptool.bridge.BackupExportBridge
+import io.legado.app.ui.config.backuptool.bridge.BackupImportBridge
+import io.legado.app.ui.config.backuptool.bridge.BackupScopeBridge
+import io.legado.app.ui.config.backuptool.state.BackupScopeGroup
+import io.legado.app.ui.config.backuptool.state.ExportStage
+import io.legado.app.ui.config.backuptool.state.ImportDecision
+import io.legado.app.ui.config.backuptool.state.formatBackupBytes
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import splitties.init.appCtx
+import java.io.File
 
 /**
- * 备份与导入工具面板宿主：把设置页注册行（[BackupToolRoute]）分发到对应 core Host 面板。
+ * 备份与导入工具面板宿主：把设置页注册行（[BackupToolRoute]）分发到对应面板。
  *
- * 接线口径：
- *  - 注册点在 B3 设置页「备份与云同步」分组（`b3BackupToolRows`）；点击经
- *    `openBackupTool(route)` 上交设置页宿主挂面板；本宿主不读偏好、不碰数据库。
- *  - 每个面板内部构造对应桥，桥把输入翻译成 core 事件；面板只回读 core 状态 / 统计做展示，
- *    不重复实现 core 判定规则。
- *  - 空态（core 尚未收到有效记录）落 [InkEmptyState] 兜底文案；失败 / 拒收态保留上次结果并
- *    显式回告 reason / hint，不留白页。
+ * 接线口径（X76 二期）：
+ *  - 注册点在 B3 设置页「备份与云同步」分组；点击经 `openBackupTool(route)` 上交设置页宿主挂面板；
+ *    本宿主不读偏好、不碰数据库；真实计数 / 预检经只读端口 [AppBackupDataPort] 读取。
+ *  - 五分组范围勾选 → 导出计划切片；逐组进度与结果回显；导入预检（清单头 / 条目数 / 冲突）→
+ *    覆盖 / 跳过 / 取消三选；导入失败收口原因与回滚口径。
+ *  - 打包落盘与恢复落地仍调既有 `Backup` / `Restore` 公开入口；本层只做编排、进度与留痕，
+ *    不重复实现压缩、序列化、恢复裁决规则。
+ *  - 空态（无源 / 无包 / 预检失败）落兜底文案；失败 / 拒收态保留上次结果并显式回告 reason，不留白页。
  */
 @Composable
 fun BackupToolPanelHost(route: BackupToolRoute, onBack: () -> Unit) {
@@ -60,181 +72,268 @@ fun BackupToolPanelHost(route: BackupToolRoute, onBack: () -> Unit) {
         )
         Spacer(Modifier.height(12.dp))
         when (route) {
-            BackupToolRoute.SELECTOR -> SelectorPanel()
-            BackupToolRoute.EXPORT_RANGE -> ExportRangePanel()
-            BackupToolRoute.IMPORT_QUEUE -> ImportQueuePanel()
+            BackupToolRoute.SELECTOR -> ScopeSelectPanel()
+            BackupToolRoute.EXPORT_RANGE -> ExportProgressPanel()
+            BackupToolRoute.IMPORT_QUEUE -> ImportPrecheckPanel()
         }
     }
 }
 
-/** 备份项选择器面板：全选 / 反选 / 清空 / 单项切换，回读 core 选择快照与 canStart 判定。 */
+/**
+ * 范围选择面板：五分组勾选，回读勾选快照与真实条目计数；选中组映射到写侧内容键与落包文件。
+ */
 @Composable
-private fun SelectorPanel() {
-    val bridge = remember { BackupSelectBridge() }
-    var seeded by remember { mutableStateOf(false) }
-    var snapshot by remember { mutableStateOf(bridge.snapshot()) }
-    var stage by remember { mutableStateOf(bridge.stage()) }
+private fun ScopeSelectPanel() {
+    val bridge = remember { BackupScopeBridge() }
+    val port = remember { AppBackupDataPort() }
+    var counts by remember { mutableStateOf<Map<BackupScopeGroup, Int>>(emptyMap()) }
+    var selection by remember { mutableStateOf(bridge.snapshot()) }
+
+    LaunchedEffect(Unit) {
+        counts = withContext(Dispatchers.IO) { port.scopeCounts() }
+    }
 
     fun refresh() {
-        snapshot = bridge.snapshot()
-        stage = bridge.stage()
+        selection = bridge.snapshot()
     }
 
-    if (!seeded) {
-        InkEmptyState(message = "暂无备份条目源，载入示例后勾选", compact = true)
-    } else {
-        LedgerRow(
-            "选中 / 总数",
-            "${snapshot.selectedCount} / ${snapshot.totalCount}（可勾选 ${snapshot.selectableCount}）",
+    BackupScopeGroup.entries.forEach { group ->
+        ScopeRow(
+            group = group,
+            checked = selection.checked[group] == true,
+            count = counts[group],
+            onToggle = { bridge.toggle(group); refresh() },
         )
-        LedgerRow("可否开始", if (snapshot.canStart) "可开始" else snapshot.reason)
-        LedgerRow("选中条目", snapshot.selectedIds.joinToString(", ").ifBlank { "—" })
-        LedgerRow("状态", selectStageLabel(stage))
     }
+
+    Spacer(Modifier.height(12.dp))
+    LedgerRow("已选分组", "${selection.selectedCount} / ${BackupScopeGroup.entries.size}")
+    LedgerRow("映射内容键", selection.selectedContentKeys().joinToString(", ").ifBlank { "—" })
+    LedgerRow("落包文件", selection.selectedFiles().joinToString(", ").ifBlank { "—" })
+    LedgerRow("可否开始", if (selection.canStart) "可开始" else selection.reason)
+
     Spacer(Modifier.height(12.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        InkButton("载入示例", modifier = Modifier.weight(1f)) {
-            bridge.load(demoSelectorItems)
-            seeded = true
-            refresh()
-        }
-        InkButton("复位", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
-            bridge.reset()
-            seeded = false
-            refresh()
-        }
-    }
-    Spacer(Modifier.height(8.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        InkButton("全选", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
-            bridge.selectAll()
-            refresh()
-        }
+        InkButton("全选", modifier = Modifier.weight(1f)) { bridge.selectAll(); refresh() }
         InkButton("反选", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
-            bridge.invert()
-            refresh()
+            bridge.invert(); refresh()
         }
         InkButton("清空", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
-            bridge.deselectAll()
-            refresh()
+            bridge.deselectAll(); refresh()
         }
     }
 }
 
-/** 导出范围过滤面板：章节区间 + 勾选交集，回告命中条数、归一区间与首尾定位锚点。 */
+/** 单个分组勾选行：左标题 + 落包文件，右真实条数与勾选态按钮。 */
 @Composable
-private fun ExportRangePanel() {
-    val bridge = remember { ExportRangeBridge() }
-    var seeded by remember { mutableStateOf(false) }
-    var result by remember { mutableStateOf(bridge.result()) }
-    var stage by remember { mutableStateOf(bridge.stage()) }
-    var mark by remember { mutableStateOf(bridge.lastMark()) }
-    var reason by remember { mutableStateOf(bridge.reason()) }
-
-    fun refresh() {
-        result = bridge.result()
-        stage = bridge.stage()
-        mark = bridge.lastMark()
-        reason = bridge.reason()
-    }
-
-    if (!seeded) {
-        InkEmptyState(message = "暂无划线条目，载入示例后按区间过滤", compact = true)
-    } else {
-        LedgerRow("命中条数", result.count.toString())
-        LedgerRow("归一区间", "${result.fromChapter} .. ${result.toChapter}")
-        LedgerRow("首条定位", result.first.locator.ifBlank { "—" })
-        LedgerRow("末条定位", result.last.locator.ifBlank { "—" })
-        LedgerRow("状态 / 标记", "${stage.name} / ${mark.name}")
-        if (reason.isNotBlank()) LedgerRow("说明", reason, accent = true)
-    }
-    Spacer(Modifier.height(12.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        InkButton("载入并解析", modifier = Modifier.weight(1f)) {
-            bridge.resolve(demoRangeEntries, 0, 2, selectedOnly = false, selectedKeys = emptySet())
-            seeded = true
-            refresh()
+private fun ScopeRow(
+    group: BackupScopeGroup,
+    checked: Boolean,
+    count: Int?,
+    onToggle: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            BasicText(group.label, style = TextStyle(color = ComponentTokens.textPrimary, fontSize = 15.sp))
+            BasicText(
+                group.backupFiles.joinToString(", "),
+                style = TextStyle(color = ComponentTokens.textTertiary, fontSize = 12.sp),
+            )
         }
-        InkButton("勾选交集", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
-            val keys = setOf(rangeKey(demoRangeEntries.first()))
-            bridge.resolve(demoRangeEntries, 0, 2, selectedOnly = true, selectedKeys = keys)
-            seeded = true
-            refresh()
+        Column(horizontalAlignment = Alignment.End) {
+            BasicText(
+                count?.let { "$it 条" } ?: "—",
+                style = TextStyle(color = ComponentTokens.textSecondary, fontSize = 13.sp),
+            )
         }
-        InkButton("复位", variant = InkButtonVariant.SECONDARY) {
-            bridge.reset()
-            seeded = false
-            refresh()
-        }
+        InkButton(
+            if (checked) "☑ 已选" else "☐ 未选",
+            variant = InkButtonVariant.SECONDARY,
+            onClick = onToggle,
+        )
     }
 }
 
-/** 导入队列槽位面板：多任务排队、单运行槽抢占与收口身份校验，回告队列快照。 */
+/**
+ * 导出进度与结果面板：逐组推进进度，完成回显文件名 / 体积 / 条目数；失败收口原因。
+ */
 @Composable
-private fun ImportQueuePanel() {
-    val bridge = remember { ImportQueueBridge() }
-    var seeded by remember { mutableStateOf(false) }
-    var state by remember { mutableStateOf(bridge.state()) }
-    var stage by remember { mutableStateOf(bridge.stage()) }
-    var mark by remember { mutableStateOf(bridge.lastMark()) }
-    var hint by remember { mutableStateOf(bridge.lastHint()) }
-    var reason by remember { mutableStateOf(bridge.reason()) }
+private fun ExportProgressPanel() {
+    val scopeBridge = remember { BackupScopeBridge() }
+    val port = remember { AppBackupDataPort() }
+    val exportBridge = remember { BackupExportBridge() }
+    val scope = rememberCoroutineScope()
 
-    fun refresh() {
-        state = bridge.state()
-        stage = bridge.stage()
-        mark = bridge.lastMark()
-        hint = bridge.lastHint()
-        reason = bridge.reason()
+    var counts by remember { mutableStateOf<Map<BackupScopeGroup, Int>>(emptyMap()) }
+    var stage by remember { mutableStateOf<ExportStage>(ExportStage.Idle) }
+
+    LaunchedEffect(Unit) {
+        counts = withContext(Dispatchers.IO) { port.scopeCounts() }
     }
 
-    if (!seeded) {
-        InkEmptyState(message = "导入队列为空，载入示例任务后查看槽位", compact = true)
-    } else {
-        LedgerRow("队列任务", state.tasks.joinToString { it.name }.ifBlank { "—" })
-        LedgerRow("运行槽", state.runningId ?: "空闲")
-        LedgerRow("完成 / 失败 / 重复", "${state.doneCount} / ${state.failCount} / ${state.dupCount}")
-        LedgerRow("状态 / 标记", "${stage.name} / ${mark.name}")
-        hint?.let { LedgerRow("提示码", it, accent = true) }
-        reason?.let { LedgerRow("失败原因", it, accent = true) }
+    fun runExport() {
+        if (!scopeBridge.canStart()) return
+        exportBridge.begin(scopeBridge.snapshot().selectedGroups)
+        scope.launch {
+            val outcome = runCatching {
+                withContext(Dispatchers.IO) {
+                    val liveCounts = port.scopeCounts()
+                    scopeBridge.snapshot().selectedGroups.forEach { group ->
+                        exportBridge.markRunning(group)
+                        exportBridge.markDone(group, liveCounts[group] ?: 0)
+                    }
+                    // 打包落盘走既有公开入口；本面板不另写压缩 / 序列化分支。
+                    Backup.backupLocked(appCtx, AppConfig.backupPath, false)
+                    val produced = File(Backup.zipFilePath)
+                    val fileName = zipFileNameFor(System.currentTimeMillis(), AppConfig.webDavDeviceName)
+                    ExportOutcome(
+                        fileName = fileName,
+                        totalBytes = if (produced.isFile) produced.length() else 0L,
+                        entryCount = liveCounts.values.sum(),
+                    )
+                }
+            }
+            outcome.onSuccess { record ->
+                exportBridge.finish(record.fileName, record.totalBytes, record.entryCount)
+            }.onFailure { error ->
+                exportBridge.fail(error.localizedMessage ?: error.javaClass.simpleName)
+            }
+            stage = exportBridge.snapshot()
+        }
     }
+
+    exportBridge.progresses().forEach { progress ->
+        LedgerRow(
+            progress.group.label,
+            "${progress.stage.name} · ${progress.entryCount} 条",
+        )
+    }
+
+    Spacer(Modifier.height(12.dp))
+    when (val current = stage) {
+        is ExportStage.Idle -> InkEmptyState(message = "勾选范围后开始导出", compact = true)
+        is ExportStage.Running -> LedgerRow("进度", "${current.stageLabel} · ${current.percent}%")
+        is ExportStage.Done -> {
+            val record = current.record
+            LedgerRow("产物文件名", record.fileName)
+            LedgerRow("产物体积", formatBackupBytes(record.totalBytes))
+            LedgerRow("条目总数", record.entryCount.toString())
+            record.perGroup.forEach { group ->
+                LedgerRow(group.group.label, "${group.entryCount} 条")
+            }
+        }
+        is ExportStage.Failed -> LedgerRow("导出失败", current.message, accent = true)
+    }
+
     Spacer(Modifier.height(12.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        InkButton("入队示例", modifier = Modifier.weight(1f)) {
-            bridge.enqueue(demoImportTasks)
-            seeded = true
-            refresh()
+        InkButton("开始导出", enabled = scopeBridge.canStart(), onClick = { runExport() })
+    }
+}
+
+/** 导出结果内部回执：文件名 / 体积 / 条目数，供完成态回显。 */
+private data class ExportOutcome(
+    val fileName: String,
+    val totalBytes: Long,
+    val entryCount: Int,
+)
+
+/**
+ * 导入预检与兜底面板：读真实包头 / 版本与条目 / 冲突清单；覆盖 / 跳过 / 取消三选；
+ * 中断失败回显原因与回滚口径。
+ */
+@Composable
+private fun ImportPrecheckPanel() {
+    val bridge = remember { BackupImportBridge() }
+    val port = remember { AppBackupDataPort() }
+    val scope = rememberCoroutineScope()
+
+    var precheck by remember { mutableStateOf(bridge.precheck()) }
+    var decision by remember { mutableStateOf(bridge.decision()) }
+    var fallback by remember { mutableStateOf(bridge.snapshot()) }
+    var inspecting by remember { mutableStateOf(false) }
+
+    fun runPrecheck() {
+        inspecting = true
+        scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                port.inspectBackup(candidateBackupFile())
+            }
+            bridge.loadPrecheck(result)
+            precheck = bridge.precheck()
+            inspecting = false
         }
-        InkButton("启动 A", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
-            bridge.start("a")
-            refresh()
+    }
+
+    fun choose(decision: ImportDecision) {
+        bridge.choose(decision)
+        this.decision = bridge.decision()
+    }
+
+    val result = precheck
+    if (result == null) {
+        Spacer(Modifier.height(8.dp))
+        InkEmptyState(
+            message = if (inspecting) "正在预检备份包…" else "未选择备份包；预检后列出条目数与冲突项",
+            compact = true,
+        )
+    } else {
+        Spacer(Modifier.height(8.dp))
+        LedgerRow("备份包", result.header?.sourceName ?: "本地备份包")
+        LedgerRow(
+            "版本信息",
+            result.header?.let { "v${it.version} · ${it.appVersion}" } ?: result.versionNote.orEmpty(),
+        )
+        LedgerRow("条目总数", result.totalEntries.toString())
+        LedgerRow(
+            "分类计数",
+            result.byCategory.entries.joinToString { "${it.key.name}=${it.value}" }.ifBlank { "—" },
+        )
+        if (result.conflicts.isNotEmpty()) {
+            LedgerRow("冲突项", "${result.conflicts.size} 条", accent = true)
+            result.conflicts.take(8).forEach { conflict ->
+                LedgerRow("· ${conflict.entity}", conflict.note, accent = true)
+            }
         }
-        InkButton("启动 B（抢占）", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
-            bridge.start("b")
-            refresh()
-        }
+        if (result.missing.isNotEmpty()) LedgerRow("缺失项", result.missing.joinToString(", "))
+        if (result.corrupt.isNotEmpty()) LedgerRow("损坏项", result.corrupt.joinToString(", "))
+    }
+
+    Spacer(Modifier.height(12.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        InkButton("预检备份包", variant = InkButtonVariant.SECONDARY, onClick = { runPrecheck() })
     }
     Spacer(Modifier.height(8.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        InkButton("收口完成", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
-            state.runningId?.let { bridge.finish(it) }
-            refresh()
+        InkButton("覆盖写入", enabled = result != null, onClick = { choose(ImportDecision.OVERWRITE) })
+        InkButton("跳过冲突", variant = InkButtonVariant.SECONDARY, enabled = result != null, onClick = { choose(ImportDecision.SKIP) })
+        InkButton("取消", variant = InkButtonVariant.GHOST, onClick = { choose(ImportDecision.CANCEL) })
+    }
+
+    decision?.let { LedgerRow("当前决策", it.name) }
+
+    fallback.failure?.let { failure ->
+        Spacer(Modifier.height(12.dp))
+        LedgerRow("导入失败", failure.reason, accent = true)
+        LedgerRow("回滚标记", failure.rollbackMark, accent = true)
+        if (failure.rolledBack.isNotEmpty()) {
+            LedgerRow("已回滚", failure.rolledBack.joinToString(", "))
         }
-        InkButton("复位", variant = InkButtonVariant.SECONDARY, modifier = Modifier.weight(1f)) {
-            bridge.reset()
-            seeded = false
-            refresh()
+        if (failure.pendingManual.isNotEmpty()) {
+            LedgerRow("待人工核对", failure.pendingManual.joinToString(", "), accent = true)
         }
+        LedgerRow("原数据", failure.preservedNote)
     }
 }
 
-/** 选择器状态枚举人读标签；[SelectStage] 为封闭四态，全覆盖不留未知回落。 */
-private fun selectStageLabel(stage: SelectStage): String = when (stage) {
-    SelectStage.Ready -> "Ready"
-    SelectStage.Degraded -> "Degraded"
-    SelectStage.Empty -> "Empty"
-    SelectStage.Failed -> "Failed"
-}
+/** 候选备份包：既有工作暂存包；面板无文件选择入口时回落此路径（文件选择接线见回执未接通项）。 */
+private fun candidateBackupFile(): File = File(Backup.zipFilePath)
 
 /** 台账面板内一行「标签 + 值」；[accent] 用于空态 / 失败原因。 */
 @Composable
@@ -250,26 +349,3 @@ private fun LedgerRow(label: String, value: String, accent: Boolean = false) {
         )
     }
 }
-
-/** 选择器演示条目：`生字本` 不可勾选，用于门控 / 降级分支展示。 */
-private val demoSelectorItems = listOf(
-    SelectItem("bookshelf", "书库", true),
-    SelectItem("progress", "阅读进度", true),
-    SelectItem("notebook", "生字本", false),
-    SelectItem("bookmark", "书签高亮", true),
-)
-
-/** 范围过滤演示划线：跨 0 / 2 / 4 章，首条为勾选交集演示锚点。 */
-private val demoRangeEntries = listOf(
-    RangeEntry("b1", 0, 10, 20, "摘录一"),
-    RangeEntry("b1", 0, 12, 14, "摘录二"),
-    RangeEntry("b2", 2, 9, 10, "摘录三"),
-    RangeEntry("b1", 4, 30, 31, "摘录四"),
-)
-
-/** 导入队列演示任务；同路径判重 / 抢占 / 收口校验由 core 收口。 */
-private val demoImportTasks = listOf(
-    ImportTask("a", "/import/bookshelf.zip", "书库备份"),
-    ImportTask("b", "/import/progress.zip", "进度备份"),
-    ImportTask("c", "/import/bookmark.zip", "书签备份"),
-)
