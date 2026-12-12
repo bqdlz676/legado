@@ -31,7 +31,7 @@ import io.legado.app.ui2.skin.modifier.inkStroke
  * 单个数据包行：标题 / 分类 / 档位 / 体积 / 来源 / 更新时间 / 校验状态 / 进度条 + 操作。
  *
  * 状态口径：进行中进度优先于校验结论；进度快照按 [PackProgress.packId] 对齐本包。
- * 校验结论由 [PackManagerController.verify] 现算：完好 / 损坏（缺成员）/ 未装 / 残留临时件。
+ * 校验结论由 [PackManagerController.verify] 现算：完好 / 损坏（缺成员）/ 未装 / 残留临时件 / 未校验。
  * 缺数据包（[PackManagerController.PackView.missing]）挂朱砂标记，并在副文案说明对应功能需先装此包。
  * 颜色全部取自 `LocalSkin.current.palette`，不硬编码。
  */
@@ -110,6 +110,14 @@ fun DataPackCard(
             BasicText(
                 text = "损坏：缺 / 不可读 ${row.brokenMembers.size} 个成员（${row.brokenMembers.take(3).joinToString("、")}）",
                 style = TextStyle(color = Color(spec.palette.warn), fontSize = 12.sp),
+            )
+        }
+
+        // 未校验档：成员在场可读，但清单缺成员摘要表；中性副文案，不显完好也不挂朱砂。
+        if (row.verify == PackManagerController.VerifyKind.Unverified) {
+            BasicText(
+                text = "清单缺成员摘要表，成员在场但未做摘要比对",
+                style = TextStyle(color = Color(spec.palette.textSecondary), fontSize = 12.sp),
             )
         }
 
@@ -197,6 +205,8 @@ private fun VerifyChip(kind: PackManagerController.VerifyKind) {
         PackManagerController.VerifyKind.Broken -> "损坏" to spec.palette.warn
         PackManagerController.VerifyKind.OrphanPart -> "残留" to spec.palette.warn
         PackManagerController.VerifyKind.NotInstalled -> "未装" to spec.palette.textSecondary
+        // 未校验：旧清单缺成员摘要表，成员在场但未做摘要比对；取提示色，不混进成功色。
+        PackManagerController.VerifyKind.Unverified -> "未校验" to spec.palette.info
     }
     Box(
         Modifier
@@ -277,6 +287,9 @@ private fun resolveStatus(
         PackManagerController.VerifyKind.NotInstalled ->
             if (row.chosen) StatusLabel("已选，待下载", null, StatusKind.Chosen)
             else StatusLabel("未装", null, StatusKind.Idle)
+        // 未校验：在场可读但无摘要表可对照；状态色回落次阶，文案不沾「完好」。
+        PackManagerController.VerifyKind.Unverified ->
+            StatusLabel("已装 · 未校验", null, StatusKind.Idle)
     }
 }
 

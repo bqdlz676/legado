@@ -85,19 +85,21 @@ object PackManagerController {
     /**
      * 单包校验结论。
      *
-     * - [InstalledOk]：索引有记录且成员全部在场（P0 内置直接归此态）；
-     * - [Broken]：索引有记录但缺成员（[VerifyOutcome.brokenMembers] 列具体缺失成员）；
+     * - [InstalledOk]：索引有记录（或 P0 内置）且成员在场可读、成员摘要逐件比对一致；
+     * - [Broken]：缺成员 / 成员不可读 / 摘要不符 / 摘要表缺项（[VerifyOutcome.brokenMembers] 列具体成员）；
      * - [NotInstalled]：未登记安装，也无残留临时件；
-     * - [OrphanPart]：未装但磁盘上留有上次中断的 `.part` 临时件。
+     * - [OrphanPart]：未装但磁盘上留有上次中断的 `.part` 临时件；
+     * - [Unverified]：成员在场可读，但清单缺成员摘要表（旧清单），本轮未做成员摘要比对；
+     *   与 Python `cmd_check` 的 WARN「未校验」同义，不显示为完好。
      */
-    enum class VerifyKind { InstalledOk, Broken, NotInstalled, OrphanPart }
+    enum class VerifyKind { InstalledOk, Broken, NotInstalled, OrphanPart, Unverified }
 
     /**
      * 校验结论：[kind] 归类，[brokenMembers] 为缺失 / 不可读成员（非损坏态为空），[note] 人读说明。
      *
      * 摘要比对字段（X99）：[digestChecked] 表示本轮是否真做了摘要比对；[digestMismatch] 为摘要不符的
      * 片 / 成员标识；[expectedDigest] 为清单登记摘要，[actualDigest] 为实测 / 记录摘要（取不到 null）。
-     * 未做摘要比对时 [digestChecked] = false，不把「在场可读」记成「摘要完好」。
+     * 未做摘要比对时 [digestChecked] = false，结论归 [VerifyKind.Unverified]，不把「在场可读」记成「摘要完好」。
      */
     data class VerifyOutcome(
         val kind: VerifyKind,
@@ -298,6 +300,8 @@ object PackManagerController {
         val download = downloadPack(packId)
         if (download !is ActionResult.Done) return@withContext download
 
+        // 重装落位后旧成员摘要缓存整包作废：新片字节可能全换，快照键虽也会变，这里显式摘除兜底。
+        PackIntegrity.MemberDigestCache.evict(packId)
         val after = verify(packId)
         when (after.kind) {
             VerifyKind.InstalledOk ->
@@ -311,6 +315,9 @@ object PackManagerController {
                 ActionResult.Failed("重装后未登记：$packId（${after.note}）")
             VerifyKind.OrphanPart ->
                 ActionResult.Failed("重装后残留临时件：$packId（${after.note}）")
+            // 重装后仍落未校验：成员在场可读，仅清单缺摘要表；不算损坏，如实透出未校验结论。
+            VerifyKind.Unverified ->
+                ActionResult.Done("已重装：$packId 成员在场；清单缺成员摘要表，未做摘要比对")
         }
     }
 
@@ -355,6 +362,7 @@ object PackManagerController {
         var broken = 0
         var missing = 0
         var orphan = 0
+        var unverified = 0
         val brokenIds = ArrayList<String>()
         val digestBadIds = ArrayList<String>()
         for (spec in DataAssets.manifest.specs) {
@@ -370,6 +378,8 @@ object PackManagerController {
                 }
                 VerifyKind.NotInstalled -> missing++
                 VerifyKind.OrphanPart -> orphan++
+                // 旧清单未校验片：既不计完好，也不计损坏，单列计数透出（对齐 Python WARN 归集）。
+                VerifyKind.Unverified -> unverified++
             }
         }
         val message = buildString {
@@ -379,6 +389,7 @@ object PackManagerController {
                 if (digestBadIds.isNotEmpty()) append("；摘要不符：${digestBadIds.joinToString("、")}")
                 append("）")
             }
+            if (unverified > 0) append("，未校验 $unverified")
             if (missing > 0) append("，未装 $missing")
             if (orphan > 0) append("，残留临时件 $orphan")
         }
@@ -388,6 +399,10 @@ object PackManagerController {
     /** 移除一片：摘索引、删正式目录与残留临时件 / 暂存目录；未登记返失败结论。 */
     fun remove(packId: String): ActionResult {
         val hit = PackRuntime.uninstall(packId)
+        if (hit) {
+            // 卸载同时摘成员摘要缓存：残留缓存条目无索引记录可对照，避免下次复校吃旧值。
+            PackIntegrity.MemberDigestCache.evict(packId)
+        }
         return if (hit) {
             ActionResult.Done("已移除：$packId")
         } else {
@@ -407,14 +422,14 @@ object PackManagerController {
     // ── 内部口径 ──────────────────────────────────────────────────────────────
 
     /**
-     * 单片轻核对（快照层用）：P0 内置直接归完好；已装查成员在场，未装查残留临时件。
+     * 单片轻核对（快照层用）：与深校验同一套成员在场口径，不在顶部把任一档位直归完好。
      * 不读成员字节、不算哈希，避免装配快照吃整表 IO。
+     *
+     * 档位口径：P0 内置成员在 APK assets，经资产源判在场；其余档位无索引记录即残留临时件 / 未装。
+     * 成员在场但清单缺成员摘要表时归 [VerifyKind.Unverified]，不显完好（与深校验同口径）。
      */
     private fun verifySpec(tier: PackTier, packId: String, hasEntry: Boolean): VerifyOutcome {
-        if (tier == PackTier.P0) {
-            return VerifyOutcome(VerifyKind.InstalledOk, emptyList(), "APK 内置")
-        }
-        if (!hasEntry) {
+        if (!hasEntry && tier != PackTier.P0) {
             return if (disk.exists(partPath(packId))) {
                 VerifyOutcome(VerifyKind.OrphanPart, emptyList(), "残留下载临时件，可继续下载")
             } else {
@@ -422,38 +437,42 @@ object PackManagerController {
             }
         }
         val spec = DataAssets.manifest.specOf(packId)
-        val broken = spec?.memberPaths.orEmpty().filterNot { disk.exists(memberPath(packId, it)) }
-        return if (broken.isEmpty()) {
-            VerifyOutcome(VerifyKind.InstalledOk, emptyList(), "成员齐全")
+        val broken = spec?.memberPaths.orEmpty().filterNot { memberAccessible(packId, it) }
+        if (broken.isNotEmpty()) {
+            return VerifyOutcome(VerifyKind.Broken, broken, "缺 ${broken.size} 个成员")
+        }
+        return if (spec?.memberDigests.isNullOrEmpty()) {
+            VerifyOutcome(VerifyKind.Unverified, emptyList(), "成员在场可读；清单缺成员摘要表，未做摘要比对")
         } else {
-            VerifyOutcome(VerifyKind.Broken, broken, "缺 ${broken.size} 个成员")
+            VerifyOutcome(VerifyKind.InstalledOk, emptyList(), "成员齐全")
         }
     }
 
     /**
-     * 单片深校验（X99 / X105）：在轻核对之上逐件分块哈希读盘，再做摘要比对。
+     * 单片深校验（X99 / X105 / X116）：在轻核对之上逐件分块哈希读盘，再做摘要比对。
      *
      * 比对口径（回源真实字段，不伪造对照值）：
      * - 缺成员 / 成员不可读 → [VerifyKind.Broken]，点名具体成员；
-     * - 索引记录摘要 ↔ 清单摘要：记录被改或片体被更新会现形；
-     * - 成员级摘要（X105）：清单 `memberDigests` 非空时逐件重算成员字节哈希并与登记值比对，
+     * - 索引记录摘要 ↔ 清单摘要：记录被改或片体被更新会现形（仅 P1+ 有落盘记录，P0 跳过此闸）；
+     * - 成员级摘要（X105）：清单 `memberDigests` 非空时逐件重算成员字节哈希与登记值比对，
      *   不一致点名到 `片:成员`；全部一致归 [VerifyKind.InstalledOk] 且 [VerifyOutcome.digestChecked]=true；
-     * - 旧清单不带成员摘要表时，归档摘要解包后不可复算，此档 [VerifyOutcome.digestChecked] 如实标 false，
-     *   文案不写「摘要完好」。
+     * - 旧清单不带成员摘要表时，成员在场可读但本轮未做摘要比对，归 [VerifyKind.Unverified]，
+     *   [VerifyOutcome.digestChecked] 如实标 false，文案不写「摘要完好」；
+     * - P0 内置片与 P1+ 走同一套在场 / 可读 / 摘要链，不在顶部直归完好（对齐 Python `cmd_check`）。
      */
     private fun verifyDeep(spec: PackSpec): VerifyOutcome {
-        if (spec.tier == PackTier.P0) {
-            return VerifyOutcome(VerifyKind.InstalledOk, emptyList(), "APK 内置")
-        }
+        // P0 内置片不进已装索引；其余档位无索引记录即残留临时件 / 未装。
         val entry = DataAssets.store.entryOf(spec.packId)
-            ?: return if (disk.exists(partPath(spec.packId))) {
+        if (entry == null && spec.tier != PackTier.P0) {
+            return if (disk.exists(partPath(spec.packId))) {
                 VerifyOutcome(VerifyKind.OrphanPart, emptyList(), "残留下载临时件，可继续下载")
             } else {
                 VerifyOutcome(VerifyKind.NotInstalled, emptyList(), "未安装")
             }
+        }
 
         val members = spec.memberPaths
-        val missing = members.filterNot { disk.exists(memberPath(spec.packId, it)) }
+        val missing = members.filterNot { memberAccessible(spec.packId, it) }
         if (missing.isNotEmpty()) {
             return VerifyOutcome(VerifyKind.Broken, missing, "缺 ${missing.size} 个成员")
         }
@@ -461,7 +480,7 @@ object PackManagerController {
         // 逐件分块哈希：读不出流 / 中途读失败计入不可读成员；哈希值本身留作后续比对口。
         val unreadable = ArrayList<String>()
         for (member in members) {
-            if (PackIntegrity.memberDigest(disk, spec.packId, member) == null) {
+            if (memberDigestStream(spec.tier, spec.packId, member) == null) {
                 unreadable.add(member)
             }
         }
@@ -469,56 +488,79 @@ object PackManagerController {
             return VerifyOutcome(VerifyKind.Broken, unreadable, "${unreadable.size} 个成员不可读")
         }
 
-        val recorded = entry.sha256
-        if (recorded.isNotEmpty() && !recorded.equals(spec.sha256, ignoreCase = true)) {
+        // 归档摘要闸：仅对有落盘记录的 P1+ 比对；P0 无索引记录，跳过此闸。
+        if (entry != null) {
+            val recorded = entry.sha256
+            if (recorded.isNotEmpty() && !recorded.equals(spec.sha256, ignoreCase = true)) {
+                return VerifyOutcome(
+                    VerifyKind.Broken,
+                    emptyList(),
+                    "索引摘要与清单不符",
+                    digestChecked = true,
+                    digestMismatch = listOf(spec.packId),
+                    expectedDigest = spec.sha256,
+                    actualDigest = recorded,
+                )
+            }
+        }
+
+        val memberDigests = spec.memberDigests
+        if (memberDigests.isEmpty()) {
+            // 旧清单口径：成员在场可读，但没有成员摘要表可对照；显「未校验」，不归完好（对齐 Python WARN）。
             return VerifyOutcome(
-                VerifyKind.Broken,
+                VerifyKind.Unverified,
                 emptyList(),
-                "索引摘要与清单不符",
-                digestChecked = true,
-                digestMismatch = listOf(spec.packId),
-                expectedDigest = spec.sha256,
-                actualDigest = recorded,
+                "成员在场可读；清单缺成员摘要表，未做摘要比对",
+                digestChecked = false,
             )
         }
 
-        // 成员级摘要逐件比对：清单带成员摘要表（新打包链产物）时，逐件重算成员字节哈希与登记值比对；
-        // 不一致点名到具体成员；读不出流的成员已在上方不可读段收口，这里只做值比对。
-        val memberDigests = spec.memberDigests
-        if (memberDigests.isNotEmpty()) {
-            val mismatches = ArrayList<String>()
-            var firstActual: String? = null
-            for (member in members) {
-                val expected = memberDigests[member] ?: continue
-                val actual = PackIntegrity.memberDigest(disk, spec.packId, member) ?: continue
-                if (!actual.equals(expected, ignoreCase = true)) {
-                    mismatches.add(member)
-                    if (firstActual == null) firstActual = actual
-                }
-            }
-            if (mismatches.isNotEmpty()) {
-                return VerifyOutcome(
-                    VerifyKind.Broken,
-                    mismatches,
-                    "成员摘要不符：${mismatches.joinToString("、")}",
-                    digestChecked = true,
-                    digestMismatch = mismatches.map { "${spec.packId}:$it" },
-                    expectedDigest = memberDigests[mismatches.first()].orEmpty(),
-                    actualDigest = firstActual,
-                )
-            }
+        // 摘要表部分缺项：在册成员在摘要表里没有登记值，属清单 / 打包缺陷，按硬不符收口，不静默默认通过。
+        val digestMissing = members.filter { !memberDigests.containsKey(it) }
+        if (digestMissing.isNotEmpty()) {
             return VerifyOutcome(
-                VerifyKind.InstalledOk,
-                emptyList(),
-                "成员在场可读；成员摘要逐件比对一致",
+                VerifyKind.Broken,
+                digestMissing,
+                "清单摘要表缺成员：${digestMissing.joinToString("、")}",
                 digestChecked = true,
+                digestMismatch = digestMissing.map { "${spec.packId}:$it" },
+            )
+        }
+
+        // 成员级摘要逐件比对：实测摘要先走读侧缓存，未命中再读盘重算；对照值永远取清单登记值。
+        val snapshot = digestSnapshot(spec, entry)
+        val mismatches = ArrayList<String>()
+        var firstActual: String? = null
+        for (member in members) {
+            val expected = memberDigests[member]!!
+            val actual = PackIntegrity.MemberDigestCache.cached(disk, spec.packId, snapshot, member)
+                ?: memberDigestStream(spec.tier, spec.packId, member)?.also {
+                    PackIntegrity.MemberDigestCache.store(disk, spec.packId, snapshot, member, it)
+                }
+            if (actual == null) continue // 读不出流已在上方不可读段收口，这里不重复点名
+            if (!actual.equals(expected, ignoreCase = true)) {
+                mismatches.add(member)
+                if (firstActual == null) firstActual = actual
+            }
+        }
+        // 本片成员摘要批量回写旁路文件；写失败不影响本轮结论（缓存下次复校再重建）。
+        PackIntegrity.MemberDigestCache.persist(disk)
+        if (mismatches.isNotEmpty()) {
+            return VerifyOutcome(
+                VerifyKind.Broken,
+                mismatches,
+                "成员摘要不符：${mismatches.joinToString("、")}",
+                digestChecked = true,
+                digestMismatch = mismatches.map { "${spec.packId}:$it" },
+                expectedDigest = memberDigests[mismatches.first()].orEmpty(),
+                actualDigest = firstActual,
             )
         }
         return VerifyOutcome(
             VerifyKind.InstalledOk,
             emptyList(),
-            "成员在场可读；归档摘要解包后不可复算",
-            digestChecked = false,
+            "成员在场可读；成员摘要逐件比对一致",
+            digestChecked = true,
         )
     }
 
@@ -594,6 +636,26 @@ object PackManagerController {
 
     /** 正式目录下成员落位相对路径；与 core `PackLayout.memberFile` 同口径。 */
     private fun memberPath(packId: String, member: String): String = "$PACK_ROOT/$packId/$member"
+
+    /** 成员在场口径：磁盘正式目录优先，回落内置资产源（P0 成员在 APK assets）。 */
+    private fun memberAccessible(packId: String, member: String): Boolean =
+        disk.exists(memberPath(packId, member)) || DataAssets.exists(member)
+
+    /** 成员实测摘要：P0 走资产源流，P1+ 走磁盘接缝流；两路哈希口径见 [PackIntegrity.digestOf]。 */
+    private fun memberDigestStream(tier: PackTier, packId: String, member: String): String? =
+        when (tier) {
+            PackTier.P0 -> PackIntegrity.digestOf { DataAssets.open(member) }
+            else -> PackIntegrity.memberDigest(disk, packId, member)
+        }
+
+    /** 成员摘要缓存快照键：索引记录 + 清单版本 + 摘要表指纹，任一段变化整包缓存作废。 */
+    private fun digestSnapshot(spec: PackSpec, entry: InstalledEntry?): String =
+        PackIntegrity.MemberDigestCache.snapshotKey(
+            entry?.sha256.orEmpty(),
+            entry?.installedAt.orEmpty(),
+            manifestGeneratedAt(),
+            spec.memberDigests,
+        )
 
     /** packId → 分类短名：用于行内分类徽标；认不出归「数据」。 */
     private fun categoryOf(packId: String): String {
