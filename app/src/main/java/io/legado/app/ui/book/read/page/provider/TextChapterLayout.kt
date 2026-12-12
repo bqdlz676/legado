@@ -19,6 +19,7 @@ import io.legado.app.constant.PageAnim
 import io.legado.app.core.text.layout.floatbox.FloatAlign
 import io.legado.app.core.text.layout.floatbox.FloatRect
 import io.legado.app.core.text.layout.footnote.NoteRef
+import io.legado.app.core.text.layout.footnote.PlacedNote
 import io.legado.app.core.text.layout.justify.Justifier
 import io.legado.app.ui.book.read.ink.EnginePageIndexStore
 import io.legado.app.ui.book.read.ink.FootnoteEntry
@@ -460,7 +461,10 @@ class TextChapterLayout(
             chapterIndex = bookChapter.index,
         )
         wholeChapterPlan?.let { plan ->
-            chapterNoteEntries = ChapterNoteBridge.entriesOf(plan.pages.flatMap { it.notes })
+            chapterNoteEntries = ChapterNoteBridge.entriesOf(
+                plan.pages.flatMap { it.notes }
+                    .map { PlacedNote(ref = it, rows = 0, oversize = false) },
+            )
         }
 
         // X88：装配本章 EPUB 插图索引并与章节正文对齐。非 EPUB / 书缺失 / 解析失败一律收口到
@@ -1532,7 +1536,7 @@ class TextChapterLayout(
      * HTML 图片分支一致（自然尺寸 → 宽百分比 / 固定宽缩放）；TEXT 内联图不进绕排表，
      * 仍在装配路径按槽回注。占位落点由引擎 floatbox 裁决，本函数只供几何输入。
      */
-    private fun collectFloatRects(spanned: Spanned, layoutWidth: Int): List<FloatRect> {
+    private suspend fun collectFloatRects(spanned: Spanned, layoutWidth: Int): List<FloatRect> {
         val boxes = ArrayList<FloatRect>()
         var position = 0
         while (position < spanned.length) {
@@ -1886,7 +1890,7 @@ class TextChapterLayout(
             if (coreGeom != null) {
                 addCoreGeomLine(
                     book, lineStartX, textLine, words, coreGeom, textPaint,
-                    srcList, clickList, drawOffsets, lineAvailableWidth,
+                    srcList, clickList, drawOffsets, lineAvailableWidth.toFloat(),
                     isFirstLineIndent = lineIndex == 0 && isFirstLine && !isTitle,
                 )
             } else when (lineIndex) {
@@ -2010,7 +2014,7 @@ class TextChapterLayout(
      * [recordParagraphLine]——占位文案不写进 ParagraphItems，不进朗读 / 检索文本流；
      * 行文本仍只占单空格，页文本串里占位位置不可见。
      */
-    private fun appendEpubImagePlaceholder(ref: EpubImageRef, reason: String) {
+    private suspend fun appendEpubImagePlaceholder(ref: EpubImageRef, reason: String) {
         val bandHeight = contentPaintTextHeight * 2.4f
         prepareNextPageIfNeed(bandHeight)
         val sourceLabel = ref.rawSrc.trim().let { if (it.length > 24) it.take(24) + "…" else it }
@@ -2279,7 +2283,7 @@ class TextChapterLayout(
         textLine.startX = absStartX + (firstSlot?.x ?: 0f)
         if (isFirstLineIndent) {
             textLine.indentSize = indentLength
-            textLine.indentWidth = geom.slots.take(indentLength).sumOf { it.width }
+            textLine.indentWidth = geom.slots.take(indentLength).map { it.width }.sum()
         }
         if (geom.stretched) {
             applyCoreJustify(textLine, textPaint, geom)

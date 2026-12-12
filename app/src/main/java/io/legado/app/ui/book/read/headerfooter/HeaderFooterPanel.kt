@@ -2,6 +2,7 @@ package io.legado.app.ui.book.read.headerfooter
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -555,7 +556,11 @@ private fun ModeChip(label: String, active: Boolean, onClick: () -> Unit) {
             .size(width = 72.dp, height = 32.dp)
             .alpha(if (active) 1f else ComponentTokens.disabledAlpha)
             .background(ComponentTokens.bgSurface)
-            .clickable(indication = null, onClick = onClick),
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onClick,
+            ),
         contentAlignment = Alignment.Center,
     ) {
         BasicText(
@@ -594,7 +599,11 @@ private fun MasterSwitchRow(
             modifier = Modifier
                 .size(width = 88.dp, height = 32.dp)
                 .background(ComponentTokens.bgSurface)
-                .clickable(indication = null, onClick = onToggle),
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onToggle,
+                ),
             contentAlignment = Alignment.Center,
         ) {
             BasicText(
@@ -634,7 +643,11 @@ private fun SwitchRow(
             modifier = Modifier
                 .size(width = 56.dp, height = 32.dp)
                 .background(ComponentTokens.bgSurface)
-                .clickable(indication = null, onClick = onToggle),
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onToggle,
+                ),
             contentAlignment = Alignment.Center,
         ) {
             BasicText(
@@ -678,7 +691,12 @@ private fun ItemChipRow(
                 .size(width = 56.dp, height = 32.dp)
                 .alpha(if (enabled) 1f else ComponentTokens.disabledAlpha)
                 .background(ComponentTokens.bgSurface)
-                .clickable(enabled = enabled, indication = null, onClick = onClick),
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    enabled = enabled,
+                    onClick = onClick,
+                ),
             contentAlignment = Alignment.Center,
         ) {
             BasicText(
@@ -808,7 +826,12 @@ private fun StepperButton(
             .size(32.dp)
             .alpha(if (enabled) 1f else ComponentTokens.disabledAlpha)
             .background(ComponentTokens.bgSurface)
-            .clickable(enabled = enabled, indication = null, onClick = onClick),
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                enabled = enabled,
+                onClick = onClick,
+            ),
         contentAlignment = Alignment.Center,
     ) {
         BasicText(
