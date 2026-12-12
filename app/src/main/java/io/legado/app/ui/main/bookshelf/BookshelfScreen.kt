@@ -42,6 +42,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
@@ -72,6 +73,7 @@ import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.ui.card.CardTokens
 import io.legado.app.ui.card.EmptyKind
 import io.legado.app.ui.card.EmptyStateCard
+import io.legado.app.ui.components.effect.InkExplosion
 import io.legado.app.ui.components.rememberInkGesture
 import io.legado.app.ui.components.resolveEventsAllowed
 import io.legado.app.ui.components.compat.toVisualState
@@ -310,6 +312,13 @@ fun BookshelfScreen(
     }
 
     var bannerDismissed by remember { mutableStateOf(false) }
+    // 墨爆粒子触发：导入回调点燃一轮爆发；序号自增，0 为初始静默态。
+    // 只在回调处挂触发，不改书架结构；爆发层浮于内容之上，不消费触摸事件。
+    var inkBurstTrigger by remember { mutableIntStateOf(0) }
+    val shelfOnImport: () -> Unit = {
+        inkBurstTrigger++
+        onImport()
+    }
     // X48 书架条目动作菜单在场条目；null 菜单不组合。
     var actionTarget by remember { mutableStateOf<ShelfBookUi?>(null) }
     // X48 书摘卡预览入参快照；null 预览半屏不组合。
@@ -418,6 +427,15 @@ fun BookshelfScreen(
             tier = dustTier,
         )
 
+        // 导入墨爆粒子：浮于内容上层，只在爆发轮次内绘制；reduce-motion 下随动效闸整层不组合。
+        // 一次性短反馈，不挂搜索浮层暂停闸（爆发结束即自隐，不抢面板视线）。
+        if (!reduceMotion) {
+            InkExplosion(
+                trigger = inkBurstTrigger,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+
         when (state) {
             ShelfState.INIT_LOADING -> SkeletonShelf()
 
@@ -448,7 +466,7 @@ fun BookshelfScreen(
                 reduceMotion = reduceMotion,
                 onOpenBook = onOpenBook,
                 onDeleteBook = onDeleteBook,
-                onImport = onImport,
+                onImport = shelfOnImport,
                 onActionMenu = { actionTarget = it },
                 onSearch = {
                     // D27 长按放大镜出现：极轻玻璃嗡鸣；浮层收起为无声项，不挂关闭音。
@@ -470,7 +488,7 @@ fun BookshelfScreen(
                 newBookCount = newBookCount,
                 refreshing = state == ShelfState.REFRESHING,
                 onBannerDismiss = { bannerDismissed = true },
-                onImport = onImport,
+                onImport = shelfOnImport,
                 onOpenBook = onOpenBook,
                 onDeleteBook = onDeleteBook,
                 onActionMenu = { actionTarget = it },
@@ -635,7 +653,7 @@ private fun ShelfGrid(
             item(span = { GridItemSpan(maxLineSpan) }) {
                 NewBookBanner(
                     newBookCount = newBookCount,
-                    onImport = onImport,
+                    onImport = shelfOnImport,
                     onDismiss = onBannerDismiss,
                 )
             }
@@ -653,7 +671,7 @@ private fun ShelfGrid(
                     // 空架变体跟网络态走：断网时给 Offline 断环 + 本地册数（0 本也如实说），
                     // 但状态机仍为 EMPTY，导入出口可用。
                     EmptyShelf(
-                        onImport = onImport,
+                        onImport = shelfOnImport,
                         offline = !networkAvailable,
                         bookCount = books.size,
                     )
@@ -1036,7 +1054,7 @@ private fun OfflineShelf(
         if (books.isEmpty()) {
             // 离线且本地零缓存：Offline 变体如实报册数，同时保留导入出口（不允许空白态）。
             EmptyShelf(
-                onImport = onImport,
+                onImport = shelfOnImport,
                 offline = true,
                 bookCount = books.size,
                 modifier = Modifier.padding(top = 24.dp),
@@ -1055,7 +1073,7 @@ private fun OfflineShelf(
                 newBookCount = 0,
                 refreshing = false,
                 onBannerDismiss = {},
-                onImport = onImport,
+                onImport = shelfOnImport,
                 onOpenBook = onOpenBook,
                 onDeleteBook = onDeleteBook,
                 onActionMenu = onActionMenu,
