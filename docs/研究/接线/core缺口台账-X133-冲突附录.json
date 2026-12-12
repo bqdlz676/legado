@@ -1,0 +1,3911 @@
+{
+  "conflict_count": 558,
+  "conflicts": [
+    {
+      "path": "core/src/main/java/io/legado/app/core/topic/satellite/ClockLab.kt",
+      "main_lines": 134,
+      "rescue_lines": 260,
+      "changed_lines": 134,
+      "first_diff": ")"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/heatcell/HeatCellStats.kt",
+      "main_lines": 85,
+      "rescue_lines": 84,
+      "changed_lines": 121,
+      "first_diff": "data class HeatCellStats("
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingperistylium/ReadingperistyliumHost.kt",
+      "main_lines": 252,
+      "rescue_lines": 248,
+      "changed_lines": 110,
+      "first_diff": "* 通畅度折算与遮光判定收口在本类，接线侧只能发事件不能就地改状态；适用条件：不依赖系统时钟、不碰平台类型）。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/heatgrid/HeatGridStats.kt",
+      "main_lines": 76,
+      "rescue_lines": 75,
+      "changed_lines": 107,
+      "first_diff": "data class HeatGridStats("
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkindigotine/InkindigotineHost.kt",
+      "main_lines": 254,
+      "rescue_lines": 249,
+      "changed_lines": 107,
+      "first_diff": "// 判据⑤：连续同色素同酸碱度幂等；守卫按本维 raw 入参 + 另一维已设判定，"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readinglintel/ReadinglintelHost.kt",
+      "main_lines": 247,
+      "rescue_lines": 230,
+      "changed_lines": 97,
+      "first_diff": "/** 书高是否已设置；未设前调整标记不按默认 0 误判（次维齐套守卫）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/topic/satellite/SatelliteOrbit.kt",
+      "main_lines": 294,
+      "rescue_lines": 385,
+      "changed_lines": 93,
+      "first_diff": "/**"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkrush/InkrushHost.kt",
+      "main_lines": 255,
+      "rescue_lines": 238,
+      "changed_lines": 91,
+      "first_diff": "/** 墨势是否已上报；倒伏判定需两维齐套（判据④）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingatrium/ReadingatriumHost.kt",
+      "main_lines": 277,
+      "rescue_lines": 258,
+      "changed_lines": 91,
+      "first_diff": "/** 天窗比是否已上报；幽暗判定需两维齐套（判据④）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readinggazophylacium/ReadinggazophylaciumHost.kt",
+      "main_lines": 263,
+      "rescue_lines": 246,
+      "changed_lines": 85,
+      "first_diff": "/** 锁检次数是否已上报；失守判定需两维齐套（判据④）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/stats/heat/streak/HeatStats.kt",
+      "main_lines": 71,
+      "rescue_lines": 77,
+      "changed_lines": 84,
+      "first_diff": "}"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/flattenheat/FlattenHeatStats.kt",
+      "main_lines": 65,
+      "rescue_lines": 64,
+      "changed_lines": 83,
+      "first_diff": "data class FlattenHeatStats("
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/flattenpress/FlattenPressStats.kt",
+      "main_lines": 62,
+      "rescue_lines": 61,
+      "changed_lines": 79,
+      "first_diff": "data class FlattenPressStats("
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/flattensettle/FlattenSettleStats.kt",
+      "main_lines": 62,
+      "rescue_lines": 61,
+      "changed_lines": 79,
+      "first_diff": "data class FlattenSettleStats("
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfseat/ShelfseatHost.kt",
+      "main_lines": 257,
+      "rescue_lines": 244,
+      "changed_lines": 71,
+      "first_diff": "/** 凳宽是否已设置；未设前不触发靠背标记，避免空数据误报。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/heatday/HeatDayStats.kt",
+      "main_lines": 55,
+      "rescue_lines": 54,
+      "changed_lines": 67,
+      "first_diff": "data class HeatDayStats("
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/chapterprefetch/ChapterPrefetchHost.kt",
+      "main_lines": 235,
+      "rescue_lines": 217,
+      "changed_lines": 66,
+      "first_diff": "queued.clear()"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingcoenatio/ReadingcoenatioHost.kt",
+      "main_lines": 157,
+      "rescue_lines": 139,
+      "changed_lines": 64,
+      "first_diff": "val currentBeat = beat"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/pack/PackInstaller.kt",
+      "main_lines": 148,
+      "rescue_lines": 204,
+      "changed_lines": 58,
+      "first_diff": "// 切片成员（如 books/全唐文.txt.part01）必须在改名进正式目录前拼回原文件："
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/flattenblank/FlattenBlankStats.kt",
+      "main_lines": 50,
+      "rescue_lines": 49,
+      "changed_lines": 57,
+      "first_diff": "data class FlattenBlankStats("
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/heatblank/HeatBlankStats.kt",
+      "main_lines": 48,
+      "rescue_lines": 47,
+      "changed_lines": 57,
+      "first_diff": "data class HeatBlankStats("
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingbalcony/ReadingbalconyHost.kt",
+      "main_lines": 263,
+      "rescue_lines": 232,
+      "changed_lines": 57,
+      "first_diff": "/** 是否已设栏高；不安全判定需两维齐套（判据④）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingpinax2/Readingpinax2Host.kt",
+      "main_lines": 224,
+      "rescue_lines": 223,
+      "changed_lines": 57,
+      "first_diff": "// 说明：类体属性初始化要用它，const 只能放顶层；这些常量仅此文件使用，故提为顶层 private const。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfmantel/ShelfmantelHost.kt",
+      "main_lines": 243,
+      "rescue_lines": 222,
+      "changed_lines": 57,
+      "first_diff": "*"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingpronaos/ReadingpronaosHost.kt",
+      "main_lines": 255,
+      "rescue_lines": 250,
+      "changed_lines": 53,
+      "first_diff": "// 判据⑤：连续同门同进深幂等；守卫按本维 raw 入参 + 另一维已设判定，"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readinghorreum/ReadinghorreumHost.kt",
+      "main_lines": 237,
+      "rescue_lines": 227,
+      "changed_lines": 50,
+      "first_diff": "* - ④ ventCount < 3 时 mouldy=true，计 mouldy；霉变判定需气窗齐套，且只在 false→true"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfabacus3/Shelfabacus3Host.kt",
+      "main_lines": 229,
+      "rescue_lines": 207,
+      "changed_lines": 50,
+      "first_diff": "/** 说明：类体属性初始化要用它，const 只能放顶层。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/topic/satellite/DualClock.kt",
+      "main_lines": 103,
+      "rescue_lines": 153,
+      "changed_lines": 50,
+      "first_diff": "/**"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/topic/satellite/PassPredictor.kt",
+      "main_lines": 171,
+      "rescue_lines": 221,
+      "changed_lines": 50,
+      "first_diff": "/**"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkfog/InkfogHost.kt",
+      "main_lines": 249,
+      "rescue_lines": 222,
+      "changed_lines": 49,
+      "first_diff": "* - ④ haze < 0.25 时 murky=true，计 murky；浑浊判定需两维齐套，且只在 false→true"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingterrace/ReadingterraceHost.kt",
+      "main_lines": 252,
+      "rescue_lines": 225,
+      "changed_lines": 49,
+      "first_diff": "* - ④ privacy < 0.3 时 exposed=true，计 exposed；外露判定需两维齐套，且只在"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingplatea/ReadingPlateaHost.kt",
+      "main_lines": 247,
+      "rescue_lines": 225,
+      "changed_lines": 48,
+      "first_diff": "* - ④ riseMm < 30 时 sunken=true，计 sunken（30 不判）；下沉判定需两维齐套，"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inklacquer/InklacquerHost.kt",
+      "main_lines": 250,
+      "rescue_lines": 232,
+      "changed_lines": 46,
+      "first_diff": "/** 水磨是否已上报；再磨判定需两维齐套（判据④）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/remindpanel/RemindpanelHost.kt",
+      "main_lines": 149,
+      "rescue_lines": 175,
+      "changed_lines": 46,
+      "first_diff": "// 越界标记与钳制相互独立：先判越界再钳制边界，避免钳制分支不再回调而漏记 invalid / capped。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfsconce/ShelfsconceHost.kt",
+      "main_lines": 251,
+      "rescue_lines": 231,
+      "changed_lines": 46,
+      "first_diff": "/** 书数是否已上报；补灯判定需两维齐套（判据④）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkgranule/InkgranuleHost.kt",
+      "main_lines": 270,
+      "rescue_lines": 251,
+      "changed_lines": 45,
+      "first_diff": "* - ④ fineness < 0.5 时 grindMore=true，计 grindMore；再研判定需两维齐套，且只在"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingsolarium/ReadingsolariumHost.kt",
+      "main_lines": 226,
+      "rescue_lines": 215,
+      "changed_lines": 45,
+      "first_diff": "* - ④ glare > 0.8f 时 harsh=true，计 harsh；刺眼判定需两维齐套，且只在 false→true"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkchalk/InkchalkHost.kt",
+      "main_lines": 245,
+      "rescue_lines": 231,
+      "changed_lines": 44,
+      "first_diff": "/** 是否已设胶量；未设前不触发粉化标记，避免空数据误报。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfabacus5/ShelfAbacus5Host.kt",
+      "main_lines": 243,
+      "rescue_lines": 223,
+      "changed_lines": 44,
+      "first_diff": "/** 说明：类体属性初始化要用它，const 只能放顶层。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkstain/InkstainHost.kt",
+      "main_lines": 259,
+      "rescue_lines": 246,
+      "changed_lines": 43,
+      "first_diff": "* 扩散折算与透背判定收口在本类，接线侧只能发事件不能就地改状态；适用条件：不碰平台类型）。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingbasis/ReadingbasisHost.kt",
+      "main_lines": 241,
+      "rescue_lines": 225,
+      "changed_lines": 42,
+      "first_diff": "* - ④ plinthMm > 1200 时 squat=true，计 squat（1200 不判）；矮趴判定需基座宽齐套，"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkrealgar/InkrealgarHost.kt",
+      "main_lines": 261,
+      "rescue_lines": 242,
+      "changed_lines": 41,
+      "first_diff": "* - ④ wineRatio < 0.15 时 crystallized=true，计 crystallized；析晶归属酒研比维度，"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfabacus2/Shelfabacus2Host.kt",
+      "main_lines": 214,
+      "rescue_lines": 196,
+      "changed_lines": 40,
+      "first_diff": "/** 说明：类体属性初始化要用它，const 只能放顶层。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkturquoise/InkturquoiseHost.kt",
+      "main_lines": 266,
+      "rescue_lines": 261,
+      "changed_lines": 39,
+      "first_diff": "// 失透由铜比闸门判定；铜比未齐套前不据默认零值误判，且只在 false→true 跃迁落账一次。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfswing/ShelfswingHost.kt",
+      "main_lines": 262,
+      "rescue_lines": 249,
+      "changed_lines": 39,
+      "first_diff": "/** 是否已设书重；未设前落闩标记不按默认 0 误判（次维齐套守卫）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readinggarth/ReadinggarthHost.kt",
+      "main_lines": 250,
+      "rescue_lines": 250,
+      "changed_lines": 38,
+      "first_diff": "/** 是否已设盖度；未设前不触发暴露标记，避免空数据误报。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingplinth/ReadingplinthHost.kt",
+      "main_lines": 254,
+      "rescue_lines": 238,
+      "changed_lines": 38,
+      "first_diff": "* - ④ centerShift > 1.0 时 needWeight = true，计 needWeight；配重判定需两维齐套，且只在"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/texttransform/TextTransformHost.kt",
+      "main_lines": 188,
+      "rescue_lines": 178,
+      "changed_lines": 38,
+      "first_diff": "val isSimpTrad = kind == TransformKind.SIMPLIFIED || kind == TransformKind.TRADI"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkblossom/InkblossomHost.kt",
+      "main_lines": 258,
+      "rescue_lines": 243,
+      "changed_lines": 37,
+      "first_diff": "/** 墨晕是否已上报；漶漫判定需两维齐套（判据④）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkpaletteflow/InkPaletteFlowHost.kt",
+      "main_lines": 200,
+      "rescue_lines": 181,
+      "changed_lines": 37,
+      "first_diff": "/** 底色亮度是否已上报；低对比判定需两维齐套（判据④）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingalcove/ReadingalcoveHost.kt",
+      "main_lines": 232,
+      "rescue_lines": 225,
+      "changed_lines": 37,
+      "first_diff": "/** 当前余量快照（回读字段；Reset 后归零）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readinglaconicum/ReadinglaconicumHost.kt",
+      "main_lines": 240,
+      "rescue_lines": 225,
+      "changed_lines": 37,
+      "first_diff": "/** 热源数是否已设置；未设置前首条热源事件不算幂等（判据⑤）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingperipteros/ReadingperipterosHost.kt",
+      "main_lines": 240,
+      "rescue_lines": 225,
+      "changed_lines": 37,
+      "first_diff": "/** 廊宽是否已设置；未设置前首条廊宽事件不算幂等（判据⑤）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfapophyge/ShelfapophygeHost.kt",
+      "main_lines": 262,
+      "rescue_lines": 261,
+      "changed_lines": 37,
+      "first_diff": "* - ④ transitionRatio < 0.15 时 broken=true，计 broken；断弧判定需过渡宽齐套，且只在"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelvespline/ShelvesplineHost.kt",
+      "main_lines": 271,
+      "rescue_lines": 256,
+      "changed_lines": 37,
+      "first_diff": "/** 键宽是否已上报；打滑判定需两维齐套（判据④）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inksmaltblue2/Inksmaltblue2Host.kt",
+      "main_lines": 265,
+      "rescue_lines": 249,
+      "changed_lines": 36,
+      "first_diff": "*"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfhinge/ShelfhingeHost.kt",
+      "main_lines": 257,
+      "rescue_lines": 241,
+      "changed_lines": 36,
+      "first_diff": "/** 书重是否已上报；双铰判定需两维齐套（判据④）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/tagblank/TagblankHost.kt",
+      "main_lines": 197,
+      "rescue_lines": 197,
+      "changed_lines": 36,
+      "first_diff": "companion object {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/discoverfeed/DiscoverFeedHost.kt",
+      "main_lines": 280,
+      "rescue_lines": 251,
+      "changed_lines": 35,
+      "first_diff": "/** 上一轮填充被高度预算截断、留待下一页补回的卡 id（页容量积压卡不计入本表）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkazurite3/Inkazurite3Host.kt",
+      "main_lines": 268,
+      "rescue_lines": 256,
+      "changed_lines": 34,
+      "first_diff": "* - ④ blueRatio > 0.88f 时 powdery=true，计 powdery（0.88 不判）；浮粉判定需蓝比"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkmummy/InkmummyHost.kt",
+      "main_lines": 268,
+      "rescue_lines": 254,
+      "changed_lines": 34,
+      "first_diff": "/** 遍数是否已上报；结块判定需两维齐套（判据④）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkpalecadmium/InkpalecadmiumHost.kt",
+      "main_lines": 263,
+      "rescue_lines": 255,
+      "changed_lines": 34,
+      "first_diff": "* - ④ whitening > 0.7 时 pinkening=true，计 pinkening；发粉需调白量齐套，且只在"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingatrium3/Readingatrium3Host.kt",
+      "main_lines": 242,
+      "rescue_lines": 234,
+      "changed_lines": 34,
+      "first_diff": "* - ④ courtMm > 6000 时 draughty = true，计 draughty；只在 false→true 跃迁时落一次账，"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingbarrow/ReadingbarrowHost.kt",
+      "main_lines": 263,
+      "rescue_lines": 255,
+      "changed_lines": 34,
+      "first_diff": "// 判据⑤：本维 raw 重复提交幂等，早退不改状态，不重复累加钳制 / 加轮计数。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingodeon/ReadingodeonHost.kt",
+      "main_lines": 267,
+      "rescue_lines": 253,
+      "changed_lines": 34,
+      "first_diff": "/** 开口宽度是否已上报；混响判定需两维齐套（判据④）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingtransom/ReadingtransomHost.kt",
+      "main_lines": 259,
+      "rescue_lines": 245,
+      "changed_lines": 34,
+      "first_diff": "/** 是否已设风力；吹动判定需两维齐套（判据④）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/importmap/ImportmapHost.kt",
+      "main_lines": 150,
+      "rescue_lines": 143,
+      "changed_lines": 33,
+      "first_diff": "/** 最近一次事件的处置标记；收口标记封闭在本包内，不对外暴露动作。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inklotus/InklotusHost.kt",
+      "main_lines": 251,
+      "rescue_lines": 236,
+      "changed_lines": 33,
+      "first_diff": "private var lightnessSet: Boolean = false"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkorchid/InkorchidHost.kt",
+      "main_lines": 260,
+      "rescue_lines": 245,
+      "changed_lines": 33,
+      "first_diff": "private var moistureSet: Boolean = false"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkpine/InkpineHost.kt",
+      "main_lines": 251,
+      "rescue_lines": 236,
+      "changed_lines": 33,
+      "first_diff": "private var drynessSet: Boolean = false"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkshade/InkshadeHost.kt",
+      "main_lines": 263,
+      "rescue_lines": 254,
+      "changed_lines": 33,
+      "first_diff": "* - ④ inkGrayness > 0.92 时 deadBlack=true，计 deadBlack；死黑判定需灰度齐套，且只在"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkterreverte2/Inkterreverte2Host.kt",
+      "main_lines": 235,
+      "rescue_lines": 220,
+      "changed_lines": 33,
+      "first_diff": "*"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkwash/InkwashHost.kt",
+      "main_lines": 252,
+      "rescue_lines": 237,
+      "changed_lines": 33,
+      "first_diff": "/** 渗度是否已上报；漫漶判定需两维齐套（判据④）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingexhedra/ReadingexhedraHost.kt",
+      "main_lines": 258,
+      "rescue_lines": 243,
+      "changed_lines": 33,
+      "first_diff": "/** 廊深是否已上报；喧杂判定需两维齐套（判据④）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readinglavabo/ReadinglavaboHost.kt",
+      "main_lines": 258,
+      "rescue_lines": 257,
+      "changed_lines": 33,
+      "first_diff": "// 判据⑥：未设盆位时流速上报被拒，快照保持 Empty。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingpavilion/ReadingpavilionHost.kt",
+      "main_lines": 266,
+      "rescue_lines": 251,
+      "changed_lines": 33,
+      "first_diff": "/** 立柱数是否已上报；漏风判定需两维齐套（判据④）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/sealpulse/SealPulseHost.kt",
+      "main_lines": 241,
+      "rescue_lines": 228,
+      "changed_lines": 33,
+      "first_diff": "* - ⑥ 四态 Ready / Degraded(saturated/clamped/invalid) / Empty(尚无被接受事件) / Failed。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfbackboard/ShelfbackboardHost.kt",
+      "main_lines": 258,
+      "rescue_lines": 243,
+      "changed_lines": 33,
+      "first_diff": "/** 是否已设柜宽；中撑判定需两维齐套（判据④）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfbillet/ShelfbilletHost.kt",
+      "main_lines": 258,
+      "rescue_lines": 257,
+      "changed_lines": 33,
+      "first_diff": "// 判据⑥：未设条数时间距上报被拒，快照保持 Empty。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfsill/ShelfsillHost.kt",
+      "main_lines": 259,
+      "rescue_lines": 244,
+      "changed_lines": 33,
+      "first_diff": "/** 窗洞高是否已上报；遮光判定需两维齐套（判据④）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingcasement/ReadingcasementHost.kt",
+      "main_lines": 249,
+      "rescue_lines": 231,
+      "changed_lines": 32,
+      "first_diff": "/** 开启角是否已设置；未设前逆光标记不按默认 0 误判（次维齐套守卫）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingporch/ReadingporchHost.kt",
+      "main_lines": 265,
+      "rescue_lines": 249,
+      "changed_lines": 32,
+      "first_diff": "/** 是否已设檐挑；眩雨判定需两维齐套（判据④）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfledge/ShelfledgeHost.kt",
+      "main_lines": 259,
+      "rescue_lines": 249,
+      "changed_lines": 32,
+      "first_diff": "* - ④ holdRate < 0.08 时 sags=true，计 sags；塌边判定需两维齐套，且只在 false→true"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/stats/ReadingHeatmapBinner.kt",
+      "main_lines": 364,
+      "rescue_lines": 364,
+      "changed_lines": 32,
+      "first_diff": "import java.time.LocalDate"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkindianyellow/InkindianyellowHost.kt",
+      "main_lines": 267,
+      "rescue_lines": 254,
+      "changed_lines": 31,
+      "first_diff": "/** 是否已设蒸发时长；结皮判定需两维齐套（判据④）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkmassicot/InkmassicotHost.kt",
+      "main_lines": 258,
+      "rescue_lines": 245,
+      "changed_lines": 31,
+      "first_diff": "/** 是否已设遍数；未设前结块标记不按默认 0 误判（次维齐套守卫）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkstibnite2/Inkstibnite2Host.kt",
+      "main_lines": 249,
+      "rescue_lines": 238,
+      "changed_lines": 31,
+      "first_diff": "// 判据④：闪泽比未上报时不据默认零值判发脆；齐套后按 false→true 跃迁落账一次。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkthatch/InkthatchHost.kt",
+      "main_lines": 250,
+      "rescue_lines": 237,
+      "changed_lines": 31,
+      "first_diff": "/** 是否已设瓦数；漏雨判定需两维齐套（判据④）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingstoa/ReadingstoaHost.kt",
+      "main_lines": 266,
+      "rescue_lines": 253,
+      "changed_lines": 31,
+      "first_diff": "/** 是否已设檐高；闷热判定需两维齐套（判据④）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingvestibule/ReadingvestibuleHost.kt",
+      "main_lines": 264,
+      "rescue_lines": 255,
+      "changed_lines": 31,
+      "first_diff": "val idempotent = rawDepth != null && rawDepth == d"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfarmilla/ShelfarmillaHost.kt",
+      "main_lines": 266,
+      "rescue_lines": 257,
+      "changed_lines": 31,
+      "first_diff": "val idempotent = rawRing != null && rawRing == v"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfcolumn/ShelfcolumnHost.kt",
+      "main_lines": 275,
+      "rescue_lines": 262,
+      "changed_lines": 31,
+      "first_diff": "/** 是否已设层高；未设前双柱标记不按基准默认值误判（次维齐套守卫）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfgutta/ShelfguttaHost.kt",
+      "main_lines": 274,
+      "rescue_lines": 261,
+      "changed_lines": 31,
+      "first_diff": "/** 是否已设槽深；未设前溢出标记不按默认 2mm 误判（次维齐套守卫）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfproscaenium/ShelfproscaeniumHost.kt",
+      "main_lines": 256,
+      "rescue_lines": 243,
+      "changed_lines": 31,
+      "first_diff": "/** 是否已设进深；过扁判定需两维齐套（判据④）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfpulvinus/ShelfpulvinusHost.kt",
+      "main_lines": 273,
+      "rescue_lines": 260,
+      "changed_lines": 31,
+      "first_diff": "/** 是否已设承压面；未设时压裂标记不按默认 0 误判（第二维默认值不触发负向标记）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingcancellus/ReadingcancellusHost.kt",
+      "main_lines": 251,
+      "rescue_lines": 237,
+      "changed_lines": 30,
+      "first_diff": "/** 是否已设透光率；憋闷判定需两维齐套（判据④）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingdiplois/ReadingdiploisHost.kt",
+      "main_lines": 243,
+      "rescue_lines": 225,
+      "changed_lines": 30,
+      "first_diff": "/** 架宽是否已设置；局促判定只回读已设架宽（判据④）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readinggazebo/ReadinggazeboHost.kt",
+      "main_lines": 253,
+      "rescue_lines": 239,
+      "changed_lines": 30,
+      "first_diff": "/** 是否已设柱距；未设前穿风标记不按默认 0 误判（次维齐套守卫）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkcadmiumorange2/InkCadmiumorange2Host.kt",
+      "main_lines": 251,
+      "rescue_lines": 242,
+      "changed_lines": 29,
+      "first_diff": "val wasMuddy = muddy"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkmadder/InkmadderHost.kt",
+      "main_lines": 265,
+      "rescue_lines": 256,
+      "changed_lines": 29,
+      "first_diff": "* - ④ rootAgeYears > 8 时 darkened=true，计 darkened；只在 false→true 跃迁时落一次账，"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkmalachite5/Inkmalachite5Host.kt",
+      "main_lines": 230,
+      "rescue_lines": 215,
+      "changed_lines": 29,
+      "first_diff": "*"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkpalegold/InkpalegoldHost.kt",
+      "main_lines": 243,
+      "rescue_lines": 242,
+      "changed_lines": 29,
+      "first_diff": "// 钳制与泛灰各自独立落账：钳到上限后仍泛灰时，两条计数都要计。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingoriel/ReadingorielHost.kt",
+      "main_lines": 253,
+      "rescue_lines": 244,
+      "changed_lines": 29,
+      "first_diff": "* - ④ glassRatio > 0.85 且 projectionDp > 700 时 sunBaked=true，计 sunBaked；西晒判定"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkburntumber/InkburntumberHost.kt",
+      "main_lines": 264,
+      "rescue_lines": 256,
+      "changed_lines": 28,
+      "first_diff": "* - ④ calcineTempC > 520 时 blackened=true，计 blackened；只在 false→true 跃迁时落"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkverdigris3/Inkverdigris3Host.kt",
+      "main_lines": 266,
+      "rescue_lines": 256,
+      "changed_lines": 28,
+      "first_diff": "* - ④ copperRatio > 0.8f 时 crusty=true，计 crusty（0.8 不判）；结壳判定需铜占比"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelffrieze/ShelffriezeHost.kt",
+      "main_lines": 251,
+      "rescue_lines": 243,
+      "changed_lines": 28,
+      "first_diff": "val prevRaw = rawHeight"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/mapbanner/MapBannerHost.kt",
+      "main_lines": 251,
+      "rescue_lines": 238,
+      "changed_lines": 27,
+      "first_diff": "* - ⑥ 四态 Ready / Degraded(filtered/clamped/overwrite) / Empty(尚无被接受事件) / Failed。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingpluteum/ReadingpluteumHost.kt",
+      "main_lines": 263,
+      "rescue_lines": 252,
+      "changed_lines": 27,
+      "first_diff": "// 判据④：过薄归属板厚维度；进深事件只回读已设板厚，板厚未设不得按默认最小值误判（空维度豁免）。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfcymatium5/Shelfcymatium5Host.kt",
+      "main_lines": 264,
+      "rescue_lines": 255,
+      "changed_lines": 27,
+      "first_diff": "* - ④ waveMm > 24 时 noisy=true，计 noisy（24 不判）；只在 false→true 跃迁时落一次账，"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfechinus2/Shelfechinus2Host.kt",
+      "main_lines": 266,
+      "rescue_lines": 255,
+      "changed_lines": 27,
+      "first_diff": "// 判据④：次维未上报时不据默认零值判鼓胀；齐套后按 false→true 跃迁落账一次。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/dictpick/DictpickStats.kt",
+      "main_lines": 92,
+      "rescue_lines": 92,
+      "changed_lines": 26,
+      "first_diff": "val parses: Int,"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkcedar/InkcedarHost.kt",
+      "main_lines": 263,
+      "rescue_lines": 253,
+      "changed_lines": 26,
+      "first_diff": "// 判据④（空维度豁免 + 跃迁落账）：墨积维未设时扭势事件不得按默认零值复合误判僵硬；"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkchromegreen3/InkChromegreen3Host.kt",
+      "main_lines": 260,
+      "rescue_lines": 250,
+      "changed_lines": 26,
+      "first_diff": "// 判据④：只在 false→true 跃迁时落一次坏账，重复落定事件不重复累计。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkcinnabar4/Inkcinnabar4Host.kt",
+      "main_lines": 267,
+      "rescue_lines": 255,
+      "changed_lines": 26,
+      "first_diff": "// 判据④：次维未上报时不据默认零值判焦暗；齐套后按 false→true 跃迁落账一次。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingauditorium3/ReadingAuditorium3Host.kt",
+      "main_lines": 269,
+      "rescue_lines": 259,
+      "changed_lines": 26,
+      "first_diff": "val wasMuffled = muffled"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingcist/ReadingcistHost.kt",
+      "main_lines": 247,
+      "rescue_lines": 245,
+      "changed_lines": 26,
+      "first_diff": "if (idempotent) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shadowedge/ShadowedgeHost.kt",
+      "main_lines": 221,
+      "rescue_lines": 217,
+      "changed_lines": 26,
+      "first_diff": "return publish()"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfepistyle3/ShelfEpistyle3Host.kt",
+      "main_lines": 267,
+      "rescue_lines": 259,
+      "changed_lines": 26,
+      "first_diff": "// 判据④：次维跨度未上报时不据默认零值判下挠；齐套后按 false→true 跃迁落账一次。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfgorgerin/ShelfgorgerinHost.kt",
+      "main_lines": 248,
+      "rescue_lines": 246,
+      "changed_lines": 26,
+      "first_diff": "if (idempotent) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfnecking/ShelfneckingHost.kt",
+      "main_lines": 265,
+      "rescue_lines": 257,
+      "changed_lines": 26,
+      "first_diff": "// 脱箍由颈高闸门判定；按 false→true 跃迁落账一次，同态重复落定不双计。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkbonebrown/InkbonebrownHost.kt",
+      "main_lines": 157,
+      "rescue_lines": 146,
+      "changed_lines": 25,
+      "first_diff": "/** 钳制标记跨事件粘滞：任一维度越置位即保持，落定路径回读；Reset 才清。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkpounce/InkpounceHost.kt",
+      "main_lines": 249,
+      "rescue_lines": 248,
+      "changed_lines": 25,
+      "first_diff": "// 钳制与结块两条判定独立，分别累计；主标记只记一个（钳制优先）。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkredochre/InkredochreHost.kt",
+      "main_lines": 255,
+      "rescue_lines": 254,
+      "changed_lines": 25,
+      "first_diff": "// 钳制与发暗两条判定独立：可同时成立，两条计数各落一笔，互不挤占。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingscalae2/Readingscalae2Host.kt",
+      "main_lines": 266,
+      "rescue_lines": 255,
+      "changed_lines": 25,
+      "first_diff": "// 判据④：踏面未上报时不据默认零值判陡窄；齐套后按 false→true 跃迁落账一次。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingtholos/ReadingtholosHost.kt",
+      "main_lines": 150,
+      "rescue_lines": 139,
+      "changed_lines": 25,
+      "first_diff": "/** 钳制标记跨事件粘滞：任一维度越置位即保持，落定路径回读；Reset 才清。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelffleuron/ShelffleuronHost.kt",
+      "main_lines": 150,
+      "rescue_lines": 139,
+      "changed_lines": 25,
+      "first_diff": "/** 钳制标记跨事件粘滞：任一维度越置位即保持，落定路径回读；Reset 才清。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/stats/heat/grid/HeatGrid.kt",
+      "main_lines": 77,
+      "rescue_lines": 76,
+      "changed_lines": 25,
+      "first_diff": "data class HeatGrid("
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/covercache/CovercacheHost.kt",
+      "main_lines": 198,
+      "rescue_lines": 186,
+      "changed_lines": 24,
+      "first_diff": "/** 是否已有被接受落定的事件；Empty 以「尚未交互」为口径，而非条目计数为零。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/dictstack/DictstackStats.kt",
+      "main_lines": 81,
+      "rescue_lines": 81,
+      "changed_lines": 24,
+      "first_diff": "val pushes: Int,"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkcobalt3/Inkcobalt3Host.kt",
+      "main_lines": 265,
+      "rescue_lines": 255,
+      "changed_lines": 24,
+      "first_diff": "// 判据④：次维钴比未上报时不据默认零值判花斑；齐套后按 false→true 跃迁落账一次。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingverge/ReadingvergeHost.kt",
+      "main_lines": 216,
+      "rescue_lines": 202,
+      "changed_lines": 24,
+      "first_diff": "/** ④ 的负向标记上次值：用于 false→true 跃迁落账，Reset 清。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shadowwipe/ShadowwipeHost.kt",
+      "main_lines": 223,
+      "rescue_lines": 219,
+      "changed_lines": 24,
+      "first_diff": "return publish()"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfmutule5/Shelfmutule5Host.kt",
+      "main_lines": 264,
+      "rescue_lines": 254,
+      "changed_lines": 24,
+      "first_diff": "// 判据④：次维钉数未上报时不据默认零值判拥挤；齐套后按 false→true 跃迁落账一次。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/goal/progress/streak/StreakCalendar.kt",
+      "main_lines": 87,
+      "rescue_lines": 90,
+      "changed_lines": 23,
+      "first_diff": "return localMs.floorDiv(DAY_MS)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/exlibpos/ExlibposHost.kt",
+      "main_lines": 194,
+      "rescue_lines": 191,
+      "changed_lines": 23,
+      "first_diff": "private fun publish(): ExlibposState {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/exlibris/ExlibrisHost.kt",
+      "main_lines": 209,
+      "rescue_lines": 206,
+      "changed_lines": 23,
+      "first_diff": "private fun publish(): ExlibrisState {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkparticle/InkParticleHost.kt",
+      "main_lines": 276,
+      "rescue_lines": 273,
+      "changed_lines": 23,
+      "first_diff": "budget = ParticleBudget(target = DEFAULT_TARGET, current = 0, quality = InkQuali"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfcrossette/ShelfcrossetteHost.kt",
+      "main_lines": 261,
+      "rescue_lines": 248,
+      "changed_lines": 23,
+      "first_diff": "// 判据④：出挑未上报时不据默认零值判折断；齐套后按 false→true 跃迁落账一次。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/map3ddeepen/label/LabelAvoider.kt",
+      "main_lines": 183,
+      "rescue_lines": 178,
+      "changed_lines": 23,
+      "first_diff": "if (downward.y != null) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/sky/YueLing.kt",
+      "main_lines": 204,
+      "rescue_lines": 199,
+      "changed_lines": 23,
+      "first_diff": "import java.time.LocalDate"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/covercolor/pick/ColorMood.kt",
+      "main_lines": 47,
+      "rescue_lines": 33,
+      "changed_lines": 22,
+      "first_diff": "import io.legado.app.core.quotecanvas.palette.rgbToHsl"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkheliotrope2/InkHeliotrope2Host.kt",
+      "main_lines": 220,
+      "rescue_lines": 210,
+      "changed_lines": 22,
+      "first_diff": "*"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/jumplist/JumplistStats.kt",
+      "main_lines": 81,
+      "rescue_lines": 81,
+      "changed_lines": 22,
+      "first_diff": "val pushed: Int,"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingbartizan/ReadingbartizanHost.kt",
+      "main_lines": 265,
+      "rescue_lines": 259,
+      "changed_lines": 22,
+      "first_diff": "/** 是否已设望孔；未设前不触发孤悬标记，避免空数据误报。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/regexpick/RegexpickStats.kt",
+      "main_lines": 73,
+      "rescue_lines": 73,
+      "changed_lines": 22,
+      "first_diff": "val rankings: Int,"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shadowblank/ShadowblankHost.kt",
+      "main_lines": 175,
+      "rescue_lines": 171,
+      "changed_lines": 22,
+      "first_diff": "return publish()"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shadowdepth/ShadowdepthHost.kt",
+      "main_lines": 246,
+      "rescue_lines": 242,
+      "changed_lines": 22,
+      "first_diff": "return publish()"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfquoin/ShelfquoinHost.kt",
+      "main_lines": 260,
+      "rescue_lines": 258,
+      "changed_lines": 22,
+      "first_diff": "// 判据⑥：未设隅石数时咬合度上报被拒，快照保持 Empty。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfvellum/ShelfvellumHost.kt",
+      "main_lines": 191,
+      "rescue_lines": 189,
+      "changed_lines": 22,
+      "first_diff": "/** 当前是否含未知年代（判据①，重算口径）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/titleplate/TitleplateHost.kt",
+      "main_lines": 214,
+      "rescue_lines": 196,
+      "changed_lines": 22,
+      "first_diff": "*"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkstoneblue/InkstoneblueHost.kt",
+      "main_lines": 220,
+      "rescue_lines": 213,
+      "changed_lines": 21,
+      "first_diff": "* - ④ binderRatio < 0.18f 时 granulating=true，计 granulating；颗粒判定需胶比齐套，"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingcubicularium/ReadingcubiculariumHost.kt",
+      "main_lines": 222,
+      "rescue_lines": 215,
+      "changed_lines": 21,
+      "first_diff": "* - ④ deskMm > 1500 时 stifling=true，计 stifling（1500 不判）；闷塞判定需案宽齐套，"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingsession/ReadingSessionHost.kt",
+      "main_lines": 248,
+      "rescue_lines": 243,
+      "changed_lines": 21,
+      "first_diff": "val duration = onEnd(atMs)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfanthemion5/Shelfanthemion5Host.kt",
+      "main_lines": 266,
+      "rescue_lines": 251,
+      "changed_lines": 21,
+      "first_diff": "// 判据④：棱线未上报时不据默认零值判蜡亮；齐套后按 false→true 跃迁落账一次。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfpluteus/ShelfpluteusHost.kt",
+      "main_lines": 223,
+      "rescue_lines": 216,
+      "changed_lines": 21,
+      "first_diff": "* - ④ shelfMm > 1200 时 sagging=true，计 sagging；只在 false→true 跃迁时落一次账，"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfsigillum/ShelfsigillumHost.kt",
+      "main_lines": 207,
+      "rescue_lines": 200,
+      "changed_lines": 21,
+      "first_diff": "* - ④ stampMm > 45 时 blurry=true，计 blurry；只在 false→true 跃迁时落一次账，"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/typescale/step/StepAlign.kt",
+      "main_lines": 56,
+      "rescue_lines": 51,
+      "changed_lines": 21,
+      "first_diff": "// 并列判定：左右邻档与目标距离相等时取低（下标较小者），nearestIndex 已默认保低，这里留痕"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkdaub/InkdaubHost.kt",
+      "main_lines": 265,
+      "rescue_lines": 253,
+      "changed_lines": 20,
+      "first_diff": "/** 板滞是否已进入过；跃迁单次落账，避免同态二次累计。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingpergula/ReadingpergulaHost.kt",
+      "main_lines": 260,
+      "rescue_lines": 254,
+      "changed_lines": 20,
+      "first_diff": "/** 是否已设跨距；未设前不触发漏光标记，避免空数据误报。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingthermopolium/ReadingthermopoliumHost.kt",
+      "main_lines": 266,
+      "rescue_lines": 258,
+      "changed_lines": 20,
+      "first_diff": "val wasJammed = jammed"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfrowlabel/ShelfRowLabelHost.kt",
+      "main_lines": 200,
+      "rescue_lines": 186,
+      "changed_lines": 20,
+      "first_diff": "*"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelftaenia/ShelftaeniaHost.kt",
+      "main_lines": 253,
+      "rescue_lines": 249,
+      "changed_lines": 20,
+      "first_diff": "/** 是否已设圈数；未设前不触发松脱标记，避免空数据误报。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/lockpin/LockpinHost.kt",
+      "main_lines": 254,
+      "rescue_lines": 251,
+      "changed_lines": 19,
+      "first_diff": "private fun publish(): PinState {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/locktimeout/LocktimeoutHost.kt",
+      "main_lines": 248,
+      "rescue_lines": 245,
+      "changed_lines": 19,
+      "first_diff": "private fun publish(): TimeoutState {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingtimer/ReadingTimerHost.kt",
+      "main_lines": 212,
+      "rescue_lines": 207,
+      "changed_lines": 19,
+      "first_diff": "// 周界 = 下一个周一 00:00：mondayOf(cursor) 是本周一的天序号，"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/springmotion/SpringMotionHost.kt",
+      "main_lines": 203,
+      "rescue_lines": 200,
+      "changed_lines": 19,
+      "first_diff": "private fun snapshot(): SpringState {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/errorcopy/ErrorcopyHost.kt",
+      "main_lines": 179,
+      "rescue_lines": 175,
+      "changed_lines": 18,
+      "first_diff": "/** 最近一次事件的处置标记；收口标记封闭在本包内，不对外暴露动作。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/errorretry/ErrorretryHost.kt",
+      "main_lines": 179,
+      "rescue_lines": 175,
+      "changed_lines": 18,
+      "first_diff": "/** 最近一次事件的处置标记；收口标记封闭在本包内，不对外暴露动作。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/fontlistpane/FontListPaneHost.kt",
+      "main_lines": 162,
+      "rescue_lines": 158,
+      "changed_lines": 18,
+      "first_diff": "/** 当前可见条目：不在缺失集合内且命中筛选词；缺失标记只移出可选集合，条目仍留在 items。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/importstage/ImportstageHost.kt",
+      "main_lines": 280,
+      "rescue_lines": 276,
+      "changed_lines": 18,
+      "first_diff": "/** 最近一次事件的处置标记；收口标记封闭在本包内，不对外暴露动作。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkgrain/InkgrainHost.kt",
+      "main_lines": 251,
+      "rescue_lines": 241,
+      "changed_lines": 18,
+      "first_diff": "/** 上一条原始墨量；幂等按原始入参比对（判据⑤）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkirisblue/InkirisblueHost.kt",
+      "main_lines": 153,
+      "rescue_lines": 143,
+      "changed_lines": 18,
+      "first_diff": "import kotlin.math.min"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkorpiment3/Inkorpiment3Host.kt",
+      "main_lines": 243,
+      "rescue_lines": 233,
+      "changed_lines": 18,
+      "first_diff": "/** 上一条原始粒份；幂等按原始入参比对（判据⑤）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/lampglow/LampglowHost.kt",
+      "main_lines": 241,
+      "rescue_lines": 239,
+      "changed_lines": 18,
+      "first_diff": "return publish()"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/lockmask/LockmaskHost.kt",
+      "main_lines": 192,
+      "rescue_lines": 188,
+      "changed_lines": 18,
+      "first_diff": "private fun publish(): MaskState {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingandron/ReadingandronHost.kt",
+      "main_lines": 143,
+      "rescue_lines": 133,
+      "changed_lines": 18,
+      "first_diff": "import kotlin.math.min"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfglow/ShelfglowHost.kt",
+      "main_lines": 143,
+      "rescue_lines": 131,
+      "changed_lines": 18,
+      "first_diff": "*"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/novelty/curio/alias/AliasGrouper.kt",
+      "main_lines": 64,
+      "rescue_lines": 66,
+      "changed_lines": 18,
+      "first_diff": "import io.legado.app.core.text.order.LabelOrder"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/bookthumb/trim/TrimProcessor.kt",
+      "main_lines": 116,
+      "rescue_lines": 107,
+      "changed_lines": 17,
+      "first_diff": "var pairInner: Pair<Int, Int>? = null"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/battleloss/BattlelossHost.kt",
+      "main_lines": 142,
+      "rescue_lines": 139,
+      "changed_lines": 17,
+      "first_diff": "val outcome = when {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/exlibsign/ExlibsignHost.kt",
+      "main_lines": 176,
+      "rescue_lines": 173,
+      "changed_lines": 17,
+      "first_diff": "private fun publish(): ExlibsignState {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/goldleaf/GoldleafHost.kt",
+      "main_lines": 226,
+      "rescue_lines": 221,
+      "changed_lines": 17,
+      "first_diff": "// 角度由度转弧度：整周 360° 对应 2π，因子为 2·PI / 360（同仓 RingMask `angleDeg * PI / 180` 口径）。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/importqueue/ImportQueueHost.kt",
+      "main_lines": 242,
+      "rescue_lines": 239,
+      "changed_lines": 17,
+      "first_diff": "private fun snapshot(): ImportState {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkvermilion/InkvermilionHost.kt",
+      "main_lines": 262,
+      "rescue_lines": 259,
+      "changed_lines": 17,
+      "first_diff": "return publish()"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/lockverify/LockverifyHost.kt",
+      "main_lines": 232,
+      "rescue_lines": 229,
+      "changed_lines": 17,
+      "first_diff": "private fun publish(): LockverifyState {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingsignature/ReadingsignatureHost.kt",
+      "main_lines": 148,
+      "rescue_lines": 131,
+      "changed_lines": 17,
+      "first_diff": "/**"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfquirk/ShelfquirkHost.kt",
+      "main_lines": 273,
+      "rescue_lines": 268,
+      "changed_lines": 17,
+      "first_diff": "when {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/a11yspeak/focusorder/CrossColumnOrder.kt",
+      "main_lines": 50,
+      "rescue_lines": 50,
+      "changed_lines": 16,
+      "first_diff": "import io.legado.app.core.text.order.LabelOrder"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/bmkfile/BmkfileHost.kt",
+      "main_lines": 276,
+      "rescue_lines": 272,
+      "changed_lines": 16,
+      "first_diff": "enum class BmkfileMark {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkblueblack/InkblueblackHost.kt",
+      "main_lines": 255,
+      "rescue_lines": 249,
+      "changed_lines": 16,
+      "first_diff": "// 判据④：锈蚀归属五倍子维度，gall 越阈即判锈蚀，按 false→true 跃迁落账一次。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkfern/InkfernHost.kt",
+      "main_lines": 237,
+      "rescue_lines": 225,
+      "changed_lines": 16,
+      "first_diff": "if (!idempotent) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkmargin/InkMarginHost.kt",
+      "main_lines": 209,
+      "rescue_lines": 203,
+      "changed_lines": 16,
+      "first_diff": "/** 上一条原始 base；判据⑤幂等比对用 raw 入参，不用钳后值。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readinghud/ReadingHudHost.kt",
+      "main_lines": 214,
+      "rescue_lines": 202,
+      "changed_lines": 16,
+      "first_diff": "* - 三态 Ready / Degraded(有 clamped/autoLow/invalid) / Empty(尚无被接受事件) / Failed。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingstudy/ReadingstudyHost.kt",
+      "main_lines": 262,
+      "rescue_lines": 258,
+      "changed_lines": 16,
+      "first_diff": "return publish()"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/searchsuggest/SearchSuggestHost.kt",
+      "main_lines": 200,
+      "rescue_lines": 194,
+      "changed_lines": 16,
+      "first_diff": "import io.legado.app.core.text.order.LabelOrder"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfconsole/ShelfconsoleHost.kt",
+      "main_lines": 248,
+      "rescue_lines": 244,
+      "changed_lines": 16,
+      "first_diff": "if (!idempotent) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfcornice/ShelfcorniceHost.kt",
+      "main_lines": 258,
+      "rescue_lines": 254,
+      "changed_lines": 16,
+      "first_diff": "return publish()"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfrail/ShelfrailHost.kt",
+      "main_lines": 240,
+      "rescue_lines": 228,
+      "changed_lines": 16,
+      "first_diff": "if (!idempotent) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/typetrack/TypetrackHost.kt",
+      "main_lines": 163,
+      "rescue_lines": 159,
+      "changed_lines": 16,
+      "first_diff": "enum class TypetrackMark {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/voiceread/VoiceReadHost.kt",
+      "main_lines": 256,
+      "rescue_lines": 242,
+      "changed_lines": 16,
+      "first_diff": "*"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/bookseal/BooksealHost.kt",
+      "main_lines": 221,
+      "rescue_lines": 210,
+      "changed_lines": 15,
+      "first_diff": "isLocked(lastMark) -> lastMark"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/exlibblank/ExlibblankHost.kt",
+      "main_lines": 130,
+      "rescue_lines": 127,
+      "changed_lines": 15,
+      "first_diff": "private fun publish(): ExlibblankState {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/gildedglow/GildedGlowHost.kt",
+      "main_lines": 271,
+      "rescue_lines": 268,
+      "changed_lines": 15,
+      "first_diff": "return publish()"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkmalachite/InkmalachiteHost.kt",
+      "main_lines": 247,
+      "rescue_lines": 248,
+      "changed_lines": 15,
+      "first_diff": "yellowed = false"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/notifybadge/NotifyBadgeHost.kt",
+      "main_lines": 159,
+      "rescue_lines": 156,
+      "changed_lines": 15,
+      "first_diff": "private fun snapshot(): BadgeState {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingcapitulum/ReadingcapitulumHost.kt",
+      "main_lines": 266,
+      "rescue_lines": 263,
+      "changed_lines": 15,
+      "first_diff": "// 时长尚未上报时不得用占位 0 充当原始分钟，否则首条时长被误判幂等而漏计钳制。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfmensula/ShelfmensulaHost.kt",
+      "main_lines": 155,
+      "rescue_lines": 146,
+      "changed_lines": 15,
+      "first_diff": "private var clampedSeen: Boolean = false"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/volumeplan/measure/MetricBuilder.kt",
+      "main_lines": 25,
+      "rescue_lines": 18,
+      "changed_lines": 15,
+      "first_diff": "import io.legado.app.core.textmetrics.count.CharacterCounter"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/compute/ReadingPaceEstimator.kt",
+      "main_lines": 482,
+      "rescue_lines": 480,
+      "changed_lines": 14,
+      "first_diff": "import java.time.LocalDate"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkripple/InkRippleHost.kt",
+      "main_lines": 221,
+      "rescue_lines": 217,
+      "changed_lines": 14,
+      "first_diff": "private fun publish(): RippleState {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readseal/ReadsealHost.kt",
+      "main_lines": 176,
+      "rescue_lines": 172,
+      "changed_lines": 14,
+      "first_diff": "dots.isEmpty() -> ReadsealStage.Empty"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/regextest/RegextestStats.kt",
+      "main_lines": 92,
+      "rescue_lines": 92,
+      "changed_lines": 14,
+      "first_diff": "fun snapshot(): Map<String, Int> = mapOf("
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/sealcase/SealcaseHost.kt",
+      "main_lines": 204,
+      "rescue_lines": 200,
+      "changed_lines": 14,
+      "first_diff": "return publish()"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/sealribbon/SealribbonHost.kt",
+      "main_lines": 205,
+      "rescue_lines": 201,
+      "changed_lines": 14,
+      "first_diff": "return publish()"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfkerf/ShelfkerfHost.kt",
+      "main_lines": 240,
+      "rescue_lines": 236,
+      "changed_lines": 14,
+      "first_diff": "if (!idempotent) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfmeniscus2/Host.kt",
+      "main_lines": 142,
+      "rescue_lines": 140,
+      "changed_lines": 14,
+      "first_diff": "commit(MeniscusModel(newEdge, newDepth, ragged, brimming), clamped, countSuccess"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfoven/ShelfovenHost.kt",
+      "main_lines": 199,
+      "rescue_lines": 195,
+      "changed_lines": 14,
+      "first_diff": "private fun publish(): OvenState {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/syncpush/SyncpushHost.kt",
+      "main_lines": 129,
+      "rescue_lines": 123,
+      "changed_lines": 14,
+      "first_diff": "*"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/tocbadge/TocBadgeHost.kt",
+      "main_lines": 150,
+      "rescue_lines": 140,
+      "changed_lines": 14,
+      "first_diff": "val eventMs = when (event) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/importsdeepen/encoding/EncodingSniffer.kt",
+      "main_lines": 221,
+      "rescue_lines": 215,
+      "changed_lines": 14,
+      "first_diff": "// BOM 定死命中：短样本不封顶其 1.0 置信度，避免把字节级铁证压成低置信度启发式。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/bmkblank2/Bmkblank2Host.kt",
+      "main_lines": 212,
+      "rescue_lines": 209,
+      "changed_lines": 13,
+      "first_diff": "/** 最近一次事件的处置标记；私有封闭，不对外暴露动作。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/bmkimport/BmkimportHost.kt",
+      "main_lines": 282,
+      "rescue_lines": 279,
+      "changed_lines": 13,
+      "first_diff": "/** 最近一次事件的处置标记；私有封闭，不对外暴露动作。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/bookinlay/BookinlayHost.kt",
+      "main_lines": 196,
+      "rescue_lines": 193,
+      "changed_lines": 13,
+      "first_diff": "// 判据②钳制与判据④超宽两条判定独立分别累计；主标记只记一个（超宽优先）。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/booksummary/BookSummaryHost.kt",
+      "main_lines": 181,
+      "rescue_lines": 178,
+      "changed_lines": 13,
+      "first_diff": "private fun snapshot(): SummaryState {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/dimauto/DimautoHost.kt",
+      "main_lines": 214,
+      "rescue_lines": 207,
+      "changed_lines": 13,
+      "first_diff": "val continuityCounted = continuityHit && updateNight"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/errorblanky/ErrorblankyHost.kt",
+      "main_lines": 183,
+      "rescue_lines": 180,
+      "changed_lines": 13,
+      "first_diff": "/** 最近一次事件的处置标记；收口标记封闭在本包内，不对外暴露动作。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/errorclass/ErrorclassHost.kt",
+      "main_lines": 197,
+      "rescue_lines": 194,
+      "changed_lines": 13,
+      "first_diff": "/** 最近一次事件的处置标记；收口标记封闭在本包内，不对外暴露动作。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/importcheck/ImportcheckHost.kt",
+      "main_lines": 251,
+      "rescue_lines": 248,
+      "changed_lines": 13,
+      "first_diff": "/** 最近一次事件的处置标记；收口标记封闭在本包内，不对外暴露动作。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/importfail/ImportfailHost.kt",
+      "main_lines": 222,
+      "rescue_lines": 219,
+      "changed_lines": 13,
+      "first_diff": "/** 最近一次事件的处置标记；收口标记封闭在本包内，不对外暴露动作。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkbamboo/InkbambooHost.kt",
+      "main_lines": 221,
+      "rescue_lines": 222,
+      "changed_lines": 13,
+      "first_diff": "computeBalance() > FULL_BALANCE -> {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkchromegreen4/InkChromegreen4Host.kt",
+      "main_lines": 257,
+      "rescue_lines": 250,
+      "changed_lines": 13,
+      "first_diff": "* - ④ chromeRatio > 0.86f 时 speckled=true，计 speckled（0.86 不判）；花斑判定需"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/papergrain/PaperGrainHost.kt",
+      "main_lines": 253,
+      "rescue_lines": 244,
+      "changed_lines": 13,
+      "first_diff": "* - ⑥ 四态 Ready / Degraded（invalid / clamped / saturated / suppressed）/ Empty(尚无被"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingbelvedere/ReadingbelvedereHost.kt",
+      "main_lines": 248,
+      "rescue_lines": 243,
+      "changed_lines": 13,
+      "first_diff": "if (!idempotent) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingclerestory/ReadingclerestoryHost.kt",
+      "main_lines": 255,
+      "rescue_lines": 250,
+      "changed_lines": 13,
+      "first_diff": "/** 当前采光快照（回读字段；Reset 后归零）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingfold/ReadingfoldHost.kt",
+      "main_lines": 212,
+      "rescue_lines": 209,
+      "changed_lines": 13,
+      "first_diff": "private fun publish(): FoldState {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingledge/ReadingledgeHost.kt",
+      "main_lines": 235,
+      "rescue_lines": 230,
+      "changed_lines": 13,
+      "first_diff": "/** 书高是否已设置；未齐套前不按次维默认值折算风险（判据①齐套守卫）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingspeed/ReadingSpeedHost.kt",
+      "main_lines": 197,
+      "rescue_lines": 194,
+      "changed_lines": 13,
+      "first_diff": "private fun snapshot(): SpeedState {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/relicmerge/RelicmergeHost.kt",
+      "main_lines": 144,
+      "rescue_lines": 143,
+      "changed_lines": 13,
+      "first_diff": "fun stage(): RelicmergeStage = when (state) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelffillet/ShelffilletHost.kt",
+      "main_lines": 237,
+      "rescue_lines": 238,
+      "changed_lines": 13,
+      "first_diff": "/** 是否已设过渡角数；脱层判定必须等角数设过，避免拿默认 0 误判。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfspicatum/ShelfspicatumHost.kt",
+      "main_lines": 230,
+      "rescue_lines": 225,
+      "changed_lines": 13,
+      "first_diff": "/** 秆长是否已设置；未设置前首条秆长事件不算幂等（判据⑤）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelftrochilus/ShelftrochilusHost.kt",
+      "main_lines": 256,
+      "rescue_lines": 251,
+      "changed_lines": 13,
+      "first_diff": "* - ④ innerRadiusMm > 30mm 时 uncoiled=true，计 uncoiled；散卷判定需半径齐套，且只在"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/themepresets/ThemePresetsHost.kt",
+      "main_lines": 205,
+      "rescue_lines": 202,
+      "changed_lines": 13,
+      "first_diff": "private fun snapshot(): PresetsState {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/tocshut/TocShutModel.kt",
+      "main_lines": 67,
+      "rescue_lines": 70,
+      "changed_lines": 13,
+      "first_diff": "/** 事件时刻：调用方传入，本包不读系统钟；各子类同名成员覆写本声明。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/typeblank2/Typeblank2Host.kt",
+      "main_lines": 207,
+      "rescue_lines": 204,
+      "changed_lines": 13,
+      "first_diff": "/** 最近一次事件的处置标记；私有封闭，不对外暴露动作。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/typeline2/Typeline2Host.kt",
+      "main_lines": 180,
+      "rescue_lines": 177,
+      "changed_lines": 13,
+      "first_diff": "/** 最近一次事件的处置标记；私有封闭，不对外暴露动作。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/syncdeepen/retry/RetryScheduler.kt",
+      "main_lines": 95,
+      "rescue_lines": 98,
+      "changed_lines": 13,
+      "first_diff": "val raw = exponential(policy.baseDelayMs, policy.backoffFactor, state.attempt)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/chronicle/table2/Order.kt",
+      "main_lines": 43,
+      "rescue_lines": 43,
+      "changed_lines": 12,
+      "first_diff": "// 空值恒排末位，不随升降序翻转；两者皆空交下一级键，不触非空比较。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkdropshadow/InkdropshadowHost.kt",
+      "main_lines": 202,
+      "rescue_lines": 198,
+      "changed_lines": 12,
+      "first_diff": "private fun publish(): DropshadowState {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkgraphite2/Inkgraphite2Host.kt",
+      "main_lines": 235,
+      "rescue_lines": 235,
+      "changed_lines": 12,
+      "first_diff": "// 判据⑤：归一后与当前规格完全相同则幂等，不改状态；钳制回落同值不算幂等。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkreed/InkreedHost.kt",
+      "main_lines": 237,
+      "rescue_lines": 233,
+      "changed_lines": 12,
+      "first_diff": "if (!idempotent) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/menublank/MenublankHost.kt",
+      "main_lines": 128,
+      "rescue_lines": 128,
+      "changed_lines": 12,
+      "first_diff": "val wasEmpty = stage == BlankStage.Empty"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingapron/ReadingapronHost.kt",
+      "main_lines": 253,
+      "rescue_lines": 249,
+      "changed_lines": 12,
+      "first_diff": "if (!idempotent) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingcartulary/ReadingcartularyHost.kt",
+      "main_lines": 244,
+      "rescue_lines": 248,
+      "changed_lines": 12,
+      "first_diff": "// 判据⑤：连续同卷宗幂等，早退不改状态；本维已设即比对，不要求另一维先到（R02 本维守卫）。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingmews/ReadingmewsHost.kt",
+      "main_lines": 246,
+      "rescue_lines": 248,
+      "changed_lines": 12,
+      "first_diff": "/** 是否已设廊道宽；逼仄判定必须等廊道宽设过，避免拿默认 0 误判。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingnarthex/ReadingnarthexHost.kt",
+      "main_lines": 252,
+      "rescue_lines": 248,
+      "changed_lines": 12,
+      "first_diff": "val idempotent = rawColumns != null && rawColumns == n"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/searchinput/SearchInputHost.kt",
+      "main_lines": 180,
+      "rescue_lines": 176,
+      "changed_lines": 12,
+      "first_diff": "var kept = 0"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfbeadreel/ShelfbeadreelHost.kt",
+      "main_lines": 254,
+      "rescue_lines": 250,
+      "changed_lines": 12,
+      "first_diff": "val idempotent = rawRows != null && rawRows == n"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfpost/ShelfpostHost.kt",
+      "main_lines": 229,
+      "rescue_lines": 225,
+      "changed_lines": 12,
+      "first_diff": "if (!idempotent) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfprothyrum/ShelfprothyrumHost.kt",
+      "main_lines": 215,
+      "rescue_lines": 211,
+      "changed_lines": 12,
+      "first_diff": "val spacingValue = raw.coerceIn(SPACING_MIN, SPACING_MAX)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfscotia5/Shelfscotia5Host.kt",
+      "main_lines": 231,
+      "rescue_lines": 225,
+      "changed_lines": 12,
+      "first_diff": "/** 唇厚是否已设置；未设置前钳后默认值与初值相撞会被误判幂等。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfstring/ShelfstringHost.kt",
+      "main_lines": 231,
+      "rescue_lines": 231,
+      "changed_lines": 12,
+      "first_diff": "/** 是否已设张力；松垂判定必须等张力设过，避免拿默认最小张力误判。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/render/ForceLayout.kt",
+      "main_lines": 266,
+      "rescue_lines": 258,
+      "changed_lines": 12,
+      "first_diff": "*  - 单步位移：每节点合力向量先按长度封顶到本轮温度（方向不变、等比缩放），再叠加到旧坐标；"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/a11yspeak/verbosity/VerboseFragment.kt",
+      "main_lines": 15,
+      "rescue_lines": 16,
+      "changed_lines": 11,
+      "first_diff": "* 待编排片段（不可变纯数据，纯 JVM，零平台依赖）。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/battle/sim/force/ForceSettler.kt",
+      "main_lines": 83,
+      "rescue_lines": 82,
+      "changed_lines": 11,
+      "first_diff": "// 伤亡按各自系数：攻方出力打伤守方，守方据险打伤攻方；折损不超过本方在册兵力，"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/bmkexport/BmkexportHost.kt",
+      "main_lines": 236,
+      "rescue_lines": 233,
+      "changed_lines": 11,
+      "first_diff": "private fun snapshot(): BmkexportState {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/chapterpreview/ChapterPreviewHost.kt",
+      "main_lines": 199,
+      "rescue_lines": 196,
+      "changed_lines": 11,
+      "first_diff": "private fun snapshot(): PreviewState {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/dictcache/DictCacheHost.kt",
+      "main_lines": 191,
+      "rescue_lines": 182,
+      "changed_lines": 11,
+      "first_diff": "/** 是否已有被接受落定的事件；Empty 以「尚未交互」为口径，而非条目计数为零。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/fontfallback/FontFallbackHost.kt",
+      "main_lines": 167,
+      "rescue_lines": 164,
+      "changed_lines": 11,
+      "first_diff": "private fun snapshot(): ResolveState {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkbrocade/InkbrocadeHost.kt",
+      "main_lines": 177,
+      "rescue_lines": 174,
+      "changed_lines": 11,
+      "first_diff": "private fun publish(): InkbrocadeState {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkprussian/InkprussianHost.kt",
+      "main_lines": 213,
+      "rescue_lines": 210,
+      "changed_lines": 11,
+      "first_diff": "val wasBronzing = bronzingOf()"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inksoldierred/InksoldierredHost.kt",
+      "main_lines": 219,
+      "rescue_lines": 216,
+      "changed_lines": 11,
+      "first_diff": "val wasBlotchy = blotchyOf()"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingbasilica/ReadingbasilicaHost.kt",
+      "main_lines": 245,
+      "rescue_lines": 240,
+      "changed_lines": 11,
+      "first_diff": "// 判据④：只在 false→true 跃迁时落一次局促账，重复落定事件不重复累计。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/ribbonplace/RibbonplaceHost.kt",
+      "main_lines": 223,
+      "rescue_lines": 216,
+      "changed_lines": 11,
+      "first_diff": "/** 是否已有过落点（快照回读口径）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/typescale/TypescaleHost.kt",
+      "main_lines": 169,
+      "rescue_lines": 166,
+      "changed_lines": 11,
+      "first_diff": "private fun snapshot(): TypescaleState {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/pack/PackManifest.kt",
+      "main_lines": 257,
+      "rescue_lines": 246,
+      "changed_lines": 11,
+      "first_diff": "* @param memberDigests 成员相对路径 → 成员字节 SHA-256 小写 hex（打包链逐件流式算）；"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/recommend/score/RecommendationScorer.kt",
+      "main_lines": 166,
+      "rescue_lines": 165,
+      "changed_lines": 11,
+      "first_diff": "private const val NEVER_OPENED_FRESHNESS: Double = 0.15"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/robust/FpsDropGuard.kt",
+      "main_lines": 81,
+      "rescue_lines": 86,
+      "changed_lines": 11,
+      "first_diff": "import io.legado.app.core.emptystate.StateClassifier"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/shelf/arrange/group/ArrangeGroupMerger.kt",
+      "main_lines": 98,
+      "rescue_lines": 97,
+      "changed_lines": 11,
+      "first_diff": "firstRaw[norm] = seed"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/shelf/store/ShelfIndex.kt",
+      "main_lines": 40,
+      "rescue_lines": 37,
+      "changed_lines": 11,
+      "first_diff": "/** 标题 / 作者 / 关键词归一：小写、去首尾空白、剔除内部所有空白后再比较。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/compute/IndentHierarchy.kt",
+      "main_lines": 449,
+      "rescue_lines": 449,
+      "changed_lines": 10,
+      "first_diff": "firstLineIndentChars = IndentHierarchy.DEFAULT_FIRST_LINE_INDENT_CHARS,"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/dict/entry/lookup/DictionaryLookup.kt",
+      "main_lines": 184,
+      "rescue_lines": 178,
+      "changed_lines": 10,
+      "first_diff": "val prefix = alive.filter {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/dictblank/DictblankStats.kt",
+      "main_lines": 71,
+      "rescue_lines": 71,
+      "changed_lines": 10,
+      "first_diff": "fun snapshot(): Map<String, Int> = mapOf("
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkbole/InkboleHost.kt",
+      "main_lines": 247,
+      "rescue_lines": 243,
+      "changed_lines": 10,
+      "first_diff": "/** 淘洗维度是否已上报；未上报前首条淘洗事件不判幂等（判据⑤）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkcadmiumorange/InkcadmiumorangeHost.kt",
+      "main_lines": 246,
+      "rescue_lines": 242,
+      "changed_lines": 10,
+      "first_diff": "val wasMuddy = muddy"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkmaygreen/InkmaygreenHost.kt",
+      "main_lines": 242,
+      "rescue_lines": 244,
+      "changed_lines": 10,
+      "first_diff": "// 判据⑤：连续同键树汁幂等（按本维原始值比对），早退不改状态，避免重复累加泛白 / 钳制计数。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkweld/InkweldHost.kt",
+      "main_lines": 248,
+      "rescue_lines": 246,
+      "changed_lines": 10,
+      "first_diff": "val idempotent = rawWeld != null && rawWeld == g"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/notezibaldone/NotezibaldoneHost.kt",
+      "main_lines": 111,
+      "rescue_lines": 109,
+      "changed_lines": 10,
+      "first_diff": "val chosen = candidates.minWith("
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingsignature/ReadingsignatureModel.kt",
+      "main_lines": 68,
+      "rescue_lines": 68,
+      "changed_lines": 10,
+      "first_diff": "sealed interface SignatureStage {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/regexdebug/RegexdebugStats.kt",
+      "main_lines": 63,
+      "rescue_lines": 63,
+      "changed_lines": 10,
+      "first_diff": "fun snapshot(): Map<String, Int> = mapOf("
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfmoulding/ShelfmouldingHost.kt",
+      "main_lines": 264,
+      "rescue_lines": 254,
+      "changed_lines": 10,
+      "first_diff": "init {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfvolute3/Shelfvolute3Host.kt",
+      "main_lines": 229,
+      "rescue_lines": 225,
+      "changed_lines": 10,
+      "first_diff": "/** 进深是否已设置；未设置前钳后默认值与初值相撞会被误判幂等。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/syncpull/SyncpullHost.kt",
+      "main_lines": 162,
+      "rescue_lines": 154,
+      "changed_lines": 10,
+      "first_diff": "*"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/terrainrelief/TerrainReliefHost.kt",
+      "main_lines": 278,
+      "rescue_lines": 280,
+      "changed_lines": 10,
+      "first_diff": "val ready = viewportSet && specSet"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/wavetrace/WavetraceHost.kt",
+      "main_lines": 151,
+      "rescue_lines": 157,
+      "changed_lines": 10,
+      "first_diff": "val eased = easeInOutCubic(clamped)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/novelty/curio/taxonomy/TaxonomyQuery.kt",
+      "main_lines": 71,
+      "rescue_lines": 71,
+      "changed_lines": 10,
+      "first_diff": "import io.legado.app.core.text.order.LabelOrder"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/shelf/arrange/order/ArrangeOrderSorter.kt",
+      "main_lines": 80,
+      "rescue_lines": 74,
+      "changed_lines": 10,
+      "first_diff": "import io.legado.app.core.text.order.LabelOrder"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/tagboard/heat/HeatDegrader.kt",
+      "main_lines": 131,
+      "rescue_lines": 131,
+      "changed_lines": 10,
+      "first_diff": "import io.legado.app.core.text.order.LabelOrder"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/compute/HorizontalPaginationBudget.kt",
+      "main_lines": 468,
+      "rescue_lines": 477,
+      "changed_lines": 9,
+      "first_diff": "*"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/notepanel2/NotePanel2Host.kt",
+      "main_lines": 153,
+      "rescue_lines": 152,
+      "changed_lines": 9,
+      "first_diff": "// 去重判重先于非法校验：被拒收条目仍占位同键，后续同键并入 deduped。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/progressmerge/record/RecordClock.kt",
+      "main_lines": 35,
+      "rescue_lines": 32,
+      "changed_lines": 9,
+      "first_diff": "/** 取时钟序更靠后的一条；并列按设备标识字典序小者定序；两条完全同键时返回 a。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readinggable/ReadinggableHost.kt",
+      "main_lines": 241,
+      "rescue_lines": 242,
+      "changed_lines": 9,
+      "first_diff": "// 判据⑤：连续同山墙同坐高幂等，按原始入参比对，钳后同值不算幂等。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingpalaestra/ReadingpalaestraHost.kt",
+      "main_lines": 247,
+      "rescue_lines": 248,
+      "changed_lines": 9,
+      "first_diff": "// 判据⑤：连同跑道幂等，守卫只 AND 本维 rawTrack；另一维未设不挡本维重复早退。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingrefectorium/ReadingrefectoriumHost.kt",
+      "main_lines": 248,
+      "rescue_lines": 249,
+      "changed_lines": 9,
+      "first_diff": "// 判据⑤：连续同长桌幂等，守卫只 AND 本维 rawTables；另一维未设不挡本维重复早退。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/relativitylab/RelativityLabHost.kt",
+      "main_lines": 223,
+      "rescue_lines": 222,
+      "changed_lines": 9,
+      "first_diff": "state = LabState(steps = steps, done = done.toSet(), current = resolveCurrent(st"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfbroach/ShelfbroachHost.kt",
+      "main_lines": 270,
+      "rescue_lines": 269,
+      "changed_lines": 9,
+      "first_diff": "* - ⑥ Ready / Degraded（clamped / fragile）/ Empty（两维齐套前）/ Failed。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfgroup/ShelfGroupHost.kt",
+      "main_lines": 263,
+      "rescue_lines": 258,
+      "changed_lines": 9,
+      "first_diff": "// 先按原序落未被移动的书，再把移动覆盖的书追加到目标组末尾，保留原组内顺序。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfplumb/ShelfplumbHost.kt",
+      "main_lines": 256,
+      "rescue_lines": 253,
+      "changed_lines": 9,
+      "first_diff": "val wasCorrection = needsCorrection"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/tocbadge/TocBadgeModel.kt",
+      "main_lines": 64,
+      "rescue_lines": 67,
+      "changed_lines": 9,
+      "first_diff": "/** 事件时刻：各分支统一携带，供统计回填最近事件时间。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/tocdepth/TocDepthModel.kt",
+      "main_lines": 42,
+      "rescue_lines": 45,
+      "changed_lines": 9,
+      "first_diff": "/** 事件时刻：由调用方传入，宿主不取系统钟；各子事件缺省记 0L。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/tochit/TocHitModel.kt",
+      "main_lines": 46,
+      "rescue_lines": 49,
+      "changed_lines": 9,
+      "first_diff": "/** 事件时刻戳；各子事件统一携带，便于宿主累计 lastEventMs。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/tocshut/TocShutHost.kt",
+      "main_lines": 223,
+      "rescue_lines": 216,
+      "changed_lines": 9,
+      "first_diff": "val eventMs = when (event) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/index/toc/nav/TocCursor.kt",
+      "main_lines": 80,
+      "rescue_lines": 77,
+      "changed_lines": 9,
+      "first_diff": "// 先定位当前所属顶层卷首条（向前回到最近的 level=0 表头），再找上一卷的顶层卷首条；"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/reading/pagecache/cache/PageEntry.kt",
+      "main_lines": 28,
+      "rescue_lines": 27,
+      "changed_lines": 9,
+      "first_diff": "val byteSize: Int,"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/search/service/SearchHistory.kt",
+      "main_lines": 47,
+      "rescue_lines": 42,
+      "changed_lines": 9,
+      "first_diff": "// 去重后插到队首（最近在前）：LinkedHashMap 无前置插入，按新序重建映射。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/stats/WeeklyReadingAccumulator.kt",
+      "main_lines": 351,
+      "rescue_lines": 348,
+      "changed_lines": 9,
+      "first_diff": "import java.time.LocalDate"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/covershelf/placeholder/PlaceholderColorPlanner.kt",
+      "main_lines": 108,
+      "rescue_lines": 106,
+      "changed_lines": 8,
+      "first_diff": "// 下标先在 Long 域取模再转 Int：散列高位置位时 `.toInt()` 会变负，负余数取下标越界；"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/detailstage/DetailstageHost.kt",
+      "main_lines": 204,
+      "rescue_lines": 200,
+      "changed_lines": 8,
+      "first_diff": "if (state.stage !is DetailstageStage.Failed) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkchar/InkcharHost.kt",
+      "main_lines": 245,
+      "rescue_lines": 241,
+      "changed_lines": 8,
+      "first_diff": "if (!idempotent) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkpatina/InkpatinaHost.kt",
+      "main_lines": 261,
+      "rescue_lines": 261,
+      "changed_lines": 8,
+      "first_diff": "// 判据⑥：未设陈化年数时氧化度上报被拒，快照保持 Empty。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkpit/InkpitHost.kt",
+      "main_lines": 240,
+      "rescue_lines": 236,
+      "changed_lines": 8,
+      "first_diff": "if (!idempotent) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inksmalt/InksmaltHost.kt",
+      "main_lines": 258,
+      "rescue_lines": 254,
+      "changed_lines": 8,
+      "first_diff": "if (!idempotent) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkverdigris6/Host.kt",
+      "main_lines": 137,
+      "rescue_lines": 145,
+      "changed_lines": 8,
+      "first_diff": "// 为什么放在 companion：const 只允许顶层/命名对象/companion，类体实例属性不能加 const；"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/notefilter/NoteFilterHost.kt",
+      "main_lines": 215,
+      "rescue_lines": 215,
+      "changed_lines": 8,
+      "first_diff": "if (entry.chapterIndex < 0 || entry.offset < 0) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingambulatio/ReadingambulatioHost.kt",
+      "main_lines": 207,
+      "rescue_lines": 203,
+      "changed_lines": 8,
+      "first_diff": "val open = (gardenMm ?: GARDEN_MAX) > OPEN_ABOVE"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingapse/ReadingapseHost.kt",
+      "main_lines": 255,
+      "rescue_lines": 251,
+      "changed_lines": 8,
+      "first_diff": "if (!idempotent) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingchartarium/ReadingchartariumHost.kt",
+      "main_lines": 136,
+      "rescue_lines": 140,
+      "changed_lines": 8,
+      "first_diff": "// 堆压归属阅案位维度：架列事件只回读快照标记，不累计堆压计数，避免空数据误报与同态双计。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readinglantern/ReadinglanternHost.kt",
+      "main_lines": 236,
+      "rescue_lines": 232,
+      "changed_lines": 8,
+      "first_diff": "if (!idempotent) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readinglocutory/ReadinglocutoryHost.kt",
+      "main_lines": 246,
+      "rescue_lines": 240,
+      "changed_lines": 8,
+      "first_diff": "/** 是否已设吸音率；次维未齐套前不据默认零值判串音（判据④守卫）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingpergola/ReadingpergolaHost.kt",
+      "main_lines": 229,
+      "rescue_lines": 225,
+      "changed_lines": 8,
+      "first_diff": "if (!idempotent) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingvestry/ReadingvestryHost.kt",
+      "main_lines": 250,
+      "rescue_lines": 248,
+      "changed_lines": 8,
+      "first_diff": "* - ⑥ Ready / Degraded（clamped / mouldy）/ Empty（册函与密存尚未双设）/ Failed。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfanthemion7/Host.kt",
+      "main_lines": 129,
+      "rescue_lines": 137,
+      "changed_lines": 8,
+      "first_diff": "// 为什么放在 companion：const 只允许顶层/命名对象/companion，类体实例属性不能加 const；"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfrelic/ShelfrelicHost.kt",
+      "main_lines": 220,
+      "rescue_lines": 216,
+      "changed_lines": 8,
+      "first_diff": "if (!idempotent) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfreturn/ShelfreturnHost.kt",
+      "main_lines": 251,
+      "rescue_lines": 257,
+      "changed_lines": 8,
+      "first_diff": "// 断线归属线宽维度：回环事件不判断线，避免拿未设线宽的默认下限误判。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfstylobate/ShelfstylobateHost.kt",
+      "main_lines": 142,
+      "rescue_lines": 146,
+      "changed_lines": 8,
+      "first_diff": "// 沉降归属阶数维度：进深事件只回读快照标记，不累计沉降计数，避免空数据误报与同态双计。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelftriglyph/ShelftriglyphHost.kt",
+      "main_lines": 249,
+      "rescue_lines": 245,
+      "changed_lines": 8,
+      "first_diff": "if (!idempotent) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/stats/exporttext/lines/LineBuild.kt",
+      "main_lines": 43,
+      "rescue_lines": 45,
+      "changed_lines": 8,
+      "first_diff": "import io.legado.app.core.stats.exporttext.cell.CellWidth"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/text/layout/inkburst/BurstSeed.kt",
+      "main_lines": 82,
+      "rescue_lines": 82,
+      "changed_lines": 8,
+      "first_diff": "import io.legado.app.core.random.DeterministicRng"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/chronicle/table2/TableStats.kt",
+      "main_lines": 58,
+      "rescue_lines": 55,
+      "changed_lines": 7,
+      "first_diff": "if (cell.isBlank()) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/annotationsearch/AnnotationSearchHost.kt",
+      "main_lines": 140,
+      "rescue_lines": 137,
+      "changed_lines": 7,
+      "first_diff": "private fun matches(row: AnnoRow, field: SearchField, kw: String): Boolean {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/bindingthread/BindingThreadHost.kt",
+      "main_lines": 200,
+      "rescue_lines": 199,
+      "changed_lines": 7,
+      "first_diff": "return publish()"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/footnotepopup/FootnotePopupHost.kt",
+      "main_lines": 182,
+      "rescue_lines": 177,
+      "changed_lines": 7,
+      "first_diff": "/** 最近一次打开过的脚注 id；Close 后保留，供再次 Open 命中缓存（判据③）。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkcicada/InkcicadaHost.kt",
+      "main_lines": 239,
+      "rescue_lines": 236,
+      "changed_lines": 7,
+      "first_diff": "private var wetSet: Boolean = false"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inktannin/InktanninHost.kt",
+      "main_lines": 241,
+      "rescue_lines": 248,
+      "changed_lines": 7,
+      "first_diff": "greenish = ratio < GREENISH_GATE"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkvine/InkvineHost.kt",
+      "main_lines": 226,
+      "rescue_lines": 227,
+      "changed_lines": 7,
+      "first_diff": "computeVitality() < BRITTLE_THRESHOLD - 1e-6f -> {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/prefetchwin/PrefetchwinHost.kt",
+      "main_lines": 117,
+      "rescue_lines": 114,
+      "changed_lines": 7,
+      "first_diff": "// 两侧计数按实际入列章数回告：越界被丢弃的候选不计入。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readinglibrarium/ReadinglibrariumHost.kt",
+      "main_lines": 141,
+      "rescue_lines": 138,
+      "changed_lines": 7,
+      "first_diff": "// 空态派生量回零基线：两维均未设时不按钳制下限默认值重算保全度（Q4）。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingpyx/ReadingpyxHost.kt",
+      "main_lines": 250,
+      "rescue_lines": 245,
+      "changed_lines": 7,
+      "first_diff": "/** 是否已设锁舌数；未设前庄重折算锁舌项取 0，避免默认下限误计。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingstele/ReadingsteleHost.kt",
+      "main_lines": 231,
+      "rescue_lines": 232,
+      "changed_lines": 7,
+      "first_diff": "computeStability() < CRADLE_THRESHOLD - 1e-6f -> {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfbaculus/ShelfbaculusHost.kt",
+      "main_lines": 219,
+      "rescue_lines": 214,
+      "changed_lines": 7,
+      "first_diff": "// 松脱归属杆长维度：插槽事件只回读快照标记，不重复累计 loose。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfcupboard/ShelfcupboardHost.kt",
+      "main_lines": 240,
+      "rescue_lines": 241,
+      "changed_lines": 7,
+      "first_diff": "val idempotent = rawWidth != null && rawWidth == w"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfgorge/ShelfgorgeHost.kt",
+      "main_lines": 220,
+      "rescue_lines": 223,
+      "changed_lines": 7,
+      "first_diff": "// 夹伤归属槽宽维度：槽深事件只回读快照标记，不重复累计夹伤计数，避免同态双计。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfperibolos2/ShelfPeribolos2Host.kt",
+      "main_lines": 224,
+      "rescue_lines": 219,
+      "changed_lines": 7,
+      "first_diff": "// 判据④：只在 false→true 跃迁时落一次敞口账，重复落定事件不重复累计；"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfpteroma/ShelfpteromaHost.kt",
+      "main_lines": 162,
+      "rescue_lines": 159,
+      "changed_lines": 7,
+      "first_diff": "// Failed 后的常规事件只回置拒收标记，不再累加 rejectedCount（首次非法才落账）。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/tocdepth/TocDepthHost.kt",
+      "main_lines": 162,
+      "rescue_lines": 157,
+      "changed_lines": 7,
+      "first_diff": "val eventMs = when (event) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/tochit/TocHitHost.kt",
+      "main_lines": 138,
+      "rescue_lines": 133,
+      "changed_lines": 7,
+      "first_diff": "val eventMs = when (event) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/tourstep/TourstepHost.kt",
+      "main_lines": 155,
+      "rescue_lines": 156,
+      "changed_lines": 7,
+      "first_diff": "private fun remaining(): Int = if (total == 0 || finished) 0 else total - curren"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/recommenddeepen/coldstart/ColdScore.kt",
+      "main_lines": 78,
+      "rescue_lines": 79,
+      "changed_lines": 7,
+      "first_diff": "// 热度缺失：落中性分 0.5，不再与新鲜度混合，避免中性热度被新鲜度拉开偏移。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/stats/hourband/slot/HourOfMs.kt",
+      "main_lines": 49,
+      "rescue_lines": 52,
+      "changed_lines": 7,
+      "first_diff": "// floorMod 对负毫秒取正余数，早年份同样能落进 0..23 格"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/text/layout/seal/SealMask.kt",
+      "main_lines": 85,
+      "rescue_lines": 86,
+      "changed_lines": 7,
+      "first_diff": "import kotlin.random.Random"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/text/layout/tatter/HoleField.kt",
+      "main_lines": 94,
+      "rescue_lines": 95,
+      "changed_lines": 7,
+      "first_diff": "import io.legado.app.core.random.DeterministicRng"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/text/layout/tatter/TearEdge.kt",
+      "main_lines": 73,
+      "rescue_lines": 74,
+      "changed_lines": 7,
+      "first_diff": "import kotlin.random.Random"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/textsim/hash/SimHash.kt",
+      "main_lines": 37,
+      "rescue_lines": 36,
+      "changed_lines": 7,
+      "first_diff": "// 高位置 1 的 64 位哈希常数：有符号 Long 字面量不收 ≥2^63 的十六进制值，"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/a11yspeak/announce/DigitReader.kt",
+      "main_lines": 118,
+      "rescue_lines": 114,
+      "changed_lines": 6,
+      "first_diff": "/** 逐位编号读法里 0 的年序写法；与数量词「零」区分。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/bookidentity/merge/Planner.kt",
+      "main_lines": 59,
+      "rescue_lines": 61,
+      "changed_lines": 6,
+      "first_diff": "if (bestScore == null || score.score > bestScore!!.score) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/compute/HorizontalPaginationPlan.kt",
+      "main_lines": 254,
+      "rescue_lines": 260,
+      "changed_lines": 6,
+      "first_diff": "*"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/emptystate/ornament/ring/RingMask.kt",
+      "main_lines": 75,
+      "rescue_lines": 73,
+      "changed_lines": 6,
+      "first_diff": "val rawSpan = endDeg - startDeg"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/heatcal/day/DayOfWeek.kt",
+      "main_lines": 22,
+      "rescue_lines": 22,
+      "changed_lines": 6,
+      "first_diff": "// 余数折到 0..6 后收起为 Int；星期编号 1..7 为小序数域，与返回类型 Int 对齐"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inktrace/InktraceHost.kt",
+      "main_lines": 251,
+      "rescue_lines": 253,
+      "changed_lines": 6,
+      "first_diff": "val idempotent = rawLength != null && rawLength == l"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkvandyke3/InkVandyke3Host.kt",
+      "main_lines": 214,
+      "rescue_lines": 210,
+      "changed_lines": 6,
+      "first_diff": "// 判据④：只在 false→true 跃迁时落一次烟黑账；旧值须在变更前取。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/layoutbreak/LayoutbreakHost.kt",
+      "main_lines": 223,
+      "rescue_lines": 221,
+      "changed_lines": 6,
+      "first_diff": "lastMark = BreakMark.PLAIN"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/menuplace/MenuplaceModel.kt",
+      "main_lines": 83,
+      "rescue_lines": 83,
+      "changed_lines": 6,
+      "first_diff": "/** 右边界 = x + width。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/notecommonplace/NotecommonplaceStats.kt",
+      "main_lines": 66,
+      "rescue_lines": 62,
+      "changed_lines": 6,
+      "first_diff": "val events: Long,"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/prefetchcalc/PrefetchcalcHost.kt",
+      "main_lines": 111,
+      "rescue_lines": 111,
+      "changed_lines": 6,
+      "first_diff": "/** 非缓存章按收益降序、并列按下标升序定名次；条目仍保输入首见次序，缓存章优先级保持 0。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingalipterion/ReadingalipterionHost.kt",
+      "main_lines": 233,
+      "rescue_lines": 231,
+      "changed_lines": 6,
+      "first_diff": "val wasSticky = sticky"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingauditorium/ReadingauditoriumHost.kt",
+      "main_lines": 248,
+      "rescue_lines": 248,
+      "changed_lines": 6,
+      "first_diff": "val idempotent = rawRows != null && rawRows == n"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingcollegium/ReadingcollegiumHost.kt",
+      "main_lines": 247,
+      "rescue_lines": 247,
+      "changed_lines": 6,
+      "first_diff": "val idempotent = rawSeats != null && rawSeats == n"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingparlour/ReadingparlourHost.kt",
+      "main_lines": 256,
+      "rescue_lines": 256,
+      "changed_lines": 6,
+      "first_diff": "val idempotent = rawChairs != null && rawChairs == n"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingpergula2/Readingpergula2Host.kt",
+      "main_lines": 218,
+      "rescue_lines": 214,
+      "changed_lines": 6,
+      "first_diff": "lastMark = when {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/remindfreq/RemindfreqHost.kt",
+      "main_lines": 142,
+      "rescue_lines": 138,
+      "changed_lines": 6,
+      "first_diff": "stats = stats.copy("
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfechinus/ShelfechinusHost.kt",
+      "main_lines": 258,
+      "rescue_lines": 262,
+      "changed_lines": 6,
+      "first_diff": "// 开裂归属瓣数维度：鼓凸事件只回读快照标记，不重复累计开裂计数。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelftriglyph4/Shelftriglyph4Host.kt",
+      "main_lines": 220,
+      "rescue_lines": 216,
+      "changed_lines": 6,
+      "first_diff": "// 判据④：只在 false→true 跃迁时落一次拥挤账；旧值须在变更前取。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/silktexture/SilkTextureHost.kt",
+      "main_lines": 227,
+      "rescue_lines": 225,
+      "changed_lines": 6,
+      "first_diff": "return publish()"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/touranchor/TouranchorHost.kt",
+      "main_lines": 199,
+      "rescue_lines": 199,
+      "changed_lines": 6,
+      "first_diff": "* - 屏尺寸 / 气泡尺寸非正、目标宽高为负：整帧驳回，计 invalid；目标坐标为负不驳回，走钳位入屏内。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/tourmask/TourmaskHost.kt",
+      "main_lines": 142,
+      "rescue_lines": 142,
+      "changed_lines": 6,
+      "first_diff": "* - 屏尺寸非正、目标宽高为负：整帧驳回，不进快照，计 invalid；目标坐标为负不驳回，走钳位入屏内。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/imports/dup/DuplicateJudge.kt",
+      "main_lines": 132,
+      "rescue_lines": 132,
+      "changed_lines": 6,
+      "first_diff": "// 标题、作者相符但字数悬殊：灰区，疑似待复核；作者不符则三元组不成立，落新增。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/motion/curve/EaseCurve.kt",
+      "main_lines": 99,
+      "rescue_lines": 93,
+      "changed_lines": 6,
+      "first_diff": "// 线性恒等曲线（控制点即端点）：y=t 直接返回，不走二分求参，避免求解残差。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/settings/store/SettingsCodec.kt",
+      "main_lines": 85,
+      "rescue_lines": 83,
+      "changed_lines": 6,
+      "first_diff": "val parsed = raw.toFloatOrNull()"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/terrain/TerrariumTile.kt",
+      "main_lines": 340,
+      "rescue_lines": 342,
+      "changed_lines": 6,
+      "first_diff": "val inflater = Inflater(false)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/text/layout/dither/Quantize.kt",
+      "main_lines": 107,
+      "rescue_lines": 107,
+      "changed_lines": 6,
+      "first_diff": "channel = fallback.toLong(),"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/dict/entry/lookup/LookupStats.kt",
+      "main_lines": 88,
+      "rescue_lines": 87,
+      "changed_lines": 5,
+      "first_diff": "// 空态轮次本身也计入一笔空白分量，不丢轮次。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/dict/entry/sense/SenseStats.kt",
+      "main_lines": 73,
+      "rescue_lines": 72,
+      "changed_lines": 5,
+      "first_diff": "// 空态轮次本身也计入一笔空白分量，不丢轮次。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/dictgroup/query/GroupSearcher.kt",
+      "main_lines": 150,
+      "rescue_lines": 147,
+      "changed_lines": 5,
+      "first_diff": "alive.filter {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/frostglass/FrostGlassHost.kt",
+      "main_lines": 287,
+      "rescue_lines": 286,
+      "changed_lines": 5,
+      "first_diff": "// 已处回落态：不再重复计 fallback，档位保持 NONE。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkbistre/InkbistreHost.kt",
+      "main_lines": 262,
+      "rescue_lines": 257,
+      "changed_lines": 5,
+      "first_diff": "}"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkcinnabar2/Inkcinnabar2Host.kt",
+      "main_lines": 264,
+      "rescue_lines": 259,
+      "changed_lines": 5,
+      "first_diff": "init {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/progressrepair/repair/RepairPick.kt",
+      "main_lines": 85,
+      "rescue_lines": 84,
+      "changed_lines": 5,
+      "first_diff": "return when {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/quoteshelf/QuoteShelfHost.kt",
+      "main_lines": 239,
+      "rescue_lines": 234,
+      "changed_lines": 5,
+      "first_diff": "lastMark = when {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingloggia/ReadingloggiaHost.kt",
+      "main_lines": 230,
+      "rescue_lines": 231,
+      "changed_lines": 5,
+      "first_diff": "stats = stats.copy(rejectedCount = stats.rejectedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfbookend/ShelfbookendHost.kt",
+      "main_lines": 200,
+      "rescue_lines": 199,
+      "changed_lines": 5,
+      "first_diff": "// 总厚按钳后值累计；落挡段累计按原始厚度（判据③④），二者口径分离。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfcyma/ShelfcymaHost.kt",
+      "main_lines": 247,
+      "rescue_lines": 248,
+      "changed_lines": 5,
+      "first_diff": "fractured = amplitudeMm > FRACTURE_THRESHOLD && amplitudeMm < AMP_MAX"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfguttae/ShelfguttaeHost.kt",
+      "main_lines": 262,
+      "rescue_lines": 263,
+      "changed_lines": 5,
+      "first_diff": "rawDepth = depth"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfmetoche/ShelfmetocheHost.kt",
+      "main_lines": 175,
+      "rescue_lines": 172,
+      "changed_lines": 5,
+      "first_diff": "if (!layersSet || up == null || lo == null || up.size != lo.size) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfpedestal/ShelfpedestalHost.kt",
+      "main_lines": 246,
+      "rescue_lines": 243,
+      "changed_lines": 5,
+      "first_diff": "private var weightSet: Boolean = false"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfplinth/ShelfplinthHost.kt",
+      "main_lines": 246,
+      "rescue_lines": 243,
+      "changed_lines": 5,
+      "first_diff": "private var gapSet: Boolean = false"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelpane/ShelpaneHost.kt",
+      "main_lines": 161,
+      "rescue_lines": 160,
+      "changed_lines": 5,
+      "first_diff": "// 判据①：期望列数显式给定时按原值钳到 [MIN, MAX] 并计越界；负哨兵表示无期望，按屏宽折算。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shortcuthint/ShortcuthintHost.kt",
+      "main_lines": 179,
+      "rescue_lines": 178,
+      "changed_lines": 5,
+      "first_diff": "// 省略号占一个槽位：可保留的键名段长为 maxLen - 1，超出即截断补省略号。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/sourceblank/SourceblankHost.kt",
+      "main_lines": 133,
+      "rescue_lines": 132,
+      "changed_lines": 5,
+      "first_diff": "val cur = state"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/tablegloss/TableglossHost.kt",
+      "main_lines": 112,
+      "rescue_lines": 113,
+      "changed_lines": 5,
+      "first_diff": "var remainingBelow = belowLines"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/timeread/TimereadHost.kt",
+      "main_lines": 106,
+      "rescue_lines": 107,
+      "changed_lines": 5,
+      "first_diff": "// 章字数即章内秒数口径（判据）；速度只参与档位分段，不折算秒数。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/importer/runner/ImportEngine.kt",
+      "main_lines": 74,
+      "rescue_lines": 73,
+      "changed_lines": 5,
+      "first_diff": "* @return `true` 表示本步进取到并执行了一条任务；队列为空取不到任务时返回 `false`。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/anomaly/AnomalySourceIndex.kt",
+      "main_lines": 503,
+      "rescue_lines": 503,
+      "changed_lines": 4,
+      "first_diff": "/** 仓内是否有原文出处；锚点字段不齐即降级为兜底条目，可被 [sourcedOnly] 筛除。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/battle/sim/turn/TurnRules.kt",
+      "main_lines": 41,
+      "rescue_lines": 39,
+      "changed_lines": 4,
+      "first_diff": "import io.legado.app.core.text.order.LabelOrder"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/bookmark/batch/remove/RemoveGrouper.kt",
+      "main_lines": 44,
+      "rescue_lines": 42,
+      "changed_lines": 4,
+      "first_diff": "import io.legado.app.core.text.order.LabelOrder"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/dict/historyglue/evict/Evictor.kt",
+      "main_lines": 94,
+      "rescue_lines": 92,
+      "changed_lines": 4,
+      "first_diff": "import io.legado.app.core.text.order.LabelOrder"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/geo/place/ancient/AncientResolver.kt",
+      "main_lines": 41,
+      "rescue_lines": 39,
+      "changed_lines": 4,
+      "first_diff": "import io.legado.app.core.text.order.LabelOrder"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/audioresume/AudioresumeHost.kt",
+      "main_lines": 137,
+      "rescue_lines": 137,
+      "changed_lines": 4,
+      "first_diff": "playedMs < 0L"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/bindgap/BindgapHost.kt",
+      "main_lines": 95,
+      "rescue_lines": 93,
+      "changed_lines": 4,
+      "first_diff": "// 交叉相乘：gap / thickness ≥ LINER_NUM / LINER_DEN（缝隙达到帖厚四分之一），"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/cpcblank/CpcblankHost.kt",
+      "main_lines": 196,
+      "rescue_lines": 196,
+      "changed_lines": 4,
+      "first_diff": "var stage: BlankStage = BlankStage.Empty(emptyResolution())"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/excerptcard/ExcerptCardHost.kt",
+      "main_lines": 83,
+      "rescue_lines": 83,
+      "changed_lines": 4,
+      "first_diff": "/** 只读累计统计，不参与渲染判定；每个 Host 持有独立实例，避免复用共享单例导致计数跨实例泄漏。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/importstage/ImportstageModel.kt",
+      "main_lines": 116,
+      "rescue_lines": 116,
+      "changed_lines": 4,
+      "first_diff": "/** 进入选文件；仅 IDLE 可接受。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkbice2/Inkbice2Host.kt",
+      "main_lines": 235,
+      "rescue_lines": 235,
+      "changed_lines": 4,
+      "first_diff": "if (blueSet && !clamped && blueClamped == blue && white == this.white) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkwashsky/InkwashedSkyHost.kt",
+      "main_lines": 224,
+      "rescue_lines": 222,
+      "changed_lines": 4,
+      "first_diff": "val next = SkyState(layers = layers, phaseMs = phaseMs, tint = tint)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/noteblank/NoteBlankHost.kt",
+      "main_lines": 161,
+      "rescue_lines": 161,
+      "changed_lines": 4,
+      "first_diff": "/** Empty / Failed 携带的原因码；初始空态落 [REASON_EMPTY]，常规态为空串。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/prefetchblank/PrefetchblankHost.kt",
+      "main_lines": 105,
+      "rescue_lines": 103,
+      "changed_lines": 4,
+      "first_diff": "/** 最近一次事件处置标记；对外只读，写入仍仅限宿主内部。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingapotheca/ReadingapothecaHost.kt",
+      "main_lines": 249,
+      "rescue_lines": 249,
+      "changed_lines": 4,
+      "first_diff": "// 判据⑤：连续同层同笼幂等，早退不改状态；本维已设即比对，不要求另一维先到。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingcancellus3/ReadingCancellus3Host.kt",
+      "main_lines": 252,
+      "rescue_lines": 248,
+      "changed_lines": 4,
+      "first_diff": "if (!screenSet) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingcrypt/ReadingcryptHost.kt",
+      "main_lines": 260,
+      "rescue_lines": 256,
+      "changed_lines": 4,
+      "first_diff": "}"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingdiaeta/ReadingdiaetaHost.kt",
+      "main_lines": 251,
+      "rescue_lines": 251,
+      "changed_lines": 4,
+      "first_diff": "// 眩光由照度闸门判定：窗数事件只回读已设遮阳的快照标记；遮阳未设不得按默认值判眩光。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingimpluvium/ReadingimpluviumHost.kt",
+      "main_lines": 257,
+      "rescue_lines": 257,
+      "changed_lines": 4,
+      "first_diff": "// 溢水由挑出闸门判定：面积事件只回读已设挑出的快照标记；挑出未设不得按默认最小值判溢水。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingtablinum2/Readingtablinum2Host.kt",
+      "main_lines": 205,
+      "rescue_lines": 201,
+      "changed_lines": 4,
+      "first_diff": "// 未触顶跨入满架记 FULL；触顶封顶仍以 CLAMPED 优先。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/restoreprogress/RestoreProgressHost.kt",
+      "main_lines": 160,
+      "rescue_lines": 158,
+      "changed_lines": 4,
+      "first_diff": "// 仅「无未处理失败且尚未进入重试轮次」时拒绝；一次 Retry 清失败标记后仍处于重试会话内，"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/reviewthread/ReviewthreadHost.kt",
+      "main_lines": 140,
+      "rescue_lines": 136,
+      "changed_lines": 4,
+      "first_diff": "// 环链打断落根：环上成员深度归 0，不再沿父链累加。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/ribbonmark/RibbonmarkHost.kt",
+      "main_lines": 249,
+      "rescue_lines": 245,
+      "changed_lines": 4,
+      "first_diff": "state = state.copy("
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/searchfacet/SearchfacetHost.kt",
+      "main_lines": 113,
+      "rescue_lines": 111,
+      "changed_lines": 4,
+      "first_diff": "import io.legado.app.core.text.order.LabelOrder"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfbeading/ShelfbeadingHost.kt",
+      "main_lines": 254,
+      "rescue_lines": 252,
+      "changed_lines": 4,
+      "first_diff": "// 判据 R02：本维首次投递（gapWasKnown=false）不得因默认珠距 0 与入参同值被误判幂等早退。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfmitre/ShelfmitreHost.kt",
+      "main_lines": 252,
+      "rescue_lines": 252,
+      "changed_lines": 4,
+      "first_diff": "val tightness = if (angleKnown) computeTightness() else 0f"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfpulvinus2/ShelfPulvinus2Host.kt",
+      "main_lines": 252,
+      "rescue_lines": 248,
+      "changed_lines": 4,
+      "first_diff": "if (!bedSet) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/tocsearch/TocSearchHost.kt",
+      "main_lines": 163,
+      "rescue_lines": 161,
+      "changed_lines": 4,
+      "first_diff": "stats = stats.copy(hitCount = stats.hitCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/readingtime/session/SessionSplitter.kt",
+      "main_lines": 167,
+      "rescue_lines": 165,
+      "changed_lines": 4,
+      "first_diff": "// 整条流仅一页时才判点击噪声；被间隔 / 换书拆开的单页会话有相邻页为证，不按噪声剔除。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/robust/AliasDisambiguation.kt",
+      "main_lines": 70,
+      "rescue_lines": 74,
+      "changed_lines": 4,
+      "first_diff": "*"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/stats/ReadingEtaEstimator.kt",
+      "main_lines": 449,
+      "rescue_lines": 449,
+      "changed_lines": 4,
+      "first_diff": "var day = 1"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/sync/delta/resume/ResumeMachine.kt",
+      "main_lines": 147,
+      "rescue_lines": 145,
+      "changed_lines": 4,
+      "first_diff": "if (offset == raw && raw >= 0) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/textsim/gram/GramBuilder.kt",
+      "main_lines": 38,
+      "rescue_lines": 38,
+      "changed_lines": 4,
+      "first_diff": "// 2166136261 超 Int 正区间，按 32 位补码写 0x811C9DC5（位模式不变，补码值 -2128831035）；Int 异或 / 乘法按"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/textsim/hash/Hamming.kt",
+      "main_lines": 8,
+      "rescue_lines": 10,
+      "changed_lines": 4,
+      "first_diff": "// 标准库符号为 countOneBits()（旧名 bitCount 已移除）；JVM 位运算与 java.lang.Long.bitCount 等价"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/timeline/MarxTable.kt",
+      "main_lines": 98,
+      "rescue_lines": 96,
+      "changed_lines": 4,
+      "first_diff": "// 先按原始行切列：整行 trim 会吃掉尾随列分隔符，使末列空摘句的六列行被误判成缺列；"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/dict/ci/CiFormat.kt",
+      "main_lines": 104,
+      "rescue_lines": 105,
+      "changed_lines": 3,
+      "first_diff": "val indexEnd = idxOff + count * INT32_BYTES"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/driftlock/LockStats.kt",
+      "main_lines": 41,
+      "rescue_lines": 44,
+      "changed_lines": 3,
+      "first_diff": "* - failedCount = 非法通道事件进入 Failed 的次数；"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/gazettebanner/GazetteBannerHost.kt",
+      "main_lines": 173,
+      "rescue_lines": 172,
+      "changed_lines": 3,
+      "first_diff": "state = GazetteState(issue = issue, marqueeOffset = marqueeOffset)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/gestureswipe/GestureswipeHost.kt",
+      "main_lines": 211,
+      "rescue_lines": 210,
+      "changed_lines": 3,
+      "first_diff": "import kotlin.math.sqrt"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/gesturetap/GesturetapHost.kt",
+      "main_lines": 207,
+      "rescue_lines": 206,
+      "changed_lines": 3,
+      "first_diff": "import kotlin.math.sqrt"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/glyphfallback/GlyphfallbackHost.kt",
+      "main_lines": 157,
+      "rescue_lines": 158,
+      "changed_lines": 3,
+      "first_diff": "codePoint in 0xff00..0xffef -> GlyphSlot.Punct"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkblueblack2/InkBlueblack2Host.kt",
+      "main_lines": 211,
+      "rescue_lines": 210,
+      "changed_lines": 3,
+      "first_diff": "val wasMurky = indigoSet && indigo > MUDDY_ABOVE"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkcloud/InkcloudHost.kt",
+      "main_lines": 210,
+      "rescue_lines": 211,
+      "changed_lines": 3,
+      "first_diff": "layers.isEmpty() -> InkcloudStage.Empty"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkstoneblue2/InkStoneblue2Host.kt",
+      "main_lines": 232,
+      "rescue_lines": 231,
+      "changed_lines": 3,
+      "first_diff": "val slate = if (azuriteSet) slateOf() else 0f"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingcandle/ReadingcandleHost.kt",
+      "main_lines": 179,
+      "rescue_lines": 178,
+      "changed_lines": 3,
+      "first_diff": "// 钳制是本事件的显式处置，优先级高于临近燃尽的回读标记。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/settingfind/SettingfindHost.kt",
+      "main_lines": 278,
+      "rescue_lines": 277,
+      "changed_lines": 3,
+      "first_diff": "// 档位计数对全部命中条目归集；超出上限被截断的尾部条目同样落档，再逐条计丢弃。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shadowblank/ShadowblankModel.kt",
+      "main_lines": 76,
+      "rescue_lines": 79,
+      "changed_lines": 3,
+      "first_diff": "/** 条目未通过校验被拒收；计入 rejectedCount，区别于非法入参。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfact/ShelfactHost.kt",
+      "main_lines": 166,
+      "rescue_lines": 167,
+      "changed_lines": 3,
+      "first_diff": "/** 按非法标记 / 是否空选落四态；禁用闸口属动作可用性，不构成宿主降级。统计累计值不在复位时清零。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfannex/ShelfannexHost.kt",
+      "main_lines": 235,
+      "rescue_lines": 234,
+      "changed_lines": 3,
+      "first_diff": "// 同帧钳制与自动折叠并存时钳制标记优先；自动折叠的置位与计数仍由闸口收口。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfchamfer/ShelfchamferHost.kt",
+      "main_lines": 259,
+      "rescue_lines": 256,
+      "changed_lines": 3,
+      "first_diff": "} else if (burred) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelffoot/ShelffootHost.kt",
+      "main_lines": 249,
+      "rescue_lines": 250,
+      "changed_lines": 3,
+      "first_diff": "val idempotent = rawPad != null && rawPad == t && (rawSlope == null || rawSlope "
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfpediment/ShelfpedimentHost.kt",
+      "main_lines": 148,
+      "rescue_lines": 147,
+      "changed_lines": 3,
+      "first_diff": "// 判据④归属坡度维度：坡度未齐套前不据默认下限判压塌（次维守卫）。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/syncmark/SyncMarkHost.kt",
+      "main_lines": 201,
+      "rescue_lines": 200,
+      "changed_lines": 3,
+      "first_diff": "state = state.copy(items = snapshotList(), pendingPush = state.pendingPush + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/tabblank/TabblankModel.kt",
+      "main_lines": 81,
+      "rescue_lines": 84,
+      "changed_lines": 3,
+      "first_diff": "/** 条目未通过校验被拒收；计入 rejectedCount，区别于非法入参。 */"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/tablerank/TablerankHost.kt",
+      "main_lines": 158,
+      "rescue_lines": 157,
+      "changed_lines": 3,
+      "first_diff": "// 单行样本不足以判定「普遍低分」：唯一率恒为 1.0，弱信号判定需 ≥2 行对照，单行不计 weak。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/importer/queue/Deduplicator.kt",
+      "main_lines": 31,
+      "rescue_lines": 32,
+      "changed_lines": 3,
+      "first_diff": "entries.any { (otherName, otherSize) -> otherName == name && otherSize == size }"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/robust/YearGap.kt",
+      "main_lines": 49,
+      "rescue_lines": 52,
+      "changed_lines": 3,
+      "first_diff": "*"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/backup/BackupSegmenter.kt",
+      "main_lines": 391,
+      "rescue_lines": 391,
+      "changed_lines": 2,
+      "first_diff": "currentBytes + entry.byteSize < segmentBytesLimit -> {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/compute/BookshelfStack.kt",
+      "main_lines": 471,
+      "rescue_lines": 471,
+      "changed_lines": 2,
+      "first_diff": "contentWidthCells = max(totalContent, maxUsed),"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/fontsubset/charset/CharsetExtract.kt",
+      "main_lines": 55,
+      "rescue_lines": 53,
+      "changed_lines": 2,
+      "first_diff": "import java.lang.Character"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/annotlist/AnnotListHost.kt",
+      "main_lines": 205,
+      "rescue_lines": 203,
+      "changed_lines": 2,
+      "first_diff": "publish()"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/astrocalc/AstrocalcHost.kt",
+      "main_lines": 157,
+      "rescue_lines": 157,
+      "changed_lines": 2,
+      "first_diff": "private const val BRANCH_CHOU: Int = 1"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/backupsync/BackupSyncHost.kt",
+      "main_lines": 238,
+      "rescue_lines": 238,
+      "changed_lines": 2,
+      "first_diff": "// Fail 属 FAILED 收口，不计 rejectedCount；拒数只记被挡回的动作。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/cacheledger/CacheledgerHost.kt",
+      "main_lines": 126,
+      "rescue_lines": 124,
+      "changed_lines": 2,
+      "first_diff": "// T2-a：非法事件已构成一次交互，不得再被空态门控压回 Empty；Degraded 优先于空态。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/dictionarypopup/DictionaryPopupHost.kt",
+      "main_lines": 173,
+      "rescue_lines": 173,
+      "changed_lines": 2,
+      "first_diff": "// 判据③：新一轮在途期间保留既有 READY 快照；stale 结果不覆盖，空结果到达时才整体替换。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/dictpick/DictpickHost.kt",
+      "main_lines": 158,
+      "rescue_lines": 158,
+      "changed_lines": 2,
+      "first_diff": "'（', '）', '《', '》', '〈', '〉', '【', '】', '「', '」', '『', '』', '～',"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/explorefade/ExplorefadeModel.kt",
+      "main_lines": 87,
+      "rescue_lines": 89,
+      "changed_lines": 2,
+      "first_diff": "* @property note 兜底说明：正常帧为空串，非法帧写清哪一项入参不成立，供壳层日志与提示取用。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/fleckseed/FleckseedHost.kt",
+      "main_lines": 211,
+      "rescue_lines": 211,
+      "changed_lines": 2,
+      "first_diff": "var s = seed xor -7046029254386353131L"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/goalbadge/GoalbadgeHost.kt",
+      "main_lines": 129,
+      "rescue_lines": 129,
+      "changed_lines": 2,
+      "first_diff": "hasInvalid || hasClamped -> GoalbadgeStage.Degraded"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/goalnote/GoalnoteHost.kt",
+      "main_lines": 176,
+      "rescue_lines": 176,
+      "changed_lines": 2,
+      "first_diff": "hasInvalid || hasClamped -> GoalnoteStage.Degraded"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inktable/InktableHost.kt",
+      "main_lines": 190,
+      "rescue_lines": 188,
+      "changed_lines": 2,
+      "first_diff": "// T2-b：Reset 清降级锁存，回到未设态；累计统计字段保留不清零。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/linehanging/LinehangingModel.kt",
+      "main_lines": 43,
+      "rescue_lines": 43,
+      "changed_lines": 2,
+      "first_diff": "/** 处置标记：PLAIN 无避让；HANG 有悬挂；SQUEEZE 连排挤压；CONFLICT 首尾同时避让；FAILED 脏数据；REJECTED 已 F"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/pagestack/PagestackHost.kt",
+      "main_lines": 240,
+      "rescue_lines": 240,
+      "changed_lines": 2,
+      "first_diff": "val rawDepth = rawPages.size"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingchartophylacium/ReadingchartophylaciumHost.kt",
+      "main_lines": 248,
+      "rescue_lines": 248,
+      "changed_lines": 2,
+      "first_diff": "// 深度尚未上报时不得用占位 0 充当原始深度，否则首条深度被误判幂等而漏计钳制。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingdiarium/ReadingdiariumHost.kt",
+      "main_lines": 241,
+      "rescue_lines": 241,
+      "changed_lines": 2,
+      "first_diff": "// 跨度尚未上报时不得用占位 0 充当原始跨度，否则首条跨度被误判幂等而漏计钳制。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readinggazophylacium2/ReadingGazophylacium2Host.kt",
+      "main_lines": 231,
+      "rescue_lines": 231,
+      "changed_lines": 2,
+      "first_diff": "if (chestsSet && aisleSet && aisleClamped == aisle && chests == this.chests) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingstatschart/ReadingStatsChartHost.kt",
+      "main_lines": 200,
+      "rescue_lines": 200,
+      "changed_lines": 2,
+      "first_diff": "// 落 Failed 的 INVALID 收口本身不计 rejectedCount；拒数只记空态 / Failed 下被挡回的动作。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfanthemia/ShelfanthemiaHost.kt",
+      "main_lines": 250,
+      "rescue_lines": 250,
+      "changed_lines": 2,
+      "first_diff": "// successCount 只归口首维（花瓣）事件；节距为次维回读，不计成功数。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfcrepidoma2/ShelfCrepidoma2Host.kt",
+      "main_lines": 231,
+      "rescue_lines": 231,
+      "changed_lines": 2,
+      "first_diff": "if (stepsSet && platformSet && platformClamped == platform && steps == this.step"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfepistyle/ShelfepistyleHost.kt",
+      "main_lines": 305,
+      "rescue_lines": 303,
+      "changed_lines": 2,
+      "first_diff": "stage = ShelfepistyleStage.Empty"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/sourcehealth/SourcehealthHost.kt",
+      "main_lines": 165,
+      "rescue_lines": 163,
+      "changed_lines": 2,
+      "first_diff": "// Failed 为终端语义：Ready / Refresh 类事件先过守卫，被驳回不动状态。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/speckseed/SpeckseedHost.kt",
+      "main_lines": 206,
+      "rescue_lines": 206,
+      "changed_lines": 2,
+      "first_diff": "var rng = seed xor -7046029254386353131L"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/srcdigest/SrcdigestHost.kt",
+      "main_lines": 113,
+      "rescue_lines": 113,
+      "changed_lines": 2,
+      "first_diff": "// INVALID / Failed 收口不计入 rejectedCount；拒数只记空态 / Failed 下被挡回的动作。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/statblank/StatblankHost.kt",
+      "main_lines": 100,
+      "rescue_lines": 100,
+      "changed_lines": 2,
+      "first_diff": "if (corrupt == days.size) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/statstreak/StatstreakHost.kt",
+      "main_lines": 130,
+      "rescue_lines": 130,
+      "changed_lines": 2,
+      "first_diff": "if (duplicates == days.size) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/tabblank/TabblankHost.kt",
+      "main_lines": 170,
+      "rescue_lines": 170,
+      "changed_lines": 2,
+      "first_diff": "lastMark = TabblankMark.INVALID"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/tourblank/TourblankHost.kt",
+      "main_lines": 102,
+      "rescue_lines": 102,
+      "changed_lines": 2,
+      "first_diff": "!evaluated -> TourblankStage.Empty"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/volumetristate/VolumeTriStateHost.kt",
+      "main_lines": 217,
+      "rescue_lines": 217,
+      "changed_lines": 2,
+      "first_diff": "val next = ORDER[(state.mode.ordinal + 1) % ORDER.size]"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/map3ddeepen/cull/CullEngine.kt",
+      "main_lines": 69,
+      "rescue_lines": 69,
+      "changed_lines": 2,
+      "first_diff": "if (!item.hasBox() && rect.contains(item.x, item.y)) {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/pageflip/settle/SettleDamping.kt",
+      "main_lines": 59,
+      "rescue_lines": 59,
+      "changed_lines": 2,
+      "first_diff": "dampingRatio < 1.0 - CRITICAL_EPS -> State.UNDERDAMPED"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/pagefold/crease/CreasePoint.kt",
+      "main_lines": 27,
+      "rescue_lines": 27,
+      "changed_lines": 2,
+      "first_diff": "* 〔纯度承诺〕无 IO、无 clock、无随机；不 import android.*、androidx.*、java.io.*、java.time.*。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/pagefold/shade/ShadeSample.kt",
+      "main_lines": 26,
+      "rescue_lines": 26,
+      "changed_lines": 2,
+      "first_diff": "* 〔纯度承诺〕无 IO、无 clock、无随机；不 import android.*、androidx.*、java.io.*、java.time.*。"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/reading/pagecache/cache/PageCache.kt",
+      "main_lines": 76,
+      "rescue_lines": 76,
+      "changed_lines": 2,
+      "first_diff": "val totalBytes: Long get() = entries.values.sumOf { it.byteSize.toLong() }"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/readpace/rhythm/RhythmKernel.kt",
+      "main_lines": 226,
+      "rescue_lines": 226,
+      "changed_lines": 2,
+      "first_diff": "val d = v / 1000L"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/render/GlowHaloProfile.kt",
+      "main_lines": 537,
+      "rescue_lines": 537,
+      "changed_lines": 2,
+      "first_diff": "tier: GlowHaloProfileContract.GlowDistanceTier?,"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/shelf/model/ShelfBook.kt",
+      "main_lines": 58,
+      "rescue_lines": 58,
+      "changed_lines": 2,
+      "first_diff": "val safeTitle = if (title.trim().isEmpty()) FALLBACK_TITLE else title"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/syncdeepen/summary/DiffSummary.kt",
+      "main_lines": 55,
+      "rescue_lines": 55,
+      "changed_lines": 2,
+      "first_diff": "object DiffSummarizer {"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/text/glossary/wire/GlossaryWiring.kt",
+      "main_lines": 114,
+      "rescue_lines": 114,
+      "changed_lines": 2,
+      "first_diff": "if (relPath in report.excludedPaths) emptySequence() else lineReader.invoke(relP"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/timelinedeepen/density/DensityBand.kt",
+      "main_lines": 169,
+      "rescue_lines": 169,
+      "changed_lines": 2,
+      "first_diff": "val place = minOf(floorDiv(event.normalizedStart - rangeStart, width).toInt(), b"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/bookcorner/BookcornerHost.kt",
+      "main_lines": 221,
+      "rescue_lines": 222,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(rejectedCount = stats.rejectedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/bookcovermosaic/BookCoverMosaicHost.kt",
+      "main_lines": 181,
+      "rescue_lines": 182,
+      "changed_lines": 1,
+      "first_diff": "recomputeStage()"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/bookdetail/model/BookBadge.kt",
+      "main_lines": 68,
+      "rescue_lines": 67,
+      "changed_lines": 1,
+      "first_diff": "normalized.contains(\"本地\") -> BookBadge(BadgeKind.LOCAL, \"本地\")"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/driftlock/LockHost.kt",
+      "main_lines": 171,
+      "rescue_lines": 172,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(failedCount = stats.failedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkbonewhite/InkbonewhiteHost.kt",
+      "main_lines": 253,
+      "rescue_lines": 254,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(rejectedCount = stats.rejectedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkbrazilwood/InkbrazilwoodHost.kt",
+      "main_lines": 158,
+      "rescue_lines": 159,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(rejectedCount = stats.rejectedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkcrane/InkcraneHost.kt",
+      "main_lines": 257,
+      "rescue_lines": 258,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(rejectedCount = stats.rejectedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkindigo/InkindigoHost.kt",
+      "main_lines": 249,
+      "rescue_lines": 250,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(rejectedCount = stats.rejectedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkochre/InkochreHost.kt",
+      "main_lines": 244,
+      "rescue_lines": 245,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(rejectedCount = stats.rejectedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkorpiment/InkorpimentHost.kt",
+      "main_lines": 247,
+      "rescue_lines": 248,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(rejectedCount = stats.rejectedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkredlead/InkredleadHost.kt",
+      "main_lines": 251,
+      "rescue_lines": 252,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(rejectedCount = stats.rejectedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkrock/InkrockHost.kt",
+      "main_lines": 226,
+      "rescue_lines": 227,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(rejectedCount = stats.rejectedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkslab/InkslabHost.kt",
+      "main_lines": 245,
+      "rescue_lines": 246,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(rejectedCount = stats.rejectedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkstippling/InkstipplingHost.kt",
+      "main_lines": 244,
+      "rescue_lines": 245,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(rejectedCount = stats.rejectedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/inkwashpan/InkwashpanHost.kt",
+      "main_lines": 228,
+      "rescue_lines": 229,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(rejectedCount = stats.rejectedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/layoutcache/LayoutcacheHost.kt",
+      "main_lines": 192,
+      "rescue_lines": 193,
+      "changed_lines": 1,
+      "first_diff": "entries.isEmpty() -> CacheStage.Empty"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/layoutcell/LayoutcellHost.kt",
+      "main_lines": 182,
+      "rescue_lines": 183,
+      "changed_lines": 1,
+      "first_diff": "rows.isEmpty() -> CellStage.Empty"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/layoutscan/LayoutscanHost.kt",
+      "main_lines": 213,
+      "rescue_lines": 214,
+      "changed_lines": 1,
+      "first_diff": "blocks.isEmpty() -> ScanStage.Empty"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/longpress/LongpressHost.kt",
+      "main_lines": 231,
+      "rescue_lines": 230,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(finishedCount = 0)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/noteflorilegium/NoteflorilegiumHost.kt",
+      "main_lines": 116,
+      "rescue_lines": 115,
+      "changed_lines": 1,
+      "first_diff": "selection = FlorilegiumSelection(emptyList(), emptyList(), emptyList())"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/personpanel/PersonPanelHost.kt",
+      "main_lines": 223,
+      "rescue_lines": 222,
+      "changed_lines": 1,
+      "first_diff": "publish()"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/pressblank/PressblankHost.kt",
+      "main_lines": 201,
+      "rescue_lines": 200,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(finishedCount = 0)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingbower/ReadingbowerHost.kt",
+      "main_lines": 246,
+      "rescue_lines": 247,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(rejectedCount = stats.rejectedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readinglectern/ReadinglecternHost.kt",
+      "main_lines": 246,
+      "rescue_lines": 247,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(rejectedCount = stats.rejectedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingnook/ReadingnookHost.kt",
+      "main_lines": 242,
+      "rescue_lines": 243,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(rejectedCount = stats.rejectedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/readingshadow/ReadingshadowHost.kt",
+      "main_lines": 241,
+      "rescue_lines": 242,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(rejectedCount = stats.rejectedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/remindsched/RemindschedHost.kt",
+      "main_lines": 156,
+      "rescue_lines": 155,
+      "changed_lines": 1,
+      "first_diff": "invalid -> SchedMark.INVALID"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfabacus/ShelfabacusHost.kt",
+      "main_lines": 247,
+      "rescue_lines": 248,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(rejectedCount = stats.rejectedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfannulet/ShelfannuletHost.kt",
+      "main_lines": 247,
+      "rescue_lines": 248,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(rejectedCount = stats.rejectedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfarchitrave/ShelfarchitraveHost.kt",
+      "main_lines": 247,
+      "rescue_lines": 248,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(rejectedCount = stats.rejectedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfcarrel/ShelfcarrelHost.kt",
+      "main_lines": 237,
+      "rescue_lines": 238,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(rejectedCount = stats.rejectedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfconsole2/Shelfconsole2Host.kt",
+      "main_lines": 218,
+      "rescue_lines": 219,
+      "changed_lines": 1,
+      "first_diff": "recomputeCurl()"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfcorner/ShelfcornerHost.kt",
+      "main_lines": 230,
+      "rescue_lines": 231,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(rejectedCount = stats.rejectedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfcorridor/ShelfcorridorHost.kt",
+      "main_lines": 230,
+      "rescue_lines": 231,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(rejectedCount = stats.rejectedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfcoverflow/ShelfCoverFlowHost.kt",
+      "main_lines": 203,
+      "rescue_lines": 202,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(placeholderCount = placeholderCount)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfledgebeam/ShelfledgebeamHost.kt",
+      "main_lines": 230,
+      "rescue_lines": 231,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(rejectedCount = stats.rejectedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfmeasure/ShelfmeasureHost.kt",
+      "main_lines": 234,
+      "rescue_lines": 235,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(rejectedCount = stats.rejectedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfmodillion/ShelfmodillionHost.kt",
+      "main_lines": 247,
+      "rescue_lines": 248,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(rejectedCount = stats.rejectedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfslat/ShelfslatHost.kt",
+      "main_lines": 211,
+      "rescue_lines": 212,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(rejectedCount = stats.rejectedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfspan/ShelfspanHost.kt",
+      "main_lines": 246,
+      "rescue_lines": 247,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(rejectedCount = stats.rejectedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelfspine/ShelfspineHost.kt",
+      "main_lines": 237,
+      "rescue_lines": 238,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(rejectedCount = stats.rejectedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelftorus/ShelftorusHost.kt",
+      "main_lines": 247,
+      "rescue_lines": 248,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(rejectedCount = stats.rejectedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shelpatera/ShelpateraHost.kt",
+      "main_lines": 242,
+      "rescue_lines": 243,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(rejectedCount = stats.rejectedCount + 1)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/shortcutmap/ShortcutmapHost.kt",
+      "main_lines": 202,
+      "rescue_lines": 201,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(hitCount = 0)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/swiperule/SwiperuleHost.kt",
+      "main_lines": 247,
+      "rescue_lines": 246,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(finishedCount = 0)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/tapgrid/TapgridHost.kt",
+      "main_lines": 232,
+      "rescue_lines": 231,
+      "changed_lines": 1,
+      "first_diff": "stats = stats.copy(finishedCount = 0)"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/host/ttssplit/TtssplitHost.kt",
+      "main_lines": 207,
+      "rescue_lines": 208,
+      "changed_lines": 1,
+      "first_diff": "state.chunks.isEmpty() -> SplitStage.Empty"
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/scrollletter/seal/SealAvoidance.kt",
+      "main_lines": 37,
+      "rescue_lines": 38,
+      "changed_lines": 1,
+      "first_diff": ""
+    },
+    {
+      "path": "core/src/main/java/io/legado/app/core/skindeepen/texture/TextureResolver.kt",
+      "main_lines": 103,
+      "rescue_lines": 104,
+      "changed_lines": 1,
+      "first_diff": "// 0x811c9dc5 超 Int 正值域，按 32 位补码落成有符号十进制初值，散列口径不变。"
+    }
+  ]
+}

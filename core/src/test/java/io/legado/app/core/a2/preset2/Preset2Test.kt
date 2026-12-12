@@ -58,7 +58,7 @@ class Preset2Test {
     // 正常：单步迁移升到目标版本。
     @Test
     fun migrateSingleStepReachesTarget() {
-        val step = MigrationStep(1, 2) { c -> c.copy(values = c.values + "new" to "x") }
+        val step = MigrationStep(1, 2) { c -> c.copy(values = c.values + ("new" to "x")) }
         val result = PresetMigrator.migrate(config(1, "a" to "1"), 2, listOf(step))
         assertEquals(2, result.result.version)
         assertEquals("x", result.result.values.getValue("new"))
@@ -69,8 +69,8 @@ class Preset2Test {
     @Test
     fun migrateMultiStepChain() {
         val steps = listOf(
-            MigrationStep(1, 2) { it.copy(values = it.values + "s1" to "1") },
-            MigrationStep(2, 3) { it.copy(values = it.values + "s2" to "2") },
+            MigrationStep(1, 2) { it.copy(values = it.values + ("s1" to "1")) },
+            MigrationStep(2, 3) { it.copy(values = it.values + ("s2" to "2")) },
         )
         val result = PresetMigrator.migrate(config(1), 3, steps)
         assertEquals(3, result.result.version)
