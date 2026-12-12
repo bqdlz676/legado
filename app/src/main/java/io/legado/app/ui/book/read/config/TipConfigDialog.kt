@@ -407,7 +407,8 @@ class TipConfigDialog : BaseDialogFragment(R.layout.dialog_tip_config),
             okButton {
                 save(dialogBinding.editTemplate.editableText.toString())
                 initTipValues()
-                postEvent(EventBus.UP_CONFIG, arrayListOf(2))
+                // 模板改的是页眉 / 页脚渲染内容：2 刷样式行，6 刷正文渲染（upContent），漏 6 则旧模板文案不回显。
+                postEvent(EventBus.UP_CONFIG, arrayListOf(2, 6))
             }
             cancelButton()
         }

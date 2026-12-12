@@ -62,7 +62,12 @@ class ReadRecordSnapshotContractTest {
     @Test
     fun `history backup keeps read record file enabled`() {
         val backup = projectFile("src/main/java/io/legado/app/help/storage/Backup.kt")
-        assertTrue(backup.contains("addAll(listOf(\"readRecord.json\", \"searchHistory.json\"))"))
+        // history 分组白名单（X117 起含逐日明细 readDailyRecords.json）：阅读进度、搜索历史、
+        // 逐日明细同组落包；关掉历史分组时三者一并出包。
+        val historyGroup = backup.substringAfter("historyContentKey")
+        assertTrue(historyGroup.contains("\"readRecord.json\""))
+        assertTrue(historyGroup.contains("\"searchHistory.json\""))
+        assertTrue(historyGroup.contains("\"readDailyRecords.json\""))
         assertTrue(backup.contains("prepareReadRecordBackup(appDb.readRecordDao.all"))
         assertTrue(backup.contains("\"readRecord.json\", backupPath"))
     }

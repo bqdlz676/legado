@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Test
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 
@@ -30,7 +31,9 @@ class LazyPrefTest {
         val threads = 200
         val start = CountDownLatch(1)
         val barrier = CountDownLatch(threads)
-        val values = ArrayList<String>(threads)
+        // 并发收集必须用线程安全列表：200 线程同时 add 普通 ArrayList 会在扩容竞态下丢条目，
+        // 与委托「首读只初始化一次」的契约无关；once-only 计数断言（reads==1）保持不变。
+        val values = CopyOnWriteArrayList<String>()
 
         repeat(threads) {
             thread {

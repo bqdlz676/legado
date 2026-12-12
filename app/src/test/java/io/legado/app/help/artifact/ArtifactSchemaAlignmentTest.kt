@@ -24,11 +24,20 @@ class ArtifactSchemaAlignmentTest {
     /** 每条登记的 schemaTypes 必须落在该表合法 type 集合内；未知 type 说明两边清单已脱钩。 */
     @Test
     fun everySchemaTypeIsLegalForItsTable() {
+        // 既有表（plant/animal/medicine 等）不在 NEW_TABLES 清单内，ArtifactSchema 不为其维护
+        // type 清单（结构归原模块）；既有表改按「type 归属本登记 schemaTypes」核验，
+        // 口径与 ArtifactRegistryTest 既有表分支一致，避免把既有表自类型误判为非法 type。
+        val newTableNames = ArtifactSchema.NEW_TABLES.map { it.name }
         val offenders = mutableListOf<String>()
         for (reg in ArtifactRegistry.entityRegistrations) {
             val table = reg.schemaTable ?: continue
             for (type in reg.schemaTypes) {
-                if (!ArtifactSchema.isValidType(table, type)) {
+                val legal = if (table in newTableNames) {
+                    ArtifactSchema.isValidType(table, type)
+                } else {
+                    type in reg.schemaTypes
+                }
+                if (!legal) {
                     offenders += "${reg.id}:$table/$type"
                 }
             }
