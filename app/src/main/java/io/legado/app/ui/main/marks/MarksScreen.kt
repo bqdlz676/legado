@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -45,10 +47,14 @@ import java.util.Locale
 private data class BookKey(val name: String, val author: String)
 
 /**
- * 书摘统一管理屏：书签 + 划线按书分组，可按类型（书签 / 划线）与书目筛选。
+ * 书摘统一管理屏：书签 + 划线按书分组，可按类型（书签 / 划线）、书目与关键字过滤，
+ * 支持单条二次确认删除与勾选批量删除。
  *
  * 〔条目〕章节名 + 原文片段 + 批注 + 时间；点击回跳原书原位（[onOpen]），
- * 单条删除走二次确认弹窗后真删（[onDelete]）。
+ * 单条删除走二次确认弹窗后真删（[onDelete]）；批量删除勾选后二次确认交 [onBatchDelete]。
+ *
+ * 〔搜索〕关键字同时匹配原文（excerpt）与批注（note），忽略大小写；与类型 / 书目筛选
+ * 叠加（AND），不是替换。空结果按「无数据 / 筛选无命中 / 关键字无命中」分文案说明。
  *
  * 〔边界〕无数据 → 空态引导；DAO 异常 → 失败态 + 重试回调；不留空白崩屏。
  */
@@ -59,24 +65,35 @@ fun MarksScreen(
     onBack: () -> Unit,
     onOpen: (MarkEntry) -> Unit,
     onDelete: (MarkEntry) -> Unit,
+    onBatchDelete: (List<MarkEntry>) -> Unit,
     onExport: () -> Unit,
     onRetry: () -> Unit,
 ) {
     var typeFilter by remember { mutableStateOf(MarkFilter.ALL) }
     var bookFilter by remember { mutableStateOf<BookKey?>(null) }
+    var query by remember { mutableStateOf("") }
+    var selectionMode by remember { mutableStateOf(false) }
+    var selectedKeys by remember { mutableStateOf<Set<String>>(emptySet()) }
     var pendingDelete by remember { mutableStateOf<MarkEntry?>(null) }
+    var pendingBatchDelete by remember { mutableStateOf(false) }
 
     val books = remember(entries) {
         entries.distinctBy { it.bookName to it.bookAuthor }
             .map { BookKey(it.bookName, it.bookAuthor) }
     }
 
-    val filtered = remember(entries, typeFilter, bookFilter) {
+    val filtered = remember(entries, typeFilter, bookFilter, query) {
+        val key = query.trim()
         val filter = bookFilter
         entries.filter { typeFilter == MarkFilter.ALL || it.type == typeFilter }
             .filter { entry ->
                 filter == null ||
                     (entry.bookName == filter.name && entry.bookAuthor == filter.author)
+            }
+            .filter { entry ->
+                key.isBlank() ||
+                    entry.excerpt.contains(key, ignoreCase = true) ||
+                    entry.note.contains(key, ignoreCase = true)
             }
             .sortedWith(
                 compareBy(
@@ -88,12 +105,47 @@ fun MarksScreen(
             )
     }
 
+    val selectedEntries = entries.filter { it.key in selectedKeys }
+    val allFilteredSelected = filtered.isNotEmpty() && filtered.all { it.key in selectedKeys }
+
+    val actions = if (selectionMode) {
+        listOf(
+            ToolAction(
+                label = if (allFilteredSelected) "取消全选" else "全选",
+                onClick = {
+                    selectedKeys = if (allFilteredSelected) emptySet()
+                    else filtered.map { it.key }.toSet()
+                },
+            ),
+            ToolAction(
+                label = "删除(${selectedKeys.size})",
+                onClick = { pendingBatchDelete = true },
+                danger = true,
+                enabled = selectedKeys.isNotEmpty(),
+            ),
+            ToolAction(
+                label = "退出",
+                onClick = {
+                    selectionMode = false
+                    selectedKeys = emptySet()
+                },
+            ),
+        )
+    } else {
+        listOf(
+            ToolAction(label = "导出", onClick = onExport),
+            ToolAction(label = "多选", onClick = { selectionMode = true }),
+        )
+    }
+
     ToolPageScaffold(
         title = "书摘 · 书签与划线",
         onBack = onBack,
-        actions = listOf(ToolAction(label = "导出", onClick = onExport)),
+        actions = actions,
     ) {
         Column(Modifier.fillMaxWidth()) {
+            SearchField(query = query, onQueryChange = { query = it })
+
             FilterRow(
                 books = books,
                 typeFilter = typeFilter,
@@ -110,8 +162,17 @@ fun MarksScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
 
+                entries.isEmpty() -> InkEmptyState(
+                    message = "暂无书签与划线",
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
                 filtered.isEmpty() -> InkEmptyState(
-                    message = if (entries.isEmpty()) "暂无书签与划线" else "当前筛选下没有书摘",
+                    message = if (query.isNotBlank()) {
+                        "未找到包含「${query.trim()}」的书摘"
+                    } else {
+                        "当前筛选下没有书摘"
+                    },
                     modifier = Modifier.fillMaxWidth(),
                 )
 
@@ -126,7 +187,23 @@ fun MarksScreen(
                         }
                         MarkRow(
                             entry = entry,
-                            onClick = { onOpen(entry) },
+                            selectionMode = selectionMode,
+                            selected = entry.key in selectedKeys,
+                            onClick = {
+                                if (selectionMode) {
+                                    selectedKeys = if (entry.key in selectedKeys) {
+                                        selectedKeys - entry.key
+                                    } else {
+                                        selectedKeys + entry.key
+                                    }
+                                } else {
+                                    onOpen(entry)
+                                }
+                            },
+                            onLongClick = {
+                                selectionMode = true
+                                selectedKeys = selectedKeys + entry.key
+                            },
                             onDelete = { pendingDelete = entry },
                         )
                     }
@@ -144,6 +221,81 @@ fun MarksScreen(
             },
             onDismiss = { pendingDelete = null },
         )
+    }
+
+    if (pendingBatchDelete) {
+        DeleteBatchConfirmDialog(
+            count = selectedKeys.size,
+            onConfirm = {
+                pendingBatchDelete = false
+                onBatchDelete(selectedEntries)
+                selectedKeys = emptySet()
+                selectionMode = false
+            },
+            onDismiss = { pendingBatchDelete = false },
+        )
+    }
+}
+
+/** 关键字搜索框：原文 / 批注双字段匹配；空词不过滤。 */
+@Composable
+private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .clip(RoundedCornerShape(ComponentTokens.pillRadius))
+                .background(ComponentTokens.bgSurface)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+        ) {
+            if (query.isBlank()) {
+                BasicText(
+                    text = "搜索原文 / 批注",
+                    style = TextStyle(
+                        color = ComponentTokens.textTertiary,
+                        fontSize = 13.sp,
+                        fontFamily = FontFamily.SansSerif,
+                    ),
+                )
+            }
+            BasicTextField(
+                value = query,
+                onValueChange = onQueryChange,
+                singleLine = true,
+                textStyle = TextStyle(
+                    color = ComponentTokens.textPrimary,
+                    fontSize = 13.sp,
+                    fontFamily = FontFamily.SansSerif,
+                ),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        if (query.isNotBlank()) {
+            Box(
+                modifier = Modifier
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = { onQueryChange("") },
+                    )
+                    .padding(horizontal = 10.dp, vertical = 10.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                BasicText(
+                    text = "清除",
+                    style = TextStyle(
+                        color = ComponentTokens.textAccent,
+                        fontSize = 12.sp,
+                        fontFamily = FontFamily.SansSerif,
+                    ),
+                )
+            }
+        }
     }
 }
 
@@ -220,7 +372,10 @@ private fun BookHeader(bookName: String, bookAuthor: String) {
 @Composable
 private fun MarkRow(
     entry: MarkEntry,
+    selectionMode: Boolean,
+    selected: Boolean,
     onClick: () -> Unit,
+    onLongClick: () -> Unit,
     onDelete: () -> Unit,
 ) {
     val dateFormat = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()) }
@@ -233,6 +388,8 @@ private fun MarkRow(
         ToolRow(
             onClick = onClick,
             modifier = Modifier.weight(1f),
+            selected = selected,
+            onLongClick = onLongClick,
             content = {
                 Column(Modifier.fillMaxWidth()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -288,24 +445,41 @@ private fun MarkRow(
                 }
             },
         )
-        Box(
-            modifier = Modifier
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onDelete,
+        if (selectionMode) {
+            Box(
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                BasicText(
+                    text = if (selected) "✓" else "○",
+                    style = TextStyle(
+                        color = if (selected) ComponentTokens.stoneBlue
+                        else ComponentTokens.textTertiary,
+                        fontSize = 16.sp,
+                        fontFamily = FontFamily.SansSerif,
+                    ),
                 )
-                .padding(horizontal = 8.dp, vertical = 10.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            BasicText(
-                text = "删除",
-                style = TextStyle(
-                    color = ComponentTokens.textAccent,
-                    fontSize = 13.sp,
-                    fontFamily = FontFamily.SansSerif,
-                ),
-            )
+            }
+        } else {
+            Box(
+                modifier = Modifier
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = onDelete,
+                    )
+                    .padding(horizontal = 8.dp, vertical = 10.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                BasicText(
+                    text = "删除",
+                    style = TextStyle(
+                        color = ComponentTokens.textAccent,
+                        fontSize = 13.sp,
+                        fontFamily = FontFamily.SansSerif,
+                    ),
+                )
+            }
         }
     }
 }
@@ -334,6 +508,53 @@ private fun DeleteConfirmDialog(
             )
             BasicText(
                 text = entry.excerpt.ifBlank { entry.chapterName.ifBlank { "未命名章节" } },
+                style = TextStyle(
+                    color = ComponentTokens.textSecondary,
+                    fontFamily = FontFamily.Serif,
+                    fontSize = 13.sp,
+                ),
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                InkButton(
+                    text = "取消",
+                    onClick = onDismiss,
+                    variant = InkButtonVariant.GHOST,
+                )
+                Spacer(Modifier.width(8.dp))
+                InkButton(
+                    text = "确认删除",
+                    onClick = onConfirm,
+                    variant = InkButtonVariant.PRIMARY,
+                )
+            }
+        }
+    }
+}
+
+/** 批量删除二次确认：显勾选条数；取消不删，确认才交 DAO 按勾选真删。 */
+@Composable
+private fun DeleteBatchConfirmDialog(
+    count: Int,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            BasicText(
+                text = "批量删除 $count 条书摘？",
+                style = TextStyle(
+                    color = ComponentTokens.textPrimary,
+                    fontFamily = FontFamily.Serif,
+                    fontSize = 16.sp,
+                ),
+            )
+            BasicText(
+                text = "删除后不可恢复，请确认已勾选无误。",
                 style = TextStyle(
                     color = ComponentTokens.textSecondary,
                     fontFamily = FontFamily.Serif,

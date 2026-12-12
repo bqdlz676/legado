@@ -20,7 +20,6 @@ import io.legado.app.utils.startActivityForBook
 import io.legado.app.utils.toastOnUi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -28,8 +27,8 @@ import kotlinx.coroutines.withContext
 /**
  * 书摘统一管理页（书签 + 划线）。
  *
- * 〔数据〕书签走 [io.legado.app.data.dao.BookmarkDao.flowAll] 全量流；划线表无全量流，
- * 走 DAO 同步查询 [io.legado.app.data.dao.BookHighlightDao.all] 包一层 flow，删除后手动重查。
+ * 〔数据〕书签、划线两表均走 DAO 全量 Flow 真订阅（书签 `bookmarkDao.flowAll`、
+ * 划线 `bookHighlightDao.flowAll`）；表内新增 / 删除由 Room 自动补发，页内不做手动重查。
  * 两条源均回真实 DAO，不接内存假数据。
  *
  * 〔跳转〕复用既有阅读页口径：[startActivityForBook] 先落 `bookUrl`，再补 `index` / `chapterPos`；
@@ -79,7 +78,7 @@ class MarksActivity : VMBaseActivity<ViewBinding, MarksViewModel>() {
 
     private fun collectHighlights() {
         lifecycleScope.launch {
-            flow { emit(appDb.bookHighlightDao.all) }
+            appDb.bookHighlightDao.flowAll()
                 .catch {
                     AppLog.put("书摘页读取划线失败\n${it.localizedMessage}", it)
                     loadFailed = true
@@ -89,19 +88,6 @@ class MarksActivity : VMBaseActivity<ViewBinding, MarksViewModel>() {
                     highlights.clear()
                     highlights.addAll(list)
                 }
-        }
-    }
-
-    /** 删除后手动重查划线表（无全量流）；书签由 flowAll 自动补发。 */
-    private fun refreshHighlights() {
-        lifecycleScope.launch {
-            val list = withContext(Dispatchers.IO) {
-                runCatching { appDb.bookHighlightDao.all }
-                    .onFailure { AppLog.put("书摘页刷新划线失败\n${it.localizedMessage}", it) }
-                    .getOrDefault(emptyList())
-            }
-            highlights.clear()
-            highlights.addAll(list)
         }
     }
 
@@ -117,6 +103,7 @@ class MarksActivity : VMBaseActivity<ViewBinding, MarksViewModel>() {
                 onBack = { onBackPressedDispatcher.onBackPressed() },
                 onOpen = ::openMark,
                 onDelete = ::requestDelete,
+                onBatchDelete = ::requestBatchDelete,
                 onExport = { exportDir.launch { requestCode = REQUEST_EXPORT } },
                 onRetry = {
                     loadFailed = false
@@ -128,9 +115,14 @@ class MarksActivity : VMBaseActivity<ViewBinding, MarksViewModel>() {
     }
 
     private fun requestDelete(entry: MarkEntry) {
-        viewModel.delete(entry, onSuccess = {
-            if (entry is MarkEntry.HighlightEntry) refreshHighlights()
-        })
+        viewModel.delete(entry, onSuccess = { })
+    }
+
+    /** 批量真删：删勾选条目，成功回显删除条数；列表由全量 Flow 自动补发。 */
+    private fun requestBatchDelete(entries: List<MarkEntry>) {
+        viewModel.deleteSelected(entries) { count ->
+            toastOnUi("已删除 $count 条书摘")
+        }
     }
 
     private fun openMark(entry: MarkEntry) {

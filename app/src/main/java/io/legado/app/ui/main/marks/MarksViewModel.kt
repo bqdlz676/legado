@@ -13,18 +13,18 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * 书摘管理页 ViewModel：单条删除与文本导出。
+ * 书摘管理页 ViewModel：单条删除、批量删除与文本导出。
  *
  * 〔数据源〕全部回真实 DAO：书签 `appDb.bookmarkDao`、划线 `appDb.bookHighlightDao`；
- * 不在 ViewModel 内造假数据快照。导出走 SAF 选目录建文件写流，回显文件名 / 路径 / 体积。
+ * 两表均走全量 Flow 真订阅，删除由 Flow 自动补发，不在 ViewModel 内造假数据快照。
+ * 导出走 SAF 选目录建文件写流，回显文件名 / 路径 / 体积。
  */
 class MarksViewModel(application: Application) : BaseViewModel(application) {
 
     /**
-     * 单条真删：书签回书签表，划线回划线表；删除成功回调交 Activity 刷新列表。
+     * 单条真删：书签回书签表，划线回划线表；删除结果由全量 Flow 自动推回列表。
      *
-     * 〔边界〕划线表无「全量 Flow」，删除后需 Activity 手动重查；DAO 抛错收口
-     * [AppLog] 与可读 toast，不把整页打成死态。
+     * 〔边界〕DAO 抛错收口 [AppLog] 与可读 toast，不把整页打成死态。
      */
     fun delete(entry: MarkEntry, onSuccess: () -> Unit) {
         execute {
@@ -34,6 +34,23 @@ class MarksViewModel(application: Application) : BaseViewModel(application) {
             }
         }.onSuccess { onSuccess() }
             .onError { AppLog.put("删除书摘失败\n${it.localizedMessage}", it, true) }
+    }
+
+    /**
+     * 批量真删：按类型分两批回写原表（书签表 / 划线表），成功回调回显删除条数。
+     *
+     * 〔口径〕只删勾选条目，未勾不动；删除结果由全量 Flow 自动补发。
+     * 〔边界〕DAO 抛错收口 [AppLog] 与可读 toast，已成功落库的部分不回滚、不假报全量。
+     */
+    fun deleteSelected(entries: List<MarkEntry>, onSuccess: (Int) -> Unit) {
+        execute {
+            val bookmarks = entries.filterIsInstance<MarkEntry.BookmarkEntry>().map { it.bookmark }
+            val highlights = entries.filterIsInstance<MarkEntry.HighlightEntry>().map { it.highlight }
+            if (bookmarks.isNotEmpty()) appDb.bookmarkDao.delete(*bookmarks.toTypedArray())
+            if (highlights.isNotEmpty()) appDb.bookHighlightDao.delete(*highlights.toTypedArray())
+            entries.size
+        }.onSuccess { onSuccess(it) }
+            .onError { AppLog.put("批量删除书摘失败\n${it.localizedMessage}", it, true) }
     }
 
     /**

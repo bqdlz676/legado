@@ -18,6 +18,16 @@ interface BookHighlightDao {
     )
     val all: List<BookHighlight>
 
+    /**
+     * 全量响应式流：与书签 DAO 的 flowAll 同口径（按书名 / 作者 / 章节序 / 章节位排序），
+     * 供书摘统一管理页真订阅；表内新增 / 删除由 Room 自动补发，页内不再手动重查。
+     */
+    @Query(
+        """select * from highlights
+        order by bookName collate localized, bookAuthor collate localized, chapterIndex, chapterPos, time"""
+    )
+    fun flowAll(): Flow<List<BookHighlight>>
+
     @Query(
         """select * from highlights
         where bookUrl = :bookUrl
