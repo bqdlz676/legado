@@ -9,10 +9,8 @@ import android.graphics.RectF
 import android.graphics.Shader
 import io.legado.app.core.compute.card.CardCommandBuilder
 import io.legado.app.core.compute.card.CardPlate
-import io.legado.app.core.compute.card.CardPlates
 import io.legado.app.core.compute.card.DrawCommand
 import io.legado.app.core.compute.card.TextAlign
-import io.legado.app.core.compute.card.WrapMode
 import io.legado.app.core.compute.card.watermark.mark.WatermarkBox
 import io.legado.app.ui.book.read.ink.InkFonts
 import kotlin.math.min
@@ -42,8 +40,11 @@ object ShareCardRenderer {
     /** 水印斜纹文案在格内的字号（px）；格距由内核网格预算给定，足够容纳短印文。 */
     private const val TILE_TEXT_FONT_PX: Int = 18
 
-    /** 竖排相邻列列间距（px）：与桥接件列距同口径，列厚 = 正文 1 em。 */
-    private const val COL_GAP_PX: Int = 8
+    /** 斜纹格内上下左右内边距（px）：与桥接件折行口径同值，印文不贴格边线。 */
+    private const val TILE_CELL_PAD_PX: Int = 10
+
+    /** 斜纹格内行高系数：字号 × 系数，多行之间留呼吸，不叠字。 */
+    private const val TILE_LINE_HEIGHT_FACTOR: Float = 1.25f
 
     /**
      * 把一帧离屏渲染成位图。
@@ -66,11 +67,6 @@ object ShareCardRenderer {
 
         frame.commands.forEach { command ->
             drawCommand(canvas, kit, command, frame.plate)
-        }
-
-        // 竖排正文列：指令层只落书名 / 出处带，正文列由本层按列序自右向左逐字下排。
-        if (frame.bodyMode == WrapMode.Vertical) {
-            drawVerticalBody(canvas, kit, frame)
         }
 
         frame.watermark?.let { placement ->
@@ -197,32 +193,6 @@ object ShareCardRenderer {
         return sb.toString() + ellipsis
     }
 
-    /**
-     * 竖排正文落位：每列一条 [WrappedLine]，列自右向左（列 0 最右），列内字自上而下逐字下排；
-     * 列厚 = 正文 1 em，列距 [COL_GAP_PX]。列高已由桥接件按版心高预算折字容量，不在列内截字、
-     * 不做行宽省略号收口；超长摘录由桥接件按列数分页到下一卡帧。
-     */
-    private fun drawVerticalBody(canvas: Canvas, kit: PaintKit, frame: ShareCardFrame) {
-        val plate = frame.plate
-        val paint = kit.text
-        paint.typeface = InkFonts.viewTypeface
-        paint.textSize = CardCommandBuilder.BODY_SIZE_PX.toFloat()
-        paint.color = CardCommandBuilder.COLOR_INK.toArgb()
-
-        val em = CardPlates.BODY_LINE_PX.toFloat()
-        val gap = COL_GAP_PX.toFloat()
-        val innerRight = plate.widthPx - plate.paddingPx
-        frame.bodyLines.forEachIndexed { col, line ->
-            if (line.text.isEmpty()) return@forEachIndexed
-            val left = innerRight - (col + 1) * em - col * gap
-            line.text.forEachIndexed { row, ch ->
-                val y = plate.bodyTopPx + row * em
-                val baseline = y + (-paint.fontMetrics.ascent)
-                canvas.drawText(ch.toString(), left, baseline, paint)
-            }
-        }
-    }
-
     // ── 水印叠层 ──────────────────────────────────────────────────────────
 
     private fun drawWatermark(canvas: Canvas, kit: PaintKit, placement: WatermarkPlacement) {
@@ -255,36 +225,34 @@ object ShareCardRenderer {
         canvas.drawText(placement.text, x, baseline, paint)
     }
 
-    /**
-     * 整幅斜纹：格内印文按内核固定档角旋转；署名条相交格已由内核剔除，不再叠画。
-     *
-     * X54 折行落笔：文案按格宽折成多行（见 [ShareCardLayoutBridge]），格内逐行水平居中、
-     * 整组垂直居中；行高超出格高的行自末行裁掉，不画出格界压邻格 / 正文。折行序列为空时
-     * 回落整串单行兜底，保证旧调用面不丢文案。
-     */
+    /** 整幅斜纹：格内印文按内核固定档角旋转；署名条相交格已由内核剔除，不再叠画。 */
     private fun drawTiled(canvas: Canvas, kit: PaintKit, placement: WatermarkPlacement.Tiled) {
         val paint = kit.watermark
         paint.textSize = TILE_TEXT_FONT_PX.toFloat()
         paint.typeface = InkFonts.viewTypeface
         paint.color = CardCommandBuilder.COLOR_GOLD.withAlpha(placement.opacity)
         val angle = placement.angle.degrees.toFloat()
-        val lines = placement.lines.ifEmpty { listOf(placement.text) }
-        val lineHeight = TILE_TEXT_FONT_PX * 1.2f
+        val lineHeight = TILE_TEXT_FONT_PX * TILE_LINE_HEIGHT_FACTOR
+        // 格内折行序列由桥接件按格宽切好；空序列兜底单行原文，保持旧短印文路径。
+        val sourceLines = placement.lines.ifEmpty { listOf(placement.text) }
         placement.kept.forEach { cell ->
             val cx = cell.x + cell.width / 2f
             val cy = cell.y + cell.height / 2f
-            // 格高裁行：容不下的行不画，只留格内放得下的前若干行。
-            val maxLines = (cell.height / lineHeight).toInt().coerceAtLeast(1)
-            val visible = lines.take(maxLines)
-            val blockHeight = visible.size * lineHeight
-            var lineTop = cy - blockHeight / 2f
+            val innerW = (cell.width - TILE_CELL_PAD_PX * 2).coerceAtLeast(1)
+            val innerH = (cell.height - TILE_CELL_PAD_PX * 2).coerceAtLeast(1)
+            // 格高裁行：只画格内放得下的行，超出行数整行不画（不缩字硬塞、不压字、不出格）。
+            val maxLines = (innerH / lineHeight).toInt().coerceAtLeast(1)
+            val lines = if (sourceLines.size > maxLines) sourceLines.take(maxLines) else sourceLines
+            val totalH = lines.size * lineHeight
+            var y = cy - totalH / 2f + TILE_TEXT_FONT_PX * 0.35f
             canvas.save()
             canvas.rotate(angle, cx, cy)
-            visible.forEach { line ->
+            lines.forEach { rawLine ->
+                // 格宽超宽守卫：末格偏窄时按宽贪心取字 + 省略号，不画出格边。
+                val line = ellipsizeToWidth(rawLine, paint, innerW)
                 val width = paint.measureText(line)
-                val baseline = lineTop + (-paint.fontMetrics.ascent)
-                canvas.drawText(line, cx - width / 2f, baseline, paint)
-                lineTop += lineHeight
+                canvas.drawText(line, cx - width / 2f, y, paint)
+                y += lineHeight
             }
             canvas.restore()
         }

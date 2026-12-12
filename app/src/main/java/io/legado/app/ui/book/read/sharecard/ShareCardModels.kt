@@ -4,8 +4,6 @@ import android.net.Uri
 import io.legado.app.core.compute.card.CardPlate
 import io.legado.app.core.compute.card.DrawCommand
 import io.legado.app.core.compute.card.ExportTask
-import io.legado.app.core.compute.card.WrappedLine
-import io.legado.app.core.compute.card.WrapMode
 import io.legado.app.core.compute.card.watermark.mark.WatermarkBox
 import io.legado.app.core.compute.card.watermark.mark.WatermarkFit
 import io.legado.app.core.compute.card.watermark.mark.WatermarkKind
@@ -36,7 +34,6 @@ import io.legado.app.core.compute.card.watermark.tile.TileLattice
  * @property chapterTitle 章节标题（出处段）；可空白。
  * @property excerpt 摘正文；空白整张卡不生成。
  * @property progressText 进度脚注文案（章节序 / 百分比）；可空白，缺省不出现在脚注。
- * @property vertical 正文是否竖排（换列）；false = 横排逐行，与阅读页竖排方向同源。
  */
 data class ShareCardInput(
     val bookTitle: String,
@@ -44,7 +41,6 @@ data class ShareCardInput(
     val chapterTitle: String,
     val excerpt: String,
     val progressText: String,
-    val vertical: Boolean = false,
 )
 
 /**
@@ -55,7 +51,7 @@ data class ShareCardInput(
  * @property anchor 角标锚点角；仅 [WatermarkKind.CornerStamp] 取用。
  * @property marginPx 安全边距（px）；越界钳制由内核 `WatermarkBox.clamp` 收口。
  * @property opacityOverride 自定义不透明度 0..1；null 取内核亮底档（0.12），越界由内核钳制。
- * @property stampText 角标 / 斜纹文案；null 回落署名拼装（作者 · 出处）。
+ * @property stampText 署名 / 水印文案覆盖（三档通用）：角标 / 斜纹作水印印文；署名条档非空时替代出处脚注作署名；null 回落署名拼装（作者 · 出处）。
  */
 data class ShareWatermarkConfig(
     val enabled: Boolean,
@@ -80,12 +76,7 @@ sealed class WatermarkPlacement {
         val text: String,
     ) : WatermarkPlacement()
 
-    /**
-     * 整幅斜纹：满版网格 + 固定档旋转角；署名条相交格已整格剔除。
-     *
-     * @property lines 斜纹文案按格宽折行后的行序列（X54）；渲染层格内逐行居中落笔，
-     * 超格高的行裁掉，不再把长文案压成单行画出格界。空序列时渲染层回落 [text] 单行兜底。
-     */
+    /** 整幅斜纹：满版网格 + 固定档旋转角；署名条相交格已整格剔除。 */
     data class Tiled(
         val lattice: TileLattice,
         val angle: RotationAngle,
@@ -94,6 +85,7 @@ sealed class WatermarkPlacement {
         val trace: WatermarkTrace,
         val opacity: Float,
         val text: String,
+        /** 格内折行序列（按格宽切好，行序自上而下）；空序列时渲染层回退单行原文。 */
         val lines: List<String> = emptyList(),
     ) : WatermarkPlacement()
 
@@ -114,9 +106,7 @@ sealed class WatermarkPlacement {
  * @property pageIndex 页序号（从 0 起）；长文摘分页时逐页一条。
  * @property pageCount 总页数；单卡为 1。
  * @property plate 三段版式丈量（书名 / 正文 / 出处带高与顶边 y）。
- * @property commands 有序中性绘制指令（矩形 / 线 / 文本）；竖排正文列由 [bodyLines] 交渲染层逐字下排。
- * @property bodyMode 正文书写方向（横排逐行 / 竖排换列）；随帧带出供渲染层选坐标口径。
- * @property bodyLines 正文行 / 列序列；竖排时每段一条列文本，列序自右向左。
+ * @property commands 有序中性绘制指令（矩形 / 线 / 文本）。
  * @property watermark 水印落点；关闭或无水印时为 null。
  */
 data class ShareCardFrame(
@@ -125,8 +115,6 @@ data class ShareCardFrame(
     val pageCount: Int,
     val plate: CardPlate,
     val commands: List<DrawCommand>,
-    val bodyMode: WrapMode = WrapMode.Horizontal,
-    val bodyLines: List<WrappedLine> = emptyList(),
     val watermark: WatermarkPlacement?,
 )
 
@@ -157,5 +145,58 @@ data class ExportedCard(
  */
 data class ShareCardExportResult(
     val items: List<ExportedCard>,
+    val failureReason: String?,
+)
+
+/**
+ * 一条来自真实划线 / 书签的书摘候选（多选清单条目；三期多选书摘用）。
+ *
+ * @property uid 回源键：来源 + 时间戳，供多选集合去重与回查 DAO 记录。
+ * @property input 装配分享卡所需的五要素入参。
+ * @property sourceLabel 来源标注：「划线」或「书签」，落卡出处段与清单分组展示。
+ */
+data class ShareExcerpt(
+    val uid: String,
+    val input: ShareCardInput,
+    val sourceLabel: String,
+)
+
+/**
+ * 批量导出选项（三期多选多卡 + 长图拼接）。
+ *
+ * @property stitchLongImage 多卡时是否再纵向拼接一张长图；单卡不拼。
+ * @property gapPx 长图卡间留白（px）；不随卡面缩放。
+ */
+data class ShareCardBatchOptions(
+    val stitchLongImage: Boolean = true,
+    val gapPx: Int = 48,
+)
+
+/**
+ * 长图拼接产物回执：与单卡 [ExportedCard] 同口径回显路径 / 尺寸 / 体积，另记卡数。
+ *
+ * @property cardCount 拼入长图的卡片张数。
+ */
+data class LongImageExport(
+    val fileName: String,
+    val uri: Uri?,
+    val pathText: String,
+    val widthPx: Int,
+    val heightPx: Int,
+    val byteSize: Long,
+    val cardCount: Int,
+)
+
+/**
+ * 批量导出结果：成功单卡条目 + 可选长图 + 确定失败原因。
+ *
+ * @property items 成功落盘的单卡条目；部分失败时为已成功部分。
+ * @property longImage 长图拼接产物；未拼接 / 拼接失败为 null。
+ * @property failureReason 失败原因文案；null 表示全部成功。空摘录 / 渲染异常 / 存储不足 / 落盘异常
+ * 均收口在此，不向 UI 抛异常。
+ */
+data class ShareCardBatchResult(
+    val items: List<ExportedCard>,
+    val longImage: LongImageExport?,
     val failureReason: String?,
 )
