@@ -6,10 +6,10 @@
  "terrainFocus": {
   "radius": 40,
   "center": [
-   23.97,
-   38.15
+   23.96278,
+   38.15317
   ],
-  "centerName": "马拉松平原（希腊雅典东北）"
+  "centerName": "马拉松平原（希腊 Marathónas 附近）"
  },
  "duration": 12,
  "victory": {
@@ -183,7 +183,7 @@
   }
  ],
  "_notes": [
-  "双方兵力希罗多德未载可靠整数，strength 置 null；坐标为公开地理事实概位，待世界地名层复核。"
+  "坐标校位：center 取自 geonames 世界快照 geonames-20261202/GR.txt「Marathónas」（PPLA3）条目坐标；本点为今地同名聚落概位，非古战场遗址实测，confidence 不升档。"
  ],
  "dir": "world"
 }

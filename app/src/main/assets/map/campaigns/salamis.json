@@ -6,10 +6,10 @@
  "terrainFocus": {
   "radius": 40,
   "center": [
-   23.5,
-   37.95
+   23.50433,
+   37.94183
   ],
-  "centerName": "萨拉米斯岛（希腊雅典西南海湾）"
+  "centerName": "萨拉米斯岛（希腊雅典西南海湾，Nisí Salamína）"
  },
  "duration": 12,
  "victory": {
@@ -183,7 +183,8 @@
   }
  ],
  "_notes": [
-  "舰船数非兵力；双方兵员《历史》未载整数，strength 置 null。"
+  "舰船数非兵力；双方兵员《历史》未载整数，strength 置 null。",
+  "坐标校位：center 取自 geonames 世界快照 geonames-20261202/GR.txt「Nisí Salamína」（ISL 岛名条目）坐标；海战战场在岛与阿提卡之间海峡，本点为岛屿概位，confidence 不升档。"
  ],
  "dir": "world"
 }

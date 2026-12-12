@@ -6,10 +6,10 @@
  "terrainFocus": {
   "radius": 40,
   "center": [
-   22.53,
-   38.79
+   22.53617,
+   38.79594
   ],
-  "centerName": "温泉关（希腊马利亚湾沿岸）"
+  "centerName": "温泉关（希腊马利亚湾沿岸，Thermopylae 隘口）"
  },
  "duration": 12,
  "victory": {
@@ -184,7 +184,8 @@
   }
  ],
  "_notes": [
-  "三百斯巴达人为《历史》明载；联军总数与波斯兵力数字诸说不一，strength 置 null。"
+  "三百斯巴达人为《历史》明载；联军总数与波斯兵力数字诸说不一，strength 置 null。",
+  "坐标校位：center 取自 geonames 世界快照 geonames-20261202/GR.txt「Thermopylae」（BTL 古战场条目）坐标；本点为隘口概位，非遗址实测，confidence 不升档。"
  ],
  "dir": "world"
 }
