@@ -2,6 +2,7 @@ package io.legado.app.ui.book.read.typography
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -135,7 +137,11 @@ internal fun TypoToggleRow(
             modifier = Modifier
                 .size(width = 88.dp, height = 32.dp)
                 .background(ComponentTokens.bgSurface, RoundedCornerShape(50))
-                .clickable(indication = null, onClick = onToggle),
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onToggle,
+                ),
             contentAlignment = Alignment.Center,
         ) {
             BasicText(
@@ -162,7 +168,12 @@ private fun StepperButton(
             .size(32.dp)
             .alpha(if (enabled) 1f else ComponentTokens.disabledAlpha)
             .background(ComponentTokens.bgSurface, RoundedCornerShape(50))
-            .clickable(enabled = enabled, indication = null, onClick = onClick),
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                enabled = enabled,
+                onClick = onClick,
+            ),
         contentAlignment = Alignment.Center,
     ) {
         BasicText(

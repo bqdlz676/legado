@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -336,7 +337,7 @@ private fun StatsWeekChart(week: List<ReadStatsModel.DayPoint>) {
 
 /** 单根柱：净时长越高柱体越高、金档越深；零时长落 3dp 绢帛桩，不虚高。 */
 @Composable
-private fun WeekBar(
+private fun RowScope.WeekBar(
     point: ReadStatsModel.DayPoint,
     frac: Float,
     selected: Boolean,

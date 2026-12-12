@@ -1,7 +1,6 @@
 package io.legado.app.ui.book.read.ink
 
 import android.content.Intent
-import android.net.Uri
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -311,15 +310,11 @@ fun InkReaderBook(
                             true
                         }
 
-                        InkExternalOpenCore.Mode.Direct -> {
-                            val direct = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            if (direct.resolveActivity(context.packageManager) == null) {
-                                false
-                            } else {
-                                context.startActivity(direct)
-                                true
-                            }
+                        InkExternalOpenCore.Mode.SelfConfirm -> {
+                            // 系统确认宿主不可用：壳内自绘确认载体未在本层装配（缺口交 shell / Activity 域单）。
+                            // 按 InkExternalOpenCore 契约，确认缺位时不直跳浏览器，回交路由出兜底提示。
+                            showMessage(InkLinkOpenCore.MSG_EXTERNAL_FAILED)
+                            false
                         }
                     }
                 }
@@ -370,9 +365,6 @@ fun InkReaderBook(
         progress = controller.progress,
         pageTick = controller.pageTick,
         scrollTick = controller.scrollTick,
-        layoutMode = controller.layoutMode,
-        boundaryState = controller.boundaryState,
-        onToggleLayoutMode = controller::toggleLayoutMode,
         onCatalog = onCatalog,
         onTts = onTts,
         onMenu = onMenu,
@@ -383,10 +375,6 @@ fun InkReaderBook(
         modifier = modifier,
         chromeSegments = controller.chromeSegments,
         candlelight = controller.themeState.theme.toCandlelightParams(),
-        footnote = footnoteRoute,
-        linkRoute = linkRoute,
-        aloudRoute = aloudRoute,
-        gallery = galleryRoute,
     )
 
     // 脚注正文浮层宿主（X43 接线二）：点上标后在正文页直接可见，不依赖阅读设置半屏；

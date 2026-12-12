@@ -362,7 +362,7 @@ object CoreEngineBridge {
             val line = geomLines.firstOrNull { ref.anchorOrdinal in it.lineStart until it.lineEnd }
                 ?: continue
             var slotIndex = -1
-            geom.slots.forEachIndexed { index, slot ->
+            line.slots.forEachIndexed { index, slot ->
                 if (slotIndex == -1 && ref.anchorOrdinal in slot.start until slot.end) slotIndex = index
             }
             val slotX = slotIndex.takeIf { it >= 0 }?.let { line.slots[it].x } ?: 0f
