@@ -5,10 +5,10 @@
  "context": "前秦苻坚举众南下，东晋谢玄请秦军后撤让渡，秦军一退不可止，朱序阵后大呼「秦兵败矣」，八公山上草木皆兵。",
  "terrainFocus": {
   "center": [
-   117.05,
-   32.62
+   116.771,
+   32.6049
   ],
-  "centerName": "淝水（今安徽淮南八公山一带）",
+  "centerName": "淝水（今安徽淮南八公山乡一带）",
   "radius": 50
  },
  "duration": 20,
@@ -270,14 +270,21 @@
   {
    "book": "晋书",
    "chapter": "谢玄传",
-   "line": 380,
-   "quote": "战于肥水"
+   "line": 6207,
+   "quote": "梁成、王显等屯洛涧"
+  },
+  {
+   "book": "晋书",
+   "chapter": "朱序传",
+   "line": 6348,
+   "quote": "选勇士八千人涉肥水挑战"
   }
  ],
  "confidence": "high",
  "_notes": [
   "victory.target 据前秦主帅推定；兵力 strength 为引擎推演相对值，非史书实数。",
-  "phases 为叙事脉络分段，非精确纪年；缺 heightMap 高程图层，留待地形图层单补。"
+  "phases 为叙事脉络分段，非精确纪年；缺 heightMap 高程图层，留待地形图层单补。",
+  "坐标校位：center 取自 geonames-cn 快照 coords-geonames-cn-20261202/places.csv「八公山乡」（street/ADM4，淮南市·安徽省）条目坐标；本点为今地乡镇概位，非古战场遗址实测，confidence 不升档。"
  ],
  "dir": "cn"
 }

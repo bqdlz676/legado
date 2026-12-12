@@ -6,10 +6,10 @@
  "terrainFocus": {
   "radius": 50,
   "center": [
-   71.361,
-   42.908
+   71.37334,
+   42.89799
   ],
-  "centerName": "怛罗斯（今哈萨克斯坦江布尔附近）"
+  "centerName": "怛罗斯（今哈萨克斯坦 Taraz 附近）"
  },
  "duration": 30,
  "victory": {
@@ -157,8 +157,8 @@
  ],
  "_notes": [
   "双方兵力原文未载整数，strength 全部置 null；phases 为叙事脉络分段，非精确纪年。",
-  "面状/域外概位：坐标取史书记载方位与现代同名地貌质心或表内锚点（center_evidence.tsv，method areal-centroid/ancient-anchor，confidence low），待 CHGIS 遗址点与域外地名层复核。",
-  "怛罗斯，《旧唐书》作「怛逻斯」。"
+  "怛罗斯，《旧唐书》作「怛逻斯」。",
+  "坐标校位：center 取自 geonames 世界快照 geonames-20261202/KZ.txt「Taraz」（PPLA）条目坐标；怛罗斯遗址点未获定点，本点取同名今城概位，confidence 仍 low，待 CHGIS 遗址点与域外地名层复核。"
  ],
  "dir": "world"
 }

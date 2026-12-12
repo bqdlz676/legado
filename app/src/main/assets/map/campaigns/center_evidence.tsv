@@ -79,7 +79,7 @@ shuiyuan	浅水原	长武	107.8213,35.16967	旧唐书	235		北	107.8213,35.16967
 sujun	建康	南京	118.777778,32.061667	晋书	293			118.77778,32.06167	modern-county-seat	medium
 taiyuan_ming	太原	太原	112.534576,37.866969	明史	29			112.53458,37.86697	modern-county-seat	medium
 taizhou_ming	台州	临海	121.20713,28.85459	明史	17155			121.20713,28.85459	modern-county-seat	medium
-talusi	怛罗斯	怛逻斯城（今 Taraz）	71.36100,42.90800	旧唐书	12221			71.36100,42.90800	ancient-anchor	low
+talusi	怛罗斯	Taraz(哈萨克斯坦)	71.37334,42.89799	旧唐书	12221			71.37334,42.89799	geonames-world	low
 taoxi	洮西	临洮县（古狄道，表内）	103.99071,35.52163	三国志	504		西南	103.78000,35.44000	ancient-anchor	low
 tongguan	潼关	潼关	110.26361,34.48639	旧唐书	11608		东北	110.26361,34.48639	modern-county-seat	medium
 wancheng_wan	皖城	潜山	117.10544,30.574166	三国志	2507			117.10544,30.57417	modern-county-seat	medium
@@ -100,3 +100,21 @@ yinshan	阴山	固阳县（阴山北麓，表内）	110.01531,40.52531	旧唐书
 zhaogao	柘皋	巢湖	117.8323,31.4313	宋史	4183		西北	117.8323,31.4313	modern-county-seat	medium
 zhongli	钟离邵阳洲	凤阳	117.6071,32.7777	梁书	155		东北	117.6071,32.7777	modern-county-seat	medium
 zhuolu	涿鹿之野	涿鹿	115.21667,40.1	史记	137		东南	115.21667,40.1	modern-county-seat	medium
+guandu	官渡	中牟县	114.03333,34.70000	三国志	310		东北	114.03333,34.70000	modern-county-seat	high
+kunyang	昆阳	叶县	113.36472,33.54724	后汉书				113.36472,33.54724	modern-county-seat	high
+yanling	鄢陵	鄢陵县	114.19415,34.00114	左传			西北	114.19415,34.00114	modern-county-seat	high
+saerhu	萨尔浒	抚顺县	123.90639,41.88250	明史			东	123.90639,41.88250	parent-county-seat	low
+chengpu	城濮	临濮乡	115.37200,35.47110	左传	1140		西南	115.37200,35.47110	modern-township-seat	medium
+bi	邲	荥阳市	113.35000,34.78333	左传	1691		东北	113.35000,34.78333	modern-county-seat	high
+guiling	桂陵	长垣县	114.75000,35.21667	史记	3342		西北	114.75000,35.21667	modern-county-seat	high
+baideng	白登山	大同市	113.63334,40.10484	史记			东北	113.63334,40.10484	modern-city-seat	medium
+yiling	夷陵猇亭	猇亭区	111.42310,30.53598	三国志	394		东南	111.42310,30.53598	modern-county-seat	medium
+yancheng	郾城	郾城区	113.95861,33.65812	宋史				113.95861,33.65812	modern-county-seat	high
+yique	伊阙	龙门石窟街道	112.46280,34.54328	史记			南	112.46280,34.54328	modern-township-seat	medium
+jingxing	井陉口	井陉县	114.08333,37.98333	史记	769		北	114.08333,37.98333	modern-county-seat	high
+jieting	街亭	陇城（甘肃秦安陇城）	105.97339,35.00096	三国志	445		东北	105.97339,35.00096	modern-township-seat	medium
+yubi	玉壁	稷山县	110.95596,35.58240	北史	658		西南	110.95596,35.58240	modern-county-seat	high
+marathon	马拉松	Marathónas(希腊)	23.96278,38.15317	希罗多德《历史》			东北	23.96278,38.15317	geonames-world	medium
+thermopylae	温泉关	Thermopylae(希腊)	22.53617,38.79594	希罗多德《历史》				22.53617,38.79594	geonames-world	medium
+salamis	萨拉米斯	Nisí Salamína(希腊)	23.50433,37.94183	希罗多德《历史》				23.50433,37.94183	geonames-world	medium
+waterloo	滑铁卢	Waterloo(比利时)	4.39910,50.71469	军事史汇编				4.39910,50.71469	geonames-world	low
