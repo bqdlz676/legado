@@ -218,6 +218,14 @@
             android:label="数据馆"
             android:theme="@style/AppTheme.Light" />
 
+        <!-- 存储与缓存（六类真实占用统计 / 单项清理 / 清空全部；设置页数据管理面板拉起） -->
+        <activity
+            android:name=".ui.main.storage.StorageActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenSize"
+            android:exported="false"
+            android:label="存储与缓存"
+            android:theme="@style/AppTheme.Light" />
+
         <!-- 阅读漫画界面 -->
         <activity
             android:name=".ui.book.manga.ReadMangaActivity"
