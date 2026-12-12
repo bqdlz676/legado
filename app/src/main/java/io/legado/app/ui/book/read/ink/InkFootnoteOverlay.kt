@@ -19,7 +19,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
 
@@ -49,6 +48,8 @@ fun InkFootnoteOverlay(
     onRef: ((String) -> Unit)? = null,
 ) {
     val opened = state as? FootnoteState.Opened ?: return
+    // X95：脚注浮层纸面 / 次阶 / 墨色随当前预设色板；不另立第二套色值。
+    val palette = LocalD20Palette.current
     BoxWithConstraints(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.BottomCenter,
@@ -59,7 +60,7 @@ fun InkFootnoteOverlay(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(max = cardMaxHeight)
-                .background(InkTokens.BG_PAGE)
+                .background(palette.paper)
                 // 底部让出底栏高度：面板与底栏同屏时原文不被底栏压住。
                 .padding(
                     start = 16.dp,
@@ -72,7 +73,7 @@ fun InkFootnoteOverlay(
             BasicText(
                 text = InkFootnoteCore.panelTitle(opened.entry),
                 style = TextStyle(
-                    color = ComponentTokens.textSecondary,
+                    color = palette.muted,
                     fontSize = 13.sp,
                     fontFamily = FontFamily.Serif,
                 ),
@@ -88,7 +89,7 @@ fun InkFootnoteOverlay(
                     BasicText(
                         text = opened.entry.text,
                         style = TextStyle(
-                            color = ComponentTokens.textPrimary,
+                            color = palette.ink,
                             fontSize = 14.sp,
                             fontFamily = FontFamily.Serif,
                         ),

@@ -1,5 +1,7 @@
 package io.legado.app.ui.components
 
+import kotlin.math.pow
+
 /**
  * 阅读底色预设 · 组件层颜色 token 映射（X81）。
  *
@@ -35,6 +37,10 @@ data class ReaderColorPresetToken(
     val muted: Long,
     /** 是否深色档：页层据此判断明暗派生。 */
     val isDark: Boolean,
+    /** 深金变体：亮纸基础金对比度不足时压深取用；无可用变体为 null。 */
+    val goldDeep: Long? = null,
+    /** 浅金变体：暗纸基础金对比度不足时提亮取用；无可用变体为 null。 */
+    val goldLight: Long? = null,
 ) {
 
     /** 纸色 ARGB Int；alpha 为 0（坏值）时回落 null，由调用方取旧底色。 */
@@ -69,6 +75,7 @@ object ReaderColorPresets {
         gold = 0xFFB8893BL,
         muted = 0xFF6E6355L,
         isDark = false,
+        goldDeep = 0xFF7A5E1EL,
     )
 
     /** 夜读墨黑：暖近黑底 + 暖白正文；金饰抬亮 #D9B86A，次阶提暖灰 #B0A592。 */
@@ -80,6 +87,7 @@ object ReaderColorPresets {
         gold = 0xFFD9B86AL,
         muted = 0xFFB0A592L,
         isDark = true,
+        goldLight = 0xFFE8C77AL,
     )
 
     /** 青灯石青：浅青灰纸 + 深石青墨；金饰压深 #8A6A28，次阶青灰 #4F6B63。 */
@@ -91,6 +99,7 @@ object ReaderColorPresets {
         gold = 0xFF8A6A28L,
         muted = 0xFF4F6B63L,
         isDark = false,
+        goldDeep = 0xFF7A5E1EL,
     )
 
     /** 宣纸旧黄：旧纸黄底 + 深褐墨；金饰压深 #9A7428，次阶棕褐 #6B5836。 */
@@ -102,6 +111,7 @@ object ReaderColorPresets {
         gold = 0xFF9A7428L,
         muted = 0xFF6B5836L,
         isDark = false,
+        goldDeep = 0xFF7A5E1EL,
     )
 
     /** 全部预设；顺序即面板陈列顺序（与 X63 一致）。 */
@@ -181,6 +191,52 @@ object ReaderColorPresetState {
     /** 金饰 / 强调标记覆盖值；无可用字段时 null。 */
     fun goldColor(): Int? = current.goldArgb()
 
+    /**
+     * 金饰对比度裁决后的取色（X95）。
+     *
+     * 〔判据〕金饰只作描边 / 金线 / 辉光 / 强调标记，不排正文，门槛取 WCAG 非文本 AA
+     * [GOLD_NON_TEXT_AA]（3.0，边线 / 图形档，不套正文 4.5）。
+     * 〔变体规则〕基础金与纸色对比度达标 → 基础金；不达标时亮纸压深金 [ReaderColorPresetToken.goldDeep]、
+     * 暗纸提浅金 [ReaderColorPresetToken.goldLight]；变体缺省或仍不达标一律回落基础金，不出空色。
+     */
+    fun goldResolvedArgb(): Int? {
+        val token = current
+        val base = token.goldArgb() ?: return null
+        val paper = token.paperArgb() ?: return base
+        if (contrastRatio(token.gold, token.paper) >= GOLD_NON_TEXT_AA) return base
+        val variant = if (token.isDark) token.goldLight else token.goldDeep
+        val variantLong = variant ?: return base
+        if (contrastRatio(variantLong, token.paper) >= GOLD_NON_TEXT_AA) {
+            return (variantLong and 0xFFFFFFFFL).toInt()
+        }
+        return base
+    }
+
     /** 次阶注释 / 说明文字覆盖值；无可用字段时 null。 */
     fun mutedColor(): Int? = current.mutedArgb()
 }
+
+/** 金饰（描边 / 图形 / 辉光）WCAG 非文本 AA 门槛；不套正文 4.5。 */
+private const val GOLD_NON_TEXT_AA: Double = 3.0
+
+/**
+ * WCAG 2.1 相对亮度对比度 `(L_light + 0.05) / (L_dark + 0.05)`；alpha 忽略按不透明处理。
+ * 纯 JVM 内联，不依赖组件 / ink 层其他件。
+ */
+private fun contrastRatio(fg: Long, bg: Long): Double {
+    val light = maxOf(relativeLuminance(fg), relativeLuminance(bg))
+    val dark = minOf(relativeLuminance(fg), relativeLuminance(bg))
+    return ((light + 0.05) / (dark + 0.05)).coerceIn(1.0, 21.0)
+}
+
+private fun relativeLuminance(argb: Long): Double {
+    val r = channel(argb, 16)
+    val g = channel(argb, 8)
+    val b = channel(argb, 0)
+    return 0.2126 * linearize(r) + 0.7152 * linearize(g) + 0.0722 * linearize(b)
+}
+
+private fun channel(argb: Long, shift: Int): Double = ((argb ushr shift) and 0xFF) / 255.0
+
+private fun linearize(c: Double): Double =
+    if (c <= 0.04045) c / 12.92 else ((c + 0.055) / 1.055).pow(2.4)

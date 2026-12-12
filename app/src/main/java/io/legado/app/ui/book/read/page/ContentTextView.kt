@@ -1432,7 +1432,8 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
         private var meaningLayout: StaticLayout? = null
 
         private val detPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFFC23B2E.toInt()
+            // X95：详情链接强调取对比度裁决后的预设金饰；缺省回落原朱砂。
+            color = ReaderColorPresetState.goldResolvedArgb() ?: 0xFFC23B2E.toInt()
             textSize = 12f * dm.scaledDensity
             textAlign = Paint.Align.RIGHT
         }
@@ -1448,7 +1449,8 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
             textAlign = Paint.Align.CENTER
         }
         private val pyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFF3A5C6C.toInt()
+            // X95：注音次阶随预设次阶色；缺省回落原青灰。
+            color = ReaderColorPresetState.mutedColor() ?: 0xFF3A5C6C.toInt()
             textSize = 13f * dm.scaledDensity
             textAlign = Paint.Align.CENTER
         }
@@ -1469,14 +1471,14 @@ class ContentTextView(context: Context, attrs: AttributeSet?) : View(context, at
         private var builtW = -1f
         private var builtH = -1f
         private val goldPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            // X81：金边取预设金饰；缺省回落原铜金。
-            color = ReaderColorPresetState.goldColor() ?: 0xC08B6914.toInt()
+            // X95：金边取对比度裁决后的预设金饰；缺省回落原铜金。
+            color = ReaderColorPresetState.goldResolvedArgb() ?: 0xC08B6914.toInt()
             style = Paint.Style.STROKE
             strokeWidth = 1f * dm.density
         }
         private val flowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            // X81：流光金饰随预设金饰；缺省回落原流光金。
-            color = ReaderColorPresetState.goldColor() ?: 0xFFE8C77A.toInt()
+            // X95：流光金饰取对比度裁决后的预设金饰；缺省回落原流光金。
+            color = ReaderColorPresetState.goldResolvedArgb() ?: 0xFFE8C77A.toInt()
             style = Paint.Style.STROKE
             strokeWidth = 1.4f * dm.density
             strokeCap = Paint.Cap.ROUND
