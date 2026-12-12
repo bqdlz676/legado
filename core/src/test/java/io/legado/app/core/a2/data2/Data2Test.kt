@@ -150,6 +150,6 @@ class Data2Test {
     /** 边界：空记录器快照归零。 */
     @Test
     fun statsEmptyBaseline() {
-        assertEquals(DataStats.Empty, DataStats.Recorder().snapshot())
+        assertEquals(DataStats.Snapshot.Empty, DataStats.Recorder().snapshot())
     }
 }

@@ -150,6 +150,6 @@ class Importer2Test {
         assertEquals(1, snap.chunksFailed)
         assertEquals(1, snap.invalid)
         assertEquals(1, snap.duplicates)
-        assertEquals(ImportStats.Empty, ImportStats.Recorder().snapshot())
+        assertEquals(ImportStats.Snapshot.Empty, ImportStats.Recorder().snapshot())
     }
 }
