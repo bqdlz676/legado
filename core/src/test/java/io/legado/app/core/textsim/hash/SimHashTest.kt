@@ -42,7 +42,7 @@ class SimHashTest {
 
     @Test
     fun `hamming counts differing bits`() {
-        assertEquals(2, Hamming.distance(0b1100L, 0b0011L))
+        assertEquals(4, Hamming.distance(0b1100L, 0b0011L)) // 0b1100 xor 0b0011 = 0b1111，四位全异；原写 2 是笔误
     }
 
     @Test

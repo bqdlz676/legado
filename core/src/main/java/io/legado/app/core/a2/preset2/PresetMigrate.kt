@@ -50,7 +50,9 @@ object PresetMigrator {
         var cursor = config.version
         while (cursor < targetVersion) {
             val step = steps.firstOrNull { it.fromVersion == cursor } ?: break
-            current = step.transform(current)
+            // 迁移器负责升版本：transform 只改取值不动 version，若此处不落 toVersion，
+            // 结果版本会停在起点，下次迁移会把同一步再跑一遍（重复补项）。
+            current = step.transform(current).copy(version = step.toVersion)
             cursor = step.toVersion
             applied += cursor
         }
