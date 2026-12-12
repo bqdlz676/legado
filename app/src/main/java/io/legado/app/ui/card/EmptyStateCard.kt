@@ -24,6 +24,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import io.legado.app.ui.components.rememberInkGesture
@@ -76,6 +77,10 @@ internal fun emptyCardVisualState(
  * @param onAction 行动按钮回调；仅 [EmptyKind.EmptyShelf] 渲染按钮，其余变体传 null 即可。
  * @param state 基座五态；Loading 态由 [CardBase] 自绘骨架灰块 + 暖金斜光带。
  * @param modifier 外部对齐 / 边距；卡片宽度由宿主约束，本组件内只铺内容槽。
+ * @param detailText 宿主注入的副文案（离线册数 / 无结果说明）；null 时回落组件静态兜底文案。
+ *   为什么留注入位：册数与命中词只有宿主拿得到，写死在卡里就只能显示「xx 本」占位。
+ * @param recommendations 宿主注入的推荐词 / 热门词列表（未找到变体三行）；空表回落组件静态兜底。
+ * @param actionLabel 行动按钮文案覆盖（如书架空态要「导入书卷」而不是「去发现页看看」）。
  */
 @Composable
 fun EmptyStateCard(
@@ -83,6 +88,9 @@ fun EmptyStateCard(
     onAction: (() -> Unit)? = null,
     state: CardState = CardState.Default,
     modifier: Modifier = Modifier,
+    detailText: String? = null,
+    recommendations: List<String> = emptyList(),
+    actionLabel: String? = null,
 ) {
     // B18：唯一事件许可来源——legacy 基座态 + 变体映射到契约六态，卡片内不再另立「能不能点」布尔。
     val visual = emptyCardVisualState(kind, state)
@@ -112,6 +120,9 @@ fun EmptyStateCard(
                     )
                     BasicText(
                         text = "从发现页挑一本开始阅读吧",
+                        // 两行省略：引导语是兜底文案，宿主换语言或换长句时不许把按钮挤出卡片。
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                         style = TextStyle(
                             color = CardTokens.cloudGray,
                             // 12sp：规格空书架引导语字号；适用：主标题之下的次级说明，规格未给文案，此为兜底。
@@ -121,8 +132,9 @@ fun EmptyStateCard(
                         ),
                     )
                     // 暖金按钮「去发现页看看」圆角 20；适用：唯一可点的空态出口，回调由 [onAction] 注入。
+                    // 按钮文案取宿主注入的 [actionLabel]；未注入才回落默认引导语。
                     EmptyActionButton(
-                        label = "去发现页看看",
+                        label = actionLabel ?: "去发现页看看",
                         visual = visual,
                         onClick = { onAction?.invoke() },
                     )
@@ -133,12 +145,30 @@ fun EmptyStateCard(
                     // 介于实心与纸白之间，表达「无结果但非错误」，不抢推荐书名层级；适用：未找到变体。
                     // F-73 待规格化：淡金 alpha 档位 0.55 无规格出处，为写码自拟降淡档（审计 表三#3，待重做后回填规格出处）
                     GoldDot(fillColor = CardTokens.warmGold.copy(alpha = 0.55f))
-                    // 三行随机推荐书名：规格未给字号，对齐搜索结果卡书名档取 14sp 墨色；
-                    // 候选池为组件兜底静态列表，宿主可在后续把真实推荐书单注入本槽位。
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        fallbackRecommendations.forEach { title ->
+                    // 副文案：宿主注入无结果说明（命中词未找到等）；未注入回落静态兜底句，保证读屏 / 空数据时不空槽。
+                    BasicText(
+                        text = detailText ?: "没有找到相关内容，换个说法试试",
+                        // 两行省略：副文案由宿主拼接，超长时截断不撑破空态居中版式。
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        style = TextStyle(
+                            color = CardTokens.cloudGray,
+                            fontSize = CardTokens.text12,
+                            fontFamily = FontFamily.Serif,
+                            textAlign = TextAlign.Center,
+                        ),
+                    )
+                    // 三行推荐词 / 热门词：规格未给字号，对齐搜索结果卡书名档取 14sp 墨色；
+                    // 候选池优先取宿主注入的真实推荐（热门词 / 相近书单），空表才回落静态兜底；最多取三行。
+                    // 推荐词三行 8dp 槽距：间距下限 8dp（原 6dp 低于下限）；适用：三行词条之间最小气口。
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val titles = recommendations.ifEmpty { fallbackRecommendations }.take(3)
+                        titles.forEach { title ->
                             BasicText(
                                 text = title,
+                                // 词名单行省略：三行推荐必须等高，长词占两行会破坏三行节奏。
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                                 style = TextStyle(
                                     color = CardTokens.ink,
                                     fontSize = CardTokens.text14,
@@ -155,7 +185,11 @@ fun EmptyStateCard(
                     // 极淡观感由 1.5dp 细描边 + 小环几何承担；断口 6° 对齐 ic_state_offline 口径。
                     BrokenRingIcon()
                     BasicText(
-                        text = "本地已有 xx 本书可离线阅读",
+                        // 册数只有宿主拿得到：宿主注入「本地已有 N 本书可离线阅读」；未注入才用占位文案。
+                        text = detailText ?: "本地已有 xx 本书可离线阅读",
+                        // 三行省略：册数文案由宿主拼接（可能带书单摘要），超长时截断不撑破空态居中版式。
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
                         style = TextStyle(
                             // B18：离线文字不再局部压淡；整组件透明度统一读契约 OFFLINE.contentAlpha=1f。
                             color = CardTokens.cinnabar,
@@ -171,8 +205,9 @@ fun EmptyStateCard(
     }
 }
 
-/** 未找到变体的兜底推荐书单；适用：宿主尚未接入真实推荐流时占位，三行刚好对应规格「三行随机推荐书名」。 */
+/** 未找到变体的兜底推荐书单；适用：宿主未注入真实推荐时占位，三行刚好对应规格「三行随机推荐书名」。 */
 // F-73 待规格化：兜底推荐书单来源规则无规格，当前为静态占位列表（审计 表三#3，待重做后回填规格出处）
+// ① 优先用宿主注入的真实推荐（热门词 / 相近书单）；② 宿主未注入时回落本列表，不渲染空白行。
 private val fallbackRecommendations = listOf("诗经·周南", "史记·项羽本纪", "陶渊明集")
 
 /**
@@ -207,6 +242,9 @@ private fun EmptyActionButton(
     ) {
         BasicText(
             text = label,
+            // 按钮文案单行：按钮宽随文案，但空态宽度受卡片约束，超长标签截断而不是把按钮拉出屏幕。
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             style = TextStyle(
                 color = foreground,
                 // 12sp：按钮内文字取次级字号，避免与 18sp 竖排主标题争抢层级；适用：暖金块上的标签。
