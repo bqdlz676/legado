@@ -35,6 +35,13 @@ object ImageProvider {
     }
 
     /**
+     * 判定位图是否为进程共享的错误占位图。
+     * 占位图由本对象单例持有、不随 LRU 淘汰回收；阅读列据此识别解码失败回退，
+     * 不再在列实例里各自解码一份同资源镜像。
+     */
+    internal fun isPlaceholder(bitmap: Bitmap): Boolean = bitmap === errorBitmap
+
+    /**
      * 缓存bitmap LruCache实现
      * filePath bitmap
      */

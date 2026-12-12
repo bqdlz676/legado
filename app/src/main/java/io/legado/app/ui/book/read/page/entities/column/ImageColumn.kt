@@ -1,12 +1,10 @@
 package io.legado.app.ui.book.read.page.entities.column
 
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import androidx.annotation.Keep
-import io.legado.app.R
 import io.legado.app.data.entities.Book
 import io.legado.app.help.book.BookHelp
 import io.legado.app.help.config.ReadBookConfig
@@ -41,11 +39,6 @@ data class ImageColumn(
 
     override var textLine: TextLine = emptyTextLine
     override val positionLength: Int = 1
-
-    /** 与 ImageProvider 共享的错误兜底图同资源，用于识别解码失败回退位图。 */
-    private val errorFallback: Bitmap by lazy {
-        BitmapFactory.decodeResource(appCtx.resources, R.drawable.image_loading_error)
-    }
 
     private val reviewColumn = parseImageReviewOption(src, click)?.let { (count, resolvedClick) ->
         click = resolvedClick
@@ -96,7 +89,7 @@ data class ImageColumn(
     /**
      * 取解码位图。
      *  - `data:` 内嵌 URI：先查 LRU（key 用 src），未命中走 [EpubDataUriImage] 限尺寸解码；
-     *  - 包内 / 外链：缓存文件不存在或解码失败（回退共享 errorBitmap）返回 null，交占位带；
+     *  - 包内 / 外链：缓存文件不存在或解码失败（回退 ImageProvider 共享 errorBitmap）返回 null，交占位带；
      * 任何异常收口 null，不向上抛。
      */
     private fun resolveBitmap(book: Book, src: String, width: Int, height: Int): Bitmap? {
@@ -113,8 +106,7 @@ data class ImageColumn(
             ImageProvider.getImage(book, src, width, height)
         }.getOrNull() ?: return null
         if (cached.isRecycled) return null
-        val fallback = errorFallback
-        if (fallback != null && !fallback.isRecycled && cached.sameAs(fallback)) return null
+        if (ImageProvider.isPlaceholder(cached)) return null
         return cached
     }
 

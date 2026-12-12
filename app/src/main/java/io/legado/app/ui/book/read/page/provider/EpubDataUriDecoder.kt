@@ -17,6 +17,11 @@ import java.util.Base64
  * 分工：只做字节解析 / 限尺寸采样 / 落盘复用，不触碰阅读页 UI 状态；
  * 任何解析 / 解码异常一律收口为 null，不把异常透出到章节装配层。
  *
+ * X150 门禁归类：本对象是纯解码 / 加载器（后台装配协程解码后把位图交
+ * [io.legado.app.model.ImageProvider] LRU 持有），文件 basename 以 `Decoder`
+ * 收尾，命中 `check-gpu-contention.py` 的 Loader/Decoder/Cache/Provider/Store
+ * 加载器命名豁免口径；bounds 探测 `inJustDecodeBounds=true` 不分配位图。
+ *
  * 解码口径：
  *  - 形如 `data:[<mediatype>][;base64],<payload>`；无逗号、空 payload 视为非法；
  *  - 带 `;base64` 头按 Base64 解码（先剥除空白字符），否则按 URL 编码字节串还原；
