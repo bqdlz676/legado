@@ -1,1 +1,6 @@
 starId	asterismIds	memberIndexes	reason
+49528	shangxiang|xuanyuan	东上相|轩辕十四	status=adjudicated; winner=xuanyuan/轩辕十四; basis=star_names.csv 行245 互证「轩辕十四」（49528 无「东上相」中文名登记；members.csv 行172 shangxiang 自称互证「东上相」与星名表不符）；α Leo=Regulus，BSC5/HYG v44 交叉核对; loser=shangxiang/东上相 conflict-lost，待《晋书·天文志》《步天歌》上相星官逐星复核，本轮不硬删
+76035	tianshi|guansuo	贯索四|贯索四	status=retained-dual; type=层级重复挂载（tianshi 天市垣垣级轮廓 vs guansuo 贯索星官级）; 同一星同一位次名，star_names.csv 行364 互证「贯索四」；非身份竞争；若收口星官级单一挂载，以 guansuo 为准
+85436	wei|fuyue	尾宿九|傅说	status=adjudicated; winner=wei/尾宿九; basis=star_names.csv 行415 互证「尾宿九」；fuyue/傅说 行为 medium「现代复原定位，位次待校」，无星名表互证; loser=fuyue/傅说 conflict-lost，待古籍逐星校订，本轮不硬删
+46376	xing|zhang	星宿二|张宿四	status=conflict-retained; anchor=τ¹ Hya（Tau-1 31 Hya，HIP 46509，HD 81997，stars.csv 行3669）; 星名表无中文名登记，无法凭名称消歧；两造均 medium；保留冲突，张宿四不重复认领，待《仪象考成》卷十三张宿位次复核
+46259	xing|zhang	星宿一|张宿五	status=adjudicated; winner=xing/星宿一; basis=star_names.csv 行232 互证「星宿一」（α Hya=Alphard）；zhang/张宿五 认领无星名表支持; loser=zhang/张宿五 conflict-lost，不并入 members
