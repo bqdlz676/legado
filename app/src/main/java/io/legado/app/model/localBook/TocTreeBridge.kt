@@ -1,6 +1,7 @@
 package io.legado.app.model.localBook
 
 import io.legado.app.core.index.TocFlattener
+import io.legado.app.core.index.toc.tree.TocNode
 import io.legado.app.core.index.toc.tree.TocTree
 import io.legado.app.core.text.layout.ladder.HeadingLevel
 import io.legado.app.core.text.layout.tree.ChapterNode
@@ -138,7 +139,7 @@ object TocTreeBridge {
     }
 
     /** TocTree 节点 → TocFlattener 节点；id 口径 `chapter:<章序>`，折叠 / 点击回传用。 */
-    private fun toFlattenerNode(node: TocTree.TocNode): TocFlattener.TocNode =
+    private fun toFlattenerNode(node: TocNode): TocFlattener.TocNode =
         TocFlattener.TocNode(
             id = "chapter:${node.chapterNo}",
             title = node.title,
@@ -147,7 +148,7 @@ object TocTreeBridge {
         )
 
     /** TocTree 节点 → ChapterNode；startChar 携章序偏移，供定位 / 回源。 */
-    private fun toChapterNode(node: TocTree.TocNode): ChapterNode =
+    private fun toChapterNode(node: TocNode): ChapterNode =
         ChapterNode(
             level = node.level,
             title = node.title,
@@ -157,11 +158,11 @@ object TocTreeBridge {
 
     /** 递归收集桥内节点表；父章序沿树边登记，直接子级数就地计数。 */
     private fun collectBridgeNodes(
-        roots: List<TocTree.TocNode>,
+        roots: List<TocNode>,
         parentNo: Int?,
     ): List<BridgeNode> {
         val result = mutableListOf<BridgeNode>()
-        fun walk(node: TocTree.TocNode, parent: Int?) {
+        fun walk(node: TocNode, parent: Int?) {
             result += BridgeNode(
                 chapterNo = node.chapterNo,
                 title = node.title,

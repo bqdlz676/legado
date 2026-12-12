@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -34,8 +35,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Rect
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionInRoot
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -129,10 +132,11 @@ fun BookshelfManageScreen(
     }
 
     // 拖到列表顶 / 底边缘时按 16ms 步进自动滚动；会话结束随协程取消收口，无常驻轮询。
+    // 密度换算必须在 Composable 作用域读；协程体里不能再取 LocalDensity.current。
+    val edgePx = with(LocalDensity.current) { 48.dp.toPx() }
     LaunchedEffect(draggingKey) {
         if (draggingKey == null) return@LaunchedEffect
         val viewportHeight = listState.layoutInfo.viewportSize.height.toFloat()
-        val edgePx = with(LocalDensity.current) { 48.dp.toPx() }
         while (true) {
             when {
                 dragPointerY < edgePx -> listState.scrollBy(-edgePx)

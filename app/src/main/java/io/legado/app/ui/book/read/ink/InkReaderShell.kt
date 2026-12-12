@@ -35,7 +35,6 @@ import io.legado.app.help.bubble.BubbleContent
 import io.legado.app.help.candlelight.CandlelightParams
 import io.legado.app.model.ReadBook
 import io.legado.app.ui.book.read.stats.ReadStatsRecorder
-import kotlin.math.maxOf
 
 /**
  * 阅读页 Compose 壳（U5-A）。

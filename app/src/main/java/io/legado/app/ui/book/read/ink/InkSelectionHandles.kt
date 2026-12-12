@@ -118,7 +118,7 @@ private fun SelectionHandle(
                     (center.y - hitRadiusPx).roundToInt(),
                 )
             }
-            .size((hitRadiusPx * 2f).roundToInt())
+            .size(HANDLE_HIT_RADIUS_DP * 2)
             .semantics {
                 contentDescription = description
                 // 读屏拖不动：给两个自定义动作，让 TalkBack 也能按字微调选区端点（W15-A A1-13/14）。

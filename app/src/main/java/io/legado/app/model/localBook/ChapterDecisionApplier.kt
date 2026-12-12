@@ -60,7 +60,7 @@ object ChapterDecisionApplier {
         val kept: Int,
         val merged: Int,
         val split: Int,
-        val unresolved: Int,
+        val unresolvedCount: Int,
         val mergedInto: List<String>,
         val splitTitles: List<String>,
         val unresolved: List<String>,
@@ -85,7 +85,7 @@ object ChapterDecisionApplier {
     ): Pair<ArrayList<BookChapter>, DecisionReport> {
         if (entries.isEmpty()) {
             return ArrayList<BookChapter>() to DecisionReport(
-                kept = 0, merged = 0, split = 0, unresolved = 0,
+                kept = 0, merged = 0, split = 0, unresolvedCount = 0,
                 mergedInto = emptyList(), splitTitles = emptyList(),
                 unresolved = emptyList(), notes = listOf("目录为空，无决策条目"),
             )
@@ -174,7 +174,7 @@ object ChapterDecisionApplier {
             kept = kept,
             merged = merged,
             split = split,
-            unresolved = unresolvedCount,
+            unresolvedCount = unresolvedCount,
             mergedInto = mergedInto,
             splitTitles = splitTitles,
             unresolved = unresolved,

@@ -1,6 +1,7 @@
 package io.legado.app.ui.book.read.stats
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import io.legado.app.ui.book.read.ink.InkTokens
 
 /**
@@ -38,9 +39,9 @@ object StatsTiers {
     /** 分档配色：0 档绢帛底，1..3 档绢帛 → 暖金按档插值，4 档满暖金。 */
     fun colorFor(ms: Long): Color = when (tierOf(ms)) {
         0 -> InkTokens.BG_SURFACE
-        1 -> Color.lerp(InkTokens.BG_SURFACE, InkTokens.BRAND_GOLD, 0.25f)
-        2 -> Color.lerp(InkTokens.BG_SURFACE, InkTokens.BRAND_GOLD, 0.45f)
-        3 -> Color.lerp(InkTokens.BG_SURFACE, InkTokens.BRAND_GOLD, 0.68f)
+        1 -> lerp(InkTokens.BG_SURFACE, InkTokens.BRAND_GOLD, 0.25f)
+        2 -> lerp(InkTokens.BG_SURFACE, InkTokens.BRAND_GOLD, 0.45f)
+        3 -> lerp(InkTokens.BG_SURFACE, InkTokens.BRAND_GOLD, 0.68f)
         else -> InkTokens.BRAND_GOLD
     }
 

@@ -84,9 +84,9 @@ object VerticalRenderBranch {
         fontSizePx: Float,
         chapterIndex: Int?,
     ): Outcome {
-        if (body.isBlank()) return Unavailable(FallbackReason.EMPTY_BODY, HINT_FALLBACK)
+        if (body.isBlank()) return Outcome.Unavailable(FallbackReason.EMPTY_BODY, HINT_FALLBACK)
         if (widthPx <= 0 || heightPx <= 0) {
-            return Unavailable(FallbackReason.INVALID_VIEWPORT, HINT_FALLBACK)
+            return Outcome.Unavailable(FallbackReason.INVALID_VIEWPORT, HINT_FALLBACK)
         }
 
         val fontSize = fontSizePx.coerceAtLeast(1f).toDouble()
@@ -108,20 +108,20 @@ object VerticalRenderBranch {
         )
 
         val result = runCatching { LayoutComposer.compose(request) }.getOrNull()
-            ?: return Unavailable(FallbackReason.ENGINE_EXCEPTION, HINT_FALLBACK)
+            ?: return Outcome.Unavailable(FallbackReason.ENGINE_EXCEPTION, HINT_FALLBACK)
 
         if (result.degradedAt != null) {
-            return Unavailable(FallbackReason.ENGINE_DEGRADED, HINT_FALLBACK)
+            return Outcome.Unavailable(FallbackReason.ENGINE_DEGRADED, HINT_FALLBACK)
         }
 
         val lines = result.plan.pages.flatMap { it.lines }
-        if (lines.isEmpty()) return Unavailable(FallbackReason.EMPTY_PLAN, HINT_FALLBACK)
+        if (lines.isEmpty()) return Outcome.Unavailable(FallbackReason.EMPTY_PLAN, HINT_FALLBACK)
 
         // 覆盖校验：首字起点必须为 0，末字终点对齐原文长度；任一越界即判版面不可用。
         val firstStart = lines.first().start
         val lastEnd = lines.maxOf { it.end }
         if (firstStart != 0 || lastEnd != body.length) {
-            return Unavailable(FallbackReason.COVERAGE_MISMATCH, HINT_FALLBACK)
+            return Outcome.Unavailable(FallbackReason.COVERAGE_MISMATCH, HINT_FALLBACK)
         }
 
         return Outcome.Ready(result.plan)

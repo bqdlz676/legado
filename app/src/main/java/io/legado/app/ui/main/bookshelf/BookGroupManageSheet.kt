@@ -2,6 +2,7 @@ package io.legado.app.ui.main.bookshelf
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -86,7 +87,8 @@ fun BookGroupManageSheet(
         },
         title = "书架分组",
         modifier = modifier,
-    ) {
+        content = {
+
         val openGroup = openGroupId?.let { id -> state.groups.firstOrNull { it.groupId == id } }
         if (openGroup == null) {
             GroupListBody(
@@ -161,6 +163,7 @@ fun BookGroupManageSheet(
             )
         }
     }
+    )
 }
 
 // ─────────────────────────── 分组列表 ───────────────────────────
@@ -633,7 +636,7 @@ private fun MembershipBookRow(
                 shape,
             )
             .pointerInput(book.bookUrl) {
-                androidx.compose.foundation.gestures.detectTapGestures(onTap = { onToggle() })
+                detectTapGestures(onTap = { onToggle() })
             }
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -708,7 +711,7 @@ private fun RowActionLink(
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
             .pointerInput(text) {
-                androidx.compose.foundation.gestures.detectTapGestures(onTap = { if (enabled) onClick() })
+                detectTapGestures(onTap = { if (enabled) onClick() })
             }
             .padding(horizontal = 8.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center,

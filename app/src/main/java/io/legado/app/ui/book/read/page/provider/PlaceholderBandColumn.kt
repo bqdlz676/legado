@@ -52,8 +52,8 @@ internal class PlaceholderBandColumn(
             color = ReadBookConfig.textColor
             alpha = 70
             style = Paint.Style.STROKE
-            strokeWidth = 1.dpToPx()
-            pathEffect = DashPathEffect(floatArrayOf(6.dpToPx(), 4.dpToPx()), 0f)
+            strokeWidth = 1f.dpToPx()
+            pathEffect = DashPathEffect(floatArrayOf(6f.dpToPx(), 4f.dpToPx()), 0f)
         }
         canvas.drawRoundRect(band, corner, corner, border)
 

@@ -32,6 +32,7 @@ import io.legado.app.data.entities.BookHighlight
 import io.legado.app.data.entities.BookProgress
 import io.legado.app.data.entities.BookSource
 import io.legado.app.help.IntentData
+import io.legado.app.help.book.isAudio
 import io.legado.app.help.bubble.BubbleResolver
 import io.legado.app.help.bubble.NotebookStore
 import io.legado.app.help.config.ReadBookConfig

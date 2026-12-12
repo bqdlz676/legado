@@ -153,7 +153,7 @@ internal object InkChronicleBridge {
                     eraTextOf(year),
                     "公元前 $(-year) 年干支算术越界，不可归属",
                 )
-            val zodiac = SexagenaryCycleContract.ZODIACS[ganzhi.index % 12]
+            val zodiac = SexagenaryCycleContract.Contract.ZODIACS[ganzhi.index % 12]
             ChronicleGanzhiSlot(ganzhi.label, zodiac, eraTextOf(year), null)
         }
     }

@@ -253,7 +253,7 @@ private fun GlyphButton(
 /** 剩余时长估算展示：不足一分钟报秒，否则 M:SS；零值显示「即将读完」。 */
 private fun formatRemaining(ms: Long): String {
     if (ms <= 0) return "即将读完"
-    val totalSeconds = (ms / 1_000).roundToInt()
+    val totalSeconds = (ms / 1_000).toInt()
     if (totalSeconds < 60) return "约 ${totalSeconds} 秒"
     val minutes = totalSeconds / 60
     val seconds = totalSeconds % 60
