@@ -32,6 +32,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.map.MapSilkWeave
 
 /**
  * 3D 沙盘自绘壳（ui/map/sandbox 独占，切片-06）。
@@ -73,8 +74,8 @@ fun SandboxScreenHost(
         // 绢帛暗底 + 边缘雾气底色；地形 mesh 由渲染 pass 叠加在这层之上。
         // 读取 [tick] 作为帧节拍，手势 / 模型变更后驱动本层重读状态。
         Canvas(modifier = Modifier.fillMaxSize()) {
-            val shimmer = 0.98f + 0.02f * ((tick and 1).toFloat())
-            drawRect(Color(SandboxTokens.textPrimary).copy(alpha = shimmer))
+            // 暗绢底：墨底 + 纸白经纬与暖金细点（MapSilkWeave 程序化生成，不叠大图）。
+            MapSilkWeave.drawDarkSilkBase()
             // 河流贴地 pass：样条逐点取 DEM 高度，流向箭头沿河道落地表（JVM 软渲染自绘）。
             drawSandboxRivers(scene, rig.focus)
         }

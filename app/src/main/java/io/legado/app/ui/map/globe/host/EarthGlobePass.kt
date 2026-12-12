@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.nativeCanvas
+import io.legado.app.ui.map.MapSilkWeave
 import io.legado.app.ui.map.globe.GlobeConfig
 import io.legado.app.ui.map.globe.GlobeSpecSurface
 import io.legado.app.ui.map.globe.GlobeTokens
@@ -35,8 +36,8 @@ internal fun EarthGlobePass(
     val radiusPx = min(w, h) * 0.32f
     val proj = projOf(host, w, h)
 
-    // 绢帛暗底（墨色 token 压底），星空浮在其上。
-    drawRect(Color(GlobeTokens.textPrimary))
+    // 绢帛暗底（墨色 token 压底 + 程序化经纬噪点），星空浮在其上。
+    MapSilkWeave.drawDarkSilkBase()
 
     // 程序化星空：固定不动，地球在里面自转（切片 19）。
     val stars = host.controller.scene.starField.stars

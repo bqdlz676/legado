@@ -58,6 +58,7 @@ import io.legado.app.ui.map.crossing.model.Intent
 import io.legado.app.ui.map.crossing.model.SnapshotDiff
 import io.legado.app.ui.map.crossing.model.TerrainKind
 import io.legado.app.ui.map.crossing.model.TurnSnapshot
+import io.legado.app.ui.map.MapSilkWeave
 import io.legado.app.ui.map.crossing.terrain.GeoProjection
 import android.graphics.Paint
 import android.graphics.Typeface
@@ -618,8 +619,8 @@ private fun MapCanvas(
         val n = projection.gridN
         val step = size.minDimension / n
 
-        // 绢帛底。
-        drawRect(Color(CrossingTokens.bgPage))
+        // 绢帛底：程序化经纬 + 定点噪点 + 轻微色差（MapSilkWeave，不叠大图）。
+        MapSilkWeave.drawLightSilkBase()
 
         // 地形高程栅格：按地形类别落 token 浅色层，不引入地貌数据色。
         for (row in 0 until raster.height) {
@@ -631,6 +632,14 @@ private fun MapCanvas(
                     topLeft = Offset(col * step, row * step),
                     size = androidx.compose.ui.geometry.Size(step, step),
                 )
+                // 墨线山脊：山地 / 丘陵格叠 V 形墨笔描边，与纯色块铺底区分开。
+                if (kind == TerrainKind.MOUNTAIN || kind == TerrainKind.HILL) {
+                    MapSilkWeave.drawInkRidge(
+                        topLeft = Offset(col * step, row * step),
+                        step = step,
+                        heavy = kind == TerrainKind.MOUNTAIN,
+                    )
+                }
             }
         }
 
@@ -1090,7 +1099,9 @@ private fun pieceColor(role: FactionRole): Color = when (role) {
 }
 
 private fun routeColor(role: FactionRole): Color = when (role) {
-    FactionRole.OWN -> Color(CrossingTokens.brandGold)
+    // 己方行军主线走朱砂（军图「朱砂标注路径」口径；绢帛纸白底对比 4.72 达标）；
+    // 棋子营寨仍留暖金，路线与营寨靠色相分层，不挤在同一色里。
+    FactionRole.OWN -> Color(CrossingTokens.textAccent)
     FactionRole.ENEMY -> Color(CrossingTokens.stoneBlue)
     FactionRole.ALLY -> Color(CrossingTokens.brandCopper)
     FactionRole.NEUTRAL -> Color(CrossingTokens.textTertiary)
