@@ -90,9 +90,9 @@ internal object InkLexiconBridge {
                     LexiconEntry(
                         word = char.char,
                         phonetic = char.pinyin,
-                        senses = listOfNotNull(char.meaning.ifBlank { null }),
-                        detail = detailLines.ifEmpty { char.meaning },
-                        source = "字书",
+                        senses = char.senses,
+                        detail = detailLines.ifEmpty { char.senses.joinToString("；") },
+                        source = char.source,
                         kind = "字",
                     ),
                 )

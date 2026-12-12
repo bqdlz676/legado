@@ -442,8 +442,8 @@ class InkReadController(
         return when (
             val outcome = VerticalRenderBranch.composeVertical(
                 body = body,
-                viewWidthPx = widthPx,
-                viewHeightPx = heightPx,
+                widthPx = widthPx,
+                heightPx = heightPx,
                 fontSizePx = bodySizePx,
                 chapterIndex = ReadBook.durChapterIndex,
             )
