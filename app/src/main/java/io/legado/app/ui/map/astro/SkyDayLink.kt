@@ -84,8 +84,8 @@ data class SkyDaySnapshot(
             if (dateText.isNullOrBlank()) return null
             return runCatching {
                 LocalDate.parse(dateText)
-                    .atNoon(java.time.ZoneOffset.ofHours(8))
-                    .toInstant()
+                    .atTime(12, 0)
+                    .toInstant(java.time.ZoneOffset.ofHours(8))
                     .toEpochMilli()
             }.getOrNull()
         }

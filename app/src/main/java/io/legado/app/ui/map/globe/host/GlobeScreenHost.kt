@@ -384,7 +384,7 @@ fun GlobeScreenHost(
                             // 回放页按既有口径回落种子战役，不崩、不白屏。
                             val replayIntent = Intent(context, ReplayActivity::class.java)
                             host.currentCampaign?.id?.takeIf { it.isNotBlank() }?.let {
-                                replayIntent.putExtra(ReplayActivity.EXTRA_CAMPAIGN_ID, it)
+                                replayIntent.putExtra(EXTRA_CAMPAIGN_ID, it)
                             }
                             context.startActivity(replayIntent)
                         }
@@ -711,3 +711,10 @@ private const val DISABLED_CHIP_ALPHA: Float = 0.38f
 
 /** 隐藏槽位的空转周期：250ms 足够快地在切回瞬间接上，又不会让隐藏槽参与每帧竞争。 */
 private const val HIDDEN_SLOT_IDLE_MS: Long = 250L
+
+/**
+ * 回放页 Intent extra 键：透传地球仪当前选中战役 id。
+ * 接收侧 [io.legado.app.ui.map.replay.ReplayActivity] 暂不读 extra（无战役时按既有口径回落种子战役）；
+ * 键名在此单点维护，后续接收侧接线时按同一键名回读，禁止两侧另造键名。
+ */
+private const val EXTRA_CAMPAIGN_ID: String = "io.legado.app.extra.REPLAY_CAMPAIGN_ID"

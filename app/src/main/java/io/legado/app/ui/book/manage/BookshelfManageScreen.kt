@@ -38,8 +38,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.positionInRoot
 import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.localToRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -151,10 +152,10 @@ fun BookshelfManageScreen(
         draggingKey = shelfKey(book)
     }
 
-    fun moveDragTo(change: PointerInputChange) {
+    fun moveDragTo(rootPos: Offset) {
         val key = draggingKey ?: return
-        dragPointerY = change.positionInRoot.y
-        val target = keyAtPoint(rowBounds, change.positionInRoot) ?: return
+        dragPointerY = rootPos.y
+        val target = keyAtPoint(rowBounds, rootPos) ?: return
         if (target == key) return
         moveItemByKey(workingList, key, target)
     }
@@ -175,8 +176,8 @@ fun BookshelfManageScreen(
         slideModeSelect = !selection.isSelected(book)
     }
 
-    fun moveSlideTo(change: PointerInputChange) {
-        val targetKey = keyAtPoint(rowBounds, change.positionInRoot) ?: return
+    fun moveSlideTo(rootPos: Offset) {
+        val targetKey = keyAtPoint(rowBounds, rootPos) ?: return
         val target = workingList.firstOrNull { shelfKey(it) == targetKey } ?: return
         if (slideModeSelect) selection.select(target) else selection.deselect(target)
     }
@@ -349,21 +350,29 @@ private fun BookRow(
     canDrag: Boolean,
     canSlide: Boolean,
     onDragStart: () -> Unit,
-    onDragMove: (PointerInputChange) -> Unit,
+    onDragMove: (Offset) -> Unit,
     onDragEnd: () -> Unit,
     onDragCancel: () -> Unit,
     onSlideStart: () -> Unit,
-    onSlideMove: (PointerInputChange) -> Unit,
+    onSlideMove: (Offset) -> Unit,
     onSlideEnd: () -> Unit,
     rowBounds: MutableMap<String, Rect>,
 ) {
+    // 行节点布局坐标：手势回调里把触点本地坐标折算到根坐标，再与根坐标包围盒做命中比对。
+    var rowCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
+
+    // 触点本地坐标 → 根坐标；布局坐标暂缺（首帧未布局）时回落本地坐标，不阻断手势。
+    fun rootPositionOf(change: PointerInputChange): Offset =
+        rowCoordinates?.localToRoot(change.position) ?: change.position
     val dragModifier = if (canDrag) {
         Modifier.pointerInput(book, canDrag) {
             detectDragGesturesAfterLongPress(
                 onDragStart = { onDragStart() },
                 onDragEnd = onDragEnd,
                 onDragCancel = onDragCancel,
-                onDrag = { change, _ -> onDragMove(change) },
+                onDrag = { change, _ ->
+                    onDragMove(rootPositionOf(change))
+                },
             )
         }
     } else {
@@ -375,7 +384,9 @@ private fun BookRow(
                 onDragStart = { onSlideStart() },
                 onDragEnd = onSlideEnd,
                 onDragCancel = onSlideEnd,
-                onDrag = { change, _ -> onSlideMove(change) },
+                onDrag = { change, _ ->
+                    onSlideMove(rootPositionOf(change))
+                },
             )
         }
     } else {
@@ -386,7 +397,10 @@ private fun BookRow(
         modifier = Modifier
             .then(dragModifier)
             .then(slideModifier)
-            .onGloballyPositioned { rowBounds[shelfKey(book)] = it.boundsInRoot() },
+            .onGloballyPositioned {
+                rowBounds[shelfKey(book)] = it.boundsInRoot()
+                rowCoordinates = it
+            },
         selected = selected,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

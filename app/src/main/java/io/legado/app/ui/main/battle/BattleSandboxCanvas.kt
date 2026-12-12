@@ -317,7 +317,9 @@ private class SandboxProjection(
 
     fun project(lat: Double, lng: Double, lift: Double): Offset {
         val x = width / 2f + ((lng - centerLng) * scale).toFloat()
-        val y = height * MAP_VERTICAL_RATIO - ((lat - centerLat) * scale).toFloat() - (lift * LIFT_PX)
+        // lift 为 Double、LIFT_PX 为 Float：乘积是 Double，Offset 纵坐标要求 Float；
+        // 显式 toFloat 收口到 Float，不在表达式里混宽双精度。
+        val y = height * MAP_VERTICAL_RATIO - ((lat - centerLat) * scale).toFloat() - (lift * LIFT_PX).toFloat()
         return Offset(x, y)
     }
 
