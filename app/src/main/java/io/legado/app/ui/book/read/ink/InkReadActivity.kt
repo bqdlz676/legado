@@ -481,7 +481,7 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
                     optionsVisible = false
                     controller.openChapter(index)
                 },
-                onShare = { _request ->
+                onShare = onShare@{ _request ->
                     // X54：先出半屏实时预览（真实渲染位图，可切水印开关 / 档位 / 改署名并即时回帧），
                     // 用户在预览内确认后再走 [ShareCardFlow] 导出；无选中仍提示先选正文，空卡不进预览。
                     val text = controller.shareEntry.selectedText

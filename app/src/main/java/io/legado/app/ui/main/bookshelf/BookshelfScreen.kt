@@ -608,8 +608,8 @@ fun BookshelfScreen(
                 )
             }
         }
+        )
     }
-    )
 }
 
 @Composable
