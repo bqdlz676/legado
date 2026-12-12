@@ -15,8 +15,11 @@ import splitties.init.appCtx
  */
 object ShareCardSettings {
 
-    /** SP 键：分享卡题字（用户落款）。 */
-    private const val KEY_INSCRIPTION: String = "sharecard_inscription"
+    /**
+     * SP 键：分享卡题字（用户落款）。
+     * 公开常量：B3 设置页「分享卡题字」行与本件共用同一键名，不另立第二份字面量。
+     */
+    const val KEY_INSCRIPTION: String = "sharecard_inscription"
 
     /** 缺省题字：用户未设置时落此默认，保证署名位永远非空。 */
     const val DEFAULT_INSCRIPTION: String = "落文摘录"

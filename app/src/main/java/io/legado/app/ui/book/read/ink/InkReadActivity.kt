@@ -38,6 +38,8 @@ import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.model.ReadAloud
 import io.legado.app.model.ReadBook
+import io.legado.app.ui.book.read.sharecard.ShareCardBatchOptions
+import io.legado.app.ui.book.read.sharecard.ShareCardExcerptPickerSheet
 import io.legado.app.ui.book.read.sharecard.ShareCardExporter
 import io.legado.app.ui.book.read.sharecard.ShareCardFlow
 import io.legado.app.ui.book.read.sharecard.ShareCardInput
@@ -138,6 +140,12 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
      */
     private var previewCardInput: ShareCardInput? = null
     private var previewCardVisible by mutableStateOf(false)
+
+    /**
+     * X89 多选摘录清单半屏在场位：条目来自真实划线 / 书签 DAO（清单半屏内 IO 读取），
+     * 确认后走 [ShareCardFlow.exportBatch] 批量导出；本 Activity 只持有开合位与回执收口。
+     */
+    private var excerptPickerVisible by mutableStateOf(false)
 
     /**
      * 底部面板计数注入点（承接旧阅读面面板栈计数语义）：备忘录等底部面板挂载 / 卸载
@@ -502,6 +510,12 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
                     optionsVisible = false
                     openCompareSheet()
                 },
+                // X89：打开多选摘录清单半屏；开清单前先收 D20 汇总面板与「更多」轻菜单，不同屏叠加。
+                onPickBatch = {
+                    InkReaderMenuBridge.closeMoreMenu()
+                    optionsVisible = false
+                    excerptPickerVisible = true
+                },
             )
 
             // 内容编辑面板覆盖层：状态在 contentEditState，数据读写走 contentEditStore。
@@ -554,6 +568,19 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
                     onCopyPlain = ::copyShareCardPlain,
                 )
             }
+
+            // X89 多选摘录清单半屏：条目取真实划线 / 书签；确认导出回调 [exportExcerptBatch]，
+            // 纯文本兜底回调 [copyExcerptPlain]。题字读写归 [ShareCardSettings] 同一 SP 键。
+            ShareCardExcerptPickerSheet(
+                visible = excerptPickerVisible,
+                bookUrl = ReadBook.book?.bookUrl.orEmpty(),
+                bookName = ReadBook.book?.name.orEmpty(),
+                bookAuthor = ReadBook.book?.author.orEmpty(),
+                watermark = ShareWatermarkConfig(enabled = true),
+                onDismiss = { excerptPickerVisible = false },
+                onExport = ::exportExcerptBatch,
+                onCopyPlain = ::copyExcerptPlain,
+            )
         }
     }
 
@@ -688,6 +715,55 @@ class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBoo
         getSystemService(ClipboardManager::class.java)
             ?.setPrimaryClip(ClipData.newPlainText("落文书摘", payload))
         controller.shareEntry.clear()
+    }
+
+    /**
+     * X89：多选清单确认后批量导出。真跑 [ShareCardFlow.exportBatch]（批量装配 → 离屏渲染 →
+     * 逐卡落盘 → 可选长图拼接），回执按既有口径回显卡数 / 体积 / 长图卡数；部分失败收口在
+     * 批量结果的 failureReason 字段，不向 UI 抛异常；整批失败保留清单半屏可重试。
+     */
+    private fun exportExcerptBatch(inputs: List<ShareCardInput>, cfg: ShareWatermarkConfig) {
+        if (inputs.isEmpty()) {
+            Toast.makeText(this, "暂无划线或书签，无可摘内容", Toast.LENGTH_SHORT).show()
+            return
+        }
+        lifecycleScope.launch(Dispatchers.IO) {
+            val result = ShareCardFlow.exportBatch(
+                context = this@InkReadActivity,
+                inputs = inputs,
+                watermark = cfg,
+                options = ShareCardBatchOptions(),
+            )
+            withContext(Dispatchers.Main) {
+                if (result.items.isEmpty()) {
+                    Toast.makeText(
+                        this@InkReadActivity,
+                        "导出失败（${result.failureReason ?: "未知原因"}）",
+                        Toast.LENGTH_LONG,
+                    ).show()
+                    return@withContext
+                }
+                ShareCardExporter.shareImages(this@InkReadActivity, result.items)
+                val totalKb = result.items.sumOf { it.byteSize } / 1024
+                val longPart = result.longImage?.let {
+                    " · 长图 ${it.cardCount} 卡 · ${it.byteSize / 1024} KB"
+                }.orEmpty()
+                val partial = result.failureReason?.let { "（$it）" }.orEmpty()
+                Toast.makeText(
+                    this@InkReadActivity,
+                    "已导出 ${result.items.size} 张卡 · 约 $totalKb KB$longPart$partial",
+                    Toast.LENGTH_LONG,
+                ).show()
+                excerptPickerVisible = false
+            }
+        }
+    }
+
+    /** X89：多选清单纯文本兜底复制；清单半屏已拼好书名 / 章节 / 正文，宿主只收口剪贴板。 */
+    private fun copyExcerptPlain(text: String) {
+        if (text.isBlank()) return
+        getSystemService(ClipboardManager::class.java)
+            ?.setPrimaryClip(ClipData.newPlainText("落文书摘", text))
     }
 
     // ── 内容编辑面板接线（B31 承接件第 1 件） ──────────────────────────────
