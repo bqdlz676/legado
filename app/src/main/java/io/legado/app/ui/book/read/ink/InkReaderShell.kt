@@ -7,9 +7,13 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -31,6 +35,7 @@ import io.legado.app.help.bubble.BubbleContent
 import io.legado.app.help.candlelight.CandlelightParams
 import io.legado.app.model.ReadBook
 import io.legado.app.ui.book.read.stats.ReadStatsRecorder
+import kotlin.math.maxOf
 
 /**
  * 阅读页 Compose 壳（U5-A）。
@@ -119,6 +124,80 @@ fun InkReaderShell(
     // X63：当前底色预设色板（单例控制器现读）；经 local 向下游底栏 / 提示行 / 文字面广播。
     val palette = rememberD20Palette()
 
+    // X123：页眉页脚配置快照观察器（H12 同一观察源）。六槽绑定 / 模式 / 八边距 / 分隔线 /
+    // 字号颜色全部从快照现读装配，壳层不再静态散读 ReadTipConfig / ReadBookConfig。
+    val chromeSnapshot = rememberChromeConfigSnapshot()
+
+    // X123：系统安全区直读——状态栏 / 导航条 / IME 三类 inset（挖孔 inset 由正文排版侧承接，
+    // 此处不传）。调用方显式传入非 0 safe px 时作为覆盖缝；缺省 0 回落系统 inset，不硬编码
+    // 状态栏 / 导航条高度。负值 / 非有限值由 metrics 纯函数夹 0 收口。
+    val statusTopPx = WindowInsets.statusBars.getTop(density)
+    val navBottomPx = WindowInsets.navigationBars.getBottom(density)
+    val imeBottomPx = WindowInsets.ime.getBottom(density)
+    val systemSafe = InkChromeMetrics.safeInsetsDp(
+        topSystemPx = statusTopPx,
+        topCutoutPx = 0,
+        bottomSystemPx = navBottomPx,
+        bottomCutoutPx = 0,
+        density = density.density,
+    )
+    val imeBottomDp = InkChromeMetrics.dpToSafeDp(imeBottomPx, density.density)
+    val resolvedTopSafeDp = if (topSafePx.value > 0f) topSafePx.value else systemSafe.first
+    val resolvedBottomSafeDp = if (bottomSafePx.value > 0f) {
+        bottomSafePx.value
+    } else {
+        maxOf(systemSafe.second, imeBottomDp)
+    }
+
+    // X123：快照 → 六槽文本注入。调用方传入 chromeSlots 时优先；否则由快照绑定 + 阅读态
+    // 活值（整分钟时钟 / 电量 / 剩余时长标签）经 InkChromeValues 装配；装配异常回落旧四段口径。
+    val nowMs = rememberMinuteTickMs()
+    val batteryPercent = rememberBatteryPercent()
+    val assembledSlots = runCatching {
+        InkChromeValues.slots(
+            nowMs = nowMs,
+            batteryPercent = batteryPercent,
+            remainLabel = chromeSegments.remainLabel,
+            headerMode = chromeSnapshot.headerMode,
+            footerMode = chromeSnapshot.footerMode,
+            slotBindings = chromeSnapshot.toBindings(),
+            statusBarVisible = chromeSnapshot.statusBarVisible,
+        )
+    }.getOrNull()
+    val resolvedSlots: ChromeSlotTexts =
+        chromeSlots ?: assembledSlots ?: ChromeSlotTexts.fromSegments(chromeSegments)
+
+    // 条带八边距 / 槽位样式 / 分隔线规格：调用方传入非基线实例即覆盖；基线缺省回落快照装配，
+    // 保证面板回写的八边距 / 字号颜色 / 分隔线开关真实落到画面，不只存配置。
+    val snapHeaderPadding = ChromeRowPadding(
+        leftDp = chromeSnapshot.headerPaddingLeft.toFloat(),
+        topDp = chromeSnapshot.headerPaddingTop.toFloat(),
+        rightDp = chromeSnapshot.headerPaddingRight.toFloat(),
+        bottomDp = chromeSnapshot.headerPaddingBottom.toFloat(),
+    )
+    val snapFooterPadding = ChromeRowPadding(
+        leftDp = chromeSnapshot.footerPaddingLeft.toFloat(),
+        topDp = chromeSnapshot.footerPaddingTop.toFloat(),
+        rightDp = chromeSnapshot.footerPaddingRight.toFloat(),
+        bottomDp = chromeSnapshot.footerPaddingBottom.toFloat(),
+    )
+    val effectiveHeaderPadding =
+        if (headerPadding == ChromeRowPadding()) snapHeaderPadding else headerPadding
+    val effectiveFooterPadding =
+        if (footerPadding == ChromeRowPadding()) snapFooterPadding else footerPadding
+    val snapTextStyle = InkChromeStyles.from(chromeSnapshot.textSize, chromeSnapshot.textColor)
+    val effectiveTextStyle =
+        if (textStyle == ChromeTextStyle()) snapTextStyle else textStyle
+    val snapDividerSpec = InkChromeDividers.spec(
+        showHeaderLine = chromeSnapshot.showHeaderLine,
+        showFooterLine = chromeSnapshot.showFooterLine,
+        tipDividerColor = chromeSnapshot.dividerColor,
+        headerVisible = resolvedSlots.headerVisible,
+        footerVisible = resolvedSlots.footerVisible,
+    )
+    val effectiveDividerSpec =
+        if (dividerSpec == ChromeDividerSpec()) snapDividerSpec else dividerSpec
+
     // 底栏占位（H22，W7-C 实证 + W7-D 纯函数）：底栏是本壳最后一个子节点、Z 序最高，
     // 展开态 60dp 不透明纸面（InkBottomBar 的 height(BOTTOM_BAR_HEIGHT) + bgSurface），
     // 页脚行只按 6dp 内缩就会整条落在底栏条带内被盖住。占位与底部安全区是两段独立
@@ -131,23 +210,23 @@ fun InkReaderShell(
     // 页眉 / 页脚实际行内边距：配置八值 + 系统安全区取 max（metrics 纯函数，负数夹 0）；
     // 页脚下边距再叠加底栏占位，使六槽与装饰线整体抬到底栏之上。
     val headerRow = InkChromeMetrics.headerPadding(
-        leftDp = headerPadding.leftDp.toInt(),
-        rightDp = headerPadding.rightDp.toInt(),
-        topDp = headerPadding.topDp.toInt(),
-        bottomDp = headerPadding.bottomDp.toInt(),
-        topSafeDp = topSafePx.value,
+        leftDp = effectiveHeaderPadding.leftDp.toInt(),
+        rightDp = effectiveHeaderPadding.rightDp.toInt(),
+        topDp = effectiveHeaderPadding.topDp.toInt(),
+        bottomDp = effectiveHeaderPadding.bottomDp.toInt(),
+        topSafeDp = resolvedTopSafeDp,
     )
     val footerRow = InkChromeMetrics.footerPadding(
-        leftDp = footerPadding.leftDp.toInt(),
-        rightDp = footerPadding.rightDp.toInt(),
-        topDp = footerPadding.topDp.toInt(),
-        bottomDp = footerPadding.bottomDp.toInt(),
-        bottomSafeDp = bottomSafePx.value,
+        leftDp = effectiveFooterPadding.leftDp.toInt(),
+        rightDp = effectiveFooterPadding.rightDp.toInt(),
+        topDp = effectiveFooterPadding.topDp.toInt(),
+        bottomDp = effectiveFooterPadding.bottomDp.toInt(),
+        bottomSafeDp = resolvedBottomSafeDp,
     ).let { base ->
         base.copy(
             bottomDp = InkChromeMetrics.footerBottomWithBarDp(
-                configuredBottomDp = footerPadding.bottomDp.toInt(),
-                safeBottomDp = bottomSafePx.value,
+                configuredBottomDp = effectiveFooterPadding.bottomDp.toInt(),
+                safeBottomDp = resolvedBottomSafeDp,
                 reserveDp = barReserveDp,
             ).toFloat(),
         )
@@ -272,7 +351,7 @@ fun InkReaderShell(
         // remember 键覆盖全部入参：视口高、样式、两行 padding、底栏可见态、宽度表、字体倍率。
         val fittedStyle = remember(
             maxHeight,
-            textStyle,
+            effectiveTextStyle,
             headerRow,
             footerRow,
             state.barVisible,
@@ -280,8 +359,8 @@ fun InkReaderShell(
             fontScale,
         ) {
             InkChromeBudget.fitStyleFor(
-                fontSizeSp = textStyle.fontSizeSp,
-                preferred = textStyle,
+                fontSizeSp = effectiveTextStyle.fontSizeSp,
+                preferred = effectiveTextStyle,
                 viewHeightDp = maxHeight.value,
                 bottomBarDp = 0f,
                 headerTopDp = headerRow.topDp,
@@ -343,7 +422,7 @@ fun InkReaderShell(
         // 六槽快照：collapsePlan 只收不放——档位隐藏行时与既有模式门禁 headerVisible /
         // footerVisible 合取；开关关闭时 plan 两行都留，结果与接线前一致。
         val shellSlots = run {
-            val base = chromeSlots ?: ChromeSlotTexts.fromSegments(chromeSegments)
+            val base = resolvedSlots
             base.copy(
                 headerVisible = collapsePlan.headerVisible && base.headerVisible,
                 footerVisible = collapsePlan.footerVisible && base.footerVisible,
@@ -377,7 +456,7 @@ fun InkReaderShell(
         // 1c-2) 装饰线：页眉 / 页脚分隔线可见性由配置 + 槽位行可见性裁决（见 InkChromeDividers.spec）；
         // 缺省 spec 不出线。叠在浮层之上、手势层之下，不消费手势。线 y 随行高 / 字号跟随。
         InkChromeDivider(
-            spec = dividerSpec,
+            spec = effectiveDividerSpec,
             modifier = Modifier.fillMaxSize(),
             headerLineYDp = headerLineYDp,
             footerLineYDp = footerLineYDp,

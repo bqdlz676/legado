@@ -495,15 +495,57 @@ class InkReadController(
     }
 
     /**
-     * 样式配置指纹：参与竖排度量的四项配置任一变化即视为不同样式。
-     * 字号 / 字体不在本指纹内——它们走既有字号路径与引擎重建口径，避免越权收编。
+     * 样式配置指纹：参与竖排度量的四项配置 + chrome 快照全部影响画面布局的字段，任一变化
+     * 即视为不同样式，旧引擎度量与字位快照整体废弃重建。
+     *
+     * 纳入的 chrome 快照字段（[ChromeConfigSnapshot]，与 H12 快照逐字段同口径）：六槽类型
+     * 编号 / 六槽自定义模板 / 槽位字号 / 文字色 / 分隔线色 / 页眉页脚模式 / 条带八边距 /
+     * 正文四边距 / 上下联动开关 / 两条分隔线开关 / 状态栏可见性。任一面板控件回写配置后，
+     * 指纹与旧 `engineStyleKey` 不一致即走引擎重建路径，不再出现「面板能点但画面不重排」。
+     * 字号 / 字体仍走既有字号路径与引擎重建口径，不收编进本指纹。
      */
-    private fun currentStyleKey(): Long = listOf(
-        ReadBookConfig.lineSpacingExtra,
-        ReadBookConfig.titleLineSpacingExtra,
-        ReadBookConfig.titleNumberSpacing,
-        ReadBookConfig.splitChapterTitle,
-    ).hashCode().toLong()
+    private fun currentStyleKey(): Long {
+        val chrome = ChromeConfigSnapshot.read()
+        return listOf(
+            ReadBookConfig.lineSpacingExtra,
+            ReadBookConfig.titleLineSpacingExtra,
+            ReadBookConfig.titleNumberSpacing,
+            ReadBookConfig.splitChapterTitle,
+            chrome.headerLeftType,
+            chrome.headerMiddleType,
+            chrome.headerRightType,
+            chrome.footerLeftType,
+            chrome.footerMiddleType,
+            chrome.footerRightType,
+            chrome.headerLeftTemplate,
+            chrome.headerMiddleTemplate,
+            chrome.headerRightTemplate,
+            chrome.footerLeftTemplate,
+            chrome.footerMiddleTemplate,
+            chrome.footerRightTemplate,
+            chrome.textSize,
+            chrome.textColor,
+            chrome.dividerColor,
+            chrome.headerMode,
+            chrome.footerMode,
+            chrome.headerPaddingLeft,
+            chrome.headerPaddingTop,
+            chrome.headerPaddingRight,
+            chrome.headerPaddingBottom,
+            chrome.footerPaddingLeft,
+            chrome.footerPaddingTop,
+            chrome.footerPaddingRight,
+            chrome.footerPaddingBottom,
+            chrome.bodyPaddingTop,
+            chrome.bodyPaddingBottom,
+            chrome.bodyPaddingLeft,
+            chrome.bodyPaddingRight,
+            chrome.topBottomLinked,
+            chrome.showHeaderLine,
+            chrome.showFooterLine,
+            chrome.statusBarVisible,
+        ).hashCode().toLong()
+    }
 
     private fun publishPage(page: VerticalPage?) {
         pageView.render(page)
