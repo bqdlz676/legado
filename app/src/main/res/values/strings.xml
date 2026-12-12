@@ -1593,4 +1593,6 @@
     <string name="ttsvoice_label_chosen">已选音色</string>
     <string name="ttsvoice_label_gender">性别</string>
     <string name="ttsvoice_label_language">语种</string>
+    <!-- X97：主壳第三槽底栏标签（我的）；新增键，不改既有 setting 键名，避免与 values-en/values-zh 冲突。 -->
+    <string name="my_tab_label">我的</string>
 </resources>

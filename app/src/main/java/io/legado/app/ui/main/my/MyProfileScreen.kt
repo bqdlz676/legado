@@ -1,9 +1,11 @@
 package io.legado.app.ui.main.my
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,6 +21,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,37 +35,54 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import io.legado.app.R
 import io.legado.app.constant.AppLog
+import io.legado.app.data.appDb
 import io.legado.app.ui.about.AboutInkActivity
 import io.legado.app.ui.about.ReadRecordActivity
+import io.legado.app.ui.book.import.local.ImportBookActivity
 import io.legado.app.ui.card.SettingRowCard
 import io.legado.app.ui.components.EasternTokens
+import io.legado.app.ui.components.InkButton
+import io.legado.app.ui.components.InkButtonVariant
 import io.legado.app.ui.config.b3.B3SettingScreen
 import io.legado.app.ui.config.settings.GroupHeader
 import io.legado.app.ui.file.FileManageActivity
+import io.legado.app.ui.map.astro.SkyActivity
+import io.legado.app.ui.map.chronicle.ChronicleHostActivity
+import io.legado.app.ui.map.chronicle.ChronicleTarget
+import io.legado.app.ui.map.globe.host.GlobeActivity
+import io.legado.app.ui.map.inspect.AstroInspectHostActivity
+import io.legado.app.ui.map.inspect.AstroInspectTarget
+import io.legado.app.ui.map.projroute.ProjRouteHostActivity
+import io.legado.app.ui.map.projroute.ProjRouteTarget
 import io.legado.app.utils.NetworkUtils
 import io.legado.app.utils.toastOnUi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
- * 落文 · 我的（主壳第三槽承载壳，X84）。
+ * 落文 · 我的（主壳第三槽承载壳，X84 挂壳，X97 二期补全）。
  *
  * 〔承载口径〕旧本体 [io.legado.app.ui.main.my.MyFragment] / [io.legado.app.ui.main.my.MyInkFragment]
- * 为 Preference / viewBinding 旧壳；本批按「迁一个最小 Compose 壳承载」口径：槽位内只铺账户区与
- * 四类入口行，动作全部回既有已注册 Activity 与既有 B3 设置面板，不在本壳第二套实现页面编排。
- * 旧两个 Fragment 类原位保留（测试直读钉住，禁止删除 / 改断言），本批不挂载。
+ * 为 Preference / viewBinding 旧壳；本壳按「迁一个最小 Compose 壳承载」口径：槽位内铺账户区、
+ * 功能行与星图天象入口行，动作全部回既有已注册 Activity 与既有 B3 设置面板，不在本壳第二套
+ * 实现页面编排。旧两个 Fragment 类原位保留（测试直读钉住，禁止删除 / 改断言），本批不挂载。
  *
- * 〔入口归属〕
- *  - 阅读统计 → [ReadRecordActivity]（阅读记录；空记录汇总卡在目标页显 0，不留白）；
- *  - 设置入口 → [B3SettingScreen] 槽内二级覆盖层（既有面板复用，不另造设置套壳）；
- *  - 关于 → [AboutInkActivity]（品牌关于页）；
- *  - 数据管理 → [FileManageActivity]（本机书籍与缓存文件）。
+ * 〔X97 补全〕
+ *  - 账户区接真实 DAO 统计：阅读本数（阅读记录去重书目数）与总时长（readTime 求和），
+ *    IO 线程查询；查询失败回落 null，两项均显「—」，不显假 0；无书时显 0 本 / 0 秒真实空态。
+ *  - 功能行：导入本地书 → [ImportBookActivity] 真实导入链；舆图地球仪 → [GlobeActivity]；
+ *    退出行先弹二次确认，确认后 finish() 真退出。
+ *  - 星图天象八行：星象 [SkyActivity]，对照面板 [AstroInspectHostActivity] 三档，
+ *    编年查阅 [ChronicleHostActivity] 两档，投影巡游 [ProjRouteHostActivity] 两档；
+ *    Intent 一律由各宿主 launchIntent 构造，不自拼 extra。
  *
  * 〔边界口径〕
- *  - 未登录：本应用无账号体系，账户区固定渲染「访客」本地阅读档；
- *  - 无统计：条目计数不进壳层，空态由阅读记录目标页自身汇总卡兜底；
- *  - 无网络：账户区按 [NetworkUtils.isAvailable] 落离线文案；网络型动作的失败提示收口在目标页，
- *    壳层启动 Intent 失败给可读 toast，不起死键、不崩。
+ *  - 目标页缺失 / 进程受限：startActivity 抛错收口到 [AppLog] 与可读 toast，不起死键、不崩；
+ *  - 统计失败：DAO 查询抛错回落 null，账户区两项显「—」，不把整页打成死态；
+ *  - 无书：记录为空时本数 / 时长显真实 0，列表其余入口照常可达，不留空白块。
  *
  * @param reduceMotion 系统减少动画档，透传给二级设置面板；本壳主体为静态列表。
  */
@@ -74,56 +94,59 @@ fun MyProfileScreen(
     val context = LocalContext.current
     // 设置二级覆盖层在场标记：返回键先收覆盖层，再回我的槽；不新增底部标签、不自建路由。
     var showSettings by remember { mutableStateOf(false) }
+    // 退出二次确认在场标记；确认后才 finish，不直接退。
+    var showExitConfirm by remember { mutableStateOf(false) }
+    // 真实统计快照；null 表示尚未取到或查询失败，账户区回落「—」。
+    var stats by remember { mutableStateOf<ProfileStats?>(null) }
 
-    val entries = listOf(
-        ProfileEntry(
-            title = stringResource(R.string.read_record),
-            summary = "读过什么、读了多少",
-            target = ProfileTarget.READ_RECORD,
-        ),
-        ProfileEntry(
-            title = stringResource(R.string.setting),
-            summary = stringResource(R.string.other_setting),
-            target = ProfileTarget.SETTINGS,
-        ),
-        ProfileEntry(
-            title = "关于落文",
-            summary = "版本、开源许可",
-            target = ProfileTarget.ABOUT,
-        ),
-        ProfileEntry(
-            title = stringResource(R.string.file_manage),
-            summary = "本地书籍与缓存文件",
-            target = ProfileTarget.DATA_MANAGE,
-        ),
-    )
+    LaunchedEffect(Unit) {
+        // 阻塞 Room 查询放 IO 线程；任一步异常 runCatching 收口，回 null 交账户区兜底。
+        stats = withContext(Dispatchers.IO) {
+            runCatching {
+                ProfileStats(
+                    bookCount = appDb.readRecordDao.allShow.size,
+                    totalTimeMs = appDb.readRecordDao.allTime,
+                )
+            }.getOrNull()
+        }
+    }
+
+    val managedEntries = profileManagedEntries()
+    val libraryEntries = profileLibraryEntries()
+    val skyEntries = profileSkyEntries()
+
+    // 壳内态（设置覆盖层 / 退出确认）在组合层截获；Activity 跳转交分派收口。
+    fun handleEntry(entry: ProfileEntry) {
+        when (entry.target) {
+            ProfileTarget.SETTINGS -> showSettings = true
+            ProfileTarget.EXIT -> showExitConfirm = true
+            else -> context.dispatchProfileTarget(entry.target)
+        }
+    }
 
     Box(modifier = modifier.fillMaxSize().background(EasternTokens.paper)) {
         Column(Modifier.fillMaxSize()) {
-            MyAccountHeader(Modifier.fillMaxWidth())
-            GroupHeader("记录与管理")
+            MyAccountHeader(modifier = Modifier.fillMaxWidth(), stats = stats)
             LazyColumn(Modifier.weight(1f)) {
-                itemsIndexed(entries, key = { _, entry -> entry.target.name }) { index, entry ->
-                    SettingRowCard(
-                        title = entry.title,
-                        value = entry.summary,
-                        showArrow = true,
-                        showDivider = index < entries.lastIndex,
-                        onClick = {
-                            when (entry.target) {
-                                ProfileTarget.READ_RECORD ->
-                                    context.openProfileTarget(ReadRecordActivity::class.java, "阅读记录")
+                item { GroupHeader("记录与管理") }
+                itemsIndexed(managedEntries, key = { _, entry -> entry.target.name }) { index, entry ->
+                    ProfileRowCard(entry, index == managedEntries.lastIndex) {
+                        handleEntry(entry)
+                    }
+                }
 
-                                ProfileTarget.SETTINGS -> showSettings = true
+                item { GroupHeader("书库") }
+                itemsIndexed(libraryEntries, key = { _, entry -> entry.target.name }) { index, entry ->
+                    ProfileRowCard(entry, index == libraryEntries.lastIndex) {
+                        handleEntry(entry)
+                    }
+                }
 
-                                ProfileTarget.ABOUT ->
-                                    context.openProfileTarget(AboutInkActivity::class.java, "关于落文")
-
-                                ProfileTarget.DATA_MANAGE ->
-                                    context.openProfileTarget(FileManageActivity::class.java, "文件管理")
-                            }
-                        },
-                    )
+                item { GroupHeader("星图天象") }
+                itemsIndexed(skyEntries, key = { _, entry -> entry.target.name }) { index, entry ->
+                    ProfileRowCard(entry, index == skyEntries.lastIndex) {
+                        handleEntry(entry)
+                    }
                 }
             }
         }
@@ -133,11 +156,39 @@ fun MyProfileScreen(
             BackHandler { showSettings = false }
             B3SettingScreen(modifier = Modifier.fillMaxSize(), reduceMotion = reduceMotion)
         }
+
+        // 退出二次确认：取消回列表；确认才 finish() 真退出。
+        if (showExitConfirm) {
+            ExitConfirmDialog(
+                onConfirm = {
+                    showExitConfirm = false
+                    runCatching { (context as? Activity)?.finish() }
+                        .onFailure { AppLog.put("我的页退出失败", it) }
+                },
+                onDismiss = { showExitConfirm = false },
+            )
+        }
     }
 }
 
 /** 我的页入口目标枚举；稳定键供列表项复用定位，不携带视图态。 */
-private enum class ProfileTarget { READ_RECORD, SETTINGS, ABOUT, DATA_MANAGE }
+private enum class ProfileTarget {
+    READ_RECORD,
+    SETTINGS,
+    ABOUT,
+    DATA_MANAGE,
+    IMPORT_BOOK,
+    GLOBE,
+    EXIT,
+    SKY,
+    INSPECT_MARK,
+    INSPECT_LOSS,
+    INSPECT_RANK,
+    CHRONICLE_EVENT,
+    CHRONICLE_OMEN,
+    PROJ_CONVERT,
+    PROJ_ROUTE,
+}
 
 /** 入口行模型：标题 / 副文案 / 目标枚举；行视觉收口到 [SettingRowCard]。 */
 private data class ProfileEntry(
@@ -146,12 +197,165 @@ private data class ProfileEntry(
     val target: ProfileTarget,
 )
 
+/** 记录与管理组：既有四行保持 X84 口径不动。 */
+@Composable
+private fun profileManagedEntries(): List<ProfileEntry> = listOf(
+    ProfileEntry(
+        title = stringResource(R.string.read_record),
+        summary = "读过什么、读了多少",
+        target = ProfileTarget.READ_RECORD,
+    ),
+    ProfileEntry(
+        title = stringResource(R.string.setting),
+        summary = stringResource(R.string.other_setting),
+        target = ProfileTarget.SETTINGS,
+    ),
+    ProfileEntry(
+        title = "关于落文",
+        summary = "版本、开源许可",
+        target = ProfileTarget.ABOUT,
+    ),
+    ProfileEntry(
+        title = stringResource(R.string.file_manage),
+        summary = "本地书籍与缓存文件",
+        target = ProfileTarget.DATA_MANAGE,
+    ),
+)
+
+/** 书库功能组：导入本地书走真实导入链；地球仪接 3D 球面宿主；退出带二次确认。 */
+@Composable
+private fun profileLibraryEntries(): List<ProfileEntry> = listOf(
+    ProfileEntry(
+        title = "导入本地书",
+        summary = "从手机里选 txt / epub 进来",
+        target = ProfileTarget.IMPORT_BOOK,
+    ),
+    ProfileEntry(
+        title = "舆图地球仪",
+        summary = "球面战役 · 势力舆图 · 离线兜底",
+        target = ProfileTarget.GLOBE,
+    ),
+    ProfileEntry(
+        title = stringResource(R.string.exit),
+        summary = "结束本次阅读",
+        target = ProfileTarget.EXIT,
+    ),
+)
+
+/** 星图天象组：八行全部落既有已注册宿主，不新造中转页。 */
+@Composable
+private fun profileSkyEntries(): List<ProfileEntry> = listOf(
+    ProfileEntry(
+        title = "星象天象",
+        summary = "天文投影 · 星表 · 节气 · 月建",
+        target = ProfileTarget.SKY,
+    ),
+    ProfileEntry(
+        title = "星等外观对照",
+        summary = "AstromarkHost · 半径 / 透明度 / 可见性",
+        target = ProfileTarget.INSPECT_MARK,
+    ),
+    ProfileEntry(
+        title = "战损推演",
+        summary = "BattlelossHost · 平方律余量对照",
+        target = ProfileTarget.INSPECT_LOSS,
+    ),
+    ProfileEntry(
+        title = "战功榜",
+        summary = "BattlerankHost · 加权排序对照",
+        target = ProfileTarget.INSPECT_RANK,
+    ),
+    ProfileEntry(
+        title = "编年事件查阅",
+        summary = "ChronoscanHost · 按年排布时间轴",
+        target = ProfileTarget.CHRONICLE_EVENT,
+    ),
+    ProfileEntry(
+        title = "谶兆异象查阅",
+        summary = "OmenreadHost · 征兆词命中判定",
+        target = ProfileTarget.CHRONICLE_OMEN,
+    ),
+    ProfileEntry(
+        title = "投影换算",
+        summary = "MercprojHost · 经纬 ↔ 世界像素",
+        target = ProfileTarget.PROJ_CONVERT,
+    ),
+    ProfileEntry(
+        title = "巡游路径",
+        summary = "MapRouteHost · 航点成线与游标",
+        target = ProfileTarget.PROJ_ROUTE,
+    ),
+)
+
+/** 行装配：标题 / 副文案 / 箭头与分隔线收口到 [SettingRowCard]。 */
+@Composable
+private fun ProfileRowCard(entry: ProfileEntry, showDivider: Boolean, onClick: () -> Unit) {
+    SettingRowCard(
+        title = entry.title,
+        value = entry.summary,
+        showArrow = true,
+        showDivider = showDivider,
+        onClick = onClick,
+    )
+}
+
+/**
+ * 点击分派：设置 / 退出为壳内态，调用方先截走；其余全部拉起既有 Activity。
+ * 面板类 Intent 仅由各宿主 launchIntent 构造，本壳不自拼 extra。
+ */
+private fun Context.dispatchProfileTarget(target: ProfileTarget) {
+    when (target) {
+        ProfileTarget.READ_RECORD ->
+            launchProfileIntent(Intent(this, ReadRecordActivity::class.java), "阅读记录")
+
+        ProfileTarget.ABOUT ->
+            launchProfileIntent(Intent(this, AboutInkActivity::class.java), "关于落文")
+
+        ProfileTarget.DATA_MANAGE ->
+            launchProfileIntent(Intent(this, FileManageActivity::class.java), "文件管理")
+
+        ProfileTarget.IMPORT_BOOK ->
+            launchProfileIntent(Intent(this, ImportBookActivity::class.java), "导入本地书")
+
+        ProfileTarget.GLOBE ->
+            launchProfileIntent(Intent(this, GlobeActivity::class.java), "舆图地球仪")
+
+        ProfileTarget.SKY ->
+            launchProfileIntent(Intent(this, SkyActivity::class.java), "星象天象")
+
+        ProfileTarget.INSPECT_MARK ->
+            launchProfileIntent(AstroInspectHostActivity.launchIntent(this, AstroInspectTarget.MARK), "星等外观对照")
+
+        ProfileTarget.INSPECT_LOSS ->
+            launchProfileIntent(AstroInspectHostActivity.launchIntent(this, AstroInspectTarget.LOSS), "战损推演")
+
+        ProfileTarget.INSPECT_RANK ->
+            launchProfileIntent(AstroInspectHostActivity.launchIntent(this, AstroInspectTarget.RANK), "战功榜")
+
+        ProfileTarget.CHRONICLE_EVENT ->
+            launchProfileIntent(ChronicleHostActivity.launchIntent(this, ChronicleTarget.CHRONICLE), "编年事件查阅")
+
+        ProfileTarget.CHRONICLE_OMEN ->
+            launchProfileIntent(ChronicleHostActivity.launchIntent(this, ChronicleTarget.OMEN), "谶兆异象查阅")
+
+        ProfileTarget.PROJ_CONVERT ->
+            launchProfileIntent(ProjRouteHostActivity.launchIntent(this, ProjRouteTarget.PROJ), "投影换算")
+
+        ProfileTarget.PROJ_ROUTE ->
+            launchProfileIntent(ProjRouteHostActivity.launchIntent(this, ProjRouteTarget.ROUTE), "巡游路径")
+
+        // 壳内态：SETTINGS / EXIT 由调用方在组合层截获，不走本分派。
+        ProfileTarget.SETTINGS, ProfileTarget.EXIT -> Unit
+    }
+}
+
 /**
  * 账户区：本应用无账号体系，固定访客档；联网状态只影响副文案，不隐藏入口。
  * 取不到联网判定时回落视为在线（[runCatching] 兜底），避免权限 / 机型差异把整页打成离线死态。
+ * 统计块：stats 为 null（未取到 / 查询失败）显「—」；有值后按真实本数 / 时长呈现，无书显 0。
  */
 @Composable
-private fun MyAccountHeader(modifier: Modifier) {
+private fun MyAccountHeader(modifier: Modifier, stats: ProfileStats?) {
     val online = remember { runCatching { NetworkUtils.isAvailable() }.getOrDefault(true) }
     Row(
         modifier = modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 12.dp),
@@ -192,7 +396,41 @@ private fun MyAccountHeader(modifier: Modifier) {
                     fontSize = 12.sp,
                 ),
             )
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                StatBlock(
+                    label = "阅读本数",
+                    value = stats?.bookCount?.let { "$it 本" } ?: "—",
+                )
+                StatBlock(
+                    label = "总时长",
+                    value = stats?.totalTimeMs?.let { formatProfileDuration(it) } ?: "—",
+                )
+            }
         }
+    }
+}
+
+/** 单个统计块：小标题 muted，数值墨色宋体；失败态由调用方传入「—」。 */
+@Composable
+private fun StatBlock(label: String, value: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        BasicText(
+            text = label,
+            style = TextStyle(
+                color = EasternTokens.muted,
+                fontFamily = FontFamily.SansSerif,
+                fontSize = 11.sp,
+            ),
+        )
+        BasicText(
+            text = value,
+            style = TextStyle(
+                color = EasternTokens.ink,
+                fontFamily = FontFamily.Serif,
+                fontSize = 15.sp,
+            ),
+        )
     }
 }
 
@@ -200,10 +438,73 @@ private fun MyAccountHeader(modifier: Modifier) {
  * 拉起既有内部 Activity：启动失败收口到 [AppLog] 与可读 toast，不留点了没反应的死键。
  * 与发现页宿主同一兜底口径（runCatching + 日志 + toast），不在本壳另造异常分支。
  */
-private fun Context.openProfileTarget(clazz: Class<*>, label: String) {
-    runCatching { startActivity(Intent(this, clazz)) }
+private fun Context.launchProfileIntent(intent: Intent, label: String) {
+    runCatching { startActivity(intent) }
         .onFailure {
             AppLog.put("我的页打开 $label 失败", it)
             toastOnUi("这个入口暂时打不开，稍后再试")
         }
+}
+
+/** 退出二次确认弹窗：取消回列表；确认回调交宿主 finish。不引 Material AlertDialog，色值走冻结令牌。 */
+@Composable
+private fun ExitConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            Modifier.fillMaxWidth().padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            BasicText(
+                text = "退出落文",
+                style = TextStyle(
+                    color = EasternTokens.ink,
+                    fontFamily = FontFamily.Serif,
+                    fontSize = 16.sp,
+                ),
+            )
+            BasicText(
+                text = "确认退出应用？阅读进度已自动保留。",
+                style = TextStyle(
+                    color = EasternTokens.muted,
+                    fontFamily = FontFamily.SansSerif,
+                    fontSize = 13.sp,
+                ),
+            )
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                InkButton(
+                    stringResource(R.string.cancel),
+                    onDismiss,
+                    variant = InkButtonVariant.GHOST,
+                )
+                Spacer(Modifier.width(8.dp))
+                InkButton(
+                    stringResource(R.string.ok),
+                    onConfirm,
+                    variant = InkButtonVariant.PRIMARY,
+                )
+            }
+        }
+    }
+}
+
+/** 统计快照：本数取阅读记录去重书目数，时长取 readTime 求和（毫秒）。 */
+private data class ProfileStats(
+    val bookCount: Int,
+    val totalTimeMs: Long,
+)
+
+/** 时长收口：零长显 0 秒；不足一小时显分钟，超过小时合并时 / 分，不堆砌空档。 */
+private fun formatProfileDuration(ms: Long): String {
+    if (ms <= 0) return "0秒"
+    val totalMinutes = ms / (1000 * 60)
+    val hours = totalMinutes / 60
+    val minutes = totalMinutes % 60
+    return when {
+        hours > 0 -> "${hours}小时" + if (minutes > 0) "${minutes}分钟" else ""
+        minutes > 0 -> "${minutes}分钟"
+        else -> "0秒"
+    }
 }
