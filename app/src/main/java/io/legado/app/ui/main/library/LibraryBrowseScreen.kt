@@ -72,7 +72,8 @@ fun LibraryBrowseScreen(
         LibraryCatalog.entries(mode, categoryKey, query)
     }
 
-    // 跨页跳转：按条目大类回到对应分册宿主，复用既有 Activity 与深链 extra，不新造页面。
+    // 跨页跳转：按条目大类回到对应分册宿主；典故方向拉起典故名录宿主 AllusionIndexActivity，
+    // 字典 / 地名方向回 LibraryIndexActivity，复用既有 Activity 与深链 extra，不新造页面。
     val onOpenEntry: (LibraryEntryRef) -> Unit = { target ->
         val targetMode = when (target.kind) {
             LibraryEntryKind.DICT_CHAR, LibraryEntryKind.DICT_WORD -> LibraryMode.DICT

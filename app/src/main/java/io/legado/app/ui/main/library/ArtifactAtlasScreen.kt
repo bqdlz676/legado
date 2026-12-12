@@ -83,7 +83,7 @@ fun ArtifactAtlasScreen(
         context.startActivity(intent)
     }
 
-    // 名物 → 典故：跨页回典故分册直达该典故条目；关联为空时详情页不出该行。
+    // 名物 → 典故：跨页拉起典故名录宿主 AllusionIndexActivity，extra entryId 直达该典故条目；关联为空时详情页不出该行。
     val onOpenAllusion: (LibraryEntryRef) -> Unit = { target ->
         LibraryNavigation.openLibraryEntry(context, LibraryMode.ALLUSION, target.id)
     }
