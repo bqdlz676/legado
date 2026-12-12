@@ -132,7 +132,7 @@ class RiverGroundingTest {
     }
 
     @Test
-    fun `箭头净空对齐 30 米 × 0.009 夸张系数口径`() {
+    fun `箭头净空对齐 30 米 × 零点零零九 夸张系数口径`() {
         assertNear(
             30.0 * DemTerrainElevation.VERTICAL_EXAGGERATION,
             RiverGrounding.ARROW_LIFT_UNITS,
