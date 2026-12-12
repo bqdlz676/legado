@@ -62,7 +62,10 @@ object ShareText {
                 current = candidate
             } else {
                 if (current.isNotEmpty()) lines += current
-                current = breakWord(word, maxWidth)
+                val chunks = breakWord(word, maxWidth)
+                // 超长单词切成多段：除末段外先整段落行，末段留作 current 续接后续词。
+                lines += chunks.dropLast(1)
+                current = chunks.last()
             }
         }
         if (current.isNotEmpty()) lines += current
@@ -73,10 +76,10 @@ object ShareText {
     fun joinParagraphs(paragraphs: List<String>): String =
         paragraphs.map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n\n")
 
-    /** 单词超宽时按字符硬断，逐段不超过宽度。 */
-    private fun breakWord(word: String, maxWidth: Int): String {
-        if (word.length <= maxWidth) return word
-        return word.substring(0, maxWidth)
+    /** 单词超宽时按字符硬断，逐段不超过宽度；未超宽整词单列一段。 */
+    private fun breakWord(word: String, maxWidth: Int): List<String> {
+        if (word.length <= maxWidth) return listOf(word)
+        return word.chunked(maxWidth)
     }
 
     private val WHITESPACE_RUN = Regex("\\s+")
