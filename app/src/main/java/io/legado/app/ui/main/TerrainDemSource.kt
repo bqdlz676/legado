@@ -9,6 +9,7 @@ import io.legado.app.core.terrain.TerrariumTiles
 import io.legado.app.core.terrain.TerrainLod
 import io.legado.app.core.terrain.TerrainSampler
 import io.legado.app.help.data.DataAssets
+import io.legado.app.ui.map.crossing.water.WaterOverlay
 
 /**
  * 设备算力档位：只决定网格细分密度与预算档位，不削减晕渲 / 隆起 / 辉光等视觉效果。
@@ -80,6 +81,12 @@ object TerrainDemSource {
 
     /** 装配采样器：每次取独立实例，计数互不污染；瓦片缓存跨实例复用。 */
     fun sampler(campaignId: String? = null): TerrainSampler = TerrainSampler(loader(campaignId))
+
+    /**
+     * 水系叠层挂点：读取器实例由 crossing/water 包装配；本件只挂接缝，不持有数据 / 解析口径。
+     * 与采样器同源：视图经此接缝取水系快照，读取缺件 / 异常在 water 包内降级兜底。
+     */
+    fun waterOverlay(): WaterOverlay = WaterOverlay
 
     /**
      * 设备档位双闸：CPU 核数 + 屏幕短边 dp。
