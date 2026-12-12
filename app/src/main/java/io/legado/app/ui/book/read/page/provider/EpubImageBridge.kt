@@ -81,7 +81,7 @@ internal object EpubImageBridge {
      *
      * 口径（X92）：
      *  - [EpubImageStatus.MISSING]：包内资源未命中，直接可读占位；
-     *  - [EpubImageStatus.EMBEDDED]：`data:` 内嵌 URI 走 [EpubDataUriImage] 真解码，
+     *  - [EpubImageStatus.EMBEDDED]：`data:` 内嵌 URI 走 [EpubDataUriDecoder] 真解码，
      *    字节落盘到既有书图缓存，头尺寸回填后再交排版；解码失败 / 落盘失败收口占位；
      *  - [EpubImageStatus.FOUND]：经 `cacheEpubImage` 落盘；索引头尺寸缺失时从缓存文件头
      *    回填真实尺寸（位图头 → SVG 兜底），避免排版按 null 尺寸错位。
@@ -119,10 +119,10 @@ internal object EpubImageBridge {
      * 解码 / 落盘任一环失败收口 [PreparedImage.Placeholder]，不抛异常。
      */
     private fun prepareEmbedded(book: Book, ref: EpubImageRef): PreparedImage {
-        val decoded = EpubDataUriImage.decode(ref.rawSrc)
+        val decoded = EpubDataUriDecoder.decode(ref.rawSrc)
             ?: return PreparedImage.Placeholder(ref, "内嵌插图解码失败：data URI 非法或为空")
-        val size = EpubDataUriImage.boundsSize(decoded)
-        val file = EpubDataUriImage.persist(book, ref.rawSrc, decoded.bytes)
+        val size = EpubDataUriDecoder.boundsSize(decoded)
+        val file = EpubDataUriDecoder.persist(book, ref.rawSrc, decoded.bytes)
             ?: return PreparedImage.Placeholder(ref, "内嵌插图落盘失败：图片缓存不可写")
         return PreparedImage.Ready(ref, file, size)
     }
