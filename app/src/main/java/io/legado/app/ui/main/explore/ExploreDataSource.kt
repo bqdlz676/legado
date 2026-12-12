@@ -195,20 +195,18 @@ object ExploreDataSource {
 
     /** 典故成语汇编：allusion.txt 缺件 / 零有效行返 null，整组不上发现页。 */
     private fun readAllusionTopic(): AllusionTopic? {
-        val stream = DataAssets.open("allusion.txt") ?: return null
+        val raw = DataAssets.readText("allusion.txt") ?: return null
         val words = mutableListOf<String>()
         var count = 0
         runCatching {
-            stream.useLines { lines ->
-                lines.forEach { line ->
-                    if (line.isBlank()) return@forEach
-                    val p1 = line.indexOf('\t')
-                    if (p1 <= 0) return@forEach
-                    val word = line.substring(0, p1).trim()
-                    if (word.length < 2) return@forEach
-                    count++
-                    if (words.size < 4) words += word
-                }
+            raw.lineSequence().forEach { line ->
+                if (line.isBlank()) return@forEach
+                val p1 = line.indexOf('\t')
+                if (p1 <= 0) return@forEach
+                val word = line.substring(0, p1).trim()
+                if (word.length < 2) return@forEach
+                count++
+                if (words.size < 4) words += word
             }
         }.onFailure {
             AppLog.put("发现页典故汇编读取失败", it)

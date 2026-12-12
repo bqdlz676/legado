@@ -66,7 +66,7 @@ fun WarGallerySheet(
         visible = visible,
         onDismiss = onDismiss,
         title = "军图舆图",
-    ) {
+        content = {
         Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -151,7 +151,8 @@ fun WarGallerySheet(
                 onClick = { launchSpecBook(context) },
             )
         }
-    }
+        }
+    )
 }
 
 /** 舆图地球仪：3D 球面宿主直达；失败回可读提示，不谎报已打开。 */

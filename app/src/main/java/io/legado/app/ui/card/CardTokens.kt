@@ -75,6 +75,26 @@ object CardTokens {
     /** 卡片圆角 16dp；适用：全部卡片外形轮廓，具体变体不得自行改圆角（分享卡等特例在规格另行注明）。 */
     val cardRadius: Dp = 16.dp
 
+    /** 空态行动按钮圆角 20dp；适用：暖金实心按钮（区别于卡片 16dp 大圆角）。 */
+    val buttonRadius: Dp = 20.dp
+
+    // ─────────────────────────── 磨砂玻璃档（W-372） ───────────────────────────
+
+    /** 磨砂模糊半径 8dp；适用：modern 档 BlurEffect 层模糊半径，主视觉大卡可在调用侧传更大半径。 */
+    val glassBlurRadiusDp: Dp = 8.dp
+
+    /** 低端档纸面透明度 0.94：近纯色纸白，不挂模糊；适用：核数 <4 或堆上限 <4GB 机型。 */
+    const val glassSurfaceAlphaLowSpec: Float = 0.94f
+
+    /** 现代档（API 31+ 非低端）纸面透明度 0.72：半透明纸白叠 BlurEffect；适用：常态磨砂卡面。 */
+    const val glassSurfaceAlphaModern: Float = 0.72f
+
+    /** 旧版档（API 26-30）纸面透明度 0.82：无 RenderEffect，抬高清透度半透明底；适用：不挂模糊的中低机型。 */
+    const val glassSurfaceAlphaLegacy: Float = 0.82f
+
+    /** 暖金描边 1dp；适用：带框变体（战役横卡等）内容层叠边宽度。 */
+    val glassBorderWidth: Dp = 1.dp
+
     /**
      * 边框：无。规格明确「卡片靠阴影拉开层次，不靠边线」，故基座不提供 stroke / border 修饰符；
      * 仅战役横卡、马克思卡、党史卡等原文指定 1px 边框的变体，由具体卡片自行在内容层追加。

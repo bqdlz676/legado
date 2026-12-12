@@ -4,6 +4,7 @@ import android.os.Build
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -69,6 +70,7 @@ fun TopicHeroCard(
     yearEnd: String,
     modifier: Modifier = Modifier,
     state: CardState = CardState.Default,
+    onClick: () -> Unit = {},
 ) {
     // 边框色按 kind 解析：Marx 暖金、Cpc 朱砂；时间线横线同取此色，保证两类卡片视觉语义一致。
     val borderColor = when (kind) {
@@ -79,6 +81,8 @@ fun TopicHeroCard(
     CardBase(
         state = state,
         modifier = modifier
+            // 整卡可点：按压回调由接线层注入（发现页 → 马克思三 Tab）；无涟漪，泛色由卡面自身承担。
+            .clickable(onClick = onClick)
             // 1px 边框：基座默认 0 stroke，本卡属规格原文指定边框变体，在外壳层补边线；shape 复用基座圆角 token。
             .border(1.dp, borderColor, RoundedCornerShape(CardTokens.cardRadius)),
     ) {

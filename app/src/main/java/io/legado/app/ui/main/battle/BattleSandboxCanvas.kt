@@ -17,10 +17,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
@@ -142,7 +146,7 @@ fun BattleSandboxCanvas(
                 .pointerInput(def?.id) {
                     detectTapGestures { offset ->
                         burst.setBounds(size.width.toDouble(), size.height.toDouble())
-                        val anchor = model?.let { projAnchor(it, size.width, size.height, offset) }
+                        val anchor = model?.let { projAnchor(it, size.width.toFloat(), size.height.toFloat(), offset) }
                         burst.spawn(offset.x.toDouble(), offset.y.toDouble(), budget.perBurst, anchor)
                     }
                 },
@@ -313,7 +317,7 @@ private class SandboxProjection(
 
     fun project(lat: Double, lng: Double, lift: Double): Offset {
         val x = width / 2f + ((lng - centerLng) * scale).toFloat()
-        val y = height * MAP_VERTICAL_RATIO - ((lat - centerLat) * scale).toFloat() - (lift * LIFT_PX.dp.toPx())
+        val y = height * MAP_VERTICAL_RATIO - ((lat - centerLat) * scale).toFloat() - (lift * LIFT_PX)
         return Offset(x, y)
     }
 
@@ -360,8 +364,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSandbox(
         // 平面兜底：绢帛 wash + 聚焦圈，不露白；高程缺件不绘隆起三角。
         drawCircle(
             EasternTokens.paperFrost,
-            Offset(size.width / 2f, size.height * MAP_VERTICAL_RATIO),
-            size.minDimension * 0.32f,
+            center = Offset(size.width / 2f, size.height * MAP_VERTICAL_RATIO),
+            radius = size.minDimension * 0.32f,
             alpha = 0.6f,
         )
     }
@@ -369,7 +373,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSandbox(
     // 聚焦中心金环。
     if (model != null) {
         val center = proj.project(model.focusLat, model.focusLng, 0.0)
-        drawCircle(ComponentTokens.brandGold, center, CENTER_RADIUS_DP.dp.toPx() * 0.8f, alpha = 0.9f)
+        drawCircle(ComponentTokens.brandGold, center = center, radius = CENTER_RADIUS_DP.dp.toPx() * 0.8f, alpha = 0.9f)
     }
 
     // 胜负目标金环。
@@ -379,8 +383,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSandbox(
         val objective = proj.project(objectiveLat, objectiveLng, 0.0)
         drawCircle(
             ComponentTokens.brandGold,
-            objective,
-            OBJECTIVE_RING_DP.dp.toPx(),
+            center = objective,
+            radius = OBJECTIVE_RING_DP.dp.toPx(),
             style = Stroke(width = 1.6.dp.toPx()),
             alpha = 0.95f,
         )
@@ -395,11 +399,11 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSandbox(
         val lift = groundLift(terrain?.field, placement.lat!!, placement.lng!!)
         val pos = proj.project(placement.lat, placement.lng, lift)
         val radius = ARMY_DOT_RADIUS_DP.dp.toPx() +
-            (placement.strengthAfter.coerceAtLeast(0.0) / 100.0f) * 3.dp.toPx()
+            (placement.strengthAfter.coerceAtLeast(0.0).toFloat() / 100f) * 3.dp.toPx()
         if (placement.dead) {
-            drawCircle(color, pos, radius, alpha = 0.35f, style = Stroke(width = 1.dp.toPx()))
+            drawCircle(color, center = pos, radius = radius, alpha = 0.35f, style = Stroke(width = 1.dp.toPx()))
         } else {
-            drawCircle(color, pos, radius, alpha = 0.92f)
+            drawCircle(color, center = pos, radius = radius, alpha = 0.92f)
         }
         labels += TerrainLabelInput(
             id = "army:${placement.sideId}:${placement.label}",
@@ -532,13 +536,13 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLabels(
             color = ComponentTokens.bgOverlay,
             topLeft = topLeft,
             size = size,
-            cornerRadius = LABEL_CORNER_DP.dp.toPx(),
+            cornerRadius = CornerRadius(LABEL_CORNER_DP.dp.toPx()),
         )
         drawRoundRect(
             color = label.color,
             topLeft = topLeft,
             size = size,
-            cornerRadius = LABEL_CORNER_DP.dp.toPx(),
+            cornerRadius = CornerRadius(LABEL_CORNER_DP.dp.toPx()),
             style = Stroke(width = LABEL_BORDER_DP.dp.toPx()),
         )
         val centerX = (label.rectLeft + label.rectRight) / 2f
@@ -558,7 +562,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBurst(
         val p = ink.particle
         val lifeTotal = (p.lifeMs + p.ageMs).coerceAtLeast(1L)
         val fade = (p.lifeMs.toDouble() / lifeTotal).coerceIn(0.0, 1.0)
-        val radius = (PARTICLE_BASE_RADIUS_DP + PARTICLE_ENERGY_RADIUS_DP * ink.energy) * fade
+        val radius = ((PARTICLE_BASE_RADIUS_DP + PARTICLE_ENERGY_RADIUS_DP * ink.energy) * fade).toFloat()
         if (radius <= 0.5f) return@forEach
         // 锚点非空 → 锚点经纬度按高度场隆起重新投影，叠加积分局部偏移；锚点为空取屏幕积分坐标。
         val anchor = ink.anchor
@@ -569,9 +573,9 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBurst(
             val ground = proj.project(anchor.lat, anchor.lng, lift)
             Offset(ground.x + (p.x - ink.originX).toFloat(), ground.y + (p.y - ink.originY).toFloat())
         }
-        drawCircle(INK_COLOR, pos, radius, alpha = 0.85f * fade)
+        drawCircle(INK_COLOR, center = pos, radius = radius, alpha = (0.85f * fade).toFloat())
         if (ink.energy > 0.78) {
-            drawCircle(ComponentTokens.brandGold, pos, radius * 0.45f, alpha = 0.6f * fade)
+            drawCircle(ComponentTokens.brandGold, center = pos, radius = radius * 0.45f, alpha = (0.6f * fade).toFloat())
         }
     }
 }
@@ -638,7 +642,7 @@ private fun shadeNormal(cell: ShadeCell): GlobeVec3 {
 /** 晕渲系数 → 颜色：0 暗部绢帛面，1 受光暖金；中段过渡不跳色。 */
 private fun reliefColor(coeff: Double): Color {
     val t = coeff.coerceIn(0.0, 1.0).toFloat()
-    return Color.lerp(ComponentTokens.bgSurface, ComponentTokens.brandGold, t)
+    return lerp(ComponentTokens.bgSurface, ComponentTokens.brandGold, t)
 }
 
 /** 顶层提示文案：缺数据 / 残缺说明，压在地形层左上，不遮挡中心标记。 */
