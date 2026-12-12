@@ -50,9 +50,7 @@ import java.io.File
  * 路线：`docs/路线-D14-力导向Compose.md`——自研 Canvas、不引图库；力模型纯 Kotlin 可测，
  * 布局在协程算、绘制在主线程；一期只做一层展开，不动人物数据层。
  *
- * TODO(D14 收口 · 先接好再删旧，路线 §四)：旧 WebView 资产目录 `app/src/main/assets/relation/`
- * （cytoscape.min.js / index.html）与 WebView 壳代码，待本 Compose 链路验收通过后，
- * 在单独提交里物理删除；本单只切入口，不删资产、不留 JS 桥兼容层。
+ * 旧 WebView 壳与第三方图库 JS 已随本 Compose 链路收口物理删除，本类不保留旧壳兼容层。
  */
 class RelationActivity : AppCompatActivity() {
 
