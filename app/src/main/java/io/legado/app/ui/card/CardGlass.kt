@@ -28,8 +28,11 @@ import androidx.compose.ui.unit.Dp
  *  - [BlurEffect] 在 graphicsLayer 层块内构造，不进 composition 分配；帧绘制不新建位图；
  *  - 纸纹噪点仍走 [CardBase] 进程级位图缓存，滚动不重复解码。
  *
- * 边界说明：Android RenderEffect 模糊的是图层自身内容，并非截取背后背景做窗口级 backdrop blur；
- * 真正的背景截获模糊由窗口层统一 mediate，本件不伪造 backdrop 采样。
+ * 边界说明（EF 核查）：Android RenderEffect 模糊的是安装它的 RenderNode 自身绘制命令，并非
+ * 截取背后背景做 backdrop blur；公共 API 无按视图读取背板像素的通道，窗口级模糊只作用于整窗
+ * 后方。需要背景副本被柔化透出的背板，用 material 层
+ * [io.legado.app.ui.components.material.BackdropFrostPanel]；本件是卡片面 surface 磨砂，
+ * 不伪造背后采样。
  */
 
 /**

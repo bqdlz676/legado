@@ -28,9 +28,20 @@ import io.legado.app.ui.components.EasternTokens
  *     半透叠加，避免单层平涂的塑料感。
  *  3. 颗粒：[PaperGrain] 种子化噪点叠层，雾面质感。
  *
- * 边界说明（不伪造 backdrop blur）：Android RenderEffect / `Modifier.blur` 模糊的是图层自身
- * 内容，并不截取背后背景做窗口级 backdrop 采样；真正的背景截获模糊需窗口层统一 mediate。
- * 本件不伪造背后采样，视觉上靠半透分层 + 颗粒达成磨砂观感。
+ * 〔EF 核查 · 模糊对象口径〕Android 公共 API 没有「按视图读取背后已合成像素」的 backdrop 通道：
+ *  - Compose 官方模糊文档明确：`Modifier.blur` 模糊的是该 composable 自己画出的内容（图片 / 文字 /
+ *    形状 / 子 composable），称 surface / layer blur，与 backdrop blur（模糊画在 composable 背后
+ *    的内容）是两回事；
+ *  - [android.graphics.RenderEffect] `createBlurEffect` 不传 inputEffect 时，只模糊安装它的
+ *    RenderNode 上发出的绘制命令，即本层自身；
+ *  - 窗口级模糊（`Window.setBackgroundBlurRadius` / `blurBehindRadius`）作用于整个窗口后方，
+ *    不是同窗口内某个兄弟视图的背板。
+ * 因此本件提供两条路径：
+ *  - [BackdropFrostPanel]：显式 `backdrop` 槽，模糊对象是背景副本像素（背景采样层 → 毛玻璃叠层
+ *    → 锐利前景，层序对齐 core `FrostedBlurSpecContract.BlurLayerRole`）；背景槽只放无状态声明式
+ *    装饰（色条 / 渐变 / 静态图），不持有手势与滚动状态。
+ *  - [frostMaterial] / [FrostPanel]：旧 surface 路径，模糊本层 wash；面板前景已拆到独立图层保持
+ *    锐利，但它拿不到面板之外兄弟层的背板像素，属近似磨砂，不伪造背后采样。
  *
  * 快照降级：Paparazzi / layoutlib 静态渲染不执行 RenderEffect 高斯模糊，帧内模糊层不生效；
  * 此时分层半透底色 + 颗粒等效方案仍在，磨砂观感在帧内成立（见回执「帧说明」）。
@@ -64,6 +75,10 @@ private fun Modifier.frostBase(shape: Shape): Modifier = this
 /**
  * 磨砂修饰链：圆角裁剪 + 真高斯模糊（API 31+）+ 分层底色。
  *
+ * 注意（EF）：本修饰挂在自身图层上，模糊对象是本层 wash 与经本层绘制的子内容；需要「背景被
+ * 柔化透出、前景文字锐利」的背板场景，改用 [BackdropFrostPanel]，不要在本修饰上叠前景内容后
+ * 指望背板被模糊。
+ *
  * @param shape 面板圆角。
  * @param radius 模糊半径，默认三屏统一档；变体不得另传私有值，真要分档先在 [EasternTokens] 立档。
  * @param enabled 低端机传 false 不挂模糊层，底色由分层半透 + 颗粒保底，保帧预算。
@@ -84,7 +99,70 @@ fun Modifier.frostMaterial(
     .frostBase(shape)
 
 /**
- * 磨砂面板盒：圆角 + 真模糊 + 分层底色 + 颗粒 + 暖金描边，内容槽置于材质层之上。
+ * 背板磨砂面板：背景副本采样模糊 + 分层半透叠层 + 锐利前景。
+ *
+ * 层序（自下而上，对齐 core `FrostedBlurSpecContract.BlurLayerRole`）：
+ *  1. 背景采样层：`backdrop` 槽内容裁剪到面板形状，API 31+ 在此副本上挂真高斯——模糊对象是
+ *     背景像素，不是面板 wash，也不是前景内容；
+ *  2. 毛玻璃叠层：[frostBase] 分层半透底 + [PaperGrain] 颗粒 + 暖金描边；
+ *  3. 前景内容：独立图层，不进模糊层，文字 / 图标保持锐利。
+ *
+ * 口径边界：`backdrop` 是面板组合内自带的背景声明式副本（做法 B：背景内容复制一份到模糊层下，
+ * 视觉等价）；它不读取面板之外由调用方兄弟层合成的实时背板像素——Android 公共 API 无此通道，
+ * 父层级 `View.draw(Canvas)` 离屏截获需每帧整树遍历并耦合父层失效，本批不采用，留观察项。
+ * 背景槽只放无状态装饰（色条 / 渐变 / 静态图案）；含滚动 / 手势 / 动画状态的背景不要复制进槽，
+ * 否则双份组合会各自维护状态。
+ *
+ * @param backdrop 被采样模糊的背景副本槽（无状态声明式装饰）。
+ * @param modifier 外层修饰。
+ * @param shape 面板圆角，默认组件库 sheet 圆角。
+ * @param radius 背景副本模糊半径，默认三屏统一档。
+ * @param enabled 低端机传 false 不挂模糊层，叠层半透 + 颗粒保底。
+ * @param content 磨砂面之上的锐利内容槽。
+ */
+@Composable
+fun BackdropFrostPanel(
+    backdrop: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    shape: Shape = RoundedCornerShape(ComponentTokens.sheetRadius),
+    radius: Dp = FrostMaterial.blurRadius,
+    enabled: Boolean = true,
+    content: @Composable () -> Unit,
+) {
+    Box(modifier = modifier) {
+        // 背景采样层：高斯只作用于这份背景副本。
+        Box(
+            Modifier
+                .matchParentSize()
+                .clip(shape)
+                .then(
+                    if (enabled && FrostMaterial.supportsBlur()) {
+                        Modifier.blur(radius = radius, edgeTreatment = BlurredEdgeTreatment.Unbounded)
+                    } else {
+                        Modifier
+                    },
+                ),
+        ) {
+            backdrop()
+        }
+        // 毛玻璃叠层 + 前景：前景独立图层，不被模糊层带走。
+        Box(
+            Modifier
+                .matchParentSize()
+                .frostBase(shape)
+                .paperGrain(alpha = MaterialTokens.FROST_GRAIN_ALPHA)
+                .border(1.dp, EasternTokens.goldStroke, shape),
+        ) {
+            content()
+        }
+    }
+}
+
+/**
+ * 磨砂面板盒：圆角 + 分层底色 + 颗粒 + 暖金描边；背景为调用方在盒外合成的既有背板（surface
+ * 路径，近似磨砂），前景内容拆到独立图层保持锐利。
+ *
+ * 需要背景副本被真高斯柔化的背板场景，用 [BackdropFrostPanel]。
  *
  * 形参只有配置（modifier / shape / enabled）与内容槽，不带交互回调。
  *
@@ -98,12 +176,16 @@ fun FrostPanel(
     enabled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    Box(
-        modifier = modifier
-            .frostMaterial(shape = shape, enabled = enabled)
-            .paperGrain(alpha = MaterialTokens.FROST_GRAIN_ALPHA)
-            .border(1.dp, EasternTokens.goldStroke, shape),
-    ) {
-        content()
+    Box(modifier = modifier) {
+        Box(
+            Modifier
+                .matchParentSize()
+                .frostMaterial(shape = shape, enabled = enabled)
+                .paperGrain(alpha = MaterialTokens.FROST_GRAIN_ALPHA)
+                .border(1.dp, EasternTokens.goldStroke, shape),
+        )
+        Box(Modifier.matchParentSize()) {
+            content()
+        }
     }
 }

@@ -27,8 +27,11 @@ import kotlin.random.Random
  *    纯 JVM 可判定参数来自 [InkTokens]；截图独立 module 在 Paparazzi 下拿不到 app 资源表，
  *    引入资源 id 必崩快照；
  *  - 颜色 / 透明度 / 半径全部回 [InkTokens] 冻结 token，不在修饰符内联裸值；
- *  - 边界说明：Android RenderEffect 模糊的是图层自身内容，并非截取背后背景做 backdrop blur；
- *    真正的背景截获模糊需共享 Sheet 层统一实现，此处不伪造 backdrop 采样。
+ *  - 边界说明（EF 核查）：Android RenderEffect 模糊的是安装它的 RenderNode 自身绘制命令，
+ *    并非截取背后背景做 backdrop blur；公共 API 无按视图读取背板像素的通道，窗口级模糊只作用
+ *    于整窗后方。需要背景副本被柔化透出的背板，用 material 层
+ *    [io.legado.app.ui.components.material.BackdropFrostPanel]（显式 backdrop 槽）；本件
+ *    是阅读页气泡 / 贴面纸片的 surface 磨砂，不伪造背后采样。
  */
 fun Modifier.frostedSurface(
     shape: Shape,

@@ -15,9 +15,12 @@ import io.legado.app.ui.components.material.frostMaterial
  * 〔收口〕实现已收拢到 `ui/components/material/FrostMaterial.kt`：本件只保留旧公开符号做委托，
  * 调用侧（发现页卡片、对话框骨架、半屏背板、详情页浮层）签名不变；新磨砂面直接用
  * [io.legado.app.ui.components.material.FrostPanel] / [io.legado.app.ui.components.material.frostMaterial]。
+ * 需要背景副本被真高斯柔化的背板场景，用
+ * [io.legado.app.ui.components.material.BackdropFrostPanel]（显式 backdrop 槽）。
  *
- * 边界同材质件：RenderEffect / `Modifier.blur` 模糊图层自身内容，不伪造窗口级 backdrop 采样；
- * API 26–30 与低端档位由分层半透底色 + 种子颗粒兜底，不用半透明纯色冒充磨砂。
+ * 边界同材质件：RenderEffect / `Modifier.blur` 模糊图层自身内容，不读取面板之外兄弟层背板像素；
+ * Android 公共 API 无按视图 backdrop 采样通道，窗口级模糊只作用于整窗后方。API 26–30 与低端
+ * 档位由分层半透底色 + 种子颗粒兜底，不用半透明纯色冒充磨砂。
  */
 object FrostGlass {
 
