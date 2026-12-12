@@ -1,0 +1,186 @@
+package io.legado.app.ui.components
+
+/**
+ * 阅读底色预设 · 组件层颜色 token 映射（X81）。
+ *
+ * 〔单源口径〕四套预设的纸 / 墨 / 金饰 / 次阶四值逐字回源 X63 注册表
+ * `ui/book/read/ink/D20ThemePreset.kt`（`D20ThemePresets`）；本件不另造色值、不立第二套
+ * 主题体系，只把既有预设翻译成组件层可消费的纯 JVM token（Long / Int，不引用 Compose 与
+ * Android 类型，可进普通单测）。页层正文渲染（`page/provider/` 等）从这里取色，未设预设或
+ * 字段坏值时回落调用方原有常量。
+ *
+ * 〔四值语义〕
+ *  - [ReaderColorPresetToken.paper] 页面底色（纸面）；
+ *  - [ReaderColorPresetToken.ink] 正文 / 标题墨色；
+ *  - [ReaderColorPresetToken.gold] 金饰（描边 / 金线 / 辉光 / 强调标记，不排正文）；
+ *  - [ReaderColorPresetToken.muted] 次阶注释 / 说明文字色。
+ *
+ * 〔边界〕任何 null / 空白 / 未登记 id / 损坏字段一律回落 [ReaderColorPresets.DEFAULT]，
+ * 不在取色路径抛异常；取色访问器在字段缺省时返回 `null`，由调用方回落旧值。
+ */
+
+/** 单套阅读底色预设的不可变颜色 token（0xAARRGGBB Long）。 */
+data class ReaderColorPresetToken(
+    /** 持久化与注册表用稳定 id（与 X63 预设 id 一致，不改文案）。 */
+    val id: String,
+    /** 面板展示名（中文）。 */
+    val label: String,
+    /** 纸色（页面底色）。 */
+    val paper: Long,
+    /** 墨色（正文 / 标题文字）。 */
+    val ink: Long,
+    /** 金饰（描边 / 辉光 / 强调标记）。 */
+    val gold: Long,
+    /** 次阶（注释 / 说明文字）。 */
+    val muted: Long,
+    /** 是否深色档：页层据此判断明暗派生。 */
+    val isDark: Boolean,
+) {
+
+    /** 纸色 ARGB Int；alpha 为 0（坏值）时回落 null，由调用方取旧底色。 */
+    fun paperArgb(): Int? = paper.takeIf { it and 0xFF000000L != 0L }?.toArgbInt()
+
+    /** 墨色 ARGB Int；坏值回落 null。 */
+    fun inkArgb(): Int? = ink.takeIf { it and 0xFF000000L != 0L }?.toArgbInt()
+
+    /** 金饰 ARGB Int；坏值回落 null。 */
+    fun goldArgb(): Int? = gold.takeIf { it and 0xFF000000L != 0L }?.toArgbInt()
+
+    /** 次阶 ARGB Int；坏值回落 null。 */
+    fun mutedArgb(): Int? = muted.takeIf { it and 0xFF000000L != 0L }?.toArgbInt()
+
+    private fun Long.toArgbInt(): Int = (this and 0xFFFFFFFFL).toInt()
+}
+
+/** 四套底色预设注册表：组件层唯一取用处；色值与 X63 `D20ThemePresets` 逐值对账。 */
+object ReaderColorPresets {
+
+    const val SILK_WARM_WHITE = "silk_warm_white"
+    const val NIGHT_INK_BLACK = "night_ink_black"
+    const val LAMP_STONE_BLUE = "lamp_stone_blue"
+    const val AGED_XUAN_PAPER = "aged_xuan_paper"
+
+    /** 绢帛暖白（默认）：契约四色基线 #F7F1E3 / #2B2620 / #B8893B / #6E6355。 */
+    val SILK_WARM_WHITE: ReaderColorPresetToken = ReaderColorPresetToken(
+        id = SILK_WARM_WHITE,
+        label = "绢帛暖白",
+        paper = 0xFFF7F1E3L,
+        ink = 0xFF2B2620L,
+        gold = 0xFFB8893BL,
+        muted = 0xFF6E6355L,
+        isDark = false,
+    )
+
+    /** 夜读墨黑：暖近黑底 + 暖白正文；金饰抬亮 #D9B86A，次阶提暖灰 #B0A592。 */
+    val NIGHT_INK_BLACK: ReaderColorPresetToken = ReaderColorPresetToken(
+        id = NIGHT_INK_BLACK,
+        label = "夜读墨黑",
+        paper = 0xFF161310L,
+        ink = 0xFFF3ECDDL,
+        gold = 0xFFD9B86AL,
+        muted = 0xFFB0A592L,
+        isDark = true,
+    )
+
+    /** 青灯石青：浅青灰纸 + 深石青墨；金饰压深 #8A6A28，次阶青灰 #4F6B63。 */
+    val LAMP_STONE_BLUE: ReaderColorPresetToken = ReaderColorPresetToken(
+        id = LAMP_STONE_BLUE,
+        label = "青灯石青",
+        paper = 0xFFDDE8E3L,
+        ink = 0xFF1E3A35L,
+        gold = 0xFF8A6A28L,
+        muted = 0xFF4F6B63L,
+        isDark = false,
+    )
+
+    /** 宣纸旧黄：旧纸黄底 + 深褐墨；金饰压深 #9A7428，次阶棕褐 #6B5836。 */
+    val AGED_XUAN_PAPER: ReaderColorPresetToken = ReaderColorPresetToken(
+        id = AGED_XUAN_PAPER,
+        label = "宣纸旧黄",
+        paper = 0xFFEFE2BDL,
+        ink = 0xFF352617L,
+        gold = 0xFF9A7428L,
+        muted = 0xFF6B5836L,
+        isDark = false,
+    )
+
+    /** 全部预设；顺序即面板陈列顺序（与 X63 一致）。 */
+    val ALL: List<ReaderColorPresetToken> = listOf(
+        SILK_WARM_WHITE,
+        NIGHT_INK_BLACK,
+        LAMP_STONE_BLUE,
+        AGED_XUAN_PAPER,
+    )
+
+    /** 默认预设：绢帛暖白（契约基线）。 */
+    val DEFAULT: ReaderColorPresetToken = SILK_WARM_WHITE
+
+    /** 按 id 取预设；null / 空白 / 未登记 id / 损坏值一律回落 [DEFAULT]。 */
+    fun byId(id: String?): ReaderColorPresetToken =
+        ALL.firstOrNull { it.id == id?.trim() } ?: DEFAULT
+}
+
+/**
+ * 预设状态流（X81）：持有当前预设 id，向页层订阅者广播切换。
+ *
+ * 〔为什么是状态流而不是重绘 / 重启屏〕正文墨色缓存在共享 `TextPaint`（`ChapterProvider`
+ * 的 contentPaint / titlePaint），单纯 `invalidate()` 只重绘当前帧、不会换共享 Paint 的颜色；
+ * 重启 Activity 代价大且丢阅读位置。状态流在既有 `upStyle()` / `upBg()` 链路上换色：订阅者
+ * 收到回调后重跑样式 / 背景刷新，不重建引擎、不丢章节位置。
+ *
+ * 〔分层〕本件是纯 JVM 状态持有者，不引用 Compose / Android 类型；当前预设 id 由页层从
+ * 既有控制器（ink 层 `D20PresetController`）拉取后 [sync] 对齐，components 层不反向依赖 ink。
+ */
+object ReaderColorPresetState {
+
+    @Volatile
+    private var currentId: String = ReaderColorPresets.DEFAULT.id
+
+    private val listeners = mutableListOf<(ReaderColorPresetToken) -> Unit>()
+
+    /** 当前预设（坏值回落默认绢帛暖白）。 */
+    val current: ReaderColorPresetToken
+        get() = ReaderColorPresets.byId(currentId)
+
+    /**
+     * 对齐外部控制器的当前预设 id；null / 空白 / 未登记值回落默认。
+     * @return true 表示预设发生了切换（已通知订阅者）；false 表示同值幂等空操作。
+     */
+    fun sync(id: String?): Boolean {
+        val next = ReaderColorPresets.byId(id).id
+        if (next == currentId) return false
+        currentId = next
+        notify()
+        return true
+    }
+
+    /** 订阅预设切换回调；回调内传入新预设 token。 */
+    fun addListener(listener: (ReaderColorPresetToken) -> Unit) {
+        synchronized(listeners) { listeners.add(listener) }
+    }
+
+    /** 取消订阅；未注册的监听者移除为空操作。 */
+    fun removeListener(listener: (ReaderColorPresetToken) -> Unit) {
+        synchronized(listeners) { listeners.remove(listener) }
+    }
+
+    private fun notify() {
+        val token = current
+        val snapshot = synchronized(listeners) { listeners.toList() }
+        snapshot.forEach { it(token) }
+    }
+
+    // ── 取色访问器：字段坏值返回 null，调用方回落旧常量 ──
+
+    /** 纸面底色覆盖值；无可用预设字段时 null。 */
+    fun paperColor(): Int? = current.paperArgb()
+
+    /** 正文 / 标题墨色覆盖值；无可用字段时 null。 */
+    fun inkColor(): Int? = current.inkArgb()
+
+    /** 金饰 / 强调标记覆盖值；无可用字段时 null。 */
+    fun goldColor(): Int? = current.goldArgb()
+
+    /** 次阶注释 / 说明文字覆盖值；无可用字段时 null。 */
+    fun mutedColor(): Int? = current.mutedArgb()
+}
