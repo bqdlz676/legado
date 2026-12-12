@@ -19,11 +19,11 @@ import io.legado.app.R
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.contract.ComponentVisualState
-import io.legado.app.ui.config.b3.B3SettingScreen
 import io.legado.app.ui.main.bookshelf.InkShelfFragment
 import io.legado.app.ui.main.bookshelf.ShelfSearchRouter
 import io.legado.app.ui.main.explore.ExploreNavigation
 import io.legado.app.ui.main.explore.ExploreScreenHost
+import io.legado.app.ui.main.my.MyProfileScreen
 
 /**
  * B2 壳内页面挂载槽：三槽各自的页面编排归后续批次，未接线槽只给空态兜底占位，
@@ -33,7 +33,9 @@ import io.legado.app.ui.main.explore.ExploreScreenHost
  *  - [ShellTab.BOOKSHELF] → 书架批次：[InkShelfFragment] 宿主接回 Compose 槽位
  *    （FragmentContainerView + 事务内嵌；书籍流 / 检索 VM / 视差桥 / 投递口在 Fragment 侧接线）；
  *  - [ShellTab.EXPLORE]   → 发现批次：[ExploreScreenHost] 整壳组合挂载，行级跳转经 ExploreNavigation 收口；
- *  - [ShellTab.SETTINGS]  → B3 设置批次：[B3SettingScreen] 已接线（偏好 / 分组 / 搜索 / 备份）。
+ *  - [ShellTab.SETTINGS]  → 我的批次：[MyProfileScreen] 最小 Compose 壳（账户区 + 阅读统计 /
+ *    设置 / 关于 / 数据管理入口）；设置面板 [io.legado.app.ui.config.b3.B3SettingScreen] 作为
+ *    壳内二级覆盖层复用，旧 MyFragment / MyInkFragment 本体原位保留待旧面清退批次。
  *
  * 编号漂移回写（N7）：缺口盘点曾称 B5、旧注释曾称 B6，以最新派单口径 B3 为准。
  *
@@ -49,8 +51,8 @@ fun ShellPageSlot(
     reduceMotion: Boolean = false,
 ) {
     when (tab) {
-        // B3：设置页本体；行视觉收口到 [SettingRowCard] 实例卡，壳状态 / 底栏 / 导航不动。
-        ShellTab.SETTINGS -> B3SettingScreen(modifier = modifier, reduceMotion = reduceMotion)
+        // 我的：账户区 + 四类入口；设置面板走壳内二级覆盖层，壳状态 / 底栏 / 导航不动。
+        ShellTab.SETTINGS -> MyProfileScreen(modifier = modifier, reduceMotion = reduceMotion)
 
         ShellTab.BOOKSHELF -> ShelfFragmentHost(modifier = modifier)
 
