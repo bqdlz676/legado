@@ -49,7 +49,7 @@ class ParagraphReadBackgroundUiTest {
     private val preferences = context.defaultSharedPreferences
     private val savedPreferences = listOf(PreferKey.paragraphReadMode, PreferKey.themeMode,
         PreferKey.readStyleSelect, PreferKey.shareLayout).associateWith { preferences.all[it] }
-    private val savedEInkMode = AppConfig.isEInkMode
+    private val savedThemeMode = AppConfig.themeMode
     private val savedHelp = LocalConfig.all["readMenuHelpVersion"] as? Int
     private val savedReadHelp = LocalConfig.all["readHelpVersion"] as? Int
     private val savedConfigs = ReadBookConfig.configList.toList()
@@ -69,7 +69,6 @@ class ParagraphReadBackgroundUiTest {
         instrumentation.runOnMainSync {
             preferences.edit().putBoolean(PreferKey.paragraphReadMode, true)
                 .putString(PreferKey.themeMode, "1").commit()
-            AppConfig.isEInkMode = false
             ReadBookConfig.configList.clear()
             repeat(6) {
                 ReadBookConfig.configList += ReadBookConfig.Config(bgStr = INITIAL_BACKGROUND)
@@ -118,7 +117,7 @@ class ParagraphReadBackgroundUiTest {
                     }
                 }
             }.commit()
-            AppConfig.isEInkMode = savedEInkMode
+            AppConfig.themeMode = savedThemeMode
             val size = context.resources.displayMetrics
             ReadBookConfig.upBg(size.widthPixels, size.heightPixels)
             ChapterProvider.upStyle()
