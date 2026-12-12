@@ -25,7 +25,28 @@ object DatabaseMigrations {
             migration_39_40, migration_40_41, migration_41_42, migration_42_43,
             migration_100_101, migration_104_105, migration_105_106, migration_106_107,
             migration_107_108, migration_108_109, migration_109_110, migration_112_113,
+            migration_114_115,
         )
+    }
+
+    private val migration_114_115 = object : Migration(114, 115) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            // X112 逐日阅读时长明细：纯增量建表，不 DROP / 不重建既有表，历史阅读记录原样保留。
+            db.execSQL("""CREATE TABLE IF NOT EXISTS read_daily_records (
+                dayKey TEXT NOT NULL,
+                bookUrl TEXT NOT NULL,
+                bookName TEXT NOT NULL DEFAULT '',
+                author TEXT NOT NULL DEFAULT '',
+                readTime INTEGER NOT NULL DEFAULT 0,
+                charsRead INTEGER NOT NULL DEFAULT 0,
+                pages INTEGER NOT NULL DEFAULT 0,
+                sessionCount INTEGER NOT NULL DEFAULT 0,
+                lastSessionEnd INTEGER NOT NULL DEFAULT 0,
+                updatedAt INTEGER NOT NULL DEFAULT 0,
+                PRIMARY KEY(dayKey, bookUrl)
+            )""")
+            db.execSQL("CREATE INDEX IF NOT EXISTS index_read_daily_records_dayKey ON read_daily_records(dayKey)")
+        }
     }
 
     private val migration_112_113 = object : Migration(112, 113) {

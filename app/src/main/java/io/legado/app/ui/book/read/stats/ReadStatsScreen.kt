@@ -42,8 +42,9 @@ import kotlinx.coroutines.withContext
  * - 柱 / 格强度按当日净时长落 [StatsTiers] 五档配色；今日压古铜 [InkTokens.BRAND_COPPER] 细边；
  * - 数字走等宽数字族；标题走宋体族；空态 / 失败态由兜底面板承接，不留空白槽。
  *
- * 数据口径：[ReadStatsModel.build] 从事件流落库按日聚合；本层不复制干支表 / 节气表，
- * 不造样例数；点柱 / 点格回显当日真实时长、字数与书目数。
+ * 数据口径：[ReadStatsModel.build] 优先读 Room 逐日明细（X112），新表为空 / 不可读时回落事件流
+ * 留痕聚合；本层不复制干支表 / 节气表，不造样例数；点柱 / 点格回显当日真实时长、字数与书目数，
+ * 来源标注随报告上屏（`report.dataSource`）。
  * 顶部 [StatsCumulativeBlock] 走 Room 阅读记录快照（书卷去重本数 + readTime 全表求和），
  * 与下方逐日图表（事件留痕窗口聚合）口径不同，块内已注明，二者不可直接相减。
  */
@@ -139,6 +140,15 @@ private fun StatsHeader(report: ReadStatsModel.ReadStatsReport) {
         StatChip("连续阅读 ${report.streakDays} 天")
         StatChip("在册 ${report.activeDays} 天")
     }
+    BasicText(
+        text = "数据来源：${report.dataSource}",
+        style = TextStyle(
+            fontFamily = InkFonts.composeFamily,
+            fontSize = 10.sp,
+            color = InkTokens.TEXT_TERTIARY,
+        ),
+        modifier = Modifier.padding(top = 4.dp),
+    )
 }
 
 /** 关键数字三卡：今日 / 本周 / 累计，各出时长与字数。 */
