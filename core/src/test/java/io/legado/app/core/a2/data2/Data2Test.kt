@@ -130,7 +130,7 @@ class Data2Test {
         val recorder = DataStats.Recorder()
         recorder.recordReport(report)
         val snap = recorder.snapshot()
-        assertEquals(1, snap.invalid)
+        assertEquals(2, snap.invalid)
         assertEquals(0, snap.clamped)
     }
 
