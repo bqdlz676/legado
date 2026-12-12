@@ -21,6 +21,22 @@ data class ChronoRow(
     val nthText: String,
 )
 
+/** 星象回跳日级槽位：只收展示所需字段；键与序列化收口在星象侧 [io.legado.app.ui.map.astro.SkyDaySnapshot]。 */
+data class DayLinkSlot(
+    /** 当日值日宿名（七元甲子配日）；无值日结果落 null。 */
+    val dutyMansion: String?,
+    /** 日躔宿：太阳黄经落宿；未解得落 null。 */
+    val sunMansion: String?,
+    /** 月离宿：月亮黄经落宿；未解得落 null。 */
+    val moonMansion: String?,
+    /** 当日节气名；待定落 null。 */
+    val jieqi: String?,
+    /** 时辰干支（五鼠遁起时）；不可受理落 null。 */
+    val hourGanzhi: String?,
+    /** 快照是否由星象页写出。 */
+    val fromSky: Boolean,
+)
+
 /** 一页纪年状态 */
 data class ChronoViewState(
     /** 公元年；null 表示年代未知，已回退当日 */
@@ -34,6 +50,8 @@ data class ChronoViewState(
     val rows: List<ChronoRow>,
     /** 诸侯世系是否缺失（缺失时展示兜底行，不空白） */
     val rowsMissing: Boolean,
+    /** 星象回跳日级槽位；非星象入口落 null。 */
+    val dayLink: DayLinkSlot? = null,
 )
 
 /** 时间轴一个节点：年份 + 干支 + 该年政权对照行（Timeline 组件与人物 Sheet 共用，只换数据） */
@@ -63,8 +81,14 @@ object ChronoPresenter {
      * @param year 公元年；null = 年代未知
      * @param rows core 给出的同年政权对照行
      * @param today 当日日期（注入便于单测）
+     * @param dayLink 星象回跳日级槽位；非星象入口落 null
      */
-    fun build(year: Int?, rows: List<Chronology.TimelineRow>, today: LocalDate): ChronoViewState {
+    fun build(
+        year: Int?,
+        rows: List<Chronology.TimelineRow>,
+        today: LocalDate,
+        dayLink: DayLinkSlot? = null,
+    ): ChronoViewState {
         val dayGanzhi = Chronology.dayGanzhi(today)
         if (year == null) {
             return ChronoViewState(
@@ -75,6 +99,7 @@ object ChronoPresenter {
                 dayGanzhi = dayGanzhi,
                 rows = emptyList(),
                 rowsMissing = true,
+                dayLink = dayLink,
             )
         }
         val mapped = rows.map { row ->
@@ -93,6 +118,7 @@ object ChronoPresenter {
             dayGanzhi = dayGanzhi,
             rows = mapped,
             rowsMissing = mapped.isEmpty(),
+            dayLink = dayLink,
         )
     }
 

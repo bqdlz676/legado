@@ -92,6 +92,18 @@ internal fun SkyDeepPanel(report: SkyDeepBridge.DeepReport, modifier: Modifier =
             )
         }
 
+        // 时辰干支（起例回源 core 五鼠遁）：日干未知 / 时辰越界落 null，不列时禽配宿。
+        report.dayCosmo.hourGanzhi?.let { hourGanzhi ->
+            DeepLine(
+                text = "时干支 $hourGanzhi（五鼠遁起时）",
+                style = secondaryStyle(),
+            )
+        }
+        DeepLine(
+            text = "月离为月亮黄经当下落宿（天文实测）；时禽配宿与月宿值日轮步无 core 表出处，本屏不列、不臆配。",
+            style = secondaryStyle(),
+        )
+
         // ④ 四象宿位画廊：点按该行在本组内轮换选中，选中宿详情落于画廊之下。
         val aspects = report.gallery.groupBy { it.aspectLabel }
         aspects.forEach { (aspectLabel, cards) ->

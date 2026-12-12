@@ -39,7 +39,11 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.content.Intent
 import io.legado.app.help.chrono.Chronology
+import io.legado.app.ui.map.astro.SkyActivity
+import io.legado.app.ui.map.astro.SkyDaySnapshot
+import io.legado.app.ui.map.astro.putDaySnapshot
 import java.time.LocalDate
 
 /**
@@ -55,10 +59,12 @@ import java.time.LocalDate
  * 空数据 / 年份缺失不空白：保留干支与当日时辰，展示「世系未载」兜底行。
  *
  * @param initialYear 起始公元年；null 取当日公历
+ * @param daySnapshot 星象页写出的日级快照；非星象入口落 null，回跳星象时原样回传
  */
 @Composable
 fun ChronoScreenHost(
     initialYear: Int? = null,
+    daySnapshot: SkyDaySnapshot? = null,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -72,13 +78,37 @@ fun ChronoScreenHost(
     val rows = remember(year) {
         runCatching { Chronology.timelineRows(year ?: today.year) }.getOrDefault(emptyList())
     }
-    val state = remember(year, rows) { ChronoPresenter.build(year, rows, today) }
+    // 快照 → 日级槽位：字段一一对应，键口径收口在 [SkyDaySnapshot]，本层不另造 extra。
+    val dayLink = remember(daySnapshot) {
+        daySnapshot?.let { snap ->
+            DayLinkSlot(
+                dutyMansion = snap.dutyMansion,
+                sunMansion = snap.sunMansion,
+                moonMansion = snap.moonMansion,
+                jieqi = snap.jieqi,
+                hourGanzhi = snap.hourGanzhi,
+                fromSky = snap.fromSky,
+            )
+        }
+    }
+    val state = remember(year, rows, dayLink) { ChronoPresenter.build(year, rows, today, dayLink) }
+
+    // 反向跳转：回星象对应日，日级参数随快照原样回传；意图 extra 写入走 [putDaySnapshot] 单点口。
+    val onBackToSky: () -> Unit = {
+        runCatching {
+            val intent = Intent(context, SkyActivity::class.java).apply {
+                putDaySnapshot(daySnapshot ?: SkyDaySnapshot(fromSky = false))
+            }
+            context.startActivity(intent)
+        }
+    }
 
     ChronoScreen(
         state = state,
         onShiftYear = { delta ->
             year = ChronoPresenter.shiftYear(year, delta, today)
         },
+        onBackToSky = onBackToSky,
         modifier = modifier,
     )
 }
@@ -87,6 +117,7 @@ fun ChronoScreenHost(
 fun ChronoScreen(
     state: ChronoViewState,
     onShiftYear: (Int) -> Unit,
+    onBackToSky: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current.density
@@ -152,6 +183,9 @@ fun ChronoScreen(
                 modifier = Modifier.padding(top = 18.dp),
             )
 
+            // 星象回跳槽位：左侧回显当日日级条目，右侧「回星象」带快照参数跳回星象对应日。
+            LinkBackRow(state = state, onBackToSky = onBackToSky, modifier = Modifier.padding(top = 12.dp))
+
             Spacer(Modifier.height(20.dp))
 
             ChronoTimeline(
@@ -213,6 +247,40 @@ private fun YearSwitcher(onPrev: () -> Unit, onNext: () -> Unit, modifier: Modif
             style = TextStyle(color = ChronoTokens.textTertiary, fontSize = 12.sp),
         )
         ArrowButton("后一年", onNext)
+    }
+}
+
+/**
+ * 星象回跳行：左侧回显快照带回的日级条目（值日 / 日躔 / 月离 / 节气 / 时干支），
+ * 右侧「回星象」按钮把同一快照回传星象页；无快照时只留回跳入口，左侧不出空位文案。
+ */
+@Composable
+private fun LinkBackRow(state: ChronoViewState, onBackToSky: () -> Unit, modifier: Modifier) {
+    val link = state.dayLink
+    val parts = listOfNotNull(
+        link?.dutyMansion?.let { "值日 $it" },
+        link?.sunMansion?.let { "日躔 $it" },
+        link?.moonMansion?.let { "月离 $it" },
+        link?.jieqi,
+        link?.hourGanzhi?.let { "时干支 $it" },
+    )
+    Row(
+        modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BasicText(
+            text = parts.joinToString(" · "),
+            style = TextStyle(color = ChronoTokens.textTertiary, fontSize = 12.sp, fontFamily = FontFamily.Serif),
+            modifier = Modifier.weight(1f),
+        )
+        BasicText(
+            text = "回星象",
+            style = TextStyle(color = ChronoTokens.brandGold, fontSize = 13.sp, fontFamily = FontFamily.Serif),
+            modifier = Modifier
+                .padding(start = 12.dp)
+                .pointerInput("back-sky") { detectTapGestures { onBackToSky() } },
+        )
     }
 }
 
