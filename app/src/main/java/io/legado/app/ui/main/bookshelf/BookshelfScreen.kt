@@ -7,6 +7,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -26,6 +27,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -50,6 +52,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
@@ -63,15 +69,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.audio.InkSoundPool
 import io.legado.app.audio.SfxAssetKeys
+import io.legado.app.ui.card.CardTokens
 import io.legado.app.ui.card.EmptyKind
 import io.legado.app.ui.card.EmptyStateCard
 import io.legado.app.ui.components.rememberInkGesture
 import io.legado.app.ui.components.resolveEventsAllowed
 import io.legado.app.ui.components.compat.toVisualState
-import io.legado.app.ui.components.InkButton
-import io.legado.app.ui.components.InkButtonVariant
-import io.legado.app.ui.components.InkHalfSheet
 import io.legado.app.ui.book.search.SourceCompareSheet
+import io.legado.app.ui.book.read.sharecard.ShareCardInput
+import io.legado.app.ui.book.read.sharecard.ShareCardPreviewSheet
+import io.legado.app.ui.book.read.sharecard.ShareWatermarkConfig
 import io.legado.app.ui.main.bookshelf.search.SearchOverlayParams
 import io.legado.app.ui.main.search.SearchDebounce
 import io.legado.app.ui.main.search.SearchComposition
@@ -229,19 +236,19 @@ fun BookshelfScreen(
     onClearHistory: () -> Unit,
     onClearQuery: () -> Unit,
     onOpenSearchItem: (SearchResultItem) -> Unit,
-    // 长按搜索结果条目打开换源半屏（X25）：与书架长按同一块 SourceCompareSheet。
-    onOpenCompareItem: (SearchResultItem) -> Unit = {},
     onRetrySearch: () -> Unit,
     onLoadMore: () -> Unit,
     onRetryLoadMore: () -> Unit,
     // 长按卡片打开换源半屏（X22）：回调把书卷交给宿主，宿主向搜索栈索取同书多源对比状态。
     onOpenCompare: (ShelfBookUi) -> Unit = {},
-    // 长按菜单「生成书摘卡」（X54）：回调把书卷交给宿主，走书摘卡半屏预览 → ShareCardFlow 主链。
-    onOpenShareCard: (ShelfBookUi) -> Unit = {},
     // 半屏点选某源：宿主按选中条目接既有读书 / 书详情链路。
     onPickCompare: (SourceCompareEntry) -> Unit = {},
     // 半屏遮罩 / 返回键关闭。
     onDismissCompare: () -> Unit = {},
+    // X48 书摘卡：预览确认后走主导出链；回传入参与当前水印配置，宿主起协程落盘分享。
+    onExportCard: (ShareCardInput, ShareWatermarkConfig) -> Unit = { _, _ -> },
+    // X48 书摘卡纯文本兜底：复制四要素到剪贴板，宿主收口。
+    onCopyCardPlain: (ShareCardInput) -> Unit = {},
     // 输入停顿后的自动检索（切片-13「输入时下方渐显结果列表」）：与回车提交分开，
     // 自动检索不写搜索历史，避免打字中间态把历史冲掉。
     onAutoSearch: () -> Unit = {},
@@ -250,23 +257,6 @@ fun BookshelfScreen(
     // 快照测试无 Application 初始化，本屏直接读偏好会连带整类静态初始化失败）。
     parallaxEnabled: Boolean = true,
     onPersistParallax: (Boolean) -> Unit = {},
-    // 阅读留痕统计页入口：书架页眉图标拉起统计屏；纯跳转回调，屏内不碰统计数据。
-    onOpenStats: () -> Unit = {},
-    // 军图聚合半屏入口：页眉图标拉起舆图 / 战役 / 星象 / 纪年中枢；纯跳转回调，屏内不碰各页数据。
-    onOpenGallery: () -> Unit = {},
-    // X69 分组管理半屏入口：页眉「组」glyph 拉起分组 CRUD / 移书面板；纯跳转回调，屏内不碰分组数据。
-    onOpenGroups: () -> Unit = {},
-    // X101 书架本地搜索 / 筛选：面板态、三类 facet 与原始册数由宿主注入；命中判定纯层见 [ShelfLocalFilter]。
-    filterState: ShelfFilterState = ShelfFilterState(),
-    statusFacets: List<ShelfStatusFacet> = emptyList(),
-    groupFacets: List<ShelfGroupFacet> = emptyList(),
-    sourceFacets: List<ShelfSourceFacet> = emptyList(),
-    rawBookCount: Int = 0,
-    onShelfQueryChange: (String) -> Unit = {},
-    onToggleShelfStatus: (ShelfReadStatus) -> Unit = {},
-    onToggleShelfGroup: (Long) -> Unit = {},
-    onToggleShelfSource: (String) -> Unit = {},
-    onClearShelfFilter: () -> Unit = {},
     // U4 网络真源：由宿主观察者下发（断 / 恢复即时生效）。空架在断网时走 Offline 变体文案，
     // 但状态仍报 EMPTY（见 ShelfStateDeriver 优先级），本参数只影响空态卡用哪个变体与文案。
     networkAvailable: Boolean = true,
@@ -320,8 +310,10 @@ fun BookshelfScreen(
     }
 
     var bannerDismissed by remember { mutableStateOf(false) }
-    // X54：长按卡片弹出的动作菜单所挂书卷；null 即菜单关闭。菜单项分流到换源对比 / 书摘卡两条既有链。
-    var longPressBook by remember { mutableStateOf<ShelfBookUi?>(null) }
+    // X48 书架条目动作菜单在场条目；null 菜单不组合。
+    var actionTarget by remember { mutableStateOf<ShelfBookUi?>(null) }
+    // X48 书摘卡预览入参快照；null 预览半屏不组合。
+    var previewInput by remember { mutableStateOf<ShareCardInput?>(null) }
     // D25：书架页下拉搜索浮层开合状态（F-13，纯 JVM 状态机）；检索整页态（历史 / 热门 /
     // 联网结果 / 分页）由既有搜索栈 [SearchUiState] 单源供给，浮层不另立第二套检索状态。
     // 浮层状态走 rememberSaveable：旋转 / 深色切换 / 分屏重排是配置变更，remember 会把它清回关闭态，
@@ -329,8 +321,6 @@ fun BookshelfScreen(
     var searchState by rememberSaveable(stateSaver = ShelfSearchStateSaver) {
         mutableStateOf(ShelfSearch.closed)
     }
-    // X101：本地搜索 / 筛选面板开合态（仅画面层；查询词与三类选中位归宿主 [filterState]，会话内保留）。
-    var filterPanelOpen by remember { mutableStateOf(false) }
     // 分区推导按状态记忆：每敲一字整屏重组一次，不记忆就让 bodyOf 在每次重组重跑一遍，
     // 面板里几十个派生分支也跟着重算（纯函数但非零成本）；key 用两个真源，语义不变。
     val overlayBody = remember(searchState, searchUiState) {
@@ -456,30 +446,15 @@ fun BookshelfScreen(
                 onToggleParallax = onToggleParallax,
                 scrollTilt = scrollTilt,
                 reduceMotion = reduceMotion,
-                onOpenStats = onOpenStats,
                 onOpenBook = onOpenBook,
                 onDeleteBook = onDeleteBook,
                 onImport = onImport,
-                onCompare = onOpenCompare,
-                onShareCard = onOpenShareCard,
-                onLongPressMenu = { longPressBook = it },
+                onActionMenu = { actionTarget = it },
                 onSearch = {
                     // D27 长按放大镜出现：极轻玻璃嗡鸣；浮层收起为无声项，不挂关闭音。
                     InkSoundPool.play(SfxAssetKeys.SFX_MAGNIFIER)
                     searchState = ShelfSearch.open(searchState)
                 },
-                filterPanelOpen = filterPanelOpen,
-                onToggleFilterPanel = { filterPanelOpen = !filterPanelOpen },
-                filterState = filterState,
-                statusFacets = statusFacets,
-                groupFacets = groupFacets,
-                sourceFacets = sourceFacets,
-                rawBookCount = rawBookCount,
-                onShelfQueryChange = onShelfQueryChange,
-                onToggleShelfStatus = onToggleShelfStatus,
-                onToggleShelfGroup = onToggleShelfGroup,
-                onToggleShelfSource = onToggleShelfSource,
-                onClearShelfFilter = onClearShelfFilter,
             )
 
             else -> ShelfGrid(
@@ -498,30 +473,12 @@ fun BookshelfScreen(
                 onImport = onImport,
                 onOpenBook = onOpenBook,
                 onDeleteBook = onDeleteBook,
-                onCompare = onOpenCompare,
-                onShareCard = onOpenShareCard,
-                onOpenGallery = onOpenGallery,
-                onOpenGroups = onOpenGroups,
-                onOpenStats = onOpenStats,
-                onLongPressMenu = { longPressBook = it },
+                onActionMenu = { actionTarget = it },
                 onSearch = {
                     // D27 长按放大镜出现：极轻玻璃嗡鸣；浮层收起为无声项，不挂关闭音。
                     InkSoundPool.play(SfxAssetKeys.SFX_MAGNIFIER)
                     searchState = ShelfSearch.open(searchState)
                 },
-                // X101 本地搜索 / 筛选面板开合与条件回调，直透宿主持有态。
-                filterPanelOpen = filterPanelOpen,
-                onToggleFilterPanel = { filterPanelOpen = !filterPanelOpen },
-                filterState = filterState,
-                statusFacets = statusFacets,
-                groupFacets = groupFacets,
-                sourceFacets = sourceFacets,
-                rawBookCount = rawBookCount,
-                onShelfQueryChange = onShelfQueryChange,
-                onToggleShelfStatus = onToggleShelfStatus,
-                onToggleShelfGroup = onToggleShelfGroup,
-                onToggleShelfSource = onToggleShelfSource,
-                onClearShelfFilter = onClearShelfFilter,
                 networkAvailable = networkAvailable,
             )
         }
@@ -562,7 +519,6 @@ fun BookshelfScreen(
                     searchState = ShelfSearch.close(searchState)
                     onClearQuery()
                 },
-                onOpenCompareItem = onOpenCompareItem,
                 onRetry = onRetrySearch,
                 onLoadMore = onLoadMore,
                 onRetryLoadMore = onRetryLoadMore,
@@ -579,38 +535,45 @@ fun BookshelfScreen(
             )
         }
 
-        // X54：长按卡片动作菜单（换源对比 / 生成书摘卡）；菜单关闭清空挂书卷，两条链各自接既有回调。
-        val menuBook = longPressBook
-        InkHalfSheet(
-            visible = menuBook != null,
-            onDismiss = { longPressBook = null },
-            title = menuBook?.title.orEmpty(),
-            content = {
-
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                InkButton(
-                    text = "换源对比",
-                    onClick = {
-                        menuBook?.let(onOpenCompare)
-                        longPressBook = null
-                    },
-                    variant = InkButtonVariant.SECONDARY,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                InkButton(
-                    text = "生成书摘卡",
-                    onClick = {
-                        menuBook?.let(onOpenShareCard)
-                        longPressBook = null
-                    },
-                    variant = InkButtonVariant.PRIMARY,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+        // X48 条目动作菜单：长按卡片唤起；「生成书摘卡」装配预览入参，「换源对比」接既有入口。
+        actionTarget?.let { target ->
+            ShelfCardActionSheet(
+                visible = true,
+                book = target,
+                onShareCard = {
+                    previewInput = shareInputOf(it)
+                    actionTarget = null
+                },
+                onCompare = {
+                    onOpenCompare(it)
+                    actionTarget = null
+                },
+                onDismiss = { actionTarget = null },
+            )
         }
-        )
+
+        // X48 书摘卡半屏实时预览：与阅读页同一件；导出 / 纯文本兜底回调上抛宿主收口。
+        previewInput?.let { input ->
+            ShareCardPreviewSheet(
+                visible = true,
+                input = input,
+                watermark = ShareWatermarkConfig(enabled = true),
+                onDismiss = { previewInput = null },
+                onExport = { cfg -> onExportCard(input, cfg) },
+                onCopyPlain = { onCopyCardPlain(input) },
+            )
+        }
     }
 }
+
+/** 书架展示模型 → 书摘卡入参：书架无选中正文，正文位取章节标题兜底，进度进脚注。 */
+private fun shareInputOf(ui: ShelfBookUi): ShareCardInput = ShareCardInput(
+    bookTitle = ui.title,
+    author = ui.author,
+    chapterTitle = ui.chapterText,
+    excerpt = ui.chapterText.ifBlank { ui.percentText },
+    progressText = ui.percentText,
+)
 
 @Composable
 private fun ShelfGrid(
@@ -629,32 +592,15 @@ private fun ShelfGrid(
     onImport: () -> Unit,
     onOpenBook: (ShelfBookUi) -> Unit,
     onDeleteBook: (ShelfBookUi) -> Unit,
-    onCompare: (ShelfBookUi) -> Unit,
-    onShareCard: (ShelfBookUi) -> Unit,
-    onOpenGallery: () -> Unit = {},
-    onOpenGroups: () -> Unit = {},
-    // 阅读留痕统计页入口：由主屏透传，页眉「痕」按钮拉起统计屏；默认空实现兜底旧调用点。
-    onOpenStats: () -> Unit = {},
-    onLongPressMenu: (ShelfBookUi) -> Unit,
+    onActionMenu: (ShelfBookUi) -> Unit,
     onSearch: () -> Unit,
-    // X101 本地搜索 / 筛选面板：开合态、筛选态、三类 facet 与原始册数由主屏透传。
-    filterPanelOpen: Boolean = false,
-    onToggleFilterPanel: () -> Unit = {},
-    filterState: ShelfFilterState = ShelfFilterState(),
-    statusFacets: List<ShelfStatusFacet> = emptyList(),
-    groupFacets: List<ShelfGroupFacet> = emptyList(),
-    sourceFacets: List<ShelfSourceFacet> = emptyList(),
-    rawBookCount: Int = 0,
-    onShelfQueryChange: (String) -> Unit = {},
-    onToggleShelfStatus: (ShelfReadStatus) -> Unit = {},
-    onToggleShelfGroup: (Long) -> Unit = {},
-    onToggleShelfSource: (String) -> Unit = {},
-    onClearShelfFilter: () -> Unit = {},
     modifier: Modifier = Modifier,
     networkAvailable: Boolean = true,
 ) {
+    // R-V-1386：竖屏宽 ≥360dp 三列，<360dp 降两列；封面比例不变。列数只随屏宽，不随字号缩放（缩放档位归 R-V-239/240 缺实现清单）。
+    val screenWidthDp = LocalConfiguration.current.screenWidthDp
     LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
+        columns = GridCells.Fixed(if (screenWidthDp >= 360) 3 else 2),
         state = listState,
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(
@@ -663,8 +609,9 @@ private fun ShelfGrid(
             top = 16.dp,
             bottom = 28.dp,
         ),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        // R-V-1398 / R-S-932：卡片间距 cardGap 12dp，横纵同值（sp_24 是区块间距，不是卡片行距）。
+        horizontalArrangement = Arrangement.spacedBy(CardTokens.cardGap),
+        verticalArrangement = Arrangement.spacedBy(CardTokens.cardGap),
     ) {
         // 页眉：印信 + 书名 + 搜索入口 + 册数
         item(span = { GridItemSpan(maxLineSpan) }) {
@@ -674,32 +621,8 @@ private fun ShelfGrid(
                 parallaxOn = parallaxOn,
                 parallaxAvailable = parallaxState.available,
                 onToggleParallax = onToggleParallax,
-                onOpenStats = onOpenStats,
-                onOpenGallery = onOpenGallery,
-                onOpenGroups = onOpenGroups,
-                filterActive = filterState.active,
-                onToggleFilter = onToggleFilterPanel,
                 modifier = Modifier.padding(bottom = 4.dp),
             )
-        }
-
-        // X101：本地搜索 / 筛选面板（页眉展开条）；开合态在主屏持有，条件归 filterState。
-        if (filterPanelOpen) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                ShelfFilterPanel(
-                    query = filterState.query,
-                    statusFacets = statusFacets,
-                    groupFacets = groupFacets,
-                    sourceFacets = sourceFacets,
-                    rawCount = rawBookCount,
-                    resultCount = books.size,
-                    onQueryChange = onShelfQueryChange,
-                    onToggleStatus = onToggleShelfStatus,
-                    onToggleGroup = onToggleShelfGroup,
-                    onToggleSource = onToggleShelfSource,
-                    onClearFilter = onClearShelfFilter,
-                )
-            }
         }
 
         // Y-04 每日一诗：挂书架页眉之下；语料缺件 / 解析失败由卡片内兜底诗占位，不留空白卡。
@@ -727,33 +650,18 @@ private fun ShelfGrid(
         if (books.isEmpty()) {
             if (!refreshing) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    // X101 空态分支：全架为空 → 既有空架导入出口；架上有书但筛选零命中 → 说明 + 清除筛选。
-                    // 两类空态分开呈现，不把「搜不到」混成「没书」；空架时即便有查询词也不落筛选空态。
-                    if (rawBookCount == 0) {
-                        // 空架变体跟网络态走：断网时给 Offline 断环 + 本地册数（0 本也如实说），
-                        // 但状态机仍为 EMPTY，导入出口可用。
-                        EmptyShelf(
-                            onImport = onImport,
-                            offline = !networkAvailable,
-                            bookCount = books.size,
-                        )
-                    } else if (filterState.active) {
-                        ShelfFilterEmpty(
-                            rawCount = rawBookCount,
-                            onClear = onClearShelfFilter,
-                        )
-                    } else {
-                        EmptyShelf(
-                            onImport = onImport,
-                            offline = !networkAvailable,
-                            bookCount = books.size,
-                        )
-                    }
+                    // 空架变体跟网络态走：断网时给 Offline 断环 + 本地册数（0 本也如实说），
+                    // 但状态机仍为 EMPTY，导入出口可用。
+                    EmptyShelf(
+                        onImport = onImport,
+                        offline = !networkAvailable,
+                        bookCount = books.size,
+                    )
                 }
             } else {
                 // 刷新中且暂无缓存：先铺骨架，不留白
                 itemsIndexed(items = List(6) { it }) { _, _ ->
-                    SkeletonCard(alpha = 0.5f)
+                    SkeletonCard()
                 }
             }
             return@LazyVerticalGrid
@@ -770,9 +678,7 @@ private fun ShelfGrid(
                 reduceMotion = reduceMotion,
                 onOpen = onOpenBook,
                 onDelete = onDeleteBook,
-                onCompare = onCompare,
-                onShareCard = onShareCard,
-                onLongPressMenu = onLongPressMenu,
+                onActionMenu = onActionMenu,
             )
         }
     }
@@ -785,12 +691,6 @@ private fun ShelfHeader(
     parallaxOn: Boolean,
     parallaxAvailable: Boolean,
     onToggleParallax: () -> Unit,
-    onOpenStats: () -> Unit,
-    onOpenGallery: () -> Unit,
-    onOpenGroups: () -> Unit = {},
-    // X101：本地筛选面板开合；filterActive = 当前有任一收窄条件（驱动按钮高亮）。
-    filterActive: Boolean = false,
-    onToggleFilter: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -840,14 +740,6 @@ private fun ShelfHeader(
             )
             // D25：搜索入口只开这一处（书架页下拉浮层），不再跳独立搜索页。
             SearchGlyphButton(onSearch)
-            // 阅读留痕：统计页入口（时长 / 字数 / 连续天数 / 单书榜 / 日历热力）。
-            StatsGlyphButton(onOpenStats)
-            // 军图聚合：舆图 / 战役 / 星象 / 纪年中枢半屏入口。
-            GalleryGlyphButton(onOpenGallery)
-            // X69：书架分组管理半屏入口（新增 / 改名 / 排序 / 删除 / 移书入组）。
-            GroupManageGlyphButton(onOpenGroups)
-            // X101：本地搜索 / 筛选面板开合入口；有条件生效时按钮暖金高亮。
-            FilterGlyphButton(filterActive, onToggleFilter)
             // Y-04 复习微标：开关关闭时组件自隐；无记录显示待复习 0，不崩。
             ReviewBadge()
             BasicText(
@@ -907,159 +799,6 @@ private fun SearchGlyphButton(onSearch: () -> Unit, modifier: Modifier = Modifie
                     handle.y + 5.dp.toPx(),
                 ),
                 strokeWidth = stroke,
-            )
-        }
-    }
-}
-
-/** 页眉留痕按钮：绢帛圆角环 + 宋体「痕」字，墨触无 ripple；48dp 触控热区。 */
-@Composable
-private fun StatsGlyphButton(onOpenStats: () -> Unit, modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .size(48.dp)
-            .pointerInput(Unit) {
-                detectTapGestures(onTap = { onOpenStats() })
-            }
-            .semantics {
-                contentDescription = "阅读留痕统计"
-                role = Role.Button
-                onClick(label = "打开统计页") {
-                    onOpenStats()
-                    true
-                }
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(20.dp)
-                .clip(RoundedCornerShape(6.dp))
-                .background(ShelfTokens.bgSurface),
-            contentAlignment = Alignment.Center,
-        ) {
-            BasicText(
-                text = "痕",
-                style = TextStyle(
-                    fontFamily = ShelfTokens.serifTitle,
-                    fontSize = 12.sp,
-                    color = ShelfTokens.brandCopper,
-                ),
-            )
-        }
-    }
-}
-
-/** 页眉军图按钮：绢帛圆角环 + 宋体「图」字，墨触无 ripple；48dp 触控热区。 */
-@Composable
-private fun GalleryGlyphButton(onOpenGallery: () -> Unit, modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .size(48.dp)
-            .pointerInput(Unit) {
-                detectTapGestures(onTap = { onOpenGallery() })
-            }
-            .semantics {
-                contentDescription = "军图舆图入口"
-                role = Role.Button
-                onClick(label = "打开军图舆图") {
-                    onOpenGallery()
-                    true
-                }
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(20.dp)
-                .clip(RoundedCornerShape(6.dp))
-                .background(ShelfTokens.bgSurface),
-            contentAlignment = Alignment.Center,
-        ) {
-            BasicText(
-                text = "图",
-                style = TextStyle(
-                    fontFamily = ShelfTokens.serifTitle,
-                    fontSize = 12.sp,
-                    color = ShelfTokens.brandGold,
-                ),
-            )
-        }
-    }
-}
-
-/** X69 分组管理入口按钮：页眉 20dp 圆角「组」印，与搜索 / 统计 / 军图同槽位同触控热区。 */
-@Composable
-private fun GroupManageGlyphButton(onOpenGroups: () -> Unit, modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .size(48.dp)
-            .pointerInput(Unit) {
-                detectTapGestures(onTap = { onOpenGroups() })
-            }
-            .semantics {
-                contentDescription = "书架分组管理"
-                role = Role.Button
-                onClick(label = "打开分组管理") {
-                    onOpenGroups()
-                    true
-                }
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(20.dp)
-                .clip(RoundedCornerShape(6.dp))
-                .background(ShelfTokens.bgSurface),
-            contentAlignment = Alignment.Center,
-        ) {
-            BasicText(
-                text = "组",
-                style = TextStyle(
-                    fontFamily = ShelfTokens.serifTitle,
-                    fontSize = 12.sp,
-                    color = ShelfTokens.brandGold,
-                ),
-            )
-        }
-    }
-}
-
-/** X101 本地筛选面板入口：页眉 20dp 圆角「筛」印；有条件生效时暖金底高亮，与组 / 痕 / 图同槽位同热区。 */
-@Composable
-private fun FilterGlyphButton(active: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .size(48.dp)
-            .pointerInput(Unit) {
-                detectTapGestures(onTap = { onToggle() })
-            }
-            .semantics {
-                contentDescription = "书架搜索与筛选"
-                role = Role.Button
-                stateDescription = if (active) "筛选生效中" else "未筛选"
-                onClick(label = if (active) "收起筛选" else "展开筛选") {
-                    onToggle()
-                    true
-                }
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(20.dp)
-                .clip(RoundedCornerShape(6.dp))
-                .background(if (active) ShelfTokens.brandGold.copy(alpha = 0.14f) else ShelfTokens.bgSurface),
-            contentAlignment = Alignment.Center,
-        ) {
-            BasicText(
-                text = "筛",
-                style = TextStyle(
-                    fontFamily = ShelfTokens.serifTitle,
-                    fontSize = 12.sp,
-                    color = if (active) ShelfTokens.textAccent else ShelfTokens.brandGold,
-                ),
             )
         }
     }
@@ -1251,45 +990,6 @@ private fun EmptyShelf(
     }
 }
 
-/**
- * X101 筛选零命中空态：说明当前条件下无匹配 + 一键清除筛选。
- * 与全架空态分开：此处全架 [rawCount] > 0，只是被条件收窄到 0；清除后回到全架，不丢书卷。
- */
-@Composable
-private fun ShelfFilterEmpty(
-    rawCount: Int,
-    onClear: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        BasicText(
-            text = "无匹配书卷",
-            style = TextStyle(
-                color = ShelfTokens.textPrimary,
-                fontSize = 18.sp,
-                fontWeight = ShelfTokens.titleWeight,
-                fontFamily = ShelfTokens.serifTitle,
-            ),
-        )
-        BasicText(
-            text = "全架 $rawCount 卷中，没有符合当前搜索 / 筛选条件的书卷",
-            style = TextStyle(
-                color = ShelfTokens.textSecondary,
-                fontSize = 13.sp,
-                fontFamily = ShelfTokens.serifBody,
-                textAlign = TextAlign.Center,
-            ),
-        )
-        ShelfInkButton(text = "清除筛选", accent = true, onClick = onClear)
-    }
-}
-
 @Composable
 private fun OfflineShelf(
     listState: LazyGridState,
@@ -1303,24 +1003,8 @@ private fun OfflineShelf(
     onOpenBook: (ShelfBookUi) -> Unit,
     onDeleteBook: (ShelfBookUi) -> Unit,
     onImport: () -> Unit,
-    onCompare: (ShelfBookUi) -> Unit,
-    onShareCard: (ShelfBookUi) -> Unit,
-    onLongPressMenu: (ShelfBookUi) -> Unit,
+    onActionMenu: (ShelfBookUi) -> Unit,
     onSearch: () -> Unit,
-    filterPanelOpen: Boolean,
-    onToggleFilterPanel: () -> Unit,
-    filterState: ShelfFilterState,
-    statusFacets: List<ShelfStatusFacet>,
-    groupFacets: List<ShelfGroupFacet>,
-    sourceFacets: List<ShelfSourceFacet>,
-    rawBookCount: Int,
-    onShelfQueryChange: (String) -> Unit,
-    onToggleShelfStatus: (ShelfReadStatus) -> Unit,
-    onToggleShelfGroup: (Long) -> Unit,
-    onToggleShelfSource: (String) -> Unit,
-    onClearShelfFilter: () -> Unit,
-    // 阅读留痕统计页入口：与主分支同链透传；默认空实现兜底。
-    onOpenStats: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
@@ -1374,23 +1058,8 @@ private fun OfflineShelf(
                 onImport = onImport,
                 onOpenBook = onOpenBook,
                 onDeleteBook = onDeleteBook,
-                onCompare = onCompare,
-                onShareCard = onShareCard,
-                onOpenStats = onOpenStats,
-                onLongPressMenu = onLongPressMenu,
+                onActionMenu = onActionMenu,
                 onSearch = onSearch,
-                filterPanelOpen = filterPanelOpen,
-                onToggleFilterPanel = onToggleFilterPanel,
-                filterState = filterState,
-                statusFacets = statusFacets,
-                groupFacets = groupFacets,
-                sourceFacets = sourceFacets,
-                rawBookCount = rawBookCount,
-                onShelfQueryChange = onShelfQueryChange,
-                onToggleShelfStatus = onToggleShelfStatus,
-                onToggleShelfGroup = onToggleShelfGroup,
-                onToggleShelfSource = onToggleShelfSource,
-                onClearShelfFilter = onClearShelfFilter,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -1406,76 +1075,112 @@ private fun StateFallback(
     gate: ShelfGate,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+    Box(
+        modifier = modifier.fillMaxSize().padding(32.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        BasicText(
-            text = title,
-            style = TextStyle(
-                color = ShelfTokens.textPrimary,
-                fontSize = 20.sp,
-                fontWeight = ShelfTokens.titleWeight,
-                fontFamily = ShelfTokens.serifTitle,
-            ),
-        )
-        Spacer(Modifier.height(8.dp))
-        BasicText(
-            text = sub,
-            style = TextStyle(
-                color = ShelfTokens.textSecondary,
-                fontSize = 13.sp,
-                fontFamily = ShelfTokens.serifBody,
-                textAlign = TextAlign.Center,
-            ),
-        )
-        if (actionText.isNotEmpty()) {
-            Spacer(Modifier.height(18.dp))
-            ShelfInkButton(
-                text = actionText,
-                accent = true,
-                onClick = onAction,
-                enabled = gate.enabled,
-                loading = gate.loading,
-                empty = gate.empty,
-                offline = gate.offline,
-                standaloneInteractive = gate.standaloneInteractive,
+        // R-V-1393 / R-V-1331：整页中央一张 320dp 宽卡片——cardRadius 圆角、shadowDefault 暖金阴影、
+        // 1px 朱砂描边；卡内 type_16 标题位 + type_12 说明位 + 48dp 按钮位。纸底不变。
+        Column(
+            modifier = Modifier
+                .width(320.dp)
+                .drawBehind {
+                    val radius = CardTokens.shadowDefaultElevation.toPx()
+                    drawRoundRect(
+                        color = CardTokens.shadowDefault,
+                        topLeft = Offset(-radius, -radius),
+                        size = Size(size.width + radius * 2f, size.height + radius * 2f),
+                        cornerRadius = CornerRadius(CardTokens.cardRadius.toPx() + radius * 0.4f),
+                    )
+                }
+                .clip(RoundedCornerShape(CardTokens.cardRadius))
+                .background(CardTokens.cardPaper)
+                .border(1.dp, CardTokens.cinnabar, RoundedCornerShape(CardTokens.cardRadius))
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            BasicText(
+                text = title,
+                style = TextStyle(
+                    color = CardTokens.ink,
+                    fontSize = CardTokens.text16,
+                    fontWeight = ShelfTokens.titleWeight,
+                    fontFamily = ShelfTokens.serifTitle,
+                ),
             )
+            Spacer(Modifier.height(8.dp))
+            BasicText(
+                text = sub,
+                style = TextStyle(
+                    color = ShelfTokens.textSecondary,
+                    fontSize = CardTokens.text12,
+                    fontFamily = ShelfTokens.serifBody,
+                    textAlign = TextAlign.Center,
+                ),
+            )
+            if (actionText.isNotEmpty()) {
+                Spacer(Modifier.height(18.dp))
+                ShelfInkButton(
+                    text = actionText,
+                    accent = true,
+                    onClick = onAction,
+                    enabled = gate.enabled,
+                    loading = gate.loading,
+                    empty = gate.empty,
+                    offline = gate.offline,
+                    standaloneInteractive = gate.standaloneInteractive,
+                )
+            }
         }
     }
 }
 
-/** 骨架屏：细金线 + 蒙层呼吸，首帧加载兜底。 */
+/** 骨架屏：6 个 3:4 封面块（R-V-1392 / R-V-1330：3 列 × 2 行），骨架灰底 + 暖金斜光带 1.5s 扫过。 */
 @Composable
 private fun SkeletonShelf(modifier: Modifier = Modifier) {
-    val transition = rememberInfiniteTransition(label = "shelf-skeleton")
-    val alpha by transition.animateFloat(
-        initialValue = 0.35f,
-        targetValue = 0.7f,
-        animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
-        label = "shelf-skeleton-alpha",
-    )
+    val screenWidthDp = LocalConfiguration.current.screenWidthDp
     LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
+        columns = GridCells.Fixed(if (screenWidthDp >= 360) 3 else 2),
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(CardTokens.cardGap),
+        verticalArrangement = Arrangement.spacedBy(CardTokens.cardGap),
     ) {
-        itemsIndexed(items = List(6) { it }) { _, _ -> SkeletonCard(alpha = alpha) }
+        itemsIndexed(items = List(6) { it }) { _, _ -> SkeletonCard() }
     }
 }
 
 @Composable
-private fun SkeletonCard(alpha: Float, modifier: Modifier = Modifier) {
+private fun SkeletonCard(modifier: Modifier = Modifier) {
+    // R-V-034 / R-S-936：骨架走 skeletonShade 基底 + skeletonBandAlpha 暖金光带，周期 skeletonBandPeriodMs；
+    // 不再做整块呼吸透明度（那是上一代实现），光带扫过才是规格口径。
+    val transition = rememberInfiniteTransition(label = "shelf-skeleton-band")
+    val sweep by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            tween(durationMillis = CardTokens.skeletonBandPeriodMs),
+            RepeatMode.Restart,
+        ),
+        label = "shelf-skeleton-band-x",
+    )
     Box(
         modifier = modifier
-            .aspectRatio(0.66f)
-            .clip(RoundedCornerShape(ShelfTokens.CARD_RADIUS_DP.dp))
-            .background(ShelfTokens.bgSurface.copy(alpha = alpha)),
+            // R-V-1392：3:4 矩形（宽:高=3:4）；骨架尺寸与实际内容同高，加载完不跳一下。
+            .aspectRatio(0.75f)
+            .clip(RoundedCornerShape(CardTokens.cardRadius))
+            .background(CardTokens.skeletonShade)
+            .drawBehind {
+                val bandWidth = size.width * 0.35f
+                val x = sweep * (size.width + bandWidth) - bandWidth
+                drawRoundRect(
+                    color = CardTokens.warmGold.copy(alpha = CardTokens.skeletonBandAlpha),
+                    topLeft = Offset(x, 0f),
+                    size = Size(bandWidth, size.height),
+                    cornerRadius = CornerRadius(CardTokens.cardRadius.toPx()),
+                )
+            },
     )
 }
 
@@ -1529,7 +1234,9 @@ private fun ShelfInkButton(
     Box(
         modifier = modifier
             .then(gesture.gestureModifier)
-            .clip(RoundedCornerShape(10.dp))
+            // R-V-035 / R-S-945：按钮圆角 buttonRadius 20dp；最小高 48dp（tap_min），可视文字不贴边。
+            .height(48.dp)
+            .clip(RoundedCornerShape(CardTokens.buttonRadius))
             .background(bg)
             .alpha(visual.contentAlpha)
             .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -1547,7 +1254,7 @@ private fun ShelfInkButton(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(CardTokens.buttonRadius))
                     .background(ShelfTokens.textPrimary.copy(alpha = ShelfTokens.PRESS_ALPHA)),
             )
         }
@@ -1575,7 +1282,6 @@ private fun ShelfSearchOverlay(
     onClearHistory: () -> Unit,
     onClearQuery: () -> Unit,
     onOpenItem: (SearchResultItem) -> Unit,
-    onOpenCompareItem: (SearchResultItem) -> Unit = {},
     onRetry: () -> Unit,
     onLoadMore: () -> Unit,
     onRetryLoadMore: () -> Unit,
@@ -1720,7 +1426,6 @@ private fun ShelfSearchOverlay(
                         paging = search.paging,
                         hasMore = search.hasMore,
                         onItemClick = onOpenItem,
-                        onOpenCompare = onOpenCompareItem,
                         onLoadMore = onLoadMore,
                         onRetryLoadMore = onRetryLoadMore,
                     )
@@ -1746,7 +1451,6 @@ private fun ShelfSearchOverlay(
                         cached = search.visibleResults,
                         onRetry = onRetry,
                         onOpenItem = onOpenItem,
-                        onOpenCompareItem = onOpenCompareItem,
                     )
 
                     ShelfSearch.OverlayBody.OFFLINE -> OverlayFallbackWithCache(
@@ -1755,7 +1459,6 @@ private fun ShelfSearchOverlay(
                         cached = search.visibleResults,
                         onRetry = onRetry,
                         onOpenItem = onOpenItem,
-                        onOpenCompareItem = onOpenCompareItem,
                     )
 
                     ShelfSearch.OverlayBody.HIDDEN -> Unit
@@ -1776,7 +1479,6 @@ private fun OverlayFallbackWithCache(
     cached: List<SearchResultItem>,
     onRetry: () -> Unit,
     onOpenItem: (SearchResultItem) -> Unit,
-    onOpenCompareItem: (SearchResultItem) -> Unit = {},
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         SearchFallbackBody(
@@ -1794,7 +1496,6 @@ private fun OverlayFallbackWithCache(
                 paging = SearchPagingState.Idle,
                 hasMore = false,
                 onItemClick = onOpenItem,
-                onOpenCompare = onOpenCompareItem,
                 onLoadMore = {},
                 onRetryLoadMore = {},
             )

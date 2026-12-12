@@ -43,20 +43,20 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.legado.app.ui.card.CardTokens
 import io.legado.app.ui.components.ShelfParams
-import io.legado.app.ui.image.CoverImage
 import io.legado.app.ui.motion.contract.springSpecFor
 import kotlinx.coroutines.delay
 
 /**
  * 落文 · 竖排书名卡片（切片-10）。
  *
- * - 封面层经统一图片件 [CoverImage] 铺满卡面，竖排书名叠于其上；书名右侧一道朱砂竖线，线长 = 阅读进度比例；
+ * - 竖排书名即封面（无封面图），书名右侧一道朱砂竖线，线长 = 阅读进度比例；
  * - 右缘淡墨水印阅读进度；底部细线进度：朱砂 = 已读，云灰 = 未读；作者 / 章节一行小字；
  * - 阴影 = 暖金色微光溢出（0 0 12px rgba(212,165,74,.3)），不用黑灰阴影、不用 Material elevation；
  * - 触摸卡片：spring 前倾 3D 旋转 5°，微光由暖金转为朱砂；
  * - 点进卡片：卡片朝你飞来放大，书名字散成字粒后回调翻开正文；
- * - 长按卡片：上报宿主弹动作菜单（换源对比 / 生成书摘卡）；删除入口收口到右滑手势，长按不触发删除；
+ * - 长按卡片：打开条目动作菜单（生成书摘卡 / 换源对比；删除入口收口到右滑手势）；
  * - 右滑删除：卡片碎成墨滴散开后回调删除；
  * - 入场 scroll reveal，按顺位 stagger 浮入 350ms；[parallax] 由列表滚动驱动微前倾。
  */
@@ -71,12 +71,8 @@ fun ShelfBookCard(
     reduceMotion: Boolean = false,
     onOpen: (ShelfBookUi) -> Unit,
     onDelete: (ShelfBookUi) -> Unit,
-    /** 换源对比：动作菜单内项触发，打开同书多源对比半屏。 */
-    onCompare: (ShelfBookUi) -> Unit,
-    /** 生成书摘卡：动作菜单内项触发，走书摘分享卡半屏预览 → ShareCardFlow 同一条链。 */
-    onShareCard: (ShelfBookUi) -> Unit,
-    /** 长按事件上报宿主：由宿主弹动作菜单（换源对比 / 生成书摘卡），卡片不自管浮层。 */
-    onLongPressMenu: (ShelfBookUi) -> Unit,
+    /** 长按打开条目动作菜单（生成书摘卡 / 换源对比）；与点按进书、右滑删除手势互不抢占。 */
+    onActionMenu: (ShelfBookUi) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // —— 入场浮入：stagger 逐个浮入 350ms ——
@@ -117,11 +113,7 @@ fun ShelfBookCard(
         ),
         label = "shelf-card-tilt-x",
     )
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.985f else 1f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
-        label = "shelf-card-scale",
-    )
+    // R-V-032：按下不加缩放（缩放会让文字抖动）；只换阴影档位，卡片不压尺寸。点进放大仍由 openProgress 驱动。
 
     // S-10 滚动速度前倾：归一化倾角 × 最大角度；弹簧参数回 MotionSpec 单源（PANEL 档），
     // reduce-motion 下目标恒 0、弹簧走瞬时档。倾角只作用于 graphicsLayer 渲染层，
@@ -176,9 +168,11 @@ fun ShelfBookCard(
 
     val density = LocalDensity.current
     val revealDy = with(density) { 26.dp.toPx() }
-    val glowPad = with(density) { ShelfParams.SHADOW_BLUR_DP.toFloat().dp.toPx() }
-    // 按下微光由暖金转为朱砂（切片-10：阴影从暖金变为朱砂）
-    val glowColor = if (pressed) ShelfTokens.textAccent else ShelfTokens.colorGlow
+    // R-S-926/R-S-928：常态 shadowDefault 12dp 暖金 30%；按下 shadowPressed 8dp 朱砂 30%，范围收窄表达下压贴近纸面。
+    val glowPad = with(density) {
+        (if (pressed) CardTokens.shadowPressedElevation else CardTokens.shadowDefaultElevation).toPx()
+    }
+    val glowColor = if (pressed) CardTokens.shadowPressed else CardTokens.shadowDefault
     val cardShape = RoundedCornerShape(ShelfTokens.CARD_RADIUS_DP.dp)
 
     Box(
@@ -234,8 +228,8 @@ fun ShelfBookCard(
                     .graphicsLayer(
                         rotationY = tiltY + scrollTiltYDeg,
                         rotationX = tiltX + scrollTiltXDeg,
-                        scaleX = scale * (1f + openProgress.value * 0.15f),
-                        scaleY = scale * (1f + openProgress.value * 0.15f),
+                        scaleX = 1f + openProgress.value * 0.15f,
+                        scaleY = 1f + openProgress.value * 0.15f,
                         alpha = reveal.value * (1f - shatter.value),
                         // Q441 视差 2D 位移：roll→dx、pitch→dy；与入场浮入位移叠加，不做 3D 旋转。
                         translationX = parallaxState.translationX,
@@ -250,7 +244,7 @@ fun ShelfBookCard(
                                 pressed = false
                             },
                             onTap = { opening = true },
-                            onLongPress = { onLongPressMenu(book) },
+                            onLongPress = { onActionMenu(book) },
                         )
                     }
                     .pointerInput(book.id) {
@@ -266,15 +260,6 @@ fun ShelfBookCard(
                         )
                     },
             ) {
-                // 封面层：统一图片件铺满卡面，书名 / 进度内容叠于其上；无封面落素绢占位。
-                CoverImage(
-                    coverUrl = book.coverUrl,
-                    name = book.title,
-                    author = book.author,
-                    modifier = Modifier.fillMaxSize(),
-                    shape = cardShape,
-                )
-
                 ShelfCardContent(book = book, modifier = Modifier.fillMaxSize())
 
                 // 朱砂按下泛色
@@ -459,7 +444,8 @@ private fun Modifier.drawPaperGrain(seed: Int): Modifier = this.drawBehind {
             color = ShelfTokens.textPrimary,
             radius = radius,
             center = Offset(x, y),
-            alpha = 0.035f,
+            // R-V-1401 / R-S-931：宣纸颗粒透明度取 CardTokens.noiseAlpha（0.03），不在组件内另写系数。
+            alpha = CardTokens.noiseAlpha,
         )
     }
     // 淡金底纹环（无封面时的印章式兜底）
