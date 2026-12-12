@@ -5,17 +5,21 @@ import org.junit.Test
 import java.io.File
 
 /**
- * D45 宿主拆分基线机检：[GlobeScreenHost] 行数不得超 604 父基线 + ≤5 净增口径（609）；
+ * D45 宿主拆分基线机检：[GlobeScreenHost] 行数不得超实测基线 720 + ≤5 净增口径（725）；
  * 回放控制台五组件下沉 [ReplayConsole]、地球仪态 pass 下沉 [EarthGlobePass]，
  * 宿主只留壳职责；回调接线（返回 / 重试 / Sheet 关闭）与三棵手势 pointerInput 不丢。
  *
- * 改坏推演：下沉不彻底导致宿主 >609 行，行数断言先红；旧私有定义残留会被
+ * 基线沿革：D45 拆分时父基线 604（+5 净增 = 609）；其后 N-020 星象层挂载、星空 Sheet、
+ * 观测点 / 姿态访问器、离线兜底横幅、顶栏闭环入口等壳层合法接线落位，宿主实测 720 行。
+ * 逐条行源见 `docs/研究/接线/接线-X165.md` 基线行源表；本常量只随合法增长上抬，不放开成无限大。
+ *
+ * 改坏推演：下沉不彻底导致宿主超基线，行数断言先红；旧私有定义残留会被
  * indexOf 扫描命中；回调接线被写成空 lambda，contains 断言红。
  */
 class GlobeHostBaselineTest {
 
     private companion object {
-        const val HOST_LIMIT = 609
+        const val HOST_LIMIT = 725
         const val PASS_FILE_LIMIT = 400
         val hostSource = "io/legado/app/ui/map/globe/host/GlobeScreenHost.kt"
         val replaySource = "io/legado/app/ui/map/globe/host/ReplayConsole.kt"

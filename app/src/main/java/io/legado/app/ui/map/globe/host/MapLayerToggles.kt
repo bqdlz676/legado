@@ -9,8 +9,9 @@ import io.legado.app.ui.map.globe.replay.power.PowerLayer
  * 〔为什么纯 JVM〕验收判据是「关一项该层图元归零、其余层一字不差、切视图后开关保持」，
  * 这三条都必须能在单测里断言；把开关塞进 Compose 状态就只能靠肉眼看，二十条线各写一遍必然各不相同。
  *
- * 〔默认值为什么是这三个〕F-12 原文：默认开疆域 + 城池 + 河流。这三层是「读图即懂」的底图信息；
- * 行军路线属回放语义、等高线与卫星底图属专业层，默认关，用户显式打开才出现。
+ * 〔默认值口径〕疆域 / 城池 / 河流 / 行军路线默认开：前三层是「读图即懂」的底图信息，
+ * 行军路线是回放兜底快照的必带项（首帧兜底不空白判据：快照必须带齐路线 / 光针 / 标签）；
+ * 等高线 / 卫星底图属专业层，默认关，用户显式打开才出现。
  *
  * 〔消费口径〕[apply] 在宿主取回快照后做一次不可变改写：关掉的行军路线置 null、城池（光针 + 城邑标签）清空、
  * 疆域换空层。河流 / 等高线 / 卫星底图目前在 pass 内直接取场景字段、不经过快照，
@@ -24,7 +25,7 @@ class MapLayerToggles(
     powerOn: Boolean = true,
     cityOn: Boolean = true,
     riverOn: Boolean = true,
-    routeOn: Boolean = false,
+    routeOn: Boolean = true,
     contourOn: Boolean = false,
     satelliteOn: Boolean = false,
 ) {

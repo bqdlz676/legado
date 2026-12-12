@@ -584,8 +584,8 @@ fun GlobeScreenHost(
                 .padding(top = 56.dp, end = 12.dp),
         )
 
-        // 星空 Sheet（§九.3）：仅选中星时出现。关闭只隐藏卡片本地态；门面 dismissSheet 不清
-        // selectedId、不回写相机姿态——关闭前后相机姿态与选中 id 逐位相等（§十四.12）。
+        // 星空 Sheet（§九.3）：仅选中星时出现。关闭即取消选中（后令口径：清空 selectedId，
+        // 关闭链路不写回相机姿态 / 距离，yaw / pitch / zoom 逐位不变，见 SkySheetDismissStateTest）。
         val skyNames = remember {
             // 为什么走门面：星名 CSV 可能随数据包下发，直读内置 assets 在目录被排除时会抛 FileNotFoundException；
             // DataAssets 包优先、内置回落，缺件返 null。缺件表现：nameProvider 为 null，Sheet 按星编号兜底显示，不崩。
@@ -594,7 +594,7 @@ fun GlobeScreenHost(
             }.getOrNull()
         }
         val sheetSelectedId = snapshot.sky?.selectedId
-        // 卡片可见性本地态：选中 id 切换时重新出卡；关闭只是隐藏，不动帧内选中态与姿态。
+        // 卡片可见性本地态：选中 id 切换时重新出卡；关闭回传门面清选中，相机姿态不动。
         var sheetHidden by remember { mutableStateOf(false) }
         LaunchedEffect(sheetSelectedId) { sheetHidden = false }
         // 星卡开着时返回键先收卡：与月令卡同一分层口径，不让「返回」直接把整页退掉。
@@ -605,8 +605,8 @@ fun GlobeScreenHost(
                 store = starStore,
                 nameProvider = skyNames,
                 onDismiss = {
-                    // 关闭意图回传门面：快照（姿态 + 选中 id）原样保留供逐位比对；本地隐藏卡片。
-                    host.controller.dismissSheet()
+                    // 关闭意图回传门面：清选中 id；相机姿态 / 距离一字不写回；本地隐藏卡片。
+                    host.controller.selectStar(null)
                     sheetHidden = true
                 },
             )
