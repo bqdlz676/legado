@@ -48,7 +48,7 @@ import io.legado.app.ui.main.marks.MarksActivity
 import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
-import io.legado.app.ui.config.b3.B3SettingScreen
+import io.legado.app.ui.config.b3.B3SettingHost
 import io.legado.app.ui.config.settings.GroupHeader
 import io.legado.app.ui.file.FileManageActivity
 import io.legado.app.ui.map.astro.SkyActivity
@@ -156,7 +156,7 @@ fun MyProfileScreen(
         // 设置二级覆盖层：复用既有 B3 面板；在场时返回键先收面板，不把我的槽压进返回栈。
         if (showSettings) {
             BackHandler { showSettings = false }
-            B3SettingScreen(modifier = Modifier.fillMaxSize(), reduceMotion = reduceMotion)
+            B3SettingHost(modifier = Modifier.fillMaxSize(), reduceMotion = reduceMotion)
         }
 
         // 退出二次确认：取消回列表；确认才 finish() 真退出。

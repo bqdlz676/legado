@@ -20,7 +20,7 @@ import java.io.File
  *
  * 覆盖映射：
  *  - 搜索域五桥（Input/Result/Suggest/Hint/Blank）→ 既有 [InkSearchViewModel]；
- *  - 设置提示桥 → 既有 B3 设置分组；音量三态桥 → 既有 B3 设置分组；
+ *  - 设置提示桥 → 既有 B3 设置宿主桥；音量三态桥 → 既有 B3 设置宿主桥；
  *  - 手势域六桥（Edge/Edge2/Swipe/Swipe2/Tap/Tap2）→ 既有 ViewGestureBridge；
  *  - 九宫桥 → 既有 [GestureIntent]；壳侧经 ViewGestureBridge 实例分发点击 / 长按。
  */
@@ -81,10 +81,10 @@ class Patch142WiringContractTest {
     }
 
     @Test
-    fun `既有设置分组持有音量桥与设置提示桥并在行动作调用`() {
-        val lines = codeLines(source("io/legado/app/ui/config/b3/B3SettingGroups.kt"))
-        assertTrue("分组声明持有 volumeBridge", lines.any { it.contains("volumeBridge") && it.contains("val ") })
-        assertTrue("分组声明持有 settingHintBridge", lines.any { it.contains("settingHintBridge") && it.contains("val ") })
+    fun `既有设置宿主桥持有音量桥与设置提示桥并在行动作调用`() {
+        val lines = codeLines(source("io/legado/app/ui/config/b3/B3SettingHost.kt"))
+        assertTrue("宿主桥声明持有 volumeBridge", lines.any { it.contains("volumeBridge") && it.contains("val ") })
+        assertTrue("宿主桥声明持有 settingHintBridge", lines.any { it.contains("settingHintBridge") && it.contains("val ") })
         assertTrue("volumeBridge.toggle 被调用", lines.any { it.contains("volumeBridge.toggle") })
         assertTrue("settingHintBridge.input 被调用", lines.any { it.contains("settingHintBridge.input") })
     }

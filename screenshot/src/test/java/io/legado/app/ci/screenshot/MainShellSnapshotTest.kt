@@ -54,7 +54,8 @@ import org.junit.Test
  *    恢复条件与归属批次见报告「仍存丢失项」。
  *  - 按压朱砂泛色（`rememberInkGesture` 快照）属手势态，静态帧静止泛色透明度为 0，本帧不渲染；
  *    导航栏内边距属宿主 WindowInsets，纯 JVM Paparazzi 不可得。
- *  - 设置槽 `B3SettingScreen` 直挂 SharedPreferences / Room / Context 句柄，离线不可渲染，仍不出页帧。
+ *  - 设置槽 `B3SettingScreen` 已状态上提：纯屏幕只吃 `B3SettingUiState` + 动作回调，SP / Room /
+ *    Context 收口在宿主桥 `B3SettingHost`；三帧见 `SettingsSnapshotPartA`（常规 / 墨水屏 / 深色）。
  *
  * 恢复条件：壳件形参注入落地（图标 painter 与文案由调用方传入，最小改动面），或 `:app` 资源表
  * 可进 `:screenshot` 测试运行类路径（或壳件下沉出无资源重载）后，本夹具切回调用真实

@@ -1,6 +1,5 @@
 package io.legado.app.ui.config.b3
 
-import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -15,13 +14,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import io.legado.app.audio.InkSoundPool
 import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.ui.card.SettingRowCard
 import io.legado.app.ui.codex.InkCodexScreen
 import io.legado.app.ui.config.backuptool.BackupToolPanelHost
 import io.legado.app.ui.config.backuptool.BackupToolRoute
+import io.legado.app.ui.config.datamanage.b3DataManageGroup
 import io.legado.app.ui.config.diag.DiagnosticPanelHost
 import io.legado.app.ui.config.diag.DiagnosticPanelRoute
 import io.legado.app.ui.config.readercore.ReaderCorePanelHost
@@ -37,31 +36,39 @@ import io.legado.app.ui.config.settings.NumberPickerSheet
 import io.legado.app.ui.config.settings.SheetExitHost
 import io.legado.app.ui.config.settings.TextEditSheet
 import io.legado.app.ui.config.settings.rememberSheetExitController
-import io.legado.app.utils.putPrefBoolean
 
 /**
- * B3 设置页宿主：挂 B2 主壳第三槽（[io.legado.app.ui.main.shell.ShellTab.SETTINGS]）。
+ * B3 设置页纯屏幕：挂 B2 主壳第三槽（[io.legado.app.ui.main.shell.ShellTab.SETTINGS]）。
+ *
+ * 〔MVI 状态上提〕本函数只消费 [state] 并向下发 [B3SettingAction]；SharedPreferences / Room /
+ * Context 句柄全部收口到宿主桥接层（[B3SettingHost]），本屏不直挂持久化来源，Paparazzi 离线可渲染。
  *
  * 〔口径〕
- *  - 分组 / 行模型见 [B3SettingGroups]；行视觉一律走 [SettingRowCard] 实例卡，无卡片框、
+ *  - 分组 / 行模型见 [b3SettingGroups]；行视觉一律走 [SettingRowCard] 实例卡，无卡片框、
  *    只靠云灰细线分隔；颜色 / 字号 / 圆角取既有 token，不在本页内联 hex（R1/R4/R5）。
  *  - 设置内搜索复用顶层匹配纯函数 [configPreferenceMatches]；空 query 零过滤，整组无命中
  *    隐藏，无命中落 [InkEmptyState] 兜底，不留白页（R19）。
- *  - 危险动作先经 [ConfirmSheet] 二次确认，确认后才执行侧效动作（R18）。
+ *  - 危险动作先经 [ConfirmSheet] 二次确认，确认后才发对应动作（R18）。
  *  - [reduceMotion] 透传系统减少动画档；本页主体为静态列表，动效集中在实例卡与既有弹层，
  *    各自动效档回 MotionSpec 单源，页面不自造时长 / 刚度（B8）。
+ *  - 三族面板（阅读核心 / 备份工具 / 诊断）与器谱覆盖层是屏幕本地槽位；导航动作在屏内拦截，
+ *    不向下落宿主渲染面板本体。
  */
 @Composable
 fun B3SettingScreen(
+    state: B3SettingUiState,
+    onAction: (B3SettingAction) -> Unit,
     modifier: Modifier = Modifier,
     reduceMotion: Boolean = false,
-    actions: B3SettingActions = rememberB3SettingActions(),
+    /**
+     * 是否装配数据管理域贡献组（[b3DataManageGroup]）。该组内部自读 Context / Room / IO 桥，
+     * 属数据管理批次自身解耦边界；离线快照帧置 false，只渲染纯 state 派生的设置分组。
+     * 生产宿主保持默认 true，分组装配拓扑与旧屏一致。
+     */
+    renderDomainGroups: Boolean = true,
 ) {
-    val context = LocalContext.current
-    // O-14：搜索词 / 测试结果为 String，走 rememberSaveable 跨配置变更存活；弹层目标持有 lambda 不可序列化，
-    // 仍 remember 持有，待壳态批次提升到宿主状态机（见返工报告 §O-14）。
-    var query by rememberSaveable { mutableStateOf("") }
-    var webDavTestSummary by rememberSaveable { mutableStateOf<String?>(null) }
+    // O-14：搜索词为 String，走 rememberSaveable 跨配置变更存活；初始值取宿主 state。
+    var query by rememberSaveable { mutableStateOf(state.query) }
     // 器谱二级页覆盖层：行点击置 true，返回回调置 false；不新增底部标签、不新增路由。
     var showCodex by remember { mutableStateOf(false) }
 
@@ -82,139 +89,159 @@ fun B3SettingScreen(
     var backupToolRoute by remember { mutableStateOf<BackupToolRoute?>(null) }
     var diagRoute by remember { mutableStateOf<DiagnosticPanelRoute?>(null) }
 
-    val groups = b3SettingGroups(
-        actions = actions,
-        webDavTestSummary = webDavTestSummary,
-        onTestWebDav = {
-            actions.testWebDav { ok ->
-                webDavTestSummary = b3WebDavTestSummary(ok)
+    // 面板导航与器谱覆盖层属屏幕本地 UI 态；其余动作原样下发宿主桥。
+    val screenDispatch: (B3SettingAction) -> Unit = { action ->
+        when (action) {
+            is B3SettingAction.OpenReaderCorePanel -> readerCoreRoute = action.route
+            is B3SettingAction.OpenBackupToolPanel -> backupToolRoute = action.route
+            is B3SettingAction.OpenDiagPanel -> diagRoute = action.route
+            else -> onAction(action)
+        }
+    }
+
+    val openTarget: (B3SheetTarget) -> Unit = { target ->
+        // 先过 canOpen 闸：离场动画播放中不叠同类新弹层；放行后再登记槽位、open() 回在场段。
+        val canOpen = when (target) {
+            is B3SheetTarget.Text -> textExit.canOpen
+            is B3SheetTarget.Number -> numberExit.canOpen
+            is B3SheetTarget.ListPick -> listExit.canOpen
+            is B3SheetTarget.Confirm -> confirmExit.canOpen
+            // 音量滑杆 / 三类 inspector 预览在本壳无独立槽位：弹层归各自面板宿主与声音分区，
+            // 这里不登记壳态，闸门按不可开收口，避免叠出无控制器的空 Sheet。
+            is B3SheetTarget.SfxVolume,
+            is B3SheetTarget.ContrastCheck,
+            is B3SheetTarget.DimmaskPreview,
+            is B3SheetTarget.FontsizeLadder -> false
+        }
+        // D27 半屏 Sheet 弹起：竹简展开轻擦声；闸不放行时不播，避免空响。池未绑定时静默 no-op。
+        if (canOpen) InkSoundPool.play(SfxAssetKeys.SFX_SHEET_OPEN)
+        when (target) {
+            is B3SheetTarget.Text -> if (textExit.canOpen) {
+                textTarget = target
+                textExit.open()
             }
-        },
-        openTarget = { target ->
-            // 先过 canOpen 闸：离场动画播放中不叠同类新弹层；放行后再登记槽位、open() 回在场段。
-            val canOpen = when (target) {
-                is B3SheetTarget.Text -> textExit.canOpen
-                is B3SheetTarget.Number -> numberExit.canOpen
-                is B3SheetTarget.ListPick -> listExit.canOpen
-                is B3SheetTarget.Confirm -> confirmExit.canOpen
-                // 音量滑杆 / 三类 inspector 预览在本壳无独立槽位：弹层归各自面板宿主与声音分区，
-                // 这里不登记壳态，闸门按不可开收口，避免叠出无控制器的空 Sheet。
-                is B3SheetTarget.SfxVolume,
-                is B3SheetTarget.ContrastCheck,
-                is B3SheetTarget.DimmaskPreview,
-                is B3SheetTarget.FontsizeLadder -> false
+            is B3SheetTarget.Number -> if (numberExit.canOpen) {
+                numberTarget = target
+                numberExit.open()
             }
-            // D27 半屏 Sheet 弹起：竹简展开轻擦声；闸不放行时不播，避免空响。
-            if (canOpen) InkSoundPool.play(SfxAssetKeys.SFX_SHEET_OPEN)
-            when (target) {
-                is B3SheetTarget.Text -> if (textExit.canOpen) {
-                    textTarget = target
-                    textExit.open()
-                }
-                is B3SheetTarget.Number -> if (numberExit.canOpen) {
-                    numberTarget = target
-                    numberExit.open()
-                }
-                is B3SheetTarget.ListPick -> if (listExit.canOpen) {
-                    listTarget = target
-                    listExit.open()
-                }
-                is B3SheetTarget.Confirm -> if (confirmExit.canOpen) {
-                    confirmTarget = target
-                    confirmExit.open()
-                }
-                // 同上：无壳态槽位，分支不落 Sheet；预览 / 滑杆由对应面板宿主自行挂弹层。
-                is B3SheetTarget.SfxVolume,
-                is B3SheetTarget.ContrastCheck,
-                is B3SheetTarget.DimmaskPreview,
-                is B3SheetTarget.FontsizeLadder -> Unit
+            is B3SheetTarget.ListPick -> if (listExit.canOpen) {
+                listTarget = target
+                listExit.open()
             }
-        },
-        openPanel = { route -> readerCoreRoute = route },
-        openBackupTool = { route -> backupToolRoute = route },
-        openDiagPanel = { route -> diagRoute = route },
+            is B3SheetTarget.Confirm -> if (confirmExit.canOpen) {
+                confirmTarget = target
+                confirmExit.open()
+            }
+            // 同上：无壳态槽位，分支不落 Sheet；预览 / 滑杆由对应面板宿主自行挂弹层。
+            is B3SheetTarget.SfxVolume,
+            is B3SheetTarget.ContrastCheck,
+            is B3SheetTarget.DimmaskPreview,
+            is B3SheetTarget.FontsizeLadder -> Unit
+        }
+    }
+
+    val openPanel: (ReaderCorePanelRoute) -> Unit = { readerCoreRoute = it }
+    val openBackupTool: (BackupToolRoute) -> Unit = { backupToolRoute = it }
+    val openDiagPanel: (DiagnosticPanelRoute) -> Unit = { diagRoute = it }
+
+    val stateGroups = b3SettingGroups(
+        state = state,
+        dispatch = screenDispatch,
+        openTarget = openTarget,
+        openPanel = openPanel,
+        openBackupTool = openBackupTool,
+        openDiagPanel = openDiagPanel,
     )
+    // 数据管理组属 datamanage 域自封装 Composable（内部自读 Context / Room / 桥状态），
+    // 仍挂本屏列表；其自身偏好 / 数据库解耦归数据管理批次，不在本批 b3 收口范围。
+    // 离线快照帧 renderDomainGroups=false 时不装配该组，避免触碰 Room / 目录桥。
+    val domainGroups = if (renderDomainGroups) listOf(b3DataManageGroup(openTarget)) else emptyList()
+    val groups = stateGroups + domainGroups
     val visibleGroups = filterB3Groups(groups, query)
     val searching = query.trim().isNotEmpty()
 
     Box(modifier = modifier.fillMaxSize()) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(EasternTokens.paper),
-    ) {
-        InkSearchField(
-            query = query,
-            onQueryChange = { query = it },
-        )
-
-        if (visibleGroups.isEmpty()) {
-            InkEmptyState(
-                message = if (searching) "未找到匹配的设置项" else "暂无设置项",
-                state = ComponentVisualState.EMPTY,
-                compact = true,
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(EasternTokens.paper),
+        ) {
+            InkSearchField(
+                query = query,
+                onQueryChange = { next ->
+                    query = next
+                    onAction(B3SettingAction.QueryChange(next))
+                },
             )
-            return
-        }
 
-        LazyColumn(modifier = Modifier.fillMaxSize()) {
-            visibleGroups.forEach { group ->
-                if (!group.title.isNullOrBlank()) {
-                    item(key = "header-${group.title}") {
-                        GroupHeader(text = group.title)
+            if (visibleGroups.isEmpty()) {
+                InkEmptyState(
+                    message = if (searching) "未找到匹配的设置项" else "暂无设置项",
+                    state = ComponentVisualState.EMPTY,
+                    compact = true,
+                )
+                return
+            }
+
+            LazyColumn(modifier = Modifier.fillMaxSize()) {
+                visibleGroups.forEach { group ->
+                    if (!group.title.isNullOrBlank()) {
+                        item(key = "header-${group.title}") {
+                            GroupHeader(text = group.title)
+                        }
                     }
-                }
-                itemsIndexed(group.rows, key = { index, row -> rowKey(row, index) }) { index, row ->
-                    val showDivider = index < group.rows.lastIndex
-                    B3RowCard(
-                        row = row,
-                        context = context,
-                        showDivider = showDivider,
-                    )
+                    itemsIndexed(group.rows, key = { index, row -> rowKey(row, index) }) { index, row ->
+                        val showDivider = index < group.rows.lastIndex
+                        B3RowCard(
+                            row = row,
+                            state = state,
+                            onAction = onAction,
+                            showDivider = showDivider,
+                        )
+                    }
                 }
             }
         }
-    }
 
-    // 返回键三级收口栈：BackHandler 后注册者先收，故注册顺序自下而上为 codex → 四槽弹层 → 三族面板，
-    // 触发顺序即 面板 → 既有四槽弹层 → 既有 codex（面板最高优先，codex 最低优先）。
-    BackHandler(enabled = showCodex) { showCodex = false }
+        // 返回键三级收口栈：BackHandler 后注册者先收，故注册顺序自下而上为 codex → 四槽弹层 → 三族面板，
+        // 触发顺序即 面板 → 既有四槽弹层 → 既有 codex（面板最高优先，codex 最低优先）。
+        BackHandler(enabled = showCodex) { showCodex = false }
 
-    val sheetActive = textTarget != null || numberTarget != null || listTarget != null || confirmTarget != null
-    BackHandler(enabled = sheetActive) {
-        // 四槽同场时反向收束：确认 → 单选 → 数字 → 文本，最模态的确认框先退场。
-        when {
-            confirmTarget != null -> confirmExit.beginExit()
-            listTarget != null -> listExit.beginExit()
-            numberTarget != null -> numberExit.beginExit()
-            textTarget != null -> textExit.beginExit()
+        val sheetActive = textTarget != null || numberTarget != null || listTarget != null || confirmTarget != null
+        BackHandler(enabled = sheetActive) {
+            // 四槽同场时反向收束：确认 → 单选 → 数字 → 文本，最模态的确认框先退场。
+            when {
+                confirmTarget != null -> confirmExit.beginExit()
+                listTarget != null -> listExit.beginExit()
+                numberTarget != null -> numberExit.beginExit()
+                textTarget != null -> textExit.beginExit()
+            }
         }
-    }
 
-    val panelActive = readerCoreRoute != null || backupToolRoute != null || diagRoute != null
-    BackHandler(enabled = panelActive) {
-        when {
-            readerCoreRoute != null -> readerCoreRoute = null
-            backupToolRoute != null -> backupToolRoute = null
-            diagRoute != null -> diagRoute = null
+        val panelActive = readerCoreRoute != null || backupToolRoute != null || diagRoute != null
+        BackHandler(enabled = panelActive) {
+            when {
+                readerCoreRoute != null -> readerCoreRoute = null
+                backupToolRoute != null -> backupToolRoute = null
+                diagRoute != null -> diagRoute = null
+            }
         }
-    }
 
-    // 器谱二级页覆盖层：既有开关保留，不因三族面板接线丢入口；onBack 置 false 摘子树。
-    if (showCodex) {
-        InkCodexScreen(onBack = { showCodex = false }, modifier = Modifier.fillMaxSize())
-    }
+        // 器谱二级页覆盖层：既有开关保留，不因三族面板接线丢入口；onBack 置 false 摘子树。
+        if (showCodex) {
+            InkCodexScreen(onBack = { showCodex = false }, modifier = Modifier.fillMaxSize())
+        }
 
-    // 三族面板宿主叠渲染：路由非空即在场；onBack 置 null 摘子树。
-    readerCoreRoute?.let { route ->
-        ReaderCorePanelHost(route = route, onBack = { readerCoreRoute = null })
-    }
-    backupToolRoute?.let { route ->
-        BackupToolPanelHost(route = route, onBack = { backupToolRoute = null })
-    }
-    diagRoute?.let { route ->
-        DiagnosticPanelHost(route = route, onBack = { diagRoute = null })
-    }
+        // 三族面板宿主叠渲染：路由非空即在场；onBack 置 null 摘子树。
+        readerCoreRoute?.let { route ->
+            ReaderCorePanelHost(route = route, onBack = { readerCoreRoute = null })
+        }
+        backupToolRoute?.let { route ->
+            BackupToolPanelHost(route = route, onBack = { backupToolRoute = null })
+        }
+        diagRoute?.let { route ->
+            DiagnosticPanelHost(route = route, onBack = { diagRoute = null })
+        }
     }
 
     // 两段式离场收束宿主：dismiss 先走 beginExit() 进离场段（派生 visible=false、子树保留播离场动画），
@@ -290,22 +317,23 @@ fun B3SettingScreen(
     }
 }
 
-/** 行实例卡渲染：开关行读偏好并落盘；取值 / 导航行挂点击；说明行只读。 */
+/** 行实例卡渲染：开关行读 [state] 当前态并下发翻转动作；取值 / 导航行挂点击；说明行只读。 */
 @Composable
 private fun B3RowCard(
     row: B3Row,
-    context: Context,
+    state: B3SettingUiState,
+    onAction: (B3SettingAction) -> Unit,
     showDivider: Boolean,
 ) {
     when (row) {
         is B3SwitchRow -> {
-            val checked = rememberB3Boolean(row.key, row.def)
+            val checked = state.switchChecked(row.key, row.def)
             SettingRowCard(
                 title = row.title,
                 value = row.summary,
                 checked = checked,
                 onCheckedChange = { next ->
-                    context.putPrefBoolean(row.key, next)
+                    onAction(B3SettingAction.SwitchToggle(row.key, next))
                     row.onChange?.invoke(next)
                 },
                 showDivider = showDivider,

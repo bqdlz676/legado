@@ -1,0 +1,199 @@
+package io.legado.app.ui.config.b3
+
+import android.content.Intent
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import io.legado.app.audio.SfxAssetKeys
+import io.legado.app.audio.SfxMode
+import io.legado.app.audio.SfxModePrefStore
+import io.legado.app.audio.SfxPlaybackWiring
+import io.legado.app.audio.VolumeTriStateBridge
+import io.legado.app.audio.sfx.SfxPlaybackEntry
+import io.legado.app.audio.sfx.SfxPlaybackHint
+import io.legado.app.constant.PreferKey
+import io.legado.app.help.SystemClockPort
+import io.legado.app.ui.book.read.sharecard.ShareCardSettings
+import io.legado.app.ui.config.sound.rememberSfxRingerMode
+import io.legado.app.ui.main.search.SettingHintBridge
+import io.legado.app.ui.map.astro.SkyActivity
+import io.legado.app.ui.map.replay.ReplayActivity
+import io.legado.app.utils.putPrefBoolean
+import io.legado.app.utils.putPrefInt
+import io.legado.app.utils.putPrefString
+
+/**
+ * B3 设置页宿主桥接层：读 SharedPreferences / 系统服务 / 静态状态组装 [B3SettingUiState]，
+ * 并实现 [B3SettingAction] 的全部侧效落盘 / 外链 / 备份 / 数据库收缩 / Activity 拉起。
+ *
+ * 〔状态上提口径〕纯屏幕 [B3SettingScreen] 不碰 SP / Room / Context；本桥接层是唯一持有
+ * 偏好句柄与 [B3SettingActions] 侧效契约的位置。快照测试不起本桥，直接以纯 state 构造屏幕。
+ *
+ * 行为零变化：读取键位、缺省回落、钳制区间、落盘路径、动作次序、观测桥持有方式全部沿用
+ * 旧 Groups / Screen 既有口径；本层只做搬运，不改任何设置项默认值。
+ */
+@Composable
+fun B3SettingHost(
+    modifier: Modifier = Modifier,
+    reduceMotion: Boolean = false,
+) {
+    val context = LocalContext.current
+    val actions = rememberB3SettingActions()
+
+    // ── 偏好读取（桥监听重组：键位变更后本层重读并刷新下发 state）──
+    val themeMode = rememberB3String(PreferKey.themeMode, "0") ?: "0"
+    val fontScaleRaw = rememberB3Int(PreferKey.fontScale, 0)
+    // O-15：读取路径越界高值一并钳制到 8–16；非正回落默认 10，再走区间钳制。
+    val fontScale = clampB3Int(fontScaleRaw.takeIf { it > 0 } ?: 10, 8, 16)
+    val fontStored = rememberB3String(PreferKey.fontFolder, b3FontEntries.first())
+    val fontFolder = b3FontEntryFor(fontStored, b3FontEntries, b3FontEntries.first())
+    val webDavUrl = rememberB3String(PreferKey.webDavUrl, null)
+    val webDavAccount = rememberB3String(PreferKey.webDavAccount, null)
+    val webDavPassword = rememberB3String(PreferKey.webDavPassword, null)
+
+    val sfxModeCode = rememberB3Int(SfxModePrefStore.PREF_KEY, SfxMode.DEFAULT.code)
+    val sfxVolume = rememberB3Int(SfxPlaybackEntry.PREF_VOLUME_KEY, SfxPlaybackEntry.DEFAULT_VOLUME)
+    // 系统铃声态：监听 RINGER_MODE_CHANGED，随系统实时刷新（判定项 E6），不再是一次性快照。
+    val sfxRinger = rememberSfxRingerMode()
+    // 接线态 / 一行诊断：只读快照，不建池、不预加载、不写偏好（H3 诊断可见）。
+    val sfxWired = SfxPlaybackWiring.isWired()
+    val sfxDiagnostics = SfxPlaybackWiring.diagnostics()
+    val inscription = ShareCardSettings.inscription()
+
+    val einkEnabled = rememberB3Boolean(PreferKey.enableMangaEInk, false)
+    val noAnimEnabled = rememberB3Boolean(PreferKey.noAnimScrollPage, false)
+    val grayEnabled = rememberB3Boolean(PreferKey.enableMangaGray, false)
+
+    // patch142 接线：音量三态桥 / 设置提示桥由设置分组并行持有；事件单向进桥做规则观测，
+    // 不改写归约态，状态源唯一落在 InkSoundPool 同源状态位。
+    val volumeBridge = remember { VolumeTriStateBridge() }
+    val settingHintBridge = remember { SettingHintBridge(SystemClockPort) }
+    // 设置提示桥收录音效镜像行别名，供设置页混排提示候选复用。
+    settingHintBridge.input("音效反馈")
+
+    // R9 测试连接结果文案：null = 尚未测试；动作回调内回写，重组进 state。
+    var webDavTestSummary by rememberSaveable { mutableStateOf<String?>(null) }
+    // 最近一次试听的降级原因；放行时为 null（正常发声不刷提示）。
+    var sfxHint by remember { mutableStateOf<String?>(null) }
+
+    val state = B3SettingUiState(
+        appearance = appearanceForThemeMode(themeMode),
+        themeMode = themeMode,
+        fontScale = fontScale,
+        fontFolder = fontFolder,
+        webDavUrl = webDavUrl,
+        webDavAccount = webDavAccount,
+        webDavPassword = webDavPassword,
+        sfxModeCode = sfxModeCode,
+        sfxVolume = sfxVolume,
+        sfxRingerLabel = SfxPlaybackHint.ringerLabel(sfxRinger),
+        sfxWired = sfxWired,
+        sfxDiagnostics = sfxDiagnostics,
+        inscription = inscription,
+        switches = mapOf(
+            PreferKey.enableMangaEInk to einkEnabled,
+            PreferKey.noAnimScrollPage to noAnimEnabled,
+            PreferKey.enableMangaGray to grayEnabled,
+        ),
+        webDavTestSummary = webDavTestSummary,
+        sfxHint = sfxHint,
+    )
+
+    val dispatch: (B3SettingAction) -> Unit = { action ->
+        when (action) {
+            is B3SettingAction.QueryChange -> Unit
+
+            is B3SettingAction.SwitchToggle -> context.putPrefBoolean(action.key, action.next)
+
+            is B3SettingAction.PickThemeMode -> context.putPrefString(PreferKey.themeMode, action.value)
+
+            is B3SettingAction.PickFontFolder -> context.putPrefString(PreferKey.fontFolder, action.value)
+
+            is B3SettingAction.ConfirmFontScale -> context.putPrefInt(PreferKey.fontScale, action.value)
+
+            B3SettingAction.ResetFontScale -> context.putPrefInt(PreferKey.fontScale, 10)
+
+            is B3SettingAction.SaveWebDavUrl -> {
+                context.putPrefString(PreferKey.webDavUrl, action.value)
+                actions.saveWebDavConfig()
+            }
+
+            is B3SettingAction.SaveWebDavAccount -> {
+                context.putPrefString(PreferKey.webDavAccount, action.value)
+                actions.saveWebDavConfig()
+            }
+
+            is B3SettingAction.SaveWebDavPassword -> {
+                context.putPrefString(PreferKey.webDavPassword, action.value)
+                actions.saveWebDavConfig()
+            }
+
+            B3SettingAction.TestWebDav -> actions.testWebDav { ok ->
+                webDavTestSummary = b3WebDavTestSummary(ok)
+            }
+
+            is B3SettingAction.OpenUrl -> actions.openUrl(action.url)
+
+            B3SettingAction.BackupNow -> actions.backupNow()
+
+            B3SettingAction.ClearCache -> actions.clearCache()
+
+            B3SettingAction.ClearWebViewData -> actions.clearWebViewData()
+
+            B3SettingAction.ShrinkDatabase -> actions.shrinkDatabase()
+
+            B3SettingAction.TapSfxFeedback -> {
+                // 同源循环切态：落盘后桥监听重读偏好，底栏与本页跟随同一值（双向同步）。
+                SfxPlaybackEntry.cycleMode()
+                // core 观测桥同源跟随（不落盘，落盘仍归偏好键 sfxMode）；点一下切一态走 toggle。
+                volumeBridge.toggle()
+                sfxHint = SfxPlaybackHint.of(SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_TAP_BUTTON))
+            }
+
+            is B3SettingAction.PickSfxMode -> {
+                SfxPlaybackEntry.selectMode(SfxMode.fromCode(action.code))
+                sfxHint = SfxPlaybackHint.of(SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_TAB_SWITCH))
+            }
+
+            is B3SettingAction.SetSfxVolume -> {
+                SfxPlaybackEntry.setVolume(action.level)
+                // 改档即试听：能当场听出音量差异，不是调完没反应。
+                sfxHint = SfxPlaybackHint.of(SfxPlaybackEntry.trigger(SfxAssetKeys.SFX_TAP_BUTTON))
+            }
+
+            is B3SettingAction.PickInscription -> ShareCardSettings.setInscription(action.value)
+
+            B3SettingAction.OpenSkyActivity -> runCatching {
+                context.startActivity(Intent(context, SkyActivity::class.java))
+            }
+
+            B3SettingAction.OpenReplayActivity -> runCatching {
+                context.startActivity(Intent(context, ReplayActivity::class.java))
+            }
+
+            // 三族面板槽位由纯屏幕本地拦截；宿主无需侧效，分支留空以保持 when 穷尽。
+            is B3SettingAction.OpenReaderCorePanel,
+            is B3SettingAction.OpenBackupToolPanel,
+            is B3SettingAction.OpenDiagPanel -> Unit
+        }
+    }
+
+    B3SettingScreen(
+        state = state,
+        onAction = dispatch,
+        modifier = modifier,
+        reduceMotion = reduceMotion,
+    )
+}
+
+/** 主题模式值 → 外观变体：0 跟随 / 1 亮色落 DEFAULT；2 暗色落 DARK；3 墨水屏落 EINK。 */
+private fun appearanceForThemeMode(themeMode: String): B3Appearance = when (themeMode) {
+    "2" -> B3Appearance.DARK
+    "3" -> B3Appearance.EINK
+    else -> B3Appearance.DEFAULT
+}
