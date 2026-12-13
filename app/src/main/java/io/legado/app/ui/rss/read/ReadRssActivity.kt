@@ -26,20 +26,12 @@ import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import io.legado.app.ui.rss.ink.rssGold
-import io.legado.app.ui.rss.ink.rssSurface
+import io.legado.app.ui.rss.ink.stripHtmlToText
+import io.legado.app.ui.rss.read.ink.ReadRssShell
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -161,6 +153,14 @@ class ReadRssActivity :
     private var webViewRef by mutableStateOf<WebView?>(null)
     private var webContainer: FrameLayout? = null
     private var fullscreenContainer: FrameLayout? = null
+    // 三态快照：正文 / 链接 / 起始 HTML 任一到达即视为已载入；失败走 errorMessage，空正文走 emptyBody。
+    private var contentReady by mutableStateOf(false)
+    private var errorMessage by mutableStateOf<String?>(null)
+    private var emptyBody by mutableStateOf(false)
+    // 标题区元信息：首图 / 来源 / 时间，随条目快照刷新；WebView 内正文排版不动。
+    private var articleHero by mutableStateOf<String?>(null)
+    private var articleSource by mutableStateOf<String?>(null)
+    private var articleDate by mutableStateOf<String?>(null)
 
     private val selectImageDir = registerForActivityResult(HandleFileContract()) {
         it.uri?.let { uri ->
@@ -194,47 +194,48 @@ override fun onActivityCreated(savedInstanceState: Bundle?) {
 
     override fun renderCompose() {
         setContent {
-            Column(Modifier.fillMaxSize()) {
-                io.legado.app.ui.rss.ink.RssTopBar(
-                    title = titleState,
-                    onBack = { onBackPressedDispatcher.onBackPressed() },
-                    actions = topActions(),
+            ReadRssShell(
+                title = titleState,
+                sourceName = articleSource,
+                pubDate = articleDate,
+                heroImage = articleHero,
+                origin = viewModel.rssArticle?.origin ?: viewModel.origin.orEmpty(),
+                loading = !contentReady,
+                errorMessage = errorMessage,
+                emptyBody = emptyBody,
+                actions = topActions(),
+                progress = progressState,
+                onBack = { onBackPressedDispatcher.onBackPressed() },
+                onRetry = { refresh() },
+            ) {
+                // WebView 双槽原样保留：正文容器 + 全屏视频容器；内核挂载链路不动。
+                AndroidView(
+                    factory = { ctx ->
+                        FrameLayout(ctx).also { webContainer = it }
+                    },
+                    update = { container ->
+                        webContainer = container
+                        webViewRef?.let { wv ->
+                            if (wv.parent !== container) container.addView(wv)
+                        }
+                    },
                 )
-                // 旧进度条由 Material 组件提供；本工程 Compose 栈不引入 material3，
-                // 用 foundation 矩形条按进度比例绘制，语义与旧 WebView 加载进度一致。
-                Column(Modifier.fillMaxWidth()) {
-                    Box(
-                        Modifier.fillMaxWidth()
-                            .height(3.dp)
-                            .background(rssSurface)
-                    )
-                    Box(
-                        Modifier.fillMaxWidth(progressState / 100f)
-                            .height(3.dp)
-                            .background(rssGold)
-                    )
-                }
-                Box(Modifier.fillMaxSize()) {
-                    AndroidView(
-                        factory = { ctx ->
-                            FrameLayout(ctx).also { webContainer = it }
-                        },
-                        update = { container ->
-                            webContainer = container
-                            webViewRef?.let { wv ->
-                                if (wv.parent !== container) container.addView(wv)
-                            }
-                        },
-                    )
-                    AndroidView(
-                        factory = { ctx ->
-                            FrameLayout(ctx).also { fullscreenContainer = it }
-                        },
-                        update = { fullscreenContainer = it },
-                    )
-                }
+                AndroidView(
+                    factory = { ctx ->
+                        FrameLayout(ctx).also { fullscreenContainer = it }
+                    },
+                    update = { fullscreenContainer = it },
+                )
             }
         }
+    }
+
+    /** 标题区元信息随条目快照刷新；正文 HTML 内自带的标题 / 出处不做剥离，排版能力不退化。 */
+    private fun refreshArticleMeta() {
+        val article = viewModel.rssArticle
+        articleHero = article?.image
+        articleSource = viewModel.rssSource?.sourceName ?: article?.origin
+        articleDate = article?.pubDate
     }
 
     private fun topActions(): List<io.legado.app.ui.rss.ink.RssTopAction> {
@@ -327,8 +328,14 @@ override fun onActivityCreated(savedInstanceState: Bundle?) {
     }
 
     private fun refresh() {
+        // 重试 / 刷新先回三态快照：清失败文案与空正文标记，回到加载态再由新数据复位。
+        errorMessage = null
+        emptyBody = false
+        contentReady = false
+        refreshArticleMeta()
         if (viewModel.rssSource?.singleUrl == true) {
             currentWebView.reload()
+            contentReady = true
             return
         }
         currentWebView.title?.let { refreshNameList.add(it) }
@@ -350,6 +357,9 @@ override fun onActivityCreated(savedInstanceState: Bundle?) {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         progressState = 30
+        errorMessage = null
+        emptyBody = false
+        contentReady = false
         setIntent(intent)
         viewModel.initData(intent)
     }
@@ -497,6 +507,10 @@ override fun onActivityCreated(savedInstanceState: Bundle?) {
                 currentPageUrl = url
                 currentWebView.loadDataWithBaseURL(baseUrl, html, "text/html", "utf-8", url)
             }
+            // 纯文本压空即空正文态；解析 / 选择复制 / 外链分流仍走 WebView 内核，不在此截断。
+            emptyBody = stripHtmlToText(content).isBlank()
+            refreshArticleMeta()
+            contentReady = true
         }
         viewModel.urlLiveData.observe(this) { urlState ->
             val requestConfig = urlState.headerMap.toWebViewRequestConfig(urlState.getUserAgent())
@@ -505,6 +519,8 @@ override fun onActivityCreated(savedInstanceState: Bundle?) {
             CookieManager.applyToWebView(urlState.url)
             currentPageUrl = urlState.url
             currentWebView.loadUrl(urlState.url, requestConfig.additionalHeaders)
+            refreshArticleMeta()
+            contentReady = true
         }
         viewModel.htmlLiveData.observe(this) { html ->
             viewModel.rssSource?.let {
@@ -514,6 +530,12 @@ override fun onActivityCreated(savedInstanceState: Bundle?) {
                 currentPageUrl = it.sourceUrl
                 currentWebView.loadDataWithBaseURL(baseUrl, html, "text/html", "utf-8", it.sourceUrl)
             }
+            refreshArticleMeta()
+            contentReady = true
+        }
+        viewModel.errorLiveData.observe(this) { message ->
+            errorMessage = message
+            contentReady = true
         }
     }
 

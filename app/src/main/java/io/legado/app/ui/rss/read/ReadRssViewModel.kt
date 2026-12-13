@@ -5,10 +5,13 @@ import android.content.Intent
 import android.net.Uri
 import android.util.Base64
 import android.webkit.URLUtil
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.script.rhino.runScriptWithContext
 import io.legado.app.base.BaseViewModel
+import io.legado.app.ui.book.read.ink.InkTokens
 import io.legado.app.constant.AppConst
 import io.legado.app.constant.AppConst.imagePathKey
 import io.legado.app.data.appDb
@@ -66,6 +69,8 @@ class ReadRssViewModel(application: Application) : BaseViewModel(application) {
     val contentLiveData = MutableLiveData<String>()
     val urlLiveData = MutableLiveData<AnalyzeUrl>()
     val htmlLiveData = MutableLiveData<String>()
+    // 正文拉取 / 解析失败整页态：壳件据此渲染可点重试；不再把堆栈文本塞进 WebView 正文。
+    val errorLiveData = MutableLiveData<String>()
     var rssStar: RssStar? = null
     val upTtsMenuData = MutableLiveData<Boolean>()
     val upStarMenuData = MutableLiveData<Boolean>()
@@ -163,7 +168,7 @@ class ReadRssViewModel(application: Application) : BaseViewModel(application) {
                 this@ReadRssViewModel.rssArticle = rssArticle
                 contentLiveData.postValue(body)
             }.onError {
-                contentLiveData.postValue("加载正文失败\n${it.stackTraceToString()}")
+                errorLiveData.postValue("加载正文失败：${it.localizedMessage ?: it.message ?: "未知错误"}")
             }
     }
 
@@ -255,6 +260,24 @@ class ReadRssViewModel(application: Application) : BaseViewModel(application) {
         }
     }
 
+    /**
+     * 壳基样式：绢帛纸底 / 墨色正文 / 宋体族 / 1.75 行高 / 正文图全宽自适应 + 16dp 圆角 + 绢帛
+     * 占位底。色值只从 [InkTokens] 取运行时换算，不在此处新造 hex；源自带 style 后写，覆盖冲突项。
+     */
+    private val shellBodyStyle: String by lazy {
+        val paper = tokenHex(InkTokens.BG_PAGE)
+        val ink = tokenHex(InkTokens.TEXT_PRIMARY)
+        val surface = tokenHex(InkTokens.BG_SURFACE)
+        "body{background-color:$paper;color:$ink;font-family:serif;-webkit-text-size-adjust:100%;" +
+            "line-height:1.75;word-wrap:break-word;height:auto;max-width:100%;width:auto;}" +
+            "img{max-width:100% !important;width:auto;height:auto;border-radius:16px;display:block;" +
+            "margin:10px auto;background-color:$surface;}" +
+            "video{object-fit:fill;max-width:100% !important;width:auto;height:auto;}"
+    }
+
+    private fun tokenHex(color: Color): String =
+        "#%06X".format(color.toArgb() and 0xFFFFFF)
+
     fun clHtml(content: String, style: String?): String {
         val htmlBuilder = StringBuilder(content.length + JS_URL.length + 200)
         if (hasPreloadJs) {
@@ -270,21 +293,17 @@ class ReadRssViewModel(application: Application) : BaseViewModel(application) {
         } else {
             htmlBuilder.append(content)
         }
+        val mergedStyle = if (style.isNullOrBlank()) shellBodyStyle else shellBodyStyle + style
         val styleEndIndex = htmlBuilder.indexOf("</style>")
         return if (styleEndIndex >= 0) {
-            if (!style.isNullOrBlank()) {
-                htmlBuilder.insert(styleEndIndex + 8, "<style>$style</style>").toString()
-            } else {
-                htmlBuilder.toString()
-            }
+            // 源自带 style 块：壳基规则插到该块闭合标签之前，源规则后写覆盖冲突项。
+            htmlBuilder.insert(styleEndIndex, "<style>$mergedStyle</style>").toString()
         } else {
-            val finalStyle = style.takeIf { !it.isNullOrBlank() } ?:
-            "img{max-width:100% !important; width:auto; height:auto;}video{object-fit:fill; max-width:100% !important; width:auto; height:auto;}body{word-wrap:break-word; height:auto;max-width: 100%; width:auto;}"
             val headEndIndex = htmlBuilder.indexOf("</head>")
             if (headEndIndex >= 0) {
-                htmlBuilder.insert(headEndIndex, "<style>$finalStyle</style>").toString()
+                htmlBuilder.insert(headEndIndex, "<style>$mergedStyle</style>").toString()
             } else {
-                htmlBuilder.insert(0, "<style>$finalStyle</style>").toString()
+                htmlBuilder.insert(0, "<style>$mergedStyle</style>").toString()
             }
         }
     }
