@@ -1,8 +1,11 @@
 package io.legado.app.ui.main.library
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +33,7 @@ import android.content.Intent
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -39,9 +43,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.help.artifact.ArtifactTaxonomy
-import io.legado.app.ui.components.EasternTokens
+import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkEmptyState
+import io.legado.app.ui.components.motion.InkMotion
+import io.legado.app.ui.components.rememberSpringEnter
+import io.legado.app.ui.components.springEnter
 import io.legado.app.ui.main.RelationActivity
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * 名物图鉴页（X78）。
@@ -49,7 +57,10 @@ import io.legado.app.ui.main.RelationActivity
  * 三段结构：顶栏（返回 + 图鉴标题 + 关键字检索）→ 十八类类目横排 → 条目列表；
  * 点条目起详情半屏，展示种子表真实字段，挂两跳邻居与逐级可达路径跳转。
  *
- * 视觉口径：绢帛底 / 墨字 / 暖金描边 / 茶玻遮罩，颜色只取 [EasternTokens]；
+ * 视觉口径：绢帛底 / 墨字 / 暖金描边 / 茶玻遮罩，颜色与圆角 / 间距只取
+ * [ComponentTokens]（动效降级档取 [LocalSkin.current.motion.reduced]）；
+ * 可点元素按压走 [InkMotion.pressSpring] 微缩放、`indication = null`，不挂 Material ripple；
+ * 进场复用既有 [rememberSpringEnter] / [springEnter]，不另造动效体系。
  * 空结果给说明文案，不留白、不崩溃。
  *
  * @param initialArtifactId 深链条目主键；非空则起页直达详情
@@ -73,6 +84,8 @@ fun ArtifactAtlasScreen(
     }
 
     val context = LocalContext.current
+    // 动效降级档：系统减少动画时按压弹簧退化为近瞬时档，不抖动、不过冲。
+    val reduced = LocalSkin.current.motion.reduced
 
     // 名物 → 关系图：复用既有 [RelationActivity]，extra `name` 透传名物正名；名缺载不拉起、不崩。
     val openRelationGraph: (ArtifactItemRef) -> Unit = { item ->
@@ -90,10 +103,14 @@ fun ArtifactAtlasScreen(
         LibraryNavigation.openLibraryEntry(context, LibraryMode.ALLUSION, target.id)
     }
 
+    // 页面入场 spring：复用仓内既有 rememberSpringEnter 先例（R79 发现页 / 搜索页同口径）。
+    val enter = rememberSpringEnter(visible = true)
+
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(EasternTokens.paper),
+            .background(ComponentTokens.bgPage)
+            .springEnter(enter),
     ) {
         Column(Modifier.fillMaxSize()) {
             AtlasTopBar(
@@ -102,13 +119,13 @@ fun ArtifactAtlasScreen(
                 onQueryChange = { query = it },
                 onBack = onBack,
             )
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(ComponentTokens.spaceMd))
             CategoryChips(
                 categories = categories,
                 selectedKey = categoryKey,
                 onSelect = { categoryKey = it },
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(ComponentTokens.spaceLg))
             when {
                 entries.isNotEmpty() -> EntryList(
                     entries = entries,
@@ -135,6 +152,7 @@ fun ArtifactAtlasScreen(
                 onOpenGraph = openRelationGraph,
                 onOpenAllusion = onOpenAllusion,
                 onDismiss = { selected = null },
+                reduced = reduced,
             )
         }
     }
@@ -158,18 +176,30 @@ private fun AtlasTopBar(
     onQueryChange: (String) -> Unit,
     onBack: () -> Unit,
 ) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.95f else 1f,
+        animationSpec = InkMotion.pressSpring(),
+        label = "atlas-back-press",
+    )
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = ComponentTokens.spaceXl, vertical = ComponentTokens.spaceLg),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier = Modifier
                 .size(36.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .border(1.dp, EasternTokens.inkDivider, RoundedCornerShape(12.dp))
-                .clickable(onClick = onBack)
+                .graphicsLayer(scaleX = scale, scaleY = scale)
+                .clip(RoundedCornerShape(ComponentTokens.bubbleRadius))
+                .border(ComponentTokens.borderWidth, ComponentTokens.colorDivider, RoundedCornerShape(ComponentTokens.bubbleRadius))
+                .clickable(
+                    interactionSource = interaction,
+                    indication = null,
+                    onClick = onBack,
+                )
                 .semantics { contentDescription = "返回" },
             contentAlignment = Alignment.Center,
         ) {
@@ -178,21 +208,21 @@ private fun AtlasTopBar(
                 style = TextStyle(
                     fontFamily = FontFamily.Serif,
                     fontSize = 20.sp,
-                    color = EasternTokens.ink,
+                    color = ComponentTokens.textPrimary,
                 ),
             )
         }
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(ComponentTokens.spaceLg))
         BasicText(
             text = title,
             style = TextStyle(
                 fontFamily = FontFamily.Serif,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = EasternTokens.ink,
+                color = ComponentTokens.textPrimary,
             ),
         )
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(ComponentTokens.spaceLg))
         SearchField(
             query = query,
             onQueryChange = onQueryChange,
@@ -209,10 +239,10 @@ private fun SearchField(
 ) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(EasternTokens.paperFrost)
-            .border(1.dp, EasternTokens.inkDivider, RoundedCornerShape(12.dp))
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .clip(RoundedCornerShape(ComponentTokens.bubbleRadius))
+            .background(ComponentTokens.bgPage.copy(alpha = 0.72f))
+            .border(ComponentTokens.borderWidth, ComponentTokens.colorDivider, RoundedCornerShape(ComponentTokens.bubbleRadius))
+            .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceMd),
     ) {
         BasicTextField(
             value = query,
@@ -221,7 +251,7 @@ private fun SearchField(
             textStyle = TextStyle(
                 fontFamily = FontFamily.Serif,
                 fontSize = 13.sp,
-                color = EasternTokens.ink,
+                color = ComponentTokens.textPrimary,
             ),
             decorationBox = { inner ->
                 if (query.isEmpty()) {
@@ -230,7 +260,7 @@ private fun SearchField(
                         style = TextStyle(
                             fontFamily = FontFamily.Serif,
                             fontSize = 13.sp,
-                            color = EasternTokens.mutedSoft,
+                            color = ComponentTokens.textSecondary.copy(alpha = 0.82f),
                         ),
                     )
                 }
@@ -252,8 +282,8 @@ private fun CategoryChips(
     LazyRow(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(horizontal = ComponentTokens.spaceXl),
+        horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd),
     ) {
         item {
             Chip(
@@ -281,15 +311,35 @@ private fun Chip(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val background = if (selected) EasternTokens.goldGlow else EasternTokens.paperFrost
-    val stroke = if (selected) EasternTokens.goldStroke else EasternTokens.inkDivider
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.97f else 1f,
+        animationSpec = InkMotion.pressSpring(),
+        label = "atlas-chip-press",
+    )
+    val background = if (selected) {
+        ComponentTokens.brandGold.copy(alpha = 0.16f)
+    } else {
+        ComponentTokens.bgSurface
+    }
+    val stroke = if (selected) {
+        ComponentTokens.brandGold.copy(alpha = 0.45f)
+    } else {
+        ComponentTokens.colorDivider
+    }
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(20.dp))
+            .graphicsLayer(scaleX = scale, scaleY = scale)
+            .clip(RoundedCornerShape(ComponentTokens.pillRadius))
             .background(background)
-            .border(1.dp, stroke, RoundedCornerShape(20.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 7.dp)
+            .border(ComponentTokens.borderWidth, stroke, RoundedCornerShape(ComponentTokens.pillRadius))
+            .clickable(
+                interactionSource = interaction,
+                indication = null,
+                onClick = onClick,
+            )
+            .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceSm)
             .semantics { contentDescription = "$title，$count 条" },
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -298,17 +348,17 @@ private fun Chip(
                 style = TextStyle(
                     fontFamily = FontFamily.Serif,
                     fontSize = 13.sp,
-                    color = if (selected) EasternTokens.gold else EasternTokens.ink,
+                    color = if (selected) ComponentTokens.brandGoldDeep else ComponentTokens.textPrimary,
                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                 ),
             )
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(ComponentTokens.spaceSm))
             BasicText(
                 text = count.toString(),
                 style = TextStyle(
                     fontFamily = FontFamily.Serif,
                     fontSize = 11.sp,
-                    color = EasternTokens.mutedSoft,
+                    color = ComponentTokens.textTertiary,
                 ),
             )
         }
@@ -325,8 +375,8 @@ private fun ColumnScope.EntryList(
     LazyColumn(
         modifier = Modifier
             .weight(1f)
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(horizontal = ComponentTokens.spaceXl),
+        verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd),
     ) {
         items(entries, key = { it.id }) { item ->
             EntryCard(item = item, onClick = { onEntryClick(item) })
@@ -339,15 +389,27 @@ private fun EntryCard(
     item: ArtifactItemRef,
     onClick: () -> Unit,
 ) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.97f else 1f,
+        animationSpec = InkMotion.pressSpring(),
+        label = "atlas-entry-press",
+    )
     val category = ArtifactCatalog.categoryOf(item.registrationId)?.displayName.orEmpty()
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(EasternTokens.paper)
-            .border(1.dp, EasternTokens.inkDivider, RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick)
-            .padding(14.dp)
+            .graphicsLayer(scaleX = scale, scaleY = scale)
+            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(ComponentTokens.bgSurface)
+            .border(ComponentTokens.borderWidth, ComponentTokens.colorDivider, RoundedCornerShape(ComponentTokens.cardRadius))
+            .clickable(
+                interactionSource = interaction,
+                indication = null,
+                onClick = onClick,
+            )
+            .padding(ComponentTokens.spaceMd)
             .semantics { contentDescription = "${item.name}，${item.headline}" },
     ) {
         Column {
@@ -358,28 +420,28 @@ private fun EntryCard(
                         fontFamily = FontFamily.Serif,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = EasternTokens.ink,
+                        color = ComponentTokens.textPrimary,
                     ),
                 )
                 if (category.isNotBlank()) {
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(ComponentTokens.spaceMd))
                     BasicText(
                         text = category,
                         style = TextStyle(
                             fontFamily = FontFamily.Serif,
                             fontSize = 11.sp,
-                            color = EasternTokens.gold,
+                            color = ComponentTokens.brandGoldDeep,
                         ),
                     )
                 }
             }
-            Spacer(Modifier.height(5.dp))
+            Spacer(Modifier.height(ComponentTokens.spaceXs))
             BasicText(
                 text = item.headline.ifBlank { item.body },
                 style = TextStyle(
                     fontFamily = FontFamily.Serif,
                     fontSize = 12.sp,
-                    color = EasternTokens.muted,
+                    color = ComponentTokens.textSecondary,
                 ),
             )
         }
@@ -398,20 +460,25 @@ private fun DetailSheet(
     onOpenGraph: (ArtifactItemRef) -> Unit,
     onOpenAllusion: (LibraryEntryRef) -> Unit,
     onDismiss: () -> Unit,
+    reduced: Boolean,
 ) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(EasternTokens.scrim)
-            .clickable(onClick = onDismiss),
+            .background(ComponentTokens.bgOverlay)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onDismiss,
+            ),
     ) {
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
-                .background(EasternTokens.paper)
-                .padding(horizontal = 18.dp, vertical = 16.dp)
+                .clip(RoundedCornerShape(topStart = ComponentTokens.sheetRadius, topEnd = ComponentTokens.sheetRadius))
+                .background(ComponentTokens.bgSurface)
+                .padding(horizontal = ComponentTokens.spaceXl, vertical = ComponentTokens.spaceLg)
                 .semantics { contentDescription = "${item.name} 详情" },
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -421,43 +488,43 @@ private fun DetailSheet(
                         fontFamily = FontFamily.Serif,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = EasternTokens.ink,
+                        color = ComponentTokens.textPrimary,
                     ),
                 )
                 item.reviewTag?.takeIf { it.isNotBlank() }?.let { tag ->
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(ComponentTokens.spaceMd))
                     Badge(text = tag)
                 }
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(ComponentTokens.spaceLg))
             DetailBody(item = item)
 
             if (neighbors.isNotEmpty()) {
-                Spacer(Modifier.height(14.dp))
-                NeighborRow(neighbors = neighbors, onJump = onJump)
+                Spacer(Modifier.height(ComponentTokens.spaceLg))
+                NeighborRow(neighbors = neighbors, onJump = onJump, reduced = reduced)
             }
             if (paths.isNotEmpty()) {
-                Spacer(Modifier.height(14.dp))
-                PathRow(paths = paths, onJump = onJump)
+                Spacer(Modifier.height(ComponentTokens.spaceLg))
+                PathRow(paths = paths, onJump = onJump, reduced = reduced)
             }
             if (allusions.isNotEmpty()) {
-                Spacer(Modifier.height(14.dp))
-                AllusionRow(allusions = allusions, onOpenAllusion = onOpenAllusion)
+                Spacer(Modifier.height(ComponentTokens.spaceLg))
+                AllusionRow(allusions = allusions, onOpenAllusion = onOpenAllusion, reduced = reduced)
             }
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(ComponentTokens.spaceLg))
             if (item.name.isBlank()) {
                 BasicText(
                     text = "名物名缺载，关系图无法定位",
                     style = TextStyle(
                         fontFamily = FontFamily.Serif,
                         fontSize = 12.sp,
-                        color = EasternTokens.mutedSoft,
+                        color = ComponentTokens.textSecondary.copy(alpha = 0.82f),
                     ),
                 )
             } else {
-                GraphButton(title = "在关系图中查看") { onOpenGraph(item) }
+                GraphButton(title = "在关系图中查看", reduced = reduced) { onOpenGraph(item) }
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(ComponentTokens.spaceMd))
             SourceLine(source = item.source, anchor = item.sourceAnchor)
         }
     }
@@ -470,7 +537,7 @@ private fun DetailBody(item: ArtifactItemRef) {
     FieldLine("类型", item.type)
     if (item.aliases.isNotEmpty()) FieldLine("别称", item.aliases.joinToString("、"))
     if (item.body.isNotBlank()) {
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(ComponentTokens.spaceSm))
         SectionLabel("本事")
         BasicText(
             text = item.body,
@@ -478,12 +545,12 @@ private fun DetailBody(item: ArtifactItemRef) {
                 fontFamily = FontFamily.Serif,
                 fontSize = 13.sp,
                 lineHeight = 20.sp,
-                color = EasternTokens.inkSoft,
+                color = ComponentTokens.textPrimary.copy(alpha = 0.72f),
             ),
         )
     }
     if (item.detail.isNotBlank()) {
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(ComponentTokens.spaceSm))
         SectionLabel("详述")
         BasicText(
             text = item.detail,
@@ -491,7 +558,7 @@ private fun DetailBody(item: ArtifactItemRef) {
                 fontFamily = FontFamily.Serif,
                 fontSize = 13.sp,
                 lineHeight = 20.sp,
-                color = EasternTokens.inkSoft,
+                color = ComponentTokens.textPrimary.copy(alpha = 0.72f),
             ),
         )
     }
@@ -509,22 +576,22 @@ private fun DetailBody(item: ArtifactItemRef) {
 @Composable
 private fun FieldLine(label: String, value: String) {
     if (value.isBlank()) return
-    Row(Modifier.padding(vertical = 3.dp)) {
+    Row(Modifier.padding(vertical = ComponentTokens.spaceXs)) {
         BasicText(
             text = label,
             style = TextStyle(
                 fontFamily = FontFamily.Serif,
                 fontSize = 12.sp,
-                color = EasternTokens.muted,
+                color = ComponentTokens.textSecondary,
             ),
         )
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(ComponentTokens.spaceMd))
         BasicText(
             text = value,
             style = TextStyle(
                 fontFamily = FontFamily.Serif,
                 fontSize = 13.sp,
-                color = EasternTokens.ink,
+                color = ComponentTokens.textPrimary,
             ),
             modifier = Modifier.weight(1f),
         )
@@ -539,27 +606,27 @@ private fun SectionLabel(text: String) {
             fontFamily = FontFamily.Serif,
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
-            color = EasternTokens.gold,
+            color = ComponentTokens.brandGoldDeep,
         ),
     )
-    Spacer(Modifier.height(4.dp))
+    Spacer(Modifier.height(ComponentTokens.spaceXs))
 }
 
 @Composable
 private fun Badge(text: String) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(EasternTokens.goldGlow)
-            .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(10.dp))
-            .padding(horizontal = 8.dp, vertical = 3.dp),
+            .clip(RoundedCornerShape(ComponentTokens.tagRadius))
+            .background(ComponentTokens.brandGold.copy(alpha = 0.16f))
+            .border(ComponentTokens.borderWidth, ComponentTokens.brandGold.copy(alpha = 0.45f), RoundedCornerShape(ComponentTokens.tagRadius))
+            .padding(horizontal = ComponentTokens.spaceSm, vertical = ComponentTokens.spaceXs),
     ) {
         BasicText(
             text = text,
             style = TextStyle(
                 fontFamily = FontFamily.Serif,
                 fontSize = 11.sp,
-                color = EasternTokens.gold,
+                color = ComponentTokens.brandGoldDeep,
             ),
         )
     }
@@ -570,20 +637,33 @@ private fun Badge(text: String) {
 private fun NeighborRow(
     neighbors: List<ArtifactNeighborView>,
     onJump: (ArtifactItemRef) -> Unit,
+    reduced: Boolean,
 ) {
     SectionLabel("相关名物")
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd)) {
         neighbors.forEach { bucket ->
             items(bucket.neighbors, key = { it.name }) { node ->
                 val target = ArtifactCatalog.resolveName(node.name)
                 if (target != null) {
+                    val interaction = remember { MutableInteractionSource() }
+                    val pressed by interaction.collectIsPressedAsState()
+                    val scale by animateFloatAsState(
+                        targetValue = if (pressed) 0.97f else 1f,
+                        animationSpec = InkMotion.pressSpring(reduced),
+                        label = "atlas-neighbor-press",
+                    )
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(EasternTokens.goldGlow)
-                            .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(16.dp))
-                            .clickable { onJump(target) }
-                            .padding(horizontal = 12.dp, vertical = 7.dp)
+                            .graphicsLayer(scaleX = scale, scaleY = scale)
+                            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+                            .background(ComponentTokens.brandGold.copy(alpha = 0.16f))
+                            .border(ComponentTokens.borderWidth, ComponentTokens.brandGold.copy(alpha = 0.45f), RoundedCornerShape(ComponentTokens.cardRadius))
+                            .clickable(
+                                interactionSource = interaction,
+                                indication = null,
+                                onClick = { onJump(target) },
+                            )
+                            .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceSm)
                             .semantics { contentDescription = "${node.name}，距 ${node.hops} 跳" },
                     ) {
                         BasicText(
@@ -591,7 +671,7 @@ private fun NeighborRow(
                             style = TextStyle(
                                 fontFamily = FontFamily.Serif,
                                 fontSize = 13.sp,
-                                color = EasternTokens.ink,
+                                color = ComponentTokens.textPrimary,
                             ),
                         )
                     }
@@ -606,20 +686,33 @@ private fun NeighborRow(
 private fun PathRow(
     paths: List<ArtifactPathView>,
     onJump: (ArtifactItemRef) -> Unit,
+    reduced: Boolean,
 ) {
     SectionLabel("关系脉络")
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd)) {
         paths.forEach { path ->
             val target = ArtifactCatalog.resolveName(path.target)
             if (target != null) {
+                val interaction = remember { MutableInteractionSource() }
+                val pressed by interaction.collectIsPressedAsState()
+                val scale by animateFloatAsState(
+                    targetValue = if (pressed) 0.98f else 1f,
+                    animationSpec = InkMotion.pressSpring(reduced),
+                    label = "atlas-path-press",
+                )
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(EasternTokens.paperFrost)
-                        .border(1.dp, EasternTokens.inkDivider, RoundedCornerShape(14.dp))
-                        .clickable { onJump(target) }
-                        .padding(horizontal = 12.dp, vertical = 9.dp),
+                        .graphicsLayer(scaleX = scale, scaleY = scale)
+                        .clip(RoundedCornerShape(ComponentTokens.toastRadius))
+                        .background(ComponentTokens.bgSurface)
+                        .border(ComponentTokens.borderWidth, ComponentTokens.colorDivider, RoundedCornerShape(ComponentTokens.toastRadius))
+                        .clickable(
+                            interactionSource = interaction,
+                            indication = null,
+                            onClick = { onJump(target) },
+                        )
+                        .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceSm),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     BasicText(
@@ -628,17 +721,17 @@ private fun PathRow(
                             fontFamily = FontFamily.Serif,
                             fontSize = 12.sp,
                             lineHeight = 18.sp,
-                            color = EasternTokens.ink,
+                            color = ComponentTokens.textPrimary,
                         ),
                         modifier = Modifier.weight(1f),
                     )
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(ComponentTokens.spaceMd))
                     BasicText(
                         text = "${path.length} 跳",
                         style = TextStyle(
                             fontFamily = FontFamily.Serif,
                             fontSize = 11.sp,
-                            color = EasternTokens.mutedSoft,
+                            color = ComponentTokens.textTertiary,
                         ),
                     )
                 }
@@ -652,24 +745,37 @@ private fun PathRow(
 private fun AllusionRow(
     allusions: List<LibraryEntryRef>,
     onOpenAllusion: (LibraryEntryRef) -> Unit,
+    reduced: Boolean,
 ) {
     SectionLabel("相关典故")
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd)) {
         items(allusions, key = { it.id }) { node ->
+            val interaction = remember { MutableInteractionSource() }
+            val pressed by interaction.collectIsPressedAsState()
+            val scale by animateFloatAsState(
+                targetValue = if (pressed) 0.97f else 1f,
+                animationSpec = InkMotion.pressSpring(reduced),
+                label = "atlas-allusion-press",
+            )
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(EasternTokens.goldGlow)
-                    .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(16.dp))
-                    .clickable { onOpenAllusion(node) }
-                    .padding(horizontal = 12.dp, vertical = 7.dp),
+                    .graphicsLayer(scaleX = scale, scaleY = scale)
+                    .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+                    .background(ComponentTokens.brandGold.copy(alpha = 0.16f))
+                    .border(ComponentTokens.borderWidth, ComponentTokens.brandGold.copy(alpha = 0.45f), RoundedCornerShape(ComponentTokens.cardRadius))
+                    .clickable(
+                        interactionSource = interaction,
+                        indication = null,
+                        onClick = { onOpenAllusion(node) },
+                    )
+                    .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceSm),
             ) {
                 BasicText(
                     text = node.title,
                     style = TextStyle(
                         fontFamily = FontFamily.Serif,
                         fontSize = 13.sp,
-                        color = EasternTokens.ink,
+                        color = ComponentTokens.textPrimary,
                     ),
                 )
             }
@@ -679,14 +785,26 @@ private fun AllusionRow(
 
 /** 关系图直达按钮：暖金描边圆角，复用既有 [RelationActivity]，不外造图形页。 */
 @Composable
-private fun GraphButton(title: String, onClick: () -> Unit) {
+private fun GraphButton(title: String, reduced: Boolean, onClick: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.97f else 1f,
+        animationSpec = InkMotion.pressSpring(reduced),
+        label = "atlas-graph-press",
+    )
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(14.dp))
-            .background(EasternTokens.goldGlow)
-            .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .graphicsLayer(scaleX = scale, scaleY = scale)
+            .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
+            .background(ComponentTokens.brandGold.copy(alpha = 0.16f))
+            .border(ComponentTokens.borderWidth, ComponentTokens.brandGold.copy(alpha = 0.45f), RoundedCornerShape(ComponentTokens.buttonRadius))
+            .clickable(
+                interactionSource = interaction,
+                indication = null,
+                onClick = onClick,
+            )
+            .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceSm),
     ) {
         BasicText(
             text = title,
@@ -694,7 +812,7 @@ private fun GraphButton(title: String, onClick: () -> Unit) {
                 fontFamily = FontFamily.Serif,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = EasternTokens.gold,
+                color = ComponentTokens.brandGoldDeep,
             ),
         )
     }
@@ -709,7 +827,7 @@ private fun SourceLine(source: String, anchor: String?) {
             fontFamily = FontFamily.Serif,
             fontSize = 11.sp,
             lineHeight = 16.sp,
-            color = EasternTokens.mutedSoft,
+            color = ComponentTokens.textTertiary,
         ),
     )
 }
