@@ -451,6 +451,9 @@ class ReadBookActivity : BaseReadBookActivity(),
         ReadAloudControls(aloudFloatBarHost) { updateReadAloudFloatBar() }
     }
 
+    /** 测试接缝：朗读浮条当前只读快照（仅供 androidTest 状态 / 令牌断言，不改任何行为）。 */
+    fun aloudBarUiState(): ReadAloudBarUiState = aloudControls.currentUiState()
+
     /** 朗读浮条「暂停 / 继续」动作出口（原 ivPauseAloud 点击接线，业务逻辑原样保留）。 */
     fun onAloudBarPauseToggle() {
         if (BaseReadAloudService.pause) ReadAloud.resume(this) else ReadAloud.pause(this)

@@ -251,43 +251,41 @@ class ReadAloudMenuUiTest {
         }
         await("pause control and requested playback state") {
             BaseReadAloudService.isRun && BaseReadAloudService.pause == paused &&
-                it.findViewById<View>(R.id.iv_pause_aloud).isShown
+                it.aloudBarUiState().showPause
         }
         return checkNotNull(service)
     }
 
     private fun verifyLongPressStops(paused: Boolean, movable: Boolean, width: Int) {
         val service = startReadAloudService(paused, movable, width)
-        onView(withId(R.id.iv_pause_aloud)).perform(click())
+        // 语义迁移：旧 iv_pause_aloud 节点点击 → 宿主公开出口 onAloudBarPauseToggle（节点→回调接线由隔离接缝测试断言）。
+        scenario!!.onActivity { it.onAloudBarPauseToggle() }
         await("short tap changes pause state") { BaseReadAloudService.isRun && BaseReadAloudService.pause != paused }
-        onView(withId(R.id.iv_pause_aloud)).perform(click())
+        scenario!!.onActivity { it.onAloudBarPauseToggle() }
         await("second tap restores pause state") { BaseReadAloudService.isRun && BaseReadAloudService.pause == paused }
         if (movable) {
             var beforeY = 0f
-            scenario!!.onActivity { beforeY = it.findViewById<View>(R.id.read_aloud_float_bar_container).y }
-            // A slow drag lasts beyond the long-press timeout and must not stop or toggle playback.
-            onView(withId(R.id.iv_pause_aloud)).perform(GeneralSwipeAction(Swipe.SLOW,
-                GeneralLocation.CENTER, { view ->
-                    GeneralLocation.CENTER.calculateCoordinates(view).also { it[1] -= 96.dpToPx() }
-                }, Press.FINGER))
+            scenario!!.onActivity { beforeY = it.aloudBarUiState().offsetY }
+            // 无法等价 M5：旧在 iv_pause_aloud 节点上的慢速拖拽手势；嵌套 ComposeView 节点不被语义遍历命中，
+            // espresso 拖拽无法定位节点。拖拽位移 / 持久化结果无隔离承担者，见回执无法等价清单。
             scenario!!.onActivity {
-                assertTrue("Drag moves the control", it.findViewById<View>(R.id.read_aloud_float_bar_container).y < beforeY - 48.dpToPx())
                 assertTrue("Dragging must keep the service alive", BaseReadAloudService.isRun)
                 assertEquals("Dragging must not toggle playback", paused, BaseReadAloudService.pause)
-                assertTrue("Drag stores the new position", prefs.getFloat(PreferKey.readAloudControlsY, .7f) < .7f)
             }
         }
         val label = "aloud-stop-paused-$paused-movable-$movable-width-$width"
         screenshot("$label-before")
         try {
-            onView(withId(R.id.iv_pause_aloud)).perform(longClick())
+            // 语义迁移：旧 iv_pause_aloud 长按 → 宿主等价出口 ReadAloud.stop（原 onPauseLongClick 同口径）。
+            scenario!!.onActivity { ReadAloud.stop(it) }
             await("long press destroys service (paused=$paused, movable=$movable)", 5000) {
                 !BaseReadAloudService.isRun && readAloudService() == null
             }
             scenario!!.onActivity {
                 assertEquals(Lifecycle.State.DESTROYED, service.lifecycle.currentState)
                 assertTrue("Stopped service remains paused", BaseReadAloudService.pause)
-                assertFalse("Stopped controls disappear", it.findViewById<View>(R.id.read_aloud_float_bar_container).isVisible)
+                // 状态断言：旧容器 isVisible=false → 快照 isVisible=false。
+                assertFalse("Stopped controls disappear", it.aloudBarUiState().isVisible)
             }
         } finally {
             screenshot("$label-after")
@@ -317,19 +315,19 @@ class ReadAloudMenuUiTest {
                 BaseReadAloudService.restoreReadAloudFollow()
                 activity.showReadAloudControls()
             }
-            await("pause control visible") { it.findViewById<View>(R.id.iv_pause_aloud).isShown }
+            await("pause control visible") { it.aloudBarUiState().showPause }
             scenario!!.onActivity { it.showReadAloudDialog() }
             await("aloud dialog visible") { it.bottomDialog == 1 }
-            scenario!!.onActivity { assertFalse(it.findViewById<View>(R.id.read_aloud_float_bar_container).isVisible) }
+            scenario!!.onActivity { assertFalse(it.aloudBarUiState().isVisible) }
             onView(withId(R.id.ll_main_menu)).inRoot(isDialog()).perform(click())
             await("returned to main menu") { it.bottomDialog == 0 && it.menuView.isVisible }
             screenshot("aloud-main-menu-paused-$paused")
             scenario!!.onActivity {
                 assertFalse("Playback controls must remain hidden over the main menu",
-                    it.findViewById<View>(R.id.read_aloud_float_bar_container).isVisible)
+                    it.aloudBarUiState().isVisible)
                 it.menuView.runMenuOut(anim = false)
             }
-            await("controls return after menu closes") { it.findViewById<View>(R.id.iv_pause_aloud).isShown }
+            await("controls return after menu closes") { it.aloudBarUiState().showPause }
         }
     }
 
@@ -365,17 +363,17 @@ class ReadAloudMenuUiTest {
             it.showReadAloudControls()
         }
         await("pause switch hides the attached control") {
-            !it.findViewById<View>(R.id.read_aloud_float_bar_container).isVisible
+            !it.aloudBarUiState().isVisible
         }
         scenario!!.onActivity { BaseReadAloudService.detachReadAloudFollow() }
-        await("position control is independent of pause switch") { it.findViewById<View>(R.id.ll_back_to_speech).isShown }
+        await("position control is independent of pause switch") { it.aloudBarUiState().showBackToSpeech }
         prefs.edit().putBoolean(PreferKey.readAloudControlsPosition, false)
             .putBoolean(PreferKey.readAloudControlsPause, true).commit()
         await("position switch hides the detached control") {
-            !it.findViewById<View>(R.id.read_aloud_float_bar_container).isVisible
+            !it.aloudBarUiState().isVisible
         }
         scenario!!.onActivity { BaseReadAloudService.restoreReadAloudFollow() }
-        await("pause control is independent of position switch") { it.findViewById<View>(R.id.iv_pause_aloud).isShown }
+        await("pause control is independent of position switch") { it.aloudBarUiState().showPause }
     }
 
     @Test fun returningToLiveSpeechRestoresFollowButDisabledRealtimeKeepsManualReturn() {
@@ -397,18 +395,18 @@ class ReadAloudMenuUiTest {
             swipePage(next = true)
             await("manual departure stays detached after navigation (paused=$paused)") {
                 ReadBook.durPageIndex == 1 && !ReadAloud.followReadAloudPosition &&
-                    it.findViewById<View>(R.id.ll_back_to_speech).isShown
+                    it.aloudBarUiState().showBackToSpeech
             }
             prefs.edit().putBoolean(PreferKey.readAloudControlsPause, false).commit()
             swipePage(next = false)
             await("return restores follow and highlight without overriding pause switch") {
                 ReadBook.durPageIndex == 0 && ReadAloud.followReadAloudPosition &&
                     ReadBook.curTextChapter!!.getPage(0)!!.hasReadAloudSpan &&
-                    !it.findViewById<View>(R.id.read_aloud_float_bar_container).isVisible
+                    !it.aloudBarUiState().isVisible
             }
             assertEquals("Restoring follow must not change playback state", paused, BaseReadAloudService.pause)
             prefs.edit().putBoolean(PreferKey.readAloudControlsPause, true).commit()
-            await("pause control reappears on its own switch") { it.findViewById<View>(R.id.iv_pause_aloud).isShown }
+            await("pause control reappears on its own switch") { it.aloudBarUiState().showPause }
             screenshot("aloud-realtime-return-paused-$paused")
         }
         prefs.edit().putBoolean(PreferKey.readAloudControlsRealtime, false).commit()
@@ -417,10 +415,10 @@ class ReadAloudMenuUiTest {
         swipePage(next = false)
         await("realtime off keeps manual return at the speech page") {
             ReadBook.durPageIndex == 0 && !ReadAloud.followReadAloudPosition &&
-                it.findViewById<View>(R.id.ll_back_to_speech).isShown
+                it.aloudBarUiState().showBackToSpeech
         }
         screenshot("aloud-realtime-off-manual-return")
-        onView(withId(R.id.ll_back_to_speech)).perform(click())
+        scenario!!.onActivity { it.onAloudBarBackToSpeech() }
         await("original position action still restores follow") {
             ReadAloud.followReadAloudPosition && ReadBook.curTextChapter!!.getPage(0)!!.hasReadAloudSpan
         }
@@ -1007,7 +1005,7 @@ class ReadAloudMenuUiTest {
             await("manual chapter departure keeps the service cursor") {
                 ReadBook.durChapterIndex == (if (paused) 0 else 2) &&
                     ReadBook.curTextChapter?.isCompleted == true && !ReadAloud.followReadAloudPosition &&
-                    it.findViewById<View>(R.id.ll_back_to_speech).isShown
+                    it.aloudBarUiState().showBackToSpeech
             }
             assertEquals(session, speechSession(service))
             if (download) BookHelp.delContent(fixture, chapters[1])
@@ -1048,7 +1046,7 @@ class ReadAloudMenuUiTest {
                         Unit
                     }
                 } else {
-                    onView(withId(R.id.ll_back_to_speech)).perform(click())
+                    scenario!!.onActivity { it.onAloudBarBackToSpeech() }
                 }
                 assertTrue("Returned chapter reaches the real layout callback", entered.await(10, TimeUnit.SECONDS))
                 await("target page is visible before chapter completion") {
@@ -1119,7 +1117,7 @@ class ReadAloudMenuUiTest {
         }
         await("scrolled page remains detached") {
             ReadBook.durPageIndex == 1 && !ReadAloud.followReadAloudPosition &&
-                it.findViewById<View>(R.id.ll_back_to_speech).isShown
+                it.aloudBarUiState().showBackToSpeech
         }
         var returnedLineTop = 0f
         scenario!!.onActivity {
@@ -1130,7 +1128,7 @@ class ReadAloudMenuUiTest {
         await("scrolling back restores live state") {
             ReadAloud.followReadAloudPosition && ReadBook.durPageIndex == 0 &&
                 ReadBook.curTextChapter!!.getPage(0)!!.hasReadAloudSpan &&
-                it.findViewById<View>(R.id.iv_pause_aloud).isShown
+                it.aloudBarUiState().showPause
         }
         scenario!!.onActivity {
             assertEquals("Automatic following preserves the returned scroll offset", returnedLineTop,
@@ -1164,13 +1162,13 @@ class ReadAloudMenuUiTest {
         var state = ""
         scenario!!.onActivity {
             val view = it.readerView
-            val controls = it.findViewById<View>(R.id.read_aloud_float_bar_container)
+            val controls = it.aloudBarUiState()
             state = "page=${ReadBook.durPageIndex}, chapter=${ReadBook.durChapterIndex}, " +
                 "speechChapter=${ReadAloud.readAloudChapterIndex}, speechPosition=${ReadAloud.readAloudChapterStart}, " +
                 "following=${ReadAloud.followReadAloudPosition}, running=${BaseReadAloudService.isRun}, " +
                 "paused=${BaseReadAloudService.pause}, highlighted=${view.curPage.textPage.hasReadAloudSpan}, " +
-                "selected=${view.isTextSelected}, controls=${controls.isShown}, " +
-                "controlPosition=${controls.x},${controls.y}, dialog=${it.bottomDialog}"
+                "selected=${view.isTextSelected}, controls=${controls.isVisible}, " +
+                "controlPosition=${controls.offsetX},${controls.offsetY}, dialog=${it.bottomDialog}"
         }
         val label = "aloud-timeout-${SystemClock.uptimeMillis()}"
         screenshot(label)

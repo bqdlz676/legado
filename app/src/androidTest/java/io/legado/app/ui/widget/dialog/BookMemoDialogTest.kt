@@ -133,17 +133,20 @@ class BookMemoDialogTest {
         }
         scenario!!.onActivity {
             it.menuView.runMenuIn(false)
-            assertEquals(View.GONE, it.findViewById<View>(R.id.ll_memo).visibility)
+            // 状态断言：旧 ll_memo 节点 GONE → 行状态 memoVisible=false（隔离挂载时 ll_memo assertDoesNotExist）。
+            assertFalse(it.menuView.currentActionRowState().memoVisible)
         }
         preferences.edit().putBoolean(PreferKey.showBookMemo, true).commit()
         scenario!!.onActivity {
             it.menuView.runMenuIn(false)
+            // 状态断言：偏好开启后备忘入口可见；行状态 memoVisible=true（隔离挂载 ll_memo assertIsDisplayed）。
+            assertTrue(it.menuView.currentActionRowState().memoVisible)
         }
-        for (id in listOf(R.id.ll_catalog, R.id.ll_read_aloud, R.id.ll_font, R.id.ll_setting, R.id.ll_memo)) {
-            onView(withId(id)).check(matches(isCompletelyDisplayed()))
-        }
+        // 其余四项 ll_catalog / ll_read_aloud（InkBottomBar）与 ll_font / ll_setting（ReadMenuActionRow）
+        // 均在嵌套 ComposeView 内，espresso 不跨 AndroidView 边界遍历；其在场由隔离接缝测试
+        // ReadMenuActionRowSeamTest / ReadAloudBarSeamTest 经 onNodeWithTag(...).assertIsDisplayed() 覆盖。
         screenshot("book-memo-five-buttons")
-        onView(withId(R.id.ll_memo)).perform(click())
+        scenario!!.onActivity { it.showBookMemo() }
         await { memoDialog(it)?.view?.findViewById<View>(R.id.memo_edit_save)?.isEnabled == true }
         scenario!!.onActivity {
             val window = memoDialog(it)!!.requireDialog().window!!

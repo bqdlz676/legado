@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -71,6 +72,109 @@ import io.legado.app.utils.openUrl
 import io.legado.app.utils.putPrefBoolean
 import io.legado.app.utils.startActivity
 import io.legado.app.utils.visible
+
+/**
+ * 阅读菜单底栏动作行只读快照（测试接缝）。
+ *
+ * 字段取自 [ReadMenu] 现有私有镜像，不新增可见性开关、不改点击链；仅供 androidTest 状态断言。
+ */
+data class ReadMenuActionRowUiState(
+    val memoVisible: Boolean,
+    val prevEnabled: Boolean,
+    val nextEnabled: Boolean,
+    val autoPageActive: Boolean,
+    val nightThemeActive: Boolean,
+)
+
+@Composable
+fun ReadMenuActionRow(
+    state: ReadMenuActionRowUiState,
+    onPrevChapter: () -> Unit,
+    onNextChapter: () -> Unit,
+    onSearch: () -> Unit,
+    onAutoPage: () -> Unit,
+    onReplaceRule: () -> Unit,
+    onNightTheme: () -> Unit,
+    onShowMemo: () -> Unit,
+    onShowStyle: () -> Unit,
+    onShowSetting: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    Row(
+        modifier = modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        InkIconButton(
+            onClick = onPrevChapter,
+            enabled = state.prevEnabled,
+        ) {
+            ActionLabel(
+                context.getString(R.string.previous_chapter),
+                chapterNavColor(state.prevEnabled),
+            )
+        }
+        InkIconButton(
+            onClick = onNextChapter,
+            enabled = state.nextEnabled,
+        ) {
+            ActionLabel(
+                context.getString(R.string.next_chapter),
+                chapterNavColor(state.nextEnabled),
+            )
+        }
+        InkIconButton(onClick = onSearch) {
+            ActionLabel(context.getString(R.string.search))
+        }
+        InkIconButton(onClick = onAutoPage) {
+            ActionLabel(
+                if (state.autoPageActive) {
+                    context.getString(R.string.auto_next_page_stop)
+                } else {
+                    context.getString(R.string.auto_next_page)
+                }
+            )
+        }
+        InkIconButton(onClick = onReplaceRule) {
+            ActionLabel(context.getString(R.string.menu_replace_rule))
+        }
+        InkIconButton(onClick = onNightTheme) {
+            ActionLabel(
+                if (state.nightThemeActive) {
+                    context.getString(R.string.day)
+                } else {
+                    context.getString(R.string.night)
+                }
+            )
+        }
+        // 旧 View 版门控原样搬入：`showBookMemo` 偏好为真才显示备忘条目（否则 GONE），
+        // 偏好关闭时该节点不进入组合树，等价旧 GONE。
+        if (state.memoVisible) {
+            InkIconButton(
+                onClick = onShowMemo,
+                // 测试定位物：旧备忘录条目 id ll_memo，仅承载测试匹配，不改视觉/行为。
+                modifier = Modifier.testTag("ll_memo"),
+            ) {
+                ActionLabel(context.getString(R.string.book_memo))
+            }
+        }
+        InkIconButton(
+            onClick = onShowStyle,
+            // 测试定位物：旧字体条目 id ll_font，仅承载测试匹配，不改视觉/行为。
+            modifier = Modifier.testTag("ll_font"),
+        ) {
+            ActionLabel(context.getString(R.string.text_font))
+        }
+        InkIconButton(
+            onClick = onShowSetting,
+            // 测试定位物：旧设置条目 id ll_setting，仅承载测试匹配，不改视觉/行为。
+            modifier = Modifier.testTag("ll_setting"),
+        ) {
+            ActionLabel(context.getString(R.string.setting))
+        }
+    }
+}
 
 /**
  * 阅读界面菜单（旧 View 壳保留，内部承载已切到 ink Compose 承接件）。
@@ -542,100 +646,29 @@ class ReadMenu @JvmOverloads constructor(
         }
     }
 
+    /** 测试接缝：底栏动作行当前只读快照，仅供 androidTest 状态断言。 */
+    fun currentActionRowState(): ReadMenuActionRowUiState = ReadMenuActionRowUiState(
+        memoVisible = memoVisible,
+        prevEnabled = prevEnabled,
+        nextEnabled = nextEnabled,
+        autoPageActive = autoPageActive,
+        nightThemeActive = nightThemeActive,
+    )
+
     @Composable
     private fun LegacyActionRow(modifier: Modifier = Modifier) {
-        Row(
-            modifier = modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            InkIconButton(
-                onClick = { ReadBook.moveToPrevChapter(upContent = true, toLast = false) },
-                enabled = prevEnabled,
-            ) {
-                ActionLabel(
-                    context.getString(R.string.previous_chapter),
-                    chapterNavColor(prevEnabled),
-                )
-            }
-            InkIconButton(
-                onClick = { ReadBook.moveToNextChapter(true) },
-                enabled = nextEnabled,
-            ) {
-                ActionLabel(
-                    context.getString(R.string.next_chapter),
-                    chapterNavColor(nextEnabled),
-                )
-            }
-            InkIconButton(onClick = { runMenuOut { callBack.openSearchActivity(null) } }) {
-                ActionLabel(context.getString(R.string.search))
-            }
-            InkIconButton(onClick = { runMenuOut { callBack.autoPage() } }) {
-                ActionLabel(
-                    if (autoPageActive) {
-                        context.getString(R.string.auto_next_page_stop)
-                    } else {
-                        context.getString(R.string.auto_next_page)
-                    }
-                )
-            }
-            InkIconButton(onClick = { callBack.openReplaceRule() }) {
-                ActionLabel(context.getString(R.string.menu_replace_rule))
-            }
-            InkIconButton(onClick = { onClickNightTheme() }) {
-                ActionLabel(
-                    if (nightThemeActive) {
-                        context.getString(R.string.day)
-                    } else {
-                        context.getString(R.string.night)
-                    }
-                )
-            }
-            // 旧 View 版门控原样搬入：`showBookMemo` 偏好为真才显示备忘条目（否则 GONE），
-            // 判据与刷新时机见 [runMenuIn]；偏好关闭时该节点不进入组合树，等价旧 GONE。
-            if (memoVisible) {
-                InkIconButton(
-                    onClick = { runMenuOut { callBack.showBookMemo() } },
-                    // 测试定位物：旧备忘录条目 id ll_memo，仅承载测试匹配，不改视觉/行为。
-                    modifier = Modifier.testTag("ll_memo"),
-                ) {
-                    ActionLabel(context.getString(R.string.book_memo))
-                }
-            }
-            InkIconButton(
-                onClick = { runMenuOut { callBack.showReadStyle() } },
-                // 测试定位物：旧字体条目 id ll_font，仅承载测试匹配，不改视觉/行为。
-                modifier = Modifier.testTag("ll_font"),
-            ) {
-                ActionLabel(context.getString(R.string.text_font))
-            }
-            InkIconButton(
-                onClick = { runMenuOut { callBack.showMoreSetting() } },
-                // 测试定位物：旧设置条目 id ll_setting，仅承载测试匹配，不改视觉/行为。
-                modifier = Modifier.testTag("ll_setting"),
-            ) {
-                ActionLabel(context.getString(R.string.setting))
-            }
-        }
-    }
-
-    /**
-     * 章导航标签色：旧壳 Selector.colorBuild() 默认 textColor / 禁用 textColor@40% 透明度的 Compose 承接。
-     * 统一在此一处求值，上一章 / 下一章两个按钮共用同一降级口径，不在两处各写一份透明度。
-     */
-    @Composable
-    private fun chapterNavColor(enabled: Boolean): Color =
-        if (enabled) InkTokens.textSecondary else InkTokens.textSecondary.copy(alpha = 0.4f)
-
-    @Composable
-    private fun ActionLabel(text: String, color: Color = InkTokens.textSecondary) {
-        BasicText(
-            text = text,
-            style = TextStyle(
-                fontFamily = InkFonts.composeFamily,
-                fontSize = 12.sp,
-                color = color,
-            ),
+        ReadMenuActionRow(
+            state = currentActionRowState(),
+            onPrevChapter = { ReadBook.moveToPrevChapter(upContent = true, toLast = false) },
+            onNextChapter = { ReadBook.moveToNextChapter(true) },
+            onSearch = { runMenuOut { callBack.openSearchActivity(null) } },
+            onAutoPage = { runMenuOut { callBack.autoPage() } },
+            onReplaceRule = { callBack.openReplaceRule() },
+            onNightTheme = ::onClickNightTheme,
+            onShowMemo = { runMenuOut { callBack.showBookMemo() } },
+            onShowStyle = { runMenuOut { callBack.showReadStyle() } },
+            onShowSetting = { runMenuOut { callBack.showMoreSetting() } },
+            modifier = modifier,
         )
     }
 
@@ -852,4 +885,25 @@ class ReadMenu @JvmOverloads constructor(
         fun onMenuShow()
         fun onMenuHide()
     }
+}
+
+/**
+ * 章导航标签色：旧壳 Selector.colorBuild() 默认 textColor / 禁用 textColor@40% 透明度的 Compose 承接。
+ * 统一在此一处求值，上一章 / 下一章两个按钮共用同一降级口径，不在两处各写一份透明度。
+ * 文件级私有：公开 [ReadMenuActionRow] 接缝与类内旧行共用同一降级口径。
+ */
+@Composable
+private fun chapterNavColor(enabled: Boolean): Color =
+    if (enabled) InkTokens.textSecondary else InkTokens.textSecondary.copy(alpha = 0.4f)
+
+@Composable
+private fun ActionLabel(text: String, color: Color = InkTokens.textSecondary) {
+    BasicText(
+        text = text,
+        style = TextStyle(
+            fontFamily = InkFonts.composeFamily,
+            fontSize = 12.sp,
+            color = color,
+        ),
+    )
 }

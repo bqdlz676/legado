@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -59,6 +60,34 @@ import io.legado.app.utils.ColorUtils
 import io.legado.app.utils.defaultSharedPreferences
 import io.legado.app.utils.dpToPx
 import kotlin.math.roundToInt
+
+/**
+ * 朗读浮条只读状态快照（测试接缝）。
+ *
+ * 字段全部取自 [ReadAloudControls] 现有私有真值，不新增可见性开关、不改点击链、不改动画；
+ * 仅供 androidTest 做状态 / 令牌断言，生产渲染仍由 [ReadAloudBarContent] 按本快照直出。
+ */
+data class ReadAloudBarUiState(
+    val isVisible: Boolean,
+    val showPause: Boolean,
+    val compact: Boolean,
+    val scale: Float,
+    val pauseIconRes: Int,
+    val pauseDescRes: Int,
+    val barWidthPx: Int,
+    val barHeightPx: Int,
+    val offsetX: Float,
+    val offsetY: Float,
+    val opacity: Float,
+    val bgColor: Int,
+    val fgColor: Int,
+) {
+    /** 是否显示「回到朗读」入口（与暂停钮互斥，沿用现有分支）。 */
+    val showBackToSpeech: Boolean get() = !showPause
+
+    /** 是否显示「从这里读」入口（与暂停钮互斥，沿用现有分支）。 */
+    val showReadFromHere: Boolean get() = !showPause
+}
 
 /**
  * 朗读浮条（旧 View 绑定 / 旧布局 id 链已退役，本件为 Compose 承接）。
@@ -149,6 +178,23 @@ class ReadAloudControls(
         updateSize(pauseEnabled)
         position()
     }
+
+    /** 测试接缝：把当前私有真值镜像成只读快照，供 androidTest 状态 / 令牌断言。 */
+    fun currentUiState(): ReadAloudBarUiState = ReadAloudBarUiState(
+        isVisible = barVisible,
+        showPause = showPause,
+        compact = compact,
+        scale = scale,
+        pauseIconRes = pauseIconRes,
+        pauseDescRes = pauseDescRes,
+        barWidthPx = barWidthPx,
+        barHeightPx = barHeightPx,
+        offsetX = barOffsetX,
+        offsetY = barOffsetY,
+        opacity = opacity,
+        bgColor = bgColor,
+        fgColor = fgColor,
+    )
 
     private fun updateSize(pauseEnabled: Boolean) {
         val width = minOf(
@@ -246,7 +292,8 @@ class ReadAloudControls(
 
     @Composable
     private fun BarContent() {
-        val density = LocalDensity.current
+        val snapshot = currentUiState()
+        val dragEnabled = prefs.getBoolean(PreferKey.readAloudControlsDrag, false)
         Box(
             Modifier
                 .fillMaxSize()
@@ -255,171 +302,213 @@ class ReadAloudControls(
                     hostHeight = size.height
                 },
         ) {
-            if (!barVisible) return@Box
-            LaunchedEffect(hostWidth, hostHeight, barVisible, showPause, compact) { position() }
+            if (!snapshot.isVisible) return@Box
+            LaunchedEffect(hostWidth, hostHeight, snapshot.isVisible, snapshot.showPause, snapshot.compact) { position() }
 
-            val bg = Color(bgColor)
-            val fg = Color(fgColor)
-            val strokeAlpha = if (AppConfig.isEInkMode) 1f else .25f
-            val barWdp = with(density) { barWidthPx.toDp() }
-            val barHdp = with(density) { barHeightPx.toDp() }
-            val dragEnabled = prefs.getBoolean(PreferKey.readAloudControlsDrag, false)
-
-            Box(
-                Modifier
-                    .offset { IntOffset(barOffsetX.roundToInt(), barOffsetY.roundToInt()) }
-                    .width(barWdp)
-                    .height(barHdp)
-                    // 测试定位物：旧浮条容器 id read_aloud_float_bar_container，仅承载测试匹配，不改布局/行为。
-                    .testTag("read_aloud_float_bar_container")
-                    .pointerInput(dragEnabled, showPause, compact) {
-                        if (dragEnabled) {
-                            detectDragGestures(
-                                onDragStart = { dragging = true },
-                                onDrag = { change, dragAmount ->
-                                    val (l, t, r, b) = safeBounds()
-                                    barOffsetX = (barOffsetX + dragAmount.x).coerceIn(l, r)
-                                    barOffsetY = (barOffsetY + dragAmount.y).coerceIn(t, b)
-                                    change.consume()
-                                },
-                                onDragEnd = {
-                                    val (l, t, r, b) = safeBounds()
-                                    val fx = (barOffsetX - l) / (r - l).coerceAtLeast(1f)
-                                    val fy = (barOffsetY - t) / (b - t).coerceAtLeast(1f)
-                                    prefs.edit()
-                                        .putFloat(PreferKey.readAloudControlsX, fx)
-                                        .putFloat(PreferKey.readAloudControlsY, fy)
-                                        .apply()
-                                    dragging = false
-                                    position()
-                                },
-                                onDragCancel = { dragging = false; position() },
-                            )
-                        }
-                    },
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .width(barWdp)
-                        .height(barHdp)
-                        .clip(RoundedCornerShape(50))
-                        .background(bg.copy(alpha = opacity))
-                        .border(1.dp, fg.copy(alpha = strokeAlpha), RoundedCornerShape(50)),
-                ) {
-                    if (showPause) {
-                        PauseButton(fg)
-                    } else {
-                        ActionItem(
-                            iconRes = R.drawable.ic_read_aloud,
-                            labelRes = if (compact) {
-                                R.string.read_aloud_back_short
-                            } else {
-                                R.string.back_to_speaking_position
-                            },
-                            fg = fg,
-                            onClick = ::onBackToSpeech,
-                            rowTag = "ll_back_to_speech",
-                            textTag = "tv_back_to_speech",
-                        )
-                        BarDivider(fg)
-                        ActionItem(
-                            iconRes = R.drawable.ic_play_24dp,
-                            labelRes = if (compact) {
-                                R.string.read_aloud_here_short
-                            } else {
-                                R.string.read_aloud_from_here
-                            },
-                            fg = fg,
-                            onClick = ::onReadFromHere,
-                            rowTag = "ll_read_from_here",
-                            textTag = "tv_read_from_here",
-                        )
-                    }
+            val dragModifier = Modifier.pointerInput(dragEnabled, snapshot.showPause, snapshot.compact) {
+                if (dragEnabled) {
+                    detectDragGestures(
+                        onDragStart = { dragging = true },
+                        onDrag = { change, dragAmount ->
+                            val (l, t, r, b) = safeBounds()
+                            barOffsetX = (barOffsetX + dragAmount.x).coerceIn(l, r)
+                            barOffsetY = (barOffsetY + dragAmount.y).coerceIn(t, b)
+                            change.consume()
+                        },
+                        onDragEnd = {
+                            val (l, t, r, b) = safeBounds()
+                            val fx = (barOffsetX - l) / (r - l).coerceAtLeast(1f)
+                            val fy = (barOffsetY - t) / (b - t).coerceAtLeast(1f)
+                            prefs.edit()
+                                .putFloat(PreferKey.readAloudControlsX, fx)
+                                .putFloat(PreferKey.readAloudControlsY, fy)
+                                .apply()
+                            dragging = false
+                            position()
+                        },
+                        onDragCancel = { dragging = false; position() },
+                    )
                 }
             }
-        }
-    }
-
-    @Composable
-    private fun PauseButton(fg: Color) {
-        val density = LocalDensity.current
-        val padDp = (12f * scale).dpToPx() / density.density
-        Box(
-            Modifier
-                .size(with(density) { barHeightPx.toDp() })
-                .combinedClickable(
-                    onClick = ::onPauseToggle,
-                    onLongClick = ::onPauseLongClick,
-                )
-                .padding(padDp.dp)
-                // 测试定位物：旧暂停钮 id iv_pause_aloud；Role.Button 供读屏/测试识别为可点按钮。
-                .testTag("iv_pause_aloud")
-                .semantics { role = Role.Button },
-            contentAlignment = Alignment.Center,
-        ) {
-            Image(
-                painter = painterResource(pauseIconRes),
-                contentDescription = context.getString(pauseDescRes),
-                modifier = Modifier.size(24.dp),
-                colorFilter = ColorFilter.tint(fg),
+            ReadAloudBarContent(
+                state = snapshot,
+                onPauseToggle = ::onPauseToggle,
+                onBackToSpeech = ::onBackToSpeech,
+                onReadFromHere = ::onReadFromHere,
+                onPauseLongClick = ::onPauseLongClick,
+                interactionModifier = dragModifier,
             )
         }
     }
+}
 
-    @Composable
-    private fun ActionItem(
-        iconRes: Int,
-        labelRes: Int,
-        fg: Color,
-        onClick: () -> Unit,
-        rowTag: String? = null,
-        textTag: String? = null,
+/**
+ * 朗读浮条组合体（公开测试接缝）。
+ *
+ * 由原私有内联 BarContent 抽出：入参为只读快照 [state] 与四个动作回调；宿主调用点参数与
+ * 原私有组合完全一致，视觉、交互、动画零变化。拖拽指针识别仍由宿主经 [interactionModifier]
+ * 接入（拖拽持久化属宿主行为，不随本组合体外泄）。
+ */
+@Composable
+fun ReadAloudBarContent(
+    state: ReadAloudBarUiState,
+    onPauseToggle: () -> Unit,
+    onBackToSpeech: () -> Unit,
+    onReadFromHere: () -> Unit,
+    onPauseLongClick: () -> Unit,
+    interactionModifier: Modifier = Modifier,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    val bg = Color(state.bgColor)
+    val fg = Color(state.fgColor)
+    val strokeAlpha = if (AppConfig.isEInkMode) 1f else .25f
+    val barWdp = with(density) { state.barWidthPx.toDp() }
+    val barHdp = with(density) { state.barHeightPx.toDp() }
+
+    Box(
+        modifier
+            .offset { IntOffset(state.offsetX.roundToInt(), state.offsetY.roundToInt()) }
+            .width(barWdp)
+            .height(barHdp)
+            // 测试定位物：旧浮条容器 id read_aloud_float_bar_container，仅承载测试匹配，不改布局/行为。
+            .testTag("read_aloud_float_bar_container")
+            .then(interactionModifier),
     ) {
-        val density = LocalDensity.current
-        val padHdp = ((if (compact) 2f else 8f) * scale).dpToPx() / density.density
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .combinedClickable(onClick = onClick)
-                .padding(horizontal = padHdp.dp, vertical = 0.dp)
-                .then(if (rowTag != null) Modifier.testTag(rowTag) else Modifier),
+                .width(barWdp)
+                .height(barHdp)
+                .clip(RoundedCornerShape(50))
+                .background(bg.copy(alpha = state.opacity))
+                .border(1.dp, fg.copy(alpha = strokeAlpha), RoundedCornerShape(50)),
         ) {
-            if (!compact) {
-                Image(
-                    painter = painterResource(iconRes),
-                    contentDescription = context.getString(labelRes),
-                    modifier = Modifier.size(20.dp),
-                    colorFilter = ColorFilter.tint(fg),
+            if (state.showPause) {
+                PauseButton(fg, state, onPauseToggle, onPauseLongClick)
+            } else {
+                ActionItem(
+                    iconRes = R.drawable.ic_read_aloud,
+                    labelRes = if (state.compact) {
+                        R.string.read_aloud_back_short
+                    } else {
+                        R.string.back_to_speaking_position
+                    },
+                    fg = fg,
+                    compact = state.compact,
+                    scale = state.scale,
+                    onClick = onBackToSpeech,
+                    rowTag = "ll_back_to_speech",
+                    textTag = "tv_back_to_speech",
                 )
-                Spacer(Modifier.width(4.dp))
+                BarDivider(fg, state.scale)
+                ActionItem(
+                    iconRes = R.drawable.ic_play_24dp,
+                    labelRes = if (state.compact) {
+                        R.string.read_aloud_here_short
+                    } else {
+                        R.string.read_aloud_from_here
+                    },
+                    fg = fg,
+                    compact = state.compact,
+                    scale = state.scale,
+                    onClick = onReadFromHere,
+                    rowTag = "ll_read_from_here",
+                    textTag = "tv_read_from_here",
+                )
             }
-            BasicText(
-                text = context.getString(labelRes),
-                modifier = if (textTag != null) Modifier.testTag(textTag) else Modifier,
-                style = TextStyle(
-                    color = fg,
-                    fontSize = ((if (compact) 22f else 14f) * scale).sp,
-                    fontFamily = FontFamily.Serif,
-                ),
-                maxLines = if (compact) 1 else 2,
-            )
         }
     }
+}
 
-    @Composable
-    private fun BarDivider(fg: Color) {
-        val density = LocalDensity.current
-        val dividerHdp = ((20f * scale).dpToPx() / density.density).coerceAtLeast(1f)
-        Spacer(
-            Modifier
-                .width(1.dp)
-                .height(dividerHdp.dp)
-                .background(fg.copy(alpha = .3f))
-                // 测试定位物：旧分隔线 id v_bar_divider，仅承载测试匹配，不改视觉/行为。
-                .testTag("v_bar_divider"),
+@Composable
+private fun PauseButton(
+    fg: Color,
+    state: ReadAloudBarUiState,
+    onPauseToggle: () -> Unit,
+    onPauseLongClick: () -> Unit,
+) {
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    val padDp = (12f * state.scale).dpToPx() / density.density
+    Box(
+        Modifier
+            .size(with(density) { state.barHeightPx.toDp() })
+            .combinedClickable(
+                onClick = onPauseToggle,
+                onLongClick = onPauseLongClick,
+            )
+            .padding(padDp.dp)
+            // 测试定位物：旧暂停钮 id iv_pause_aloud；Role.Button 供读屏/测试识别为可点按钮。
+            .testTag("iv_pause_aloud")
+            .semantics { role = Role.Button },
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(
+            painter = painterResource(state.pauseIconRes),
+            contentDescription = context.getString(state.pauseDescRes),
+            modifier = Modifier.size(24.dp),
+            colorFilter = ColorFilter.tint(fg),
         )
     }
+}
+
+@Composable
+private fun ActionItem(
+    iconRes: Int,
+    labelRes: Int,
+    fg: Color,
+    compact: Boolean,
+    scale: Float,
+    onClick: () -> Unit,
+    rowTag: String? = null,
+    textTag: String? = null,
+) {
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    val padHdp = ((if (compact) 2f else 8f) * scale).dpToPx() / density.density
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .combinedClickable(onClick = onClick)
+            .padding(horizontal = padHdp.dp, vertical = 0.dp)
+            .then(if (rowTag != null) Modifier.testTag(rowTag) else Modifier),
+    ) {
+        if (!compact) {
+            Image(
+                painter = painterResource(iconRes),
+                contentDescription = context.getString(labelRes),
+                modifier = Modifier.size(20.dp),
+                colorFilter = ColorFilter.tint(fg),
+            )
+            Spacer(Modifier.width(4.dp))
+        }
+        BasicText(
+            text = context.getString(labelRes),
+            modifier = if (textTag != null) Modifier.testTag(textTag) else Modifier,
+            style = TextStyle(
+                color = fg,
+                fontSize = ((if (compact) 22f else 14f) * scale).sp,
+                fontFamily = FontFamily.Serif,
+            ),
+            maxLines = if (compact) 1 else 2,
+        )
+    }
+}
+
+@Composable
+private fun BarDivider(fg: Color, scale: Float) {
+    val density = LocalDensity.current
+    val dividerHdp = ((20f * scale).dpToPx() / density.density).coerceAtLeast(1f)
+    Spacer(
+        Modifier
+            .width(1.dp)
+            .height(dividerHdp.dp)
+            .background(fg.copy(alpha = .3f))
+            // 测试定位物：旧分隔线 id v_bar_divider，仅承载测试匹配，不改视觉/行为。
+            .testTag("v_bar_divider"),
+    )
 }
 
 internal fun readAloudControlWidth(prefs: SharedPreferences): Int =
