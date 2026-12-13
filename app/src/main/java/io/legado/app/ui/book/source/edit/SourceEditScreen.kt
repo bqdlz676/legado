@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -101,6 +102,9 @@ interface SourceEditCallbacks {
  *
  * 本重载为 state-only 槽：只吃纯数据 [state] 与 [callbacks] 副作用出口，不持有 ViewModel；
  * 帧覆盖 / 单测可直接构造出帧。VM 绑定由同名 [SourceEditScreen] 壳重载完成。
+ *
+ * [initialOverflowOpen] 为帧覆盖预留的初始半屏展开位：默认 false，与原
+ * `mutableStateOf(false)` 逐字节等价；既有调用点逐条行为不变，运行时开合仍由内部状态自管。
  */
 @Composable
 fun SourceEditScreen(
@@ -109,11 +113,17 @@ fun SourceEditScreen(
     actions: SourceEditActions,
     typeLabels: List<String>,
     modifier: Modifier = Modifier,
+    initialOverflowOpen: Boolean = false,
 ) {
     var activeTab by remember { mutableStateOf(EditTab.BASE) }
     var optionsExpanded by remember { mutableStateOf(false) }
-    var overflowOpen by remember { mutableStateOf(false) }
+    var overflowOpen by remember { mutableStateOf(initialOverflowOpen) }
     val overflowExit = rememberSourceSheetExitController()
+    // 〔接缝〕初始展开位：种子为真时首帧把离场控制器带回在场段，等价顶栏溢出按钮点击的开闸；
+    // 默认 false 不触发任何开闸，原行为不变。
+    LaunchedEffect(initialOverflowOpen) {
+        if (initialOverflowOpen) overflowExit.open()
+    }
     val palette = LocalSkin.current.palette
 
     Box(

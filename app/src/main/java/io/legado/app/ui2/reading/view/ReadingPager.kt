@@ -30,12 +30,16 @@ private const val baseFontSp = 18f
 /**
  * 正文分页器：按 [ReadingViewport.linesPerPage] 把段落列表切片分页，内部维护当前页。
  * 页码指示钉在右下角，文字 `textTertiary`、alpha 0.6；段落为空时给一行兜底占位，不留白。
+ *
+ * [initialPage] 为帧覆盖预留的首屏页下标：默认 0，既有调用点逐条行为不变；
+ * 运行时翻页仍由内部状态自管，不对外暴露页号双向绑定。
  */
 @Composable
 fun ReadingPager(
     paragraphs: List<String>,
     viewport: ReadingViewport,
     modifier: Modifier = Modifier,
+    initialPage: Int = 0,
 ) {
     val spec = LocalSkin.current
     val density = LocalDensity.current
@@ -43,7 +47,7 @@ fun ReadingPager(
     val perPage = viewport.linesPerPage(lineHeightPx).coerceAtLeast(1)
     val pageCount = if (paragraphs.isEmpty()) 1 else ceil(paragraphs.size / perPage.toFloat()).toInt()
 
-    var page by remember { mutableStateOf(0) }
+    var page by remember { mutableStateOf(initialPage) }
     val currentPage = page.coerceIn(0, pageCount - 1)
     val start = currentPage * perPage
     val slice = paragraphs.subList(start, minOf(start + perPage, paragraphs.size))
