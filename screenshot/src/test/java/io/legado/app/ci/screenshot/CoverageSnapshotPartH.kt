@@ -79,7 +79,8 @@ class CoverageSnapshotPartH {
         assertTrue("Loading 帧状态应为 Loading", state is ReadingUiState.Loading)
         assertEquals(0.35f, state.progress, 0f)
         assertTrue("进度应在 0f..1f 区间", state.progress in 0f..1f)
-        assertEquals(75, viewport.linesPerPage(24f))
+        // 版心高 (1920-64*2)=1792，行高 24 → 74 行（1792/24=74.6 向下取整），不是 75。
+        assertEquals(74, viewport.linesPerPage(24f))
 
         paparazzi.snapshot {
             ReadingScreen(state = state, onEvent = {})
@@ -132,7 +133,8 @@ class CoverageSnapshotPartH {
         // 断言：非加载中；基本页两条字段就位；溢出半屏展开接缝置真。
         assertFalse("编辑帧不应处于加载中", state.loading)
         assertEquals(2, state.fields[EditTab.BASE].orEmpty().size)
-        assertEquals("兰亭辑源", state.fields[EditTab.BASE].orEmpty().first().value)
+        // BASE 页首字段是书源地址（不是书名），断言按真实字段序取。
+        assertEquals("https://lanting.example/source", state.fields[EditTab.BASE].orEmpty().first().value)
 
         paparazzi.snapshot {
             SourceEditScreen(

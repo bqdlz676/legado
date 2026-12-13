@@ -97,7 +97,10 @@ class CoverageSnapshotPartG {
      */
     @Test
     fun covG_readerPagedSecondPage() {
-        val paragraphs = longChapterParagraphs()
+        // 单页容量约 35 行；20 段本就放得下一页，跨页断言恒假。改 60 段，段数确定大于单页行数。
+        val paragraphs = List(60) { index ->
+            "段落 ${index + 1}：长勺之战续文，一鼓作气，再而衰，三而竭，彼竭我盈，故克之。"
+        }
         val viewport = ReadingViewport(
             width = 1080,
             height = 1920,
@@ -106,9 +109,11 @@ class CoverageSnapshotPartG {
             lineSpacing = 1.6f,
         )
         // 断言：段落数 20；版心单页可排行数 ≥1；段数确实超出单页容量（两页以上结构成立）。
-        assertEquals(20, paragraphs.size)
-        assertTrue(viewport.linesPerPage(28.8f) >= 1)
-        assertTrue(paragraphs.size > viewport.linesPerPage(28.8f))
+        assertEquals(60, paragraphs.size)
+        val linesPerPage = viewport.linesPerPage(28.8f)
+        assertTrue("单页至少排 1 行", linesPerPage >= 1)
+        // 真跨页判据：段数 > 单页行数，否则 initialPage=1 落到的是不存在的第二页。
+        assertTrue("60 段必须超出单页 $linesPerPage 行", paragraphs.size > linesPerPage)
 
         paparazzi.snapshot {
             ReadingPager(
