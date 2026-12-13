@@ -30,6 +30,7 @@ import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import io.github.rosemoe.sora.widget.CodeEditor
 import io.legado.app.R
+import io.legado.app.base.adapter.DiffRecyclerAdapter
 import io.legado.app.base.adapter.RecyclerAdapter
 import io.legado.app.constant.PreferKey
 import io.legado.app.data.appDb
@@ -558,9 +559,18 @@ class SourceManualReplacementUiTest {
         }
     }
 
-    private fun ruleIds(dialog: DialogFragment) =
-        (dialog.requireView().findViewById<RecyclerView>(R.id.recycler_view).adapter as RecyclerAdapter<*, *>)
-            .getItems().map { (it as ReplaceRule).id }
+    private fun ruleIds(dialog: DialogFragment): List<Long> {
+        // 旧 VB 通道适配器为 RecyclerAdapter，已迁 Compose 通道适配器为 DiffRecyclerAdapter；
+        // 两条基类都暴露 getItems()，按实例类型分流，不把 Compose 适配器强转旧基类。
+        val adapter = dialog.requireView()
+            .findViewById<RecyclerView>(R.id.recycler_view).adapter
+        val items = when (adapter) {
+            is RecyclerAdapter<*, *> -> adapter.getItems()
+            is DiffRecyclerAdapter<*, *> -> adapter.getItems()
+            else -> emptyList<Any>()
+        }
+        return items.map { (it as ReplaceRule).id }
+    }
 
     private fun clickRule(dialog: DialogFragment, index: Int) {
         await("Rule row missing") { main { dialog.requireView().findViewById<RecyclerView>(R.id.recycler_view)
