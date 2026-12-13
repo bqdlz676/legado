@@ -90,6 +90,8 @@ fun ShelfBookCard(
     seedHovered: Boolean = false,
     seedOpening: Boolean = false,
     authorHiddenOverride: Boolean? = null,
+    /** 当日月相槽位：书封角落小徽记；缺件传 null 不画，封面布局不占位跳动。 */
+    moonPhase: ShelfMoonPhase? = null,
 ) {
     // —— 入场浮入：stagger 逐个浮入 350ms ——
     val reveal = remember { Animatable(0f) }
@@ -299,6 +301,12 @@ fun ShelfBookCard(
                     columns = columns,
                     modifier = Modifier.fillMaxSize(),
                     authorHidden = authorHidden,
+                )
+
+                // 书封月相徽记：挂右上角，圆盘 18dp 不带字，不压竖排书名主视觉；缺件由徽记内部自隐。
+                ShelfCoverMoonBadge(
+                    phase = moonPhase,
+                    modifier = Modifier.align(Alignment.TopEnd),
                 )
 
                 // 朱砂按下泛色

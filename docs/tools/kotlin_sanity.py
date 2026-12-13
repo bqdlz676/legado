@@ -268,7 +268,9 @@ def check_composable(path, code, problems):
         """判定 fun 体是块体 `{}` 还是表达式体 `=`。跨多行参数列表扫到签名右括号之后。"""
         depth = 0
         started = False
-        for j in range(idx, min(idx + 60, len(lines))):
+        # 为什么上界 400 而不是 60：长参数列表（如书架屏 65 行形参）会被 60 行窗口截断，
+        # 块体被误判成表达式体，composable 帧被跳过、remember 错挂到前一个非组合 fun；400 行足够覆盖任意形参段。
+        for j in range(idx, min(idx + 400, len(lines))):
             line = lines[j]
             for ch in line:
                 if ch == '(':

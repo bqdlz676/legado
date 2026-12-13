@@ -116,6 +116,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import java.time.LocalDate
 
 /**
  * B18：书架业务态 [ShelfState] → 墨触闸快照（纯函数，无副作用，普通 JVM 单测可断言）。
@@ -311,6 +312,10 @@ fun BookshelfScreen(
     // S-10 墨粉档位：核数 / 堆容量静态兜底；档位决定背景墨粉粒数上限。
     val dustTier = rememberShelfDustTier()
 
+    // 当日月相：整屏解析一次再透传书封徽记与隔板刻度，避免每张封面重复查注册表；缺件槽位自隐不崩、不占位。
+    val today = remember { LocalDate.now() }
+    val moonPhase = remember(today) { resolveShelfMoonPhase(today) }
+
     // Q441 陀螺仪视差：全页共享一对平滑 pitch/roll；开关初值来自宿主偏好，热改由回调落盘。
     var parallaxOn by remember(parallaxEnabled) { mutableStateOf(parallaxEnabled) }
     val parallaxState = rememberShelfParallaxState(enabled = parallaxOn)
@@ -484,6 +489,7 @@ fun BookshelfScreen(
             ShelfState.OFFLINE -> OfflineShelf(
                 listState = listState,
                 books = books,
+                moonPhase = moonPhase,
                 parallax = parallax,
                 parallaxState = parallaxState,
                 parallaxOn = parallaxOn,
@@ -521,6 +527,7 @@ fun BookshelfScreen(
             else -> ShelfGrid(
                 listState = listState,
                 books = books,
+                moonPhase = moonPhase,
                 parallax = parallax,
                 parallaxState = parallaxState,
                 parallaxOn = parallaxOn,
@@ -669,6 +676,8 @@ private fun shareInputOf(ui: ShelfBookUi): ShareCardInput = ShareCardInput(
 private fun ShelfGrid(
     listState: LazyGridState,
     books: List<ShelfBookUi>,
+    /** 当日月相槽位：透传书封徽记与隔板刻度；缺件 null 由两处组件自隐。 */
+    moonPhase: ShelfMoonPhase? = null,
     parallax: Float,
     parallaxState: ShelfParallaxState,
     parallaxOn: Boolean,
@@ -738,6 +747,11 @@ private fun ShelfGrid(
                 onToggleFilter = onToggleFilterPanel,
                 modifier = Modifier.padding(bottom = 4.dp),
             )
+        }
+
+        // 书架隔板月相刻度：页眉之下的通栏窄条，挂当日相位 + 最近节气；缺件整条自隐，不留空行。
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            ShelfDividerMoonStrip(phase = moonPhase)
         }
 
         // R41：本地搜索 / 筛选面板（页眉展开条）；开合态在主屏持有，查询词与选中位归宿主 filterState。
@@ -823,6 +837,7 @@ private fun ShelfGrid(
                 book = book,
                 index = index,
                 columns = shelfColumns,
+                moonPhase = moonPhase,
                 parallax = parallax,
                 parallaxState = parallaxState,
                 scrollTiltX = scrollTilt.tiltX,
@@ -1329,6 +1344,8 @@ private fun EmptyShelf(
 private fun OfflineShelf(
     listState: LazyGridState,
     books: List<ShelfBookUi>,
+    /** 当日月相槽位：与主屏同一槽位透传，离线架同样挂书封徽记与隔板刻度。 */
+    moonPhase: ShelfMoonPhase? = null,
     parallax: Float,
     parallaxState: ShelfParallaxState,
     parallaxOn: Boolean,
@@ -1399,6 +1416,7 @@ private fun OfflineShelf(
             ShelfGrid(
                 listState = listState,
                 books = books,
+                moonPhase = moonPhase,
                 parallax = parallax,
                 parallaxState = parallaxState,
                 parallaxOn = parallaxOn,
