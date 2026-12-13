@@ -34,6 +34,16 @@ data class VideoSettingsState(
     val startFull: Boolean,
     val fullBottomProgress: Boolean,
     val pressSpeedLabel: String,
+    /** 当前解码策略文案：自动 / 强制硬解 / 强制软解 */
+    val decodeStrategyLabel: String,
+    /** 当前解码器名（未起播为 —） */
+    val codecName: String,
+    /** 硬解 / 软解 / 未知 */
+    val codecKindLabel: String,
+    /** 回落状态文案 */
+    val fallbackLabel: String,
+    val droppedFrames: Int,
+    val rebufferCount: Int,
 )
 
 /**
@@ -42,6 +52,7 @@ data class VideoSettingsState(
  * @param onStartFullChange 开局全屏勾选变更
  * @param onProgressChange 底部进度条勾选变更
  * @param onOpenSpeedPicker 打开长按速度步进盘
+ * @param onCycleDecodeStrategy 循环切换解码策略（自动 → 强制硬解 → 强制软解）
  * @param onDismiss 关闭弹窗
  */
 @Composable
@@ -52,6 +63,7 @@ fun VideoSettingsDialog(
     onStartFullChange: (Boolean) -> Unit,
     onProgressChange: (Boolean) -> Unit,
     onOpenSpeedPicker: () -> Unit,
+    onCycleDecodeStrategy: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     DialogPanel {
@@ -106,6 +118,48 @@ fun VideoSettingsDialog(
                     ),
                 )
             }
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onCycleDecodeStrategy)
+                    .padding(vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                BasicText(
+                    "解码策略",
+                    style = TextStyle(
+                        color = ComponentTokens.textPrimary,
+                        fontSize = 16.sp,
+                        fontFamily = FontFamily.Serif,
+                    ),
+                    modifier = Modifier.weight(1f),
+                )
+                BasicText(
+                    state.decodeStrategyLabel,
+                    style = TextStyle(
+                        color = ComponentTokens.textSecondary,
+                        fontSize = 15.sp,
+                        fontFamily = FontFamily.Serif,
+                    ),
+                )
+            }
+            DialogSectionLabel("解码器状态")
+            BasicText(
+                "解码器：${state.codecName}（${state.codecKindLabel}）",
+                style = TextStyle(
+                    color = ComponentTokens.textSecondary,
+                    fontSize = 13.sp,
+                    fontFamily = FontFamily.Serif,
+                ),
+            )
+            BasicText(
+                "回落：${state.fallbackLabel}｜掉帧：${state.droppedFrames}｜缓冲：${state.rebufferCount}",
+                style = TextStyle(
+                    color = ComponentTokens.textSecondary,
+                    fontSize = 13.sp,
+                    fontFamily = FontFamily.Serif,
+                ),
+            )
         }
 
         Row(

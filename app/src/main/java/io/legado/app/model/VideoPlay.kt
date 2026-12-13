@@ -92,6 +92,12 @@ object VideoPlay : CoroutineScope by MainScope(){
         set(value) {
             videoPrefs.edit { putBoolean("fullBottomProgressBar", value) }
         }
+    /**  解码策略：auto 自动 / hard 强制硬解 / soft 强制软解；落盘，下次播放生效  **/
+    var decodeStrategy
+        get() = videoPrefs.getString("decodeStrategy", "auto") ?: "auto"
+        set(value) {
+            videoPrefs.edit { putString("decodeStrategy", value) }
+        }
     /**  弹幕滚动速度  **/
     var danmakuSpeed = 1.2f
     /**  锁屏  **/

@@ -13,6 +13,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.DialogFragment
 import io.legado.app.R
+import io.legado.app.help.exoplayer.CodecMonitor
+import io.legado.app.help.exoplayer.DecodeStrategy
 import io.legado.app.model.VideoPlay
 import io.legado.app.ui.components.dialog.VideoSettingsDialog
 import io.legado.app.ui.components.dialog.VideoSettingsState
@@ -43,6 +45,9 @@ class SettingsDialog(private val context: Context, private val callBack: CallBac
                 var pressSpeedLabel by remember {
                     mutableStateOf((VideoPlay.longPressSpeed / 10.0f).toPressSpeedStr())
                 }
+                var strategy by remember { mutableStateOf(VideoPlay.decodeStrategy) }
+                // 解码监控快照：当前 codec、硬/软解、回落、掉帧、缓冲次数，弹窗打开时取一次
+                val snapshot = remember { CodecMonitor.snapshot() }
 
                 VideoSettingsDialog(
                     state = VideoSettingsState(
@@ -51,6 +56,16 @@ class SettingsDialog(private val context: Context, private val callBack: CallBac
                         startFull = startFull,
                         fullBottomProgress = fullBottomProgress,
                         pressSpeedLabel = pressSpeedLabel,
+                        decodeStrategyLabel = DecodeStrategy.fromPref(strategy).label,
+                        codecName = snapshot.codecName ?: "—",
+                        codecKindLabel = snapshot.kindLabel,
+                        fallbackLabel = if (snapshot.fallbackActive) {
+                            "已回落 ×${snapshot.fallbackCount}"
+                        } else {
+                            "未回落"
+                        },
+                        droppedFrames = snapshot.droppedFrames,
+                        rebufferCount = snapshot.rebufferCount,
                     ),
                     onAutoPlayChange = {
                         VideoPlay.autoPlay = it
@@ -82,6 +97,12 @@ class SettingsDialog(private val context: Context, private val callBack: CallBac
                                 VideoPlay.longPressSpeed = it
                                 pressSpeedLabel = (it / 10.0f).toPressSpeedStr()
                             }
+                    },
+                    onCycleDecodeStrategy = {
+                        // 循环切换自动 → 强制硬解 → 强制软解；落盘后下次播放生效
+                        val next = DecodeStrategy.fromPref(strategy).next()
+                        VideoPlay.decodeStrategy = next.prefKey
+                        strategy = next.prefKey
                     },
                     onDismiss = { dismiss() },
                 )

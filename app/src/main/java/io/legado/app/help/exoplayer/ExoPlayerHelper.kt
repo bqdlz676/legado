@@ -16,7 +16,6 @@ import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor
 import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.datasource.okhttp.OkHttpDataSource
-import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.ConcatenatingMediaSource2
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -51,20 +50,19 @@ object ExoPlayerHelper {
     }
 
     fun createHttpExoPlayer(context: Context): ExoPlayer {
-        return ExoPlayer.Builder(context).setLoadControl(
-            DefaultLoadControl.Builder().setBufferDurationsMs(
-                DefaultLoadControl.DEFAULT_MIN_BUFFER_MS,
-                DefaultLoadControl.DEFAULT_MAX_BUFFER_MS,
-                DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_MS / 10,
-                DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS / 10
-            ).build()
-        ).setMediaSourceFactory(
-            DefaultMediaSourceFactory(
-                context,
-                DefaultExtractorsFactory().setConstantBitrateSeekingEnabled(true)
-            ).setDataSourceFactory(resolvingDataSource)
-                .setLiveTargetOffsetMs(5000)
-        ).build()
+        return ExoPlayer.Builder(context)
+            // 与 Exo2MediaPlayer 共用同一套解码 / 缓冲配置工厂，避免两条链路策略割裂
+            .setRenderersFactory(DecoderConfig.createRenderersFactory(context))
+            .setLoadControl(DecoderConfig.createLoadControl())
+            .setMediaSourceFactory(
+                DefaultMediaSourceFactory(
+                    context,
+                    DefaultExtractorsFactory().setConstantBitrateSeekingEnabled(true)
+                ).setDataSourceFactory(resolvingDataSource)
+                    .setLiveTargetOffsetMs(5000)
+            )
+            .build()
+            .also { DecoderConfig.attachMonitor(it) }
     }
 
 
