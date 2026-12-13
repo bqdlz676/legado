@@ -72,16 +72,40 @@ interface SourceEditActions {
 }
 
 /**
+ * 落文 · 书源编辑屏 state-only 回调契约。
+ *
+ * 〔为什么拆出来〕纯数据 [SourceEditUiState] 之外的全部副作用出口统一收口到本接口：
+ * VM 壳逐方法委托；Paparazzi / JVM 单测可传桩实现直接出帧，不再构造需要 Application、
+ * Room DAO 回填的 [SourceEditViewModel]。每个成员与旧 VM 方法一一对应，语义、入参与
+ * 触发时机逐条不变，本接口不新增页面行为。
+ */
+interface SourceEditCallbacks {
+    /** 选项面板变更（旧 vm.updateOptions） */
+    fun onUpdateOptions(transform: EditOptions.() -> EditOptions)
+    /** 字段值变更（旧 vm.updateField） */
+    fun onUpdateField(tab: EditTab, key: String, value: String?)
+    /** 记录最近聚焦字段（旧 vm.updateActiveField） */
+    fun onFocusField(tab: EditTab, key: String?)
+    /** 收起轻提示（旧 vm.dismissToast） */
+    fun onDismissToast(id: Long)
+    /** 自动补全开关切换（旧 vm.toggleAutoComplete） */
+    fun onToggleAutoComplete()
+}
+
+/**
  * 落文 · 书源编辑页（ink 皮肤体系；替代旧 BookSourceEditActivity + BookSourceEditAdapter + TabLayout）。
  *
  * 覆盖旧页全部字段：基本 13、搜索 11、发现 10、详情 11、目录 10、正文 13、段评 20，
  * 以及选项面板 6 开关 + 类型选择；错误就地提示，长规则字段可进全屏编辑器。
  * 颜色一律取皮肤色板；空分组回落 [EmptyStateVariants]。
+ *
+ * 本重载为 state-only 槽：只吃纯数据 [state] 与 [callbacks] 副作用出口，不持有 ViewModel；
+ * 帧覆盖 / 单测可直接构造出帧。VM 绑定由同名 [SourceEditScreen] 壳重载完成。
  */
 @Composable
 fun SourceEditScreen(
     state: SourceEditUiState,
-    vm: SourceEditViewModel,
+    callbacks: SourceEditCallbacks,
     actions: SourceEditActions,
     typeLabels: List<String>,
     modifier: Modifier = Modifier,
@@ -117,7 +141,7 @@ fun SourceEditScreen(
                     expanded = optionsExpanded,
                     onToggleExpand = { optionsExpanded = !optionsExpanded },
                     typeLabels = typeLabels,
-                    onOptions = vm::updateOptions,
+                    onOptions = callbacks::onUpdateOptions,
                 )
 
                 TabRow(activeTab = activeTab, onSelect = { activeTab = it })
@@ -142,8 +166,8 @@ fun SourceEditScreen(
                             FieldRow(
                                 field = field,
                                 error = state.errors[field.key],
-                                onValueChange = { vm.updateField(activeTab, field.key, it) },
-                                onFocusChange = { vm.updateActiveField(activeTab, field.key) },
+                                onValueChange = { callbacks.onUpdateField(activeTab, field.key, it) },
+                                onFocusChange = { callbacks.onFocusField(activeTab, field.key) },
                                 onFullEdit = { actions.onFullscreenEdit(activeTab, field) },
                             )
                         }
@@ -155,14 +179,14 @@ fun SourceEditScreen(
         InkToastHost(
             toasts = state.toasts,
             modifier = Modifier.align(Alignment.BottomCenter),
-            onDismiss = { vm.dismissToast(it.id) },
+            onDismiss = { callbacks.onDismissToast(it.id) },
         )
 
         if (overflowOpen) {
             SourceSheetExitHost(overflowExit, onFinished = { overflowOpen = false }) {
                 OverflowSheet(
                     state = state,
-                    vm = vm,
+                    callbacks = callbacks,
                     actions = actions,
                     visible = overflowExit.visible,
                     onDismiss = { overflowExit.beginExit() },
@@ -170,6 +194,36 @@ fun SourceEditScreen(
             }
         }
     }
+}
+
+/**
+ * VM 绑定壳：从 [vm] 取数后转成纯数据委托给 state-only 重载；
+ * 点击语义、列表顺序、空态文案与旧屏逐条不变。本重载只做方法委托，不新增页面逻辑。
+ */
+@Composable
+fun SourceEditScreen(
+    state: SourceEditUiState,
+    vm: SourceEditViewModel,
+    actions: SourceEditActions,
+    typeLabels: List<String>,
+    modifier: Modifier = Modifier,
+) {
+    SourceEditScreen(
+        state = state,
+        callbacks = object : SourceEditCallbacks {
+            override fun onUpdateOptions(transform: EditOptions.() -> EditOptions) =
+                vm.updateOptions(transform)
+            override fun onUpdateField(tab: EditTab, key: String, value: String?) =
+                vm.updateField(tab, key, value)
+            override fun onFocusField(tab: EditTab, key: String?) =
+                vm.updateActiveField(tab, key)
+            override fun onDismissToast(id: Long) = vm.dismissToast(id)
+            override fun onToggleAutoComplete() = vm.toggleAutoComplete()
+        },
+        actions = actions,
+        typeLabels = typeLabels,
+        modifier = modifier,
+    )
 }
 
 // ───────────────────────────── 顶栏 ─────────────────────────────
@@ -443,7 +497,7 @@ private fun FieldRow(
 @Composable
 private fun OverflowSheet(
     state: SourceEditUiState,
-    vm: SourceEditViewModel,
+    callbacks: SourceEditCallbacks,
     actions: SourceEditActions,
     visible: Boolean,
     onDismiss: () -> Unit,
@@ -458,7 +512,7 @@ private fun OverflowSheet(
             SheetAction(
                 label = stringResource(R.string.auto_complete),
                 checked = state.autoComplete,
-                onClick = { vm.toggleAutoComplete() },
+                onClick = { callbacks.onToggleAutoComplete() },
             )
             SheetAction(stringResource(R.string.copy_source), onClick = { onDismiss(); actions.onCopy() })
             SheetAction(stringResource(R.string.paste_source), onClick = { onDismiss(); actions.onPaste() })

@@ -63,17 +63,33 @@ interface SourceDebugActions {
 }
 
 /**
+ * 落文 · 书源调试屏 state-only 回调契约。
+ *
+ * 〔为什么拆出来〕纯数据 [SourceDebugUiState] 之外的全部副作用出口统一收口到本接口：
+ * VM 壳逐方法委托；Paparazzi / JVM 单测可传桩实现直接出帧，不再构造需要 Application、
+ * Room DAO 回填的 [SourceDebugViewModel]。每个成员与旧 VM 方法一一对应，语义、入参与
+ * 触发时机逐条不变，本接口不新增页面行为。
+ */
+interface SourceDebugCallbacks {
+    /** 搜索关键字变更（旧 vm.setKeyword） */
+    fun onSetKeyword(keyword: String)
+}
+
+/**
  * 落文 · 书源调试页（ink 皮肤体系；替代旧 BookSourceDebugActivity + BookSourceDebugAdapter +
  * menu/book_source_debug）。
  *
  * 覆盖旧页全部分项：搜索 / 发现 / 详情 / 目录（++ 前缀）/ 正文（-- 前缀）调试、分项原始响应
  * 查看、发现项长按切换、刷新发现缓存、扫码取源、帮助文档。超时 / 被墙 / 编码错 / 通道占用均以
  * 日志条目或错误横幅透出，并保留重新提交路径。颜色一律取皮肤色板。
+ *
+ * 本重载为 state-only 槽：只吃纯数据 [state] 与 [callbacks] 副作用出口，不持有 ViewModel；
+ * 帧覆盖 / 单测可直接构造出帧。VM 绑定由同名 [SourceDebugScreen] 壳重载完成。
  */
 @Composable
 fun SourceDebugScreen(
     state: SourceDebugUiState,
-    vm: SourceDebugViewModel,
+    callbacks: SourceDebugCallbacks,
     actions: SourceDebugActions,
     modifier: Modifier = Modifier,
 ) {
@@ -89,7 +105,7 @@ fun SourceDebugScreen(
         Column(Modifier.fillMaxSize()) {
             DebugHeader(
                 keyword = state.keyword,
-                onKeywordChange = vm::setKeyword,
+                onKeywordChange = callbacks::onSetKeyword,
                 onSubmit = actions::onSubmit,
                 onBack = actions::onBack,
                 onOverflow = {
@@ -129,6 +145,27 @@ fun SourceDebugScreen(
             }
         }
     }
+}
+
+/**
+ * VM 绑定壳：从 [vm] 取数后转成纯数据委托给 state-only 重载；
+ * 点击语义、日志顺序与旧屏逐条不变。本重载只做方法委托，不新增页面逻辑。
+ */
+@Composable
+fun SourceDebugScreen(
+    state: SourceDebugUiState,
+    vm: SourceDebugViewModel,
+    actions: SourceDebugActions,
+    modifier: Modifier = Modifier,
+) {
+    SourceDebugScreen(
+        state = state,
+        callbacks = object : SourceDebugCallbacks {
+            override fun onSetKeyword(keyword: String) = vm.setKeyword(keyword)
+        },
+        actions = actions,
+        modifier = modifier,
+    )
 }
 
 // ───────────────────────────── 顶栏 ─────────────────────────────
