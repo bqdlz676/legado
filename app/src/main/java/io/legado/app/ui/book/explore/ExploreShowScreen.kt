@@ -27,9 +27,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.R
@@ -40,6 +43,7 @@ import io.legado.app.ui.components.ToolAction
 import io.legado.app.ui.components.ToolPageScaffold
 import io.legado.app.ui.components.ToolRow
 import io.legado.app.ui.image.CoverImage
+import io.legado.app.ui.widget.LabelsFlowRow
 
 /**
  * 落文 · 发现分类分页（Compose 自绘壳）。
@@ -186,7 +190,13 @@ private fun CategoryChips(
     }
 }
 
-/** 书卷条目：封面经 [CoverImage] 加载 + 书名 / 作者 / 最新章 / 简介 / 标签 + 书架 / 阅读记录圆点。 */
+/**
+ * 书卷条目：封面经 [CoverImage] 加载 + 书名 / 作者 / 标签 / 最新章 / 简介
+ * + 书架 / 阅读记录圆点 + 来源数徽标。
+ *
+ * 序位口径回到旧链 `item_search.xml`：标题行 封面 → 书架圆点 → 记录圆点 → 书名 → 徽标；
+ * 元信息链 作者 → 标签独立行 → 最新章 → 简介。纯数据快照见 [BookRowUiState]。
+ */
 @Composable
 private fun BookRow(
     book: SearchBook,
@@ -195,18 +205,48 @@ private fun BookRow(
     onClick: () -> Unit,
 ) {
     val context = LocalContext.current
+    // RTL 方向参与布局裁决：旧链约束全部走 Start/End（无 Left/Right 硬约束），
+    // Compose 按 start/end 自动镜像；方向快照写入纯契约供单测断言。
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val kinds = book.getKindList()
+    val latestChapter = book.latestChapterTitle?.takeIf { it.isNotEmpty() }
+    val intro = book.trimIntro(context)
+    val originCount = book.origins.size
+    val rowState = BookRowUiState.from(
+        name = book.name,
+        author = context.getString(R.string.author_show, book.author),
+        latestChapterTitle = latestChapter,
+        intro = intro,
+        kinds = kinds,
+        shelfIndicatorVisible = inShelf,
+        recordIndicatorVisible = recordDot,
+        originCount = originCount,
+        isRtl = isRtl,
+    )
     ToolRow(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             CoverImage(
                 coverUrl = book.coverUrl,
                 name = book.name,
                 author = book.author,
                 sourceOrigin = book.origin,
-                modifier = Modifier.size(width = 80.dp, height = 110.dp),
+                modifier = Modifier.size(
+                    width = rowState.coverWidthDp.dp,
+                    height = rowState.coverHeightDp.dp,
+                ),
             )
             Spacer(Modifier.width(ComponentTokens.spaceSm))
             Column(Modifier.weight(1f).fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (rowState.shelfIndicatorVisible) {
+                        Dot(ComponentTokens.brandGold)
+                    }
+                    if (rowState.recordIndicatorVisible) {
+                        Dot(ComponentTokens.textAccent)
+                    }
                     androidx.compose.foundation.text.BasicText(
                         text = book.name,
                         style = TextStyle(
@@ -215,26 +255,27 @@ private fun BookRow(
                             fontFamily = FontFamily.Serif,
                             fontWeight = FontWeight.SemiBold,
                         ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
-                    if (inShelf) {
-                        Dot(ComponentTokens.brandGold)
-                    }
-                    if (recordDot) {
-                        Dot(ComponentTokens.textAccent)
-                    }
                 }
                 androidx.compose.foundation.text.BasicText(
-                    text = context.getString(R.string.author_show, book.author),
+                    text = rowState.author,
                     style = TextStyle(
                         color = ComponentTokens.textSecondary,
                         fontSize = 13.sp,
                         fontFamily = FontFamily.Serif,
                     ),
                 )
-                if (!book.latestChapterTitle.isNullOrEmpty()) {
+                if (kinds.isNotEmpty()) {
+                    Spacer(Modifier.height(ComponentTokens.spaceXs))
+                    LabelsFlowRow(labels = kinds)
+                }
+                if (latestChapter != null) {
+                    Spacer(Modifier.height(ComponentTokens.spaceXs))
                     androidx.compose.foundation.text.BasicText(
-                        text = context.getString(R.string.lasted_show, book.latestChapterTitle),
+                        text = context.getString(R.string.lasted_show, latestChapter),
                         style = TextStyle(
                             color = ComponentTokens.textTertiary,
                             fontSize = 12.sp,
@@ -242,7 +283,6 @@ private fun BookRow(
                         ),
                     )
                 }
-                val intro = book.trimIntro(context)
                 if (intro.isNotEmpty()) {
                     Spacer(Modifier.height(ComponentTokens.spaceXs))
                     androidx.compose.foundation.text.BasicText(
@@ -252,23 +292,36 @@ private fun BookRow(
                             fontSize = 12.sp,
                             fontFamily = FontFamily.Serif,
                         ),
-                        maxLines = 2,
-                    )
-                }
-                val kinds = book.getKindList()
-                if (kinds.isNotEmpty()) {
-                    Spacer(Modifier.height(ComponentTokens.spaceXs))
-                    androidx.compose.foundation.text.BasicText(
-                        text = kinds.joinToString(" · "),
-                        style = TextStyle(
-                            color = ComponentTokens.stoneBlue,
-                            fontSize = 11.sp,
-                            fontFamily = FontFamily.SansSerif,
-                        ),
+                        maxLines = rowState.introMaxLines,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
+            if (rowState.originCount > 0) {
+                OriginBadge(rowState.originCount)
+            }
         }
+    }
+}
+
+/** 来源数徽标（旧 `bv_originCount`）：锚定标题行 end；count=0 按旧 BadgeView 口径隐藏。 */
+@Composable
+private fun OriginBadge(count: Int) {
+    Box(
+        modifier = Modifier
+            .padding(start = ComponentTokens.spaceXs)
+            .clip(CircleShape)
+            .background(ComponentTokens.colorDivider)
+            .padding(horizontal = 6.dp, vertical = 2.dp),
+    ) {
+        androidx.compose.foundation.text.BasicText(
+            text = count.toString(),
+            style = TextStyle(
+                color = ComponentTokens.textSecondary,
+                fontSize = 11.sp,
+                fontFamily = FontFamily.SansSerif,
+            ),
+        )
     }
 }
 
