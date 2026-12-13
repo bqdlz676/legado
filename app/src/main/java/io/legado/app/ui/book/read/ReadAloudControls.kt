@@ -28,13 +28,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.IntOffset
@@ -265,6 +270,8 @@ class ReadAloudControls(
                     .offset { IntOffset(barOffsetX.roundToInt(), barOffsetY.roundToInt()) }
                     .width(barWdp)
                     .height(barHdp)
+                    // 测试定位物：旧浮条容器 id read_aloud_float_bar_container，仅承载测试匹配，不改布局/行为。
+                    .testTag("read_aloud_float_bar_container")
                     .pointerInput(dragEnabled, showPause, compact) {
                         if (dragEnabled) {
                             detectDragGestures(
@@ -312,6 +319,8 @@ class ReadAloudControls(
                             },
                             fg = fg,
                             onClick = ::onBackToSpeech,
+                            rowTag = "ll_back_to_speech",
+                            textTag = "tv_back_to_speech",
                         )
                         BarDivider(fg)
                         ActionItem(
@@ -323,6 +332,8 @@ class ReadAloudControls(
                             },
                             fg = fg,
                             onClick = ::onReadFromHere,
+                            rowTag = "ll_read_from_here",
+                            textTag = "tv_read_from_here",
                         )
                     }
                 }
@@ -341,7 +352,10 @@ class ReadAloudControls(
                     onClick = ::onPauseToggle,
                     onLongClick = ::onPauseLongClick,
                 )
-                .padding(padDp.dp),
+                .padding(padDp.dp)
+                // 测试定位物：旧暂停钮 id iv_pause_aloud；Role.Button 供读屏/测试识别为可点按钮。
+                .testTag("iv_pause_aloud")
+                .semantics { role = Role.Button },
             contentAlignment = Alignment.Center,
         ) {
             Image(
@@ -359,6 +373,8 @@ class ReadAloudControls(
         labelRes: Int,
         fg: Color,
         onClick: () -> Unit,
+        rowTag: String? = null,
+        textTag: String? = null,
     ) {
         val density = LocalDensity.current
         val padHdp = ((if (compact) 2f else 8f) * scale).dpToPx() / density.density
@@ -366,7 +382,8 @@ class ReadAloudControls(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .combinedClickable(onClick = onClick)
-                .padding(horizontal = padHdp.dp, vertical = 0.dp),
+                .padding(horizontal = padHdp.dp, vertical = 0.dp)
+                .then(if (rowTag != null) Modifier.testTag(rowTag) else Modifier),
         ) {
             if (!compact) {
                 Image(
@@ -379,6 +396,7 @@ class ReadAloudControls(
             }
             BasicText(
                 text = context.getString(labelRes),
+                modifier = if (textTag != null) Modifier.testTag(textTag) else Modifier,
                 style = TextStyle(
                     color = fg,
                     fontSize = ((if (compact) 22f else 14f) * scale).sp,
@@ -397,7 +415,9 @@ class ReadAloudControls(
             Modifier
                 .width(1.dp)
                 .height(dividerHdp.dp)
-                .background(fg.copy(alpha = .3f)),
+                .background(fg.copy(alpha = .3f))
+                // 测试定位物：旧分隔线 id v_bar_divider，仅承载测试匹配，不改视觉/行为。
+                .testTag("v_bar_divider"),
         )
     }
 }

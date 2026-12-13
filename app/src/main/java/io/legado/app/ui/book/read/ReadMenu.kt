@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -538,13 +539,25 @@ class ReadMenu @JvmOverloads constructor(
                     }
                 )
             }
-            InkIconButton(onClick = { runMenuOut { callBack.showBookMemo() } }) {
+            InkIconButton(
+                onClick = { runMenuOut { callBack.showBookMemo() } },
+                // 测试定位物：旧备忘录条目 id ll_memo，仅承载测试匹配，不改视觉/行为。
+                modifier = Modifier.testTag("ll_memo"),
+            ) {
                 ActionLabel(context.getString(R.string.book_memo))
             }
-            InkIconButton(onClick = { runMenuOut { callBack.showReadStyle() } }) {
+            InkIconButton(
+                onClick = { runMenuOut { callBack.showReadStyle() } },
+                // 测试定位物：旧字体条目 id ll_font，仅承载测试匹配，不改视觉/行为。
+                modifier = Modifier.testTag("ll_font"),
+            ) {
                 ActionLabel(context.getString(R.string.text_font))
             }
-            InkIconButton(onClick = { runMenuOut { callBack.showMoreSetting() } }) {
+            InkIconButton(
+                onClick = { runMenuOut { callBack.showMoreSetting() } },
+                // 测试定位物：旧设置条目 id ll_setting，仅承载测试匹配，不改视觉/行为。
+                modifier = Modifier.testTag("ll_setting"),
+            ) {
                 ActionLabel(context.getString(R.string.setting))
             }
         }
