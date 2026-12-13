@@ -125,8 +125,8 @@ class SourceManualReplacementUiTest {
             withImport(rss) { host ->
                 val code = host.open(0)
                 main {
-                    code.binding.cbSourceReplacementPreview.isChecked = false
-                    code.binding.codeView.setText(GSON.toJson(source(rss, 0, "Edited Seed0")))
+                    code.setReplacementPreviewChecked(false)
+                    code.setCodeText(GSON.toJson(source(rss, 0, "Edited Seed0")))
                 }
                 withBlockedSourceRules { entered, release ->
                     host.menu(if (manual) R.id.menu_manual_replace_rule else R.id.menu_effective_replaces,
@@ -261,8 +261,8 @@ class SourceManualReplacementUiTest {
             host.ready()
             var code = host.open(0)
             main {
-                code.binding.cbSourceReplacementPreview.isChecked = false
-                code.binding.codeView.setText(GSON.toJson(source(rss, 0, "Edited Seed0")))
+                code.setReplacementPreviewChecked(false)
+                code.setCodeText(GSON.toJson(source(rss, 0, "Edited Seed0")))
             }
             host.menu(R.id.menu_manual_replace_rule, code)
             manual = host.child()
@@ -289,7 +289,7 @@ class SourceManualReplacementUiTest {
             code = host.child()
             host.ready(code)
             main { assertTrue(code.currentOriginalCode().contains("Edited Seed0")) }
-            main { code.binding.cbSourceReplacementPreview.isChecked = false }
+            main { code.setReplacementPreviewChecked(false) }
             onView(withId(R.id.menu_fullscreen_edit)).inRoot(isDialog()).perform(click())
             var editor: CodeEditor? = null
             await("Manual source editor missing") {
@@ -309,8 +309,8 @@ class SourceManualReplacementUiTest {
             host.names("Editor Seed+0", "Seed+1")
             main { assertTrue(code.currentOriginalCode().contains("Editor Seed0")) }
             main {
-                code.binding.cbSourceReplacementPreview.isChecked = false
-                code.binding.codeView.setText("{ invalid draft")
+                code.setReplacementPreviewChecked(false)
+                code.setCodeText("{ invalid draft")
             }
             host.menu(R.id.menu_manual_replace_rule, code)
             main {
