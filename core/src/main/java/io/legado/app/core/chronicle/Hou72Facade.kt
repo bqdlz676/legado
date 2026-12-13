@@ -22,7 +22,8 @@ package io.legado.app.core.chronicle
 object Hou72Facade {
 
     /** 节气总数：二十四节气。 */
-    const val TERM_COUNT: Int = SolarTermPhenologyContract.Contract.TERM_ORDER.size
+    // TERM_ORDER 是运行期 List，取 size 不是编译期常量，故不能写 const val（写 const 会编译失败）。
+    val TERM_COUNT: Int = SolarTermPhenologyContract.Contract.TERM_ORDER.size
 
     /** 每节气候数：三候（初候 / 二候 / 三候）。 */
     const val HOU_PER_TERM: Int = SolarTermPhenologyContract.Contract.HOU_PER_TERM
