@@ -37,9 +37,9 @@ import kotlinx.coroutines.launch
  * 订阅源管理（落文 Compose 壳宿主）。
  *
  * 走 [BaseActivity] 双路分派：[isComposeContentView] = true，根视图由 [renderCompose] 的
- * `setContent` 装配，不再挂 ViewBinding。源数据 / 启停 / 置顶 / 删除 / 分组写入仍走
- * [RssSourceViewModel] 与 `rssSourceDao`；导入（本地 / 在线 / 二维码）、分组管理、导入默认源
- * 的入口与回调原样保留。批量多选、拖拽排序、导出分享等进阶动作沿用旧控制器，本轮 Compose
+ * `setContent` 装配，不再挂 ViewBinding。源数据 / 启停 / 置顶 / 置底 / 排序移动 / 删除 /
+ * 分组写入仍走 [RssSourceViewModel] 与 `rssSourceDao`；导入（本地 / 在线 / 二维码）、分组管理、
+ * 导入默认源的入口与回调原样保留。批量多选、导出分享等进阶动作沿用旧控制器，本轮 Compose
  * 壳未复制其选择态（见交付报告）。
  */
 class RssSourceActivity : BaseActivity<ViewBinding>() {
@@ -52,6 +52,9 @@ class RssSourceActivity : BaseActivity<ViewBinding>() {
     private var errorState by mutableStateOf<String?>(null)
     private var offline by mutableStateOf(false)
     private var loading by mutableStateOf(false)
+
+    /** 当前搜索过滤词：等价旧 SearchView.query，刷新 / 排序落盘后回流同一过滤条件。 */
+    private var lastQuery: String? = null
 
     private var sourceFlowJob: Job? = null
 
@@ -92,9 +95,12 @@ class RssSourceActivity : BaseActivity<ViewBinding>() {
                 },
                 onToggleEnable = { source -> viewModel.enable(source.sourceUrl, !source.enabled) },
                 onTop = { source -> viewModel.topSource(source) },
+                onBottom = { source -> viewModel.bottomSource(source) },
+                onMove = { source, up -> moveSource(source, up) },
                 onDelete = { source -> delSourceDialog(source) },
-                onRetry = { upSourceFlow() },
-                onQueryChange = { upSourceFlow(it) },
+                onReload = { upSourceFlow(lastQuery) },
+                onRetry = { upSourceFlow(lastQuery) },
+                onQueryChange = { lastQuery = it; upSourceFlow(it) },
             )
         }
     }
@@ -159,5 +165,21 @@ class RssSourceActivity : BaseActivity<ViewBinding>() {
     /** 行内启停：等价旧行开关回调，按入参显式落库启停态。 */
     fun setSourceEnabled(sourceUrl: String, enabled: Boolean) {
         viewModel.enable(sourceUrl, enabled)
+    }
+
+    /**
+     * 上移 / 下移一格：承接旧 `RssSourceAdapter.CallBack.move`（拖拽落盘后回调）。
+     * 邻居在当前可见快照里取；落库交 [RssSourceViewModel.move] 事务内按相对位置重写
+     * `customOrder`，`onFinally` 回流当前搜索过滤（等价旧拖拽结束后的 `reload()`）。
+     * 无邻居（已在顶 / 底）时直接收口，不发起空移动。
+     */
+    private fun moveSource(source: RssSource, up: Boolean) {
+        val index = sourcesState.indexOfFirst { it.sourceUrl == source.sourceUrl }
+        if (index < 0) return
+        val neighborIndex = if (up) index - 1 else index + 1
+        val neighbor = sourcesState.getOrNull(neighborIndex) ?: return
+        viewModel.move(source.sourceUrl, neighbor.sourceUrl, after = !up) {
+            upSourceFlow(lastQuery)
+        }
     }
 }

@@ -2,6 +2,7 @@ package io.legado.app.ui.rss.source.manage.ink
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberScrollState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,10 +54,12 @@ import io.legado.app.ui.rss.ink.rssTertiary
  * 落文 · 订阅源管理 Compose 新壳。
  *
  * 书卷式条目：书脊 + 源名 + 分组 / 更新时间；右侧动作点进入编辑，启用态以暖金小点标注。
- * 顶部动作槽：新增 / 导入（本地 / 在线 / 二维码）/ 分组管理 / 导入默认源。批量多选、
- * 拖拽排序、导出分享等进阶动作沿用宿主旧控制器，本轮壳内未复制其选择态（见交付报告）。
+ * 顶部动作槽：新增 / 导入（本地 / 在线 / 二维码）/ 分组管理 / 导入默认源 / 刷新。批量多选、
+ * 导出分享等进阶动作沿用宿主旧控制器，本轮壳内未复制其选择态（见交付报告）。
  *
- * 接线：列表与动作回调交宿主 ViewModel / DAO；壳内不复制源数据状态。
+ * 接线：列表与动作回调交宿主 ViewModel / DAO；壳内不复制源数据状态。行内动作承接旧
+ * `RssSourceAdapter.CallBack`：置顶 / 置底 / 上移 / 下移（相对排序）/ 启停 / 编辑 / 删除；
+ * 刷新回流当前过滤条件；多选计数徽标在新壳无对应选择态元素（见交付报告）。
  */
 @Composable
 fun RssSourceManageShell(
@@ -72,7 +76,10 @@ fun RssSourceManageShell(
     onEdit: (RssSource) -> Unit,
     onToggleEnable: (RssSource) -> Unit,
     onTop: (RssSource) -> Unit,
+    onBottom: (RssSource) -> Unit,
+    onMove: (RssSource, Boolean) -> Unit,
     onDelete: (RssSource) -> Unit,
+    onReload: () -> Unit,
     onRetry: () -> Unit,
     onQueryChange: (String) -> Unit,
 ) {
@@ -89,6 +96,7 @@ fun RssSourceManageShell(
             onImportQr = onImportQr,
             onGroupManage = onGroupManage,
             onImportDefault = onImportDefault,
+            onReload = onReload,
         )
         if (sources.isNotEmpty()) {
             // 本地源流已有条目：离线 / 错误只出顶部轻提示条，源列表照常渲染滚动。
@@ -105,6 +113,8 @@ fun RssSourceManageShell(
                         onEdit = { onEdit(source) },
                         onToggleEnable = { onToggleEnable(source) },
                         onTop = { onTop(source) },
+                        onBottom = { onBottom(source) },
+                        onMove = { up -> onMove(source, up) },
                         onDelete = { onDelete(source) },
                     )
                 }
@@ -148,6 +158,7 @@ private fun ManageTopBar(
     onImportQr: () -> Unit,
     onGroupManage: () -> Unit,
     onImportDefault: () -> Unit,
+    onReload: () -> Unit,
 ) {
     Column(Modifier.fillMaxWidth().background(rssSurface).padding(rssGap)) {
         BasicTextField(
@@ -171,13 +182,17 @@ private fun ManageTopBar(
             },
         )
         Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             ManageAction("新增", onAdd)
             ManageAction("本地导入", onImportLocal)
             ManageAction("在线导入", onImportOnline)
             ManageAction("扫码", onImportQr)
             ManageAction("分组", onGroupManage)
             ManageAction("默认源", onImportDefault)
+            ManageAction("刷新", onReload)
         }
     }
 }
@@ -199,42 +214,53 @@ private fun ManageAction(label: String, onClick: () -> Unit) {
     }
 }
 
-/** 管理条目：书脊 + 源名 + 元信息；右侧编辑 / 置顶 / 启停 / 删除动作点。 */
+/** 管理条目：书脊 + 源名 + 元信息；主行动作编辑 / 启停 / 删除，次行承接置顶 / 置底 / 上移 / 下移。 */
 @Composable
 private fun ManageRow(
     source: RssSource,
     onEdit: () -> Unit,
     onToggleEnable: () -> Unit,
     onTop: () -> Unit,
+    onBottom: () -> Unit,
+    onMove: (Boolean) -> Unit,
     onDelete: () -> Unit,
 ) {
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(rssCardRadius))
             .background(rssSurface)
             .padding(horizontal = 14.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(2.dp).height(34.dp).background(rssGold))
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            BasicText(
-                text = source.sourceName.ifBlank { source.sourceUrl },
-                style = TextStyle(fontFamily = rssSerifFamily, fontSize = 16.sp, color = rssInk),
-            )
-            Spacer(Modifier.height(4.dp))
-            BasicText(
-                text = formatUpdateTime(source.lastUpdateTime),
-                style = TextStyle(fontFamily = rssSerifFamily, fontSize = 12.sp, color = rssTertiary),
-            )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.width(2.dp).height(34.dp).background(rssGold))
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                BasicText(
+                    text = source.sourceName.ifBlank { source.sourceUrl },
+                    style = TextStyle(fontFamily = rssSerifFamily, fontSize = 16.sp, color = rssInk),
+                )
+                Spacer(Modifier.height(4.dp))
+                BasicText(
+                    text = formatUpdateTime(source.lastUpdateTime),
+                    style = TextStyle(fontFamily = rssSerifFamily, fontSize = 12.sp, color = rssTertiary),
+                )
+            }
+            if (source.enabled) RssGoldDotCompat()
+            Spacer(Modifier.width(8.dp))
+            ManageAction("编辑", onEdit)
+            ManageAction(if (source.enabled) "停用" else "启用", onToggleEnable)
+            ManageAction("删除", onDelete)
         }
-        if (source.enabled) RssGoldDotCompat()
-        Spacer(Modifier.width(8.dp))
-        ManageAction("编辑", onEdit)
-        ManageAction("置顶", onTop)
-        ManageAction(if (source.enabled) "停用" else "启用", onToggleEnable)
-        ManageAction("删除", onDelete)
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            horizontalArrangement = Arrangement.End,
+        ) {
+            ManageAction("置顶", onTop)
+            ManageAction("置底", onBottom)
+            ManageAction("上移", { onMove(true) })
+            ManageAction("下移", { onMove(false) })
+        }
     }
 }
 
