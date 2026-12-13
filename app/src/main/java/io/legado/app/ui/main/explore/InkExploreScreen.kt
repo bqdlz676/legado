@@ -60,8 +60,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.card.CardTokens
 import io.legado.app.ui.components.EasternTokens
+import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.rememberSpringEnter
+import io.legado.app.ui.components.springEnter
 import io.legado.app.ui2.emptystate.EmptyStateVariants
 import io.legado.app.ui2.emptystate.EmptyVariant
+import io.legado.app.ui2.skin.compose.LocalSkin
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -103,6 +107,10 @@ fun InkExploreScreen(
     /** 生字本入口点击：挂点未接线时传 null，卡片仍有按压态但不做事。 */
     onNotebookClick: (() -> Unit)? = null,
 ) {
+    val palette = LocalSkin.current.palette
+    // 页面入场弹簧：复用仓内既有 rememberSpringEnter 先例（与我的 / 搜索页同口径），
+    // 透明度 + 微缩放 + 上浮位移全由弹簧进度派生，不另造动效体系。
+    val enter = rememberSpringEnter(visible = true)
     // 手卷的滑动位置提到页面层持有：`ContentRoll` 只在 Content 分支里存在，状态切换
     // （Loading↔Content、Error→Content）时它会离开组合，`rememberLazyListState` 跟着丢，
     // 用户滑到第 6 列「最近更新」再点一次重试，就被送回第 1 列——这不是"重新加载"的证据，
@@ -111,7 +119,8 @@ fun InkExploreScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(InkExploreTokens.BgPage)
+            .background(Color(palette.paperBase))
+            .springEnter(enter),
     ) {
         // 过渡按「相位」而不是按 state 实例做目标是关键：state 是 data class 风格的 Content，
         // 每次刷新成功都是一个新实例，若直接把 state 当 crossfade 目标，内容→内容的刷新也会播 350ms 淡入，
@@ -130,7 +139,7 @@ fun InkExploreScreen(
                     // 过渡尾巴上旧相位已经过期：给一帧纸面，不给崩溃。
                     val content = state as? ExploreLoadState.Content
                     if (content == null) {
-                        Box(Modifier.fillMaxSize().background(InkExploreTokens.BgPage))
+                        Box(Modifier.fillMaxSize().background(Color(palette.paperBase)))
                     } else if (content.battles.isEmpty() &&
                         content.classics.isEmpty() &&
                         content.topics.isEmpty()
@@ -225,6 +234,7 @@ private fun ContentRoll(
     updates: List<UpdateItemSource> = emptyList(),
     onNotebookClick: (() -> Unit)? = null,
 ) {
+    val palette = LocalSkin.current.palette
     // 横向手卷用 LazyRow + 吸附：松手后停在列边界，不会半列卡在屏幕中间；
     // 吸附参数复用 Compose 官方 SnapFlingBehavior（与本包战役横条同一套），不另写弹簧常数。
     // listState 由调用方持有（跨 Loading/Content 保位），这里只派生吸附行为。
@@ -240,14 +250,14 @@ private fun ContentRoll(
             .fillMaxSize()
             // 底色自己铺一层：拖到尽头时系统 overscroll 拉伸露出的是这一层纸色，
             // 不是窗口白底——否则「到头」会被误读成「内容没了」。
-            .background(InkExploreTokens.BgPage)
+            .background(Color(palette.paperBase))
             .padding(vertical = 18.dp),
         state = listState,
         flingBehavior = snap,
         // 首尾各留一个 PagePadding：第一列不贴边、末列不顶格；
         // 同时吸附停位以内容区左缘为基准，首列能准确停到气口内侧。
-        contentPadding = PaddingValues(horizontal = InkExploreTokens.PagePadding),
-        horizontalArrangement = Arrangement.spacedBy(InkExploreTokens.CardGap),
+        contentPadding = PaddingValues(horizontal = ComponentTokens.spaceXl),
+        horizontalArrangement = Arrangement.spacedBy(CardTokens.cardGap),
     ) {
         // 每列必须带 key。马恩党史列是条件列（`heroDrafts` 空时不发），刷新后它一出现/一消失，
         // 后面所有列的位置就整体挪一格；LazyRow 默认按序号复用组合与 saved state，
@@ -318,7 +328,7 @@ private fun ContentRoll(
                 .fillMaxHeight()
                 .background(
                     Brush.horizontalGradient(
-                        listOf(Color.Transparent, InkExploreTokens.BgPage)
+                        listOf(Color.Transparent, Color(palette.paperBase))
                     )
                 )
         )
@@ -360,6 +370,7 @@ private fun TitleColumn(
     width: Dp = 76.dp,
     onSearchClick: (() -> Unit)?,
 ) {
+    val palette = LocalSkin.current.palette
     // 日期戳跨天要自己翻：原来只在首次组合时取一次，用户挂着页面过零点，
     // 「今天」还停在昨天，比不显示更糟。每分钟对一次，只有跨天那一拍才真的变。
     var stamp by remember { mutableStateOf(todayStamp()) }
@@ -384,7 +395,7 @@ private fun TitleColumn(
             Modifier
                 .width(3.dp)
                 .height(22.dp)
-                .background(InkExploreTokens.TextAccent)
+                .background(Color(palette.accent))
         )
         Spacer(Modifier.height(12.dp))
         // 竖排「发／现」是两个基本文本，读屏会念成「发 现」再补一句「斜杠」；合并成一个语义节点。
@@ -396,7 +407,7 @@ private fun TitleColumn(
                 fontWeight = FontWeight.SemiBold,
                 fontSize = CardTokens.text22,
                 lineHeight = 28.sp,
-                color = InkExploreTokens.TextPrimary,
+                color = Color(palette.textPrimary),
             ),
         )
         }
@@ -408,7 +419,7 @@ private fun TitleColumn(
                 style = TextStyle(
                     fontFamily = FontFamily.Serif,
                     fontSize = CardTokens.text10,
-                    color = InkExploreTokens.TextTertiary,
+                    color = Color(palette.textTertiary),
                 ),
             )
         }
@@ -435,7 +446,7 @@ private fun TitleColumn(
                         fontFamily = FontFamily.Serif,
                         fontSize = CardTokens.text12,
                         lineHeight = 16.sp,
-                        color = InkExploreTokens.BrandCopper,
+                        color = Color(palette.gold3),
                     ),
                 )
             }
@@ -449,13 +460,14 @@ private fun TitleColumn(
  */
 @Composable
 private fun GlanceColumn(state: ExploreLoadState.Content) {
+    val palette = LocalSkin.current.palette
     Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier
                     .width(3.dp)
                     .height(16.dp)
-                    .background(InkExploreTokens.ColorDivider)
+                    .background(Color(palette.strokeHairline))
             )
             Spacer(Modifier.width(10.dp))
             BasicText(
@@ -464,7 +476,7 @@ private fun GlanceColumn(state: ExploreLoadState.Content) {
                     fontFamily = FontFamily.Serif,
                     fontSize = CardTokens.text14,
                     fontWeight = FontWeight.SemiBold,
-                    color = InkExploreTokens.TextPrimary,
+                    color = Color(palette.textPrimary),
                 ),
             )
         }
@@ -478,7 +490,7 @@ private fun GlanceColumn(state: ExploreLoadState.Content) {
             style = TextStyle(
                 fontFamily = FontFamily.Serif,
                 fontSize = CardTokens.text10,
-                color = InkExploreTokens.TextTertiary,
+                color = Color(palette.textTertiary),
             ),
         )
     }
@@ -486,6 +498,7 @@ private fun GlanceColumn(state: ExploreLoadState.Content) {
 
 @Composable
 private fun GlanceRow(label: String, count: Int) {
+    val palette = LocalSkin.current.palette
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -501,7 +514,7 @@ private fun GlanceRow(label: String, count: Int) {
             style = TextStyle(
                 fontFamily = FontFamily.Serif,
                 fontSize = CardTokens.text12,
-                color = InkExploreTokens.TextSecondary,
+                color = Color(palette.textSecondary),
             ),
         )
         Spacer(Modifier.weight(1f))
@@ -511,7 +524,7 @@ private fun GlanceRow(label: String, count: Int) {
                 fontFamily = FontFamily.Serif,
                 fontSize = if (count > 0) CardTokens.text14 else CardTokens.text10,
                 fontWeight = if (count > 0) FontWeight.SemiBold else FontWeight.Normal,
-                color = if (count > 0) InkExploreTokens.TextPrimary else InkExploreTokens.TextTertiary,
+                color = if (count > 0) Color(palette.textPrimary) else Color(palette.textTertiary),
             ),
         )
     }
@@ -523,13 +536,14 @@ private fun GlanceRow(label: String, count: Int) {
  */
 @Composable
 private fun UpdatesColumn(updates: List<UpdateItemSource> = emptyList()) {
+    val palette = LocalSkin.current.palette
     Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier
                     .width(3.dp)
                     .height(16.dp)
-                    .background(InkExploreTokens.ColorDivider)
+                    .background(Color(palette.strokeHairline))
             )
             Spacer(Modifier.width(10.dp))
             BasicText(
@@ -538,7 +552,7 @@ private fun UpdatesColumn(updates: List<UpdateItemSource> = emptyList()) {
                     fontFamily = FontFamily.Serif,
                     fontSize = CardTokens.text14,
                     fontWeight = FontWeight.SemiBold,
-                    color = InkExploreTokens.TextPrimary,
+                    color = Color(palette.textPrimary),
                 ),
             )
         }
@@ -550,7 +564,7 @@ private fun UpdatesColumn(updates: List<UpdateItemSource> = emptyList()) {
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(CardTokens.cardRadius))
-                .background(InkExploreTokens.BgSurface)
+                .background(Color(palette.paperRaised))
                 .padding(CardTokens.cardGap)
         ) {
             Column {
@@ -558,7 +572,7 @@ private fun UpdatesColumn(updates: List<UpdateItemSource> = emptyList()) {
                     Modifier
                         .width(14.dp)
                         .height(1.dp)
-                        .background(InkExploreTokens.BrandGold.copy(alpha = 0.5f))
+                        .background(Color(palette.gold1).copy(alpha = 0.5f))
                 )
                 Spacer(Modifier.height(8.dp))
                 BasicText(
@@ -568,7 +582,7 @@ private fun UpdatesColumn(updates: List<UpdateItemSource> = emptyList()) {
                     style = TextStyle(
                         fontFamily = FontFamily.Serif,
                         fontSize = CardTokens.text11,
-                        color = InkExploreTokens.TextTertiary,
+                        color = Color(palette.textTertiary),
                     ),
                 )
                 Spacer(Modifier.height(6.dp))
@@ -577,7 +591,7 @@ private fun UpdatesColumn(updates: List<UpdateItemSource> = emptyList()) {
                     style = TextStyle(
                         fontFamily = FontFamily.Serif,
                         fontSize = CardTokens.text10,
-                        color = InkExploreTokens.TextTertiary,
+                        color = Color(palette.textTertiary),
                     ),
                 )
             }
@@ -596,7 +610,7 @@ private fun UpdatesColumn(updates: List<UpdateItemSource> = emptyList()) {
                         style = TextStyle(
                             fontFamily = FontFamily.Serif,
                             fontSize = CardTokens.text12,
-                            color = InkExploreTokens.TextPrimary,
+                            color = Color(palette.textPrimary),
                         ),
                     )
                     Spacer(Modifier.height(3.dp))
@@ -607,7 +621,7 @@ private fun UpdatesColumn(updates: List<UpdateItemSource> = emptyList()) {
                         style = TextStyle(
                             fontFamily = FontFamily.Serif,
                             fontSize = CardTokens.text10,
-                            color = InkExploreTokens.TextTertiary,
+                            color = Color(palette.textTertiary),
                         ),
                     )
                 }
@@ -625,6 +639,7 @@ private fun UpdatesColumn(updates: List<UpdateItemSource> = emptyList()) {
  */
 @Composable
 private fun NotebookColumn(entryCount: Int?, onClick: (() -> Unit)? = null) {
+    val palette = LocalSkin.current.palette
     val interaction = rememberInkCardInteraction()
     // 入口卡同样要有按压回执。真挂点未接时 Host 仍会给一句提示，所以这里不会出现「点了完全没动静」的死卡；
     // 但只有提示语、卡面零变化时，用户会先怀疑自己点偏，然后才看到提示——先给手感，再给文字。
@@ -635,7 +650,7 @@ private fun NotebookColumn(entryCount: Int?, onClick: (() -> Unit)? = null) {
                 Modifier
                     .width(3.dp)
                     .height(16.dp)
-                    .background(InkExploreTokens.ColorDivider)
+                    .background(Color(palette.strokeHairline))
             )
             Spacer(Modifier.width(10.dp))
             BasicText(
@@ -644,7 +659,7 @@ private fun NotebookColumn(entryCount: Int?, onClick: (() -> Unit)? = null) {
                     fontFamily = FontFamily.Serif,
                     fontSize = CardTokens.text14,
                     fontWeight = FontWeight.SemiBold,
-                    color = InkExploreTokens.TextPrimary,
+                    color = Color(palette.textPrimary),
                 ),
             )
         }
@@ -654,10 +669,10 @@ private fun NotebookColumn(entryCount: Int?, onClick: (() -> Unit)? = null) {
                 .fillMaxWidth()
                 .alpha(dim)
                 .clip(RoundedCornerShape(CardTokens.cardRadius))
-                .background(InkExploreTokens.BgSurface)
+                .background(Color(palette.paperRaised))
                 .border(
                     width = 1.dp,
-                    color = InkExploreTokens.ColorDivider,
+                    color = Color(palette.strokeHairline),
                     shape = RoundedCornerShape(CardTokens.cardRadius),
                 )
                 .semantics {
@@ -685,7 +700,7 @@ private fun NotebookColumn(entryCount: Int?, onClick: (() -> Unit)? = null) {
                         fontFamily = FontFamily.Serif,
                         fontSize = CardTokens.text14,
                         fontWeight = FontWeight.SemiBold,
-                        color = InkExploreTokens.TextPrimary,
+                        color = Color(palette.textPrimary),
                     ),
                 )
                 Spacer(Modifier.height(6.dp))
@@ -695,7 +710,7 @@ private fun NotebookColumn(entryCount: Int?, onClick: (() -> Unit)? = null) {
                     style = TextStyle(
                         fontFamily = FontFamily.Serif,
                         fontSize = CardTokens.text10,
-                        color = InkExploreTokens.TextTertiary,
+                        color = Color(palette.textTertiary),
                     ),
                 )
             }
@@ -713,13 +728,14 @@ private fun HeroColumn(
     heroDrafts: List<io.legado.app.ui.main.discover.HeroCardDraft>,
     onHeroClick: (io.legado.app.ui.card.HeroKind) -> Unit,
 ) {
+    val palette = LocalSkin.current.palette
     Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier
                     .width(3.dp)
                     .height(16.dp)
-                    .background(InkExploreTokens.ColorDivider)
+                    .background(Color(palette.strokeHairline))
             )
             Spacer(Modifier.width(10.dp))
             BasicText(
@@ -728,7 +744,7 @@ private fun HeroColumn(
                     fontFamily = FontFamily.Serif,
                     fontSize = CardTokens.text14,
                     fontWeight = FontWeight.SemiBold,
-                    color = InkExploreTokens.TextPrimary,
+                    color = Color(palette.textPrimary),
                 ),
             )
         }
@@ -748,7 +764,7 @@ private fun HeroColumn(
                     .semantics { contentDescription = "${draft.title}，${draft.subtitle}" },
                 onClick = { onHeroClick(draft.kind) },
             )
-            Spacer(Modifier.height(InkExploreTokens.CardGap))
+            Spacer(Modifier.height(CardTokens.cardGap))
         }
     }
 }
@@ -762,13 +778,14 @@ private fun LibraryColumn(
     entries: List<ContentLibraryEntry>,
     onOpenLibrary: (ContentLibraryEntry) -> Unit,
 ) {
+    val palette = LocalSkin.current.palette
     Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier
                     .width(3.dp)
                     .height(16.dp)
-                    .background(InkExploreTokens.ColorDivider)
+                    .background(Color(palette.strokeHairline))
             )
             Spacer(Modifier.width(10.dp))
             BasicText(
@@ -777,7 +794,7 @@ private fun LibraryColumn(
                     fontFamily = FontFamily.Serif,
                     fontSize = CardTokens.text14,
                     fontWeight = FontWeight.SemiBold,
-                    color = InkExploreTokens.TextPrimary,
+                    color = Color(palette.textPrimary),
                 ),
             )
         }
@@ -791,10 +808,10 @@ private fun LibraryColumn(
                     .fillMaxWidth()
                     .alpha(dim)
                     .clip(RoundedCornerShape(CardTokens.cardRadius))
-                    .background(InkExploreTokens.BgSurface)
+                    .background(Color(palette.paperRaised))
                     .border(
                         width = 1.dp,
-                        color = InkExploreTokens.ColorDivider,
+                        color = Color(palette.strokeHairline),
                         shape = RoundedCornerShape(CardTokens.cardRadius),
                     )
                     .semantics { contentDescription = "${entry.title}，${entry.subtitle}" }
@@ -808,7 +825,7 @@ private fun LibraryColumn(
                             fontFamily = FontFamily.Serif,
                             fontSize = CardTokens.text14,
                             fontWeight = FontWeight.SemiBold,
-                            color = InkExploreTokens.TextPrimary,
+                            color = Color(palette.textPrimary),
                         ),
                     )
                     Spacer(Modifier.height(4.dp))
@@ -821,12 +838,12 @@ private fun LibraryColumn(
                         style = TextStyle(
                             fontFamily = FontFamily.Serif,
                             fontSize = CardTokens.text10,
-                            color = InkExploreTokens.TextTertiary,
+                            color = Color(palette.textTertiary),
                         ),
                     )
                 }
             }
-            Spacer(Modifier.height(InkExploreTokens.CardGap))
+            Spacer(Modifier.height(CardTokens.cardGap))
         }
     }
 }
@@ -834,13 +851,14 @@ private fun LibraryColumn(
 /** 六张标签卡列：两列栅格，每张卡只做跳转入口（索引:223 口径）。 */
 @Composable
 private fun TagColumn(onTagClick: (ExploreTag) -> Unit) {
+    val palette = LocalSkin.current.palette
     Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier
                     .width(3.dp)
                     .height(16.dp)
-                    .background(InkExploreTokens.ColorDivider)
+                    .background(Color(palette.strokeHairline))
             )
             Spacer(Modifier.width(10.dp))
             BasicText(
@@ -849,7 +867,7 @@ private fun TagColumn(onTagClick: (ExploreTag) -> Unit) {
                     fontFamily = FontFamily.Serif,
                     fontSize = CardTokens.text14,
                     fontWeight = FontWeight.SemiBold,
-                    color = InkExploreTokens.TextPrimary,
+                    color = Color(palette.textPrimary),
                 ),
             )
         }
@@ -860,14 +878,14 @@ private fun TagColumn(onTagClick: (ExploreTag) -> Unit) {
             listOf(ExploreTag.Artifact to "名物", ExploreTag.Battle to "战役"),
         )
         rows.forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(InkExploreTokens.CardGap)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(CardTokens.cardGap)) {
                 row.forEach { (tag, label) ->
                     TagCard(label = label, accent = tag == ExploreTag.Cpc) {
                         onTagClick(tag)
                     }
                 }
             }
-            Spacer(Modifier.height(InkExploreTokens.CardGap))
+            Spacer(Modifier.height(CardTokens.cardGap))
         }
     }
 }
@@ -896,6 +914,7 @@ private fun pressDimAlpha(pressed: Boolean): Float {
 /** 单张标签卡：竖排二字；党史卡走朱砂描边（原文-10:60「党史（朱砂边框毛玻璃底）」）。 */
 @Composable
 private fun TagCard(label: String, accent: Boolean, onClick: () -> Unit) {
+    val palette = LocalSkin.current.palette
     val interaction = rememberInkCardInteraction()
     val dim = pressDimAlpha(interaction.pressed)
     Box(
@@ -912,12 +931,12 @@ private fun TagCard(label: String, accent: Boolean, onClick: () -> Unit) {
             // 改成让纸色从卡面透出来（alpha 0.72）+ 顶部一道 1dp 高光，其余五张仍是实色 —— 一屏只有
             // 这一张像玻璃，正是规格要的差别，也不会让相邻卡显得脏。
             .background(
-                if (accent) InkExploreTokens.BgSurface.copy(alpha = 0.72f)
-                else InkExploreTokens.BgSurface
+                if (accent) Color(palette.paperRaised).copy(alpha = 0.72f)
+                else Color(palette.paperRaised)
             )
             .border(
                 width = 1.dp,
-                color = if (accent) InkExploreTokens.TextAccent else InkExploreTokens.ColorDivider,
+                color = if (accent) Color(palette.accent) else Color(palette.strokeHairline),
                 shape = RoundedCornerShape(CardTokens.cardRadius),
             )
             .semantics { contentDescription = "${label}标签卡" }
@@ -930,7 +949,7 @@ private fun TagCard(label: String, accent: Boolean, onClick: () -> Unit) {
                     .align(Alignment.TopCenter)
                     .fillMaxWidth()
                     .height(1.dp)
-                    .background(InkExploreTokens.BgPage.copy(alpha = 0.6f))
+                    .background(Color(palette.paperBase).copy(alpha = 0.6f))
             )
         }
         BasicText(
@@ -939,7 +958,7 @@ private fun TagCard(label: String, accent: Boolean, onClick: () -> Unit) {
                 fontFamily = FontFamily.Serif,
                 fontSize = CardTokens.text14,
                 lineHeight = 20.sp,
-                color = InkExploreTokens.TextPrimary,
+                color = Color(palette.textPrimary),
             ),
         )
     }
@@ -953,6 +972,7 @@ private fun TagCard(label: String, accent: Boolean, onClick: () -> Unit) {
  */
 @Composable
 private fun LoadingRoll(lowSpec: Boolean) {
+    val palette = LocalSkin.current.palette
     val band = rememberBandOffset(enabled = !lowSpec)
     // 骨架列宽跟着字号走，与真手卷同一套换算：否则 200% 字号下加载一结束，
     // 列会突然变宽，用户看到的是「刚才是压缩版」。
@@ -967,14 +987,14 @@ private fun LoadingRoll(lowSpec: Boolean) {
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .background(InkExploreTokens.BgPage)
+                .background(Color(palette.paperBase))
                 // 骨架不接手势：让用户滑骨架、滑到第 3 列时数据到了又跳回第 1 列，
                 // 比「骨架不能滑」更像出错。骨架只负责占位，内容一到就换成可滑的真手卷。
                 .horizontalScroll(rememberScrollState(), enabled = false)
                 // 气口加在容器上，而不是第一列内部：否则首列内缩 16dp、后面每列都少 16dp，
                 // 加载完成的瞬间各列会整体右移一格，看着像重排。
-                .padding(start = InkExploreTokens.PagePadding, top = 18.dp, bottom = 18.dp),
-            horizontalArrangement = Arrangement.spacedBy(InkExploreTokens.CardGap),
+                .padding(start = ComponentTokens.spaceXl, top = 18.dp, bottom = 18.dp),
+            horizontalArrangement = Arrangement.spacedBy(CardTokens.cardGap),
         ) {
             Column(
                 modifier = Modifier
@@ -1004,20 +1024,20 @@ private fun LoadingRoll(lowSpec: Boolean) {
                 SectionHeaderSkeleton()
                 Spacer(Modifier.height(12.dp))
                 BattleSkeletonCard(modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(InkExploreTokens.CardGap))
+                Spacer(Modifier.height(CardTokens.cardGap))
                 BattleSkeletonCard(modifier = Modifier.fillMaxWidth())
             }
             Column(modifier = Modifier.width(292.dp.fitted()).fillMaxHeight()) {
                 SectionHeaderSkeleton()
                 Spacer(Modifier.height(12.dp))
                 // 真实典籍栅格一行三张，骨架也三张；两张会在加载结束瞬间多出一列，像重排。
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd)) {
                     repeat(3) {
                         ClassicSkeletonCard(modifier = Modifier.weight(1f).height(112.dp))
                     }
                 }
-                Spacer(Modifier.height(InkExploreTokens.CardGap))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Spacer(Modifier.height(CardTokens.cardGap))
+                Row(horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd)) {
                     repeat(3) {
                         ClassicSkeletonCard(modifier = Modifier.weight(1f).height(112.dp))
                     }
@@ -1027,7 +1047,7 @@ private fun LoadingRoll(lowSpec: Boolean) {
                 SectionHeaderSkeleton()
                 Spacer(Modifier.height(12.dp))
                 TopicSkeletonCard(modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(InkExploreTokens.CardGap))
+                Spacer(Modifier.height(CardTokens.cardGap))
                 TopicSkeletonCard(modifier = Modifier.fillMaxWidth())
             }
         }
@@ -1042,7 +1062,7 @@ private fun LoadingRoll(lowSpec: Boolean) {
                             brush = Brush.linearGradient(
                                 colors = listOf(
                                     Color.Transparent,
-                                    CardTokens.warmGold.copy(alpha = CardTokens.skeletonBandAlpha),
+                                    Color(palette.gold1).copy(alpha = CardTokens.skeletonBandAlpha),
                                     Color.Transparent,
                                 ),
                                 start = Offset(x - 120f, 0f),
