@@ -1,9 +1,12 @@
 package io.legado.app.ui.codex
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +33,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -38,8 +43,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.model.bookshelf.BundledBookCatalog
-import io.legado.app.ui.components.EasternTokens
+import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkEmptyState
+import io.legado.app.ui.components.motion.InkMotion
+import io.legado.app.ui.components.rememberSpringEnter
+import io.legado.app.ui.components.springEnter
 import io.legado.app.ui.config.backuptool.BackupToolPanelHost
 import io.legado.app.ui.config.backuptool.BackupToolRoute
 import io.legado.app.ui.config.diag.DiagnosticPanelHost
@@ -48,6 +56,7 @@ import io.legado.app.ui.config.readercore.ReaderCorePanelHost
 import io.legado.app.ui.config.readercore.ReaderCorePanelRoute
 import io.legado.app.ui.main.library.LibraryCatalog
 import io.legado.app.ui.main.library.LibraryMode
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * 法典（器谱二级页）：设置页内嵌的馆藏总目浏览层。
@@ -57,8 +66,8 @@ import io.legado.app.ui.main.library.LibraryMode
  *    条目全部取真实资产或内核索引，不在本页编造条目。
  *  - 数据兜底：任一组装载异常 / 资产缺件都回落空列表，页面落 [InkEmptyState] 可读提示，
  *    不留白页、不抛异常到宿主；检索只做归一化包含匹配。
- *  - 视觉：绢帛底 / 墨字 / 暖金描边 / 茶玻遮罩，颜色只取 [EasternTokens]；版式与 X71 馆藏页同套
- *    卡片与分组件，不另造第二套视觉。
+ *  - 视觉：绢帛底 / 墨字 / 暖金描边 / 茶玻遮罩，颜色只取 [LocalSkin] 当前皮肤色板，
+ *    圆角与间距取 [ComponentTokens]；版式与 X71 馆藏页同套卡片与分组件，不另造第二套视觉。
  *
  * @param onBack 退出二级页回调，由宿主摘子树
  * @param modifier 页面外层修饰
@@ -118,10 +127,14 @@ fun InkCodexScreen(
         ruleError = null
     }
 
+    val enter = rememberSpringEnter(visible = true)
+    val palette = LocalSkin.current.palette
+
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(EasternTokens.paper),
+            .background(Color(palette.paperBase))
+            .springEnter(enter),
     ) {
         Column(Modifier.fillMaxSize()) {
             CodexTopBar(
@@ -129,12 +142,12 @@ fun InkCodexScreen(
                 count = source.size,
                 onBack = onBack,
             )
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(ComponentTokens.spaceLg))
             CodexSearchField(
                 query = query,
                 onQueryChange = { query = it },
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(ComponentTokens.spaceLg))
             CodexGroupTabs(
                 selected = group,
                 counts = mapOf(
@@ -144,7 +157,7 @@ fun InkCodexScreen(
                 ),
                 onSelect = { group = it },
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(ComponentTokens.spaceLg))
             when {
                 shown.isNotEmpty() -> CodexEntryList(entries = shown, onOpenRule = ::openRule)
                 else -> InkEmptyState(
@@ -266,38 +279,68 @@ private fun CodexTopBar(
     count: Int,
     onBack: () -> Unit,
 ) {
+    val palette = LocalSkin.current.palette
+    val reduced = LocalSkin.current.motion.reduced
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val overlayAlpha by animateFloatAsState(
+        targetValue = if (pressed) 1f else 0f,
+        animationSpec = InkMotion.pressFadeTween(),
+        label = "codex-back-press",
+    )
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.96f else 1f,
+        animationSpec = InkMotion.pressSpring(reduced),
+        label = "codex-back-scale",
+    )
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = ComponentTokens.spaceXl, vertical = ComponentTokens.spaceLg),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier = Modifier
                 .size(36.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .border(1.dp, EasternTokens.inkDivider, RoundedCornerShape(12.dp))
-                .clickable(onClick = onBack)
+                .graphicsLayer(scaleX = scale, scaleY = scale)
+                .clip(RoundedCornerShape(ComponentTokens.bubbleRadius))
+                .border(
+                    ComponentTokens.borderWidth,
+                    Color(palette.strokeHairline),
+                    RoundedCornerShape(ComponentTokens.bubbleRadius),
+                )
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = null,
+                    onClick = onBack,
+                )
                 .semantics { contentDescription = "返回" },
             contentAlignment = Alignment.Center,
         ) {
+            if (overlayAlpha > 0f) {
+                Box(
+                    Modifier.matchParentSize()
+                        .background(Color(palette.gold1).copy(alpha = 0.10f * overlayAlpha)),
+                )
+            }
             BasicText(
                 text = "‹",
                 style = TextStyle(
                     fontFamily = FontFamily.Serif,
                     fontSize = 20.sp,
-                    color = EasternTokens.ink,
+                    color = Color(palette.textPrimary),
                 ),
             )
         }
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(ComponentTokens.spaceLg))
         BasicText(
             text = title,
             style = TextStyle(
                 fontFamily = FontFamily.Serif,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = EasternTokens.ink,
+                color = Color(palette.textPrimary),
             ),
         )
         Spacer(Modifier.weight(1f))
@@ -306,7 +349,7 @@ private fun CodexTopBar(
             style = TextStyle(
                 fontFamily = FontFamily.Serif,
                 fontSize = 12.sp,
-                color = EasternTokens.muted,
+                color = Color(palette.textTertiary),
             ),
         )
     }
@@ -319,14 +362,19 @@ private fun CodexSearchField(
     query: String,
     onQueryChange: (String) -> Unit,
 ) {
+    val palette = LocalSkin.current.palette
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(EasternTokens.paperFrost)
-            .border(1.dp, EasternTokens.inkDivider, RoundedCornerShape(12.dp))
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = ComponentTokens.spaceXl)
+            .clip(RoundedCornerShape(ComponentTokens.bubbleRadius))
+            .background(Color(palette.paperRaised))
+            .border(
+                ComponentTokens.borderWidth,
+                Color(palette.strokeHairline),
+                RoundedCornerShape(ComponentTokens.bubbleRadius),
+            )
+            .padding(horizontal = ComponentTokens.spaceLg, vertical = ComponentTokens.spaceMd),
     ) {
         BasicTextField(
             value = query,
@@ -335,7 +383,7 @@ private fun CodexSearchField(
             textStyle = TextStyle(
                 fontFamily = FontFamily.Serif,
                 fontSize = 13.sp,
-                color = EasternTokens.ink,
+                color = Color(palette.textPrimary),
             ),
             decorationBox = { inner ->
                 if (query.isEmpty()) {
@@ -344,7 +392,7 @@ private fun CodexSearchField(
                         style = TextStyle(
                             fontFamily = FontFamily.Serif,
                             fontSize = 13.sp,
-                            color = EasternTokens.mutedSoft,
+                            color = Color(palette.textTertiary),
                         ),
                     )
                 }
@@ -366,8 +414,8 @@ private fun CodexGroupTabs(
     LazyRow(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(horizontal = ComponentTokens.spaceXl),
+        horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
     ) {
         items(CodexGroup.entries) { group ->
             CodexChip(
@@ -387,34 +435,64 @@ private fun CodexChip(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val background = if (selected) EasternTokens.goldGlow else EasternTokens.paperFrost
-    val stroke = if (selected) EasternTokens.goldStroke else EasternTokens.inkDivider
+    val palette = LocalSkin.current.palette
+    val reduced = LocalSkin.current.motion.reduced
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val overlayAlpha by animateFloatAsState(
+        targetValue = if (pressed) 1f else 0f,
+        animationSpec = InkMotion.pressFadeTween(),
+        label = "codex-chip-press",
+    )
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.96f else 1f,
+        animationSpec = InkMotion.pressSpring(reduced),
+        label = "codex-chip-scale",
+    )
+
+    val background = if (selected) Color(palette.glowWarm) else Color(palette.paperRaised)
+    val stroke = Color(palette.strokeHairline)
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(20.dp))
+            .graphicsLayer(scaleX = scale, scaleY = scale)
+            .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
             .background(background)
-            .border(1.dp, stroke, RoundedCornerShape(20.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 7.dp)
+            .border(
+                ComponentTokens.borderWidth,
+                stroke,
+                RoundedCornerShape(ComponentTokens.buttonRadius),
+            )
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick,
+            )
+            .padding(horizontal = ComponentTokens.spaceLg, vertical = ComponentTokens.spaceSm)
             .semantics { contentDescription = "$title，$count 条" },
     ) {
+        if (overlayAlpha > 0f) {
+            Box(
+                Modifier.matchParentSize()
+                    .background(Color(palette.gold1).copy(alpha = 0.10f * overlayAlpha)),
+            )
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             BasicText(
                 text = title,
                 style = TextStyle(
                     fontFamily = FontFamily.Serif,
                     fontSize = 13.sp,
-                    color = if (selected) EasternTokens.gold else EasternTokens.ink,
+                    color = if (selected) Color(palette.gold1) else Color(palette.textPrimary),
                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                 ),
             )
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(ComponentTokens.spaceSm))
             BasicText(
                 text = count.toString(),
                 style = TextStyle(
                     fontFamily = FontFamily.Serif,
                     fontSize = 11.sp,
-                    color = EasternTokens.mutedSoft,
+                    color = Color(palette.textTertiary),
                 ),
             )
         }
@@ -429,8 +507,8 @@ private fun ColumnScope.CodexEntryList(entries: List<CodexEntry>, onOpenRule: (C
         modifier = Modifier
             .fillMaxWidth()
             .weight(1f)
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(horizontal = ComponentTokens.spaceXl),
+        verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceLg),
     ) {
         items(entries, key = { "${it.title}::${it.subtitle}" }) { entry ->
             CodexEntryCard(
@@ -443,16 +521,46 @@ private fun ColumnScope.CodexEntryList(entries: List<CodexEntry>, onOpenRule: (C
 
 @Composable
 private fun CodexEntryCard(entry: CodexEntry, onClick: () -> Unit) {
+    val palette = LocalSkin.current.palette
+    val reduced = LocalSkin.current.motion.reduced
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val overlayAlpha by animateFloatAsState(
+        targetValue = if (pressed) 1f else 0f,
+        animationSpec = InkMotion.pressFadeTween(),
+        label = "codex-card-press",
+    )
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.98f else 1f,
+        animationSpec = InkMotion.pressSpring(reduced),
+        label = "codex-card-scale",
+    )
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(EasternTokens.paper)
-            .border(1.dp, EasternTokens.inkDivider, RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick)
-            .padding(14.dp)
+            .graphicsLayer(scaleX = scale, scaleY = scale)
+            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(Color(palette.paperRaised))
+            .border(
+                ComponentTokens.borderWidth,
+                Color(palette.strokeHairline),
+                RoundedCornerShape(ComponentTokens.cardRadius),
+            )
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick,
+            )
+            .padding(ComponentTokens.spaceLg)
             .semantics { contentDescription = "${entry.title}，${entry.subtitle}" },
     ) {
+        if (overlayAlpha > 0f) {
+            Box(
+                Modifier.matchParentSize()
+                    .background(Color(palette.gold1).copy(alpha = 0.10f * overlayAlpha)),
+            )
+        }
         Column {
             BasicText(
                 text = entry.title,
@@ -460,26 +568,26 @@ private fun CodexEntryCard(entry: CodexEntry, onClick: () -> Unit) {
                     fontFamily = FontFamily.Serif,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = EasternTokens.ink,
+                    color = Color(palette.textPrimary),
                 ),
             )
-            Spacer(Modifier.height(5.dp))
+            Spacer(Modifier.height(ComponentTokens.spaceSm))
             BasicText(
                 text = entry.subtitle,
                 style = TextStyle(
                     fontFamily = FontFamily.Serif,
                     fontSize = 12.sp,
-                    color = EasternTokens.muted,
+                    color = Color(palette.textSecondary),
                 ),
             )
             if (entry.footnote.isNotBlank()) {
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(ComponentTokens.spaceXs))
                 BasicText(
                     text = entry.footnote,
                     style = TextStyle(
                         fontFamily = FontFamily.Serif,
                         fontSize = 11.sp,
-                        color = EasternTokens.mutedSoft,
+                        color = Color(palette.textTertiary),
                     ),
                 )
             }
@@ -499,10 +607,13 @@ private fun CodexEntryCard(entry: CodexEntry, onClick: () -> Unit) {
  */
 @Composable
 private fun CodexRulePanelOverlay(rule: CodexEntry, onBack: () -> Unit) {
+    val palette = LocalSkin.current.palette
+    val enter = rememberSpringEnter(visible = true)
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(EasternTokens.paper),
+            .background(Color(palette.paperBase))
+            .springEnter(enter),
     ) {
         Column(Modifier.fillMaxSize()) {
             PanelReturnRow(onBack = onBack)
@@ -529,37 +640,67 @@ private fun CodexRulePanelOverlay(rule: CodexEntry, onBack: () -> Unit) {
 /** 面板内返回行：‹ 返回法典；点击只摘面板子树，法典页分组与检索状态保留。 */
 @Composable
 private fun PanelReturnRow(onBack: () -> Unit) {
+    val palette = LocalSkin.current.palette
+    val reduced = LocalSkin.current.motion.reduced
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val overlayAlpha by animateFloatAsState(
+        targetValue = if (pressed) 1f else 0f,
+        animationSpec = InkMotion.pressFadeTween(),
+        label = "codex-return-press",
+    )
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.96f else 1f,
+        animationSpec = InkMotion.pressSpring(reduced),
+        label = "codex-return-scale",
+    )
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = ComponentTokens.spaceXl, vertical = ComponentTokens.spaceLg),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier = Modifier
                 .size(36.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .border(1.dp, EasternTokens.inkDivider, RoundedCornerShape(12.dp))
-                .clickable(onClick = onBack)
+                .graphicsLayer(scaleX = scale, scaleY = scale)
+                .clip(RoundedCornerShape(ComponentTokens.bubbleRadius))
+                .border(
+                    ComponentTokens.borderWidth,
+                    Color(palette.strokeHairline),
+                    RoundedCornerShape(ComponentTokens.bubbleRadius),
+                )
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = null,
+                    onClick = onBack,
+                )
                 .semantics { contentDescription = "返回法典" },
             contentAlignment = Alignment.Center,
         ) {
+            if (overlayAlpha > 0f) {
+                Box(
+                    Modifier.matchParentSize()
+                        .background(Color(palette.gold1).copy(alpha = 0.10f * overlayAlpha)),
+                )
+            }
             BasicText(
                 text = "‹",
                 style = TextStyle(
                     fontFamily = FontFamily.Serif,
                     fontSize = 20.sp,
-                    color = EasternTokens.ink,
+                    color = Color(palette.textPrimary),
                 ),
             )
         }
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(ComponentTokens.spaceLg))
         BasicText(
             text = "返回法典",
             style = TextStyle(
                 fontFamily = FontFamily.Serif,
                 fontSize = 14.sp,
-                color = EasternTokens.muted,
+                color = Color(palette.textSecondary),
             ),
         )
     }
@@ -578,10 +719,13 @@ private fun UnknownPanelBody(title: String) {
 /** 路由解析失败提示叠层：可读文案 + 返回行，关闭后回到法典页。 */
 @Composable
 private fun CodexMessageOverlay(message: String, onBack: () -> Unit) {
+    val palette = LocalSkin.current.palette
+    val enter = rememberSpringEnter(visible = true)
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(EasternTokens.paper),
+            .background(Color(palette.paperBase))
+            .springEnter(enter),
     ) {
         Column(Modifier.fillMaxSize()) {
             PanelReturnRow(onBack = onBack)
