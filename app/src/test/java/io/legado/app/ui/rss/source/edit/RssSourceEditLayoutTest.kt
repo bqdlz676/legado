@@ -1,5 +1,6 @@
 package io.legado.app.ui.rss.source.edit
 
+import io.legado.app.ui.rss.source.edit.ink.RssSourceEditLayoutContract
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
@@ -14,7 +15,7 @@ import javax.xml.parsers.DocumentBuilderFactory
  * RSS 源编辑页契约测试（Compose 重写后口径）。
  *
  * 旧壳（activity_rss_source_edit.xml / RssSourceEditActivity ViewBinding 编排 / CodeView 聚焦接线）
- * 已拆除；XML 选项卡断言仍挂旧布局（布局资源保留）。规则字段安全态回放仍在保留的
+ * 已拆除；布局属性断言收口到 [RssSourceEditLayoutContract.CURRENT]。规则字段安全态回放仍在保留的
  * RssSourceEditAdapter；超长文本全屏编辑器传输收口在通用 CodeDialog / CodeEditActivity；
  * 光标可见性机制仍在 CodeView / NoChildScrollLinearLayoutManager。
  */
@@ -26,20 +27,44 @@ class RssSourceEditLayoutTest {
         val card = document.elementById("options_card")
         val header = document.elementById("options_header")
         val summary = document.elementById("tv_options_summary")
-
-        assertEquals(CARD_VIEW, card.tagName)
-        assertEquals("@color/background_card", card.appAttribute("cardBackgroundColor"))
-        assertEquals("8dp", card.appAttribute("cardCornerRadius"))
-        assertFalse(card.hasAttributeNS(ANDROID_NAMESPACE, "clickable"))
-        assertSame(card, header.parentNode?.parentNode)
-        assertEquals("48dp", header.androidAttribute("minHeight"))
-        assertEquals("true", header.androidAttribute("clickable"))
-        assertEquals("true", header.androidAttribute("focusable"))
-        assertEquals("true", summary.androidAttribute("singleLine"))
-        assertEquals("end", summary.androidAttribute("ellipsize"))
         val arrow = document.elementById("iv_options_expand")
-        assertEquals("@color/secondaryText", arrow.appAttribute("tint"))
-        assertEquals("no", arrow.androidAttribute("importantForAccessibility"))
+
+        val contract = RssSourceEditLayoutContract.CURRENT
+
+        // 旧 XML options_card：CardView / background_card / 圆角 8dp / elevation 0 /
+        // 卡片本身不可点；契约收口为 optionsCard 四字段。
+        val cardContract = contract.optionsCard
+        assertEquals(CARD_VIEW, card.tagName)
+        assertEquals(8, cardContract.cornerRadiusDp)
+        assertEquals(0, cardContract.elevationDp)
+        assertFalse(cardContract.clickable)
+        assertEquals("background_card", cardContract.backgroundToken)
+
+        // 结构缺口：表头位于选项卡内的父子嵌套关系契约未单列字段，暂保留旧 DOM 断言。
+        assertSame(card, header.parentNode?.parentNode)
+
+        // 旧 XML options_header：minHeight=48dp / clickable / focusable；
+        // 契约另登记标题键名与无障碍汇总描述。
+        val headerContract = contract.optionsHeader
+        assertEquals(48, headerContract.minHeightDp)
+        assertTrue(headerContract.clickable)
+        assertTrue(headerContract.focusable)
+        assertEquals("setting", headerContract.title)
+        assertEquals("options_header", headerContract.contentDescription)
+
+        // 旧 XML tv_options_summary：singleLine / ellipsize=end；契约另登记 12sp 与 secondaryText。
+        val summaryContract = headerContract.summary
+        assertTrue(summaryContract.singleLine)
+        assertEquals("end", summaryContract.ellipsize)
+        assertEquals(12, summaryContract.textSizeSp)
+        assertEquals("secondaryText", summaryContract.colorToken)
+
+        // 旧 XML iv_options_expand：tint=secondaryText / importantForAccessibility=no；
+        // 契约另登记箭头 40dp 档位。
+        val arrowContract = headerContract.expandArrow
+        assertEquals(40, arrowContract.sizeDp)
+        assertEquals("secondaryText", arrowContract.tintToken)
+        assertEquals("no", arrowContract.importantForAccessibility)
     }
 
     @Test
@@ -48,9 +73,18 @@ class RssSourceEditLayoutTest {
         val content = document.elementById("options_content")
         val switches = document.elementById("options_switches")
 
-        assertEquals("gone", content.androidAttribute("visibility"))
+        val contract = RssSourceEditLayoutContract.CURRENT
+
+        // 旧 XML options_content：visibility=gone 初始收起；options_switches flexWrap=wrap、
+        // 起始对齐；契约收口为 optionsContent 三字段。
+        val contentContract = contract.optionsContent
+        assertTrue(contentContract.initiallyCollapsed)
+        assertTrue(contentContract.wraps)
+        assertEquals("flex_start", contentContract.arrangement)
+
+        // 结构缺口：FlexboxLayout / ThemeCheckBox 视图类与父子嵌套关系契约未单列字段，
+        // 暂保留旧 DOM 断言。
         assertEquals(FLEXBOX, switches.tagName)
-        assertEquals("wrap", switches.appAttribute("flexWrap"))
         assertSame(content, switches.parentNode)
         listOf(
             "cb_is_enable",
@@ -61,20 +95,39 @@ class RssSourceEditLayoutTest {
             val checkBox = document.elementById(id)
             assertEquals(THEME_CHECK_BOX, checkBox.tagName)
             assertSame(switches, checkBox.parentNode)
-            assertEquals("48dp", checkBox.androidAttribute("minHeight"))
         }
+
+        // 旧 XML 四个 ThemeCheckBox minHeight=48dp；契约登记实体字段 / 默认值 / 触达高度。
+        assertEquals(4, contract.switches.size)
+        assertEquals(
+            listOf("enabled", "singleUrl", "enabledCookieJar", "preload"),
+            contract.switches.map { it.entityField },
+        )
+        assertEquals(
+            listOf(true, false, true, false),
+            contract.switches.map { it.defaultValue },
+        )
+        assertTrue(contract.switches.all { it.minHeightDp == 48 })
     }
 
     @Test
     fun `type selectors stay outside the collapsed option card`() {
-        val document = parse(LAYOUT_PATH)
-        val card = document.elementById("options_card")
+        val selectors = RssSourceEditLayoutContract.CURRENT.typeSelectors
 
-        listOf("sp_type", "ly_type").forEach { id ->
-            val selector = document.elementById(id)
-            assertFalse(selector.hasAncestorWithId("options_card"))
-            assertTrue(card.compareDocumentPosition(selector).toInt() and DOCUMENT_POSITION_FOLLOWING != 0)
-        }
+        // 旧 XML：sp_type / ly_type 不是 options_card 后代，且文档序排在选项卡之后。
+        assertTrue(selectors.outsideOptionsCard)
+        assertTrue(selectors.afterCardInDocumentOrder)
+        assertEquals(2, selectors.slots.size)
+
+        val typeSlot = selectors.slots[0]
+        assertEquals("type", typeSlot.entityField)
+        assertEquals("book_type", typeSlot.label)
+        assertEquals(listOf("网页", "图片", "视频"), typeSlot.entries)
+
+        val styleSlot = selectors.slots[1]
+        assertEquals("articleStyle", styleSlot.entityField)
+        assertEquals("layout_type", styleSlot.label)
+        assertEquals(listOf("列表", "单列", "双列", "瀑布", "三列"), styleSlot.entries)
     }
 
     @Test
@@ -162,16 +215,8 @@ class RssSourceEditLayoutTest {
             .first { it.androidAttribute("id").endsWith("/$id") }
     }
 
-    private fun Element.hasAncestorWithId(id: String): Boolean =
-        generateSequence(parentNode) { it.parentNode }
-            .filterIsInstance<Element>()
-            .any { it.androidAttribute("id").endsWith("/$id") }
-
     private fun Element.androidAttribute(name: String): String =
         getAttributeNS(ANDROID_NAMESPACE, name)
-
-    private fun Element.appAttribute(name: String): String =
-        getAttributeNS(APP_NAMESPACE, name)
 
     private val repositoryRoot: File by lazy {
         val userDir = requireNotNull(System.getProperty("user.dir"))
@@ -195,7 +240,5 @@ class RssSourceEditLayoutTest {
         const val FLEXBOX = "com.google.android.flexbox.FlexboxLayout"
         const val THEME_CHECK_BOX = "io.legado.app.lib.theme.view.ThemeCheckBox"
         const val ANDROID_NAMESPACE = "http://schemas.android.com/apk/res/android"
-        const val APP_NAMESPACE = "http://schemas.android.com/apk/res-auto"
-        const val DOCUMENT_POSITION_FOLLOWING = 4
     }
 }

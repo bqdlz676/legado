@@ -1,12 +1,11 @@
 package io.legado.app.ui.source
 
+import io.legado.app.ui.rss.source.debug.HelpPanelBackgroundContract
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.w3c.dom.Element
 import java.io.File
-import javax.xml.parsers.DocumentBuilderFactory
 
 class SourceImmersiveBackgroundTest {
 
@@ -144,27 +143,18 @@ class SourceImmersiveBackgroundTest {
 
     @Test
     fun debugHelpBackgroundBelongsToScrollablePanel() {
-        // activity_source_debug.xml 随书源调试 Compose 化删除（commit 76e7db3）；
-        // 仅保留 RSS 调试旧布局的滚动面板背景断言。
-        val layout = "activity_rss_source_debug.xml"
-        val help = viewById(layout, "help")
-        assertEquals("@color/background", help.getAttribute("android:background"))
-        val content = (0 until help.childNodes.length)
-            .map { help.childNodes.item(it) }
-            .filterIsInstance<Element>()
-            .single()
-        assertFalse(content.hasAttribute("android:background"))
-    }
+        val contract = HelpPanelBackgroundContract.current
 
-    private fun viewById(layout: String, id: String): Element {
-        val document = DocumentBuilderFactory.newInstance()
-            .newDocumentBuilder()
-            .parse(projectFile("src/main/res/layout/$layout"))
-        return document.getElementsByTagName("*").let { nodes ->
-            (0 until nodes.length)
-                .map { nodes.item(it) as Element }
-                .single { it.getAttribute("android:id") == "@+id/$id" }
-        }
+        // 旧 XML activity_rss_source_debug.xml：help 根 android:background=@color/background，
+        // 唯一直接子 View 不挂背景；契约收口为面板根自持纸底、内层子卡片透明，
+        // 描边 + 间距分层（色板经 Compose 换皮为 rss.rssPaper / eastern.goldStroke）。
+        assertTrue(contract.panelOwnsBackground)
+        assertEquals(HelpPanelBackgroundContract.TOKEN_PANEL_PAPER, contract.panelBackgroundToken)
+        assertEquals("rss.rssPaper", contract.panelBackgroundToken)
+        assertTrue(contract.childCardsTransparent)
+        assertEquals(HelpPanelBackgroundContract.TOKEN_GOLD_STROKE, contract.childCardStrokeToken)
+        assertEquals("eastern.goldStroke", contract.childCardStrokeToken)
+        assertEquals(12, contract.childCardGapDp)
     }
 
     private fun projectFile(pathInApp: String): File {

@@ -1,5 +1,6 @@
 package io.legado.app.ui.widget
 
+import io.legado.app.ui.book.explore.BookRowUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -29,14 +30,28 @@ class LabelsBarLayoutTest {
 
     @Test
     fun `search and explore results wrap labels within the available width`() {
-        val labels = labelsBar("app/src/main/res/layout/item_search.xml", "ll_kind")
+        val state = LabelsRowUiState.from(listOf("小说", "文学"))
 
-        assertEquals("0dp", labels.androidAttribute("layout_width"))
-        assertEquals("row", labels.appAttribute("flexDirection"))
-        assertEquals("wrap", labels.appAttribute("flexWrap"))
-        assertEquals("flex_start", labels.appAttribute("justifyContent"))
-        assertEquals("center", labels.appAttribute("alignItems"))
-        assertEquals("@id/tv_author", labels.appAttribute("layout_constraintTop_toBottomOf"))
+        // 旧 XML ll_kind：flexDirection=row / flexWrap=wrap / justifyContent=flex_start /
+        // alignItems=center；契约收口为方向 / 换行 / 主轴交叉轴对齐与横纵间距档位。
+        assertTrue(state.wrap)
+        assertEquals(LabelsRowUiState.Direction.Row, state.direction)
+        assertEquals(LabelsRowUiState.Justify.FlexStart, state.justifyContent)
+        assertEquals(LabelsRowUiState.Align.Center, state.alignItems)
+        assertEquals(2, LabelsRowUiState.TAG_GAP_DP)
+        assertEquals(2, LabelsRowUiState.TAG_LINE_GAP_DP)
+        assertEquals(listOf("小说", "文学"), state.labels)
+        assertEquals(listOf(false, false), state.selected)
+
+        // 旧 XML 顶锚 tv_author：标签行在元信息链中紧随作者行（跨件序位回链 BookRowUiState）。
+        assertEquals(
+            BookRowUiState.MetadataSlot.Author,
+            BookRowUiState.metadataChain[0],
+        )
+        assertEquals(
+            BookRowUiState.MetadataSlot.Labels,
+            BookRowUiState.metadataChain[1],
+        )
     }
 
     @Test
