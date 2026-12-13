@@ -48,7 +48,10 @@ import kotlin.math.abs
  * @property solarTerm 最近节气名；facade 未带候次，候文字留待物候表另单接入
  * @property reason 缺件中文原因；可读态副行承接
  */
-internal data class ShelfMoonPhase(
+// 为什么放开为 public：ShelfBookCard 是 public Composable，其形参不能暴露 internal 类型
+ // （Kotlin 报 'public' function exposes its 'internal' parameter type），故本数据类对外可见；
+ // 构造仍由 resolveShelfMoonPhase() 统一收口，外部不得绕过解析直接造值。
+ data class ShelfMoonPhase(
     val phaseName: String?,
     val ageDays: Double?,
     val brightness: Double?,
