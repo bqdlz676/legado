@@ -4,10 +4,16 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,6 +25,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,10 +36,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -43,14 +55,19 @@ import io.legado.app.ui.about.AboutInkActivity
 import io.legado.app.ui.about.ReadRecordActivity
 import io.legado.app.ui.book.import.local.ImportBookActivity
 import io.legado.app.ui.book.read.stats.ReadStatsActivity
-import io.legado.app.ui.card.SettingRowCard
 import io.legado.app.ui.main.marks.MarksActivity
 import io.legado.app.ui.security.SecurityConsoleActivity
-import io.legado.app.ui.components.EasternTokens
+import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
+import io.legado.app.ui.components.InkDivider
+import io.legado.app.ui.components.InkDividerVariant
+import io.legado.app.ui.components.InkEmptyState
+import io.legado.app.ui.components.InkLoadingDots
+import io.legado.app.ui.components.motion.InkMotion
+import io.legado.app.ui.components.rememberSpringEnter
+import io.legado.app.ui.components.springEnter
 import io.legado.app.ui.config.b3.B3SettingHost
-import io.legado.app.ui.config.settings.GroupHeader
 import io.legado.app.ui.file.FileManageActivity
 import io.legado.app.ui.map.astro.SkyActivity
 import io.legado.app.ui.map.chronicle.ChronicleHostActivity
@@ -87,6 +104,14 @@ import kotlinx.coroutines.withContext
  *  - 统计失败：DAO 查询抛错回落 null，账户区两项显「—」，不把整页打成死态；
  *  - 无书：记录为空时本数 / 时长显真实 0，列表其余入口照常可达，不留空白块。
  *
+ * 〔视觉口径（R88 重做）〕
+ *  - 纸底 [ComponentTokens.bgPage]；账户卡 / 弹窗绢帛面 [ComponentTokens.bgSurface]，
+ *    圆角 [ComponentTokens.cardRadius]；行分隔 [InkDividerVariant.CLOUD_LINE] 发丝线；
+ *  - 主字 [ComponentTokens.textPrimary]，次字 [ComponentTokens.textSecondary]，三级字
+ *    [ComponentTokens.textTertiary]，暖金饰件 [ComponentTokens.brandGold] / 深金 [ComponentTokens.brandGoldDeep]；
+ *  - 条目按压金辉泛色走 [InkMotion.pressFadeTween] 120ms 微过渡，不压尺寸、不挂 Material ripple；
+ *  - 进场弹簧复用既有 [rememberSpringEnter] / [springEnter]，不另造动效体系。
+ *
  * @param reduceMotion 系统减少动画档，透传给二级设置面板；本壳主体为静态列表。
  */
 @Composable
@@ -101,9 +126,14 @@ fun MyProfileScreen(
     var showExitConfirm by remember { mutableStateOf(false) }
     // 真实统计快照；null 表示尚未取到或查询失败，账户区回落「—」。
     var stats by remember { mutableStateOf<ProfileStats?>(null) }
+    // 统计在途 / 失败落点：在途墨豆，失败落错误态可重试；空态在账户区给导入入口。
+    var statsLoading by remember { mutableStateOf(true) }
+    var statsFailed by remember { mutableStateOf(false) }
+    var retryKey by remember { mutableStateOf(0) }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(retryKey) {
         // 阻塞 Room 查询放 IO 线程；任一步异常 runCatching 收口，回 null 交账户区兜底。
+        statsLoading = true
         stats = withContext(Dispatchers.IO) {
             runCatching {
                 ProfileStats(
@@ -112,6 +142,8 @@ fun MyProfileScreen(
                 )
             }.getOrNull()
         }
+        statsFailed = stats == null
+        statsLoading = false
     }
 
     val managedEntries = profileManagedEntries()
@@ -127,25 +159,47 @@ fun MyProfileScreen(
         }
     }
 
-    Box(modifier = modifier.fillMaxSize().background(EasternTokens.paper)) {
+    // 页面入场 spring：复用仓内既有 rememberSpringEnter 先例（R79 发现页 / 搜索页同口径）。
+    val enter = rememberSpringEnter(visible = true)
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(ComponentTokens.bgPage)
+            .springEnter(enter),
+    ) {
         Column(Modifier.fillMaxSize()) {
-            MyAccountHeader(modifier = Modifier.fillMaxWidth(), stats = stats)
-            LazyColumn(Modifier.weight(1f)) {
-                item { GroupHeader("记录与管理") }
+            MyAccountHeader(
+                modifier = Modifier.fillMaxWidth(),
+                stats = stats,
+                loading = statsLoading,
+                failed = statsFailed,
+                onRetry = { retryKey++ },
+                onImportBook = { handleEntry(ProfileTarget.IMPORT_BOOK) },
+            )
+            LazyColumn(
+                Modifier.weight(1f),
+                contentPadding = PaddingValues(
+                    horizontal = ComponentTokens.spaceMd,
+                    vertical = ComponentTokens.spaceMd,
+                ),
+                verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd),
+            ) {
+                item { ProfileGroupHeader("记录与管理") }
                 itemsIndexed(managedEntries, key = { _, entry -> entry.target.name }) { index, entry ->
                     ProfileRowCard(entry, index == managedEntries.lastIndex) {
                         handleEntry(entry)
                     }
                 }
 
-                item { GroupHeader("书库") }
+                item { ProfileGroupHeader("书库") }
                 itemsIndexed(libraryEntries, key = { _, entry -> entry.target.name }) { index, entry ->
                     ProfileRowCard(entry, index == libraryEntries.lastIndex) {
                         handleEntry(entry)
                     }
                 }
 
-                item { GroupHeader("星图天象") }
+                item { ProfileGroupHeader("星图天象") }
                 itemsIndexed(skyEntries, key = { _, entry -> entry.target.name }) { index, entry ->
                     ProfileRowCard(entry, index == skyEntries.lastIndex) {
                         handleEntry(entry)
@@ -197,7 +251,7 @@ private enum class ProfileTarget {
     SECURITY,
 }
 
-/** 入口行模型：标题 / 副文案 / 目标枚举；行视觉收口到 [SettingRowCard]。 */
+/** 入口行模型：标题 / 副文案 / 目标枚举；行视觉收口到 [ProfileRowCard]。 */
 private data class ProfileEntry(
     val title: String,
     val summary: String,
@@ -314,16 +368,115 @@ private fun profileSkyEntries(): List<ProfileEntry> = listOf(
     ),
 )
 
-/** 行装配：标题 / 副文案 / 箭头与分隔线收口到 [SettingRowCard]。 */
+/** 分组头：云灰小字 Serif Medium，上方留白与组内条目拉开呼吸；底色随纸底保证吸顶不串色。 */
+@Composable
+private fun ProfileGroupHeader(title: String) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .padding(
+                start = ComponentTokens.spaceSm,
+                end = ComponentTokens.spaceSm,
+                top = ComponentTokens.spaceMd,
+                bottom = ComponentTokens.spaceXs,
+            ),
+    ) {
+        BasicText(
+            text = title,
+            style = TextStyle(
+                color = ComponentTokens.textSecondary,
+                fontSize = 12.sp,
+                fontFamily = FontFamily.Serif,
+                fontWeight = FontWeight.Medium,
+            ),
+        )
+    }
+}
+
+/**
+ * 行装配：标题 / 副文案 / 箭头与分隔线收口到 [ProfileRowCard]。
+ * 按压金辉泛色走既有 120ms 微过渡回落，不压尺寸、不挂 Material ripple。
+ */
 @Composable
 private fun ProfileRowCard(entry: ProfileEntry, showDivider: Boolean, onClick: () -> Unit) {
-    SettingRowCard(
-        title = entry.title,
-        value = entry.summary,
-        showArrow = true,
-        showDivider = showDivider,
-        onClick = onClick,
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val overlayAlpha by animateFloatAsState(
+        targetValue = if (pressed) 1f else 0f,
+        animationSpec = InkMotion.pressFadeTween(),
+        label = "profile-row-press",
     )
+
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick,
+            )
+            .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceSm),
+    ) {
+        if (overlayAlpha > 0f) {
+            Box(
+                Modifier.matchParentSize()
+                    .background(ComponentTokens.brandGold.copy(alpha = 0.10f * overlayAlpha)),
+            )
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                BasicText(
+                    text = entry.title,
+                    style = TextStyle(
+                        color = ComponentTokens.textPrimary,
+                        fontSize = 15.sp,
+                        fontFamily = FontFamily.Serif,
+                    ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (entry.summary.isNotBlank()) {
+                    Spacer(Modifier.height(ComponentTokens.spaceXs))
+                    BasicText(
+                        text = entry.summary,
+                        style = TextStyle(
+                            color = ComponentTokens.textSecondary,
+                            fontSize = 12.sp,
+                            fontFamily = FontFamily.SansSerif,
+                        ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            Spacer(Modifier.width(ComponentTokens.spaceSm))
+            ProfileChevron()
+        }
+    }
+
+    if (showDivider) {
+        Box(Modifier.padding(start = ComponentTokens.spaceMd)) {
+            InkDivider(InkDividerVariant.CLOUD_LINE)
+        }
+    }
+}
+
+/** 右向 chevron：Canvas 两段折线构成「>」，三级字色描边；不引 material-icons 依赖。 */
+@Composable
+private fun ProfileChevron() {
+    Canvas(modifier = Modifier.size(24.dp)) {
+        val stroke = 2.dp.toPx()
+        val path = Path().apply {
+            moveTo(size.width * 0.30f, size.height * 0.28f)
+            lineTo(size.width * 0.62f, size.height * 0.50f)
+            lineTo(size.width * 0.30f, size.height * 0.72f)
+        }
+        drawPath(
+            path = path,
+            color = ComponentTokens.textTertiary,
+            style = Stroke(width = stroke, cap = StrokeCap.Round),
+        )
+    }
 }
 
 /**
@@ -391,73 +544,121 @@ private fun Context.dispatchProfileTarget(target: ProfileTarget) {
 /**
  * 账户区：本应用无账号体系，固定访客档；联网状态只影响副文案，不隐藏入口。
  * 取不到联网判定时回落视为在线（[runCatching] 兜底），避免权限 / 机型差异把整页打成离线死态。
- * 统计块：stats 为 null（未取到 / 查询失败）显「—」；有值后按真实本数 / 时长呈现，无书显 0。
+ * 统计块：在途显墨豆；失败显错误态 + 重试；有值后按真实本数 / 时长呈现，无书显 0。
  */
 @Composable
-private fun MyAccountHeader(modifier: Modifier, stats: ProfileStats?) {
+private fun MyAccountHeader(
+    modifier: Modifier,
+    stats: ProfileStats?,
+    loading: Boolean,
+    failed: Boolean,
+    onRetry: () -> Unit,
+    onImportBook: () -> Unit,
+) {
     val online = remember { runCatching { NetworkUtils.isAvailable() }.getOrDefault(true) }
-    Row(
-        modifier = modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceMd)
+            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(ComponentTokens.bgSurface)
+            .padding(ComponentTokens.spaceMd),
     ) {
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .clip(CircleShape)
-                .background(EasternTokens.paperFrost),
-            contentAlignment = Alignment.Center,
-        ) {
-            BasicText(
-                text = "客",
-                style = TextStyle(
-                    color = EasternTokens.ink,
-                    fontFamily = FontFamily.Serif,
-                    fontSize = 18.sp,
-                ),
-            )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .background(ComponentTokens.brandGold.copy(alpha = 0.12f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                BasicText(
+                    text = "客",
+                    style = TextStyle(
+                        color = ComponentTokens.brandGoldDeep,
+                        fontFamily = FontFamily.Serif,
+                        fontSize = 18.sp,
+                    ),
+                )
+            }
+            Spacer(Modifier.width(ComponentTokens.spaceSm))
+            Column {
+                BasicText(
+                    text = "访客",
+                    style = TextStyle(
+                        color = ComponentTokens.textPrimary,
+                        fontFamily = FontFamily.Serif,
+                        fontSize = 17.sp,
+                    ),
+                )
+                Spacer(Modifier.height(ComponentTokens.spaceXs))
+                BasicText(
+                    text = if (online) "未登录 · 本地阅读" else "离线模式 · 未登录",
+                    style = TextStyle(
+                        color = ComponentTokens.textSecondary,
+                        fontFamily = FontFamily.SansSerif,
+                        fontSize = 12.sp,
+                    ),
+                )
+            }
         }
-        Spacer(Modifier.width(14.dp))
-        Column {
-            BasicText(
-                text = "访客",
-                style = TextStyle(
-                    color = EasternTokens.ink,
-                    fontFamily = FontFamily.Serif,
-                    fontSize = 17.sp,
-                ),
-            )
-            Spacer(Modifier.height(4.dp))
-            BasicText(
-                text = if (online) "未登录 · 本地阅读" else "离线模式 · 未登录",
-                style = TextStyle(
-                    color = EasternTokens.muted,
-                    fontFamily = FontFamily.SansSerif,
-                    fontSize = 12.sp,
-                ),
-            )
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                StatBlock(
-                    label = "阅读本数",
-                    value = stats?.bookCount?.let { "$it 本" } ?: "—",
+
+        Spacer(Modifier.height(ComponentTokens.spaceMd))
+
+        when {
+            loading -> Row(verticalAlignment = Alignment.CenterVertically) {
+                InkLoadingDots()
+                Spacer(Modifier.width(ComponentTokens.spaceSm))
+                BasicText(
+                    text = "读取中",
+                    style = TextStyle(
+                        color = ComponentTokens.textTertiary,
+                        fontFamily = FontFamily.SansSerif,
+                        fontSize = 12.sp,
+                    ),
                 )
-                StatBlock(
-                    label = "总时长",
-                    value = stats?.totalTimeMs?.let { formatProfileDuration(it) } ?: "—",
-                )
+            }
+
+            failed -> InkEmptyState(
+                message = "统计暂不可用",
+                offline = true,
+                compact = true,
+                actionLabel = stringResource(R.string.retry),
+                onAction = onRetry,
+            )
+
+            else -> {
+                Row(horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd)) {
+                    StatBlock(
+                        label = "阅读本数",
+                        value = stats?.bookCount?.let { "$it 本" } ?: "—",
+                    )
+                    StatBlock(
+                        label = "总时长",
+                        value = stats?.totalTimeMs?.let { formatProfileDuration(it) } ?: "—",
+                    )
+                }
+                if (stats?.bookCount == 0) {
+                    InkEmptyState(
+                        message = "尚无阅读记录",
+                        compact = true,
+                        actionLabel = "导入本地书",
+                        onAction = onImportBook,
+                    )
+                }
             }
         }
     }
 }
 
-/** 单个统计块：小标题 muted，数值墨色宋体；失败态由调用方传入「—」。 */
+/** 单个统计块：小标题三级字，数值主字宋体；失败态由调用方传入「—」。 */
 @Composable
 private fun StatBlock(label: String, value: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceXs)) {
         BasicText(
             text = label,
             style = TextStyle(
-                color = EasternTokens.muted,
+                color = ComponentTokens.textTertiary,
                 fontFamily = FontFamily.SansSerif,
                 fontSize = 11.sp,
             ),
@@ -465,7 +666,7 @@ private fun StatBlock(label: String, value: String) {
         BasicText(
             text = value,
             style = TextStyle(
-                color = EasternTokens.ink,
+                color = ComponentTokens.textPrimary,
                 fontFamily = FontFamily.Serif,
                 fontSize = 15.sp,
             ),
@@ -490,13 +691,17 @@ private fun Context.launchProfileIntent(intent: Intent, label: String) {
 private fun ExitConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss) {
         Column(
-            Modifier.fillMaxWidth().padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+                .background(ComponentTokens.bgSurface)
+                .padding(ComponentTokens.spaceMd),
+            verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
         ) {
             BasicText(
                 text = "退出落文",
                 style = TextStyle(
-                    color = EasternTokens.ink,
+                    color = ComponentTokens.textPrimary,
                     fontFamily = FontFamily.Serif,
                     fontSize = 16.sp,
                 ),
@@ -504,7 +709,7 @@ private fun ExitConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
             BasicText(
                 text = "确认退出应用？阅读进度已自动保留。",
                 style = TextStyle(
-                    color = EasternTokens.muted,
+                    color = ComponentTokens.textSecondary,
                     fontFamily = FontFamily.SansSerif,
                     fontSize = 13.sp,
                 ),
@@ -518,7 +723,7 @@ private fun ExitConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
                     onDismiss,
                     variant = InkButtonVariant.GHOST,
                 )
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(ComponentTokens.spaceSm))
                 InkButton(
                     stringResource(R.string.ok),
                     onConfirm,
