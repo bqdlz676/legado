@@ -445,6 +445,11 @@ class SourceManageViewModel(application: Application) : BaseViewModel(applicatio
         _uiState.update { it.copy(checkMessage = message) }
     }
 
+    /** 失败重试：清掉错误 / 加载残留标记，DB Flow 回落即重新订阅，不留空白态。 */
+    fun retry() {
+        _uiState.update { it.copy(loading = false, error = null) }
+    }
+
     // ───────────────────────────── Toast ─────────────────────────────
 
     fun postToast(kind: ToastKind, text: String, actionLabel: String? = null) {
