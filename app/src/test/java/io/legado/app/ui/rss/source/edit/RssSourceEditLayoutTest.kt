@@ -31,11 +31,11 @@ class RssSourceEditLayoutTest {
 
         val contract = RssSourceEditLayoutContract.CURRENT
 
-        // 旧 XML options_card：CardView / background_card / 圆角 8dp / elevation 0 /
-        // 卡片本身不可点；契约收口为 optionsCard 四字段。
+        // 旧 XML options_card：CardView / background_card / elevation 0 / 卡片本身不可点；
+        // 圆角按 R66 裁定收口为契约 16dp（旧 XML 原值 8dp 仅历史留档）。
         val cardContract = contract.optionsCard
         assertEquals(CARD_VIEW, card.tagName)
-        assertEquals(8, cardContract.cornerRadiusDp)
+        assertEquals(16, cardContract.cornerRadiusDp)
         assertEquals(0, cardContract.elevationDp)
         assertFalse(cardContract.clickable)
         assertEquals("background_card", cardContract.backgroundToken)

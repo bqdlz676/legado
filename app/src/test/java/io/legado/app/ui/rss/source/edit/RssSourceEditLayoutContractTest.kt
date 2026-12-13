@@ -9,7 +9,7 @@ import org.junit.Test
 /**
  * RSS 源编辑页布局契约单测（纯 JVM，只用 org.junit + Kotlin 原生值类型，不引 Compose / Android）。
  *
- * 对账口径：旧 `activity_rss_source_edit.xml` 逐槽位 —— 选项卡 background_card/圆角 8dp/
+ * 对账口径：旧 `activity_rss_source_edit.xml` 逐槽位 —— 选项卡 background_card/圆角 16dp（R66；旧 XML 8dp）/
  * elevation 0/不可点；表头 minHeight=48dp/clickable/focusable/摘要单行 end 省略 12sp
  * secondaryText/箭头 40dp tint secondaryText/importantForAccessibility=no；内容初始
  * 收起、Flexbox 换行起始对齐、四开关 48dp；类型选择器在卡片外、序位在后，绑定
@@ -22,7 +22,7 @@ class RssSourceEditLayoutContractTest {
     @Test
     fun `选项卡卡面色圆角elevation与不可点口径对齐旧XML`() {
         val card = contract.optionsCard
-        assertEquals(8, card.cornerRadiusDp)
+        assertEquals(16, card.cornerRadiusDp)
         assertEquals(0, card.elevationDp)
         assertFalse(card.clickable)
         assertEquals("background_card", card.backgroundToken)
