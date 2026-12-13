@@ -108,8 +108,13 @@ jobs:
 
       # record 模式：layoutlib 在 JVM 下真实渲染并落盘 PNG；--tests 只跑截图包，不碰 :app 基线单测。
       # 库模块无 flavor，任务名为 recordPaparazziDebug（:app 带 app flavor 时才是 recordPaparazziAppDebug）。
+      # tee 落盘 gradle-screenshot.log：失败专用上传步骤取它回源；按 PIPESTATUS[0] 透传 Gradle 真实退出码，
+      # 不用 set -e，避免管道把失败退出码吞掉（口径对齐 verify.yml 分片步骤）。
       - name: Render frames with Paparazzi (record)
-        run: ./gradlew :screenshot:recordPaparazziDebug --tests "io.legado.app.ci.screenshot.*" --no-daemon --build-cache --stacktrace
+        run: |
+          set -uo pipefail
+          ./gradlew :screenshot:recordPaparazziDebug --tests "io.legado.app.ci.screenshot.*" --no-daemon --build-cache --stacktrace 2>&1 | tee gradle-screenshot.log
+          exit "${PIPESTATUS[0]}"
 
       # golden 帧按 包_类_方法 命名落到 snapshots/images；汇总到统一产物目录供清单脚本扫描。
       - name: Collect frames into outputs/screenshots
@@ -131,3 +136,35 @@ jobs:
             screenshot/build/outputs/screenshots/frames.json
             screenshot/build/outputs/screenshots/frames.md
           if-no-files-found: error
+
+      # 测试产物取证（SHOTR1）：JUnit XML 落在 screenshot/build/test-results/ 的变体子目录（testDebugUnitTest），
+      # 递归 **/*.xml 兜底变体名差异。XML 的 <failure message="..."> 带断言/异常原文，节点正文带完整堆栈。
+      # 绿跑步骤保持默认 success() 条件；失败时的 XML 由下面 failure() 专用步骤兜底（口径对齐 verify.yml）。
+      - name: Upload screenshot JUnit XML results
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshot-test-results
+          path: screenshot/build/test-results/**/*.xml
+          if-no-files-found: warn
+
+      # 失败专用取证：测试步骤失败后，默认 success() 条件的上传会被跳过，含 <failure> 堆栈的 XML 就会丢；
+      # 本步骤用 failure() || cancelled() 兜底（timeout 取消时 failure() 为 false，须显式覆盖）。
+      # reports/** 一并带上：SHOTR2 已关 HTML，若仍有残留 html 报告也可回源；目录不存在则 warn 跳过。
+      - name: Upload failed screenshot JUnit XML + reports (failure/cancelled-only)
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshot-test-results-failed
+          path: |
+            screenshot/build/test-results/**/*.xml
+            screenshot/build/reports/**
+          if-no-files-found: warn
+
+      # 日志通道兜底：XML 缺失或消息被折叠时，Gradle 控制台日志（--stacktrace）回源。
+      - name: Upload failed screenshot test log (failure/cancelled-only)
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshot-test-results-log-failed
+          path: gradle-screenshot.log
+          if-no-files-found: warn

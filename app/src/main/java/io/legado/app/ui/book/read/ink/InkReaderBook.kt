@@ -43,6 +43,10 @@ import io.legado.app.ui.book.read.page.provider.ChapterNoteBridge
  *  - Context 只在本 Composable 作用域经 `LocalContext` 读取交分发器，不向控制器外的
  *    全局对象回传 Activity。
  *
+ * 视觉口径（换肤收口）：本件纯装配，不自绘根容器 / 顶栏 / 三态纸面；纸底、栏面、
+ * 文字与金饰颜色全部下游 [InkReaderShell] 及其内部件承接。气泡 / 脚注浮层归各自
+ * 内部件收口，不在本换肤单内顺手动；本件不新增硬编码色值 / 裸 dp。
+ *
  * @param onBubbleAction 气泡动作回调；缺省走 [InkActionDispatcher] 分发到地图 / 人物 /
  *                       纪年 / 关系页。宿主需要自定义接管时传入自己的实现。
  * @param onCandidateSelect 候选切换：候选条目回传宿主，由控制器走整词解析重查回填。

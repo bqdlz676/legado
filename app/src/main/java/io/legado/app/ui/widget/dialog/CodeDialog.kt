@@ -9,6 +9,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.widget.SeekBar
+import android.widget.MultiAutoCompleteTextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.SearchView
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -471,6 +472,43 @@ class CodeDialog() : BaseDialogFragment(R.layout.dialog_code_view) {
             binding.codeView.text?.toString().orEmpty(),
         )
     }
+
+    /** 只读查询：指定菜单项当前是否可用。供测试/外部按公开契约取态，不暴露内部 binding。 */
+    fun isMenuItemEnabled(menuId: Int): Boolean {
+        if (view == null) return false
+        return binding.toolBar.menu.findItem(menuId)?.isEnabled == true
+    }
+
+    /** 只读查询：指定菜单项当前是否可见。 */
+    fun isMenuItemVisible(menuId: Int): Boolean {
+        if (view == null) return false
+        return binding.toolBar.menu.findItem(menuId)?.isVisible == true
+    }
+
+    /** 只读查询：源码替换预览复选框当前是否勾选。 */
+    fun isReplacementPreviewChecked(): Boolean {
+        if (view == null) return false
+        return binding.cbSourceReplacementPreview.isChecked
+    }
+
+    /** 只读查询：编辑器当前回显的原始文本（未经交替态解析，等价于 codeView.text）。 */
+    fun currentDisplayedCode(): String =
+        if (view == null) originalCode else binding.codeView.text?.toString().orEmpty()
+
+    /** 写入：把源码文本填入编辑器；与 currentDisplayedCode 对称，供测试/外部契约使用，不暴露内部 binding。 */
+    fun setCodeText(text: String) {
+        if (view == null) return
+        binding.codeView.setText(text)
+    }
+
+    /** 写入：勾选/取消「替换预览」复选框；状态切换经原有监听器回到 showAlternate，与 isReplacementPreviewChecked 对称。 */
+    fun setReplacementPreviewChecked(checked: Boolean) {
+        if (view == null) return
+        binding.cbSourceReplacementPreview.isChecked = checked
+    }
+
+    /** 只读句柄：测试侧要挂 tokenizer / 读编辑器状态时按公开契约取控件；返回上转型，不暴露 binding。 */
+    fun codeView(): MultiAutoCompleteTextView = binding.codeView
 
     private fun callback(): Callback? =
         (parentFragment as? Callback) ?: (activity as? Callback)

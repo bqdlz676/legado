@@ -91,6 +91,11 @@ import kotlinx.coroutines.withContext
  *
  * 兜底：章节尚未加载完成时正文为空串，壳与引擎按空页兜底，不出空白态、不崩；
  * 正文加载完成后回调刷新，状态自动回填。
+ *
+ * 视觉口径（换肤收口）：本类是宿主接线件，不自绘 Compose 根容器 / 顶栏 / 三态纸面；
+ * 阅读壳视觉由 [InkReaderBook] → [InkReaderShell] 承接，各半屏 Sheet 归自身件收口。
+ * 本单不在 Activity 层落硬编码色值 / 裸 dp；旧 AlertDialog 提示框沿用既有 lib.dialogs
+ * 通道，随后续对话框换肤批次另行收口。
  */
 class InkReadActivity : AppCompatActivity(), ContentTextView.CallBack, ChangeBookSourceDialog.CallBack {
 

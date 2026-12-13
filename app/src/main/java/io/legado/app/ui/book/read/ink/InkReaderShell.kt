@@ -56,6 +56,12 @@ import io.legado.app.ui.book.read.stats.ReadStatsRecorder
  * 装饰线由 [dividerSpec] 裁决，缺省 spec 不出线；线的纵向位置随行高 / 字号
  * （[InkChromeMetrics.headerLineYDp] / [footerLineYDp]）估算。
  *
+ * 视觉口径（换肤收口）：本壳自持的几何档位走组件库 token——顶栏磨砂带圆角
+ * [ComponentTokens.sheetRadius]，描边宽 [ComponentTokens.borderWidth]；纸面 / 栏面 /
+ * 金饰颜色读 D20 阅读预设色板（[palette]，随日 / 夜预设切换，属阅读域自有配色，
+ * 不替换成全局皮肤色）。气泡层 / 选区 / 脚注浮层 / 底栏 / 六槽浮层等内部件皮肤
+ * 归各自下游件收口，不在本壳换肤单内顺手动。
+ *
  * 字号预算（W7-A / W23 接线）：[BoxWithConstraints] 视口整页高度经
  * [InkChromeBudget.fitStyleFor] 裁决——正文保底高随字号自适应放大（W20
  * [InkChromeBudget.bodyFloorDpFor]），可用高度 = 视口高 − 自适应保底高 − 底栏高；
@@ -439,7 +445,7 @@ fun InkReaderShell(
                     .frostGlass(shape = headerBandShape)
                     // X63：磨砂保底 tint 用预设同色系表面色覆盖，深色预设下顶栏不留浅色割裂块。
                     .background(palette.surface.copy(alpha = 0.72f), headerBandShape)
-                    .border(1.dp, palette.gold, headerBandShape),
+                    .border(ComponentTokens.borderWidth, palette.gold, headerBandShape),
             )
         }
         InkChromeOverlay(
