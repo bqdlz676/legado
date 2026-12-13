@@ -86,6 +86,18 @@ class SettingsSnapshotPartA {
         }
     }
 
+    /** 搜索无命中边界态：查询词不落任何设置行，整组裁剪后落空态引导，不留白页。 */
+    @Test
+    fun settingsNoMatch() {
+        paparazzi.snapshot {
+            B3SettingScreen(
+                state = defaultState().copy(query = "qxzvw"),
+                onAction = noopAction,
+                renderDomainGroups = false,
+            )
+        }
+    }
+
     /** 常规态夹具：缺省回落口径与宿主装配一致（三枚墨水屏开关缺省关）。 */
     private fun defaultState(): B3SettingUiState = B3SettingUiState(
         sfxRingerLabel = "正常响铃 · 音效按三态发声",

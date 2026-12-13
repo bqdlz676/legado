@@ -12,6 +12,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
+import io.legado.app.data.entities.BookSourceCheckState
+import io.legado.app.data.entities.BookSourcePart
+import io.legado.app.ui.book.source.manage.SourceManageRow
 import io.legado.app.ui.components.list.ChapterRow
 import io.legado.app.ui.components.list.ChapterVariant
 import io.legado.app.ui.components.list.CoverCell
@@ -155,6 +158,70 @@ class ListItemsSnapshotPartB {
                 SourceEditRow(
                     text = "// 章节名规则示例",
                     hint = "在此录入规则",
+                )
+            }
+        }
+    }
+
+    /** 书源管理行 · 启用常态（绢帛卡 + 暖金描边，发现角标 / 书架引用数 / 校验通过签就位）。 */
+    @Test
+    fun sourceManageRowEnabled() {
+        paparazzi.snapshot {
+            Frame {
+                SourceManageRow(
+                    source = BookSourcePart(
+                        bookSourceUrl = "https://luoshen.example.com/book",
+                        bookSourceName = "洛水文汇",
+                        bookSourceGroup = "集部",
+                        enabled = true,
+                        enabledExplore = true,
+                        hasExploreUrl = true,
+                        hasJs = false,
+                        checkStatus = BookSourceCheckState.PASSED,
+                    ),
+                    selected = false,
+                    inSelectionMode = false,
+                    showHostHeader = true,
+                    hostLabel = "luoshen.example.com",
+                    showCheckStatus = true,
+                    showBookshelfCount = true,
+                    bookshelfCount = 3,
+                    onToggleSelect = {},
+                    onOpenEdit = {},
+                    onToggleEnable = {},
+                    onMore = {},
+                )
+            }
+        }
+    }
+
+    /** 书源管理行 · 停用 + 多选选中边界态（字色退次级、古铜左条加粗金描边，JS 角标与校验失败签就位）。 */
+    @Test
+    fun sourceManageRowDisabledSelected() {
+        paparazzi.snapshot {
+            Frame {
+                SourceManageRow(
+                    source = BookSourcePart(
+                        bookSourceUrl = "https://zuozhuan.example.com/book",
+                        bookSourceName = "春秋左氏传",
+                        bookSourceGroup = "经部",
+                        enabled = false,
+                        enabledExplore = false,
+                        hasExploreUrl = false,
+                        hasJs = true,
+                        checkStatus = BookSourceCheckState.FAILED,
+                    ),
+                    selected = true,
+                    inSelectionMode = true,
+                    showHostHeader = false,
+                    hostLabel = "",
+                    showCheckStatus = true,
+                    showBookshelfCount = false,
+                    bookshelfCount = 0,
+                    onToggleSelect = {},
+                    onOpenEdit = {},
+                    onToggleEnable = {},
+                    onMore = {},
                 )
             }
         }

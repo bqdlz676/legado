@@ -1,9 +1,26 @@
 package io.legado.app.ci.screenshot
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import io.legado.app.data.entities.ReplaceRule
+import io.legado.app.data.entities.SearchBook
+import io.legado.app.ui.book.explore.ExploreCategory
+import io.legado.app.ui.book.explore.ExploreShowScreen
+import io.legado.app.ui.book.searchContent.ContentSearchScope
+import io.legado.app.ui.book.searchContent.SearchContentScreen
+import io.legado.app.ui.book.searchContent.SearchContentStatus
+import io.legado.app.ui.book.searchContent.SearchResult
 import io.legado.app.ui.codex.InkCodexScreen
+import io.legado.app.ui.components.ToolAction
 import io.legado.app.ui.main.explore.ExploreLoadState
 import io.legado.app.ui.main.explore.InkExploreScreen
 import io.legado.app.ui.map.replay.ReplayScreenHost
@@ -13,6 +30,8 @@ import io.legado.app.ui.replace.ReplaceRuleScreen
 import io.legado.app.ui.replace.edit.ReplaceEditScreen
 import io.legado.app.ui.replace.edit.ReplaceEditState
 import io.legado.app.ui.rss.favorites.RssFavoritesScreen
+import io.legado.app.ui.rss.ink.RssTopAction
+import io.legado.app.ui.rss.read.ink.ReadRssShell
 import io.legado.app.ui.rss.source.debug.RssSourceDebugScreen
 import org.junit.Rule
 import org.junit.Test
@@ -167,6 +186,238 @@ class ScreensSnapshotPartB {
     fun codexScanning() {
         paparazzi.snapshot {
             InkCodexScreen(onBack = {})
+        }
+    }
+
+    /** 发现分类分页 · 有书卷常态（分类条 + 两条目书卷，封面走首字兜底，回调全部空 lambda）。 */
+    @Test
+    fun exploreShowBooks() {
+        paparazzi.snapshot {
+            ExploreShowScreen(
+                title = "诸子百家",
+                books = listOf(
+                    SearchBook(
+                        bookUrl = "rss://zuozhuan/zhuan",
+                        origin = "春秋左传",
+                        originName = "春秋左传",
+                        name = "左传·隐公元年",
+                        author = "左丘明",
+                        kind = "经部 春秋",
+                        latestChapterTitle = "隐公元年",
+                        intro = "郑伯克段于鄢，初郑武公娶于申，曰武姜。",
+                    ),
+                    SearchBook(
+                        bookUrl = "rss://luoshenfu/zhi",
+                        origin = "洛神赋",
+                        originName = "洛神赋",
+                        name = "洛神赋并序",
+                        author = "曹植",
+                        kind = "集部 辞赋",
+                        latestChapterTitle = "全篇",
+                        intro = "翩若惊鸿，婉若游龙，荣曜秋菊，华茂春松。",
+                    ),
+                ),
+                categories = listOf(
+                    ExploreCategory(title = "全部", url = "all"),
+                    ExploreCategory(title = "经部", url = "jing"),
+                    ExploreCategory(title = "集部", url = "ji"),
+                ),
+                selectedCategory = ExploreCategory(title = "全部", url = "all"),
+                page = 1,
+                addBooksBusy = false,
+                categoriesVisible = true,
+                readRecordChecked = false,
+                loadingBottom = false,
+                loadingTop = false,
+                bottomMessage = null,
+                topMessage = null,
+                hasMore = true,
+                onBack = {},
+                onToggleCategories = {},
+                onToggleReadRecord = {},
+                onAddLoadedBooks = {},
+                onPickPage = {},
+                onSelectCategory = {},
+                onBookClick = {},
+                onLoadMore = {},
+                onLoadTop = {},
+                inBookshelf = { false },
+                hasReadRecord = { false },
+                listState = LazyListState(0, 0),
+                actions = listOf(ToolAction(label = "分类", onClick = {})),
+            )
+        }
+    }
+
+    /** 发现分类分页 · 空卷册边界态（无书卷且非在途，落空态引导文案，分类条隐藏）。 */
+    @Test
+    fun exploreShowEmpty() {
+        paparazzi.snapshot {
+            ExploreShowScreen(
+                title = "诸子百家",
+                books = emptyList(),
+                categories = emptyList(),
+                selectedCategory = null,
+                page = 1,
+                addBooksBusy = false,
+                categoriesVisible = false,
+                readRecordChecked = false,
+                loadingBottom = false,
+                loadingTop = false,
+                bottomMessage = "此分类暂无可读卷册",
+                topMessage = null,
+                hasMore = false,
+                onBack = {},
+                onToggleCategories = {},
+                onToggleReadRecord = {},
+                onAddLoadedBooks = {},
+                onPickPage = {},
+                onSelectCategory = {},
+                onBookClick = {},
+                onLoadMore = {},
+                onLoadTop = {},
+                inBookshelf = { false },
+                hasReadRecord = { false },
+                listState = LazyListState(0, 0),
+                actions = emptyList(),
+            )
+        }
+    }
+
+    /** RSS 文章阅读壳 · 正文就绪常态（标题区 + 来源时间就位，正文槽挂古典段落占位，不挂 WebView）。 */
+    @Test
+    fun rssArticleReady() {
+        paparazzi.snapshot {
+            ReadRssShell(
+                title = "洛神赋（并序）",
+                sourceName = "洛水文汇",
+                pubDate = "建安二十一年 · 冬",
+                heroImage = null,
+                origin = "",
+                loading = false,
+                errorMessage = null,
+                emptyBody = false,
+                actions = listOf(RssTopAction(label = "分享", onClick = {})),
+                progress = 62,
+                onBack = {},
+                onRetry = {},
+                webContent = {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+                        BasicText("其形也，翩若惊鸿，婉若游龙，荣曜秋菊，华茂春松。")
+                        Spacer(Modifier.height(10.dp))
+                        BasicText("髣髴兮若轻云之蔽月，飘飖兮若流风之回雪。")
+                    }
+                },
+            )
+        }
+    }
+
+    /** RSS 文章阅读壳 · 拉取失败边界态（错误文案 + 重试入口，标题区与正文槽让位失败叠加层）。 */
+    @Test
+    fun rssArticleFailed() {
+        paparazzi.snapshot {
+            ReadRssShell(
+                title = "洛神赋（并序）",
+                sourceName = null,
+                pubDate = null,
+                heroImage = null,
+                origin = "",
+                loading = false,
+                errorMessage = "正文源站暂不可达，稍后再试",
+                emptyBody = false,
+                actions = emptyList(),
+                progress = 0,
+                onBack = {},
+                onRetry = {},
+                webContent = {},
+            )
+        }
+    }
+
+    /** 书内全文搜索 · 有命中常态（章节名 / 正文命中分组，计数与范围条就位，回调全部空 lambda）。 */
+    @Test
+    fun searchContentDone() {
+        paparazzi.snapshot {
+            SearchContentScreen(
+                query = "惊鸿",
+                results = listOf(
+                    SearchResult(
+                        resultText = "其形也，翩若惊鸿，婉若游龙",
+                        chapterTitle = "洛神赋",
+                        query = "惊鸿",
+                        chapterIndex = 0,
+                        isTitleHit = false,
+                        queryIndexInResult = 6,
+                        queryMatchLength = 2,
+                    ),
+                    SearchResult(
+                        resultText = "左传 · 隐公元年 · 郑伯克段于鄢",
+                        chapterTitle = "隐公元年",
+                        query = "惊鸿",
+                        chapterIndex = 1,
+                        isTitleHit = true,
+                        queryIndexInResult = 0,
+                        queryMatchLength = 2,
+                    ),
+                ),
+                countText = "命中 2 处",
+                loading = false,
+                stopVisible = false,
+                status = SearchContentStatus.DONE,
+                message = "",
+                history = listOf("洛神", "左传"),
+                scope = ContentSearchScope.ALL,
+                replaceEnabled = false,
+                regexEnabled = false,
+                currentChapterIndex = 0,
+                onBack = {},
+                onSubmitQuery = {},
+                onStop = {},
+                onSetReplace = {},
+                onSetRegex = {},
+                onSelectScope = {},
+                onOpenResult = { _, _ -> },
+                onPickHistory = {},
+                onClearHistory = {},
+                onRetry = {},
+                onScrollToTop = {},
+                onScrollToBottom = {},
+                listState = LazyListState(0, 0),
+            )
+        }
+    }
+
+    /** 书内全文搜索 · 零命中边界态（搜过但无结果，落空结果文案，不挂重试以外的侧效）。 */
+    @Test
+    fun searchContentEmpty() {
+        paparazzi.snapshot {
+            SearchContentScreen(
+                query = "夔龙",
+                results = emptyList(),
+                countText = "命中 0 处",
+                loading = false,
+                stopVisible = false,
+                status = SearchContentStatus.EMPTY,
+                message = "未在本章与全书找到「夔龙」",
+                history = listOf("洛神"),
+                scope = ContentSearchScope.ALL,
+                replaceEnabled = false,
+                regexEnabled = false,
+                currentChapterIndex = 0,
+                onBack = {},
+                onSubmitQuery = {},
+                onStop = {},
+                onSetReplace = {},
+                onSetRegex = {},
+                onSelectScope = {},
+                onOpenResult = { _, _ -> },
+                onPickHistory = {},
+                onClearHistory = {},
+                onRetry = {},
+                onScrollToTop = {},
+                onScrollToBottom = {},
+                listState = LazyListState(0, 0),
+            )
         }
     }
 }
