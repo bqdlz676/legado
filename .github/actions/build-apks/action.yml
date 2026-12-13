@@ -41,7 +41,14 @@ runs:
         # 7 分钟，差别在包车道还要并排编 :screenshot/:core/:modules 并做 dex。
         # 处置：串行化并行编译（--max-workers=2 + 关 org.gradle.parallel），并把 Kotlin daemon
         # 恢复默认 5g（上一轮压到 3g 后停滞点反而前移到 KSP 任务内部）。
+        # 2026-12-13 dex OOM 止血（实证 run 49115927118 / job 151087180020）：debug 段沿用
+        # gradle.properties 的 -Xmx2g，:app:dexBuilderAppDebug 直接 java.lang.OutOfMemoryError:
+        # GC overhead limit exceeded（R8 在 2g 堆上对整包做 dex 时堆被打满）。release 复合动作
+        # 早已用 6g 独堆躲开同一坑，debug 此前是「2g 刚好够用的边界」，多头并行度一波动就翻车。
+        # 处置：命令行显式抬到 4g（与 release 同口径只改堆、不改并行度/不降任务），
+        # --max-workers=2 与 parallel=false 原样保留；runner 16Gi，Kotlin daemon 5g + 本 build 4g 仍有余量。
         ./gradlew assembleDebug --no-daemon --build-cache --console=plain --stacktrace \
+          -Dorg.gradle.jvmargs="-XX:+UseParallelGC -Xmx4g -XX:MaxMetaspaceSize=1g" \
           --max-workers=2 -Dorg.gradle.parallel=false --info \
           2>&1 | tee gradle-assemble-debug.log
       shell: bash
