@@ -45,6 +45,7 @@ import io.legado.app.ui.book.import.local.ImportBookActivity
 import io.legado.app.ui.book.read.stats.ReadStatsActivity
 import io.legado.app.ui.card.SettingRowCard
 import io.legado.app.ui.main.marks.MarksActivity
+import io.legado.app.ui.security.SecurityConsoleActivity
 import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
@@ -193,6 +194,7 @@ private enum class ProfileTarget {
     PROJ_CONVERT,
     PROJ_ROUTE,
     SPEC_BOOK,
+    SECURITY,
 }
 
 /** 入口行模型：标题 / 副文案 / 目标枚举；行视觉收口到 [SettingRowCard]。 */
@@ -219,6 +221,11 @@ private fun profileManagedEntries(): List<ProfileEntry> = listOf(
         title = "书摘书签与划线",
         summary = "统一查看、跳回与导出",
         target = ProfileTarget.MARKS,
+    ),
+    ProfileEntry(
+        title = "安全台",
+        summary = "闸门拦截 · 复核 · 源体检 · 隔离恢复",
+        target = ProfileTarget.SECURITY,
     ),
     ProfileEntry(
         title = stringResource(R.string.setting),
@@ -372,6 +379,9 @@ private fun Context.dispatchProfileTarget(target: ProfileTarget) {
 
         ProfileTarget.SPEC_BOOK ->
             launchProfileIntent(SpecBookHostActivity.launchIntent(this), "装帧规格")
+
+        ProfileTarget.SECURITY ->
+            launchProfileIntent(Intent(this, SecurityConsoleActivity::class.java), "安全台")
 
         // 壳内态：SETTINGS / EXIT 由调用方在组合层截获，不走本分派。
         ProfileTarget.SETTINGS, ProfileTarget.EXIT -> Unit

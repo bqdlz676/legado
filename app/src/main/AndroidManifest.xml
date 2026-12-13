@@ -701,6 +701,12 @@
         <meta-data
             android:name="channel"
             android:value="${APP_CHANNEL_VALUE}" />
+        <!-- 安全台：内部显式 Intent 拉起，不导出；R16 新增仅此一条 Activity 注册 -->
+        <activity
+            android:name=".ui.security.SecurityConsoleActivity"
+            android:exported="false"
+            android:label="安全台"
+            android:theme="@style/AppTheme.Light" />
         <!-- 阅读页 legacy 通道：仅内部显式 Intent 拉起，不导出（Q-241 导出契约） -->
         <activity
             android:name=".ui.book.read.ReadBookActivity"
