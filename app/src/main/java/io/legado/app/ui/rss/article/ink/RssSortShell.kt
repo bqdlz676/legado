@@ -43,6 +43,7 @@ import io.legado.app.ui.components.InkDivider
 import io.legado.app.ui.components.InkDividerVariant
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.InkLoadingDots
+import io.legado.app.ui.components.list.RssArticleThumb
 import io.legado.app.ui.components.list.RssArticleVariant
 import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.rss.ink.RssErrorBanner
@@ -357,6 +358,8 @@ private fun ArticleCard(
     val summaryColor = if (read) ComponentTokens.textTertiary else ComponentTokens.textSecondary
     val summary = stripHtmlToText(article.description).ifBlank { stripHtmlToText(article.content) }
     val cardShape = RoundedCornerShape(ComponentTokens.cardRadius)
+    // 封面图：独立字段优先，旧缓存条目回退正文首图；为空则整条按整宽文字布局渲染，不留图位空洞。
+    val thumbUrl = articleThumbUrl(article)
 
     Box(
         modifier = Modifier
@@ -378,61 +381,107 @@ private fun ArticleCard(
                     .background(EasternTokens.goldGlow.copy(alpha = EasternTokens.goldGlow.alpha * overlayAlpha)),
             )
         }
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (!read) {
-                    Box(
-                        Modifier
-                            .size(4.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(ComponentTokens.brandCopper),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                }
+        if (thumbUrl.isNullOrBlank()) {
+            ArticleCardText(
+                article = article,
+                summary = summary,
+                read = read,
+                titleColor = titleColor,
+                summaryColor = summaryColor,
+                favorited = favorited,
+            )
+        } else {
+            Row(verticalAlignment = Alignment.Top) {
+                ArticleCardText(
+                    article = article,
+                    summary = summary,
+                    read = read,
+                    titleColor = titleColor,
+                    summaryColor = summaryColor,
+                    favorited = favorited,
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.width(12.dp))
+                // 图位 110×68 靠右（对齐旧 item_rss_article 与 RssArticleRow.SIDE_IMAGE 成例）；
+                // 加载中 / 失败 / 离线由桥件在同槽位画既有占位图，尺寸不变、不跳不空。
+                RssArticleThumb(
+                    imageUrl = thumbUrl,
+                    origin = article.origin,
+                    modifier = Modifier
+                        .width(110.dp)
+                        .height(68.dp)
+                        .clip(RoundedCornerShape(ComponentTokens.bubbleRadius)),
+                )
+            }
+        }
+    }
+}
+
+/** 卡片文字主体：标题 / 摘要 / 日期行；有无封面都复用同一份排版，避免两套样式漂移。 */
+@Composable
+private fun ArticleCardText(
+    article: RssArticle,
+    summary: String,
+    read: Boolean,
+    titleColor: androidx.compose.ui.graphics.Color,
+    summaryColor: androidx.compose.ui.graphics.Color,
+    favorited: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (!read) {
+                Box(
+                    Modifier
+                        .size(4.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(ComponentTokens.brandCopper),
+                )
+                Spacer(Modifier.width(8.dp))
+            }
+            BasicText(
+                text = article.title,
+                style = TextStyle(
+                    color = titleColor,
+                    fontSize = 16.sp,
+                    fontFamily = rssSerifFamily,
+                    fontWeight = FontWeight.SemiBold,
+                ),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        if (summary.isNotBlank()) {
+            BasicText(
+                text = summary,
+                style = TextStyle(
+                    color = summaryColor,
+                    fontSize = 13.sp,
+                    fontFamily = rssBodyFamily,
+                ),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (!article.pubDate.isNullOrBlank()) {
                 BasicText(
-                    text = article.title,
+                    text = article.pubDate!!,
                     style = TextStyle(
-                        color = titleColor,
-                        fontSize = 16.sp,
-                        fontFamily = rssSerifFamily,
-                        fontWeight = FontWeight.SemiBold,
+                        color = ComponentTokens.textTertiary,
+                        fontSize = rssCaptionSize,
+                        fontFamily = rssBodyFamily,
                     ),
-                    maxLines = 2,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
+            } else {
+                Spacer(Modifier.weight(1f))
             }
-            if (summary.isNotBlank()) {
-                BasicText(
-                    text = summary,
-                    style = TextStyle(
-                        color = summaryColor,
-                        fontSize = 13.sp,
-                        fontFamily = rssBodyFamily,
-                    ),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (!article.pubDate.isNullOrBlank()) {
-                    BasicText(
-                        text = article.pubDate!!,
-                        style = TextStyle(
-                            color = ComponentTokens.textTertiary,
-                            fontSize = rssCaptionSize,
-                            fontFamily = rssBodyFamily,
-                        ),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
-                } else {
-                    Spacer(Modifier.weight(1f))
-                }
-                if (favorited) {
-                    RssGoldDot()
-                }
+            if (favorited) {
+                RssGoldDot()
             }
         }
     }
@@ -493,3 +542,23 @@ private fun articleDateKey(pubDate: String?): Pair<String, String> {
 
 private fun articleOriginLink(article: RssArticle): String =
     "${article.origin}|${article.link}"
+
+/**
+ * 封面图取数口径：
+ * 1. 优先条目独立图片字段 [RssArticle.image]——解析器入库时已从 description / content
+ *    首图回填（`RssParserDefault` L65-73）；
+ * 2. 字段为空的旧缓存条目，按同一既有正则从 description、content 抽首图 src
+ *    （同 `RssParserDefault.getImageUrl` L122-134），不自造 HTML 解析器。
+ */
+private fun articleThumbUrl(article: RssArticle): String? =
+    article.image?.takeIf { it.isNotBlank() }
+        ?: firstImageSrc(article.description)
+        ?: firstImageSrc(article.content)
+
+/** 抽正文首枚 `<img>` 的 src；与解析器既有实现同正则，抽不到返回 null。 */
+private fun firstImageSrc(html: String?): String? {
+    if (html.isNullOrBlank()) return null
+    val tag = Regex("""<img [^>]*>""").find(html)?.value ?: return null
+    Regex("""src\s*=\s*"([^"]+)"""").find(tag)?.groupValues?.getOrNull(1)?.trim()
+        ?.takeIf { it.isNotEmpty() }
+}
