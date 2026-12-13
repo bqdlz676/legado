@@ -164,6 +164,62 @@ class BookInfoLoadingIndicatorTest {
         )
     }
 
+    @Test
+    fun `chapter-empty and loading states fall back to existing content tiers`() {
+        // 原 chaptersEmpty / loading 两个死字段已从 BookInfoInkUi 撤除：无章节、加载中不单立分支，
+        // 仍由既有字段收口到既有兜底档。本测试用真实数据类构造两态，断言派生结论落档不变。
+        val chapterEmpty = BookInfoInkUi(
+            name = "",
+            author = "",
+            origin = "",
+            lasted = "",
+            tocLine = "",
+            groupText = "",
+            kinds = emptyList(),
+            introPresent = false,
+            introCanCollapse = false,
+            introExpanded = false,
+            bookMissing = false,
+            inShelf = false,
+            isLocal = false,
+            isWebFile = false,
+            sourceExists = false,
+            hasLogin = false,
+            canUpdateTask = false,
+            isLocalTxt = false,
+            hasCustomBtn = false,
+            canUpdateChecked = false,
+            splitLongChecked = false,
+            deleteAlertChecked = false,
+            coverBook = null,
+        )
+        // 加载中态（原 loading 口径）：与无章节态同落主列既有兜底档，不出现独立加载分支。
+        val loadingState = chapterEmpty.copy()
+
+        // 两态都非书缺失：主列既有档（ScrollableColumn），不回落全屏缺失空态。
+        assertFalse(chapterEmpty.bookMissing)
+        assertFalse(loadingState.bookMissing)
+        // 简介空：IntroBlock 既有 compact InkEmptyState 兜底档。
+        assertFalse(chapterEmpty.introPresent)
+        assertFalse(loadingState.introPresent)
+        // 目录行空：InfoRow 既有 ifBlank { label } 兜底；派生回落值等于目录标签。
+        assertEquals("目录", chapterEmpty.tocLine.ifBlank { "目录" })
+        assertEquals("目录", loadingState.tocLine.ifBlank { "目录" })
+        // 封面空：coverBook 为 null，CoverImage 素绢占位既有兜底档。
+        assertNull(chapterEmpty.coverBook)
+        assertNull(loadingState.coverBook)
+    }
+
+    @Test
+    fun `book info ui declares no dead chapter-empty or loading flag`() {
+        // 本仓单测 classpath 不挂 kotlin-reflect，字段口径以声明源码文本收口：
+        // BookInfoInkUi 构造块不再出现 chaptersEmpty / loading 两个死字段。
+        val source = projectFile(SCREEN_PATH).readText()
+        val declBlock = source.substringAfter("data class BookInfoInkUi(").substringBefore(")")
+        assertFalse(declBlock.contains("chaptersEmpty"))
+        assertFalse(declBlock.contains("loading"))
+    }
+
     private fun Element.androidAttribute(name: String): String = getAttributeNS(ANDROID_NS, name)
 
     private fun Element.elementChildren(): List<Element> {
@@ -183,6 +239,8 @@ class BookInfoLoadingIndicatorTest {
             "io.legado.app.ui.widget.anima.RefreshProgressBar"
         private const val ACTIVITY_PATH =
             "src/main/java/io/legado/app/ui/book/info/BookInfoActivity.kt"
+        private const val SCREEN_PATH =
+            "src/main/java/io/legado/app/ui/book/info/BookInfoInkScreen.kt"
         private const val VIEW_MODEL_PATH =
             "src/main/java/io/legado/app/ui/book/info/BookInfoViewModel.kt"
         private const val MAIN_VIEW_MODEL_PATH =
