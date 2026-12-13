@@ -4,6 +4,7 @@ import io.legado.app.constant.AppLog
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookChapter
 import io.legado.app.help.CacheManager
+import io.legado.app.model.contentgate.WhitelistOps
 import io.legado.app.utils.GSON
 import io.legado.app.utils.fromJsonObject
 
@@ -95,6 +96,9 @@ object ContentGate {
 
     // region 白名单（持久化在 appDb.cacheDao，CacheManager 永久口径 saveTime=0，不新增 Room 实体）
 
+    /** 一条白名单记录：类别 + 放行 key（章节 URL / 图片 URL / 媒体 URL）。 */
+    data class WhitelistEntry(val kind: Kind, val key: String)
+
     /** 白名单命中判定：key 为章节 URL 或媒体 / 图片 URL。 */
     fun isWhitelisted(kind: Kind, key: String): Boolean {
         if (key.isBlank()) return false
@@ -105,13 +109,40 @@ object ContentGate {
     /** 追加一条白名单；同 key 不重复写入。 */
     fun addWhitelist(kind: Kind, key: String) {
         if (key.isBlank()) return
-        val whitelist = readWhitelist()?.toMutableMap() ?: mutableMapOf()
-        val keys = whitelist[kind.name]?.toMutableList() ?: mutableListOf()
-        if (keys.none { it == key }) {
-            keys.add(key)
-            whitelist[kind.name] = keys
-            CacheManager.put(WHITELIST_KEY, GSON.toJson(whitelist), 0)
+        val current = readWhitelist() ?: emptyMap()
+        val updated = WhitelistOps.add(current, kind.name, key)
+        if (updated != current) {
+            CacheManager.put(WHITELIST_KEY, GSON.toJson(updated), 0)
         }
+    }
+
+    /** 列出全部已放行条目；存储损坏 / 类别无法识别的条目跳过，不拼出无身份记录。 */
+    fun listWhitelist(): List<WhitelistEntry> {
+        val whitelist = readWhitelist() ?: return emptyList()
+        return WhitelistOps.entries(whitelist).mapNotNull { (kindName, key) ->
+            val kind = runCatching { Kind.valueOf(kindName) }.getOrNull() ?: return@mapNotNull null
+            WhitelistEntry(kind, key)
+        }
+    }
+
+    /**
+     * 撤销单条白名单；写回后下次闸门判定即不再命中（读取方每次现读 CacheManager）。
+     * 某类别清空后不留下空数组；整表清空时删除整条缓存。
+     */
+    fun removeWhitelist(kind: Kind, key: String) {
+        if (key.isBlank()) return
+        val current = readWhitelist() ?: return
+        val updated = WhitelistOps.remove(current, kind.name, key)
+        if (updated.isEmpty()) {
+            CacheManager.delete(WHITELIST_KEY)
+        } else {
+            CacheManager.put(WHITELIST_KEY, GSON.toJson(updated), 0)
+        }
+    }
+
+    /** 清空全部白名单；删除持久行与内存缓存，不保留空壳 JSON。 */
+    fun clearWhitelist() {
+        CacheManager.delete(WHITELIST_KEY)
     }
 
     private fun readWhitelist(): Map<String, List<String>>? {

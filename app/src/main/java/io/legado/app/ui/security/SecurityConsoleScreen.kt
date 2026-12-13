@@ -36,6 +36,7 @@ import io.legado.app.ui.components.InkButton
 import io.legado.app.ui.components.InkButtonVariant
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.material.paperGrain
+import io.legado.app.model.ContentGate
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -48,6 +49,7 @@ data class ConsoleState(
     val scan: List<SourceScanResult> = emptyList(),
     val scanning: Boolean = false,
     val onlyHighRisk: Boolean = false,
+    val whitelist: List<ContentGate.WhitelistEntry> = emptyList(),
 )
 
 /**
@@ -65,8 +67,11 @@ fun SecurityConsoleScreen(
     onWhitelist: (ThreatRecord) -> Unit,
     onClean: (ThreatRecord) -> Unit,
     onRestore: (IsolationEntry) -> Unit,
+    onRevokeWhitelist: (ContentGate.WhitelistEntry) -> Unit,
+    onClearWhitelist: () -> Unit,
 ) {
     var onlyHighRisk by remember { mutableStateOf(state.onlyHighRisk) }
+    var confirmClearWhitelist by remember { mutableStateOf(false) }
     val timeFormat = remember { SimpleDateFormat("MM-dd HH:mm", Locale.getDefault()) }
 
     Box(
@@ -111,6 +116,25 @@ fun SecurityConsoleScreen(
                                 onWhitelist = { onWhitelist(record) },
                                 onClean = { onClean(record) },
                             )
+                        }
+                    }
+
+                    item { SectionHeader("白名单", state.whitelist.size) }
+                    if (state.whitelist.isEmpty()) {
+                        item { EmptyHint("白名单为空") }
+                    } else {
+                        item {
+                            WhitelistControls(
+                                armed = confirmClearWhitelist,
+                                onArm = { confirmClearWhitelist = it },
+                                onClear = {
+                                    onClearWhitelist()
+                                    confirmClearWhitelist = false
+                                },
+                            )
+                        }
+                        items(state.whitelist, key = { "${it.kind.name}|${it.key}" }) { entry ->
+                            WhitelistCard(entry, onRevoke = { onRevokeWhitelist(entry) })
                         }
                     }
 
@@ -590,6 +614,63 @@ private fun IsolationCard(
             BasicText(
                 text = time,
                 style = TextStyle(color = EasternTokens.muted, fontSize = 11.sp, fontFamily = FontFamily.Serif),
+            )
+        }
+    }
+}
+
+@Composable
+private fun WhitelistControls(
+    armed: Boolean,
+    onArm: (Boolean) -> Unit,
+    onClear: () -> Unit,
+) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        InkButton(
+            text = if (armed) "确认清空？" else "清空",
+            onClick = {
+                if (armed) onClear() else onArm(true)
+            },
+            variant = InkButtonVariant.SECONDARY,
+        )
+    }
+}
+
+@Composable
+private fun WhitelistCard(
+    entry: ContentGate.WhitelistEntry,
+    onRevoke: () -> Unit,
+) {
+    val kind = ThreatKind.fromGateKind(entry.kind)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(EasternTokens.paperFrost)
+            .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(ComponentTokens.cardRadius))
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            GradeChip(kind.label, strong = false)
+            BasicText(
+                text = entry.key.ifBlank { "无来源地址" },
+                style = TextStyle(color = EasternTokens.inkSoft, fontSize = 15.sp, fontFamily = FontFamily.Serif),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BasicText(
+                text = kind.label,
+                style = TextStyle(color = EasternTokens.muted, fontSize = 11.sp, fontFamily = FontFamily.Serif),
+            )
+            Spacer(Modifier.weight(1f))
+            InkButton(
+                text = "撤销",
+                onClick = onRevoke,
+                variant = InkButtonVariant.SECONDARY,
             )
         }
     }

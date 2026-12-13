@@ -24,6 +24,7 @@ import java.io.File
  * - 待复核记录：章节侧车 `variable["gateReview"]`（BookHelp.markReviewPending 既有写入口径）；
  * - 拦截 / 隔离记录：[AppLog] 中 `ContentGate[` 前缀留痕，由 [ThreatLogParser] 回源解析；
  * - 白名单写回：[ContentGate.addWhitelist]（CacheManager 永久口径，既有存储，不改形状）；
+ *   白名单管理：列表 / 单条撤销 / 清空均经 ContentGate 既有持久化通道，撤销后下次判定现读生效；
  * - 隔离台账：AppLog 为内存 100 条上限、重启即失，Drop 事件又没有可复用的持久表，
  *   故用 CacheManager 永久 JSON 做最小本地聚合，记录隔离 / 已恢复状态（不新增 Room 实体）。
  *
@@ -185,6 +186,23 @@ object SecurityRepository {
         ContentGate.addWhitelist(record.kind.toGateKind(), record.sourceUrl)
         clearSidecar(record.bookUrl, record.chapterUrl)
     }
+
+    // region 白名单管理（R56）
+
+    /** 白名单列表：直读 [ContentGate] 持久化存储（CacheManager 永久口径），按类别 + key 展示。 */
+    fun loadWhitelist(): List<ContentGate.WhitelistEntry> = ContentGate.listWhitelist()
+
+    /** 撤销单条白名单；写回后下次闸门判定即不再命中放行。 */
+    fun revokeWhitelist(kind: ThreatKind, key: String) {
+        ContentGate.removeWhitelist(kind.toGateKind(), key)
+    }
+
+    /** 清空全部白名单；二次确认由 UI 层收口。 */
+    fun clearWhitelist() {
+        ContentGate.clearWhitelist()
+    }
+
+    // endregion
 
     /**
      * 确认清理：删掉该章节缓存文件（含 reversed 标记），并摘除侧车复核标记。

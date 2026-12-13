@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
+import io.legado.app.model.ContentGate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -32,6 +33,8 @@ class SecurityConsoleActivity : AppCompatActivity() {
                 onWhitelist = ::addToWhitelist,
                 onClean = ::confirmClean,
                 onRestore = ::restore,
+                onRevokeWhitelist = ::revokeWhitelist,
+                onClearWhitelist = ::clearWhitelist,
             )
         }
         reload()
@@ -53,6 +56,7 @@ class SecurityConsoleActivity : AppCompatActivity() {
                         scan = state.scan,
                         scanning = state.scanning,
                         onlyHighRisk = state.onlyHighRisk,
+                        whitelist = SecurityRepository.loadWhitelist(),
                     )
                 }.getOrElse {
                     state.copy(loading = false, error = it.message ?: "安全台加载失败")
@@ -89,6 +93,22 @@ class SecurityConsoleActivity : AppCompatActivity() {
     private fun restore(entry: IsolationEntry) {
         lifecycleScope.launch {
             withContext(Dispatchers.IO) { SecurityRepository.restore(entry) }
+            reload()
+        }
+    }
+
+    private fun revokeWhitelist(entry: ContentGate.WhitelistEntry) {
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) {
+                SecurityRepository.revokeWhitelist(ThreatKind.fromGateKind(entry.kind), entry.key)
+            }
+            reload()
+        }
+    }
+
+    private fun clearWhitelist() {
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) { SecurityRepository.clearWhitelist() }
             reload()
         }
     }

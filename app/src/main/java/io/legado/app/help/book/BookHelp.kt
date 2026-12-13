@@ -16,6 +16,7 @@ import io.legado.app.data.entities.isEpub
 import io.legado.app.help.config.AppConfig
 import io.legado.app.model.ContentGate
 import io.legado.app.model.analyzeRule.AnalyzeUrl
+import io.legado.app.model.contentgate.ImageByteProbe
 import io.legado.app.model.localBook.EpubFile
 import io.legado.app.model.localBook.LocalBook
 import io.legado.app.utils.ArchiveUtils
@@ -559,8 +560,31 @@ object BookHelp {
             if (imageVerdict is ContentGate.Verdict.Review) {
                 ContentGate.recordInterception(imageVerdict.evidence)
             }
-            fetchImage(bookSource, book, src)?.let {
-                if (!checkImage(it)) {
+            fetchImage(bookSource, book, src)?.let { fetched ->
+                // 字节级校验（R56）：传输层非零 + 声明长度一致；落盘层非零 + 五类图片魔数。
+                // 校验不过不落坏图，构造 Review 留痕待复核；整条链路不加阻塞重试。
+                val transport = ImageByteProbe.inspectTransport(fetched.raw, fetched.declaredLength)
+                val payload = ImageByteProbe.inspectPayload(fetched.decoded)
+                val legacyOk = checkImage(fetched.decoded)
+                // 魔数未命中但既有解码器仍能识别（如 SVG 既有口径），不误杀；空字节 / 长度不一致一律拦。
+                val badReason = when {
+                    !transport.ok -> transport.reason
+                    !payload.ok && !legacyOk -> payload.reason
+                    else -> null
+                }
+                if (badReason != null) {
+                    val evidence = ContentGate.buildEvidence(
+                        kind = ContentGate.Kind.IMAGE_URL,
+                        sourceUrl = src,
+                        excerpt = "图片字节校验未通过：$badReason",
+                        ruleId = "IM_BAD_IMAGE_BYTES",
+                        ruleName = "坏图/空图字节校验",
+                    )
+                    ContentGate.recordInterception(ContentGate.Verdict.Review(badReason, evidence))
+                    AppLog.put("${book.name} ${chapter?.title} 图片 $src 字节校验未通过：$badReason")
+                    return@let
+                }
+                if (!legacyOk) {
                     // 如果部分图片失效，每次进入正文都会花很长时间再次获取图片数据
                     // 所以无论如何都要将数据写入到文件里
                     // throw NoStackTraceException("数据异常")
@@ -568,7 +592,7 @@ object BookHelp {
                 }
                 synchronized(this) {
                     if ((imageVersions[imagePath] ?: 0L) == version) {
-                        writeImage(book, src, it)
+                        writeImage(book, src, fetched.decoded)
                     }
                 }
             }
@@ -596,11 +620,30 @@ object BookHelp {
         getImage(book, src).createFileIfNotExist().writeBytes(bytes)
     }
 
-    internal suspend fun fetchImage(bookSource: BookSource?, book: Book, src: String): ByteArray? {
-        val bytes = AnalyzeUrl(src, source = bookSource, coroutineContext = currentCoroutineContext())
-            .getByteArrayAwait()
-        return runScriptWithContext { ImageUtils.decode(src, bytes, isCover = false, bookSource, book) }
+    internal suspend fun fetchImage(bookSource: BookSource?, book: Book, src: String): FetchedImage? {
+        val analyze = AnalyzeUrl(src, source = bookSource, coroutineContext = currentCoroutineContext())
+        val raw: ByteArray
+        val declaredLength: Long?
+        if (src.startsWith("data:", true)) {
+            // data: 内联图无响应头，走既有字节通道；声明长度留空，传输层跳过长度比对。
+            raw = analyze.getByteArrayAwait()
+            declaredLength = null
+        } else {
+            val response = analyze.getResponseAwait()
+            raw = response.body.bytes()
+            declaredLength = response.header("Content-Length")?.toLongOrNull()
+        }
+        val decoded = runScriptWithContext { ImageUtils.decode(src, raw, isCover = false, bookSource, book) }
+        if (decoded == null) return null
+        return FetchedImage(raw = raw, declaredLength = declaredLength, decoded = decoded)
     }
+
+    /** 一次图片拉取的产物：原始字节、响应声明长度（可能缺失）、解密 / 解码后待落盘字节。 */
+    internal data class FetchedImage(
+        val raw: ByteArray,
+        val declaredLength: Long?,
+        val decoded: ByteArray,
+    )
 
     @Synchronized
     fun delImage(book: Book, src: String) {
