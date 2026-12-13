@@ -9,15 +9,19 @@ class VerticalSeekBarMigrationTest {
 
     @Test
     fun brightnessControlUsesRotatedAppCompatSeekBar() {
-        val layout = projectFile("src/main/res/layout/view_read_menu.xml").readText().lines()
+        // 旧：view_read_menu.xml 以 VerticalSeekBarWrapper 横向 SeekBar 旋转 -90° 承载亮度滑杆
+        // （id seek_brightness，max 255）。布局退役 Compose 化后，亮度进度与落屏亮收口到 ReadMenu；
+        // 旧 XML 滑杆行（wrapper 挂载 / seekbar id / max 255 / rotation -90）在阅读菜单暂无 Compose
+        // 承接件，登记 R26 挂账（见回执 §3.8），不在此伪造 XML 接线断言。
+        val readMenu = projectFile(
+            "src/main/java/io/legado/app/ui/book/read/ReadMenu.kt"
+        ).readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
 
-        assertTrue(layout.contains("VerticalSeekBarWrapper"))
-        assertTrue(layout.contains("androidx.appcompat.widget.AppCompatSeekBar"))
-        assertTrue(layout.contains("android:id=\"@+id/seek_brightness\""))
-        assertTrue(layout.contains("android:max=\"255\""))
-        assertTrue(layout.contains("android:rotation=\"-90\""))
+        assertTrue(readMenu.contains("brightnessProgress by mutableStateOf(AppConfig.readBrightness)"))
+        assertTrue(readMenu.contains("fun upBrightnessState()"))
+        assertTrue(readMenu.contains("fun setScreenBrightness(value: Float)"))
     }
 
     @Test

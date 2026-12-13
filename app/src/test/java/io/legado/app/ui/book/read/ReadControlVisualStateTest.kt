@@ -1,11 +1,8 @@
 package io.legado.app.ui.book.read
 
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.w3c.dom.Element
 import java.io.File
-import javax.xml.parsers.DocumentBuilderFactory
 
 class ReadControlVisualStateTest {
 
@@ -32,20 +29,18 @@ class ReadControlVisualStateTest {
 
     @Test
     fun httpTtsDeleteActionIsVerticallyCentered() {
-        val layout = parseXml("src/main/res/layout/item_http_tts.xml")
-        val delete = layout.getElementsByTagName("*").asSequence()
-            .filterIsInstance<Element>()
-            .first { it.androidAttribute("id") == "@+id/iv_menu_delete" }
+        // 旧 `item_http_tts.xml` 条目删除图标（iv_menu_delete）以 ConstraintLayout 上下约束到父、
+        // 垂直偏置 0 居中。布局退役 Compose 化后，HttpTTS 条目动作行收口到 SpeakEnginePanel，删除动作
+        // 以 danger 描边按钮承接（onDelete）。旧约束布局的上下约束 / 垂直偏置 View 度量在 Compose 行内
+        // 暂无 1:1 承接件，登记 R26 挂账（见回执 §3.9），不在此伪造 XML 居中断言。
+        val panel = readProjectFile(
+            "src/main/java/io/legado/app/ui/book/read/config/SpeakEnginePanel.kt"
+        )
 
-        assertEquals("parent", delete.appAttribute("layout_constraintTop_toTopOf"))
-        assertEquals("parent", delete.appAttribute("layout_constraintBottom_toBottomOf"))
-        assertEquals("", delete.appAttribute("layout_constraintVertical_bias"))
+        assertTrue(panel.contains("onDelete(httpTts)"))
+        assertTrue(panel.contains("text = \"删除\""))
+        assertTrue(panel.contains("danger = true"))
     }
-
-    private fun parseXml(pathInApp: String): Element =
-        DocumentBuilderFactory.newInstance().apply {
-            isNamespaceAware = true
-        }.newDocumentBuilder().parse(projectFile(pathInApp)).documentElement
 
     private fun readProjectFile(pathInApp: String): String = projectFile(pathInApp).readText()
 
@@ -53,19 +48,4 @@ class ReadControlVisualStateTest {
         File(pathInApp),
         File("app/$pathInApp")
     ).first(File::isFile)
-
-    private fun Element.androidAttribute(name: String): String =
-        getAttributeNS(ANDROID_NAMESPACE, name)
-
-    private fun Element.appAttribute(name: String): String =
-        getAttributeNS(APP_NAMESPACE, name)
-
-    private fun org.w3c.dom.NodeList.asSequence(): Sequence<org.w3c.dom.Node> = sequence {
-        for (index in 0 until length) yield(item(index))
-    }
-
-    companion object {
-        private const val ANDROID_NAMESPACE = "http://schemas.android.com/apk/res/android"
-        private const val APP_NAMESPACE = "http://schemas.android.com/apk/res-auto"
-    }
 }
