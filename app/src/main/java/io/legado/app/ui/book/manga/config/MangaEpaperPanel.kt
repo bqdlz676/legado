@@ -3,9 +3,10 @@ package io.legado.app.ui.book.manga.config
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
-import io.legado.app.ui.components.DialogPanel
-import io.legado.app.ui.components.DialogSectionLabel
-import io.legado.app.ui.components.DialogSliderRow
+import androidx.compose.ui.Modifier
+import io.legado.app.ui.components.dialog.DialogPanel
+import io.legado.app.ui.components.dialog.DialogSectionLabel
+import io.legado.app.ui.components.dialog.DialogSliderRow
 
 /**
  * 漫画墨水屏阈值面板（对应旧 `dialog_manga_epaper.xml`）。

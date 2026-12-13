@@ -16,11 +16,11 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.DialogFooter
-import io.legado.app.ui.components.DialogHeader
-import io.legado.app.ui.components.DialogPanel
-import io.legado.app.ui.components.DialogSectionLabel
-import io.legado.app.ui.components.DialogTextField
+import io.legado.app.ui.components.dialog.DialogFooter
+import io.legado.app.ui.components.dialog.DialogHeader
+import io.legado.app.ui.components.dialog.DialogPanel
+import io.legado.app.ui.components.dialog.DialogSectionLabel
+import io.legado.app.ui.components.dialog.DialogTextField
 
 /**
  * 阅读页信息模板编辑面板（对应旧 `dialog_reader_info_template.xml`）。

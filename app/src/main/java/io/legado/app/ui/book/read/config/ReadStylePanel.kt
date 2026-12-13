@@ -3,6 +3,7 @@ package io.legado.app.ui.book.read.config
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -15,11 +16,11 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.DialogCheckRow
-import io.legado.app.ui.components.DialogPanel
-import io.legado.app.ui.components.DialogRadioOption
-import io.legado.app.ui.components.DialogSectionLabel
-import io.legado.app.ui.components.DialogSliderRow
+import io.legado.app.ui.components.dialog.DialogCheckRow
+import io.legado.app.ui.components.dialog.DialogPanel
+import io.legado.app.ui.components.dialog.DialogRadioOption
+import io.legado.app.ui.components.dialog.DialogSectionLabel
+import io.legado.app.ui.components.dialog.DialogSliderRow
 
 /**
  * 阅读书籍样式面板（对应旧 `dialog_read_book_style.xml`，阅读样式族）。

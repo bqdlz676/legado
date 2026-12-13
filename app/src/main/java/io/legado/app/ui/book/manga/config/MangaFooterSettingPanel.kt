@@ -8,10 +8,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import io.legado.app.ui.components.DialogCheckRow
-import io.legado.app.ui.components.DialogPanel
-import io.legado.app.ui.components.DialogRadioOption
-import io.legado.app.ui.components.DialogSectionLabel
+import io.legado.app.ui.components.dialog.DialogCheckRow
+import io.legado.app.ui.components.dialog.DialogPanel
+import io.legado.app.ui.components.dialog.DialogRadioOption
+import io.legado.app.ui.components.dialog.DialogSectionLabel
 import io.legado.app.ui.widget.ReaderInfoBarView
 
 /**

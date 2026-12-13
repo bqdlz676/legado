@@ -6,9 +6,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import io.legado.app.ui.components.DialogPanel
-import io.legado.app.ui.components.DialogSectionLabel
-import io.legado.app.ui.components.DialogSliderRow
+import io.legado.app.ui.components.dialog.DialogPanel
+import io.legado.app.ui.components.dialog.DialogSectionLabel
+import io.legado.app.ui.components.dialog.DialogSliderRow
 
 /**
  * 漫画颜色滤镜面板（对应旧 `dialog_manga_color_filter.xml`）。

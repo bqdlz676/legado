@@ -6,10 +6,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import io.legado.app.ui.components.DialogFooter
-import io.legado.app.ui.components.DialogHeader
-import io.legado.app.ui.components.DialogPanel
-import io.legado.app.ui.components.DialogTextField
+import io.legado.app.ui.components.dialog.DialogFooter
+import io.legado.app.ui.components.dialog.DialogHeader
+import io.legado.app.ui.components.dialog.DialogPanel
+import io.legado.app.ui.components.dialog.DialogTextField
 
 /**
  * 翻页键自定义面板（对应旧 `dialog_page_key.xml`）。

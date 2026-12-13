@@ -17,10 +17,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.DialogCheckRow
-import io.legado.app.ui.components.DialogPanel
-import io.legado.app.ui.components.DialogSectionLabel
-import io.legado.app.ui.components.DialogSliderRow
+import io.legado.app.ui.components.dialog.DialogCheckRow
+import io.legado.app.ui.components.dialog.DialogPanel
+import io.legado.app.ui.components.dialog.DialogSectionLabel
+import io.legado.app.ui.components.dialog.DialogSliderRow
 
 /**
  * 阅读背景 / 文字配置面板（对应旧 `dialog_read_bg_text.xml`，阅读样式族）。

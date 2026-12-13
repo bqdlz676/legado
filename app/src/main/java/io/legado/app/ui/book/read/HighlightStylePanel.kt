@@ -22,9 +22,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.DialogCheckRow
-import io.legado.app.ui.components.DialogPanel
-import io.legado.app.ui.components.DialogSectionLabel
+import io.legado.app.ui.components.dialog.DialogCheckRow
+import io.legado.app.ui.components.dialog.DialogPanel
+import io.legado.app.ui.components.dialog.DialogSectionLabel
 
 /**
  * 高亮样式面板（对应旧 `dialog_highlight_style.xml`，阅读域样式族）。
