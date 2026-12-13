@@ -59,6 +59,8 @@ fun GroupEditDialog(
     onDelete: () -> Unit,
     onCancel: () -> Unit,
     onOk: () -> Unit,
+    /** 封面槽位：宿主注入保留件封面视图（AndroidView）；null 时回落组件内绢帛占位。 */
+    coverSlot: @Composable (() -> Unit)? = null,
 ) {
     DialogPanel {
         DialogHeader(title = state.title)
@@ -68,11 +70,22 @@ fun GroupEditDialog(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.Top,
         ) {
-            CoverThumb(
-                coverUrl = state.coverUrl,
-                onClick = onCoverPick,
-                onClear = onCoverClear,
-            )
+            if (coverSlot != null) {
+                Box(
+                    Modifier
+                        .width(90.dp)
+                        .aspectRatio(90f / 126f),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    coverSlot()
+                }
+            } else {
+                CoverThumb(
+                    coverUrl = state.coverUrl,
+                    onClick = onCoverPick,
+                    onClear = onCoverClear,
+                )
+            }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 DialogTextField(
                     hint = "Group name",

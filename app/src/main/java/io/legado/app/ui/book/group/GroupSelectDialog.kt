@@ -2,10 +2,18 @@ package io.legado.app.ui.book.group
 
 import android.content.Context
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.widget.Toolbar
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.ItemTouchHelper
@@ -19,19 +27,28 @@ import io.legado.app.data.appDb
 import io.legado.app.data.entities.BookGroup
 import io.legado.app.databinding.DialogBookGroupPickerBinding
 import io.legado.app.databinding.ItemGroupSelectBinding
-import io.legado.app.lib.theme.accentColor
 import io.legado.app.lib.theme.backgroundColor
 import io.legado.app.lib.theme.primaryColor
+import io.legado.app.ui.components.InkBottomSheet
+import io.legado.app.ui.components.contract.ComponentVisualState
+import io.legado.app.ui.components.dialog.DialogFooter
 import io.legado.app.ui.widget.recycler.ItemTouchCallback
 import io.legado.app.ui.widget.recycler.VerticalDivider
 import io.legado.app.utils.applyTint
+import io.legado.app.utils.gone
 import io.legado.app.utils.setLayout
 import io.legado.app.utils.showDialogFragment
-import io.legado.app.utils.viewbindingdelegate.viewBinding
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.launch
 
-
+/**
+ * 分组选择弹窗（旧 `dialog_book_group_picker.xml` / `DialogBookGroupPickerBinding` 链已替换为 Compose
+ * 壳：[InkBottomSheet] 磨砂毛玻璃 + 暖金描边 + spring 进出；分组列表保留件（旧适配器 / 拖拽排序）
+ * 经 AndroidView 槽位嵌入壳内，行族 XML 属 IT 批次本单不动）。
+ *
+ * 对外口径逐字保留：构造参数 `groupId` / `requestCode` 不变；勾选按位与 / 或合并、行内编辑、
+ * 拖拽批量回写顺序、确定回调 `upGroup(requestCode, groupId)` 原样接通；组合层不持 DAO / SP。
+ */
 class GroupSelectDialog() : BaseDialogFragment(R.layout.dialog_book_group_picker),
     Toolbar.OnMenuItemClickListener {
 
@@ -42,16 +59,56 @@ class GroupSelectDialog() : BaseDialogFragment(R.layout.dialog_book_group_picker
         }
     }
 
-    private val binding by viewBinding(DialogBookGroupPickerBinding::bind)
+    private lateinit var binding: DialogBookGroupPickerBinding
     private var requestCode: Int = -1
     private val viewModel: GroupViewModel by viewModels()
     private val adapter by lazy { GroupAdapter(requireContext()) }
     private val callBack get() = (activity as? CallBack)
     private var groupId: Long = 0
 
+    /** 壳内三态：空数据 / 默认；加载态由 DB 流首帧兜底，出错可重试重采。 */
+    private var sheetState by mutableStateOf(ComponentVisualState.DEFAULT)
+    private var pickerEmpty by mutableStateOf(false)
+
     override fun onStart() {
         super.onStart()
         setLayout(0.9f, 0.9f)
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        val oldRoot = inflater.inflate(R.layout.dialog_book_group_picker, null)
+        binding = DialogBookGroupPickerBinding.bind(oldRoot)
+        return ComposeView(requireContext()).apply {
+            setContent {
+                InkBottomSheet(
+                    visible = true,
+                    onDismiss = { dismissAllowingStateLoss() },
+                    state = sheetState,
+                    title = "",
+                    onRetry = { initData() },
+                ) {
+                    Column(Modifier.fillMaxWidth()) {
+                        AndroidView(
+                            factory = { oldRoot },
+                            modifier = Modifier.weight(1f),
+                        )
+                        DialogFooter(
+                            primaryLabel = getString(R.string.ok),
+                            onPrimary = {
+                                callBack?.upGroup(requestCode, groupId)
+                                dismissAllowingStateLoss()
+                            },
+                            secondaryLabel = getString(R.string.cancel),
+                            onSecondary = { dismissAllowingStateLoss() },
+                        )
+                    }
+                }
+            }
+        }
     }
 
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
@@ -60,6 +117,9 @@ class GroupSelectDialog() : BaseDialogFragment(R.layout.dialog_book_group_picker
             groupId = it.getLong("groupId")
             requestCode = it.getInt("requestCode", -1)
         }
+        // 旧底栏按钮让位 Compose 底栏；旧工具栏（添加分组菜单）随保留件列表一起上屏。
+        binding.tvCancel.gone()
+        binding.tvOk.gone()
         initView()
         initData()
     }
@@ -75,20 +135,14 @@ class GroupSelectDialog() : BaseDialogFragment(R.layout.dialog_book_group_picker
         val itemTouchCallback = ItemTouchCallback(adapter)
         itemTouchCallback.isCanDrag = true
         ItemTouchHelper(itemTouchCallback).attachToRecyclerView(binding.recyclerView)
-        binding.tvCancel.setOnClickListener {
-            dismissAllowingStateLoss()
-        }
-        binding.tvOk.setTextColor(requireContext().accentColor)
-        binding.tvOk.setOnClickListener {
-            callBack?.upGroup(requestCode, groupId)
-            dismissAllowingStateLoss()
-        }
     }
 
     private fun initData() {
         lifecycleScope.launch {
             appDb.bookGroupDao.flowSelect().conflate().collect {
                 adapter.setItems(it)
+                pickerEmpty = it.isEmpty()
+                sheetState = if (pickerEmpty) ComponentVisualState.EMPTY else ComponentVisualState.DEFAULT
             }
         }
     }

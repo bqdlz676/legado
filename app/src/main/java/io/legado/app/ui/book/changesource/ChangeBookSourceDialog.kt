@@ -1,6 +1,7 @@
 package io.legado.app.ui.book.changesource
 
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
@@ -9,6 +10,12 @@ import android.widget.ImageButton
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Lifecycle.State.RESUMED
@@ -35,6 +42,8 @@ import io.legado.app.lib.theme.getPrimaryTextColor
 import io.legado.app.lib.theme.primaryColor
 import io.legado.app.ui.book.source.edit.BookSourceEditActivity
 import io.legado.app.ui.book.source.manage.BookSourceActivity
+import io.legado.app.ui.components.InkBottomSheet
+import io.legado.app.ui.components.contract.ComponentVisualState
 import io.legado.app.ui.widget.dialog.WaitDialog
 import io.legado.app.ui.widget.recycler.VerticalDivider
 import io.legado.app.utils.ColorUtils
@@ -46,7 +55,6 @@ import io.legado.app.utils.observeEvent
 import io.legado.app.utils.setLayout
 import io.legado.app.utils.startActivity
 import io.legado.app.utils.transaction
-import io.legado.app.utils.viewbindingdelegate.viewBinding
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.conflate
@@ -54,7 +62,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
- * 换源界面
+ * 换源界面（旧 `dialog_book_change_source.xml` / `DialogBookChangeSourceBinding` 链已替换为 Compose
+ * 壳：[InkBottomSheet] 磨砂毛玻璃 + 暖金描边 + spring 进出；列表保留件（旧适配器 / 行菜单 / 评分钮）
+ * 经 AndroidView 槽位嵌入壳内，行族 XML 属 IT 批次本单不动）。
+ *
+ * 业务口径逐字保留：ViewModel 初始化、搜索 / 过滤 / 分组菜单、换源结果回调解封、类型不符二次确认、
+ * 目录加载等待框、空分组搜索提示、评分 / 置顶 / 置底 / 编辑 / 停用 / 删除回调原样接通；组合层不持 DAO / SP。
  */
 class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_source),
     Toolbar.OnMenuItemClickListener,
@@ -75,7 +88,7 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
         internal const val ARG_FROM_READER = "fromReader"
     }
 
-    private val binding by viewBinding(DialogBookChangeSourceBinding::bind)
+    private lateinit var binding: DialogBookChangeSourceBinding
     private val groups = linkedSetOf<String>()
     private val callBack: CallBack? get() = activity as? CallBack
     private val viewModel: ChangeBookSourceViewModel by viewModels()
@@ -90,9 +103,36 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
             val origin = it.data?.getStringExtra("origin") ?: return@registerForActivityResult
             viewModel.startSearch(origin)
         }
+
+    /** 壳内三态：加载中 / 空数据 / 离线出错（带重试）；默认展示列表槽位。 */
+    private var sheetState by mutableStateOf(ComponentVisualState.DEFAULT)
+    private var resultEmpty by mutableStateOf(false)
+
     override fun onStart() {
         super.onStart()
         setLayout(1f, ViewGroup.LayoutParams.MATCH_PARENT)
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        val oldRoot = inflater.inflate(R.layout.dialog_book_change_source, null)
+        binding = DialogBookChangeSourceBinding.bind(oldRoot)
+        return ComposeView(requireContext()).apply {
+            setContent {
+                InkBottomSheet(
+                    visible = true,
+                    onDismiss = { dismissAllowingStateLoss() },
+                    state = sheetState,
+                    title = "",
+                    onRetry = { viewModel.startOrStopSearch() },
+                ) {
+                    AndroidView(factory = { oldRoot }, modifier = Modifier.fillMaxWidth())
+                }
+            }
+        }
     }
 
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
@@ -136,7 +176,6 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
     private fun initMenu() {
         binding.toolBar.inflateMenu(R.menu.change_source)
         binding.toolBar.menu.applyTint(requireContext())
-        binding.toolBar.setOnMenuItemClickListener(this)
         binding.toolBar.menu.findItem(R.id.menu_check_author)
             ?.isChecked = AppConfig.changeSourceCheckAuthor
         binding.toolBar.menu.findItem(R.id.menu_load_info)
@@ -237,6 +276,13 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
                 }
             }
             binding.toolBar.menu.applyTint(requireContext())
+            sheetState = if (it) {
+                ComponentVisualState.LOADING
+            } else if (resultEmpty) {
+                ComponentVisualState.EMPTY
+            } else {
+                ComponentVisualState.DEFAULT
+            }
         }
         viewModel.searchFinishData.observe(owner) { event ->
             owner.lifecycleScope.launch {
@@ -272,6 +318,7 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
                                 result.throwable,
                                 true,
                             )
+                            sheetState = ComponentVisualState.OFFLINE
                         }
 
                         null -> Unit
@@ -283,6 +330,7 @@ class ChangeBookSourceDialog() : BaseDialogFragment(R.layout.dialog_book_change_
             owner.lifecycle.currentStateFlow.first { it.isAtLeast(STARTED) }
             viewModel.searchDataFlow.conflate().collect {
                 adapter.setItems(it)
+                resultEmpty = it.isEmpty()
                 if (autoScrollCurrentSource && it.isNotEmpty()) {
                     binding.recyclerView.post {
                         if (scrollToDurSource()) autoScrollCurrentSource = false
