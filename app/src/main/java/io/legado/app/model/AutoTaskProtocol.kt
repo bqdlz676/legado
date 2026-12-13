@@ -10,9 +10,14 @@ import io.legado.app.constant.NotificationId
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookChapter
+import io.legado.app.data.entities.BookSource
 import io.legado.app.help.book.BookHelp
+import io.legado.app.help.book.isAudio
+import io.legado.app.help.book.isImage
 import io.legado.app.help.book.isLocal
+import io.legado.app.help.book.isVideo
 import io.legado.app.help.book.update
+import io.legado.app.utils.NetworkUtils
 import io.legado.app.model.jsSource.JsSourceEngine
 import io.legado.app.model.localBook.LocalBook
 import io.legado.app.model.webBook.WebBook
@@ -34,6 +39,12 @@ object AutoTaskProtocol {
 
     internal const val MAX_NOTIFICATION_TITLE_LENGTH = 200
     internal const val MAX_NOTIFICATION_CONTENT_LENGTH = 4_000
+
+    // 单次自动任务最多落盘的新章节数，防止一次把上百章正文 / 图片 / 视频地址全量拉爆内存与流量。
+    internal const val MAX_CHAPTERS_PER_TASK = 20
+
+    // 漫画章节内图片的并发上限；章节之间仍串行，图片下载并发受控。
+    internal const val IMAGE_PULL_CONCURRENCY = 3
 
     suspend fun handle(
         result: Any?,
@@ -156,20 +167,78 @@ object AutoTaskProtocol {
         if (book.isLocal || chapters.isEmpty()) return 0
         val bookSource = appDb.bookSourceDao.getBookSource(book.origin)
             ?: error("未找到对应书源，请换源")
+        // 弱网 / 断网：本轮不拉取，优雅停住，不把章节标成永久失败；下一轮 cron 再续。
+        if (!NetworkUtils.isAvailable()) {
+            AppLog.put("Automatic task cache skipped (offline): ${book.name}")
+            return 0
+        }
+        val capped = chapters.take(MAX_CHAPTERS_PER_TASK)
         return cacheChaptersWithRetry(
-            chapters,
+            chapters = capped,
             onFailure = { chapter, error ->
                 AppLog.put(
                     "Automatic task cache failed: ${book.name} - ${chapter.title}",
                     error
                 )
-            }
+            },
+            gate = { NetworkUtils.isAvailable() },
         ) { chapter ->
-            if (!BookHelp.hasContent(book, chapter)) {
-                WebBook.getContentAwait(bookSource, book, chapter)
-                check(BookHelp.hasContent(book, chapter)) {
-                    "Failed to cache ${book.name.ifBlank { book.bookUrl }}: ${chapter.title}"
-                }
+            when {
+                book.isImage -> cacheImageChapter(bookSource, book, chapter)
+                book.isVideo || book.isAudio -> cacheMediaChapter(bookSource, book, chapter)
+                else -> cacheTextChapter(bookSource, book, chapter)
+            }
+        }
+    }
+
+    /** 文本书：拉章节正文并落离线缓存（既有路径，行为不变）。 */
+    private suspend fun cacheTextChapter(
+        bookSource: BookSource,
+        book: Book,
+        chapter: BookChapter,
+    ) {
+        if (!BookHelp.hasContent(book, chapter)) {
+            WebBook.getContentAwait(bookSource, book, chapter)
+            check(BookHelp.hasContent(book, chapter)) {
+                "Failed to cache ${book.name.ifBlank { book.bookUrl }}: ${chapter.title}"
+            }
+        }
+    }
+
+    /**
+     * 漫画书：解析章节正文（图片清单 HTML），再把章节内图片落进既有离线图片缓存。
+     * 复用 BookHelp.saveImages / ImageProvider 同一缓存目录与 MD5 key 体系，不另造一套。
+     */
+    private suspend fun cacheImageChapter(
+        bookSource: BookSource,
+        book: Book,
+        chapter: BookChapter,
+    ) {
+        if (BookHelp.hasImageContent(book, chapter)) return
+        val content = BookHelp.getContent(book, chapter)
+            ?: WebBook.getContentAwait(bookSource, book, chapter)
+        BookHelp.saveImages(
+            bookSource, book, chapter, content,
+            concurrency = IMAGE_PULL_CONCURRENCY,
+        )
+        check(BookHelp.hasImageContent(book, chapter)) {
+            "Failed to cache manga images ${book.name.ifBlank { book.bookUrl }}: ${chapter.title}"
+        }
+    }
+
+    /**
+     * 视频 / 音频书：解析章节对应的播放 / 流地址并随正文落缓存。
+     * 整片视频与整段音频不预下载；现有下载机制不支持整片离线，此处只缓存地址与必要元信息。
+     */
+    private suspend fun cacheMediaChapter(
+        bookSource: BookSource,
+        book: Book,
+        chapter: BookChapter,
+    ) {
+        if (!BookHelp.hasContent(book, chapter)) {
+            WebBook.getContentAwait(bookSource, book, chapter)
+            check(BookHelp.hasContent(book, chapter)) {
+                "Failed to cache media ${book.name.ifBlank { book.bookUrl }}: ${chapter.title}"
             }
         }
     }
@@ -178,11 +247,15 @@ object AutoTaskProtocol {
         chapters: List<BookChapter>,
         retryDelayMillis: Long = 1_000,
         onFailure: (BookChapter, Exception) -> Unit = { _, _ -> },
+        // 每章开工前的受控闸门（离线 / 取消等）；返回 false 时优雅停住剩余章节，不记永久失败。
+        gate: suspend () -> Boolean = { true },
         cache: suspend (BookChapter) -> Unit,
     ): Int {
         var cached = 0
         var firstFailure: Exception? = null
         for (chapter in chapters) {
+            currentCoroutineContext().ensureActive()
+            if (!gate()) break
             var failure: Exception? = null
             for (attempt in 1..3) {
                 currentCoroutineContext().ensureActive()

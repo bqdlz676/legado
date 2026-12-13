@@ -14,11 +14,13 @@ import io.legado.app.data.entities.BookSource
 import io.legado.app.data.entities.getFolderName
 import io.legado.app.data.entities.isEpub
 import io.legado.app.help.config.AppConfig
+import io.legado.app.model.ContentGate
 import io.legado.app.model.analyzeRule.AnalyzeUrl
 import io.legado.app.model.localBook.EpubFile
 import io.legado.app.model.localBook.LocalBook
 import io.legado.app.utils.ArchiveUtils
 import io.legado.app.utils.FileUtils
+import io.legado.app.utils.GSON
 import io.legado.app.utils.ImageUtils
 import io.legado.app.utils.MD5Utils
 import io.legado.app.utils.NetworkUtils
@@ -250,6 +252,20 @@ object BookHelp {
                 return false
             }
             val fileName = bookChapter.getFileName()
+            // 统一净化闸门：正文 / 音视频地址落缓存前先过闸；Drop 不入库，Review 入库并标记待复核。
+            val gateKind = when {
+                book.isVideo || book.isAudio -> ContentGate.Kind.MEDIA_URL
+                else -> ContentGate.Kind.CHAPTER_TEXT
+            }
+            val gateCtx = ContentGate.Context.of(book, bookChapter, gateKind)
+            val gateVerdict = when (gateKind) {
+                ContentGate.Kind.MEDIA_URL -> ContentGate.siftMediaUrl(gateCtx, content)
+                else -> ContentGate.siftText(gateCtx, content)
+            }
+            if (gateVerdict is ContentGate.Verdict.Drop) {
+                ContentGate.recordInterception(gateVerdict.evidence)
+                return false
+            }
             val saved = contentSaveFence.writeIfCurrent(
                 token.key,
                 token.version,
@@ -268,6 +284,10 @@ object BookHelp {
                 }
             }
             if (saved) {
+                if (gateVerdict is ContentGate.Verdict.Review) {
+                    ContentGate.recordInterception(gateVerdict.evidence)
+                    markReviewPending(bookChapter, gateVerdict)
+                }
                 //saveImages(bookSource, book, bookChapter, content)
                 postEvent(EventBus.SAVE_CONTENT, Pair(book, bookChapter))
             }
@@ -277,6 +297,22 @@ object BookHelp {
             AppLog.put("保存正文失败 ${book.name} ${bookChapter.title}", e)
             false
         }
+    }
+
+    /** Review 待复核标记：写入章节 variable 侧车（不新增 Room 字段），供复核槽读取。 */
+    private fun markReviewPending(chapter: BookChapter, verdict: ContentGate.Verdict.Review) {
+        val evidence = verdict.evidence
+        val payload = GSON.toJson(
+            mapOf(
+                "reason" to verdict.reason,
+                "ruleId" to evidence.ruleId,
+                "ruleName" to evidence.ruleName,
+                "url" to evidence.sourceUrl,
+                "at" to evidence.capturedAt,
+            )
+        )
+        chapter.putVariable("gateReview", payload)
+        appDb.bookChapterDao.update(chapter)
     }
 
     fun saveText(
@@ -511,6 +547,17 @@ object BookHelp {
         try {
             if (isImageExist(book, src)) {
                 return
+            }
+            // 统一净化闸门：图片 URL / 字节落盘前先过闸；Drop 不落盘，Review 落盘并留痕待复核。
+            val imageChapter = chapter ?: BookChapter()
+            val imageCtx = ContentGate.Context.of(book, imageChapter, ContentGate.Kind.IMAGE_URL)
+            val imageVerdict = ContentGate.siftImageUrl(imageCtx, src)
+            if (imageVerdict is ContentGate.Verdict.Drop) {
+                ContentGate.recordInterception(imageVerdict.evidence)
+                return
+            }
+            if (imageVerdict is ContentGate.Verdict.Review) {
+                ContentGate.recordInterception(imageVerdict.evidence)
             }
             fetchImage(bookSource, book, src)?.let {
                 if (!checkImage(it)) {
