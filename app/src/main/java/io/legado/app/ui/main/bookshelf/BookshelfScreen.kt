@@ -71,6 +71,7 @@ import androidx.compose.ui.unit.sp
 import io.legado.app.audio.InkSoundPool
 import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.ui.card.CardTokens
+import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.shelfColumnCount
 import io.legado.app.ui.card.EmptyKind
 import io.legado.app.ui.card.EmptyStateCard
@@ -732,6 +733,7 @@ private fun ShelfGrid(
             ShelfBookCard(
                 book = book,
                 index = index,
+                columns = shelfColumns,
                 parallax = parallax,
                 parallaxState = parallaxState,
                 scrollTiltX = scrollTilt.tiltX,
@@ -1142,9 +1144,9 @@ private fun EmptyShelf(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 24.dp),
+            .padding(vertical = ComponentTokens.spaceBlock24),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceLg),
     ) {
         EmptyStateCard(
             kind = if (offline) EmptyKind.Offline else EmptyKind.EmptyShelf,
@@ -1217,7 +1219,7 @@ private fun OfflineShelf(
                 onRetry = onRetry,
                 offline = true,
                 bookCount = books.size,
-                modifier = Modifier.padding(top = 24.dp),
+                modifier = Modifier.padding(top = ComponentTokens.spaceBlock24),
             )
         } else {
             ShelfGrid(
@@ -1261,11 +1263,11 @@ private fun StateFallback(
         modifier = modifier.fillMaxSize().padding(32.dp),
         contentAlignment = Alignment.Center,
     ) {
-        // R-V-1393 / R-V-1331：整页中央一张 320dp 宽卡片——cardRadius 圆角、shadowDefault 暖金阴影、
-        // 1px 朱砂描边；卡内 type_16 标题位 + type_12 说明位 + 48dp 按钮位。纸底不变。
+        // R-V-1393 / R-V-1331：整页级失败卡，宽 [ShelfTokens.FAILURE_PAGE_CARD_WIDTH_DP] 320dp——
+        // cardRadius 圆角、shadowDefault 暖金阴影、1px 朱砂描边；卡内 type_16 标题位 + type_12 说明位 + 48dp 按钮位。纸底不变。
         Column(
             modifier = Modifier
-                .width(320.dp)
+                .width(ShelfTokens.FAILURE_PAGE_CARD_WIDTH_DP.dp)
                 .drawBehind {
                     val radius = CardTokens.shadowDefaultElevation.toPx()
                     drawRoundRect(
@@ -1277,8 +1279,8 @@ private fun StateFallback(
                 }
                 .clip(RoundedCornerShape(CardTokens.cardRadius))
                 .background(CardTokens.cardPaper)
-                .border(1.dp, CardTokens.cinnabar, RoundedCornerShape(CardTokens.cardRadius))
-                .padding(24.dp),
+                .border(CardTokens.glassBorderWidth, CardTokens.cinnabar, RoundedCornerShape(CardTokens.cardRadius))
+                .padding(ComponentTokens.spaceBlock24),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {

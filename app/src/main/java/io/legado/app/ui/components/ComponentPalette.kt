@@ -227,7 +227,14 @@ object ComponentPalette {
     const val SPACE_XS_DP: Int = 2
     const val SPACE_SM_DP: Int = 4
     const val SPACE_MD_DP: Int = 8
+    /** 间距阶梯 12dp（阶梯档）；卡片与卡片的横纵间隔取卡片域 [CardTokens.cardGap]，语义见彼处注释。 */
     const val SPACE_LG_DP: Int = 12
     const val SPACE_XL_DP: Int = 16
+
+    /**
+     * 区块间距 sp_24 = 24dp（裁定 2026-12-13 §二.4）：只用于区块与区块之间——页眉 ↔ 栅格、
+     * 栅格 ↔ 底栏等版式呼吸位。禁止当卡片行距用：24 若当成卡间距，一屏少显示整整一行卡片。
+     * 卡与卡之间恒为 12dp 双轴（[CardTokens.cardGap]）；这两个值语义分离，不许互相借用或合并。
+     */
     const val SPACE_2XL_DP: Int = 24
 }

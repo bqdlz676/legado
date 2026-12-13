@@ -125,4 +125,11 @@ object ComponentTokens {
     val spaceLg: Dp = ComponentPalette.SPACE_LG_DP.dp
     val spaceXl: Dp = ComponentPalette.SPACE_XL_DP.dp
     val space2Xl: Dp = ComponentPalette.SPACE_2XL_DP.dp
+
+    /**
+     * 区块间距 sp_24 = 24dp（裁定 2026-12-13 §二.4）：页眉 ↔ 栅格、栅格 ↔ 底栏等区块之间的版式呼吸。
+     * 与卡片域 `CardTokens.cardGap`（12dp 双轴卡间距）语义分离：sp_24 不进卡片间隔，cardGap 不当区块间距，
+     * 两值不许互相借用。
+     */
+    val spaceBlock24: Dp = ComponentPalette.SPACE_2XL_DP.dp
 }

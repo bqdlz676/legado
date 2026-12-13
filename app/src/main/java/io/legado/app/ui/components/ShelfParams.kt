@@ -24,7 +24,8 @@ import kotlin.math.roundToInt
  *
  * 〔颜色口径〕
  * 全部颜色只引用既有单源 [ComponentPalette]：书名墨色 TEXT_PRIMARY、
- * 作者注云灰 TEXT_TERTIARY、进度竖线朱砂 TEXT_ACCENT；阴影暖金由
+ * 作者注石青 STONE_BLUE（裁定 2026-12-13 §二.2）、进度字云灰 TEXT_TERTIARY
+ * （裁定 §二.3）、进度竖线朱砂 TEXT_ACCENT；阴影暖金由
  * [ComponentPalette.BRAND_GOLD] 派生（RGB 位取自金 token，高位 alpha 按
  * [SHADOW_ALPHA] 重算），本文件不写任何十六进制色值（锚点卡判据 1）。
  *
@@ -41,8 +42,14 @@ object ShelfParams {
 
     // ── 切片-10 原文参数（锚点卡参数表；单位不许自创） ──
 
-    /** 竖排书名 22sp，加粗（切片-10:8「竖排书名 22sp 墨色加粗」） */
-    const val TITLE_FONT_SIZE_SP: Double = 22.0
+    /** 书名档 · 两列 22sp（裁定 2026-12-13 §二.1；切片-10:8「竖排书名 22sp 墨色加粗」）。 */
+    const val TITLE_SP_TWO_COL: Double = 22.0
+
+    /** 书名档 · 三列 18sp（裁定 §二.1：三列内宽只剩四十来 dp，22sp 折行会顶乱卡片高度）。 */
+    const val TITLE_SP_THREE_COL: Double = 18.0
+
+    /** 两列档书名字号（保留旧名守卫；取值即 [TITLE_SP_TWO_COL]，渲染层书名统一走 [bookTitleSp]）。 */
+    const val TITLE_FONT_SIZE_SP: Double = TITLE_SP_TWO_COL
 
     /** 书名字重：加粗（true = 加粗；渲染层接入时映射到对应字重） */
     const val TITLE_BOLD: Boolean = true
@@ -50,11 +57,18 @@ object ShelfParams {
     /** 书名颜色：墨色，取 [ComponentPalette.TEXT_PRIMARY]，不写 hex */
     val titleColor: Long get() = ComponentPalette.TEXT_PRIMARY
 
-    /** 作者 / 注疏 11sp（切片-10:9「云灰色 11sp」） */
+    /** 作者 / 注疏 11sp（裁定 §二.2：字号取 11sp；颜色石青，见 [authorColor]）。 */
     const val AUTHOR_FONT_SIZE_SP: Double = 11.0
 
-    /** 作者注颜色：云灰，取 [ComponentPalette.TEXT_TERTIARY]，不写 hex */
-    val authorColor: Long get() = ComponentPalette.TEXT_TERTIARY
+    /** 作者注颜色：石青 #3A6B66，取 [ComponentPalette.STONE_BLUE]，不写 hex（裁定 §二.2）。 */
+    val authorColor: Long get() = ComponentPalette.STONE_BLUE
+
+    /** 书架卡进度字 11sp（裁定 §二.3：字号取大的一档，墨水屏 10sp 已接近可读下限）。 */
+    const val PROGRESS_FONT_SIZE_SP: Double = 11.0
+
+    /** 进度字颜色：云灰 #9B9687，取 [ComponentPalette.TEXT_TERTIARY]，不写 hex（裁定 §二.3）。
+     *  古铜 [ComponentPalette.BRAND_COPPER] 只留给「在读 / 置顶」强调态，常规态不铺暖色。 */
+    val progressColor: Long get() = ComponentPalette.TEXT_TERTIARY
 
     /**
      * 书架卡片进度竖线宽 2dp（切片-25-卡片设计规格.md:19「右侧朱砂进度竖线 2dp」）。
@@ -123,6 +137,20 @@ fun progressLineHeight(progress: Float, cardHeightDp: Double): Double {
     }
     val safeHeight = if (cardHeightDp > 0.0) cardHeightDp else 0.0
     return clamped.toDouble() * safeHeight
+}
+
+/**
+ * 书架卡书名字号（sp）按列数切档（裁定 2026-12-13 §二.1）。
+ *
+ * 档位：
+ *  - ≤2 列：[ShelfParams.TITLE_SP_TWO_COL]（22sp）——两列卡片内宽充足，保留竖排大标题气派；
+ *  - ≥3 列：[ShelfParams.TITLE_SP_THREE_COL]（18sp）——三列内宽只剩四十来 dp，22sp 折行会顶乱卡片高度。
+ * 边界兜底：1 列按最近大档取 22sp（单列内宽最大，22sp 放得下）；4 列及以上按最近小档取 18sp；
+ * 列数非正（0 / 负数）按 2 列档兜底，不返回 0、不抛异常。纯 Double，不含任何 Android / Compose 类型。
+ */
+fun bookTitleSp(columns: Int): Double {
+    val safe = if (columns <= 0) 2 else columns
+    return if (safe <= 2) ShelfParams.TITLE_SP_TWO_COL else ShelfParams.TITLE_SP_THREE_COL
 }
 
 /**

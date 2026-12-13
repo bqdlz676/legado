@@ -113,5 +113,10 @@ fun DailyPoemCard(modifier: Modifier = Modifier) {
                 ),
             )
         }
+        // 局部级失败：语料缺件回落到内置备用篇（fromAsset=false），主体书架栅格仍可用，
+        // 按裁定 §二.5 落 96dp 提示块，不弹整页大卡。
+        if (!poem.fromAsset) {
+            ShelfLocalFailureHint(message = "备用篇 · 诗卷语料暂缺")
+        }
     }
 }

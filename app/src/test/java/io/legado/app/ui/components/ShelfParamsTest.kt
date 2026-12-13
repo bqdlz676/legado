@@ -73,9 +73,12 @@ class ShelfParamsTest {
     }
 
     @Test
-    fun `书名作者竖线颜色分别取token单源`() {
+    fun `书名作者进度竖线颜色分别取token单源`() {
         assertEquals(ComponentPalette.TEXT_PRIMARY, ShelfParams.titleColor)
-        assertEquals(ComponentPalette.TEXT_TERTIARY, ShelfParams.authorColor)
+        // 裁定 §二.2：作者行石青 STONE_BLUE（旧口径云灰已废）。
+        assertEquals(ComponentPalette.STONE_BLUE, ShelfParams.authorColor)
+        // 裁定 §二.3：进度字云灰 TEXT_TERTIARY；古铜只留在读强调态。
+        assertEquals(ComponentPalette.TEXT_TERTIARY, ShelfParams.progressColor)
         assertEquals(ComponentPalette.TEXT_ACCENT, ShelfParams.progressLineColor)
     }
 
@@ -94,11 +97,36 @@ class ShelfParamsTest {
         assertEquals(22.0, ShelfParams.TITLE_FONT_SIZE_SP, delta)
         assertTrue(ShelfParams.TITLE_BOLD)
         assertEquals(11.0, ShelfParams.AUTHOR_FONT_SIZE_SP, delta)
+        // 裁定 §二.3：进度字 11sp（旧 10sp 档已废）。
+        assertEquals(11.0, ShelfParams.PROGRESS_FONT_SIZE_SP, delta)
         assertEquals(2.0, ShelfParams.PROGRESS_LINE_WIDTH_DP, delta) // 书架卡片竖线 2dp（切片-25:19）；阅读页 1dp 是另一根线
         assertEquals(5.0, ShelfParams.CARD_TILT_DEGREES, delta)
         assertEquals(15, ShelfParams.PARTICLE_MIN)
         assertEquals(20, ShelfParams.PARTICLE_MAX)
         assertEquals(12.0, ShelfParams.SHADOW_BLUR_DP, delta)
         assertEquals(0.3, ShelfParams.SHADOW_ALPHA, delta)
+    }
+
+    @Test
+    fun `书名按列数切档两列22三列18`() {
+        // 裁定 §二.1：2 列 22sp、3 列 18sp。
+        assertEquals(22.0, bookTitleSp(2), delta)
+        assertEquals(18.0, bookTitleSp(3), delta)
+    }
+
+    @Test
+    fun `书名列数边界兜底取最近档不返零不崩溃`() {
+        // 1 列按最近大档取 22sp；4 列及以上按最近小档取 18sp；非正数列数兜底两列档。
+        assertEquals(22.0, bookTitleSp(1), delta)
+        assertEquals(18.0, bookTitleSp(4), delta)
+        assertEquals(18.0, bookTitleSp(99), delta)
+        assertEquals(22.0, bookTitleSp(0), delta)
+        assertEquals(22.0, bookTitleSp(-3), delta)
+        for (columns in intArrayOf(1, 2, 3, 4, 0, -5)) {
+            val sp = bookTitleSp(columns)
+            assertTrue("书名档位 $sp 非正", sp > 0.0)
+            assertFalse(sp.isNaN())
+            assertFalse(sp.isInfinite())
+        }
     }
 }

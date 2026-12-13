@@ -28,8 +28,10 @@ object ShelfTokens {
     val textPrimary: Color = Color(ComponentPalette.TEXT_PRIMARY)
     /** --text-secondary 副文 */
     val textSecondary: Color = Color(ComponentPalette.TEXT_SECONDARY)
-    /** --text-tertiary 辅助 / 占位 */
+    /** --text-tertiary 辅助 / 占位（云灰；裁定 §二.3 书架进度字色） */
     val textTertiary: Color = Color(ComponentPalette.TEXT_TERTIARY)
+    /** 石青 #3A6B66（裁定 §二.2 书架卡作者行色；转发单源 STONE_BLUE，不另写 hex） */
+    val stoneBlue: Color = Color(ComponentPalette.STONE_BLUE)
 
     /**
      * 可读三级文字色 #6E6555（WCAG 实测：绢帛底 #F7F1E6 上 5.11:1、卡面 #EFE8D8 上 4.71:1）。
@@ -99,12 +101,9 @@ object ShelfTokens {
     val titleWeight: FontWeight = FontWeight.SemiBold
 
     // —— 卡片几何（切片-10 原文尺寸，dp/sp）——
-    /** 竖排书名 22sp 墨色加粗 */
-    const val TITLE_SP: Float = 22f
-    /** 作者 / 注疏 云灰 11sp */
-    const val AUTHOR_SP: Float = 11f
-    /** 章节小字 10sp */
-    const val CHAPTER_SP: Float = 10f
+    // 书名 / 作者 / 进度字号真值源在 components 层 [io.legado.app.ui.components.ShelfParams]：
+    // 书名按列数切档走 bookTitleSp(columns)，作者 11sp 石青、进度 11sp 云灰；本对象不再留第二份 sp 字面量副本。
+
     /** 卡片圆角 16dp（切片-25:13 通用卡片 Token「圆角 16dp」；变体不得自行改圆角）。 */
     const val CARD_RADIUS_DP: Float = 16f
     /** 暖金微光溢出半径 12px（0 0 12px rgba(212,165,74,.3)） */
@@ -126,6 +125,18 @@ object ShelfTokens {
     const val BOTTOM_LINE_HEIGHT_DP: Float = 2f
     /** 云灰 1px 分隔线 */
     const val DIVIDER_HEIGHT_DP: Float = 1f
+
+    // —— 失败态分级造型（裁定 2026-12-13 §二.5）——
+    /**
+     * 整页级失败卡宽 320dp：页面主体无内容可显示（书架读不出来 / 空架且无缓存）时用，
+     * 卡内放标题、说明与 48dp 行动按钮；落点见 `StateFallback`。
+     */
+    const val FAILURE_PAGE_CARD_WIDTH_DP: Float = 320f
+    /**
+     * 局部级失败提示块高 96dp：主体仍可用、仅某个附属区域缺数据（如每日一诗语料缺件）时用；
+     * 不弹占满屏的大卡打断阅读，1px 描边提示块即可；落点见 `ShelfLocalFailureHint`。判不准时按局部处理。
+     */
+    const val FAILURE_LOCAL_HINT_HEIGHT_DP: Float = 96f
 
     /**
      * 竖排书名的可用高度预算（dp）。
