@@ -168,7 +168,9 @@ private fun SortChip(label: String, selected: Boolean, onClick: () -> Unit) {
         Modifier
             .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
             .background(if (selected) ComponentTokens.colorGlow else ComponentTokens.bgSurface)
+            // 为什么显式补 1.dp：Modifier.border 的“颜色+形状”两参重载并不存在，首参是线宽 Dp；旧档即 1dp 发丝线，补线宽后选中/未选两态观感与旧档一致，也避免把 Color 或 Shape 落进错误重载。
             .border(
+                1.dp,
                 // 为什么换 brandGold：旧 EasternTokens.gold 是已废弃旧体系暖金，落文契约选中档描边统一走组件库品牌金；未选档走当前皮肤 strokeHairline 发丝线；圆角与内边距原样保留。
                 if (selected) ComponentTokens.brandGold else Color(spec.palette.strokeHairline),
                 RoundedCornerShape(ComponentTokens.buttonRadius),
