@@ -2,8 +2,12 @@ package io.legado.app.ui.map.sandbox
 
 // F-73 冻结：本模块无具体规格，暂停扩写与新派单；须先出 ≥2 份候选规格→独立选型→再重做（审计 表四#6，U10 沙盘，待 D17 壳吸收后定去留）
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,22 +32,33 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.map.MapSilkWeave
+import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.motion.InkMotion
+import io.legado.app.ui.components.rememberSpringEnter
+import io.legado.app.ui.components.springEnter
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * 3D 沙盘自绘壳（ui/map/sandbox 独占，切片-06）。
  *
  * 本层不包裹 MaterialTheme、不取 Material colorScheme，背景 / 线条 / 按钮色全部从
- * [SandboxTokens] 的 12 色 token 转换；地形三维渲染由 GL / Canvas 渲染 pass 消费
- * [SandboxScene] 的核算结果，本壳只负责手势映射、时间轴与悬浮信息层。
+ * [LocalSkin.current] 色板取色，间距 / 圆角收口到 [ComponentTokens]；地形三维渲染由 GL / Canvas
+ * 渲染 pass 消费 [SandboxScene] 的核算结果，本壳只负责手势映射、时间轴与悬浮信息层。
  *
  * 为什么状态类是普通 JVM 对象：配额核算、判点、相机钳制都在纯 JVM 层可单测；
  * 壳层用一个帧节拍 [tick] 驱动重读模型，不在模型里塞 Compose 快照类型。
+ *
+ * 视觉口径（对齐 MyProfile / Replay 换肤样板）：
+ *  - 绢帛暗底取色板 paperBase；副文茶褐取 textSecondary，暖金饰件取 gold1，深金描线取 gold3，
+ *    朱砂进度点取 warn，暗底上的浅字取 paperRaised；
+ *  - 进场复用 [rememberSpringEnter] / [springEnter] spring 落定；可点件按压走
+ *    [InkMotion.pressSpring] 微缩放 + 金辉泛色，`indication = null` 不挂 Material ripple。
  */
 @Composable
 fun SandboxScreenHost(
@@ -52,6 +67,7 @@ fun SandboxScreenHost(
     rig: CameraRig = remember { CameraRig(focus = LatLng(35.6, 112.0)) },
     modifier: Modifier = Modifier,
 ) {
+    val palette = LocalSkin.current.palette
     var tick by remember { mutableStateOf(0L) }
 
     // 地形网格装配：纯 JVM 同步函数，只在高程数据 / 焦点 / 档位变化时重建；
@@ -70,9 +86,14 @@ fun SandboxScreenHost(
         )
     }
 
+    // 页面进场 spring：复用仓内既有 rememberSpringEnter 先例（R79 发现页 / 搜索页同口径）。
+    val enter = rememberSpringEnter(visible = true)
+
     Box(
         modifier = modifier
             .fillMaxSize()
+            .background(Color(palette.paperBase))
+            .springEnter(enter)
             .pointerInput(Unit) {
                 detectTransformGestures { _, pan, zoom, _ ->
                     // 单指拖动 → 旋转；双指捏合 → 缩放；双指同滑 → 平移并锁旋转。
@@ -109,13 +130,13 @@ fun SandboxScreenHost(
             BasicText(
                 text = "春秋沙盘",
                 style = TextStyle(
-                    color = Color(SandboxTokens.textSecondary),
+                    color = Color(palette.textSecondary),
                     fontSize = 16.sp,
                     fontFamily = FontFamily.Serif,
                 ),
                 modifier = Modifier
                     .align(Alignment.TopStart)
-                    .padding(16.dp),
+                    .padding(ComponentTokens.spaceXl),
             )
         }
 
@@ -125,38 +146,28 @@ fun SandboxScreenHost(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
-                    .padding(16.dp),
+                    .padding(ComponentTokens.spaceXl),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     BasicText(
                         text = "回合 ${interaction.turn.toInt()}",
                         style = TextStyle(
-                            color = Color(SandboxTokens.brandGold),
+                            color = Color(palette.gold1),
                             fontSize = 12.sp,
                             fontFamily = FontFamily.Serif,
                         ),
                     )
-                    Spacer(Modifier.width(12.dp))
+                    Spacer(Modifier.width(ComponentTokens.spaceLg))
                     PhaseDots(interaction)
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(ComponentTokens.spaceMd))
                 TimelineLine(interaction.turn, campaignRounds = 30)
             }
         } else {
-            // 剧场模式唯一出口：左下角半透明「退出剧场」。
-            BasicText(
-                text = "退出剧场",
-                style = TextStyle(
-                    color = Color(SandboxTokens.colorGlow),
-                    fontSize = 12.sp,
-                    fontFamily = FontFamily.Serif,
-                ),
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(16.dp)
-                    .pointerInput(Unit) {
-                        detectTapGestures { interaction.exitTheater() }
-                    },
+            // 剧场模式唯一出口：左下角半透明「退出剧场」；按压微缩放 + 金辉泛色，不挂 Material ripple。
+            TheaterExitButton(
+                interaction = interaction,
+                modifier = Modifier.align(Alignment.BottomStart),
             )
         }
 
@@ -165,28 +176,68 @@ fun SandboxScreenHost(
             BasicText(
                 text = "${card.title}｜${card.body}",
                 style = TextStyle(
-                    color = Color(SandboxTokens.bgSurface),
+                    color = Color(palette.paperRaised),
                     fontSize = 12.sp,
                     fontFamily = FontFamily.Serif,
                 ),
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .padding(16.dp),
+                    .padding(ComponentTokens.spaceXl),
             )
         }
     }
 }
 
+/** 剧场退出按钮：按压走 [InkMotion.pressSpring] 微缩放 + 暖金辉泛色；点击回调仍为 [SandboxInteraction.exitTheater]。 */
+@Composable
+private fun TheaterExitButton(interaction: SandboxInteraction, modifier: Modifier) {
+    val palette = LocalSkin.current.palette
+    val exitSource = remember { MutableInteractionSource() }
+    val exitPressed by exitSource.collectIsPressedAsState()
+    val exitScale by animateFloatAsState(
+        targetValue = if (exitPressed) 0.96f else 1f,
+        animationSpec = InkMotion.pressSpring(),
+        label = "sandbox-exit-press",
+    )
+    Box(
+        modifier = modifier
+            .padding(ComponentTokens.spaceXl)
+            .clickable(
+                interactionSource = exitSource,
+                indication = null,
+            ) {
+                interaction.exitTheater()
+            },
+    ) {
+        if (exitPressed) {
+            Box(
+                Modifier.matchParentSize()
+                    .background(Color(palette.glowWarm)),
+            )
+        }
+        BasicText(
+            text = "退出剧场",
+            style = TextStyle(
+                color = Color(palette.gold1),
+                fontSize = 12.sp,
+                fontFamily = FontFamily.Serif,
+            ),
+            modifier = Modifier.graphicsLayer(scaleX = exitScale, scaleY = exitScale),
+        )
+    }
+}
+
 @Composable
 private fun PhaseDots(interaction: SandboxInteraction) {
+    val palette = LocalSkin.current.palette
     // 阶段铜点由战役阶段驱动；沙盘种子阶段点在时间轴下方，当前阶段点亮暖金，其余暗。
     Row {
         repeat(4) { index ->
             val active = interaction.currentPhaseLabel != null && index == 0
-            Spacer(Modifier.width(8.dp))
-            Canvas(Modifier.size(8.dp)) {
+            Spacer(Modifier.width(ComponentTokens.spaceMd))
+            Canvas(Modifier.size(ComponentTokens.spaceMd)) {
                 drawCircle(
-                    Color(if (active) SandboxTokens.brandGold else SandboxTokens.brandCopper),
+                    Color(if (active) palette.gold1 else palette.gold3),
                 )
             }
         }
@@ -195,16 +246,17 @@ private fun PhaseDots(interaction: SandboxInteraction) {
 
 @Composable
 private fun TimelineLine(turn: Double, campaignRounds: Int) {
-    Canvas(Modifier.fillMaxWidth().height(2.dp)) {
+    val palette = LocalSkin.current.palette
+    Canvas(Modifier.fillMaxWidth().height(ComponentTokens.spaceXs)) {
         drawLine(
-            color = Color(SandboxTokens.brandCopper),
+            color = Color(palette.gold3),
             start = Offset(0f, size.height / 2),
             end = Offset(size.width, size.height / 2),
             strokeWidth = 1f,
         )
         val progress = if (campaignRounds <= 0) 0f else (turn / campaignRounds).toFloat()
         drawCircle(
-            color = Color(SandboxTokens.textAccent),
+            color = Color(palette.warn),
             radius = 4f,
             center = Offset(size.width * progress.coerceIn(0f, 1f), size.height / 2 - 2f),
         )
