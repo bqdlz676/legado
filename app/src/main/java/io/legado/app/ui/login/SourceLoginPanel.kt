@@ -19,10 +19,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.DialogHeader
-import io.legado.app.ui.components.DialogIconButton
-import io.legado.app.ui.components.DialogPanel
-import io.legado.app.ui.components.DialogTextField
+import io.legado.app.ui.components.dialog.DialogHeader
+import io.legado.app.ui.components.dialog.DialogIconButton
+import io.legado.app.ui.components.dialog.DialogPanel
+import io.legado.app.ui.components.dialog.DialogTextField
 
 /**
  * 源登录面板（对应旧 `dialog_login.xml`）。
@@ -245,6 +245,7 @@ private fun RowLabel(text: String) {
 }
 
 /** 登录行墨触：无涟漪，整行可点。 */
+@Composable
 private fun Modifier.clickableRow(onClick: () -> Unit): Modifier = this
     .clip(RoundedCornerShape(ComponentTokens.bubbleRadius))
     .clickable(
