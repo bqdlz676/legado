@@ -24,7 +24,8 @@ class Issue1008MenuContractTest {
         // 按域名分组：旧 book_source.xml 菜单项 → 新主选项 Sheet 中的分组切换开关。
         val sheets = readProjectFile(SOURCE_SHEETS)
         assertTrue(sheets.contains("stringResource(R.string.group_sources_by_domain)"))
-        assertTrue(sheets.contains("onToggle = vm::toggleGroupByDomain"))
+        // 书源管理屏已抽 state-only 接缝，分组开关改由 callbacks 承接；断言跟新接缝，别锚死旧 VM 直连。
+        assertTrue(sheets.contains("onToggle = callbacks::onToggleGroupByDomain"))
 
         val rssMenu = readProjectFile("src/main/res/menu/rss_read.xml")
         val aloud = itemBlock(rssMenu, "menu_aloud")

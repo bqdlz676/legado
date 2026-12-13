@@ -62,8 +62,8 @@ class SelectActionBarPopupActionMigrationTest {
         // 书源批量动作落点为 SourceManageSheets.SelectionActionsSheet，词典规则落点为 DictRuleScreen 选择条。
         val sourceSheet = readProjectFile(SOURCE_SHEETS)
         listOf(
-            "vm.enableSelection()",
-            "vm.disableSelection()",
+            "callbacks.onEnableSelection()",
+            "callbacks.onDisableSelection()",
             "vm.enableSelectExplore()",
             "vm.disableSelectExplore()",
             "vm.openSheet(ManageSheet.AddToGroup(selection))",

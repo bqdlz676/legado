@@ -147,7 +147,7 @@ class SourcePopupActionMigrationTest {
         val sheet = readProjectFile(SOURCE_SHEETS)
         assertActions(
             SOURCE_SHEETS,
-            "vm.topSource(listOf(source))",
+            "callbacks.onTopSource(listOf(source))",
             "vm.bottomSource(listOf(source))",
             "actions.onLogin(source)",
             "actions.onSearch(source)",
