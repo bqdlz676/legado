@@ -1,6 +1,8 @@
 package io.legado.app.ci.screenshot
 
-import io.legado.app.ui.book.read.ink.InkTocBuilder
+import io.legado.app.ui.book.read.ink.D20TocPanelModel
+import io.legado.app.ui.book.read.ink.D20TocState
+import io.legado.app.ui.book.read.ink.ReaderScript
 
 /**
  * 阅读页预览态纯数据夹具（仅截图/预览装配，不参与运行时）。
@@ -39,13 +41,6 @@ data class ReaderPreviewPage(
     val lines: List<PreviewBodyLine>,
 )
 
-/** 目录条目预览模型；[isCurrent] 标记当前章行。 */
-data class ReaderPreviewTocEntry(
-    val title: String,
-    val index: Int,
-    val isCurrent: Boolean,
-)
-
 /** 截图夹具集中处：样例章节文本与目录条目。 */
 object ReaderPreviewFixtures {
 
@@ -71,23 +66,22 @@ object ReaderPreviewFixtures {
     )
 
     /**
-     * 目录条目：复用生产侧纯逻辑 [InkTocBuilder] 做同名消歧与当前章定位，
-     * 条目展示模型转成 [ReaderPreviewTocEntry]；当前章 url = `toc://chapter/2`。
+     * 目录态状态：八章节行由生产纯逻辑 [D20TocPanelModel.build] 从 [D20TocPanelModel.RawChapter]
+     * 装配；当前章固定下标 2（「庄公十年」），经 `D20TocState.select(2)` 定位。
+     *
+     * 承接口径：旧 `InkTocBuilder` / url 消歧与当前章定位在生产侧已删除，生产模型只收
+     * 序号 / 标题 / 已读三字段，无 url 槽位；url 定位缺口见回执台账。
      */
-    fun tocEntries(): List<ReaderPreviewTocEntry> {
+    fun tocState(): D20TocState {
         val titles = listOf(
             "隐公元年", "隐公二年", "庄公十年", "庄公十一年",
             "闵公元年", "僖公三十年", "文公十年", "宣公二年",
         )
-        val urls = titles.mapIndexed { i, _ -> "toc://chapter/$i" }
-        val built = InkTocBuilder.build(titles, urls)
-        val current = InkTocBuilder.currentIndex(built, "toc://chapter/2")
-        return built.map { entry ->
-            ReaderPreviewTocEntry(
-                title = entry.title,
-                index = entry.index,
-                isCurrent = entry.index == current,
-            )
-        }
+        val chapters = D20TocPanelModel.build(
+            titles.mapIndexed { index, title ->
+                D20TocPanelModel.RawChapter(index = index, title = title, read = index < 2)
+            },
+        )
+        return D20TocState(chapters, ReaderScript.ModernHorizontal).apply { select(2) }
     }
 }

@@ -281,7 +281,8 @@ internal fun ReaderEngineDrawBody(
                     this.textSize = textSizePx
                     this.color = color.toArgb()
                     textAlign = align
-                    typeface = typeface ?: Typeface.SERIF
+                    // 形参名 typeface 与 Paint 属性同名，裸写会解析到形参（val 不可赋值），必须显式 this.
+                    this.typeface = typeface ?: Typeface.SERIF
                 }
 
             fun baselineInBand(paint: Paint, bandTop: Float, bandHeight: Float): Float {

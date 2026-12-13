@@ -9,11 +9,13 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.sp
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
+import io.legado.app.core.compute.card.watermark.mark.WatermarkKind
 import io.legado.app.lib.dialogs.SelectItem
+import io.legado.app.ui.book.read.sharecard.ShareCardInput
+import io.legado.app.ui.book.read.sharecard.ShareCardPreviewSheet
+import io.legado.app.ui.book.read.sharecard.ShareWatermarkConfig
 import io.legado.app.ui.book.search.SourceCompareSheet
 import io.legado.app.ui.book.read.ink.InkMoreMenuSheet
-import io.legado.app.ui.book.read.ink.InkShareCardSheet
-import io.legado.app.ui.book.read.ink.ShareCardData
 import io.legado.app.ui.components.HandleFileSheet
 import io.legado.app.ui.components.InkBottomSheet
 import io.legado.app.ui.components.InkHalfSheet
@@ -89,9 +91,10 @@ class SheetsPagesSnapshotPartA {
 
     /**
      * InkMoreMenuSheet 在场态（open）。
-     * 签名依据（ui/book/read/ink/InkMoreMenuSheet.kt:35-42）：
+     * 签名依据（回源 main 实测签名，ui/book/read/ink/InkMoreMenuSheet.kt）：
      * visible: Boolean；onDismiss: () -> Unit；onOpenContentEdit: () -> Unit；onOpenStyle: () -> Unit；
-     * onOpenShareCard: () -> Unit；onAddBookmark: () -> Unit。四个跳转入口全空 lambda，不拉起对应面板。
+     * onOpenTypography: () -> Unit；onOpenHeaderFooter: () -> Unit。四个跳转入口全空 lambda，不拉起对应面板。
+     * 旧 `onOpenShareCard` / `onAddBookmark` 已删，替换为排版 / 页眉页脚两入口。
      */
     @Test
     fun moreMenuSheetOpen() {
@@ -101,8 +104,8 @@ class SheetsPagesSnapshotPartA {
                 onDismiss = {},
                 onOpenContentEdit = {},
                 onOpenStyle = {},
-                onOpenShareCard = {},
-                onAddBookmark = {},
+                onOpenTypography = {},
+                onOpenHeaderFooter = {},
             )
         }
     }
@@ -110,26 +113,33 @@ class SheetsPagesSnapshotPartA {
     // ---- 书摘卡半屏（四要素展示） ----
 
     /**
-     * InkShareCardSheet 在场态（open，data 非空）。
-     * 签名依据（ui/book/read/ink/InkShareCardSheet.kt:41-47）：
-     * visible: Boolean；data: ShareCardData?；onDismiss: () -> Unit；onCopy: () -> Unit；onShare: () -> Unit。
-     * data 取离线夹具：书名 / 章名 / 摘录 / 日期四要素齐备，truncated=false 不出截断注记行。
+     * 书摘卡预览半屏 [ShareCardPreviewSheet] 在场态（open，input 非空）。
+     * 签名依据（回源 main 实测签名，ui/book/read/sharecard/ShareCardPreviewSheet.kt:64）：
+     * visible: Boolean；input: ShareCardInput；watermark: ShareWatermarkConfig；
+     * onDismiss: () -> Unit；onExport: (ShareWatermarkConfig) -> Unit；onCopyPlain: () -> Unit。
+     * input 取离线夹具：书名 / 作者 / 章节 / 摘录 / 进度脚注五要素齐备；水印取角标小印档。
+     * 旧 `InkShareCardSheet` / `ShareCardData` 已在生产侧删除，承载体为 sharecard 包预览件。
      */
     @Test
     fun shareCardSheetOpen() {
         paparazzi.snapshot {
-            InkShareCardSheet(
+            ShareCardPreviewSheet(
                 visible = true,
-                data = ShareCardData(
-                    bookName = "洛神赋",
+                input = ShareCardInput(
+                    bookTitle = "洛神赋",
+                    author = "曹植",
                     chapterTitle = "卷一 · 洛神",
                     excerpt = "翩若惊鸿，婉若游龙。荣曜秋菊，华茂春松。",
-                    dateText = "丙午年仲冬",
-                    truncated = false,
+                    progressText = "丙午年仲冬",
+                ),
+                watermark = ShareWatermarkConfig(
+                    enabled = true,
+                    kind = WatermarkKind.CornerStamp,
+                    stampText = null,
                 ),
                 onDismiss = {},
-                onCopy = {},
-                onShare = {},
+                onExport = {},
+                onCopyPlain = {},
             )
         }
     }

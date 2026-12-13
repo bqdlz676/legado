@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
+import io.legado.app.ui.book.read.ink.D20TocPanel
 import io.legado.app.ui.book.read.ink.InkBottomBar
 import io.legado.app.ui.book.read.ink.InkMoreMenuSheet
 import org.junit.Rule
@@ -15,7 +16,7 @@ import org.junit.Test
  *
  * 出帧口径：只灌纯展示模型与空回调，不起 ViewModel / Room / 网络 / 路由；引擎分页链路
  * （`TextPage` / `ChapterProvider` / `ContentTextView`）在 Paparazzi 环境不可构造，
- * 正文与目录走 [ReaderPreviewBody] / [ReaderPreviewCatalog] 纯 Compose 镜像；
+ * 正文走 [ReaderPreviewBody] 纯 Compose 镜像，目录态挂载生产 `D20TocPanel`；
  * 底栏与更多菜单复用生产侧既有 Compose 件（签名逐项对齐主源）。帧文件名由 Paparazzi
  * 按 包名_类名_方法名 生成。
  *
@@ -41,11 +42,12 @@ class ReaderSnapshotPartA {
     /**
      * 菜单唤起态：纸面磨砂遮罩 + 底部工具条 + 「更多」半屏条目。
      *
-     * 签名依据：
-     * - [InkBottomBar]（ui/book/read/ink/InkBottomBar.kt:43-56）：visible / progress /
-     *   onCatalog / onTts / onMenu / onParallelReading / onSeek / modifier；
-     * - [InkMoreMenuSheet]（ui/book/read/ink/InkMoreMenuSheet.kt:35-42）：visible /
-     *   onDismiss / onOpenContentEdit / onOpenStyle / onOpenShareCard / onAddBookmark。
+     * 签名依据（回源 main 实测签名）：
+     * - [InkBottomBar]（ui/book/read/ink/InkBottomBar.kt）：visible / progress /
+     *   onCatalog / onTts / onMenu / onSeek / modifier / ttsLabel；旧 `onParallelReading` 已删；
+     * - [InkMoreMenuSheet]（ui/book/read/ink/InkMoreMenuSheet.kt）：visible / onDismiss /
+     *   onOpenContentEdit / onOpenStyle / onOpenTypography / onOpenHeaderFooter；旧
+     *   `onOpenShareCard` / `onAddBookmark` 已删，替换为排版 / 页眉页脚两入口。
      * 遮罩磨砂由 [InkMoreMenuSheet] 内复用的 `InkHalfSheet` 遮罩层承担，本帧不另画模糊层。
      */
     @Test
@@ -58,7 +60,6 @@ class ReaderSnapshotPartA {
                     onCatalog = {},
                     onTts = {},
                     onMenu = {},
-                    onParallelReading = {},
                     onSeek = {},
                 )
                 InkMoreMenuSheet(
@@ -66,8 +67,8 @@ class ReaderSnapshotPartA {
                     onDismiss = {},
                     onOpenContentEdit = {},
                     onOpenStyle = {},
-                    onOpenShareCard = {},
-                    onAddBookmark = {},
+                    onOpenTypography = {},
+                    onOpenHeaderFooter = {},
                 )
             }
         }
@@ -75,14 +76,18 @@ class ReaderSnapshotPartA {
 
     /**
      * 目录态：标题行 + 章节条目列，当前章暖金序号 / 朱砂字。
-     * 条目由生产纯逻辑 [io.legado.app.ui.book.read.ink.InkTocBuilder] 消歧与定位后
-     * 灌入 [ReaderPreviewCatalog]；生产目录仍是旧 Fragment / Adapter，Compose 目录壳
-     * 未接，本帧为预览镜像，缺口见回执台账。
+     * 直接挂载生产 Compose 目录壳 [D20TocPanel]；章节行由生产纯逻辑
+     * [D20TocPanelModel.build] 从 [D20TocPanelModel.RawChapter] 装配，当前章下标经
+     * `D20TocState.select(2)` 定位。旧 `InkTocBuilder` / url 定位在生产侧已无承接物，
+     * 原 url 消歧口径不再入帧，缺口见回执台账。
      */
     @Test
     fun readerCatalog() {
         paparazzi.snapshot {
-            ReaderPreviewCatalog(ReaderPreviewFixtures.tocEntries())
+            D20TocPanel(
+                state = ReaderPreviewFixtures.tocState(),
+                onPick = {},
+            )
         }
     }
 }

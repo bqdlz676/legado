@@ -83,16 +83,12 @@ class MapSurfacesSnapshotPartA {
                     title = "平王",
                     nth = 49,
                     nthText = "四十九",
-                    start = -770,
-                    end = -476,
                 ),
                 ChronoRow(
                     state = "郑",
                     title = "庄公",
                     nth = 22,
                     nthText = "二十二",
-                    start = -743,
-                    end = -701,
                 ),
             ),
             rowsMissing = false,
@@ -172,24 +168,13 @@ class MapSurfacesSnapshotPartA {
                     .background(ComponentTokens.bgPage),
             ) {
                 Column(Modifier.fillMaxSize()) {
-                    InkSlateTopBar(tool = state.tool, onTool = {})
+                    InkSlateTopBar(state = state, onState = {})
                     Box(Modifier.weight(1f).fillMaxWidth()) {
                         InkSlateCanvas(state = state, onState = {})
                     }
                     InkSlateBottomBar(
-                        color = state.color,
-                        width = state.width,
-                        canUndo = state.canUndo,
-                        canRedo = state.canRedo,
-                        hasSelection = state.selectedId != null,
-                        baseAvailable = state.baseAvailable,
-                        baseVisible = state.baseVisible,
-                        onColor = {},
-                        onWidth = {},
-                        onUndo = {},
-                        onRedo = {},
-                        onDeleteSelected = {},
-                        onToggleBase = {},
+                        state = state,
+                        onState = {},
                         onExport = {},
                     )
                 }

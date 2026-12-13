@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -44,6 +45,7 @@ import io.legado.app.ui.card.EntityRowCard
 import io.legado.app.ui.card.ShareBg
 import io.legado.app.ui.card.ShareCard
 import io.legado.app.ui.components.ComponentPalette
+import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.map.globe.GlobeTokens
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -261,7 +263,7 @@ class ReaderSurfacesSnapshotPartA {
                 .border(
                     width = 1.5.dp,
                     color = CardTokens.cloudGray.copy(alpha = 0.40f),
-                    shape = RoundedCornerShape(CardTokens.tagRadius),
+                    shape = RoundedCornerShape(ComponentTokens.tagRadius),
                 ),
             contentAlignment = Alignment.Center,
         ) {
@@ -305,7 +307,7 @@ class ReaderSurfacesSnapshotPartA {
                 else -> Box(
                     Modifier
                         .size(4.dp)
-                        .background(CardTokens.cloudGray, androidx.compose.ui.graphics.CircleShape),
+                        .background(CardTokens.cloudGray, CircleShape),
                 )
             }
         }
@@ -417,7 +419,6 @@ class ReaderSurfacesSnapshotPartA {
                         onCatalog = {},
                         onTts = {},
                         onMenu = {},
-                        onParallelReading = {},
                         onSeek = {},
                     )
 
@@ -556,7 +557,7 @@ class ReaderSurfacesSnapshotPartA {
                                         color = Color(ComponentPalette.TEXT_SECONDARY),
                                     ),
                                 )
-                                Row(verticalAlignment = Alignment.Baseline) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
                                     BasicText(
                                         text = block.value,
                                         style = TextStyle(
@@ -621,7 +622,7 @@ class ReaderSurfacesSnapshotPartA {
                                     .height(barHeightDp)
                                     .background(
                                         if (empty) CardTokens.skeletonShade else CardTokens.warmGold,
-                                        RoundedCornerShape(CardTokens.tagRadius),
+                                        RoundedCornerShape(ComponentTokens.tagRadius),
                                     ),
                             )
                             BasicText(
