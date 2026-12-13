@@ -29,7 +29,8 @@ class AudioPlayLayoutTest {
             assertFalse(path, fab.hasAttributeNS(androidNamespace, "tint"))
             assertEquals(
                 path,
-                "@color/md_white_1000",
+                // 播放键底色已从固定白改走皮肤抬升面槽（跟随昼夜），断言同改。
+                "@color/skin_paper_raised",
                 fab.getAttributeNS(appNamespace, "backgroundTint")
             )
         }
