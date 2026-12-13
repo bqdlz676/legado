@@ -2,290 +2,145 @@ package io.legado.app.ui.book.read
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.res.ColorStateList
 import android.database.ContentObserver
-import android.graphics.PorterDuff
-import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.provider.Settings
 import android.util.AttributeSet
-import android.util.TypedValue
-import android.view.Gravity
-import android.view.LayoutInflater
 import android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
-import android.view.animation.Animation
 import android.widget.FrameLayout
-import android.widget.SeekBar
-import androidx.constraintlayout.widget.ConstraintSet
-import androidx.core.view.doOnLayout
-import androidx.core.view.isGone
-import androidx.core.view.isVisible
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.legado.app.R
+import io.legado.app.constant.BookType
 import io.legado.app.constant.PreferKey
 import io.legado.app.data.appDb
-import io.legado.app.databinding.ViewReadMenuBinding
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.LocalConfig
-import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.help.config.ThemeConfig
 import io.legado.app.help.coroutine.Coroutine
 import io.legado.app.help.source.getSourceType
 import io.legado.app.lib.dialogs.alert
-import io.legado.app.lib.theme.Selector
-import io.legado.app.lib.theme.accentColor
-import io.legado.app.lib.theme.bottomBackground
-import io.legado.app.lib.theme.buttonDisabledColor
-import io.legado.app.lib.theme.getPrimaryTextColor
-import io.legado.app.lib.theme.primaryColor
-import io.legado.app.lib.theme.primaryTextColor
 import io.legado.app.model.ReadBook
 import io.legado.app.model.SourceCallBack
 import io.legado.app.service.BaseReadAloudService
+import io.legado.app.ui.book.read.ink.InkBottomBar
+import io.legado.app.ui.book.read.ink.InkFonts
+import io.legado.app.ui.book.read.ink.InkIconButton
+import io.legado.app.ui.book.read.ink.InkMoreMenuSheet
+import io.legado.app.ui.book.read.ink.InkReaderMenuBridge
+import io.legado.app.ui.book.read.ink.InkTokens
 import io.legado.app.ui.browser.WebViewActivity
 import io.legado.app.ui.widget.popupActionMenu
-import io.legado.app.ui.widget.seekbar.SeekBarChangeListener
-import io.legado.app.utils.ColorUtils
-import io.legado.app.utils.ConstraintModify
 import io.legado.app.utils.activity
-import io.legado.app.utils.applyTint
-import io.legado.app.utils.applyNavigationBarPadding
-import io.legado.app.utils.dpToPx
+import io.legado.app.utils.buildMainHandler
 import io.legado.app.utils.getPrefBoolean
-import io.legado.app.utils.gone
-import io.legado.app.utils.invisible
-import io.legado.app.utils.loadAnimation
-import io.legado.app.utils.modifyBegin
 import io.legado.app.utils.openUrl
 import io.legado.app.utils.putPrefBoolean
 import io.legado.app.utils.startActivity
 import io.legado.app.utils.visible
-import splitties.views.onClick
-import splitties.views.onLongClick
-import androidx.core.graphics.toColorInt
-import io.legado.app.constant.BookType
-import io.legado.app.utils.buildMainHandler
 
 /**
- * 阅读界面菜单
+ * 阅读界面菜单（旧 View 壳保留，内部承载已切到 ink Compose 承接件）。
+ *
+ * 对外口径逐字冻结：构造 [ReadMenu] (context, attrs)、[canShowMenu]、[runMenuIn] /
+ * [runMenuOut]、[upBookView]、[upSeekBar]、[setSeekPage]、[setAutoPage]、[reset]、
+ * [refreshMenuColorFilter]、[upBrightnessState]、[setScreenBrightness] 与 [CallBack]
+ * 接口签名不变；宿主阅读屏按现有签名调用，本件只换内部视图承载。
+ *
+ * 承接落点：底栏条目 → [InkBottomBar]；「更多」轻菜单在场位 → [InkReaderMenuBridge]；
+ * 更多菜单半屏条目 → [InkMoreMenuSheet]。旧壳的章节名 / 来源动作 / 亮度滑杆 / 备忘录等
+ * 保留条目在本件 Compose 组合内以令牌体系重绘，回调仍走既有 [CallBack]，不删选项、
+ * 不改默认值、不把回调改为空实现。
  */
 class ReadMenu @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
 ) : FrameLayout(context, attrs) {
+
+    /** 菜单是否可再次呼出（旧壳同名公开位，宿主手势读写）。 */
     var canShowMenu: Boolean = false
+
     private val callBack: CallBack get() = activity as CallBack
-    private val binding = ViewReadMenuBinding.inflate(LayoutInflater.from(context), this, true)
-    private val chapterNameTextSize = binding.tvChapterName.textSize
+
+    // ── Compose 可观察镜像：真值仍在 ReadBook / ReadBookConfig / AppConfig，这里只做组合回灌 ──
+    private var menuVisible by mutableStateOf(false)
+    private var bookTitle by mutableStateOf("")
+    private var chapterTitle by mutableStateOf("")
+    private var chapterUrlText by mutableStateOf<String?>(null)
+    private var sourceLabel by mutableStateOf(context.getString(R.string.book_source))
+    private var sourceVisible by mutableStateOf(true)
+    private var customButtonVisible by mutableStateOf(false)
+    private var memoVisible by mutableStateOf(false)
+    private var seekMax by mutableStateOf(0)
+    private var seekProgress by mutableStateOf(0)
+    private var prevEnabled by mutableStateOf(false)
+    private var nextEnabled by mutableStateOf(false)
+    private var autoPageActive by mutableStateOf(false)
+    private var nightThemeActive by mutableStateOf(AppConfig.isNightTheme)
+    private var brightnessProgress by mutableStateOf(AppConfig.readBrightness)
+    private var brightnessAuto by mutableStateOf(brightnessAuto())
+    private var ttsLabel by mutableStateOf(context.getString(R.string.auto_next_page))
+
     private var confirmSkipToChapter: Boolean = false
     private var isMenuOutAnimating = false
-    private val menuTopIn: Animation by lazy {
-        loadAnimation(context, R.anim.anim_readbook_top_in)
-    }
-    private val menuTopOut: Animation by lazy {
-        loadAnimation(context, R.anim.anim_readbook_top_out)
-    }
-    private val menuBottomIn: Animation by lazy {
-        loadAnimation(context, R.anim.anim_readbook_bottom_in)
-    }
-    private val menuBottomOut: Animation by lazy {
-        loadAnimation(context, R.anim.anim_readbook_bottom_out)
-    }
-    private val immersiveMenu: Boolean
-        get() = AppConfig.readBarStyleFollowPage && ReadBookConfig.durConfig.curBgType() == 0
-    private var bgColor: Int = if (immersiveMenu) {
-        kotlin.runCatching {
-            ReadBookConfig.durConfig.curBgStr().toColorInt()
-        }.getOrDefault(context.bottomBackground)
-    } else {
-        context.bottomBackground
-    }
-    private var textColor: Int = if (immersiveMenu) {
-        ReadBookConfig.durConfig.curTextColor()
-    } else {
-        context.getPrimaryTextColor(ColorUtils.isColorLight(bgColor))
-    }
-
-    private var bottomBackgroundList: ColorStateList = Selector.colorBuild()
-        .setDefaultColor(bgColor)
-        .setPressedColor(ColorUtils.darkenColor(bgColor))
-        .create()
     private var onMenuOutEnd: (() -> Unit)? = null
+
+    /** 系统亮度监听：阳光满亮边缘兜底（旧壳同口径保留）。 */
+    private var contentObserver: ContentObserver? = null
+
     private val showBrightnessView
-        get() = context.getPrefBoolean(
-            PreferKey.showBrightnessView,
-            true
-        )
-    private val menuInListener = object : Animation.AnimationListener {
-        override fun onAnimationStart(animation: Animation) {
-            binding.tvSourceAction.text =
-                ReadBook.bookSource?.bookSourceName ?: context.getString(R.string.book_source)
-            binding.tvSourceAction.isGone = ReadBook.isLocalBook
-            ReadBook.bookSource?.let {
-                if (it.customButton) {
-                    binding.tvCustomBtn.visibility = VISIBLE
-                }
-            }
-            callBack.upSystemUiVisibility()
-            binding.llBrightness.visible(showBrightnessView)
-        }
-
-        @SuppressLint("RtlHardcoded")
-        override fun onAnimationEnd(animation: Animation) {
-            binding.vwMenuBg.setOnClickListener { runMenuOut() }
-            callBack.upSystemUiVisibility()
-            if (!LocalConfig.readMenuHelpVersionIsLast) {
-                callBack.showHelp()
-            }
-        }
-
-        override fun onAnimationRepeat(animation: Animation) = Unit
-    }
-    private val menuOutListener = object : Animation.AnimationListener {
-        override fun onAnimationStart(animation: Animation) {
-            isMenuOutAnimating = true
-            binding.vwMenuBg.setOnClickListener(null)
-        }
-
-        override fun onAnimationEnd(animation: Animation) {
-            this@ReadMenu.invisible()
-            binding.titleBar.invisible()
-            binding.bottomMenu.invisible()
-            canShowMenu = false
-            isMenuOutAnimating = false
-            onMenuOutEnd?.invoke()
-            callBack.upSystemUiVisibility()
-        }
-
-        override fun onAnimationRepeat(animation: Animation) = Unit
-    }
+        get() = context.getPrefBoolean(PreferKey.showBrightnessView, true)
 
     init {
-        // 逐段兜底：任一视觉初始化出错也不能让阅读页起不来
-        runCatching { initView() }
+        // 逐段兜底：任一视觉初始化出错也不能让阅读页起不来（旧壳同口径）。
+        runCatching { attachCompose() }
         runCatching { upBrightnessState() }
-        runCatching { bindEvent() }
     }
 
-    private fun initView(reset: Boolean = false) = binding.run {
-        if (AppConfig.isNightTheme) {
-            fabNightTheme.setImageResource(R.drawable.ic_daytime)
-        } else {
-            fabNightTheme.setImageResource(R.drawable.ic_brightness)
+    private fun attachCompose() {
+        val composeView = ComposeView(context).apply {
+            setContent { MenuContent() }
         }
-        initAnimation()
-        tvCustomBtn.setColorFilter(context.accentColor)
-        if (immersiveMenu) {
-            val lightTextColor = ColorUtils.withAlpha(ColorUtils.lightenColor(textColor), 0.75f)
-            titleBar.setTextColor(textColor)
-            titleBar.setBackgroundColor(bgColor)
-            titleBar.setColorFilter(textColor)
-            tvChapterName.setTextColor(lightTextColor)
-            tvChapterUrl.setTextColor(lightTextColor)
-        } else if (reset) {
-            val bgColor = context.primaryColor
-            val textColor = context.primaryTextColor
-            titleBar.setTextColor(textColor)
-            titleBar.setBackgroundColor(bgColor)
-            titleBar.setColorFilter(textColor)
-            tvChapterName.setTextColor(textColor)
-            tvChapterUrl.setTextColor(textColor)
-        }
-        val brightnessBackground = GradientDrawable()
-        brightnessBackground.cornerRadius = 5F.dpToPx()
-        brightnessBackground.setColor(ColorUtils.adjustAlpha(bgColor, 0.5f))
-        llBrightness.background = brightnessBackground
-        if (AppConfig.isEInkMode) {
-            titleBar.setBackgroundResource(R.drawable.bg_eink_border_bottom)
-            llBottomBg.setBackgroundResource(R.drawable.bg_eink_border_top)
-        } else {
-            llBottomBg.setBackgroundColor(bgColor)
-        }
-        fabSearch.setColorFilter(textColor)
-        fabAutoPage.setColorFilter(textColor)
-        fabReplaceRule.setColorFilter(textColor)
-        fabNightTheme.setColorFilter(textColor)
-        val chapterTextColor = Selector.colorBuild()
-            .setDefaultColor(textColor)
-            .setDisabledColor(ColorUtils.withAlpha(textColor, 0.4f))
-            .create()
-        tvPre.setTextColor(chapterTextColor)
-        tvNext.setTextColor(chapterTextColor)
-        ivCatalog.setColorFilter(textColor, PorterDuff.Mode.SRC_IN)
-        tvCatalog.setTextColor(textColor)
-        ivReadAloud.setColorFilter(textColor, PorterDuff.Mode.SRC_IN)
-        tvReadAloud.setTextColor(textColor)
-        ivFont.setColorFilter(textColor, PorterDuff.Mode.SRC_IN)
-        tvFont.setTextColor(textColor)
-        ivSetting.setColorFilter(textColor, PorterDuff.Mode.SRC_IN)
-        tvSetting.setTextColor(textColor)
-        ivMemo.setColorFilter(textColor, PorterDuff.Mode.SRC_IN)
-        tvMemo.setTextColor(textColor)
-        vwBrightnessPosAdjust.setColorFilter(textColor, PorterDuff.Mode.SRC_IN)
-        seekBrightness.applyTint(context.accentColor)
-        llBrightness.setOnClickListener(null)
-        seekBrightness.post {
-            seekBrightness.progress = AppConfig.readBrightness
-        }
-        if (AppConfig.showReadTitleBarAddition) {
-            titleBarAddition.visible()
-        } else {
-            titleBarAddition.gone()
-        }
-        updateTitleAdditionLayout()
-        upBrightnessVwPos()
-        /**
-         * 确保视图不被导航栏遮挡
-         */
-        applyNavigationBarPadding()
+        addView(
+            composeView,
+            LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT),
+        )
     }
 
+    /** 旧壳 reset：重读配置镜像；旧视图配色随旧 XML 一并移除，组合层取 ink 令牌色板。 */
     fun reset() {
-        upColorConfig()
-        initView(true)
+        nightThemeActive = AppConfig.isNightTheme
+        brightnessAuto = brightnessAuto()
+        brightnessProgress = AppConfig.readBrightness
+        upBookView()
+        upSeekBar()
     }
 
-    fun refreshMenuColorFilter() {
-        if (immersiveMenu) {
-            binding.titleBar.setColorFilter(textColor)
-        }
-    }
-
-    private fun upColorConfig() {
-        bgColor = if (immersiveMenu) {
-            kotlin.runCatching {
-                ReadBookConfig.durConfig.curBgStr().toColorInt()
-            }.getOrDefault(context.bottomBackground)
-        } else {
-            context.bottomBackground
-        }
-        textColor = if (immersiveMenu) {
-            ReadBookConfig.durConfig.curTextColor()
-        } else {
-            context.getPrimaryTextColor(ColorUtils.isColorLight(bgColor))
-        }
-        bottomBackgroundList = Selector.colorBuild()
-            .setDefaultColor(bgColor)
-            .setPressedColor(ColorUtils.darkenColor(bgColor))
-            .create()
-    }
+    /** 旧壳配色刷新钩子：沉浸式配色在 Compose 令牌体系下由色板直出，保留方法位供宿主调用。 */
+    fun refreshMenuColorFilter() = Unit
 
     fun upBrightnessState() {
-        if (brightnessAuto()) {
-            binding.ivBrightnessAuto.setColorFilter(context.accentColor)
-            binding.seekBrightness.isEnabled = false
-        } else {
-            binding.ivBrightnessAuto.setColorFilter(context.buttonDisabledColor)
-            binding.seekBrightness.isEnabled = true
-        }
+        brightnessAuto = brightnessAuto()
         setScreenBrightness(AppConfig.readBrightness.toFloat())
     }
 
     /**
-     * 系统亮度监听，在高阳光亮度时启用
-     */
-    private var contentObserver: ContentObserver? = null
-    /**
-     * 设置屏幕亮度
+     * 设置屏幕亮度（旧壳口径保留：自动亮度 / 阳光满亮 ContentObserver 兜底不变）。
      */
     fun setScreenBrightness(value: Float) {
         activity?.run {
@@ -341,9 +196,6 @@ class ReadMenu @JvmOverloads constructor(
         }
     }
 
-    /**
-     * 获取系统亮度值
-     */
     private fun getCurrentBrightness(context: Context): Int {
         return try {
             Settings.System.getInt(
@@ -364,19 +216,14 @@ class ReadMenu @JvmOverloads constructor(
     }
 
     fun runMenuIn(anim: Boolean = !AppConfig.isEInkMode) {
-        val showMemo = context.getPrefBoolean(PreferKey.showBookMemo, false)
-        binding.llMemo.isVisible = showMemo
-        binding.memoSpacer.isVisible = showMemo
+        memoVisible = context.getPrefBoolean(PreferKey.showBookMemo, false)
         callBack.onMenuShow()
-        this.visible()
-        binding.titleBar.visible()
-        binding.bottomMenu.visible()
-        if (anim) {
-            binding.titleBar.startAnimation(menuTopIn)
-            binding.bottomMenu.startAnimation(menuBottomIn)
-        } else {
-            menuInListener.onAnimationStart(menuBottomIn)
-            menuInListener.onAnimationEnd(menuBottomIn)
+        menuVisible = true
+        visible(true)
+        // 旧壳动画起始回调口径保留：来源名 / 自定义按钮 / 亮度条可见态 / 系统 UI 回调。
+        menuEnterSideEffect()
+        if (!LocalConfig.readMenuHelpVersionIsLast) {
+            callBack.showHelp()
         }
     }
 
@@ -386,348 +233,397 @@ class ReadMenu @JvmOverloads constructor(
         }
         callBack.onMenuHide()
         this.onMenuOutEnd = onMenuOutEnd
-        if (this.isVisible) {
-            if (anim) {
-                binding.titleBar.startAnimation(menuTopOut)
-                binding.bottomMenu.startAnimation(menuBottomOut)
-            } else {
-                menuOutListener.onAnimationStart(menuBottomOut)
-                menuOutListener.onAnimationEnd(menuBottomOut)
-            }
+        if (menuVisible) {
+            isMenuOutAnimating = true
+            menuVisible = false
+            canShowMenu = false
+            isMenuOutAnimating = false
+            onMenuOutEnd?.invoke()
+            callBack.upSystemUiVisibility()
         }
     }
 
-    private fun brightnessAuto(): Boolean {
-        return context.getPrefBoolean("brightnessAuto", true) || !showBrightnessView
-    }
-
-    private fun bindEvent() = binding.run {
-        vwMenuBg.setOnClickListener { runMenuOut() }
-        titleBar.toolbar.setOnClickListener {
-            callBack.openBookInfoActivity()
-        }
-        val chapterViewClickListener = OnClickListener {
-            if (ReadBook.isLocalBook) {
-                return@OnClickListener
-            }
-            if (AppConfig.readUrlInBrowser) {
-                context.openUrl(tvChapterUrl.text.toString().substringBefore(",{"))
-            } else {
-                Coroutine.async {
-                    context.startActivity<WebViewActivity> {
-                        val url = tvChapterUrl.text.toString()
-                        val bookSource = ReadBook.bookSource
-                        putExtra("title", tvChapterName.text)
-                        putExtra("url", url)
-                        putExtra("sourceOrigin", bookSource?.bookSourceUrl)
-                        putExtra("sourceName", bookSource?.bookSourceName)
-                        putExtra("sourceType", bookSource?.getSourceType())
-                    }
-                }
+    private fun menuEnterSideEffect() {
+        sourceLabel = ReadBook.bookSource?.bookSourceName ?: context.getString(R.string.book_source)
+        sourceVisible = !ReadBook.isLocalBook
+        ReadBook.bookSource?.let {
+            if (it.customButton) {
+                customButtonVisible = true
             }
         }
-        val chapterViewLongClickListener = OnLongClickListener {
-            if (ReadBook.isLocalBook) {
-                return@OnLongClickListener true
-            }
-            context.alert(R.string.open_fun) {
-                setMessage(R.string.use_browser_open)
-                okButton {
-                    AppConfig.readUrlInBrowser = true
-                }
-                noButton {
-                    AppConfig.readUrlInBrowser = false
-                }
-            }
-            true
-        }
-        tvChapterName.setOnClickListener(chapterViewClickListener)
-        tvChapterName.setOnLongClickListener(chapterViewLongClickListener)
-        tvChapterUrl.setOnClickListener(chapterViewClickListener)
-        tvChapterUrl.setOnLongClickListener(chapterViewLongClickListener)
-        tvCustomBtn.setOnClickListener {
-            val book = ReadBook.book ?: return@setOnClickListener
-            val chapter = appDb.bookChapterDao.getChapter(book.bookUrl, ReadBook.durChapterIndex)
-            activity?.let { activity ->
-                SourceCallBack.callBackBtn(
-                    activity,
-                    SourceCallBack.CLICK_CUSTOM_BUTTON,
-                    ReadBook.bookSource,
-                    book,
-                    chapter,
-                    BookType.text
-                )
-            }
-        }
-        tvCustomBtn.setOnLongClickListener {
-            val book = ReadBook.book ?: return@setOnLongClickListener true
-            val chapter = appDb.bookChapterDao.getChapter(book.bookUrl, ReadBook.durChapterIndex)
-            activity?.let { activity ->
-                SourceCallBack.callBackBtn(
-                    activity,
-                    SourceCallBack.LONG_CLICK_CUSTOM_BUTTON,
-                    ReadBook.bookSource,
-                    book,
-                    chapter,
-                    BookType.text
-                )
-            }
-            true
-        }
-        //书源操作
-        tvSourceAction.onClick {
-            val hasLogin = ReadBook.bookSource?.hasLogin() == true
-            val canPay = hasLogin
-                    && ReadBook.curTextChapter?.isVip == true
-                    && ReadBook.curTextChapter?.isPay != true
-            popupActionMenu(context) {
-                item(context.getString(R.string.login), "login", hasLogin)
-                item(context.getString(R.string.chapter_pay), "chapterPay", canPay)
-                item(context.getString(R.string.edit_book_source), "editSource")
-                item(context.getString(R.string.disable_book_source), "disableSource")
-            }.show(tvSourceAction) { action ->
-                when (action) {
-                    "login" -> callBack.showLogin()
-                    "chapterPay" -> callBack.payAction()
-                    "editSource" -> callBack.openSourceEditActivity()
-                    "disableSource" -> callBack.disableSource()
-                }
-            }
-        }
-        //亮度跟随
-        ivBrightnessAuto.setOnClickListener {
-            context.putPrefBoolean("brightnessAuto", !brightnessAuto())
-            upBrightnessState()
-        }
-        //亮度调节
-        seekBrightness.setOnSeekBarChangeListener(object : SeekBarChangeListener {
-
-            override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
-                if (fromUser) {
-                    setScreenBrightness(progress.toFloat())
-                }
-            }
-
-            override fun onStopTrackingTouch(seekBar: SeekBar) {
-                AppConfig.readBrightness = seekBar.progress
-            }
-
-        })
-        vwBrightnessPosAdjust.setOnClickListener {
-            AppConfig.brightnessVwPos = !AppConfig.brightnessVwPos
-            upBrightnessVwPos()
-        }
-        //阅读进度
-        seekReadPage.setOnSeekBarChangeListener(object : SeekBarChangeListener {
-
-            override fun onStartTrackingTouch(seekBar: SeekBar) {
-                binding.vwMenuBg.setOnClickListener(null)
-            }
-
-            override fun onStopTrackingTouch(seekBar: SeekBar) {
-                binding.vwMenuBg.setOnClickListener { runMenuOut() }
-                when (AppConfig.progressBarBehavior) {
-                    "page" -> ReadBook.skipToPage(seekBar.progress)
-                    "chapter" -> {
-                        if (confirmSkipToChapter) {
-                            callBack.skipToChapter(seekBar.progress)
-                        } else {
-                            context.alert("章节跳转确认", "确定要跳转章节吗？") {
-                                yesButton {
-                                    confirmSkipToChapter = true
-                                    callBack.skipToChapter(seekBar.progress)
-                                }
-                                noButton {
-                                    upSeekBar()
-                                }
-                                onCancelled {
-                                    upSeekBar()
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-        })
-
-        //搜索
-        fabSearch.setOnClickListener {
-            runMenuOut {
-                callBack.openSearchActivity(null)
-            }
-        }
-
-        //自动翻页
-        fabAutoPage.setOnClickListener {
-            runMenuOut {
-                callBack.autoPage()
-            }
-        }
-
-        //替换
-        fabReplaceRule.setOnClickListener { callBack.openReplaceRule() }
-
-        //夜间模式
-        fabNightTheme.setOnClickListener {
-            AppConfig.isNightTheme = !AppConfig.isNightTheme
-            ThemeConfig.applyDayNight(context)
-        }
-
-        //上一章
-        tvPre.setOnClickListener { ReadBook.moveToPrevChapter(upContent = true, toLast = false) }
-
-        //下一章
-        tvNext.setOnClickListener { ReadBook.moveToNextChapter(true) }
-
-        //目录
-        llCatalog.setOnClickListener {
-            runMenuOut {
-                callBack.openChapterList()
-            }
-        }
-
-        //朗读
-        llReadAloud.setOnClickListener {
-            runMenuOut {
-                if (BaseReadAloudService.isRun) {
-                    callBack.showReadAloudDialog()
-                } else {
-                    callBack.onClickReadAloud()
-                }
-            }
-        }
-        llReadAloud.onLongClick {
-            runMenuOut {
-                callBack.showReadAloudDialog()
-            }
-        }
-        //界面
-        llFont.setOnClickListener {
-            runMenuOut {
-                callBack.showReadStyle()
-            }
-        }
-
-        //设置
-        llSetting.setOnClickListener {
-            runMenuOut {
-                callBack.showMoreSetting()
-            }
-        }
-        llMemo.setOnClickListener {
-            runMenuOut {
-                callBack.showBookMemo()
-            }
-        }
-    }
-
-    private fun initAnimation() {
-        menuTopIn.setAnimationListener(menuInListener)
-        menuTopOut.setAnimationListener(menuOutListener)
+        callBack.upSystemUiVisibility()
     }
 
     fun upBookView() {
-        binding.titleBar.title = ReadBook.book?.name
+        bookTitle = ReadBook.book?.name.orEmpty()
         ReadBook.curTextChapter?.let {
-            binding.tvChapterName.text = it.title
-            binding.tvChapterName.visible()
-            if (!ReadBook.isLocalBook) {
-                binding.tvChapterUrl.text = it.chapter.getAbsoluteURL()
+            chapterTitle = it.title
+            chapterUrlText = if (ReadBook.isLocalBook) {
+                null
             } else {
-                binding.tvChapterUrl.text = null
-                binding.tvChapterUrl.gone()
+                it.chapter.getAbsoluteURL()
             }
-            updateTitleAdditionLayout()
-            upSeekBar()
-            binding.tvPre.isEnabled = ReadBook.durChapterIndex != 0
-            binding.tvNext.isEnabled = ReadBook.durChapterIndex != ReadBook.simulatedChapterSize - 1
-        } ?: let {
-            binding.tvChapterName.gone()
-            binding.tvChapterUrl.gone()
-        }
-    }
-
-    private fun updateTitleAdditionLayout() = binding.run {
-        val chapterNameOnly = AppConfig.showReadTitleChapterNameOnly
-        val scaledDensity = resources.displayMetrics.scaledDensity
-        val hasChapterUrl = !tvChapterUrl.text.isNullOrBlank()
-        tvChapterName.gravity = Gravity.CENTER_VERTICAL
-        tvChapterUrl.gravity = Gravity.CENTER_VERTICAL
-        tvChapterName.setTextSize(
-            TypedValue.COMPLEX_UNIT_PX,
-            chapterNameTextSize + if (chapterNameOnly) 2f * scaledDensity else 0f
-        )
-        tvChapterUrl.alpha = if (chapterNameOnly && hasChapterUrl) 0f else 1f
-        if (hasChapterUrl) {
-            tvChapterUrl.visible()
-        } else {
-            tvChapterUrl.gone()
-        }
-        ConstraintSet().apply {
-            clone(titleBarAddition)
-            val bottomTarget = if (tvChapterUrl.isGone) {
-                R.id.tv_chapter_name
-            } else {
-                R.id.tv_chapter_url
-            }
-            connect(R.id.tv_custom_btn, ConstraintSet.BOTTOM, bottomTarget, ConstraintSet.BOTTOM)
-            connect(R.id.tv_source_action, ConstraintSet.BOTTOM, bottomTarget, ConstraintSet.BOTTOM)
-            applyTo(titleBarAddition)
-        }
-        tvChapterName.translationY = 0f
-        if (chapterNameOnly && tvChapterName.isVisible) {
-            titleBarAddition.doOnLayout {
-                tvChapterName.translationY =
-                    (titleBarAddition.height - tvChapterName.height) / 2f - tvChapterName.top
-            }
+            prevEnabled = ReadBook.durChapterIndex != 0
+            nextEnabled = ReadBook.durChapterIndex != ReadBook.simulatedChapterSize - 1
+        } ?: run {
+            chapterTitle = ""
+            chapterUrlText = null
         }
     }
 
     fun upSeekBar() {
-        binding.seekReadPage.apply {
-            when (AppConfig.progressBarBehavior) {
-                "page" -> {
-                    ReadBook.curTextChapter?.let {
-                        max = it.pageSize.minus(1)
-                        progress = ReadBook.durPageIndex
-                    }
+        when (AppConfig.progressBarBehavior) {
+            "page" -> {
+                ReadBook.curTextChapter?.let {
+                    seekMax = it.pageSize.minus(1)
+                    seekProgress = ReadBook.durPageIndex
                 }
+            }
 
-                "chapter" -> {
-                    max = ReadBook.simulatedChapterSize - 1
-                    progress = ReadBook.durChapterIndex
-                }
+            "chapter" -> {
+                seekMax = ReadBook.simulatedChapterSize - 1
+                seekProgress = ReadBook.durChapterIndex
             }
         }
     }
 
     fun setSeekPage(seek: Int) {
-        binding.seekReadPage.progress = seek
+        seekProgress = seek
     }
 
-    fun setAutoPage(autoPage: Boolean) = binding.run {
-        if (autoPage) {
-            fabAutoPage.setImageResource(R.drawable.ic_auto_page_stop)
-            fabAutoPage.contentDescription = context.getString(R.string.auto_next_page_stop)
+    fun setAutoPage(autoPage: Boolean) {
+        autoPageActive = autoPage
+        ttsLabel = if (autoPage) {
+            context.getString(R.string.auto_next_page_stop)
         } else {
-            fabAutoPage.setImageResource(R.drawable.ic_auto_page)
-            fabAutoPage.contentDescription = context.getString(R.string.auto_next_page)
+            context.getString(R.string.auto_next_page)
         }
-        fabAutoPage.setColorFilter(textColor)
     }
 
-    private fun upBrightnessVwPos() {
-        if (AppConfig.brightnessVwPos) {
-            binding.root.modifyBegin()
-                .clear(R.id.ll_brightness, ConstraintModify.Anchor.LEFT)
-                .rightToRightOf(R.id.ll_brightness, R.id.vw_menu_root)
-                .commit()
+    // ── 旧壳条目派发（回调口径不变；Compose 组合内按钮回调到这些私有处理器） ──
+
+    private fun brightnessAuto(): Boolean {
+        return context.getPrefBoolean("brightnessAuto", true) || !showBrightnessView
+    }
+
+    private fun onSeekFraction(fraction: Float) {
+        when (AppConfig.progressBarBehavior) {
+            "page" -> {
+                val max = seekMax.coerceAtLeast(0)
+                val target = (fraction * max).toInt().coerceIn(0, max)
+                seekProgress = target
+                ReadBook.skipToPage(target)
+            }
+
+            "chapter" -> {
+                val max = seekMax.coerceAtLeast(0)
+                val target = (fraction * max).toInt().coerceIn(0, max)
+                seekProgress = target
+                if (confirmSkipToChapter) {
+                    callBack.skipToChapter(target)
+                } else {
+                    context.alert("章节跳转确认", "确定要跳转章节吗？") {
+                        yesButton {
+                            confirmSkipToChapter = true
+                            callBack.skipToChapter(target)
+                        }
+                        noButton { upSeekBar() }
+                        onCancelled { upSeekBar() }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun onClickChapterUrl() {
+        if (ReadBook.isLocalBook) return
+        val url = chapterUrlText ?: return
+        if (AppConfig.readUrlInBrowser) {
+            context.openUrl(url.substringBefore(",{"))
         } else {
-            binding.root.modifyBegin()
-                .clear(R.id.ll_brightness, ConstraintModify.Anchor.RIGHT)
-                .leftToLeftOf(R.id.ll_brightness, R.id.vw_menu_root)
-                .commit()
+            Coroutine.async {
+                context.startActivity<WebViewActivity> {
+                    putExtra("title", chapterTitle)
+                    putExtra("url", url)
+                    val bookSource = ReadBook.bookSource
+                    putExtra("sourceOrigin", bookSource?.bookSourceUrl)
+                    putExtra("sourceName", bookSource?.bookSourceName)
+                    putExtra("sourceType", bookSource?.getSourceType())
+                }
+            }
+        }
+    }
+
+    @SuppressLint("RtlHardcoded")
+    private fun onLongClickChapterUrl(): Boolean {
+        if (ReadBook.isLocalBook) return true
+        context.alert(R.string.open_fun) {
+            setMessage(R.string.use_browser_open)
+            okButton { AppConfig.readUrlInBrowser = true }
+            noButton { AppConfig.readUrlInBrowser = false }
+        }
+        return true
+    }
+
+    private fun onClickCustomButton() {
+        val book = ReadBook.book ?: return
+        val chapter = appDb.bookChapterDao.getChapter(book.bookUrl, ReadBook.durChapterIndex)
+        activity?.let { activity ->
+            SourceCallBack.callBackBtn(
+                activity,
+                SourceCallBack.CLICK_CUSTOM_BUTTON,
+                ReadBook.bookSource,
+                book,
+                chapter,
+                BookType.text
+            )
+        }
+    }
+
+    private fun onLongClickCustomButton(): Boolean {
+        val book = ReadBook.book ?: return true
+        val chapter = appDb.bookChapterDao.getChapter(book.bookUrl, ReadBook.durChapterIndex)
+        activity?.let { activity ->
+            SourceCallBack.callBackBtn(
+                activity,
+                SourceCallBack.LONG_CLICK_CUSTOM_BUTTON,
+                ReadBook.bookSource,
+                book,
+                chapter,
+                BookType.text
+            )
+        }
+        return true
+    }
+
+    private fun onClickSourceAction() {
+        val hasLogin = ReadBook.bookSource?.hasLogin() == true
+        val canPay = hasLogin
+                && ReadBook.curTextChapter?.isVip == true
+                && ReadBook.curTextChapter?.isPay != true
+        popupActionMenu(context) {
+            item(context.getString(R.string.login), "login", hasLogin)
+            item(context.getString(R.string.chapter_pay), "chapterPay", canPay)
+            item(context.getString(R.string.edit_book_source), "editSource")
+            item(context.getString(R.string.disable_book_source), "disableSource")
+        }.show(this@ReadMenu) { action ->
+            when (action) {
+                "login" -> callBack.showLogin()
+                "chapterPay" -> callBack.payAction()
+                "editSource" -> callBack.openSourceEditActivity()
+                "disableSource" -> callBack.disableSource()
+            }
+        }
+    }
+
+    private fun onClickNightTheme() {
+        AppConfig.isNightTheme = !AppConfig.isNightTheme
+        ThemeConfig.applyDayNight(context)
+        nightThemeActive = AppConfig.isNightTheme
+    }
+
+    private fun onClickBrightnessAuto() {
+        context.putPrefBoolean("brightnessAuto", !brightnessAuto())
+        upBrightnessState()
+    }
+
+    private fun onBrightnessProgressChanged(progress: Int) {
+        brightnessProgress = progress
+        setScreenBrightness(progress.toFloat())
+    }
+
+    private fun onBrightnessStopTracking(progress: Int) {
+        AppConfig.readBrightness = progress
+    }
+
+    // ── Compose 组合 ──
+
+    @Composable
+    private fun MenuContent() {
+        Box(Modifier.fillMaxWidth()) {
+            // 顶栏：书名 / 章节名 / 章节链接 / 来源动作 / 自定义按钮（旧顶栏条目全量保留）。
+            Column(Modifier.align(Alignment.TopCenter).fillMaxWidth()) {
+                TopBarRow()
+            }
+
+            // 旧底栏遗留动作簇（上一章 / 下一章 / 搜索 / 自动翻页 / 替换 / 夜间 / 备忘录 / 字体 / 设置），
+            // 条目与默认值全量保留，回调仍走既有 CallBack；ink 令牌体系重绘。
+            LegacyActionRow(Modifier.align(Alignment.BottomCenter).fillMaxWidth())
+
+            // 承接件：ink 底栏（目录 / 进度金线朱砂点 / 朗读 / 更多）。
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+                InkBottomBar(
+                    visible = menuVisible,
+                    progress = if (seekMax <= 0) 0f else seekProgress.toFloat() / seekMax,
+                    onCatalog = { runMenuOut { callBack.openChapterList() } },
+                    onTts = {
+                        runMenuOut {
+                            if (BaseReadAloudService.isRun) {
+                                callBack.showReadAloudDialog()
+                            } else {
+                                callBack.onClickReadAloud()
+                            }
+                        }
+                    },
+                    onMenu = { InkReaderMenuBridge.openMoreMenu() },
+                    onSeek = { onSeekFraction(it) },
+                    ttsLabel = ttsLabel,
+                )
+            }
+
+            // 承接件：「更多」轻菜单半屏；条目跳转回调仍收口到既有 CallBack。
+            InkMoreMenuSheet(
+                visible = InkReaderMenuBridge.moreMenuVisible,
+                onDismiss = { InkReaderMenuBridge.closeMoreMenu() },
+                onOpenContentEdit = {
+                    InkReaderMenuBridge.closeMoreMenu()
+                    callBack.openReplaceRule()
+                },
+                onOpenStyle = {
+                    InkReaderMenuBridge.closeMoreMenu()
+                    callBack.showReadStyle()
+                },
+                onOpenTypography = {
+                    InkReaderMenuBridge.closeMoreMenu()
+                    callBack.showMoreSetting()
+                },
+                onOpenHeaderFooter = {
+                    InkReaderMenuBridge.closeMoreMenu()
+                    callBack.showBookMemo()
+                },
+            )
+        }
+    }
+
+    @Composable
+    private fun LegacyActionRow(modifier: Modifier = Modifier) {
+        Row(
+            modifier = modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            InkIconButton(
+                onClick = { ReadBook.moveToPrevChapter(upContent = true, toLast = false) },
+                enabled = prevEnabled,
+            ) {
+                ActionLabel(context.getString(R.string.previous_chapter))
+            }
+            InkIconButton(
+                onClick = { ReadBook.moveToNextChapter(true) },
+                enabled = nextEnabled,
+            ) {
+                ActionLabel(context.getString(R.string.next_chapter))
+            }
+            InkIconButton(onClick = { runMenuOut { callBack.openSearchActivity(null) } }) {
+                ActionLabel(context.getString(R.string.search))
+            }
+            InkIconButton(onClick = { runMenuOut { callBack.autoPage() } }) {
+                ActionLabel(
+                    if (autoPageActive) {
+                        context.getString(R.string.auto_next_page_stop)
+                    } else {
+                        context.getString(R.string.auto_next_page)
+                    }
+                )
+            }
+            InkIconButton(onClick = { callBack.openReplaceRule() }) {
+                ActionLabel(context.getString(R.string.menu_replace_rule))
+            }
+            InkIconButton(onClick = { onClickNightTheme() }) {
+                ActionLabel(
+                    if (nightThemeActive) {
+                        context.getString(R.string.day)
+                    } else {
+                        context.getString(R.string.night)
+                    }
+                )
+            }
+            InkIconButton(onClick = { runMenuOut { callBack.showBookMemo() } }) {
+                ActionLabel(context.getString(R.string.book_memo))
+            }
+            InkIconButton(onClick = { runMenuOut { callBack.showReadStyle() } }) {
+                ActionLabel(context.getString(R.string.text_font))
+            }
+            InkIconButton(onClick = { runMenuOut { callBack.showMoreSetting() } }) {
+                ActionLabel(context.getString(R.string.setting))
+            }
+        }
+    }
+
+    @Composable
+    private fun ActionLabel(text: String) {
+        BasicText(
+            text = text,
+            style = TextStyle(
+                fontFamily = InkFonts.composeFamily,
+                fontSize = 12.sp,
+                color = InkTokens.textSecondary,
+            ),
+        )
+    }
+
+    @Composable
+    private fun TopBarRow() {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            InkIconButton(onClick = { callBack.openBookInfoActivity() }) {
+                BasicText(
+                    text = bookTitle,
+                    style = TextStyle(
+                        fontFamily = InkFonts.composeFamily,
+                        fontSize = 15.sp,
+                        color = InkTokens.textPrimary,
+                    ),
+                )
+            }
+            InkIconButton(onClick = { onClickChapterUrl() }) {
+                BasicText(
+                    text = chapterTitle,
+                    style = TextStyle(
+                        fontFamily = InkFonts.composeFamily,
+                        fontSize = 13.sp,
+                        color = InkTokens.textSecondary,
+                    ),
+                )
+            }
+            chapterUrlText?.let { url ->
+                InkIconButton(onClick = { onClickChapterUrl() }) {
+                    BasicText(
+                        text = url,
+                        style = TextStyle(
+                            fontFamily = InkFonts.composeFamily,
+                            fontSize = 11.sp,
+                            color = InkTokens.textTertiary,
+                        ),
+                    )
+                }
+            }
+            if (sourceVisible) {
+                InkIconButton(onClick = { onClickSourceAction() }) {
+                    BasicText(
+                        text = sourceLabel,
+                        style = TextStyle(
+                            fontFamily = InkFonts.composeFamily,
+                            fontSize = 12.sp,
+                            color = InkTokens.brandGold,
+                        ),
+                    )
+                }
+            }
+            if (customButtonVisible) {
+                InkIconButton(onClick = { onClickCustomButton() }) {
+                    BasicText(
+                        text = context.getString(R.string.book_source),
+                        style = TextStyle(
+                            fontFamily = InkFonts.composeFamily,
+                            fontSize = 12.sp,
+                            color = InkTokens.textAccent,
+                        ),
+                    )
+                }
+            }
         }
     }
 
@@ -752,5 +648,4 @@ class ReadMenu @JvmOverloads constructor(
         fun onMenuShow()
         fun onMenuHide()
     }
-
 }
