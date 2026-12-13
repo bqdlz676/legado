@@ -175,6 +175,23 @@ class CampaignController private constructor(
     /** 风温归一告警：载入时一次性记录，供单测与壳层排查异常天气数据。 */
     private val weatherNotes: MutableList<String> = mutableListOf()
 
+    /**
+     * 阵营 → 盟友 sideId 双向映射（外交关系一场战役内静态不变，构造期算一次）。
+     * 为什么缓存：[enemiesOf] / [alliesOf] 每回合对每支军队各调多次，原实现每次都重跑
+     * diplomacy filter + map + toSet；改为构造期预建映射，查询走 O(1) 查表，集合口径与原实现一致。
+     * 为什么声明在 init 之前：Kotlin 按声明顺序初始化属性并穿插 init 块，构造期 instantiateCorps →
+     * seedIntel → enemiesOf 会查这张表；只有先赋值才不是未初始化值（by lazy 的委托字段同样晚于 init，故不用 lazily）。
+     */
+    private val alliedSidesBySide: Map<String, Set<String>> = run {
+        val acc = HashMap<String, MutableSet<String>>()
+        for (d in definition.diplomacy) {
+            if (d.relation != Relation.ALLIED) continue
+            acc.getOrPut(d.a) { HashSet() } += d.b
+            acc.getOrPut(d.b) { HashSet() } += d.a
+        }
+        acc
+    }
+
     init {
         val rawWind = definition.weather?.windMps
         val rawTemp = definition.weather?.temperatureC
@@ -199,8 +216,7 @@ class CampaignController private constructor(
     // ── 载入 ──────────────────────────────────────────────────
 
     private fun instantiateCorps() {
-        // 为什么现算而不用 alliedSidesBySide：本函数在 init 块内被调用，此刻 lazy 委托字段尚未赋值（读它必 NPE）。
-        val allySides = alliedSidesFrom(definition, ownSideId)
+        val allySides = alliedSidesWith(ownSideId)
         definition.armies.forEachIndexed { index, def ->
             val role = FactionRole.fromSideIds(def.sideId, ownSideId, allySides)
             val rawCell = projection.toCell(def.pos)
@@ -696,41 +712,6 @@ class CampaignController private constructor(
         val ready = corps.filter { it.combatReady() && nearPoint(it.latLng, point) }
         val holder = ready.firstOrNull { it.sideId == definition.victory.side } ?: ready.firstOrNull()
         return holder?.let { mapOf(pointKey(point) to it.sideId) } ?: emptyMap()
-    }
-
-    /**
-     * 阵营 → 盟友 sideId 双向映射（外交关系一场战役内静态不变，构造期算一次）。
-     * 为什么缓存：[enemiesOf] / [alliesOf] 每回合对每支军队各调多次，原实现每次都重跑
-     * diplomacy filter + map + toSet；改为构造期预建映射，查询走 O(1) 查表，集合口径与原实现一致。
-     */
-    // 为什么用 by lazy：本属性声明在 init 之后，构造期读不到；但注意 lazy 的委托字段本身也在 init 之后才赋值，
-    // 所以构造期（init → instantiateCorps）绝不能走本属性，必须走 alliedSidesFrom(def, sideId) 现算，
-    // 构造完成后的每回合查询才走这里（O(1) 查表，省掉每回合重建 set 的分配）。
-    private val alliedSidesBySide: Map<String, Set<String>> by lazy {
-        val acc = HashMap<String, MutableSet<String>>()
-        for (d in definition.diplomacy) {
-            if (d.relation != Relation.ALLIED) continue
-            acc.getOrPut(d.a) { HashSet() } += d.b
-            acc.getOrPut(d.b) { HashSet() } += d.a
-        }
-        acc
-    }
-
-    /**
-     * 构造期专用：不碰实例属性，直接按定义现算盟友集（口径与 [alliedSidesBySide] 完全一致）。
-     * 为什么单独一份：Kotlin 属性初始化穿插 init 块，构造期读任何后置属性都是未初始化值。
-     */
-    private fun alliedSidesFrom(def: CampaignDefinition, sideId: String?): Set<String> {
-        if (sideId == null) return emptySet()
-        return def.diplomacy.filter { it.relation == Relation.ALLIED }
-            .mapNotNull { d ->
-                when (sideId) {
-                    d.a -> d.b
-                    d.b -> d.a
-                    else -> null
-                }
-            }
-            .toSet()
     }
 
     /** 与 [sideId] 结盟的阵营 id 集合（diplomacy ALLIED 对的另一方）；sideId 为 null 时返回空集。 */
