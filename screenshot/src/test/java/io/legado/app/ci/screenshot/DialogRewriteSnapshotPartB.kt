@@ -461,6 +461,8 @@ class DialogRewriteSnapshotPartB {
                     onPickReviewSvg = {},
                     onPickReviewSize = {},
                     onPickReviewColor = {},
+                    // 长按批注颜色：恢复跟随主题（色值清零）。静态帧不挂侧效，空 lambda 与其余回调同口径。
+                    onLongClickReviewColor = {},
                     onApplyReviewSvgTemplate = {},
                     onLongClickReviewSvgTemplate = {},
                     onSaveReviewSvgTemplate = {},
