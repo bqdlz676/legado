@@ -71,6 +71,28 @@ object ComponentPalette {
      */
     const val TEXT_PRIMARY_DARK: Long = 0xFFE8E2D6
 
+    // ─────────────────────────── R60 对比度审计变体（主 token 冻结，仅加深 / 提亮派生档，不改原值） ───────────────────────────
+
+    /**
+     * 可读三级字色（R60 对比度变体）。
+     *
+     * 主 [TEXT_TERTIARY] #9B9687 在纸底 / 绢帛面对比度仅 2.63 / 2.42，不达次级辅助档 3.0；
+     * 本变体沿云灰褐相同色相压深到 #6E6555，纸底 5.11、绢帛面 4.71，供浅底上真实三级文字
+     * （占位 / 辅助说明）取用。主三级色冻结保留，仍用于禁用态 / 遮罩态等 WCAG 豁免档位，
+     * 不就地改值。取值与书架域既有可读三级档 `ShelfTokens.TEXT_TERTIARY_READABLE` 逐字一致。
+     */
+    const val TEXT_TERTIARY_READABLE: Long = 0xFF6E6555L
+
+    /**
+     * 加深金变体（R60 对比度变体）。
+     *
+     * 主 [BRAND_GOLD] #D4A54A 在浅纸 / 绢帛面上作金色前景或金饰图形时对比度 2.01，不达
+     * 非文本 AA 3.0；本变体沿暖金相同色相压深到 #7A5E1E，纸底 5.42、绢帛面 4.99。主品牌金
+     * 冻结保留（按钮底 / 辉光 / 粒子等品牌场景不动）；本变体只用于浅底上的金色文字与金饰。
+     * 与阅读预设 `ReaderColorPresetToken.goldDeep` 逐值一致，避免第二套深金。
+     */
+    const val BRAND_GOLD_DEEP: Long = 0xFF7A5E1EL
+
     // ─────────────────────────── 派生档位增补色（12 色主 token 之外，交互档位半透明覆盖） ───────────────────────────
 
     /** 暖金悬浮阴影 rgba(212,165,74,.45)：卡片 Hover 态投影加深档；常态默认档见 [COLOR_GLOW]。 */
@@ -92,6 +114,11 @@ object ComponentPalette {
     /** 派生档位增补色清单（供自检遍历；与主 token 逐值对账，不得与主 token 撞值） */
     val auxTokens: List<Long> = listOf(
         SHADOW_GOLD_HOVER, SHADOW_ACCENT_PRESSED, SKELETON_SHADE,
+    )
+
+    /** R60 对比度变体清单（与 12 档主 token 独立，供自检遍历；不并入 [mainTokens]） */
+    val contrastVariants: List<Long> = listOf(
+        TEXT_TERTIARY_READABLE, BRAND_GOLD_DEEP,
     )
 
     // ─────────────────────────── 墨触覆盖透明度 ───────────────────────────

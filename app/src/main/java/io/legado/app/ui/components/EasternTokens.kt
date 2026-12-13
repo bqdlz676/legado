@@ -62,6 +62,9 @@ object EasternTokens {
     /** 石青（契约外提示色：勾选 / 提示态专用；转发旧调色板）。 */
     val stone: Color = Color(ComponentPalette.STONE_BLUE)
 
+    /** 加深金变体（R60）：浅绢帛底上金饰 / 金色前景取用；转发 [ComponentPalette.BRAND_GOLD_DEEP]，契约金 [gold] 原值不动。 */
+    val goldDeep: Color = Color(ComponentPalette.BRAND_GOLD_DEEP)
+
     // ── spring 物理档位（阻尼 / 刚度可调；无固定时长） ──
 
     /** 面板升起 / 进入详情：中阻尼，轻微回弹。 */

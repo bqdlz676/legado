@@ -32,6 +32,14 @@ object ComponentTokens {
     val colorGlow: Color = Color(ComponentPalette.COLOR_GLOW)
     val stoneBlue: Color = Color(ComponentPalette.STONE_BLUE)
 
+    // ── R60 对比度变体（转发 ComponentPalette 加深 / 可读档；主品牌色原值不动） ──
+
+    /** R60 可读三级字色：浅底上真实三级文字取用，转发 [ComponentPalette.TEXT_TERTIARY_READABLE]。 */
+    val textTertiaryReadable: Color = Color(ComponentPalette.TEXT_TERTIARY_READABLE)
+
+    /** R60 加深金变体：浅底上金色文字 / 金饰取用，转发 [ComponentPalette.BRAND_GOLD_DEEP]。 */
+    val brandGoldDeep: Color = Color(ComponentPalette.BRAND_GOLD_DEEP)
+
     // ── 派生档位增补色（卡片三态阴影 / 骨架灰） ──
 
     val shadowGoldHover: Color = Color(ComponentPalette.SHADOW_GOLD_HOVER)
