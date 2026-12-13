@@ -11,6 +11,7 @@ import android.view.ViewTreeObserver
 import android.widget.SeekBar
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.SearchView
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.core.widget.doAfterTextChanged
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

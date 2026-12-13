@@ -37,7 +37,6 @@ import io.legado.app.data.entities.BookSourcePart
 import io.legado.app.model.Debug
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.EasternTokens
-import io.legado.app.ui.components.InkMotion
 import io.legado.app.ui.components.InkSwitch
 import io.legado.app.ui.components.motion.InkMotion
 
