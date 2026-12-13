@@ -151,13 +151,18 @@ fun MyProfileScreen(
     val skyEntries = profileSkyEntries()
 
     // 壳内态（设置覆盖层 / 退出确认）在组合层截获；Activity 跳转交分派收口。
-    fun handleEntry(entry: ProfileEntry) {
-        when (entry.target) {
+    // 目标分派：壳内态（设置覆盖层 / 退出确认）就地截获，其余交 Activity 分派收口。
+    // 为什么拆成 target 级入口：页头「导入本地书」手上只有目标枚举、拿不到 ProfileEntry
+    // （条目表里没有这一行），但跳转口径必须与列表行完全一致，所以两者共用同一个分派函数。
+    fun dispatchTarget(target: ProfileTarget) {
+        when (target) {
             ProfileTarget.SETTINGS -> showSettings = true
             ProfileTarget.EXIT -> showExitConfirm = true
-            else -> context.dispatchProfileTarget(entry.target)
+            else -> context.dispatchProfileTarget(target)
         }
     }
+
+    fun handleEntry(entry: ProfileEntry) = dispatchTarget(entry.target)
 
     // 页面入场 spring：复用仓内既有 rememberSpringEnter 先例（R79 发现页 / 搜索页同口径）。
     val enter = rememberSpringEnter(visible = true)
@@ -175,7 +180,7 @@ fun MyProfileScreen(
                 loading = statsLoading,
                 failed = statsFailed,
                 onRetry = { retryKey++ },
-                onImportBook = { handleEntry(ProfileTarget.IMPORT_BOOK) },
+                onImportBook = { dispatchTarget(ProfileTarget.IMPORT_BOOK) },
             )
             LazyColumn(
                 Modifier.weight(1f),
