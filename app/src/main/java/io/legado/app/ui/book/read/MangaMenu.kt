@@ -44,6 +44,7 @@ import io.legado.app.ui.browser.WebViewActivity
 import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.SpringEnterState
+import io.legado.app.ui.components.springEnter
 import io.legado.app.ui.components.frostGlass
 import io.legado.app.utils.openUrl
 import io.legado.app.utils.startActivity

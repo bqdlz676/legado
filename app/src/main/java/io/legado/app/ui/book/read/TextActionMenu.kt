@@ -1,6 +1,6 @@
 package io.legado.app.ui.book.read
 
-import android.annotation.RequiresApi
+import androidx.annotation.RequiresApi
 import android.annotation.SuppressLint
 import android.app.SearchManager
 import android.content.Context

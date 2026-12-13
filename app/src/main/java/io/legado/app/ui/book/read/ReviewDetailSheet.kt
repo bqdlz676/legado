@@ -1,13 +1,15 @@
 package io.legado.app.ui.book.read
 
-import android.graphics.Color
+import android.graphics.Color as AndroidColor
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.ShapeDrawable
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,13 +19,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
@@ -231,7 +233,7 @@ class ReviewDetailController(
                     book = book,
                     chapter = chapter,
                     paragraphIndex = paragraphNum,
-                    paragraphData = paragraphData,
+                    paragraphData = paragraphData.orEmpty(),
                     page = page,
                 ) ?: return@async null
                 return@async ReviewResult(
@@ -263,7 +265,7 @@ class ReviewDetailController(
                 page = page,
                 extraParams = mapOf(
                     "paraIndex" to paraIndex,
-                    "paraData" to paraData,
+                    "paraData" to paraData.orEmpty(),
                     "page" to page.toString(),
                 ),
                 baseUrl = chapter.url,
@@ -283,7 +285,7 @@ class ReviewDetailController(
                 chapter = chapter,
                 context = activity.lifecycleScope.coroutineContext,
                 paraIndex = paraIndex,
-                paraData = paraData,
+                paraData = paraData.orEmpty(),
                 page = page.toString(),
             )
             ReviewResult(
@@ -362,7 +364,7 @@ class ReviewDetailController(
                     book = book,
                     chapter = chapter,
                     paragraphIndex = paragraphNum,
-                    paragraphData = paragraphData,
+                    paragraphData = paragraphData.orEmpty(),
                     reviewId = reviewId,
                     page = page,
                 ) ?: return@async null
@@ -385,7 +387,7 @@ class ReviewDetailController(
                 page = page,
                 extraParams = mapOf(
                     "paraIndex" to paraIndex,
-                    "paraData" to paragraphData,
+                    "paraData" to paragraphData.orEmpty(),
                     "reviewId" to reviewId,
                     "page" to page.toString(),
                 ),
@@ -408,7 +410,7 @@ class ReviewDetailController(
                     chapter = chapter,
                     context = activity.lifecycleScope.coroutineContext,
                     paraIndex = paraIndex,
-                    paraData = paragraphData,
+                    paraData = paragraphData.orEmpty(),
                     page = page.toString(),
                 ),
                 page = page,
@@ -729,7 +731,7 @@ class ReviewDetailController(
             val placeholder = ShapeDrawable().apply {
                 intrinsicWidth = size.width
                 intrinsicHeight = size.height
-                paint.color = Color.TRANSPARENT
+                paint.color = AndroidColor.TRANSPARENT
             }
             imageRequest.placeholder(placeholder).error(placeholder)
         }
@@ -786,11 +788,16 @@ private fun ReviewDetailBody(controller: ReviewDetailController, onDismiss: () -
             horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onDismiss) {
-                Icon(
-                    painterResource(R.drawable.ic_baseline_close),
+            Box(
+                Modifier
+                    .combinedClickable(onClick = onDismiss)
+                    .padding(8.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.ic_baseline_close),
                     contentDescription = context.getString(R.string.close),
-                    tint = Color.Unspecified,
+                    modifier = Modifier.size(24.dp),
                 )
             }
         }
@@ -848,10 +855,12 @@ private fun ReviewCommentRow(controller: ReviewDetailController, item: ReviewUiI
 @Composable
 private fun NameBadgesRow(name: String?, badges: List<String>, isReply: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
+        BasicText(
             text = name.orEmpty(),
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 14.sp,
+            style = TextStyle(
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 14.sp,
+            ),
         )
         if (badges.isNotEmpty()) {
             Spacer(Modifier.width(6.dp))
@@ -886,7 +895,7 @@ private fun BadgeChip(badge: String) {
                 .background(Color(context.getCompatColor(R.color.secondaryText)).copy(alpha = 0.12f))
                 .padding(horizontal = 6.dp, vertical = 2.dp),
         ) {
-            Text(badge, fontSize = 11.sp)
+            BasicText(badge, style = TextStyle(fontSize = 11.sp))
         }
     }
 }
@@ -902,7 +911,7 @@ private fun ContentText(content: String?, replyToName: String?) {
         }
         append(content.orEmpty())
     }
-    Text(text = annotated, fontSize = 14.sp)
+    BasicText(text = annotated, style = TextStyle(fontSize = 14.sp))
 }
 
 @Composable
@@ -954,13 +963,13 @@ private fun AudioRow(controller: ReviewDetailController, item: ReviewUiItem) {
             .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            painterResource(if (playing) R.drawable.ic_pause_24dp else R.drawable.ic_play_24dp),
+        Image(
+            painter = painterResource(if (playing) R.drawable.ic_pause_24dp else R.drawable.ic_play_24dp),
             contentDescription = label,
-            tint = Color.Unspecified,
+            modifier = Modifier.size(20.dp),
         )
         Spacer(Modifier.width(6.dp))
-        Text(label, fontSize = 13.sp)
+        BasicText(label, style = TextStyle(fontSize = 13.sp))
     }
 }
 
@@ -971,11 +980,11 @@ private fun MetaRow(time: String?, likeCount: Int?, isReply: Boolean) {
     val showLikeArea = !isReply || (likeCount != null && likeCount > 0)
     Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         if (!time.isNullOrBlank()) {
-            Text(time, fontSize = 11.sp, color = Color(accent))
+            BasicText(time, style = TextStyle(fontSize = 11.sp, color = Color(accent)))
         }
         Spacer(Modifier.weight(1f))
         if (showLikeArea) {
-            Text("赞 ${likeCount ?: 0}", fontSize = 11.sp, color = Color(accent))
+            BasicText("赞 ${likeCount ?: 0}", style = TextStyle(fontSize = 11.sp, color = Color(accent)))
         }
     }
 }
@@ -994,9 +1003,9 @@ private fun ReviewMoreRow(controller: ReviewDetailController, item: ReviewUiItem
         if (item.isLoading) {
             InkLoadingDots()
         } else {
-            Text(
+            BasicText(
                 context.getString(R.string.review_more_replies, item.moreCount),
-                fontSize = 13.sp,
+                style = TextStyle(fontSize = 13.sp),
             )
         }
     }
