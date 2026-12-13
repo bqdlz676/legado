@@ -25,7 +25,7 @@ import io.legado.app.ui.components.ComponentTokens
 /**
  * 单行文本族列表项。
  *
- * 归并自旧布局：`item_1line_text`、`item_1line_text_and_close`、`item_1line_text_and_del`、
+ * 归并自旧布局：`item_1line_text_and_close`、`item_1line_text_and_del`、
  * `item_text_common`、`item_log`、`item_login_label`。骨架：一行主文 + 可选尾部动作槽位。
  *
  * 成员差异只在尾部槽位（无 / 关闭 / 删除）与是否独立成段（下拉项 / 日志行 / 登录标签），

@@ -31,7 +31,7 @@ import io.legado.app.ui.components.ComponentTokens
 /**
  * 图文行族列表项。
  *
- * 归并自旧布局：`item_search`、`item_change_source`、`item_arrange_book`、`item_import_book`、
+ * 归并自旧布局：`item_search`、`item_change_source`、`item_import_book`、
  * `item_download`、`item_rule_sub`、`item_toc_regex`、`item_txt_toc_rule`、`item_rss_source`、
  * `item_highlight_rule`、`item_source_import`、`item_server_select`、`item_popup_action`、
  * `item_rss_read_record`。
