@@ -102,6 +102,7 @@ import io.legado.app.help.webView.WebJsExtensions.Companion.nameUrl
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.apache.commons.text.StringEscapeUtils
 import org.jsoup.Jsoup

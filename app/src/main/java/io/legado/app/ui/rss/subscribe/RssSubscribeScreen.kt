@@ -92,7 +92,9 @@ import io.legado.app.ui.rss.ink.rssTertiary
 import io.legado.app.ui.rss.read.ReadRssActivity
 import io.legado.app.ui.rss.source.edit.RssSourceEditActivity
 import io.legado.app.ui.rss.source.manage.RssSourceActivity
+import io.legado.app.ui.rss.subscription.RuleSubActivity
 import io.legado.app.utils.openUrl
+import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.startActivity
 import io.legado.app.utils.toastOnUi
 import kotlinx.coroutines.Dispatchers
@@ -217,22 +219,20 @@ fun RssSubscribeScreen(
 
     fun endDrag() {
         draggingKey = null
-        persistReorder(workingList.toList())
+        // 拖拽落盘：按新位置重写 customOrder，口径对齐 RssSourceViewModel.move（DAO update 可变参）。
+        val reordered = workingList.toList()
+        scope.launch(Dispatchers.IO) {
+            val array = reordered.mapIndexed { index, source ->
+                source.copy(customOrder = index)
+            }.toTypedArray()
+            appDb.rssSourceDao.update(*array)
+        }
     }
 
     fun cancelDrag() {
         workingList.clear()
         workingList.addAll(preDragOrder)
         draggingKey = null
-    }
-
-    fun persistReorder(list: List<RssSource>) {
-        scope.launch(Dispatchers.IO) {
-            val array = list.mapIndexed { index, source ->
-                source.copy(customOrder = index)
-            }.toTypedArray()
-            appDb.rssSourceDao.update(*array)
-        }
     }
 
     // ── 条目动作（逐条对齐旧 RssFragment.CallBack / RssAdapter.showMenu） ──
@@ -305,7 +305,8 @@ fun RssSubscribeScreen(
     }
 
     fun openHistory() {
-        (context as? AppCompatActivity)?.showDialogFragment<ReadRecordDialog>()
+        // 实例重载拉起：订阅页历史为全量记录，origin 传 null；与 RssSortActivity 既有调用同一助手。
+        (context as? AppCompatActivity)?.showDialogFragment(ReadRecordDialog(null))
     }
 
     fun openFavorites() {
@@ -325,7 +326,7 @@ fun RssSubscribeScreen(
     ToolPageScaffold(
         title = stringResource(R.string.rss),
         onBack = onBack,
-        modifier = modifier.then(springEnter(spring)),
+        modifier = modifier.springEnter(spring),
         actions = listOf(
             ToolAction(label = stringResource(R.string.history), onClick = ::openHistory),
             ToolAction(label = stringResource(R.string.favorite), onClick = ::openFavorites),
