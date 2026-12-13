@@ -279,11 +279,11 @@ fun SourceManageScreen(
             override fun onToggleExplore(enable: Boolean, source: BookSourcePart) =
                 vm.enableExplore(enable, source)
             override fun onDeleteSource(source: BookSourcePart) = vm.delete(listOf(source))
-            override fun onEnableSelection() = vm.enableSelection()
-            override fun onDisableSelection() = vm.disableSelection()
-            override fun onRevertSelection() = vm.revertSelection()
-            override fun onEnableSelectExplore() = vm.enableSelectExplore()
-            override fun onDisableSelectExplore() = vm.disableSelectExplore()
+            override fun onEnableSelection() { vm.enableSelection() }
+            override fun onDisableSelection() { vm.disableSelection() }
+            override fun onRevertSelection() { vm.revertSelection() }
+            override fun onEnableSelectExplore() { vm.enableSelectExplore() }
+            override fun onDisableSelectExplore() { vm.disableSelectExplore() }
             override fun onAddToGroups(selection: List<BookSourcePart>, group: String) =
                 vm.selectionAddToGroups(selection, group)
             override fun onRemoveFromGroups(selection: List<BookSourcePart>, group: String) =

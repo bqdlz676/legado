@@ -195,7 +195,7 @@ private fun GroupFiltersSheet(state: SourceManageUiState, callbacks: SourceManag
                     SheetRow(
                         label = label,
                         checked = state.preset == preset,
-                        onClick = { callbacks.onSelectPreset(preset); exit.beginExit() },
+                        onClick = { callbacks.onSelectPreset(preset, null); exit.beginExit() },
                     )
                 }
                 state.groups.forEach { group ->
