@@ -51,6 +51,8 @@ import io.legado.app.help.http.Cronet
 import io.legado.app.help.http.ObsoleteUrlFactory
 import io.legado.app.help.http.okHttpClient
 import io.legado.app.help.rhino.NativeBaseSource
+import io.legado.app.help.security.AuditLevel
+import io.legado.app.help.security.SecurityAudit
 import io.legado.app.help.source.SourceHelp
 import io.legado.app.help.storage.Backup
 import io.legado.app.lib.theme.WallpaperTheme
@@ -276,6 +278,18 @@ class App : Application() {
 
     private fun initRhino() {
         RhinoScriptEngine.initialize()
+        // R15：脚本墙钟耗尽回调回安全证据管线，可回源到脚本 sourceName 与预算。
+        RhinoScriptEngine.onScriptTimeout = { sourceName, budgetMillis ->
+            SecurityAudit.record(
+                level = AuditLevel.WARN,
+                area = "script",
+                source = sourceName,
+                field = "js",
+                ruleId = "SCRIPT-TIMEOUT-01",
+                excerpt = "budget=${budgetMillis}ms",
+                message = "脚本执行超过 ${budgetMillis}ms 墙钟预算被中断",
+            )
+        }
         RhinoWrapFactory.register(BookSource::class.java, NativeBaseSource.factory)
         RhinoWrapFactory.register(RssSource::class.java, NativeBaseSource.factory)
         RhinoWrapFactory.register(HttpTTS::class.java, NativeBaseSource.factory)

@@ -11,6 +11,7 @@ import io.legado.app.constant.AppLog
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.HighlightRule
 import io.legado.app.data.entities.HighlightRuleFile
+import io.legado.app.help.security.SourceImportGuard
 import io.legado.app.model.ReadBook
 import io.legado.app.utils.GSON
 import io.legado.app.utils.GSONStrict
@@ -31,6 +32,7 @@ internal data class HighlightRuleImportItem(
 )
 
 internal fun parseHighlightRuleFile(text: String): List<HighlightRule> {
+    SourceImportGuard.auditText(text, "highlightRule")
     val parsed = GSONStrict.fromJsonObject<JsonElement>(text).getOrThrow()
     val root = if (parsed.isJsonArray) {
         parsed.asJsonArray.forEach { element ->

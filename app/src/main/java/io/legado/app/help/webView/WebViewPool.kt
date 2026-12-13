@@ -160,16 +160,19 @@ object WebViewPool {
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.MATCH_PARENT
         )
+        // R15 安全基线：file/content 跨域、混合内容、多窗等统一收口；池内实例均服务远程书源场景。
+        WebViewSecurityBaseline.apply(
+            webView.settings,
+            WebProfile.RemoteSource,
+            "WebViewPool"
+        )
         webView.settings.apply {
-            javaScriptEnabled = true
-            mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
-            domStorageEnabled = true
             mediaPlaybackRequiresUserGesture = false
-            allowContentAccess = true
             builtInZoomControls = true
             displayZoomControls = false
             textZoom = 100
         }
+        WebViewSecurityBaseline.applyCookiePolicy(webView, "WebViewPool")
     }
 
     // 定时清理闲置过久的WebView

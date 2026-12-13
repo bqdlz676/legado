@@ -43,6 +43,8 @@ import io.legado.app.constant.PreferKey
 import io.legado.app.databinding.ActivityCodeEditBinding
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.ThemeConfig
+import io.legado.app.help.webView.WebProfile
+import io.legado.app.help.webView.WebViewSecurityBaseline
 import io.legado.app.lib.dialogs.SelectItem
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.lib.theme.backgroundColor
@@ -209,15 +211,9 @@ class CodeEditActivity :
         webView.apply {
             visibility = View.VISIBLE
             setBackgroundColor(backgroundColor)
-            settings.apply {
-                javaScriptEnabled = true
-                domStorageEnabled = false
-                allowFileAccess = false
-                allowContentAccess = false
-                javaScriptCanOpenWindowsAutomatically = false
-                setSupportMultipleWindows(false)
-                blockNetworkLoads = true
-            }
+            // R15 安全基线：LocalEditor 剖面——本地文档，文件 / content / DOM 存储全关。
+            WebViewSecurityBaseline.apply(settings, WebProfile.LocalEditor, "CodeEditActivity")
+            settings.blockNetworkLoads = true
             // This WebView only loads our network-disabled, locally generated editor document.
             addJavascriptInterface(object {
                 @Keep
@@ -241,6 +237,7 @@ class CodeEditActivity :
                     }
                 }
             }, "EditorDraft")
+            WebViewSecurityBaseline.auditBridge("CodeEditActivity", "EditorDraft")
             webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView, url: String?) {
                     if (safeEditor !== view) return

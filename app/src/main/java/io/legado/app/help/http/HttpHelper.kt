@@ -4,6 +4,7 @@ import io.legado.app.constant.AppConst
 import io.legado.app.help.CacheManager
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.glide.progress.ProgressManager.LISTENER
+import io.legado.app.help.security.NetworkRiskAudit
 import io.legado.app.help.glide.progress.ProgressResponseBody
 import io.legado.app.help.http.CookieManager.cookieJarHeader
 import io.legado.app.model.ReadManga
@@ -70,6 +71,8 @@ val okHttpClient: OkHttpClient by lazy {
         .addInterceptor(OkHttpExceptionInterceptor)
         .addInterceptor { chain ->
             val request = chain.request()
+            // R15 网络风险留痕：明文 / 私网 / 非常见端口逐条记录，不阻断既有 http 书源。
+            NetworkRiskAudit.auditTarget(request.url, "okHttp")
             val builder = request.newBuilder()
             if (request.header(AppConst.UA_NAME) == null) {
                 builder.addHeader(AppConst.UA_NAME, AppConfig.userAgent)
@@ -105,6 +108,8 @@ val okHttpClient: OkHttpClient by lazy {
         }
     }
     builder.addInterceptor(HttpLogInterceptor())
+    // R15：登记全局宽松证书策略风险（既有兼容口径，未收紧校验）。
+    NetworkRiskAudit.recordRelaxedSslPolicy()
     // The shared client outlives settings changes; the interceptor reads the current switch.
     Cronet.interceptor?.let {
         builder.addInterceptor(it)

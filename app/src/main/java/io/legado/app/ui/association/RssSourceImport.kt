@@ -4,6 +4,7 @@ import com.google.gson.JsonObject
 import io.legado.app.data.entities.ReplaceRule
 import io.legado.app.data.entities.RssSource
 import io.legado.app.exception.NoStackTraceException
+import io.legado.app.help.security.SourceImportGuard
 import io.legado.app.help.source.requireSourceUrl
 import io.legado.app.utils.GSON
 import io.legado.app.utils.fromJsonArray
@@ -18,10 +19,13 @@ internal sealed interface RssSourceImportJson {
 
 internal fun parseRssSourceJson(text: String): RssSourceImportJson {
     val json = text.trim()
+    // R15 导入防线：体积上限硬拦；可疑字段逐条告警留痕。
+    SourceImportGuard.auditText(json, "rssSource")
     return when {
         json.isJsonArray() -> {
             val sources = GSON.fromJsonArray<RssSource>(json).getOrThrow()
             sources.forEach { it.requireSourceUrl() }
+            SourceImportGuard.auditDuplicates(sources, "rssSource") { it.sourceUrl.orEmpty() }
             RssSourceImportJson.Sources(sources)
         }
 
@@ -52,6 +56,7 @@ internal fun parseRssSourceJson(text: String): RssSourceImportJson {
 
 internal fun parseSingleRssSourceJson(text: String): RssSource {
     val json = text.trim()
+    SourceImportGuard.auditText(json, "rssSource-single")
     return when {
         json.isJsonObject() -> GSON.fromJsonObject<RssSource>(json).getOrThrow()
         json.isJsonArray() -> GSON.fromJsonArray<RssSource>(json).getOrThrow().singleOrNull()

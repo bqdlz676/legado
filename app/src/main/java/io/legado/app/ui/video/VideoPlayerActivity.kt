@@ -46,7 +46,9 @@ import io.legado.app.help.config.AppConfig
 import io.legado.app.help.gsyVideo.VideoPlayer
 import io.legado.app.help.http.ForegroundWebViewGate
 import io.legado.app.help.webView.PooledWebView
+import io.legado.app.help.webView.WebProfile
 import io.legado.app.help.webView.WebJsExtensions
+import io.legado.app.help.webView.WebViewSecurityBaseline
 import io.legado.app.help.webView.WebJsExtensions.Companion.getInjectionString
 import io.legado.app.help.webView.WebJsExtensions.Companion.nameCache
 import io.legado.app.help.webView.WebJsExtensions.Companion.nameJava
@@ -277,18 +279,18 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
         ): Boolean {
             request?.let {
                 val uri = it.url
-                return when (uri.scheme) {
-                    "http", "https" -> false
-                    "legado", "yuedu" -> {
+                return when (val decision = WebViewSecurityBaseline.classify(uri, "VideoPlayerActivity")) {
+                    is WebViewSecurityBaseline.SchemeDecision.Load -> false
+                    is WebViewSecurityBaseline.SchemeDecision.InternalImport -> {
                         startActivity<OnLineImportActivity> {
                             data = uri
                         }
                         true
                     }
 
-                    else -> {
+                    is WebViewSecurityBaseline.SchemeDecision.ExternalConfirm -> {
                         binding.root.longSnackbar(R.string.jump_to_another_app, R.string.confirm) {
-                            openUrl(uri)
+                            openUrl(decision.uri)
                         }
                         true
                     }
@@ -415,11 +417,16 @@ class VideoPlayerActivity : VMBaseActivity<ActivityVideoPlayerBinding, VideoPlay
             val webView = pooled.realWebView
             webView.onResume()
             webView.webViewClient = CustomWebViewClient()
+            WebViewSecurityBaseline.apply(webView.settings, WebProfile.RemoteSource, "VideoPlayerActivity")
+            WebViewSecurityBaseline.applyCookiePolicy(webView, "VideoPlayerActivity")
             webView.addJavascriptInterface(WebCacheManager, nameCache)
+            WebViewSecurityBaseline.auditBridge("VideoPlayerActivity", nameCache)
             VideoPlay.source?.let {
                 webView.addJavascriptInterface(it, nameSource)
+                WebViewSecurityBaseline.auditBridge("VideoPlayerActivity", nameSource)
                 val webJsExtensions = WebJsExtensions(it, null, webView)
                 webView.addJavascriptInterface(webJsExtensions, nameJava)
+                WebViewSecurityBaseline.auditBridge("VideoPlayerActivity", nameJava)
             }
             pooledWebView = pooled
             attachVideoIntroWeb(pooled, html)

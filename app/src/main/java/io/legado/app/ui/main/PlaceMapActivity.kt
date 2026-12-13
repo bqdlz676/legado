@@ -29,6 +29,8 @@ import io.legado.app.help.chrono.ContextAnchor
 import io.legado.app.help.place.PlaceDict
 import io.legado.app.help.place.PlaceGeo
 import io.legado.app.help.sensor.GyroBridge
+import io.legado.app.help.webView.WebProfile
+import io.legado.app.help.webView.WebViewSecurityBaseline
 import io.legado.app.ui.components.ComponentTokens
 import org.json.JSONArray
 import org.json.JSONObject
@@ -267,17 +269,15 @@ class PlaceMapActivity : AppCompatActivity() {
 
     private fun configureWeb(web: WebView): WebView {
         val settings = web.settings
-        settings.javaScriptEnabled = true
-        settings.domStorageEnabled = true
-        settings.allowFileAccess = true
-        settings.allowContentAccess = true
-        settings.allowFileAccessFromFileURLs = true
-        settings.allowUniversalAccessFromFileURLs = true
+        // R15 安全基线：LocalAsset 剖面——可读仓内 android_asset 同源脚本，但关闭 file 跨文件读取与 content 访问。
+        WebViewSecurityBaseline.apply(settings, WebProfile.LocalAsset, "PlaceMapActivity")
+        WebViewSecurityBaseline.applyCookiePolicy(web, "PlaceMapActivity")
         settings.loadsImagesAutomatically = true
         settings.useWideViewPort = true
         settings.loadWithOverviewMode = true
         // 仓内此前无任何 JS 桥：这里新建 GyroHost，暴露姿态四元数拉取 / 降级状态查询
         web.addJavascriptInterface(GyroHost(), "GyroBridge")
+        WebViewSecurityBaseline.auditBridge("PlaceMapActivity", "GyroBridge")
         this.web = web
         return web
     }

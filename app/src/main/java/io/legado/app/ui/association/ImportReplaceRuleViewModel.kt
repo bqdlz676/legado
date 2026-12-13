@@ -12,6 +12,7 @@ import io.legado.app.data.entities.ReplaceRule
 import io.legado.app.exception.NoStackTraceException
 import io.legado.app.help.ReplaceAnalyzer
 import io.legado.app.help.config.ReplacePreviewConfig
+import io.legado.app.help.security.SourceImportGuard
 import io.legado.app.help.http.decompressed
 import io.legado.app.help.http.newCallResponseBody
 import io.legado.app.help.http.okHttpClient
@@ -97,6 +98,7 @@ class ImportReplaceRuleViewModel(app: Application) : BaseViewModel(app) {
     }
 
     private suspend fun importAwait(text: String) {
+        SourceImportGuard.auditText(text, "replaceRule")
         when {
             text.isAbsUrl() -> importUrl(text)
             text.isJsonArray() -> {

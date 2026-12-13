@@ -11,6 +11,7 @@ import io.legado.app.data.appDb
 import io.legado.app.data.entities.HttpTTS
 import io.legado.app.exception.NoStackTraceException
 import io.legado.app.help.http.decompressed
+import io.legado.app.help.security.SourceImportGuard
 import io.legado.app.help.http.newCallResponseBody
 import io.legado.app.help.http.okHttpClient
 import io.legado.app.help.http.text
@@ -77,6 +78,7 @@ class ImportHttpTtsViewModel(app: Application) : BaseViewModel(app) {
     }
 
     private suspend fun importSourceAwait(text: String) {
+        SourceImportGuard.auditText(text, "httpTts")
         when {
             text.isJsonObject() -> {
                 HttpTTS.fromJson(text).getOrThrow().let {

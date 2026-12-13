@@ -58,7 +58,9 @@ import io.legado.app.help.http.CookieManager as AppCookieManager
 import androidx.core.net.toUri
 import io.legado.app.exception.NoStackTraceException
 import io.legado.app.help.webView.PooledWebView
+import io.legado.app.help.webView.WebProfile
 import io.legado.app.help.webView.WebViewPool
+import io.legado.app.help.webView.WebViewSecurityBaseline
 import io.legado.app.help.webView.WebViewPool.BLANK_HTML
 import io.legado.app.help.webView.WebViewPool.DATA_HTML
 import io.legado.app.help.webView.toWebViewRequestConfig
@@ -156,8 +158,10 @@ class WebViewActivity : VMBaseActivity<ActivityWebViewBinding, WebViewModel>() {
                     viewModel.source?.let {
                         val webJsExtensions = WebJsExtensions(it, this, currentWebView)
                         currentWebView.addJavascriptInterface(webJsExtensions, nameJava)
+                        WebViewSecurityBaseline.auditBridge("WebViewActivity", nameJava)
                     }
                     currentWebView.addJavascriptInterface(WebCacheManager, nameCache)
+                    WebViewSecurityBaseline.auditBridge("WebViewActivity", nameCache)
                 }
                 currentWebView.loadDataWithBaseURL(url, html, "text/html", "utf-8", url)
             }
@@ -280,8 +284,12 @@ class WebViewActivity : VMBaseActivity<ActivityWebViewBinding, WebViewModel>() {
     private fun initWebView(url: String, userAgent: String) {
         binding.progressBar.fontColor = accentColor
         currentWebView.webChromeClient = CustomWebChromeClient()
+        // R15 安全基线：远程书源剖面收口 file/content 跨域、混合内容与第三方 Cookie。
+        WebViewSecurityBaseline.apply(currentWebView.settings, WebProfile.RemoteSource, "WebViewActivity")
+        WebViewSecurityBaseline.applyCookiePolicy(currentWebView, "WebViewActivity")
         // 添加 JavaScript 接口
         currentWebView.addJavascriptInterface(JSInterface(this), nameBasic)
+        WebViewSecurityBaseline.auditBridge("WebViewActivity", nameBasic)
         currentWebView.webViewClient = CustomWebViewClient()
         currentWebView.settings.apply {
             useWideViewPort = true
@@ -573,18 +581,18 @@ class WebViewActivity : VMBaseActivity<ActivityWebViewBinding, WebViewModel>() {
         }
 
         private fun shouldOverrideUrlLoading(url: Uri): Boolean {
-            return when (url.scheme) {
-                "http", "https" -> false
-                "legado", "yuedu" -> {
+            return when (val decision = WebViewSecurityBaseline.classify(url, "WebViewActivity")) {
+                is WebViewSecurityBaseline.SchemeDecision.Load -> false
+                is WebViewSecurityBaseline.SchemeDecision.InternalImport -> {
                     startActivity<OnLineImportActivity> {
                         data = url
                     }
                     true
                 }
 
-                else -> {
+                is WebViewSecurityBaseline.SchemeDecision.ExternalConfirm -> {
                     binding.root.longSnackbar(R.string.jump_to_another_app, R.string.confirm) {
-                        openUrl(url)
+                        openUrl(decision.uri)
                     }
                     true
                 }
@@ -597,6 +605,7 @@ class WebViewActivity : VMBaseActivity<ActivityWebViewBinding, WebViewModel>() {
             handler: SslErrorHandler?,
             error: SslError?
         ) {
+            WebViewSecurityBaseline.recordSslError("WebViewActivity", view?.url, error)
             handler?.proceed()
         }
 

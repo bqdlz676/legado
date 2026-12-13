@@ -11,6 +11,7 @@ import io.legado.app.data.appDb
 import io.legado.app.data.entities.DictRule
 import io.legado.app.exception.NoStackTraceException
 import io.legado.app.help.http.decompressed
+import io.legado.app.help.security.SourceImportGuard
 import io.legado.app.help.http.newCallResponseBody
 import io.legado.app.help.http.okHttpClient
 import io.legado.app.help.http.text
@@ -80,6 +81,7 @@ class ImportDictRuleViewModel(app: Application) : BaseViewModel(app) {
     }
 
     private suspend fun importSourceAwait(text: String) {
+        SourceImportGuard.auditText(text, "dictRule")
         when {
             text.isJsonObject() -> {
                 GSON.fromJsonObject<DictRule>(text).getOrThrow().let {

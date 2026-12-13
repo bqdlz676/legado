@@ -9,6 +9,7 @@ import io.legado.app.constant.AppConst
 import io.legado.app.constant.AppLog
 import io.legado.app.exception.NoStackTraceException
 import io.legado.app.help.config.ThemeConfig
+import io.legado.app.help.security.SourceImportGuard
 import io.legado.app.help.http.decompressed
 import io.legado.app.help.http.newCallResponseBody
 import io.legado.app.help.http.okHttpClient
@@ -77,6 +78,7 @@ class ImportThemeViewModel(app: Application) : BaseViewModel(app) {
     }
 
     private suspend fun importSourceAwait(text: String) {
+        SourceImportGuard.auditText(text, "themeConfig")
         when {
             text.isJsonObject() -> {
                 GSON.fromJsonObject<ThemeConfig.Config>(text).getOrThrow().let {

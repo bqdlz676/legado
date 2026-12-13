@@ -57,7 +57,9 @@ import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.LocalConfig
 import io.legado.app.help.http.ForegroundWebViewGate
 import io.legado.app.help.webView.PooledWebView
+import io.legado.app.help.webView.WebProfile
 import io.legado.app.help.webView.WebJsExtensions
+import io.legado.app.help.webView.WebViewSecurityBaseline
 import io.legado.app.help.webView.WebJsExtensions.Companion.getInjectionString
 import io.legado.app.help.webView.WebJsExtensions.Companion.nameCache
 import io.legado.app.help.webView.WebJsExtensions.Companion.nameJava
@@ -641,18 +643,18 @@ class BookInfoActivity :
         ): Boolean {
             request?.let {
                 val uri = it.url
-                return when (uri.scheme) {
-                    "http", "https" -> false
-                    "legado", "yuedu" -> {
+                return when (val decision = WebViewSecurityBaseline.classify(uri, "BookInfoActivity")) {
+                    is WebViewSecurityBaseline.SchemeDecision.Load -> false
+                    is WebViewSecurityBaseline.SchemeDecision.InternalImport -> {
                         startActivity<OnLineImportActivity> {
                             data = uri
                         }
                         true
                     }
 
-                    else -> {
+                    is WebViewSecurityBaseline.SchemeDecision.ExternalConfirm -> {
                         binding.root.longSnackbar(R.string.jump_to_another_app, R.string.confirm) {
-                            openUrl(uri)
+                            openUrl(decision.uri)
                         }
                         true
                     }
@@ -796,11 +798,16 @@ class BookInfoActivity :
             val webView = pooled.realWebView
             webView.onResume()
             webView.webViewClient = CustomWebViewClient()
+            WebViewSecurityBaseline.apply(webView.settings, WebProfile.RemoteSource, "BookInfoActivity")
+            WebViewSecurityBaseline.applyCookiePolicy(webView, "BookInfoActivity")
             webView.addJavascriptInterface(WebCacheManager, nameCache)
+            WebViewSecurityBaseline.auditBridge("BookInfoActivity", nameCache)
             viewModel.bookSource?.let {
                 webView.addJavascriptInterface(it as BaseSource, nameSource)
+                WebViewSecurityBaseline.auditBridge("BookInfoActivity", nameSource)
                 val webJsExtensions = WebJsExtensions(it, null, webView)
                 webView.addJavascriptInterface(webJsExtensions, nameJava)
+                WebViewSecurityBaseline.auditBridge("BookInfoActivity", nameJava)
             }
             pooledWebView = pooled
             attachIntroWeb(pooled, html)

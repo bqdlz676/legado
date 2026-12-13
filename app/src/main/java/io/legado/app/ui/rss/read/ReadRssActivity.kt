@@ -58,7 +58,9 @@ import io.legado.app.help.http.text
 import io.legado.app.lib.dialogs.SelectItem
 import io.legado.app.lib.dialogs.selector
 import io.legado.app.help.webView.PooledWebView
+import io.legado.app.help.webView.WebProfile
 import io.legado.app.help.webView.WebJsExtensions
+import io.legado.app.help.webView.WebViewSecurityBaseline
 import io.legado.app.help.webView.WebViewPool
 import io.legado.app.help.webView.WebViewPool.BLANK_HTML
 import io.legado.app.help.webView.WebViewPool.DATA_HTML
@@ -414,8 +416,12 @@ override fun onActivityCreated(savedInstanceState: Bundle?) {
     @SuppressLint("SetJavaScriptEnabled")
     private fun initWebView() {
         currentWebView.webChromeClient = CustomWebChromeClient()
+        // R15 安全基线：远程订阅源剖面收口 file/content 跨域、混合内容与第三方 Cookie。
+        WebViewSecurityBaseline.apply(currentWebView.settings, WebProfile.RemoteSource, "ReadRssActivity")
+        WebViewSecurityBaseline.applyCookiePolicy(currentWebView, "ReadRssActivity")
         // 添加屏幕方向控制，网页关闭，openUI
         currentWebView.addJavascriptInterface(JSInterface(this), nameBasic)
+        WebViewSecurityBaseline.auditBridge("ReadRssActivity", nameBasic)
         currentWebView.webViewClient = CustomWebViewClient()
         currentWebView.setOnLongClickListener {
             val hitTestResult = currentWebView.hitTestResult
@@ -521,8 +527,11 @@ override fun onActivityCreated(savedInstanceState: Bundle?) {
                 if (!viewModel.hasPreloadJs) return
                 val webJsExtensions = WebJsExtensions(it, this, currentWebView)
                 currentWebView.addJavascriptInterface(webJsExtensions, nameJava)
+                WebViewSecurityBaseline.auditBridge("ReadRssActivity", nameJava)
                 currentWebView.addJavascriptInterface(it, nameSource)
+                WebViewSecurityBaseline.auditBridge("ReadRssActivity", nameSource)
                 currentWebView.addJavascriptInterface(WebCacheManager, nameCache)
+                WebViewSecurityBaseline.auditBridge("ReadRssActivity", nameCache)
             }
         }
     }
@@ -908,23 +917,25 @@ override fun onActivityCreated(savedInstanceState: Bundle?) {
             return handleCommonSchemes(url)
         }
 
-        private fun handleCommonSchemes(url: Uri): Boolean = when (url.scheme) {
-            "http", "https" -> false
-            "legado", "yuedu" -> {
-                startActivity<OnLineImportActivity> { data = url }
-                true
-            }
+        private fun handleCommonSchemes(url: Uri): Boolean =
+            when (val decision = WebViewSecurityBaseline.classify(url, "ReadRssActivity")) {
+                is WebViewSecurityBaseline.SchemeDecision.Load -> false
+                is WebViewSecurityBaseline.SchemeDecision.InternalImport -> {
+                    startActivity<OnLineImportActivity> { data = url }
+                    true
+                }
 
-            else -> {
-                currentWebView.longSnackbar(R.string.jump_to_another_app, R.string.confirm) { openUrl(url) }
-                true
+                is WebViewSecurityBaseline.SchemeDecision.ExternalConfirm -> {
+                    currentWebView.longSnackbar(R.string.jump_to_another_app, R.string.confirm) { openUrl(decision.uri) }
+                    true
+                }
             }
-        }
 
         @SuppressLint("WebViewClientOnReceivedSslError")
         override fun onReceivedSslError(
             view: WebView?, handler: SslErrorHandler?, error: SslError?
         ) {
+            WebViewSecurityBaseline.recordSslError("ReadRssActivity", view?.url, error)
             handler?.proceed()
         }
     }

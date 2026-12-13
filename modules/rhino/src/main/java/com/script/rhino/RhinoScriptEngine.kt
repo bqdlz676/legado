@@ -38,6 +38,19 @@ object RhinoScriptEngine {
     // ponytail: 256 recent scripts; use size-weighted eviction if large sources cause pressure.
     private val sourceCache = LruCache<String, String>(256)
 
+    /**
+     * R15 单段脚本墙钟预算（毫秒）。解释器指令观察器周期检查截止时刻，
+     * 死循环 / 超长计算在此中断；既有协程取消仍由 coroutineContext 通道优先处理。
+     */
+    private const val SCRIPT_TIMEOUT_MILLIS = 30_000L
+
+    /**
+     * R15 超时回调（宿主注入）。rhino 模块不直接依赖 app 层，由宿主在启动时装配，
+     * 收到回调后写安全证据管线；参数为脚本 sourceName 与墙钟预算（毫秒）。
+     */
+    @Volatile
+    var onScriptTimeout: ((sourceName: String, budgetMillis: Long) -> Unit)? = null
+
     fun initialize() = Unit
 
     fun eval(js: String, bindingsConfig: ScriptBindings.() -> Unit = {}): Any? {
@@ -74,6 +87,8 @@ object RhinoScriptEngine {
         }
         cx.allowScriptRun = true
         cx.recursiveCount++
+        cx.scriptBudgetMillis = SCRIPT_TIMEOUT_MILLIS
+        cx.scriptDeadlineNanos = System.nanoTime() + SCRIPT_TIMEOUT_MILLIS * 1_000_000L
         val ret: Any?
         var source = ""
         var sourceName = UNKNOWN_SOURCE_NAME
@@ -85,10 +100,15 @@ object RhinoScriptEngine {
             ret = script.exec(cx, scope, topLevelThis(scope))
         } catch (re: RhinoException) {
             throw createScriptException(re, source, sourceName)
+        } catch (timeout: RhinoScriptTimeoutError) {
+            onScriptTimeout?.invoke(sourceName, timeout.budgetMillis)
+            throw ScriptException(timeout.message, sourceName, -1)
         } catch (var14: IOException) {
             throw ScriptException(var14)
         } finally {
             cx.coroutineContext = previousCoroutineContext
+            cx.scriptBudgetMillis = 0L
+            cx.scriptDeadlineNanos = 0L
             cx.allowScriptRun = false
             cx.recursiveCount--
             Context.exit()
@@ -109,6 +129,8 @@ object RhinoScriptEngine {
         withContext(RhinoContextElement(cx)) {
             cx.allowScriptRun = true
             cx.recursiveCount++
+            cx.scriptBudgetMillis = SCRIPT_TIMEOUT_MILLIS
+            cx.scriptDeadlineNanos = System.nanoTime() + SCRIPT_TIMEOUT_MILLIS * 1_000_000L
             var source = ""
             var sourceName = UNKNOWN_SOURCE_NAME
             try {
@@ -134,9 +156,14 @@ object RhinoScriptEngine {
                 }
             } catch (re: RhinoException) {
                 throw createScriptException(re, source, sourceName)
+            } catch (timeout: RhinoScriptTimeoutError) {
+                onScriptTimeout?.invoke(sourceName, timeout.budgetMillis)
+                throw ScriptException(timeout.message, sourceName, -1)
             } catch (var14: IOException) {
                 throw ScriptException(var14)
             } finally {
+                cx.scriptBudgetMillis = 0L
+                cx.scriptDeadlineNanos = 0L
                 cx.allowScriptRun = false
                 cx.recursiveCount--
             }

@@ -1,6 +1,7 @@
 package io.legado.app.utils.compress
 
 import android.annotation.SuppressLint
+import io.legado.app.help.security.SourceImportGuard
 import io.legado.app.utils.DebugLog
 import io.legado.app.utils.compress.ZipUtils.zipFile
 import kotlinx.coroutines.Dispatchers.IO
@@ -12,6 +13,7 @@ import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InputStream
+import java.io.OutputStream
 import java.util.zip.GZIPOutputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
@@ -245,6 +247,8 @@ object ZipUtils {
     ): List<File> {
         val files = arrayListOf<File>()
         var entry: ZipEntry?
+        var entryCount = 0
+        var runningTotal = 0L
         while (zipInputStream.nextEntry.also { entry = it } != null) {
             val entryName = entry!!.name
             if (entry.isDirectory) {
@@ -252,13 +256,35 @@ object ZipUtils {
                 continue
             }
             if (filter != null && !filter.invoke(entryName)) continue
+            entryCount++
+            // R15 解压炸弹防线：条目数 / 单条目体积 / 累计体积预算；路径穿越仍由 ArchivePathUtils 兜底。
+            val declaredSize = entry!!.size.coerceAtLeast(0L)
+            SourceImportGuard.ZipBombGuard.checkEntry(entryName, declaredSize, runningTotal, entryCount)
             val entryFile = prepareArchiveEntryFile(dir, entryName, isDirectory = false)
-            FileOutputStream(entryFile).use {
-                zipInputStream.copyTo(it)
-                files.add(entryFile)
+            val remainingCap = (SourceImportGuard.ZipBombGuard.MAX_TOTAL_UNCOMPRESSED - runningTotal)
+                .coerceAtMost(SourceImportGuard.ZipBombGuard.MAX_ENTRY_UNCOMPRESSED)
+            FileOutputStream(entryFile).use { out ->
+                copyBounded(zipInputStream, out, remainingCap, entryName)
             }
+            runningTotal += entryFile.length()
+            files.add(entryFile)
         }
         return files
+    }
+
+    /** 带体积上限的流式拷贝；超过预算抛 [SecurityException]，避免解压炸弹撑爆磁盘 / 内存。 */
+    private fun copyBounded(input: InputStream, out: OutputStream, cap: Long, entryName: String) {
+        val buffer = ByteArray(8192)
+        var total = 0L
+        while (true) {
+            val read = input.read(buffer)
+            if (read < 0) break
+            total += read
+            if (total > cap) {
+                throw SecurityException("归档条目 $entryName 解压体积超过上限 ${cap}B，疑似解压炸弹")
+            }
+            out.write(buffer, 0, read)
+        }
     }
 
     /* 遍历目录获取所有文件名 */
