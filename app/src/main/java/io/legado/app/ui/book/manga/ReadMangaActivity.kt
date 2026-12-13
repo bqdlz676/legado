@@ -24,8 +24,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -99,7 +99,10 @@ import io.legado.app.ui.book.read.showBookDownloadDialog
 import io.legado.app.ui.book.search.SourceCompareSheetDialog
 import io.legado.app.ui.book.toc.TocActivityResult
 import io.legado.app.ui.file.HandleFileContract
+import io.legado.app.ui.components.ComponentTokens
 import io.legado.app.ui.components.EasternTokens
+import io.legado.app.ui.components.InkEmptyState
+import io.legado.app.ui.components.InkLoadingDots
 import io.legado.app.ui.components.rememberSpringEnter
 import io.legado.app.ui.widget.ReaderInfoBarView
 import io.legado.app.ui.widget.number.NumberPickerDialog
@@ -199,6 +202,9 @@ class ReadMangaActivity : VMBaseActivity<ViewBinding, ReadMangaViewModel>(),
     private var retryMessage by mutableStateOf("")
     private var retryButtonVisible by mutableStateOf(true)
 
+    /** 空章节兜底态：当前章解析完成但页列表为空（含全书无章节）；壳层绘制空态，不留白屏。 */
+    private var emptyChapterVisible by mutableStateOf(false)
+
     private val menuState by lazy { MangaMenu(this) }
     private val followState by lazy { FollowUpState() }
 
@@ -280,9 +286,11 @@ class ReadMangaActivity : VMBaseActivity<ViewBinding, ReadMangaViewModel>(),
                 retryVisible = retryVisible,
                 retryMessage = retryMessage,
                 retryButtonVisible = retryButtonVisible,
+                emptyChapterVisible = emptyChapterVisible,
                 burstTick = burstTick,
                 onRetry = {
                     retryVisible = false
+                    emptyChapterVisible = false
                     loadingVisible = true
                     ReadManga.loadOrUpContent()
                 },
@@ -422,6 +430,8 @@ class ReadMangaActivity : VMBaseActivity<ViewBinding, ReadMangaViewModel>(),
             val curFinish = data.curFinish
             val nextFinish = data.nextFinish
             mAdapter.submitList(list) {
+                // 空章节兜底：章已落定但页列表为空（或全书无章节）才翻空态；加载 / 失败态优先级更高。
+                emptyChapterVisible = list.isEmpty() && (curFinish || ReadManga.chapterSize == 0)
                 if (loadingViewVisible && curFinish) {
                     infoBar.isVisible = true
                     upInfoBar(list[pos])
@@ -558,6 +568,7 @@ class ReadMangaActivity : VMBaseActivity<ViewBinding, ReadMangaViewModel>(),
             if (loadingViewVisible) {
                 retryVisible = true
                 loadingVisible = false
+                emptyChapterVisible = false
                 retryButtonVisible = retry
                 retryMessage = msg
             } else {
@@ -592,6 +603,7 @@ class ReadMangaActivity : VMBaseActivity<ViewBinding, ReadMangaViewModel>(),
             contentUpdateId++
             loadingVisible = true
             retryVisible = false
+            emptyChapterVisible = false
         }
     }
 
@@ -1154,6 +1166,7 @@ private fun MangaReaderShell(
     retryVisible: Boolean,
     retryMessage: String,
     retryButtonVisible: Boolean,
+    emptyChapterVisible: Boolean,
     burstTick: Int,
     onRetry: () -> Unit,
     onToggleFollow: (Boolean) -> Unit,
@@ -1201,22 +1214,29 @@ private fun MangaReaderShell(
         // 旧渲染链：帧内列表 / 缩放 / 双击 / 预加载全部保留在旧 View 内部。
         AndroidView(factory = { frame }, modifier = Modifier.fillMaxSize())
 
-        // 页脚烙印：极轻的章节 / 页码 / 进度信息栏，不压图。
-        AndroidView(
-            factory = { infoBar },
-            modifier = Modifier
+        // 翻页提示烙印：章节 / 页码 / 进度信息栏，贴底排布并让出导航栏与区块呼吸，不压图。
+        Box(
+            Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .height(20.dp)
-                .padding(bottom = 10.dp),
-        )
+                .navigationBarsPadding()
+                .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceSm),
+        ) {
+            AndroidView(
+                factory = { infoBar },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(24.dp),
+            )
+        }
 
-        // 加载中骨架：绢帛底 + 轻指示 + 加载文案（旧 flLoading 落点）。
+        // 加载态：绢帛底 + 三暖金点依次亮灭 + 加载文案（旧 flLoading 落点；指示件换组件库金点，
+        // 不引系统 ProgressBar，进度开关 progressVisible 口径不变）。
         if (loadingVisible) {
             Box(
                 Modifier
                     .matchParentSize()
-                    .background(io.legado.app.ui.components.ComponentTokens.bgPage),
+                    .background(ComponentTokens.bgPage),
             ) {
                 Column(
                     Modifier.align(Alignment.Center),
@@ -1224,16 +1244,13 @@ private fun MangaReaderShell(
                     verticalArrangement = Arrangement.Center,
                 ) {
                     if (progressVisible) {
-                        AndroidView(
-                            factory = { android.widget.ProgressBar(it) },
-                            modifier = Modifier.size(36.dp),
-                        )
+                        InkLoadingDots(modifier = Modifier.height(20.dp))
                     }
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(ComponentTokens.spaceBlock24))
                     androidx.compose.foundation.text.BasicText(
                         text = context.getString(R.string.loading),
                         style = TextStyle(
-                            color = io.legado.app.ui.components.EasternTokens.mutedSoft,
+                            color = EasternTokens.mutedSoft,
                             fontSize = 14.sp,
                             fontFamily = FontFamily.Serif,
                         ),
@@ -1242,40 +1259,37 @@ private fun MangaReaderShell(
             }
         }
 
-        // 加载失败 / 重试态（旧 llRetry 落点）。
+        // 加载失败 / 重试态（旧 llRetry 落点）：空态组件落墨点 + 说明文案；整片可点重试保留旧行为，
+        // retryButtonVisible=false 时不渲染重试入口（旧壳同口径）。
         if (retryVisible) {
             Box(
                 Modifier
                     .matchParentSize()
-                    .background(io.legado.app.ui.components.ComponentTokens.bgPage)
+                    .background(ComponentTokens.bgPage)
                     .clickable(onClick = onRetry),
             ) {
-                Column(
-                    Modifier.align(Alignment.Center),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    androidx.compose.foundation.text.BasicText(
-                        text = retryMessage,
-                        style = TextStyle(
-                            color = io.legado.app.ui.components.EasternTokens.inkSoft,
-                            fontSize = 14.sp,
-                            fontFamily = FontFamily.Serif,
-                        ),
-                    )
-                    if (retryButtonVisible) {
-                        Spacer(Modifier.height(12.dp))
-                        androidx.compose.foundation.text.BasicText(
-                            text = context.getString(R.string.retry),
-                            modifier = Modifier.clickable(onClick = onRetry),
-                            style = TextStyle(
-                                color = io.legado.app.ui.components.EasternTokens.accent,
-                                fontSize = 15.sp,
-                                fontFamily = FontFamily.Serif,
-                            ),
-                        )
-                    }
-                }
+                InkEmptyState(
+                    message = retryMessage.ifBlank { context.getString(R.string.read_record_no_chapter) },
+                    modifier = Modifier.align(Alignment.Center),
+                    actionLabel = if (retryButtonVisible) context.getString(R.string.retry) else null,
+                    onAction = onRetry,
+                )
+            }
+        }
+
+        // 空章节兜底态：章已落定但无页（或全书无章节）；非加载 / 非失败时才在场，附重试入口回灌内容。
+        if (emptyChapterVisible && !loadingVisible && !retryVisible) {
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .background(ComponentTokens.bgPage),
+            ) {
+                InkEmptyState(
+                    message = context.getString(R.string.read_record_no_chapter),
+                    modifier = Modifier.align(Alignment.Center),
+                    actionLabel = context.getString(R.string.retry),
+                    onAction = onRetry,
+                )
             }
         }
 

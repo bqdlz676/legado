@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -175,12 +176,13 @@ fun MangaMenuOverlay(
                 },
         )
 
-        // 顶栏：书源 / 章节入口。
+        // 顶栏：书源 / 章节入口。磨砂毛玻璃 + 暖金细描边，让出状态栏；书源行 48dp 触控热区。
         Column(
             Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
                 .springEnter(enter)
+                .statusBarsPadding()
                 .frostGlass(
                     shape = RoundedCornerShape(
                         bottomStart = ComponentTokens.sheetRadius,
@@ -196,18 +198,43 @@ fun MangaMenuOverlay(
                     ),
                 ),
         ) {
+            // 面板握把：暖金细线，对齐组件库 grabber 尺寸口径。
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(top = ComponentTokens.spaceSm),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    Modifier
+                        .size(
+                            width = ComponentTokens.sheetGrabberWidth,
+                            height = ComponentTokens.sheetGrabberHeight,
+                        )
+                        .clip(RoundedCornerShape(ComponentTokens.pillRadius))
+                        .background(EasternTokens.goldStroke),
+                )
+            }
             Row(
                 Modifier
                     .fillMaxWidth()
                     .clickable { menu.callback.openBookInfoActivity() }
+                    .heightIn(min = 48.dp)
                     .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceSm),
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
             ) {
+                Box(
+                    Modifier
+                        .size(6.dp)
+                        .clip(RoundedCornerShape(ComponentTokens.pillRadius))
+                        .background(ComponentTokens.brandGold),
+                )
                 androidx.compose.foundation.text.BasicText(
                     text = menu.sourceName.ifBlank { context.getString(R.string.book_source) },
                     style = TextStyle(
                         color = EasternTokens.inkSoft,
-                        fontSize = 14.sp,
+                        fontSize = 15.sp,
                         fontFamily = FontFamily.Serif,
                     ),
                 )
@@ -215,15 +242,18 @@ fun MangaMenuOverlay(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceXs),
+                    .padding(
+                        horizontal = ComponentTokens.spaceMd,
+                        vertical = ComponentTokens.spaceXs,
+                    ),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
             ) {
                 if (menu.chapterName.isNotBlank()) {
-                    ChapterLabel(menu.chapterName, menu)
+                    ChapterChip(menu.chapterName, menu)
                 }
                 if (menu.chapterUrl.isNotBlank()) {
-                    ChapterLabel(menu.chapterUrl, menu)
+                    ChapterChip(menu.chapterUrl, menu)
                 }
             }
         }
@@ -276,43 +306,63 @@ fun MangaMenuOverlay(
     }
 }
 
+/**
+ * 章节入口chip：绢帛磨砂底 + 暖金细描边，44dp 触控热区；点按进章节、长按弹浏览器选择，
+ * 回调口径与旧 ChapterLabel 逐字一致。
+ */
 @Composable
-private fun ChapterLabel(text: String, menu: MangaMenu) {
+private fun ChapterChip(text: String, menu: MangaMenu) {
     val context = LocalContext.current
-    androidx.compose.foundation.text.BasicText(
-        text = text,
-        modifier = Modifier.combinedClickable(
-            onClick = { openChapter(context, menu) },
-            onLongClick = {
-                context.alert(R.string.open_fun) {
-                    setMessage(R.string.use_browser_open)
-                    okButton { AppConfig.readUrlInBrowser = true }
-                    noButton { AppConfig.readUrlInBrowser = false }
-                }
-            },
-        ),
-        style = TextStyle(
-            color = EasternTokens.mutedSoft,
-            fontSize = 13.sp,
-            fontFamily = FontFamily.Serif,
-        ),
-    )
+    Box(
+        Modifier
+            .heightIn(min = 44.dp)
+            .clip(RoundedCornerShape(ComponentTokens.chipRadius))
+            .background(EasternTokens.paperFrost)
+            .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(ComponentTokens.chipRadius))
+            .combinedClickable(
+                onClick = { openChapter(context, menu) },
+                onLongClick = {
+                    context.alert(R.string.open_fun) {
+                        setMessage(R.string.use_browser_open)
+                        okButton { AppConfig.readUrlInBrowser = true }
+                        noButton { AppConfig.readUrlInBrowser = false }
+                    }
+                },
+            )
+            .padding(horizontal = ComponentTokens.spaceSm, vertical = ComponentTokens.spaceXs),
+        contentAlignment = Alignment.Center,
+    ) {
+        androidx.compose.foundation.text.BasicText(
+            text = text,
+            style = TextStyle(
+                color = EasternTokens.mutedSoft,
+                fontSize = 13.sp,
+                fontFamily = FontFamily.Serif,
+            ),
+        )
+    }
 }
 
+/** 章节翻页动作：48dp 触控热区 + 墨触圆角底，回调口径与旧 BarAction 一致。 */
 @Composable
 private fun BarAction(text: String, onClick: () -> Unit) {
-    androidx.compose.foundation.text.BasicText(
-        text = text,
-        modifier = Modifier
+    Box(
+        Modifier
+            .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
             .clickable(onClick = onClick)
-            .padding(horizontal = ComponentTokens.spaceSm, vertical = ComponentTokens.spaceXs),
-        style = TextStyle(
-            color = EasternTokens.inkSoft,
-            fontSize = 14.sp,
-            fontFamily = FontFamily.Serif,
-        ),
-    )
+            .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceSm),
+        contentAlignment = Alignment.Center,
+    ) {
+        androidx.compose.foundation.text.BasicText(
+            text = text,
+            style = TextStyle(
+                color = EasternTokens.inkSoft,
+                fontSize = 14.sp,
+                fontFamily = FontFamily.Serif,
+            ),
+        )
+    }
 }
 
 /**
@@ -331,7 +381,7 @@ private fun MenuSeekBar(menu: MangaMenu, modifier: Modifier = Modifier) {
 
     Box(
         modifier
-            .heightIn(min = 40.dp)
+            .heightIn(min = 48.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(ComponentTokens.pillRadius))
             .pointerInput(menu.seekMax) {
@@ -408,9 +458,10 @@ private fun FollowUpCapsule(
 
     Row(
         modifier
+            .heightIn(min = 44.dp)
             .frostGlass(shape = RoundedCornerShape(ComponentTokens.chipRadius))
             .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(ComponentTokens.chipRadius))
-            .padding(horizontal = ComponentTokens.spaceSm, vertical = ComponentTokens.spaceXs),
+            .padding(horizontal = ComponentTokens.spaceMd, vertical = ComponentTokens.spaceXs),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
     ) {
