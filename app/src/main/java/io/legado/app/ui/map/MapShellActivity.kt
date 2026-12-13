@@ -6,9 +6,11 @@ import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,6 +26,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,9 +39,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -47,7 +51,12 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.legado.app.ui.components.ComponentPalette
+import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.InkDivider
+import io.legado.app.ui.components.InkDividerVariant
+import io.legado.app.ui.components.motion.InkMotion
+import io.legado.app.ui.components.rememberSpringEnter
+import io.legado.app.ui.components.springEnter
 import io.legado.app.ui.main.PlaceMapActivity
 import io.legado.app.ui.map.crossing.shell.CrossingCampaignShell
 import io.legado.app.ui.map.globe.astro.contract.SkyViewMode
@@ -57,6 +66,7 @@ import io.legado.app.ui.map.globe.host.MapLayerToggles
 import io.legado.app.ui.map.globe.offline.TextureKind
 import io.legado.app.utils.NetworkUtils
 import io.legado.app.ui.map.sandbox.SandboxScreenHost
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * 舆图单壳五槽宿主（球面 / 平面 / 沙盘 / 星空 / 穿越 可切换容器；契约 211 D17）。
@@ -167,6 +177,10 @@ private fun MapShellScreen(
     onStateChanged: (MapMode, MapShellEntry.Region) -> Unit,
 ) {
     val context = LocalContext.current
+    // 壳层取色只走当前皮肤色板；间距 / 圆角收口 ComponentTokens，不内联写 hex。
+    val palette = LocalSkin.current.palette
+    // 页面进场 spring：复用仓内既有 rememberSpringEnter 先例（R79 发现页 / 搜索页同口径）。
+    val enter = rememberSpringEnter(visible = true)
     val controller = remember { MapShellController(request.view) }
     var current by remember { mutableStateOf(controller.current) }
     var region by remember { mutableStateOf(request.region) }
@@ -179,16 +193,17 @@ private fun MapShellScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            // 绢底不是一块死色：自上而下从 BG_PAGE 过渡到 BG_SURFACE 的极浅梯度，
-            // 让顶栏区与内容区有纸面受光的层次。两个色都是既有 token，不引入新色号。
+            // 绢底不是一块死色：自上而下从纸基过渡到浮起面的极浅梯度，
+            // 让顶栏区与内容区有纸面受光的层次。两个色都取自当前皮肤色板，不引入新色号。
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        Color(ComponentPalette.BG_PAGE),
-                        Color(ComponentPalette.BG_SURFACE),
+                        Color(palette.paperBase),
+                        Color(palette.paperRaised),
                     ),
                 ),
-            ),
+            )
+            .springEnter(enter),
     ) {
         // 槽位惰性装配：只有「访问过」的槽才进组合树，之后一直留着（零尺寸透明隐藏），
         // remember 状态不随切走销毁。五个槽一次全装的话，首帧要同时跑两个地球壳、
@@ -258,28 +273,14 @@ private fun MapShellScreen(
                 // 刘海 / 挖孔 / 手势条安全区：画布本身要顶着边画（球面铺满才有沉浸感），
                 // 但顶栏文字与 48dp 热区不能被挖孔压住，也不能被手势条吞掉。故只给浮层加安全区内距。
                 .safeDrawingPadding()
-                .padding(16.dp),
+                .padding(ComponentTokens.spaceXl),
         ) {
             // 顶栏：返回 + 专题小签 + 标题 + 五视图 chip + 读数。
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                BasicText(
-                    text = "←",
-                    style = TextStyle(
-                        color = Color(ComponentPalette.TEXT_SECONDARY),
-                        fontSize = 18.sp,
-                    ),
-                    modifier = Modifier
-                        // 读屏念「←」是没有意义的字符；这里给它一个动作名。
-                        .semantics { contentDescription = "返回" }
-                        // 先挂手势再补内距：Modifier 是自外向内包裹，padding 写在 pointerInput 之后
-                        // 才会把「文字 + 内距」整块算进可点区；反过来只有字本身能点。
-                        .pointerInput(Unit) { detectTapGestures { onBack() } }
-                        // 热区补到 48dp：18sp 的字裸点只有 ~24dp，单手拇指经常点空。
-                        .padding(end = 12.dp, top = 12.dp, bottom = 12.dp),
-                )
+                ShellBackButton(onBack = onBack)
                 // 专题意图的可视锚：入口带了 MARX/D19/战役等意图时给一枚小签，
                 // 否则六个入口进来长得一模一样，用户不知道自己是从哪个入口来的、也没法判断专题图层该不该在。
                 val subjectBadge = subjectLabel(request.subject)
@@ -287,17 +288,17 @@ private fun MapShellScreen(
                     BasicText(
                         text = subjectBadge,
                         style = TextStyle(
-                            color = Color(ComponentPalette.TEXT_TERTIARY),
+                            color = Color(palette.textTertiary),
                             fontSize = 14.sp,
                             fontFamily = FontFamily.Serif,
                         ),
-                        modifier = Modifier.padding(start = 8.dp),
+                        modifier = Modifier.padding(start = ComponentTokens.spaceMd),
                     )
                 }
                 BasicText(
                     text = "舆图",
                     style = TextStyle(
-                        color = Color(ComponentPalette.TEXT_PRIMARY),
+                        color = Color(palette.textPrimary),
                         fontSize = 16.sp,
                         fontFamily = FontFamily.Serif,
                     ),
@@ -330,16 +331,19 @@ private fun MapShellScreen(
                 }
             }
 
+            // 视图区与分区区之间一道发丝分隔：上下两组 chip 语义不同（切槽 / 切区），
+            // 细线把两组热区在视觉上分开，不靠加大间距去猜层级。
+            Spacer(Modifier.height(ComponentTokens.spaceMd))
+            InkDivider(variant = InkDividerVariant.CLOUD_LINE)
+            Spacer(Modifier.height(ComponentTokens.spaceMd))
             // 区切换（中国↔世界，原文-10 §一 右上角「🌐」）：只换区标量并记进重建快照，
             // 视图不动——用户在看地球仪时切区，期望的是镜头去另一片世界，不是被踢回另一个视图。
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 // 右对齐 + 8dp 间隔：区 chips 靠右是原文-10「右上角 🌐」的视觉位，
                 // 但不能省掉间隔——两个 48dp 热区贴在一起，误触率会明显上升。
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceMd, Alignment.End),
             ) {
                 MapShellEntry.Region.entries.forEach { candidate ->
                     ShellChip(
@@ -369,14 +373,20 @@ private fun MapShellScreen(
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
                     .safeDrawingPadding()
-                    .padding(16.dp)
-                    .background(Color(ComponentPalette.BG_SURFACE).copy(alpha = 0.96f)),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                    .padding(ComponentTokens.spaceXl)
+                    .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+                    .background(Color(palette.paperRaised).copy(alpha = 0.96f))
+                    .border(
+                        ComponentTokens.borderWidth,
+                        Color(palette.strokeHairline),
+                        RoundedCornerShape(ComponentTokens.cardRadius),
+                    ),
+                verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
             ) {
                 BasicText(
                     text = "「${current.label}」视图装配失败",
                     style = TextStyle(
-                        color = Color(ComponentPalette.TEXT_ACCENT),
+                        color = Color(palette.warn),
                         // 14sp 是 §4.2.4 字号下限：错误条再急也不能用 13sp 挤出这一行，
                         // 它就是用户在坏状态下唯一能读到的解释。
                         fontSize = 14.sp,
@@ -386,11 +396,11 @@ private fun MapShellScreen(
                 BasicText(
                     text = failed.message.ifBlank { "该视图初始化异常，可切换到其他视图继续浏览。" },
                     style = TextStyle(
-                        color = Color(ComponentPalette.TEXT_SECONDARY),
+                        color = Color(palette.textSecondary),
                         fontSize = 14.sp,
                     ),
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceLg)) {
                     MapMode.entries.filter { it != current }.forEach { mode ->
                         ShellChip(
                             label = mode.label,
@@ -523,27 +533,34 @@ private fun MapPane(
  */
 @Composable
 private fun PaneFailureCard(reason: String) {
+    val palette = LocalSkin.current.palette
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(ComponentPalette.BG_SURFACE).copy(alpha = 0.72f))
-            .padding(24.dp),
+            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(Color(palette.paperRaised).copy(alpha = 0.72f))
+            .border(
+                ComponentTokens.borderWidth,
+                Color(palette.strokeHairline),
+                RoundedCornerShape(ComponentTokens.cardRadius),
+            )
+            .padding(ComponentTokens.space2Xl),
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             BasicText(
                 text = reason,
                 style = TextStyle(
-                    color = Color(ComponentPalette.TEXT_ACCENT),
+                    color = Color(palette.warn),
                     fontSize = 16.sp,
                     fontFamily = FontFamily.Serif,
                 ),
             )
-            Spacer(Modifier.size(8.dp))
+            Spacer(Modifier.size(ComponentTokens.spaceMd))
             BasicText(
                 text = "可点顶部其它视图继续浏览，或再点本视图标签重试一次",
                 style = TextStyle(
-                    color = Color(ComponentPalette.TEXT_SECONDARY),
+                    color = Color(palette.textSecondary),
                     fontSize = 14.sp,
                     fontFamily = FontFamily.Serif,
                 ),
@@ -555,46 +572,53 @@ private fun PaneFailureCard(reason: String) {
 /** 平面模式启动卡：绢帛茶玻面 + 暖金入口文案，点击拉起既有平面地图 Activity。 */
 @Composable
 private fun PlanarLaunchCard(onEnter: () -> Unit, onSwitchGlobe: () -> Unit) {
+    val palette = LocalSkin.current.palette
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(ComponentPalette.BG_SURFACE).copy(alpha = 0.6f))
-            .padding(24.dp),
+            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(Color(palette.paperRaised).copy(alpha = 0.6f))
+            .border(
+                ComponentTokens.borderWidth,
+                Color(palette.strokeHairline),
+                RoundedCornerShape(ComponentTokens.cardRadius),
+            )
+            .padding(ComponentTokens.space2Xl),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         BasicText(
             text = "平面墨卡托",
             style = TextStyle(
-                color = Color(ComponentPalette.TEXT_PRIMARY),
+                color = Color(palette.textPrimary),
                 fontSize = 18.sp,
                 fontFamily = FontFamily.Serif,
             ),
         )
-        Spacer(Modifier.size(8.dp))
+        Spacer(Modifier.size(ComponentTokens.spaceMd))
         BasicText(
             text = "古今地名舆图 · 瓦片链经 MercatorTilePipeline 收口换算",
             style = TextStyle(
-                color = Color(ComponentPalette.TEXT_SECONDARY),
+                color = Color(palette.textSecondary),
                 // 14sp 是字号下限（切片-27 §4.7.6）：12sp 在 200% 字号下仍偏小，且与正文不同档。
                 fontSize = 14.sp,
                 fontFamily = FontFamily.Serif,
             ),
         )
-        Spacer(Modifier.size(8.dp))
+        Spacer(Modifier.size(ComponentTokens.spaceMd))
         // 兜底说明常驻而不是断网才出现：用户点进来之前就该知道平面图依赖在线瓦片，
         // 断网时能主动切地球仪（程序化底图，任何网络状态都成图），不会对着一片灰以为是 bug。
         BasicText(
             text = "平面图依赖在线瓦片；断网可先切「球面」，程序化底图离线也能看",
             style = TextStyle(
-                color = Color(ComponentPalette.TEXT_TERTIARY),
+                color = Color(palette.textTertiary),
                 fontSize = 14.sp,
                 fontFamily = FontFamily.Serif,
             ),
         )
-        Spacer(Modifier.size(16.dp))
+        Spacer(Modifier.size(ComponentTokens.spaceLg))
         Row(
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceLg),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // 主入口与兜底入口都给 48dp 热区：点不中比没有按钮更伤体感。
@@ -607,32 +631,99 @@ private fun PlanarLaunchCard(onEnter: () -> Unit, onSwitchGlobe: () -> Unit) {
 /** 启动卡上的动作：48dp 热区 + 14sp，主次只差颜色 token，不另造字号档。 */
 @Composable
 private fun LaunchAction(text: String, primary: Boolean, onClick: () -> Unit) {
+    val palette = LocalSkin.current.palette
+    val reduced = LocalSkin.current.motion.reduced
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val overlayAlpha by animateFloatAsState(
+        targetValue = if (pressed) 1f else 0f,
+        animationSpec = InkMotion.pressFadeTween(),
+        label = "map-shell-launch-press",
+    )
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.96f else 1f,
+        animationSpec = InkMotion.pressSpring(reduced),
+        label = "map-shell-launch-scale",
+    )
     Box(
         modifier = Modifier
+            .graphicsLayer(scaleX = scale, scaleY = scale)
             // 热区下限 48dp 而不是死高 48dp：200% 字号下 14sp 会涨到 28sp，
             // 死高会把文字切掉半截（用户看到的是一行被削顶的字）。heightIn 让它长高、热区只增不减。
             .heightIn(min = 48.dp)
-            .pointerInput(Unit) { detectTapGestures { onClick() } }
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick,
+            )
+            .padding(horizontal = ComponentTokens.spaceLg, vertical = ComponentTokens.spaceSm),
         contentAlignment = Alignment.Center,
     ) {
         BasicText(
             text = text,
             style = TextStyle(
-                color = if (primary) {
-                    Color(ComponentPalette.BRAND_GOLD)
-                } else {
-                    Color(ComponentPalette.TEXT_SECONDARY)
-                },
+                color = if (primary) Color(palette.gold1) else Color(palette.textSecondary),
                 fontSize = 14.sp,
                 fontFamily = FontFamily.Serif,
             ),
         )
+        if (overlayAlpha > 0f) {
+            Box(
+                Modifier.matchParentSize()
+                    .background(Color(palette.gold1).copy(alpha = 0.10f * overlayAlpha)),
+            )
+        }
+    }
+}
+
+/** 顶栏返回件：按压微缩放 + 金辉泛色，不挂 Material ripple；热区与读屏名保留。 */
+@Composable
+private fun ShellBackButton(onBack: () -> Unit) {
+    val palette = LocalSkin.current.palette
+    val reduced = LocalSkin.current.motion.reduced
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val overlayAlpha by animateFloatAsState(
+        targetValue = if (pressed) 1f else 0f,
+        animationSpec = InkMotion.pressFadeTween(),
+        label = "map-shell-back-press",
+    )
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.96f else 1f,
+        animationSpec = InkMotion.pressSpring(reduced),
+        label = "map-shell-back-scale",
+    )
+    Box(
+        modifier = Modifier
+            .graphicsLayer(scaleX = scale, scaleY = scale)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onBack,
+            )
+            // 读屏念「←」是没有意义的字符；这里给它一个动作名。
+            .semantics { contentDescription = "返回" }
+            .padding(end = ComponentTokens.spaceLg, top = ComponentTokens.spaceLg, bottom = ComponentTokens.spaceLg),
+        contentAlignment = Alignment.Center,
+    ) {
+        BasicText(
+            text = "←",
+            style = TextStyle(
+                color = Color(palette.textSecondary),
+                fontSize = 18.sp,
+            ),
+        )
+        if (overlayAlpha > 0f) {
+            Box(
+                Modifier.matchParentSize()
+                    .background(Color(palette.gold1).copy(alpha = 0.10f * overlayAlpha)),
+            )
+        }
     }
 }
 
 
-/** 视图切换 chip（五槽共用）：暖金选中 / 茶褐未选；高频点选走 reveal 口径弹簧高亮。 */
+/** 视图切换 chip（五槽共用）：暖金选中 / 茶褐未选；高频点选走气泡弹簧高亮。 */
 @Composable
 private fun ShellChip(
     label: String,
@@ -642,37 +733,68 @@ private fun ShellChip(
     // 若都念成「视图中国」，视障用户会以为存在一个叫「中国」的视图。
     prefix: String = "视图",
 ) {
+    val palette = LocalSkin.current.palette
+    val reduced = LocalSkin.current.motion.reduced
     val chipAlpha by animateFloatAsState(
         targetValue = if (active) 1f else 0f,
         animationSpec = shellSpring(),
         label = "map-shell-chip-alpha",
     )
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val overlayAlpha by animateFloatAsState(
+        targetValue = if (pressed) 1f else 0f,
+        animationSpec = InkMotion.pressFadeTween(),
+        label = "map-shell-chip-press",
+    )
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.96f else 1f,
+        animationSpec = InkMotion.pressSpring(reduced),
+        label = "map-shell-chip-scale",
+    )
     Box(
         modifier = Modifier
+            .graphicsLayer(scaleX = scale, scaleY = scale)
             // 48dp 高热区：10dp 内距在 14sp 下只有 32dp 左右可点，小屏点不中。
             // 用 heightIn 不用 height：200% 字号时文字涨到 28sp，死高会裁员字形上半截。
             .heightIn(min = 48.dp)
-            .pointerInput(label) { detectTapGestures { onClick() } }
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick,
+            )
             .semantics {
                 // 读屏要能念出「这是哪个槽、现在是不是当前槽」；只说名字，用户不知道自己切没切过去。
                 contentDescription = if (active) "$prefix$label·当前" else "$prefix$label"
                 if (active) selected = true
             }
+            .clip(RoundedCornerShape(ComponentTokens.chipRadius))
             .background(
-                Color(ComponentPalette.BRAND_GOLD).copy(alpha = 0.08f + 0.20f * chipAlpha),
+                Color(palette.gold1).copy(alpha = 0.08f + 0.20f * chipAlpha),
             )
-            .padding(horizontal = 10.dp),
+            .border(
+                ComponentTokens.borderWidth,
+                Color(palette.strokeHairline),
+                RoundedCornerShape(ComponentTokens.chipRadius),
+            )
+            .padding(horizontal = ComponentTokens.spaceLg),
         contentAlignment = Alignment.Center,
     ) {
         BasicText(
             text = label,
             style = TextStyle(
-                color = if (active) Color(ComponentPalette.BRAND_GOLD) else Color(ComponentPalette.TEXT_SECONDARY),
+                color = if (active) Color(palette.gold1) else Color(palette.textSecondary),
                 // 13sp 破 14sp 字号下限（§4.2.4）：顶栏 chip 也是正文级信息，弱化靠颜色。
                 fontSize = 14.sp,
                 fontFamily = FontFamily.Serif,
             ),
         )
+        if (overlayAlpha > 0f) {
+            Box(
+                Modifier.matchParentSize()
+                    .background(Color(palette.gold1).copy(alpha = 0.10f * overlayAlpha)),
+            )
+        }
         // 色弱可辨：选中态除了暖金底色与字色，再压一条 2dp 暖金下划线（形状线索）。
         // 只靠色相差时，红绿色弱用户在浅绢底上分不出「当前槽」和「普通槽」。
         if (active) {
@@ -681,21 +803,17 @@ private fun ShellChip(
                     .align(Alignment.BottomCenter)
                     .width(16.dp)
                     .height(2.dp)
-                    .background(Color(ComponentPalette.BRAND_GOLD)),
+                    .background(Color(palette.gold1)),
             )
         }
     }
 }
 
 /**
- * 宿主切换弹簧：取既有气泡弹簧口径（阻尼 0.55 / 刚度 300），允许轻微 overshoot 保留呼吸感，
- * 与穿越壳 TURN_CROSSFADE、地球仪 reveal 高亮同一 ComponentPalette 取值，不另设 magic number。
+ * 宿主切换弹簧：取组件库气泡弹簧档位（阻尼 0.55 / 刚度 300），允许轻微 overshoot 保留呼吸感，
+ * 规格值收口 [ComponentTokens]，不在壳内另设 magic number。
  */
-private fun <T> shellSpring(): SpringSpec<T> =
-    spring(
-        dampingRatio = ComponentPalette.BUBBLE_SPRING_DAMPING,
-        stiffness = ComponentPalette.BUBBLE_SPRING_STIFFNESS,
-    )
+private fun <T> shellSpring(): SpringSpec<T> = ComponentTokens.bubbleSpring()
 
 /** 专题意图 → 顶栏小签；NONE 返回 null（不显示空签，避免顶栏多一段空白）。 */
 private fun subjectLabel(subject: MapShellEntry.Subject): String? = when (subject) {
