@@ -20,6 +20,8 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import androidx.activity.addCallback
 import androidx.activity.viewModels
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.annotation.RequiresApi
 import androidx.annotation.Keep
 import androidx.core.view.isGone
@@ -47,13 +49,12 @@ import io.legado.app.help.webView.WebProfile
 import io.legado.app.help.webView.WebViewSecurityBaseline
 import io.legado.app.lib.dialogs.SelectItem
 import io.legado.app.lib.dialogs.alert
-import io.legado.app.lib.theme.backgroundColor
-import io.legado.app.lib.theme.getPrimaryTextColor
 import io.legado.app.ui.about.AppLogDialog
 import io.legado.app.ui.code.config.ChangeThemeDialog
 import io.legado.app.ui.code.config.SettingsDialog
 import io.legado.app.ui.widget.code.EditSafety
 import io.legado.app.ui.widget.keyboard.KeyboardToolPop
+import io.legado.app.ui2.skin.spec.SkinRegistry
 import io.legado.app.utils.ColorUtils
 import io.legado.app.utils.imeHeight
 import io.legado.app.utils.putPrefBoolean
@@ -210,7 +211,8 @@ class CodeEditActivity :
         val webView = getOrCreateSafeEditor()
         webView.apply {
             visibility = View.VISIBLE
-            setBackgroundColor(backgroundColor)
+            // 安全编辑 WebView 底色取默认皮肤纸底静态档（旧 View 读不到 CompositionLocal，回落 SkinRegistry.default）。
+            setBackgroundColor(Color(SkinRegistry.default.palette.paperBase).toArgb())
             // R15 安全基线：LocalEditor 剖面——本地文档，文件 / content / DOM 存储全关。
             WebViewSecurityBaseline.apply(settings, WebProfile.LocalEditor, "CodeEditActivity")
             settings.blockNetworkLoads = true
@@ -341,8 +343,9 @@ class CodeEditActivity :
             text.toByteArray(Charsets.UTF_8),
             Base64.NO_WRAP
         )
-        val background = ColorUtils.intToString(backgroundColor)
-        val foreground = ColorUtils.intToString(getPrimaryTextColor(ColorUtils.isColorLight(backgroundColor)))
+        // 安全编辑 HTML 底色 / 字色取默认皮肤静态档：纸底 paperBase、主字 textPrimary（旧 View 读不到 CompositionLocal）。
+        val background = ColorUtils.intToString(Color(SkinRegistry.default.palette.paperBase).toArgb())
+        val foreground = ColorUtils.intToString(Color(SkinRegistry.default.palette.textPrimary).toArgb())
         val readOnly = if (viewModel.writable) "" else " readonly"
         val writable = viewModel.writable
         val wrap = if (AppConfig.editAutoWrap) "soft" else "off"

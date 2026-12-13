@@ -22,6 +22,8 @@ import android.widget.CheckBox
 import android.widget.LinearLayout
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
@@ -69,10 +71,6 @@ import io.legado.app.lib.dialogs.alert
 import io.legado.app.lib.dialogs.selector
 import io.legado.app.lib.webdav.WebDavException
 import io.legado.app.lib.webdav.isWebDavOverwriteConflict
-import io.legado.app.lib.theme.accentColor
-import io.legado.app.lib.theme.backgroundColor
-import io.legado.app.lib.theme.bottomBackground
-import io.legado.app.lib.theme.getPrimaryTextColor
 import io.legado.app.model.AutoTask
 import io.legado.app.model.BookCover
 import io.legado.app.model.remote.RemoteBookWebDav
@@ -102,7 +100,7 @@ import io.legado.app.ui.widget.dialog.PhotoDialog
 import io.legado.app.ui.widget.dialog.VariableDialog
 import io.legado.app.ui.widget.dialog.WaitDialog
 import io.legado.app.ui.widget.text.ScrollTextView
-import io.legado.app.utils.ColorUtils
+import io.legado.app.ui2.skin.spec.SkinRegistry
 import io.legado.app.utils.ConvertUtils
 import io.legado.app.utils.FileDoc
 import io.legado.app.utils.GSON
@@ -264,15 +262,18 @@ class BookInfoActivity :
 
     @SuppressLint("PrivateResource")
     override fun onActivityCreated(savedInstanceState: Bundle?) {
+        // 旧 View 页运行期读不到 CompositionLocal：按落文皮肤契约回落默认皮肤（绢帛墨金）色板静态档，
+        // 普通 Activity 方法不读 LocalSkin.current（组合期副作用禁入）；取色只走下列槽位，不裸写 hex。
+        val palette = SkinRegistry.default.palette
         binding.titleBar.setBackgroundResource(R.color.transparent)
-        binding.refreshLayout?.setColorSchemeColors(accentColor)
-        binding.refreshProgressBar.secondColor = accentColor
-        binding.arcView?.setBgColor(backgroundColor)
-        binding.llInfo.setBackgroundColor(backgroundColor)
-        binding.ivCoverC.setCardBackgroundColor(backgroundColor)
-        binding.flAction.setBackgroundColor(bottomBackground)
+        binding.refreshLayout?.setColorSchemeColors(Color(palette.accent).toArgb())
+        binding.refreshProgressBar.secondColor = Color(palette.accent).toArgb()
+        binding.arcView?.setBgColor(Color(palette.paperBase).toArgb())
+        binding.llInfo.setBackgroundColor(Color(palette.paperBase).toArgb())
+        binding.ivCoverC.setCardBackgroundColor(Color(palette.paperBase).toArgb())
+        binding.flAction.setBackgroundColor(Color(palette.paperRaised).toArgb())
         binding.vwBg.applyNavigationBarPadding()
-        binding.tvShelf.setTextColor(getPrimaryTextColor(ColorUtils.isColorLight(bottomBackground)))
+        binding.tvShelf.setTextColor(Color(palette.textPrimary).toArgb())
         binding.tvToc.text = getString(R.string.toc_s, getString(R.string.loading))
         viewModel.bookData.observe(this) { showBook(it) }
         viewModel.chapterListData.observe(this) {
