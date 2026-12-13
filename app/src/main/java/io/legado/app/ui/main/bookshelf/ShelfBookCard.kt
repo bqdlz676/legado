@@ -47,6 +47,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.card.CardTokens
 import io.legado.app.ui.components.ShelfParams
+import io.legado.app.ui.components.authorRowHidden
+import io.legado.app.ui.components.flyInScale
 import io.legado.app.ui.components.motion.InkMotion
 import io.legado.app.ui.motion.contract.springSpecFor
 import kotlinx.coroutines.delay
@@ -181,7 +183,7 @@ fun ShelfBookCard(
     val density = LocalDensity.current
     val revealDy = with(density) { 26.dp.toPx() }
     // R-V-243：2.0x 高档折叠作者名（纯函数档位，NaN 兜底不隐藏）；override 仅供快照帧播种高档外观。
-    val authorHidden = authorHiddenOverride ?: ShelfParams.authorRowHidden(density.fontScale)
+    val authorHidden = authorHiddenOverride ?: authorRowHidden(density.fontScale)
     // 阴影三档：常态 shadowDefault 12dp 暖金；悬浮 shadowHover 20dp + 抬升 hoverLift 2dp（R-V-031/R-V-1400）；
     // 按下 shadowPressed 8dp 朱砂 30%，范围收窄表达下压贴近纸面。优先级 按下 > 悬浮 > 常态。
     val glowPad = with(density) {
@@ -255,9 +257,9 @@ fun ShelfBookCard(
                     .graphicsLayer(
                         rotationY = tiltY + scrollTiltYDeg,
                         rotationX = tiltX + scrollTiltXDeg,
-                        // R-S-520 点进飞来：倍率随 openProgress 抬到满屏档（ShelfParams.flyInScale 纯函数）。
-                        scaleX = ShelfParams.flyInScale(openProgress.value),
-                        scaleY = ShelfParams.flyInScale(openProgress.value),
+                        // R-S-520 点进飞来：倍率随 openProgress 抬到满屏档（flyInScale 纯函数）。
+                        scaleX = flyInScale(openProgress.value),
+                        scaleY = flyInScale(openProgress.value),
                         alpha = reveal.value * (1f - shatter.value),
                         // Q441 视差 2D 位移：roll→dx、pitch→dy；与入场浮入 / 悬浮抬升叠加，不做 3D 旋转。
                         translationX = parallaxState.translationX,

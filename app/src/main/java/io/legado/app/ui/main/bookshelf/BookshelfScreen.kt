@@ -71,7 +71,7 @@ import androidx.compose.ui.unit.sp
 import io.legado.app.audio.InkSoundPool
 import io.legado.app.audio.SfxAssetKeys
 import io.legado.app.ui.card.CardTokens
-import io.legado.app.ui.components.ShelfParams
+import io.legado.app.ui.components.shelfColumnCount
 import io.legado.app.ui.card.EmptyKind
 import io.legado.app.ui.card.EmptyStateCard
 import io.legado.app.ui.components.effect.InkExplosion
@@ -640,7 +640,7 @@ private fun ShelfGrid(
     // （1.3x 两列、2.0x 单列并折叠作者名）。纯函数档位在 ShelfParams，NaN 兜底回落屏宽档。
     val screenWidthDp = LocalConfiguration.current.screenWidthDp
     val fontScale = LocalDensity.current.fontScale
-    val shelfColumns = ShelfParams.shelfColumnCount(fontScale, screenWidthDp)
+    val shelfColumns = shelfColumnCount(fontScale, screenWidthDp)
     LazyVerticalGrid(
         columns = GridCells.Fixed(shelfColumns),
         state = listState,
@@ -677,7 +677,7 @@ private fun ShelfGrid(
             item(span = { GridItemSpan(maxLineSpan) }) {
                 NewBookBanner(
                     newBookCount = newBookCount,
-                    onImport = shelfOnImport,
+                    onImport = onImport,
                     onDismiss = onBannerDismiss,
                 )
             }
@@ -695,7 +695,7 @@ private fun ShelfGrid(
                     // 空架变体跟网络态走：断网时给 Offline 断环 + 本地册数（0 本也如实说），
                     // 但状态机仍为 EMPTY，导入出口可用。
                     EmptyShelf(
-                        onImport = shelfOnImport,
+                        onImport = onImport,
                         onRetry = onRetry,
                         offline = !networkAvailable,
                         bookCount = books.size,
@@ -1089,7 +1089,7 @@ private fun OfflineShelf(
         if (books.isEmpty()) {
             // 离线且本地零缓存：Offline 变体如实报册数，同时保留导入出口（不允许空白态）。
             EmptyShelf(
-                onImport = shelfOnImport,
+                onImport = onImport,
                 onRetry = onRetry,
                 offline = true,
                 bookCount = books.size,
@@ -1109,7 +1109,7 @@ private fun OfflineShelf(
                 newBookCount = 0,
                 refreshing = false,
                 onBannerDismiss = {},
-                onImport = shelfOnImport,
+                onImport = onImport,
                 onOpenBook = onOpenBook,
                 onDeleteBook = onDeleteBook,
                 onActionMenu = onActionMenu,
