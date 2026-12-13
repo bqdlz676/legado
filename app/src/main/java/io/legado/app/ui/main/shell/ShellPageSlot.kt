@@ -35,7 +35,7 @@ import io.legado.app.ui.main.my.MyProfileScreen
  *  - [ShellTab.EXPLORE]   → 发现批次：[ExploreScreenHost] 整壳组合挂载，行级跳转经 ExploreNavigation 收口；
  *  - [ShellTab.SETTINGS]  → 我的批次：[MyProfileScreen] 最小 Compose 壳（账户区 + 阅读统计 /
  *    设置 / 关于 / 数据管理入口）；设置面板 [io.legado.app.ui.config.b3.B3SettingScreen] 作为
- *    壳内二级覆盖层复用，旧 MyFragment / MyInkFragment 本体原位保留待旧面清退批次。
+ *    壳内二级覆盖层复用；旧 MyFragment / MyInkFragment 旧壳已随 TR2 批次退役。
  *
  * 编号漂移回写（N7）：缺口盘点曾称 B5、旧注释曾称 B6，以最新派单口径 B3 为准。
  *

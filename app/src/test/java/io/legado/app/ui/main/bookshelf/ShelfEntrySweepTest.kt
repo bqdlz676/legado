@@ -246,14 +246,18 @@ class ShelfEntrySweepTest {
             main.contains("EXTRA_SEARCH_SCOPE = \"shelfSearchScope\""))
     }
 
-    // 3. 发现页两处现役入口改道浮层；书架 Fragment 公开投递口与画面请求接线齐备。
+    // 3. 发现页检索入口改道书架浮层投递口；书架 Fragment 公开投递口与画面请求接线齐备。
     @Test
     fun `discover page entries route to shelf overlay through request handoff`() {
-        val explore = readMain("ui/main/explore/ExploreInkFragment.kt")
-        val discoverRouteCount = explore.lines()
-            .count { it.contains("ShelfSearchRouter.openShelfSearch(ctx, name)") }
-        assertEquals("典籍卡与专题 Sheet 行两处都应改道 router", 2, discoverRouteCount)
-        assertFalse("发现页不应再引用独立搜索壳", explore.contains("InkSearchActivity"))
+        // 旧 ExploreInkFragment 典籍卡 / 专题行两处直改 router 的旧壳随壳退役；新发现壳检索入口
+        // 在壳槽 ShellPageSlot 经 ShelfSearchRouter 书架检索投递口收口。典籍 / 专题行的旧 router
+        // 改道行为在新屏无等价承接，缺口登记接线-TR2 回执。
+        val slot = readMain("ui/main/shell/ShellPageSlot.kt")
+        assertTrue(
+            "发现页检索入口须经 ShelfSearchRouter 书架检索投递口",
+            slot.contains("ShelfSearchRouter.openShelfSearch(context)"),
+        )
+        assertFalse("发现页不应再引用独立搜索壳", slot.contains("InkSearchActivity"))
 
         val shelf = readMain("ui/main/bookshelf/InkShelfFragment.kt")
         assertTrue("Fragment 暴露跨页请求投递口", shelf.contains("fun openSearchRequest(request: ShelfSearchRequest)"))

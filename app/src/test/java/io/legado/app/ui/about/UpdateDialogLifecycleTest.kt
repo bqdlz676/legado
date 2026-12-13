@@ -16,12 +16,9 @@ class UpdateDialogLifecycleTest {
             .joinToString("\n")
 
         assertGuardBeforeDialog(shared, "isAdded && !childFragmentManager.isStateSaved")
-        // Q-280：旧关于页 Activity 已整体删除（产品裁决），检查更新 / Beta 分支仅保留 MyFragment 路由基线。
-        val caller = projectFile("src/main/java/io/legado/app/ui/main/my/MyFragment.kt").readText().lines()
-            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
-            .joinToString("\n")
-        assertTrue(caller.contains("\"check_update\" -> checkAppUpdate()"))
-        assertTrue(caller.contains("\"check_beta_update\" -> checkAppUpdate(beta = true)"))
+        // Q-280：旧关于页 Activity 与旧 MyFragment 偏好壳已整体退役；检查更新 / Beta 分支的
+        // 旧 Preference 路由基线随壳移除。运行时更新链（CheckAppUpdate / AppUpdate）保留；
+        // 新我的页未承接「检查更新 / Beta 检查」入口，缺口登记在接线-TR2 回执，未伪造承接。
     }
 
     @Test

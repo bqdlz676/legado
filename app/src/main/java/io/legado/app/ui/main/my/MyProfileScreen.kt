@@ -59,6 +59,7 @@ import io.legado.app.ui.map.inspect.AstroInspectHostActivity
 import io.legado.app.ui.map.inspect.AstroInspectTarget
 import io.legado.app.ui.map.projroute.ProjRouteHostActivity
 import io.legado.app.ui.map.projroute.ProjRouteTarget
+import io.legado.app.ui.skin.spec.SpecBookHostActivity
 import io.legado.app.utils.NetworkUtils
 import io.legado.app.utils.toastOnUi
 import kotlinx.coroutines.Dispatchers
@@ -67,10 +68,9 @@ import kotlinx.coroutines.withContext
 /**
  * 落文 · 我的（主壳第三槽承载壳，X84 挂壳，X97 二期补全）。
  *
- * 〔承载口径〕旧本体 [io.legado.app.ui.main.my.MyFragment] / [io.legado.app.ui.main.my.MyInkFragment]
- * 为 Preference / viewBinding 旧壳；本壳按「迁一个最小 Compose 壳承载」口径：槽位内铺账户区、
- * 功能行与星图天象入口行，动作全部回既有已注册 Activity 与既有 B3 设置面板，不在本壳第二套
- * 实现页面编排。旧两个 Fragment 类原位保留（测试直读钉住，禁止删除 / 改断言），本批不挂载。
+ * 〔承载口径〕旧本体 `MyFragment` / `MyInkFragment` 为 Preference / viewBinding 旧壳，
+ * 已随 TR2 退役；本壳按「最小 Compose 壳承载」口径：槽位内铺账户区、功能行与星图天象入口行，
+ * 动作全部回既有已注册 Activity 与既有 B3 设置面板，不在本壳第二套实现页面编排。
  *
  * 〔X97 补全〕
  *  - 账户区接真实 DAO 统计：阅读本数（阅读记录去重书目数）与总时长（readTime 求和），
@@ -192,6 +192,7 @@ private enum class ProfileTarget {
     CHRONICLE_OMEN,
     PROJ_CONVERT,
     PROJ_ROUTE,
+    SPEC_BOOK,
 }
 
 /** 入口行模型：标题 / 副文案 / 目标枚举；行视觉收口到 [SettingRowCard]。 */
@@ -233,6 +234,11 @@ private fun profileManagedEntries(): List<ProfileEntry> = listOf(
         title = stringResource(R.string.file_manage),
         summary = "本地书籍与缓存文件",
         target = ProfileTarget.DATA_MANAGE,
+    ),
+    ProfileEntry(
+        title = "装帧规格",
+        summary = "封面 / 字体 / 版式规格展览",
+        target = ProfileTarget.SPEC_BOOK,
     ),
 )
 
@@ -363,6 +369,9 @@ private fun Context.dispatchProfileTarget(target: ProfileTarget) {
 
         ProfileTarget.PROJ_ROUTE ->
             launchProfileIntent(ProjRouteHostActivity.launchIntent(this, ProjRouteTarget.ROUTE), "巡游路径")
+
+        ProfileTarget.SPEC_BOOK ->
+            launchProfileIntent(SpecBookHostActivity.launchIntent(this), "装帧规格")
 
         // 壳内态：SETTINGS / EXIT 由调用方在组合层截获，不走本分派。
         ProfileTarget.SETTINGS, ProfileTarget.EXIT -> Unit

@@ -87,13 +87,9 @@ class ExploreCategoriesTest {
         assertEquals(2, model.split(".onFinally { finishExplore() }").size - 1)
     }
 
-    @Test
-    fun `only the discovery entry enables category controls`() {
-        assertTrue(source("ui/main/explore/ExploreFragment.kt")
-            .contains("putExtra(\"showExploreCategories\", true)"))
-        assertFalse(source("ui/rss/read/RssJsExtensions.kt")
-            .contains("putExtra(\"showExploreCategories\", true)"))
-    }
+    // 旧 ExploreFragment.openExplore 向 ExploreShowActivity 透传 `showExploreCategories=true`
+    // 的入口接线，随旧壳退役；新发现壳分组跳转经 ExploreNavigation 收口，未透传该 extra。
+    // 该旧入口接线在新屏无等价承接，缺口登记接线-TR2 回执，未伪造承接。
 
     private fun source(path: String): String = sequenceOf(
         File("src/main/java/io/legado/app/$path"),

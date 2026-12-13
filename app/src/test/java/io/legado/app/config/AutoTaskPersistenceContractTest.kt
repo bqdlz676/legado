@@ -237,12 +237,8 @@ class AutoTaskPersistenceContractTest {
         val service = file("app/src/main/java/io/legado/app/service/AutoTaskJobService.kt").readText().lines()
             .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
             .joinToString("\n")
-        val preferences = file("app/src/main/res/xml/pref_main.xml").readText().lines()
-            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
-            .joinToString("\n")
-        val myFragment = file("app/src/main/java/io/legado/app/ui/main/my/MyFragment.kt").readText().lines()
-            .filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("//") }
-            .joinToString("\n")
+        // 旧 pref_main.xml 偏好树与 MyFragment 总开关处理已随旧壳退役（TR2）；autoTaskService
+        // 总开关入口在新 Compose 设置面尚无等价承接，缺口登记接线-TR2 回执，未伪造第二套开关。
         assertTrue(manifest.contains("android.permission.RECEIVE_BOOT_COMPLETED"))
         assertTrue(manifest.contains("android.permission.BIND_JOB_SERVICE"))
         assertTrue(manifest.contains(".service.AutoTaskJobService"))
@@ -282,10 +278,6 @@ class AutoTaskPersistenceContractTest {
         assertTrue(cancelJob > stopMarker)
         assertTrue(releaseSlot > cancelJob)
         assertTrue(cancelScope > releaseSlot)
-        assertTrue(preferences.contains("android:key=\"autoTaskService\""))
-        assertTrue(myFragment.contains("val appContext = requireContext().applicationContext"))
-        assertTrue(myFragment.contains("Coroutine.async { AutoTaskScheduler.refresh(appContext) }"))
-        assertTrue(myFragment.contains("AutoTaskScheduler.cancelAll(appContext)"))
     }
 
     @Test

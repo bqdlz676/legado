@@ -21,7 +21,7 @@ class SpecBookRegistrationTest {
     private companion object {
         const val ACTIVITY_FQN = "io.legado.app.ui.skin.spec.SpecBookHostActivity"
         const val MANIFEST = "src/main/AndroidManifest.xml"
-        const val MY_FRAGMENT = "src/main/java/io/legado/app/ui/main/my/MyInkFragment.kt"
+        const val MY_FRAGMENT = "src/main/java/io/legado/app/ui/main/my/MyProfileScreen.kt"
         const val ACTIVITY_SOURCE = "src/main/java/io/legado/app/ui/skin/spec/SpecBookHostActivity.kt"
     }
 
@@ -54,8 +54,8 @@ class SpecBookRegistrationTest {
     @Test
     fun `my menu row opens the registered host activity`() {
         val source = projectFile(MY_FRAGMENT).readText()
-        assertTrue("菜单行必须 import 装帧规格宿主", source.contains("import io.legado.app.ui.skin.spec.SpecBookHostActivity"))
-        assertTrue("菜单行必须 open(SpecBookHostActivity::class.java)", source.contains("open(SpecBookHostActivity::class.java)"))
+        assertTrue("我的页入口必须 import 装帧规格宿主", source.contains("import io.legado.app.ui.skin.spec.SpecBookHostActivity"))
+        assertTrue("我的页入口必须走宿主唯一 launchIntent 构造口", source.contains("SpecBookHostActivity.launchIntent(this)"))
     }
 
     @Test

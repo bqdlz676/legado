@@ -49,8 +49,10 @@ class SourceImmersiveBackgroundTest {
                 "if (context.transparentNavBar) context.backgroundColor else context.bottomBackground",
             "src/main/java/io/legado/app/ui/widget/text/AccentStrokeTextView.kt" to
                 "if (context.transparentNavBar) context.backgroundColor else context.bottomBackground",
-            "src/main/java/io/legado/app/lib/theme/view/ThemeBottomNavigationVIew.kt" to
-                "setBackgroundResource(R.drawable.bg_ink_bottom)",
+            // 旧 ThemeBottomNavigationVIew 已退役；磨砂底栏落点由 Compose ShellBottomBar 承接，
+            // 可见底色收口到 shellFrostSurface 磨砂表面（对比可见口径不变）。
+            "src/main/java/io/legado/app/ui/main/shell/ShellBottomBar.kt" to
+                ".shellFrostSurface()",
         ).forEach { (path, expression) ->
             assertTrue(projectFile(path).readText().contains(expression))
         }
