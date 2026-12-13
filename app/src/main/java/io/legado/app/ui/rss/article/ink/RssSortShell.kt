@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -560,6 +561,6 @@ private fun articleThumbUrl(article: RssArticle): String? =
 private fun firstImageSrc(html: String?): String? {
     if (html.isNullOrBlank()) return null
     val tag = Regex("""<img [^>]*>""").find(html)?.value ?: return null
-    Regex("""src\s*=\s*"([^"]+)"""").find(tag)?.groupValues?.getOrNull(1)?.trim()
+    return Regex("""src\s*=\s*"([^"]+)"""").find(tag)?.groupValues?.getOrNull(1)?.trim()
         ?.takeIf { it.isNotEmpty() }
 }

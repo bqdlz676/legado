@@ -177,7 +177,7 @@ private fun MenuConfigRow(
     val reorderModifier = if (canReorder) {
         Modifier.pointerInput(entry.key) {
             detectDragGesturesAfterLongPress(
-                onDragStart = onReorderBegin,
+                onDragStart = { onReorderBegin() },
                 onDrag = { change, _ -> onReorderMove(rootPositionOf(change)) },
                 onDragEnd = onReorderEnd,
                 onDragCancel = onReorderCancel,
@@ -189,7 +189,7 @@ private fun MenuConfigRow(
     val slideModifier = if (canSlide) {
         Modifier.pointerInput(entry.key) {
             detectDragGestures(
-                onDragStart = onSlideBegin,
+                onDragStart = { onSlideBegin() },
                 onDrag = { change, _ -> onSlideOver(rootPositionOf(change)) },
                 onDragEnd = onSlideEnd,
                 onDragCancel = onSlideEnd,
