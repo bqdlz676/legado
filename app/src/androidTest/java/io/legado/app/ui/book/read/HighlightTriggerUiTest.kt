@@ -6,6 +6,8 @@ import android.graphics.Color
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
+
 import android.view.ViewConfiguration
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
@@ -49,6 +51,8 @@ import io.legado.app.model.ReadBook
 import io.legado.app.ui.association.OpenUrlConfirmActivity
 import io.legado.app.ui.book.read.config.MoreConfigDialog
 import io.legado.app.ui.book.read.page.ReadView
+import io.legado.app.ui.book.read.ReadMenu
+
 import io.legado.app.ui.book.read.page.ContentTextView
 import io.legado.app.ui.book.read.page.provider.ChapterProvider
 import io.legado.app.ui.book.read.page.entities.column.BaseColumn
@@ -63,10 +67,30 @@ import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
+import org.hamcrest.Matchers
+
 import org.junit.runner.RunWith
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.UUID
+
+// ── R27 壳内视图定位：旧 binding.readView / R.id.read_view 已随 Compose 壳退役；
+// 包裹的旧 View 仍是 decorView 树内真实节点，按具体类型回查（口径同 R22t 迁移）。 ──
+private fun ReadBookActivity.decorView(): View = window.decorView
+
+private fun View.findViewByType(type: Class<*>): View? {
+    if (type.isInstance(this)) return this
+    if (this is ViewGroup) {
+        for (child in this) child.findViewByType(type)?.let { return it }
+    }
+    return null
+}
+
+private val ReadBookActivity.readerView: ReadView
+    get() = decorView().findViewByType(ReadView::class.java) as ReadView
+
+private val ReadBookActivity.menuView: ReadMenu
+    get() = decorView().findViewByType(ReadMenu::class.java) as ReadMenu
 
 @RunWith(AndroidJUnit4::class)
 class HighlightTriggerUiTest {
@@ -226,7 +250,7 @@ class HighlightTriggerUiTest {
         val alpha = point { it is TextBaseColumn && it.charData == "P" && it.highlightStyle != null }
         hold(alpha)
         scenario!!.onActivity {
-            val view = it.findViewById<ReadView>(R.id.read_view)
+            val view = it.readerView
             assertTrue("Double tap mode must leave long press available for selection", view.isTextSelected)
             assertTrue(view.getSelectText().contains("ALPHA"))
         }
@@ -239,7 +263,7 @@ class HighlightTriggerUiTest {
         pressBack()
         val link = point { it is TextHtmlColumn && it.linkUrl != null }
         hold(link)
-        scenario!!.onActivity { assertTrue(it.findViewById<ReadView>(R.id.read_view).isTextSelected) }
+        scenario!!.onActivity { assertTrue(it.readerView.isTextSelected) }
         noRulePopup()
         clearSelection()
         val monitor = instrumentation.addMonitor(OpenUrlConfirmActivity::class.java.name, null, true)
@@ -276,7 +300,7 @@ class HighlightTriggerUiTest {
         taps(alpha, alpha)
         noRulePopup()
         hold(alpha)
-        scenario!!.onActivity { assertTrue(it.findViewById<ReadView>(R.id.read_view).isTextSelected) }
+        scenario!!.onActivity { assertTrue(it.readerView.isTextSelected) }
         noRulePopup()
     }
 
@@ -289,7 +313,7 @@ class HighlightTriggerUiTest {
         var selected = ""
         val page = ReadBook.durPageIndex
         scenario!!.onActivity { activity ->
-            val view = activity.findViewById<ReadView>(R.id.read_view)
+            val view = activity.readerView
             selected = view.getSelectText()
             assertTrue(view.isTextSelected)
             val down = SystemClock.uptimeMillis()
@@ -306,13 +330,13 @@ class HighlightTriggerUiTest {
         }
         hold(ordinary)
         scenario!!.onActivity {
-            val view = it.findViewById<ReadView>(R.id.read_view)
+            val view = it.readerView
             assertTrue("Long press can replace an existing selection", view.isTextSelected)
             assertNotEquals(selected, view.getSelectText())
         }
         taps(ordinary)
         scenario!!.onActivity {
-            assertFalse(it.findViewById<ReadView>(R.id.read_view).isTextSelected)
+            assertFalse(it.readerView.isTextSelected)
             assertEquals("Clearing a selection must not also turn the page", page, ReadBook.durPageIndex)
         }
     }
@@ -412,14 +436,14 @@ class HighlightTriggerUiTest {
                 TextSelectMenuConfig(listOf(TextSelectMenuConfig.KEY_HIGHLIGHT)).normalized().toJson()).commit()
         awaitStableReader()
         val point = point(occurrence) { it is TextBaseColumn && it.charData == character }
-        onView(withId(R.id.read_view)).perform(GeneralClickAction(Tap.LONG, { view ->
+        onView(Matchers.instanceOf(ReadView::class.java)).perform(GeneralClickAction(Tap.LONG, { view ->
             val location = IntArray(2).also(view::getLocationOnScreen)
             floatArrayOf(location[0] + point[0], location[1] + point[1])
         }, Press.FINGER))
         var expectedRange = 0 to 0
         scenario!!.onActivity {
             assertTrue(it.textActionMenu.isShowing)
-            val reader = it.findViewById<ReadView>(R.id.read_view)
+            val reader = it.readerView
             assertEquals(text, reader.getSelectText())
             val preview = reader.curPage.createHighlight(HighlightStyle())
             assertNotNull("The selected body range must be highlightable before clicking", preview)
@@ -457,7 +481,7 @@ class HighlightTriggerUiTest {
     private fun point(occurrence: Int = 0, matches: (BaseColumn) -> Boolean): FloatArray {
         var point: FloatArray? = null
         scenario!!.onActivity { activity ->
-            val page = activity.findViewById<ReadView>(R.id.read_view).curPage
+            val page = activity.readerView.curPage
             var remaining = occurrence
             for (line in page.textPage.lines) {
                 for (column in line.columns) {
@@ -474,7 +498,7 @@ class HighlightTriggerUiTest {
     private fun taps(vararg points: FloatArray) = gesture(points.toList(), 30)
     private fun hold(point: FloatArray) = gesture(listOf(point), 750)
     private fun gesture(points: List<FloatArray>, duration: Long, cancelBetween: Boolean = false) {
-        onView(withId(R.id.read_view)).perform(object : ViewAction {
+        onView(Matchers.instanceOf(ReadView::class.java)).perform(object : ViewAction {
             override fun getConstraints(): Matcher<View> = isDisplayed()
             override fun getDescription() = "Dispatch real reader touch events with bounded timing"
             override fun perform(uiController: UiController, view: View) {
@@ -497,20 +521,20 @@ class HighlightTriggerUiTest {
         })
     }
 
-    private fun clearSelection() { scenario!!.onActivity { it.findViewById<ReadView>(R.id.read_view).cancelSelect() } }
+    private fun clearSelection() { scenario!!.onActivity { it.readerView.cancelSelect() } }
     private fun noRulePopup() { onView(withText(R.string.highlight_rule_disable)).check(doesNotExist()) }
     private fun screenY(view: View): Int = IntArray(2).also(view::getLocationOnScreen)[1]
     private fun awaitReader(condition: (ReadView) -> Boolean) {
         val deadline = SystemClock.uptimeMillis() + 15000
         do {
             var ready = false
-            scenario!!.onActivity { ready = condition(it.findViewById(R.id.read_view)) }
+            scenario!!.onActivity { ready = condition(it.readerView) }
             if (ready) return
             SystemClock.sleep(50)
         } while (SystemClock.uptimeMillis() < deadline)
         var state = ""
         scenario!!.onActivity {
-            val page = it.findViewById<ReadView>(R.id.read_view).curPage.textPage
+            val page = it.readerView.curPage.textPage
             state = "book=${ReadBook.book?.bookUrl}; completed=${ReadBook.curTextChapter?.isCompleted}; " +
                 "rules=${ReadBook.highlightRules.map { rule -> rule.pattern }}; page=${page.text.take(240)}"
         }

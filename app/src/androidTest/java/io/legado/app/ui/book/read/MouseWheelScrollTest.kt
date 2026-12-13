@@ -9,6 +9,8 @@ import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
+
 import android.widget.SeekBar
 import androidx.preference.PreferenceGroupAdapter
 import androidx.preference.SeekBarPreference
@@ -30,6 +32,8 @@ import io.legado.app.ui.book.read.config.ClickActionConfigDialog
 import io.legado.app.ui.book.read.config.MoreConfigDialog
 import io.legado.app.ui.book.read.page.ContentTextView
 import io.legado.app.ui.book.read.page.ReadView
+import io.legado.app.ui.book.read.ReadMenu
+
 import io.legado.app.utils.defaultSharedPreferences
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -38,8 +42,28 @@ import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
+import org.hamcrest.Matchers
+
 import org.junit.runner.RunWith
 import java.io.File
+
+// ── R27 壳内视图定位：旧 binding.readView / R.id.read_view 已随 Compose 壳退役；
+// 包裹的旧 View 仍是 decorView 树内真实节点，按具体类型回查（口径同 R22t 迁移）。 ──
+private fun ReadBookActivity.decorView(): View = window.decorView
+
+private fun View.findViewByType(type: Class<*>): View? {
+    if (type.isInstance(this)) return this
+    if (this is ViewGroup) {
+        for (child in this) child.findViewByType(type)?.let { return it }
+    }
+    return null
+}
+
+private val ReadBookActivity.readerView: ReadView
+    get() = decorView().findViewByType(ReadView::class.java) as ReadView
+
+private val ReadBookActivity.menuView: ReadMenu
+    get() = decorView().findViewByType(ReadMenu::class.java) as ReadMenu
 
 @RunWith(AndroidJUnit4::class)
 class MouseWheelScrollTest {
@@ -213,7 +237,7 @@ class MouseWheelScrollTest {
             .putExtra("bookUrl", book.bookUrl))
         scenario!!.onActivity { activity ->
             activity.supportFragmentManager.fragments.filterIsInstance<ClickActionConfigDialog>()
-                .forEach { it.view?.findViewById<View>(R.id.iv_close)?.performClick() }
+                .forEach { it.dismiss() }
         }
         awaitReader {
             val page = it.readerView.curPage.textPage
@@ -222,9 +246,6 @@ class MouseWheelScrollTest {
         }
         scenario!!.onActivity { assertEquals(pageAnim == PageAnim.scrollPageAnim, it.isScroll) }
     }
-
-    private val ReadBookActivity.readerView: ReadView
-        get() = findViewById(R.id.read_view)
 
     private fun setSpeed(speed: Int) {
         assertTrue(preferences.edit().putInt(PreferKey.mouseWheelScrollSpeed, speed).commit())

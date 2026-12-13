@@ -12,8 +12,8 @@ class PageDragGestureCancelTest {
         val activity = source("app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
         listOf("override fun upContent(", "override suspend fun upContentAwait(").forEach { name ->
             val body = activity.substringAfter(name).substringBefore("    override ")
-            assertTrue(name, body.contains("binding.readView.cancelTouchGesturesOnContentUpdate()"))
-            assertFalse(name, body.contains("binding.readView.cancelTouchGestures()"))
+            assertTrue(name, body.contains("readView.cancelTouchGesturesOnContentUpdate()"))
+            assertFalse(name, body.contains("readView.cancelTouchGestures()"))
         }
 
         val readView = source("app/src/main/java/io/legado/app/ui/book/read/page/ReadView.kt")
@@ -47,8 +47,8 @@ class PageDragGestureCancelTest {
             .substringBefore("override fun upMenuView()")
         assertOrder(
             keyPage,
-            "binding.readView.cancelTouchGestures()",
-            "binding.readView.pageDelegate?.keyTurnPage(direction)",
+            "readView.cancelTouchGestures()",
+            "readView.pageDelegate?.keyTurnPage(direction)",
         )
     }
 

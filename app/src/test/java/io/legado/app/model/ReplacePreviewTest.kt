@@ -104,13 +104,13 @@ class ReplacePreviewTest {
             .substringBefore("private fun startBackupJob")
         assertTrue(preview.contains("++replacePreviewGeneration"))
         assertTrue(preview.contains("generation != replacePreviewGeneration"))
-        assertTrue(preview.contains("binding.readView.getReadPosition()"))
+        assertTrue(preview.contains("readView.getReadPosition()"))
 
         val pause = activity.substringAfter("override fun onPause()")
             .substringBefore("override fun onCompatCreateOptionsMenu")
         assertOrder(
             pause,
-            "binding.readView.cancelTouchGestures()",
+            "readView.cancelTouchGestures()",
             "updateScrollReadPosition()",
             "ReadBook.saveRead()",
         )

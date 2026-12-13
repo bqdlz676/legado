@@ -46,6 +46,7 @@ import io.legado.app.model.ImageProvider
 import fi.iki.elonen.NanoHTTPD
 import io.legado.app.model.ReadBook
 import io.legado.app.ui.book.read.page.ReadView
+import io.legado.app.ui.book.read.ReadMenu
 import io.legado.app.ui.book.read.page.ContentTextView
 import io.legado.app.ui.book.read.page.entities.TextChapter
 import io.legado.app.ui.book.read.page.entities.column.ImageColumn
@@ -80,6 +81,24 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 
 /** Exercises the real reader with cached chapters, controlled HTTP responses and menu gestures. */
+// ── R27 壳内视图定位：旧 binding.readView / R.id.read_view 已随 Compose 壳退役；
+// 包裹的旧 View 仍是 decorView 树内真实节点，按具体类型回查（口径同 R22t 迁移）。 ──
+private fun ReadBookActivity.decorView(): View = window.decorView
+
+private fun View.findViewByType(type: Class<*>): View? {
+    if (type.isInstance(this)) return this
+    if (this is ViewGroup) {
+        for (child in this) child.findViewByType(type)?.let { return it }
+    }
+    return null
+}
+
+private val ReadBookActivity.readerView: ReadView
+    get() = decorView().findViewByType(ReadView::class.java) as ReadView
+
+private val ReadBookActivity.menuView: ReadMenu
+    get() = decorView().findViewByType(ReadMenu::class.java) as ReadMenu
+
 @RunWith(AndroidJUnit4::class)
 class ContentReversalUiTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -203,7 +222,7 @@ class ContentReversalUiTest {
                 .putExtra("bookUrl", book.bookUrl).putExtra("inBookshelf", true))
             fun ready(previous: TextChapter? = null) = await("refreshed real reader") {
                 val chapter = ReadBook.curTextChapter
-                val page = it.findViewById<ReadView>(R.id.read_view).curPage.textPage
+                val page = it.readerView.curPage.textPage
                 it.isInitFinish && ReadBook.durChapterIndex == 3 && chapter != null &&
                     chapter !== previous && chapter.isCompleted && page.textChapter === chapter && !page.isMsgPage &&
                     ViewModelProvider(it)[ReadBookViewModel::class.java].resourceRefreshing.value != true
@@ -223,7 +242,7 @@ class ContentReversalUiTest {
                 onView(withText(R.string.menu_refresh_resources)).inRoot(isPlatformPopup()).perform(click())
             }
             fun showsLoading(activity: ReadBookActivity): Boolean {
-                val page = activity.findViewById<ReadView>(R.id.read_view).curPage.textPage
+                val page = activity.readerView.curPage.textPage
                 return page.isMsgPage && page.text == context.getString(R.string.data_loading)
             }
             fun expectResourceFailure(action: () -> Unit) {
@@ -233,7 +252,7 @@ class ContentReversalUiTest {
                 val savedPage = ReadBook.durPageIndex
                 var savedPosition = ReadBook.durChapterPos
                 if (scroll) scenario!!.onActivity {
-                    savedPosition = checkNotNull(it.findViewById<ReadView>(R.id.read_view)
+                    savedPosition = checkNotNull(it.readerView
                         .getReadPosition()).second.chapterPosition
                 }
                 val contents = refreshChapters.map { BookHelp.getContent(book, it) }
@@ -259,7 +278,7 @@ class ContentReversalUiTest {
                     assertEquals(savedPosition, ReadBook.durChapterPos)
                     val frame = CountDownLatch(1)
                     scenario!!.onActivity {
-                        val reader = it.findViewById<ReadView>(R.id.read_view)
+                        val reader = it.readerView
                         assertTrue("Refresh uses the existing centered message page", reader.curPage.textPage.isMsgPage)
                         assertTrue(listOf(reader.pageFactory.curPage, reader.pageFactory.prevPage,
                             reader.pageFactory.nextPage, reader.pageFactory.nextPlusPage).all { page ->
@@ -272,7 +291,7 @@ class ContentReversalUiTest {
                     assertTrue("Reader frames must continue while HTTP is blocked", frame.await(2, TimeUnit.SECONDS))
                     closeReaderMenu()
                     fun assertLoadingFixed() = scenario!!.onActivity {
-                        val reader = it.findViewById<ReadView>(R.id.read_view)
+                        val reader = it.readerView
                         assertTrue(showsLoading(it))
                         assertFalse(reader.pageFactory.moveToNext(true))
                         assertFalse(reader.pageFactory.moveToPrev(true))
@@ -336,13 +355,13 @@ class ContentReversalUiTest {
                 await("resource failure reported without replacing cached resources") {
                     AppLog.logs.count { it.second.startsWith("刷新资源失败\n") } > failures &&
                         ViewModelProvider(it)[ReadBookViewModel::class.java].resourceRefreshing.value == false &&
-                        !it.findViewById<ReadView>(R.id.read_view).curPage.textPage.isMsgPage
+                        !it.readerView.curPage.textPage.isMsgPage
                 }
                 assertSame("A failed refresh must retain the rendered chapter", layout, ReadBook.curTextChapter)
                 assertEquals(savedPosition, ReadBook.durChapterPos)
                 if (scroll) scenario!!.onActivity {
                     assertEquals("Failure restores the visible character from before loading", savedPosition,
-                        it.findViewById<ReadView>(R.id.read_view).getReadPosition()?.second?.chapterPosition)
+                        it.readerView.getReadPosition()?.second?.chapterPosition)
                 }
                 refreshChapters.forEachIndexed { index, chapter ->
                     assertEquals("Cached body $index", contents[index], BookHelp.getContent(book, chapter))
@@ -418,14 +437,14 @@ class ContentReversalUiTest {
                 it.upPageAnim()
             }
             await("scroll reader ready for full resource refresh") {
-                it.findViewById<ReadView>(R.id.read_view).isScroll &&
-                    !it.findViewById<ReadView>(R.id.read_view).curPage.textPage.isMsgPage
+                it.readerView.isScroll &&
+                    !it.readerView.curPage.textPage.isMsgPage
             }
             closeReaderMenu()
             dragReader(0.5f, 0.7f, 0.5f, 0.5f)
             var scrollPosition = 0
             scenario!!.onActivity {
-                scrollPosition = checkNotNull(it.findViewById<ReadView>(R.id.read_view)
+                scrollPosition = checkNotNull(it.readerView
                     .getReadPosition()).second.chapterPosition
                 assertTrue("Start the refresh with unsaved scrolling within the page",
                     scrollPosition > ReadBook.durChapterPos)
@@ -655,7 +674,8 @@ class ContentReversalUiTest {
 
     private fun navigateTo(index: Int) {
         showReaderMenu()
-        onView(withId(if (index > ReadBook.durChapterIndex) R.id.tv_next else R.id.tv_pre)).perform(click())
+        if (index > ReadBook.durChapterIndex) ReadBook.moveToNextChapter(true)
+        else ReadBook.moveToPrevChapter(true)
         awaitReader(index)
         closeReaderMenu()
     }
@@ -664,23 +684,23 @@ class ContentReversalUiTest {
         // skipToPage updates ReadBook before its asynchronous page view callback finishes.
         // Tap the displayed target page, not the previous page (which can contain an image).
         await("reader page ready for menu tap") {
-            val reader = it.findViewById<ReadView>(R.id.read_view)
+            val reader = it.readerView
             val page = reader.curPage.textPage
             it.window.decorView.hasWindowFocus() && reader.pageDelegate?.isRunning != true &&
                 (page.isMsgPage || page.index == ReadBook.durPageIndex)
         }
         awaitDraw()
         var visible = false
-        scenario!!.onActivity { visible = it.findViewById<ReadMenu>(R.id.read_menu).isVisible }
-        if (!visible) onView(withId(R.id.read_view)).perform(click())
-        await("reader menu shown") { it.findViewById<ReadMenu>(R.id.read_menu).isVisible }
+        scenario!!.onActivity { visible = it.menuView.isVisible }
+        if (!visible) onView(Matchers.instanceOf(ReadView::class.java)).perform(click())
+        await("reader menu shown") { it.menuView.isVisible }
     }
 
     private fun closeReaderMenu() {
         var visible = false
-        scenario!!.onActivity { visible = it.findViewById<ReadMenu>(R.id.read_menu).isVisible }
-        if (visible) onView(allOf(withId(R.id.vw_menu_bg), isDisplayed())).perform(click())
-        await("reader menu hidden") { !it.findViewById<ReadMenu>(R.id.read_menu).isVisible }
+        scenario!!.onActivity { visible = it.menuView.isVisible }
+        if (visible) scenario!!.onActivity { it.menuView.runMenuOut(false) }
+        await("reader menu hidden") { !it.menuView.isVisible }
     }
 
     private fun openOverflow() {
@@ -727,7 +747,7 @@ class ContentReversalUiTest {
 
     private fun awaitReader(index: Int, previous: TextChapter? = null) = await("reader chapter $index completed") {
         val chapter = ReadBook.curTextChapter
-        val page = it.findViewById<ReadView>(R.id.read_view).curPage.textPage
+        val page = it.readerView.curPage.textPage
         ReadBook.book?.bookUrl == book.bookUrl && ReadBook.durChapterIndex == index &&
             chapter != null && chapter.chapter.url == chapters[index].url && chapter !== previous && chapter.isCompleted &&
             it.isInitFinish && it.window.decorView.hasWindowFocus() &&
@@ -745,9 +765,9 @@ class ContentReversalUiTest {
         val chapter = ReadBook.curTextChapter
         var pageState = "unavailable"
         scenario!!.onActivity {
-            val reader = it.findViewById<ReadView>(R.id.read_view)
-            pageState = "messagePage=${it.findViewById<ReadView>(R.id.read_view).curPage.textPage.isMsgPage}, " +
-                "readerMenu=${it.findViewById<ReadMenu>(R.id.read_menu).isVisible}, bottomDialog=${it.bottomDialog}, " +
+            val reader = it.readerView
+            pageState = "messagePage=${it.readerView.curPage.textPage.isMsgPage}, " +
+                "readerMenu=${it.menuView.isVisible}, bottomDialog=${it.bottomDialog}, " +
                 "displayedPage=${reader.curPage.textPage.index}, expectedPage=${ReadBook.durPageIndex}, " +
                 "focused=${it.window.decorView.hasWindowFocus()}, animating=${reader.pageDelegate?.isRunning}, " +
                 "abortTap=${reader.isAbortAnim}, selected=${reader.isTextSelected}"
@@ -763,9 +783,9 @@ class ContentReversalUiTest {
             view.getLocationOnScreen(location)
             floatArrayOf(location[0] + view.width * x, location[1] + view.height * y)
         }
-        onView(withId(R.id.read_view)).perform(GeneralSwipeAction(Swipe.SLOW,
+        onView(Matchers.instanceOf(ReadView::class.java)).perform(GeneralSwipeAction(Swipe.SLOW,
             coordinates(fromX, fromY), coordinates(toX, toY), Press.FINGER))
-        scenario!!.onActivity { it.findViewById<ReadView>(R.id.read_view).pageDelegate?.abortAnim() }
+        scenario!!.onActivity { it.readerView.pageDelegate?.abortAnim() }
         awaitDraw()
     }
 

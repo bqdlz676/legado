@@ -35,11 +35,11 @@ class TextActionMenuSourceTest {
 
         assertEquals(
             2,
-            Regex("binding\\.root\\.rootView\\.height")
+            Regex("readView\\.rootView\\.height")
                 .findAll(source).count()
         )
-        assertFalse(source.contains("binding.navigationBar.height"))
-        assertFalse(source.contains("binding.root.height +"))
+        assertFalse(source.contains("navigationBar.height"))
+        assertFalse(source.contains("readView.root.height +"))
     }
 
     private fun projectFile(pathInApp: String): File {

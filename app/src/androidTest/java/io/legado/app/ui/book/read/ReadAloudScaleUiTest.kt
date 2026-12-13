@@ -11,6 +11,8 @@ import android.graphics.Rect
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
+
 import android.widget.TextView
 import android.widget.ImageView
 import androidx.core.view.isVisible
@@ -32,6 +34,8 @@ import io.legado.app.service.BaseReadAloudService
 import io.legado.app.ui.book.read.config.ClickActionConfigDialog
 import io.legado.app.ui.book.read.config.ReadAloudControlsDialog
 import io.legado.app.ui.book.read.page.ReadView
+import io.legado.app.ui.book.read.ReadMenu
+
 import io.legado.app.utils.defaultSharedPreferences
 import io.legado.app.utils.dpToPx
 import java.io.File
@@ -44,9 +48,29 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.hamcrest.Matchers
+
 import org.junit.runner.RunWith
 
 /** Actual reader layout and touch bounds; this fixture does not test service lifecycle. */
+// ── R27 壳内视图定位：旧 binding.readView / R.id.read_view 已随 Compose 壳退役；
+// 包裹的旧 View 仍是 decorView 树内真实节点，按具体类型回查（口径同 R22t 迁移）。 ──
+private fun ReadBookActivity.decorView(): View = window.decorView
+
+private fun View.findViewByType(type: Class<*>): View? {
+    if (type.isInstance(this)) return this
+    if (this is ViewGroup) {
+        for (child in this) child.findViewByType(type)?.let { return it }
+    }
+    return null
+}
+
+private val ReadBookActivity.readerView: ReadView
+    get() = decorView().findViewByType(ReadView::class.java) as ReadView
+
+private val ReadBookActivity.menuView: ReadMenu
+    get() = decorView().findViewByType(ReadMenu::class.java) as ReadMenu
+
 @RunWith(AndroidJUnit4::class)
 class ReadAloudScaleUiTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -89,11 +113,11 @@ class ReadAloudScaleUiTest {
             .putExtra("bookUrl", fixture.bookUrl))
         scenario!!.onActivity { activity ->
             activity.supportFragmentManager.fragments.filterIsInstance<ClickActionConfigDialog>()
-                .forEach { it.view?.findViewById<View>(R.id.iv_close)?.performClick() }
+                .forEach { it.dismiss() }
         }
         await("reader content") {
             ReadBook.book?.bookUrl == fixture.bookUrl && ReadBook.curTextChapter?.isCompleted == true &&
-                !it.findViewById<ReadView>(R.id.read_view).curPage.textPage.isMsgPage && it.bottomDialog == 0
+                !it.readerView.curPage.textPage.isMsgPage && it.bottomDialog == 0
         }
     }
 
@@ -181,7 +205,7 @@ class ReadAloudScaleUiTest {
             scenario!!.onActivity {
                 assertEquals("Only the first visible action should receive its tap", 1, clicks[0])
                 assertEquals("Only the second visible action should receive its tap", 1, clicks[1])
-                it.findViewById<ReadMenu>(R.id.read_menu).runMenuOut(anim = false)
+                it.menuView.runMenuOut(anim = false)
             }
             for (paused in listOf(false, true)) {
                 scenario!!.onActivity {

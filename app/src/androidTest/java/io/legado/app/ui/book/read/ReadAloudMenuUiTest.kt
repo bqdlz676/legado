@@ -12,6 +12,8 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
+
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
@@ -63,6 +65,8 @@ import io.legado.app.ui.book.read.config.ReadAloudControlsDialog
 import io.legado.app.ui.book.read.config.ReadAloudConfigDialog
 import io.legado.app.ui.book.read.page.entities.column.TextBaseColumn
 import io.legado.app.ui.book.read.page.ReadView
+import io.legado.app.ui.book.read.ReadMenu
+
 import io.legado.app.ui.book.read.page.entities.TextPage
 import fi.iki.elonen.NanoHTTPD
 import kotlinx.coroutines.CoroutineScope
@@ -79,6 +83,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.hamcrest.Matchers
+
 import org.junit.runner.RunWith
 import java.io.File
 import java.io.FileInputStream
@@ -94,6 +100,24 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
 /** Real reader gestures; stop tests run the production service with its speech engine shut down. */
+// ── R27 壳内视图定位：旧 binding.readView / R.id.read_view 已随 Compose 壳退役；
+// 包裹的旧 View 仍是 decorView 树内真实节点，按具体类型回查（口径同 R22t 迁移）。 ──
+private fun ReadBookActivity.decorView(): View = window.decorView
+
+private fun View.findViewByType(type: Class<*>): View? {
+    if (type.isInstance(this)) return this
+    if (this is ViewGroup) {
+        for (child in this) child.findViewByType(type)?.let { return it }
+    }
+    return null
+}
+
+private val ReadBookActivity.readerView: ReadView
+    get() = decorView().findViewByType(ReadView::class.java) as ReadView
+
+private val ReadBookActivity.menuView: ReadMenu
+    get() = decorView().findViewByType(ReadMenu::class.java) as ReadMenu
+
 @RunWith(AndroidJUnit4::class)
 class ReadAloudMenuUiTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -144,11 +168,11 @@ class ReadAloudMenuUiTest {
             .putExtra("bookUrl", fixture.bookUrl))
         scenario!!.onActivity { activity ->
             activity.supportFragmentManager.fragments.filterIsInstance<ClickActionConfigDialog>()
-                .forEach { it.view?.findViewById<View>(R.id.iv_close)?.performClick() }
+                .forEach { it.dismiss() }
         }
         await("reader content") {
             ReadBook.book?.bookUrl == fixture.bookUrl && ReadBook.curTextChapter?.isCompleted == true &&
-                !it.findViewById<ReadView>(R.id.read_view).curPage.textPage.isMsgPage && it.bottomDialog == 0
+                !it.readerView.curPage.textPage.isMsgPage && it.bottomDialog == 0
         }
     }
 
@@ -298,12 +322,12 @@ class ReadAloudMenuUiTest {
             await("aloud dialog visible") { it.bottomDialog == 1 }
             scenario!!.onActivity { assertFalse(it.findViewById<View>(R.id.read_aloud_float_bar_container).isVisible) }
             onView(withId(R.id.ll_main_menu)).inRoot(isDialog()).perform(click())
-            await("returned to main menu") { it.bottomDialog == 0 && it.findViewById<ReadMenu>(R.id.read_menu).isVisible }
+            await("returned to main menu") { it.bottomDialog == 0 && it.menuView.isVisible }
             screenshot("aloud-main-menu-paused-$paused")
             scenario!!.onActivity {
                 assertFalse("Playback controls must remain hidden over the main menu",
                     it.findViewById<View>(R.id.read_aloud_float_bar_container).isVisible)
-                it.findViewById<ReadMenu>(R.id.read_menu).runMenuOut(anim = false)
+                it.menuView.runMenuOut(anim = false)
             }
             await("controls return after menu closes") { it.findViewById<View>(R.id.iv_pause_aloud).isShown }
         }
@@ -513,7 +537,7 @@ class ReadAloudMenuUiTest {
         }
         await("long paragraph spans actual reader pages") {
             ReadBook.curTextChapter?.isCompleted == true && ReadBook.curTextChapter!!.pageSize > 3 &&
-                it.findViewById<ReadView>(R.id.read_view).curPage.textPage.textChapter === ReadBook.curTextChapter
+                it.readerView.curPage.textPage.textChapter === ReadBook.curTextChapter
         }
         scenario!!.onActivity {
             val chapter = ReadBook.curTextChapter!!
@@ -653,12 +677,12 @@ class ReadAloudMenuUiTest {
                         it.recycle()
                     }
                 }
-                scenario!!.onActivity { touch(it.findViewById(R.id.read_view), MotionEvent.ACTION_DOWN, .8f) }
+                scenario!!.onActivity { touch(it.readerView, MotionEvent.ACTION_DOWN, .8f) }
                 listener.onRangeStart(next.id, 3, 4, 0)
                 instrumentation.waitForIdleSync()
                 assertEquals(next.position + 3, ReadAloud.readAloudChapterStart)
                 scenario!!.onActivity {
-                    val view = it.findViewById<ReadView>(R.id.read_view)
+                    val view = it.readerView
                     touch(view, MotionEvent.ACTION_MOVE, .5f)
                     touch(view, MotionEvent.ACTION_MOVE, .2f)
                     touch(view, MotionEvent.ACTION_UP, .2f)
@@ -836,20 +860,20 @@ class ReadAloudMenuUiTest {
                 TextSelectMenuConfig(listOf("aloudFromHere", "aloud")).normalized().toJson()).commit()
         val coordinates = FloatArray(2)
         scenario!!.onActivity { activity ->
-            val page = activity.findViewById<ReadView>(R.id.read_view).curPage
+            val page = activity.readerView.curPage
             val line = page.textPage.lines.first { !it.isTitle && it.text.contains("content") }
             val column = line.columns.filterIsInstance<TextBaseColumn>().first { it.charData == "c" }
             val location = IntArray(2).also(page.findViewById<View>(R.id.content_text_view)::getLocationOnScreen)
             coordinates[0] = location[0] + (column.start + column.end) / 2
             coordinates[1] = location[1] + (line.lineTop + line.lineBottom) / 2
         }
-        onView(withId(R.id.read_view)).perform(GeneralClickAction(Tap.LONG, { coordinates }, Press.FINGER))
+        onView(Matchers.instanceOf(ReadView::class.java)).perform(GeneralClickAction(Tap.LONG, { coordinates }, Press.FINGER))
         await("long press exposes the real selection popup") {
-            it.textActionMenu.isShowing && it.findViewById<ReadView>(R.id.read_view).isTextSelected
+            it.textActionMenu.isShowing && it.readerView.isTextSelected
         }
         var result: SelectedSpeech? = null
         scenario!!.onActivity { activity ->
-            val view = activity.findViewById<ReadView>(R.id.read_view)
+            val view = activity.readerView
             val start = view.curPage.selectStartPos
             val page = view.curPage.relativePage(start.relativePagePos)
             val position = page.chapterPosition + page.getPosByLineColumn(start.lineIndex, start.columnIndex)
@@ -940,7 +964,7 @@ class ReadAloudMenuUiTest {
         await("three-chapter speech fixture") {
             ReadBook.durChapterIndex == 1 && ReadBook.curTextChapter?.isCompleted == true &&
                 ReadBook.prevTextChapter?.isCompleted == true && ReadBook.nextTextChapter?.isCompleted == true &&
-                it.findViewById<ReadView>(R.id.read_view).curPage.textPage.textChapter === ReadBook.curTextChapter
+                it.readerView.curPage.textPage.textChapter === ReadBook.curTextChapter
         }
         val service = startReadAloudService(paused = false)
         for (download in listOf(false, true)) for (paused in listOf(false, true)) {
@@ -1029,7 +1053,7 @@ class ReadAloudMenuUiTest {
                 assertTrue("Returned chapter reaches the real layout callback", entered.await(10, TimeUnit.SECONDS))
                 await("target page is visible before chapter completion") {
                     ReadBook.durChapterIndex == 1 && ReadBook.durPageIndex == 1 &&
-                        it.findViewById<ReadView>(R.id.read_view).curPage.textPage.textChapter === ReadBook.curTextChapter &&
+                        it.readerView.curPage.textPage.textChapter === ReadBook.curTextChapter &&
                         (!realtime || ReadAloud.followReadAloudPosition)
                 }
                 assertEquals("Returning must not already restart the engine", session, speechSession(service))
@@ -1078,9 +1102,9 @@ class ReadAloudMenuUiTest {
             ReadBook.loadContent(resetPageOffset = true)
         }
         await("scroll reader layout") {
-            it.findViewById<ReadView>(R.id.read_view).isScroll &&
+            it.readerView.isScroll &&
                 ReadBook.curTextChapter?.isCompleted == true &&
-                it.findViewById<ReadView>(R.id.read_view).curPage.textPage.textChapter === ReadBook.curTextChapter
+                it.readerView.curPage.textPage.textChapter === ReadBook.curTextChapter
         }
         val service = startReadAloudService(paused = true)
         var firstPageHeight = 0
@@ -1090,7 +1114,7 @@ class ReadAloudMenuUiTest {
             BaseReadAloudService.updateReadAloudChapterIndex(ReadBook.durChapterIndex)
             service.upTtsProgress(chapter.getPage(0)!!.lines.first { line -> !line.isTitle }.chapterPosition + 1)
             prefs.edit().putBoolean(PreferKey.readAloudControlsRealtime, true).commit()
-            it.findViewById<ReadView>(R.id.read_view).curPage.scroll(-firstPageHeight - 1)
+            it.readerView.curPage.scroll(-firstPageHeight - 1)
             assertFalse("Detach must not be restored before the scroll finishes", ReadAloud.followReadAloudPosition)
         }
         await("scrolled page remains detached") {
@@ -1099,7 +1123,7 @@ class ReadAloudMenuUiTest {
         }
         var returnedLineTop = 0f
         scenario!!.onActivity {
-            val view = it.findViewById<ReadView>(R.id.read_view)
+            val view = it.readerView
             view.curPage.scroll(firstPageHeight - 19)
             returnedLineTop = view.getReadAloudPos()!!.second.lineTop
         }
@@ -1110,7 +1134,7 @@ class ReadAloudMenuUiTest {
         }
         scenario!!.onActivity {
             assertEquals("Automatic following preserves the returned scroll offset", returnedLineTop,
-                it.findViewById<ReadView>(R.id.read_view).getReadAloudPos()!!.second.lineTop, .01f)
+                it.readerView.getReadAloudPos()!!.second.lineTop, .01f)
         }
         screenshot("aloud-realtime-scroll-return")
     }
@@ -1118,7 +1142,7 @@ class ReadAloudMenuUiTest {
     private fun swipePage(next: Boolean) {
         // Start within the page so Android's edge-back gesture does not consume the swipe.
         val offset = if (next) .3f else -.3f
-        onView(withId(R.id.read_view)).perform(GeneralSwipeAction(Swipe.FAST,
+        onView(Matchers.instanceOf(ReadView::class.java)).perform(GeneralSwipeAction(Swipe.FAST,
             { view -> GeneralLocation.CENTER.calculateCoordinates(view).also { it[0] += view.width * offset } },
             { view -> GeneralLocation.CENTER.calculateCoordinates(view).also { it[0] -= view.width * offset } },
             Press.FINGER))
@@ -1139,7 +1163,7 @@ class ReadAloudMenuUiTest {
         } while (SystemClock.uptimeMillis() < deadline)
         var state = ""
         scenario!!.onActivity {
-            val view = it.findViewById<ReadView>(R.id.read_view)
+            val view = it.readerView
             val controls = it.findViewById<View>(R.id.read_aloud_float_bar_container)
             state = "page=${ReadBook.durPageIndex}, chapter=${ReadBook.durChapterIndex}, " +
                 "speechChapter=${ReadAloud.readAloudChapterIndex}, speechPosition=${ReadAloud.readAloudChapterStart}, " +

@@ -10,6 +10,8 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.InsetDrawable
 import android.os.SystemClock
 import android.view.View
+import android.view.ViewGroup
+
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -27,6 +29,8 @@ import io.legado.app.help.config.ReadBookConfig
 import io.legado.app.model.ReadBook
 import io.legado.app.model.localBook.TextFile
 import io.legado.app.ui.book.read.page.ReadView
+import io.legado.app.ui.book.read.ReadMenu
+
 import io.legado.app.ui.book.read.page.provider.ChapterProvider
 import io.legado.app.ui.book.read.paragraph.ParagraphReadView
 import io.legado.app.utils.defaultSharedPreferences
@@ -38,10 +42,33 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.hamcrest.Matchers
+
 import org.junit.runner.RunWith
 import java.io.File
 
 /** Exercises the real reader lifecycle and background pixels, without a speech service. */
+// ── R27 壳内视图定位：旧 binding.readView / R.id.read_view 已随 Compose 壳退役；
+// 包裹的旧 View 仍是 decorView 树内真实节点，按具体类型回查（口径同 R22t 迁移）。 ──
+private fun ReadBookActivity.decorView(): View = window.decorView
+
+private fun View.findViewByType(type: Class<*>): View? {
+    if (type.isInstance(this)) return this
+    if (this is ViewGroup) {
+        for (child in this) child.findViewByType(type)?.let { return it }
+    }
+    return null
+}
+
+private val ReadBookActivity.readerView: ReadView
+    get() = decorView().findViewByType(ReadView::class.java) as ReadView
+
+private val ReadBookActivity.menuView: ReadMenu
+    get() = decorView().findViewByType(ReadMenu::class.java) as ReadMenu
+
+private val ReadBookActivity.paragraphView: ParagraphReadView
+    get() = decorView().findViewByType(ParagraphReadView::class.java) as ParagraphReadView
+
 @RunWith(AndroidJUnit4::class)
 class ParagraphReadBackgroundUiTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -235,8 +262,8 @@ class ParagraphReadBackgroundUiTest {
         }
     }
 
-    private fun paragraph(activity: ReadBookActivity) = activity.findViewById<ParagraphReadView>(R.id.paragraph_read_view)
-    private fun paged(activity: ReadBookActivity) = activity.findViewById<ReadView>(R.id.read_view)
+    private fun paragraph(activity: ReadBookActivity) = activity.paragraphView
+    private fun paged(activity: ReadBookActivity) = activity.readerView
     private fun pageBackground(activity: ReadBookActivity) =
         paged(activity).curPage.findViewById<View>(R.id.vw_root).background
 

@@ -117,7 +117,7 @@ class PullBookmarkGestureTest {
      * 书签取页：段落模式取章节定位页，否则取视图当前 textPage（带章节元数据）。
      *
      * 源码文本守卫降级理由：取页表达式同时依赖 ReadBook.curTextChapter / durChapterPos、
-     * View 绑定 binding.readView.curPage.textPage 与段落模式开关，页面模型与 View 绑定不在
+     * View 绑定 readView.curPage.textPage 与段落模式开关，页面模型与 View 绑定不在
      * 纯 JVM 可测面；生产件当前未抽出独立取页纯函数，下列 contains 仅作编译期存在性兜底，
      * 不验取页行为；取页元数据正确性归仪器化测试 / 真机复核。
      */
@@ -127,9 +127,9 @@ class PullBookmarkGestureTest {
         val source = source("app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
         val toggleBookmark = source.substringAfter("override fun toggleBookmark()")
             .substringBefore("private suspend fun deleteBookmarks")
-        assertTrue(toggleBookmark.contains("else binding.readView.curPage.textPage"))
+        assertTrue(toggleBookmark.contains("else readView.curPage.textPage"))
         assertTrue(toggleBookmark.contains("ReadBook.curTextChapter?.getPageByReadPos(ReadBook.durChapterPos)"))
-        assertFalse(toggleBookmark.contains("binding.readView.getCurVisiblePage()"))
+        assertFalse(toggleBookmark.contains("readView.getCurVisiblePage()"))
         assertTrue(source.contains("private val bookmarkToggleMutex = Mutex()"))
         assertTrue(source.contains("bookmarkToggleMutex.withLock"))
     }
@@ -187,7 +187,7 @@ class PullBookmarkGestureTest {
         val update = activity.substringAfter("fun upBookmarkIndicator()")
             .substringBefore("override fun changeReplaceRuleState")
         assertTrue(update.contains("pageView.showBookmarkIndicator(showIndicator)"))
-        assertFalse(update.contains("binding.bookmarkIndicator"))
+        assertFalse(update.contains("readView.bookmarkIndicator"))
 
         val pageView = source("app/src/main/java/io/legado/app/ui/book/read/page/PageView.kt")
         val render = pageView.substringAfter("private fun renderReaderInfo()")
@@ -236,8 +236,8 @@ class PullBookmarkGestureTest {
         assertTrue(pageOverlay.contains("app:layout_constraintTop_toTopOf=\"parent\""))
         assertTrue(pageOverlay.contains("app:layout_constraintRight_toRightOf=\"parent\""))
 
-        val activityLayout = source("app/src/main/res/layout/activity_book_read.xml")
-        assertFalse(activityLayout.contains("android:id=\"@+id/bookmark_indicator\""))
+        // 旧 activity_book_read.xml 已随 Compose 壳删除；书签指示器节点在 view_book_page.xml
+        // （上方 pageOverlay 断言），活动层不再挂 bookmark_indicator 视图。
         assertFalse(activity.contains("override fun setPullBookmarkPageOffset"))
 
         val longIndicator = source("app/src/main/res/drawable/ic_bookmark_long.xml")

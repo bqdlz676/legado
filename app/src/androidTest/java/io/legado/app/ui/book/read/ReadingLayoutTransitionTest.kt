@@ -7,6 +7,8 @@ import android.graphics.Color
 import android.graphics.Rect
 import android.os.SystemClock
 import android.view.View
+import android.view.ViewGroup
+
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
@@ -30,12 +32,32 @@ import io.legado.app.ui.book.read.config.ClickActionConfigDialog
 import io.legado.app.ui.book.read.config.ReadStyleDialog
 import io.legado.app.ui.book.read.page.ContentTextView
 import io.legado.app.ui.book.read.page.ReadView
+import io.legado.app.ui.book.read.ReadMenu
+
 import io.legado.app.ui.book.read.page.provider.ChapterProvider
 import org.hamcrest.Matchers.sameInstance
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+
+// ── R27 壳内视图定位：旧 binding.readView / R.id.read_view 已随 Compose 壳退役；
+// 包裹的旧 View 仍是 decorView 树内真实节点，按具体类型回查（口径同 R22t 迁移）。 ──
+private fun ReadBookActivity.decorView(): View = window.decorView
+
+private fun View.findViewByType(type: Class<*>): View? {
+    if (type.isInstance(this)) return this
+    if (this is ViewGroup) {
+        for (child in this) child.findViewByType(type)?.let { return it }
+    }
+    return null
+}
+
+private val ReadBookActivity.readerView: ReadView
+    get() = decorView().findViewByType(ReadView::class.java) as ReadView
+
+private val ReadBookActivity.menuView: ReadMenu
+    get() = decorView().findViewByType(ReadMenu::class.java) as ReadMenu
 
 @RunWith(AndroidJUnit4::class)
 class ReadingLayoutTransitionTest {
@@ -89,7 +111,7 @@ class ReadingLayoutTransitionTest {
                 .putExtra("bookUrl", book.bookUrl)).use { scenario ->
                 scenario.onActivity { activity ->
                     activity.supportFragmentManager.fragments.filterIsInstance<ClickActionConfigDialog>()
-                        .forEach { it.view?.findViewById<View>(R.id.iv_close)?.performClick() }
+                        .forEach { it.dismiss() }
                 }
                 awaitReader(scenario, book.bookUrl, false)
                 val initial = capture(scenario, "layout-cover-before")
@@ -104,12 +126,12 @@ class ReadingLayoutTransitionTest {
                 // Recreating a scroll reader must not recursively inflate the Activity binding.
                 scenario.recreate()
                 awaitReader(scenario, book.bookUrl, true)
-                onView(withId(R.id.read_view)).perform(swipeUp())
+                onView(Matchers.instanceOf(ReadView::class.java)).perform(swipeUp())
                 instrumentation.waitForIdleSync()
                 await {
                     var stopped = false
                     scenario.onActivity {
-                        stopped = it.findViewById<ReadView>(R.id.read_view).pageDelegate?.isRunning != true
+                        stopped = it.readerView.pageDelegate?.isRunning != true
                     }
                     stopped
                 }
@@ -205,7 +227,7 @@ class ReadingLayoutTransitionTest {
         await {
             var ready = false
             scenario.onActivity {
-                val view = it.findViewById<ReadView>(R.id.read_view)
+                val view = it.readerView
                 ready = ReadBook.book?.bookUrl == url && ReadBook.curTextChapter?.chapter?.bookUrl == url &&
                     ReadBook.curTextChapter?.isCompleted == true && !view.curPage.textPage.isMsgPage &&
                     view.curPage.textPage.textChapter === ReadBook.curTextChapter &&
@@ -228,7 +250,7 @@ class ReadingLayoutTransitionTest {
         output.mkdirs()
         lateinit var result: ReadingSnapshot
         scenario.onActivity { activity ->
-            val readView = activity.findViewById<ReadView>(R.id.read_view)
+            val readView = activity.readerView
             val view = readView.curPage.findViewById<ContentTextView>(R.id.content_text_view)
             val offset = ContentTextView::class.java.getDeclaredField("pageOffset").apply { isAccessible = true }.getInt(view)
             val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)

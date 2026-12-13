@@ -55,6 +55,8 @@ import io.legado.app.ui.book.read.config.ReadStyleDialog
 import io.legado.app.ui.book.read.page.ContentTextView
 import io.legado.app.ui.book.read.page.HighlightDraw
 import io.legado.app.ui.book.read.page.ReadView
+import io.legado.app.ui.book.read.ReadMenu
+
 import io.legado.app.ui.book.read.page.BatteryLevelSpan
 import io.legado.app.ui.book.read.page.entities.TextLine
 import io.legado.app.ui.book.read.page.entities.TextChapter
@@ -84,6 +86,8 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.hamcrest.Matchers
+
 import org.junit.runner.RunWith
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -93,6 +97,24 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlin.math.ceil
 import kotlin.math.floor
+
+// ── R27 壳内视图定位：旧 binding.readView / R.id.read_view 已随 Compose 壳退役；
+// 包裹的旧 View 仍是 decorView 树内真实节点，按具体类型回查（口径同 R22t 迁移）。 ──
+private fun ReadBookActivity.decorView(): View = window.decorView
+
+private fun View.findViewByType(type: Class<*>): View? {
+    if (type.isInstance(this)) return this
+    if (this is ViewGroup) {
+        for (child in this) child.findViewByType(type)?.let { return it }
+    }
+    return null
+}
+
+private val ReadBookActivity.readerView: ReadView
+    get() = decorView().findViewByType(ReadView::class.java) as ReadView
+
+private val ReadBookActivity.menuView: ReadMenu
+    get() = decorView().findViewByType(ReadMenu::class.java) as ReadMenu
 
 @RunWith(AndroidJUnit4::class)
 class TitleFontWeightRenderingTest {
@@ -192,7 +214,7 @@ class TitleFontWeightRenderingTest {
         val savedOptimize = AppConfig.optimizeRender
         try {
             scenario!!.onActivity { activity ->
-                val width = activity.findViewById<ReadView>(R.id.read_view).curPage
+                val width = activity.readerView.curPage
                     .findViewById<ContentTextView>(R.id.content_text_view).width
                 for (optimized in listOf(false, true)) {
                     AppConfig.optimizeRender = optimized
@@ -306,7 +328,7 @@ class TitleFontWeightRenderingTest {
         val savedColor = ReadBookConfig.textColor
         try {
             scenario!!.onActivity { activity ->
-                val width = activity.findViewById<ReadView>(R.id.read_view).curPage
+                val width = activity.readerView.curPage
                     .findViewById<ContentTextView>(R.id.content_text_view).width
                 ReadBookConfig.textSize = 32
                 ChapterProvider.upStyle()
@@ -423,7 +445,7 @@ class TitleFontWeightRenderingTest {
         try {
             scenario!!.onActivity { activity ->
                 ReadBookConfig.reviewIconSvg = svg
-                val width = activity.findViewById<ReadView>(R.id.read_view).curPage
+                val width = activity.readerView.curPage
                     .findViewById<ContentTextView>(R.id.content_text_view).width
                 for ((paddingScale, iconScale) in listOf(0.5f to 100, 1f to 180, 2f to 200))
                     for (optimized in listOf(false, true)) for (size in listOf(20, 50)) for (withSpace in listOf(false, true)) {
@@ -2104,7 +2126,7 @@ class TitleFontWeightRenderingTest {
         dismissSettings()
         awaitReader { it.bottomDialog == 0 && ReadTipConfig.tipHeaderLeftTemplate == ReaderInfoTemplate.BATTERY_NUMBER_ICON }
         scenario!!.onActivity { activity ->
-            val readView = activity.findViewById<ReadView>(R.id.read_view)
+            val readView = activity.readerView
             val imageDir = context.getExternalFilesDir("ui-regression")
             // Check the legacy icon on real Android Paint, independent of helper signatures.
             val ordinarySpan = BatteryLevelSpan(50)
@@ -2149,11 +2171,11 @@ class TitleFontWeightRenderingTest {
         screenshot("battery-number-reader")
         ReadBookConfig.saveNow()
         scenario!!.recreate()
-        awaitReader { !it.findViewById<ReadView>(R.id.read_view).curPage.textPage.isMsgPage }
+        awaitReader { !it.readerView.curPage.textPage.isMsgPage }
         assertEquals(ReaderInfoTemplate.BATTERY_NUMBER_ICON, ReadTipConfig.tipHeaderLeftTemplate)
         scenario!!.onActivity {
-            it.findViewById<ReadView>(R.id.read_view).upBattery(85)
-            val text = it.findViewById<ReadView>(R.id.read_view).curPage.findViewById<TextView>(R.id.tv_header_left).text as Spanned
+            it.readerView.upBattery(85)
+            val text = it.readerView.curPage.findViewById<TextView>(R.id.tv_header_left).text as Spanned
             assertEquals(BatteryLevelSpan(85, true), text.getSpans(0, text.length, BatteryLevelSpan::class.java).single())
         }
         screenshot("battery-number-reader-restored")
@@ -2184,7 +2206,7 @@ class TitleFontWeightRenderingTest {
         screenshot("title-weight-reader-normal-body-bold")
         ReadBookConfig.saveNow()
         scenario!!.recreate()
-        awaitReader { !it.findViewById<ReadView>(R.id.read_view).curPage.textPage.isMsgPage }
+        awaitReader { !it.readerView.curPage.textPage.isMsgPage }
         scenario!!.onActivity {
             assertEquals(0, ReadBookConfig.titleBold)
             assertFontWeight(ChapterProvider.titlePaint.typeface, 400)
@@ -2226,10 +2248,10 @@ class TitleFontWeightRenderingTest {
             .putExtra("bookUrl", fixture.bookUrl))
         scenario!!.onActivity { activity ->
             activity.supportFragmentManager.fragments.filterIsInstance<ClickActionConfigDialog>()
-                .forEach { it.view?.findViewById<View>(R.id.iv_close)?.performClick() }
+                .forEach { it.dismiss() }
         }
         awaitReader {
-            val page = it.findViewById<ReadView>(R.id.read_view).curPage.textPage
+            val page = it.readerView.curPage.textPage
             ReadBook.book?.bookUrl == fixture.bookUrl && ReadBook.curTextChapter?.isCompleted == true &&
                 !page.isMsgPage && page.lines.any { it.isTitle } && it.bottomDialog == 0
         }

@@ -7,6 +7,8 @@ import android.os.SystemClock
 import android.text.Spanned
 import android.text.TextPaint
 import android.view.View
+import android.view.ViewGroup
+
 import android.widget.EditText
 import android.widget.TextView
 import androidx.core.net.toUri
@@ -50,9 +52,29 @@ import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
+import org.hamcrest.Matchers
+
 import org.junit.runner.RunWith
 import java.io.File
 import java.util.zip.ZipFile
+
+// ── R27 壳内视图定位：旧 binding.readView / R.id.read_view 已随 Compose 壳退役；
+// 包裹的旧 View 仍是 decorView 树内真实节点，按具体类型回查（口径同 R22t 迁移）。 ──
+private fun ReadBookActivity.decorView(): View = window.decorView
+
+private fun View.findViewByType(type: Class<*>): View? {
+    if (type.isInstance(this)) return this
+    if (this is ViewGroup) {
+        for (child in this) child.findViewByType(type)?.let { return it }
+    }
+    return null
+}
+
+private val ReadBookActivity.readerView: ReadView
+    get() = decorView().findViewByType(ReadView::class.java) as ReadView
+
+private val ReadBookActivity.menuView: ReadMenu
+    get() = decorView().findViewByType(ReadMenu::class.java) as ReadMenu
 
 @RunWith(AndroidJUnit4::class)
 class BookMemoDialogTest {
@@ -103,19 +125,19 @@ class BookMemoDialogTest {
             .putExtra("bookUrl", book.bookUrl))
         scenario!!.onActivity { activity ->
             activity.supportFragmentManager.fragments.filterIsInstance<ClickActionConfigDialog>()
-                .forEach { it.view?.findViewById<View>(R.id.iv_close)?.performClick() }
+                .forEach { it.dismiss() }
         }
         await {
             ReadBook.book?.bookUrl == book.bookUrl && ReadBook.curTextChapter?.isCompleted == true &&
-                !it.findViewById<ReadView>(R.id.read_view).curPage.textPage.isMsgPage && it.bottomDialog == 0
+                !it.readerView.curPage.textPage.isMsgPage && it.bottomDialog == 0
         }
         scenario!!.onActivity {
-            it.findViewById<ReadMenu>(R.id.read_menu).runMenuIn(false)
+            it.menuView.runMenuIn(false)
             assertEquals(View.GONE, it.findViewById<View>(R.id.ll_memo).visibility)
         }
         preferences.edit().putBoolean(PreferKey.showBookMemo, true).commit()
         scenario!!.onActivity {
-            it.findViewById<ReadMenu>(R.id.read_menu).runMenuIn(false)
+            it.menuView.runMenuIn(false)
         }
         for (id in listOf(R.id.ll_catalog, R.id.ll_read_aloud, R.id.ll_font, R.id.ll_setting, R.id.ll_memo)) {
             onView(withId(id)).check(matches(isCompletelyDisplayed()))
@@ -149,7 +171,7 @@ class BookMemoDialogTest {
         }
         screenshot("book-memo-markdown")
         scenario!!.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
-        await { it.findViewById<ReadView>(R.id.read_view).width > it.findViewById<ReadView>(R.id.read_view).height &&
+        await { it.readerView.width > it.readerView.height &&
             memoDialog(it)?.dialog?.window?.attributes?.height?.let { height ->
                 val screenHeight = context.resources.displayMetrics.heightPixels
                 height in (screenHeight * .4f).toInt()..(screenHeight * .6f).toInt()

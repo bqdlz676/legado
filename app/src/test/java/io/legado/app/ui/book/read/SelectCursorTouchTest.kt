@@ -127,21 +127,17 @@ class SelectCursorTouchTest {
 
     @Test
     fun `cursor views use padding to enlarge the touch area`() {
-        val layout = source("app/src/main/res/layout/activity_book_read.xml")
-        fun cursor(id: String) =
-            layout.substringAfter("android:id=\"@+id/$id\"").substringBefore("/>")
-        val left = cursor("cursor_left")
-        val right = cursor("cursor_right")
-        assertTrue(left.contains("android:paddingLeft=\"${padOuter}dp\""))
-        assertFalse(left.contains("android:paddingRight"))
-        assertTrue(right.contains("android:paddingRight=\"${padOuter}dp\""))
-        assertFalse(right.contains("android:paddingLeft"))
+        // 旧 activity_book_read.xml 已随 Compose 壳删除；左右光标改在 ReadBookActivity 内程序化
+        // 创建，内边距口径不变：外侧 20dp、底部 16dp、无顶部/通用/起始/结束 padding。
+        val activitySource = source("app/src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt")
+        val left = activitySource.substringAfter("private val cursorLeft").substringBefore("private val cursorRight")
+        val right = activitySource.substringAfter("private val cursorRight").substringBefore("override val readMenu")
+        assertTrue(left.contains("setPadding(${padOuter}.dpToPx(), 0, 0, ${padBottom}.dpToPx())"))
+        assertFalse(left.contains("setPadding(0, 0,"))
+        assertTrue(right.contains("setPadding(0, 0, ${padOuter}.dpToPx(), ${padBottom}.dpToPx())"))
+        assertFalse(right.contains("setPadding(${padOuter}.dpToPx(),"))
         for (view in listOf(left, right)) {
-            assertTrue(view.contains("android:paddingBottom=\"${padBottom}dp\""))
-            assertFalse(view.contains("android:paddingTop"))
-            assertFalse(view.contains("android:padding="))
-            assertFalse(view.contains("android:paddingStart"))
-            assertFalse(view.contains("android:paddingEnd"))
+            assertTrue(view.contains("${padBottom}.dpToPx())"))
         }
         val cursorIcon = source("app/src/main/res/drawable/ic_cursor_left.xml")
         assertTrue(cursorIcon.contains("android:width=\"${icon}dp\""))

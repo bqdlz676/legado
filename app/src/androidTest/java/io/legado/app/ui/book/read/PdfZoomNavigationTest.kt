@@ -11,6 +11,8 @@ import android.os.SystemClock
 import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
+
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -28,14 +30,36 @@ import io.legado.app.ui.book.read.config.ClickActionConfigDialog
 import io.legado.app.ui.book.read.page.ContentTextView
 import io.legado.app.ui.book.read.page.PdfZoomRenderer
 import io.legado.app.ui.book.read.page.ReadView
+import io.legado.app.ui.book.read.ReadMenu
+
 import io.legado.app.ui.book.read.page.entities.column.ImageColumn
 import io.legado.app.utils.defaultSharedPreferences
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
+import org.hamcrest.Matchers
+
 import org.junit.runner.RunWith
 import java.io.File
+
+// ── R27 壳内视图定位：旧 binding.readView / R.id.read_view 已随 Compose 壳退役；
+// 包裹的旧 View 仍是 decorView 树内真实节点，按具体类型回查（口径同 R22t 迁移）。 ──
+private fun ReadBookActivity.decorView(): View = window.decorView
+
+private fun View.findViewByType(type: Class<*>): View? {
+    if (type.isInstance(this)) return this
+    if (this is ViewGroup) {
+        for (child in this) child.findViewByType(type)?.let { return it }
+    }
+    return null
+}
+
+private val ReadBookActivity.readerView: ReadView
+    get() = decorView().findViewByType(ReadView::class.java) as ReadView
+
+private val ReadBookActivity.menuView: ReadMenu
+    get() = decorView().findViewByType(ReadMenu::class.java) as ReadMenu
 
 @RunWith(AndroidJUnit4::class)
 class PdfZoomNavigationTest {
@@ -51,7 +75,7 @@ class PdfZoomNavigationTest {
     private lateinit var file: File
     private var scenario: ActivityScenario<ReadBookActivity>? = null
     private var lastEventTime = 0L
-    private val ReadBookActivity.reader: ReadView get() = findViewById(R.id.read_view)
+    private val ReadBookActivity.reader: ReadView get() = decorView().findViewByType(ReadView::class.java) as ReadView
     private val ReadView.content: ContentTextView get() = curPage.findViewById(R.id.content_text_view)
 
     @Before
@@ -150,9 +174,9 @@ class PdfZoomNavigationTest {
         assertEquals(initial, images())
         await { it.reader.content.pdfRenderCount >= 2 }
         scenario!!.onActivity { tap(it.reader, .5f, .5f) }
-        await { it.findViewById<View>(R.id.read_menu).visibility == View.VISIBLE }
+        await { it.menuView.isVisible }
         screenshot("pdf-zoom-configured-menu")
-        scenario!!.onActivity { it.findViewById<ReadMenu>(R.id.read_menu).runMenuOut(false) }
+        scenario!!.onActivity { it.menuView.runMenuOut(false) }
         // Swap the lower-right action to previous: the zoom path must use the configured value.
         scenario!!.onActivity { AppConfig.clickActionBR = 2; tap(it.reader, .85f, .85f) }
         assertEquals(initial, images())
@@ -273,7 +297,7 @@ class PdfZoomNavigationTest {
             activity.requestedOrientation = if (landscape) ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
                 else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
             activity.supportFragmentManager.fragments.filterIsInstance<ClickActionConfigDialog>()
-                .forEach { it.view?.findViewById<View>(R.id.iv_close)?.performClick() }
+                .forEach { it.dismiss() }
         }
         await { ReadBook.book?.bookUrl == book.bookUrl && images(it).isNotEmpty() &&
             ReadBook.curTextChapter?.isCompleted == true && it.bottomDialog == 0 &&
