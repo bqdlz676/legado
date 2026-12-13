@@ -35,6 +35,9 @@ class SecurityConsoleActivity : AppCompatActivity() {
                 onRestore = ::restore,
                 onRevokeWhitelist = ::revokeWhitelist,
                 onClearWhitelist = ::clearWhitelist,
+                onAllowReview = ::allowReview,
+                onDropReview = ::dropReview,
+                onIgnoreReview = ::ignoreReview,
             )
         }
         reload()
@@ -57,6 +60,7 @@ class SecurityConsoleActivity : AppCompatActivity() {
                         scanning = state.scanning,
                         onlyHighRisk = state.onlyHighRisk,
                         whitelist = SecurityRepository.loadWhitelist(),
+                        reviews = SecurityRepository.loadReviewQueue(),
                     )
                 }.getOrElse {
                     state.copy(loading = false, error = it.message ?: "安全台加载失败")
@@ -109,6 +113,27 @@ class SecurityConsoleActivity : AppCompatActivity() {
     private fun clearWhitelist() {
         lifecycleScope.launch {
             withContext(Dispatchers.IO) { SecurityRepository.clearWhitelist() }
+            reload()
+        }
+    }
+
+    private fun allowReview(entry: ReviewQueueEntry) {
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) { SecurityRepository.allowReview(entry) }
+            reload()
+        }
+    }
+
+    private fun dropReview(entry: ReviewQueueEntry) {
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) { SecurityRepository.dropReview(entry) }
+            reload()
+        }
+    }
+
+    private fun ignoreReview(entry: ReviewQueueEntry) {
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) { SecurityRepository.ignoreReview(entry) }
             reload()
         }
     }

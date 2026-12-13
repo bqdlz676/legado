@@ -195,4 +195,13 @@ internal object GateSignatures {
         "file",
         "about",
     )
+
+    /**
+     * 广告切片时长阈值（毫秒）。已采样媒体短于该时长且带广告信号（广告 token / 广告域 /
+     * 跨域）判广告切片；时长未知（probe.durationMs 为 null）时本条规则不生效。
+     */
+    const val adClipMaxMs: Long = 15_000L
+
+    /** 判定为多层跳转链的最少跳转参数层数（URL 静态解析，不发起连接）。 */
+    const val deepRedirectHops: Int = 2
 }

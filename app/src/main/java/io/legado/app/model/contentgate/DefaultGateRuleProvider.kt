@@ -162,7 +162,11 @@ class DefaultGateRuleProvider(
 
     // region MEDIA_URL
 
-    override fun siftMediaUrl(ctx: ContentGate.Context, url: String): ContentGate.Verdict {
+    override fun siftMediaUrl(
+        ctx: ContentGate.Context,
+        url: String,
+        probe: ContentGate.MediaProbe,
+    ): ContentGate.Verdict {
         if (whitelistChecker(ContentGate.Kind.MEDIA_URL, url)) {
             return ContentGate.Verdict.Allow(url)
         }
@@ -185,6 +189,12 @@ class DefaultGateRuleProvider(
         val originHost = hostOf(ctx.bookUrl.ifBlank { ctx.bookOrigin })
         val crossDomain = originHost != null && host != null &&
             host != originHost && !host.endsWith(".$originHost")
+        val adSignal = adToken || isAdDomain(host) || crossDomain
+
+        // 已知广告投放域名（媒体流地址）→ Drop
+        if (isAdDomain(host)) {
+            return drop(ctx, "MD_AD_DOMAIN", "已知广告投放域名", trimmed)
+        }
 
         // m3u8 播放列表正文夹带 ads 段（内容本身就是播放列表文本）→ Drop
         if (containsAdPlaylistSegment(trimmed)) {
@@ -199,10 +209,22 @@ class DefaultGateRuleProvider(
                 return review(ctx, "MD_AD_SEGMENT", "疑似广告切片路径", trimmed)
         }
 
+        // 多层跳转链（URL 静态解析跳转参数层数）→ Review
+        if (redirectHops(trimmed) >= GateSignatures.deepRedirectHops) {
+            return review(ctx, "MD_DEEP_REDIRECT_CHAIN", "多层跳转链地址", trimmed)
+        }
+
         if (GateSignatures.mediaJumpTokens.any {
                 host?.contains(it, true) == true || tokens.contains(it)
             } || hasRedirectChain(trimmed)) {
             return review(ctx, "MD_JUMP_PAGE_URL", "跳转中间页地址", trimmed)
+        }
+
+        // 短切片广告：仅当既有播放器采样到时长（probe.durationMs 非空）才判定；
+        // 时长未知回落原判定，绝不放宽成 Allow。
+        val durationMs = probe.durationMs
+        if (durationMs != null && durationMs <= GateSignatures.adClipMaxMs && adSignal) {
+            return drop(ctx, "MD_SHORT_AD_CLIP", "短切片广告（时长≤阈值）", trimmed)
         }
 
         return ContentGate.Verdict.Allow(trimmed)
@@ -254,6 +276,10 @@ class DefaultGateRuleProvider(
         return query.keys.any { it in GateSignatures.redirectParams } &&
             query.any { (_, v) -> v.startsWith("http", true) }
     }
+
+    /** 跳转链层数：URL query 中命中跳转参数名的个数（静态解析，不跟随跳转）。 */
+    private fun redirectHops(url: String): Int =
+        queryParams(url).keys.count { it in GateSignatures.redirectParams }
 
     // endregion
 

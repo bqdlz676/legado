@@ -101,6 +101,40 @@ data class IsolationEntry(
     val restored: Boolean,
 )
 
+/** 复核队列处置状态，与 [ContentGate] 复核台账 disposition 一一对应。 */
+enum class ReviewDisposition(val label: String) {
+    PENDING("待复核"),
+    ALLOWED("已放行"),
+    DROPPED("已拦截"),
+    IGNORED("已忽略");
+
+    companion object {
+        fun fromName(name: String?): ReviewDisposition =
+            entries.firstOrNull { it.name == name } ?: PENDING
+    }
+}
+
+/**
+ * 复核队列条目（R62）：消费 UI 直读 [ContentGate] 复核台账，三类内容统一可处置。
+ *
+ * @param pending 仍待处置；已放行 / 已拦截 / 已忽略为留痕状态。
+ */
+data class ReviewQueueEntry(
+    val recordKey: String,
+    val kind: ThreatKind,
+    val disposition: ReviewDisposition,
+    val ruleId: String?,
+    val ruleName: String?,
+    val sourceUrl: String,
+    val excerpt: String,
+    val reason: String,
+    val capturedAt: Long,
+    val bookUrl: String?,
+    val bookName: String?,
+    val chapterUrl: String?,
+    val chapterTitle: String?,
+)
+
 /**
  * AppLog 闸门留痕文本解析。
  *

@@ -25,6 +25,8 @@ import java.io.File
  * - 拦截 / 隔离记录：[AppLog] 中 `ContentGate[` 前缀留痕，由 [ThreatLogParser] 回源解析；
  * - 白名单写回：[ContentGate.addWhitelist]（CacheManager 永久口径，既有存储，不改形状）；
  *   白名单管理：列表 / 单条撤销 / 清空均经 ContentGate 既有持久化通道，撤销后下次判定现读生效；
+ * - 复核队列：[ContentGate] 复核台账（三类内容统一可查询），放行写白名单、拦截写人工拦截名单
+ *   并记入隔离台账、忽略仅标记处置状态；均经 ContentGate 既有 CacheManager 永久通道；
  * - 隔离台账：AppLog 为内存 100 条上限、重启即失，Drop 事件又没有可复用的持久表，
  *   故用 CacheManager 永久 JSON 做最小本地聚合，记录隔离 / 已恢复状态（不新增 Room 实体）。
  *
@@ -200,6 +202,75 @@ object SecurityRepository {
     /** 清空全部白名单；二次确认由 UI 层收口。 */
     fun clearWhitelist() {
         ContentGate.clearWhitelist()
+    }
+
+    // endregion
+
+    // region 复核队列（R62）
+
+    /** 待复核队列：直读 [ContentGate] 复核台账，只列仍待处置条目，按时刻倒序。 */
+    fun loadReviewQueue(): List<ReviewQueueEntry> = ContentGate.listReviews()
+        .filter { it.disposition == ContentGate.REVIEW_PENDING }
+        .map { entry ->
+            ReviewQueueEntry(
+                recordKey = entry.recordKey,
+                kind = ThreatKind.fromGateKind(entry.kind),
+                disposition = ReviewDisposition.fromName(entry.disposition),
+                ruleId = entry.ruleId,
+                ruleName = entry.ruleName,
+                sourceUrl = entry.sourceUrl,
+                excerpt = entry.excerpt,
+                reason = entry.reason,
+                capturedAt = entry.capturedAt,
+                bookUrl = entry.bookUrl,
+                bookName = entry.bookName,
+                chapterUrl = entry.chapterUrl,
+                chapterTitle = entry.chapterTitle,
+            )
+        }
+
+    /** 放行：写既有白名单通道；摘除章节侧车待复核标记；台账标记已放行。 */
+    fun allowReview(entry: ReviewQueueEntry) {
+        ContentGate.addWhitelist(entry.kind.toGateKind(), gateKey(entry))
+        ContentGate.resolveReview(entry.recordKey, ContentGate.REVIEW_ALLOWED, "人工放行")
+        clearSidecar(entry.bookUrl, entry.chapterUrl)
+    }
+
+    /** 拦截：写人工拦截名单（后续过闸现读即 Drop）；记入隔离台账供隔离区查询；台账标记已拦截。 */
+    fun dropReview(entry: ReviewQueueEntry) {
+        ContentGate.addDeny(entry.kind.toGateKind(), gateKey(entry))
+        appendManualDrop(entry)
+        ContentGate.resolveReview(entry.recordKey, ContentGate.REVIEW_DROPPED, "人工拦截")
+        clearSidecar(entry.bookUrl, entry.chapterUrl)
+    }
+
+    /** 忽略：不改白名单 / 拦截名单，仅把台账标记为已忽略；摘除侧车待复核标记，不再挂起。 */
+    fun ignoreReview(entry: ReviewQueueEntry) {
+        ContentGate.resolveReview(entry.recordKey, ContentGate.REVIEW_IGNORED, "忽略")
+        clearSidecar(entry.bookUrl, entry.chapterUrl)
+    }
+
+    /** 隔离台账补记一条人工拦截记录；与 AppLog 对账口径同一张台账。 */
+    private fun appendManualDrop(entry: ReviewQueueEntry) {
+        val ledger = readLedger().toMutableMap()
+        ledger[entry.recordKey] = LedgerPayload(
+            kind = entry.kind.name,
+            verdict = ThreatVerdict.DROP.name,
+            ruleId = entry.ruleId,
+            ruleName = entry.ruleName,
+            sourceUrl = entry.sourceUrl,
+            excerpt = entry.excerpt.ifBlank { entry.reason },
+            capturedAt = entry.capturedAt,
+            restored = false,
+        )
+        writeLedger(ledger)
+    }
+
+    /** 名单 key：正文以章节 URL 为 key，图片 / 媒体以来源 URL 为 key。 */
+    private fun gateKey(entry: ReviewQueueEntry): String = when (entry.kind) {
+        ThreatKind.CHAPTER_TEXT ->
+            entry.chapterUrl?.takeIf { it.isNotBlank() } ?: entry.sourceUrl
+        ThreatKind.IMAGE_URL, ThreatKind.MEDIA_URL -> entry.sourceUrl
     }
 
     // endregion

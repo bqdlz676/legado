@@ -50,6 +50,7 @@ data class ConsoleState(
     val scanning: Boolean = false,
     val onlyHighRisk: Boolean = false,
     val whitelist: List<ContentGate.WhitelistEntry> = emptyList(),
+    val reviews: List<ReviewQueueEntry> = emptyList(),
 )
 
 /**
@@ -69,6 +70,9 @@ fun SecurityConsoleScreen(
     onRestore: (IsolationEntry) -> Unit,
     onRevokeWhitelist: (ContentGate.WhitelistEntry) -> Unit,
     onClearWhitelist: () -> Unit,
+    onAllowReview: (ReviewQueueEntry) -> Unit,
+    onDropReview: (ReviewQueueEntry) -> Unit,
+    onIgnoreReview: (ReviewQueueEntry) -> Unit,
 ) {
     var onlyHighRisk by remember { mutableStateOf(state.onlyHighRisk) }
     var confirmClearWhitelist by remember { mutableStateOf(false) }
@@ -115,6 +119,21 @@ fun SecurityConsoleScreen(
                                 time = timeFormat.format(record.capturedAt),
                                 onWhitelist = { onWhitelist(record) },
                                 onClean = { onClean(record) },
+                            )
+                        }
+                    }
+
+                    item { SectionHeader("复核队列", state.reviews.size) }
+                    if (state.reviews.isEmpty()) {
+                        item { EmptyHint("暂无待复核") }
+                    } else {
+                        items(state.reviews, key = { it.recordKey }) { entry ->
+                            ReviewQueueCard(
+                                entry = entry,
+                                time = timeFormat.format(entry.capturedAt),
+                                onAllow = { onAllowReview(entry) },
+                                onDrop = { onDropReview(entry) },
+                                onIgnore = { onIgnoreReview(entry) },
                             )
                         }
                     }
@@ -449,6 +468,74 @@ private fun DispositionCard(
                 text = "确认清理",
                 onClick = onClean,
                 variant = InkButtonVariant.SECONDARY,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        BasicText(
+            text = time,
+            style = TextStyle(color = EasternTokens.muted, fontSize = 11.sp, fontFamily = FontFamily.Serif),
+        )
+    }
+}
+
+@Composable
+private fun ReviewQueueCard(
+    entry: ReviewQueueEntry,
+    time: String,
+    onAllow: () -> Unit,
+    onDrop: () -> Unit,
+    onIgnore: () -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(ComponentTokens.cardRadius))
+            .background(EasternTokens.paperFrost)
+            .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(ComponentTokens.cardRadius))
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            GradeChip(entry.disposition.label, strong = entry.disposition == ReviewDisposition.DROPPED)
+            BasicText(
+                text = entry.ruleName ?: entry.ruleId ?: "未命名规则",
+                style = TextStyle(color = EasternTokens.ink, fontSize = 15.sp, fontFamily = FontFamily.Serif),
+                modifier = Modifier.weight(1f),
+            )
+            BasicText(
+                text = entry.kind.label,
+                style = TextStyle(color = EasternTokens.muted, fontSize = 11.sp, fontFamily = FontFamily.Serif),
+            )
+        }
+        BasicText(
+            text = entry.sourceUrl.ifBlank { "无来源地址" },
+            style = TextStyle(color = EasternTokens.muted, fontSize = 12.sp, fontFamily = FontFamily.Serif),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        BasicText(
+            text = entry.excerpt.ifBlank { entry.reason.ifBlank { "（无片段留痕）" } },
+            style = TextStyle(color = EasternTokens.inkSoft, fontSize = 13.sp, fontFamily = FontFamily.Serif),
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            InkButton(
+                text = "放行",
+                onClick = onAllow,
+                variant = InkButtonVariant.PRIMARY,
+                modifier = Modifier.weight(1f),
+            )
+            InkButton(
+                text = "拦截",
+                onClick = onDrop,
+                variant = InkButtonVariant.SECONDARY,
+                modifier = Modifier.weight(1f),
+            )
+            InkButton(
+                text = "忽略",
+                onClick = onIgnore,
+                variant = InkButtonVariant.GHOST,
                 modifier = Modifier.weight(1f),
             )
         }
