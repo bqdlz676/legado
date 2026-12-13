@@ -225,17 +225,19 @@ private fun OptionsCard(
         else -> false
     }
 
-    fun slotLabel(labelKey: String): String = stringResource(
-        when (labelKey) {
-            "is_enable" -> R.string.is_enable
-            "single_url" -> R.string.single_url
-            "auto_save_cookie" -> R.string.auto_save_cookie
-            else -> R.string.enable_preload
-        },
+    // stringResource 只能在组合上下文求值：先在组合作用域取全部文案，局部函数只做查表。
+    val labelOf = mapOf(
+        "is_enable" to stringResource(R.string.is_enable),
+        "single_url" to stringResource(R.string.single_url),
+        "auto_save_cookie" to stringResource(R.string.auto_save_cookie),
+        "preload" to stringResource(R.string.enable_preload),
     )
+    fun slotLabel(labelKey: String): String = labelOf[labelKey] ?: labelOf.getValue("preload")
 
+    val yesText = stringResource(R.string.yes)
+    val noText = stringResource(R.string.no)
     val summary = contract.switches.joinToString(" | ") { slot ->
-        "${slotLabel(slot.label)}: ${stringResource(if (slotChecked(slot.entityField)) R.string.yes else R.string.no)}"
+        "${slotLabel(slot.label)}: ${if (slotChecked(slot.entityField)) yesText else noText}"
     }
     val actionLabel = stringResource(
         if (expanded) R.string.book_intro_collapse else R.string.book_intro_expand,
