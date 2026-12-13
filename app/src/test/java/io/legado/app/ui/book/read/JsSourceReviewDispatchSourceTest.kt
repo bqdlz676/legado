@@ -41,10 +41,10 @@ class JsSourceReviewDispatchSourceTest {
 
     @Test
     fun `JavaScript detail uses captured source chapter and pagination state`() {
-        val dialog = projectFile(
-            "src/main/java/io/legado/app/ui/book/read/ReviewDetailDialog.kt"
+        val sheet = projectFile(
+            "src/main/java/io/legado/app/ui/book/read/ReviewDetailSheet.kt"
         ).readText().normalizeLines()
-        val loadBlock = dialog.substringAfter("private fun loadDetailPage(")
+        val loadBlock = sheet.substringAfter("private fun loadDetailPage(")
             .substringBefore("private fun buildDetailItemKey(")
 
         assertTrue(loadBlock.contains("if (source.mainJs.hashCode() != ruleHash)"))
@@ -65,10 +65,10 @@ class JsSourceReviewDispatchSourceTest {
 
     @Test
     fun `JavaScript replies use captured context and incremented page`() {
-        val dialog = projectFile(
-            "src/main/java/io/legado/app/ui/book/read/ReviewDetailDialog.kt"
+        val sheet = projectFile(
+            "src/main/java/io/legado/app/ui/book/read/ReviewDetailSheet.kt"
         ).readText().normalizeLines()
-        val replyBlock = dialog.substringAfter("private fun loadReplies(parentKey: String)")
+        val replyBlock = sheet.substringAfter("private fun loadReplies(parentKey: String)")
             .substringBefore("private fun buildDetailItemKey(")
         val jsBlock = replyBlock.substringAfter("if (source.isJsSource())")
             .substringBefore("val rule = source.ruleReview")

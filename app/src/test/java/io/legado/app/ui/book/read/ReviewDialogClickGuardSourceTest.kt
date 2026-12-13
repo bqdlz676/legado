@@ -1,25 +1,34 @@
 package io.legado.app.ui.book.read
 
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
+/**
+ * 段评点击守卫源码断言：旧 DialogFragment 的 isStateSaved / findFragmentByTag / showNow
+ * 守卫搬迁为 Compose 可见态（reviewDetailController != null）+ 节流冷却，断言同步改指
+ * 新承接件与活动新实现。
+ */
 class ReviewDialogClickGuardSourceTest {
 
     @Test
-    fun reviewClickUsesOneSynchronousTaggedDialog() {
+    fun reviewClickUsesVisibleStateGuardAndThrottle() {
         val activity = projectFile(
             "src/main/java/io/legado/app/ui/book/read/ReadBookActivity.kt"
         ).readText()
         val clickBlock = activity.substringAfter("override fun onReviewClick(")
             .substringBefore("private fun loadReviewSummaryIfNeeded(")
 
-        assertTrue(clickBlock.contains("fragmentManager.isStateSaved"))
-        assertTrue(clickBlock.contains("fragmentManager.findFragmentByTag(reviewDialogTag)"))
-        assertTrue(clickBlock.contains("it is ReviewDetailDialog && !it.isRemoving"))
+        // 可见态守卫替代旧 fragmentManager.isStateSaved / findFragmentByTag / isRemoving
+        assertTrue(clickBlock.contains("reviewDetailController != null"))
+        // 节流冷却保留
         assertTrue(clickBlock.contains("REVIEW_DIALOG_REQUEST_COOLDOWN_MS"))
-        assertTrue(clickBlock.contains("dialog.showNow(fragmentManager, reviewDialogTag)"))
-        assertTrue(!clickBlock.contains("showDialogFragment(\n"))
+        assertTrue(clickBlock.contains("openReviewDetail("))
+        // 旧 DialogFragment 弹出路径已彻底移除
+        assertFalse(clickBlock.contains("fragmentManager.isStateSaved"))
+        assertFalse(clickBlock.contains("showNow("))
+        assertFalse(clickBlock.contains("ReviewDetailDialog"))
     }
 
     @Test

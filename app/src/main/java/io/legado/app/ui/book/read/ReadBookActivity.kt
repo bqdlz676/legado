@@ -491,6 +491,7 @@ class ReadBookActivity : BaseReadBookActivity(),
     private var reviewSummaryAppliedKey: String? = null
     private var reviewSummaryLoadingKey: String? = null
     private var lastReviewDialogRequestAt = 0L
+    private var reviewDetailController: ReviewDetailController? = null
     private var reviewSummaryRequestToken = 0L
     private val reviewSummaryCache = object :
         LinkedHashMap<String, ReviewRuleParser.SummaryResult>(8, 0.75f, true) {
@@ -677,6 +678,15 @@ class ReadBookActivity : BaseReadBookActivity(),
                     factory = { inkToolbar },
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 48.dp),
                 )
+                reviewDetailController?.let { controller ->
+                    ReviewDetailSheet(
+                        controller = controller,
+                        onDismiss = {
+                            controller.close()
+                            reviewDetailController = null
+                        },
+                    )
+                }
             }
         }
     }
@@ -2777,24 +2787,21 @@ class ReadBookActivity : BaseReadBookActivity(),
             return
         }
         val source = ReadBook.bookSource ?: return
-        val reviewDialogTag = ReviewDetailDialog::class.simpleName
-        val fragmentManager = supportFragmentManager
-        fun showReviewDialog(dialog: ReviewDetailDialog) {
+        fun openReviewDetail(controller: ReviewDetailController) {
             val now = SystemClock.uptimeMillis()
-            val taggedDialog = fragmentManager.findFragmentByTag(reviewDialogTag)
-            val existingDialog = taggedDialog != null || fragmentManager.fragments.any {
-                it is ReviewDetailDialog && !it.isRemoving
-            }
-            if (fragmentManager.isStateSaved || existingDialog ||
+            if (reviewDetailController != null ||
                 now - lastReviewDialogRequestAt < REVIEW_DIALOG_REQUEST_COOLDOWN_MS
             ) return
             lastReviewDialogRequestAt = now
-            dialog.showNow(fragmentManager, reviewDialogTag)
+            reviewDetailController?.close()
+            reviewDetailController = controller
+            controller.start()
         }
         if (source.isJsSource()) {
             val book = ReadBook.book ?: return
-            showReviewDialog(
-                ReviewDetailDialog(
+            openReviewDetail(
+                ReviewDetailController(
+                    activity = this,
                     paragraphNum = paragraphNum,
                     totalCount = count,
                     chapterIndex = chapterIndex,
@@ -2823,15 +2830,16 @@ class ReadBookActivity : BaseReadBookActivity(),
             return
         }
         val book = ReadBook.book ?: return
-        showReviewDialog(
-            ReviewDetailDialog(
+        openReviewDetail(
+            ReviewDetailController(
+                activity = this,
                 paragraphNum = paragraphNum,
                 totalCount = count,
                 chapterIndex = chapterIndex,
                 paragraphData = ChapterProvider.getReviewKeyById(paragraphNum, chapterIndex),
                 bookUrl = book.bookUrl,
                 sourceKey = source.getKey(),
-                ruleHash = rule.hashCode()
+                ruleHash = rule.hashCode(),
             )
         )
     }
@@ -3838,6 +3846,8 @@ class ReadBookActivity : BaseReadBookActivity(),
             ReadBook.paragraphReaderVisibleSession = 0L
         }
         super.onDestroy()
+        reviewDetailController?.close()
+        reviewDetailController = null
         aloudControls.dispose()
         ttsReaderHost.release()
         ttsBoundChapter = null
