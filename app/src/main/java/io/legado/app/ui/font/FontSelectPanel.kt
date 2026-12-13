@@ -23,9 +23,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.DialogHeader
-import io.legado.app.ui.components.DialogIconButton
-import io.legado.app.ui.components.DialogPanel
+import io.legado.app.ui.components.dialog.DialogHeader
+import io.legado.app.ui.components.dialog.DialogIconButton
+import io.legado.app.ui.components.dialog.DialogPanel
 
 /**
  * 字体选择面板（对应旧 `dialog_font_select.xml`）。
