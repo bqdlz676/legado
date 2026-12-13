@@ -49,6 +49,11 @@ android {
         // :app 的 astro 子目录由下方 syncAstroAssets 任务只读同步进 build 资产目录；源数据仍在
         // app/src/main/assets/astro，本模块不整份复制 app assets 入库，也不改 :app 的构建脚本。
         main.assets.srcDirs += files("$buildDir/astro-assets")
+        // 资源表补齐：:app 是 application 模块，不向 :screenshot 库模块发布 ANDROID_RES 产物，app 的
+        // values 串 / drawable 矢量进不了 Paparazzi 资源表——串表现为 NotFoundException（R id 查不到），
+        // 矢量表现为 Only VectorDrawables 解析失败。把 app 主 res 目录只读挂进本模块 res 源集补齐资源表；
+        // 帧渲染仍只取 :app 公开签名，不起 Application / Room / 网络 / 路由，不改 :app 生产文案与取色。
+        main.res.srcDirs += files("$rootDir/app/src/main/res")
     }
 
     lint {
