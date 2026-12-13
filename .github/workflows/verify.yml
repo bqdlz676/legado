@@ -395,16 +395,26 @@ jobs:
           DIST="$(grep '^distributionUrl=' gradle/wrapper/gradle-wrapper.properties | cut -d= -f2- | tr -d '\\')"
           echo "dist-hash=$(printf '%s' "$DIST" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
-      - name: Cache Gradle wrapper and modules
+      - name: Cache Gradle wrapper distribution (wrapper/dists)
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.gradle/caches/modules-2
-            ~/.gradle/wrapper
-          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', '**/build.gradle', '**/build.gradle.kts') }}
+          # 只快照 wrapper 分发包：distributionUrl 不变即可跨 commit / 跨 job / 跨 run 复用；
+          # key 不含 commit sha、不含构建脚本哈希，避免每次推送整体 miss 重下发行版。
+          path: ~/.gradle/wrapper/dists
+          key: gradle-dist-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}
           restore-keys: |
-            gradle-${{ steps.cachekey.outputs.dist-hash }}-
-            gradle-
+            gradle-dist-${{ runner.os }}-jdk21-
+            gradle-dist-
+
+      - name: Cache Gradle modules-2 (dependency artifacts)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/modules-2
+          key: gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '**/build.gradle', '**/build.gradle.kts') }}
+          restore-keys: |
+            gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-mod-${{ runner.os }}-jdk21-
+            gradle-mod-
 
       # 跨 job / 跨 runner 构建产物缓存（build-cache-1）：与上方 wrapper/modules 缓存分层。
       # 分层口径：modules/wrapper 存下载产物（依赖包、Gradle 分发包）；本层只快照
@@ -412,7 +422,7 @@ jobs:
       # 与后续 run 复用，避免每个分片都从空 Gradle 本地目录重编一遍主源码。
       #
       # 正确性（防假绿）：
-      # - 主 key 串入 github.sha：每次新提交落一份新缓存，不覆盖同分支历史提交的缓存；前缀回退只做历史条目复用。
+      # - 主 key 不含 github.sha / ref_name：缓存条目不可变，串入易变 sha 会让主 key 永不跨 run 相等；指纹只留 OS/JDK/发行版/构建脚本，前缀回退复用历史条目。
       # - restore-keys 前缀回退拉回的历史条目，Gradle 命中前会按 task 输入指纹（源码/类路径/构建属性）逐条校验，
       #   指纹不一致即判不命中、回退重编；陈旧字节码不会被当成新产物——前缀回退不会造成“改了代码仍缓存命中”的假绿。
       # - 构建输入指纹覆盖 gradle.properties / 全部 build.gradle[.kts] / 版本目录；wrapper 分发包与依赖
@@ -421,10 +431,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.gradle/caches/build-cache-1
-          key: gradle-bc-${{ runner.os }}-${{ github.ref_name }}-${{ github.sha }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          # 去 github.sha / ref_name：缓存条目不可变，串入每次变化的 commit sha 会让主 key 永不跨 run 相等；
+          # 指纹只留 OS + JDK 大版本 + 发行版哈希 + 构建脚本/版本目录哈希，restore-keys 前缀逐级兜底。
+          key: gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
           restore-keys: |
-            gradle-bc-${{ runner.os }}-${{ github.ref_name }}-
-            gradle-bc-${{ runner.os }}-
+            gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-bc-${{ runner.os }}-jdk21-
+            gradle-bc-
 
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
@@ -585,16 +598,26 @@ jobs:
           DIST="$(grep '^distributionUrl=' gradle/wrapper/gradle-wrapper.properties | cut -d= -f2- | tr -d '\\')"
           echo "dist-hash=$(printf '%s' "$DIST" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
-      - name: Cache Gradle wrapper and modules
+      - name: Cache Gradle wrapper distribution (wrapper/dists)
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.gradle/caches/modules-2
-            ~/.gradle/wrapper
-          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', '**/build.gradle', '**/build.gradle.kts') }}
+          # 只快照 wrapper 分发包：distributionUrl 不变即可跨 commit / 跨 job / 跨 run 复用；
+          # key 不含 commit sha、不含构建脚本哈希，避免每次推送整体 miss 重下发行版。
+          path: ~/.gradle/wrapper/dists
+          key: gradle-dist-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}
           restore-keys: |
-            gradle-${{ steps.cachekey.outputs.dist-hash }}-
-            gradle-
+            gradle-dist-${{ runner.os }}-jdk21-
+            gradle-dist-
+
+      - name: Cache Gradle modules-2 (dependency artifacts)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/modules-2
+          key: gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '**/build.gradle', '**/build.gradle.kts') }}
+          restore-keys: |
+            gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-mod-${{ runner.os }}-jdk21-
+            gradle-mod-
 
       # 跨 job / 跨 runner 构建产物缓存（build-cache-1）：与上方 wrapper/modules 缓存分层。
       # 分层口径：modules/wrapper 存下载产物（依赖包、Gradle 分发包）；本层只快照
@@ -602,7 +625,7 @@ jobs:
       # 与后续 run 复用，避免每个分片都从空 Gradle 本地目录重编一遍主源码。
       #
       # 正确性（防假绿）：
-      # - 主 key 串入 github.sha：每次新提交落一份新缓存，不覆盖同分支历史提交的缓存；前缀回退只做历史条目复用。
+      # - 主 key 不含 github.sha / ref_name：缓存条目不可变，串入易变 sha 会让主 key 永不跨 run 相等；指纹只留 OS/JDK/发行版/构建脚本，前缀回退复用历史条目。
       # - restore-keys 前缀回退拉回的历史条目，Gradle 命中前会按 task 输入指纹（源码/类路径/构建属性）逐条校验，
       #   指纹不一致即判不命中、回退重编；陈旧字节码不会被当成新产物——前缀回退不会造成“改了代码仍缓存命中”的假绿。
       # - 构建输入指纹覆盖 gradle.properties / 全部 build.gradle[.kts] / 版本目录；wrapper 分发包与依赖
@@ -611,10 +634,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.gradle/caches/build-cache-1
-          key: gradle-bc-${{ runner.os }}-${{ github.ref_name }}-${{ github.sha }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          # 去 github.sha / ref_name：缓存条目不可变，串入每次变化的 commit sha 会让主 key 永不跨 run 相等；
+          # 指纹只留 OS + JDK 大版本 + 发行版哈希 + 构建脚本/版本目录哈希，restore-keys 前缀逐级兜底。
+          key: gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
           restore-keys: |
-            gradle-bc-${{ runner.os }}-${{ github.ref_name }}-
-            gradle-bc-${{ runner.os }}-
+            gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-bc-${{ runner.os }}-jdk21-
+            gradle-bc-
 
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
@@ -746,16 +772,26 @@ jobs:
           DIST="$(grep '^distributionUrl=' gradle/wrapper/gradle-wrapper.properties | cut -d= -f2- | tr -d '\\')"
           echo "dist-hash=$(printf '%s' "$DIST" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
-      - name: Cache Gradle wrapper and modules
+      - name: Cache Gradle wrapper distribution (wrapper/dists)
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.gradle/caches/modules-2
-            ~/.gradle/wrapper
-          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', '**/build.gradle', '**/build.gradle.kts') }}
+          # 只快照 wrapper 分发包：distributionUrl 不变即可跨 commit / 跨 job / 跨 run 复用；
+          # key 不含 commit sha、不含构建脚本哈希，避免每次推送整体 miss 重下发行版。
+          path: ~/.gradle/wrapper/dists
+          key: gradle-dist-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}
           restore-keys: |
-            gradle-${{ steps.cachekey.outputs.dist-hash }}-
-            gradle-
+            gradle-dist-${{ runner.os }}-jdk21-
+            gradle-dist-
+
+      - name: Cache Gradle modules-2 (dependency artifacts)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/modules-2
+          key: gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '**/build.gradle', '**/build.gradle.kts') }}
+          restore-keys: |
+            gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-mod-${{ runner.os }}-jdk21-
+            gradle-mod-
 
       # 跨 job / 跨 runner 构建产物缓存（build-cache-1）：与上方 wrapper/modules 缓存分层。
       # 分层口径：modules/wrapper 存下载产物（依赖包、Gradle 分发包）；本层只快照
@@ -763,7 +799,7 @@ jobs:
       # 与后续 run 复用，避免每个分片都从空 Gradle 本地目录重编一遍主源码。
       #
       # 正确性（防假绿）：
-      # - 主 key 串入 github.sha：每次新提交落一份新缓存，不覆盖同分支历史提交的缓存；前缀回退只做历史条目复用。
+      # - 主 key 不含 github.sha / ref_name：缓存条目不可变，串入易变 sha 会让主 key 永不跨 run 相等；指纹只留 OS/JDK/发行版/构建脚本，前缀回退复用历史条目。
       # - restore-keys 前缀回退拉回的历史条目，Gradle 命中前会按 task 输入指纹（源码/类路径/构建属性）逐条校验，
       #   指纹不一致即判不命中、回退重编；陈旧字节码不会被当成新产物——前缀回退不会造成“改了代码仍缓存命中”的假绿。
       # - 构建输入指纹覆盖 gradle.properties / 全部 build.gradle[.kts] / 版本目录；wrapper 分发包与依赖
@@ -772,10 +808,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.gradle/caches/build-cache-1
-          key: gradle-bc-${{ runner.os }}-${{ github.ref_name }}-${{ github.sha }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          # 去 github.sha / ref_name：缓存条目不可变，串入每次变化的 commit sha 会让主 key 永不跨 run 相等；
+          # 指纹只留 OS + JDK 大版本 + 发行版哈希 + 构建脚本/版本目录哈希，restore-keys 前缀逐级兜底。
+          key: gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
           restore-keys: |
-            gradle-bc-${{ runner.os }}-${{ github.ref_name }}-
-            gradle-bc-${{ runner.os }}-
+            gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-bc-${{ runner.os }}-jdk21-
+            gradle-bc-
 
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
@@ -935,18 +974,26 @@ jobs:
           DIST="$(grep '^distributionUrl=' gradle/wrapper/gradle-wrapper.properties | cut -d= -f2- | tr -d '\\')"
           echo "dist-hash=$(printf '%s' "$DIST" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
-      - name: Cache Gradle wrapper and modules
+      - name: Cache Gradle wrapper distribution (wrapper/dists)
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.gradle/caches/modules-2
-            ~/.gradle/wrapper
-          # 统一缓存命名空间：与 discover/分片/rhino/bench/core 共用同一 key 与 restore-keys，
-          # 避免本 job 独占 gradle-androidtest- 前缀导致每次冷缓存重下依赖。
-          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', '**/build.gradle', '**/build.gradle.kts') }}
+          # 只快照 wrapper 分发包：distributionUrl 不变即可跨 commit / 跨 job / 跨 run 复用；
+          # key 不含 commit sha、不含构建脚本哈希，避免每次推送整体 miss 重下发行版。
+          path: ~/.gradle/wrapper/dists
+          key: gradle-dist-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}
           restore-keys: |
-            gradle-${{ steps.cachekey.outputs.dist-hash }}-
-            gradle-
+            gradle-dist-${{ runner.os }}-jdk21-
+            gradle-dist-
+
+      - name: Cache Gradle modules-2 (dependency artifacts)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/modules-2
+          key: gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '**/build.gradle', '**/build.gradle.kts') }}
+          restore-keys: |
+            gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-mod-${{ runner.os }}-jdk21-
+            gradle-mod-
 
       # 跨 job / 跨 runner 构建产物缓存（build-cache-1）：与上方 wrapper/modules 缓存分层。
       # 分层口径：modules/wrapper 存下载产物（依赖包、Gradle 分发包）；本层只快照
@@ -954,7 +1001,7 @@ jobs:
       # 与后续 run 复用，避免每个分片都从空 Gradle 本地目录重编一遍主源码。
       #
       # 正确性（防假绿）：
-      # - 主 key 串入 github.sha：每次新提交落一份新缓存，不覆盖同分支历史提交的缓存；前缀回退只做历史条目复用。
+      # - 主 key 不含 github.sha / ref_name：缓存条目不可变，串入易变 sha 会让主 key 永不跨 run 相等；指纹只留 OS/JDK/发行版/构建脚本，前缀回退复用历史条目。
       # - restore-keys 前缀回退拉回的历史条目，Gradle 命中前会按 task 输入指纹（源码/类路径/构建属性）逐条校验，
       #   指纹不一致即判不命中、回退重编；陈旧字节码不会被当成新产物——前缀回退不会造成“改了代码仍缓存命中”的假绿。
       # - 构建输入指纹覆盖 gradle.properties / 全部 build.gradle[.kts] / 版本目录；wrapper 分发包与依赖
@@ -963,10 +1010,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.gradle/caches/build-cache-1
-          key: gradle-bc-${{ runner.os }}-${{ github.ref_name }}-${{ github.sha }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          # 去 github.sha / ref_name：缓存条目不可变，串入每次变化的 commit sha 会让主 key 永不跨 run 相等；
+          # 指纹只留 OS + JDK 大版本 + 发行版哈希 + 构建脚本/版本目录哈希，restore-keys 前缀逐级兜底。
+          key: gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
           restore-keys: |
-            gradle-bc-${{ runner.os }}-${{ github.ref_name }}-
-            gradle-bc-${{ runner.os }}-
+            gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-bc-${{ runner.os }}-jdk21-
+            gradle-bc-
 
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
@@ -1087,18 +1137,26 @@ jobs:
           DIST="$(grep '^distributionUrl=' gradle/wrapper/gradle-wrapper.properties | cut -d= -f2- | tr -d '\\')"
           echo "dist-hash=$(printf '%s' "$DIST" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
-      - name: Cache Gradle wrapper and modules
+      - name: Cache Gradle wrapper distribution (wrapper/dists)
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.gradle/caches/modules-2
-            ~/.gradle/wrapper
-          # 统一缓存命名空间：与 discover/分片/rhino/bench/core 共用同一 key 与 restore-keys，
-          # 避免本 job 独占 gradle-compilecov- 前缀导致每次冷缓存重下依赖。
-          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', '**/build.gradle', '**/build.gradle.kts') }}
+          # 只快照 wrapper 分发包：distributionUrl 不变即可跨 commit / 跨 job / 跨 run 复用；
+          # key 不含 commit sha、不含构建脚本哈希，避免每次推送整体 miss 重下发行版。
+          path: ~/.gradle/wrapper/dists
+          key: gradle-dist-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}
           restore-keys: |
-            gradle-${{ steps.cachekey.outputs.dist-hash }}-
-            gradle-
+            gradle-dist-${{ runner.os }}-jdk21-
+            gradle-dist-
+
+      - name: Cache Gradle modules-2 (dependency artifacts)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/modules-2
+          key: gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '**/build.gradle', '**/build.gradle.kts') }}
+          restore-keys: |
+            gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-mod-${{ runner.os }}-jdk21-
+            gradle-mod-
 
       # 跨 job / 跨 runner 构建产物缓存（build-cache-1）：与上方 wrapper/modules 缓存分层。
       # 分层口径：modules/wrapper 存下载产物（依赖包、Gradle 分发包）；本层只快照
@@ -1106,7 +1164,7 @@ jobs:
       # 与后续 run 复用，避免每个分片都从空 Gradle 本地目录重编一遍主源码。
       #
       # 正确性（防假绿）：
-      # - 主 key 串入 github.sha：每次新提交落一份新缓存，不覆盖同分支历史提交的缓存；前缀回退只做历史条目复用。
+      # - 主 key 不含 github.sha / ref_name：缓存条目不可变，串入易变 sha 会让主 key 永不跨 run 相等；指纹只留 OS/JDK/发行版/构建脚本，前缀回退复用历史条目。
       # - restore-keys 前缀回退拉回的历史条目，Gradle 命中前会按 task 输入指纹（源码/类路径/构建属性）逐条校验，
       #   指纹不一致即判不命中、回退重编；陈旧字节码不会被当成新产物——前缀回退不会造成“改了代码仍缓存命中”的假绿。
       # - 构建输入指纹覆盖 gradle.properties / 全部 build.gradle[.kts] / 版本目录；wrapper 分发包与依赖
@@ -1115,10 +1173,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.gradle/caches/build-cache-1
-          key: gradle-bc-${{ runner.os }}-${{ github.ref_name }}-${{ github.sha }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          # 去 github.sha / ref_name：缓存条目不可变，串入每次变化的 commit sha 会让主 key 永不跨 run 相等；
+          # 指纹只留 OS + JDK 大版本 + 发行版哈希 + 构建脚本/版本目录哈希，restore-keys 前缀逐级兜底。
+          key: gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
           restore-keys: |
-            gradle-bc-${{ runner.os }}-${{ github.ref_name }}-
-            gradle-bc-${{ runner.os }}-
+            gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-bc-${{ runner.os }}-jdk21-
+            gradle-bc-
 
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
@@ -1407,18 +1468,26 @@ jobs:
           DIST="$(grep '^distributionUrl=' gradle/wrapper/gradle-wrapper.properties | cut -d= -f2- | tr -d '\\')"
           echo "dist-hash=$(printf '%s' "$DIST" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
-      - name: Cache Gradle wrapper and modules
+      - name: Cache Gradle wrapper distribution (wrapper/dists)
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.gradle/caches/modules-2
-            ~/.gradle/wrapper
-          # 统一缓存命名空间：与 discover/分片/rhino/bench 共用同一 key 与 restore-keys，
-          # 避免 core job 独占 gradle-core- 前缀导致每次冷缓存重下依赖。
-          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', '**/build.gradle', '**/build.gradle.kts') }}
+          # 只快照 wrapper 分发包：distributionUrl 不变即可跨 commit / 跨 job / 跨 run 复用；
+          # key 不含 commit sha、不含构建脚本哈希，避免每次推送整体 miss 重下发行版。
+          path: ~/.gradle/wrapper/dists
+          key: gradle-dist-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}
           restore-keys: |
-            gradle-${{ steps.cachekey.outputs.dist-hash }}-
-            gradle-
+            gradle-dist-${{ runner.os }}-jdk21-
+            gradle-dist-
+
+      - name: Cache Gradle modules-2 (dependency artifacts)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/modules-2
+          key: gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '**/build.gradle', '**/build.gradle.kts') }}
+          restore-keys: |
+            gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-mod-${{ runner.os }}-jdk21-
+            gradle-mod-
 
       # 跨 job / 跨 runner 构建产物缓存（build-cache-1）：与上方 wrapper/modules 缓存分层。
       # 分层口径：modules/wrapper 存下载产物（依赖包、Gradle 分发包）；本层只快照
@@ -1426,7 +1495,7 @@ jobs:
       # 与后续 run 复用，避免每个分片都从空 Gradle 本地目录重编一遍主源码。
       #
       # 正确性（防假绿）：
-      # - 主 key 串入 github.sha：每次新提交落一份新缓存，不覆盖同分支历史提交的缓存；前缀回退只做历史条目复用。
+      # - 主 key 不含 github.sha / ref_name：缓存条目不可变，串入易变 sha 会让主 key 永不跨 run 相等；指纹只留 OS/JDK/发行版/构建脚本，前缀回退复用历史条目。
       # - restore-keys 前缀回退拉回的历史条目，Gradle 命中前会按 task 输入指纹（源码/类路径/构建属性）逐条校验，
       #   指纹不一致即判不命中、回退重编；陈旧字节码不会被当成新产物——前缀回退不会造成“改了代码仍缓存命中”的假绿。
       # - 构建输入指纹覆盖 gradle.properties / 全部 build.gradle[.kts] / 版本目录；wrapper 分发包与依赖
@@ -1435,10 +1504,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.gradle/caches/build-cache-1
-          key: gradle-bc-${{ runner.os }}-${{ github.ref_name }}-${{ github.sha }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          # 去 github.sha / ref_name：缓存条目不可变，串入每次变化的 commit sha 会让主 key 永不跨 run 相等；
+          # 指纹只留 OS + JDK 大版本 + 发行版哈希 + 构建脚本/版本目录哈希，restore-keys 前缀逐级兜底。
+          key: gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
           restore-keys: |
-            gradle-bc-${{ runner.os }}-${{ github.ref_name }}-
-            gradle-bc-${{ runner.os }}-
+            gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-bc-${{ runner.os }}-jdk21-
+            gradle-bc-
 
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
@@ -1930,16 +2002,26 @@ jobs:
           DIST="$(grep '^distributionUrl=' gradle/wrapper/gradle-wrapper.properties | cut -d= -f2- | tr -d '\\')"
           echo "dist-hash=$(printf '%s' "$DIST" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
-      - name: Cache Gradle wrapper and modules
+      - name: Cache Gradle wrapper distribution (wrapper/dists)
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.gradle/caches/modules-2
-            ~/.gradle/wrapper
-          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', '**/build.gradle', '**/build.gradle.kts') }}
+          # 只快照 wrapper 分发包：distributionUrl 不变即可跨 commit / 跨 job / 跨 run 复用；
+          # key 不含 commit sha、不含构建脚本哈希，避免每次推送整体 miss 重下发行版。
+          path: ~/.gradle/wrapper/dists
+          key: gradle-dist-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}
           restore-keys: |
-            gradle-${{ steps.cachekey.outputs.dist-hash }}-
-            gradle-
+            gradle-dist-${{ runner.os }}-jdk21-
+            gradle-dist-
+
+      - name: Cache Gradle modules-2 (dependency artifacts)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/modules-2
+          key: gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '**/build.gradle', '**/build.gradle.kts') }}
+          restore-keys: |
+            gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-mod-${{ runner.os }}-jdk21-
+            gradle-mod-
 
       # 跨 job / 跨 runner 构建产物缓存（build-cache-1）：与上方 wrapper/modules 缓存分层。
       # 分层口径：modules/wrapper 存下载产物（依赖包、Gradle 分发包）；本层只快照
@@ -1947,7 +2029,7 @@ jobs:
       # 与后续 run 复用，避免每个分片都从空 Gradle 本地目录重编一遍主源码。
       #
       # 正确性（防假绿）：
-      # - 主 key 串入 github.sha：每次新提交落一份新缓存，不覆盖同分支历史提交的缓存；前缀回退只做历史条目复用。
+      # - 主 key 不含 github.sha / ref_name：缓存条目不可变，串入易变 sha 会让主 key 永不跨 run 相等；指纹只留 OS/JDK/发行版/构建脚本，前缀回退复用历史条目。
       # - restore-keys 前缀回退拉回的历史条目，Gradle 命中前会按 task 输入指纹（源码/类路径/构建属性）逐条校验，
       #   指纹不一致即判不命中、回退重编；陈旧字节码不会被当成新产物——前缀回退不会造成“改了代码仍缓存命中”的假绿。
       # - 构建输入指纹覆盖 gradle.properties / 全部 build.gradle[.kts] / 版本目录；wrapper 分发包与依赖
@@ -1956,10 +2038,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.gradle/caches/build-cache-1
-          key: gradle-bc-${{ runner.os }}-${{ github.ref_name }}-${{ github.sha }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          # 去 github.sha / ref_name：缓存条目不可变，串入每次变化的 commit sha 会让主 key 永不跨 run 相等；
+          # 指纹只留 OS + JDK 大版本 + 发行版哈希 + 构建脚本/版本目录哈希，restore-keys 前缀逐级兜底。
+          key: gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
           restore-keys: |
-            gradle-bc-${{ runner.os }}-${{ github.ref_name }}-
-            gradle-bc-${{ runner.os }}-
+            gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-bc-${{ runner.os }}-jdk21-
+            gradle-bc-
 
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew

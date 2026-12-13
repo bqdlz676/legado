@@ -9,7 +9,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.SeekBar
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.appcompat.widget.TooltipCompat
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

@@ -66,16 +66,38 @@ jobs:
           echo "distributionUrl=$DIST"
           echo "dist-hash=$(printf '%s' "$DIST" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
-      - name: Cache Gradle wrapper and modules
+      - name: Cache Gradle wrapper distribution (wrapper/dists)
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties') }}
+          # 只快照 wrapper 分发包：distributionUrl 不变即可跨 commit / 跨 job / 跨 run 复用；
+          # key 不含 commit sha、不含构建脚本哈希，避免每次推送整体 miss 重下发行版。
+          path: ~/.gradle/wrapper/dists
+          key: gradle-dist-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}
           restore-keys: |
-            gradle-${{ steps.cachekey.outputs.dist-hash }}-
-            gradle-
+            gradle-dist-${{ runner.os }}-jdk21-
+            gradle-dist-
+
+      - name: Cache Gradle modules-2 (dependency artifacts)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/modules-2
+          key: gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '**/build.gradle', '**/build.gradle.kts') }}
+          restore-keys: |
+            gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-mod-${{ runner.os }}-jdk21-
+            gradle-mod-
+
+      - name: Cache Gradle build cache (cross-job, build-cache-1)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          # 去 github.sha / ref_name：缓存条目不可变，串入每次变化的 commit sha 会让主 key 永不跨 run 相等；
+          # 指纹只留 OS + JDK 大版本 + 发行版哈希 + 构建脚本/版本目录哈希，restore-keys 前缀逐级兜底。
+          key: gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          restore-keys: |
+            gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-bc-${{ runner.os }}-jdk21-
+            gradle-bc-
 
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew

@@ -25,6 +25,11 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  # 与 verify/package 同口径：workflow + ref 分组，同 ref 后推取消在飞旧 run，避免手动连推囤积 runner。
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   fastlane-test:
     name: Targeted unit tests (fastlane)
@@ -110,25 +115,38 @@ jobs:
       # 缓存命名空间与 verify discover / 分片 / rhino / bench 共用同一 key 与 restore-keys，
       # 跨 job / 跨 run 命中 wrapper、依赖与 build-cache-1 task 输出缓存；缓存未命中时
       # actions/cache 自动跳过 restore，Gradle 正常走网络下载，任何位置不加 --offline。
-      - name: Cache Gradle wrapper and modules
+      - name: Cache Gradle wrapper distribution (wrapper/dists)
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.gradle/caches/modules-2
-            ~/.gradle/wrapper
-          key: gradle-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', '**/build.gradle', '**/build.gradle.kts') }}
+          # 只快照 wrapper 分发包：distributionUrl 不变即可跨 commit / 跨 job / 跨 run 复用；
+          # key 不含 commit sha、不含构建脚本哈希，避免每次推送整体 miss 重下发行版。
+          path: ~/.gradle/wrapper/dists
+          key: gradle-dist-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}
           restore-keys: |
-            gradle-${{ steps.cachekey.outputs.dist-hash }}-
-            gradle-
+            gradle-dist-${{ runner.os }}-jdk21-
+            gradle-dist-
+
+      - name: Cache Gradle modules-2 (dependency artifacts)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/modules-2
+          key: gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '**/build.gradle', '**/build.gradle.kts') }}
+          restore-keys: |
+            gradle-mod-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-mod-${{ runner.os }}-jdk21-
+            gradle-mod-
 
       - name: Cache Gradle build cache (cross-job, build-cache-1)
         uses: actions/cache@v4
         with:
           path: ~/.gradle/caches/build-cache-1
-          key: gradle-bc-${{ runner.os }}-${{ github.ref_name }}-${{ github.sha }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          # 去 github.sha / ref_name：缓存条目不可变，串入每次变化的 commit sha 会让主 key 永不跨 run 相等；
+          # 指纹只留 OS + JDK 大版本 + 发行版哈希 + 构建脚本/版本目录哈希，restore-keys 前缀逐级兜底。
+          key: gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-${{ hashFiles('gradle.properties', '**/build.gradle', '**/build.gradle.kts', 'gradle/libs.versions.toml') }}
           restore-keys: |
-            gradle-bc-${{ runner.os }}-${{ github.ref_name }}-
-            gradle-bc-${{ runner.os }}-
+            gradle-bc-${{ runner.os }}-jdk21-${{ steps.cachekey.outputs.dist-hash }}-
+            gradle-bc-${{ runner.os }}-jdk21-
+            gradle-bc-
 
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
