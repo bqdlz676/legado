@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -259,7 +260,7 @@ private fun ChoiceCheck() {
         drawPath(
             check,
             Color.White,
-            style = androidx.compose.ui.graphics.Stroke(
+            style = Stroke(
                 width = size.width * 0.16f,
                 cap = androidx.compose.ui.graphics.StrokeCap.Round,
             ),

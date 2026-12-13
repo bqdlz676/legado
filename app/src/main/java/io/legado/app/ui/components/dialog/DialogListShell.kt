@@ -99,8 +99,9 @@ fun DialogListShell(
                 else -> LazyColumn(
                     Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
-                    content = rows,
-                )
+                ) {
+                    rows()
+                }
             }
         }
 

@@ -130,11 +130,11 @@ private fun MangaPage(
                     color = ComponentTokens.textSecondary,
                     fontSize = 18.sp,
                     fontFamily = FontFamily.SansSerif,
+                    textAlign = TextAlign.Center,
                 ),
                 modifier = Modifier
                     .clickable(onClick = onRetry)
                     .padding(12.dp),
-                textAlign = TextAlign.Center,
             )
 
             MangaPageState.CONTENT -> Unit
@@ -158,8 +158,8 @@ private fun MangaEdge(label: String, modifier: Modifier) {
                 fontSize = 15.sp,
                 fontFamily = FontFamily.Serif,
                 fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
             ),
-            textAlign = TextAlign.Center,
             maxLines = 1,
         )
     }

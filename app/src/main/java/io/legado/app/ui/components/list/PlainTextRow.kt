@@ -12,6 +12,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -97,7 +98,7 @@ fun PlainTextRow(
                 androidx.compose.foundation.Image(
                     painter = painter,
                     contentDescription = null,
-                    tint = ComponentTokens.textSecondary,
+                    colorFilter = ColorFilter.tint(ComponentTokens.textSecondary),
                     modifier = Modifier
                         .size(20.dp)
                         .clickable(enabled = onTrailing != null) { onTrailing?.invoke() },
