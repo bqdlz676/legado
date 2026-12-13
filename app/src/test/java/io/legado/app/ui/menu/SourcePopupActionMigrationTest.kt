@@ -153,7 +153,8 @@ class SourcePopupActionMigrationTest {
             "actions.onSearch(source)",
             "actions.onDebug(source)",
             "callbacks.onToggleExplore(!source.enabledExplore, source)",
-            "vm.delete(listOf(source))"
+            // 删除已收口到接缝回调（壳内再转 vm.delete），不再在 Sheet 里直调 VM。
+            "callbacks.onDeleteSource(source)"
         )
     }
 
