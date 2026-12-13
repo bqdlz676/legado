@@ -1,6 +1,7 @@
 package io.legado.app.ui.rss.source.debug
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,9 +25,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
+import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.InkEmptyState
 import io.legado.app.ui.components.ToolAction
 import io.legado.app.ui.components.ToolPageScaffold
+import io.legado.app.ui.rss.ink.rssPaper
 
 /**
  * 落文 · RSS 源调试页（Compose 自绘壳）。
@@ -169,7 +172,16 @@ private fun HelpPanel(
     onSortLongClick: () -> Unit,
     onContent: () -> Unit,
 ) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    // 背景归属对齐旧 activity_rss_source_debug.xml：面板根节点挂一次 RSS 壳纸底（rssPaper，
+    // 对应旧 @color/background）；内层可点行不叠卡片底，只靠暖金细描边（EasternTokens.goldStroke）
+    // 与间距分层。归属契约快照见 HelpPanelBackgroundContract.current。
+    val panelGap = HelpPanelBackgroundContract.current.childCardGapDp.dp
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(rssPaper),
+        verticalArrangement = Arrangement.spacedBy(panelGap),
+    ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             QuickChip("我的", onMy)
             QuickChip("系统", onSystem)
@@ -178,7 +190,11 @@ private fun HelpPanel(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(ComponentTokens.cardRadius))
-                .background(ComponentTokens.bgSurface)
+                .border(
+                    ComponentTokens.borderWidth,
+                    EasternTokens.goldStroke,
+                    RoundedCornerShape(ComponentTokens.cardRadius),
+                )
                 .combinedClickable(onClick = onSortClick, onLongClick = onSortLongClick)
                 .padding(12.dp),
         ) {
@@ -195,7 +211,11 @@ private fun HelpPanel(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(ComponentTokens.cardRadius))
-                .background(ComponentTokens.bgSurface)
+                .border(
+                    ComponentTokens.borderWidth,
+                    EasternTokens.goldStroke,
+                    RoundedCornerShape(ComponentTokens.cardRadius),
+                )
                 .combinedClickable(onClick = onContent)
                 .padding(12.dp),
         ) {
