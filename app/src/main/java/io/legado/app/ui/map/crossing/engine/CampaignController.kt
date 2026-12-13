@@ -697,13 +697,25 @@ class CampaignController private constructor(
         return holder?.let { mapOf(pointKey(point) to it.sideId) } ?: emptyMap()
     }
 
+    /**
+     * 阵营 → 盟友 sideId 双向映射（外交关系一场战役内静态不变，构造期算一次）。
+     * 为什么缓存：[enemiesOf] / [alliesOf] 每回合对每支军队各调多次，原实现每次都重跑
+     * diplomacy filter + map + toSet；改为构造期预建映射，查询走 O(1) 查表，集合口径与原实现一致。
+     */
+    private val alliedSidesBySide: Map<String, Set<String>> = run {
+        val acc = HashMap<String, MutableSet<String>>()
+        for (d in definition.diplomacy) {
+            if (d.relation != Relation.ALLIED) continue
+            acc.getOrPut(d.a) { HashSet() } += d.b
+            acc.getOrPut(d.b) { HashSet() } += d.a
+        }
+        acc
+    }
+
     /** 与 [sideId] 结盟的阵营 id 集合（diplomacy ALLIED 对的另一方）；sideId 为 null 时返回空集。 */
     private fun alliedSidesWith(sideId: String?): Set<String> {
-        val target = sideId ?: return emptySet()
-        return definition.diplomacy
-            .filter { it.relation == Relation.ALLIED && (it.a == target || it.b == target) }
-            .map { if (it.a == target) it.b else it.a }
-            .toSet()
+        if (sideId == null) return emptySet()
+        return alliedSidesBySide[sideId] ?: emptySet()
     }
 
     private fun pointKey(point: Geo): String =
@@ -1335,8 +1347,88 @@ class CampaignController private constructor(
             return CampaignController(emptyDef, raster, projection, map, pathfinder, ownSideId ?: "own")
         }
 
-        /** 内置演示：四渡赤水。 */
-        fun demo(): CampaignController = load(DemoCampaigns.CHISHUI_JSON)
+        /**
+         * 内置演示战役的静态装配快照：定义 / 栅格 / 投影 / 地形 / 寻路都是战役常量，构造后永不改写。
+         * 懒加载一次后跨控制器共享。为什么共享：bench 主循环每个计时步都会 `demo()` 一支新控制器，
+         * 原链路每次重跑 Gson 解析 + 32×32 全格渡口 / 关隘扫描；这些只读静态量重复分配是纯浪费。
+         * 共享边界：下列对象全部不可变只读；军队 / 情报 / 日志 / 归属表等运行态仍由每个控制器自建，
+         * 多控制器之间互不污染，step 语义与逐支新建完全一致。
+         */
+        private class DemoStatic(
+            val definition: CampaignDefinition,
+            val raster: HeightRaster,
+            val projection: GeoProjection,
+            val map: TerrainMap,
+            val pathfinder: Pathfinder,
+            val ownSideId: String,
+        )
+
+        @Volatile
+        private var demoStaticCache: DemoStatic? = null
+
+        private fun demoStatic(): DemoStatic {
+            demoStaticCache?.let { return it }
+            synchronized(this) {
+                demoStaticCache?.let { return it }
+                val built = buildDemoStatic()
+                demoStaticCache = built
+                return built
+            }
+        }
+
+        /** 演示静态装配：链路与 [assemble] / [resolveHeightMap] 一一对应；异常回落降级空战场（同 [load] 兜底）。 */
+        private fun buildDemoStatic(): DemoStatic {
+            assemblyFault?.let { throw it }
+            return try {
+                val parsed = CampaignJsonParser.parse(DemoCampaigns.CHISHUI_JSON)
+                val (resolvedDef, effectiveRaster) = resolveHeightMap(parsed)
+                val projection = GeoProjection(resolvedDef.focus, GRID_N)
+                val map = TerrainMap(
+                    raster = effectiveRaster,
+                    projection = projection,
+                    rivers = resolvedDef.terrain.rivers,
+                    ridges = resolvedDef.terrain.ridges,
+                )
+                val pathfinder = Pathfinder(map, resolvedDef.weather?.condition)
+                val fallbackSide = resolvedDef.armies.firstOrNull()?.sideId
+                    ?: resolvedDef.sides.firstOrNull()?.id ?: "own"
+                DemoStatic(resolvedDef, effectiveRaster, projection, map, pathfinder, fallbackSide)
+            } catch (t: Throwable) {
+                // 与 [load] 顶层兜底同一口径：装配异常回落降级空战场，不穿透到壳层；静态缓存内只挂不可变降级件。
+                val baseDefinition = CampaignJsonParser.degradedFallback()
+                val degradedDef = baseDefinition.copy(
+                    degraded = true,
+                    warnings = baseDefinition.warnings +
+                        "演示战役装配失败：${t.javaClass.simpleName}，已进入空战场降级态",
+                )
+                val emptyDef = degradedDef.copy(
+                    focus = TerrainFocus(Geo(0.0, 0.0), 50.0),
+                    sides = emptyList(),
+                    diplomacy = emptyList(),
+                    armies = emptyList(),
+                    events = emptyList(),
+                    terrain = TerrainDef(procedural = true, ridges = emptyList(), rivers = emptyList()),
+                    weather = null,
+                )
+                val raster = HeightRaster.synthetic(seed = SEED_FALLBACK, gridN = GRID_N, degraded = true)
+                val projection = GeoProjection(emptyDef.focus, GRID_N)
+                val map = TerrainMap(
+                    raster = raster,
+                    projection = projection,
+                    rivers = emptyList(),
+                    ridges = emptyList(),
+                )
+                val pathfinder = Pathfinder(map, null)
+                DemoStatic(emptyDef, raster, projection, map, pathfinder, "own")
+            }
+        }
+
+        /** 内置演示：四渡赤水。静态只读装配跨调用复用，运行态每支控制器独立。 */
+        fun demo(): CampaignController {
+            val s = demoStatic()
+            return CampaignController(s.definition, s.raster, s.projection, s.map, s.pathfinder, s.ownSideId)
+                .also { it.heightMapRaster = null }
+        }
 
         private const val SEED_FALLBACK: Long = 42L
     }

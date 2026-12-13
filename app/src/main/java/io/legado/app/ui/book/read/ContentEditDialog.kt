@@ -161,7 +161,7 @@ class ContentEditDialog : BaseDialogFragment(R.layout.dialog_content_edit) {
         }
     }
 
-    private lateinit var binding: DialogContentEditBinding
+    internal lateinit var binding: DialogContentEditBinding
     val viewModel by viewModels<ContentEditViewModel>()
     private var editTitleDialog: AlertDialog? = null
     private var searchJob: Job? = null

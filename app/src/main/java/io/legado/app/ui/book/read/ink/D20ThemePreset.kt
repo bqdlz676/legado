@@ -1,14 +1,19 @@
 package io.legado.app.ui.book.read.ink
 
-import io.legado.app.core.compute.card.CardCommandBuilder
+import io.legado.app.ui2.skin.spec.BuiltinSkins
+import io.legado.app.ui2.skin.spec.SkinSpec
 
 /**
  * D20 阅读底色预设（X63）：四套成体系东方阅读底色，每套四值——纸色 / 墨色 / 金饰 / 次阶。
  *
- * 〔契约关系〕默认预设「绢帛暖白」直取卡片契约四色（[CardCommandBuilder.COLOR_PAPER] /
- * [COLOR_INK] / [COLOR_GOLD] / [COLOR_MUTED]），与 `EasternTokens` 同一真值源；
- * 其余三套在同体系内派生适配：深色档金饰抬亮、次阶提亮保对比度，浅色档金饰压深保可读。
- * 本件不另立第二套色值源，色值全部为 0xAARRGGBB Long（纯 JVM 可算对比度，不碰 Compose）。
+ * 〔契约关系〕预设四值不抄旧卡片契约 / 旧 ink token 的裸色值，统一从固定内置皮肤
+ * [BuiltinSkins] 的色板槽位派生：纸色取 [SkinPalette.paperBase]、墨色取 [SkinPalette.textPrimary]、
+ * 金饰取 [SkinPalette.gold1]、次阶取 [SkinPalette.textSecondary]；纸面颗粒强度取绑定皮肤
+ * [SkinMaterial.paperGrain]。本件不另立第二套色值源，色值全部为 0xAARRGGBB Long（纯 JVM 可算对比度，不碰 Compose）。
+ *
+ * 〔分层约束〕本件是纯数据注册表，不持 Context / View，也不读 `LocalSkin.current`：
+ * CompositionLocal 只允许在 @Composable / 组合期由调用方求值；纯数据件取固定内置皮肤色板，
+ * 不挂组合上下文。当前皮肤的实际覆盖由组合层控制器在组合期传入。
  *
  * 〔对比度口径〕WCAG 2.1 相对亮度对比度（[InkChromeContrast.contrastRatio]）：
  * 正文墨色门槛 AAA 7:1，次阶文字门槛 AA 4.5:1；金饰是描边 / 辉光用途（面板金边、进度金线），
@@ -53,55 +58,61 @@ data class D20ThemePreset(
 /** 四套预设注册表：唯一取用处；面板遍历 [ALL]，持久化 id 经 [byId] 反查。 */
 object D20ThemePresets {
 
-    /** 绢帛暖白：契约四色基线；烛光 / 暗角 ON，颗粒日纸档。 */
-    val SILK_WARM_WHITE: D20ThemePreset = D20ThemePreset(
+    /**
+     * 由固定内置皮肤色板装配一套预设：四值与颗粒全部取自绑定皮肤槽位，本件不内联裸 hex。
+     * 为什么走内置皮肤而不是写死色值：换肤只改皮肤色板一处，预设跟随，避免同一纸面出现两套值。
+     */
+    private fun preset(
+        skin: SkinSpec,
+        id: String,
+        label: String,
+        isDark: Boolean,
+    ): D20ThemePreset {
+        // 纸 / 墨 / 金 / 次阶一一对应色板语义槽；槽位名即语义，渲染层不再各自判深浅。
+        val p = skin.palette
+        return D20ThemePreset(
+            id = id,
+            label = label,
+            paper = p.paperBase,
+            ink = p.textPrimary,
+            gold = p.gold1,
+            muted = p.textSecondary,
+            isDark = isDark,
+            // 颗粒强度取皮肤材质档；夜档更低的旧口径由绑定暗皮肤的 paperGrain 承接。
+            grainAlpha = skin.material.paperGrain,
+        )
+    }
+
+    /** 绢帛暖白：亮档基线，绑定宣纸素白内置皮肤；烛光 / 暗角 ON，颗粒日纸档。 */
+    val SILK_WARM_WHITE: D20ThemePreset = preset(
+        skin = BuiltinSkins.ricePaperPure,
         id = "silk_warm_white",
         label = "绢帛暖白",
-        paper = CardCommandBuilder.COLOR_PAPER,
-        ink = CardCommandBuilder.COLOR_INK,
-        gold = CardCommandBuilder.COLOR_GOLD,
-        muted = CardCommandBuilder.COLOR_MUTED,
         isDark = false,
-        grainAlpha = InkTokens.NOISE_ALPHA,
     )
 
-    /**
-     * 夜读墨黑：暖调近黑底 + 暖白正文；金饰抬亮到 #D9B86A（契约金在黑底上偏暗，
-     * 直接用会像断墨描边），次阶提暖灰；烛光 / 暗角 OFF，颗粒夜档。
-     */
-    val NIGHT_INK_BLACK: D20ThemePreset = D20ThemePreset(
+    /** 夜读墨黑：暖调近黑底 + 暖白正文；绑定绢帛墨金内置皮肤；烛光 / 暗角 OFF，颗粒夜档。 */
+    val NIGHT_INK_BLACK: D20ThemePreset = preset(
+        skin = BuiltinSkins.silkInkGold,
         id = "night_ink_black",
         label = "夜读墨黑",
-        paper = 0xFF161310L,
-        ink = 0xFFF3ECDDL,
-        gold = 0xFFD9B86AL,
-        muted = 0xFFB0A592L,
         isDark = true,
-        grainAlpha = InkTokens.NOISE_ALPHA * 0.6f,
     )
 
-    /** 青灯石青：浅青灰纸 + 深石青墨；金饰压深到 #8A6A28（浅青底上亮金发飘），次阶青灰。 */
-    val LAMP_STONE_BLUE: D20ThemePreset = D20ThemePreset(
+    /** 青灯石青：浅青灰纸 + 深石青墨；绑定青瓷夜雨内置皮肤取青灰金 / 次阶；烛光 / 暗角 ON，颗粒日纸档。 */
+    val LAMP_STONE_BLUE: D20ThemePreset = preset(
+        skin = BuiltinSkins.celadonNightRain,
         id = "lamp_stone_blue",
         label = "青灯石青",
-        paper = 0xFFDDE8E3L,
-        ink = 0xFF1E3A35L,
-        gold = 0xFF8A6A28L,
-        muted = 0xFF4F6B63L,
         isDark = false,
-        grainAlpha = InkTokens.NOISE_ALPHA,
     )
 
-    /** 宣纸旧黄：旧纸黄底 + 深褐墨；金饰压深，次阶棕褐；仿古纸色，不加荧光白。 */
-    val AGED_XUAN_PAPER: D20ThemePreset = D20ThemePreset(
+    /** 宣纸旧黄：旧纸黄底 + 深褐墨；绑定宣纸素白内置皮肤；仿古纸色，不加荧光白。 */
+    val AGED_XUAN_PAPER: D20ThemePreset = preset(
+        skin = BuiltinSkins.ricePaperPure,
         id = "aged_xuan_paper",
         label = "宣纸旧黄",
-        paper = 0xFFEFE2BDL,
-        ink = 0xFF352617L,
-        gold = 0xFF9A7428L,
-        muted = 0xFF6B5836L,
         isDark = false,
-        grainAlpha = InkTokens.NOISE_ALPHA,
     )
 
     /** 全部预设；顺序即面板陈列顺序。 */

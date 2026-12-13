@@ -40,7 +40,8 @@ import io.legado.app.utils.dpToPx
 object InkTurnGlow {
 
     /** 辉光带宽（dp）；一档，变体不另传私有值。 */
-    private const val GLOW_BAND_DP: Float = 14f
+    // 组合期入口 InkTurnGlowLayer 是文件级函数，读不到 object 内 private 常量，故收为 internal 供同文件复用；数值 14dp 未改。
+    internal const val GLOW_BAND_DP: Float = 14f
 
     /**
      * 沿活动页缘画暖金辉光（旧自绘 View 路径）。
@@ -122,15 +123,16 @@ fun InkTurnGlowLayer(
     Box(
         modifier = modifier.drawWithCache {
             // 进度 ≤0 / 尺寸非法不建 Brush：零开销护栏，静态页面不产生渐变对象。
-            val band = GLOW_BAND_DP.dp.toPx().coerceAtMost(size.width)
+            val band = InkTurnGlow.GLOW_BAND_DP.dp.toPx().coerceAtMost(size.width)
             val brush = if (intensity > 0f && band > 0f) {
                 val next = direction == EdgeDirection.Next
                 val edgeX = if (next) size.width else 0f
                 val innerX = if (next) size.width - band else band
                 // 页缘端点：描金一阶亮金 gold1（承接旧 EasternTokens.gold 暖金）；
                 // 内收端点：暖辉光槽 glowWarm（承接旧 EasternTokens.goldGlow 微光，槽位自带半透，不再件内复乘派生 alpha）。
+                // colorStops 形参是 vararg Pair<Float, Color>，必须传 arrayOf 而不是 listOf（listOf 会报 Array<out Pair> 不匹配）。
                 Brush.horizontalGradient(
-                    colorStops = listOf(
+                    colorStops = arrayOf(
                         0f to Color(palette.gold1),
                         1f to Color(palette.glowWarm),
                     ),

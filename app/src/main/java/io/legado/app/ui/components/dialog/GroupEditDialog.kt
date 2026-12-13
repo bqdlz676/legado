@@ -16,12 +16,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.EasternTokens
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * 分组编辑弹窗（对应旧 `dialog_book_group_edit.xml`）。
@@ -135,13 +136,16 @@ private fun CoverThumb(
     onClick: () -> Unit,
     onClear: () -> Unit,
 ) {
+    // 为什么在这里读 LocalSkin：封面发丝描边要随当前皮肤色板切换；LocalSkin.current 只允许在 @Composable 组合期求值，本函数即组合期作用域，不进普通 getter / 方法。
+    val spec = LocalSkin.current
     Box(
         Modifier
             .width(90.dp)
             .aspectRatio(90f / 126f)
             .clip(RoundedCornerShape(ComponentTokens.cardRadius))
             .background(ComponentTokens.bgSurface)
-            .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(ComponentTokens.cardRadius))
+            // 为什么换 strokeHairline：旧 EasternTokens.goldStroke 是旧体系金 45% 描边，落文契约封面发丝线走当前皮肤 strokeHairline 槽；1dp 线宽与卡片圆角原样保留，点击仍走无涟漪 clickableNoRipple。
+            .border(1.dp, Color(spec.palette.strokeHairline), RoundedCornerShape(ComponentTokens.cardRadius))
             .clickableNoRipple { if (coverUrl.isNullOrBlank()) onClick() else onClear() },
         contentAlignment = Alignment.Center,
     ) {
@@ -158,13 +162,15 @@ private fun CoverThumb(
 
 @Composable
 private fun SortChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    // 为什么在这里读 LocalSkin：未选档发丝描边要随当前皮肤色板切换；LocalSkin.current 只允许在 @Composable 组合期求值，本函数即组合期作用域，不进普通 getter / 方法。
+    val spec = LocalSkin.current
     Box(
         Modifier
             .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
             .background(if (selected) ComponentTokens.colorGlow else ComponentTokens.bgSurface)
             .border(
-                1.dp,
-                if (selected) EasternTokens.gold else EasternTokens.goldStroke,
+                // 为什么换 brandGold：旧 EasternTokens.gold 是已废弃旧体系暖金，落文契约选中档描边统一走组件库品牌金；未选档走当前皮肤 strokeHairline 发丝线；圆角与内边距原样保留。
+                if (selected) ComponentTokens.brandGold else Color(spec.palette.strokeHairline),
                 RoundedCornerShape(ComponentTokens.buttonRadius),
             )
             .clickableNoRipple(onClick)

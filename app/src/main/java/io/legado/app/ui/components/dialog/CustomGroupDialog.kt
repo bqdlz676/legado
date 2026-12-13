@@ -15,12 +15,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.EasternTokens
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * 自定义分组弹窗（对应旧 `dialog_custom_group.xml`）。
@@ -118,6 +119,8 @@ private fun DialogSwitch(
     labelOff: String,
     onToggle: (Boolean) -> Unit,
 ) {
+    // 为什么在这里读 LocalSkin：开关轨道发丝描边要随当前皮肤色板切换；LocalSkin.current 只允许在 @Composable 组合期求值，本函数即组合期作用域，不进普通 getter / 方法。
+    val spec = LocalSkin.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -136,7 +139,8 @@ private fun DialogSwitch(
                 .size(width = 44.dp, height = 24.dp)
                 .clip(RoundedCornerShape(12.dp))
                 .background(if (on) ComponentTokens.brandGold else ComponentTokens.bgSurface)
-                .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(12.dp)),
+                // 为什么换 strokeHairline：旧 EasternTokens.goldStroke 是旧体系金 45% 描边，落文契约开关发丝线走当前皮肤 strokeHairline 槽；1dp 线宽与 12dp 圆角原样保留。
+                .border(1.dp, Color(spec.palette.strokeHairline), RoundedCornerShape(12.dp)),
             contentAlignment = if (on) Alignment.CenterEnd else Alignment.CenterStart,
         ) {
             Box(

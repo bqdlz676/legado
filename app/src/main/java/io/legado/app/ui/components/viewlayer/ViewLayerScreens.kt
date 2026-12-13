@@ -17,16 +17,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.list.ChapterRow
 import io.legado.app.ui.components.list.ChapterVariant
 import io.legado.app.ui.components.list.TextCard
 import io.legado.app.ui.components.rememberInkGesture
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * 目录 / 书签页屏 · 归并自旧 Fragment 布局：
@@ -101,6 +102,8 @@ fun ChapterListScreen(
     onTop: () -> Unit = {},
     onBottom: () -> Unit = {},
 ) {
+    // 取当前皮肤色板：底部信息条底色随皮肤页面底走
+    val palette = LocalSkin.current.palette
     Column(modifier = modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
@@ -136,7 +139,8 @@ fun ChapterListScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(EasternTokens.paper)
+                // 信息条底：绢帛页面底 paperBase（承旧绢帛铺底口径）
+                .background(Color(palette.paperBase))
                 .padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
@@ -34,8 +35,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.EasternTokens
 import io.legado.app.ui.components.rememberInkGesture
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * 视图层控件族 · 归并自旧 view / popup 布局：
@@ -48,7 +49,7 @@ import io.legado.app.ui.components.rememberInkGesture
  *  - [InkKeyboardToolRow]：`popup_keyboard_tool`（编辑器工具条）。
  *
  * 形参口径：只收状态值与回调 lambda，不接 Context / ViewModel / SharedPreferences / Room / Bitmap；
- * 颜色只取 [ComponentTokens] / [EasternTokens]，不内联 hex，不引 Material ripple。
+ * 颜色只取 [ComponentTokens] / [LocalSkin] 当前皮肤色板，不内联 hex，不引 Material ripple。
  */
 
 /** 滑杆行状态：[value] 已夹取在 [min, max] 内；[step] 为减 / 加号步进。 */
@@ -138,6 +139,8 @@ private fun SeekTrack(
     onValueChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // 取当前皮肤色板：轨道 / 拖动圆点底色与金边随皮肤走
+    val palette = LocalSkin.current.palette
     val span = (max - min).coerceAtLeast(1)
     val fraction = ((value - min).toFloat() / span).coerceIn(0f, 1f)
     var trackWidth by remember { mutableIntStateOf(0) }
@@ -160,7 +163,8 @@ private fun SeekTrack(
                 .fillMaxWidth()
                 .height(4.dp)
                 .clip(RoundedCornerShape(2.dp))
-                .background(EasternTokens.goldStroke),
+                // 未播轨道：皮肤细金边槽 strokeHairline（承旧暖金描边口径，不再另算 alpha）
+                .background(Color(palette.strokeHairline)),
         )
         Box(
             Modifier
@@ -177,8 +181,9 @@ private fun SeekTrack(
                 .padding(start = thumbStart)
                 .size(16.dp)
                 .clip(RoundedCornerShape(50))
-                .background(EasternTokens.paper)
-                .border(1.dp, EasternTokens.goldStroke, RoundedCornerShape(50)),
+                // 拖动圆点取皮肤主字色；描边取皮肤细金边槽
+                .background(Color(palette.textPrimary))
+                .border(ComponentTokens.borderWidth, Color(palette.strokeHairline), RoundedCornerShape(50)),
         )
     }
 }
@@ -192,6 +197,8 @@ fun InkLoadMoreFooter(
     modifier: Modifier = Modifier,
     text: String = "",
 ) {
+    // 取当前皮肤色板：加载底盘辉光随皮肤暖金槽走
+    val palette = LocalSkin.current.palette
     if (state == LoadMoreState.GONE) return
     Row(
         modifier = modifier
@@ -205,7 +212,8 @@ fun InkLoadMoreFooter(
                 Modifier
                     .size(36.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(EasternTokens.gold.copy(alpha = 0.16f)),
+                    // 加载底盘：暖金辉光槽 glowWarm（承旧金 16% 微光；槽位自带半透，不再件内复乘 alpha）
+                    .background(Color(palette.glowWarm)),
                 contentAlignment = Alignment.Center,
             ) {
                 BasicText(
@@ -358,10 +366,13 @@ fun InkKeyboardToolRow(
     onAction: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // 取当前皮肤色板：工具条底随皮肤页面底走
+    val palette = LocalSkin.current.palette
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(EasternTokens.paper)
+            // 条底：绢帛页面底 paperBase（承旧绢帛铺底口径）
+            .background(Color(palette.paperBase))
             .padding(5.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
