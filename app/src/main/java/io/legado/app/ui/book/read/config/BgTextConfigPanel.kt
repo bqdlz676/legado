@@ -30,8 +30,9 @@ import io.legado.app.ui.components.dialog.DialogSliderRow
  * 尺寸 / 颜色按钮；导入 / 导出 / 删除；底色透明度滑杆；横向背景图条。
  *
  * 颜色选择器、图标模板弹窗、背景图导入导出、样式实体与落库全部归宿主；本组件只收纯展示状态与
- * 回调 lambda，不持 Context / VM / SP / DAO / 位图。磨砂毛玻璃底 + 暖金描边复用 [DialogPanel]，
- * 滑杆松手走组件库对话弹簧回弹。
+ * 回调 lambda，不持 Context / VM / SP / DAO。磨砂毛玻璃底 + 暖金描边复用 [DialogPanel]，
+ * 滑杆松手走组件库对话弹簧回弹。批注 SVG 模板三列预览网格见 [ReviewSvgTemplateGrid]，
+ * 预览位图解码在网格子组件内按 svg 缓存，增删改落库仍由宿主完成。
  */
 
 /** 背景图条目快照。 */
@@ -57,6 +58,7 @@ data class BgTextConfigState(
     val reviewSvgLabel: String,
     val reviewSizeLabel: String,
     val reviewColorLabel: String,
+    val reviewSvgTemplates: List<ReviewSvgTemplateUi>,
     val bgImages: List<BgImageUi>,
 )
 
@@ -74,9 +76,12 @@ data class BgTextConfigState(
  * @param onPickTextColor 取字色。
  * @param onPickBgColor 取底色。
  * @param onPickAccentColor 取强调色。
- * @param onPickReviewSvg 选批注图标模板。
+ * @param onPickReviewSvg 编辑当前批注图标 SVG 文本。
  * @param onPickReviewSize 选批注图标尺寸。
  * @param onPickReviewColor 取批注图标颜色。
+ * @param onApplyReviewSvgTemplate 点按网格模板套用该 SVG。
+ * @param onLongClickReviewSvgTemplate 长按网格模板，宿主弹重命名 / 另存 / 删除菜单。
+ * @param onSaveReviewSvgTemplate 把当前 SVG 另存为新模板。
  * @param onImport 导入样式。
  * @param onExport 导出样式。
  * @param onDelete 删除样式。
@@ -101,6 +106,9 @@ fun BgTextConfigPanel(
     onPickReviewSvg: () -> Unit,
     onPickReviewSize: () -> Unit,
     onPickReviewColor: () -> Unit,
+    onApplyReviewSvgTemplate: (ReviewSvgTemplateUi) -> Unit,
+    onLongClickReviewSvgTemplate: (ReviewSvgTemplateUi) -> Unit,
+    onSaveReviewSvgTemplate: () -> Unit,
     onImport: () -> Unit,
     onExport: () -> Unit,
     onDelete: () -> Unit,
@@ -196,6 +204,19 @@ fun BgTextConfigPanel(
             EntryButton(state.reviewSvgLabel, onPickReviewSvg, Modifier.weight(1f))
             EntryButton(state.reviewSizeLabel, onPickReviewSize, Modifier.weight(1f))
             EntryButton(state.reviewColorLabel, onPickReviewColor, Modifier.weight(1f))
+        }
+
+        DialogSectionLabel("Review templates")
+        ReviewSvgTemplateGrid(
+            templates = state.reviewSvgTemplates,
+            onApply = onApplyReviewSvgTemplate,
+            onLongClick = onLongClickReviewSvgTemplate,
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            EntryButton("Save SVG", onSaveReviewSvgTemplate, Modifier.weight(1f))
         }
 
         Row(

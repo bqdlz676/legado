@@ -223,6 +223,33 @@ class BgTextConfigDialog : BaseDialogFragment(R.layout.dialog_read_bg_text) {
                         .setDialogId(REVIEW_ICON_COLOR)
                         .show(requireActivity())
                 },
+                onApplyReviewSvgTemplate = { item ->
+                    applyReviewIconTemplate(item)
+                    state = buildState()
+                },
+                onLongClickReviewSvgTemplate = { item ->
+                    val template = ReadBookConfig.durConfig.reviewIconSvgTemplates
+                        .firstOrNull { it.svg.trim() == item.svg.trim() }
+                        ?: return@onLongClickReviewSvgTemplate
+                    val refresh: () -> Unit = { state = buildState() }
+                    context?.selector(
+                        getString(R.string.review_icon_templates_title),
+                        listOf(
+                            getString(R.string.edit),
+                            getString(R.string.review_icon_template_save),
+                            getString(R.string.delete),
+                        ),
+                    ) { _, index ->
+                        when (index) {
+                            0 -> showReviewIconTemplateNameEditor(template, refresh)
+                            1 -> showReviewIconTemplateNameEditor(null, refresh)
+                            2 -> confirmDeleteReviewIconTemplate(template, refresh)
+                        }
+                    }
+                },
+                onSaveReviewSvgTemplate = {
+                    showReviewIconTemplateNameEditor(null) { state = buildState() }
+                },
                 onImport = {
                     selectImportDoc.launch {
                         mode = HandleFileContract.FILE
@@ -285,6 +312,13 @@ class BgTextConfigDialog : BaseDialogFragment(R.layout.dialog_read_bg_text) {
                 ?.name ?: "SVG",
             reviewSizeLabel = ReadBookConfig.reviewIconScale.toString(),
             reviewColorLabel = if (ReadBookConfig.reviewIconColor != 0) "Set" else "Default",
+            reviewSvgTemplates = dur.reviewIconSvgTemplates.map { template ->
+                ReviewSvgTemplateUi(
+                    name = template.name.ifBlank { getString(R.string.review_icon_template_unnamed) },
+                    svg = template.svg,
+                    selected = template.svg.trim() == ReadBookConfig.reviewIconSvg.trim(),
+                )
+            },
             bgImages = assetBgNames().map { name ->
                 BgImageUi(
                     label = name,
@@ -395,6 +429,90 @@ class BgTextConfigDialog : BaseDialogFragment(R.layout.dialog_read_bg_text) {
                 notifyReviewIconStyleChanged()
             }
             dialog.dismiss()
+        }
+    }
+
+    /** 点按套用模板：校验通过后写回当前 SVG 并刷新批注列。 */
+    private fun applyReviewIconTemplate(item: ReviewSvgTemplateUi) {
+        val svg = item.svg.trim()
+        if (!isValidReviewIconSvg(svg)) {
+            toastOnUi(R.string.review_icon_svg_invalid)
+            return
+        }
+        if (svg != ReadBookConfig.reviewIconSvg) {
+            ReadBookConfig.reviewIconSvg = svg
+            notifyReviewIconStyleChanged()
+        }
+    }
+
+    /**
+     * 模板命名 / 重命名弹窗。`template` 为 null 时把当前 SVG 另存为新模板；
+     * 否则按模板 svg 覆盖改名。落库走 [ReadBookConfig.Config.putReviewIconSvgTemplate]。
+     */
+    private fun showReviewIconTemplateNameEditor(
+        template: ReadBookConfig.ReviewIconSvgTemplate?,
+        onRefresh: () -> Unit,
+    ) {
+        val svg = template?.svg?.trim() ?: ReadBookConfig.reviewIconSvg.trim()
+        if (svg.isBlank() || (template == null && !isValidReviewIconSvg(svg))) {
+            toastOnUi(R.string.review_icon_template_no_svg)
+            return
+        }
+        val existing = template ?: ReadBookConfig.durConfig.reviewIconSvgTemplates
+            .firstOrNull { it.svg.trim() == svg }
+        val defaultName = existing?.name?.ifBlank { getString(R.string.review_icon_template_unnamed) }
+            ?: getString(
+                R.string.review_icon_template_default_name,
+                ReadBookConfig.durConfig.reviewIconSvgTemplates.size + 1,
+            )
+        val alertBinding = DialogEditTextBinding.inflate(layoutInflater).apply {
+            editView.setHint(R.string.review_icon_template_name)
+            editView.setSingleLine(true)
+            editView.setText(defaultName)
+            editView.setSelection(editView.text?.length ?: 0)
+        }
+        val dialog = alert(R.string.review_icon_template_name) {
+            customView { alertBinding.root }
+            okButton()
+            cancelButton()
+        }
+        dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener {
+            val name = alertBinding.editView.text?.toString().orEmpty().trim()
+            if (name.isEmpty()) {
+                toastOnUi(R.string.review_icon_template_name_empty)
+                return@setOnClickListener
+            }
+            ReadBookConfig.durConfig.putReviewIconSvgTemplate(name, svg)
+            toastOnUi(
+                if (template == null) R.string.review_icon_template_saved
+                else R.string.review_icon_template_renamed,
+            )
+            onRefresh()
+            dialog.dismiss()
+        }
+    }
+
+    /**
+     * 删除模板确认弹窗：确认后按 svg 移除；中性钮转重命名。
+     * 落库走 [ReadBookConfig.Config.removeReviewIconSvgTemplate]。
+     */
+    private fun confirmDeleteReviewIconTemplate(
+        template: ReadBookConfig.ReviewIconSvgTemplate,
+        onRefresh: () -> Unit,
+    ) {
+        val name = template.name.ifBlank { getString(R.string.review_icon_template_unnamed) }
+        alert(name, getString(R.string.sure_del)) {
+            yesButton { dialog ->
+                dialog.dismiss()
+                ReadBookConfig.durConfig.removeReviewIconSvgTemplate(template.svg)
+                toastOnUi(R.string.review_icon_template_deleted)
+                onRefresh()
+            }
+            neutralButton(R.string.edit) { dialog ->
+                dialog.dismiss()
+                showReviewIconTemplateNameEditor(template, onRefresh)
+            }
+            noButton()
         }
     }
 
