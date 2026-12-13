@@ -25,6 +25,7 @@ import android.webkit.WebViewClient
 import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -112,6 +113,15 @@ import java.util.regex.PatternSyntaxException
 import android.widget.FrameLayout
 import androidx.core.graphics.createBitmap
 import io.legado.app.help.http.okHttpClient
+
+/**
+ * 刷新订阅文章时是否保留原条目：源正文规则为空（靠描述渲染）即保留；描述规则非空才刷新。
+ * R12 删旧碎片壳时该共享函数被连带误删，R25 按原始提交逐字恢复；同包 Activity 与测试直接引用。
+ */
+internal fun shouldPreserveRssArticleOnRefresh(
+    ruleDescription: String?,
+    ruleContent: String?,
+) = ruleContent.isNullOrBlank() || !ruleDescription.isNullOrBlank()
 
 /**
  * rss 阅读界面（落文 Compose 壳宿主，类名与 Manifest 入口不变）。

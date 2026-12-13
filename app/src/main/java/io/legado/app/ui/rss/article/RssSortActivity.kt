@@ -5,12 +5,15 @@ package io.legado.app.ui.rss.article
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateSetOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import androidx.viewbinding.ViewBinding
 import io.legado.app.R
@@ -28,6 +31,7 @@ import io.legado.app.ui.rss.read.ReadRss
 import io.legado.app.ui.rss.source.edit.RssSourceEditActivity
 import io.legado.app.ui.widget.dialog.VariableDialog
 import io.legado.app.utils.GSONStrict
+import io.legado.app.utils.fromJsonObject
 import io.legado.app.utils.StartActivityContract
 import io.legado.app.utils.isJsonObject
 import io.legado.app.utils.showDialogFragment

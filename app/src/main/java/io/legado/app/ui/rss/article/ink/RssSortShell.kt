@@ -138,11 +138,14 @@ private fun SearchRow(
                 .weight(1f)
                 .background(rssSurface)
                 .padding(horizontal = 12.dp, vertical = 8.dp),
-            placeholder = {
-                androidx.compose.foundation.text.BasicText(
-                    text = "搜索订阅",
-                    style = TextStyle(color = rssSecondary, fontSize = rssCaptionSize),
-                )
+            decorationBox = { inner ->
+                if (query.isEmpty()) {
+                    androidx.compose.foundation.text.BasicText(
+                        text = "搜索订阅",
+                        style = TextStyle(color = rssSecondary, fontSize = rssCaptionSize),
+                    )
+                }
+                inner()
             },
         )
         Spacer(Modifier.width(8.dp))
