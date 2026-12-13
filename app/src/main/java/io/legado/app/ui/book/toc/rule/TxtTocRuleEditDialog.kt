@@ -2,32 +2,43 @@ package io.legado.app.ui.book.toc.rule
 
 import android.app.Application
 import android.os.Bundle
-import android.view.MenuItem
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.appcompat.widget.Toolbar
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
+import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
-import io.legado.app.R
-import io.legado.app.base.BaseDialogFragment
 import io.legado.app.base.BaseViewModel
 import io.legado.app.constant.AppLog
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.TxtTocRule
-import io.legado.app.databinding.DialogTocRegexEditBinding
 import io.legado.app.exception.NoStackTraceException
 import io.legado.app.lib.dialogs.alert
-import io.legado.app.lib.theme.primaryColor
-import io.legado.app.ui.widget.code.addJsPattern
-import io.legado.app.ui.widget.code.addJsonPattern
-import io.legado.app.utils.*
-import io.legado.app.utils.viewbindingdelegate.viewBinding
+import io.legado.app.ui.components.dialog.TocRuleEditDialog
+import io.legado.app.ui.components.dialog.TocRuleEditState
+import io.legado.app.utils.GSON
+import io.legado.app.utils.setLayout
+import io.legado.app.utils.sendToClip
+import io.legado.app.utils.toastOnUi
+import io.legado.app.utils.fromJsonObject
+import io.legado.app.utils.getClipText
+import io.legado.app.utils.printOnDebug
 import kotlinx.coroutines.Dispatchers
 import java.util.regex.Pattern
 import java.util.regex.PatternSyntaxException
-import kotlin.toString
 
-class TxtTocRuleEditDialog() : BaseDialogFragment(R.layout.dialog_toc_regex_edit, true),
-    Toolbar.OnMenuItemClickListener {
+/**
+ * 目录规则编辑弹窗（旧 `dialog_toc_regex_edit.xml` / `DialogTocRegexEditBinding` 链已替换为
+ * Compose [TocRuleEditDialog]）。
+ *
+ * 对外口径逐字保留：`TxtTocRuleEditDialog()` 与 `TxtTocRuleEditDialog(id: Long?)` 构造、
+ * [Callback.saveTxtTocRule] 归宿不变；规则实体由宿主 VM 从 DAO 回显，四槽变更回写快照，
+ * 保存前名称非空 + 正则可编译校验归宿主；剪贴板读写、Room 读写归宿主 VM，组合层不持 Context/DAO。
+ */
+class TxtTocRuleEditDialog() : DialogFragment() {
 
     constructor(id: Long?) : this() {
         id ?: return
@@ -36,44 +47,59 @@ class TxtTocRuleEditDialog() : BaseDialogFragment(R.layout.dialog_toc_regex_edit
         }
     }
 
-    private val binding by viewBinding(DialogTocRegexEditBinding::bind)
     private val viewModel by viewModels<ViewModel>()
-    private val callback get() = (parentFragment as? Callback) ?: activity as? Callback
+
+    /** 表单快照：初值为空白规则，VM 回显后整体替换；槽位变更经 copy 回写。 */
+    private var rule by mutableStateOf(TxtTocRule())
 
     override fun onStart() {
         super.onStart()
         setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     }
 
-    override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
-        binding.toolBar.setBackgroundColor(primaryColor)
-        initMenu()
-        viewModel.initData(arguments?.getLong("id")) {
-            upRuleView(it)
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
+        viewModel.initData(arguments?.getLong("id")) { loaded ->
+            rule = loaded ?: TxtTocRule()
+        }
+        return ComposeView(requireContext()).apply {
+            setContent {
+                TocRuleEditDialog(
+                    state = TocRuleEditState(
+                        name = rule.name,
+                        regex = rule.rule,
+                        replacement = rule.replacement,
+                        example = rule.example.orEmpty(),
+                    ),
+                    onNameChange = { value -> rule = rule.copy(name = value) },
+                    onRegexChange = { value -> rule = rule.copy(rule = value) },
+                    onReplacementChange = { value -> rule = rule.copy(replacement = value) },
+                    onExampleChange = { value -> rule = rule.copy(example = value) },
+                    onSave = { save() },
+                    onCopy = { copy() },
+                    onPaste = { paste() },
+                    onDismiss = { dismiss() },
+                )
+            }
         }
     }
 
-    private fun initMenu() {
-        binding.toolBar.inflateMenu(R.menu.txt_toc_rule_edit)
-        binding.toolBar.menu.applyTint(requireContext())
-        binding.toolBar.setOnMenuItemClickListener(this)
+    private fun save() {
+        val tocRule = rule
+        if (!checkValid(tocRule)) return
+        callback?.saveTxtTocRule(tocRule)
+        dismissAllowingStateLoss()
     }
 
-    override fun onMenuItemClick(item: MenuItem?): Boolean {
-        when (item?.itemId) {
-            R.id.menu_save -> {
-                val tocRule = getRuleFromView()
-                if (checkValid(tocRule)) {
-                    callback?.saveTxtTocRule(tocRule)
-                    dismissAllowingStateLoss()
-                }
-            }
-            R.id.menu_copy_rule -> context?.sendToClip(GSON.toJson(getRuleFromView()))
-            R.id.menu_paste_rule -> viewModel.pasteRule {
-                upRuleView(it)
-            }
-        }
-        return true
+    private fun copy() {
+        context?.sendToClip(GSON.toJson(rule))
+    }
+
+    private fun paste() {
+        viewModel.pasteRule { rule = it }
     }
 
     private fun checkValid(tocRule: TxtTocRule): Boolean {
@@ -92,38 +118,12 @@ class TxtTocRuleEditDialog() : BaseDialogFragment(R.layout.dialog_toc_regex_edit
         return true
     }
 
-    private fun upRuleView(tocRule: TxtTocRule?) {
-        binding.tvRuleName.setText(tocRule?.name)
-        binding.tvRuleRegex.setText(tocRule?.rule)
-        binding.tvRuleReplacement.apply{
-            addJsonPattern()
-            addJsPattern()
-            setText(tocRule?.replacement)
-        }
-        binding.tvRuleExample.setText(tocRule?.example)
-    }
-
-    private fun getRuleFromView(): TxtTocRule {
-        val tocRule = viewModel.tocRule ?: TxtTocRule().apply {
-            viewModel.tocRule = this
-        }
-        binding.run {
-            tocRule.name = tvRuleName.text.toString()
-            tocRule.rule = tvRuleRegex.text.toString()
-            tocRule.replacement = tvRuleReplacement.text.toString()
-            tocRule.example = tvRuleExample.text.toString()
-        }
-        return tocRule
-    }
-
-    private fun isSame(): Boolean{
-        val tocRule = viewModel.tocRule ?: return binding.tvRuleName.text.toString().isEmpty()
-        return binding.run {
-            tocRule.name == tvRuleName.text.toString() &&
-            tocRule.rule == tvRuleRegex.text.toString() &&
-            tocRule.replacement == tvRuleReplacement.text.toString() &&
-            tocRule.example == tvRuleExample.text.toString()
-        }
+    private fun isSame(): Boolean {
+        val tocRule = viewModel.tocRule ?: return rule.name.isEmpty()
+        return rule.name == tocRule.name &&
+            rule.rule == tocRule.rule &&
+            rule.replacement == tocRule.replacement &&
+            rule.example == tocRule.example
     }
 
     override fun dismiss() {
@@ -139,6 +139,9 @@ class TxtTocRuleEditDialog() : BaseDialogFragment(R.layout.dialog_toc_regex_edit
             super.dismiss()
         }
     }
+
+    private val callback: Callback?
+        get() = (parentFragment as? Callback) ?: activity as? Callback
 
     class ViewModel(application: Application) : BaseViewModel(application) {
 
@@ -169,7 +172,6 @@ class TxtTocRuleEditDialog() : BaseDialogFragment(R.layout.dialog_toc_regex_edit
                 it.printOnDebug()
             }
         }
-
     }
 
     interface Callback {
