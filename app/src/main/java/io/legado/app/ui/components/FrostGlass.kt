@@ -29,7 +29,8 @@ object FrostGlass {
         FrostMaterial.supportsBlur(sdkInt)
 
     /** 三屏统一模糊半径（来自材质件）。 */
-    val blurRadius: Dp get() = FrostMaterial.blurRadius
+    // 上游是 @Composable getter（读 CompositionLocal），委托处必须同样标 @Composable。
+    val blurRadius: Dp @Composable get() = FrostMaterial.blurRadius
 }
 
 /**
@@ -39,6 +40,7 @@ object FrostGlass {
  * @param radius 模糊半径，默认三屏统一档。
  * @param enabled 低端机传 false 不挂模糊层，底色由分层半透保底。
  */
+@Composable
 fun Modifier.frostGlass(
     shape: Shape,
     radius: Dp = FrostGlass.blurRadius,

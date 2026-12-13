@@ -57,12 +57,15 @@ object FrostMaterial {
         sdkInt >= Build.VERSION_CODES.S
 
     /** 三屏统一模糊半径：取当前皮肤材质档 `material.blurRadius`（dp 语义），负值夹 0 保底；不再钉旧静态色板的固定 12dp。 */
-    val blurRadius: Dp get() = LocalSkin.current.material.blurRadius.coerceAtLeast(0f).dp
+    // LocalSkin 是 CompositionLocal，读它必须发生在组合期，故 getter 标 @Composable；默认参数里用同样合法（与 MaterialTheme.colors 同款写法）。
+    val blurRadius: Dp @Composable get() = LocalSkin.current.material.blurRadius.coerceAtLeast(0f).dp
 }
 
 /**
  * 磨砂分层底色：浮起面板纸底 + 暖金暖染 + 顶部受光渐变；不含模糊层与颗粒，供修饰链拼装。
  */
+// 内层读 palette 属组合期求值，修饰链工厂因此必须是 @Composable；调用点均在组合期内。
+@Composable
 private fun Modifier.frostBase(shape: Shape): Modifier {
     // 皮肤色板组合期读一次：LocalSkin 缺省回落绢帛墨金、未提供皮肤不抛异常；只读一次，不进绘制回调。
     val palette = LocalSkin.current.palette
@@ -94,6 +97,7 @@ private fun Modifier.frostBase(shape: Shape): Modifier {
  * @param radius 模糊半径，默认三屏统一档；变体不得另传私有值，真要分档先在皮肤材质档 / [MaterialTokens] 立档。
  * @param enabled 低端机传 false 不挂模糊层，底色由分层半透 + 颗粒保底，保帧预算。
  */
+@Composable
 fun Modifier.frostMaterial(
     shape: Shape,
     radius: Dp = FrostMaterial.blurRadius,

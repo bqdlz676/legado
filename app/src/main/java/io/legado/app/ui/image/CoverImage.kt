@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextStyle
@@ -35,8 +36,10 @@ import com.bumptech.glide.request.target.Target
 import io.legado.app.help.config.AppConfig
 import io.legado.app.help.glide.ImageLoader
 import io.legado.app.help.glide.OkHttpModelLoader
+// 为什么保留 ComponentTokens：圆角阶梯 cardRadius 仍走组件库尺寸契约，不随皮肤色板切换
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.EasternTokens
+// 为什么引 LocalSkin：纸底/墨/金/次阶字色一律走当前皮肤色板，旧东方四色 token 整体退出，不再硬编码旧绢帛底色
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * 落文 · 统一封面图片件（X65）。
@@ -68,6 +71,7 @@ fun CoverImage(
     author: String? = null,
     sourceOrigin: String? = null,
     modifier: Modifier = Modifier,
+    // 圆角仍取组件库 cardRadius：封面比例与圆角口径不变，只换颜色来源
     shape: Shape = RoundedCornerShape(ComponentTokens.cardRadius),
     /** 无图态占位文案。 */
     noImageLabel: String = "无封面",
@@ -173,10 +177,13 @@ private fun SilkSurface(
     hint: String? = null,
     onRetry: (() -> Unit)? = null,
 ) {
+    // 为什么从 LocalSkin 取色：封面是书架/详情/搜索/目录多屏共用的大面积件，颜色必须随皮肤切换，不能锁死旧绢帛四色
+    val palette = LocalSkin.current.palette
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(EasternTokens.paper)
+            // 纸底取 paperBase：对应旧绢帛底，占位/失败态保底纸面；不允许退化成裸纯色块
+            .background(Color(palette.paperBase))
             .clickable(enabled = onRetry != null, onClick = { onRetry?.invoke() })
             .padding(8.dp),
         contentAlignment = Alignment.Center,
@@ -194,7 +201,8 @@ private fun SilkSurface(
                 val x = (nextLong().ushr(1).toDouble() / Long.MAX_VALUE) * size.width
                 val y = (nextLong().ushr(1).toDouble() / Long.MAX_VALUE) * size.height
                 drawCircle(
-                    color = EasternTokens.ink.copy(alpha = 0.035f),
+                    // 纤维细点取 ink1（最深墨阶），保留旧 3.5% 淡墨透明度；alpha 不动以免纤维观感变重
+                    color = Color(palette.ink1).copy(alpha = 0.035f),
                     radius = 0.6f + (nextLong().ushr(1).toFloat() / Long.MAX_VALUE.toFloat()) * 0.9f,
                     center = Offset(x.toFloat(), y.toFloat()),
                 )
@@ -202,7 +210,8 @@ private fun SilkSurface(
             // 淡金印章环：无封面 / 失败态的印章式兜底，描边不填充。
             val ringRadius = size.minDimension * 0.30f
             drawCircle(
-                color = EasternTokens.gold.copy(alpha = 0.12f),
+                // 印章环取 gold2（主暖金描边阶，贴近旧契约暖金），保留旧 12% 淡金透明度；只描边不填充
+                color = Color(palette.gold2).copy(alpha = 0.12f),
                 radius = ringRadius,
                 center = Offset(size.width / 2f, size.height * 0.42f),
                 style = Stroke(width = 1.2f),
@@ -214,7 +223,8 @@ private fun SilkSurface(
             androidx.compose.foundation.text.BasicText(
                 text = primary,
                 style = TextStyle(
-                    color = EasternTokens.mutedSoft,
+                    // 占位/标题次阶字取 textSecondary：随皮肤明暗自适应，替代旧 mutedSoft 柔次阶墨
+                    color = Color(palette.textSecondary),
                     fontSize = if (title != null) 12.sp else 13.sp,
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.Normal,
@@ -225,7 +235,8 @@ private fun SilkSurface(
             androidx.compose.foundation.text.BasicText(
                 text = hint,
                 style = TextStyle(
-                    color = EasternTokens.gold,
+                    // 重试引导金句取 gold2（与印章环同主暖金阶），替代旧 gold 暖金前景
+                    color = Color(palette.gold2),
                     fontSize = 11.sp,
                     fontFamily = FontFamily.Serif,
                 ),
