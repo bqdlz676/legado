@@ -15,7 +15,9 @@ import com.shuyu.gsyvideoplayer.cache.ICacheManager
 import com.shuyu.gsyvideoplayer.model.GSYModel
 import com.shuyu.gsyvideoplayer.model.VideoOptionModel
 import com.shuyu.gsyvideoplayer.player.BasePlayerManager
+import io.legado.app.model.ContentGate
 import tv.danmaku.ijk.media.player.IMediaPlayer
+import java.util.concurrent.ConcurrentHashMap
 
 
 /**
@@ -25,12 +27,30 @@ import tv.danmaku.ijk.media.player.IMediaPlayer
 class ExoPlayerManager : BasePlayerManager() {
     companion object {
         private const val SURFACE_CONTROL_NAME = "surfacedemo"
+
+        // R65：已 prepare / 已播放媒体的采样探针表，key 为播放地址；供闸门解析器按 URL 回查。
+        // 条目在播放器 release 时摘除，不随进程残留；并发读取走 ConcurrentHashMap。
+        private val probeByUrl = ConcurrentHashMap<String, ContentGate.MediaProbe>()
+
+        // 解析器幂等安装标记：重复进入不叠加注册，闭包不持有监听 / 线程，无泄漏面。
+        @Volatile
+        private var resolverInstalled = false
+
+        // 幂等把播放器侧采样解析器接到 ContentGate；未命中的 URL 返回 null，时长类规则回落原判定。
+        @Synchronized
+        private fun installMediaProbeResolver() {
+            if (resolverInstalled) return
+            ContentGate.mediaProbeResolver = { url -> probeByUrl[url] }
+            resolverInstalled = true
+        }
     }
     private var surface: Surface? = null
     private var dummySurface: PlaceholderSurface? = null
     private var surfaceControl: SurfaceControl? = null
     private var videoSurface: Surface? = null
     private var mediaPlayer: Exo2MediaPlayer? = null
+    // 当前播放地址；release 时按此摘除探针条目。
+    private var mediaUrl: String? = null
     override fun getMediaPlayer(): IMediaPlayer? {
         return mediaPlayer
     }
@@ -52,6 +72,8 @@ class ExoPlayerManager : BasePlayerManager() {
                 // 处理URL为空的情况
                 return
             }
+            mediaUrl = model.getUrl()
+            installMediaProbeResolver()
             mediaPlayer!!.setLooping(model.isLooping)
             mediaPlayer!!.setPreview(!model.getMapHeadData().isNullOrEmpty())
             if (model.isCache()) {
@@ -146,6 +168,9 @@ class ExoPlayerManager : BasePlayerManager() {
      */
     @SuppressLint("NewApi")
     override fun release() {
+        // 摘除本实例的采样条目；全局解析器闭包只持有探针表、不持有监听 / 线程，不随实例销毁泄漏。
+        mediaUrl?.let { probeByUrl.remove(it) }
+        mediaUrl = null
         if (mediaPlayer != null) {
             mediaPlayer!!.setSurface(null)
             mediaPlayer!!.release()
@@ -199,7 +224,18 @@ class ExoPlayerManager : BasePlayerManager() {
     override fun start() {
         if (mediaPlayer != null) {
             mediaPlayer!!.start()
+            recordCurrentProbe()
         }
+    }
+
+    /**
+     * 采样当前媒体真实时长送入闸门探针；未 prepare / 未知时长（≤0，含 Exo TIME_UNSET=-1）记 null，
+     * 不传 0 冒充。redirectHops 由闸门静态解析 URL 得出，播放器侧留默认 0，不解析跳转层数。
+     */
+    private fun recordCurrentProbe() {
+        val url = mediaUrl ?: return
+        val probe = ContentGate.MediaProbe(durationMs = getDuration().takeIf { it > 0 })
+        probeByUrl[url] = probe
     }
 
     override fun stop() {
