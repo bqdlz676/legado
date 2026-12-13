@@ -137,8 +137,8 @@ class CoverageSnapshotPartH {
         paparazzi.snapshot {
             SourceEditScreen(
                 state = state,
-                callbacks = NoopEditCallbacks,
-                actions = NoopEditActions,
+                callbacks = NoopEditCallbacksH,
+                actions = NoopEditActionsH,
                 typeLabels = listOf("文本", "音频", "图片", "文件", "视频"),
                 initialOverflowOpen = true,
             )
@@ -355,7 +355,7 @@ class CoverageSnapshotPartH {
 // 〔为什么桩实现落本文件〕编辑屏 state-only 重载把副作用出口收口到回调接口；帧内不接 VM，
 // 用空实现桩替代真实分支，方法签名与接口逐条对齐，不做任何 mock / 反射 / 私有字段回填。
 
-private object NoopEditCallbacks : SourceEditCallbacks {
+private object NoopEditCallbacksH : SourceEditCallbacks {
     override fun onUpdateOptions(transform: EditOptions.() -> EditOptions) = Unit
     override fun onUpdateField(tab: EditTab, key: String, value: String?) = Unit
     override fun onFocusField(tab: EditTab, key: String?) = Unit
@@ -363,7 +363,7 @@ private object NoopEditCallbacks : SourceEditCallbacks {
     override fun onToggleAutoComplete() = Unit
 }
 
-private object NoopEditActions : SourceEditActions {
+private object NoopEditActionsH : SourceEditActions {
     override fun onBack() = Unit
     override fun onSave() = Unit
     override fun onDebug() = Unit
