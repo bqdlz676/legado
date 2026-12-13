@@ -472,6 +472,28 @@ class CodeDialog() : BaseDialogFragment(R.layout.dialog_code_view) {
         )
     }
 
+    /** 只读查询：指定菜单项当前是否可用。供测试/外部按公开契约取态，不暴露内部 binding。 */
+    fun isMenuItemEnabled(menuId: Int): Boolean {
+        if (view == null) return false
+        return binding.toolBar.menu.findItem(menuId)?.isEnabled == true
+    }
+
+    /** 只读查询：指定菜单项当前是否可见。 */
+    fun isMenuItemVisible(menuId: Int): Boolean {
+        if (view == null) return false
+        return binding.toolBar.menu.findItem(menuId)?.isVisible == true
+    }
+
+    /** 只读查询：源码替换预览复选框当前是否勾选。 */
+    fun isReplacementPreviewChecked(): Boolean {
+        if (view == null) return false
+        return binding.cbSourceReplacementPreview.isChecked
+    }
+
+    /** 只读查询：编辑器当前回显的原始文本（未经交替态解析，等价于 codeView.text）。 */
+    fun currentDisplayedCode(): String =
+        if (view == null) originalCode else binding.codeView.text?.toString().orEmpty()
+
     private fun callback(): Callback? =
         (parentFragment as? Callback) ?: (activity as? Callback)
 
