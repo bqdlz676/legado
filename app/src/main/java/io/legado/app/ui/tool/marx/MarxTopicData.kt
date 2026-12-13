@@ -11,6 +11,8 @@ import io.legado.app.core.timeline.topic.TimelineEntryPoint
  * 数据口径：资产 `assets/topics/marx/` schema v2（timeline 扁平记录 / concepts / routes 段线）；
  * 时间轴条目与行迹段归一复用 core 纯内核 [TimelineEntryPoint]，本层不另造平行模型。
  * 概念视图只承载展示所需字段；原文 / 出处 / 许可逐字段回源资产，缺考留 null，不补写、不脑补。
+ * 章节目录取自 timeline.json 中 `kind = 章节` 的选读件记录；缺地点条目不丢、不补假地名，
+ * 回落封闭兜底文案 [PLACE_UNKNOWN]。
  */
 
 /** 人物生卒区间；出生 / 终年缺考为 null。 */
@@ -44,16 +46,37 @@ data class MarxConceptView(
 )
 
 /**
- * 主题数据快照：core 内核门面 + 概念视图表 + 人物生卒表。
+ * 章节目录展示条目（timeline.json 中 `kind = 章节` 的选读件章节）。
+ *
+ * @param id 章节锚点（回源 entries.id）
+ * @param ordinal 源序序号（1 起，按资产源序稳定排列，不按年 / 卷次重排）
+ * @param title 章节名（回源 entries.title）
+ * @param work 所属部分 / 卷次（回源 entries.work；缺考 null）
+ * @param year 公历年（回源 entries.year；缺考 null）
+ * @param place 地点原文（回源 entries.city）；缺考回落 [PLACE_UNKNOWN]，不补假地名
+ */
+data class MarxChapterView(
+    val id: String,
+    val ordinal: Int,
+    val title: String,
+    val work: String?,
+    val year: Int?,
+    val place: String,
+)
+
+/**
+ * 主题数据快照：core 内核门面 + 概念视图表 + 人物生卒表 + 章节目录表。
  *
  * @param entryPoint core 归一后的时间轴 / 行迹门面；条目检索 / 段序列只读本件
  * @param concepts 概念地图展示条目
  * @param persons 人物生卒区间表（marx / engels）
+ * @param chapters 章节目录展示条目（源序稳定；缺地点走兜底文案）
  */
 data class MarxTopicData(
     val entryPoint: TimelineEntryPoint,
     val concepts: List<MarxConceptView>,
     val persons: Map<String, PersonSpan>,
+    val chapters: List<MarxChapterView>,
 ) {
     /** 按 id 取概念；未命中返 null。 */
     fun conceptById(id: String?): MarxConceptView? = concepts.firstOrNull { it.id == id }
@@ -78,6 +101,7 @@ data class MarxTopicData(
                 entryPoint = entryPoint,
                 concepts = parseConcepts(conceptsText),
                 persons = parsePersons(timelineText),
+                chapters = parseChapters(timelineText),
             )
         }
 
@@ -89,6 +113,9 @@ data class MarxTopicData(
 }
 
 // ─────────────────────────── 纯函数（JVM 单测直调） ───────────────────────────
+
+/** 地点缺考封闭兜底文案：city 空白时落此串，不补假地名、不编造出处。 */
+const val PLACE_UNKNOWN = "地点未载"
 
 /**
  * 条目 id 前缀归人物：`marx-` → marx；`engels-` → engels；`world-` → world（同期世界史）。
@@ -133,6 +160,37 @@ internal fun parseConcepts(text: String?): List<MarxConceptView> {
             source = obj.strOrNull("source"),
             license = obj.strOrNull("license"),
             confidence = obj.strOrNull("confidence"),
+        )
+    }
+    return out
+}
+
+/**
+ * 解析章节目录表；文本缺失 / 坏 JSON / 坏行跳过，不抛异常穿透（纯 JVM Gson，单测可用）。
+ * 仅收 `kind = 章节` 的记录；序号按资产源序 1 起递增，不重排。缺 city 的记录保留，
+ * 地点回落 [PLACE_UNKNOWN]，不做假补。
+ */
+internal fun parseChapters(text: String?): List<MarxChapterView> {
+    if (text.isNullOrBlank()) return emptyList()
+    val root = runCatching { JsonParser.parseString(text) }.getOrNull() ?: return emptyList()
+    if (!root.isJsonObject) return emptyList()
+    val arr = runCatching { root.asJsonObject.getAsJsonArray("entries") }.getOrNull()
+        ?: return emptyList()
+    val out = ArrayList<MarxChapterView>()
+    for (i in 0 until arr.size()) {
+        val el = arr[i] ?: continue
+        if (!el.isJsonObject) continue
+        val obj = el.asJsonObject
+        if (obj.strOrNull("kind") != "章节") continue
+        val id = obj.strOrNull("id") ?: continue
+        val title = obj.strOrNull("title") ?: continue
+        out += MarxChapterView(
+            id = id,
+            ordinal = out.size + 1,
+            title = title,
+            work = obj.strOrNull("work"),
+            year = obj.intOrNull("year"),
+            place = obj.strOrNull("city") ?: PLACE_UNKNOWN,
         )
     }
     return out

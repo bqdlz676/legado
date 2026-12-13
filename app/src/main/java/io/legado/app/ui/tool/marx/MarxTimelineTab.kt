@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import io.legado.app.core.timeline.topic.TimelineEntry
 import io.legado.app.core.timeline.topic.TimelineKind
 import io.legado.app.ui.book.read.ink.InkTokens
+import io.legado.app.ui.components.InkEmptyState
 
 /**
  * 生平时间轴 + 著作年表 Tab。
@@ -109,6 +110,7 @@ fun MarxTimelineTab(
             SectionBlock(label = "生平事件", entries = events, clickable = false, onWorkSelect = onWorkSelect)
             SectionBlock(label = "代表著作", entries = works, clickable = true, onWorkSelect = onWorkSelect)
             SectionBlock(label = "同期世界史", entries = worlds, clickable = false, onWorkSelect = onWorkSelect)
+            MarxChapterDirectory(chapters = data.chapters)
             Spacer(Modifier.height(16.dp))
         }
 
@@ -158,6 +160,48 @@ private fun SectionBlock(
                     modifier = Modifier.padding(top = 2.dp),
                 )
             }
+        }
+    }
+}
+
+/**
+ * 章节目录 section：选读件章节按资产源序列出（章节名 / 所属部分卷次 / 序号）。
+ * 空表回落既有 [InkEmptyState] 内置空态文案；缺地点条目展示封闭兜底文案，不补假地名。
+ * 颜色只取 [InkTokens] 语义槽，不另造色值。
+ */
+@Composable
+private fun MarxChapterDirectory(chapters: List<MarxChapterView>) {
+    if (chapters.isEmpty()) {
+        InkEmptyState(message = "", compact = true)
+        return
+    }
+    BasicText(
+        text = "章节目录",
+        style = TextStyle(
+            color = InkTokens.TEXT_SECONDARY,
+            fontSize = 12.sp,
+            fontFamily = FontFamily.Serif,
+        ),
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+    )
+    chapters.forEach { chapter ->
+        Column(
+            Modifier.padding(horizontal = 16.dp, vertical = 5.dp),
+        ) {
+            BasicText(
+                text = "${chapter.ordinal}. ${chapter.title}",
+                style = TextStyle(color = InkTokens.TEXT_PRIMARY, fontSize = 13.sp),
+            )
+            listOfNotNull(chapter.work, chapter.place)
+                .joinToString(" · ")
+                .takeIf { it.isNotBlank() }
+                ?.let { subtitle ->
+                    BasicText(
+                        text = subtitle,
+                        style = TextStyle(color = InkTokens.TEXT_TERTIARY, fontSize = 11.sp),
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
         }
     }
 }

@@ -25,13 +25,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.book.read.ink.InkTokens
+import io.legado.app.ui.components.InkEmptyState
 
 /**
- * 四渡赤水路线 Tab。
+ * 党史路线 Tab：四渡赤水阶段条列 + 长征 17 段卡列。
  *
- * 阶段序列取自 [CpcTopicData.phases]（chishui_phases.json）；每阶段卡片呈现名号 /
- * 起讫日期 / 渡口清单；点卡片进阶段半屏 Sheet，回显任务目标 / 决策意图 / 阶段结果 /
- * 推演口径声明。长征节点折线归 core 行迹门面与地图层，本页只做阶段条列。
+ * 阶段序列取自 [CpcTopicData.phases]（chishui_phases.json）；长征段取自
+ * [CpcTopicData.marchSegments]，段内节点摘要回源平表 [CpcTopicData.marchNodes]，
+ * 兵力缺考统一走「兵力未知」兜底。点赤水阶段卡片进阶段半屏 Sheet；长征段当前只做
+ * 展示条列，竹简卡 / 地图层归后续接线。
  *
  * @param data 主题快照
  * @param selectedPhaseId 当前选中阶段 id；null 未展开竹简卡
@@ -44,6 +46,7 @@ fun CpcRoutesTab(
     onPhaseSelect: (String) -> Unit,
 ) {
     val phases = remember(data) { data.phases }
+    val marchSegments = remember(data) { data.marchSegments }
 
     Column(Modifier.fillMaxSize()) {
         // 图例：红军朱砂实线 / 国民党军铜色虚线，与战役卡语义一致。
@@ -75,7 +78,99 @@ fun CpcRoutesTab(
                     modifier = Modifier.padding(vertical = 16.dp),
                 )
             }
+
+            MarchSection(marchSegments = marchSegments)
             Spacer(Modifier.height(16.dp))
+        }
+    }
+}
+
+/**
+ * 长征 17 段分区：段名 / 年份 / 起讫 / 节点数 + 节点摘要（兵力缺考兜底「兵力未知」）。
+ * 段表为空时回落既有 [InkEmptyState]，不空白、不崩溃。
+ */
+@Composable
+private fun MarchSection(marchSegments: List<CpcMarchSegmentView>) {
+    if (marchSegments.isEmpty()) {
+        InkEmptyState(message = "长征段数据待核（资产回源后补录）", compact = true)
+        return
+    }
+    Column(Modifier.padding(top = 12.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            BasicText(
+                text = "长征路线",
+                style = TextStyle(
+                    color = InkTokens.TEXT_PRIMARY,
+                    fontSize = 13.sp,
+                    fontFamily = FontFamily.Serif,
+                    fontWeight = FontWeight.Bold,
+                ),
+            )
+            BasicText(
+                text = "${marchSegments.size} 段",
+                style = TextStyle(color = InkTokens.TEXT_TERTIARY, fontSize = 11.sp),
+            )
+        }
+        marchSegments.forEach { seg ->
+            MarchSegmentCard(seg)
+        }
+    }
+}
+
+/** 长征段卡片：金色侧条 + 段名 / 年份起讫 / 节点数；下挂挂接节点摘要与兵力兜底文案。 */
+@Composable
+private fun MarchSegmentCard(seg: CpcMarchSegmentView) {
+    Column(
+        modifier = Modifier
+            .padding(vertical = 6.dp)
+            .fillMaxWidth(),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.width(4.dp).height(22.dp).background(InkTokens.BRAND_GOLD))
+            Spacer(Modifier.width(10.dp))
+            Column {
+                BasicText(
+                    text = seg.name,
+                    style = TextStyle(color = InkTokens.TEXT_PRIMARY, fontSize = 13.sp),
+                )
+                val meta = buildList {
+                    seg.year?.let { add("${it} 年") }
+                    val places = listOfNotNull(seg.fromPlace, seg.toPlace)
+                    if (places.size == 2) add(places.joinToString(" → "))
+                    add("${seg.nodeCount} 节点")
+                }.joinToString(" · ")
+                BasicText(
+                    text = meta,
+                    style = TextStyle(color = InkTokens.TEXT_SECONDARY, fontSize = 11.sp),
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
+        }
+        if (seg.nodes.isEmpty()) {
+            BasicText(
+                text = "节点锚点待核",
+                style = TextStyle(color = InkTokens.TEXT_TERTIARY, fontSize = 10.sp),
+                modifier = Modifier.padding(top = 6.dp),
+            )
+        } else {
+            seg.nodes.forEach { node ->
+                Column(Modifier.padding(top = 4.dp)) {
+                    node.event?.takeIf { it.isNotBlank() }?.let { event ->
+                        BasicText(
+                            text = event,
+                            style = TextStyle(color = InkTokens.TEXT_TERTIARY, fontSize = 10.sp),
+                        )
+                    }
+                    BasicText(
+                        text = "兵力：${node.troopsText}",
+                        style = TextStyle(color = InkTokens.TEXT_TERTIARY, fontSize = 10.sp),
+                    )
+                }
+            }
         }
     }
 }

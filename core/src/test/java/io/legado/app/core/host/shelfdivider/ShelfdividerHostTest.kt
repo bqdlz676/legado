@@ -151,4 +151,49 @@ class ShelfdividerHostTest {
         val empty = ShelfdividerStats.Empty.snapshot()
         assertTrue(empty.values.all { it == 0 })
     }
+
+    @Test
+    fun `repeat same group list keeps identical specs`() {
+        val h = host()
+        val groups = listOf(spec(0, 6f), spec(1, 6f), spec(2, 6f))
+        h.dispatch(ShelfdividerEvent.DataReady(groups))
+        val first = h.state.specs
+        h.dispatch(ShelfdividerEvent.DataReady(groups))
+        assertEquals(first, h.state.specs)
+        assertEquals(2, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `collapse before data ready out of order stays collapsed and thins`() {
+        // 乱序不崩：先折叠、再载入隔板，新载入隔板同口径减薄并保持折叠态。
+        val h = host()
+        h.dispatch(ShelfdividerEvent.SetCollapsed(true))
+        h.dispatch(ShelfdividerEvent.DataReady(listOf(spec(0, 6f), spec(1, 6f))))
+        assertTrue(h.state.collapsed)
+        assertEquals(3f, h.state.specs.first().thicknessDp, 0f)
+        assertEquals(2, h.stats.thinnedCount)
+    }
+
+    @Test
+    fun `repeat same collapsed flag does not double thin`() {
+        val h = host()
+        h.dispatch(ShelfdividerEvent.DataReady(listOf(spec(0, 6f), spec(1, 6f))))
+        h.dispatch(ShelfdividerEvent.SetCollapsed(true))
+        val thinned = h.stats.thinnedCount
+        // 幂等：同值再推不重复减薄，标记回落 PLAIN。
+        h.dispatch(ShelfdividerEvent.SetCollapsed(true))
+        assertEquals(thinned, h.stats.thinnedCount)
+        assertEquals(ShelfdividerRole.PLAIN, h.lastMark)
+    }
+
+    @Test
+    fun `reset after loaded sequence clears specs and keeps event total`() {
+        val h = host()
+        h.dispatch(ShelfdividerEvent.DataReady(listOf(spec(0, 6f), spec(1, 6f))))
+        h.dispatch(ShelfdividerEvent.Reset)
+        assertTrue(h.state.specs.isEmpty())
+        assertFalse(h.state.collapsed)
+        assertEquals(ShelfdividerStage.Empty, h.stage)
+        assertEquals(2, h.stats.eventTotal)
+    }
 }

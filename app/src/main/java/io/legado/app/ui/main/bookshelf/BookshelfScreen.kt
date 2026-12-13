@@ -718,6 +718,14 @@ private fun ShelfGrid(
     val screenWidthDp = LocalConfiguration.current.screenWidthDp
     val fontScale = LocalDensity.current.fontScale
     val shelfColumns = shelfColumnCount(fontScale, screenWidthDp)
+
+    // 书架隔板状态机接线：分组 facet 经桥翻译成隔板提案推给 core ShelfdividerHost；
+    // 越界丢弃 / 厚度钳制 / 去重 / 折叠减薄规则全在 core，本层只转译、不就地改状态。
+    val dividerBridge = remember { ShelfdividerBridge() }
+    LaunchedEffect(groupFacets) {
+        dividerBridge.dataReady(dividerBridge.specsOf(groupFacets))
+    }
+
     LazyVerticalGrid(
         columns = GridCells.Fixed(shelfColumns),
         state = listState,

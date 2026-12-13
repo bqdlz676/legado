@@ -1,14 +1,18 @@
 package io.legado.app.ui.tool.marx
 
+import com.google.gson.JsonParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /**
  * [MarxTopicData] 适配层纯函数单测（纯 JVM，只用 org.junit，不依赖 Compose / Context）。
  *
  * 覆盖：条目 id 前缀归人物、年龄计算、概念标签解析回退、概念 JSON 双年份 / 双摘录字段回落、
- * 生卒表解析、段 id 前缀归人物。每条用例标注「改坏哪条规则会让它红」。
+ * 生卒表解析、段 id 前缀归人物、章节目录解析（85 条全读入 / 源序稳定 / 缺城市兜底 / 坏 JSON 空表）。
+ * 每条用例标注「改坏哪条规则会让它红」。
  */
 class MarxTopicDataTest {
 
@@ -97,5 +101,92 @@ class MarxTopicDataTest {
     fun routeSegmentPersonMapping() {
         assertEquals("engels", routePersonOfSegmentId("route-engels-12"))
         assertEquals("marx", routePersonOfSegmentId("route-marx-3"))
+    }
+
+    private val chapterJson = """
+        {
+          "entries": [
+            {"id": "sec-1", "kind": "章节", "title": "异化劳动", "work": "1844 年经济学哲学手稿", "year": 1844, "city": "巴黎"},
+            {"id": "sec-2", "kind": "章节", "title": "私有财产与共产主义", "work": "德意志意识形态", "year": 1845, "city": ""},
+            {"id": "ev-1", "kind": "event", "title": "不应收录", "work": "x", "year": 1845, "city": "柏林"}
+          ]
+        }
+    """.trimIndent()
+
+    /** 读真实 timeline.json 资产：先走 classLoader 资源，回落模块相对路径（单测工作目录为 app/ 模块）。 */
+    private fun loadRealTimelineText(): String? =
+        javaClass.classLoader
+            ?.getResourceAsStream("topics/marx/timeline.json")
+            ?.bufferedReader(Charsets.UTF_8)
+            ?.use { it.readText() }
+            ?: listOf(
+                File("src/main/assets/topics/marx/timeline.json"),
+                File("app/src/main/assets/topics/marx/timeline.json"),
+            ).firstOrNull { it.isFile }?.readText(Charsets.UTF_8)
+
+    /** 真实资产：85 条章节全读入，序号 1..85 连续，两次解析源序稳定；章节名 / 卷次不空。 */
+    @Test
+    fun parseChaptersRealAsset_allLoadedSourceStable() {
+        val text = loadRealTimelineText() ?: error("timeline.json 资产应可读")
+        val first = parseChapters(text)
+        assertEquals(85, first.size)
+        // 序号 1..85 连续递增，按资产源序不重排
+        assertEquals((1..85).toList(), first.map { it.ordinal })
+        // 两次解析序稳定：id 序列逐字一致
+        val second = parseChapters(text)
+        assertEquals(first.map { it.id }, second.map { it.id })
+        // 章节名 / 所属卷次均回源，不留空
+        assertTrue(first.all { it.title.isNotBlank() })
+        assertTrue(first.all { !it.work.isNullOrBlank() })
+    }
+
+    /** 真实资产：缺 city 的章节不丢弃，地点回落封闭兜底文案；有 city 的保留原文不被覆盖。 */
+    @Test
+    fun parseChaptersMissingCity_fallsBackToClosedCopy() {
+        val text = loadRealTimelineText() ?: error("timeline.json 资产应可读")
+        // 原始 JSON 中章节且 city 空白的条数（绕过解析兜底，直接回源对账）
+        val root = JsonParser.parseString(text)
+        val arr = root.asJsonObject.getAsJsonArray("entries")
+        var rawMissingCity = 0
+        for (i in 0 until arr.size()) {
+            val el = arr[i] ?: continue
+            if (!el.isJsonObject) continue
+            val obj = el.asJsonObject
+            val kind = obj.get("kind")
+            if (kind == null || !kind.isJsonPrimitive || kind.asString != "章节") continue
+            val city = obj.get("city")
+            val cityBlank = city == null || !city.isJsonPrimitive || city.asString.isBlank()
+            if (cityBlank) rawMissingCity++
+        }
+        val chapters = parseChapters(text)
+        val fallback = chapters.filter { it.place == PLACE_UNKNOWN }
+        assertEquals(rawMissingCity, fallback.size)
+        // 有 city 的条目保留原文，不被兜底串顶替
+        chapters.filter { it.place != PLACE_UNKNOWN }.forEach {
+            assertTrue(it.place.isNotBlank())
+        }
+    }
+
+    /** 合成样本：kind 过滤只收章节；缺 city 落兜底，有 city 留原文；序号按收录序递增。 */
+    @Test
+    fun parseChaptersSynthetic_cityFallbackAndKindFilter() {
+        val chapters = parseChapters(chapterJson)
+        assertEquals(2, chapters.size)
+        assertEquals("sec-1", chapters[0].id)
+        assertEquals(1, chapters[0].ordinal)
+        assertEquals("巴黎", chapters[0].place)
+        assertEquals("sec-2", chapters[1].id)
+        assertEquals(2, chapters[1].ordinal)
+        assertEquals(PLACE_UNKNOWN, chapters[1].place)
+    }
+
+    /** 坏 JSON / 空文本 / 非数组 entries 一律返空表，不抛异常穿透。 */
+    @Test
+    fun parseChaptersBadJson_emptyListNoThrow() {
+        assertEquals(emptyList<MarxChapterView>(), parseChapters(null))
+        assertEquals(emptyList<MarxChapterView>(), parseChapters(""))
+        assertEquals(emptyList<MarxChapterView>(), parseChapters("not-json"))
+        assertEquals(emptyList<MarxChapterView>(), parseChapters("{\"entries\":{}}"))
+        assertEquals(emptyList<MarxChapterView>(), parseChapters("{\"entries\":[\"x\"]}"))
     }
 }

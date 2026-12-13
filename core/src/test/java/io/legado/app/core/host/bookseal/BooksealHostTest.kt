@@ -165,4 +165,50 @@ class BooksealHostTest {
         val empty = BooksealStats.Empty.snapshot()
         assertTrue(empty.values.all { it == 0 })
     }
+
+    @Test
+    fun `repeat same size twice keeps identical impression anchor`() {
+        val h = host()
+        h.dispatch(BooksealEvent.SetSize(16f))
+        val first = h.state
+        h.dispatch(BooksealEvent.SetSize(16f))
+        val second = h.state
+        assertEquals(first.impression, second.impression)
+        assertEquals(first.anchor, second.anchor)
+        assertEquals(2, h.stats.eventTotal)
+    }
+
+    @Test
+    fun `ink before size out of order lands on stamped impression`() {
+        // 乱序不崩：先报泥色、后设尺寸、再落印，泥色仍落到印面。
+        val h = host()
+        h.dispatch(BooksealEvent.SetInk("花青"))
+        h.dispatch(BooksealEvent.SetSize(16f))
+        h.dispatch(BooksealEvent.Stamp)
+        assertEquals("花青", h.state.impression!!.inkKind)
+        assertEquals(BooksealStage.Ready, h.stage)
+    }
+
+    @Test
+    fun `repeat stamp after size does not crash and stays ready`() {
+        val h = host()
+        h.dispatch(BooksealEvent.SetSize(16f))
+        h.dispatch(BooksealEvent.Stamp)
+        h.dispatch(BooksealEvent.Stamp)
+        assertEquals(2, h.stats.stampedCount)
+        assertNotNull(h.state.impression)
+        assertEquals(BooksealStage.Ready, h.stage)
+    }
+
+    @Test
+    fun `reset after stamped sequence returns empty and keeps event total`() {
+        val h = host()
+        h.dispatch(BooksealEvent.SetSize(16f))
+        h.dispatch(BooksealEvent.SetInk("墨"))
+        h.dispatch(BooksealEvent.Stamp)
+        h.dispatch(BooksealEvent.Reset)
+        assertNull(h.state.impression)
+        assertEquals(BooksealStage.Empty, h.stage)
+        assertEquals(3, h.stats.eventTotal)
+    }
 }
