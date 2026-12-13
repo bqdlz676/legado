@@ -36,7 +36,7 @@ class CacheAdapter(context: Context, private val callBack: CallBack) :
             InfoRow(
                 title = item.name,
                 subtitle = context.getString(R.string.author_show, item.getRealAuthor()),
-                lines = listOfNotNull(cacheStatus(item), msg),
+                lines = listOfNotNull(cacheStatus(context, callBack.cacheChapters, item), msg),
                 leading = InfoLeading.NONE,
                 actions = setOf(InfoAction.PLAY, InfoAction.EXPORT),
                 actionLabel = context.getString(R.string.export),
@@ -45,7 +45,7 @@ class CacheAdapter(context: Context, private val callBack: CallBack) :
                 onRow = {},
                 onAction = { action ->
                     when (action) {
-                        InfoAction.PLAY -> toggleCache(item)
+                        InfoAction.PLAY -> toggleCache(context, item)
                         InfoAction.EXPORT -> callBack.export(position)
                         else -> Unit
                     }
@@ -63,27 +63,33 @@ class CacheAdapter(context: Context, private val callBack: CallBack) :
                 oldItem.name == newItem.name && oldItem.author == newItem.author
         }
 
-    private fun cacheStatus(item: Book): String = when {
-        item.isLocal -> context.getString(R.string.local_book)
-        else -> callBack.cacheChapters[item.bookUrl]?.let {
-            context.getString(R.string.download_count, it.size, item.totalChapterNum)
-        } ?: context.getString(R.string.loading)
-    }
-
-    private fun toggleCache(book: Book) {
-        CacheBook.cacheBookMap[book.bookUrl]?.let {
-            if (!it.isStop()) {
-                CacheBook.remove(context, book.bookUrl)
-            } else {
-                CacheBook.start(context, book, 0, book.lastChapterIndex)
-            }
-        } ?: CacheBook.start(context, book, 0, book.lastChapterIndex)
-    }
-
     interface CallBack {
         val cacheChapters: HashMap<String, HashSet<String>>
         fun export(position: Int)
         fun exportProgress(bookUrl: String): Int?
         fun exportMsg(bookUrl: String): String?
     }
+}
+
+/** 行状态文案：本地书 / 已缓存章数 / 下载中兜底；不依赖适配器可变状态，提顶层避免构造期捕获子类 this。 */
+private fun cacheStatus(
+    context: Context,
+    cacheChapters: HashMap<String, HashSet<String>>,
+    item: Book,
+): String = when {
+    item.isLocal -> context.getString(R.string.local_book)
+    else -> cacheChapters[item.bookUrl]?.let {
+        context.getString(R.string.download_count, it.size, item.totalChapterNum)
+    } ?: context.getString(R.string.loading)
+}
+
+/** 下载 / 暂停起停：口径与旧 `ivDownload` 点击一致；纯回调封装，提顶层避免构造期捕获子类 this。 */
+private fun toggleCache(context: Context, book: Book) {
+    CacheBook.cacheBookMap[book.bookUrl]?.let {
+        if (!it.isStop()) {
+            CacheBook.remove(context, book.bookUrl)
+        } else {
+            CacheBook.start(context, book, 0, book.lastChapterIndex)
+        }
+    } ?: CacheBook.start(context, book, 0, book.lastChapterIndex)
 }

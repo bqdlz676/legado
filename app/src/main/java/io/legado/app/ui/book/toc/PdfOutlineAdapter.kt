@@ -26,11 +26,11 @@ internal class PdfOutlineAdapter(
     private val toggle: (Int) -> Unit,
 ) : ComposeRowAdapter<PdfOutlineRow>(
     context = context,
-    onLongClick = { item, _ -> context.longToastOnUi(title(item.node)); true },
+    onLongClick = { item, _ -> context.longToastOnUi(outlineTitle(context, item.node)); true },
     content = { item, _ ->
         val node = item.node
         ChapterRow(
-            title = title(node),
+            title = outlineTitle(context, node),
             tag = node.pageIndex?.let { context.getString(R.string.pdf_outline_page, it + 1) },
             expandable = item.canToggle,
             variant = ChapterVariant.LIST,
@@ -52,7 +52,8 @@ internal class PdfOutlineAdapter(
             override fun areContentsTheSame(oldItem: PdfOutlineRow, newItem: PdfOutlineRow) =
                 oldItem == newItem
         }
-
-    private fun title(node: PdfOutlineNode) =
-        node.title.ifBlank { context.getString(R.string.pdf_outline_untitled) }
 }
+
+/** 空标题兜底：与旧大纲行标题解析同口径；纯函数提顶层，避免构造期捕获子类 this。 */
+private fun outlineTitle(context: Context, node: PdfOutlineNode): String =
+    node.title.ifBlank { context.getString(R.string.pdf_outline_untitled) }

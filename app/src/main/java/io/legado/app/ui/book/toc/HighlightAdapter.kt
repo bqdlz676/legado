@@ -48,20 +48,20 @@ class HighlightAdapter(context: Context, private val callback: Callback) :
                 oldItem == newItem
         }
 
-    /** 与旧 `upHasCache` 之前的色值解析同口径：填充 → 文字 → 下划线 → 删除线 → 底色 → 强调。 */
-    private fun resolveBarColor(item: BookHighlight): Int {
-        val style = item.styleObj()
-        return style.fill.takeIf { it != 0 }
-            ?: style.textColor.takeIf { it != 0 }
-            ?: style.underline?.color.takeIf { it != 0 }
-            ?: style.strike?.color.takeIf { it != 0 }
-            ?: style.box?.color.takeIf { it != 0 }
-            ?: style.emphasis?.color.takeIf { it != 0 }
-            ?: 0
-    }
-
     interface Callback {
         fun onClick(highlight: BookHighlight)
         fun onLongClick(highlight: BookHighlight)
     }
+}
+
+/** 与旧 `upHasCache` 之前的色值解析同口径：填充 → 文字 → 下划线 → 删除线 → 底色 → 强调；纯解析提顶层，避免构造期捕获子类 this。 */
+private fun resolveBarColor(item: BookHighlight): Int {
+    val style = item.styleObj()
+    return style.fill.takeIf { it != 0 }
+        ?: style.textColor.takeIf { it != 0 }
+        ?: style.underline?.color.takeIf { it != 0 }
+        ?: style.strike?.color.takeIf { it != 0 }
+        ?: style.box?.color.takeIf { it != 0 }
+        ?: style.emphasis?.color.takeIf { it != 0 }
+        ?: 0
 }
