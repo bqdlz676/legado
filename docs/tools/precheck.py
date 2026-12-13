@@ -71,8 +71,6 @@ API_MAP = {
     # 2026-12-13 由本机判定站 29 秒红点反补：R91 把 graphicsLayer 写成 ui.draw 包，
     # draw 包下没有这个扩展（正确的是 ui.graphics），两处调用点同时 Unresolved。
     'graphicsLayer': 'androidx.compose.ui.graphics.graphicsLayer',
-    'rememberSpringEnter': 'io.legado.app.ui.components.motion.EasternSpring',
-    'springEnter': 'io.legado.app.ui.components.motion.EasternSpring',
 }
 # 通配 import 视为已覆盖：只要文件有这些前缀的 .* 导入，就不再要求精确项
 WILDCARD_OK = {
