@@ -20,7 +20,7 @@ import io.legado.app.base.VMBaseActivity
 import io.legado.app.constant.AppConst.charsets
 import io.legado.app.constant.PreferKey
 import io.legado.app.data.entities.Book
-import io.legado.app.databinding.ActivityBookReadBinding
+import androidx.viewbinding.ViewBinding
 import io.legado.app.databinding.DialogDownloadChoiceBinding
 import io.legado.app.databinding.DialogEditTextBinding
 import io.legado.app.databinding.DialogSimulatedReadingBinding
@@ -51,7 +51,6 @@ import io.legado.app.utils.setLightStatusBar
 import io.legado.app.utils.setNavigationBarColorAuto
 import io.legado.app.utils.setOnApplyWindowInsetsListenerCompat
 import io.legado.app.utils.showDialogFragment
-import io.legado.app.utils.viewbindingdelegate.viewBinding
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -84,12 +83,26 @@ fun Context.showBookDownloadDialog(book: Book) {
  * 阅读界面
  */
 abstract class BaseReadBookActivity :
-    VMBaseActivity<ActivityBookReadBinding, ReadBookViewModel>(imageBg = false) {
+    VMBaseActivity<ViewBinding, ReadBookViewModel>(imageBg = false) {
 
-    override val binding by viewBinding(ActivityBookReadBinding::inflate)
+    /**
+     * 双路分派：本壳走 Compose 装配路径，基类不再 setContentView(binding.root)；
+     * 根视图由子类 [renderCompose] 的 setContent 装配，旧 ActivityBookReadBinding 解除。
+     */
+    override val isComposeContentView = true
+
     override val viewModel by viewModels<ReadBookViewModel>()
+
+    /**
+     * Compose 壳内 AndroidView 工厂创建、由子类字段持有的菜单 / 导航栏视图。
+     * 旧 activity_book_read.xml 已删除，宿主不再经 ViewBinding 取这些视图。
+     */
+    protected abstract val readMenu: ReadMenu
+    protected abstract val searchMenu: SearchMenu
+    protected abstract val navigationBar: View
+
     protected val menuLayoutIsVisible
-        get() = bottomDialog > 0 || binding.readMenu.isVisible || binding.searchMenu.bottomMenuVisible
+        get() = bottomDialog > 0 || readMenu.isVisible || searchMenu.bottomMenuVisible
 
     var bottomDialog = 0
         set(value) {
@@ -117,7 +130,7 @@ abstract class BaseReadBookActivity :
         setOrientation()
         upLayoutInDisplayCutoutMode()
         super.onCreate(savedInstanceState)
-        binding.navigationBar.setOnApplyWindowInsetsListenerCompat { view, windowInsets ->
+        navigationBar.setOnApplyWindowInsetsListenerCompat { view, windowInsets ->
             val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
             view.updateLayoutParams {
                 height = insets.bottom
@@ -127,7 +140,7 @@ abstract class BaseReadBookActivity :
     }
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
-        binding.navigationBar.setBackgroundColor(bottomBackground)
+        navigationBar.setBackgroundColor(bottomBackground)
         viewModel.permissionDenialLiveData.observe(this) {
             selectBookFolderResult.launch {
                 mode = HandleFileContract.DIR_SYS
@@ -255,8 +268,8 @@ abstract class BaseReadBookActivity :
     override fun upNavigationBarColor() {
         upNavigationBar()
         when {
-            binding.readMenu.isVisible -> super.upNavigationBarColor()
-            binding.searchMenu.bottomMenuVisible -> super.upNavigationBarColor()
+            readMenu.isVisible -> super.upNavigationBarColor()
+            searchMenu.bottomMenuVisible -> super.upNavigationBarColor()
             bottomDialog > 0 -> super.upNavigationBarColor()
             !AppConfig.immNavigationBar -> super.upNavigationBarColor()
             else -> setNavigationBarColorAuto(ReadBookConfig.bgMeanColor)
@@ -265,7 +278,7 @@ abstract class BaseReadBookActivity :
 
     @SuppressLint("RtlHardcoded")
     private fun upNavigationBar() {
-        binding.navigationBar.gone(!menuLayoutIsVisible)
+        navigationBar.gone(!menuLayoutIsVisible)
     }
 
     /**

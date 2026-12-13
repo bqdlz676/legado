@@ -30,6 +30,23 @@ import androidx.core.view.size
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.compose.ui.platform.ComposeView
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import android.content.res.ColorStateList
+import android.util.AttributeSet
+import android.util.Xml
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.lifecycle.lifecycleScope
 import com.jaredrummler.android.colorpicker.ColorPickerDialog
 import com.jaredrummler.android.colorpicker.ColorPickerDialogListener
@@ -131,6 +148,7 @@ import io.legado.app.ui.book.read.config.TipConfigDialog.Companion.TIP_DIVIDER_C
 import io.legado.app.ui.book.read.page.ContentTextView
 import io.legado.app.ui.book.read.page.ReaderDetailRequest
 import io.legado.app.ui.book.read.page.InkView
+import io.legado.app.ui.book.read.page.InkMoodView
 import io.legado.app.ui.book.read.page.ReadView
 import io.legado.app.ui.book.read.page.entities.TextChapter
 import io.legado.app.ui.book.read.tts.TtsReaderHost
@@ -213,6 +231,8 @@ import io.legado.app.model.analyzeRule.AnalyzeUrl.Companion.paramPattern
 import io.legado.app.ui.login.SourceLoginJsExtensions
 import io.legado.app.ui.association.ImportBookSourceDialog
 import java.io.File
+import java.io.StringReader
+import org.xmlpull.v1.XmlPullParser
 
 /**
  * 阅读界面
@@ -277,11 +297,11 @@ class ReadBookActivity : BaseReadBookActivity(),
             val searchResultList = IntentData.get<List<SearchResult>>("searchResultList$key")
             if (searchResult != null && searchResultList != null) {
                 viewModel.searchContentQuery = searchResult.query
-                binding.searchMenu.upSearchResultList(searchResultList)
+                searchMenu.upSearchResultList(searchResultList)
                 isShowingSearchResult = true
                 viewModel.searchResultIndex = index
-                binding.searchMenu.updateSearchResultIndex(index)
-                binding.searchMenu.selectedSearchResult?.let { currentResult ->
+                searchMenu.updateSearchResultIndex(index)
+                searchMenu.selectedSearchResult?.let { currentResult ->
                     ReadBook.saveCurrentBookProgress() //退出全文搜索恢复此时进度
                     skipToSearch(currentResult)
                     showActionMenu()
@@ -345,9 +365,69 @@ class ReadBookActivity : BaseReadBookActivity(),
         PopupAction(this)
     }
     private var readerOverflowPopup: PopupAction? = null
+
+    // region Compose 壳视图：旧 activity_book_read.xml 删除后，下列视图在 AndroidView 工厂内创建、由本类持有。
+    // 图层顺序对照旧 XML（自底向上）：readView → inkMood → paragraphReadView → inkView →
+    // textMenuPosition → cursorLeft/cursorRight → readMenu → searchMenu → navigationBar →
+    // 朗读浮条容器 → inkToolbar。
+    /** 排版引擎承载视图（内部持冻结 PageView），不改动其内部，仅经 AndroidView 包裹上屏。 */
+    private val readView: ReadView by lazy { ReadView(this, emptyAttrs) }
+    private val inkMood: InkMoodView by lazy {
+        InkMoodView(this).apply {
+            clickable = false
+            focusable = false
+        }
+    }
+    private val paragraphReadView: ParagraphReadView by lazy {
+        ParagraphReadView(this).apply { visibility = View.GONE }
+    }
+    private val inkView: InkView by lazy {
+        InkView(this).apply { visibility = View.GONE }
+    }
+    /** 文本动作菜单 / 高亮动作菜单的 0 尺寸不可见锚点 View。 */
+    private val textMenuPosition: View by lazy { View(this) }
+    private val cursorLeft: ImageView by lazy {
+        ImageView(this).apply {
+            contentDescription = getString(R.string.select_start)
+            setPadding(20.dpToPx(), 0, 0, 16.dpToPx())
+            setImageResource(R.drawable.ic_cursor_left)
+            invisible()
+        }
+    }
+    private val cursorRight: ImageView by lazy {
+        ImageView(this).apply {
+            contentDescription = getString(R.string.select_end)
+            setPadding(0, 0, 20.dpToPx(), 16.dpToPx())
+            setImageResource(R.drawable.ic_cursor_right)
+            invisible()
+        }
+    }
+    override val readMenu: ReadMenu by lazy {
+        ReadMenu(this).apply { visibility = View.GONE }
+    }
+    override val searchMenu: SearchMenu by lazy {
+        SearchMenu(this).apply { visibility = View.GONE }
+    }
+    override val navigationBar: View by lazy { View(this) }
+    /** 朗读浮条父容器；浮条本体由 ReadAloudControls 内部承载，宿主只提供挂靠父级。 */
+    private val aloudFloatBarHost: FrameLayout by lazy { FrameLayout(this) }
+
+    // 手写批注工具条（原 ink_toolbar）内联子项。
+    private lateinit var inkDotRed: View
+    private lateinit var inkDotBlue: View
+    private lateinit var inkDotYellow: View
+    private lateinit var inkDotGray: View
+    private lateinit var inkWidthPreview: View
+    private lateinit var inkWidthLine: View
+    private lateinit var inkBtnEraser: TextView
+    private lateinit var inkBtnUndo: TextView
+    private lateinit var inkBtnDone: TextView
+    private val inkToolbar: LinearLayout by lazy { buildInkToolbar() }
+    // endregion
+
     override val isInitFinish: Boolean get() = viewModel.isInitFinish
-    override val isScroll: Boolean get() = binding.readView.isScroll
-    private val isAutoPage get() = binding.readView.isAutoPage
+    override val isScroll: Boolean get() = readView.isScroll
+    private val isAutoPage get() = readView.isAutoPage
     override var isShowingSearchResult = false
     override var isSelectingSearchResult = false
         set(value) {
@@ -356,10 +436,10 @@ class ReadBookActivity : BaseReadBookActivity(),
     private val timeBatteryReceiver = TimeBatteryReceiver()
     private var screenTimeOut: Long = 0
     private var loadStates: Boolean = false
-    override val pageFactory get() = binding.readView.pageFactory
-    override val pageDelegate get() = binding.readView.pageDelegate
-    override val headerHeight: Int get() = binding.readView.curPage.headerHeight
-    override val imgBgPaddingStart: Int get() = binding.readView.curPage.imgBgPaddingStart
+    override val pageFactory get() = readView.pageFactory
+    override val pageDelegate get() = readView.pageDelegate
+    override val headerHeight: Int get() = readView.curPage.headerHeight
+    override val imgBgPaddingStart: Int get() = readView.curPage.imgBgPaddingStart
     private val nextPageDebounce by lazy { Debounce { keyPage(PageDirection.NEXT) } }
     private val prevPageDebounce by lazy { Debounce { keyPage(PageDirection.PREV) } }
     private var bookChanged = false
@@ -368,7 +448,20 @@ class ReadBookActivity : BaseReadBookActivity(),
     /** 已提示过缺包的书籍 bookUrl；同一本书只提示一次，换书后按新 bookUrl 重新判定（口径同 InkReadActivity）。 */
     private var hintedBookUrl: String? = null
     private val aloudControls by lazy {
-        ReadAloudControls(binding.readAloudFloatBarContainer) { updateReadAloudFloatBar() }
+        ReadAloudControls(aloudFloatBarHost) { updateReadAloudFloatBar() }
+    }
+
+    /** 朗读浮条「暂停 / 继续」动作出口（原 ivPauseAloud 点击接线，业务逻辑原样保留）。 */
+    fun onAloudBarPauseToggle() {
+        if (BaseReadAloudService.pause) ReadAloud.resume(this) else ReadAloud.pause(this)
+    }
+
+    /** 朗读浮条「回到朗读位置」动作出口（原 llBackToSpeech 点击接线）。 */
+    fun onAloudBarBackToSpeech() = backToSpeakingPosition()
+
+    /** 朗读浮条「从此处朗读」动作出口（原 llReadFromHere 点击接线）。 */
+    fun onAloudBarReadFromHere() {
+        if (paragraphModeActive) startParagraphFromTop() else ReadBook.readAloud()
     }
 
     /**
@@ -392,7 +485,7 @@ class ReadBookActivity : BaseReadBookActivity(),
     private val upSeekBarThrottle = throttle(200) {
         runOnUiThread {
             upSeekBarProgress()
-            binding.readMenu.upSeekBar()
+            readMenu.upSeekBar()
         }
     }
     private var reviewSummaryAppliedKey: String? = null
@@ -438,27 +531,27 @@ class ReadBookActivity : BaseReadBookActivity(),
         val enabled = AppConfig.paragraphReadMode
         val changed = paragraphModeActive != enabled
         if (changed) {
-            if (paragraphModeActive) binding.paragraphReadView.reportTopItem()
-            else binding.readView.updateScrollReadPosition(preserveText = true)
-            binding.readView.cancelTouchGestures()
-            binding.readView.cancelSelect(true)
-            binding.readView.markReadPositionChanged()
+            if (paragraphModeActive) paragraphReadView.reportTopItem()
+            else readView.updateScrollReadPosition(preserveText = true)
+            readView.cancelTouchGestures()
+            readView.cancelSelect(true)
+            readView.markReadPositionChanged()
             clearPausedParagraphViewport()
         }
         paragraphModeActive = enabled
-        binding.readView.visibility = if (enabled) View.INVISIBLE else View.VISIBLE
-        binding.readView.importantForAccessibility = if (enabled) {
+        readView.visibility = if (enabled) View.INVISIBLE else View.VISIBLE
+        readView.importantForAccessibility = if (enabled) {
             View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         } else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
-        binding.paragraphReadView.visibility = if (enabled) View.VISIBLE else View.GONE
-        binding.paragraphReadView.importantForAccessibility = if (enabled) {
+        paragraphReadView.visibility = if (enabled) View.VISIBLE else View.GONE
+        paragraphReadView.importantForAccessibility = if (enabled) {
             View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
         } else View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         if (enabled) {
             if (changed) autoPageStop()
-            binding.paragraphReadView.upStyle()
+            paragraphReadView.upStyle()
             renderParagraphContent()
-        } else if (changed) binding.readView.upContent(resetPageOffset = true)
+        } else if (changed) readView.upContent(resetPageOffset = true)
         if (changed && BaseReadAloudService.isRun && ReadBook.curTextChapter?.isCompleted == true) {
             ReadAloud.restoreReadAloudFollow()
             ReadBook.readAloud(!BaseReadAloudService.pause)
@@ -479,7 +572,7 @@ class ReadBookActivity : BaseReadBookActivity(),
     private fun renderParagraphContent() {
         if (!paragraphModeActive) return
         val chapter = ReadBook.curTextChapter
-        val view = binding.paragraphReadView
+        val view = paragraphReadView
         if (ReadBook.msg != null || chapter == null || !chapter.isCompleted) {
             view.showMessage(ReadBook.msg ?: getString(R.string.loading))
             return
@@ -500,7 +593,7 @@ class ReadBookActivity : BaseReadBookActivity(),
     }
 
     private fun updateParagraphReadAloudHighlight() {
-        binding.paragraphReadView.updateReadAloudHighlight(
+        paragraphReadView.updateReadAloudHighlight(
             if (paragraphModeActive) BaseReadAloudService.currentParagraphHighlight() else null
         )
     }
@@ -509,7 +602,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         if (!paragraphModeActive || paragraphReaderSession == 0L ||
             BaseReadAloudService.isRun && ReadAloud.followReadAloudPosition) return
         val chapter = ReadBook.curTextChapter ?: return
-        if (!binding.paragraphReadView.isShowing(chapter)) return
+        if (!paragraphReadView.isShowing(chapter)) return
         val book = ReadBook.book ?: return
         val anchor = Book.ParagraphAnchor(chapter.chapter.url, item.id, item.chapterPosition)
         val changed = ReadBook.durChapterPos != item.chapterPosition || book.config.paragraphAnchor != anchor
@@ -523,7 +616,7 @@ class ReadBookActivity : BaseReadBookActivity(),
     }
 
     private fun startParagraphFromTop() {
-        val item = binding.paragraphReadView.topItem ?: return
+        val item = paragraphReadView.topItem ?: return
         autoPageStop()
         if (!BaseReadAloudService.isRun) ReadAloud.upReadAloudClass()
         clearPausedParagraphViewport()
@@ -533,13 +626,13 @@ class ReadBookActivity : BaseReadBookActivity(),
     private fun playParagraph() {
         when {
             BaseReadAloudService.isPlay() -> {
-                pausedParagraphViewport = binding.paragraphReadView.captureViewport()
+                pausedParagraphViewport = paragraphReadView.captureViewport()
                 pausedSpokenLocation = currentSpokenLocation()
                 ReadAloud.pause(this)
             }
             BaseReadAloudService.isRun -> {
                 if (ReadAloud.followReadAloudPosition) {
-                    pausedParagraphViewport?.let(binding.paragraphReadView::restoreViewport)
+                    pausedParagraphViewport?.let(paragraphReadView::restoreViewport)
                 }
                 clearPausedParagraphViewport()
                 ReadAloud.resume(this)
@@ -553,6 +646,55 @@ class ReadBookActivity : BaseReadBookActivity(),
         editingHighlight = savedInstanceState?.getParcelable(STATE_EDITING_HIGHLIGHT)
         super.onCreate(savedInstanceState)
         registerNoteEntryGateMirror()
+    }
+
+    /**
+     * Compose 壳装配入口（基类双路分派在 [isComposeContentView] 下调用）。
+     * 旧 activity_book_read.xml 的兄弟视图树改为 Box 分层 AndroidView 承载，图层顺序与旧 XML 一致；
+     * 排版引擎 ReadView / ParagraphReadView / InkView / InkMoodView 内部一字未改，仅经 AndroidView 上屏。
+     */
+    override fun renderCompose() {
+        setContent {
+            Box(Modifier.fillMaxSize()) {
+                AndroidView(factory = { readView }, modifier = Modifier.fillMaxSize())
+                AndroidView(factory = { inkMood }, modifier = Modifier.fillMaxSize())
+                AndroidView(factory = { paragraphReadView }, modifier = Modifier.fillMaxSize())
+                AndroidView(factory = { inkView }, modifier = Modifier.fillMaxSize())
+                AndroidView(
+                    factory = { textMenuPosition },
+                    modifier = Modifier.size(0.dp),
+                )
+                AndroidView(factory = { cursorLeft })
+                AndroidView(factory = { cursorRight })
+                AndroidView(factory = { readMenu }, modifier = Modifier.fillMaxSize())
+                AndroidView(factory = { searchMenu }, modifier = Modifier.fillMaxSize())
+                AndroidView(
+                    factory = { navigationBar },
+                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
+                )
+                AndroidView(factory = { aloudFloatBarHost }, modifier = Modifier.fillMaxSize())
+                AndroidView(
+                    factory = { inkToolbar },
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 48.dp),
+                )
+            }
+        }
+    }
+
+    /**
+     * 一次性空 [AttributeSet]：用 XmlPullParser 推进到 `<V/>` 的 START_TAG 后经
+     * [Xml.asAttributeSet] 取出，等价 XML inflate 到一个没有自定义属性的节点；
+     * ReadView 的 attrs 只透传给 `FrameLayout(context, attrs)` 的 super，空属性集与
+     * 无自定义属性的 XML 节点完全等价。懒持有只构造一次，不在翻页路径上重复建。
+     */
+    private val emptyAttrs: AttributeSet by lazy {
+        val parser = Xml.newPullParser()
+        parser.setInput(StringReader("<V/>"))
+        var event = parser.eventType
+        while (event != XmlPullParser.START_TAG) {
+            event = parser.next()
+        }
+        Xml.asAttributeSet(parser)
     }
 
     /**
@@ -581,7 +723,7 @@ class ReadBookActivity : BaseReadBookActivity(),
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
-        outState.putBundle("pdfZoom", binding.readView.pdfZoom.save())
+        outState.putBundle("pdfZoom", readView.pdfZoom.save())
         outState.putBundle("aloudControls", aloudControls.save())
         outState.putParcelable("pausedParagraphViewport", pausedParagraphViewport)
         outState.putBoolean("paragraphAloudOnPause", paragraphModeActive && BaseReadAloudService.isRun)
@@ -614,31 +756,25 @@ class ReadBookActivity : BaseReadBookActivity(),
         }.onError { it.printOnDebug() }
         viewModel.pendingSourceReimport.observe(this) { showPendingSourceReimport() }
         viewModel.resourceRefreshing.observe(this) { loading ->
-            if (binding.readView.pageFactory.isRefreshingResources != loading) {
-                if (loading) binding.readView.updateScrollReadPosition()
-                binding.readView.pageFactory.isRefreshingResources = loading
+            if (readView.pageFactory.isRefreshingResources != loading) {
+                if (loading) readView.updateScrollReadPosition()
+                readView.pageFactory.isRefreshingResources = loading
                 upContent()
             }
         }
-        binding.readView.pdfZoom.restore(savedInstanceState?.getBundle("pdfZoom"))
+        readView.pdfZoom.restore(savedInstanceState?.getBundle("pdfZoom"))
         aloudControls.restore(savedInstanceState?.getBundle("aloudControls"))
-        binding.cursorLeft.setColorFilter(accentColor)
-        binding.cursorRight.setColorFilter(accentColor)
-        binding.cursorLeft.setOnTouchListener(this)
-        binding.cursorRight.setOnTouchListener(this)
-        binding.readAloudFloatBarContainer.ivPauseAloud.setOnClickListener {
-            if (BaseReadAloudService.pause) ReadAloud.resume(this) else ReadAloud.pause(this)
-        }
-        binding.readAloudFloatBarContainer.llBackToSpeech.setOnClickListener {
-            backToSpeakingPosition()
-        }
-        binding.readAloudFloatBarContainer.llReadFromHere.setOnClickListener {
-            if (paragraphModeActive) startParagraphFromTop() else ReadBook.readAloud()
-        }
+        cursorLeft.setColorFilter(accentColor)
+        cursorRight.setColorFilter(accentColor)
+        cursorLeft.setOnTouchListener(this)
+        cursorRight.setOnTouchListener(this)
+        // 朗读浮条子按钮（暂停 / 回到朗读位置 / 从此处朗读）本体归 ReadAloudControls 内部持有；
+        // 原宿主在子 View 上的点击接线收口到下面三个动作出口，由 controls 重建侧接回回调
+        // （见回执「跨模块挂账」R9-C1）。业务动作本体不删、不改空。
         window.setBackgroundDrawable(null)
         upScreenTimeOut()
         ReadBook.register(this)
-        binding.readView.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+        readView.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
             val width = right - left
             val height = bottom - top
             if (paragraphModeActive && width > 0 && height > 0 &&
@@ -646,10 +782,10 @@ class ReadBookActivity : BaseReadBookActivity(),
             ) {
                 // ReadView.onSizeChanged has now replaced the provisional background.
                 // Refresh only the background so reading position and focus are preserved.
-                binding.paragraphReadView.upBackground()
+                paragraphReadView.upBackground()
             }
         }
-        binding.paragraphReadView.apply {
+        paragraphReadView.apply {
             onMenu = { showActionMenu() }
             onImage = { item ->
                 item.imageSrc?.let { src ->
@@ -667,7 +803,7 @@ class ReadBookActivity : BaseReadBookActivity(),
             onPlayPause = { playParagraph() }
             onTopItemChanged = { saveParagraphTop(it) }
             onUserScroll = {
-                binding.readView.markReadPositionChanged()
+                readView.markReadPositionChanged()
                 if (BaseReadAloudService.isRun) clearPausedParagraphViewport()
                 if (BaseReadAloudService.isRun && ReadAloud.followReadAloudPosition) {
                     ReadAloud.detachReadAloudFollow()
@@ -719,7 +855,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         super.onPostCreate(savedInstanceState)
         viewModel.initReadBookConfig(intent)
         ChapterProvider.clearReviewProviders()
-        binding.readView.doOnLayout {
+        readView.doOnLayout {
             Looper.myQueue().addIdleHandler {
                 viewModel.initData(intent)
                 false
@@ -744,7 +880,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         super.onWindowFocusChanged(hasFocus)
         upSystemUiVisibility()
         if (hasFocus) {
-            binding.readMenu.upBrightnessState()
+            readMenu.upBrightnessState()
         } else if (!menuLayoutIsVisible) {
             ReadBook.cancelPreDownloadTask()
         }
@@ -753,7 +889,7 @@ class ReadBookActivity : BaseReadBookActivity(),
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         upSystemUiVisibility()
-        binding.readView.upStatusBar()
+        readView.upStatusBar()
         upBookmarkIndicator()
     }
 
@@ -781,7 +917,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         }
         upSystemUiVisibility()
         registerReceiver(timeBatteryReceiver, timeBatteryReceiver.filter)
-        binding.readView.upTime()
+        readView.upTime()
         updateParagraphMode()
         if (paragraphModeActive) {
             paragraphReaderSession = newParagraphReaderSession()
@@ -795,14 +931,14 @@ class ReadBookActivity : BaseReadBookActivity(),
                         pausedParagraphViewport = viewport
                         pausedSpokenLocation = location
                     }
-                    pausedParagraphViewport?.let(binding.paragraphReadView::restoreViewport)
+                    pausedParagraphViewport?.let(paragraphReadView::restoreViewport)
                 } else if (BaseReadAloudService.isPlay()) backToSpeakingPosition()
                 else if (!BaseReadAloudService.isRun) {
                     clearPausedParagraphViewport()
                     ReadBook.book?.let { book ->
                         ReadBook.openChapter(book.durChapterIndex, book.durChapterPos, success = {
                             renderParagraphContent()
-                            book.config.paragraphAnchor?.let { binding.paragraphReadView.followSpeech(it.itemId) }
+                            book.config.paragraphAnchor?.let { paragraphReadView.followSpeech(it.itemId) }
                         })
                     }
                 }
@@ -838,16 +974,16 @@ class ReadBookActivity : BaseReadBookActivity(),
     }
 
     override fun onPause() {
-        if (paragraphModeActive) binding.paragraphReadView.reportTopItem()
+        if (paragraphModeActive) paragraphReadView.reportTopItem()
         paragraphAloudOnPause = paragraphModeActive && BaseReadAloudService.isRun
         paragraphBookOnPause = ReadBook.book?.bookUrl
         ReadBook.paragraphReaderVisibleSession = 0L
         paragraphReaderSession = 0L
         super.onPause()
-        binding.readView.cancelTouchGestures()
+        readView.cancelTouchGestures()
         autoPageStop()
         backupJob?.cancel()
-        binding.readView.updateScrollReadPosition()
+        readView.updateScrollReadPosition()
         ReadBook.saveRead()
         ReadBook.cancelPreDownloadTask()
         unregisterReceiver(timeBatteryReceiver)
@@ -874,7 +1010,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         menu.iconItemOnLongClick(R.id.menu_refresh) {
             showRefreshMenu(it)
         }
-        binding.readMenu.refreshMenuColorFilter()
+        readMenu.refreshMenuColorFilter()
         return super.onCompatCreateOptionsMenu(menu)
     }
 
@@ -1104,7 +1240,7 @@ class ReadBookActivity : BaseReadBookActivity(),
     }
 
     private fun showBookChangeSource() {
-        binding.readMenu.runMenuOut()
+        readMenu.runMenuOut()
         ReadBook.book?.let {
             // [legacy 不可达 · X27] 本 Activity 仅在 manifest 注册（exported=false），仓内无显式
             // Intent 启动站点；旧 ChangeBookSourceDialog 启动点保留仅作历史回源对照，阅读页换源
@@ -1119,7 +1255,7 @@ class ReadBookActivity : BaseReadBookActivity(),
             val book = ReadBook.book ?: return@launch
             val chapter = appDb.bookChapterDao.getChapter(book.bookUrl, ReadBook.durChapterIndex)
                 ?: return@launch
-            binding.readMenu.runMenuOut()
+            readMenu.runMenuOut()
             showDialogFragment(
                 ChangeChapterSourceDialog(
                     book.name,
@@ -1144,7 +1280,7 @@ class ReadBookActivity : BaseReadBookActivity(),
                 }
                 ReadBook.preserveCurrentPositionForRefresh()
                 ReadBook.curTextChapter = null
-                binding.readView.upContent()
+                readView.upContent()
                 viewModel.refreshContentDur(it)
             }
         }
@@ -1157,7 +1293,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         } else {
             ReadBook.book?.let {
                 ReadBook.clearTextChapter()
-                binding.readView.upContent()
+                readView.upContent()
                 viewModel.refreshContentAfter(it)
             }
         }
@@ -1180,8 +1316,8 @@ class ReadBookActivity : BaseReadBookActivity(),
     override fun onCompatOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
             R.id.menu_reader_more -> {
-                val anchor = binding.readMenu.findViewById<View>(R.id.title_bar)
-                    ?: binding.readMenu
+                val anchor = readMenu.findViewById<View>(R.id.title_bar)
+                    ?: readMenu
                 menu?.let { showReaderMoreMenu(anchor, it) }
                 return true
             }
@@ -1251,7 +1387,7 @@ class ReadBookActivity : BaseReadBookActivity(),
             }
 
             R.id.menu_page_anim -> showPageAnimConfig {
-                binding.readView.upPageAnim()
+                readView.upPageAnim()
                 ReadBook.loadContent(false)
             }
 
@@ -1279,7 +1415,7 @@ class ReadBookActivity : BaseReadBookActivity(),
                     ReadBook.book?.setImageStyle(imageStyle)
                     if (imageStyle == Book.imgStyleSingle) {
                         ReadBook.book?.setPageAnim(0)  // 切换图片样式single后，自动切换为覆盖
-                        binding.readView.upPageAnim()
+                        readView.upPageAnim()
                     }
                     ReadBook.loadContent(false)
                 }
@@ -1321,7 +1457,7 @@ class ReadBookActivity : BaseReadBookActivity(),
     private fun refreshContentAll(book: Book) {
         resetReviewSummaryState()
         ReadBook.clearTextChapter()
-        binding.readView.upContent()
+        readView.upContent()
         viewModel.refreshContentAll(book)
     }
 
@@ -1347,12 +1483,12 @@ class ReadBookActivity : BaseReadBookActivity(),
         val isDown = action == 0
 
         if (keyCode == KeyEvent.KEYCODE_MENU) {
-            if (isDown && !binding.readMenu.canShowMenu) {
-                binding.readMenu.runMenuIn()
+            if (isDown && !readMenu.canShowMenu) {
+                readMenu.runMenuIn()
                 return true
             }
-            if (!isDown && !binding.readMenu.canShowMenu) {
-                binding.readMenu.canShowMenu = true
+            if (!isDown && !readMenu.canShowMenu) {
+                readMenu.canShowMenu = true
                 return true
             }
         }
@@ -1459,8 +1595,8 @@ class ReadBookActivity : BaseReadBookActivity(),
      * view触摸,文字选择
      */
     @SuppressLint("ClickableViewAccessibility")
-    override fun onTouch(v: View, event: MotionEvent): Boolean = binding.run {
-        if (!binding.readView.isTextSelected) {
+    override fun onTouch(v: View, event: MotionEvent): Boolean = run {
+        if (!readView.isTextSelected) {
             return false
         }
         when (event.action) {
@@ -1475,8 +1611,8 @@ class ReadBookActivity : BaseReadBookActivity(),
             MotionEvent.ACTION_MOVE -> {
                 val rawX = event.rawX + cursorTouchOffsetX
                 val rawY = event.rawY + cursorTouchOffsetY
-                when (v.id) {
-                    R.id.cursor_left -> if (!readView.curPage.getReverseStartCursor()) {
+                when {
+                    v === cursorLeft -> if (!readView.curPage.getReverseStartCursor()) {
                         readView.selectStartMoveAtRaw(
                             rawX + cursorLeft.iconWidth,
                             rawY - cursorLeft.iconHeight
@@ -1488,7 +1624,7 @@ class ReadBookActivity : BaseReadBookActivity(),
                         )
                     }
 
-                    R.id.cursor_right -> if (readView.curPage.getReverseEndCursor()) {
+                    v === cursorRight -> if (readView.curPage.getReverseEndCursor()) {
                         readView.selectStartMoveAtRaw(
                             rawX + cursorLeft.iconWidth,
                             rawY - cursorLeft.iconHeight
@@ -1514,7 +1650,7 @@ class ReadBookActivity : BaseReadBookActivity(),
     /**
      * 更新文字选择开始位置
      */
-    override fun upSelectedStart(x: Float, y: Float, top: Float) = binding.run {
+    override fun upSelectedStart(x: Float, y: Float, top: Float) = run {
         cursorLeft.x =
             SelectCursorGeometry.startCursorX(x, cursorLeft.width, cursorLeft.paddingRight)
         cursorLeft.y = SelectCursorGeometry.cursorY(y, cursorLeft.paddingTop)
@@ -1526,7 +1662,7 @@ class ReadBookActivity : BaseReadBookActivity(),
     /**
      * 更新文字选择结束位置
      */
-    override fun upSelectedEnd(x: Float, y: Float) = binding.run {
+    override fun upSelectedEnd(x: Float, y: Float) = run {
         cursorRight.x = SelectCursorGeometry.endCursorX(x, cursorRight.paddingLeft)
         cursorRight.y = SelectCursorGeometry.cursorY(y, cursorRight.paddingTop)
         cursorRight.visible(true)
@@ -1535,14 +1671,14 @@ class ReadBookActivity : BaseReadBookActivity(),
     /**
      * 取消文字选择
      */
-    override fun onCancelSelect() = binding.run {
+    override fun onCancelSelect() = run {
         cursorLeft.invisible()
         cursorRight.invisible()
         textActionMenu.dismiss()
     }
 
     override fun onLongScreenshotTouchEvent(event: MotionEvent): Boolean {
-        return binding.readView.onTouchEvent(event)
+        return readView.onTouchEvent(event)
     }
 
     /**
@@ -1550,13 +1686,13 @@ class ReadBookActivity : BaseReadBookActivity(),
      */
     override fun showTextActionMenu() {
         textActionMenu.show(
-            binding.textMenuPosition,
-            binding.root.rootView.height,
-            binding.textMenuPosition.x.toInt(),
-            binding.textMenuPosition.y.toInt(),
-            binding.cursorLeft.y.toInt() + binding.cursorLeft.height,
-            binding.cursorRight.x.toInt(),
-            binding.cursorRight.y.toInt() + binding.cursorRight.height
+            textMenuPosition,
+            readView.rootView.height,
+            textMenuPosition.x.toInt(),
+            textMenuPosition.y.toInt(),
+            cursorLeft.y.toInt() + cursorLeft.height,
+            cursorRight.x.toInt(),
+            cursorRight.y.toInt() + cursorRight.height
         )
     }
 
@@ -1580,8 +1716,8 @@ class ReadBookActivity : BaseReadBookActivity(),
 
     private fun showHighlightActionMenu(highlight: BookHighlight, x: Float, y: Float) {
         editingHighlight = highlight
-        binding.textMenuPosition.x = x
-        binding.textMenuPosition.y = y
+        textMenuPosition.x = x
+        textMenuPosition.y = y
         highlightPopup?.dismiss()
         highlightPopup = popupActionMenu(this) {
             item(getString(R.string.highlight_style), ACTION_HIGHLIGHT_STYLE)
@@ -1590,7 +1726,7 @@ class ReadBookActivity : BaseReadBookActivity(),
             item(getString(android.R.string.copy), ACTION_HIGHLIGHT_COPY)
             item(getString(R.string.delete), ACTION_HIGHLIGHT_DELETE)
             danger(ACTION_HIGHLIGHT_DELETE)
-        }.show(binding.textMenuPosition) { action ->
+        }.show(textMenuPosition) { action ->
             when (action) {
                 ACTION_HIGHLIGHT_STYLE -> {
                     val dialog = HighlightStyleDialog()
@@ -1726,22 +1862,22 @@ class ReadBookActivity : BaseReadBookActivity(),
         return ReaderSnapshot(
             chapterIndex = ReadBook.durChapterIndex,
             segmentOffset = ReadBook.durChapterPos,
-            scrollPosition = binding.readView.scrollY,
+            scrollPosition = readView.scrollY,
             underlineVisible = ReadBook.highlights.any { it.bookUrl == bookUrl },
             selectedSegments = emptySet(),
         )
     }
 
     override fun onHighlightRuleClick(ruleId: Long, x: Float, y: Float) {
-        binding.textMenuPosition.x = x
-        binding.textMenuPosition.y = y
+        textMenuPosition.x = x
+        textMenuPosition.y = y
         highlightPopup?.dismiss()
         highlightPopup = popupActionMenu(this) {
             item(getString(R.string.edit), ACTION_HIGHLIGHT_RULE_EDIT)
             item(getString(R.string.highlight_rule), ACTION_HIGHLIGHT_RULE_MANAGE)
             item(getString(R.string.highlight_rule_disable), ACTION_HIGHLIGHT_RULE_DISABLE)
             danger(ACTION_HIGHLIGHT_RULE_DISABLE)
-        }.show(binding.textMenuPosition) { action ->
+        }.show(textMenuPosition) { action ->
             when (action) {
                 ACTION_HIGHLIGHT_RULE_EDIT -> showDialogFragment(
                     HighlightRuleEditDialog.edit(ruleId)
@@ -1791,7 +1927,7 @@ class ReadBookActivity : BaseReadBookActivity(),
     /**
      * 当前选择的文本
      */
-    override val selectedText: String get() = binding.readView.getSelectText()
+    override val selectedText: String get() = readView.getSelectText()
 
     /**
      * 文本选择菜单操作
@@ -1799,18 +1935,18 @@ class ReadBookActivity : BaseReadBookActivity(),
     override fun onMenuItemSelected(itemId: Int): Boolean {
         when (itemId) {
             R.id.menu_aloud_from_here -> lifecycleScope.launch {
-                binding.readView.aloudStartSelect()
+                readView.aloudStartSelect()
             }
 
             R.id.menu_aloud -> when (AppConfig.contentSelectSpeakMod) {
                 1 -> lifecycleScope.launch {
-                    binding.readView.aloudStartSelect()
+                    readView.aloudStartSelect()
                 }
 
-                else -> speak(binding.readView.getSelectText())
+                else -> speak(readView.getSelectText())
             }
 
-            R.id.menu_bookmark -> binding.readView.curPage.let {
+            R.id.menu_bookmark -> readView.curPage.let {
                 val bookmark = it.createBookmark()
                 if (bookmark == null) {
                     toastOnUi(R.string.create_bookmark_error)
@@ -1820,20 +1956,20 @@ class ReadBookActivity : BaseReadBookActivity(),
                 return true
             }
 
-            R.id.menu_highlight -> binding.readView.curPage.let {
+            R.id.menu_highlight -> readView.curPage.let {
                 val style = visibleHighlightStyle(
                     GSON.fromJsonObject<HighlightStyle>(
                         getPrefString(PreferKey.highlightLastStyle)
                     ).getOrNull()
                 )
-                val anchorX = binding.textMenuPosition.x
-                val anchorY = binding.textMenuPosition.y
+                val anchorX = textMenuPosition.x
+                val anchorY = textMenuPosition.y
                 val highlight = it.createHighlight(style)
                 if (highlight == null) {
                     toastOnUi(R.string.create_highlight_error)
                 } else {
                     ReadBook.addHighlight(highlight)
-                    binding.root.post {
+                    readView.post {
                         showHighlightActionMenu(highlight, anchorX, anchorY)
                     }
                 }
@@ -1884,7 +2020,7 @@ class ReadBookActivity : BaseReadBookActivity(),
     /**
      * 文本选择菜单操作完成
      */
-    override fun onMenuActionFinally() = binding.run {
+    override fun onMenuActionFinally() = run {
         textActionMenu.dismiss()
         readView.cancelSelect()
     }
@@ -1920,13 +2056,13 @@ class ReadBookActivity : BaseReadBookActivity(),
             return
         }
         if (paragraphModeActive) {
-            binding.paragraphReadView.scrollByPixels(
+            paragraphReadView.scrollByPixels(
                 -(distance * (AppConfig.mouseWheelScrollSpeed / 2f)).toInt()
             )
-        } else if (binding.readView.isScroll) {
+        } else if (readView.isScroll) {
             // 滚动视图时滚动,否则翻页
             val scrollDistance = (distance * (AppConfig.mouseWheelScrollSpeed / 2f)).toInt()
-            (binding.readView.pageDelegate as? ScrollPageDelegate)?.curPage?.scroll(scrollDistance)
+            (readView.pageDelegate as? ScrollPageDelegate)?.curPage?.scroll(scrollDistance)
         } else {
             keyPageDebounce(direction, mouseWheel = true, longPress = false)
         }
@@ -1981,20 +2117,20 @@ class ReadBookActivity : BaseReadBookActivity(),
 
     private fun keyPage(direction: PageDirection) {
         if (paragraphModeActive) {
-            if (direction != PageDirection.NONE) binding.paragraphReadView.scrollScreen(direction == PageDirection.NEXT)
+            if (direction != PageDirection.NONE) paragraphReadView.scrollScreen(direction == PageDirection.NEXT)
             return
         }
-        binding.readView.cancelTouchGestures()
-        binding.readView.cancelSelect()
-        binding.readView.pageDelegate?.isCancel = false
-        binding.readView.pageDelegate?.keyTurnPage(direction)
+        readView.cancelTouchGestures()
+        readView.cancelSelect()
+        readView.pageDelegate?.isCancel = false
+        readView.pageDelegate?.keyTurnPage(direction)
     }
 
     override fun upMenuView() {
         handler.post {
             upMenu()
-            binding.readMenu.upBookView()
-            binding.inkMood.setChapter(ReadBook.curTextChapter?.title)
+            readMenu.upBookView()
+            inkMood.setChapter(ReadBook.curTextChapter?.title)
         }
     }
 
@@ -2058,9 +2194,9 @@ class ReadBookActivity : BaseReadBookActivity(),
         lifecycleScope.launch {
             val shouldResetPageOffset = resetPageOffset &&
                 (readPositionVersion == null || isReadPositionVersionCurrent(readPositionVersion))
-            binding.readView.cancelTouchGesturesOnContentUpdate()
+            readView.cancelTouchGesturesOnContentUpdate()
             if (paragraphModeActive) renderParagraphContent()
-            else binding.readView.upContent(relativePosition, shouldResetPageOffset)
+            else readView.upContent(relativePosition, shouldResetPageOffset)
             scheduleAloudFollowCheck()
             observeBookmarks()
             upBookmarkIndicator()
@@ -2075,11 +2211,11 @@ class ReadBookActivity : BaseReadBookActivity(),
     }
 
     override fun readPositionVersion(): Long {
-        return binding.readView.getReadPositionVersion()
+        return readView.getReadPositionVersion()
     }
 
     override fun isReadPositionVersionCurrent(version: Long): Boolean {
-        return binding.readView.getReadPositionVersion() == version
+        return readView.getReadPositionVersion() == version
     }
 
     override suspend fun upContentAwait(
@@ -2090,9 +2226,9 @@ class ReadBookActivity : BaseReadBookActivity(),
     ) = withContext(Main.immediate) {
         val shouldResetPageOffset = resetPageOffset &&
             (readPositionVersion == null || isReadPositionVersionCurrent(readPositionVersion))
-        binding.readView.cancelTouchGesturesOnContentUpdate()
+        readView.cancelTouchGesturesOnContentUpdate()
         if (paragraphModeActive) renderParagraphContent()
-        else binding.readView.upContent(relativePosition, shouldResetPageOffset)
+        else readView.upContent(relativePosition, shouldResetPageOffset)
         scheduleAloudFollowCheck()
         observeBookmarks()
         upBookmarkIndicator()
@@ -2105,7 +2241,7 @@ class ReadBookActivity : BaseReadBookActivity(),
 
     override fun upPageAnim(upRecorder: Boolean) {
         lifecycleScope.launch {
-            binding.readView.upPageAnim(upRecorder)
+            readView.upPageAnim(upRecorder)
             upBookmarkIndicator()
         }
     }
@@ -2119,7 +2255,7 @@ class ReadBookActivity : BaseReadBookActivity(),
 
     override fun cancelSelect() {
         runOnUiThread {
-            binding.readView.cancelSelect()
+            readView.cancelSelect()
         }
     }
 
@@ -2133,7 +2269,7 @@ class ReadBookActivity : BaseReadBookActivity(),
             loadInk()
         }
         if (!isScroll) aloudControls.onMovement(100f)
-        binding.readView.onPageChange()
+        readView.onPageChange()
         // 翻页宣纸轻擦声（切片-23:17）；play 内部裁决后后台合成播放，不阻塞翻页主线程。
         InkSoundPool.play(SfxAssetKeys.SFX_PAGE_TURN)
         highlightPopup?.dismiss()
@@ -2175,14 +2311,14 @@ class ReadBookActivity : BaseReadBookActivity(),
         val chapterIndex = ReadAloud.readAloudChapterIndex
         if (chapterStart < 0 || chapterIndex != ReadBook.durChapterIndex) return
         val chapter = ReadBook.curTextChapter ?: return
-        if (binding.readView.curPage.textPage !== chapter.getPage(ReadBook.durPageIndex)) return
-        val (visibleChapter, line) = binding.readView.getReadAloudPos() ?: return
+        if (readView.curPage.textPage !== chapter.getPage(ReadBook.durPageIndex)) return
+        val (visibleChapter, line) = readView.getReadAloudPos() ?: return
         if (visibleChapter != chapterIndex) return
         val speakingPage = chapter.getPageByReadPos(chapterStart) ?: return
         if (chapter.getPageByReadPos(line.chapterPosition) !== speakingPage) return
         ReadAloud.restoreReadAloudFollow()
         speakingPage.upPageAloudSpan(chapterStart - chapter.getReadLength(speakingPage.index))
-        binding.readView.upContent(resetPageOffset = false)
+        readView.upContent(resetPageOffset = false)
     }
 
     /**
@@ -2193,14 +2329,14 @@ class ReadBookActivity : BaseReadBookActivity(),
             "page" -> ReadBook.durPageIndex
             else /* chapter */ -> ReadBook.durChapterIndex
         }
-        binding.readMenu.setSeekPage(progress)
+        readMenu.setSeekPage(progress)
     }
 
     /**
      * 显示菜单
      */
     override fun showMenuBar() {
-        binding.readMenu.runMenuIn()
+        readMenu.runMenuIn()
     }
 
     /**
@@ -2222,7 +2358,7 @@ class ReadBookActivity : BaseReadBookActivity(),
                     ReadBook.book?.config?.paragraphAnchor = current.anchor
                     clearPausedParagraphViewport()
                     renderParagraphContent()
-                    binding.paragraphReadView.followSpeech(current.anchor.itemId)
+                    paragraphReadView.followSpeech(current.anchor.itemId)
                 }
             }
             if (progress.chapterIndex != ReadBook.durChapterIndex) {
@@ -2319,8 +2455,8 @@ class ReadBookActivity : BaseReadBookActivity(),
         when {
             BaseReadAloudService.isRun -> showReadAloudDialog()
             isAutoPage -> showDialogFragment<AutoReadDialog>()
-            isShowingSearchResult -> binding.searchMenu.runMenuIn()
-            else -> binding.readMenu.runMenuIn()
+            isShowingSearchResult -> searchMenu.runMenuIn()
+            else -> readMenu.runMenuIn()
         }
     }
 
@@ -2340,8 +2476,8 @@ class ReadBookActivity : BaseReadBookActivity(),
         if (isAutoPage) {
             autoPageStop()
         } else {
-            binding.readView.autoPager.start()
-            binding.readMenu.setAutoPage(true)
+            readView.autoPager.start()
+            readMenu.setAutoPage(true)
             screenTimeOut = -1L
             screenOffTimerStart()
         }
@@ -2349,8 +2485,8 @@ class ReadBookActivity : BaseReadBookActivity(),
 
     override fun autoPageStop() {
         if (isAutoPage) {
-            binding.readView.autoPager.stop()
-            binding.readMenu.setAutoPage(false)
+            readView.autoPager.stop()
+            readMenu.setAutoPage(false)
             dismissDialogFragment<AutoReadDialog>()
             upScreenTimeOut()
         }
@@ -2394,7 +2530,7 @@ class ReadBookActivity : BaseReadBookActivity(),
      */
     override fun openSearchActivity(searchWord: String?) {
         val book = ReadBook.book ?: return
-        binding.readView.updateScrollReadPosition()
+        readView.updateScrollReadPosition()
         val chapterIndex = ReadBook.durChapterIndex
         val chapterPosition = ReadBook.durChapterPos
         val chapter = ReadBook.curTextChapter?.takeIf {
@@ -2473,10 +2609,10 @@ class ReadBookActivity : BaseReadBookActivity(),
         searchJumpJob?.cancel()
         if (isShowingSearchResult) {
             isShowingSearchResult = false
-            binding.searchMenu.invalidate()
-            binding.searchMenu.invisible()
+            searchMenu.invalidate()
+            searchMenu.invisible()
             ReadBook.clearSearchResult()
-            binding.readView.cancelSelect(true)
+            readView.cancelSelect(true)
         }
     }
 
@@ -2894,7 +3030,7 @@ class ReadBookActivity : BaseReadBookActivity(),
             chapterIndex = chapterIndex,
         )
         reviewSummaryAppliedKey = key
-        binding.readView.upContent(relativePosition = 0, resetPageOffset = false)
+        readView.upContent(relativePosition = 0, resetPageOffset = false)
     }
 
     private fun prefetchAdjacentReviewSummary(
@@ -2997,7 +3133,7 @@ class ReadBookActivity : BaseReadBookActivity(),
                 ReadAloud.upReadAloudClass()
                 val scrollPageAnim = ReadBook.pageAnim() == 3
                 if (scrollPageAnim) {
-                    val pos = binding.readView.getReadAloudPos()
+                    val pos = readView.getReadAloudPos()
                     if (pos != null) {
                         val (index, line) = pos
                         if (ReadBook.durChapterIndex != index) {
@@ -3026,7 +3162,7 @@ class ReadBookActivity : BaseReadBookActivity(),
                 val scrollPageAnim = ReadBook.pageAnim() == 3
                 if (scrollPageAnim && pageChanged) {
                     pageChanged = false
-                    val pos = binding.readView.getReadAloudPos()
+                    val pos = readView.getReadAloudPos()
                     if (pos != null) {
                         val (index, line) = pos
                         if (ReadBook.durChapterIndex != index) {
@@ -3094,8 +3230,8 @@ class ReadBookActivity : BaseReadBookActivity(),
             popupAction.dismiss()
         }
         popupAction.showAtLocation(
-            binding.readView, Gravity.BOTTOM or Gravity.LEFT, x.toInt(),
-            binding.root.rootView.height - y.toInt()
+            readView, Gravity.BOTTOM or Gravity.LEFT, x.toInt(),
+            readView.rootView.height - y.toInt()
         )
     }
 
@@ -3215,12 +3351,12 @@ class ReadBookActivity : BaseReadBookActivity(),
     }
 
     override fun onMenuShow() {
-        binding.readView.autoPager.pause()
+        readView.autoPager.pause()
         updateReadAloudFloatBar(menuShowing = true)
     }
 
     override fun onMenuHide() {
-        if (!paragraphModeActive) binding.readView.autoPager.resume()
+        if (!paragraphModeActive) readView.autoPager.resume()
         aloudControls.reveal()
         updateReadAloudFloatBar(menuHiding = true)
     }
@@ -3231,7 +3367,7 @@ class ReadBookActivity : BaseReadBookActivity(),
     ) {
         val menuVisible = when {
             menuShowing -> true
-            menuHiding -> bottomDialog > 0 || binding.searchMenu.bottomMenuVisible
+            menuHiding -> bottomDialog > 0 || searchMenu.bottomMenuVisible
             else -> menuLayoutIsVisible
         }
         aloudControls.update(menuVisible)
@@ -3239,7 +3375,7 @@ class ReadBookActivity : BaseReadBookActivity(),
 
     override fun onLayoutPageCompleted(index: Int, page: TextPage) {
         upSeekBarThrottle.invoke()
-        binding.readView.onLayoutPageCompleted(index, page)
+        readView.onLayoutPageCompleted(index, page)
     }
 
     /* 全文搜索跳转 */
@@ -3259,7 +3395,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         val curTextChapter = ReadBook.curTextChapter ?: return
         searchJumpJob?.cancel()
         searchJumpJob = lifecycleScope.launch {
-            binding.searchMenu.updateSearchInfo()
+            searchMenu.updateSearchInfo()
             val searchResultPositions = try {
                 withContext(Default) {
                     viewModel.searchResultPositions(curTextChapter, searchResult)
@@ -3273,25 +3409,25 @@ class ReadBookActivity : BaseReadBookActivity(),
             ReadBook.skipToPage(pageIndex) {
                 if (generation != searchJumpGeneration || ReadBook.curTextChapter !== curTextChapter) return@skipToPage
                 if (searchResultPositions[5] <= 0) {
-                    binding.readView.cancelSelect(true)
+                    readView.cancelSelect(true)
                     return@skipToPage
                 }
                 isSelectingSearchResult = true
-                binding.readView.curPage.selectStartMoveIndex(0, lineIndex, charIndex)
+                readView.curPage.selectStartMoveIndex(0, lineIndex, charIndex)
                 when (addLine) {
-                    0 -> binding.readView.curPage.selectEndMoveIndex(
+                    0 -> readView.curPage.selectEndMoveIndex(
                         0,
                         lineIndex,
                         charIndex + searchResultPositions[5] - 1
                     )
 
-                    1 -> binding.readView.curPage.selectEndMoveIndex(
+                    1 -> readView.curPage.selectEndMoveIndex(
                         0, lineIndex + 1, charIndex2
                     )
                     //consider change page, jump to scroll position
-                    -1 -> binding.readView.curPage.selectEndMoveIndex(1, 0, charIndex2)
+                    -1 -> readView.curPage.selectEndMoveIndex(1, 0, charIndex2)
                 }
-                binding.readView.isTextSelected = true
+                readView.isTextSelected = true
                 isSelectingSearchResult = false
             }
         }
@@ -3308,17 +3444,82 @@ class ReadBookActivity : BaseReadBookActivity(),
             return
         }
         if (ReadBook.book == null) return
-        binding.inkView.visibility = View.VISIBLE
-        binding.inkToolbar.visibility = View.VISIBLE
-        binding.inkView.inputEnabled = true
-        binding.readView.translationY = 4f * resources.displayMetrics.density
+        inkView.visibility = View.VISIBLE
+        inkToolbar.visibility = View.VISIBLE
+        inkView.inputEnabled = true
+        readView.translationY = 4f * resources.displayMetrics.density
         inkMode = true
         bindInkToolbar()
         loadInk()
         toastOnUi("手写批注已开启，再点菜单退出")
     }
 
-    private fun bindInkToolbar() = binding.run {
+    /**
+     * 重建原 ink_toolbar 工具条：四色墨点 + 线宽滑杆 + 橡皮 / 撤销 / 完成。
+     * 懒持有首次装配时创建，子项字段回填给 [bindInkToolbar] 接事件；外观参数对照旧 XML 逐项复原。
+     */
+    private fun buildInkToolbar(): LinearLayout {
+        fun inkDot(color: Int, marginEndDp: Int): View = View(this).apply {
+            background = resources.getDrawable(R.drawable.ink_dot, theme).mutate()
+            backgroundTintList = ColorStateList.valueOf(color)
+            layoutParams = LinearLayout.LayoutParams(18.dpToPx(), 18.dpToPx()).apply {
+                marginEnd = marginEndDp.dpToPx()
+            }
+        }
+        inkDotRed = inkDot(InkView.INK_RED, 8)
+        inkDotBlue = inkDot(InkView.INK_BLUE, 8)
+        inkDotYellow = inkDot(InkView.INK_YELLOW, 8)
+        inkDotGray = inkDot(InkView.INK_GRAY, 12)
+
+        inkWidthPreview = View(this).apply {
+            setBackgroundColor(0x331A1410.toInt())
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, 3.dpToPx(), Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            )
+        }
+        inkWidthLine = View(this).apply {
+            setBackgroundColor(0x5C4F3A)
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, 1.dpToPx(), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            )
+        }
+        val widthBox = FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(104.dpToPx(), 30.dpToPx()).apply {
+                marginEnd = 8.dpToPx()
+            }
+            addView(inkWidthPreview)
+            addView(inkWidthLine)
+        }
+
+        fun toolButton(text: String): TextView = TextView(this).apply {
+            this.text = text
+            gravity = Gravity.CENTER
+            textSize = 13f
+            setTextColor(resources.getColor(R.color.ink_text_primary, theme))
+            setPadding(10.dpToPx(), 6.dpToPx(), 10.dpToPx(), 6.dpToPx())
+        }
+        inkBtnEraser = toolButton("橡")
+        inkBtnUndo = toolButton("撤")
+        inkBtnDone = toolButton("✓")
+
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = resources.getDrawable(R.drawable.bg_ink_bar, theme)
+            setPadding(10.dpToPx(), 6.dpToPx(), 6.dpToPx(), 6.dpToPx())
+            visibility = View.GONE
+            addView(inkDotRed)
+            addView(inkDotBlue)
+            addView(inkDotYellow)
+            addView(inkDotGray)
+            addView(widthBox)
+            addView(inkBtnEraser)
+            addView(inkBtnUndo)
+            addView(inkBtnDone)
+        }
+    }
+
+    private fun bindInkToolbar() = run {
         // 四色圆点内联，不弹 ColorPicker
         listOf(
             inkDotRed to InkView.INK_RED,
@@ -3356,17 +3557,17 @@ class ReadBookActivity : BaseReadBookActivity(),
     private fun exitInkMode() {
         if (!inkMode) return
         inkMode = false
-        binding.inkView.inputEnabled = false
+        inkView.inputEnabled = false
         saveInk()
         flashGold()
-        binding.inkView.visibility = View.GONE
-        binding.inkToolbar.visibility = View.GONE
-        binding.readView.translationY = 0f
+        inkView.visibility = View.GONE
+        inkToolbar.visibility = View.GONE
+        readView.translationY = 0f
     }
 
     /** 完成退出那一瞬：最外圈闪一圈弱金光，表示已写进本地 */
     private fun flashGold() {
-        val box = binding.root
+        val box = window.decorView as android.widget.FrameLayout
         val glow = View(this)
         glow.setBackgroundColor(0xFFD4A54A.toInt())
         glow.alpha = 0f
@@ -3393,15 +3594,15 @@ class ReadBookActivity : BaseReadBookActivity(),
         inkLoadedKey = key
         val dir = File(filesDir, "ink").apply { mkdirs() }
         val f = File(dir, "$key.json")
-        binding.inkView.fromJson(if (f.exists()) f.readText() else null)
+        inkView.fromJson(if (f.exists()) f.readText() else null)
     }
 
     private fun saveInk() {
         val key = inkLoadedKey ?: return
         val dir = File(filesDir, "ink").apply { mkdirs() }
         val f = File(dir, "$key.json")
-        if (binding.inkView.hasInk()) {
-            f.writeText(binding.inkView.toJson())
+        if (inkView.hasInk()) {
+            f.writeText(inkView.toJson())
         } else if (f.exists()) {
             f.delete()
         }
@@ -3424,10 +3625,10 @@ class ReadBookActivity : BaseReadBookActivity(),
     override fun toggleBookmark() {
         if (bookmarkTogglePending) return
         val book = ReadBook.book ?: return
-        if (paragraphModeActive) binding.paragraphReadView.reportTopItem()
+        if (paragraphModeActive) paragraphReadView.reportTopItem()
         val page = if (paragraphModeActive) {
             ReadBook.curTextChapter?.getPageByReadPos(ReadBook.durChapterPos) ?: return
-        } else binding.readView.curPage.textPage
+        } else readView.curPage.textPage
         if (page.lines.isEmpty()) {
             toastOnUi(R.string.create_bookmark_error)
             return
@@ -3526,17 +3727,17 @@ class ReadBookActivity : BaseReadBookActivity(),
         bookmarkJob = null
         bookmarkBookKey = null
         bookmarks = emptyList()
-        binding.readView.curPage.showBookmarkIndicator(false)
+        readView.curPage.showBookmarkIndicator(false)
     }
 
     fun upBookmarkIndicator() {
-        val pageView = binding.readView.curPage
+        val pageView = readView.curPage
         val textPage = pageView.textPage
         val hasBookmark = textPage.lines.isNotEmpty() && bookmarks.any {
             it.chapterIndex == textPage.chapterIndex && textPage.containPos(it.chapterPos)
         }
         val showIndicator = AppConfig.pullToToggleBookmark &&
-                !binding.readView.isScroll && hasBookmark
+                !readView.isScroll && hasBookmark
         pageView.showBookmarkIndicator(showIndicator)
     }
 
@@ -3554,7 +3755,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         replacePreviewJob?.cancel()
         replacePreviewJob = null
         if (!enabled) return
-        val sourcePosition = binding.readView.getReadPosition()
+        val sourcePosition = readView.getReadPosition()
             ?.takeIf { it.first == ReadBook.durChapterIndex }
             ?.second?.chapterPosition
             ?: ReadBook.durChapterPos
@@ -3568,7 +3769,7 @@ class ReadBookActivity : BaseReadBookActivity(),
                 null
             } ?: return@launch
             if (generation != replacePreviewGeneration ||
-                !binding.readView.showReplacePreview(preview)
+                !readView.showReplacePreview(preview)
             ) {
                 preview.previewChapter.cancelLayout()
             }
@@ -3646,7 +3847,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         popupAction.dismiss()
         readerOverflowPopup?.dismiss()
         highlightPopup?.dismiss()
-        binding.readView.onDestroy()
+        readView.onDestroy()
         val wasCurrentReader = ReadBook.unregister(this)
         handler.removeCallbacksAndMessages(null) // 清理Handler消息
         if (wasCurrentReader && !ReadBook.inBookshelf && !isChangingConfigurations) {
@@ -3657,7 +3858,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         }
     }
 
-    override fun observeLiveBus() = binding.run {
+    override fun observeLiveBus() = run {
         observeEvent<String>(EventBus.TIME_CHANGED) { readView.upTime() }
         observeEvent<Int>(EventBus.BATTERY_CHANGED) { readView.upBattery(it) }
         observeEvent<Boolean>(EventBus.MEDIA_BUTTON) {
@@ -3670,10 +3871,10 @@ class ReadBookActivity : BaseReadBookActivity(),
         observeEvent<ArrayList<Int>>(EventBus.UP_CONFIG) { values ->
             if (5 in values && isInitFinish) {
                 if (paragraphModeActive) {
-                    binding.paragraphReadView.reportTopItem()
+                    paragraphReadView.reportTopItem()
                     ReadBook.preserveCurrentPositionForRefresh()
                 }
-                binding.readView.updateScrollReadPosition(preserveText = true)
+                readView.updateScrollReadPosition(preserveText = true)
             }
             values.forEach { value ->
                 when (value) {
