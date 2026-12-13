@@ -1,5 +1,6 @@
 package io.legado.app.ui.rss.source.manage
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
@@ -15,14 +16,22 @@ import io.legado.app.constant.AppLog
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.RssSource
 import io.legado.app.databinding.DialogEditTextBinding
+import io.legado.app.help.DirectLinkUpload
+import io.legado.app.help.SourceSharePassphrase
 import io.legado.app.lib.dialogs.alert
+import io.legado.app.lib.dialogs.sourceSharePassphraseButton
 import io.legado.app.ui.association.ImportRssSourceDialog
+import io.legado.app.ui.components.SelectionAction
+import io.legado.app.ui.components.SelectionState
 import io.legado.app.ui.file.HandleFileContract
 import io.legado.app.ui.qrcode.QrCodeResult
 import io.legado.app.ui.rss.source.edit.RssSourceEditActivity
 import io.legado.app.ui.rss.source.manage.ink.RssSourceManageShell
 import io.legado.app.utils.NetworkUtils
+import io.legado.app.utils.dpToPx
 import io.legado.app.utils.isAbsUrl
+import io.legado.app.utils.sendToClip
+import io.legado.app.utils.share
 import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.startActivity
 import kotlinx.coroutines.Dispatchers.IO
@@ -39,8 +48,8 @@ import kotlinx.coroutines.launch
  * 走 [BaseActivity] 双路分派：[isComposeContentView] = true，根视图由 [renderCompose] 的
  * `setContent` 装配，不再挂 ViewBinding。源数据 / 启停 / 置顶 / 置底 / 排序移动 / 删除 /
  * 分组写入仍走 [RssSourceViewModel] 与 `rssSourceDao`；导入（本地 / 在线 / 二维码）、分组管理、
- * 导入默认源的入口与回调原样保留。批量多选、导出分享等进阶动作沿用旧控制器，本轮 Compose
- * 壳未复制其选择态（见交付报告）。
+ * 导入默认源的入口与回调原样保留。批量多选选择态由 [SelectionState] 持有，批量启停 / 分组 /
+ * 置顶置底 / 导出 / 分享 / 区间补齐 / 删除接既有 VM 方法，确认口径逐条对齐旧宿主。
  */
 class RssSourceActivity : BaseActivity<ViewBinding>() {
 
@@ -56,6 +65,16 @@ class RssSourceActivity : BaseActivity<ViewBinding>() {
     /** 当前搜索过滤词：等价旧 SearchView.query，刷新 / 排序落盘后回流同一过滤条件。 */
     private var lastQuery: String? = null
 
+    /** 批量多选选择态：稳定键 `sourceUrl`，与列表过滤解耦；桥件口径同书架管理屏。 */
+    private val selectionState = SelectionState<RssSource>(keyOf = { it.sourceUrl })
+
+    /** 分组名快照：加组 / 移组对话框的自动补全候选，等价旧 `groups` 集合。 */
+    private val groupList = mutableStateListOf<String>()
+
+    /** 当前选中源（按可见列表解析选中键）；空选时批量动作禁用。 */
+    private val selection: List<RssSource>
+        get() = selectionState.selectedOf(sourcesState)
+
     private var sourceFlowJob: Job? = null
 
     private val qrCodeResult = registerForActivityResult(QrCodeResult()) {
@@ -68,8 +87,39 @@ class RssSourceActivity : BaseActivity<ViewBinding>() {
         }
     }
 
+    /** 导出所选：落盘后拉起系统文件选择器；回传 URI 弹导出成功框，远程链接附口令按钮，路径入剪贴板。 */
+    private val exportResult = registerForActivityResult(HandleFileContract()) { result ->
+        result.uri?.let { uri ->
+            val url = uri.toString()
+            alert(R.string.export_success) {
+                if (url.isAbsUrl()) {
+                    setMessage(DirectLinkUpload.getSummary())
+                    sourceSharePassphraseButton(
+                        layoutInflater,
+                        url,
+                        SourceSharePassphrase.Type.RSS_SOURCE,
+                    )
+                }
+                val alertBinding = DialogEditTextBinding.inflate(layoutInflater).apply {
+                    editView.hint = getString(R.string.path)
+                    editView.setText(url)
+                }
+                customView { alertBinding.root }
+                okButton {
+                    sendToClip(url)
+                }
+            }
+        }
+    }
+
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         upSourceFlow()
+        lifecycleScope.launch {
+            appDb.rssSourceDao.flowGroups().conflate().collect { list ->
+                groupList.clear()
+                groupList.addAll(list)
+            }
+        }
     }
 
     override fun renderCompose() {
@@ -79,6 +129,15 @@ class RssSourceActivity : BaseActivity<ViewBinding>() {
                 loading = loading,
                 errorMessage = errorState,
                 offline = offline,
+                selection = selectionState,
+                mainSelectionAction = SelectionAction(
+                    id = R.id.menu_del_selection,
+                    label = getString(R.string.delete),
+                    danger = true,
+                    onClick = { delSelectionDialog() },
+                ),
+                selectionActions = buildSelectionActions(),
+                onToggleSelect = { selectionState.toggle(it) },
                 onAdd = { startActivity<RssSourceEditActivity>() },
                 onImportLocal = {
                     importDoc.launch {
@@ -136,6 +195,114 @@ class RssSourceActivity : BaseActivity<ViewBinding>() {
             yesButton { viewModel.del(source) }
             noButton()
         }
+    }
+
+    /** 批量动作条次级动作：空选一律禁用，点击链路全部落到既有 VM 方法，不自造 DAO / VM。 */
+    private fun buildSelectionActions(): List<SelectionAction> {
+        val hasSelection = selection.isNotEmpty()
+        return listOf(
+            SelectionAction(R.id.menu_enable_selection, getString(R.string.enable_selection), enabled = hasSelection) {
+                viewModel.enableSelection(selection)
+            },
+            SelectionAction(R.id.menu_disable_selection, getString(R.string.disable_selection), enabled = hasSelection) {
+                viewModel.disableSelection(selection)
+            },
+            SelectionAction(R.id.menu_add_group, getString(R.string.add_group), enabled = hasSelection) {
+                showAddGroupDialog()
+            },
+            SelectionAction(R.id.menu_remove_group, getString(R.string.remove_group), enabled = hasSelection) {
+                showRemoveGroupDialog()
+            },
+            SelectionAction(R.id.menu_top_sel, getString(R.string.selection_to_top), enabled = hasSelection) {
+                viewModel.topSource(*selection.toTypedArray())
+            },
+            SelectionAction(R.id.menu_bottom_sel, getString(R.string.selection_to_bottom), enabled = hasSelection) {
+                viewModel.bottomSource(*selection.toTypedArray())
+            },
+            SelectionAction(R.id.menu_export_selection, getString(R.string.export_selection), enabled = hasSelection) {
+                exportSelection()
+            },
+            SelectionAction(R.id.menu_share_source, getString(R.string.share_selected_source), enabled = hasSelection) {
+                shareSelection()
+            },
+            SelectionAction(R.id.menu_check_selected_interval, getString(R.string.check_selected_interval), enabled = hasSelection) {
+                selectionState.intervalFill(sourcesState)
+            },
+        )
+    }
+
+    /** 批量删除：旧版动作条主按钮走二次确认（提醒 + 是否确认删除？），确认后交 VM 删除所选并清空选择。 */
+    private fun delSelectionDialog() {
+        if (selection.isEmpty()) return
+        alert(R.string.draw) {
+            setMessage(getString(R.string.sure_del))
+            yesButton {
+                viewModel.del(*selection.toTypedArray())
+                selectionState.clear()
+            }
+            noButton()
+        }
+    }
+
+    /** 批量加组：旧版弹分组名输入框（候选来自既有分组流），确认后写入；空组名不落库。 */
+    @SuppressLint("InflateParams")
+    private fun showAddGroupDialog() {
+        if (selection.isEmpty()) return
+        alert(titleResource = R.string.add_group) {
+            val alertBinding = DialogEditTextBinding.inflate(layoutInflater).apply {
+                editView.setHint(R.string.group_name)
+                editView.setFilterValues(groupList.toList())
+                editView.dropDownHeight = 180.dpToPx()
+            }
+            customView { alertBinding.root }
+            okButton {
+                alertBinding.editView.text?.toString()?.let { group ->
+                    if (group.isNotEmpty()) {
+                        viewModel.selectionAddToGroups(selection, group)
+                    }
+                }
+            }
+            cancelButton()
+        }
+    }
+
+    /** 批量移组：旧版弹分组名输入框，确认后从所选源移除该分组；空组名不落库。 */
+    @SuppressLint("InflateParams")
+    private fun showRemoveGroupDialog() {
+        if (selection.isEmpty()) return
+        alert(titleResource = R.string.remove_group) {
+            val alertBinding = DialogEditTextBinding.inflate(layoutInflater).apply {
+                editView.setHint(R.string.group_name)
+                editView.setFilterValues(groupList.toList())
+                editView.dropDownHeight = 180.dpToPx()
+            }
+            customView { alertBinding.root }
+            okButton {
+                alertBinding.editView.text?.toString()?.let { group ->
+                    if (group.isNotEmpty()) {
+                        viewModel.selectionRemoveFromGroups(selection, group)
+                    }
+                }
+            }
+            cancelButton()
+        }
+    }
+
+    /** 导出所选：VM 落盘 JSON 后拉起系统导出契约；无二次确认（同旧版导出动作）。 */
+    private fun exportSelection() {
+        if (selection.isEmpty()) return
+        viewModel.saveToFile(selection) { file, name ->
+            exportResult.launch {
+                mode = HandleFileContract.EXPORT
+                fileData = HandleFileContract.FileData(name, file, "application/json")
+            }
+        }
+    }
+
+    /** 分享所选：VM 落盘 JSON 后走系统分享；无二次确认（同旧版分享动作）。 */
+    private fun shareSelection() {
+        if (selection.isEmpty()) return
+        viewModel.saveToFile(selection) { file, _ -> share(file) }
     }
 
     /** 在线导入：保留旧 Alert 输入 URL 逻辑，校验后拉起导入对话框。 */
