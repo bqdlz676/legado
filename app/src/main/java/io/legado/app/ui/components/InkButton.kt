@@ -25,6 +25,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -90,6 +91,10 @@ fun InkButton(
     standaloneInteractive: Boolean = false,
     state: ComponentVisualState = ComponentVisualState.DEFAULT,
     leading: @Composable (() -> Unit)? = null,
+    /** 标签最大行数（旧 XML `maxLines`）；默认不限行，保持既有按钮排版。 */
+    labelMaxLines: Int = Int.MAX_VALUE,
+    /** 标签超长截断方式（旧 XML `ellipsize`）；默认裁剪，保持既有行为。 */
+    labelOverflow: TextOverflow = TextOverflow.Clip,
 ) {
     // 显式状态与既有布尔取并集：禁用 / 加载 / 离线不仅改外观，也要进墨触闸阻止回调。
     val effectiveDisabled = !enabled || state == ComponentVisualState.DISABLED
@@ -187,6 +192,8 @@ fun InkButton(
                 loading || effectiveState == ComponentVisualState.LOADING -> InkLoadingDots()
                 else -> androidx.compose.foundation.text.BasicText(
                     text = resolvedLabel,
+                    maxLines = labelMaxLines,
+                    overflow = labelOverflow,
                     style = TextStyle(
                         color = labelColor,
                         fontSize = 15.sp,

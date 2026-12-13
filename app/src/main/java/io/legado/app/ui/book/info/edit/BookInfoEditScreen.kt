@@ -1,15 +1,15 @@
 package io.legado.app.ui.book.info.edit
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentTokens
@@ -38,6 +39,10 @@ import io.legado.app.ui.components.ToolTextField
  * 对应旧 `BookInfoEditActivity` 表单：书名 / 作者 / 类型 / 封面链接 / 简介；
  * 换源封面走 `ChangeCoverDialog`，本地封面走文件选择契约，刷新封面回写链接。
  * 封面缩略图暂走素绢占位块（第三方图片库接线留待后续图层）。
+ *
+ * 布局规则单点读 [BookInfoEditLayoutContract.CURRENT]：字段列权重 / 起始边距、动作行等分
+ * 权重 / 48dp 触达 / 单行截断 / 居中、简介 minLines=4 / top|start 对齐，均与旧
+ * `activity_book_info_edit.xml` 逐槽位对齐；契约为纯 JVM data class，单测可直接断言。
  */
 @Composable
 fun BookInfoEditScreen(
@@ -57,6 +62,7 @@ fun BookInfoEditScreen(
     onSave: () -> Unit,
     onBack: () -> Unit,
 ) {
+    val layout = BookInfoEditLayoutContract.CURRENT
     ToolPageScaffold(
         title = "编辑书籍信息",
         onBack = onBack,
@@ -71,33 +77,42 @@ fun BookInfoEditScreen(
                 .padding(ComponentTokens.spaceSm),
             verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
         ) {
-            CoverPane(coverUrl = coverUrl, onPickCover = onPickCover, onSelectCover = onSelectCover, onRefreshCover = onRefreshCover)
-            ToolTextField(label = "书名", value = bookName, onChange = onNameChange, placeholder = "书名")
-            ToolTextField(label = "作者", value = bookAuthor, onChange = onAuthorChange, placeholder = "作者")
+            HeaderRow(
+                bookName = bookName,
+                bookAuthor = bookAuthor,
+                onNameChange = onNameChange,
+                onAuthorChange = onAuthorChange,
+            )
             ToolSectionLabel(text = "类型")
             TypeChips(selectedIndex = bookTypeIndex, onSelect = onTypeChange)
             ToolTextField(label = "封面链接", value = coverUrl, onChange = onCoverUrlChange, placeholder = "封面链接")
-            ToolTextField(label = "简介", value = bookIntro, onChange = onIntroChange, multiLine = true, placeholder = "简介")
+            ActionRow(
+                onPickCover = onPickCover,
+                onSelectCover = onSelectCover,
+                onRefreshCover = onRefreshCover,
+            )
+            ToolTextField(label = "简介", value = bookIntro, onChange = onIntroChange, multiLine = true, placeholder = "简介", minLines = layout.intro.minLines, gravityTopStart = true)
         }
     }
 }
 
+/** 封面 + 右侧书名/作者字段列；字段列权重与起始边距读契约。 */
 @Composable
-private fun CoverPane(
-    coverUrl: String,
-    onPickCover: () -> Unit,
-    onSelectCover: () -> Unit,
-    onRefreshCover: () -> Unit,
+private fun HeaderRow(
+    bookName: String,
+    bookAuthor: String,
+    onNameChange: (String) -> Unit,
+    onAuthorChange: (String) -> Unit,
 ) {
+    val fieldColumn = BookInfoEditLayoutContract.CURRENT.fieldColumn
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(ComponentTokens.spaceSm),
     ) {
         Box(
             modifier = Modifier
-                .width(96.dp)
-                .aspectRatio(0.72f)
+                .width(90.dp)
+                .height(130.dp)
                 .clip(RoundedCornerShape(ComponentTokens.cardRadius))
                 .background(ComponentTokens.bgOverlay),
             contentAlignment = Alignment.Center,
@@ -111,11 +126,33 @@ private fun CoverPane(
                 ),
             )
         }
-        Column(verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceXs)) {
-            InkButton(text = "换源封面", onClick = onPickCover, variant = InkButtonVariant.GHOST)
-            InkButton(text = "选择本地封面", onClick = onSelectCover, variant = InkButtonVariant.GHOST)
-            InkButton(text = "刷新封面", onClick = onRefreshCover, variant = InkButtonVariant.GHOST)
+        Column(
+            modifier = Modifier
+                .weight(fieldColumn.weight)
+                .padding(start = fieldColumn.marginStartDp.dp),
+            verticalArrangement = Arrangement.spacedBy(ComponentTokens.spaceXs),
+        ) {
+            ToolTextField(label = "书名", value = bookName, onChange = onNameChange, placeholder = "书名")
+            ToolTextField(label = "作者", value = bookAuthor, onChange = onAuthorChange, placeholder = "作者")
         }
+    }
+}
+
+/** 封面动作行：三槽位等分权重、48dp 触达、单行尾部省略、内容居中；规则读契约。 */
+@Composable
+private fun ActionRow(
+    onPickCover: () -> Unit,
+    onSelectCover: () -> Unit,
+    onRefreshCover: () -> Unit,
+) {
+    val actionRow = BookInfoEditLayoutContract.CURRENT.actionRow
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        InkButton(text = "换源封面", onClick = onPickCover, variant = InkButtonVariant.GHOST, modifier = Modifier.weight(actionRow.shareWeight).heightIn(min = actionRow.minHeightDp.dp), labelMaxLines = actionRow.maxLines, labelOverflow = TextOverflow.Ellipsis)
+        InkButton(text = "选择本地封面", onClick = onSelectCover, variant = InkButtonVariant.GHOST, modifier = Modifier.weight(actionRow.shareWeight).heightIn(min = actionRow.minHeightDp.dp), labelMaxLines = actionRow.maxLines, labelOverflow = TextOverflow.Ellipsis)
+        InkButton(text = "刷新封面", onClick = onRefreshCover, variant = InkButtonVariant.GHOST, modifier = Modifier.weight(actionRow.shareWeight).heightIn(min = actionRow.minHeightDp.dp), labelMaxLines = actionRow.maxLines, labelOverflow = TextOverflow.Ellipsis)
     }
 }
 

@@ -1,17 +1,22 @@
 package io.legado.app.ui.rss.source.edit.ink
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,8 +31,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.invisibleToUser
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.R
@@ -36,6 +46,7 @@ import io.legado.app.ui.rss.ink.RssTopAction
 import io.legado.app.ui.rss.ink.RssTopBar
 import io.legado.app.ui.rss.ink.rssBodyFamily
 import io.legado.app.ui.rss.ink.rssCardRadius
+import io.legado.app.ui.rss.ink.rssDivider
 import io.legado.app.ui.rss.ink.rssGap
 import io.legado.app.ui.rss.ink.rssGold
 import io.legado.app.ui.rss.ink.rssInk
@@ -49,14 +60,19 @@ import io.legado.app.ui.rss.ink.rssTertiary
 /**
  * 落文 · 订阅源编辑 Compose 新壳。
  *
- * 表单按“基本信息 / 列表规则 / 正文规则”分组，规则与响应字段用等宽字体；绢帛面 + 暖金
+ * 表单按“基本信息 / 选项 / 列表规则 / 正文规则”分组，规则与响应字段用等宽字体；绢帛面 + 暖金
  * 描边，无 Material 实心按钮。保存时把编辑后的 [RssSource] 交宿主 ViewModel 落库，壳内
  * 不直接写 DAO。
  *
- * 覆盖范围：源名 / 地址 / 分组 / 备注 / 启停，以及文章列表、标题、描述、图片、链接、正文、
- * 排序规则、请求头。其余高阶字段（JS 库、注入 / 预载脚本、起始页 HTML / 样式 / 脚本、
- * 并发限频、Cookie、登录规则、样式定制等）沿用旧规则编辑器，本轮未在 Compose 表单复刻
- * （见交付报告“遗留未接线点”）。
+ * 选项卡 / 开关 / 类型选择器的布局规则单点读 [RssSourceEditLayoutContract.CURRENT]，与旧
+ * `activity_rss_source_edit.xml` 逐槽位对齐：表头可点可聚焦 48dp、摘要单行省略、箭头 tint
+ * 与无障碍忽略、四开关换行 48dp、选择器在卡片外且序位在后。契约为纯 JVM data class，
+ * 单测可直接断言。
+ *
+ * 覆盖范围：源名 / 地址 / 分组 / 备注 / 启停、单 URL、CookieJar、预加载、源类型 / 列表样式，
+ * 以及文章列表、标题、描述、图片、链接、正文、排序规则、请求头。其余高阶字段（JS 库、注入 /
+ * 预载脚本、起始页 HTML / 样式 / 脚本、并发限频、登录规则、样式定制等）沿用旧规则编辑器，
+ * 本轮未在 Compose 表单复刻（见交付报告“遗留未接线点”）。
  */
 @Composable
 fun RssSourceEditShell(
@@ -73,6 +89,13 @@ fun RssSourceEditShell(
     var group by remember { mutableStateOf(source?.sourceGroup.orEmpty()) }
     var comment by remember { mutableStateOf(source?.sourceComment.orEmpty()) }
     var enabled by remember { mutableStateOf(source?.enabled ?: true) }
+    var singleUrl by remember { mutableStateOf(source?.singleUrl ?: false) }
+    var cookieJar by remember { mutableStateOf(source?.enabledCookieJar ?: true) }
+    var preload by remember { mutableStateOf(source?.preload ?: false) }
+    var sourceType by remember { mutableStateOf(source?.type ?: 0) }
+    var articleStyle by remember { mutableStateOf(source?.articleStyle ?: 0) }
+    // 旧 XML `options_content` 初始 `visibility=gone`：首帧收起，点表头才展开。
+    var optionsExpanded by remember { mutableStateOf(false) }
     var ruleArticles by remember { mutableStateOf(source?.ruleArticles.orEmpty()) }
     var ruleNextPage by remember { mutableStateOf(source?.ruleNextPage.orEmpty()) }
     var ruleTitle by remember { mutableStateOf(source?.ruleTitle.orEmpty()) }
@@ -90,6 +113,11 @@ fun RssSourceEditShell(
         sourceGroup = group.trim().ifBlank { null },
         sourceComment = comment.trim().ifBlank { null },
         enabled = enabled,
+        singleUrl = singleUrl,
+        enabledCookieJar = cookieJar,
+        preload = preload,
+        type = sourceType,
+        articleStyle = articleStyle,
         ruleArticles = ruleArticles.trim().ifBlank { null },
         ruleNextPage = ruleNextPage.trim().ifBlank { null },
         ruleTitle = ruleTitle.trim().ifBlank { null },
@@ -135,6 +163,23 @@ fun RssSourceEditShell(
                 FormField("备注", comment, { comment = it }, placeholder = "可选备注", mono = false)
                 EnabledToggle(enabled = enabled, onToggle = { enabled = it })
             }
+            OptionsCard(
+                enabled = enabled,
+                singleUrl = singleUrl,
+                onSingleUrlChange = { singleUrl = it },
+                cookieJar = cookieJar,
+                onCookieJarChange = { cookieJar = it },
+                preload = preload,
+                onPreloadChange = { preload = it },
+                expanded = optionsExpanded,
+                onToggleExpanded = { optionsExpanded = !optionsExpanded },
+            )
+            TypeSelectorRow(
+                sourceType = sourceType,
+                onTypeChange = { sourceType = it },
+                articleStyle = articleStyle,
+                onStyleChange = { articleStyle = it },
+            )
             FormSection("文章列表规则") {
                 FormField("列表规则", ruleArticles, { ruleArticles = it }, mono = true)
                 FormField("翻页规则", ruleNextPage, { ruleNextPage = it }, mono = true)
@@ -147,6 +192,291 @@ fun RssSourceEditShell(
                 FormField("图片规则", ruleImage, { ruleImage = it }, mono = true)
                 FormField("链接规则", ruleLink, { ruleLink = it }, mono = true)
                 FormField("正文规则", ruleContent, { ruleContent = it }, mono = true, multiline = true)
+            }
+        }
+    }
+}
+
+/**
+ * 选项卡：表头可点 / 可聚焦 / 48dp 触达，标题 + 单行省略摘要 + 无障碍忽略的展开箭头；
+ * 内容初始收起，展开后卡片内三枚开关（单 URL / CookieJar / 预加载）换行排布；启停开关
+ * 由基本信息区 [EnabledToggle] 承接。规则读 [RssSourceEditLayoutContract.CURRENT]。
+ */
+@Composable
+private fun OptionsCard(
+    enabled: Boolean,
+    singleUrl: Boolean,
+    onSingleUrlChange: (Boolean) -> Unit,
+    cookieJar: Boolean,
+    onCookieJarChange: (Boolean) -> Unit,
+    preload: Boolean,
+    onPreloadChange: (Boolean) -> Unit,
+    expanded: Boolean,
+    onToggleExpanded: () -> Unit,
+) {
+    val contract = RssSourceEditLayoutContract.CURRENT
+    val header = contract.optionsHeader
+
+    fun slotChecked(entityField: String): Boolean = when (entityField) {
+        "enabled" -> enabled
+        "singleUrl" -> singleUrl
+        "enabledCookieJar" -> cookieJar
+        "preload" -> preload
+        else -> false
+    }
+
+    fun slotLabel(labelKey: String): String = stringResource(
+        when (labelKey) {
+            "is_enable" -> R.string.is_enable
+            "single_url" -> R.string.single_url
+            "auto_save_cookie" -> R.string.auto_save_cookie
+            else -> R.string.enable_preload
+        },
+    )
+
+    val summary = contract.switches.joinToString(" | ") { slot ->
+        "${slotLabel(slot.label)}: ${stringResource(if (slotChecked(slot.entityField)) R.string.yes else R.string.no)}"
+    }
+    val actionLabel = stringResource(
+        if (expanded) R.string.book_intro_collapse else R.string.book_intro_expand,
+    )
+    val headerDescription = "${stringResource(R.string.setting)}, $summary, $actionLabel"
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(rssCardRadius))
+            .background(rssSurface)
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = header.minHeightDp.dp)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                ) { onToggleExpanded() }
+                .focusable()
+                .semantics { contentDescription = headerDescription },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                BasicText(
+                    text = stringResource(R.string.setting),
+                    style = TextStyle(
+                        fontFamily = rssSerifFamily,
+                        fontSize = 16.sp,
+                        color = rssInk,
+                    ),
+                )
+                BasicText(
+                    text = summary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = TextStyle(
+                        fontFamily = rssBodyFamily,
+                        fontSize = header.summary.textSizeSp.sp,
+                        color = rssSecondary,
+                    ),
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .size(header.expandArrow.sizeDp.dp)
+                    .semantics { invisibleToUser() },
+                contentAlignment = Alignment.Center,
+            ) {
+                BasicText(
+                    text = "›",
+                    style = TextStyle(
+                        fontFamily = rssBodyFamily,
+                        fontSize = 16.sp,
+                        color = rssSecondary,
+                    ),
+                    modifier = Modifier.rotate(if (expanded) -90f else 90f),
+                )
+            }
+        }
+        if (expanded) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                contract.switches.filter { it.renderedBy == "OptionSwitch" }.forEach { slot ->
+                    OptionSwitch(
+                        label = slotLabel(slot.label),
+                        checked = slotChecked(slot.entityField),
+                        minHeightDp = slot.minHeightDp,
+                        onToggle = { next ->
+                            when (slot.entityField) {
+                                "singleUrl" -> onSingleUrlChange(next)
+                                "enabledCookieJar" -> onCookieJarChange(next)
+                                "preload" -> onPreloadChange(next)
+                            }
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** 启停开关：绢帛描边圆角，暖金小点表示启用；承接旧 `cb_is_enable`。 */
+@Composable
+private fun EnabledToggle(enabled: Boolean, onToggle: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(20.dp))
+            .background(rssPaper)
+            .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) { onToggle(!enabled) }
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier
+                .width(7.dp).height(7.dp)
+                .clip(RoundedCornerShape(50))
+                .background(if (enabled) rssGold else rssTertiary),
+        )
+        Spacer(Modifier.width(8.dp))
+        BasicText(
+            text = if (enabled) "已启用" else "已停用",
+            style = TextStyle(fontFamily = rssSerifFamily, fontSize = 13.sp, color = rssSecondary),
+        )
+    }
+}
+
+/** 单个开关：48dp 触达、暖金勾选框 + 文案；换行由外层 FlowRow 承接。 */
+@Composable
+private fun OptionSwitch(
+    label: String,
+    checked: Boolean,
+    minHeightDp: Int,
+    onToggle: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .heightIn(min = minHeightDp.dp)
+            .clip(RoundedCornerShape(rssCardRadius))
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+            ) { onToggle(!checked) }
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(18.dp)
+                .clip(RoundedCornerShape(4.dp))
+                .background(if (checked) rssGold else rssPaper)
+                .border(1.dp, if (checked) rssGold else rssDivider, RoundedCornerShape(4.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (checked) {
+                BasicText(
+                    text = "✓",
+                    style = TextStyle(
+                        fontFamily = rssBodyFamily,
+                        fontSize = 12.sp,
+                        color = rssPaper,
+                    ),
+                )
+            }
+        }
+        BasicText(
+            text = label,
+            style = TextStyle(
+                fontFamily = rssSerifFamily,
+                fontSize = 13.sp,
+                color = rssInk,
+            ),
+        )
+    }
+}
+
+/**
+ * 类型 / 样式选择器行：位于选项卡之外、文档序在卡片之后（旧 XML `sp_type` / `ly_type`）。
+ * 组内芯片承接旧 Spinner 的选项序位；实体字段绑定读契约。
+ */
+@Composable
+private fun TypeSelectorRow(
+    sourceType: Int,
+    onTypeChange: (Int) -> Unit,
+    articleStyle: Int,
+    onStyleChange: (Int) -> Unit,
+) {
+    val slots = RssSourceEditLayoutContract.CURRENT.typeSelectors.slots
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        SelectorGroup(
+            slot = slots[0],
+            selected = sourceType,
+            onSelect = onTypeChange,
+        )
+        SelectorGroup(
+            slot = slots[1],
+            selected = articleStyle,
+            onSelect = onStyleChange,
+        )
+    }
+}
+
+/** 单个选择器组：标签 + 选项芯片；序位与条目读契约槽位。 */
+@Composable
+private fun SelectorGroup(
+    slot: RssSourceEditLayoutContract.TypeSlot,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        BasicText(
+            text = stringResource(
+                when (slot.label) {
+                    "book_type" -> R.string.book_type
+                    else -> R.string.layout_type
+                },
+            ),
+            style = TextStyle(
+                fontFamily = rssSerifFamily,
+                fontSize = 13.sp,
+                color = rssTertiary,
+            ),
+        )
+        slot.entries.forEachIndexed { index, entry ->
+            val active = index == selected
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(rssCardRadius))
+                    .background(if (active) rssGold else rssSurface)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                    ) { onSelect(index) }
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+            ) {
+                BasicText(
+                    text = entry,
+                    style = TextStyle(
+                        fontFamily = rssBodyFamily,
+                        fontSize = 13.sp,
+                        color = if (active) rssPaper else rssInk,
+                    ),
+                )
             }
         }
     }
@@ -213,31 +543,6 @@ private fun FormField(
                 }
                 inner()
             },
-        )
-    }
-}
-
-/** 启停开关：绢帛描边圆角，暖金小点表示启用。 */
-@Composable
-private fun EnabledToggle(enabled: Boolean, onToggle: (Boolean) -> Unit) {
-    Row(
-        modifier = Modifier
-            .clip(RoundedCornerShape(20.dp))
-            .background(rssPaper)
-            .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) { onToggle(!enabled) }
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            Modifier
-                .width(7.dp).height(7.dp)
-                .clip(RoundedCornerShape(50))
-                .background(if (enabled) rssGold else rssTertiary),
-        )
-        Spacer(Modifier.width(8.dp))
-        BasicText(
-            text = if (enabled) "已启用" else "已停用",
-            style = TextStyle(fontFamily = rssSerifFamily, fontSize = 13.sp, color = rssSecondary),
         )
     }
 }

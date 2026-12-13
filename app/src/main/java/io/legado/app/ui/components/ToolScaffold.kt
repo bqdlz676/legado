@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -210,6 +211,10 @@ fun ToolTextField(
     placeholder: String = "",
     multiLine: Boolean = false,
     enabled: Boolean = true,
+    /** 预留行数（旧 XML `minLines`）；单行字段保持默认 1。 */
+    minLines: Int = 1,
+    /** 旧 XML `gravity=top|start`：多行内容顶部起始对齐。 */
+    gravityTopStart: Boolean = false,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         if (label.isNotBlank()) {
@@ -228,10 +233,12 @@ fun ToolTextField(
             onValueChange = onChange,
             enabled = enabled,
             singleLine = !multiLine,
+            minLines = minLines,
             textStyle = TextStyle(
                 color = ComponentTokens.textPrimary,
                 fontSize = 15.sp,
                 fontFamily = FontFamily.Serif,
+                textAlign = if (gravityTopStart) TextAlign.Start else TextAlign.Unspecified,
             ),
             cursorBrush = androidx.compose.ui.graphics.SolidColor(ComponentTokens.textAccent),
             decorationBox = { inner ->
