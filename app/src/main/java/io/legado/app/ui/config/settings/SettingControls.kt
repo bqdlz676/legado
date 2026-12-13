@@ -46,14 +46,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.legado.app.ui.components.ComponentPalette
 import io.legado.app.ui.components.ComponentTokens
-import io.legado.app.ui.components.EasternTokens
+import io.legado.app.ui.components.rememberSpringEnter
+import io.legado.app.ui.components.springEnter
+import io.legado.app.ui2.skin.compose.LocalSkin
 
 /**
  * 设置页自绘控件：顶栏 / 分组标题 / 行容器 / 墨触开关 / 分隔线。
  *
  * 全部 foundation 原语自绘：不用 Material Switch / ListItem / Card / TopAppBar，
  * 不挂 ripple / elevation；按压反馈是朱砂 8%→16% 浸染，120ms 回落（切片-04 InkButton 同口径）。
- * 颜色只取 [ComponentTokens]，12 token 之外不造色值。
+ * 颜色只取当前皮肤 [LocalSkin] 色板与 [ComponentTokens]，屏内不内联 hex、不造色值；
+ * 圆角 / 禁用透明度 / 缓动走组件 token，不另立档位。
  */
 
 /**
@@ -62,7 +65,7 @@ import io.legado.app.ui.components.EasternTokens
  */
 val LocalSettingSearchQuery = compositionLocalOf { "" }
 
-/** 页面骨架：纸白底 + 自绘顶栏（返回 + 宋体标题）+ 可选自绘搜索条 + 内容槽。 */
+/** 页面骨架：绢帛纸底 + 自绘顶栏（返回 + 宋体标题）+ 可选自绘搜索条 + 内容槽。 */
 @Composable
 fun SettingScaffold(
     title: String,
@@ -73,10 +76,15 @@ fun SettingScaffold(
     onSearchQueryChange: (String) -> Unit = {},
     content: @Composable () -> Unit,
 ) {
+    // 页面入场 spring：复用仓内既有 rememberSpringEnter 先例（R79 / R83 同口径），不另造补间体系。
+    val enter = rememberSpringEnter(visible = true)
+    // 绢帛纸底：取当前皮肤色板 paperBase；缺省回落绢帛墨金默认档，未提供 skin 时不抛异常。
+    val palette = LocalSkin.current.palette
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(EasternTokens.paper),
+            .background(Color(palette.paperBase))
+            .springEnter(enter),
     ) {
         Row(
             modifier = Modifier
@@ -90,7 +98,7 @@ fun SettingScaffold(
             BasicText(
                 text = title,
                 style = TextStyle(
-                    color = EasternTokens.ink,
+                    color = Color(palette.textPrimary),
                     fontSize = 18.sp,
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.SemiBold,
@@ -113,8 +121,8 @@ fun SettingScaffold(
 
 /**
  * 设置页搜索入口：foundation 原语自绘，不用 Material TextField / SearchBar。
- * 颜色只取 [ComponentTokens]；放大镜与清除叉为 Canvas 矢量绘制，无硬编码色值、无渐变。
- * 容器高 44dp（≥48dp 点击目标的条目行另算），暖灰面圆角槽，左右 20dp 页边距。
+ * 颜色只取当前皮肤色板；放大镜与清除叉为 Canvas 矢量绘制，无硬编码色值、无渐变。
+ * 容器高 44dp（≥48dp 点击目标的条目行另算），纸面圆角槽，左右 20dp 页边距。
  */
 @Composable
 fun InkSearchField(
@@ -123,18 +131,19 @@ fun InkSearchField(
     modifier: Modifier = Modifier,
     hint: String = "搜索设置",
 ) {
+    val palette = LocalSkin.current.palette
     Row(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp, vertical = 4.dp)
             .height(44.dp)
             .clip(RoundedCornerShape(ComponentTokens.buttonRadius))
-            .background(EasternTokens.paper)
+            .background(Color(palette.paperBase))
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Canvas(Modifier.size(18.dp, 18.dp)) {
-            val stroke = EasternTokens.muted
+            val stroke = Color(palette.textSecondary)
             val ringRadius = size.minDimension * 0.30f
             drawCircle(
                 color = stroke,
@@ -155,7 +164,7 @@ fun InkSearchField(
             onValueChange = onQueryChange,
             singleLine = true,
             textStyle = TextStyle(
-                color = EasternTokens.ink,
+                color = Color(palette.textPrimary),
                 fontSize = 15.sp,
                 fontFamily = FontFamily.Serif,
             ),
@@ -165,7 +174,7 @@ fun InkSearchField(
                     BasicText(
                         hint,
                         TextStyle(
-                            color = EasternTokens.mutedSoft,
+                            color = Color(palette.textTertiary),
                             fontSize = 14.sp,
                             fontFamily = FontFamily.SansSerif,
                         ),
@@ -179,12 +188,12 @@ fun InkSearchField(
             Box(
                 modifier = Modifier
                     .size(24.dp)
-                    .clip(RoundedCornerShape(50))
+                    .clip(RoundedCornerShape(ComponentTokens.pillRadius))
                     .pointerInput(Unit) { detectTapGestures { onQueryChange("") } },
                 contentAlignment = Alignment.Center,
             ) {
                 Canvas(Modifier.size(14.dp, 14.dp)) {
-                    val stroke = EasternTokens.mutedSoft
+                    val stroke = Color(palette.textTertiary)
                     drawLine(
                         color = stroke,
                         start = Offset(size.width * 0.25f, size.height * 0.25f),
@@ -203,10 +212,11 @@ fun InkSearchField(
     }
 }
 
-/** 顶栏返回钮：朱砂竖线 + 向左箭头，最小点击区 48dp。 */
+/** 顶栏返回钮：向左箭头，最小点击区 48dp；按压浸染走 [rememberInkPress]。 */
 @Composable
 private fun BackButton(onBack: () -> Unit) {
     val gesture = rememberInkPress(onClick = onBack)
+    val palette = LocalSkin.current.palette
     Box(
         modifier = Modifier
             .size(48.dp)
@@ -215,7 +225,7 @@ private fun BackButton(onBack: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.size(20.dp, 20.dp)) {
-            val stroke = EasternTokens.muted
+            val stroke = Color(palette.textSecondary)
             drawLine(
                 color = stroke,
                 start = Offset(size.width * 0.62f, size.height * 0.18f),
@@ -233,22 +243,23 @@ private fun BackButton(onBack: () -> Unit) {
             Box(
                 Modifier
                     .matchParentSize()
-                    .background(EasternTokens.accent.copy(alpha = gesture.overlayAlpha)),
+                    .background(Color(palette.accent).copy(alpha = gesture.overlayAlpha)),
             )
         }
     }
 }
 
-/** 分组标题：14sp 石青，字距拉开，上下留呼吸。 */
+/** 分组标题：14sp 信息青，字距拉开，上下留呼吸。 */
 @Composable
 fun GroupHeader(text: String, modifier: Modifier = Modifier) {
+    val palette = LocalSkin.current.palette
     BasicText(
         text = text,
         modifier = modifier
             .fillMaxWidth()
             .padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 8.dp),
         style = TextStyle(
-            color = EasternTokens.stone,
+            color = Color(palette.info),
             fontSize = 14.sp,
             fontFamily = FontFamily.SansSerif,
             letterSpacing = 1.5.sp,
@@ -256,7 +267,7 @@ fun GroupHeader(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** 行容器：最小高 56dp（≥48dp 点击目标），朱砂浸染按压反馈，底部暖灰细线。
+/** 行容器：最小高 56dp（≥48dp 点击目标），强调色浸染按压反馈，底部暖灰细线。
  *  content 带 [RowScope] 接收者，槽内才能用 [RowScope.weight] 等分标题列与右侧控件。 */
 @Composable
 fun SettingRowShell(
@@ -266,12 +277,13 @@ fun SettingRowShell(
     content: @Composable RowScope.() -> Unit,
 ) {
     val gesture = rememberInkPress(enabled = enabled, onClick = onClick ?: {})
+    val palette = LocalSkin.current.palette
     Row(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .then(gesture.modifier)
-            .padding(horizontal = 20.dp, vertical = 12.dp)
+            .padding(horizontal = 20.dp, vertical = ComponentTokens.spaceLg)
             .alpha(if (enabled) 1f else ComponentTokens.disabledAlpha),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -281,7 +293,7 @@ fun SettingRowShell(
             Box(
                 Modifier
                     .fillMaxSize()
-                    .background(EasternTokens.accent.copy(alpha = gesture.overlayAlpha)),
+                    .background(Color(palette.accent).copy(alpha = gesture.overlayAlpha)),
             )
         }
     }
@@ -295,11 +307,12 @@ fun RowTitleBlock(
     danger: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.padding(end = 12.dp)) {
+    val palette = LocalSkin.current.palette
+    Column(modifier = modifier.padding(end = ComponentTokens.spaceLg)) {
         BasicText(
             text = title,
             style = TextStyle(
-                color = if (danger) EasternTokens.accent else EasternTokens.ink,
+                color = if (danger) Color(palette.accent) else Color(palette.textPrimary),
                 fontSize = 16.sp,
                 fontFamily = FontFamily.Serif,
             ),
@@ -309,7 +322,7 @@ fun RowTitleBlock(
             BasicText(
                 text = summary,
                 style = TextStyle(
-                    color = EasternTokens.muted,
+                    color = Color(palette.textSecondary),
                     fontSize = 13.sp,
                     fontFamily = FontFamily.SansSerif,
                 ),
@@ -324,7 +337,7 @@ fun ColorSwatchBlock(color: Int) {
     Box(
         Modifier
             .size(24.dp)
-            .clip(RoundedCornerShape(50))
+            .clip(RoundedCornerShape(ComponentTokens.pillRadius))
             .background(Color(color)),
     )
 }
@@ -332,12 +345,13 @@ fun ColorSwatchBlock(color: Int) {
 /** 右侧取值文字（ValueRow 尾部）。 */
 @Composable
 fun RowValueText(text: String?, arrow: Boolean = true) {
+    val palette = LocalSkin.current.palette
     Row(verticalAlignment = Alignment.CenterVertically) {
         if (!text.isNullOrBlank()) {
             BasicText(
                 text = text,
                 style = TextStyle(
-                    color = EasternTokens.mutedSoft,
+                    color = Color(palette.textTertiary),
                     fontSize = 13.sp,
                     fontFamily = FontFamily.SansSerif,
                 ),
@@ -347,13 +361,13 @@ fun RowValueText(text: String?, arrow: Boolean = true) {
         if (arrow) {
             Canvas(Modifier.size(16.dp, 16.dp)) {
                 drawLine(
-                    color = EasternTokens.mutedSoft,
+                    color = Color(palette.textTertiary),
                     start = Offset(size.width * 0.35f, size.height * 0.3f),
                     end = Offset(size.width * 0.65f, size.height * 0.5f),
                     strokeWidth = 1.6.dp.toPx(),
                 )
                 drawLine(
-                    color = EasternTokens.mutedSoft,
+                    color = Color(palette.textTertiary),
                     start = Offset(size.width * 0.65f, size.height * 0.5f),
                     end = Offset(size.width * 0.35f, size.height * 0.7f),
                     strokeWidth = 1.6.dp.toPx(),
@@ -363,7 +377,7 @@ fun RowValueText(text: String?, arrow: Boolean = true) {
     }
 }
 
-/** 自绘墨触开关：暖金轨道 + 墨色滑块，spring 回弹；不用 Material Switch。 */
+/** 自绘墨触开关：描金轨道 + 纸面滑块，spring 回弹；不用 Material Switch。 */
 @Composable
 fun InkSwitch(
     checked: Boolean,
@@ -372,6 +386,7 @@ fun InkSwitch(
     modifier: Modifier = Modifier,
 ) {
     val interaction = remember { MutableInteractionSource() }
+    val palette = LocalSkin.current.palette
     val thumbOffset = remember { Animatable(if (checked) 1f else 0f) }
     LaunchedEffect(checked) {
         thumbOffset.animateTo(
@@ -383,14 +398,14 @@ fun InkSwitch(
         )
     }
     val trackColor = when {
-        !enabled -> EasternTokens.mutedSoft.copy(alpha = 0.35f)
-        checked -> EasternTokens.gold
-        else -> EasternTokens.mutedSoft.copy(alpha = 0.35f)
+        !enabled -> Color(palette.textTertiary).copy(alpha = 0.35f)
+        checked -> Color(palette.gold1)
+        else -> Color(palette.textTertiary).copy(alpha = 0.35f)
     }
     Box(
         modifier = modifier
             .size(46.dp, 28.dp)
-            .clip(RoundedCornerShape(50))
+            .clip(RoundedCornerShape(ComponentTokens.pillRadius))
             .background(trackColor)
             .pointerInput(enabled) {
                 detectTapGestures { if (enabled) onCheckedChange(!checked) }
@@ -402,25 +417,26 @@ fun InkSwitch(
             modifier = Modifier
                 .padding(start = thumbX)
                 .size(20.dp)
-                .clip(RoundedCornerShape(50))
-                .background(EasternTokens.paper),
+                .clip(RoundedCornerShape(ComponentTokens.pillRadius))
+                .background(Color(palette.paperBase)),
         )
     }
 }
 
-/** 分组间暖灰细线。 */
+/** 分组间发丝细线。 */
 @Composable
 fun SettingDivider(modifier: Modifier = Modifier) {
+    val palette = LocalSkin.current.palette
     Box(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
             .height(1.dp)
-            .background(EasternTokens.inkDivider),
+            .background(Color(palette.strokeHairline)),
     )
 }
 
-/** 轻量墨触手势：悬浮 8% / 按下 16% 朱砂覆盖，120ms 回落；禁用态不响应。 */
+/** 轻量墨触手势：悬浮 8% / 按下 16% 强调色覆盖，120ms 回落；禁用态不响应。 */
 @Composable
 private fun rememberInkPress(enabled: Boolean = true, onClick: () -> Unit): InkPressState {
     var hovered by remember { mutableStateOf(false) }
@@ -463,6 +479,6 @@ fun BasicText(
     androidx.compose.foundation.text.BasicText(text = text, style = style, modifier = modifier)
 }
 
-/** 纯色兜底盒占位（加载 / 空态外的装饰）。 */
+/** 纯色兜底盒占位（加载 / 空态外的装饰）。非 Composable，取不到 LocalSkin，回退组件主字色 token。 */
 @Composable
-fun tokenColor(): Color = EasternTokens.ink
+fun tokenColor(): Color = ComponentTokens.textPrimary
